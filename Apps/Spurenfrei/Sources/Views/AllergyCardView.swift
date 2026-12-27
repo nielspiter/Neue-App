@@ -40,24 +40,32 @@ struct AllergyCardScreen: View {
                     } else {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(T("card.language")).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.readableSecondary)
-                            CardLanguagePicker(code: $languageCode, dark: false)
+                            // Lauf 11 (H14): die Sprachreihe läuft bis an den Bildschirmrand und blendet dort sichtbar
+                            // aus (vorher endete „Español“ hart an der Seitenkante).
+                            CardLanguagePicker(code: $languageCode, dark: false, inset: AppLayout.edge)
+                                .padding(.horizontal, -AppLayout.edge)
                         }
                         preview
-                        Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
-                            .buttonStyle(.primary)
-                        // Übernahme (3): „Teilen“ unter der Karte, 52 pt hoch, Kapsel, so breit wie „Vorzeigen“.
-                        // Geteilt wird der Kartentext in der gewählten Sprache (nur auf Wunsch, nichts automatisch).
-                        ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
-                                                                     name: person.isMe ? nil : person.name)) {
-                            Label(T("card.share"), systemImage: "square.and.arrow.up")
-                                .font(theme.font(.body, weight: .semibold))
-                                .foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: AllergyCardScreen.shareHeight)
-                                .background(Capsule().fill(Palette.paper))
-                                .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
-                                .contentShape(Capsule())
+                        // Lauf 11 (H14): „Vorzeigen“ und „Teilen“ nebeneinander, damit „Teilen“ nicht halb unter der
+                        // Menüleiste liegt. Geteilt wird der Kartentext in der gewählten Sprache (nur auf Wunsch).
+                        HStack(spacing: 10) {
+                            Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
+                                .buttonStyle(.primary)
+                            ShareLink(item: AllergyCardScreen.shareText(profile: profile, language: language,
+                                                                         name: person.isMe ? nil : person.name)) {
+                                Label(T("card.share"), systemImage: "square.and.arrow.up")
+                                    .font(theme.font(.body, weight: .semibold))
+                                    .foregroundStyle(Palette.ink)
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 18)
+                                    .frame(minHeight: AllergyCardScreen.shareHeight)
+                                    .background(Capsule().fill(Palette.paper))
+                                    .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .fixedSize()
                         }
-                        .buttonStyle(.plain)
                         // Lauf 6 (D34): nur bei eigenen Einträgen, die auf der Karte unübersetzt bleiben, eine Zeile.
                         // Der Hinweis zur Haftung steht jetzt auf der Vollbild-Karte.
                         if AllergyCardScreen.showsCustomHint(profile: profile, languageCode: language.code,
@@ -128,6 +136,10 @@ struct AllergyCardScreen: View {
 
     /// Übernahme (3): Höhe des Teilen-Knopfs.
     static let shareHeight: CGFloat = 52
+    /// Lauf 11 (H14): „Teilen“ steht neben „Vorzeigen“ (vorher darunter, halb von der Menüleiste verdeckt).
+    static let shareBesideShow = true
+    /// Lauf 11 (H15): keine Ordnungszahlen 01–04 mehr, weder in der Vorschau noch auf der Vollbild-Karte.
+    static let showsNumbers = false
 
     /// Text der Karte zum Teilen, nur in der Kartensprache (wie das Vollbild).
     static func shareText(profile: AllergyProfile, language: CardLanguage, name: String?) -> String {
@@ -168,7 +180,6 @@ struct AllergyCardScreen: View {
     @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
     @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
     @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .footnote) private var previewNumberSize: CGFloat = PreviewStyle.numberSize
     @Environment(\.colorScheme) private var colorScheme
 
     private var preview: some View {
@@ -191,16 +202,12 @@ struct AllergyCardScreen: View {
                 }
             }
             .padding(.bottom, 4)
+            // Lauf 11 (H15): ohne Ordnungszahlen (sie lasen sich wie eine Rangfolge).
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(verbatim: AllergyCardScreen.number(index))
-                        .font(.system(size: previewNumberSize, design: .monospaced))
-                        .foregroundStyle(PreviewStyle.number)
-                    Text(line)
-                        .font(.system(size: previewAllergenSize, weight: .heavy))
-                        .foregroundStyle(PreviewStyle.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(line)
+                    .font(.system(size: previewAllergenSize, weight: .heavy))
+                    .foregroundStyle(PreviewStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 if index < lines.count - 1 { DottedRule() }
             }
             if profile.severity.tracesMatter {
@@ -253,6 +260,8 @@ struct CardLanguagePicker: View {
     @Binding var code: String
     /// Auf dem Vollbild (immer hell) mit schwarzer Schrift.
     let dark: Bool
+    /// Lauf 11 (H14/H15): Abstand der ersten Sprache vom Rand, wenn die Reihe bis an den Bildschirmrand läuft.
+    var inset: CGFloat = 0
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -278,6 +287,7 @@ struct CardLanguagePicker: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
+            .padding(.leading, inset)
             .padding(.trailing, CardLanguagePicker.fadeWidth)
         }
         // Lauf 9 (Mangel F7): rechts eine Ausblendkante, damit sichtbar ist, dass weitere Sprachen folgen.
@@ -290,7 +300,8 @@ struct CardLanguagePicker: View {
         )
     }
 
-    static let fadeWidth: CGFloat = 24
+    /// Lauf 11 (H14): 44 pt Ausblendung am Bildschirmrand (vorher 24 pt an der Seitenkante, kaum zu sehen).
+    static let fadeWidth: CGFloat = 44
 
     /// Gewählte Sprache: auf der Seite Tinte mit Papier-Schrift, auf dem (immer hellen) Vollbild Schwarz mit Weiß.
     static func selectedFill(dark: Bool) -> Color { dark ? Color.black : Palette.ink }
@@ -391,10 +402,6 @@ struct FullCardView: View {
                     Label(content.emergency, systemImage: FullCardView.emergencySymbol)
                         .font(.system(.title3, weight: .bold))
                         .fixedSize(horizontal: false, vertical: true)
-                    // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte statt unter der Vorschau.
-                    // Lauf 7 (D34-Rest): in der Kartensprache.
-                    MedicalDisclaimer(text: language.disclaimer)
-                        .padding(.top, 8)
                 }
                 .foregroundStyle(Color(hex: 0x15151B))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -404,13 +411,20 @@ struct FullCardView: View {
                 .padding(.bottom, FullCardView.bottomSpace)
             }
             Divider()
-            // Lauf 7 (D51): Sprachleiste mit Sicherheitsabstand (oben 12, unten 16 über dem Home-Balken).
-            CardLanguagePicker(code: $languageCode, dark: true)
+            // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte, in der Kartensprache (D34-Rest). Lauf 11 (H15): fest
+            // über der Sprachleiste statt am Ende der Liste, dort schnitt ihn die Leiste ab.
+            MedicalDisclaimer(text: language.disclaimer)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
+                .padding(.top, 10)
+            // Lauf 7 (D51): Sprachleiste mit Sicherheitsabstand (oben 12, unten 16 über dem Home-Balken).
+            // Lauf 11 (H15): bis an den Bildschirmrand mit Ausblendung wie auf der Seite „Karte“.
+            CardLanguagePicker(code: $languageCode, dark: true, inset: 20)
                 .padding(.top, 12)
                 .padding(.bottom, FullCardView.pickerBottom)
         }
-        .background(Color.white.ignoresSafeArea())
+        // Lauf 11 (H15): Papier wie die Vorschau (#FFFCF6) statt Reinweiß.
+        .background(FullCardView.paper.ignoresSafeArea())
         .environment(\.colorScheme, .light)
         .onAppear {
             Haptics.tap()
@@ -428,6 +442,10 @@ struct FullCardView: View {
 
     /// Lauf 7 (D51): Rotes Band oben (#C4161C, Weiß darauf 5,9:1).
     static let bandColor = Color(hex: 0xC4161C)
+    /// Lauf 11 (H15): Grund der Vollbild-Karte = Papier der Vorschau.
+    static let paper: Color = AllergyCardScreen.PreviewStyle.background
+    /// Lauf 11 (H15): Haftungshinweis fest über der Sprachleiste (immer ganz sichtbar).
+    static let disclaimerPinned = true
     /// Lauf 10 (Notfall): Zeichen vor der Notruf-Zeile.
     static let emergencySymbol = "phone.fill"
     /// Lauf 7 (D51): Oberbegriff 36 pt heavy, Beispiele darunter 20 pt.
@@ -440,22 +458,18 @@ struct FullCardView: View {
     @ScaledMetric(relativeTo: .title3) private var scaledExamples: CGFloat = FullCardView.examplesSize
 
     private func cardLine(number: Int, text: String) -> some View {
+        // Lauf 11 (H15): ohne Ordnungszahl (`number` bleibt nur als Parameter für die Reihenfolge).
         let parts = CardLanguage.split(text)
-        return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(verbatim: AllergyCardScreen.number(number))
-                .font(.system(size: AllergyCardScreen.PreviewStyle.numberSize, design: .monospaced))
-                .foregroundStyle(AllergyCardScreen.PreviewStyle.number)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(parts.head).font(.system(size: scaledHead, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
-                if let examples = parts.examples {
-                    Text(examples)
-                        .font(.system(size: scaledExamples))
-                        .foregroundStyle(Color(hex: 0x3A3F47))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(parts.head).font(.system(size: scaledHead, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
+            if let examples = parts.examples {
+                Text(examples)
+                    .font(.system(size: scaledExamples))
+                    .foregroundStyle(Color(hex: 0x3A3F47))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 

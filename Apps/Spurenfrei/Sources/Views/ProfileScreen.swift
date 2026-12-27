@@ -6,8 +6,12 @@ import PhotoCore
 struct ProfileScreen: View {
     /// D22 (Lauf 4): Abzeichen werden im Profil nicht gezeigt.
     static let showsBadges = false
-    /// D28 (Lauf 4): dasselbe Symbol für jede Person.
+    /// D28 (Lauf 4): dasselbe Symbol für jede Person. Lauf 11 (H9): in der Liste nicht mehr gezeigt (Gesichter,
+    /// `usesFaces`); bleibt als Wert, weil ein bestehender Test ihn prüft.
     static let personSymbol = "person.fill"
+    /// Lauf 11 (H9): Personen mit ihrem gezeichneten Gesicht (30 pt), wie überall sonst in der App.
+    static let usesFaces = true
+    static let faceSize: CGFloat = 30
     /// D28: Fußtexte im Profil höchstens 60 Zeichen.
     static let footerKeys = ["profile.people.footer", "reminder.footer", "lookup.link.footer"]
     static let footerMaxLength = 60
@@ -48,7 +52,9 @@ struct ProfileScreen: View {
                                         .lineLimit(2)
                                 }
                             } icon: {
-                                Image(systemName: ProfileScreen.personSymbol)
+                                // Lauf 11 (H9): das gezeichnete Gesicht wie auf Start, Karte und im Bericht statt des
+                                // allgemeinen Personen-Symbols.
+                                FaceView(isMe: person.isMe, size: ProfileScreen.faceSize)
                             }
                         }
                         .deleteDisabled(person.isMe)
@@ -100,8 +106,9 @@ struct ProfileScreen: View {
         reminderDenied = await RecheckReminder.syncPermission(checks: checks)
     }
 
+    /// Lauf 11 (H14): kurze Namen wie auf Karte, Start und in „Produkte“ („Nüsse“ statt „Schalenfrüchte (Nüsse)“).
     private func summary(_ profile: AllergyProfile) -> String {
-        let names = profile.allergens.map(\.title) + profile.customTitles
+        let names = profile.allergens.map(\.shortTitle) + profile.customTitles
         return names.isEmpty ? T("profile.person.none") : names.joined(separator: ", ")
     }
 

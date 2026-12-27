@@ -222,7 +222,8 @@
 "reminder.toggle" = "Avisar-me quando um produto for antigo";
 
 "report.ask.source" = "Com uma alergia grave, lê sempre o rótulo tu mesmo. Em caso de dúvida, pergunta ao fabricante (os contactos estão na embalagem), ao pessoal ou ao teu alergologista.";
-"report.changed" = "Diferente da tua verificação de %@";
+"report.changed.title" = "Receita alterada – verifica tu o rótulo";
+"report.changed.since" = "Verificação anterior: %@";
 "report.changed.hint" = "Os fabricantes por vezes mudam a receita. Lê a embalagem com atenção.";
 "report.claims" = "Indicado na embalagem: %@. É a afirmação do fabricante; tu decides.";
 "report.correct" = "Corrigir o texto lido";
@@ -246,7 +247,7 @@
 "report.read.full" = "Lista de ingredientes lida por inteiro (%d ingredientes)";
 "report.read.none" = "Lista de ingredientes ilegível";
 "report.read.partial" = "Lista de ingredientes lida só em parte";
-"report.same" = "Os mesmos alergénios da tua verificação de %@.";
+"report.same" = "Os mesmos alergénios da verificação de %@.";
 "report.severe" = "Com uma alergia grave: leva sempre contigo a medicação de emergência.";
 "report.share" = "Partilhar a verificação, p. ex. com o fabricante";
 "report.share.hint" = "Partilha produto, resultado e texto lido, sem a foto.";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "vestígios · grave";
 "bon.possible" = "possível";
 "bon.promise.title" = "Sem promessas – na dúvida, pergunta";
-"bon.legend.contains" = "Fundo = consta";
-"bon.legend.trace" = "tracejado = vestígios ou possível";
-"bon.legend.color" = "Vermelho significa evitar, amarelo cautela.";
 "home.title.me" = "Para mim";
 "home.title.for" = "Para %@";
 "plan.progress" = "Perguntas concluídas";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Limpar pesquisa";
 "verdict.none.plain" = "Nada encontrado.";
 "verdict.none.short.for" = "Nenhuma correspondência para %@";
-"verdict.none.reason" = "Nada de %@ encontrado, nem como ingrediente nem como vestígio.";
-"bon.searched" = "Procurado: %@";
+"verdict.none.searched" = "Procurado e não encontrado: %@";
+"bon.searched" = "Palavras procuradas: %@";
+"shelf.row.contains" = "contém: %@";
 "bon.hits.one" = "1 correspondência";
 "bon.hits.many" = "%d correspondências";
 "bon.read.done" = "%d ingredientes lidos";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "vestígio ou possível";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "cuidado";
-"stamp.me" = "Lido para ti";
-"stamp.for" = "Lido para %@";
+"readnote.me" = "Lido para ti";
+"readnote.for" = "Lido para %@";
 "cross.for.me" = "Para ti";
 "cross.for" = "Para %@";
 "home.who" = "Para quem verificamos?";

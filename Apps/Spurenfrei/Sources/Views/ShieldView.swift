@@ -13,7 +13,6 @@ struct ShieldView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title) private var sentenceSize: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
-    @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
     let onScan: (CheckKind) -> Void
     let onShowShelf: () -> Void
     let onShowProfile: () -> Void
@@ -26,7 +25,12 @@ struct ShieldView: View {
     private var person: Person { Household.active(people, id: activeID) }
     private var profile: AllergyProfile { person.profile }
 
-    private var due: [Check] { ShelfInsights.dueForRecheck(checks) }
+    /// Lauf 11 (H5): Teile des Starts von oben nach unten – Personenwahl, Kamera, höchstens ein Nebenelement.
+    enum StartPart: String, CaseIterable { case people, camera, secondary }
+    static let startParts: [StartPart] = [.people, .camera, .secondary]
+    /// Lauf 11 (H5): „Produkt erneut prüfen“ und „Zuletzt“ nicht mehr auf dem Start, sondern in „Produkte“.
+    static let showsRecheckOnStart = false
+    static let showsLastOnStart = false
 
     var body: some View {
         NavigationStack {
@@ -50,8 +54,9 @@ struct ShieldView: View {
                                 .multilineTextAlignment(.center)
                         }
                     }
+                    // Lauf 11 (H5): nur Personenwahl, Kamera und ein Nebenelement (die Kacheln). „Produkt erneut
+                    // prüfen“ und „Zuletzt“ stehen jetzt in „Produkte“ (`ShelfView`).
                     rows
-                    if let last = checks.first { lastTile(last) }
                 }
                 .padding(.horizontal, ShieldView.paperEdge)
                 .padding(.top, 12)
@@ -407,8 +412,7 @@ struct ShieldView: View {
     static let tileCorner: CGFloat = 14
 
     private var rows: some View {
-        let tileShape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(ShieldView.tileRows(severity: profile.severity).enumerated()), id: \.offset) { _, line in
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(line) { row in
@@ -416,16 +420,6 @@ struct ShieldView: View {
                             .buttonStyle(.plain)
                     }
                 }
-            }
-            if !due.isEmpty {
-                Button(action: onShowShelf) {
-                    lineRow(symbol: "arrow.triangle.2.circlepath",
-                            title: due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count),
-                            detail: ShieldView.recheckDetail(count: due.count))
-                }
-                .buttonStyle(.plain)
-                .background(Palette.paper, in: tileShape)
-                .overlay(tileShape.strokeBorder(Palette.dots, lineWidth: 1))
             }
         }
     }
@@ -488,95 +482,9 @@ struct ShieldView: View {
     /// geprüft …" war abgeschnitten.
     static let detailLineLimit = 2
 
-    private func lineRow(symbol: String, title: String, detail: String?) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(ShieldView.recheckSymbolColor)
-                .frame(width: ShieldView.symbolColumn)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
-                if let detail {
-                    Text(detail).font(theme.font(.footnote)).foregroundStyle(Palette.secondaryInk)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : ShieldView.detailLineLimit)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .frame(minHeight: ShieldView.rowMinHeight)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Letzter Beleg
-
-    /// Lauf 9 (Entwurf D, Mangel F4): „Zuletzt“ als eine Kachel mit Urteilszeichen, Name und Urteil; führt zum Beleg.
-    /// „Alle Produkte“ rechts daneben als Verweis.
-    private func lastTile(_ last: Check) -> some View {
-        let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
-        let verdict = last.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("home.last.short").uppercased())
-                    .font(.system(size: monoSize, weight: .medium, design: .monospaced))
-                    .tracking(ReceiptFont.monoTracking)
-                    .foregroundStyle(Palette.mono)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(T("home.last.all"), action: onShowShelf)
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .tint(theme.accent)
-            }
-            .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
-            NavigationLink { CheckDetailView(check: last) } label: {
-                HStack(spacing: 10) {
-                    if let verdict, let symbol = VerdictHeader.symbol(for: verdict) {
-                        Image(systemName: symbol)
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(VerdictTone.of(verdict).symbolColor)
-                            .accessibilityHidden(true)
-                    } else {
-                        Image(systemName: "magnifyingglass")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(Palette.blueGrey)
-                            .accessibilityHidden(true)
-                    }
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(last.displayName)
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(1)
-                        if let verdict {
-                            let line = CheckRow.line(verdict, theme: theme)
-                            Text(last.date.formatted(.relative(presentation: .named)) + " · " + line.text)
-                                .font(theme.font(.caption, weight: .medium))
-                                .foregroundStyle(Palette.secondaryInk)
-                                .lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.secondaryInk)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity, minHeight: ShieldView.rowMinHeight, alignment: .leading)
-                .background(Palette.paper, in: shape)
-                .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
-                .contentShape(shape)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    // Lauf 10 (Aufräumen): `lastReceipt`, `receiptStub` und `stubLine` entfernt, sie wurden seit Lauf 9 nirgends
-    // mehr angezeigt (die letzte Prüfung steht seit Lauf 9 als Kachel `lastTile`). `stubWords` bleibt, weil ein
-    // bestehender Test es prüft.
+    // Lauf 10 (Aufräumen): `lastReceipt`, `receiptStub` und `stubLine` entfernt. Lauf 11 (H5): auch `lastTile`
+    // („Zuletzt“) und `lineRow` („erneut prüfen“) – beides steht jetzt in „Produkte“ (die Liste zeigt die neueste
+    // Prüfung oben, `ShelfView.recheckBanner`). `stubWords` bleibt, weil ein bestehender Test es prüft.
 
     /// Markierte Wörter für den Bon-Abriss (höchstens drei, jedes Wort nur einmal).
     static func stubWords(_ check: Check, profile: AllergyProfile) -> [MarkedWord] {
@@ -627,7 +535,7 @@ struct CheckRow: View {
                 if showsBadge, let verdict {
                     let badge = CheckRow.badge(verdict, theme: theme)
                     Image(systemName: badge.symbol)
-                        .font(.system(size: CheckRow.badgeSize * 0.62, weight: .bold))
+                        .font(.system(size: CheckRow.badgeSymbolSize, weight: .bold))
                         .foregroundStyle(badge.color)
                         .frame(width: CheckRow.badgeSize, height: CheckRow.badgeSize)
                         .background(Circle().fill(Palette.paper))
@@ -663,8 +571,10 @@ struct CheckRow: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .accessibilityHidden(true)
                         }
+                        // Lauf 11 (H4): „enthalten“ fett, Spur/möglich mittel – auch bei gleichem Rot ist
+                        // „enthalten“ lauter.
                         Text(line.text)
-                            .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
+                            .font(theme.font(.subheadline, weight: CheckRow.lineWeight(verdict)))
                             .lineLimit(1)
                     }
                     .foregroundStyle(line.color)
@@ -712,21 +622,42 @@ struct CheckRow: View {
 
     /// Was in der Zeile unter dem Namen steht: Treffer rot, Spuren rot bei schwerer Allergie, sonst bernstein,
     /// sonst das Urteil in seiner Farbe.
+    /// Lauf 11 (H4, H14): Farbe wie im Bericht (Rot = meiden, Bernstein = Vorsicht/unklar, Schiefer = kein Treffer;
+    /// Spur und möglich bei schwerer Allergie rot – Farbe darf nie beruhigen). „enthalten: …“ steht jetzt davor wie
+    /// „Spuren: …“ und „möglich: …“, und die Namen sind dieselben kurzen wie auf Karte und Start („Nüsse“ statt
+    /// „Schalenfrüchte (Nüsse)“).
     static func line(_ verdict: Verdict, theme: Theme) -> (text: String, color: Color, marked: Bool) {
         if !verdict.contains.isEmpty {
-            return (verdict.contains.prefix(3).map(\.title).joined(separator: ", "), Palette.redInk, true)
+            return (T("shelf.row.contains", names(verdict.contains)), Palette.redInk, true)
         }
         if !verdict.traces.isEmpty {
-            let names = verdict.traces.prefix(3).map(\.title).joined(separator: ", ")
-            return (T("summary.traces", names), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
+            return (T("summary.traces", names(verdict.traces)), verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
         let style = VerdictStyle(verdict, theme: theme)
         if verdict.level == .nothingFound { return (T("verdict.none.short"), Palette.blueGrey, false) }
         if !verdict.possible.isEmpty {
-            return (T("summary.possible", verdict.possible.prefix(3).map(\.title).joined(separator: ", ")),
+            return (T("summary.possible", names(verdict.possible)),
                     verdict.tracesMatter ? Palette.redInk : Palette.amberInk, true)
         }
         return (style.title, style.color, false)
+    }
+
+    /// Lauf 11 (H14): kurzer Name eines Treffers („Nüsse“), eigene Einträge wie eingetragen.
+    static func shortName(_ hit: Hit) -> String {
+        hit.allergen?.shortTitle ?? hit.title
+    }
+
+    /// Höchstens drei kurze Namen, durch Komma getrennt.
+    static func names(_ hits: [Hit]) -> String {
+        hits.prefix(3).map { shortName($0) }.joined(separator: ", ")
+    }
+
+    /// Lauf 11 (H4): Schriftstärke der Urteilszeile: enthalten fett, Spur/möglich mittel, sonst normal.
+    static func lineWeight(_ verdict: Verdict) -> Font.Weight {
+        if !verdict.contains.isEmpty { return .bold }
+        if verdict.level == .nothingFound { return .regular }
+        if !verdict.traces.isEmpty || !verdict.possible.isEmpty { return .medium }
+        return .regular
     }
 
     /// Lauf 7 (D52): Symbol vor der Urteilszeile, in derselben Reihenfolge wie `line`: enthalten = Kreuz, Spuren =
@@ -748,5 +679,7 @@ struct CheckRow: View {
         return (VerdictStyle(verdict, theme: theme).symbol, row.color)
     }
 
-    static let badgeSize: CGFloat = 22
+    /// Lauf 11 (H4): Abzeichen 26 pt mit 18-pt-Zeichen (vorher 22 pt mit rund 14 pt, wirkte wie 16 px).
+    static let badgeSize: CGFloat = 26
+    static let badgeSymbolSize: CGFloat = 18
 }

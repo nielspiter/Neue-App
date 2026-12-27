@@ -772,3 +772,64 @@ Grundlage: Befund „Spurenfrei Nachprüfung Lauf 9 · Funktion“ (Stand 645fd3
 ### Offen (Lauf 10)
 - Unbenutzte alte Legenden-Texte `bon.legend.contains/.trace/.color` noch in den Tabellen.
 - Notfall-Zeile in der Vorschau steht in der Sprache der App, auf der Vollbild-Karte in der Kartensprache.
+
+## Prüfrunde 27.12., Lauf 11 Design
+
+Grundlage: Design-Nachprüfung Lauf 9 „Küchenbeleg“ (Bilder vom Stand 645fd37b1, also vor Lauf 10; Noten 7,5 · 7,5 ·
+8 · 7,5 · 7). Kern unverändert, nur App-Mittel.
+
+- **H1 Kein Treffer ohne Siegel:** runder Stempel „FÜR MIA GELESEN“ entfernt (`NoHitStamp` weg). Stattdessen unter dem
+  Urteil ein eckiger Vermerk `ReadNote`: Gesicht 20 pt (neutral, auch ohne schwere Allergie) + „Gelesen für Mia ·
+  27.12. · 08:51“ in Schiefer, Ecke 4 pt, feine Linie, nicht gedreht, keine Versalien, kein Haken. Garantie-Kasten
+  steht jetzt direkt unter der Begründung, die Suchwörter danach (`CheckReport.noHitParts`); geschätzt endet der
+  Kasten bei y ≈ 575 (Fertig-Leiste ab ≈ 756). „Durchatmen“ war schon in Lauf 10 weg.
+- **H2 Änderung nach dem Urteil:** `CheckReport.leadSections` – Beleg immer zuerst, dann die Änderungskarte in Bernstein
+  (Tönung #FFF1D6, Rand #C08410, Warndreieck): „Rezeptur geändert – Etikett selbst prüfen“, „Frühere Prüfung: <Datum>“
+  (am selben Tag mit Uhrzeit, `previousDateText`), Zeilen „Spuren → nicht gefunden“ ohne Pfeile nach oben/unten.
+  „deiner“ entfällt (auch in `report.same`). Ursache des falschen Datums im Bild: das Ergebnis verglich die Kekse des
+  Bildschirmfotos mit dem heute angelegten Müsli; jetzt nur Vergleich mit derselben Ware (`CheckResultView.isSameProduct`).
+- **H3 Grammatik:** „Gesucht und nicht gefunden: Milch, Eier, Erdnüsse“ (`verdict.none.searched`, Aufzählung nach dem
+  Doppelpunkt, 8 Sprachen ohne Beugung); die Zeile darunter heißt jetzt „Suchwörter: …“ (`bon.searched`), damit nicht
+  zweimal „Gesucht“ steht.
+- **H4 Produkte:** „enthalten: Kiwi, Nüsse“ fett, Spur/möglich mittel, „Kein Treffer“ normal in Schiefer
+  (`CheckRow.lineWeight`); Farbe wie im Bericht (Spur/möglich bei schwerer Allergie bleibt rot – Sicherheitsregel,
+  sonst Bernstein). Abzeichen 26 pt mit 18-pt-Zeichen (vorher 22/≈14).
+- **H5 Start ruhiger:** nur Personenwahl, Kamera (mit Guthaben-Zeile) und die Kacheln (`ShieldView.startParts`).
+  „Produkt erneut prüfen“ jetzt als Hinweis über der Liste in „Produkte“ (`ShelfView.recheckBanner`), „Zuletzt“ ist die
+  oberste Zeile der Liste; `lastTile`/`lineRow` entfernt. Notfall-Kachel in eigener Zeile war schon Lauf 10.
+- **H8 Legende:** Musterfelder sind `MarkFill` selbst (rosa Fläche + rote 2,5-pt-Linie; gestrichelt rot bei schwerer
+  Allergie, sonst Bernstein, `ReceiptLegend.sampleTones`). Legende steht über der Zutatenliste (vorher darunter am
+  Verlauf über „Fertig“).
+- **H14 Karte:** „Vorzeigen“ und „Teilen“ nebeneinander (Teilen nicht mehr halb unter der Menüleiste); Sprachreihe bis
+  an den Bildschirmrand mit 44-pt-Ausblendung (`CardLanguagePicker.inset/fadeWidth`); kurze Namen überall
+  („Nüsse“): Produktliste (`CheckRow.shortName`) und Profil wie Karte und Start.
+- **H15 Vollbild-Karte:** Papier #FFFCF6 statt Reinweiß (`FullCardView.paper`), Ordnungszahlen 01–04 weg (auch in der
+  Vorschau), Haftungshinweis fest über der Sprachleiste (`disclaimerPinned`), Sprachleiste randlos mit Ausblendung.
+- **H9 (App-Teil):** Profil zeigt die gezeichneten Gesichter statt `person.fill` (`ProfileScreen.usesFaces`).
+- **H12 (App-Teil):** Stärke-Symbole `exclamationmark` / `.2` / `.3` statt drei ähnlicher Tachos (`levelMarks` 1/2/3).
+- **H7 (App-Teil):** geprüft – die App setzt keine eigene Menüleisten-Farbe; `TabShell` malt `systemBackground`
+  selbst, `UITabBarAppearance` wirkt dort nicht (die System-Leiste ist versteckt). Nichts mit App-Mitteln möglich.
+- **Texte:** neu `readnote.me/.for`, `verdict.none.searched`, `report.changed.title/.since`, `shelf.row.contains`;
+  geändert `bon.searched`, `report.same` (ohne „deiner“); entfernt `stamp.*`, `report.changed`, `verdict.none.reason`,
+  `bon.legend.contains/.trace/.color` (offen aus Lauf 10). `check_strings.py`: OK.
+- **Geänderte Tests (gewollt, mit Kommentar):** `testLauf9DesignStampWithoutCheckmark` (prüft jetzt `ReadNote`: kein
+  Ring/Haken/Siegel, nicht gedreht, keine Versalien), `testLauf10V1NoReliefBeforeGuarantee` (Gesicht neutral für jede
+  Stärke statt `NoHitStamp.mood`). Neu: 8 Tests `testLauf11Design…`.
+- **Bildschirmfotos:** Ablauf unverändert; nur Kommentar in `screenshots.txt` angepasst.
+
+### Kern-Liste (Lauf 11, für die Steuerung)
+- **H6** Hintergründe: Kern-Seiten (Fragebogen, Bezahlseite, Zustimmung, Profil-Teil von `CoreSettingsView`) grau
+  243/242/247 gegen App-Leinen – braucht `Theme.Backdrop.color(Color)`.
+- **H7** Menüleiste: `TabShell.barBackground` = `systemBackground` (hell reinweiß, dunkel reinschwarz) – braucht eine
+  Theme-Farbe für die Leiste.
+- **H9** Profil: Reihenfolge Abo vor Personen und Titelabstand in `CoreSettingsView`.
+- **H10** Bezahlseite bei größter Schrift.
+- **H11** Bezahlseite: Hinweis doppelt, Abzeichen ohne Zahl, Links gestapelt.
+- **H12** Fragebogen Stärke: kein Weiter-Knopf, Preiszeile (Kern); Symbole sind App-Teil (erledigt).
+- **H13** Fragebogen Allergene: kein Scroll-Hinweis, eckige Häkchen.
+
+### Offen (Lauf 11)
+- `home.last.short` / `home.last.all` sind seit H5 unbenutzt (noch in den Tabellen).
+- Höhe des Garantie-Kastens ist geschätzt, nicht gemessen (kein Mac): im nächsten Bildschirmfoto
+  `3-ergebnis-mia-kein-treffer` prüfen.
+- Änderungskarte vergleicht alle 14 Allergene, nicht nur die der gewählten Person.

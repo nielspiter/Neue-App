@@ -222,7 +222,8 @@
 "reminder.toggle" = "Erinnern, wenn ein Produkt alt ist";
 
 "report.ask.source" = "Bei schwerer Allergie immer das Etikett selbst lesen. Im Zweifel beim Hersteller (Kontakt steht auf der Packung), beim Personal oder in deiner Allergie-Praxis nachfragen.";
-"report.changed" = "Anders als bei deiner Prüfung am %@";
+"report.changed.title" = "Rezeptur geändert – Etikett selbst prüfen";
+"report.changed.since" = "Frühere Prüfung: %@";
 "report.changed.hint" = "Hersteller ändern manchmal ihre Rezeptur. Lies die Packung genau.";
 "report.claims" = "Angabe auf der Packung: %@. Das ist eine Angabe des Herstellers, du entscheidest selbst.";
 "report.correct" = "Gelesenen Text berichtigen";
@@ -246,7 +247,7 @@
 "report.read.full" = "Ganze Zutatenliste gelesen (%d Zutaten)";
 "report.read.none" = "Zutatenliste nicht lesbar";
 "report.read.partial" = "Zutatenliste nur teilweise gelesen";
-"report.same" = "Gleiche Allergene wie bei deiner Prüfung am %@.";
+"report.same" = "Gleiche Allergene wie bei der Prüfung am %@.";
 "report.severe" = "Bei schwerer Allergie: Notfall-Medikamente immer dabeihaben.";
 "report.share" = "Prüfung teilen, z. B. mit dem Hersteller";
 "report.share.hint" = "Teilt Produkt, Ergebnis und gelesenen Text, ohne Foto.";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "Spur · schwer";
 "bon.possible" = "möglich";
 "bon.promise.title" = "Kein Versprechen – im Zweifel nachfragen";
-"bon.legend.contains" = "Fläche = steht drin";
-"bon.legend.trace" = "gestrichelt = Spur oder möglich";
-"bon.legend.color" = "Rot heißt meiden, Gelb heißt Vorsicht.";
 "home.title.me" = "Für mich";
 "home.title.for" = "Für %@";
 "plan.progress" = "Fragebogen fertig";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Suche leeren";
 "verdict.none.plain" = "Nichts gefunden.";
 "verdict.none.short.for" = "Kein Treffer für %@";
-"verdict.none.reason" = "Nichts von %@ gefunden – weder als Zutat noch als Spur.";
-"bon.searched" = "Gesucht: %@";
+"verdict.none.searched" = "Gesucht und nicht gefunden: %@";
+"bon.searched" = "Suchwörter: %@";
+"shelf.row.contains" = "enthalten: %@";
 "bon.hits.one" = "1 Treffer";
 "bon.hits.many" = "%d Treffer";
 "bon.read.done" = "%d Zutaten gelesen";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "Spur oder möglich";
 "bon.legend.avoid" = "meiden";
 "bon.legend.caution" = "Vorsicht";
-"stamp.me" = "Für dich gelesen";
-"stamp.for" = "Für %@ gelesen";
+"readnote.me" = "Gelesen für dich";
+"readnote.for" = "Gelesen für %@";
 "cross.for.me" = "Für dich";
 "cross.for" = "Für %@";
 "home.who" = "Für wen prüfen wir?";

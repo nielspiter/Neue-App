@@ -59,6 +59,18 @@ struct CheckResultView: View {
         return sample
     }
     @State private var previous: Check?
+
+    /// Lauf 11 (H2): Die frühere Prüfung wird über den gespeicherten Stand gesucht; gezeigt wird aber `current`
+    /// (berichtigt oder – nur für Bildschirmfotos – das Beispiel „Hafer-Kekse“). Passt das Produkt nicht, gibt es
+    /// keinen Vergleich (vorher: „Anders als bei deiner Prüfung am <heute>“ mit dem Müsli verglichen).
+    private var comparablePrevious: Check? {
+        CheckResultView.isSameProduct(previous, as: current) ? previous : nil
+    }
+
+    static func isSameProduct(_ previous: Check?, as current: AllergenAnalysis) -> Bool {
+        guard let previous else { return false }
+        return previous.productKey == ShelfInsights.productKey(name: current.product.name, brand: current.product.brand)
+    }
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
     @AppStorage(Household.activeKey) private var activeID = Person.meID
@@ -117,8 +129,9 @@ struct CheckResultView: View {
                     analysis: current, profile: profile,
                     productName: current.product.name, brand: current.product.brand,
                     photos: images,
-                    changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
-                    previousDate: previous?.date,
+                    // Lauf 11 (H2): nur mit einer früheren Prüfung desselben Produkts vergleichen.
+                    changes: comparablePrevious.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
+                    previousDate: comparablePrevious?.date,
                     personName: person.isMe ? nil : person.name,
                     onCorrect: current.kind == .label ? { correcting = true } : nil,
                     // Verbesserung 8: Uhrzeit im Kopf und Datum im Stempel = echte Prüfzeit.

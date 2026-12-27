@@ -222,7 +222,8 @@
 "reminder.toggle" = "Remind me when a product is old";
 
 "report.ask.source" = "With a severe allergy, always read the label yourself. If in doubt, ask the maker (contact details are on the pack), the staff or your allergy clinic.";
-"report.changed" = "Different from your check on %@";
+"report.changed.title" = "Recipe changed – check the label yourself";
+"report.changed.since" = "Earlier check: %@";
 "report.changed.hint" = "Makers sometimes change their recipe. Read the pack carefully.";
 "report.claims" = "Stated on the pack: %@. This is the maker’s claim; you decide.";
 "report.correct" = "Correct the read text";
@@ -246,7 +247,7 @@
 "report.read.full" = "Whole ingredient list read (%d ingredients)";
 "report.read.none" = "Ingredient list not readable";
 "report.read.partial" = "Ingredient list only partly read";
-"report.same" = "Same allergens as your check on %@.";
+"report.same" = "Same allergens as the check on %@.";
 "report.severe" = "With a severe allergy: always carry your emergency medication.";
 "report.share" = "Share this check, e.g. with the maker";
 "report.share.hint" = "Shares product, result and read text, without the photo.";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "trace · severe";
 "bon.possible" = "possible";
 "bon.promise.title" = "No promise – ask if in doubt";
-"bon.legend.contains" = "Highlight = listed";
-"bon.legend.trace" = "dashed = trace or possible";
-"bon.legend.color" = "Red means avoid, yellow means caution.";
 "home.title.me" = "For me";
 "home.title.for" = "For %@";
 "plan.progress" = "Questions done";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Clear search";
 "verdict.none.plain" = "Nothing found.";
 "verdict.none.short.for" = "No match for %@";
-"verdict.none.reason" = "No %@ found – neither as an ingredient nor as a trace.";
-"bon.searched" = "Searched for: %@";
+"verdict.none.searched" = "Searched for, not found: %@";
+"bon.searched" = "Search words: %@";
+"shelf.row.contains" = "contains: %@";
 "bon.hits.one" = "1 match";
 "bon.hits.many" = "%d matches";
 "bon.read.done" = "%d ingredients read";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "trace or possible";
 "bon.legend.avoid" = "avoid";
 "bon.legend.caution" = "caution";
-"stamp.me" = "Read for you";
-"stamp.for" = "Read for %@";
+"readnote.me" = "Read for you";
+"readnote.for" = "Read for %@";
 "cross.for.me" = "For you";
 "cross.for" = "For %@";
 "home.who" = "Who are we checking for?";

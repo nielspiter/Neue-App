@@ -48,11 +48,15 @@ struct CheckReport: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            // Geänderte Rezeptur ist eine Warnung und steht über dem Beleg. "Gleiche Allergene wie am …" steht darunter
-            // und nur, wenn die frühere Prüfung an einem anderen Tag war (Design-Prüfung Lauf 2).
-            if let changes, !changes.isEmpty { changeCard(changes) }
-            receipt
-            if let changes, changes.isEmpty, CheckReport.showsSameCard(previousDate: previousDate) { changeCard(changes) }
+            // Lauf 11 (H2): zuerst das Urteil, die geänderte Rezeptur darunter als Bernstein-Warnung (vorher über dem
+            // Beleg). "Gleiche Allergene wie am …" nur, wenn die frühere Prüfung an einem anderen Tag war (Lauf 2).
+            ForEach(CheckReport.leadSections(changes: changes, previousDate: previousDate), id: \.self) { section in
+                switch section {
+                case .receipt: receipt
+                case .changes: changeCard(changes ?? [])
+                case .same: changeCard([])
+                }
+            }
             if !photos.isEmpty && analysis.ingredients.isEmpty { photoStrip }
             if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
             if let claims = analysis.claims, !claims.isEmpty { claimsLine(claims) }
@@ -71,6 +75,20 @@ struct CheckReport: View {
             }
         }
     }
+
+    /// Lauf 11 (H2): Teile oben im Bericht, in dieser Reihenfolge. Das Urteil (Beleg) steht immer zuerst.
+    enum LeadSection: Hashable { case receipt, changes, same }
+
+    static func leadSections(changes: [RecipeChange]?, previousDate: Date?, now: Date = Date()) -> [LeadSection] {
+        guard let changes else { return [.receipt] }
+        if !changes.isEmpty { return [.receipt, .changes] }
+        return showsSameCard(previousDate: previousDate, now: now) ? [.receipt, .same] : [.receipt]
+    }
+
+    /// Lauf 11 (H1): Reihenfolge bei „Kein Treffer“ unter der Begründung: zuerst der Garantie-Hinweis (ohne Scrollen
+    /// ganz sichtbar), dann die Suchwörter.
+    enum NoHitPart: Hashable { case guarantee, searched }
+    static let noHitParts: [NoHitPart] = [.guarantee, .searched]
 
     /// Zeigt der Beleg die gelesene Zutatenliste?
     private var showsLabel: Bool { analysis.kind == .label || !analysis.ingredients.isEmpty }
@@ -119,8 +137,12 @@ struct CheckReport: View {
                 HitSummary(verdict: verdict, readLine: CheckReport.readDone(analysis))
             }
             if verdict.level == .nothingFound {
-                searchedLine
-                guaranteeBox
+                ForEach(CheckReport.noHitParts, id: \.self) { part in
+                    switch part {
+                    case .guarantee: guaranteeBox
+                    case .searched: searchedLine
+                    }
+                }
             }
             if showsNextStep { nextStepLine }
             if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
@@ -134,6 +156,10 @@ struct CheckReport: View {
             if showsLabel {
                 VStack(alignment: .leading, spacing: 8) {
                     listHead
+                    // Lauf 11 (H8): Legende über der Liste (vorher darunter, dort verschwand sie unter dem Verlauf).
+                    if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound {
+                        ReceiptLegend(tracesMatter: profile.severity.tracesMatter)
+                    }
                     if verdict.level == .nothingFound {
                         // Entwurf D: ohne Markierung, links eine 3-pt-Leiste in Schiefer.
                         labelSection
@@ -146,7 +172,6 @@ struct CheckReport: View {
                     }
                 }
                 .id(CheckReport.ingredientsID)
-                if CheckReport.showsLegend(analysis) && verdict.level != .nothingFound { ReceiptLegend() }
             }
             if !reasons.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -170,11 +195,12 @@ struct CheckReport: View {
     static func showsSummary(_ verdict: Verdict) -> Bool { !verdict.hits.isEmpty }
 
     /// Lauf 9: Satz unter dem Urteil. Mit Treffern die Unterzeile mit Namen ("Laut Zutatenliste nicht für Mia
-    /// geeignet."), bei „Kein Treffer“ "Nichts von Milch gefunden – weder als Zutat noch als Spur.".
+    /// geeignet."). Lauf 11 (H3): bei „Kein Treffer“ "Gesucht und nicht gefunden: Milch, Eier, Erdnüsse" – eine
+    /// Aufzählung nach dem Doppelpunkt, in keiner Sprache gebeugt (vorher "Nichts von Milch, Eier und Erdnüsse …").
     static func reason(_ verdict: Verdict, profile: AllergyProfile, personName: String?, theme: Theme) -> String? {
         if verdict.level == .nothingFound {
-            let names = profile.allergens.map(\.shortTitle) + profile.customTitles
-            return names.isEmpty ? nil : T("verdict.none.reason", names.formatted(.list(type: .and)))
+            let names = searchedNames(profile: profile)
+            return names.isEmpty ? nil : T("verdict.none.searched", names.joined(separator: ", "))
         }
         // "Unklar" erklärt der nächste Schritt darunter schon.
         if verdict.level == .unclear && verdict.kind != .label { return nil }
@@ -580,34 +606,65 @@ struct CheckReport: View {
 
     // MARK: Rezeptur geändert?
 
+    /// Lauf 11 (H2): geänderte Rezeptur als Bernstein-Warnung unter dem Urteil: „Rezeptur geändert – Etikett selbst
+    /// prüfen“ mit Warndreieck, darunter „Frühere Prüfung: 20. Dez. 2026“ (ohne „deiner“ – die frühere Prüfung gehört
+    /// zum Produkt, nicht zu einer Person) und je Allergen „vorher → jetzt“. Keine Pfeile nach oben/unten mehr: ein
+    /// Pfeil nach unten las sich als Entwarnung. Jede Änderung heißt: Etikett selbst lesen.
     private func changeCard(_ changes: [RecipeChange]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(alignment: .leading, spacing: 8) {
             if changes.isEmpty {
                 Label(T("report.same", previousText), systemImage: "equal.circle")
                     .font(theme.font(.subheadline, weight: .semibold))
                     .foregroundStyle(Palette.ink)
             } else {
-                Label(T("report.changed", previousText), systemImage: "arrow.triangle.2.circlepath")
+                Label(T("report.changed.title"), systemImage: CheckReport.changeSymbol)
                     .font(theme.font(.headline, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(Palette.amberInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !previousText.isEmpty {
+                    Text(T("report.changed.since", previousText))
+                        .font(theme.font(.footnote, weight: .medium))
+                        .foregroundStyle(Palette.ink)
+                }
                 ForEach(changes) { change in
-                    HStack(spacing: 8) {
-                        Image(systemName: change.isWorse ? "arrow.up" : "arrow.down")
-                            .foregroundStyle(change.isWorse ? Palette.redInk : Color.readableSecondary)
-                        Text(change.title).font(theme.font(.subheadline, weight: .semibold))
-                        Spacer()
-                        Text("\(change.before?.title ?? T("status.none")) → \(change.after?.title ?? T("status.none"))")
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(change.title)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        Text(CheckReport.changeLine(change))
                             .font(theme.font(.footnote))
-                            .foregroundStyle(Color.readableSecondary)
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.trailing)
                     }
                     .accessibilityElement(children: .combine)
                 }
-                Text(T("report.changed.hint")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                Text(T("report.changed.hint"))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(changes.isEmpty ? Palette.paper : Palette.tintCaution, in: shape)
+        .overlay(shape.strokeBorder(changes.isEmpty ? Color.clear : Palette.traceLine, lineWidth: 1.5))
+    }
+
+    /// Lauf 11 (H2): Zeichen der Änderungskarte (Warndreieck in Bernstein, kein Pfeil).
+    static let changeSymbol = "exclamationmark.triangle.fill"
+
+    /// Lauf 11 (H2): "Spuren → nicht gefunden" (waagrechter Pfeil, keine Richtung nach oben oder unten).
+    static func changeLine(_ change: RecipeChange) -> String {
+        (change.before?.title ?? T("status.none")) + " → " + (change.after?.title ?? T("status.none"))
+    }
+
+    /// Lauf 11 (H2): Datum der früheren Prüfung; am selben Tag mit Uhrzeit, sonst nur das Datum.
+    static func previousDateText(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: now)
+            ? date.formatted(date: .abbreviated, time: .shortened)
+            : date.formatted(date: .abbreviated, time: .omitted)
     }
 
     /// "Gleiche Allergene wie bei deiner Prüfung am …" nur, wenn diese Prüfung an einem anderen Tag war als heute
@@ -618,7 +675,7 @@ struct CheckReport: View {
     }
 
     private var previousText: String {
-        previousDate?.formatted(date: .abbreviated, time: .omitted) ?? ""
+        previousDate.map { CheckReport.previousDateText($0) } ?? ""
     }
 
     /// Was der Hersteller selbst angibt (z. B. "glutenfrei"). Information, du entscheidest selbst.

@@ -78,11 +78,22 @@ enum Severity: String, CaseIterable, Identifiable, Codable {
     }
     /// Lauf 7 (D48): Stufen-Symbol im Fragebogen, ein Zeiger, der mit der Stärke steigt (ein Drittel, zwei Drittel,
     /// voll). Eindeutig als Stufe lesbar, anders als die früheren Bildchen (D10: Magen, Ausrufezeichen).
+    /// Lauf 11 (H12): Die drei Tacho-Zeiger (33/67/100 %) sahen in 22 pt fast gleich aus. Jetzt ein, zwei, drei
+    /// Ausrufezeichen: die Stufe ist schon an der Zahl der Zeichen zu sehen (SF Symbols 2, ab iOS 14).
     var levelSymbol: String {
         switch self {
-        case .intolerance: return "gauge.with.dots.needle.33percent"
-        case .allergy: return "gauge.with.dots.needle.67percent"
-        case .severe: return "gauge.with.dots.needle.100percent"
+        case .intolerance: return "exclamationmark"
+        case .allergy: return "exclamationmark.2"
+        case .severe: return "exclamationmark.3"
+        }
+    }
+
+    /// Lauf 11 (H12): Zahl der Zeichen im Stufen-Symbol (getestet: steigt mit der Stärke).
+    var levelMarks: Int {
+        switch self {
+        case .intolerance: return 1
+        case .allergy: return 2
+        case .severe: return 3
         }
     }
     var promptValue: String {

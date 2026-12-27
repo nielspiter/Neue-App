@@ -222,7 +222,8 @@
 "reminder.toggle" = "Herinner me als een product oud is";
 
 "report.ask.source" = "Lees bij een ernstige allergie het etiket altijd zelf. Bij twijfel vraag je het de fabrikant (contactgegevens op de verpakking), het personeel of je allergoloog.";
-"report.changed" = "Anders dan je controle van %@";
+"report.changed.title" = "Recept gewijzigd – controleer zelf het etiket";
+"report.changed.since" = "Eerdere controle: %@";
 "report.changed.hint" = "Fabrikanten passen soms hun recept aan. Lees de verpakking goed.";
 "report.claims" = "Op de verpakking vermeld: %@. Dit is de bewering van de fabrikant; jij beslist.";
 "report.correct" = "Gelezen tekst verbeteren";
@@ -246,7 +247,7 @@
 "report.read.full" = "Hele ingrediëntenlijst gelezen (%d ingrediënten)";
 "report.read.none" = "Ingrediëntenlijst niet leesbaar";
 "report.read.partial" = "Ingrediëntenlijst maar deels gelezen";
-"report.same" = "Dezelfde allergenen als bij je controle van %@.";
+"report.same" = "Dezelfde allergenen als bij de controle van %@.";
 "report.severe" = "Bij een ernstige allergie: heb altijd je noodmedicatie bij je.";
 "report.share" = "Controle delen, bijv. met de fabrikant";
 "report.share.hint" = "Deelt product, resultaat en gelezen tekst, zonder foto.";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "sporen · ernstig";
 "bon.possible" = "mogelijk";
 "bon.promise.title" = "Geen belofte – vraag bij twijfel";
-"bon.legend.contains" = "Vlak = staat erin";
-"bon.legend.trace" = "gestippeld = sporen of mogelijk";
-"bon.legend.color" = "Rood betekent vermijden, geel voorzichtig.";
 "home.title.me" = "Voor mij";
 "home.title.for" = "Voor %@";
 "plan.progress" = "Vragen klaar";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Zoekopdracht wissen";
 "verdict.none.plain" = "Niets gevonden.";
 "verdict.none.short.for" = "Geen treffer voor %@";
-"verdict.none.reason" = "Niets van %@ gevonden – niet als ingrediënt en niet als spoor.";
-"bon.searched" = "Gezocht: %@";
+"verdict.none.searched" = "Gezocht en niet gevonden: %@";
+"bon.searched" = "Zoekwoorden: %@";
+"shelf.row.contains" = "bevat: %@";
 "bon.hits.one" = "1 treffer";
 "bon.hits.many" = "%d treffers";
 "bon.read.done" = "%d ingrediënten gelezen";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "spoor of mogelijk";
 "bon.legend.avoid" = "vermijden";
 "bon.legend.caution" = "voorzichtig";
-"stamp.me" = "Voor jou gelezen";
-"stamp.for" = "Voor %@ gelezen";
+"readnote.me" = "Gelezen voor jou";
+"readnote.for" = "Gelezen voor %@";
 "cross.for.me" = "Voor jou";
 "cross.for" = "Voor %@";
 "home.who" = "Voor wie controleren we?";

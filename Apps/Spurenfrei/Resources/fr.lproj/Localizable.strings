@@ -222,7 +222,8 @@
 "reminder.toggle" = "Me rappeler quand un produit est ancien";
 
 "report.ask.source" = "En cas d’allergie sévère, lis toujours l’étiquette toi-même. En cas de doute, demande au fabricant (coordonnées sur l’emballage), au personnel ou à ton allergologue.";
-"report.changed" = "Différent de ta vérification du %@";
+"report.changed.title" = "Recette modifiée – vérifie toi-même l’étiquette";
+"report.changed.since" = "Vérification précédente : %@";
 "report.changed.hint" = "Les fabricants changent parfois leur recette. Lis l’emballage attentivement.";
 "report.claims" = "Indiqué sur l’emballage : %@. C’est l’affirmation du fabricant ; tu décides.";
 "report.correct" = "Corriger le texte lu";
@@ -246,7 +247,7 @@
 "report.read.full" = "Toute la liste d’ingrédients lue (%d ingrédients)";
 "report.read.none" = "Liste d’ingrédients illisible";
 "report.read.partial" = "Liste d’ingrédients lue en partie seulement";
-"report.same" = "Mêmes allergènes que lors de ta vérification du %@.";
+"report.same" = "Mêmes allergènes que lors de la vérification du %@.";
 "report.severe" = "En cas d’allergie sévère : garde toujours tes médicaments d’urgence sur toi.";
 "report.share" = "Partager la vérification, p. ex. avec le fabricant";
 "report.share.hint" = "Partage le produit, le résultat et le texte lu, sans la photo.";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "traces · sévère";
 "bon.possible" = "possible";
 "bon.promise.title" = "Aucune promesse – en cas de doute, demande";
-"bon.legend.contains" = "Surligné = présent";
-"bon.legend.trace" = "pointillé = traces ou possible";
-"bon.legend.color" = "Rouge veut dire éviter, jaune prudence.";
 "home.title.me" = "Pour moi";
 "home.title.for" = "Pour %@";
 "plan.progress" = "Questions terminées";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Effacer la recherche";
 "verdict.none.plain" = "Rien trouvé.";
 "verdict.none.short.for" = "Aucune correspondance pour %@";
-"verdict.none.reason" = "Rien trouvé de %@ – ni comme ingrédient ni comme trace.";
-"bon.searched" = "Recherché : %@";
+"verdict.none.searched" = "Recherché, non trouvé : %@";
+"bon.searched" = "Mots cherchés : %@";
+"shelf.row.contains" = "contient : %@";
 "bon.hits.one" = "1 correspondance";
 "bon.hits.many" = "%d correspondances";
 "bon.read.done" = "%d ingrédients lus";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "trace ou possible";
 "bon.legend.avoid" = "éviter";
 "bon.legend.caution" = "prudence";
-"stamp.me" = "Lu pour toi";
-"stamp.for" = "Lu pour %@";
+"readnote.me" = "Lu pour toi";
+"readnote.for" = "Lu pour %@";
 "cross.for.me" = "Pour toi";
 "cross.for" = "Pour %@";
 "home.who" = "Pour qui vérifions-nous ?";

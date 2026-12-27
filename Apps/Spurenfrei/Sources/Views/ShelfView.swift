@@ -162,6 +162,10 @@ struct ShelfView: View {
                     PersonPicker(people: people, activeID: $activeID)
                         .padding(.bottom, ShelfView.chipSpacing)
                 }
+                // Lauf 11 (H5): „Produkt erneut prüfen“ steht hier statt auf dem Start; die betroffenen Zeilen tragen
+                // zusätzlich „Erneut prüfen, älter als drei Monate“. „Zuletzt“ ist die oberste Zeile der Liste.
+                let due = ShelfInsights.dueForRecheck(checks)
+                if !due.isEmpty { recheckBanner(count: due.count) }
                 if shown.isEmpty {
                     Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
                         .font(theme.font(.subheadline))
@@ -194,6 +198,38 @@ struct ShelfView: View {
         } message: { group in
             Text(ShelfGroup.deleteMessage(count: group.count))
         }
+    }
+
+    /// Lauf 11 (H5): Hinweis auf alte Prüfungen über der Liste (vorher eine Zeile auf dem Start). Tinte, kein Rot:
+    /// Rot heißt in der Liste nur „Produkt mit Treffer“ (D32).
+    private func recheckBanner(count: Int) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: ShieldView.recheckSymbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(ShieldView.recheckSymbolColor)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ShelfView.recheckTitle(count: count))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                Text(ShieldView.recheckDetail(count: count))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Palette.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Palette.paper, in: shape)
+        .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .padding(.bottom, ShelfView.chipSpacing)
+    }
+
+    /// „1 Produkt erneut prüfen“ / „3 Produkte erneut prüfen“.
+    static func recheckTitle(count: Int) -> String {
+        count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", count)
     }
 
     /// Abstand unter den Personen-Chips (D21).

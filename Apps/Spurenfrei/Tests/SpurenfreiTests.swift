@@ -3201,21 +3201,24 @@ final class SpurenfreiTests: XCTestCase {
     }
 
     /// Stempel bei „Kein Treffer“: ohne Haken, kein Siegel, gedreht und gedämpft; die Gesichter liegen als Bilder vor.
+    /// Lauf 11 (H1, gewollte Änderung): Der runde Stempel ist durch den eckigen Vermerk `ReadNote` ersetzt (die
+    /// Prüfung las ihn als Freigabe-Siegel). Geprüft wird jetzt: kein Ring, kein Haken, kein Siegel, nicht gedreht,
+    /// normale Schreibung statt Versalien auf der Kreisbahn.
     @MainActor
     func testLauf9DesignStampWithoutCheckmark() {
-        for part in NoHitStamp.parts {
+        for part in ReadNote.parts {
             XCTAssertFalse(part.contains("check"), part)
             XCTAssertFalse(part.contains("seal"), part)
+            XCTAssertFalse(part.contains("ring"), part)
         }
-        XCTAssertEqual(NoHitStamp.size, 88)
-        XCTAssertEqual(NoHitStamp.rotation, -8)
-        XCTAssertEqual(NoHitStamp.opacity, 0.85)
-        XCTAssertEqual(NoHitStamp.color, Palette.stamp)
-        let ring = NoHitStamp.ringText(personName: "Mia", date: Date(timeIntervalSince1970: 1_800_000_000))
-        XCTAssertTrue(ring.contains("MIA"), ring)
-        XCTAssertFalse(ring.contains("✓"))
-        XCTAssertEqual(ring, ring.uppercased())
-        XCTAssertFalse(NoHitStamp.ringText(personName: nil, date: Date()).isEmpty)
+        XCTAssertEqual(ReadNote.rotation, 0)
+        XCTAssertLessThanOrEqual(ReadNote.corner, 6)
+        XCTAssertEqual(ReadNote.color, Palette.blueGrey)
+        let note = ReadNote.text(personName: "Mia", date: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertTrue(note.contains("Mia"), note)
+        XCTAssertFalse(note.contains("✓"))
+        XCTAssertNotEqual(note, note.uppercased())
+        XCTAssertFalse(ReadNote.text(personName: nil, date: Date()).isEmpty)
         XCTAssertEqual(FaceArt.names.count, 6)
         for name in FaceArt.names { XCTAssertNotNil(UIImage(named: name), name) }
         XCTAssertEqual(FaceArt.name(isMe: true, mood: .sorry), "face_ich_sorry")
@@ -3295,8 +3298,11 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(severe.level, .nothingFound)
         XCTAssertEqual(VerdictHeader.kicker(for: mild), T("verdict.none.plain"))
         XCTAssertNil(VerdictHeader.kicker(for: severe))
-        XCTAssertEqual(NoHitStamp.mood(tracesMatter: true), .ok)
-        XCTAssertEqual(NoHitStamp.mood(tracesMatter: false), .happy)
+        // Lauf 11 (H1, gewollte Änderung): Stempel ersetzt durch `ReadNote`; dessen Gesicht ist für jede Stärke
+        // neutral (vorher froh ohne schwere Allergie) – keine Erleichterung neben „Kein Treffer“.
+        XCTAssertEqual(ReadNote.mood, .ok)
+        XCTAssertTrue(VerdictHeader.showsReadNote(mild))
+        XCTAssertTrue(VerdictHeader.showsReadNote(severe))
         // Andere Urteile ohne Zeile.
         let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Erdnüsse", translation: "")]),
                                         profile: AllergyProfile(allergens: [.peanuts]))
@@ -3461,5 +3467,200 @@ final class SpurenfreiTests: XCTestCase {
             }
             XCTAssertNotNil(table["home.emergency.short"], language)
         }
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 11 (Design)
+
+    /// H1: Statt des runden Stempels ein eckiger Vermerk „Gelesen für Mia · 27.12. · 08:51“ (Schiefer, neutrales
+    /// Gesicht); bei „Kein Treffer“ steht der Garantie-Hinweis vor den Suchwörtern.
+    @MainActor
+    func testLauf11DesignReadNoteAndGuaranteeFirst() throws {
+        let clean = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let none = AllergenCheck.verdict(for: clean, profile: mia)
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertTrue(VerdictHeader.showsReadNote(none))
+        XCTAssertNil(VerdictHeader.symbol(for: none))
+        let parts: [CheckReport.NoHitPart] = [.guarantee, .searched]
+        XCTAssertEqual(CheckReport.noHitParts, parts)
+        let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Erdnüsse", translation: "")]), profile: mia)
+        XCTAssertNotEqual(hit.level, .nothingFound)
+        XCTAssertFalse(VerdictHeader.showsReadNote(hit))
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        let text = ReadNote.text(personName: "Mia", date: date)
+        XCTAssertTrue(text.hasPrefix(T("readnote.for", "Mia")), text)
+        XCTAssertTrue(text.contains(date.formatted(date: .omitted, time: .shortened)), text)
+        XCTAssertTrue(ReadNote.text(personName: nil, date: date).hasPrefix(T("readnote.me")))
+        XCTAssertEqual(ReadNote.mood, .ok)
+        XCTAssertEqual(ReadNote.rotation, 0)
+        for dark in [false, true] {
+            XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.blueGrey, dark: dark), rgb(PaletteValues.tintClear, dark: dark)), 4.5)
+        }
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertNil(table["stamp.for"], language)
+            XCTAssertNil(table["stamp.me"], language)
+            XCTAssertFalse((table["readnote.for"] ?? "").isEmpty, language)
+            XCTAssertFalse((table["readnote.me"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// H2: Urteil zuerst, die Änderung darunter als Bernstein-Warnung ohne Pfeil nach unten; Datum der früheren
+    /// Prüfung, kein „deiner“; verglichen wird nur dasselbe Produkt.
+    @MainActor
+    func testLauf11DesignChangeAfterVerdictAmber() throws {
+        let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()) ?? Date()
+        let change = RecipeChange(key: "peanuts", title: "Erdnüsse", before: .traces, after: nil)
+        let withChanges: [CheckReport.LeadSection] = [.receipt, .changes]
+        let only: [CheckReport.LeadSection] = [.receipt]
+        let same: [CheckReport.LeadSection] = [.receipt, .same]
+        XCTAssertEqual(CheckReport.leadSections(changes: [change], previousDate: noon.addingTimeInterval(-5 * 86_400), now: noon), withChanges)
+        XCTAssertEqual(CheckReport.leadSections(changes: nil, previousDate: nil, now: noon), only)
+        XCTAssertEqual(CheckReport.leadSections(changes: [], previousDate: noon.addingTimeInterval(-60), now: noon), only)
+        XCTAssertEqual(CheckReport.leadSections(changes: [], previousDate: noon.addingTimeInterval(-3 * 86_400), now: noon), same)
+        XCTAssertEqual(CheckReport.changeSymbol, "exclamationmark.triangle.fill")
+        let line = CheckReport.changeLine(change)
+        XCTAssertTrue(line.contains("→"), line)
+        XCTAssertFalse(line.contains("↓") || line.contains("↑"), line)
+        let earlier = noon.addingTimeInterval(-8 * 86_400)
+        XCTAssertEqual(CheckReport.previousDateText(earlier, now: noon), earlier.formatted(date: .abbreviated, time: .omitted))
+        let sameDay = noon.addingTimeInterval(-3_600)
+        XCTAssertEqual(CheckReport.previousDateText(sameDay, now: noon), sameDay.formatted(date: .abbreviated, time: .shortened))
+        let german = try lauf10Table("de")
+        XCTAssertEqual(german["report.changed.title"], "Rezeptur geändert – Etikett selbst prüfen")
+        XCTAssertFalse((german["report.same"] ?? "").contains("deiner"))
+        XCTAssertFalse((try lauf10Table("en")["report.same"] ?? "").contains("your"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertNil(table["report.changed"], language)
+            XCTAssertFalse((table["report.changed.title"] ?? "").isEmpty, language)
+            XCTAssertTrue((table["report.changed.since"] ?? "").contains("%@"), language)
+        }
+        // Bernstein lesbar auf der Bernstein-Tönung, Tinte ebenso.
+        for dark in [false, true] {
+            XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.amberInk, dark: dark), rgb(PaletteValues.tintCaution, dark: dark)), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(rgb(PaletteValues.ink, dark: dark), rgb(PaletteValues.tintCaution, dark: dark)), 7)
+        }
+        // Nur dieselbe Ware wird verglichen (das Bildschirmfoto „Kein Treffer“ verglich die Kekse mit dem Müsli).
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.product = ProductInfo(name: "Knusper-Müsli Beere", brand: "Hofgold")
+        let old = Check(analysis: analysis, photo: nil)
+        container.mainContext.insert(old)
+        XCTAssertTrue(CheckResultView.isSameProduct(old, as: analysis))
+        XCTAssertFalse(CheckResultView.isSameProduct(old, as: CheckResultView.noHitSample(from: analysis)))
+        XCTAssertFalse(CheckResultView.isSameProduct(nil, as: analysis))
+    }
+
+    /// H3: „Gesucht und nicht gefunden: Milch, Eier, Erdnüsse“ – Aufzählung nach dem Doppelpunkt, ohne Beugung.
+    @MainActor
+    func testLauf11DesignSearchedListWithoutInflection() throws {
+        let clean = label("de", [Ingredient(text: "Zucker", translation: "")])
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let none = AllergenCheck.verdict(for: clean, profile: mia)
+        let reason = try XCTUnwrap(CheckReport.reason(none, profile: mia, personName: "Mia", theme: AppRecipe.theme))
+        let names = CheckReport.searchedNames(profile: mia).joined(separator: ", ")
+        XCTAssertEqual(reason, T("verdict.none.searched", names))
+        XCTAssertTrue(reason.hasSuffix(names), reason)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertNil(table["verdict.none.reason"], language)
+            let text = try XCTUnwrap(table["verdict.none.searched"], language)
+            XCTAssertTrue(text.hasSuffix("%@"), "\(language): \(text)")
+        }
+        XCTAssertFalse((try lauf10Table("de")["bon.searched"] ?? "").hasPrefix("Gesucht"))
+    }
+
+    /// H4: In „Produkte“ ist „enthalten“ lauter als Spur/möglich (fett, mit „enthalten:“), Farbe wie im Bericht
+    /// (Spur bei schwerer Allergie rot, sonst Bernstein; kein Treffer Schiefer); Abzeichen ≥ 24 pt.
+    @MainActor
+    func testLauf11DesignShelfStrengthAndBadge() throws {
+        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
+        let analysis = try demo()
+        let verdict = AllergenCheck.verdict(for: analysis, profile: severe)
+        XCTAssertFalse(verdict.contains.isEmpty)
+        XCTAssertEqual(CheckRow.lineWeight(verdict), .bold)
+        let line = CheckRow.line(verdict, theme: AppRecipe.theme)
+        XCTAssertEqual(line.color, Palette.redInk)
+        XCTAssertEqual(line.text, T("shelf.row.contains", CheckRow.names(verdict.contains)))
+        let traceOnly = label("de", [Ingredient(text: "Zucker", translation: "")], traces: "Kann Spuren von Erdnüssen enthalten.")
+        let mild = AllergenCheck.verdict(for: traceOnly, profile: AllergyProfile(allergens: [.peanuts], severity: .allergy))
+        XCTAssertEqual(CheckRow.lineWeight(mild), .medium)
+        XCTAssertEqual(CheckRow.line(mild, theme: AppRecipe.theme).color, Palette.amberInk)
+        let hard = AllergenCheck.verdict(for: traceOnly, profile: AllergyProfile(allergens: [.peanuts], severity: .severe))
+        XCTAssertEqual(CheckRow.lineWeight(hard), .medium)
+        XCTAssertEqual(CheckRow.line(hard, theme: AppRecipe.theme).color, Palette.redInk, "Spur bei schwerer Allergie nie ruhiger")
+        let clean = label("de", [Ingredient(text: "Zucker", translation: "")])
+        let none = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts]))
+        XCTAssertEqual(CheckRow.lineWeight(none), .regular)
+        XCTAssertEqual(CheckRow.line(none, theme: AppRecipe.theme).color, Palette.blueGrey)
+        XCTAssertGreaterThanOrEqual(CheckRow.badgeSize, 24)
+        XCTAssertGreaterThanOrEqual(CheckRow.badgeSymbolSize, 18)
+        XCTAssertLessThan(CheckRow.badgeSymbolSize, CheckRow.badgeSize)
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertTrue((try lauf10Table(language)["shelf.row.contains"] ?? "").contains("%@"), language)
+        }
+    }
+
+    /// H5: Start nur mit Personenwahl, Kamera und einem Nebenelement; „erneut prüfen“ und „Zuletzt“ in „Produkte“.
+    @MainActor
+    func testLauf11DesignStartCalm() {
+        let parts: [ShieldView.StartPart] = [.people, .camera, .secondary]
+        XCTAssertEqual(ShieldView.startParts, parts)
+        XCTAssertEqual(ShieldView.startParts.filter { $0 == .secondary }.count, 1)
+        XCTAssertFalse(ShieldView.showsRecheckOnStart)
+        XCTAssertFalse(ShieldView.showsLastOnStart)
+        XCTAssertEqual(ShelfView.recheckTitle(count: 1), T("home.recheck.title.one"))
+        XCTAssertEqual(ShelfView.recheckTitle(count: 3), T("home.recheck.title", 3))
+    }
+
+    /// H8: Legendenfelder sind exakt die Markierungen im Text (enthalten rosa Fläche + rote Linie, Spur gestrichelt
+    /// in der Farbe der Person).
+    @MainActor
+    func testLauf11DesignLegendMatchesMarks() {
+        for severe in [false, true] {
+            let tones = ReceiptLegend.sampleTones(tracesMatter: severe)
+            XCTAssertEqual(tones.count, 2)
+            XCTAssertEqual(tones[0], FindingStatus.contains.tone(tracesMatter: severe))
+            XCTAssertEqual(tones[0].fill, Palette.hitFill)
+            XCTAssertEqual(tones[0].underline, Optional(Palette.hitLine))
+            XCTAssertNil(tones[0].dash)
+            XCTAssertEqual(tones[1], FindingStatus.traces.tone(tracesMatter: severe))
+            XCTAssertEqual(tones[1].underline, Optional(severe ? Palette.hitLine : Palette.traceLine))
+            XCTAssertNotNil(tones[1].dash)
+        }
+    }
+
+    /// H9 (App-Teil) und H12: Gesichter im Profil; Stärke-Symbole mit 1, 2, 3 Zeichen statt drei ähnlicher Tachos.
+    @MainActor
+    func testLauf11DesignProfileFacesAndSeverityMarks() {
+        XCTAssertTrue(ProfileScreen.usesFaces)
+        XCTAssertGreaterThanOrEqual(ProfileScreen.faceSize, 28)
+        for name in FaceArt.names { XCTAssertNotNil(UIImage(named: name), name) }
+        let marks: [Int] = Severity.allCases.map(\.levelMarks)
+        XCTAssertEqual(marks, [1, 2, 3])
+        for severity in Severity.allCases {
+            XCTAssertFalse(severity.levelSymbol.contains("gauge"), severity.levelSymbol)
+            XCTAssertNotNil(UIImage(systemName: severity.levelSymbol), severity.levelSymbol)
+        }
+        XCTAssertEqual(Set(Severity.allCases.map(\.levelSymbol)).count, 3)
+    }
+
+    /// H14/H15: Karte auf Papier wie die Vorschau, ohne Ordnungszahlen, Hinweis fest über der Sprachleiste, deutliche
+    /// Ausblendung, „Teilen“ neben „Vorzeigen“, kurze Namen wie auf der Karte.
+    @MainActor
+    func testLauf11DesignCardPaperNoNumbersNames() {
+        XCTAssertFalse(AllergyCardScreen.showsNumbers)
+        XCTAssertTrue(AllergyCardScreen.shareBesideShow)
+        XCTAssertEqual(FullCardView.paper, Color(hex: 0xFFFCF6))
+        XCTAssertNotEqual(FullCardView.paper, Color.white)
+        XCTAssertTrue(FullCardView.disclaimerPinned)
+        XCTAssertGreaterThanOrEqual(CardLanguagePicker.fadeWidth, 40)
+        let nuts = Hit(key: "nuts", title: Allergen.nuts.title, status: .contains, reason: "", allergen: .nuts, fromText: true)
+        XCTAssertEqual(CheckRow.shortName(nuts), Allergen.nuts.shortTitle)
+        XCTAssertTrue(ShieldView.chips(for: Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts])))
+            .contains(CheckRow.shortName(nuts)))
+        let kiwi = Hit(key: "custom:kiwi", title: "Kiwi", status: .contains, reason: "", allergen: nil, fromText: true)
+        XCTAssertEqual(CheckRow.shortName(kiwi), "Kiwi")
     }
 }

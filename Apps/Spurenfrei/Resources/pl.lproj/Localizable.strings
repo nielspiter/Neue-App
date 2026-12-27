@@ -222,7 +222,8 @@
 "reminder.toggle" = "Przypominaj, gdy produkt jest stary";
 
 "report.ask.source" = "Przy ciężkiej alergii zawsze czytaj etykietę samodzielnie. W razie wątpliwości zapytaj producenta (dane kontaktowe są na opakowaniu), obsługę lub alergologa.";
-"report.changed" = "Inaczej niż w sprawdzeniu z %@";
+"report.changed.title" = "Zmieniona receptura – sprawdź etykietę samodzielnie";
+"report.changed.since" = "Wcześniejsze sprawdzenie: %@";
 "report.changed.hint" = "Producenci czasem zmieniają recepturę. Przeczytaj uważnie opakowanie.";
 "report.claims" = "Na opakowaniu: %@. To deklaracja producenta; decydujesz ty.";
 "report.correct" = "Popraw odczytany tekst";
@@ -364,9 +365,6 @@
 "bon.traces.severe" = "ślady · ciężka";
 "bon.possible" = "możliwe";
 "bon.promise.title" = "Bez gwarancji – w razie wątpliwości pytaj";
-"bon.legend.contains" = "Tło = jest w składzie";
-"bon.legend.trace" = "przerywane = ślady lub możliwe";
-"bon.legend.color" = "Czerwone znaczy unikać, żółte ostrożnie.";
 "home.title.me" = "Dla mnie";
 "home.title.for" = "Dla: %@";
 "plan.progress" = "Pytania gotowe";
@@ -389,8 +387,9 @@
 "shelf.search.clear" = "Wyczyść wyszukiwanie";
 "verdict.none.plain" = "Nic nie znaleziono.";
 "verdict.none.short.for" = "Brak trafień dla %@";
-"verdict.none.reason" = "Nie znaleziono: %@ – ani jako składnika, ani jako śladu.";
-"bon.searched" = "Szukano: %@";
+"verdict.none.searched" = "Szukano, nie znaleziono: %@";
+"bon.searched" = "Szukane słowa: %@";
+"shelf.row.contains" = "zawiera: %@";
 "bon.hits.one" = "1 trafienie";
 "bon.hits.many" = "Trafienia: %d";
 "bon.read.done" = "Odczytane składniki: %d";
@@ -400,8 +399,8 @@
 "bon.legend.dashed" = "ślad lub możliwe";
 "bon.legend.avoid" = "unikać";
 "bon.legend.caution" = "ostrożnie";
-"stamp.me" = "Przeczytane dla ciebie";
-"stamp.for" = "Przeczytane dla %@";
+"readnote.me" = "Przeczytane dla ciebie";
+"readnote.for" = "Przeczytane dla: %@";
 "cross.for.me" = "Dla ciebie";
 "cross.for" = "Dla %@";
 "home.who" = "Dla kogo sprawdzamy?";

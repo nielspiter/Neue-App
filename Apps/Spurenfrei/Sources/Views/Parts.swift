@@ -292,48 +292,50 @@ enum VerdictTone: Equatable {
 
 /// Kopf des Ergebnisses (Lauf 9, Küchenbeleg): Stopp-Achteck + Urteil 36 pt heavy in der Farbe der Stärke.
 /// „Kein Treffer“: kleine sachliche Zeile „Nichts gefunden.“ in Schiefer (Lauf 10, V1; bei schwerer Allergie ohne),
-/// Urteil in Tinte, rechts der Stempel ohne Haken.
+/// Urteil in Tinte. Lauf 11 (H1): statt des runden Stempels rechts ein schlichter eckiger Vermerk unter dem Urteil
+/// („Gelesen für Mia · 27.12. · 08:51“, `ReadNote`) – kein Siegel, keine Kreisschrift, kein Haken.
 struct VerdictHeader: View {
     @Environment(\.theme) private var theme
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = ReceiptFont.verdictSize
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = ReceiptFont.verdictSymbolSize
     let verdict: Verdict
     let personName: String?
-    /// Prüfzeit für den Stempel.
+    /// Prüfzeit für den Vermerk.
     var date = Date()
 
     var body: some View {
         let tone = VerdictTone.of(verdict)
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let kicker = VerdictHeader.kicker(for: verdict) {
-                    Text(kicker)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Palette.blueGrey)
-                }
-                HStack(alignment: .center, spacing: 12) {
-                    if let symbol = VerdictHeader.symbol(for: verdict) {
-                        Image(systemName: symbol)
-                            .font(.system(size: symbolSize, weight: .bold))
-                            .foregroundStyle(tone.symbolColor)
-                            .accessibilityHidden(true)
-                    }
-                    Text(VerdictHeader.title(verdict, personName: personName, theme: theme))
-                        .font(.system(size: verdictSize, weight: .heavy))
-                        .kerning(-1)
-                        .foregroundStyle(tone.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            if let kicker = VerdictHeader.kicker(for: verdict) {
+                Text(kicker)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(Palette.blueGrey)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if verdict.level == .nothingFound && !dynamicTypeSize.isAccessibilitySize {
-                NoHitStamp(personName: personName, date: date, tracesMatter: verdict.tracesMatter)
+            HStack(alignment: .center, spacing: 12) {
+                if let symbol = VerdictHeader.symbol(for: verdict) {
+                    Image(systemName: symbol)
+                        .font(.system(size: symbolSize, weight: .bold))
+                        .foregroundStyle(tone.symbolColor)
+                        .accessibilityHidden(true)
+                }
+                Text(VerdictHeader.title(verdict, personName: personName, theme: theme))
+                    .font(.system(size: verdictSize, weight: .heavy))
+                    .kerning(-1)
+                    .foregroundStyle(tone.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if VerdictHeader.showsReadNote(verdict) {
+                ReadNote(personName: personName, date: date)
+                    .padding(.top, 6)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
+
+    /// Lauf 11 (H1): der Vermerk steht nur bei „Kein Treffer“ (bei Treffern sagt das Urteil genug).
+    static func showsReadNote(_ verdict: Verdict) -> Bool { verdict.level == .nothingFound }
 
     /// Lauf 10 (V1): kleine Zeile über „Kein Treffer“. Vorher „Durchatmen.“ – ein Wort der Erleichterung vor dem
     /// Garantie-Hinweis. Sicherere Wahl: nie ein Erleichterungs-Wort, sondern sachlich „Nichts gefunden.“; bei
@@ -396,56 +398,46 @@ struct FaceView: View {
     }
 }
 
-/// Stempel der Erleichterung bei „Kein Treffer“ (Verbesserung 4): Schiefer, 85 %, 88 pt, −8° gedreht, Ring mit Text
-/// auf der Kreisbahn (Buchstaben einzeln gedreht) und froher Figur. Bewusst ohne Haken: kein Prüfsiegel.
-struct NoHitStamp: View {
+/// Lauf 11 (H1): Vermerk bei „Kein Treffer“ statt des runden Stempels „FÜR MIA GELESEN“, den die Prüfung als
+/// Freigabe-Siegel las. Eine schlichte Zeile mit kleinem Gesicht: „Gelesen für Mia · 27.12. · 08:51“ in Schiefer,
+/// eckig (Ecke 4 pt, feine Linie), nicht gedreht, keine Kreisschrift, kein Haken, neutrales Gesicht.
+struct ReadNote: View {
+    @Environment(\.theme) private var theme
     let personName: String?
     let date: Date
-    /// Lauf 10 (V1): schwere Allergie – Figur neutral statt froh.
-    let tracesMatter: Bool
 
-    /// Lauf 10 (V1): Stimmung der Figur im Stempel. Bei schwerer Allergie neutral (`ok`), keine Erleichterung vor dem
-    /// Garantie-Hinweis; sonst froh wie im Entwurf.
-    static func mood(tracesMatter: Bool) -> FaceArt.Mood {
-        tracesMatter ? .ok : .happy
-    }
+    /// Neutrales Gesicht für jede Stärke (vorher froh bei leichter Allergie): keine Erleichterung neben „Kein Treffer“.
+    static let mood: FaceArt.Mood = .ok
+    static let faceSize: CGFloat = 20
+    /// Eckig statt rund: kleine Ecke, kein Kreis.
+    static let corner: CGFloat = 4
+    static let rotation: Double = 0
+    static let color: Color = Palette.blueGrey
+    /// Woraus der Vermerk besteht (getestet: kein Ring, kein Haken, kein Siegel).
+    static let parts: [String] = ["face", "text", "frame"]
 
-    static let size: CGFloat = 88
-    static let rotation: Double = -8
-    static let opacity: Double = 0.85
-    static let color: Color = Palette.stamp
-    /// Woraus der Stempel besteht (getestet: kein Haken, kein Siegel-Symbol).
-    static let parts: [String] = ["ring", "text", "face"]
-
-    /// Text auf der Kreisbahn: "FÜR MIA GELESEN · 27.12. ·".
-    static func ringText(personName: String?, date: Date) -> String {
-        let who = personName.map { T("stamp.for", $0) } ?? T("stamp.me")
+    /// „Gelesen für Mia · 27.12. · 08:51“ bzw. „Gelesen für dich · …“, normale Schreibung (keine Versalien).
+    static func text(personName: String?, date: Date) -> String {
+        let who = personName.map { T("readnote.for", $0) } ?? T("readnote.me")
         let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits))
-        return (who + " · " + day + " · ").uppercased()
+        let time = date.formatted(date: .omitted, time: .shortened)
+        return who + " · " + day + " · " + time
     }
 
     var body: some View {
-        let size = NoHitStamp.size
-        let characters = Array(NoHitStamp.ringText(personName: personName, date: date))
-        let step = 360.0 / Double(max(characters.count, 1))
-        ZStack {
-            Circle().strokeBorder(NoHitStamp.color, lineWidth: 2.5)
-            Circle().stroke(NoHitStamp.color, lineWidth: 1.5)
-                .frame(width: size * 0.56, height: size * 0.56)
-            FaceView(isMe: personName == nil, mood: NoHitStamp.mood(tracesMatter: tracesMatter), size: size * 0.5)
-            ForEach(Array(characters.enumerated()), id: \.offset) { index, character in
-                Text(String(character))
-                    .font(.system(size: 8.5, weight: .bold, design: .monospaced))
-                    .foregroundStyle(NoHitStamp.color)
-                    .offset(y: -size * 0.385)
-                    .rotationEffect(.degrees(Double(index) * step))
-            }
+        let shape = RoundedRectangle(cornerRadius: ReadNote.corner, style: .continuous)
+        HStack(spacing: 6) {
+            FaceView(isMe: personName == nil, mood: ReadNote.mood, size: ReadNote.faceSize)
+            Text(ReadNote.text(personName: personName, date: date))
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(ReadNote.color)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(width: size, height: size)
-        .rotationEffect(.degrees(NoHitStamp.rotation))
-        .opacity(NoHitStamp.opacity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(personName.map { T("stamp.for", $0) } ?? T("stamp.me"))
+        .padding(.vertical, 3)
+        .padding(.leading, 4)
+        .padding(.trailing, 8)
+        .overlay(shape.strokeBorder(ReadNote.color.opacity(0.45), lineWidth: 1))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -856,8 +848,19 @@ struct ReceiptLine: View {
 /// darum ist das gestrichelte Muster in der Legende neutral grau gezeichnet.
 /// Lauf 9 (Mangel F1, Entwurf D): eine Zeile – Form neutral (Fläche = steht drin, gestrichelt = Spur), Farbe als
 /// Punkte (Rot = meiden, Bernstein = Vorsicht). Bricht bei großer Schrift um.
+/// Lauf 11 (H8): Die Musterfelder sind exakt die Markierungen im Text (`MarkFill`): „steht drin“ rosa Fläche mit
+/// roter 2,5-pt-Linie (vorher grau), „Spur oder möglich“ gestrichelt in der Farbe dieser Person (Rot bei schwerer
+/// Allergie, sonst Bernstein). Die Legende steht über der Zutatenliste, damit sie nie unter dem Verlauf über
+/// „Fertig“ verschwindet.
 struct ReceiptLegend: View {
     @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 12.5
+    /// Stärke der Person: bestimmt die Farbe des gestrichelten Musters wie im Text.
+    var tracesMatter = false
+
+    /// Lauf 11 (H8): Muster wie im Text – Fläche = `MarkTone.red`, gestrichelt = Ton der Spur dieser Person.
+    static func sampleTones(tracesMatter: Bool) -> [MarkTone] {
+        [FindingStatus.contains.tone(tracesMatter: tracesMatter), FindingStatus.traces.tone(tracesMatter: tracesMatter)]
+    }
 
     /// Lauf 10 (V2, F1-Rest): zwei saubere Zeilen statt einer, die in fr/pl bei ≈311/313 pt mitten umbrach. Zeile 1
     /// die Form (Fläche = steht drin, gestrichelt = „Spur oder möglich“ – „möglich“ ist auch gestrichelt), Zeile 2
@@ -865,17 +868,18 @@ struct ReceiptLegend: View {
     static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"], ["bon.legend.avoid", "bon.legend.caution"]]
     /// Texte der Legende, für jede Person dieselben.
     static let keys: [String] = rows.flatMap { $0 }
-    static let sampleWidth: CGFloat = 18
-    static let sampleHeight: CGFloat = 10
+    static let sampleWidth: CGFloat = 20
+    static let sampleHeight: CGFloat = 12
     static let dotSize: CGFloat = 9
     /// Farbpunkte: Rot = meiden, Bernstein = Vorsicht.
     static let dotColors: [Color] = [Palette.hitLine, Palette.traceLine]
 
     var body: some View {
+        let tones = ReceiptLegend.sampleTones(tracesMatter: tracesMatter)
         VStack(alignment: .leading, spacing: 6) {
             FlowLayout(spacing: 12) {
-                item(sample(filled: true), text: T("bon.legend.filled"))
-                item(sample(filled: false), text: T("bon.legend.dashed"))
+                item(sample(tones[0]), text: T("bon.legend.filled"))
+                item(sample(tones[1]), text: T("bon.legend.dashed"))
             }
             FlowLayout(spacing: 12) {
                 item(dot(Palette.hitLine), text: T("bon.legend.avoid"))
@@ -900,23 +904,11 @@ struct ReceiptLegend: View {
             .accessibilityHidden(true)
     }
 
-    private func sample(filled: Bool) -> some View {
-        ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .fill(filled ? Palette.tintClear : Color.clear)
-            if filled {
-                Rectangle()
-                    .fill(ReceiptFont.detailColor)
-                    .frame(height: 3)
-            } else {
-                UnderlineShape()
-                    .stroke(ReceiptFont.detailColor,
-                            style: StrokeStyle(lineWidth: 2, dash: MarkTone.dashPattern))
-                    .frame(height: 2)
-            }
-        }
-        .frame(width: ReceiptLegend.sampleWidth, height: ReceiptLegend.sampleHeight)
-        .accessibilityHidden(true)
+    /// Lauf 11 (H8): dasselbe Feld wie die Markierung im Text.
+    private func sample(_ tone: MarkTone) -> some View {
+        MarkFill(tone: tone)
+            .frame(width: ReceiptLegend.sampleWidth, height: ReceiptLegend.sampleHeight)
+            .accessibilityHidden(true)
     }
 }
 

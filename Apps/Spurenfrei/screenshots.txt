@@ -10,7 +10,8 @@
 # D6 (Lauf 2): dasselbe Etikett für Mia (keine schwere Allergie): Spuren gelb. Die Person wird nur für dieses Bild
 # über die Startargumente gewählt (nicht gespeichert), die übrigen Bilder bleiben bei "Ich".
 3-ergebnis-mia -shotStage 2 -seedDemo YES -shotScan YES -spurenfrei.activePerson mia
-# Lauf 9 (Küchenbeleg): „Kein Treffer“ für Mia mit Stempel ohne Haken, „Gesucht: …“ und dem Garantie-Hinweis.
+# Lauf 9 (Küchenbeleg): „Kein Treffer“ für Mia mit dem Garantie-Hinweis. Lauf 11: eckiger Vermerk „Gelesen für Mia …“
+# statt des runden Stempels, Garantie-Hinweis vor den Suchwörtern.
 # `-shotNoHit YES` tauscht nur für dieses Bild das Beispiel-Etikett gegen eines ohne Milch, Ei und Erdnüsse.
 3-ergebnis-mia-kein-treffer -shotStage 2 -seedDemo YES -shotScan YES -shotNoHit YES -spurenfrei.activePerson mia
 3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
