@@ -22,6 +22,18 @@ struct CardLanguage: Identifiable, Equatable {
 
     func label(for allergen: Allergen) -> String { names[allergen] ?? allergen.title }
 
+    /// Lauf 7 (D51): Oberbegriff und Beispiele getrennt: "Nüsse (Mandeln, Haselnüsse …)" → ("Nüsse", "Mandeln,
+    /// Haselnüsse …"). Die Karte zeigt den Oberbegriff groß und die Beispiele kleiner darunter. Ohne Klammer am Ende
+    /// bleibt alles Oberbegriff.
+    static func split(_ label: String) -> (head: String, examples: String?) {
+        guard label.hasSuffix(")"), let open = label.firstIndex(of: "(") else { return (label, nil) }
+        let head = label[..<open].trimmingCharacters(in: .whitespaces)
+        let inner = label[label.index(after: open)..<label.index(before: label.endIndex)]
+            .trimmingCharacters(in: .whitespaces)
+        guard !head.isEmpty, !inner.isEmpty else { return (label, nil) }
+        return (head, inner)
+    }
+
     /// Einleitung passend zur Stärke der Reaktion.
     func introduction(for severity: Severity) -> String { severity == .intolerance ? introIntolerance : intro }
 

@@ -987,7 +987,10 @@ final class SpurenfreiTests: XCTestCase {
         let severity = try XCTUnwrap(AppRecipe.questions.first { $0.id == "severity" })
         guard case .choice(let options) = severity.kind else { return XCTFail("keine Auswahl") }
         XCTAssertEqual(options.count, Severity.allCases.count)
-        XCTAssertTrue(options.allSatisfy { $0.systemImage == nil })
+        // Lauf 7 (D48, Design-Entscheid): Stufen-Symbole statt gar keiner (vorher `systemImage == nil`); die alten
+        // mehrdeutigen Bildchen (`Severity.symbol`) bleiben aus dem Fragebogen draußen.
+        XCTAssertEqual(options.map(\.systemImage), Severity.allCases.map { Optional($0.levelSymbol) })
+        XCTAssertTrue(Set(options.compactMap(\.systemImage)).isDisjoint(with: Severity.allCases.map(\.symbol)))
         XCTAssertEqual(ShieldPlanView.steps.count, 3)
     }
 
@@ -1618,7 +1621,8 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 6 (D31, Design-Entscheid): Speisekarte und Gericht ohne Unterzeile (vorher je eine), Unterzeilen einzeilig.
         XCTAssertNil(ShieldView.StartRow.menu.detail(severity: .allergy))
         XCTAssertNil(ShieldView.StartRow.dish.detail(severity: .severe))
-        XCTAssertEqual(ShieldView.detailLineLimit, 1)
+        // Lauf 7 (D42, Design-Entscheid): Unterzeilen dürfen zwei Zeilen haben ("…geprüf…" war abgeschnitten).
+        XCTAssertEqual(ShieldView.detailLineLimit, 2)
         // Bei schwerer Allergie steht unter der Notfall-Karte kurz "Notfall: Rettungsdienst 112" (vorher der lange Satz).
         XCTAssertEqual(ShieldView.StartRow.card.detail(severity: .severe), T("home.emergency.short"))
         XCTAssertTrue(T("home.emergency.short").contains("112"))
@@ -1632,7 +1636,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(AllergyCardScreen.PreviewStyle.border, Color(hex: 0xECEDF0))
         XCTAssertEqual(AllergyCardScreen.PreviewStyle.cornerRadius, 20)
         XCTAssertEqual(AllergyCardScreen.PreviewStyle.padding, 20)
-        XCTAssertEqual(AllergyCardScreen.PreviewStyle.rotation, -1.5)
+        // Lauf 7 (D50, Design-Entscheid): keine Neigung mehr (Punktlinien standen schräg), nur Schatten.
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.rotation, 0)
         let label = T("card.preview", "Deutsch")
         XCTAssertTrue(label.hasSuffix("· Deutsch"), label)
         XCTAssertFalse(label.contains(":"), label)
@@ -2207,7 +2212,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(MarkTone.yellow.weight, .semibold)
         XCTAssertNil(MarkTone.red.dash)
         XCTAssertEqual(MarkTone.yellow.dash, MarkFill.dashPattern)
-        XCTAssertEqual(MarkTone.paleYellow.dash, MarkFill.dotPattern)
+        // Lauf 7 (D43, Design-Entscheid): nur noch zwei Codes (Fläche = enthalten, gestrichelt = Spur oder möglich);
+        // "möglich" ist darum gestrichelt statt gepunktet.
+        XCTAssertEqual(MarkTone.paleYellow.dash, MarkFill.dashPattern)
         let mild = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
         let marking = LabelMarking.make(try demo(), profile: mild, translated: false)
         let filled = (marking.ingredients + marking.traces).filter { word in
@@ -2478,5 +2485,178 @@ final class SpurenfreiTests: XCTestCase {
         }
         XCTAssertNotEqual(CardLanguage.english.disclaimer, CardLanguage.german.disclaimer)
         XCTAssertTrue(CardLanguage.french.disclaimer.contains("carte"))
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 7 (Design)
+
+    /// D40: Der Beispielpreis-Satz ist im Bildschirmfoto unsichtbar (nicht leer, nur ein Wortverbinder); D55/D48:
+    /// Kern-Texte sagen „Prüfungen“ statt „Analysen/Auswertungen“, mit denselben Platzhaltern wie im Kern.
+    func testLauf7DesignCoreTexts() throws {
+        let texts = AppRecipe.config.texts
+        let sample = try XCTUnwrap(texts["paywall.fine.sample"])
+        XCTAssertFalse(sample.isEmpty)
+        XCTAssertTrue(sample.unicodeScalars.allSatisfy { $0.properties.generalCategory == .format }, sample)
+        XCTAssertEqual(texts["settings.delete.message"], T("delete.message"))
+        XCTAssertEqual(texts["settings.freeLeft"], T("core.freeLeft"))
+        let trial = try XCTUnwrap(texts["onboarding.price.trial"])
+        for placeholder in ["%1$d", "%2$@", "%3$@", "%4$d"] { XCTAssertTrue(trial.contains(placeholder), placeholder) }
+        let plain = try XCTUnwrap(texts["onboarding.price"])
+        for placeholder in ["%1$d", "%2$@", "%3$@"] { XCTAssertTrue(plain.contains(placeholder), placeholder) }
+        XCTAssertTrue(try XCTUnwrap(texts["onboarding.price.free"]).contains("%d"))
+        for key in ["settings.freeLeft", "onboarding.price", "onboarding.price.trial", "onboarding.price.free"] {
+            let text = try XCTUnwrap(texts[key])
+            XCTAssertFalse(text.contains("Analyse"), key)
+            XCTAssertFalse(text.contains("Auswertung"), key)
+            XCTAssertFalse(text.hasPrefix("core."), key)
+        }
+    }
+
+    /// D43: zwei Codes (Fläche = enthalten, gestrichelt = Spur oder möglich), Farbe nur nach Stärke, eine Legende
+    /// für alle Personen direkt unter der Zutatenliste. Sicherheitsgrundsatz: "Kein Treffer" nie grün, ohne Symbol.
+    @MainActor
+    func testLauf7DesignTwoMarkCodesOneLegend() throws {
+        XCTAssertEqual(MarkTone.markCodes, 2)
+        XCTAssertNotEqual(MarkTone.red.fill, Color.clear)
+        XCTAssertNil(MarkTone.red.dash)
+        for tone in [MarkTone.redDashed, .yellow, .paleYellow] {
+            XCTAssertEqual(tone.fill, Color.clear)
+            XCTAssertEqual(tone.dash, MarkTone.dashPattern)
+        }
+        // Farbe nur nach Stärke: enthalten immer rot; Spur und möglich rot bei schwerer Allergie, sonst gelb.
+        for severe in [true, false] {
+            XCTAssertEqual(FindingStatus.contains.ink(tracesMatter: severe), Palette.redInk)
+            let expected = severe ? Palette.redInk : Palette.amberInk
+            XCTAssertEqual(FindingStatus.traces.ink(tracesMatter: severe), expected)
+            XCTAssertEqual(FindingStatus.possible.ink(tracesMatter: severe), expected)
+            XCTAssertEqual(FindingStatus.traces.tone(tracesMatter: severe).dash,
+                           FindingStatus.possible.tone(tracesMatter: severe).dash)
+        }
+        // Eine Legende, für jede Person dieselben Texte, in allen Sprachen übersetzt.
+        XCTAssertEqual(ReceiptLegend.keys.count, 3)
+        for key in ReceiptLegend.keys { XCTAssertNotEqual(T(key), key) }
+        XCTAssertTrue(CheckReport.showsLegend(try demo()))
+        XCTAssertFalse(CheckReport.showsLegend(label("de", [])))
+        // Kein Treffer: Blaugrau, kein Symbol in der Zeile, Abzeichen neutral (Lupe), nie ein Häkchen.
+        let clean = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let none = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts]))
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertEqual(VerdictHeader.headlineColor(for: none), Palette.blueGrey)
+        XCTAssertNil(CheckRow.lineSymbol(none))
+        let badge = CheckRow.badge(none, theme: AppRecipe.theme)
+        XCTAssertEqual(badge.color, Palette.blueGrey)
+        XCTAssertFalse(badge.symbol.contains("checkmark"))
+    }
+
+    /// D44: Begründung und Fuß in SF Pro 13–15 pt, Schrift mit mindestens 4,5:1 auf dem Papier (hell und dunkel).
+    @MainActor
+    func testLauf7DesignReasonReadable() {
+        XCTAssertGreaterThanOrEqual(ReceiptFont.detailSize, 13)
+        XCTAssertLessThanOrEqual(ReceiptFont.detailSize, 15)
+        XCTAssertGreaterThanOrEqual(ReceiptFont.footSize, 13)
+        XCTAssertLessThanOrEqual(ReceiptFont.footSize, 15)
+        XCTAssertEqual(ReceiptFont.detailColor, Palette.secondaryInk)
+        for dark in [false, true] {
+            let ratio = contrast(rgb(PaletteValues.secondaryInk, dark: dark), rgb(PaletteValues.paper, dark: dark))
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, dark ? "dunkel" : "hell")
+        }
+    }
+
+    /// D45: Schatten statt Druckschlitz, genau papierbreit, dunkel kräftiger; D46: 24-pt-Verlauf über dem Knopf.
+    @MainActor
+    func testLauf7DesignPrintSlotAndBars() {
+        XCTAssertEqual(PrintSlotShade.overhang, 0)
+        XCTAssertGreaterThan(PrintSlotShade.height, 0)
+        func alpha(_ dark: Bool) -> CGFloat {
+            let resolved = PaletteValues.slotShade.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+            var white: CGFloat = 0, value: CGFloat = 0
+            resolved.getWhite(&white, alpha: &value)
+            return value
+        }
+        XCTAssertGreaterThan(alpha(true), alpha(false))
+        XCTAssertGreaterThan(alpha(false), 0)
+        XCTAssertEqual(CheckResultView.fadeHeight, 24)
+    }
+
+    /// D42: Titel "Für mich" + Allergen-Chips statt des langen Satzes; Sucher 130 pt; Unterzeilen zwei Zeilen.
+    @MainActor
+    func testLauf7DesignStartTitleAndChips() {
+        let me = Person(id: Person.meID, name: "Ich",
+                        profile: AllergyProfile(allergens: [.peanuts, .nuts, .sesame], custom: ["Kiwi"], severity: .severe))
+        XCTAssertEqual(ShieldView.title(for: me), T("home.title.me"))
+        XCTAssertFalse(ShieldView.title(for: me).contains(Allergen.peanuts.title))
+        let chips = ShieldView.chips(for: me)
+        XCTAssertEqual(chips.count, 4)
+        XCTAssertTrue(chips.contains(Allergen.nuts.shortTitle))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        XCTAssertTrue(ShieldView.title(for: mia).contains("Mia"))
+        XCTAssertEqual(ShieldView.titleLineLimit, 1)
+        XCTAssertEqual(ShieldView.viewfinderHeight, 130)
+        XCTAssertEqual(ShieldView.detailLineLimit, 2)
+        // Vorlesen weiter als ganzer Satz.
+        XCTAssertTrue(ShieldView.sentence(for: me).contains(Allergen.nuts.shortTitle))
+    }
+
+    /// D47: Allergen-Symbole einheitlich als Umriss; D48: Stufen-Symbole für die Stärke, alle vorhanden.
+    func testLauf7DesignOnboardingSymbols() {
+        for allergen in Allergen.allCases {
+            XCTAssertFalse(allergen.symbol.hasSuffix(".fill"), allergen.symbol)
+            XCTAssertNotNil(UIImage(systemName: allergen.symbol), allergen.symbol)
+        }
+        let levels = Severity.allCases.map(\.levelSymbol)
+        XCTAssertEqual(Set(levels).count, levels.count)
+        for symbol in levels { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+    }
+
+    /// D49 Schutzplan, D50/D51 Karte, D52 Produkte, D53 Begrüßung, D55 Profil.
+    @MainActor
+    func testLauf7DesignPlanCardShelfWelcomeProfile() {
+        // D49: Rand 24, Schritte je eine Zeile mit Symbol, Schrittanzeige übersetzt.
+        XCTAssertEqual(ShieldPlanView.edge, 24)
+        XCTAssertEqual(ShieldPlanView.stepSymbols.count, ShieldPlanView.steps.count)
+        for symbol in ShieldPlanView.stepSymbols { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+        XCTAssertNotEqual(T("plan.progress"), "plan.progress")
+        XCTAssertGreaterThanOrEqual(ShieldPlanView.buttonBottomInset, 12)
+        // D50: keine Neigung, dunkel #EDEDED statt Reinweiß, Nummern ≥ 13 pt, ein Begriff wie auf der Karte.
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.rotation, 0)
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.paper(dark: true), Color(hex: 0xEDEDED))
+        XCTAssertEqual(AllergyCardScreen.PreviewStyle.paper(dark: false), Color(hex: 0xFFFFFF))
+        XCTAssertGreaterThanOrEqual(AllergyCardScreen.PreviewStyle.numberSize, 13)
+        XCTAssertEqual(AllergyCardScreen.previewTerm(.nuts, appLanguage: "de"), "Nüsse")
+        for allergen in Allergen.allCases {
+            XCTAssertEqual(AllergyCardScreen.previewTerm(allergen, appLanguage: "de"),
+                           CardLanguage.split(CardLanguage.german.label(for: allergen)).head)
+        }
+        XCTAssertFalse(T("card.preview.severe").hasPrefix("Dazu"))
+        // D51: Oberbegriff groß, Beispiele 20 pt.
+        let nuts = CardLanguage.split("Nüsse (Mandeln, Haselnüsse, Walnüsse, Cashews …)")
+        XCTAssertEqual(nuts.head, "Nüsse")
+        XCTAssertEqual(nuts.examples, "Mandeln, Haselnüsse, Walnüsse, Cashews …")
+        XCTAssertNil(CardLanguage.split("Eier").examples)
+        XCTAssertEqual(CardLanguage.split("Eier").head, "Eier")
+        XCTAssertEqual(FullCardView.headSize, 36)
+        XCTAssertEqual(FullCardView.examplesSize, 20)
+        // D52: Titel → Suche → Chips, Vorschaubild 56 pt, Symbol für enthalten/Spur/möglich verschieden.
+        XCTAssertEqual(ShelfView.headerOrder, [.title, .search, .people])
+        XCTAssertEqual(ShelfView.thumbSize, 56)
+        let statusSymbols = [FindingStatus.contains.symbol, FindingStatus.traces.symbol, FindingStatus.possible.symbol]
+        XCTAssertEqual(Set(statusSymbols).count, 3)
+        // D53: zwei Zeilen im Titel der Begrüßung.
+        let welcome = T("q.welcome.title").components(separatedBy: "\n")
+        XCTAssertEqual(welcome.count, 2)
+        XCTAssertTrue(welcome.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+        // D55: Allergene unter dem Namen 15 pt statt 12 pt.
+        XCTAssertEqual(ProfileScreen.summaryFont, Font.subheadline)
+    }
+
+    /// D52: Die Zeile nennt das Urteil mit Symbol (Kreuz bei enthalten, Dreieck bei Spuren).
+    @MainActor
+    func testLauf7DesignShelfLineSymbols() throws {
+        let analysis = try demo()
+        let contains = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.nuts]))
+        XCTAssertEqual(CheckRow.lineSymbol(contains), FindingStatus.contains.symbol)
+        let traces = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.peanuts]))
+        XCTAssertTrue(traces.contains.isEmpty)
+        XCTAssertEqual(CheckRow.lineSymbol(traces), FindingStatus.traces.symbol)
+        XCTAssertEqual(CheckRow.badge(traces, theme: AppRecipe.theme).symbol, FindingStatus.traces.symbol)
     }
 }

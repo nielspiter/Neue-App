@@ -23,6 +23,9 @@ struct CheckReport: View {
     var onCorrect: (() -> Void)? = nil
     /// Zeitpunkt der Prüfung für den Beleg-Kopf.
     var date: Date? = nil
+    /// Lauf 7 (D45): Innenschatten oben im Beleg (frisch gedruckt, direkt nach dem Foto).
+    var printSlot = false
+    @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showOthers = false
     @State private var showTranslations = true
@@ -86,6 +89,8 @@ struct CheckReport: View {
             if showsLabel {
                 DottedRule()
                 labelSection.id(CheckReport.ingredientsID)
+                // Lauf 7 (D43): eine Legende für alle, direkt unter der Zutatenliste (vorher im Fuß, je Person anders).
+                if CheckReport.showsLegend(analysis) { ReceiptLegend() }
             }
             DottedRule()
             matchLines
@@ -103,6 +108,14 @@ struct CheckReport: View {
         .padding(.bottom, CheckReport.paperPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .receiptPaper()
+        .overlay(alignment: .top) {
+            if printSlot { PrintSlotShade() }
+        }
+    }
+
+    /// Lauf 7 (D43): Legende nur, wenn die Zutatenliste gelesen und markiert dasteht.
+    static func showsLegend(_ analysis: AllergenAnalysis) -> Bool {
+        !analysis.ingredients.isEmpty
     }
 
     /// Kopf in Monoschrift: "Spurenfrei · Prüfbeleg", darunter Datum · Uhrzeit · für wen. Rechts der Sprachwechsel.
@@ -348,15 +361,13 @@ struct CheckReport: View {
     static let promiseCorner: CGFloat = 12
     static let promisePadding: CGFloat = 16
 
-    /// Fuß in Monoschrift: was die Markierungen heißen und womit abgeglichen wurde.
+    /// Fuß: womit abgeglichen wurde. Lauf 7 (D43/D44): die Legende steht jetzt unter der Zutatenliste; der Fuß in
+    /// SF Pro 13 pt, #5E6370 (≥ 4,5:1) statt Monoschrift grau.
     private var receiptFoot: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if showsLabel { Text(profile.severity.tracesMatter ? T("bon.legend.severe") : T("bon.legend")) }
-            Text(T("report.matching", AllergenTable.stand))
-        }
-        .font(.system(size: monoSize, design: .monospaced))
-        .foregroundStyle(Palette.mono)
-        .fixedSize(horizontal: false, vertical: true)
+        Text(T("report.matching", AllergenTable.stand))
+            .font(.system(size: footSize))
+            .foregroundStyle(ReceiptFont.detailColor)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Fotos (Gericht, Speisekarte)

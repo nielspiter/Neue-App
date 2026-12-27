@@ -49,7 +49,7 @@
 "card.intro" = "Pokaż kartę w restauracji lub przy ladzie. Działa też bez internetu.";
 "card.language" = "Język karty";
 "card.preview" = "Karta alergii · %@";
-"card.preview.severe" = "Dodatkowo: nawet śladowe ilości są groźne, proszę używać czystych naczyń.";
+"card.preview.severe" = "Nawet śladowe ilości są groźne. Proszę używać czystych naczyń.";
 "card.show" = "Pokaż obsłudze";
 
 "check.unnamed.dish" = "Danie";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Twoje alergeny zaznaczone na czerwono";
 "q.welcome.l1.d" = "Bezpośrednio w składzie, z powodem";
 "q.welcome.l2" = "„Może zawierać śladowe ilości” osobno";
-"q.welcome.l2.d" = "Na żółto, czerwoną przerywaną linią przy ciężkiej alergii";
+"q.welcome.l2.d" = "Przerywane podkreślenie, czerwone przy ciężkiej alergii";
 "q.welcome.sub" = "Sfotografuj skład, a Spurenfrei zaznaczy twoje alergeny.";
-"q.welcome.title" = "Miej swoje alergeny na oku";
+"q.welcome.title" = "Miej swoje alergeny\nna oku";
 
 "reason.ai.dish" = "Widoczne lub zwykle obecne: %@";
 "reason.ai.label" = "Nie ma w odczytanym tekście, ale AI to podejrzewa: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "ślady · ciężka";
 "bon.possible" = "możliwe";
 "bon.promise.title" = "Bez gwarancji – w razie wątpliwości pytaj";
-"bon.legend" = "Zaznaczone = jest w składzie, żółte = ślady.";
-"bon.legend.severe" = "Zaznaczone = jest w składzie, przerywane = ślady.";
+"bon.legend.contains" = "Tło = jest w składzie";
+"bon.legend.trace" = "przerywane = ślady lub możliwe";
+"bon.legend.color" = "Czerwone znaczy unikać, żółte ostrożnie.";
+"home.title.me" = "Dla mnie";
+"home.title.for" = "Dla: %@";
+"plan.progress" = "Pytania gotowe";
+"core.freeLeft" = "Pozostałe bezpłatne sprawdzenia";
+"core.price" = "Bezpłatne sprawdzenia na start: %1$d. Potem Premium za %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
+"core.price.trial" = "Bezpłatne sprawdzenia na start: %1$d. Premium: bezpłatny okres próbny %4$d dni, potem %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
+"core.price.free" = "Bezpłatne sprawdzenia na start: %d. Cenę Premium zobaczysz, zanim cokolwiek zostanie pobrane.";
 "home.row.card" = "Pokaż kartę alarmową";
 "home.row.card.sub" = "Do pokazania w restauracji, także offline";
 "home.row.menu.sub" = "Znajdź dania z twoimi alergenami";

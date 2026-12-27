@@ -41,18 +41,19 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
         case .gluten: return "laurel.leading"
         case .crustaceans: return "water.waves"
         // D10: eindeutige Bilder (Pfanne für Eier, Muschel für Weichtiere), kein Symbol doppelt mit der Stärke.
-        case .eggs: return "frying.pan.fill"
-        case .fish: return "fish.fill"
+        // Lauf 7 (D47): alle als Umriss, gleich schwer (vorher gefüllte und Umriss-Symbole gemischt).
+        case .eggs: return "frying.pan"
+        case .fish: return "fish"
         case .peanuts: return "allergens"
-        case .soy: return "leaf.fill"
-        case .milk: return "drop.fill"
-        case .nuts: return "tree.fill"
-        case .celery: return "carrot.fill"
-        case .mustard: return "circle.hexagongrid.fill"
-        case .sesame: return "circle.grid.3x3.fill"
-        case .sulphites: return "wineglass.fill"
+        case .soy: return "leaf"
+        case .milk: return "drop"
+        case .nuts: return "tree"
+        case .celery: return "carrot"
+        case .mustard: return "circle.hexagongrid"
+        case .sesame: return "circle.grid.3x3"
+        case .sulphites: return "wineglass"
         case .lupin: return "camera.macro"
-        case .molluscs: return "fossil.shell.fill"
+        case .molluscs: return "fossil.shell"
         }
     }
 
@@ -73,6 +74,15 @@ enum Severity: String, CaseIterable, Identifiable, Codable {
         case .intolerance: return "stomach"
         case .allergy: return "exclamationmark.circle.fill"
         case .severe: return "exclamationmark.octagon.fill"
+        }
+    }
+    /// Lauf 7 (D48): Stufen-Symbol im Fragebogen, ein Zeiger, der mit der Stärke steigt (ein Drittel, zwei Drittel,
+    /// voll). Eindeutig als Stufe lesbar, anders als die früheren Bildchen (D10: Magen, Ausrufezeichen).
+    var levelSymbol: String {
+        switch self {
+        case .intolerance: return "gauge.with.dots.needle.33percent"
+        case .allergy: return "gauge.with.dots.needle.67percent"
+        case .severe: return "gauge.with.dots.needle.100percent"
         }
     }
     var promptValue: String {

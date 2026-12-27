@@ -49,7 +49,7 @@
 "card.intro" = "Laat de kaart zien in een restaurant of aan de balie. Hij werkt ook zonder internet.";
 "card.language" = "Taal van de kaart";
 "card.preview" = "Allergiekaart · %@";
-"card.preview.severe" = "Plus: zelfs sporen zijn gevaarlijk, gebruik alstublieft schoon keukengerei.";
+"card.preview.severe" = "Zelfs sporen zijn gevaarlijk. Gebruik alstublieft schoon keukengerei.";
 "card.show" = "Laten zien";
 
 "check.unnamed.dish" = "Gerecht";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Je allergenen rood gemarkeerd";
 "q.welcome.l1.d" = "Direct in de ingrediëntenlijst, met de reden";
 "q.welcome.l2" = "‘Kan sporen bevatten’ apart gemarkeerd";
-"q.welcome.l2.d" = "Geel, rood gestippeld bij een ernstige allergie";
+"q.welcome.l2.d" = "Gestippeld onderstreept, rood bij een ernstige allergie";
 "q.welcome.sub" = "Fotografeer de ingrediëntenlijst en Spurenfrei markeert je allergenen.";
-"q.welcome.title" = "Houd je allergenen in beeld";
+"q.welcome.title" = "Houd je allergenen\nin beeld";
 
 "reason.ai.dish" = "Zichtbaar of meestal aanwezig: %@";
 "reason.ai.label" = "Niet gevonden in de gelezen tekst, maar vermoed door de AI: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "sporen · ernstig";
 "bon.possible" = "mogelijk";
 "bon.promise.title" = "Geen belofte – vraag bij twijfel";
-"bon.legend" = "Gemarkeerd = staat erin, geel = sporen.";
-"bon.legend.severe" = "Gemarkeerd = staat erin, gestippeld = sporen.";
+"bon.legend.contains" = "Vlak = staat erin";
+"bon.legend.trace" = "gestippeld = sporen of mogelijk";
+"bon.legend.color" = "Rood betekent vermijden, geel voorzichtig.";
+"home.title.me" = "Voor mij";
+"home.title.for" = "Voor %@";
+"plan.progress" = "Vragen klaar";
+"core.freeLeft" = "Gratis controles over";
+"core.price" = "Gratis controles om mee te beginnen: %1$d. Daarna Premium voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
+"core.price.trial" = "Gratis controles om mee te beginnen: %1$d. Premium: %4$d dagen gratis proberen, daarna %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
+"core.price.free" = "Gratis controles om mee te beginnen: %d. De prijs van Premium zie je voordat er iets wordt afgeschreven.";
 "home.row.card" = "Noodkaart tonen";
 "home.row.card.sub" = "Om te tonen in het restaurant, ook offline";
 "home.row.menu.sub" = "Gerechten met jouw allergenen vinden";

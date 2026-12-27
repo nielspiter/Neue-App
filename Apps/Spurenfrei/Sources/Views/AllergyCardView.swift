@@ -80,15 +80,35 @@ struct AllergyCardScreen: View {
     /// Inhalt in der Sprache der App (damit man weiß, was man zeigt), oben "Allergie-Karte · Deutsch".
     enum PreviewStyle {
         static let background = Color(hex: 0xFFFFFF)
+        /// Lauf 7 (D50): Im dunklen Modus blendet Reinweiß; die Karte bleibt hell, aber #EDEDED.
+        static let backgroundDark = Color(hex: 0xEDEDED)
         static let border = Color(hex: 0xECEDF0)
         static let label = Color(hex: 0x5E6370)
         /// Lauf 5 (Beleg): Tinte #111418 und Treffer-Rot #C4161C wie im Prüfbericht.
         static let ink = Color(hex: 0x111418)
         static let red = Color(hex: 0xC4161C)
-        static let number = Color(hex: 0x8E97A2)
+        /// Lauf 7 (D50): Nummern 01–04 lesbar: 13 pt, #5E6370 (6,0:1 auf Weiß; vorher 10–12 pt #8E97A2, 2,9:1).
+        static let number = Color(hex: 0x5E6370)
+        static let numberSize: CGFloat = 13
+        /// Lauf 7 (D50): Warnfeld zu Spuren mit Symbol, zartrosa Fläche, Schrift Rot.
+        static let warningFill = Color(hex: 0xFDECEC)
+        static let warningSymbol = "exclamationmark.triangle.fill"
         static let cornerRadius: CGFloat = 20
         static let padding: CGFloat = 20
-        static let rotation: Double = -1.5
+        /// Lauf 7 (D50): keine Neigung mehr (machte die Punktlinien schräg); die Karte wirkt nur über den Schatten
+        /// angehoben (vorher −1,5°).
+        static let rotation: Double = 0
+        static let shadowRadius: CGFloat = 16
+        static let shadowY: CGFloat = 8
+
+        static func paper(dark: Bool) -> Color { dark ? backgroundDark : background }
+    }
+
+    /// Lauf 7 (D50): derselbe Begriff wie auf der Vollbild-Karte, in der Sprache der App ("Nüsse", nicht einmal
+    /// "Schalenfrüchte (Nüsse)" und einmal "Nüsse (Mandeln …)"). Ohne Kartentexte für die App-Sprache der Name der App.
+    static func previewTerm(_ allergen: Allergen, appLanguage: String) -> String {
+        guard let language = CardLanguage.find(appLanguage) else { return allergen.shortTitle }
+        return CardLanguage.split(language.label(for: allergen)).head
     }
 
     /// Untertitel unter "Karte": "Zum Vorzeigen · 12 Sprachen".
@@ -112,11 +132,14 @@ struct AllergyCardScreen: View {
     @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
     @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
     @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
-    @ScaledMetric(relativeTo: .caption) private var previewNumberSize: CGFloat = 12
+    @ScaledMetric(relativeTo: .footnote) private var previewNumberSize: CGFloat = PreviewStyle.numberSize
+    @Environment(\.colorScheme) private var colorScheme
 
     private var preview: some View {
         let shape = RoundedRectangle(cornerRadius: PreviewStyle.cornerRadius, style: .continuous)
-        let lines: [String] = profile.allergens.map(\.title) + profile.customTitles
+        let appLanguage = AllergenAnalysis.appLanguage
+        let terms: [String] = profile.allergens.map { AllergyCardScreen.previewTerm($0, appLanguage: appLanguage) }
+        let lines: [String] = terms + profile.customTitles
         return VStack(alignment: .leading, spacing: 8) {
             Text(T("card.preview", language.name))
                 .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
@@ -134,17 +157,28 @@ struct AllergyCardScreen: View {
                 if index < lines.count - 1 { DottedRule() }
             }
             if profile.severity.tracesMatter {
-                Text(T("card.preview.severe"))
-                    .font(.system(size: previewSevereSize, weight: .semibold))
-                    .foregroundStyle(PreviewStyle.red)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Lauf 7 (D50): Warnfeld mit Symbol statt angehängtem roten Satz ("Dazu: …").
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: PreviewStyle.warningSymbol)
+                        .accessibilityHidden(true)
+                    Text(T("card.preview.severe"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.system(size: previewSevereSize, weight: .semibold))
+                .foregroundStyle(PreviewStyle.red)
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(PreviewStyle.warningFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .padding(.top, 4)
             }
         }
         .padding(PreviewStyle.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PreviewStyle.background, in: shape)
+        // Farbe vor `.environment(\.colorScheme, .light)` gewählt: Die Karte bleibt hell, dunkel aber #EDEDED.
+        .background(PreviewStyle.paper(dark: colorScheme == .dark), in: shape)
         .overlay(shape.strokeBorder(PreviewStyle.border, lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 6)
+        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.4 : 0.10), radius: PreviewStyle.shadowRadius,
+                x: 0, y: PreviewStyle.shadowY)
         .rotationEffect(.degrees(PreviewStyle.rotation))
         .padding(.vertical, 6)
         .environment(\.colorScheme, .light)
@@ -242,6 +276,22 @@ struct FullCardView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
+            // Lauf 7 (D51): Warnung zu Spuren als rotes Band oben, sofort sichtbar (vorher rot unter der Liste).
+            if let severe = content.severe {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: AllergyCardScreen.PreviewStyle.warningSymbol)
+                        .accessibilityHidden(true)
+                    Text(severe)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.system(.headline, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .background(FullCardView.bandColor)
+                .padding(.top, 8)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if let name { Text(name).font(.system(.title, weight: .bold)) }
@@ -260,11 +310,6 @@ struct FullCardView: View {
                             }
                         }
                     }
-                    if let severe = content.severe {
-                        Text(severe)
-                            .font(.system(.title3, weight: .bold))
-                            .foregroundStyle(Palette.red)
-                    }
                     Text(content.ask).font(.system(.title3))
                     // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte statt unter der Vorschau.
                     // Lauf 7 (D34-Rest): in der Kartensprache.
@@ -274,12 +319,16 @@ struct FullCardView: View {
                 .foregroundStyle(Color(hex: 0x15151B))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
+                // Lauf 7 (D51): letzter Text endet mit Abstand über der Sprachleiste.
+                .padding(.bottom, FullCardView.bottomSpace)
             }
             Divider()
+            // Lauf 7 (D51): Sprachleiste mit Sicherheitsabstand (oben 12, unten 16 über dem Home-Balken).
             CardLanguagePicker(code: $languageCode, dark: true)
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, FullCardView.pickerBottom)
         }
         .background(Color.white.ignoresSafeArea())
         .environment(\.colorScheme, .light)
@@ -297,14 +346,35 @@ struct FullCardView: View {
         }
     }
 
+    /// Lauf 7 (D51): Rotes Band oben (#C4161C, Weiß darauf 5,9:1).
+    static let bandColor = Color(hex: 0xC4161C)
+    /// Lauf 7 (D51): Oberbegriff 36 pt heavy, Beispiele darunter 20 pt.
+    static let headSize: CGFloat = 36
+    static let examplesSize: CGFloat = 20
+    static let bottomSpace: CGFloat = 32
+    static let pickerBottom: CGFloat = 16
+
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledHead: CGFloat = FullCardView.headSize
+    @ScaledMetric(relativeTo: .title3) private var scaledExamples: CGFloat = FullCardView.examplesSize
+
     private func cardLine(number: Int, text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
+        let parts = CardLanguage.split(text)
+        return HStack(alignment: .firstTextBaseline, spacing: 14) {
             Text(verbatim: AllergyCardScreen.number(number))
-                .font(.system(.footnote, design: .monospaced))
+                .font(.system(size: AllergyCardScreen.PreviewStyle.numberSize, design: .monospaced))
                 .foregroundStyle(AllergyCardScreen.PreviewStyle.number)
                 .accessibilityHidden(true)
-            Text(text).font(.system(size: 36, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(parts.head).font(.system(size: scaledHead, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
+                if let examples = parts.examples {
+                    Text(examples)
+                        .font(.system(size: scaledExamples))
+                        .foregroundStyle(Color(hex: 0x3A3F47))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var currentScreen: UIScreen? {

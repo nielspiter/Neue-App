@@ -52,6 +52,9 @@ struct CheckResultView: View {
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
             // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
+            // Lauf 7 (D46): deckend im Seitengrund statt durchscheinend, sonst schimmert das große Urteil beim
+            // Scrollen unscharf hinter "Schließen" und "Prüfbericht" durch.
+            .toolbarBackground(CheckResultView.barBackground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -77,13 +80,8 @@ struct CheckResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PersonPicker(people: people, activeID: $activeID)
-                // Druckschlitz (Entwurf B): Der Beleg kommt frisch aus dem Drucker.
-                VStack(spacing: 0) {
-                    Capsule()
-                        .fill(Palette.slot)
-                        .frame(height: CheckResultView.slotHeight)
-                        .padding(.horizontal, -6)
-                        .accessibilityHidden(true)
+                // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
+                // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
                 CheckReport(
                     analysis: current, profile: profile,
                     productName: current.product.name, brand: current.product.brand,
@@ -91,10 +89,9 @@ struct CheckResultView: View {
                     changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
                     previousDate: previous?.date,
                     personName: person.isMe ? nil : person.name,
-                    onCorrect: current.kind == .label ? { correcting = true } : nil
+                    onCorrect: current.kind == .label ? { correcting = true } : nil,
+                    printSlot: true
                 )
-                .padding(.top, -CheckResultView.slotHeight / 2)
-                }
                 if isDemo { DemoPill() }
             }
             .padding(.horizontal, AppLayout.edge)
@@ -132,15 +129,24 @@ struct CheckResultView: View {
         .padding(.horizontal, AppLayout.edge)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        // D24 (Lauf 4): kein grauer Streifen (.bar), sondern derselbe Grund wie die Seite, oben eine feine Linie.
-        .background(Color(uiColor: .systemGroupedBackground))
-        .overlay(alignment: .top) {
-            Rectangle().fill(Palette.line).frame(height: 0.5)
+        // D24 (Lauf 4): kein grauer Streifen (.bar), sondern derselbe Grund wie die Seite.
+        // Lauf 7 (D46): statt der feinen Linie ein 24-pt-Verlauf über dem Knopf, damit der letzte Text nicht hart
+        // vom Fertig-Knopf abgeschnitten wirkt.
+        .background(CheckResultView.barBackground)
+        .background(alignment: .top) {
+            LinearGradient(colors: [CheckResultView.barBackground.opacity(0), CheckResultView.barBackground],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: CheckResultView.fadeHeight)
+                .offset(y: -CheckResultView.fadeHeight)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
-    /// Höhe des Druckschlitzes über dem Beleg.
-    static let slotHeight: CGFloat = 6
+    /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (kühlgrau, dunkel schwarz).
+    static let barBackground = Color(uiColor: .systemGroupedBackground)
+    /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf.
+    static let fadeHeight: CGFloat = 24
     /// D24: Abstand unter dem letzten Inhalt (vorher 24).
     static let bottomPadding: CGFloat = 40
 

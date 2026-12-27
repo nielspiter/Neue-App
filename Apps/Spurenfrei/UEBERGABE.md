@@ -516,3 +516,56 @@ K3-Rest, D34-Rest, fehlende Tests. Nicht kompiliert (kein Mac, CI nicht angesto�
 ### Offen
 - Kern (D35) unverändert.
 - Bildschirmfoto „Produkte“ mit neuem Suchfeld prüfen.
+
+## Prüfrunde 27.12., Lauf 7 Design
+
+Grundlage: Design-Nachprüfung Lauf 6 (Bilder 5502a6c0f, Noten 7,5 · 6,5 · 8 · 8 · 6,5), Aufgaben D40–D55. Kern unverändert.
+Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests heißen `testLauf7Design…` (8).
+
+- **D40 (Bezahlseite):** „Beispielpreise, nur für Bildschirmfotos.“ kommt aus dem Kern (`PaywallView.finePrintAndLinks`,
+  Schlüssel `paywall.fine.sample`, nur bei Beispielpreisen im Testbuild mit `-showPaywall YES`). App-Mittel: eigener Wortlaut
+  über `AppConfig(texts:)`; leer geht nicht (leer = Kern-Standard), darum U+2060 (`AppRecipe.hiddenSampleNote`). Rest: ein
+  Leerzeichen vor dem Kleingedruckten bleibt. Kern: Verweise in einer Zeile, „spart 50 %“ (nur aus echten Preisen
+  berechnet ehrlich, App kennt nur Beispielpreise).
+- **D42 (Start):** Titel „Für mich“/„Für Mia“ (`home.title.me/.for`) und Allergene als Chips (`ShieldView.chips`, Papier,
+  Tinte, kein Rot); VoiceOver liest weiter den ganzen Satz. Sucher 130 statt 180 pt, Unterzeilen zwei Zeilen.
+- **D43 (Ergebnis):** zwei Codes: Fläche + Unterstrich = enthalten, gestrichelt = Spur oder möglich („möglich“ nicht mehr
+  gepunktet, `MarkTone.dash`). Farbe nur nach Stärke (enthalten immer rot; Spur/möglich rot bei schwerer Allergie, sonst
+  Gelb/Bernstein). Eine Legende für alle (`ReceiptLegend`: gezeichnete Muster + „Rot heißt meiden, Gelb heißt Vorsicht.“)
+  direkt unter der Zutatenliste; `bon.legend`/`bon.legend.severe` entfernt. „Kein Treffer“ bleibt Blaugrau ohne Symbol.
+- **D44:** Begründung SF Pro 14 pt (`ReceiptFont.detailSize`), Fuß 13 pt, Farbe `secondaryInk` #5E6370 (6,0:1 auf Weiß,
+  dunkel #A3A8B3 6,9:1 auf #1C1F24). Mono nur noch Beleg-Kopf und Leitlinien-Zeilen.
+- **D45:** Druckschlitz entfernt; `PrintSlotShade` = 10-pt-Innenschatten genau papierbreit (hell 12 %, dunkel 55 % Schwarz).
+- **D46:** Kopfleiste deckend im Seitengrund (`toolbarBackground(Color)`), 24-pt-Verlauf über dem Fertig-Knopf statt Linie.
+- **D47/D48 (Fragebogen, App-Teil):** Allergen-Symbole alle als Umriss (gleich schwer); Stärke mit Stufen-Symbol
+  `gauge.with.dots.needle.33/67/100percent` (`Severity.levelSymbol`); Preistext darunter sagt „Prüfungen“ (`core.price*`).
+- **D49 (Schutzplan):** Rand 24, Schrittanzeige (drei volle Abschnitte + „Fragebogen fertig“), Schritte je eine Zeile mit
+  Symbol (Erklärsatz als VoiceOver-Hinweis), Knopf fest unten über dem Home-Balken (`safeAreaInset`).
+- **D50 (Karte):** keine Neigung (nur Schatten), dunkel #EDEDED statt Reinweiß, Nummern 13 pt #5E6370, Warnfeld mit Symbol,
+  „Dazu:“ gestrichen (8 Sprachen); Begriffe wie auf der Vollbild-Karte (`AllergyCardScreen.previewTerm`, „Nüsse“).
+- **D51 (Vollbild):** Oberbegriff 36 pt, Beispiele 20 pt darunter (`CardLanguage.split`), Warnung als rotes Band oben
+  (#C4161C, Weiß), Sprachleiste mit Abstand (unten 16, Inhalt endet 32 darüber).
+- **D52 (Produkte):** Systemleiste ausgeblendet; Titel mit Filter/Stern/Export rechts → Suche (`ShelfSearchField`, jetzt auf
+  Papier) → Personen-Chips (`ShelfView.headerOrder`). Vorschaubild 56 pt mit Urteils-Abzeichen (`CheckRow.badge`),
+  Symbol vor der Zeile (Kreuz/Dreieck/Fragezeichen, `CheckRow.lineSymbol`); „Kein Treffer“ Lupe in Blaugrau.
+- **D53 (Begrüßung, App-Teil):** Titel in zwei ausgewogenen Zeilen (`q.welcome.title` mit Zeilenumbruch, 8 Sprachen);
+  Unterzeile „Gestrichelt unterstrichen, rot bei schwerer Allergie“.
+- **D55 (Profil, App-Teil):** Name und Allergene auf einer Kante (`Label` mit zweizeiligem Titel), Allergene 15 pt
+  `secondaryInk`; „Gratis-Prüfungen übrig“ (`settings.freeLeft` über `core.freeLeft`).
+- **Geänderte Tests (fachlich, Design-Entscheid, mit Kommentar):** `testLauf6TraceNeverLouderThanContains` („möglich“
+  gestrichelt), `testSymbolsUniqueAndSeverityWithoutSymbols` (Stufen-Symbole), `testStartLinesShareOneColumn` (zwei Zeilen),
+  `testCardPreviewIsWhiteCard` (Neigung 0).
+
+### Offen / Kern-Wünsche (Lauf 7 Design)
+- D40: Verweise der Bezahlseite in einer Zeile (`ViewThatFits` fällt auf untereinander zurück), Ersparnis als Zahl aus den
+  echten Preisen, Beispielpreis-Satz ohne führendes Leerzeichen abschaltbar.
+- D41: Bezahlseite größte Schrift (Untertitel 5 Zeilen, kein Preis sichtbar, Abzeichen abgeschnitten, X 46 px fett).
+- D47: Weiter-Knopf über der 5. Karte, Verlauf + „+9 weitere“, runde 24-pt-Häkchen (Kern: `checkmark.square`).
+- D48: Auswahlzustand/Vorauswahl und Weiter-Knopf bei `.choice` (Kern springt beim Tippen weiter), 190 px Leerraum,
+  Preistext klebt am Seitenende.
+- D49: Rand 24 nur hier; App-weit bleibt `AppLayout.edge` 20.
+- D53: Bildhöhe der Begrüßung (Kern `ShowcaseContent.imageHeight` ≤ 220) und Animation des Anstreichens.
+- D54: Schließen-X auf eckigem grauem Feld (Bezahlseite, Zustimmung) und abgeschnittener Erinnerungssatz: Kern.
+- D55: 60 px über dem Titel und Abschnitts-Aufbau `CoreSettingsView`: Kern.
+- D46: Unter iOS 26 kann der Kanten-Effekt der Leiste trotz deckendem Hintergrund weich bleiben (`scrollEdgeEffectStyle`
+  ist iOS 26, nicht genutzt). Bildschirmfotos prüfen.

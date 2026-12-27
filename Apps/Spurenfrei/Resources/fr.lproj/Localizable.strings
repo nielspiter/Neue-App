@@ -49,7 +49,7 @@
 "card.intro" = "Montre la carte au restaurant ou au comptoir. Elle fonctionne aussi sans Internet.";
 "card.language" = "Langue de la carte";
 "card.preview" = "Carte d’allergies · %@";
-"card.preview.severe" = "En plus : même des traces sont dangereuses, merci d’utiliser des ustensiles propres.";
+"card.preview.severe" = "Même des traces sont dangereuses. Merci d’utiliser des ustensiles propres.";
 "card.show" = "Montrer au personnel";
 
 "check.unnamed.dish" = "Plat";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Tes allergènes surlignés en rouge";
 "q.welcome.l1.d" = "Directement dans la liste des ingrédients, avec la raison";
 "q.welcome.l2" = "« Peut contenir des traces » marqué à part";
-"q.welcome.l2.d" = "En jaune, en pointillé rouge si ton allergie est sévère";
+"q.welcome.l2.d" = "Souligné en pointillé, en rouge si ton allergie est sévère";
 "q.welcome.sub" = "Photographie la liste d’ingrédients, Spurenfrei surligne tes allergènes.";
-"q.welcome.title" = "Garde tes allergènes à l’œil";
+"q.welcome.title" = "Garde tes allergènes\nà l’œil";
 
 "reason.ai.dish" = "Visible ou habituellement présent : %@";
 "reason.ai.label" = "Pas trouvé dans le texte lu, mais soupçonné par l’IA : %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "traces · sévère";
 "bon.possible" = "possible";
 "bon.promise.title" = "Aucune promesse – en cas de doute, demande";
-"bon.legend" = "Surligné = présent, jaune = traces.";
-"bon.legend.severe" = "Surligné = présent, pointillé = traces.";
+"bon.legend.contains" = "Surligné = présent";
+"bon.legend.trace" = "pointillé = traces ou possible";
+"bon.legend.color" = "Rouge veut dire éviter, jaune prudence.";
+"home.title.me" = "Pour moi";
+"home.title.for" = "Pour %@";
+"plan.progress" = "Questions terminées";
+"core.freeLeft" = "Vérifications gratuites restantes";
+"core.price" = "Vérifications gratuites au départ : %1$d. Ensuite Premium à %2$@ par %3$@, résiliable à tout moment. Rien n'est prélevé avant.";
+"core.price.trial" = "Vérifications gratuites au départ : %1$d. Premium : %4$d jours d'essai gratuit, puis %2$@ par %3$@, résiliable à tout moment. Rien n'est prélevé avant.";
+"core.price.free" = "Vérifications gratuites au départ : %d. Tu verras le prix de Premium avant tout prélèvement.";
 "home.row.card" = "Montrer la carte d’urgence";
 "home.row.card.sub" = "À montrer au restaurant, même hors ligne";
 "home.row.menu.sub" = "Trouver les plats avec tes allergènes";

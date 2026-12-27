@@ -49,7 +49,7 @@
 "card.intro" = "Zeige die Karte im Restaurant oder an der Theke. Sie funktioniert auch ohne Internet.";
 "card.language" = "Sprache der Karte";
 "card.preview" = "Allergie-Karte · %@";
-"card.preview.severe" = "Dazu: Schon Spuren sind gefährlich, bitte saubere Geräte verwenden.";
+"card.preview.severe" = "Schon Spuren sind gefährlich. Bitte saubere Geräte verwenden.";
 "card.show" = "Vorzeigen";
 
 "check.unnamed.dish" = "Gericht";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Deine Allergene rot angestrichen";
 "q.welcome.l1.d" = "Direkt in der Zutatenliste, mit Grund";
 "q.welcome.l2" = "„Spuren von“ eigens markiert";
-"q.welcome.l2.d" = "Gelb, bei schwerer Allergie rot gestrichelt";
+"q.welcome.l2.d" = "Gestrichelt unterstrichen, rot bei schwerer Allergie";
 "q.welcome.sub" = "Fotografiere die Zutatenliste, Spurenfrei streicht deine Allergene an.";
-"q.welcome.title" = "Deine Allergene im Blick";
+"q.welcome.title" = "Deine Allergene\nim Blick";
 
 "reason.ai.dish" = "Sichtbar oder typisch enthalten: %@";
 "reason.ai.label" = "Nicht im gelesenen Text gefunden, aber von der KI vermutet: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "Spur · schwer";
 "bon.possible" = "möglich";
 "bon.promise.title" = "Kein Versprechen – im Zweifel nachfragen";
-"bon.legend" = "Markiert = steht drin, gelb = Spur.";
-"bon.legend.severe" = "Markiert = steht drin, gestrichelt = Spur.";
+"bon.legend.contains" = "Fläche = steht drin";
+"bon.legend.trace" = "gestrichelt = Spur oder möglich";
+"bon.legend.color" = "Rot heißt meiden, Gelb heißt Vorsicht.";
+"home.title.me" = "Für mich";
+"home.title.for" = "Für %@";
+"plan.progress" = "Fragebogen fertig";
+"core.freeLeft" = "Gratis-Prüfungen übrig";
+"core.price" = "Gratis-Prüfungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"core.price.trial" = "Gratis-Prüfungen zum Start: %1$d. Premium: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"core.price.free" = "Gratis-Prüfungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "home.row.card" = "Notfall-Karte zeigen";
 "home.row.card.sub" = "Zum Vorzeigen im Restaurant, auch ohne Internet";
 "home.row.menu.sub" = "Gerichte mit deinen Allergenen finden";

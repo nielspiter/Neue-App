@@ -49,7 +49,7 @@
 "card.intro" = "Muestra la tarjeta en el restaurante o en el mostrador. También funciona sin internet.";
 "card.language" = "Idioma de la tarjeta";
 "card.preview" = "Tarjeta de alergias · %@";
-"card.preview.severe" = "Además: incluso las trazas son peligrosas, por favor usen utensilios limpios.";
+"card.preview.severe" = "Incluso las trazas son peligrosas. Usen utensilios limpios, por favor.";
 "card.show" = "Mostrar al personal";
 
 "check.unnamed.dish" = "Plato";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Tus alérgenos marcados en rojo";
 "q.welcome.l1.d" = "Directamente en la lista de ingredientes, con el motivo";
 "q.welcome.l2" = "“Puede contener trazas” marcado aparte";
-"q.welcome.l2.d" = "En amarillo, en rojo discontinuo si tu alergia es grave";
+"q.welcome.l2.d" = "Subrayado discontinuo, en rojo si tu alergia es grave";
 "q.welcome.sub" = "Fotografía la lista de ingredientes y Spurenfrei marca tus alérgenos.";
-"q.welcome.title" = "Ten tus alérgenos a la vista";
+"q.welcome.title" = "Ten tus alérgenos\na la vista";
 
 "reason.ai.dish" = "Visible o habitual: %@";
 "reason.ai.label" = "No está en el texto leído, pero la IA lo sospecha: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "trazas · grave";
 "bon.possible" = "posible";
 "bon.promise.title" = "Sin garantía: si dudas, pregunta";
-"bon.legend" = "Marcado = figura, amarillo = trazas.";
-"bon.legend.severe" = "Marcado = figura, discontinuo = trazas.";
+"bon.legend.contains" = "Fondo = figura";
+"bon.legend.trace" = "discontinuo = trazas o posible";
+"bon.legend.color" = "Rojo significa evitar, amarillo precaución.";
+"home.title.me" = "Para mí";
+"home.title.for" = "Para %@";
+"plan.progress" = "Preguntas completadas";
+"core.freeLeft" = "Revisiones gratis restantes";
+"core.price" = "Revisiones gratis al empezar: %1$d. Después, Premium a %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
+"core.price.trial" = "Revisiones gratis al empezar: %1$d. Premium: %4$d días de prueba gratuita y después %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
+"core.price.free" = "Revisiones gratis al empezar: %d. Verás el precio de Premium antes de que se cobre nada.";
 "home.row.card" = "Mostrar tarjeta de emergencia";
 "home.row.card.sub" = "Para enseñar en el restaurante, también sin internet";
 "home.row.menu.sub" = "Encuentra platos con tus alérgenos";

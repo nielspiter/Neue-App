@@ -67,8 +67,27 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
         // Rückfrage bei „Alle Daten löschen“ nennt, was hier wirklich gelöscht wird (Prüfrunde 26.12., P7).
-        texts: ["settings.delete.message": T("delete.message")]
+        texts: coreTexts
     )
+
+    /// Eigene Wortlaute für Kern-Bildschirme (`CoreText.overrides`).
+    /// Lauf 7 (D55, D48): „Prüfungen“ statt „Analysen“/„Auswertungen“ im Profil und unter dem Fragebogen.
+    /// Lauf 7 (D40): Der Satz „Beispielpreise, nur für Bildschirmfotos.“ erscheint nur, wenn die Bezahlseite für
+    /// Bildschirmfotos Beispielpreise zeigt (`-showPaywall YES` im Testbuild, nie im App Store). Leer kann der Kern-Text
+    /// nicht gesetzt werden (leer = Standard), darum ein unsichtbarer Wortverbinder U+2060.
+    static var coreTexts: [String: String] {
+        [
+            "settings.delete.message": T("delete.message"),
+            "settings.freeLeft": T("core.freeLeft"),
+            "onboarding.price": T("core.price"),
+            "onboarding.price.trial": T("core.price.trial"),
+            "onboarding.price.free": T("core.price.free"),
+            "paywall.fine.sample": hiddenSampleNote
+        ]
+    }
+
+    /// Unsichtbarer, nicht leerer Text (U+2060 WORD JOINER) für den Beispielpreis-Hinweis.
+    static let hiddenSampleNote = "\u{2060}"
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
@@ -159,9 +178,9 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "severity", title: T("q.severity.title"), subtitle: T("q.severity.sub"),
-                // Ohne Symbole (D10): Die Stärke ist eine Wortwahl, die Bildchen waren mehrdeutig.
+                // D10: ohne die mehrdeutigen Bildchen. Lauf 7 (D48): Stufen-Symbol (Zeiger steigt mit der Stärke).
                 kind: .choice(Severity.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle)
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.levelSymbol)
                 })
             )
         ]

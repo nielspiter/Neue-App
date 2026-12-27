@@ -51,6 +51,10 @@ enum PaletteValues {
     /// Helles kühles Grau für Flächen auf dem Papier (Lücken, Vorschaubilder).
     static let surface = dynamic(0xEEF1F4, 0x23262C)
     static let line = dynamic(0xECEDF0, 0x2C2D33)
+    /// Lauf 7 (D45): Innenschatten oben im Beleg statt des schwarzen Druckschlitzes. Hell 12 % Schwarz, dunkel 55 %,
+    /// damit er auch auf dem dunklen Papier (#1C1F24) sichtbar bleibt.
+    static let slotShade = UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(white: 0, alpha: 0.55) : UIColor(white: 0, alpha: 0.12) }
 }
 
 /// Farben mit Bedeutung (Prüfrunde 26.12., D1): Rot heißt Treffer, Gelb heißt Spuren oder unsicher, Blaugrau heißt
@@ -80,6 +84,7 @@ enum Palette {
     static let petrol = Color(uiColor: PaletteValues.petrol)
     static let surface = Color(uiColor: PaletteValues.surface)
     static let line = Color(uiColor: PaletteValues.line)
+    static let slotShade = Color(uiColor: PaletteValues.slotShade)
 }
 
 /// Schrift des Belegs (Punkt 2): SF Mono nur für Kopf, Abgleich und Fuß (12 pt), alles andere SF Pro.
@@ -91,6 +96,13 @@ enum ReceiptFont {
     static let verdictSize: CGFloat = 40
     /// Zeichen vor dem Urteil (Punkt 1): 28 pt.
     static let verdictSymbolSize: CGFloat = 28
+    /// Lauf 7 (D44): Begründung unter einer Abgleich-Zeile und Legende in SF Pro 14 pt (vorher SF Mono 12 pt grau,
+    /// rund 3,3:1). Monoschrift nur noch für Kopf und Leitlinien („Kiwi ······ enthalten“).
+    static let detailSize: CGFloat = 14
+    /// Lauf 7 (D44): Fuß des Belegs (womit abgeglichen wurde) in SF Pro 13 pt.
+    static let footSize: CGFloat = 13
+    /// Lauf 7 (D44): Schrift der Begründung, Legende und des Fußes: #5E6370 (6,0:1 auf Weiß), dunkel #A3A8B3 (6,9:1).
+    static let detailColor: Color = Palette.secondaryInk
 }
 
 /// Gemeinsame Linkskante aller app-eigenen Seiten (Lauf 4): Titel und Inhalt beginnen 20 pt vom Rand. Seiten mit
@@ -314,18 +326,24 @@ enum MarkTone: Equatable {
         case .yellow, .paleYellow: return .semibold
         }
     }
-    /// Strichmuster des Unterstrichs: `nil` = durchgezogen; gestrichelt 4/3, gepunktet bei "möglich".
+    /// Strichmuster des Unterstrichs: `nil` = durchgezogen (steht drin); gestrichelt 4/3 bei Spur und "möglich".
+    /// Lauf 7 (D43): nur noch zwei Codes, Fläche = enthalten, gestrichelt = Spur oder möglich (vorher "möglich"
+    /// gepunktet als vierte Art). Die Farbe sagt nur die Stärke der Allergie (rot bei schwerer Allergie, sonst gelb).
     var dash: [CGFloat]? {
         switch self {
         case .red: return nil
-        case .redDashed, .yellow: return MarkTone.dashPattern
-        case .paleYellow: return MarkTone.dotPattern
+        case .redDashed, .yellow, .paleYellow: return MarkTone.dashPattern
         }
     }
     /// Strich 4, Lücke 3.
     static let dashPattern: [CGFloat] = [4, 3]
-    /// Lauf 6 (D30): gepunktet für "möglich" (runde Enden, Punkt 0,1 + Lücke 4).
+    /// Lauf 6 (D30): gepunktet (runde Enden, Punkt 0,1 + Lücke 4). Seit Lauf 7 (D43) nicht mehr für Markierungen.
     static let dotPattern: [CGFloat] = [0.1, 4]
+    /// Lauf 7 (D43): Wie viele Arten von Markierungen es gibt (Fläche, gestrichelt), unabhängig von der Farbe.
+    static var markCodes: Int {
+        let all: [MarkTone] = [.red, .redDashed, .yellow, .paleYellow]
+        return Set(all.map { $0.fill == Color.clear ? "dash" : "fill" }).count
+    }
     /// Schrift oder Symbol auf Weiß.
     var ink: Color {
         switch self {
@@ -455,6 +473,22 @@ struct ReceiptPaper: ViewModifier {
     }
 }
 
+/// Lauf 7 (D45): statt des schwarzen Druckschlitzes, der links und rechts über den Beleg hinausstand und dunkel
+/// unsichtbar war, ein Innenschatten genau so breit wie das Papier: oben dunkel, nach unten auslaufend.
+struct PrintSlotShade: View {
+    static let height: CGFloat = 10
+    /// Wie weit der Schatten über das Papier hinaussteht (vorher 6 pt je Seite).
+    static let overhang: CGFloat = 0
+
+    var body: some View {
+        LinearGradient(colors: [Palette.slotShade, Palette.slotShade.opacity(0)], startPoint: .top, endPoint: .bottom)
+            .frame(height: PrintSlotShade.height)
+            .padding(.horizontal, -PrintSlotShade.overhang)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 extension View {
     /// Inhalt als Beleg auf weißem Papier mit Zackenkante unten.
     func receiptPaper() -> some View { modifier(ReceiptPaper()) }
@@ -464,6 +498,7 @@ extension View {
 struct ReceiptLine: View {
     @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
     @ScaledMetric(relativeTo: .footnote) private var resultSize: CGFloat = ReceiptFont.resultSize
+    @ScaledMetric(relativeTo: .footnote) private var detailSize: CGFloat = ReceiptFont.detailSize
     let label: String
     let value: String
     var valueColor: Color = Palette.ink
@@ -485,13 +520,66 @@ struct ReceiptLine: View {
                     .fixedSize()
             }
             if let detail {
+                // Lauf 7 (D44): Begründung in SF Pro 14 pt, #5E6370 (≥ 4,5:1), nicht mehr Mono 12 pt grau.
                 Text(detail)
-                    .font(.system(size: monoSize, design: .monospaced))
-                    .foregroundStyle(Palette.mono)
+                    .font(.system(size: detailSize))
+                    .foregroundStyle(ReceiptFont.detailColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lauf 7 (D43): eine Legende für alle Personen, direkt unter der Zutatenliste. Zwei Codes: Fläche = steht drin,
+/// gestrichelt = Spur oder möglich. Die Farbe sagt nur die Stärke der Allergie (Rot = meiden, Gelb = Vorsicht);
+/// darum ist das gestrichelte Muster in der Legende neutral grau gezeichnet.
+struct ReceiptLegend: View {
+    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = ReceiptFont.detailSize
+
+    /// Texte der Legende, für jede Person dieselben (vorher je nach Stärke „gelb = Spur“ oder „gestrichelt = Spur“).
+    static let keys: [String] = ["bon.legend.contains", "bon.legend.trace", "bon.legend.color"]
+    static let sampleWidth: CGFloat = 24
+    static let sampleHeight: CGFloat = 14
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FlowLayout(spacing: 14) {
+                item(filled: true, text: T("bon.legend.contains"))
+                item(filled: false, text: T("bon.legend.trace"))
+            }
+            Text(T("bon.legend.color"))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.system(size: size))
+        .foregroundStyle(ReceiptFont.detailColor)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func item(filled: Bool, text: String) -> some View {
+        HStack(spacing: 6) {
+            sample(filled: filled)
+            Text(text)
+        }
+    }
+
+    private func sample(filled: Bool) -> some View {
+        ZStack(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
+                .fill(filled ? Palette.hitFill : Color.clear)
+            if filled {
+                Rectangle()
+                    .fill(Palette.hitLine)
+                    .frame(height: MarkFill.underlineWidth)
+            } else {
+                UnderlineShape()
+                    .stroke(ReceiptFont.detailColor,
+                            style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkTone.dashPattern))
+                    .frame(height: MarkFill.dashLineWidth)
+            }
+        }
+        .frame(width: ReceiptLegend.sampleWidth, height: ReceiptLegend.sampleHeight)
+        .accessibilityHidden(true)
     }
 }
 

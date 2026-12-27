@@ -51,43 +51,55 @@ struct ShelfView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
-            // Lauf 6 (D33): eigener großer Titel im Inhalt auf der Kante AppLayout.edge wie "Karte" (die große
-            // Systemüberschrift stand 4 pt weiter links). Die Leiste bleibt für Filter, Stern, Export und Suche.
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
-                if !checks.isEmpty {
-                    // D21 (Lauf 4): Filter als Menü in der Leiste statt als eigene Zeile über der Liste.
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Picker(T("shelf.filter"), selection: $filter) {
-                                ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
-                            }
-                            .pickerStyle(.inline)
-                        } label: {
-                            Image(systemName: ShelfView.filterSymbol(filter))
-                        }
-                        .accessibilityLabel(T("shelf.filter"))
-                        .accessibilityValue(filter.title)
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            Haptics.tick()
-                            savedOnly.toggle()
-                        } label: {
-                            Image(systemName: savedOnly ? "star.fill" : "star")
-                        }
-                        .accessibilityLabel(T("shelf.filter.saved"))
-                        .accessibilityAddTraits(savedOnly ? .isSelected : [])
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: exportText) {
-                            Label(T("shelf.export"), systemImage: "square.and.arrow.up")
-                        }
-                    }
-                }
-            }
+            // Lauf 7 (D52): keine Systemleiste mehr über dem Titel. Reihenfolge von oben: Titel (Filter, Stern, Export
+            // rechts daneben) → Suche → Personen-Chips. Vorher standen die Werkzeuge über der Suche und der Titel
+            // erst darunter (y≈210).
+            .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    /// Lauf 7 (D52): Reihenfolge der Kopfzeilen der Liste (getestet).
+    enum HeaderPart: String, CaseIterable { case title, search, people }
+    static let headerOrder: [HeaderPart] = [.title, .search, .people]
+
+    /// Werkzeuge rechts neben dem Titel (vorher in der Systemleiste): Filter, Merkliste, Export.
+    /// D21 (Lauf 4): Filter als Menü statt als eigene Zeile über der Liste.
+    @ViewBuilder
+    private var tools: some View {
+        HStack(spacing: 4) {
+            Menu {
+                Picker(T("shelf.filter"), selection: $filter) {
+                    ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                toolIcon(ShelfView.filterSymbol(filter))
+            }
+            .accessibilityLabel(T("shelf.filter"))
+            .accessibilityValue(filter.title)
+            Button {
+                Haptics.tick()
+                savedOnly.toggle()
+            } label: {
+                toolIcon(savedOnly ? "star.fill" : "star")
+            }
+            .accessibilityLabel(T("shelf.filter.saved"))
+            .accessibilityAddTraits(savedOnly ? .isSelected : [])
+            ShareLink(item: exportText) {
+                toolIcon("square.and.arrow.up")
+            }
+            .accessibilityLabel(T("shelf.export"))
+        }
+        .tint(theme.accent)
+    }
+
+    /// Werkzeug-Symbol mit 44-pt-Tippfläche.
+    private func toolIcon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 19, weight: .medium))
+            .foregroundStyle(theme.accent)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 
     /// Export als Text: alle Prüfungen mit Urteil für die gewählte Person, gelesene Zutaten und Spuren-Satz.
@@ -118,12 +130,18 @@ struct ShelfView: View {
     static let searchInContent = true
 
     private var pageTitle: some View {
-        Text(T("tab.shelf"))
-            .font(theme.font(.largeTitle, weight: .bold))
-            .foregroundStyle(Palette.ink)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+        HStack(alignment: .center, spacing: 8) {
+            Text(T("tab.shelf"))
+                .font(theme.font(.largeTitle, weight: .bold))
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            if !checks.isEmpty { tools }
+        }
+        .padding(.top, 16)
+        .padding(.bottom, 12)
     }
 
     /// Urteilszeile im Export (Lauf 6, K3-Rest): mit dem Namen der Person ("Nicht für Mia: Erdnüsse (enthält)").
@@ -153,15 +171,17 @@ struct ShelfView: View {
                 let allGroups = ShelfGroup.make(checks)
                 ForEach(shown) { group in
                     NavigationLink { CheckDetailView(check: group.latest) } label: {
-                        CheckRow(check: group.latest, profile: profile, thumbSize: 44, timesChecked: group.count,
-                                 variantNote: ShelfGroup.variantNote(group, among: allGroups))
+                        // Lauf 7 (D52): Vorschaubild 56 statt 44 pt (war unscharf) mit Urteils-Abzeichen.
+                        CheckRow(check: group.latest, profile: profile, thumbSize: ShelfView.thumbSize,
+                                 timesChecked: group.count,
+                                 variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true)
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
                         // Erst nachfragen: Die Zeile steht für alle Prüfungen dieses Produkts (Lauf 3, G8).
                         Button(role: .destructive) { pendingDelete = group } label: { Label(T("common.delete"), systemImage: "trash") }
                     }
-                    Divider().padding(.leading, 58)
+                    Divider().padding(.leading, ShelfView.thumbSize + 14)
                 }
             }
             .padding(.horizontal, AppLayout.edge)
@@ -178,6 +198,8 @@ struct ShelfView: View {
 
     /// Abstand unter den Personen-Chips (D21).
     static let chipSpacing: CGFloat = 8
+    /// Lauf 7 (D52): Vorschaubild 56 pt (vorher 44).
+    static let thumbSize: CGFloat = 56
 
     /// Symbol des Filter-Menüs: gefüllt, solange ein anderer Filter als "Alle" gilt (D21).
     static func filterSymbol(_ filter: ShelfFilter) -> String {
@@ -433,9 +455,10 @@ struct ShelfSearchField: View {
                 .accessibilityLabel(T("shelf.search.clear"))
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        // Lauf 7 (D52): Papier auf dem kühlgrauen Grund (das helle Grau #EEF1F4 hob sich kaum ab).
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

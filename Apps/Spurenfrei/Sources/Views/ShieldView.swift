@@ -74,16 +74,42 @@ struct ShieldView: View {
         return out
     }
 
+    /// Lauf 7 (D42): kurzer Titel "Für mich" / "Für Mia"; die Allergene stehen darunter als Chips, damit der Titel bei
+    /// vielen Allergenen nicht über drei Zeilen bricht.
+    static func title(for person: Person) -> String {
+        person.isMe ? T("home.title.me") : T("home.title.for", person.name)
+    }
+
+    /// Lauf 7 (D42): Chips unter dem Titel, kurze Namen wie im bisherigen Satz ("Nüsse" statt "Schalenfrüchte (Nüsse)").
+    static func chips(for person: Person) -> [String] {
+        person.profile.allergens.map(\.shortTitle) + person.profile.customTitles
+    }
+
+    /// Titel 28 pt fett, eine Zeile.
+    static let titleLineLimit = 1
+
     @ViewBuilder
     private var sentence: some View {
-        // 28 pt fett, höchstens drei Zeilen (D8): So steht der Sucher auch bei langen Listen weit oben.
-        let text = Text(ShieldView.unhyphenated(ShieldView.sentence(for: person)))
-            .font(.system(size: sentenceSize, weight: .bold))
-            .foregroundStyle(Palette.ink)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
-            .minimumScaleFactor(0.85)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(ShieldView.sentence(for: person))
+        // Lauf 7 (D42): Titel + Chips statt des langen Satzes. Vorlesen weiter als ganzer Satz.
+        let text = VStack(alignment: .leading, spacing: 10) {
+            Text(ShieldView.title(for: person))
+                .font(.system(size: sentenceSize, weight: .bold))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : ShieldView.titleLineLimit)
+                .minimumScaleFactor(0.85)
+            let chips = ShieldView.chips(for: person)
+            if !chips.isEmpty {
+                FlowLayout(spacing: 6) {
+                    ForEach(Array(chips.enumerated()), id: \.offset) { _, chip in
+                        allergenChip(chip)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ShieldView.sentence(for: person))
+        .accessibilityAddTraits(.isHeader)
         if people.count > 1 {
             Menu {
                 ForEach(people) { candidate in
@@ -122,10 +148,23 @@ struct ShieldView: View {
         }
     }
 
+    /// Chip eines Allergens: Papier mit feinem Rand, Tinte. Bewusst ohne Rot: Farbe heißt in Spurenfrei nur Urteil.
+    private func allergenChip(_ name: String) -> some View {
+        Text(name)
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(Palette.paper))
+            .overlay(Capsule().strokeBorder(Palette.dots, lineWidth: 1))
+    }
+
     // MARK: Sucher-Karte
 
-    /// Höhe des dunklen Suchers (Entwurf B: 208; etwas knapper, damit die Zeilen darunter ohne Scrollen sichtbar sind).
-    static let viewfinderHeight: CGFloat = 180
+    /// Höhe des Suchers (Entwurf B: 208; Lauf 5: 180). Lauf 7 (D42): 130, damit "Letzter Beleg" nicht unter der
+    /// Menüleiste verschwindet.
+    static let viewfinderHeight: CGFloat = 130
     /// Ecke der weißen Karte und des Suchers.
     static let cardCorner: CGFloat = 20
 
@@ -273,8 +312,9 @@ struct ShieldView: View {
     /// Symbol der Zeilen auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
     static let recheckSymbolColor: Color = Palette.ink
 
-    /// Lauf 6 (D31): Unterzeilen höchstens eine Zeile, damit jede Zeile bei 56 pt bleibt.
-    static let detailLineLimit = 1
+    /// Lauf 6 (D31): Unterzeilen höchstens eine Zeile. Lauf 7 (D42): zwei Zeilen, "Du hast es vor über drei Monaten
+    /// geprüft …" war abgeschnitten.
+    static let detailLineLimit = 2
 
     private func lineRow(symbol: String, title: String, detail: String?) -> some View {
         HStack(spacing: 12) {
@@ -411,6 +451,8 @@ struct CheckRow: View {
     var timesChecked = 1
     /// D27: Unterzeile, wenn es dasselbe Produkt in einer anderen Sorte gibt ("Sorte mit Kiwi").
     var variantNote: String? = nil
+    /// Lauf 7 (D52): Urteils-Abzeichen unten rechts am Vorschaubild (Produkte).
+    var showsBadge = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -425,6 +467,19 @@ struct CheckRow: View {
             .clipShape(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous))
             // Heller Rand, damit helle Packungsfotos nicht in den Grund laufen.
             .overlay(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
+            .overlay(alignment: .bottomTrailing) {
+                if showsBadge, let verdict {
+                    let badge = CheckRow.badge(verdict, theme: theme)
+                    Image(systemName: badge.symbol)
+                        .font(.system(size: CheckRow.badgeSize * 0.62, weight: .bold))
+                        .foregroundStyle(badge.color)
+                        .frame(width: CheckRow.badgeSize, height: CheckRow.badgeSize)
+                        .background(Circle().fill(Palette.paper))
+                        .overlay(Circle().strokeBorder(Palette.line, lineWidth: 1))
+                        .offset(x: 5, y: 5)
+                        .accessibilityHidden(true)
+                }
+            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.displayName)
                     .font(theme.font(.body, weight: .semibold))
@@ -444,10 +499,19 @@ struct CheckRow: View {
                 }
                 if let verdict {
                     let line = CheckRow.line(verdict, theme: theme)
-                    Text(line.text)
-                        .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
-                        .foregroundStyle(line.color)
-                        .lineLimit(1)
+                    // Lauf 7 (D52): Symbol vor der Zeile, damit enthalten, Spuren und möglich auch bei gleichem Rot
+                    // unterscheidbar sind (Kreuz, Dreieck, Fragezeichen).
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        if let symbol = CheckRow.lineSymbol(verdict) {
+                            Image(systemName: symbol)
+                                .font(.system(size: 12, weight: .semibold))
+                                .accessibilityHidden(true)
+                        }
+                        Text(line.text)
+                            .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(line.color)
                 }
                 if isDue {
                     HStack(spacing: 4) {
@@ -508,4 +572,25 @@ struct CheckRow: View {
         }
         return (style.title, style.color, false)
     }
+
+    /// Lauf 7 (D52): Symbol vor der Urteilszeile, in derselben Reihenfolge wie `line`: enthalten = Kreuz, Spuren =
+    /// Dreieck, möglich = Fragezeichen. "Kein Treffer" ohne Symbol (kein Häkchen, nie Grün).
+    static func lineSymbol(_ verdict: Verdict) -> String? {
+        if !verdict.contains.isEmpty { return FindingStatus.contains.symbol }
+        if !verdict.traces.isEmpty { return FindingStatus.traces.symbol }
+        if verdict.level == .nothingFound { return nil }
+        if !verdict.possible.isEmpty { return FindingStatus.possible.symbol }
+        return nil
+    }
+
+    /// Lauf 7 (D52): Urteils-Abzeichen am Vorschaubild. Treffer wie die Zeile; "Kein Treffer" neutral mit Lupe in
+    /// Blaugrau (kein Häkchen, nie Grün).
+    static func badge(_ verdict: Verdict, theme: Theme) -> (symbol: String, color: Color) {
+        let row = CheckRow.line(verdict, theme: theme)
+        if let symbol = CheckRow.lineSymbol(verdict) { return (symbol, row.color) }
+        if verdict.level == .nothingFound { return ("magnifyingglass", Palette.blueGrey) }
+        return (VerdictStyle(verdict, theme: theme).symbol, row.color)
+    }
+
+    static let badgeSize: CGFloat = 22
 }

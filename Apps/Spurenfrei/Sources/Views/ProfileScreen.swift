@@ -11,6 +11,8 @@ struct ProfileScreen: View {
     /// D28: Fußtexte im Profil höchstens 60 Zeichen.
     static let footerKeys = ["profile.people.footer", "reminder.footer", "lookup.link.footer"]
     static let footerMaxLength = 60
+    /// Lauf 7 (D55): Allergene unter dem Namen in `.subheadline` (15 pt) statt `.caption` (12 pt).
+    static let summaryFont: Font = .subheadline
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -34,10 +36,19 @@ struct ProfileScreen: View {
                         NavigationLink {
                             PersonEditor(personID: person.id)
                         } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                // D28 (Lauf 4): ein Symbol je Person, nicht „zwei Personen“ für eine.
-                                Label(person.name, systemImage: ProfileScreen.personSymbol)
-                                Text(summary(person.profile)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            // D28 (Lauf 4): ein Symbol je Person, nicht „zwei Personen“ für eine.
+                            // Lauf 7 (D55): Name und Allergene beginnen auf derselben Kante wie „Person hinzufügen“
+                            // (vorher x≈74 gegen 33); Allergene 15 pt in lesbarem Grau statt 12 pt.
+                            Label {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(person.name)
+                                    Text(summary(person.profile))
+                                        .font(ProfileScreen.summaryFont)
+                                        .foregroundStyle(Palette.secondaryInk)
+                                        .lineLimit(2)
+                                }
+                            } icon: {
+                                Image(systemName: ProfileScreen.personSymbol)
                             }
                         }
                         .deleteDisabled(person.isMe)

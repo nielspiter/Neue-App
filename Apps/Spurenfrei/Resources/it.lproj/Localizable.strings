@@ -49,7 +49,7 @@
 "card.intro" = "Mostra la scheda al ristorante o al banco. Funziona anche senza internet.";
 "card.language" = "Lingua della scheda";
 "card.preview" = "Scheda allergie · %@";
-"card.preview.severe" = "Inoltre: anche le tracce sono pericolose, usate utensili puliti.";
+"card.preview.severe" = "Anche le tracce sono pericolose. Usate utensili puliti, per favore.";
 "card.show" = "Mostra al personale";
 
 "check.unnamed.dish" = "Piatto";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "I tuoi allergeni evidenziati in rosso";
 "q.welcome.l1.d" = "Direttamente nella lista ingredienti, con il motivo";
 "q.welcome.l2" = "“Può contenere tracce” segnato a parte";
-"q.welcome.l2.d" = "In giallo, tratteggiato rosso se la tua allergia è grave";
+"q.welcome.l2.d" = "Sottolineato tratteggiato, rosso se la tua allergia è grave";
 "q.welcome.sub" = "Fotografa la lista ingredienti e Spurenfrei evidenzia i tuoi allergeni.";
-"q.welcome.title" = "Tieni d’occhio i tuoi allergeni";
+"q.welcome.title" = "Tieni d’occhio\ni tuoi allergeni";
 
 "reason.ai.dish" = "Visibile o di solito presente: %@";
 "reason.ai.label" = "Non trovato nel testo letto, ma sospettato dall’IA: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "tracce · grave";
 "bon.possible" = "possibile";
 "bon.promise.title" = "Nessuna promessa – nel dubbio chiedi";
-"bon.legend" = "Evidenziato = presente, giallo = tracce.";
-"bon.legend.severe" = "Evidenziato = presente, tratteggiato = tracce.";
+"bon.legend.contains" = "Evidenziato = presente";
+"bon.legend.trace" = "tratteggiato = tracce o possibile";
+"bon.legend.color" = "Rosso significa evitare, giallo cautela.";
+"home.title.me" = "Per me";
+"home.title.for" = "Per %@";
+"plan.progress" = "Domande completate";
+"core.freeLeft" = "Controlli gratuiti rimasti";
+"core.price" = "Controlli gratuiti all'inizio: %1$d. Poi Premium a %2$@ al %3$@, annullabile in qualsiasi momento. Prima non viene addebitato nulla.";
+"core.price.trial" = "Controlli gratuiti all'inizio: %1$d. Premium: %4$d giorni di prova gratuita, poi %2$@ al %3$@, annullabile in qualsiasi momento. Prima non viene addebitato nulla.";
+"core.price.free" = "Controlli gratuiti all'inizio: %d. Vedrai il prezzo di Premium prima che venga addebitato qualcosa.";
 "home.row.card" = "Mostra la carta d’emergenza";
 "home.row.card.sub" = "Da mostrare al ristorante, anche offline";
 "home.row.menu.sub" = "Trova i piatti con i tuoi allergeni";

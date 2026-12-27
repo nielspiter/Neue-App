@@ -28,44 +28,65 @@ struct ShieldPlanView: View {
         ]
     }
 
-    /// Ziffer 17 semibold in der Aktionsfarbe (Petrol), Titel 17 semibold fast schwarz, Text 15 grau (#5E6370), mit Dynamic Type
-    /// (`.headline` = 17 semibold, `.subheadline` = 15). Trennlinien wie eine Liste.
+    /// Lauf 7 (D49): Symbol je Schritt (Foto, Vergleich, Karte).
+    static let stepSymbols: [String] = ["camera.viewfinder", "text.magnifyingglass", "person.text.rectangle"]
+    /// Lauf 7 (D49): Seitenrand 24 pt (vorher 20, im Bild 21 px gegenüber 25 px der Karte).
+    static let edge: CGFloat = 24
+    /// Lauf 7 (D49): Fortschritt, der Fragebogen (3 Schritte) ist fertig.
+    static let progressSegments = 3
+
+    /// Lauf 7 (D49): Schritte je eine Zeile mit Symbol (vorher drei dichte Absätze). Der erklärende Satz bleibt für
+    /// VoiceOver als Hinweis erhalten.
     private var stepRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(ShieldPlanView.steps.enumerated()), id: \.offset) { index, step in
-                if index > 0 { Divider().padding(.leading, 34) }
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text("\(index + 1)")
-                        .font(.headline.monospacedDigit())
+                if index > 0 { Divider().padding(.leading, 40) }
+                HStack(spacing: 14) {
+                    Image(systemName: ShieldPlanView.stepSymbols[index % ShieldPlanView.stepSymbols.count])
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(theme.accent)
-                        .frame(width: 20, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(step.title)
-                            .font(.headline)
-                            .foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(step.detail)
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.secondaryInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                        .frame(width: 26)
+                        .accessibilityHidden(true)
+                    Text(step.title)
+                        .font(.headline)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, 13)
                 .accessibilityElement(children: .combine)
+                .accessibilityHint(step.detail)
             }
         }
+    }
+
+    /// Lauf 7 (D49): Schrittanzeige wie im Fragebogen, alle drei Abschnitte voll: „Fertig eingerichtet“.
+    private var progress: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 4) {
+                ForEach(0..<ShieldPlanView.progressSegments, id: \.self) { _ in
+                    Capsule().fill(theme.accent).frame(width: 22, height: 4)
+                }
+            }
+            Text(T("plan.progress"))
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(Palette.secondaryInk)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("plan.progress"))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                progress
+                    .padding(.top, 16)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold))
                     // D16: lesbares Grau (≥ 4,5:1) statt .secondary.
                     Text(T("plan.sub")).font(theme.font(.body)).foregroundStyle(Color.readableSecondary)
                 }
-                .padding(.top, 24)
 
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 12) {
@@ -92,15 +113,25 @@ struct ShieldPlanView: View {
                 stepRows
 
                 Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
-
-                Button(action: onContinue) {
-                    Text(T("plan.continue")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primary)
             }
-            .padding(.horizontal, AppLayout.edge)
-            .padding(.bottom, 32)
+            .padding(.horizontal, ShieldPlanView.edge)
+            .padding(.bottom, 24)
+        }
+        // Lauf 7 (D49): Knopf fest unten mit Abstand zum Home-Balken (vorher bis y≈897 im Inhalt).
+        .safeAreaInset(edge: .bottom) {
+            Button(action: onContinue) {
+                Text(T("plan.continue")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.primary)
+            .padding(.horizontal, ShieldPlanView.edge)
+            .padding(.top, 10)
+            .padding(.bottom, ShieldPlanView.buttonBottomInset)
+            .background(Color(uiColor: .systemGroupedBackground))
         }
         .screenBackground()
     }
+
+    /// Unterer Innenabstand des Knopfs innerhalb der sicheren Fläche: mit dem Home-Balken (34 pt) zusammen mehr als
+    /// 34 pt Luft; ohne Home-Balken (Touch-ID-Geräte) mindestens 12 pt.
+    static let buttonBottomInset: CGFloat = 12
 }

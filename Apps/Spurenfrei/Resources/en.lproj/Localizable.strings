@@ -49,7 +49,7 @@
 "card.intro" = "Show the card at a restaurant or counter. It works offline too.";
 "card.language" = "Card language";
 "card.preview" = "Allergy card · %@";
-"card.preview.severe" = "Plus: even traces are dangerous, please use clean utensils.";
+"card.preview.severe" = "Even traces are dangerous. Please use clean utensils.";
 "card.show" = "Show to staff";
 
 "check.unnamed.dish" = "Dish";
@@ -202,9 +202,9 @@
 "q.welcome.l1" = "Your allergens marked in red";
 "q.welcome.l1.d" = "Right in the ingredient list, with the reason";
 "q.welcome.l2" = "“May contain traces” marked separately";
-"q.welcome.l2.d" = "Yellow, dashed red if your allergy is severe";
+"q.welcome.l2.d" = "Dashed underline, red if your allergy is severe";
 "q.welcome.sub" = "Photograph the ingredient list and Spurenfrei marks your allergens.";
-"q.welcome.title" = "Keep your allergens in view";
+"q.welcome.title" = "Keep your allergens\nin view";
 
 "reason.ai.dish" = "Visible or typically included: %@";
 "reason.ai.label" = "Not found in the read text, but suspected by the AI: %@";
@@ -364,8 +364,16 @@
 "bon.traces.severe" = "trace · severe";
 "bon.possible" = "possible";
 "bon.promise.title" = "No promise – ask if in doubt";
-"bon.legend" = "Marked = listed, yellow = trace.";
-"bon.legend.severe" = "Marked = listed, dashed = trace.";
+"bon.legend.contains" = "Highlight = listed";
+"bon.legend.trace" = "dashed = trace or possible";
+"bon.legend.color" = "Red means avoid, yellow means caution.";
+"home.title.me" = "For me";
+"home.title.for" = "For %@";
+"plan.progress" = "Questions done";
+"core.freeLeft" = "Free checks left";
+"core.price" = "Free checks to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"core.price.trial" = "Free checks to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"core.price.free" = "Free checks to start: %d. You will see the Premium price before anything is charged.";
 "home.row.card" = "Show emergency card";
 "home.row.card.sub" = "To show at a restaurant, works offline";
 "home.row.menu.sub" = "Find dishes with your allergens";
