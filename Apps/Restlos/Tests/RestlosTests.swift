@@ -2871,6 +2871,145 @@ final class RestlosTests: XCTestCase {
         XCTAssertLessThan(RescueGoal.barHeight(count: 1, top: 1, full: 56), RescueGoal.barHeight(count: 3, top: 3, full: 56))
         XCTAssertNotEqual(T("progress.week.metric.streak.one"), T("progress.week.metric.streak"))
     }
+
+    // MARK: Prüfrunde 27.12., Lauf 9
+
+    /// Lauf 9 (W1): Ein bloßes Wort im Schritt meint die harmlose Zutat nur, wenn sie selbst das Wort mit Merkmal ist
+    /// („Nudeln (glutenfrei)“), nie bei pflanzlichem Nachbarwort („peanut butter“, „lait de coco“, „Soja-Joghurt“).
+    func testLauf9W1StepWordNeedsMarkedIngredient() {
+        let hits: [(String, String, String, String)] = [
+            ("peanut butter", "Melt butter.", "lactose", "en"), ("coconut milk", "Add a splash of milk.", "lactose", "en"),
+            ("almond flour", "Dust with flour.", "gluten", "en"), ("rice flour", "Dust with flour.", "gluten", "en"),
+            ("lait de coco", "Ajouter un peu de lait.", "lactose", "fr"),
+            ("beurre de cacahuète", "Faire fondre du beurre.", "lactose", "fr"),
+            ("leche de coco", "Añadir un chorrito de leche.", "lactose", "es"),
+            ("latte di cocco", "Aggiungere un po' di latte.", "lactose", "it"),
+            ("Kokos-Milch", "Einen Schuss Milch dazugeben.", "lactose", "de"), ("Soja-Joghurt", "Mit Joghurt servieren.", "lactose", "de")
+        ]
+        for (use, step, allergy, language) in hits {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [use], steps: [step]), allergies: [allergy], language: language), [allergy],
+                           "\(use) / \(step)")
+        }
+        let free: [(String, String, String, String)] = [
+            ("Nudeln (glutenfrei)", "Nudeln kochen.", "gluten", "de"), ("Sahne (vegan)", "Sahne unterrühren.", "lactose", "de"),
+            ("pasta (gluten-free)", "Cook the pasta.", "gluten", "en")
+        ]
+        for (use, step, allergy, language) in free {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [use], steps: [step]), allergies: [allergy], language: language).isEmpty,
+                          "\(use) / \(step)")
+        }
+    }
+
+    /// Lauf 9 (W2): Der Datenschutz-Satz auf Seite 1 nennt ehrlich, was gesendet wird (Fotos und Angaben zum Kochen).
+    func testLauf9W2HonestPrivacySentence() {
+        let text: String = T("q.welcome.b3")
+        XCTAssertNotEqual(text, "q.welcome.b3")
+        XCTAssertLessThanOrEqual(text.count, 90, text)
+        for old in ["nur das Foto", "only the photo", "seule la photo", "solo la foto", "só a foto", "alleen de foto", "tylko zdjęcie"] {
+            XCTAssertFalse(text.contains(old), text)
+        }
+    }
+
+    /// Lauf 9 (W3, U2-Rest): Fertigprodukte ohne eigenes Suchwort; Gegenproben mit Merkmal und Fehlfreund.
+    func testLauf9W3ReadyMadeProducts() {
+        let hits: [(String, String, String)] = [
+            ("Sauce Hollandaise", "lactose", "de"), ("Kartoffelpüree", "lactose", "de"), ("Kartoffelgratin", "lactose", "de"),
+            ("Tsatsiki", "lactose", "de"), ("Tiramisu", "lactose", "de"), ("Panna cotta", "lactose", "de"), ("Brioche", "lactose", "de"),
+            ("Croissant", "lactose", "de"), ("hollandaise", "lactose", "en"), ("mashed potatoes", "lactose", "en"),
+            ("Waffeln", "eggs", "de"), ("Semmelknödel", "eggs", "de"), ("Sauce Béarnaise", "eggs", "de"),
+            ("Kroketten", "gluten", "de"), ("Fischstäbchen", "gluten", "de"), ("Wan-Tan-Blätter", "gluten", "de")
+        ]
+        for (name, allergy, language) in hits {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: [allergy], language: language), [allergy], name)
+        }
+        let meat: [(String, String)] = [("Gehacktes", "de"), ("500 g Gehacktes", "de"), ("Spaghetti Bolognese", "de"),
+                                        ("bolognese sauce", "en")]
+        for (name, language) in meat {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        let fine: [(String, String)] = [("fein gehacktes Basilikum", "de"), ("vegane Bolognese", "de"), ("Linsenbolognese", "de"),
+                                        ("Gemüse-Bolognese", "de"), ("lentil bolognese", "en")]
+        for (name, language) in fine {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+        for name in ["Reiswaffeln", "Reis-Waffeln"] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs", "gluten"], language: "de").isEmpty, name)
+        }
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Kartoffelpüree (vegan)"]), allergies: ["lactose"], language: "de").isEmpty)
+    }
+
+    /// Lauf 9 (W5): Zuckerschoten sind kein Zucker; „Paprikaschoten“ bleibt Paprika, „Vanilleschote“ Vanille.
+    func testLauf9W5SugarSnapsAreNotSugar() {
+        let pairs: [(String, String)] = [("Zucker", "Zuckerschoten"), ("Zucker", "Zuckerschote")]
+        for (a, b) in pairs {
+            XCTAssertFalse(Pantry.matches(a, b, language: "de"), "\(a) / \(b)")
+            XCTAssertFalse(Pantry.matches(b, a, language: "de"), "\(b) / \(a)")
+        }
+        let sugar = PantryItem(name: "Zucker", amount: "", category: "other", useBy: .now, estValue: 1)
+        XCTAssertTrue(Pantry.usedBy(idea(uses: ["Zuckerschoten"]), in: [sugar], language: "de").isEmpty)
+        XCTAssertTrue(Pantry.matches("Paprika", "Paprikaschoten", language: "de"))
+        XCTAssertTrue(Pantry.matches("Vanille", "Vanilleschote", language: "de"))
+    }
+
+    /// Lauf 9 (W6): „toasten“ im Schritt ist ein Verb, kein Toastbrot; „Toast in Würfel schneiden“ bleibt ein Treffer.
+    func testLauf9W6ToastenIsAVerb() {
+        for step in ["Pinienkerne ohne Fett toasten.", "Mandeln goldbraun toasten.", "Die Nüsse kurz toasten, bis sie duften."] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Wasser"], steps: [step]), allergies: ["gluten"], language: "de").isEmpty, step)
+        }
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Wasser"], steps: ["Toast in Würfel schneiden."]), allergies: ["gluten"],
+                                         language: "de"), ["gluten"])
+    }
+
+    /// Lauf 9 (W7): pl „mielony“ vor einem Gewürz ist gemahlen, kein Hackfleisch, auch am Zeilenanfang und im Schritt.
+    func testLauf9W7PolishGroundSpices() {
+        for name in ["mielony kardamon", "mielona gałka muszkatołowa", "mielone goździki", "mielona słodka papryka"] {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: "pl").isEmpty, name)
+        }
+        XCTAssertTrue(DietCheck.conflicts(in: idea(uses: ["woda"], steps: ["Dodaj mielonej kurkumy."]), diet: "vegetarian",
+                                          language: "pl").isEmpty)
+        for name in ["mielone", "mięso mielone"] {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: "pl").isEmpty, name)
+        }
+        XCTAssertFalse(DietCheck.conflicts(in: idea(uses: ["woda"], steps: ["Podsmaż mielone."]), diet: "vegetarian",
+                                           language: "pl").isEmpty)
+    }
+
+    /// Lauf 9 (W8): de erbt en „stock“ nur am Wortanfang: „Kartoffelstock“, „Grundstock“ sind kein Fleisch.
+    func testLauf9W8StockAtWordEnd() {
+        for name in ["Kartoffelstock", "Grundstock Gewürze"] {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: "de").isEmpty, name)
+        }
+        let meat: [(String, String)] = [("chicken stock", "de"), ("stock", "en"), ("Hühnerbrühe", "de")]
+        for (name, language) in meat {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: language).isEmpty, name)
+        }
+    }
+
+    /// Lauf 9 (W9): Gewürz-Namen im Grundvorrat in beide Richtungen gleich; Frisches und Geräuchertes bleiben getrennt.
+    func testLauf9W9StapleSpicesBothWays() {
+        let struck: [(String, String)] = [
+            ("Zimt", "Zimt gemahlen"), ("Zimt", "gemahlener Zimt"), ("Paprikapulver", "Paprika"), ("Paprika", "Paprikapulver"),
+            ("Paprika edelsüß", "Paprikapulver"), ("Muskatnuss", "Muskat gemahlen"), ("Kreuzkümmel", "gemahlener Kreuzkümmel")
+        ]
+        for (missing, staple) in struck {
+            XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: "de"), [], "\(missing) / \(staple)")
+        }
+        XCTAssertEqual(Staples.toBuy(["cinnamon"], staples: ["ground cinnamon"], language: "en"), [])
+        let kept: [(String, String)] = [
+            ("rote Paprika", "Paprikapulver"), ("Paprikaschoten", "Paprikapulver"), ("Paprikaschoten", "Paprika"),
+            ("rote Paprika", "Paprika"), ("Ingwer", "Ingwer gemahlen"), ("Kreuzkümmel", "Kümmel"), ("Paprika", "Paprika geräuchert")
+        ]
+        for (missing, staple) in kept {
+            XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: "de"), [missing], "\(missing) / \(staple)")
+        }
+    }
+
+    /// Lauf 9 (Einkaufsliste): Löschen wieder mit einem Tipp über ein sichtbares × je Zeile (44 pt).
+    func testLauf9ShoppingDeleteButton() {
+        XCTAssertGreaterThanOrEqual(ShoppingLayout.deleteSize, 44)
+        XCTAssertEqual(ShoppingLayout.deleteSymbol, "xmark")
+        XCTAssertNotEqual(T("shopping.delete"), "shopping.delete")
+    }
 }
 
 /// Attrappe für die Mitteilungszentrale (H10): merkt sich geplante Mitteilungen, Erlaubnis frei wählbar.

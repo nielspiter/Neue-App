@@ -590,7 +590,9 @@ enum Pantry {
     /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
     /// pl „mak“ (Mohn) ist nicht „mąka“ (Mehl, ohne Akzent „maka“), obwohl „-a“ sonst der Wesfall ist („sera“).
     /// Lauf 8: „Eiswürfel“ sind kein „Eis“ (Nachsilbe „würfel“ wie „Speckwürfel“).
-    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka", "eis|eiswurfel"]
+    /// Lauf 9 (W5): „Zuckerschoten“ sind Gemüse, kein Zucker („schoten“ beschreibt nur bei Paprika, Chili, Vanille).
+    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka", "eis|eiswurfel",
+                                       "zucker|zuckerschote", "zucker|zuckerschoten"]
 
     /// Lauf 6 (Q4): en „pepper“ allein ist das Gewürz („salt and pepper“, „1 tsp pepper“), „red peppers“ und „bell pepper“
     /// sind Paprika. Ein Name nur aus diesem Wort passt deshalb nur zu einem Namen, der ebenfalls nur so heißt.
@@ -1004,12 +1006,57 @@ extension Staples {
     /// Lauf 7 (S6): Grundvorrat ohne Zustand deckt auch „gemahlener Pfeffer“, „ground black pepper“, „gemahlener Zimt“.
     /// Lauf 8 (U9): nur in diese Richtung: „Dosentomaten“, „Paprika geräuchert“, „Ingwer gemahlen“, „Räucherlachs“ im
     /// Grundvorrat streichen keine frischen Tomaten, roten Paprika, frischen Ingwer oder Lachs.
+    /// Lauf 9 (W9): Gewürz-Namen sind in beide Richtungen gleich, gemahlen oder nicht: „Zimt gemahlen“ im Grundvorrat
+    /// deckt „Zimt“, „Paprika“ deckt „Paprikapulver“ und umgekehrt. Frisches bleibt getrennt („rote Paprika“,
+    /// „Paprikaschoten“, „Ingwer“), ebenso Geräuchertes („Paprika geräuchert“).
     static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
         missing.filter { name in
             !Pantry.parts(name).allSatisfy { part in
-                staples.contains { Pantry.matches(part, $0, language: language, looseState: true, oneWay: true) }
+                let kind: String? = spiceKind(part, language: language)
+                let fresh: Bool = kind == nil && Pantry.keyWords(part).contains { word in
+                    Pantry.freshAndSpiceWords.contains { word.hasPrefix($0) }
+                }
+                return staples.contains { staple in
+                    let stapleKind: String? = spiceKind(staple, language: language)
+                    // Gewürz im Grundvorrat („Paprika“) streicht nichts Frisches („rote Paprika“, „Paprikaschoten“).
+                    if fresh && stapleKind != nil { return false }
+                    if Pantry.matches(part, staple, language: language, looseState: true, oneWay: true) { return true }
+                    guard let kind else { return false }
+                    return stapleKind == kind
+                }
             }
         }
+    }
+
+    /// Lauf 9 (W9): Reine Gewürze (normalisiert); Nebenformen zeigen auf denselben Namen („muskatnuss“ → „muskat“).
+    static let spiceNames: [String: String] = [
+        "zimt": "zimt", "muskat": "muskat", "muskatnuss": "muskat", "kreuzkummel": "kreuzkummel", "kummel": "kummel",
+        "kurkuma": "kurkuma", "kardamom": "kardamom", "nelken": "nelken", "gewurznelken": "nelken", "piment": "piment",
+        "pfeffer": "pfeffer", "paprika": "paprika", "cinnamon": "cinnamon", "nutmeg": "nutmeg", "cumin": "cumin",
+        "turmeric": "turmeric", "cardamom": "cardamom", "cloves": "cloves", "allspice": "allspice", "caraway": "caraway",
+        "paprikapulver": "paprika", "zimtpulver": "zimt", "kurkumapulver": "kurkuma", "cannelle": "cannelle",
+        "muscade": "muscade", "curcuma": "curcuma", "canela": "canela", "comino": "comino", "cannella": "cannella",
+        "cumino": "cumino", "cominho": "cominho", "kaneel": "kaneel", "komijn": "komijn", "nootmuskaat": "nootmuskaat",
+        "cynamon": "cynamon", "kmin": "kmin", "kardamon": "kardamon", "pimenton": "paprika", "pepper": "pepper"
+    ]
+
+    /// Lauf 9 (W9): Wörter, die beim Gewürz nur Menge oder Form nennen („1 TL Zimt“, „Paprika edelsüß“, „paprika powder“).
+    static let spiceExtraWords: Set<String> = ["el", "tl", "msp", "prise", "etwas", "pulver", "powder", "edelsuss", "rosenscharf",
+                                               "tsp", "tbsp", "pinch", "of", "a", "some"]
+
+    /// Lauf 9 (W9): Welches Gewürz nennt der Name? Nur ein Gewürzwort, sonst höchstens Menge, Sorte („black“) und gemahlen;
+    /// „rote Paprika“, „Paprikaschoten“ und „Paprika geräuchert“ sind kein Gewürz-Name (nil).
+    static func spiceKind(_ name: String, language: String) -> String? {
+        let states: Set<String> = Pantry.states(name, language: language)
+        let allowed: Set<String> = ["ground"]
+        guard states.isSubset(of: allowed) else { return nil }
+        var rest: [String] = []
+        for word: String in Pantry.words(name) {
+            if Pantry.stateWord(word) != nil || spiceExtraWords.contains(word) || Pantry.spiceWords.contains(word) { continue }
+            rest.append(word)
+        }
+        guard rest.count == 1 else { return nil }
+        return spiceNames[rest[0]]
     }
 }
 

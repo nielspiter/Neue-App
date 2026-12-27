@@ -1,5 +1,49 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 9
+
+Grundlage: Nachprüfung Lauf 8 Funktion (W1–W9, U2-Rest, Einkaufsliste), Stand 8bbbfb255. Kern unverändert, kein CI-Lauf
+angestoßen. Python-Nachbau (Scratchpad `py20/`, aus `py19/` des Prüfers): alle Literale aus RestlosTests.swift × 8
+Sprachen × 5 Allergien + 2 Ernährungen, als Zutat, Schritt, Titel und Vorrats-Paar (1 086 670 Aufrufe), alt (5c1a9bba0,
+von der CI geprüft) gegen neu: 429 Unterschiede, alle gewollt (27 Klammer-Merkmal aus 8bbbfb255, Bolognese im Schritt
+oder Titel 314, Fertigprodukte, Gewürz-Grundvorrat); keine Test-Erwartung betroffen. Nachgerechnet: Abgleich-Tests
+260/260, Lauf-8-Tests 0 falsch, alle 23 `Staples.toBuy`-Erwartungen, neue Lauf-9-Tests 0 falsch, Prüfer-Liste neg1
+16 → 0 verfehlt, neg2 0.
+
+### Geändert
+- **W1** Roter Test RestlosTests.swift:2642 („peanut butter“ + „Melt butter.“) und falsche Entwarnung behoben: Ein
+  bloßes Wort im Schritt meint die harmlose Zutat nur, wenn sie das Suchwort mit Merkmal ist („Nudeln (glutenfrei)“,
+  „Sahne (vegan)“). Neues Feld `Hit.byMarker`, neue Prüfung `hasPlantNeighbor` (dieselben Pflanzen-Regeln wie
+  `isExempt`). coconut milk, almond/rice flour, lait de coco, beurre de cacahuète, leche de coco, latte di cocco,
+  Kokos-Milch, Soja-Joghurt + Schritt → Treffer.
+- **W2** Seite 1 des Fragebogens: „Nur auf deinem iPhone gespeichert; kurz gesendet werden nur Fotos und Angaben zum
+  Kochen“ (8 Sprachen, höchstens 90 Zeichen), passend zum Datenblatt in APP.md.
+- **W3** Neue Suchwörter: Laktose Hollandaise, Béarnaise, Kartoffelpüree/-brei/-stock/-gratin, Tsatsiki (U2-Rest),
+  Tiramisu, Panna cotta, Brioche, Croissant, Semmel-/Serviettenknödel, Pfannkuchen, Waffel, en mashed potato, potato
+  gratin, pancake, waffle; Ei Waffel, Semmelknödel, Béarnaise, en waffle; Gluten Krokette, Fischstäbchen, Wan-Tan,
+  Waffel, Pfannkuchen, en croquette, fish finger/stick, wonton, pancake; Fleisch „Gehacktes“ (nur als Hauptwort:
+  `nounKeys`, de `nounLead` g, kg, gemischtes …; „fein gehacktes Basilikum“ frei), Bolognese, Carbonara. Fehlfreunde
+  Linsen-/Gemüse-/Pilzbolognese, lentil/mushroom/vegetable bolognese, Reis-/Maiswaffel.
+- **W4** Proxy (Zweig claude/proxy-spurenfrei-restlos, Commit 6c004aed2): Hafer und Haferprodukte in der Gluten-Liste,
+  Hafermilch nur für Laktose harmlos, Garnelenpaste und Thai-Currypaste als Fisch (auch vegetarisch), Fertiggerichte
+  mit Milch genannt. 178/178 Proxy-Tests grün.
+- **W5** `notSame` „zucker|zuckerschote(n)“: Zuckerschoten sind kein Zucker. „schoten“ bleibt beschreibend
+  („Paprikaschoten“ = Paprika, Test J10).
+- **W6** de Gluten-Fehlfreunde „toasten“, „toastet“: „Pinienkerne ohne Fett toasten“ kein Gluten.
+- **W7** pl Fehlfreunde „mielon + Gewürz“ als Wortstämme (kardamon, gałk, goździk, słodk, kurkum …).
+- **W8** de `startOnly` „stock“: Kartoffelstock, Grundstock kein Fleisch (Kartoffelstock jetzt Laktose).
+- **W9** `Staples.toBuy`: Gewürz-Namen (`Staples.spiceNames`, 8 Sprachen) gemahlen oder nicht in beide Richtungen
+  gleich; Paprika/Paprikapulver/Paprika edelsüß gleich; ein Gewürz im Grundvorrat streicht nichts Frisches („rote
+  Paprika“, „Paprikaschoten“), Geräuchertes bleibt getrennt.
+- **Einkaufsliste** Sichtbares × je Zeile (44 pt, Warmgrau, `ShoppingLayout.deleteSize`), Aussehen sonst gleich;
+  langes Drücken und VoiceOver bleiben.
+- Tests: `testLauf9W1…` bis `testLauf9ShoppingDeleteButton` (9 neue), bestehende unverändert.
+
+### Offen
+- Mac-Bau und Tests (kein Lauf angestoßen). Proxy-Änderung nach hebc7k übernehmen und veröffentlichen (Steuerung).
+- U7-Rest (korma/massaman/gelbe Currypaste als Fisch) bleibt vorsichtig so.
+- Kroketten, Wan-Tan ohne Ei-Wort; Buchweizenpfannkuchen jetzt auch Gluten/Laktose (vorsichtig).
+
 ## Prüfrunde 27.12., Lauf 8
 
 Grundlage: Nachprüfung Lauf 7 Funktion (U1–U10, P1-Rest, E6-Rest, E12-Rest) und Design (G1–G15), Stand 5aa61a58b.

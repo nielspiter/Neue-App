@@ -194,6 +194,9 @@ struct ShoppingScreen: View {
 /// Lauf 8 (G9): Abstände der Einkaufsliste (Rand überall `Kitchen.edge`, 20 pt).
 enum ShoppingLayout {
     static let spacing: CGFloat = 12
+    /// Lauf 9 (Einkaufsliste): sichtbares × je Zeile, Tippfläche 44 pt (Löschen wieder mit einem Tipp, ohne Wischen).
+    static let deleteSize: CGFloat = 44
+    static let deleteSymbol: String = "xmark"
 }
 
 /// Lauf 7 (E6): Vorschläge unter der Einkaufsliste: was gemerkten, noch nicht gekochten Rezepten fehlt, ohne den
@@ -291,7 +294,7 @@ struct ShoppingList: View {
     }
 
     /// Lauf 8 (G9): eine Spalte mit 20 pt Rand für Titel, Feld, Abschnitte und Karten (vorher Titel 37, Abschnitt 33,
-    /// Feld 16 durch die eingerückte Liste von iOS). Löschen über langes Drücken und VoiceOver.
+    /// Feld 16 durch die eingerückte Liste von iOS). Löschen mit dem × je Zeile (Lauf 9), langem Drücken und VoiceOver.
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: ShoppingLayout.spacing) {
@@ -399,17 +402,36 @@ struct ShoppingList: View {
         Rectangle().fill(Kitchen.line).frame(height: 1)
     }
 
-    /// Zeile mit Trennlinie davor (außer der ersten), Löschen über langes Drücken.
+    /// Zeile mit Trennlinie davor (außer der ersten). Lauf 9: Löschen mit dem sichtbaren × rechts (ein Tipp), weiter auch
+    /// über langes Drücken und VoiceOver.
     private func listRow(_ item: ShoppingItem, first: Bool) -> some View {
         VStack(spacing: 0) {
             if !first { divider }
-            row(item)
-                .padding(.vertical, 12)
-                .contextMenu {
-                    Button(role: .destructive) { delete(item) } label: { Label(T("shopping.delete"), systemImage: "trash") }
-                }
-                .accessibilityAction(named: T("shopping.delete")) { delete(item) }
+            HStack(spacing: 4) {
+                row(item)
+                    .padding(.vertical, 12)
+                    .contextMenu {
+                        Button(role: .destructive) { delete(item) } label: { Label(T("shopping.delete"), systemImage: "trash") }
+                    }
+                    .accessibilityAction(named: T("shopping.delete")) { delete(item) }
+                deleteButton(item)
+            }
         }
+    }
+
+    /// Lauf 9: kleines × in Warmgrau, Tippfläche 44 pt, rechts bündig mit dem Kartenrand.
+    private func deleteButton(_ item: ShoppingItem) -> some View {
+        Button { delete(item) } label: {
+            Image(systemName: ShoppingLayout.deleteSymbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Kitchen.secondary)
+                .frame(width: ShoppingLayout.deleteSize, height: ShoppingLayout.deleteSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, -12)
+        .accessibilityLabel(T("shopping.delete"))
+        .accessibilityValue(item.name)
     }
 
     private func delete(_ item: ShoppingItem) {

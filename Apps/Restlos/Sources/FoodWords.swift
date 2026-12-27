@@ -197,6 +197,9 @@ struct FoodLexicon {
         var afterArticle: Bool = false
         /// Lauf 8 (U8): Suchwort mit eigenen Beiwörtern (`keyMarkers`, „Brühe“): im Schritt meist die Brühe der Zutaten.
         var referable: Bool = false
+        /// Lauf 9 (W1): Nur ein Merkmal macht harmlos („Nudeln (glutenfrei)“, „Sahne (vegan)“), kein pflanzliches
+        /// Nachbarwort („peanut butter“, „lait de coco“, „Kokos-Milch“).
+        var byMarker: Bool = false
     }
 
     let language: String
@@ -394,6 +397,25 @@ struct FoodLexicon {
         return false
     }
 
+    /// Lauf 9 (W1): Steht ein pflanzliches Wort am Treffer (Wortanfang, davor, nach „de“)? Dieselben Prüfungen wie in
+    /// `isExempt`, ohne die Merkmale. Ist eins da, verweist ein bloßes Wort im Schritt nicht auf diese Zutat.
+    func hasPlantNeighbor(_ segment: [String], _ index: Int, key: String, group: Group) -> Bool {
+        let eligible: Bool = (group.exemptKeys.isEmpty || group.exemptKeys.contains(key)) && !group.strictKeys.contains(key)
+        guard eligible else { return false }
+        let token: String = segment[index]
+        let plant: [String] = group.exempt
+        let keyParts: [String] = key.split(separator: " ").map(String.init)
+        let head: String = keyParts.first ?? key
+        if !token.hasPrefix(head) && startsWithAny(token, plant) { return true }
+        if index > 0 && startsWithAny(segment[index - 1], plant) { return true }
+        let next: Int = index + keyParts.count
+        if next + 1 < segment.count && prepositions.contains(segment[next]) && !withPrepositions.contains(segment[next])
+            && startsWithAny(segment[next + 1], plant) {
+            return true
+        }
+        return false
+    }
+
     /// Zwei Wörter, mit Bindestrich verbunden, ergeben ein Beiwort mit Bindestrich („sin“ + „gluten“ = „sin-gluten“).
     func isJoinedMarker(_ first: String, _ second: String, _ markers: [String]) -> Bool {
         let joined: String = first + "-" + second
@@ -472,7 +494,10 @@ struct FoodLexicon {
                     guard var hit = match(expanded, position, group: group, allergy: allergy, noted: noted, note: note,
                                           skipping: skipping, original: originalParts?[offset]) else { continue }
                     if wholeKeys.contains(hit.key) { continue }
-                    if marked { hit.exempted = true }
+                    if marked {
+                        if !hit.exempted { hit.byMarker = !hasPlantNeighbor(expanded, position, key: hit.key, group: group) }
+                        hit.exempted = true
+                    }
                     hit.word = FoodWords.original(token, in: text)
                     hits.append(hit)
                 }
@@ -500,6 +525,7 @@ struct FoodLexicon {
             let bare = token == head || (token.hasPrefix(key) && token.count - key.count <= 2)
                 || token.split(separator: Character("-")).contains { String($0) == head }
             var exempted: Bool = noted || isExempt(segment, index, key: key, group: group, allergy: allergy)
+            let byMarker: Bool = exempted && !hasPlantNeighbor(segment, index, key: key, group: group)
             if !exempted, let extra: [String] = group.keyMarkers[key],
                hasKeyMarker(segment, index, key: key, extra: extra, note: note) {
                 exempted = true
@@ -507,7 +533,7 @@ struct FoodLexicon {
             let afterArticle: Bool = (index > 0 && articles.contains(segment[index - 1]))
                 || (index > 1 && articles.contains(segment[index - 2]))
             return Hit(key: key, exempted: exempted, bare: bare, word: token, afterArticle: afterArticle,
-                       referable: group.keyMarkers[key] != nil)
+                       referable: group.keyMarkers[key] != nil, byMarker: byMarker)
         }
         return nil
     }
@@ -577,7 +603,8 @@ struct FoodLexicon {
         var realParts: [String] = []
         var exemptedKeys = Set<String>()
         /// Harmlos gemachte Zutaten, die selbst das bloße Suchwort sind („Nudeln (glutenfrei)“): Der Schritt
-        /// „Nudeln kochen.“ meint genau sie, auch ohne Artikel. „Erdnussbutter“ zählt nicht dazu (U6).
+        /// „Nudeln kochen.“ meint genau sie, auch ohne Artikel. „Erdnussbutter“ zählt nicht dazu (U6), Lauf 9 (W1) auch
+        /// kein Suchwort mit pflanzlichem Nachbarwort („peanut butter“, „lait de coco“, „Soja-Joghurt“): nur mit Merkmal.
         var exemptedBareKeys = Set<String>()
         var realKeys = Set<String>()
         for part in parts {
@@ -586,7 +613,7 @@ struct FoodLexicon {
                 for match in scan(part, group: name, allergy: allergy) {
                     if match.exempted {
                         exemptedKeys.insert(match.key)
-                        if match.bare { exemptedBareKeys.insert(match.key) }
+                        if match.bare && match.byMarker { exemptedBareKeys.insert(match.key) }
                     } else {
                         realKeys.insert(match.key)
                         hit = true

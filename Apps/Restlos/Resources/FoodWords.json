@@ -99,7 +99,9 @@
         "eiweißreich",
         "momente",
         "sole",
-        "beefsteaktomate"
+        "beefsteaktomate",
+        "reiswaffel",
+        "maiswaffel"
       ],
       "notFalseFriends": [
         "buchweizennudel",
@@ -114,7 +116,8 @@
         "frikadelle"
       ],
       "startOnly": [
-        "ente"
+        "ente",
+        "stock"
       ],
       "notInherited": [
         "toast"
@@ -126,6 +129,17 @@
         "den",
         "dem",
         "des"
+      ],
+      "nounLead": [
+        "g",
+        "gr",
+        "kg",
+        "gramm",
+        "pfund",
+        "vom",
+        "gemischtes",
+        "frisches",
+        "mageres"
       ],
       "exact": [
         "hack",
@@ -187,7 +201,14 @@
             "kamut",
             "einkorn",
             "paniert",
-            "hafer"
+            "hafer",
+            "krokette",
+            "waffel",
+            "pfannkuchen",
+            "fischstäbchen",
+            "wan-tan",
+            "wantan",
+            "wan tan"
           ],
           "exempt": [
             "reis",
@@ -222,7 +243,9 @@
             "ingwerbier",
             "bierschinken",
             "salatwrap",
-            "toasted"
+            "toasted",
+            "toasten",
+            "toastet"
           ],
           "falseFriendWords": [
             "buchweizen",
@@ -274,7 +297,23 @@
             "schlagobers",
             "obers",
             "pesto",
-            "zaziki"
+            "zaziki",
+            "tsatsiki",
+            "hollandaise",
+            "béarnaise",
+            "kartoffelpüree",
+            "kartoffelbrei",
+            "kartoffelstock",
+            "kartoffelgratin",
+            "tiramisu",
+            "panna cotta",
+            "pannacotta",
+            "brioche",
+            "croissant",
+            "semmelknödel",
+            "serviettenknödel",
+            "pfannkuchen",
+            "waffel"
           ],
           "exempt": [
             "hafer",
@@ -372,7 +411,11 @@
             "gänseei",
             "eidotter",
             "biskuit",
-            "maultasche"
+            "maultasche",
+            "waffel",
+            "semmelknödel",
+            "serviettenknödel",
+            "béarnaise"
           ],
           "markers": [
             "vegan"
@@ -557,10 +600,15 @@
             "bratensoße",
             "bratensauce",
             "brühe",
-            "brühwürfel"
+            "brühwürfel",
+            "gehacktes",
+            "bolognese"
           ],
           "accentKeys": [
             "brät"
+          ],
+          "nounKeys": [
+            "gehacktes"
           ],
           "keyMarkers": {
             "maultasche": [
@@ -657,6 +705,9 @@
             "kohlrabischnitzel",
             "zucchinischnitzel",
             "auberginenschnitzel",
+            "linsenbolognese",
+            "gemüsebolognese",
+            "pilzbolognese",
             "stockbrot",
             "stocken",
             "stockt",
@@ -840,7 +891,13 @@
             "oats",
             "oatmeal",
             "oatcake",
-            "toast"
+            "toast",
+            "pancake",
+            "croquette",
+            "fish finger",
+            "fish stick",
+            "wonton",
+            "won ton"
           ],
           "exempt": [
             "rice",
@@ -948,7 +1005,18 @@
             "white sauce",
             "tortellini",
             "tortelloni",
-            "ravioli"
+            "ravioli",
+            "hollandaise",
+            "béarnaise",
+            "mashed potato",
+            "potato gratin",
+            "tiramisu",
+            "panna cotta",
+            "pannacotta",
+            "brioche",
+            "croissant",
+            "pancake",
+            "waffle"
           ],
           "strictKeys": [
             "pesto",
@@ -1050,7 +1118,9 @@
             "tiramisu",
             "tortellini",
             "tortelloni",
-            "ravioli"
+            "ravioli",
+            "waffle",
+            "béarnaise"
           ],
           "markers": [
             "vegan"
@@ -1180,7 +1250,9 @@
             "stock",
             "broth",
             "gravy",
-            "bouillon"
+            "bouillon",
+            "bolognese",
+            "carbonara"
           ],
           "keyMarkers": {
             "stock": [
@@ -1238,7 +1310,10 @@
             "stock pot",
             "celeriac steak",
             "cabbage steak",
-            "mushroom steak"
+            "mushroom steak",
+            "lentil bolognese",
+            "mushroom bolognese",
+            "vegetable bolognese"
           ],
           "falseFriendsAcross": [
             "celery rib"
@@ -3667,7 +3742,32 @@
             "mielona kolendra",
             "mielone migdały",
             "mielone orzechy",
-            "mielone siemię"
+            "mielone siemię",
+            "mielon pieprz",
+            "mielon papryk",
+            "mielon kawy",
+            "mielon cynamon",
+            "mielon imbir",
+            "mielon kurkum",
+            "mielon kmin",
+            "mielon kolendr",
+            "mielon migdał",
+            "mielon orzech",
+            "mielon siemi",
+            "mielon kardamon",
+            "mielon gałk",
+            "mielon goździk",
+            "mielon słodk",
+            "mielon ostr",
+            "mielon czosn",
+            "mielon chili",
+            "mielon ziel",
+            "mielon gorczyc",
+            "mielon wanili",
+            "mielon mak",
+            "mielon maku",
+            "mielon kakao",
+            "mielon cukier"
           ],
           "exempt": [
             "kalafior",
