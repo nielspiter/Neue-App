@@ -75,3 +75,93 @@ Abnahme: Test mit [not_compared, same_person]: kein „Echt geprüft“, passend
 3. Fälschungssicheres Zeichen „echt“ und Grenzen je Woche: heute liegen beide nur auf dem iPhone, „Alle Daten löschen“ setzt die Grenze zurück.
 4. Verkauf von Plus: Solange Bewerbungen niemanden erreichen, kauft man nur mehr Beispiele. Die Bezahlseite sagt das; vor dem Server besser keinen Kauf anbieten. Nicht öffentlich einreichen, höchstens TestFlight.
 5. Name, Anschrift und E-Mail in docs/verabredet/privacy.html und support.html sind Platzhalter. Foto-KI: Rezept mit `answer_language` muss veröffentlicht sein (laut UEBERGABE.md offen, nicht prüfbar).
+
+
+---
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft am Quelltext, nicht am Gerät.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Heute | `7963165761` (Zweig `claude/partnersuche-leitbild`, 26.12., 15:40 UTC, am 27.12. noch der jüngste) | eigener Arbeitsbaum |
+| Vorher | `211e62f5` (22.12.), Bericht oben | Vergleich mit `git diff` |
+| Prüflauf | **Zu diesem Stand gibt es keinen.** Letzter grüner Lauf: CI 51003904769 auf `211e62f5`. Alle späteren Commits tragen „[skip ci]“ | `gh run list` |
+
+Der Commit `c9f398d23` (25.12.) nennt sich „gebaut, getestet“, ein Lauf dazu ist auf GitHub nicht zu finden. Danach änderten sich noch 16 Dateien der App; drei der fünf Commits heißen „ungetestet“.
+Pfade ohne Ordner liegen in `Apps/Verabredet/Sources` oder `Sources/Views`.
+
+**Urteil: NICHT BESTANDEN, knapp.** Nichts Schweres, ein mittlerer Punkt (N1, eine Datei), zwölf kleine. Alle 16 alten Mängel sind im Quelltext behoben, durch den Umbau ging keine zugesagte Funktion verloren. Vor der Freigabe fehlt außerdem ein grüner Prüflauf auf dem heutigen Stand.
+Die App ist weiterhin eine Vorschau: Es gibt keine echten Mitglieder. Das sagt sie überall ehrlich. Öffentlich einreichen kann man sie so nicht.
+
+## 1. Was heute echt ist und was Beispiel
+
+| Bereich | Heute | Beleg |
+|---|---|---|
+| Echt auf diesem iPhone | Steckbrief, Fotos, eigener Plan, Filter, Pause, Grenzen je Woche, Blockieren, Absagen, Rückmelde-Erinnerung, Teilen an eine Vertrauensperson, alles löschen | `DatingService.swift:297-466` |
+| Beispiel | alle anderen Personen und Pläne, Anfragen an mich, Zusagen, Antworten im Gespräch. Zusage, Anfragen und Antwort kommen nur nach Tipp auf einen Knopf, der „Beispiel“ nennt | `sample.*`; `PlanDetailView.swift:287`, `RequestsView.swift:224` |
+| Foto-KI | ohne Adresse des Vermittlungs-Dienstes ein gekennzeichnetes Beispiel-Ergebnis. Es wird nichts gesendet und nichts gespeichert | `VerabredetApp.swift:318-333`, `Models.swift:239-241` |
+| Plus | nicht zu kaufen, geplante Preise sind als geplant bezeichnet | `testPlusIsNotForSaleYet` |
+
+## 2. Funktionen vorher und heute
+
+| Funktion | Ergebnis | Beleg |
+|---|---|---|
+| Keine erfundenen Personen als echt | bestanden | Hinweise in Woche, Plan, Treffen („Bitte nicht hingehen“), Gespräch, Plus-Seite und geteiltem Text, in allen 8 Sprachen vorhanden. Kein Zeichen „echt“ bei Beispiel-Personen |
+| Ab 18 | bestanden, Lücke N5 | Geburtsjahr am Anfang, genaues Datum vor Plan und Anfrage (`DatingService.swift:308-312`, `Rules.swift:98-124`); `testSeventeenCannotProposeOrApply` |
+| Melden, Blockieren, Aufheben | bestanden, Wege N4 | 5 Gründe, Person verschwindet überall, Treffen enden, Erinnerungen fallen weg (`DatingService.swift:436-452`). Die App sagt, dass die Meldung niemand liest |
+| Textfilter und Hausregeln | bestanden | `Rules.swift:160`, `testAddressesAndUserNamesAreStopped`, `testSentenceWithContactDataIsNotSaved` |
+| Konto löschen | heute nicht nötig | Es gibt kein Konto. „Alle Daten löschen“ räumt alles bis auf die zufällige Geräte-Kennung weg und sagt das |
+| Standort und Angaben | bestanden | Der Standort wird nie abgefragt, nur Stadt und Stadtteil gewählt. Fotos werden neu gespeichert, ohne Ortsdaten. Die Mitteilung nennt keinen Namen. Nachname: N3 |
+| Sicherheit vor Treffen | bestanden | `safety.first` auf Zusage und Treffen (`AgreedView.swift:93`, `MeetingsView.swift:248`), Bescheid geben, Erinnerung 2 Stunden nach Beginn |
+| Zeitumstellung | bestanden | Woche und Vorschläge rechnen mit dem Kalender, nicht mit 24 Stunden (`Rules.swift:26-35`) |
+| Zeitzonen | nicht bestanden, klein | N2 |
+| Absagen | bestanden | Rückfrage, Gespräch schließt, Erinnerung weg, eigener Platz wieder frei (`DatingService.swift:419-433`) |
+| Gleichzeitige Änderungen | bestanden, soweit ohne Server möglich | Zusage prüft Stand und Uhrzeit neu (`:376-377`); wer eine Absage bekommt, steht vorher da; Fotos und Bearbeiten überschreiben sich nicht (`testEditingKeepsPhotosThatArrivedMeanwhile`) |
+| Datenblatt | bestanden | Selfie und bis 3 Fotos oder bis 4 Fotos, dazu Kennung, Sprache, Land; `testPrivacyTextsNameWhatIsSent` |
+| Netz oder Dienst fällt aus | bestanden, Rand N8 | eigene Meldungen, „Dieser Versuch zählt nicht“, noch einmal versuchen. Alles andere braucht kein Netz |
+| Gratis-Grenzen | bestanden | 1 Plan, 2 Anfragen je Woche ab Montag, 1 Foto-Rat im Monat; `testMidnightFreesTheWeekWithoutRestart`, `testPlusTextsMatchTheQuota` |
+| Kauf und „Käufe laden“ | absichtlich ausgeblendet, bis Plus verkauft wird | `SettingsView.swift:93-94`, `PlusView.swift:284`. Nicht verloren, nur gesperrt |
+
+**Alte Mängel A1 bis A16:** im Quelltext alle behoben, die meisten mit eigenem Test. Zu A10: Auch `VORSTELLUNG.md` nennt weiter Altes, siehe N11.
+
+**Verloren gegangen:** keine zugesagte Funktion.
+
+## 3. Mängel
+
+### N1, mittel: Datenschutz-Datei unvollständig
+- **Ablauf:** Beim Hochladen zu Apple droht eine Beanstandung oder Ablehnung. Betrifft jedes Hochladen, nicht den Alltag.
+- **Ursache:** Der Kern liest das Änderungsdatum gespeicherter Ergebnisse (`Packages/PhotoCore/Sources/PhotoCore/AI/ResultCache.swift:40-41, 62-65`). `Resources/PrivacyInfo.xcprivacy` nennt nur die Einstellungen (CA92.1), nicht die Datei-Zeitstempel. Derselbe Fund wie bei JagdKarte (dort ebenfalls mittel).
+- **Lösung:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit Grund `C617.1` ergänzen.
+- **Test:** beide Gründe aus der gebauten App lesen, wie `testPrivacyFileNamesBothReasons` bei JagdKarte.
+
+### Kleine Mängel
+
+| ID | Befund, Häufigkeit und Beleg | Lösung | Test |
+|---|---|---|---|
+| N2 | **Uhrzeiten gelten in der Zeitzone des iPhones, nicht der Stadt.** Nur auf Reisen. Nachgerechnet: In London „15:00“ für Wien vorgeschlagen heißt in Wien 16:00. In Wien für 17:00 geplant, kommt die Erinnerung in London erst um 18:00 Wiener Zeit, eine Stunde zu spät (`L10n.swift:117-122`; Kern `Shell/Reminders.swift:72-74` ohne Zeitzone). Vor dem Server Pflicht | Zeitzone je Stadt, Anzeige und Auswahl damit; Zeitzone in die Erinnerung | Wien/London und beide Tage der Zeitumstellung. Einen solchen Test gibt es nicht |
+| N3 | **„Sichtbar ist nur der Vorname, nie ein Nachname“** wird nicht geprüft: „Anna Müller“ wird gespeichert und so gezeigt (`ProfileView.swift:607`). Heute sieht es niemand. Vor dem Server Pflicht | Hinweis bei zwei Wörtern (Doppelnamen erlauben) oder Satz ändern | „Anna Müller“, „Anna Maria“, „Anne-Marie“ |
+| N4 | **Melden braucht drei Tipps, zugesagt sind zwei:** Menü, „melden oder blockieren“, Grund (`PlanDetailView.swift:40-41, 357-367`). Absagen ebenso über das Menü. War vorher schon so. `SOLL.md:51` und die Store-Texte versprechen zwei | Versprechen ändern oder Melden ohne Menü zeigen | Tipps im Bedientest zählen |
+| N5 | **Wer im laufenden Jahr erst 18 wird, kann die Foto-Prüfung mit 17 starten,** denn sie fragt nicht nach dem genauen Datum (`ProfileView.swift:206-257`). Heute wird nichts gesendet. **Vor dem Verbinden der Foto-KI Pflicht, dann mittel** | vor Prüfung und Foto-Rat dieselbe Bedingung wie beim Plan (`isReady`) | 17 Jahre und ohne Datum: kein Auftrag |
+| N6 | **Zurückgezogene Anfrage: Der Plan heißt „vergeben“,** obwohl er noch frei ist (`DuoCircles.swift:33`, `WeekView.swift:426`). Nach jedem Zurückziehen, bis der Termin vorbei ist. Auf der Plan-Seite steht es richtig | eigener Stand „zurückgezogen“ | Anfrage zurückziehen, Wort in der Woche prüfen |
+| N7 | **Das Zeichen „echt“ gilt auch für nicht verglichene Fotos:** Verglichen werden höchstens 3, bis zu 6 sind erlaubt (`ProfileView.swift:236-241`, `Models.swift:229-231`). Erst mit verbundener Foto-KI | sagen, welche Fotos geprüft sind, oder alle prüfen | 5 Fotos, 3 geprüft |
+| N8 | **„Neues Foto“ nach einem Fehler führt in eine Sackgasse:** Die Kern-Kamera macht ein einzelnes Bild, das nicht zum Auftrag passt, dann „bitte neu starten“ (Kern `Capture/ScanFlow.swift:459-460`, `CheckViews.swift:20-24`). Selten, es wird nichts Falsches gespeichert, aber ein Bild unnötig gesendet. In `APP.md:39` bekannt | Knopf schließt und startet die eigene Prüfung | Fehler, „Neues Foto“ |
+| N9 | **Foto-Rat ohne Foto-KI** kündigt das Beispiel nicht vor dem Tipp an. Die Seite sagt dann etwa „Foto 2: Gruppenbild“ neben eigenen Fotos, auch wenn es kein Foto 2 gibt. „Beispiel“ steht dabei | vorher ansagen, Musterfotos statt eigener zeigen | Beispielbetrieb mit einem Foto |
+| N10 | **„Nur auf diesem iPhone“ verschweigt die iCloud-Sicherung.** Der Ordner ist nicht davon ausgenommen (`DatingService.swift:283-292`) | ausnehmen oder in Datenblatt und Datenschutz nennen | Merkmal der Datei prüfen |
+| N11 | **Texte außerhalb der App sind veraltet:** In `docs/verabredet/*.html` fehlen Name, Anschrift und E-Mail, dort steht noch „Bewerbungen“. `VORSTELLUNG.md` nennt „Genauer Ort erst nach der Zusage“, ein solches Feld gibt es nicht. Store-Texte duzen auf Französisch und Portugiesisch, die App siezt | Texte angleichen; Name und Anschrift kommen vom Inhaber | Durchsicht vor dem Einreichen |
+| N12 | **Speichern scheitert stumm,** etwa bei vollem Speicher (`DatingService.swift:290-291`). Sehr selten | Hinweis zeigen | nicht beschreibbarer Ordner |
+| N13 | **Zwei zugesagte Treffen zur gleichen Zeit** werden ohne Hinweis angenommen (`DatingService.swift:373-391`). Heute nur mit Beispielen | Hinweis vor der Zusage | zwei Pläne, gleiche Zeit |
+
+## 4. Tests, Sprachen, Datenschutz
+- **Tests nicht abgeschwächt:** vorher 49, heute 109 Tests; 192 zu 407 Prüfungen. Entfernt ist nur `testBirthDateIsOnlySuggestedWithinTheAgeLimit`, ersetzt durch drei strengere Tests zur Altersgrenze. Kein gebliebener Test hat weniger Prüfungen. **Auf GitHub liefen die neuen Tests noch nie.**
+- **Sprachen:** `scripts/check_strings.py` in Ordnung, 8 Sprachen vollständig. Die wichtigen Hinweise sind in allen Sprachen inhaltlich gleich.
+- **Vermittlungs-Dienst:** Rezept seit `211e62f5` unverändert, dort grün; heute nicht neu gestartet.
+
+## 5. Ohne eigenen Server nicht möglich
+Unverändert wie oben: echte Mitglieder, Anfragen und Mitteilungen, Konto und Konto-Löschung, Meldungen, die jemand liest, verlässliche Altersprüfung, fälschungssichere Grenzen und Zeichen, Verkauf von Plus. Mit dem Server werden Konto-Löschung in der App und bearbeitete Meldungen für Apple Pflicht.
+
+## 6. Nicht prüfbar
+- Ob der heutige Stand baut und die Tests besteht (kein Prüflauf, kein Mac-Lauf gestartet).
+- Mitteilungen, Kamera, Mediathek, Teilen, VoiceOver und Uhrzeitwechsel am Gerät; die echte Foto-KI; Kauf und Wiederherstellen.
+- **Wartet auf Fotos:** Lesbarkeit der Beispiel-Hinweise über den neuen Bildern, größte Schrift, lange Texte auf Französisch und Polnisch. Die letzten Foto-Läufe betreffen den alten Stand und sind gescheitert oder abgebrochen.
