@@ -25,6 +25,7 @@ light
 09b-brief-gesendet-am -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotSent YES
 10-frist-um -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines
 11-pruefen-bahn -shotStage 2 -seedDemo YES -startTab check -shotMode rail
+11b-bahn-eintippen -shotStage 2 -seedDemo YES -startTab check -shotMode rail -shotEditor YES
 12-akte -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES
 12b-akte-abgelehnt -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES
 12c-anmeldung -shotStage 2 -seedDemo YES -startTab files -shotOpenProceeding YES
