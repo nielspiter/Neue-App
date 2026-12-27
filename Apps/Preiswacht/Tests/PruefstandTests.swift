@@ -646,6 +646,27 @@ final class PruefstandTests: XCTestCase {
         XCTAssertTrue(Claim.brauchtLink(ohne, now: Date()))
     }
 
+    /// V3: „Prüft beim Öffnen“ steht über den Käufen nur, solange die App wenigstens bei einem nicht auf die Wahl der Ausführung wartet.
+    func testNoCheckIsPromisedBeforeTheVariantIsChosen() async {
+        func kauf(_ s: Seite?) async -> Watch {
+            let w = Watch.purchase(title: "Schuhe", shop: "", link: s == nil ? "" : "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
+            if let s { await pruefe(w, [s], preis: 100, Zusteller()) }
+            return w
+        }
+        let wahl = await kauf(.ausfuehrungen), ohneLink = await kauf(nil)
+        XCTAssertTrue(Pruefstand.wartetAufWahl([wahl]))
+        XCTAssertTrue(Pruefstand.wartetAufWahl([wahl, ohneLink]))
+        XCTAssertFalse(Pruefstand.wartetAufWahl([ohneLink]), "dann steht „Ohne Link nicht geprüft“ da")
+        XCTAssertFalse(Pruefstand.wartetAufWahl([]))
+        for s in Seite.allCases where s != .ausfuehrungen {
+            let anderer = await kauf(s)
+            XCTAssertFalse(Pruefstand.wartetAufWahl([anderer]), s.rawValue)
+            XCTAssertFalse(Pruefstand.wartetAufWahl([wahl, anderer]), s.rawValue)
+        }
+        wahl.waehle("R", for: wahl.links[0].id)
+        XCTAssertFalse(Pruefstand.wartetAufWahl([wahl]), "gewählt: Ab jetzt prüft die App")
+    }
+
     /// V5: Ein Bild, das sich nicht laden lässt, hinterlässt eine Meldung und sonst alles, wie es war.
     func testUnreadablePictureIsReported() {
         for hatFormular in [false, true] {
@@ -668,16 +689,22 @@ final class PruefstandTests: XCTestCase {
         f.angebot[0].shipping = 5
         f.waehle(f.angebot[0])
         XCTAssertEqual(f.gewaehlt?.key, "R")
-        XCTAssertEqual([f.price, f.shipping, f.title], [79.0.editable, 5.0.editable, "Rot"])
+        XCTAssertEqual(f.price, 79.0.editable)
+        XCTAssertEqual(f.shipping, 5.0.editable)
+        XCTAssertEqual(f.title, "Rot")
         f.waehle(f.angebot[1])
         XCTAssertEqual(f.gewaehlt?.key, "B")
-        XCTAssertEqual([f.price, f.shipping, f.title], [99.0.editable, "", "Blau"])
+        XCTAssertEqual(f.price, 99.0.editable)
+        XCTAssertEqual(f.shipping, "")
+        XCTAssertEqual(f.title, "Blau")
         XCTAssertEqual(f.wache(.link).links.first?.variantKey, "B")
         f.title = "Geschenk"
         f.shipping = 3.0.editable
         f.setzeWunsch("60")
         f.waehle(f.angebot[0])
-        XCTAssertEqual([f.shipping, f.title, f.target], [3.0.editable, "Geschenk", "60"])
+        XCTAssertEqual(f.shipping, 3.0.editable)
+        XCTAssertEqual(f.title, "Geschenk")
+        XCTAssertEqual(f.target, "60")
         // Eine andere Adresse ist eine andere Ware.
         f.link = "b.example/p"
         XCTAssertNil(f.gewaehlt)

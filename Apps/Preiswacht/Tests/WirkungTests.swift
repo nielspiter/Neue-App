@@ -1227,9 +1227,10 @@ final class WirkungTests: XCTestCase {
 
     /// O14, V4: Drei Ziffern nach dem einzigen Trennzeichen sind in jeder Region Tausender, außer davor kann keiner stehen.
     func testThreeDigitsAreThousands() {
-        for (text, soll) in [("0,587", 0.587), ("0.587", 0.587), (".587", 0.587), ("1299,000", 1299), ("1.299.000", 1_299_000), ("1.299,00 €", 1299),
-                             ("1,299.00", 1299), ("19,99", 19.99), ("19.9", 19.9), ("1,799", 1799), ("1.799", 1799), ("1.299 €", 1299), ("CHF 1’299", 1299),
-                             ("12,999", 12_999), ("1,29", 1.29), ("1.2", 1.2)] {
+        let faelle: [(String, Double)] = [("0,587", 0.587), ("0.587", 0.587), (".587", 0.587), ("1299,000", 1299), ("1.299.000", 1_299_000), ("1.299,00 €", 1299),
+                                          ("1,299.00", 1299), ("19,99", 19.99), ("19.9", 19.9), ("1,799", 1799), ("1.799", 1799), ("1.299 €", 1299), ("CHF 1’299", 1299),
+                                          ("12,999", 12_999), ("1,29", 1.29), ("1.2", 1.2)]
+        for (text, soll) in faelle {
             XCTAssertEqual(PriceParser.number(text), soll, text)
         }
         XCTAssertEqual(PriceParser.machineNumber("1,299"), 1299)

@@ -102,4 +102,6 @@ final class AppNav {
     var addByPhoto = false
     /// Nur für Bildschirmfotos: Das Blatt ist wirklich aufgegangen.
     var addSeen = false
+    /// Nur für Bildschirmfotos: Die gewünschte Unterseite oder das Blatt darauf ist offen. Bis dahin bleibt der Schirm leer.
+    var fotoBereit = ShotDemo.detail == nil && ShotDemo.sheet != "kauf"
 }
