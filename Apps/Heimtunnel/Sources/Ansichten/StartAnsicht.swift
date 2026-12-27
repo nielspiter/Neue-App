@@ -130,6 +130,7 @@ struct StartAnsicht: View {
         let l = lage
         return StreckeAnsicht(art: l.art, groesse: RoehrenGroesse.start(platz, gross: gross, mehrDarunter: mehrDarunter, steht: l.art == .steht),
                               befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz,
+                              tuerOffen: l.schutz?.istRot == true,
                               zumZiel: daten.aktivesZuhause == nil ? nil : zeigeZuhause)
             // Spürbar, wenn der Tunnel zugeht.
             .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .impact(weight: .light) : nil }

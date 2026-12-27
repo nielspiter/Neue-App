@@ -214,6 +214,15 @@ final class TunnelController: ObservableObject {
         await nacheinander { await self.uebernehmenJetzt(home, autoSchutz: autoSchutz, pausiert: pausiert && self.autoPausiert) }
     }
 
+    /// Schalter oder Zugang geändert: Eine Pause bleibt eine Pause. Ob gerade eine gilt, entscheidet sich erst, wenn der Vorgang an der Reihe ist:
+    /// Wer „Trennen“ tippt und gleich danach einen Schalter umlegt, hat sie da noch nicht.
+    @discardableResult
+    func uebernehmenPauseBleibt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool {
+        await nacheinander {
+            await self.uebernehmenJetzt(home, autoSchutz: autoSchutz, pausiert: self.autoPausiert && autoSchutz?.aktiv == true)
+        }
+    }
+
     private func uebernehmenJetzt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool {
         fehlerKey = nil
         schreibt = true

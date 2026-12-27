@@ -481,7 +481,7 @@
 "profile.killswitch.needsauto" = "Ne met Internet en pause qu’avec la protection auto";
 "profile.killswitch.paused" = "Ne bloque rien tant que la protection auto est en pause";
 "profile.killswitch.missing" = "Pas encore configuré dans iOS, ne bloque encore rien";
-"profile.auto.paused" = "En pause : aucun tunnel ne démarre tout seul et rien ne bloque Internet.";
+"profile.auto.paused" = "En pause. Aucun tunnel ne démarre tout seul pour l’instant.";
 "profile.auto.missing" = "Pas encore configurée dans iOS : elle ne démarre encore aucun tunnel.";
 "profile.auto.rests" = "En pause pour que tu puisses te connecter au Wi-Fi.";
 "profile.auto.homeonly" = "Ton tunnel n’atteint que ton réseau domestique. Internet reste direct.";
@@ -492,3 +492,13 @@
 "setup.secret.name" = "Clé secrète";
 "setup.reveal" = "Afficher : %@";
 "setup.hide" = "Masquer : %@";
+"check.advice.building" = "Le tunnel est en cours d’ouverture.";
+"common.done" = "Terminé";
+"setup.done.on" = "Ton domicile est connecté.";
+"setup.done.ready" = "Ton domicile est configuré.";
+"setup.done.trying" = "Homevia se connecte pour la première fois …";
+"setup.done.notyet" = "La première connexion n’a pas encore abouti. « En route » t’indique ce qui se passe.";
+"setup.remind" = "Me le rappeler à la maison";
+"setup.remind.on" = "Rappel : %@";
+"setup.remind.off" = "Supprimer le rappel";
+"setup.remind.notif" = "Tu es à la maison ? Homevia se configure en 3 minutes environ.";

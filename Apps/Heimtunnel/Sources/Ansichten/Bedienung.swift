@@ -66,7 +66,7 @@ enum TunnelBedienung {
         daten.aktiveID = home.id
         guard autoSchutzZeigtAufAnderes(ziel: home.id, eingerichtet: tunnel.eingerichteteID, autoAn: plus.hatPlus && daten.autoSchutz.aktiv),
               tunnel.zustand == .aus, !tunnel.autoPausiert else { return }
-        await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz)
+        await tunnel.uebernehmenPauseBleibt(home, autoSchutz: daten.autoSchutz)
     }
 
     /// Wo die Regeln des Auto-Schutzes liegen: immer beim Zuhause, das bei iOS eingerichtet ist, auch wenn schon ein anderes gewählt
@@ -78,7 +78,7 @@ enum TunnelBedienung {
     /// Schreibt neue Auto-Schutz-Regeln sofort ins iOS-VPN (`nil` = keine). Eine laufende Pause bleibt eine Pause.
     static func regelnSchreiben(_ e: AutoSchutzEinstellungen?, zuhause: [HomeTunnel], tunnel: any RegelSchreiber) async {
         guard let home = regelZiel(zuhause, eingerichtet: tunnel.eingerichteteID) else { return }
-        await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
+        await tunnel.uebernehmenPauseBleibt(home, autoSchutz: e)
     }
 
     /// Beim Öffnen: Kam bei iOS etwas nicht an, noch einmal schreiben. Ohne Plus nie: Kann der App Store gerade nicht antworten, sähe es sonst
@@ -92,7 +92,7 @@ enum TunnelBedienung {
     /// ändert, schaltet den Auto-Schutz nicht wieder ein.
     static func aenderungSchreiben(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: any RegelSchreiber) async {
         guard tunnel.eingerichteteID == home.id else { return }
-        await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
+        await tunnel.uebernehmenPauseBleibt(home, autoSchutz: e)
     }
 
     /// Zu welchem Zuhause der Tunnel gerade wirklich führt: solange er steht, das eingerichtete, nicht das neu gewählte (N1).
@@ -214,10 +214,17 @@ protocol RegelSchreiber: AnyObject {
     var anmeldung: AnmeldeAusnahme? { get }
     @discardableResult
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool
+    @discardableResult
+    func uebernehmenPauseBleibt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool
 }
 
 extension RegelSchreiber {
     var anmeldung: AnmeldeAusnahme? { nil }
+
+    @discardableResult
+    func uebernehmenPauseBleibt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool {
+        await uebernehmen(home, autoSchutz: autoSchutz, pausiert: autoPausiert && autoSchutz?.aktiv == true)
+    }
 }
 
 extension TunnelController: RegelSchreiber {}

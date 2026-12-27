@@ -384,6 +384,8 @@ struct HTZeilenKnopf: ButtonStyle {
 struct HTSchiebeschalter: ToggleStyle {
     /// Der Schalter wirkt gerade nicht und lässt sich nicht umlegen: Nur er selbst verblasst, nicht der Text daneben.
     var gesperrt = false
+    /// Eingeschaltet, wirkt aber gerade nicht (Pause): grau statt schwarz, lässt sich weiter umlegen.
+    var ruht = false
 
     private struct Fest: ButtonStyle {
         func makeBody(configuration: Configuration) -> some View {
@@ -417,7 +419,7 @@ struct HTSchiebeschalter: ToggleStyle {
         if HTStyle.aktiv.leicht {
             // Leicht: runde Spur, weißer Knopf, an = Akzentfarbe (wie ein moderner Schalter, ohne Rahmen).
             ZStack(alignment: an ? .trailing : .leading) {
-                Capsule().fill(an ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie)
+                Capsule().fill(an ? (ruht ? HTStyle.Farbe.fern : HTStyle.Farbe.akzent) : HTStyle.Farbe.linie)
                 Circle().fill(an ? HTStyle.Farbe.grund : Color.white)
                     .shadow(color: Color.black.opacity(0.12), radius: 2, x: 0, y: 1)
                     .padding(2)

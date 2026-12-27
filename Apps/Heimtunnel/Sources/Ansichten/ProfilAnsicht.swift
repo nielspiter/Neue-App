@@ -59,7 +59,7 @@ struct ProfilAnsicht: View {
                     Text(T("profile.auto").fest)
                         .ht(.abschnitt, HTStyle.Farbe.text)
                 }
-                .toggleStyle(HTSchiebeschalter())
+                .toggleStyle(HTSchiebeschalter(ruht: pausiert))
                 // Nur wenn iOS das Ausschalten nicht angenommen hat: nicht „aus“ zeigen, was noch an ist.
                 if !daten.autoSchutz.aktiv, tunnel.regelnAktiv, tunnel.eingerichteteID != nil, tunnel.fehlerKey != nil {
                     WortKnopf(text: T("route.phone.autostill"), farbe: HTStyle.Farbe.schlecht) {
@@ -67,13 +67,16 @@ struct ProfilAnsicht: View {
                     }
                 }
                 satz(T("profile.auto.one"), HTStyle.Farbe.leise)
-                if let key = lage.autoSatzKey {
-                    satz(T(key), HTStyle.Farbe.text)
-                        .padding(.top, 4)
+                if pausiert {
+                    pause
+                } else {
+                    if let key = lage.autoSatzKey {
+                        satz(T(key), HTStyle.Farbe.text)
+                            .padding(.top, 4)
+                    }
+                    WortKnopf(text: T("profile.auto.limits"), pfeil: true) { zeigeGrenzen = true }
+                        .padding(.bottom, 2)
                 }
-                if lage.auto == .pausiert { pauseEnde }
-                WortKnopf(text: T("profile.auto.limits"), pfeil: true) { zeigeGrenzen = true }
-                    .padding(.bottom, 2)
             }
         } else {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -92,9 +95,20 @@ struct ProfilAnsicht: View {
         }
     }
 
-    /// Beendet die Pause gleich hier. Nimmt iOS es nicht an, steht darunter warum, und die Pause bleibt stehen.
-    private var pauseEnde: some View {
+    private var pausiert: Bool { lage.auto == .pausiert }
+
+    /// Was gerade ist, und gleich darunter der Weg hinaus. Der Punkt ist gelb: Die Pause hat man selbst gewählt, Rot bleibt für Störungen.
+    /// Nimmt iOS das Ende nicht an, steht darunter warum, und die Pause bleibt stehen.
+    private var pause: some View {
         VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                ZustandsPunkt(farbe: HTStyle.Farbe.warnung, groesse: 8, zu: .zusatz)
+                Text(T(lage.autoSatzKey ?? "profile.auto.paused").fest)
+                    .ht(.zusatz, HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, 6)
             Button {
                 Task {
                     await tunnel.pauseBeenden(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
@@ -102,10 +116,12 @@ struct ProfilAnsicht: View {
                 }
             } label: {
                 Text(T("pause.end").fest)
+                    .ht(.zeileStark, HTStyle.Farbe.text)
+                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(HTZeilenKnopf())
-            .padding(.top, 10)
-            .padding(.bottom, 4)
+            .buttonStyle(.plain)
+            .padding(.bottom, 2)
             if let pauseFehler {
                 Text(T(pauseFehler).fest)
                     .ht(.zusatz, HTStyle.Farbe.schlecht)
@@ -126,8 +142,8 @@ struct ProfilAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             if plus.freischaltung.erlaubt(.autoSchutz) {
                 // Ohne Auto-Schutz startet nichts von selbst und nichts wird angehalten: Dann sind beide gesperrt; ihre Stellung bleibt für das nächste Mal.
-                schalter(T("profile.killswitch.row"), T(lage.bremsSatzKey), $daten.autoSchutz.notbremse, gesperrt: !daten.autoSchutz.aktiv)
-                schalter(T("profile.cellular.row"), T("profile.auto.cellular"), $daten.autoSchutz.mobilfunkSchuetzen, gesperrt: !daten.autoSchutz.aktiv)
+                schalter(T("profile.killswitch.row"), T(lage.bremsSatzKey), $daten.autoSchutz.notbremse, gesperrt: !daten.autoSchutz.aktiv, ruht: pausiert)
+                schalter(T("profile.cellular.row"), T("profile.auto.cellular"), $daten.autoSchutz.mobilfunkSchuetzen, gesperrt: !daten.autoSchutz.aktiv, ruht: pausiert)
             }
             if tunnel.kannBescheidGeben { bescheidZeile }
             if plus.freischaltung.erlaubt(.autoSchutz) {
@@ -150,7 +166,7 @@ struct ProfilAnsicht: View {
     }
 
     /// Gesperrt verblassen Name und Schalter; der Satz, der sagt warum, bleibt gut lesbar.
-    private func schalter(_ titel: String, _ unter: String, _ an: Binding<Bool>, gesperrt: Bool = false) -> some View {
+    private func schalter(_ titel: String, _ unter: String, _ an: Binding<Bool>, gesperrt: Bool = false, ruht: Bool = false) -> some View {
         VStack(spacing: 0) {
             Haarlinie()
             Toggle(isOn: an) {
@@ -161,7 +177,7 @@ struct ProfilAnsicht: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .toggleStyle(HTSchiebeschalter(gesperrt: gesperrt))
+            .toggleStyle(HTSchiebeschalter(gesperrt: gesperrt, ruht: ruht))
             .disabled(gesperrt)
             .padding(.vertical, 8)
         }

@@ -483,22 +483,19 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
             ScrollViewReader { rolle in
                 ScrollView {
                     gefasst(max(0, platz.size.height))
-                        .id(Self.oben)
                         .background { ende(sichtbar: platz.size.height) }
+                        .background { RollWaechter(passt: passt, hoehe: platz.size.height, feld: feld) }
                 }
                 .coordinateSpace(name: "htSeite")
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollDismissesKeyboard(.interactively)
                 // Die Höhe ändert sich, wenn die Tastatur kommt: dann noch einmal, sobald sie steht.
                 .task(id: Sicht(feld: feld, hoehe: platz.size.height, passt: passt)) {
-                    guard let feld else { return }
+                    // Passt alles hin, hält der `RollWaechter` die Seite oben.
+                    guard let feld, !passt else { return }
                     try? await Task.sleep(nanoseconds: 250_000_000)
                     guard !Task.isCancelled else { return }
-                    // Passt alles hin, gehört der Anfang wieder nach oben: iOS rollt sonst schon weg, bevor die Seite kürzer wird, und der
-                    // Titel bliebe halb verdeckt.
-                    withAnimation(.easeOut(duration: 0.2)) {
-                        if passt { rolle.scrollTo(Self.oben, anchor: .top) } else { rolle.scrollTo(feld, anchor: UnitPoint(x: 0.5, y: 0.9)) }
-                    }
+                    withAnimation(.easeOut(duration: 0.2)) { rolle.scrollTo(feld, anchor: UnitPoint(x: 0.5, y: 0.9)) }
                 }
             }
         }
@@ -525,8 +522,6 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
         let passt: Bool
     }
 
-    private static var oben: String { "htSeite-oben" }
-
     private func ende(sichtbar: CGFloat) -> some View {
         GeometryReader { g in
             let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + luft + 1, ganz = g.size.height <= sichtbar + 1
@@ -547,6 +542,137 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
                 .offset(y: -24)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Passt die Seite ganz hin, steht sie am Anfang. iOS rollt zum Feld, in das man tippt, bevor die Seite wegen der Tastatur kürzer geworden ist,
+/// und lässt sie danach dort stehen: Der Titel wäre verdeckt, obwohl darunter Platz frei ist. Der Wächter sitzt im Inhalt, kennt so die
+/// rollende Ansicht darum herum und stellt sie bei jeder Bewegung sofort zurück, gleich wer sie ausgelöst hat.
+struct RollWaechter: UIViewRepresentable {
+    let passt: Bool
+    /// Ändert sich eines davon, sieht er noch einmal nach.
+    let hoehe: CGFloat
+    let feld: String?
+
+    func makeUIView(context: Context) -> Fuehler { Fuehler() }
+
+    func updateUIView(_ v: Fuehler, context: Context) {
+        v.passt = passt
+        v.pruefen()
+    }
+
+    /// Wohin die Seite muss. nil: Sie steht richtig, oder sie ist zu lang und darf rollen.
+    static func ziel(passt: Bool, stelle: CGFloat, anfang: CGFloat) -> CGFloat? {
+        passt && abs(stelle - anfang) > 0.5 ? anfang : nil
+    }
+
+    final class Fuehler: UIView {
+        var passt = false
+        private weak var rolle: UIScrollView?
+        private var beobachter: NSKeyValueObservation?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            beobachter = nil
+            rolle = nil
+            guard window != nil else { return }
+            var oben = superview
+            while let v = oben, !(v is UIScrollView) { oben = v.superview }
+            rolle = oben as? UIScrollView
+            beobachter = rolle?.observe(\.contentOffset) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.pruefen() }
+            }
+            pruefen()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            pruefen()
+        }
+
+        func pruefen() {
+            guard let rolle, !rolle.isTracking,
+                  let y = RollWaechter.ziel(passt: passt, stelle: rolle.contentOffset.y, anfang: -rolle.adjustedContentInset.top) else { return }
+            rolle.setContentOffset(CGPoint(x: rolle.contentOffset.x, y: y), animated: false)
+        }
+    }
+}
+
+/// Schaltet bei dem Feld, hinter dem es liegt, die Ersetzungen von iOS ab: Aus " wird sonst „ und aus -- ein Gedankenstrich, und gespeichert
+/// wäre ein anderes Kennwort. SwiftUI hat dafür keinen eigenen Schalter.
+struct OhneErsetzung: UIViewRepresentable {
+    /// Beim Antippen noch einmal: Dann gibt es das Feld sicher.
+    let aktiv: Bool
+
+    func makeUIView(context: Context) -> Fuehler { Fuehler() }
+
+    func updateUIView(_ v: Fuehler, context: Context) {
+        v.anwenden()
+        DispatchQueue.main.async { [weak v] in v?.anwenden() }
+    }
+
+    static func abschalten(_ v: UIView) {
+        if let t = v as? UITextView {
+            guard t.smartQuotesType != .no || t.smartDashesType != .no || t.smartInsertDeleteType != .no || t.spellCheckingType != .no else { return }
+            t.smartQuotesType = .no
+            t.smartDashesType = .no
+            t.smartInsertDeleteType = .no
+            t.spellCheckingType = .no
+        } else if let t = v as? UITextField {
+            guard t.smartQuotesType != .no || t.smartDashesType != .no || t.smartInsertDeleteType != .no || t.spellCheckingType != .no else { return }
+            t.smartQuotesType = .no
+            t.smartDashesType = .no
+            t.smartInsertDeleteType = .no
+            t.spellCheckingType = .no
+        }
+        // Die Tastatur kennt die neuen Regeln erst nach dem Neuladen.
+        if v.isFirstResponder { v.reloadInputViews() }
+    }
+
+    final class Fuehler: UIView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            anwenden()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            anwenden()
+        }
+
+        /// Das nächste Textfeld, das an derselben Stelle liegt.
+        func anwenden() {
+            guard window != nil else { return }
+            let hier = convert(bounds, to: nil)
+            var ebene = superview
+            while let v = ebene {
+                let treffer = Self.felder(in: v).filter { $0.convert($0.bounds, to: nil).intersects(hier) }
+                if !treffer.isEmpty {
+                    treffer.forEach(OhneErsetzung.abschalten)
+                    return
+                }
+                ebene = v.superview
+            }
+        }
+
+        static func felder(in v: UIView) -> [UIView] {
+            if v is UITextView || v is UITextField { return [v] }
+            return v.subviews.flatMap { felder(in: $0) }
         }
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Zuhause: Titel wie auf Tagebuch und Ich, rechts ein Plus. Das gewählte Ziel groß und leicht unter seinem Haus, darunter die übrigen Zuhause als
+/// Zuhause: Titel wie auf Tagebuch und Ich, rechts ein Plus. Das gewählte Ziel groß und leicht unter dem Blick durch den Tunnel, darunter die übrigen Zuhause als
 /// ruhige Zeilen; ein Tipp wählt sie als Ziel. Der Knopf liegt unten an derselben Stelle wie auf „Unterwegs“. Gratis 1 Zuhause, mit Plus mehrere.
 struct ZuhauseAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -81,8 +81,7 @@ struct ZuhauseAnsicht: View {
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-            HausBild(licht: false, groesse: hausGroesse)
-                .padding(.leading, -2)
+            TunnelBlick(steht: false, mitHaus: false, hoehe: blickHoehe)
             Text(T("homes.empty").fest)
                 .ht(.satz, HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
@@ -101,8 +100,8 @@ struct ZuhauseAnsicht: View {
 
     private func istNutzbar(_ home: HomeTunnel) -> Bool { plus.freischaltung.nutzbar(daten.zuhause).contains(home) }
 
-    /// Das Haus ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
-    private var hausGroesse: CGFloat { platz.schmal ? 44 : (gross ? 64 : (platz.klein ? 80 : 104)) }
+    /// Der Blick durch den Tunnel ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
+    private var blickHoehe: CGFloat { platz.schmal ? 88 : (gross || platz.klein ? 112 : 160) }
 
     // MARK: Standard-Ziel
 
@@ -127,9 +126,8 @@ struct ZuhauseAnsicht: View {
                     .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
             }
             VStack(alignment: .leading, spacing: platz.klein ? 6 : 10) {
-                // Dasselbe Haus wie in der Röhre: Licht nur, solange der Tunnel dorthin steht.
-                HausBild(licht: zustand.punkt == .gruen, groesse: hausGroesse)
-                    .padding(.leading, -2)
+                // Derselbe Tunnel wie auf „Unterwegs“, von vorn: geschlossen und mit Licht nur, solange er dorthin steht.
+                TunnelBlick(steht: zustand.punkt == .gruen, hoehe: blickHoehe)
                 Text(home.name.nurAmLeerzeichen)
                     .ht(.ziel, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)

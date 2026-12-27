@@ -11,6 +11,8 @@ struct StreckeAnsicht: View {
     let zuhauseName: String?
     /// Nur das Heimnetz läuft durch den Tunnel, das Internet direkt: schmale Röhre und daneben der offene Weg.
     var nurHeimnetz = false
+    /// Vor der Anmeldeseite ohne Schutz: Die Tür steht offen, und etwas dringt hinaus. Sonst ist sie zu.
+    var tuerOffen = false
     /// iPhone, WLAN und Ziel unter der Röhre.
     var mitNamen = true
     /// Tipp auf den Namen des Ziels. Fehlt er, fehlt auch der Pfeil.
@@ -67,7 +69,7 @@ struct StreckeAnsicht: View {
     private func bild(phase: Double?) -> some View {
         ZStack {
             TunnelBild(art: art, masse: groesse.masse, zeit: art == .steht ? 1 : 0, deckel: art.hatDeckel ? 1 : 0, phase: phase,
-                       rand: wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise, schmal: nurHeimnetz, mitHaus: zuhauseName != nil)
+                       rand: wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise, schmal: nurHeimnetz, mitHaus: zuhauseName != nil, tuerOffen: tuerOffen)
                 .id(wenigBewegung ? "\(art)" : "bewegt")
                 .transition(.opacity)
         }
@@ -559,6 +561,7 @@ struct TunnelBild: View, Animatable {
     let rand: Color
     let schmal: Bool
     let mitHaus: Bool
+    var tuerOffen = false
     @Environment(\.htGrund) private var grund
 
     static let dauer = 1.3
@@ -682,8 +685,21 @@ struct TunnelBild: View, Animatable {
         s.wand(links, anfang, HTStyle.Farbe.text, s.voll)
         s.ctx.fill(Path(blatt), with: .color(grund))
         s.ctx.stroke(Path(blatt), with: .color(HTStyle.Farbe.text), style: s.voll)
-        let r = m.punkt * 0.8, griff = CGRect(x: anfang + m.tuerBreite * 0.28 - r, y: m.mitte + s.hoch * 0.06 - r, width: 2 * r, height: 2 * r)
-        s.ctx.fill(Path(ellipseIn: griff), with: .color(HTStyle.Farbe.text))
+        let r = m.punkt * 0.8, griffHoehe = m.mitte + s.hoch * 0.06
+        if tuerOffen {
+            // Rechts angeschlagen, nach hinten geöffnet: Kante und Knauf rot, im Spalt ein Punkt auf dem Weg hinaus.
+            let t = TuerSpalt(masse: m, anfang: anfang), rot = HTStyle.Farbe.schlecht, tief = s.hoch * 0.09
+            var fluegel = Path()
+            fluegel.addLines([CGPoint(x: t.kante, y: s.oben + tief), CGPoint(x: blatt.maxX, y: s.oben), CGPoint(x: blatt.maxX, y: s.unten),
+                              CGPoint(x: t.kante, y: s.unten - tief)])
+            s.ctx.stroke(fluegel, with: .color(HTStyle.Farbe.text), style: s.voll)
+            s.linie(t.kante, s.oben + tief, t.kante, s.unten - tief, rot, StrokeStyle(lineWidth: m.strich + 0.6, lineCap: .round))
+            s.ctx.fill(Path(ellipseIn: CGRect(x: t.griff - r, y: griffHoehe - r, width: 2 * r, height: 2 * r)), with: .color(rot))
+            s.ctx.fill(Path(ellipseIn: CGRect(x: t.mitte - t.punkt, y: m.mitte - s.hoch * 0.24 - t.punkt, width: 2 * t.punkt, height: 2 * t.punkt)), with: .color(rot))
+        } else {
+            let griff = CGRect(x: anfang + m.tuerBreite * 0.28 - r, y: griffHoehe - r, width: 2 * r, height: 2 * r)
+            s.ctx.fill(Path(ellipseIn: griff), with: .color(HTStyle.Farbe.text))
+        }
         s.wand(anfang + m.tuerBreite + m.takt * 1.6, rechts, HTStyle.Farbe.fern, s.gestrichelt)
     }
 
@@ -746,24 +762,113 @@ struct TunnelBild: View, Animatable {
     }
 }
 
+/// Maße der offenen Tür: Spalt links, Flügel rechts, im Spalt der Punkt (Halbmesser). Getestet: Er berührt weder Rahmen noch Kante.
+struct TuerSpalt {
+    let kante: CGFloat
+    let mitte: CGFloat
+    let punkt: CGFloat
+    let griff: CGFloat
+
+    init(masse m: TunnelMasse, anfang: CGFloat) {
+        let spalt = m.tuerBreite * 0.4
+        kante = anfang + spalt
+        mitte = anfang + spalt / 2
+        punkt = min(6, (spalt - m.strich - 3) / 2)
+        griff = kante + (m.tuerBreite - spalt) * 0.42
+    }
+}
+
+/// Blick durch den Tunnel nach vorn, auf „Zuhause“: vier Ovale ineinander, hinten das Haus. Steht der Tunnel dorthin, sind sie grün und
+/// geschlossen, und im Fenster brennt Licht; sonst sind sie gestrichelt und das Fenster dunkel.
+struct TunnelBlick: View {
+    let steht: Bool
+    var mitHaus = true
+    let hoehe: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var wenigBewegung
+
+    var body: some View {
+        BlickBild(zeit: steht ? 1 : 0, mitHaus: mitHaus)
+            // Nur das Ankommen ist bewegt. Endet der Tunnel, sind Grün und Licht sofort weg.
+            .animation(steht && !wenigBewegung ? .linear(duration: BlickBild.dauer) : nil, value: steht)
+            .frame(height: hoehe)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zeichnung dazu. `zeit` läuft von 0 nach 1: In 0,8 s schließen sich die Ovale von außen nach innen, dann geht das Licht an.
+struct BlickBild: View, Animatable {
+    var zeit: CGFloat
+    let mitHaus: Bool
+
+    static let dauer = 1.1
+    static let zahl = 4
+
+    var animatableData: CGFloat {
+        get { zeit }
+        set { zeit = newValue }
+    }
+
+    /// Wie weit Oval `n` geschlossen ist (0 = außen) und wie hell das Licht.
+    static func zu(_ n: Int, zeit: CGFloat) -> CGFloat { min(1, max(0, (zeit * CGFloat(dauer) - 0.2 * CGFloat(n)) / 0.2)) }
+    static func licht(_ zeit: CGFloat) -> CGFloat { min(1, max(0, (zeit * CGFloat(dauer) - 0.8) / 0.3)) }
+
+    /// Die Ovale von außen nach innen. Nach hinten sinkt ihre Mitte etwas: So liest man einen Weg hinein und kein Ziel.
+    static func ovale(_ g: CGSize) -> [CGRect] {
+        let aussen = CGSize(width: g.width - 2, height: g.height - 2), innen = CGSize(width: g.height * 0.45, height: g.height * 0.52)
+        return (0..<zahl).map { n in
+            let t = CGFloat(n) / CGFloat(zahl - 1), q = 1 - pow(1 - t, 1.35)
+            let b = aussen.width + (innen.width - aussen.width) * q, h = aussen.height + (innen.height - aussen.height) * t
+            return CGRect(x: (g.width - b) / 2, y: (g.height - h) / 2 + g.height * 0.1 * t, width: b, height: h)
+        }
+    }
+
+    var body: some View {
+        Canvas { ctx, groesse in
+            let alle = Self.ovale(groesse)
+            for (n, feld) in alle.enumerated() {
+                let form = Path(ellipseIn: feld), zu = Self.zu(n, zeit: zeit)
+                if zu < 1 { ctx.stroke(form, with: .color(HTStyle.Farbe.fern), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [6, 7])) }
+                guard zu > 0 else { continue }
+                let hell = n == alle.count - 1 ? HTStyle.Farbe.schein : HTStyle.Farbe.roehreInnen
+                ctx.fill(form, with: .color(hell.opacity(Double(zu))))
+                ctx.stroke(form.trimmedPath(from: 0, to: zu), with: .color(HTStyle.Farbe.gut), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+            guard let hinten = alle.last else { return }
+            HausForm.zeichnen(ctx, mitte: CGPoint(x: hinten.midX, y: hinten.midY), breite: hinten.width * 0.62,
+                              farbe: mitHaus ? HTStyle.Farbe.text : HTStyle.Farbe.fern, licht: Self.licht(zeit))
+        }
+    }
+}
+
 /// Röhre beim Einrichten: Je fertigem Schritt steht ein Abschnitt mehr, in Tinte und ohne Licht. Eingerichtet ist noch nicht verbunden.
+/// Erst wenn der Tunnel zum ersten Mal wirklich steht, wird sie grün, und im Fenster geht das Licht an (`angekommen`).
 struct BauRoehre: View, Animatable {
     /// So viele Schritte sind fertig, von `schritte`.
     var stand: CGFloat
     let schritte: Int
     let groesse: RoehrenGroesse
     var mitHaus = true
+    /// 0 = in Tinte, 1 = grün, 2 = grün mit Licht.
+    var angekommen: CGFloat = 0
     @Environment(\.htGrund) private var grund
 
-    var animatableData: CGFloat {
-        get { stand }
-        set { stand = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(stand, angekommen) }
+        set {
+            stand = newValue.first
+            angekommen = newValue.second
+        }
     }
 
     var body: some View {
         Canvas { ctx, platz in
             let m = groesse.masse, s = RoehrenStift(ctx: ctx, m: m, hoch: m.halbHoch, grund: grund)
             zeichnen(s, platz.width)
+            guard angekommen > 0 else { return }
+            var darueber = ctx
+            darueber.opacity = Double(min(1, angekommen))
+            gruen(RoehrenStift(ctx: darueber, m: m, hoch: m.halbHoch, grund: grund), platz.width, licht: max(0, min(1, angekommen - 1)))
         }
         .frame(height: groesse.hoehe)
         .accessibilityHidden(true)
@@ -785,6 +890,17 @@ struct BauRoehre: View, Animatable {
         s.oeffnung(rechts, fertig ? tinte : fern, fertig ? s.voll : s.gestrichelt)
         s.telefon(links)
         s.haus(rechts, grau: !mitHaus, licht: 0)
+    }
+
+    /// Dieselbe Röhre, verbunden: so wie auf „Unterwegs“.
+    private func gruen(_ s: RoehrenStift, _ breite: CGFloat, licht: CGFloat) {
+        let links = s.m.links, rechts = s.m.rechts(breite), farbe = HTStyle.Farbe.gut
+        s.flaeche(links, rechts, HTStyle.Farbe.roehreInnen)
+        s.wand(links, rechts, farbe, s.voll)
+        s.oeffnung(links, farbe, s.voll)
+        s.oeffnung(rechts, farbe, s.voll, schein: licht)
+        s.telefon(links)
+        s.haus(rechts, grau: false, licht: licht)
     }
 
     /// Feiner halber Ring, wo ein Abschnitt an den nächsten stößt.

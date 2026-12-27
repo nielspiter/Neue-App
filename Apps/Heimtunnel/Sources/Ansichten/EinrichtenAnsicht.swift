@@ -15,7 +15,7 @@ struct EinrichtenAnsicht: View {
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
 
     enum Seite: Equatable {
-        case frage, anleitung, adresse, zugang, name, einlesen, gelesen
+        case frage, anleitung, adresse, zugang, name, einlesen, gelesen, fertig
     }
 
     enum Feld: Hashable { case adresse, konto, kennwort, geheimnis, gruppe, name, wgName }
@@ -33,7 +33,11 @@ struct EinrichtenAnsicht: View {
     /// Abgehakt beim Vorbereiten am Computer. Gilt, solange das Blatt offen ist.
     @State private var erledigt: Set<String> = []
     /// Kennwort oder Schlüssel im Klartext. Verdeckt sich wieder, sobald man die Seite oder die App verlässt.
-    @State private var aufgedeckt: Set<Feld> = []
+    @State private var klartext = Klartext<Feld>()
+    /// Neu angelegt und von iOS angenommen: Name und wie die erste Verbindung ausgeht.
+    @State private var fertigName = ""
+    /// Beim Einrichten lief schon ein Tunnel: Den lässt Homevia in Ruhe und behauptet über das neue Zuhause nichts.
+    @State private var liefSchon = false
     // WireGuard
     @State private var sucherOffen = false
     @State private var dateiOffen = false
@@ -51,10 +55,14 @@ struct EinrichtenAnsicht: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BlattKopf(zurueck: zurueckKnopf) {
-                WortKnopf(text: T("common.cancel")) { schliessen() }
+            if seite != .fertig {
+                BlattKopf(zurueck: zurueckKnopf) {
+                    WortKnopf(text: T("common.cancel")) { schliessen() }
+                }
             }
-            if !hinweisGesehen && bearbeiten == nil {
+            if seite == .fertig {
+                FertigSeite(name: fertigName, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, liefSchon: liefSchon) { schliessen() }
+            } else if !hinweisGesehen && bearbeiten == nil {
                 VPNDatenHinweisSeite { hinweisGesehen = true }
             } else {
                 HTSeite(feld: feld.map { Self.kennung($0) }) {
@@ -86,20 +94,35 @@ struct EinrichtenAnsicht: View {
             .ignoresSafeArea()
         }
         .fileImporter(isPresented: $dateiOffen, allowedContentTypes: [.data, .plainText]) { wgDatei($0) }
-        .onChange(of: feld) { alt, _ in if alt == .gruppe { gruppeAufraeumen() } }
+        .onChange(of: feld) { alt, neu in
+            if alt == .gruppe { gruppeAufraeumen() }
+            // Kurz in Safari nachgesehen und zurück: Ein verdecktes Feld leerte iOS beim ersten Buchstaben. Darum geht es wieder auf.
+            if let neu, klartext.weiterschreiben(neu, leer: wert(neu).isEmpty) { Task { feld = neu } }
+        }
         // Kommt, bevor iOS das Bild für die App-Übersicht macht.
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in aufgedeckt = [] }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            if let f = feld, klartext.offen.contains(f) { feld = nil }
+            klartext.verlassen()
+        }
     }
 
     /// Woran die Seite das Feld wiederfindet, wenn die Tastatur kommt.
     static func kennung(_ f: Feld) -> String { "feld-\(f)" }
+
+    private func wert(_ f: Feld) -> String {
+        switch f {
+        case .kennwort: return eingabe.kennwort
+        case .geheimnis: return eingabe.geheimnis
+        case .adresse, .konto, .gruppe, .name, .wgName: return ""
+        }
+    }
 
     // MARK: Fortschritt
 
     /// Fertige Schritte und Zahl der Schritte dieses Wegs. nil auf der Frage: Da ist der Weg noch offen.
     static func stand(_ seite: Seite, bearbeiten: Bool) -> (fertig: Int, von: Int)? {
         switch seite {
-        case .frage: return nil
+        case .frage, .fertig: return nil
         case .anleitung: return (0, 4)
         case .adresse: return bearbeiten ? (0, 3) : (1, 4)
         case .zugang: return bearbeiten ? (1, 3) : (2, 4)
@@ -129,7 +152,7 @@ struct EinrichtenAnsicht: View {
 
     private var vorige: Seite? {
         switch seite {
-        case .frage: return nil
+        case .frage, .fertig: return nil
         case .anleitung: return .frage
         case .adresse: return bearbeiten == nil ? .anleitung : nil
         case .zugang: return .adresse
@@ -141,7 +164,7 @@ struct EinrichtenAnsicht: View {
 
     private func wechseln(_ ziel: Seite) {
         feld = nil
-        aufgedeckt = []
+        klartext = Klartext()
         withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.4)) { seite = ziel }
     }
 
@@ -169,6 +192,7 @@ struct EinrichtenAnsicht: View {
                 case .name: nameSchritt
                 case .einlesen: einlesen
                 case .gelesen: gelesen
+                case .fertig: EmptyView()
                 }
             }
             if let home = bearbeiten {
@@ -192,6 +216,7 @@ struct EinrichtenAnsicht: View {
         case .name: return T("setup.q.name")
         case .einlesen: return T("setup.wg.title")
         case .gelesen: return T(bearbeiten == nil ? "setup.wg.found" : "homes.edit.title")
+        case .fertig: return ""
         }
     }
 
@@ -374,8 +399,9 @@ struct EinrichtenAnsicht: View {
 
     /// Kennwort oder Schlüssel, mit einem Auge zum Nachlesen: Ein langer Schlüssel lässt sich sonst nicht prüfen.
     private func geheimeZeile(_ f: Feld, _ name: String, unter: String? = nil, _ text: Binding<String>, _ weiter: @escaping () -> Void) -> some View {
-        let offen = aufgedeckt.contains(f)
-        return EingabeZeile(name: name, aktiv: feld == f, eng: engeZeilen, anteil: anteil, unter: unter,
+        let offen = klartext.offen.contains(f)
+        // 320 breit mit Tastatur: Der Name braucht dort schon zwei Zeilen, der zweite Name wartet, bis sie zu ist.
+        return EingabeZeile(name: name, aktiv: feld == f, eng: engeZeilen, anteil: anteil, unter: engeZeilen && platz.schmal ? nil : unter,
                             auge: AugeKnopf(offen: offen, name: name) { aufdecken(f) }) {
             Group {
                 if offen {
@@ -385,10 +411,11 @@ struct EinrichtenAnsicht: View {
                         .fontDesign(.monospaced)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .background { OhneErsetzung(aktiv: feld == f) }
                 } else {
                     // Kleinere Punkte: Auch ein Schlüssel mit 16 Zeichen passt ohne „…“ in die Zeile.
                     SecureField("", text: text)
-                        .font(.system(size: gross ? (platz.klein ? 25 : 28) : 13, weight: .medium))
+                        .font(.system(size: gross ? (platz.klein ? 25 : 28) : (platz.schmal ? 11 : 13), weight: .medium))
                 }
             }
             .submitLabel(.next)
@@ -401,12 +428,12 @@ struct EinrichtenAnsicht: View {
 
     private func aufdecken(_ f: Feld) {
         let schreibt = feld == f
-        if aufgedeckt.contains(f) {
-            aufgedeckt.remove(f)
+        if klartext.offen.contains(f) {
+            klartext.verdecken(f)
             // Ein verdecktes Feld leert iOS beim Weiterschreiben. Darum geht die Tastatur zu, statt dass der nächste Buchstabe alles löscht.
             if schreibt { feld = nil }
         } else {
-            aufgedeckt.insert(f)
+            klartext.aufdecken(f)
             if schreibt { Task { feld = f } }
         }
     }
@@ -577,7 +604,7 @@ struct EinrichtenAnsicht: View {
     private var fehlerImSchritt: [EingabeFehler] {
         let alle = eingabe.fehler()
         switch seite {
-        case .frage, .anleitung, .einlesen, .gelesen: return []
+        case .frage, .anleitung, .einlesen, .gelesen, .fertig: return []
         case .adresse: return alle.filter { $0 == .adresseFehlt || $0 == .adresseUngueltig }
         case .zugang: return alle.filter { $0 == .kontoFehlt || $0 == .kennwortFehlt || $0 == .geheimnisFehlt }
         case .name: return alle
@@ -590,7 +617,13 @@ struct EinrichtenAnsicht: View {
     private var tippt: Bool { feld != nil }
 
     @ViewBuilder private var fuss: some View {
-        if seite != .frage {
+        if seite == .frage {
+            if bearbeiten == nil {
+                HeimErinnerungKnopf()
+                    .padding(.horizontal, HTStyle.Mass.rand)
+                    .padding(.bottom, platz.klein ? 8 : 20)
+            }
+        } else {
             VStack(spacing: 0) {
                 switch seite {
                 case .einlesen:
@@ -610,7 +643,9 @@ struct EinrichtenAnsicht: View {
                 case .anleitung:
                     Button(T("setup.enter"), action: weiter)
                         .buttonStyle(HTHauptKnopf())
-                case .frage, .adresse, .zugang, .name:
+                case .frage, .fertig:
+                    EmptyView()
+                case .adresse, .zugang, .name:
                     Button(seite == .name ? T(bearbeiten == nil ? "setup.finish" : "homes.edit.save") : T("common.next"), action: weiter)
                         .buttonStyle(HTHauptKnopf(aktiv: !speichert))
                         .disabled(speichert)
@@ -651,9 +686,23 @@ struct EinrichtenAnsicht: View {
             if bearbeiten == nil, eingabe.name.isEmpty { eingabe.name = Self.namensVorschlag(eingabe.art) }
             wechseln(.name)
         case .name: Task { await fertig() }
-        case .frage, .einlesen, .gelesen: break
+        case .frage, .einlesen, .gelesen, .fertig: break
         }
     }
+
+    /// Hat iOS das neue Zuhause angenommen, probiert Homevia es gleich aus: Ein Tippfehler im Zugang zeigt sich jetzt und nicht erst im Café. Hat
+    /// jemand „Nicht erlauben“ getippt, gibt es nichts zu zeigen, das Blatt schließt wie bisher. Läuft schon ein Tunnel, bleibt er, wie er ist.
+    private func abschliessen(_ home: HomeTunnel, angenommen: Bool, lief: Bool) async {
+        HeimErinnerung.loeschen()
+        guard angenommen else { return await fertigGebaut() }
+        liefSchon = lief
+        fertigName = home.name
+        wechseln(.fertig)
+        // Eigener Vorgang: Er läuft weiter, wenn jemand gleich auf „Fertig“ tippt.
+        if !lief { Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) } }
+    }
+
+    private var tunnelLaeuft: Bool { tunnel.zustand != .aus && tunnel.zustand != .nichtEingerichtet }
 
     /// Die Röhre erreicht das Haus, dann schließt das Blatt.
     private func fertigGebaut() async {
@@ -684,14 +733,14 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen`, `-demoTastatur YES`, `-demoSichtbar YES`.
+    /// Nur für Belegbilder: `-seedDemo YES -demoSchritt anleitung | 1 | 2 | 3 | server | wg | gelesen | fertig`, `-demoTastatur YES`, `-demoSichtbar YES`.
     private func demoSeite(_ schritt: String) {
         let name = T("demo.home1")
         if ["1", "2", "3"].contains(schritt) {
             eingabe = EinrichtungsEingabe(name: schritt == "3" ? name : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
                                           kennwort: "Beispiel27", gruppe: "", geheimnis: "Beispiel27Muster")
         }
-        if UserDefaults.standard.bool(forKey: "demoSichtbar") { aufgedeckt = [.kennwort, .geheimnis] }
+        if UserDefaults.standard.bool(forKey: "demoSichtbar") { [Feld.kennwort, .geheimnis].forEach { klartext.aufdecken($0) } }
         switch schritt {
         case "anleitung": seite = .anleitung
         case "haken":
@@ -710,6 +759,9 @@ struct EinrichtenAnsicht: View {
             wgKonfig = try? WireGuardKonfig.lesen(text).get()
             wgName = name
             seite = .gelesen
+        case "fertig":
+            fertigName = name
+            seite = .fertig
         default: break
         }
         guard UserDefaults.standard.bool(forKey: "demoTastatur") else { return }
@@ -746,11 +798,11 @@ struct EinrichtenAnsicht: View {
         speichert = true
         defer { speichert = false }
         do {
-            let home = try daten.anlegen(eingabe)
+            let lief = tunnelLaeuft, home = try daten.anlegen(eingabe)
             // iOS fragt jetzt „VPN-Konfiguration hinzufügen?“. Lehnt der Nutzer ab, bleibt das Zuhause gespeichert;
             // „Nach Hause tunneln“ fragt beim nächsten Mal erneut.
-            _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            await fertigGebaut()
+            let angenommen = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+            await abschliessen(home, angenommen: angenommen, lief: lief)
         } catch {
             speicherFehler = T("setup.error.keychain")
         }
@@ -762,12 +814,43 @@ struct EinrichtenAnsicht: View {
         speichert = true
         defer { speichert = false }
         do {
-            let home = try daten.anlegenWireGuard(name: name, konfig: konfig)
-            _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            await fertigGebaut()
+            let lief = tunnelLaeuft, home = try daten.anlegenWireGuard(name: name, konfig: konfig)
+            let angenommen = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+            await abschliessen(home, angenommen: angenommen, lief: lief)
         } catch {
             speicherFehler = T("setup.error.keychain")
         }
+    }
+}
+
+/// Welche geheimen Felder gerade im Klartext stehen. Verlässt man die App, sind alle zu; das zuletzt offene geht beim Weiterschreiben wieder auf.
+struct Klartext<Feld: Hashable> {
+    private(set) var offen: Set<Feld> = []
+    private(set) var gemerkt: Set<Feld> = []
+
+    mutating func aufdecken(_ f: Feld) {
+        offen.insert(f)
+        gemerkt.remove(f)
+    }
+
+    /// Von Hand verdeckt bleibt verdeckt.
+    mutating func verdecken(_ f: Feld) {
+        offen.remove(f)
+        gemerkt.remove(f)
+    }
+
+    mutating func verlassen() {
+        gemerkt.formUnion(offen)
+        offen = []
+    }
+
+    /// Wahr, wenn das Feld dafür wieder aufgegangen ist.
+    mutating func weiterschreiben(_ f: Feld, leer: Bool) -> Bool {
+        guard gemerkt.contains(f) else { return false }
+        gemerkt.remove(f)
+        guard !leer else { return false }
+        offen.insert(f)
+        return true
     }
 }
 

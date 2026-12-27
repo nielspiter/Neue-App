@@ -481,7 +481,7 @@
 "profile.killswitch.needsauto" = "Pauzeert het internet alleen met automatische beveiliging";
 "profile.killswitch.paused" = "Houdt niets tegen zolang de automatische beveiliging gepauzeerd is";
 "profile.killswitch.missing" = "Nog niet ingesteld in iOS, houdt nog niets tegen";
-"profile.auto.paused" = "Nu gepauzeerd: er start geen tunnel vanzelf en niets houdt het internet tegen.";
+"profile.auto.paused" = "Gepauzeerd. Er start nu geen tunnel vanzelf.";
 "profile.auto.missing" = "Nog niet ingesteld in iOS: start nog geen tunnel.";
 "profile.auto.rests" = "Rust nu, zodat je je op de wifi kunt aanmelden.";
 "profile.auto.homeonly" = "Je tunnel bereikt alleen je thuisnetwerk. Internet blijft direct.";
@@ -492,3 +492,13 @@
 "setup.secret.name" = "Geheime sleutel";
 "setup.reveal" = "%@ tonen";
 "setup.hide" = "%@ verbergen";
+"check.advice.building" = "De tunnel wordt nu opgebouwd.";
+"common.done" = "Klaar";
+"setup.done.on" = "Je thuis is verbonden.";
+"setup.done.ready" = "Je thuis is ingesteld.";
+"setup.done.trying" = "Homevia maakt nu voor het eerst verbinding …";
+"setup.done.notyet" = "De eerste verbinding is nog niet gelukt. Onder ‘Onderweg’ zie je wat er aan de hand is.";
+"setup.remind" = "Herinner me er thuis aan";
+"setup.remind.on" = "Herinnering: %@";
+"setup.remind.off" = "Herinnering verwijderen";
+"setup.remind.notif" = "Ben je thuis? Homevia is in ongeveer 3 minuten ingesteld.";

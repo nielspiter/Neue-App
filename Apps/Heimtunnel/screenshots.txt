@@ -20,6 +20,8 @@ light
 1m-kein-netz -seedDemo YES -plus YES -demoZustand keinnetz
 1n-pause -seedDemo YES -plus YES -demoZustand pause
 2-wlan-pruefung -seedDemo YES -plus YES -startTab check
+2b-wlan-pruefung-gescheitert -seedDemo YES -plus YES -startTab check -demoZustand fehler
+2c-wlan-pruefung-verbindet -seedDemo YES -plus YES -startTab check -demoZustand verbindet
 3-zuhause -seedDemo YES -plus YES -startTab homes
 3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
 4-aufklaerung -seedDemo YES -showSetup YES
@@ -36,6 +38,9 @@ light
 4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
 4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES
 4h-eigener-server -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt server
+4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
+4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet
+4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
 5-tagebuch -seedDemo YES -plus YES -startTab diary
 5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
 5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
@@ -68,6 +73,8 @@ light
 10r-ich-pause-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10s-was-steht-zuhause-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10t-lange-namen-groesste-schrift -seedDemo YES -plus YES -demoLang YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10u-zuhause-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10v-erstes-licht-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -94,3 +101,8 @@ dark
 8k-zugang-sichtbar-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
 8l-verbindet-dunkel -seedDemo YES -plus YES -demoZustand verbindet
 8m-bescheid-dunkel -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
+8n-zuhause-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
+8o-zuhause-dunkel -seedDemo YES -plus YES -startTab homes
+8p-erstes-licht-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
+8q-ich-pause-dunkel -seedDemo YES -plus YES -startTab profile -demoZustand pause
+8r-notbremse-ausgesetzt-dunkel -seedDemo YES -plus YES -demoZustand ausgesetzt

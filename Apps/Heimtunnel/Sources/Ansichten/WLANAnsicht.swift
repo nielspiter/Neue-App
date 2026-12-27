@@ -196,9 +196,30 @@ struct WLANAnsicht: View {
         return key == "check.advice.tunnelNow" ? "check.advice.bank" : key
     }
 
+    /// Der Rat, wie er dasteht. Nennt er einen Knopf, dann mit dem Wort, das unten wirklich steht: Nach einem Fehlversuch heißt er anders, und
+    /// solange der Tunnel entsteht, gibt es nichts zu tippen.
+    static func rat(_ befund: WLANBefund, zustand: TunnelZustand, unterbrochen: Bool = false, fehler: Bool = false, hatZuhause: Bool = true,
+                    startetVonSelbst: Bool = false) -> String {
+        let key = ratKey(befund, startetVonSelbst: startetVonSelbst), text = T(key), nenntKnopf = text.contains(T("start.button.on"))
+        if zustand == .verbunden, nenntKnopf || key == "check.advice.bank" { return T("check.val.on").grossAmAnfang + "." }
+        guard nenntKnopf else { return text }
+        guard hatZuhause else { return T("check.advice.setup") }
+        switch zustand {
+        case .trennt: return T("start.state.disconnecting")
+        case .verbindet where !unterbrochen: return T("check.advice.building")
+        case .verbindet, .verbunden, .aus, .nichtEingerichtet: return mitKnopf(text, zustand: zustand, fehler: fehler)
+        }
+    }
+
+    /// Setzt für „Nach Hause tunneln“ das Wort ein, das der Knopf gerade trägt.
+    static func mitKnopf(_ text: String, zustand: TunnelZustand, fehler: Bool) -> String {
+        let wort = zustand == .verbindet ? "start.button.reconnect" : TunnelWippe.startKey(fehler: fehler)
+        return text.replacingOccurrences(of: T("start.button.on"), with: T(wort))
+    }
+
     private func urteil(_ befund: WLANBefund) -> some View {
-        let key = Self.ratKey(befund, startetVonSelbst: startetVonSelbst), steht = tunnel.zustand == .verbunden && (key == "check.advice.bank" || key == "check.advice.tunnel")
-        return Text((steht ? T("check.val.on").grossAmAnfang + "." : T(key)).fest)
+        Text(Self.rat(befund, zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehler: tunnel.fehlerKey != nil,
+                      hatZuhause: daten.aktivesZuhause != nil, startetVonSelbst: startetVonSelbst).fest)
             .ht(.satz, HTStyle.Farbe.text)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,7 +240,7 @@ struct WLANAnsicht: View {
                 schrittText(T("check.portal.step2"), T("check.portal.step2.text"))
             }
             SchrittHalt(stand: .offen, nummer: 3, letzter: true) {
-                schrittText(T("check.portal.step3"), T("check.portal.step3.text"))
+                schrittText(T("check.portal.step3"), Self.mitKnopf(T("check.portal.step3.text"), zustand: .aus, fehler: tunnel.fehlerKey != nil))
             }
         }
     }
