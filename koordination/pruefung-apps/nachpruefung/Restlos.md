@@ -138,3 +138,21 @@ S6 Grundvorrat gegen Zustand/Gewürz (Models.swift:864-868): Grundvorrat pepper 
 S7 TabShell durch iOS-TabView ersetzt (RootView.swift:28-43): shell .classic wirkungslos, Haptik weg; VARIANTEN.md:58 (floating · tinted · outlined · rounded) passt nicht mehr → an Steuerung melden.
 S8 Ergebnis: Überschriften „Alles da“/„Fehlt noch“ fehlen (FridgeResultView.swift:201-202) → kleine Zwischenzeile vor der ersten Karte mit Fehlendem.
 Reste: Timer fertig in Rot (RecipeDetailView.swift:356) → nicht Rot; „Hat Zeit“-Kapsel schneidet lange Namen (Kitchen.swift:332); D21 Schließen als X oben rechts; Q9 echtes Antippen des NavigationLink ungetestet.
+
+# Restlos Design-Nachprüfung Lauf 6 (frischer Prüfer, Bilder 5d4149930 aus Stand c7b0da5a5, Aussehen „Küchentisch“)
+Noten vorher (Lauf 4): 6,5 · 5,5 · 5 · 7,5 · 6 → nachher: leicht/modern 7,5 · menschlich 7,5 · eigenständig 7 · Klarheit 8 · Handwerk 6,5.
+E1 Bezahlseite größte Schrift: Titel 4 Zeilen, Untertitel abgeschnitten, Tarife/Preise nicht sichtbar, × übergroß ohne Kreis (Kern PaywallView; App-Texte kürzer?).
+E2 Fragebogen, Zustimmung, Bezahlseite, Profil reines Weiß + SF statt Creme + Serifen (Kern; über Theme/AppConfig prüfen, was geht).
+E3 Fragebogen-Auswahl: nackte Symbole, „Vegan“ verwaist, 53 % leer, keine Weiter-Taste/Auswahlzustand (Kern / VARIANTEN „tiles“).
+E4 Start (hell/dunkel): Hinweis „Die Tage sind Schätzungen …“ (y≈885) unter der Menüleiste unlesbar; Inhalt läuft unter die Haupttaste → Hinweis unter „Hat Zeit“ oder ⓘ, Inhalt endet über der Taste.
+E5 Gerettet: „≈ 6 € nicht weggeworfen · Schätzu…“ abgeschnitten; Glas fast leer (rosa Klecks) → zweizeilig oder ⓘ; Glas mit n von 30 Figuren sichtbar füllen.
+E6 Einkaufsliste: Abhak-Kreise System-Blau, Titel ohne Serifen, Teilen schwebt über Titel, „Beispieldaten“ lose, 55 % leer → Kreise braun/grün, Serifen-Titel, Teilen in Titelzeile, Vorschläge „Fehlt für …“.
+E7 Rezept: Karte „5 Schritte“ von „Jetzt kochen“ halb verdeckt, drei Ebenen → Menüleiste auf Unterseite aus, Inhalt endet mit Abstand über der Taste.
+E8 Ergebnis: Titel brechen hässlich („Zucchini-Feta-/Omelett“, „Ofentomaten mit/Feta“); „Fehlt: Sojasauce“ hellblau = vierte Farbe; Pille „KI-Schätzung“ 12 pt grau ~3:1 → Titel kleiner/Bild schmaler, Kontrast ≥ 4,5:1. (Farbe „fehlt“: Entwurfswahl sagt Blau #2F5FA8 – Ton prüfen, kräftiger statt hellblau, oder Bernstein; eine Farbe je Bedeutung beibehalten.)
+E9 Plan/Start leer: Regallinie läuft durch das Kamerasymbol (wirkt durchgestrichen), 2-plan y 460–760 leer → Linie unter Symbol, Fläche mit Silhouetten füllen.
+E10 Profil: Symbole uneinheitlich, Trennlinien springen, Titel ohne Serifen (Kern CoreSettingsView; App-Teil prüfen).
+E11 „Hat Zeit“-Reihe und Abzeichen schneiden mitten im Wort am rechten Rand an; Datum unter der Menüleiste → Anschnitt nur Bild/Rand, Inhalt über der Leiste enden.
+E12 Rezepte: „Rettet“ nur auf Karte 1, Gekochtes gleichrangig, „Beispieldaten“ lose → Rettet-Chip auf jeder Karte, Abschnitt „Schon gekocht“ gedimmt.
+E13 Gerettet-Wochenbalken: gleich hoch, blass, heute nur Strich → Zahlen, proportionale Höhe, heute hervorheben.
+E14 Vorrat bearbeiten: 120 px leer unter Blatt, kein Lebensmittel-Bild, Datum ohne „Heute“ → Detent, Bild + Name oben, „Heute (27.12.)“, +1/+3 Tage.
+E15 Bezahlseite: Schablone, Monatstarif ohne Rahmen, Links je 55 px (Kern; App-Untertitel mit persönlichem Bezug möglich?).
