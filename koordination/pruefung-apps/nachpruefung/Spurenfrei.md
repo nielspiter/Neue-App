@@ -46,3 +46,13 @@ G8 Löschen in Produkte: Kontextmenü löscht alle Prüfungen ohne Rückfrage (S
 G9 Alte, vor 936d8bfa5 berichtigte Prüfungen: beim Laden, wenn berichtigt und Urteil „nichts gefunden“, auf „unklar“ setzen (Umstellung).
 G10 ShieldView.swift:204 „Erneut prüfen“-Symbol bernstein auch bei schwerer Allergie → Ton wie D6.
 Tests fehlen: eigene Einträge Komposita/Mehrzahl, Ausnahme mitten im Wort, Sammel-Erinnerung Folgetag, Inhalt Lösch-Text.
+
+# Spurenfrei Design-Nachprüfung Lauf 2 (frischer Prüfer, Bilder b6c37b099 aus Stand af5bca713)
+Noten vorher (Lauf 1): 6 · 5 · 6 · 7 · 5 → nachher: leicht/modern 7 · menschlich 7 · eigenständig 8 · Klarheit 7 · Handwerk 6.
+D12 Prüfbericht: Markier-Balken umfassen Leerzeichen/Komma und kleben am Folgewort (LabelMarks.swift:39/55, CheckReport.swift:128-135). MarkedWord um tail ergänzen, Balken nur ums Wort (+3 pt Innenabstand, Ecke 3 pt), tail unmarkiert. Abnahme: ≥4 px Weiß zwischen Balken und Folgewort, kein Komma im Balken.
+D13 Begrüßung: welcome_label.py:10 Creme #FBF7F4 → #F6F7F9 (Palette.surface), „ZUTATEN“ → „Zutaten“ oder weg; Bild neu erzeugen. Abnahme: kein Warmstich, keine Großbuchstaben-Wörter.
+D14 Begründungen: Maschinensprache („„erdnuss““, Doppelklammern). reason.contains = „%3$@ zählt zu %2$@“, reason.traces = „Spuren von %@ angegeben“ (EN „… counts as …“, „May contain traces of …“, alle 8 Sprachen); Models.swift:302/:322 Anzeigenamen statt match.term; Prozentklammer weg. Abnahme: „Haselnüsse zählt zu Schalenfrüchte (Nüsse)“.
+D15 Prüfen-Start: 9 Gruppen → ≤ 6; Leistentitel „Prüfen“ weg (ShieldView.swift:47-48, .toolbar(.hidden…) + 16 pt oben); Gratis-Zähler in den Sucher unter den Untertitel (Footnote, readableSecondary); Erneut-prüfen-Symbol ShieldView.swift:209 in Palette.ink (Farbe heißt nur Urteil); emergencyLine vor quietLines. Abnahme: keine angeschnittene Zeile y 790–812, kein Erdton.
+D16 Schutzplan Kontrast: ShieldPlanView.swift:65/:93 .secondary → Color.readableSecondary (≥4,5:1).
+Zusätzlich (Klarheit 3-ergebnis): Begründungen fallen unter die Fertig-Leiste; Karte „Gleiche Allergene wie bei deiner Prüfung am <heute>“ bei gleichem Tag leer wirkend → nur zeigen, wenn die frühere Prüfung an einem anderen Tag war, und unter die Begründungen. 3-ergebnis-zutaten: Leiste ohne Hintergrund, gescrollter Text scheint unter Uhr durch → Leiste mit Hintergrund (.toolbarBackground(.visible)).
+D17 liegt im Kern: Zustimmung (Symbole im Kreis), Profil-Grund #F3F2F7, Bezahlseite Erinnerungszeile unter fester Leiste, größte Schrift X/„Günstiger“, Onboarding-Preisfuß 3,19:1 und fehlender Knopf auf Stärke-Seite.
