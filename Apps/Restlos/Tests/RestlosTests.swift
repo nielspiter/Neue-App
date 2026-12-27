@@ -3046,7 +3046,8 @@ final class RestlosTests: XCTestCase {
             ("Backfisch", "eggs"), ("Bandnudeln", "eggs"), ("Tagliatelle", "eggs"), ("Pappardelle", "eggs"), ("Fettuccine", "eggs"),
             ("Kartoffelpuffer", "eggs"), ("Reibekuchen", "eggs"), ("Kaiserschmarrn", "eggs"), ("Crêpes", "eggs"),
             ("Frikadellen", "gluten"), ("Schnitzel", "gluten"), ("Chicken Nuggets", "gluten"), ("Backfisch", "gluten"), ("Quiche", "gluten"),
-            ("Bratwurst", "gluten"), ("Leberkäse", "gluten"), ("Lasagne", "lactose"), ("Pizza", "lactose"), ("Quiche", "lactose"),
+            // Lauf 11 (AA4): („Bratwurst“, „gluten“) gestrichen, Bratwurst gilt nicht mehr als Gluten (testLauf11AA4…).
+            ("Leberkäse", "gluten"), ("Lasagne", "lactose"), ("Pizza", "lactose"), ("Quiche", "lactose"),
             ("Flammkuchen", "lactose"), ("Nudelauflauf", "lactose"), ("Grießbrei", "lactose"), ("Reste vom Auflauf", "lactose"),
             ("Dinkelgrießbrei", "lactose"), ("Reisauflauf", "lactose")
         ]
@@ -3170,13 +3171,15 @@ final class RestlosTests: XCTestCase {
     /// Lauf 10 (X7): Bloßes „Paprika“ (auch „2 Paprika“) ist auf Deutsch das Gemüse: Paprikapulver im Grundvorrat streicht es
     /// nicht. Mit Menge, „edelsüß“ oder „gemahlen“ ist es das Gewürz.
     func testLauf10X7PaprikaVegetableNotSpice() {
+        // Lauf 11 (AA7): („Paprika“, „Paprika“) von „struck“ nach „kept“ verschoben: bloßes „Paprika“ ist das Gemüse,
+        // auch wenn der Grundvorrat genauso heißt.
         let kept: [(String, String)] = [("Paprika", "Paprikapulver"), ("2 Paprika", "Paprikapulver"), ("Paprika", "Paprika edelsüß"),
-                                        ("2 Paprika", "Paprika edelsüß")]
+                                        ("2 Paprika", "Paprika edelsüß"), ("Paprika", "Paprika")]
         for (missing, staple) in kept {
             XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: "de"), [missing], "\(missing) / \(staple)")
         }
         let struck: [(String, String)] = [("1 TL Paprika", "Paprikapulver"), ("Paprika edelsüß", "Paprikapulver"), ("Paprikapulver", "Paprika"),
-                                          ("Paprika", "Paprika"), ("Paprika gemahlen", "Paprikapulver"), ("2 EL Paprika", "Paprika edelsüß")]
+                                          ("Paprika gemahlen", "Paprikapulver"), ("2 EL Paprika", "Paprika edelsüß")]
         for (missing, staple) in struck {
             XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: "de"), [], "\(missing) / \(staple)")
         }
@@ -3252,6 +3255,244 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(KitchenTabs.symbols, ["refrigerator", "book", "cart", "leaf"])
         XCTAssertFalse(KitchenTabs.symbols.contains { $0.hasSuffix(".fill") })
         XCTAssertNotEqual(T("saved.open.title"), "saved.open.title")
+    }
+
+    // MARK: - Prüfrunde 27.12., Lauf 11 (Funktion)
+
+    /// AA1: Fleisch ohne eigenes Suchwort (Kasseler, Geschnetzeltes, Sucuk, Wiener, Kebab, Tatar …), auch im Schritt;
+    /// Fehlfreunde bleiben frei (Palatschinken, Wiener Melange, Tatarsoße, Gemüsekebab, Käseaufschnitt).
+    func testLauf11AA1MeatWithoutKeyword() {
+        let meat: [String] = ["Kasseler", "Kasselerbraten", "Geschnetzeltes", "Putengeschnetzeltes", "Sucuk", "Cabanossi", "Eisbein", "Haxe",
+                              "Schweinshaxe", "Wiener", "2 Wiener", "Wiener Würstchen", "Sauerbraten", "Krustenbraten", "Kebab", "Döner Kebab",
+                              "Aufschnitt", "Vitello tonnato", "Tatar", "Rindertatar", "Grieben"]
+        for name in meat {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: "de").isEmpty, name)
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        let steps: [String] = ["Das Kasseler in Scheiben schneiden.", "Das Geschnetzelte anbraten.", "Die Wiener erhitzen.",
+                               "Den Kebab in Streifen schneiden."]
+        for step in steps {
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: ["Reis"], steps: [step]), diet: "vegetarian", language: "de").isEmpty, step)
+        }
+        let free: [String] = ["Palatschinken", "Wiener Melange", "Wiener Kaffee", "Tatarsoße", "Sauce Tartare", "Tomatentatar", "Gemüsekebab",
+                              "Tofu-Kebab", "veganer Kebab", "Pilzgeschnetzeltes", "Gemüsegeschnetzeltes", "Sojageschnetzeltes",
+                              "veganer Aufschnitt", "Käseaufschnitt"]
+        for name in free {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegetarian", language: "de").isEmpty, name)
+        }
+    }
+
+    /// AA1: Fehlt `animal_products` (veröffentlichter Proxy, alte Rezepte) und ist eine Ernährung gewählt, steht wie bei den
+    /// Allergien „Ernährungs-Prüfung eingeschränkt – bitte selbst prüfen“; auf der Ergebnis-Seite, in den Rezept-Hinweisen
+    /// und auf dem Start. Gemeldet (auch leer) oder ohne Ernährung: kein Hinweis.
+    func testLauf11AA1DietLimitedNote() throws {
+        let missing = try decodeIdea(#"{"title":"Reis","uses":["Reis","Erbsen"],"allergens":[]}"#)
+        XCTAssertTrue(missing.animalProductsMissing)
+        XCTAssertTrue(DietCheck.isLimited([missing], diet: "vegan"))
+        XCTAssertTrue(DietCheck.isLimited([missing], diet: "vegetarian"))
+        XCTAssertFalse(DietCheck.isLimited([missing], diet: nil))
+        let reported = try decodeIdea(#"{"title":"Reis","uses":["Reis"],"animal_products":[],"allergens":[]}"#)
+        XCTAssertFalse(reported.animalProductsMissing)
+        XCTAssertFalse(DietCheck.isLimited([reported], diet: "vegan"))
+        XCTAssertFalse(idea(uses: ["Reis"]).animalProductsMissing)
+        XCTAssertTrue(try decodeIdea(#"{"title":"A","animal_products":null}"#).animalProductsMissing)
+        // Bleibt nach dem Speichern erhalten; Gemeldetes auch.
+        XCTAssertEqual(SavedRecipe(idea: missing, photo: nil).idea?.animalProductsMissing, true)
+        XCTAssertEqual(SavedRecipe(idea: reported, photo: nil).idea?.animalProductsMissing, false)
+        XCTAssertEqual(SavedRecipe(idea: idea(uses: ["Ei"], animal: ["Ei"]), photo: nil).idea?.animalProducts, ["Ei"])
+        // Texte: acht Sprachen „nur mit Suchwörtern“, sonst „keine Suchwörter“.
+        XCTAssertEqual(DietCheck.limitedNote(language: "de"), T("result.diet.unreported"))
+        XCTAssertEqual(DietCheck.limitedNote(language: "sv"), T("result.diet.limited"))
+        XCTAssertNotEqual(T("result.diet.unreported"), T("result.diet.limited"))
+        XCTAssertNotEqual(T("result.diet.unreported"), T("result.allergy.unreported"))
+        for code in FoodLexicon.supported {
+            XCTAssertTrue(RecipeSafety.warnings(for: missing, diet: "vegan", allergies: [], language: code)
+                            .contains(DietCheck.limitedNote(language: code)), code)
+        }
+        XCTAssertTrue(RecipeSafety.warnings(for: missing, diet: nil, allergies: [], language: "de").isEmpty)
+        XCTAssertTrue(RecipeSafety.warnings(for: reported, diet: "vegan", allergies: [], language: "de").isEmpty)
+        // Ergebnis-Seite: Hinweis an derselben Stelle wie der Allergie-Hinweis; das Rezept bleibt sichtbar.
+        let answer = FridgeAnalysis(isFoodScene: true, ingredients: [], recipes: [missing], tip: "")
+        let plan = ResultPlan(answer, diet: "vegan", allergies: [], language: "de")
+        XCTAssertEqual(plan.shown, [missing])
+        XCTAssertEqual(plan.dietNote, T("result.diet.unreported"))
+        XCTAssertNil(plan.limitedNote)
+        XCTAssertNil(ResultPlan(answer, diet: nil, allergies: [], language: "de").dietNote)
+        let checked = FridgeAnalysis(isFoodScene: true, ingredients: [], recipes: [reported], tip: "")
+        XCTAssertNil(ResultPlan(checked, diet: "vegan", allergies: [], language: "de").dietNote)
+        // Start: Hinweis auf der Zeile der Empfehlung.
+        let saved = SavedRecipe(idea: missing, photo: nil, language: "de")
+        XCTAssertEqual(HomeRecommendation.note(saved, diet: "vegan", allergies: []), T("result.diet.unreported"))
+        XCTAssertNil(HomeRecommendation.note(saved, diet: nil, allergies: []))
+        // Alle acht Sprachen haben beide Texte.
+        for language in FoodLexicon.supported {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            for key in ["result.diet.unreported", "result.diet.limited"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, "\(language): \(key)")
+            }
+        }
+    }
+
+    /// X6-Rest: „Das Gehackte“ als Hauptwort ist Fleisch; „gehackte Tomaten“, „gehackte Petersilie“ nicht.
+    func testLauf11X6GehackteAsNoun() {
+        let meat: RecipeIdea = idea(uses: ["Reis"], steps: ["Das Gehackte krümelig anbraten."])
+        XCTAssertFalse(DietCheck.conflicts(in: meat, diet: "vegetarian", language: "de").isEmpty)
+        let free: [String] = ["Gehackte Tomaten dazugeben.", "Die gehackte Petersilie unterheben.", "Das gehackte Basilikum darüberstreuen.",
+                              "Gehackte Walnüsse rösten.", "Die Zwiebeln gehackt dazugeben."]
+        for step in free {
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: ["Reis"], steps: [step]), diet: "vegetarian", language: "de").isEmpty, step)
+        }
+    }
+
+    /// AA2: Gluten in Gebäck und Teigwaren ohne eigenes Suchwort (Stollen, Plätzchen, Börek, Gyoza, Panade, Soßenbinder …).
+    /// Fehlalarme in der eigenen Sprache gesenkt: „Berliner Luft“, „Tortenguss“, „Beeren“ (früher „beer“ + „en“), „Donuts“ bei Nüssen.
+    func testLauf11AA2GlutenWithoutKeyword() {
+        let gluten: [String] = ["Stollen", "Christstollen", "Stollenreste", "Spekulatius", "Plätzchen", "Hefezopf", "Berliner", "Krapfen", "Donut",
+                                "Windbeutel", "Brownies", "Torte", "Sahnetorte", "Tortenboden", "Tarte", "Apfeltarte", "Crumble", "Streusel",
+                                "Apfelstrudel", "Börek", "Lahmacun", "Pide", "Simit", "Yufka", "Gyoza", "Frühlingsrollen", "Samosa", "Empanadas",
+                                "Pierogi", "Taboulé", "Tempura", "Panade", "Soßenbinder", "Saucenbinder", "Cantuccini", "Cannelloni", "Arme Ritter"]
+        for name in gluten {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+        let free: [String] = ["Berliner Luft", "glutenfreier Stollen", "glutenfreie Brownies", "Tortenguss", "Quinoa-Taboulé", "Beeren",
+                              "Beeren (gemischt)"]
+        for name in free {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de").isEmpty, name)
+        }
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Beerenmüsli"]), allergies: ["gluten"], language: "de"), ["gluten"])
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Donuts"]), allergies: ["nuts"], language: "de").isEmpty)
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Erdnussdonut"]), allergies: ["nuts"], language: "de"), ["nuts"])
+    }
+
+    /// AA3: Milch und Ei in Gerichten und Fertigem ohne eigenes Suchwort (weiße Schokolade, Ayran, Gratin, Vanillesoße,
+    /// Zabaione, Mousse au Chocolat, Palatschinken, Sauce Tartare, Arme Ritter …).
+    func testLauf11AA3DairyAndEggDishes() {
+        let dairy: [String] = ["weiße Schokolade", "Ayran", "Lassi", "Mango-Lassi", "Raita", "Gratin", "Gemüsegratin", "Moussaka", "Cannelloni",
+                               "Vanillesoße", "Vanillesauce", "Crème brûlée", "Mousse au Chocolat", "Dulce de leche", "Toffee", "Karamellsoße",
+                               "Philadelphia", "Kässpätzle"]
+        for name in dairy {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de"), ["lactose"], name)
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        let eggs: [String] = ["Zabaione", "Mousse au Chocolat", "Crème brûlée", "Hefezopf", "Windbeutel", "Brownies", "Palatschinken",
+                              "Sauce Tartare", "Tatarsoße", "Arme Ritter", "Vanillesoße"]
+        for name in eggs {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs"], language: "de"), ["eggs"], name)
+        }
+        for name in ["vegane weiße Schokolade", "Gratinform"] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de").isEmpty, name)
+        }
+    }
+
+    /// AA4: Rohes Fleisch („Putenschnitzel“, „Schnitzelfleisch“, „Schweineschnitzel natur“) ist nicht paniert: kein Ei, kein
+    /// Gluten; paniert („Wiener Schnitzel“, „Putenschnitzel paniert“, „panieren“ im Schritt) bleibt Treffer. Bratwurst ohne
+    /// Gluten (Leberkäse bleibt); Hirse-, Reis-, Buchweizen-, Quinoa-Porridge ohne Gluten.
+    func testLauf11AA4SchnitzelBratwurstPorridge() {
+        let raw: [String] = ["Putenschnitzel", "Hähnchenschnitzel", "Schnitzelfleisch", "Schweineschnitzel natur", "Kalbsschnitzel", "Schnitzel natur"]
+        for name in raw {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs"], language: "de").isEmpty, name)
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de").isEmpty, name)
+        }
+        let raw2: RecipeIdea = idea(uses: ["Putenschnitzel"], steps: ["Die Schnitzel salzen und braten."])
+        XCTAssertTrue(AllergyCheck.hits(in: raw2, allergies: ["eggs"], language: "de").isEmpty)
+        let breaded: [String] = ["Wiener Schnitzel", "paniertes Schnitzel", "Schnitzel", "Putenschnitzel paniert", "paniertes Putenschnitzel",
+                                 "Schnitzel Wiener Art"]
+        for name in breaded {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["eggs"], language: "de"), ["eggs"], name)
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+        let coated: RecipeIdea = idea(uses: ["Putenschnitzel"], steps: ["Die Schnitzel panieren."])
+        XCTAssertEqual(AllergyCheck.hits(in: coated, allergies: ["eggs"], language: "de"), ["eggs"])
+        XCTAssertEqual(AllergyCheck.hits(in: coated, allergies: ["gluten"], language: "de"), ["gluten"])
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Paniermehl"]), allergies: ["eggs"], language: "de").isEmpty)
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Paniermehl"]), allergies: ["gluten"], language: "de"), ["gluten"])
+        XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Bratwurst"]), allergies: ["gluten"], language: "de").isEmpty)
+        XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Leberkäse"]), allergies: ["gluten"], language: "de"), ["gluten"])
+        for name in ["Hirse-Porridge", "Hirseporridge", "Reisporridge", "Buchweizenporridge", "Quinoa-Porridge"] {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de").isEmpty, name)
+        }
+        for name in ["Porridge", "Haferporridge", "Dinkelporridge", "Porridge mit Reismilch"] {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["gluten"], language: "de"), ["gluten"], name)
+        }
+    }
+
+    /// AA5: Pflanzenmilch mitten im Wort (Mandel-, Reis-, Erbsen-, Cashew-, Hanf-, Haselnuss-, Dinkelmilch) ist frei; Gebäck
+    /// mit Milch („Dinkel-Milchbrötchen“) und Milchschokolade bleiben Treffer. Leberkäse ist kein Käse; „butterweich“,
+    /// „milchig“, „Käsereibe“, „Milchaufschäumer“, „Buttermesser“ im Schritt sind frei.
+    func testLauf11AA5PlantMilkInsideWords() {
+        let free: [String] = ["Mandelmilchreis", "Mandelmilchshake", "Reismilchkaffee", "Erbsenmilchdrink", "Hanfmilch", "Hanfmilch-Smoothie",
+                              "Cashewmilchshake", "Haselnussmilchdrink", "Dinkelmilchdrink", "Leberkäse", "Fleischkäse", "Leberkäs"]
+        for name in free {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de").isEmpty, name)
+        }
+        let dairy: [String] = ["Dinkel-Milchbrötchen", "Dinkelmilchbrötchen", "Haselnussmilchschokolade", "Vollmilchschokolade", "Milchreis",
+                               "Käseleberkäse", "Leberkäse mit Käse"]
+        for name in dairy {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de"), ["lactose"], name)
+        }
+        let tools: [String] = ["Die Zwiebeln butterweich schmoren.", "Reis waschen, bis das Wasser nicht mehr milchig ist.",
+                               "Kartoffeln mit der Käsereibe raspeln.", "Mit dem Milchaufschäumer aufschäumen.", "Mit dem Buttermesser verstreichen."]
+        for step in tools {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: ["Reis"], steps: [step]), allergies: ["lactose"], language: "de").isEmpty, step)
+        }
+        for step in ["Butter zerlassen.", "Mit Milch aufgießen."] {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: ["Reis"], steps: [step]), allergies: ["lactose"], language: "de"), ["lactose"], step)
+        }
+    }
+
+    /// AA6 (Rückschritt aus Lauf 10): Soja-, Hafer-, Mandel-, Kokos-, Kokosmilch- und Reismilchpudding sind frei, auch vegan und
+    /// im Schritt danach; Reis-, Grieß-, Vanille- und Schokopudding bleiben Treffer.
+    func testLauf11AA6PlantPuddings() {
+        let plant: [String] = ["Sojapudding", "Haferpudding", "Mandelpudding", "Kokospudding", "Kokosmilchpudding", "Reismilchpudding"]
+        for name in plant {
+            XCTAssertTrue(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de").isEmpty, name)
+            XCTAssertTrue(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        let soy: RecipeIdea = idea(uses: ["Sojapudding"], steps: ["Den Pudding mit Beeren anrichten."])
+        XCTAssertTrue(AllergyCheck.hits(in: soy, allergies: ["lactose"], language: "de").isEmpty)
+        let dairy: [String] = ["Reispudding", "Grießpudding", "Vanillepudding", "Pudding", "Schokopudding"]
+        for name in dairy {
+            XCTAssertEqual(AllergyCheck.hits(in: idea(uses: [name]), allergies: ["lactose"], language: "de"), ["lactose"], name)
+            XCTAssertFalse(DietCheck.conflicts(in: idea(uses: [name]), diet: "vegan", language: "de").isEmpty, name)
+        }
+        let both: RecipeIdea = idea(uses: ["Sojapudding", "Vanillepudding"], steps: ["Den Pudding anrichten."])
+        XCTAssertEqual(AllergyCheck.hits(in: both, allergies: ["lactose"], language: "de"), ["lactose"])
+    }
+
+    /// AA7: Bloßes „Paprika“ (de, nl das Gemüse) streicht der Grundvorrat „Paprika“ nicht; mit Gewürz-Hinweis schon. nl
+    /// „paprikapoeder“ deckt „1 tl paprika“.
+    func testLauf11AA7PaprikaStapleNeedsSpiceHint() {
+        let kept: [(String, String, String)] = [("Paprika", "Paprika", "de"), ("2 Paprika", "Paprika", "de"), ("paprika", "paprikapoeder", "nl"),
+                                                ("2 paprika", "paprika", "nl")]
+        for (missing, staple, language) in kept {
+            XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: language), [missing], "\(missing) / \(staple)")
+        }
+        let struck: [(String, String, String)] = [("1 TL Paprika", "Paprika", "de"), ("Paprika edelsüß", "Paprika", "de"),
+                                                  ("Paprikapulver", "Paprika", "de"), ("1 tl paprika", "paprikapoeder", "nl"),
+                                                  ("1 tl paprika", "paprika", "nl"), ("paprikapoeder", "paprika", "nl"), ("paprika", "paprika", "en")]
+        for (missing, staple, language) in struck {
+            XCTAssertEqual(Staples.toBuy([missing], staples: [staple], language: language), [], "\(missing) / \(staple)")
+        }
+    }
+
+    /// AA8: Die Grundregel wird auf dem Start angewandt: Knopf (`safeAreaInset`) plus Abstand = Knopf + Leiste + 16.
+    @MainActor
+    func testLauf11AA8HomeUsesButtonBarClearance() {
+        XCTAssertEqual(Kitchen.homeBottomPadding + Kitchen.buttonHeight, Kitchen.buttonBarClearance)
+        XCTAssertEqual(Kitchen.homeBottomPadding, Kitchen.tabBarHeight + 16)
+        XCTAssertGreaterThan(Kitchen.homeBottomPadding, 28)
+    }
+
+    /// K14-Rest: Überschrift „Noch offen“ (alle offenen Rezepte, nicht nur heute); Karten einheitlich hoch (Titel zwei
+    /// Zeilen, Zeile darunter eine).
+    @MainActor
+    func testLauf11K14OpenTitleAndCardSize() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        XCTAssertEqual(bundle.localizedString(forKey: "saved.open.title", value: nil, table: nil), "Noch offen")
+        XCTAssertEqual(RecipeCard.titleLines, 2)
+        XCTAssertEqual(RecipeCard.metaLines, 1)
     }
 }
 

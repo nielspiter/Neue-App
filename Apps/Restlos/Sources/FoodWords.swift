@@ -875,6 +875,19 @@ enum DietCheck {
 
     /// Gruppen mit Tierischem, das vegetarisch erlaubt ist.
     static let vegetarianAllowed = ["lactose", "eggs", "vegetarianOk"]
+
+    /// Lauf 11 (AA1): Nur eingeschränkt geprüft? Fehlt `animal_products` in der Antwort (Proxy ohne das Feld, alte
+    /// gespeicherte Rezepte) und ist eine Ernährung gewählt, prüfen nur Suchwörter; Wörter ohne Suchwort („Kasseler“ vor
+    /// Lauf 11) gingen dann still durch. Wie bei den Allergien: Hinweis „bitte selbst prüfen“.
+    static func isLimited(_ ideas: [RecipeIdea], diet: String?) -> Bool {
+        guard !groups(for: diet).isEmpty else { return false }
+        return ideas.contains { $0.animalProductsMissing }
+    }
+
+    /// Text des Hinweises: in den acht Sprachen mit Suchwörtern „nur mit Suchwörtern geprüft“, sonst „keine Suchwörter“.
+    static func limitedNote(language: String = AppLanguage.current) -> String {
+        FoodLexicon.supported.contains(language) ? T("result.diet.unreported") : T("result.diet.limited")
+    }
 }
 
 /// Ein Rezept wird nur gezeigt, wenn es zur Ernährung und zu den Allergien passt.
@@ -954,6 +967,7 @@ enum RecipeSafety {
             result.append(T("recipe.allergyWarn", names.joined(separator: ", ")))
         }
         if AllergyCheck.isLimited([idea], allergies: allergies) { result.append(AllergyCheck.limitedNote(language: language)) }
+        if DietCheck.isLimited([idea], diet: diet) { result.append(DietCheck.limitedNote(language: language)) }
         return result
     }
 

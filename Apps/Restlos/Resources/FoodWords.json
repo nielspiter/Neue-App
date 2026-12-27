@@ -133,11 +133,43 @@
         "flammkuchen",
         "grießbrei",
         "bolognese",
-        "carbonara"
+        "carbonara",
+        "palatschinke",
+        "gratin",
+        "moussaka",
+        "cannelloni",
+        "crème brûlée",
+        "mousse au chocolat",
+        "zabaione",
+        "arme ritter",
+        "kässpätzle",
+        "strudel",
+        "crumble",
+        "brownie",
+        "torte",
+        "tarte",
+        "börek",
+        "lahmacun",
+        "samosa",
+        "empanada",
+        "gyoza",
+        "pierogi",
+        "taboulé",
+        "tabouleh",
+        "tempura",
+        "hefezopf",
+        "windbeutel",
+        "stollen",
+        "krapfen",
+        "berliner",
+        "plätzchen",
+        "spekulatius",
+        "donut"
       ],
       "startOnly": [
         "ente",
-        "stock"
+        "stock",
+        "tatar"
       ],
       "notInherited": [
         "toast"
@@ -159,7 +191,8 @@
         "vom",
         "gemischtes",
         "frisches",
-        "mageres"
+        "mageres",
+        "das"
       ],
       "exact": [
         "hack",
@@ -168,11 +201,15 @@
         "eiklar",
         "wild",
         "obers",
-        "wels"
+        "wels",
+        "gehackte",
+        "pide",
+        "simit"
       ],
       "exactStrict": [
         "hack",
-        "wild"
+        "wild",
+        "gehackte"
       ],
       "groups": {
         "gluten": {
@@ -237,11 +274,64 @@
             "backfisch",
             "quiche",
             "müsli",
-            "bratwurst",
             "leberkäse",
             "kartoffelpuffer",
-            "kaiserschmarrn"
+            "kaiserschmarrn",
+            "stollen",
+            "spekulatius",
+            "plätzchen",
+            "hefezopf",
+            "berliner",
+            "krapfen",
+            "donut",
+            "doughnut",
+            "windbeutel",
+            "brownie",
+            "torte",
+            "tarte",
+            "crumble",
+            "streusel",
+            "strudel",
+            "börek",
+            "lahmacun",
+            "pide",
+            "simit",
+            "yufka",
+            "gyoza",
+            "frühlingsrolle",
+            "samosa",
+            "empanada",
+            "pierogi",
+            "taboulé",
+            "tabouleh",
+            "tabbouleh",
+            "tempura",
+            "panade",
+            "panier",
+            "soßenbinder",
+            "saucenbinder",
+            "cantuccini",
+            "cannelloni",
+            "moussaka",
+            "arme ritter",
+            "palatschinke"
           ],
+          "keyMarkers": {
+            "schnitzel": [
+              "putenschnitzel",
+              "putenbrustschnitzel",
+              "hähnchenschnitzel",
+              "hähnchenbrustschnitzel",
+              "hühnchenschnitzel",
+              "schweineschnitzel",
+              "schweinsschnitzel",
+              "kalbsschnitzel",
+              "rinderschnitzel",
+              "lammschnitzel",
+              "naturschnitzel",
+              "schnitzelfleisch"
+            ]
+          },
           "exempt": [
             "reis",
             "mais",
@@ -277,14 +367,36 @@
             "salatwrap",
             "toasted",
             "toasten",
-            "toastet"
+            "toastet",
+            "berliner luft",
+            "tortenguss",
+            "tortenheber",
+            "tortenplatte",
+            "tortenring",
+            "tortenform",
+            "tarteform",
+            "schnitzel natur",
+            "hirse porridge",
+            "reis porridge",
+            "quinoa porridge",
+            "buchweizen porridge"
           ],
           "falseFriendWords": [
             "buchweizen",
             "buchweizenmehl",
             "buchweizengrütze",
             "buchweizenkorn",
-            "buchweizenkörner"
+            "buchweizenkörner",
+            "hirseporridge",
+            "reisporridge",
+            "buchweizenporridge",
+            "quinoaporridge",
+            "amaranthporridge",
+            "quinoataboulé",
+            "hirsetaboulé",
+            "blumenkohltaboulé",
+            "beere",
+            "beeren"
           ]
         },
         "lactose": {
@@ -353,7 +465,38 @@
             "auflauf",
             "grießbrei",
             "cordon bleu",
-            "kaiserschmarrn"
+            "kaiserschmarrn",
+            "weiße schokolade",
+            "milchschokolade",
+            "milchbrot",
+            "milchbrötchen",
+            "milchhörnchen",
+            "milchzopf",
+            "ayran",
+            "lassi",
+            "raita",
+            "gratin",
+            "moussaka",
+            "cannelloni",
+            "vanillesoße",
+            "vanillesauce",
+            "crème brûlée",
+            "mousse au chocolat",
+            "schokomousse",
+            "schokoladenmousse",
+            "dulce de leche",
+            "toffee",
+            "karamellsoße",
+            "karamellsauce",
+            "philadelphia",
+            "kässpätzle",
+            "kasspatzln",
+            "kässpatzen",
+            "hefezopf",
+            "windbeutel",
+            "brownie",
+            "palatschinke",
+            "arme ritter"
           ],
           "strictKeys": [
             "lasagne",
@@ -362,15 +505,41 @@
             "flammkuchen",
             "auflauf",
             "grießbrei",
-            "cordon bleu"
+            "cordon bleu",
+            "milchschokolade",
+            "milchbrot",
+            "milchbrötchen",
+            "milchhörnchen",
+            "milchzopf"
           ],
+          "keyMarkers": {
+            "pudding": [
+              "sojapudding",
+              "haferpudding",
+              "mandelpudding",
+              "kokospudding",
+              "cashewpudding",
+              "kokosmilchpudding",
+              "reismilchpudding",
+              "hafermilchpudding",
+              "mandelmilchpudding",
+              "sojamilchpudding"
+            ]
+          },
           "middleKeys": {
             "milch": [
               "kokos",
               "soja",
               "hafer",
               "pflanz",
-              "vegan"
+              "vegan",
+              "mandel",
+              "reis",
+              "erbsen",
+              "cashew",
+              "hanf",
+              "haselnuss",
+              "dinkel"
             ],
             "butter": [
               "erdnuss",
@@ -435,7 +604,8 @@
             "haselnuss",
             "nuss",
             "shea",
-            "dinkel"
+            "dinkel",
+            "hanf"
           ],
           "markers": [
             "vegan",
@@ -472,12 +642,33 @@
             "gestoßen eis",
             "zerstoßen eis",
             "eis gestoßen",
-            "eis zerstoßen"
+            "eis zerstoßen",
+            "butterweich",
+            "milchig",
+            "käsereibe",
+            "milchaufschäumer",
+            "buttermesser",
+            "gratinform"
+          ],
+          "falseFriendWords": [
+            "leberkäse",
+            "leberkäs",
+            "fleischkäse",
+            "fleischkäs",
+            "leberkäsesemmel",
+            "leberkäsebrötchen",
+            "fleischkäsebrötchen"
           ]
         },
         "nuts": {
           "falseFriends": [
             "nussschinken"
+          ],
+          "falseFriendWords": [
+            "donut",
+            "donuts",
+            "doughnut",
+            "doughnuts"
           ],
           "keys": [
             "pinienkern",
@@ -541,8 +732,43 @@
             "bandnudel",
             "kartoffelpuffer",
             "reibekuchen",
-            "kaiserschmarrn"
+            "kaiserschmarrn",
+            "zabaione",
+            "zabaglione",
+            "mousse au chocolat",
+            "schokomousse",
+            "schokoladenmousse",
+            "crème brûlée",
+            "hefezopf",
+            "windbeutel",
+            "brownie",
+            "palatschinke",
+            "sauce tartare",
+            "tatarsoße",
+            "tatarsauce",
+            "arme ritter",
+            "vanillesoße",
+            "vanillesauce",
+            "vitello tonnato",
+            "panier",
+            "panade"
           ],
+          "keyMarkers": {
+            "schnitzel": [
+              "putenschnitzel",
+              "putenbrustschnitzel",
+              "hähnchenschnitzel",
+              "hähnchenbrustschnitzel",
+              "hühnchenschnitzel",
+              "schweineschnitzel",
+              "schweinsschnitzel",
+              "kalbsschnitzel",
+              "rinderschnitzel",
+              "lammschnitzel",
+              "naturschnitzel",
+              "schnitzelfleisch"
+            ]
+          },
           "exempt": [
             "reis",
             "glas",
@@ -559,7 +785,9 @@
           ],
           "falseFriends": [
             "eis",
-            "ohne ei"
+            "ohne ei",
+            "paniermehl",
+            "schnitzel natur"
           ]
         },
         "fish": {
@@ -621,7 +849,8 @@
             "wels",
             "welsfilet",
             "crevette",
-            "currypaste"
+            "currypaste",
+            "tonnato"
           ],
           "exempt": [
             "vegan"
@@ -740,13 +969,29 @@
             "brühe",
             "brühwürfel",
             "gehacktes",
-            "bolognese"
+            "bolognese",
+            "kasseler",
+            "geschnetzelte",
+            "gehackte",
+            "sucuk",
+            "cabanossi",
+            "eisbein",
+            "haxe",
+            "wiener",
+            "sauerbraten",
+            "krustenbraten",
+            "kebab",
+            "aufschnitt",
+            "vitello tonnato",
+            "tatar",
+            "grieben"
           ],
           "accentKeys": [
             "brät"
           ],
           "nounKeys": [
-            "gehacktes"
+            "gehacktes",
+            "gehackte"
           ],
           "nounStops": [
             "basilikum",
@@ -776,7 +1021,28 @@
             "ingwer",
             "knoblauch",
             "zwiebel",
-            "chili"
+            "chili",
+            "tomate",
+            "paprika",
+            "schokolade",
+            "olive",
+            "kaper",
+            "dattel",
+            "feige",
+            "aprikose",
+            "rosine",
+            "pilz",
+            "champignon",
+            "spinat",
+            "cashew",
+            "erdnuss",
+            "sellerie",
+            "möhre",
+            "karotte",
+            "gurke",
+            "lauch",
+            "zitrone",
+            "mango"
           ],
           "keyMarkers": {
             "maultasche": [
@@ -882,9 +1148,30 @@
             "bräter",
             "überbrühen",
             "aufbrühen",
-            "abbrühen"
+            "abbrühen",
+            "palatschinke",
+            "wiener melange",
+            "wiener kaffee",
+            "wiener eiskaffee",
+            "wiener masse",
+            "wiener boden",
+            "wiener apfelstrudel",
+            "wiener strudel",
+            "wiener kipferl",
+            "wiener sachertorte",
+            "wiener art",
+            "tatarsoße",
+            "tatarsauce"
           ],
           "falseFriendWords": [
+            "gemüsegeschnetzeltes",
+            "gemüsegeschnetzelte",
+            "pilzgeschnetzeltes",
+            "pilzgeschnetzelte",
+            "champignongeschnetzeltes",
+            "gemüsekebab",
+            "gemüsekebabs",
+            "käseaufschnitt",
             "brühen",
             "gemüsemaultasche",
             "gemüsemaultaschen",

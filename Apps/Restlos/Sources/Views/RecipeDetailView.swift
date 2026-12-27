@@ -576,7 +576,7 @@ struct SavedRecipesView: View {
         }
     }
 
-    /// Lauf 10 (K14): Abschnitts-Überschrift („Heute dran“, „Schon gekocht“), klein, halbfett, Warmgrau.
+    /// Lauf 10 (K14): Abschnitts-Überschrift („Noch offen“ seit Lauf 11, „Schon gekocht“), klein, halbfett, Warmgrau.
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.subheadline.weight(.semibold))

@@ -73,6 +73,9 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
     /// Stand `allergens` gar nicht in der Antwort (älterer Proxy, gespeicherte alte Rezepte)? Dann heißt eine leere
     /// Liste nicht „keine Allergene“, sondern „nicht gemeldet“ (AllergyCheck.isLimited). Selbst gebaute Rezepte: gemeldet.
     var allergensMissing: Bool = false
+    /// Lauf 11 (AA1): Stand `animal_products` gar nicht in der Antwort? Dann prüft nur die Suchwortliste die Ernährung
+    /// (DietCheck.isLimited, Hinweis wie bei den Allergien). Selbst gebaute Rezepte: gemeldet.
+    var animalProductsMissing: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving"
@@ -109,7 +112,13 @@ extension RecipeIdea {
         missing = (try? c.decode([String].self, forKey: .missing)) ?? []
         steps = (try? c.decode([String].self, forKey: .steps)) ?? []
         kcalPerServing = (try? c.decode(Int.self, forKey: .kcalPerServing)) ?? 0
-        animalProducts = (try? c.decode([String].self, forKey: .animalProducts)) ?? []
+        if let animal = try? c.decode([String].self, forKey: .animalProducts) {
+            animalProducts = animal
+            animalProductsMissing = false
+        } else {
+            animalProducts = []
+            animalProductsMissing = true
+        }
         var reported: [String] = []
         var readable = false
         if let list = try? c.decode([String].self, forKey: .allergens) {
@@ -135,7 +144,8 @@ extension RecipeIdea {
         try c.encode(missing, forKey: .missing)
         try c.encode(steps, forKey: .steps)
         try c.encode(kcalPerServing, forKey: .kcalPerServing)
-        try c.encode(animalProducts, forKey: .animalProducts)
+        // Lauf 11 (AA1): wie `allergens` nur, wenn die KI es gemeldet hat; sonst gälte das Rezept nach dem Speichern als geprüft.
+        if !animalProductsMissing { try c.encode(animalProducts, forKey: .animalProducts) }
         if !allergensMissing { try c.encode(allergens, forKey: .allergens) }
     }
 }
@@ -1014,7 +1024,6 @@ extension Staples {
     static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
         missing.filter { name in
             !Pantry.parts(name).allSatisfy { part in
-                let plainKind: String? = spiceKind(part, language: language)
                 let kind: String? = missingSpiceKind(part, language: language)
                 let fresh: Bool = kind == nil && Pantry.keyWords(part).contains { word in
                     Pantry.freshAndSpiceWords.contains { word.hasPrefix($0) }
@@ -1022,10 +1031,9 @@ extension Staples {
                 return staples.contains { staple in
                     let stapleKind: String? = spiceKind(staple, language: language)
                     // Gewürz im Grundvorrat („Paprika“) streicht nichts Frisches („rote Paprika“, „Paprikaschoten“).
-                    if fresh && stapleKind != nil {
-                        guard plainKind != nil, missingSpiceKind(staple, language: language) == nil else { return false }
-                        return Pantry.matches(part, staple, language: language, looseState: true, oneWay: true)
-                    }
+                    // Lauf 11 (AA7): auch kein bloßes „Paprika“ / „2 Paprika“ (de, nl das Gemüse), selbst wenn der
+                    // Grundvorrat genauso heißt; gleich ist es nur mit Gewürz-Hinweis („1 TL Paprika“, dann `kind`).
+                    if fresh && stapleKind != nil { return false }
                     if Pantry.matches(part, staple, language: language, looseState: true, oneWay: true) { return true }
                     guard let kind else { return false }
                     return stapleKind == kind
@@ -1043,12 +1051,14 @@ extension Staples {
         "paprikapulver": "paprika", "zimtpulver": "zimt", "kurkumapulver": "kurkuma", "cannelle": "cannelle",
         "muscade": "muscade", "curcuma": "curcuma", "canela": "canela", "comino": "comino", "cannella": "cannella",
         "cumino": "cumino", "cominho": "cominho", "kaneel": "kaneel", "komijn": "komijn", "nootmuskaat": "nootmuskaat",
-        "cynamon": "cynamon", "kmin": "kmin", "kardamon": "kardamon", "pimenton": "paprika", "pepper": "pepper"
+        "cynamon": "cynamon", "kmin": "kmin", "kardamon": "kardamon", "pimenton": "paprika", "pepper": "pepper",
+        // Lauf 11 (AA7): nl „paprikapoeder“ deckt „1 tl paprika“.
+        "paprikapoeder": "paprika", "kaneelpoeder": "kaneel", "kurkumapoeder": "kurkuma"
     ]
 
     /// Lauf 9 (W9): Wörter, die beim Gewürz nur Menge oder Form nennen („1 TL Zimt“, „Paprika edelsüß“, „paprika powder“).
     static let spiceExtraWords: Set<String> = ["el", "tl", "msp", "prise", "etwas", "pulver", "powder", "edelsuss", "rosenscharf",
-                                               "tsp", "tbsp", "pinch", "of", "a", "some"]
+                                               "tsp", "tbsp", "pinch", "of", "a", "some", "poeder"]
 
     /// Lauf 9 (W9): Welches Gewürz nennt der Name? Nur ein Gewürzwort, sonst höchstens Menge, Sorte („black“) und gemahlen;
     /// „rote Paprika“, „Paprikaschoten“ und „Paprika geräuchert“ sind kein Gewürz-Name (nil).
@@ -1070,7 +1080,7 @@ extension Staples {
 
     /// Lauf 10 (X7): Wörter, die ein mehrdeutiges Gewürz als Gewürz ausweisen („1 TL Paprika“, „Paprika edelsüß“).
     static let spiceHintWords: Set<String> = ["el", "tl", "msp", "prise", "pulver", "edelsuss", "rosenscharf", "powder", "tsp",
-                                              "tbsp", "pinch"]
+                                              "tbsp", "pinch", "poeder"]
 
     /// Lauf 10 (X7): Gewürz einer fehlenden Zutat. Auf Deutsch und Niederländisch ist bloßes „Paprika“ das Gemüse: Nur mit
     /// Menge, „Pulver“, „edelsüß“ oder „gemahlen“ streicht es ein Gewürz im Grundvorrat („Paprikapulver“). Im Grundvorrat

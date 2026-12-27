@@ -91,10 +91,9 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 10 (Grundregel K1–K4): Knopf
-                // (`safeAreaInset`) und Leiste (von iOS) rücken den Inhalt schon hoch; dazu 16 pt, zusammen
-                // `Kitchen.buttonBarClearance`.
-                .padding(.bottom, 16)
+                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 11 (AA8, Grundregel K1–K4):
+                // Knopf über `safeAreaInset`, Leiste + 16 als Abstand, zusammen `Kitchen.buttonBarClearance`.
+                .padding(.bottom, Kitchen.homeBottomPadding)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
@@ -257,6 +256,9 @@ struct RecipeCard: View {
 
     static let thumbnailSize: CGFloat = 84
     static let thumbnailRadius: CGFloat = 16
+    /// Lauf 11 (K14-Rest): feste Zeilenzahl für Titel und Zeile darunter, damit alle Karten gleich hoch sind.
+    static let titleLines: Int = 2
+    static let metaLines: Int = 1
 
     /// Kapseln einer Karte: gekocht (neutral), rettet (grün), fehlt (blau) oder alles da (neutral). Getestet.
     static func pills(cooked: Bool, rescues: Int, missing: [String]) -> [(String, KitchenPill.Kind)] {
@@ -298,16 +300,17 @@ struct RecipeCard: View {
                     }
                 }
             VStack(alignment: .leading, spacing: 6) {
+                // Lauf 11 (K14-Rest): einheitliches Kartenmaß. Titel immer zwei Zeilen hoch (auch wenn er in eine passt),
+                // die Zeile „15 Min. · verbraucht …“ eine Zeile; so springen die Karten nicht zwischen 122 und 148 px.
                 Text(recipe.title)
                     .font(Kitchen.serifRecipe)
                     .foregroundStyle(Kitchen.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(Self.titleLines, reservesSpace: true)
                 if let idea = recipe.idea {
                     Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 3)))
                         .font(.footnote).foregroundStyle(Kitchen.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(Self.metaLines)
                 }
                 FlowLayout(spacing: 6) {
                     ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues,

@@ -1,5 +1,93 @@
 # Restlos: Übergabe
 
+## Bis fertig fehlt nur noch (Inhaber/Steuerung/Kern)
+Stand Lauf 11. App-seitig ist nichts Bekanntes offen; offen ist nur, was die App nicht selbst erledigen kann.
+- **Steuerung:** Mac-Bau, Tests (jetzt 174 + 11 neue) und Bildschirmfotos in der CI anstoßen und prüfen (Lauf 11 ohne
+  CI-Lauf, `[skip ci]`).
+- **Steuerung (Proxy, P3):** den veröffentlichten Proxy mit `allergens` und `animal_products` je Rezept ausliefern; bis
+  dahin stehen die Hinweise „Allergie-Prüfung eingeschränkt“ und neu „Ernährungs-Prüfung eingeschränkt“ bei jeder
+  Auswertung. Dazu die neuen Wörter aus X1/AA1–AA3 in die Allergen-Hinweise des Prompts übernehmen.
+- **Inhaber:** Preis (P7) festlegen; Eintrag „ruht“ in `docs/PORTFOLIO.md` klären; Ja zum Einreichen (Freigaberegel der
+  Messlatte 3.1 Nr. 11).
+- **Kern (nur notiert, App ändert den Kern nicht):** K5 Fragebogen (weiß/SF/Strich-Symbole, 3 Kacheln im 2er-Raster),
+  K6/K7 Bezahlseite (weiß, generisches Symbol, kein Nutzenbild, „Günstiger“ ohne Zahl, Links gestapelt, größte Schrift),
+  K12 Grund/Größe/graue Auswahl-Kapsel der Menüleiste (`TabShell`/iOS), Zustimmung „Nicht jetzt“ fast so stark wie der
+  Hauptknopf.
+- **Bild nötig:** K12 (Menüleiste) und K14-Rest (Kartenmaß) am Bildschirmfoto der CI nachsehen.
+
+## Prüfrunde 27.12., Lauf 11
+
+Grundlage: Nachprüfung Lauf 10 Funktion (AA1–AA8, K14-Rest, X6-Rest), Stand c8d7447a7 (CI 52112547732, 174 Tests grün).
+Kern unverändert, kein CI-Lauf angestoßen. Python-Nachbau `py28/port.py` (aus `py26/` des Prüfers, 262/262 gleich;
+angepasst nur `toBuy` für AA7). Alt (c8d7447a7 + py26) gegen neu:
+- alle Literale aus RestlosTests.swift × 8 Sprachen × 5 Allergien + 2 Ernährungen als Zutat, Schritt, Titel und
+  Vorrats-Paar: 1 166 122 Aufrufe, 38 Unterschiede, alle gewollt (Bratwurst kein Gluten, Leberkäse kein Käse, „Beeren“
+  kein Gluten mehr, Zabaione Ei, Gratin Laktose, Erdbeersahnetorte zusätzlich Gluten, bloßes „Paprika“ im Grundvorrat).
+  Betroffene Test-Erwartungen: nur `testLauf10X1…` (Bratwurst/Gluten gestrichen) und `testLauf10X7…` („Paprika“/„Paprika“
+  von gestrichen nach bleibt), beide mit Kommentar.
+- Proben py19–py26 (cases, c9b, neg, alle Literale der Prüfskripte) + eigene: 2 555 Proben, 155 Unterschiede, alle
+  gewollt (AA1–AA6). Kein Verlust eines echten Treffers.
+- Neue Testlisten (`py28/l11.py`, dieselben Werte wie testLauf11…): 263 Prüfungen, 0 falsch. Abgleich-Tests 262/262.
+
+### Geändert
+- **AA1** Fleisch-Suchwörter (de): Kasseler, Geschnetzelte(s), Sucuk, Cabanossi, Eisbein, Haxe, Wiener, Sauerbraten,
+  Krustenbraten, Kebab, Aufschnitt, Vitello tonnato, Tatar (nur Wortanfang: „Tomatentatar“ frei), Grieben. Fehlfreunde:
+  Palatschinken, Wiener Melange/Kaffee/Masse/Boden/Art …, Tatarsoße; als ganzes Wort Gemüse-/Pilzgeschnetzeltes,
+  Gemüsekebab, Käseaufschnitt. **Neu:** `RecipeIdea.animalProductsMissing` (fehlt `animal_products` in der Antwort,
+  bleibt beim Speichern erhalten) und `DietCheck.isLimited`/`limitedNote`: Hinweis „Ernährungs-Prüfung eingeschränkt –
+  bitte selbst prüfen“ an derselben Stelle und in derselben Art wie der Allergie-Hinweis (Ergebnis-Seite unter dem
+  Allergie-Hinweis, Rezept-Hinweise, Zeile der Empfehlung auf dem Start), Texte `result.diet.unreported` /
+  `result.diet.limited` in 8 Sprachen.
+- **X6-Rest** „Das Gehackte“: `gehackte` nur als ganzes Wort, als Hauptwort (`nounKeys`, „das“ in `nounLead`), mehr
+  `nounStops` (Tomate, Paprika, Schokolade, Pilz …): „gehackte Tomaten“, „die gehackte Petersilie“ frei.
+- **AA6** (Rückschritt) `keyMarkers` für Pudding (Laktose): Soja-, Hafer-, Mandel-, Kokos-, Cashew-, Kokosmilch-,
+  Reismilch-, Hafermilch-, Mandelmilch-, Sojamilchpudding frei (als ganzes Wort, auch der Rückbezug „den Pudding“ im
+  Schritt); Reis-, Grieß-, Vanille-, Schokopudding bleiben Treffer.
+- **AA2** Gluten: Stollen, Spekulatius, Plätzchen, Hefezopf, Berliner, Krapfen, Donut, Windbeutel, Brownie, Torte, Tarte,
+  Crumble, Streusel, Strudel, Börek, Lahmacun, Pide, Simit (beide nur ganz), Yufka, Gyoza, Frühlingsrolle, Samosa,
+  Empanada, Pierogi, Taboulé, Tempura, Panade, panier…, Soßen-/Saucenbinder, Cantuccini, Cannelloni, Moussaka, Arme
+  Ritter, Palatschinken. Fehlfreunde: Berliner Luft, Tortenguss/-heber/-form, Tarteform; ganz: Quinoa-/Hirse-/
+  Blumenkohl-Taboulé. Gerichtsnamen nur als Zutat (`ingredientOnly`). Nebenbei: „Beeren“ war Gluten (en „beer“ + „en“),
+  jetzt Fehlfreund als ganzes Wort („Beerenmüsli“ bleibt Treffer); „Donuts“ bei Nüssen (ganzes Wort) frei.
+- **AA3** Laktose: weiße Schokolade, Milchschokolade (streng), Milchbrot/-brötchen/-hörnchen/-zopf (streng), Ayran,
+  Lassi, Raita, Gratin, Moussaka, Cannelloni, Vanillesoße/-sauce, Crème brûlée, Mousse au Chocolat, Schokomousse, Dulce
+  de leche, Toffee, Karamellsoße, Philadelphia, Kässpätzle, Hefezopf, Windbeutel, Brownie, Palatschinken, Arme Ritter;
+  Ei: Zabaione, Mousse au Chocolat, Crème brûlée, Hefezopf, Windbeutel, Brownie, Palatschinken, Sauce Tartare,
+  Tatarsoße, Arme Ritter, Vanillesoße, Vitello tonnato, panier…, Panade (Fehlfreund Paniermehl); Fisch: tonnato.
+- **AA4** `keyMarkers` für Schnitzel (Gluten, Ei) nur als ganze Wortanfänge (Putenschnitzel, Hähnchen(brust)schnitzel,
+  Schweine-/Kalbs-/Rinder-/Lammschnitzel, Naturschnitzel, Schnitzelfleisch), damit „Wiener Schnitzel vom Kalb“ Treffer
+  bleibt; Fehlfreund „Schnitzel natur“. „paniert“/„panieren“ zählt für Gluten und Ei. Bratwurst aus Gluten gestrichen
+  (Leberkäse bleibt). Porridge aus Hirse, Reis, Buchweizen, Quinoa (ganzes Wort, mit Bindestrich oder zwei Wörter) und
+  „Amaranthporridge“ frei; „Porridge mit Reismilch“ bleibt Treffer.
+- **AA5** `middleKeys` Milch: + Mandel, Reis, Erbsen, Cashew, Hanf, Haselnuss, Dinkel; Hanf als pflanzlicher Wortanfang.
+  Gebäck mit Milch bleibt über strenge Suchwörter Treffer („Dinkel-Milchbrötchen“ war vorher still frei,
+  „Haselnussmilchschokolade“). Leberkäse/Fleischkäse kein Käse (ganzes Wort; „Käseleberkäse“ bleibt Treffer).
+  Fehlfreunde im Schritt: butterweich, milchig, Käsereibe, Milchaufschäumer, Buttermesser, Gratinform.
+- **AA7** `Staples.toBuy`: Ein Gewürz im Grundvorrat streicht bloßes „Paprika“/„2 Paprika“ (de, nl) nie mehr, auch
+  nicht gleichnamiges „Paprika“; mit Gewürz-Hinweis („1 TL“, „edelsüß“, „gemahlen“) wie bisher. nl „paprikapoeder“,
+  „kaneelpoeder“, „kurkumapoeder“ als Gewürz-Namen, „poeder“ als Form-Wort.
+- **AA8** Start: Abstand unten jetzt `Kitchen.homeBottomPadding` = `buttonBarClearance` − Knopf (= Leiste + 16 = 80 pt,
+  vorher fest 16); Knopf weiter über `safeAreaInset`.
+- **K14-Rest** Überschrift „Noch offen“ (en „Still to cook“) statt „Heute dran“; Rezeptkarten einheitlich hoch: Titel
+  immer zwei Zeilen (`lineLimit(2, reservesSpace: true)`), Zeile darunter eine.
+- Tests: `testLauf11AA1MeatWithoutKeyword`, `…AA1DietLimitedNote`, `…X6GehackteAsNoun`, `…AA2GlutenWithoutKeyword`,
+  `…AA3DairyAndEggDishes`, `…AA4SchnitzelBratwurstPorridge`, `…AA5PlantMilkInsideWords`, `…AA6PlantPuddings`,
+  `…AA7PaprikaStapleNeedsSpiceHint`, `…AA8HomeUsesButtonBarClearance`, `…K14OpenTitleAndCardSize` (11 neue). Geändert:
+  `testLauf10X1…`, `testLauf10X7…` (mit Kommentar).
+
+### Bewusst so (Grenzfälle, immer zur sicheren Seite)
+- Bindestrich-Formen „Puten-Schnitzel“, „Soja-Pudding“ und „Schnitzel (natur)“ bleiben Treffer (Fehlalarm, keine
+  falsche Entwarnung); „Mandel-Milchreis“ bleibt wie bisher frei (pflanzliches Wort davor), „fein geschnetzelte
+  Zwiebeln“ wäre Fleisch (selten).
+- Ein Wortanfang wie „Schwein“ oder „Kalb“ als Nachbarwort macht Schnitzel nicht harmlos (sonst „Wiener Schnitzel vom
+  Kalb“ ohne Ei).
+
+### Kompilier-Risiken (kein Mac)
+- `RecipeCard.titleLines`/`metaLines` (Statics eines View): Test ist `@MainActor`.
+- `Text.lineLimit(_:reservesSpace:)` (iOS 16).
+- `RecipeIdea` hat ein neues Feld mit Vorgabe (`animalProductsMissing`); der einfache Aufbau mit Namen bleibt gültig.
+- `DietCheck.limitedNote(language:)` mit Vorgabe `AppLanguage.current` wie bei `AllergyCheck.limitedNote`.
+
 ## Prüfrunde 27.12., Lauf 10
 
 Grundlage: Nachprüfung Lauf 9 Funktion (X1–X7, U3-Rest, P2-Rest) und Design (K1–K15), Stand 20cbe9e39. Kern

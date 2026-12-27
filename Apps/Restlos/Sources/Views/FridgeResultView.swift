@@ -9,6 +9,8 @@ struct ResultPlan {
     let hidden: Int
     let allHidden: Bool
     let limitedNote: String?
+    /// Lauf 11 (AA1): Die KI hat keine tierischen Zutaten gemeldet (`animal_products` fehlt), eine Ernährung ist gewählt.
+    let dietNote: String?
 
     init(_ analysis: FridgeAnalysis, diet: String?, allergies: [String], language: String = AppLanguage.current) {
         var safe: [RecipeIdea] = []
@@ -19,6 +21,7 @@ struct ResultPlan {
         hidden = analysis.recipes.count - safe.count
         allHidden = RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies, language: language)
         limitedNote = AllergyCheck.isLimited(safe, allergies: allergies) ? AllergyCheck.limitedNote(language: language) : nil
+        dietNote = DietCheck.isLimited(safe, diet: diet) ? DietCheck.limitedNote(language: language) : nil
     }
 }
 
@@ -232,6 +235,10 @@ struct FridgeResultView: View {
                     }
                     // J2/L1: Die KI hat keine Allergene gemeldet (in jeder Sprache): nicht so tun, als sei vollständig geprüft.
                     if let note = plan.limitedNote {
+                        KitchenNotice(text: note, systemImage: "exclamationmark.triangle")
+                    }
+                    // Lauf 11 (AA1): dasselbe für die Ernährung, wenn `animal_products` fehlt.
+                    if let note = plan.dietNote {
                         KitchenNotice(text: note, systemImage: "exclamationmark.triangle")
                     }
                     // Lauf 7 (S8): kleine Zwischenzeilen „Alles da“ / „Es fehlt noch etwas“ (`ResultGroups`, getestet).

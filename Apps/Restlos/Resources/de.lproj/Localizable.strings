@@ -237,6 +237,8 @@
 "home.sub.expired" = "Erst ansehen und riechen, ob es noch gut ist. Ein Foto bringt drei Ideen mit dem Rest.";
 "result.allergy.limited" = "Allergie-Prüfung nur eingeschränkt: Für deine Sprache gibt es keine Suchwörter, und die KI hat keine Allergene genannt. Bitte jede Zutat selbst prüfen.";
 "result.allergy.unreported" = "Allergie-Prüfung eingeschränkt: Die KI hat keine Allergene genannt, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
+"result.diet.limited" = "Ernährungs-Prüfung nur eingeschränkt: Für deine Sprache gibt es keine Suchwörter, und die KI hat keine tierischen Zutaten genannt. Bitte jede Zutat selbst prüfen.";
+"result.diet.unreported" = "Ernährungs-Prüfung eingeschränkt: Die KI hat keine tierischen Zutaten genannt, geprüft wurde nur mit Suchwörtern. Bitte jede Zutat selbst prüfen.";
 "home.cook" = "Daraus etwas kochen";
 "saved.delete" = "Rezept löschen";
 "home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";
@@ -334,4 +336,4 @@
 "progress.week.metric.cooked" = "Reste-Gerichte diese Woche";
 "progress.week.metric.streak" = "Tage in Folge gekocht";
 "progress.week.metric.streak.one" = "Tag in Folge gekocht";
-"saved.open.title" = "Heute dran";
+"saved.open.title" = "Noch offen";

@@ -237,6 +237,8 @@
 "home.sub.expired" = "First look and smell whether it is still good. A photo brings three ideas for the rest.";
 "result.allergy.limited" = "Allergy check is limited: there are no search words for your language, and the AI named no allergens. Please check every ingredient yourself.";
 "result.allergy.unreported" = "Allergy check is limited: the AI named no allergens, so only search words were checked. Please check every ingredient yourself.";
+"result.diet.limited" = "Diet check is limited: there are no search words for your language, and the AI named no animal ingredients. Please check every ingredient yourself.";
+"result.diet.unreported" = "Diet check is limited: the AI named no animal ingredients, so only search words were checked. Please check every ingredient yourself.";
 "home.cook" = "Cook something from it";
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";
@@ -334,4 +336,4 @@
 "progress.week.metric.cooked" = "Leftover meals this week";
 "progress.week.metric.streak" = "Days in a row cooking";
 "progress.week.metric.streak.one" = "Day in a row cooking";
-"saved.open.title" = "Up next";
+"saved.open.title" = "Still to cook";

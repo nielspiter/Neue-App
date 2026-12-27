@@ -86,6 +86,10 @@ enum Kitchen {
     /// Lauf 10 (K1–K4), Grundregel: Kein Inhalt endet unter Hauptknopf oder Menüleiste. Innenabstand unten auf Seiten mit
     /// beidem = Knopf + Leiste + 16 pt.
     static let buttonBarClearance: CGFloat = buttonHeight + tabBarHeight + 16
+    /// Lauf 11 (AA8): Innenabstand unten auf dem Start. Den Knopf rückt `safeAreaInset` schon hoch; der Rest der
+    /// Grundregel (Leiste + 16, wie `barClearance` auf den anderen Seiten) kommt als Abstand dazu: zusammen
+    /// `buttonBarClearance` (vorher fest 16 pt, die Leiste fehlte).
+    static let homeBottomPadding: CGFloat = buttonBarClearance - buttonHeight
     /// Lauf 10 (K2): Der Hauptknopf sitzt 4 pt über der Menüleiste (angedockt) statt als zweite schwebende Ebene.
     static let dockGap: CGFloat = 4
 

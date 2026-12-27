@@ -237,6 +237,8 @@
 "home.sub.expired" = "Prima guarda e annusa se è ancora buono. Una foto porta tre idee con il resto.";
 "result.allergy.limited" = "Controllo allergie limitato: non ci sono parole di ricerca per la tua lingua e l'IA non ha indicato allergeni. Controlla tu ogni ingrediente.";
 "result.allergy.unreported" = "Controllo allergie limitato: l'IA non ha indicato allergeni, il controllo è avvenuto solo con parole di ricerca. Controlla tu ogni ingrediente.";
+"result.diet.limited" = "Controllo dieta limitato: non ci sono parole di ricerca per la tua lingua e l'IA non ha indicato ingredienti di origine animale. Controlla tu ogni ingrediente.";
+"result.diet.unreported" = "Controllo dieta limitato: l'IA non ha indicato ingredienti di origine animale, il controllo è avvenuto solo con parole di ricerca. Controlla tu ogni ingrediente.";
 "home.cook" = "Cucina qualcosa con questo";
 "saved.delete" = "Elimina ricetta";
 "home.cook.hint" = "Apre la fotocamera; ciò che scade presto viene inviato come indizio.";
