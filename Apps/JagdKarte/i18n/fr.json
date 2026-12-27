@@ -471,5 +471,6 @@
  "me.facilities": "Installations : %d",
  "draw.redrawn": "Nouvelle limite enregistrée",
  "about.scent.t": "Odeur et vent",
- "about.scent": "Le panache au poste montre où le vent emporte ton odeur. Sa longueur est une image, pas une mesure : l’app ne sait pas à quelle distance le gibier te sent. « Limite » veut dire que le vent vient d’une direction voisine de tes bons vents. L’app ne connaît ni le relief, ni la forêt, ni les tourbillons."
+ "about.scent": "Le panache au poste montre où le vent emporte ton odeur. Sa longueur est une image, pas une mesure : l’app ne sait pas à quelle distance le gibier te sent. « Limite » veut dire que le vent vient d’une direction voisine de tes bons vents. L’app ne connaît ni le relief, ni la forêt, ni les tourbillons.",
+ "about.offline.t": "Sans réseau"
 }

@@ -332,6 +332,7 @@
 "look.footer" = "Dark at night: from dusk the app turns dark so the screen doesn’t dazzle you.";
 "me.data" = "Back up and delete data";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Without a connection";
 "about.offline" = "The map image comes from Apple Maps and needs a connection. Your entries work without one.";
 "paywall.b.unlimited" = "As many grounds and facilities as you like";
 "pay.yearly" = "Yearly";

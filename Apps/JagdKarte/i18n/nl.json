@@ -471,5 +471,6 @@
  "me.facilities": "Voorzieningen: %d",
  "draw.redrawn": "Nieuwe grens bewaard",
  "about.scent.t": "Geur en wind",
- "about.scent": "De pluim bij een zitplaats laat zien waarheen de wind je geur draagt. De lengte is een beeld, geen meting: de app weet niet op welke afstand wild je ruikt. ‘Krap’ betekent dat de wind één richting naast je goede winden zit. Terrein, bos en wervelingen kent de app niet."
+ "about.scent": "De pluim bij een zitplaats laat zien waarheen de wind je geur draagt. De lengte is een beeld, geen meting: de app weet niet op welke afstand wild je ruikt. ‘Krap’ betekent dat de wind één richting naast je goede winden zit. Terrein, bos en wervelingen kent de app niet.",
+ "about.offline.t": "Zonder internet"
 }

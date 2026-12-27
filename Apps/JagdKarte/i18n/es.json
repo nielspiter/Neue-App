@@ -471,5 +471,6 @@
  "me.facilities": "Instalaciones: %d",
  "draw.redrawn": "Nuevo límite guardado",
  "about.scent.t": "Olor y viento",
- "about.scent": "La estela del puesto muestra hacia dónde lleva el viento tu olor. Su longitud es una imagen, no una medición: la app no sabe a qué distancia te huele la caza. «Justo» significa que el viento viene de una dirección contigua a tus vientos buenos. La app no conoce el relieve, el bosque ni los remolinos."
+ "about.scent": "La estela del puesto muestra hacia dónde lleva el viento tu olor. Su longitud es una imagen, no una medición: la app no sabe a qué distancia te huele la caza. «Justo» significa que el viento viene de una dirección contigua a tus vientos buenos. La app no conoce el relieve, el bosque ni los remolinos.",
+ "about.offline.t": "Sin conexión"
 }

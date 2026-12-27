@@ -332,6 +332,7 @@
 "look.footer" = "Nachts dunkel: Ab der Dämmerung wird die App dunkel, damit das Display dich nicht blendet.";
 "me.data" = "Daten sichern und löschen";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Ohne Netz";
 "about.offline" = "Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen auch ohne.";
 "paywall.b.unlimited" = "Beliebig viele Reviere und Einrichtungen";
 "pay.yearly" = "Jährlich";

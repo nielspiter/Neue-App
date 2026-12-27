@@ -332,6 +332,7 @@
 "look.footer" = "Escuro à noite: a partir do crepúsculo a app fica escura, para o ecrã não te encandear.";
 "me.data" = "Guardar e apagar dados";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Sem rede";
 "about.offline" = "A imagem do mapa vem do Mapas da Apple e precisa de rede. Os teus registos funcionam também sem rede.";
 "paywall.b.unlimited" = "Todas as zonas de caça e instalações que quiseres";
 "pay.yearly" = "Anual";

@@ -250,6 +250,7 @@ S = {
  "look.footer": ("Nachts dunkel: Ab der Dämmerung wird die App dunkel, damit das Display dich nicht blendet.", "Dark at night: from dusk the app turns dark so the screen doesn’t dazzle you."),
  "me.data": ("Daten sichern und löschen", "Back up and delete data"),
  "me.premium.name": ("Premium", "Premium"),
+ "about.offline.t": ("Ohne Netz", "Without a connection"),
  "about.offline": ("Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen auch ohne.", "The map image comes from Apple Maps and needs a connection. Your entries work without one."),
  "paywall.b.unlimited": ("Beliebig viele Reviere und Einrichtungen", "As many grounds and facilities as you like"),
  "pay.yearly": ("Jährlich", "Yearly"),
