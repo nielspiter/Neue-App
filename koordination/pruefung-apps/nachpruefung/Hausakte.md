@@ -171,3 +171,89 @@ Empfehlung zu den Verlusten: „Erledigt“ bei der nächsten Frist wieder sicht
 ### 6. Nicht prüfbar
 - Kamera, echte Scans, Face ID, zugestellte Mitteilungen, Käufe mit echten Preisen, Tempo bei vielen Seiten.
 - Neue Bildschirmfotos dieses Standes lagen nicht vor. Übersetzungen nur in Stichproben gelesen.
+
+## 27.12., Funktion nach N1–N4
+
+Code 8e3f61054 (claude/scanner-leitbild). Nur Funktion, keine Noten. Verglichen mit 2eff39bad (letzter Abschnitt).
+Pfade wie oben: V, L, M, T; dazu `docs/hausakte`.
+
+**Urteil: noch nicht bestanden.** N1 bis N4 sind behoben. Neu gefunden: ein mittlerer Mangel (N5, schon vor diesem Umbau da) und fünf kleine (N6 bis N10). Kein schwerer.
+
+**Beleglage:** CI 52141410784 auf 22b3a5b12 selbst gelesen: „Executed 130 tests, with 0 failures“, „TEST SUCCEEDED“. `Apps/Hausakte` und `Packages` sind dort Datei für Datei gleich mit 8e3f61054 (gleiche Git-Kennungen); der Prüfzweig ändert nur zwei Abläufe und die App-Liste. Das Protokoll ist gekürzt: Die 13 neuen Tests stehen nicht einzeln darin, nur in der Summe (117 + 13 = 130). Kern-Tests liefen in diesem Lauf nicht; der Kern ist seit 2eff39bad unverändert.
+
+### 1. Offene Punkte
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Zugestellte Mitteilungen | **bestanden** (mit Attrappe) | L/Reminders:126, 194, 205–210; L/ArchiveExport:110. T:1952 Löschen, T:1959 „Erledigt“, T:1967 mehrere, T:1976 geändert, T:2015 „Alle Daten löschen“, fremde bleiben. Gegenprobe T:1995: Was noch stimmt, bleibt |
+| N2 Texterkennung nach „Erneut versuchen“ | **bestanden** | `reload()` L/Scanning:296, benutzt in V/ArchiveView:92, V/RootView:155, HausakteApp:180; T:2074, T:2095 |
+| N3 Person bei früher Ablage | **bestanden** | M/Models:303, M/DocStore:222, L/Scanning:327; T:2110 mit vier Fällen |
+| N4 Hilfeseite | **bestanden** | `support.html:6, 8`; T:2142 vergleicht beide Knopfnamen in Deutsch und Englisch |
+| „Erledigt“ bei der nächsten Frist | **bestanden**, siehe N6 | V/DeadlinesView:64; T:2172 liest den Knopf am gezeichneten Bild |
+| „Nur auf diesem iPhone“ | **bestanden** in der App | 8 Sprachen und Kamera-Hinweis; T:2154 |
+| Löschen: Test über alle Schlüssel | **teilweise** | T:2015 prüft die Schlüssel der App. `core.positiveMoments` und `core.reviewAskedVersion` bleiben stehen (Kern, nichts Persönliches) |
+| Titelbausteine, Filter nach Art, „Zuletzt abgelegt“ | weiter weg | unverändert; vertretbar, wenn gewollt |
+| Name, Anschrift, E-Mail | **offen, braucht den Inhaber** | `privacy.html:5`, `support.html:3` |
+
+### 2. Schwerpunkte
+| Frage | Ergebnis | Beleg |
+|---|---|---|
+| Papier geht beim Ablegen nicht verloren | bestanden | erst PDF, dann Verzeichnis; scheitert eins, bleiben die Seiten offen (M/DocStore:192, V/FilingView `file`); T:717 |
+| Seiten bei Abbruch oder App-Ende | **nicht bestanden** | N5 |
+| Verzeichnis beschädigt | bestanden | T:621, T:648; „Neu aufbauen“ nennt die Verluste vorher |
+| Löschen | bestanden, ohne Rückgängig | Rückfrage „Papier und PDF … löschen?“ (V/DocumentView:48); scheitert das Sichern, bleibt die PDF (M/DocStore:229). Ein Rückgängig gibt es nur für „Erledigt“ |
+| Zusammenführen, Seiten umordnen | entfällt | gibt es in der App nicht und wird nicht versprochen |
+| PDF: alle Seiten, Reihenfolge, Ausrichtung | im Quelltext richtig | L/Scanning:137, V/RootView:468, L/EmergencyBinder:106; Seitenzahl T:359. Reihenfolge und Drehung prüft kein Test. Für Fotos siehe N8 |
+| Texterkennung und Suche | bestanden | T:726, T:1563, T:1864, T:2074 |
+| Fristen und Datum | bestanden, Lücke N9 | T:1014 (Kalendertag in jeder Zeitzone). Zusätzlich hier mit Swift unter Linux gerechnet: 22 Zeilen aus 8 Sprachen in drei Zeitzonen. Kein falsches Datum, vier nicht erkannt |
+| Teilen gibt das gewählte Papier weiter | bestanden, Name siehe N7 | V/DocumentView:82, 166 nehmen die PDF genau dieses Papiers; Notfallmappe und ZIP scheitern laut, wenn eine PDF fehlt (T:699, T:788) |
+| Was das iPhone verlässt | bestanden | kein Netzaufruf in der App; `sheet.out.1–3`, `sheet.backup.1` und `privacy.html` nennen Teilen, ZIP, Käufe und Backup |
+| 8 Sprachen | bestanden | je 376 Schlüssel, `check_strings.py` meldet „Übersetzungen OK“ |
+| C617.1 | **steht drin** | `Apps/Hausakte/Resources/PrivacyInfo.xcprivacy`, dazu CA92.1 |
+| Tests abgeschwächt oder entfernt | nein | nur die Attrappe der Mitteilungen wurde erweitert; alle 117 alten Tests sind da, 13 neue |
+
+### 3. Neue Mängel
+**N5 · mittel · Nach einem Abbruch kann ein Papier mit fehlenden Seiten erscheinen, ohne Hinweis.**
+- Ablauf: Viele Seiten scannen. Während die Seiten gesichert werden, endet die App (Speicher knapp, beendet) oder das iPhone ist voll. Beim nächsten Start öffnet sich „Ablegen“ mit nur einem Teil der Seiten. Wer ablegt, hat ein unvollständiges Papier; die Zwischenablage wird danach gelöscht.
+- Ursache: `ScanInbox.save` schreibt Seite für Seite, Fehler werden verschluckt (L/Scanning:252–268). `load` nimmt, was da ist, und lässt auch unlesbare Seiten still weg (L/Scanning:270–276). Die erwartete Seitenzahl steht nirgends. Nachbau der Dateilogik: 20 gescannt, Abbruch nach 7, geladen 7. Am Gerät nicht nachgestellt.
+- Beim Einlesen von Fotos gilt schon die richtige Regel: „Lieber sagen, dass etwas fehlt“ (V/RootView:289).
+- Lösung: Seitenzahl zuerst mitschreiben. Fehlen beim Laden Seiten, das deutlich sagen („7 von 20 Seiten gerettet“) und „Neu scannen“ anbieten.
+- Test: drei Seiten sichern, die dritte Datei entfernen, laden: Ergebnis meldet 2 von 3. Dasselbe mit einer kaputten Datei. Vollständig gesichert: kein Hinweis.
+
+**N6 · klein · Doppeltipp auf „Erledigt“ kann zwei Fristen abhaken.**
+- Ablauf: „Erledigt“ bei der nächsten Frist schnell zweimal tippen. Nach dem ersten Tipp steht an derselben Stelle sofort die folgende Frist mit demselben Knopf; der zweite Tipp hakt sie auch ab. Ihre Erinnerung entfällt. Zu sehen ist das nur unter dem zugeklappten „Erledigt“.
+- Ursache: V/DeadlinesView:49–71, keine Sperre und keine eigene Kennung je Papier. Neu durch den sichtbaren Knopf. Aus dem Quelltext geschlossen, nicht am Gerät gesehen.
+- Lösung: Block mit `.id(doc.id)` versehen, Knopf nach dem Abhaken kurz sperren, am besten „Zurückholen“ einige Sekunden daneben zeigen.
+- Test: zwei Fristen, zweimal sofort nacheinander auslösen; nur die erste ist erledigt.
+
+**N7 · klein · Geteilte PDF hat einen unlesbaren Dateinamen.**
+- Ablauf: Papier öffnen, „Als PDF teilen“. Weitergegeben wird die gespeicherte Datei selbst, und die heißt wie die interne Kennung (`<Kennung>.pdf`), nicht „Reisepass Jana.pdf“. Der Titel steht nur in der Vorschau.
+- Ursache: V/DocumentView:82, 166 mit M/Models:327. ZIP und Notfallmappe haben lesbare Namen. Kein Fehler des Umbaus.
+- Lösung: beim Teilen einen Namen aus `ArchiveExport.clean(titel)` mitgeben. Kopien danach entfernen, wie bei der Notfallmappe. Test: Dateiname und Inhalt der geteilten Datei.
+
+**N8 · klein · Reihenfolge gewählter Fotos ist nicht zu sehen.**
+- Ablauf: Bis zu 10 Fotos werden zu einem Papier. Die Auswahl zeigt keine Nummern, die Ablegen-Seite nur die erste Seite. Eine falsche Reihenfolge fällt erst nach dem Ablegen auf und lässt sich in der App nicht ändern.
+- Ursache: V/RootView:93 ohne geordnete Auswahl. Ob iOS dabei je anders sortiert, ist hier nicht belegt.
+- Lösung: `selectionBehavior: .ordered`, dann nummeriert iOS die Fotos. Test: drei unterscheidbare Seiten, eine davon gedreht, als PDF; Reihenfolge und Ausrichtung am Text prüfen.
+
+**N9 · klein · Einige übliche Schreibweisen des Datums werden nicht erkannt.**
+- Mit Swift nachgerechnet, Ergebnis jeweils „keine Frist“: „Valable jusqu'au 1er mars 2039“, „Valid until 1st March 2039“, „Valido fino al 1° marzo 2039“, „Date of expiry 03 MAR/MARS 2039“ (zweisprachiger Ausweis). Es entsteht nie ein falsches Datum.
+- Ursache: L/DeadlineFinder, `writtenDMY` erlaubt nach dem Tag nur einen Punkt und nur einen Monatsnamen.
+- Lösung: „er“, „st/nd/rd/th“, „°/º“ und einen zweiten Monatsnamen nach „/“ zulassen. Test: diese vier Zeilen.
+
+**N10 · klein · PDF ohne Eintrag bleibt unsichtbar liegen.**
+- Ablauf: Endet die App genau zwischen dem Schreiben der PDF und dem Verzeichnis, oder scheitert beim Löschen das Entfernen der Datei, bleibt eine PDF ohne Eintrag zurück. Niemand sieht sie; nur „Alle Daten löschen“ entfernt sie. „Neu aufbauen“ überspringt unlesbare PDFs ebenso still.
+- Ursache: M/DocStore:198–208, 232, 339.
+- Lösung: Beim Start vergleichen; Dateien ohne Eintrag wieder zum Ablegen anbieten oder, wenn das Papier gelöscht wurde, entfernen. Test: PDF ohne Eintrag in den Ordner legen, laden.
+
+### 4. Am Gerät ansehen (nicht belegt)
+- Tipp auf eine Erinnerung, während Ablegen-Seite oder Bezahlseite offen ist (weiter offen).
+- iPhone-Speicher voll und Änderung bei offenem Papier: Der Hinweis hängt an der Hauptseite (V/RootView `Notices`). Erscheint er über dem offenen Blatt oder erst danach?
+
+### 5. Wartet auf Fotos (Lauf 52141418928, beim Schreiben noch in der Warteschlange)
+- Knopf „Erledigt“ unter der nächsten Frist: Platz, große Schrift, lange Wörter (Niederländisch, Polnisch), dunkel.
+- Alle übrigen Seiten dieses Standes, auch die Bilder in Englisch, Französisch und Polnisch.
+
+### 6. Nicht prüfbar
+- Kamera, echte Scans, Face ID, Käufe mit echten Preisen, Tempo und Speicher bei vielen Seiten.
+- Ob iOS zugestellte Mitteilungen wirklich vom Sperrbildschirm nimmt: Alle Tests zu N1 laufen mit einer Attrappe.
+- Ob Datenschutz- und Hilfeseite im Netz schon diesen Stand zeigen (von hier nicht erreichbar).
