@@ -646,3 +646,5 @@
 "details.trip.note" = "Po każdej zmianie Restitu oblicza na nowo kwotę, termin i pismo. Wysłane już pismo pozostaje jako dowód.";
 "details.companyAddress" = "Adres firmy (opcjonalnie)";
 "details.companyAddress.note" = "Pojawi się w piśmie pod nazwą. Jest na stronie kontaktowej lub w danych prawnych firmy.";
+"remind.outdated" = "Termin minął. Dane w sprawie się zmieniły: zamiast ponaglenia trzeba wysłać nowe pismo.";
+"stage.noClaim" = "Brak kwoty do żądania";

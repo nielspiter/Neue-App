@@ -28,6 +28,7 @@ light
 11b-bahn-eintippen -shotStage 2 -seedDemo YES -startTab check -shotMode rail -shotEditor YES
 12-akte -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES
 12b-akte-abgelehnt -shotStage 2 -seedDemo YES -shotState rejected -startTab files -shotOpenCase YES
+12e-akte-bahn-aendern -shotStage 2 -seedDemo YES -shotState rail -startTab files -shotOpenCase YES -shotTrip YES
 12c-anmeldung -shotStage 2 -seedDemo YES -startTab files -shotOpenProceeding YES
 12d-angemeldet -shotStage 2 -seedDemo YES -shotState registered -startTab files -shotOpenProceeding YES
 15-verfahren -shotStage 2 -shotEmpty YES -startTab proceedings

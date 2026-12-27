@@ -52,7 +52,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan) { _, want in
             if want { core.wantsImmediateScan = false; nav.tab = .check }
         }
-        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)\($0.changedAt?.description ?? "")" }) { _, _ in replan() }
+        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)\($0.changedAt?.description ?? "")\($0.letterIsOutdated)\($0.hasNoClaim)" }) { _, _ in replan() }
         // Neue Liste: Anmeldefristen vorbereiteter Klagen können sich geändert haben.
         .onChange(of: catalog.updated) { _, _ in replan() }
         // Klagen-Akten haben eine Frist aus der Liste: Darum die Liste einmal je Start nachladen, wenn es solche Akten gibt.
@@ -134,7 +134,7 @@ struct RootView: View {
         // Nur für automatische Bildschirmfotos (`-shotOpenCase YES`): den Flug-Fall öffnen.
         if defaults.bool(forKey: "shotOpenCase") {
             let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
-            nav.openCase = all.first { $0.kind == .flight && $0.stage == .draft } ?? all.first { $0.kind == .flight && $0.counterparty == "Lufthansa" }
+            nav.openCase = all.first { $0.kind == .rail && $0.isOpen } ?? all.first { $0.kind == .flight && $0.stage == .draft } ?? all.first { $0.kind == .flight && $0.counterparty == "Lufthansa" }
         }
         if defaults.bool(forKey: "shotPaid") {
             let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
@@ -171,6 +171,19 @@ enum DemoData {
         return input
     }
 
+    /// Offene Bahn-Akte mit allen Antworten der Prüfung, zum Ändern unter „Reise und Vorfall“.
+    @MainActor
+    static func railCase(_ travel: Date, now: Date = .now) -> CaseFile? {
+        var i = CheckInput()
+        i.mode = .rail
+        i.carrier = "Deutsche Bahn"; i.flightNumber = "ICE 597"
+        i.from = "Hamburg"; i.to = "Köln"; i.fromCountry = "DE"; i.toCountry = "DE"
+        i.date = travel
+        i.disruption = .delay; i.delayMinutes = 130; i.ticketPrice = 89.90
+        i.passengerName = "Erika Mustermann"
+        return i.assess(now: now).map { i.makeCase($0, now: now) }
+    }
+
     /// Löscht nur Beispielakten.
     @MainActor
     static func clear(_ context: ModelContext) {
@@ -181,7 +194,7 @@ enum DemoData {
     /// Legt die Beispielakten frisch an und ersetzt die alten (Sprache und Tag stimmen dann immer); mit eigenen Akten passiert nichts.
     /// - Parameters:
     ///   - draft: dazu der neue Eurowings-Fall als Entwurf (Foto des Briefs vor dem Absenden).
-    ///   - state: anderer Stand der Beispielakten: `overdue`, `early`, `claim`, `rejected`, `registered`.
+    ///   - state: anderer Stand der Beispielakten: `overdue`, `early`, `claim`, `rejected`, `registered`, `rail` (dazu eine offene Bahn-Akte).
     @MainActor
     static func seed(into context: ModelContext, draft: Bool = false, state: String = "") {
         clear(context)
@@ -230,6 +243,10 @@ enum DemoData {
         var all = state == "early" ? [lh, db, fr] : [lh, fw, db, fr]
         let input = newCheck(now: now)
         if draft, let result = input.assess(now: now) { all.append(input.makeCase(result, now: now)) }
+        if state == "rail", let open = railCase(day(-20), now: now) {
+            open.markSent(day(-10))
+            all.insert(open, at: 0)
+        }
         for c in all {
             c.notes = mark
             context.insert(c)

@@ -1,4 +1,5 @@
 import AVFoundation
+import SwiftUI
 import XCTest
 @testable import Restitu
 
@@ -359,5 +360,165 @@ final class NachpruefungTests: XCTestCase {
         claim.markRegistered(local(2026, 12, 20))
         XCTAssertEqual(Ledger.occupied([claim]), 0)
         XCTAssertEqual(Ledger.occupied([claim, flight]), 1)
+    }
+
+    // MARK: Lauf 2: P1, P2 und die kleinen Punkte S1 bis S7
+
+    func testTripEditShowsTheCaseAndKeepsItsMode() throws {
+        let now = local(2026, 12, 27), day = local(2026, 12, 10)
+        for mode in [TransportMode.rail, .bus] {
+            let c = try newCase(ground(mode, "DE", "DE", day), now: now)
+            let edit = TripEdit(c)
+            XCTAssertEqual(edit.input.mode, mode)
+            XCTAssertEqual(edit.input.from, "A"); XCTAssertEqual(edit.input.to, "B"); XCTAssertEqual(key(edit.input.date), "2026-12-10")
+            // Eine vollständige Flug-Eingabe gehört nicht in diese Akte.
+            let before = c.claimStamp, raw = c.inputRaw, reasons = c.reasonKeysRaw
+            XCTAssertFalse(c.update(from: flightInput(day), now: now))
+            XCTAssertEqual(c.claimStamp, before); XCTAssertEqual(c.inputRaw, raw); XCTAssertEqual(c.reasonKeysRaw, reasons)
+            XCTAssertNil(c.changedAt)
+        }
+        let flight = try newCase(flightInput(day), now: now)
+        XCTAssertFalse(flight.update(from: ground(.rail, "DE", "DE", day), now: now))
+        XCTAssertEqual(flight.reference, "LH 1172")
+        XCTAssertTrue(flight.update(from: flightInput(day, delay: 200), now: now))
+    }
+
+    /// Das Blatt selbst, beim ersten Öffnen: Start und Ziel der Bahn-Akte stehen in den Feldern.
+    func testTripSheetOpensFilledTheFirstTime() async throws {
+        let c = try XCTUnwrap(DemoData.railCase(Date().addingTimeInterval(-20 * 86_400)))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        UserDefaults.standard.set(true, forKey: "shotTrip")
+        let window = UIWindow(windowScene: scene)
+        defer { UserDefaults.standard.removeObject(forKey: "shotTrip"); window.isHidden = true }
+        window.rootViewController = UIHostingController(rootView: DetailsSheet(file: c))
+        window.makeKeyAndVisible()
+        func texts(_ v: UIView) -> [String] {
+            ((v as? UITextField)?.text).map { [$0] } ?? v.subviews.flatMap(texts)
+        }
+        var found: [String] = []
+        for _ in 0..<60 {
+            try await Task.sleep(for: .milliseconds(250))
+            guard let sheet = window.rootViewController?.presentedViewController else { continue }
+            found = texts(sheet.view)
+            if !found.isEmpty { break }
+        }
+        XCTAssertTrue(found.contains("Hamburg") && found.contains("Köln"), "\(found)")
+    }
+
+    func testOverdueStepIsTheSameEverywhere() throws {
+        let c = try newCase(flightInput(local(2026, 11, 1)), now: local(2026, 11, 5))
+        StepDateSheet.apply(.markSent, to: c, on: local(2026, 11, 6))
+        let late = local(2026, 12, 20)
+        XCTAssertEqual(CaseFlow.overdueStep(c, now: late), .remind)
+        XCTAssertEqual(ReminderPlanner.plans(cases: [c]).first?.body, T("remind.first"))
+        // Ziel berichtigt, kein neuer Brief: nicht mahnen, sondern neu schreiben.
+        var i = c.storedInput(); i.to = "CDG"
+        XCTAssertTrue(c.update(from: i, now: local(2026, 11, 20)))
+        XCTAssertEqual(c.amountHigh, 250); XCTAssertTrue(c.letterIsOutdated)
+        XCTAssertEqual(CaseFlow.overdueStep(c, now: late), .letterAgain)
+        XCTAssertEqual(CaseFlow.main(c, now: late), CaseFlow.actions(c, now: late).first)
+        XCTAssertEqual(ReminderPlanner.plans(cases: [c]).first?.body, T("remind.outdated"))
+        // Auch nach der Erinnerung geht der überholte Brief vor der Schlichtung.
+        c.markReminded(local(2026, 12, 8))
+        XCTAssertEqual(CaseFlow.main(c, now: local(2027, 2, 20)), .letterAgain)
+        // Vor Fristende gibt es keinen Hauptschritt dieser Art.
+        XCTAssertNil(CaseFlow.overdueStep(c, now: local(2026, 12, 9)))
+    }
+
+    func testHomeButtonFollowsTheStep() {
+        XCTAssertEqual(HomeLetter.mode(.remind), .reminder); XCTAssertEqual(DeadlinesView.title(.remind), T("deadlines.remind"))
+        XCTAssertEqual(HomeLetter.mode(.letterAgain), .first); XCTAssertEqual(DeadlinesView.title(.letterAgain), T("case.letterAgain"))
+        XCTAssertNil(HomeLetter.mode(.conciliationLink)); XCTAssertEqual(DeadlinesView.title(.conciliationLink), T("deadlines.next"))
+        XCTAssertEqual(DeadlinesView.title(nil), T("deadlines.open"))
+    }
+
+    func testNoClaimIsNeverPushed() throws {
+        let c = try newCase(flightInput(local(2026, 11, 1)), now: local(2026, 11, 5))
+        StepDateSheet.apply(.markSent, to: c, on: local(2026, 11, 6))
+        XCTAssertFalse(ReminderPlanner.plans(cases: [c]).isEmpty)
+        var i = c.storedInput(); i.delayMinutes = 60
+        XCTAssertTrue(c.update(from: i, now: local(2026, 11, 20)))
+        XCTAssertTrue(c.hasNoClaim)
+        XCTAssertTrue(ReminderPlanner.plans(cases: [c]).isEmpty, "weder Erinnerung noch Verjährung")
+        let late = local(2027, 3, 1)
+        XCTAssertEqual(CaseFlow.actions(c, now: late), [.paid, .rejected]); XCTAssertNil(CaseFlow.overdueStep(c, now: late))
+        XCTAssertNil(Agenda([c], now: late) { _ in nil }.lead)
+        c.markReminded(local(2026, 12, 8))
+        XCTAssertEqual(CaseFlow.actions(c, now: late), [.paid, .rejected], "keine Schlichtung ohne Anspruch")
+        c.markRejected(local(2026, 12, 20))
+        XCTAssertEqual(CaseFlow.actions(c, now: late), [.paid]); XCTAssertTrue(ReminderPlanner.plans(cases: [c]).isEmpty)
+    }
+
+    func testLeapDayPassAndOlderYears() {
+        let now = local(2026, 12, 27)
+        var i = CheckInput()
+        i.apply(pass(day: 366), now: now)
+        XCTAssertEqual(i.yearChoices, ["2024-12-31"]); XCTAssertEqual(key(i.date), "2024-12-31")
+        XCTAssertTrue(i.missing(now: now).contains(.year), "nie still heute")
+        XCTAssertEqual(Set(pass(day: 100).dates(now: now).map { Calendar.current.component(.year, from: $0) }), [2023, 2024, 2025, 2026, 2027])
+    }
+
+    func testScannedDayStandsInTheFirstStep() {
+        let now = local(2026, 12, 27)
+        var i = CheckInput()
+        i.apply(pass(day: 354), now: now)
+        XCTAssertEqual(key(i.date), "2026-12-20"); XCTAssertTrue(i.yearChoices.isEmpty)
+        XCTAssertTrue(EditorStep.asksDayFirst(i, afterScan: true, passDays: i.yearChoices))
+        XCTAssertFalse(EditorStep.asksDayFirst(i, afterScan: false, passDays: []), "beim Eintippen bleibt der Tag bei den Flugdaten")
+        i.apply(pass(day: 3), now: now)
+        XCTAssertFalse(EditorStep.asksDayFirst(i, afterScan: true, passDays: i.yearChoices), "dort fragt schon die Auswahl der Jahre")
+    }
+
+    func testNamesWithThreeLettersBecomeTheCode() throws {
+        for (carrier, number, wanted) in [("SAS", "SK1172", "SK 1172"), ("LOT", "LO381", "LO 381"), ("KLM", "1772", "KL 1772"), ("LH", "LH 1172", "LH 1172")] {
+            var i = flightInput(local(2026, 12, 10))
+            i.carrier = carrier; i.flightNumber = number
+            let c = try newCase(i, now: local(2026, 12, 27))
+            XCTAssertEqual(c.reference, wanted); XCTAssertEqual(c.counterparty, Carriers.name(carrier))
+        }
+    }
+
+    func testReadDaySurvivesAWrongTap() {
+        let now = local(2026, 12, 27)
+        var i = flightInput(local(2027, 1, 6), delay: nil)
+        i.choose(.cancellation, passDays: [], now: now)
+        i.choose(.delay, passDays: [], now: now)
+        XCTAssertEqual(key(i.date), "2026-12-27")
+        i.choose(.cancellation, passDays: [], now: now)
+        XCTAssertEqual(key(i.date), "2027-01-06")
+        // Inzwischen selbst gewählt: Dieser Tag bleibt.
+        i.choose(.delay, passDays: [], now: now)
+        i.date = local(2026, 12, 20)
+        i.choose(.cancellation, passDays: [], now: now)
+        XCTAssertEqual(key(i.date), "2026-12-20")
+    }
+
+    func testSharedTextSurvivesStepBack() throws {
+        let c = try newCase(flightInput(local(2026, 12, 10)), now: local(2026, 12, 11))
+        let text = LetterBuilder.full(c, now: local(2026, 12, 20))
+        c.rememberShared(text, reminder: false, day: local(2026, 12, 20))
+        StepDateSheet.apply(.markSent, to: c, on: local(2026, 12, 23))
+        let copy = CaseRecord(c).makeCase()
+        for file in [c, copy] {
+            file.stepBack()
+            XCTAssertEqual(file.stage, .draft)
+            file.address = "Neuer Weg 9\n10115 Berlin"
+            StepDateSheet.apply(.markSent, to: file, on: local(2026, 12, 22))
+            XCTAssertEqual(file.letterText, text); XCTAssertEqual(key(file.letterDay), "2026-12-20"); XCTAssertEqual(key(file.sentAt), "2026-12-22")
+        }
+        // Nie geteilt: Der Brief trägt das neu bestätigte Datum.
+        let own = try newCase(flightInput(local(2026, 12, 10)), now: local(2026, 12, 11))
+        StepDateSheet.apply(.markSent, to: own, on: local(2026, 12, 23))
+        own.stepBack()
+        StepDateSheet.apply(.markSent, to: own, on: local(2026, 12, 22))
+        XCTAssertEqual(key(own.letterDay), "2026-12-22")
+    }
+
+    func testOldSeasonTicketKeepsItsKind() {
+        for rate in SeasonRate.allCases {
+            let c = CaseFile(kind: .rail, counterparty: "Deutsche Bahn")
+            c.ticketKindRaw = TicketKind.season.rawValue; c.amountHigh = rate.amount; c.reasonKeys = ["why.rail.season"]
+            XCTAssertEqual(c.storedInput().seasonRate, rate)
+        }
     }
 }

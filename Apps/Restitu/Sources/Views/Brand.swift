@@ -68,7 +68,7 @@ struct TurnLine: View {
     /// Läuft die Frist noch, ist die Gegenseite am Zug; danach (und im Entwurf) Sie.
     static func isYours(_ c: CaseFile, now: Date = .now) -> Bool {
         switch c.stage {
-        case .waitingFirst, .waitingSecond: return CaseFlow.isOverdue(c, now: now)
+        case .waitingFirst, .waitingSecond: return !c.hasNoClaim && CaseFlow.isOverdue(c, now: now)
         case .conciliation, .registered: return false
         case .draft, .rejected, .paid: return true
         }

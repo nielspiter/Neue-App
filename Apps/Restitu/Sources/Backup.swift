@@ -51,6 +51,8 @@ struct CaseRecord: Codable, Equatable {
     var reminderDay: Date?
     var shared: String?
     var oldLetters: String?
+    var letterWasShared: Bool?
+    var reminderWasShared: Bool?
 
     init(_ c: CaseFile) {
         uuid = c.uuid; createdAt = c.createdAt; kind = c.kindRaw; stage = c.stageRaw
@@ -65,6 +67,7 @@ struct CaseRecord: Codable, Equatable {
         input = c.inputRaw; changedAt = c.changedAt; companyAddress = c.companyAddress; letterLang = c.letterLang
         letterStamp = c.letterStamp; reminderStamp = c.reminderStamp; letterDay = c.letterDay; reminderDay = c.reminderDay
         shared = c.sharedRaw; oldLetters = c.oldLettersRaw
+        letterWasShared = c.letterWasShared; reminderWasShared = c.reminderWasShared
     }
 
     func makeCase() -> CaseFile {
@@ -87,6 +90,7 @@ struct CaseRecord: Codable, Equatable {
         c.inputRaw = input ?? ""; c.changedAt = changedAt; c.companyAddress = companyAddress ?? ""; c.letterLang = letterLang ?? ""
         c.letterStamp = letterStamp ?? ""; c.reminderStamp = reminderStamp ?? ""; c.letterDay = letterDay; c.reminderDay = reminderDay
         c.sharedRaw = shared ?? ""; c.oldLettersRaw = oldLetters ?? ""
+        c.letterWasShared = letterWasShared ?? false; c.reminderWasShared = reminderWasShared ?? false
         return c
     }
 }

@@ -445,8 +445,14 @@ extension CheckInput {
     /// Neuer Vorfall. Nur ein Ausfall kann in der Zukunft liegen: Sonst gilt wieder die offene Auswahl des Scans oder heute.
     mutating func choose(_ d: Disruption, passDays: [String], now: Date = .now) {
         disruption = d
-        guard d != .cancellation, isAhead(now: now) else { return }
-        if passDays.isEmpty { date = now } else { yearChoices = passDays }
+        if d == .cancellation {
+            // Nur versehentlich gewechselt: Der gelesene oder gewählte Tag gilt wieder, außer es wurde inzwischen ein anderer gewählt.
+            if let held = heldDay, DayKey.string(date) == DayKey.string(now) { date = held }
+            heldDay = nil
+            return
+        }
+        guard isAhead(now: now) else { return }
+        if passDays.isEmpty { heldDay = date; date = now } else { yearChoices = passDays }
     }
 }
 
@@ -579,6 +585,12 @@ enum EditorStep: Equatable {
         return input.missing.contains { of($0) == .route } ? [.what, .route, .details] : [.what, .details]
     }
 
+    /// Steht der Reisetag schon bei „Was ist passiert?“? Bei einem Ausfall hängt die nächste Frage von ihm ab. Nach einem Scan ohne
+    /// Rückfrage zum Jahr steht er gleich im ersten Schritt, damit eine Karte aus einem früheren Jahr auffällt.
+    static func asksDayFirst(_ input: CheckInput, afterScan: Bool, passDays: [String]) -> Bool {
+        input.yearChoices.isEmpty && (input.disruption == .cancellation || (afterScan && passDays.isEmpty))
+    }
+
     /// Wer Fehlendes ergänzt, landet gleich bei der ersten offenen Angabe.
     static func start(_ input: CheckInput, steps: [EditorStep], hasInput: Bool, afterScan: Bool) -> Int {
         guard hasInput, !afterScan else { return 0 }
@@ -600,9 +612,11 @@ struct CheckEditor: View {
     @State private var passDays: [String]
     /// Zum Ändern einer Akte: Gesichert wird erst, wenn nichts mehr fehlt.
     private let mustBeComplete: Bool
+    private let afterScan: Bool
 
     init(input: Binding<CheckInput>, hasInput: Binding<Bool>, afterScan: Bool = false, mustBeComplete: Bool = false) {
         self.mustBeComplete = mustBeComplete
+        self.afterScan = afterScan
         _input = input
         _hasInput = hasInput
         let draft = Self.start(input.wrappedValue)
@@ -922,8 +936,7 @@ struct CheckEditor: View {
             RowStack(items: CheckInput.disruptions(for: draft.mode)) { disruptionRow($0) }
                 .fieldBox()
             yearRow
-            // Bei einem Ausfall hängt die nächste Frage vom Reisetag ab; er darf noch kommen.
-            if draft.disruption == .cancellation, draft.yearChoices.isEmpty { dateField }
+            if EditorStep.asksDayFirst(draft, afterScan: afterScan, passDays: passDays) { dateField }
             if draft.asksDelay {
                 DurationField(title: T(draft.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), minutes: $draft.delayMinutes, isLarge: true)
                     .padding(.top, 8)
@@ -974,7 +987,7 @@ struct CheckEditor: View {
 
     private var dateField: some View {
         // Ein nicht mehr wählbarer Tag wird nie still durch einen anderen ersetzt: `CheckInput.choose` setzt ihn sichtbar neu.
-        DatePicker(selection: $draft.date, in: ...draft.latestDay(), displayedComponents: .date) {
+        DatePicker(selection: $draft.date, in: ...max(draft.latestDay(), draft.date), displayedComponents: .date) {
             Text(T("check.f.date")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
         }
         .editorField()
@@ -1016,7 +1029,7 @@ struct CheckEditor: View {
             LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number, isBoxed: true)
                 .keyboardType(isFlight ? .numbersAndPunctuation : .default)
             // Eigenes Feld: Neben der Flugnummer säße der Datumsknopf immer auf einer anderen Höhe.
-            if draft.disruption != .cancellation, draft.yearChoices.isEmpty { dateField }
+            if draft.yearChoices.isEmpty, !EditorStep.asksDayFirst(draft, afterScan: afterScan, passDays: passDays) { dateField }
             if draft.needsCarrierQuestion { AnswerPicker(title: T("check.f.carrierEU"), answer: $draft.carrierEU) }
             if draft.mode == .rail {
                 ChoiceRow(title: T("check.f.ticket"), selection: $draft.ticket, options: TicketKind.allCases.map { ($0, T("ticket.\($0.rawValue)")) })

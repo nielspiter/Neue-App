@@ -21,10 +21,11 @@ struct BoardingPass: Equatable {
     /// „LH 1172“.
     var flight: String { "\(carrier) \(flightNumber)" }
 
-    /// Mögliche Reisetage: Die Bordkarte nennt nur den Tag im Jahr, nie das Jahr. Voriges, dieses und nächstes Jahr, der nächstliegende zuerst.
+    /// Mögliche Reisetage: Die Bordkarte nennt nur den Tag im Jahr, nie das Jahr. Nächstes, dieses und die drei
+    /// Jahre davor (so lange lässt sich nach deutschem Recht fordern), der nächstliegende zuerst. Tag 366 gibt es nur in Schaltjahren.
     func dates(now: Date = .now, calendar: Calendar = .current) -> [Date] {
         let year = calendar.component(.year, from: now)
-        return [year, year - 1, year + 1].compactMap { y -> Date? in
+        return (-3...1).map { year + $0 }.compactMap { y -> Date? in
             guard let jan1 = calendar.date(from: DateComponents(year: y, month: 1, day: 1)),
                   let d = calendar.date(byAdding: .day, value: dayOfYear - 1, to: jan1), calendar.component(.year, from: d) == y else { return nil }
             return d
@@ -218,6 +219,8 @@ struct CheckInput: Equatable, Codable {
     var choiceOffered: Answer?
     var passengerName = ""
     var bookingCode = ""
+    /// Künftiger Reisetag, den ein Wechsel auf „Verspätung“ auf heute gesetzt hat: Beim Zurückwechseln gilt er wieder.
+    var heldDay: Date?
 
     /// Was für ein Ergebnis noch fehlt (Textschlüssel `check.need.<name>`).
     enum Need: String, CaseIterable {
@@ -414,7 +417,8 @@ struct CheckInput: Equatable, Codable {
         let code = carrier.trimmingCharacters(in: .whitespaces)
         let number = mode == .flight ? Carriers.number(flightNumber, carrier: carrier) : flightNumber
         c.counterparty = mode == .flight ? Carriers.name(carrier) : code
-        c.reference = mode == .flight && code.count <= 3 ? "\(code.uppercased()) \(number)".trimmingCharacters(in: .whitespaces) : flightNumber
+        // Das Kürzel, nicht der Name: „SAS“ mit „SK1172“ ist Flug „SK 1172“.
+        c.reference = mode == .flight && code.count <= 3 ? "\(Carriers.code(for: code)) \(number)".trimmingCharacters(in: .whitespaces) : flightNumber
         c.origin = mode == .flight ? from.uppercased() : from
         c.destination = mode == .flight ? to.uppercased() : to
         c.via = mode == .flight ? via.uppercased() : ""
@@ -429,6 +433,7 @@ struct CheckInput: Equatable, Codable {
         c.ticketKindRaw = mode == .rail ? ticket.rawValue : ""
         // Was heute aus dem Reisetag folgt (mindestens 14 Tage vorher erfahren), gilt auch später noch.
         var kept = self
+        kept.heldDay = nil
         if mode == .flight, disruption == .cancellation { kept.notice = knownNotice(now: now) }
         c.inputRaw = Pack.string(kept)
     }
@@ -784,6 +789,8 @@ struct Agenda {
         let open = cases.filter(\.isOpen)
         /// Letzter Tag, der jetzt zählt: Frist aus einem Brief oder Ende der Anmeldung in höchstens 30 Tagen.
         func deadline(_ c: CaseFile) -> Date? {
+            // Ohne Anspruch steht die Akte nie oben: Es gibt nichts zu fordern.
+            guard !c.hasNoClaim else { return nil }
             if let d = c.activeDeadline { return d }
             guard c.kind == .proceeding, c.stage == .draft, let p = proceeding(c.proceedingID), p.endsSoon(now: now) else { return nil }
             return p.registrationUntil.flatMap { DayKey.date($0) }

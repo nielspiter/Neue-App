@@ -646,3 +646,5 @@
 "details.trip.note" = "Após cada alteração, o Restitu recalcula valor, prazo e carta. Uma carta já enviada fica guardada como prova.";
 "details.companyAddress" = "Morada da empresa (opcional)";
 "details.companyAddress.note" = "Aparece então na carta por baixo do nome. Encontra-a na página de contactos ou no aviso legal da empresa.";
+"remind.outdated" = "O prazo terminou. Os seus dados mudaram: envie uma nova carta em vez de um lembrete.";
+"stage.noClaim" = "Nenhum valor a reclamar";

@@ -646,3 +646,5 @@
 "details.trip.note" = "Nach jeder Änderung rechnet Restitu Betrag, Frist und Brief neu. Ein schon verschickter Brief bleibt als Beleg erhalten.";
 "details.companyAddress" = "Anschrift des Unternehmens (freiwillig)";
 "details.companyAddress.note" = "Steht dann im Brief unter dem Namen. Sie finden sie auf der Kontaktseite oder im Impressum des Unternehmens.";
+"remind.outdated" = "Die Frist ist um. Ihre Angaben haben sich geändert: Schicken Sie einen neuen Brief statt einer Erinnerung.";
+"stage.noClaim" = "Kein Betrag zu fordern";

@@ -646,3 +646,5 @@
 "details.trip.note" = "Après chaque modification, Restitu recalcule le montant, le délai et la lettre. Une lettre déjà envoyée est conservée comme preuve.";
 "details.companyAddress" = "Adresse de l’entreprise (facultatif)";
 "details.companyAddress.note" = "Elle figure alors dans la lettre sous le nom. Vous la trouverez sur la page de contact ou les mentions légales de l’entreprise.";
+"remind.outdated" = "Le délai est dépassé. Vos informations ont changé : envoyez une nouvelle lettre au lieu d’une relance.";
+"stage.noClaim" = "Aucun montant à réclamer";

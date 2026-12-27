@@ -646,3 +646,5 @@
 "details.trip.note" = "After every change Restitu recalculates amount, deadline and letter. A letter you already sent is kept as proof.";
 "details.companyAddress" = "Company address (optional)";
 "details.companyAddress.note" = "It then appears in the letter below the name. You find it on the company’s contact or legal notice page.";
+"remind.outdated" = "The deadline has passed. Your details have changed: send a new letter instead of a reminder.";
+"stage.noClaim" = "No amount to claim";

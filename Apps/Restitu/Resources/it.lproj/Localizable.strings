@@ -646,3 +646,5 @@
 "details.trip.note" = "Dopo ogni modifica Restitu ricalcola importo, termine e lettera. Una lettera già inviata resta come prova.";
 "details.companyAddress" = "Indirizzo dell’impresa (facoltativo)";
 "details.companyAddress.note" = "Compare poi nella lettera sotto il nome. La trova nella pagina dei contatti o nelle note legali dell’impresa.";
+"remind.outdated" = "Il termine è scaduto. I Suoi dati sono cambiati: invii una nuova lettera invece di un sollecito.";
+"stage.noClaim" = "Nessun importo da richiedere";

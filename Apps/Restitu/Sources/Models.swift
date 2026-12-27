@@ -83,6 +83,9 @@ final class CaseFile {
     var reminderDay: Date?
     /// Geteilter oder kopierter, noch nicht als gesendet bestätigter Brief (JSON von `SharedLetter`).
     var sharedRaw: String = ""
+    /// Der als gesendet bestätigte Wortlaut wurde vorher geteilt oder kopiert (sonst schrieb ihn die App beim Bestätigen).
+    var letterWasShared: Bool = false
+    var reminderWasShared: Bool = false
     /// Frühere, durch einen neuen Brief ersetzte Schreiben (JSON von `[SentLetter]`), die ältesten zuerst.
     var oldLettersRaw: String = ""
 
@@ -271,11 +274,17 @@ final class CaseFile {
         switch stage {
         case .draft: return
         case .waitingFirst:
+            // Was geteilt wurde, bleibt der Beleg, auch wenn der Tag gleich anders bestätigt wird.
+            sharedRaw = letterWasShared ? handedOver(letterText, letterDay ?? sentAt, letterStamp, isReminder: false) : ""
+            letterWasShared = false
             // War es ein neuer Brief nach geänderten Angaben, gilt wieder der Stand davor.
             if restoreOldLetter() { return }
             sentAt = nil
         case .registered: registeredAt = nil; sentAt = nil
-        case .waitingSecond: remindedAt = nil
+        case .waitingSecond:
+            sharedRaw = reminderWasShared ? handedOver(reminderText, reminderDay ?? remindedAt, reminderStamp, isReminder: true) : ""
+            reminderWasShared = false
+            remindedAt = nil
         case .conciliation: conciliationAt = nil
         case .rejected: rejectedAt = nil
         case .paid: paidAt = nil; paidAmount = 0
@@ -292,7 +301,32 @@ enum CaseAction: String, Equatable {
     case letterAgain
 }
 
+extension TransportMode {
+    /// Art der Akte zu diesem Verkehrsmittel.
+    var caseKind: CaseKind {
+        switch self {
+        case .flight: return .flight
+        case .rail: return .rail
+        case .bus: return .bus
+        }
+    }
+}
+
 enum CaseFlow {
+    /// Der Hauptschritt: eine Stelle für den Knopf in der Akte, den auf „Fristen“ und die Mitteilung. Ein überholter Brief geht vor;
+    /// bei der Schlichtung zählt zuerst die Seite der Stelle, dann das Bestätigen des Antrags.
+    static func main(_ c: CaseFile, now: Date = .now) -> CaseAction? {
+        let list = actions(c, now: now)
+        guard list.first != .letterAgain, c.stage != .conciliation else { return list.first }
+        return list.first { $0 == .conciliationLink || $0 == .conciliationAbroad } ?? list.first
+    }
+
+    /// Der Hauptschritt nach abgelaufener Frist, wenn es mehr zu tun gibt, als die Antwort einzutragen.
+    static func overdueStep(_ c: CaseFile, now: Date = .now) -> CaseAction? {
+        guard isOverdue(c, now: now) else { return nil }
+        return main(c, now: now).flatMap { [.paid, .rejected].contains($0) ? nil : $0 }
+    }
+
     /// Frist abgelaufen (nur bei laufender Frist).
     static func isOverdue(_ c: CaseFile, now: Date = .now) -> Bool {
         guard let d = c.activeDeadline else { return false }
@@ -326,6 +360,9 @@ enum CaseFlow {
     }
 
     private static func settled(_ c: CaseFile, overdue: Bool, now: Date) -> [CaseAction] {
+        // Ohne Anspruch gibt es nichts anzumahnen und nichts zu schlichten; nur die Antwort lässt sich noch eintragen.
+        if c.hasNoClaim, [.waitingFirst, .waitingSecond].contains(c.stage) { return [.paid, .rejected] }
+        if c.hasNoClaim, c.stage == .rejected { return [.paid] }
         switch c.stage {
         case .draft: return c.hasNoClaim ? [] : [.letter, .markSent]
         // Auch nach Fristende kann das Geld noch kommen oder eine Absage: Akte bleibt abschließbar.
@@ -405,6 +442,9 @@ struct SentLetter: Codable, Equatable {
     var reminderStamp: String
     var letterDay: Date?
     var reminderDay: Date?
+    /// Erst seit dem 27.12.2026 (Lauf 2), darum ohne Pflicht.
+    var letterWasShared: Bool?
+    var reminderWasShared: Bool?
 }
 
 /// Der Wortlaut, der die App verlassen hat, mit dem Tag, der darin steht.
@@ -456,10 +496,11 @@ extension CaseFile {
         if reminderStamp.isEmpty, !reminderText.isEmpty { reminderStamp = claimStamp }
     }
 
-    /// Neue Angaben zu Reise oder Vorfall: Betrag, Gründe, Frist und Brief folgen daraus. Fehlt eine Angabe, ändert sich nichts.
+    /// Neue Angaben zu Reise oder Vorfall: Betrag, Gründe, Frist und Brief folgen daraus. Fehlt eine Angabe oder gehört die Eingabe zu
+    /// einem anderen Verkehrsmittel, ändert sich nichts.
     @discardableResult
     func update(from input: CheckInput, now: Date = .now) -> Bool {
-        guard let result = input.assess(now: now) else { return false }
+        guard kind == input.mode.caseKind, let result = input.assess(now: now) else { return false }
         keepStamps()
         input.fill(self, result, now: now)
         changedAt = now
@@ -487,6 +528,8 @@ extension CaseFile {
         if let disruption { i.disruption = disruption }
         i.delayMinutes = delayMinutes
         i.ticketPrice = ticketPrice; i.ticket = ticketKind
+        // Art der Zeitkarte: Jeder feste Betrag gehört zu genau einer.
+        if kind == .rail, ticketKind == .season, let rate = SeasonRate.allCases.first(where: { abs($0.amount - amountHigh) < 0.005 }) { i.seasonRate = rate }
         let keys = Set(reasonKeys)
         if keys.contains("why.flight.notice14") { i.notice = .days14 }
         if keys.contains("why.flight.cancelUnknownNotice") { i.notice = .unknown }
@@ -509,17 +552,22 @@ extension CaseFile {
         sharedRaw = Pack.string(SharedLetter(text: text, day: day, stamp: claimStamp, isReminder: reminder))
     }
 
+    private func handedOver(_ text: String, _ day: Date?, _ stamp: String, isReminder: Bool) -> String {
+        guard !text.isEmpty, let day else { return "" }
+        return Pack.string(SharedLetter(text: text, day: day, stamp: stamp, isReminder: isReminder))
+    }
+
     /// Hält Wortlaut, Briefdatum und Grundlage des verschickten Schreibens fest.
     func keepSentText(reminder: Bool, day: Date) {
         let handed = shared.flatMap { $0.isReminder == reminder ? $0 : nil }
         let text = handed?.text ?? LetterBuilder.full(self, reminder: reminder, now: day)
         let written = handed?.day ?? day, stamp = handed?.stamp ?? claimStamp
         if reminder {
-            reminderText = text; reminderDay = written; reminderStamp = stamp
+            reminderText = text; reminderDay = written; reminderStamp = stamp; reminderWasShared = handed != nil
         } else {
             // Ein neuer Brief ersetzt den verschickten; der alte bleibt als Beleg liegen.
             if stage != .draft { archiveLetter() }
-            letterText = text; letterDay = written; letterStamp = stamp
+            letterText = text; letterDay = written; letterStamp = stamp; letterWasShared = handed != nil
         }
         sharedRaw = ""
     }
@@ -527,9 +575,9 @@ extension CaseFile {
     private func archiveLetter() {
         oldLetters.append(SentLetter(stage: stageRaw, sentAt: sentAt, remindedAt: remindedAt, conciliationAt: conciliationAt, rejectedAt: rejectedAt,
                                      letterText: letterText, reminderText: reminderText, letterStamp: letterStamp, reminderStamp: reminderStamp,
-                                     letterDay: letterDay, reminderDay: reminderDay))
+                                     letterDay: letterDay, reminderDay: reminderDay, letterWasShared: letterWasShared, reminderWasShared: reminderWasShared))
         remindedAt = nil; conciliationAt = nil; rejectedAt = nil
-        reminderText = ""; reminderStamp = ""; reminderDay = nil
+        reminderText = ""; reminderStamp = ""; reminderDay = nil; reminderWasShared = false
     }
 
     private func restoreOldLetter() -> Bool {
@@ -539,6 +587,7 @@ extension CaseFile {
         letterText = old.letterText; reminderText = old.reminderText
         letterStamp = old.letterStamp; reminderStamp = old.reminderStamp
         letterDay = old.letterDay; reminderDay = old.reminderDay
+        letterWasShared = old.letterWasShared ?? false; reminderWasShared = old.reminderWasShared ?? false
         return true
     }
 }

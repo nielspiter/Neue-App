@@ -65,6 +65,8 @@ struct CaseDetailView: View {
             if UserDefaults.standard.bool(forKey: "shotLetter"), file.kind != .proceeding {
                 letter = file.letterText.isEmpty ? .first : .sentFirst
             }
+            // Ebenso (`-shotTrip YES`): „Ihre Angaben“ und darin „Reise und Vorfall“.
+            if UserDefaults.standard.bool(forKey: "shotTrip") { editingDetails = true }
             // Ebenso (`-shotSent YES`): den Tag des Briefs wählen.
             if UserDefaults.standard.bool(forKey: "shotSent"), file.stage == .draft, file.kind != .proceeding { dating = .markSent }
         }
@@ -108,23 +110,22 @@ struct CaseDetailView: View {
     /// „Geld ist da“, „Abgelehnt“, „Etwas anderes“. Sie bleiben auch nach Fristende erreichbar (Sammelklagen-P5).
     @ViewBuilder private var nextStep: some View {
         let actions = CaseFlow.actions(file, now: today)
-        // Bei der Schlichtung zählt zuerst die Seite der Stelle, dann das Bestätigen des Antrags.
-        let link = actions.first { $0 == .conciliationLink || $0 == .conciliationAbroad }
-        let main = file.stage == .conciliation ? actions.first : (link ?? actions.first)
+        let main = CaseFlow.main(file, now: today)
         let answers = actions.filter { $0 == .paid || $0 == .rejected }
         if file.stage != .paid {
             VStack(alignment: .leading, spacing: 14) {
-                if file.stage != .draft, file.letterIsOutdated {
-                    Text(file.hasNoClaim ? T("case.step.noClaim") : T("case.step.outdated", file.counterparty))
+                if file.stage != .draft, file.letterIsOutdated, !file.hasNoClaim {
+                    Text(T("case.step.outdated", file.counterparty))
                         .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("letterOutdated")
                 }
-                if file.stage == .draft, file.hasNoClaim {
-                    Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                if file.hasNoClaim {
+                    Text(T("case.step.noClaim")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("noClaim")
-                } else if !showsOnlyQuestion {
+                }
+                if file.hasNoClaim ? file.stage == .conciliation : !showsOnlyQuestion {
                     // Ohne laufende Frist sagt der Verlauf nicht, wer am Zug ist.
                     if file.activeDeadline == nil { TurnLine(party: file.counterparty, yours: TurnLine.isYours(file, now: today)) }
                     Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
@@ -200,10 +201,10 @@ struct CaseDetailView: View {
 
     /// „Ohne Antwort: Erinnerung schreiben“; nach Fristende steht der Schritt schon als Knopf da.
     private var nextIfSilent: String? {
-        guard !CaseFlow.isOverdue(file, now: today) else { return nil }
+        guard !CaseFlow.isOverdue(file, now: today), !file.hasNoClaim else { return nil }
         switch file.stage {
         case .waitingFirst: return file.letterIsOutdated ? nil : T("case.ifSilent", T("deadlines.remind"))
-        case .waitingSecond: return T("case.ifSilent", T(file.isGerman ? "case.tl.body" : "case.tl.body.abroad"))
+        case .waitingSecond: return file.letterIsOutdated ? nil : T("case.ifSilent", T(file.isGerman ? "case.tl.body" : "case.tl.body.abroad"))
         default: return nil
         }
     }
@@ -236,7 +237,7 @@ struct CaseDetailView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("editDetails")
             Hairline()
-            if let limit = file.limit(), file.stage != .paid {
+            if let limit = file.limit(), file.stage != .paid, !file.hasNoClaim {
                 NavigationLink { LimitPage(limit: limit) } label: { LimitPage.row(limit, now: today) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("caseLimit")
@@ -299,7 +300,6 @@ struct CaseDetailView: View {
 
     private var stepText: String {
         switch file.stage {
-        case .draft where file.hasNoClaim: return T("case.step.noClaim")
         case .draft: return T(LetterBuilder.gaps(file).isEmpty ? "case.step.draft" : "case.step.gaps")
         case .waitingFirst, .waitingSecond:
             guard let d = file.activeDeadline else { return "" }
@@ -754,14 +754,23 @@ struct StepDateSheet: View {
     }
 }
 
+/// Die gespeicherten Antworten einer Akte zum Ändern; jedes Öffnen beginnt mit dem Stand der Akte.
+struct TripEdit: Identifiable {
+    let id = UUID()
+    let input: CheckInput
+
+    init(_ file: CaseFile) { input = file.storedInput() }
+}
+
 /// Eigene Angaben für den Brief: Name, Anschrift, IBAN, Mitreisende, Buchung. Reise und Vorfall gehen durch dieselben Schritte wie
 /// beim Prüfen; danach sind Betrag, Gründe, Frist und Brief neu gerechnet.
 struct DetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var file: CaseFile
-    @State private var trip = CheckInput()
-    @State private var editingTrip = false
+    @State private var trip: TripEdit?
     @State private var hasTrip = true
+
+    private func openTrip() { trip = TripEdit(file) }
 
     private var tripText: String {
         let route = [file.origin, file.destination].filter { !$0.isEmpty }.joined(separator: " → ")
@@ -790,7 +799,7 @@ struct DetailsSheet: View {
                     }
                 }
                 Section {
-                    Button { trip = file.storedInput(); editingTrip = true } label: {
+                    Button(action: openTrip) {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(T("details.trip")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
@@ -817,8 +826,15 @@ struct DetailsSheet: View {
             }
             // Vor der ersten Änderung festhalten, worauf ein schon verschickter Brief beruht.
             .onAppear { file.keepStamps() }
-            .sheet(isPresented: $editingTrip) {
-                CheckEditor(input: Binding(get: { trip }, set: { trip = $0; file.update(from: $0) }), hasInput: $hasTrip, mustBeComplete: true)
+            // Das Blatt bringt seine Eingabe mit. Mit `isPresented` zeigte es beim ersten Öffnen den alten, leeren Wert.
+            .sheet(item: $trip) { edit in
+                CheckEditor(input: Binding(get: { edit.input }, set: { file.update(from: $0) }), hasInput: $hasTrip, mustBeComplete: true)
+            }
+            // Nur für automatische Bildschirmfotos und den Test (`-shotTrip YES`): derselbe Weg wie der Knopf, sobald das Blatt steht.
+            .task {
+                guard UserDefaults.standard.bool(forKey: "shotTrip"), trip == nil else { return }
+                try? await Task.sleep(for: .seconds(1))
+                openTrip()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("details.title"))

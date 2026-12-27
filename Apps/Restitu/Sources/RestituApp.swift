@@ -193,13 +193,18 @@ enum ReminderPlanner {
                 }
                 continue
             }
+            // Ohne Anspruch gibt es nichts zu mahnen, nichts zu schlichten und nichts, was verjähren könnte.
+            guard !c.hasNoClaim else { continue }
             if let d = c.activeDeadline {
                 let second = c.stage == .waitingSecond
                 // Nach der Erinnerung zählt der spätere Tag: Frist um UND Schlichtung möglich.
                 let next = at(d, hour: 9, offset: 1)
                 let from = second ? c.sentAt.map { at(Deadlines.conciliationEarliest(sent: $0, calendar: calendar), hour: 9) } : nil
-                out.append(Plan(id: prefix + "due." + key, date: max(next, from ?? next), title: c.title,
-                                body: T(second ? "remind.second" : "remind.first")))
+                let day = max(next, from ?? next)
+                // Derselbe Hauptschritt wie in der Akte und auf „Fristen“.
+                let isOutdated = CaseFlow.overdueStep(c, now: day) == .letterAgain
+                out.append(Plan(id: prefix + "due." + key, date: isOutdated ? next : day, title: c.title,
+                                body: T(isOutdated ? "remind.outdated" : second ? "remind.second" : "remind.first")))
             }
             // Ein Brief hält die Verjährung nicht an: beim Flug für jede offene Akte. Bahn und Bus: Der Antrag wahrt die Frist.
             if let limit = c.limit(calendar: calendar), c.kind == .flight || c.stage == .draft {

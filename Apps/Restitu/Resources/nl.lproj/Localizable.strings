@@ -646,3 +646,5 @@
 "details.trip.note" = "Na elke wijziging berekent Restitu bedrag, termijn en brief opnieuw. Een al verstuurde brief blijft als bewijs bewaard.";
 "details.companyAddress" = "Adres van het bedrijf (optioneel)";
 "details.companyAddress.note" = "Staat dan in de brief onder de naam. U vindt het op de contactpagina of in het colofon van het bedrijf.";
+"remind.outdated" = "De termijn is verstreken. Uw gegevens zijn gewijzigd: stuur een nieuwe brief in plaats van een herinnering.";
+"stage.noClaim" = "Geen bedrag te vorderen";

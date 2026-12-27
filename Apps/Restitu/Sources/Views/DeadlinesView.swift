@@ -12,7 +12,7 @@ struct DeadlinesView: View {
     @State private var paying: CaseFile?
     @State private var rejecting: CaseFile?
     @State private var otherFor: CaseFile?
-    @State private var letterFor: CaseFile?
+    @State private var letterFor: HomeLetter?
     @State private var catalog = CatalogStore.shared
     /// Das Band läuft nur beim ersten Erscheinen je Start durch, nicht bei jedem Wechsel der Leiste.
     @State private var run: Double
@@ -52,10 +52,16 @@ struct DeadlinesView: View {
         .sheet(item: $paying) { c in PaidSheet(file: c) }
         .sheet(item: $rejecting) { c in StepDateSheet(file: c, action: .rejected) }
         .sheet(item: $otherFor) { c in OtherAnswerSheet(file: c) }
-        .sheet(item: $letterFor) { c in NavigationStack { LetterView(file: c, mode: .reminder) } }
+        .sheet(item: $letterFor) { l in NavigationStack { LetterView(file: l.file, mode: l.mode) } }
     }
 
     // MARK: Hauptsache
+
+    /// Knopf nach Fristende. Gibt es außer der Antwort nichts zu tun, öffnet er nur die Akte.
+    static func title(_ step: CaseAction?) -> String {
+        guard let step else { return T("deadlines.open") }
+        return HomeLetter.mode(step) == nil ? T("deadlines.next") : RegistrationFields.actionTitle(step)
+    }
 
     private func deadlineLead(_ c: CaseFile) -> some View {
         let days = Deadlines.daysLeft(until: c.activeDeadline ?? today, now: today)
@@ -75,10 +81,12 @@ struct DeadlinesView: View {
                 .padding(.top, big ? 16 : 28)
             }
             if overdue {
-                // Nach der ersten Frist: Erinnerung schreiben. Nach der zweiten: Akte mit dem nächsten Schritt öffnen.
-                MainButton(title: T(c.stage == .waitingFirst ? "deadlines.remind" : "deadlines.next")) {
-                    if c.stage == .waitingFirst { letterFor = c } else { nav.openCase = c }
+                // Derselbe Hauptschritt wie in der Akte: Briefe gleich hier, alles andere dort.
+                let step = CaseFlow.overdueStep(c, now: today)
+                MainButton(title: Self.title(step)) {
+                    if let mode = HomeLetter.mode(step) { letterFor = HomeLetter(file: c, mode: mode) } else { nav.openCase = c }
                 }
+                .accessibilityIdentifier("leadStep")
                 .padding(.top, 24)
             }
             AnswerQuestion(party: c.counterparty, isLate: overdue, choices: [
@@ -163,6 +171,21 @@ struct DeadlinesView: View {
                 .buttonStyle(PressStyle())
                 Hairline()
             }
+        }
+    }
+}
+
+/// Brief, der sich von „Fristen“ aus öffnet: die Erinnerung oder, wenn der verschickte überholt ist, ein neuer.
+struct HomeLetter: Identifiable {
+    let file: CaseFile
+    let mode: LetterMode
+    var id: String { file.uuid.uuidString + mode.rawValue }
+
+    static func mode(_ step: CaseAction?) -> LetterMode? {
+        switch step {
+        case .remind: return .reminder
+        case .letterAgain: return .first
+        default: return nil
         }
     }
 }
@@ -260,6 +283,7 @@ enum CaseStatus {
             return T("stage.draft.proceeding")
         case .registered: return T("stage.registered")
         case .waitingFirst, .waitingSecond:
+            if c.hasNoClaim { return T("stage.noClaim") }
             if CaseFlow.isOverdue(c, now: now) { return T("stage.overdue") }
             if let d = c.activeDeadline { return T("files.line.deadline", d.dayMonth) }
             return T(c.stage == .waitingFirst ? "stage.waitingFirst" : "stage.waitingSecond")
@@ -282,6 +306,7 @@ enum CaseStatus {
 
     /// Tage bis zum nächsten festen Tag einer Akte: Frist oder Ende der Anmeldung. Ohne Tag oder danach: nil.
     static func daysLeft(_ c: CaseFile, _ p: Proceeding?, now: Date = .now) -> Int? {
+        guard !c.hasNoClaim else { return nil }
         let left = c.activeDeadline.map { Deadlines.daysLeft(until: $0, now: now) }
             ?? (c.kind == .proceeding && c.stage == .draft ? p?.daysLeft(now: now) : nil)
         return left.flatMap { $0 >= 0 ? $0 : nil }
