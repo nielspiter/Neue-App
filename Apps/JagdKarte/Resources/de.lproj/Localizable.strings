@@ -438,6 +438,7 @@
 "form.wind" = "Wind";
 "form.wind.none" = "ohne Windangabe";
 "form.wind.offer" = "Wind %1$@ von %2$@ übernehmen?";
+"form.wind.offer.day" = "Wind %1$@ vom %2$@ übernehmen?";
 "form.whereWhenWind" = "Ort, Zeit, Wind";
 "wind.asOf.day" = "Stand %@";
 "wind.forecast.asOf.day" = "Vorhersage, Stand %@";

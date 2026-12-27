@@ -534,7 +534,7 @@ struct HarvestForm: View {
             WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil, hint: "form.whereWhenWind") { showDetails = true }
             // Zu alt, um ihn still einzutragen: fragen, mit Uhrzeit.
             if let offer {
-                Button(offer.text) { Haptics.tap(); windEntry.take(offer) }.buttonStyle(.jkQuiet).padding(.bottom, 6)
+                Button(offer.text(for: date)) { Haptics.tap(); windEntry.take(offer) }.buttonStyle(.jkQuiet).padding(.bottom, 6)
             }
             speciesSection
             weightSection
@@ -562,6 +562,7 @@ struct HarvestForm: View {
             guard let item else { return }
             Task { await loadPhoto(item) }
         }
+        .onChange(of: date) { _, new in windEntry.moved(to: new) }
         .onAppear(perform: load)
     }
 
@@ -589,7 +590,7 @@ struct HarvestForm: View {
     /// „heute 9:41, Ansitz, Wind SW 3 Bft“
     private var summary: String {
         let wind = entryWind.map { T("map.wind", SeatText.wind($0, entryStrength)) } ?? T("form.wind.none")
-        let source = entrySlot.flatMap { $0.forecastHour == nil ? SeatText.source($0) : T("seat.wind.forecast") } ?? windEntry.time.map { T("wind.asOf", $0.clock) }
+        let source = windEntry.source(entrySlot, at: date)
         return [date.entryTime, hunt.title, wind, source].compactMap { $0 }.joined(separator: ", ")
     }
 

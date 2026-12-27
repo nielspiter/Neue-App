@@ -438,6 +438,7 @@
 "form.wind" = "Wind";
 "form.wind.none" = "no wind noted";
 "form.wind.offer" = "Use wind %1$@ from %2$@?";
+"form.wind.offer.day" = "Use wind %1$@ from %2$@?";
 "form.whereWhenWind" = "Place, time, wind";
 "wind.asOf.day" = "as of %@";
 "wind.forecast.asOf.day" = "forecast as of %@";

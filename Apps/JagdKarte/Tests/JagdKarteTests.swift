@@ -2157,8 +2157,8 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertNil(entry.direction(w.entryWind(at: shot, now: shot)), "nie still übernommen")
         let offer = try XCTUnwrap(w.offer(at: shot, now: shot), "nie still weggelassen")
         XCTAssertEqual(offer, WindOffer(direction: .sw, strength: 3, time: six))
-        XCTAssertTrue(offer.text.contains(six.clock), offer.text)
-        XCTAssertTrue(offer.text.contains(WindDir.sw.title), offer.text)
+        XCTAssertTrue(offer.text(for: shot, calendar: berlin).contains(six.clock))
+        XCTAssertTrue(offer.text(for: shot, calendar: berlin).contains(WindDir.sw.title))
         entry.take(offer)
         XCTAssertEqual(entry.direction(nil), .sw)
         XCTAssertEqual(entry.strength, 3)
@@ -2174,6 +2174,138 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(EntryWind().direction(w.entryWind(at: early, now: early)), .sw)
         XCTAssertNil(w.offer(at: early, now: early))
         XCTAssertNil(w.offer(at: at(2026, 12, 21, 6, 0), now: at(2026, 12, 21, 6, 0)), "der Wind von gestern ist kein Angebot")
+    }
+
+    /// Wind um `time`, als Apple-Wert oder von Hand.
+    @MainActor
+    private func store(apple: Bool, _ wind: WindDir, at time: Date, defaults: UserDefaults? = nil) -> WindStore {
+        let w = WindStore(defaults: defaults ?? windDefaults(), now: time, calendar: berlin)
+        if apple { w.applyForecast(wind, strength: 3, at: time) } else { w.set(direction: wind, now: time); w.set(strength: 3, now: time) }
+        return w
+    }
+
+    /// P1: Zu einem Abschuss von einem früheren Tag gibt es weder von selbst noch als Angebot den Wind von heute, neu wie beim Bearbeiten.
+    @MainActor
+    func testWindOfTodayIsNotOfferedForEarlierDays() {
+        let now = at(2026, 12, 20, 16, 40)
+        for apple in [true, false] {
+            let w = store(apple: apple, .sw, at: now)
+            for hourly in [[], hours(now, from: 16, [(.sw, 3), (.sw, 3)])] {
+                w.setHourly(hourly, fetched: now)
+                for shot in [at(2026, 12, 19, 7, 0), at(2026, 12, 19, 16, 40), at(2026, 10, 3, 18, 0)] {
+                    XCTAssertNil(w.offer(at: shot, now: now), "Apple \(apple), \(shot)")
+                    for var entry in [EntryWind(), EntryWind(saved: nil)] {
+                        XCTAssertNil(entry.direction(w.entryWind(at: shot, now: now)), "ohne Windangabe")
+                        XCTAssertNil(entry.source(w.entryWind(at: shot, now: now), at: shot, calendar: berlin))
+                        entry.pick(.e)
+                        XCTAssertEqual(entry.direction(nil), .e, "von Hand wählbar")
+                    }
+                }
+            }
+        }
+    }
+
+    /// P1: Die Grenze gilt in beide Richtungen und für beide Quellen gleich: 6 Stunden ja, eine Minute mehr nein.
+    @MainActor
+    func testOfferLimitIsTheSameBothWays() {
+        let time = at(2026, 12, 20, 12, 0), now = at(2026, 12, 20, 21, 0)
+        for apple in [true, false] {
+            let w = store(apple: apple, .sw, at: time)
+            for shot in [at(2026, 12, 20, 6, 0), at(2026, 12, 20, 18, 0)] {
+                XCTAssertEqual(w.offer(at: shot, now: now), WindOffer(direction: .sw, strength: 3, time: time), "Apple \(apple), \(shot)")
+            }
+            for shot in [at(2026, 12, 20, 5, 59), at(2026, 12, 20, 18, 1)] { XCTAssertNil(w.offer(at: shot, now: now), "Apple \(apple), \(shot)") }
+        }
+        // Passt der Handwind nicht mehr, wird die Vorhersage der Stunde angeboten, nicht still eingetragen: Die Karte zeigt noch den Handwind.
+        let hand = store(apple: false, .sw, at: at(2026, 12, 20, 6, 0))
+        hand.setHourly(hours(now, from: 21, [(.ne, 2)]), fetched: now)
+        XCTAssertNil(hand.entryWind(at: now, now: now))
+        XCTAssertEqual(hand.offer(at: now, now: now), WindOffer(direction: .ne, strength: 2, time: now))
+    }
+
+    /// P2: Wind um 22:00, Abschuss um 0:20: Er steht mit seinem Tag da, auch nach dem Aufräumen um Mitternacht und einem Neustart. Als „jetzt“ zählt er nicht.
+    @MainActor
+    func testNightWindSurvivesMidnightForTheEntry() throws {
+        let ten = at(2026, 12, 20, 22, 0), shot = at(2026, 12, 21, 0, 20)
+        for apple in [true, false] {
+            let d = windDefaults()
+            let w = store(apple: apple, .sw, at: ten, defaults: d)
+            for step in 0...2 {
+                if step == 1 { w.revalidate(now: shot) }
+                let s = step == 2 ? WindStore(defaults: d, now: shot, calendar: berlin) : w
+                let slot = try XCTUnwrap(s.entryWind(at: shot, now: shot), "Apple \(apple), Schritt \(step)")
+                XCTAssertEqual(slot.direction, .sw)
+                XCTAssertEqual(slot.strength, 3)
+                XCTAssertEqual(slot.old, ten)
+                let source = try XCTUnwrap(EntryWind().source(slot, at: shot, calendar: berlin))
+                XCTAssertTrue(source.contains(ten.shortDay) && source.contains(ten.clock), source)
+                if !apple { XCTAssertNil(s.current(at: shot), "Handwind gilt nur bis Mitternacht") }
+                // Um 23:50 geschossen, erst um 0:20 eingetragen: derselbe Tag, also nur die Uhrzeit.
+                let late = at(2026, 12, 20, 23, 50)
+                let before = try XCTUnwrap(s.entryWind(at: late, now: shot), "Apple \(apple), Schritt \(step)")
+                XCTAssertEqual(EntryWind().source(before, at: late, calendar: berlin), T("wind.asOf", ten.clock))
+                // Um 2:00 nur noch als Angebot, mit Tag; um 4:30 nicht mehr.
+                let two = at(2026, 12, 21, 2, 0), offer = try XCTUnwrap(s.offer(at: two, now: two))
+                XCTAssertEqual(offer.time, ten)
+                XCTAssertTrue(offer.text(for: two, calendar: berlin).contains(ten.shortDay), offer.text(for: two, calendar: berlin))
+                XCTAssertFalse(offer.text(for: late, calendar: berlin).contains(ten.shortDay))
+                XCTAssertNil(s.offer(at: at(2026, 12, 21, 4, 30), now: at(2026, 12, 21, 4, 30)))
+            }
+        }
+        // Auch zwanzig Minuten über Mitternacht steht der Tag dabei.
+        let short = store(apple: false, .sw, at: at(2026, 12, 20, 23, 55))
+        XCTAssertEqual(short.entryWind(at: shot, now: shot)?.old, at(2026, 12, 20, 23, 55))
+    }
+
+    /// P1: Es zählen echte Stunden, auch in den Nächten der Zeitumstellung (25.10.2026 eine mehr, 28.03.2027 eine weniger).
+    @MainActor
+    func testEntryWindAcrossDaylightSaving() {
+        for apple in [true, false] {
+            // 0:30 bis 3:00 sind im Oktober dreieinhalb Stunden: nur ein Angebot. 5:30 liegt genau 6 Stunden entfernt.
+            let autumn = store(apple: apple, .sw, at: at(2026, 10, 25, 0, 30))
+            XCTAssertNil(autumn.entryWind(at: at(2026, 10, 25, 3, 0), now: at(2026, 10, 25, 3, 0)))
+            XCTAssertNotNil(autumn.offer(at: at(2026, 10, 25, 5, 30), now: at(2026, 10, 25, 5, 30)))
+            XCTAssertNil(autumn.offer(at: at(2026, 10, 25, 5, 31), now: at(2026, 10, 25, 5, 31)))
+            // 0:30 bis 4:30 sind im März drei Stunden: Er steht gleich da. 7:30 liegt genau 6 Stunden entfernt.
+            let spring = store(apple: apple, .sw, at: at(2027, 3, 28, 0, 30))
+            XCTAssertEqual(spring.entryWind(at: at(2027, 3, 28, 4, 30), now: at(2027, 3, 28, 4, 30))?.direction, .sw)
+            XCTAssertNotNil(spring.offer(at: at(2027, 3, 28, 7, 30), now: at(2027, 3, 28, 7, 30)))
+            XCTAssertNil(spring.offer(at: at(2027, 3, 28, 7, 31), now: at(2027, 3, 28, 7, 31)))
+        }
+    }
+
+    /// P1: Ein übernommenes Angebot fällt weg, wenn der Abschuss danach auf einen anderen Tag gelegt wird; ein selbst gewählter Wind bleibt.
+    @MainActor
+    func testTakenOfferLeavesWithTheDate() {
+        let six = at(2026, 12, 20, 18, 0)
+        var entry = EntryWind()
+        entry.take(WindOffer(direction: .sw, strength: 3, time: six))
+        entry.moved(to: at(2026, 12, 20, 22, 0))
+        XCTAssertEqual(entry.direction(nil), .sw)
+        entry.moved(to: at(2026, 12, 19, 18, 0))
+        XCTAssertNil(entry.direction(nil))
+        XCTAssertNil(entry.strength)
+        XCTAssertFalse(entry.isWithout, "ein neues Angebot bleibt möglich")
+        entry.pick(.n)
+        entry.moved(to: at(2026, 10, 3, 18, 0))
+        XCTAssertEqual(entry.direction(nil), .n)
+    }
+
+    /// Der gemerkte letzte Wind verschwindet mit seinem Grund: Apple aus, Revier weg, alles gelöscht, „keine Richtung“, nach einem Tag.
+    @MainActor
+    func testLatestWindIsForgotten() {
+        let ten = at(2026, 12, 20, 22, 0), shot = at(2026, 12, 21, 0, 20)
+        let steps: [(Bool, (WindStore) -> Void)] = [(true, { $0.forecastSwitchedOff() }), (true, { $0.forgetPlace() }), (false, { $0.reset() }),
+                                                    (false, { $0.set(direction: nil, now: shot) }), (true, { $0.revalidate(now: ten.addingTimeInterval(86_401)) })]
+        for (i, step) in steps.enumerated() {
+            let d = windDefaults()
+            let w = store(apple: step.0, .sw, at: ten, defaults: d)
+            w.revalidate(now: shot)
+            XCTAssertNotNil(w.entryWind(at: shot, now: shot), "\(i)")
+            step.1(w)
+            XCTAssertNil(w.entryWind(at: shot, now: shot), "\(i)")
+            XCTAssertNil(WindStore(defaults: d, now: shot, calendar: berlin).entryWind(at: shot, now: shot), "\(i)")
+        }
     }
 
     /// O2: Von Hand gewählt, weggelassen und beim späteren Bearbeiten nachgetragen; der Wind von jetzt kommt nie von selbst in einen alten Eintrag.

@@ -66,8 +66,9 @@ Apple-Wetter-Hinweis (Logo + „Datenquellen“) steht auf Karte, Sitzseite, Ans
 - „Jetzt“ heißt ein Wind nur, solange er von jetzt ist (`WindStore.current(at:)`, für Karte, Sitzseite, Ansitz, Windwahl und neue Abschüsse derselbe Wert):
   Ein Apple-Wert gilt 45 Minuten oder bis zum Ende seiner Stunde, danach die geladene Vorhersage dieser Stunde („Vorhersage, Stand 14:05“). Handwind hat bis
   Mitternacht Vorrang und nennt nach einer Stunde seine Uhrzeit. Vorhersagen, die älter als 12 Stunden sind, nennen überall ihren Stand.
-  Ein neuer Abschuss übernimmt keinen Wind, der mehr als 3 Stunden neben seiner Uhrzeit liegt; das Formular bietet ihn dann mit Uhrzeit an
-  („Wind SW von 18:00 übernehmen?“). Unter „Ort, Zeit, Wind“ lässt er sich wählen, auch beim Bearbeiten (`EntryWind`).
+  Ein neuer Abschuss übernimmt keinen Wind, der mehr als 3 Stunden neben seiner Uhrzeit liegt; bis 6 Stunden, davor oder danach, bietet das
+  Formular ihn mit Uhrzeit an („Wind SW von 18:00 übernehmen?“), sonst „ohne Windangabe“. Es zählt der Abstand, nicht der Kalendertag, für Apple-Wert und
+  Handwind gleich; ist der Wind von einem anderen Tag als der Abschuss, steht der Tag dabei. Dafür bleibt der letzte Wert 24 Stunden auf dem Gerät liegen. Unter „Ort, Zeit, Wind“ lässt er sich wählen, auch beim Bearbeiten (`EntryWind`).
   Karte, Sitzseite und „Ansitz“ haben eine gemeinsame Uhr (`AppClock`), gestellt bei jedem Reiterwechsel, Öffnen eines Sitzes und Zurückkehren in die App.
 - Sicherung einlesen: Die Meldung (`Backup.Report.text`) nennt auch, was nicht übernommen wurde, etwa einen laufenden Ansitz, wenn hier schon einer läuft.
 - Die Länge der Geruchsfahne ist ein Bild, keine Messung; das steht unter „So rechnet die App“ (`about.scent`).

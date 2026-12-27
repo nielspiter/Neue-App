@@ -363,6 +363,7 @@ S = {
  "form.wind": ("Wind", "Wind"),
  "form.wind.none": ("ohne Windangabe", "no wind noted"),
  "form.wind.offer": ("Wind %1$@ von %2$@ übernehmen?", "Use wind %1$@ from %2$@?"),
+ "form.wind.offer.day": ("Wind %1$@ vom %2$@ übernehmen?", "Use wind %1$@ from %2$@?"),
  "form.whereWhenWind": ("Ort, Zeit, Wind", "Place, time, wind"),
  "wind.asOf.day": ("Stand %@", "as of %@"),
  "wind.forecast.asOf.day": ("Vorhersage, Stand %@", "forecast as of %@"),

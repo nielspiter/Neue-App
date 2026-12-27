@@ -485,6 +485,7 @@
  "form.wind": "Vent",
  "form.wind.none": "sans vent noté",
  "form.wind.offer": "Reprendre le vent %1$@ de %2$@ ?",
+ "form.wind.offer.day": "Reprendre le vent %1$@ du %2$@ ?",
  "form.whereWhenWind": "Lieu, heure, vent",
  "wind.asOf.day": "état du %@",
  "wind.forecast.asOf.day": "prévision, état du %@",

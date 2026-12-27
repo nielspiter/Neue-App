@@ -438,6 +438,7 @@
 "form.wind" = "Viento";
 "form.wind.none" = "sin viento anotado";
 "form.wind.offer" = "¿Usar el viento %1$@ de las %2$@?";
+"form.wind.offer.day" = "¿Usar el viento %1$@ del %2$@?";
 "form.whereWhenWind" = "Lugar, hora, viento";
 "wind.asOf.day" = "dato del %@";
 "wind.forecast.asOf.day" = "previsión, dato del %@";

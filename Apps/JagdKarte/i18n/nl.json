@@ -485,6 +485,7 @@
  "form.wind": "Wind",
  "form.wind.none": "zonder wind",
  "form.wind.offer": "Wind %1$@ van %2$@ overnemen?",
+ "form.wind.offer.day": "Wind %1$@ van %2$@ overnemen?",
  "form.whereWhenWind": "Plaats, tijd, wind",
  "wind.asOf.day": "stand %@",
  "wind.forecast.asOf.day": "verwachting, stand %@",

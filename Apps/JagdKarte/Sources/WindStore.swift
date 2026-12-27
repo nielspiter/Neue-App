@@ -18,6 +18,7 @@ final class WindStore {
     /// Schalter „Wind aus Apple Wetter“ (Vorgabe aus, Datenblatt).
     static let forecastKey = "wind.forecast"
     private static let sourceKey = "wind.source"
+    private static let latestKey = "wind.latest"
 
     /// Apple-Werte gelten so lange, danach ist der Wind „unbekannt“.
     nonisolated static let forecastMaxAge: TimeInterval = 3 * 3600
@@ -28,6 +29,11 @@ final class WindStore {
     /// So lange zählt ein Messwert vor der geladenen Vorhersage. Länger als `refreshAfter` samt den 10 Minuten bis zum nächsten Nachsehen, sonst
     /// spränge der Wind mit Netz kurz zur Vorhersage und zurück.
     nonisolated static let measuredFor: TimeInterval = 45 * 60
+
+    /// So weit darf ein Wind neben einem Abschuss liegen, um noch angeboten zu werden.
+    nonisolated static let offerMaxAge: TimeInterval = 6 * 3600
+    /// So lange bleibt der letzte Wert für Einträge liegen, die man erst nach Mitternacht macht.
+    nonisolated static let latestKept: TimeInterval = 24 * 3600
 
     /// Wind zu einer Stunde (aus der Apple-Vorhersage).
     struct HourWind: Equatable, Sendable {
@@ -49,6 +55,8 @@ final class WindStore {
     private(set) var fromForecast = false
     /// Uhrzeit des Werts („Stand 16:40“).
     private(set) var updatedAt: Date?
+    /// Der letzte Wert samt Uhrzeit, nur für Abschüsse: Er überlebt Mitternacht und Neustart, zählt aber nie als „jetzt“.
+    private var latest: (wind: HourWind, isApple: Bool)?
     /// Letzte Anfrage an Apple Wetter schlug fehl (kein Netz, keine Berechtigung) – JagdKarte-P3.
     private(set) var forecastFailed = false
     /// Stundenwerte der nächsten Tage aus Apple Wetter (für „anderer Tag“ im Ansitz, JagdKarte-P4).
@@ -74,6 +82,7 @@ final class WindStore {
                 hourly = DemoData.hours(after: ScreenshotSupport.now, calendar: calendar) + DemoData.tomorrow(after: ScreenshotSupport.now, calendar: calendar)
                 hourlyFetched = updatedAt
             }
+            remember()
             return
         }
         pinned = false
@@ -88,6 +97,13 @@ final class WindStore {
             strength = defaults.object(forKey: Self.strengthKey) as? Int
             fromForecast = defaults.string(forKey: Self.sourceKey) == "apple"
         }
+        if let saved = defaults.dictionary(forKey: Self.latestKey), let t = saved["time"] as? Double,
+           let dir = (saved["dir"] as? String).flatMap(WindDir.init(rawValue:)) {
+            latest = (HourWind(date: Date(timeIntervalSince1970: t), direction: dir, strength: saved["strength"] as? Int), saved["apple"] as? Bool ?? false)
+        } else {
+            // Ältere Fassung: Der Wert von heute ist auch der letzte.
+            remember()
+        }
         revalidate(now: now)
     }
 
@@ -100,6 +116,7 @@ final class WindStore {
         self.direction = direction
         fromForecast = false
         updatedAt = now
+        if direction == nil { forgetLatest() }
         save()
     }
 
@@ -117,6 +134,7 @@ final class WindStore {
     func revalidate(now: Date = Date()) {
         guard !pinned else { return }
         hourly.removeAll { $0.date < calendar.startOfDay(for: now) }
+        if let latest, now.timeIntervalSince(latest.wind.date) > Self.latestKept { forgetLatest() }
         guard direction != nil || strength != nil else { return }
         guard let t = updatedAt else { clear(); return }
         if fromForecast {
@@ -141,7 +159,7 @@ final class WindStore {
             // Anderes Revier: Vorhersage und Apple-Wind des alten Ortes gelten hier nicht.
             hourly = []
             hourlyFetched = nil
-            if fromForecast { clear() }
+            clearApple()
         }
         lastPlace = place
         revalidate()
@@ -183,20 +201,21 @@ final class WindStore {
         hourly = []
         hourlyFetched = nil
         forecastFailed = false
-        if fromForecast { clear() }
+        clearApple()
     }
 
     /// „Alle Daten löschen“: Wind, Schalter für Apple Wetter und gemerkter Ort.
     func reset() {
         defaults.removeObject(forKey: Self.forecastKey)
         clear()
+        forgetLatest()
         forgetPlace()
         attribution = nil
     }
 
     /// Apple Wetter ausgeschaltet: Apple-Wind, Vorhersage und alte Fehlermeldung nicht weiter zeigen.
     func forecastSwitchedOff() {
-        if fromForecast { clear() }
+        clearApple()
         forecastFailed = false
         hourly = []
         hourlyFetched = nil
@@ -239,18 +258,40 @@ final class WindStore {
         return fromForecast ? now.timeIntervalSince(updatedAt) <= Self.forecastMaxAge : calendar.isDate(updatedAt, inSameDayAs: now)
     }
 
-    /// Wind für einen neuen Abschuss: der zu seiner Uhrzeit. Nur für Einträge von eben, und kein Wert, der mehr als 3 Stunden daneben liegt.
+    /// Wind, der zeitlich zu einem Abschuss passt (Nachprüfung 27.12., P1 und P2). Es zählt nur der Abstand in Stunden, in beide Richtungen und für
+    /// Apple Wetter wie Handwind gleich, nie der Kalendertag. Wie auf der Karte geht Handwind desselben Tages der Vorhersage der Stunde vor.
+    private func fitting(_ date: Date) -> WindSlot? {
+        let hour = hourly.last { $0.date <= date && date < $0.date.addingTimeInterval(3600) }
+        if let latest {
+            let time = latest.wind.date, gap = abs(date.timeIntervalSince(time))
+            let isFirst = latest.isApple
+                ? gap <= Self.measuredFor || hour.map { $0.date <= time && time < $0.date.addingTimeInterval(3600) } ?? true
+                : hour == nil || calendar.isDate(time, inSameDayAs: date)
+            if WindOffer.fits(time, date), isFirst {
+                let isOld = gap > 3600 || !calendar.isDate(time, inSameDayAs: date)
+                return WindSlot(date: date, isNow: true, direction: latest.wind.direction, strength: latest.wind.strength, isApple: latest.isApple,
+                                old: isOld ? time : nil)
+            }
+        }
+        return hour.map {
+            WindSlot(date: date, isNow: true, direction: $0.direction, strength: $0.strength, isApple: true, forecastHour: $0.date, loaded: hourlyFetched)
+        }
+    }
+
+    /// Wind, der in einem neuen Abschuss von selbst dasteht: nur bei Einträgen von eben und höchstens 3 Stunden neben der Uhrzeit.
     func entryWind(at date: Date, now: Date = ScreenshotSupport.now) -> WindSlot? {
-        guard abs(date.timeIntervalSince(now)) <= Self.forecastMaxAge, let slot = current(at: date) else { return nil }
+        guard abs(date.timeIntervalSince(now)) <= Self.forecastMaxAge, let slot = fitting(date) else { return nil }
         if let old = slot.old, abs(date.timeIntervalSince(old)) > Self.forecastMaxAge { return nil }
+        // Die Karte zeigt an diesem Tag noch den Handwind: Dann die Vorhersage nur anbieten, nicht still eintragen.
+        if slot.forecastHour != nil, let latest, !latest.isApple, calendar.isDate(latest.wind.date, inSameDayAs: date) { return nil }
         return slot
     }
 
-    /// Liegt der Wind zu weit neben der Uhrzeit des Abschusses, um ihn einfach einzutragen, bietet das Formular ihn mit seiner Uhrzeit an.
+    /// Passt ein Wind noch (bis 6 Stunden), steht aber nicht von selbst da, bietet das Formular ihn mit seiner Uhrzeit an.
     func offer(at date: Date, now: Date = ScreenshotSupport.now) -> WindOffer? {
-        guard entryWind(at: date, now: now) == nil, let slot = current(at: date) else { return nil }
-        let time = slot.old ?? slot.forecastHour ?? updatedAt ?? date
-        return WindOffer(direction: slot.direction, strength: slot.strength, time: time)
+        guard entryWind(at: date, now: now) == nil, let slot = fitting(date) else { return nil }
+        // Ohne `old` und Vorhersage ist der Wert höchstens eine Stunde entfernt; auch er nennt seine eigene Uhrzeit.
+        return WindOffer(direction: slot.direction, strength: slot.strength, time: slot.old ?? slot.forecastHour ?? latest?.wind.date ?? date)
     }
 
     /// Was die Windwahl als gewählt zeigt: derselbe Wert wie auf der Karte, nie ein abgelaufener. Die Stärke kann vor der Richtung gewählt sein.
@@ -318,7 +359,29 @@ final class WindStore {
         defaults.removeObject(forKey: Self.sourceKey)
     }
 
+    /// Apple-Werte ganz weg, auch der letzte; ein Handwert bleibt.
+    private func clearApple() {
+        if fromForecast { clear() }
+        if latest?.isApple == true { forgetLatest() }
+    }
+
+    /// Merkt den gültigen Wert als letzten.
+    private func remember() {
+        guard let direction, let updatedAt else { return }
+        latest = (HourWind(date: updatedAt, direction: direction, strength: strength), fromForecast)
+        guard !pinned else { return }
+        var saved: [String: Any] = ["time": updatedAt.timeIntervalSince1970, "dir": direction.rawValue, "apple": fromForecast]
+        saved["strength"] = strength
+        defaults.set(saved, forKey: Self.latestKey)
+    }
+
+    private func forgetLatest() {
+        latest = nil
+        defaults.removeObject(forKey: Self.latestKey)
+    }
+
     private func save() {
+        remember()
         defaults.set(direction?.rawValue, forKey: Self.dirKey)
         defaults.set(strength, forKey: Self.strengthKey)
         if let updatedAt {

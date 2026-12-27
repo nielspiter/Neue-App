@@ -1755,6 +1755,10 @@
   "de": "Wind %1$@ von %2$@ übernehmen?",
   "en": "Use wind %1$@ from %2$@?"
  },
+ "form.wind.offer.day": {
+  "de": "Wind %1$@ vom %2$@ übernehmen?",
+  "en": "Use wind %1$@ from %2$@?"
+ },
  "form.whereWhenWind": {
   "de": "Ort, Zeit, Wind",
   "en": "Place, time, wind"
