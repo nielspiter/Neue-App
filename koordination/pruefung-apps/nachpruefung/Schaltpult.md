@@ -1452,3 +1452,72 @@ Keine gefunden. „Prüfen“ und „Koppeln“ weichen auf dem kleinen iPhone n
 
 **Wartet auf Fotos (Lauf 52134543583):** Hinweis auf dem kleinen iPhone ohne Verbindung (84c); Pause dunkel (92e); die vier Ergebnisse zum Typenschild. Für „Noch nicht sicher“ bei sicher gelesener Marke (Panasonic, Hisense) gibt es kein Foto: Das Muster `unsure` hat Sicherheit 0,5 und kein Modell.
 **Nur am Gerät:** Verzögerung echter Fernseher (A2), Antworten des echten Dienstes (A1, A3), Zeit bis „Keine Verbindung“ beim LG (Z7).
+
+# Schaltpult (Zapuno) – Lauf 17, 27.12., Funktion
+**Urteil: BESTANDEN am Quelltext, unter Vorbehalt eines grünen Prüflaufs.** Kein schwerer oder mittlerer Mangel gefunden. A1 bis A3 sind behoben, wie gemeldet. Neu notiert: 4 kleine Punkte (B1 bis B4). Beide roten Tests sind nach meiner Prüfung Schwächen der Tests; beim Senderwechsel nachgestellt, beim Samsung nur hergeleitet.
+
+**Stand:** ab7f2fd91, verglichen mit 9ec2935df. Kern und Proxy unverändert. Geprüft am Quelltext, dazu eigene Rechnungen mit dem echten Swift-Code aus `Guide.swift` und `StationTrail.swift` (Linux, nur Regeln, keine Oberfläche). Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/`.
+**Läufe selbst gelesen:** 52159835765 und 52165327803, beide rot, je 237 Tests, 1 Fehler, 1 übersprungen. Ihr Ordner `Apps/Schaltpult` hat dieselbe Git-Kennung wie 25f694bf9 bzw. 811916604. ab7f2fd91 ändert gegenüber dem zweiten nur `Tests/ErlaubnisTests.swift`, ist aber selbst noch nicht grün belegt. Kern-Tests liefen nicht mit. `check_strings.py`: „Übersetzungen OK“.
+
+## Die zwei roten Tests
+- **`testZeigtGemeldeteSender`: Schwäche des Tests, nachgestellt.** Rot war Zeile 531, der zweite Druck. Mit der echten Regel: Ist beim zweiten Druck keine Nachfrage vom ersten mehr unterwegs, kommt „ZDF → ARD“. Verbraucht eine solche Nachfrage „ZDF“ aus der festen Liste, hört Zapuno vor dem Druck schon „ARD“ und zeigt kein Paar. Ein echter Fernseher nennt vor dem Druck immer den laufenden Sender. Der neue Test besteht in beiden Fällen, die Erwartung ist gleich geblieben. Die App schützt den Übergang: Tasten und Fragen laufen in einer Schlange (`Store.swift`, `askStation`), und `follow` bricht die alte Nachfrage ab.
+- **`testSamsungSchweigtErstNurLangsam`: sehr wahrscheinlich Schwäche des Tests, nicht nachgestellt.** Gemeldet war `[timeout, notReachable]` statt `[timeout, needsPairing]`, Dauer 16,8 s. Einmal 6 s Schweigen und zwei Aufbauten zu höchstens 2,5 s ergeben höchstens 11 s, zweimal Schweigen höchstens 17 s ohne Stocken. Die Dauer passt also zu einem stockenden Mac, beweist ihn aber nicht. Der Weg in der App ist gegenüber dem grünen Lauf 16 gleich; `SamsungClient` nimmt die Leitung nur von außen an.
+  **Echter Fehler mit demselben Bild?** Gesucht: Legt ein Samsung während des Wartens selbst auf, meldet `TVSocket.fail` `notReachable`, und `connect` zählt das nicht als Schweigen. Dann stünde „Keine Verbindung“ statt „Koppeln“. Das war vorher schon so. Ob ein Samsung das ohne vorherige Absage tut, ist unbelegt; nur am Gerät prüfbar, kein Mangel. Ein bloß zu langsamer Aufbau heilt sich: Das nächste Schweigen führt zu „Koppeln“.
+  Preis der Änderung: Schweigen über eine echte Leitung ist bei Samsung nicht mehr geprüft. Die Frist beim Aufbau prüft weiter `testOhneHandschlagIstNachVierSekundenSchluss` (`WirkungTests.swift`).
+
+## Offene Punkte aus Lauf 16
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| A1 „Passt nicht“ ohne Beleg | bestanden | `Sources/TV/Guide.swift`, `verdict`, `isKnown`, `isAtOdds`, `searchBrand`. 2.419.200 Kombinationen: kein „Passt“ oder „Passt nicht“ ohne Modell, von der Fernbedienung oder unter 0,6; kein „Passt nicht“ bei einem System, das Zapuno steuert, oder bei `none` mit „likely“; bei lesbarer Marke ab 0,6 fehlt die Suche nie. Test `testUrteilNurWennGelesen` |
+| A2 falscher Sendername | bestanden, Preis siehe B1 | `Sources/TV/StationTrail.swift`, `disturbed`, `paused`, `opened`. Zahlen unten. Test `testLangsamerFernseherHinktNieEinenSenderNach` |
+| A3 Samsung vor 2016 | bestanden | `verdict`: `tizen` mit Jahr 1 bis 2015 ist nie „Passt“, die Suche nach Samsung bleibt. Ohne Jahr weiter „Passt“, wie in Lauf 16 verlangt |
+| Datei-Zeitstempel | bestanden | `Resources/PrivacyInfo.xcprivacy`: C617.1, Datei lesbar. Grund zutreffend: `ResultCache.swift` im Kern liest das Dateidatum im eigenen Ordner. Test `testDatenblattNenntDateiZeitstempel` |
+
+**A2 in Zahlen** (je 20.000 Zufallsfolgen, 8 Schritte, Verzögerung 0,1 bis 6 s, eigener Ablauf): richtige Paare / Folgen mit falschem oder falsch gemerktem Namen.
+
+| Ablauf | Lauf 16 | Lauf 17 |
+|---|---|---|
+| nur „Sender vor“ | 15.445 / 0 | 15.445 / 0 |
+| mit Lieblingssendern | 12.458 / 5.619 | 7.087 / **0** |
+| mit OK | 12.606 / 1.802 | 7.930 / **0** |
+| mit Pause | 12.886 / 11.375 | 12.711 / 2 |
+| alles gemischt | 10.530 / 8.423 | 6.496 / 1 |
+| alles gemischt, Verzögerung schwankt um bis zu 1 s | 10.372 / 8.660 | 6.473 / 154 |
+| dazwischen alte Fernbedienung | 12.305 / 3.715 | 12.305 / 3.715 |
+| alles gemischt, flotter Fernseher (bis 1 s) | 42.644 / 970 | 26.607 / **0** |
+
+Die einzelnen Fälle bei Pause liegen am Rand der angenommenen 6 s. „Nie falsch“ gilt also nicht bei schwankender Verzögerung und nicht bei der alten Fernbedienung; beides ist bekannt und nicht schlechter als vorher.
+
+## Offen (alle klein)
+- **B1 (klein, neu in Lauf 17) Nach Menütasten fehlen beim Zappen die Sendernamen, solange zügig weitergeschaltet wird.** Der Bauer nennt nur „kurz nach einem Lieblingssender oder OK“; es kann länger dauern.
+  Beleg: `StationTrail.disturbed` verlängert das offene Fenster ab der ersten Taste, auch wenn sie Minuten zurückliegt; `hears` verlangt dann ebenso lange denselben Namen.
+  Ablauf (mit dem echten Code gerechnet, flotter Fernseher, 0,3 und 1 s): 7 s im Menü mit Pfeilen, 2 s später zehnmal „Sender vor“ alle 4 oder 5 s: kein einziges Namenspaar, in Lauf 16 zehn von zehn. Ebenso OK, eine Minute später noch einmal OK, dann zappen. Nach gut 6 s ohne Taste kommen die Namen wieder; bei 7 s Abstand fehlt nur der erste.
+  **Verlorene Funktion?** Teilweise: Das Umschalten geht, „Sender vor“ stimmt, falsch ist nichts. Es fehlt eine Anzeige, die vorher da war, bei gewöhnlicher Bedienung. Wie Y1 klein.
+  Lösung: In `disturbed` ein Fenster schließen, dessen letzte Taste mindestens 6 s her ist. Nachgerechnet: hilft im zweiten Ablauf ab dem zweiten Druck, ohne mehr falsche Paare (falsch gemerkte Namen bei schwankender Verzögerung 156 statt 154 Folgen). Für das Menü zusätzlich, ungeprüft: Pfeiltasten nicht mitzählen oder sich merken, wie schnell dieser Fernseher antwortet.
+  Test: OK bei 0 s und 58 s, ab 60 s alle 4 s „Sender vor“, Verzug 0,3 s: mindestens 9 Paare. Heute 0. Dazu die Mindestzahl im gemischten Zufallstest (200 bei 3.000 Folgen) deutlich anheben; sie bemerkt so einen Verlust nicht.
+- **B2 (klein, schon vorher da) „Passt zu Zapuno“ bei manchen LG von 2014 und 2015.** Beleg: Das Rezept (`proxy/src/recipes/schaltpult.ts`) schreibt „LG 2014+ = webos“ vor, `verdict` prüft das Jahr bei `webos` nicht. Es gab aber auch danach LG mit NetCast: LG führt [NetCast 4.5 für 2014](https://webostv.developer.lge.com/more/netcast/platform-specifications), der [42LF5800 von 2015](https://www.displaydb.com/tv/lg-42lf5800) ist damit gelistet (beides nur im Suchergebnis gelesen, die Seiten waren nicht erreichbar). Solche Geräte steuert Zapuno nicht.
+  Ablauf: Schild eines 42LF5800, Antwort `webos`, „likely“, 2015: „Passt“, die Suche findet ihn dann nicht. Klein wie A3.
+  Lösung: `webos` mit bekanntem Jahr bis 2015 heißt „Noch nicht sicher“ mit Suche nach LG. Test: 2012, 2014, 2015 ergibt `.unsure`, 2016 und 0 `.yes`.
+- **B3 (klein, schon vorher da) Zwei Widersprüche führen noch zu einer festen Aussage.** Beleg: `isAtOdds` vergleicht nur System und Steuerung. LG mit `netcast` und Baujahr 2019 ergibt „Passt nicht“ ohne Suche, Samsung mit `webos` ergibt „Passt“ mit der Überschrift „LG QE55Q80B“ und Suche nach LG. Ebenso `none` mit „maybe“: „Passt nicht“. Klein, weil der Dienst dafür gegen seine eigene Vorgabe antworten müsste; wie oft, ist ungeprüft.
+  Lösung: `isAtOdds` ergänzen: `netcast` ab 2016; Marke Samsung, LG, Sony oder Philips mit dem System einer anderen; `none` mit „maybe“. Test: je ein Fall ergibt `.unsure`. Achtung: Der heutige Test verlangt bei `none` mit „maybe“ noch `.no`.
+- **B4 (klein, schon vorher da) Unter dem Urteil steht nicht die gelesene Marke, sondern der Name des Steuerwegs.** Beleg: `brandName` nimmt zuerst `tvBrand?.name`. TCL mit Google TV heißt „Google TV / Android TV 55C735“, Philips ebenso, Hisense mit Roku „Roku 55R6“.
+  Lösung: die gelesene Marke zeigen, den Steuerweg nur für die Suche nehmen. Test: TCL mit `google_tv` ergibt „TCL“, `searchBrand` bleibt `.androidTV`.
+
+## Neue Fehler und verlorene Funktionen
+Außer B1 keine gefunden.
+- **Koppeln, Wiederverbinden:** `SamsungClient` nutzt in der App dieselbe Leitung wie bisher (`TVSocket`), nur über das Protokoll `TVLine`; gleiche Fristen, Schlüssel und Wiederholung. Bestanden am Quelltext.
+- **WLAN-Wechsel, Erlaubnis für das lokale Netz, Google TV:** `Connector.swift`, `Discovery.swift`, `LocalAccess.swift`, `AndroidTV.swift` unverändert.
+- **Tasten ohne Verbindung:** unverändert; eine fehlgeschlagene Taste ändert den gemerkten Sender nicht. Ein anderer Fernseher setzt die Senderregel ganz zurück (`Store.swift`, `forget`).
+- **8 Sprachen:** keine Texte geändert. Die Sätze zum Urteil passen auch zu den Fällen, die jetzt „Noch nicht sicher“ heißen.
+- **Foto unter der Antwort** auf dem kleinen iPhone mit großer Schrift: Auswahl richtig, Bild wartet.
+- **Fotolauf (`scripts/screenshots.sh`):** Am Ende genügen jetzt zwei statt vier gleiche Bilder, um ohne Warnung als ruhig zu gelten. Fotos mitten in einer Bewegung fallen damit seltener auf; beim Ansehen darauf achten.
+
+## Wurden Tests abgeschwächt? Nein, einer prüft enger
+- 236 → 237: einer neu, keiner entfernt.
+- **`LoeschenTests`, `webos` mit „unlikely“ jetzt `.unsure` statt `.no`: richtig.** Genau das verlangte A1; der Fall ist ein Widerspruch. Dafür prüft der Test jetzt `unknown` mit „unlikely“ als `.no` und viele Fälle mehr.
+- **`LoeschenTests`, unsicheres `netcast`, `fire_tv`, `none`: jetzt Suche nach LG statt keiner: richtig.** Bei „Noch nicht sicher“ fehlte sonst der nächste Schritt. Dass beim belegten „Passt nicht“ keine Suche kommt, prüft der Test weiter.
+- `testZeigtGemeldeteSender`, `testSchnellesZappen`: Erwartungen gleich, der nachgebaute Fernseher verhält sich echter.
+- `testSamsungSchweigtErstNurLangsam`: Erwartung gleich, aber ohne echte Leitung (siehe oben).
+
+**Wartet auf Fotos:** 30s, 30t (Urteil auf kleinem iPhone mit größter Schrift), 30u (Marke gelesen, noch nicht sicher), 84c (Hinweis ohne Verbindung), 92e (Pause dunkel), 30o bis 30q.
+**Nur am Gerät:** Verzögerung echter Fernseher, Antworten des echten Dienstes (B2, B3), Samsung mit ungültigem Schlüssel, Koppeln und Erlaubnis-Fenster von iOS.
