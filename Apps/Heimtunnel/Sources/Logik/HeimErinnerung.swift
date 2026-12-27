@@ -69,7 +69,8 @@ enum ErstesLicht: Equatable, CaseIterable {
         switch self {
         case .versucht: return "setup.done.trying"
         case .nichtJetzt: return "setup.done.notyet"
-        case .steht, .nurEingerichtet: return nil
+        case .steht: return "setup.done.end"
+        case .nurEingerichtet: return nil
         }
     }
 }

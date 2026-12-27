@@ -152,6 +152,7 @@ jobs:
           echo "Teil $SHOT_PART, Auswahl: ${SHOT_FILTER:-alle}"
           scripts/screenshots.sh "${{ matrix.app }}" shots
           # Nur im Prüfzweig: derselbe Mac danach mit dem kleinsten iPhone und eigener Liste.
+          xcrun simctl shutdown all || true
           SHOT_KLEIN=1 scripts/screenshots.sh "${{ matrix.app }}" shots
           # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
           [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true

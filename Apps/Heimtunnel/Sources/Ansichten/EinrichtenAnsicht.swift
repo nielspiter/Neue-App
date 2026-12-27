@@ -482,7 +482,8 @@ struct EinrichtenAnsicht: View {
 
     /// Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
     private func iosHinweis(_ rolle: HTRolle, _ farbe: Color) -> some View {
-        Text(T("setup.ios.next").mitFett)
+        // Was danach von selbst geschieht, steht vor dem Tipp da. Läuft schon ein Tunnel, probiert Homevia nichts aus.
+        Text((T("setup.ios.next") + (tunnelLaeuft ? "" : " " + T("setup.ios.then"))).mitFett)
             .ht(rolle, farbe)
             .fixedSize(horizontal: false, vertical: true)
     }

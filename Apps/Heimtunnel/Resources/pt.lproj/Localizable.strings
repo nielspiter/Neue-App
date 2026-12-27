@@ -497,8 +497,10 @@
 "setup.done.on" = "A tua casa está ligada.";
 "setup.done.ready" = "A tua casa está configurada.";
 "setup.done.trying" = "O Homevia está a ligar-se pela primeira vez …";
-"setup.done.notyet" = "A primeira ligação ainda não foi estabelecida. Em «Em viagem» vês o que se passa.";
+"setup.done.notyet" = "A primeira ligação ainda não foi estabelecida. No teu próprio Wi-Fi, alguns routers não a permitem. Tenta de novo com dados móveis.";
 "setup.remind" = "Lembrar-me em casa";
 "setup.remind.on" = "Lembrete: %@";
 "setup.remind.off" = "Eliminar lembrete";
 "setup.remind.notif" = "Estás em casa? O Homevia configura-se em cerca de 3 minutos.";
+"setup.ios.then" = "Depois, o Homevia liga-se logo uma vez à tua casa.";
+"setup.done.end" = "Podes desligar o túnel a qualquer momento em «Em viagem».";

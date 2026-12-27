@@ -497,8 +497,10 @@
 "setup.done.on" = "Je thuis is verbonden.";
 "setup.done.ready" = "Je thuis is ingesteld.";
 "setup.done.trying" = "Homevia maakt nu voor het eerst verbinding …";
-"setup.done.notyet" = "De eerste verbinding is nog niet gelukt. Onder ‘Onderweg’ zie je wat er aan de hand is.";
+"setup.done.notyet" = "De eerste verbinding is nog niet gelukt. Op je eigen wifi staan sommige routers dat niet toe. Probeer het nog eens via mobiel internet.";
 "setup.remind" = "Herinner me er thuis aan";
 "setup.remind.on" = "Herinnering: %@";
 "setup.remind.off" = "Herinnering verwijderen";
 "setup.remind.notif" = "Ben je thuis? Homevia is in ongeveer 3 minuten ingesteld.";
+"setup.ios.then" = "Daarna maakt Homevia meteen één keer verbinding met thuis.";
+"setup.done.end" = "Je kunt de tunnel altijd verbreken onder ‘Onderweg’.";

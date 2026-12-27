@@ -44,7 +44,7 @@ struct FertigSeite: View {
                 Spacer(minLength: 16)
                 // Der Platz bleibt frei, damit die Röhre beim Ankommen nicht springt.
                 ZStack(alignment: .topLeading) {
-                    if !gross { Text(verbatim: "\n").ht(.zusatz).accessibilityHidden(true) }
+                    if !gross { Text(verbatim: "\n\n").ht(.zusatz).accessibilityHidden(true) }
                     if let key = l.satzKey {
                         Text(T(key).fest)
                             .ht(.zusatz, HTStyle.Farbe.leise)

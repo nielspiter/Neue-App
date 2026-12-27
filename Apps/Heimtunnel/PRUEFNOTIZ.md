@@ -34,6 +34,10 @@ VPN IMPLEMENTATION
   not on the user's trusted list. Disconnect protection (Plus) sets
   includeAllNetworks; local network devices stay reachable
   (excludeLocalNetworks).
+- After the user has added a home and allowed the VPN configuration,
+  the app connects once so that a typing error shows up right away. The
+  setup screen says so before the user taps the button. The user can
+  disconnect at any time.
 
 Tested configurations:
 [Router models, firmware versions and VPN types actually tested.]
