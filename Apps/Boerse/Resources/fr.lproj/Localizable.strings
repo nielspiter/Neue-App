@@ -100,7 +100,8 @@
 "capture.photos" = "Choisir dans Photos";
 "capture.pdf" = "PDF ou image depuis Fichiers";
 "capture.manual" = "Saisir à la main";
-"capture.reading" = "Lecture du document …";
+"capture.reading" = "Lecture de votre relevé";
+"capture.reading.local" = "Uniquement sur cet iPhone";
 "capture.tip3" = "Pour les relevés en allemand. La lecture se fait sur cet iPhone. Seules les lignes avec vos chiffres sont enregistrées, pas votre nom, adresse ou IBAN.";
 "capture.discard" = "Abandonner";
 "field.kind" = "Opération";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "Ce sont les frais annuels estimés du fonds selon le TER. Ils sont prélevés sur l’actif du fonds, et non facturés à part.";
 "glossary.own.ter.example" = "Pour votre position actuelle, par an environ";
 "confirm.original" = "Votre document indique :";
-"confirm.ok" = "C’est exact";
+"confirm.value" = "%@ : c’est exact";
 "confirm.left" = "Encore à vérifier : %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "Le total est avant impôts. L’impôt figure sur l’avis fiscal (Steuermitteilung).";
 "open.beforetax" = "Le total de ce relevé est avant impôts.";
 "open.left" = "Encore à compléter : %@.";
+"open.count" = "%@ informations à compléter";
 "check.date.hint" = "Figure sur le relevé, mais pas clairement comme « %@ ».";
 "check.date.side" = "C’est peut-être la date de valeur. La transaction est en général antérieure.";
 "check.sum.two" = "Avec les frais et impôts, cela donne %1$@. Les deux crédits du relevé totalisent %2$@. Veuillez vérifier.";

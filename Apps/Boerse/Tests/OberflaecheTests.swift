@@ -154,16 +154,17 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertNil(drei.rechts)
     }
 
-    /// Das Band vom Streifen läuft neben den schmaleren Blättern an Summe und Positionen vorbei und endet in der Zeile der geänderten Position.
-    /// Bis zum Rand des Bildschirms bleiben mindestens 16. `voll`: Breite des Inhalts, der Bildschirm ist auf beiden Seiten 20 breiter.
+    /// Das Band vom Streifen läuft im Seitenrand an Summe und Positionen vorbei und endet in der Zeile der geänderten Position. Die Blätter bleiben
+    /// so breit wie sonst; bis zum Rand des Bildschirms bleiben 4. `voll`: Breite des Inhalts, der Bildschirm ist auf beiden Seiten 20 breiter.
     func testStripBandCoversNoNumber() {
-        let faelle: [(CGFloat, DepotView.Bandlage)] = [(362, .weit), (280, .schmal)]
-        for (voll, lage) in faelle {
+        let lage = DepotView.Bandlage.imRand
+        XCTAssertEqual(lage.platz, 0, "das Blatt wird für das Band nicht schmaler")
+        for voll in [CGFloat(362), 280] {
             let blatt = voll - lage.platz
             let zeile = CGRect(x: 17, y: 14, width: blatt - 34, height: 18), zahl = CGRect(x: 17, y: 98, width: blatt - 40, height: 55.44)
             let position = CGRect(x: 17, y: 230, width: blatt - 34, height: 38)
             let form = DepotView.band(zeile: zeile, position: position, zahl: zahl, rand: blatt, lage: lage).path(in: .zero)
-            XCTAssertLessThanOrEqual(form.boundingRect.maxX, voll + 20 - 16 + 0.01)
+            XCTAssertLessThanOrEqual(form.boundingRect.maxX, voll + 20 - 4 + 0.01)
             XCTAssertTrue(form.contains(CGPoint(x: 100, y: 23)))
             for y in stride(from: 50.0, through: 210, by: 5) {
                 XCTAssertTrue(form.contains(CGPoint(x: blatt + lage.aussen - lage.breite / 2, y: y)), "\(y)")
@@ -174,7 +175,7 @@ final class OberflaecheTests: XCTestCase {
         }
         let zeile = CGRect(x: 17, y: 14, width: 319, height: 18), zahl = CGRect(x: 17, y: 98, width: 310, height: 55.44)
         // Belege zu verschiedenen Papieren ändern keine einzelne Zeile: Dann endet es unter der Summe.
-        let summe = DepotView.band(zeile: zeile, position: nil, zahl: zahl, rand: 353, lage: .weit).path(in: .zero)
+        let summe = DepotView.band(zeile: zeile, position: nil, zahl: zahl, rand: 353, lage: .imRand).path(in: .zero)
         XCTAssertEqual(summe.boundingRect.maxY, 98 + 44 * 0.97 + 1, accuracy: 0.05)
     }
 
@@ -197,19 +198,19 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertEqual(DepotView.streifen([kauf, kauf], namen: [:])?.isin, isin)
     }
 
-    /// Die große Zahl ist weg, bevor der Titel sie anschneidet.
-    func testBigNumberIsNeverCut() {
-        XCTAssertEqual(Rollraum.deckkraft(11), 1)
-        XCTAssertEqual(Rollraum.deckkraft(4), 0.5, accuracy: 0.001)
-        XCTAssertEqual(Rollraum.deckkraft(0), 0)
-        XCTAssertEqual(Rollraum.deckkraft(-30), 0)
+    /// Der Titel nennt die große Zahl genau dann, wenn von ihr nichts mehr zu sehen ist: nie doppelt, nie gar nicht.
+    func testTitleTakesOverOnlyWhenTheBigNumberIsGone() {
+        XCTAssertFalse(Rollraum.verschwunden(60))
+        XCTAssertFalse(Rollraum.verschwunden(1), "noch angeschnitten zu sehen")
+        XCTAssertTrue(Rollraum.verschwunden(0))
+        XCTAssertTrue(Rollraum.verschwunden(-30))
     }
 
     func testAmountsMoveBelowTheNamesOnlyWhenNeeded() {
         let euro = [(name: "Vanguard FTSE All-World", betrag: "10.914,00 €"), (name: "Münchener Rück AG", betrag: "2.192,00 €")]
         XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 353, mitStrich: true))
         XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 280, mitStrich: true))
-        XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 280 - DepotView.Bandlage.schmal.platz, mitStrich: true), "auch neben dem Band bleibt der Betrag daneben")
+        XCTAssertFalse(PositionsZeile.untereinander(euro, breite: 268, mitStrich: true), "auch auf dem schmaleren Blatt bleibt der Betrag daneben")
         let franken = euro + [(name: "Schweizerische Rückversicherung", betrag: "221.300,00 CHF")]
         XCTAssertFalse(PositionsZeile.untereinander(franken, breite: 353, mitStrich: true))
         XCTAssertTrue(PositionsZeile.untereinander(franken, breite: 280, mitStrich: true))
@@ -217,8 +218,8 @@ final class OberflaecheTests: XCTestCase {
         let ziffern = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, 16))
         func weite(_ t: String) -> CGFloat { (t as NSString).size(withAttributes: [.font: ziffern]).width }
         XCTAssertEqual(weite("1111"), weite("0000"), accuracy: 0.01)
-        // Neben dem Band bricht der Name wie sonst: „Vanguard FTSE“, „All-World“.
-        let blatt = 280 - DepotView.Bandlage.schmal.platz
+        // Auch auf dem schmaleren Blatt bricht der Name wie sonst: „Vanguard FTSE“, „All-World“.
+        let blatt: CGFloat = 268
         let name = ("Vanguard FTSE" as NSString).size(withAttributes: [.font: Stil.uiSchrift(.figtree, .regular, 16)]).width
         let fest = 34 + 14 + PositionsZeile.luecke(blatt) + PositionsZeile.pfeilAbstand(blatt) + 12
         XCTAssertLessThanOrEqual(name + weite("10.914,00 €") + fest, blatt)

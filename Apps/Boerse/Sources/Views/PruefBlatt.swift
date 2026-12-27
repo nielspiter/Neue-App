@@ -29,6 +29,8 @@ struct EntwurfFormular: View {
     /// Zuletzt angetippte Zeile: Auf ihr liegt der Marker, auch wenn die Tastatur zu ist.
     /// `-shotFeld kurs` wählt für ein Bildschirmfoto eine andere.
     @State private var zuletzt = Foto.an ? UserDefaults.standard.string(forKey: "shotFeld").flatMap(PruefFeld.init(rawValue:)) : nil
+    /// Wann zuletzt geantwortet wurde: Ein zweiter Tipp darf nicht schon die nächste Frage beantworten oder speichern.
+    @State private var geantwortet = Date.distantPast
     @FocusState private var fokus: PruefFeld?
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @Environment(\.accessibilityReduceMotion) private var ruhig
@@ -71,7 +73,7 @@ struct EntwurfFormular: View {
     /// In der gewählten Zeile zeigt ein Stift, dass man die Zahl ändern kann. Leere Felder haben stattdessen ihre Aufforderung.
     private func mitStift(_ feld: PruefFeld) -> Bool { entwurf.quelle == .dokument && feld == gewaehlt && !entwurf.istLeer(feld) }
     /// Speichern erst, wenn alle Pflichtangaben da sind und jedes unsichere Feld einzeln bestätigt ist.
-    private var darfSpeichern: Bool { entwurf.kannSpeichern && entwurf.offenePruefung.isEmpty }
+    private var darfSpeichern: Bool { entwurf.darfSpeichern }
 
     var body: some View {
         ScrollView {
@@ -83,9 +85,10 @@ struct EntwurfFormular: View {
             .padding(.horizontal, stil.rand)
             .padding(.bottom, 24)
         }
+        .fotoUnten()
         .scrollDismissesKeyboard(.interactively)
         // Bei größter Schrift rollt der Fuß als letztes Stück der Seite mit: Er nähme sonst der Rückfrage den Platz.
-        .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil, !gross { fuss.seitenFuss(weich: true) } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil, !gross, !(datumOffen && frage == .datum) { fuss.seitenFuss(weich: true) } }
         .onChange(of: fokus) { alt, neu in
             if let alt { entwurf.bearbeite(alt, an: false) }
             // Auch ein anfangs leerer Name bleibt ein Feld, solange die Tastatur darauf steht.
@@ -233,43 +236,72 @@ struct EntwurfFormular: View {
 
     // MARK: Offene Angaben
 
-    /// Unter der Rückfrage: woran es liegt oder woher der Vorschlag kommt, dann zwei Antworten. Einen gelesenen Wert bestätigt oder ändert man,
-    /// beides gleich deutlich, denn die App weiß nicht, ob er stimmt. Einen errechneten übernimmt man oder trägt einen anderen ein.
+    /// Unter der Rückfrage: woran es liegt oder woher der Vorschlag kommt, und der andere Weg. Die Antwort selbst gibt der Hauptknopf im Fuß; bei
+    /// größter Schrift, wo der Fuß am Ende der Seite steht, steht er gleich hier.
     private func antwort(_ feld: PruefFeld) -> some View {
-        let leer = entwurf.istLeer(feld), gelesen = !leer || entwurf.fraglich(feld) != nil, vorschlag = entwurf.vorschlag(feld)
+        let gelesen = istGelesen(feld), vorschlag = entwurf.vorschlag(feld)
         return VStack(alignment: .leading, spacing: 0) {
             Text(vorschlag?.rechnung ?? warum(feld, gelesen: gelesen)).monospacedDigit()
                 .font(stil.zeile).foregroundStyle(gelesen || vorschlag != nil ? stil.gedaempft : stil.pruefen).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 0) {
-                if let wert = vorschlag?.wert {
-                    vorschlagTaste(feld, T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
-                        entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
-                        weiter(nach: feld)
-                    }
-                    leise([Nebenweg(id: "anders-" + feld.rawValue, titel: T("open.other")) { oeffne(feld) }])
-                } else if gelesen {
-                    GleichesPaar(darunter: gross ? 12 : 8) {
-                        vorschlagTaste(feld, T("confirm.ok"), eng: true) {
-                            entwurf.bestaetige(feld)
-                            weiter(nach: feld)
-                        }
-                        aendern(feld)
-                    }
-                } else {
-                    eintragen(feld)
-                    if entwurf.kannEntfallen(feld) { leise([keine(feld)]) }
-                }
+            if gross { hauptAntwort(feld).padding(.top, 12) }
+            if vorschlag != nil {
+                leise([Nebenweg(id: "anders-" + feld.rawValue, titel: T("open.other")) { oeffne(feld) }])
+            } else if gelesen {
+                aendern(feld)
+            } else if entwurf.kannEntfallen(feld) {
+                leise([keine(feld)])
             }
-            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, gross ? Self.unterMarker : 2)
+    }
+
+    /// Steht im Feld oder auf dem Beleg ein Wert, den man bestätigen kann?
+    private func istGelesen(_ feld: PruefFeld) -> Bool { !entwurf.istLeer(feld) || entwurf.fraglich(feld) != nil }
+
+    /// Beantwortet die Rückfrage, die offen steht: den errechneten Wert übernehmen, den gelesenen bestätigen oder das leere Feld öffnen. Jede
+    /// Bestätigung nennt ihren Wert, damit niemand etwas bestätigt, das er gerade nicht sieht.
+    private func hauptAntwort(_ feld: PruefFeld) -> some View {
+        Group {
+            if let wert = entwurf.vorschlag(feld)?.wert {
+                Button(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
+                    einmal {
+                        entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+                        weiter(nach: feld)
+                    }
+                }
+            } else if istGelesen(feld), let wert = entwurf.wertText(feld) {
+                Button(T("confirm.value", wert)) {
+                    einmal {
+                        entwurf.bestaetige(feld)
+                        weiter(nach: feld)
+                    }
+                }
+            } else if feld == .art {
+                Menu { artAuswahl } label: { Text(T("open.kind")) }.menuStyle(.button)
+            } else {
+                // In einer Zeile steht das Wort klein, auf der Taste groß.
+                let titel = T(feld == .datum ? "open.date" : "open.enter")
+                Button(titel.prefix(1).uppercased() + titel.dropFirst()) { einmal { oeffne(feld) } }
+            }
+        }
+        .buttonStyle(HauptTaste())
+        .accessibilityHint(entwurf.titel(feld))
+        .accessibilityIdentifier("antwort-" + feld.rawValue)
+    }
+
+    private func einmal(_ aktion: () -> Void) {
+        guard Date.now.timeIntervalSince(geantwortet) > 0.5 else { return }
+        geantwortet = .now
+        aktion()
     }
 
     /// Ist die Rückfrage beantwortet, öffnet sich die nächste.
     private func weiter(nach feld: PruefFeld) {
         fokus = nil
         zuletzt = entwurf.offenePruefung.first ?? feld
+        // Der Hauptknopf fragt jetzt etwas anderes: VoiceOver sagt, was.
+        if let neu = entwurf.offenePruefung.first { UIAccessibility.post(notification: .announcement, argument: T("check.named", entwurf.titel(neu))) }
     }
 
     private func warum(_ feld: PruefFeld, gelesen: Bool) -> String {
@@ -290,34 +322,16 @@ struct EntwurfFormular: View {
     @ViewBuilder
     private func aendern(_ feld: PruefFeld) -> some View {
         if feld == .art {
-            Menu { artAuswahl } label: { VorschlagFlaeche(eng: true) { Text(T("open.change")) } }
+            Menu { artAuswahl } label: { nebenwegText(T("open.change")) }
                 .accessibilityLabel(entwurf.titel(feld) + ": " + T("open.change"))
         } else {
-            Button(T("open.change")) { oeffne(feld) }
-                .buttonStyle(VorschlagTaste(eng: true))
-                .accessibilityLabel(entwurf.titel(feld) + ": " + T("open.change"))
-                .accessibilityIdentifier("aendern-" + feld.rawValue)
+            leise([Nebenweg(id: "aendern-" + feld.rawValue, titel: T("open.change")) { oeffne(feld) }])
         }
     }
 
-    /// Auf dem Beleg war nichts zu lesen.
-    @ViewBuilder
-    private func eintragen(_ feld: PruefFeld) -> some View {
-        if feld == .art {
-            Menu { artAuswahl } label: { VorschlagFlaeche { Text(T("open.kind")) } }
-                .accessibilityLabel(T("open.kind"))
-        } else {
-            // In einer Zeile steht das Wort klein, auf der Taste groß.
-            let titel = T(feld == .datum ? "open.date" : "open.enter")
-            vorschlagTaste(feld, titel.prefix(1).uppercased() + titel.dropFirst()) { oeffne(feld) }
-        }
-    }
-
-    private func vorschlagTaste(_ feld: PruefFeld, _ titel: String, eng: Bool = false, aktion: @escaping () -> Void) -> some View {
-        Button(titel, action: aktion)
-            .buttonStyle(VorschlagTaste(eng: eng))
-            .accessibilityLabel(entwurf.titel(feld) + ": " + titel)
-            .accessibilityIdentifier("antwort-" + feld.rawValue)
+    private func nebenwegText(_ titel: String) -> some View {
+        Text(titel).font(stil.zeile).monospacedDigit().foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
+            .frame(minHeight: 44).contentShape(Rectangle())
     }
 
     private struct Nebenweg: Identifiable {
@@ -355,10 +369,7 @@ struct EntwurfFormular: View {
     @ViewBuilder
     private func leise(_ wege: [Nebenweg]) -> some View {
         let tasten = ForEach(wege) { weg in
-            Button(action: weg.aktion) {
-                Text(weg.titel).font(stil.zeile).monospacedDigit().foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }
+            Button(action: weg.aktion) { nebenwegText(weg.titel) }
             .buttonStyle(.plain)
             .accessibilityIdentifier(weg.id)
         }
@@ -431,13 +442,16 @@ struct EntwurfFormular: View {
     /// Ein leeres Feld sagt, was hier zu tun ist, und nie, was es enthielte.
     private func aufforderung(_ feld: PruefFeld) -> String {
         guard noetig(feld) else { return T("open.optional") }
-        // Unter einer offenen Angabe steht die Taste zum Eintragen; die Zeile selbst sagt nur, dass der Wert fehlt.
-        return T(entwurf.offenePruefung.contains(feld) ? "open.missing" : "open.enter")
+        // Nur die eine Rückfrage sagt „fehlt“, der Hauptknopf beantwortet sie; jede andere offene Zeile wartet ruhig auf einen Tipp.
+        return T(entwurf.offenePruefung.contains(feld) && feld == frage ? "open.missing" : "open.enter")
     }
 
     private func aufforderungsFarbe(_ feld: PruefFeld) -> Color {
-        !noetig(feld) ? stil.freiwillig : entwurf.offenePruefung.contains(feld) ? stil.pruefen : stil.akzent
+        !noetig(feld) ? stil.freiwillig : entwurf.offenePruefung.contains(feld) ? offenFarbe(feld) : stil.akzent
     }
+
+    /// Höchstens eine Angabe ist rot: die, nach der gerade gefragt wird. Die übrigen offenen sind antippbar wie jede Taste.
+    private func offenFarbe(_ feld: PruefFeld) -> Color { feld == frage ? stil.pruefen : stil.akzent }
 
     private func platzhalter(_ feld: PruefFeld) -> Text {
         Text(entwurf.fraglich(feld).map { $0 + "?" } ?? aufforderung(feld)).foregroundStyle(aufforderungsFarbe(feld))
@@ -471,7 +485,7 @@ struct EntwurfFormular: View {
         }
         .font(feldSchrift(feld))
         .monospacedDigit()
-        .foregroundStyle(entwurf.unlesbar(feld) || (offen && !leer) ? stil.pruefen : stil.tinte)
+        .foregroundStyle(entwurf.unlesbar(feld) ? stil.pruefen : offen && !leer ? offenFarbe(feld) : stil.tinte)
         return FlexZeile(ausrichtung: .firstTextBaseline, knapp: true) {
             beschriftung(titel)
             FlexLuecke()
@@ -535,13 +549,13 @@ struct EntwurfFormular: View {
             FlexZeile(ausrichtung: .center, knapp: true) {
                 beschriftung(T("field.kind"))
                 FlexLuecke()
-                anker(Text(T("open.missing")).font(stil.zahl).foregroundStyle(stil.pruefen), .art, an: gross)
+                anker(Text(T(frage == .art ? "open.missing" : "open.pick")).font(stil.zahl).foregroundStyle(offenFarbe(.art)), .art, an: gross)
             }
             .contentShape(Rectangle())
             .onTapGesture { tippe(.art) }
         } else {
             let offen = entwurf.offenePruefung.contains(.art)
-            menue(T("field.kind"), entwurf.art.titel + (offen ? "?" : ""), feld: .art, farbe: offen ? stil.pruefen : stil.akzent) { artAuswahl }
+            menue(T("field.kind"), entwurf.art.titel + (offen ? "?" : ""), feld: .art, farbe: offen ? offenFarbe(.art) : stil.akzent) { artAuswahl }
         }
     }
 
@@ -598,9 +612,9 @@ struct EntwurfFormular: View {
                 stift(.datum)
                 Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
             } else if let tag = entwurf.fraglich(.datum) {
-                Text(tag + "?").font(stil.zahl).monospacedDigit().foregroundStyle(stil.pruefen)
+                Text(tag + "?").font(stil.zahl).monospacedDigit().foregroundStyle(offenFarbe(.datum))
             } else {
-                let fehlt = entwurf.offenePruefung.contains(.datum)
+                let fehlt = entwurf.offenePruefung.contains(.datum) && frage == .datum
                 Text(T(fehlt ? "open.missing" : "open.pick")).font(stil.zahl).foregroundStyle(fehlt ? stil.pruefen : stil.akzent)
             }
         }
@@ -781,22 +795,28 @@ struct EntwurfFormular: View {
         }
     }
 
-    /// Fester Fuß, damit „Speichern“ ohne Rollen zu sehen ist; nur bei größter Schrift steht er am Ende der Seite. Solange es nicht geht, steht
-    /// darüber, was fehlt, danach die Warnung vor einer Zahl in fremder Währung.
+    /// Fester Fuß, damit der Hauptknopf ohne Rollen zu sehen ist; nur bei größter Schrift steht er am Ende der Seite. Solange etwas offen ist,
+    /// beantwortet der Knopf die eine Rückfrage, darüber steht, wie viel noch fehlt. „Speichern“ gibt es erst danach, die Warnung vor einer Zahl
+    /// in fremder Währung direkt darüber.
     private var fuss: some View {
         VStack(spacing: 8) {
             if let fehlt = entwurf.wasFehlt {
-                Text(fehlt).font(stil.notiz).foregroundStyle(stil.gedaempft).multilineTextAlignment(.center)
+                // VoiceOver nennt alle offenen Angaben beim Namen.
+                Text(entwurf.offeneZahl > 1 ? T("open.count", String(entwurf.offeneZahl)) : fehlt).accessibilityLabel(fehlt).font(stil.notiz).foregroundStyle(stil.gedaempft).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true).nebenbei()
             } else if let falsch = falscheWaehrung {
                 // Direkt über „Speichern“: Niemand speichert Dollar als Euro, ohne es gelesen zu haben.
                 Text(falsch).font(stil.zeile).foregroundStyle(stil.pruefen).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(nochOffen > 0 ? T("capture.save.continue", String(nochOffen)) : T("common.save")) { onSpeichern(entwurf, nochOffen > 0) }
-                .buttonStyle(HauptTaste())
-                .disabled(!darfSpeichern)
-                .accessibilityIdentifier("speichern")
+            if let frage, !gross {
+                hauptAntwort(frage)
+            } else {
+                Button(nochOffen > 0 ? T("capture.save.continue", String(nochOffen)) : T("common.save")) { einmal { onSpeichern(entwurf, nochOffen > 0) } }
+                    .buttonStyle(HauptTaste())
+                    .disabled(!darfSpeichern)
+                    .accessibilityIdentifier("speichern")
+            }
         }
         .frame(maxWidth: .infinity)
     }

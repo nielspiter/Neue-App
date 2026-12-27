@@ -210,8 +210,7 @@ struct DepotView: View {
 
     // MARK: Neuer Beleg
 
-    /// Solange das Band nach dem Speichern zu sehen ist, sind beide Blätter schmaler, wie auf dem Startplan. Es läuft ganz neben ihnen, und bis
-    /// zum Rand des Bildschirms bleiben mindestens 16.
+    /// Das Band nach dem Speichern läuft im Seitenrand, ganz neben den Blättern: Sie bleiben so breit wie sonst, und kein Name bricht anders um.
     struct Bandlage: Equatable {
         /// So viel schmaler sind die Blätter.
         var platz: CGFloat
@@ -219,15 +218,11 @@ struct DepotView: View {
         var aussen: CGFloat
         var breite: CGFloat
 
-        static let weit = Bandlage(platz: 32, aussen: 32, breite: 14)
-        /// Schmales iPhone oder größte Schrift: Name und Betrag brauchen den Platz.
-        static let schmal = Bandlage(platz: 12, aussen: 16, breite: 10)
+        /// 6 neben dem Blatt, 10 breit, 4 bis zum Rand des Bildschirms.
+        static let imRand = Bandlage(platz: 0, aussen: 16, breite: 10)
     }
 
-    private var bandlage: Bandlage? {
-        guard streifen?.imDepotwert == true else { return nil }
-        return schriftgroesse.isAccessibilitySize || Geraet.breite < 350 ? Bandlage.schmal : Bandlage.weit
-    }
+    private var bandlage: Bandlage? { streifen?.imDepotwert == true ? .imRand : nil }
 
     private var jetzigerStand: Stand {
         Stand(wert: Rechner.depotwert(daten), belege: Self.quellen(positionen: positionen, buchungen: buchungen).belege)
@@ -341,7 +336,7 @@ struct DepotView: View {
     private func belegweg(_ anker: [Depotstelle: Anchor<CGRect>], _ geo: GeometryProxy) -> some View {
         var band: Belegband?
         if bandDa, let zeile = anker[.zeile], let zahl = anker[.zahl], let blatt = anker[.blatt] {
-            band = Self.band(zeile: geo[zeile], position: anker[.position].map { geo[$0] }, zahl: geo[zahl], rand: geo[blatt].maxX, lage: bandlage ?? .weit)
+            band = Self.band(zeile: geo[zeile], position: anker[.position].map { geo[$0] }, zahl: geo[zahl], rand: geo[blatt].maxX, lage: bandlage ?? .imRand)
         }
         return Blattband(blaetter: [Depotstelle.streifen, .blatt].compactMap { stelle in anker[stelle].map { geo[$0] } }, band: band, gezogen: bandZug)
     }
@@ -734,8 +729,7 @@ struct PositionsZeile: View {
     /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
     static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 275 ? 2 : breite < 330 ? 4 : 8 }
     static let rand: CGFloat = 17
-    /// Neben dem Band ist das Blatt 12 schmaler. Hier und an Lücke und Pfeil holt die Zeile das wieder herein: Name und Betrag haben dort nie
-    /// weniger Platz als ohne Band, was daneben steht, bleibt also daneben, auch bei langen Beträgen und anderer Schriftglättung.
+    /// Auf einem noch schmaleren Blatt holen Rand, Lücke und Pfeil den Platz für Name und Betrag wieder herein.
     static func rechterRand(_ breite: CGFloat) -> CGFloat { breite < 275 ? 11 : rand }
     static func luecke(_ breite: CGFloat) -> CGFloat { breite < 275 ? 3 : 8 }
 
@@ -783,7 +777,8 @@ struct PositionsZeile: View {
         .anchorPreference(key: Depotanker.self, value: .bounds) { geaendert ? [.position: $0] : [:] }
         .padding(.leading, Self.rand)
         .padding(.trailing, Self.rechterRand(breite))
-        .padding(.vertical, gross ? 8 : 4)
+        // Der Marker steht 3 über den Text hinaus: So bleiben 8 bis zum Balken darüber und zur Zeile darunter.
+        .padding(.vertical, (gross ? 8 : 4) + (geaendert ? 7 : 0))
         .frame(minHeight: 46)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

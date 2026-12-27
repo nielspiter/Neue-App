@@ -100,7 +100,8 @@
 "capture.photos" = "Choose from Photos";
 "capture.pdf" = "PDF or image from Files";
 "capture.manual" = "Enter by hand";
-"capture.reading" = "Reading document …";
+"capture.reading" = "Reading your slip";
+"capture.reading.local" = "Only on this iPhone";
 "capture.tip3" = "For slips in German. Reading happens on this iPhone. Only the lines with your figures are saved, not your name, address or IBAN.";
 "capture.discard" = "Discard";
 "field.kind" = "Transaction";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "These are the estimated annual fund costs based on the TER. They are deducted from the fund’s assets, not charged separately.";
 "glossary.own.ter.example" = "For your current holding, per year about";
 "confirm.original" = "Your document says:";
-"confirm.ok" = "That’s right";
+"confirm.value" = "%@ is correct";
 "confirm.left" = "Please still check: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "The total is before tax. The tax is on the tax notice (Steuermitteilung).";
 "open.beforetax" = "The total on this slip is before tax.";
 "open.left" = "Still open: %@.";
+"open.count" = "%@ details still open";
 "check.date.hint" = "On the slip, but not clearly as “%@”.";
 "check.date.side" = "This may be the value date. The trade date is usually earlier.";
 "check.sum.two" = "With fees and taxes this comes to %1$@. The two credits on the slip add up to %2$@. Please check.";

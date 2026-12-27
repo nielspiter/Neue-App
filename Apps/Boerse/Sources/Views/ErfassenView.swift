@@ -20,6 +20,10 @@ struct ErfassenView: View {
     @State private var liest = false
     /// Der Beleg, der gerade gelesen wird, nur im Speicher; `nil`, bis er geladen ist.
     @State private var blick: Leseblick.Blick?
+    /// Der zuletzt gelesene Beleg und wie viele seiner Angaben schon dastehen.
+    @State private var fund: Entwurf?
+    @State private var fundZeilen = 0
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     /// Zählt die Belege eines Durchgangs, damit der Marker bei jedem oben beginnt.
     @State private var leseNummer = 0
     @State private var hinweis: String?
@@ -126,6 +130,8 @@ struct ErfassenView: View {
         case "erfassen-liest":
             let foto = Beispielbeleg.schiefesFoto()
             blick = Leseblick.blick(foto.bild, zeilen: foto.zeilen)
+            fund = macheEntwurf(aus: Beispielbeleg.seite())
+            fundZeilen = 3
             liest = true
         case "erfassen-unlesbar":
             // Eine Seite, auf der jeder Wert verwischt ist.
@@ -133,6 +139,11 @@ struct ErfassenView: View {
             unlesbares = seite.seiten.first.map { Unlesbar(blick: Leseblick.ganz($0), istFoto: true) }
         case "pruefen-vor-steuern": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.vorSteuernText))
         case "pruefen-dollar-offen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarOffenText))
+        case "pruefen-dollar-warnung":
+            // Der Dollarbetrag ist als Betrag in Euro eingetragen, sonst ist nichts mehr offen: Die Warnung steht über „Speichern“.
+            var e = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarOffenText))
+            e.setze(.betrag, 30.0.feld())
+            entwurf = e
         case "pruefen-dollar": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarText))
         case "pruefen-steuer": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
         case "pruefen-zwei-gebuehren":
@@ -187,9 +198,13 @@ struct ErfassenView: View {
                 if let unlesbares, !liest {
                     unlesbar(unlesbares)
                 } else {
-                    Titel(T("capture.head"))
-                    Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, Geraet.klein ? 4 : 7)
-                    if liest { leseAnzeige } else { wege }
+                    Titel(T(liest ? "capture.reading" : "capture.head"))
+                    if liest {
+                        leseAnzeige
+                    } else {
+                        Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, Geraet.klein ? 4 : 7)
+                        wege
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -209,7 +224,7 @@ struct ErfassenView: View {
     @ViewBuilder
     private func unlesbar(_ u: Unlesbar) -> some View {
         Titel(T("capture.unread.title"))
-        LeseBild(blick: u.blick, mitMarker: false).massstabKlein().frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 12 : 24)
+        LeseBild(blick: u.blick, breite: 236, ecken: CGSize(width: 18, height: 12), mitMarker: false).massstabKlein().frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 12 : 24)
         Text(T(u.istFoto ? "capture.unread.photo" : "capture.unread.file"))
             .font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
             .padding(.top, Geraet.klein ? 12 : 20)
@@ -297,16 +312,50 @@ struct ErfassenView: View {
     /// Auf dem iPhone die Kamera; im Simulator gibt es keine, nur die Bildschirmfotos zeigen den Weg des echten Geräts.
     private var kamera: Bool { VNDocumentCameraViewController.isSupported || Foto.an }
 
+    /// Der eigene Beleg in voller Breite, darunter die Angaben, die wirklich gelesen sind. Kein Balken, der einen Fortschritt behauptet.
     private var leseAnzeige: some View {
-        VStack(spacing: 0) {
-            // Genau dort, wo eben noch das Suchbild stand.
-            LeseBild(blick: blick).id(leseNummer).massstabKlein().padding(.top, Geraet.klein ? 12 : 24)
-            Text(T("capture.reading")).font(stil.abschnitt).foregroundStyle(stil.tinte).padding(.top, 24)
-            Text(T("capture.tip3")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei().padding(.top, 12).padding(.horizontal, 18)
+        VStack(alignment: .leading, spacing: 0) {
+            LeseBild(blick: blick, breite: Geraet.breite - 2 * stil.rand, ecken: CGSize(width: 8, height: 8)).id(leseNummer)
+                .frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 18 : 26)
+            Text(T("capture.reading.local")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei()
+                .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center).padding(.top, 18)
+            if let fund {
+                VStack(spacing: 0) {
+                    ForEach(Array(fund.gefunden.prefix(fundZeilen).enumerated()), id: \.offset) { i, zeile in
+                        VStack(spacing: 0) {
+                            if i > 0 { Linie() }
+                            FlexZeile(knapp: true) {
+                                Text(fund.titel(zeile.feld)).font(stil.reihe).foregroundStyle(stil.gedaempft)
+                                FlexLuecke()
+                                Text(zeile.wert).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte)
+                            }
+                            .padding(.vertical, 8)
+                            .frame(minHeight: 44)
+                        }
+                        .transition(ruhig ? .opacity : .opacity.combined(with: .offset(y: 8)))
+                    }
+                }
+                .padding(.top, 14)
+            }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Zeigt die gelesenen Angaben nacheinander, zusammen etwa eine Sekunde; „Bewegung reduzieren“ blendet sie zusammen ein. Mit VoiceOver geht es
+    /// gleich zur Prüfung.
+    private func zeige(_ gelesen: Entwurf) async {
+        guard !UIAccessibility.isVoiceOverRunning, !gelesen.gefunden.isEmpty else { return }
+        fund = gelesen
+        fundZeilen = 0
+        if ruhig {
+            withAnimation(.easeOut(duration: 0.2)) { fundZeilen = 3 }
+        } else {
+            for i in 1...gelesen.gefunden.count {
+                withAnimation(.easeOut(duration: 0.2)) { fundZeilen = i }
+                try? await Task.sleep(for: .milliseconds(220))
+            }
+        }
+        try? await Task.sleep(for: .milliseconds(500))
     }
 
     @ViewBuilder
@@ -407,6 +456,7 @@ struct ErfassenView: View {
         unlesbares = nil
         bestaetigung = nil
         blick = nil
+        fund = nil
         liest = true
         UIAccessibility.post(notification: .announcement, argument: T("capture.reading"))
         Task { @MainActor in
@@ -422,6 +472,7 @@ struct ErfassenView: View {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
                 // Bis das Bild da ist, liegt ein weißes Blatt im Rahmen. Das Lesen wartet nicht auf den Zuschnitt.
                 blick = nil
+                fund = nil
                 leseNummer += 1
                 let nummer = leseNummer
                 let vorschau = await quelle.vorschau()
@@ -459,8 +510,11 @@ struct ErfassenView: View {
                     erkannte.append(entwurf)
                 }
             }
+            // Beim letzten Beleg ist zu sehen, was gelesen wurde; bei mehreren hält das den Durchgang nicht auf.
+            if let letzter = erkannte.last { await zeige(letzter) }
             liest = false
             blick = nil
+            fund = nil
             var meldungen: [String] = []
             if unlesbar > 0, erkannte.isEmpty, let misslungen {
                 unlesbares = misslungen
@@ -926,14 +980,26 @@ struct Entwurf {
         for feld in PruefFeld.allCases where feld.istGeld && moeglich.contains(feld) && !wieGelesen(feld) {
             guard let z = zahl(feld), z > 0 else { continue }
             let teile = (e.originale[feld] ?? []).filter { $0.waehrung == fremd }
-            var fremde = teile.map { abs($0.wert) } + [abs(teile.reduce(0) { $0 + $1.wert })]
-            if feld == .betrag {
-                fremde += e.fremdeBetraege
-                if let satz = e.originale[.kurs]?.first?.wert, let st = e.stueck { fremde.append(Rechner.runde(st * satz)) }
-            }
+            // Der Beleg nennt genau diesen Betrag auch in der Währung des Kontos, oder die Umrechnung ergibt ihn.
+            let umgerechnet = e.umrechnung != nil && !umrechnungUnsicher ? e.bruttobetrag : nil
+            if feld == .betrag, (Array(e.eigeneBetraege) + [umgerechnet].compactMap { $0 }).contains(where: { abs($0 - z) < 0.005 }) { continue }
             let grenze = feld == .kurs ? 0.00005 : 0.005
-            // Ergibt die Umrechnung dieselbe Zahl, ist nichts verwechselt.
-            guard fremde.contains(where: { f in abs(f - z) < grenze && (e.umrechnung.map { abs(f * $0 - z) >= grenze } ?? true) }) else { continue }
+            var fremde = (teile.map { abs($0.wert) } + [abs(teile.reduce(0) { $0 + $1.wert })]).map { (wert: $0, spanne: grenze) }
+            if feld == .betrag {
+                fremde += e.fremdeBetraege.map { ($0, grenze) }
+                if let satz = e.originale[.kurs]?.first?.wert, let st = e.stueck {
+                    // Der Betrag je Stück ist gerundet gedruckt: Der Betrag auf dem Beleg liegt dann etwas neben Stück × Betrag je Stück.
+                    let gerechnet = Rechner.runde(st * satz)
+                    fremde.append((gerechnet, max(0.0201, gerechnet * 0.0005)))
+                }
+            }
+            let verwechselt = fremde.contains { f in
+                guard abs(f.wert - z) < f.spanne else { return false }
+                // Ergibt die Umrechnung fast dieselbe Zahl oder liegt das Eingetragene näher an ihr, ist nichts verwechselt.
+                guard let eigen = e.umrechnung.map({ f.wert * $0 }) else { return true }
+                return abs(eigen - f.wert) >= f.spanne && abs(eigen - z) > max(abs(f.wert - z), grenze)
+            }
+            guard verwechselt else { continue }
             return (feld, z.feld(2...(feld == .kurs ? 6 : 2)), fremd)
         }
         return nil
@@ -1308,6 +1374,34 @@ struct Entwurf {
         let alles = offenePruefung + fehlt.filter { !offenePruefung.contains($0) }
         if !fehlt.isEmpty { return T(alles.count > fehlt.count ? "open.left" : "capture.needed", liste(alles.count > fehlt.count ? alles : fehlt)) }
         return offenePruefung.isEmpty ? nil : T("confirm.left", liste(offenePruefung))
+    }
+
+    /// Wie viele Angaben noch offen sind: zu bestätigen oder einzutragen.
+    var offeneZahl: Int { Set(offenePruefung).union(fehlend).count }
+
+    /// Vollständig, und jede Rückfrage ist beantwortet.
+    var darfSpeichern: Bool { kannSpeichern && offenePruefung.isEmpty }
+
+    /// Der Wert eines Felds, wie er auf der Taste und beim Lesen dasteht; `nil`, wenn es leer ist und nichts zu bestätigen wäre.
+    func wertText(_ feld: PruefFeld) -> String? {
+        if let fraglich = fraglich(feld) { return fraglich }
+        guard !istLeer(feld) else { return nil }
+        switch feld {
+        case .art: return art.titel
+        case .datum: return datum?.local(date: .numeric, time: .omitted)
+        case .name, .isin: return text(feld)
+        case .stueck: return zahl(feld)?.eingabe ?? text(feld)
+        case .kurs: return zahl(feld)?.kursGenau ?? text(feld)
+        default: return zahl(feld)?.geldImmer ?? text(feld)
+        }
+    }
+
+    /// Höchstens drei Angaben für den Lesemoment: nur, was so auf dem Beleg steht und nicht mehr geprüft werden muss.
+    var gefunden: [(feld: PruefFeld, wert: String)] {
+        guard let e = erkannt else { return [] }
+        let felder: [PruefFeld] = [.stueck, .kurs, .betrag, .datum, .gebuehren, .isin]
+        return Array(felder.filter { !offenePruefung.contains($0) && wieGelesen($0) && !(e.fremdwaehrung != nil && $0.istGeld) && !e.fundstelle($0).isEmpty }
+            .compactMap { feld in wertText(feld).map { (feld: feld, wert: $0) } }.prefix(3))
     }
 
     func titel(_ feld: PruefFeld) -> String {

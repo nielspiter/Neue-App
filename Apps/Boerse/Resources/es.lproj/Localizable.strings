@@ -100,7 +100,8 @@
 "capture.photos" = "Elegir de Fotos";
 "capture.pdf" = "PDF o imagen de Archivos";
 "capture.manual" = "Introducir a mano";
-"capture.reading" = "Leyendo documento …";
+"capture.reading" = "Leyendo su justificante";
+"capture.reading.local" = "Solo en este iPhone";
 "capture.tip3" = "Para extractos en alemán. La lectura se hace en este iPhone. Solo se guardan las líneas con sus cifras, no su nombre, dirección ni IBAN.";
 "capture.discard" = "Descartar";
 "field.kind" = "Movimiento";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "Son los gastos anuales estimados del fondo según el TER. Se deducen del patrimonio del fondo, no se cobran por separado.";
 "glossary.own.ter.example" = "Con su posición actual, al año aprox.";
 "confirm.original" = "Su documento indica:";
-"confirm.ok" = "Es correcto";
+"confirm.value" = "Correcto: %@";
 "confirm.left" = "Falta revisar: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "El total es antes de impuestos. El impuesto figura en el aviso fiscal (Steuermitteilung).";
 "open.beforetax" = "El total de este justificante es antes de impuestos.";
 "open.left" = "Falta por completar: %@.";
+"open.count" = "Faltan %@ datos";
 "check.date.hint" = "Figura en el justificante, pero no claramente como «%@».";
 "check.date.side" = "Puede ser la fecha valor. La operación suele ser anterior.";
 "check.sum.two" = "Con comisiones e impuestos resultan %1$@. Los dos abonos del justificante suman %2$@. Revíselo.";

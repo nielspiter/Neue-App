@@ -41,6 +41,8 @@ struct ErkannteAbrechnung: Equatable {
     var originale: [PruefFeld: [DokumentLeser.Betrag]] = [:]
     /// Was der Beleg in fremder Währung als Betrag oder Summe nennt und nicht auch in Heimatwährung: Steht so eine Zahl im Betragsfeld, ist sie falsch.
     var fremdeBetraege: Set<Double> = []
+    /// Was der Beleg als Betrag oder Summe in Heimatwährung nennt: Das einzutragen ist richtig.
+    var eigeneBetraege: Set<Double> = []
     /// Der gedruckte Kurs in der Richtung, in der gerechnet wurde. Ob sie bewiesen ist, sagt `gedruckterKurs`.
     var gerechneterKurs: Devisenkurs?
     /// Stück, Kurs und Betrag widersprechen der Umrechnung nicht. Das heißt nicht, dass sie die Richtung beweisen.
@@ -473,7 +475,9 @@ enum DokumentLeser {
 
         // Umrechnung und Abzüge.
         var gedruckt: Devisenkurs?
-        if let code = (werte + [handel.kurs, auchBrutto].compactMap { $0 }).compactMap(\.waehrung).first(where: { $0 != heim }) { gedruckt = devisenkurs(zeilen, von: code, nach: heim) }
+        for code in (werte + [handel.kurs, auchBrutto].compactMap { $0 }).compactMap(\.waehrung) where code != heim && gedruckt == nil {
+            gedruckt = devisenkurs(zeilen, von: code, nach: heim)
+        }
         var posten = Posten(art: art)
         posten.werte = werte
         posten.kursBelegt = belegt(handel.stueck, handel.kurs)
@@ -512,7 +516,9 @@ enum DokumentLeser {
         }
         if vorgabe != nil { gedruckt = gedruckt?.andersherum }
         let kursDevise = gedruckt?.wert
-        let umrechnen = Umrechnung(heim: heim, kurs: { _ in kursDevise }, ungenau: ungenau(kursDevise, in: zeilen))
+        // Der Kurs gilt nur für die Währung, zu der er gedruckt ist: Dollar werden nie mit einem Frankenkurs gerechnet.
+        let kursFremd = gedruckt?.fremd
+        let umrechnen = Umrechnung(heim: heim, kurs: { $0 == kursFremd ? kursDevise : nil }, ungenau: ungenau(kursDevise, in: zeilen), ohneZeichen: fremdeOhneZeichen(zeilen, heim: heim))
         if werte.isEmpty, let stueck = handel.stueck, let kurs = handel.kurs.flatMap(umrechnen.wert) { posten.errechnet = Rechner.runde(stueck * kurs) }
 
         // Der Beweis.
@@ -522,7 +528,7 @@ enum DokumentLeser {
         func merkeOriginal(_ liste: [Betrag], _ feld: PruefFeld, gutschrift: Bool = false) {
             let gedruckte = liste.filter { $0.wert != 0 }
             guard gedruckte.contains(where: umrechnen.istFremd) || ergebnis.originale[feld] != nil else { return }
-            ergebnis.originale[feld, default: []] += gedruckte.map { Betrag(wert: gutschrift ? -$0.wert : $0.wert, waehrung: $0.waehrung ?? heim) }
+            ergebnis.originale[feld, default: []] += gedruckte.map { Betrag(wert: gutschrift ? -$0.wert : $0.wert, waehrung: umrechnen.waehrung($0)) }
         }
         func summe(_ liste: [Betrag], _ feld: PruefFeld, gutschrift: Bool = false) -> Double? {
             guard !liste.isEmpty else { return nil }
@@ -536,7 +542,8 @@ enum DokumentLeser {
         if let wert = lesart.wert { merkeOriginal([wert], .betrag) }
         if let satz = handel.kurs { merkeOriginal([satz], .kurs) }
         let genannte = genannt + alleSummen + (lesart.wert.map { [$0] } ?? [])
-        ergebnis.fremdeBetraege = Set(genannte.filter(umrechnen.istFremd).map(\.wert)).subtracting(genannte.filter { !umrechnen.istFremd($0) }.map(\.wert))
+        ergebnis.eigeneBetraege = Set(genannte.filter { $0.waehrung == heim }.map(\.wert))
+        ergebnis.fremdeBetraege = Set(genannte.filter(umrechnen.istFremd).map(\.wert)).subtracting(ergebnis.eigeneBetraege)
         if ausschuettung { ergebnis.bruttobetrag = betrag } else { ergebnis.kurswert = betrag }
         let betragZeile = betrag == nil ? nil : lesart.wert?.zeile.map { nummern[$0] }
         if ausschuettung { ergebnis.zeileBrutto = betragZeile } else { ergebnis.zeileKurswert = betragZeile }
@@ -625,7 +632,7 @@ enum DokumentLeser {
         }
         let stueckzahlen = tabelle == nil ? stueckListe.map(\.wert) : tabellen.map(\.stueck)
         ergebnis.stueckUnsicher = Set(stueckzahlen).count > 1 && !ergebnis.kursBelegt
-        ergebnis.fremdwaehrung = (lesart.alle + [handel.kurs, ende].compactMap { $0 }).first(where: umrechnen.istFremd)?.waehrung
+        ergebnis.fremdwaehrung = (lesart.alle + [handel.kurs, ende].compactMap { $0 }).first(where: umrechnen.istFremd).map(umrechnen.waehrung)
         ergebnis.umrechnung = ergebnis.fremdwaehrung == nil ? nil : kursDevise
         ergebnis.nenntKurs = gedruckt != nil
         ergebnis.gerechneterKurs = gedruckt
@@ -800,7 +807,7 @@ enum DokumentLeser {
                                        "gesamtbetrag", "^total\\b", "^gutschrift\\b", "^belastung\\b", "^wert\\s+(?=\\d{1,2}\\.\\d{1,2}\\.\\d{4})",
                                        "^(?:netto )?zu ?(?:lasten|gunsten) (?:von )?(?:konto|iban)", "^buchung auf konto",
                                        "^verrechnungskonto (?:valuta|wertstellung|datum der zahlung) betrag$"]
-    static let bruttoMuster = ["bruttobetrag", "\\bbrutto\\b", "bruttoertrag", "ausschüttungsbetrag", "dividendenbetrag", "^ertrag für",
+    static let bruttoMuster = ["bruttobetrag", "bruttoausschüttung\\s*:(?=\\s*\\d)", "\\bbrutto\\b", "bruttoertrag", "ausschüttungsbetrag", "dividendenbetrag", "^ertrag für",
                                "^(?:dividendengutschrift|ausschüttung)(?: nach § ?\\d+ kstg)?(?=\\s+[\\d.]+,\\d{2}[+ ]*[a-z]{3}\\b)",
                                gutschriftzeile, "^betrag (?=[a-z]{3}\\s+[\\d.]+[.,]\\d{2}(?!\\d))"]
     /// „16.09.2025 17.09.2025 Gutschrift 0,57 USD 1,907523 0,91 EUR“: Betrag je Stück, Stück, Betrag.

@@ -100,7 +100,8 @@
 "capture.photos" = "Escolher das Fotos";
 "capture.pdf" = "PDF ou imagem de Ficheiros";
 "capture.manual" = "Introduzir à mão";
-"capture.reading" = "A ler o documento …";
+"capture.reading" = "A ler o seu documento";
+"capture.reading.local" = "Só neste iPhone";
 "capture.tip3" = "Para extratos em alemão. A leitura é feita neste iPhone. Só são guardadas as linhas com os seus valores, não o nome, a morada ou o IBAN.";
 "capture.discard" = "Descartar";
 "field.kind" = "Movimento";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "São os custos anuais estimados do fundo com base no TER. São deduzidos do património do fundo, não cobrados à parte.";
 "glossary.own.ter.example" = "Com a sua posição atual, por ano cerca de";
 "confirm.original" = "O seu documento indica:";
-"confirm.ok" = "Está certo";
+"confirm.value" = "Certo: %@";
 "confirm.left" = "Falta verificar: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "O total é antes de impostos. O imposto está no aviso fiscal (Steuermitteilung).";
 "open.beforetax" = "O total deste documento é antes de impostos.";
 "open.left" = "Falta completar: %@.";
+"open.count" = "Faltam %@ dados";
 "check.date.hint" = "Está no documento, mas não claramente como «%@».";
 "check.date.side" = "Pode ser a data-valor. A transação costuma ser anterior.";
 "check.sum.two" = "Com comissões e impostos resultam %1$@. Os dois créditos do documento somam %2$@. Verifique.";

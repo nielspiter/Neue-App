@@ -46,13 +46,13 @@ extension DokumentLeser {
         /// Heimatwährung je Einheit der fremden; `nil`: Der Beleg nennt keinen Kurs.
         var kurs: (String) -> Double?
         var ungenau: Double
+        /// Worin ein Betrag ohne Währungszeichen zählt, wenn der Beleg die Heimatwährung nirgends nennt, eine andere aber schon.
+        var ohneZeichen: String?
 
-        func istFremd(_ b: Betrag) -> Bool { b.waehrung != nil && b.waehrung != heim }
+        func waehrung(_ b: Betrag) -> String { b.waehrung ?? ohneZeichen ?? heim }
+        func istFremd(_ b: Betrag) -> Bool { waehrung(b) != heim }
 
-        func wert(_ b: Betrag) -> Double? {
-            guard istFremd(b), let code = b.waehrung else { return b.wert }
-            return kurs(code).map { b.wert * $0 }
-        }
+        func wert(_ b: Betrag) -> Double? { istFremd(b) ? kurs(waehrung(b)).map { b.wert * $0 } : b.wert }
 
         /// Auf Cent gerundet; `nil`, wenn für einen der Beträge der Kurs fehlt.
         func summe(_ liste: [Betrag]) -> Double? {

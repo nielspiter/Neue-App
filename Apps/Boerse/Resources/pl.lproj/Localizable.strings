@@ -100,7 +100,8 @@
 "capture.photos" = "Wybór ze Zdjęć";
 "capture.pdf" = "PDF lub obraz z Plików";
 "capture.manual" = "Wprowadzanie ręczne";
-"capture.reading" = "Odczytywanie dokumentu …";
+"capture.reading" = "Odczytywanie dokumentu";
+"capture.reading.local" = "Tylko na tym iPhonie";
 "capture.tip3" = "Dla dokumentów w języku niemieckim. Odczyt odbywa się na tym iPhonie. Zapisywane są tylko wiersze z liczbami, bez nazwiska, adresu i numeru IBAN.";
 "capture.discard" = "Odrzuć";
 "field.kind" = "Transakcja";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "To szacunkowe roczne koszty funduszu według TER. Są pobierane z aktywów funduszu, a nie naliczane osobno.";
 "glossary.own.ter.example" = "Przy obecnym stanie rocznie około";
 "confirm.original" = "W dokumencie widnieje:";
-"confirm.ok" = "Zgadza się";
+"confirm.value" = "%@ – zgadza się";
 "confirm.left" = "Do sprawdzenia: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "Suma jest przed podatkiem. Podatek podano w zawiadomieniu podatkowym (Steuermitteilung).";
 "open.beforetax" = "Suma w tym dokumencie jest przed podatkiem.";
 "open.left" = "Do uzupełnienia: %@.";
+"open.count" = "Do uzupełnienia: %@";
 "check.date.hint" = "Jest w dokumencie, ale nie jednoznacznie jako „%@”.";
 "check.date.side" = "To może być data waluty. Dzień transakcji jest zwykle wcześniejszy.";
 "check.sum.two" = "Z opłatami i podatkami daje to %1$@. Oba uznania w dokumencie dają razem %2$@. Proszę sprawdzić.";

@@ -100,7 +100,8 @@
 "capture.photos" = "Aus Fotos wählen";
 "capture.pdf" = "PDF oder Bild aus Dateien";
 "capture.manual" = "Von Hand eingeben";
-"capture.reading" = "Dokument wird gelesen …";
+"capture.reading" = "Ihr Beleg wird gelesen";
+"capture.reading.local" = "Nur auf diesem iPhone";
 "capture.tip3" = "Für Abrechnungen in deutscher Sprache. Gelesen wird auf diesem iPhone. Gespeichert werden nur die Zeilen mit Ihren Zahlen, nicht Name, Adresse oder IBAN.";
 "capture.discard" = "Verwerfen";
 "field.kind" = "Buchung";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "Das sind die geschätzten jährlichen Fondskosten laut TER. Sie werden dem Fondsvermögen entnommen und nicht gesondert abgebucht.";
 "glossary.own.ter.example" = "Bei Ihrem heutigen Bestand im Jahr etwa";
 "confirm.original" = "Auf Ihrem Dokument steht:";
-"confirm.ok" = "Stimmt so";
+"confirm.value" = "%@ stimmt";
 "confirm.left" = "Bitte noch prüfen: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "Die Summe ist vor Steuern. Die Steuer steht auf der Steuermitteilung.";
 "open.beforetax" = "Die Summe auf diesem Beleg ist vor Steuern.";
 "open.left" = "Noch offen: %@.";
+"open.count" = "Noch %@ Angaben offen";
 "check.date.hint" = "Steht auf dem Beleg, aber nicht eindeutig als „%@“.";
 "check.date.side" = "Das kann die Valuta sein. Der Handelstag liegt meist davor.";
 "check.sum.two" = "Mit Gebühren und Steuern ergibt das %1$@. Die beiden Gutschriften auf dem Beleg ergeben zusammen %2$@. Bitte prüfen.";

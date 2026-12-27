@@ -38,7 +38,7 @@ final class FotoZiel {
 
     /// Ziele, die im Erfassen liegen.
     nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
-                                               "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "pruefen-dollar-offen", "gutschrift",
+                                               "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "pruefen-dollar-offen", "pruefen-dollar-warnung", "gutschrift",
                                                "hand", "hand-voll", "hand-frage"]
 
     var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
@@ -316,7 +316,7 @@ enum DemoDaten {
     Provision EUR 9,90-
     Zu Ihren Gunsten vor Steuern
     20.11.2026 EUR 4.416,10
-    Den Endbetrag finden Sie auf der separaten Steuermitteilung.
+    Den Endbetrag nennt Ihre Steuermitteilung.
     """
 
     /// Nur für Bildschirmfotos und Tests: Ausschüttung in Dollar mit Punkt statt Komma und verkehrt beschriftetem Kurs.

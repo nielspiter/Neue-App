@@ -134,6 +134,7 @@ struct AusschuettungenView: View {
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
+                .rollZahl(weg: $zahlWeg)
             Group {
                 if daten.anzahl == 0 {
                     Text(T("payouts.none"))
@@ -158,8 +159,6 @@ struct AusschuettungenView: View {
         .foregroundStyle(stil.gedaempft)
         .nebenbei()
         .accessibilityElement(children: .combine)
-        // Zahl und Unterzeile gehen zusammen: Nie steht „netto erhalten“ ohne seine Zahl da.
-        .rollZahl(weg: $zahlWeg)
     }
 
     /// Alle Gutschriften des Jahres, neueste zuerst; zusammen ergeben sie die große Zahl.

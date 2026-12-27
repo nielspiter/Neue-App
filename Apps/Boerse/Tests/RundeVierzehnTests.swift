@@ -181,11 +181,11 @@ final class RundeVierzehnTests: XCTestCase {
         XCTAssertEqual(e.abgleichSatz, "check.sum.before")
     }
 
-    // MARK: Zeile neben dem Band
+    // MARK: Zeile auf schmalem Blatt
 
-    /// Neben dem Band ist der Platz für Name und Betrag nie kleiner als ohne: Kein Betrag springt nach unten, wenn das Band kommt, egal wie lang er ist.
-    func testRowHasRoomToSpareNextToTheBand() {
-        let voll: CGFloat = 280, neben = voll - DepotView.Bandlage.schmal.platz
+    /// Auf einem 12 schmaleren Blatt ist der Platz für Name und Betrag nie kleiner: Kein Betrag springt nach unten, egal wie lang er ist.
+    func testRowHasRoomToSpareOnANarrowSheet() {
+        let voll: CGFloat = 280, neben = voll - 12
         func fest(_ b: CGFloat) -> CGFloat { PositionsZeile.rand + PositionsZeile.rechterRand(b) + 14 + PositionsZeile.luecke(b) + PositionsZeile.pfeilAbstand(b) + 12 }
         XCTAssertGreaterThanOrEqual(neben - fest(neben), voll - fest(voll))
         func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }

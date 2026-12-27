@@ -26,7 +26,8 @@ struct Einstieg: View {
     private var begruessung: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Titel(T("q.welcome.title"))
+                AppName().padding(.bottom, Geraet.klein ? 10 : 20)
+                Titel(T("q.welcome.title"), rang: schriftgroesse.isAccessibilitySize ? .seite : .gross)
                 Text(T("q.welcome.line"))
                     .font(s.text)
                     .foregroundStyle(s.leise)
@@ -43,8 +44,8 @@ struct Einstieg: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .textGrenze()
             .padding(.horizontal, 20)
-            .padding(.top, Geraet.klein ? 12 : 24)
-            .padding(.bottom, 24)
+            .padding(.top, Geraet.klein ? 8 : 12)
+            .padding(.bottom, Geraet.klein ? 12 : 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -133,6 +134,17 @@ struct Einstieg: View {
             OnboardingStore.save(antworten)
             onFertig(antworten)
         }
+    }
+}
+
+/// Der Name der App mit dem Strich ihres Textmarkers darunter.
+struct AppName: View {
+    var body: some View {
+        Text(verbatim: "Belego").font(stil.reiheStark).foregroundStyle(stil.akzent).nebenbei()
+            .background(alignment: .bottom) {
+                Markerstrich().fill(stil.markeFlaeche).frame(height: 8).padding(.horizontal, -4).offset(y: 1).accessibilityHidden(true)
+            }
+            .padding(.leading, 4)
     }
 }
 

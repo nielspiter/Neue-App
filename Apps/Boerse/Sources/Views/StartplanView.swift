@@ -297,7 +297,7 @@ struct MusterBeleg: View {
 
     var body: some View {
         let zeilen = Self.zeilen
-        BelegFrage(zeilen: zeilen, markiert: zeilen.count - 1, frage: T("glossary.own.fee.q", Beispielbeleg.gebuehr.geldImmer), beispiel: true)
+        BelegFrage(zeilen: zeilen, markiert: zeilen.count - 1, frage: T("glossary.own.fee.q", Beispielbeleg.gebuehr.geldImmer), beispiel: true, weit: true)
     }
 }
 
@@ -309,6 +309,8 @@ struct BelegFrage: View {
     let frage: String
     /// Nicht der eigene Beleg: Das steht klein darüber, VoiceOver liest nur Frage und Antwort.
     var beispiel = false
+    /// Größere Zeilen und Frage: Auf der Begrüßung ist der Beleg das Bild der Seite.
+    var weit = false
     /// Öffnet den ganzen Beleg.
     var tippen: (() -> Void)?
 
@@ -327,7 +329,7 @@ struct BelegFrage: View {
                 if let tippen { blatt.herkunftAntippbar(tippen) } else { blatt }
             }
             .accessibilityHidden(beispiel)
-            Titel(frage, rang: .abschnitt)
+            Titel(frage, rang: weit && !gross ? .frage : .abschnitt)
                 .anchorPreference(key: Musteranker.self, value: .bounds) { [.frage: $0] }
                 .padding(.trailing, gross ? 0 : Self.platz)
                 .padding(.top, gross ? 16 : Geraet.klein ? 24 : 40)
@@ -336,7 +338,7 @@ struct BelegFrage: View {
         .backgroundPreferenceValue(Musteranker.self) { anker in
             GeometryReader { geo in
                 if let beleg = anker[.beleg], let zeile = anker[.zeile], let frage = anker[.frage] {
-                    MusterBand(beleg: geo[beleg], zeile: geo[zeile], frage: geo[frage], rand: geo.size.width, imRand: gross, gezogen: gezogen)
+                    MusterBand(beleg: geo[beleg], zeile: geo[zeile], frage: geo[frage], rand: geo.size.width, imRand: gross, weit: weit && !gross, gezogen: gezogen)
                         .nebenbei()
                 }
             }
@@ -360,10 +362,10 @@ struct BelegFrage: View {
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.offset) { i, zeile in
                 if i == markiert {
-                    PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: true, ohneMarke: true)
+                    PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: true, ohneMarke: true, weit: weit)
                         .anchorPreference(key: Musteranker.self, value: .bounds) { [.zeile: $0] }
                 } else {
-                    PapierZeile(links: zeile.links, rechts: zeile.rechts, blass: true)
+                    PapierZeile(links: zeile.links, rechts: zeile.rechts, blass: true, weit: weit)
                 }
             }
         }
@@ -400,18 +402,20 @@ private struct MusterBand: View {
     let rand: CGFloat
     /// Größte Schrift: Beleg und Frage brauchen die ganze Breite, das Band läuft im Seitenrand.
     let imRand: Bool
+    let weit: Bool
     let gezogen: CGFloat
     /// Schriftgröße der Frage: Daraus ergibt sich ihre Grundlinie.
     @ScaledMetric(relativeTo: .title2) private var schrift: CGFloat = 22
 
     private var band: Belegband {
-        // Die Zeile bringt oben und unten 9 Luft mit, der Marker steht 3 über den Text hinaus.
-        let rechts = Double(rand), grundlinie = Double(frage.maxY - schrift * 0.29)
+        // Der Marker steht 3 über den Text der Zeile hinaus.
+        let luft = Double(PapierZeile.luft(weit: weit)) - 3
+        let rechts = Double(rand), grundlinie = Double(frage.maxY - schrift * (weit ? 26.0 / 22 : 1) * 0.29)
         if imRand {
             let strich = CGRect(x: frage.minX - 6, y: CGFloat(grundlinie) - 10, width: frage.width + 6, height: 14)
             return .imRand(von: zeile.insetBy(dx: 11, dy: 6), nach: strich, rand: rand)
         }
-        return Belegband(oben: (Double(zeile.minY) + 6, Double(zeile.maxY) - 6), senkrecht: (rechts - 14, rechts), unten: (grundlinie - 10, grundlinie + 4),
+        return Belegband(oben: (Double(zeile.minY) + luft, Double(zeile.maxY) - luft), senkrecht: (rechts - 14, rechts), unten: (grundlinie - 10, grundlinie + 4),
                          links: Double(zeile.minX) + 11, linksUnten: Double(frage.minX) - 6)
     }
 

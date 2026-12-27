@@ -95,6 +95,9 @@ struct Stil {
     var gesamtwertStark: Font = Stil.schrift(.sora, .semibold, 32, .largeTitle)
     /// Titel einer Ansicht.
     var titel: Font = Stil.schrift(.sora, .semibold, 28, .title)
+    /// Titel und Frage der Begrüßung.
+    var begruessung: Font = Stil.schrift(.sora, .semibold, 34, .largeTitle)
+    var frage: Font = Stil.schrift(.sora, .semibold, 26, .title2)
     /// Überschrift einer Unterseite oder eines Blatts.
     var kopf: Font = Stil.schrift(.sora, .semibold, 22, .title2)
     /// Überschrift eines Abschnitts.
@@ -317,6 +320,7 @@ struct SeitenKopf<Zusatz: View>: View {
                     Text(summe).font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize()
                         .nebenbei()
                         .accessibilityHidden(true)
+                        .transition(.opacity)
                 }
             }
             // Sonst bekäme der Titel nur seinen Anteil und bräche um, obwohl Platz ist.
@@ -367,13 +371,15 @@ extension HauptSeite where Zusatz == EmptyView {
 enum Rollraum {
     static let name = "hauptseite"
 
-    /// Wie deutlich die große Zahl steht, wenn ihre Oberkante `oben` unter dem Titel liegt: Sie ist weg, bevor der Rand sie anschneidet.
-    static func deckkraft(_ oben: CGFloat) -> Double { Double(min(1, max(0, oben / 8))) }
+    /// Die große Zahl rollt wie der übrige Inhalt unter den Titel. Erst wenn ihre Unterkante `unten` dort angekommen ist, nennt der Titel sie klein:
+    /// Sie steht nie zweimal da, und nie bleibt ein Loch, wo sie war.
+    static func verschwunden(_ unten: CGFloat) -> Bool { unten <= 0 }
 }
 
 /// Überschrift in Sora halbfett. Bricht sie um, sind beide Zeilen etwa gleich lang: nie ein einzelnes Wort in der letzten.
 struct Titel: View {
-    enum Rang { case seite, abschnitt }
+    /// `gross` und `frage` nur auf der Begrüßung.
+    enum Rang { case seite, abschnitt, gross, frage }
 
     let text: String
     let rang: Rang
@@ -386,13 +392,22 @@ struct Titel: View {
     var body: some View {
         Ausgleich {
             Text(text)
-                .font(rang == .seite ? stil.titel : stil.kopf)
-                .tracking(rang == .seite ? -0.28 : 0)
+                .font(schrift)
+                .tracking(rang == .seite || rang == .gross ? -0.28 : 0)
                 .lineSpacing(0)
                 .foregroundStyle(stil.tinte)
         }
         .nebenbei()
         .accessibilityAddTraits(.isHeader)
+    }
+
+    private var schrift: Font {
+        switch rang {
+        case .seite: return stil.titel
+        case .abschnitt: return stil.kopf
+        case .gross: return stil.begruessung
+        case .frage: return stil.frage
+        }
     }
 }
 
@@ -494,65 +509,6 @@ struct HauptTaste: ButtonStyle {
     }
 }
 
-/// Der eine Vorschlag zu einer offenen Angabe: über die ganze Breite, mindestens 44 hoch, umrandet. Die Haupttaste der Seite bleibt „Speichern“.
-struct VorschlagTaste: ButtonStyle {
-    var eng = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        VorschlagFlaeche(eng: eng) { configuration.label }.opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
-struct VorschlagFlaeche<Inhalt: View>: View {
-    /// Zwei nebeneinander: Der Rand darf schmaler werden, damit beide auf das schmalste iPhone passen.
-    var eng = false
-    @ViewBuilder let inhalt: () -> Inhalt
-
-    var body: some View {
-        let form = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        return inhalt()
-            .font(stil.reiheStark)
-            .monospacedDigit()
-            .foregroundStyle(stil.akzent)
-            .multilineTextAlignment(.center)
-            .padding(.vertical, 8)
-            .padding(.horizontal, eng ? 8 : 16)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(stil.karte, in: form)
-            .overlay(form.strokeBorder(stil.akzent, lineWidth: 1.5))
-            .contentShape(form)
-    }
-}
-
-/// Zwei gleich breite Tasten nebeneinander; passt eine Beschriftung nicht in eine Zeile, stehen sie untereinander.
-struct GleichesPaar: Layout {
-    static let luft: CGFloat = 12
-    var darunter: CGFloat = 8
-
-    static func passt(_ breiten: [CGFloat], in breite: CGFloat) -> Bool { 2 * (breiten.max() ?? 0) + luft <= breite }
-
-    private func spalte(_ teile: Subviews, _ breite: CGFloat) -> CGFloat? {
-        teile.count == 2 && Self.passt(teile.map { $0.sizeThatFits(.unspecified).width }, in: breite) ? (breite - Self.luft) / 2 : nil
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let breite = proposal.width ?? 2 * (subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0) + Self.luft
-        let eine = spalte(subviews, breite)
-        let hoehen = subviews.map { $0.sizeThatFits(ProposedViewSize(width: eine ?? breite, height: nil)).height }
-        return CGSize(width: breite, height: eine != nil ? hoehen.max() ?? 0 : hoehen.reduce(0, +) + darunter * CGFloat(max(0, hoehen.count - 1)))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let eine = spalte(subviews, bounds.width)
-        var x = bounds.minX, y = bounds.minY
-        for teil in subviews {
-            let hoehe = eine != nil ? bounds.height : teil.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
-            teil.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: eine ?? bounds.width, height: hoehe))
-            if let eine { x += eine + Self.luft } else { y += hoehe + darunter }
-        }
-    }
-}
-
 /// Zweite Taste: zarte graue Fläche, kein Rahmen.
 struct NebenTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -623,14 +579,15 @@ extension View {
         }
     }
 
-    /// Die große Zahl einer Hauptseite, wo nötig mit der Zeile, die sie erklärt. Sie blendet aus, statt halb unter dem Titel zu stehen; `weg` sagt dem Kopf, dass er sie nennen soll.
+    /// Die große Zahl einer Hauptseite; `weg` sagt dem Kopf, dass sie ganz unter ihm verschwunden ist und er sie nennen soll.
     func rollZahl(weg: Binding<Bool>) -> some View {
-        visualEffect { zahl, geo in zahl.opacity(Rollraum.deckkraft(geo.frame(in: .named(Rollraum.name)).minY)) }
-            .background {
-                GeometryReader { geo in
-                    Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY <= 0, initial: true) { _, neu in weg.wrappedValue = neu }
+        background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: Rollraum.verschwunden(geo.frame(in: .named(Rollraum.name)).maxY), initial: true) { _, neu in
+                    withAnimation(.easeOut(duration: 0.15)) { weg.wrappedValue = neu }
                 }
             }
+        }
     }
 
     /// Papier: Fläche mit feinem Rand, Ecke 2, kein Schatten.

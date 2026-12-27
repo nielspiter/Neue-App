@@ -25,12 +25,18 @@ struct Devisenkurs: Equatable {
 extension DokumentLeser {
     /// Umrechnungskurs des Belegs. Üblich ist „Devisenkurs EUR/USD 1,0850“ (Fremdwährung je Euro); steht das Paar umgekehrt da
     /// („USD/EUR 0,9217“), gilt die Zahl direkt, außer zwei Beträge daneben beweisen das Gegenteil.
+    ///
+    /// Ein Kurs gilt nur für sein eigenes Paar. Nennt die Zeile ein anderes („USD/CHF“ auf dem Beleg für ein Euro-Depot), zählt sie nicht. Nennt sie
+    /// keins, gilt sie nur, wenn der Beleg außer diesen beiden Währungen keine weitere kennt oder zwei Beträge das Paar beweisen.
     static func devisenkurs(_ zeilen: [String], von: String, nach heim: String) -> Devisenkurs? {
+        let paar: Set<String> = [von, heim]
+        let nurDiesePaarung = Set(zeilen.flatMap { alleWaehrungen(in: $0) }) == paar
         // „(USD = 1,089718)“: so viele Dollar je Euro.
         for zeile in zeilen {
             let gross = zeile.uppercased()
             if let t = treffer("\\(\\s*" + von + "\\s*=\\s*([\\d.,]+)\\s*\\)", in: gross).first, let kurs = gruppe(t, 1, in: gross).flatMap(kurszahl), kurs > 0 {
-                return Devisenkurs(zahl: kurs, fremd: von, heim: heim, heimJeFremd: false)
+                let gelesen = Devisenkurs(zahl: kurs, fremd: von, heim: heim, heimJeFremd: false)
+                if nurDiesePaarung || (zeilen.firstIndex(of: zeile).map { gerichtet(gelesen, zeilen, $0).belegt } ?? false) { return gelesen }
             }
         }
         // Zuerst die Zahl direkt neben dem Währungspaar: Unter dem Spaltenkopf „Wechselkurs“ steht oft zuerst etwas anderes.
@@ -45,11 +51,45 @@ extension DokumentLeser {
             let knapp = gross.replacingOccurrences(of: " ", with: "")
             let genannt = ["DEVISEN", "DEV.-KURS", "DEV. KURS", "UMRECHNUNGSKURS", "WECHSELKURS", "UMRECHNUNG"].contains { gross.contains($0) }
             guard genannt || knapp.contains(heim + "/" + von) || knapp.contains(von + "/" + heim) else { continue }
-            guard let kurs = ersteKurszahl(zeile) ?? (zahlen(in: zeile).isEmpty && index + 1 < zeilen.count ? ersteKurszahl(zeilen[index + 1]) : nil) else { continue }
+            let darunter = zahlen(in: zeile).isEmpty && index + 1 < zeilen.count ? zeilen[index + 1] : nil
+            guard let kurs = darunter.map(ersteKurszahl) ?? ersteKurszahl(zeile) else { continue }
+            let genannte = Set(alleWaehrungen(in: zeile + " " + (darunter ?? ""))), paare = waehrungspaare(in: zeile + " " + (darunter ?? ""))
+            guard paare.isEmpty ? genannte.isSubset(of: paar) : paare.contains(paar) else { continue }
             let gelesen = Devisenkurs(zahl: kurs, fremd: von, heim: heim, heimJeFremd: knapp.contains(von + "/" + heim))
-            return gerichtet(gelesen, zeilen, index)
+            let gerichtet = gerichtet(gelesen, zeilen, index)
+            if genannte == paar || nurDiesePaarung || gerichtet.belegt { return gerichtet }
         }
         return nil
+    }
+
+    private static let waehrungscodes = "(?:EUR|USD|CHF|GBP|GBX|DKK|SEK|NOK|ISK|JPY|CAD|AUD|NZD|HKD|SGD|CNY|CNH|TWD|KRW|INR|THB|IDR|MYR|PHP|PLN|CZK|HUF|RON|BGN|HRK|TRY|RUB|ILS|ZAR|BRL|MXN|CLP)"
+
+    /// Jede Währung, die eine Zeile nennt, auch als Wort („Franken“, „US-Dollar“).
+    static func alleWaehrungen(in zeile: String) -> [String] {
+        let gross = zeile.uppercased()
+        let woerter = ["€": "EUR", "$": "USD", "£": "GBP", "EURO": "EUR", "FRANKEN": "CHF", "US-DOLLAR": "USD"]
+        return treffer("(?<![A-Z])(?:" + waehrungscodes + "|EURO|(?:SCHWEIZER )?FRANKEN|US-DOLLAR)(?![A-Z])|[$€£]", in: gross)
+            .compactMap { gruppe($0, 0, in: gross) }.map { $0.hasSuffix("FRANKEN") ? "CHF" : woerter[$0] ?? $0 }
+    }
+
+    /// Ein Schweizer Depot und ein Beleg, der Beträge nur in Euro und Dollar kennt: Seine Zahlen ohne Zeichen sind keine Franken. `nil`, wenn die
+    /// Heimatwährung irgendwo vorkommt oder kein Betrag eine Währung nennt.
+    static func fremdeOhneZeichen(_ zeilen: [String], heim: String) -> String? {
+        guard !zeilen.contains(where: { alleWaehrungen(in: $0).contains(heim) }) else { return nil }
+        // „Fr. 1'234.50“: Franken, auch ohne CHF.
+        if heim == "CHF", zeilen.contains(where: { !$0.lowercased().contains("uhr") && !treffer("(?<![A-Z])S?FR\\.?\\s*\\d[\\d'’.]*[.,]\\d{2}(?!\\d)|\\d[.,]\\d{2}\\s*S?FR(?![A-Z\\d])", in: $0.uppercased()).isEmpty }) { return nil }
+        let zeichen = "(?:" + waehrungscodes + "|[$€£])"
+        let genannt = zeilen.filter { !treffer("(?<![A-Z])" + zeichen + "\\s*[-+]?\\d|\\d[-+]?\\s*" + zeichen + "(?![A-Z])", in: $0.uppercased()).isEmpty }
+        guard !genannt.isEmpty else { return nil }
+        let alle = zeilen.flatMap { alleWaehrungen(in: $0) }
+        return alle.first { $0 == "EUR" } ?? alle.first { $0 == "CHF" } ?? genannt.flatMap { alleWaehrungen(in: $0) }.first
+    }
+
+    /// „EUR/USD“, „USD zu EUR“, „CHF-USD“ und „EURUSD“.
+    private static func waehrungspaare(in zeile: String) -> [Set<String>] {
+        let gross = zeile.uppercased()
+        return treffer("(?<![A-Z])(" + waehrungscodes + ")(?:\\s*[/:-]\\s*|\\s+(?:ZU|IN|AUF|TO)\\s+)?(" + waehrungscodes + ")(?![A-Z])", in: gross)
+            .compactMap { t in gruppe(t, 1, in: gross).flatMap { a in gruppe(t, 2, in: gross).map { [a, $0] } } }.filter { $0.count == 2 }
     }
 
     /// Neben einem Währungspaar steht immer eine Zahl mit Nachkommastellen: „1.073 USD/EUR“ ist nicht tausend.

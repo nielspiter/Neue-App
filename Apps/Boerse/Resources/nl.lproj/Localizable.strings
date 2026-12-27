@@ -100,7 +100,8 @@
 "capture.photos" = "Kiezen uit Foto’s";
 "capture.pdf" = "Pdf of afbeelding uit Bestanden";
 "capture.manual" = "Met de hand invoeren";
-"capture.reading" = "Document wordt gelezen …";
+"capture.reading" = "Uw afschrift wordt gelezen";
+"capture.reading.local" = "Alleen op deze iPhone";
 "capture.tip3" = "Voor afschriften in het Duits. Het lezen gebeurt op deze iPhone. Alleen de regels met uw cijfers worden bewaard, niet uw naam, adres of IBAN.";
 "capture.discard" = "Weggooien";
 "field.kind" = "Transactie";
@@ -200,7 +201,7 @@
 "glossary.own.ter.x" = "Dit zijn de geschatte jaarlijkse fondskosten volgens de TER. Ze worden uit het fondsvermogen betaald, niet apart in rekening gebracht.";
 "glossary.own.ter.example" = "Bij uw huidige bezit per jaar ongeveer";
 "confirm.original" = "Op uw document staat:";
-"confirm.ok" = "Klopt";
+"confirm.value" = "%@ klopt";
 "confirm.left" = "Nog controleren: %@.";
 
 /* Teil 5: Runde 3 */
@@ -403,6 +404,7 @@
 "open.taxletter" = "Het totaal is vóór belasting. De belasting staat op de belastingmededeling (Steuermitteilung).";
 "open.beforetax" = "Het totaal op dit afschrift is vóór belasting.";
 "open.left" = "Nog open: %@.";
+"open.count" = "Nog %@ gegevens open";
 "check.date.hint" = "Staat op het afschrift, maar niet duidelijk als „%@”.";
 "check.date.side" = "Dit kan de valutadatum zijn. De handelsdag ligt meestal eerder.";
 "check.sum.two" = "Met kosten en belastingen is dat %1$@. De twee bijschrijvingen op het afschrift zijn samen %2$@. Controleer dit.";

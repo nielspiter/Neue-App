@@ -166,7 +166,14 @@ struct PapierZeile: View {
     var blass = false
     /// Formular ohne Werte.
     var leer = false
+    /// Größer für die Begrüßung: Schrift 17, Zeile 44 hoch.
+    var weit = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    /// Luft über und unter dem Text.
+    static func luft(weit: Bool) -> CGFloat { weit ? 11.5 : 9 }
+    private var normal: Font { weit ? stil.reihe : stil.zeile }
+    private var stark: Font { weit ? stil.reiheStark : stil.zeileStark }
 
     var body: some View {
         Group {
@@ -190,7 +197,7 @@ struct PapierZeile: View {
         // Der Marker liegt hinter der ganzen Zeile, auch wenn sie umbricht: Keine Farbkante schneidet einen Buchstaben.
         .background { if markiert, !ohneMarke, !schriftgroesse.isAccessibilitySize { MarkenZug() } }
         .padding(.horizontal, 17)
-        .padding(.vertical, 9)
+        .padding(.vertical, Self.luft(weit: weit))
     }
 
     private var beschriftung: some View {
@@ -199,10 +206,10 @@ struct PapierZeile: View {
             Text(links.festeStriche).fixedSize(horizontal: false, vertical: true)
             if let klein { Text(klein).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei() }
         }
-        .font(markiert && !leer ? stil.zeileStark : stil.zeile)
+        .font(markiert && !leer ? stark : normal)
     }
 
-    private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
+    private var betrag: some View { Text(rechts).font(markiert ? stark : normal).monospacedDigit() }
 }
 
 /// Der Marker einer Zeile, etwas größer als ihr Text, von links nach rechts gezogen. „Bewegung reduzieren“: nur einblenden.

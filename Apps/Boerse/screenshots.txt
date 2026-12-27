@@ -61,6 +61,7 @@
 4c-pruefen-vor-steuern -shotStage 2 -shotOpen pruefen-vor-steuern
 4c-pruefen-dollar -shotStage 2 -shotOpen pruefen-dollar
 4c-pruefen-dollar-offen -shotStage 2 -shotOpen pruefen-dollar-offen
+4c-pruefen-dollar-warnung -shotStage 2 -shotOpen pruefen-dollar-warnung
 5-ausschuettungen-gerollt -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotRollen 0.1
 4c-pruefen-keine -shotStage 2 -shotOpen pruefen-keine
 4c-pruefen-zwei-summen -shotStage 2 -shotOpen pruefen-zwei-summen -shotFeld gebuehren
@@ -103,6 +104,8 @@
 10-pruefen-sicher-groesste-schrift -shotStage 2 -shotOpen pruefen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-gebuehr-groesste-schrift -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-nachfrage-groesste-schrift -shotStage 2 -shotOpen pruefen-nachfrage -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-dollar-warnung-groesste-schrift -shotStage 2 -shotOpen pruefen-dollar-warnung -shotUnten YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-erfassen-liest-groesste-schrift -shotStage 2 -shotOpen erfassen-liest -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depot-nach-speichern-groesste-schrift -shotStage 2 -seedDemo YES -shotAnkunft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-unlesbar-groesste-schrift -shotStage 2 -shotOpen erfassen-unlesbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -140,6 +143,7 @@ klein
 11-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage
 11-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt
 11-erfassen-unlesbar -shotStage 2 -shotOpen erfassen-unlesbar
+11-erfassen-liest -shotStage 2 -shotOpen erfassen-liest
 11-position -shotStage 2 -seedDemo YES -shotOpen position
 11-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 12-320-begruessung -shotStage 0 -shotBreite 320
@@ -152,6 +156,7 @@ klein
 12-320-pruefen -shotStage 2 -shotOpen pruefen -shotBreite 320
 12-320-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher -shotBreite 320
 12-320-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage -shotBreite 320
+12-320-pruefen-dollar-warnung -shotStage 2 -shotOpen pruefen-dollar-warnung -shotBreite 320
 12-320-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -shotBreite 320
 12-320-position -shotStage 2 -seedDemo YES -shotOpen position -shotBreite 320
 12-320-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung -shotBreite 320
