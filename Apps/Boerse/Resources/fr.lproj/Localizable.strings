@@ -404,6 +404,7 @@
 "open.beforetax" = "Le total de ce relevé est avant impôts.";
 "open.left" = "Encore à compléter : %@.";
 "check.date.hint" = "Figure sur le relevé, mais pas clairement comme « %@ ».";
+"check.date.side" = "C’est peut-être la date de valeur. La transaction est en général antérieure.";
 "check.sum.two" = "Avec les frais et impôts, cela donne %1$@. Les deux crédits du relevé totalisent %2$@. Veuillez vérifier.";
 "capture.foreign.rate" = "Document en %1$@. Taux indiqué sur le document : %2$@.";
 "capture.foreign.unsure" = "Document en %1$@. Le taux de change n’a pas été lu avec certitude. Veuillez saisir les montants en %2$@.";

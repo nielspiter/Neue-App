@@ -404,6 +404,7 @@
 "open.beforetax" = "Suma w tym dokumencie jest przed podatkiem.";
 "open.left" = "Do uzupełnienia: %@.";
 "check.date.hint" = "Jest w dokumencie, ale nie jednoznacznie jako „%@”.";
+"check.date.side" = "To może być data waluty. Dzień transakcji jest zwykle wcześniejszy.";
 "check.sum.two" = "Z opłatami i podatkami daje to %1$@. Oba uznania w dokumencie dają razem %2$@. Proszę sprawdzić.";
 "capture.foreign.rate" = "Dokument w %1$@. Kurs według dokumentu: %2$@.";
 "capture.foreign.unsure" = "Dokument w %1$@. Kurs wymiany odczytano niepewnie. Wpisz kwoty w %2$@.";

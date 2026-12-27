@@ -404,6 +404,7 @@
 "open.beforetax" = "The total on this slip is before tax.";
 "open.left" = "Still open: %@.";
 "check.date.hint" = "On the slip, but not clearly as “%@”.";
+"check.date.side" = "This may be the value date. The trade date is usually earlier.";
 "check.sum.two" = "With fees and taxes this comes to %1$@. The two credits on the slip add up to %2$@. Please check.";
 "capture.foreign.rate" = "Document in %1$@. Exchange rate stated on it: %2$@.";
 "capture.foreign.unsure" = "Document in %1$@. The exchange rate was not read with certainty. Please enter the amounts in %2$@.";
