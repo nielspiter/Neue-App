@@ -296,7 +296,7 @@ struct Instead {
 
 /// Was die übrigen eigenen Flüge über einen Fall sagen: ob man überhaupt an Bord sein konnte und ob zwei Einträge einander widersprechen.
 struct Nearby {
-    private let days: Timeline
+    private let days: Timeline<Flight>
     private let instead: Instead
     private let known: [UUID: Flight]
 

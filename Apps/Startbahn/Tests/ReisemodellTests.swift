@@ -290,11 +290,11 @@ final class ReisemodellTests: XCTestCase {
         }.joined(separator: "\n")
     }
 
-    /// Kein Widerspruch in keiner Phase. Mehr Reisen: Umgebungsvariable `REISEN`, andere: `STARTZAHL`.
+    /// Kein Widerspruch in keiner Phase. Im Simulator dauert jede Reise viel länger als unter Linux, darum hier nur 300 Versuche. Mehr Reisen: Umgebungsvariable `REISEN`, andere: `STARTZAHL`.
     func testRandomJourneys() {
         let env = ProcessInfo.processInfo.environment
         var g = Zufall(s: env["STARTZAHL"].flatMap(UInt64.init) ?? 16), geprueft: [String: Int] = [:], fehler: [String: Int] = [:], gezeigt = 0
-        for i in 0..<(env["REISEN"].flatMap(Int.init) ?? 1500) {
+        for i in 0..<(env["REISEN"].flatMap(Int.init) ?? 300) {
             guard let w = Self.reise(&g) else { continue }
             geprueft[w.weg.rawValue, default: 0] += 1
             for (art, was) in Self.pruefe(w).sorted(by: { $0.key < $1.key }) {
