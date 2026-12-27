@@ -988,3 +988,47 @@ Abnahme: „bisher 75 €“ steht lesbar an der Strichlinie und berührt weder 
 **Preiswacht-D5 · 33-kauf-hinzufuegen** – Die Link-Regel steht zweimal (Zeile „Ohne Link wird nicht geprüft.“ und Absatz darunter), dazu vier graue Zeilen.
 Lösung: Zeile bleibt. Absatz unter „Rückgabe bis …“ kürzen auf „Ob Sie Geld zurückbekommen, entscheidet der Händler.“ (15 pt, #52617A).
 Abnahme: Unter dem Rückgabedatum höchstens zwei Zeilen, Link nur in einer Zeile erwähnt.
+
+# Lauf 13, 27.12., Funktion
+`a6ccc7872` gegen `d5ca24fd1` (Lauf 12) · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests und Protokoll gelesen; Preiseingabe, Formular, Wunschpreis-Blatt und Kaufregeln mit dem echten Code unter Linux laufen lassen. Nichts am Gerät bedient, keine neuen Fotos gesehen.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres, fünf kleine Punkte (W1–W5).** V1 bis V5 sind behoben, der Wunschpreis wird im eigenen Blatt eingetippt. Nur W2 ist in diesem Lauf entstanden.
+
+## Offene Punkte aus Lauf 12
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| V1 Name | bestanden | Beim Sichern steht der Shop aus dem Link im Feld Shop (`Sources/Eingabe.swift:279-281`), beim Entfernen des Links bleibt er (`Sources/Models.swift`, `removeLink`). Zeile „Produkt“ mit Blatt `NameSheet` (V`WatchDetailView.swift:398-405`). Leer sichern geht nur, wenn ein Shopname da ist. Eine Prüfung überschreibt den eigenen Namen nicht (`WatchService.apply` füllt nur leere), die Frist-Erinnerung wird neu geplant. Nachgestellt, auch mit zwei Shops; Test `testWatchAlwaysHasAName` |
+| V2 Link | bestanden | Einzelseite benutzt `Behebung`, mit Grund „Kein Link gefunden“ oder neu „Dieser Link steht schon in der Liste“ (V`Hinweise.swift:47-62`, `Models.nimmLink`). Test `testRejectedLinkIsExplained`. Dass das zweite Fenster nach dem ersten wirklich aufgeht: nur am iPhone |
+| V3 Prüfgrund bei Käufen | bestanden, Rest W1 und W3 | Grund und Ausweg unter Karte und Zeile (V`BoughtView.swift:68-70, 348-350`), nach der Frist nichts mehr. Wartet jeder Kauf mit Link auf die Ausführung, fehlt „Prüft beim Öffnen“ (Zeile 46). Tests `testPurchaseSaysWhyItIsNotChecked`, `testNoCheckIsPromisedBeforeTheVariantIsChosen` |
+| V4 Tausender | bestanden | „1.299“ und „1,299“ sind in jeder Region 1299, „0,587“ bleibt 0,587 (`Sources/PriceFetcher.swift:287-313`). Rechnung unten |
+| V5 Bild lädt nicht | bestanden | Meldung statt Stille, das Formular bleibt (V`AddWatchView.swift:106-112`, `Eingabe.bild`). Test `testUnreadablePictureIsReported`; echter iCloud-Fall nur am iPhone |
+| Wunschpreis ohne Systemfenster | bestanden | Blatt `WunschSheet` auf der Seite der Wache und beim Anlegen, kein Fenster mehr für den Wunschpreis. Geändert wird erst mit dem Knopf, „Abbrechen“ und Kreuz ändern nichts. Leer heißt der Knopf „Wunschpreis entfernen“ oder „Vorschlag übernehmen“; 0, Komma allein und zu große Beträge sind gesperrt, mit Satz. Nach Währungswechsel öffnet es mit dem neuen Vorschlag |
+
+## Neue Aufgaben
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung | Test |
+|---|---|---|---|---|
+| W1 | klein, alt | **„Prüft beim Öffnen“ steht noch an zwei Stellen, obwohl die Ausführung fehlt.** Kauf oder Wache mit einem Shop, der mehrere Ausführungen nennt: Die Übersicht der Käufe schweigt jetzt, aber die Einzelseite zeigt den Satz direkt über „Ausführung wählen“ (V`WatchDetailView.swift:186`), ebenso „Wache“ (V`WatchListView.swift:75`) | Dieselbe Regel `wartetAufWahl` in `Pruefstand.zeile` selbst auswerten, dann gilt sie überall. Solange geprüft wird, weiter „Wird geprüft …“ | `Pruefstand.zeile([wartende])` ist nie „Prüft beim Öffnen“ |
+| W2 | klein, neu | **Ein unverändert gesicherter Vorschlag bleibt beim Wechsel der Ausführung stehen.** Handy 256 GB für 349 €, Vorschlag 314 €. Wunschpreis öffnen, „Sichern“ ohne Änderung, dann Ausführung 128 GB für 289 €: Der Wunschpreis bleibt 314 €, die Wache ist sofort „erreicht“ (nachgestellt). Ursache: V`AddWatchView.swift:354-355` sichert den Vorschlag als eigenen Betrag. Vorher ließ sich die Ausführung nach der Wahl nicht mehr ändern. Der Satz unter dem Preis zeigt es sofort | Entspricht der Betrag dem Vorschlag, `setzeWunsch("")` | Vorschlag sichern, andere Ausführung wählen: Es gilt der neue Vorschlag |
+| W3 | klein, alt | **Kauf in fremder Währung: Ab dem zweiten Kauf sagt die Übersicht nichts.** Die Karte oben zeigt „Shop rechnet in CHF“ (V`BoughtView.swift:283`), eine Zeile darunter nicht, weil `Claim.stoerung` dann leer ist (`Sources/Pruefstand.swift:68`). Erst die Einzelseite fragt | In der Zeile denselben Satz `status.currency` zeigen | Jeder Kauf mit `suggestedCurrency` nennt den Grund, als Karte und als Zeile |
+| W4 | klein, alt, vor dem Hochladen | **Ohne eingebaute Adresse des Auswertungsdienstes füllt ein eigenes Foto das Formular mit dem Beispiel** und zählt als Gratis-Auslesung (V`AddWatchView.swift:483-486`). Die Meldung sagt es, doch laut Ablauf darf ein Beispiel nie als Ergebnis erscheinen. `testflight.yml` warnt bei fehlender Adresse nur und baut weiter | Bei `isDemo` nichts übernehmen, nicht zählen: „Zurzeit nicht möglich, es wurde nichts verschickt“. Vor dem Hochladen die Adresse prüfen | Eigenes Foto ohne Adresse: Formular leer, Zähler unverändert |
+| W5 | klein, alt | **Unlesbarer Versand verschwindet stumm.** Das Fenster „Versand“ schließt bei „abc“ oder „,“ ohne Meldung und ohne Änderung (V`WatchDetailView.swift:491-493`), dasselbe Muster wie V2. Kommt fast nur beim Einfügen vor | Knopf sperren oder den Satz „Dieser Betrag ist nicht lesbar.“ zeigen | Unlesbarer Versand liefert einen Grund |
+
+Kein Mangel, aber gut zu wissen: Wer sich bei V4 vertippt („49,900“), bekommt jetzt in jeder Region 49.900. Das folgt aus der verlangten Regel und steht sofort groß da.
+
+## Zahlen und Sätze
+- **Hin und zurück:** 24 Regionen, darunter alle 8 Sprachen, de_AT, de_CH, fr_CH und it_CH, je rund 30.000 Beträge bis 10 Millionen: 738.432 Prüfungen, **0 Abweichungen**.
+- **Schreibweisen:** 3.780 Prüfungen mit Punkt, Komma, beiden Schweizer Apostrophen, drei Arten Leerzeichen, Kürzel davor und dahinter, „.–“: 0 Abweichungen. „Fr. 49.90“ mit Punkt im Kürzel bleibt unlesbar (wie bisher), der Knopf ist dann gesperrt.
+- **Wunschpreis-Blatt:** alle Tippfolgen bis sechs Zeichen aus 0, 1, 5, 9, Komma und Punkt in vier Lagen gegen eigenen Nachbau: 775.368 Prüfungen, 0 Abweichungen bei Betrag, Sperre, Knopf und Abstand. Die Sätze in allen 8 Sprachen gelesen: richtig.
+
+## Ausführungen und verlorene Funktionen
+- Im Reiter Link stehen die Ausführungen direkt auf der Seite, sonst kommen sie als Blatt. „Preis selbst eintragen“ ist weiter da. Nach der Wahl zeigt eine Zeile die Ausführung und lässt sie ändern; Preis, Versand, Name und Schlüssel wechseln mit, Eigenes bleibt (Test `testChosenVariantCanBeChanged`). Bei anderem Link verschwindet die Zeile.
+- Kennungen aller Knöpfe alt gegen neu verglichen: Weg ist nur einer von zwei Knöpfen „Ausführung wählen“, ersetzt durch die Liste selbst. Keine Funktion verloren.
+- Die neue Sperre `fotoBereit` (Seite unsichtbar, bis das Foto bereit ist) greift nur mit den Schaltern für Bildschirmfotos.
+- Speicherfelder unverändert, alte Daten lesbar. 277 Texte in jeder der 8 Sprachen, keiner fehlt, Platzhalter gleich.
+
+## Tests und Lauf
+- CI 52100387565 selbst gelesen: grün, Commit `0164bcabc`, **144 Tests, 0 Fehler**. App-Ordner (`e666c1099`) und `Packages` (`c7631cc2e`) sind dort und in `a6ccc7872` gleich. Kern-Tests übersprungen, Kern unverändert.
+- 135 → 144: neun neue Tests. **Nichts abgeschwächt:** Der rote Lauf 52015633225 war ein Übersetzungsfehler in den Tests; drei Sammelvergleiche wurden in Einzelvergleiche mit denselben Werten zerlegt. `testThreeDigitsFollowTheRegion` heißt jetzt `testThreeDigitsAreThousands` und erwartet die in V4 verlangte Regel, zwei weitere Tests rufen nur ohne Region auf.
+
+**Wartet auf Fotos (Lauf 52103536795):** Blatt „Wunschpreis“ normal, klein, dunkel, größte Schrift und mit langem Namen (15, 58, 59, probe-70, 71, 74, 75, 78, 79) · Ausführungen auf der Seite, viele, gewählt (60, 61, probe-64, 76, 80) · Kauf wartet auf die Ausführung (62, probe-73) · Produktname (63) · Kopfzeile auf „Ich“ (probe-72, 77) · Trennstrich in „Nutzungsbedingungen“ · keine leeren Seiten.
+**Nur am iPhone:** Tastatur und Schreibmarke im neuen Blatt, Blatt über Blatt (auch wenn während des Holens Ausführungen eintreffen und das Wunschpreis-Blatt offen ist), zweites Fenster nach falschem Link, iCloud-Bild, VoiceOver, echte Shops, Mitteilungen, Kauf.

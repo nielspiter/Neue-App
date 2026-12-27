@@ -57,7 +57,8 @@ Stand bei der Übernahme (Läufe und Zweige nachgesehen):
 - Warteschlange der Bau-Helfer: Startbahn Lauf 14, Heimtunnel Lauf 11, Boerse, Hausrunde.
 - **Notenpult Lauf 7, Funktion am 27.12. nachgeprüft: NICHT bestanden** wegen N1 (mittel, neu: Absturz beim zweimaligen Verbinden von Abschnitten). K1–K3 behoben, CI 52031339412 mit 188 Tests grün. Lauf 8: N1, N2 (`nachpruefung/Notenpult.md`). Voller Fotosatz zu Lauf 7 nur auf Commit 87965d40f.
 - **Schaltpult Lauf 14, Funktion am 27.12. nachgeprüft: bestanden** (Stand ca524f3bb, CI 52100202373 mit 226 Tests grün). Drei kleine Punkte Y1–Y3 (`nachpruefung/Schaltpult.md`) für die nächste Runde. Fotos 52104230709 laufen, danach drei blinde Design-Prüfer.
-- Preiswacht: Tests grün (CI 52100387565), Funktions-Nachprüfung läuft, Fotos laufen (27.12.).
+- **Preiswacht Lauf 13, Funktion am 27.12. nachgeprüft: bestanden** (Stand a6ccc7872, CI 52100387565 mit 144 Tests grün). Fünf kleine Punkte W1–W5 (`nachpruefung/Preiswacht.md`); W4 vor dem nächsten Hochladen beheben. Fotos 52103536795 laufen, danach drei blinde Design-Prüfer.
+- JagdKarte nach Umbau: Prüflauf CI 52113123772 auf `claude/pruef-jagdkarte`, Funktions-Nachprüfung läuft (27.12.). Danach Hausakte, Lichtprobe, Lichtung, Wortlaut.
 - Notenpult Lauf 8 (N1, N2): Bau-Helfer arbeitet (27.12.).
 - Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
 
