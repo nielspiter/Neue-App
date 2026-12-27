@@ -99,6 +99,7 @@ struct TrendView: View {
             .padding(.bottom, Metrics.softEdge(isBig: typeSize.isAccessibilitySize))
         }
         .softBottom()
+        .shotScroll()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isLocked {
                 FixedAction(content: plusButton)
