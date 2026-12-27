@@ -191,6 +191,15 @@ enum Claim {
         return stoerung
     }
 
+    /// Der Shop rechnet anders: Bis die Währung geklärt ist, vergleicht die App nichts. Steht bei jedem Kauf, groß wie als Zeile.
+    static func waehrung(_ w: Watch) -> String? { w.suggestedCurrency.map { T("status.currency", $0) } }
+
+    /// Seit dem Kauf hat sich nichts bewegt, oder die App weiß es nicht: Dann gibt es nichts zu zeichnen als die Frist.
+    static func nurFrist(_ w: Watch) -> Bool {
+        let bezahlt = w.purchasePrice ?? w.current ?? 0
+        return BoughtStairs.steps(w).allSatisfy { abs($0.price - bezahlt) <= 0.004 }
+    }
+
     /// Unter dem Bild die letzten Messungen, solange nichts zurückzuholen ist. Ohne Link sagt der bezahlte Preis allein nichts Neues.
     static func zeigtVerlauf(_ w: Watch, now: Date) -> Bool {
         !expired(w, now: now) && saving(w) == nil && !w.marks.isEmpty && (w.url != nil || w.marks.count > 1)
@@ -222,6 +231,7 @@ enum Claim {
             parts.append(daysText(d, now: now))
             if !expired(w, now: now) { parts.append(T("bought.until", d.spokenDay)) }
         }
+        if let waehrung = waehrung(w) { parts.append(waehrung) }
         return parts.joined(separator: ", ")
     }
 
@@ -280,8 +290,8 @@ struct KaufBetrag: View {
             if let text = Claim.remaining(watch, now: now) {
                 Text(text).schrift(.text, .semibold).foregroundStyle(Palette.markInk).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
-            if let code = watch.suggestedCurrency {
-                Text(T("status.currency", code)).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+            if let satz = Claim.waehrung(watch) {
+                Text(satz).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -296,18 +306,20 @@ struct KaufBild: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let nurFrist = Claim.nurFrist(watch)
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
-                Text(Claim.bezahlt(watch))
+                // Hat sich nichts bewegt, steht der bezahlte Preis oft schon groß darüber.
+                if !nurFrist || !Claim.nenntBezahlt(watch, now: now) { Text(Claim.bezahlt(watch)) }
                 if let price = watch.current, abs(price - (watch.purchasePrice ?? price)) > 0.004 { Text(T("bought.nowShort", price.money(watch.currency))) }
-                BoughtStairs(watch: watch, now: now, silent: true).frame(height: 124).padding(.top, 16)
+                BoughtStairs(watch: watch, now: now, silent: true, nurFrist: nurFrist).frame(height: nurFrist ? 20 : 124).padding(.top, 16)
                 if let text = Claim.returnUntil(watch, now: now) { Text(text).fixedSize(horizontal: false, vertical: true).padding(.top, 16) }
             }
             .schrift(.text).foregroundStyle(Palette.ink)
             .padding(.top, 16)
             .accessibilityHidden(true)
         } else {
-            BoughtStairs(watch: watch, now: now).frame(height: hoch).padding(.top, 16)
+            BoughtStairs(watch: watch, now: now, nurFrist: nurFrist).frame(height: nurFrist ? BoughtLayout.nurFrist : hoch).padding(.top, 16)
         }
     }
 }
@@ -380,8 +392,23 @@ struct KaufZeile: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            angaben
+            if let satz = Claim.waehrung(watch) {
+                Text(satz).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+        .overlay(alignment: .top) { GaugeRule() }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Claim.spoken(watch, now: now))
+    }
+
+    private var angaben: some View {
         let big = typeSize.isAccessibilitySize, lohnt = Claim.lohnt(watch, now: now)
-        FlexRow(alignment: .top, spacing: 12) {
+        return FlexRow(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 PfeilName(watch.name)
                 Text(Claim.bezahlt(watch)).schrift(.neben).foregroundStyle(Palette.muted)
@@ -395,12 +422,6 @@ struct KaufZeile: View {
             }
             .fixedSize(horizontal: !big, vertical: false)
         }
-        .padding(.vertical, 11)
-        .frame(minHeight: 72, alignment: .top)
-        .overlay(alignment: .top) { GaugeRule() }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Claim.spoken(watch, now: now))
     }
 }
 

@@ -33,15 +33,15 @@
 "detail.manual" = "Enter price";
 "detail.open" = "Open in shop";
 "detail.target" = "Your price";
-"manual.hint" = "A read price is wrong? Enter the right one and delete the wrong measurement.";
+"manual.hint" = "Read wrongly? Enter the right price, delete the wrong one.";
 "me.datasheet" = "Data sheet";
 "me.saved" = "Saved";
 "me.settings" = "Settings";
-"paywall.b.unlimited" = "Prices on your list";
+"paywall.b.unlimited" = "Unlimited prices instead of %d";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Get told even when the app is closed. iOS decides when to check.";
 "q.finish" = "Let’s go";
-"q.welcome.title" = "Your price, watched.";
+"q.welcome.title" = "Get told when your price is here.";
 "settings.alarms" = "Price notifications";
 "settings.appearance" = "Appearance";
 "settings.appearance.dark" = "Dark";
@@ -73,7 +73,6 @@
 "me.sheet.out" = "photo for reading with language, country and a random ID; fetching your shop pages";
 "me.sheet.never" = "account, ads, tracking";
 "add.shipping" = "Shipping";
-"add.shipping.placeholder" = "0 = free";
 "detail.freeShipping" = "Free shipping";
 "chart.range.1m" = "1 month";
 "chart.range.3m" = "3 months";
@@ -96,7 +95,7 @@
 "add.camera.again" = "New photo";
 "add.fromPrice" = "The page only gives a “from” price for several versions. Please enter the price of yours.";
 "bought.add" = "Add a purchase";
-"paywall.b.photos" = "Photos read for you";
+"paywall.b.photos" = "Unlimited photos instead of %d in total";
 "shops.add" = "Add another shop";
 "shops.remove" = "Remove shop";
 "shops.shipping.unknown" = "not given";
@@ -114,7 +113,7 @@
 "bought.claimable" = "Claim back %@";
 "bought.lastDay" = "Today is the last day";
 "bought.left.one" = "1 day left to return";
-"q.welcome.line" = "Add a photo or shop link. With a link, LimitBell checks the price when you open the app, and with Plus also in the background.";
+"q.welcome.line" = "Paste a link, set your price. LimitBell checks when you open the app, and with Plus also in the background.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Try free for %d days";
@@ -125,10 +124,8 @@
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
-"pay.fine.trial" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
-"pay.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
-"pay.reminder" = "We will remind you on day %d with a notification before the free trial ends.";
-"pay.reminder.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"pay.reminder" = "We’ll send you a reminder on day %d, before the first charge.";
+"pay.reminder.ask" = "With notifications on, we’ll remind you on day %d, before the first charge.";
 "pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "pay.retry" = "Try again";
 "pay.dev" = "Unlock test access (TestFlight only)";
@@ -139,12 +136,11 @@
 "pay.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
 "pay.close" = "Close";
 "pay.back" = "Back";
-"pay.col.free" = "Free";
 "pay.restore" = "Restore";
 "pay.terms" = "Terms";
 "pay.privacy" = "Privacy";
 "pay.line.trial" = "First charge %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, cancel anytime";
+"pay.line" = "%1$@ per %2$@";
 "onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
 "onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
 "onb.price.none" = "Free to use. Plus is optional.";
@@ -182,8 +178,8 @@
 "empty.yours" = "Your price";
 "add.photo.short" = "Price tag or screenshot";
 "add.library" = "Choose a photo";
-"add.demo" = "This is an example. Your photo was not read.";
-"paywall.b.background" = "Background checks";
+"add.demo" = "Reading photos isn’t possible right now. Nothing was sent.";
+"paywall.b.background" = "Checks in the background too";
 "pay.perMonthValue" = "equals %@ a month";
 "gap.until" = "%1$@ to go until %2$@";
 "target.drag" = "Drag your price";
@@ -196,8 +192,6 @@
 "detail.markDeleted" = "Entry deleted";
 "action.undo" = "Undo";
 "shops.all" = "All %d shops";
-"paywall.nolimit" = "no limit";
-"paywall.always" = "Checks when opened and no ads: always free.";
 "me.data" = "Your data";
 "ich.help" = "Privacy and help";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in LimitBell under “Me”, “Manage or cancel subscription”.";
@@ -217,9 +211,9 @@
 "check.noLink" = "Not checked without a link";
 "check.noLink.long" = "Without a shop link, the price is not checked.";
 "shops.addLink" = "Add a shop link";
-"empty.linkOnly" = "Prices are only checked with a shop link.";
+"empty.how" = "Paste a link, set your price, done.";
+"add.link.how" = "In the shop, tap Share, then copy the link.";
 "add.noLink" = "Not checked without a link.";
-"paywall.b.photos.sub" = "In total, not per month.";
 "detail.boughtAction" = "I bought it";
 "chart.since" = "Since %@";
 "chart.range.title" = "Time range";
@@ -265,7 +259,7 @@
 "detail.disclaimer.bought" = "After buying, the price without shipping counts. Prices without guarantee.";
 "empty.paid" = "Paid";
 "empty.claim" = "Claim back the difference";
-"pay.renews" = "Renews automatically until you cancel.";
+"pay.renews" = "Renews automatically. Cancel anytime, at least 24 hours before it ends.";
 
 /* Runde 11 */
 "row.currency" = "Shop uses another currency";

@@ -33,15 +33,15 @@
 "detail.manual" = "Introducir precio";
 "detail.open" = "Abrir en la tienda";
 "detail.target" = "Tu precio";
-"manual.hint" = "¿Un precio leído es incorrecto? Introduce el correcto y elimina la medición errónea.";
+"manual.hint" = "¿Mal leído? Introduce el precio correcto y elimina el erróneo.";
 "me.datasheet" = "Ficha de datos";
 "me.saved" = "Ahorrado";
 "me.settings" = "Ajustes";
-"paywall.b.unlimited" = "Precios en la lista";
+"paywall.b.unlimited" = "Precios ilimitados en vez de %d";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Recibe avisos aunque la app esté cerrada. iOS decide cuándo comprobar.";
 "q.finish" = "Empezar";
-"q.welcome.title" = "Tu precio, vigilado.";
+"q.welcome.title" = "Aviso cuando llegue tu precio.";
 "settings.alarms" = "Avisos de precio";
 "settings.appearance" = "Apariencia";
 "settings.appearance.dark" = "Oscuro";
@@ -73,7 +73,6 @@
 "me.sheet.out" = "foto para leer con idioma, país e identificador aleatorio; consulta de tus páginas de tienda";
 "me.sheet.never" = "cuenta, publicidad, rastreo";
 "add.shipping" = "Envío";
-"add.shipping.placeholder" = "0 = gratis";
 "detail.freeShipping" = "Envío gratis";
 "chart.range.1m" = "1 mes";
 "chart.range.3m" = "3 meses";
@@ -96,7 +95,7 @@
 "add.camera.again" = "Nueva foto";
 "add.fromPrice" = "La página solo da un precio «desde» para varias versiones. Introduce el de la tuya.";
 "bought.add" = "Añadir una compra";
-"paywall.b.photos" = "Lectura de fotos";
+"paywall.b.photos" = "Fotos ilimitadas en vez de %d en total";
 "shops.add" = "Añadir otra tienda";
 "shops.remove" = "Quitar tienda";
 "shops.shipping.unknown" = "sin indicar";
@@ -114,7 +113,7 @@
 "bought.claimable" = "Recuperar %@";
 "bought.lastDay" = "Hoy es el último día";
 "bought.left.one" = "Queda 1 día para devolver";
-"q.welcome.line" = "Añade una foto o un enlace. Con enlace, LimitBell comprueba el precio cuando abres la app; con Plus, también en segundo plano.";
+"q.welcome.line" = "Pega un enlace y fija tu precio. LimitBell comprueba al abrir la app; con Plus, también en segundo plano.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Probar gratis %d días";
@@ -125,10 +124,8 @@
 "pay.trial.note" = "Prueba gratuita de %d días";
 "pay.period.year" = "año";
 "pay.period.month" = "mes";
-"pay.fine.trial" = "%1$d días gratis. Primer cargo el %2$@: %3$@ al %4$@. Se renueva automáticamente. Puedes cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
-"pay.fine.plain" = "%1$@ al %2$@. Se renueva automáticamente; puedes cancelar en cualquier momento en Ajustes.";
-"pay.reminder" = "Te avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
-"pay.reminder.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
+"pay.reminder" = "Te avisaremos el día %d con una notificación, antes del primer cargo.";
+"pay.reminder.ask" = "Con las notificaciones activadas, te avisaremos el día %d, antes del primer cargo.";
 "pay.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
 "pay.retry" = "Intentar de nuevo";
 "pay.dev" = "Activar acceso de prueba (solo TestFlight)";
@@ -139,12 +136,11 @@
 "pay.restore.none.message" = "Con este ID de Apple no hay ahora mismo ninguna suscripción activa para esta app.";
 "pay.close" = "Cerrar";
 "pay.back" = "Atrás";
-"pay.col.free" = "Gratis";
 "pay.restore" = "Restaurar";
 "pay.terms" = "Condiciones";
 "pay.privacy" = "Privacidad";
 "pay.line.trial" = "Primer cargo %1$@: %2$@ al %3$@";
-"pay.line" = "%1$@ al %2$@, cancelable en cualquier momento";
+"pay.line" = "%1$@ al %2$@";
 "onb.price.trial" = "Uso gratuito. Plus es opcional: %1$d días gratis y después %2$@ al %3$@.";
 "onb.price" = "Uso gratuito. Plus es opcional: %1$@ al %2$@.";
 "onb.price.none" = "Uso gratuito. Plus es opcional.";
@@ -182,8 +178,8 @@
 "empty.yours" = "Tu precio";
 "add.photo.short" = "Etiqueta de precio o captura";
 "add.library" = "Elegir una foto";
-"add.demo" = "Esto es un ejemplo. Tu foto no se ha leído.";
-"paywall.b.background" = "Comprobación en segundo plano";
+"add.demo" = "Ahora mismo no se pueden leer fotos. No se ha enviado nada.";
+"paywall.b.background" = "Comprobación también en segundo plano";
 "pay.perMonthValue" = "equivale a %@ al mes";
 "gap.until" = "faltan %1$@ hasta %2$@";
 "target.drag" = "Arrastra tu precio";
@@ -191,13 +187,11 @@
 "bought.claim.share" = "Comparte un texto listo. Si hay reembolso, lo decide la tienda.";
 "bought.claim.copied" = "Copia un texto listo y abre la tienda. Si hay reembolso, lo decide la tienda.";
 "bought.empty.title" = "¿Más barato tras la compra?";
-"bought.empty" = "Añade una compra con enlace. LimitBell comprueba el precio cuando abres la app; con Plus, también en segundo plano.";
+"bought.empty" = "Añade una compra con enlace. LimitBell comprueba el precio al abrir la app; con Plus, también en segundo plano.";
 "detail.history" = "Historial de precios";
 "detail.markDeleted" = "Medición eliminada";
 "action.undo" = "Deshacer";
 "shops.all" = "Las %d tiendas";
-"paywall.nolimit" = "sin límite";
-"paywall.always" = "Comprobación al abrir y sin anuncios: siempre gratis.";
 "me.data" = "Tus datos";
 "ich.help" = "Privacidad y ayuda";
 "pay.notification" = "Tu prueba gratuita termina en dos días. Si no quieres continuar, cancela al menos 24 horas antes del final: en LimitBell, «Yo», «Gestionar o cancelar la suscripción».";
@@ -217,9 +211,9 @@
 "check.noLink" = "Sin enlace no se comprueba";
 "check.noLink.long" = "Sin enlace a la tienda, el precio no se comprueba.";
 "shops.addLink" = "Añadir enlace de tienda";
-"empty.linkOnly" = "Solo se comprueba con enlace de tienda.";
+"empty.how" = "Pega un enlace, fija tu precio y listo.";
+"add.link.how" = "En la tienda, toca Compartir y copia el enlace.";
 "add.noLink" = "Sin enlace no se comprueba.";
-"paywall.b.photos.sub" = "En total, no al mes.";
 "detail.boughtAction" = "Ya lo he comprado";
 "chart.since" = "Desde el %@";
 "chart.range.title" = "Periodo";
@@ -265,7 +259,7 @@
 "detail.disclaimer.bought" = "Después de comprar cuenta el precio sin envío. Precios sin garantía.";
 "empty.paid" = "Pagado";
 "empty.claim" = "Recuperar la diferencia";
-"pay.renews" = "Se renueva automáticamente hasta que canceles.";
+"pay.renews" = "Se renueva automáticamente. Puedes cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
 
 /* Runde 11 */
 "row.currency" = "Tienda con otra moneda";

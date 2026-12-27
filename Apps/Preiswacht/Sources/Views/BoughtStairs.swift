@@ -14,6 +14,8 @@ struct BoughtLayout: Equatable {
     let today: CGFloat
 
     static let edge: CGFloat = 7, bracketGap: CGFloat = 16.5, bracketWidth: CGFloat = 9
+    /// Höhe des Bildes, wenn nur die Frist darin steht: Leiste oben, darunter die beiden Tage.
+    static let nurFrist: CGFloat = 64
 
     init(width: CGFloat, height: CGFloat, share: CGFloat, top: CGFloat = 34, silent: Bool = false, expired: Bool = false) {
         self.width = width
@@ -40,6 +42,8 @@ struct BoughtStairs: View {
     let now: Date
     /// Sehr große Schrift: Die Beschriftung steht über und unter dem Bild.
     var silent = false
+    /// Der Preis hat sich seit dem Kauf nicht bewegt: ohne Treppe, nur die Frist.
+    var nurFrist = false
     @State private var drawn: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -67,7 +71,7 @@ struct BoughtStairs: View {
     var body: some View {
         GeometryReader { geo in
             chart(BoughtLayout(width: geo.size.width, height: geo.size.height, share: Self.share(now, from: Self.start(watch), to: Self.end(watch, now: now)),
-                               top: nenntBezahlt ? 34 : 14, silent: silent, expired: expired))
+                               top: nenntBezahlt ? 34 : 14, silent: silent, expired: expired || nurFrist))
         }
         // Beschriftung im Bild: größer verdeckt sie die Linie.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -111,16 +115,18 @@ struct BoughtStairs: View {
         let today = points[points.count - 1]
         return ZStack(alignment: .topLeading) {
             deadlineBar(m, today: today)
-            if saves { claimMarks(m, points: points) }
-            Path { p in p.addLines(points) }
-                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            Circle().fill(Palette.mark).frame(width: 12, height: 12).position(points[0])
-            Circle().fill(Palette.accent).frame(width: 9, height: 9).position(today)
-            if !silent {
-                prices(m, today: today)
-                dates(m)
-            }
+            if !nurFrist { treppe(m, points: points, today: today) }
+            if !silent { dates(m) }
         }
+    }
+
+    @ViewBuilder private func treppe(_ m: BoughtLayout, points: [CGPoint], today: CGPoint) -> some View {
+        if saves { claimMarks(m, points: points) }
+        Path { p in p.addLines(points) }
+            .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+        Circle().fill(Palette.mark).frame(width: 12, height: 12).position(points[0])
+        Circle().fill(Palette.accent).frame(width: 9, height: 9).position(today)
+        if !silent { prices(m, today: today) }
     }
 
     /// Frist auf derselben Zeitachse; ist sie vorbei, ist die ganze Leiste grau.
@@ -130,11 +136,13 @@ struct BoughtStairs: View {
             bar(from: m.today, to: m.axisEnd, y: m.axis, color: Palette.mark)
             Circle().fill(Palette.paper).overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2)).frame(width: 14, height: 14)
                 .position(x: m.today, y: m.axis)
-            Path { p in
-                p.move(to: CGPoint(x: today.x, y: today.y + 9))
-                p.addLine(to: CGPoint(x: today.x, y: m.axis - 10))
+            if !nurFrist {
+                Path { p in
+                    p.move(to: CGPoint(x: today.x, y: today.y + 9))
+                    p.addLine(to: CGPoint(x: today.x, y: m.axis - 10))
+                }
+                .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
             }
-            .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
         }
     }
 
@@ -176,11 +184,11 @@ struct BoughtStairs: View {
         }
     }
 
-    /// Links der Kauf, rechts das Ende der Rückgabe, je in zwei Zeilen.
+    /// Links der Kauf, rechts das Ende der Rückgabe, je in zwei Zeilen. Fehlt die Treppe, steht der bezahlte Preis beim Kauftag.
     private func dates(_ m: BoughtLayout) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                text(T("bought.on", "").trimmingCharacters(in: .whitespaces), Palette.muted, .bild)
+                text(nurFrist && nenntBezahlt ? Claim.bezahlt(watch) : T("bought.on", "").trimmingCharacters(in: .whitespaces), Palette.muted, .bild)
                 text(watch.purchaseDay(Self.start(watch)).shortDay, Palette.muted, .bild)
             }
             Spacer(minLength: 8)

@@ -44,8 +44,10 @@ struct StairLine: View {
     var big = true
     /// Gepunktet: Die App prüft diese Wache nicht selbst.
     var punkte = false
-
-    private static let top: CGFloat = 2, bottom: CGFloat = 2
+    /// Beschriftung im großen Bild: Preis und Tag am Anfang der Treppe, der Wunschpreis an der gelben Linie.
+    var anfang: String? = nil
+    var ziel: String? = nil
+    var mass = Mass()
 
     /// Anteil eines Zeitpunkts zwischen erstem Messpunkt und heute.
     static func share(_ date: Date, of steps: [StairGeometry.Step], now: Date) -> CGFloat {
@@ -56,7 +58,7 @@ struct StairLine: View {
     }
 
     /// Eckpunkte der Treppe in einer Fläche; jede Stufe schließt an die vorige an.
-    static func corners(_ steps: [StairGeometry.Step], target: Double?, in size: CGSize, now: Date) -> [CGPoint] {
+    static func corners(_ steps: [StairGeometry.Step], target: Double?, in size: CGSize, now: Date, top: CGFloat = 2, bottom: CGFloat = 2) -> [CGPoint] {
         guard let first = steps.first else { return [] }
         let prices = steps.map(\.price), line = size.height - bottom
         let scale = Massstab(prices, ziel: target ?? prices.min() ?? 0, oben: top, linie: line)
@@ -76,27 +78,85 @@ struct StairLine: View {
     }
 
     static func targetY(_ steps: [StairGeometry.Step], target: Double?, in size: CGSize) -> CGFloat? {
-        target == nil || steps.isEmpty ? nil : size.height - bottom
+        target == nil || steps.isEmpty ? nil : size.height - 2
     }
 
     var body: some View {
+        let zeile = mass.line(.bild), schrift = mass.size(.bild)
         Canvas { ctx, size in
             let area = CGSize(width: max(1, size.width - 2 * bleed - 6), height: size.height)
-            if let y = Self.targetY(steps, target: target, in: area) {
+            let lage = TreppenLage(steps, target: target, size: area, now: now, zeile: zeile,
+                                   anfangBreit: anfang.map { Typo.width($0, schrift, .regular) }, zielBreit: ziel.map { Typo.width($0, schrift, .semibold) })
+            if let y = lage.linie {
                 var line = Path()
                 line.move(to: CGPoint(x: 0, y: y))
                 line.addLine(to: CGPoint(x: size.width, y: y))
                 ctx.stroke(line, with: .color(Palette.mark), lineWidth: big ? 3 : 2)
             }
-            let points = Self.corners(steps, target: target, in: area, now: now).map { CGPoint(x: $0.x + bleed, y: $0.y) }
+            let points = lage.ecken.map { CGPoint(x: $0.x + bleed, y: $0.y) }
             guard let end = points.last else { return }
             var stairs = Path()
             stairs.addLines(points)
             ctx.stroke(stairs, with: .color(punkte ? Palette.ghost : Palette.accent), style: .treppe(big ? 2.5 : 2, punkte: punkte))
             let r: CGFloat = big ? 4.5 : 3.5
             ctx.fill(Path(ellipseIn: CGRect(x: end.x - r, y: end.y - r, width: 2 * r, height: 2 * r)), with: .color(punkte ? Palette.ghost : Palette.accent))
+            if let anfang {
+                let wort: Text = Text(anfang).font(.custom(Typo.face(.regular), fixedSize: schrift)).foregroundStyle(Palette.muted)
+                ctx.draw(wort, at: CGPoint(x: bleed, y: lage.anfang + zeile / 2), anchor: .leading)
+            }
+            if let ziel, let y = lage.ziel {
+                let wort: Text = Text(ziel).font(.custom(Typo.face(.semibold), fixedSize: schrift)).foregroundStyle(Palette.markInk)
+                ctx.draw(wort, at: CGPoint(x: bleed, y: y + zeile / 2), anchor: .leading)
+            }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Wo im großen Bild Treppe, gelbe Linie und die beiden Beschriftungen liegen. Keine berührt eine Stufe, auch wenn der Preis gestiegen ist
+/// oder schon am Anfang knapp über dem Wunschpreis lag: Dann rückt der Wunschpreis unter die Linie.
+struct TreppenLage: Equatable {
+    let ecken: [CGPoint]
+    let linie: CGFloat?
+    /// Oberkante der Beschriftung am Anfang der Treppe.
+    let anfang: CGFloat
+    /// Oberkante der Beschriftung an der gelben Linie.
+    let ziel: CGFloat?
+    /// Weiß zwischen Schrift und Treppe.
+    static let luft: CGFloat = 6
+    /// Weiß zwischen Schrift und gelber Linie, halbe Strichstärke mitgerechnet.
+    static let zurLinie: CGFloat = 5.5
+
+    init(_ steps: [StairGeometry.Step], target: Double?, size: CGSize, now: Date, zeile: CGFloat, anfangBreit: CGFloat?, zielBreit: CGFloat?) {
+        let kopf: CGFloat = anfangBreit == nil ? 2 : 2 + Self.luft + zeile
+        var fuss: CGFloat = 2
+        var punkte = StairLine.corners(steps, target: target, in: size, now: now, top: kopf, bottom: fuss)
+        var schrift: CGFloat?
+        if let zielBreit, target != nil, !steps.isEmpty {
+            let darueber = size.height - fuss - Self.zurLinie - zeile
+            if Self.spanne(punkte, bis: zielBreit + Self.luft).unten + Self.luft <= darueber {
+                schrift = darueber
+            } else {
+                fuss = 2 + Self.zurLinie + zeile
+                punkte = StairLine.corners(steps, target: target, in: size, now: now, top: kopf, bottom: fuss)
+                schrift = size.height - 2 - zeile
+            }
+        }
+        ecken = punkte
+        linie = target == nil || steps.isEmpty ? nil : size.height - fuss
+        anfang = Self.spanne(punkte, bis: (anfangBreit ?? 0) + Self.luft).oben - Self.luft - zeile
+        ziel = schrift
+    }
+
+    /// Höchste und tiefste Stelle der Treppe über der Breite einer Beschriftung.
+    static func spanne(_ ecken: [CGPoint], bis x: CGFloat) -> (oben: CGFloat, unten: CGFloat) {
+        guard let erste = ecken.first else { return (0, 0) }
+        var oben = erste.y, unten = erste.y
+        for (a, b) in zip(ecken, ecken.dropFirst()) where min(a.x, b.x) <= x {
+            oben = min(oben, a.y, b.y)
+            unten = max(unten, a.y, b.y)
+        }
+        return (oben, unten)
     }
 }
 
@@ -410,7 +470,7 @@ struct RingingStairs: View {
     }
 }
 
-/// Die Beispieltreppe für Begrüßung und Bezahlseite, nach derselben Zeichenregel wie jede echte.
+/// Die Beispieltreppe für die Begrüßung, nach derselben Zeichenregel wie jede echte.
 enum Beispieltreppe {
     static let ziel = 75.0
     static func stufen(_ jetzt: Date, bisZiel: Bool) -> [StairGeometry.Step] {

@@ -405,10 +405,12 @@ struct BlockButton: View {
     var busy = false
     /// Bei sehr großer Schrift niedriger, wo der Platz knapp ist.
     var flach = false
+    /// Sieht gesperrt aus, weil noch etwas fehlt; antippen führt dorthin.
+    var blass = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy, flach: flach) }
+        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy, flach: flach, blass: blass) }
             .buttonStyle(Schlicht())
             .disabled(busy)
     }
@@ -421,8 +423,11 @@ struct BlockLabel: View {
     var oneLine = false
     var busy = false
     var flach = false
+    var blass = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var voll: Bool { isEnabled && !blass }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -433,8 +438,8 @@ struct BlockLabel: View {
         .padding(.horizontal, 12).padding(.vertical, 6)
         .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize && !flach ? 84 : 56)
         // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
-        .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
-        .background(isEnabled ? Palette.accent : Palette.hair, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .foregroundStyle(voll ? Palette.onAccent : Palette.muted)
+        .background(voll ? Palette.accent : Palette.hair, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .contentShape(Rectangle())
     }
 }
@@ -520,6 +525,8 @@ struct Zeile<Wert: View>: View {
                 if let zusatz { Text(zusatz).schrift(.klein).foregroundStyle(Palette.muted) }
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            // Mit dem Rand der Zeile 14 bis zur Linie, auch wenn der Text umbricht.
+            .padding(.vertical, big ? 0 : 10)
             if !big || daneben { Spacer(minLength: 0) }
             wert()
         }

@@ -97,6 +97,7 @@ struct Pruefstand: Equatable {
         let mitLink = watches.filter(hatLink)
         guard !mitLink.isEmpty else { return Pruefstand(wann: T("check.noLink")) }
         if laeuft { return Pruefstand(wann: T("detail.checking"), bietetPlus: !plus) }
+        if wartetAufWahl(watches) { return Pruefstand(wann: T("add.unchecked.variants")) }
         var zuletzt: String?
         if let um = gescheitert(mitLink) {
             zuletzt = T("check.failed", um.stempel(now))

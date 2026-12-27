@@ -61,6 +61,9 @@
 61-anlegen-ausfuehrung-gewaehlt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-gewaehlt
 62-gekauft-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl
 63-produktname-aendern -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotSheet name
+64-kauf-einzelheiten-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought wahl -shotDetail YES
+65-gekauft-fremde-waehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought waehrung
+66-wache-teurer-geworden -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotRise YES
 probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

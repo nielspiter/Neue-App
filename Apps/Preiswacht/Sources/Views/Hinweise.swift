@@ -63,6 +63,40 @@ struct Behebung: ViewModifier {
     }
 }
 
+/// Fragt nach dem Versand. Ist der Betrag nicht lesbar, sagt es ein zweites Fenster.
+struct VersandFrage: ViewModifier {
+    let watch: Watch
+    @Binding var offen: Bool
+    /// Steht beim Öffnen schon im Feld.
+    @Binding var eingabe: String
+    @Environment(\.modelContext) private var context
+    @State private var fehlt = false
+    @State private var grund = ""
+
+    func body(content: Content) -> some View {
+        content
+            .alert(T("add.shipping"), isPresented: $offen) {
+                TextField(T("add.shipping"), text: $eingabe).keyboardType(.decimalPad)
+                Button(T("action.cancel"), role: .cancel) {}
+                Button(T("action.save"), action: sichere)
+            }
+            .alert(grund, isPresented: $fehlt) { Button {} label: { Text(verbatim: "OK") } }
+    }
+
+    private func sichere() {
+        guard let hindernis = watch.nimmVersand(eingabe) else {
+            try? context.save()
+            return
+        }
+        grund = hindernis
+        Task {
+            // Erst muss das erste Fenster zu sein, sonst verschluckt iOS das zweite.
+            try? await Task.sleep(for: .milliseconds(500))
+            fehlt = true
+        }
+    }
+}
+
 /// Mitteilungen sind aus. Ein Tipp öffnet die Mitteilungs-Einstellungen dieser App.
 struct MitteilungenAus: View {
     let text: String

@@ -63,12 +63,10 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background")),
-            PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited"),
-                           freeValue: "\(PriceRules.freeWatches)", premiumValue: T("paywall.nolimit")),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos") + "\n" + T("paywall.b.photos.sub"), freeValue: "\(freePhotos)", premiumValue: T("paywall.nolimit"))
+            PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited", PriceRules.freeWatches), freeValue: "\(PriceRules.freeWatches)"),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos", freePhotos), freeValue: "\(freePhotos)")
         ],
-        symbol: "tag",
-        freeNote: T("paywall.always")
+        symbol: "tag"
     ) }
 
     /// Beispiel-Ergebnis, solange der Proxy nicht eingerichtet ist (Demo-Modus, Bildschirmfotos).

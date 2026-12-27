@@ -198,7 +198,7 @@ struct AddWatchView: View {
                 .accessibilityHidden(true)
             VStack(spacing: 4) {
                 Text(T(amFoto ? "add.photo.short" : "add.link.short")).schrift(.text, .semibold).foregroundStyle(Palette.ink)
-                Text(T(amFoto ? "add.photo.needsLink" : "empty.linkOnly")).schrift(.neben).foregroundStyle(Palette.muted)
+                Text(T(amFoto ? "add.photo.needsLink" : "add.link.how")).schrift(.neben).foregroundStyle(Palette.muted)
             }
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             .padding(.top, big ? 0 : 8)
@@ -244,8 +244,9 @@ struct AddWatchView: View {
         }
     }
 
-    /// Einmalig vor dem ersten Foto um Zustimmung fragen, als eigenes Blatt.
+    /// Einmalig vor dem ersten Foto um Zustimmung fragen, als eigenes Blatt. Fehlt der Auswertungsdienst, gleich sagen, nicht erst nach dem Foto.
     private func ask(_ next: @escaping () -> Void) {
+        if core.analysis.isDemo { return warne(T("add.demo")) }
         if consent { next() } else {
             afterConsent = next
             showConsent = true
@@ -347,12 +348,12 @@ struct AddWatchView: View {
         let ziel = PriceParser.number(f.target) ?? PriceRules.suggestedTarget(base)
         GapLine(current: base, target: ziel, currency: f.currency)
         GoldLine(steps: [.init(date: now, price: base)],
-                 target: Binding(get: { ziel }, set: { new in f.setzeWunsch(new.map(\.editable) ?? "") }),
+                 target: Binding(get: { ziel }, set: { f.sichereWunsch($0) }),
                  currency: f.currency, now: now, ort: .formular, onType: { typing = true }) { EmptyView() }
             .padding(.top, 8)
             .sheet(isPresented: $typing) {
                 WunschSheet(name: f.title.trimmingCharacters(in: .whitespaces), heute: base, currency: f.currency, bisher: ziel,
-                            vorschlag: PriceRules.suggestedTarget(base)) { neu in f.setzeWunsch(neu.map(\.editable) ?? "") }
+                            vorschlag: PriceRules.suggestedTarget(base)) { f.sichereWunsch($0) }
             }
     }
 
@@ -374,7 +375,7 @@ struct AddWatchView: View {
             Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: $f.shop, platz: T("add.optional")) }
             if !fragt {
                 Formzeile(T("add.shipping")) {
-                    Formfeld(titel: T("add.shipping"), text: $f.shipping, art: .betrag, platz: T("add.shipping.placeholder"))
+                    Formfeld(titel: T("add.shipping"), text: $f.shipping, art: .betrag, platz: T("add.optional"))
                         .onChange(of: f.shipping) { _, _ in f.suggestTarget() }
                 }
             }
@@ -406,7 +407,7 @@ struct AddWatchView: View {
                 }
                 .accessibilityIdentifier("ownPrice")
             case .preisFehlt:
-                BlockButton(title: T("detail.manual"), action: preisVerlangen).accessibilityIdentifier("askPrice")
+                BlockButton(title: T("detail.manual"), blass: true, action: preisVerlangen).accessibilityIdentifier("askPrice")
             case .merken:
                 VStack(spacing: 0) {
                     BlockButton(title: T("add.keepPrice"), action: save).disabled(!f.canSave).accessibilityIdentifier("saveWatch")
@@ -455,6 +456,8 @@ struct AddWatchView: View {
     // MARK: Lesen und Holen
 
     private func read(_ data: Data) async {
+        // Zuerst: Sonst böte die App Plus für etwas an, das gerade gar nicht geht.
+        guard !core.analysis.isDemo else { return warne(T("add.demo")) }
         guard core.gate.canScan else { showPaywall = true; return }
         // Klappt das Lesen nicht, steht danach wieder da, was vorher da war.
         let vorher = (way, f.hasDraft)
@@ -470,7 +473,7 @@ struct AddWatchView: View {
         }
         let jpeg = bild?.jpegData(compressionQuality: 0.7) ?? data
         do {
-            let r = try await core.analysis.analyze(TagReading.self, imageJPEG: jpeg)
+            let r = try await Auslesen.lies(jpeg, core)
             f.hadPhoto = true
             guard r.is_offer, r.price > 0 else {
                 way = .hand
@@ -480,10 +483,7 @@ struct AddWatchView: View {
                 sprichMeldung()
                 return
             }
-            core.gate.recordSuccessfulScan()
             f.gelesen(r)
-            // Ohne eingerichtete Auswertung steht hier ein Beispiel, nicht das eigene Foto: am Ergebnis sagen, wo es zählt.
-            if core.analysis.isDemo { warne(T("add.demo")) }
             Haptics.success()
         } catch {
             (way, f.hasDraft) = vorher
@@ -679,6 +679,21 @@ struct AddWatchView: View {
             try? await Task.sleep(for: .milliseconds(700))
             tu()
         }
+    }
+}
+
+/// Liest ein Foto aus und zählt es, wenn ein Preis darauf stand. Fehlt der Auswertungsdienst, gäbe der Kern nur ein Beispiel zurück: Das ist
+/// nie das Ergebnis eines eigenen Fotos.
+enum Auslesen {
+    struct NichtMoeglich: LocalizedError {
+        var errorDescription: String? { T("add.demo") }
+    }
+
+    @MainActor static func lies(_ jpeg: Data, _ core: CoreServices) async throws -> TagReading {
+        guard !core.analysis.isDemo else { throw NichtMoeglich() }
+        let r = try await core.analysis.analyze(TagReading.self, imageJPEG: jpeg)
+        if r.is_offer, r.price > 0 { core.gate.recordSuccessfulScan() }
+        return r
     }
 }
 

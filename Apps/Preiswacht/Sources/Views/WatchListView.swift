@@ -89,13 +89,13 @@ struct WatchListView: View {
         }
     }
 
-    /// Das Bild füllt, was Kopf und Zeilen übrig lassen, mindestens 100 und höchstens 232.
+    /// Das Bild füllt, was Kopf und Zeilen übrig lassen, mindestens 120 und höchstens 232.
     private func bildHoehe(_ sichtbar: CGFloat) -> CGFloat {
-        if big { return 92 }
-        if warnt { return 110 }
+        if big { return 134 }
+        if warnt { return 130 }
         let hoechstens: CGFloat = watches.count == 1 ? 232 : 228
-        guard zeilenHoch > 0, wacheHoch > 0 else { return watches.count > 3 ? 172 : hoechstens }
-        return min(hoechstens, max(100, sichtbar - rand.titel - kopfHoch - wacheHoch - 12 - zeilenHoch - 29))
+        guard zeilenHoch > 0, wacheHoch > 0 else { return watches.count > 3 ? 190 : hoechstens }
+        return min(hoechstens, max(120, sichtbar - rand.titel - kopfHoch - wacheHoch - 12 - zeilenHoch - 29))
     }
 
     @ViewBuilder private func alltag(_ top: Watch, bild: CGFloat) -> some View {
@@ -104,12 +104,13 @@ struct WatchListView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     PfeilName(top.name).padding(.top, big ? 24 : 16)
                     BigPrice(top.priceText)
+                    // Dass der Versand darin steckt, sagt die Seite der Wache; hier steht dafür im Bild, wo der Preis herkommt.
                     StatusText(watch: top)
-                    ShippingNote(watch: top, stil: big ? .text : .neben).padding(.top, 2)
                 }
                 .hoehe($wacheHoch)
                 if top.current != nil {
-                    StairLine(steps: top.steps, target: top.targetPrice, now: now, bleed: 20, punkte: Pruefstand.stoerung(top) != nil)
+                    StairLine(steps: top.steps, target: top.targetPrice, now: now, bleed: 20, punkte: Pruefstand.stoerung(top) != nil,
+                              anfang: top.anfangText, ziel: top.zielText)
                         .frame(height: bild).padding(.horizontal, -20).padding(.top, big ? 16 : 12)
                 }
             }
@@ -220,7 +221,7 @@ struct WatchListView: View {
     private func leer(mindest: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Titel(T("empty.title"))
-            Text(T("empty.linkOnly")).schrift(.text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            Text(T("empty.how")).schrift(.text).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             EmptyStairs().frame(minHeight: mindest, idealHeight: mindest, maxHeight: .infinity).padding(.horizontal, -20).padding(.vertical, 24)
             BlockButton(title: T("empty.link")) { open(byPhoto: false) }.accessibilityIdentifier("emptyLink")
             TextKnopf(title: T("empty.photo"), symbol: "camera") { open(byPhoto: true) }.padding(.top, 4)
@@ -252,6 +253,12 @@ extension Watch {
         guard let ship = shipping, ship > 0, current != nil else { return nil }
         return T("price.withShipping", ship.money(currency))
     }
+
+    /// „93,90 € · 18. Nov.“: womit die Treppe beginnt.
+    var anfangText: String? { steps.first.map { $0.price.money(currency) + " · " + $0.date.tag } }
+
+    /// „Ihr Preis 75 €“ an der gelben Linie.
+    var zielText: String? { targetPrice.map { T("empty.yours") + " " + $0.money(currency) } }
 
     /// Preis samt Versand zum Vorlesen.
     var spokenPrice: String { [priceText, shippingText].compactMap { $0 }.joined(separator: " ") }

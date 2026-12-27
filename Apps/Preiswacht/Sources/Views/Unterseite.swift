@@ -110,7 +110,7 @@ private struct Wischzurueck: UIViewControllerRepresentable {
 // MARK: Blätter
 
 /// Kopf jedes Blatts: Titel links, „Abbrechen“ rechts in derselben Zeile. Passt ein Wort des Titels nicht daneben, steht „Abbrechen“ darüber.
-/// Liegt das Blatt über einem anderen, das schon „Abbrechen“ zeigt, steht rechts ein Kreuz.
+/// Wer nur auswählt und nichts eintippt, schließt mit einem Kreuz.
 struct BlattKopf: View {
     let titel: String
     let kreuz: Bool

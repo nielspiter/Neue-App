@@ -51,11 +51,7 @@ struct WatchDetailView: View {
         .task(id: wartetAufsFoto) { await oeffneFuersFoto() }
         .opacity(wartetAufsFoto ? 0 : 1)
         .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
-        .alert(T("add.shipping"), isPresented: $fragtVersand) {
-            TextField(T("add.shipping"), text: $input).keyboardType(.decimalPad)
-            Button(T("action.cancel"), role: .cancel) {}
-            Button(T("action.save"), action: sichereVersand)
-        }
+        .modifier(VersandFrage(watch: watch, offen: $fragtVersand, eingabe: $input))
         .modifier(Behebung(linkFuer: $linkFuer, preisFuer: .constant(nil)))
         .confirmationDialog(T(watch.isPurchased ? "bought.delete" : "watch.delete"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) { verlasse { context.delete($0) } }
@@ -488,15 +484,6 @@ struct WatchDetailView: View {
         try? context.save()
     }
 
-    private func sichereVersand() {
-        let v = PriceRules.shippingValue(input)
-        guard v != nil || input.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        watch.shipping = v
-        watch.shippingFromShop = false
-        watch.notifiedPrice = nil
-        try? context.save()
-    }
-
     private func checkNow() async {
         deleted = nil
         await WatchService.check(watch)
@@ -689,15 +676,15 @@ struct ManualPriceSheet: View {
             // Bei sehr großer Schrift steht der Knopf vor dem Hinweis, sonst läge er unter der Tastatur.
             let big = typeSize.isAccessibilitySize
             if !big { hinweis.padding(.top, 8) }
-            BlockButton(title: T("action.save"), action: save).disabled(PriceParser.number(text) == nil)
+            BlockButton(title: T("action.save"), flach: true, action: save).disabled(PriceParser.number(text) == nil)
                 .padding(.top, 16).accessibilityIdentifier("savePrice")
-            if big { hinweis.padding(.top, 24) }
+            if big { hinweis.padding(.top, 16) }
         }
         .task { await Fokus.halte($tippt) }
     }
 
     private var hinweis: some View {
-        Text(T("manual.hint")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        Text(T("manual.hint")).schrift(typeSize.isAccessibilitySize ? .klein : .neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() {
@@ -721,7 +708,7 @@ struct WunschSheet: View {
     let heute: Double?
     let currency: String
     let bisher: Double?
-    /// Beim Anlegen: Er gilt, wenn das Feld leer bleibt. Das Blatt liegt dann über einem anderen.
+    /// Beim Anlegen: Er gilt, wenn das Feld leer bleibt.
     var vorschlag: Double?
     let sichere: (Double?) -> Void
     @State private var text: String
@@ -741,17 +728,11 @@ struct WunschSheet: View {
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
-    /// Name und Preis stehen sonst über dem Blatt. Verdeckt es sie (Anlegen, große Schrift, langer Name), stehen sie noch einmal hier.
-    private var nenntWare: Bool {
-        vorschlag != nil || typeSize >= .xxLarge
-            || Typo.width(name, Stil.titel.normal.size, .semibold) > (Screen.width - 40) * (Screen.isSmall ? 1 : 1.8)
-    }
-
     var body: some View {
         let wunsch = Wunsch(text, heute: heute, bisher: bisher, vorschlag: vorschlag)
-        return KleinesBlatt(titel: T("detail.target"), kreuz: vorschlag != nil) {
-            if nenntWare { ware.padding(.top, 2) }
-            PreisFeld(titel: T("detail.target"), text: $text, currency: .constant(currency), fest: true, tippt: $tippt).padding(.top, nenntWare ? 4 : 12)
+        return KleinesBlatt(titel: T("detail.target")) {
+            ware.padding(.top, 2)
+            PreisFeld(titel: T("detail.target"), text: $text, currency: .constant(currency), fest: true, tippt: $tippt).padding(.top, 4)
             satz(wunsch).padding(.top, 4)
             BlockButton(title: wunsch.knopf, flach: true) {
                 sichere(wunsch.ziel)

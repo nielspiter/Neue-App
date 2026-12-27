@@ -42,9 +42,11 @@ enum ShotDemo {
     /// `-shotProblems YES`: ein Shop sperrt, eine Wache hat keinen Link, Mitteilungen sind aus. `-shotNoLink YES`: nur die Laufschuhe ohne Link.
     static var problems: Bool { an("shotProblems") }
     private static var noLink: Bool { problems || an("shotNoLink") }
+    /// `-shotRise YES`: Die Stehleuchte ist seit dem Anlegen teurer geworden.
+    private static var steigt: Bool { an("shotRise") }
     /// `-shotLong YES`: lange Namen und große Beträge.
     private static var long: Bool { an("shotLong") }
-    /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
+    /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl|waehrung`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }
 
@@ -128,10 +130,11 @@ enum ShotDemo {
 
     /// Stehleuchte, Kopfhörer, Laufschuhe, Siebträgermaschine: in dieser Reihenfolge fehlt immer mehr bis zum Wunschpreis.
     private static func alltag(_ now: Date) -> [Watch] {
-        let lampPrice = hit ? 70.1 : 72.0
-        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36, 19, 32, now))
+        let lampPrice = hit ? 70.1 : steigt ? 79.0 : 72.0
+        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: steigt ? 74 : 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36, 19, 32, now))
+        let hoeher = [28: 77.0, 17: 85.0, 9: 82.0, 2: 79.0]
         for (d, h, m, p) in [(28, 8, 20, 85.0), (17, 8, 2, 82.0), (9, 7, 55, 77.0), (2, 8, 10, 72.0)] {
-            lamp.add(price: p, source: .web, at: day(d, h, m, now))
+            lamp.add(price: steigt ? hoeher[d] ?? p : p, source: .web, at: day(d, h, m, now))
         }
         // Der Treffer kommt heute dazu, die Messung davor bleibt stehen.
         if hit { lamp.add(price: lampPrice, source: .web, at: now) }
@@ -173,7 +176,7 @@ enum ShotDemo {
 
     private static func kaeufe(_ now: Date) -> [Watch] {
         var out: [Watch] = []
-        if ["", "spaet", "mehrere"].contains(bought) {
+        if ["", "spaet", "mehrere", "waehrung"].contains(bought) {
             // Früh: gestern billiger geworden. Spät: schon am Tag nach dem Kauf, die Frist ist fast um.
             let late = !bought.isEmpty
             let vacuum = Watch(title: T("demo.w5"), shop: "shop-a.example", price: 399, source: .manual, now: day(20, 9, 14, now))
@@ -191,6 +194,15 @@ enum ShotDemo {
             if vorbei { jacket.add(price: 119, source: .web, at: day(9, 8, 10, now)) }
             verbinde(jacket, [link("shop-d.example", vorbei ? 119 : 129, now)], now)
             out.append(jacket)
+        }
+        if bought == "waehrung" {
+            let schuhe = Watch.purchase(title: T("demo.w3"), shop: "", link: "shop-d.example/p/1", paid: 119.95, currency: "EUR", date: day(2, 17, 20, now),
+                                        days: PriceRules.defaultDeadlineDays)
+            schuhe.links[0].currency = "CHF"
+            schuhe.links[0].price = 109
+            schuhe.links[0].checkedAt = geprueft(now)
+            schuhe.lastCheck = geprueft(now)
+            out.append(schuhe)
         }
         if bought == "ohnelink" {
             out.append(Watch.purchase(title: T("demo.w3"), shop: T("demo.store"), link: "", paid: 119.95, currency: "EUR", date: day(2, 17, 20, now),

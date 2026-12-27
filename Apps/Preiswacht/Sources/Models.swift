@@ -258,6 +258,16 @@ final class Watch {
         return T(PriceRules.normalizedURL(text) == nil ? "add.link.missing" : "shops.known")
     }
 
+    /// Versand von Hand; leer löscht ihn. Zurück kommt, was dagegen spricht: Dann bleibt der bisherige.
+    func nimmVersand(_ text: String) -> String? {
+        let betrag = PriceRules.shippingValue(text)
+        guard betrag != nil || text.trimmingCharacters(in: .whitespaces).isEmpty else { return T("target.unreadable") }
+        shipping = betrag
+        shippingFromShop = false
+        notifiedPrice = nil
+        return nil
+    }
+
     /// Ein leerer Name geht nur, wenn dafür der Shop dasteht.
     func kannHeissen(_ text: String) -> Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty || !displayShop.isEmpty }
 

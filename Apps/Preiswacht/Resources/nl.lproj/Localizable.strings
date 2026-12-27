@@ -33,15 +33,15 @@
 "detail.manual" = "Prijs invullen";
 "detail.open" = "Openen in winkel";
 "detail.target" = "Uw prijs";
-"manual.hint" = "Klopt een gelezen prijs niet? Vul de juiste in en verwijder de verkeerde meting.";
+"manual.hint" = "Verkeerd gelezen? Vul de juiste prijs in en verwijder de foute.";
 "me.datasheet" = "Gegevensblad";
 "me.saved" = "Bespaard";
 "me.settings" = "Instellingen";
-"paywall.b.unlimited" = "Prijzen in de lijst";
+"paywall.b.unlimited" = "Onbeperkt prijzen in plaats van %d";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Ook bericht als de app dicht is. Wanneer er wordt gecontroleerd, bepaalt iOS.";
 "q.finish" = "Aan de slag";
-"q.welcome.title" = "Uw prijs, bewaakt.";
+"q.welcome.title" = "Bericht als uw prijs er is.";
 "settings.alarms" = "Prijsmeldingen";
 "settings.appearance" = "Weergave";
 "settings.appearance.dark" = "Donker";
@@ -73,7 +73,6 @@
 "me.sheet.out" = "foto om te lezen met taal, land en willekeurige code; ophalen van uw winkelpagina’s";
 "me.sheet.never" = "account, reclame, tracking";
 "add.shipping" = "Verzending";
-"add.shipping.placeholder" = "0 = gratis";
 "detail.freeShipping" = "Gratis verzending";
 "chart.range.1m" = "1 maand";
 "chart.range.3m" = "3 maanden";
@@ -96,7 +95,7 @@
 "add.camera.again" = "Nieuwe foto";
 "add.fromPrice" = "De pagina toont alleen een vanaf-prijs voor meerdere uitvoeringen. Vul de prijs van uw uitvoering in.";
 "bought.add" = "Aankoop toevoegen";
-"paywall.b.photos" = "Foto's uitlezen";
+"paywall.b.photos" = "Onbeperkt foto’s in plaats van %d in totaal";
 "shops.add" = "Nog een winkel toevoegen";
 "shops.remove" = "Winkel verwijderen";
 "shops.shipping.unknown" = "niet opgegeven";
@@ -114,7 +113,7 @@
 "bought.claimable" = "%@ terugvragen";
 "bought.lastDay" = "Vandaag is de laatste dag";
 "bought.left.one" = "Nog 1 dag retour";
-"q.welcome.line" = "Voeg een foto of winkellink toe. Met een link controleert LimitBell de prijs zodra u de app opent, met Plus ook op de achtergrond.";
+"q.welcome.line" = "Plak een link, kies uw prijs. LimitBell controleert bij openen, met Plus ook op de achtergrond.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "%d dagen gratis proberen";
@@ -125,10 +124,8 @@
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
-"pay.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
-"pay.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd en kan op elk moment in Instellingen worden opgezegd.";
-"pay.reminder" = "We herinneren u op dag %d met een melding voordat de gratis proefperiode afloopt.";
-"pay.reminder.ask" = "Als u meldingen toestaat, herinneren we u op dag %d voordat de gratis proefperiode afloopt.";
+"pay.reminder" = "We herinneren u op dag %d met een melding, vóór de eerste afschrijving.";
+"pay.reminder.ask" = "Staan meldingen aan, dan herinneren we u op dag %d, vóór de eerste afschrijving.";
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer uw internetverbinding.";
 "pay.retry" = "Opnieuw proberen";
 "pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
@@ -139,12 +136,11 @@
 "pay.restore.none.message" = "Met dit Apple-ID is er op dit moment geen actief abonnement voor deze app.";
 "pay.close" = "Sluiten";
 "pay.back" = "Terug";
-"pay.col.free" = "Gratis";
 "pay.restore" = "Herstellen";
 "pay.terms" = "Voorwaarden";
 "pay.privacy" = "Privacy";
 "pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
+"pay.line" = "%1$@ per %2$@";
 "onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
@@ -182,8 +178,8 @@
 "empty.yours" = "Uw prijs";
 "add.photo.short" = "Prijskaartje of schermafbeelding";
 "add.library" = "Foto kiezen";
-"add.demo" = "Dit is een voorbeeld. Uw foto is niet uitgelezen.";
-"paywall.b.background" = "Controle op de achtergrond";
+"add.demo" = "Foto’s uitlezen is nu niet mogelijk. Er is niets verstuurd.";
+"paywall.b.background" = "Controle ook op de achtergrond";
 "pay.perMonthValue" = "komt neer op %@ per maand";
 "gap.until" = "nog %1$@ tot %2$@";
 "target.drag" = "Sleep uw prijs";
@@ -191,13 +187,11 @@
 "bought.claim.share" = "Deelt een kant-en-klare tekst. Of u geld terugkrijgt, beslist de winkel.";
 "bought.claim.copied" = "Kopieert een kant-en-klare tekst en opent de winkel. Of u geld terugkrijgt, beslist de winkel.";
 "bought.empty.title" = "Goedkoper na uw aankoop?";
-"bought.empty" = "Voeg een aankoop met winkellink toe. LimitBell controleert de prijs zodra u de app opent, met Plus ook op de achtergrond.";
+"bought.empty" = "Voeg een aankoop met winkellink toe. LimitBell controleert de prijs bij openen, met Plus ook op de achtergrond.";
 "detail.history" = "Prijsverloop";
 "detail.markDeleted" = "Meting verwijderd";
 "action.undo" = "Herstel";
 "shops.all" = "Alle %d winkels";
-"paywall.nolimit" = "onbeperkt";
-"paywall.always" = "Controle bij openen en geen reclame: altijd gratis.";
 "me.data" = "Uw gegevens";
 "ich.help" = "Privacy en hulp";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in LimitBell onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
@@ -217,9 +211,9 @@
 "check.noLink" = "Zonder link geen controle";
 "check.noLink.long" = "Zonder winkellink wordt de prijs niet gecontroleerd.";
 "shops.addLink" = "Winkellink toevoegen";
-"empty.linkOnly" = "Alleen met winkellink controleren we.";
+"empty.how" = "Plak een link, kies uw prijs, klaar.";
+"add.link.how" = "Tik in de winkel op Deel en kopieer de link.";
 "add.noLink" = "Zonder link geen controle.";
-"paywall.b.photos.sub" = "In totaal, niet per maand.";
 "detail.boughtAction" = "Ik heb het gekocht";
 "chart.since" = "Sinds %@";
 "chart.range.title" = "Periode";
@@ -265,7 +259,7 @@
 "detail.disclaimer.bought" = "Na de aankoop telt de prijs zonder verzending. Prijzen zonder garantie.";
 "empty.paid" = "Betaald";
 "empty.claim" = "Verschil terugvragen";
-"pay.renews" = "Wordt automatisch verlengd tot u opzegt.";
+"pay.renews" = "Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
 
 /* Runde 11 */
 "row.currency" = "Winkel met andere valuta";

@@ -767,4 +767,179 @@ final class PruefstandTests: XCTestCase {
         XCTAssertFalse(Bezahlseite.preiszeile(jahr, ab: Date(), gross: false).contains("\n"))
         XCTAssertLessThan(Typo.width(Bezahlseite.knopf(tage: 7, gross: true), Stil.knopf.most.size, .medium), 320 - 40 - 24)
     }
+
+    // MARK: Runde 14
+
+    /// W1: Solange keine Ausführung gewählt ist, verspricht die Zeile nirgends eine Prüfung, weder „beim Öffnen“ noch „im Hintergrund“.
+    func testNoCheckLineWithoutAVariant() async {
+        let w = wache(1)
+        await pruefe(w, [.ausfuehrungen], Zusteller())
+        for plus in [false, true] {
+            for hintergrund in [false, true] {
+                let zeile = Pruefstand.zeile([w], plus: plus, hintergrund: hintergrund, laeuft: false, now: Date())
+                XCTAssertEqual(zeile, Pruefstand(wann: T("add.unchecked.variants")))
+                let laeuft = Pruefstand.zeile([w], plus: plus, hintergrund: hintergrund, laeuft: true, now: Date())
+                XCTAssertEqual(laeuft.wann, T("detail.checking"))
+            }
+        }
+        // Eine andere wird geprüft, oder die Ausführung ist gewählt: wieder wie immer.
+        let gut = wache(1)
+        await pruefe(gut, [.lesbar], Zusteller())
+        XCTAssertEqual(Pruefstand.zeile([w, gut], plus: false, hintergrund: true, laeuft: false, now: Date()).wann, T("check.open"))
+        w.waehle("R", for: w.links[0].id)
+        XCTAssertEqual(Pruefstand.zeile([w], plus: false, hintergrund: true, laeuft: false, now: Date()).wann, T("check.open"))
+    }
+
+    /// W2: Wer den Vorschlag unverändert sichert, hat keinen eigenen Wunschpreis: Eine andere Ausführung bekommt ihren eigenen Vorschlag.
+    func testSavedSuggestionFollowsTheVariant() {
+        func form() -> Eingabe {
+            var f = Eingabe()
+            f.link = "a.example/p"
+            _ = f.beginne(seite)
+            let gross = PriceParser.Variant(key: "G", name: "256 GB", price: 349, currency: "EUR")
+            let klein = PriceParser.Variant(key: "K", name: "128 GB", price: 289, currency: "EUR")
+            f.geholt(.init(price: 289, currency: "EUR", variants: [gross, klein]))
+            f.waehle(gross)
+            return f
+        }
+        var f = form()
+        let vorschlag = PriceRules.suggestedTarget(349)
+        f.sichereWunsch(vorschlag)
+        XCTAssertFalse(f.targetEdited)
+        XCTAssertEqual(f.target, vorschlag.editable)
+        f.waehle(f.angebot[1])
+        XCTAssertEqual(f.target, PriceRules.suggestedTarget(289).editable)
+        XCTAssertLessThan(f.wache(.link).targetPrice ?? .infinity, 289, "nicht sofort erreicht")
+        // Ein eigener Betrag bleibt, auch knapp daneben; geleert gilt wieder der Vorschlag.
+        for eigen in [250, vorschlag - 1] {
+            f = form()
+            f.sichereWunsch(eigen)
+            XCTAssertTrue(f.targetEdited)
+            f.waehle(f.angebot[1])
+            XCTAssertEqual(f.target, eigen.editable)
+            f.sichereWunsch(nil)
+            XCTAssertFalse(f.targetEdited)
+            XCTAssertEqual(f.target, PriceRules.suggestedTarget(289).editable)
+        }
+        // Ohne Preis gibt es keinen Vorschlag, der eigene Betrag gilt trotzdem.
+        var leer = Eingabe()
+        leer.sichereWunsch(40)
+        XCTAssertEqual(leer.target, 40.0.editable)
+    }
+
+    /// W3: Rechnet der Shop anders, sagt es jeder Kauf, ob oben als Karte oder darunter als Zeile. Beide nehmen denselben Satz.
+    func testEveryPurchaseNamesTheForeignCurrency() async {
+        for s in Seite.allCases {
+            let w = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
+            await pruefe(w, [s], preis: 100, Zusteller())
+            let satz = T("status.currency", "CHF")
+            XCTAssertEqual(Claim.waehrung(w), s == .fremd ? satz : nil, s.rawValue)
+            XCTAssertEqual(Claim.spoken(w, now: Date()).contains(satz), s == .fremd, s.rawValue)
+        }
+    }
+
+    /// W4: Ohne Auswertungsdienst wird aus einem eigenen Foto nie das Beispiel, und es zählt nicht als Gratis-Foto.
+    func testPhotoWithoutServiceIsNeverAnExample() async {
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult)
+        XCTAssertTrue(core.analysis.isDemo, "im Test ist keine Adresse eingebaut")
+        let vorher = core.gate.freeScansUsed
+        do {
+            let r = try await Auslesen.lies(Data([1]), core)
+            XCTFail("Beispiel als Ergebnis: \(r)")
+        } catch {
+            XCTAssertEqual((error as? LocalizedError)?.errorDescription, T("add.demo"))
+        }
+        XCTAssertEqual(core.gate.freeScansUsed, vorher)
+    }
+
+    /// W5: Ein unlesbarer Versand nennt den Grund und ändert nichts; 0 heißt frei, leer löscht.
+    func testUnreadableShippingIsExplained() {
+        let w = wache(1)
+        w.shipping = 4.9
+        w.shippingFromShop = true
+        for text in ["abc", ",", "."] {
+            XCTAssertEqual(w.nimmVersand(text), T("target.unreadable"), text)
+            XCTAssertEqual(w.shipping, 4.9, text)
+            XCTAssertTrue(w.shippingFromShop, text)
+        }
+        XCTAssertNil(w.nimmVersand("3,50"))
+        XCTAssertEqual(w.shipping, 3.5)
+        XCTAssertFalse(w.shippingFromShop)
+        XCTAssertNil(w.nimmVersand("0"))
+        XCTAssertEqual(w.shipping, 0)
+        XCTAssertNil(w.nimmVersand(" "))
+        XCTAssertNil(w.shipping)
+    }
+
+    /// E1: Die Beschriftung im großen Bild berührt keine Stufe und die gelbe Linie nicht und bleibt im Bild, egal wie der Preis lief.
+    func testStairLabelsNeverTouchTheStairs() {
+        let now = Date()
+        let verlaeufe: [[Double]] = [[93.9, 89.9, 86.9, 81.9, 76.9], [78.9, 81.9, 89.9, 86.9, 83.9], [80], [75.5], [120, 76, 76.5], [76, 120], [76, 140, 76],
+                                     [15990, 15244.9, 13619.5]]
+        for preise in verlaeufe {
+            let ziel: Double = preise[0] > 1000 ? 12499 : 75
+            var steps: [StairGeometry.Step] = []
+            for (i, preis) in preise.enumerated() {
+                let tage = Double(preise.count - i) * 4
+                steps.append(.init(date: now.addingTimeInterval(-tage * 86_400), price: preis))
+            }
+            for (breite, hoehe, zeile, anfang, wunsch) in [(347, 190, 18, 120, 95), (329, 120, 18, 120, 95), (347, 134, 28, 200, 160)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
+                let lage = TreppenLage(steps, target: ziel, size: CGSize(width: breite, height: hoehe), now: now, zeile: zeile, anfangBreit: anfang, zielBreit: wunsch)
+                let was = "\(preise) \(breite)x\(hoehe)"
+                guard let linie = lage.linie, let zielY = lage.ziel else { return XCTFail(was) }
+                let oben = CGRect(x: 0, y: lage.anfang, width: anfang, height: zeile), unten = CGRect(x: 0, y: zielY, width: wunsch, height: zeile)
+                for r in [oben, unten] {
+                    XCTAssertGreaterThanOrEqual(r.minY, 0, was)
+                    XCTAssertLessThanOrEqual(r.maxY, hoehe, was)
+                    XCTAssertTrue(r.maxY + 3 <= linie || r.minY - 3 >= linie, was)
+                    for (a, b) in zip(lage.ecken, lage.ecken.dropFirst()) {
+                        let strich = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y)).insetBy(dx: -2, dy: -2)
+                        XCTAssertFalse(strich.intersects(r), was)
+                    }
+                }
+                XCTAssertFalse(oben.intersects(unten), was)
+            }
+        }
+        // Üblicher Fall: Der Wunschpreis steht über der Linie.
+        let ueblich = TreppenLage([.init(date: now.addingTimeInterval(-86_400), price: 93.9), .init(date: now, price: 76.9)], target: 75,
+                                  size: CGSize(width: 347, height: 190), now: now, zeile: 18, anfangBreit: 120, zielBreit: 95)
+        XCTAssertLessThan(ueblich.ziel ?? .infinity, ueblich.linie ?? 0)
+        XCTAssertEqual(ueblich.linie, 188)
+    }
+
+    /// E1: Beschriftet wird mit dem ersten Preis samt Versand, seinem Tag und dem Wunschpreis.
+    func testStairLabelsNameStartAndTarget() {
+        let tag = Date().addingTimeInterval(-36 * 86_400)
+        let w = Watch(title: "Leuchte", shop: "x", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: tag)
+        w.add(price: 72, source: .web)
+        XCTAssertEqual(w.anfangText, 93.9.money("EUR") + " · " + tag.tag)
+        XCTAssertEqual(w.zielText, T("empty.yours") + " " + 75.0.money("EUR"))
+        w.targetPrice = nil
+        XCTAssertNil(w.zielText)
+    }
+
+    /// E4: Hat sich der Preis seit dem Kauf nicht bewegt oder kennt ihn die App nicht, zeigt das Bild nur die Frist. Sonst die Treppe.
+    func testUnchangedPurchaseShowsOnlyTheDeadline() async {
+        func kauf() -> Watch {
+            Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date().addingTimeInterval(-86_400), days: 14)
+        }
+        for s in Seite.allCases {
+            let w = kauf()
+            XCTAssertTrue(Claim.nurFrist(w), "noch nicht geprüft")
+            await pruefe(w, [s], preis: 100, Zusteller())
+            XCTAssertTrue(Claim.nurFrist(w), s.rawValue)
+        }
+        for preis in [90.0, 110] {
+            let w = kauf()
+            await pruefe(w, [.lesbar], preis: preis, Zusteller())
+            XCTAssertFalse(Claim.nurFrist(w), "\(preis)")
+            // Zurück auf dem alten Preis: Es gab Bewegung, also bleibt die Treppe.
+            w.add(price: 100, source: .web, at: Date().addingTimeInterval(60))
+            XCTAssertFalse(Claim.nurFrist(w), "\(preis), wieder 100")
+        }
+        // Die Leiste liegt oben im niedrigen Bild, darunter ist Platz für die zwei Zeilen mit den Tagen.
+        let m = BoughtLayout(width: 353, height: BoughtLayout.nurFrist, share: 0.9, expired: true)
+        XCTAssertEqual(m.axis, 10)
+        XCTAssertEqual(m.axisEnd, 346)
+    }
 }

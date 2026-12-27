@@ -136,6 +136,15 @@ struct Eingabe: Equatable {
         targetEdited = !text.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    /// Aus dem Blatt „Wunschpreis“ oder an der Goldlinie gesichert. Wer den Vorschlag so lässt, hat keinen eigenen Preis: Er folgt weiter dem
+    /// Preis, auch bei einer anderen Ausführung.
+    mutating func sichereWunsch(_ neu: Double?) {
+        let vorschlag = totalToday.map(PriceRules.suggestedTarget)
+        if let neu, vorschlag.map({ abs($0 - neu) < 0.005 }) != true { return setzeWunsch(neu.editable) }
+        setzeWunsch("")
+        suggestTarget()
+    }
+
     /// Ein Bild aus der Mediathek. Lässt es sich nicht laden, etwa weil es nur in iCloud liegt, sagt es die Meldung.
     mutating func bild(_ daten: Data?) -> Data? {
         if daten == nil { sage(T("add.failed")) }

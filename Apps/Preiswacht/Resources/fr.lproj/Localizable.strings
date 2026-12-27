@@ -33,15 +33,15 @@
 "detail.manual" = "Saisir un prix";
 "detail.open" = "Ouvrir dans la boutique";
 "detail.target" = "Votre prix";
-"manual.hint" = "Un prix lu est faux ? Saisissez le bon et supprimez le relevé erroné.";
+"manual.hint" = "Prix mal lu ? Saisissez le bon, supprimez l’autre.";
 "me.datasheet" = "Fiche des données";
 "me.saved" = "Économisé";
 "me.settings" = "Réglages";
-"paywall.b.unlimited" = "Prix dans la liste";
+"paywall.b.unlimited" = "Prix illimités au lieu de %d";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Être prévenu même quand l’app est fermée. iOS décide quand vérifier.";
 "q.finish" = "C’est parti";
-"q.welcome.title" = "Votre prix, surveillé.";
+"q.welcome.title" = "Prévenu quand votre prix est là.";
 "settings.alarms" = "Notifications de prix";
 "settings.appearance" = "Apparence";
 "settings.appearance.dark" = "Sombre";
@@ -73,7 +73,6 @@
 "me.sheet.out" = "photo à lire avec langue, pays et identifiant aléatoire ; consultation de vos pages produit";
 "me.sheet.never" = "compte, publicité, pistage";
 "add.shipping" = "Livraison";
-"add.shipping.placeholder" = "0 = offerte";
 "detail.freeShipping" = "Livraison offerte";
 "chart.range.1m" = "1 mois";
 "chart.range.3m" = "3 mois";
@@ -96,7 +95,7 @@
 "add.camera.again" = "Nouvelle photo";
 "add.fromPrice" = "La page n’indique qu’un prix « à partir de » pour plusieurs modèles. Saisissez le prix du vôtre.";
 "bought.add" = "Ajouter un achat";
-"paywall.b.photos" = "Lecture de photos";
+"paywall.b.photos" = "Photos illimitées au lieu de %d au total";
 "shops.add" = "Ajouter une boutique";
 "shops.remove" = "Retirer la boutique";
 "shops.shipping.unknown" = "non indiqué";
@@ -114,7 +113,7 @@
 "bought.claimable" = "Récupérer %@";
 "bought.lastDay" = "Dernier jour aujourd’hui";
 "bought.left.one" = "Encore 1 jour pour le retour";
-"q.welcome.line" = "Une photo ou un lien suffit. Avec un lien, LimitBell vérifie le prix à l’ouverture de l’app, avec Plus aussi en arrière-plan.";
+"q.welcome.line" = "Collez un lien, fixez votre prix. LimitBell vérifie à l’ouverture, avec Plus aussi en arrière-plan.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Essayer gratuitement pendant %d jours";
@@ -125,10 +124,8 @@
 "pay.trial.note" = "Essai gratuit de %d jours";
 "pay.period.year" = "an";
 "pay.period.month" = "mois";
-"pay.fine.trial" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@ par %4$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
-"pay.fine.plain" = "%1$@ par %2$@. Renouvellement automatique, résiliable à tout moment dans les Réglages.";
-"pay.reminder" = "Nous vous rappellerons au jour %d par notification, avant la fin de l'essai gratuit.";
-"pay.reminder.ask" = "Si vous autorisez les notifications, nous vous rappellerons au jour %d, avant la fin de l'essai gratuit.";
+"pay.reminder" = "Nous vous le rappelons au jour %d par notification, avant le premier prélèvement.";
+"pay.reminder.ask" = "Si les notifications sont activées, nous vous le rappelons au jour %d, avant le premier prélèvement.";
 "pay.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "pay.retry" = "Réessayer";
 "pay.dev" = "Débloquer l'accès test (TestFlight uniquement)";
@@ -139,12 +136,11 @@
 "pay.restore.none.message" = "Avec cet identifiant Apple, il n'y a actuellement aucun abonnement actif pour cette app.";
 "pay.close" = "Fermer";
 "pay.back" = "Retour";
-"pay.col.free" = "Gratuit";
 "pay.restore" = "Restaurer";
 "pay.terms" = "Conditions";
 "pay.privacy" = "Confidentialité";
 "pay.line.trial" = "Premier prélèvement %1$@ : %2$@ par %3$@";
-"pay.line" = "%1$@ par %2$@, résiliable à tout moment";
+"pay.line" = "%1$@ par %2$@";
 "onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";
 "onb.price.none" = "Utilisation gratuite. Plus est facultatif.";
@@ -182,8 +178,8 @@
 "empty.yours" = "Votre prix";
 "add.photo.short" = "Étiquette de prix ou capture d’écran";
 "add.library" = "Choisir une photo";
-"add.demo" = "Ceci est un exemple. Votre photo n’a pas été lue.";
-"paywall.b.background" = "Vérification en arrière-plan";
+"add.demo" = "La lecture de photos n’est pas possible pour le moment. Rien n’a été envoyé.";
+"paywall.b.background" = "Vérification aussi en arrière-plan";
 "pay.perMonthValue" = "soit %@ par mois";
 "gap.until" = "encore %1$@ jusqu’à %2$@";
 "target.drag" = "Glissez votre prix";
@@ -191,13 +187,11 @@
 "bought.claim.share" = "Partage un texte prêt à l’emploi. La décision de rembourser revient au magasin.";
 "bought.claim.copied" = "Copie un texte prêt à l’emploi et ouvre la boutique. La décision de rembourser revient au magasin.";
 "bought.empty.title" = "Moins cher après l’achat ?";
-"bought.empty" = "Ajoutez un achat avec un lien. LimitBell vérifie le prix à l’ouverture de l’app, avec Plus aussi en arrière-plan.";
+"bought.empty" = "Ajoutez un achat avec un lien. LimitBell vérifie le prix à l’ouverture, avec Plus aussi en arrière-plan.";
 "detail.history" = "Historique des prix";
 "detail.markDeleted" = "Relevé supprimé";
 "action.undo" = "Annuler";
 "shops.all" = "Les %d boutiques";
-"paywall.nolimit" = "illimité";
-"paywall.always" = "Vérification à l’ouverture, sans publicité : toujours gratuit.";
 "me.data" = "Vos données";
 "ich.help" = "Confidentialité et aide";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans LimitBell, « Moi », « Gérer ou résilier l'abonnement ».";
@@ -217,9 +211,9 @@
 "check.noLink" = "Sans lien, pas de vérification";
 "check.noLink.long" = "Sans lien vers la boutique, le prix n’est pas vérifié.";
 "shops.addLink" = "Ajouter le lien boutique";
-"empty.linkOnly" = "Seuls les prix avec lien sont vérifiés.";
+"empty.how" = "Collez un lien, fixez votre prix, c’est tout.";
+"add.link.how" = "Dans la boutique, touchez Partager, puis copiez le lien.";
 "add.noLink" = "Sans lien, pas de vérification.";
-"paywall.b.photos.sub" = "Au total, pas par mois.";
 "detail.boughtAction" = "Je l’ai acheté";
 "chart.since" = "Depuis le %@";
 "chart.range.title" = "Période";
@@ -265,7 +259,7 @@
 "detail.disclaimer.bought" = "Après l’achat, seul compte le prix sans livraison. Prix sans garantie.";
 "empty.paid" = "Payé";
 "empty.claim" = "Récupérer la différence";
-"pay.renews" = "Renouvellement automatique jusqu’à résiliation.";
+"pay.renews" = "Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
 
 /* Runde 11 */
 "row.currency" = "Autre devise";

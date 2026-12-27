@@ -658,18 +658,19 @@ final class WirkungTests: XCTestCase {
     // P8: Bezahlseite sagt, was wirklich gilt.
     func testPaywallMatchesBehaviour() {
         let rows = AppRecipe.paywall.benefits
-        XCTAssertEqual(rows.first { $0.text == T("paywall.b.unlimited") }?.freeValue, "3")
-        // Die Gratis-Fotos gibt es einmal, der Zähler wird nie zurückgesetzt: Das steht in der Zeile.
-        XCTAssertEqual(rows.first { $0.text == T("paywall.b.photos") + "\n" + T("paywall.b.photos.sub") }?.freeValue, "\(AppRecipe.config.freeScans)")
-        // Die stärkste Leistung zuerst; dass iOS den Zeitpunkt bestimmt, steht im Satz unter dem Titel.
+        // Drei Zeilen, nur was Plus ändert; die stärkste Leistung zuerst.
+        XCTAssertEqual(rows.count, 3)
         XCTAssertEqual(rows.first?.text, T("paywall.b.background"))
+        XCTAssertNil(rows.first?.freeValue)
+        // Wie viel es gratis gibt, steht im Satz selbst und stimmt mit den Regeln überein.
+        XCTAssertEqual(rows.map(\.freeValue), [nil, "3", "5"])
+        XCTAssertEqual([PriceRules.freeWatches, AppRecipe.config.freeScans], [3, 5])
+        XCTAssertEqual(rows[1].text, T("paywall.b.unlimited", 3))
+        XCTAssertEqual(rows[2].text, T("paywall.b.photos", 5))
+        XCTAssertTrue(rows[1].text.contains("3") && rows[2].text.contains("5"))
+        // Dass iOS den Zeitpunkt bestimmt, steht im Satz unter dem Titel.
         XCTAssertEqual(AppRecipe.paywall.subheadline, T("paywall.sub"))
         XCTAssertTrue(T("paywall.sub").contains("iOS"))
-        XCTAssertNil(rows.first?.freeValue)
-        // Was immer gratis ist, steht als Satz unter der Tabelle; die Tabelle nennt nur, was Plus ändert.
-        XCTAssertEqual(rows.count, 3)
-        XCTAssertEqual(AppRecipe.paywall.freeNote, T("paywall.always"))
-        XCTAssertEqual(rows.filter { $0.premiumValue == T("paywall.nolimit") }.count, 2)
     }
 
     // O3: Der Betrag, den man zurückholen kann, liegt an jedem Tag ganz im Bild.
@@ -1371,6 +1372,10 @@ final class WirkungTests: XCTestCase {
             }
             for key in ["settings.alarms.plus"] { XCTAssertTrue(try XCTUnwrap(texte[key]).contains("Plus"), sprache) }
             XCTAssertTrue(try XCTUnwrap(texte["paywall.sub"]).contains("iOS"), sprache)
+            // Bezahlseite: Grenzen der Gratis-Fassung, Kündigungsfrist, Betrag und Zeitraum fehlen in keiner Sprache.
+            for key in ["paywall.b.unlimited", "paywall.b.photos"] { XCTAssertTrue(try XCTUnwrap(texte[key]).contains("%d"), "\(sprache) \(key)") }
+            XCTAssertTrue(try XCTUnwrap(texte["pay.renews"]).contains("24"), sprache)
+            for key in ["pay.line", "pay.line.trial"] { XCTAssertTrue(try XCTUnwrap(texte[key]).contains("%2$@"), "\(sprache) \(key)") }
             for (key, text) in texte { for a in alt { XCTAssertFalse(text.contains(a), "\(sprache) \(key): \(text)") } }
         }
     }
