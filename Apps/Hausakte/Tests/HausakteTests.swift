@@ -2637,6 +2637,9 @@ final class InterruptionTests: XCTestCase {
         try fm.createDirectory(at: root, withIntermediateDirectories: true)
         let images = Array(repeating: scanImage(["SEITE"]), count: 20)
         XCTAssertFalse(save(images, id: id, stopAfter: 7))
+        // „Ablegen“ mit dem Rest: erst der Vermerk, dann die PDF.
+        Intake(dir: inbox).acceptRest(id)
+        XCTAssertEqual(pending().first?.gap, ScanInbox.Gap(saved: 7, total: 20))
         try PDFMaker.pdf(from: Array(images.prefix(7))).write(to: store.pdfURL(id))
         let offered = try XCTUnwrap(Recovery.next(in: store, inbox: pending()))
         XCTAssertEqual(offered.source.pageCount, 7)

@@ -489,6 +489,7 @@ struct FilingView: View {
         // Frist selbst entfernt oder „Hat keine Frist“: später nicht danach fragen.
         if d.deadline == nil, touched.contains("deadline") { doc.noDeadline = true }
         let hadDeadline = d.deadline != nil
+        if gap != nil { intake.acceptRest(id) }
         let saved: Doc
         do {
             saved = try store.add(doc, pdf: d.pdf)

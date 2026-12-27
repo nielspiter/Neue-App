@@ -265,6 +265,8 @@ enum ScanInbox {
         let id: UUID
         let source: PageSource
         var gap: Gap?
+        /// Der Nutzer hat „Ablegen“ mit den geretteten Seiten gewählt (`acceptRest`).
+        var isAccepted = false
     }
 
     static var directory: URL {
@@ -276,6 +278,8 @@ enum ScanInbox {
     private static let partial = "teil"
     /// Steht im Ordnernamen statt der Gesamtzahl: Seiten aus einer früheren Fassung.
     private static let adopted = "alt"
+    /// Leere Datei neben den Seiten, siehe `acceptRest`.
+    private static let accepted = "rest"
 
     private static func folder(_ id: UUID, in dir: URL) -> URL { dir.appendingPathComponent(id.uuidString, isDirectory: true) }
     private static func partialFolder(_ id: UUID, _ mark: String, in dir: URL) -> URL {
@@ -355,7 +359,16 @@ enum ScanInbox {
             return nil
         }
         let gap = images.count == total ? nil : Gap(saved: images.count, total: total)
-        return Pending(id: id, source: .images(images), gap: gap)
+        return Pending(id: id, source: .images(images), gap: gap, isAccepted: all.contains(accepted))
+    }
+
+    /// Vermerkt vor dem Schreiben der PDF, dass sie nur aus den geretteten Seiten besteht. Endet die App vor dem Verzeichnis, ist nur so zu
+    /// wissen, dass ihr Seiten fehlen: An der PDF selbst ist es nicht zu sehen.
+    static func acceptRest(_ id: UUID, in dir: URL = directory) {
+        for name in names(in: dir) where name.hasPrefix(id.uuidString) {
+            let mark = dir.appendingPathComponent(name).appendingPathComponent(accepted)
+            FileManager.default.createFile(atPath: mark.path, contents: Data())
+        }
     }
 
     /// `nil`, wenn die Datei fehlt oder kaputt ist. Bei gesperrtem iPhone (Dateischutz) wirft es.
@@ -451,6 +464,9 @@ final class Intake {
         }
     }
 
+    /// Gleich wird mit fehlenden Seiten abgelegt.
+    func acceptRest(_ id: UUID) { ScanInbox.acceptRest(id, in: dir) }
+
     /// Es liegt in der Akte: Nach einem Absturz soll es nicht noch einmal zum Ablegen erscheinen, auch das nicht, das es ersetzt.
     func filed(_ id: UUID, store: DocStore) {
         dropOld(of: id, store: store)
@@ -485,14 +501,15 @@ final class Intake {
 /// Was nach einem Abbruch wieder zum Ablegen erscheint.
 @MainActor
 enum Recovery {
-    /// Zuerst eine fertige PDF ohne Eintrag in der Akte, dann gesicherte Seiten. Beide können dasselbe Papier sein (gleiche Kennung). Hat die PDF
-    /// nur so viele Seiten wie der gerettete Rest, fehlen auch ihr welche. Ohne eine einzige Seite (`pageCount == 0`) bleibt nur der Hinweis.
+    /// Zuerst eine fertige PDF ohne Eintrag in der Akte, dann gesicherte Seiten. Beide können dasselbe Papier sein (gleiche Kennung). Die PDF
+    /// gilt als vollständig, außer der Nutzer hat sie aus dem geretteten Rest abgelegt (`ScanInbox.acceptRest`). Ohne eine
+    /// einzige Seite (`pageCount == 0`) bleibt nur der Hinweis.
     static func next(in store: DocStore, inbox: [ScanInbox.Pending]) -> ScannedPages? {
         guard !store.isUnreadable else { return nil }
         for id in store.orphans {
             if let data = try? Data(contentsOf: store.pdfURL(id)), PDFMaker.pageCount(data) > 0 {
-                let gap = inbox.first { $0.id == id }?.gap
-                return ScannedPages(id: id, source: .pdf(data), gap: gap?.saved == PDFMaker.pageCount(data) ? gap : nil)
+                let rest = inbox.first { $0.id == id && $0.isAccepted && $0.gap?.saved == PDFMaker.pageCount(data) }
+                return ScannedPages(id: id, source: .pdf(data), gap: rest?.gap)
             }
         }
         let filed = Set(store.docs.map(\.id))
