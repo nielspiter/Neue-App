@@ -767,3 +767,56 @@ Leicht 9 (9/8/9), menschlich 9, eigenständig 9, **Klarheit 8, Handwerk 8** (je 
 - E7 (A-D6, C-D6), Bild 02: „Weiter“ als großer Knopf unten wie auf 01 und 03.
 
 **Nicht gebaut (je nur ein Prüfer):** Rückmeldung nach dem Urteil unter die Treppe (B-D3), Werkzeugleiste auf drei Punkte kürzen (B-D1), Bezahlseite kürzen (C-D5). Aus den Noten nur ansehen: p21 (Wert zu „Auftritt“ vom Knopf verdeckt), 23b (leere Fläche).
+
+# Notenpult – Lauf 9, 27.12., Funktion
+Programmstand `62ba6d1bd` gegen `01e8b58aa` (Lauf 8) · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Alle Änderungen, die Tests und das CI-Protokoll gelesen; `Models.swift`, `NoteRows.swift`, `SheetStaves.swift` und `PrintMap.swift` mit dem echten Quelltext unter Linux laufen lassen. Nichts am iPhone bedient, nichts gehört. Ohne Design-Noten.
+
+**Urteil: NICHT BESTANDEN. K1–K4 sind behoben, aber E2 bringt einen mittleren Fehler (N1: abgerissene Schlüsselspitze ab Takt 100).** Dazu 3 kleine Punkte. Nichts Schweres, keine Funktion verloren. Auflage bleibt: KI-Dienst mit dem Feld `bar_flow` vor oder mit der App veröffentlichen, vorher etwa 20 echte Blätter.
+
+## Punkte aus Lauf 8
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K1 umschließender Abschnitt | **bestanden**, Rest siehe N2 | Das Ende gilt nur, wenn es geändert wurde (`Models.swift:500-505`), „+“ kürzt nicht mehr (V`PieceEditor.swift:226-227`). Eigener Versuch auf dem Weg der App: 30.000 Stücke mit zufälligen Überschneidungen, bis zu je vier Mal umbenennen und verbinden: nie ein Abschnitt durch Umbenennen verändert, nie ein Takt verloren. `testOverlappingSectionsKeepTheirBars` geht jetzt diesen Weg |
+| K2 Ausschnitt des zweiten geht verloren | **bestanden** | `Models.swift:210-219`; `testJoiningKeepsTheOnlyArea`, auch nach Sichern und Laden. Falsch läuft nichts mit (Folge: N4) |
+| K3 „Früher gegen heute“ | **bestanden** | Takte stehen an der Aufnahme (`Models.swift:747`, `PieceStore.swift:224-236`), verglichen werden nur gleiche (V`TakesView.swift:67-77`), abweichende stehen in der Zeile. Alte Aufnahmen bekommen sie beim Laden. `testOnlyTheSameBarsAreCompared`, `testOlderTakesLearnTheirBars` |
+| K4 Foto bleibt liegen | **bestanden** | `PagePhotos.swift:52-60`; gelöscht wird erst, wenn die neue Seite gespeichert ist. `testNothingStaysBehindOfAMissingPage` |
+
+## Neue Mängel
+- **N1 (mittel, neu durch E2): Dreistellige Taktzahlen reißen die Spitze des Notenschlüssels ab.** Die Taktzahl wird ausgeschnitten und über den Zeilenanfang gerückt. Reicht sie waagrecht bis über den Schlüssel, zählt dessen Spitze zur Zahl, obwohl Weiß dazwischen liegt: `reach` nimmt die erste und die letzte dunkle Bildzeile und übergeht die Lücke (`PrintMap.swift`, `number`, innere Funktion `reach`). Die Spitze steht dann rund 18 pt weiter rechts über der ersten Note und sieht aus wie ein Akzent (^), der Schlüssel hat keinen Kopf.
+  · Ablauf: Stück mit Takt 100 oder höher, Zahl mittig über dem Zeilenanfang wie im Beispielblatt, Abschnitt dort üben. Nachgestellt mit dem Beispielblatt und 101, 105 … statt 5, 9 …: bei Ziffern von rund 1,5 Linienabständen Höhe 6 von 7 Zeilen, etwas größer 7 von 7, kleiner keine. Zweistellige mittige Zahlen sind heil, ebenso Zahlen, die links vor der Zeile enden. Beginnt die Zahl knapp vor der Zeile, reißt es auch bei zweistelligen, aber nur um etwa 2 pt. In Lauf 8 blieb die Zahl, wo sie war.
+  · Lösung: in `reach` nur den zusammenhängenden Streifen ab der ersten dunklen Bildzeile nehmen und an der ersten leeren enden. Probe unter Linux: mittige Zahlen reißen dann in keiner Größe mehr. Berühren sich Zahl und Schlüssel (zwei von 54 Mischungen, je eine Zeile), besser nichts verschieben (`nil`).
+  · Test: Beispielblatt mit 101, 105 … in zwei Größen zeichnen; `number.bottom` liegt über der Schlüsselspitze, und in der Höhe ist der Kasten nicht mehr als eine Ziffer hoch. Die jetzigen Tests kennen nur ein- und zweistellige Zahlen.
+- **N2 (klein, Rest von K1, nicht neu): „−“ am umschließenden Abschnitt springt.** 1–8 und 5–6: ein Tipp auf „−“ macht aus 8 gleich 5 (V`PieceEditor.swift:225-228`), nach „Sichern“ steht 1–5 und 6; Takt 7 und 8 gehören zu keinem Abschnitt. Nur möglich, wenn der KI-Dienst solche Abschnitte liefert.
+  · Lösung: Überschneidungen schon in `Piece.from` auflösen. · Test: Auswertung mit 1–8, 5–6, 9–16; danach liegt jeder Takt in genau einem Abschnitt.
+- **N3 (klein, neu durch E1): Quer fehlt manchmal der Hinweis „Ohne Metronom“.** Der Schalter steht nur hochkant und bleibt an. Sind die Noten nicht sicher erkannt, steht quer nur dieser Satz (V`PracticeView.swift:518-520`); „Start“ bleibt dann stumm, ohne dass es jemand sagt.
+  · Lösung: bei ausgeschaltetem Klick beides zeigen oder den Schalter auch in die Querleiste. · Test: Text der Leiste als reine Funktion; aus + nicht erkannt nennt beides.
+- **N4 (klein, Folge von K2): Unvollständige Noten ohne Hinweis.** 5–8 ohne Markierung mit 9–16 verbunden: Unter „Takte 5–16“ stehen nur die Noten von 9–16. Dasselbe gibt es schon länger nach dem Verschieben eines Endes.
+  · Lösung: bei `showsItsBars == false` und bekannten Takten „Zu sehen: Takte 9–16“ mit „Takte markieren“. · Test: der Satz erscheint genau dann.
+
+## Änderungen E1–E7
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| E1 Üben | bestanden, außer N3 | „Start“ beachtet den Schalter hochkant und quer (V`PracticeView.swift:76`, `:1038`), Stopp, Frage und Vorlesen wie vorher. Aufnahme unabhängig davon. Bei großer Schrift bleibt „Ohne Metronom“ als Knopf (`:568`), beim ganzen Stück gab es ihn schon vorher nicht. Mikrofon-Hinweis samt Weg in die Einstellungen steht jetzt anstelle der Treppe (`:348-350`). Kein eigener Test für den Schalter |
+| E2 Notenzeilen | **nicht bestanden** (N1) | Sonst in Ordnung: 80.000 zufällige Aufteilungen bei vier Breiten: linke Kante und Größe immer gleich, nichts über dem Rand, kein Takt fehlt, jeder auf seiner Seite. Strich unter dem Takt rückt mit ein (V`NoteRowsView.swift`, `mark`) |
+| E3 Hauptknopf am Stück | bestanden | Gleiche Wahl wie auf dem Pult, bei „alles sauber“ das ganze Stück (V`PiecesView.swift:189-200`); Klammern und Zeilen führen weiter zu jedem Abschnitt |
+| E4 nie halbe Zeile | bestanden | Ende in weißer Lücke oder weiches Ausblenden (V`SheetViews.swift`, `end`, `isFading`); `testRollNeverCutsALineInHalf` |
+| E5 Löschen | bestanden | Gelöscht wird erst nach „Alles löschen“; Abbrechen und Wegwischen lassen alles stehen (V`ProfileScreen.swift:46-52`). `DataEraser` unverändert, alles Bleibende steht da. Kein Test für das Blatt selbst |
+| E6 Foto am Stück | bestanden | V`PiecesView.swift:48-67`; darüber und darunter öffnet ein Tipp das Stück |
+| E7 Weiter unten | bestanden | V`Einstieg.swift:59-69`; ohne Wahl „Überspringen“ |
+
+## Schwerpunkte
+| Bereich | Ergebnis | Beleg |
+|---|---|---|
+| Mikrofon, Tonerkennung, Takt, Metronom | unverändert, bestanden | Kein Quelltext geändert; nur der Weg zu „Start“ (E1) |
+| Fahrplan und Wochenrechnung | unverändert, bestanden | Kein Quelltext geändert |
+| Speichern und Wiederöffnen | bestanden | Einziges neues Feld ist freiwillig (`bars`). 40.000 Stücke mit 1,2 Mio. zufälligen Schritten samt Sichern und Laden: kein Absturz, nie falsche Takte |
+| Blatt fotografieren, auswerten, Fehlerfälle | unverändert, bestanden | `NotesScanFlow.swift`, `Packages` und `proxy` sind gleich; Proxy 97 von 97 |
+| 8 Sprachen | bestanden | „Übersetzungen OK“ selbst laufen lassen. Alle Sprachen haben dieselben 5 neuen Texte und den gekürzten Löschtext; der entfernte Text wird nirgends mehr gebraucht |
+| Tests abgeschwächt? | nein | Alle 200 alten Namen da, 7 neu. Zwei alte Stellen geändert: Rand von 12 auf 16 und Taktzahl statt Überhang, beide so streng wie vorher |
+
+## Tests und Läufe
+CI 52135190809 selbst gelesen: grün, **207 Tests, 0 Fehler**, Proxy 97 von 97; „Kern-Tests“ übersprungen, Kern unverändert. Das Protokoll zeigt nur die letzten Tests einzeln, die 7 neuen nicht; die Summe stimmt mit 200 alten und 7 neuen im Quelltext überein. Geprüft wurde `18f6bf437`: App-Ordner `22bd8b002`, Packages `c7631cc2e` und proxy `f13e881f5` sind gleich `62ba6d1bd`; anders sind nur Bau- und Fotoskripte und die Liste der aktiven Apps.
+
+**Wartet auf Fotos (Lauf 52135385724):** Üben mit Schalter an und aus (15, 23c) und auf dem kleinen iPhone, ob „Schläge/Min.“ neben den Schalter passt; Taktzahl über dem Zeilenanfang, auch dunkel (17, 25b, p35); nicht erkannte Noten (31d, p22c, p36b); Stück mit Knopf (50); Liste ohne Foto (49, p48); Löschblatt, auch bei großer Schrift (64); Einrichtung (02, p20, p32); längste Sprachen.
+**Auf keinem Foto zu sehen:** N1 (das Beispiel hat 32 Takte), N3, Blätter mit Klammer am Zeilenanfang, Mikrofon-Hinweis anstelle der Treppe.
+**Nur am iPhone:** Ton, Mikrofon, Bluetooth, VoiceOver am Schalter, Rollen mit weichem Rand, Wegwischen des Löschblatts.
