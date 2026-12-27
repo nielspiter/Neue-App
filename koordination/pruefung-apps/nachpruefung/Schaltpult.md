@@ -1276,3 +1276,46 @@ Kein Mangel, der eine Note unter 9 trägt. Die Aufgaben sind Feinschliff, keine 
    Abnahme: 20 und 22c übereinandergelegt, Plus und Minus deckungsgleich.
 
 Mehr Aufgaben sind nicht nötig; am Pult selbst (01, 20) nichts umbauen.
+
+
+# Schaltpult (Zapuno) – Lauf 14, 27.12., Funktion
+**Urteil: BESTANDEN. Kein schwerer, kein mittlerer Punkt offen. 3 kleine (Y1–Y3).** X2 ist behoben, X1 im gemeldeten Ablauf behoben, mit einem seltenen Rest (Y2) und einer Nebenwirkung (Y1).
+
+**Stand:** ca524f3bb (lokal; der App-Zweig auf GitHub stand bei der Prüfung noch davor). Verglichen mit fde0d8a85: Kern, Proxy, `project.yml`, `Recipe.swift` unverändert. Geprüft am Quelltext, dazu ein Nachbau des Senderwechsels in Python (0,1 bis 3 s Verzögerung). Nichts lief auf einem Gerät. Pfade ab `Apps/Schaltpult/`.
+**Lauf 52100202373 selbst gelesen:** grün, geprüfter Commit e9f004533, 226 Tests, 0 Fehler, 1 übersprungen. `Apps/Schaltpult` hat dort dieselbe Git-Kennung wie ca524f3bb (783c94afa). Abweichend sind nur vier Dateien für die Abläufe (Mac-Art, Zeitgrenze, App-Liste, Tastatur-Hinweise bei Fotos). Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| X1 langsamer Fernseher, alter Sender unbekannt | bestanden | `Sources/TV/Store.swift:486`: ohne bekannten Vorgänger weder gezeigt noch gemerkt. Nachgerechnet mit 2 bis 3 s Verzögerung, Druck alle 5 s: vorher falsche Paare („ARD → ZDF“, es lief 3sat), jetzt keins. Test `testUnbekannterAlterSender` |
+| X1 alte Fernbedienung (ARD gemerkt, RTL läuft) | bestanden bis rund 2 s | Ein einzelner Name zählt erst nach der vierten Antwort. Test `testLangsamNachDerAltenFernbedienung`. Darüber: Y2 |
+| X2 unlesbares Schild | bestanden | `Sources/TV/Guide.swift:47-54` („Nicht erkannt“), `Sources/Views/LabelScanView.swift:73` (gezählt nur, wenn gelesen), `:418` (Satz „zählt nicht“). Tests `testUrteilNurWennGelesen`, `testUnlesbaresSchildKostetNichts`. Rest am Text: Y3 |
+| Größte Schrift auf 320 pt | nur gerechnet, wartet auf Fotos | `Runde14MasseTests` und angepasste Maß-Tests, 8 Sprachen, 8 Bildschirmgrößen |
+
+## Offen
+- **Y1 (klein, neu durch die Lösung zu X1) Bei schnellen Fernsehern bleiben die Sendernamen beim gewöhnlichen Zappen aus.** Beleg: `Sources/TV/Store.swift:486` und `:493-495`; gefragt wird sonst nur beim Öffnen und bei der Rückkehr (`probe`).
+  Ablauf (nachgerechnet): über 30 s fernsehen, der gemerkte Name ist verfallen. Dann alle 5 s „Sender vor“. Nennt der Fernseher den neuen Namen schon vor der ersten Nachfrage (unter etwa 0,5 s), hört die App in jeder Runde nur einen Namen. Das späte Nachsehen käme nach knapp 8 s, der nächste Druck bricht es ab. Es steht jedes Mal nur „Sender vor“; bis Lauf 13 kamen die Namen ab dem zweiten Druck. Dazu erscheint der Name bei bekanntem Vorgänger nach rund 2 s statt 1 s. Klein, weil nichts Falsches dasteht und das Umschalten geht.
+  Lösung: Ist beim Druck kein Name bekannt, den laufenden Sender einmal vor dem Senden fragen (höchstens 0,3 s warten, sonst ohne Namen senden). Alternativ den Namen auffrischen, solange das Pult offen ist, bevor die 30 s um sind.
+  Test: Name unbekannt, Fernseher antwortet sofort richtig, drei Drücke im Abstand von 5 s (Zeiten im Test verkürzt, `zapLate` länger als der Abstand): Beim dritten Druck stehen beide Namen da. Heute rot.
+- **Y2 (klein, Rest von X1) Über etwa 2 s Verzögerung sind zwei seltene falsche Namen übrig.** Beleg: `Sources/TV/Store.swift:486-487`.
+  a) ARD gemerkt, zweimal schnell gedrückt (es läuft 3sat), nach 4 s noch einmal. Bei 2,5 s Verzögerung hört die App in der schnellen Runde nur den Zwischensender und merkt ihn; der nächste Druck zeigt „ZDF → 3sat“, es läuft KiKA. b) ARD gemerkt, alte Fernbedienung auf RTL, Druck: „ARD → RTL“, es läuft SAT.1.
+  Lösung: a) beim schnellen Durchschalten nur merken, wenn in dieser Runde zwei verschiedene Namen zu hören waren, sonst dem späten Nachsehen überlassen. b) löst die Frage vor dem Senden aus Y1 mit, wenn sie immer gestellt wird.
+  Test: ARD bekannt, zwei schnelle Drücke, vier Antworten „ZDF“ ergibt `station == nil` bis zum späten Nachsehen.
+- **Y3 (klein, neu) „Nicht erkannt“ und darunter „Woran erkannt“.** Beleg: `Sources/Views/LabelScanView.swift`, `folds`: Die Zeile hängt nur daran, ob Gründe da sind, und der Dienst soll immer 1 bis 3 liefern (`proxy/src/recipes/schaltpult.ts`, „reasons: 1-3“).
+  Ablauf: unscharfes Schild, Sicherheit 0,2, ein Grund. Groß „Nicht erkannt“, darunter die Klappzeile „Woran erkannt“ mit einer Sicherheitsstufe. Auf dem neuen Foto 30n ist das nicht zu sehen, weil das Muster `Guide.LabelResult.blank` keine Gründe hat. Liest der Dienst Marke und Modell unter 0,35, sind sie jetzt nur noch in diesen Gründen zu ahnen.
+  Lösung: Bei `.unread` Zeile weglassen, oder ohne Sicherheitsstufe als „Was zu sehen war“. Dem Muster `blank` einen Grund geben, damit Foto und Test den echten Fall zeigen.
+  Test: Ergebnis mit Sicherheit 0,2 und einem Grund zeigt kein „Woran erkannt“.
+
+## Wurden Tests abgeschwächt? Nein
+- **`testUnlesbaresSchildKostetNichts`:** Rot in Lauf 52029872463 mit „0 is not greater than 0 – wirklich ausgewertet“: Der Dienst wurde nie gefragt. Das passt zur Erklärung des Bauers: Der Kern merkt sich Ergebnisse je Foto 14 Tage (`ResultCache.maxAge`), und ein Test davor nahm dasselbe Bild. ca524f3bb ändert nur diese Testdatei: je Test ein neues Foto. Alle Prüfungen blieben stehen, eine kam dazu (genau eine Anfrage; ein Lesefehler mit zweitem Versuch fiele auf). Zählte die App wieder wie in Lauf 13 (`found != "other"`), würde er rot: Das Muster ist ein „tv_label“, und gezählt wird sofort nach der Antwort.
+- **Übrige Tests zum Typenschild:** nehmen auch ein neues Foto, Prüfungen gleich. Weg ist nur der Schlüssel `label.example.sub`, dessen Text es nicht mehr gibt.
+- **218 → 226:** 8 neue. Zwei Maß-Tests sind umbenannt und auf den neuen Aufbau umgestellt (Preise, Geräteliste); sie prüfen mehr als vorher. Gelockert ist ein Wert: Preisfeld bei größter Schrift auf kleinem iPhone mindestens 76 statt 84 pt, weit über den nötigen 44.
+- `testNichtsErfinden` setzt das späte Nachsehen auf 0,2 s. Das folgt der neuen Regel, verdeckt aber Y1.
+- **Lücke im Protokoll:** Welcher Test übersprungen wurde, steht nicht darin (nur die letzten 120 Zeilen). Möglich sind drei: Schlüsselbund oder die beiden Foto-Tests, falls die Gratis-Fotos verbraucht wären. Letzteres ist unwahrscheinlich: frischer Simulator, und im roten Lauf lief `testUnlesbaresSchildKostetNichts` nachweislich. Bitte die übersprungenen Namen künftig ausgeben.
+
+## Verlorene Funktionen
+- Bezahlseite bei größter Schrift: Wiederherstellen, Bedingungen, Datenschutz, Preissatz und die Antwort des App Store sind alle noch da, nur umgestellt; der Knopf nennt Preis und beim Jahr den Zeitraum. Geräteliste: Haken, Menü, Hinzufügen, „Ich“ verdrahtet. Suche: beide Wege in die Einstellungen und „Nochmal suchen“ verdrahtet. Beispiel weiter als „Beispiel“ gekennzeichnet, ohne Urteil.
+- Plus und Minus: Platz für den Pegel bleibt genau bei den Marken frei, deren Anbindung eine Lautstärke meldet (LG, Sony, Philips, Beispiel).
+- Weg ist nur, was in Y1 steht. Gespeicherte Daten: kein neues Feld, nichts geändert.
+
+**Wartet auf Fotos (Lauf 52104230709):** größte Schrift auf 320 pt (Suche samt „Einstellungen öffnen“, Geräte, Tippen und Wischen, Bezahlseite), „Nicht erkannt“ (30n), Beispiel mit Modell als größtem Text (11, 31), Plus und Minus an und aus (20, 22c), Luft unter der unteren Reihe.
+**Nur am Gerät:** Verzögerung der Sendernamen, wovon Y1 und Y2 abhängen; Auswertung durch den echten Dienst; sonst unverändert wie Lauf 13.
