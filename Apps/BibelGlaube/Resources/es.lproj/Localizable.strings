@@ -351,6 +351,9 @@
 "plans.backlog" = "El plan termina %d días más tarde. Lo que has leído sigue dorado.";
 "plans.backlog1" = "El plan termina %d día más tarde. Lo que has leído sigue dorado.";
 "picker.which" = "¿Qué pasaje buscas?";
+"picker.unclear" = "No lo he entendido. Ejemplo: Salmos 23 o Juan 3:16-18";
+"note.resume" = "¿Continuar la nota empezada sobre %@?";
+"note.resumeYes" = "Continuar";
 "note.unsaved" = "¿Guardar los cambios de la nota?";
 "note.discard" = "Descartar los cambios";
 "plans.starter" = "¿Primera vez con la Biblia? Empieza aquí";

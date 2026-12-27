@@ -1102,6 +1102,101 @@ final class RefParserTests: XCTestCase {
         }
     }
 
+    /// Predigttexte sind meist Bereiche: Es geht zum ersten Vers, gleich wie der Bereich geschrieben ist.
+    func testVerseRangesOpenTheFirstVerse() {
+        inEveryLanguage { language in
+            let john = VerseRef(book: "JHN", chapter: 3, verse: 16)
+            let name = Bible.book("JHN")?.name ?? ""
+            let tails = ["-18", "–18", " - 18", "—18", "f", "ff", " f.", ".18", "-18.20", "a", "-17a", ", 19", "–17, 19", "–4,2", "s", "ss", "."]
+            for typed in tails.flatMap({ ["\(name) 3,16\($0)", "\(name) 3:16\($0)", "\(name) 3.16\($0)"] }) {
+                let hit = RefParser.existing(typed, translation: .standard)
+                XCTAssertEqual(hit?.chapter, ChapterRef(book: "JHN", chapter: 3), "\(language) \(typed)")
+                XCTAssertEqual(hit?.verse, 16, "\(language) \(typed)")
+            }
+            // Was die App beim Kopieren mehrerer Verse selbst schreibt.
+            let printed = Numbering.label([john, VerseRef(book: "JHN", chapter: 3, verse: 17), VerseRef(book: "JHN", chapter: 3, verse: 19)], in: .standard)
+            XCTAssertEqual(RefParser.existing(printed, translation: .standard)?.verse, 16, "\(language) \(printed)")
+            for (book, rest, verse) in [("MAT", "5,3-12", 3), ("1CO", "13,4-7", 4), ("PSA", "119,105f", 105)] {
+                let typed = "\(Bible.book(book)?.shortName ?? "") \(rest)"
+                XCTAssertEqual(RefParser.existing(typed, translation: .standard)?.chapter.book, book, "\(language) \(typed)")
+                XCTAssertEqual(RefParser.existing(typed, translation: .standard)?.verse, verse, "\(language) \(typed)")
+            }
+            XCTAssertEqual(RefParser.existing("\(name) 3-4", translation: .standard)?.chapter, ChapterRef(book: "JHN", chapter: 3), language)
+            XCTAssertNil(RefParser.existing("\(name) 3,99-100", translation: .standard), language)
+            XCTAssertNil(RefParser.existing("\(name) 3,16 xyz", translation: .standard), language)
+        }
+    }
+
+    /// Bücher mit nur einem Kapitel: Die Zahl ist der Vers.
+    func testSingleChapterBooks() {
+        inEveryLanguage { language in
+            for (book, verse) in [("OBA", 3), ("PHM", 6), ("2JN", 9), ("3JN", 4), ("JUD", 5)] {
+                let info = Bible.book(book)
+                for name in [info?.name ?? "", info?.shortName ?? ""] {
+                    for typed in ["\(name) \(verse)", "\(name) 1,\(verse)", "\(name) \(verse)-\(verse + 1)", "\(name) \(verse)f"] {
+                        let hit = RefParser.existing(typed, translation: .standard)
+                        XCTAssertEqual(hit?.chapter, ChapterRef(book: book, chapter: 1), "\(language) \(typed)")
+                        XCTAssertEqual(hit?.verse, verse, "\(language) \(typed)")
+                    }
+                }
+                XCTAssertNil(RefParser.existing("\(info?.name ?? "") 1", translation: .standard)?.verse, language)
+                XCTAssertNil(RefParser.existing("\(info?.name ?? "") 99", translation: .standard), language)
+            }
+        }
+    }
+
+    /// „Diese Stelle gibt es nicht“ nur, wenn das Buch erkannt ist; sonst „nicht verstanden“.
+    func testFailureTellsMissingFromUnclear() {
+        inEveryLanguage { language in
+            let name = Bible.book("JHN")?.name ?? ""
+            for typed in ["\(name) 3,99", "\(name) 3,99-100", "\(name) 22"] {
+                XCTAssertTrue(RefParser.options(typed, translation: .standard).isEmpty, "\(language) \(typed)")
+                XCTAssertEqual(RefParser.failure(typed), .missing, "\(language) \(typed)")
+            }
+            for typed in ["xyzxyz 1", "\(name) 3,16 xyz", "xyzxyz", "", "17"] {
+                XCTAssertTrue(RefParser.options(typed, translation: .standard).isEmpty, "\(language) \(typed)")
+                XCTAssertEqual(RefParser.failure(typed), .unclear, "\(language) \(typed)")
+            }
+        }
+    }
+
+    /// Kennt nur eine andere Sprache das Kürzel, fragt die App nach; ganze deutsche und englische Namen bleiben eindeutig.
+    func testForeignShortFormsAreAskedNotOpened() {
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for (language, typed, book) in [("es", "Hc 2", "ACT"), ("nl", "Js 40", "ISA"), ("fr", "John 3:16", "JHN"), ("pl", "Genesis 1", "GEN")] {
+            d.set(language, forKey: AppLang.key)
+            XCTAssertEqual(RefParser.existing(typed, translation: .standard)?.chapter.book, book, "\(language) \(typed)")
+        }
+        for (language, typed, book) in [("fr", "Sg 3", "SNG"), ("fr", "1 M 2", "GEN"), ("de", "Jn 2,1", "JHN")] {
+            d.set(language, forKey: AppLang.key)
+            XCTAssertNil(RefParser.existing(typed, translation: .standard), "\(language) \(typed)")
+            XCTAssertEqual(RefParser.options(typed, translation: .standard).map(\.chapter.book), [book], "\(language) \(typed)")
+        }
+    }
+
+    /// Lange Namen, Ordnungszahlen und Umlaute ohne Umlaut-Tasten.
+    func testLongNamesOrdinalsAndUmlauts() {
+        let expected: [(String, String, String)] = [
+            ("nl", "1 Korinthiërs 13", "1CO"), ("nl", "2 Korinthiers 5", "2CO"), ("nl", "Eerste Samuel 3", "1SA"),
+            ("nl", "Handelingen der Apostelen 2", "ACT"), ("en", "1st Corinthians 13", "1CO"), ("en", "First Samuel 3", "1SA"),
+            ("en", "2nd Kings 4", "2KI"), ("en", "Third John 4", "3JN"), ("en", "Acts of the Apostles 2", "ACT"),
+            ("fr", "1ère Corinthiens 13", "1CO"), ("fr", "2e Samuel 7", "2SA"), ("fr", "Actes des Apôtres 2", "ACT"),
+            ("es", "Hechos de los Apóstoles 2", "ACT"), ("es", "Primera Corintios 13", "1CO"), ("it", "Atti degli Apostoli 2", "ACT"),
+            ("it", "Prima Corinzi 13", "1CO"), ("pt", "Atos dos Apóstolos 2", "ACT"), ("pt", "Cânticos 2", "SNG"), ("pt", "1ª Coríntios 13", "1CO"),
+            ("de", "Sprueche 3", "PRO"), ("de", "Roemer 8", "ROM"), ("de", "1. Koenige 3", "1KI"), ("de", "1 Koen 3", "1KI"),
+            ("de", "Hebraeer 11", "HEB"), ("de", "Erster Johannes 4", "1JN"), ("pl", "Pierwszy Koryntian 13", "1CO"),
+        ]
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        for (language, typed, book) in expected {
+            d.set(language, forKey: AppLang.key)
+            XCTAssertEqual(RefParser.existing(typed, translation: .standard)?.chapter.book, book, "\(language) \(typed)")
+        }
+    }
+
     /// Wirklich mehrdeutig: Die App rät nicht, sondern bietet jede Stelle an, die es gibt.
     func testAmbiguousFormsOfferEveryBook() {
         let expected: [(String, String, [String])] = [
@@ -1212,6 +1307,7 @@ final class StorageTests: XCTestCase {
         let d = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { d.removePersistentDomain(forName: suite) }
         func ref(_ v: Int) -> VerseRef { VerseRef(book: "PSA", chapter: 51, verse: v) }
+        var dates = ""
         do {
             let c = try open()
             let clean = VerseMark(ref: ref(12)); clean.colorIndex = 1; clean.note = "Reines Herz"
@@ -1223,12 +1319,13 @@ final class StorageTests: XCTestCase {
             old.key = ""
             c.insert(old)
             try c.save()
+            dates = try c.fetch(FetchDescriptor<VerseMark>()).map { "\($0.ref.verse): \($0.updated.timeIntervalSince1970)" }.joined(separator: ", ")
             Upgrade.run(in: c, defaults: d, translation: .segond1910)
         }
         let c = try open()
         let marks = try c.fetch(FetchDescriptor<VerseMark>()).sorted { $0.ref < $1.ref }
         XCTAssertEqual(marks.map(\.ref), [ref(1), ref(10)])
-        XCTAssertEqual(marks.first?.note, "Überschrift\nGnade")
+        XCTAssertEqual(marks.first?.note, "Überschrift\nGnade", "Zeitpunkte vor der Umrechnung: \(dates)")
         XCTAssertEqual(marks.first?.colorIndex, 3)
         XCTAssertEqual(marks.first?.bookmarked, true)
         XCTAssertEqual(marks.last?.note, "Reines Herz")
@@ -1238,6 +1335,36 @@ final class StorageTests: XCTestCase {
                        DayKey.string(Date(timeIntervalSince1970: 1_797_000_000)))
         Upgrade.run(in: c, defaults: d, translation: .segond1910)
         XCTAssertEqual(try c.fetch(FetchDescriptor<VerseMark>()).map(\.ref).sorted(), [ref(1), ref(10)], "nur einmal umrechnen")
+    }
+
+    /// Zwei Notizen fallen auf einen Vers: Die Reihenfolge hängt nicht davon ab, wie der Speicher sie liefert. Älteres zuerst, bei
+    /// gleichem Zeitpunkt die frühere Stelle.
+    func testUpgradeJoinsNotesInFixedOrder() throws {
+        let early = Date(timeIntervalSince1970: 1_000), late = Date(timeIntervalSince1970: 2_000)
+        let cases: [(title: Date, first: Date, note: String)] = [
+            (early, early, "Überschrift\nGnade"), (early, late, "Überschrift\nGnade"), (late, early, "Gnade\nÜberschrift"),
+        ]
+        let c = try open()
+        for (dates, reversed) in cases.flatMap({ [($0, false), ($0, true)] }) {
+            for old in try c.fetch(FetchDescriptor<VerseMark>()) { c.delete(old) }
+            try c.save()
+            let title = VerseMark(ref: VerseRef(book: "PSA", chapter: 51, verse: 1)), first = VerseMark(ref: VerseRef(book: "PSA", chapter: 51, verse: 3))
+            // Erst einfügen, dann setzen: So steht der Zeitpunkt sicher im Speicher.
+            for mark in reversed ? [first, title] : [title, first] {
+                c.insert(mark)
+                try c.save()
+            }
+            title.note = "Überschrift"
+            title.updated = dates.title
+            first.note = "Gnade"
+            first.updated = dates.first
+            try c.save()
+            Upgrade.renumberMarks(in: c, translation: .segond1910)
+            try c.save()
+            let marks = try c.fetch(FetchDescriptor<VerseMark>())
+            XCTAssertEqual(marks.map(\.note), [dates.note], "\(dates) umgekehrt eingefügt: \(reversed)")
+            XCTAssertEqual(marks.first?.updated, max(dates.title, dates.first))
+        }
     }
 
     /// Neu installiert oder alles gelöscht: Danach gesetzte Markierungen werden beim nächsten Start nicht verschoben.
@@ -1407,6 +1534,50 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(NoteDraft.load(two, defaults: d), "anders")
         AppReset.deleteEverything(in: try open(), defaults: d)
         XCTAssertNil(NoteDraft.load(two, defaults: d))
+    }
+
+    /// Beendet iOS die App: Jedes Eingabefeld hat seinen Entwurf, und die App weiß beim nächsten Start, zu welchem Vers sie fragt.
+    func testEveryFieldKeepsItsDraft() throws {
+        let suite = "bibel.draft.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        let ref = VerseRef(book: "JHN", chapter: 3, verse: 16)
+        XCTAssertNil(NoteDraft.pending(defaults: d))
+        XCTAssertEqual(NoteDraft.text(ref, note: "Gesichert", defaults: d), "Gesichert")
+        XCTAssertEqual(NoteDraft.text(ref, note: nil, defaults: d), "")
+
+        // „Tag geschafft“: Der Gedanke kommt zur Notiz dazu und ersetzt sie nicht.
+        NoteDraft.keepThought("Gedanke", for: ref, defaults: d)
+        XCTAssertEqual(NoteDraft.pending(defaults: d), ref)
+        XCTAssertEqual(NoteDraft.text(ref, note: "Gesichert", defaults: d), "Gesichert\nGedanke")
+        XCTAssertEqual(NoteDraft.text(ref, note: nil, defaults: d), "Gedanke")
+
+        // Notiz im Leser: Der angefangene Text gilt, auch neben einem Gedanken.
+        NoteDraft.keep("Angefangen", for: ref, defaults: d)
+        XCTAssertEqual(NoteDraft.text(ref, note: "Gesichert", defaults: d), "Angefangen\nGedanke")
+        NoteDraft.keepThought(" ", for: ref, defaults: d)
+        XCTAssertEqual(NoteDraft.text(ref, note: "Gesichert", defaults: d), "Angefangen")
+        NoteDraft.keepThought("Gedanke", for: ref, defaults: d)
+        NoteDraft.forget(ref, defaults: d)
+        XCTAssertNil(NoteDraft.pending(defaults: d))
+
+        // Gebet: eigener Entwurf, fragt nicht nach einer Notiz.
+        NoteDraft.keepPrayer("Für Mama", defaults: d)
+        XCTAssertEqual(NoteDraft.prayer(defaults: d), "Für Mama")
+        XCTAssertNil(NoteDraft.pending(defaults: d))
+        NoteDraft.keepPrayer("", defaults: d)
+        XCTAssertEqual(NoteDraft.prayer(defaults: d), "")
+        XCTAssertNil(d.object(forKey: NoteDraft.key))
+    }
+
+    /// Auf Pause liest man selbst weiter: Ende gesehen und 15 Sekunden geöffnet zählt. Solange die Stimme läuft, nicht.
+    func testReadingOnWhilePausedCounts() {
+        let here = ChapterRef(book: "PSA", chapter: 23), other = ChapterRef(book: "PSA", chapter: 24)
+        XCTAssertTrue(ReaderView.isRead(here, endSeen: here, stayedIn: here, audio: .paused))
+        XCTAssertTrue(ReaderView.isRead(here, endSeen: here, stayedIn: here, audio: .idle))
+        XCTAssertFalse(ReaderView.isRead(here, endSeen: here, stayedIn: here, audio: .playing))
+        XCTAssertFalse(ReaderView.isRead(here, endSeen: nil, stayedIn: here, audio: .paused))
+        XCTAssertFalse(ReaderView.isRead(here, endSeen: here, stayedIn: other, audio: .paused))
     }
 
     /// Eine Notiz gehört zu genau einem Vers; bei mehreren gewählten gibt es sie nicht.

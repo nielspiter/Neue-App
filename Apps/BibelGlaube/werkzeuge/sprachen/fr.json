@@ -420,5 +420,8 @@
  "plans.starter": "Première fois avec la Bible ? Commence ici",
  "picker.which": "Quel passage cherches-tu ?",
  "note.unsaved": "Enregistrer les modifications de la note ?",
- "note.discard": "Abandonner les modifications"
+ "note.discard": "Abandonner les modifications",
+ "picker.unclear": "Je n’ai pas compris. Exemple : Psaumes 23 ou Jean 3:16-18",
+ "note.resume": "Continuer la note commencée sur %@ ?",
+ "note.resumeYes": "Continuer"
 }

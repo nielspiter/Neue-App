@@ -354,6 +354,9 @@ X = [
  ("plans.backlog1", "Der Plan endet %d Tag später. Gelesenes bleibt golden.", "The plan ends %d day later. What you have read stays gold."),
  # Mehrdeutige Kurzform, geänderte Notiz (27.12.2026)
  ("picker.which", "Welche Stelle meinst du?", "Which passage do you mean?"),
+ ("picker.unclear", "Das habe ich nicht verstanden. Beispiel: Psalm 23 oder Joh 3,16-18", "I didn’t understand that. Example: Psalm 23 or John 3:16-18"),
+ ("note.resume", "Angefangene Notiz zu %@ fortsetzen?", "Continue your unfinished note on %@?"),
+ ("note.resumeYes", "Fortsetzen", "Continue"),
  ("note.unsaved", "Änderungen an der Notiz sichern?", "Save the changes to this note?"),
  ("note.discard", "Änderungen verwerfen", "Discard changes"),
  ("plans.starter", "Neu in der Bibel? Fang hier an", "New to the Bible? Start here"),

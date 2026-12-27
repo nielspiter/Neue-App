@@ -420,5 +420,8 @@
  "plans.starter": "Pierwszy raz z Biblią? Zacznij tutaj",
  "picker.which": "O który fragment ci chodzi?",
  "note.unsaved": "Zapisać zmiany w notatce?",
- "note.discard": "Odrzuć zmiany"
+ "note.discard": "Odrzuć zmiany",
+ "picker.unclear": "Nie rozumiem tego wpisu. Przykład: Psalm 23 lub Jana 3,16-18",
+ "note.resume": "Dokończyć rozpoczętą notatkę: %@?",
+ "note.resumeYes": "Dokończ"
 }

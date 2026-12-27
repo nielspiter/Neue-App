@@ -128,7 +128,7 @@ enum BookAbbreviations {
         MRK Mark Mk Mrk Mr Mc
         LUK Luke Lk Luk
         JHN John Jn Jhn
-        ACT Acts Act Ac
+        ACT Acts Act Ac ActsoftheApostles*
         ROM Rom Ro Rm
         xCO xCor xCo
         GAL Gal Ga
@@ -187,7 +187,7 @@ enum BookAbbreviations {
         MRK Mc Mr Marc
         LUK Lc Luc
         JHN Jn Jean
-        ACT Ac Act
+        ACT Ac Act ActesdesApôtres*
         ROM Rm Ro Rom
         xCO xCo xCor
         GAL Ga Gal
@@ -246,7 +246,7 @@ enum BookAbbreviations {
         MRK Mc Mr Mar
         LUK Lc Luc
         JHN Jn
-        ACT Hch Hech
+        ACT Hch Hech Hc HechosdelosApóstoles*
         ROM Rm Ro Rom
         xCO xCor xCo
         GAL Gál Ga Gal
@@ -305,7 +305,7 @@ enum BookAbbreviations {
         MRK Mc Mr Mar
         LUK Lc Luc Lu
         JHN Gv Giov
-        ACT At Att
+        ACT At Att AttidegliApostoli*
         ROM Rm Rom Ro
         xCO xCor xCo
         GAL Gal Ga
@@ -342,7 +342,7 @@ enum BookAbbreviations {
         PSA Sl Sal
         PRO Pr Pv Prov
         ECC Ecl Ec Qo Coélet*
-        SNG Ct Cant Cantares*
+        SNG Ct Cant Cantares* Cânticos*
         ISA Is Isa
         JER Jr Jer
         LAM Lm Lam
@@ -364,7 +364,7 @@ enum BookAbbreviations {
         MRK Mc Mar
         LUK Lc Luc
         JHN Jo Joã
-        ACT At Act Actos*
+        ACT At Act Actos* AtosdosApóstolos*
         ROM Rm Rom Ro
         xCO xCor xCo
         GAL Gl Gál Gal
@@ -402,7 +402,7 @@ enum BookAbbreviations {
         PRO Spr
         ECC Pred Pr
         SNG Hoogl Hgl Hl Hooglied Hoogliedvan
-        ISA Jes
+        ISA Jes Js
         JER Jer Jr
         LAM Klaagl Klgl Klg Kl Klaag
         EZK Ez Ezech
@@ -423,9 +423,9 @@ enum BookAbbreviations {
         MRK Marc Mar Mc Mk
         LUK Luc Lc Lk Lukas*
         JHN Joh
-        ACT Hand Hnd Hd
+        ACT Hand Hnd Hd HandelingenderApostelen*
         ROM Rom Rm
-        xCO xKor xKo xK xKorinthe*
+        xCO xKor xKo xK xKorinthe* xKorinthiërs*
         GAL Gal
         EPH Ef Efez Efeze*
         PHP Fil Filp Filip Flp Phil Filippensen* Philippenzen*

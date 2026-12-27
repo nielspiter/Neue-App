@@ -351,6 +351,9 @@
 "plans.backlog" = "Het plan eindigt %d dagen later. Wat je hebt gelezen, blijft goud.";
 "plans.backlog1" = "Het plan eindigt %d dag later. Wat je hebt gelezen, blijft goud.";
 "picker.which" = "Welk gedeelte bedoel je?";
+"picker.unclear" = "Dat heb ik niet begrepen. Voorbeeld: Psalmen 23 of Johannes 3:16-18";
+"note.resume" = "Doorgaan met je begonnen notitie bij %@?";
+"note.resumeYes" = "Doorgaan";
 "note.unsaved" = "Wijzigingen in de notitie opslaan?";
 "note.discard" = "Wijzigingen niet opslaan";
 "plans.starter" = "Nieuw met de Bijbel? Begin hier";

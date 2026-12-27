@@ -16,8 +16,8 @@ struct BookPickerView: View {
     @State private var showsChapters = false
     @State private var book: String
     @State private var typed = ""
-    @State private var typedFailed = false
-    /// Mehrere Bücher können gemeint sein (italienisch „Gn“): alle zur Wahl statt eines geratenen.
+    @State private var typedFailure: RefParser.Failure?
+    /// Mehrere Bücher können gemeint sein (italienisch „Gn“), oder das Kürzel kommt aus einer anderen Sprache: zur Wahl statt geraten.
     @State private var typedChoices: [VerseRef] = []
     @State private var showSearch = false
 
@@ -49,18 +49,18 @@ struct BookPickerView: View {
                     .submitLabel(.go)
                     .onSubmit(goToTyped)
                     .onChange(of: typed) { _, _ in
-                        typedFailed = false
+                        typedFailure = nil
                         typedChoices = []
                     }
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 48)
             .background(Palette.card, in: Capsule())
-            .overlay { if typedFailed { Capsule().strokeBorder(Palette.accent, lineWidth: 1) } }
+            .overlay { if typedFailure != nil { Capsule().strokeBorder(Palette.accent, lineWidth: 1) } }
             .padding(.horizontal, 24)
             .padding(.top, 8)
-            if typedFailed {
-                Text(T("picker.notFound")).font(.footnote).foregroundStyle(Palette.muted)
+            if let typedFailure {
+                Text(T(typedFailure == .missing ? "picker.notFound" : "picker.unclear")).font(.footnote).foregroundStyle(Palette.muted)
                     .padding(.horizontal, 24).padding(.top, 4)
             }
 
@@ -260,12 +260,12 @@ struct BookPickerView: View {
 
     private func goToTyped() {
         let hits = RefParser.options(typed)
-        if hits.count > 1 {
-            typedChoices = hits.map { VerseRef(book: $0.chapter.book, chapter: $0.chapter.chapter, verse: $0.verse ?? 0) }
-        } else if let hit = hits.first {
+        if let hit = RefParser.only(hits) {
             pick(hit.chapter, verse: hit.verse)
+        } else if hits.isEmpty {
+            typedFailure = RefParser.failure(typed)
         } else {
-            typedFailed = true
+            typedChoices = hits.map { VerseRef(book: $0.chapter.book, chapter: $0.chapter.chapter, verse: $0.verse ?? 0) }
         }
     }
 

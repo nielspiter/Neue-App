@@ -31,10 +31,11 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Gebete liegen unter „Ich“.
 - Unterseiten: eigener Kopf (`subPage`), Wischen vom Rand bleibt über `SwipeBack` erhalten, im Leser über eine eigene Geste.
 - Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
-- Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört (ab Vers 1, ohne Sprung), im Plan abgehakt oder Vers markiert.
+- Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet (nicht, solange vorgelesen wird; auf Pause schon), ganz gehört (ab Vers 1, ohne Sprung), im Plan abgehakt oder Vers markiert.
 - Haken zurücknehmen löscht nur, was dieser Haken eingetragen hat (`ReadChapter.onlyTicked`, `ReadingLog.untick`): Frei Gelesenes, in einem anderen Plan Abgehaktes und Kapitel eines beendeten Plans bleiben. Nochmals gelesen erneuert das Datum.
-- Stelle eintippen: Kurzformen je Sprache in `BookAbbreviations` (die eigene Sprache zuerst, dann Deutsch/Englisch, dann die übrigen). Ist eine Form wirklich mehrdeutig (italienisch „Gn“: Jona oder Genesis), rät die App nicht, sondern bietet alle Stellen an, die es gibt.
-- Notiz: nur bei genau einem gewählten Vers. Geänderten Text verwirft das Kreuz nur nach Rückfrage; beendet iOS die App im Hintergrund, steht der Entwurf beim nächsten Öffnen der Notiz wieder da (`NoteDraft`).
+- Stelle eintippen: Kurzformen je Sprache in `BookAbbreviations` (die eigene Sprache zuerst, dann Deutsch/Englisch, dann die übrigen). Ist eine Form wirklich mehrdeutig (italienisch „Gn“: Jona oder Genesis), rät die App nicht, sondern bietet alle Stellen an, die es gibt; ebenso fragt sie nach, wenn das Kürzel nur in einer anderen Sprache üblich ist (ganze deutsche und englische Namen öffnen direkt).
+  Bereiche („Joh 3,16-18“, „3,16f“, „3,16.18“) führen zum ersten Vers, bei Büchern mit einem Kapitel ist die Zahl der Vers („Jud 5“). „Diese Stelle gibt es nicht“ steht nur, wenn das Buch erkannt ist, sonst „Das habe ich nicht verstanden“.
+- Notiz: nur bei genau einem gewählten Vers. Geänderten Text verwirft das Kreuz nur nach Rückfrage; jede Änderung wird als Entwurf gemerkt (`NoteDraft`). Beendet iOS die App, fragt sie beim nächsten Start „Angefangene Notiz zu … fortsetzen?“. Das gilt auch für den Gedanken auf „Tag geschafft“ (kommt zur Notiz dazu). Ein angefangenes Gebet steht wieder im Feld.
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
   Noch keine Zeile in `docs/VARIANTEN.md` (bitte beim Kern-Strang eintragen lassen).
 - Daten: nur auf dem iPhone (SwiftData). Kein Teilen über iCloud (Inhaber 13.12.). Teilen eines Verses nur über das Teilen-Menü von iOS.
@@ -43,7 +44,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 
 - Bibeltexte: `tools/bibel/erzeugen.py` schreibt sie aus den Quelldateien, `tools/bibel/pruefen.py` belegt jedes Zeichen (`LIZENZ.md`). Nie von Hand ändern.
 - Markierungen aus der alten Zählung (FR, ES, NL, PL, je ein Vers DE und IT) rechnet `Upgrade` beim ersten Start einmal um (`umrechnung.txt`); fallen zwei auf
-  einen Vers, werden Notizen aneinandergehängt. Vorsorge: Alle bisherigen Uploads zu TestFlight sind gescheitert, die alte Fassung lief auf keinem Gerät.
+  einen Vers, werden Notizen aneinandergehängt (ältere zuerst, bei gleichem Zeitpunkt die frühere Stelle). Vorsorge: Alle bisherigen Uploads zu TestFlight sind gescheitert, die alte Fassung lief auf keinem Gerät.
 - Der Start eines Leseplans zählt ebenso als Kalendertag (`PlanEnrollment.startKey`).
 - Schriftgröße: „Heute“ und „Tag geschafft“ begrenzen Vers und Stand auf etwa 33 pt, damit in der größten Stufe Vers, Plan, Knopf und Buch auf einen Blick passen; auf der Bezahlseite sind Titel (46 pt), ein Satz Nutzen und die Preise begrenzt, damit sie mit dem Knopf im ersten Bild stehen, der Rest wächst bis zur größten Stufe (`WordFit` hält lange Wörter in einer Zeile), alle anderen Seiten bis „Bedienungshilfen 3“ (`listTypeSize`). Der Bibeltext wächst im Leser über „Aa“ weiter.
 - Dunkel: Die großen Buchbilder mit Seiten und Einband sind eigens gerechnet (`-dunkel`: heller Einband, gedämpftes Licht), Umfärben ergab einen hellen Saum. Die einfarbigen Blätter, das Planbuch (`mappe-*`) und die kleinen Planbücher rechnet die App beim Laden um (`BookPixels.toNight`). Lesebändchen kommen ohne dunklen Schlitz zwischen den Seiten heraus.

@@ -353,6 +353,9 @@ struct PrayersPage: View {
         .scrollDismissesKeyboard(.interactively)
         .subPage(T("discover.prayers"))
         .plusPage($showPlus)
+        // Zurück ohne „Plus“-Knopf: Das angefangene Gebet steht beim nächsten Mal noch da.
+        .onAppear { if isEmptyDraft { draft = NoteDraft.prayer() } }
+        .onChange(of: draft) { _, text in NoteDraft.keepPrayer(text) }
     }
 
     private var entry: some View {

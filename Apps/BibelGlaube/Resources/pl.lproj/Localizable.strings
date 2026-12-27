@@ -351,6 +351,9 @@
 "plans.backlog" = "Plan skończy się %d dni później. To, co przeczytane, pozostanie złote.";
 "plans.backlog1" = "Plan skończy się %d dzień później. To, co przeczytane, pozostanie złote.";
 "picker.which" = "O który fragment ci chodzi?";
+"picker.unclear" = "Nie rozumiem tego wpisu. Przykład: Psalm 23 lub Jana 3,16-18";
+"note.resume" = "Dokończyć rozpoczętą notatkę: %@?";
+"note.resumeYes" = "Dokończ";
 "note.unsaved" = "Zapisać zmiany w notatce?";
 "note.discard" = "Odrzuć zmiany";
 "plans.starter" = "Pierwszy raz z Biblią? Zacznij tutaj";
