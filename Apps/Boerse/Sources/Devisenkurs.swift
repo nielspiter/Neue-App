@@ -43,7 +43,7 @@ extension DokumentLeser {
         for (index, zeile) in zeilen.enumerated() {
             let gross = zeile.uppercased()
             guard let kurs = amPaar(gross, von, heim) else { continue }
-            let andersherum = !treffer(von + "\\s*/\\s*" + heim, in: gross).isEmpty
+            let andersherum = !treffer("(?<![A-Z])" + von + "(?:\\s*/\\s*)?" + heim, in: gross).isEmpty
             return gerichtet(Devisenkurs(zahl: kurs, fremd: von, heim: heim, heimJeFremd: andersherum), zeilen, index)
         }
         for (index, zeile) in zeilen.enumerated() {
@@ -54,12 +54,23 @@ extension DokumentLeser {
             let darunter = zahlen(in: zeile).isEmpty && index + 1 < zeilen.count ? zeilen[index + 1] : nil
             guard let kurs = darunter.map(ersteKurszahl) ?? ersteKurszahl(zeile) else { continue }
             let genannte = Set(alleWaehrungen(in: zeile + " " + (darunter ?? ""))), paare = waehrungspaare(in: zeile + " " + (darunter ?? ""))
-            guard paare.isEmpty ? genannte.isSubset(of: paar) : paare.contains(paar) else { continue }
+            // Mehrere Paare in einer Zeile hat schon `amPaar` zugeordnet: Hier ließe sich nur raten.
+            guard paare.isEmpty ? genannte.isSubset(of: paar) : Set(paare) == [paar] else { continue }
             let gelesen = Devisenkurs(zahl: kurs, fremd: von, heim: heim, heimJeFremd: knapp.contains(von + "/" + heim))
             let gerichtet = gerichtet(gelesen, zeilen, index)
             if genannte == paar || nurDiesePaarung || gerichtet.belegt { return gerichtet }
         }
         return nil
+    }
+
+    /// Steht ein Umrechnungskurs da, aber nicht, für welches Paar? Dann fehlt er nicht, er ist nur nicht sicher.
+    static func nenntKursOhnePaar(_ zeilen: [String], von: String, nach heim: String) -> Bool {
+        guard zeilen.contains(where: { alleWaehrungen(in: $0).contains(heim) }) else { return false }
+        return zeilen.contains { zeile in
+            let gross = zeile.uppercased()
+            return ["DEVISENKURS", "UMRECHNUNGSKURS", "WECHSELKURS"].contains { gross.contains($0) }
+                && Set(alleWaehrungen(in: zeile)).isSubset(of: [von, heim]) && !treffer("(?<![\\d.,])\\d{1,4}[.,]\\d{3,8}(?!\\d)", in: gross).isEmpty
+        }
     }
 
     private static let waehrungscodes = "(?:EUR|USD|CHF|GBP|GBX|DKK|SEK|NOK|ISK|JPY|CAD|AUD|NZD|HKD|SGD|CNY|CNH|TWD|KRW|INR|THB|IDR|MYR|PHP|PLN|CZK|HUF|RON|BGN|HRK|TRY|RUB|ILS|ZAR|BRL|MXN|CLP)"
@@ -98,11 +109,19 @@ extension DokumentLeser {
     }
 
     private static func amPaar(_ gross: String, _ von: String, _ heim: String) -> Double? {
-        let paar = "(?:" + von + "\\s*/\\s*" + heim + "|" + heim + "\\s*/\\s*" + von + ")", ziffern = "(?<![\\d.,])(\\d{1,4}[.,]\\d{2,8})(?![\\d.,]*\\d)"
-        let texte = [ziffern + "\\s*" + paar, paar + "\\s*:?\\s*" + ziffern].compactMap { m in treffer(m, in: gross).first.flatMap { gruppe($0, 1, in: gross) } }
+        let paar = "(?<![A-Z])(?:" + von + "(?:\\s*/\\s*)?" + heim + "|" + heim + "(?:\\s*/\\s*)?" + von + ")(?![A-Z])", ziffern = "(?<![\\d.,])(\\d{1,4}[.,]\\d{2,8})(?![\\d.,]*\\d)"
+        let texte = [ziffern + "\\s*" + paar, paar + "\\s*:?\\s*" + ziffern].map { m in treffer(m, in: gross).first.flatMap { gruppe($0, 1, in: gross) } }
+        let alle = waehrungspaare(in: gross)
+        if Set(alle).count > 1 {
+            // „EUR/CHF 0,9400 EUR/USD 1,0850“: Womit die Zeile beginnt, sagt, ob der Kurs hinter seinem Paar steht oder davor. Bleibt eine Zahl
+            // oder ein Paar übrig, ist das nicht zu entscheiden.
+            guard treffer(ziffern, in: gross).count == alle.count, let ersteZahl = treffer(ziffern, in: gross).first?.range.location,
+                  let erstesPaar = treffer(waehrungscodes, in: gross).first?.range.location else { return nil }
+            return texte[ersteZahl < erstesPaar ? 0 : 1].flatMap(kurszahl).flatMap { $0 > 0 ? $0 : nil }
+        }
         // Auf beiden Seiten eine Zahl („5,40 EUR/CHF 0,93673“): Der Kurs ist die mit mehr Nachkommastellen.
         func stellen(_ text: String) -> Int { text.reversed().prefix { $0.isNumber }.count }
-        return texte.enumerated().max { (stellen($0.element), -$0.offset) < (stellen($1.element), -$1.offset) }.flatMap { kurszahl($0.element) }.flatMap { $0 > 0 ? $0 : nil }
+        return texte.compactMap { $0 }.enumerated().max { (stellen($0.element), -$0.offset) < (stellen($1.element), -$1.offset) }.flatMap { kurszahl($0.element) }.flatMap { $0 > 0 ? $0 : nil }
     }
 
     /// Vier und mehr Stellen vor dem Komma gibt es bei diesen Paaren nicht: dann lieber nachfragen. „1 EUR = 1,0850 USD“: Die 1 ist nicht der

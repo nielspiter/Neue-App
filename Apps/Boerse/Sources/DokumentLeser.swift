@@ -70,6 +70,10 @@ struct ErkannteAbrechnung: Equatable {
     var kursBelegt = false
     /// Der Beleg nennt mehrere Stückzahlen (Teilausführungen), und Stück × Kurs beweist keine davon.
     var stueckUnsicher = false
+    /// Die gelesene Stückzahl ist wohl keine: Dieselbe Zahl steht als Kurswert oder Summe da.
+    var stueckFragwuerdig = false
+    /// Stück × Kurs liegt weit neben jedem Betrag, der in derselben Währung dasteht, oder die „Stückzahl“ ist ein Nennwert in Geld.
+    var stueckWiderlegt = false
     /// Der Beleg nennt die Summe nur in fremder Währung: Dann gibt es keine Gegenprobe für den umgerechneten Betrag.
     var summeInFremder = false
     /// Die Stückzahl steht zweimal da, oder Stück × Betrag je Stück passt nur im Rahmen der gedruckten Rundung: Dann ist nur sie fraglich.
@@ -466,7 +470,7 @@ enum DokumentLeser {
             guard let kurs else { return false }
             return inJederWaehrung.contains { ($0.waehrung ?? heim) == (kurs.waehrung ?? heim) && ergibt(stueck: stueck, kurs: kurs.wert, betrag: $0.wert, genau: genau) }
         }
-        let stueckListe = alleBetraege(nach: stueckMuster, in: zeilen, letzte: false, ausser: proStueck).filter { $0.wert > 0 }
+        let stueckListe = stueckangaben(zeilen)
         var handel = Handel(stueck: tabelle?.stueck ?? stueckListe.first?.wert, stueckZeile: tabelle?.zeile ?? stueckListe.first?.zeile, kurs: kurs)
         if !belegt(handel.stueck, handel.kurs),
            let anderer = andererHandel(zeilen, stueckListe, handel.kurs, isin: ergebnis.isin, ausschuettung: ausschuettung, ohneBetrag: werte.isEmpty, belegt: { belegt($0, $1) }) {
@@ -543,7 +547,7 @@ enum DokumentLeser {
         if let satz = handel.kurs { merkeOriginal([satz], .kurs) }
         let genannte = genannt + alleSummen + (lesart.wert.map { [$0] } ?? [])
         ergebnis.eigeneBetraege = Set(genannte.filter { $0.waehrung == heim }.map(\.wert))
-        ergebnis.fremdeBetraege = Set(genannte.filter(umrechnen.istFremd).map(\.wert)).subtracting(ergebnis.eigeneBetraege)
+        ergebnis.fremdeBetraege = Set((genannte + alleBetraege(nach: ["^\\s*summe\\s+st\\."], in: zeilen, letzte: true)).filter(umrechnen.istFremd).map(\.wert)).subtracting(ergebnis.eigeneBetraege)
         if ausschuettung { ergebnis.bruttobetrag = betrag } else { ergebnis.kurswert = betrag }
         let betragZeile = betrag == nil ? nil : lesart.wert?.zeile.map { nummern[$0] }
         if ausschuettung { ergebnis.zeileBrutto = betragZeile } else { ergebnis.zeileKurswert = betragZeile }
@@ -632,9 +636,26 @@ enum DokumentLeser {
         }
         let stueckzahlen = tabelle == nil ? stueckListe.map(\.wert) : tabellen.map(\.stueck)
         ergebnis.stueckUnsicher = Set(stueckzahlen).count > 1 && !ergebnis.kursBelegt
+        ergebnis.stueckFragwuerdig = !ergebnis.kursBelegt
+            && (genannt + alleSummen).contains { b in ergebnis.stueck.map { abs($0 - b.wert) < 0.000_01 } ?? false }
+        // Ein Kurs ohne Währung kann in jeder stehen, und eine Vorabpauschale ist kein Handel: Beides widerlegt nichts.
+        if !ergebnis.kursBelegt, let st = handel.stueck, let satz = handel.kurs, satz.waehrung != nil,
+           !zeilen.contains(where: { $0.lowercased().contains("vorabpauschale") }) {
+            let vergleichbar = (inJederWaehrung + alleSummen).filter { $0.wert > 0 && umrechnen.waehrung($0) == umrechnen.waehrung(satz) }
+            // Gebühren in der Endsumme und gerundete Centkurse machen einige Prozent aus. „47.665“ kann auf Schweizer Belegen 47,665 heißen.
+            let nahe = vergleichbar.contains { b in [st * satz.wert, st * satz.wert / 1000].contains { abs($0 - b.wert) <= 0.1 * b.wert } }
+            // „5,00 STK 139,454 USD 697,27 USD“: Die Zeile der Stückzahl geht schon in sich auf.
+            let inZeile = handel.stueckZeile.map { zahlen(in: zeilen[$0]) } ?? []
+            let gehtAuf = inZeile.contains { a in a > 1 && inZeile.contains { b in ergibt(stueck: st, kurs: a, betrag: b) } }
+            ergebnis.stueckWiderlegt = !vergleichbar.isEmpty && !nahe && !gehtAuf
+        }
+        // „Nominale USD 1.000,00“, Kurs in Prozent: Das ist ein Nennwert in Geld, keine Zahl von Stücken.
+        if !ergebnis.kursBelegt, let st = handel.stueck, let nummer = handel.stueckZeile, istNennwert(st, zeilen[nummer...].prefix(2)) {
+            ergebnis.stueckWiderlegt = true
+        }
         ergebnis.fremdwaehrung = (lesart.alle + [handel.kurs, ende].compactMap { $0 }).first(where: umrechnen.istFremd).map(umrechnen.waehrung)
         ergebnis.umrechnung = ergebnis.fremdwaehrung == nil ? nil : kursDevise
-        ergebnis.nenntKurs = gedruckt != nil
+        ergebnis.nenntKurs = gedruckt != nil || (ergebnis.fremdwaehrung.map { nenntKursOhnePaar(zeilen, von: $0, nach: heim) } ?? false)
         ergebnis.gerechneterKurs = gedruckt
         var kursrichtung = ergebnis.fremdwaehrung == nil ? nil : gedruckt
         // Kurs in fremder Währung, Betrag aber in Heimatwährung: Kurs je Stück aus dem Betrag, auch wenn der Umrechnungskurs verkehrt herum dasteht.
@@ -822,6 +843,32 @@ enum DokumentLeser {
         var danach: [Double]
         var waehrungen: [String]
         var zeile: Int
+    }
+
+    /// Stückzahlen des Belegs, die verlässlichste zuerst: „Ausgeführt : 29 St.  Kurswert : 751,68 EUR“ nennt sie vor dem Wort, die Zahl dahinter
+    /// ist Geld. „Summe St. 720“ zählt vor den einzelnen Teilausführungen. Ziffern aus Kennungen sind nie eine Stückzahl.
+    private static func stueckangaben(_ zeilen: [String]) -> [Betrag] {
+        let ohneKennung = zeilen.map { ersetze("\\bWKN:?\\s*[A-Z0-9]{6}\\b", in: ersetze(isinMuster, in: $0, mit: " "), mit: " ") }
+        let ausgefuehrt = "ausgeführt\\s*:?\\s*(\\d[\\d.]*(?:,\\d+)?)\\s*st\\.(?=\\s|$)"
+        var davor: [Betrag] = [], uebrig = ohneKennung
+        for (nummer, zeile) in ohneKennung.enumerated() {
+            let klein = zeile.lowercased()
+            guard let t = treffer(ausgefuehrt, in: klein).first, let wert = gruppe(t, 1, in: klein).flatMap(zahl) else { continue }
+            davor.append(Betrag(wert: wert, waehrung: nil, zeile: nummer))
+            uebrig[nummer] = ""
+        }
+        let summe = alleBetraege(nach: ["^\\s*summe\\s+st\\."], in: uebrig, letzte: false)
+        return (davor + summe + alleBetraege(nach: stueckMuster, in: uebrig, letzte: false, ausser: proStueck)).filter { $0.wert > 0 }
+    }
+
+    private static func istNennwert(_ stueck: Double, _ zeilen: ArraySlice<String>) -> Bool {
+        zeilen.contains { zeile in
+            let gross = zeile.uppercased()
+            return treffer("(?<![A-Z])[A-Z]{3}\\s+(\\d[\\d.,']*)(?!\\d)", in: gross).contains { t in
+                !alleWaehrungen(in: Range(t.range, in: gross).map { String(gross[$0]) } ?? "").isEmpty
+                    && (gruppe(t, 1, in: gross).flatMap(zahl).map { abs($0 - stueck) < 0.000_01 } ?? false)
+            }
+        }
     }
 
     /// Alle Zeilen mit einer Zahl direkt vor „Stk.“/„Stück“ (Tabellen der Neobroker). „09.02.2016 Stück 200“ gehört nicht dazu.

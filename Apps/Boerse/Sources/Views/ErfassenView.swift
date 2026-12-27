@@ -825,6 +825,7 @@ struct Entwurf {
         case .betrag: return e.summeBelegt || (e.gelesenerBetrag != nil && e.fremdwaehrung == nil && probe == nil)
         case .gebuehren, .steuern, .quellensteuer: return e.summeBelegt || probe?.passt ?? (e.kursBelegt && e.fremdwaehrung == nil && !e.storno)
         case .stueck, .kurs:
+            if feld == .stueck, ohneProbe(e) { return false }
             if feld == .kurs, e.fremdwaehrung != nil, !e.summeBelegt { return false }
             if e.kursBelegt || e.nurStueckFraglich { return true }
             guard !e.stueckUnsicher else { return false }
@@ -834,12 +835,18 @@ struct Entwurf {
         }
     }
 
+    /// Ohne Umrechnungskurs prüft keine Eingabe die Stückzahl. Passt sie schon in der gedruckten Währung nicht, muss sie eingetragen werden.
+    private static func ohneProbe(_ e: ErkannteAbrechnung) -> Bool {
+        e.art != .ausschuettung && e.fremdwaehrung != nil && e.kurs == nil && (e.stueckWiderlegt || e.stueckFragwuerdig)
+    }
+
     private mutating func halteZurueck(_ e: ErkannteAbrechnung) {
         let neu = unsicher.filter { !bestaetigt.contains($0) && !Self.taugt($0, e) && !istLeer($0) }
         zurueckgehalten.formUnion(neu)
         for feld in neu where feld.istZahl {
             // Ein errechneter oder umgerechneter Betrag steht so nicht auf dem Beleg: Den zeigt die App nicht als gelesen.
             let gedruckt = !e.fundstelle(feld).isEmpty && !e.umgerechnet.contains(feld) && (feld != .kurs || e.fremdwaehrung == nil)
+                && !(feld == .stueck && e.stueckFragwuerdig)
             fraglicheWerte[feld] = gedruckt ? vorgaben[feld].map { feld == .steuern && steuerGutgeschrieben ? -$0.wert : $0.wert } : nil
             setzeVorgabe(feld, nil) { _ in "" }
         }
@@ -892,7 +899,7 @@ struct Entwurf {
         } else if !kursPasst {
             if art != .ausschuettung || e.kurs != nil { felder.insert(.kurs) }
             // Fehlt bei Kauf und Verkauf nur der Kurs, prüft ihn die Eingabe: Ergibt er mit der Stückzahl nicht den Betrag, ist auch sie offen.
-            if art == .ausschuettung ? e.stueck != nil : e.stueck == nil || e.kurs != nil { felder.insert(.stueck) }
+            if art == .ausschuettung ? e.stueck != nil : e.stueck == nil || e.kurs != nil || ohneProbe(e) { felder.insert(.stueck) }
         }
         if e.stueckUnsicher, !kursPasst { felder.insert(.stueck) }
         if e.fremdwaehrung != nil, !e.summeBelegt { felder.insert(.kurs) }
