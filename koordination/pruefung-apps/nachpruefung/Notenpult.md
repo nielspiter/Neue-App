@@ -669,3 +669,44 @@ Abnahme: Keine Tischfläche mehr, Notenlinien waagerecht, „Markieren“ als Kn
 **Notenpult-D5 · p35, p62 (kleines iPhone, Üben)** – Von vier Notenzeilen fehlt die letzte; nur zwei kleine Punkte verraten es.
 Lösung: Vor dem Start alle vier Zeilen zeigen: Zeilenabstand um rund 12 pt verringern, Notenbreite auf 92 %, „Ohne Metronom“ in die Zeile von „Schläge/Min.“ rechts. Passt es trotzdem nicht, statt Punkten „Zeile 1–3 von 4 ›“ (15 pt, #2563EB).
 Abnahme: p35 zeigt Takte 9–16 vollständig oder nennt die fehlende Zeile in Worten.
+
+# Notenpult – Lauf 7, 27.12., Funktion
+Programmstand `0b2cc0a80` gegen `b66f1ce71` (Lauf 6) · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Quelltext, Tests, beide Läufe und Fotos gelesen. `Models.swift` und die Ausschnitt-Erkennung (`SheetCut`, `PrintMap`) mit dem echten Quelltext unter Linux laufen lassen (nur die Bildfilter von Apple nachgebaut). Nichts am iPhone bedient, nichts gehört. Ohne Design-Noten.
+
+**Urteil: NICHT BESTANDEN. K1, K2, K3 sind behoben, aber die Lösung zu K1 bringt einen neuen Absturz mit (N1, mittel).** Dazu ein kleiner Punkt (N2). Auflage bleibt: KI-Dienst mit dem Feld `bar_flow` vor oder mit der App veröffentlichen, vorher etwa 20 echte Blätter.
+
+## Neue Mängel
+- **N1 (mittel) Absturz beim Verbinden von Abschnitten.** `Models.swift:494-495`: Stoßen zwei Ausschnitte beim Verbinden nicht aneinander, wird `areaBars = []` gespeichert. Beim nächsten Verbinden mit diesem Abschnitt liest `first[1]` (oder `second[0]`) aus der leeren Liste: Die App stürzt ab.
+  Ablauf A: Abschnitt 1–8 teilen, für die neue Hälfte 5–8 „Takte markieren“, beide wieder verbinden, danach noch einmal „mit dem nächsten verbinden“.
+  Ablauf B: Ende von Abschnitt 1 auf Takt 6 stellen, Abschnitt 2 neu markieren, verbinden, noch einmal verbinden.
+  Voraussetzung: Die Ausschnitte liegen auf derselben Seite (bei einem Blatt immer). Beide Abläufe mit dem echten Quelltext nachgestellt: „Index out of range“, auch nach Sichern und Neuladen. Der Stand von Lauf 6 verbindet in Ablauf A ohne Absturz. Verloren gehen die ungesicherten Änderungen im Blatt „Stück ändern“; das gesicherte Stück bleibt, der Absturz kommt aber bei jedem Versuch wieder, bis der Abschnitt neu markiert ist.
+  Nebenfolge: Nach Ablauf A zeigt der Ausschnitt wieder genau 1–8, läuft aber nicht mehr mit, weil 1–8 und 5–8 als „nicht aneinander“ gelten.
+  · Lösung: nie eine leere Liste lesen. Die gezeigten Takte als eigenen Typ mit „unbekannt“ führen oder vor dem Zugriff auf genau zwei Werte prüfen; unbekannt bleibt unbekannt. Bereits gespeicherte leere Listen müssen lesbar bleiben. Überlappen sich die Bereiche oder stoßen sie aneinander, gilt der kleinste Anfang bis zum größten Ende.
+  · Test: A und B wie oben, jeweils mit Sichern und Laden vor dem zweiten Verbinden, dazu die leere Liste im zweiten statt im ersten Abschnitt. Erwartet: kein Absturz; nach dem ersten Verbinden in A läuft 1–8 wieder mit; in B ebenso 1–16, denn 1–8 und 7–16 ergeben zusammen 1–16. Fehlt dazwischen ein Takt, läuft es nicht mit. `testSplitAndMergedSectionsKnowWhatTheyShow` verbindet nur einmal und findet den Fehler nicht.
+- **N2 (klein) Leere Notenfläche ohne Hinweis, solange das Blatt gerechnet wird.** Bei nicht erkannten Zeilen zeigt das Hochformat erst dann etwas, wenn alle Blätter fertig sind (V`PracticeView.swift:186`): bis dahin weder Foto noch „Zeilen nicht sicher erkannt“ noch „Takte markieren“. In Lauf 6 stand das Foto sofort da. Dauer am iPhone nicht gemessen. Dauerhaft leer bleibt es bei „Ganz durchspielen“, wenn eine Bilddatei fehlt: `pagePhotos` überspringt sie, `loadSheets` zählt trotzdem ab Seite 0 (V`PracticeView.swift:925`, `PlainSheet.swift:45`). Das ist ein seltener Fall.
+  · Lösung: bis zum Ergebnis das Foto mit Satz und Knopf zeigen; fehlende Dateien überspringen. · Test: drei Seiten, Datei der ersten gelöscht: Die zwei übrigen sind zu sehen.
+
+## Punkte aus Lauf 6
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K1 falsches Mitlaufen nach Änderungen | **bestanden** (Folgefehler N1) | Abschnitte 1–7 und 8–15: läuft nicht mit (`Models.swift:280`, `:193-198`); neue Taktzahl und neue Seite nehmen „geht durch“ zurück (`:525`, `PagePhotos.swift:54`). `testMovedSectionDoesNotFollowUntilItIsMarkedAgain`, `testNewBarsAndPagesTakeTheStatementBack` grün. Alte Stücke ohne die Angabe bleiben lesbar. |
+| K2 Drehen beginnt vorn | **bestanden** | Der erste sichtbare Takt geht mit (`NoteRows.swift:227-244`, V`PracticeView.swift:109`), auch hin und zurück und bei „Ganz durchspielen“. `testTurningThePhoneKeepsTheBar` grün, Melodie und Klavier, zwei Größen. Echtes Drehen nur am iPhone. |
+| K3 quer nach der letzten Stelle | **bestanden** | Es geht vorn weiter (V`PracticeLandscape.swift:118-124`); ein Wisch zurück auf der ersten Stelle bleibt dort. `testLandscapeStartsAgainAfterTheLastLines` prüft nur die Rechnung, die Verdrahtung ist im Quelltext gelesen. |
+| Handwerk | **umgesetzt**, ohne Note | Note bleibt unter dem Text (p36d), „Zeile 1–3 von 4“ (p35), Urteil ohne Zeichen (20b), leeres Pult mit Kamera (07). |
+
+## Besonders geprüft
+| Bereich | Ergebnis | Beleg |
+|---|---|---|
+| Schiefes Blatt, Ausschnitt | bestanden | 28 eigene Bilder: 0 bis 14 Grad, heller Tisch, Holz, Trapez, Schatten, Spiegelung, blasse letzte Zeile, Korn. 20-mal gerade geschnitten, Winkel auf 0,1 Grad, nie eine Notenzeile, Überschrift oder Seitenzahl verloren; 8-mal bleibt das ganze Foto. Einzige Lücke: Bleistift ganz am Rand mit nur 15 % Schwärze fällt weg, ab 20 % bleibt er. Das Foto steht weiter unter „Blatt“. |
+| Noten nicht erkannt | bestanden, außer N2 | 31d, 31e, 31f, p03c, p22c, p36b (27.12.): gerade, ohne Tisch, beginnt bei Takt 9, Satz und „Takte markieren“ da. Beim Start bleibt derselbe Ausschnitt (`testRollKeepsItsPlaceOnStart`). |
+| Selbst blättern | bestanden | p36c, 27b, 25f; ein Tipp auf „Zeile 1–3 von 4“ zeigt den Rest. |
+| Metronom | bestanden | Takt und Ton unverändert; in `Metronome.swift` nur eine Zeile für Fotos (Debug). Geändert ist nur die Sprunghöhe der Note. |
+| Eigenes Foto zeigt nie ein Beispielergebnis | bestanden | Aufnahme und Auswertung seit Lauf 6 nicht geändert; das vorbereitete Beispiel steht nur im Debug-Teil (V`SheetResultView.swift:70-77`, `:94-106`). |
+| Verlorene Funktionen | keine ungewollten | Die Reihe „76 ✓ 80 ↺“ entfiel gewollt; ein zählendes „Nochmal“ steht als Satz da. Das leere Pult führt direkt zu Kamera oder „Ohne Foto anlegen“, dieselben zwei Wege wie vorher, mit derselben Gratis-Grenze (V`RootView.swift:187-193`). |
+
+## Tests und Läufe
+CI 52031339412 selbst gelesen: grün, **188 Tests, 0 Fehler** (172 alte Namen alle da, 16 neu in `FeinschliffTests.swift`), Proxy 97 von 97, „Übersetzungen OK“. „Kern-Tests“ übersprungen, Kern unverändert. App-Ordner `922ba4e1f`, Packages `c7631cc2e` und Proxy `f13e881f5` sind auf Prüfstand `6240ad86c` und Zweigkopf `0b2cc0a80` gleich.
+Fotolauf 52031338402: grün, 8 Fotos. 31d war beim ersten Versuch leer („App läuft, Ansicht bleibt leer“, Rechenlast 0), nach frischem Start gefüllt; im vorigen Fotolauf traf das p34. Das sieht nach dem Simulator aus, bewiesen ist es nicht.
+**Achtung Fotos:** Auf `claude/pruef-notenpult` und am Zweigkopf sind nur diese 8 Fotos neu, 155 stammen noch aus Lauf 6 (Foto 07 zeigt dort noch „Neues Stück“). Der volle Satz zu Lauf 7 (169 Fotos, Programmstand `4fa022f03`, bis auf den Rand des Ausschnitts gleich) liegt nur auf dem überschriebenen Commit `87965d40f`; 07, 20b, 25d, 25e, 25f, 27b, 29, 31c, 38, p21b, p22, p23 und p35 habe ich dort angesehen. Vor der Design-Prüfung diesen Satz übernehmen.
+
+**Nur am iPhone:** echtes Drehen beim Spielen, Rollen und Vergrößern mit den Fingern, Dauer bis zum fertigen Blatt (N2), Ton und Gleichlauf mit Bluetooth, echte Notenfotos, VoiceOver.

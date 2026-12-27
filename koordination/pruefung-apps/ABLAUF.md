@@ -54,8 +54,9 @@ Stand bei der Übernahme (Läufe und Zweige nachgesehen):
 - **Wiederwert Lauf 8, Funktion am 27.12. nachgeprüft: bestanden** (Q1–Q3 behoben, CI 52001134917 mit 1249 Tests grün; drei kleine Punkte R1–R3 für die nächste Runde, `nachpruefung/Wiederwert.md`). **Design-Noten offen:** Die Fotos sind verschlüsselt (`qa/privat`), der Leser-Schlüssel liegt nur im Projektordner von Zugang 1. Design-Prüfung daher durch Zugang 1 ab 30.12.
 - **Heimtunnel Lauf 10, Funktion am 27.12. nachgeprüft: bestanden** (K1–K5; CI 52010650182 mit 215 Tests grün). Vier kleine Punkte L1–L4 (`nachpruefung/Heimtunnel.md`); L1 ist auf den Fotos sichtbar, darum erst Lauf 11 bauen (L1–L4, offene D-Aufgaben), dann drei blinde Design-Prüfer.
 - **Startbahn Lauf 13, Funktion am 27.12. nachgeprüft: NICHT bestanden**, nur wegen U1 (mittel, alt: „Nicht mitgenommen“ gilt am Reisetag weiter als eigener Flug). T1–T7 bestanden, CI 52022098701 mit 167 Tests grün. Lauf 14: U1–U7 (`nachpruefung/Startbahn.md`), dort auch, aus welchen Commits die richtigen Fotos kommen.
-- Warteschlange der Bau-Helfer: Startbahn Lauf 14, Heimtunnel Lauf 11, Boerse, Hausrunde.
-- Notenpult Lauf 7: Funktions-Nachprüfung läuft; Schaltpult, Preiswacht: Bau-Helfer beheben die roten Tests (27.12.).
+- Warteschlange der Bau-Helfer: Notenpult Lauf 8, Startbahn Lauf 14, Heimtunnel Lauf 11, Boerse, Hausrunde.
+- **Notenpult Lauf 7, Funktion am 27.12. nachgeprüft: NICHT bestanden** wegen N1 (mittel, neu: Absturz beim zweimaligen Verbinden von Abschnitten). K1–K3 behoben, CI 52031339412 mit 188 Tests grün. Lauf 8: N1, N2 (`nachpruefung/Notenpult.md`). Voller Fotosatz zu Lauf 7 nur auf Commit 87965d40f.
+- Schaltpult, Preiswacht: Bau-Helfer beheben die roten Tests (27.12.).
 - Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
 
 ## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)
