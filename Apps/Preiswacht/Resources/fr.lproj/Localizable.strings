@@ -209,6 +209,7 @@
 "check.background" = "Vérifie aussi en arrière-plan";
 "check.last" = "dernière %@";
 "check.noLink" = "Sans lien, pas de vérification";
+"check.noVariant" = "Sans version, pas de vérification";
 "check.noLink.long" = "Sans lien vers la boutique, le prix n’est pas vérifié.";
 "shops.addLink" = "Ajouter le lien boutique";
 "empty.how" = "Collez un lien, fixez votre prix, c’est tout.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Saisir le lien";
 "add.fetching" = "Lecture du prix …";
 "add.newPage" = "Prix de la nouvelle page récupéré. Vérifiez-le avant de créer la veille.";
+"add.newLink" = "Nouveau lien, prix pas encore récupéré";
 "add.optional" = "Facultatif";
 "consent.head.out" = "Ce qui est envoyé";
 "consent.head.stored" = "Ce qui est conservé";

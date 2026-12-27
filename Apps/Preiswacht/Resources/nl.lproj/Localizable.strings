@@ -209,6 +209,7 @@
 "check.background" = "Controleert ook op de achtergrond";
 "check.last" = "laatst %@";
 "check.noLink" = "Zonder link geen controle";
+"check.noVariant" = "Zonder uitvoering geen controle";
 "check.noLink.long" = "Zonder winkellink wordt de prijs niet gecontroleerd.";
 "shops.addLink" = "Winkellink toevoegen";
 "empty.how" = "Plak een link, kies uw prijs, klaar.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Link typen";
 "add.fetching" = "Prijs wordt opgehaald …";
 "add.newPage" = "Prijs van de nieuwe pagina opgehaald. Controleer hem en start de bewaking.";
+"add.newLink" = "Nieuwe link, prijs nog niet opgehaald";
 "add.optional" = "Optioneel";
 "consent.head.out" = "Wat wordt verstuurd";
 "consent.head.stored" = "Wat wordt bewaard";

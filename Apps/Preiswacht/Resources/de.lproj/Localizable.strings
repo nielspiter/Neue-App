@@ -209,6 +209,7 @@
 "check.background" = "Prüft auch im Hintergrund";
 "check.last" = "zuletzt %@";
 "check.noLink" = "Ohne Link nicht geprüft";
+"check.noVariant" = "Ohne Ausführung nicht geprüft";
 "check.noLink.long" = "Ohne Shop-Link wird der Preis nicht geprüft.";
 "shops.addLink" = "Shop-Link hinzufügen";
 "empty.how" = "Link einfügen, Wunschpreis setzen, fertig.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Link eintippen";
 "add.fetching" = "Preis wird geholt …";
 "add.newPage" = "Preis der neuen Seite geholt. Bitte prüfen und anlegen.";
+"add.newLink" = "Neuer Link, Preis noch nicht geholt";
 "add.optional" = "Freiwillig";
 "consent.head.out" = "Was verschickt wird";
 "consent.head.stored" = "Was gespeichert wird";

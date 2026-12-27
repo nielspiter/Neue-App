@@ -91,7 +91,8 @@ struct WatchListView: View {
 
     /// Das Bild füllt, was Kopf und Zeilen übrig lassen, mindestens 120 und höchstens 232.
     private func bildHoehe(_ sichtbar: CGFloat) -> CGFloat {
-        if big { return 134 }
+        // Unter der ersten Stufe braucht die Beschriftung mehr Platz als darüber.
+        if big { return watches.first.map { TreppenLage.steigt($0.steps) } == true ? 200 : 134 }
         if warnt { return 130 }
         let hoechstens: CGFloat = watches.count == 1 ? 232 : 228
         guard zeilenHoch > 0, wacheHoch > 0 else { return watches.count > 3 ? 190 : hoechstens }
@@ -159,7 +160,12 @@ struct WatchListView: View {
     /// Prüft die App diese Wache nicht selbst: warum, und was hilft.
     @ViewBuilder private func ausweg(_ w: Watch) -> some View {
         if let stoerung = Pruefstand.stoerung(w) {
-            StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.top, big ? 16 : 12)
+            if stoerung == .ausfuehrung {
+                // Ohne sie passiert nichts: Das ist der eine nächste Schritt.
+                BlockButton(title: stoerung.tat) { behebe(w, stoerung) }.padding(.top, 24).accessibilityIdentifier("fixWatch")
+            } else {
+                StoerungsZeile(stoerung: stoerung, name: w.name) { behebe(w, stoerung) }.padding(.top, big ? 16 : 12)
+            }
         }
     }
 
@@ -168,7 +174,9 @@ struct WatchListView: View {
         case .link: linkFuer = w
         case .gesperrt, .keinPreis, .abPreis, .waehrung: preisFuer = w
         // Die Seite der Wache lädt den Shop noch einmal und stellt die Ausführungen zur Wahl.
-        case .ausfuehrung: path = [w.uuid]
+        case .ausfuehrung:
+            nav.waehltFuer = w.uuid
+            path = [w.uuid]
         }
     }
 

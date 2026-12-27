@@ -22,6 +22,9 @@ struct WatchDetailView: View {
     @State private var range: ChartRange = .all
     @State private var variantChoice: VariantChoice?
     @State private var allShops = false
+    /// Die Seite wird gerade nach ihren Ausführungen gefragt; sie war nicht zu erreichen.
+    @State private var fragtSeite = false
+    @State private var ohneNetz = false
     @State private var fragtLoeschen = false
     /// Auf Bildschirmfotos bleibt die Seite leer, bis das gewünschte Blatt offen ist.
     @State private var wartetAufsFoto = ShotDemo.sheet != nil
@@ -57,10 +60,11 @@ struct WatchDetailView: View {
             Button(T("action.delete"), role: .destructive) { verlasse { context.delete($0) } }
             Button(T("action.cancel"), role: .cancel) {}
         }
-        .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch).onAppear { wartetAufsFoto = false } }
-        .sheet(isPresented: $showBought) { BoughtSheet(watch: watch).onAppear { wartetAufsFoto = false } }
-        .sheet(isPresented: $zeigtWunsch) { wunschBlatt.onAppear { wartetAufsFoto = false } }
-        .sheet(isPresented: $zeigtName) { NameSheet(watch: watch).onAppear { wartetAufsFoto = false } }
+        .sheet(isPresented: $showManual) { ManualPriceSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
+        .sheet(isPresented: $showBought) { BoughtSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
+        .sheet(isPresented: $zeigtWunsch) { wunschBlatt.modifier(FotoRuhe { wartetAufsFoto = false }) }
+        .sheet(isPresented: $zeigtName) { NameSheet(watch: watch).modifier(FotoRuhe { wartetAufsFoto = false }) }
+        .modifier(WahlHilfe(ohneNetz: $ohneNetz, start: waehleGleich))
         .sheet(item: $variantChoice) { choice in
             VariantSheet(variants: choice.variants) { picked in choose(picked, for: choice.link) }
         }
@@ -69,7 +73,7 @@ struct WatchDetailView: View {
     /// Was in der Kopfleiste neben dem Namen steht.
     private var kopfWert: String {
         if watch.isPurchased, let zurueck = Claim.kopfWert(watch, now: now) { return zurueck }
-        return watch.current.map { ($0 + watch.aufschlag).money(watch.currency) } ?? "–"
+        return watch.sortedMarks.last.map { watch.betrag($0).money(watch.currency) } ?? "–"
     }
 
     // MARK: Wache
@@ -77,7 +81,14 @@ struct WatchDetailView: View {
     /// Der Wunschpreis ist da, genau wie auf dem Start.
     private var trifft: Bool { !watch.isPurchased && PriceRules.status(watch) == .reached }
     /// Beim Treffer steht der Weg zum Shop gleich unter dem Bild. Bei sehr großer Schrift steht er immer schon darüber.
-    private var knopfOben: Bool { !big && trifft && watch.shopURL != nil }
+    private var knopfOben: Bool { !big && ((trifft && watch.shopURL != nil) || wahl != nil) }
+    /// Bis hier gewählt ist, prüft die App nichts: Dann ist das der volle Knopf, außer es gibt schon Geld zurückzuholen.
+    private var wahl: ShopLink? {
+        if watch.isPurchased, !Claim.wartetAufWahl(watch, now: now) { return nil }
+        return Pruefstand.offeneWahl(watch)
+    }
+    /// Der volle Knopf fragt genau den einen Shop: In dessen Zeile steht die Frage nicht noch einmal.
+    private var nurDieWahl: Bool { wahl != nil && watch.links.count == 1 }
 
     @ViewBuilder private var wacheTeil: some View {
         BigPrice(watch.priceText)
@@ -91,7 +102,7 @@ struct WatchDetailView: View {
         }
         if !watch.marks.isEmpty { bild.padding(.top, big ? 24 : 12) }
         if knopfOben {
-            mainAction.padding(.top, 8)
+            mainAction.padding(.top, wahl == nil ? 8 : 24)
             boughtAction
         }
         // Bei sehr großer Schrift steht der Satz ohne Link schon oben.
@@ -122,7 +133,7 @@ struct WatchDetailView: View {
     private var gezeigt: [PriceMark] { PriceRules.marks(watch.sortedMarks, since: range.start(now: now)) }
 
     private var bild: some View {
-        GoldLine(steps: gezeigt.map { StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0)) },
+        GoldLine(steps: gezeigt.map(watch.stufe),
                  target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
                  ort: .wache, mehr: hatVersandzeile ? 0 : 22, trifft: trifft, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: { zeigtWunsch = true }) { zeitraum }
     }
@@ -189,7 +200,7 @@ struct WatchDetailView: View {
     }
 
     @ViewBuilder private var pruefen: some View {
-        if !checking { Handlung(title: T("detail.check")) { Task { await checkNow() } }.accessibilityIdentifier("checkNow") }
+        if !checking, !nurDieWahl { Handlung(title: T("detail.check")) { Task { await checkNow() } }.accessibilityIdentifier("checkNow") }
     }
 
     /// Alle Shops zu diesem Produkt, günstigster lieferbarer oben. Mehr als drei klappen auf.
@@ -218,8 +229,10 @@ struct WatchDetailView: View {
                     shopZustand(link)
                 }
                 FlexGap()
-                Text(shopPreis(link))
-                    .schrift(.text, first ? .semibold : .regular).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                if !nurDieWahl {
+                    Text(shopPreis(link))
+                        .schrift(.text, first ? .semibold : .regular).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                }
             }
             Menu {
                 if let url = link.url { Button { openURL(url) } label: { Label(T("detail.open"), systemImage: "safari") } }
@@ -247,7 +260,7 @@ struct WatchDetailView: View {
     @ViewBuilder private func shopZustand(_ link: ShopLink) -> some View {
         let zustand = watch.zustand(link)
         if zustand == "variants" {
-            Handlung(title: T("variant.choose")) { Task { await askVariant(link) } }.frame(minHeight: 32)
+            if !nurDieWahl { Handlung(title: T("variant.choose")) { Task { await askVariant(link) } }.frame(minHeight: 32) }
         } else if zustand == "from" {
             hinweis(T("status.error.from"), Palette.up)
             Handlung(title: T("detail.manual")) { showManual = true }.frame(minHeight: 32)
@@ -266,12 +279,24 @@ struct WatchDetailView: View {
         Text(text).schrift(.klein).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Der eine volle Knopf: zum günstigsten lieferbaren Shop. Ohne Link führt er zum Link, denn ohne ihn wird nie geprüft.
+    /// Der eine große Knopf: zum günstigsten lieferbaren Shop, voll erst, wenn der Wunschpreis da ist. Vorher ist Warten das Richtige, und
+    /// der Weg zum Shop bleibt als Umriss. Ohne Link führt er zum Link und ohne Ausführung zu ihrer Wahl, denn sonst wird nie geprüft.
     @ViewBuilder private var mainAction: some View {
-        if let url = watch.shopURL {
-            BlockButton(title: watch.shopButton, oneLine: true) { openURL(url) }.accessibilityIdentifier("openShop")
+        if let wahl {
+            wahlKnopf(wahl)
+        } else if let url = watch.shopURL {
+            BlockButton(title: watch.shopButton, oneLine: true, umriss: !trifft) { openURL(url) }.accessibilityIdentifier("openShop")
         } else {
             BlockButton(title: T("shops.addLink"), action: tippeShop).accessibilityIdentifier("addShop")
+        }
+    }
+
+    private func wahlKnopf(_ link: ShopLink) -> some View {
+        VStack(spacing: 0) {
+            BlockButton(title: T("variant.choose"), busy: fragtSeite) { Task { await askVariant(link) } }.accessibilityIdentifier("chooseVariant")
+            if !watch.isPurchased, let url = watch.shopURL {
+                TextKnopf(title: watch.shopButton) { openURL(url) }.padding(.top, 8).accessibilityIdentifier("openShop")
+            }
         }
     }
 
@@ -301,9 +326,12 @@ struct WatchDetailView: View {
         let mitShop = watch.shopURL != nil
         if !mitShop { Pruefzeile(watches: [watch]).padding(.top, 4) }
         KaufBetrag(watch: watch, now: now).padding(.top, mitShop ? (big ? 8 : 0) : big ? 24 : 8)
+        // Bei sehr großer Schrift steht der Knopf vor dem Bild.
+        if big, let wahl { wahlKnopf(wahl).padding(.top, 24) }
         KaufBild(watch: watch, now: now, hoch: Screen.isSmall ? 196 : 280)
             // Ziel für das gerollte Bildschirmfoto: der Knopf steht dann unter der Kopfleiste.
             .background(alignment: .bottom) { Color.clear.frame(width: 1, height: 47).id("gerollt") }
+        if !big, let wahl { wahlKnopf(wahl).padding(.top, 24) }
         if Claim.lohnt(watch, now: now) {
             ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
             ClaimHint(watch: watch).padding(.top, 8)
@@ -333,13 +361,13 @@ struct WatchDetailView: View {
             }
             .frame(minHeight: 44).padding(.bottom, big ? 12 : 0)
             // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
-            if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
-                Text(T("stats.lowest", (stats.lowest + watch.aufschlag).money(watch.currency)))
+            if let stats = watch.stats, stats.count >= 2, let heute = watch.sortedMarks.last.map(watch.betrag), stats.lowest < heute - 0.004 {
+                Text(T("stats.lowest", stats.lowest.money(watch.currency)))
                     .schrift(.neben).foregroundStyle(Palette.muted).padding(.bottom, 8)
             }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(watch.sortedMarks.reversed())) { m in
-                    MarkRow(mark: m, total: m.price + watch.aufschlag, currency: watch.currency, now: now,
+                    MarkRow(mark: m, total: watch.betrag(m), currency: watch.currency, now: now,
                             onDelete: watch.marks.count > 1 ? { delete(m) } : nil)
                 }
             }
@@ -492,14 +520,46 @@ struct WatchDetailView: View {
 
     /// Seite noch einmal laden und die Ausführungen zur Wahl stellen.
     private func askVariant(_ link: ShopLink) async {
-        guard let url = link.url, let found = try? await PriceFetcher().fetch(url), found.needsChoice else { return await checkNow() }
-        variantChoice = VariantChoice(link: link.id, variants: found.variants)
+        guard !fragtSeite, let url = link.url else { return }
+        fragtSeite = true
+        defer { fragtSeite = false }
+        do {
+            let found = try await PriceFetcher().fetch(url)
+            if found.needsChoice { variantChoice = VariantChoice(link: link.id, variants: found.variants) } else { await checkNow() }
+        } catch {
+            // Den neuen Grund zeigt die Seite. War nur kein Netz da, bliebe alles, wie es ist: Dann sagt es ein Fenster.
+            let fehler = (error as? PriceFetcher.Failure) ?? .network
+            _ = await WatchService.apply(.failure(fehler), link: link.id, to: watch, center: SystemAlertCenter())
+            try? context.save()
+            ohneNetz = fehler != .cancelled && fehler.code == "network"
+        }
+    }
+
+    /// In der Liste wurde schon „Ausführung wählen“ getippt: hier nicht noch einmal danach fragen.
+    private func waehleGleich() async {
+        guard nav.waehltFuer == watch.uuid else { return }
+        nav.waehltFuer = nil
+        // Ein Blatt, das schon während des Seitenwechsels aufgehen soll, verschluckt iOS.
+        try? await Task.sleep(for: .milliseconds(600))
+        if let link = Pruefstand.offeneWahl(watch) { await askVariant(link) }
     }
 
     private func choose(_ variant: PriceParser.Variant, for link: UUID) {
         watch.waehle(variant.key, for: link)
         try? context.save()
         Task { await checkNow() }
+    }
+}
+
+/// Beim Öffnen gleich nach der Ausführung fragen, und sagen, wenn die Seite dafür nicht zu erreichen war.
+private struct WahlHilfe: ViewModifier {
+    @Binding var ohneNetz: Bool
+    let start: () async -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .task { await start() }
+            .alert(T("status.error.network"), isPresented: $ohneNetz) { Button {} label: { Text(verbatim: "OK") } }
     }
 }
 

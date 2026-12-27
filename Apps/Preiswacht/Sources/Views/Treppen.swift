@@ -114,7 +114,8 @@ struct StairLine: View {
 }
 
 /// Wo im großen Bild Treppe, gelbe Linie und die beiden Beschriftungen liegen. Keine berührt eine Stufe, auch wenn der Preis gestiegen ist
-/// oder schon am Anfang knapp über dem Wunschpreis lag: Dann rückt der Wunschpreis unter die Linie.
+/// oder schon am Anfang knapp über dem Wunschpreis lag: Dann rückt der Wunschpreis unter die Linie. Der Startpreis steht immer an der
+/// ersten Stufe: über ihr, und wenn die Treppe gleich danach steigt, unter ihr.
 struct TreppenLage: Equatable {
     let ecken: [CGPoint]
     let linie: CGFloat?
@@ -126,27 +127,66 @@ struct TreppenLage: Equatable {
     static let luft: CGFloat = 6
     /// Weiß zwischen Schrift und gelber Linie, halbe Strichstärke mitgerechnet.
     static let zurLinie: CGFloat = 5.5
+    /// Weiß zwischen beiden Beschriftungen, wenn sie untereinander stehen.
+    static let zueinander: CGFloat = 8
 
     init(_ steps: [StairGeometry.Step], target: Double?, size: CGSize, now: Date, zeile: CGFloat, anfangBreit: CGFloat?, zielBreit: CGFloat?) {
-        let kopf: CGFloat = anfangBreit == nil ? 2 : 2 + Self.luft + zeile
-        var fuss: CGFloat = 2
-        var punkte = StairLine.corners(steps, target: target, in: size, now: now, top: kopf, bottom: fuss)
-        var schrift: CGFloat?
-        if let zielBreit, target != nil, !steps.isEmpty {
-            let darueber = size.height - fuss - Self.zurLinie - zeile
-            if Self.spanne(punkte, bis: zielBreit + Self.luft).unten + Self.luft <= darueber {
-                schrift = darueber
-            } else {
-                fuss = 2 + Self.zurLinie + zeile
-                punkte = StairLine.corners(steps, target: target, in: size, now: now, top: kopf, bottom: fuss)
-                schrift = size.height - 2 - zeile
+        let hatZiel = target != nil && !steps.isEmpty, tief: CGFloat = 2 + Self.zurLinie + zeile
+        func ecken(oben: CGFloat, unten: CGFloat) -> [CGPoint] {
+            StairLine.corners(steps, target: target, in: size, now: now, top: oben, bottom: unten)
+        }
+        // Der Wunschpreis steht über der gelben Linie; berührt er dort etwas, darunter.
+        func wunsch(_ punkte: [CGPoint], bis boden: CGFloat?) -> CGFloat? {
+            guard let zielBreit, hatZiel else { return nil }
+            let oberkante = size.height - 2 - Self.zurLinie - zeile
+            let frei = max(Self.spanne(punkte, bis: zielBreit + Self.luft).unten + Self.luft, boden ?? 0)
+            return frei <= oberkante ? oberkante : nil
+        }
+        // Steigt die Treppe gleich nach dem Anfang, gehört der Startpreis unter die erste Stufe; darüber braucht das Bild dann keinen Platz.
+        var unter: (ecken: [CGPoint], unten: CGFloat, anfang: CGFloat, ziel: CGFloat?)?
+        if let anfangBreit {
+            let versuche: [CGFloat] = zielBreit == nil || !hatZiel ? [2] : [2, tief]
+            for unten in versuche where unter == nil {
+                let punkte = ecken(oben: 2, unten: unten)
+                let boden = hatZiel ? size.height - unten - Self.zurLinie : size.height
+                guard let top = Self.unterDerStufe(punkte, breit: anfangBreit, zeile: zeile, boden: boden) else { continue }
+                let schrift = unten == tief ? size.height - 2 - zeile : wunsch(punkte, bis: top + zeile + Self.zueinander)
+                if hatZiel, zielBreit != nil, schrift == nil { continue }
+                unter = (punkte, unten, top, schrift)
             }
         }
-        ecken = punkte
-        linie = target == nil || steps.isEmpty ? nil : size.height - fuss
+        if let unter {
+            self.ecken = unter.ecken
+            linie = hatZiel ? size.height - unter.unten : nil
+            anfang = unter.anfang
+            ziel = unter.ziel
+            return
+        }
+        let kopf: CGFloat = anfangBreit == nil ? 2 : 2 + Self.luft + zeile
+        var fuss: CGFloat = 2
+        var punkte = ecken(oben: kopf, unten: fuss)
+        var schrift = wunsch(punkte, bis: nil)
+        if schrift == nil, hatZiel, zielBreit != nil {
+            fuss = tief
+            punkte = ecken(oben: kopf, unten: fuss)
+            schrift = size.height - 2 - zeile
+        }
+        self.ecken = punkte
+        linie = hatZiel ? size.height - fuss : nil
         anfang = Self.spanne(punkte, bis: (anfangBreit ?? 0) + Self.luft).oben - Self.luft - zeile
         ziel = schrift
     }
+
+    /// Oberkante einer Beschriftung unter der ersten Stufe: nur, wenn die Treppe über ihr steigt und sonst nichts im Weg liegt.
+    private static func unterDerStufe(_ ecken: [CGPoint], breit: CGFloat, zeile: CGFloat, boden: CGFloat) -> CGFloat? {
+        guard let stufe = ecken.first?.y else { return nil }
+        let bereich = spanne(ecken, bis: breit + luft), top = stufe + luft
+        guard bereich.oben < stufe - 0.5, bereich.unten < stufe + 0.5, top + zeile <= boden else { return nil }
+        return top
+    }
+
+    /// Steigt der Preis gleich nach dem Anfang?
+    static func steigt(_ steps: [StairGeometry.Step]) -> Bool { steps.count > 1 && steps[1].price > steps[0].price + 0.004 }
 
     /// Höchste und tiefste Stelle der Treppe über der Breite einer Beschriftung.
     static func spanne(_ ecken: [CGPoint], bis x: CGFloat) -> (oben: CGFloat, unten: CGFloat) {
@@ -261,10 +301,9 @@ extension Path {
 
 extension Watch {
     /// Alle Messpunkte als Stufen, mit Versand wie der Wunschpreis.
-    var steps: [StairGeometry.Step] {
-        let ship = max(0, shipping ?? 0)
-        return sortedMarks.map { StairGeometry.Step(date: $0.date, price: $0.price + ship) }
-    }
+    var steps: [StairGeometry.Step] { sortedMarks.map(stufe) }
+
+    func stufe(_ m: PriceMark) -> StairGeometry.Step { StairGeometry.Step(date: m.date, price: mitVersand(m)) }
 }
 
 /// Markenzeichen „Die Linie schlägt an“: Die Treppe fällt mit ihrer letzten Stufe durch die Goldlinie. Vor dem Treffer liegt die Linie
@@ -470,7 +509,26 @@ struct RingingStairs: View {
     }
 }
 
-/// Die Beispieltreppe für die Begrüßung, nach derselben Zeichenregel wie jede echte.
+/// Dasselbe Bild in Ruhe und ohne Zahlen, von Kante zu Kante (Bezahlseite): Die Treppe ist unten, die Linie gibt nach.
+/// In einem niedrigen Bild ist die Mulde entsprechend kleiner.
+struct Muldenbild: View {
+    var body: some View {
+        GeometryReader { geo in
+            let mal: CGFloat = min(1, geo.size.height * 0.28 / StringGeometry.depth)
+            let linie: CGFloat = geo.size.height - StringGeometry.depth * mal - StringGeometry.thick
+            let g = StringGeometry(steps: Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true), target: Beispieltreppe.ziel,
+                                   line: linie, hitX: geo.size.width * 0.74, mal: mal, start: 0, top: 2)
+            GoldString(geometry: g, ring: 1)
+                .stroke(Palette.mark, style: StrokeStyle(lineWidth: StringGeometry.thick, lineJoin: .round))
+            FallingStairs(geometry: g, fall: 1, ring: 1)
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            FallingStairs(geometry: g, fall: 1, ring: 1, dot: true).fill(Palette.accent)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Die Beispieltreppe für Begrüßung und Bezahlseite, nach derselben Zeichenregel wie jede echte.
 enum Beispieltreppe {
     static let ziel = 75.0
     static func stufen(_ jetzt: Date, bisZiel: Bool) -> [StairGeometry.Step] {

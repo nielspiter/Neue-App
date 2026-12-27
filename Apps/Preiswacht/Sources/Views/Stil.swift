@@ -407,10 +407,12 @@ struct BlockButton: View {
     var flach = false
     /// Sieht gesperrt aus, weil noch etwas fehlt; antippen führt dorthin.
     var blass = false
+    /// Nur Rand: möglich, aber gerade nicht das Nächste, was zu tun ist.
+    var umriss = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy, flach: flach, blass: blass) }
+        Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy, flach: flach, blass: blass, umriss: umriss) }
             .buttonStyle(Schlicht())
             .disabled(busy)
     }
@@ -424,22 +426,27 @@ struct BlockLabel: View {
     var busy = false
     var flach = false
     var blass = false
+    var umriss = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var voll: Bool { isEnabled && !blass }
+    private var schrift: Color { !voll ? Palette.muted : umriss ? Palette.accent : Palette.onAccent }
+    private var flaeche: Color { umriss ? .clear : voll ? Palette.accent : Palette.hair }
 
     var body: some View {
+        let form = RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
         HStack(spacing: 8) {
             if busy { Dreher() } else if let symbol { Image(systemName: symbol).font(.system(size: 18, weight: .medium)).accessibilityHidden(true) }
             Text(title).schrift(.knopf, .medium).multilineTextAlignment(.center).lineLimit(oneLine ? 1 : nil).truncationMode(.middle)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize && !flach ? 84 : 56)
+        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize && !flach ? 84 : umriss ? 52 : 56)
         // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
-        .foregroundStyle(voll ? Palette.onAccent : Palette.muted)
-        .background(voll ? Palette.accent : Palette.hair, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .foregroundStyle(schrift)
+        .background(flaeche, in: form)
+        .overlay { if umriss { form.strokeBorder(voll ? Palette.accent : Palette.line, lineWidth: 1.5) } }
         .contentShape(Rectangle())
     }
 }

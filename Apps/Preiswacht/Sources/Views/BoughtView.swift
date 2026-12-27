@@ -32,7 +32,7 @@ struct BoughtView: View {
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil).onAppear { nav.fotoBereit = true } }
+            .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil).modifier(FotoRuhe { nav.fotoBereit = true }) }
             .modifier(Mitteilungsstand(aus: $notificationsOff))
             .modifier(Behebung(linkFuer: $linkFuer, preisFuer: $preisFuer))
             .task { await oeffneFuersFoto() }
@@ -43,11 +43,11 @@ struct BoughtView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(Claim.titel(erster, now: now))
-                if !Pruefstand.wartetAufWahl(bought) { Pruefzeile(watches: bought).padding(.top, 4) }
+                Pruefzeile(watches: bought).padding(.top, 4)
                 if Claim.erinnerungFaelltAus(bought, mitteilungenAus: notificationsOff, now: now) {
                     MitteilungenAus(text: T("bought.notif.off")).padding(.top, 12)
                 }
-                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1, erledigt: { erledigt(erster) }, zumLink: { linkFuer = erster },
+                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1, sagtWahl: !Pruefstand.wartetAufWahl(bought), erledigt: { erledigt(erster) }, zumLink: { linkFuer = erster },
                           behebe: { behebe(erster, $0) })
                     .contextMenu { menu(erster) }
                 if bought.count > 1 { andere.padding(.top, 16) }
@@ -75,7 +75,9 @@ struct BoughtView: View {
 
     private func behebe(_ w: Watch, _ stoerung: Stoerung) {
         // Die Seite des Kaufs lädt den Shop noch einmal und stellt die Ausführungen zur Wahl.
-        if stoerung == .ausfuehrung { path = [w.uuid] } else { preisFuer = w }
+        guard stoerung == .ausfuehrung else { return preisFuer = w }
+        nav.waehltFuer = w.uuid
+        path = [w.uuid]
     }
 
     @ViewBuilder private func menu(_ w: Watch) -> some View {
@@ -191,8 +193,14 @@ enum Claim {
         return stoerung
     }
 
-    /// Der Shop rechnet anders: Bis die Währung geklärt ist, vergleicht die App nichts. Steht bei jedem Kauf, groß wie als Zeile.
-    static func waehrung(_ w: Watch) -> String? { w.suggestedCurrency.map { T("status.currency", $0) } }
+    /// Der Shop rechnet anders: Bis die Währung geklärt ist, vergleicht die App nichts. Steht bei jedem Kauf, groß wie als Zeile. Nach der
+    /// Frist gibt es nichts mehr zu vergleichen.
+    static func waehrung(_ w: Watch, now: Date) -> String? {
+        expired(w, now: now) ? nil : w.suggestedCurrency.map { T("status.currency", $0) }
+    }
+
+    /// Bis zur Wahl der Ausführung prüft die App nichts: Dann ist sie der nächste Schritt, außer es gibt schon Geld zurückzuholen.
+    static func wartetAufWahl(_ w: Watch, now: Date) -> Bool { stoerung(w, now: now) == .ausfuehrung && !lohnt(w, now: now) }
 
     /// Seit dem Kauf hat sich nichts bewegt, oder die App weiß es nicht: Dann gibt es nichts zu zeichnen als die Frist.
     static func nurFrist(_ w: Watch) -> Bool {
@@ -231,7 +239,7 @@ enum Claim {
             parts.append(daysText(d, now: now))
             if !expired(w, now: now) { parts.append(T("bought.until", d.spokenDay)) }
         }
-        if let waehrung = waehrung(w) { parts.append(waehrung) }
+        if let waehrung = waehrung(w, now: now) { parts.append(waehrung) }
         return parts.joined(separator: ", ")
     }
 
@@ -290,7 +298,7 @@ struct KaufBetrag: View {
             if let text = Claim.remaining(watch, now: now) {
                 Text(text).schrift(.text, .semibold).foregroundStyle(Palette.markInk).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
-            if let satz = Claim.waehrung(watch) {
+            if let satz = Claim.waehrung(watch, now: now) {
                 Text(satz).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
         }
@@ -329,12 +337,16 @@ struct KaufKarte: View {
     let watch: Watch
     let now: Date
     let mehrere: Bool
+    /// Die Zeile unter dem Titel gilt anderen Käufen: Dass dieser auf die Wahl wartet, steht dann hier.
+    let sagtWahl: Bool
     let erledigt: () -> Void
     let zumLink: () -> Void
     let behebe: (Stoerung) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
+
+    private var wartet: Bool { Claim.wartetAufWahl(watch, now: now) }
 
     private var hoch: CGFloat {
         if Claim.expired(watch, now: now) { return Screen.isSmall ? 196 : 300 }
@@ -357,8 +369,11 @@ struct KaufKarte: View {
             }
             .buttonStyle(.plain)
             .padding(.top, big ? 24 : 16)
-            if let stoerung = Claim.stoerung(watch, now: now) {
+            if let stoerung = Claim.stoerung(watch, now: now), !wartet {
                 StoerungsZeile(stoerung: stoerung, name: watch.name) { behebe(stoerung) }.padding(.top, big ? 16 : 12)
+            }
+            if wartet, sagtWahl {
+                Text(T("check.noVariant")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             }
             if Claim.expired(watch, now: now) {
                 BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
@@ -366,6 +381,8 @@ struct KaufKarte: View {
                 ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
             } else if Claim.brauchtLink(watch, now: now) {
                 BlockButton(title: T("shops.addLink"), action: zumLink).padding(.top, 24).accessibilityIdentifier("addShop")
+            } else if wartet {
+                BlockButton(title: T("variant.choose")) { behebe(.ausfuehrung) }.padding(.top, 24).accessibilityIdentifier("chooseVariant")
             }
             if big { KaufBild(watch: watch, now: now, hoch: hoch).padding(.top, 8) }
             if Claim.lohnt(watch, now: now) { ClaimHint(watch: watch).padding(.top, 8) }
@@ -394,7 +411,7 @@ struct KaufZeile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             angaben
-            if let satz = Claim.waehrung(watch) {
+            if let satz = Claim.waehrung(watch, now: now) {
                 Text(satz).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true)
             }
         }

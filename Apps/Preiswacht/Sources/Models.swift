@@ -17,6 +17,9 @@ struct PriceMark: Codable, Hashable, Identifiable {
     var date: Date
     var price: Double
     var source: Source
+    /// Versand, der zu dieser Messung gehörte; festgehalten, sobald ein anderer gilt (`WatchService.settle`). `nil`: Es gilt der heutige,
+    /// auch bei Daten aus älteren Fassungen.
+    var shipping: Double? = nil
 }
 
 /// Ein Shop, in dem dasselbe Produkt angeboten wird (SOLL.md P2). Merkt sich den zuletzt gelesenen Stand dieser Seite.
@@ -102,11 +105,21 @@ final class Watch {
     var current: Double? { sortedMarks.last?.price }
     var lowest: Double? { marks.map(\.price).min() }
     /// Aktueller Preis plus Versand: Grundlage für Wunschpreis-Vergleich, Abstand und Pegel.
-    var currentTotal: Double? { PriceRules.total(price: current, shipping: shipping) }
-    /// Was zu jeder Messung dazukommt: Der Wunschpreis meint den Preis mit Versand, der bezahlte Preis nach dem Kauf nicht.
+    var currentTotal: Double? { sortedMarks.last.map(mitVersand) }
+    /// Preis einer Messung mit dem Versand, der damals galt: Wechselt später der Shop, ändert sich ihre Zahl nicht mehr.
+    func mitVersand(_ m: PriceMark) -> Double { m.price + max(0, m.shipping ?? shipping ?? 0) }
+    /// Was heute zu einem Preis dazukommt: Der Wunschpreis meint den Preis mit Versand, der bezahlte Preis nach dem Kauf nicht.
     var aufschlag: Double { isPurchased ? 0 : max(0, shipping ?? 0) }
-    /// Kennzahlen aus den Messpunkten (Durchschnitt, Tiefster, Höchster).
-    var stats: PriceRules.Stats? { PriceRules.stats(marks) }
+    /// So steht eine Messung da: vor dem Kauf mit ihrem Versand, danach ohne.
+    func betrag(_ m: PriceMark) -> Double { isPurchased ? m.price : m.price + max(0, m.shipping ?? aufschlag) }
+    /// Kennzahlen aus den Messpunkten (Durchschnitt, Tiefster, Höchster), jede so gerechnet, wie sie dasteht.
+    var stats: PriceRules.Stats? {
+        PriceRules.stats(marks.map { m in
+            var gezeigt = m
+            gezeigt.price = betrag(m)
+            return gezeigt
+        })
+    }
     var isPurchased: Bool { purchasedAt != nil }
     /// Shop, auf den `url` gerade zeigt.
     var currentLink: ShopLink? { links.first { $0.urlString == urlString } }
@@ -262,6 +275,8 @@ final class Watch {
     func nimmVersand(_ text: String) -> String? {
         let betrag = PriceRules.shippingValue(text)
         guard betrag != nil || text.trimmingCharacters(in: .whitespaces).isEmpty else { return T("target.unreadable") }
+        // Der eigene Versand gilt für alle Shops, also auch für jede frühere Messung.
+        if betrag != shipping { for i in marks.indices { marks[i].shipping = nil } }
         shipping = betrag
         shippingFromShop = false
         notifiedPrice = nil
@@ -319,15 +334,16 @@ final class Watch {
         let mark: PriceMark
         let currency: String
         let purchased: Bool
+        let shipping: Double?
         let left: Set<UUID>
     }
 
     func take(_ id: UUID) -> RemovedMark? {
-        removeMark(id).map { RemovedMark(mark: $0, currency: currency, purchased: isPurchased, left: Set(marks.map(\.id))) }
+        removeMark(id).map { RemovedMark(mark: $0, currency: currency, purchased: isPurchased, shipping: shipping, left: Set(marks.map(\.id))) }
     }
 
     func canUndo(_ gone: RemovedMark) -> Bool {
-        currency == gone.currency && isPurchased == gone.purchased && Set(marks.map(\.id)) == gone.left
+        currency == gone.currency && isPurchased == gone.purchased && shipping == gone.shipping && Set(marks.map(\.id)) == gone.left
     }
 
     /// `false`, wenn die Messung nicht mehr passt; dann bleibt alles, wie es ist.
@@ -451,7 +467,7 @@ enum PriceRules {
         guard let start else { return sorted }
         var out = sorted.filter { $0.date >= start }
         if let before = sorted.last(where: { $0.date < start }) {
-            out.insert(PriceMark(id: before.id, date: start, price: before.price, source: before.source), at: 0)
+            out.insert(PriceMark(id: before.id, date: start, price: before.price, source: before.source, shipping: before.shipping), at: 0)
         }
         return out
     }

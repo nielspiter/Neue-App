@@ -100,6 +100,9 @@ struct Bezahlseite: View {
     @State private var stelltWiederHer = false
     @State private var meldung: Meldung?
     @State private var zusage: Reminders.Promise = .ifAllowed
+    /// Höhe von Titel und Einleitung und von allem unter dem Bild: Es bekommt den Rest.
+    @State private var kopfHoch: CGFloat = 0
+    @State private var restHoch: CGFloat = 0
     var mass = Mass()
     @Environment(\.jetzt) private var jetzt
     @Environment(\.rand) private var rand
@@ -115,9 +118,22 @@ struct Bezahlseite: View {
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
+        GeometryReader { geo in seite(tarife, wahl: wahl, sichtbar: geo.size.height) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
+            .overlay(alignment: .top) { Palette.paper.frame(height: rand.top).offset(y: -rand.top).allowsHitTesting(false).accessibilityHidden(true) }
+            .background(Palette.paper.ignoresSafeArea())
+            .task { await core.purchases.loadProducts() }
+            .task { zusage = await Reminders.promise() }
+            .onChange(of: core.purchases.hasAccess) { _, frei in if frei { onClose() } }
+            .alert(item: $meldung) { m in
+                Alert(title: Text(m.titel), message: Text(m.text), dismissButton: .cancel(Text(verbatim: "OK")))
+            }
+    }
+
+    private func seite(_ tarife: [Tarif], wahl: Tarif?, sichtbar: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                kopf
+                kopf.hoehe($kopfHoch)
                 // Bei sehr großer Schrift zuerst die Preise: Sie sollen ohne Rollen neben dem Knopf stehen.
                 if gross {
                     tarifListe(tarife, wahl: wahl).padding(.top, 16)
@@ -125,25 +141,39 @@ struct Bezahlseite: View {
                     vorteile.padding(.top, 24)
                     verweise.padding(.top, 16)
                 } else {
-                    vorteile.padding(.top, abstand)
-                    tarifListe(tarife, wahl: wahl).padding(.top, abstand)
-                    if let wahl { erinnerung(wahl).padding(.top, Screen.isSmall ? 12 : 16) }
+                    bild(sichtbar)
+                    VStack(alignment: .leading, spacing: 0) {
+                        vorteile
+                        tarifListe(tarife, wahl: wahl).padding(.top, abstand)
+                        if let wahl { erinnerung(wahl).padding(.top, Screen.isSmall ? 8 : 16) }
+                    }
+                    .hoehe($restHoch)
                 }
             }
-            .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
+            .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, Self.unten(gross: gross))
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicatorsFlash(onAppear: true)
-        .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
-        .overlay(alignment: .top) { Palette.paper.frame(height: rand.top).offset(y: -rand.top).allowsHitTesting(false).accessibilityHidden(true) }
-        .background(Palette.paper.ignoresSafeArea())
-        .task { await core.purchases.loadProducts() }
-        .task { zusage = await Reminders.promise() }
-        .onChange(of: core.purchases.hasAccess) { _, frei in if frei { onClose() } }
-        .alert(item: $meldung) { m in
-            Alert(title: Text(m.titel), message: Text(m.text), dismissButton: .cancel(Text(verbatim: "OK")))
+    }
+
+    private static func unten(gross: Bool) -> CGFloat { Screen.isSmall && !gross ? 4 : 16 }
+
+    /// So hoch wird das Bild: was übrig bleibt, höchstens 170, klein 64. Bliebe weniger als 40, fehlt es, damit Preise und Knopf ohne
+    /// Rollen dastehen.
+    static func bildHoehe(frei: CGFloat, klein: Bool) -> CGFloat? {
+        let hoch = min(klein ? 64 : 170, frei.rounded(.down) - 1)
+        return hoch >= 40 ? hoch : nil
+    }
+
+    @ViewBuilder private func bild(_ sichtbar: CGFloat) -> some View {
+        let rand: CGFloat = Screen.isSmall ? 8 : 20
+        let frei: CGFloat = sichtbar - self.rand.titel - kopfHoch - restHoch - 2 * rand - Self.unten(gross: false)
+        if restHoch > 0, let hoch = Self.bildHoehe(frei: frei, klein: Screen.isSmall) {
+            Muldenbild().frame(height: hoch).padding(.horizontal, -20).padding(.vertical, rand)
+        } else {
+            Color.clear.frame(height: abstand)
         }
     }
 

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import UIKit
 
 /// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt). Im normalen Gebrauch wirkungslos.
@@ -49,10 +50,18 @@ enum ShotDemo {
     /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink|wahl|waehrung`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }
+    /// `-shotWahl YES`: nur eine aus Safari geteilte Wache, deren Seite mehrere Ausführungen hat.
+    private static var wahl: Bool { an("shotWahl") }
 
-    /// Wartet, bis das gewünschte Blatt aufgeht, höchstens zehn Sekunden. So entsteht kein Foto davor.
-    static func warteAufFenster(_ passt: ([UIViewController]) -> Bool) async {
-        for _ in 0..<100 where !passt(offeneFenster) { try? await Task.sleep(for: .milliseconds(100)) }
+    /// Wartet, bis so viele Blätter offen sind und keines sich mehr bewegt, höchstens 15 Sekunden. So entsteht kein Foto davor oder mittendrin.
+    static func warteBisRuhig(_ zahl: Int) async {
+        var ruhig = 0
+        for _ in 0..<150 where ruhig < 4 {
+            let blaetter = offeneFenster
+            let still = blaetter.allSatisfy { !$0.isBeingPresented && !$0.isBeingDismissed && $0.transitionCoordinator == nil }
+            ruhig = blaetter.count >= zahl && still ? ruhig + 1 : 0
+            try? await Task.sleep(for: .milliseconds(100))
+        }
     }
 
     /// Alles, was gerade übereinander liegt, von unten nach oben.
@@ -104,7 +113,7 @@ enum ShotDemo {
         let existing = (try? context.fetchCount(FetchDescriptor<Watch>())) ?? 0
         guard existing == 0 else { return }
         let now = uhr ?? Date()
-        let wachen = long ? langeNamen(now) : Array(alltag(now).prefix(problems ? 3 : count))
+        let wachen = wahl ? [offeneWahl(now)] : long ? langeNamen(now) : Array(alltag(now).prefix(problems ? 3 : count))
         for w in wachen + kaeufe(now) { context.insert(w) }
         try? context.save()
     }
@@ -153,6 +162,12 @@ enum ShotDemo {
         for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d, 8, 5, now)) }
         verbinde(coffee, [link("shop-b.example", 489, now)], now)
         return [lamp, headphones, shoes, coffee]
+    }
+
+    private static func offeneWahl(_ now: Date) -> Watch {
+        let w = Watch(title: T("demo.w1"), shop: "shop-d.example", price: nil, source: .web, now: now)
+        verbinde(w, [ShopLink(urlString: "https://shop-d.example/p/1", shop: "shop-d.example", checkedAt: geprueft(now), error: "variants")], now)
+        return w
     }
 
     private static func langeNamen(_ now: Date) -> [Watch] {
@@ -223,5 +238,22 @@ enum ShotDemo {
             out.append(lamp)
         }
         return out
+    }
+}
+
+/// Nur für Bildschirmfotos: Ein Blatt bleibt leer, bis es steht. Danach darf auch die Seite dahinter erscheinen.
+struct FotoRuhe: ViewModifier {
+    let steht: () -> Void
+    @State private var ruhig = !ShotDemo.isShot
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(ruhig ? 1 : 0)
+            .task {
+                guard !ruhig else { return }
+                await ShotDemo.warteBisRuhig(1)
+                ruhig = true
+                steht()
+            }
     }
 }

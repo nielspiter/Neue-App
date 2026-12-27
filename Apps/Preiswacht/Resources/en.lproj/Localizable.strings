@@ -209,6 +209,7 @@
 "check.background" = "Also checks in the background";
 "check.last" = "last %@";
 "check.noLink" = "Not checked without a link";
+"check.noVariant" = "Not checked until you choose a version";
 "check.noLink.long" = "Without a shop link, the price is not checked.";
 "shops.addLink" = "Add a shop link";
 "empty.how" = "Paste a link, set your price, done.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Type a link";
 "add.fetching" = "Getting the price …";
 "add.newPage" = "Got the price from the new page. Please check it, then start watching.";
+"add.newLink" = "New link, price not fetched yet";
 "add.optional" = "Optional";
 "consent.head.out" = "What is sent";
 "consent.head.stored" = "What is stored";

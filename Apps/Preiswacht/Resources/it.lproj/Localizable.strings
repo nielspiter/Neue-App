@@ -209,6 +209,7 @@
 "check.background" = "Controlla anche in background";
 "check.last" = "ultima %@";
 "check.noLink" = "Senza link nessun controllo";
+"check.noVariant" = "Senza versione nessun controllo";
 "check.noLink.long" = "Senza link al negozio, il prezzo non viene controllato.";
 "shops.addLink" = "Aggiungi link del negozio";
 "empty.how" = "Incolla un link, imposta il tuo prezzo, fatto.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Scrivi il link";
 "add.fetching" = "Recupero del prezzo …";
 "add.newPage" = "Prezzo della nuova pagina recuperato. Controllalo e crea la sorveglianza.";
+"add.newLink" = "Nuovo link, prezzo non ancora recuperato";
 "add.optional" = "Facoltativo";
 "consent.head.out" = "Che cosa viene inviato";
 "consent.head.stored" = "Che cosa viene conservato";

@@ -79,6 +79,11 @@ struct Pruefstand: Equatable {
         return !mitLink.isEmpty && mitLink.allSatisfy { stoerung($0) == .ausfuehrung }
     }
 
+    /// Der Shop, bei dem als Nächstes die Ausführung zu wählen ist, solange die App deshalb nichts prüft.
+    static func offeneWahl(_ watch: Watch) -> ShopLink? {
+        stoerung(watch) == .ausfuehrung ? watch.links.first { watch.zustand($0) == "variants" } : nil
+    }
+
     /// Wann zuletzt wirklich ein Preis von einer Shop-Seite gelesen wurde. Daten aus älteren Fassungen kennen nur `lastCheck`.
     static func gelesen(_ watch: Watch) -> Date? {
         if let zeit = watch.links.compactMap(\.readAt).max() { return zeit }
@@ -97,7 +102,7 @@ struct Pruefstand: Equatable {
         let mitLink = watches.filter(hatLink)
         guard !mitLink.isEmpty else { return Pruefstand(wann: T("check.noLink")) }
         if laeuft { return Pruefstand(wann: T("detail.checking"), bietetPlus: !plus) }
-        if wartetAufWahl(watches) { return Pruefstand(wann: T("add.unchecked.variants")) }
+        if wartetAufWahl(watches) { return Pruefstand(wann: T("check.noVariant")) }
         var zuletzt: String?
         if let um = gescheitert(mitLink) {
             zuletzt = T("check.failed", um.stempel(now))

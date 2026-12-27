@@ -29,7 +29,7 @@ struct RootView: View {
         }
         // Eingabefenster schieben die Leiste nicht hoch.
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .opacity((ShotDemo.openAdd && !nav.addSeen) || !nav.fotoBereit ? 0 : 1)
+        .opacity((ShotDemo.openAdd && !nav.addRuhig) || !nav.fotoBereit ? 0 : 1)
         .background(Palette.paper)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .sheet(isPresented: $nav.showAdd) { AddWatchView() }

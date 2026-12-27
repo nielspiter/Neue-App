@@ -71,7 +71,7 @@ struct AddWatchView: View {
     /// Linkzeile im Formular.
     @FocusState private var zeileFocused: Bool
     /// Auf Fotos bleibt alles leer, bis das Blatt der Zustimmung oder die Tastatur kommt.
-    @State private var wartetAufsFoto = ["zustimmung", "link-fehler", "link-tippen"].contains(ShotDemo.form ?? "")
+    @State private var wartetAufsFoto = ["zustimmung", "hand-wunsch", "ausfuehrung", "link-fehler", "link-tippen"].contains(ShotDemo.form ?? "")
     /// Höhe von Titel, Reitern und Meldung: Das Schild bekommt den Rest.
     @State private var kopfHoch: CGFloat = 0
 
@@ -79,10 +79,13 @@ struct AddWatchView: View {
     private var hasForm: Bool { way == .hand || f.hasDraft }
     /// Nur „Welche Ausführung?“ ist offen: Preis, Versand und Wunschpreis warten.
     private var fragt: Bool { f.fragtAusfuehrung(way) }
+    /// Statt der geholten Seite steht schon eine andere im Feld. `sicht`: was davon noch gilt.
+    private var neuerLink: Bool { f.andereSeite(tippt: zeileFocused) }
+    private var sicht: Eingabe { f.sicht(tippt: zeileFocused) }
     /// Eine getane Bitte verschwindet, aber erst nach dem Tippen: Sonst rutscht das Preisfeld unter dem Finger weg. Steht statt der
-    /// geholten Seite schon eine andere im Feld, gilt auch die Frage nach der Ausführung nicht mehr.
+    /// geholten Seite schon eine andere im Feld, gilt nicht mehr, was die App über jene sagte.
     private var zeigtNotiz: Bool {
-        f.zeigtMeldung && !zeigtFeld && !(f.hinweisErledigt && !priceFocused) && !(fragt && f.schritt(way) != .ausfuehrung)
+        f.zeigtMeldung && !zeigtFeld && !(f.hinweisErledigt && !priceFocused) && !(neuerLink && f.giltNurDort)
     }
     /// Reiter Link mit Eingabefeld, bevor eine Seite geholt ist.
     private var zeigtFeld: Bool { way == .link && !f.hasDraft && !working && (linkOffen || !f.link.isEmpty) }
@@ -112,6 +115,7 @@ struct AddWatchView: View {
                 }
             }
             .modifier(blaetter)
+            .modifier(FotoRuhe { nav.addRuhig = true })
     }
 
     /// Alles, was sich über das Blatt legt.
@@ -314,22 +318,53 @@ struct AddWatchView: View {
     /// Erst der Preis groß mit der Goldlinie darunter, dann die Angaben als Zeilen. In allen drei Wegen gleich.
     private var form: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !fragt {
-                FlexRow {
-                    Text(T("add.price")).schrift(.neben).foregroundStyle(Palette.muted)
-                    FlexGap()
-                    if let titel = Self.fotoTitel(way, hadPhoto: f.hadPhoto) { fotoMenue(T(titel)) }
-                }
+            if neuerLink, sicht.price.isEmpty {
+                preisKopf
+                nochNichtGeholt
+            } else if !fragt {
+                preisKopf
                 PreisFeld(titel: T("add.price"), text: $f.price, currency: $f.currency, tippt: $priceFocused)
                     .onChange(of: f.price) { _, _ in f.preisGetippt() }
                 // Bei sehr großer Schrift steht der Satz zum Knopf hier, der Fuß wäre sonst zu hoch.
                 if big, let satz = f.ungeprueft { ungeprueft(satz).padding(.top, 8).padding(.bottom, 16) }
                 // Preis bekannt: den Wunschpreis gleich an der Goldlinie ziehen. Sonst eine einfache Zeile.
-                if let base = f.totalToday { wunsch(base) }
+                if let base = sicht.totalToday { wunsch(base) }
             } else if f.schritt(way) == .ausfuehrung {
                 VariantenListe(variants: f.varianten, pick: takeVariant).padding(.bottom, 16)
             }
-            zeilen.padding(.top, fragt || f.totalToday == nil ? 12 : 0)
+            zeilen.padding(.top, fragt || sicht.totalToday == nil ? 12 : 0)
+        }
+    }
+
+    private var preisKopf: some View {
+        FlexRow {
+            Text(T("add.price")).schrift(.neben).foregroundStyle(Palette.muted)
+            FlexGap()
+            if let titel = Self.fotoTitel(way, hadPhoto: f.hadPhoto) { fotoMenue(T(titel)) }
+        }
+    }
+
+    /// Zum neuen Link gibt es noch keinen Preis: weder der alte noch sein Wunschpreis stehen da, als gälten sie.
+    private var nochNichtGeholt: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BigPrice("–").accessibilityHidden(true)
+            Text(T("add.newLink")).schrift(.text, .semibold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.bottom, 12)
+        .accessibilityIdentifier("newLink")
+    }
+
+    /// Ein Feld zeigt, was für den Link im Formular gilt; geschrieben wird nur, was der Nutzer wirklich ändert.
+    private func feld(_ stelle: WritableKeyPath<Eingabe, String>) -> Binding<String> {
+        Binding(get: { sicht[keyPath: stelle] }, set: { neu in
+            if neu != sicht[keyPath: stelle] { f[keyPath: stelle] = neu }
+        })
+    }
+
+    @ViewBuilder private func grund(_ text: String?) -> some View {
+        if let text {
+            Text(text).schrift(.klein).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: big ? .leading : .trailing).padding(.bottom, 10)
         }
     }
 
@@ -345,7 +380,7 @@ struct AddWatchView: View {
     }
 
     @ViewBuilder private func wunsch(_ base: Double) -> some View {
-        let ziel = PriceParser.number(f.target) ?? PriceRules.suggestedTarget(base)
+        let ziel = PriceParser.number(sicht.target) ?? PriceRules.suggestedTarget(base)
         GapLine(current: base, target: ziel, currency: f.currency)
         GoldLine(steps: [.init(date: now, price: base)],
                  target: Binding(get: { ziel }, set: { f.sichereWunsch($0) }),
@@ -354,30 +389,37 @@ struct AddWatchView: View {
             .sheet(isPresented: $typing) {
                 WunschSheet(name: f.title.trimmingCharacters(in: .whitespaces), heute: base, currency: f.currency, bisher: ziel,
                             vorschlag: PriceRules.suggestedTarget(base)) { f.sichereWunsch($0) }
+                    .modifier(FotoRuhe {})
             }
+    }
+
+    private var wunschFeld: Binding<String> {
+        Binding(get: { sicht.target }, set: { if $0 != sicht.target { f.setzeWunsch($0) } })
     }
 
     private var zeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Direkt unter dem Preis, wo sonst die Goldlinie liegt.
-            if !fragt, f.totalToday == nil {
+            if !fragt || neuerLink, sicht.totalToday == nil {
                 Formzeile(T("detail.target")) {
-                    Formfeld(titel: T("detail.target"), text: Binding(get: { f.target }, set: { f.setzeWunsch($0) }), art: .betrag, platz: T("add.optional"))
+                    Formfeld(titel: T("detail.target"), text: wunschFeld, art: .betrag, platz: T("add.optional"))
                 }
+                grund(sicht.wunschGrund)
             }
-            Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: $f.title, platz: T("empty.title")).accessibilityIdentifier("productField") }
+            Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: feld(\.title), platz: T("empty.title")).accessibilityIdentifier("productField") }
             if let v = f.gewaehlt {
                 Formzeile(T("variant.row")) {
                     Handlung(title: v.anzeige, stil: .text, weight: .regular, action: waehleAusfuehrung)
                         .accessibilityLabel(T("variant.row")).accessibilityValue(v.anzeige).accessibilityIdentifier("chosenVariant")
                 }
             }
-            Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: $f.shop, platz: T("add.optional")) }
-            if !fragt {
+            Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: feld(\.shop), platz: T("add.optional")) }
+            if !fragt || neuerLink {
                 Formzeile(T("add.shipping")) {
-                    Formfeld(titel: T("add.shipping"), text: $f.shipping, art: .betrag, platz: T("add.optional"))
+                    Formfeld(titel: T("add.shipping"), text: feld(\.shipping), art: .betrag, platz: T("add.optional"))
                         .onChange(of: f.shipping) { _, _ in f.suggestTarget() }
                 }
+                grund(sicht.versandGrund)
             }
             Formzeile(T("add.way.link")) {
                 Formfeld(titel: T("add.way.link"), text: $f.link, art: .link, platz: "https://…").focused($zeileFocused).accessibilityIdentifier("linkField")
@@ -590,11 +632,7 @@ struct AddWatchView: View {
             way = .photo
             spaeter {
                 showConsent = true
-                Task {
-                    // Zwei Blätter übereinander: dieses und die Zustimmung. Schon wenn sie hochfährt, erscheint die Seite dahinter.
-                    await ShotDemo.warteAufFenster { $0.count >= 2 }
-                    wartetAufsFoto = false
-                }
+                zeigeMitBlatt()
             }
         case "link": way = .link
         case "link-tippen":
@@ -614,7 +652,10 @@ struct AddWatchView: View {
             // Schon gewählt, noch einmal geöffnet.
             gefunden(Self.beispielVarianten)
             f.waehle(Self.beispielVarianten[0])
-            spaeter(waehleAusfuehrung)
+            spaeter {
+                waehleAusfuehrung()
+                zeigeMitBlatt()
+            }
         case "link-geholt": geholt(preis: true)
         case "link-anders":
             geholt(preis: true)
@@ -656,8 +697,22 @@ struct AddWatchView: View {
         case "hand-wunsch":
             way = .hand
             ausgefuellt()
-            spaeter { typing = true }
+            spaeter {
+                typing = true
+                zeigeMitBlatt()
+            }
+        case "versand-unlesbar":
+            geholt(preis: true)
+            f.shipping = "frei"
         default: break
+        }
+    }
+
+    /// Zwei Blätter übereinander: Erst wenn auch das obere steht, erscheint die Seite dahinter.
+    private func zeigeMitBlatt() {
+        Task { @MainActor in
+            await ShotDemo.warteBisRuhig(2)
+            wartetAufsFoto = false
         }
     }
 

@@ -104,9 +104,44 @@ struct Eingabe: Equatable {
     /// Preis heute plus Versand (Grundlage für den Vorschlag).
     var totalToday: Double? { PriceRules.total(price: PriceParser.number(price), shipping: PriceRules.shippingValue(shipping)) }
 
+    /// Im Feld steht ein anderer Link als der geholte: Preis, Name und Laden von dort gelten für ihn nicht. `tippt`: Er wird gerade
+    /// eingegeben und ist vielleicht noch keiner.
+    func andereSeite(tippt: Bool = false) -> Bool {
+        guard hasDraft, !filled.url.isEmpty else { return false }
+        return tippt && !link.trimmingCharacters(in: .whitespaces).isEmpty ? adresse != filled.url : abschluss == .holen
+    }
+
+    /// Was davon zu zeigen ist: nur, was auch nach dem Holen bliebe. Der alte Stand bleibt gemerkt und kommt mit dem alten Link zurück.
+    func sicht(tippt: Bool = false) -> Eingabe {
+        guard andereSeite(tippt: tippt) else { return self }
+        var s = self
+        s.leavePage()
+        if s.shop.isEmpty, let host = PriceRules.normalizedURL(link)?.host() { s.shop = PriceRules.shortHost(host) }
+        return s
+    }
+
+    /// Die Meldung sagt etwas über die geholte Seite, nicht über den neuen Link.
+    var giltNurDort: Bool {
+        message.isEmpty || ["add.linkNoPrice", "add.fromPrice", "add.newPage", "status.error.network", "status.error.variants"].contains { T($0) == message }
+    }
+
+    /// Steht im Feld Versand etwas, das kein Betrag ist, ginge es beim Sichern still verloren.
+    var versandGrund: String? {
+        let leer = shipping.trimmingCharacters(in: .whitespaces).isEmpty
+        return leer || PriceRules.shippingValue(shipping) != nil ? nil : T("target.unreadable")
+    }
+
+    /// Dasselbe im Feld Wunschpreis, das ohne Preis dasteht. Mit Preis gilt statt etwas Unlesbarem der gezeigte Vorschlag.
+    var wunschGrund: String? {
+        guard totalToday == nil else { return nil }
+        let wunsch = Wunsch(target, heute: nil, bisher: nil)
+        return [.null, .unlesbar].contains(wunsch.stand) ? wunsch.satz(currency) : nil
+    }
+
     /// Kommt der Preis später von der Seite, darf er noch fehlen. Kann die App sie nicht lesen, muss er dastehen.
     /// Mit Link geht es auch ohne Namen: Den nennt die Seite, bis dahin steht überall der Shop.
     var canSave: Bool {
+        guard versandGrund == nil, wunschGrund == nil else { return false }
         guard adresse != nil || !title.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
         return hatPreis || (adresse != nil && abschluss != .preisFehlt)
     }

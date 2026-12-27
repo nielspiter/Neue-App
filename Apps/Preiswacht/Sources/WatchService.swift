@@ -215,16 +215,24 @@ enum WatchService {
     @discardableResult
     static func settle(_ watch: Watch, now: Date = Date()) -> ShopLink? {
         guard let best = watch.rankedLinks.first(where: { watch.zaehlt($0, um: now) }), let price = best.price else { return nil }
+        let andererShop = !watch.urlString.isEmpty && watch.urlString != best.urlString, bisher = watch.shipping
         watch.urlString = best.urlString
         if watch.links.count > 1 || watch.shop.isEmpty { watch.shop = best.displayShop }
-        // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat.
-        if watch.shippingFromShop || (watch.shipping == nil && best.shipping != nil) {
+        // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat. Vorher bekommt jede frühere Messung fest, was bis jetzt galt.
+        if bisher == nil || watch.shippingFromShop {
+            if andererShop || (bisher != nil && bisher != best.shipping) {
+                for i in watch.marks.indices where watch.marks[i].shipping == nil { watch.marks[i].shipping = bisher ?? 0 }
+            }
             watch.shipping = best.shipping
             watch.shippingFromShop = best.shipping != nil
         }
-        // Gleicher Preis wie zuletzt: kein neuer Messpunkt, damit die Treppe nur echte Stufen zeigt.
+        // Gleicher Preis wie zuletzt: kein neuer Messpunkt, damit die Treppe nur echte Stufen zeigt. Ändert sich nur der Versand, ist das
+        // eine echte Stufe, solange er zählt.
+        let letzte = watch.sortedMarks.last
+        let andererPreis = letzte.map { abs($0.price - price) > 0.004 } ?? true
+        let andererVersand = !watch.isPurchased && letzte.map { abs(watch.mitVersand($0) - $0.price - watch.aufschlag) > 0.004 } ?? false
         let isFirst = watch.marks.isEmpty
-        if watch.current.map({ abs($0 - price) > 0.004 }) ?? true { watch.add(price: price, source: .web, at: now) }
+        if andererPreis || andererVersand { watch.add(price: price, source: .web, at: now) }
         // Geteilter Link ohne Preis: Beim ersten Preis kommt der übliche Vorschlag dazu.
         if isFirst, watch.targetPrice == nil, !watch.isPurchased, let sum = watch.currentTotal {
             watch.targetPrice = PriceRules.suggestedTarget(sum)

@@ -100,8 +100,11 @@ final class AppNav {
     var showAdd = false
     /// „Preis bewachen“ gleich beim Foto öffnen (leerer Anfang). Sonst steht der Link vorn, denn nur er wird geprüft.
     var addByPhoto = false
-    /// Nur für Bildschirmfotos: Das Blatt ist wirklich aufgegangen.
+    /// Für diese Wache wurde „Ausführung wählen“ getippt: Ihre Seite stellt die Ausführungen gleich zur Wahl.
+    var waehltFuer: UUID?
+    /// Nur für Bildschirmfotos: Das Blatt ist wirklich aufgegangen, und es steht still.
     var addSeen = false
+    var addRuhig = false
     /// Nur für Bildschirmfotos: Die gewünschte Unterseite oder das Blatt darauf ist offen. Bis dahin bleibt der Schirm leer.
     var fotoBereit = ShotDemo.detail == nil && ShotDemo.sheet != "kauf"
 }

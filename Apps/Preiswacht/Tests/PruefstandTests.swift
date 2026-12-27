@@ -778,7 +778,7 @@ final class PruefstandTests: XCTestCase {
         for plus in [false, true] {
             for hintergrund in [false, true] {
                 let zeile = Pruefstand.zeile([w], plus: plus, hintergrund: hintergrund, laeuft: false, now: Date())
-                XCTAssertEqual(zeile, Pruefstand(wann: T("add.unchecked.variants")))
+                XCTAssertEqual(zeile, Pruefstand(wann: T("check.noVariant")))
                 let laeuft = Pruefstand.zeile([w], plus: plus, hintergrund: hintergrund, laeuft: true, now: Date())
                 XCTAssertEqual(laeuft.wann, T("detail.checking"))
             }
@@ -834,7 +834,7 @@ final class PruefstandTests: XCTestCase {
             let w = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
             await pruefe(w, [s], preis: 100, Zusteller())
             let satz = T("status.currency", "CHF")
-            XCTAssertEqual(Claim.waehrung(w), s == .fremd ? satz : nil, s.rawValue)
+            XCTAssertEqual(Claim.waehrung(w, now: Date()), s == .fremd ? satz : nil, s.rawValue)
             XCTAssertEqual(Claim.spoken(w, now: Date()).contains(satz), s == .fremd, s.rawValue)
         }
     }
@@ -942,5 +942,194 @@ final class PruefstandTests: XCTestCase {
         let m = BoughtLayout(width: 353, height: BoughtLayout.nurFrist, share: 0.9, expired: true)
         XCTAssertEqual(m.axis, 10)
         XCTAssertEqual(m.axisEnd, 346)
+    }
+
+    /// Runde 15, X1: Wechselt der Shop und mit ihm der Versand, bleiben alte Messungen, wie sie waren.
+    func testEveryPriceKeepsItsShipping() async {
+        let tag = Date().addingTimeInterval(-36 * 86_400)
+        let w = Watch(title: "Leuchte", shop: "a.example", urlString: "https://a.example/p", price: 89, source: .web, targetPrice: 60, shipping: 4.9, now: tag)
+        w.shippingFromShop = true
+        w.addLink("https://b.example/p")
+        let a = w.links[0].id, b = w.links[1].id, center = Zusteller()
+        func lies(_ preis: Double, _ versand: Double?, _ link: UUID) async {
+            _ = await WatchService.apply(.success(.init(price: preis, currency: "EUR", shipping: versand)), link: link, to: w, center: center)
+        }
+        func gezeigt() -> [String] { w.steps.map { $0.price.money("EUR") } }
+        let start = 93.9.money("EUR") + " · " + tag.tag
+        XCTAssertEqual(w.anfangText, start)
+        await lies(89, 4.9, a)
+        XCTAssertEqual(gezeigt(), [93.9.money("EUR")], "gleicher Preis, gleicher Versand: keine Stufe")
+        await lies(80, nil, b)
+        XCTAssertEqual(w.anfangText, start, "der Shop ohne Versand ändert den Anfang nicht")
+        XCTAssertEqual(gezeigt(), [93.9, 80].map { $0.money("EUR") })
+        XCTAssertEqual(w.wenigerAlsAmAnfang, T("hit.less", 13.9.money("EUR"), tag.tag))
+        XCTAssertEqual(w.stats?.lowest ?? 0, 80, accuracy: 0.001)
+        // Zurück zum ersten Shop: Die Messung ohne Versand bleibt ohne.
+        await lies(72, 4.9, a)
+        XCTAssertEqual(gezeigt(), [93.9, 80, 76.9].map { $0.money("EUR") })
+        // Nur der Versand fällt weg: eine echte Stufe, und die große Zahl ist immer die letzte.
+        await lies(72, 0, a)
+        XCTAssertEqual(gezeigt(), [93.9, 80, 76.9, 72].map { $0.money("EUR") })
+        XCTAssertEqual(w.priceText, 72.0.money("EUR"))
+        XCTAssertEqual(w.sortedMarks.map(w.betrag), w.steps.map(\.price))
+        // Eigener Versand gilt für alle Shops, also für jede Messung.
+        XCTAssertNil(w.nimmVersand("5"))
+        XCTAssertEqual(gezeigt(), [94, 85, 77, 77].map { $0.money("EUR") })
+    }
+
+    /// Runde 15, X1: Messungen aus älteren Fassungen kennen keinen Versand. Sie bleiben lesbar und behalten beim Shopwechsel ihre Zahl.
+    func testOldPricesWithoutShippingStayReadable() async throws {
+        let alt = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","date":0,"price":89,"source":"web"}"#
+        let mark = try JSONDecoder().decode(PriceMark.self, from: Data(alt.utf8))
+        XCTAssertNil(mark.shipping)
+        let w = Watch(title: "Leuchte", shop: "a.example", urlString: "https://a.example/p", price: 89, source: .web, targetPrice: 60, shipping: 4.9)
+        w.shippingFromShop = true
+        w.marks = [mark]
+        XCTAssertEqual(w.priceText, 93.9.money("EUR"), "fehlt der Versand, gilt der heutige")
+        w.addLink("https://b.example/p")
+        _ = await WatchService.apply(.success(.init(price: 80, currency: "EUR")), link: w.links[1].id, to: w, center: Zusteller())
+        XCTAssertEqual(w.steps.map { $0.price.money("EUR") }, [93.9, 80].map { $0.money("EUR") })
+        let neu = try JSONDecoder().decode(PriceMark.self, from: JSONEncoder().encode(w.sortedMarks[0]))
+        XCTAssertEqual(neu.shipping, 4.9)
+    }
+
+    /// Runde 15, X2: Nach dem Ende der Rückgabe gibt es nichts mehr zu vergleichen, also auch nichts über die Währung zu sagen.
+    func testCurrencyIsSilentAfterTheDeadline() async {
+        let w = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
+        await pruefe(w, [.fremd], Zusteller())
+        XCTAssertEqual(w.suggestedCurrency, "CHF")
+        XCTAssertEqual(Claim.waehrung(w, now: Date()), T("status.currency", "CHF"))
+        let danach = Date().addingTimeInterval(20 * 86_400)
+        XCTAssertNil(Claim.waehrung(w, now: danach))
+        XCTAssertFalse(Claim.spoken(w, now: danach).contains(T("status.currency", "CHF")))
+    }
+
+    /// Runde 15, X3: Was sich nicht lesen lässt, geht beim Sichern nicht still verloren.
+    func testUnreadableAmountsInTheFormNameAReason() {
+        var f = formular(.lesbar)
+        XCTAssertNil(f.versandGrund)
+        XCTAssertTrue(f.canSave)
+        f.shipping = "abc"
+        XCTAssertEqual(f.versandGrund, T("target.unreadable"))
+        XCTAssertFalse(f.canSave)
+        for gut in ["", " ", "0", "4,90"] {
+            f.shipping = gut
+            XCTAssertNil(f.versandGrund, gut)
+            XCTAssertTrue(f.canSave, gut)
+        }
+        // Wunschpreis im Feld, solange kein Preis dasteht.
+        var ohne = Eingabe()
+        ohne.link = "a.example/p"
+        ohne.setzeWunsch("abc")
+        XCTAssertEqual(ohne.wunschGrund, T("target.unreadable"))
+        XCTAssertFalse(ohne.canSave)
+        ohne.setzeWunsch("0")
+        XCTAssertEqual(ohne.wunschGrund, T("target.zero"))
+        for gut in ["", "79"] {
+            ohne.setzeWunsch(gut)
+            XCTAssertNil(ohne.wunschGrund, gut)
+            XCTAssertTrue(ohne.canSave, gut)
+        }
+    }
+
+    /// Runde 15, E1: Wartet die App auf die Ausführung, sagt sie es, und die Wahl ist der eine nächste Schritt.
+    func testMissingVariantIsTheNextStep() async {
+        for s in Seite.allCases {
+            let w = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
+            await pruefe(w, [s], preis: 100, Zusteller())
+            XCTAssertEqual(Claim.wartetAufWahl(w, now: Date()), s == .ausfuehrungen, s.rawValue)
+            XCTAssertEqual(Pruefstand.offeneWahl(w)?.id, s == .ausfuehrungen ? w.links[0].id : nil, s.rawValue)
+            XCTAssertFalse(Claim.wartetAufWahl(w, now: Date().addingTimeInterval(20 * 86_400)), "Frist vorbei")
+        }
+        // Gibt es schon Geld zurück, ist das der Knopf.
+        let billiger = Watch.purchase(title: "Schuhe", shop: "", link: "a.example/p", paid: 100, currency: "EUR", date: Date(), days: 14)
+        billiger.add(price: 80, source: .manual, at: Date().addingTimeInterval(60))
+        await pruefe(billiger, [.ausfuehrungen], Zusteller())
+        XCTAssertTrue(Claim.lohnt(billiger, now: Date()))
+        XCTAssertFalse(Claim.wartetAufWahl(billiger, now: Date()))
+        // Bei mehreren Shops zählt der, der wirklich fragt.
+        let zwei = wache(2)
+        await pruefe(zwei, [.gesperrt, .ausfuehrungen], Zusteller())
+        XCTAssertEqual(Pruefstand.offeneWahl(zwei)?.id, zwei.links[1].id)
+        zwei.waehle("R", for: zwei.links[1].id)
+        XCTAssertNil(Pruefstand.offeneWahl(zwei))
+    }
+
+    /// Runde 15, E2: Das Bild der Bezahlseite nimmt nur, was übrig ist.
+    func testPaywallPictureNeverPushesThePrices() {
+        for frei in stride(from: CGFloat(-50), through: 400, by: 7) {
+            for klein in [false, true] {
+                guard let hoch = Bezahlseite.bildHoehe(frei: frei, klein: klein) else {
+                    XCTAssertLessThan(frei, 42)
+                    continue
+                }
+                XCTAssertLessThanOrEqual(hoch, frei)
+                XCTAssertTrue((40...(klein ? 64 : 170)).contains(hoch), "\(frei)")
+            }
+        }
+    }
+
+    /// Runde 15, E4: Steht ein anderer Link im Feld, gilt nichts mehr von der alten Seite. Mit dem alten Link kommt alles zurück.
+    func testAnotherLinkHidesTheOldPage() {
+        var f = formular(.lesbar)
+        let vorher = f
+        XCTAssertFalse(f.andereSeite())
+        XCTAssertEqual(f.sicht(), f)
+        XCTAssertFalse(f.price.isEmpty || f.target.isEmpty)
+        f.link = "b.example/q"
+        XCTAssertEqual(f.schritt(.link), .holen)
+        let sicht = f.sicht()
+        XCTAssertEqual([sicht.price, sicht.target, sicht.title], ["", "", ""])
+        XCTAssertNil(sicht.totalToday)
+        XCTAssertEqual(sicht.shop, "b.example")
+        XCTAssertEqual([f.price, f.target], [vorher.price, vorher.target], "im Hintergrund bleibt es gemerkt")
+        f.link = vorher.link
+        XCTAssertEqual(f.sicht(), vorher)
+        // Beim Tippen ist es vielleicht noch kein Link, gilt aber auch nicht mehr der alte.
+        f.link = "b"
+        XCTAssertTrue(f.sicht(tippt: true).price.isEmpty)
+        // Eigene Angaben bleiben stehen.
+        f = vorher
+        f.price = 99.0.editable
+        f.shop = "Laden um die Ecke"
+        f.setzeWunsch("70")
+        f.link = "b.example/q"
+        XCTAssertEqual([f.sicht().price, f.sicht().shop, f.sicht().target], [99.0.editable, "Laden um die Ecke", "70"])
+        // „Kein Preis lesbar“ galt der alten Seite.
+        var ohne = formular(.keinPreis)
+        XCTAssertTrue(ohne.giltNurDort)
+        ohne.sage(T("add.failed"))
+        XCTAssertFalse(ohne.giltNurDort)
+    }
+
+    /// Runde 15, E5: Der Startpreis steht an der ersten Stufe, auch wenn die Treppe gleich danach steigt.
+    func testStartPriceStandsAtTheFirstStep() {
+        let now = Date()
+        let verlaeufe: [[Double]] = [[78.9, 81.9, 89.9, 86.9, 83.9], [93.9, 89.9, 86.9, 81.9, 76.9], [80], [80, 80, 80]]
+        let bilder: [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [(356, 230, 18, 120, 95), (329, 150, 18, 120, 95), (356, 200, 28, 200, 160)]
+        for preise in verlaeufe {
+            var steps: [StairGeometry.Step] = []
+            for (i, preis) in preise.enumerated() {
+                let tage = Double(preise.count - i) * 7
+                steps.append(.init(date: now.addingTimeInterval(-tage * 86_400), price: preis))
+            }
+            XCTAssertEqual(TreppenLage.steigt(steps), preise[0] == 78.9)
+            for (breite, hoehe, zeile, anfang, wunsch) in bilder {
+                let lage = TreppenLage(steps, target: 75, size: CGSize(width: breite, height: hoehe), now: now, zeile: zeile, anfangBreit: anfang, zielBreit: wunsch)
+                let was = "\(preise) \(breite)x\(hoehe)"
+                guard let stufe = lage.ecken.first?.y, let linie = lage.linie, let zielY = lage.ziel else { return XCTFail(was) }
+                let oben = lage.anfang + zeile <= stufe
+                let abstand: CGFloat = oben ? stufe - lage.anfang - zeile : lage.anfang - stufe
+                XCTAssertEqual(abstand, TreppenLage.luft, accuracy: 0.01, was)
+                XCTAssertEqual(oben, preise[0] != 78.9, was)
+                let start = CGRect(x: 0, y: lage.anfang, width: anfang, height: zeile), ziel = CGRect(x: 0, y: zielY, width: wunsch, height: zeile)
+                XCTAssertTrue(start.minY >= 0 && start.maxY + 3 <= linie, was)
+                XCTAssertGreaterThanOrEqual(ziel.minY, start.maxY + TreppenLage.zueinander - 0.01, was)
+                for (a, b) in zip(lage.ecken, lage.ecken.dropFirst()) {
+                    let strich = CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y)).insetBy(dx: -2, dy: -2)
+                    XCTAssertFalse(strich.intersects(start) || strich.intersects(ziel), was)
+                }
+            }
+        }
     }
 }

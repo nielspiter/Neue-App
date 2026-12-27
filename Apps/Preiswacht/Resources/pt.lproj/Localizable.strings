@@ -209,6 +209,7 @@
 "check.background" = "Verifica também em segundo plano";
 "check.last" = "última %@";
 "check.noLink" = "Sem link não é verificado";
+"check.noVariant" = "Sem versão não é verificado";
 "check.noLink.long" = "Sem link da loja, o preço não é verificado.";
 "shops.addLink" = "Adicionar link da loja";
 "empty.how" = "Cole um link, defina o seu preço e já está.";
@@ -223,6 +224,7 @@
 "add.link.type" = "Escrever o link";
 "add.fetching" = "A obter o preço …";
 "add.newPage" = "Preço da nova página obtido. Verifique-o e crie a vigilância.";
+"add.newLink" = "Novo link, preço ainda não obtido";
 "add.optional" = "Opcional";
 "consent.head.out" = "O que é enviado";
 "consent.head.stored" = "O que é guardado";
