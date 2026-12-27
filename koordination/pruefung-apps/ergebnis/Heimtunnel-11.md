@@ -1,44 +1,45 @@
 # Homevia (Heimtunnel): Lauf 11, L1–L4 und offene Design-Aufgaben (27.12.2026)
-**Stand:** `claude/vpn-leitbild` = `c1f6b0986` (Programm `a8d21b790` und `0b173fc32`, danach nur ein Test geändert). Ausgang `7399e911a`. Kern, Proxy, Skripte unverändert. Pfade ab `Apps/Heimtunnel/`.
+**Stand:** `claude/vpn-leitbild` = `e68969061`, geprüft als `2deee08ed` auf `claude/pruef-heimtunnel12`. Ausgang `7399e911a`. Kern, Proxy, Skripte unverändert. Pfade ab `Apps/Heimtunnel/`. Die Nachprüfung dieses Stands hat M1–M6 gefunden; sie sind in Lauf 12 bearbeitet (`Heimtunnel-12.md`).
 
-**Nicht abgeschlossen:** Beide Prüfläufe sind rot, jeweils mit 223 von 224 Tests ohne Fehler. Rot ist der neue Test zu L1. Es gibt **keine neuen Fotos**: Alles, was man nur sieht, ist gebaut, aber von niemandem angesehen. Der Endstand `c1f6b0986` selbst lief noch auf keinem Mac.
+**Bau und Tests:** CI 52124559237 grün, 225 Tests, 0 Fehler. **Fotos:** Lauf 52125029056 fertig, 219 Bilder (103 normal, 116 klein, davon 13 mit 320 Breite) auf einem Mac in 84 Minuten; die Grenze liegt bei 150.
 
 | Punkt | Stand | Beleg |
 |---|---|---|
-| L1 Titel bei offener Tastatur abgeschnitten | gebaut, **nicht belegt** | `RollWaechter` in `Grundformen.swift`: misst an der rollenden Ansicht, ob alles passt, und hält sie dann oben. `testSeiteDiePasstBleibtOben` rot, siehe „Läufe“. Bei 320 Breite dazu kleinere Punkte im verdeckten Feld und kein Zweitname, solange die Tastatur offen ist |
-| L2 Pause geht verloren | umgesetzt | Ob eine Pause gilt, entscheidet sich erst, wenn der Schreibvorgang an der Reihe ist (`TunnelController.uebernehmenPauseBleibt`). `testSchalterGleichNachTrennenBeendetDiePauseNicht` |
-| L3 Rat nennt falschen Knopf | umgesetzt | `WLANAnsicht.rat`: setzt das Wort des Knopfs ein, während des Aufbaus „Der Tunnel wird gerade aufgebaut.“ Auch Schritt 3 der Anmeldeseite. `testRatNenntNurDenKnopfDerDaIst`: alle Lagen in 8 Sprachen |
-| L4 Sichtbares Kennwort verändert Zeichen | umgesetzt, am Gerät ungeprüft | `OhneErsetzung` schaltet die Ersetzungen am Feld ab. `testSichtbaresKennwortOhneErsetzung`: `a"b'c--d` kommt gleich an, die Schalter bleiben beim Schreiben aus. Echte Tasten tippt der Test nicht |
-| L4, App verlassen und weiterschreiben | umgesetzt, Ablauf ungeprüft | Das Feld verdeckt sich und geht beim Weiterschreiben wieder auf. Nur die Regel dahinter ist getestet (`testKlartextNachDemZurueckkommen`), nicht der Ablauf auf dem Bildschirm |
-| 1-D5 Tür offen und rot | gebaut, nicht angesehen | Kante, Knauf und Punkt im Spalt rot, nur wenn die Lage belegt ungeschützt ist (`schutz.istRot`), sonst bleibt die Tür zu. `testTuerOffenNurOhneSchutz` (Regel und Maße) |
-| 1-D6 Tunnel unter „Zuhause“ | gebaut, nicht angesehen | `TunnelBlick`: vier Ovale, 160 pt hoch, klein und größte Schrift 112, bei 320 Breite 88. `testBlickDurchDenTunnel` (Maße, Reihenfolge) |
-| 2-D2 / 3-D6 „Licht an“ | gebaut, nicht angesehen | `FertigSeite.swift`. `testErstesLichtNurWennEsStimmt`: „verbunden“ nur, wenn der Tunnel steht |
-| 3-D1 „Zu Hause daran erinnern“ | gebaut, am Gerät ungeprüft | `Logik/HeimErinnerung.swift`: heute 19 Uhr, sonst morgen; zeigt danach den Termin und lässt sich löschen. Bei Verbot steht das da. `testErinnerungAmAbend` (nur die Uhrzeit) |
-| 2-D3 Pause unter „Ich“ | gebaut, nicht angesehen | Kurzer Satz mit Punkt, „Pause beenden“ als Textknopf, Schalter grau und bedienbar, „Wann greift er nicht?“ entfällt solange |
+| L1 Titel bei offener Tastatur abgeschnitten | umgesetzt, auf den Fotos behoben | `RollWaechter` in `Grundformen.swift` hält die Seite oben, solange alles hinpasst. Fotos mit echter Tastatur `4d3`, `k4d3`, `x4d3`: Titel, „Konto“, alle Felder und „Weiter“ ganz zu sehen; ebenso `k4e2`, `x4e2`, `4g2` |
+| L2 Pause geht verloren | umgesetzt | `TunnelController.uebernehmenPauseBleibt`, `testSchalterGleichNachTrennenBeendetDiePauseNicht` |
+| L3 Rat nennt falschen Knopf | umgesetzt | `WLANAnsicht.rat`, `testRatNenntNurDenKnopfDerDaIst` in allen Lagen und 8 Sprachen |
+| L4 Sichtbares Kennwort verändert Zeichen | umgesetzt, am Gerät ungeprüft | `OhneErsetzung`, `testSichtbaresKennwortOhneErsetzung`. Echte Tasten tippt der Test nicht |
+| L4, App verlassen und weiterschreiben | umgesetzt, Ablauf ungeprüft | Nur die Regel ist getestet (`testKlartextNachDemZurueckkommen`) |
+| 1-D5 Tür offen und rot | gebaut, angesehen | `1h`, `1h2`, `1k`, `8r`, `k1k`, `x1k`: Kante, Knauf und Punkt rot, Tür steht offen |
+| 1-D6 Tunnel unter „Zuhause“ | gebaut, angesehen | `3` gestrichelt ohne Licht, `3b`, `k3b`, `x3b`, `8n`, `10u` grün mit Licht. Fehler auf `x3b`: Das weitere Zuhause lag ganz unter dem Knopf, in Lauf 12 geändert |
+| 2-D2 / 3-D6 „Licht an“ | gebaut, angesehen | `4i`, `k4i`, `x4i`, `8p`, `10v` grün mit Licht; `4i2` und `4i3` schwarz ohne Licht |
+| 3-D1 „Zu Hause daran erinnern“ | gebaut, am Gerät ungeprüft | Knopf auf `4a`; Mitteilung heute oder morgen um 19 Uhr |
+| 2-D3 Pause unter „Ich“ | gebaut, angesehen | `6d`, `8q`, `k6d`, `x6d`: kurzer Satz, „Pause beenden“ darunter, Schalter grau |
 
 Texte in 8 Sprachen, `check_strings.py` ohne Fehler.
 
+## Scheitert der Test zu L1 ohne die Änderung?
+- Einen Lauf gegen den alten Code gibt es nicht. Der alte Code rollte nur zurück, wenn ein Feld aktiv war; der Test hat keines, müsste dort also scheitern.
+- Gegenprobe `testOhneWaechterBliebeSieWeggerollt`: Eine rollende Ansicht ohne Wächter bleibt um 70 pt weggerollt, mit ihm kehrt sie auf 0 zurück. Dasselbe in SwiftUI ohne Wächter: Das Protokoll sagt „weggerollt um 70.0“ (nur gedruckt, nicht verlangt).
+- Der Test rollt von Hand. Die echte Tastatur zeigen nur die Fotos.
+
+## Die erste Verbindung nach dem Einrichten
+- **Vorher zu sehen:** auf der Namensseite und der Seite „Passt das so?“: „Gleich fragt das iPhone nach einer VPN-Konfiguration. Tippe auf **Erlauben**. Danach verbindet sich Homevia gleich einmal mit deinem Zuhause.“ Der zweite Satz fehlte bis `c1f6b0986` und ist neu.
+- **Fragt iOS?** Ja, beim ersten Zuhause, nach „Fertig – VPN anlegen“. Bei „Nicht erlauben“ gibt es keinen Versuch, das Zuhause bleibt gespeichert.
+- **Bleibt sie im Heim-WLAN bestehen?** Ja, bis jemand trennt. Die Abschluss-Seite sagt, wo das geht. Nur mit Plus, Auto-Schutz und eingetragenem Heim-WLAN trennt die Regel von iOS sie dort wieder; das ist am Gerät ungeprüft. Trennen von Hand pausiert danach wie bisher den Auto-Schutz.
+- **Passen die Texte?** Die Datenschutz-Seiten versprechen nichts anderes und blieben gleich. `PRUEFNOTIZ.md` für Apple nennt die Verbindung jetzt auch.
+
 ## Entscheidungen
-- **„Licht an“:** 2-D2 und 3-D6 widersprechen sich. Gewählt: „Dein Zuhause ist verbunden.“ statt „Bei dir brennt Licht.“, weil es ohne Kenntnis des Bilds verständlich ist. Scheitert die erste Verbindung, steht dort „Dein Zuhause ist eingerichtet.“ mit Verweis auf „Unterwegs“ statt des Fehlerbilds 1d.
-- **Neues Verhalten:** Nach dem Einrichten verbindet Homevia einmal von selbst, sonst gäbe es kein echtes erstes Licht. Der Tunnel bleibt danach an. Zu Hause kann dieser Versuch je nach Router scheitern. Lief schon ein Tunnel, bleibt er unberührt.
+- **„Licht an“:** 2-D2 und 3-D6 widersprechen sich. Gewählt: „Dein Zuhause ist verbunden.“ statt „Bei dir brennt Licht.“, weil es ohne Kenntnis des Bilds verständlich ist.
 - **Punkt bei der Pause gelb statt rot:** Die Pause ist selbst gewählt, Rot nur bei belegtem Problem.
-- **Licht unter „Zuhause“** geht nach dem letzten Oval an (0,8 s), insgesamt 1,1 s.
 - Röhre im Abschluss höchstens 180 pt, auf kleinen Geräten und bei größter Schrift niedriger.
 
 ## Läufe (Zweig `claude/pruef-heimtunnel12`)
-1. `ad153ad4d`, CI 52115639805: rot, 224 Tests, ein Test mit 3 Fehlern (`testSeiteDiePasstBleibtOben`). Meine Vermutung war ein veralteter Zwischenstand; der Wächter misst seither selbst.
-2. `7d2a4f2c1`, CI 52119392786: rot, derselbe Test. Die erweiterte Meldung zeigt: Der leere Fuß im Testaufbau nahm die ganze Höhe ein (unterer Rand 358 von 420 pt), für die Seite blieb kein Platz. Die Ursache lag damit im Testaufbau, nicht nachweislich in der App.
-3. Danach Aufbau mit echtem Knopf, Erwartung unverändert, zusätzlich geprüft, dass Platz da ist (`c1f6b0986`). **Kein dritter Lauf**, zwei Runden waren die Grenze.
+1. `ad153ad4d`, CI 52115639805: rot, `testSeiteDiePasstBleibtOben`. Der Wächter misst seither selbst.
+2. `7d2a4f2c1`, CI 52119392786: rot, derselbe Test. Ursache im Testaufbau: Der leere Fuß nahm die ganze Höhe ein.
+3. `2deee08ed`, CI 52124559237: grün. Erwartung unverändert, zusätzlich wird der Aufbau selbst geprüft.
 
-Fotoläufe 52115848501 und 52119603719 habe ich beendet (Regel: erst bei grünem Bau). Der CI-Ablauf stößt sie schon vor dem Bau an. Der erste lief bereits etwa 45 Minuten und ließ sich nur erzwungen beenden, seine Bilder sind weg.
-
-Geänderte Erwartungen: keine. Kein Test entfernt.
-
-## Für die nächste Runde
-- `c1f6b0986` in `claude/pruef-heimtunnel12` übernehmen und mit `[fotos]` anstoßen. Der Zweig macht auf einem Mac erst 103 Bilder normal, dann 116 auf dem kleinen iPhone (`screenshots-klein.txt`, 13 davon 320 breit); dieser Ablauf ist noch nie durchgelaufen.
-- Zuerst ansehen: 4d3, k4d3, x4d3 (L1), 1h, 1k, 8r, 3, 3b, 8n, 8o, 4a, 4i, 4i2, 4i3, 8p, 6d, 8q.
-- Die 157 Bilder auf dem App-Zweig stammen aus Runde 9 und zeigen diesen Stand nicht. Nicht zur Benotung nehmen.
+Die Fotoläufe 52115848501 und 52119603719 habe ich abgebrochen, ihre Bilder sind verloren. Kein Test entfernt oder abgeschwächt.
 
 ## Nicht geprüft
-- Kein echtes iPhone: erste Verbindung, Mitteilung um 19 Uhr, Tastimpuls, Bewegungen, VoiceOver, Notbremse.
-- L1 mit wirklich offener Tastatur: Auch der neue Test rollt nur von Hand weg und öffnet keine Tastatur. Das zeigen erst die Fotos.
+Kein echtes iPhone: erste Verbindung, Mitteilung um 19 Uhr, Tastimpuls, Bewegungen, VoiceOver, Notbremse. Die 219 Bilder dieses Laufs liegen nur auf dem Prüfzweig; angesehen habe ich davon die oben genannten, nicht alle.
