@@ -112,3 +112,103 @@ Gesehen: alle 57 App-Bilder und 7 Marktführer-Bilder einzeln, dazu nur DESIGN_S
 - Stört: sechsmal „6 Verse“ sagt nichts, darunter rund 290 pt leer; Suchfeld klebt auf `7` an „Psalmen“; Platzhalter ca. 2:1, leere Auswahlkreise ca. 1,3:1 – kaum sichtbar.
 - Lösung: je Thema Zeile 72 pt: Name 17 pt halbfett, darunter der Anfang eines Verses in der Leseschrift 15 pt #6B7280, „6 Verse“ entfällt. Platzhalter #6B7280, Kreise 1,5 pt #8A93A3, Abstand Suchfeld→Liste 20 pt.
 - Abnahme: Themenliste reicht bis kurz über die Leiste, jede Zeile mit eigenem Verstext; Platzhalter mindestens 4,5:1, Kreise mindestens 3:1.
+
+---
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts daran gebaut. Nur Funktion, keine Noten für das Aussehen. Pfade ohne Zusatz liegen unter `Apps/BibelGlaube/`.
+
+| Was | Stand |
+|---|---|
+| Zweig / Commit | `claude/bibel-leitbild`, c74104fb8 (Spitze am 27.12.) |
+| GitHub-Lauf zu diesem Stand | **keiner**. Letzter App-Bau 51119329800 (22.12., b8c3ec0e1) wurde abgebrochen |
+| Letzter grüner Teststand | 960894998 (26.12., „91 Tests grün“ steht nur im Commit-Text); danach drei Commits, dort selbst „ungetestet“ genannt |
+| Eigene Prüfung | Alle acht Bibeltexte aus den Quellen nachgerechnet (`tools/bibel/pruefen.py` und eigene Prüfung); `Bible`, `Plans`, `DailyVerse`, `PlanEnrollment`, `DayKey` unverändert unter Linux übersetzt und ausgeführt; Oberfläche nur am Quelltext gelesen |
+
+**Urteil: Am Quelltext und in der Rechnung bestanden, mit Mängeln. Kein schwerer Mangel, 2 mittlere, 8 kleine. Freigabe erst nach einem grünen Mac-Lauf zu diesem Stand.**
+
+## 1. Funktionen
+
+| Funktion | Ergebnis | Beleg |
+|---|---|---|
+| Bibeltexte vollständig | bestanden | 7 Texte mit je 31.102 Versen, BSB 31.086; je 66 Bücher, 1.189 Kapitel, 116 Psalm-Überschriften; kein Vers leer oder doppelt; alle SHA-256 gleich dem Ergebnis aus den Quellen |
+| BSB: 16 fehlende Verse | bestanden, gewollt | Stehen in dieser Ausgabe nicht (z. B. Joh 5,4); die App sagt es (`verse.missing`, `Bible.swift:495`) |
+| Verse richtig zugeordnet | bestanden | Joh 1,46, Neh 8,1, 1Kön 22,50, 1Chr 21,25, 2Kön 2,14 in allen 8 Texten derselbe Inhalt; Längenvergleich gegen die BSB in Fenstern von 8 Versen: kein Versatz-Verdacht (Hinweis, kein Vollbeweis) |
+| Gedruckte Nummern je Ausgabe | bestanden | Hin und zurück für jeden Vers aller 8 Texte: 0 Fehler, keine Lücken außer den 16 BSB-Versen. Ps 51,10 zeigt DE/FR/NL/PL 51,12; Mal 4,2 zeigt DE 3,20; Hiob 41,1 zeigt NL 40,20 |
+| Rechte und Angabe | bestanden | Alle acht laut `LIZENZ.md` gemeinfrei; Angabe je Text in „Über die Texte“ (`ProfileView.swift:807-831`). Rechtslage nicht selbst geprüft |
+| Markierung, Notiz, Lesezeichen beim Wechsel der Übersetzung | bestanden | Gemeinsamer Schlüssel für alle Texte (`ReaderView.swift:815-866`) |
+| Mehrere Pläne | bestanden | `PlansView.swift:94-121`; „Heute“ nimmt zuerst einen fälligen (`Models.swift`, `forToday`) |
+| Alle 11 Pläne | bestanden | Ausgeführt: kein leerer Tag, kein Kapitel doppelt; Jahresplan 1.189 Kapitel in Reihenfolge |
+| Verpasste Tage | bestanden | Ausgeführt über Silvester: Start 28.12., am 3.1. vier Tage offen; nach „Plan ab heute fortsetzen“ 0 offen, erledigte Tage und einzelne Kapitel erhalten |
+| Jahreswechsel, Schaltjahr, Zeitumstellung | bestanden | 38.325 Fälle (7 Zeitzonen, 5 Starttage, darunter 29.2.2028, drei Uhrzeiten): 0 Fehler |
+| Zeitzone, Tageswechsel | bestanden | Kalendertag als Text (`DayKey`); neuer Tag bei offener App (`RootView.swift:62-70`) |
+| Pause eines Plans | gibt es nicht, nirgends versprochen | „Plan ab heute fortsetzen“ leistet dasselbe. „Plan beenden“ löscht den Fortschritt und sagt das vorher |
+| Suche | bestanden | Wortlaut zuerst, ehrliche Trefferzahl (`Bible.swift:216-242`) |
+| Stelle eintippen | **nicht bestanden** | Mangel M1 |
+| Vorlesen | bestanden am Quelltext | Pause, Anruf, Kopfhörer, fehlende Stimme, nächstes Kapitel (`ReadAloud.swift`); Klang nur am iPhone prüfbar |
+| Erinnerungen | bestanden am Quelltext | Abgelehnte Mitteilungen werden gesagt (`Reminder.swift`); vor dem Testende zwei Tage vorher |
+| Gratis-Grenzen, Kauf | bestanden am Quelltext | 1 Plan, 5 Notizen, 1 Gebet (`Models.swift:383-390`), vor dem Tippen gekennzeichnet; nach Abo-Ende bleibt Vorhandenes nutzbar; Preis, erste Abbuchung, Wiederherstellen vorhanden |
+| KI | keine vorhanden | Keine erzeugten Antworten, keine erfundenen Verse; Tages- und Themenverse sind feste Stellen und in allen 8 Texten da |
+| Krisenhilfe | nicht nötig | Die App berät nicht. Empfehlung ohne Mangel: beim Plan „Trost … für schwere Zeiten“ eine ruhige Zeile mit Telefonseelsorge |
+| Was das Gerät verlässt | bestanden | Kein eigener Netzwerkcode; Käufe über Apple; Datenschutzseite sagt dasselbe |
+
+**Beim Umbau verloren:** keine Hauptfunktion. Weggefallen oder verlegt: Gebetsliste auf „Heute“ (jetzt unter „Ich“), Plan-Gruppen nach Länge und Thema (jetzt kurze zuerst, mit Empfehlung), Knopf „Versäumtes lesen“ (jetzt Tag antippen), Vergleichsliste der Bezahlseite, Bücherregal, Farbe Gelb (jetzt Türkis).
+
+## 2. Mängel
+
+### Mittel
+
+**M1 – Übliche Abkürzungen werden nicht erkannt oder öffnen das falsche Buch** (im Alltag öfter; schon vor dem Umbau so)
+- Ablauf, mit dem echten Code ausgeführt: Deutsch „Ez 3,1“ öffnet **Esra** statt Hesekiel; „Klgl 3,22“, „Dtn 6,4“, „Phlm 1“ finden nichts. Portugiesisch „Jn 2,1“ (Jona) öffnet **Johannes**, „Jd 1,3“ (Judas) öffnet **Richter**, „Jo 3,16“ und „Sl 23,1“ finden nichts. „Mc 4,3“ und „Lc 15,1“ finden in FR, IT, ES und PT nichts; polnisch „J 3,16“ und „Łk 15,1“ nichts.
+- Die App druckt diese Kürzel selbst auf ihre Buchreiter (`BookPicture.swift:46`). Von je 66 eigenen Kürzeln versteht sie nicht richtig: DE 3, EN 3, FR 21, ES 11, IT 32, PT 37, NL 2, PL 29 (nachgebaut in Python, Stichproben im echten Code gleich).
+- Ursache: `RefParser.book(for:)` (`Bible.swift`, Ende) kennt `shortName` nicht; die feste Liste `abbreviations` geht der gewählten Sprache vor.
+- Lösung: `shortName` der gewählten Sprache als genauen Treffer **vor** `abbreviations` prüfen. Für Deutsch zusätzlich „Ez“, „Dtn“, „Ijob“ u. a. nach den Loccumer Richtlinien.
+- Test: für alle 8 Sprachen und 66 Bücher muss `RefParser.book(for: buch.shortName)` dasselbe Buch liefern; dazu „Ez 3,1“ → Hesekiel 3.
+
+**M2 – Pflichtangabe C617.1 fehlt** (Nutzer merken nichts; Apple kann das Hochladen ablehnen)
+- `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der mitgelieferte Kern liest aber Datei-Zeitstempel (`PhotoCore/AI/ResultCache.swift:40-65`) und hat keine eigene Angabe.
+- Lösung: Zeitstempel-Gruppe mit C617.1 ergänzen, wie in GainPlate und Boerse. Test: Datei auf beide Angaben prüfen.
+
+### Klein
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| K1 | Hilfeseite (`docs/bibelglaube/support.html`, `support-en.html`) erklärt „Aufholen“, „Plan verschieben“, „Nachlesen“, „Ganzer Plan“; diese Knöpfe gibt es nicht mehr | wer Hilfe sucht | Text auf „Plan ab heute fortsetzen“ und „Alle Tage“ ändern |
+| K2 | Datenschutz- und Hilfeseite: Name, Anschrift und E-Mail sind noch Platzhalter | vor dem Einreichen nötig | Angaben des Inhabers, erst zur Veröffentlichung |
+| K3 | Notiz-Blatt: Das Kreuz verwirft geänderten Text ohne Rückfrage (`ReaderView.swift`, `NoteEditor`) | selten, aber eigener Text weg | Bei `isChanged` fragen: „Sichern“ oder „Verwerfen“ |
+| K4 | Mehrere Verse gewählt, dann „Notiz“: Sie hängt nur am ersten Vers, ohne Hinweis (`openNote`) | gelegentlich | Stelle des ersten Verses vorher nennen oder „Notiz“ nur bei einem Vers |
+| K5 | Haken im Plan zurücknehmen löscht das Kapitel auch dann aus „gelesen“, wenn es früher unabhängig vom Plan gelesen wurde (`ReadingLog.unread`) | selten | Nur löschen, was dieser Haken angelegt hat; Test: erst frei lesen, dann abhaken und zurücknehmen |
+| K6 | Nochmals gelesenes Kapitel behält das alte Datum, „zuletzt gelesen“ unter „Ich“ bleibt stehen (`ReadingLog.read`) | gelegentlich | `readAt` erneuern; Test mit zwei Tagen |
+| K7 | Vorlesen ab einem angesprungenen Vers zählt am Ende das ganze Kapitel als gelesen (`ReaderView.swift:437-458`) | selten | Nur zählen, wenn ab Vers 1 gehört wurde |
+| K8 | „Alle Tage“: Tipp auf einen halb gelesenen Tag öffnet das erste statt das erste offene Kapitel (`PlansView.swift`, `open`) | bei großen Plänen | Erstes offenes Kapitel öffnen |
+
+## 3. Übersetzung und Tests
+
+- 8 Sprachen: bestanden, `scripts/check_strings.py` meldet „Übersetzungen OK“.
+- Tests: 17 (4f3172a84), 65 (053db13bf), jetzt 92. Entfernt: fünf Tests zu Bücherregal und Plan-Gruppen, die es nicht mehr gibt. Beim Vergleich 053db13bf → c74104fb8 keine Abschwächung eines bleibenden Tests gefunden; Speicher-Tests decken Neustart, Zeitzone, Umrechnung und fertigen Plan ab.
+- Lücke: kein Test tippt die eigenen Kürzel ein (M1).
+
+## 4. Offene Punkte aus Lauf 1
+
+| Punkt | Stand |
+|---|---|
+| P9 fehlende Wörter | erledigt: Joh 8,12, Ps 1,1, Mk 1,13, Ri 11,25, Jos 3,5 (DE), Mt 6,13, 5,44, Joh 20,17, Offb 3,5 (FR) vollständig gelesen |
+| P10 verschobene Verse | erledigt, alle fünf Stellen in 8 Texten |
+| P11 Nummern NL und ES | erledigt: NL Hiob 41,1 zeigt 40,20; ES ohne doppelte Nummern |
+| P12 Umrechnung alter Markierungen | Code und Tests vorhanden, in dieser Prüfung nicht ausgeführt |
+| P13 Zeitzone, P14 fertiger Plan | erledigt am Quelltext, Tests vorhanden |
+| P15 Aussagen zu den Texten | erledigt, Angaben und Prüfsummen passen zu den Quellen |
+| P16 Belege | **offen**: kein grüner GitHub-Lauf, keine Bilder zu diesem Stand |
+
+## 5. Für alle Apps
+
+- C617.1 fehlt womöglich auch in anderen Apps: Jede App mit PhotoCore enthält `ResultCache` und braucht die Angabe.
+- Hilfeseiten unter `docs/` nach jedem Umbau gegen die Knöpfe der App lesen; sie veralten unbemerkt.
+
+## 6. Nicht prüfbar
+
+- **Mac:** Bau und 92 Tests zum Stand c74104fb8, besonders die drei ungetesteten Commits (BookPicture, DiscoverView, Leaves, PlansView, WelcomeView).
+- **Wartet auf Fotos:** alle Seiten nach dem 26.12., dazu Erinnerung abgelehnt, Zustand nach „Alle Daten löschen“, Bezahlseite, große Schrift.
+- **iPhone:** Vorlesen mit echter Stimme, Eintreffen der Mitteilungen, Kauf und Wiederherstellen (App-Eintrag bei Apple fehlt noch).
+- **Netz:** ob Datenschutz- und Hilfeseite online erreichbar sind (Adresse hier gesperrt).
