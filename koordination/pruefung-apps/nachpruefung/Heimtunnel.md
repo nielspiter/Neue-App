@@ -841,3 +841,53 @@ Gesehen: 64 Einzelbilder (Ersteinrichtung, Hauptzustände, Zuhause, Tagebuch, Ic
 **Heimtunnel-D6 · Markenzeichen, nach 4e-name / 4g-wireguard-gelesen.** Kein Mangel, sondern der Schritt zum Außergewöhnlichen: Auf den gesehenen Bildern fehlt der Moment, in dem das Zuhause zum ersten Mal angeht.
 - Lösung: Nach „Erlauben“ und bestandener erster Verbindung wächst das kleine Rohr in 0,6 s auf die große Form von 1b, die letzte Strecke schließt sich grün (#56A315), dann geht das Fenster gelb an (#FFC233), dazu ein sanfter Tastimpuls. Titel „Bei dir brennt Licht.“ (34 pt leicht), ein Knopf „Fertig“. Bei reduzierter Bewegung sofort das Endbild; antwortet das Zuhause nicht, 1d zeigen.
 - Abnahme: Neues Bild „4i-erstes-licht“ mit geschlossenem grünem Rohr, gelbem Fenster, diesem Titel und nur einem Knopf.
+
+---
+# Heimtunnel (Homevia) – Lauf 10, 27.12., Funktion
+**Urteil: BESTANDEN.** Kein schwerer, kein mittlerer Punkt. K1, K2, K4, K5 behoben, K3 behoben bis auf einen kleinen Rest (L3). Vier kleine Punkte (L1 bis L4). Aber: Was die letzte Änderung verspricht („Zugangsdaten auf dem kleinen iPhone mit Tastatur samt Titel ganz zu sehen“), widerlegen ihre eigenen Fotos (L1).
+
+**Stand:** `claude/vpn-leitbild` 7399e911a gegen 6a429ab71 (Lauf 9). Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`. Geprüft an Quelltext, Tests, CI-Protokoll und Fotos; kein Gerät, kein Router. Keine Design-Noten.
+
+**Prüfstand:** 9c8165e76 = Zweigkopf plus Prüfhilfe. Im App-Ordner weichen nur `screenshots.txt` und `Sources/HeimtunnelApp.swift` (Fenster auf 320 Breite für Fotos) ab; Tests, Erweiterung, Texte und `Packages` sind gleich.
+**CI 52010650182 selbst gelesen:** grün, **215 Tests, 0 Fehler**, „TEST SUCCEEDED“. Kern-Tests übersprungen (Kern unverändert). 201 → 215: 15 neu (`Runde11Tests`), einer entfallen (`testKnopfNenntNurKurzeNamen`, die Funktion gibt es nicht mehr). Geänderte Erwartungen betreffen nur das Knopfwort, keine Schutzaussage. `check_strings.py`: Übersetzungen OK.
+**Fotos 52010842468:** 18 neue, davon drei unbrauchbar (siehe Nicht prüfbar). Für die D-Punkte zusätzlich der große Satz auf `claude/pruef-heimtunnel11` (Stand 4560cd992) benutzt; danach änderten sich nur `EinrichtenAnsicht.swift` und `Grundformen.swift`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K1 Mitteilung nach den Schaltern von jetzt | bestanden (Gerät offen) | Die App legt die Schalter nach jedem Lesen und gelungenen Schreiben ab (`TunnelController.swift:665-672`), die Erweiterung liest sie beim Aufgeben (`PacketTunnelProvider.swift`, `aufgeben`). Alte Einträge: beim nächsten Öffnen nachgetragen. Ablage auch bei gesperrtem iPhone lesbar. Grenze WLAN → Mobilfunk steht in `lost.row.help`, alle 8 Sprachen. Test `testBescheidNachDenSchalternVonJetzt` |
+| K2 a Trennen abgelehnt | bestanden | „Pausiert“ erst nach Annahme, sonst neu gelesen (`TunnelController.swift:365-380, 155-163`). Tests `testTrennenAbgelehntHeisstNichtPausiert`, `testAbgelehntUndNichtLesbar` |
+| K2 b Pausenende abgelehnt | bestanden | `TunnelController.swift:431-444`. Tests `testPauseBeendenAbgelehnt`, `testVerbindenNachAblehnung` |
+| K2 c Schalter kommt nicht an | bestanden, Nebenwirkung L2 | Warteschlange `:112-120`, Abgleich beim Öffnen `:192-200`; schaltet nichts aus, beendet keine Pause, schreibt höchstens einmal je Öffnen. Tests `testSchreibtNacheinander`, `testBeimOeffnenNachschreiben`, `testKeineEndlosschleife`, `testAbgleichSchaltetNichtsAus` |
+| K3 Rat nennt fehlenden Knopf | bestanden für den gemeldeten Ablauf, Rest L3 | `WLANAnsicht.swift` `ratKey`; Test in `Runde9Tests` |
+| K4 Gleiche Router-Adresse | bestanden | `AppDaten.swift` `ortVergleichen`, aufgerufen vor allem anderen beim Öffnen und bei jedem Netzwechsel (`RootView.swift`). Test `testGleicheRouterAdresseAndererName` |
+| K5 Häkchen je Weg | bestanden | `EinrichtenAnsicht.swift` `punkt(_:_:)`; Test `testHakenGehoerenZumWeg` |
+
+## Design-Aufgaben: umgesetzt oder nicht (ohne Note)
+| Aufgabe (Prüfer-Nr.) | Stand | Beleg |
+|---|---|---|
+| 1-D1 Tastatur bei WireGuard | umgesetzt | `4g2`, `k4g2`, `x4g2`: Titel, Feld, Knopf ganz. Auf der Seite „Dein Zugang“ nicht: L1 |
+| 1-D2 „Ja, gern“ / „Nein“ | umgesetzt | `1i`, `k10i`: nur „Trennen“ ist ein Knopf, Linie dazwischen |
+| 1-D3, 2-D5, 3-D3 Fünf Kreise | umgesetzt | `4b` |
+| 1-D4, 3-D3 „Geheimer Schlüssel“ | umgesetzt | `4d`, `4b` |
+| 1-D5 Tür offen und rot | **nicht umgesetzt** | `1k`: Tür schwarz und geschlossen |
+| 1-D6 Tunnel unter „Zuhause“ | **nicht umgesetzt** | `3b`: weiter das Haus |
+| 2-D1 Auge | umgesetzt, Rest L4 | `4d`, `4d2`, `k4d2`; verdeckt sich beim Verlassen von Seite oder App |
+| 2-D2, 3-D6 „Licht an“ als Abschluss | **nicht umgesetzt** | kein neues Bild, keine neue Seite im Quelltext |
+| 2-D3 Pause unter „Ich“ | teilweise | `6d`: „Pause beenden“ da und wirksam; Schalter weiter schwarz, „Wann greift er nicht?“ bleibt |
+| 2-D4, 3-D4 Lange WLAN-Namen | umgesetzt nach 3-D4 | `12`, `k12`: Mitte gekürzt, Anfang und Ende lesbar |
+| 3-D1 Am besten zu Hause einrichten | teilweise | Sätze da (`1e`); „Zu Hause daran erinnern“ fehlt |
+| 3-D2 Überall „Nach Hause tunneln“ | umgesetzt | `12`; `ZuhauseAnsicht.swift`, `Bedienung.swift` |
+| 3-D5 Klare Kante beim Verbinden | umgesetzt | `1c` |
+
+## Neue Mängel
+- **L1 „Dein Zugang“ mit Tastatur: oben weggerollt (klein; die Zusage der letzten Änderung ist nicht erfüllt)** · Fotos `4d3` und `k4d3`. Ablauf: FRITZ!Box einrichten, Schritt 3, in „Gruppenname“ tippen. Großes iPhone: Titel halb abgeschnitten, obwohl unter dem Feld Platz frei ist. Kleines iPhone: Titel **und** Zeile „Konto“ fehlen, ebenfalls mit freiem Platz darunter. Vor der letzten Änderung war „Konto“ dort noch zu sehen (`k4d3` auf `pruef-heimtunnel11b`): Die Zeilen wurden niedriger, die Rollstellung blieb. Das Zurückrollen in `Grundformen.swift` (`HTSeite`, `passt`) wirkt hier also nicht; auf den kurzen Seiten `4e2` und `4g2` stimmt das Bild. Warum, ist aus dem Quelltext nicht sicher zu sagen. Die Eingabe selbst geht. · Lösung: Rollstellung selbst führen und, sobald alles passt, ohne Verzögerung auf 0 setzen (oder dann gar nicht rollen lassen). · Test: Oberflächentest auf großem und kleinem iPhone, der nacheinander in alle vier Felder tippt und verlangt, dass Titel und „Konto“ unter der Kopfzeile liegen; dazu Fotos `4d3`, `k4d3`, `x4d3`.
+- **L2 Pause kann verloren gehen (klein, neu)** · `Bedienung.swift` `regelnSchreiben` und `aenderungSchreiben`, `TunnelController.swift:212-215, 363-380`. Ablauf: „Trennen“ tippen und, bevor iOS geantwortet hat, unter „Ich“ „Mobilfunk“ oder „Notbremse“ umlegen. `autoPausiert` wird seit dieser Runde erst nach der Antwort wahr, der Schalter liest es aber schon vor dem Anstellen: Er schreibt „nicht pausiert“, und der Auto-Schutz verbindet gleich wieder. Früher stand die Pause sofort fest. Fenster meist unter einer Sekunde, länger, wenn beim Öffnen noch gelesen und geschrieben wird. Schützt eher zu viel als zu wenig, aber gegen den Wunsch. Am Quelltext gefunden, nicht nachgestellt. · Lösung: Ob pausiert ist, erst entscheiden, wenn der Vorgang an der Reihe ist (`self.autoPausiert && autoSchutz?.aktiv == true` innerhalb von `nacheinander`), mit eigenem Aufruf für „Pause ausdrücklich beenden“. · Test mit `FalschesVPN`: `trennen()` starten, `Task.yield()`, `regelnSchreiben` mit Mobilfunk an, beide abwarten: `vpn.ios.auto` muss falsch sein, `autoPausiert` wahr, die Mobilfunk-Regel da.
+- **L3 Rest von K3 (klein)** · `WLANAnsicht.swift` `urteil`/`ratKey`. Ablauf: WLAN mit Kennwort, WLAN-Prüfung offen, der Tunnel baut sich gerade auf: Der Rat sagt weiter „Tippe auf ‚Nach Hause tunneln‘“, der Knopf heißt „Verbinden abbrechen“. Nach einem Fehlversuch heißt er „Nochmal versuchen“. `startetVonSelbst` gilt nur bei Zustand „aus“ ohne Fehler. · Lösung: beim Aufbau „Der Tunnel nach … wird aufgebaut“ zeigen, nach einem Fehler den Knopf so nennen, wie er heißt. · Test: Tabelle über alle Zustände: Nennt der Rat einen Knopf, muss es dessen Wort sein.
+- **L4 Sichtbares Kennwort: iOS kann Zeichen ersetzen (klein, am Gerät zu bestätigen)** · `EinrichtenAnsicht.swift` `geheimeZeile`. Ablauf: Auge antippen, dann ein Kennwort mit `"`, `'` oder `--` tippen. Das sichtbare Feld ist ein gewöhnliches Textfeld; `autocorrectionDisabled` schaltet nur die Korrektur ab. Laut Apple hängen typografische Anführungszeichen von der Tastaturart ab und sind nur bei Kennwort- und E-Mail-Tastatur aus (developer.apple.com/documentation/uikit/uitextsmartquotestype/default). Gespeichert würde dann ein anderes Kennwort, das Verbinden scheitert mit „Prüfe Benutzername und Kennwort“. Verdeckt eingegeben tritt es nicht auf. · Lösung: Für diese Felder smarte Anführungszeichen und Striche ausdrücklich abschalten (UIKit-Feld mit `smartQuotesType = .no`, `smartDashesType = .no`). · Test: Oberflächentest tippt `a"b'c--d` ins sichtbare Feld und liest genau diese Zeichen zurück. Dabei auch prüfen: Halb getippten Schlüssel aufdecken, kurz in Safari nachsehen, zurück, weitertippen. Das Feld ist dann wieder verdeckt; der Anfang darf nicht verschwinden.
+
+## Verlorene Funktionen
+Keine gefunden. Verbinden, Trennen, Abbrechen, Löschen, Anmeldeseite, Pause mit Zeitwahl, WireGuard-Einlesen und Bearbeiten sind weiter verdrahtet. Entfallen ist nur der Routername auf dem Knopf unter „Zuhause“ (gewollt). Keine neue falsche Sicherheitsaussage gefunden; bei Ablehnung durch iOS behauptet die App jetzt nichts Unbelegtes mehr.
+
+## Nicht prüfbar
+- 320 Breite, „Dein Zugang“: `x4d`, `x4d2` und `x4d3` sind Byte für Byte dasselbe Bild und zeigen die Startseite. Der grüne Fotolauf belegt diese drei nicht; ältere Fotos (`pruef-heimtunnel11`, `11b`) zeigen dort mit Tastatur einen angeschnittenen Titel.
+- Nur am Gerät: Notbremse an, aus und während eines stehenden Tunnels; Mitteilung nach 60 Sekunden mit umgelegten Schaltern; ob iOS das Schreiben wirklich so ablehnt wie die Attrappe; wie schnell der WLAN-Name beim Öffnen da ist; L2 und L4.
