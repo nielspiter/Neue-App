@@ -1765,6 +1765,21 @@
   "en": "Which passage do you mean?"
  },
  {
+  "key": "picker.unclear",
+  "de": "Das habe ich nicht verstanden. Beispiel: Psalm 23 oder Joh 3,16-18",
+  "en": "I didn’t understand that. Example: Psalm 23 or John 3:16-18"
+ },
+ {
+  "key": "note.resume",
+  "de": "Angefangene Notiz zu %@ fortsetzen?",
+  "en": "Continue your unfinished note on %@?"
+ },
+ {
+  "key": "note.resumeYes",
+  "de": "Fortsetzen",
+  "en": "Continue"
+ },
+ {
   "key": "note.unsaved",
   "de": "Änderungen an der Notiz sichern?",
   "en": "Save the changes to this note?"

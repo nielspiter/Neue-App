@@ -420,5 +420,8 @@
  "plans.starter": "Prima volta con la Bibbia? Inizia qui",
  "picker.which": "Quale passo intendi?",
  "note.unsaved": "Salvare le modifiche alla nota?",
- "note.discard": "Scarta le modifiche"
+ "note.discard": "Scarta le modifiche",
+ "picker.unclear": "Non ho capito. Esempio: Salmi 23 o Giovanni 3,16-18",
+ "note.resume": "Continuare la nota iniziata su %@?",
+ "note.resumeYes": "Continua"
 }

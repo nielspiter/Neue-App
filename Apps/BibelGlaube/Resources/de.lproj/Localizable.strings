@@ -351,6 +351,9 @@
 "plans.backlog" = "Der Plan endet %d Tage später. Gelesenes bleibt golden.";
 "plans.backlog1" = "Der Plan endet %d Tag später. Gelesenes bleibt golden.";
 "picker.which" = "Welche Stelle meinst du?";
+"picker.unclear" = "Das habe ich nicht verstanden. Beispiel: Psalm 23 oder Joh 3,16-18";
+"note.resume" = "Angefangene Notiz zu %@ fortsetzen?";
+"note.resumeYes" = "Fortsetzen";
 "note.unsaved" = "Änderungen an der Notiz sichern?";
 "note.discard" = "Änderungen verwerfen";
 "plans.starter" = "Neu in der Bibel? Fang hier an";

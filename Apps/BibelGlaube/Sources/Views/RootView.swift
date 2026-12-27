@@ -14,6 +14,9 @@ struct RootView: View {
     @State private var nav = AppNav()
     @AppStorage("bibel.appearance") private var appearance = 0
     @State private var showPlus = false
+    /// Notiz, die beim letzten Mal angefangen, aber nicht gesichert wurde.
+    @State private var pendingNote: VerseRef?
+    @State private var resumedNote: VerseRef?
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
@@ -53,9 +56,15 @@ struct RootView: View {
         .plusPage($showPlus)
         .badgeCelebration(store: badges)
         .reviewPrompt(core: core, isBusy: nav.isCelebrating)
+        .alert(T("note.resume", pendingNote?.label ?? ""), isPresented: asksForNote, presenting: pendingNote) { ref in
+            Button(T("note.resumeYes")) { resumedNote = ref }
+            Button(T("note.discard"), role: .destructive) { NoteDraft.forget(ref) }
+        }
+        .sheet(item: $resumedNote) { ref in NoteEditor(ref: ref, translation: Prefs.translation).listTypeSize() }
         .onAppear {
             Upgrade.run(in: context)
             seedForScreenshots()
+            pendingNote = NoteDraft.pending()
             Achievements.evaluate(context: context, badges: badges)
             Task { await ReminderPlanner.refresh() }
         }
@@ -68,6 +77,10 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             nav.refreshToday()
         }
+    }
+
+    private var asksForNote: Binding<Bool> {
+        Binding(get: { pendingNote != nil }, set: { if !$0 { pendingNote = nil } })
     }
 
     /// Fünf Plätze; der aktive ist blau, Zeichen und Beschriftung werden kräftig.

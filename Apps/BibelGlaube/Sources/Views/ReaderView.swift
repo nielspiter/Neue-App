@@ -423,10 +423,14 @@ struct ReaderView: View {
     // MARK: Gelesen ohne Plan
 
     private func noteReadIfDone() {
-        // Beim Vorlesen rollt der Text von selbst ans Ende: Dann zählt, was zu hören war (`heard`).
-        guard audio.state == .idle else { return }
-        guard endSeen == ref, stayedIn == ref else { return }
+        guard ReaderView.isRead(ref, endSeen: endSeen, stayedIn: stayedIn, audio: audio.state) else { return }
         markRead()
+    }
+
+    /// Ende gesehen und lange genug offen. Beim Vorlesen rollt der Text von selbst ans Ende: Dann zählt, was zu hören war (`heard`).
+    /// Auf Pause liest man selbst.
+    static func isRead(_ ref: ChapterRef, endSeen: ChapterRef?, stayedIn: ChapterRef?, audio: ReadAloud.State) -> Bool {
+        audio != .playing && endSeen == ref && stayedIn == ref
     }
 
     private func markRead() {
@@ -955,7 +959,8 @@ enum RecentChapters {
     }
 }
 
-/// Angefangene Notizen: Beendet iOS die App im Hintergrund, steht der ungesicherte Text beim nächsten Öffnen der Notiz wieder da.
+/// Angefangene Texte, bei jeder Änderung gemerkt: Beendet iOS die App, fragt sie beim nächsten Start nach der Notiz (`pending`), das
+/// Gebet steht wieder im Feld.
 enum NoteDraft {
     static let key = "bibel.noteDrafts"
 
@@ -969,6 +974,51 @@ enum NoteDraft {
         all[ref.id] = text
         if all.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(all, forKey: key) }
     }
+
+    /// Gedanke von „Tag geschafft“: kommt zur Notiz dieses Verses dazu, statt sie zu ersetzen.
+    static func keepThought(_ text: String?, for ref: VerseRef, defaults: UserDefaults = .standard) {
+        keep(text, slot: thoughtMark + ref.id, defaults: defaults)
+    }
+
+    /// Womit das Notizfeld beginnt: angefangener Text, sonst die gesicherte Notiz; ein angefangener Gedanke steht darunter.
+    static func text(_ ref: VerseRef, note: String?, defaults: UserDefaults = .standard) -> String {
+        let base = load(ref, defaults: defaults) ?? note ?? ""
+        guard let thought = load(slot: thoughtMark + ref.id, defaults: defaults) else { return base }
+        return isBlank(base) ? thought : base + "\n" + thought
+    }
+
+    /// Gesichert oder bewusst verworfen.
+    static func forget(_ ref: VerseRef, defaults: UserDefaults = .standard) {
+        keep(nil, for: ref, defaults: defaults)
+        keepThought(nil, for: ref, defaults: defaults)
+    }
+
+    /// Vers mit einer angefangenen Notiz.
+    static func pending(defaults: UserDefaults = .standard) -> VerseRef? {
+        all(defaults).keys.compactMap { slot -> VerseRef? in
+            let parts = slot.replacingOccurrences(of: thoughtMark, with: "").split(separator: ".")
+            guard parts.count == 3, let chapter = Int(parts[1]), let verse = Int(parts[2]) else { return nil }
+            return VerseRef(book: String(parts[0]), chapter: chapter, verse: verse)
+        }.min()
+    }
+
+    /// Angefangenes Gebet.
+    static func prayer(defaults: UserDefaults = .standard) -> String { load(slot: prayerSlot, defaults: defaults) ?? "" }
+    static func keepPrayer(_ text: String, defaults: UserDefaults = .standard) { keep(text, slot: prayerSlot, defaults: defaults) }
+
+    private static let prayerSlot = "prayer"
+    private static let thoughtMark = "+"
+
+    private static func all(_ defaults: UserDefaults) -> [String: String] { (defaults.dictionary(forKey: key) as? [String: String]) ?? [:] }
+    private static func load(slot: String, defaults: UserDefaults) -> String? { all(defaults)[slot] }
+    private static func isBlank(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// Gedanke und Gebet: ein leeres Feld ist kein Entwurf.
+    private static func keep(_ text: String?, slot: String, defaults: UserDefaults) {
+        var drafts = all(defaults)
+        drafts[slot] = text.flatMap { isBlank($0) ? nil : $0 }
+        if drafts.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(drafts, forKey: key) }
+    }
 }
 
 /// Notiz zu einem Vers.
@@ -979,7 +1029,6 @@ struct NoteEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     @Query private var marks: [VerseMark]
-    @Environment(\.scenePhase) private var scenePhase
     @State private var draft = ""
     @State private var askBeforeClosing = false
     @FocusState private var focused: Bool
@@ -1012,14 +1061,16 @@ struct NoteEditor: View {
         }
         .tint(Palette.accent)
         .onAppear {
-            draft = NoteDraft.load(ref) ?? existing?.note ?? ""
+            draft = NoteDraft.text(ref, note: existing?.note)
             focused = true
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { NoteDraft.keep(isChanged ? draft : nil, for: ref) }
+        .onChange(of: draft) { _, text in
+            // Ein Gedanke von „Tag geschafft“ steckt jetzt mit in diesem Text.
+            NoteDraft.forget(ref)
+            if isChanged { NoteDraft.keep(text, for: ref) }
         }
         // Zu heißt hier immer: gesichert, bewusst verworfen oder unverändert.
-        .onDisappear { NoteDraft.keep(nil, for: ref) }
+        .onDisappear { NoteDraft.forget(ref) }
         // Geänderte Notiz: Herunterwischen verwirft nichts, das Kreuz fragt nach.
         .interactiveDismissDisabled(isChanged)
         .confirmationDialog(T("note.unsaved"), isPresented: $askBeforeClosing, titleVisibility: .visible) {
@@ -1045,6 +1096,7 @@ struct NoteEditor: View {
         mark.updated = .now
         if mark.isEmpty { context.delete(mark) }
         try? context.save()
+        NoteDraft.forget(ref)
         Achievements.evaluate(context: context, badges: badges)
         dismiss()
     }

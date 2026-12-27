@@ -814,6 +814,7 @@ struct DayDoneView: View {
                 .lineLimit(3...8)
                 .focused($thoughtFocused)
                 .onAppear { thoughtFocused = true }
+                .onChange(of: thought) { _, text in if let ref = takeaway { NoteDraft.keepThought(text, for: ref) } }
                 .padding(16)
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
@@ -846,6 +847,7 @@ struct DayDoneView: View {
         m.note = m.hasNote ? m.note + "\n" + note : note
         m.updated = .now
         try? context.save()
+        NoteDraft.keepThought(nil, for: ref)
         onClose()
     }
 

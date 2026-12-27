@@ -420,5 +420,8 @@
  "plans.starter": "Nieuw met de Bijbel? Begin hier",
  "picker.which": "Welk gedeelte bedoel je?",
  "note.unsaved": "Wijzigingen in de notitie opslaan?",
- "note.discard": "Wijzigingen niet opslaan"
+ "note.discard": "Wijzigingen niet opslaan",
+ "picker.unclear": "Dat heb ik niet begrepen. Voorbeeld: Psalmen 23 of Johannes 3:16-18",
+ "note.resume": "Doorgaan met je begonnen notitie bij %@?",
+ "note.resumeYes": "Doorgaan"
 }

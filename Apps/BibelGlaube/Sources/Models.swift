@@ -350,7 +350,9 @@ enum Upgrade {
     /// eingestellt ist. Fallen zwei Einträge auf einen Vers, werden sie zusammengeführt.
     static func renumberMarks(in context: ModelContext, translation: Translation) {
         let table = Renumbering.load(translation)
-        let marks = ((try? context.fetch(FetchDescriptor<VerseMark>())) ?? []).sorted { $0.updated < $1.updated }
+        let marks = ((try? context.fetch(FetchDescriptor<VerseMark>())) ?? [])
+            // Bei gleichem Zeitpunkt entscheidet die alte Stelle: Der Speicher liefert keine feste Reihenfolge.
+            .sorted { ($0.updated, $0.ref, $0.created) < ($1.updated, $1.ref, $1.created) }
         guard !table.isEmpty, !marks.isEmpty else { return }
         var kept: [VerseRef: VerseMark] = [:]
         for mark in marks {

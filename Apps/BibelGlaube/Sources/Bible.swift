@@ -608,8 +608,18 @@ final class BibleCache: @unchecked Sendable {
 /// Liest eine getippte Stelle wie „Joh 3,16“, „Johannes 3“, „John 3:16“, „1. Mose 1“ oder „1 Kor 13“ (Stellenwahl,
 /// Bedingung aus der Design-Abstimmung). Zuerst gilt, was in der Sprache der App üblich ist (`BookAbbreviations`), erst danach die
 /// übrigen Sprachen. Was mehrere Bücher meinen kann, wird nie geraten: `options` nennt alle, die es an dieser Stelle gibt.
+/// Bereiche („Joh 3,16-18“, „Mt 5,3f“) führen zu ihrem ersten Vers.
 enum RefParser {
-    typealias Hit = (chapter: ChapterRef, verse: Int?)
+    /// `isForeign`: Das Kürzel ist nur in einer anderen Sprache üblich; vor dem Öffnen nachfragen.
+    typealias Hit = (chapter: ChapterRef, verse: Int?, isForeign: Bool)
+
+    /// Warum es zu einer Eingabe keine Stelle gibt.
+    enum Failure {
+        /// Buch erkannt, aber dieses Kapitel oder diesen Vers gibt es nicht.
+        case missing
+        /// Nicht verstanden.
+        case unclear
+    }
 
     /// Nur Buchstaben und Ziffern, klein geschrieben, Akzente bleiben: „1. Kön“ → „1kön“, „II Sam“ → „2sam“.
     static func plain(_ s: String) -> String {
@@ -618,8 +628,36 @@ enum RefParser {
             let count = text[roman].filter { $0 == "i" }.count
             text.replaceSubrange(roman, with: "\(count)")
         }
+        text = withoutOrdinal(text)
         return text.filter { ($0.isLetter || $0.isNumber) && !"ºª".contains($0) }
     }
+
+    /// Ordnungszahl am Anfang als Ziffer: „1st Corinthians“, „1ère Corinthiens“, „First Samuel“ → „1 …“ (alles klein geschrieben).
+    private static func withoutOrdinal(_ text: String) -> String {
+        guard let gap = text.firstIndex(where: { $0.isWhitespace || $0 == "." }) else { return text }
+        let word = String(text[..<gap]), rest = text[gap...]
+        guard rest.contains(where: \.isLetter) else { return text }
+        if let known = ordinalWords[word] { return "\(known)\(rest)" }
+        guard let digit = word.first, "123".contains(digit), ordinalEndings.contains(String(word.dropFirst())) else { return text }
+        return "\(digit)\(rest)"
+    }
+
+    private static let ordinalEndings: Set<String> = [
+        "st", "nd", "rd", "er", "ère", "ere", "re", "e", "ème", "eme", "de", "nde", "ste", "a", "o", "ª", "º", "ra", "da", "ro", "do",
+    ]
+
+    private static let ordinalWords: [String: Int] = {
+        let words = [
+            "first erste erster erstes première premiere primera primero prima primo primeira primeiro eerste pierwszy pierwsza pierwsze",
+            "second zweite zweiter zweites deuxième deuxieme seconde segunda segundo seconda secondo tweede drugi druga drugie",
+            "third dritte dritter drittes troisième troisieme tercera tercero terza terzo terceira terceiro derde trzeci trzecia trzecie",
+        ]
+        var result: [String: Int] = [:]
+        for (index, line) in words.enumerated() {
+            for word in line.split(separator: " ") { result[String(word)] = index + 1 }
+        }
+        return result
+    }()
 
     /// Wie `plain`, dazu ohne Akzente („Rom“ findet „Röm“, „Lk“ findet „Łk“).
     static func normalize(_ s: String) -> String { fold(plain(s)) }
@@ -628,27 +666,48 @@ enum RefParser {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).replacingOccurrences(of: "ł", with: "l")
     }
 
-    /// Alle Stellen, die gemeint sein können und deren Kapitel es gibt; leer, wenn kein Buch passt.
-    static func hits(_ input: String, translation: Translation = Prefs.translation) -> [Hit] {
+    /// „<Buch> <Kapitel>[,:.]<Vers>“; eine führende Ziffer gehört zum Buch („1 Kor“). Danach darf stehen, was die Stelle verlängert:
+    /// „-18“, „–18“, „, 19“, „.18“, ein Versteil („16a“) oder „f“, „ff“ (französisch, spanisch „s“, „ss“; niederländisch „v“, polnisch „n“).
+    private static let pattern = #"^(.*?[^\d\s.][^\d]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?"#
+        + #"(?:[a-d](?!\p{L})|\s*[-‐‑‒–—−,.;:+&]\s*\d+|\s*(?:ff?|ss?|vv?|nn?)(?!\p{L}))*[\s.,;:]*$"#
+
+    /// Trennt den Buchnamen von Kapitel und (erstem) Vers; ohne Zahl ist alles Buchname.
+    private static func split(_ input: String) -> (book: String, chapter: Int?, verse: Int?) {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return [] }
-        // Zahlen am Ende abtrennen: „<Buch> <Kapitel>[,:.]<Vers>“; eine führende Ziffer gehört zum Buch („1 Kor“).
-        let pattern = #"^(.*?[^\d\s.][^\d]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?\s*$"#
         guard let re = try? NSRegularExpression(pattern: pattern),
               let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let bookRange = Range(m.range(at: 1), in: text),
               let chRange = Range(m.range(at: 2), in: text),
-              let chapter = Int(text[chRange]) else {
+              let chapter = Int(text[chRange]) else { return (text, nil, nil) }
+        return (String(text[bookRange]), chapter, Range(m.range(at: 3), in: text).flatMap { Int(text[$0]) })
+    }
+
+    /// Alle Stellen, die gemeint sein können und deren Kapitel es gibt; leer, wenn kein Buch passt.
+    static func hits(_ input: String, translation: Translation = Prefs.translation) -> [Hit] {
+        let typed = split(input)
+        let found = matches(for: typed.book)
+        return found.books.compactMap { info in
             // Nur ein Buchname: Kapitel 1.
-            return books(for: text).map { (chapter: ChapterRef(book: $0.code, chapter: 1), verse: nil) }
+            guard let chapter = typed.chapter else {
+                return (chapter: ChapterRef(book: info.code, chapter: 1), verse: nil, isForeign: found.isForeign)
+            }
+            guard let place = place(in: info, chapter: chapter, typed: typed.verse, translation: translation) else { return nil }
+            return (chapter: place.chapter, verse: place.verse, isForeign: found.isForeign)
         }
-        let verse = Range(m.range(at: 3), in: text).flatMap { Int(text[$0]) }
-        return books(for: String(text[bookRange])).compactMap { place(in: $0, chapter: chapter, typed: verse, translation: translation) }
+    }
+
+    /// Nur fragen, wenn `options` leer ist: „Joh 3,99“ gibt es nicht, „xyz 1“ ist nicht zu verstehen.
+    static func failure(_ input: String) -> Failure {
+        let typed = split(input)
+        let found = matches(for: typed.book)
+        return typed.chapter != nil && !found.books.isEmpty && !found.isForeign ? .missing : .unclear
     }
 
     /// Getippt wird, wie es in der gewählten Ausgabe gedruckt ist: „Mal 3,20“ oder „Joel 4“ in der Lutherbibel.
-    private static func place(in info: BookInfo, chapter: Int, typed: Int?, translation: Translation) -> Hit? {
+    private static func place(in info: BookInfo, chapter: Int, typed: Int?, translation: Translation) -> (chapter: ChapterRef, verse: Int?)? {
         guard chapter >= 1 else { return nil }
+        // Bücher mit nur einem Kapitel: „Jud 5“ ist Vers 5.
+        if info.chapters == 1, typed == nil, chapter > 1 { return place(in: info, chapter: 1, typed: chapter, translation: translation) }
         if let typed {
             guard typed >= 1 else { return nil }
             if let ref = Numbering.shared(info.code, chapter, typed, in: translation) {
@@ -676,36 +735,49 @@ enum RefParser {
         }
     }
 
-    /// Die Stelle, wenn sie eindeutig ist; `nil`, wenn nichts passt oder mehrere Bücher gemeint sein können.
+    /// Die Stelle, wenn sie eindeutig ist; `nil`, wenn nichts passt, mehrere Bücher gemeint sein können oder das Kürzel aus einer
+    /// anderen Sprache stammt.
     static func parse(_ input: String, translation: Translation = Prefs.translation) -> Hit? {
-        let found = hits(input, translation: translation)
-        return found.count == 1 ? found.first : nil
+        only(hits(input, translation: translation))
     }
 
     /// Wie `parse`, aber nur, wenn es den Vers in der gewählten Übersetzung auch gibt.
     static func existing(_ input: String, translation: Translation = Prefs.translation) -> Hit? {
-        let found = options(input, translation: translation)
-        return found.count == 1 ? found.first : nil
+        only(options(input, translation: translation))
+    }
+
+    /// Der eine sichere Treffer: Nur ihn öffnet die App ohne Nachfrage.
+    static func only(_ hits: [Hit]) -> Hit? {
+        guard hits.count == 1, let hit = hits.first, !hit.isForeign else { return nil }
+        return hit
     }
 
     /// Bücher, die mit diesem Namen oder Kürzel gemeint sein können. Meist eines; mehrere nur, wenn es wirklich mehrdeutig ist
     /// (italienisch „Gn“: Jona oder Genesis). Das Buch, dessen Kürzel die App selbst druckt, steht vorn.
-    static func books(for name: String) -> [BookInfo] {
+    static func books(for name: String) -> [BookInfo] { matches(for: name).books }
+
+    /// `isForeign`: nur in einer anderen Sprache üblich und kein ganzer deutscher oder englischer Name („John“ ist eindeutig, „Sg“ nicht).
+    private static func matches(for name: String) -> (books: [BookInfo], isForeign: Bool) {
+        func result(_ codes: [String], isForeign: Bool = false) -> (books: [BookInfo], isForeign: Bool) {
+            (codes.compactMap(Bible.book), isForeign)
+        }
         let typed = plain(name)
         let key = fold(typed)
-        guard !key.isEmpty else { return [] }
+        guard !key.isEmpty else { return result([]) }
         let own = BookIndex.names(AppLang.current)
         // 1. Genau so üblich in der Sprache der App. Mit Akzent zuerst: portugiesisch ist „Jó“ Hiob, „Jo“ Johannes.
-        if let hit = own.exact[typed] ?? own.folded[key] { return hit.compactMap(Bible.book) }
+        if let hit = own.exact[typed] ?? own.folded[key] { return result(hit) }
         // 2. Anfang eines Namens dieser Sprache („Psau 23“, „Giov 3“). Ein einzelner Buchstabe sagt zu wenig.
-        if key.count > 1, let hit = own.starting(with: key) { return hit.compactMap(Bible.book) }
+        if key.count > 1, let hit = own.starting(with: key) { return result(hit) }
         // 3. Genau so üblich auf Deutsch oder Englisch, dann in den übrigen Sprachen.
         let german = BookIndex.names("de"), english = BookIndex.names("en")
-        if let hit = BookIndex.merge([german.folded[key], english.folded[key]]) { return hit.compactMap(Bible.book) }
-        if let hit = BookIndex.merge(AppLang.codes.map { BookIndex.names($0).folded[key] }) { return hit.compactMap(Bible.book) }
+        if let hit = BookIndex.merge([german.folded[key], english.folded[key]]) {
+            return result(hit, isForeign: !german.isName(key) && !english.isName(key))
+        }
+        if let hit = BookIndex.merge(AppLang.codes.map { BookIndex.names($0).folded[key] }) { return result(hit, isForeign: true) }
         // 4. Anfang eines deutschen oder englischen Namens.
-        guard key.count > 1 else { return [] }
-        return (BookIndex.merge([german.starting(with: key), english.starting(with: key)]) ?? []).compactMap(Bible.book)
+        guard key.count > 1 else { return result([]) }
+        return result(BookIndex.merge([german.starting(with: key), english.starting(with: key)]) ?? [], isForeign: true)
     }
 }
 
@@ -723,6 +795,21 @@ struct BookIndex: Sendable {
         if !(exact[plain] ?? []).contains(code) { exact[plain, default: []].append(code) }
         if !(folded[key] ?? []).contains(code) { folded[key, default: []].append(code) }
         if isName { names.append((name: key, code: code)) }
+    }
+
+    /// Ein ganzer Name („john“), keine Kurzform.
+    func isName(_ key: String) -> Bool { names.contains { $0.name == key } }
+
+    /// Deutsche Namen und Kürzel auch ohne Umlaut-Tasten: „Roemer“, „1. Koenige“, „Sprueche“.
+    private mutating func addWithoutUmlauts() {
+        let pairs = [("ä", "ae"), ("ö", "oe"), ("ü", "ue")]
+        func spelled(_ form: String) -> String { pairs.reduce(form) { $0.replacingOccurrences(of: $1.0, with: $1.1) } }
+        for (form, codes) in exact where spelled(form) != form {
+            for code in codes { add(spelled(form), code, isName: false) }
+        }
+        for b in Bible.books where spelled(RefParser.plain(b.german)) != RefParser.plain(b.german) {
+            add(spelled(RefParser.plain(b.german)), b.code, isName: true)
+        }
     }
 
     /// Bücher, deren Name so beginnt, in der Reihenfolge der Bibel; `nil`, wenn keines.
@@ -748,6 +835,7 @@ struct BookIndex: Sendable {
         if language == "de" { for b in Bible.books { add(b.german, b.code, isName: true) } }
         if language == "en" { for b in Bible.books { add(b.english, b.code, isName: true) } }
         for entry in BookAbbreviations.entries(language) { add(entry.form, entry.code, isName: entry.isName) }
+        if language == "de" { addWithoutUmlauts() }
     }
 
     private static let lock = NSLock()
