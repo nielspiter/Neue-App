@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import PhotoCore
 @testable import Preiswacht
 
 /// Zählt zugestellte Mitteilungen, statt sie zu schicken.
