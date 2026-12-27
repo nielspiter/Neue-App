@@ -1106,3 +1106,57 @@ Avinota, Zweigkopf `dad480e2e` gegen `936bd3151` (Lauf 12) · Pfade ab `Apps/Sta
 - CI 52022098701 selbst gelesen: grün, 167 Tests, 0 Fehler, `TEST SUCCEEDED`. Gebaut wurde `8ab8f1de3`; App-Ordner (`9e48cd73a`) und `Packages` (`c7631cc2e`) gleichen dem Zweigkopf, abweichend sind nur Lauf-Dateien (`.github`, `scripts`). Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: OK.
 - Fotolauf 52022262913 grün, kein leeres Bild, aber nur sechs Bilder. Die übrigen neuen stammen aus dem Lauf zu `dd1fc2859`; seither änderte sich nur `RightsView.swift` (Fristzeile, Hilfe für Fotos). **Achtung beim Einsammeln:** Am Kopf von `claude/pruef-startbahn` liegen alte Bilder (39, 95–98 noch aus Lauf 12; 99, p92, p93, p95 und p96 fehlen). Die richtigen sind in `02861847f`.
 - **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera und Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen (Urteile auch hier aus dem Gedächtnis).
+
+# Startbahn – Lauf 14, 27.12., Funktion
+Avinota, `425a86c38` gegen `dad480e2e` (Lauf 13) · Pfade ab `Apps/Startbahn/`, S = `Sources/`, V = `Sources/Views/`. Die echten Regeldateien der App (alter und neuer Stand) liefen unter Linux (Swift 6.0.3, SwiftData-Markierung entfernt) mit eigenen Abläufen und mit der Zufallsrechnung aus Lauf 13. Oberfläche nur am Quelltext geprüft, nichts bedient, neue Fotos noch nicht da.
+
+**Urteil: NICHT BESTANDEN, wegen eines mittleren Punkts (V1).** U1 ist im gemeldeten Ablauf an allen Stellen behoben, U2 bis U7 ebenso. Bei einem Ersatz **über einen anderen Ort** springt der Start aber nach der ersten Landung zum ausgefallenen Flug zurück.
+
+## Alte Punkte
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| U1 Start | bestanden für gleiche Strecke und ohne Ersatz; Umweg nur bis zur ersten Landung: V1 | S`Startseite.swift:18,36`, S`Models.swift:172`; `testDeniedFlightLeavesTheStart` |
+| U1 Flugliste, Flugseite | bestanden: OS 111 in Rot mit „Nicht mitgenommen“, Weg zu den Rechten, keine gesperrte Bahn | V`FlightsView.swift:284-287,399,440`, V`FlightDetailView.swift:84,102` |
+| U1 Sperrbildschirm | entfällt: Die App hat dort keine Anzeige | `testNoLockScreenActivityIsShipped` |
+| U1 Mitteilungen | bestanden; jede Änderung des Status plant neu | S`StartbahnApp.swift:128`, V`RootView.swift:39`; `testDeniedFlightIsNotRemindedOf` |
+| U1 Gratis-Plätze | bestanden | S`FlightData.swift:39-48`; `testDeniedFlightFreesItsPlace` |
+| U1 Anschlüsse | bestanden: LH 400 „Anschluss gefährdet“, mit rechtzeitigem Ersatz nicht mehr | S`FlightData.swift:125-143`; `testDeniedFeederPutsTheConnectionAtRisk` |
+| U1 Logbuch, Rechte | bestanden: OS 113 und LH 400 je einmal; Fälle bei beiden Arten gleich gebildet | S`Reise.swift:163`; eigene Rechnung |
+| U1 Status geändert und zurückgenommen | bestanden: gesetzt → Ersatz „Ja“ → andere Art → „Verspätung“ → zurück, mit Ersatzflug. Thema, Plätze (3, 2, 2, 2, 3, 3), Mitteilungen (6, 4, 4, 4, 6, 6) und Rechte stimmen jedes Mal und sind am Ende wie vorher | eigene Rechnung, beide Arten |
+| U2 Logbuch | bestanden; geht aber zu weit: V2 | S`Reise.swift:163-187`; `testLogbookSkipsTheLostConnection`, `testLogbookWithoutReplacementIsEmpty` |
+| U3 knapper Umstieg nach Ersatz | bestanden | S`Faelle.swift:321-329`; `testShortStopAfterTheReplacementIsAsked` |
+| U4 später Umweg | bestanden | S`Faelle.swift:699`; `testLateDetourAsksForTheReplacement` |
+| U5 Satz außerhalb der EU | bestanden | S`Faelle.swift:202-207,736`; `testUnknownReplacementOutsideTheEUIsMentioned` |
+| U6 00:20 → 23:40 | bestanden im selben Blatt; nach erneutem Öffnen nicht: V5 | V`FlightDetailView.swift`, `ClockChoice`; `testClockBackBeforeThePlan` |
+| U7 Ankunft beim Sitzwechsel | bestanden, auch aus „Rechte“ heraus | S`FlightDraft.swift:192-228`, V`RightsView.swift:495`; `testEarlyArrivalSurvivesASeatChange` |
+
+## Vergleich mit Zufallsreisen
+38.720 Reisen, dieselben für beide Stände (Rechtsrechnung aus Lauf 13, andere Startzahl; Meldungen, eine Reise kann mehrere geben):
+| | Lauf 13 | Lauf 14 |
+|---|---|---|
+| Logbuch falsch | 2.248 | 40 |
+| Zu hoher Betrag, annulliert / überbucht | 9 / 3 | 0 / 0 |
+| Falsch verneint, eine Störung | 1 | 0 |
+| Ende genau richtig (Reisen) | 38.077 | 38.085 |
+
+Unverändert: falsch verneint oder zu niedrig bei zwei Störungen (12 und 39 Meldungen), „prüfen lassen“ bei zwei Störungen. Die angesehenen Reste im Logbuch sind knapp erreichbare alte Anschlüsse oder von der Probe absichtlich verstellte Antworten. Die Rechnung prüft nur Rechte und Logbuch, **nicht den Start**; darum fiel V1 dort nicht auf.
+
+## Mittel
+- **V1 (U1 unvollständig): Beim Umstieg auf dem Umweg zeigt der Start wieder den ausgefallenen Flug.** Ablauf: OS 87 Wien–New York (9:30–19:30) nicht mitgenommen, Ersatz über London eingetragen: BA 1 11:00–13:30, BA 2 15:30–23:30 (alles eine Uhr). Bis 13:30 richtig „BA 1“. Ab der Landung in London bis 19:30 heißt die Seite „Nicht mitgenommen, OS 87“ mit „Ersatzflug eintragen“. BA 2, der als Nächstes geht, steht nur klein unter „Weiter geplant“, ohne Countdown, Gate und Bahn, auch noch, wenn man schon darin sitzt. Eine eingetragene Ankunft von BA 1 ändert nichts. Bei „Annulliert“ genauso (dort war es vorher die ganze Zeit so). Auch kurz: Frankfurt–Athen über München. In 832 von 1.665 durchgespielten Umwegen (Tabelle aus elf Flughäfen, Abflug 0,7 bis 4 Stunden später) sprang der Start zurück.
+  **Ursache:** S`Startseite.swift:18` sucht den Umweg nur in den noch kommenden Flügen (`Plan.detour(for: c, in: coming)`). Ist BA 1 gelandet, fehlt der Anfang des Wegs. **Lösung:** dort `Plan.detour(for: c, in: flights)`, also mit den schon gelandeten Flügen (nachgerechnet: BA 2 ab 13:36, 0 von 1.665 springen zurück). **Test:** OS 87, BA 1, BA 2 wie oben, beide Arten: um 13:36, 15:24 und 16:00 ist `StartPage.of` jeweils `.next(BA 2)`. `testReplacementByAnotherRouteLeadsTheStart` prüft nur 7:00 Uhr, vor dem ersten Abflug.
+
+## Klein
+| ID | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| V2 (neu durch U2) | **Logbuch verliert geflogene Flüge.** Abends Frankfurt–Wien annulliert, überbucht oder „nicht mitgeflogen“, mit der Bahn heim; am nächsten Morgen Wien–London und einen Tag später zurück. Beide zählen nicht mehr (vorher ja), solange keine Ankunft eingetragen ist, ohne Hinweis. Es hängt nur an „gleicher Flughafen, unter 24 Stunden“; selbst die Antwort „Aufenthalt“ (`stayed == true`) hilft nicht. Ebenso mit dem Zug zum Anschluss (München–Frankfurt aus, LH 400 geflogen). S`Reise.swift:171-177` | Zubringer nur zählen, wenn der Flug zur selben Reise gehört: nicht bei `stayed == true` und nicht bei einer langen Pause ohne Antwort, dieselbe Grenze wie `Trips.stay` | LH 9 an 20:30 überbucht ohne Ersatz, OS 451 ab 8:00, OS 452 am Folgetag: `flown` = OS 451, OS 452; mit `stayed = true` auch bei kurzer Pause |
+| V3 (alt, bei „Annulliert“ jetzt früher sichtbar) | Ersatz fliegt **direkt bis ans Endziel**, aber später als der Anschluss: OS 111 aus, OS 87 Wien–New York 10:00 eingetragen, LH 400 ab Frankfurt 9:00. Der Start zeigt LH 400 (mit „Anschluss gefährdet“) und bleibt dabei, auch wenn man in OS 87 sitzt; die Erinnerungen an LH 400 kommen. Das Logbuch weiß es richtig (nur OS 87). S`Startseite.swift:15-24`, S`StartbahnApp.swift:128`. Ausweg für den Nutzer: „Nächste Schritte“ bei LH 400, bevor OS 87 eingetragen ist | Flüge, die `Plan.detour` als `skipped` nennt, auf dem Start, bei Plätzen und Erinnerungen wie verpasst behandeln | Start um 5:00, 9:30 und 11:00 = OS 87; keine Erinnerung an LH 400 |
+| V4 (alt bei „Annulliert“, neu bei „Nicht mitgenommen“) | Flug erst 4 Stunden verspätet, dann ausgefallen oder ohne einen weg: Wird das nach der **ursprünglich** geplanten Ankunft eingetragen, verschwindet er sofort vom Start (ohne andere Flüge: leere Seite), ohne Weg zu Rechten oder Ersatzflug. Unter „Rechte“ steht er. S`Startseite.swift:37` nimmt `scheduledArrival` | bis zur späteren von geplanter und erwarteter Ankunft zeigen | OS 111 +4 h, um 9:36 `deniedBoarding`: `.cancelled(OS 111)` |
+| V5 (Rest von U6) | 00:20 gespeichert, Blatt geschlossen, später wieder geöffnet und 23:40 gewählt: wieder „23 h 50 min später“, weil der Merker nur im offenen Blatt lebt. Steht sofort da, Tag lässt sich ändern | beim Öffnen den Merker setzen, wenn der neue Abflug am Folgetag und unter 12 h nach dem Plan liegt | neues `ClockChoice`, Abflug 00:20, Wahl 23:40: geplanter Tag |
+| V6 (alt bei „Annulliert“, neu bei „Nicht mitgenommen“) | Früherer Ersatz ist schon gelandet (OS 109 an 7:30, OS 111 8:00–9:30): Der Start sagt bis 9:30 wieder „Nicht mitgenommen“ und bietet „Ersatzflug eintragen“ an. Gleiche Ursache wie V1. Bei Überbuchung selten, bei Annullierung häufiger | gelandeten Ersatz mitzählen, wenn er am selben Tag für diesen Flug eingetragen ist | um 7:48: `.landed(OS 109)` |
+
+## Funktionen, Tests, Lauf
+- Keine Seite und kein Knopf verloren. Verlorene Wirkung: V2.
+- 167 → 182 Tests. Nur `Tests/Runde14Tests.swift` (15 Tests) kam dazu, keine alte Testdatei wurde geändert: nichts abgeschwächt.
+- CI 52117372896 selbst gelesen: grün, 182 Tests, 0 Fehler, `TEST SUCCEEDED`. Gebaut wurde `c32b06723`; App-Ordner (`2f0c7ee40`) und `Packages` (`c7631cc2e`) gleichen `425a86c38` genau, abweichend sind nur vier Lauf-Dateien (`.github`, `scripts`). Kern-Tests übersprungen, Kern unverändert. `check_strings.py`: OK, die drei neuen Texte stehen in allen acht Sprachen.
+- **Wartet auf Fotos (Lauf 52117734058, noch in der Schlange):** 100 bis 102, p98, p99: die neue Seite „Nicht mitgenommen“ (passt alles, auch bei größter Schrift, auf dem kleinen iPhone und auf Polnisch), das Blatt „Nächste Schritte“ mit neuem Satz und die Zeile von OS 111 unter dem Ersatz.
+- **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera und Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen, darunter die Frage aus U4.
