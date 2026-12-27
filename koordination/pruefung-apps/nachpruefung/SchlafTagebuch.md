@@ -184,3 +184,77 @@ Pfade ohne Ordner liegen unter `Apps/SchlafTagebuch/Sources/` oder `Sources/View
 
 ## 4. Nicht prüfbar
 Ganze Nacht gesperrt; Abend mit Video, Anruf und Spiel nach dem Stellen; App beendet; iPhone neu gestartet, auch vor dem ersten Entsperren; Ersatzwecker mit „Aufstehen“ und „Schlummern“ bei beendeter App; Kopfhörer; Vibrieren im Hintergrund; Akkuverbrauch; Kauf im Sandbox-Konto. Ergebnis der 117 Tests nur laut Commit-Text. Wartet auf Fotos: „So klingelt der Wecker“ mit und ohne Erlaubnis, Frage nach der Bettzeit, Bezahlseite.
+
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut, kein Mac-Lauf gestartet. Geprüft: `c68f98e10` gegen `0e94c8a07`. Quelltext gelesen, Rechenteile (Models, SleepMath, BedSpan, AlarmDraft, MorningDraft, Tabelle) unter Linux übersetzt: 12 der neuen Tests ohne Fehler, dazu eigene Fälle zu Mittagsschlaf, Schicht, sechs Zeitzonenpaaren, Umstellung und vermuteten Zeiten. SwiftData und Ton sind dabei nachgebaut oder weggelassen.
+
+| Lauf | Stand |
+|---|---|
+| Mac des Inhabers | 140 Tests ohne Fehler, laut Hauptstrang; Protokoll nicht gesehen. Im Quelltext sind es 140 |
+| GitHub 52178682094 (Bau und Tests), 52183384560 (Fotos), beide `f13817d23` | warten noch auf einen Mac. App-Code gleich `c68f98e10` |
+
+**Urteil: noch nicht bestanden, wegen eines mittleren Mangels (M1).** Kein schwerer Mangel. N3, N4 und zehn der elf kleinen Mängel sind behoben, N1 und N2 je halb, K11 zum Teil. Keine Funktion verloren. Ist M1 behoben, steht aus Sicht der Funktion nichts Mittleres mehr im Weg.
+
+## 1. Frühere Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 Mittagsschlaf | halb | 9 bis 18 Uhr: Schnitt bleibt 8 h 00, 23:00 ± 0; „Nicht eintragen“ da; Weckzeit wird keine Vorgabe (AlarmPage:132); Kalender zeigt die Nacht (DiaryView:248). Ab 18 Uhr und vor 9 Uhr unverändert falsch: M1 |
+| N2 Lautstärke | halb | Satz in der Liste bei jeder Erlaubnis, 8 Sprachen (AlarmPage:251). Die damals verlangte Mitteilung beim Leiserstellen fehlt, laut Bauer so im Auftrag. Die App sagt die Grenze ehrlich |
+| N3 Zeitzone | bestanden | Tokio, New York, Wien in sechs Richtungen: immer 23:00 bis 7:00, Tag 7, Beginn an derselben Stelle, Mittagsschlaf bleibt einer. Flug Wien–New York: echte Dauer. Rest M3 |
+| N4 Vermutete Aufstehzeit | bestanden | Alle Wege ohne Tipp liefern „vermutet“ (SleepMath:276, 279, 286, 298, 303; RootView:159, 169); `isUsable` schließt sie aus (Models:146), Tabelle lässt sie leer. Erst „Eintrag speichern“ bestätigt |
+| K1 Neustart, einmal | bestanden | AlarmPage:252, `facts.once`; Startseite nennt die Grenze (NightHomeView:241) |
+| K2 Ersatzwecker nachstellen | bestanden | AlarmEngine:230-236; Weg in die Einstellungen AlarmPage:345 |
+| K3 Mitteilungen auf Reisen | bestanden | fester Zeitpunkt (AlarmEngine:543-549); `nextTriggerDate` prüft WakeTests:221 |
+| K4 Überschneidung | bestanden | MorningEntryView:70-79; Rest M4 |
+| K5 Tabelle | bestanden | SleepExport; leere Zelle statt fehlender Zeile |
+| K6 Abend notieren | bestanden | NightHomeView, ab 17 Uhr beide Wege |
+| K7 Titel Bezahlseite | bestanden | in allen Sprachen gleich dem Titel im Verlauf |
+| K8 Hilfe, Laden, Apple-Hinweis | bestanden | gegen die App gelesen; Zeichenzahlen in 8 Sprachen nachgezählt, höchstens 4000 |
+| K9 C617.1 | bestanden | PrivacyInfo.xcprivacy:26 |
+| K10 Akku nach 30 Minuten | bestanden | AlarmEngine:383-411; Schlummern danach hält wieder wach (:297) |
+| K11 Sichern misslingt | zum Teil | Morgen-Eintrag bleibt offen und meldet es. Stellen, Aufstehen und Löschen sichern weiter ohne Meldung (AlarmDraft, `insert`, `decline`; NightFlowView:63). Sehr selten |
+
+8 Sprachen: `check_strings.py` „Übersetzungen OK“. Neu gespeichert wird nur die Zeitzone; sie bleibt auf dem iPhone und steht in der Datenschutzseite. Kern, Proxy und Skripte unverändert.
+
+## 2. Die Schwerpunkte
+
+**Alte Einträge am Tag als Mittagsschlaf.** Nichts wird gelöscht oder umgeschrieben, die Einstufung wird bei jedem Lesen neu berechnet. Nachgerechnet: Tagschlaf nach der Nachtschicht zählt weiter, wenn er vor 9 Uhr beginnt (8:30 bis 15:00) oder mindestens vier Stunden dauert (9:30 bis 14:00). Ein echter Tagschlaf von 9:30 bis 13:00 fällt dagegen **still** aus Schnitt, Vergleich, PDF und Kalender. Zu sehen ist es nur im Tagebuch („Mittagsschlaf“) und im geöffneten Eintrag („Zählt nicht in Schnitt …“), nicht im Verlauf: M2. Umstellen geht, aber nur einzeln.
+
+**Alte Daten.** Alle vier neuen Felder haben Vorgabewerte, das ist für die Datenbank die einfache, verlustfreie Art der Umstellung. Alte Einträge gelten nicht als vermutet. Eine laufende Nacht beim Update bekommt ihre Zeitzone, bevor sie fortgesetzt wird (RootView:79-80). Kein Test öffnet aber eine echte Datei der alten Fassung, alle laufen im Arbeitsspeicher.
+
+**Wecker.** Keine Änderung macht ihn unzuverlässiger. Beim Nachstellen (K2) wird der alte Schutz nicht vorher abgebaut, die Mitteilungen werden mit derselben Kennung ersetzt. Die 30-Minuten-Grenze gilt ab der jeweils geltenden Weckzeit, auch nach dem Schlummern. Einziger Unterschied: Kommt die App erst mehr als 30 Minuten nach der Weckzeit wieder zu sich, bleibt sie still; vorher klingelte sie höchstens einen Takt von 5 Sekunden. Ein Mittagswecker übernimmt seine Zeit direkt vom Blatt, nicht aus der Vorgabe (RootView:110-118, ProfileScreen:76, NightFlowView:34).
+
+**Zeitumstellung.** Frühjahr 7 h, Herbst 9 h, Tag und Beginn stimmen. 2:30 am Umstellungstag im Frühjahr wird 3:30, richtig, weil es 2:30 nicht gibt.
+
+**Vier geänderte Erwartungen** (StellenTests:282-283, WakeTests:121-122): nicht abgeschwächt. Die Uhrzeiten sind dieselben, verlangt wird zusätzlich „vermutet“. Das ist richtig, niemand hatte „Aufstehen“ getippt. Der Fall mit Tipp am Ersatzwecker gilt weiter als belegt. Kein Test entfernt.
+
+## 3. Mängel
+
+### M1, mittel: Schläfchen nach Feierabend und am frühen Morgen zählen weiter als Nacht (Rest von N1)
+- **Alltag:** wer sich nach der Arbeit um 18 oder 19 Uhr kurz hinlegt; bei manchen mehrmals pro Woche. Die Grenze 9 bis 18 Uhr stammt aus der letzten Nachprüfung, der Bauer hat sie richtig umgesetzt. Sie ist zu eng.
+- **Ablauf A:** Sieben Nächte 23 bis 7 Uhr und zwei Schläfchen 18:30 bis 19:15, mit „Bettzeit merken“. Nachgerechnet: „Im Bett“ 6 h 23 statt 8 h 00, Zubettgehzeit 22:00 ± 112 Minuten statt 23:00 ± 0, auch im PDF. Bei 8:30 bis 9:15 Uhr: 1:07 ± 237 Minuten.
+- **Ablauf B:** Um 18:30 Wecker auf 19:15, ohne „Bettzeit merken“: Vorschlag 11:30 Uhr, „7 h 45 im Bett“, mit dem Satz über gestern. 19:15 wird zur neuen Vorgabe; abends steht „Wecker auf 19:15 stellen“ da. „Nicht eintragen“ hilft beim Eintrag, nicht bei der Vorgabe.
+- **Dazu:** Der Schalter „Mittagsschlaf“ ist bei solchen Einträgen erst nach Tipp auf die Zeiten zu sehen (MorningEntryView:480).
+- **Lösung:** Beginn etwa 6 bis 21 Uhr und kürzer als vier Stunden, ab 18 Uhr nur, wenn man vor 23 Uhr wieder auf ist. Den Schalter bei jedem Schlaf unter vier Stunden zeigen. Den Namen prüfen, abends passt „Schläfchen“ besser als „Mittagsschlaf“.
+- **Test:** 18:30 bis 19:15 und 8:30 bis 9:15 ändern den Schnitt nicht; Wecker 18:30 auf 19:15 lässt die Vorgabe 7:00; 22:30 bis 1:30 und 20:30 bis 0:00 bleiben Nacht.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| M2 | Schichtarbeit, fünfmal 9:30 bis 13:00: Der Verlauf sagt „Noch keine Nacht in diesem Zeitraum“, obwohl fünf Einträge im Tagebuch stehen; im Kalender sehen die Tage leer aus und bieten 23 bis 7 Uhr zum Nachtragen an. Kein Hinweis, warum. Die Wahl „Nacht“ muss bei jedem Eintrag neu getroffen werden. Selten, dann dauerhaft | Zeile im Verlauf, auch im leeren: „5 Mittagsschläfe nicht mitgezählt“, mit Weg zum Tagebuch. Test: Anzahl der weggelassenen Einträge |
+| M3 | Wird die neue Fassung zum ersten Mal auf einer Reise geöffnet, bekommen alle alten Einträge die Zeitzone des Reiseziels, dauerhaft (Models:219-230). Nachgerechnet: Wien 23:00 steht nach der Rückkehr als 7:00 da. Vorher war das nur während der Reise falsch. Einmalig, die App ist noch nicht im Laden: heute ohne Schaden | Vor dem ersten Verkauf hinnehmbar. Sonst Zeitzone im Eintrag änderbar machen |
+| M4 | Einträge, die sich schon früher überschnitten, lassen sich nicht mehr ändern, auch nicht nur Gefühl oder Notiz: Die Meldung kommt bei jedem Speichern. „Vorhandenen Eintrag öffnen“ verwirft zudem ohne Rückfrage, was gerade getippt wurde (MorningEntryView:310) | nur prüfen, wenn Zeiten neu oder geändert sind; vor dem Wechsel fragen. Test: zwei alte Doppelte, Notiz ändern, speichern geht |
+| M5 | „Nicht eintragen“ steht auch bei einer echten Nacht direkt unter „Weiter“ und löscht sie ohne Rückfrage; die Abend-Notizen sind mit weg (AlarmDraft, `decline`) | bei Nächten nachfragen oder die Notizen zurücklegen wie bei `backToSet`. Test |
+| M6 | Mittagsschlaf über „Nacht ohne Wecker“: Die Abend-Notiz wandert an den Mittagsschlaf und fehlt der Nacht (AlarmDraft, `beginWithoutAlarm`). Ebenso bei Wecker 10:00 auf 13:50 mit Schlummern bis 14:10: Der Schlaf zählt dann als Nacht | Notizen erst beim Aufstehen zuordnen; Art nach der gestellten Weckzeit bestimmen. Test je Fall |
+
+Test, der noch fehlt: eine auf die Platte geschriebene Datenbank der alten Fassung mit der neuen öffnen, Anzahl und Uhrzeiten vergleichen.
+
+## 4. Wartet auf Fotos
+Vorschlag Mittagsschlaf, Aufstehzeit fehlt, Mittagsschlaf im Tagebuch, unterer Teil von „So klingelt der Wecker“. Ohne bestelltes Foto: Startseite mit beiden Wegen am Abend, Startseite bei nur Mitteilungen, Meldung bei Überschneidung.
+
+## 5. Nicht prüfbar
+Übersetzung auf dem Mac und Testprotokoll; Aktualisierung einer echten alten Datenbank; Ersatzwecker nach Neustart des iPhones; Mitteilung nach Zeitzonenwechsel am Gerät; Uhrzeit-Auswahl in fremder Zeitzone; Ton über Nacht, Akku nach 30 Minuten; voller Speicher; Kauf.

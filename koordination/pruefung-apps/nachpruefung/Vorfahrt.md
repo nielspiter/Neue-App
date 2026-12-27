@@ -168,3 +168,84 @@ Kein schwerer.
 Bau und Tests dieses Stands, Kauf bei Apple, Mitteilungen auf dem Gerät, Schild-Kamera mit echter Auswertung, amtliche Gesetzestexte (Seiten gesperrt), Wortgleichheit mit dem amtlichen Fragenkatalog.
 **Wartet auf Fotos:** Schilder, Kreuzungsbilder, große Schrift, Bezahlseite in 8 Sprachen (letzter erfolgreicher Fotolauf 18.12., vor dem Umbau).
 **Zum Vorgehen:** Der zweite Linux-Lauf wurde bei nur 2 GB freiem Speicher gestartet (Regel: 6 GB); er lief durch, danach waren wieder 14 GB frei. Einmal wurde `awk` zum Lesen benutzt.
+
+
+# 27.12., Funktion nach Lauf 1
+Frischer Prüfer, nichts gebaut. Verglichen: 64887d96e (zuletzt geprüft) mit 7acc14fca, Zweig `claude/fuehrerschein-leitbild`. Quelltext gelesen, Rechenteile unter Linux übersetzt (14 GB frei), dazu ein eigenes Prüfprogramm mit der echten Fragensammlung. Kein Mac, kein Gerät. Pfade ohne Zusatz: `Apps/Vorfahrt/Sources`.
+
+**Urteil: Funktion bestanden** (am Quelltext; 0 schwer, 0 mittel, 5 klein). N1–N3 und K1–K11 ließen sich nicht widerlegen. Offen bleibt der GitHub-Lauf mit Kauf-Test.
+
+## Prüflauf
+| Lauf | Stand bei dieser Prüfung |
+|---|---|
+| Mac des Inhabers | 89 Tests ohne Fehler, Angabe des Hauptstrangs; Protokoll nicht gesehen |
+| GitHub 52177959347 (b24127651) | Übersetzungen und Proxy grün, App-Bau und Tests ohne Ergebnis |
+| Fotolauf 52179329146 | noch nicht fertig |
+| Linux, hier wiederholt | 53 Tests ohne Fehler; 36 weitere brauchen iOS |
+
+## Punkte
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 | behoben | `Views/ExamViews.swift:151–167`: Prozente nur nach einer Prüfung und ab 127 von 253 gesehenen Fragen, „keine Garantie“ immer daneben. Nachgerechnet, gratis: erste Schätzung an Tag 17 (alles richtig) bzw. Tag 25 (80 % richtig, 28–62 %) |
+| N2 | behoben | CA92.1 und C617.1 in `Resources/PrivacyInfo.xcprivacy` gelesen |
+| N3 | behoben | je 4000 Prüfungen: häufigste Frage in 24 % aller Prüfungen, u06/u09/u13 in 21–23 % (vorher 100 %); keine Frage kommt nie; keine doppelt; zwei Prüfungen nacheinander teilen im Schnitt 4,1 von 30 Fragen. Beim Ersterwerb jedes Thema in jeder Prüfung |
+| K1 | behoben | Thema in jeder Fehlerzeile (`MistakeRow`) |
+| K2 | behoben | Termin vorbei: 0 Mitteilungen, Uhrzeit bleibt; neuer Termin in 9 Tagen: wieder 8 bzw. 9; ungefährer Termin: läuft weiter, „Heute“ fragt nach |
+| K3 | behoben | `Views/TodayView.swift` (`openExam`), Restzeit aktualisiert sich alle 15 Sekunden |
+| K4 | behoben am Quelltext | `Views/SignsView.swift` (`others`); mit echtem Foto nicht prüfbar |
+| K5 | behoben | 30 Tage nachgestellt: gezählt = je Frage und Tag eine Antwort (670 = 670, 623 = 623, 580 = 580) |
+| K6 | behoben | Etappe 23:50 begonnen, nach 0 Uhr beendet: zählt ganz für gestern, heute 15 frei, neue Etappe |
+| K7 | behoben | Text und Rechnung passen: heute bleibt 15, morgen 10; 40 gratis bleibt 15 |
+| K8 | behoben | siehe Schwerpunkte |
+| K9 | behoben, Rest M1 | 27 Fundstellen, Stand unter „Themen“ |
+| K10 | behoben, Rest M3 | `Logic/Store.swift` (`save`) |
+| K11 | behoben | Hinweis offen bei Termin ab 1.7.2027 |
+
+## Schwerpunkte
+- **Zurückgeholte Anzeigen:** da. „Heute“ nennt Wiederholungen und neue Fragen mit Themen, „Prüfung“ die übrige Gratis-Prüfung, das Ergebnis das Thema je Fehler. Die Gratis-Anzeige hat keinen eigenen Test.
+- **Gratis-Prüfung:** Vor dem Start steht „Heute noch 1 Übungsprüfung gratis“. Beim Verlassen steht vor dem Verwerfen, dass sie damit verbraucht ist; ohne Antwort kostet Verwerfen nichts. Der Test prüft die Zählung, nicht den Hinweis.
+- **App-Ende und Tageswechsel:** 12 Antworten nach Neustart da, Zeit läuft weiter; am nächsten Tag geöffnet: gewertet, zählt für den Starttag, neue Prüfung frei. 30 Tage mit täglichem Neustart: keine Antwort verloren, Serie 30. Lernstand ohne die neuen Felder lädt.
+- **Tests:** nur ergänzt (16 neu), keine alte Zeile geändert oder entfernt.
+- **Texte:** `check_strings.py` OK, 8 Sprachen, je 367 Texte. Kein App-Text nennt eine Chance zu bestehen.
+
+## Die 27 neuen Fundstellen, einzeln
+Amtliche Seite gesperrt. Geprüft aus Fachwissen; § 15, § 45 Abs. 1c, § 2 Abs. 3a StVO, FeV Anlage 9 und die Neunte Ausnahmeverordnung zusätzlich über Suchergebnisse, nicht am Gesetzestext selbst. Deutsch und Englisch nennen dieselben Stellen.
+
+| Fragen | Fundstelle | Urteil |
+|---|---|---|
+| g01 | StVO § 3 Abs. 2a (Kinder) | passt |
+| g17, g27, g34 | StVO § 3 Abs. 1 (Tempo nach Wetter und Straße) | passt |
+| v03, v42 | StVO § 4 Abs. 1 (Abstand) | passt; die Faustregel selbst steht nicht dort, der Text sagt das richtig |
+| v11 | Autobahn-Richtgeschwindigkeits-Verordnung § 1 | passt |
+| v50 | StVO § 45 Abs. 1c, § 8 Abs. 1 | passt |
+| v51 | Neunte Ausnahmeverordnung zur StVO | passt |
+| p02, p03 | Zeichen 205, 206, Anlage 2 | passt |
+| p04, p05 | Zeichen 306, 301, Anlage 3 | passt |
+| s01–s06 | Zeichen 274, 267, 250, 283, 286, 220, Anlage 2 | passt |
+| s07 | Zeichen 101, Anlage 1 | passt |
+| s25 | Zusatzzeichen zu 274, Anlage 2 | passt |
+| b01, b33 | FeV § 4 Abs. 2 (Führerschein mitführen) | passt; für Teil I bei b01 fehlt die Stelle, der Text beschränkt sich richtig auf den Führerschein |
+| t02 | StVO § 2 Abs. 3a, StVZO § 36 Abs. 4 | passt |
+| e21 | FeV Anlage 9 (Schlüsselzahl 01) | passt |
+| **b02** | StVO § 15 | **zweifelhaft**, M1 |
+| **b08** | StVO § 15 | **zweifelhaft**, M1 |
+
+Keine Fundstelle ist als falsch erkannt. Von den 67 Erklärungen ohne Paragraf nennen 12 die Zeichennummer; die übrigen 55 sind Faustregeln, Technik, Gesundheit, Umwelt und Verhalten.
+
+## Mängel, alle klein
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| M1 | b02: Lösung 200 m auf der Autobahn, § 15 nennt für schnellen Verkehr aber „etwa 100 m“. Wer nachschlägt, hält die Antwort für falsch. b08: § 15 regelt Warnblinker und Warnzeichen, nicht Weste und Schutzplanke | zwei Fragen | b02: „§ 15 nennt etwa 100 m bei schnellem Verkehr; auf der Autobahn sind rund 200 m üblich“. b08: „Warnblinker und Warndreieck: StVO § 15“. Test auf beide Texte |
+| M2 | Hilfeseite `docs/vorfahrt/support.html` sagt, die Prüfungsreife erscheine „erst nach der ersten Übungsprüfung“; die Hälfte der Fragen als Bedingung fehlt | wer die Hilfe liest | Satz ergänzen |
+| M3 | Hinweis „lässt sich nicht speichern“ hängt an der Hauptseite. Während einer Runde oder Prüfung liegt eine Vollbildseite darüber, er kommt voraussichtlich erst danach. Wer die App dort beendet, erfährt nichts | sehr selten (iPhone voll) | Hinweis auch in `SessionView`; am Gerät prüfen |
+| M4 | Prüfung vor Mitternacht begonnen, danach verworfen: Text sagt „für heute verbraucht“, gezählt wird gestern (nachgestellt: heute 0). Zugunsten des Nutzers | sehr selten | Satz nur zeigen, wenn der Beginn heute war |
+| M5 | „Stand der Fragen: Dezember 2026“ steht in der App, die 27 neuen Fundstellen hat aber noch niemand am Gesetzestext geprüft | alle, unsichtbar | vor dem Einreichen einmal amtlich abgleichen |
+
+Kein Mangel, nur Hinweis: Wer alles richtig beantwortet, liest bei 131 gesehenen Fragen „94 bis 100 %“ und „Es sieht gut aus“; Vorbehalt und „131 von 253 gesehen“ stehen offen darunter.
+
+## Verlorene Funktionen
+Keine.
+
+## Nicht prüfbar
+Kauf bei Apple, Mitteilungen auf dem Gerät, Schild-Kamera, amtlicher Gesetzestext und Fragenkatalog, Stil der sechs übrigen Sprachen.
+**Wartet auf Fotos:** „Heute“ mit neuer Zeile, „Prüfung“ mit mehr Text (große Schrift, Französisch), Ergebnis mit Thema, „Themen“, angefangene Prüfung auf „Heute“, vergangener Termin, mehrere Schilder, ruhende Erinnerung, Termin nach dem 1.7.2027.
