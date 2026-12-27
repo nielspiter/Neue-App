@@ -82,6 +82,7 @@ struct CheckReport: View {
             VerdictHeader(verdict: verdict, personName: personName, productName: productName, brand: brand,
                           showsSummary: !showsLabel)
             if showsNextStep { nextStepLine }
+            if CheckReport.showsIncompleteHint(verdict: verdict, analysis: analysis) { incompleteLine }
             if showsLabel {
                 DottedRule()
                 labelSection.id(CheckReport.ingredientsID)
@@ -131,6 +132,20 @@ struct CheckReport: View {
         return date.formatted(date: .numeric, time: .shortened) + " · " + who
     }
 
+    /// Lauf 6 (M8): Bei schwerer Allergie bleibt "Spuren" bei unvollständiger Liste "meiden" (rot). Dazu der Hinweis,
+    /// dass die Liste nicht ganz geprüft ist: Im ungeprüften Teil kann das Allergen auch als Zutat stehen.
+    static func showsIncompleteHint(verdict: Verdict, analysis: AllergenAnalysis) -> Bool {
+        verdict.level == .traces && verdict.tracesMatter
+            && AllergenCheck.listIncomplete(analysis, untranslated: verdict.untranslated, unmatched: verdict.unmatched)
+    }
+
+    private var incompleteLine: some View {
+        Label(T("report.incomplete"), systemImage: "text.badge.xmark")
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var nextStepLine: some View {
         Text(AllergenCheck.nextStep(verdict, personName: personName))
             .font(theme.font(.body))
@@ -171,28 +186,39 @@ struct CheckReport: View {
     private func wordView(_ word: MarkedWord) -> some View {
         if let status = word.status {
             let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
+            let pad = CheckReport.markPadding(lead: word.lead, tail: word.tail)
             HStack(spacing: 0) {
                 if !word.lead.isEmpty { plainText(word.lead) }
                 Button {
                     if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
                 } label: {
                     Text(word.text)
-                        .font(.body.weight(.bold))
+                        .font(.body.weight(tone.weight))
                         .foregroundStyle(tone.onFill)
                         .padding(.vertical, CheckReport.wordVerticalPadding)
-                        .padding(.horizontal, 3)
+                        .padding(.leading, pad.leading)
+                        .padding(.trailing, pad.trailing)
                         .background(MarkFill(tone: tone))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("report.mark.a11y", word.term, status.title))
                 .accessibilityHint(photos.isEmpty ? "" : T("report.mark.hint"))
                 plainText(word.tail)
-                    .padding(.leading, 1)
                     .accessibilityHidden(true)
             }
         } else {
             plainText(word.full)
         }
+    }
+
+    /// Innenabstand der Markierung links und rechts (Lauf 6, D30): 3 pt, aber 0 pt zu einem Satzzeichen direkt daneben,
+    /// damit kein Leerraum vor Komma oder Klammer entsteht ("Kiwi ," → "Kiwi,").
+    static func markPadding(lead: String, tail: String) -> (leading: CGFloat, trailing: CGFloat) {
+        func touches(_ character: Character?) -> Bool {
+            guard let character else { return false }
+            return !character.isWhitespace && !character.isLetter && !character.isNumber
+        }
+        return (touches(lead.last) ? 0 : 3, touches(tail.first) ? 0 : 3)
     }
 
     private func plainText(_ text: String) -> some View {
@@ -273,10 +299,24 @@ struct CheckReport: View {
 
     /// D25: Begründung nur, wo sie etwas erklärt (Deckname, Klammer-Zutat, KI-Vermutung); Spuren-Zeilen ohne,
     /// die gestrichelte bzw. gelbe Markierung im Text zeigt sie schon.
+    /// Lauf 6 (D25-Rest): auch keine Begründung, wenn die Zutat das Allergen selbst ist ("Sesam (12 %)" bei Sesam,
+    /// "Kiwi" bei Kiwi); "Haselnussmark" bei Schalenfrüchten behält sie.
     static func detail(for hit: Hit) -> String? {
         if !hit.fromText { return hit.reason + " · " + T("report.fromAI") }
         if hit.status == .traces { return nil }
+        if isSelfEvident(hit) { return nil }
         return hit.reason
+    }
+
+    /// Ist die Zutat nur der Name des Allergens oder das gefundene Suchwort (ohne Prozentangabe)?
+    static func isSelfEvident(_ hit: Hit) -> Bool {
+        guard hit.status == .contains, !hit.source.isEmpty else { return false }
+        let ingredient = Detector.normalize(AllergenCheck.shownName(hit.source))
+        guard !ingredient.isEmpty else { return false }
+        var names: [String] = [hit.title, hit.term]
+        if let allergen = hit.allergen { names += [allergen.title, allergen.shortTitle] }
+        let keys = names.map { Detector.normalize($0) }.filter { !$0.isEmpty }
+        return keys.contains { $0 == ingredient || Detector.foldedUmlauts($0) == Detector.foldedUmlauts(ingredient) }
     }
 
     /// "Kein Versprechen" (Wahl Punkt 5): gerader Kasten, 1 pt gestrichelt #8A97A6, Ecke 12, innen 16.
@@ -286,16 +326,24 @@ struct CheckReport: View {
             Text(T("bon.promise.title"))
                 .font(theme.font(.headline, weight: .bold))
                 .foregroundStyle(Palette.blueGrey)
-            Text(T("next.none"))
-                .font(theme.font(.subheadline))
-                .foregroundStyle(Palette.blueGrey)
-                .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { index, line in
+                Text(line)
+                    .font(theme.font(.subheadline, weight: index == 0 ? .semibold : .regular))
+                    .foregroundStyle(index == 0 ? Palette.ink : Palette.blueGrey)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(CheckReport.promisePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(shape.strokeBorder(Palette.promise, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
         .accessibilityElement(children: .combine)
     }
+
+    /// Lauf 6 (M3): Der Warnsatz "Das ist keine Garantie …" steht im Beleg wieder sichtbar, zuerst und in Tinte.
+    static var promiseLines: [String] { [T("verdict.none.sub"), T("next.none")] }
+
+    /// Lauf 6 (M3): "Bei schwerer Allergie immer das Etikett selbst lesen …" steht bei jedem Urteil, auch bei "kein Treffer".
+    static func showsAskSource(_ verdict: Verdict) -> Bool { true }
 
     static let promiseCorner: CGFloat = 12
     static let promisePadding: CGFloat = 16
@@ -461,7 +509,7 @@ struct CheckReport: View {
                     .font(theme.font(.footnote, weight: .semibold))
                     .foregroundStyle(Palette.ink)
             }
-            if verdict.level != .nothingFound {
+            if CheckReport.showsAskSource(verdict) {
                 Label(T("report.ask.source"), systemImage: "person.fill.questionmark")
                     .font(theme.font(.footnote))
                     .foregroundStyle(Color.readableSecondary)
@@ -474,7 +522,8 @@ struct CheckReport: View {
     /// "Fehler melden": Mail an die Support-Adresse, solange keine eingetragen ist derselbe Text zum Teilen.
     @ViewBuilder
     private var mistakeButton: some View {
-        let title = VerdictStyle(verdict, theme: theme).title
+        // Lauf 6 (K3-Rest): Urteil mit Namen der Person wie im Beleg ("Nicht für Mia").
+        let title = VerdictStyle.headline(verdict, personName: personName, theme: theme)
         let report = MistakeReport.body(analysis: analysis, verdict: verdict, verdictTitle: title,
                                         productName: productName, brand: brand)
         let subject = MistakeReport.subject(productName: productName)

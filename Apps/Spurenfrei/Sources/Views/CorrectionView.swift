@@ -68,7 +68,8 @@ struct CorrectionView: View {
             }
             .onAppear {
                 text = analysis.ingredientText
-                traces = analysis.tracesStatement
+                // Lauf 6 (M7): ohne Übersetzung das Original, damit ein gelesener Spuren-Satz nie leer im Feld steht.
+                traces = analysis.tracesForEditing
                 checkedWhole = false
             }
         }

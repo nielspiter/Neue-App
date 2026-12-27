@@ -154,12 +154,15 @@ struct ShieldView: View {
         onScan(.label)
     }
 
-    /// Dunkler Sucher mit weißen Ecken und einem schräg liegenden Zettel (Zeichnung, kein Foto).
+    /// Lauf 6 (D31): heller Sucher (#E9EDF1, dunkel #2A3038) mit Ecken in Petrol und einem schräg liegenden Zettel.
+    static let viewfinderFill: Color = Palette.viewfinder
+    static let cornerColor: Color = Palette.petrol
+
     private var viewfinder: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: ShieldView.cardCorner - 6, style: .continuous).fill(Palette.slot)
+            RoundedRectangle(cornerRadius: ShieldView.cardCorner - 6, style: .continuous).fill(ShieldView.viewfinderFill)
             ViewfinderCorners(length: 26, radius: 4)
-                .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .stroke(ShieldView.cornerColor, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                 .padding(16)
             labelSketch
         }
@@ -207,12 +210,12 @@ struct ShieldView: View {
             }
         }
 
-        /// Unterzeile; bei schwerer Allergie steht unter der Notfall-Karte der Notfall-Hinweis (vorher eigene Zeile).
-        func detail(severity: Severity) -> String {
+        /// Unterzeile; bei schwerer Allergie steht unter der Notfall-Karte "Notfall: Rettungsdienst 112".
+        /// Lauf 6 (D31): Speisekarte und Gericht ohne Unterzeile, der Titel sagt genug.
+        func detail(severity: Severity) -> String? {
             switch self {
-            case .card: return severity == .severe ? T("home.emergency.body") : T("home.row.card.sub")
-            case .menu: return T("home.row.menu.sub")
-            case .dish: return T("home.row.dish.sub")
+            case .card: return severity == .severe ? T("home.emergency.short") : T("home.row.card.sub")
+            case .menu, .dish: return nil
             }
         }
     }
@@ -261,16 +264,19 @@ struct ShieldView: View {
         count == 1 ? T("home.recheck.sub.one") : T("home.recheck.sub")
     }
 
-    /// Farbe des Hinweises "Erneut prüfen" in einer Produktzeile: bei schwerer Allergie rot wie die Spuren, sonst
-    /// bernstein (D6, Lauf 3 G10).
-    static func recheckTint(_ severity: Severity) -> Color {
-        severity.tracesMatter ? Palette.redInk : Palette.amberInk
-    }
+    /// Farbe des Hinweises "Erneut prüfen" in einer Produktzeile. Lauf 6 (D32): Grau mit Kreispfeil statt Rot oder
+    /// Bernstein, denn Rot heißt in der Liste nur "Produkt mit Treffer".
+    static let recheckTint: Color = Palette.secondaryInk
+    static let recheckSymbol = "arrow.triangle.2.circlepath"
+    static let recheckSymbolSize: CGFloat = 11
 
     /// Symbol der Zeilen auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
     static let recheckSymbolColor: Color = Palette.ink
 
-    private func lineRow(symbol: String, title: String, detail: String) -> some View {
+    /// Lauf 6 (D31): Unterzeilen höchstens eine Zeile, damit jede Zeile bei 56 pt bleibt.
+    static let detailLineLimit = 1
+
+    private func lineRow(symbol: String, title: String, detail: String?) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.title3)
@@ -279,8 +285,10 @@ struct ShieldView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
-                Text(detail).font(theme.font(.footnote)).foregroundStyle(Palette.secondaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    Text(detail).font(theme.font(.footnote)).foregroundStyle(Palette.secondaryInk)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : ShieldView.detailLineLimit)
+                }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
@@ -358,7 +366,7 @@ struct ShieldView: View {
                         if let status = word.status {
                             let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
                             Text(word.text)
-                                .font(.subheadline.weight(.bold))
+                                .font(.subheadline.weight(tone.weight))
                                 .foregroundStyle(tone.onFill)
                                 .padding(.horizontal, 3)
                                 .padding(.vertical, 1)
@@ -442,9 +450,15 @@ struct CheckRow: View {
                         .lineLimit(1)
                 }
                 if isDue {
-                    Text(T("shelf.row.recheck"))
-                        .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(ShieldView.recheckTint(profile.severity))
+                    HStack(spacing: 4) {
+                        Image(systemName: ShieldView.recheckSymbol)
+                            .font(.system(size: ShieldView.recheckSymbolSize, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(T("shelf.row.recheck"))
+                            .font(theme.font(.caption, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(ShieldView.recheckTint)
                 }
             }
             Spacer(minLength: 0)

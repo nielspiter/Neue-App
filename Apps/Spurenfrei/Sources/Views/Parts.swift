@@ -40,8 +40,14 @@ enum PaletteValues {
     static let dots = dynamic(0xC3CAD2, 0x3A4048)
     /// Rand des geraden „Kein Versprechen“-Kastens (Punkt 5): #8A97A6.
     static let promise = dynamic(0x8A97A6, 0x6E7A88)
-    /// Druckschlitz über dem frisch gedruckten Beleg und Grund des Suchers.
+    /// Druckschlitz über dem frisch gedruckten Beleg.
     static let slot = dynamic(0x1D242C, 0x2A3038)
+    /// Lauf 6 (D31): Grund des Suchers auf dem Start hell (vorher derselbe dunkle Ton wie der Druckschlitz).
+    static let viewfinder = dynamic(0xE9EDF1, 0x2A3038)
+    /// Lauf 6 (D30): Unterstrich einer Spur ohne schwere Allergie: Bernstein #B88400 (dunkel das echte Gelb).
+    static let traceLine = dynamic(0xB88400, 0xF2B705)
+    /// Petrol der Sucher-Ecken (D31): hell #0E5A6E, dunkel heller, damit es auf #2A3038 sichtbar bleibt.
+    static let petrol = dynamic(0x0E5A6E, 0x5FB8CC)
     /// Helles kühles Grau für Flächen auf dem Papier (Lücken, Vorschaubilder).
     static let surface = dynamic(0xEEF1F4, 0x23262C)
     static let line = dynamic(0xECEDF0, 0x2C2D33)
@@ -68,6 +74,10 @@ enum Palette {
     static let dots = Color(uiColor: PaletteValues.dots)
     static let promise = Color(uiColor: PaletteValues.promise)
     static let slot = Color(uiColor: PaletteValues.slot)
+    static let viewfinder = Color(uiColor: PaletteValues.viewfinder)
+    static let traceLine = Color(uiColor: PaletteValues.traceLine)
+    /// Petrol der Sucher-Ecken (D31).
+    static let petrol = Color(uiColor: PaletteValues.petrol)
     static let surface = Color(uiColor: PaletteValues.surface)
     static let line = Color(uiColor: PaletteValues.line)
 }
@@ -258,34 +268,52 @@ struct AllergenLetter: View {
 /// Ton einer Markierung (Prüfrunde 26.12., Lauf 2, D6; Lauf 5 Entwurf „Beleg“, Wahl Punkt 3). Farbe darf nie
 /// beruhigen: Bei schwerer Allergie (`Severity.tracesMatter`) sind Spuren und "möglich" genauso rot wie "enthält".
 /// Enthalten = rosa Fläche mit durchgezogenem roten Unterstrich (wie ein Textmarker); Spur bei schwerer Allergie =
-/// gestrichelter roter Unterstrich ohne Fläche. Gelb gibt es nur ohne schwere Allergie, wie bisher als Fläche,
-/// "möglich" als helles, deckendes Gelb (nicht durchscheinend, sonst wirkt es oliv).
+/// gestrichelter roter Unterstrich ohne Fläche.
+/// Lauf 6 (D30): Eine Spur darf nie lauter wirken als "enthält". Nur "enthält" hat eine Fläche. Spur ohne schwere
+/// Allergie = Bernstein-Unterstrich #B88400, 2 pt gestrichelt, Schrift Bernstein halbfett; "möglich" = gepunktet.
 enum MarkTone: Equatable {
     case red, redDashed, yellow, paleYellow
 
-    /// Fläche unter dem Wort (bei `.redDashed` keine).
+    /// Fläche unter dem Wort: nur bei "enthält".
     var fill: Color {
         switch self {
         case .red: return Palette.hitFill
-        case .redDashed: return .clear
-        case .yellow: return Palette.yellow
-        case .paleYellow: return Palette.paleYellow
+        case .redDashed, .yellow, .paleYellow: return .clear
         }
     }
-    /// Unterstrich unter dem Wort: rot bei Treffer und bei Spur mit schwerer Allergie, sonst keiner.
+    /// Unterstrich unter dem Wort: rot bei Treffer und bei Spur mit schwerer Allergie, sonst Bernstein.
     var underline: Color? {
         switch self {
         case .red, .redDashed: return Palette.hitLine
-        case .yellow, .paleYellow: return nil
+        case .yellow, .paleYellow: return Palette.traceLine
         }
     }
-    /// Schrift auf der Fläche: Tinte auf Rosa bzw. ohne Fläche, fast schwarz auf Gelb (Gelb bleibt in beiden Modi hell).
+    /// Schrift des markierten Worts: Tinte bei Rot, Bernstein bei Spur und "möglich" (lesbar auf Weiß).
     var onFill: Color {
         switch self {
         case .red, .redDashed: return Palette.ink
-        case .yellow, .paleYellow: return Color(hex: 0x15151B)
+        case .yellow, .paleYellow: return Palette.amberInk
         }
     }
+    /// Schriftstärke: fett bei Rot, halbfett bei Spur und "möglich" (leiser als "enthält").
+    var weight: Font.Weight {
+        switch self {
+        case .red, .redDashed: return .bold
+        case .yellow, .paleYellow: return .semibold
+        }
+    }
+    /// Strichmuster des Unterstrichs: `nil` = durchgezogen; gestrichelt 4/3, gepunktet bei "möglich".
+    var dash: [CGFloat]? {
+        switch self {
+        case .red: return nil
+        case .redDashed, .yellow: return MarkTone.dashPattern
+        case .paleYellow: return MarkTone.dotPattern
+        }
+    }
+    /// Strich 4, Lücke 3.
+    static let dashPattern: [CGFloat] = [4, 3]
+    /// Lauf 6 (D30): gepunktet für "möglich" (runde Enden, Punkt 0,1 + Lücke 4).
+    static let dotPattern: [CGFloat] = [0.1, 4]
     /// Schrift oder Symbol auf Weiß.
     var ink: Color {
         switch self {
@@ -293,7 +321,7 @@ enum MarkTone: Equatable {
         case .yellow, .paleYellow: return Palette.amberInk
         }
     }
-    var dashed: Bool { self == .redDashed }
+    var dashed: Bool { dash != nil }
 }
 
 /// Farbe je Befund, abhängig vom Profil.
@@ -331,16 +359,18 @@ struct MarkFill: View {
     /// Punkt 3: Unterstrich 2 pt, durchgezogen und gestrichelt gleich stark (vorher 1,25-pt-Innenlinie im Balken).
     static let underlineWidth: CGFloat = 2
     static let dashLineWidth: CGFloat = 2
-    static let dashPattern: [CGFloat] = [4, 3]
+    static let dashPattern: [CGFloat] = MarkTone.dashPattern
+    static let dotPattern: [CGFloat] = MarkTone.dotPattern
 
     var body: some View {
         RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
             .fill(tone.fill)
             .overlay(alignment: .bottom) {
                 if let line = tone.underline {
-                    if tone.dashed {
+                    if let dash = tone.dash {
                         UnderlineShape()
-                            .stroke(line, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkFill.dashPattern))
+                            .stroke(line, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth,
+                                                             lineCap: dash == MarkFill.dotPattern ? .round : .butt, dash: dash))
                             .frame(height: MarkFill.dashLineWidth)
                     } else {
                         Rectangle()
@@ -457,13 +487,15 @@ struct ReceiptLine: View {
 struct VerdictDot: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
+    /// Lauf 6 (K3-Rest): Name der Person, wenn nicht "ich" (für die Ansage "Nicht für Mia").
+    var personName: String? = nil
 
     var body: some View {
         let style = VerdictStyle(verdict, theme: theme)
         Image(systemName: style.symbol)
             .font(.title3)
             .foregroundStyle(style.color)
-            .accessibilityLabel(style.title)
+            .accessibilityLabel(VerdictStyle.headline(verdict, personName: personName, theme: theme))
     }
 }
 

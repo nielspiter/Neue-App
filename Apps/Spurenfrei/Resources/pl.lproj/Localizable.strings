@@ -42,7 +42,7 @@
 "badge.recheck" = "Sprawdzone dwa razy";
 "badge.recheck.d" = "Ponownie sprawdzono produkt.";
 
-"card.custom.hint" = "Własne wpisy są na karcie tak, jak je wpisano. W razie potrzeby dodaj je w języku kraju.";
+"card.custom.hint" = "Własne wpisy nie są tłumaczone.";
 "card.disclaimer" = "Karta nie zastąpi rozmowy. Przy ciężkiej alergii zawsze pytaj, jak przygotowano jedzenie.";
 "card.empty.body" = "Wybierz alergeny w profilu, a tu pojawi się twoja karta.";
 "card.empty.title" = "Brak alergenów";
@@ -373,3 +373,6 @@
 "home.last.title" = "Ostatni paragon";
 "card.sub" = "Do pokazania · języki: %d · offline";
 "shelf.row.variant" = "Odmiana z: %@";
+"reason.traces.ai" = "W tekście tylko jako śladowe ilości, ale AI odczytała %1$@ jako składnik: %2$@. Sprawdź etykietę samodzielnie.";
+"report.incomplete" = "Lista nie została sprawdzona w całości: w niesprawdzonej części alergen może być też składnikiem.";
+"home.emergency.short" = "Nagły wypadek: numer alarmowy 112";

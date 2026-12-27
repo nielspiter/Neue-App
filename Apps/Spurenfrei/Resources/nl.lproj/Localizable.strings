@@ -42,7 +42,7 @@
 "badge.recheck" = "Twee keer gecontroleerd";
 "badge.recheck.d" = "Een product opnieuw gecontroleerd.";
 
-"card.custom.hint" = "Je eigen items staan op de kaart zoals je ze hebt ingetypt. Voeg ze zo nodig toe in de taal van het land.";
+"card.custom.hint" = "Je eigen items worden niet vertaald.";
 "card.disclaimer" = "De kaart vervangt geen gesprek. Vraag bij een ernstige allergie altijd hoe het eten wordt bereid.";
 "card.empty.body" = "Kies je allergenen in je profiel, dan verschijnt hier je kaart.";
 "card.empty.title" = "Nog geen allergenen";
@@ -373,3 +373,6 @@
 "home.last.title" = "Laatste bon";
 "card.sub" = "Om te tonen · %d talen · offline";
 "shelf.row.variant" = "Variant met %@";
+"reason.traces.ai" = "In de tekst alleen als spoor, maar de AI las %1$@ als ingrediënt: %2$@. Controleer het etiket zelf.";
+"report.incomplete" = "Lijst niet volledig gecontroleerd: in het niet-gecontroleerde deel kan het allergeen ook als ingrediënt staan.";
+"home.emergency.short" = "Noodgeval: hulpdiensten 112";

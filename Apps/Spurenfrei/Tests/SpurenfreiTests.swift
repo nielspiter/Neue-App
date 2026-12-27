@@ -909,7 +909,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: false), .paleYellow)
         XCTAssertTrue(MarkTone.redDashed.dashed)
         XCTAssertFalse(MarkTone.red.dashed)
-        XCTAssertFalse(MarkTone.yellow.dashed)
+        // Lauf 6 (D30): Spur ohne schwere Allergie ist jetzt ein gestrichelter Bernstein-Unterstrich (vorher gelbe Fläche).
+        XCTAssertTrue(MarkTone.yellow.dashed)
 
         // Bild 3-ergebnis (Ich, schwer): Erdnüsse und Sesam stehen markiert, aber keine Markierung ist gelb.
         let analysis = try demo()
@@ -1241,12 +1242,15 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(legacy.formatVersion, Check.currentFormat)
     }
 
-    /// G10: Der Hinweis "Erneut prüfen" in einer Produktzeile ist bei schwerer Allergie rot wie die Spuren, sonst bernstein.
+    /// G10, geändert in Lauf 6 (D32, Design-Entscheid): Der Hinweis "Erneut prüfen" ist grau mit Kreispfeil, nie rot
+    /// oder bernstein, damit rote Zeilen in "Produkte" nur Produkte mit Treffer sind. (Vorher rot/bernstein je Schwere.)
     @MainActor
     func testRecheckToneFollowsSeverity() {
-        XCTAssertEqual(ShieldView.recheckTint(.severe), Palette.redInk)
-        XCTAssertEqual(ShieldView.recheckTint(.allergy), Palette.amberInk)
-        XCTAssertEqual(ShieldView.recheckTint(.intolerance), Palette.amberInk)
+        XCTAssertEqual(ShieldView.recheckTint, Palette.secondaryInk)
+        XCTAssertNotEqual(ShieldView.recheckTint, Palette.redInk)
+        XCTAssertNotEqual(ShieldView.recheckTint, Palette.amberInk)
+        XCTAssertEqual(ShieldView.recheckSymbol, "arrow.triangle.2.circlepath")
+        XCTAssertEqual(ShieldView.recheckSymbolSize, 11)
     }
 
     // MARK: Prüfrunde 27.12., Lauf 3 (Design)
@@ -1610,10 +1614,14 @@ final class SpurenfreiTests: XCTestCase {
         for row in ShieldView.startRows {
             XCTAssertFalse(row.title.isEmpty)
             XCTAssertNotEqual(row.title, "home.row.card")
-            XCTAssertFalse(row.detail(severity: .allergy).isEmpty)
         }
-        // Bei schwerer Allergie steht der Notfall-Hinweis unter der Notfall-Karte (vorher eigene Zeile).
-        XCTAssertEqual(ShieldView.StartRow.card.detail(severity: .severe), T("home.emergency.body"))
+        // Lauf 6 (D31, Design-Entscheid): Speisekarte und Gericht ohne Unterzeile (vorher je eine), Unterzeilen einzeilig.
+        XCTAssertNil(ShieldView.StartRow.menu.detail(severity: .allergy))
+        XCTAssertNil(ShieldView.StartRow.dish.detail(severity: .severe))
+        XCTAssertEqual(ShieldView.detailLineLimit, 1)
+        // Bei schwerer Allergie steht unter der Notfall-Karte kurz "Notfall: Rettungsdienst 112" (vorher der lange Satz).
+        XCTAssertEqual(ShieldView.StartRow.card.detail(severity: .severe), T("home.emergency.short"))
+        XCTAssertTrue(T("home.emergency.short").contains("112"))
         XCTAssertEqual(ShieldView.StartRow.card.detail(severity: .allergy), T("home.row.card.sub"))
     }
 
@@ -1857,9 +1865,12 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(MarkTone.redDashed.fill, Color.clear)
         XCTAssertEqual(MarkTone.redDashed.underline, Palette.hitLine)
         XCTAssertTrue(MarkTone.redDashed.dashed)
-        XCTAssertEqual(MarkTone.yellow.fill, Palette.yellow)
-        XCTAssertNil(MarkTone.yellow.underline)
-        XCTAssertNil(MarkTone.paleYellow.underline)
+        // Lauf 6 (D30, Design-Entscheid): Eine Spur darf nie lauter wirken als "enthält". Vorher volle gelbe Fläche
+        // (#F2B705) ohne Unterstrich; jetzt keine Fläche, Bernstein-Unterstrich, halbfett.
+        XCTAssertEqual(MarkTone.yellow.fill, Color.clear)
+        XCTAssertEqual(MarkTone.paleYellow.fill, Color.clear)
+        XCTAssertEqual(MarkTone.yellow.underline, Palette.traceLine)
+        XCTAssertEqual(MarkTone.paleYellow.underline, Palette.traceLine)
         XCTAssertEqual(MarkTone.yellow.ink, Palette.amberInk)
     }
 
@@ -1990,7 +2001,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(AllergyCardScreen.subtitle.contains("\(CardLanguage.all.count)"))
         XCTAssertEqual(AllergyCardScreen.number(0), "01")
         XCTAssertEqual(AllergyCardScreen.number(9), "10")
-        XCTAssertEqual(AllergyCardScreen.bottomPadding, 40)
+        // Lauf 6 (D34): 24 pt über der Leiste (vorher 40).
+        XCTAssertEqual(AllergyCardScreen.bottomPadding, 24)
     }
 
     /// Bon-Abriss "Letzter Beleg" auf dem Start: höchstens drei markierte Wörter, jedes einmal.
@@ -2004,5 +2016,236 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(words.allSatisfy { $0.status != nil })
         XCTAssertEqual(Set(words.map { $0.text.lowercased() }).count, words.count)
         XCTAssertTrue(ShieldView.stubWords(check, profile: AllergyProfile(allergens: [.fish])).isEmpty)
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 6 (Funktion)
+
+    /// M1: Eigener Eintrag "Rind" verschluckte "Rinderbrühe" (Ausnahme "rinde"). Jetzt nur echte Rinden als Ausnahme;
+    /// "Rindfleisch" trifft auch "Rinderhackfleisch".
+    func testLauf6CustomBeefNotSwallowed() {
+        XCTAssertEqual(Detector.customStatus("Rind", in: "Rinderbrühe"), .contains)
+        XCTAssertEqual(Detector.customStatus("Rind", in: "Rinderhackfleisch"), .contains)
+        XCTAssertEqual(Detector.customStatus("Rind", in: "Rinderfett"), .contains)
+        XCTAssertNil(Detector.customStatus("Rind", in: "Zimtrinde"))
+        XCTAssertNil(Detector.customStatus("Rind", in: "Tamarinde"))
+        XCTAssertEqual(Detector.customStatus("Rindfleisch", in: "Rinderhackfleisch"), .contains)
+        XCTAssertEqual(Detector.customStatus("Rindfleisch", in: "Rinderbrühe"), .contains)
+        XCTAssertNil(Detector.customStatus("Rindfleisch", in: "Zimtrinde"))
+        XCTAssertNil(Detector.customStatus("Hühnerfleisch", in: "Hühnereiweiß"))
+        // Wirkung im Urteil: keine Entwarnung mehr für eine Brühe.
+        let soup = label("de", [Ingredient(text: "Rinderbrühe", translation: "")])
+        XCTAssertEqual(AllergenCheck.verdict(for: soup, profile: AllergyProfile(allergens: [], custom: ["Rind"])).level, .contains)
+    }
+
+    /// M2: Doppelte Verneinung ("Cannot guarantee nut free") ist keine Entwarnung.
+    func testLauf6DoubtedNegationIsAHit() {
+        XCTAssertEqual(Detector.find(.nuts, in: "Cannot guarantee nut free")?.sure, true)
+        XCTAssertEqual(Detector.find(.nuts, in: "May not be nut free")?.sure, true)
+        XCTAssertEqual(Detector.find(.peanuts, in: "Cannot guarantee peanut free")?.sure, true)
+        XCTAssertEqual(Detector.find(.gluten, in: "Nicht glutenfrei")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "not milk free")?.sure, true)
+        XCTAssertEqual(Detector.find(.nuts, in: "We can't guarantee nut free")?.sure, true)
+        XCTAssertNil(Detector.find(.nuts, in: "nut free"))
+        XCTAssertNil(Detector.find(.gluten, in: "glutenfrei"))
+        // Der Zweifel gilt nur im eigenen Satz.
+        XCTAssertNil(Detector.find(.gluten, in: "Kein Zuckerzusatz. Glutenfrei."))
+        XCTAssertNil(Detector.find(.milk, in: "Ohne Zuckerzusatz, laktosefrei"))
+        // Wirkung: Spuren-Satz "Cannot guarantee nut free" ergibt Spuren von Nüssen.
+        let bar = label("en", [Ingredient(text: "sugar", translation: "")], traces: "Cannot guarantee nut free")
+        XCTAssertEqual(AllergenCheck.detect(.nuts, in: bar)?.status, .traces)
+        XCTAssertNotEqual(AllergenCheck.verdict(for: bar, profile: AllergyProfile(allergens: [.nuts])).level, .nothingFound)
+    }
+
+    /// M3: Bei "Kein Treffer" steht der Warnsatz im Beleg, und der Hinweis "Etikett selbst lesen" fehlt nicht.
+    @MainActor
+    func testLauf6NothingFoundShowsWarning() throws {
+        let none = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.fish], severity: .allergy))
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertEqual(CheckReport.promiseLines.first, T("verdict.none.sub"))
+        XCTAssertTrue(CheckReport.promiseLines.contains(T("next.none")))
+        XCTAssertTrue(CheckReport.showsAskSource(none))
+    }
+
+    /// M4: Steht ein Allergen nur im Spuren-Satz, die KI hat es aber als Zutat gelesen, heißt es nicht "Spuren möglich".
+    func testLauf6AIContainsOverridesTextTraces() throws {
+        var analysis = try demo()
+        analysis.findings = analysis.findings.map { finding -> Finding in
+            finding.allergen == .sesame ? Finding(allergen: .sesame, status: .contains, evidence: "Sesamsaat") : finding
+        }
+        XCTAssertEqual(AllergenCheck.detect(.sesame, in: analysis)?.status, .traces)
+        let mild = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.sesame], severity: .allergy))
+        XCTAssertEqual(mild.level, .unclear)
+        XCTAssertEqual(mild.hits.first?.status, .possible)
+        XCTAssertEqual(mild.hits.first?.reason, T("reason.traces.ai", Allergen.sesame.title, "Sesamsaat"))
+        // Bei schwerer Allergie bleibt es "meiden" (Spur zählt dort schon als meiden).
+        let severe = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.sesame], severity: .severe))
+        XCTAssertTrue(severe.avoid)
+        // Ohne KI-"enthält" bleibt die Spur eine Spur.
+        let plain = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.sesame], severity: .allergy))
+        XCTAssertEqual(plain.level, .traces)
+    }
+
+    /// M5: Bier, Pils, Kekse, Oblaten, Waffeln (Gluten), Breitlinge und Sprotten (Fisch).
+    func testLauf6MissedNames() {
+        for text in ["Bier", "Pils", "alkoholfreies Bier", "Butterkekse", "Oblaten", "Waffeln", "Eiswaffel", "wafer"] {
+            XCTAssertEqual(Detector.find(.gluten, in: text)?.sure, true, text)
+        }
+        XCTAssertEqual(Detector.find(.fish, in: "whitebait")?.sure, true)
+        XCTAssertEqual(Detector.find(.fish, in: "sprats")?.sure, true)
+        for text in ["Reiswaffeln", "Maiswaffel", "Ingwerbier", "Bierschinken", "Beeren", "Pilze"] {
+            XCTAssertNil(Detector.find(.gluten, in: text), text)
+        }
+        let beer = label("de", [Ingredient(text: "Bier", translation: "")])
+        XCTAssertEqual(AllergenCheck.verdict(for: beer, profile: AllergyProfile(allergens: [.gluten])).level, .contains)
+    }
+
+    /// M6: Fehlalarme bei Lecithin mit Herkunft in Klammern, Lupineneiweiß, Butterscotch-Aroma, Mariendistel.
+    func testLauf6FalseAlarms() {
+        XCTAssertNil(Detector.find(.soy, in: "Emulgator: Lecithine (Sonnenblume)"))
+        XCTAssertNil(Detector.find(.soy, in: "E 322 (Raps)"))
+        XCTAssertNil(Detector.find(.soy, in: "emulsifier: lecithins (sunflower)"))
+        XCTAssertNil(Detector.find(.eggs, in: "Lupineneiweiß"))
+        XCTAssertEqual(Detector.find(.lupin, in: "Lupineneiweiß")?.sure, true)
+        XCTAssertNil(Detector.find(.milk, in: "Butterscotch Aroma"))
+        XCTAssertNil(Detector.find(.milk, in: "milk thistle"))
+        // Gegenproben: ohne Herkunft offen, mit Soja in der Klammer oder im Wort sicher.
+        XCTAssertEqual(Detector.find(.soy, in: "Emulgator: Lecithine")?.sure, false)
+        XCTAssertEqual(Detector.find(.soy, in: "Lecithine (Soja, Sonnenblume)")?.sure, true)
+        XCTAssertEqual(Detector.find(.soy, in: "Sojalecithin (Sonnenblume)")?.sure, true)
+        XCTAssertEqual(Detector.find(.milk, in: "Butterscotch")?.sure, true)
+        let bar = label("de", [Ingredient(text: "Zucker", translation: ""),
+                               Ingredient(text: "Emulgator: Lecithine (Sonnenblume)", translation: "")])
+        XCTAssertEqual(AllergenCheck.verdict(for: bar, profile: AllergyProfile(allergens: [.soy])).level, .nothingFound)
+    }
+
+    /// M7: Berichtigen füllt das Spuren-Feld auch ohne Übersetzung und verliert das Original nicht.
+    func testLauf6CorrectionKeepsTraces() {
+        let german = label("de", [Ingredient(text: "Zucker", translation: "")], traces: "Kann Spuren von Erdnüssen enthalten.")
+        XCTAssertEqual(german.tracesForEditing, "Kann Spuren von Erdnüssen enthalten.")
+        let unchanged = german.corrected(text: german.ingredientText, traces: german.tracesForEditing, checkedWhole: true,
+                                         appLanguage: "de")
+        XCTAssertEqual(AllergenCheck.detect(.peanuts, in: unchanged)?.status, .traces)
+        // Übersetzung geändert: Das (nicht gezeigte) Original bleibt und wird weiter abgeglichen.
+        var french = label("fr", [Ingredient(text: "sucre", translation: "Zucker", matchEN: "sugar")],
+                           traces: "Peut contenir des traces d'arachides.")
+        french.tracesStatement = "Kann Spuren von Erdnüssen enthalten."
+        let edited = french.corrected(text: french.ingredientText, traces: "Kann Spuren von Erdnüssen und Sesam enthalten.",
+                                      checkedWhole: true, appLanguage: "de")
+        XCTAssertEqual(edited.tracesOriginal, "Peut contenir des traces d'arachides.")
+        XCTAssertEqual(AllergenCheck.detect(.peanuts, in: edited)?.status, .traces)
+        XCTAssertEqual(AllergenCheck.detect(.sesame, in: edited)?.status, .traces)
+        // Feld geleert: kein Spuren-Satz mehr.
+        let cleared = german.corrected(text: german.ingredientText, traces: "", checkedWhole: true, appLanguage: "de")
+        XCTAssertTrue(cleared.tracesOriginal.isEmpty && cleared.tracesStatement.isEmpty)
+    }
+
+    /// M8: Schwere Allergie, nur Spuren, Liste unvollständig: Urteil bleibt "meiden", dazu der Hinweis.
+    @MainActor
+    func testLauf6SevereTracesIncompleteHint() throws {
+        var analysis = try demo()
+        analysis.listReadable = .partial
+        let severe = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.peanuts], severity: .severe))
+        XCTAssertEqual(severe.level, .traces)
+        XCTAssertTrue(CheckReport.showsIncompleteHint(verdict: severe, analysis: analysis))
+        let whole = try demo()
+        let wholeVerdict = AllergenCheck.verdict(for: whole, profile: AllergyProfile(allergens: [.peanuts], severity: .severe))
+        XCTAssertFalse(CheckReport.showsIncompleteHint(verdict: wholeVerdict, analysis: whole))
+        XCTAssertFalse(T("report.incomplete").isEmpty)
+    }
+
+    /// M9: Das gespeicherte Foto hat 1600 px lange Kante (vorher 640), damit "Stelle im Foto" lesbar bleibt.
+    func testLauf6StoredPhotoResolution() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: 3200, height: 2400)
+        let big = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        let data = try XCTUnwrap(CheckPhoto.storedJPEG(big))
+        let stored = try XCTUnwrap(UIImage(data: data))
+        XCTAssertEqual(max(stored.size.width, stored.size.height) * stored.scale, 1600, accuracy: 1)
+    }
+
+    /// K3-Rest: Export und Fehlermeldung nennen die Person ("Nicht für Mia").
+    @MainActor
+    func testLauf6ExportNamesPerson() throws {
+        let verdict = AllergenCheck.verdict(for: try demo(), profile: AllergyProfile(allergens: [.nuts]))
+        let line = ShelfView.exportVerdict(verdict, personName: "Mia", theme: AppRecipe.theme)
+        XCTAssertTrue(line.hasPrefix(T("verdict.notfor", "Mia")))
+        XCTAssertTrue(line.contains(Allergen.nuts.title))
+        XCTAssertTrue(ShelfView.exportVerdict(verdict, personName: nil, theme: AppRecipe.theme)
+            .hasPrefix(T("verdict.notfor", T("person.you"))))
+    }
+
+    /// D25-Rest: keine Begründung, wenn die Zutat das Allergen selbst ist ("Sesam (12 %)"); "Haselnussmark" behält sie.
+    @MainActor
+    func testLauf6NoSelfEvidentReason() {
+        let sesame = label("de", [Ingredient(text: "Sesam (12 %)", translation: "")])
+        let profile = AllergyProfile(allergens: [.sesame, .nuts])
+        let rows = CheckReport.rows(verdict: AllergenCheck.verdict(for: sesame, profile: profile), analysis: sesame, profile: profile)
+        let sesameRow = rows.first { $0.id == Allergen.sesame.rawValue }
+        XCTAssertNotNil(sesameRow)
+        XCTAssertNil(sesameRow?.detail)
+        let paste = label("de", [Ingredient(text: "Haselnussmark", translation: "")])
+        let pasteRows = CheckReport.rows(verdict: AllergenCheck.verdict(for: paste, profile: profile), analysis: paste, profile: profile)
+        XCTAssertNotNil(pasteRows.first { $0.id == Allergen.nuts.rawValue }?.detail)
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 6 (Design)
+
+    /// D30: Nur "enthält" ist hinterlegt; im Bild 3-ergebnis-mia ist "Süßmolkenpulver" das einzige hinterlegte Wort.
+    /// Kein Leerraum vor Komma oder Klammer hinter einem markierten Wort.
+    @MainActor
+    func testLauf6TraceNeverLouderThanContains() throws {
+        for tone in [MarkTone.redDashed, .yellow, .paleYellow] {
+            XCTAssertEqual(tone.fill, Color.clear)
+            XCTAssertNotNil(tone.underline)
+        }
+        XCTAssertNotEqual(MarkTone.red.fill, Color.clear)
+        XCTAssertEqual(MarkTone.red.weight, .bold)
+        XCTAssertEqual(MarkTone.yellow.weight, .semibold)
+        XCTAssertNil(MarkTone.red.dash)
+        XCTAssertEqual(MarkTone.yellow.dash, MarkFill.dashPattern)
+        XCTAssertEqual(MarkTone.paleYellow.dash, MarkFill.dotPattern)
+        let mild = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let marking = LabelMarking.make(try demo(), profile: mild, translated: false)
+        let filled = (marking.ingredients + marking.traces).filter { word in
+            guard let status = word.status else { return false }
+            return status.tone(tracesMatter: false).fill != Color.clear
+        }
+        XCTAssertEqual(filled.map(\.text), ["Süßmolkenpulver"])
+        XCTAssertFalse(marking.traces.filter { $0.status != nil }.isEmpty)
+        // Abstand: zu einem Satzzeichen 0 pt, zu einem Leerzeichen 3 pt.
+        XCTAssertEqual(CheckReport.markPadding(lead: "", tail: ", ").trailing, 0)
+        XCTAssertEqual(CheckReport.markPadding(lead: "(", tail: ")").leading, 0)
+        XCTAssertEqual(CheckReport.markPadding(lead: "", tail: " ").trailing, 3)
+        XCTAssertEqual(CheckReport.markPadding(lead: "", tail: " ").leading, 3)
+    }
+
+    /// D31: Sucher hell mit Ecken in Petrol; D33: Titelkante "Produkte" wie "Karte"; D34: Hinweis nur bei
+    /// unübersetzten eigenen Einträgen in einer anderen Kartensprache.
+    @MainActor
+    func testLauf6StartShelfCardLayout() {
+        func rgb(_ color: UIColor, dark: Bool) -> (CGFloat, CGFloat, CGFloat) {
+            let resolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            resolved.getRed(&r, green: &g, blue: &b, alpha: &a)
+            return (r, g, b)
+        }
+        let light = rgb(PaletteValues.viewfinder, dark: false)
+        XCTAssertEqual(light.0, CGFloat(0xE9) / 255, accuracy: 0.01)
+        XCTAssertEqual(light.2, CGFloat(0xF1) / 255, accuracy: 0.01)
+        XCTAssertEqual(rgb(PaletteValues.petrol, dark: false).1, CGFloat(0x5A) / 255, accuracy: 0.01)
+        XCTAssertEqual(ShieldView.viewfinderFill, Palette.viewfinder)
+        XCTAssertEqual(ShieldView.cornerColor, Palette.petrol)
+        XCTAssertEqual(ShelfView.titleEdge, AppLayout.edge)
+        let custom = AllergyProfile(allergens: [.peanuts], custom: ["Kiwi"])
+        XCTAssertTrue(AllergyCardScreen.showsCustomHint(profile: custom, languageCode: "en", appLanguage: "de"))
+        XCTAssertFalse(AllergyCardScreen.showsCustomHint(profile: custom, languageCode: "de", appLanguage: "de"))
+        let group = AllergyProfile(allergens: [.peanuts], custom: ["group:lactose"])
+        XCTAssertFalse(AllergyCardScreen.showsCustomHint(profile: group, languageCode: "en", appLanguage: "de"))
+        XCTAssertFalse(AllergyCardScreen.showsCustomHint(profile: AllergyProfile(allergens: [.peanuts]), languageCode: "en",
+                                                         appLanguage: "de"))
     }
 }

@@ -42,7 +42,7 @@
 "badge.recheck" = "Controllato due volte";
 "badge.recheck.d" = "Hai ricontrollato un prodotto.";
 
-"card.custom.hint" = "Le tue voci compaiono sulla scheda come le hai scritte. Se serve, aggiungile nella lingua del posto.";
+"card.custom.hint" = "Le tue voci non vengono tradotte.";
 "card.disclaimer" = "La scheda non sostituisce una conversazione. Con un’allergia grave chiedi sempre come viene preparato il cibo.";
 "card.empty.body" = "Scegli i tuoi allergeni nel profilo e qui comparirà la tua scheda.";
 "card.empty.title" = "Ancora nessun allergene";
@@ -373,3 +373,6 @@
 "home.last.title" = "Ultimo scontrino";
 "card.sub" = "Da mostrare · %d lingue · offline";
 "shelf.row.variant" = "Variante con %@";
+"reason.traces.ai" = "Nel testo solo come traccia, ma l’IA ha letto %1$@ come ingrediente: %2$@. Controlla tu l’etichetta.";
+"report.incomplete" = "Elenco non controllato del tutto: nella parte non controllata l’allergene può comparire anche come ingrediente.";
+"home.emergency.short" = "Emergenza: soccorso 112";

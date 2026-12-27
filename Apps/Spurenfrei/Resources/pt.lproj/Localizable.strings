@@ -42,7 +42,7 @@
 "badge.recheck" = "Verificado duas vezes";
 "badge.recheck.d" = "Voltaste a verificar um produto.";
 
-"card.custom.hint" = "As tuas entradas aparecem no cartão tal como as escreveste. Se for preciso, acrescenta-as na língua local.";
+"card.custom.hint" = "As tuas entradas não são traduzidas.";
 "card.disclaimer" = "O cartão não substitui uma conversa. Com uma alergia grave, pergunta sempre como a comida é preparada.";
 "card.empty.body" = "Escolhe os teus alergénios no perfil e o teu cartão aparece aqui.";
 "card.empty.title" = "Ainda sem alergénios";
@@ -373,3 +373,6 @@
 "home.last.title" = "Último talão";
 "card.sub" = "Para mostrar · %d idiomas · offline";
 "shelf.row.variant" = "Variedade com %@";
+"reason.traces.ai" = "No texto só como vestígio, mas a IA leu %1$@ como ingrediente: %2$@. Verifica tu o rótulo.";
+"report.incomplete" = "Lista não verificada por completo: na parte não verificada o alergénio pode também ser ingrediente.";
+"home.emergency.short" = "Emergência: 112";

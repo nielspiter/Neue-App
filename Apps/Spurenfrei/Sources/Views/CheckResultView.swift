@@ -147,7 +147,7 @@ struct CheckResultView: View {
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).
         guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
-        let new = Check(analysis: analysis, photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
+        let new = Check(analysis: analysis, photo: images.first.flatMap { CheckPhoto.storedJPEG($0) })
         context.insert(new)
         try? context.save()
         check = new
@@ -166,5 +166,16 @@ struct CheckResultView: View {
     @MainActor
     static func savesResult(isDemo: Bool) -> Bool {
         savesResult(isDemo: isDemo, screenshots: ScreenshotSupport.isActive)
+    }
+}
+
+/// Foto einer gespeicherten Prüfung (Lauf 6, M9): lange Kante 1600 px statt der 640-px-Vorschau, damit "Stelle im
+/// Foto" im Verlauf die Zutatenliste noch lesbar zeigt. Bleibt nur auf dem iPhone (SwiftData, außerhalb gespeichert).
+enum CheckPhoto {
+    static let maxSide: CGFloat = 1600
+    static let quality: CGFloat = 0.75
+
+    static func storedJPEG(_ image: UIImage) -> Data? {
+        ImagePrep.resized(image, maxSide: maxSide).jpegData(compressionQuality: quality)
     }
 }

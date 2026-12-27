@@ -156,6 +156,10 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Gelesener Text, eine Zutat pro Zeile (zum Berichtigen).
     var ingredientText: String { ingredients.map(\.text).joined(separator: "\n") }
 
+    /// Spuren-Satz im Feld "Berichtigen" (Lauf 6, M7): die Übersetzung, sonst das Original. Vorher stand bei leerer
+    /// Übersetzung nichts im Feld, obwohl ein Spuren-Satz gelesen war.
+    var tracesForEditing: String { tracesStatement.isEmpty ? tracesOriginal : tracesStatement }
+
     /// Sprache, in die der Dienst übersetzt, als zweistelliger Code. Der Kern schickt die erste Sprache des Geräts
     /// (`AppLanguage.current`), nicht die Sprache der App: Auf einem japanischen iPhone kommt die Übersetzung auf Japanisch.
     static var appLanguage: String {
@@ -194,8 +198,12 @@ struct AllergenAnalysis: Codable, Equatable {
                 return Ingredient(text: line, translation: "")
             }
         let newTraces = traces.trimmingCharacters(in: .whitespacesAndNewlines)
-        if newTraces != tracesStatement {
-            copy.tracesOriginal = ""
+        // Lauf 6 (M7): Verglichen wird mit dem, was im Feld stand (`tracesForEditing`). Das Original bleibt erhalten,
+        // wenn das Feld die Übersetzung zeigte (der Nutzer hat das Original nicht gesehen, es wird weiter abgeglichen);
+        // stand das Original selbst im Feld, ersetzt die Berichtigung es. Ein geleertes Feld heißt: kein Spuren-Satz.
+        if newTraces != tracesForEditing.trimmingCharacters(in: .whitespacesAndNewlines) {
+            let originalShown = tracesStatement.isEmpty
+            if originalShown || newTraces.isEmpty { copy.tracesOriginal = "" }
             copy.tracesStatement = newTraces
             copy.tracesEN = nil
             if foreign && !newTraces.isEmpty && !lost.contains(newTraces) { lost.append(newTraces) }
@@ -276,6 +284,10 @@ struct Hit: Identifiable, Equatable, Hashable {
     let reason: String
     let allergen: Allergen?
     let fromText: Bool
+    /// Zutat, in der der Treffer steht, und das gefundene Wort (Lauf 6, D25: Begründung entfällt, wenn die Zutat das
+    /// Allergen selbst ist).
+    var source: String = ""
+    var term: String = ""
 }
 
 /// Gesamturteil. Es gibt bewusst kein "sicher": Das beste Ergebnis ist "nichts gefunden".
@@ -314,6 +326,8 @@ struct Detection: Equatable {
     let status: FindingStatus
     let reason: String
     let fromText: Bool
+    var source: String = ""
+    var term: String = ""
 }
 
 /// Allergen im Produkt, das nicht im eigenen Profil steht.
@@ -335,7 +349,7 @@ enum AllergenCheck {
             case .traces: reason = T("reason.traces", allergen.title)
             case .possible: reason = T("reason.unsure", shownName(match.source), allergen.title)
             }
-            return Detection(status: match.status, reason: reason, fromText: true)
+            return Detection(status: match.status, reason: reason, fromText: true, source: match.source, term: match.term)
         }
         guard let finding = analysis.findings.first(where: { $0.allergen == allergen }) else { return nil }
         switch analysis.kind {
@@ -367,20 +381,36 @@ enum AllergenCheck {
         case .possible: reason = T("reason.custom.possible", shownName(match.source))
         case .contains: reason = T("reason.custom", shownName(match.source))
         }
-        return Detection(status: match.status, reason: reason, fromText: true)
+        return Detection(status: match.status, reason: reason, fromText: true, source: match.source, term: match.term)
+    }
+
+    /// Lauf 6 (M4): Steht ein Allergen nur im Spuren-Satz, die KI hat es aber als Zutat gelesen ("enthält"), ist das
+    /// kein beruhigendes "Spuren möglich", sondern "möglich" (Urteil "unklar"): Die KI kann eine Zutat gesehen haben,
+    /// die der gelesene Text nicht enthält. Bei schwerer Allergie bleibt die Spur stehen, sie heißt dort schon "meiden".
+    static func tracesOverruledByAI(_ detection: Detection, allergen: Allergen, in analysis: AllergenAnalysis,
+                                    tracesMatter: Bool) -> Detection {
+        guard detection.status == .traces, detection.fromText, !tracesMatter,
+              let finding = analysis.findings.first(where: { $0.allergen == allergen && $0.status == .contains }) else {
+            return detection
+        }
+        return Detection(status: .possible, reason: T("reason.traces.ai", allergen.title, finding.evidence), fromText: true,
+                         source: detection.source, term: detection.term)
     }
 
     /// Eigene Treffer heraussuchen und das Urteil bilden.
     static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile) -> Verdict {
+        let tracesMatter = profile.severity.tracesMatter
         var hits: [Hit] = profile.allergens.compactMap { allergen in
-            detect(allergen, in: analysis).map {
-                Hit(key: allergen.rawValue, title: allergen.title, status: $0.status, reason: $0.reason, allergen: allergen, fromText: $0.fromText)
+            detect(allergen, in: analysis).map { found -> Hit in
+                let d = tracesOverruledByAI(found, allergen: allergen, in: analysis, tracesMatter: tracesMatter)
+                return Hit(key: allergen.rawValue, title: allergen.title, status: d.status, reason: d.reason, allergen: allergen,
+                           fromText: d.fromText, source: d.source, term: d.term)
             }
         }
         for entry in profile.custom {
             if let d = detectCustom(entry, in: analysis) {
                 hits.append(Hit(key: "custom:" + Matching.key(entry), title: AllergyProfile.displayName(entry), status: d.status,
-                                reason: d.reason, allergen: nil, fromText: true))
+                                reason: d.reason, allergen: nil, fromText: true, source: d.source, term: d.term))
             }
         }
         if analysis.kind == .menu {

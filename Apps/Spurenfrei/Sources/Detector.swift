@@ -48,13 +48,17 @@ enum AllergenTable {
                        // Lauf 4 (N4): Nudeln nur, wenn sie nicht aus Reis, Glas, Hülsenfrüchten oder Gemüse sind (Ausnahmen unten).
                        "panko", "teigwaren", "nudel", "spätzle", "gnocchi", "brezel", "lebkuchen",
                        // Lauf 5 (K4).
-                       "pumpernickel"],
+                       "pumpernickel",
+                       // Lauf 6 (M5): Bier (auch alkoholfrei), Pils, Kekse, Oblaten, Waffeln. Reis- und Maiswaffeln unten.
+                       "bier", "pilsner", "keks", "oblate", "waffel"],
             wordStart: ["wheat", "rye", "barley", "oats", "oatmeal", "oat flour", "oat flakes", "spelt", "semolina", "malt",
                         "durum", "farro", "bulgur", "couscous", "breadcrumb",
                         // Lauf 5 (K4): Nudeln wie "Nudel" oben, mit Ausnahmen für Reis-, Glas- und Gemüsenudeln.
-                        "graham", "farina", "noodle", "udon", "matzo", "matzah", "matza"],
-            // "beer" nur als ganzes Wort, damit "Beeren" kein Bier ist.
-            exact: ["oat", "brot", "brote", "bread", "beer", "beers"],
+                        "graham", "farina", "noodle", "udon", "matzo", "matzah", "matza",
+                        // Lauf 6 (M5).
+                        "waffle", "wafer"],
+            // "beer" nur als ganzes Wort, damit "Beeren" kein Bier ist; "Pils" nur ganz ("Pilsen" ist eine Stadt).
+            exact: ["oat", "brot", "brote", "bread", "beer", "beers", "pils"],
             // Grieß aus Mais, Reis oder Hirse ist glutenfrei; Emmentaler ist Käse, kein Emmer; Maltit ist ein Zuckeraustauschstoff.
             // Reihenfolge zählt: "glutenfreies Brot" muss vor "glutenfrei" entfernt werden, "Buchweizennudeln" vor "Buchweizen".
             excluded: ["rice noodle", "glass noodle", "cellophane noodle", "mung bean noodle", "bean noodle", "konjac noodle",
@@ -77,7 +81,11 @@ enum AllergenTable {
                        "maisgrieß", "maisgriess", "reisgrieß", "reisgriess", "hirsegrieß", "hirsegriess",
                        "emmentaler", "emmental", "maltitol", "maltit",
                        // Lauf 3 (G4): Schmalz ist Fett, kein Malz; "feinkörnig" enthält kein Einkorn.
-                       "schmalz", "feinkörnig", "feinkoernig"]
+                       "schmalz", "feinkörnig", "feinkoernig",
+                       // Lauf 6 (M5): Ingwerbier ist Limonade; Bierschinken und Bierwurst sind Wurst (ohne Bier);
+                       // Reis-, Mais- und Hirsewaffeln, Reiskekse und Reisoblaten sind aus Reis, Mais oder Hirse.
+                       "ingwerbier", "bierschinken", "bierwurst", "reiswaffel", "maiswaffel", "hirsewaffel",
+                       "rice waffle", "corn waffle", "reiskeks", "reisoblate", "rice wafer"]
         ),
         .crustaceans: Entry(
             anywhere: ["garnele", "krabbe", "krebs", "hummer", "languste", "scampi", "shrimp", "crevette", "flusskrebs", "krill",
@@ -109,7 +117,11 @@ enum AllergenTable {
                        // `Detector.withoutNegations` weg).
                        "freier", "eggfree", "vegane mayonnaise", "vegan mayonnaise",
                        // Lauf 5 (K5): pflanzlicher Ei-Ersatz. "egg substitute" bleibt ein Treffer (oft aus Eiklar).
-                       "eiersatz", "egg replacer"]
+                       "eiersatz", "egg replacer",
+                       // Lauf 6 (M6): weiteres pflanzliches Eiweiß (Lupine prüft das Hauptallergen Lupinen).
+                       "lupineneiweiß", "lupineneiweiss", "kartoffeleiweiß", "kartoffeleiweiss",
+                       "hanfeiweiß", "hanfeiweiss", "hafereiweiß", "hafereiweiss", "bohneneiweiß", "bohneneiweiss",
+                       "linseneiweiß", "linseneiweiss", "ackerbohneneiweiß", "ackerbohneneiweiss"]
         ),
         .fish: Entry(
             anywhere: ["fisch", "lachs", "thunfisch", "sardelle", "sardine", "kabeljau", "dorsch", "hering", "makrele",
@@ -124,7 +136,9 @@ enum AllergenTable {
                         "bonito", "halibut", "sea bass", "seabass", "plaice", "catfish", "caviar", "dover sole", "lemon sole",
                         "sole fillet", "fillet of sole", "fillets of sole",
                         // Lauf 5 (K4): Worcestershiresauce enthält Sardellen.
-                        "swordfish", "monkfish", "whitefish", "worcestershire", "worcester sauce"],
+                        "swordfish", "monkfish", "whitefish", "worcestershire", "worcester sauce",
+                        // Lauf 6 (M5): Breitlinge und Sprotten.
+                        "whitebait", "sprat"],
             // "Wels" und "carp" nur als ganzes Wort ("Carpaccio"); "sole" allein nicht (italienisch "Sonne").
             exact: ["cod", "hake", "wels", "welse", "carp", "aal", "aale", "rogen"],
             // Lachsschinken ist Schweinefleisch; Auberginen- und Linsen-"Kaviar" und Kaviarlinsen sind Gemüse.
@@ -184,7 +198,10 @@ enum AllergenTable {
                        // `Detector.withoutNegations` weg; ein "non-dairy creamer" bleibt über "creamer" Milch (oft mit Caseinat).
                        "galactos", "galaktos", "nondairy",
                        // Lauf 5 (K5): Butternuss- und Buttercup-Kürbis.
-                       "butternuss", "buttercup"],
+                       "butternuss", "buttercup",
+                       // Lauf 6 (M6): Mariendistel; Butterscotch-Aroma ist ein Aroma (Butterscotch allein bleibt Milch).
+                       "milk thistle", "butterscotch aroma", "butterscotch flavour", "butterscotch flavor",
+                       "butterscotch flavouring", "butterscotch flavoring"],
             overrides: AllergenTable.milkChocolate
         ),
         .nuts: Entry(
@@ -572,7 +589,7 @@ enum Detector {
     /// Leerzeichen waren: In "Seasoning (salt, whey, free-flowing agent)" fiel "whey free" weg, eine falsche Entwarnung.
     static func haystacks(_ text: String, excluded: [String]) -> [String] {
         let joined = markingFreeCompounds(joiningHyphenated(text, excluded: excluded))
-        var plain = sections(joined)
+        var plain = negationSections(joined)
         if plain.isEmpty { plain = ["  "] }
         var out = [plain]
         let folded = plain.map(foldedUmlauts)
@@ -619,6 +636,69 @@ enum Detector {
         let patterns: [String] = ["\\b\\w+frei(?:e|er|es|em|en)?\\b", english, "\\bnon \\w+"]
         return patterns.compactMap { try? NSRegularExpression(pattern: $0) }
     }()
+
+    /// Lauf 6 (M2): Zweifel vor einer Verneinung ("Cannot guarantee nut free", "May not be nut free", "Nicht glutenfrei",
+    /// "not milk free"). Danach ist "… frei" keine Entwarnung, sondern ein Hinweis auf das Allergen.
+    private static let doubt = try? NSRegularExpression(
+        pattern: "\\b(?:not|cannot|cant|\\w+n t|no guarantee|nicht|kein\\w*|ohne garantie|ohne gewahr|never|nie)\\b")
+
+    /// Verneinungen hinter einem Zweifel: Das Allergen-Wort bleibt stehen ("nut free" → "nut", "glutenfreie" → "gluten").
+    private static let doubtedNegations: [NSRegularExpression] = {
+        let patterns: [String] = ["\\b(\\w+?)frei(?:e|er|es|em|en)?\\b", "\\b(\\w+) free\\b", "\\b(\\w+?)free\\b", "\\bnon (\\w+)"]
+        return patterns.compactMap { try? NSRegularExpression(pattern: $0) }
+    }()
+
+    /// Hebt die Verneinungen hinter einem Zweifel auf (Text in Abgleich-Schreibung, ein Satz eines Abschnitts).
+    static func undoingDoubtedNegations(_ normalized: String) -> String {
+        guard let doubt,
+              let first = doubt.firstMatch(in: normalized, range: NSRange(normalized.startIndex..., in: normalized)),
+              let range = Range(first.range, in: normalized) else { return normalized }
+        let head = String(normalized[..<range.upperBound])
+        var tail = String(normalized[range.upperBound...])
+        for regex in doubtedNegations {
+            tail = regex.stringByReplacingMatches(in: tail, range: NSRange(tail.startIndex..., in: tail), withTemplate: "$1")
+        }
+        return head + tail
+    }
+
+    /// Satzende innerhalb eines Abschnitts ("Kein Zuckerzusatz. Glutenfrei." sind zwei Sätze): Ein Zweifel gilt nur im
+    /// eigenen Satz. Punkt nur vor Leerzeichen oder am Ende, damit "1.5 %" ein Satz bleibt.
+    private static let sentenceEnd = try? NSRegularExpression(pattern: "[.!?](?=\\s|$)")
+
+    /// Wie `sections`, aber mit aufgehobenen Verneinungen hinter einem Zweifel (je Satz, Lauf 6, M2).
+    static func negationSections(_ text: String) -> [String] {
+        let marks: Set<Character> = [",", ";", ":", "(", ")", "[", "]", "{", "}", "|", "/", "\u{2022}"]
+        return text.split(whereSeparator: { marks.contains($0) }).map { part -> String in
+            let raw = String(part)
+            let marked = sentenceEnd?.stringByReplacingMatches(in: raw, range: NSRange(raw.startIndex..., in: raw),
+                                                               withTemplate: "\u{2029}") ?? raw
+            let sentences: [String] = marked.split(separator: "\u{2029}").map { piece -> String in
+                undoingDoubtedNegations(normalize(String(piece)))
+            }
+            return " " + normalize(sentences.joined(separator: " ")) + " "
+        }
+    }
+
+    /// Lauf 6 (M6): Herkunft in eigener Klammer direkt hinter Lecithin oder E 322 ("Lecithine (Sonnenblume)",
+    /// "E 322 (Raps)"): Dann ist es nicht aus Soja. Nur wenn die Klammer allein diese Herkunft nennt;
+    /// "Lecithine (Soja, Sonnenblume)" bleibt, ebenso ein Wort mit Soja ("Sojalecithin (Sonnenblume)").
+    private static let settledLecithin = try? NSRegularExpression(
+        pattern: "(e\\s?322|\\p{L}*l[eé]c[iy]th?[iy]n\\p{L}*)\\s*\\(\\s*(?:aus |from |de |di |van |z |of )?"
+            + "(?:sonnenblume|sunflower|raps|rapeseed|canola|tournesol|colza|girasol|girassol|zonnebloem|słonecznik|slonecznik|rzepak)"
+            + "\\p{L}*(?:\\s+l[eé]c\\p{L}*)?\\s*\\)",
+        options: [.caseInsensitive])
+
+    static func withoutSettledLecithin(_ text: String) -> String {
+        guard let regex = settledLecithin else { return text }
+        let source = text as NSString
+        let out = NSMutableString(string: text)
+        for match in regex.matches(in: text, range: NSRange(location: 0, length: source.length)).reversed() {
+            let word = normalize(source.substring(with: match.range(at: 1)))
+            if ["soj", "soy", "soia"].contains(where: { word.contains($0) }) { continue }
+            out.replaceCharacters(in: match.range, with: " ")
+        }
+        return out as String
+    }
 
     /// Entfernt die Verneinungen aus einem Text in Abgleich-Schreibung.
     static func withoutNegations(_ normalized: String) -> String {
@@ -728,6 +808,7 @@ enum Detector {
     /// Sucht ein Allergen in einem Text. `nil` = nicht gefunden. Sichere Treffer zuerst, sonst unsichere.
     static func find(_ allergen: Allergen, in text: String) -> (term: String, sure: Bool)? {
         guard let entry = prepared[allergen] else { return nil }
+        let text = allergen == .soy ? withoutSettledLecithin(text) : text
         let hays = haystacks(text, excluded: entry.excluded)
         for hay in hays {
             if let term = entry.anywhere.first(where: { hay.contains($0.key) }) { return (term.shown, true) }
@@ -775,7 +856,11 @@ enum Detector {
     static let customClashes: [String: [String]] = [
         "anana": ["banana"], "apfel": ["granatapfel"], "appl": ["pineappl"], "reis": ["wassereis", "preis"],
         // Lauf 5 (K5): Kichererbsen sind keine Erbsen, Muskatnuss ist keine Nuss (die Schalenfrüchte prüft das Hauptallergen).
-        "erbs": ["herbs", "kichererbs"], "nuss": ["muskatnuss"], "wein": ["schwein", "branntwein"], "hirs": ["hirsch"], "rind": ["rinde"],
+        "erbs": ["herbs", "kichererbs"], "nuss": ["muskatnuss"], "wein": ["schwein", "branntwein"], "hirs": ["hirsch"],
+        // Lauf 6 (M1): nur die Rinden selbst, nicht "rinde" allgemein (das schluckte "Rinderbrühe", "Rinderhack").
+        "rind": ["zimtrinde", "baumrinde", "kaserinde", "brotrinde", "eichenrinde", "weidenrinde", "orangenrinde",
+                 "zitronenrinde", "chinarinde", "tamarind"],
+        "huhner": ["huhnerei"],
         "lamm": ["flamm"], "peas": ["chickpea"],
         // Lauf 4 (N1): Fehlfreunde der kurzen Grundformen.
         "ente": ["rente", "mente", "lente", "tente", "zente", "nente", "al dente", "enteric", "gentechnik", "student"],
@@ -849,7 +934,20 @@ enum Detector {
                 best = .possible
             }
         }
+        // Lauf 6 (M1): "Rindfleisch" trifft auch "Rinderhackfleisch" und "Rinderbrühe": Fleisch-Einträge suchen
+        // zusätzlich nach der Tierart davor ("Rind", "Schwein", "Lamm").
+        if let animal = customMeatBase(key), let level = customStatus(animal, in: text) {
+            if level == .contains { return .contains }
+            best = .possible
+        }
         return best
+    }
+
+    /// Tierart eines Fleisch-Eintrags ("rindfleisch" → "rind", "schweinefleisch" → "schweine"); sonst `nil`.
+    static func customMeatBase(_ key: String) -> String? {
+        let suffix = "fleisch"
+        guard !key.contains(" "), key.hasSuffix(suffix), key.count >= suffix.count + 4 else { return nil }
+        return String(key.dropLast(suffix.count))
     }
 
     /// Steckt der eigene Eintrag im Text (sicher oder möglich)?

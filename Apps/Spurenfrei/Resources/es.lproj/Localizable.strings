@@ -42,7 +42,7 @@
 "badge.recheck" = "Revisado dos veces";
 "badge.recheck.d" = "Volviste a revisar un producto.";
 
-"card.custom.hint" = "Tus propias entradas aparecen en la tarjeta tal como las escribiste. Añádelas en el idioma local si hace falta.";
+"card.custom.hint" = "Tus entradas propias no se traducen.";
 "card.disclaimer" = "La tarjeta no sustituye una conversación. Con una alergia grave, pregunta siempre cómo se prepara la comida.";
 "card.empty.body" = "Elige tus alérgenos en tu perfil y aquí aparecerá tu tarjeta.";
 "card.empty.title" = "Aún no hay alérgenos";
@@ -373,3 +373,6 @@
 "home.last.title" = "Último comprobante";
 "card.sub" = "Para enseñar · %d idiomas · sin internet";
 "shelf.row.variant" = "Variedad con %@";
+"reason.traces.ai" = "En el texto solo como traza, pero la IA leyó %1$@ como ingrediente: %2$@. Revisa tú la etiqueta.";
+"report.incomplete" = "Lista no revisada por completo: en la parte sin revisar el alérgeno puede figurar también como ingrediente.";
+"home.emergency.short" = "Emergencias: 112";

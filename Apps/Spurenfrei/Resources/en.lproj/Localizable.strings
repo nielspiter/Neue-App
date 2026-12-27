@@ -42,7 +42,7 @@
 "badge.recheck" = "Checked twice";
 "badge.recheck.d" = "Checked a product again.";
 
-"card.custom.hint" = "Your own entries appear on the card as you typed them. Add them in the local language if needed.";
+"card.custom.hint" = "Your own entries stay untranslated.";
 "card.disclaimer" = "The card doesn’t replace a conversation. With a severe allergy always ask how the food is prepared.";
 "card.empty.body" = "Choose your allergens in your profile and your card appears here.";
 "card.empty.title" = "No allergens yet";
@@ -373,3 +373,6 @@
 "home.last.title" = "Last receipt";
 "card.sub" = "To show · %d languages · works offline";
 "shelf.row.variant" = "Variety with %@";
+"reason.traces.ai" = "Only a trace in the text, but the AI read %1$@ as an ingredient: %2$@. Check the label yourself.";
+"report.incomplete" = "List not fully checked: the allergen may also be an ingredient in the unchecked part.";
+"home.emergency.short" = "Emergency: call 112";

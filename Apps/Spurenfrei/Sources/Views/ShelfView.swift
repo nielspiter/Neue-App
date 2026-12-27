@@ -40,17 +40,22 @@ struct ShelfView: View {
         NavigationStack {
             Group {
                 if checks.isEmpty {
-                    EmptyStateView(systemImage: "square.stack.3d.up", title: T("shelf.empty.title"),
-                                   message: T("shelf.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                    VStack(alignment: .leading, spacing: 0) {
+                        pageTitle.padding(.horizontal, ShelfView.titleEdge)
+                        EmptyStateView(systemImage: "square.stack.3d.up", title: T("shelf.empty.title"),
+                                       message: T("shelf.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                    }
                 } else {
                     list
                 }
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
-            // D27 (Lauf 4): großer Titel wie "Karte" und "Prüfen" (vorher klein, D11).
-            .navigationBarTitleDisplayMode(.large)
+            // Lauf 6 (D33): eigener großer Titel im Inhalt auf der Kante AppLayout.edge wie "Karte" (die große
+            // Systemüberschrift stand 4 pt weiter links). Die Leiste bleibt für Filter, Stern, Export und Suche.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
                 if !checks.isEmpty {
                     // D21 (Lauf 4): Filter als Menü in der Leiste statt als eigene Zeile über der Liste.
                     ToolbarItem(placement: .topBarTrailing) {
@@ -94,8 +99,7 @@ struct ShelfView: View {
             guard let analysis = check.analysis, analysis.isUsable else { continue }
             let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
             lines.append("• \(check.displayName) (\(check.date.formatted(date: .abbreviated, time: .omitted)))")
-            lines.append("  " + VerdictStyle(verdict, theme: theme).title
-                         + (verdict.hits.isEmpty ? "" : ": " + verdict.hits.map { "\($0.title) (\($0.status.title))" }.joined(separator: ", ")))
+            lines.append("  " + ShelfView.exportVerdict(verdict, personName: person.isMe ? nil : person.name, theme: theme))
             if !analysis.ingredients.isEmpty {
                 lines.append("  " + T("report.ingredients") + ": " + analysis.ingredients.map(\.text).joined(separator: ", "))
             }
@@ -107,9 +111,28 @@ struct ShelfView: View {
         return lines.joined(separator: "\n")
     }
 
+    /// Titelkante (D33): dieselbe wie auf "Karte" (`AllergyCardScreen`, `AppLayout.edge`).
+    static let titleEdge: CGFloat = AppLayout.edge
+
+    private var pageTitle: some View {
+        Text(T("tab.shelf"))
+            .font(theme.font(.largeTitle, weight: .bold))
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+    }
+
+    /// Urteilszeile im Export (Lauf 6, K3-Rest): mit dem Namen der Person ("Nicht für Mia: Erdnüsse (enthält)").
+    static func exportVerdict(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        let hits = verdict.hits.map { "\($0.title) (\($0.status.title))" }.joined(separator: ", ")
+        return VerdictStyle.headline(verdict, personName: personName, theme: theme) + (hits.isEmpty ? "" : ": " + hits)
+    }
+
     private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                pageTitle
                 if people.count > 1 {
                     PersonPicker(people: people, activeID: $activeID)
                         .padding(.bottom, ShelfView.chipSpacing)

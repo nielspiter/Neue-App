@@ -45,12 +45,16 @@ struct AllergyCardScreen: View {
                         preview
                         Button(action: show) { Label(T("card.show"), systemImage: "arrow.up.left.and.arrow.down.right") }
                             .buttonStyle(.primary)
-                        if !profile.custom.isEmpty {
+                        // Lauf 6 (D34): nur bei eigenen Einträgen, die auf der Karte unübersetzt bleiben, eine Zeile.
+                        // Der Hinweis zur Haftung steht jetzt auf der Vollbild-Karte.
+                        if AllergyCardScreen.showsCustomHint(profile: profile, languageCode: language.code,
+                                                             appLanguage: AllergenAnalysis.appLanguage) {
                             Text(T("card.custom.hint"))
                                 .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                     }
-                    MedicalDisclaimer(text: T("card.disclaimer"))
                 }
                 .padding(.horizontal, AppLayout.edge)
                 .padding(.top, 16)
@@ -90,8 +94,15 @@ struct AllergyCardScreen: View {
     /// Untertitel unter "Karte": "Zum Vorzeigen · 12 Sprachen".
     static var subtitle: String { T("card.sub", CardLanguage.all.count) }
 
-    /// D28 (Lauf 4): Abstand unter dem letzten Inhalt.
-    static let bottomPadding: CGFloat = 40
+    /// D28 (Lauf 4): Abstand unter dem letzten Inhalt. Lauf 6 (D34): 24 pt über der Leiste.
+    static let bottomPadding: CGFloat = 24
+
+    /// Lauf 6 (D34): Hinweis nur, wenn ein eigener Eintrag auf der Karte so bleibt, wie er eingetippt wurde (keine
+    /// fertige Gruppe wie Laktose) und die Karte in einer anderen Sprache als die App steht.
+    static func showsCustomHint(profile: AllergyProfile, languageCode: String, appLanguage: String) -> Bool {
+        guard String(languageCode.prefix(2)).lowercased() != String(appLanguage.prefix(2)).lowercased() else { return false }
+        return profile.custom.contains { IntoleranceGroup.group(for: $0) == nil }
+    }
 
     /// Nummer einer Zeile der Karte in Monoschrift ("01", "02" …, Entwurf B).
     static func number(_ index: Int) -> String {
@@ -255,6 +266,9 @@ struct FullCardView: View {
                             .foregroundStyle(Palette.red)
                     }
                     Text(content.ask).font(.system(.title3))
+                    // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte statt unter der Vorschau.
+                    MedicalDisclaimer(text: T("card.disclaimer"))
+                        .padding(.top, 8)
                 }
                 .foregroundStyle(Color(hex: 0x15151B))
                 .frame(maxWidth: .infinity, alignment: .leading)

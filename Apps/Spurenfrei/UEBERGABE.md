@@ -408,3 +408,57 @@ Schrift default, bold (semibold). Hintergrund jetzt grouped = wie die Zeile. Ein
 - Kern: eigene Grundfarbe statt `systemGroupedBackground` (Entwurf `#F4F6F8`); zweite Schriftart (Mono) für Kern-Bausteine;
   Menüleiste und Bezahlseite auf grauem Grund in den Bildschirmfotos prüfen.
 - Teilen-Knopf „Beleg als Bild“ aus dem Entwurf ist nicht gebaut (App-Funktion, später).
+
+## Prüfrunde 27.12., Lauf 6 (Funktion und Design)
+
+Grundlage: Nachprüfung Lauf 5 (Stand 819c26997), Funktion M1–M9, K3-Rest, D25-Rest; Design D30–D34. Nicht kompiliert (kein Mac,
+CI nicht angestoßen). Neue Tests heißen `testLauf6…`.
+
+- **M1 (falsche Entwarnung):** `customClashes["rind"]` nur noch echte Rinden (Zimt-, Baum-, Käse-, Brot-, Eichen-, Weiden-,
+  Orangen-, Zitronen-, Chinarinde, Tamarinde) statt „rinde“; Fleisch-Einträge suchen zusätzlich nach der Tierart
+  (`Detector.customMeatBase`: „Rindfleisch“ → „rind“). `testLauf6CustomBeefNotSwallowed`.
+- **M2 (falsche Entwarnung):** Zweifel vor einer Verneinung (not, cannot, can't/…n't, no guarantee, may not, nicht, kein…,
+  ohne Garantie/Gewähr, never, nie) hebt „… frei/free/non …“ dahinter auf, je Satz eines Abschnitts
+  (`Detector.negationSections`, `undoingDoubtedNegations`). „Kein Zuckerzusatz. Glutenfrei.“ bleibt glutenfrei.
+  `testLauf6DoubtedNegationIsAHit`.
+- **M3:** „Das ist keine Garantie …“ (`verdict.none.sub`) steht im Kasten „Kein Versprechen“ zuerst, in Tinte
+  (`CheckReport.promiseLines`); „Bei schwerer Allergie immer das Etikett selbst lesen …“ auch bei „kein Treffer“
+  (`showsAskSource`). `testLauf6NothingFoundShowsWarning`.
+- **M4:** KI „enthält“ + Text nur Spur → „möglich“ (Urteil „unklar“) mit Begründung `reason.traces.ai`; bei schwerer Allergie
+  bleibt „meiden“ (`AllergenCheck.tracesOverruledByAI`). `testLauf6AIContainsOverridesTextTraces`.
+- **M5:** Bier (auch alkoholfrei), Pils/Pilsner, Keks, Oblate, Waffel, waffle, wafer (Gluten; ohne Ingwerbier, Bierschinken,
+  Bierwurst, Reis-/Mais-/Hirsewaffeln, Reiskekse, Reisoblaten); whitebait, sprat (Fisch). `testLauf6MissedNames`.
+- **M6:** Lecithin/E 322 mit Herkunft allein in eigener Klammer (Sonnenblume, Raps, sunflower, rapeseed, canola, fr/es/it/pt/nl/pl)
+  zählt nicht als Soja (`Detector.withoutSettledLecithin`; „Lecithine (Soja, Sonnenblume)“ und „Sojalecithin“ bleiben);
+  Lupinen-, Kartoffel-, Hanf-, Hafer-, Bohnen-, Linsen-, Ackerbohneneiweiß nicht Ei; „milk thistle“, „Butterscotch Aroma/flavour“
+  nicht Milch (Butterscotch allein bleibt Milch). `testLauf6FalseAlarms`.
+- **M7:** Spuren-Feld zeigt ohne Übersetzung das Original (`AllergenAnalysis.tracesForEditing`); verglichen wird mit dem
+  Feldinhalt; zeigte das Feld die Übersetzung, bleibt das Original erhalten und wird weiter abgeglichen; leeres Feld = kein
+  Spuren-Satz. `testLauf6CorrectionKeepsTraces`.
+- **M8:** schwere Allergie + Spuren + unvollständige Liste: zusätzlich „Liste nicht vollständig geprüft …“
+  (`CheckReport.showsIncompleteHint`, `report.incomplete`). `testLauf6SevereTracesIncompleteHint`.
+- **M9:** gespeichertes Foto 1600 px lange Kante statt 640 (`CheckPhoto.storedJPEG`, nur lokal). `testLauf6StoredPhotoResolution`.
+- **K3-Rest:** Export (`ShelfView.exportVerdict`), Fehlermeldung und `VerdictDot` nennen die Person über
+  `VerdictStyle.headline`. `testLauf6ExportNamesPerson`.
+- **D25-Rest:** keine Begründung, wenn die Zutat das Allergen oder das Suchwort selbst ist (`CheckReport.isSelfEvident`; `Hit`
+  und `Detection` tragen jetzt `source`/`term`). `testLauf6NoSelfEvidentReason`.
+- **D30 (Sicherheit):** nur „enthält“ hat eine Fläche; Spur = Bernstein-Unterstrich `#B88400` 2 pt gestrichelt, Schrift
+  `amberInk` halbfett; „möglich“ gepunktet ohne Fläche (`MarkTone.fill/underline/weight/dash`). Kein Leerraum vor Komma oder
+  Klammer hinter einem markierten Wort (`CheckReport.markPadding`). `testLauf6TraceNeverLouderThanContains`.
+- **D31:** Sucher hell `#E9EDF1` (dunkel `#2A3038`, `Palette.viewfinder`), Ecken Petrol; Unterzeilen einzeilig; Speisekarte
+  und Gericht ohne Unterzeile; schwere Allergie: „Notfall: Rettungsdienst 112“ (`home.emergency.short`).
+- **D32:** „Erneut prüfen“ grau (`Palette.secondaryInk`) mit Kreispfeil 11 pt.
+- **D33:** „Produkte“ mit eigenem großen Titel im Inhalt auf `AppLayout.edge`, Leiste klein ohne Titeltext (Filter, Stern,
+  Export, Suche bleiben). Ungeprüft im Bild: Suchfeld steht über dem Titel.
+- **D34:** Hinweis zu eigenen Einträgen nur bei nicht als Gruppe übersetzten Einträgen und anderer Kartensprache, eine Zeile
+  (`card.custom.hint` gekürzt, 8 Sprachen); Haftungshinweis auf der Vollbild-Karte; unten 24 pt.
+- **Geänderte Tests (fachlich, Design-Entscheid):** `testMarkColorFollowsSeverity` (Gelb jetzt gestrichelt),
+  Sicherheitsfarben-Test (Gelb ohne Fläche, mit Unterstrich), `testRecheckToneFollowsSeverity` (grau statt rot/bernstein),
+  Start-Zeilen (Speisekarte/Gericht ohne Unterzeile, Notfall kurz), Karte unten 24 statt 40.
+- **Nachbau** (Python `py/det.py`, `py/custom.py` angepasst): 161/161 einzeln lesbare Swift-Prüfungen gleich; 67/67 Lauf-6-Proben;
+  Vergleich alt/neu über 1634 Texte: 24 geändert, 16 neue Treffer (alle gewollt: Bier, Waffel, Oblate, Sprotten, whitebait …),
+  8 Fehlalarme weg, kein echter Treffer verloren; Alltagszutaten ohne neuen Fehlalarm.
+
+### Offen
+- Kern (D35): gesperrter Weiter-Knopf, Zustimmung, `CoreSettingsView`, Paywall größte Schrift, Ränder.
+- Der Haftungshinweis der Vollbild-Karte steht in der Sprache der App, nicht in der Kartensprache.

@@ -42,7 +42,7 @@
 "badge.recheck" = "Vérifié deux fois";
 "badge.recheck.d" = "Tu as revérifié un produit.";
 
-"card.custom.hint" = "Tes propres entrées apparaissent sur la carte telles que tu les as saisies. Ajoute-les dans la langue du pays si besoin.";
+"card.custom.hint" = "Tes propres entrées ne sont pas traduites.";
 "card.disclaimer" = "La carte ne remplace pas une conversation. En cas d’allergie sévère, demande toujours comment le plat est préparé.";
 "card.empty.body" = "Choisis tes allergènes dans ton profil et ta carte apparaîtra ici.";
 "card.empty.title" = "Pas encore d’allergènes";
@@ -373,3 +373,6 @@
 "home.last.title" = "Dernier ticket";
 "card.sub" = "À montrer · %d langues · hors ligne";
 "shelf.row.variant" = "Variante avec %@";
+"reason.traces.ai" = "Seulement en traces dans le texte, mais l’IA a lu %1$@ comme ingrédient : %2$@. Vérifie l’étiquette toi-même.";
+"report.incomplete" = "Liste pas entièrement vérifiée : l’allergène peut aussi figurer comme ingrédient dans la partie non vérifiée.";
+"home.emergency.short" = "Urgence : secours 112";
