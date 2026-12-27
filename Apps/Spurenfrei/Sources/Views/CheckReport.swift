@@ -30,6 +30,8 @@ struct CheckReport: View {
     var others: [CrossCheck] = []
     /// Lauf 9: Person wechseln (Querverweis antippen); nil = nur anzeigen.
     var onSwitchPerson: ((String) -> Void)? = nil
+    /// Lauf 12 (Y8): gespeicherte Person einer alten Prüfung für den Vermerk (nil = die gewählte Person).
+    var readFor: ReadFor? = nil
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showOthers = false
@@ -50,7 +52,9 @@ struct CheckReport: View {
         VStack(alignment: .leading, spacing: 22) {
             // Lauf 11 (H2): zuerst das Urteil, die geänderte Rezeptur darunter als Bernstein-Warnung (vorher über dem
             // Beleg). "Gleiche Allergene wie am …" nur, wenn die frühere Prüfung an einem anderen Tag war (Lauf 2).
-            ForEach(CheckReport.leadSections(changes: changes, previousDate: previousDate), id: \.self) { section in
+            // Lauf 12 (Y5): die neutrale Karte „gleich wie am …“ nur bei gelesener Marke.
+            ForEach(CheckReport.leadSections(changes: changes, previousDate: previousDate,
+                                             hasBrand: !Matching.key(brand).isEmpty), id: \.self) { section in
                 switch section {
                 case .receipt: receipt
                 case .changes: changeCard(changes ?? [])
@@ -79,9 +83,13 @@ struct CheckReport: View {
     /// Lauf 11 (H2): Teile oben im Bericht, in dieser Reihenfolge. Das Urteil (Beleg) steht immer zuerst.
     enum LeadSection: Hashable { case receipt, changes, same }
 
-    static func leadSections(changes: [RecipeChange]?, previousDate: Date?, now: Date = Date()) -> [LeadSection] {
+    /// Lauf 12 (Y5): ohne Marke keine neutrale „gleich“-Karte (die frühere Prüfung kann von einem anderen Hersteller
+    /// mit gleichem Namen sein); eine Änderung wird weiter gezeigt (Warnung, nie Entwarnung).
+    static func leadSections(changes: [RecipeChange]?, previousDate: Date?, hasBrand: Bool = true,
+                             now: Date = Date()) -> [LeadSection] {
         guard let changes else { return [.receipt] }
         if !changes.isEmpty { return [.receipt, .changes] }
+        guard hasBrand else { return [.receipt] }
         return showsSameCard(previousDate: previousDate, now: now) ? [.receipt, .same] : [.receipt]
     }
 
@@ -126,7 +134,16 @@ struct CheckReport: View {
     private var topPart: some View {
         VStack(alignment: .leading, spacing: 12) {
             receiptHead
-            VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date())
+            // Lauf 12 (L2): bei „Kein Treffer“ steht der Vermerk erst unter dem Querverweis, damit ein roter Treffer
+            // für eine andere Person direkt unter der Überschrift sichtbar ist (vorher ganz unten am Verlauf).
+            VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
+                          includesReadNote: false)
+            crossCheckAlerts
+            if VerdictHeader.showsReadNote(verdict) {
+                ReadNote(personName: personName, date: date ?? Date(), readFor: readFor)
+            }
+            // Lauf 12 (Y2): geänderte Rezeptur schon im oberen Bon-Teil ankündigen (die Karte steht unter dem Beleg).
+            if CheckReport.showsChangeNotice(changes) { changeNotice }
             if let reason = CheckReport.reason(verdict, profile: profile, personName: personName, theme: theme) {
                 Text(reason)
                     .font(theme.font(.body))
@@ -180,7 +197,7 @@ struct CheckReport: View {
                     }
                 }
             }
-            crossCheckRows
+            // Lauf 12 (L2): der Querverweis steht jetzt oben unter der Überschrift (`crossCheckAlerts`).
             DashedRule()
             receiptFoot
             if let onCorrect {
@@ -294,11 +311,17 @@ struct CheckReport: View {
     }
 
     /// Mono-Kopf über der Liste: "ZUTATENLISTE" bzw. "ZUTATENLISTE · NACH MILCH DURCHSUCHT"; rechts der Sprachwechsel.
+    /// Lauf 12 (Y3): „Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“ – Aufzählung nach dem Doppelpunkt, in keiner
+    /// Sprache gebeugt (vorher „nach Milch, Eier und Erdnüsse durchsucht“).
+    static func listTitle(verdict: Verdict, profile: AllergyProfile) -> String {
+        let names = searchedNames(profile: profile)
+        guard verdict.level == .nothingFound, !names.isEmpty else { return T("bon.list.head") }
+        return T("bon.list.searched", names.joined(separator: ", "))
+    }
+
     private var listHead: some View {
         let hasTranslation = analysis.ingredients.contains { $0.shownTranslation != nil }
-        let names = profile.allergens.map(\.shortTitle) + profile.customTitles
-        let title = verdict.level == .nothingFound && !names.isEmpty
-            ? T("bon.list.searched", names.formatted(.list(type: .and))) : T("bon.list.head")
+        let title = CheckReport.listTitle(verdict: verdict, profile: profile)
         return HStack(alignment: .firstTextBaseline) {
             Text(title.uppercased())
                 .font(.system(size: monoSize, weight: .medium, design: .monospaced))
@@ -318,21 +341,29 @@ struct CheckReport: View {
     /// Lauf 9 (Entwurf D, Bild 3): bei „Kein Treffer“ je weitere Person mit Treffern eine Zeile
     /// "Für dich: Nicht für dich · 4 Treffer" mit besorgtem Gesicht; Tippen wechselt die Person. Lauf 10 (V6): auch
     /// Personen mit „unklar“ ohne Treffer (neutrales Gesicht, ohne Trefferzahl).
+    /// Lauf 12 (L2): steht direkt unter der Überschrift als getöntes Feld in der Farbe ihrer Stärke (Rot = meiden,
+    /// Bernstein = Vorsicht) mit Rand und Zeichen – vorher eine Zeile ganz unten im Beleg, verdeckt vom Verlauf über
+    /// „Fertig“.
     @ViewBuilder
-    private var crossCheckRows: some View {
+    private var crossCheckAlerts: some View {
         let flagged = CrossCheck.flagged(others, below: verdict.level)
         if !flagged.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(flagged) { other in
+                    let shape = RoundedRectangle(cornerRadius: CheckReport.alertCorner, style: .continuous)
                     Button {
                         onSwitchPerson?(other.id)
                     } label: {
                         HStack(spacing: 10) {
                             FaceView(isMe: other.isMe, mood: other.mood, size: 26)
+                            Image(systemName: other.symbol)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(other.color)
+                                .accessibilityHidden(true)
                             (Text(other.title + ": ").foregroundColor(Palette.ink)
                                 + Text(other.headline).foregroundColor(other.color)
                                 + Text(other.countSuffix).foregroundColor(Palette.ink))
-                                .font(theme.font(.subheadline, weight: .semibold))
+                                .font(theme.font(.subheadline, weight: .bold))
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)
                             if onSwitchPerson != nil {
@@ -342,7 +373,11 @@ struct CheckReport: View {
                                     .accessibilityHidden(true)
                             }
                         }
-                        .contentShape(Rectangle())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background(other.tone.tint, in: shape)
+                        .overlay(shape.strokeBorder(other.color, lineWidth: CheckReport.alertBorder))
+                        .contentShape(shape)
                     }
                     .buttonStyle(.plain)
                     .disabled(onSwitchPerson == nil)
@@ -350,6 +385,29 @@ struct CheckReport: View {
                 }
             }
         }
+    }
+
+    /// Lauf 12 (L2): Teile oben im Beleg bei „Kein Treffer“, von oben nach unten (getestet).
+    enum TopPart: String, CaseIterable { case head, verdict, crossCheck, readNote, changeNotice, reason, guarantee, searched }
+    static let noHitTopOrder: [TopPart] = [.head, .verdict, .crossCheck, .readNote, .changeNotice, .reason, .guarantee, .searched]
+    static let alertCorner: CGFloat = 10
+    static let alertBorder: CGFloat = 1.5
+
+    /// Lauf 12 (Y2): Hinweis im oberen Bon-Teil, wenn sich die Rezeptur geändert hat.
+    static func showsChangeNotice(_ changes: [RecipeChange]?) -> Bool {
+        !(changes ?? []).isEmpty
+    }
+
+    /// Lauf 12 (Y2): Bernstein-Zeile „Rezeptur geändert – Details unten“ (Warndreieck wie die Karte darunter).
+    private var changeNotice: some View {
+        Label(T("bon.changed.below"), systemImage: CheckReport.changeSymbol)
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(Palette.amberInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Palette.tintCaution, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Palette.traceLine, lineWidth: 1))
     }
 
     /// Lauf 7 (D43): Legende nur, wenn die Zutatenliste gelesen und markiert dasteht.
@@ -819,16 +877,33 @@ struct CrossCheck: Identifiable {
     let color: Color
     /// Lauf 10 (V6): Stufe des Urteils dieser Person (für „unklar“ ohne Treffer).
     let level: VerdictLevel
+    /// Lauf 12 (L2): Stärke für Tönung und Rand des Feldes unter der Überschrift.
+    let tone: VerdictTone
+    /// Lauf 12 (L2): Zeichen wie vor dem Urteil dieser Person (Achteck, Dreieck, Raute).
+    let symbol: String
 
     static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
         let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
         let name: String? = person.isMe ? nil : person.name
+        let tone = VerdictTone.of(verdict)
         return CrossCheck(id: person.id, isMe: person.isMe,
                           title: person.isMe ? T("cross.for.me") : T("cross.for", person.name),
                           headline: VerdictStyle.headline(verdict, personName: name, theme: theme),
                           hitCount: verdict.hits.count,
-                          color: VerdictTone.of(verdict).headline,
-                          level: verdict.level)
+                          color: tone.headline,
+                          level: verdict.level,
+                          tone: tone,
+                          symbol: symbol(for: verdict))
+    }
+
+    /// Lauf 12 (L2): wie `VerdictHeader.symbol(for:)`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
+    static func symbol(for verdict: Verdict) -> String {
+        switch verdict.level {
+        case .contains: return "xmark.octagon.fill"
+        case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
+        case .unclear: return "questionmark.diamond.fill"
+        case .nothingFound: return "magnifyingglass"
+        }
     }
 
     /// Lauf 10 (V6): Zeigt der Querverweis bei „Kein Treffer“ diese Person? Ja bei Treffern und auch bei „unklar“

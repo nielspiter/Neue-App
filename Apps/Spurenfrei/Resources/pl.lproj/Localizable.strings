@@ -97,7 +97,6 @@
 "group.sorbitol.ex" = "Sorbitol, E420";
 
 "home.free" = "Pozostało bezpłatnych sprawdzeń: %d";
-"home.last.all" = "Wszystkie produkty";
 "home.mode.dish" = "Zapytaj o danie";
 "home.mode.menu" = "Karta dań";
 "home.recheck.sub" = "Sprawdzono je ponad trzy miesiące temu. Receptury się zmieniają.";
@@ -394,7 +393,7 @@
 "bon.hits.many" = "Trafienia: %d";
 "bon.read.done" = "Odczytane składniki: %d";
 "bon.list.head" = "Składniki";
-"bon.list.searched" = "Składniki · szukano: %@";
+"bon.list.searched" = "Składniki · Szukano: %@";
 "bon.legend.filled" = "zawiera";
 "bon.legend.dashed" = "ślad lub możliwe";
 "bon.legend.avoid" = "unikać";
@@ -410,5 +409,17 @@
 "home.for" = "Dla: %@";
 "home.scan.lead" = "Skieruj aparat na listę składników.";
 "home.scan.promise" = "Czytam z tobą każdą linijkę.";
-"home.last.short" = "Ostatnio";
 "card.share" = "Udostępnij";
+"shelf.scan" = "Sprawdź";
+"shelf.recheck.scan" = "Zrób nowe zdjęcie";
+"shelf.recheck.total" = "Łącznie do ponownego sprawdzenia: %d";
+"shelf.recheck.total.one" = "Łącznie 1 produkt do ponownego sprawdzenia";
+"readnote.plain" = "Przeczytane";
+"readnote.now" = "teraz ocenione dla: %@";
+"verdict.none.noguarantee" = "Brak gwarancji.";
+"bon.changed.below" = "Receptura zmieniona – szczegóły niżej";
+"spot.read" = "Odczytane ze zdjęcia";
+"card.lang.all" = "Wszystkie (%d)";
+"plan.preview" = "Przykład · Tak wygląda raport";
+"plan.preview.before" = "Cukier, ";
+"plan.preview.after" = ", sól";

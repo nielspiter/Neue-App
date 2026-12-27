@@ -125,6 +125,9 @@ enum ReceiptFont {
     static let verdictSize: CGFloat = 36
     /// Zeichen vor dem Urteil: Stopp-Achteck rund 38 pt breit (Schrift 32 pt).
     static let verdictSymbolSize: CGFloat = 32
+    /// Lauf 12 (L3): „Kein Treffer“ eine Stufe kleiner als „Nicht für dich“ (30 statt 36 pt), Lupe 26 pt.
+    static let noHitSize: CGFloat = 30
+    static let noHitSymbolSize: CGFloat = 26
     /// Lauf 9 (Verbesserung 1): Laufweite der Mono-Kopfzeilen +0,5.
     static let monoTracking: CGFloat = 0.5
     /// Lauf 9 (Übernahme 2): „4 Treffer“ 15 pt halbfett über den Chips.
@@ -298,35 +301,52 @@ struct VerdictHeader: View {
     @Environment(\.theme) private var theme
     @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = ReceiptFont.verdictSize
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = ReceiptFont.verdictSymbolSize
+    @ScaledMetric(relativeTo: .title) private var noHitSize: CGFloat = ReceiptFont.noHitSize
+    @ScaledMetric(relativeTo: .title) private var noHitSymbolSize: CGFloat = ReceiptFont.noHitSymbolSize
     let verdict: Verdict
     let personName: String?
     /// Prüfzeit für den Vermerk.
     var date = Date()
+    /// Lauf 12 (Y8): für wen gelesen wurde (gespeicherte Prüfung); nil = die gewählte Person.
+    var readFor: ReadFor? = nil
+    /// Lauf 12 (L2): Der Bericht setzt den Vermerk selbst unter den Querverweis (der rote Treffer einer anderen
+    /// Person steht direkt unter der Überschrift). false = kein Vermerk hier.
+    var includesReadNote = true
 
     var body: some View {
         let tone = VerdictTone.of(verdict)
+        let noHit = verdict.level == .nothingFound
         VStack(alignment: .leading, spacing: 2) {
             if let kicker = VerdictHeader.kicker(for: verdict) {
                 Text(kicker)
                     .font(theme.font(.subheadline, weight: .semibold))
                     .foregroundStyle(Palette.blueGrey)
             }
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: noHit ? 10 : 12) {
                 if let symbol = VerdictHeader.symbol(for: verdict) {
                     Image(systemName: symbol)
-                        .font(.system(size: symbolSize, weight: .bold))
+                        .font(.system(size: noHit ? noHitSymbolSize : symbolSize, weight: .bold))
                         .foregroundStyle(tone.symbolColor)
                         .accessibilityHidden(true)
                 }
+                // Lauf 12 (L3): „Kein Treffer“ eine Stufe kleiner und fett statt schwarz-fett (30 statt 36 pt).
                 Text(VerdictHeader.title(verdict, personName: personName, theme: theme))
-                    .font(.system(size: verdictSize, weight: .heavy))
-                    .kerning(-1)
+                    .font(.system(size: noHit ? noHitSize : verdictSize, weight: VerdictHeader.titleWeight(verdict)))
+                    .kerning(noHit ? -0.6 : -1)
                     .foregroundStyle(tone.headline)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
-            if VerdictHeader.showsReadNote(verdict) {
-                ReadNote(personName: personName, date: date)
+            // Lauf 12 (L3): „Keine Garantie.“ direkt darunter, gleich groß und gleich fett wie die Überschrift.
+            if let line = VerdictHeader.guaranteeLine(for: verdict) {
+                Text(line)
+                    .font(.system(size: noHitSize, weight: VerdictHeader.titleWeight(verdict)))
+                    .kerning(-0.6)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if includesReadNote && VerdictHeader.showsReadNote(verdict) {
+                ReadNote(personName: personName, date: date, readFor: readFor)
                     .padding(.top, 6)
             }
         }
@@ -336,6 +356,16 @@ struct VerdictHeader: View {
 
     /// Lauf 11 (H1): der Vermerk steht nur bei „Kein Treffer“ (bei Treffern sagt das Urteil genug).
     static func showsReadNote(_ verdict: Verdict) -> Bool { verdict.level == .nothingFound }
+
+    /// Lauf 12 (L3): Schriftstärke der Überschrift: „Kein Treffer“ fett, alle anderen schwarz-fett.
+    static func titleWeight(_ verdict: Verdict) -> Font.Weight {
+        verdict.level == .nothingFound ? .bold : .heavy
+    }
+
+    /// Lauf 12 (L3): Zeile „Keine Garantie.“ unter „Kein Treffer“; sonst keine.
+    static func guaranteeLine(for verdict: Verdict) -> String? {
+        verdict.level == .nothingFound ? T("verdict.none.noguarantee") : nil
+    }
 
     /// Lauf 10 (V1): kleine Zeile über „Kein Treffer“. Vorher „Durchatmen.“ – ein Wort der Erleichterung vor dem
     /// Garantie-Hinweis. Sicherere Wahl: nie ein Erleichterungs-Wort, sondern sachlich „Nichts gefunden.“; bei
@@ -357,14 +387,38 @@ struct VerdictHeader: View {
         VerdictTone.of(verdict).headline
     }
 
-    /// Zeichen vor dem Urteil; "Kein Treffer" ohne Zeichen (neutral, kein Häkchen, dafür der Stempel).
+    /// Zeichen vor dem Urteil. Lauf 12 (L3): "Kein Treffer" mit Lupe in Schiefer (gesucht, nicht freigegeben; kein
+    /// Häkchen), vorher ohne Zeichen.
     static func symbol(for verdict: Verdict) -> String? {
         switch verdict.level {
-        case .nothingFound: return nil
+        case .nothingFound: return noHitSymbol
         case .contains: return "xmark.octagon.fill"
         case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
         case .unclear: return "questionmark.diamond.fill"
         }
+    }
+
+    /// Lauf 12 (L3): Lupe vor „Kein Treffer“.
+    static let noHitSymbol = "magnifyingglass"
+}
+
+/// Lauf 12 (Y8): Für wen eine gespeicherte Prüfung gelesen wurde. Der Vermerk nennt die damals gewählte Person; ist
+/// jetzt eine andere gewählt, steht zusätzlich „jetzt für Mia bewertet“ daneben.
+struct ReadFor: Equatable {
+    /// „Gelesen für Mia“ / „Gelesen für dich“ / „Gelesen“ (ältere Prüfung ohne gemerkte Person).
+    let label: String
+    /// Gesicht der eigenen Person?
+    let isMe: Bool
+    /// Name der jetzt gewählten Person, wenn sie eine andere ist („dich“ für die eigene); sonst nil.
+    let nowFor: String?
+
+    static func make(storedID: String, storedName: String, active: Person, people: [Person]) -> ReadFor {
+        guard !storedID.isEmpty else { return ReadFor(label: T("readnote.plain"), isMe: active.isMe, nowFor: nil) }
+        let nowFor: String? = storedID == active.id ? nil : (active.isMe ? T("person.you") : active.name)
+        if storedID == Person.meID { return ReadFor(label: T("readnote.me"), isMe: true, nowFor: nowFor) }
+        let name = people.first(where: { $0.id == storedID })?.name ?? storedName
+        guard !name.isEmpty else { return ReadFor(label: T("readnote.plain"), isMe: false, nowFor: nowFor) }
+        return ReadFor(label: T("readnote.for", name), isMe: false, nowFor: nowFor)
     }
 }
 
@@ -405,6 +459,8 @@ struct ReadNote: View {
     @Environment(\.theme) private var theme
     let personName: String?
     let date: Date
+    /// Lauf 12 (Y8): gespeicherte Person einer alten Prüfung (nil = `personName`).
+    var readFor: ReadFor? = nil
 
     /// Neutrales Gesicht für jede Stärke (vorher froh bei leichter Allergie): keine Erleichterung neben „Kein Treffer“.
     static let mood: FaceArt.Mood = .ok
@@ -424,11 +480,21 @@ struct ReadNote: View {
         return who + " · " + day + " · " + time
     }
 
+    /// Lauf 12 (Y8): Vermerk einer gespeicherten Prüfung: „Gelesen für Mia · 27.12. · 08:51“, bei anderer gewählter
+    /// Person dazu „· jetzt für dich bewertet“.
+    static func text(readFor: ReadFor, date: Date) -> String {
+        let day = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits))
+        let time = date.formatted(date: .omitted, time: .shortened)
+        let base = readFor.label + " · " + day + " · " + time
+        guard let now = readFor.nowFor else { return base }
+        return base + " · " + T("readnote.now", now)
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: ReadNote.corner, style: .continuous)
         HStack(spacing: 6) {
-            FaceView(isMe: personName == nil, mood: ReadNote.mood, size: ReadNote.faceSize)
-            Text(ReadNote.text(personName: personName, date: date))
+            FaceView(isMe: readFor?.isMe ?? (personName == nil), mood: ReadNote.mood, size: ReadNote.faceSize)
+            Text(readFor.map { ReadNote.text(readFor: $0, date: date) } ?? ReadNote.text(personName: personName, date: date))
                 .font(theme.font(.footnote, weight: .semibold))
                 .foregroundStyle(ReadNote.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -492,30 +558,50 @@ struct HitChip: View {
             }
             // Lauf 10 (V5): ein Text, der umbrechen darf (vorher zwei Texte mit lineLimit 1: bei großer Schrift wurde
             // das Ergebnis „steht drin“/„Spur“ abgeschnitten).
-            (Text(hit.title).font(.system(size: textSize, weight: style.weight))
+            // Lauf 12 (L9): kurzer Name („Nüsse“) und kurzes Ergebnis („Spur“), damit zwei Chips nebeneinander passen
+            // (vorher vier Zeilen untereinander, die Zutatenliste rutschte unter den Knopf). Die Stärke zeigt die Farbe.
+            (Text(HitChip.title(hit)).font(.system(size: textSize, weight: style.weight))
                 + Text(verbatim: " ")
-                + Text(CheckReport.statusWord(hit.status, tracesMatter: tracesMatter)).font(.system(size: textSize)))
+                + Text(HitChip.statusWord(hit.status)).font(.system(size: textSize)))
                 .lineLimit(HitChip.lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
         }
         .foregroundStyle(style.text)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, HitChip.horizontalPadding)
         .padding(.vertical, HitChip.verticalPadding)
         .frame(minHeight: HitChip.height)
         .background(shape.fill(style.fill))
-        .overlay(alignment: .bottom) {
-            if !style.dashed {
-                Rectangle().fill(style.line).frame(height: HitChip.underline)
-            }
-        }
         .clipShape(shape)
         .overlay {
+            // Lauf 12 (L9): keine Unterstreichung am Chip mehr (wirkte wie ein Fehler); „enthalten“ hat Fläche, Achteck
+            // und eine durchgezogene Kante, „Spur“ nur eine gestrichelte – „enthalten“ bleibt lauter.
             if style.dashed {
                 shape.strokeBorder(style.line, style: StrokeStyle(lineWidth: HitChip.dashWidth, dash: HitChip.dash))
+            } else {
+                shape.strokeBorder(style.line, lineWidth: HitChip.solidBorder)
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(hit.title + ", " + CheckReport.statusWord(hit.status, tracesMatter: tracesMatter))
+    }
+
+    /// Lauf 12 (L9): Unterstreichung nur noch im Fließtext, nicht am Chip.
+    static let underlinesChip = false
+    /// Lauf 12 (L9): durchgezogene Kante bei „enthalten“ (statt der Unterstreichung).
+    static let solidBorder: CGFloat = 1.5
+    /// Lauf 12 (L9): Innenabstand links/rechts (vorher 10).
+    static let horizontalPadding: CGFloat = 9
+
+    /// Lauf 12 (L9): kurzer Name im Chip („Nüsse“ statt „Schalenfrüchte (Nüsse)“), eigene Einträge wie eingetragen.
+    static func title(_ hit: Hit) -> String {
+        hit.allergen?.shortTitle ?? hit.title
+    }
+
+    /// Lauf 12 (L9): kurzes Ergebnis im Chip: „enthalten“, „Spur“, „möglich“ (ohne „· schwer“; die Farbe zeigt die
+    /// Stärke, die Zeilen im Beleg und VoiceOver sagen sie weiter ausdrücklich).
+    static func statusWord(_ status: FindingStatus) -> String {
+        CheckReport.statusWord(status, tracesMatter: false)
     }
 }
 

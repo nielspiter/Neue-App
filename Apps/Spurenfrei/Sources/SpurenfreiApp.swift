@@ -10,6 +10,8 @@ struct SpurenfreiApp: App {
     init() {
         let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        // Lauf 12 (Y1): Antippen der Erinnerung öffnet „Produkte“ (vor der ersten Mitteilung einhängen).
+        ReminderTapRouter.install()
     }
 
     var body: some Scene {

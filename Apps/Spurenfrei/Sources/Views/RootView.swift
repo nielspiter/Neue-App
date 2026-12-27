@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Combine
 import PhotoCore
 
 struct RootView: View {
@@ -17,10 +18,11 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "checkmark.shield") {
-                    ShieldView(onScan: { scan($0) }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" },
-                               onShowCard: { tab = "card" })
+                    // Lauf 12 (Aufräumen): `onShowShelf` entfällt (war ungenutzt); den Weg zu „Produkte“ öffnet jetzt
+                    // das Antippen der Erinnerung (`ReminderTapRouter`).
+                    ShieldView(onScan: { scan($0) }, onShowProfile: { tab = "profile" }, onShowCard: { tab = "card" })
                 },
-                ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.stack.3d.up") {
+                ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: RootView.shelfSymbol) {
                     ShelfView(onScan: { scan(.label) })
                 },
                 ShellTab(id: "card", title: T("tab.card"), systemImage: "person.text.rectangle") {
@@ -63,7 +65,15 @@ struct RootView: View {
         // Erlaubnis für Mitteilungen schon beim Start und bei jeder Rückkehr abgleichen, nicht erst im Profil (G7).
         .task { await syncReminder() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await syncReminder() } }
+            if phase == .active {
+                Task { await syncReminder() }
+                openShelfIfReminderTapped()
+            }
+        }
+        // Lauf 12 (Y1): Erinnerung angetippt → „Produkte“ (auch beim Kaltstart über den gemerkten Wunsch).
+        .onAppear { openShelfIfReminderTapped() }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderTapRouter.openShelf)) { _ in
+            openShelfIfReminderTapped()
         }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -81,6 +91,18 @@ struct RootView: View {
         scanMode = mode
         showScan = true
     }
+
+    /// Lauf 12 (Y1): gemerkten Wunsch abholen; eine offene Kamera bleibt offen (dort wird gerade geprüft).
+    private func openShelfIfReminderTapped() {
+        guard ReminderTapRouter.consumePending() else { return }
+        if !showScan { tab = ReminderTapRouter.targetTab }
+    }
+
+    /// Lauf 12 (L8, App-Teil): flacher Stapel wie die anderen Umriss-Symbole der Leiste (vorher das höhere
+    /// „square.stack.3d.up“, das tiefer und größer wirkte als Schild, Karte und Profil).
+    static let shelfSymbol = "rectangle.stack"
+    /// Alle Symbole der Menüleiste in Reihenfolge (getestet).
+    static let tabSymbols: [String] = ["checkmark.shield", shelfSymbol, "person.text.rectangle", "person.crop.circle"]
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab shelf`).
@@ -151,6 +173,8 @@ enum ScreenshotSupport {
             }
             let check = Check(analysis: analysis, photo: samplePhoto(sample.0))
             check.isFavorite = sample.0 == "Hafer-Kekse"
+            // Lauf 12 (Y8): Beispielprüfungen gelten als für „Ich“ gelesen.
+            check.readForID = Person.meID
             check.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             context.insert(check)
         }

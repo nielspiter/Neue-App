@@ -42,7 +42,7 @@ struct ShelfView: View {
                 if checks.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         pageTitle.padding(.horizontal, ShelfView.titleEdge)
-                        EmptyStateView(systemImage: "square.stack.3d.up", title: T("shelf.empty.title"),
+                        EmptyStateView(systemImage: RootView.shelfSymbol, title: T("shelf.empty.title"),
                                        message: T("shelf.empty.body"), actionTitle: T("scan.button"), action: onScan)
                     }
                 } else {
@@ -62,35 +62,61 @@ struct ShelfView: View {
     enum HeaderPart: String, CaseIterable { case title, search, people }
     static let headerOrder: [HeaderPart] = [.title, .search, .people]
 
-    /// Werkzeuge rechts neben dem Titel (vorher in der Systemleiste): Filter, Merkliste, Export.
+    /// Werkzeuge rechts neben dem Titel (vorher in der Systemleiste).
     /// D21 (Lauf 4): Filter als Menü statt als eigene Zeile über der Liste.
+    /// Lauf 12 (L14): statt drei Symbolen (Filter, Stern, Teilen) ein Menü mit Filter, Merkliste und Export.
+    /// Lauf 12 (Y1): daneben die Kamera („Neu prüfen“) – die volle Liste hatte keinen Weg zur Kamera.
+    enum Tool: String, CaseIterable { case scan, menu }
+    static let toolOrder: [Tool] = [.scan, .menu]
+    /// Was im Menü steht (getestet).
+    enum MenuPart: String, CaseIterable { case filter, saved, export }
+    static let menuParts: [MenuPart] = [.filter, .saved, .export]
+
     @ViewBuilder
     private var tools: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                Label(T("shelf.scan"), systemImage: ShelfView.scanSymbol)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.onAccent)
+                    .lineLimit(1)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 36)
+                    .background(Capsule().fill(theme.accent))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
             Menu {
                 Picker(T("shelf.filter"), selection: $filter) {
                     ForEach(ShelfFilter.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
+                Toggle(isOn: $savedOnly) {
+                    Label(T("shelf.filter.saved"), systemImage: "star")
+                }
+                ShareLink(item: exportText) {
+                    Label(T("shelf.export"), systemImage: "square.and.arrow.up")
+                }
             } label: {
-                toolIcon(ShelfView.filterSymbol(filter))
+                toolIcon(ShelfView.menuSymbol(filter: filter, savedOnly: savedOnly))
             }
             .accessibilityLabel(T("shelf.filter"))
-            .accessibilityValue(filter.title)
-            Button {
-                Haptics.tick()
-                savedOnly.toggle()
-            } label: {
-                toolIcon(savedOnly ? "star.fill" : "star")
-            }
-            .accessibilityLabel(T("shelf.filter.saved"))
-            .accessibilityAddTraits(savedOnly ? .isSelected : [])
-            ShareLink(item: exportText) {
-                toolIcon("square.and.arrow.up")
-            }
-            .accessibilityLabel(T("shelf.export"))
+            .accessibilityValue(savedOnly ? filter.title + ", " + T("shelf.filter.saved") : filter.title)
         }
         .tint(theme.accent)
+    }
+
+    /// Lauf 12 (Y1): Zeichen des Kamera-Knopfs in der Kopfzeile.
+    static let scanSymbol = "camera"
+
+    /// Lauf 12 (L14): Menü-Symbol, gefüllt, solange ein Filter oder die Merkliste gilt.
+    static func menuSymbol(filter: ShelfFilter, savedOnly: Bool) -> String {
+        savedOnly ? filterSymbol(.avoid) : filterSymbol(filter)
     }
 
     /// Werkzeug-Symbol mit 44-pt-Tippfläche.
@@ -165,20 +191,28 @@ struct ShelfView: View {
                 // Lauf 11 (H5): „Produkt erneut prüfen“ steht hier statt auf dem Start; die betroffenen Zeilen tragen
                 // zusätzlich „Erneut prüfen, älter als drei Monate“. „Zuletzt“ ist die oberste Zeile der Liste.
                 let due = ShelfInsights.dueForRecheck(checks)
-                if !due.isEmpty { recheckBanner(count: due.count) }
-                if shown.isEmpty {
+                let visible = shown
+                let dueIDs = Set(due.map { ObjectIdentifier($0) })
+                // Lauf 12 (Y7): Zahl passend zur Ansicht (Suche, Filter, Merkliste) oder ausdrücklich „insgesamt“.
+                let banner = ShelfView.bannerCount(due: due.count,
+                                                   dueShown: visible.filter { dueIDs.contains(ObjectIdentifier($0.latest)) }.count,
+                                                   filtered: isFiltered)
+                if let banner { recheckBanner(banner) }
+                if visible.isEmpty {
                     Text(savedOnly ? T("shelf.noSaved") : T("shelf.noMatch"))
                         .font(theme.font(.subheadline))
                         .foregroundStyle(Color.readableSecondary)
                         .padding(.vertical, 20)
                 }
                 let allGroups = ShelfGroup.make(checks)
-                ForEach(shown) { group in
-                    NavigationLink { CheckDetailView(check: group.latest) } label: {
+                ForEach(visible) { group in
+                    NavigationLink { CheckDetailView(check: group.latest, onScan: onScan) } label: {
                         // Lauf 7 (D52): Vorschaubild 56 statt 44 pt (war unscharf) mit Urteils-Abzeichen.
+                        // Lauf 12 (Y6): „Erneut prüfen“ nur, wenn die Zeile wirklich erinnert wird.
                         CheckRow(check: group.latest, profile: profile, thumbSize: ShelfView.thumbSize,
                                  timesChecked: group.count,
-                                 variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true)
+                                 variantNote: ShelfGroup.variantNote(group, among: allGroups), showsBadge: true,
+                                 due: dueIDs.contains(ObjectIdentifier(group.latest)))
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -200,36 +234,70 @@ struct ShelfView: View {
         }
     }
 
+    /// Gilt gerade eine Suche, ein Filter oder die Merkliste?
+    private var isFiltered: Bool {
+        savedOnly || filter != .all || !Matching.key(search).isEmpty
+    }
+
+    /// Lauf 12 (Y7): Zahl im Hinweisfeld. Ohne Suche/Filter alle fälligen Produkte; mit Suche/Filter die fälligen
+    /// in der Ansicht; ist dort keines, aber anderswo, die Gesamtzahl mit „insgesamt“. `nil` = kein Hinweisfeld.
+    static func bannerCount(due: Int, dueShown: Int, filtered: Bool) -> (count: Int, overall: Bool)? {
+        guard due > 0 else { return nil }
+        guard filtered else { return (due, false) }
+        if dueShown > 0 { return (dueShown, false) }
+        return (due, true)
+    }
+
     /// Lauf 11 (H5): Hinweis auf alte Prüfungen über der Liste (vorher eine Zeile auf dem Start). Tinte, kein Rot:
     /// Rot heißt in der Liste nur „Produkt mit Treffer“ (D32).
-    private func recheckBanner(count: Int) -> some View {
+    /// Lauf 12 (Y1): Das ganze Feld ist ein Knopf und trägt sichtbar „Jetzt neu fotografieren“ (öffnet die Kamera für
+    /// eine Zutatenliste); vorher war es nicht antippbar.
+    private func recheckBanner(_ banner: (count: Int, overall: Bool)) -> some View {
         let shape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: ShieldView.recheckSymbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(ShieldView.recheckSymbolColor)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ShelfView.recheckTitle(count: count))
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                Text(ShieldView.recheckDetail(count: count))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(Palette.secondaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
+        return Button {
+            Haptics.tap()
+            onScan()
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: ShieldView.recheckSymbol)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(ShieldView.recheckSymbolColor)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ShelfView.recheckTitle(count: banner.count, overall: banner.overall))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                    Text(ShieldView.recheckDetail(count: banner.count))
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(Palette.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Label(T("shelf.recheck.scan"), systemImage: ShelfView.scanSymbol)
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                        .padding(.top, 6)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(12)
+            .background(Palette.paper, in: shape)
+            .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+            .contentShape(shape)
         }
-        .padding(12)
-        .background(Palette.paper, in: shape)
-        .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
         .padding(.bottom, ShelfView.chipSpacing)
     }
 
     /// „1 Produkt erneut prüfen“ / „3 Produkte erneut prüfen“.
     static func recheckTitle(count: Int) -> String {
         count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", count)
+    }
+
+    /// Lauf 12 (Y7): mit „insgesamt“, wenn die Zahl nicht zur Ansicht gehört.
+    static func recheckTitle(count: Int, overall: Bool) -> String {
+        guard overall else { return recheckTitle(count: count) }
+        return count == 1 ? T("shelf.recheck.total.one") : T("shelf.recheck.total", count)
     }
 
     /// Abstand unter den Personen-Chips (D21).
@@ -297,8 +365,9 @@ struct ShelfGroup: Identifiable {
             if grouped {
                 let product = check.productKey
                 let ingredients = ingredientKeys(check)
+                let branded = check.hasBrand
                 var known = variants[product] ?? []
-                if let index = known.firstIndex(where: { sameRecipe($0.ingredients, ingredients) }) {
+                if let index = known.firstIndex(where: { sameRecipe($0.ingredients, ingredients, branded: branded) }) {
                     key = known[index].key
                     if !ingredients.isEmpty { known[index].ingredients = ingredients }
                 } else {
@@ -368,6 +437,20 @@ struct ShelfGroup: Identifiable {
         let all = a.union(b).count
         return Double(shared) * 2 >= Double(all)
     }
+
+    /// Lauf 12 (Y5): Ohne gelesene Marke ist „gleicher Name“ zu wenig (zwei Hersteller nennen ihr Müsli gleich).
+    /// Dann nur dieselbe Zeile, wenn beide Listen gelesen sind und mindestens 80 % aller Zutaten übereinstimmen.
+    /// Mit Marke gilt die Hälfte wie bisher (`sameRecipe(_:_:)`).
+    static func sameRecipe(_ a: Set<String>, _ b: Set<String>, branded: Bool) -> Bool {
+        if branded { return sameRecipe(a, b) }
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        let shared = a.intersection(b).count
+        let all = a.union(b).count
+        return Double(shared) >= unbrandedShare * Double(all)
+    }
+
+    /// Lauf 12 (Y5): Anteil gleicher Zutaten ohne Marke.
+    static let unbrandedShare: Double = 0.8
 }
 
 /// Eine gespeicherte Prüfung, neu bewertet mit dem aktuellen Profil.
@@ -382,6 +465,8 @@ struct CheckDetailView: View {
     private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
     private var person: Person { Household.active(people, id: activeID) }
     let check: Check
+    /// Lauf 12 (Y1): Kamera für eine neue Prüfung (nil = kein Knopf).
+    var onScan: (() -> Void)? = nil
 
     @State private var confirmDelete = false
     @State private var correcting = false
@@ -404,13 +489,25 @@ struct CheckDetailView: View {
                         date: check.date,
                         // Lauf 9: Querverweis auf die anderen Personen wie direkt nach dem Foto.
                         others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: analysis, theme: theme) },
-                        onSwitchPerson: { id in activeID = id }
+                        onSwitchPerson: { id in activeID = id },
+                        // Lauf 12 (Y8): der Vermerk nennt die damals gewählte Person, nicht die jetzt gewählte.
+                        readFor: ReadFor.make(storedID: check.readForID, storedName: check.readForName,
+                                              active: person, people: people)
                     )
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
-                        Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
-                            .font(.footnote.weight(.semibold))
-                            // Bei schwerer Allergie rot: eine alte Prüfung ist dann keine ruhige Nebensache (D6).
-                            .foregroundStyle(person.profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
+                                .font(.footnote.weight(.semibold))
+                                // Bei schwerer Allergie rot: eine alte Prüfung ist dann keine ruhige Nebensache (D6).
+                                .foregroundStyle(person.profile.severity.tracesMatter ? Palette.redInk : Palette.amberInk)
+                            // Lauf 12 (Y1): von der alten Prüfung direkt zur Kamera.
+                            if let onScan {
+                                Button(action: onScan) {
+                                    Label(T("shelf.recheck.scan"), systemImage: ShelfView.scanSymbol)
+                                }
+                                .buttonStyle(.primary)
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, AppLayout.edge)

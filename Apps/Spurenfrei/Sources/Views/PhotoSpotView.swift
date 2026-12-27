@@ -4,28 +4,104 @@ import PhotoCore
 
 /// Sucht ein Wort im Foto mit der Texterkennung des iPhones (läuft auf dem Gerät, nichts wird gesendet).
 enum PhotoSpot {
+    /// Lauf 12 (L10): Fundstelle mit dem gelesenen Text der Zeile(n), der unter dem Ausschnitt steht.
+    struct Match: Equatable {
+        /// Rechteck als Anteil des Bildes (0 bis 1, oben links = 0,0).
+        let rect: CGRect
+        /// Text der Zeile(n), wie die Texterkennung sie gelesen hat.
+        let text: String
+        /// Lage des gesuchten Worts in der Zeile (nil = unbekannt, z. B. Wortgruppe über zwei Zeilen).
+        var word: CGRect? = nil
+    }
+
     /// Rechteck der Zeile, in der das Wort steht, als Anteil des Bildes (0 bis 1, oben links = 0,0). `nil` = nicht gefunden.
     static func locate(_ term: String, in image: UIImage) async -> CGRect? {
-        let wanted = Matching.key(term)
-        guard !wanted.isEmpty else { return nil }
+        await find(term, in: image)?.rect
+    }
+
+    /// Lauf 12 (Y4, L10): sucht auch Wortgruppen über einen Zeilenumbruch („frutta a“ / „guscio“) und gibt den
+    /// gelesenen Text mit.
+    static func find(_ term: String, in image: UIImage) async -> Match? {
+        guard !Matching.key(term).isEmpty else { return nil }
         let upright = normalized(image)
         guard let cgImage = upright.cgImage else { return nil }
-        return await Task.detached(priority: .userInitiated) { () -> CGRect? in
+        return await Task.detached(priority: .userInitiated) { () -> Match? in
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = false
             let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
             do { try handler.perform([request]) } catch { return nil }
-            let observations = request.results ?? []
-            for observation in observations {
-                guard let text = observation.topCandidates(1).first?.string else { continue }
-                if Matching.key(text).contains(wanted) {
-                    let box = observation.boundingBox
-                    return CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+            var lines: [String] = []
+            var boxes: [CGRect] = []
+            var candidates: [VNRecognizedText] = []
+            for observation in request.results ?? [] {
+                guard let candidate = observation.topCandidates(1).first else { continue }
+                let box = observation.boundingBox
+                lines.append(candidate.string)
+                candidates.append(candidate)
+                boxes.append(PhotoSpot.flipped(box))
+            }
+            guard let range = PhotoSpot.match(term, in: lines) else { return nil }
+            var rect = boxes[range.lowerBound]
+            for index in range { rect = rect.union(boxes[index]) }
+            // Lauf 12 (L10): Lage des Worts selbst in der Zeile, damit der Ausschnitt 2- bis 3-fach vergrößert.
+            var word: CGRect?
+            if range.count == 1 {
+                let candidate = candidates[range.lowerBound]
+                if let found = candidate.string.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]),
+                   let box = try? candidate.boundingBox(for: found) {
+                    word = PhotoSpot.flipped(box.boundingBox)
                 }
             }
-            return nil
+            return Match(rect: rect, text: range.map { lines[$0] }.joined(separator: " "), word: word)
         }.value
+    }
+
+    /// Vision zählt von unten links, die Anzeige von oben links.
+    static func flipped(_ box: CGRect) -> CGRect {
+        CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height)
+    }
+
+    /// Lauf 12 (L10): Ausschnitt (Anteil des Bildes) um die Fundstelle: so breit, dass er `factor`-fach vergrößert
+    /// erscheint (mindestens das Wort mit etwas Rand), mittig auf dem Wort, oben/unten die Zeile mit wenig Rand.
+    /// Ohne Wortlage die ganze Zeile.
+    static func zoomRect(line: CGRect, word: CGRect?, factor: CGFloat = zoomFactor) -> CGRect {
+        let margin = line.height * cropLineMargin
+        let top = max(0, line.minY - margin)
+        let bottom = min(1, line.maxY + margin)
+        guard let word else {
+            let side = line.width * cropSideMargin
+            let left = max(0, line.minX - side), right = min(1, line.maxX + side)
+            return CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        }
+        let width = min(1, max(1 / factor, word.width * 1.4))
+        let left = min(max(0, word.midX - width / 2), 1 - width)
+        return CGRect(x: left, y: top, width: width, height: bottom - top)
+    }
+
+    /// Lauf 12 (L10): Vergrößerung des Ausschnitts gegenüber dem ganzen Foto.
+    static let zoomFactor: CGFloat = 2.5
+    /// Lauf 12 (L10): Rand um die Zeile: links/rechts (Anteil der Zeilenbreite, ohne Wortlage) und oben/unten
+    /// (Anteil der Zeilenhöhe), damit Nachbarzeilen nicht halb hineinragen (vorher 4 % der Bildbreite, 60 % der Höhe).
+    static let cropSideMargin: CGFloat = 0.06
+    static let cropLineMargin: CGFloat = 0.25
+
+    /// Lauf 12 (Y4): Welche Zeilen enthalten den Suchbegriff? Zuerst eine Zeile allein, dann zwei aufeinander folgende
+    /// Zeilen zusammen (Wortgruppe über den Umbruch), zuletzt das längste Wort der Gruppe (ab 4 Buchstaben) allein.
+    static func match(_ term: String, in lines: [String]) -> ClosedRange<Int>? {
+        let wanted = Matching.key(term)
+        guard !wanted.isEmpty else { return nil }
+        let keys = lines.map { Matching.key($0) }
+        if let index = keys.firstIndex(where: { $0.contains(wanted) }) { return index...index }
+        if keys.count > 1 {
+            for index in 0..<(keys.count - 1) where (keys[index] + " " + keys[index + 1]).contains(wanted) {
+                return index...(index + 1)
+            }
+        }
+        let words = wanted.split(separator: " ").map(String.init)
+        guard words.count > 1, let longest = words.max(by: { $0.count < $1.count }), longest.count >= 4 else { return nil }
+        if let index = keys.firstIndex(where: { $0.contains(longest) }) { return index...index }
+        return nil
     }
 
     /// Foto aufrecht zeichnen, damit die Koordinaten der Texterkennung zum gezeigten Bild passen.
@@ -46,14 +122,59 @@ struct PhotoSpotView: View {
     let image: UIImage
     let term: String
 
-    @State private var spot: CGRect?
+    @State private var match: PhotoSpot.Match?
     @State private var searching = true
+    /// Lauf 12 (L10): Pinch-Zoom auf dem ganzen Foto (1- bis 4-fach).
+    @State private var zoom: CGFloat = 1
+    @GestureState private var pinch: CGFloat = 1
+
+    private var spot: CGRect? { match?.rect }
+
+    /// Lauf 12 (L10): Reihenfolge von oben: vergrößerte Fundstelle, gelesene Zeile als Text, Hinweis, ganzes Foto.
+    enum Part: String, CaseIterable { case zoom, readLine, status, photo }
+    static let order: [Part] = [.zoom, .readLine, .status, .photo]
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     let upright = PhotoSpot.normalized(image)
+                    // Lauf 12 (L10): die Fundstelle zuerst und 2- bis 3-fach vergrößert, randlos mit sauberem Rahmen
+                    // (vorher klein unter dem Foto, mit 8 pt grauer Fläche und halben Nachbarzeilen).
+                    if let spot, let zoomed = PhotoSpotView.crop(upright, to: PhotoSpot.zoomRect(line: spot, word: match?.word)) {
+                        Image(uiImage: zoomed)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Palette.red, lineWidth: PhotoSpotView.zoomBorder))
+                            .accessibilityHidden(true)
+                    }
+                    if let text = match?.text, !text.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("spot.read"))
+                                .font(theme.font(.caption, weight: .semibold))
+                                .foregroundStyle(Palette.secondaryInk)
+                            Text(text)
+                                .font(theme.font(.body))
+                                .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .textSelection(.enabled)
+                        }
+                    }
+                    Group {
+                        if searching {
+                            Label(T("spot.searching"), systemImage: "text.magnifyingglass")
+                        } else if spot != nil {
+                            Label(T("spot.found", term), systemImage: "viewfinder")
+                        } else {
+                            Label(T("spot.notfound", term), systemImage: "eye")
+                        }
+                    }
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(Color.readableSecondary)
                     Image(uiImage: upright)
                         .resizable()
                         .scaledToFit()
@@ -73,30 +194,17 @@ struct PhotoSpotView: View {
                                 }
                             }
                         }
+                        // Lauf 12 (L10): mit zwei Fingern vergrößern (zur Fundstelle hin).
+                        .scaleEffect(PhotoSpotView.clampedZoom(zoom * pinch),
+                                     anchor: spot.map { UnitPoint(x: $0.midX, y: $0.midY) } ?? .center)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .gesture(
+                            MagnifyGesture()
+                                .updating($pinch) { value, state, _ in state = value.magnification }
+                                .onEnded { value in zoom = PhotoSpotView.clampedZoom(zoom * value.magnification) }
+                        )
+                        .onTapGesture(count: 2) { zoom = zoom > 1 ? 1 : PhotoSpotView.doubleTapZoom }
                         .accessibilityLabel(T("spot.photo.a11y", term))
-                    // Lauf 9 (F13): die gefundene Zeile vergrößert darunter.
-                    if let spot, let zoom = PhotoSpotView.crop(upright, to: spot) {
-                        Image(uiImage: zoom)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity)
-                            .padding(8)
-                            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.red, lineWidth: 2))
-                            .accessibilityHidden(true)
-                    }
-                    Group {
-                        if searching {
-                            Label(T("spot.searching"), systemImage: "text.magnifyingglass")
-                        } else if spot != nil {
-                            Label(T("spot.found", term), systemImage: "viewfinder")
-                        } else {
-                            Label(T("spot.notfound", term), systemImage: "eye")
-                        }
-                    }
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(Color.readableSecondary)
                 }
                 .padding(20)
             }
@@ -113,10 +221,17 @@ struct PhotoSpotView: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .task {
-            spot = await PhotoSpot.locate(term, in: image)
+            match = await PhotoSpot.find(term, in: image)
             searching = false
         }
     }
+
+    /// Lauf 12 (L10): Zoom des ganzen Fotos zwischen 1- und 4-fach; Doppeltippen 2,5-fach.
+    static func clampedZoom(_ value: CGFloat) -> CGFloat { min(max(value, 1), maxZoom) }
+    static let maxZoom: CGFloat = 4
+    static let doubleTapZoom: CGFloat = 2.5
+    /// Lauf 12 (L10): Rahmen des Ausschnitts.
+    static let zoomBorder: CGFloat = 2
 
     /// Lauf 9 (F13): 4 pt Innenabstand um die gefundene Zeile.
     static let framePadding: CGFloat = 4
@@ -136,12 +251,13 @@ struct PhotoSpotView: View {
         return path
     }
 
-    /// Ausschnitt des Fotos um die Zeile (etwas Rand), für die Vergrößerung.
-    static func crop(_ image: UIImage, to spot: CGRect) -> UIImage? {
+    /// Ausschnitt des Fotos für die Vergrößerung. Lauf 12 (L10): `region` ist schon der fertige Ausschnitt
+    /// (`PhotoSpot.zoomRect`, Anteil des Bildes); vorher kamen hier pauschal 4 % Bildbreite und 60 % Zeilenhöhe dazu.
+    static func crop(_ image: UIImage, to region: CGRect) -> UIImage? {
         guard let cgImage = image.cgImage else { return nil }
         let width = CGFloat(cgImage.width), height = CGFloat(cgImage.height)
-        let rect = CGRect(x: spot.minX * width, y: spot.minY * height, width: spot.width * width, height: spot.height * height)
-            .insetBy(dx: -0.04 * width, dy: -spot.height * height * 0.6)
+        let rect = CGRect(x: region.minX * width, y: region.minY * height, width: region.width * width,
+                          height: region.height * height)
             .intersection(CGRect(x: 0, y: 0, width: width, height: height))
         guard !rect.isNull, rect.width > 1, rect.height > 1, let cropped = cgImage.cropping(to: rect.integral) else { return nil }
         return UIImage(cgImage: cropped, scale: image.scale, orientation: .up)

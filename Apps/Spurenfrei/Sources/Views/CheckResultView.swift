@@ -109,6 +109,12 @@ struct CheckResultView: View {
             }
         }
         .onAppear(perform: save)
+        // Lauf 12 (Y8): gespeichert wird, für wen zuletzt gelesen wurde (der Vermerk im Verlauf nennt diese Person).
+        .onChange(of: activeID) { _, _ in
+            guard let check else { return }
+            check.noteReadFor(person)
+            try? context.save()
+        }
         .sheet(isPresented: $correcting) {
             CorrectionView(photo: images.first, analysis: current) { new in
                 corrected = new
@@ -203,6 +209,7 @@ struct CheckResultView: View {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).
         guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
         let new = Check(analysis: analysis, photo: images.first.flatMap { CheckPhoto.storedJPEG($0) })
+        new.noteReadFor(person)
         context.insert(new)
         try? context.save()
         check = new

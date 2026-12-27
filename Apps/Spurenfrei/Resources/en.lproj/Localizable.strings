@@ -97,7 +97,6 @@
 "group.sorbitol.ex" = "Sorbitol, E420";
 
 "home.free" = "%d free checks left";
-"home.last.all" = "All products";
 "home.mode.dish" = "Ask about a dish";
 "home.mode.menu" = "Menu";
 "home.recheck.sub" = "You checked them over three months ago. Recipes change.";
@@ -394,7 +393,7 @@
 "bon.hits.many" = "%d matches";
 "bon.read.done" = "%d ingredients read";
 "bon.list.head" = "Ingredients";
-"bon.list.searched" = "Ingredients · searched for %@";
+"bon.list.searched" = "Ingredients · Searched: %@";
 "bon.legend.filled" = "listed";
 "bon.legend.dashed" = "trace or possible";
 "bon.legend.avoid" = "avoid";
@@ -410,5 +409,17 @@
 "home.for" = "For: %@";
 "home.scan.lead" = "Hold the ingredient list in view.";
 "home.scan.promise" = "I’ll read every line with you.";
-"home.last.short" = "Last";
 "card.share" = "Share";
+"shelf.scan" = "Check new";
+"shelf.recheck.scan" = "Take a new photo now";
+"shelf.recheck.total" = "%d products to recheck in total";
+"shelf.recheck.total.one" = "1 product to recheck in total";
+"readnote.plain" = "Read";
+"readnote.now" = "now rated for %@";
+"verdict.none.noguarantee" = "No guarantee.";
+"bon.changed.below" = "Recipe changed – details below";
+"spot.read" = "Read in the photo";
+"card.lang.all" = "All %d";
+"plan.preview" = "Example · This is what a report looks like";
+"plan.preview.before" = "Sugar, ";
+"plan.preview.after" = ", salt";

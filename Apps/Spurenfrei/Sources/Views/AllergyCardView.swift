@@ -264,6 +264,51 @@ struct CardLanguagePicker: View {
     var inset: CGFloat = 0
 
     var body: some View {
+        // Lauf 12 (L6): rechts fest ein Knopf „Alle 10“ mit der ganzen Liste. Die Reihe davor blendet sichtbar aus
+        // (vorher wirkte „Español“ am Rand hart abgeschnitten, und dass es zehn Sprachen gibt, war nicht zu sehen).
+        HStack(spacing: 6) {
+            chips
+            allMenu
+                .padding(.trailing, inset)
+        }
+    }
+
+    /// Lauf 12 (L6): Menü mit allen Sprachen (die gewählte mit Haken).
+    private var allMenu: some View {
+        Menu {
+            ForEach(CardLanguage.all) { lang in
+                Button {
+                    Haptics.tick()
+                    code = lang.code
+                } label: {
+                    if lang.code == (CardLanguage.find(code) ?? .english).code {
+                        Label(lang.name, systemImage: "checkmark")
+                    } else {
+                        Text(lang.name)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(CardLanguagePicker.allTitle)
+                Image(systemName: "chevron.down").font(.caption.weight(.bold)).accessibilityHidden(true)
+            }
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(dark ? Color.black : Palette.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(dark ? Color.black.opacity(0.06) : Palette.paper))
+                .overlay(Capsule().strokeBorder(dark ? Color.clear : Palette.dots, lineWidth: 1))
+                .fixedSize()
+        }
+        .accessibilityLabel(CardLanguagePicker.allTitle)
+    }
+
+    /// Lauf 12 (L6): „Alle 10“.
+    static var allTitle: String { T("card.lang.all", CardLanguage.all.count) }
+
+    private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(CardLanguage.all) { lang in
@@ -302,6 +347,8 @@ struct CardLanguagePicker: View {
 
     /// Lauf 11 (H14): 44 pt Ausblendung am Bildschirmrand (vorher 24 pt an der Seitenkante, kaum zu sehen).
     static let fadeWidth: CGFloat = 44
+    /// Lauf 12 (L6): Knopf mit allen Sprachen rechts neben der Reihe.
+    static let showsAllMenu = true
 
     /// Gewählte Sprache: auf der Seite Tinte mit Papier-Schrift, auf dem (immer hellen) Vollbild Schwarz mit Weiß.
     static func selectedFill(dark: Bool) -> Color { dark ? Color.black : Palette.ink }
@@ -379,37 +426,19 @@ struct FullCardView: View {
                 .background(FullCardView.bandColor)
                 .padding(.top, 8)
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let name { Text(name).font(.system(.title, weight: .bold)) }
-                    Text(content.intro).font(.system(.title3, weight: .regular))
-                    // Lauf 5 (Entwurf B): Nummern 01–04 in Monoschrift, Allergene groß und heavy, Punktlinien dazwischen.
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(Array(content.allergens.enumerated()), id: \.offset) { index, line in
-                            cardLine(number: index, text: line)
-                            DottedRule()
-                        }
-                        if let customTitle = content.customTitle {
-                            Text(customTitle).font(.system(.title3, weight: .semibold)).padding(.top, 6)
-                            ForEach(Array(content.custom.enumerated()), id: \.offset) { index, entry in
-                                cardLine(number: content.allergens.count + index, text: entry)
-                                DottedRule()
-                            }
-                        }
-                    }
-                    Text(content.ask).font(.system(.title3))
-                    // Lauf 10 (Notfall): Notruf-Zeile für alle, in der Kartensprache.
-                    Label(content.emergency, systemImage: FullCardView.emergencySymbol)
-                        .font(.system(.title3, weight: .bold))
-                        .fixedSize(horizontal: false, vertical: true)
+            // Lauf 12 (L5): Passt die Karte nicht ganz, zuerst kleiner gesetzt (Allergene 28 statt 36 pt, engere
+            // Abstände); erst wenn auch das nicht passt, scrollt sie, mit Verlauf und Hinweis „Weiter unten“ – vorher
+            // war „Vielen Dank!“ hart über der Leiste abgeschnitten.
+            ViewThatFits(in: .vertical) {
+                cardBody(content, compact: false)
+                cardBody(content, compact: true)
+                ScrollView {
+                    cardBody(content, compact: true)
+                        .padding(.bottom, FullCardView.fadeHeight)
                 }
-                .foregroundStyle(Color(hex: 0x15151B))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                // Lauf 7 (D51): letzter Text endet mit Abstand über der Sprachleiste.
-                .padding(.bottom, FullCardView.bottomSpace)
+                .overlay(alignment: .bottom) { scrollHint }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             Divider()
             // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte, in der Kartensprache (D34-Rest). Lauf 11 (H15): fest
             // über der Sprachleiste statt am Ende der Liste, dort schnitt ihn die Leiste ab.
@@ -456,15 +485,76 @@ struct FullCardView: View {
 
     @ScaledMetric(relativeTo: .largeTitle) private var scaledHead: CGFloat = FullCardView.headSize
     @ScaledMetric(relativeTo: .title3) private var scaledExamples: CGFloat = FullCardView.examplesSize
+    @ScaledMetric(relativeTo: .largeTitle) private var compactHead: CGFloat = FullCardView.compactHeadSize
+    @ScaledMetric(relativeTo: .title3) private var compactExamples: CGFloat = FullCardView.compactExamplesSize
 
-    private func cardLine(number: Int, text: String) -> some View {
+    /// Lauf 12 (L5): kleinere Fassung, wenn die Karte sonst nicht ganz auf den Bildschirm passt.
+    static let compactHeadSize: CGFloat = 28
+    static let compactExamplesSize: CGFloat = 17
+    /// Lauf 12 (L5): Verlauf über dem unteren Rand, wenn die Karte trotzdem scrollen muss.
+    static let fadeHeight: CGFloat = 36
+    /// Lauf 12 (L5): Reihenfolge der Versuche (getestet).
+    enum Fit: String, CaseIterable { case regular, compact, scrolling }
+    static let fitOrder: [Fit] = [.regular, .compact, .scrolling]
+
+    /// Inhalt der Karte; `compact` = kleinere Schrift und engere Abstände.
+    private func cardBody(_ content: CardContent, compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 12 : 18) {
+            if let name { Text(name).font(.system(compact ? .title2 : .title, weight: .bold)) }
+            Text(content.intro).font(.system(compact ? .body : .title3, weight: .regular))
+                .fixedSize(horizontal: false, vertical: true)
+            // Lauf 5 (Entwurf B): Allergene groß und heavy, Punktlinien dazwischen.
+            VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+                ForEach(Array(content.allergens.enumerated()), id: \.offset) { index, line in
+                    cardLine(number: index, text: line, compact: compact)
+                    DottedRule()
+                }
+                if let customTitle = content.customTitle {
+                    Text(customTitle).font(.system(compact ? .headline : .title3, weight: .semibold)).padding(.top, compact ? 2 : 6)
+                    ForEach(Array(content.custom.enumerated()), id: \.offset) { index, entry in
+                        cardLine(number: content.allergens.count + index, text: entry, compact: compact)
+                        DottedRule()
+                    }
+                }
+            }
+            Text(content.ask).font(.system(compact ? .body : .title3))
+                .fixedSize(horizontal: false, vertical: true)
+            // Lauf 10 (Notfall): Notruf-Zeile für alle, in der Kartensprache.
+            Label(content.emergency, systemImage: FullCardView.emergencySymbol)
+                .font(.system(compact ? .headline : .title3, weight: .bold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Color(hex: 0x15151B))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, compact ? 10 : 16)
+        // Lauf 7 (D51): letzter Text endet mit Abstand über der Sprachleiste.
+        .padding(.bottom, compact ? 16 : FullCardView.bottomSpace)
+    }
+
+    /// Lauf 12 (L5): Verlauf mit kleinem Pfeil „Weiter unten“, solange die Karte scrollen muss.
+    private var scrollHint: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [FullCardView.paper.opacity(0), FullCardView.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: FullCardView.fadeHeight)
+            Image(systemName: "chevron.compact.down")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(Color.black.opacity(0.45))
+                .padding(.bottom, 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func cardLine(number: Int, text: String, compact: Bool = false) -> some View {
         // Lauf 11 (H15): ohne Ordnungszahl (`number` bleibt nur als Parameter für die Reihenfolge).
         let parts = CardLanguage.split(text)
         return VStack(alignment: .leading, spacing: 2) {
-            Text(parts.head).font(.system(size: scaledHead, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
+            Text(parts.head).font(.system(size: compact ? compactHead : scaledHead, weight: .heavy))
+                .fixedSize(horizontal: false, vertical: true)
             if let examples = parts.examples {
                 Text(examples)
-                    .font(.system(size: scaledExamples))
+                    .font(.system(size: compact ? compactExamples : scaledExamples))
                     .foregroundStyle(Color(hex: 0x3A3F47))
                     .fixedSize(horizontal: false, vertical: true)
             }

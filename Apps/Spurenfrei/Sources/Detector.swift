@@ -78,7 +78,10 @@ enum AllergenTable {
                         "donut", "sourdough", "flatbread", "shortbread", "gingerbread", "breadstick", "wholemeal flour",
                         "plain flour", "self raising",
                         // Lauf 9 (T4): in einem Wort ("wholewheat flour", "oatmilk", "oatcakes"); T8: Brezel.
-                        "wholewheat", "oatmilk", "oatcake", "oatdrink", "pretzel"],
+                        "wholewheat", "oatmilk", "oatcake", "oatdrink", "pretzel",
+                        // Lauf 12 (Randfall): Ramen sind Weizennudeln (auch "Ramen-Nudeln", "Instant-Ramen"); Reis-,
+                        // Konjak- und glutenfreie Ramen stehen unten bei den Ausnahmen.
+                        "ramen"],
             // "beer" nur als ganzes Wort, damit "Beeren" kein Bier ist; "Pils" nur ganz ("Pilsen" ist eine Stadt).
             // Lauf 7 (Q7): "pasta" nur ganz und nicht als "Paste" (italienisch, spanisch, polnisch "pasta di/de/z …", unten).
             exact: ["oat", "brot", "brote", "bread", "beer", "beers", "pils", "pasta", "pastas", "pita", "pitta", "rusk", "rusks",
@@ -91,6 +94,9 @@ enum AllergenTable {
             excluded: ["rice noodle", "glass noodle", "cellophane noodle", "mung bean noodle", "bean noodle", "konjac noodle",
                        "shirataki noodle", "kelp noodle", "zucchini noodle", "vegetable noodle", "sweet potato noodle",
                        "buckwheat noodle", "tofu noodle", "gluten free noodle",
+                       // Lauf 12 (Randfall): Ramen aus Reis, Konjak oder ausdrücklich glutenfrei (vor "glutenfrei").
+                       "rice ramen", "reis ramen", "reisramen", "konjac ramen", "konjak ramen", "shirataki ramen",
+                       "gluten free ramen", "glutenfreie ramen", "glutenfreien ramen",
                        // Italienisch "farina" heißt Mehl allgemein: nur Mehl aus Weizen zählt.
                        "farina di riso", "farina di mais", "farina di ceci", "farina di castagne", "farina di mandorle",
                        "farina di cocco", "farina di grano saraceno", "farina di soia", "farina di lupini", "farina di patate",
@@ -312,6 +318,8 @@ enum AllergenTable {
                         // Lauf 7 (Q10). Englisch "florentine" nicht: "eggs florentine" ist Spinat.
                         "amaretti"],
             exact: ["nut", "nuts"],
+            // Lauf 12 (Randfall): Pesto enthält oft Cashewkerne statt (oder neben) Pinienkernen: "möglich".
+            unsure: ["pesto"],
             // Erdmandeln (Tigernüsse) sind Knollen, keine Schalenfrüchte; Nussschinken ist Schweinefleisch.
             excluded: ["erdnuss", "erdnüsse", "muskatnuss", "kokosnuss", "nussfrei", "peanut", "coconut", "nutmeg", "doughnut",
                        "butternut", "erdmandel", "tiger nut", "tigernuss", "tigernüsse", "nussschinken",
@@ -322,11 +330,15 @@ enum AllergenTable {
         ),
         .celery: Entry(
             anywhere: ["sellerie"],
-            wordStart: ["celery", "celeriac"]
+            wordStart: ["celery", "celeriac"],
+            // Lauf 12 (Randfall): Gemüsebrühe und Suppengrün enthalten meist Sellerie, ohne dass er dasteht: "möglich".
+            unsure: ["gemüsebrüh", "gemüsefond", "gemüsebouillon", "suppengrün", "vegetable stock", "vegetable broth",
+                     "vegetable bouillon"]
         ),
         .mustard: Entry(
             anywhere: ["senf"],
-            wordStart: ["mustard"]
+            // Lauf 12 (Randfall): "Dijon" allein steht in Zutatenlisten für Dijon-Senf.
+            wordStart: ["mustard", "dijon"]
         ),
         .sesame: Entry(
             anywhere: ["sesam", "tahin", "gomasio"],

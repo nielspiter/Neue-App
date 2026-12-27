@@ -48,13 +48,17 @@ struct LabelMarking: Equatable {
             let parts = shown.split(separator: " ").map(String.init)
             var statuses = parts.map { word in strongest(checks.compactMap { $0(word) }) }
             // Treffer nur über die Übersetzung oder über mehrere Wörter: dann die ganze Zutat markieren.
+            var wholeTerm: String?
             if let whole = strongest(checks.compactMap { $0(Detector.texts(of: ingredient)) }), statuses.allSatisfy({ $0 == nil }) {
                 statuses = parts.map { _ -> FindingStatus? in whole }
+                // Lauf 12 (Y4): Treffer nur über mehrere Wörter („frutta a guscio“): im Foto die Wortgruppe suchen,
+                // nicht jedes Wort einzeln („a“).
+                wholeTerm = phrase(in: shown, checks: checks)?.term ?? clean(shown)
             }
             for (n, word) in parts.enumerated() {
                 let last = n == parts.count - 1
                 let tail = last && index < count - 1 ? ", " : " "
-                let term = translated && ingredient.shownTranslation != nil ? ingredient.text : clean(word)
+                let term = translated && ingredient.shownTranslation != nil ? ingredient.text : (wholeTerm ?? clean(word))
                 let piece = MarkedWord.split(word)
                 words.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + tail,
                                         status: statuses[n], term: term))
@@ -69,15 +73,18 @@ struct LabelMarking: Equatable {
             let checks = personalChecks(in: full, profile: profile, traces: true)
             let parts = sentence.split(separator: " ").map(String.init)
             var statuses = parts.map { word in strongest(checks.compactMap { $0(word) }) }
+            var wholeTerm: String?
             if let whole = strongest(checks.compactMap { $0(full) }), statuses.allSatisfy({ $0 == nil }) {
                 statuses = parts.map { _ -> FindingStatus? in whole }
+                // Lauf 12 (Y4): Wortgruppe statt Einzelwort (siehe oben).
+                if sentence == original { wholeTerm = phrase(in: sentence, checks: checks)?.term }
             }
             // Lauf 10 (V7): Steht der übersetzte Spuren-Satz da, sucht „Stelle im Foto“ das Originalwort (wie bei den
             // Zutaten oben), nicht das übersetzte – auf dem Foto steht nur das Original.
             let originalTerms = sentence == original ? [] : originalTraceTerms(original, checks: checks)
             for (n, word) in parts.enumerated() {
                 let piece = MarkedWord.split(word)
-                let term = statuses[n].flatMap { originalTraceTerm(for: $0, in: originalTerms) } ?? clean(word)
+                let term = statuses[n].flatMap { originalTraceTerm(for: $0, in: originalTerms) } ?? wholeTerm ?? clean(word)
                 traceWords.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + " ",
                                              status: statuses[n], term: term))
                 id += 1
@@ -92,8 +99,27 @@ struct LabelMarking: Equatable {
         for word in original.split(separator: " ").map(String.init) {
             if let status = strongest(checks.compactMap { $0(word) }) { out.append((term: clean(word), status: status)) }
         }
+        // Lauf 12 (Y4): mehrteiliges Allergen im Original („frutta a guscio“, „fruits à coque“, „frutos de cáscara“):
+        // kein einzelnes Wort trifft, also die kürzeste Wortgruppe, die trifft (vorher blieb das übersetzte Wort).
+        if out.isEmpty, let group = phrase(in: original, checks: checks) { out.append(group) }
         return out
     }
+
+    /// Lauf 12 (Y4): kürzeste Wortgruppe (2 bis 5 Wörter) im Text, die allein einen Befund ergibt; `nil` = keine.
+    static func phrase(in text: String, checks: [(String) -> FindingStatus?]) -> (term: String, status: FindingStatus)? {
+        let words = text.split(separator: " ").map(String.init)
+        guard words.count > 1 else { return nil }
+        for size in 2...min(maxPhraseWords, words.count) {
+            for start in 0...(words.count - size) {
+                let group = words[start..<(start + size)].joined(separator: " ")
+                if let status = strongest(checks.compactMap { $0(group) }) { return (term: clean(group), status: status) }
+            }
+        }
+        return nil
+    }
+
+    /// Lauf 12 (Y4): längste gesuchte Wortgruppe.
+    static let maxPhraseWords = 5
 
     /// Lauf 10 (V7): Originalwort zu einem markierten übersetzten Wort: zuerst eines mit demselben Befund, sonst das
     /// erste markierte; ohne markiertes Originalwort `nil` (dann bleibt das Wort selbst).

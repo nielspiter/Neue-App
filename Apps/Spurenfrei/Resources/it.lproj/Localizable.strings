@@ -97,7 +97,6 @@
 "group.sorbitol.ex" = "Sorbitolo, E420";
 
 "home.free" = "Ancora %d controlli gratuiti";
-"home.last.all" = "Tutti i prodotti";
 "home.mode.dish" = "Chiedere di un piatto";
 "home.mode.menu" = "Menù";
 "home.recheck.sub" = "Li hai controllati più di tre mesi fa. Le ricette cambiano.";
@@ -394,7 +393,7 @@
 "bon.hits.many" = "%d riscontri";
 "bon.read.done" = "%d ingredienti letti";
 "bon.list.head" = "Ingredienti";
-"bon.list.searched" = "Ingredienti · cercato: %@";
+"bon.list.searched" = "Ingredienti · Cercato: %@";
 "bon.legend.filled" = "contiene";
 "bon.legend.dashed" = "traccia o possibile";
 "bon.legend.avoid" = "evitare";
@@ -410,5 +409,17 @@
 "home.for" = "Per: %@";
 "home.scan.lead" = "Inquadra la lista degli ingredienti.";
 "home.scan.promise" = "Leggo ogni riga con te.";
-"home.last.short" = "Ultimo";
 "card.share" = "Condividi";
+"shelf.scan" = "Controlla";
+"shelf.recheck.scan" = "Scatta una nuova foto";
+"shelf.recheck.total" = "%d prodotti da ricontrollare in totale";
+"shelf.recheck.total.one" = "1 prodotto da ricontrollare in totale";
+"readnote.plain" = "Letto";
+"readnote.now" = "ora valutato per %@";
+"verdict.none.noguarantee" = "Nessuna garanzia.";
+"bon.changed.below" = "Ricetta cambiata – dettagli sotto";
+"spot.read" = "Letto nella foto";
+"card.lang.all" = "Tutte (%d)";
+"plan.preview" = "Esempio · Ecco come appare un rapporto";
+"plan.preview.before" = "Zucchero, ";
+"plan.preview.after" = ", sale";

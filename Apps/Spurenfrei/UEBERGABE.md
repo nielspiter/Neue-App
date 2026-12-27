@@ -833,3 +833,83 @@ Grundlage: Design-Nachprüfung Lauf 9 „Küchenbeleg“ (Bilder vom Stand 645fd
 - Höhe des Garantie-Kastens ist geschätzt, nicht gemessen (kein Mac): im nächsten Bildschirmfoto
   `3-ergebnis-mia-kein-treffer` prüfen.
 - Änderungskarte vergleicht alle 14 Allergene, nicht nur die der gewählten Person.
+
+## Prüfrunde 27.12., Lauf 12 (Funktionen und Aussehen)
+
+Grundlage: Nachprüfung Lauf 10/11 Funktion (Y1–Y8, Aufräumen L11, Randfälle) und Design-Nachprüfung Lauf 11
+(L1–L15, Bilder vom Stand e0b99d783). Kern unverändert. Swift nicht gebaut (kein Mac, keine CI angestoßen).
+
+### Funktionen
+- **Y1 Erinnerung führt nach „Produkte“:** neu `ReminderTap.swift` (`ReminderTapRouter`, NSObject +
+  `UNUserNotificationCenterDelegate`, in `SpurenfreiApp.init` eingehängt). Antippen merkt den Wunsch
+  (`spurenfrei.reminder.openShelf`, übersteht den Kaltstart) und meldet ihn; `RootView` holt ihn beim Erscheinen, bei
+  Rückkehr und bei der Meldung ab und wechselt auf „Produkte“ (nicht, solange die Kamera offen ist). Offene App: Banner
+  trotzdem. Hinweisfeld in „Produkte“ ist ein Knopf mit „Jetzt neu fotografieren“ (Kamera, Zutatenliste); dasselbe im
+  Detail einer alten Prüfung; Kopf der vollen Liste hat den Kamera-Knopf „Neu prüfen“.
+- **Y8 Vermerk nennt die damalige Person:** `Check.readForID/readForName` (SwiftData, Standardwert "", nur auf dem
+  Gerät). Gespeichert beim Sichern und bei jedem Personenwechsel im Ergebnis. Detail: `ReadFor.make` → „Gelesen für
+  Mia · …“, bei anderer gewählter Person „· jetzt für dich bewertet“; ältere Prüfungen ohne Person: „Gelesen · …“.
+- **Y5 ohne Marke:** dieselbe Zeile/Vergleich nur bei gleichem Namen und ≥ 80 % gleichen Zutaten
+  (`ShelfGroup.sameRecipe(_:_:branded:)`, `unbrandedShare`); ohne gelesene Zutaten kein Vergleich. Neutrale
+  „gleich“-Karte nur mit Marke (`CheckReport.leadSections(…hasBrand:)`); eine Änderung wird immer gezeigt.
+- **Y6 gleiche Marke + Name = immer Änderung:** `ShelfInsights.previous` vergleicht bei gelesener Marke mit der letzten
+  früheren Prüfung derselben Ware, auch aus einer anderen Zeile. `latestPerVariant` (Erinnerungen, „fällig“, Hinweisfeld)
+  nimmt je Marke + Name nur die Zeile mit der neuesten Prüfung; die Zeile der Liste zeigt „Erneut prüfen“ nur noch dann
+  (`CheckRow.due`). Die Zeilen der Liste und „Alle löschen“ bleiben nach Sorten getrennt.
+- **Y2:** im oberen Bon-Teil Bernstein-Zeile „Rezeptur geändert – Details unten“ (`changeNotice`).
+- **Y3:** Listenkopf „Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“ (`CheckReport.listTitle`, 8 Sprachen ohne Beugung).
+- **Y4:** `LabelMarking.phrase` sucht die kürzeste treffende Wortgruppe im Original („frutta a guscio“, „fruits à
+  coque“, „frutos de cáscara“); `PhotoSpot.match` findet sie auch über einen Zeilenumbruch (zwei Zeilen), sonst das
+  längste Wort.
+- **Y7:** Zahl im Hinweisfeld passend zur Ansicht (Suche/Filter/Merkliste), sonst „Insgesamt 3 Produkte erneut prüfen“
+  (`ShelfView.bannerCount`).
+- **Randfälle (Detector, nur Tabellen):** Ramen → Gluten (Ausnahmen Reis/Konjak/glutenfrei, vor „glutenfrei“
+  einsortiert); Gemüsebrühe/-fond/-bouillon, Suppengrün, vegetable stock/broth → Sellerie „möglich“; Dijon → Senf;
+  Pesto → Schalenfrüchte „möglich“. Nachbau `scratchpad/py24` (Kopie py23, alt = Stand e0b99d783): 7015 Proben aus
+  py7b…py23, 0 verloren, 0 schwächer, 19 neu (alle gewollt); Testnachbau 142/142.
+- **Aufräumen L11:** entfernt `home.last.short/all` (8 Sprachen), `ShieldView.onShowShelf`, `stubWords`,
+  `symbolColumn`, `detailLineLimit`, `ProfileScreen.personSymbol`.
+
+### Aussehen
+- **L2/L3 (Sicherheit):** „Kein Treffer für Mia“ 30 pt fett mit Lupe (vorher 36 pt schwarz-fett ohne Zeichen), darunter
+  gleich groß und fett „Keine Garantie.“; direkt danach der Querverweis als getöntes Feld in der Farbe der Stärke
+  (Rot = meiden, Rand und Achteck, `crossCheckAlerts`) – vorher ganz unten im Beleg. Dann Vermerk, Begründung,
+  Garantie-Kasten, Suchwörter (`CheckReport.noHitTopOrder`). Farbe weiter nur nach Stärke, „Kein Treffer“ in Tinte.
+- **L5:** Vollbild-Karte: `ViewThatFits` – groß, sonst kleiner (28/17 pt, engere Abstände), sonst scrollend mit
+  Verlauf und Pfeil.
+- **L6:** Sprachreihe mit festem Knopf „Alle 10“ (Menü mit Haken), Reihe blendet davor aus.
+- **L8 (App-Teil):** Reiter „Produkte“ mit `rectangle.stack` statt `square.stack.3d.up` (`RootView.tabSymbols`).
+- **L9:** Chips mit kurzem Namen („Nüsse“) und kurzem Ergebnis („Spur“), keine Unterstreichung; „enthalten“ = Fläche,
+  Achteck, durchgezogene Kante; „Spur“ gestrichelt. Die Stärke („schwer“) zeigt die Farbe und die Legende.
+- **L10:** „Stelle im Foto“: zuerst die Fundstelle 2,5-fach (Wortlage über Vision `boundingBox(for:)`), darunter die
+  gelesene Zeile als Text, dann das ganze Foto mit Pinch-Zoom (1–4-fach, Doppeltippen); Ausschnitt ohne graue Fläche
+  und mit wenig Rand.
+- **L14:** Kopf: Kamera-Knopf + ein Menü (Filter, Merkliste, Export) statt drei Symbolen; Vorschau = Packungsfarbe
+  (Mittelwert des Fotos) mit Markenbuchstabe; Abzeichen 20 pt mit hellem 2-pt-Ring. Trennlinien beginnen schon seit Lauf 7 an der Textkante (unverändert).
+- **L15:** Schutzplan: Schritte 1–3 im Kreis mit Unterzeile, Fortschritt kräftiger (6 pt, Tinte mit Haken), darunter
+  ein Beispiel-Bon „Nicht für dich“ mit dem ersten eigenen Allergen markiert.
+
+### Texte und Tests
+- Neu: `shelf.scan`, `shelf.recheck.scan`, `shelf.recheck.total(.one)`, `readnote.plain`, `readnote.now`,
+  `verdict.none.noguarantee`, `bon.changed.below`, `spot.read`, `card.lang.all`, `plan.preview(.before/.after)`;
+  geändert `bon.list.searched`; entfernt `home.last.short/all`. `check_strings.py`: OK.
+- Neu 18 Tests `testLauf12…`. Gewollt geändert (mit Kommentar): `testVariantsStaySeparateEverywhere` (Y6: Vergleich und
+  Erinnerung über Sorten), drei Prüfungen `VerdictHeader.symbol(for: none)` (L3: Lupe statt nil), Abzeichen-Größe in
+  `testLauf11Design…` (L14), Aufräumen in `testStartLinesShareOneColumn`, `testShortFootersAndCardSubtitle`,
+  `testLauf7DesignStartTitleAndChips`; `testLastReceiptStubWords` entfernt.
+- Bildschirmfotos: Ablauf unverändert; Beispielprüfungen gelten als „für Ich gelesen“.
+
+### Kern-Liste (Lauf 12, nur notiert)
+- **L1** Kern-Seiten iOS-Grau gegen App-Leinen – braucht `Theme.Backdrop`.
+- **L4** Fragebogen Stärke ohne Weiter-Knopf.
+- **L7** Fragebogen Allergene (Scroll-Hinweis, Häkchen).
+- **L8** `TabShell`: „Produkte“ 2–3 px tiefer, Leiste reinweiß auf Beige (Symbol in der App angeglichen).
+- **L11/L12** Bezahlseite (Hinweis doppelt, Abzeichen, Links, größte Schrift).
+- **L13** Profil: Titelhöhe, Personen vor Abo (`CoreSettingsView`).
+
+### Offen (Lauf 12)
+- Kompilieren nur in der CI: neue Teile `ReminderTapRouter` (Delegat-Signaturen), `MagnifyGesture`, `ViewThatFits`,
+  Vision `boundingBox(for:)`, `CGContext` für die Packungsfarbe.
+- Höhe des oberen Bon-Teils bei „Kein Treffer“ mit Querverweis ist geschätzt: im Bild `3-ergebnis-mia-kein-treffer`
+  prüfen, ob der Garantie-Kasten ohne Scrollen sichtbar bleibt.
+- Start zeigt weiter keine fälligen Produkte (H5 ruhig gelassen); der Weg dorthin ist das Antippen der Erinnerung.

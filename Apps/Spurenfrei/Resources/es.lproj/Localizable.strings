@@ -97,7 +97,6 @@
 "group.sorbitol.ex" = "Sorbitol, E420";
 
 "home.free" = "Te quedan %d revisiones gratis";
-"home.last.all" = "Todos los productos";
 "home.mode.dish" = "Preguntar por un plato";
 "home.mode.menu" = "Carta";
 "home.recheck.sub" = "Los revisaste hace más de tres meses. Las recetas cambian.";
@@ -394,7 +393,7 @@
 "bon.hits.many" = "%d coincidencias";
 "bon.read.done" = "%d ingredientes leídos";
 "bon.list.head" = "Ingredientes";
-"bon.list.searched" = "Ingredientes · buscado: %@";
+"bon.list.searched" = "Ingredientes · Buscado: %@";
 "bon.legend.filled" = "contiene";
 "bon.legend.dashed" = "traza o posible";
 "bon.legend.avoid" = "evitar";
@@ -410,5 +409,17 @@
 "home.for" = "Para: %@";
 "home.scan.lead" = "Enfoca la lista de ingredientes.";
 "home.scan.promise" = "Leo cada línea contigo.";
-"home.last.short" = "Último";
 "card.share" = "Compartir";
+"shelf.scan" = "Comprobar";
+"shelf.recheck.scan" = "Hacer una foto nueva";
+"shelf.recheck.total" = "%d productos por revisar en total";
+"shelf.recheck.total.one" = "1 producto por revisar en total";
+"readnote.plain" = "Leído";
+"readnote.now" = "ahora evaluado para %@";
+"verdict.none.noguarantee" = "Sin garantía.";
+"bon.changed.below" = "Receta cambiada – detalles abajo";
+"spot.read" = "Leído en la foto";
+"card.lang.all" = "Todos (%d)";
+"plan.preview" = "Ejemplo · Así se ve un informe";
+"plan.preview.before" = "Azúcar, ";
+"plan.preview.after" = ", sal";

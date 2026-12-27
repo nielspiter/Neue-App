@@ -97,7 +97,6 @@
 "group.sorbitol.ex" = "Sorbitol, E420";
 
 "home.free" = "Nog %d gratis controles";
-"home.last.all" = "Alle producten";
 "home.mode.dish" = "Naar een gerecht vragen";
 "home.mode.menu" = "Menukaart";
 "home.recheck.sub" = "Je hebt ze meer dan drie maanden geleden gecontroleerd. Recepten veranderen.";
@@ -394,7 +393,7 @@
 "bon.hits.many" = "%d treffers";
 "bon.read.done" = "%d ingrediënten gelezen";
 "bon.list.head" = "Ingrediënten";
-"bon.list.searched" = "Ingrediënten · gezocht: %@";
+"bon.list.searched" = "Ingrediënten · Gezocht: %@";
 "bon.legend.filled" = "staat erin";
 "bon.legend.dashed" = "spoor of mogelijk";
 "bon.legend.avoid" = "vermijden";
@@ -410,5 +409,17 @@
 "home.for" = "Voor: %@";
 "home.scan.lead" = "Houd de ingrediëntenlijst in beeld.";
 "home.scan.promise" = "Ik lees elke regel met je mee.";
-"home.last.short" = "Laatst";
 "card.share" = "Delen";
+"shelf.scan" = "Controleren";
+"shelf.recheck.scan" = "Nu opnieuw fotograferen";
+"shelf.recheck.total" = "In totaal %d producten opnieuw controleren";
+"shelf.recheck.total.one" = "In totaal 1 product opnieuw controleren";
+"readnote.plain" = "Gelezen";
+"readnote.now" = "nu beoordeeld voor %@";
+"verdict.none.noguarantee" = "Geen garantie.";
+"bon.changed.below" = "Recept gewijzigd – details hieronder";
+"spot.read" = "Gelezen op de foto";
+"card.lang.all" = "Alle %d";
+"plan.preview" = "Voorbeeld · Zo ziet een rapport eruit";
+"plan.preview.before" = "Suiker, ";
+"plan.preview.after" = ", zout";

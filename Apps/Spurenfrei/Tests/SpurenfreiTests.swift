@@ -1614,7 +1614,7 @@ final class SpurenfreiTests: XCTestCase {
     /// Die Arten-Zeile im Sucher (15 pt) ist entfallen: Die Arten sind eigene Zeilen.
     @MainActor
     func testStartLinesShareOneColumn() {
-        XCTAssertEqual(ShieldView.symbolColumn, 32)
+        // Lauf 12 (Aufräumen L11, gewollt): `ShieldView.symbolColumn` gibt es nicht mehr (nur noch dieser Test las es).
         XCTAssertGreaterThanOrEqual(ShieldView.rowMinHeight, 56)
         // Lauf 9 (Mangel F4, Entwurf D, gewollte Änderung): höchstens zwei Nebenaktionen; die Notfall-Karte steht im
         // Tab „Karte“ und nur bei schwerer Allergie zusätzlich vorn (vorher immer oben, Wahl Punkt 6).
@@ -1629,8 +1629,8 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 6 (D31, Design-Entscheid): Speisekarte und Gericht ohne Unterzeile (vorher je eine), Unterzeilen einzeilig.
         XCTAssertNil(ShieldView.StartRow.menu.detail(severity: .allergy))
         XCTAssertNil(ShieldView.StartRow.dish.detail(severity: .severe))
-        // Lauf 7 (D42, Design-Entscheid): Unterzeilen dürfen zwei Zeilen haben ("…geprüf…" war abgeschnitten).
-        XCTAssertEqual(ShieldView.detailLineLimit, 2)
+        // Lauf 7 (D42): Unterzeilen durften zwei Zeilen haben. Lauf 12 (Aufräumen L11, gewollt): `detailLineLimit`
+        // entfernt (ungenutzt, nur noch von Tests gelesen).
         // Bei schwerer Allergie steht unter der Notfall-Karte kurz "Notfall: Rettungsdienst 112" (vorher der lange Satz).
         XCTAssertEqual(ShieldView.StartRow.card.detail(severity: .severe), T("home.emergency.short"))
         XCTAssertTrue(T("home.emergency.short").contains("112"))
@@ -1791,20 +1791,27 @@ final class SpurenfreiTests: XCTestCase {
         let oldBerry = check(berry, daysAgo: 200)
         let chocolate = check(choco, daysAgo: 80)
         let all = [oldBerry, chocolate]
-        XCTAssertNil(ShelfInsights.previous(of: chocolate, in: all))
+        // Lauf 12 (Y6, gewollt): Bei gleicher Marke und gleichem Namen zählt die frühere Prüfung immer als Vergleich
+        // („Rezeptur geändert“), auch über die Sorte hinweg (vorher nil – eine stark geänderte Rezeptur sah wie eine
+        // neue Sorte aus, falsch beruhigend). Die Zeilen der Liste und „Alle löschen“ bleiben getrennt.
+        XCTAssertTrue(ShelfInsights.previous(of: chocolate, in: all) === oldBerry)
         XCTAssertTrue(ShelfGroup.others(of: chocolate, in: all).isEmpty)
-        XCTAssertEqual(ShelfInsights.latestPerProduct(all).count, 2)
+        // Lauf 12 (Y6, gewollt): Nur die Zeile mit der neuesten Prüfung erinnert (vorher 2 – die alte Zeile blieb fällig).
+        XCTAssertEqual(ShelfInsights.latestPerProduct(all).count, 1)
         let plans = RecheckReminder.plans(for: all, now: now)
-        XCTAssertEqual(plans.count, 2)
-        XCTAssertEqual(Set(plans.map(\.id)).count, 2)
+        XCTAssertEqual(plans.count, 1)
+        XCTAssertEqual(Set(plans.map(\.id)).count, 1)
         // Dieselbe Sorte wird weiter verglichen, gruppiert und gezählt.
         let newBerry = check(berry, daysAgo: 0)
         let more = [oldBerry, chocolate, newBerry]
-        XCTAssertTrue(ShelfInsights.previous(of: newBerry, in: more) === oldBerry)
+        // Lauf 12 (Y6, gewollt): verglichen wird mit der letzten früheren Prüfung derselben Ware (Schoko, vor 80 Tagen),
+        // vorher mit der gleichen Sorte (Beere, vor 200 Tagen).
+        XCTAssertTrue(ShelfInsights.previous(of: newBerry, in: more) === chocolate)
         XCTAssertEqual(ShelfGroup.others(of: newBerry, in: more).count, 1)
         XCTAssertTrue(ShelfGroup.others(of: newBerry, in: more).first === oldBerry)
         XCTAssertEqual(ShelfInsights.recheckedProducts(more), 1)
-        XCTAssertEqual(ShelfInsights.latestPerProduct(more).count, 2)
+        // Lauf 12 (Y6, gewollt): 1 statt 2 (die ältere Schoko-Zeile wird nicht mehr erinnert).
+        XCTAssertEqual(ShelfInsights.latestPerProduct(more).count, 1)
     }
 
     // MARK: Prüfrunde 27.12., Lauf 5 (Design: Entwurf „Beleg“)
@@ -1906,7 +1913,9 @@ final class SpurenfreiTests: XCTestCase {
         let none = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.fish], severity: .allergy))
         XCTAssertEqual(none.level, .nothingFound)
         XCTAssertEqual(VerdictHeader.headlineColor(for: none), Palette.ink)
-        XCTAssertNil(VerdictHeader.symbol(for: none))
+        // Lauf 12 (L3, gewollt): „Kein Treffer“ trägt jetzt eine Lupe (vorher kein Zeichen); nie ein Häkchen.
+        XCTAssertEqual(VerdictHeader.symbol(for: none), VerdictHeader.noHitSymbol)
+        XCTAssertFalse((VerdictHeader.symbol(for: none) ?? "").contains("checkmark"))
         XCTAssertNotEqual(VerdictStyle(none, theme: AppRecipe.theme).color, Palette.redInk)
         XCTAssertFalse(VerdictStyle(none, theme: AppRecipe.theme).symbol.contains("checkmark"))
     }
@@ -2006,7 +2015,8 @@ final class SpurenfreiTests: XCTestCase {
     /// D29: Hinweis unter der Stärke-Frage kurz (eine Zeile). Übernommen aus A: Untertitel der Karte.
     @MainActor
     func testShortFootersAndCardSubtitle() throws {
-        XCTAssertEqual(ProfileScreen.personSymbol, "person.fill")
+        // Lauf 12 (Aufräumen L11, gewollt): `ProfileScreen.personSymbol` entfernt; seit Lauf 11 zeigt das Profil Gesichter.
+        XCTAssertTrue(ProfileScreen.usesFaces)
         for lang in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: lang),
                                      "keine Texte für \(lang)")
@@ -2025,18 +2035,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(AllergyCardScreen.bottomPadding, 24)
     }
 
-    /// Bon-Abriss "Letzter Beleg" auf dem Start: höchstens drei markierte Wörter, jedes einmal.
-    @MainActor
-    func testLastReceiptStubWords() throws {
-        let check = Check(analysis: try demo(), photo: nil)
-        let severe = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
-        let words = ShieldView.stubWords(check, profile: severe)
-        XCTAssertFalse(words.isEmpty)
-        XCTAssertLessThanOrEqual(words.count, 3)
-        XCTAssertTrue(words.allSatisfy { $0.status != nil })
-        XCTAssertEqual(Set(words.map { $0.text.lowercased() }).count, words.count)
-        XCTAssertTrue(ShieldView.stubWords(check, profile: AllergyProfile(allergens: [.fish])).isEmpty)
-    }
+    // Lauf 12 (Aufräumen L11, gewollt): `testLastReceiptStubWords` entfernt – den Bon-Abriss „Letzter Beleg“ gibt es
+    // seit Lauf 11 nicht mehr auf dem Start, `ShieldView.stubWords` ist mit ihm weggefallen.
 
     // MARK: Prüfrunde 27.12., Lauf 6 (Funktion)
 
@@ -2609,7 +2609,7 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(ShieldView.title(for: mia).contains("Mia"))
         XCTAssertEqual(ShieldView.titleLineLimit, 1)
         XCTAssertEqual(ShieldView.viewfinderHeight, 130)
-        XCTAssertEqual(ShieldView.detailLineLimit, 2)
+        // Lauf 12 (Aufräumen L11, gewollt): `ShieldView.detailLineLimit` entfernt.
         // Vorlesen weiter als ganzer Satz.
         XCTAssertTrue(ShieldView.sentence(for: me).contains(Allergen.nuts.shortTitle))
     }
@@ -3173,7 +3173,9 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(none.level, .nothingFound)
         XCTAssertEqual(VerdictTone.of(none), .clear)
         XCTAssertEqual(VerdictHeader.headlineColor(for: none), Palette.ink)
-        XCTAssertNil(VerdictHeader.symbol(for: none))
+        // Lauf 12 (L3, gewollt): „Kein Treffer“ trägt jetzt eine Lupe (vorher kein Zeichen); nie ein Häkchen.
+        XCTAssertEqual(VerdictHeader.symbol(for: none), VerdictHeader.noHitSymbol)
+        XCTAssertFalse((VerdictHeader.symbol(for: none) ?? "").contains("checkmark"))
         XCTAssertFalse(CheckReport.showsSummary(none))
         XCTAssertEqual(VerdictHeader.title(none, personName: "Mia", theme: AppRecipe.theme), T("verdict.none.short.for", "Mia"))
         XCTAssertNotNil(CheckReport.reason(none, profile: mia, personName: "Mia", theme: AppRecipe.theme))
@@ -3480,7 +3482,9 @@ final class SpurenfreiTests: XCTestCase {
         let none = AllergenCheck.verdict(for: clean, profile: mia)
         XCTAssertEqual(none.level, .nothingFound)
         XCTAssertTrue(VerdictHeader.showsReadNote(none))
-        XCTAssertNil(VerdictHeader.symbol(for: none))
+        // Lauf 12 (L3, gewollt): „Kein Treffer“ trägt jetzt eine Lupe (vorher kein Zeichen); nie ein Häkchen.
+        XCTAssertEqual(VerdictHeader.symbol(for: none), VerdictHeader.noHitSymbol)
+        XCTAssertFalse((VerdictHeader.symbol(for: none) ?? "").contains("checkmark"))
         let parts: [CheckReport.NoHitPart] = [.guarantee, .searched]
         XCTAssertEqual(CheckReport.noHitParts, parts)
         let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Erdnüsse", translation: "")]), profile: mia)
@@ -3594,8 +3598,9 @@ final class SpurenfreiTests: XCTestCase {
         let none = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts]))
         XCTAssertEqual(CheckRow.lineWeight(none), .regular)
         XCTAssertEqual(CheckRow.line(none, theme: AppRecipe.theme).color, Palette.blueGrey)
-        XCTAssertGreaterThanOrEqual(CheckRow.badgeSize, 24)
-        XCTAssertGreaterThanOrEqual(CheckRow.badgeSymbolSize, 18)
+        // Lauf 12 (L14, gewollt): Abzeichen wieder kleiner (20 pt, Zeichen 12 pt) mit hellem Ring (vorher ≥ 24/18).
+        XCTAssertEqual(CheckRow.badgeSize, 20)
+        XCTAssertEqual(CheckRow.badgeSymbolSize, 12)
         XCTAssertLessThan(CheckRow.badgeSymbolSize, CheckRow.badgeSize)
         for language in SpurenfreiTests.lauf10Languages {
             XCTAssertTrue((try lauf10Table(language)["shelf.row.contains"] ?? "").contains("%@"), language)
@@ -3662,5 +3667,424 @@ final class SpurenfreiTests: XCTestCase {
             .contains(CheckRow.shortName(nuts)))
         let kiwi = Hit(key: "custom:kiwi", title: "Kiwi", status: .contains, reason: "", allergen: nil, fromText: true)
         XCTAssertEqual(CheckRow.shortName(kiwi), "Kiwi")
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 12 (Funktionen und Aussehen)
+
+    /// Lauf 12: eigene Ablage für Tests der Mitteilungs-Weiche (nicht die echten Einstellungen).
+    private func lauf12Defaults() throws -> UserDefaults {
+        let name = "spurenfrei.tests.lauf12"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    /// Y1: Antippen der Erinnerung merkt „Produkte öffnen“ genau einmal; fremde Mitteilungen ändern nichts. Die volle
+    /// Liste hat einen Weg zur Kamera, das Hinweisfeld einen Knopf „Jetzt neu fotografieren“.
+    @MainActor
+    func testLauf12Y1ReminderTapOpensShelf() throws {
+        let defaults = try lauf12Defaults()
+        XCTAssertEqual(ReminderTapRouter.targetTab, "shelf")
+        XCTAssertTrue(ReminderTapRouter.isReminder(RecheckReminder.idPrefix + "overdue"))
+        XCTAssertFalse(ReminderTapRouter.isReminder("other.app.message"))
+        XCTAssertFalse(ReminderTapRouter.consumePending(defaults: defaults))
+        ReminderTapRouter.handleTap(identifier: "other.app.message", defaults: defaults)
+        XCTAssertFalse(ReminderTapRouter.consumePending(defaults: defaults))
+        ReminderTapRouter.handleTap(identifier: RecheckReminder.idPrefix + "hofgold knusper musli", defaults: defaults)
+        XCTAssertTrue(ReminderTapRouter.consumePending(defaults: defaults))
+        XCTAssertFalse(ReminderTapRouter.consumePending(defaults: defaults), "nur einmal")
+        // Jede geplante Erinnerung wird von der Weiche erkannt.
+        let check = Check(analysis: try demo(), photo: nil)
+        check.date = Date.now.addingTimeInterval(-100 * 86_400)
+        for plan in RecheckReminder.plans(for: [check]) { XCTAssertTrue(ReminderTapRouter.isReminder(plan.id), plan.id) }
+        XCTAssertEqual(ShelfView.toolOrder.first, .scan)
+        XCTAssertNotNil(UIImage(systemName: ShelfView.scanSymbol))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["shelf.scan", "shelf.recheck.scan"] { XCTAssertFalse((table[key] ?? "").isEmpty, "\(language): \(key)") }
+        }
+    }
+
+    /// Y8: Eine gespeicherte Prüfung nennt im Vermerk die damals gewählte Person, nicht die jetzt gewählte.
+    @MainActor
+    func testLauf12Y8ReadNoteNamesStoredPerson() throws {
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts]))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        let check = Check(analysis: try demo(), photo: nil)
+        XCTAssertEqual(check.readForID, "")
+        check.noteReadFor(mia)
+        XCTAssertEqual(check.readForID, "mia")
+        XCTAssertEqual(check.readForName, "Mia")
+        // Jetzt ist „Ich“ gewählt: der Vermerk sagt weiter „Mia“ und ergänzt „jetzt für dich bewertet“.
+        let stored = ReadFor.make(storedID: check.readForID, storedName: check.readForName, active: me, people: [me, mia])
+        XCTAssertEqual(stored.label, T("readnote.for", "Mia"))
+        XCTAssertFalse(stored.isMe)
+        XCTAssertEqual(stored.nowFor, T("person.you"))
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        let text = ReadNote.text(readFor: stored, date: date)
+        XCTAssertTrue(text.hasPrefix(T("readnote.for", "Mia")))
+        XCTAssertTrue(text.contains(T("readnote.now", T("person.you"))))
+        // Dieselbe Person: kein Zusatz.
+        let same = ReadFor.make(storedID: "mia", storedName: "Mia", active: mia, people: [me, mia])
+        XCTAssertNil(same.nowFor)
+        XCTAssertFalse(ReadNote.text(readFor: same, date: date).contains(T("readnote.now", "Mia")))
+        // Person inzwischen gelöscht: gespeicherter Name.
+        XCTAssertEqual(ReadFor.make(storedID: "mia", storedName: "Mia", active: me, people: [me]).label, T("readnote.for", "Mia"))
+        // Ich gespeichert, Mia gewählt.
+        check.noteReadFor(me)
+        XCTAssertEqual(check.readForName, "")
+        let mine = ReadFor.make(storedID: check.readForID, storedName: check.readForName, active: mia, people: [me, mia])
+        XCTAssertEqual(mine.label, T("readnote.me"))
+        XCTAssertTrue(mine.isMe)
+        XCTAssertEqual(mine.nowFor, "Mia")
+        // Ältere Prüfung ohne gemerkte Person: kein Name (vorher die jetzt gewählte Person).
+        let legacy = ReadFor.make(storedID: "", storedName: "", active: mia, people: [me, mia])
+        XCTAssertEqual(legacy.label, T("readnote.plain"))
+        XCTAssertFalse(legacy.label.contains("Mia"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertTrue((table["readnote.now"] ?? "").contains("%@"), language)
+            XCTAssertFalse((table["readnote.plain"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Y5: Ohne Marke zählt dieselbe Zeile (und der Vergleich) nur bei gleichem Namen UND ≥ 80 % gleichen Zutaten;
+    /// die neutrale „gleich“-Karte nur mit Marke.
+    @MainActor
+    func testLauf12Y5UnbrandedNeedsEightyPercent() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        func check(_ ingredients: [String], daysAgo: Int) -> Check {
+            var analysis = label("de", ingredients.map { Ingredient(text: $0, translation: "") })
+            analysis.product = ProductInfo(name: "Müsli", brand: "")
+            let check = Check(analysis: analysis, photo: nil)
+            container.mainContext.insert(check)
+            check.date = Date.now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            return check
+        }
+        let base = ["Haferflocken", "Zucker", "Rosinen", "Sonnenblumenöl", "Salz"]
+        let new = check(base, daysAgo: 0)
+        let otherMaker = check(["Haferflocken", "Zucker", "Rosinen", "Sonnenblumenöl", "Haselnüsse"], daysAgo: 10)
+        XCTAssertFalse(new.hasBrand)
+        // 4 von 6 gleich (67 %): mit Marke dieselbe Sorte, ohne Marke nicht.
+        XCTAssertTrue(ShelfGroup.sameRecipe(ShelfGroup.ingredientKeys(new), ShelfGroup.ingredientKeys(otherMaker), branded: true))
+        XCTAssertFalse(ShelfGroup.sameRecipe(ShelfGroup.ingredientKeys(new), ShelfGroup.ingredientKeys(otherMaker), branded: false))
+        XCTAssertEqual(ShelfGroup.make([new, otherMaker]).count, 2)
+        XCTAssertNil(ShelfInsights.previous(of: new, in: [new, otherMaker]))
+        // Gleiche Liste: dieselbe Zeile, Vergleich wie bisher.
+        let again = check(base, daysAgo: 20)
+        XCTAssertEqual(ShelfGroup.make([new, again]).count, 1)
+        XCTAssertTrue(ShelfInsights.previous(of: new, in: [new, again]) === again)
+        // Ohne gelesene Zutaten zählt der Name allein nicht mehr.
+        XCTAssertFalse(ShelfGroup.sameRecipe([], ["a"], branded: false))
+        XCTAssertTrue(ShelfGroup.sameRecipe([], ["a"], branded: true))
+        XCTAssertEqual(ShelfGroup.unbrandedShare, 0.8)
+        // „Gleich wie am …“ nur mit Marke; eine Änderung wird immer gezeigt.
+        let noon = Date(timeIntervalSince1970: 1_800_000_000)
+        let earlier = noon.addingTimeInterval(-3 * 86_400)
+        let only: [CheckReport.LeadSection] = [.receipt]
+        let same: [CheckReport.LeadSection] = [.receipt, .same]
+        let changed: [CheckReport.LeadSection] = [.receipt, .changes]
+        XCTAssertEqual(CheckReport.leadSections(changes: [], previousDate: earlier, hasBrand: false, now: noon), only)
+        XCTAssertEqual(CheckReport.leadSections(changes: [], previousDate: earlier, hasBrand: true, now: noon), same)
+        let change = RecipeChange(key: "nuts", title: "Nüsse", before: nil, after: .contains)
+        XCTAssertEqual(CheckReport.leadSections(changes: [change], previousDate: earlier, hasBrand: false, now: noon), changed)
+    }
+
+    /// Y6: Gleiche Marke und gleicher Name mit mehr als der Hälfte neuer Zutaten: trotzdem Vergleich („Rezeptur
+    /// geändert“), und die alte Zeile wird nicht mehr erinnert.
+    @MainActor
+    func testLauf12Y6SameBrandAlwaysCountsAsChange() throws {
+        let base = try demo()
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        func check(_ ingredients: [String], daysAgo: Int) -> Check {
+            var copy = base
+            copy.product = ProductInfo(name: "Knusper-Müsli", brand: "Hofgold")
+            copy.ingredients = ingredients.map { Ingredient(text: $0, translation: "") }
+            copy.findings = []
+            let check = Check(analysis: copy, photo: nil)
+            container.mainContext.insert(check)
+            check.date = Date.now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            return check
+        }
+        let old = check(["Haferflocken", "Zucker", "Haselnüsse", "Erdbeeren", "Himbeeren", "Honig"], daysAgo: 120)
+        let new = check(["Weizenflakes", "Zartbitterschokolade", "Kakaopulver", "Glukosesirup", "Palmfett", "Honig"], daysAgo: 0)
+        let all = [old, new]
+        XCTAssertEqual(ShelfGroup.make(all).count, 2, "Zeilen der Liste bleiben getrennt")
+        XCTAssertTrue(ShelfInsights.previous(of: new, in: all) === old)
+        let changes = ShelfInsights.changes(from: try XCTUnwrap(old.analysis), to: try XCTUnwrap(new.analysis))
+        XCTAssertTrue(changes.contains { $0.key == Allergen.nuts.rawValue }, "Nüsse fehlen jetzt: Änderung, keine neue Sorte")
+        let reminded = ShelfInsights.latestPerVariant(all)
+        XCTAssertEqual(reminded.count, 1)
+        XCTAssertTrue(reminded.first?.check === new)
+        XCTAssertTrue(ShelfInsights.dueForRecheck(all).isEmpty, "die alte Zeile (120 Tage) ist nicht mehr fällig")
+        XCTAssertTrue(RecheckReminder.plans(for: all).allSatisfy { !$0.keys.contains(RecheckReminder.announceKey(for: old)) })
+        // Andere Marke, gleicher Name: kein Vergleich.
+        var foreign = base
+        foreign.product = ProductInfo(name: "Knusper-Müsli", brand: "Kornkraft")
+        let other = Check(analysis: foreign, photo: nil)
+        container.mainContext.insert(other)
+        other.date = Date.now.addingTimeInterval(-5 * 86_400)
+        XCTAssertTrue(ShelfInsights.previous(of: new, in: all + [other]) === old)
+    }
+
+    /// Y2: Eine geänderte Rezeptur wird schon im oberen Bon-Teil angekündigt.
+    @MainActor
+    func testLauf12Y2ChangeNoticeInTopPart() throws {
+        XCTAssertFalse(CheckReport.showsChangeNotice(nil))
+        XCTAssertFalse(CheckReport.showsChangeNotice([]))
+        XCTAssertTrue(CheckReport.showsChangeNotice([RecipeChange(key: "milk", title: "Milch", before: .traces, after: nil)]))
+        XCTAssertEqual(CheckReport.noHitTopOrder.firstIndex(of: .changeNotice).map { $0 < (CheckReport.noHitTopOrder.firstIndex(of: .reason) ?? 0) }, true)
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["bon.changed.below"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// Y3: Listenkopf ohne Beugung: „Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“.
+    @MainActor
+    func testLauf12Y3ListTitleUninflected() throws {
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let clean = label("de", [Ingredient(text: "Haferflocken", translation: ""), Ingredient(text: "Zucker", translation: "")])
+        let none = AllergenCheck.verdict(for: clean, profile: mia)
+        XCTAssertEqual(none.level, .nothingFound)
+        let names = CheckReport.searchedNames(profile: mia)
+        XCTAssertEqual(CheckReport.listTitle(verdict: none, profile: mia), T("bon.list.searched", names.joined(separator: ", ")))
+        let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Milch", translation: "")]), profile: mia)
+        XCTAssertEqual(CheckReport.listTitle(verdict: hit, profile: mia), T("bon.list.head"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let text = try lauf10Table(language)["bon.list.searched"] ?? ""
+            XCTAssertTrue(text.contains(": %@"), "\(language): Aufzählung nach dem Doppelpunkt")
+        }
+        XCTAssertFalse((try lauf10Table("de")["bon.list.searched"] ?? "").contains("durchsucht"))
+    }
+
+    /// Y4: Mehrteiliges Allergen im Original („frutta a guscio“): „Stelle im Foto“ sucht die Wortgruppe, auch über
+    /// einen Zeilenumbruch.
+    @MainActor
+    func testLauf12Y4PhraseTermsAndPhotoLines() {
+        let nuts = AllergyProfile(allergens: [.nuts], severity: .allergy)
+        var pesto = label("it", [Ingredient(text: "Basilico", translation: "Basilikum")],
+                          traces: "Può contenere tracce di frutta a guscio.", tracesEN: "May contain traces of tree nuts.")
+        pesto.tracesStatement = "Kann Spuren von Schalenfrüchten enthalten."
+        let translated = LabelMarking.make(pesto, profile: nuts, translated: true).traces.filter { $0.status != nil }
+        XCTAssertFalse(translated.isEmpty)
+        XCTAssertTrue(translated.allSatisfy { $0.term == "frutta a guscio" }, translated.map(\.term).description)
+        let original = LabelMarking.make(pesto, profile: nuts, translated: false).traces.filter { $0.status != nil }
+        XCTAssertFalse(original.isEmpty)
+        XCTAssertTrue(original.allSatisfy { $0.term == "frutta a guscio" }, original.map(\.term).description)
+        let ingredient = label("it", [Ingredient(text: "frutta a guscio", translation: "")])
+        let words = LabelMarking.make(ingredient, profile: nuts, translated: false).ingredients.filter { $0.status != nil }
+        XCTAssertEqual(words.count, 3)
+        XCTAssertTrue(words.allSatisfy { $0.term == "frutta a guscio" })
+        // Einzelwort bleibt Einzelwort.
+        let german = label("de", [Ingredient(text: "Haselnüsse (8 %)", translation: "")])
+        XCTAssertEqual(LabelMarking.make(german, profile: nuts, translated: false).ingredients.first { $0.status != nil }?.term, "Haselnüsse")
+        // Zeilen im Foto.
+        XCTAssertEqual(PhotoSpot.match("frutta a guscio", in: ["Ingredienti: basilico", "Può contenere tracce di frutta a",
+                                                               "guscio. Conservare in frigo"]), 1...2)
+        XCTAssertEqual(PhotoSpot.match("Haselnüsse", in: ["Zutaten:", "Haselnusse (8 %), Frucht"]), 1...1)
+        // Gruppe nicht im Foto: zuletzt das längste Wort allein („cáscara“).
+        XCTAssertEqual(PhotoSpot.match("frutos de cáscara", in: ["Puede contener", "cáscara de frutos"]), 1...1)
+        XCTAssertNil(PhotoSpot.match("frutta a guscio", in: ["Zucchero", "Sale"]))
+        XCTAssertNil(PhotoSpot.match("", in: ["Zucchero"]))
+    }
+
+    /// Y7: Zahl im Hinweisfeld passend zur Ansicht oder „insgesamt“.
+    @MainActor
+    func testLauf12Y7BannerCountFollowsView() throws {
+        XCTAssertNil(ShelfView.bannerCount(due: 0, dueShown: 0, filtered: false))
+        let plain = try XCTUnwrap(ShelfView.bannerCount(due: 3, dueShown: 1, filtered: false))
+        XCTAssertEqual(plain.count, 3)
+        XCTAssertFalse(plain.overall)
+        let inView = try XCTUnwrap(ShelfView.bannerCount(due: 3, dueShown: 1, filtered: true))
+        XCTAssertEqual(inView.count, 1)
+        XCTAssertFalse(inView.overall)
+        let elsewhere = try XCTUnwrap(ShelfView.bannerCount(due: 3, dueShown: 0, filtered: true))
+        XCTAssertEqual(elsewhere.count, 3)
+        XCTAssertTrue(elsewhere.overall)
+        XCTAssertEqual(ShelfView.recheckTitle(count: 3, overall: true), T("shelf.recheck.total", 3))
+        XCTAssertEqual(ShelfView.recheckTitle(count: 1, overall: true), T("shelf.recheck.total.one"))
+        XCTAssertEqual(ShelfView.recheckTitle(count: 2, overall: false), ShelfView.recheckTitle(count: 2))
+    }
+
+    /// Randfälle (mit Python-Nachbau py24 über alle Proben geprüft: 0 verloren, 0 schwächer).
+    func testLauf12EdgeCases() {
+        XCTAssertEqual(Detector.find(.gluten, in: "Ramen")?.sure, true)
+        XCTAssertEqual(Detector.find(.gluten, in: "Instant-Ramen")?.sure, true)
+        XCTAssertNil(Detector.find(.gluten, in: "Reis-Ramen"))
+        XCTAssertNil(Detector.find(.gluten, in: "glutenfreie Ramen"))
+        XCTAssertNil(Detector.find(.gluten, in: "Rahmen"))
+        XCTAssertEqual(Detector.find(.celery, in: "Gemüsebrühe")?.sure, false)
+        XCTAssertEqual(Detector.find(.celery, in: "Gemüsefond")?.sure, false)
+        XCTAssertEqual(Detector.find(.celery, in: "Gemüsebrühe (Salz, Sellerie)")?.sure, true)
+        XCTAssertNil(Detector.find(.celery, in: "Hühnerbrühe"))
+        XCTAssertEqual(Detector.find(.mustard, in: "Dijon")?.sure, true)
+        XCTAssertEqual(Detector.find(.mustard, in: "Dijon-Senf")?.sure, true)
+        XCTAssertEqual(Detector.find(.nuts, in: "Pesto")?.sure, false)
+        XCTAssertEqual(Detector.find(.nuts, in: "Pesto alla Genovese")?.sure, false)
+        XCTAssertEqual(Detector.find(.nuts, in: "Cashewkerne")?.sure, true)
+        XCTAssertNil(Detector.find(.nuts, in: "Pinienkerne"))
+    }
+
+    /// Aufräumen L11: ungenutzte Texte entfernt.
+    func testLauf12CleanupUnusedTexts() throws {
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["home.last.short", "home.last.all"] { XCTAssertNil(table[key], "\(language): \(key)") }
+        }
+    }
+
+    /// L2/L3: „Kein Treffer“ eine Stufe kleiner, fett, mit Lupe; „Keine Garantie.“ gleich gewichtet darunter; ein
+    /// Treffer für eine andere Person steht direkt unter der Überschrift, rot getönt.
+    @MainActor
+    func testLauf12DesignNoHitHeaderAndCrossAlert() throws {
+        let mia = AllergyProfile(allergens: [.milk, .eggs, .peanuts], severity: .allergy)
+        let analysis = label("de", [Ingredient(text: "Haferflocken", translation: ""), Ingredient(text: "Haselnüsse", translation: "")])
+        let none = AllergenCheck.verdict(for: analysis, profile: mia)
+        XCTAssertEqual(none.level, .nothingFound)
+        let hit = AllergenCheck.verdict(for: analysis, profile: AllergyProfile(allergens: [.nuts], severity: .severe))
+        XCTAssertEqual(hit.level, .contains)
+        XCTAssertLessThan(ReceiptFont.noHitSize, ReceiptFont.verdictSize)
+        XCTAssertEqual(VerdictHeader.titleWeight(none), .bold)
+        XCTAssertEqual(VerdictHeader.titleWeight(hit), .heavy)
+        XCTAssertEqual(VerdictHeader.symbol(for: none), "magnifyingglass")
+        XCTAssertEqual(VerdictHeader.guaranteeLine(for: none), T("verdict.none.noguarantee"))
+        XCTAssertNil(VerdictHeader.guaranteeLine(for: hit))
+        XCTAssertEqual(VerdictTone.of(none).headline, Palette.ink, "Kein Treffer nie grün, nie rot")
+        // Querverweis direkt nach der Überschrift, vor Vermerk, Begründung und Garantie-Kasten.
+        let order = CheckReport.noHitTopOrder
+        XCTAssertEqual(order.firstIndex(of: .crossCheck), (order.firstIndex(of: .verdict) ?? -9) + 1)
+        XCTAssertLessThan(order.firstIndex(of: .crossCheck) ?? 99, order.firstIndex(of: .guarantee) ?? 0)
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts], severity: .severe))
+        let other = CrossCheck.make(person: me, analysis: analysis, theme: AppRecipe.theme)
+        XCTAssertEqual(other.tone, .avoid)
+        XCTAssertEqual(other.color, Palette.hitLine)
+        XCTAssertEqual(other.tone.tint, Palette.tintAvoid)
+        XCTAssertEqual(other.symbol, "xmark.octagon.fill")
+        XCTAssertEqual(CrossCheck.flagged([other], below: none.level).count, 1)
+        XCTAssertNotNil(UIImage(systemName: VerdictHeader.noHitSymbol))
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertFalse((try lauf10Table(language)["verdict.none.noguarantee"] ?? "").isEmpty, language)
+        }
+    }
+
+    /// L5: Vollbild-Karte passt zuerst groß, dann kleiner, erst dann mit Scrollen und Hinweis.
+    @MainActor
+    func testLauf12DesignFullCardFits() {
+        XCTAssertEqual(FullCardView.fitOrder, [.regular, .compact, .scrolling])
+        XCTAssertLessThan(FullCardView.compactHeadSize, FullCardView.headSize)
+        XCTAssertLessThan(FullCardView.compactExamplesSize, FullCardView.examplesSize)
+        XCTAssertGreaterThanOrEqual(FullCardView.compactHeadSize, 24)
+        XCTAssertGreaterThan(FullCardView.fadeHeight, 0)
+    }
+
+    /// L6: Sprachreihe mit festem Knopf „Alle 10“.
+    @MainActor
+    func testLauf12DesignLanguageMenu() throws {
+        XCTAssertTrue(CardLanguagePicker.showsAllMenu)
+        XCTAssertTrue(CardLanguagePicker.allTitle.contains("\(CardLanguage.all.count)"))
+        for language in SpurenfreiTests.lauf10Languages {
+            XCTAssertTrue((try lauf10Table(language)["card.lang.all"] ?? "").contains("%d"), language)
+        }
+    }
+
+    /// L8 (App-Teil): Symbole der Menüleiste gleichartig, kein hoher 3D-Stapel mehr.
+    @MainActor
+    func testLauf12DesignTabSymbols() {
+        XCTAssertEqual(RootView.tabSymbols.count, 4)
+        XCTAssertEqual(Set(RootView.tabSymbols).count, 4)
+        for symbol in RootView.tabSymbols {
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+            XCTAssertFalse(symbol.contains("3d"), symbol)
+        }
+        XCTAssertEqual(RootView.tabSymbols[1], RootView.shelfSymbol)
+    }
+
+    /// L9: Chips kurz und ohne Unterstreichung; „enthalten“ bleibt lauter als „Spur“.
+    @MainActor
+    func testLauf12DesignCompactChips() {
+        XCTAssertFalse(HitChip.underlinesChip)
+        let nuts = Hit(key: "nuts", title: Allergen.nuts.title, status: .contains, reason: "", allergen: .nuts, fromText: true)
+        XCTAssertEqual(HitChip.title(nuts), Allergen.nuts.shortTitle)
+        let kiwi = Hit(key: "custom:kiwi", title: "Kiwi", status: .traces, reason: "", allergen: nil, fromText: true)
+        XCTAssertEqual(HitChip.title(kiwi), "Kiwi")
+        XCTAssertEqual(HitChip.statusWord(.traces), T("bon.traces"))
+        XCTAssertEqual(HitChip.statusWord(.contains), T("bon.contains"))
+        for severe in [false, true] {
+            let contains = HitChip.style(.contains, tracesMatter: severe)
+            let trace = HitChip.style(.traces, tracesMatter: severe)
+            XCTAssertFalse(contains.dashed)
+            XCTAssertTrue(trace.dashed)
+            XCTAssertNotEqual(contains.fill, Color.clear)
+            XCTAssertEqual(trace.line, severe ? Palette.hitLine : Palette.traceLine, "Farbe nur nach Stärke")
+        }
+        XCTAssertGreaterThan(HitChip.solidBorder, 0)
+    }
+
+    /// L10: Fundstelle 2- bis 3-fach vergrößert, Ausschnitt ohne halbe Nachbarzeilen, Pinch-Zoom begrenzt.
+    @MainActor
+    func testLauf12DesignSpotZoom() {
+        XCTAssertEqual(PhotoSpotView.order.first, .zoom)
+        XCTAssertEqual(PhotoSpotView.order[1], .readLine)
+        let line = CGRect(x: 0.1, y: 0.5, width: 0.7, height: 0.04)
+        let word = CGRect(x: 0.4, y: 0.5, width: 0.1, height: 0.04)
+        let zoom = PhotoSpot.zoomRect(line: line, word: word)
+        XCTAssertEqual(zoom.width, 1 / PhotoSpot.zoomFactor, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(PhotoSpot.zoomFactor, 2)
+        XCTAssertLessThanOrEqual(PhotoSpot.zoomFactor, 3)
+        XCTAssertTrue(zoom.contains(CGPoint(x: word.midX, y: word.midY)))
+        XCTAssertLessThanOrEqual(zoom.height, line.height * 1.6)
+        let whole = PhotoSpot.zoomRect(line: line, word: nil)
+        XCTAssertLessThanOrEqual(whole.minX, line.minX)
+        XCTAssertGreaterThanOrEqual(whole.maxX, line.maxX)
+        let edge = PhotoSpot.zoomRect(line: line, word: CGRect(x: 0.95, y: 0.5, width: 0.04, height: 0.04))
+        XCTAssertLessThanOrEqual(edge.maxX, 1.0001)
+        XCTAssertEqual(PhotoSpotView.clampedZoom(0.5), 1)
+        XCTAssertEqual(PhotoSpotView.clampedZoom(10), PhotoSpotView.maxZoom)
+        XCTAssertFalse(T("spot.read").isEmpty)
+    }
+
+    /// L14: ein Kamera-Knopf und ein Menü statt drei Symbolen; Vorschau als Packungsfarbe mit Markenbuchstabe;
+    /// kleines Abzeichen mit hellem Ring.
+    @MainActor
+    func testLauf12DesignShelfHeaderAndThumbnails() {
+        XCTAssertEqual(ShelfView.toolOrder, [.scan, .menu])
+        XCTAssertEqual(ShelfView.menuParts, [.filter, .saved, .export])
+        XCTAssertEqual(ShelfView.menuSymbol(filter: .all, savedOnly: false), ShelfView.filterSymbol(.all))
+        XCTAssertNotEqual(ShelfView.menuSymbol(filter: .all, savedOnly: true), ShelfView.filterSymbol(.all))
+        XCTAssertEqual(CheckRow.initial(brand: "Hofgold", name: "Knusper-Müsli"), "H")
+        XCTAssertEqual(CheckRow.initial(brand: "", name: "pesto alla Genovese"), "P")
+        XCTAssertNil(CheckRow.initial(brand: " ", name: ""))
+        let red = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+        let color = CheckRow.packColor(red)
+        XCTAssertNotNil(color)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color?.getRed(&r, green: &g, blue: &b, alpha: &a)
+        XCTAssertGreaterThan(r, 0.8)
+        XCTAssertLessThan(g, 0.2)
+        XCTAssertEqual(CheckRow.letterColor(on: UIColor.black), Color.white)
+        XCTAssertEqual(CheckRow.letterColor(on: UIColor.white), Color(hex: 0x2B2420))
+        XCTAssertEqual(CheckRow.letterColor(on: nil), Palette.ink)
+        XCTAssertEqual(CheckRow.badgeRing, 2)
+    }
+
+    /// L15: Schutzplan mit nummerierten Schritten samt Unterzeile, kräftigem Fortschritt und Vorschau des Berichts.
+    @MainActor
+    func testLauf12DesignShieldPlan() throws {
+        XCTAssertEqual(ShieldPlanView.stepNumber(0), "1")
+        XCTAssertEqual(ShieldPlanView.stepNumber(2), "3")
+        XCTAssertGreaterThanOrEqual(ShieldPlanView.detailLines, 2)
+        XCTAssertGreaterThanOrEqual(ShieldPlanView.progressHeight, 6)
+        let parts = ShieldPlanView.parts
+        XCTAssertEqual(parts.firstIndex(of: .preview), (parts.firstIndex(of: .steps) ?? -9) + 1)
+        for step in ShieldPlanView.steps { XCTAssertFalse(step.detail.isEmpty) }
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["plan.preview", "plan.preview.before", "plan.preview.after"] {
+                XCTAssertNotNil(table[key], "\(language): \(key)")
+            }
+        }
     }
 }

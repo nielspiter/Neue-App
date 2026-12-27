@@ -14,7 +14,7 @@ struct ShieldView: View {
     @ScaledMetric(relativeTo: .title) private var sentenceSize: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
     let onScan: (CheckKind) -> Void
-    let onShowShelf: () -> Void
+    // Lauf 12 (Aufräumen L11): `onShowShelf` entfernt (seit Lauf 11 ungenutzt).
     let onShowProfile: () -> Void
     var onShowCard: () -> Void = {}
 
@@ -404,8 +404,7 @@ struct ShieldView: View {
     static let maxTilesPerRow = 2
     /// Mindesthöhe jeder Zeile (Punkt 6: ≥ 56 pt statt drei 112-pt-Kacheln).
     static let rowMinHeight: CGFloat = 56
-    /// Breite der Symbolspalte in der Liste (Lauf 5: Zeilen ohne Packungsfoto, darum 32 statt 56).
-    static let symbolColumn: CGFloat = 32
+    // Lauf 12 (Aufräumen L11): `symbolColumn` entfernt (nur noch von Tests gelesen).
 
     /// Lauf 9 (Entwurf D): Nebenaktionen als Kacheln nebeneinander (Papier, Ecke 14, 1-pt-Linie), darunter bei
     /// Bedarf „erneut prüfen“ als eine Zeile.
@@ -478,29 +477,9 @@ struct ShieldView: View {
     /// Symbol der Zeilen auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
     static let recheckSymbolColor: Color = Palette.ink
 
-    /// Lauf 6 (D31): Unterzeilen höchstens eine Zeile. Lauf 7 (D42): zwei Zeilen, "Du hast es vor über drei Monaten
-    /// geprüft …" war abgeschnitten.
-    static let detailLineLimit = 2
-
     // Lauf 10 (Aufräumen): `lastReceipt`, `receiptStub` und `stubLine` entfernt. Lauf 11 (H5): auch `lastTile`
-    // („Zuletzt“) und `lineRow` („erneut prüfen“) – beides steht jetzt in „Produkte“ (die Liste zeigt die neueste
-    // Prüfung oben, `ShelfView.recheckBanner`). `stubWords` bleibt, weil ein bestehender Test es prüft.
-
-    /// Markierte Wörter für den Bon-Abriss (höchstens drei, jedes Wort nur einmal).
-    static func stubWords(_ check: Check, profile: AllergyProfile) -> [MarkedWord] {
-        guard let analysis = check.analysis, check.kind == .label else { return [] }
-        let marking = LabelMarking.make(analysis, profile: profile, translated: true)
-        var seen = Set<String>()
-        var out: [MarkedWord] = []
-        for word in marking.ingredients + marking.traces where word.status != nil {
-            let key = word.text.lowercased()
-            if seen.contains(key) { continue }
-            seen.insert(key)
-            out.append(word)
-            if out.count == 3 { break }
-        }
-        return out
-    }
+    // („Zuletzt“) und `lineRow` („erneut prüfen“) – beides steht jetzt in „Produkte“ (`ShelfView.recheckBanner`).
+    // Lauf 12 (Aufräumen L11): auch `stubWords` und `detailLineLimit` (nur noch von Tests gelesen).
 }
 
 /// Zeile für eine Prüfung (Prüfrunde 26.12., D4): Packungsfoto 56 pt, Name, Treffer als rotes Wort, bei alten
@@ -517,16 +496,12 @@ struct CheckRow: View {
     var variantNote: String? = nil
     /// Lauf 7 (D52): Urteils-Abzeichen unten rechts am Vorschaubild (Produkte).
     var showsBadge = false
+    /// Lauf 12 (Y6): „Erneut prüfen“ von außen (Produktliste: nur Zeilen, die wirklich erinnert werden). nil = nach Alter.
+    var due: Bool? = nil
 
     var body: some View {
         HStack(spacing: 14) {
-            Group {
-                if let data = check.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    ZStack { Palette.surface; Image(systemName: symbol).foregroundStyle(Color.readableSecondary) }
-                }
-            }
+            thumbnail
             .frame(width: thumbSize, height: thumbSize)
             .clipShape(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous))
             // Heller Rand, damit helle Packungsfotos nicht in den Grund laufen.
@@ -534,13 +509,16 @@ struct CheckRow: View {
             .overlay(alignment: .bottomTrailing) {
                 if showsBadge, let verdict {
                     let badge = CheckRow.badge(verdict, theme: theme)
+                    // Lauf 12 (L14): kleiner (20 pt, Zeichen 11 pt) mit hellem 2-pt-Ring, liegt nicht mehr wie ein
+                    // Knopf auf dem Vorschaubild.
                     Image(systemName: badge.symbol)
                         .font(.system(size: CheckRow.badgeSymbolSize, weight: .bold))
                         .foregroundStyle(badge.color)
                         .frame(width: CheckRow.badgeSize, height: CheckRow.badgeSize)
                         .background(Circle().fill(Palette.paper))
-                        .overlay(Circle().strokeBorder(Palette.line, lineWidth: 1))
-                        .offset(x: 5, y: 5)
+                        .overlay(Circle().strokeBorder(Palette.paper, lineWidth: CheckRow.badgeRing))
+                        .overlay(Circle().strokeBorder(Palette.line, lineWidth: 0.5))
+                        .offset(x: 4, y: 4)
                         .accessibilityHidden(true)
                 }
             }
@@ -604,7 +582,73 @@ struct CheckRow: View {
     }
 
     private var isDue: Bool {
-        check.kind == .label && !check.productName.isEmpty && ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays
+        if let due { return due }
+        return check.kind == .label && !check.productName.isEmpty && ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays
+    }
+
+    /// Lauf 12 (L14): Vorschau als Packungsfarbe mit Markenbuchstabe (das verkleinerte Foto war unlesbar). Die Farbe
+    /// ist der Mittelwert des Fotos; ohne Foto Leinen mit dem Zeichen der Art.
+    @ViewBuilder
+    private var thumbnail: some View {
+        let photo = check.photo.flatMap { UIImage(data: $0) }
+        let color = photo.flatMap { CheckRow.packColor($0) }
+        ZStack {
+            if let color {
+                Color(uiColor: color)
+            } else {
+                Palette.surface
+            }
+            if let letter = CheckRow.initial(brand: check.brand, name: check.productName), check.kind == .label {
+                Text(letter)
+                    .font(.system(size: thumbSize * CheckRow.letterScale, weight: .heavy, design: .serif))
+                    .foregroundStyle(CheckRow.letterColor(on: color))
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: thumbSize * 0.36, weight: .semibold))
+                    .foregroundStyle(color == nil ? Color.readableSecondary : CheckRow.letterColor(on: color))
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Lauf 12 (L14): Buchstabe groß im Vorschaubild (Anteil der Kantenlänge).
+    static let letterScale: CGFloat = 0.5
+
+    /// Lauf 12 (L14): erster Buchstabe der Marke, sonst des Produkts; `nil` ohne beides.
+    static func initial(brand: String, name: String) -> String? {
+        let source = brand.trimmingCharacters(in: .whitespaces).isEmpty ? name : brand
+        guard let first = source.first(where: { $0.isLetter || $0.isNumber }) else { return nil }
+        return String(first).uppercased()
+    }
+
+    /// Lauf 12 (L14): mittlere Farbe des Fotos (1 × 1 Pixel gezeichnet).
+    static func packColor(_ image: UIImage) -> UIColor? {
+        guard let cgImage = image.cgImage else { return nil }
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return true
+        }
+        guard drawn else { return nil }
+        return UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255, alpha: 1)
+    }
+
+    /// Lauf 12 (L14): Helligkeit (0 dunkel … 1 hell) für die Schriftfarbe auf der Packungsfarbe.
+    static func luminance(_ color: UIColor) -> CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 1 }
+        return 0.299 * red + 0.587 * green + 0.114 * blue
+    }
+
+    /// Lauf 12 (L14): Weiß auf dunkler, Tinte auf heller Packungsfarbe; ohne Foto Tinte.
+    static func letterColor(on color: UIColor?) -> Color {
+        guard let color else { return Palette.ink }
+        return luminance(color) < 0.6 ? Color.white : Color(hex: 0x2B2420)
     }
 
     private var symbol: String {
@@ -680,6 +724,8 @@ struct CheckRow: View {
     }
 
     /// Lauf 11 (H4): Abzeichen 26 pt mit 18-pt-Zeichen (vorher 22 pt mit rund 14 pt, wirkte wie 16 px).
-    static let badgeSize: CGFloat = 26
-    static let badgeSymbolSize: CGFloat = 18
+    /// Lauf 12 (L14): 20 pt mit 12-pt-Zeichen und hellem 2-pt-Ring (26 pt lag wie ein Knopf auf dem Bild).
+    static let badgeSize: CGFloat = 20
+    static let badgeSymbolSize: CGFloat = 12
+    static let badgeRing: CGFloat = 2
 }

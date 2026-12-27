@@ -567,6 +567,10 @@ final class Check {
     @Attribute(.externalStorage) var photo: Data?
     /// Stand der gespeicherten Prüfung. Fehlt bei Prüfungen aus älteren Fassungen der App (Prüfrunde 26.12., Lauf 3, G9).
     var formatVersion: Int? = nil
+    /// Lauf 12 (Y8): Für wen die Prüfung gelesen wurde (Kennung und Name der damals gewählten Person). Leer bei
+    /// Prüfungen aus älteren Fassungen; dann nennt der Vermerk keinen Namen.
+    var readForID: String = ""
+    var readForName: String = ""
 
     /// Seit Lauf 3 bekommt jede neue Prüfung diesen Stand.
     static let currentFormat = 3
@@ -622,6 +626,15 @@ final class Check {
 
     var productKey: String { ShelfInsights.productKey(name: productName, brand: brand) }
 
+    /// Lauf 12 (Y5): Marke gelesen?
+    var hasBrand: Bool { !Matching.key(brand).isEmpty }
+
+    /// Lauf 12 (Y8): Person merken, für die gerade gelesen wird.
+    func noteReadFor(_ person: Person) {
+        readForID = person.id
+        readForName = person.isMe ? "" : person.name
+    }
+
     /// "Alle Daten löschen": jede Prüfung einzeln, damit SwiftData auch die außerhalb gespeicherten Fotos
     /// (`externalStorage`) sicher mitlöscht (Lauf 4, N8; `delete(model:)` löscht in einem Zug an der Datenbank vorbei).
     /// Gibt die Zahl der gelöschten Prüfungen zurück.
@@ -658,10 +671,21 @@ enum ShelfInsights {
         Matching.key(brand + " " + name)
     }
 
-    /// Die letzte frühere Prüfung desselben Produkts und derselben Sorte (nur Etiketten mit Namen). Gleiche Zeile wie in
-    /// der Produktliste (`ShelfGroup`, Lauf 5, K6): Müsli Schoko wird nicht mit Müsli Beere verglichen.
+    /// Die letzte frühere Prüfung desselben Produkts (nur Etiketten mit Namen).
+    /// Lauf 12 (Y6): Bei gelesener Marke zählt jede frühere Prüfung mit gleicher Marke und gleichem Namen, auch aus
+    /// einer anderen Zeile (Sorte). Vorher wurde eine Rezeptur mit mehr als der Hälfte neuer Zutaten als „neue Sorte“
+    /// ohne „Rezeptur geändert“ gezeigt – falsch beruhigend. Ohne Marke bleibt es bei der Zeile (Y5: dort gilt die
+    /// strengere Regel aus `ShelfGroup.sameRecipe(_:_:branded:)`).
     static func previous(of check: Check, in checks: [Check]) -> Check? {
-        ShelfGroup.others(of: check, in: checks)
+        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return nil }
+        let candidates: [Check]
+        if check.hasBrand {
+            let key = check.productKey
+            candidates = checks.filter { $0 !== check && $0.kind == .label && $0.hasBrand && $0.productKey == key }
+        } else {
+            candidates = ShelfGroup.others(of: check, in: checks)
+        }
+        return candidates
             .filter { $0.date < check.date }
             .max { $0.date < $1.date }
     }
@@ -697,9 +721,21 @@ enum ShelfInsights {
     }
 
     /// Wie `latestPerProduct`, mit fester Kennung der Zeile (für Mitteilungen: zwei Sorten dürfen sich nicht ersetzen).
+    /// Lauf 12 (Y6): Bei gelesener Marke erinnert nur die Zeile mit der neuesten Prüfung von Marke und Name; eine ältere
+    /// Zeile derselben Ware (vorher als „andere Sorte“ weiter fällig) wird nicht mehr gemeldet.
     static func latestPerVariant(_ checks: [Check]) -> [(id: String, check: Check)] {
         let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
-        return ShelfGroup.make(labels).map { group -> (id: String, check: Check) in
+        var newest: [String: Date] = [:]
+        for check in labels where check.hasBrand {
+            let key = check.productKey
+            if let known = newest[key], known >= check.date { continue }
+            newest[key] = check.date
+        }
+        return ShelfGroup.make(labels).filter { group in
+            let latest = group.latest
+            guard latest.hasBrand, let date = newest[latest.productKey] else { return true }
+            return latest.date >= date
+        }.map { group -> (id: String, check: Check) in
             (id: group.id.storageID ?? group.latest.productKey, check: group.latest)
         }
     }

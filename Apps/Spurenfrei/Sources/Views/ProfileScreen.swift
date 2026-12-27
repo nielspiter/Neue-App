@@ -6,9 +6,7 @@ import PhotoCore
 struct ProfileScreen: View {
     /// D22 (Lauf 4): Abzeichen werden im Profil nicht gezeigt.
     static let showsBadges = false
-    /// D28 (Lauf 4): dasselbe Symbol für jede Person. Lauf 11 (H9): in der Liste nicht mehr gezeigt (Gesichter,
-    /// `usesFaces`); bleibt als Wert, weil ein bestehender Test ihn prüft.
-    static let personSymbol = "person.fill"
+    // Lauf 12 (Aufräumen L11): `personSymbol` entfernt (seit Lauf 11 Gesichter, `usesFaces`).
     /// Lauf 11 (H9): Personen mit ihrem gezeichneten Gesicht (30 pt), wie überall sonst in der App.
     static let usesFaces = true
     static let faceSize: CGFloat = 30

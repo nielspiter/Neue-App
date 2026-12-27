@@ -35,47 +35,114 @@ struct ShieldPlanView: View {
     /// Lauf 7 (D49): Fortschritt, der Fragebogen (3 Schritte) ist fertig.
     static let progressSegments = 3
 
-    /// Lauf 7 (D49): Schritte je eine Zeile mit Symbol (vorher drei dichte Absätze). Der erklärende Satz bleibt für
-    /// VoiceOver als Hinweis erhalten.
+    /// Lauf 7 (D49): Schritte je eine Zeile mit Symbol (vorher drei dichte Absätze).
+    /// Lauf 12 (L15): nummeriert (1, 2, 3 im Kreis) mit Unterzeile – vorher nur der Titel, die Erklärung hörte nur
+    /// VoiceOver.
     private var stepRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(ShieldPlanView.steps.enumerated()), id: \.offset) { index, step in
-                if index > 0 { Divider().padding(.leading, 40) }
-                HStack(spacing: 14) {
-                    Image(systemName: ShieldPlanView.stepSymbols[index % ShieldPlanView.stepSymbols.count])
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 26)
+                if index > 0 { Divider().padding(.leading, ShieldPlanView.numberSize + 14) }
+                HStack(alignment: .top, spacing: 14) {
+                    Text(ShieldPlanView.stepNumber(index))
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: ShieldPlanView.numberSize, height: ShieldPlanView.numberSize)
+                        .background(Circle().fill(theme.accent))
                         .accessibilityHidden(true)
-                    Text(step.title)
-                        .font(.headline)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Label {
+                            Text(step.title)
+                                .font(.headline)
+                                .foregroundStyle(Palette.ink)
+                        } icon: {
+                            Image(systemName: ShieldPlanView.stepSymbols[index % ShieldPlanView.stepSymbols.count])
+                                .foregroundStyle(theme.accent)
+                        }
+                        Text(step.detail)
+                            .font(theme.font(.subheadline))
+                            .foregroundStyle(Palette.secondaryInk)
+                            .lineLimit(ShieldPlanView.detailLines)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 13)
+                .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
-                .accessibilityHint(step.detail)
             }
         }
     }
 
+    /// Lauf 12 (L15): Nummer im Kreis.
+    static func stepNumber(_ index: Int) -> String { String(index + 1) }
+    static let numberSize: CGFloat = 28
+    /// Lauf 12 (L15): Unterzeile höchstens drei Zeilen.
+    static let detailLines = 3
+
     /// Lauf 7 (D49): Schrittanzeige wie im Fragebogen, alle drei Abschnitte voll: „Fertig eingerichtet“.
+    /// Lauf 12 (L15): kräftiger (6 pt hoch, 30 pt breit, Schrift in Tinte), vorher blass.
     private var progress: some View {
         HStack(spacing: 10) {
             HStack(spacing: 4) {
                 ForEach(0..<ShieldPlanView.progressSegments, id: \.self) { _ in
-                    Capsule().fill(theme.accent).frame(width: 22, height: 4)
+                    Capsule().fill(theme.accent).frame(width: ShieldPlanView.progressWidth, height: ShieldPlanView.progressHeight)
                 }
             }
-            Text(T("plan.progress"))
-                .font(theme.font(.footnote, weight: .semibold))
-                .foregroundStyle(Palette.secondaryInk)
+            Label(T("plan.progress"), systemImage: "checkmark")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("plan.progress"))
     }
+
+    static let progressWidth: CGFloat = 30
+    static let progressHeight: CGFloat = 6
+
+    /// Lauf 12 (L15): Vorschau des ersten Prüfberichts – ein kleiner Bon mit dem ersten eigenen Allergen als Treffer,
+    /// damit man sieht, was nach dem Foto kommt. Deutlich als Beispiel bezeichnet.
+    @ViewBuilder
+    private var reportPreview: some View {
+        if let first = profile.allergens.first {
+            let tone = FindingStatus.contains.tone(tracesMatter: profile.severity.tracesMatter)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("plan.preview").uppercased())
+                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .tracking(ReceiptFont.monoTracking)
+                    .foregroundStyle(Palette.mono)
+                HStack(spacing: 8) {
+                    Image(systemName: "xmark.octagon.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Palette.hitLine)
+                        .accessibilityHidden(true)
+                    Text(T("verdict.notfor", T("person.you")))
+                        .font(.system(size: 22, weight: .heavy))
+                        .foregroundStyle(Palette.hitLine)
+                }
+                HStack(spacing: 0) {
+                    Text(T("bon.ingredients") + " ").font(.subheadline.weight(.bold))
+                    Text(T("plan.preview.before"))
+                    Text(first.shortTitle)
+                        .font(.subheadline.weight(tone.weight))
+                        .foregroundStyle(tone.onFill)
+                        .padding(.horizontal, 3)
+                        .background(MarkFill(tone: tone))
+                    Text(T("plan.preview.after"))
+                }
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .receiptPaper(fill: Palette.tintAvoid, top: true, bottom: true)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Lauf 12 (L15): Teile der Seite von oben nach unten (getestet).
+    enum Part: String, CaseIterable { case progress, title, watch, steps, preview, footer }
+    static let parts: [Part] = [.progress, .title, .watch, .steps, .preview, .footer]
 
     var body: some View {
         ScrollView {
@@ -111,6 +178,8 @@ struct ShieldPlanView: View {
 
                 SectionHeader(T("plan.how"))
                 stepRows
+
+                reportPreview
 
                 Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
             }
