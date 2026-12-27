@@ -29,6 +29,7 @@
 "diary.add.text" = "Ajouter";
 "diary.bed.missing" = "Heure du coucher manquante";
 "diary.day.missing" = "Aucune entrée, touchez pour en ajouter une";
+"diary.deletefailed" = "La suppression a échoué, tout est encore là. Réessayez.";
 "diary.empty.body" = "Le soir, réglez le réveil, puis touchez « Noter l’heure du coucher » au coucher.";
 "diary.empty.go" = "Aller à Nuit";
 "diary.empty.title" = "Votre première nuit commence ce soir";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Mois entier";
 "diary.month.before" = "Mois précédent";
 "diary.month.less" = "Deux semaines";
+"diary.savefailed" = "Le journal n’a pas pu être enregistré. Le stockage de l’iPhone est peut-être plein. Un réveil réglé reste actif.";
 "diary.wake.missing" = "Heure du lever manquante";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Soirée : %d notés";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Endormissement";
 "morning.choose" = "Touchez ci-dessous votre ressenti.";
 "morning.decline" = "Ne pas noter";
+"morning.decline.confirm" = "Ne pas noter dans le journal ? La proposition disparaîtra.";
 "morning.delete" = "Supprimer la nuit";
 "morning.delete.confirm" = "Supprimer cette nuit de votre journal ?";
 "morning.evening" = "Hier soir";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "ex. bruit dehors";
 "morning.optional" = "en minutes, facultatif";
 "morning.overlap" = "Il existe déjà une saisie pour cette période.";
+"morning.overlap.leave" = "Ce que vous avez saisi ici n’est pas encore enregistré et sera perdu.";
 "morning.overlap.open" = "Ouvrir la saisie existante";
 "morning.save" = "Enregistrer";
 "morning.savefailed" = "La saisie n’a pas pu être enregistrée. Le stockage de l’iPhone est peut-être plein. Réessayez.";
@@ -310,6 +314,8 @@
 "trend.group.late" = "Après minuit";
 "trend.inbed" = "Au lit, en moyenne";
 "trend.inbed.short" = "Au lit";
+"trend.left" = "Non compté";
+"trend.left.open" = "heure manquante";
 "trend.locked.button" = "Découvrir Tintono Plus";
 "trend.locked.title" = "30 jours avec Tintono Plus";
 "trend.locked.title.all" = "Tous les mois avec Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Fort tout de suite";
 "window.off.short" = "désactivé";
 "window.quiet" = "%@ doux";
+"zone.now" = "Heures valables pour %@.";
+"zone.use" = "Passer à %@";

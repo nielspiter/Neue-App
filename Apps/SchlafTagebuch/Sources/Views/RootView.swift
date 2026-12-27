@@ -45,7 +45,9 @@ struct RootView: View {
                 evening = nil
                 if let night { openMorning(night) }
             }
+            .saveAlert()
         }
+        .saveAlert(isActive: evening == nil && morning == nil)
         .onChange(of: engine.hasRung) { _, hasRung in
             guard hasRung, engine.isSet else { return }
             // Blätter dieser Ebene liegen über allem und müssen selbst weichen.
@@ -99,7 +101,7 @@ struct RootView: View {
         ]) { id in
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
-            case "trend": TrendView(onNight: { tab = "night" })
+            case "trend": TrendView(onNight: { tab = "night" }, onDiary: { tab = "diary" })
             case "me": ProfileScreen(onAlarm: { setAlarm($0) }, onNight: { tab = "night" })
             default: NightHomeView(onAlarm: { setAlarm($0) }, onNight: beginNight, onFree: beginFreeNight, onOpenNight: { morning = MorningDraft(night: $0) })
             }
@@ -173,12 +175,12 @@ struct RootView: View {
             engine.resume(state)
             evening = NightEntry(night: latest)
         case let .finish(wake, isGuess):
-            latest.getUp(at: wake, isGuess: isGuess)
+            NightStart.getUp(latest, at: wake, isGuess: isGuess, in: context)
             // Räumt auch übrig gebliebene Mitteilungen und den System-Wecker weg.
             engine.stop()
             openMorning(latest)
         }
-        try? context.save()
+        if nights.count > 1 { DiaryStore.save(context) }
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen set|change|bedtime|morning|night|nightDim|ringing`).
@@ -258,7 +260,26 @@ struct RootView: View {
         case "edit":
             morning = latest.map { MorningDraft(night: $0) }
         case "add":
-            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).filter { $0.wakeTime != nil && !$0.isNap }.map { $0.facts.wakeDay(.current) }, now: ShotClock.now())
+            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).mainDays(), now: ShotClock.now())
+        case "overlap":
+            guard let latest, let wake = latest.wakeTime else { break }
+            var draft = MorningDraft(bed: latest.bedtime.addingTimeInterval(3600), wake: wake)
+            draft.feeling = 4
+            morning = draft
+        case "shift":
+            // Schichtarbeit: nur kurzer Schlaf am Vormittag, dazu ein Schläfchen am Abend.
+            for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
+            for back in 1...5 {
+                guard let day = Calendar.current.date(byAdding: .day, value: -back, to: ShotClock.now()),
+                      let bed = Calendar.current.date(bySettingHour: 9, minute: 30, second: 0, of: day) else { continue }
+                for (start, length) in [(bed, 210.0), (bed.addingTimeInterval(9 * 3600), 45.0)] where back < 3 || length > 60 {
+                    let night = Night(bedtime: start)
+                    night.getUp(at: start.addingTimeInterval(length * 60))
+                    night.feeling = length > 60 ? 3 : 4
+                    context.insert(night)
+                }
+            }
+            try? context.save()
         case "empty":
             for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
             try? context.save()

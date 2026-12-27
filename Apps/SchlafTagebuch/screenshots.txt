@@ -28,6 +28,9 @@ light
 15-mittagsschlaf-vorschlag -shotStage 2 -seedDemo YES -shotOpen nap
 15-aufstehzeit-fehlt -shotStage 2 -seedDemo YES -shotOpen wakeTime
 10-tagebuch-mittagsschlaf -shotStage 2 -seedDemo YES -startTab diary -shotOpen napDiary
+07-verlauf-nicht-mitgezaehlt -shotStage 2 -seedDemo YES -startTab trend -shotOpen shift -shotScroll bottom
+10-tagebuch-schichtarbeit -shotStage 2 -seedDemo YES -startTab diary -shotOpen shift
+06-ueberschneidung -shotStage 2 -seedDemo YES -shotOpen overlap
 06-morgen -shotStage 2 -seedDemo YES -shotOpen morning
 06-morgen-offen -shotStage 2 -seedDemo YES -shotOpen morningOpen
 06-nacht-aendern -shotStage 2 -seedDemo YES -shotOpen edit

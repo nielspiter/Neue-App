@@ -6,8 +6,8 @@ import PhotoCore
 enum SleepProtocol {
     static let nightsCount = 14
 
-    /// Die Nächte im Protokoll, älteste zuerst. Mittagsschlaf gehört nicht dazu.
-    static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(nights.filter { !$0.isNap }.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
+    /// Die Nächte im Protokoll, älteste zuerst. Schläfchen gehören nicht dazu.
+    static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(SleepDays.main(nights).sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
 
     static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
         recent(nights).map { night in

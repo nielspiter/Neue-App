@@ -8,6 +8,8 @@ import PhotoCore
 /// Dann, mit eigener Überschrift, der Schnitt und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
+    /// Zum Tagebuch: Dort stehen die Einträge, die hier nicht mitzählen.
+    var onDiary: () -> Void = {}
 
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,8 +50,26 @@ struct TrendView: View {
 
     private var isLocked: Bool { range != .week && !hasAccess }
 
-    /// Nächte mit offener Zeit und Mittagsschlaf zählen nirgends mit.
-    private var usable: [NightFacts] { nights.filter(\.isUsable).map(\.facts) }
+    /// Nächte mit offener Zeit und Schläfchen zählen nirgends mit.
+    private var usable: [NightFacts] { nights.counted.map(\.facts) }
+
+    /// Was im Zeitraum im Tagebuch steht und hier nicht mitzählt.
+    static func left(_ nights: [Night], days: Int?, now: Date = .now, calendar: Calendar = .current) -> (naps: Int, open: Int) {
+        let naps = nights.napIDs
+        func count(_ some: [Night]) -> Int { select(some.map(\.facts), days: days, now: now, calendar: calendar).count }
+        return (count(nights.filter { naps.contains($0.id) }), count(nights.filter { $0.isOpen && !naps.contains($0.id) }))
+    }
+
+    /// „Nicht mitgezählt: 5 × Schläfchen“, führt ins Tagebuch.
+    @ViewBuilder private var leftRow: some View {
+        let left = Self.left(nights, days: range.days, now: today)
+        let parts = [left.naps > 0 ? "\(left.naps) × " + T("kind.nap") : "", left.open > 0 ? "\(left.open) × " + T("trend.left.open") : ""]
+        if left.naps + left.open > 0 {
+            Button(action: onDiary) { ListRow(T("trend.left"), parts.filter { !$0.isEmpty }.joined(separator: ", ")) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("tab.diary"))
+        }
+    }
 
     private var facts: [NightFacts] { Self.select(usable, days: range.days, now: today) }
 
@@ -79,6 +99,7 @@ struct TrendView: View {
             .padding(.bottom, Metrics.softEdge(isBig: typeSize.isAccessibilitySize))
         }
         .softBottom()
+        .shotScroll()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isLocked {
                 FixedAction(content: plusButton)
@@ -146,6 +167,7 @@ struct TrendView: View {
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .all ? 20 : 12) }
             if range == .week { week(facts).padding(.top, 28) }
             values(facts).padding(.top, 30)
+            leftRow
             comparison(without: lead?.note)
         }
     }
@@ -322,6 +344,7 @@ struct TrendView: View {
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(T("trend.empty"), size: 28)
             footnote(T("trend.empty.sub")).padding(.top, 6)
+            leftRow.padding(.top, 14)
             SunRows(items: example)
                 .accessibilityHidden(true)
                 .padding(.top, 20)

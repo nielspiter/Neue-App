@@ -3,7 +3,7 @@ import SwiftData
 import UserNotifications
 @testable import SchlafTagebuch
 
-/// Mittagsschlaf, vermutete Zeiten, Zeitzonen und die kleinen Mängel aus der Nachprüfung vom 27.12.
+/// Schläfchen, vermutete Zeiten, Zeitzonen und die kleinen Mängel aus der Nachprüfung vom 27.12.
 @MainActor
 final class FunktionTests: XCTestCase {
     private func calendar(_ zone: String) -> Calendar {
@@ -61,15 +61,13 @@ final class FunktionTests: XCTestCase {
     override func setUp() async throws { NightState.clear() }
     override func tearDown() async throws { NightState.clear() }
 
-    // MARK: N1 Mittagsschlaf
+    // MARK: N1 Schläfchen
 
     func testNapsNeverChangeTheAverageOfTheNights() {
         let nights = (1...7).map { night(date(12, $0, 23, 0, vienna), date(12, $0 + 1, 7, 0, vienna), zone: vienna) }
         let naps = [3, 5].map { night(date(12, $0, 13, 0, vienna), date(12, $0, 13, 45, vienna), feeling: 1, zone: vienna) }
-        XCTAssertTrue(naps.allSatisfy(\.isNap))
-        XCTAssertFalse(nights.contains(where: \.isNap))
-        XCTAssertFalse(naps.contains(where: \.isUsable), "Zählt weder im Verlauf noch im Protokoll")
-        let counted = (nights + naps).filter(\.isUsable).map(\.facts)
+        XCTAssertEqual((nights + naps).napIDs, Set(naps.map(\.id)), "Zählt weder im Verlauf noch im Protokoll")
+        let counted = (nights + naps).counted.map(\.facts)
         XCTAssertEqual(counted.count, 7)
         XCTAssertEqual(SleepMath.averageInBed(counted), 8 * 3600)
         XCTAssertEqual(SleepMath.averageFeeling(counted), 4)
@@ -97,19 +95,219 @@ final class FunktionTests: XCTestCase {
         let context = try store()
         let short = night(date(12, 14, 10, 0, vienna), date(12, 14, 13, 0, vienna), zone: vienna)
         context.insert(short)
-        XCTAssertTrue(short.isNap)
+        XCTAssertEqual([short].counted.count, 1, "Der einzige Schlaf des Tages ist der Hauptschlaf")
         var draft = MorningDraft(night: short)
-        draft.choose(.night)
+        draft.choose(.nap, among: [short])
         draft.save(in: context)
-        XCTAssertFalse(short.isNap)
-        XCTAssertTrue(short.isUsable)
+        XCTAssertEqual([short].napIDs, [short.id])
         draft = MorningDraft(night: short)
-        XCTAssertFalse(draft.isNap, "Die Wahl bleibt")
-        draft.choose(.nap)
-        XCTAssertNil(draft.kind, "Wieder wie die Zeiten")
-        // Langer Schlaf am Tag nach der Nachtschicht ist von selbst eine Nacht.
-        XCTAssertEqual(SleepKind.suggested(bed: date(12, 14, 9, 0, vienna), wake: date(12, 14, 15, 0, vienna), calendar: vienna), .night)
-        XCTAssertEqual(SleepKind.suggested(bed: date(12, 14, 23, 0, vienna), wake: date(12, 15, 1, 0, vienna), calendar: vienna), .night)
+        XCTAssertTrue(draft.isNap(among: [short]), "Die Wahl bleibt")
+        draft.choose(.night, among: [short])
+        XCTAssertNil(draft.kind, "Wieder wie vorgeschlagen")
+        // Umgekehrt: neben einer Nacht ein Schläfchen, das jemand als Hauptschlaf zählt.
+        let real = night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), zone: vienna)
+        XCTAssertTrue(draft.isNap(among: [short, real]))
+        draft.choose(.night, among: [short, real])
+        draft.save(in: context)
+        XCTAssertEqual([short, real].counted.count, 2)
+    }
+
+    // MARK: M1, M2 Schläfchen oder Hauptschlaf
+
+    func testShortSleepBesideANightNeverCountsAtAnyHour() {
+        let nights = (1...7).map { night(date(12, $0, 23, 0, vienna), date(12, $0 + 1, 7, 0, vienna), zone: vienna) }
+        let naps = [night(date(12, 3, 18, 30, vienna), date(12, 3, 19, 15, vienna), zone: vienna),
+                    night(date(12, 5, 8, 30, vienna), date(12, 5, 9, 15, vienna), zone: vienna),
+                    // Abends eingenickt, danach ins Bett: gehört zur kommenden Nacht.
+                    night(date(12, 7, 20, 30, vienna), date(12, 7, 22, 0, vienna), zone: vienna)]
+        let all = nights + naps
+        XCTAssertEqual(all.napIDs, Set(naps.map(\.id)))
+        XCTAssertEqual(SleepMath.averageInBed(all.counted.map(\.facts)), 8 * 3600)
+        XCTAssertEqual(SleepProtocol.recent(all.map(\.facts)).count, 7, "Auch im PDF")
+    }
+
+    func testOnlySleepOfTheDayCountsAlsoWhenShort() {
+        let before = night(date(12, 9, 23, 0, vienna), date(12, 10, 7, 0, vienna), zone: vienna)
+        for (bed, wake) in [(date(12, 10, 22, 30, vienna), date(12, 11, 1, 30, vienna)), (date(12, 10, 20, 30, vienna), date(12, 11, 0, 0, vienna)),
+                            (date(12, 10, 20, 30, vienna), date(12, 10, 23, 50, vienna)), (date(12, 11, 3, 0, vienna), date(12, 11, 4, 30, vienna))] {
+            XCTAssertEqual([before, night(bed, wake, zone: vienna)].counted.count, 2, "\(bed)")
+        }
+        // Nur ein Nickerchen eingetragen, die Nacht vergessen: Eine Dreiviertelstunde ist kein Hauptschlaf.
+        XCTAssertTrue([night(date(12, 14, 18, 30, vienna), date(12, 14, 19, 15, vienna), zone: vienna)].counted.isEmpty)
+    }
+
+    func testShiftWorkersSeeTheirSleepAndWhatIsLeftOut() {
+        let shifts = (7...11).map { night(date(12, $0, 9, 30, vienna), date(12, $0, 13, 0, vienna), zone: vienna) }
+        XCTAssertEqual(shifts.counted.count, 5)
+        XCTAssertEqual(DiaryCalendar.byDay(shifts, calendar: vienna).count, 5, "Der Kalender ist nicht leer")
+        XCTAssertEqual(shifts.mainDays(vienna).count, 5, "„Nachtragen“ bietet diese Tage nicht an")
+        let nap = night(date(12, 9, 18, 30, vienna), date(12, 9, 19, 15, vienna), zone: vienna)
+        let open = night(date(12, 11, 23, 0, vienna), date(12, 12, 7, 0, vienna), zone: vienna)
+        open.bedtimeIsOpen = true
+        let left = TrendView.left(shifts + [nap, open], days: 7, now: date(12, 12, 12, 0, vienna), calendar: vienna)
+        XCTAssertEqual(left.naps, 1)
+        XCTAssertEqual(left.open, 1)
+        let later = TrendView.left(shifts + [nap, open], days: 7, now: date(12, 30, 12, 0, vienna), calendar: vienna)
+        XCTAssertEqual(later.naps + later.open, 0, "Nur aus dem gezeigten Zeitraum")
+    }
+
+    func testEveningNapKeepsTheUsualWakeTime() throws {
+        let defaults = try suite("test.feierabend"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        let last = Night(bedtime: at(-1, 23, 0))
+        last.getUp(at: at(0, 7, 0))
+        context.insert(last)
+        var draft = AlarmDraft(defaults)
+        draft.hour = 19
+        draft.minute = 15
+        XCTAssertTrue(draft.isForNap(now: at(0, 18, 30)))
+        draft.save(defaults, keepsTime: !draft.isForNap(now: at(0, 18, 30)))
+        XCTAssertEqual(AlarmDraft(defaults).hour, 7)
+        NightStart.set(draft, engine: engine, defaults: defaults, now: at(0, 18, 30))
+        let nap = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(0, 19, 16)))
+        XCTAssertEqual(nap.bedtime, at(0, 18, 30), "Nicht 11:30")
+        XCTAssertEqual([last, nap].napIDs, [nap.id])
+    }
+
+    // MARK: M3 bis M6
+
+    func testWrongTimeZoneIsCorrectedWithOneTap() throws {
+        let context = try store()
+        let old = night(date(12, 6, 23, 0, vienna), date(12, 7, 7, 0, vienna), zone: tokyo)
+        context.insert(old)
+        var draft = MorningDraft(night: old)
+        XCTAssertEqual(draft.foreignZone(vienna.timeZone)?.identifier, "Asia/Tokyo")
+        draft.use(vienna.timeZone)
+        XCTAssertNil(draft.foreignZone(vienna.timeZone))
+        XCTAssertNil(draft.problem(in: context))
+        draft.save(in: context)
+        XCTAssertEqual(old.bedtime, date(12, 6, 23, 0, vienna), "Die Nacht selbst bleibt")
+        XCTAssertEqual(old.wakeZoneID, "Europe/Vienna")
+        XCTAssertEqual(SleepMath.bedtimeRegularity([old.facts, old.facts, old.facts], calendar: tokyo)?.eveningMinutes, 300)
+    }
+
+    func testOldDoublesCanStillBeEdited() throws {
+        let context = try store()
+        let first = night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), zone: vienna)
+        let second = night(date(12, 13, 23, 30, vienna), date(12, 14, 7, 0, vienna), zone: vienna)
+        [first, second].forEach { context.insert($0) }
+        var draft = MorningDraft(night: second)
+        draft.memo = "laut"
+        draft.feeling = 2
+        XCTAssertNil(draft.problem(in: context))
+        XCTAssertEqual(try draft.store(in: context).memo, "laut")
+        draft = MorningDraft(night: second)
+        draft.bed = date(12, 13, 22, 0, vienna)
+        XCTAssertEqual(draft.problem(in: context), .overlap(first), "Geänderte Zeiten werden geprüft")
+    }
+
+    func testDecliningGivesTheEveningNotesBack() throws {
+        let defaults = try suite("test.ablehnen"), context = try store()
+        let night = Night(bedtime: at(0, 23, 0), notes: [.sport])
+        night.getUp(at: at(1, 7, 0))
+        context.insert(night)
+        XCTAssertTrue(NightStart.decline(night, in: context, defaults: defaults))
+        XCTAssertEqual(try count(context), 0)
+        let raw = try XCTUnwrap(defaults.string(forKey: AlarmSettings.eveningKey))
+        XCTAssertEqual(EveningDraft.notes(from: raw, now: at(1, 7, 5)), [.sport])
+        XCTAssertEqual(EveningDraft.notes(from: raw, now: at(1, 20, 0)), [], "Nicht für den nächsten Abend")
+        for code in AppSprache.supported { XCTAssertFalse(try texts(code)["morning.decline.confirm"]?.isEmpty ?? true, code) }
+    }
+
+    func testNapWithoutAlarmLeavesTheNotesForTheNight() throws {
+        let defaults = try suite("test.ohne"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        let last = Night(bedtime: at(-1, 23, 0))
+        last.getUp(at: at(0, 7, 0))
+        context.insert(last)
+        defaults.set(EveningDraft.encode([.sport], now: at(0, 12, 0)), forKey: AlarmSettings.eveningKey)
+        let nap = try XCTUnwrap(NightStart.beginWithoutAlarm(in: context, engine: engine, defaults: defaults, now: at(0, 13, 0)))
+        engine.stop()
+        NightStart.getUp(nap, at: at(0, 13, 45), isGuess: false, in: context, defaults: defaults)
+        XCTAssertTrue(nap.notes.isEmpty)
+        XCTAssertEqual(EveningDraft.take(defaults, now: at(0, 23, 0)), [.sport])
+        // Eine Nacht behält ihre Notizen.
+        defaults.set(EveningDraft.encode([.sport], now: at(0, 21, 0)), forKey: AlarmSettings.eveningKey)
+        let real = try XCTUnwrap(NightStart.beginWithoutAlarm(in: context, engine: engine, defaults: defaults, now: at(0, 23, 0)))
+        engine.stop()
+        NightStart.getUp(real, at: at(1, 7, 0), isGuess: false, in: context, defaults: defaults)
+        XCTAssertEqual(real.notes, [.sport])
+    }
+
+    func testSnoozingDoesNotTurnANapIntoANight() {
+        let last = night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), zone: vienna)
+        let nap = night(date(12, 14, 10, 0, vienna), date(12, 14, 14, 10, vienna), zone: vienna)
+        nap.alarmTime = date(12, 14, 13, 50, vienna)
+        XCTAssertEqual([last, nap].napIDs, [nap.id])
+        nap.alarmTime = nil
+        XCTAssertTrue([last, nap].napIDs.isEmpty, "Ohne Wecker zählt die ganze Zeit")
+    }
+
+    // MARK: K11 Sichern und Löschen
+
+    func testEveryFailedSaveIsReported() throws {
+        struct Full: Error {}
+        let defaults = try suite("test.voll"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        let kept = Night(bedtime: at(-1, 23, 0), notes: [.sport])
+        kept.getUp(at: at(0, 7, 0))
+        context.insert(kept)
+        try context.save()
+        let normal = DiaryStore.commit
+        defer {
+            DiaryStore.commit = normal
+            DiaryStore.shared.hasFailed = false
+        }
+        DiaryStore.commit = { _ in throw Full() }
+        func fails(_ name: String, _ action: () throws -> Void) rethrows {
+            DiaryStore.shared.hasFailed = false
+            try action()
+            XCTAssertTrue(DiaryStore.shared.hasFailed, name)
+        }
+        XCTAssertFalse(NightStart.decline(kept, in: context, defaults: defaults))
+        XCTAssertFalse(DataEraser.eraseNights(in: context))
+        XCTAssertEqual(try count(context), 1, "Misslungenes Löschen lässt alles stehen")
+        XCTAssertNil(defaults.string(forKey: AlarmSettings.eveningKey))
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 22, 0))
+        var night: Night?
+        fails("Gute Nacht") { night = NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(0, 23, 0)) }
+        let running = try XCTUnwrap(night)
+        fails("Ändern") { NightStart.change(running, to: AlarmDraft(defaults), in: context, engine: engine, now: at(0, 23, 5)) }
+        fails("Aufstehen") { NightStart.getUp(running, at: at(1, 7, 0), isGuess: false, in: context, defaults: defaults) }
+        DiaryStore.commit = normal
+        XCTAssertTrue(DiaryStore.save(context))
+        XCTAssertFalse(DiaryStore.shared.hasFailed, "Nachgeholt, keine Meldung mehr")
+        engine.stop()
+    }
+
+    // MARK: Tagebuch der alten Fassung
+
+    func testDiaryFileOfTheOldVersionOpensUnchanged() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("alt-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("alt.store")
+        let beds = (1...3).map { date(12, $0, 23, $0, vienna) }
+        try autoreleasepool {
+            let container = try ModelContainer(for: Alt.Night.self, configurations: ModelConfiguration(url: url))
+            let context = ModelContext(container)
+            for bed in beds {
+                let old = Alt.Night(bedtime: bed)
+                old.wakeTime = bed.addingTimeInterval(8 * 3600)
+                old.notesRaw = "sport"
+                old.feeling = 4
+                old.memo = "alt"
+                context.insert(old)
+            }
+            try context.save()
+        }
+        let context = ModelContext(try ModelContainer(for: Night.self, configurations: ModelConfiguration(url: url)))
+        NightZones.adopt(in: context, zone: vienna.timeZone)
+        let nights = try context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime)]))
+        XCTAssertEqual(nights.map(\.bedtime), beds)
+        XCTAssertEqual(nights.compactMap(\.wakeTime), beds.map { $0.addingTimeInterval(8 * 3600) })
+        XCTAssertTrue(nights.allSatisfy { $0.feeling == 4 && $0.memo == "alt" && $0.notes == [.sport] && $0.bedZoneID == "Europe/Vienna" })
+        XCTAssertEqual(nights.counted.count, 3)
     }
 
     func testAlarmAtNoonIsOnlyASuggestion() throws {
@@ -127,7 +325,7 @@ final class FunktionTests: XCTestCase {
         XCTAssertTrue(NightStart.set(draft, engine: engine, defaults: defaults, now: at(0, 13, 0)))
         XCTAssertEqual(engine.currentAlarm, at(0, 13, 45))
         let nap = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(0, 13, 46)))
-        XCTAssertTrue(nap.isNap)
+        XCTAssertEqual([nap].napIDs, [nap.id])
         XCTAssertEqual(nap.bedtime, at(0, 13, 0))
         XCTAssertTrue(nap.bedtimeIsOpen, "Nur ein Vorschlag")
         XCTAssertFalse(nap.isUsable)
@@ -176,7 +374,7 @@ final class FunktionTests: XCTestCase {
             XCTAssertEqual(SleepMath.bedtimeRegularity([facts, facts, facts], calendar: home)?.eveningMinutes, 300)
             XCTAssertEqual(try XCTUnwrap(BedSpan.nights([facts], short: true, calendar: home).first).start, 5, accuracy: 0.01)
             XCTAssertTrue(TrendStatement.isEarly(facts, calendar: home))
-            XCTAssertFalse(night.isNap)
+            XCTAssertTrue([night].napIDs.isEmpty)
         }
         let row = try XCTUnwrap(cells([night]).first)
         XCTAssertEqual(Array(row[0...2]), ["2026-12-06 23:00", "2026-12-07 07:00", "480"])
@@ -383,7 +581,7 @@ final class FunktionTests: XCTestCase {
         XCTAssertTrue(NightHomeView.showsEvening(hasOpenNight: false, now: date(12, 14, 9, 0, vienna), calendar: vienna))
         let open = night(date(12, 13, 23, 0, vienna), date(12, 14, 7, 0, vienna), feeling: 0, zone: vienna)
         let nap = night(date(12, 14, 13, 0, vienna), date(12, 14, 13, 45, vienna), zone: vienna)
-        XCTAssertEqual(NightHomeView.open([nap, open])?.id, open.id, "Ein Mittagsschlaf verdeckt die offene Nacht nicht")
+        XCTAssertEqual(NightHomeView.open([nap, open])?.id, open.id, "Ein Schläfchen verdeckt die offene Nacht nicht")
     }
 
     func testPlusTitleOnlyPromisesAComparison() throws {
@@ -400,5 +598,25 @@ final class FunktionTests: XCTestCase {
         let types = try XCTUnwrap(file["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
         let dates = types.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" }
         XCTAssertEqual(dates?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
+    }
+}
+
+/// Aufbau des Tagebuchs in der Fassung vor dem 27.12. (Stand 0e94c8a07), nur für den Test mit einer alten Datei.
+enum Alt {
+    @Model
+    final class Night {
+        var id: UUID = UUID()
+        var bedtime: Date = Date.now
+        var wakeTime: Date?
+        var alarmTime: Date?
+        var windowMinutes: Int = 0
+        var notesRaw: String = ""
+        var feeling: Int = 0
+        var latencyRaw: Int = 0
+        var wakeups: Int = 0
+        var memo: String = ""
+        var bedtimeIsOpen: Bool = false
+
+        init(bedtime: Date) { self.bedtime = bedtime }
     }
 }

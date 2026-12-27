@@ -59,8 +59,7 @@ struct NightFlowView: View {
         // Vor dem Beenden: danach kennt der Wecker seine Weckzeit nicht mehr. Nach „Aufstehen“ am Ersatzwecker ist sie schon weg, der Tipp zählt.
         let up = NightRecovery.gotUp(bedtime: night.bedtime, alarm: engine.currentAlarm, tapped: wake)
         engine.stop()
-        night.getUp(at: up.wake, isGuess: up.isGuess)
-        try? context.save()
+        NightStart.getUp(night, at: up.wake, isGuess: up.isGuess, in: context)
         onFinish(night)
     }
 
@@ -75,8 +74,7 @@ struct NightFlowView: View {
     private func cancel() {
         engine.stop()
         UIApplication.shared.isIdleTimerDisabled = false
-        if let night { context.delete(night) }
-        try? context.save()
+        if let night, !DiaryStore.remove([night], in: context) { DiaryStore.shared.hasFailed = true }
         onFinish(nil)
     }
 }

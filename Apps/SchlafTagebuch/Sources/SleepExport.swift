@@ -21,7 +21,7 @@ enum ShareFiles {
             clear()
             return (nil, nil)
         }
-        let counted = nights.filter(\.isUsable).map(\.facts)
+        let counted = nights.counted.map(\.facts)
         // Kein altes Protokoll liegen lassen, wenn die letzte ganze Nacht gelöscht ist.
         if counted.isEmpty { clear() }
         return (counted.isEmpty ? nil : SleepProtocol.file(counted), NightTable.file(nights))
@@ -30,7 +30,7 @@ enum ShareFiles {
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// Alle Einträge als Tabelle (CSV), gratis: Sie gehören dem Nutzer. Auch Mittagsschlaf und unvollständige Nächte stehen darin; was die App nur
+/// Alle Einträge als Tabelle (CSV), gratis: Sie gehören dem Nutzer. Auch Schläfchen und unvollständige Nächte stehen darin; was die App nur
 /// vermutet, bleibt leer. Uhrzeiten gelten am Ort der Nacht.
 enum NightTable {
     static func csv(_ nights: [Night], timeZone: TimeZone = .current) -> String {
@@ -43,6 +43,7 @@ enum NightTable {
         }
         var lines = [[T("pdf.col.bed"), T("pdf.col.wake"), T("csv.inbed"), T("pdf.col.feeling"), T("morning.latency"),
                       T("morning.wakeups"), T("morning.evening"), T("csv.kind"), T("csv.zone"), T("morning.memo")]]
+        let naps = nights.napIDs
         for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
             let facts = night.facts
             let bed = night.bedtimeIsOpen ? "" : clock(night.bedtime, facts.bedZone)
@@ -58,7 +59,7 @@ enum NightTable {
                 night.latency == .unknown ? "" : night.latency.title,
                 night.wakeupCount.map { String($0) } ?? "",
                 night.notes.map(\.title).joined(separator: ", "),
-                T(facts.isNap ? "kind.nap" : "kind.night"),
+                T(naps.contains(night.id) ? "kind.nap" : "kind.night"),
                 zones.joined(separator: " – "),
                 night.memo
             ])

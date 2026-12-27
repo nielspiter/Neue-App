@@ -40,13 +40,13 @@ struct NightHomeView: View {
         if isSet, let alarm = engine.currentAlarm { return alarm.local(date: .omitted, time: .shortened) }
         return SleepMath.clockLabel(minutesOfDay: hour * 60 + minute)
     }
-    /// Letzte Nacht, wenn ihr Gefühl noch fehlt. Ein Mittagsschlaf danach verdeckt sie nicht.
+    /// Letzte Nacht, wenn ihr Gefühl noch fehlt. Ein Schläfchen danach verdeckt sie nicht.
     private var openNight: Night? { Self.open(nights) }
 
     /// `nights`: neueste zuerst.
     static func open(_ nights: [Night]) -> Night? {
-        let finished = nights.filter { $0.wakeTime != nil }
-        let latest = [finished.first { !$0.isNap }, finished.first].compactMap { $0 }
+        let finished = nights.filter { $0.wakeTime != nil }, naps = finished.napIDs
+        let latest = [finished.first { !naps.contains($0.id) }, finished.first].compactMap { $0 }
         return latest.first { $0.feeling == 0 }
     }
 
@@ -361,7 +361,7 @@ struct NightHomeView: View {
     }
 
     private var eveningLabel: String { Self.eveningTitle(EveningDraft.notes(from: evening)) }
-    private func openLabel(_ night: Night) -> String { T(night.isNap ? "kind.nap" : "home.last.add") }
+    private func openLabel(_ night: Night) -> String { T(nights.napIDs.contains(night.id) ? "kind.nap" : "home.last.add") }
     private var showsEvening: Bool { Self.showsEvening(hasOpenNight: openNight != nil, now: ShotClock.now()) }
 
     private var secondaryLabel: String { isSet ? T("night.off") : T("home.free") }

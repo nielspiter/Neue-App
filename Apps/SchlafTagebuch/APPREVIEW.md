@@ -26,7 +26,7 @@ How to test: on the Night tab tap the large alarm time, turn the wheel 4 minutes
 tap the main button "Set alarm for ..."; allow alarms and notifications. The Night tab now shows "Alarm set". Tap the
 button "Save bedtime" below the sun for the night screen (the sun itself is no button any more), then lock the phone. The window is
 shortened to half of the remaining time, so the sound starts quietly after about 2 minutes and is loud at the alarm time.
-Tap "Get up, sound off" to stop it and fill in the morning entry. During the day a short sleep like this is suggested as a nap; it is not
+Tap "Get up, sound off" to stop it and fill in the morning entry. A short sleep like this is usually suggested as a nap; it is not
 counted in averages or in the PDF and can be declined ("Don’t add it"). The backup alone can be tried under Me > "How the alarm rings" >
 "Try the backup alarm" (rings after ten seconds).
 

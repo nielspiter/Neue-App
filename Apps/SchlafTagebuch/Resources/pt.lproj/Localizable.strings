@@ -29,6 +29,7 @@
 "diary.add.text" = "Adicionar";
 "diary.bed.missing" = "Falta a hora de deitar";
 "diary.day.missing" = "Sem registo, toque para adicionar";
+"diary.deletefailed" = "Não foi possível apagar; ainda está tudo lá. Tente novamente.";
 "diary.empty.body" = "À noite defina o alarme e toque em “Guardar hora de deitar” ao deitar-se.";
 "diary.empty.go" = "Ir para Noite";
 "diary.empty.title" = "A sua primeira noite começa hoje";
@@ -38,6 +39,7 @@
 "diary.month.all" = "Mês inteiro";
 "diary.month.before" = "Mês anterior";
 "diary.month.less" = "Duas semanas";
+"diary.savefailed" = "Não foi possível guardar o diário agora. O armazenamento do iPhone pode estar cheio. Um despertador definido continua ativo.";
 "diary.wake.missing" = "Falta a hora de levantar";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Hoje: %d anotados";
@@ -110,6 +112,7 @@
 "morning.asleep" = "Adormecer";
 "morning.choose" = "Toque em baixo em como foi.";
 "morning.decline" = "Não registar";
+"morning.decline.confirm" = "Não registar no diário? A sugestão desaparece.";
 "morning.delete" = "Apagar noite";
 "morning.delete.confirm" = "Apagar esta noite do diário?";
 "morning.evening" = "Ontem à noite";
@@ -121,6 +124,7 @@
 "morning.memo.placeholder" = "p. ex. barulho lá fora";
 "morning.optional" = "em minutos, opcional";
 "morning.overlap" = "Já existe um registo para este período.";
+"morning.overlap.leave" = "O que introduziu aqui ainda não está guardado e será perdido.";
 "morning.overlap.open" = "Abrir o registo existente";
 "morning.save" = "Guardar registo";
 "morning.savefailed" = "Não foi possível guardar o registo. O armazenamento do iPhone pode estar cheio. Tente novamente.";
@@ -310,6 +314,8 @@
 "trend.group.late" = "Depois da meia-noite";
 "trend.inbed" = "Na cama, em média";
 "trend.inbed.short" = "Na cama";
+"trend.left" = "Não contados";
+"trend.left.open" = "hora em falta";
 "trend.locked.button" = "Ver o Tintono Plus";
 "trend.locked.title" = "30 dias com o Tintono Plus";
 "trend.locked.title.all" = "Todos os meses com o Tintono Plus";
@@ -338,3 +344,5 @@
 "window.none" = "Logo alto";
 "window.off.short" = "desligado";
 "window.quiet" = "%@ baixo";
+"zone.now" = "Horas válidas para %@.";
+"zone.use" = "Mudar para %@";

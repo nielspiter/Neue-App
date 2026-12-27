@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(AlarmEngine.self) private var engine
     @Environment(\.modelContext) private var context
+    @State private var deleteFailed = false
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
@@ -45,8 +46,8 @@ struct ProfileScreen: View {
     enum Page: String, Hashable { case reminder, need, plus, settings, language, data }
 
     /// Nur Nächte mit bekannter Bettzeit gehen in Protokoll und Tabelle.
-    private var finished: [Night] { nights.filter(\.isUsable) }
-    /// Alles für die Tabelle, auch Mittagsschlaf und Nächte mit fehlender Zeit.
+    private var finished: [Night] { nights.counted }
+    /// Alles für die Tabelle, auch Schläfchen und Nächte mit fehlender Zeit.
     private var entries: [Night] { nights.filter { $0.wakeTime != nil } }
     private var bedtime: Int { SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need) }
 
@@ -69,6 +70,7 @@ struct ProfileScreen: View {
         .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.delete"), role: .destructive) { eraseAll() }
         }
+        .alert(T("diary.deletefailed"), isPresented: $deleteFailed) { Button(T("common.done"), role: .cancel) {} }
         .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
             Button(T("common.done")) { restoreMessage = nil }
         }
@@ -317,8 +319,12 @@ struct ProfileScreen: View {
         tableURL = files.table
     }
 
-    /// Erst die Anzeige auf die Vorgaben stellen, dann alles löschen. Die Dateien legt danach niemand mehr neu an.
+    /// Erst das Tagebuch: Misslingt es, bleibt alles, wie es war. Dann die Anzeige auf die Vorgaben und der Rest.
     private func eraseAll() {
+        guard DataEraser.eraseNights(in: context) else {
+            deleteFailed = true
+            return
+        }
         hour = 7
         minute = 0
         window = 20
@@ -355,13 +361,21 @@ struct ProfileScreen: View {
 /// „Alle Daten löschen“: Nächte, laufende Nacht, Wecker-Einstellungen, geplante Mitteilungen und Zwischendateien.
 enum DataEraser {
     @MainActor
-    static func eraseAll(in context: ModelContext, defaults: UserDefaults = .standard) {
-        for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
-        try? context.save()
+    static func eraseNights(in context: ModelContext) -> Bool {
+        guard let nights = try? context.fetch(FetchDescriptor<Night>()) else { return false }
+        return DiaryStore.remove(nights, in: context)
+    }
+
+    /// `false` = das Löschen misslang, dann ist noch alles da.
+    @MainActor
+    @discardableResult
+    static func eraseAll(in context: ModelContext, defaults: UserDefaults = .standard) -> Bool {
+        guard eraseNights(in: context) else { return false }
         AlarmEngine.shared.stop()
         BedtimeReminder.disable(defaults: defaults)
         NightState.clear(defaults)
         for key in AlarmSettings.all + [SleepPlan.needKey] { defaults.removeObject(forKey: key) }
         ShareFiles.clear()
+        return true
     }
 }
