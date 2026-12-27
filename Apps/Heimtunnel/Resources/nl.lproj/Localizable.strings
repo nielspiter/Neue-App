@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Ben je thuis? Homevia is in ongeveer 3 minuten ingesteld.";
 "setup.ios.then" = "Daarna maakt Homevia meteen één keer verbinding met thuis.";
 "setup.done.end" = "Je kunt de tunnel altijd verbreken onder ‘Onderweg’.";
+"setup.done.saved" = "Je vindt het onder ‘Thuis’. De huidige tunnel blijft zoals hij is.";
+"setup.done.paused" = "De autobeveiliging is gepauzeerd. Daarom maakt Homevia nu niet vanzelf verbinding.";
+"setup.done.nonet" = "Er is nu geen netwerk. Probeer het opnieuw zodra je online bent.";
+"setup.done.brake" = "De noodstop houdt het internet tegen tot de tunnel er is.";
+"setup.done.ended" = "De verbinding is gelukt. De tunnel is nu weer verbroken.";

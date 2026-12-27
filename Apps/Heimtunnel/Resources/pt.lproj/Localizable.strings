@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Estás em casa? O Homevia configura-se em cerca de 3 minutos.";
 "setup.ios.then" = "Depois, o Homevia liga-se logo uma vez à tua casa.";
 "setup.done.end" = "Podes desligar o túnel a qualquer momento em «Em viagem».";
+"setup.done.saved" = "Encontra-la em «Casas». O túnel atual fica como está.";
+"setup.done.paused" = "A proteção automática está em pausa. Por isso, o Homevia não se liga agora sozinho.";
+"setup.done.nonet" = "Neste momento não há rede. Tenta de novo quando estiveres online.";
+"setup.done.brake" = "O corte bloqueia a Internet até o túnel estar ativo.";
+"setup.done.ended" = "A ligação funcionou. O túnel está agora novamente desligado.";

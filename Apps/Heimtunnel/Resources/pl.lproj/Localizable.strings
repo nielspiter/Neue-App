@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Jesteś w domu? Konfiguracja Homevia zajmie około 3 minut.";
 "setup.ios.then" = "Potem Homevia od razu raz połączy się z Twoim domem.";
 "setup.done.end" = "Tunel możesz rozłączyć w każdej chwili w zakładce „W drodze”.";
+"setup.done.saved" = "Znajdziesz go w zakładce „Domy”. Obecny tunel pozostaje bez zmian.";
+"setup.done.paused" = "Ochrona automatyczna jest wstrzymana. Dlatego Homevia nie łączy się teraz sama.";
+"setup.done.nonet" = "Teraz nie ma sieci. Spróbuj ponownie, gdy będziesz online.";
+"setup.done.brake" = "Wyłącznik awaryjny blokuje internet, dopóki tunel nie działa.";
+"setup.done.ended" = "Połączenie się udało. Tunel jest teraz znowu rozłączony.";

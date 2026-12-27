@@ -43,6 +43,11 @@ struct VerbindungsUhr: Codable, Equatable {
         if let vonHand { offen?.vonHand = vonHand }
     }
 
+    /// Der Tunnel stand schon, bevor die App gelesen hatte, wohin er führt.
+    mutating func zuhauseErgaenzen(_ id: UUID?) {
+        if offen != nil, offen?.zuhauseID == nil { offen?.zuhauseID = id }
+    }
+
     /// `gesehen`: Die App war offen, als die Verbindung endete. Sonst liegt das Ende irgendwann davor.
     mutating func beendet(jetzt: Date, gesehen: Bool) -> VerbindungsEnde? {
         guard let o = offen else { return nil }

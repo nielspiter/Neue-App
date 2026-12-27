@@ -142,6 +142,15 @@ struct EinrichtungsEingabe: Equatable {
         return out
     }
 
+    /// Führt diese Eingabe woanders hin oder meldet sich anders an? Der Name allein zählt nicht.
+    func andererZugang(als alt: EinrichtungsEingabe) -> Bool {
+        func kern(_ e: EinrichtungsEingabe) -> [String] {
+            [e.art.rawValue, HomeTunnel.bereinigteAdresse(e.serverAdresse), e.konto.trimmingCharacters(in: .whitespacesAndNewlines), e.kennwort,
+             e.wirksameGruppe, e.art == .fritzIPSec ? e.geheimnis : ""]
+        }
+        return kern(self) != kern(alt)
+    }
+
     /// Gruppenname: bei der FRITZ!Box ohne eigene Angabe gleich dem Benutzernamen (so legt die FRITZ!Box ihn an).
     var wirksameGruppe: String {
         let g = gruppe.trimmingCharacters(in: .whitespacesAndNewlines)

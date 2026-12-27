@@ -159,7 +159,7 @@ struct StartAnsicht: View {
                 if autoStand == .nochAn {
                     // Ausgeschaltet, aber iOS hat die Regeln noch: noch einmal löschen.
                     Task { await TunnelBedienung.regelnSchreiben(plus.hatPlus ? daten.autoSchutz : nil, zuhause: daten.zuhause, tunnel: tunnel) }
-                } else if autoStand == .nichtEingerichtet, let home = daten.aktivesZuhause {
+                } else if autoStand == .nichtEingerichtet, let home = ziel {
                     // Einmal bei iOS einrichten (fragt „VPN hinzufügen“), danach stimmt „an“.
                     Task { await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz) }
                 } else if plus.hatPlus {
@@ -198,9 +198,9 @@ struct StartAnsicht: View {
         plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis != nil
     }
 
-    /// Wohin der Tunnel führt (steht er schon, das eingerichtete Zuhause, nicht das neu gewählte).
+    /// Wohin der Tunnel führt (steht er schon, sein Zuhause, nicht das neu gewählte).
     private var ziel: HomeTunnel? {
-        TunnelBedienung.laufendesZiel(daten.zuhause, gewaehlt: daten.aktivesZuhause, eingerichtet: tunnel.eingerichteteID, zustand: tunnel.zustand)
+        TunnelBedienung.ziel(daten: daten, tunnel: tunnel)
     }
 
     private var zielName: String { ziel?.name ?? T("route.home") }

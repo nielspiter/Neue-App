@@ -22,7 +22,7 @@ k2c-wlan-pruefung-verbindet -seedDemo YES -plus YES -startTab check -demoZustand
 k3-zuhause -seedDemo YES -plus YES -startTab homes
 k3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
 k4-aufklaerung -seedDemo YES -showSetup YES
-k4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
+k4a-was-steht-zuhause -seedDemo YES -demoLeer YES -showSetup YES -vpnDatenHinweisGesehen YES
 k4b-fritzbox-vorbereiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
 k4b2-abgehakt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt haken
 k4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
@@ -38,6 +38,8 @@ k4h-eigener-server -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -dem
 k4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
 k4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet
 k4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
+k4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
+k4i5-nur-gespeichert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gespeichert -demoVerbunden YES
 k5-tagebuch -seedDemo YES -plus YES -startTab diary
 k5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
 k5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
@@ -88,7 +90,7 @@ x1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite -demoBreite 3
 x1k-notbremse-ausgesetzt -seedDemo YES -plus YES -demoZustand ausgesetzt -demoBreite 320
 x3-zuhause -seedDemo YES -plus YES -startTab homes -demoBreite 320
 x3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -demoBreite 320
-x4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoBreite 320
+x4a-was-steht-zuhause -seedDemo YES -demoLeer YES -showSetup YES -vpnDatenHinweisGesehen YES -demoBreite 320
 x4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1 -demoBreite 320
 x4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoBreite 320
 x4d2-zugang-sichtbar -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES -demoBreite 320
