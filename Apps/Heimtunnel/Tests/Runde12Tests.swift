@@ -48,11 +48,15 @@ final class Runde12Tests: XCTestCase {
             for zeilen in [3, 40] {
                 let seite = HTSeite {
                     VStack(spacing: 0) { ForEach(0..<zeilen, id: \.self) { _ in Color.gray.frame(height: 44) } }
-                } fuss: { EmptyView() }
+                } fuss: { Button("Weiter") {}.frame(height: 52) }
                 let fenster = zeigen(seite, breite: breite, hoehe: hoehe)
                 defer { fenster.isHidden = true }
                 let rolle = try XCTUnwrap(alle(UIScrollView.self, in: fenster).first)
                 let anfang = -rolle.adjustedContentInset.top
+                // Der Aufbau muss echt sein: Neben dem Knopf bleibt Platz, und nur die kurze Seite passt hinein.
+                let sichtbar = rolle.bounds.height - rolle.adjustedContentInset.top - rolle.adjustedContentInset.bottom
+                XCTAssertGreaterThan(sichtbar, 132, "\(breite)")
+                XCTAssertEqual(rolle.contentSize.height <= sichtbar + 1, zeilen == 3, "\(breite), \(zeilen) Zeilen")
                 rolle.setContentOffset(CGPoint(x: 0, y: anfang + 70), animated: false)
                 warten(0.3)
                 XCTAssertEqual(rolle.contentOffset.y, zeilen == 3 ? anfang : anfang + 70, accuracy: 0.6, "\(breite), \(zeilen) Zeilen, Inhalt \(rolle.contentSize.height) in \(rolle.bounds.height), Rand \(rolle.adjustedContentInset), Wächter \(alle(RollWaechter.Fuehler.self, in: rolle).count)")
