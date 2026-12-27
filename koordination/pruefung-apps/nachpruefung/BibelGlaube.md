@@ -212,3 +212,77 @@ Frischer Prüfer, nichts daran gebaut. Nur Funktion, keine Noten für das Ausseh
 - **Wartet auf Fotos:** alle Seiten nach dem 26.12., dazu Erinnerung abgelehnt, Zustand nach „Alle Daten löschen“, Bezahlseite, große Schrift.
 - **iPhone:** Vorlesen mit echter Stimme, Eintreffen der Mitteilungen, Kauf und Wiederherstellen (App-Eintrag bei Apple fehlt noch).
 - **Netz:** ob Datenschutz- und Hilfeseite online erreichbar sind (Adresse hier gesperrt).
+
+# 27.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts daran gebaut. Nur Funktion, keine Noten für das Aussehen. Pfade ohne Zusatz liegen unter `Apps/BibelGlaube/`.
+
+| Was | Stand |
+|---|---|
+| Zweig / Commit | `claude/bibel-leitbild`, b2b30c86c; verglichen mit c74104fb8 |
+| GitHub-Lauf zu diesem Stand | **rot**: CI 52178479275 (Prüfzweig e754f7e25, App-Code gleich), fertig am 27.12. um 22:49 UTC: 105 Tests, **1 Fehler** (`StorageTests.testUpgradeKeepsEverything`). Der Baubericht nennt ihn noch „offen“ |
+| Mac des Inhabers | laut Hauptstrang 105 Tests, 0 Fehler; das Protokoll liegt mir nicht vor |
+| Eigene Prüfung | `Bible`, `BookAbbreviations`, `Plans`, `Models`, `ReadAloud`, `NoteDraft` unter Linux übersetzt (Speicher nachgebaut, ohne Oberfläche und Stimme): vier M1-Tests, drei ältere Tests zur Stellen-Eingabe und acht Tests zu K3 bis K8 grün. Dazu eigene Kürzelliste und Zufallsprobe, siehe unten |
+
+**Urteil: M1, M2, K1 und K3 bis K8 bestanden, keiner ließ sich widerlegen. Kein schwerer Mangel, 2 mittlere, 5 kleine. Keine Freigabe, solange der GitHub-Lauf rot ist.**
+
+## 1. Punkte aus der letzten Prüfung
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 Abkürzungen | bestanden, Reste V1, V3, V4 | Eigene Liste, unabhängig von der im Code: übliche Kürzel und Namen aller 66 Bücher in 8 Sprachen, je mit Punkt, ohne Leerzeichen, Ziffer oder römischer Zahl davor, groß, klein, ohne Akzente. 68.296 Eingaben: 65.840 richtig, 256 mit Auswahl, 60 öffnen das übliche von zwei möglichen Büchern (de „1 Ko“ = Korinther, pt „Jo“ = Johannes), 2.092 „nicht gefunden“ (V4), 48 ein anderes Buch (3 seltene Kürzel, V3). „Ez 3,1“, „Klgl 3,22“, „Dtn 6,4“, pt „Jn 2,1“, „Jd 1,3“, pl „J 3,16“, „Łk 15,1“ stimmen jetzt |
+| M1 Mehrdeutiges | bestanden | it „Gn 2“ bietet Jona und Genesis, „Gn 40“ öffnet Genesis; de „Jo 3,16“ bietet vier Stellen. Stellenwahl `PickerViews.swift:261-271`, Suche `PickerViews.swift:384-387` |
+| M2 C617.1 | bestanden | `Resources/PrivacyInfo.xcprivacy:18`, Datei gelesen und zerlegt; `testPrivacyManifestNamesBothReasons` |
+| K1 Hilfeseiten | bestanden | DE und EN nennen „Plan ab heute fortsetzen“ und „Alle Tage“; Blatt links öffnet den Tag wieder (`PlansView.swift`, `dayRow`) |
+| K2 Anschrift, E-Mail | weiter offen | wartet auf den Inhaber |
+| K3 Notiz-Blatt | bestanden, Rest V5 | Kreuz fragt, Herunterwischen gesperrt, Entwurf beim Wechsel in den Hintergrund gesichert (`ReaderView.swift:1008-1027`). Neuer Tag oder Rückkehr in die App schließt das Blatt nicht (`RootView.swift:62-70`) |
+| K4 Notiz bei mehreren Versen | bestanden | `ReaderView.swift`, `noteVerse`; `testNoteNeedsOneVerse` |
+| K5 Haken zurück | bestanden | Zufallsprobe mit dem echten Code: 24.000 Schritte (drei Pläne gleichzeitig; frei lesen, Tag oder Kapitel abhaken, zurücknehmen, Plan beenden): 0 Kapitel falsch gelesen oder ungelesen, 0 falsche Daten |
+| K6 Datum erneuern | bestanden | `Models.swift`, `ReadingLog.read`; `testReadingAgainRenewsDate` |
+| K7 Gehört | bestanden, Rest V6 | Mitte begonnen oder Vers übersprungen zählt nicht; Zurückspringen und Tempo schaden nicht (`ReadAloud.swift`, `advance`) |
+| K8 „Alle Tage“ | bestanden | `PlanEnrollment.entry`; `testDayOpensAtFirstOpenChapter` |
+
+**Notizen beim Wechsel der Übersetzung:** Notiz und Entwurf hängen am gemeinsamen Vers-Schlüssel, nicht an der Ausgabe; nichts geht verloren.
+**Alte Daten:** zwei neue Felder in `ReadChapter`, beide mit Vorgabe; ein Übergang von einem echten alten Speicher ist nicht getestet.
+**Verlorene Funktionen:** keine.
+
+## 2. Mängel
+
+### Mittel
+
+**V1 – Versbereiche und Einzelverse in Büchern mit einem Kapitel werden abgelehnt** (im Alltag häufig: Predigttexte sind fast immer Bereiche; schon vor Lauf 1 so)
+- Ablauf, mit dem echten Code ausgeführt, in allen 8 Sprachen gleich: „Joh 3,16-18“, „Mt 5,3-12“, „1 Kor 13,4-7“, „Joh 3,16f“ finden nichts. Ebenso „Jud 5“, „Phlm 6“, „2 Joh 9“, „Obd 3“ (dort ist die Zahl der Vers).
+- Die App meldet dann „Diese Stelle gibt es nicht“ (`picker.notFound`). Das ist falsch, die Stelle gibt es. Beim Kopieren mehrerer Verse schreibt sie selbst „Johannes 3,16–17, 19“ und versteht das getippt nicht.
+- Ursache: Muster in `RefParser.hits` (`Bible.swift`) erlaubt nach dem Vers nichts mehr; `place` kennt keine Bücher mit nur einem Kapitel.
+- Lösung: Alles nach dem ersten Vers („-18“, „–18“, „f“, „ff“, „, 19“) annehmen und zum ersten Vers springen. Bei Büchern mit einem Kapitel eine Zahl über 1 als Vers lesen.
+- Test: die genannten Eingaben in 8 Sprachen; „Jud 5“ → Judas 1,5; „Joh 3,99-100“ weiter „nicht gefunden“.
+
+**V2 – Test zur Umrechnung alter Notizen ist auf GitHub rot** (Nutzer merken nichts, sperrt aber die Freigabe)
+- `testUpgradeKeepsEverything` (`BibelGlaubeTests.swift:1231`): Zwei alte Notizen fallen auf einen Vers. Erwartet „Überschrift, Gnade“, gekommen „Gnade, Überschrift“. **Beide Texte sind da**, nur die Reihenfolge ist vertauscht.
+- Test und Umrechnung sind in Lauf 1 nicht geändert worden. Der letzte grüne GitHub-Lauf (51057065269, 22.12.) ist älter als dieser Test. **Ursache nicht gefunden:** Sortiert wird nach `updated` (`Models.swift`, `renumberMarks`), das müsste eindeutig sein. Möglich ist ein Unterschied der iOS-Fassungen (GitHub-Rechner macos-26, Mac des Inhabers mit Xcode 27.2) oder ein Zufallsfehler.
+- Betroffen wären nur Notizen aus der Fassung vor Dezember 2026.
+- Lösung: `updated` beider Einträge vor und nach dem Speichern im Test ausgeben. Dann so sortieren, dass die Reihenfolge fest ist, etwa nach alter Stelle (Kapitel, Vers). Den Test nicht einfach lockern. Abnahme: GitHub-Lauf grün.
+
+### Klein
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| V3 | Kennt die eigene Sprache ein Kürzel nicht, nimmt die App ohne Rückfrage das Buch einer anderen Sprache: es „Hc 2“ (Hechos) öffnet Habakuk, nl „Js 40“ (Jesaja) sucht in Josua; fr „Sg 3“ (Weisheit) öffnet das Hohelied, „1 M 2“ (1. Makkabäer) öffnet Genesis | selten | „Hc“ und „Js“ in die Tabellen; Treffer, die nur aus einer anderen Sprache kommen, als Auswahl zeigen statt springen (`RefParser.books`, Schritte 3 und 4). Test mit diesen vier |
+| V4 | Gängige Schreibweisen ohne Treffer: nl „1 Korinthiërs“ (alte Schreibweise, passend zur mitgelieferten Statenvertaling), en „1st Corinthians“, „First Samuel“, fr „1ère Corinthiens“, „Actes des Apôtres“, es „Hechos de los Apóstoles“, it „Atti degli Apostoli“, pt „Atos dos Apóstolos“, „Cânticos“, de „Sprueche“, „Roemer 8“, „1. Koenige 3“ | gelegentlich, Meldung „nicht gefunden“ | Als weitere Namen eintragen; Ordnungszahlen (1st, First, 1ère, 2e) auf die Ziffer kürzen; ae, oe, ue annehmen |
+| V5 | Entwurf nur halb geschützt: (a) Der Gedanke auf „Tag geschafft“ wird auch als Notiz gespeichert, hat aber keinen Entwurf; beendet iOS die App, ist er weg (`DayDoneView`, `thought`). (b) Ein geretteter Entwurf im Leser meldet sich nicht; man sieht ihn nur, wenn man genau diesen Vers wieder öffnet. (c) Gesichert wird erst bei `.background`; ob das beim Wegwischen der App immer kommt, ist nur am iPhone prüfbar | selten | `NoteDraft` auch dort nutzen, schon bei `.inactive` sichern, beim nächsten Start einmal „Angefangene Notiz zu Joh 3,16 fortsetzen?“. Test: Entwurf je Eingabefeld, neu laden |
+| V6 | Neu durch K7: Steht das Vorlesen auf Pause und man liest selbst bis zum Ende, zählt das Kapitel nicht von allein (`noteReadIfDone` verlangt `.idle`, `ReaderView.swift:427`). Der Knopf am Kapitelende geht weiter | gelegentlich | Nur bei `.playing` sperren. Test: Pause, Ende gesehen, 15 Sekunden → gelesen |
+| V7 | Angefangenes Gebet: Zurück ohne „Plus“-Knopf verwirft den Text ohne Frage (`DiscoverView.swift`, `PrayersPage`); schon vor Lauf 1 so | selten | Entwurf behalten wie bei Notizen |
+
+## 3. Übersetzung, Tests, Daten
+
+- 8 Sprachen: bestanden, `scripts/check_strings.py` meldet „Übersetzungen OK“; drei neue Texte in allen Sprachen vorhanden.
+- Tests: 92 → 105. Der Vergleich zeigt nur Zugänge, kein Test entfernt oder abgeschwächt. Alle 13 neuen Tests liefen auf GitHub ohne Fehler.
+- Lücken: kein Test tippt einen Versbereich ein; die Rückfrage am Kreuz ist nur am Quelltext geprüft.
+- Was das Gerät verlässt: unverändert nichts. Der Entwurf liegt nur auf dem iPhone, „Alle Daten löschen“ entfernt ihn (`testNoteIsNotLostSilently`).
+
+## 4. Nicht prüfbar
+
+- **Mac:** warum V2 dort grün und auf GitHub rot ist.
+- **Wartet auf Fotos:** voller Satz (Lauf 52183204055 stand in der Warteschlange). Ohne eigenes Foto: Auswahl bei mehrdeutiger Stelle, Rückfrage bei geänderter Notiz, blasse „Notiz“ bei mehreren Versen.
+- **iPhone:** Vorlesen mit echter Stimme, Mitteilungen, Kauf und Wiederherstellen, Entwurf beim Wegwischen der App.
+- **Sprachen:** Kürzel in FR, ES, IT, PT, NL und PL nach Fachwissen, kein Muttersprachler hat sie gelesen.
