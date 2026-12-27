@@ -641,3 +641,6 @@ Restlos hat nach blinder Entwurfswahl (Sieger „Küchentisch“, nachpruefung/R
 
 ## 2026-12-27 · Z2 · Lehre: Schnellkorrektur ohne Nachbau
 Ich habe in Restlos zwei rote Tests selbst „schnell“ behoben (8bbbfb255), ohne den Python-Nachbau laufen zu lassen. Der frische Prüfer fand danach eine neue falsche Entwarnung (en „peanut butter“ + „Melt butter.“) und einen weiteren roten Test. Lehre: Auch eine Ein-Zeilen-Korrektur an Erkennungsregeln nur mit Nachbau-Abgleich gegen alle Test-Erwartungen.
+
+## 2026-12-27 · Z2 · Proxy-Zweig aktualisiert (bitte nach hebc7k übernehmen)
+`claude/proxy-spurenfrei-restlos` steht jetzt auf 6c004aed2 (vorher 223e676a1): fridge.ts zählt Hafer als Gluten, Hafermilch nur für Laktose harmlos, Garnelenpaste in Thai-Currypaste als Fisch. `cd proxy && npm ci && npm test`: 178/178 grün. Geändert nur proxy/src/recipes/fridge.ts und proxy/test/fridge.test.ts (dazu wie bisher allergy.ts/test). Ohne Veröffentlichung prüfen beide Apps nur mit den Wörterlisten auf dem Gerät („eingeschränkt“-Hinweis). Ich pushe nicht selbst nach hebc7k.
