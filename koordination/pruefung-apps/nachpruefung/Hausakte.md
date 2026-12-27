@@ -352,3 +352,82 @@ Ohne Test bleibt der Ablauf in `RootView`: „Neu scannen“, alte Seiten räume
 - Bau und Tests auf dem Mac (kein Lauf), Teilen-Blatt, Kamera, echter Dateischutz bei gesperrtem Gerät, Speicher und Tempo bei zehn großen Fotos.
 - Vier der 21 neuen Tests (Hinweistext in allen Sprachen, Umstellen, gezeichnete Reihenfolge, Drehung in der PDF): brauchen iOS.
 - Name, Anschrift, E-Mail auf den Hilfeseiten: weiter offen, braucht den Inhaber.
+
+## 27.12., Funktion nach N11–N17
+
+Code 63448501a (claude/scanner-leitbild). Nur Funktion, keine Noten. Verglichen mit 3030cfbff (letzter Abschnitt). Bericht des Bauers: `ergebnis/Hausakte-3.md`.
+Pfade wie oben: V, L, M, T.
+
+**Urteil: bestanden am Quelltext, gilt erst mit grünem Prüflauf samt Kauf-Test.** N11 bis N17 sind behoben, auch die späte Korrektur an `acceptRest`. Fünf neue kleine Punkte (R1 bis R5), kein schwerer, kein mittlerer.
+
+**Beleglage:** Zu diesem Stand gibt es keinen abgeschlossenen GitHub-Lauf. CI 52180959581 ist abgebrochen, der Fotolauf 52183203956 wartet; beide laufen auf fe87b838d, dort sind nur Ablauf-Dateien anders. Laut Bauer liefen auf dem Mac 166 Tests ohne Fehler, der Kauf-Test war ausgelassen; das habe ich nicht gesehen. Selbst geprüft unter Linux mit `ScanInbox`, `Intake`, `Recovery`, `DocStore` und `DeadlineFinder` im Original; Bild, PDF und Dateischutz sind Attrappen.
+
+### 1. Offene Punkte
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N11 Keine Seite gesichert | **bestanden** | L/Scanning:294, 355; V/FilingView:124; V/RootView `LostNotice`. Abbruch nach 0 bis 20 von 20 Seiten: jedes Mal ein Papier mit der richtigen Zahl, auch beim zweiten Start; bei 20 kein Hinweis. T:2241, T:2590, T:2606, T:2620 |
+| N12 Hinweis nach „Mit diesen Seiten weiter“ | **bestanden** | L/Scanning:367, 511; V/FilingView:492; siehe Abschnitt 2. T:2635 mit Gegenprobe, T:2358 |
+| N13 Doppelt oder zu spät | **bestanden**, Reste R3 und Abschnitt 5 | L/Scanning:483; V/RootView:94–102, 165, 179. T:2657, T:2674 |
+| N14 PDF nach Löschen und neuem Ablegen | **bestanden** | M/DocStore:210, 257, 359; T:2693, T:2710 |
+| N15 Reihenfolge ohne Ziehen | **bestanden** | V/PageOrderView:54–76, 117–120; T:2721, T:2735. Rest R1. VoiceOver nur am Gerät |
+| N16 Alte Seiten, gesperrtes iPhone | **bestanden** | L/Scanning:378, 399. Übernahme nach 0, 1, 2 und 3 Seiten abgebrochen: immer ein Papier mit allen Seiten in der richtigen Folge. T:2754, T:2773 |
+| N17 Datumsformen | **bestanden**, Reste R2, R4 | L/DeadlineFinder:612–617, 664; T:2790, T:2579 |
+
+### 2. Schwerpunkte
+| Frage | Ergebnis | Beleg |
+|---|---|---|
+| App-Ende zwischen Vermerk, PDF und Verzeichnis | bestanden | Vier Fälle (7 von 20, 19 von 20, 3 von 3, 1 von 1), Ende nach jedem Schritt: vor und nach dem Vermerk, leeres Verzeichnis, PDF, Verzeichnis, Räumen Datei für Datei. Beim Rest bleibt der Hinweis mit den richtigen Zahlen, bei vollständigen Papieren kommt keiner. Danach steht genau ein Papier in der Akte und nichts wartet mehr |
+| Ganze PDF, Zwischenablage unvollständig | bestanden | 20 Seiten als PDF, nur 7 gesichert: kein Hinweis |
+| Geänderte Erwartung in `testStopAfterEveryPageIsReported` | **richtig, nicht abgeschwächt** | Früher „ohne Seite kein Papier“; das war der Mangel N11. Der Fall 0 von 5 läuft jetzt durch dieselben Prüfungen wie die übrigen |
+| Papier verloren oder doppelt abgelegt | nein, außer R1 und R3 | nachgestellt |
+| Reihenfolge der Seiten | bestanden | 1 bis 20, umgestellt, alter Bestand |
+| Datum und Frist in 8 Sprachen | bestanden | 13.212 Zeilen, alte gegen neue Fassung: alle richtig, nichts Erkanntes verloren. Neu richtig unter anderem „1.März“, „1st March, 2039“, „March the 1st“, „del 2039“, zweistellige Jahre auf zweisprachigen Ausweisen |
+| Tests entfernt oder abgeschwächt | nein | 151 alte alle da, 15 neue |
+| Scheitern die neuen Tests ohne die Änderung? | ja, soweit prüfbar | 29 Tests zu Abbruch, Fristen und Ablage unter Linux grün. 13 Änderungen einzeln zurückgenommen: jedes Mal wurde ein passender Test rot. Auch die erste Fassung von N12 fällt auf (T:2358) |
+| 8 Sprachen, Datenschutz-Datei, Übertragung | bestanden | je 392 Schlüssel, „Übersetzungen OK“; C617.1 steht drin; keine neue Übertragung |
+| Verlorene Funktionen | keine gefunden | |
+
+### 3. Neue Mängel
+**R1 · klein · App-Ende beim Umstellen: falsche Lücke, und die fehlenden Seiten gehen beim Ablegen verloren.**
+- Ablauf: mehrere Fotos wählen, Reihenfolge ändern, „Weiter“. Endet die App in dem kurzen Augenblick, in dem die alte Fassung gelöscht wird, meldet der nächste Start „2 von 3 Seiten gerettet, der Rest ist verloren“. Die neue Fassung liegt vollständig daneben, wird aber nicht angeboten. Wer mit den Seiten weitermacht und ablegt, löscht sie mit. Nachgestellt nach 1 und 2 von 3 gelöschten Seiten; sind alle gelöscht, kommt beim ersten Start gar nichts, beim zweiten das ganze Papier.
+- Sehr selten (Bruchteil einer Sekunde), die Fotos selbst bleiben in der Mediathek.
+- Ursache: Der alte Ordner wird Datei für Datei gelöscht, bevor der neue seinen Namen bekommt (L/Scanning:318–321); ein Ordner ohne `.teil` geht immer vor (L/Scanning:342). Ebenso kann ein gerade verworfenes Papier nach einem Abbruch beim Räumen mit Lücke wiederkommen (L/Scanning:420, schon vorher so).
+- Lösung: alten Ordner in einem Schritt umbenennen (z. B. `.weg`), den neuen gültig machen, dann erst löschen; `.weg` beim Laden nur aufräumen. Beim Verwerfen genauso.
+- Test: ganze neue Fassung als `.3.teil`, im alten Ordner fehlt eine Seite, laden: 3 Seiten in neuer Reihenfolge, kein Hinweis.
+
+**R2 · klein · Ein Geburtsdatum mit zweistelligem Jahr kann als Ablaufdatum gelten.**
+- Ablauf: Kanadischer Pass („01 AUG/AOÛT 45“). Liest die Erkennung „Date of birth“ und „Date of expiry“ direkt untereinander und erst danach die Daten, wird das Geburtsdatum zur Frist 01.08.2045. Betrifft Geburtsjahre 1927 bis 1956. Bei der üblichen Zeilenfolge kommt das richtige Datum. Das Datum steht vor dem Ablegen groß auf der Seite.
+- Bei „01.08.45“ war das schon vorher so. Neu ist es für zweisprachige Monate, die bisher nie ein Datum ergaben. Vierstellige Jahre sind nicht betroffen.
+- Ursache: L/DeadlineFinder:664 rechnet jedes Jahr bis 30 voraus als 20xx; die Zuordnung sieht nur das nächste Schlüsselwort.
+- Lösung: Steht direkt vor dem Schlüsselwort eine Zeile mit „Geburt/birth/naissance“ ohne eigenes Datum, bei zweistelligem Jahr keine Frist nennen.
+- Test: diese vier Zeilen („Date of birth“, „Date of expiry“, „01 AUG/AOÛT 45“, „14 JAN/JAN 33“): nie 2045.
+
+**R3 · klein · „Neu scannen“ bei vollem Speicher und App-Ende: dasselbe Papier wartet zweimal.**
+- Vor dem Ablegen beendet: Der nächste Start meldet „0 von 20“ für das neue und „7 von 20“ für das alte. Genau zwischen Verzeichnis und Räumen beendet: Das neue Papier ist abgelegt, der alte Rest erscheint trotzdem. Beides nachgestellt. Verloren geht nichts.
+- Ursache: Was wodurch ersetzt wird, steht nur im Arbeitsspeicher (L/Scanning `Intake.old`).
+- Lösung: die alte Kennung im neuen Ordner oder im Eintrag mitschreiben. Test: neues Papier in der Akte, altes nicht geräumt, neu starten: nichts wartet.
+
+**R4 · klein · Zahl nach einem Komma kann als Jahr gelten.**
+- „Kündbar bis 3. März, 2030 Uhr“ wird zum 03.03.2030, „Valable jusqu'au 3 mars, 2040 francs“ zum 03.03.2040. Vorher gab es hier kein Datum. „2000 euros“, „2040 zł“, „2050 CHF“ und „2040 dollars“ geben richtig nichts. Sehr selten.
+- Ursache: Die Ausnahmen in L/DeadlineFinder:612 kennen „Uhr“ und „francs“ nicht.
+- Lösung: nach dem Komma nur gelten lassen, wenn danach das Zeilenende, ein Satzzeichen oder kein Einheitenwort folgt; „uhr“, „h“, „hrs“, „chf“, „fr“, „franc“ ergänzen. Test: diese zwei Zeilen.
+
+**R5 · klein · Der Aufruf des Vermerks beim Ablegen hat keinen Test.**
+- T:2635 setzt den Vermerk selbst. Fällt die Zeile V/FilingView:492 weg, bleiben alle Tests grün und N12 ist wieder da. Ebenso bleibt unbemerkt, wenn der Vermerk nicht geschrieben werden kann (L/Scanning:367): Dann fehlt nach einem Abbruch der Hinweis (nachgestellt).
+- Lösung: Vermerk und Ablegen in eine Funktion von `Intake` legen und diese testen.
+
+### 4. Hinweise des Bauers, bestätigt
+- Lässt sich nicht einmal ein Ordner anlegen, bleibt beim nächsten Start kein Hinweis. „Noch nicht gesichert“ steht dann nur auf „Ablegen“.
+- Endet die App auf „Reihenfolge prüfen“, kommt das Papier in der Reihenfolge der Auswahl zurück, ohne erneut zu fragen.
+
+### 5. Am Gerät ansehen (nicht belegt)
+- Bezahlseite nach „Neu scannen“ schließen: Erscheint das wartende Papier? Es wird sofort beim Schließen angefordert (V/RootView:99), bei Foto- und Dateiauswahl erst nach 0,6 Sekunden. Zeigt iOS es während des Schließens nicht an, bliebe es bis zum nächsten Start verborgen. Dafür gibt es keinen Test.
+- „0 von 20“, dann „Neu scannen“: Öffnet sich die Kamera?
+- iPhone sperren, während gesicherte Seiten geladen werden; Umstellen mit VoiceOver.
+
+### 6. Wartet auf Fotos (Lauf 52183203956, beim Schreiben in der Warteschlange)
+- 54 bis 57, neu 58 („Noch nicht gesichert“) und 59 („0 von 20“); 05, 19, 38 (Vorschau, Art der Frist). Ob das Warten auf das Lesen wirkt, zeigt erst dieser Lauf.
+
+### 7. Nicht prüfbar
+- Bau und Tests auf dem Mac, Kauf-Test, Kamera, echter Dateischutz.
+- Neue Tests, die iOS brauchen: Vorschau in „Fristen“, Art der Frist unter der Mappe, erste Zeile für VoiceOver, Texte in allen Sprachen.

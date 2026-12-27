@@ -264,3 +264,77 @@ Nie gebaut, im Ladentext nicht versprochen: Foto-Prüfung, Beleg-Mappe als PDF, 
 - Neues Flugrecht: https://www.efta.int/eea-lex/32026R2202 · https://www.fluege.de/travel-insights/information/eu-fluggastrechte-reform-2026/
 - Bahn: https://www.verbraucherzentrale.de/en/node/12080 · https://www.bahn.de/faq/entschaedigung-zeitkarten · Ausnahmen der Staaten: https://transport.ec.europa.eu/transport-themes/passenger-rights/rail_en
 - Dass die EU-Bahnregel in Großbritannien und der Schweiz nicht gilt (N2), stammt aus Fachwissen, nicht aus einer geöffneten Quelle.
+
+---
+
+# 27.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Geprüft: `2f452dda5` gegen `08c9223ce`. Quelltext gelesen; Regeln, Akten, Brief und Mitteilungsplan unverändert unter Linux übersetzt und mit eigenen Fällen gerechnet. Kein iPhone, kein Mac. Pfade ohne Ordner: `Apps/Restitu/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Die Rechnung selbst stimmt in allen gerechneten Fällen, die Tests wurden nicht abgeschwächt, keine Funktion ist verloren. Offen sind P1 (schwer, falls er sich am Gerät bestätigt; bisher nur aus dem Quelltext erschlossen) und P2 (mittel, belegt). Beide betreffen N3.
+
+**Prüflauf:** Laut Hauptstrang 171 Tests grün auf dem Mac des Inhabers (im Quelltext 171 gezählt, nicht selbst gesehen). Bei GitHub kein Ergebnis: Lauf 52179106277 steht dort weiter auf „wartet“, obwohl der Baubericht ihn als abgebrochen nennt; dazu wartet 52183256215 (Fotos). Hier unter Linux: 19 von 22 neuen Tests, 0 Fehler, auch der zuletzt angepasste `testLetterLanguageAndCompanyAddress`.
+
+## 1. Gemeldete Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Jahr der Bordkarte, Absage im Voraus | bestanden, Reste S2, S3, S5 | 48.000 Paare aus Scan- und Reisetag (±60 Tage um vier Jahreswechsel): Tag immer richtig, bei anderem Jahr immer nachgefragt |
+| N2 Länder | bestanden | alle 1.600 Länderpaare je Bahn und Bus: Bahn nur EU–EU, Bus mit einem Ende in der EU, sonst kein Betrag und kein Brief; Zeitkarte nur DE–DE; Vorbehalt bei jeder Bahnfahrt, die nicht ganz in Deutschland liegt |
+| N3 Ändern rechnet neu | Rechnung bestanden, Bedienung **nicht bestanden** (P1, P2) | 864 Änderungen: Betrag, Gründe, Frist und Brief gleich wie bei einer neuen Prüfung; unverändert gesichert ändert nichts |
+| N4 Brief nennt nur Angegebenes | bestanden | je 8 Fälle in 8 Sprachen gelesen; „Auf derselben Buchung“ ist gedeckt, denn `details.persons.note` verlangt genau das |
+| N5 Verjährung nach Absage (Flug) | bestanden | RestituApp `plans`, Test vorhanden |
+| N6 C617.1 | bestanden | `PrivacyInfo.xcprivacy` gelesen, Test vorhanden |
+| K1 My BahnCard nicht aufgenommen | vertretbar | Eintrag im Register nicht belegbar, steht in APP.md |
+| K2, K3, K4, K5, K7, K8, K9, K11, K12 | bestanden | Quelltext und Tests; K3 und K5 am Gerät offen |
+| K6 doppeltes Kürzel | bestanden für zweistellige Kürzel, Rest S4 | „LH“ + „LH1172“ → „LH 1172“ |
+| K10 geteilter Wortlaut | bestanden, Rest S6 | Test vorhanden |
+
+## 2. Geänderte Tests
+
+| Test | Bewertung |
+|---|---|
+| `testLawChangesOnTravelDay` (200 € → 0 €) | **Richtig, keine Abschwächung.** Der 22.10.2027 ergibt weiter 400 €, der 23.10.2027 bewusst keinen Betrag mit Hinweis. Die Suche bestätigt den Geltungstag 23.10.2027 und „mehr als drei Stunden“. Die 9 Monate fanden sich nur in einer Zusammenfassung des Parlaments aus dem Verfahren, die Halbierung gar nicht. **Folge:** Ab dem 23.10.2027 nennt die App für keinen neuen Flug einen Betrag. Vorher muss der Verordnungstext geprüft sein |
+| `testLimitsOnTheStartAreAlwaysNamed` („4“ → „2026/2202“) | Richtig und schärfer: „4“ hätte fast jeder Satz erfüllt |
+| `testBoardingPassDateIsTheNearestDay` (umbenannt) | Prüfwerte gleich; „nie in der Zukunft“ ist mit N1 gewollt entfallen |
+| Drei Bahn- und Bus-Tests | nur Länder ergänzt, Erwartungen gleich |
+
+8 Sprachen: `check_strings.py` ohne Fehler, `pruefe_verfahren.py` 7 Klagen in Ordnung. Datenblatt nennt weiter alles, was das Gerät verlässt. Kern, Dienst und Skripte unverändert.
+
+## 3. Mängel
+
+### P1: „Reise und Vorfall“ öffnet beim ersten Mal sehr wahrscheinlich leer (schwer, falls bestätigt)
+- **Ablauf:** Akte → Angaben → „Reise und Vorfall“. Der Knopf setzt `trip` und öffnet dann das Blatt (CaseDetailView:793, 820). `trip` wird im Aufbau der Seite nirgends gelesen, nur im Blatt. SwiftUI baut das Blatt in diesem Muster beim ersten Öffnen mit dem alten Wert, hier dem leeren `CheckInput()`. `CheckEditor` übernimmt den Wert nur einmal beim Öffnen. In CheckView:34 ist dieselbe Falle ausdrücklich umgangen.
+- **Folge:** Der Nutzer sieht eine leere Flug-Eingabe, auch bei Bahn und Bus. Er muss alles neu eingeben. Sichert er danach, schreibt `CaseFile.update` Flugdaten in eine Bahn-Akte, denn es prüft das Verkehrsmittel nicht (Models:461-467); Unternehmen und Nummer können leer werden.
+- **Häufigkeit:** bei jeder ersten Änderung einer Reise, seit N3 der einzige Weg dafür.
+- **Sicherheit:** aus dem Quelltext und dem bekannten Verhalten von SwiftUI erschlossen, **nicht am Gerät gesehen**. Kein Test und kein Foto deckt diesen Weg ab. Zuerst im Simulator nachstellen.
+- **Lösung:** Blatt mit `.sheet(item:)` öffnen, das die Eingabe mitbringt. `update` lehnt ein anderes Verkehrsmittel ab.
+- **Test:** Bedienungstest: Bahn-Akte, „Reise und Vorfall“ öffnen → Titel Bahn, Start und Ziel ausgefüllt. Rechentest: `update` mit Flug-Eingabe an einer Bahn-Akte ändert nichts.
+
+### P2: Startseite „Fristen“ mahnt überholte Briefe trotzdem an (mittel, neu)
+- **Ablauf:** Brief über 400 € verschickt, danach das Ziel berichtigt (250 €), keinen neuen Brief geschickt, Frist um. In der Akte steht richtig „Neuen Brief ansehen“ (`CaseFlow.actions`). „Fristen“ fragt aber nur nach dem Stand und zeigt „Erinnerung schreiben“ (DeadlinesView:77-82). Auch die Mitteilung sagt „Zeit für eine Erinnerung“ (RestituApp `plans`).
+- **Folge, nachgerechnet:** Die Erinnerung hat keine Lücke und lässt sich senden. Sie behauptet, die Zahlung sei schon mit Schreiben vom 6.11. gefordert worden, nennt aber 250 € und eine andere Strecke als dieser Brief. Genau das sollte N3 verhindern. Ohne Anspruch bleibt der Brief gesperrt, Knopf und Mitteilung kommen trotzdem.
+- **Häufigkeit:** gelegentlich, auf dem ersten Bildschirm der App.
+- **Lösung:** Startseite nimmt den Hauptschritt aus `CaseFlow.actions`; bei überholtem Brief „Neuen Brief ansehen“ und ein eigener Mitteilungstext; ohne Anspruch keine Aufforderung.
+- **Test:** überholter Brief, Frist um → Hauptschritt der Startseite ist `letterAgain`, Mitteilung nicht `remind.first`.
+
+### Klein
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| S1 | Akte ohne Anspruch bekommt weiter „Der Anspruch verjährt am …“; nach der zweiten Frist wird sogar die Schlichtung angeboten (`plans`, `CaseFlow.settled`) | selten | bei `hasNoClaim` auslassen; Test auf Plan und Schritte |
+| S2 | Bordkarte vom 31.12. eines Schaltjahrs (Tag 366): Liegt keines der drei Jahre auf einem Schaltjahr, setzt die App still den heutigen Tag. Am 27.12.2026 nachgerechnet, betrifft den 31.12.2024 | sehr selten | Jahre bis drei zurück anbieten, ohne Treffer nachfragen; Test |
+| S3 | Ein Jahr alte Karte aus derselben Jahreszeit (20.12.2025, gescannt am 27.12.2026) wird ohne Nachfrage zum 20.12.2026; das Datum steht erst im letzten Schritt. Karten, die älter als das Vorjahr sind, stehen nicht zur Wahl | selten | gelesenes Datum im ersten Schritt zeigen |
+| S4 | Dreistellige Namen: „SAS“ + „SK1172“ → „SAS 1172“, „LOT“ + „LO381“ → „LOT 381“; die Nummer im Brief stimmt nicht mehr | gelegentlich | Kürzel aus `Carriers.code` einsetzen; Test |
+| S5 | Künftiger Ausfall, versehentlich „Verspätung“ und zurück: Der gelesene Reisetag wird zu heute (`choose`) | selten | gelesenen Tag merken; Test |
+| S6 | „Gesendet“ zurückgenommen und mit anderem Tag bestätigt: Der geteilte Wortlaut ist weg, der Beleg wird mit neuem Datum neu geschrieben | selten | geteilten Wortlaut beim Zurücknehmen behalten; Test |
+| S7 | Zeitkarten-Akte aus einer älteren Fassung: Beim Ändern springt die Kartenart still auf Nahverkehr 2. Klasse (10 € → 1,50 €) | nur Akten aus Testversionen | Art aus dem alten Betrag ableiten; Test |
+
+## 4. Nicht prüfbar
+- P1 am Gerät; Kamera-Erlaubnis, Entfernen gezeigter Mitteilungen, echter Kauf.
+- **Wartet auf Fotos:** alle Bildschirme dieses Standes, besonders Länderauswahl, Jahreswahl, „Reise und Vorfall“, „überholt“.
+- Verordnungstext 2026/2202 (alle Fundstellen hier gesperrt), Ausnahmen der Staaten bei der Bahn, Übersetzungen durch Muttersprachler.
+
+## 5. Quellen (Suche am 27.12.2026, Seiten selbst nicht geöffnet)
+- Neues Flugrecht: https://www.efta.int/eea-lex/32026R2202 · https://www.eversheds-sutherland.com/en/spain/insights/pl-legal-alert-reforma-praw-pasazerow-lotniczych · https://oeil.europarl.europa.eu/oeil/en/procedure-document-summary/pdf?id=1908627 · Volltext zum Nachsehen: https://www.boe.es/doue/2026/2202/L00001-00045.pdf
+- Fernbus, Artikel 19: https://gesetze.legal/eu/vo_eu_2011_181/19
