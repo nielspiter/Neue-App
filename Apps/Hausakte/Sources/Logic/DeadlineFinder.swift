@@ -596,7 +596,7 @@ enum DateScan {
     /// Dazu Kürzel, die nur neben einem zweiten Monat eindeutig sind („sie“ und „set“ sind auch gewöhnliche Wörter).
     private static let pairMonths: [String: Int] = {
         let more = ["janv": 1, "ene": 1, "gen": 1, "sty": 1, "fevr": 2, "lut": 2, "maa": 3, "kwi": 4, "mag": 5, "cze": 6, "giu": 6,
-                    "juil": 7, "lug": 7, "lip": 7, "aou": 8, "sie": 8, "wrz": 9, "paz": 10, "ott": 10, "lis": 11, "gru": 12]
+                    "mrz": 3, "juil": 7, "lug": 7, "lip": 7, "aou": 8, "sie": 8, "wrz": 9, "paz": 10, "ott": 10, "lis": 11, "gru": 12]
         return months.merging(more) { known, _ in known }
     }()
     private static let pairAlternation: String = pairMonths.keys.sorted { $0.count > $1.count }.joined(separator: "|")
@@ -605,12 +605,16 @@ enum DateScan {
 
     private static let numericDMY = regex("(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4}|\\d{2})(?!\\d)")
     private static let iso = regex("(?<!\\d)(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)")
-    /// Tag mit oder ohne Endung: „1er“, „1st“, „1°“, „1.º“, „1o“, „1e“, „1.“.
-    private static let dayPart = "(?<!\\d)(\\d{1,2})(?:\\s?(?:er|st|nd|rd|th)|(?:ste|de|ro|e|o)|\\.?\\s?[°º]|\\.o|\\.)?\\s+(?:(?:de|of)\\s+)?"
-    /// „03 MAR/MARS 2039“ auf zweisprachigen Ausweisen.
-    private static let pairedDMY = regex(dayPart + "(" + pairAlternation + ")\\.?\\s*/\\s*(" + pairAlternation + ")\\.?\\s+(\\d{4})(?!\\d)")
-    private static let writtenDMY = regex(dayPart + "(" + monthAlternation + ")\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)")
-    private static let writtenMDY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?!\\d)")
+    /// Tag mit oder ohne Endung: „1er“, „1st“, „1°“, „1.º“, „1o“, „1e“, „1.“. Nach dem Punkt darf das Leerzeichen fehlen („1.März“).
+    private static let dayPart = "(?<!\\d)(\\d{1,2})(?:\\.\\s*|(?:\\s?(?:er|st|nd|rd|th)|(?:ste|de|ro|e|o)|\\.?\\s?[°º]|\\.o)?\\s+)(?:(?:de|of)\\s+)?"
+    /// Zwischen Monat und Jahr: „March 2039“, „marzo del 2039“, „March, 2039“. Nach einem Komma kann auch ein Betrag oder Messwert stehen
+    /// („3 mars, 2000 euros“); das ist kein Jahr.
+    private static let yearLead = "(?:\\s+(?:del?\\s+)?|,\\s+(?=\\d{4}(?!\\d|[.,]\\d|\\s?(?:[€$£%]|eur|usd|gbp|pln|zl|km|kwh|stk|st\\.))))"
+    /// „03 MAR/MARS 2039“ auf mehrsprachigen Ausweisen, auch mit drei Monaten. Nur hier darf das Jahr zweistellig sein.
+    private static let pairedDMY = regex(dayPart + "(" + pairAlternation + ")\\.?\\s*/\\s*(" + pairAlternation + ")\\.?(?:\\s*/\\s*(" + pairAlternation
+        + ")\\.?)?\\s+(\\d{4}|\\d{2}(?!\\s\\d))(?!\\d)")
+    private static let writtenDMY = regex(dayPart + "(" + monthAlternation + ")\\.?" + yearLead + "(\\d{4})(?!\\d)")
+    private static let writtenMDY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?!\\d)")
     private static let writtenMY = regex("(?<![\\p{L}])(" + monthAlternation + ")\\.?\\s+(?:de\\s+)?(\\d{4})(?!\\d)")
     private static let numericMY = regex("(?<![\\d./])(\\d{1,2})[./](\\d{4})(?!\\d)")
     private static let shortMY = regex("(?<![\\d./])(\\d{1,2})/(\\d{2})(?![\\d/])")
@@ -654,8 +658,14 @@ enum DateScan {
             if date == nil { taken.append(m.range) }
         }
         each(pairedDMY) { m in
-            let one = pairMonths[str(m, 2)], two = pairMonths[str(m, 3)]
-            addOrBlock(m, one == two ? make(int(m, 1), one, int(m, 4), calendar) : nil)
+            let named = [2, 3, 4].filter { m.range(at: $0).location != NSNotFound }.map { pairMonths[str(m, $0)] }
+            var year = int(m, 5)
+            // „39“ ist 2039; „80“ wäre ein Geburtsjahr und kein Datum in der Zukunft.
+            if let short = year, short < 100 {
+                let full = 2000 + short
+                year = full <= calendar.component(.year, from: now) + 30 ? full : nil
+            }
+            addOrBlock(m, Set(named).count == 1 ? make(int(m, 1), named[0], year, calendar) : nil)
         }
         each(writtenDMY) { m in addOrBlock(m, make(int(m, 1), months[str(m, 2)], int(m, 3), calendar)) }
         each(writtenMDY) { m in add(m, make(int(m, 2), months[str(m, 1)], int(m, 3), calendar)) }

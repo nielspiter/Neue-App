@@ -381,16 +381,31 @@ enum PageThumbs {
     /// Speicher.
     @MainActor private static var spotInWork: Task<UIImage?, Never>?
 
+    /// Vorschau einer Frist. Die Fundstellen werden nacheinander gesucht, die letzte Zeile wartet am längsten: Bis dahin steht dort schon das
+    /// Bild des Papiers statt eines leeren Blatts. `show` bekommt das Bild und ob es schon die Fundstelle ist.
+    @MainActor
+    static func preview(for url: URL, quote: String, page: Int, isDark: Bool, isEmpty: Bool, show: (UIImage, Bool) -> Void) async {
+        let isKnown = cache.object(forKey: spotKey(url, quote, page, isDark)) != nil
+        if isEmpty, !isKnown, let whole = await head(for: url), !Task.isCancelled { show(whole, false) }
+        if let place = await spot(for: url, quote: quote, page: page, isDark: isDark), !Task.isCancelled { show(place, true) }
+    }
+
+    private static func spotKey(_ url: URL, _ quote: String, _ page: Int, _ isDark: Bool) -> NSString {
+        "\(url.lastPathComponent)|\(page)|\(quote)|stelle\(isDark ? "|dunkel" : "")" as NSString
+    }
+
     /// Ausschnitt um die Fundstelle (`PaperSpot`); ist sie im Bild nicht zu finden, der Kopf der Seite.
     @MainActor
     static func spot(for url: URL, quote: String, page: Int, isDark: Bool) async -> UIImage? {
-        let key = "\(url.lastPathComponent)|\(page)|\(quote)|stelle\(isDark ? "|dunkel" : "")" as NSString
+        let key = spotKey(url, quote, page, isDark)
         if let hit = cache.object(forKey: key) { return hit }
         let before = spotInWork
         let work = Task { () -> UIImage? in
             _ = await before?.value
             guard let found = await QuoteLocator.find(.file(url), quote: quote, page: page) else { return await head(for: url) }
-            return await Task.detached(priority: .utility) { PaperSpot.cut(found, isDark: isDark) }.value
+            let cut = await Task.detached(priority: .utility) { PaperSpot.cut(found, isDark: isDark) }.value
+            if let cut { return cut }
+            return await head(for: url)
         }
         spotInWork = work
         let made = await work.value

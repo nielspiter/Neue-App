@@ -13,6 +13,12 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 - PDFs ohne Eintrag (`store.orphans`) erscheinen beim Start wieder zum Ablegen (`Recovery.next`); gelöschte Papiere merkt sich `index.trashed`, bis die PDF weg ist.
 - Mehrere Fotos zeigen zuerst `PageOrderView`. Geteilt wird eine Kopie mit dem Namen des Papiers (`PaperShare`). `store.finish` übergeht den zweiten Tipp eines Doppeltipps.
 
+- N11–N17: Der angefangene Ordner heißt `Inbox/<Kennung>.<Gesamtzahl>.teil`; ohne eine einzige Seite meldet der Start „0 von 20 Seiten gerettet“ (`lost`).
+  Sichern, Melden und Räumen laufen über `Intake` (nicht direkt über `ScanInbox`): `unsaved` zeigt „Noch nicht gesichert“, `replacing` ist das Papier von
+  „Neu scannen“. Nicht lesbar wegen gesperrtem iPhone ist keine Lücke, das Papier kommt beim nächsten Mal.
+- Fotos: `-shotReady YES` in `screenshots.txt` lässt `scripts/screenshots.sh` auf das Kennzeichen der App warten (`ShotSignal`). Neue Ansichten, die lesen
+  oder zeichnen, ihre Arbeit in `ShotSignal.during { }` einschließen.
+
 ## Stand 24.12.2026, vierter Durchgang (Papier und Mappen)
 - Bildwelt in `Views/Paper.swift`: `FolderStage` (Mappe aus Karton), `PageSheet`/`PaperPeek` (echte Seiten), `bracketed()` (Klammer). Keine weißen Karten mehr;
   Zeilen stehen mit `openRows()` direkt auf dem Grund. Die Bezahlseite ist selbst ein Papier, die Bedingung des Kaufs steht in der Klammer.

@@ -393,10 +393,15 @@
 "inbox.gap" = "%d de %d páginas recuperadas";
 "inbox.gap.unknown" = "Puede que falten páginas";
 "inbox.gap.body" = "Se interrumpió el guardado y el resto se ha perdido. Lo mejor es volver a escanear el documento. Las páginas recuperadas se conservan hasta que se guarden las nuevas.";
+"inbox.unsaved" = "Aún sin guardar. Archívelo ahora.";
+"inbox.lost.body" = "El guardado se interrumpió antes de la primera página. Vuelva a escanear el documento.";
+"inbox.gap.unknown.body" = "Estas páginas proceden de una versión anterior de la app. Compruebe que el documento está completo; si no, vuelva a escanearlo.";
 "inbox.rescan" = "Volver a escanear";
 "inbox.keep" = "Continuar con estas páginas";
 "order.title" = "Comprobar el orden";
 "order.body" = "Arrastre una página a su sitio con el control de la derecha.";
+"order.up" = "Subir";
+"order.down" = "Bajar";
 "order.page" = "Página %d";
 "store.unopened" = "No se han podido abrir %d PDF. Los archivos siguen en el iPhone.";
 "store.unopened.one" = "No se ha podido abrir %d PDF. El archivo sigue en el iPhone.";

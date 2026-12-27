@@ -69,6 +69,7 @@ struct FilingView: View {
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
+    @Environment(Intake.self) private var intake
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draft: FilingDraft?
@@ -120,6 +121,7 @@ struct FilingView: View {
             bar
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if intake.unsaved.contains(id) { unsavedNote.padding(.bottom, 14) }
                     if let draft, let question {
                         NameQuestionView(question: question, pdf: draft.pdf, preview: preview, onAnswer: answer).transition(.opacity)
                     } else {
@@ -133,14 +135,14 @@ struct FilingView: View {
         // Auch bei sehr großer Schrift fest: Der eine Schritt ist immer zu sehen, der Rest rollt darüber.
         .bottomButton(isPinned: question == nil) { fileButton }
         .background(Palette.paper.ignoresSafeArea())
-        .task { await process() }
+        .task { await ShotSignal.during { await process() } }
         .task { await nav.refreshReminders() }
         .onAppear { showGap = gap != nil && UserDefaults.standard.string(forKey: "shotScreen") != "luecketext" }
         .alert(gap?.text ?? "", isPresented: $showGap) {
             Button(T("inbox.rescan"), action: onRescan)
             Button(T("inbox.keep"), role: .cancel) {}
         } message: {
-            Text(T("inbox.gap.body"))
+            Text(gap?.body ?? "")
         }
         .sheet(isPresented: $editTitle) {
             if let draft {
@@ -203,6 +205,14 @@ struct FilingView: View {
             Button(T("inbox.rescan"), action: onRescan).buttonStyle(.pill).accessibilityIdentifier("rescan")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Speicher voll: Die Seiten liegen nur im Arbeitsspeicher, bis das Papier abgelegt ist.
+    private var unsavedNote: some View {
+        Text(T("inbox.unsaved")).font(Typo.text(17, .medium)).foregroundStyle(Palette.warn)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("unsaved")
     }
 
     private func note(_ text: String) -> some View {
@@ -502,8 +512,7 @@ struct FilingView: View {
         if d.deadline?.remind == true {
             Task { [store, nav] in await nav.askForReminders(store: store) }
         }
-        // Es liegt in der Akte: Nach einem Absturz soll es nicht noch einmal zum Ablegen erscheinen.
-        ScanInbox.queue.async { [id] in ScanInbox.clear(id) }
+        intake.filed(id, store: store)
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { filedID = saved.id }
     }
 }

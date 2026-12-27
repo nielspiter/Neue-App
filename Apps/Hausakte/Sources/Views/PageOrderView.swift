@@ -5,7 +5,7 @@ struct FilingFlow: View {
     let pages: ScannedPages
     var expected: DocKind?
     var folderHint: Folder?
-    /// Die Reihenfolge steht fest: jetzt sichern.
+    /// Die Reihenfolge wurde geändert: neu sichern.
     let onOrdered: (PageSource) -> Void
     let onNext: () -> Void
     let onRescan: () -> Void
@@ -14,9 +14,9 @@ struct FilingFlow: View {
 
     var body: some View {
         if pages.asksOrder, ordered == nil, case .images(let images) = pages.source {
-            PageOrderView(images: images, onDone: { images in
-                let source = PageSource.images(images)
-                onOrdered(source)
+            PageOrderView(images: images, onDone: { sorted in
+                let source = PageSource.images(sorted)
+                if !sorted.elementsEqual(images, by: { $0 === $1 }) { onOrdered(source) }
                 ordered = source
             }, onClose: onClose)
         } else {
@@ -31,11 +31,16 @@ struct PageOrderView: View {
     struct Page: Identifiable {
         let id: Int
         let image: UIImage
+        /// Erste gelesene Zeile, für VoiceOver.
+        var line = ""
+
+        func spoken(_ number: Int) -> String { line.isEmpty ? T("order.page", number) : T("order.page", number) + ", " + line }
     }
 
     let onDone: ([UIImage]) -> Void
     let onClose: () -> Void
     @State private var pages: [Page]
+    @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
     init(images: [UIImage], onDone: @escaping ([UIImage]) -> Void, onClose: @escaping () -> Void) {
         self.onDone = onDone
@@ -44,6 +49,31 @@ struct PageOrderView: View {
     }
 
     static func numbered(_ images: [UIImage]) -> [Page] { images.enumerated().map { Page(id: $0.offset, image: $0.element) } }
+
+    /// Eine Seite um einen Platz nach oben (-1) oder unten (1).
+    static func moved(_ pages: [Page], _ id: Int, by step: Int) -> [Page] {
+        guard let from = pages.firstIndex(where: { $0.id == id }), pages.indices.contains(from + step) else { return pages }
+        var out = pages
+        out.swapAt(from, from + step)
+        return out
+    }
+
+    /// Woran eine Seite zu erkennen ist, ohne sie zu sehen: ihre erste Zeile mit einem Wort.
+    static func firstLine(of image: UIImage) async -> String {
+        let scale = min(1, 1200 / max(image.size.width, image.size.height, 1))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let small = await image.byPreparingThumbnail(ofSize: size) ?? image
+        return await TextRecognizer.lines(in: small).map(\.text).first { $0.filter(\.isLetter).count >= 3 } ?? ""
+    }
+
+    private func readFirstLines() async {
+        guard isSpoken else { return }
+        for page in pages where page.line.isEmpty {
+            let line = await Self.firstLine(of: page.image)
+            guard !Task.isCancelled else { return }
+            if let i = pages.firstIndex(where: { $0.id == page.id }) { pages[i].line = line }
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -74,6 +104,7 @@ struct PageOrderView: View {
                 .accessibilityIdentifier("orderDone")
         }
         .background(Palette.paper.ignoresSafeArea())
+        .task(id: isSpoken) { await readFirstLines() }
     }
 
     private func row(_ page: Page, number: Int) -> some View {
@@ -83,7 +114,10 @@ struct PageOrderView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(page.spoken(number))
+        .accessibilityAction(named: T("order.up")) { pages = Self.moved(pages, page.id, by: -1) }
+        .accessibilityAction(named: T("order.down")) { pages = Self.moved(pages, page.id, by: 1) }
     }
 }
 

@@ -50,7 +50,10 @@ struct RootView: View {
     @State private var scanNext = false
     /// „Neu scannen“ bei fehlenden Seiten: Die alten bleiben, bis die neuen gesichert sind.
     @State private var scanAgain = false
-    @State private var replacing: UUID?
+    @State private var intake = Intake()
+    /// Unterbrochen, bevor eine einzige Seite gesichert war: Es bleibt nur der Hinweis.
+    @State private var lost: ScannedPages?
+    @State private var isLoadingPhotos = false
     @State private var notice: ScanNotice?
     /// Lücke in einer Mappe, für die gerade gescannt wird; `nil` beim gewöhnlichen Scannen.
     @State private var expected: DocKind?
@@ -67,25 +70,35 @@ struct RootView: View {
     private let guardian = LockGuard.shared
 
     var body: some View {
-        flows
+        offering
             .modifier(Notices(notice: $notice, onPhotos: pickPhotos, onFiles: pickFile))
+            .modifier(LostNotice(lost: $lost, onClose: { intake.discarded($0, store: store) }, onRescan: { nav.request = .scan }))
             .reviewPrompt(core: core, isBusy: scanned != nil || showCamera)
             .onAppear(perform: start)
             .onChange(of: core.wantsImmediateScan, initial: true) { _, want in
                 guard want else { return }
                 core.wantsImmediateScan = false
-                replacing = nil
+                intake.replacing = nil
                 startScan()
             }
             .onChange(of: nav.request) { _, request in handle(request) }
             .onChange(of: store.docs) { _, _ in replan() }
-            .onChange(of: store.isUnreadable) { _, isUnreadable in if !isUnreadable { offerPending() } }
-            .onChange(of: notice) { _, notice in if notice == nil { offerPending() } }
             .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
                 nav.refreshDay()
                 replan()
             }
+    }
+
+    /// Ist ein Fenster zu, das im Weg war, erscheint ein wartendes Papier.
+    private var offering: some View {
+        flows
+            .onChange(of: store.isUnreadable) { _, isUnreadable in if !isUnreadable { offerPending() } }
+            .onChange(of: notice) { _, notice in if notice == nil { offerPending() } }
+            .onChange(of: lost?.id) { _, id in if id == nil { offerPending() } }
+            .onChange(of: core.isPaywallPresented) { _, isOpen in if !isOpen { offerPending() } }
+            .onChange(of: showPicker) { _, isOpen in if !isOpen { offerAfterPicking() } }
+            .onChange(of: showFiles) { _, isOpen in if !isOpen { offerAfterPicking() } }
     }
 
     /// Bildschirme samt Kamera, Einlesen, Laufzettel und offenem Papier.
@@ -107,12 +120,13 @@ struct RootView: View {
                 if case .success(let url) = result { importFile(url) }
             }
             .fullScreenCover(item: $scanned, onDismiss: filingClosed) { pages in
-                FilingFlow(pages: pages, expected: expected, folderHint: hint, onOrdered: { secure($0, id: pages.id) },
+                FilingFlow(pages: pages, expected: expected, folderHint: hint, onOrdered: { intake.secure($0, id: pages.id, store: store) },
                            onNext: { scanNext = true; closeFiling() },
-                           onRescan: { replacing = pages.id; scanAgain = true; scanned = nil }, onClose: closeFiling)
+                           onRescan: { intake.replacing = pages.id; scanAgain = true; scanned = nil }, onClose: closeFiling)
                 .environment(store)
                 .environment(core)
                 .environment(nav)
+                .environment(intake)
                 .dynamicTypeSize(...Typo.largest)
             }
             .sheet(item: $nav.openDoc, onDismiss: offerPending) { doc in
@@ -125,10 +139,7 @@ struct RootView: View {
 
     /// Abgelegt oder verworfen.
     private func closeFiling() {
-        if let id = scanned?.id {
-            store.dropOrphan(id)
-            ScanInbox.queue.async { ScanInbox.clear(id) }
-        }
+        if let id = scanned?.id { intake.discarded(id, store: store) }
         scanned = nil
     }
 
@@ -147,23 +158,33 @@ struct RootView: View {
     private func cameraClosed() {
         guard scanned == nil else { return }
         // Nicht neu gescannt: Die alten Seiten erscheinen wieder.
-        if notice == nil { replacing = nil }
         offerPending()
+    }
+
+    /// Foto- oder Dateiauswahl zu. Die Auswahl selbst kann einen Moment später kommen.
+    private func offerAfterPicking() {
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            offerPending()
+        }
     }
 
     /// Nichts anderes ist offen.
     private var isFree: Bool {
-        scanned == nil && notice == nil && nav.openDoc == nil && !showCamera && !showPicker && !showFiles && !core.isPaywallPresented
+        scanned == nil && lost == nil && notice == nil && nav.openDoc == nil && !isLoadingPhotos && !scanNext && !scanAgain
+            && !showCamera && !showPicker && !showFiles && !core.isPaywallPresented
     }
 
     /// Papiere, deren Ablegen unterbrochen wurde, eines nach dem anderen wieder zeigen.
     private func offerPending() {
         guard !AppClock.isDemo, isFree, !store.isUnreadable else { return }
-        let filed = Set(store.docs.map(\.id))
+        let done = Set(store.docs.map(\.id)).union(store.index.trashed ?? [])
         Task {
-            let inbox = await ScanInbox.waiting(filed: filed)
+            let inbox = await ScanInbox.waiting(filed: done)
             guard isFree else { return }
-            scanned = Recovery.next(in: store, inbox: inbox)
+            intake.replacing = nil
+            guard let next = Recovery.next(in: store, inbox: inbox) else { return }
+            if next.source.pageCount == 0 { lost = next } else { scanned = next }
         }
     }
 
@@ -202,6 +223,8 @@ struct RootView: View {
             zone = now
             nav.refreshDay()
             replan()
+            // Auch die gesicherten Seiten waren im gesperrten iPhone nicht lesbar.
+            offerPending()
             Task { await nav.refreshReminders() }
         }
     }
@@ -209,7 +232,7 @@ struct RootView: View {
     private func handle(_ request: AppNav.Request?) {
         guard let request else { return }
         nav.request = nil
-        replacing = nil
+        intake.replacing = nil
         expected = nav.expected
         nav.expected = nil
         hint = nav.hint
@@ -325,7 +348,9 @@ struct RootView: View {
 
     private func loadPicked(_ items: [PhotosPickerItem]) {
         guard !items.isEmpty else { return }
+        isLoadingPhotos = true
         Task {
+            defer { isLoadingPhotos = false }
             var images: [UIImage] = []
             for item in items {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
@@ -338,9 +363,8 @@ struct RootView: View {
                 notice = .unreadable
                 return
             }
-            // Mehrere Fotos: erst die Reihenfolge zeigen, dann sichern.
-            let pages = ScannedPages(source: .images(images), asksOrder: images.count > 1)
-            if pages.asksOrder { scanned = pages } else { receive(pages) }
+            // Mehrere Fotos zeigen zuerst ihre Reihenfolge; gesichert sind sie da schon.
+            receive(ScannedPages(source: .images(images), asksOrder: images.count > 1))
         }
     }
 
@@ -356,17 +380,8 @@ struct RootView: View {
 
     /// Seiten zuerst sichern, dann den Laufzettel öffnen.
     private func receive(_ pages: ScannedPages) {
-        secure(pages.source, id: pages.id)
+        intake.secure(pages.source, id: pages.id, store: store)
         scanned = pages
-    }
-
-    /// Neu gescannt: Die alten Seiten gehen erst, wenn alle neuen gesichert sind.
-    private func secure(_ source: PageSource, id: UUID) {
-        let old = replacing
-        replacing = nil
-        ScanInbox.queue.async {
-            if ScanInbox.save(source, id: id), let old { ScanInbox.clear(old) }
-        }
     }
 
     private func start() {
@@ -388,8 +403,10 @@ struct RootView: View {
         if scanned == nil, defaults.string(forKey: "shotScreen") != "export" { Cleanup.sharedCopies() }
         replan()
         Task {
-            await nav.refreshReminders()
-            await store.recognizePending()
+            await ShotSignal.during {
+                await nav.refreshReminders()
+                await store.recognizePending()
+            }
         }
     }
 
@@ -405,6 +422,11 @@ struct RootView: View {
             scanned = ScannedPages(source: .images(kinds.map { DemoPaper.scan($0) }), asksOrder: true)
         case "luecke", "luecketext":
             scanned = ScannedPages(source: .images([DemoPaper.scan(.liability)]), gap: ScanInbox.Gap(saved: 7, total: 20))
+        case "verloren": lost = ScannedPages(source: .images([]), gap: ScanInbox.Gap(saved: 0, total: 20))
+        case "ungesichert":
+            let pages = ScannedPages(source: .images([DemoPaper.scan(.liability)]))
+            intake.showUnsaved(pages.id)
+            scanned = pages
         case "sperre":
             // Papier offen und gesperrt: Es darf nur das Sperrbild zu sehen sein.
             nav.openDoc = store.upcoming(from: AppClock.now).first
@@ -453,6 +475,25 @@ private struct Notices: ViewModifier {
             .alert(T("store.saveFailed"), isPresented: $store.saveFailed) {
                 Button(T("common.close"), role: .cancel) {}
             }
+    }
+}
+
+/// „0 von 20 Seiten gerettet“: Das Papier muss noch einmal gescannt werden.
+private struct LostNotice: ViewModifier {
+    @Binding var lost: ScannedPages?
+    let onClose: (UUID) -> Void
+    let onRescan: () -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(lost?.gap?.text ?? "", isPresented: Binding(get: { lost != nil }, set: { if !$0 { lost = nil } }), presenting: lost) { pages in
+            Button(T("inbox.rescan")) {
+                onClose(pages.id)
+                onRescan()
+            }
+            Button(T("common.close"), role: .cancel) { onClose(pages.id) }
+        } message: { pages in
+            Text(pages.gap?.body ?? "")
+        }
     }
 }
 

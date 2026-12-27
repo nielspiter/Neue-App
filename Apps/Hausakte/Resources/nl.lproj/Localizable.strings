@@ -393,10 +393,15 @@
 "inbox.gap" = "%d van %d pagina’s gered";
 "inbox.gap.unknown" = "Er ontbreken misschien pagina’s";
 "inbox.gap.body" = "Het bewaren werd onderbroken, de rest is verloren. Scan het document het liefst opnieuw. De geredde pagina’s blijven tot de nieuwe zijn bewaard.";
+"inbox.unsaved" = "Nog niet bewaard. Archiveer het nu.";
+"inbox.lost.body" = "Het bewaren werd onderbroken voordat er een pagina was opgeslagen. Scan het document opnieuw.";
+"inbox.gap.unknown.body" = "Deze pagina’s komen uit een eerdere versie van de app. Controleer of het document volledig is en scan het anders opnieuw.";
 "inbox.rescan" = "Opnieuw scannen";
 "inbox.keep" = "Verder met deze pagina’s";
 "order.title" = "Volgorde controleren";
 "order.body" = "Sleep een pagina naar haar plaats met de greep rechts.";
+"order.up" = "Omhoog";
+"order.down" = "Omlaag";
 "order.page" = "Pagina %d";
 "store.unopened" = "%d pdf’s konden niet worden geopend. De bestanden blijven op uw iPhone.";
 "store.unopened.one" = "%d pdf kon niet worden geopend. Het bestand blijft op uw iPhone.";

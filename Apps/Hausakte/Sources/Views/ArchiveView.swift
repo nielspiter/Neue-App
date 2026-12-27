@@ -349,6 +349,19 @@ struct DeadlineHead: View {
     }
 }
 
+/// Nächste Frist unter einer Mappe. Die Art steht immer dabei: Ein Tag allein sagt nicht, was an ihm geschieht. Passt beides nicht in eine
+/// Zeile („Résiliable jusqu’au 15 févr“), rückt der Tag als Ganzes in die zweite.
+struct TileDeadline: View {
+    let kind: String
+    let day: String
+
+    var body: some View {
+        Text(kind.capitalizedFirst + " " + day.replacingOccurrences(of: " ", with: "\u{00A0}"))
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Alle Mappen in fester Reihenfolge, je zwei nebeneinander; bei sehr großer Schrift als Zeilen.
 struct FolderGrid: View {
     /// „Frist eintragen“ unter einer Mappe, mit ihren Papieren ohne Frist.
@@ -409,14 +422,9 @@ struct FolderGrid: View {
         store.upcoming(from: nav.today).first { $0.folder == folder }?.deadline
     }
 
-    /// Immer eine Zeile: Ist die Art der Frist in einer Sprache zu lang, steht nur der Tag.
     @ViewBuilder private func status(_ folder: Folder, count: Int) -> some View {
         if let next = nextDeadline(folder) {
-            let day = next.date.plainShortDay(from: nav.today)
-            ViewThatFits(in: .horizontal) {
-                Text(next.kind.shortLabel.capitalizedFirst + " " + day).lineLimit(1)
-                Text(day).lineLimit(1)
-            }
+            TileDeadline(kind: next.kind.shortLabel, day: next.date.plainShortDay(from: nav.today))
         } else {
             Text(count == 0 ? T("folder.empty") : T("me.papers", count: count)).fixedSize(horizontal: false, vertical: true)
         }

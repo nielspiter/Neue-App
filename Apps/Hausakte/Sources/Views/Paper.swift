@@ -273,7 +273,7 @@ struct FoundLine: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("found.spoken", quote))
-        .task(id: "\(source.key)|\(page)|\(quote)|\(isLarge)") { await load() }
+        .task(id: "\(source.key)|\(page)|\(quote)|\(isLarge)") { await ShotSignal.during { await load() } }
     }
 
     @ViewBuilder private var fallback: some View {
@@ -446,7 +446,9 @@ struct PageMini: View {
         .paperSheet(radius, isMini: width < 200)
         .frame(width: width, height: width * Paper.ratio)
         .accessibilityHidden(true)
-        .task(id: source.key) { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360, isCard: showsCard) }
+        .task(id: source.key) {
+            await ShotSignal.during { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360, isCard: showsCard) }
+        }
     }
 }
 
@@ -460,6 +462,8 @@ struct PaperPreview: View {
     var page = 1
     @Environment(\.colorScheme) private var scheme
     @State private var image: UIImage?
+    /// Zeigt das Bild schon die Fundstelle? Sie ist für das Dunkle eigens gezeichnet.
+    @State private var isSpot = false
 
     var body: some View {
         ZStack {
@@ -467,13 +471,18 @@ struct PaperPreview: View {
             if let image { Image(uiImage: image).resizable().interpolation(.high) }
         }
         .frame(width: width, height: width * PaperHead.ratio)
-        .paperSheet(radius, isMini: true, dims: quote == nil)
+        .paperSheet(radius, isMini: true, dims: !isSpot)
         .accessibilityHidden(true)
         .task(id: "\(url.path)|\(page)|\(quote ?? "")|\(scheme == .dark)") {
-            if let quote {
-                image = await PageThumbs.spot(for: url, quote: quote, page: page, isDark: scheme == .dark)
-            } else {
-                image = await PageThumbs.head(for: url)
+            await ShotSignal.during {
+                if let quote {
+                    await PageThumbs.preview(for: url, quote: quote, page: page, isDark: scheme == .dark, isEmpty: image == nil) {
+                        image = $0
+                        isSpot = $1
+                    }
+                } else {
+                    image = await PageThumbs.head(for: url)
+                }
             }
         }
     }

@@ -393,10 +393,15 @@
 "inbox.gap" = "Pages récupérées : %d sur %d";
 "inbox.gap.unknown" = "Il manque peut-être des pages";
 "inbox.gap.body" = "L’enregistrement a été interrompu, le reste est perdu. Le mieux est de scanner à nouveau le document. Les pages récupérées restent jusqu’à l’enregistrement des nouvelles.";
+"inbox.unsaved" = "Pas encore enregistré. Veuillez classer maintenant.";
+"inbox.lost.body" = "L’enregistrement a été interrompu avant la première page. Veuillez scanner à nouveau le document.";
+"inbox.gap.unknown.body" = "Ces pages viennent d’une version précédente de l’app. Vérifiez que le document est complet, sinon scannez-le à nouveau.";
 "inbox.rescan" = "Scanner à nouveau";
 "inbox.keep" = "Continuer avec ces pages";
 "order.title" = "Vérifier l’ordre";
 "order.body" = "Faites glisser une page à sa place avec la poignée à droite.";
+"order.up" = "Monter";
+"order.down" = "Descendre";
 "order.page" = "Page %d";
 "store.unopened" = "%d PDF n’ont pas pu être ouverts. Les fichiers restent sur l’iPhone.";
 "store.unopened.one" = "%d PDF n’a pas pu être ouvert. Le fichier reste sur l’iPhone.";

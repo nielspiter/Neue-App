@@ -20,9 +20,12 @@ final class DocStore {
     /// Zeitpunkt des letzten Abhakens, siehe `finish`.
     @ObservationIgnored var lastFinish: TimeInterval?
     let root: URL
+    /// Zwischenablage der noch nicht abgelegten Seiten (`ScanInbox`).
+    private let inbox: URL
 
-    /// - Parameter root: Ordner der Ablage; `nil` = `Application Support/Archive` der App. Tests geben einen eigenen Ordner.
-    init(root: URL? = nil) {
+    /// - Parameter root: Ordner der Ablage; `nil` = `Application Support/Archive` der App. Tests geben eigene Ordner.
+    init(root: URL? = nil, inbox: URL = ScanInbox.directory) {
+        self.inbox = inbox
         if let root {
             self.root = root
         } else {
@@ -201,6 +204,13 @@ final class DocStore {
         try ensureRoot()
         // Vor der ersten PDF ein leeres Verzeichnis: Endet die App dazwischen, gilt die Akte sonst als unlesbar.
         if !FileManager.default.fileExists(atPath: indexURL.path) { try write(index) }
+        // Früher gelöscht und jetzt wieder abgelegt: Ab hier darf kein Start die PDF mehr entfernen.
+        if index.trashed?.contains(doc.id) == true {
+            var kept = index
+            kept.trashed?.removeAll { $0 == doc.id }
+            try write(kept)
+            index = kept
+        }
         let url = pdfURL(for: doc)
         // Lag die PDF schon da (Ablegen war unterbrochen), ist sie vielleicht das einzige Exemplar.
         let wasThere = FileManager.default.fileExists(atPath: url.path)
@@ -241,7 +251,10 @@ final class DocStore {
             next.docs.removeAll { $0.id == doc.id }
             next.trashed = (next.trashed ?? []) + [doc.id]
         }
-        if isGone { try? FileManager.default.removeItem(at: pdfURL(for: doc)) }
+        guard isGone else { return }
+        try? FileManager.default.removeItem(at: pdfURL(for: doc))
+        // Liegen seine Seiten noch in der Zwischenablage, käme es sonst zurück.
+        ScanInbox.queue.async { [inbox] in ScanInbox.clear(doc.id, in: inbox) }
     }
 
     /// PDFs ohne Eintrag: Die App endete zwischen dem Schreiben der PDF und dem Verzeichnis. Sie erscheinen wieder zum Ablegen (`Recovery`).
@@ -341,8 +354,9 @@ final class DocStore {
         do {
             index = try JSONDecoder().decode(ArchiveIndex.self, from: try Data(contentsOf: indexURL))
             isUnreadable = false
-            // Gelöscht, aber die PDF blieb liegen.
-            for id in index.trashed ?? [] { try? FileManager.default.removeItem(at: pdfURL(id)) }
+            // Gelöscht, aber die PDF blieb liegen. Was in der Akte steht, behält seine PDF immer.
+            let filed = Set(index.docs.map(\.id))
+            for id in index.trashed ?? [] where !filed.contains(id) { try? FileManager.default.removeItem(at: pdfURL(id)) }
         } catch {
             isUnreadable = true
             try? backUpIndex()

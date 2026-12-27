@@ -393,10 +393,15 @@
 "inbox.gap" = "Odzyskane strony: %d z %d";
 "inbox.gap.unknown" = "Może brakować stron";
 "inbox.gap.body" = "Zapisywanie zostało przerwane, reszta przepadła. Najlepiej zeskanować dokument ponownie. Odzyskane strony pozostaną, dopóki nowe nie zostaną zapisane.";
+"inbox.unsaved" = "Jeszcze nie zapisano. Proszę teraz zapisać w aktach.";
+"inbox.lost.body" = "Zapisywanie zostało przerwane przed pierwszą stroną. Proszę zeskanować dokument ponownie.";
+"inbox.gap.unknown.body" = "Te strony pochodzą z wcześniejszej wersji aplikacji. Proszę sprawdzić, czy dokument jest kompletny, a jeśli nie, zeskanować go ponownie.";
 "inbox.rescan" = "Skanuj ponownie";
 "inbox.keep" = "Dalej z tymi stronami";
 "order.title" = "Sprawdź kolejność";
 "order.body" = "Przeciągnij stronę na właściwe miejsce za uchwyt po prawej.";
+"order.up" = "W górę";
+"order.down" = "W dół";
 "order.page" = "Strona %d";
 "store.unopened" = "Nie udało się otworzyć %d plików PDF. Pliki pozostają na iPhonie.";
 "store.unopened.one" = "Nie udało się otworzyć %d pliku PDF. Plik pozostaje na iPhonie.";

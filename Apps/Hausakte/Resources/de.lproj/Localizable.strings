@@ -393,10 +393,15 @@
 "inbox.gap" = "%d von %d Seiten gerettet";
 "inbox.gap.unknown" = "Vielleicht fehlen Seiten";
 "inbox.gap.body" = "Das Sichern wurde unterbrochen, der Rest ist verloren. Scannen Sie das Papier am besten neu. Die vorhandenen Seiten bleiben, bis die neuen gesichert sind.";
+"inbox.unsaved" = "Noch nicht gesichert. Bitte jetzt ablegen.";
+"inbox.lost.body" = "Das Sichern wurde unterbrochen, bevor eine Seite gespeichert war. Bitte scannen Sie das Papier noch einmal.";
+"inbox.gap.unknown.body" = "Diese Seiten stammen aus einer früheren Fassung der App. Prüfen Sie, ob das Papier vollständig ist, und scannen Sie es sonst neu.";
 "inbox.rescan" = "Neu scannen";
 "inbox.keep" = "Mit diesen Seiten weiter";
 "order.title" = "Reihenfolge prüfen";
 "order.body" = "Ziehen Sie eine Seite am Griff rechts an ihren Platz.";
+"order.up" = "Nach oben";
+"order.down" = "Nach unten";
 "order.page" = "Seite %d";
 "store.unopened" = "%d PDFs ließen sich nicht öffnen. Die Dateien bleiben auf dem iPhone.";
 "store.unopened.one" = "%d PDF ließ sich nicht öffnen. Die Datei bleibt auf dem iPhone.";

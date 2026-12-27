@@ -63,15 +63,32 @@ ruhig() {
   done
 }
 
+# Wartet auf das Kennzeichen `shot-ready` der App (liegt nur da, solange sie nichts mehr liest oder zeichnet) und danach, bis die Ansicht
+# ruhig steht. Beginnt sie in der Zeit neu, geht das Warten weiter. Kommt es in 2 Minuten nicht, macht `ergebnis-fehlt.txt` den Lauf rot.
+bereit() {
+  local start=$SECONDS box
+  while [ $((SECONDS - start)) -lt 120 ]; do
+    box=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
+    if [ -n "$box" ] && [ -f "$box/tmp/shot-ready" ]; then
+      ruhig 8
+      if [ -f "$box/tmp/shot-ready" ]; then return 0; fi
+    fi
+    sleep 0.5
+  done
+  echo "::error::$APP-$1: Kennzeichen shot-ready kam nicht, das Foto zeigt vermutlich noch das Lesen."
+  echo "$APP-$1" >> "$OUT/ergebnis-fehlt.txt"
+}
+
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
-  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
+  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready" "$alt/tmp/shot-ready"
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
-  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
+  # Mit `-shotReady YES` sagt die App selbst, wann nichts mehr gelesen oder gezeichnet wird.
+  case " $* " in *" -shotReady "*) bereit "$name" ;; *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.

@@ -1,61 +1,64 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
 # 01 bis 07 heißen wie die Bilder des Meister-Entwurfs. Die iPhone-Sprache ist immer Deutsch. Leere Akte zuerst.
+# `-shotReady YES`: erst fotografieren, wenn die App nichts mehr liest oder zeichnet (`ShotSignal`).
 light
-08-leer -shotStage 2 -seedDemo YES -startTab archive -shotScreen leer
+08-leer -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen leer
 01-einstieg -shotStage 0
-02-akte -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES
-03-ablegen -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES
-04-abgelegt -shotStage 2 -seedDemo YES -shotScreen abgelegt -shotReminders YES
-05-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotReminders YES
-06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-07-akte-groesste-schrift -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-09-name-pruefen -shotStage 2 -seedDemo YES -shotScreen name -shotReminders YES
-10-papier -shotStage 2 -seedDemo YES -shotScreen papier -shotReminders YES
-11-mappe -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance
-12-notfallmappe -shotStage 2 -seedDemo YES -startTab emergency
-13-ich -shotStage 2 -seedDemo YES -startTab me -shotReminders YES
-14-gesperrt -shotStage 2 -seedDemo YES -shotScreen sperre
+02-akte -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES
+03-ablegen -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES
+04-abgelegt -shotStage 2 -shotReady YES -seedDemo YES -shotScreen abgelegt -shotReminders YES
+05-fristen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -shotReminders YES
+06-bezahlseite -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES
+07-akte-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-name-pruefen -shotStage 2 -shotReady YES -seedDemo YES -shotScreen name -shotReminders YES
+10-papier -shotStage 2 -shotReady YES -seedDemo YES -shotScreen papier -shotReminders YES
+11-mappe -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance
+12-notfallmappe -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency
+13-ich -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotReminders YES
+14-gesperrt -shotStage 2 -shotReady YES -seedDemo YES -shotScreen sperre
 15-einstieg-zwei -shotStage 0 -shotQuestion 1
-16-akte-unten -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappen -shotReminders YES
-17-suche -shotStage 2 -seedDemo YES -startTab archive -shotSearch Berger
-18-mappe-wohnen -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder home
-19-fristen-abgelaufen -shotStage 2 -seedDemo YES -startTab deadlines -shotOverdue YES
-20-akte-abgelaufen -shotStage 2 -seedDemo YES -startTab archive -shotOverdue YES
-21-ich-haushalt -shotStage 2 -seedDemo YES -startTab me -shotScreen ichhaushalt
-22-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotScreen ichdaten
-23-ich-hilfe -shotStage 2 -seedDemo YES -startTab me -shotScreen ichhilfe
-24-export -shotStage 2 -seedDemo YES -startTab me -shotScreen export
-25-loeschen -shotStage 2 -seedDemo YES -startTab me -shotScreen loeschen
-26-fristen-groesste-schrift -shotStage 2 -seedDemo YES -startTab deadlines -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-name-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen name -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-28-ablegen-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-29-abgelegt-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen abgelegt -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-31-bezahlseite-gerollt -shotStage 2 -seedDemo YES -showPaywall YES -shotScreen bezahlunten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-32-notfallmappe-groesste-schrift -shotStage 2 -seedDemo YES -startTab emergency -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-33-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-34-papier-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen papier -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-35-mappe-groesste-schrift -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-36-leer-groesste-schrift -shotStage 2 -seedDemo YES -startTab archive -shotScreen leer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-akte-unten -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen mappen -shotReminders YES
+17-suche -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotSearch Berger
+18-mappe-wohnen -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen mappe -shotFolder home
+19-fristen-abgelaufen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -shotOverdue YES
+20-akte-abgelaufen -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotOverdue YES
+21-ich-haushalt -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotScreen ichhaushalt
+22-ich-daten -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotScreen ichdaten
+23-ich-hilfe -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotScreen ichhilfe
+24-export -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotScreen export
+25-loeschen -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotScreen loeschen
+26-fristen-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-name-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen name -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-ablegen-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+29-abgelegt-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen abgelegt -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-bezahlseite-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-bezahlseite-gerollt -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES -shotScreen bezahlunten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+32-notfallmappe-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+33-ich-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+34-papier-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen papier -shotReminders YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-mappe-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+36-leer-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotScreen leer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 37-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-38-fr-akte -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES -app.language fr
-39-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
-40-fr-notfallmappe -shotStage 2 -seedDemo YES -startTab emergency -app.language fr
-41-pl-fristen -shotStage 2 -seedDemo YES -startTab deadlines -shotReminders YES -app.language pl
-42-pl-ablegen -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES -app.language pl
+38-fr-akte -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES -app.language fr
+39-fr-bezahlseite -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES -app.language fr
+40-fr-notfallmappe -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency -app.language fr
+41-pl-fristen -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -shotReminders YES -app.language pl
+42-pl-ablegen -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES -app.language pl
 43-pl-einstieg -shotStage 0 -app.language pl
-44-en-akte -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES -app.language en
-54-reihenfolge -shotStage 2 -seedDemo YES -shotScreen reihenfolge
-55-seiten-fehlen -shotStage 2 -seedDemo YES -shotScreen luecke
-56-seiten-fehlen-hinweis -shotStage 2 -seedDemo YES -shotScreen luecketext -shotReminders YES
-57-reihenfolge-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen reihenfolge -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+44-en-akte -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES -app.language en
+54-reihenfolge -shotStage 2 -shotReady YES -seedDemo YES -shotScreen reihenfolge
+55-seiten-fehlen -shotStage 2 -shotReady YES -seedDemo YES -shotScreen luecke
+56-seiten-fehlen-hinweis -shotStage 2 -shotReady YES -seedDemo YES -shotScreen luecketext -shotReminders YES
+57-reihenfolge-groesste-schrift -shotStage 2 -shotReady YES -seedDemo YES -shotScreen reihenfolge -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+58-nicht-gesichert -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ungesichert -shotReminders YES
+59-seiten-verloren -shotStage 2 -shotReady YES -seedDemo YES -shotScreen verloren
 dark
-45-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive -shotReminders YES
-46-ablegen-dunkel -shotStage 2 -seedDemo YES -shotScreen ablegen -shotReminders YES
-47-abgelegt-dunkel -shotStage 2 -seedDemo YES -shotScreen abgelegt -shotReminders YES
-48-fristen-dunkel -shotStage 2 -seedDemo YES -startTab deadlines -shotReminders YES
-49-notfallmappe-dunkel -shotStage 2 -seedDemo YES -startTab emergency
-50-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotReminders YES
-51-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-52-papier-dunkel -shotStage 2 -seedDemo YES -shotScreen papier -shotReminders YES
+45-akte-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab archive -shotReminders YES
+46-ablegen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen ablegen -shotReminders YES
+47-abgelegt-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen abgelegt -shotReminders YES
+48-fristen-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab deadlines -shotReminders YES
+49-notfallmappe-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab emergency
+50-ich-dunkel -shotStage 2 -shotReady YES -seedDemo YES -startTab me -shotReminders YES
+51-bezahlseite-dunkel -shotStage 2 -shotReady YES -seedDemo YES -showPaywall YES
+52-papier-dunkel -shotStage 2 -shotReady YES -seedDemo YES -shotScreen papier -shotReminders YES
 53-einstieg-dunkel -shotStage 0

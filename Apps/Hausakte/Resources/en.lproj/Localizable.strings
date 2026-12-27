@@ -393,10 +393,15 @@
 "inbox.gap" = "%d of %d pages recovered";
 "inbox.gap.unknown" = "Pages may be missing";
 "inbox.gap.body" = "Saving was interrupted and the rest is lost. It’s best to scan the paper again. The recovered pages stay until the new ones are saved.";
+"inbox.unsaved" = "Not saved yet. Please file it now.";
+"inbox.lost.body" = "Saving was interrupted before any page was stored. Please scan the paper again.";
+"inbox.gap.unknown.body" = "These pages come from an earlier version of the app. Check that the paper is complete, otherwise scan it again.";
 "inbox.rescan" = "Scan again";
 "inbox.keep" = "Continue with these pages";
 "order.title" = "Check the order";
 "order.body" = "Drag a page into place by the handle on the right.";
+"order.up" = "Move up";
+"order.down" = "Move down";
 "order.page" = "Page %d";
 "store.unopened" = "%d PDFs could not be opened. The files stay on your iPhone.";
 "store.unopened.one" = "%d PDF could not be opened. The file stays on your iPhone.";

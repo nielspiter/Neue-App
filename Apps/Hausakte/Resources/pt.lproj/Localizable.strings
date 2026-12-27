@@ -393,10 +393,15 @@
 "inbox.gap" = "%d de %d páginas recuperadas";
 "inbox.gap.unknown" = "Podem faltar páginas";
 "inbox.gap.body" = "A gravação foi interrompida e o resto perdeu-se. O melhor é digitalizar o documento de novo. As páginas recuperadas ficam até as novas estarem guardadas.";
+"inbox.unsaved" = "Ainda não guardado. Arquive agora.";
+"inbox.lost.body" = "A gravação foi interrompida antes da primeira página. Digitalize o documento de novo.";
+"inbox.gap.unknown.body" = "Estas páginas vêm de uma versão anterior da app. Verifique se o documento está completo; se não estiver, digitalize-o de novo.";
 "inbox.rescan" = "Digitalizar de novo";
 "inbox.keep" = "Continuar com estas páginas";
 "order.title" = "Verificar a ordem";
 "order.body" = "Arraste uma página para o seu lugar pela pega à direita.";
+"order.up" = "Mover para cima";
+"order.down" = "Mover para baixo";
 "order.page" = "Página %d";
 "store.unopened" = "Não foi possível abrir %d PDF. Os ficheiros continuam no iPhone.";
 "store.unopened.one" = "Não foi possível abrir %d PDF. O ficheiro continua no iPhone.";
