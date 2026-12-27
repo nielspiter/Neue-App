@@ -290,3 +290,89 @@ Dazu behoben: Einträge in der Zukunft (Forms `entryDates`) und Löschen durch W
 ## 5. Nicht prüfbar
 
 N1 am Gerät (Löschen aus der Sitzseite), Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, Standortfrage, Meldung nach dem Neuzeichnen und Rückfrage nach dem Wischen als Bedienung, Kauf und Wiederherstellen.
+
+# 27.12., Funktion nach M1–M3
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten.
+
+| Was | Beleg |
+|---|---|
+| Geprüfter Stand | `1321dbb3b` (`claude/jagdkarte-leitbild`), verglichen mit `2fc114ca0` (32 Dateien, ein Commit) |
+| Prüflauf | **Keiner zu diesem Stand.** Der jüngste CI-Lauf (52148304331, grün) gehört zu `94074192c`, also vor M1–M3. Der Fotolauf 52167496856 zeigt ebenfalls den alten Stand |
+| Tests | 131 → 140 im Quelltext, neun neue, noch nie auf einem Mac gelaufen |
+| Abgeschwächt oder entfernt? | Nein. Geänderte Zeilen lesen nur `.added` aus dem neuen Rückgabewert, die erwarteten Zahlen sind gleich |
+| Eigene Rechnung | `WindStore` (ohne den Abruf bei Apple), `SeatOutlook`, `SittingLog`, `Astro`, `NoSeat`, `NetText`, `LightBand.title` und `Backup.Report` unter Linux übersetzt. 4.000 zufällige Zeitfolgen mit 240.000 Prüfpunkten: 0 Abweichungen. Gegenprobe mit absichtlich eingebautem alten Fehler: schlägt an |
+| Nachgebaut statt übersetzt | der Abruf bei Apple und die Zeile `caption` der Karte; die Ansichten selbst nur gelesen |
+
+Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/Sources/Views/`.
+
+**Urteil: noch nicht bestanden, wegen O1 und O2 (beide mittel).** Die Rechenregel für M1 stimmt, M2 und M3 sind im Code behoben. O1 lässt den alten Wind aber auf einem alltäglichen Weg kurz wieder als „Wind jetzt“ erscheinen (am Gerät zu bestätigen), O2 ist eine Nebenwirkung von M1. Kein schwerer Fehler. Auch danach gilt das Urteil erst mit grünem Prüflauf.
+
+## 1. M1 bis M3
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Ablauf A, ohne Netz | Regel bestanden, Karte und Sitzseite offen wegen O1 | WindStore `current(at:)`: 14:05 geladen, um 16:40 „Wind NO 2 Bft, Vorhersage, Stand 14:05“. `testOldWindGivesWayToTheForecast` |
+| M1 Ablauf B, von Hand | Regel bestanden, Karte und Sitzseite offen wegen O1 | Ab einer Stunde Alter steht die Uhrzeit an Zeiger, Fahne, Windzeile, Lichtband, Fußzeile, bester Wahl und „passt kein Sitz“ (SeatOutlook `pointer`, `tip`, `source`, `lead`, `atPresent`). `testOldHandWindNamesItsTime` |
+| M2 Alter der Vorhersage | bestanden | Nach 12 Stunden steht „Stand“ mit Tag und Uhrzeit dabei, auch an anderen Tagen (WindStore `staleLoad`). `testForecastForOtherDaysNamesItsAge` |
+| M3 laufender Ansitz in der Sicherung | bestanden | Die Meldung nennt Sitz, Beginn und den Weg. Nachgerechnet: nicht übernommen, nach dem Beenden übernommen, danach „schon da“ (SittingLog `merge`, Backup `Report.text`). `testRunningSittingIsNeverDroppedSilently`, `testMergeCountsEverything` |
+
+M1 je Stelle:
+
+| Stelle | Ergebnis |
+|---|---|
+| Reiter „Ansitz“ mit Sitzliste | bestanden, setzt die Uhr beim Erscheinen sofort (SitView:81-92) |
+| Karte, Sitzseite, laufender Ansitz | Wert und Beschriftung richtig, sobald die Uhr der Karte stimmt; sonst O1 |
+| Windwahl | bestanden bis auf O4 |
+| Neuer Abschuss | nie ein alter Wind als jetziger; dafür O2 |
+| Sicherung | enthält Wind nur je Abschuss, denselben wie im Formular |
+| Mitteilungen | nennen keinen Wind; es gibt nur die Erinnerung zum Testende |
+
+## 2. Neue Mängel
+
+### O1, mittel, am Gerät zu bestätigen: Nach einem Reiterwechsel rechnen Karte und Sitzseite bis zu 30 Sekunden mit der alten Uhrzeit
+- **Ablauf:** Karte um 14:50 zuletzt offen, dann Reiter „Ansitz“ oder „Strecke“. Um 16:40 ohne Netz auf „Ansitz“ einen Sitz antippen. Die Liste sagt „Wind NO, Vorhersage, Stand 14:05“, beste Wahl B. Die Sitzseite sagt „Wind jetzt“ SW, die Karte beste Wahl A. Nach höchstens 30 Sekunden springt es um. Beides nachgerechnet.
+- **Von Hand:** Wind um 6:00 gewählt, danach anderer Reiter. Um 16:40 zeigt die Karte zuerst „Wind jetzt, von Hand“ ohne Uhrzeit.
+- **Ursache:** `now` der Karte wird nur in einer Schleife gesetzt, die erst 30 Sekunden wartet und dann stellt (MapScreen:154-160). Beim Reiterwechsel bricht iOS diese Schleife ab und beginnt sie beim Zurückkommen neu. Die Sitzseite bekommt ihre Werte aus der Karte (MapScreen:226). Der Reiter „Ansitz“ stellt die Uhr zuerst und wartet danach.
+- **Häufigkeit:** im Alltag oft, weil der Weg von „Ansitz“ zum Sitz immer über die Karte führt; sichtbar falsch, wenn seitdem eine volle Stunde oder mehr als eine Stunde vergangen ist. Gab es schon vorher, fehlte in der letzten Nachprüfung.
+- **Lösung:** In der Schleife zuerst stellen, dann warten, dazu beim Zurückkehren in die App, wie in SitView:81-92. Besser eine gemeinsame Uhr für Karte und „Ansitz“. Auch die gewählte Stunde (`hour`) dabei prüfen.
+- **Test:** Bedientest: Karte, Reiter „Ansitz“, Uhr zwei Stunden weiter, Sitz öffnen. Erwartet: sofort derselbe Wind wie in der Liste.
+
+### O2, mittel, neu durch M1: Handwind fehlt still im Abschuss, sobald er älter als 3 Stunden ist
+- **Ablauf:** Um 18:00 Wind von Hand gewählt und angesessen, Abschuss um 21:05. Die Karte zeigt „Wind SW, Stand 18:00“, der Eintrag bekommt keinen Wind. Das Formular sagt nichts dazu. Um 21:00 wäre er noch dabei gewesen. Nachgerechnet.
+- **Folge:** Der Wind lässt sich im Formular weder wählen noch später nachtragen (Forms:564-567, 786). Der Abschuss zählt für immer unter „Ohne Windangabe“ und fehlt in „Wind bei deinen Erfolgen“. Bis `2fc114ca0` wurde der Handwind des Tages übernommen.
+- **Häufigkeit:** oft bei langem Ansitz, denn Apple Wetter ist ab Werk aus und der Wind kommt dann nur von Hand.
+- **Lösung:** Den Wind im Formular zeigen und wählbar machen, auch beim Bearbeiten. Ist der Handwert zu alt, steht dort „Wind von 18:00 übernehmen?“ statt nichts.
+- **Test:** Handwind 18:00, Eintrag 21:05: Das Formular bietet den Wind mit Uhrzeit an; nach der Wahl steht er im Eintrag und in der Sicherung.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| O3 | Mit Netz kann der Wind kurz hin und her springen: gemessen 14:55 SW, ab 15:26 die Vorhersage W, bis neu geladen ist. Beides liegt bei 30 Minuten, nachgesehen wird aber nur alle 10 Minuten (WindStore `refreshAfter`, JagdKarteApp:48-53). Höchstens etwa 10 Minuten, richtig beschriftet | Messwert erst nach etwa 45 Minuten durch die Vorhersage ersetzen, nach 30 weiter neu fragen | gemessen 14:55, um 15:32 gilt noch der Messwert |
+| O4 | Die Windwahl zeigt einen abgelaufenen Wind weiter als gewählt, ohne Uhrzeit, während die Karte „unbekannt“ sagt: Handwind von gestern um 0:05, höchstens 10 Minuten lang (MapScreen:1185, `?? wind.direction`) | Rückfall auf `wind.direction` streichen | Handwind 22:00, um 0:05 ist nichts gewählt |
+| O5 | Liegt der Stand an einem anderen Tag, passt der Satz in fünf Sprachen nicht: „previsión de las 20 dic, 14:05“, ebenso FR, IT, PL, PT (`net.off.forecast`, `wind.asOf`, `wind.forecast.asOf`). Selten, verständlich | eigener Text für einen Stand mit Tag | Texte mit Tag in 8 Sprachen ansehen |
+
+## 3. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Überall derselbe Wert | bis auf O1 und O4 | Karte, Sitzseite, „Ansitz“, Windwahl, Bezahlseite und Abschuss fragen `current(at:)` |
+| Über Mitternacht | bestanden | gemessen 23:40: um 0:20 noch jetzt, um 1:00 „Stand 20. Dez., 23:40“, nach 3 Stunden unbekannt; mit Vorhersage deren Stunde. Handwind von gestern gilt nie |
+| Zeitumstellung | bestanden | beide Nächte in den Zeitfolgen, dazu `testCurrentWindAcrossDaylightSaving` |
+| App bleibt im Speicher | bis auf O1 | nach 9 Tagen ohne Netz „unbekannt“ |
+| Neustart ohne Netz | bestanden | Stundenwerte sind weg, der letzte Messwert steht mit Uhrzeit da, nach 3 Stunden unbekannt |
+| Ohne jede Vorhersage | bestanden | kein erfundener Wert, nichts über später |
+| Nützliche Anzeige verloren? | ja, O2 | sonst nichts; neu bleibt der Tagesplan ohne Netz auch nach 3 Stunden stehen |
+| Sprachen | bestanden bis auf O5 | 480 Texte je Sprache, gleiche Schlüssel und Platzhalter; `scripts/check_strings.py`: „Übersetzungen OK“ |
+| Datenschutz | bestanden | CA92.1 und C617.1 in `Resources/PrivacyInfo.xcprivacy`; es verlässt nichts Neues das Gerät, `APP.md` nennt weiter die auf etwa 1 km gerundete Reviermitte |
+
+## 4. Wartet auf Fotos (noch kein Lauf zu diesem Stand)
+
+- 45-sitz-handwind-alt, 46-sitz-vorhersage-ohne-netz, 47-karte-vorhersage-ohne-netz (neu in `screenshots.txt`).
+- „Wind um 14:05“ und „Vorhersage“ am Kranz und an der Fahne des laufenden Ansitzes: Passt der längere Text, auch mit Tag davor und in größter Schrift?
+- Windzeile der Sitzseite auf schmalen iPhones, die lange Meldung nach dem Einlesen.
+
+## 5. Nicht prüfbar
+
+Bau und Tests dieses Stands, O1 am Gerät, Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, dazu weiter N1 am Gerät.
