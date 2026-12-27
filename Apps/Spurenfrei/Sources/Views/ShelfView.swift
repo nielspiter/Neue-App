@@ -169,6 +169,15 @@ struct ShelfGroup: Identifiable {
         case product(String)
         case variant(String, Int)
         case single(ObjectIdentifier)
+
+        /// Fester Text für Kennungen (Mitteilungen); `nil` bei einzelnen Prüfungen.
+        var storageID: String? {
+            switch self {
+            case .product(let product): return product
+            case .variant(let product, let index): return product + "#" + String(index)
+            case .single: return nil
+            }
+        }
     }
 
     let id: Key
@@ -217,6 +226,21 @@ struct ShelfGroup: Identifiable {
             guard let list = buckets[key], !list.isEmpty else { return nil }
             return ShelfGroup(id: key, checks: list)
         }
+    }
+
+    /// Lauf 5 (K6): Die Zeile, zu der eine Prüfung gehört, genau wie in der Produktliste gebildet. Darüber laufen auch
+    /// "Rezeptur geändert", die Erinnerungen und "Alle löschen" im Detail, damit sich Sorten nirgends vermischen.
+    static func group(of check: Check, in checks: [Check]) -> ShelfGroup? {
+        var list = checks
+        if !list.contains(where: { $0 === check }) { list.append(check) }
+        return make(list).first { group in group.checks.contains { $0 === check } }
+    }
+
+    /// Die anderen Prüfungen derselben Zeile (Etiketten mit Namen), neueste zuerst.
+    static func others(of check: Check, in checks: [Check]) -> [Check] {
+        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return [] }
+        let siblings: [Check] = group(of: check, in: checks)?.checks ?? []
+        return siblings.filter { $0 !== check }
     }
 
     /// Zutaten einer Prüfung in Abgleich-Schreibung, ohne Prozentangaben.
@@ -314,11 +338,9 @@ struct CheckDetailView: View {
         }
     }
 
-    /// Weitere Prüfungen desselben Produkts (wie in der Produktliste gruppiert).
+    /// Weitere Prüfungen desselben Produkts und derselben Sorte (wie in der Produktliste gruppiert, Lauf 5, K6).
     private var olderChecks: [Check] {
-        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return [] }
-        let key = check.productKey
-        return all.filter { $0 !== check && $0.kind == .label && $0.productKey == key }
+        ShelfGroup.others(of: check, in: all)
     }
 
     /// Text der Rückfrage: sagt, ob ältere Prüfungen bleiben.

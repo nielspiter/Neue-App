@@ -331,6 +331,10 @@
 "verdict.contains.sub" = "According to the ingredient list, not suitable for you.";
 "verdict.noProfile" = "No allergens chosen yet";
 "verdict.none" = "None of your allergens found";
+"verdict.none.for" = "No allergens found for %@";
+"verdict.noProfile.for" = "No allergens chosen for %@ yet";
+"verdict.traces.for" = "Traces possible for %@";
+"verdict.unclear.for" = "Unclear for %@, please check";
 "verdict.none.short" = "No match";
 "verdict.none.sub" = "This is no guarantee. With a severe allergy always read the label yourself.";
 "verdict.notfor" = "Not for %@";

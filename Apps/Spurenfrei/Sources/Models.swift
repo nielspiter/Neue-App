@@ -415,9 +415,25 @@ enum AllergenCheck {
         if level == .nothingFound && profile.isEmpty { level = .unclear }
         // Beispiel-Ergebnis zum eigenen Foto: keine Entwarnung (Lauf 4, N9).
         if level == .nothingFound && analysis.isExample == true { level = .unclear }
+        // Lauf 5 (K2): Nur Spuren gefunden, aber die Liste ist nicht ganz geprüft (teilweise gelesen, Zeilen ohne
+        // Übersetzung oder Abgleich-Fassung, Gericht): kein beruhigendes "Spuren möglich", sondern "unklar". Im
+        // ungeprüften Teil kann das Allergen als Zutat stehen. Bei schwerer Allergie bleibt es "meiden" (rot).
+        if level == .traces && !profile.severity.tracesMatter
+            && listIncomplete(analysis, untranslated: untranslated, unmatched: unmatched) {
+            level = .unclear
+        }
         return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
                        readable: analysis.listReadable, kind: analysis.kind,
                        untranslated: untranslated, unmatched: unmatched, profileEmpty: profile.isEmpty)
+    }
+
+    /// Ist die Zutatenliste nicht vollständig geprüft? (Lauf 5, K2) Der Spuren-Satz selbst zählt nicht: Aus ihm stammt
+    /// der Spuren-Fund schon.
+    static func listIncomplete(_ analysis: AllergenAnalysis, untranslated: [String], unmatched: [String]) -> Bool {
+        if analysis.kind != .label || analysis.listReadable != .full || analysis.ingredients.isEmpty { return true }
+        let tracesLines: Set<String> = [analysis.tracesOriginal, analysis.tracesStatement]
+        let open = (untranslated + unmatched).filter { !tracesLines.contains($0) }
+        return !open.isEmpty
     }
 
     /// Weitere Allergene im Produkt, die nicht im eigenen Profil stehen (z. B. wenn man für andere einkauft).
@@ -575,12 +591,11 @@ enum ShelfInsights {
         Matching.key(brand + " " + name)
     }
 
-    /// Die letzte frühere Prüfung desselben Produkts (nur Etiketten mit Namen).
+    /// Die letzte frühere Prüfung desselben Produkts und derselben Sorte (nur Etiketten mit Namen). Gleiche Zeile wie in
+    /// der Produktliste (`ShelfGroup`, Lauf 5, K6): Müsli Schoko wird nicht mit Müsli Beere verglichen.
     static func previous(of check: Check, in checks: [Check]) -> Check? {
-        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return nil }
-        let key = check.productKey
-        return checks
-            .filter { $0 !== check && $0.kind == .label && $0.productKey == key && $0.date < check.date }
+        ShelfGroup.others(of: check, in: checks)
+            .filter { $0.date < check.date }
             .max { $0.date < $1.date }
     }
 
@@ -609,9 +624,17 @@ enum ShelfInsights {
             .sorted { $0.date < $1.date }
     }
 
+    /// Je Zeile der Produktliste (Produkt und Sorte, `ShelfGroup`) die neueste Prüfung (Lauf 5, K6).
     static func latestPerProduct(_ checks: [Check]) -> [Check] {
+        latestPerVariant(checks).map(\.check)
+    }
+
+    /// Wie `latestPerProduct`, mit fester Kennung der Zeile (für Mitteilungen: zwei Sorten dürfen sich nicht ersetzen).
+    static func latestPerVariant(_ checks: [Check]) -> [(id: String, check: Check)] {
         let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
-        return Dictionary(grouping: labels, by: \.productKey).values.compactMap { $0.max { $0.date < $1.date } }
+        return ShelfGroup.make(labels).map { group -> (id: String, check: Check) in
+            (id: group.id.storageID ?? group.latest.productKey, check: group.latest)
+        }
     }
 
     static func daysSince(_ date: Date, now: Date = .now) -> Int {
@@ -621,7 +644,7 @@ enum ShelfInsights {
     /// Wie oft wurde ein Produkt erneut geprüft? (Produkte mit mindestens zwei Prüfungen)
     static func recheckedProducts(_ checks: [Check]) -> Int {
         let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
-        return Dictionary(grouping: labels, by: \.productKey).values.filter { $0.count >= 2 }.count
+        return ShelfGroup.make(labels).filter { $0.count >= 2 }.count
     }
 
     /// Zutatenliste in einer anderen Sprache als der des iPhones.

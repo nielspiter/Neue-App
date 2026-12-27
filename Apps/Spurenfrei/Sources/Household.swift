@@ -44,15 +44,6 @@ enum Household {
         people.first { $0.id == id } ?? people[0]
     }
 
-    /// Alles, worauf die KI achten soll: die Allergene und eigenen Einträge aller Personen, die strengste Stärke.
-    static func combined(_ people: [Person]) -> AllergyProfile {
-        let allergens = Allergen.allCases.filter { a in people.contains { $0.profile.contains(a) } }
-        let custom = AllergyProfile.cleanedCustom(people.flatMap(\.profile.custom))
-        let order: [Severity] = [.intolerance, .allergy, .severe]
-        let severity = people.map(\.profile.severity).max { order.firstIndex(of: $0)! < order.firstIndex(of: $1)! } ?? .allergy
-        return AllergyProfile(allergens: allergens, custom: custom, severity: severity)
-    }
-
     // MARK: Lesen und Schreiben (UserDefaults, nur auf dem Gerät)
 
     static func loadPeople() -> [Person] {

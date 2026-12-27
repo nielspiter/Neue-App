@@ -332,7 +332,8 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(Set(Allergen.allCases.map(\.letter)).count, 14)
     }
 
-    func testHouseholdCombinedAndActive() {
+    /// Lauf 5 (K7): `Household.combined` war toter Code (die KI bekommt kein Profil) und ist entfernt.
+    func testHouseholdActive() {
         var answers = OnboardingAnswers()
         AllergyProfile(allergens: [.nuts], custom: ["Kiwi"], severity: .allergy).apply(to: &answers)
         let answersData = try! JSONEncoder().encode(answers)
@@ -340,10 +341,7 @@ final class SpurenfreiTests: XCTestCase {
         let people = Household.people(answersData: answersData, extrasData: Household.encode(extras))
         XCTAssertEqual(people.map(\.id), [Person.meID, "mia"])
         XCTAssertEqual(people[1].profile.allergens, [.milk])
-        let combined = Household.combined(people)
-        XCTAssertEqual(combined.allergens, [.milk, .nuts])
-        XCTAssertEqual(combined.custom, ["Kiwi", "Erdbeere"])
-        XCTAssertEqual(combined.severity, .severe)
+        XCTAssertEqual(people[1].profile.severity, .severe)
         XCTAssertEqual(Household.active(people, id: "mia").name, "Mia")
         XCTAssertEqual(Household.active(people, id: "gone").id, Person.meID)
         XCTAssertTrue(Household.extras(from: Data()).isEmpty)
@@ -1630,5 +1628,143 @@ final class SpurenfreiTests: XCTestCase {
     func testProfileWithoutBadgesAndCommonEdge() {
         XCTAssertFalse(ProfileScreen.showsBadges)
         XCTAssertEqual(AppLayout.edge, 20)
+    }
+
+    // MARK: - Prüfrunde 27.12., Lauf 5 (Funktion)
+
+    /// K1: Eine Verneinung gilt nur im eigenen Abschnitt, und "free-…" als Wortverbindung verneint nichts.
+    func testNegationStaysInsideItsSection() {
+        let sure: [(Allergen, String)] = [
+            (.milk, "Seasoning (salt, whey, free-flowing agent)"), (.mustard, "Spices (mustard, free-flowing agent)"),
+            (.eggs, "Eggs (free-roaming hens)"), (.milk, "Whole milk, free of additives"), (.crustaceans, "Crab, free-caught"),
+            (.fish, "Salmon (free-swimming)"), (.peanuts, "Peanuts (free of aflatoxin)"), (.milk, "milk free of antibiotics"),
+            (.milk, "whey free-flowing"), (.milk, "whey free flowing"), (.eggs, "eggs free roaming"), (.eggs, "eggs free-range"),
+            (.gluten, "wheat flour, free-flowing"), (.milk, "Milch (zuckerfrei)"), (.milk, "lactose-free milk"),
+            (.milk, "MILK FREE-FLOWING"), (.milk, "butter (free from palm oil)"),
+            // Ganze Sätze.
+            (.milk, "This product is gluten-free, but contains milk."),
+            (.gluten, "Ingredients: wheat flour, salt. Free from preservatives.")
+        ]
+        for (allergen, text) in sure { XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, "\(allergen) \(text)") }
+        // Gegenproben: echte Verneinungen bleiben ohne Treffer.
+        let none: [(Allergen, String)] = [
+            (.milk, "dairy-free"), (.milk, "milk free"), (.milk, "Milk-free"), (.milk, "lactose free"), (.soy, "soy-free"),
+            (.gluten, "gluten free"), (.eggs, "egg-free"), (.nuts, "nut-free"), (.milk, "dairy free, nut free"),
+            (.gluten, "This product is gluten-free, but contains milk.")
+        ]
+        for (allergen, text) in none { XCTAssertNil(Detector.find(allergen, in: text), "\(allergen) \(text)") }
+        XCTAssertTrue(Detector.findCustom("group:lactose", in: "milk free of antibiotics"))
+        XCTAssertFalse(Detector.findCustom("group:lactose", in: "lactose-free"))
+        XCTAssertEqual(Detector.withoutNegations(" whey free flowing agent "), " whey free flowing agent ")
+        XCTAssertEqual(Detector.markingFreeCompounds("whey, free-flowing"), "whey, free0 flowing")
+    }
+
+    /// K2: Nur Spuren, aber die Liste ist nicht ganz gelesen: kein beruhigendes "Spuren möglich", sondern "unklar".
+    func testTracesWithIncompleteListAreUnclear() {
+        var partial = label("de", [Ingredient(text: "Zucker", translation: "")], traces: "Kann Spuren von Milch enthalten.")
+        partial.listReadable = .partial
+        let milk = AllergyProfile(allergens: [.milk], severity: .allergy)
+        let verdict = AllergenCheck.verdict(for: partial, profile: milk)
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertEqual(verdict.traces.map(\.allergen), [.milk])
+        XCTAssertTrue(AllergenCheck.listIncomplete(partial, untranslated: [], unmatched: []))
+        // Ganz gelesen: weiter "Spuren möglich".
+        var full = partial
+        full.listReadable = .full
+        XCTAssertEqual(AllergenCheck.verdict(for: full, profile: milk).level, .traces)
+        // Schwere Allergie: bleibt "meiden".
+        let severe = AllergenCheck.verdict(for: partial, profile: AllergyProfile(allergens: [.milk], severity: .severe))
+        XCTAssertEqual(severe.level, .traces)
+        XCTAssertTrue(severe.avoid)
+        // Zeile ohne Abgleich-Fassung zählt als ungeprüft, der Spuren-Satz selbst nicht.
+        XCTAssertTrue(AllergenCheck.listIncomplete(full, untranslated: ["latte"], unmatched: []))
+        XCTAssertFalse(AllergenCheck.listIncomplete(full, untranslated: [], unmatched: ["Kann Spuren von Milch enthalten."]))
+    }
+
+    /// K3: Für eine andere Person nennt jedes Urteil ihren Namen.
+    @MainActor
+    func testOtherPersonNamedInEveryVerdict() {
+        let milk = AllergyProfile(allergens: [.milk])
+        let clean = label("de", [Ingredient(text: "Zucker", translation: "")])
+        let none = AllergenCheck.verdict(for: clean, profile: milk)
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertEqual(VerdictStyle.personHeadline(none, personName: "Mia"), T("verdict.none.for", "Mia"))
+        XCTAssertNil(VerdictStyle.personHeadline(none, personName: nil))
+        let traces = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Zucker", translation: "")],
+                                                      traces: "Kann Spuren von Milch enthalten."), profile: milk)
+        var unreadable = clean
+        unreadable.listReadable = .partial
+        let unclear = AllergenCheck.verdict(for: unreadable, profile: milk)
+        let noProfile = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: []))
+        let contains = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Vollmilch", translation: "")]), profile: milk)
+        for verdict in [none, traces, unclear, noProfile, contains] {
+            let headline = VerdictStyle.personHeadline(verdict, personName: "Mia") ?? ""
+            XCTAssertTrue(headline.contains("Mia"), "\(verdict.level) \(headline)")
+        }
+        XCTAssertEqual(VerdictStyle.personHeadline(noProfile, personName: "Mia"), T("verdict.noProfile.for", "Mia"))
+        XCTAssertEqual(VerdictStyle.personHeadline(contains, personName: nil), T("verdict.notfor", T("person.you")))
+    }
+
+    /// K4 und K5: weitere Decknamen; Butternuss-, Buttercup-Kürbis, Ei-Ersatz, Kichererbsen und Muskatnuss sind keine Treffer.
+    func testHiddenNamesAndFalseFriendsRound5() {
+        let sure: [(Allergen, String)] = [
+            (.fish, "swordfish"), (.fish, "monkfish"), (.fish, "whitefish"), (.fish, "Worcestershire sauce"),
+            (.crustaceans, "crawfish"), (.molluscs, "cockles"), (.nuts, "filberts"), (.peanuts, "monkey nuts"),
+            (.gluten, "graham flour"), (.gluten, "farina"), (.gluten, "noodles"), (.gluten, "udon"), (.gluten, "matzo meal"),
+            (.gluten, "Pumpernickel"), (.gluten, "egg noodles"), (.gluten, "pangrattato"), (.sesame, "hummus"),
+            (.sesame, "halva"), (.milk, "Laktoglobulin"), (.milk, "lactoglobulin"), (.milk, "kwark"),
+            (.molluscs, "polvo cozido"), (.molluscs, "Polvo")
+        ]
+        for (allergen, text) in sure { XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, "\(allergen) \(text)") }
+        let none: [(Allergen, String)] = [
+            (.nuts, "monkey nuts"), (.milk, "Butternusskürbis"), (.nuts, "Butternusskürbis"), (.milk, "Butternuss-Kürbis"),
+            (.milk, "buttercup squash"), (.eggs, "Ei-Ersatz"), (.eggs, "egg replacer"), (.molluscs, "leche en polvo"),
+            (.molluscs, "polvo para hornear"), (.gluten, "rice noodles"), (.gluten, "glass noodles"),
+            (.gluten, "buckwheat noodles"), (.gluten, "farina di riso"), (.gluten, "farina di mais")
+        ]
+        for (allergen, text) in none { XCTAssertNil(Detector.find(allergen, in: text), "\(allergen) \(text)") }
+        XCTAssertNil(Detector.customStatus("Erbse", in: "Kichererbsen"))
+        XCTAssertEqual(Detector.customStatus("Erbse", in: "Erbsenprotein"), .contains)
+        XCTAssertNil(Detector.customStatus("Nuss", in: "Muskatnuss"))
+        XCTAssertEqual(Detector.customStatus("Nuss", in: "Haselnuss"), .contains)
+        // Die Schalenfrucht-Allergie selbst ist davon nicht berührt.
+        XCTAssertEqual(Detector.find(.nuts, in: "Haselnuss")?.sure, true)
+    }
+
+    /// K6: Sorten (gleiche Marke und gleicher Name, andere Zutaten) bleiben auch bei "Rezeptur geändert", den
+    /// Erinnerungen und "Alle löschen" im Detail getrennt.
+    @MainActor
+    func testVariantsStaySeparateEverywhere() throws {
+        let base = try demo()
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let now = Date.now
+        func check(_ ingredients: [String], daysAgo: Int) -> Check {
+            var copy = base
+            copy.product = ProductInfo(name: "Knusper-Müsli", brand: "Hofgold")
+            copy.ingredients = ingredients.map { Ingredient(text: $0, translation: "") }
+            let check = Check(analysis: copy, photo: nil)
+            container.mainContext.insert(check)
+            check.date = now.addingTimeInterval(Double(-daysAgo) * 86_400)
+            return check
+        }
+        let berry = ["Haferflocken (52 %)", "Dinkelflakes", "Zucker", "Haselnüsse", "Erdbeeren", "Himbeeren"]
+        let choco = ["Weizenflakes", "Zartbitterschokolade", "Kakaopulver", "Glukosesirup", "Palmfett", "Salz"]
+        let oldBerry = check(berry, daysAgo: 200)
+        let chocolate = check(choco, daysAgo: 80)
+        let all = [oldBerry, chocolate]
+        XCTAssertNil(ShelfInsights.previous(of: chocolate, in: all))
+        XCTAssertTrue(ShelfGroup.others(of: chocolate, in: all).isEmpty)
+        XCTAssertEqual(ShelfInsights.latestPerProduct(all).count, 2)
+        let plans = RecheckReminder.plans(for: all, now: now)
+        XCTAssertEqual(plans.count, 2)
+        XCTAssertEqual(Set(plans.map(\.id)).count, 2)
+        // Dieselbe Sorte wird weiter verglichen, gruppiert und gezählt.
+        let newBerry = check(berry, daysAgo: 0)
+        let more = [oldBerry, chocolate, newBerry]
+        XCTAssertTrue(ShelfInsights.previous(of: newBerry, in: more) === oldBerry)
+        XCTAssertEqual(ShelfGroup.others(of: newBerry, in: more).count, 1)
+        XCTAssertTrue(ShelfGroup.others(of: newBerry, in: more).first === oldBerry)
+        XCTAssertEqual(ShelfInsights.recheckedProducts(more), 1)
+        XCTAssertEqual(ShelfInsights.latestPerProduct(more).count, 2)
     }
 }

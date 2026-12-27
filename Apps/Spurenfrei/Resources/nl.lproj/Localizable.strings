@@ -331,6 +331,10 @@
 "verdict.contains.sub" = "Volgens de ingrediëntenlijst niet geschikt voor jou.";
 "verdict.noProfile" = "Nog geen allergenen gekozen";
 "verdict.none" = "Geen van je allergenen gevonden";
+"verdict.none.for" = "Geen allergenen van %@ gevonden";
+"verdict.noProfile.for" = "Nog geen allergenen gekozen voor %@";
+"verdict.traces.for" = "Mogelijk sporen voor %@";
+"verdict.unclear.for" = "Onduidelijk voor %@, controleer";
 "verdict.none.short" = "Geen treffer";
 "verdict.none.sub" = "Dit is geen garantie. Lees bij een ernstige allergie het etiket altijd zelf.";
 "verdict.notfor" = "Niet voor %@";

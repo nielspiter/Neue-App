@@ -324,3 +324,44 @@ Linkskante; D23 liegt im Kern.
 - Bezahlseite „7 Tage gratis“ 4× (Kern).
 - In neuen Bildern ungeprüft: Zeilenabstand ≤ 31 px, letzte Begründung oberhalb y 790, Produkte erstes Produkt y ≤ 250 px,
   Titel-Kanten gleich (±1 px), Tippfläche des Suchers neben den Verweisen.
+
+## Prüfrunde 27.12., Lauf 5 (Funktion)
+
+Grundlage: Funktions-Nachprüfung Lauf 4 (Stand 9baf0b660), Befunde K1–K7. Alle umgesetzt, mit Tests. Nicht kompiliert (kein Mac,
+CI nicht angestoßen).
+
+- **K1 Falsche Entwarnung durch Verneinung:** `Detector.haystacks` arbeitet jetzt je Abschnitt (`Detector.sections`: Komma,
+  Klammer, Strichpunkt, Doppelpunkt, Schrägstrich, „|“); Ausnahmen und Verneinungen greifen nie über eine Abschnittsgrenze.
+  „free-…“ als Wortverbindung wird vorher zu „free0 “ (`markingFreeCompounds`) und verneint nichts; ohne Bindestrich gilt „free“
+  vor `freeContinuations` (of, from, flowing, roaming, caught, swimming, living, range, run …) nicht als Verneinung. Die
+  Ausnahmen „milk free“, „dairy free“, „lactose free“, „soy free“, „soya free“, „gluten free“ (und „lactose free“ der
+  Laktose-Gruppe) sind entfernt: Als Teilwort-Ausnahme schluckten sie „milk free of antibiotics“; die Verneinungs-Regel deckt
+  sie ab. Test `testNegationStaysInsideItsSection`; N5-Gegenproben (`testFreeWordsAndLookalikesAreNoHits`) unverändert.
+- **K2 Spuren bei unvollständiger Liste:** `AllergenCheck.verdict` hebt „Spuren möglich“ auf „unklar“, wenn die Liste nicht ganz
+  geprüft ist (`AllergenCheck.listIncomplete`: teilweise/nicht lesbar, keine Zutaten, Gericht/Speisekarte, Zutatenzeilen ohne
+  Übersetzung oder Abgleich-Fassung; der Spuren-Satz selbst zählt nicht). Bei schwerer Allergie bleibt es „meiden“ (rot).
+  Test `testTracesWithIncompleteListAreUnclear`.
+- **K3 Name der Person:** `VerdictStyle.personHeadline` nennt bei jeder anderen Person den Namen in jedem Urteil
+  (`verdict.none.for`, `verdict.traces.for`, `verdict.unclear.for`, `verdict.noProfile.for`, 8 Sprachen). Test
+  `testOtherPersonNamedInEveryVerdict`.
+- **K4 Wortlücken:** swordfish, monkfish, whitefish, Worcestershire (Fisch); crawfish; cockles; filberts; monkey nuts (Erdnuss,
+  bei Schalenfrüchten ausgenommen); graham, farina (mit Ausnahmen für italienisches Mehl aus Reis, Mais, Kichererbsen …),
+  noodle (mit Ausnahmen für Reis-, Glas-, Buchweizen-, Gemüsenudeln), udon, matzo/matzah, Pumpernickel; hummus, halva (Sesam);
+  Laktoglobulin/lactoglobulin, kwark (Milch); pangrattato; pt „polvo“ als ganzes Wort (ohne „en polvo“, „polvo de/para“).
+- **K5 Fehlalarme:** Butternusskürbis (Milch, Schalenfrüchte), buttercup squash, Ei-Ersatz/Eiersatz, egg replacer („egg substitute“
+  bleibt Treffer, oft Eiklar); eigene Einträge: „Erbse“ nicht in Kichererbsen, „Nuss“ nicht in Muskatnuss, „Nut“ nicht in
+  nutmeg (`customClashes`). Test `testHiddenNamesAndFalseFriendsRound5`.
+- **K6 Sorten überall getrennt:** `ShelfGroup.group(of:in:)`/`others(of:in:)`; „Rezeptur geändert“ (`ShelfInsights.previous`),
+  Erinnerungen (`latestPerVariant`, Mitteilungs-Kennung je Zeile, `RecheckReminder.plans`), `recheckedProducts` und „Alle
+  löschen“ im Detail laufen über dieselbe Gruppierung. Test `testVariantsStaySeparateEverywhere`.
+- **K7:** `Household.combined` entfernt; Test heißt jetzt `testHouseholdActive` (Prüfungen dazu entfallen mit dem Code).
+- **Nachbau** (Python, `port.py` angepasst): 129/129 einzeln lesbare Swift-Prüfungen gleich; Prüfer-Proben 234 → 4 Abweichungen (vorher 32;
+  übrig: „frei von Gluten“ und „dairy-free cheese alternative“ als Fehlalarm, it „pasta“, „pane“ ohne Treffer); Alltag 416 →
+  0 der 5 Fehlalarme (9 Treffer sind echte Allergene, dazu „senza formaggio“); 55 Verneinungs-Proben ohne Fehler; Vergleich alt/neu
+  über 1456 Texte: kein Treffer verloren außer den 6 gewollten (K5, monkey nuts bei Schalenfrüchten).
+
+### Offen
+- Mitteilungs-Erlaubnis und Planen mit iOS selbst bleiben ohne Test (nur die reine Rechenlogik ist getestet).
+- „Rezeptur geändert“ vergleicht nur noch innerhalb einer Sorte: Eine Rezeptur, bei der sich mehr als die Hälfte der Zutaten
+  ändert, gilt als neue Sorte und löst keinen Hinweis „Rezeptur geändert“ aus.
+- Untertitel wie „Etwas könnte deine Allergene enthalten“ nennen noch keinen Namen (nur die Überschrift).

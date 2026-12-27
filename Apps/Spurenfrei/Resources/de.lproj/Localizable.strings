@@ -331,6 +331,10 @@
 "verdict.contains.sub" = "Laut Zutatenliste nicht für dich geeignet.";
 "verdict.noProfile" = "Noch keine Allergene gewählt";
 "verdict.none" = "Keine deiner Allergene gefunden";
+"verdict.none.for" = "Keine Allergene von %@ gefunden";
+"verdict.noProfile.for" = "Für %@ noch keine Allergene gewählt";
+"verdict.traces.for" = "Spuren möglich für %@";
+"verdict.unclear.for" = "Unklar für %@, bitte prüfen";
 "verdict.none.short" = "Kein Treffer";
 "verdict.none.sub" = "Das ist keine Garantie. Bei schwerer Allergie das Etikett immer selbst lesen.";
 "verdict.notfor" = "Nicht für %@";

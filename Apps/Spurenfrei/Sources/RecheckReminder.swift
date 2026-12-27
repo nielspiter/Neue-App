@@ -40,16 +40,17 @@ enum RecheckReminder {
     static func plans(for checks: [Check], now: Date = .now, calendar: Calendar = .current,
                       announced: [String: Date] = [:]) -> [Plan] {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        var items: [(Check, Date, String)] = []
-        for check in ShelfInsights.latestPerProduct(checks) {
+        // Je Zeile der Produktliste (Produkt und Sorte, Lauf 5, K6); die Kennung der Zeile hält zwei Sorten auseinander.
+        var items: [(Check, Date, String, String)] = []
+        for (rowID, check) in ShelfInsights.latestPerVariant(checks) {
             let key = announceKey(for: check)
             if let planned = announced[key] {
                 if planned <= now { continue }
-                items.append((check, planned, key))
+                items.append((check, planned, key, rowID))
                 continue
             }
             let due = calendar.date(byAdding: .day, value: ShelfInsights.recheckDays, to: check.date) ?? check.date
-            items.append((check, at(hour, on: max(due, tomorrow), calendar), key))
+            items.append((check, at(hour, on: max(due, tomorrow), calendar), key, rowID))
         }
         // Alles, was am selben Tag kommt, in einer Sammel-Mitteilung statt vieler einzelner. Verglichen wird mit dem
         // geplanten Tag, nicht mit "morgen": Nach Mitternacht liegt eine schon geplante Sammel-Mitteilung auf "heute"
@@ -67,8 +68,8 @@ enum RecheckReminder {
                 out.append(Plan(id: id, title: T("reminder.title"), body: T("reminder.body.many", group.count), date: date,
                                 keys: group.map { $0.2 }.sorted()))
             } else {
-                for (check, date, key) in group {
-                    out.append(Plan(id: idPrefix + check.productKey, title: T("reminder.title"),
+                for (check, date, key, rowID) in group {
+                    out.append(Plan(id: idPrefix + rowID, title: T("reminder.title"),
                                     body: T("reminder.body.one", check.productName), date: date, keys: [key]))
                 }
             }

@@ -331,6 +331,10 @@
 "verdict.contains.sub" = "Según la lista de ingredientes, no es adecuado para ti.";
 "verdict.noProfile" = "Aún no hay alérgenos elegidos";
 "verdict.none" = "No se encontró ninguno de tus alérgenos";
+"verdict.none.for" = "No se encontró ningún alérgeno de %@";
+"verdict.noProfile.for" = "Aún no hay alérgenos elegidos para %@";
+"verdict.traces.for" = "Posibles trazas para %@";
+"verdict.unclear.for" = "Dudoso para %@, revísalo";
 "verdict.none.short" = "Sin coincidencia";
 "verdict.none.sub" = "No es una garantía. Con una alergia grave, lee siempre tú mismo la etiqueta.";
 "verdict.notfor" = "No es para %@";

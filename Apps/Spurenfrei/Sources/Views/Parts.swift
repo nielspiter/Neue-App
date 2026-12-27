@@ -112,8 +112,22 @@ struct VerdictStyle {
 
     /// Überschrift mit Person: "Nicht für dich" / "Nicht für Mia". Andere Urteile wie in Listen.
     static func headline(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
+        personHeadline(verdict, personName: personName) ?? VerdictStyle(verdict, theme: theme).title
+    }
+
+    /// Lauf 5 (K3): Prüft man für eine andere Person, nennt jedes Urteil ihren Namen ("Keine Allergene von Mia
+    /// gefunden" statt "Keine deiner Allergene gefunden"). `nil` = Titel wie in Listen.
+    static func personHeadline(_ verdict: Verdict, personName: String?) -> String? {
         if verdict.avoid { return T("verdict.notfor", personName ?? T("person.you")) }
-        return VerdictStyle(verdict, theme: theme).title
+        guard let name = personName, !name.isEmpty else { return nil }
+        switch verdict.level {
+        case .contains: return T("verdict.notfor", name)
+        case .traces: return T("verdict.traces.for", name)
+        case .unclear:
+            if verdict.hits.isEmpty && verdict.profileEmpty { return T("verdict.noProfile.for", name) }
+            return T("verdict.unclear.for", name)
+        case .nothingFound: return T("verdict.none.for", name)
+        }
     }
 }
 
