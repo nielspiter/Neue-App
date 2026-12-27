@@ -953,3 +953,74 @@ Keine gefunden. „Wann greift er nicht?“ fehlt unter „Ich“ nur während e
 
 ## Nur am Gerät prüfbar
 M1 (was iOS beim Überschreiben mit einem stehenden Tunnel macht); erste Verbindung aus dem eigenen WLAN und in einem vertrauten WLAN; falsches Kennwort bei echter FRITZ!Box; Notbremse beim ersten Versuch; L4 mit echter Tastatur; die Mitteilung um 19 Uhr.
+
+# Heimtunnel (Homevia) – Lauf 12, 27.12., Funktion
+**Urteil: BESTANDEN (am iPhone offen).** M1 bis M6 sind im Code behoben. In keinem gefundenen Fall sagt die App „verbunden“ oder zeigt Grün, ohne dass ein Tunnel steht. Es bleiben fünf kleine Punkte (N1 bis N5). Nur in einem davon nennt sie noch das falsche Zuhause (N1): Dafür müssen drei seltene Dinge zusammenkommen.
+
+**Stand:** `claude/vpn-leitbild` 8479d491b gegen e68969061. Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`. Geprüft an Quelltext, Tests, CI-Protokoll und einem eigenen Nachbau; kein Gerät, kein Router, keine Fotos. Keine Design-Noten.
+
+**Prüfstand e30818263:** Der App-Ordner gleicht 8479d491b bis auf zwei Dateien: `Sources/HeimtunnelApp.swift` (`PruefFenster`, wirkt nur mit dem Startwert `demoBreite`) und `screenshots-klein.txt`. Tests, Erweiterung, Texte, `project.yml` und `Packages` sind gleich.
+**CI 52153086102 selbst gelesen:** Commit e30818263, grün, **239 Tests, 0 Fehler**, keiner übersprungen, „TEST SUCCEEDED“. Kern-Tests nicht gelaufen (Kern unverändert). `check_strings.py`: Übersetzungen OK.
+**Tests abgeschwächt? Nein.** 225 → 239: 14 neue in `Runde13Tests`, an den alten Testdateien ist keine Zeile geändert.
+
+**Eigener Nachbau:** der echte `TunnelController` und `TunnelBedienung` mit Swift 6.0.3 für Linux übersetzt, dazu ein Modell von iOS (iOS-eigenes VPN und WireGuard, Auto-Schutz, der von selbst neu verbindet, Ablehnung, Abriss, Neustart, Wechsel in den iOS-Einstellungen). Zufällige Abläufe, 724 geprüfte Lagen, davon 376 mit stehendem Tunnel: **keine falsche Aussage** über Zustand oder Zuhause. Das Modell ist meine Annahme über iOS, kein Beleg für das Gerät.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Falsches Zuhause „Verbunden“ | bestanden (Gerät offen, Rest N1) | `TunnelController.swift:242-250`: Läuft ein Tunnel, bekommt iOS nichts. `:778-804`: Ziel zählt ab Beginn des Tunnels. `ZuhauseAnsicht.swift` `laufend`, `Bedienung.swift:145-159`. Sieben Tests, dazu der Nachbau |
+| M2 Grund verschwiegen | bestanden | `HeimErinnerung.swift` `ErsterVersuch.warum`, `FertigSeite.swift:28-35`. `testAbschlussSeiteNenntDenGrund` prüft 6 Gründe, 5 Netze, 8 Sprachen. Nebenwirkung: N3 |
+| M3 Pause endet ungesagt | bestanden beim Anlegen | `TunnelController.swift:246`, `Bedienung.swift:49-50`. `testNeuesZuhauseBeendetDiePauseNicht`. Beim Löschen nicht: N2 |
+| M4 „Kam noch nicht zustande“ | bestanden | `ErstesLicht.wiederGetrennt`; `testWiederGetrenntIstNichtNieZustandeGekommen` |
+| M5 Grund der Erinnerung | bestanden | `HeimErinnerung.planen` trennt „nicht erlaubt“ und „nicht angenommen“; `testErinnerungNenntDenRichtigenGrund` |
+| M6 Erinnerung trotz Zuhause | bestanden | `EinrichtenAnsicht.swift` `fuss`; `testErinnerungNurOhneZuhause` |
+
+## Welches Zuhause nennt die App?
+| Fall | Ergebnis |
+|---|---|
+| Neu anlegen bei stehendem Tunnel | richtig; iOS und das gewählte Zuhause bleiben. Steht er nicht, sondern wird nur versucht: N4 |
+| Wechseln, auch zwischen iOS-VPN und WireGuard | richtig (Nachbau). In den App-Tests fehlt der Weg über WireGuard: Die Attrappe ersetzt dort nur das Lesen, nicht das Einrichten |
+| Abgelehnter Wechsel | richtig, der alte Tunnel wird genannt |
+| Bearbeiten | richtig; lehnt iOS die neue Adresse ab: N5 |
+| Löschen | richtig, der Tunnel endet; das nächste Zuhause wird erst genannt, wenn es dran ist |
+| Neustart | richtig, auch wenn bei iOS schon ein anderes Zuhause steht |
+| Wechsel in den iOS-Einstellungen | richtig, mit einer Ausnahme: N1 |
+
+## Pause, Auto-Schutz, Notbremse
+- Pause bleibt beim Anlegen, Bearbeiten und Umlegen eines Schalters; sie endet mit „Nach Hause tunneln“ und „Pause beenden“ (so gewollt). Ausnahme: Löschen (N2).
+- „Angehalten“ steht nur da, wenn die Notbremse bei iOS an ist und der Auto-Schutz dort verbindet (`Schutzlage.haelt`, unverändert). In der Pause steht es nie.
+- Kennt die App das Ziel nicht, sagt sie „Tunnel steht“ und nie „geschützt“ (`StartAnsicht.istBelegt` mit nil).
+
+## Neue Mängel
+- **N1 Nach einem Wechsel in den iOS-Einstellungen kann das alte Zuhause dastehen (klein, neu; im Nachbau gezeigt)** · `TunnelController.swift:784, 796`. Ablauf: Tunnel zu „Wien“, App ganz beendet. In den iOS-Einstellungen auf „Hof“ (WireGuard) wechseln und verbinden. Homevia genau dann öffnen, wenn dieser Tunnel sich gerade wiederherstellt. Die App nimmt „Wien“ aus der alten Verbindungsuhr und behält es, auch wenn der Tunnel wieder steht: „Wien, Verbunden“, in Wahrheit „Hof“. War „Wien“ ein voller Tunnel und führt „Hof“ nur ins Heimnetz, stimmte auch „geschützt“ nicht. War die App nur im Hintergrund, stimmt der Name danach. Klein, weil ein Tunnel wirklich steht und der Augenblick selten ist. · Lösung: Die Uhr nur glauben, wenn ihr Beginn zu dem von iOS passt; sonst das eingerichtete Zuhause nehmen oder keinen Namen nennen. · Test: Uhr mit „Wien“ und altem Beginn sichern, Attrappe mit „Hof“ in `.reasserting` und anderem Beginn, laden, dann `.connected`: `laufendeID` muss „Hof“ sein.
+- **N2 Löschen beendet eine Pause ohne Hinweis (klein, alt; der Punkt unter „Offen“ des Bauers, im Nachbau bestätigt)** · `Bedienung.swift:97-101`. Ablauf (Plus): Auto-Schutz für eine Stunde pausiert, das eingerichtete Zuhause löschen. Das nächste bekommt die Regeln ohne Pause; Ende und Mitteilung der Pause sind weg, iOS verbindet sofort. Mit Notbremse ist das Internet angehalten, wenn dieses Zuhause nicht antwortet. Die Rückfrage vor dem Löschen sagt davon nichts. Klein, weil „Unterwegs“ danach alles richtig nennt (Zuhause, „an“, „angehalten“) und ein Tipp auf „Trennen“ genügt; es widerspricht aber M3. · Lösung: Pause und ihr Ende vor `entfernen()` merken und das nächste Zuhause pausiert schreiben. · Test: „Wien“ eingerichtet, trennen, Pause mit Zeit, „Wien“ löschen: `autoPausiert` bleibt wahr, `pauseBis` bleibt, `vpn.auto` falsch, kein Start.
+- **N3 „Prüfe Benutzername und Kennwort“ steht beim falschen Zuhause (klein, durch M2 verschärft; im Nachbau gezeigt)** · `TunnelController.swift:866-873`, `Bedienung.swift:97-114`. Ablauf ohne Auto-Schutz: „Wien“ scheitert am Kennwort, dann „Eltern“ wählen oder „Wien“ löschen. „Unterwegs“ nennt „Eltern“ und dazu den Fehler von „Wien“. Früher verschwand er beim nächsten Netzwechsel, jetzt bleibt er bis zum nächsten Versuch oder Neustart der App. · Lösung: beim Wählen eines anderen Zuhauses und beim Löschen `fehlerKey` leeren, oder den Fehler mit der Kennung des Zuhauses merken. · Test: `fehlerMelden("error.auth")`, anderes Zuhause wählen und in einem zweiten Lauf löschen: `fehlerKey` ist nil.
+- **N4 „Der bisherige Tunnel bleibt“, obwohl keiner steht (klein, neu; im Nachbau gezeigt)** · `TunnelController.swift:245`, `EinrichtenAnsicht.swift` `tunnelLaeuft`. Ablauf (Plus): „Wien“ antwortet nicht mehr, der Auto-Schutz versucht es immer wieder. „Unterwegs“ zeigt den Fehler, die kurzen Versuche verbirgt die App. Jemand legt deshalb „Eltern“ an. Vor dem Tipp steht „Gleich fragt das iPhone …“ und „Danach verbindet sich Homevia gleich einmal“. Fällt der Tipp in einen Versuch, geschieht beides nicht: „Eltern“ ist nur gespeichert, „Wien“ bleibt gewählt, und die Seite sagt „Der bisherige Tunnel bleibt, wie er ist“. Auch das Wählen eines anderen Zuhauses erreicht iOS in dem Augenblick nicht; darauf weist „Unterwegs“ aber hin (`start.auto.other`). · Lösung: Als belegt zählt nur ein Tunnel, der steht oder sich wiederherstellt. Einen bloßen Versuch darf das neue Zuhause ablösen; `aufgeben` beendet ihn schon. · Test: Attrappe in `.connecting` mit `fehlerKey`, „Eltern“ anlegen: Ergebnis `.probiert`, bei iOS steht „Eltern“.
+- **N5 Neue Adresse kommt nach einer Ablehnung nie bei iOS an (klein, alt; im Nachbau gezeigt)** · `Bedienung.swift:16, 58-60`, `TunnelController.swift:200-203`. Ablauf: Adresse oder Kennwort des eingerichteten Zuhauses ändern, iOS nimmt es nicht an. Das Blatt schließt trotzdem. Die App hat den neuen Zugang, iOS den alten. „Nach Hause tunneln“ schreibt nicht neu, weil das Zuhause schon eingerichtet ist; `abgleichen` vergleicht nur Regeln. Danach steht „Verbunden“ bei der neuen Adresse, der Tunnel führt zur alten. Selten, weil iOS die Erlaubnis dann schon hat. · Lösung: nach einer Ablehnung merken, dass dieses Zuhause noch einmal geschrieben werden muss, und das vor dem nächsten Verbinden tun. · Test: verbunden, `lehntAb`, neue Adresse, dann Annahme wieder an und verbinden: Die Adresse bei iOS ist die neue.
+
+Kleinigkeit ohne eigenen Punkt: Endet der erste Tunnel wieder und die Notbremse hält, sagt die Abschluss-Seite das nur bei „nicht geklappt“, nicht bei „wieder getrennt“ (`FertigSeite.swift:30`).
+
+## Zugangsdaten und Datenschutz-Dateien
+- **Zugangsdaten: bestanden.** Kennwort, Schlüssel und WireGuard-Text liegen nur im Schlüsselbund (`AppDaten.swift` `anlegen`, `aendern`, `anlegenWireGuard`); iOS bekommt Verweise. Die neuen Zeilen schreiben nichts ins Protokoll. Die Erweiterung protokolliert veränderliche Texte nur als `.private`. Die Verbindungsuhr speichert Kennung, Beginn und WLAN-Namen, keine Zugangsdaten.
+- **Nichts aus `Packages/PhotoCore`: stimmt.** `project.yml` nennt als einziges Paket WireGuardKit und bindet es nur in die Erweiterung ein. In `Sources`, `Tunnel` und `Vendor` gibt es keinen Bezug auf PhotoCore und keinen Aufruf für Datei-Zeitstempel. Der Eintrag in der App wäre falsch.
+- **`Tunnel/PrivacyInfo.xcprivacy`: richtig eingebunden.** Der Ordner `Tunnel` ist Quelle der Erweiterung, die Datei ist nicht ausgeschlossen. `testDatenschutzDateienLiegenBei` findet sie in der gebauten Erweiterung und lief im CI. Die Erweiterung benutzt keine UserDefaults, ein Eintrag dafür fehlt also nicht.
+- **Unsicher:** ob C617.1 und 35F9.1 für die Go-Laufzeit vollständig sind. Das fertige Programm hat niemand durchsucht (zum Beispiel nach `statfs`, Gruppe Speicherplatz). Vor dem Einreichen `nm` auf die Erweiterung laufen lassen oder Apples Antwort auf das Hochladen abwarten.
+
+## Acht Sprachen
+Bestanden. Die fünf neuen Sätze sind in allen acht Sprachen da und nennen den Reiter so, wie er dort heißt.
+
+## Angaben des Bauers, die nicht ganz stimmen
+- „‚Ich‘ fragt nur noch danach“: Der Name der Bescheid-Zeile richtet sich noch nach dem eingerichteten Zuhause (`ProfilAnsicht.swift:193`). Ohne Folgen, denn der Bescheid hängt an der eingerichteten Verbindung.
+- „In den iOS-Einstellungen gewechselt: nennt nach dem Öffnen das neue“: stimmt bis auf N1.
+
+## Verlorene Funktionen
+Keine, außer dem Sonderfall N4. Verbinden, Trennen, Neu verbinden, Anmeldeseite, Pause, Bescheid und WireGuard-Einlesen sind weiter verdrahtet. Ohne den Satz „Tippe auf ein Zuhause …“ auf 320 Breite geht nichts verloren, die Zeilen sind weiter antippbar.
+
+## Wartet auf Fotos (Lauf 52153325099 lief bei Abschluss noch)
+- Neu: `4i4` (falsches Kennwort), `4i5` (nur gespeichert), `4a` (jetzt ohne Zuhause, mit Erinnerungs-Knopf), `3` und `3b` auf 320 Breite (`x3b`: weiteres Zuhause ganz zu sehen).
+- Noch offen aus Lauf 11: `4d3`, `4e2`, `4g2` und ihre kleinen Fassungen (Titel bei offener Tastatur), `4i` bis `4i3`, `10v`, `8p`, `1k`, `8r`, `8n`, `8o`, `10u`, `6d`, `8q`, `2b`, `2c`.
+- Längere Sätze der Abschluss-Seite: Grund plus Notbremse sind bis zu vier Sätze, der freigehaltene Platz ist drei Zeilen hoch. Dazu gibt es kein Bild.
+
+## Nur am Gerät prüfbar
+- Was iOS beim Überschreiben, Wechseln und Löschen mit einem stehenden Tunnel macht.
+- Ob iOS nach einem Fehlversuch erst „trennt“ meldet und dann „aus“. Die App holt den Grund nur, wenn der Tunnel davor „verbindet“ oder „verbunden“ war (`TunnelController.swift:814`, alt). Käme „trennt“ dazwischen, fehlte der Grund auch auf der Abschluss-Seite (M2). Beim falschen Kennwort an einer echten FRITZ!Box darauf achten.
+- Notbremse beim ersten Versuch, Mitteilung um 19 Uhr, VoiceOver.
