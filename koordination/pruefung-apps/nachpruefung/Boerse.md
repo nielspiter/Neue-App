@@ -1101,3 +1101,68 @@ Programmstand `ba90dc176` gegen `688833bc2` (Lauf 14). Pfade ab `Apps/Boerse/Sou
 - `4b-/4c-pruefen-*`: eine Frage vorn, übrige Zeilen sichtbar. `10-/11-erfassen-liest`: Lesemoment.
 - `3-depot-nach-speichern`, `5-ausschuettungen-gerollt`, `1-begruessung`: Band, kleine Summe beim Rollen, Titel.
 - Nur am iPhone: Kamera, Zuschnitt dunkler Ränder an echten Fotos, Bewegungen, VoiceOver, Kauf.
+
+# Boerse (Belego) – 28.12., Funktion nach Lauf 16
+Programmstand `d7b265002` gegen `ba90dc176` (Lauf 15). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Leser, Zahleneingabe und Prüfseite (`Entwurf`) unverändert unter Linux übersetzt und an 2.882 öffentlichen Musterbelegen ausgeführt, je mit Euro und Franken; am iPhone nichts bedient. Österreich rechnet im Leser wie Deutschland.
+
+**Urteil: BESTANDEN** (0 schwer, 0 mittel, 4 klein, alle vier schon vor dieser Runde da). M1, M2, K1-Rest und K2-Rest sind behoben. Kein gelesener Betrag, Kurs und keine Währung wurde schlechter. Für diesen Stand gibt es noch keinen GitHub-Lauf.
+
+## Je Punkt
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Stückzahl nie der Kurswert | bestanden | L`:850-862`, `:639-655`, V`ErfassenView.swift:838-842`, `:902`. Alle flatex/DEGIRO/FinTech-Belege, die mit Franken eine falsche Zahl zeigten (29 mit den schon vorher betroffenen), nachgerechnet: 28 zeigen die richtige Stückzahl, `FlatExDegiroKauf11` fragt und schlägt richtig 172 vor. Baader `Kauf31` und `Kauf37` fragen und schlagen den gedruckten Nennwert vor statt Ziffern aus der ISIN |
+| M2 „EURUSD“, Kurs ohne Paar | bestanden | `Devisenkurs.swift:46`, `:67-74`. EURUSD, USDEUR, „EUR USD“, „EUR-USD“ neben „CHF“: 92,17. Ohne Paar: leer, Satz „unsicher“ statt „fehlt“ |
+| K1-Rest zwei Kurse in einer Zeile | bestanden | `Devisenkurs.swift:111-125`. Beide Reihenfolgen, mit und ohne Schrägstrich, drei Paare, Datum dahinter: 1,085 |
+| K2-Rest Zeile „Summe St.“ | bestanden | L`:550`. 28.870,99 USD und 42.720,00 GBP als Euro eingetragen: Warnung. Der richtige Betrag 50.527,85 € warnt nicht |
+
+## M1 im Einzelnen
+- **Stückzahl gegen die Testdaten von Portfolio Performance**, 979 Käufe und Verkäufe (Zahlen des Bauers bestätigt, er zählt 977):
+
+| | Deutschland vorher | nachher | Schweiz vorher | nachher |
+|---|---|---|---|---|
+| richtig, ohne Frage | 565 | 596 | 594 | 622 |
+| falsch, ohne Frage | 16 | 13 | 46 | 9 |
+| falsch vorgeschlagen oder im Feld, mit Frage | 48 | 15 | 18 | 18 |
+
+- **Bis zum Speichern durchgespielt** (873 Belege, immer die Haupttaste, Fehlendes richtig eingetragen, auch mit dem Betrag zuerst): Falsche Stückzahl ohne Frage und ohne Warnung gespeichert, Schweiz vorher 27, jetzt 1; Deutschland vorher 5, jetzt 3. In der vorgegebenen Reihenfolge Schweiz 0, Deutschland 1 (ING-Anleihe, unten).
+- **Andere Schreibweisen (eigene Belege):** „29 Stück“, „29 Stk.“, „Order 100 St. Ausgeführt 29 St.“, Zeilenumbruch vor oder nach „Kurswert“, 5'500 St.: richtig. „Menge : 29 St.“, „Ausgeführte Menge“, „Ausgefuehrt“, „29 St“ ohne Punkt: leer und gefragt, nie der Kurswert.
+
+## Was sich an den Musterbelegen geändert hat
+- Euro 60 Belege anders (5 davon nur intern), Franken 66. Ohne jede Frage speicherbar: Euro 617 (vorher 592), Franken 14 (gleich).
+- **Beträge:** nur in Euro und nur vier: `FlatExDegiroVerkauf04` 3,10, `Verkauf06` 11,15, `FlatExVerkauf03` 10.756,20, `biwAGKauf01` 44,24. Vorher leer, jetzt alle wie gedruckt.
+- **Kurse:** 30 neu ohne Frage, alle ergeben mit der Stückzahl den gedruckten Kurswert. Währung und Umrechnungskurs: kein Beleg anders. Gebühren, Steuern, Tag, Kennung: kein Beleg anders.
+- **Schlechter, jeder einzeln (nur Schweiz, überall steht die richtige Zahl als Vorschlag da, ein Tipp mehr):** `dzbankgruppe/Kauf05`, `targobank/Kauf01`, `targobank/Kauf02`, `easybankag/Steuerkorrektur01` (Bericht des Bauers), dazu vier, die er nicht nennt: `unicredit/Kauf03`, `dadatbankenhaus/Kontoauszug05`, `fintechgroupbank/FlatExDividende07`, `mlpbank/Dividende02`. Bei diesen vier fragt die App ohnehin nach der Art der Buchung und allen Beträgen. Kein Mangel. Deutschland: keiner schlechter.
+
+## Restliche „falsch ohne Frage“ (Schweiz 9, Deutschland 13)
+„Ohne Frage“ heißt hier nur: beim Öffnen nicht gefragt. Keiner dieser Belege ist sofort speicherbar, der Kurs ist immer offen. Passt er nach dem Eintragen nicht zur Stückzahl, fragt die App auch nach ihr, und unter dem Blatt steht „Stück × Kurs = …“ als Warnung.
+
+| Belegart | Belege | Alltag | Sieht man den Fehler vorher? | Schwere |
+|---|---|---|---|---|
+| Girokontoauszug (S Broker/Sparkasse), „Anzahl Anlagen 2“ als Stück | `GiroKontoauszug01, 03, 08, 39, 40, 42` (beide Länder) | als Beleg für das Depot selten | ja: Tag, Kurs und Betrag sind leer, es ist keine Abrechnung | kein Mangel |
+| Sammelabrechnung mit mehreren Fonds | `filfondbank/Fondabrechnung10` (776,84 ist der Betrag), `sutorbankgmbh/Depotauszug09` (600 aus dem Fondsnamen) | selten, die App erfasst je Beleg eine Buchung | ja: fast alles leer; nach dem Kurs wird die Stückzahl gefragt | klein (N3) |
+| Anleihe mit Nennwert | `ingdiba/Kauf12, 17, 18, 20` (nur Deutschland) | gelegentlich | Auf dem Beleg steht „Nominale 2.000“, genau das zeigt die App. Portfolio Performance teilt durch 100. Der Betrag stimmt | kein Mangel |
+| Zertifikat, „1 STK = NOM 100“ | `erstebank/Kauf12`: 1 statt 45 Stück | selten, 1 von 34 Belegen der Erste Bank | meist ja, siehe N2 | klein |
+
+## Offene Punkte
+**N1, klein, alt: St. Galler Kantonalbank, die Hausnummer als Stückzahl.** Alle 8 Musterbelege dieser Bank zeigen „25“ aus „St. Leonhardstrasse 25“. Gefragt wird immer („25 stimmt“), bei Schweizer Käufen steht 25 schon im Feld. Wer trotzdem bestätigt, sieht beim Kauf danach die Warnung, dass Stück × Kurs nicht zum Betrag passt; trägt man den Betrag zuerst ein, schlägt die App einen passenden falschen Kurs vor und die Warnung fehlt. Bei zwei Dividenden (Deutschland) ist es die einzige Frage. Klein, weil gefragt wird und auf dem Beleg „500 N-Akt Nestle“ steht; Kunden dieser Bank trifft es aber bei jedem Beleg, deshalb zuerst beheben. **Lösung:** „St.“ nur als Stück lesen, wenn direkt danach oder davor eine Zahl steht (L`:826`). Dazu „Wir haben für Sie … gekauft“ und darunter „500 N-Akt …“ als Stückzahl lesen. **Test:** Beleg mit „St. Leonhardstrasse 25“ und „500 N-Akt Muster AG“, Euro und Franken: Stück 500 oder leer, nie 25.
+
+**N2, klein, alt: „1 STK = NOM 100,000“ wird als 1 Stück gelesen** (`erstebank/Kauf12`, 45 Stück). Beantwortet man die Fragen der Reihe nach, fragt die App nach dem Kurs 18,69 auch nach der Stückzahl. Wer zuerst den Betrag antippt, bekommt „841,05 € übernehmen“ als Kurs und speichert 1 Stück ohne Warnung. **Lösung:** Zeilen mit „STK = NOM“ überspringen, „STK 45,000“ lesen. **Test:** diese beiden Zeilen ergeben 45.
+
+**N3, klein, alt: Stückzahl aus Sammelbelegen und Orders.** `filfondbank/Fondabrechnung10`, `sutorbankgmbh/Depotauszug09` wie oben. `tradegateag/Kauf02`: „Stück 2.600“ ist die Order, ausgeführt sind 1.560; die App fragt „2.600 stimmt“ und schlägt danach den Kurs 11,61 statt 19,35 vor, ohne Warnung. **Lösung:** „insgesamt 1.560 Stück“ und die Summe von „Stück ausgeführt“ vor der Order lesen; bei mehreren Buchungen in einem Beleg die Stückzahl leer lassen. **Test:** Order 2.600, drei Teilausführungen 600, 600, 360: 1.560.
+
+**N4, klein, alt: `FlatExDegiroVerkauf01`, Umrechnungskurs 1,0 statt 1,045.** Wie der Bauer schreibt. Betrag 4.216,61 €, Steuer und jetzt auch 80 Stück sind richtig; Stück und Kurs werden gefragt. Wer 4.406,40 (Dollar) einträgt, bekommt keine Warnung. Dafür müsste man einen richtigen Wert überschreiben. **Lösung:** Aus Kurswert und Stück × Kurs nur rechnen, wenn beide verschiedene Währungen haben; sonst den gedruckten Kurs nehmen. **Test:** dieser Aufbau mit Devisenkurs 1,045010: Umrechnung 0,9569.
+
+Nur an eigenen, konstruierten Belegen, in den Mustern kein Fall, wird immer gefragt: „WKN 710000 Stück 100“ in einer Zeile schlägt 710000 vor (die Aussage „Ziffern aus der WKN sind nie eine Stückzahl“ gilt also nicht für jede Schreibweise); „Devisenkurse EUR/CHF EUR/USD 0,9400 1,0850“ (erst beide Paare, dann beide Zahlen) nimmt weiter 0,94.
+
+## Tests und Texte
+- 248 Tests im Quelltext, vorher 240: 8 neu, keiner geändert, keiner entfallen. Unter Linux laufen 153 davon mit den Texten der App: **0 Fehler**. Damit ist geklärt, dass die 8 Fehlermeldungen des Bauers nur an den fehlenden Texten lagen.
+- Neue Tests gegen den alten Leser: 7 von 8 scheitern, der achte ist die Gegenprobe. Sie prüfen die Wirkung.
+- Der Bauer weicht bei M1 von der Testvorgabe ab (20 Stück ohne Frage statt leer): richtig, die Zahl steht so da und geht in Euro auf.
+- Rückfragen, 23 Kombinationen aus Sprache und Region: 20.585 fertige Buchungen gespeichert und wieder geöffnet, 0 Abweichungen; „… stimmt“ übernahm 4.876-mal genau den gelesenen Wert; 8.142 Rechnungen enden mit der Summe des Belegs. 20.972-mal beantwortet und geleert: immer wieder offen, nie speicherbar.
+- `check_strings.py` „Übersetzungen OK“; Texte, Kern und `PrivacyInfo` (C617.1, CA92.1) unverändert. Keine verlorene Funktion.
+- Für den nächsten Prüfer: Laufen mehrere Leser zugleich in dieselbe Datei, mischen sich Zeilen. Je Lauf eine eigene Datei schreiben.
+
+## Nicht geprüft
+- Kein GitHub-Lauf zu `d7b265002`. Tests mit Oberfläche und Datenbank liefen hier nicht.
+- Wartet auf Fotos: die Liste aus Lauf 15, die Oberfläche ist unverändert.
+- Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.

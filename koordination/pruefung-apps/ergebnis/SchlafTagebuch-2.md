@@ -2,10 +2,11 @@
 Zweig `claude/schlaf-leitbild`. Vorher `c68f98e10`, jetzt `9dadd9c94`. Kern, Proxy und gemeinsame Skripte unverändert. Pfade ab `Apps/SchlafTagebuch/`.
 
 ## Stand der Prüfung
-- **Die ganze App ist noch nicht übersetzt und noch nicht auf einem Mac getestet.** Es sind jetzt 151 Tests (140 alte, 11 neue).
-- Unter Linux liefen 23 der 34 Tests aus `FunktionTests.swift` mit nachgebauter Datenbank und nachgebautem Wecker: 0 Fehler. Darunter sind 10 der 11 neuen. Der elfte (alte Datenbank) läuft nur auf dem Mac. Alle Swift-Dateien sind dort nur auf Schreibfehler gelesen, die Bildschirme nicht übersetzt.
+- Mac des Inhabers, `9dadd9c94`: **151 Tests, 0 Fehler, Kauf-Test ausgelassen**, laut Koordinator; das Protokoll habe ich nicht gesehen. 140 alte, 11 neue.
+- Vorab unter Linux liefen 23 der 34 Tests aus `FunktionTests.swift` mit nachgebauter Datenbank und nachgebautem Wecker: 0 Fehler. Darunter sind 10 der 11 neuen. Der elfte (alte Datenbank) läuft nur auf dem Mac.
 - `check_strings.py`: „Übersetzungen OK“.
-- Fotolauf 52183384560 und alter Testlauf 52178682094 (beide von mir) abgebrochen, weil sich Bildschirme ändern. Kein neuer Lauf gestartet.
+- Fotolauf 52183384560 und alter Testlauf 52178682094 (beide von mir) abgebrochen, weil sich Bildschirme ändern.
+- GitHub, voller Fotosatz: Lauf 52186349314, gestartet 27.12. 23:12 UTC, 94 Motive auf einem Mac, Prüfstand `600585959` (Zweig `claude/pruef-schlaf1`, App-Code wie `9dadd9c94`). **Noch keine Fotos eingesammelt oder angesehen.**
 
 ## Mängel
 | Punkt | Änderung | Test |
@@ -31,7 +32,7 @@ Zweig `claude/schlaf-leitbild`. Vorher `c68f98e10`, jetzt `9dadd9c94`. Kern, Pro
 - `testNapsNeverChangeTheAverageOfTheNights`, `testAlarmAtNoonIsOnlyASuggestion` und `testNightInTokyoReadsTheSameInViennaAndNewYork` fragen die Art jetzt über alle Einträge ab, mit gleicher Erwartung.
 
 ## Offen
-- Mac-Test von `9dadd9c94`, danach den Fotosatz neu anfordern. Neue Motive: `07-verlauf-nicht-mitgezaehlt`, `10-tagebuch-schichtarbeit`, `06-ueberschneidung`.
+- **Aussehen ungeprüft.** Fotos aus Lauf 52186349314 einsammeln und ansehen, zuerst die neuen Motive: `07-verlauf-nicht-mitgezaehlt`, `10-tagebuch-schichtarbeit`, `06-ueberschneidung`.
 - Ohne Foto: die Rückfragen aus M4 und M5, die Zeitzonen-Zeile, die Meldung bei vollem Speicher.
 - Dass die neuen Tests ohne die Änderung scheitern, ist aus dem Quelltext geschlossen, nicht vorgeführt.
 - S12: Name und Anschrift auf Hilfe- und Datenschutzseite.

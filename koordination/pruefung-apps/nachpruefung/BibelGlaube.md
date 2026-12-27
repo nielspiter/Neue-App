@@ -286,3 +286,71 @@ Frischer Prüfer, nichts daran gebaut. Nur Funktion, keine Noten für das Ausseh
 - **Wartet auf Fotos:** voller Satz (Lauf 52183204055 stand in der Warteschlange). Ohne eigenes Foto: Auswahl bei mehrdeutiger Stelle, Rückfrage bei geänderter Notiz, blasse „Notiz“ bei mehreren Versen.
 - **iPhone:** Vorlesen mit echter Stimme, Mitteilungen, Kauf und Wiederherstellen, Entwurf beim Wegwischen der App.
 - **Sprachen:** Kürzel in FR, ES, IT, PT, NL und PL nach Fachwissen, kein Muttersprachler hat sie gelesen.
+
+# 28.12., Funktion nach Lauf 2 (Stand 49dd036dd, vorher b2b30c86c)
+
+**Urteil: bestanden.** Kein schwerer und kein mittlerer Mangel, sechs kleine. V1 und V3 bis V7 sind behoben. V2 ist am Quelltext gelöst; ob der GitHub-Test damit grün wird, zeigt erst der Lauf dort.
+
+- Kein GitHub-Lauf zu diesem Stand (abgefragt), nach Vorgabe erst nach bestandener Funktion. Mac laut Hauptstrang: 113 Tests ohne Fehler, `testUpgradeKeepsEverything` je 40-mal auf altem und neuem Stand grün.
+- Eigene Probe unter Linux mit den echten Dateien. Speicher und Ablauf der Bildschirme sind dabei nachgebaut, die Oberfläche selbst lief nicht.
+
+## 1. Punkte aus Lauf 1
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| V1 Bereiche, Ein-Kapitel-Bücher | bestanden | Eigene Liste der Kürzel aller 66 Bücher in 8 Sprachen, je mit neun Schreibweisen („1,2-3“, „1:2–3“, „1,2f“, „1,2ff.“, „1, 2 - 3“, „1,2.4“, „1,2a“, „1:2-2,1“, „1,2“), bei Obadja, Philemon, 2. und 3. Johannes und Judas zusätzlich „5“, „5-7“, „5f“: 15.942 Eingaben. 15.372 gehen direkt zum richtigen Vers, 381 fragen mit der richtigen Stelle zur Wahl nach, 180 sind nicht verstanden (seltene Formen, W1), 9 bieten nur ein anderes Buch an (de „Ag“, unüblich). **Keine öffnet ungefragt ein falsches Buch.** „1. Mose 1,1-2,4a“, „Röm 8,31b-39“, „Mal 3,20-22“, „Jud 24-25“ stimmen |
+| V1 Meldung | bestanden | „Joh 3,0“, „Ps 119,177“, „Jud 26“, „Psalm 151“: „gibt es nicht“. „Sirach 5“, „Joh 3,16 bis 18“: „nicht verstanden“, mit Beispiel (`Bible.swift`, `failure`; `PickerViews.swift`, `goToTyped`) |
+| V2 Reihenfolge | am Quelltext bestanden, GitHub offen | siehe Abschnitt 2 |
+| V3 Fremde Kürzel | bestanden | es „Hc 2“ → Apostelgeschichte, nl „Js 40“ → Jesaja; fr „Sg 3“ und „1 M 2“ fragen nach |
+| V4 Lange Namen | bestanden, Rest W1 | alle genannten Beispiele gehen |
+| V5 Entwürfe | bestanden | siehe Abschnitt 3 |
+| V6 Pause | bestanden, Rest W3 | `ReaderView.swift`, `isRead`; gesperrt nur bei `.playing` |
+| V7 Gebet | bestanden | `DiscoverView.swift`, `PrayersPage`: Zurück behält den Text, der „Plus“-Knopf leert ihn |
+
+## 2. V2: Ist die Reihenfolge eindeutig?
+
+- **Ja.** Sortiert wird nach Zeitpunkt, alter Stelle, Anlagedatum (`Models.swift`, `renumberMarks`). Zwei Notizen, die zusammenfallen, haben verschiedene alte Stellen; bei gleichem Zeitpunkt entscheidet also immer die Stelle. Nachgerechnet: 3 Zeitlagen in je 6 Einfüge-Reihenfolgen, je Zeitlage immer dasselbe Ergebnis, kein Text verloren.
+- **Ursache auf GitHub weiter unbekannt.** Der alte Test setzt den Zeitpunkt der „Überschrift“ auf 1970, den anderen auf jetzt. Mit diesen Werten kam auch die alte Sortierung zum richtigen Ergebnis. Die Zeitpunkte müssen dort also schon falsch im Speicher gestanden haben.
+  - Waren sie **gleich** (Vorgabewert statt des gesetzten Werts), ist der Test jetzt grün.
+  - Waren sie **vertauscht**, bleibt er rot. Dann nennt die Fehlermeldung jetzt die gespeicherten Werte.
+- Andere Ursachen: Ungenaues Speichern scheidet aus (Abstand 56 Jahre). Eine Umwandlung der Datenbank gibt es im Test nicht, der Speicher ist neu.
+- **Nutzer:** Die App legt den Eintrag erst an und setzt dann den Zeitpunkt (`NoteEditor.save`, `mark(for:)`), der alte Test macht es umgekehrt. Den Weg der App prüft jetzt `testUpgradeJoinsNotesInFixedOrder`. Schlimmstenfalls stehen zwei alte Texte in anderer Folge, verloren geht nichts.
+- Bleibt der alte Test auf GitHub rot, ist das nach diesem Befund ein Fehler im Aufbau des Tests: Zeitpunkt dort erst nach dem Einfügen setzen, erwartetes Ergebnis nicht ändern.
+
+## 3. V5 und V7: Entwürfe
+
+Zufallsprobe mit dem echten `NoteDraft`-Code, 40.000 Schritte: tippen, sichern, verwerfen, Notiz löschen, Gedanke auf „Tag geschafft“, 7.948-mal App beendet, 3.853-mal fortgesetzt, auch mehrfach hintereinander.
+
+- **Nichts verloren:** Nach jedem Beenden fragte der Start zum richtigen Vers und zeigte genau den letzten Text.
+- **Nichts ungefragt überschrieben:** Die gesicherte Notiz ändert sich nur über „Sichern“; ein Gedanke kommt darunter.
+- **Gelöschtes kommt nicht wieder:** Nach Sichern, Verwerfen und Löschen blieb kein Entwurf übrig.
+- Verdrängt etwas die Nachfrage beim Start, bleibt der Entwurf gespeichert und kommt beim nächsten Start. „Alle Daten löschen“ entfernt ihn (Schlüssel beginnt mit `bibel.`).
+
+## 4. Mängel
+
+Schwer: keine. Mittel: keine. Klein:
+
+| Nr. | Mangel | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| W1 | Nicht verstanden werden „Joh 3 16“ (nur Leerzeichen), „Joh 3,16/17“, „3,16 und 17“, „3,16 bis 18“, „John 3 verse 16“, „Lk 2,1–20 (21)“, „1. Buch Mose 1“, „Johannesevangelium 3“, es „Primer Samuel“, „Tercer Juan“, „1era Corintios“, pl „1 List do Koryntian 13“. Die Meldung ist richtig und nennt ein Beispiel | gelegentlich | Leerzeichen zwischen zwei Zahlen wie Komma lesen; „/“, „und“, „bis“ je Sprache sowie die Namen ergänzen. Test mit dieser Liste |
+| W2 | Verse, die eine Ausgabe nicht enthält: en „Matthew 17:21“ und „Acts 8:37-38“ melden „Passage not found“, obwohl die App dafür „Not included in this translation“ kennt und Apg 8,38 da ist. Schon vorher so | selten | In diesem Fall `verse.missing` zeigen, bei Bereichen zum nächsten vorhandenen Vers. Test mit beiden |
+| W3 | Rest aus V6: Ist das Kapitelende beim Vorlesen schon im Bild und drückt man danach Pause, prüft die App nicht neu (`noteReadIfDone` läuft nur beim Erscheinen des Endes und nach 15 Sekunden). Der Knopf am Ende geht. Der Test prüft nur die Bedingung, nicht den Auslöser | selten | Auch beim Wechsel auf Pause prüfen, aber nur, wenn man danach selbst rollt, sonst zählt halb Gehörtes |
+| W4 | „Tag geschafft“ räumt beim Schließen nicht noch einmal auf, das Notizblatt schon (`onDisappear`). Übernimmt die Tastatur nach „Sichern“ noch eine Wortkorrektur, könnte der Gedanke als Entwurf übrig bleiben; der nächste Start böte ihn doppelt an. Nicht nachgestellt, nur am iPhone zu klären | wohl sehr selten, nur mit Nachfrage | `DayDoneView`: beim Verschwinden `keepThought(nil)` |
+| W5 | Nachfrage beim Start hat kein „Später“: Wer schnell lesen will, muss fortsetzen oder verwerfen. „Verwerfen“ löscht ohne zweite Frage | selten | Dritter Knopf „Später“, Entwurf bleibt |
+| W6 | fr „Sg 3“ (Weisheit) und „1 M 2“ (Makkabäer) bieten Hohelied und Genesis zur Wahl an, ohne zu sagen, dass die Bücher fehlen | selten | Hinweis „nicht enthalten“ |
+
+Weiter offen: K2 (Name, Anschrift, E-Mail auf den Hilfeseiten), wartet auf den Inhaber.
+
+## 5. Tests, Sprachen, Daten
+
+- Tests 105 → 113, keiner entfernt oder abgeschwächt. Einziger geänderter alter Test: `testUpgradeKeepsEverything` nennt im Fehlerfall zusätzlich die Zeitpunkte, die Erwartung ist gleich.
+- 8 Sprachen: `check_strings.py` meldet „Übersetzungen OK“, die drei neuen Texte stehen in allen acht.
+- C617.1 vorhanden (`Resources/PrivacyInfo.xcprivacy:18`). Das Gerät verlässt weiter nichts, auch Entwürfe nicht. Der Kern ist nicht geändert.
+- Verlorene Funktionen: keine. Neu ist eine Rückfrage bei Kürzeln aus anderen Sprachen (de „Jn“, „1Cor“).
+
+## 6. Nicht prüfbar
+
+- **GitHub:** ob V2 dort grün wird.
+- **iPhone:** Nachfrage und Notizblatt nach echtem Beenden, auch durch Wegwischen; Wortkorrektur (W4); echte Stimme, Mitteilungen, Kauf.
+- **Wartet auf Fotos:** Lauf 52183204055 steht noch in der Warteschlange und zeigt den Stand aus Lauf 1. Ohne Foto: Nachfrage beim Start, „nicht verstanden“, Auswahl bei fremdem Kürzel.
+- **Sprachen:** neue Texte und Kürzel in FR, ES, IT, PT, NL, PL hat kein Muttersprachler gelesen.

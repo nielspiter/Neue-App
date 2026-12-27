@@ -258,3 +258,64 @@ Vorschlag Mittagsschlaf, Aufstehzeit fehlt, Mittagsschlaf im Tagebuch, unterer T
 
 ## 5. Nicht prüfbar
 Übersetzung auf dem Mac und Testprotokoll; Aktualisierung einer echten alten Datenbank; Ersatzwecker nach Neustart des iPhones; Mitteilung nach Zeitzonenwechsel am Gerät; Uhrzeit-Auswahl in fremder Zeitzone; Ton über Nacht, Akku nach 30 Minuten; voller Speicher; Kauf.
+
+
+# 28.12., Funktion nach Lauf 2
+
+Frischer Prüfer, nichts gebaut, kein Mac-Lauf gestartet. Geprüft: `9dadd9c94` gegen `c68f98e10`. Alle Änderungen gelesen. Rechenteile unter Linux übersetzt (SwiftData, Ton und Bildschirme nachgebaut oder weggelassen): 23 der 34 Tests aus `FunktionTests` ohne Fehler, dazu eigene Fälle und 4000 zufällige Tagebücher.
+
+| Lauf | Stand |
+|---|---|
+| Mac des Inhabers | 151 Tests ohne Fehler, laut Hauptstrang; Protokoll nicht gesehen. Im Quelltext sind es 151 |
+| GitHub 52186349314 (Fotos), `600585959` | wartet auf einen Mac. App-Code gleich `9dadd9c94`. Kein Lauf mit Bau und Tests zu diesem Stand |
+
+**Urteil: bestanden.** Kein schwerer und kein mittlerer Mangel. M1 bis M6 sind im Kern behoben, K11 bis auf Randfälle. Sieben kleine Mängel, R1 zuerst. Keine Funktion verloren.
+
+## 1. Gemeldete Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 Schläfchen zu jeder Uhrzeit | bestanden | Woche 23 bis 7 Uhr plus je ein Schläfchen um 7:30, 8:30, 13:00, 18:30, 19:45, 20:30 oder 21:00: immer 8 h 00, 23:00 ± 0, sieben Nächte in Schnitt, PDF und Kalender. Wecker 18:30 auf 19:15: Vorschlag 18:30, Vorgabe bleibt 7:00 (AlarmDraft, `suggestedBedtime`, `isForNap`). Schalter bei jedem Schlaf unter vier Stunden (MorningEntryView, `showsKind`) |
+| M2 Schichtarbeit, Hinweis | bestanden | 9:30 bis 13:00 zählt in Schnitt, PDF und Kalender. „Nicht mitgezählt“ mit Weg ins Tagebuch, auch im leeren Verlauf (TrendView, `left`, `leftRow`) |
+| M3 Falsche Zeitzone | bestanden | Zeitpunkte bleiben, nur die Lesart wechselt (`foreignZone`, `use`). Rest R6 |
+| M4 Alte Überschneidungen | bestanden | `hasNewTimes`; Rückfrage vor dem Wechsel nur, wenn etwas eingegeben ist |
+| M5 „Nicht eintragen“ | bestanden | Rückfrage auf beiden Wegen; Notizen zurück, am nächsten Abend verfallen |
+| M6 Notizen, Schlummern | bestanden | nachgerechnet: Schlaf 20:30 bis 21:15, die Notiz steht danach der Nacht zur Verfügung. Rest R3 |
+| K11 Sichern misslingt | bestanden | alle im letzten Bericht genannten Wege melden es (`DiaryStore`, `SaveAlert`); Löschen ganz oder gar nicht. Rest R7 |
+| N2 Lautstärke | entschieden | der ehrliche Satz steht unverändert da |
+
+## 2. Die Schwerpunkte
+
+**Schnitt, PDF, Kalender und Verlauf** benutzen dieselbe Einstufung (`SleepDays.naps`). Zufallsprobe: Eintrag und Liste sagen immer dasselbe, das PDF lässt nichts zusätzlich weg, der Schalter wirkt immer auf den geöffneten Eintrag. Einzige Abweichung ist der Kalender, er zeigt je Tag nur einen Eintrag (R2).
+
+**Reihenfolge und spätere Änderungen.** Die Reihenfolge des Eintragens ist egal (je Fall 20-mal gemischt). Es wird bei jedem Lesen neu gerechnet: Siesta 14:00 bis 16:15 zählt allein, nach dem Nachtragen der Nacht ist sie ein Schläfchen.
+
+**Zwei etwa gleich lange Blöcke, Neugeborenen-Nächte.** Nur der längste zählt, bei Gleichstand der frühere. 23:00 bis 2:30 und 3:30 bis 7:00 ergibt „im Bett 3 h 30“; 22 bis 1, 2 bis 4:30 und 5:30 bis 8 Uhr ergibt 3 h 00. Der Rest steht unter „Nicht mitgezählt“ und lässt sich umstellen: R1.
+
+**`testShiftWorkersChooseTheKindThemselves`.** Die umgekehrte Erwartung ist richtig: 10 bis 13 Uhr als einziger Schlaf ist der Hauptschlaf, so gewollt. Nicht abgeschwächt, der Test prüft jetzt beide Richtungen und zusätzlich den Fall neben einer Nacht. Zwei alte Prüfungen fielen weg (9 bis 15 Uhr und 23 bis 1 Uhr sind eine Nacht); beides gilt weiter, der zweite Fall ähnlich in `testOnlySleepOfTheDayCountsAlsoWhenShort`. Die drei anderen geänderten Tests erwarten dasselbe wie vorher. Kein Test entfernt.
+
+**Alte Datenbank.** `testDiaryFileOfTheOldVersionOpensUnchanged` schreibt eine echte Datei. Der Aufbau darin stimmt Feld für Feld mit `0e94c8a07` überein. Läse die neue Fassung sie nicht, wäre die Liste leer und der Test rot. Seit `c68f98e10` ist kein Feld dazugekommen.
+
+**Wecker.** `AlarmEngine.swift` und `SystemAlarm.swift` sind unverändert. Gesichert wird beim Stellen, Ändern und „Bettzeit merken“ erst, wenn der Wecker schon läuft; misslingt es, läuft er weiter.
+
+Übersetzungen in 8 Sprachen OK, C617.1 vorhanden, Kern, Proxy und Skripte unverändert. Nichts Neues verlässt das Gerät. Erinnerung zwei Tage vor Ende des Gratis-Tests ist drin (PlusScreen:411).
+
+## 3. Mängel, alle klein
+
+| Nr. | Alltag, Ablauf, Ursache | Lösung und Test |
+|---|---|---|
+| R1 | **Unterbrochene Nacht.** Trifft nur, wer nachts „Ich bin wach“ tippt und danach neu beginnt; wer die Nacht laufen lässt, ist nicht betroffen. 22 bis 3 und 4 bis 7:30 Uhr: Der zweite Teil heißt „Schläfchen“ und fehlt im Schnitt. Das PDF für den Arzt sagt nur allgemein „Schläfchen sind nicht enthalten“, nicht wie viele. Bei zwei Blöcken unter vier Stunden macht das Umstellen des einen den anderen ohne Hinweis zum Schläfchen; erst wenn beide umgestellt sind, zählen beide, dann als zwei Nächte zu 3 h 30 | Teile, die zwischen etwa 20 und 9 Uhr liegen und höchstens zwei Stunden auseinander sind, als eine Nacht rechnen, oder mindestens die Zahl der weggelassenen Einträge ins PDF und beim Umstellen den anderen Teil als Nacht behalten. Test: beide Blöcke, einer umgestellt, beide zählen |
+| R2 | Abends 20:30 bis 22:45 eingenickt: Bis die folgende Nacht eingetragen ist, zählt das als Hauptschlaf (Schnitt 5 h 08 statt 8 h 00 bei einer Nacht davor) und verdeckt im Kalender die echte Nacht desselben Tages. Am nächsten Morgen stimmt alles wieder; wird die Nacht nie eingetragen, bleibt es | im Kalender den Tag aus `SleepDays` nehmen statt des Aufstehtags. Test: `byDay` zeigt die Nacht |
+| R3 | Derselbe Schlaf ab zwei Stunden, oder ein kürzerer über Mitternacht: Die Abend-Notiz bleibt an ihm hängen und fehlt der Nacht (Rest von M6, `NightStart.getUp`) | Notizen zurücklegen, sobald der Eintrag zum Schläfchen wird. Test: 20:30 bis 22:45, dann Nacht |
+| R4 | Nacht nicht eingetragen, aber eine Siesta ab zwei Stunden: Sie zählt als Hauptschlaf (zwei Nächte 23 bis 7 Uhr plus 14:00 bis 16:15: im Bett 6 h 05, Beginn 20:00 ± 255 Minuten). Folge der gewollten Regel, sichtbar und umstellbar | hinnehmbar |
+| R5 | Wer regelmäßig weniger als vier Stunden vor dem Klingeln stellt (Gastronomie, 3:10 auf 6:30 Uhr), dessen Weckzeit wird nie zur Vorgabe, ohne Hinweis. Vorher galt das nur tagsüber | nachts zwischen 0 und 5 Uhr die Zeit merken, wenn sie zweimal gleich gestellt wurde. Test |
+| R6 | Der Ort der Zeitzone steht immer in der Form der Systemkennung: „Auf Vienna umstellen“ auch in der deutschen Fassung (MorningEntryView, `city`) | Ortsnamen von iOS in der App-Sprache nehmen. Test: Europe/Vienna ergibt „Wien“ |
+| R7 | Speicher voll und „Nacht abbrechen“: Die Nacht bleibt samt Weckzeit stehen, beim nächsten Öffnen läuft der abgebrochene Wecker wieder (NightFlowView, `cancel`; RootView, `continueOpenNight`). Extrem selten; der Text spricht vom Sichern, nicht vom Abbrechen | vor dem Löschen die Weckzeit aus der Nacht nehmen |
+
+Ohne Test sind weiter die Rückfragen aus M4 und M5 und die Anzeige der Meldung bei vollem Speicher; am Quelltext schlüssig. Vor dem Einreichen offen: Name, Anschrift und E-Mail auf Hilfe- und Datenschutzseite.
+
+## 4. Wartet auf Fotos
+Verlauf mit „Nicht mitgezählt“, Tagebuch bei Schichtarbeit, Meldung bei Überschneidung, Vorschlag Schläfchen, Schläfchen im Tagebuch, Aufstehzeit fehlt. Ohne bestelltes Foto: die beiden Rückfragen, Zeitzonen-Zeile, Meldung bei vollem Speicher.
+
+## 5. Nicht prüfbar
+Testprotokoll vom Mac; echte ältere App auf dem iPhone aktualisieren; Wecker über Nacht, nach Neustart, mit Kopfhörern; Mitteilung nach Zeitzonenwechsel am Gerät; voller Speicher; Kauf.

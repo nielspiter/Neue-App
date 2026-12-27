@@ -443,3 +443,62 @@ Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/So
 ## 5. Nicht prüfbar
 
 O1 als Bedienung am Gerät, Rückkehr in die App, Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, N1 am Gerät, das Protokoll des Mac-Laufs.
+
+
+# 28.12., Funktion nach P1 und P2
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten.
+
+| Was | Beleg |
+|---|---|
+| Geprüfter Stand | `81b695bc3` (`claude/jagdkarte-leitbild`), verglichen mit `642ec01d0` (21 Dateien, ein Commit) |
+| Prüflauf | **Keiner auf GitHub.** 153 Tests ohne Fehler auf dem Mac sind eine Angabe des Hauptstrangs, das Protokoll lag nicht vor |
+| Tests | 147 → 153, sechs neue. Zwei alte Zeilen in `testOldHandWindIsOffered` rufen den Angebotstext jetzt mit der Zeit des Abschusses auf, die Erwartung ist dieselbe. Nichts abgeschwächt oder entfernt |
+| Eigene Rechnung | Windregeln, Formular-Wind und Texte unter Linux übersetzt: 37 Tests der App laufen durch. Dazu 30.000 zufällige Fälle (Apple und Hand, mit und ohne Vorhersage, Neustart, Aufräumen, beide Umstellungsnächte): 0 Abweichungen. Acht absichtlich eingebaute Fehler: Die Tests schlagen jedes Mal an |
+| Nur gelesen | `Forms.swift` und die übrigen Ansichten |
+
+Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/Sources/Views/`.
+
+**Urteil: Funktion bestanden.** P1 und P2 sind behoben. Kein schwerer und kein mittlerer Mangel, drei kleine. Endgültig erst mit grünem Prüflauf auf GitHub.
+
+## 1. P1, P2 und die Stundenregel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Wind von heute zu früherem Tag | bestanden | Gestern und 3. Oktober: „ohne Windangabe“, kein Angebot, neu und beim Bearbeiten, Apple und Hand (WindStore `fitting`, `offer`). `testWindOfTodayIsNotOfferedForEarlierDays` |
+| P2 über Mitternacht | bestanden | Handwind 22:00, Abschuss 0:20: steht mit „Stand 20. Dez., 22:00“ da; ab 3 Stunden als Angebot mit Tag, ab 6 Stunden nichts. `testNightWindSurvivesMidnightForTheEntry` |
+| Höchstens 6 Stunden, bis 3 von selbst | bestanden | beide Richtungen, beide Quellen; Zufallsrechnung ohne Verstoß. `testOfferLimitIsTheSameBothWays` |
+| Zeitumstellung | bestanden | es zählen echte Stunden. `testEntryWindAcrossDaylightSaving` |
+| Neustart | bestanden | Der letzte Wert liegt mit Uhrzeit auf dem Gerät, höchstens 24 Stunden (WindStore `latestKey`, `revalidate`) |
+| Nachtragen | bestanden | Abschuss 17:10, Eintrag am nächsten Morgen: Angebot des Windes von 16:40, nichts von selbst |
+| Bearbeiten | bestanden bis auf Q1 | gespeicherter Wind bleibt, nichts kommt von selbst hinein |
+| Datum im Formular geändert | bestanden | Übernommener Wind fällt über 6 Stunden weg, selbst gewählter bleibt (Forms:565, EntryWind `moved`; Anschluss nur gelesen). `testTakenOfferLeavesWithTheDate` |
+| Gemerkter Wind nie „jetzt“ | bestanden | `latest` ist privat und wird nur in `fitting` und `offer` gelesen. Karte, Sitzseite, „Ansitz“, Windwahl und Bezahlseite fragen weiter `current` oder `choice` |
+| Vergessen | bestanden | Apple aus, Revier weg, alles gelöscht, Richtung abgewählt. `testLatestWindIsForgotten` |
+
+## 2. Kleine Mängel
+
+Alle drei gab es im Kern schon vor diesem Lauf. Sie halten nichts auf.
+
+| Nr. | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| Q1 | Abschuss von 16:30 ohne Wind um 17:00 bearbeiten: kein Angebot, obwohl Wind von 16:40 da ist. Um 20:00 erscheint es. `offer` schweigt, sobald ein neuer Eintrag den Wind von selbst bekäme, beim Bearbeiten kommt er aber nie von selbst (WindStore `offer`, Forms:582). Selten, von Hand wählbar | Beim Bearbeiten jeden passenden Wind anbieten | Bearbeiten, Wind 16:40, Abschuss 16:30, jetzt 17:00: Angebot |
+| Q2 | Es wird nur der letzte Wert gemerkt. Handwind SW um 22:00, Abschuss 22:10, Apple lädt um 0:10 N, Eintrag um 0:20: Es steht N „Stand 21. Dez., 0:10“ da, nicht der Handwind. Ebenso, wenn man den Wind zwischen Schuss und Eintrag neu stellt. Klein, weil der Stand dabeisteht und die Stundenregel eingehalten ist | Die Werte der letzten 24 Stunden merken und den nächstgelegenen nehmen | genau dieser Ablauf: SW von 22:00 |
+| Q3 | Eine angebotene Vorhersage-Stunde heißt „Wind … von 17:00 übernehmen?“ und danach „Stand 17:00“, ohne das Wort Vorhersage (WindStore `offer`, EntryWind `source`) | Vorhersage auch im Angebot benennen | Angebot aus Stundenwert: Text und Stand nennen „Vorhersage“ |
+
+## 3. Weiteres
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Verlorene Funktionen | keine | Angebote über 6 Stunden entfallen mit Absicht |
+| Sprachen | bestanden | 488 Texte je Sprache, neuer Text in allen acht gelesen; `scripts/check_strings.py`: „Übersetzungen OK“ |
+| Datenschutz | bestanden | CA92.1 und C617.1 vorhanden; der gemerkte Wind bleibt auf dem Gerät, `APP.md` nennt ihn |
+
+## 4. Wartet auf Fotos
+
+- 48-abschuss-wind-angebot, 43 und 45 bis 47.
+- Kein Bild bestellt: Angebot und Zeile unter dem Ort mit Tag („vom 20. Dez., 22:00“), auf schmalen iPhones, in langen Sprachen und größter Schrift.
+
+## 5. Nicht prüfbar
+
+Bedienung des Formulars am Gerät, Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, N1 am Gerät, das Protokoll des Mac-Laufs.
