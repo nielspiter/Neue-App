@@ -203,3 +203,21 @@ T7 Eigener Eintrag „Alkohol“ | „alkoholfreies Bier“ → mindestens „m�
 T8 en: Stilton, Wensleydale, Red Leicester, Double Gloucester, Edam (Milch); lager, ale, stout, pretzel, Laugengebäck (Gluten); basa, kipper (Fisch), SO2 (Sulfite), winkles (Weichtiere), benne seeds (Sesam).
 R1-Rest siehe T2. K3-Rest2 Hauptschritt „Wähle im Profil deine Allergene …“ bei anderer Person (Models.swift:505, CheckReport.swift:163) → mit Namen.
 R9-Rest Uva|uvetta.
+
+# Spurenfrei Design-Nachprüfung Lauf 8 (frischer Prüfer, Bilder ca4c85c53 aus Stand 38a27058a)
+Noten vorher (Lauf 6): 7,5 · 6,5 · 8 · 8 · 6,5 → nachher: leicht/modern 7,5 · menschlich 6,5 · eigenständig 7,5 · Klarheit 7,5 · Handwerk 7. Sicherheitsgrundsatz eingehalten. Stillstand (Mittel L5 7,2 · L6 7,3 · L8 7,2) → zweite Entwurfsrunde (drei neue Entwürfe, Blindwahl).
+F1 Legende widerspricht dem Text (Muster grau, Text rot/gelb; drei Zeilen, 70 px) → eine Zeile mit farbigen Mustern oder hinter „i“.
+F2 Trefferzusammenfassung unter dem sichtbaren Bereich (ab y≈705, abgeschnitten); Mia-Spur RGB 196,189,173 ≈1,9:1 → Chips-Zeile unter dem Urteil, dann Zutatenliste.
+F3 Geistertext zwischen Beleg und Fertig-Knopf (3-ergebnis-zutaten y 775–795) → Abstand ≥ Knopfhöhe + 16 oder deckender Fuß.
+F4 Start überladen: 4 Zeilen unter Foto-Knopf, „Letzter Beleg“ von Leiste abgeschnitten, Zeilen ungleich hoch → eine Haupt- + ≤ 2 Nebenaktionen, Notfall-Karte nur im Tab.
+F5 Produkte: möglich/Spuren gleiches Rot wie enthalten, Miniaturen unlesbar, Abzeichen 16 px → Abstufung rot/gelb/grau wie im Bericht.
+F6 Karte dunkel RGB 237 mit Leuchtrand, Textschatten verschwimmen, Warnkasten mit eigenem Schatten → reinweiß, 1-px-Rand, flacher Warnkasten (auch hell).
+F7 Karte Vollbild: Fußtext von Sprachleiste halb verdeckt, „Español“ ohne Ausblendkante → Abstand ≥ 12, Leiste mit Grund und Verlauf.
+F8 Bezahlseite größte Schrift: kein Tarif sichtbar (Kern).
+F9 Bezahlseite: Rechtszeile doppelt (y 490, 645), „Günstiger“ ohne Zahl, Links gestapelt (Kern; App-Untertitel prüfen).
+F10 Profil: Einrückungen x 33/62/74, Titel-Grundlinie y≈145 statt 100, Rand 16 statt 21 (Kern CoreSettingsView; App-Teil prüfen).
+F11 Fragebogen Allergene: 5 von 14 sichtbar, kein Verlauf, inaktiver Knopf ohne Kontrast, Symbole uneinheitlich, Kästchen 18 px (Kern-Fragebogen; Symbole App).
+F12 Fragebogen Stärke: Tacho-Symbole kaum unterscheidbar, 180 px leer, Preistext im Fragebogen (Kern; Symbole App → 1/2/3 Balken).
+F13 Stelle im Foto: Rahmen schneidet Nachbarzeilen, Blatt unten abgeschnitten, kein Zoom → 4 px Innenabstand, Rest abdunkeln, Zoom.
+F14 Schließen-X auf grauer 40-px-Fläche (Zustimmung, Bezahlseite; Kern) vs Glas-Kreisknöpfe.
+F15 Dunkel: Petrol → Hellcyan mit dunkler Schrift (Fertig, Chips), Tab-Auswahl grau → gedämpftes Petrol ~#28828C… (40,130,150) mit Weiß, Tab in Akzent.
