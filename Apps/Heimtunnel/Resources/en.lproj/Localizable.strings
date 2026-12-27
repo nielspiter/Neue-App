@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Are you at home? Setting up Homevia takes about 3 minutes.";
 "setup.ios.then" = "Homevia then connects to your home once right away.";
 "setup.done.end" = "You can disconnect the tunnel at any time under “On the go”.";
+"setup.done.saved" = "You’ll find it under “Homes”. Your current tunnel stays as it is.";
+"setup.done.paused" = "Auto-protect is paused, so Homevia won’t connect by itself now.";
+"setup.done.nonet" = "There’s no network right now. Try again once you’re online.";
+"setup.done.brake" = "The kill switch blocks the internet until the tunnel is up.";
+"setup.done.ended" = "The connection worked. The tunnel is now disconnected again.";

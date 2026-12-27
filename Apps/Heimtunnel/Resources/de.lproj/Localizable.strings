@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Bist du zu Hause? Homevia ist in etwa 3 Minuten eingerichtet.";
 "setup.ios.then" = "Danach verbindet sich Homevia gleich einmal mit deinem Zuhause.";
 "setup.done.end" = "Trennen kannst du den Tunnel jederzeit unter „Unterwegs“.";
+"setup.done.saved" = "Du findest es unter „Zuhause“. Der bisherige Tunnel bleibt, wie er ist.";
+"setup.done.paused" = "Der Auto-Schutz ist pausiert. Darum verbindet sich Homevia jetzt nicht von selbst.";
+"setup.done.nonet" = "Gerade ist kein Netz da. Probier es noch einmal, sobald du online bist.";
+"setup.done.brake" = "Die Notbremse hält das Internet an, bis der Tunnel steht.";
+"setup.done.ended" = "Die Verbindung hat geklappt. Der Tunnel ist jetzt wieder getrennt.";

@@ -36,8 +36,8 @@ struct EinrichtenAnsicht: View {
     @State private var klartext = Klartext<Feld>()
     /// Neu angelegt und von iOS angenommen: Name und wie die erste Verbindung ausgeht.
     @State private var fertigName = ""
-    /// Beim Einrichten lief schon ein Tunnel: Den lässt Homevia in Ruhe und behauptet über das neue Zuhause nichts.
-    @State private var liefSchon = false
+    /// Wie das Anlegen ausging: Lief schon ein Tunnel, lässt Homevia ihn in Ruhe und behauptet über das neue Zuhause nichts.
+    @State private var angelegt = TunnelBedienung.Angelegt.probiert
     // WireGuard
     @State private var sucherOffen = false
     @State private var dateiOffen = false
@@ -61,7 +61,7 @@ struct EinrichtenAnsicht: View {
                 }
             }
             if seite == .fertig {
-                FertigSeite(name: fertigName, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, liefSchon: liefSchon) { schliessen() }
+                FertigSeite(name: fertigName, schritte: eingabe.art == .fritzIPSec || wgKonfig == nil ? 4 : 2, angelegt: angelegt) { schliessen() }
             } else if !hinweisGesehen && bearbeiten == nil {
                 VPNDatenHinweisSeite { hinweisGesehen = true }
             } else {
@@ -475,7 +475,7 @@ struct EinrichtenAnsicht: View {
                 fehlerText(fuer: [.nameFehlt])
             }
             .id(Self.kennung(.name))
-            if bearbeiten == nil, !tippt { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
+            if bearbeiten == nil, !tippt, !tunnelLaeuft { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
         }
         .padding(.top, 14)
     }
@@ -483,7 +483,7 @@ struct EinrichtenAnsicht: View {
     /// Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
     private func iosHinweis(_ rolle: HTRolle, _ farbe: Color) -> some View {
         // Was danach von selbst geschieht, steht vor dem Tipp da. Läuft schon ein Tunnel, probiert Homevia nichts aus.
-        Text((T("setup.ios.next") + (tunnelLaeuft ? "" : " " + T("setup.ios.then"))).mitFett)
+        Text((T("setup.ios.next") + (pausiert ? "" : " " + T("setup.ios.then"))).mitFett)
             .ht(rolle, farbe)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -556,7 +556,7 @@ struct EinrichtenAnsicht: View {
                 namensFeld($wgName, .wgName, beispiel: T("wg.name.default"))
             }
             .id(Self.kennung(.wgName))
-            if bearbeiten == nil, !tippt {
+            if bearbeiten == nil, !tippt, !tunnelLaeuft {
                 iosHinweis(kleiner ? .zusatz : .satz, kleiner ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
                     .padding(.top, kleiner ? 7 : 14)
             }
@@ -619,10 +619,12 @@ struct EinrichtenAnsicht: View {
 
     @ViewBuilder private var fuss: some View {
         if seite == .frage {
-            if bearbeiten == nil {
+            if HeimErinnerung.wirdAngeboten(vorhanden: daten.zuhause.count, bearbeitet: bearbeiten != nil) {
                 HeimErinnerungKnopf()
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.bottom, platz.klein ? 8 : 20)
+            } else {
+                Color.clear.frame(height: 1)
             }
         } else {
             VStack(spacing: 0) {
@@ -666,7 +668,8 @@ struct EinrichtenAnsicht: View {
         let name = wgName
         Task {
             if let home = bearbeiten {
-                await aenderungSichern { try daten.aendernWireGuard(home.id, name: name, konfig: konfig) }
+                let neu = daten.wireGuardKonfig(home)?.wgQuickText != konfig.wgQuickText
+                await aenderungSichern(zugangNeu: neu) { try daten.aendernWireGuard(home.id, name: name, konfig: konfig) }
             } else {
                 await wireGuardFertig(konfig, name: name)
             }
@@ -691,19 +694,29 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Hat iOS das neue Zuhause angenommen, probiert Homevia es gleich aus: Ein Tippfehler im Zugang zeigt sich jetzt und nicht erst im Café. Hat
-    /// jemand „Nicht erlauben“ getippt, gibt es nichts zu zeigen, das Blatt schließt wie bisher. Läuft schon ein Tunnel, bleibt er, wie er ist.
-    private func abschliessen(_ home: HomeTunnel, angenommen: Bool, lief: Bool) async {
-        HeimErinnerung.loeschen()
-        guard angenommen else { return await fertigGebaut() }
-        liefSchon = lief
-        fertigName = home.name
-        wechseln(.fertig)
-        // Eigener Vorgang: Er läuft weiter, wenn jemand gleich auf „Fertig“ tippt.
-        if !lief { Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) } }
+    /// Anlegen, an iOS geben, ausprobieren (`TunnelBedienung.neuesZuhause`). Hat jemand „Nicht erlauben“ getippt, gibt es nichts zu zeigen, das
+    /// Blatt schließt wie bisher.
+    private func neuAnlegen(_ anlegen: () throws -> HomeTunnel) async {
+        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
+        speichert = true
+        defer { speichert = false }
+        do {
+            let neu = try await TunnelBedienung.neuesZuhause(daten: daten, tunnel: tunnel, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil,
+                                                             anlegen: anlegen)
+            HeimErinnerung.loeschen()
+            guard neu.art != .abgelehnt else { return await fertigGebaut() }
+            angelegt = neu.art
+            fertigName = neu.home.name
+            wechseln(.fertig)
+        } catch {
+            speicherFehler = T("setup.error.keychain")
+        }
     }
 
-    private var tunnelLaeuft: Bool { tunnel.zustand != .aus && tunnel.zustand != .nichtEingerichtet }
+    private var tunnelLaeuft: Bool { tunnel.zustand == .verbunden || tunnel.zustand == .verbindet }
+
+    /// Dann verbindet Homevia nach dem Einrichten nicht von selbst.
+    private var pausiert: Bool { plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert }
 
     /// Die Röhre erreicht das Haus, dann schließt das Blatt.
     private func fertigGebaut() async {
@@ -760,8 +773,9 @@ struct EinrichtenAnsicht: View {
             wgKonfig = try? WireGuardKonfig.lesen(text).get()
             wgName = name
             seite = .gelesen
-        case "fertig":
+        case "fertig", "gespeichert":
             fertigName = name
+            if schritt == "gespeichert" { angelegt = .gespeichert }
             seite = .fertig
         default: break
         }
@@ -778,12 +792,12 @@ struct EinrichtenAnsicht: View {
     // MARK: Sichern
 
     /// Ändern und, wenn iOS dieses Zuhause schon kennt, die VPN-Einstellungen gleich mit erneuern.
-    private func aenderungSichern(_ aendern: () throws -> HomeTunnel?) async {
+    private func aenderungSichern(zugangNeu: Bool, _ aendern: () throws -> HomeTunnel?) async {
         speichert = true
         defer { speichert = false }
         do {
             guard let home = try aendern() else { return }
-            await TunnelBedienung.aenderungSchreiben(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
+            await TunnelBedienung.geaendert(home, zugangNeu: zugangNeu, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
             schliessen()
         } catch {
             speicherFehler = T("setup.error.keychain")
@@ -792,35 +806,16 @@ struct EinrichtenAnsicht: View {
 
     private func fertig() async {
         if let home = bearbeiten {
-            await aenderungSichern { try daten.aendern(home.id, eingabe) }
+            let neu = eingabe.andererZugang(als: daten.eingabe(fuer: home))
+            await aenderungSichern(zugangNeu: neu) { try daten.aendern(home.id, eingabe) }
             return
         }
-        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
-        speichert = true
-        defer { speichert = false }
-        do {
-            let lief = tunnelLaeuft, home = try daten.anlegen(eingabe)
-            // iOS fragt jetzt „VPN-Konfiguration hinzufügen?“. Lehnt der Nutzer ab, bleibt das Zuhause gespeichert;
-            // „Nach Hause tunneln“ fragt beim nächsten Mal erneut.
-            let angenommen = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            await abschliessen(home, angenommen: angenommen, lief: lief)
-        } catch {
-            speicherFehler = T("setup.error.keychain")
-        }
+        await neuAnlegen { try daten.anlegen(eingabe) }
     }
 
     /// WireGuard: Zuhause aus den geprüften Einstellungen anlegen, dann wie bei IPSec an iOS übergeben (Abfrage „VPN hinzufügen?“).
     private func wireGuardFertig(_ konfig: WireGuardKonfig, name: String) async {
-        guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
-        speichert = true
-        defer { speichert = false }
-        do {
-            let lief = tunnelLaeuft, home = try daten.anlegenWireGuard(name: name, konfig: konfig)
-            let angenommen = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            await abschliessen(home, angenommen: angenommen, lief: lief)
-        } catch {
-            speicherFehler = T("setup.error.keychain")
-        }
+        await neuAnlegen { try daten.anlegenWireGuard(name: name, konfig: konfig) }
     }
 }
 

@@ -63,10 +63,15 @@ final class AppDaten: ObservableObject {
         if e.art == .fritzIPSec {
             home.geheimnisRef = try keychain.speichern(e.geheimnis, konto: home.geheimnisKonto)
         }
+        aufnehmen(home)
+        return home
+    }
+
+    /// Ein neues Zuhause ist zuerst auch das gewählte.
+    func aufnehmen(_ home: HomeTunnel) {
         zuhause.append(home)
         aktiveID = home.id
         sichern()
-        return home
     }
 
     /// Legt ein WireGuard-Zuhause an: die geprüfte Konfiguration (mit privatem Schlüssel) kommt in den Schlüsselbund,
@@ -74,9 +79,7 @@ final class AppDaten: ObservableObject {
     func anlegenWireGuard(name: String, konfig: WireGuardKonfig) throws -> HomeTunnel {
         var home = HomeTunnel.wireGuard(name: name, ersatzName: T("wg.name.default"), konfig: konfig)
         home.passwortRef = try keychain.speichern(konfig.wgQuickText, konto: WireGuardVerwaltung.konto(fuer: home.id))
-        zuhause.append(home)
-        aktiveID = home.id
-        sichern()
+        aufnehmen(home)
         return home
     }
 

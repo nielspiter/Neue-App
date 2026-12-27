@@ -11,9 +11,32 @@ protocol VPNKonfiguration: AnyObject {
     var protocolConfiguration: NEVPNProtocol? { get set }
     var localizedDescription: String? { get set }
     var connection: NEVPNConnection { get }
+    /// Was iOS über den Tunnel dieser Konfiguration meldet, und seit wann er steht.
+    var iosZustand: NEVPNStatus { get }
+    var iosSeit: Date? { get }
+    func starten() throws
+    func beenden()
     func vonIOSLaden() async throws
     func anIOSGeben() async throws
     func ausIOSEntfernen() async throws
+}
+
+extension VPNKonfiguration {
+    var iosZustand: NEVPNStatus { connection.status }
+    var iosSeit: Date? { connection.connectedDate }
+
+    /// Baut der Tunnel gerade auf oder steht er?
+    var laeuft: Bool { [.connected, .connecting, .reasserting].contains(iosZustand) }
+
+    func starten() throws {
+        if self is NETunnelProviderManager {
+            try connection.startVPNTunnel(options: ["vonHand": NSNumber(value: true)])
+        } else {
+            try connection.startVPNTunnel()
+        }
+    }
+
+    func beenden() { connection.stopVPNTunnel() }
 }
 
 /// Rückruf-Fassungen von Apple, in async verpackt.

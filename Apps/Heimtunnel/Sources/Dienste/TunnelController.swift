@@ -37,6 +37,8 @@ final class TunnelController: ObservableObject {
     @Published var fehlerKey: String?
     /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
     @Published private(set) var eingerichteteID: UUID?
+    /// Zu welchem Zuhause der laufende Tunnel führt. Das ist nicht immer das eingerichtete: Es zählt, was galt, als er begann. nil: keiner da.
+    @Published private(set) var laufendeID: UUID?
     /// iOS hat die Regeln des Auto-Schutzes wirklich eingeschaltet. Nur dann darf die App „Auto-Schutz an“ sagen.
     @Published private(set) var regelnAktiv = false
     /// Auto-Schutz nach Trennen von Hand pausiert (bis zum nächsten „Nach Hause tunneln“).
@@ -71,6 +73,8 @@ final class TunnelController: ObservableObject {
     private var vergeblich: RegelStand?
     /// Ein von iOS neu begonnener Versuch wird erst gezeigt, wenn er länger als eine Sekunde läuft.
     private var wartetAufVersuch = false
+    /// Der laufende Tunnel wird beendet: Was danach beginnt, führt zum eingerichteten Zuhause.
+    private var zielAblegen = false
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
@@ -92,6 +96,7 @@ final class TunnelController: ObservableObject {
         if ["unterbrochen", "still", "keinnetz", "notbremse"].contains(demoZustand) { zustand = .verbindet; unterbrochen = true }
         if ["notbremse", "hotel", "wireguard", "autoaus", "pause"].contains(demoZustand) { notbremseAktiv = true }
         if demoZustand == "pause" { autoPausiert = true }
+        if demoZustand == "kennwort" { fehlerKey = "error.auth" }
         if ["fehler", "anmeldeseite", "wartet", "hotel", "mobilfunk"].contains(demoZustand) { fehlerKey = "error.server.noanswer" }
         if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Hawelka", jetzt: Date(), notbremse: true) }
         if demoZustand == "wireguard" { bescheidAn = true }
@@ -135,7 +140,10 @@ final class TunnelController: ObservableObject {
         try await ladenRoh()
         geladen = true
         veraltet = false
+        let vorher = eingerichteteID
         eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
+        // In den iOS-Einstellungen wurde ein anderes Zuhause gewählt.
+        if vorher != nil, vorher != eingerichteteID { zielAblegen = true }
         // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
         pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
         // iOS kennt noch eine Ausnahme, die App nicht mehr: als abgelaufen merken, dann räumt die nächste Prüfung sie weg.
@@ -223,11 +231,29 @@ final class TunnelController: ObservableObject {
         }
     }
 
+    enum Uebernahme: Equatable, Sendable {
+        case angenommen(pausiert: Bool), abgelehnt
+        /// Ein Tunnel läuft: iOS bekam nichts.
+        case belegt
+    }
+
+    /// Ein anderes Zuhause an iOS geben, aber nur, wenn kein Tunnel läuft: iOS hat für alle nur einen Platz, und den braucht der laufende.
+    /// Das entscheidet sich erst, wenn der Vorgang an der Reihe ist. Eine Pause bleibt eine Pause.
+    func uebernehmenWennFrei(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Uebernahme {
+        await nacheinander { () -> Uebernahme in
+            try? await self.auffrischen()
+            guard !self.manager.laeuft, self.zustand != .verbunden, self.zustand != .verbindet else { return Uebernahme.belegt }
+            let pausiert = self.autoPausiert && autoSchutz?.aktiv == true
+            let angenommen = await self.uebernehmenJetzt(home, autoSchutz: autoSchutz, pausiert: pausiert)
+            return angenommen ? Uebernahme.angenommen(pausiert: pausiert) : Uebernahme.abgelehnt
+        }
+    }
+
     private func uebernehmenJetzt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool {
         fehlerKey = nil
         schreibt = true
         defer { schreibt = false }
-        let bremseVorher = notbremseAktiv
+        let bremseVorher = notbremseAktiv, vorigeID = eingerichteteID, voriger = manager
         do {
             if home.art == .wireGuard {
                 // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
@@ -250,6 +276,8 @@ final class TunnelController: ObservableObject {
             geladen = true
             veraltet = false
             eingerichteteID = home.id
+            // Ein Tunnel zum vorigen Zuhause endet hier: Sonst liefe er weiter, während bei iOS schon das neue steht.
+            if vorigeID != nil, vorigeID != home.id { await aufgeben(voriger) }
             anmeldungSetzen(nil)
             pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
@@ -304,6 +332,10 @@ final class TunnelController: ObservableObject {
     private func entfernenJetzt() async {
         do {
             try await ladenRoh()
+            if manager.laeuft {
+                zielAblegen = true
+                manager.beenden()
+            }
             try await manager.ausIOSEntfernen()
             eingerichteteID = nil
             anmeldungSetzen(nil)
@@ -332,9 +364,30 @@ final class TunnelController: ObservableObject {
 
     // MARK: Verbinden und Trennen
 
-    func verbinden(autoSchutz: AutoSchutzEinstellungen?) async { await nacheinander { await self.verbindenJetzt(autoSchutz) } }
+    /// `pauseBleibt`: Der Tunnel beginnt neu, ohne eine Pause des Auto-Schutzes zu beenden.
+    func verbinden(autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool = false) async {
+        await nacheinander { await self.verbindenJetzt(autoSchutz, pauseBleibt: pauseBleibt) }
+    }
 
-    private func verbindenJetzt(_ autoSchutz: AutoSchutzEinstellungen?) async {
+    /// Beendet den Tunnel und wartet, bis er weg ist (höchstens 3 Sekunden). Mit Auto-Schutz beginnt iOS danach von selbst den nächsten.
+    private func aufgeben(_ v: any VPNKonfiguration) async {
+        guard v.laeuft || v.iosZustand == .disconnecting else { return }
+        zielAblegen = true
+        v.beenden()
+        var trennte = false
+        for _ in 0..<30 {
+            let z = v.iosZustand
+            if z == .disconnected || z == .invalid || (trennte && z != .disconnecting) { break }
+            if z == .disconnecting { trennte = true }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        statusUebernehmen()
+    }
+
+    /// Beendet den laufenden Tunnel, ohne den Auto-Schutz anzuhalten.
+    func laufendenBeenden() async { await nacheinander { await self.aufgeben(self.manager) } }
+
+    private func verbindenJetzt(_ autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool) async {
         fehlerKey = nil
         // Ein Tipp beendet die Pause für die Anmeldung.
         if Versuchspause.laden()?.anmeldung == true { Versuchspause.loeschen() }
@@ -347,21 +400,22 @@ final class TunnelController: ObservableObject {
                 try await ladenRoh()
             }
             // Auto-Schutz nach einer Pause von Hand wieder einschalten.
-            let sollAuto = autoSchutz.map { !AutoSchutzRegeln.beschreibung($0).isEmpty } ?? false
+            let bleibtPause = pauseBleibt && autoPausiert
+            let sollAuto = !bleibtPause && (autoSchutz.map { !AutoSchutzRegeln.beschreibung($0).isEmpty } ?? false)
             if manager.isOnDemandEnabled != sollAuto {
                 manager.onDemandRules = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
                 autoSetzen(sollAuto)
                 try await speichernRoh()
                 try await ladenRoh()
             }
-            autoPausiert = false
-            regelnLesen()
-            pauseSetzen(nil)
-            if manager is NETunnelProviderManager {
-                try manager.connection.startVPNTunnel(options: ["vonHand": NSNumber(value: true)])
-            } else {
-                try manager.connection.startVPNTunnel()
+            if !bleibtPause {
+                autoPausiert = false
+                pauseSetzen(nil)
             }
+            regelnLesen()
+            // Steht noch ein Tunnel zu einem anderen Zuhause, täte ein Start nichts.
+            if manager.laeuft, laufendeID != nil, laufendeID != eingerichteteID { await aufgeben(manager) }
+            try manager.starten()
         } catch {
             await nachFehler(error)
         }
@@ -385,17 +439,14 @@ final class TunnelController: ObservableObject {
                 await nachFehler(error)
             }
         }
-        manager.connection.stopVPNTunnel()
+        manager.beenden()
     }
 
     /// „Jetzt neu verbinden“, während der Tunnel hängt: beenden und gleich von vorn beginnen. Der Auto-Schutz bleibt dabei an.
-    func neuVerbinden(autoSchutz: AutoSchutzEinstellungen?) async {
+    func neuVerbinden(autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool = false) async {
         fehlerKey = nil
-        manager.connection.stopVPNTunnel()
-        for _ in 0..<30 where ![.disconnected, .invalid].contains(manager.connection.status) {
-            try? await Task.sleep(nanoseconds: 100_000_000)
-        }
-        await verbinden(autoSchutz: autoSchutz)
+        await laufendenBeenden()
+        await verbinden(autoSchutz: autoSchutz, pauseBleibt: pauseBleibt)
     }
 
     // MARK: Pause mit Zeitwahl
@@ -556,7 +607,7 @@ final class TunnelController: ObservableObject {
             regelnLesen()
             bremseMerken(vorher: bremseVorher)
             // Ein begonnener Versuch hinge sonst noch bis zu 15 Sekunden vor der Seite.
-            if ![.disconnected, .invalid].contains(manager.connection.status) { manager.connection.stopVPNTunnel() }
+            if ![.disconnected, .invalid].contains(manager.iosZustand) { manager.beenden() }
             await anmeldungErinnern(a)
         } catch {
             anmeldungSetzen(nil)
@@ -706,7 +757,7 @@ final class TunnelController: ObservableObject {
 
     private func statusUebernehmen(abgewartet: Bool = false) {
         guard !demoVerbunden, !beispiel else { return }
-        let neu = TunnelZustand(manager.connection.status)
+        let neu = TunnelZustand(manager.iosZustand)
         // Der Merkzettel liegt im Schlüsselbund: nur nachsehen, wo er zählt.
         let anmeldePause = neu == .verbindet && zustand == .aus && Versuchspause.anmeldungLaeuft(Versuchspause.laden(), jetzt: Date())
         if !abgewartet, Self.erstAbwarten(neu, vorher: zustand, fehlerKey: fehlerKey, anmeldung: anmeldePause) {
@@ -719,22 +770,36 @@ final class TunnelController: ObservableObject {
             }
             return
         }
-        unterbrochen = manager.connection.status == .reasserting
-        zustandSetzen(TunnelZustand(manager.connection.status), seit: manager.connection.connectedDate)
+        unterbrochen = manager.iosZustand == .reasserting
+        zustandSetzen(TunnelZustand(manager.iosZustand), seit: manager.iosSeit)
     }
 
     /// Neuer Zustand von iOS (Tests rufen dies direkt).
     func zustandSetzen(_ neu: TunnelZustand, seit iosSeit: Date? = nil) {
         let vorher = zustand
         zustand = neu
+        // Aufbau und Abriss gehören zum selben Tunnel, auch wenn bei iOS inzwischen etwas anderes steht.
+        let derselbe = (vorher == .verbunden || vorher == .verbindet) && !zielAblegen
+        if neu == .verbindet {
+            if !derselbe || laufendeID == nil { laufendeID = (unterbrochen ? uhr.offen?.zuhauseID : nil) ?? eingerichteteID }
+            zielAblegen = false
+        } else if neu == .aus || neu == .nichtEingerichtet {
+            laufendeID = nil
+            zielAblegen = false
+        }
         if neu == .verbunden {
             // Der Tunnel steht: Was vorher nicht ging, gilt nicht mehr, auch nicht die Mitteilung darüber.
             fehlerKey = nil
             Ausfallmeldung.vergessen()
             let seit = iosSeit ?? verbundenSeit ?? Date()
             verbundenSeit = seit
-            let meldung = uhr.verbunden(seit: seit, zuhauseID: eingerichteteID)
+            let ziel = derselbe && vorher == .verbindet ? laufendeID ?? eingerichteteID : eingerichteteID
+            let meldung = uhr.verbunden(seit: seit, zuhauseID: ziel)
+            uhr.zuhauseErgaenzen(eingerichteteID)
             uhr.sichern()
+            // Die Uhr überlebt auch einen Neustart der App: Steht dieser Tunnel schon länger, weiß sie, wohin er führt.
+            laufendeID = uhr.offen?.zuhauseID
+            if meldung.neu { zielAblegen = false }
             if let vorige = meldung.vorige { beiVerbindungsende?(vorige) }
             if meldung.neu { beiVerbindungsbeginn?(seit) }
         } else if geladen && (neu == .aus || neu == .nichtEingerichtet) {
@@ -760,7 +825,7 @@ final class TunnelController: ObservableObject {
     /// WireGuard: abgeschlossene Verbindungen aus dem Protokoll der Erweiterung ins Tagebuch (mit echtem Ende).
     private func protokollUebernehmen() {
         guard let melden = beiVerbindungsende else { return }
-        let laeuft = manager is NETunnelProviderManager && [.connected, .connecting, .reasserting].contains(manager.connection.status)
+        let laeuft = manager is NETunnelProviderManager && manager.laeuft
         VerbindungsProtokoll.abholen(laeuft: laeuft).map(VerbindungsEnde.init).forEach(melden)
     }
 
@@ -797,8 +862,12 @@ final class TunnelController: ObservableObject {
         fehlerKey = key
     }
 
+    /// Falsche Zugangsdaten werden in keinem Netz richtig.
+    static let bleibendeFehler: Set<String> = ["error.auth", "error.negotiation"]
+
     /// Anderes Netz: Der Fehler gehörte zum vorigen. Läuft gerade ein Versuch, sagt der selbst, wie er ausgeht.
     func netzGewechselt() {
+        if let fehlerKey, Self.bleibendeFehler.contains(fehlerKey) { return }
         guard zustand == .aus || zustand == .nichtEingerichtet else { return }
         fehlerKey = nil
     }

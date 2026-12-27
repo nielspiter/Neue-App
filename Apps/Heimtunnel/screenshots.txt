@@ -25,7 +25,7 @@ light
 3-zuhause -seedDemo YES -plus YES -startTab homes
 3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
 4-aufklaerung -seedDemo YES -showSetup YES
-4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
+4a-was-steht-zuhause -seedDemo YES -demoLeer YES -showSetup YES -vpnDatenHinweisGesehen YES
 4b-fritzbox-vorbereiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
 4b2-abgehakt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt haken
 4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
@@ -41,6 +41,8 @@ light
 4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
 4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet
 4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
+4i4-falsches-kennwort -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand kennwort
+4i5-nur-gespeichert -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gespeichert -demoVerbunden YES
 5-tagebuch -seedDemo YES -plus YES -startTab diary
 5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
 5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES

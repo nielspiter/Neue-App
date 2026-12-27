@@ -504,3 +504,8 @@
 "setup.remind.notif" = "Sei a casa? Homevia si configura in circa 3 minuti.";
 "setup.ios.then" = "Poi Homevia si connette subito una volta alla tua casa.";
 "setup.done.end" = "Puoi disconnettere il tunnel in qualsiasi momento in «In giro».";
+"setup.done.saved" = "La trovi in «Case». Il tunnel attuale resta com’è.";
+"setup.done.paused" = "La protezione automatica è in pausa. Per questo Homevia ora non si connette da sola.";
+"setup.done.nonet" = "Al momento non c’è rete. Riprova appena sei online.";
+"setup.done.brake" = "Il blocco ferma Internet finché il tunnel non è attivo.";
+"setup.done.ended" = "La connessione è riuscita. Ora il tunnel è di nuovo disconnesso.";
