@@ -292,33 +292,37 @@ struct SavedRecipesView: View {
                                    actionTitle: T("scan.title"), action: onScan)
                         .frame(maxHeight: .infinity)
                 } else {
-                    List {
-                        if UserDefaults.standard.bool(forKey: "seedDemo") {
+                    // D7: Karten in voller Breite (20 pt Rand), ohne Pfeil der Liste; Löschen über langes Drücken.
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 16) {
                             SampleDataNote()
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                        }
-                        ForEach(ordered) { recipe in
-                            NavigationLink { RecipeDetailView(saved: recipe) } label: {
-                                RecipeCard(recipe: recipe, rescues: rescues(recipe))
+                            ForEach(ordered) { recipe in
+                                NavigationLink { RecipeDetailView(saved: recipe) } label: {
+                                    RecipeCard(recipe: recipe, rescues: rescues(recipe))
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(role: .destructive) { delete(recipe) } label: {
+                                        Label(T("saved.delete"), systemImage: "trash")
+                                    }
+                                }
+                                .accessibilityAction(named: T("saved.delete")) { delete(recipe) }
                             }
-                            .buttonStyle(.plain)
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
                         }
-                        .onDelete { offsets in
-                            let doomed = offsets.map { ordered[$0] }
-                            doomed.forEach { context.delete($0) }
-                            try? context.save()
-                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
                     }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
                 }
             }
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.recipes"))
+        }
+    }
+
+    private func delete(_ recipe: SavedRecipe) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            context.delete(recipe)
+            try? context.save()
         }
     }
 }

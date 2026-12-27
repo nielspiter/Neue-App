@@ -231,9 +231,10 @@
 "home.title.expired" = "Past its date: %@";
 "home.title.todayExpired" = "Today: %@ · past its date: %@";
 "home.sub.empty" = "One photo is enough: Restlos sees what's there and suggests three recipes.";
-"home.sub.cook" = "One photo, then three recipes that use up %@ first.";
+"home.sub.cook" = "One photo, then three recipes that use exactly that up first.";
 "home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";
 "home.cook" = "Cook something from it";
+"saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";
 "home.saved" = "Saved";
 "names.more" = "%1$@ and %2$d more";

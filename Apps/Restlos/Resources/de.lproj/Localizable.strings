@@ -231,9 +231,10 @@
 "home.title.expired" = "Abgelaufen: %@";
 "home.title.todayExpired" = "Heute: %@ · abgelaufen: %@";
 "home.sub.empty" = "Ein Foto genügt: Restlos erkennt, was da ist, und schlägt drei Rezepte vor.";
-"home.sub.cook" = "Ein Foto, dann drei Rezepte, die %@ zuerst verbrauchen.";
+"home.sub.cook" = "Ein Foto, dann drei Rezepte, die genau das zuerst verbrauchen.";
 "home.sub.fine" = "Nichts muss heute weg. Ein Foto bringt trotzdem drei Ideen.";
 "home.cook" = "Daraus etwas kochen";
+"saved.delete" = "Rezept löschen";
 "home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";
 "home.saved" = "Gemerkt";
 "names.more" = "%1$@ und %2$d weitere";

@@ -231,9 +231,10 @@
 "home.title.expired" = "Caducado: %@";
 "home.title.todayExpired" = "Hoy: %@ · caducado: %@";
 "home.sub.empty" = "Basta una foto: Restlos ve lo que hay y propone tres recetas.";
-"home.sub.cook" = "Una foto y luego tres recetas que gastan primero %@.";
+"home.sub.cook" = "Una foto y luego tres recetas que gastan eso primero.";
 "home.sub.fine" = "Hoy no hay que gastar nada. Una foto igualmente trae tres ideas.";
 "home.cook" = "Cocinar algo con esto";
+"saved.delete" = "Eliminar receta";
 "home.cook.hint" = "Abre la cámara; lo que caduca pronto se envía como pista.";
 "home.saved" = "Guardada";
 "names.more" = "%1$@ y %2$d más";

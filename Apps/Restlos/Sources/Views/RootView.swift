@@ -2,6 +2,14 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Startargumente nur für die automatischen Bildschirmfotos (`Apps/Restlos/screenshots.txt`).
+enum ScreenshotSetup {
+    /// Leerer Start ohne Beispieldaten: gespeicherte Daten vorher löschen. Mit `-seedDemo` nie.
+    static func startsEmpty(_ defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: "shotEmpty") && !defaults.bool(forKey: "seedDemo")
+    }
+}
+
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -31,7 +39,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.title"),
-            // Die Kamera ist der Knopf „+“ am Kühlschrank und „Daraus etwas kochen“; die Leiste bleibt flach.
+            // Die Kamera ist der Knopf „Daraus etwas kochen“ unter dem Kühlschrank; die Leiste bleibt flach.
             hidesScanButtonOn: ["home", "recipes", "shopping", "progress"],
             onScan: { showScan = true }
         )
@@ -84,6 +92,13 @@ struct RootView: View {
             case "pantry": tab = defaults.string(forKey: "pantrySection") == "shopping" ? "shopping" : "home"
             default: tab = start
             }
+        }
+        // „3c-start-leer“ (`-shotEmpty YES`): Daten früherer Bildschirmfotos bleiben im Simulator gespeichert; ohne
+        // Löschen zeigte der leere Start denselben Kühlschrank wie „3-start“.
+        if ScreenshotSetup.startsEmpty(defaults), !Self.didSeed {
+            Self.didSeed = true
+            RestlosData.deleteModels(in: context)
+            return
         }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
               ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,

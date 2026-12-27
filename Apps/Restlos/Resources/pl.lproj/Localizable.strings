@@ -231,9 +231,10 @@
 "home.title.expired" = "Po terminie: %@";
 "home.title.todayExpired" = "Dziś: %@ · po terminie: %@";
 "home.sub.empty" = "Wystarczy jedno zdjęcie: Restlos widzi, co jest, i proponuje trzy przepisy.";
-"home.sub.cook" = "Jedno zdjęcie, potem trzy przepisy, które najpierw zużyją: %@.";
+"home.sub.cook" = "Jedno zdjęcie, potem trzy przepisy, które najpierw zużyją właśnie to.";
 "home.sub.fine" = "Dziś nic nie musi zniknąć. Zdjęcie i tak da trzy pomysły.";
 "home.cook" = "Ugotuj coś z tego";
+"saved.delete" = "Usuń przepis";
 "home.cook.hint" = "Otwiera aparat; to, co trzeba szybko zużyć, idzie jako wskazówka.";
 "home.saved" = "Zapisany";
 "names.more" = "%1$@ i jeszcze %2$d";

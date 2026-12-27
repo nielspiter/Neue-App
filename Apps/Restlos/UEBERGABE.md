@@ -1,5 +1,48 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 3 (Design)
+
+Grundlage: Design-Nachprüfung Lauf 2 (Bilder 189b61a20, D6–D11 und Bildschirmfotos). Swift nur in der CI prüfbar,
+kein Lauf angestoßen. Die Zuordnung Name → Bild wurde in Python nachgebaut und an allen Beispiel-Lebensmitteln in
+8 Sprachen geprüft (Scratchpad, nicht im Repo).
+
+### Geändert
+- **D6 Start:** Knopf „+“ am Kühlschrank und sein Platz rechts gestrichen, Glasböden auf allen Fächern volle Breite
+  (Kitchen.swift `FridgeView`). Foto über „Daraus etwas kochen“, „Selbst ergänzen“ bleibt im Fuß. Namen einzeilig
+  (`lineLimit(1)`, `minimumScaleFactor(0.8)`), Breite 76 → 84 (`FoodFigure.width`). Untertitel `home.sub.cook` ohne
+  Namen (8 Sprachen). Test `testHomeSubtitleDoesNotRepeatNames`.
+- **D7 Rezepte:** Liste durch `ScrollView` + `LazyVStack(spacing: 16)` ersetzt (RecipeDetailView.swift
+  `SavedRecipesView`): Karten 20 pt Rand, kein Pfeil, Löschen über langes Drücken und Bedienhilfe-Aktion
+  (`saved.delete`, 8 Sprachen). Wischen zum Löschen entfällt.
+- **D8 Markenzeichen:** 24 eigene Linienzeichnungen (Ei, Tomate, Zucchini, Paprika, Kartoffel, Möhre, Brokkoli,
+  Blattgemüse, Reisschale, Käseecke, Joghurtbecher, Milch, Nudeln, Brot, Haferflocken, Apfel, Zitrone, Zwiebel,
+  Knoblauch, Hähnchen, Fisch, Wurst, Kräuter, Glas), 28-pt-Raster, 1,5 pt Strich, runde Enden, als PDF-Vorlagen
+  (`template`, Vektor erhalten) in `Resources/Assets.xcassets/Food`. Erzeugt mit `food_icons.py` (neu zeichnen:
+  `python3 food_icons.py` im App-Ordner). Zuordnung `FoodArt.match` (Sources/FoodArt.swift): Schlüsselwörter in
+  8 Sprachen, feste Wendung („pommes de terre“) vor ganzem Wort vor Wortende („Kartoffelsalat“ = Salat) vor Wortanfang;
+  kurze Wörter nur ganz („Eis“ ist kein Ei). SF-Symbol der Gruppe nur als Rückfall. Rezeptkarten ohne Foto zeigen
+  die Zeichnungen 76 pt breit. Tests `testDemoFoodsGetDistinctDrawingsInAllLanguages` (alle Beispiele, 8 Sprachen,
+  verschieden, kein Korb), `testFoodArtKeywords`, `testAllFoodDrawingsAreInTheAssetCatalog`.
+- **D9 Ergebnis:** Reihenfolge Kopf → Rezepte → Prüfliste (mit „neu vorschlagen“) → Tipp → Vorratskarte; Bild 140 pt;
+  Zutaten-Kapseln weiß mit 1 pt Glaslinie, Orange nur im Tage-Text; „+ n Zutaten in den Vorrat“ ist der einzige
+  gefüllte Knopf (`KitchenPrimaryButtonStyle`). „KI-Schätzung aus dem Foto“ und Nebentexte in `readableSecondary`
+  (über 4,5:1) statt Kern-Grau.
+- **D10 Ein Grund:** `theme.backdrop = .plain`, `layout.profile = .list` (Recipe.swift); `Kitchen.background` hell
+  #FFFFFF, Rezeptbild-Fläche bleibt #F4F8FB (`Kitchen.pictureGround`). Hauptknopf eigene Farben
+  (`Kitchen.buttonFill`/`buttonText`: hell #12355B/Weiß, dunkel #A9C8EA/#0D1014). Test `testOneGroundAndReadableButton`.
+- **D11 (App-Teil):** Bezahlseiten-Symbol `refrigerator` statt `refrigerator.fill`.
+- **Bildschirmfotos:** `3c-start-leer` mit `-shotEmpty YES`: löscht beim Start die gespeicherten Daten früherer Fotos
+  (`ScreenshotSetup.startsEmpty`, RootView.swift; nie zusammen mit `-seedDemo`). Test `testScreenshotEmptyStartArgument`.
+
+### Offen
+- Mac-Bau, Tests und neue Fotos (kein Lauf angestoßen); Abnahme-Maße (Knopf-Unterkante, Karten x 20…394, erster
+  Rezepttitel über y 600, md5 3c ≠ 3-start) erst an den neuen Bildern prüfbar.
+- **VARIANTEN.md weicht ab:** Zeile Restlos sagt floating · outlined · rounded,solid · tinted · serif,bold; der Code hat
+  classic · filled · capsule,solid · plain (neu, D10) · default,bold. Mit `plain` liegt Restlos nur noch 6 von 15
+  Einstellungen von Menüwahl, Pfotencheck (Haustier-Gesundheit), Haltungscheck und Farbsaison entfernt (Regel: 7).
+  Eintrag und Entscheidung: führender Strang.
+- D11 Kern-Teil (Symbol-Kästchen auf Bezahlseite/Zustimmung, Fragebogen-Untertitel 4,2:1, XXXL-Tarife): liegt im Kern.
+
 ## Prüfrunde 27.12., Lauf 3 (Funktion)
 
 Grundlage: Nachprüfung Lauf 2 (Stand 274fa99c9, H1–H10). Swift nur in der CI prüfbar, kein Lauf angestoßen.

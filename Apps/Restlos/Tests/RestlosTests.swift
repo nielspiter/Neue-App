@@ -1,5 +1,7 @@
 import XCTest
 import SwiftData
+import SwiftUI
+import UIKit
 import UserNotifications
 import PhotoCore
 @testable import Restlos
@@ -954,5 +956,91 @@ final class RestlosTests: XCTestCase {
         await PantryReminder.refresh(context: context)
         let after = await center.pendingNotificationRequests()
         XCTAssertFalse(after.contains { $0.identifier.hasPrefix(prefix) })
+    }
+
+    // MARK: - Prüfung Lauf 3 (Design)
+
+    /// D8: Jedes Beispiel-Lebensmittel (Start, Rezepte, Gerettet) bekommt in jeder der 8 Sprachen eine eigene Zeichnung,
+    /// keine zwei dasselbe Bild und keines den Korb (Rückfall-Symbol).
+    func testDemoFoodsGetDistinctDrawingsInAllLanguages() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFridge", withExtension: "json"))
+        let demo = try JSONDecoder().decode(FridgeAnalysis.self, from: Data(contentsOf: url))
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            var names: [String] = []
+            for key in ["demo.pantry", "demo.used"] {
+                let text: String = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertNotEqual(text, key, "\(language): \(key) fehlt")
+                names += text.split(separator: "|").map { String($0) }
+            }
+            if language == "de" { names += demo.ingredients.map(\.name) }
+            var seen: [FoodArt: String] = [:]
+            for name in names {
+                guard let art = FoodArt.match(name) else {
+                    XCTFail("\(language): „\(name)“ hat keine Zeichnung (Korb)")
+                    continue
+                }
+                if let other = seen[art] { XCTFail("\(language): „\(name)“ und „\(other)“ haben dasselbe Bild \(art)") }
+                seen[art] = name
+            }
+        }
+    }
+
+    /// D8: Schlüsselwörter nach ganzen Wörtern und Wortenden, feste Wendungen zuerst.
+    func testFoodArtKeywords() {
+        XCTAssertEqual(FoodArt.match("Reis vom Vortag"), .rice)
+        XCTAssertNil(FoodArt.match("Eis"), "„Eis“ ist kein Ei")
+        XCTAssertEqual(FoodArt.match("Bio-Eier"), .egg)
+        XCTAssertEqual(FoodArt.match("Cherrytomaten"), .tomato)
+        XCTAssertEqual(FoodArt.match("Hafermilch"), .milk)
+        XCTAssertEqual(FoodArt.match("Pommes de terre"), .potato)
+        XCTAssertEqual(FoodArt.match("Pommes"), .apple)
+        XCTAssertEqual(FoodArt.match("Laitue"), .greens)
+        XCTAssertEqual(FoodArt.match("Aardappelen"), .potato)
+        XCTAssertEqual(FoodArt.match("Płatki owsiane"), .oats)
+        XCTAssertEqual(FoodArt.match("Hähnchenbrust"), .chicken)
+        XCTAssertEqual(FoodArt.match("Frischkäse"), .cheese)
+        XCTAssertEqual(FoodArt.match("Tomatensauce"), .jar)
+        XCTAssertNil(FoodArt.match("Gurke"))
+        XCTAssertEqual(FoodArt.normalized("Flocons d'avoine"), "flocons d avoine")
+    }
+
+    /// D8: Alle 24 Zeichnungen liegen im Asset-Katalog (aus `food_icons.py`).
+    func testAllFoodDrawingsAreInTheAssetCatalog() {
+        XCTAssertEqual(FoodArt.allCases.count, 24)
+        for art in FoodArt.allCases {
+            XCTAssertNotNil(UIImage(named: art.assetName), art.assetName)
+        }
+    }
+
+    /// D6: Der Untertitel wiederholt die Namen aus dem Titel nicht mehr.
+    func testHomeSubtitleDoesNotRepeatNames() {
+        XCTAssertFalse(T("home.sub.cook").contains("%"))
+    }
+
+    /// D10: ein weißer Grund (wie `backdrop = .plain`), Profil bleibt Liste; Knopf dunkel mindestens 7:1.
+    /// D9: Nebentext (u. a. „KI-Schätzung“) auf weißer Fläche mindestens 4,5:1.
+    @MainActor
+    func testOneGroundAndReadableButton() {
+        XCTAssertEqual(AppRecipe.theme.backdrop, .plain)
+        XCTAssertEqual(AppRecipe.theme.resolvedProfile, .list)
+        XCTAssertEqual(Theme.contrast(Kitchen.background, Color.white, style: .light), 1, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .light), 7)
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .dark), 7)
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, Kitchen.surface, style: .light), 4.5)
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, Kitchen.surface, style: .dark), 4.5)
+    }
+
+    /// Bildschirmfoto „3c-start-leer“: nur mit `-shotEmpty` und nie zusammen mit Beispieldaten.
+    func testScreenshotEmptyStartArgument() throws {
+        let suite = "restlos.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertFalse(ScreenshotSetup.startsEmpty(defaults))
+        defaults.set(true, forKey: "shotEmpty")
+        XCTAssertTrue(ScreenshotSetup.startsEmpty(defaults))
+        defaults.set(true, forKey: "seedDemo")
+        XCTAssertFalse(ScreenshotSetup.startsEmpty(defaults))
     }
 }

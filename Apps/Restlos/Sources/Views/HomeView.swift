@@ -50,7 +50,7 @@ struct HomeView: View {
                     if items.isEmpty {
                         EmptyFridgeView(height: 320, message: T("fridge.empty"))
                     } else {
-                        FridgeView(items: items, onScan: onScan,
+                        FridgeView(items: items,
                                    onSelect: { selected = $0 },
                                    onUsed: { mark($0, used: true) },
                                    onWasted: { mark($0, used: false) },
@@ -111,8 +111,8 @@ struct HomeView: View {
 
     private var subtitle: String {
         if items.isEmpty { return T("home.sub.empty") }
-        let names = soonNames
-        return names.isEmpty ? T("home.sub.fine") : T("home.sub.cook", NameList.joined(names, limit: 2))
+        // D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht.
+        return soonNames.isEmpty ? T("home.sub.fine") : T("home.sub.cook")
     }
 
     @ViewBuilder
@@ -220,12 +220,12 @@ struct RecipeCard: View {
         } else {
             // Ohne Foto: die verwendeten Zutaten als Zeichnung auf einem Glasboden (sagt, was drin ist).
             ZStack(alignment: .bottom) {
-                Kitchen.background
+                Kitchen.pictureGround
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    HStack(alignment: .bottom, spacing: 8) {
+                    HStack(alignment: .bottom, spacing: 4) {
                         ForEach(Array((recipe.idea?.uses ?? []).prefix(4).enumerated()), id: \.offset) { _, use in
-                            FoodFigure(name: use, category: Pantry.guessCategory(use))
+                            FoodFigure(name: use, category: Pantry.guessCategory(use), width: 76)
                         }
                     }
                     .padding(.horizontal, 12)

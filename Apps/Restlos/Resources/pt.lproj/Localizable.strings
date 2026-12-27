@@ -231,9 +231,10 @@
 "home.title.expired" = "Fora do prazo: %@";
 "home.title.todayExpired" = "Hoje: %@ · fora do prazo: %@";
 "home.sub.empty" = "Basta uma foto: o Restlos vê o que há e sugere três receitas.";
-"home.sub.cook" = "Uma foto e depois três receitas que gastam primeiro %@.";
+"home.sub.cook" = "Uma foto e depois três receitas que gastam isso primeiro.";
 "home.sub.fine" = "Hoje nada tem de ser gasto. Uma foto traz na mesma três ideias.";
 "home.cook" = "Cozinhar algo com isto";
+"saved.delete" = "Apagar receita";
 "home.cook.hint" = "Abre a câmara; o que expira em breve segue como pista.";
 "home.saved" = "Guardada";
 "names.more" = "%1$@ e mais %2$d";

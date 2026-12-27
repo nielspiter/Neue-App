@@ -6,7 +6,7 @@
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES -startTab home
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3c-start-leer -shotStage 2 -startTab home
+3c-start-leer -shotStage 2 -startTab home -shotEmpty YES
 4-rezepte -shotStage 2 -seedDemo YES -startTab recipes
 4-einkaufsliste -shotStage 2 -seedDemo YES -startTab shopping
 4-vorrat-bearbeiten -shotStage 2 -seedDemo YES -startTab home -shotEdit YES

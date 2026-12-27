@@ -5,9 +5,9 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fridge"
 
-    /// Design-Prüfung D1: kühler heller Grund, Nachtblau #12355B für Schrift und Knopf, Orange nur für „heute“
+    /// Design-Prüfung D1/D10: weißer Grund, Nachtblau #12355B für Schrift und Knopf, Orange nur für „heute“
     /// (Views/Kitchen.swift), durchgehend SF Pro. Leiste flach mit vier beschrifteten Plätzen; die Kamera ist der
-    /// Knopf „+“ am Kühlschrank.
+    /// Knopf „Daraus etwas kochen“ unter dem Kühlschrank (D6: kein „+“ mehr in der Ecke).
     static let theme: Theme = {
         var theme = Theme.premium(
             accent: Color(hex: 0x12355B),
@@ -26,6 +26,10 @@ enum AppRecipe {
             )
         )
         theme.buttonShape = .capsule
+        // D10: ein Grund überall, reines Weiß wie der Kühlschrank (Kitchen.background). Das Profil bleibt eine
+        // schlichte Liste; ohne diese Angabe würde `.plain` das farbige Band wählen (`Theme.resolvedProfile`).
+        theme.backdrop = .plain
+        theme.layout.profile = .list
         return theme
     }()
 
@@ -73,7 +77,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.rescue"), freeValue: "✓"),
             PaywallBenefit(systemImage: "bookmark.fill", text: T("paywall.b.save"), freeValue: "✓")
         ],
-        symbol: "refrigerator.fill"
+        // D11: Linien-Symbol wie die übrigen Zeichnungen der App, keine gefüllte Fläche.
+        symbol: "refrigerator"
     )
 
     static func scanConfig(answers: OnboardingAnswers, useFirst: [String] = []) -> ScanFlowConfig {

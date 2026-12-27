@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben und Maße der App (Design-Prüfung D1): kühler heller Grund, weiße Flächen, Nachtblau für Schrift und Knopf,
-/// Orange nur für „heute“, feine Glaslinie wie die Böden im Kühlschrank.
+/// Farben und Maße der App (Design-Prüfung D1, D10): ein Grund überall (hell Weiß), weiße Flächen mit feiner Glaslinie
+/// wie die Böden im Kühlschrank, Nachtblau für Schrift und Knopf, Orange nur für „heute“.
 enum Kitchen {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -13,28 +13,33 @@ enum Kitchen {
         })
     }
 
-    static let background = dynamic(0xF4F8FB, 0x0D1014)
+    /// D10: ein einziger Grund, hell reines Weiß (wie `theme.backdrop = .plain`).
+    static let background = dynamic(0xFFFFFF, 0x0D1014)
+    /// Fläche hinter den Zeichnungen auf Rezeptkarten ohne Foto (bleibt kühl getönt, damit die Karte ein Bild hat).
+    static let pictureGround = dynamic(0xF4F8FB, 0x0D1014)
     static let surface = dynamic(0xFFFFFF, 0x171B21)
     static let glass = dynamic(0xCFE0EC, 0x2B3642)
     /// „Heute“: Orange #C2500A (Weiß darauf 4,6:1), dunkel heller.
     static let today = dynamic(0xC2500A, 0xFF9A5C)
     static let ink = dynamic(0x12355B, 0xA9C8EA)
+    /// D10: Hauptknopf hell Nachtblau mit Weiß (12:1), dunkel Hellblau mit fast Schwarz (über 7:1, getestet).
+    static let buttonFill = dynamic(0x12355B, 0xA9C8EA)
+    static let buttonText = dynamic(0xFFFFFF, 0x0D1014)
     static let fridgeRadius: CGFloat = 28
     static let figure: CGFloat = 56
 }
 
-/// Hauptknopf 56 pt, Pillenform, Nachtblau.
+/// Hauptknopf 56 pt, Pillenform, Nachtblau (dunkel Hellblau mit dunkler Schrift).
 struct KitchenPrimaryButtonStyle: ButtonStyle {
-    @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.body, weight: .semibold))
-            .foregroundStyle(theme.onAccent)
+            .foregroundStyle(Kitchen.buttonText)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 20)
-            .background(theme.accent.opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: Capsule())
+            .background(Kitchen.buttonFill.opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: Capsule())
             .contentShape(Capsule())
     }
 }
@@ -61,10 +66,9 @@ struct FridgeShelf: Identifiable {
 
 /// Markenzeichen: der offene Kühlschrank. Weißer Innenraum mit feinem Rahmen, drei Glasböden; die Lebensmittel stehen
 /// auf dem Boden, der zu ihrer Haltbarkeit passt. Gegessenes verschwindet, der Platz wird leer.
+/// D6: ohne Knopf „+“ in der Ecke (Foto über „Daraus etwas kochen“, Ergänzen im Fuß), alle Böden gleich lang.
 struct FridgeView: View {
-    @Environment(\.theme) private var theme
     let items: [PantryItem]
-    var onScan: (() -> Void)?
     var onSelect: (PantryItem) -> Void = { _ in }
     var onUsed: (PantryItem) -> Void = { _ in }
     var onWasted: (PantryItem) -> Void = { _ in }
@@ -80,20 +84,6 @@ struct FridgeView: View {
         .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1.5)
-        }
-        .overlay(alignment: .topTrailing) {
-            if let onScan {
-                Button(action: onScan) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 44, height: 44)
-                        .background(theme.accent, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(10)
-                .accessibilityLabel(T("scan.title"))
-            }
         }
     }
 
@@ -132,13 +122,12 @@ struct FridgeView: View {
                     .padding(.trailing, 4)
                 }
             }
-            // Glasboden
-            Capsule().fill(Kitchen.glass).frame(height: 2)
+            // Glasboden, auf jedem Fach gleich lang.
+            Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 18)
         .padding(.top, 16)
-        // Platz für den Knopf „+“ oben rechts.
-        .padding(.trailing, shelf.id == "today" && onScan != nil ? 44 : 0)
     }
 
     private func daysText(_ days: Int) -> String {
@@ -150,26 +139,29 @@ struct FridgeView: View {
     }
 }
 
-/// Ein Lebensmittel als feine Linienzeichnung (ohne Kästchen), Name 13 pt darunter.
+/// Ein Lebensmittel als feine Linienzeichnung (ohne Kästchen), Name 13 pt einzeilig darunter.
+/// D8: eigene Zeichnung nach dem Namen (`FoodArt`), sonst das Symbol der Gruppe.
 struct FoodFigure: View {
     let name: String
     let category: String
     var note: String?
     var tint: Color = Kitchen.ink
+    /// D6: 84 pt, breit genug für „Haferflocken“ in einer Zeile ohne Trennstrich.
+    var width: CGFloat = 84
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(systemName: Pantry.symbol(for: category))
-                .font(.system(size: 26, weight: .light))
+            picture
                 .foregroundStyle(tint)
                 .frame(width: Kitchen.figure, height: 40)
+                .accessibilityHidden(true)
             Text(name)
                 .font(.footnote)
                 .foregroundStyle(.primary)
-                .lineLimit(2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .multilineTextAlignment(.center)
-                .frame(width: 76)
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: width)
             if let note {
                 Text(note)
                     .font(.caption2.weight(.semibold))
@@ -178,9 +170,23 @@ struct FoodFigure: View {
                     .minimumScaleFactor(0.8)
             }
         }
-        .frame(width: 76)
+        .frame(width: width)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let art = FoodArt.match(name) {
+            Image(art.assetName)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 32, height: 32)
+        } else {
+            Image(systemName: Pantry.symbol(for: category))
+                .font(.system(size: 26, weight: .light))
+        }
     }
 }
 

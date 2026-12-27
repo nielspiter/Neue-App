@@ -231,9 +231,10 @@
 "home.title.expired" = "Over de datum: %@";
 "home.title.todayExpired" = "Vandaag: %@ · over de datum: %@";
 "home.sub.empty" = "Eén foto is genoeg: Restlos ziet wat er is en stelt drie recepten voor.";
-"home.sub.cook" = "Eén foto, dan drie recepten die eerst %@ opmaken.";
+"home.sub.cook" = "Eén foto, dan drie recepten die juist dat eerst opmaken.";
 "home.sub.fine" = "Vandaag hoeft niets op. Een foto geeft toch drie ideeën.";
 "home.cook" = "Hier iets van koken";
+"saved.delete" = "Recept verwijderen";
 "home.cook.hint" = "Opent de camera; wat snel op moet, gaat als hint mee.";
 "home.saved" = "Bewaard";
 "names.more" = "%1$@ en nog %2$d";

@@ -71,9 +71,10 @@ struct FridgeResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // D9: Kopf (Bild 140 pt, Zahl) → Rezepte → Prüfliste → Vorratskarte mit dem einzigen gefüllten Knopf.
                 Image(uiImage: image)
                     .resizable().scaledToFill()
-                    .frame(height: 180).frame(maxWidth: .infinity)
+                    .frame(height: 140).frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -82,12 +83,13 @@ struct FridgeResultView: View {
                             .foregroundStyle(Kitchen.ink)
                         Text(T("result.found")).font(theme.font(.title3, weight: .semibold))
                     }
-                    Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    SourceNote(.estimated)
+                    Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                    // „KI-Schätzung aus dem Foto“ in lesbarem Grau (über 4,5:1 statt 3,7:1 beim Grau des Kerns).
+                    Label(SourceNote(.estimated).text, systemImage: "sparkles")
+                        .font(.caption)
+                        .foregroundStyle(Color.readableSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                ingredientChecklist
-                if ingredientsChanged, scan.canReanalyze { refreshCard }
-                pantryCard
 
                 // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                 let safe = analysis.recipes.filter { isSafe($0) }
@@ -105,12 +107,15 @@ struct FridgeResultView: View {
                     ideaCards(groups.needsShopping, offset: groups.complete.count)
                 }
 
+                ingredientChecklist
+                if ingredientsChanged, scan.canReanalyze { refreshCard }
                 if !analysis.tip.isEmpty {
                     Card {
                         Label(analysis.tip, systemImage: "lightbulb.fill")
                             .font(theme.font(.subheadline))
                     }
                 }
+                pantryCard
                 if isDemo { DemoPill() }
             }
             .padding(.horizontal, 20)
@@ -190,10 +195,10 @@ struct FridgeResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.check.title")).font(theme.font(.headline, weight: .bold))
-                Text(T("result.check.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.check.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                 if sortedIngredients.contains(where: \.isUnsure) {
                     Label(T("result.unsure.hint"), systemImage: "questionmark.circle")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.readableSecondary)
                 }
                 FlowLayout(spacing: 8) {
                     ForEach(sortedIngredients, id: \.self) { item in
@@ -230,7 +235,7 @@ struct FridgeResultView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("result.refresh.title"), systemImage: "arrow.triangle.2.circlepath")
                     .font(theme.font(.headline, weight: .bold))
-                Text(T("result.refresh.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.refresh.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                 Button {
                     Haptics.tap()
                     scan.reanalyze(refreshChanges)
@@ -272,7 +277,7 @@ struct FridgeResultView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let pantryAdded {
                         Text(T("result.pantry.done", pantryAdded)).font(theme.font(.headline, weight: .bold))
-                        Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                     } else {
                         Text(T("result.pantry.title")).font(theme.font(.headline, weight: .bold))
                         Text(remindersOn ? T("result.pantry.sub.on") : T("result.pantry.sub.off"))
@@ -285,7 +290,7 @@ struct FridgeResultView: View {
                 Button(action: addToPantry) {
                     Label(T("result.pantry.button", chosenIngredients.count), systemImage: "plus")
                 }
-                .buttonStyle(.secondary)
+                .buttonStyle(KitchenPrimaryButtonStyle())
                 .disabled(chosenIngredients.isEmpty)
                 .padding(.top, 6)
             }
@@ -417,7 +422,7 @@ struct IdeaCard: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(theme.accent)
                 }
-                Text(T("recipe.uses", idea.uses.joined(separator: ", "))).font(.footnote).foregroundStyle(.secondary)
+                Text(T("recipe.uses", idea.uses.joined(separator: ", "))).font(.footnote).foregroundStyle(Color.readableSecondary)
                 if !idea.missing.isEmpty {
                     Text(T("recipe.missing", idea.missing.joined(separator: ", "))).font(.footnote).foregroundStyle(Kitchen.today)
                 }
@@ -438,7 +443,7 @@ struct IdeaCard: View {
     }
 }
 
-/// Zutat mit Haltbarkeit: was bald weg muss, ist farbig markiert.
+/// Zutat mit Haltbarkeit (D9): weiße Kapsel mit feiner Glaslinie; Orange nur im Tage-Text bei bald Fälligem.
 struct IngredientChip: View {
     @Environment(\.theme) private var theme
     let item: Ingredient
@@ -447,15 +452,17 @@ struct IngredientChip: View {
     var body: some View {
         let urgent = item.useWithinDays <= 2 && !isOff
         HStack(spacing: 6) {
-            Image(systemName: isOff ? "circle" : "checkmark.circle.fill").font(.caption.weight(.semibold))
+            Image(systemName: isOff ? "circle" : "checkmark.circle.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isOff ? Color.readableSecondary : Kitchen.ink)
             Text(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)")
                 .font(theme.font(.subheadline))
                 .strikethrough(isOff)
-                .foregroundStyle(isOff ? .secondary : .primary)
+                .foregroundStyle(isOff ? Color.readableSecondary : Color.primary)
             if item.isUnsure && !isOff {
                 Image(systemName: "questionmark.circle")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readableSecondary)
                     .accessibilityLabel(T("result.unsure"))
             }
             if urgent {
@@ -466,7 +473,9 @@ struct IngredientChip: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background((isOff ? Color.secondary : urgent ? Kitchen.today : theme.accent).opacity(0.12), in: Capsule())
+        .background(Kitchen.surface, in: Capsule())
+        .overlay { Capsule().strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .opacity(isOff ? 0.7 : 1)
         .accessibilityElement(children: .combine)
     }
 }
