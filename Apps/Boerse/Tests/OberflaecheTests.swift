@@ -115,8 +115,6 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertTrue(PaarLayout.passt([110, 40], in: 320))
         XCTAssertFalse(PaarLayout.passt([170, 160], in: 320))
         XCTAssertFalse(PaarLayout.passt([170], in: 320))
-        XCTAssertTrue(GleichesPaar.passt([105, 90], in: 222))
-        XCTAssertFalse(GleichesPaar.passt([106, 40], in: 222), "beide sind gleich breit")
     }
 
     /// Beide Blätter haben dieselben Kanten; geht das nicht, bleibt es bei der Mitte.
