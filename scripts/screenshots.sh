@@ -20,6 +20,7 @@ if [ -z "$APP_PATH" ]; then
   APP_PATH="$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
 fi
 xcrun simctl bootstatus "$SIM" -b >/dev/null
+xcrun simctl spawn "$SIM" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
 xcrun simctl install "$SIM" "$APP_PATH"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
@@ -149,6 +150,7 @@ shot() {
 # Welche Fotos? Jede App kann eine eigene Liste in Apps/<App>/screenshots.txt haben
 # (je Zeile: Name und Startargumente; "dark"/"light" schaltet das Aussehen um).
 LIST="$ROOT/Apps/$APP/screenshots.txt"
+[ -z "${SHOT_KLEIN:-}" ] || LIST="$ROOT/Apps/$APP/screenshots-klein.txt"
 [ -f "$LIST" ] || LIST="$ROOT/scripts/screenshots.default.txt"
 # Auswahl (F1): SHOT_FILTER = Namensanfänge, durch Komma getrennt (z. B. "3s,4-"); leer oder "alle" = alle Fotos.
 # Aufteilen (F3): SHOT_PART = "k/n" macht nur jedes n-te Foto ab Nummer k (für mehrere Macs gleichzeitig).

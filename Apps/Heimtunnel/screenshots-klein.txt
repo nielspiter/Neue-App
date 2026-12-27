@@ -1,0 +1,118 @@
+light
+k1-start -seedDemo YES -plus YES
+k1b-verbunden -seedDemo YES -plus YES -demoVerbunden YES
+k1c-verbindet -seedDemo YES -plus YES -demoZustand verbindet
+k1d-gescheitert -seedDemo YES -plus YES -demoZustand fehler
+k1e-ohne-zuhause -seedDemo YES -demoLeer YES
+k1f-unterbrochen -seedDemo YES -plus YES -demoZustand unterbrochen
+k1f2-unterbrochen-wireguard -seedDemo YES -plus YES -demoZustand still
+k1g-notbremse -seedDemo YES -plus YES -demoZustand notbremse
+k1g2-notbremse-frage -seedDemo YES -plus YES -demoZustand notbremse -demoFrage YES
+k1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite
+k1h2-anmeldeseite-wireguard -seedDemo YES -plus YES -demoZustand wartet
+k1i-bescheid -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
+k1j-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel
+k1k-notbremse-ausgesetzt -seedDemo YES -plus YES -demoZustand ausgesetzt
+k1l-mobilfunk -seedDemo YES -plus YES -demoZustand mobilfunk
+k1m-kein-netz -seedDemo YES -plus YES -demoZustand keinnetz
+k1n-pause -seedDemo YES -plus YES -demoZustand pause
+k2-wlan-pruefung -seedDemo YES -plus YES -startTab check
+k2b-wlan-pruefung-gescheitert -seedDemo YES -plus YES -startTab check -demoZustand fehler
+k2c-wlan-pruefung-verbindet -seedDemo YES -plus YES -startTab check -demoZustand verbindet
+k3-zuhause -seedDemo YES -plus YES -startTab homes
+k3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
+k4-aufklaerung -seedDemo YES -showSetup YES
+k4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
+k4b-fritzbox-vorbereiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
+k4b2-abgehakt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt haken
+k4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
+k4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
+k4d2-zugang-sichtbar -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
+k4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoTastatur YES
+k4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
+k4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES
+k4f-wireguard -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt wg
+k4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
+k4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES
+k4h-eigener-server -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt server
+k4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
+k4i2-erste-verbindung -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand verbindet
+k4i3-noch-nicht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoZustand fehler
+k5-tagebuch -seedDemo YES -plus YES -startTab diary
+k5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
+k5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
+k6-profil -seedDemo YES -plus YES -startTab profile
+k6a-profil-notbremse-an -seedDemo YES -plus YES -startTab profile -demoZustand wireguard
+k6b-wann-nicht -seedDemo YES -plus YES -startTab profile -demoGrenzen YES
+k6c-ohne-autoschutz -seedDemo YES -plus YES -startTab profile -demoZustand autoaus
+k6d-pause -seedDemo YES -plus YES -startTab profile -demoZustand pause
+k7-bezahlseite -seedDemo YES -showPaywall YES
+k9-en-start -seedDemo YES -plus YES -appLanguage en
+k9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -appLanguage en
+k9c-en-bezahlseite -seedDemo YES -showPaywall YES -appLanguage en
+k10-start-groesste-schrift -seedDemo YES -plus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10b-pruefung-groesste-schrift -seedDemo YES -plus YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10g-anmeldeseite-groesste-schrift -seedDemo YES -plus YES -demoZustand anmeldeseite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10h-notbremse-hotel-groesste-schrift -seedDemo YES -plus YES -demoZustand hotel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10i-bescheid-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10j-profil-groesste-schrift -seedDemo YES -plus YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10k-einrichten-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10l-zugang-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10m-zuhause-groesste-schrift -seedDemo YES -plus YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10n-wann-nicht-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoGrenzen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10o-notbremse-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand autoaus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10p-pause-groesste-schrift -seedDemo YES -plus YES -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10q-zugang-sichtbar-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10r-ich-pause-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10s-was-steht-zuhause-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10t-lange-namen-groesste-schrift -seedDemo YES -plus YES -demoLang YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10u-zuhause-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10v-erstes-licht-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k11-pl-start -seedDemo YES -plus YES -appLanguage pl
+k11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
+k11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
+k11d-pl-zuhause -seedDemo YES -plus YES -startTab homes -appLanguage pl
+k12-lange-namen -seedDemo YES -plus YES -demoLang YES
+k12b-lange-namen-zuhause -seedDemo YES -plus YES -demoLang YES -startTab homes
+k13-fr-verbunden -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid -appLanguage fr
+k13b-fr-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel -appLanguage fr
+k13c-fr-bezahlseite -seedDemo YES -showPaywall YES -appLanguage fr
+k14-nl-start -seedDemo YES -plus YES -appLanguage nl
+k14b-nl-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel -appLanguage nl
+k14c-nl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage nl
+x1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite -demoBreite 320
+x1k-notbremse-ausgesetzt -seedDemo YES -plus YES -demoZustand ausgesetzt -demoBreite 320
+x3-zuhause -seedDemo YES -plus YES -startTab homes -demoBreite 320
+x3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes -demoBreite 320
+x4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoBreite 320
+x4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1 -demoBreite 320
+x4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoBreite 320
+x4d2-zugang-sichtbar -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES -demoBreite 320
+x4d3-zugang-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoTastatur YES -demoBreite 320
+x4e2-name-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoTastatur YES -demoBreite 320
+x4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES -demoBreite 320
+x4i-erstes-licht -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES -demoBreite 320
+x6d-pause -seedDemo YES -plus YES -startTab profile -demoZustand pause -demoBreite 320
+dark
+k8-start-dunkel -seedDemo YES -plus YES
+k8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
+k8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary
+k8d-gescheitert-dunkel -seedDemo YES -plus YES -demoZustand fehler
+k8e-anmeldeseite-dunkel -seedDemo YES -plus YES -demoZustand anmeldeseite
+k8f-unterbrochen-dunkel -seedDemo YES -plus YES -demoZustand unterbrochen
+k8g-notbremse-hotel-dunkel -seedDemo YES -plus YES -demoZustand hotel
+k8h-einrichten-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
+k8i-bezahlseite-dunkel -seedDemo YES -showPaywall YES
+k8j-pruefung-dunkel -seedDemo YES -plus YES -startTab check
+k8k-zugang-sichtbar-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -demoSichtbar YES
+k8l-verbindet-dunkel -seedDemo YES -plus YES -demoZustand verbindet
+k8m-bescheid-dunkel -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
+k8n-zuhause-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
+k8o-zuhause-dunkel -seedDemo YES -plus YES -startTab homes
+k8p-erstes-licht-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt fertig -demoVerbunden YES
+k8q-ich-pause-dunkel -seedDemo YES -plus YES -startTab profile -demoZustand pause
+k8r-notbremse-ausgesetzt-dunkel -seedDemo YES -plus YES -demoZustand ausgesetzt
