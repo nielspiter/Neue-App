@@ -1056,7 +1056,9 @@ final class SpurenfreiTests: XCTestCase {
         let fried = label("de", [Ingredient(text: "Kartoffeln", translation: ""), Ingredient(text: "Röstzwiebeln", translation: "")])
         XCTAssertEqual(AllergenCheck.verdict(for: fried, profile: profile).level, .contains)
         let plain = label("de", [Ingredient(text: "Kartoffeln", translation: ""), Ingredient(text: "Salz", translation: "")])
-        XCTAssertEqual(AllergenCheck.verdict(for: plain, profile: profile).level, .nothingFound)
+        // Lauf 9 (T3): App-Sprache ausdrücklich Deutsch. Sonst gilt das deutsche Etikett auf einem Gerät in einer anderen
+        // Sprache als fremd, und Zeilen ohne Übersetzung bleiben für eigene Einträge ungeprüft ("unklar").
+        XCTAssertEqual(AllergenCheck.verdict(for: plain, profile: profile, appLanguage: "de").level, .nothingFound)
         XCTAssertNotEqual(T("profile.custom.footer"), "profile.custom.footer")
     }
 
@@ -2843,5 +2845,208 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(VerdictStyle.subtitle(verdict, personName: nil, theme: AppRecipe.theme), T("report.noProfile"))
         XCTAssertEqual(VerdictStyle.subtitle(verdict, personName: "Mia", theme: AppRecipe.theme), T("report.noProfile.for", "Mia"))
         XCTAssertTrue(T("report.noProfile.for", "Mia").contains("Mia"))
+    }
+
+    // MARK: Prüfrunde 27.12., Lauf 9 (Funktion)
+
+    /// T1: Zweifel an der Zusicherung vor dem Komma gilt im ganzen Satz.
+    func testLauf9T1DoubtBeforeComma() {
+        let hits: [(Allergen, String)] = [
+            (.gluten, "Wir können nicht garantieren, dass das Produkt glutenfrei ist"),
+            (.nuts, "Wir können nicht garantieren, dass das Produkt nussfrei ist"),
+            (.milk, "Wir können nicht garantieren, dass das Produkt laktosefrei ist"),
+            (.milk, "Wir können nicht garantieren, dass das Produkt milchfrei ist"),
+            (.gluten, "Nie możemy zagwarantować, że produkt jest bezglutenowy"),
+            (.nuts, "We cannot guarantee, that this product is nut free"),
+            (.gluten, "Glutenfrei, das können wir nicht garantieren")
+        ]
+        for (allergen, text) in hits {
+            XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, text)
+        }
+        // Gegenprobe: Zweifel ohne Zusicherung im selben Abschnitt, anderer Satz, Zusicherung ohne Zweifel.
+        let none: [(Allergen, String)] = [
+            (.gluten, "Kein Zuckerzusatz, garantiert glutenfrei"), (.gluten, "Glutenfrei, laktosefrei"),
+            (.gluten, "Wir garantieren, dass das Produkt glutenfrei ist"), (.nuts, "Nicht gefärbt, nussfrei"),
+            (.gluten, "Nicht garantiert vegan. Glutenfrei")
+        ]
+        for (allergen, text) in none {
+            XCTAssertNil(Detector.find(allergen, in: text), text)
+        }
+    }
+
+    /// T2 und R1-Rest: Ergänzungsstrich mit innerem Grundwort im letzten Wort.
+    func testLauf9T2SuspendedInnerHead() {
+        let custom: [(String, String)] = [
+            ("Erdbeere", "Erd- und Himbeerstücke"), ("Erdbeere", "Erd- und Himbeerpüree"),
+            ("Erdbeere", "Erd- und Himbeerfruchtzubereitung"), ("Erdbeere", "Erd- und Himbeersaftkonzentrat"),
+            ("Erdbeere", "Erd- und Himbeerkonfitüre"), ("Himbeere", "Him- und Brombeermark"),
+            ("Sauerkirsche", "Sauer- und Süßkirschsaft")
+        ]
+        for (entry, text) in custom {
+            XCTAssertEqual(Detector.customStatus(entry, in: text), .contains, text)
+            XCTAssertNil(Detector.find(.peanuts, in: text), text)
+        }
+        let nuts: [String] = ["Hasel- und Erdnussgranulat", "Hasel- und Erdnussstückchen", "Wal- und Erdnusshälften"]
+        for text in nuts {
+            XCTAssertEqual(Detector.find(.nuts, in: text)?.sure, true, text)
+            XCTAssertEqual(Detector.find(.peanuts, in: text)?.sure, true, text)
+        }
+        XCTAssertEqual(Detector.find(.nuts, in: "Hasel- und Macadamiastückchen")?.sure, true)
+        XCTAssertEqual(Detector.find(.molluscs, in: "Weich- und Krebstierextrakt")?.sure, true)
+        XCTAssertEqual(Detector.find(.crustaceans, in: "Weich- und Krebstierextrakt")?.sure, true)
+        XCTAssertEqual(Detector.expandingSuspendedHyphens("Erd- und Himbeerstücke"), "Erdbeerstücke und Himbeerstücke")
+        // Unverändert: Pinienkerne sind keine Schalenfrüchte, Kakaobutter ist keine Milch, "Erd-" vor Schalenfrüchten bleibt Erdnuss.
+        XCTAssertNil(Detector.find(.nuts, in: "Pinien- und Erdnussgranulat"))
+        XCTAssertNil(Detector.find(.milk, in: "Kakao- und Erdnussbutter"))
+        XCTAssertEqual(Detector.find(.peanuts, in: "Erd- und Schalenfrüchte")?.sure, true)
+        XCTAssertEqual(Detector.find(.peanuts, in: "Erd- und Haselnüsse")?.sure, true)
+    }
+
+    /// T3: Eigene Einträge bei fremdsprachigem Etikett ohne Übersetzung: nie "nichts gefunden"; mit anderen Namen des
+    /// Eintrags zählt die englische Fassung.
+    func testLauf9T3CustomWithoutTranslation() {
+        let strawberry = AllergyProfile(allergens: [], custom: ["Erdbeere"])
+        let fragole = label("it", [Ingredient(text: "fragole", translation: "", matchEN: "strawberries")])
+        XCTAssertEqual(AllergenCheck.verdict(for: fragole, profile: strawberry, appLanguage: "de").level, .contains)
+        XCTAssertEqual(Detector.customStatus("Erdbeere", in: "fragole |  | strawberries"), .contains)
+        // Eintrag ohne andere Namen: Zeile ohne Übersetzung bleibt ungeprüft.
+        let kaki = AllergyProfile(allergens: [], custom: ["Kaki"])
+        let sugar = label("it", [Ingredient(text: "zucchero", translation: "", matchEN: "sugar")])
+        let open = AllergenCheck.verdict(for: sugar, profile: kaki, appLanguage: "de")
+        XCTAssertEqual(open.level, .unclear)
+        XCTAssertEqual(open.unmatched, ["zucchero"])
+        XCTAssertEqual(AllergenCheck.nextStep(open, personName: nil), T("next.unmatched"))
+        // Mit Übersetzung, gleicher Sprache von App und Etikett oder anderen Namen samt englischer Fassung: geprüft.
+        let translated = label("it", [Ingredient(text: "zucchero", translation: "Zucker", matchEN: "sugar")])
+        XCTAssertEqual(AllergenCheck.verdict(for: translated, profile: kaki, appLanguage: "de").level, .nothingFound)
+        XCTAssertEqual(AllergenCheck.verdict(for: sugar, profile: kaki, appLanguage: "it").level, .nothingFound)
+        XCTAssertEqual(AllergenCheck.verdict(for: sugar, profile: strawberry, appLanguage: "de").level, .nothingFound)
+        // Englisches Etikett, deutsche App: Ohne Übersetzung nur mit anderen Namen geprüft.
+        let english = label("en", [Ingredient(text: "sugar", translation: "")])
+        XCTAssertEqual(AllergenCheck.verdict(for: english, profile: strawberry, appLanguage: "de").level, .nothingFound)
+        XCTAssertEqual(AllergenCheck.verdict(for: english, profile: kaki, appLanguage: "de").level, .unclear)
+        // Spuren-Satz ohne Übersetzung zählt mit; Gruppen (Laktose) suchen selbst auf Englisch.
+        let traces = label("it", [Ingredient(text: "zucchero", translation: "Zucker", matchEN: "sugar")],
+                           traces: "Può contenere tracce di cachi.", tracesEN: "May contain traces of persimmon.")
+        XCTAssertEqual(AllergenCheck.verdict(for: traces, profile: kaki, appLanguage: "de").level, .unclear)
+        let lactose = AllergyProfile(allergens: [], custom: ["group:lactose"])
+        XCTAssertEqual(AllergenCheck.verdict(for: sugar, profile: lactose, appLanguage: "de").level, .nothingFound)
+        // E-Nummern heißen überall gleich.
+        let eNumber = label("it", [Ingredient(text: "E330", translation: "", matchEN: "E330")])
+        XCTAssertEqual(AllergenCheck.verdict(for: eNumber, profile: kaki, appLanguage: "de").level, .nothingFound)
+    }
+
+    /// T4: englische Ein-Wort-Formen.
+    func testLauf9T4EnglishOneWordForms() {
+        for text in ["wholewheat flour", "oatmilk", "oatcakes", "Oatmilk (water, oats)"] {
+            XCTAssertEqual(Detector.find(.gluten, in: text)?.sure, true, text)
+        }
+    }
+
+    /// T5: Zweitliste fremder Sprachen.
+    func testLauf9T5ForeignWords() {
+        let hits: [(Allergen, String)] = [
+            (.milk, "formaggi"), (.gluten, "paneermeel"), (.nuts, "schalenvruchten"), (.eggs, "mayonaise"),
+            (.gluten, "moutextract"), (.soy, "śladowe ilości soi"), (.soy, "lecytyna z soi"), (.gluten, "pão ralado"),
+            (.sulphites, "anidrido sulfuroso"), (.molluscs, "chocos"), (.molluscs, "berbigão"), (.molluscs, "encornets"),
+            (.molluscs, "pétoncles"), (.molluscs, "coques"), (.fish, "abadejo"), (.crustaceans, "quisquillas"),
+            (.nuts, "fruits à coques"), (.mustard, "moutarde")
+        ]
+        for (allergen, text) in hits {
+            XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, text)
+        }
+        let none: [(Allergen, String)] = [
+            (.gluten, "moutarde"), (.molluscs, "fruits à coques"), (.molluscs, "chocolat"), (.milk, "paneermeel"),
+            (.eggs, "vegan mayonaise"), (.soy, "soif")
+        ]
+        for (allergen, text) in none {
+            XCTAssertNil(Detector.find(allergen, in: text), text)
+        }
+    }
+
+    /// T6: andere Namen häufiger eigener Einträge in den acht Sprachen; Hinweis im Profil.
+    func testLauf9T6CustomSynonyms() {
+        let contains: [(String, String)] = [
+            ("Karotte", "Möhren"), ("Karotte", "Mohrrüben"), ("Karotte", "carrots"), ("Möhren", "Karotten"),
+            ("Huhn", "Hähnchenbrust"), ("Huhn", "chicken"), ("Chicken", "Hähnchenbrust"), ("Palmöl", "Palmfett"),
+            ("Palmöl", "Palmkernöl"), ("Palmöl", "palm oil"), ("Rosinen", "Sultaninen"), ("Rosinen", "Korinthen"),
+            ("Rosinen", "raisins"), ("Sultaninen", "Rosinen"), ("Corn", "maize starch"), ("Mais", "corn starch"),
+            ("Maize", "Maisstärke"), ("Paprika", "poivron"), ("Paprika", "bell peppers"), ("Erdbeere", "strawberries"),
+            ("Erdbeere", "fraises")
+        ]
+        for (entry, text) in contains {
+            XCTAssertEqual(Detector.customStatus(entry, in: text), .contains, "\(entry) | \(text)")
+        }
+        let possible: [(String, String)] = [
+            ("Huhn", "Geflügelfleisch"), ("Chicken", "poultry"), ("Paprika", "Chili"), ("Palmöl", "pflanzliche Fette (Palm, Kokos)")
+        ]
+        for (entry, text) in possible {
+            XCTAssertEqual(Detector.customStatus(entry, in: text), .possible, "\(entry) | \(text)")
+        }
+        let none: [(String, String)] = [
+            ("Rosinen", "raising agent"), ("Raisins", "self-raising flour"), ("Mais", "tomilho"), ("Corn", "acorn"),
+            ("Corn", "peppercorns"), ("Corn", "cornichons"), ("Chicken", "Hühnervollei"), ("Chicken", "pollock"),
+            ("Paprika", "pimenta preta"), ("Paprika", "red peppercorns"), ("Karotte", "zoethoutwortel"),
+            ("Karotte", "beta-carotene"), ("Karotte", "Beta-Carotin"), ("Mais", "milho-painço"), ("Erdbeere", "fromage frais"),
+            ("Rosinen", "blackcurrant"), ("Rosinen", "black currant juice"), ("Kip", "kippers")
+        ]
+        for (entry, text) in none {
+            XCTAssertNil(Detector.customStatus(entry, in: text), "\(entry) | \(text)")
+        }
+        XCTAssertNotNil(Detector.synonyms(for: Detector.normalize("Möhren")))
+        XCTAssertNil(Detector.synonyms(for: Detector.normalize("Kaki")))
+        // Hinweis im Profil: Varianten einzeln eintragen, mit Beispiel in Klammern (in allen acht Sprachen).
+        XCTAssertTrue(T("profile.custom.footer").contains("("))
+    }
+
+    /// T7: "alkoholfreies Bier" für den eigenen Eintrag "Alkohol" ist "möglich" (bis 0,5 %).
+    func testLauf9T7NegatedCustomIsPossible() {
+        XCTAssertEqual(Detector.customStatus("Alkohol", in: "alkoholfreies Bier"), .possible)
+        XCTAssertEqual(Detector.customStatus("Alcohol", in: "alcohol free beer"), .possible)
+        XCTAssertEqual(Detector.customStatus("Alcohol", in: "non-alcoholic beer"), .possible)
+        XCTAssertEqual(Detector.customStatus("Alkohol", in: "Alkohol"), .contains)
+        XCTAssertNil(Detector.customStatus("Alkohol", in: "Wasser"))
+        let beer = label("de", [Ingredient(text: "alkoholfreies Bier", translation: "")])
+        let verdict = AllergenCheck.verdict(for: beer, profile: AllergyProfile(allergens: [], custom: ["Alkohol"]), appLanguage: "de")
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertEqual(verdict.hits.first?.status, .possible)
+    }
+
+    /// T8: englische Namen für Käse, Bier, Gebäck, Fisch, Sulfite, Weichtiere und Sesam.
+    func testLauf9T8EnglishNames() {
+        let hits: [(Allergen, String)] = [
+            (.milk, "Stilton"), (.milk, "Wensleydale"), (.milk, "Red Leicester"), (.milk, "Double Gloucester"), (.milk, "Edam"),
+            (.gluten, "lager"), (.gluten, "ale"), (.gluten, "stout"), (.gluten, "pretzel"), (.gluten, "Laugengebäck"),
+            (.fish, "basa"), (.fish, "kipper"), (.sulphites, "SO2"), (.molluscs, "winkles"), (.sesame, "benne seeds")
+        ]
+        for (allergen, text) in hits {
+            XCTAssertEqual(Detector.find(allergen, in: text)?.sure, true, text)
+        }
+        let none: [(Allergen, String)] = [
+            (.gluten, "ginger ale"), (.gluten, "Może zawierać orzechy, ale może też zawierać sezam"), (.milk, "edamame"),
+            (.gluten, "kühl lagern"), (.milk, "Leicester"), (.fish, "Basilikum")
+        ]
+        for (allergen, text) in none {
+            XCTAssertNil(Detector.find(allergen, in: text), text)
+        }
+    }
+
+    /// K3-Rest2: Hauptschritt ohne gewählte Allergene nennt die andere Person.
+    func testLauf9K3NoProfileStepNamesPerson() {
+        let verdict = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Zucker", translation: "")]),
+                                            profile: AllergyProfile(allergens: []), appLanguage: "de")
+        XCTAssertTrue(verdict.profileEmpty)
+        XCTAssertEqual(AllergenCheck.nextStep(verdict, personName: "Mia"), T("next.profile.for", "Mia"))
+        XCTAssertTrue(AllergenCheck.nextStep(verdict, personName: "Mia").contains("Mia"))
+        XCTAssertEqual(AllergenCheck.nextStep(verdict, personName: nil), T("next.profile"))
+        XCTAssertNotEqual(T("next.profile.for", "Mia"), "next.profile.for")
+    }
+
+    /// R9-Rest: "Uva" trifft die Verkleinerung "uvetta".
+    func testLauf9R9Diminutive() {
+        XCTAssertEqual(Detector.customStatus("Uva", in: "uvetta"), .contains)
+        XCTAssertEqual(Detector.customStatus("Uva", in: "uvette"), .contains)
+        XCTAssertTrue(Detector.customForms("uva").stems.contains("uvett"))
+        XCTAssertNil(Detector.customStatus("Mela", in: "melanzane"))
     }
 }

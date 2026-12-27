@@ -614,3 +614,58 @@ anderes Fundwort (gleiches Allergen); kein echter Treffer verloren. Alltagszutat
 
 ### Offen (Lauf 8)
 - Zweifel über ein Komma hinweg („Nie gwarantujemy, że produkt jest bezglutenowy“) wirkt weiter nur im eigenen Abschnitt.
+  (Erledigt in Lauf 9, T1.)
+
+## Prüfrunde 27.12., Lauf 9
+
+Grundlage: Funktions-Nachprüfung Lauf 8 (Stand 38a27058a, CI grün, 141 Tests), Aufgaben T1–T8, K3-Rest2, R9-Rest.
+Kern unverändert, Aussehen unverändert (nur Texte). Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests
+`testLauf9…` (10). Ein bestehender Test geändert (mit Kommentar): `testCustomEntriesInCompoundsAndPlural` ruft das Urteil
+mit `appLanguage: "de"` (sonst hängt es nach T3 von der Gerätesprache ab).
+
+Falsche Entwarnungen:
+- **T1 Zweifel vor dem Komma:** `negationSections` teilt erst in Sätze (Punkt/!/? vor Leerzeichen, Zeilenumbruch, „|“),
+  dann in Abschnitte. Steht in einem Abschnitt Zweifel + Zusicherung (`hasDoubtedGuarantee`), werden die Verneinungen im
+  ganzen Satz aufgehoben („Wir können nicht garantieren, dass … glutenfrei ist“, pl „Nie możemy zagwarantować, że …
+  bezglutenowy“, en „We cannot guarantee, that … nut free“). „Kein Zuckerzusatz, garantiert glutenfrei“ bleibt Entwarnung.
+- **T2 / R1-Rest Ergänzungsstrich:** `innerHead` sucht im letzten Wort beer/berr/kirsch/nuss/nüss/tier (ab dem dritten
+  Buchstaben) und hängt den Rest ab dort an („Erd- und Himbeerstücke“ → „Erdbeerstücke“, „Sauer- und Süßkirschsaft“,
+  „Weich- und Krebstierextrakt“, „Hasel- und Erdnussgranulat“ → „Haselnussgranulat“; bei „nuss“ nur `nutPrefixes`).
+  Ersetzt den Lauf-8-`nutTail`. Hasel/Wal/Para ohne bekanntes Grundwort + „nuss“ (`nutOnlyPrefixes`).
+- **T3 eigene Einträge ohne Übersetzung:** `AllergenAnalysis.linesUncheckedForCustom` (Etikett in anderer oder unbekannter
+  Sprache als die App, Zeile oder Spuren-Satz ohne Übersetzung, keine E-Nummer, Gruppen ausgenommen) → Zeilen kommen in
+  `Verdict.unmatched`, also nie „nichts gefunden“ (Text „next.unmatched“). Haben alle eigenen Einträge eine Synonym-Gruppe
+  (T6) und die Zeile eine echte englische Fassung (oder das Etikett ist englisch), gilt sie als geprüft.
+  `AllergenCheck.verdict(…, appLanguage:)` (Standard `AllergenAnalysis.appLanguage`). `lacksMatchText` aus
+  `linesWithoutMatchText` herausgezogen (gleiches Verhalten).
+- **T4:** wholewheat, oatmilk, oatcake, oatdrink (Wortanfang).
+- **T5 Zweitliste:** formaggi; paneermeel (statt falsch „paniermeel“; kein Paneer mehr), moutextract/-meel/-azijn/-siroop/
+  -stroop, „mout“ nur ganz (nicht „moutarde“); schalenvrucht/schaalvrucht; mayonaise (vegan/plantaardig ausgenommen);
+  pl „soi“ ganz; pt pão ralado, anidrido sulfuroso, chocos (ganz, nicht „choco“), berbigão; fr encornet, pétoncle, „coques“
+  ganz (nicht „fruits à coques“); es abadejo, quisquilla.
+- **T6 Synonyme:** `Detector.customSynonyms` (7 Gruppen: Karotte, Huhn, Palmöl, Rosinen, Mais, Paprika, Erdbeere; Namen in
+  8 Sprachen; Leerzeichen am Rand = Wortgrenze; `maybe` = nur „möglich“: Geflügel/poultry …, Palm, Chili/Cayenne …, Polenta;
+  eigene Fehlfreunde: pollock, raising, peppercorn, milho-painço, wortelpeterselie …). Gruppe über Name oder Grundform des
+  Eintrags (`synonyms(for:)`). Profil-Fußzeile „Schreib Varianten ruhig einzeln dazu (z. B. …)“ in 8 Sprachen.
+- **T7:** Eigener Eintrag nur verneint gefunden („alkoholfreies Bier“, „alcohol free“, „non-alcoholic“) → „möglich“
+  (`customFoundNegated`). Gilt für alle eigenen Einträge (auch „zuckerfrei“ bei „Zucker“).
+- **T8:** Stilton, Wensleydale, Red Leicester, Double Gloucester, Edam (ganz, nicht Edamame); lager/ale/stout (ganz;
+  Ausnahmen ginger ale und polnisch „ale może/nie/bez/też …“ = „aber“), pretzel, Laugengebäck/-stange; basa (ganz),
+  kipper; SO2 (ganz); winkle; benne seed.
+- **R9-Rest:** `customForms`: kurze Wörter auf -a/-o bekommen „-ett“ („uva“ → „uvetta“, „uvette“).
+- **K3-Rest2:** Hauptschritt ohne gewählte Allergene nennt die Person (`next.profile.for`, 8 Sprachen).
+
+Weitere Fehlfreunde eigener Einträge: `customClashes` „raisin“ (raising agent), „kip“ (kipper, kipferl), „corn“ + cornichon.
+
+Nachbau `py16/det.py` (aus `py14/det.py`, an Lauf 9 angepasst): Lauf-9-Proben 142/142, Lauf-8-Proben 173/173; Test-
+Erwartungen aus `SpurenfreiTests.swift` alt/neu ohne neue Abweichung (73 neue Prüfungen erfüllt). Vergleich alt/neu über
+4331 Texte (py7b/py10/py12/py14): 43 geändert, alle gewollt (neue Wörter, 6 × Erdnuss-Fehlalarm „Erd- und Himbeer…“ weg,
+2 × Haselnuss dazu); kein echter Treffer verloren. Alltagszutaten in 8 Sprachen (1260): 26 Treffer vorher, 26 nachher.
+Eigene Einträge 193 × 4331: 745 Änderungen – 702 neu „enthält“ (Synonyme, gewollt), 30 neu „möglich“ (Chili für Paprika,
+Polenta für Mais, alkoholfrei), 3 „möglich“ → „enthält“, 10 Fehlalarme weg (Erdnuss bei Erd-/Himbeer, Raisins bei
+self-raising, Corn bei cornichons, Kip bei kipper).
+
+### Offen (Lauf 9)
+- T3 zeigt den allgemeinen Text „next.unmatched“ / „verdict.unclear.unmatched“ (fehlende Abgleich-Fassung), keinen eigenen
+  Text für fehlende Übersetzung bei eigenen Einträgen.
+- Synonym-Gruppen nur für 7 häufige Einträge; andere Einträge bleiben bei der „unklar“-Regel ohne Übersetzung.

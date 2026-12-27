@@ -139,6 +139,7 @@
 "next.contains" = "Pas pour %1$@ : contient %2$@.";
 "next.none" = "Compare avec l’emballage à l’achat. Les recettes changent.";
 "next.profile" = "Choisis tes allergènes dans ton profil et Spurenfrei les recherchera.";
+"next.profile.for" = "Choisis les allergènes de %@ dans le profil et Spurenfrei les recherchera.";
 "next.retake" = "Photographie à nouveau le dos pour que toute la liste soit lisible.";
 "next.traces" = "Peut contenir des traces de %@. Décide selon ta réaction.";
 "next.traces.severe" = "Mieux vaut éviter pour %1$@ : peut contenir des traces de %2$@.";
@@ -177,7 +178,7 @@
 
 "profile.allergens.footer" = "Les 14 allergènes majeurs à déclarer dans l’UE. Lettres comme sur beaucoup de cartes.";
 "profile.custom.add" = "Ajouter";
-"profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. Balaie vers la gauche pour supprimer.";
+"profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. N’hésite pas à ajouter les variantes séparément (p. ex. potiron et citrouille). Balaie vers la gauche pour supprimer.";
 "profile.custom.placeholder" = "p. ex. kiwi, fraise, ail";
 "profile.group.add" = "Ajouter %@";
 "profile.people.footer" = "Chaque vérification vaut pour tous. Balaie pour supprimer.";

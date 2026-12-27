@@ -139,6 +139,7 @@
 "next.contains" = "Nicht für %1$@: enthält %2$@.";
 "next.none" = "Beim Kauf kurz mit der Packung vergleichen. Rezepturen ändern sich.";
 "next.profile" = "Wähle im Profil deine Allergene, dann sucht Spurenfrei gezielt danach.";
+"next.profile.for" = "Wähle im Profil die Allergene von %@, dann sucht Spurenfrei gezielt danach.";
 "next.retake" = "Die Rückseite noch einmal fotografieren, damit die ganze Liste lesbar ist.";
 "next.traces" = "Spuren von %@ möglich. Entscheide nach deiner Verträglichkeit.";
 "next.traces.severe" = "Für %1$@ lieber meiden: Spuren von %2$@ möglich.";
@@ -177,7 +178,7 @@
 
 "profile.allergens.footer" = "Die 14 Hauptallergene, die in der EU gekennzeichnet werden müssen. Buchstaben wie auf vielen Speisekarten.";
 "profile.custom.add" = "Hinzufügen";
-"profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Zum Löschen nach links wischen.";
+"profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Schreib Varianten ruhig einzeln dazu (z. B. Möhre und Karotte). Zum Löschen nach links wischen.";
 "profile.custom.placeholder" = "z. B. Kiwi, Erdbeere, Knoblauch";
 "profile.group.add" = "%@ hinzufügen";
 "profile.people.footer" = "Jede Prüfung gilt für alle. Zum Löschen nach links wischen.";

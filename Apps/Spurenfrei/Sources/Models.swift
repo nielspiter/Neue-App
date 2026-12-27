@@ -82,14 +82,40 @@ struct AllergenAnalysis: Codable, Equatable {
     /// Ebenfalls ausgenommen sind Zutaten, die auf Englisch genauso heißen (`isSameInEnglish`, Lauf 4, N3).
     var linesWithoutMatchText: [String] {
         guard needsMatchText else { return [] }
-        func missing(_ english: String?, for original: String) -> Bool {
-            let key = Matching.key(english ?? "")
-            if key.isEmpty { return true }
-            return key == Matching.key(original) && !AllergenAnalysis.isENumber(original)
-                && !AllergenAnalysis.isSameInEnglish(original)
+        var lines = ingredients.filter { AllergenAnalysis.lacksMatchText($0.matchEN, $0.text) }.map(\.text)
+        if !Matching.key(tracesOriginal).isEmpty && AllergenAnalysis.lacksMatchText(tracesEN, tracesOriginal) {
+            lines.append(tracesOriginal)
         }
-        var lines = ingredients.filter { missing($0.matchEN, for: $0.text) }.map(\.text)
-        if !Matching.key(tracesOriginal).isEmpty && missing(tracesEN, for: tracesOriginal) { lines.append(tracesOriginal) }
+        return lines
+    }
+
+    /// Fehlt die englische Fassung einer Zeile (leer oder nur das Original wiederholt)?
+    static func lacksMatchText(_ english: String?, _ original: String) -> Bool {
+        let key = Matching.key(english ?? "")
+        if key.isEmpty { return true }
+        return key == Matching.key(original) && !isENumber(original) && !isSameInEnglish(original)
+    }
+
+    /// Lauf 9 (T3): Zeilen, in denen eigene Einträge nicht sicher gesucht werden können. Eigene Einträge stehen in der
+    /// Sprache der App; ein Etikett in einer anderen (oder unbekannten) Sprache wird über die Übersetzung je Zeile
+    /// geprüft. Fehlt sie, bleibt die Zeile ungeprüft ("fragole" ohne Übersetzung für "Erdbeere"), außer jeder eigene
+    /// Eintrag hat andere Namen in allen Sprachen (`Detector.customSynonyms`) und die Zeile hat ihre englische Fassung.
+    /// Gruppen (Laktose, Histamin …) suchen auch auf Englisch und zählen nicht. E-Nummern heißen überall gleich.
+    func linesUncheckedForCustom(_ custom: [String], appLanguage: String) -> [String] {
+        guard kind == .label, labelCode.isEmpty || isForeignLabel(appLanguage: appLanguage) else { return [] }
+        let entries = custom.filter { IntoleranceGroup.group(for: $0) == nil && !Detector.normalize($0).isEmpty }
+        guard !entries.isEmpty else { return [] }
+        let allKnown = entries.allSatisfy { Detector.synonyms(for: Detector.normalize($0)) != nil }
+        // Ein englisches Etikett ist selbst seine englische Fassung.
+        let english = labelCode == "en"
+        func unchecked(_ original: String, translation: String, matchEN: String?) -> Bool {
+            guard !Matching.key(original).isEmpty, Matching.key(translation).isEmpty,
+                  !AllergenAnalysis.isENumber(original) else { return false }
+            let hasEnglish = english || !AllergenAnalysis.lacksMatchText(matchEN, original)
+            return !(allKnown && hasEnglish)
+        }
+        var lines = ingredients.filter { unchecked($0.text, translation: $0.translation, matchEN: $0.matchEN) }.map(\.text)
+        if unchecked(tracesOriginal, translation: tracesStatement, matchEN: tracesEN) { lines.append(tracesOriginal) }
         return lines
     }
 
@@ -400,7 +426,9 @@ enum AllergenCheck {
     }
 
     /// Eigene Treffer heraussuchen und das Urteil bilden.
-    static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile) -> Verdict {
+    /// Lauf 9 (T3): `appLanguage` ist die Sprache der Übersetzung je Zeile (wie beim Berichtigen).
+    static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile,
+                        appLanguage: String = AllergenAnalysis.appLanguage) -> Verdict {
         let tracesMatter = profile.severity.tracesMatter
         var hits: [Hit] = profile.allergens.compactMap { allergen in
             detect(allergen, in: analysis, tracesMatter: tracesMatter).map { found -> Hit in
@@ -441,7 +469,10 @@ enum AllergenCheck {
         let untranslated = analysis.untranslated ?? []
         if level == .nothingFound && !untranslated.isEmpty { level = .unclear }
         // Etikett in einer Sprache, die der Abgleich nicht selbst kennt, ohne englische Fassung: keine Entwarnung.
-        let unmatched = analysis.kind == .label ? analysis.linesWithoutMatchText.filter { !untranslated.contains($0) } : []
+        var unmatched = analysis.kind == .label ? analysis.linesWithoutMatchText.filter { !untranslated.contains($0) } : []
+        // Lauf 9 (T3): Zeilen ohne Übersetzung, in denen eigene Einträge nicht gesucht werden können: keine Entwarnung.
+        let customLines = analysis.linesUncheckedForCustom(profile.custom, appLanguage: appLanguage)
+        for line in customLines where !untranslated.contains(line) && !unmatched.contains(line) { unmatched.append(line) }
         if level == .nothingFound && !unmatched.isEmpty { level = .unclear }
         // Ohne gewählte Allergene gibt es nichts, wonach gesucht wurde: keine Entwarnung.
         if level == .nothingFound && profile.isEmpty { level = .unclear }
@@ -502,7 +533,11 @@ enum AllergenCheck {
             switch verdict.kind {
             case .dish, .menu: return verdict.hits.isEmpty ? T("next.ask.general") : T("next.ask", names)
             default:
-                if verdict.hits.isEmpty && verdict.profileEmpty { return T("next.profile") }
+                // Lauf 9 (K3-Rest2): bei einer anderen Person mit ihrem Namen.
+                if verdict.hits.isEmpty && verdict.profileEmpty {
+                    if let name = personName, !name.isEmpty { return T("next.profile.for", name) }
+                    return T("next.profile")
+                }
                 if verdict.hits.isEmpty && !verdict.untranslated.isEmpty {
                     return T("next.untranslated", verdict.untranslated.prefix(2).joined(separator: ", "))
                 }

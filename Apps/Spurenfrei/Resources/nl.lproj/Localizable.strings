@@ -139,6 +139,7 @@
 "next.contains" = "Niet voor %1$@: bevat %2$@.";
 "next.none" = "Vergelijk bij het kopen met de verpakking. Recepten veranderen.";
 "next.profile" = "Kies je allergenen in je profiel, dan zoekt Spurenfrei er gericht naar.";
+"next.profile.for" = "Kies de allergenen van %@ in het profiel, dan zoekt Spurenfrei er gericht naar.";
 "next.retake" = "Fotografeer de achterkant opnieuw zodat de hele lijst leesbaar is.";
 "next.traces" = "Kan sporen van %@ bevatten. Beslis op basis van je reactie.";
 "next.traces.severe" = "Beter vermijden voor %1$@: kan sporen van %2$@ bevatten.";
@@ -177,7 +178,7 @@
 
 "profile.allergens.footer" = "De 14 belangrijkste allergenen die in de EU vermeld moeten worden. Letters zoals op veel menukaarten.";
 "profile.custom.add" = "Toevoegen";
-"profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Veeg naar links om te verwijderen.";
+"profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Voeg varianten gerust apart toe (bijv. courgette en zucchini). Veeg naar links om te verwijderen.";
 "profile.custom.placeholder" = "bijv. kiwi, aardbei, knoflook";
 "profile.group.add" = "%@ toevoegen";
 "profile.people.footer" = "Elke controle geldt voor iedereen. Veeg om te verwijderen.";
