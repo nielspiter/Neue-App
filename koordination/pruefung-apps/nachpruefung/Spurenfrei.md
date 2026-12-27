@@ -154,3 +154,22 @@ D33-Rest .searchable nicht über dem eigenen Titel (ShelfView.swift:44, 53-55).
 K3-Rest VerdictDot (Parts.swift:487) ungenutzt → nutzen oder entfernen; verdict.unclear.sub „deine Allergene“ → Name der Person.
 D34-Rest Haftungshinweis im Vollbild in Kartensprache.
 Tests fehlen: eigene Einträge it/es/pt/nl/pl, Zweifel hinter Verneinung, Ergänzungsstrich, Meeresfrüchte, ß.
+
+# Spurenfrei Design-Nachprüfung Lauf 6 (frischer Prüfer, Bilder 5502a6c0f aus Stand 4c620e545)
+Noten vorher (Lauf 5): 7 · 7,5 · 8 · 7 · 6,5 → nachher: leicht/modern 7,5 · menschlich 6,5 · eigenständig 8 · Klarheit 8 · Handwerk 6,5.
+D40 Bezahlseite: „Beispielpreise, nur für Bildschirmfotos.“ sichtbar (y≈632); drei Links je 56 px untereinander; „Günstiger pro Monat“ ohne Zahl → Hinweis weg (falls Kern: notieren), Links eine Zeile, „spart 50 %“.
+D41 Bezahlseite größte Schrift: Untertitel 5 Zeilen, kein Preis sichtbar, Abzeichen abgeschnitten, Knopftext wächst nicht, X 46 px fett (Kern? prüfen).
+D42 Start (2-pruefen): „Letzter Beleg“ von Menüleiste abgeschnitten, „…geprüf…“ abgeschnitten, Titel „Für mich ohne …“ bricht bei vielen Allergenen → Sucher 185 → ~130 px, Zweitzeile 2 Zeilen, Titel „Für mich“ + Allergen-Chips.
+D43 Ergebnis: vier Markierungsarten (rosa Fläche, rote Linie, rot gestrichelt, gelb gestrichelt); Legende je Person verschieden („gestrichelt = Spur“ vs „gelb = Spur“) → zwei Codes (Fläche = enthalten, gestrichelt = Spur), Farbe nur nach Stärke, eine Legende direkt unter der Zutatenliste.
+D44 Begründungszeilen 11–12 pt Mono grau #8A8F99 (≈3,3:1) → SF 13–15 pt, ≥ 4,5:1; Mono nur Kopf und Leitlinien.
+D45 Schwarzer Druckerschlitz 3–4 px x 16–398 breiter als Beleg (x 20–394), dunkel unsichtbar → kartenbreit mit Verlauf/Innenschatten oder weg.
+D46 Ergebnis gescrollt: großer Titel scheint unscharf hinter Kopfleiste durch; unten Text vom Fertig-Knopf überdeckt → Material-Kopfleiste beim Scrollen, 24-px-Verlauf über dem Knopf.
+D47 Fragebogen Allergene: Weiter-Knopf auf Kante der 5. Karte, kein Scroll-Hinweis, eckige 18-px-Kästchen, Symbole ungleich schwer → Verlauf + „+9 weitere“, runde 24-px-Häkchen, Symbole einheitlich.
+D48 Fragebogen Stärke: kein Auswahlzustand, kein Knopf, 190 px leer, Karten ohne Symbole, Preistext angeklebt → Stufen-Symbole/Farbbalken, Vorauswahl, Weiter-Knopf wie Schritt 2 (Kern-Fragebogen? prüfen).
+D49 Schutzplan: Rand 21 statt 25 px, keine Schrittanzeige, Knopf bis y≈897 auf Home-Balken, drei dichte Absätze → Rand 24, ≥ 34 px unten, Schritte je eine Zeile mit Symbol.
+D50 Karte: Neigung −1,5° macht Leitlinien schräg, Nummern 01–04 10 pt hellgrau, „Dazu: Schon Spuren sind gefährlich…“ holprig, dunkel reinweiß blendet, Begriffe uneinheitlich („Schalenfrüchte (Nüsse)“ vs „Nüsse (Mandeln …)“) → Neigung nur Schatten, dunkel #EDEDED, ein Begriff, Warnfeld mit Symbol.
+D51 Karte Vollbild: Nüsse-Eintrag 4 Zeilen à 36 pt, Text läuft unter Sprachleiste, leere Fläche darunter → Oberbegriff groß, Beispiele 20 pt, Warnung als rotes Band oben, Leiste in Sicherheitsabstand.
+D52 Produkte: Werkzeugleiste über Suche, Titel darunter (y≈210), Vorschaubilder 44 px unscharf, möglich/Spuren/enthalten gleiches Rot → Titel → Suche → Chips, 56 px mit Urteils-Badge, Symbol für Spur/möglich.
+D53 Begrüßung: „Blick“ allein in Zeile 2, 110 px leer, kein Motiv → zwei ausgewogene Zeilen, Beleg größer/animiert anstreichen.
+D54 Schließen-X auf eckigem grauem Feld (Bezahlseite, Zustimmung); Erinnerungssatz abgeschnitten (Kern? prüfen).
+D55 Profil: Textanfänge x≈74 vs 33, 60 px leer über Titel, Allergene 12 pt grau, „Gratis-Analysen“ statt „Prüfungen“ (Kern CoreSettingsView; App-Text über CoreText.overrides möglich).
