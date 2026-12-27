@@ -153,9 +153,9 @@ struct TranscriptAssembler {
         // Sätzen berichtigt die Erkennung auch nach einer Pause noch einzelne Wörter; unter einem Viertel zählt das als Korrektur.
         if (silence ?? 0) >= newSentencePause { return !before.isEmpty && !after.isEmpty && lostWords(before, in: after) * 4 >= max(before.count, 1) }
         // Ohne Zeiten: höchstens halb so viele Wörter und kein Anfang des alten Textes (das wäre eine Korrektur). Beim Lesen einer Datei
-        // beginnt so auch ein Satz, der mit demselben Wort anfängt.
+        // beginnt so auch ein Satz, der mit demselben Wort anfängt; ebenso, wenn der alte echte Zeiten hat: Dann war er schon fertig.
         if old.count >= 3, new.count * 2 <= old.count {
-            return silence == nil || !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
+            return silence == nil || oldLast.end > oldFirst.start || !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
         }
         guard !before.isEmpty, !after.isEmpty else { return false }
         // Beim Lesen einer Datei ist die Pause nicht zu sehen. Berichtigt wird dort meist ein Wort; fehlen mehrere und mindestens ein
