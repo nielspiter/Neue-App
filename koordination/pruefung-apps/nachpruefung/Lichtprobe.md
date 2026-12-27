@@ -187,3 +187,86 @@ Nachgerechnet mit 29 Projektfotos, 27 Prüffotos (JPG) und 75 Bildern aus andere
 - Erkennung von Gesicht und Schärfe (Apple-Bausteine), die zwei HEIC-Prüffotos, echtes HDR, Live und RAW.
 - 50 Fotos mit 48 Megapixeln (Speicher), abgelehnte Fotos-Erlaubnis, echter Kauf und Wiederherstellen.
 - Sprachgefühl der 8 Sprachen: nur Vollständigkeit, Platzhalter und eine Stichprobe von 18 Texten geprüft.
+
+# 27.12., Funktion nach N1–N3
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüfter Stand: **79f5c8687**, verglichen mit 1f3b043f7 (zuletzt nachgeprüft). Einen Bericht des Bauers gab es nicht. Prüfung am Quelltext, dazu das Protokoll des roten Laufs 52145611248.
+
+Pfade ohne Zusatz liegen unter `Apps/Lichtprobe/`, Ansichten unter `Sources/Views/`.
+
+**Urteil: bestanden, unter Vorbehalt des grünen Laufs 52163275883.** N1–N3 und K1–K11 sind behoben. Kein schwerer und kein mittlerer neuer Mangel, sechs kleine (P1–P6).
+
+## 1. Der rote Lauf 52145611248
+
+**Ursache: Schwäche des Tests, kein Fehler der App.**
+
+- 112 Tests liefen, 110 bestanden, 1 übersprungen (`testHdrBleibtErhalten`), 1 rot: `testPruefenEinerSerieLaesstSichAbbrechen`. Alle fünf Fehlermeldungen gehören zu diesem einen Test.
+- Der Test wartete höchstens etwa 5 Sekunden (500 × 10 ms) auf das dritte Foto. Der Mac war sehr langsam (112 Tests in 43 Minuten) und maß da noch das **erste** Foto. Der Test brach also zwei Fotos zu früh ab.
+- Die App verhielt sich dabei richtig: Das unfertige Foto wurde verworfen, die Meldung hieß „0 von 5“, und danach wurde kein weiteres Foto geladen (1 statt 3 geholt). Alle fünf Abweichungen folgen aus dem zu frühen Abbruch.
+- **Verdeckt 79f5c8687 etwas? Nein.** Geändert ist nur `warteBis` (`Tests/NachUmbauTests.swift`:31–36), jetzt bis 180 Sekunden. Gewartet wird nur **vor** dem Abbruch. Die Prüfungen danach (sofort frei, 2 Fotos bleiben, Meldung, nichts wird nachgeladen) sind wortgleich und warten nicht. Bleibt die App hängen, wird der Test weiter rot.
+- Der App-Code im roten Lauf (bc3df7fe1), im wartenden Lauf (221e4eadf) und in 79f5c8687 ist gleich. Unterschiede: nur dieser Test und Dateien für die Läufe. Die 110 grünen Tests gelten also auch für den geprüften Stand.
+- **Lücke:** Der Abbruch *während des Messens* ist seither in keinem Test mehr fest geprüft, nur der beim Laden. Vorschlag: eigener Test, der ab `geholt == 1` beim Messen abbricht.
+
+## 2. Offene Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Laden aus iCloud abbrechen | **bestanden** | Abbrechen-Knopf LichtView:55–57; spätes Foto wird verworfen, zählt nicht, das vorige Foto bleibt (Werkstatt:515, 570–574; RootView:67–68). `testLadenAusICloudLaesstSichAbbrechen`, `testAbbrechenBehaeltDasVorigeFoto`. Kein Bedien-Test auf den Knopf |
+| N2 Horizont von Hand | **bestanden** | Immer im Umschalter, auch in der Serie (Befund.swift:89–94, BefundSeite:36, SerieView:628); beide Richtungen, Winkel kommt in der Datei an: `testVonHandGedrehtKommtInDerDateiAn`. Erkennungsregel unverändert. Bei einem anderen Befund (z. B. „Zu dunkel“) erst nach dem Richten erreichbar (BefundSeite:281) |
+| N3 Datenschutz-Datei, C617.1 | **bestanden** | `Resources/PrivacyInfo.xcprivacy` gelesen: C617.1 und CA92.1; `testDatenschutzDateiNenntDateiZeiten` prüft die Datei im gebauten Paket |
+| K1 Unveränderte zweite Kopie | **bestanden** | Lage „bleibt unverändert“ (SerieView:50–52), auch im Einzelfoto kein Sichern-Knopf (BefundSeite:274); `testOhneAenderungEntstehtKeineZweiteKopie` |
+| K2 Farbe nach dem Sichern | **bestanden** | SerieView:191, 199; `testFarbeMitrichtenLaesstGesichertesInRuhe` |
+| K3 „Sichere …“ statt „Prüfe …“ | **bestanden** | SerieView:107; `testKopfzeileSagtSichernOderPruefen` |
+| K4 Serie abbrechen, Rückfrage | **bestanden** | SerieView:170–181, 282–287, 365–367, 386. Eine gerade geschriebene Kopie zählt noch, nichts wird doppelt gesichert: `testSichernEinerSerieLaesstSichAbbrechen`, `testNeueSerieFragtNurBeiUngesichertem` |
+| K5 Text im leeren Archiv | **bestanden** | nennt die Serien als Ausnahme, 8 Sprachen; `testLeeresArchivNenntDieAusnahme` |
+| K6 Gewählte Helligkeit bleibt | **bestanden** | BefundSeite:38, Befund.swift:162–167; `testAngetippteStufeBleibtBeimOeffnenDerFarbe` |
+| K7 Archiv erst nach Sichern oder Teilen | **bestanden** | BefundSeite:248–251, 324; abgebrochenes Teilen zählt nicht (Bausteine: `if fertig { geteilt() }`); `testArchivErstNachDemSichernOderTeilen` |
+| K8 Eigener Text beim Teilen | **bestanden** | BefundSeite:291, ArchivView:230–241; `testTeilenHatEineEigeneFehlermeldung` |
+| K9 „Abo verwalten“ nach Einmalkauf | **bestanden** | Recipe:116–125, ProfileScreen:76; läuft daneben noch ein Abo, bleibt die Zeile. `testAboVerwaltenNurWennEsEinAboGibt`; echter Kauf nur am Gerät |
+| K10 Store-Texte | **bestanden** | „Blendenstufen“ und „Kein Regler“ sind in allen 8 Sprachen und im Prüfhinweis weg; angegebene Zeichenzahlen nachgezählt, alle richtig |
+| K11 Datenschutzseite | **bestanden** | `docs/lichtprobe/privacy.html`: 8 Sprachen mit je 10 Abschnitten, iCloud-Sicherung in jeder |
+| Weggefallen: Feinregler in Gegenrichtung | **bestanden** | Befund.swift:189–197, `testSchieberGehtAuchGegenDenVorschlag`; dafür P4 |
+| Weggefallen: Uhrzeit im Archiv | **bestanden** | ArchivView:185, `testArchivZeigtTagUndUhrzeit` |
+| Name, Anschrift, E-Mail auf beiden Webseiten | **offen, nur der Inhaber** | Platzhalter stehen noch da; vor dem Einreichen nötig |
+
+## 3. Neue Mängel
+
+Schwer: keiner. Mittel: keiner.
+
+| Nr. | Klein | Häufigkeit | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|---|---|
+| P1 (neu durch den Umbau) | „Gesichert“ steht bei einer Fassung, die nie gesichert wurde | selten: Zurück genau in den Sekunden des Sicherns | Stufe 4 richten, „In Fotos sichern“, sofort Zurück. Zurück ist dabei nicht gesperrt (BefundSeite:92, 150–157) und stellt den Vorschlag ein; danach setzt das Sichern `gesichert` (328). „Aufhellen“ übernimmt nun denselben Vorschlag, also bleibt `gesichert` stehen (Werkstatt:631–634). Früher setzte `richten` es immer zurück. Sehr schnell getippt, wird sogar der Vorschlag statt Stufe 4 gesichert, weil jetzt erst das Archivbild gerechnet und dann die Einstellung gelesen wird (BefundSeite:321–322). Original unberührt | Einstellung beim Tippen festhalten und an `datei` und `archivEintrag` geben; `gesichert` nur setzen, wenn sie noch gilt. Oder Zurück während des Sicherns sperren | Sichern anhalten, `zumBefund()`, freigeben: gesicherte Datei = Stufe 4, `gesichert` falsch |
+| P2 (neu) | Nach dem Abbrechen der Prüfung fehlt der Hinweis auf verlorene Bewegung, HDR und nicht geladene Fotos | selten abgebrochen, dann aber fast immer, weil iPhone-Fotos meist Live-Fotos sind | `abgebrochen()` schreibt nur „Geprüft: 2 von 5“ (SerieView:176–181); die Sätze aus 161–165 entfallen. Die geprüften Fotos lassen sich trotzdem sichern. Die Hilfeseite verspricht den Hinweis vor dem Sichern | Dieselben Sätze an die Abbruch-Meldung anhängen | Serie mit Live-Foto abbrechen: Meldung enthält `serie.live` |
+| P3 (durch N2 häufiger) | Archiv nennt ein von Hand gedrehtes, schiefes Foto „Alles gut“ | gelegentlich: jedes Foto ohne Befund, das von Hand eingestellt wird | Horizont nicht erkannt, 3° gedreht, gesichert: Eintrag ohne Punkte, Titel `satz.gut`, darunter „3,0°“ (BefundText:17–24, 33–35; ArchivView:173, 228) | Ohne Punkte, aber mit Korrektur: `jetzt.anders` als Titel | `archivTitel` mit leerer Liste und Drehung |
+| P4 (neu) | Streifen und Schieber laufen in entgegengesetzte Richtungen | bei „Zu hell“, „Wirkt warm“ und nach rechts abfallendem Horizont, nur mit „Feiner einstellen“ | Beispiel „Zu hell“: Streifen werden nach rechts dunkler, der Schieber nach rechts heller (StreifenSeite:154–160, Befund.swift:173). Vorher lief beides gleich | Schieber wie die Streifen ausrichten: Vorzeichen des Vorschlags; ohne Vorschlag wie jetzt | Für jede Art: rechter Streifen liegt auf der rechten Schieberhälfte |
+| P5 (alt, seit K7 auch beim Einzelfoto) | Beendet iOS die App, sind ungesicherte Einstellungen und die ganze Serie weg | selten; eher bei großen Serien und langem Wechsel in andere Apps | `Pruefung` und `Serie` liegen nur im Arbeitsspeicher (LichtprobeApp). Originale und schon gesicherte Kopien bleiben. Wer die Serie danach wiederholt, sichert schon Gesichertes doppelt. Ein kurzer Anruf hält nur an | Entscheidungen und Stand der Serie klein ablegen und beim Start anbieten; mindestens beim Sichern um Restzeit bitten | Stand ablegen, neu laden: Entscheidungen und „gesichert“ sind da |
+| P6 (alt) | „Farbe mitrichten“ und sofort „Sichern“: Kopien ohne Farbe, die App zeigt sie mit Farbe als gesichert | selten, nur in den ersten Sekunden nach dem Umlegen | `sichern` nimmt die Liste von vorher (SerieView:208, 223), `farbeUmstellen` trägt danach neue Werte ein (198–203) | Sichern erst nach dem Umrechnen freigeben | Umstellen und Sichern gleichzeitig: gesicherte Korrektur = angezeigte |
+
+## 4. Versprochene Funktionen
+
+| Versprechen | Ergebnis, Beleg |
+|---|---|
+| Prüfen, Richten, Probestreifen, Selbst einstellen | bestanden; Wirkungs-Tests `testWeg…`, `testAllesRichtenBisZurFertigenDatei` im Lauf grün |
+| Farbe nie ungefragt | bestanden, `testSerieLaesstFarbeOhneSchalter` |
+| Serien bis 50, Voll | bestanden (Recipe:132, SerieView:280, 381); 50 große Fotos nur am Gerät |
+| Original bleibt, immer neue Kopie | bestanden; nur Hinzufügen-Recht (Werkstatt:334–348), Original Byte für Byte gleich im Test |
+| Abbruch | bestanden bis auf P2 |
+| Voller Speicher, Sichern scheitert | im Code bestanden: Fehlertext, Foto bleibt ungesichert und lässt sich noch einmal sichern (BefundSeite:322–332, SerieView:236–249); am Gerät ungeprüft |
+| Anruf, App-Ende | Bilder sicher; ungesicherte Einstellungen siehe P5 |
+| Fehler klar gesagt, nicht als Gratis-Foto gezählt | bestanden. Einen Dienst im Netz gibt es nicht; Ladefehler und Abbruch zählen nicht (RootView:67–68), `testLadefehlerWirdGemeldetUndZerstoertNichts` |
+| Beispielergebnis auf eigenem Foto (Fund bei Schaltpult) | trifft nicht zu, `AnalysisClient` wird nicht benutzt |
+| Nichts verlässt das Gerät | bestanden: keine Netz-Aufrufe in `Sources`, nur zwei Links. Datenblatt, `STORE.md` und Datenschutzseite sagen dasselbe; Teilen ohne Ort: `testGeteilteDateiOhneOrtUndDanachWeg` |
+| Bezahlseite | unverändert; Versprechen (unbegrenzt, bis 50 auf einmal) stimmen. Kein Gratis-Test eingestellt, der Fund zur späten Erinnerung trifft nicht zu |
+
+## 5. Sprachen und Tests
+
+- `scripts/check_strings.py`: „Übersetzungen OK“. 280 Texte je Sprache, 8 Sprachen, gleiche Schlüssel und Platzhalter; alle im Code genannten Texte vorhanden. `InfoPlist.strings` mit Foto-Hinweis in 8 Sprachen.
+- Tests: 91 → 112, keiner entfernt. In `WirkungTests` ist eine Erwartung an K1 angepasst und um eine Prüfung ergänzt, nicht abgeschwächt. Die längere Wartezeit ist ebenfalls keine Abschwächung (siehe 1).
+- Der Kern (`Packages/`) ist unverändert; seine Tests liefen in 52145611248 nicht.
+
+## 6. Nicht prüfbar
+
+- **Grüner Lauf:** 52163275883 wartet auf einen Mac.
+- **Wartet auf Fotos** (Bilder im Repo sind vom 23.12. oder älter, also vor dem Umbau): 20, 33e, 36, 41 Abbrechen beim Laden; 25, 25b, 26, 33, 34b, 35b, 43 Horizont und Schieber samt „links/rechts“ in FR und PL; 27 Gesichert; 28, 06, 47 Archiv mit Uhrzeit; 29c, 29d Profil mit Abo und Einmalkauf; 31, 31b, 34c, 46 laufende Serie mit Abbrechen; 32, 35c Rückfrage; 07, 34, 35 leeres Archiv.
+- **Nur am Gerät:** langsames iCloud, echtes HDR, Live und RAW, abgelehnte Erlaubnis, voller Speicher, 50 Fotos mit 48 Megapixeln, Kauf und Wiederherstellen, Beenden durch iOS.
+- Sprachgefühl der neuen Texte: nur gelesen, nicht von Muttersprachlern geprüft.
