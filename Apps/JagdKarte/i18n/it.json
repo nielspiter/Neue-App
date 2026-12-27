@@ -481,5 +481,12 @@
  "me.import.none": "Nessuna novità ripristinata.",
  "me.import.resumed": "L’aspetto «%1$@» continua qui, inizio %2$@.",
  "me.import.left": "Non ripristinato: l’aspetto in corso «%1$@», inizio %2$@, perché qui ce n’è già uno in corso. Terminalo e ripristina di nuovo il file.",
- "me.import.bad": "Illeggibili e saltate: %d."
+ "me.import.bad": "Illeggibili e saltate: %d.",
+ "form.wind": "Vento",
+ "form.wind.none": "senza vento annotato",
+ "form.wind.offer": "Usare il vento %1$@ delle %2$@?",
+ "form.whereWhenWind": "Luogo, ora, vento",
+ "wind.asOf.day": "dato del %@",
+ "wind.forecast.asOf.day": "previsione, dato del %@",
+ "net.off.forecast.day": "Niente rete, previsione del %@"
 }

@@ -435,6 +435,13 @@
 "me.import.resumed" = "The sit “%1$@” continues here, started %2$@.";
 "me.import.left" = "Not restored: the running sit “%1$@”, started %2$@, because one is already running here. End it, then restore the file again.";
 "me.import.bad" = "Unreadable and left out: %d.";
+"form.wind" = "Wind";
+"form.wind.none" = "no wind noted";
+"form.wind.offer" = "Use wind %1$@ from %2$@?";
+"form.whereWhenWind" = "Place, time, wind";
+"wind.asOf.day" = "as of %@";
+"wind.forecast.asOf.day" = "forecast as of %@";
+"net.off.forecast.day" = "No connection, forecast from %@";
 "net.off.wind" = "No connection, wind from %@";
 "welcome.track" = "Deer trail";
 "welcome.scent" = "Your scent";

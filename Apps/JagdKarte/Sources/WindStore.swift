@@ -25,6 +25,9 @@ final class WindStore {
     nonisolated static let refreshAfter: TimeInterval = 30 * 60
     /// Ist die Vorhersage länger her, steht ihr Stand auch bei anderen Stunden und Tagen dabei.
     nonisolated static let staleAfter: TimeInterval = 12 * 3600
+    /// So lange zählt ein Messwert vor der geladenen Vorhersage. Länger als `refreshAfter` samt den 10 Minuten bis zum nächsten Nachsehen, sonst
+    /// spränge der Wind mit Netz kurz zur Vorhersage und zurück.
+    nonisolated static let measuredFor: TimeInterval = 45 * 60
 
     /// Wind zu einer Stunde (aus der Apple-Vorhersage).
     struct HourWind: Equatable, Sendable {
@@ -214,14 +217,14 @@ final class WindStore {
         hourlyFetched = fetched
     }
 
-    /// Der Wind, der jetzt gilt. Ein Apple-Wert zählt, solange er höchstens 30 Minuten alt ist oder aus derselben Stunde stammt; danach gilt die
+    /// Der Wind, der jetzt gilt. Ein Apple-Wert zählt, solange er höchstens 45 Minuten alt ist oder aus derselben Stunde stammt; danach gilt die
     /// geladene Vorhersage für diese Stunde. Handwind hat bis Mitternacht Vorrang. Ein Wert, der älter als eine Stunde ist, trägt seine Uhrzeit.
     func current(at now: Date = ScreenshotSupport.now) -> WindSlot? {
         let hour = hourly.last { $0.date <= now && now < $0.date.addingTimeInterval(3600) }
         if let direction, isValid(at: now) {
             let time = updatedAt ?? now
             let isSameHour = hour.map { $0.date <= time && time < $0.date.addingTimeInterval(3600) } ?? true
-            if !fromForecast || isSameHour || abs(now.timeIntervalSince(time)) <= Self.refreshAfter {
+            if !fromForecast || isSameHour || abs(now.timeIntervalSince(time)) <= Self.measuredFor {
                 return WindSlot(date: now, isNow: true, direction: direction, strength: strength, isApple: fromForecast, old: isOld(now: now) ? time : nil)
             }
         }
@@ -241,6 +244,19 @@ final class WindStore {
         guard abs(date.timeIntervalSince(now)) <= Self.forecastMaxAge, let slot = current(at: date) else { return nil }
         if let old = slot.old, abs(date.timeIntervalSince(old)) > Self.forecastMaxAge { return nil }
         return slot
+    }
+
+    /// Liegt der Wind zu weit neben der Uhrzeit des Abschusses, um ihn einfach einzutragen, bietet das Formular ihn mit seiner Uhrzeit an.
+    func offer(at date: Date, now: Date = ScreenshotSupport.now) -> WindOffer? {
+        guard entryWind(at: date, now: now) == nil, let slot = current(at: date) else { return nil }
+        let time = slot.old ?? slot.forecastHour ?? updatedAt ?? date
+        return WindOffer(direction: slot.direction, strength: slot.strength, time: time)
+    }
+
+    /// Was die Windwahl als gewählt zeigt: derselbe Wert wie auf der Karte, nie ein abgelaufener. Die Stärke kann vor der Richtung gewählt sein.
+    func choice(at now: Date = ScreenshotSupport.now) -> (direction: WindDir?, strength: Int?) {
+        if let slot = current(at: now) { return (slot.direction, slot.strength) }
+        return (nil, isValid(at: now) ? strength : nil)
     }
 
     /// Abruf der Vorhersage, wenn er lange her ist (M2): Die App kann tagelang ohne Netz im Speicher liegen.

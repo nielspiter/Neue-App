@@ -241,7 +241,7 @@ enum SeatText {
         if let slot = timeline.now, !slot.isNow {
             title = T("sit.best.at", hour(slot.date))
         } else if let old = timeline.now?.old {
-            title = T("sit.best.at", T("wind.asOf", stamp(old)))
+            title = T("sit.best.at", T("wind.asOf", old.clock))
         } else {
             title = T(timeline.hasForecast ? "sit.best.today" : "sit.best.now")
         }
@@ -270,7 +270,7 @@ enum SeatText {
     /// Darunter das Urteil für jetzt: „Jetzt knapp“; zu einer gewählten Stunde „14 Uhr: knapp“.
     static func atPresent(_ fit: WindFit, slot: WindSlot?) -> String {
         if let slot, !slot.isNow { return hour(slot.date) + ": " + fit.title }
-        if let old = slot?.old { return capital(T("wind.asOf", stamp(old))) + ": " + fit.title }
+        if let old = slot?.old { return capital(T("wind.asOf", old.clock)) + ": " + fit.title }
         return T(fit == .borderline ? "seat.now.tight" : "seat.now.bad")
     }
 
@@ -281,37 +281,38 @@ enum SeatText {
         return [day?.shortDay, slot.isNow ? nil : hour(slot.date), value, source(slot)].compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// „14:05“, an einem anderen Tag „20. Dez., 14:05“.
-    static func stamp(_ date: Date, now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
-        calendar.isDate(date, inSameDayAs: now) ? date.clock : date.shortDay + ", " + date.clock
+    /// Setzt den Abruf der Vorhersage ein: „14:05“, an einem anderen Tag „20. Dez., 14:05“. Dafür gibt es je Satz einen zweiten Text („.day“), sonst
+    /// hieße es auf Spanisch „de las 20 dic“. Ein älterer Wind selbst ist nie von gestern oder höchstens 3 Stunden alt: Dort genügt die Uhrzeit.
+    static func loaded(_ key: String, _ date: Date, now: Date = ScreenshotSupport.now, calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: now) ? T(key, date.clock) : T(key + ".day", date.shortDay + ", " + date.clock)
     }
 
     /// Woher ein Wert stammt, der nicht von jetzt ist: „Stand 14:05“ oder „Vorhersage, Stand 14:05“. `nil` = von jetzt oder frisch geladen.
     static func source(_ slot: WindSlot, now: Date = ScreenshotSupport.now) -> String? {
-        if let old = slot.old { return T("wind.asOf", stamp(old, now: now)) }
-        guard slot.forecastHour != nil else { return slot.loaded.map { T("wind.asOf", stamp($0, now: now)) } }
-        return slot.loaded.map { T("wind.forecast.asOf", stamp($0, now: now)) } ?? T("seat.wind.forecast")
+        if let old = slot.old { return T("wind.asOf", old.clock) }
+        guard slot.forecastHour != nil else { return slot.loaded.map { loaded("wind.asOf", $0, now: now) } }
+        return slot.loaded.map { loaded("wind.forecast.asOf", $0, now: now) } ?? T("seat.wind.forecast")
     }
 
     /// Am Zeiger der Rose: „Wind jetzt“ nur bei einem Wert von jetzt, sonst „Wind um 14:05“, „Vorhersage“ oder „Wind 16 Uhr“.
     static func pointer(_ slot: WindSlot) -> String {
         if !slot.isNow { return T("seat.wind.at", hour(slot.date)) }
-        if let old = slot.old { return T("wind.at", stamp(old)) }
+        if let old = slot.old { return T("wind.at", old.clock) }
         return T(slot.forecastHour == nil ? "seat.wind.now" : "seat.wind.forecast")
     }
 
     /// An der Fahne des laufenden Ansitzes, kürzer: „jetzt“, „14:05“, „Vorhersage“ oder „16 Uhr“.
     static func tip(_ slot: WindSlot) -> String {
         if !slot.isNow { return hour(slot.date) }
-        return slot.old.map { stamp($0) } ?? T(slot.forecastHour == nil ? "sit.now" : "seat.wind.forecast")
+        return slot.old.map(\.clock) ?? T(slot.forecastHour == nil ? "sit.now" : "seat.wind.forecast")
     }
 
     /// Fußzeile: „Apple Wetter · Stand 14:05“, „Apple Wetter · Vorhersage für 16:00, Stand 14:05“ oder „von Hand · Stand 6:00“.
     static func origin(_ slot: WindSlot, measured: Date?, now: Date = ScreenshotSupport.now) -> String {
         if let hour = slot.forecastHour ?? (slot.isNow ? nil : slot.date) {
-            return [T("wind.forecastHour", hour.clock), slot.loaded.map { T("wind.asOf", stamp($0, now: now)) }].compactMap { $0 }.joined(separator: ", ")
+            return [T("wind.forecastHour", hour.clock), slot.loaded.map { loaded("wind.asOf", $0, now: now) }].compactMap { $0 }.joined(separator: ", ")
         }
-        return T(slot.isApple ? "wind.asOf.apple" : "wind.asOf.hand", stamp(slot.old ?? measured ?? slot.date, now: now))
+        return T(slot.isApple ? "wind.asOf.apple" : "wind.asOf.hand", (slot.old ?? measured ?? slot.date).clock)
     }
 
     /// Der eine Satz im Sitzblatt. `turn`: erste Stunde mit einer anderen Windrichtung; passt sie auch, steht das dabei.

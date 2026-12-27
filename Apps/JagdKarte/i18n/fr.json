@@ -481,5 +481,12 @@
  "me.import.none": "Rien de nouveau n’a été restauré.",
  "me.import.resumed": "L’affût « %1$@ » continue ici, début %2$@.",
  "me.import.left": "Non repris : l’affût en cours « %1$@ », début %2$@, car un autre est déjà en cours ici. Termine-le, puis restaure à nouveau le fichier.",
- "me.import.bad": "Illisibles et ignorées : %d."
+ "me.import.bad": "Illisibles et ignorées : %d.",
+ "form.wind": "Vent",
+ "form.wind.none": "sans vent noté",
+ "form.wind.offer": "Reprendre le vent %1$@ de %2$@ ?",
+ "form.whereWhenWind": "Lieu, heure, vent",
+ "wind.asOf.day": "état du %@",
+ "wind.forecast.asOf.day": "prévision, état du %@",
+ "net.off.forecast.day": "Pas de réseau, prévision du %@"
 }

@@ -481,5 +481,12 @@
  "me.import.none": "Nada de novo foi restaurado.",
  "me.import.resumed": "A espera «%1$@» continua aqui, início %2$@.",
  "me.import.left": "Não restaurada: a espera em curso «%1$@», início %2$@, porque já há uma em curso aqui. Termina-a e restaura o ficheiro outra vez.",
- "me.import.bad": "Ilegíveis e ignoradas: %d."
+ "me.import.bad": "Ilegíveis e ignoradas: %d.",
+ "form.wind": "Vento",
+ "form.wind.none": "sem vento registado",
+ "form.wind.offer": "Usar o vento %1$@ das %2$@?",
+ "form.whereWhenWind": "Local, hora, vento",
+ "wind.asOf.day": "dados de %@",
+ "wind.forecast.asOf.day": "previsão, dados de %@",
+ "net.off.forecast.day": "Sem rede, previsão de %@"
 }

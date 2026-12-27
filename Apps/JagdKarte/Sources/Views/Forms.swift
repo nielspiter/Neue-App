@@ -226,6 +226,7 @@ private struct WhereWhenSheet: View {
     @Binding var seat: UUID?
     /// Nur beim Abschuss.
     var hunt: Binding<HuntType>?
+    var wind: Binding<WindDir?>?
     let facilities: [Facility]
     let place: String?
     let coord: Coord?
@@ -243,6 +244,12 @@ private struct WhereWhenSheet: View {
                         ForEach(HuntType.allCases) { Text($0.title).tag($0) }
                     }
                 }
+                if let wind {
+                    Picker(T("form.wind"), selection: wind) {
+                        Text(T("form.wind.none")).tag(WindDir?.none)
+                        ForEach(WindDir.allCases) { Text($0.longTitle).tag(WindDir?.some($0)) }
+                    }
+                }
                 Button { pickPlace = true } label: {
                     LabeledContent {
                         Text(place ?? T("place.pick")).foregroundStyle(place == nil ? AppRecipe.bad : AppRecipe.muted)
@@ -254,7 +261,7 @@ private struct WhereWhenSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(AppRecipe.page)
-            .navigationTitle(T("form.whereWhen"))
+            .navigationTitle(T(wind == nil ? "form.whereWhen" : "form.whereWhenWind"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
             .sheet(isPresented: $pickPlace) { PlacePicker(start: coord, onPick: onPlace) }
@@ -270,6 +277,7 @@ private struct WhereWhenRow: View {
     let title: String
     let detail: String
     let isMissing: Bool
+    var hint = "form.whereWhen"
     let action: () -> Void
 
     var body: some View {
@@ -289,7 +297,7 @@ private struct WhereWhenRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(T("form.whereWhen"))
+        .accessibilityHint(T(hint))
     }
 }
 
@@ -469,7 +477,7 @@ private struct SegmentStrip<Value: Hashable>: View {
 struct HarvestForm: View {
     let start: Coord?
     let facilityID: UUID?
-    /// Gesetzt: vorhandenen Abschuss bearbeiten (Ort und Wind bleiben, wie sie waren).
+    /// Gesetzt: vorhandenen Abschuss bearbeiten (Ort und Wind bleiben, bis man sie ändert).
     var editing: Harvest? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -488,6 +496,7 @@ struct HarvestForm: View {
     @State private var date = ScreenshotSupport.now
     @State private var seat: UUID?
     @State private var hunt: HuntType = .stand
+    @State private var windEntry = EntryWind()
     @State private var note = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: Data?
@@ -522,7 +531,11 @@ struct HarvestForm: View {
                  endTyping: weightFocused ? { weightFocused = false } : nil, hero: AnyView(placeCard), onSave: save) {
             FormTitle(text: editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
         } content: {
-            WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil) { showDetails = true }
+            WhereWhenRow(title: seatFacility?.name ?? placeText ?? T("place.pick"), detail: summary, isMissing: coord == nil, hint: "form.whereWhenWind") { showDetails = true }
+            // Zu alt, um ihn still einzutragen: fragen, mit Uhrzeit.
+            if let offer {
+                Button(offer.text) { Haptics.tap(); windEntry.take(offer) }.buttonStyle(.jkQuiet).padding(.bottom, 6)
+            }
             speciesSection
             weightSection
             extras
@@ -532,7 +545,7 @@ struct HarvestForm: View {
             }
         }
         .sheet(isPresented: $showDetails) {
-            WhereWhenSheet(date: $date, seat: $seat, hunt: $hunt, facilities: facilities, place: placeText, coord: coord) { picked = $0 }
+            WhereWhenSheet(date: $date, seat: $seat, hunt: $hunt, wind: Binding(get: { entryWind }, set: { windEntry.pick($0) }), facilities: facilities, place: placeText, coord: coord) { picked = $0 }
                 // Ein anders gewählter Sitz bestimmt den Ort neu.
                 .onChange(of: seat) { _, _ in picked = nil }
         }
@@ -560,11 +573,12 @@ struct HarvestForm: View {
         return GameName.label(species, sex, age)
     }
 
-    /// Wind, der zu diesem Eintrag gehört: beim Bearbeiten der von damals, sonst der von jetzt.
-    private var entryWind: WindDir? { editing.map(\.wind) ?? entrySlot?.direction }
-    private var entryStrength: Int? { entrySlot?.strength }
-    /// Nur zu einem Abschuss von eben, nicht zu einem nachgetragenen; derselbe Wert wie auf der Karte.
-    private var entrySlot: WindSlot? { editing == nil ? wind.entryWind(at: date) : nil }
+    /// Wind, der zu diesem Eintrag gehört: gewählt, gespeichert oder der von eben.
+    private var entryWind: WindDir? { windEntry.direction(entrySlot) }
+    private var entryStrength: Int? { windEntry.strength ?? entrySlot?.strength }
+    /// Von selbst nur zu einem Abschuss von eben, nicht zu einem nachgetragenen; derselbe Wert wie auf der Karte.
+    private var entrySlot: WindSlot? { windEntry.automatic(wind.entryWind(at: date)) }
+    private var offer: WindOffer? { entryWind == nil && !windEntry.isWithout ? wind.offer(at: date) : nil }
 
     private var seatFacility: Facility? { facilities.first { $0.id == seat } }
 
@@ -574,8 +588,8 @@ struct HarvestForm: View {
 
     /// „heute 9:41, Ansitz, Wind SW 3 Bft“
     private var summary: String {
-        let wind = entryWind.map { T("map.wind", SeatText.wind($0, entryStrength)) }
-        let source = entrySlot.flatMap { $0.forecastHour == nil ? SeatText.source($0) : T("seat.wind.forecast") }
+        let wind = entryWind.map { T("map.wind", SeatText.wind($0, entryStrength)) } ?? T("form.wind.none")
+        let source = entrySlot.flatMap { $0.forecastHour == nil ? SeatText.source($0) : T("seat.wind.forecast") } ?? windEntry.time.map { T("wind.asOf", $0.clock) }
         return [date.entryTime, hunt.title, wind, source].compactMap { $0 }.joined(separator: ", ")
     }
 
@@ -731,6 +745,7 @@ struct HarvestForm: View {
         date = h.date
         seat = h.facilityID
         hunt = h.hunt
+        windEntry = EntryWind(saved: h.wind)
         note = h.note
         photo = h.photo
         photoImage = h.photo.flatMap { ImagePrep.downsampled(data: $0, maxSide: 1200) }
@@ -783,7 +798,7 @@ struct HarvestForm: View {
         h.facilityID = seat
         h.revierID = reviere.first { Geo.contains($0.boundary, coord) }?.id
         h.hunt = hunt
-        if editing == nil { h.wind = entryWind }
+        h.wind = entryWind
         h.note = note
         h.photo = photo
         if editing == nil {

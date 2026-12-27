@@ -418,7 +418,7 @@ struct SeatScreen: View {
     /// „16:59, noch 2 Std. 53 Min.“, nur wenn der Sitz bis dahin passt.
     private var lightLine: Text? {
         guard isSeat, outlook.fitsToTheEnd, let end = outlook.goodUntil else { return nil }
-        let left = T("sit.remaining", end.timeIntervalSince(ScreenshotSupport.now).hoursMinutes)
+        let left = T("sit.remaining", end.timeIntervalSince(focus.clock.now).hoursMinutes)
         return Text(end.clock).fontWeight(.semibold).foregroundStyle(AppRecipe.ink) + Text(", " + left).foregroundStyle(AppRecipe.muted)
     }
 

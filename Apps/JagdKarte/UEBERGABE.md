@@ -13,7 +13,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - N1 bis N13 umgesetzt, dazu: kein Eintrag in der Zukunft, Wischen in der Strecke fragt vor dem Löschen. Tests im Abschnitt „Nachprüfung 27.12.“.
 - Offen: Name, Anschrift und Support-Adresse (Inhaber), Jagdzeiten (erst mit geprüfter Tabelle), Löschen einer Einrichtung und Apple Wetter am Gerät.
 
-- M1 bis M3 (alter Wind, Alter der Vorhersage, laufender Ansitz in der Sicherung) gebaut, noch nicht übersetzt: Der Prüflauf folgt gemeinsam mit den Design-Punkten.
+- M1 bis M3 (alter Wind, Alter der Vorhersage, laufender Ansitz in der Sicherung) und O1 bis O5 (gemeinsame Uhr, Wind im Abschuss wählbar, kleine Windpunkte) gebaut.
 
 ## Stand (22.12.2026, Prüfauftrag „ALLE APPS PRÜFEN“ Nr. 9 – fertig)
 - Umgesetzt: P1–P4, P6, P7 (Funktion) und D1–D17 (drei Design-Blindprüfungen), drei Nachprüfungen durch frische Prüfer;

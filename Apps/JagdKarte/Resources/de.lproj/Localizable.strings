@@ -435,6 +435,13 @@
 "me.import.resumed" = "Der Ansitz „%1$@“ läuft hier weiter, Beginn %2$@.";
 "me.import.left" = "Nicht übernommen: der laufende Ansitz „%1$@“, Beginn %2$@, weil hier schon einer läuft. Beende ihn und lies die Datei dann noch einmal ein.";
 "me.import.bad" = "Nicht lesbar und ausgelassen: %d.";
+"form.wind" = "Wind";
+"form.wind.none" = "ohne Windangabe";
+"form.wind.offer" = "Wind %1$@ von %2$@ übernehmen?";
+"form.whereWhenWind" = "Ort, Zeit, Wind";
+"wind.asOf.day" = "Stand %@";
+"wind.forecast.asOf.day" = "Vorhersage, Stand %@";
+"net.off.forecast.day" = "Kein Netz, Vorhersage vom %@";
 "net.off.wind" = "Kein Netz, Wind von %@";
 "welcome.track" = "Rehfährte";
 "welcome.scent" = "Dein Geruch";

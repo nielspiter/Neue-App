@@ -2098,6 +2098,139 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(Backup.Report(added: 0, unreadable: 2).text.contains(T("me.import.bad", 2)))
     }
 
+    // MARK: Nachprüfung 27.12., dritter Teil (O1 bis O5)
+
+    /// O1: Karte um 14:50 zuletzt offen, dann „Ansitz“. Um 16:40 zeigt der geöffnete Sitz sofort denselben Wind wie die Liste, nicht den von 14:50.
+    @MainActor
+    func testSeatAndListShareOneClock() {
+        var time = at(2026, 12, 20, 14, 50)
+        let clock = AppClock(source: { time }), focus = MapFocus(clock: clock)
+        focus.tab = "map"
+        let loaded = at(2026, 12, 20, 14, 5), w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: loaded)
+        w.setHourly(hours(loaded, from: 14, [(.sw, 3), (.sw, 3), (.ne, 2), (.ne, 2)]), fetched: loaded)
+        XCTAssertEqual(w.current(at: clock.now)?.direction, .sw)
+        focus.tab = "sit"
+        time = at(2026, 12, 20, 16, 40)
+        focus.open(UUID())
+        XCTAssertEqual(clock.now, time, "gestellt, bevor die Karte zeichnet")
+        XCTAssertEqual(w.current(at: clock.now)?.direction, .ne)
+
+        // Nur der Reiter, nur der Sitz, nur das Zurückkehren in die App.
+        time = at(2026, 12, 20, 16, 45)
+        focus.tab = "map"
+        XCTAssertEqual(clock.now, time)
+        time = at(2026, 12, 20, 16, 50)
+        focus.seatID = UUID()
+        XCTAssertEqual(clock.now, time)
+        time = at(2026, 12, 20, 16, 55)
+        clock.tick()
+        XCTAssertEqual(clock.now, time)
+    }
+
+    /// O1: Handwind von 6 Uhr heißt nach dem Reiterwechsel sofort nicht mehr „jetzt“; eine vergangene gewählte Stunde gilt nicht weiter.
+    @MainActor
+    func testClockAgesHandWindAndChosenHour() throws {
+        var time = at(2026, 12, 20, 6, 0)
+        let clock = AppClock(source: { time }), focus = MapFocus(clock: clock)
+        let w = WindStore(defaults: windDefaults(), now: time, calendar: berlin)
+        w.set(direction: .sw, now: time)
+        XCTAssertNil(w.current(at: clock.now)?.old)
+        let four = at(2026, 12, 20, 16, 0)
+        XCTAssertEqual(clock.upcoming(four), four)
+        focus.tab = "log"
+        time = at(2026, 12, 20, 16, 40)
+        focus.tab = "map"
+        XCTAssertEqual(try XCTUnwrap(w.current(at: clock.now)).old, at(2026, 12, 20, 6, 0))
+        XCTAssertNil(clock.upcoming(four), "16 Uhr ist vorbei: wieder jetzt")
+        XCTAssertNil(clock.upcoming(nil))
+    }
+
+    /// O2: Handwind von 18 Uhr, Abschuss um 21:05: Das Formular bietet ihn mit Uhrzeit an; erst nach der Wahl steht er im Eintrag und in der Sicherung.
+    @MainActor
+    func testOldHandWindIsOffered() throws {
+        let six = at(2026, 12, 20, 18, 0), shot = at(2026, 12, 20, 21, 5)
+        let w = WindStore(defaults: windDefaults(), now: six, calendar: berlin)
+        w.set(direction: .sw, now: six)
+        w.set(strength: 3, now: six)
+        var entry = EntryWind()
+        XCTAssertNil(entry.direction(w.entryWind(at: shot, now: shot)), "nie still übernommen")
+        let offer = try XCTUnwrap(w.offer(at: shot, now: shot), "nie still weggelassen")
+        XCTAssertEqual(offer, WindOffer(direction: .sw, strength: 3, time: six))
+        XCTAssertTrue(offer.text.contains(six.clock), offer.text)
+        XCTAssertTrue(offer.text.contains(WindDir.sw.title), offer.text)
+        entry.take(offer)
+        XCTAssertEqual(entry.direction(nil), .sw)
+        XCTAssertEqual(entry.strength, 3)
+        XCTAssertEqual(entry.time, six)
+
+        let h = Harvest(species: .reh, sex: .unknown, age: .unknown, date: shot, at: DemoData.center)
+        h.wind = entry.direction(nil)
+        let saved = try JSONSerialization.jsonObject(with: Data(Backup.json(reviere: [], facilities: [], harvests: [h], sightings: []).utf8)) as? [String: Any]
+        XCTAssertEqual((saved?["harvests"] as? [[String: Any]])?.first?["wind"] as? String, WindDir.sw.rawValue)
+
+        // Bis 3 Stunden steht er gleich da, dann braucht es kein Angebot.
+        let early = at(2026, 12, 20, 20, 30)
+        XCTAssertEqual(EntryWind().direction(w.entryWind(at: early, now: early)), .sw)
+        XCTAssertNil(w.offer(at: early, now: early))
+        XCTAssertNil(w.offer(at: at(2026, 12, 21, 6, 0), now: at(2026, 12, 21, 6, 0)), "der Wind von gestern ist kein Angebot")
+    }
+
+    /// O2: Von Hand gewählt, weggelassen und beim späteren Bearbeiten nachgetragen; der Wind von jetzt kommt nie von selbst in einen alten Eintrag.
+    @MainActor
+    func testEntryWindCanBeChosen() {
+        let now = WindSlot(date: at(2026, 12, 20, 9, 0), isNow: true, direction: .w, strength: 4)
+        var fresh = EntryWind()
+        XCTAssertEqual(fresh.direction(now), .w)
+        XCTAssertEqual(fresh.automatic(now), now)
+        fresh.pick(.n)
+        XCTAssertEqual(fresh.direction(now), .n)
+        XCTAssertNil(fresh.automatic(now), "Stärke und Stand gehören nicht zum gewählten Wind")
+        fresh.pick(nil)
+        XCTAssertNil(fresh.direction(now))
+        XCTAssertTrue(fresh.isWithout)
+
+        var old = EntryWind(saved: nil)
+        XCTAssertNil(old.direction(now))
+        old.pick(.se)
+        XCTAssertEqual(old.direction(now), .se)
+        XCTAssertEqual(EntryWind(saved: .s).direction(now), .s)
+    }
+
+    /// O3: Mit Netz wird erst nach 30 Minuten und dann nur alle 10 neu gefragt; bis dahin springt der Wind nicht zur Vorhersage.
+    @MainActor
+    func testMeasuredWindDoesNotFlicker() {
+        let time = at(2026, 12, 20, 14, 55)
+        let w = WindStore(defaults: windDefaults(), now: time, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: time)
+        w.setHourly(hours(time, from: 14, [(.sw, 3), (.w, 3)]), fetched: time)
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 15, 32))?.direction, .sw)
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 15, 41))?.direction, .w)
+    }
+
+    /// O4: Der Handwind von gestern ist in der Windwahl nicht mehr gewählt, auch bevor er weggeräumt ist.
+    @MainActor
+    func testPickerForgetsYesterday() {
+        let evening = at(2026, 12, 20, 22, 0), after = at(2026, 12, 21, 0, 5)
+        let w = WindStore(defaults: windDefaults(), now: evening, calendar: berlin)
+        w.set(strength: 5, now: evening)
+        XCTAssertEqual(w.choice(at: evening).strength, 5, "Stärke vor der Richtung gewählt")
+        w.set(direction: .sw, now: evening)
+        XCTAssertEqual(w.choice(at: evening).direction, .sw)
+        XCTAssertNil(w.choice(at: after).direction)
+        XCTAssertNil(w.choice(at: after).strength)
+    }
+
+    /// O5: Liegt der Abruf an einem anderen Tag, nimmt jeder Satz seinen eigenen Text für Tag und Uhrzeit.
+    func testStampWithDayHasItsOwnText() {
+        let loaded = at(2026, 12, 20, 14, 5), same = at(2026, 12, 20, 20, 0), later = at(2026, 12, 23, 20, 0)
+        for key in ["wind.asOf", "wind.forecast.asOf", "net.off.forecast"] {
+            XCTAssertNotEqual(T(key + ".day"), key + ".day")
+            XCTAssertEqual(SeatText.loaded(key, loaded, now: same, calendar: berlin), T(key, loaded.clock))
+            XCTAssertEqual(SeatText.loaded(key, loaded, now: later, calendar: berlin), T(key + ".day", loaded.shortDay + ", " + loaded.clock))
+        }
+    }
+
     func testDemoNamesAreTranslated() {
         XCTAssertTrue(DemoData.seats.contains { $0.name == DemoData.photoSeat })
         for seat in DemoData.seats { XCTAssertFalse(seat.name.hasPrefix("demo.")) }

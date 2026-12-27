@@ -1743,6 +1743,34 @@
   "de": "Nicht lesbar und ausgelassen: %d.",
   "en": "Unreadable and left out: %d."
  },
+ "form.wind": {
+  "de": "Wind",
+  "en": "Wind"
+ },
+ "form.wind.none": {
+  "de": "ohne Windangabe",
+  "en": "no wind noted"
+ },
+ "form.wind.offer": {
+  "de": "Wind %1$@ von %2$@ übernehmen?",
+  "en": "Use wind %1$@ from %2$@?"
+ },
+ "form.whereWhenWind": {
+  "de": "Ort, Zeit, Wind",
+  "en": "Place, time, wind"
+ },
+ "wind.asOf.day": {
+  "de": "Stand %@",
+  "en": "as of %@"
+ },
+ "wind.forecast.asOf.day": {
+  "de": "Vorhersage, Stand %@",
+  "en": "forecast as of %@"
+ },
+ "net.off.forecast.day": {
+  "de": "Kein Netz, Vorhersage vom %@",
+  "en": "No connection, forecast from %@"
+ },
  "net.off.wind": {
   "de": "Kein Netz, Wind von %@",
   "en": "No connection, wind from %@"

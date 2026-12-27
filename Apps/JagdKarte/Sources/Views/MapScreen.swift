@@ -81,11 +81,13 @@ struct MapScreen: View {
     @State private var newSize: String?
     @State private var locationDenied = false
     /// Gewählte Stunde auf dem Lichtband, `nil` = jetzt.
-    @State private var hour: Date?
+    @State private var pickedHour: Date?
     /// Länge der Fahnen beim Wechsel des Windes (0…1), wächst aus dem Sitz.
     @State private var growth = 1.0
-    /// Läuft jede Minute mit, damit Büchsenlicht und Stunden stimmen.
-    @State private var now = ScreenshotSupport.now
+    /// Die gemeinsame Uhr, damit Büchsenlicht, Stunden und Wind hier und im „Ansitz“ dieselben sind.
+    private var now: Date { focus.clock.now }
+    /// Ist die gewählte Stunde vorbei, gilt wieder „jetzt“.
+    private var hour: Date? { focus.clock.upcoming(pickedHour) }
 
     /// Gemessene Höhe der unteren Karte: Apples Zeile und die Wetterquelle stehen immer knapp darüber, in jeder Sprache und Schriftgröße.
     @State private var cardHeight: CGFloat = 214
@@ -150,17 +152,9 @@ struct MapScreen: View {
         .task(id: currentRevier?.center) {
             if let c = currentRevier?.center { await wind.refresh(at: c) } else { wind.forgetPlace() }
         }
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(30))
-                now = ScreenshotSupport.now
-                // Vergangene Stunde: zurück auf „jetzt“.
-                if let h = hour, h <= now { hour = nil }
-            }
-        }
         .onChange(of: drawing || moving != nil, initial: true) { _, busy in focus.isEditingMap = busy }
         .onChange(of: drawRequest) { _, _ in startDrawing() }
-        .onChange(of: currentRevier?.id) { _, _ in hour = nil; frameCamera() }
+        .onChange(of: currentRevier?.id) { _, _ in pickedHour = nil; frameCamera() }
         .onChange(of: slot?.direction) { _, _ in regrow() }
         .confirmationDialog(T("map.press.title"), isPresented: Binding(get: { pressed != nil }, set: { if !$0 { pressed = nil } }),
                             titleVisibility: .visible, presenting: pressed) { place in
@@ -194,7 +188,7 @@ struct MapScreen: View {
             }
         }
         .onChange(of: facilities.count, initial: true) { _, _ in
-            if ScreenshotSupport.lastHour, hour == nil { hour = timeline.picks.last?.date }
+            if ScreenshotSupport.lastHour, hour == nil { pickedHour = timeline.picks.last?.date }
             if ScreenshotSupport.open == "seat", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.photoSeat }?.id }
             if ScreenshotSupport.open == "seatBest", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.bestSeat }?.id }
             if ScreenshotSupport.open == "seatRunning", focus.seatID == nil, let f = facilities.first(where: { $0.name == DemoData.bestSeat }) {
@@ -908,7 +902,7 @@ struct MapScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Mit Vorhersage liest das Band darunter denselben Satz vor.
                     .accessibilityHidden(day.hasForecast)
-                if day.hasForecast { LightBand(timeline: day, hour: $hour) }
+                if day.hasForecast { LightBand(timeline: day, hour: Binding(get: { hour }, set: { pickedHour = $0 })) }
             }
         }
     }
@@ -957,7 +951,7 @@ struct MapScreen: View {
         }
     }
 
-    private func choose(_ picks: [WindSlot], _ index: Int) { hour = picks[index].isNow ? nil : picks[index].date }
+    private func choose(_ picks: [WindSlot], _ index: Int) { pickedHour = picks[index].isNow ? nil : picks[index].date }
 
     private func arrow(_ symbol: String, _ label: String, _ enabled: Bool, action: @escaping () -> Void) -> some View {
         Button { Haptics.tick(); action() } label: {
@@ -1117,7 +1111,7 @@ struct NoSeat {
 
     /// „Jetzt passt kein Sitz“ oder „Um 16 Uhr passt kein Sitz“.
     private static func none(_ timeline: WindTimeline) -> String {
-        if let old = timeline.now?.old { return T("map.fit.old.none", SeatText.stamp(old)) }
+        if let old = timeline.now?.old { return T("map.fit.old.none", old.clock) }
         guard let slot = timeline.now, !slot.isNow else { return T("map.fit.now.none") }
         return T("map.fit.at.none", SeatText.hour(slot.date))
     }
@@ -1168,6 +1162,7 @@ private struct ExampleGround: View {
 /// Wind für heute: von Hand, auf Wunsch aus Apple Wetter.
 struct WindPicker: View {
     @Environment(WindStore.self) private var wind
+    @Environment(MapFocus.self) private var focus
     @Environment(LocationProvider.self) private var location
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Revier.created) private var reviere: [Revier]
@@ -1181,9 +1176,9 @@ struct WindPicker: View {
     /// Immer nur eine Quelle auf der Seite: Kommt der Wind von Apple, ist hier nichts von Hand zu stellen.
     private var showsApple: Bool { forecast && !byHand && current?.isApple == true }
     /// Derselbe Wind wie auf der Karte und am Sitz.
-    private var current: WindSlot? { wind.current() }
-    private var direction: WindDir? { current?.direction ?? wind.direction }
-    private var strength: Int? { current == nil ? wind.strength : current?.strength }
+    private var current: WindSlot? { wind.current(at: focus.clock.now) }
+    private var direction: WindDir? { wind.choice(at: focus.clock.now).direction }
+    private var strength: Int? { wind.choice(at: focus.clock.now).strength }
 
     var body: some View {
         ScrollView {

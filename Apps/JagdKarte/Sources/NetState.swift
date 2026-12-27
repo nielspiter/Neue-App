@@ -31,7 +31,7 @@ final class NetState {
 enum NetText {
     static func line(isOnline: Bool, fromForecast: Bool, updatedAt: Date?, forecastLoaded: Date? = nil) -> String? {
         guard !isOnline else { return nil }
-        if let forecastLoaded { return T("net.off.forecast", SeatText.stamp(forecastLoaded)) }
+        if let forecastLoaded { return SeatText.loaded("net.off.forecast", forecastLoaded) }
         guard fromForecast, let updatedAt else { return T("net.off") }
         return T("net.off.wind", updatedAt.clock)
     }

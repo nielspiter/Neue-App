@@ -481,5 +481,12 @@
  "me.import.none": "Niets nieuws teruggezet.",
  "me.import.resumed": "De aanzit ‘%1$@’ loopt hier verder, begin %2$@.",
  "me.import.left": "Niet overgenomen: de lopende aanzit ‘%1$@’, begin %2$@, omdat er hier al een loopt. Beëindig die en zet het bestand daarna opnieuw terug.",
- "me.import.bad": "Onleesbaar en overgeslagen: %d."
+ "me.import.bad": "Onleesbaar en overgeslagen: %d.",
+ "form.wind": "Wind",
+ "form.wind.none": "zonder wind",
+ "form.wind.offer": "Wind %1$@ van %2$@ overnemen?",
+ "form.whereWhenWind": "Plaats, tijd, wind",
+ "wind.asOf.day": "stand %@",
+ "wind.forecast.asOf.day": "verwachting, stand %@",
+ "net.off.forecast.day": "Geen netwerk, verwachting van %@"
 }

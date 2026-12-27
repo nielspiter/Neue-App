@@ -435,6 +435,13 @@
 "me.import.resumed" = "Zasiadka „%1$@” trwa tu dalej, początek %2$@.";
 "me.import.left" = "Nie przejęto: trwająca zasiadka „%1$@”, początek %2$@, bo tutaj już jedna trwa. Zakończ ją i przywróć plik jeszcze raz.";
 "me.import.bad" = "Nieczytelne i pominięte: %d.";
+"form.wind" = "Wiatr";
+"form.wind.none" = "bez podanego wiatru";
+"form.wind.offer" = "Użyć wiatru %1$@ z godz. %2$@?";
+"form.whereWhenWind" = "Miejsce, czas, wiatr";
+"wind.asOf.day" = "stan z %@";
+"wind.forecast.asOf.day" = "prognoza, stan z %@";
+"net.off.forecast.day" = "Brak sieci, prognoza z %@";
 "net.off.wind" = "Brak sieci, wiatr z godz. %@";
 "welcome.track" = "Trop sarny";
 "welcome.scent" = "Twój zapach";
