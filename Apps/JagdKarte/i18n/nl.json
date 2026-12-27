@@ -472,5 +472,14 @@
  "draw.redrawn": "Nieuwe grens bewaard",
  "about.scent.t": "Geur en wind",
  "about.scent": "De pluim bij een zitplaats laat zien waarheen de wind je geur draagt. De lengte is een beeld, geen meting: de app weet niet op welke afstand wild je ruikt. ‘Krap’ betekent dat de wind één richting naast je goede winden zit. Terrein, bos en wervelingen kent de app niet.",
- "about.offline.t": "Zonder internet"
+ "about.offline.t": "Zonder internet",
+ "wind.asOf": "stand %@",
+ "wind.forecast.asOf": "verwachting, stand %@",
+ "seat.wind.forecast": "Verwachting",
+ "net.off.forecast": "Geen netwerk, verwachting van %@",
+ "map.fit.old.none": "Met de wind van %@ past geen zitplaats",
+ "me.import.none": "Niets nieuws teruggezet.",
+ "me.import.resumed": "De aanzit ‘%1$@’ loopt hier verder, begin %2$@.",
+ "me.import.left": "Niet overgenomen: de lopende aanzit ‘%1$@’, begin %2$@, omdat er hier al een loopt. Beëindig die en zet het bestand daarna opnieuw terug.",
+ "me.import.bad": "Onleesbaar en overgeslagen: %d."
 }

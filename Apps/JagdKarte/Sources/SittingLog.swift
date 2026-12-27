@@ -112,25 +112,41 @@ final class SittingLog {
     /// Für die Sicherung: der laufende zuerst, dann die beendeten.
     var all: [Sitting] { (running.map { [$0] } ?? []) + finished }
 
-    /// Aus einer Sicherung: was noch nicht da ist. Einer ohne Ende läuft hier weiter, wenn nicht schon einer läuft. Gibt die Zahl der neuen zurück.
-    func merge(_ items: [Sitting], now: Date = ScreenshotSupport.now) -> Int {
-        var known = Set(finished.map(\.id))
+    /// Was beim Einlesen mit den Ansitzen geschah.
+    struct Merge: Equatable {
+        /// Neu hier, der weiterlaufende mitgezählt.
         var added = 0
-        for item in items where !known.contains(item.id) {
+        /// Läuft jetzt hier weiter.
+        var resumed: Sitting?
+        /// Läuft in der Sicherung, hier aber schon ein anderer: nicht übernommen.
+        var left: [Sitting] = []
+        /// Ende vor dem Beginn oder Beginn in der Zukunft.
+        var unreadable = 0
+    }
+
+    /// Aus einer Sicherung: was noch nicht da ist. Einer ohne Ende läuft hier weiter, wenn nicht schon einer läuft; sonst steht er in `left`.
+    func merge(_ items: [Sitting], now: Date = ScreenshotSupport.now) -> Merge {
+        var known = Set(finished.map(\.id))
+        var result = Merge()
+        // Die beendeten zuerst: Einer davon kann der sein, der hier noch läuft.
+        for item in items.filter({ $0.end != nil }) + items.filter({ $0.end == nil }) where !known.contains(item.id) {
             if let end = item.end {
-                guard end >= item.start else { continue }
+                guard end >= item.start else { result.unreadable += 1; continue }
                 // Hier läuft er noch, in der Sicherung ist er schon beendet.
                 if running?.id == item.id { running = nil }
                 insert(item)
                 known.insert(item.id)
             } else {
-                guard running == nil, item.start <= now else { continue }
+                if running?.id == item.id { continue }
+                guard item.start <= now else { result.unreadable += 1; continue }
+                guard running == nil else { result.left.append(item); continue }
                 running = item
+                result.resumed = item
             }
-            added += 1
+            result.added += 1
         }
-        if added > 0 { save() }
-        return added
+        if result.added > 0 { save() }
+        return result
     }
 
     /// „Alle Daten löschen“.

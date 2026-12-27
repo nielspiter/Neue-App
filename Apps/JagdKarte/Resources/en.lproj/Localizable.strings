@@ -426,6 +426,15 @@
 "fit.needs" = "needs %@";
 "seat.legend" = "Green on the ring: wind from %@ is good";
 "net.off" = "No connection, stands and entries still work";
+"wind.asOf" = "as of %@";
+"wind.forecast.asOf" = "forecast as of %@";
+"seat.wind.forecast" = "Forecast";
+"net.off.forecast" = "No connection, forecast from %@";
+"map.fit.old.none" = "No stand fits with the wind from %@";
+"me.import.none" = "Nothing new was restored.";
+"me.import.resumed" = "The sit “%1$@” continues here, started %2$@.";
+"me.import.left" = "Not restored: the running sit “%1$@”, started %2$@, because one is already running here. End it, then restore the file again.";
+"me.import.bad" = "Unreadable and left out: %d.";
 "net.off.wind" = "No connection, wind from %@";
 "welcome.track" = "Deer trail";
 "welcome.scent" = "Your scent";

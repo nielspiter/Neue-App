@@ -116,8 +116,8 @@ final class JagdKarteTests: XCTestCase {
 
         let dstContainer = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let dst = dstContainer.mainContext
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 4)
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 0)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst).added, 4)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst).added, 0)
         let facility = try XCTUnwrap(dst.fetch(FetchDescriptor<Facility>()).first)
         XCTAssertEqual(facility.id, f.id)
         XCTAssertEqual(facility.goodWinds, [.sw, .w])
@@ -162,7 +162,7 @@ final class JagdKarteTests: XCTestCase {
          "harvests":[{"species":"reh","sex":"male","age":"adult","date":"2026-05-03T06:00:00Z","lat":50,"lon":8,"hunt":"stand","note":""}],
          "sightings":[{"species":"fuchs","count":1,"date":"2026-05-04T21:00:00Z","lat":50,"lon":8,"note":""}]}
         """
-        XCTAssertEqual(try Backup.restore(Data(old.utf8), into: container.mainContext), 3)
+        XCTAssertEqual(try Backup.restore(Data(old.utf8), into: container.mainContext).added, 3)
         XCTAssertNil(try container.mainContext.fetch(FetchDescriptor<Facility>()).first?.lastCheck)
         withExtendedLifetime(container) {}
     }
@@ -665,8 +665,8 @@ final class JagdKarteTests: XCTestCase {
         let twins = [1, 2].map { _ in Harvest(species: .schwarzwild, sex: .unknown, age: .young, date: when, at: here) }
         let json = Backup.json(reviere: [], facilities: [], harvests: twins, sightings: [])
         let box = try memoryContainer()
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext), 2)
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext), 0)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext).added, 2)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext).added, 0)
         XCTAssertEqual(try box.mainContext.fetchCount(FetchDescriptor<Harvest>()), 2)
         withExtendedLifetime(box) {}
     }
@@ -689,7 +689,7 @@ final class JagdKarteTests: XCTestCase {
          "sightings":[{"species":"fuchs","count":-5,"date":"2026-05-04T21:00:00Z","lat":50,"lon":8,"note":""}]}
         """
         let box = try memoryContainer()
-        XCTAssertEqual(try Backup.restore(Data(raw.utf8), into: box.mainContext), 1)
+        XCTAssertEqual(try Backup.restore(Data(raw.utf8), into: box.mainContext).added, 1)
         XCTAssertEqual(try box.mainContext.fetch(FetchDescriptor<Sighting>()).first?.count, 1)
         withExtendedLifetime(box) {}
     }
@@ -1664,8 +1664,8 @@ final class JagdKarteTests: XCTestCase {
         let (other, _) = try emptyLog(#function + ".2")
         let schema = Schema([Revier.self, Facility.self, Harvest.self, Sighting.self])
         let box = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 1)
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 0)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other).added, 1)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other).added, 0)
         XCTAssertEqual(other.finished, log.finished)
     }
 
@@ -1809,10 +1809,10 @@ final class JagdKarteTests: XCTestCase {
         let seat = Facility(name: "Sitz", kind: .highSeat, at: here), bait = Facility(name: "Kirrung", kind: .bait, at: here)
         let box = try memoryContainer(), fresh = windDefaults()
         let seatOnly = Backup.json(reviere: [], facilities: [seat], harvests: [], sightings: [])
-        XCTAssertEqual(try Backup.restore(Data(seatOnly.utf8), into: box.mainContext, defaults: fresh), 1)
+        XCTAssertEqual(try Backup.restore(Data(seatOnly.utf8), into: box.mainContext, defaults: fresh).added, 1)
         XCTAssertFalse(fresh.bool(forKey: OthersLayer.key))
         let both = Backup.json(reviere: [], facilities: [seat, bait], harvests: [], sightings: [])
-        XCTAssertEqual(try Backup.restore(Data(both.utf8), into: box.mainContext, defaults: fresh), 1)
+        XCTAssertEqual(try Backup.restore(Data(both.utf8), into: box.mainContext, defaults: fresh).added, 1)
         XCTAssertTrue(fresh.bool(forKey: OthersLayer.key))
 
         XCTAssertEqual(MapScreen.shown([seat, bait], seats: false, others: false, near: true).map(\.name), ["Kirrung"])
@@ -1873,18 +1873,18 @@ final class JagdKarteTests: XCTestCase {
         let json = Backup.json(reviere: [], facilities: [], harvests: [], sightings: [], sittings: log.all)
         let (other, store) = try emptyLog(#function + ".2")
         let box = try memoryContainer()
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 2)
-        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other), 0)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other).added, 2)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext, log: other).added, 0)
         XCTAssertEqual(other.running, log.running)
         XCTAssertEqual(SittingLog(defaults: store, keeps: true).running, log.running)
         // Inzwischen auf dem alten iPhone beendet: Die neuere Sicherung beendet ihn auch hier, statt ihn doppelt zu führen.
         log.finish(at: later)
-        XCTAssertEqual(other.merge(log.all, now: later), 1)
+        XCTAssertEqual(other.merge(log.all, now: later).added, 1)
         XCTAssertNil(other.running)
         XCTAssertEqual(other.finished, log.finished)
         // Läuft hier schon ein anderer, bleibt er.
         other.begin(seatID: UUID(), name: "Hier", revierID: nil, at: later)
-        XCTAssertEqual(other.merge([Sitting(seatID: UUID(), seatName: "Fremd", start: start)], now: later), 0)
+        XCTAssertEqual(other.merge([Sitting(seatID: UUID(), seatName: "Fremd", start: start)], now: later).added, 0)
         XCTAssertEqual(other.running?.seatName, "Hier")
         withExtendedLifetime(box) {}
     }
@@ -1896,6 +1896,206 @@ final class JagdKarteTests: XCTestCase {
         let outside = Facility(name: "Draußen", kind: .highSeat, at: Coord(lat: 50.02, lon: 9)), bait = Facility(name: "Kirrung", kind: .bait, at: Coord(lat: 50.02, lon: 9))
         let foreign = Facility(name: "Fremd", kind: .highSeat, at: Coord(lat: 51.005, lon: 9.005), revierID: two.id)
         XCTAssertEqual(ProfileScreen.seats(of: one, in: [outside, bait, foreign], known: [one, two]).map(\.name), ["Draußen"])
+    }
+
+    // MARK: Nachprüfung 27.12., zweiter Teil (M1 bis M3)
+
+    /// M1, Ablauf A: um 14:05 geladen (Südwest, ab 16 Uhr Nordost), um 16:50 ohne Netz. Es gilt die Vorhersage dieser Stunde, überall und beschriftet.
+    @MainActor
+    func testOldWindGivesWayToTheForecast() throws {
+        let loaded = at(2026, 12, 20, 14, 5), now = at(2026, 12, 20, 16, 50), dusk = at(2026, 12, 20, 17, 30)
+        let w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: loaded)
+        w.setHourly(hours(now, from: 14, [(.sw, 3), (.sw, 3), (.ne, 2), (.ne, 2)]), fetched: loaded)
+
+        // Kurz nach dem Laden gilt der Messwert, ohne Zusatz.
+        let early = try XCTUnwrap(w.timeline(now: at(2026, 12, 20, 14, 30), dusk: dusk).now)
+        XCTAssertEqual(early.direction, .sw)
+        XCTAssertNil(SeatText.source(early, now: now))
+        XCTAssertEqual(SeatText.pointer(early), T("seat.wind.now"))
+
+        let day = w.timeline(now: now, dusk: dusk), slot = try XCTUnwrap(day.now)
+        XCTAssertEqual(slot.direction, .ne)
+        XCTAssertEqual(slot.strength, 2)
+        XCTAssertTrue(slot.isApple, "Apples Hinweis bleibt Pflicht")
+        XCTAssertEqual(day.slots.map(\.direction), [.ne, .ne])
+        XCTAssertEqual(day.outlook(good: [.sw]).fit, .bad, "ein Sitz für Südwest passt nicht mehr")
+        XCTAssertNil(SeatRanking.best([Facility(name: "Südwest", kind: .pulpit, at: DemoData.center, goodWinds: [.sw])], timeline: day))
+        XCTAssertEqual(SeatText.pointer(slot), T("seat.wind.forecast"))
+        XCTAssertEqual(SeatText.tip(slot), T("seat.wind.forecast"))
+        XCTAssertEqual(SeatText.source(slot, now: now), T("wind.forecast.asOf", loaded.clock))
+        XCTAssertEqual(SeatText.origin(slot, measured: loaded, now: now), T("wind.forecastHour", at(2026, 12, 20, 16, 0).clock) + ", " + T("wind.asOf", loaded.clock))
+        XCTAssertTrue(try XCTUnwrap(NetText.line(isOnline: false, fromForecast: false, updatedAt: loaded, forecastLoaded: slot.loaded)).contains(loaded.clock))
+        // Reiter „Ansitz“ und Karte rechnen gleich.
+        XCTAssertEqual(w.timeline(on: now, now: now, place: nil).now, slot)
+        // Auch nach drei Stunden bleibt die Vorhersage, und „unbekannt“ erst, wenn keine da ist.
+        w.revalidate(now: at(2026, 12, 20, 17, 10))
+        XCTAssertNil(w.direction)
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 17, 10))?.direction, .ne)
+        XCTAssertNil(w.current(at: at(2026, 12, 20, 18, 10)))
+    }
+
+    /// M1: Schon kurz nach der vollen Stunde widerspricht „jetzt“ der eigenen Vorhersage nicht; ein eben geladener Wert gilt weiter.
+    @MainActor
+    func testForecastTakesOverAtTheFullHour() {
+        let loaded = at(2026, 12, 20, 14, 5)
+        let w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: loaded)
+        w.setHourly(hours(loaded, from: 14, [(.sw, 3), (.ne, 2)]), fetched: loaded)
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 14, 59))?.direction, .sw)
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 15, 1))?.direction, .ne)
+        w.applyForecast(.s, strength: 3, at: at(2026, 12, 20, 14, 55))
+        XCTAssertEqual(w.current(at: at(2026, 12, 20, 15, 5))?.direction, .s)
+    }
+
+    /// M1, Ablauf B: Handwind von 6 Uhr hat um 18 Uhr noch Vorrang, heißt aber nirgends „jetzt“ und nennt seine Uhrzeit.
+    @MainActor
+    func testOldHandWindNamesItsTime() throws {
+        let six = at(2026, 12, 20, 6, 0), now = at(2026, 12, 20, 18, 0)
+        let w = WindStore(defaults: windDefaults(), now: six, calendar: berlin)
+        w.set(direction: .sw, now: six)
+        w.setHourly(hours(now, from: 18, [(.ne, 2)]), fetched: six)
+        XCTAssertNil(w.current(at: six.addingTimeInterval(1800))?.old)
+        let day = w.timeline(now: now, dusk: nil), slot = try XCTUnwrap(day.now)
+        XCTAssertEqual(slot.direction, .sw)
+        XCTAssertFalse(slot.isApple)
+        XCTAssertEqual(slot.old, six)
+        let seat = Facility(name: "A", kind: .pulpit, at: DemoData.center, goodWinds: [.sw]), wrong = Facility(name: "B", kind: .pulpit, at: DemoData.center, goodWinds: [.ne])
+        // Uhrzeit mit Tag davor, wenn der Test an einem anderen Tag läuft; die Uhrzeit selbst steht immer da.
+        let texts = [SeatText.pointer(slot), SeatText.tip(slot), SeatText.windLine(slot, day: nil), LightBand.title(slot), SeatText.origin(slot, measured: six),
+                     SeatText.atPresent(.borderline, slot: slot), SeatText.lead([seat], timeline: day, best: seat).title, NoSeat(seats: [wrong], timeline: day).title]
+        for text in texts {
+            XCTAssertTrue(text.contains(six.clock), text)
+            XCTAssertFalse(text.localizedCaseInsensitiveContains(T("sit.now")), text)
+        }
+        // Wer nur die Stärke ändert, bestätigt die Richtung: Dann ist der Wert wieder von jetzt.
+        w.set(strength: 4, now: now)
+        XCTAssertEqual(w.current(at: now)?.direction, .sw)
+        XCTAssertNil(w.current(at: now)?.old)
+    }
+
+    /// M1: Stärke von Hand auf eine Vorhersage: Übernommen wird die angezeigte Richtung, nicht die vom letzten Laden.
+    @MainActor
+    func testStrengthKeepsTheShownDirection() {
+        let loaded = at(2026, 12, 20, 14, 5), now = at(2026, 12, 20, 16, 50)
+        let w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: loaded)
+        w.setHourly(hours(now, from: 16, [(.ne, 2)]), fetched: loaded)
+        w.set(strength: 4, now: now)
+        XCTAssertEqual(w.current(at: now)?.direction, .ne)
+        XCTAssertEqual(w.current(at: now)?.strength, 4)
+        XCTAssertFalse(w.fromForecast)
+    }
+
+    /// M1: Ein neuer Abschuss trägt den Wind seiner Uhrzeit, auch in der Sicherung, nie einen viele Stunden alten.
+    @MainActor
+    func testHarvestTakesTheWindOfItsHour() throws {
+        let loaded = at(2026, 12, 20, 14, 5), now = at(2026, 12, 20, 16, 50)
+        let w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        w.applyForecast(.sw, strength: 3, at: loaded)
+        w.setHourly(hours(now, from: 14, [(.sw, 3), (.sw, 3), (.ne, 2)]), fetched: loaded)
+        XCTAssertEqual(w.entryWind(at: now, now: now)?.direction, .ne)
+        XCTAssertEqual(w.entryWind(at: at(2026, 12, 20, 14, 20), now: now)?.direction, .sw)
+        XCTAssertNil(w.entryWind(at: at(2026, 12, 20, 9, 0), now: now), "nachgetragen")
+        let h = Harvest(species: .reh, sex: .unknown, age: .unknown, date: now, at: DemoData.center)
+        h.wind = w.entryWind(at: now, now: now)?.direction
+        let saved = try JSONSerialization.jsonObject(with: Data(Backup.json(reviere: [], facilities: [], harvests: [h], sightings: []).utf8)) as? [String: Any]
+        XCTAssertEqual((saved?["harvests"] as? [[String: Any]])?.first?["wind"] as? String, WindDir.ne.rawValue)
+
+        let hand = WindStore(defaults: windDefaults(), now: at(2026, 12, 20, 6, 0), calendar: berlin)
+        hand.set(direction: .sw, now: at(2026, 12, 20, 6, 0))
+        XCTAssertEqual(hand.entryWind(at: at(2026, 12, 20, 8, 30), now: at(2026, 12, 20, 8, 30))?.direction, .sw)
+        XCTAssertNil(hand.entryWind(at: now, now: now), "Wind von 6 Uhr verfälscht sonst „Wind bei deinen Erfolgen“")
+    }
+
+    /// M1: In beiden Nächten der Zeitumstellung gehört zu jeder Uhrzeit genau ihre Stunde.
+    @MainActor
+    func testCurrentWindAcrossDaylightSaving() {
+        let winds: [WindDir] = [.n, .ne, .e, .se, .s, .sw, .w]
+        // 25.10.2026: 2 Uhr kommt zweimal. 28.03.2027: 2 Uhr fehlt.
+        for midnight in [at(2026, 10, 25, 0, 0), at(2027, 3, 28, 0, 0)] {
+            let w = WindStore(defaults: windDefaults(), now: midnight, calendar: berlin)
+            w.setHourly(winds.enumerated().map { .init(date: midnight.addingTimeInterval(Double($0.offset) * 3600), direction: $0.element, strength: 2) }, fetched: midnight)
+            for (i, wind) in winds.enumerated() {
+                let now = midnight.addingTimeInterval(Double(i) * 3600 + 1800), end = midnight.addingTimeInterval(7 * 3600)
+                XCTAssertEqual(w.current(at: now)?.direction, wind, "\(i)")
+                let day = w.timeline(now: now, dusk: end)
+                XCTAssertEqual(day.slots.count, 7 - i, "\(i)")
+                XCTAssertEqual(day.slots.map(\.direction), Array(winds[i...]), "\(i)")
+                XCTAssertTrue(zip(day.slots, day.slots.dropFirst()).allSatisfy { $0.date < $1.date }, "\(i)")
+            }
+        }
+    }
+
+    /// M2: Drei Tage ohne Netz im Speicher: Der Wind für einen anderen Tag nennt, von wann die Vorhersage ist. Frisch geladen steht nichts dabei.
+    @MainActor
+    func testForecastForOtherDaysNamesItsAge() throws {
+        let loaded = at(2026, 12, 20, 9, 0), now = at(2026, 12, 23, 9, 0), day = at(2026, 12, 24, 9, 0), place = Coord(lat: 50.5, lon: 9.25)
+        let w = WindStore(defaults: windDefaults(), now: loaded, calendar: berlin)
+        let list = (0..<9 * 24).map { WindStore.HourWind(date: loaded.addingTimeInterval(Double($0) * 3600), direction: .e, strength: 2) }
+        w.setHourly(list, fetched: loaded)
+        XCTAssertNil(SeatText.source(try XCTUnwrap(w.timeline(on: day, now: at(2026, 12, 20, 18, 0), place: place).now), now: loaded))
+        w.revalidate(now: now)
+        let slot = try XCTUnwrap(w.timeline(on: day, now: now, place: place).now)
+        let stand = T("wind.asOf", loaded.shortDay + ", " + loaded.clock)
+        XCTAssertEqual(slot.loaded, loaded)
+        XCTAssertEqual(SeatText.source(slot, now: now), stand)
+        XCTAssertTrue(SeatText.windLine(slot, day: day).contains(loaded.clock))
+        XCTAssertTrue(SeatText.origin(slot, measured: nil, now: now).hasSuffix(stand))
+        // Auch die späteren Stunden von heute.
+        let today = w.timeline(now: now, dusk: at(2026, 12, 23, 16, 50))
+        XCTAssertTrue(today.hasForecast)
+        XCTAssertTrue(today.slots.allSatisfy { $0.loaded == loaded })
+        w.setHourly(list, fetched: now)
+        XCTAssertNil(w.timeline(on: day, now: now, place: place).now?.loaded, "neu geladen")
+    }
+
+    /// M3: Läuft hier schon ein Ansitz, sagt die Meldung, dass der aus der Sicherung fehlt, und wie man ihn noch bekommt.
+    @MainActor
+    func testRunningSittingIsNeverDroppedSilently() throws {
+        let (log, _) = try emptyLog(), (here, _) = try emptyLog(#function + ".2"), box = try memoryContainer()
+        let start = at(2026, 12, 20, 15, 40)
+        log.begin(seatID: UUID(), name: "Eichenkanzel", revierID: nil, at: start)
+        here.begin(seatID: UUID(), name: "Hier", revierID: nil, at: start)
+        let json = Data(Backup.json(reviere: [], facilities: [], harvests: [], sightings: [], sittings: log.all).utf8)
+
+        let left = try Backup.restore(json, into: box.mainContext, log: here)
+        XCTAssertEqual(left.added, 0)
+        XCTAssertEqual(left.left.map(\.seatName), ["Eichenkanzel"])
+        XCTAssertTrue(left.text.contains("Eichenkanzel"), left.text)
+        XCTAssertFalse(left.text.contains(T("me.import.nothing")), "„Alles schon da“ stimmt dann nicht")
+        XCTAssertEqual(here.running?.seatName, "Hier")
+
+        here.finish(at: start.addingTimeInterval(600))
+        let taken = try Backup.restore(json, into: box.mainContext, log: here)
+        XCTAssertEqual(taken.added, 1)
+        XCTAssertEqual(taken.resumed?.seatName, "Eichenkanzel")
+        XCTAssertTrue(taken.left.isEmpty)
+        XCTAssertTrue(taken.text.contains("Eichenkanzel"))
+        XCTAssertEqual(here.running, log.running)
+
+        let again = try Backup.restore(json, into: box.mainContext, log: here)
+        XCTAssertEqual(again, Backup.Report())
+        XCTAssertEqual(again.text, T("me.import.nothing"))
+        withExtendedLifetime(box) {}
+    }
+
+    /// M3: Endet der hiesige Ansitz durch dieselbe Sicherung, läuft der andere daraus weiter; Unlesbares wird gezählt.
+    @MainActor
+    func testMergeCountsEverything() throws {
+        let (here, _) = try emptyLog()
+        let start = at(2026, 12, 20, 15, 40), now = start.addingTimeInterval(7200)
+        here.begin(seatID: UUID(), name: "Hier", revierID: nil, at: start)
+        var ended = try XCTUnwrap(here.running)
+        ended.end = start.addingTimeInterval(3600)
+        let next = Sitting(seatID: UUID(), seatName: "Danach", start: start.addingTimeInterval(3700))
+        let broken = Sitting(seatID: UUID(), seatName: "Kaputt", start: start, end: start.addingTimeInterval(-60))
+        let future = Sitting(seatID: UUID(), seatName: "Zukunft", start: now.addingTimeInterval(3600))
+        let result = here.merge([next, ended, broken, future], now: now)
+        XCTAssertEqual(result, SittingLog.Merge(added: 2, resumed: next, left: [], unreadable: 2))
+        XCTAssertEqual(here.running, next)
+        XCTAssertEqual(here.finished, [ended])
+        XCTAssertTrue(Backup.Report(added: 0, unreadable: 2).text.contains(T("me.import.bad", 2)))
     }
 
     func testDemoNamesAreTranslated() {

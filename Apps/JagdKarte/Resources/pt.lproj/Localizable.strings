@@ -426,6 +426,15 @@
 "fit.needs" = "precisa de %@";
 "seat.legend" = "Verde no anel: vento bom %@";
 "net.off" = "Sem rede, os postos e registos estão cá";
+"wind.asOf" = "dados das %@";
+"wind.forecast.asOf" = "previsão, dados das %@";
+"seat.wind.forecast" = "Previsão";
+"net.off.forecast" = "Sem rede, previsão das %@";
+"map.fit.old.none" = "Com o vento das %@ nenhum posto serve";
+"me.import.none" = "Nada de novo foi restaurado.";
+"me.import.resumed" = "A espera «%1$@» continua aqui, início %2$@.";
+"me.import.left" = "Não restaurada: a espera em curso «%1$@», início %2$@, porque já há uma em curso aqui. Termina-a e restaura o ficheiro outra vez.";
+"me.import.bad" = "Ilegíveis e ignoradas: %d.";
 "net.off.wind" = "Sem rede, vento das %@";
 "welcome.track" = "Trilho de corço";
 "welcome.scent" = "O teu cheiro";

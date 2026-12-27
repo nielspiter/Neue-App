@@ -248,8 +248,9 @@ struct PremiumView: View {
 
     private func picture(_ height: CGFloat) -> some View {
         let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
+        let current = wind.current()
         return TwoGrounds(boundary: revier?.boundary ?? SampleGround.boundary, seats: own ?? SampleGround.seats, name: revier?.name ?? T("demo.revier"),
-                          isExample: revier == nil, wind: revier == nil ? wind.direction ?? .sw : wind.direction, strength: wind.strength)
+                          isExample: revier == nil, wind: revier == nil ? current?.direction ?? .sw : current?.direction, strength: current?.strength)
             .frame(height: height)
             .accessibilityHidden(true)
     }

@@ -426,6 +426,15 @@
 "fit.needs" = "braucht %@";
 "seat.legend" = "Grün im Ring: Wind aus %@ passt";
 "net.off" = "Kein Netz, Sitze und Einträge sind da";
+"wind.asOf" = "Stand %@";
+"wind.forecast.asOf" = "Vorhersage, Stand %@";
+"seat.wind.forecast" = "Vorhersage";
+"net.off.forecast" = "Kein Netz, Vorhersage von %@";
+"map.fit.old.none" = "Mit dem Wind von %@ passt kein Sitz";
+"me.import.none" = "Nichts Neues eingelesen.";
+"me.import.resumed" = "Der Ansitz „%1$@“ läuft hier weiter, Beginn %2$@.";
+"me.import.left" = "Nicht übernommen: der laufende Ansitz „%1$@“, Beginn %2$@, weil hier schon einer läuft. Beende ihn und lies die Datei dann noch einmal ein.";
+"me.import.bad" = "Nicht lesbar und ausgelassen: %d.";
 "net.off.wind" = "Kein Netz, Wind von %@";
 "welcome.track" = "Rehfährte";
 "welcome.scent" = "Dein Geruch";

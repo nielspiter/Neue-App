@@ -587,7 +587,9 @@ struct MapScreen: View {
                 if let running = sittings.running {
                     RunningSittingRow(sitting: running) { openRunning(running) }.jkFloat(Capsule()).padding(.top, 8)
                 }
-                if let offline = NetText.line(isOnline: net.isOnline, fromForecast: wind.fromForecast, updatedAt: wind.updatedAt) {
+                let current = timeline.now
+                if let offline = NetText.line(isOnline: net.isOnline, fromForecast: current?.isApple == true && current?.forecastHour == nil, updatedAt: wind.updatedAt,
+                                              forecastLoaded: current?.forecastHour == nil ? nil : current?.loaded) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "wifi.slash").accessibilityHidden(true)
                         Text(offline).fixedSize(horizontal: false, vertical: true)
@@ -669,6 +671,8 @@ struct MapScreen: View {
                 Text(message.title).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
                 if let detail = message.detail { Text(detail).jk(17).foregroundStyle(AppRecipe.muted) }
             }
+            // Vorhersage statt Messung: Unten steht nur „Jetzt“. Einen älteren Wert nennt dort schon seine Uhrzeit.
+            if let slot, slot.isApple, slot.old == nil, let caption { Text(caption).jk(17).foregroundStyle(AppRecipe.muted) }
             // Vor Tagesanbruch und nach dem letzten Licht muss das dabeistehen.
             if let light, remaining == nil {
                 Text(light.line).jk(17).foregroundStyle(AppRecipe.ink).lineLimit(2).minimumScaleFactor(0.7)
@@ -745,12 +749,11 @@ struct MapScreen: View {
 
     /// Wind von Hand, ein älterer Wert oder gar keiner. Ein älterer Wert nennt seine Uhrzeit, damit niemand mit altem Wind ansitzt.
     private var caption: String? {
-        guard slot != nil else { return wind.forecastFailed ? T("wind.unavailable.short") : nil }
-        let old = wind.isOld(now: now) ? wind.updatedAt?.clock : nil
-        if !wind.fromForecast { return old.map { T("wind.at.hand", $0) } ?? T("wind.now.hand") }
+        guard let slot else { return wind.forecastFailed ? T("wind.unavailable.short") : nil }
+        if !slot.isApple { return slot.old.map { T("wind.at.hand", $0.clock) } ?? T("wind.now.hand") }
         // Ohne Netz sagt es schon die Zeile darunter.
-        guard net.isOnline, slot?.isNow == true else { return nil }
-        return old.map { T("wind.at", $0) }
+        guard net.isOnline else { return nil }
+        return slot.old.map { T("wind.at", $0.clock) } ?? SeatText.source(slot).map { SeatText.capital($0) }
     }
 
     /// So hoch ist der untere Teil bis knapp über das Blatt. Dort beginnt Apples Zeile mit Zeichen und „Rechtliche Informationen“.
@@ -810,7 +813,7 @@ struct MapScreen: View {
     @ViewBuilder private var credits: some View {
         if showsExample {
             MapCredit().modifier(Halo()).frame(maxWidth: .infinity, alignment: .leading)
-        } else if !reviere.isEmpty, wind.fromForecast, wind.direction != nil {
+        } else if !reviere.isEmpty, timeline.now?.isApple == true {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
                     Color.clear.frame(width: Self.appleMarks, height: 1).allowsHitTesting(false)
@@ -1114,6 +1117,7 @@ struct NoSeat {
 
     /// „Jetzt passt kein Sitz“ oder „Um 16 Uhr passt kein Sitz“.
     private static func none(_ timeline: WindTimeline) -> String {
+        if let old = timeline.now?.old { return T("map.fit.old.none", SeatText.stamp(old)) }
         guard let slot = timeline.now, !slot.isNow else { return T("map.fit.now.none") }
         return T("map.fit.at.none", SeatText.hour(slot.date))
     }
@@ -1175,7 +1179,11 @@ struct WindPicker: View {
 
     private var place: Coord? { (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first)?.center }
     /// Immer nur eine Quelle auf der Seite: Kommt der Wind von Apple, ist hier nichts von Hand zu stellen.
-    private var showsApple: Bool { forecast && !byHand && wind.fromForecast && wind.direction != nil }
+    private var showsApple: Bool { forecast && !byHand && current?.isApple == true }
+    /// Derselbe Wind wie auf der Karte und am Sitz.
+    private var current: WindSlot? { wind.current() }
+    private var direction: WindDir? { current?.direction ?? wind.direction }
+    private var strength: Int? { current == nil ? wind.strength : current?.strength }
 
     var body: some View {
         ScrollView {
@@ -1202,19 +1210,21 @@ struct WindPicker: View {
     @ViewBuilder private var applePart: some View {
         ZStack {
             rose
-            WindRing(good: [], wind: wind.direction, radius: 108)
+            WindRing(good: [], wind: direction, radius: 108)
         }
         .frame(maxWidth: .infinity)
         words
         VStack(spacing: 6) {
-            if let t = wind.updatedAt { Text(T("wind.asOf.apple", t.clock)).jk(15).foregroundStyle(AppRecipe.muted) }
+            if let current {
+                Text(SeatText.origin(current, measured: wind.updatedAt)).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
+            }
             WeatherCredit()
         }
         Button(T("wind.byHand")) { byHand = true }.buttonStyle(.jkQuiet)
     }
 
     @ViewBuilder private var handPart: some View {
-        RosePicker(selected: wind.direction.map { [$0] } ?? [], color: AppRecipe.ink, onColor: AppRecipe.onInk) {
+        RosePicker(selected: direction.map { [$0] } ?? [], color: AppRecipe.ink, onColor: AppRecipe.onInk) {
             wind.set(direction: $0)
         } center: {
             rose
@@ -1238,7 +1248,7 @@ struct WindPicker: View {
         Canvas { ctx, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
             ctx.fill(Path(ellipseIn: CGRect(origin: .zero, size: size)), with: .color(AppRecipe.soft))
-            if let d = wind.direction {
+            if let d = direction {
                 WindArt.plume(ctx, at: c, length: size.width / 2 - 6, bearing: d.scentDegrees, color: AppRecipe.ink)
             }
             WindArt.seat(ctx, at: c, radius: 18, fit: .unknown)
@@ -1249,9 +1259,11 @@ struct WindPicker: View {
     /// Gewählter Wind in Worten und was er bedeutet; ohne Wahl die Aufforderung.
     private var words: some View {
         VStack(spacing: 4) {
-            if let d = wind.direction {
-                Text(T("map.wind", showsApple ? SeatText.wind(d, wind.strength) : WindText.from(d))).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
+            if let d = direction {
+                Text(T("map.wind", showsApple ? SeatText.wind(d, strength) : WindText.from(d))).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
                 Text(T("wind.scentTo", WindDir.nearest(d.scentDegrees).longTitle)).jk(16).foregroundStyle(AppRecipe.muted)
+                // Bei Apple Wetter steht der Stand in der Zeile darunter.
+                if !showsApple, let current, let source = SeatText.source(current) { Text(SeatText.capital(source)).jk(16).foregroundStyle(AppRecipe.muted) }
             } else {
                 Text(T("wind.from")).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
             }
@@ -1266,9 +1278,9 @@ struct WindPicker: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 strengthButton("minus", label: "wind.weaker", step: -1)
-                    .disabled((wind.strength ?? 0) == 0)
+                    .disabled((strength ?? 0) == 0)
                 Group {
-                    if let strength = wind.strength {
+                    if let strength {
                         Text("\(strength)\u{00A0}Bft").jk(26, .semibold)
                     } else {
                         Text(T("wind.strength.none")).jk(16)
@@ -1279,7 +1291,7 @@ struct WindPicker: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 strengthButton("plus", label: "wind.stronger", step: 1)
-                    .disabled((wind.strength ?? 0) == 8)
+                    .disabled((strength ?? 0) == 8)
             }
         }
     }
@@ -1287,14 +1299,14 @@ struct WindPicker: View {
     private func strengthButton(_ symbol: String, label: String, step: Int) -> some View {
         Button {
             Haptics.tick()
-            wind.set(strength: (wind.strength ?? 0) + step)
+            wind.set(strength: (strength ?? 0) + step)
         } label: {
             Image(systemName: symbol)
         }
         .buttonStyle(.jkQuiet)
         .frame(width: 84)
         .accessibilityLabel(T(label))
-        .accessibilityValue(wind.strength.map { "\($0) Bft" } ?? "")
+        .accessibilityValue(strength.map { "\($0) Bft" } ?? "")
     }
 
     /// Wind aus Apple Wetter, nur auf Wunsch (Datenblatt: gerundeter Ort an Apple).

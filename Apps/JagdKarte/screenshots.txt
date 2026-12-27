@@ -25,6 +25,9 @@ light
 22-sichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen sighting -jk.dusk system
 23-karte-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOffline YES -jk.dusk system
 24-sitz-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -shotOffline YES -jk.dusk system
+45-sitz-handwind-alt -shotStage 2 -seedDemo YES -shotWind sw -shotWindAge 165 -shotOpen seatBest -jk.dusk system
+46-sitz-vorhersage-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotWindAge 165 -shotOpen seatBest -shotOffline YES -jk.dusk system
+47-karte-vorhersage-ohne-netz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotWindAge 165 -shotOffline YES -jk.dusk system
 25-sitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seatBest -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 26-abschuss-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
 27-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system

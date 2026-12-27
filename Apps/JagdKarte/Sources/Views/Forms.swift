@@ -561,10 +561,10 @@ struct HarvestForm: View {
     }
 
     /// Wind, der zu diesem Eintrag gehört: beim Bearbeiten der von damals, sonst der von jetzt.
-    private var entryWind: WindDir? { editing.map(\.wind) ?? (isFresh ? wind.direction : nil) }
-    private var entryStrength: Int? { editing == nil && isFresh ? wind.strength : nil }
-    /// Der Wind von jetzt gehört nur zu einem Abschuss von eben, nicht zu einem nachgetragenen.
-    private var isFresh: Bool { abs(date.timeIntervalSince(ScreenshotSupport.now)) <= 3 * 3600 }
+    private var entryWind: WindDir? { editing.map(\.wind) ?? entrySlot?.direction }
+    private var entryStrength: Int? { entrySlot?.strength }
+    /// Nur zu einem Abschuss von eben, nicht zu einem nachgetragenen; derselbe Wert wie auf der Karte.
+    private var entrySlot: WindSlot? { editing == nil ? wind.entryWind(at: date) : nil }
 
     private var seatFacility: Facility? { facilities.first { $0.id == seat } }
 
@@ -575,7 +575,8 @@ struct HarvestForm: View {
     /// „heute 9:41, Ansitz, Wind SW 3 Bft“
     private var summary: String {
         let wind = entryWind.map { T("map.wind", SeatText.wind($0, entryStrength)) }
-        return [date.entryTime, hunt.title, wind].compactMap { $0 }.joined(separator: ", ")
+        let source = entrySlot.flatMap { $0.forecastHour == nil ? SeatText.source($0) : T("seat.wind.forecast") }
+        return [date.entryTime, hunt.title, wind, source].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// Wildart als Kreise, dann das Alter, dann das Geschlecht. Beides steht bei jedem Schalenwild, auch bei Frischling, Überläufer und Kitz.

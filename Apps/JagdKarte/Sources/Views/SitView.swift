@@ -204,6 +204,9 @@ struct SitView: View {
             if timeline.hasForecast {
                 PlanLegend(fits: Set(seats.flatMap { timeline.spans(good: $0.goodWinds).map(\.fit) }).sorted()).padding(.top, 6)
                 // Apples Hinweis steht bei den Windwerten, nicht erst am Ende der Seite.
+                if let source = timeline.now.flatMap({ SeatText.source($0) }) {
+                    Text(SeatText.capital(source)).jk(13).foregroundStyle(AppRecipe.muted).padding(.top, 10)
+                }
                 if showsAppleWind { WeatherCredit().padding(.top, 10) }
                 JKLine().padding(.top, 14)
             }
@@ -253,10 +256,15 @@ struct SitView: View {
 
     private func windText(_ timeline: WindTimeline) -> String {
         guard let slot = timeline.now else { return "" }
-        let value = SeatText.wind(slot.direction, slot.strength)
-        if !isToday { return T("sit.windAtDusk") + " " + value }
-        if let turn = timeline.turn { return T("sit.windTurns", value, SeatText.hour(turn.date), SeatText.wind(turn.direction, turn.strength)) }
-        return T("map.wind", value)
+        let value = SeatText.wind(slot.direction, slot.strength), text: String
+        if !isToday {
+            text = T("sit.windAtDusk") + " " + value
+        } else if let turn = timeline.turn {
+            text = T("sit.windTurns", value, SeatText.hour(turn.date), SeatText.wind(turn.direction, turn.strength))
+        } else {
+            text = T("map.wind", value)
+        }
+        return [text, SeatText.source(slot)].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// Noch kein Sitz: der nächste Schritt.
@@ -431,13 +439,12 @@ struct SitView: View {
     }
 
     /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
-    private var showsAppleWind: Bool { timeline.now != nil && (!isToday || wind.fromForecast) }
+    private var showsAppleWind: Bool { timeline.now?.isApple == true }
 
     /// Herkunft und Uhrzeit des Windes.
     private var windSource: String {
         guard let slot = timeline.now else { return isToday ? T("sit.wind.why") : T("sit.wind.unknownDay.note") }
-        if !isToday { return T("wind.forecastHour", slot.date.clock) }
-        return T(wind.fromForecast ? "wind.asOf.apple" : "wind.asOf.hand", (wind.updatedAt ?? date).clock)
+        return SeatText.origin(slot, measured: wind.updatedAt)
     }
 }
 

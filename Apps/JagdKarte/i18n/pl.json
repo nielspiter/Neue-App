@@ -472,5 +472,14 @@
  "draw.redrawn": "Nowa granica zapisana",
  "about.scent.t": "Zapach i wiatr",
  "about.scent": "Smuga przy ambonie pokazuje, dokąd wiatr niesie twój zapach. Jej długość to obraz, a nie pomiar: aplikacja nie wie, z jakiej odległości zwierzyna cię wyczuje. „Na granicy” znaczy, że wiatr wieje z kierunku tuż obok twoich dobrych wiatrów. Aplikacja nie zna ukształtowania terenu, lasu ani zawirowań.",
- "about.offline.t": "Bez sieci"
+ "about.offline.t": "Bez sieci",
+ "wind.asOf": "stan na %@",
+ "wind.forecast.asOf": "prognoza, stan na %@",
+ "seat.wind.forecast": "Prognoza",
+ "net.off.forecast": "Brak sieci, prognoza z godz. %@",
+ "map.fit.old.none": "Przy wietrze z godz. %@ nie pasuje żadna ambona",
+ "me.import.none": "Nie przywrócono nic nowego.",
+ "me.import.resumed": "Zasiadka „%1$@” trwa tu dalej, początek %2$@.",
+ "me.import.left": "Nie przejęto: trwająca zasiadka „%1$@”, początek %2$@, bo tutaj już jedna trwa. Zakończ ją i przywróć plik jeszcze raz.",
+ "me.import.bad": "Nieczytelne i pominięte: %d."
 }

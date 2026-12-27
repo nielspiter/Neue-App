@@ -1707,6 +1707,42 @@
   "de": "Kein Netz, Sitze und Einträge sind da",
   "en": "No connection, stands and entries still work"
  },
+ "wind.asOf": {
+  "de": "Stand %@",
+  "en": "as of %@"
+ },
+ "wind.forecast.asOf": {
+  "de": "Vorhersage, Stand %@",
+  "en": "forecast as of %@"
+ },
+ "seat.wind.forecast": {
+  "de": "Vorhersage",
+  "en": "Forecast"
+ },
+ "net.off.forecast": {
+  "de": "Kein Netz, Vorhersage von %@",
+  "en": "No connection, forecast from %@"
+ },
+ "map.fit.old.none": {
+  "de": "Mit dem Wind von %@ passt kein Sitz",
+  "en": "No stand fits with the wind from %@"
+ },
+ "me.import.none": {
+  "de": "Nichts Neues eingelesen.",
+  "en": "Nothing new was restored."
+ },
+ "me.import.resumed": {
+  "de": "Der Ansitz „%1$@“ läuft hier weiter, Beginn %2$@.",
+  "en": "The sit “%1$@” continues here, started %2$@."
+ },
+ "me.import.left": {
+  "de": "Nicht übernommen: der laufende Ansitz „%1$@“, Beginn %2$@, weil hier schon einer läuft. Beende ihn und lies die Datei dann noch einmal ein.",
+  "en": "Not restored: the running sit “%1$@”, started %2$@, because one is already running here. End it, then restore the file again."
+ },
+ "me.import.bad": {
+  "de": "Nicht lesbar und ausgelassen: %d.",
+  "en": "Unreadable and left out: %d."
+ },
  "net.off.wind": {
   "de": "Kein Netz, Wind von %@",
   "en": "No connection, wind from %@"
