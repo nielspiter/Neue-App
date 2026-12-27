@@ -54,3 +54,13 @@ J11 Gespeicherte Rezepte nach Änderung von Ernährung/Allergien nicht neu gepr�
 J12 Zwei Mitteilungen in 30 min (17:00 „Bald verbrauchen“, 17:30 Abendfrage; PantryView.swift:237, Models.swift:652) → zusammenlegen oder Abendfrage entfallen lassen, wenn 17-Uhr-Mitteilung schon kam.
 H10 Tests: testDeleteAll prüft vorher pending.count == 3; refresh mit Schutzschicht um UNUserNotificationCenter testen (Zweig „an“).
 D9-Rest: zweiter gefüllter Knopf (.primary) nach Abhaken/Ausblenden (FridgeResultView.swift:170, :245) → nur ein gefüllter Knopf.
+
+# Restlos Design-Nachprüfung Lauf 3 (frischer Prüfer, Bilder fb7f76753 aus Stand 8742be1ec)
+Noten vorher (Lauf 2): 7 · 6 · 6 · 6 · 5 → nachher: leicht/modern 7 · menschlich 6 · eigenständig 7 · Klarheit 7 · Handwerk 6.
+D12 Rezepte (HomeView.swift:183-187, 222-233): ohne Foto kein 16:10/pictureGround; Zeichnungsreihe direkt auf weißer Karte, Höhe 76 pt, darunter Glasboden 2 pt #CFE0EC, Abstand unten 12; höchstens 3 Figuren à 84 pt; echtes Foto 3:2, Radius 16. Abnahme: Karte ohne Foto ≤ 210 pt, keine Leerfläche > 30 pt, ≥ 2 Rezepte sichtbar, kein „…“.
+D13 Ergebnis (FridgeResultView.swift:75-78): Kopfbild → Vorschaubild 64×64 Radius 14 links neben der Zahl; Demo: Kühlschrank-Linie 28 pt #12355B auf #F4F8FB; InfoPills (:386-390) → eine Zeile „15 Min. · Einfach · ca. 300–460 kcal“ footnote readableSecondary lineLimit 1 minScale 0.9; Ideen-Karten Radius 24, 1 pt Kitchen.glass (eigene Hülle statt Card :377). Abnahme: Navy ≤ 4 %, keine Kartenzeile > 22 pt, Kartenrand #CFE0EC.
+D14 Fragebogen (Recipe.swift:149,156,157,168-171,177-179): alle Symbole als Linie (refrigerator, carrot, leaf, person/person.2/person.3/person.3.sequence, hare/clock/tortoise); FoodArt-Zeichnungen, falls OnboardingOption Bild annimmt. Abnahme: kein gefülltes Symbol > 24 pt.
+D15 Start (Kitchen.swift:158-164, :126, :83): Namen lineLimit 2, kein minimumScaleFactor, fixedSize vertical, Figuren oben ausrichten; letzter Glasboden weg (shelf.id != "later"), Abstand unten 18. Abnahme: gleiche Schrifthöhe, eine Linie unten.
+D16 Leerer Kühlschrank (Kitchen.swift:201-207, 219): nur zwei Böden auf 1/3 und 2/3, Symbol + Satz mittig, .background(Kitchen.surface) am Text weg. Abnahme: kein Linienstück auf Höhe des Satzes.
+D17 Gerettet (OtherViews.swift:56-57): BadgeGrid → eigene Zeilen: freigeschaltete Linien-Symbol 20 pt + Name; „Nächstes: … (2 von 5)“ mit 2-pt-Fortschrittslinie; gesperrte nicht einzeln. Abnahme: kein gefüllter Kreis > 30 pt, Abschnitt endet über der Leiste.
+Kern: Zustimmung (Kreis-Symbole), Bezahlseite Navy-Kachel, Platzhalter-Grau 2,0–2,1:1, größte Schrift.
