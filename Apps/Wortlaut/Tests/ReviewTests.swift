@@ -122,6 +122,22 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(transcript([("Wir sehen ein", 50), ("Wir sehen uns", 50), ("Wir sehen uns im Mai", 50)], isLive: false), "Wir sehen uns im Mai")
     }
 
+    /// Ein fertiger Satz mit Zeiten, gleich danach der nächste mit demselben ersten Wort: Der fertige bleibt stehen.
+    func testFinishedSentenceSurvivesTheSameFirstWord() {
+        let first = "Nehmen Sie morgens eine halbe Tablette.", second = "Nehmen Sie abends keine"
+        var assembler = TranscriptAssembler()
+        assembler.beginTask()
+        assembler.update(untimed("Nehmen Sie morgens eine halbe Tablette"), now: 3)
+        assembler.update(first.split(separator: " ").enumerated().map { Word(text: String($1), start: 1 + Double($0) * 0.3, end: 1.25 + Double($0) * 0.3) }, now: 3.4)
+        var now = 3.8
+        for count in 1...4 {
+            assembler.update(untimed(second.split(separator: " ").prefix(count).joined(separator: " ")), now: now)
+            now += 0.3
+        }
+        assembler.commitPending()
+        XCTAssertEqual(assembler.segments.map(\.text).joined(separator: " "), first + " " + second)
+    }
+
     /// Das Endergebnis nennt Zeiten. Lag es ganz vor der letzten Meldung, ist es derselbe Satz, auch wenn ein Wort anders ist; beginnt es danach,
     /// ist es ein neuer, auch wenn er fast gleich klingt.
     func testTimesOfTheFinalResultDecide() {
