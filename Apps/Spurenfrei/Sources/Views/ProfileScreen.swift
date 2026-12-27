@@ -6,6 +6,11 @@ import PhotoCore
 struct ProfileScreen: View {
     /// D22 (Lauf 4): Abzeichen werden im Profil nicht gezeigt.
     static let showsBadges = false
+    /// D28 (Lauf 4): dasselbe Symbol für jede Person.
+    static let personSymbol = "person.fill"
+    /// D28: Fußtexte im Profil höchstens 60 Zeichen.
+    static let footerKeys = ["profile.people.footer", "reminder.footer", "lookup.link.footer"]
+    static let footerMaxLength = 60
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -30,7 +35,8 @@ struct ProfileScreen: View {
                             PersonEditor(personID: person.id)
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
-                                Label(person.name, systemImage: person.isMe ? "person.fill" : "person.2.fill")
+                                // D28 (Lauf 4): ein Symbol je Person, nicht „zwei Personen“ für eine.
+                                Label(person.name, systemImage: ProfileScreen.personSymbol)
                                 Text(summary(person.profile)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
                         }

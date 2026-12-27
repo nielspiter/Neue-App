@@ -77,6 +77,13 @@ struct CheckResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PersonPicker(people: people, activeID: $activeID)
+                // Druckschlitz (Entwurf B): Der Beleg kommt frisch aus dem Drucker.
+                VStack(spacing: 0) {
+                    Capsule()
+                        .fill(Palette.slot)
+                        .frame(height: CheckResultView.slotHeight)
+                        .padding(.horizontal, -6)
+                        .accessibilityHidden(true)
                 CheckReport(
                     analysis: current, profile: profile,
                     productName: current.product.name, brand: current.product.brand,
@@ -86,10 +93,14 @@ struct CheckResultView: View {
                     personName: person.isMe ? nil : person.name,
                     onCorrect: current.kind == .label ? { correcting = true } : nil
                 )
+                .padding(.top, -CheckResultView.slotHeight / 2)
+                }
                 if isDemo { DemoPill() }
             }
             .padding(.horizontal, AppLayout.edge)
-            .padding(.bottom, 24)
+            .padding(.top, 8)
+            // D24: genug Luft über der Knopfleiste, keine angeschnittene Zeile.
+            .padding(.bottom, CheckResultView.bottomPadding)
         }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotIngredients YES` zeigt die gelesene Zutatenliste (Beleg für B2.1).
@@ -119,9 +130,19 @@ struct CheckResultView: View {
             }
         }
         .padding(.horizontal, AppLayout.edge)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        // D24 (Lauf 4): kein grauer Streifen (.bar), sondern derselbe Grund wie die Seite, oben eine feine Linie.
+        .background(Color(uiColor: .systemGroupedBackground))
+        .overlay(alignment: .top) {
+            Rectangle().fill(Palette.line).frame(height: 0.5)
+        }
     }
+
+    /// Höhe des Druckschlitzes über dem Beleg.
+    static let slotHeight: CGFloat = 6
+    /// D24: Abstand unter dem letzten Inhalt (vorher 24).
+    static let bottomPadding: CGFloat = 40
 
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).

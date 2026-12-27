@@ -1,12 +1,14 @@
 import SwiftUI
 import PhotoCore
 
-/// Der Prüfbericht: Urteil groß in einer Zeile, darunter das Markenzeichen "angestrichenes Etikett": die gelesene
-/// Zutatenliste als Fließtext, Treffer auf rotem Balken, Spuren auf gelbem (bei schwerer Allergie auf rotem mit
-/// gestrichelter Innenlinie, D6). Jede Aussage steht nur einmal.
-/// Wird im Ergebnis direkt nach dem Foto und im Verlauf genutzt.
+/// Der Prüfbericht als Beleg (Lauf 5, Entwurf „Beleg“): weißes Papier mit Zackenkante, oben ein Kopf in Monoschrift
+/// (Spurenfrei · Prüfbeleg, Datum, für wen), dann das Urteil groß, die gelesene Zutatenliste als Fließtext mit
+/// Markierungen (enthalten = rosa Fläche mit rotem Unterstrich, Spur bei schwerer Allergie = rot gestrichelt, sonst
+/// gelb) und darunter je Treffer eine Abgleich-Zeile mit Punktlinie und Ergebnis. Jede Aussage steht nur einmal im
+/// Text und einmal als Zeile. Wird im Ergebnis direkt nach dem Foto und im Verlauf genutzt.
 struct CheckReport: View {
     @Environment(\.theme) private var theme
+    @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
     let analysis: AllergenAnalysis
     let profile: AllergyProfile
     let productName: String
@@ -19,6 +21,8 @@ struct CheckReport: View {
     var personName: String? = nil
     /// Berichtigung des gelesenen Texts (nil = nicht möglich).
     var onCorrect: (() -> Void)? = nil
+    /// Zeitpunkt der Prüfung für den Beleg-Kopf.
+    var date: Date? = nil
 
     @State private var showOthers = false
     @State private var showTranslations = true
@@ -27,18 +31,19 @@ struct CheckReport: View {
     private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
 
     static let ingredientsID = "ingredients"
-    /// D18 (Lauf 4): gedrängterer Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt.
+    /// D18 (Lauf 4): gedrängter Prüfbericht. Zeilenabstand im Fließtext 2 pt, Wörter oben/unten 1 pt
+    /// (mit 17-pt-Schrift ergibt das rund 24 pt Zeilenhöhe, Wahl Punkt 2).
     static let lineSpacing: CGFloat = 2
     static let wordVerticalPadding: CGFloat = 1
+    /// Innenabstand des Papiers (Entwurf B: innen 22/20).
+    static let paperPadding: CGFloat = 20
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            VerdictHeader(verdict: verdict, personName: personName, productName: productName, brand: brand)
-            if showsNextStep { nextStepLine }
-            // Geänderte Rezeptur ist eine Warnung und steht oben. "Gleiche Allergene wie am …" steht unter den
-            // Begründungen und nur, wenn die frühere Prüfung an einem anderen Tag war (Design-Prüfung Lauf 2).
+            // Geänderte Rezeptur ist eine Warnung und steht über dem Beleg. "Gleiche Allergene wie am …" steht darunter
+            // und nur, wenn die frühere Prüfung an einem anderen Tag war (Design-Prüfung Lauf 2).
             if let changes, !changes.isEmpty { changeCard(changes) }
-            if analysis.kind == .label || !analysis.ingredients.isEmpty { labelSection.id(CheckReport.ingredientsID) }
+            receipt
             if let changes, changes.isEmpty, CheckReport.showsSameCard(previousDate: previousDate) { changeCard(changes) }
             if !photos.isEmpty && analysis.ingredients.isEmpty { photoStrip }
             if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
@@ -59,9 +64,71 @@ struct CheckReport: View {
         }
     }
 
-    /// Hauptschritt nur, wenn er etwas Neues sagt (bei "enthält" steht alles schon in der Überschrift).
+    /// Zeigt der Beleg die gelesene Zutatenliste?
+    private var showsLabel: Bool { analysis.kind == .label || !analysis.ingredients.isEmpty }
+
+    /// Hauptschritt nur, wenn er etwas Neues sagt (bei "enthält" steht alles schon im Urteil, bei "kein Treffer"
+    /// sagt es der Kasten "Kein Versprechen").
     private var showsNextStep: Bool {
-        verdict.level == .unclear || verdict.level == .nothingFound || analysis.kind != .label
+        verdict.level == .unclear || analysis.kind != .label
+    }
+
+    // MARK: Beleg
+
+    private var receipt: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            receiptHead
+            DottedRule()
+            VerdictHeader(verdict: verdict, personName: personName, productName: productName, brand: brand,
+                          showsSummary: !showsLabel)
+            if showsNextStep { nextStepLine }
+            if showsLabel {
+                DottedRule()
+                labelSection.id(CheckReport.ingredientsID)
+            }
+            DottedRule()
+            matchLines
+            if verdict.level == .nothingFound { promiseBox }
+            DottedRule()
+            receiptFoot
+            if let onCorrect {
+                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .tint(theme.accent)
+            }
+        }
+        .padding(.horizontal, CheckReport.paperPadding)
+        .padding(.top, 22)
+        .padding(.bottom, CheckReport.paperPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .receiptPaper()
+    }
+
+    /// Kopf in Monoschrift: "Spurenfrei · Prüfbeleg", darunter Datum · Uhrzeit · für wen. Rechts der Sprachwechsel.
+    private var receiptHead: some View {
+        let hasTranslation = analysis.ingredients.contains { $0.shownTranslation != nil }
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("bon.head"))
+                Spacer(minLength: 8)
+                if hasTranslation {
+                    Button(showTranslations ? T("report.original") : T("report.translate")) {
+                        showTranslations.toggle()
+                    }
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .tint(theme.accent)
+                }
+            }
+            Text(CheckReport.headLine(date: date ?? Date(), personName: personName))
+        }
+        .font(.system(size: monoSize, design: .monospaced))
+        .foregroundStyle(Palette.mono)
+    }
+
+    /// "27.12.26, 09:41 · für mich" bzw. "… · für Mia".
+    static func headLine(date: Date, personName: String?) -> String {
+        let who = personName.map { T("bon.for", $0) } ?? T("bon.for.me")
+        return date.formatted(date: .numeric, time: .shortened) + " · " + who
     }
 
     private var nextStepLine: some View {
@@ -75,27 +142,17 @@ struct CheckReport: View {
 
     private var labelSection: some View {
         let marking = LabelMarking.make(analysis, profile: profile, translated: showTranslations)
-        let hasTranslation = analysis.ingredients.contains { $0.shownTranslation != nil }
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(readingText)
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(Color.readableSecondary)
-                Spacer()
-                if hasTranslation {
-                    Button(showTranslations ? T("report.original") : T("report.translate")) {
-                        showTranslations.toggle()
-                    }
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .tint(theme.accent)
-                }
-            }
+        return VStack(alignment: .leading, spacing: 12) {
             if marking.ingredients.isEmpty {
                 Text(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial"))
                     .font(theme.font(.body))
                     .foregroundStyle(Palette.ink)
             } else {
                 WordFlow(lineSpacing: CheckReport.lineSpacing) {
+                    Text(T("bon.ingredients") + " ")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(Palette.ink)
+                        .padding(.vertical, CheckReport.wordVerticalPadding)
                     ForEach(marking.ingredients) { word in wordView(word) }
                     if analysis.listReadable != .full { gapView }
                 }
@@ -105,28 +162,11 @@ struct CheckReport: View {
                     ForEach(marking.traces) { word in wordView(word) }
                 }
             }
-            if !reasons.isEmpty { reasonsList }
-            Text(T("report.matching", AllergenTable.stand))
-                .font(theme.font(.caption))
-                .foregroundStyle(Color.readableSecondary)
-            if let onCorrect {
-                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .tint(theme.accent)
-            }
         }
     }
 
-    private var readingText: String {
-        switch analysis.listReadable {
-        case .full: return T("report.read.full", analysis.ingredients.count)
-        case .partial: return T("report.read.partial")
-        case .none: return T("report.read.none")
-        }
-    }
-
-    /// D12: Der Balken umfasst nur das Wort (3 pt Innenabstand, Ecke 3 pt); Satzzeichen und Leerzeichen stehen
-    /// unmarkiert daneben, damit der Balken nicht am Folgewort klebt.
+    /// D12: Die Markierung umfasst nur das Wort (3 pt Innenabstand, Ecke 3 pt); Satzzeichen und Leerzeichen stehen
+    /// unmarkiert daneben. Punkt 2: SF Pro 17 pt, markierte Wörter fett.
     @ViewBuilder
     private func wordView(_ word: MarkedWord) -> some View {
         if let status = word.status {
@@ -137,7 +177,7 @@ struct CheckReport: View {
                     if let photo = photos.first { spot = SpotRequest(image: photo, term: word.term) }
                 } label: {
                     Text(word.text)
-                        .font(.title3.weight(.semibold))
+                        .font(.body.weight(.bold))
                         .foregroundStyle(tone.onFill)
                         .padding(.vertical, CheckReport.wordVerticalPadding)
                         .padding(.horizontal, 3)
@@ -157,8 +197,8 @@ struct CheckReport: View {
 
     private func plainText(_ text: String) -> some View {
         Text(text)
-            .font(.title3)
-            .foregroundStyle(Palette.rest)
+            .font(.body)
+            .foregroundStyle(Palette.ink)
             .padding(.vertical, CheckReport.wordVerticalPadding)
     }
 
@@ -174,22 +214,101 @@ struct CheckReport: View {
             .accessibilityLabel(T("report.gap.a11y"))
     }
 
-    /// Warum etwas markiert ist (Begründung), und was nur die KI vermutet (steht nicht im Text).
-    private var reasons: [Hit] { verdict.hits }
+    // MARK: Abgleich-Zeilen
 
-    private var reasonsList: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(reasons) { hit in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    MarkDot(tone: hit.status.tone(tracesMatter: profile.severity.tracesMatter))
-                    Text(hit.fromText ? hit.reason : hit.reason + " · " + T("report.fromAI"))
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
+    private var matchLines: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(CheckReport.rows(verdict: verdict, analysis: analysis, profile: profile)) { row in
+                ReceiptLine(label: row.label, value: row.value, valueColor: row.color, detail: row.detail)
             }
         }
+    }
+
+    /// Eine Abgleich-Zeile: links was, rechts das Ergebnis in der Farbe des Befunds.
+    struct Row: Identifiable, Equatable {
+        let id: String
+        let label: String
+        let value: String
+        let color: Color
+        /// Begründung darunter (D25: nur bei Decknamen, Klammer-Zutat oder KI-Vermutung, nie bei Spuren).
+        let detail: String?
+    }
+
+    /// Die Zeilen des Abgleichs (getestet): "Gelesen ··· 8 Zutaten", dann je Treffer "Nüsse ··· enthalten" bzw.
+    /// "Erdnüsse ··· Spur · schwer". Ohne Treffer "Erdnüsse, Nüsse, Sesam ··· 0" in Blaugrau.
+    static func rows(verdict: Verdict, analysis: AllergenAnalysis, profile: AllergyProfile) -> [Row] {
+        var out: [Row] = []
+        if analysis.kind == .label || !analysis.ingredients.isEmpty {
+            out.append(Row(id: "read", label: T("bon.read"), value: readValue(analysis), color: Palette.ink, detail: nil))
+        }
+        for hit in verdict.hits {
+            out.append(Row(id: hit.id, label: hit.title, value: statusWord(hit.status, tracesMatter: verdict.tracesMatter),
+                           color: hit.status.ink(tracesMatter: verdict.tracesMatter), detail: detail(for: hit)))
+        }
+        if verdict.level == .nothingFound {
+            let names = profile.allergens.map(\.shortTitle) + profile.customTitles
+            if !names.isEmpty {
+                out.append(Row(id: "zero", label: names.joined(separator: ", "), value: "0", color: Palette.blueGrey, detail: nil))
+            }
+        }
+        return out
+    }
+
+    static func readValue(_ analysis: AllergenAnalysis) -> String {
+        switch analysis.listReadable {
+        case .full: return T("bon.read.full", analysis.ingredients.count)
+        case .partial: return T("bon.read.partial")
+        case .none: return T("bon.read.none")
+        }
+    }
+
+    /// Ergebnis-Wort rechts: enthalten / Spur · schwer / Spur / möglich.
+    static func statusWord(_ status: FindingStatus, tracesMatter: Bool) -> String {
+        switch status {
+        case .contains: return T("bon.contains")
+        case .traces: return tracesMatter ? T("bon.traces.severe") : T("bon.traces")
+        case .possible: return T("bon.possible")
+        }
+    }
+
+    /// D25: Begründung nur, wo sie etwas erklärt (Deckname, Klammer-Zutat, KI-Vermutung); Spuren-Zeilen ohne,
+    /// die gestrichelte bzw. gelbe Markierung im Text zeigt sie schon.
+    static func detail(for hit: Hit) -> String? {
+        if !hit.fromText { return hit.reason + " · " + T("report.fromAI") }
+        if hit.status == .traces { return nil }
+        return hit.reason
+    }
+
+    /// "Kein Versprechen" (Wahl Punkt 5): gerader Kasten, 1 pt gestrichelt #8A97A6, Ecke 12, innen 16.
+    private var promiseBox: some View {
+        let shape = RoundedRectangle(cornerRadius: CheckReport.promiseCorner, style: .continuous)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("bon.promise.title"))
+                .font(theme.font(.headline, weight: .bold))
+                .foregroundStyle(Palette.blueGrey)
+            Text(T("next.none"))
+                .font(theme.font(.subheadline))
+                .foregroundStyle(Palette.blueGrey)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(CheckReport.promisePadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(shape.strokeBorder(Palette.promise, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        .accessibilityElement(children: .combine)
+    }
+
+    static let promiseCorner: CGFloat = 12
+    static let promisePadding: CGFloat = 16
+
+    /// Fuß in Monoschrift: was die Markierungen heißen und womit abgeglichen wurde.
+    private var receiptFoot: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if showsLabel { Text(profile.severity.tracesMatter ? T("bon.legend.severe") : T("bon.legend")) }
+            Text(T("report.matching", AllergenTable.stand))
+        }
+        .font(.system(size: monoSize, design: .monospaced))
+        .foregroundStyle(Palette.mono)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Fotos (Gericht, Speisekarte)
@@ -237,7 +356,7 @@ struct CheckReport: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     /// "Gleiche Allergene wie bei deiner Prüfung am …" nur, wenn diese Prüfung an einem anderen Tag war als heute

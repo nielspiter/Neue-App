@@ -365,3 +365,46 @@ CI nicht angestoßen).
 - „Rezeptur geändert“ vergleicht nur noch innerhalb einer Sorte: Eine Rezeptur, bei der sich mehr als die Hälfte der Zutaten
   ändert, gilt als neue Sorte und löst keinen Hinweis „Rezeptur geändert“ aus.
 - Untertitel wie „Etwas könnte deine Allergene enthalten“ nennen noch keinen Namen (nur die Überschrift).
+
+## Prüfrunde 27.12., Lauf 5 (Design: Entwurf Beleg)
+
+Grundlage: Stillstand Design nach zwei Läufen → drei Entwürfe, blinde Wahl (B „Beleg“ 36 vor A 33, C 31), Pflicht-
+Verbesserungen 1–6 und „Übernehmen“ (`entwurf-wahl.md`), offene Punkte D24–D29 der Nachprüfung Lauf 4. Nicht kompiliert
+(kein Mac, CI nicht angestoßen).
+
+- **Farben (Punkt 4):** Akzent Petrol `#0E5A6E` (dunkel `#62B8CC`, Schrift darauf `#0B1418`) statt Violett, in
+  `Recipe.swift` (`petrolUI`/`onPetrolUI`) und `AccentColor`. Grund kühlgrau über `backdrop: .grouped` (Kern-Grau
+  `#F2F2F7` statt `#F4F6F8`), Papier `Palette.paper` Weiß (dunkel `#1C1F24`) mit Schatten 1/3/6 %. Alle Werte als
+  `PaletteValues` (UIColor hell/dunkel), damit Tests sie je Modus prüfen. Knöpfe abgerundet statt Kapsel (Ecke 16, 56 hoch).
+- **Sicherheitsfarben:** Rot `#C4161C` nur für Treffer; enthalten = rosa Fläche `#FBD5D8` (dunkel `#5A1A1F`) mit 2-pt-
+  Unterstrich; Spur bei schwerer Allergie rot gestrichelt (2 pt, 4/3) ohne Fläche; sonst Gelb wie bisher. „Kein Treffer“
+  Blaugrau `#5B6B7D`, ohne Zeichen, nie Grün (`MarkTone`, `MarkFill`, `VerdictHeader`).
+- **Prüfbericht als Beleg (Punkte 1–3, 5):** `CheckReport` ist ein Bon: Kopf in SF Mono 12 (`bon.head`, Datum · für wen,
+  Sprachwechsel rechts), Urteil 40 pt heavy in Tinte mit rotem `xmark.octagon.fill` davor, Zutaten SF Pro 17 („Zutaten:“
+  fett), Abgleich-Zeilen mit Punktlinie (`ReceiptLine`, Ergebnis 13 pt halbfett), „Kein Versprechen“-Kasten gerade,
+  1 pt gestrichelt, Ecke 12, innen 16; Zackenkante 6×4 nur unten (`ReceiptShape`, wächst mit). Druckschlitz über dem
+  frischen Beleg. Zusammenfassung unter dem Urteil nur noch ohne Zutatenliste (keine Wiederholung).
+- **D24:** Knopfleiste ohne `.bar`, Seitengrund + 0,5-pt-Linie, innen 12/8, unten 40. **D25:** Begründung nur bei Deckname,
+  Klammer-Zutat oder KI-Vermutung, Spuren-Zeilen ohne (`CheckReport.detail(for:)`), Berichtigen im Beleg unten.
+- **Start (Punkt 6, D26):** weiße Karte mit dunklem Sucher (180 hoch), einzigem Hauptknopf und Guthaben in Mono; darunter
+  Liste mit Zeilen ≥ 56 pt: Notfall-Karte oben (öffnet den Tab Karte; bei schwerer Allergie mit Notfall-Hinweis), Speisekarte,
+  Gericht erfragen, ggf. erneut prüfen; „Letzter Beleg“ als Bon-Abriss mit bis zu drei Markierungen. D26 geht darin auf.
+- **Karte (Übernehmen):** Untertitel „Zum Vorzeigen · n Sprachen · ohne Internet“, Nummern 01… in Mono, Allergene heavy,
+  Punktlinien (Vorschau und Vollbild), Sprach-Kapseln in Petrol/Papier. **D28:** ein Personen-Symbol, drei Fußtexte ≤ 60
+  Zeichen in 8 Sprachen, Abstand unten 40. **D29:** Stärke-Hinweis eine Zeile (≤ 48 Zeichen).
+- **Produkte (D27):** großer Titel; zwei Sorten mit gleichem Namen zeigen „Sorte mit …“ (`ShelfGroup.variantNote`). Ursache der
+  doppelten „Knusper-Müsli Beere“: die Beispieldaten (alte Fassung teilte nur 5 von 11 Zutaten → eigene Sorte); jetzt 7 von 11.
+- **Begrüßungsbild:** `welcome_label.py` zeichnet den Beleg (Mono-Kopf, Textmarker, gestrichelte Spur); Bild neu erzeugt.
+- **Tests:** `testReportIsDenser` (Strich 2 pt statt 1,25, Einzug entfällt), `testStartLinesShareOneColumn` (Spalte 32 statt
+  56, Zeilen ≥ 56, Notfall-Karte oben) fachlich angepasst; neu: Petrol in beiden Modi, Sicherheitsfarben, Urteilsfarben,
+  Abgleich-Zeilen/D25, Beleg-Kopf/Kasten, Sorten-Unterzeile, Fußtexte in 8 Sprachen, Bon-Abriss.
+
+### Abweichungen von docs/VARIANTEN.md (Zeile Spurenfrei)
+Menü classic (Zeile: floating), Einstieg planThenPaywall (planThenMain), Bezahlseite calm (spotlight), Analyse beam (checklist),
+Rahmen corners (none), Karten outlined (filled), Knöpfe rounded, solid (capsule, gradient; rounded ist neu in Lauf 5),
+Schrift default, bold (semibold). Hintergrund jetzt grouped = wie die Zeile. Eintrag in VARIANTEN.md nur über den führenden Strang.
+
+### Offen / Kern-Wünsche
+- Kern: eigene Grundfarbe statt `systemGroupedBackground` (Entwurf `#F4F6F8`); zweite Schriftart (Mono) für Kern-Bausteine;
+  Menüleiste und Bezahlseite auf grauem Grund in den Bildschirmfotos prüfen.
+- Teilen-Knopf „Beleg als Bild“ aus dem Entwurf ist nicht gebaut (App-Funktion, später).

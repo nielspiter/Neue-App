@@ -5,28 +5,31 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "allergy"
 
-    /// Grundstil (Prüfrunde 26.12., D1): Weiß, Schrift fast schwarz, eine flache Aktionsfarbe Violett. Farbe heißt
-    /// sonst nur Urteil (Rot = Treffer, Gelb = Spuren, Blaugrau = kein Treffer; nie Grün). Kein Verlauf.
-    static let violet = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x9E / 255, green: 0x82 / 255, blue: 0xEC / 255, alpha: 1)
-        : UIColor(red: 0x5B / 255, green: 0x2B / 255, blue: 0xB5 / 255, alpha: 1) })
+    /// Grundstil Lauf 5, Entwurf „Beleg“ (Wahl 27.12., Punkt 4): kühlgrauer Grund, weißes Papier, eine flache
+    /// Aktionsfarbe Petrol nur für Knöpfe und Verweise. Violett fällt weg (wirkte wie ein KI-Standardton, Nachprüfung
+    /// Lauf 4). Farbe heißt sonst nur Urteil (Rot = Treffer, Gelb = Spuren, Blaugrau = kein Treffer; nie Grün).
+    /// Hell #0E5A6E (Weiß darauf 7,8:1), dunkel #62B8CC (Schrift #0B1418 darauf 8,3:1; Weiß wäre nur 2,2:1).
+    static let petrolUI = PaletteValues.dynamic(0x0E5A6E, 0x62B8CC)
+    static let petrol = Color(uiColor: petrolUI)
 
-    /// Schrift auf Violett (D10): hell Weiß auf #5B2BB5 (8,5:1), dunkel #15151B auf #9E82EC (5,9:1; Weiß wäre nur 3,1:1).
-    static let onViolet = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x15 / 255, green: 0x15 / 255, blue: 0x1B / 255, alpha: 1)
-        : UIColor.white })
+    /// Schrift auf Petrol: hell Weiß, dunkel fast schwarz.
+    static let onPetrolUI = PaletteValues.dynamic(0xFFFFFF, 0x0B1418)
+    static let onPetrol = Color(uiColor: onPetrolUI)
 
     static let theme = Theme(
-        accent: violet,
-        accentSecondary: violet,
-        onAccent: onViolet,
+        accent: petrol,
+        accentSecondary: petrol,
+        onAccent: onPetrol,
+        // Monoschrift nur in app-eigenen Ansichten (Beleg-Kopf, Abgleich, Fuß): Der Kern kennt nur eine Schriftart.
         fontDesign: .default,
-        cornerRadius: 16,
+        cornerRadius: 14,
         scanSymbol: "text.viewfinder",
         surface: .outlined,
-        buttonShape: .capsule,
+        // Knopf 56 hoch, Ecke 14 (Entwurf B) statt Kapsel.
+        buttonShape: .rounded,
         buttonFill: .solid,
-        backdrop: .plain,
+        // Kühlgrauer Grund wie im Entwurf (Kern: systemGroupedBackground #F2F2F7 statt #F4F6F8, siehe UEBERGABE).
+        backdrop: .grouped,
         headingWeight: .bold,
         layout: LayoutVariants(
             // Flache Leiste mit Namen; die Kamera öffnet der Sucher auf „Prüfen“, kein Zusatzknopf.
@@ -144,6 +147,7 @@ enum AppRecipe {
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 kind: .showcase(imageName: "welcome_label", lines: [
                     ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "highlighter"),
+                    // Lauf 5 (Beleg): Spuren gestrichelt unterstrichen, bei schwerer Allergie rot, sonst gelb.
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "exclamationmark.triangle.fill")
                 ], footnote: T("q.welcome.foot"))
             ),

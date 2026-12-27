@@ -1,44 +1,86 @@
 import SwiftUI
 import PhotoCore
 
+/// Farbwerte als UIColor (hell/dunkel), damit Tests sie je Modus auflösen können. Lauf 5, Entwurf „Beleg“.
+enum PaletteValues {
+    /// UIColor aus 0xRRGGBB.
+    static func rgb(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+
+    /// Eine Farbe, die sich nach hell/dunkel richtet.
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
+        let lightColor = rgb(light)
+        let darkColor = rgb(dark)
+        return UIColor { $0.userInterfaceStyle == .dark ? darkColor : lightColor }
+    }
+
+    /// Treffer-Rot (Punkte, Buchstaben, Linie): #C4161C (Wahl 27.12., Punkt 1 und 3), dunkel #FF6B6B.
+    static let hitLine = dynamic(0xC4161C, 0xFF6B6B)
+    /// Rosa Fläche unter einem enthaltenen Allergen (Punkt 3): hell #FBD5D8, dunkel #5A1A1F.
+    static let hitFill = dynamic(0xFBD5D8, 0x5A1A1F)
+    /// Rot als Schrift: hell #C4161C (5,9:1 auf Weiß), dunkel #FF6B75.
+    static let redInk = dynamic(0xC4161C, 0xFF6B75)
+    /// „Kein Treffer“ (Punkt 1): Blaugrau #5B6B7D (5,5:1 auf Weiß), dunkel #9AA8BC. Nie Grün.
+    static let blueGrey = dynamic(0x5B6B7D, 0x9AA8BC)
+    /// Schrift fast schwarz #111418 (Punkt 1), dunkel fast weiß.
+    static let ink = dynamic(0x111418, 0xF2F2F5)
+    /// Gelb als Schrift auf Weiß wäre unlesbar: dafür ein dunkles Bernstein (über 4,5:1), dunkel das echte Gelb.
+    static let amberInk = dynamic(0x805A00, 0xF2B705)
+    /// Nicht markierter Rest der Zutatenliste: hell #6B7080 (4,9:1 auf Weiß), dunkel #8A8F9A (6,5:1 auf Schwarz).
+    static let rest = dynamic(0x6B7080, 0x8A8F9A)
+    /// Erklärender Text in eigenen Zeilen (Schutzplan): hell #5E6370, dunkel #A3A8B3.
+    static let secondaryInk = dynamic(0x5E6370, 0xA3A8B3)
+    /// Monoschrift im Beleg-Kopf, Abgleich und Fuß (Punkt 2): #6B7785 (4,6:1 auf Weiß), dunkel #9AA4B1.
+    static let mono = dynamic(0x6B7785, 0x9AA4B1)
+    /// Papier des Belegs (Punkt 4): Weiß, dunkel ein helleres Grau als der schwarze Grund.
+    static let paper = dynamic(0xFFFFFF, 0x1C1F24)
+    /// Punktlinie zwischen den Beleg-Abschnitten und in den Abgleich-Zeilen.
+    static let dots = dynamic(0xC3CAD2, 0x3A4048)
+    /// Rand des geraden „Kein Versprechen“-Kastens (Punkt 5): #8A97A6.
+    static let promise = dynamic(0x8A97A6, 0x6E7A88)
+    /// Druckschlitz über dem frisch gedruckten Beleg und Grund des Suchers.
+    static let slot = dynamic(0x1D242C, 0x2A3038)
+    /// Helles kühles Grau für Flächen auf dem Papier (Lücken, Vorschaubilder).
+    static let surface = dynamic(0xEEF1F4, 0x23262C)
+    static let line = dynamic(0xECEDF0, 0x2C2D33)
+}
+
 /// Farben mit Bedeutung (Prüfrunde 26.12., D1): Rot heißt Treffer, Gelb heißt Spuren oder unsicher, Blaugrau heißt
-/// "kein Treffer". Nie Grün, nie eine Entwarnung in Farbe. Alles andere ist Schrift auf Weiß.
+/// "kein Treffer". Nie Grün, nie eine Entwarnung in Farbe. Petrol (Aktionsfarbe) nur für Knöpfe und Verweise.
 /// Lauf 2, D6: Bei schwerer Allergie gibt es kein Gelb, Spuren und "möglich" sind dann rot (siehe `MarkTone`).
 enum Palette {
-    static let red = Color(hex: 0xC81E2C)
+    static let red = Color(uiColor: PaletteValues.hitLine)
+    static let hitLine = Color(uiColor: PaletteValues.hitLine)
+    static let hitFill = Color(uiColor: PaletteValues.hitFill)
     static let yellow = Color(hex: 0xF2B705)
-    static let blueGrey = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x9A / 255, green: 0xA8 / 255, blue: 0xBC / 255, alpha: 1)
-        : UIColor(red: 0x44 / 255, green: 0x54 / 255, blue: 0x6A / 255, alpha: 1) })
-    /// Gelb als Schrift auf Weiß wäre unlesbar: dafür ein dunkles Bernstein (über 4,5:1), dunkel das echte Gelb.
-    static let amberInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xF2 / 255, green: 0xB7 / 255, blue: 0x05 / 255, alpha: 1)
-        : UIColor(red: 0x80 / 255, green: 0x5A / 255, blue: 0x00 / 255, alpha: 1) })
-    /// Rot als Schrift: dunkel etwas heller, damit es auf Schwarz lesbar bleibt.
-    static let redInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xFF / 255, green: 0x6B / 255, blue: 0x75 / 255, alpha: 1)
-        : UIColor(red: 0xC8 / 255, green: 0x1E / 255, blue: 0x2C / 255, alpha: 1) })
-    /// Schrift fast schwarz (dunkel fast weiß).
-    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF5 / 255, alpha: 1)
-        : UIColor(red: 0x15 / 255, green: 0x15 / 255, blue: 0x1B / 255, alpha: 1) })
+    static let blueGrey = Color(uiColor: PaletteValues.blueGrey)
+    static let amberInk = Color(uiColor: PaletteValues.amberInk)
+    static let redInk = Color(uiColor: PaletteValues.redInk)
+    static let ink = Color(uiColor: PaletteValues.ink)
     /// Helles, deckendes Gelb für "möglich" (ohne schwere Allergie). Deckend, damit es auch dunkel nicht oliv wirkt.
     static let paleYellow = Color(hex: 0xFBE38E)
-    /// Nicht markierter Rest der Zutatenliste: hell #6B7080 (4,9:1 auf Weiß), dunkel #8A8F9A (6,5:1 auf Schwarz).
-    static let rest = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x8A / 255, green: 0x8F / 255, blue: 0x9A / 255, alpha: 1)
-        : UIColor(red: 0x6B / 255, green: 0x70 / 255, blue: 0x80 / 255, alpha: 1) })
-    /// Erklärender Text in eigenen Zeilen (Schutzplan): hell #5E6370, dunkel #A3A8B3.
-    static let secondaryInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xA3 / 255, green: 0xA8 / 255, blue: 0xB3 / 255, alpha: 1)
-        : UIColor(red: 0x5E / 255, green: 0x63 / 255, blue: 0x70 / 255, alpha: 1) })
-    /// Sehr helles kühles Grau für Flächen (Sucher, Lücken).
-    static let surface = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x1C / 255, green: 0x1D / 255, blue: 0x22 / 255, alpha: 1)
-        : UIColor(red: 0xF6 / 255, green: 0xF7 / 255, blue: 0xF9 / 255, alpha: 1) })
-    static let line = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x2C / 255, green: 0x2D / 255, blue: 0x33 / 255, alpha: 1)
-        : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
+    static let rest = Color(uiColor: PaletteValues.rest)
+    static let secondaryInk = Color(uiColor: PaletteValues.secondaryInk)
+    static let mono = Color(uiColor: PaletteValues.mono)
+    static let paper = Color(uiColor: PaletteValues.paper)
+    static let dots = Color(uiColor: PaletteValues.dots)
+    static let promise = Color(uiColor: PaletteValues.promise)
+    static let slot = Color(uiColor: PaletteValues.slot)
+    static let surface = Color(uiColor: PaletteValues.surface)
+    static let line = Color(uiColor: PaletteValues.line)
+}
+
+/// Schrift des Belegs (Punkt 2): SF Mono nur für Kopf, Abgleich und Fuß (12 pt), alles andere SF Pro.
+enum ReceiptFont {
+    static let monoSize: CGFloat = 12
+    /// Ergebnis-Wörter rechts in den Abgleich-Zeilen (Punkt 3): mindestens 13 pt halbfett.
+    static let resultSize: CGFloat = 13
+    /// Urteil (Punkt 1): 40 pt heavy, wächst mit der Schriftgröße wie .largeTitle.
+    static let verdictSize: CGFloat = 40
+    /// Zeichen vor dem Urteil (Punkt 1): 28 pt.
+    static let verdictSymbolSize: CGFloat = 28
 }
 
 /// Gemeinsame Linkskante aller app-eigenen Seiten (Lauf 4): Titel und Inhalt beginnen 20 pt vom Rand. Seiten mit
@@ -131,14 +173,20 @@ struct VerdictStyle {
     }
 }
 
-/// Kopf des Ergebnisses: "Nicht für dich" groß, darunter in einer Zeile, was getroffen wurde. Keine Kästen,
-/// keine Pillen; die Treffer selbst stehen markiert in der Zutatenliste darunter.
+/// Kopf des Ergebnisses (Lauf 5, Wahl Punkt 1): das Urteil zuerst, 40 pt heavy in Tinte, davor das Zeichen in der
+/// Farbe des Urteils (Rot nur bei Treffer). "Kein Treffer" in Blaugrau, ohne Zeichen, nie Grün. Die Treffer selbst
+/// stehen einmal markiert im Text und einmal als Abgleich-Zeile; eine Zusammenfassung darunter gibt es nur, wenn
+/// keine Zutatenliste gezeigt wird (Gericht, Speisekarte).
 struct VerdictHeader: View {
     @Environment(\.theme) private var theme
+    @ScaledMetric(relativeTo: .largeTitle) private var verdictSize: CGFloat = ReceiptFont.verdictSize
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = ReceiptFont.verdictSymbolSize
     let verdict: Verdict
     let personName: String?
     let productName: String
     let brand: String
+    /// Zusammenfassung unter dem Urteil zeigen (nur ohne markierte Zutatenliste).
+    var showsSummary = true
 
     var body: some View {
         let style = VerdictStyle(verdict, theme: theme)
@@ -147,20 +195,47 @@ struct VerdictHeader: View {
             if !productName.isEmpty {
                 Text([brand, productName].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(theme.font(.subheadline, weight: .medium))
-                    .foregroundStyle(Color.readableSecondary)
+                    .foregroundStyle(Palette.secondaryInk)
                     .lineLimit(2)
             }
-            Text(VerdictStyle.headline(verdict, personName: personName, theme: theme))
-                .font(.largeTitle.bold())
-                .foregroundStyle(style.color)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(summary.isEmpty ? style.subtitle : summary)
-                .font(theme.font(.body, weight: summary.isEmpty ? .regular : .semibold))
-                .foregroundStyle(summary.isEmpty ? Color.readableSecondary : Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if let symbol = VerdictHeader.symbol(for: verdict) {
+                    Image(systemName: symbol)
+                        .font(.system(size: symbolSize, weight: .bold))
+                        .foregroundStyle(style.color)
+                        .accessibilityHidden(true)
+                }
+                Text(VerdictStyle.headline(verdict, personName: personName, theme: theme))
+                    .font(.system(size: verdictSize, weight: .heavy))
+                    .kerning(-0.8)
+                    .foregroundStyle(VerdictHeader.headlineColor(for: verdict))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if showsSummary {
+                Text(summary.isEmpty ? style.subtitle : summary)
+                    .font(theme.font(.body, weight: summary.isEmpty ? .regular : .semibold))
+                    .foregroundStyle(summary.isEmpty ? Palette.secondaryInk : Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Schrift des Urteils: Tinte, "Kein Treffer" Blaugrau (Punkt 1). Farbe trägt das Zeichen davor.
+    static func headlineColor(for verdict: Verdict) -> Color {
+        verdict.level == .nothingFound ? Palette.blueGrey : Palette.ink
+    }
+
+    /// Zeichen vor dem Urteil; "Kein Treffer" ohne Zeichen (neutral, kein Häkchen).
+    static func symbol(for verdict: Verdict) -> String? {
+        switch verdict.level {
+        case .nothingFound: return nil
+        case .contains: return "xmark.octagon.fill"
+        case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
+        case .unclear: return "questionmark.diamond.fill"
+        }
     }
 }
 
@@ -180,24 +255,34 @@ struct AllergenLetter: View {
     }
 }
 
-/// Ton einer Markierung (Prüfrunde 26.12., Lauf 2, D6). Farbe darf nie beruhigen: Bei schwerer Allergie
-/// (`Severity.tracesMatter`) sind Spuren und "möglich" genauso rot wie "enthält"; unterschieden wird dann nur über
-/// eine gestrichelte weiße Innenlinie. Gelb gibt es nur ohne schwere Allergie, "möglich" als helles, deckendes Gelb
-/// (nicht durchscheinend, sonst wirkt es oliv).
+/// Ton einer Markierung (Prüfrunde 26.12., Lauf 2, D6; Lauf 5 Entwurf „Beleg“, Wahl Punkt 3). Farbe darf nie
+/// beruhigen: Bei schwerer Allergie (`Severity.tracesMatter`) sind Spuren und "möglich" genauso rot wie "enthält".
+/// Enthalten = rosa Fläche mit durchgezogenem roten Unterstrich (wie ein Textmarker); Spur bei schwerer Allergie =
+/// gestrichelter roter Unterstrich ohne Fläche. Gelb gibt es nur ohne schwere Allergie, wie bisher als Fläche,
+/// "möglich" als helles, deckendes Gelb (nicht durchscheinend, sonst wirkt es oliv).
 enum MarkTone: Equatable {
     case red, redDashed, yellow, paleYellow
 
+    /// Fläche unter dem Wort (bei `.redDashed` keine).
     var fill: Color {
         switch self {
-        case .red, .redDashed: return Palette.red
+        case .red: return Palette.hitFill
+        case .redDashed: return .clear
         case .yellow: return Palette.yellow
         case .paleYellow: return Palette.paleYellow
         }
     }
-    /// Schrift auf der Fläche.
+    /// Unterstrich unter dem Wort: rot bei Treffer und bei Spur mit schwerer Allergie, sonst keiner.
+    var underline: Color? {
+        switch self {
+        case .red, .redDashed: return Palette.hitLine
+        case .yellow, .paleYellow: return nil
+        }
+    }
+    /// Schrift auf der Fläche: Tinte auf Rosa bzw. ohne Fläche, fast schwarz auf Gelb (Gelb bleibt in beiden Modi hell).
     var onFill: Color {
         switch self {
-        case .red, .redDashed: return .white
+        case .red, .redDashed: return Palette.ink
         case .yellow, .paleYellow: return Color(hex: 0x15151B)
         }
     }
@@ -235,46 +320,136 @@ extension FindingStatus {
     }
 }
 
-/// Fläche einer Markierung: bei `.redDashed` (Spur oder "möglich" bei schwerer Allergie) mit gestrichelter weißer
-/// Innenlinie (1 pt, Strich 3, Lücke 2), damit "Spur" und "enthält" auch ohne Farbunterschied unterscheidbar bleiben.
+/// Markierung eines Worts (Lauf 5, Wahl Punkt 3): Fläche (Ecke 3 pt) und darunter ein 2-pt-Unterstrich,
+/// durchgezogen bei "enthält", gestrichelt (Strich 4, Lücke 3) bei Spur oder "möglich" mit schwerer Allergie.
+/// So bleiben "Spur" und "enthält" auch ohne Farbunterschied unterscheidbar (durchgezogen = steht drin).
 struct MarkFill: View {
     let tone: MarkTone
 
     /// D12: Ecke 3 pt.
     static let cornerRadius: CGFloat = 3
-    /// D18 (Lauf 4): Strich bei knapperem Balken deutlicher (1,25 pt, Strich 4, Lücke 3, 2 pt eingerückt).
-    static let dashLineWidth: CGFloat = 1.25
+    /// Punkt 3: Unterstrich 2 pt, durchgezogen und gestrichelt gleich stark (vorher 1,25-pt-Innenlinie im Balken).
+    static let underlineWidth: CGFloat = 2
+    static let dashLineWidth: CGFloat = 2
     static let dashPattern: [CGFloat] = [4, 3]
-    static let dashInset: CGFloat = 2
 
     var body: some View {
         RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
             .fill(tone.fill)
-            .overlay {
-                if tone.dashed {
-                    RoundedRectangle(cornerRadius: MarkFill.cornerRadius, style: .continuous)
-                        .inset(by: MarkFill.dashInset)
-                        .stroke(Color.white, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkFill.dashPattern))
+            .overlay(alignment: .bottom) {
+                if let line = tone.underline {
+                    if tone.dashed {
+                        UnderlineShape()
+                            .stroke(line, style: StrokeStyle(lineWidth: MarkFill.dashLineWidth, dash: MarkFill.dashPattern))
+                            .frame(height: MarkFill.dashLineWidth)
+                    } else {
+                        Rectangle()
+                            .fill(line)
+                            .frame(height: MarkFill.underlineWidth)
+                    }
                 }
             }
     }
 }
 
-/// Punkt in der Begründungsliste, im selben Ton wie der Balken.
-struct MarkDot: View {
-    let tone: MarkTone
+/// Waagrechte Linie durch die Mitte (für den gestrichelten Unterstrich).
+struct UnderlineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// Punktlinie des Belegs (1,5 pt, gepunktet), waagrecht über die ganze Breite oder als Füller in einer Abgleich-Zeile.
+struct DottedRule: View {
+    var color: Color = Palette.dots
 
     var body: some View {
-        Circle()
-            .fill(tone.fill)
-            .overlay {
-                if tone.dashed {
-                    Circle()
-                        .inset(by: 1.5)
-                        .stroke(Color.white, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5]))
-                }
+        UnderlineShape()
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.1, 4]))
+            .frame(height: 1.5)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Papier des Belegs (Wahl Punkt 5): gerade Oberkante, unten eine Zackenkante (6 pt Schritt, 4 pt hoch), die mit
+/// dem Inhalt mitwächst. Als Hintergrund oder Maske einsetzen.
+struct ReceiptShape: Shape {
+    static let toothWidth: CGFloat = 6
+    static let toothHeight: CGFloat = 4
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let bottom = rect.maxY - ReceiptShape.toothHeight
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: bottom))
+        var x = rect.maxX
+        var down = true
+        while x > rect.minX {
+            let next = max(rect.minX, x - ReceiptShape.toothWidth / 2)
+            path.addLine(to: CGPoint(x: next, y: down ? rect.maxY : bottom))
+            down.toggle()
+            x = next
+        }
+        path.addLine(to: CGPoint(x: rect.minX, y: bottom))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Weißes Papier mit feinem Schatten (Punkt 4: 1 pt, Blur 3, 6 %) und Zackenkante unten.
+struct ReceiptPaper: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.bottom, ReceiptShape.toothHeight)
+            .background(
+                ReceiptShape()
+                    .fill(Palette.paper)
+                    .shadow(color: Color.black.opacity(0.06), radius: 3, x: 0, y: 1)
+            )
+    }
+}
+
+extension View {
+    /// Inhalt als Beleg auf weißem Papier mit Zackenkante unten.
+    func receiptPaper() -> some View { modifier(ReceiptPaper()) }
+}
+
+/// Abgleich-Zeile des Belegs: links was (SF Mono 12), Punktlinie, rechts das Ergebnis (≥ 13 pt halbfett, Punkt 3).
+struct ReceiptLine: View {
+    @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
+    @ScaledMetric(relativeTo: .footnote) private var resultSize: CGFloat = ReceiptFont.resultSize
+    let label: String
+    let value: String
+    var valueColor: Color = Palette.ink
+    var detail: String? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .lastTextBaseline, spacing: 6) {
+                Text(label)
+                    .font(.system(size: monoSize, design: .monospaced))
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
+                DottedRule()
+                    .frame(minWidth: 12)
+                Text(value)
+                    .font(.system(size: resultSize, weight: .semibold))
+                    .foregroundStyle(valueColor)
+                    .fixedSize()
             }
-            .frame(width: 10, height: 10)
+            if let detail {
+                Text(detail)
+                    .font(.system(size: monoSize, design: .monospaced))
+                    .foregroundStyle(Palette.mono)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -313,7 +488,7 @@ struct PersonPicker: View {
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
                                 .foregroundStyle(selected ? theme.onAccent : Palette.ink)
-                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Palette.surface)))
+                                .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Palette.paper)))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("person.for", person.name))

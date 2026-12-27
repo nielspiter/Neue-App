@@ -2,18 +2,22 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start "Prüfen" (Prüfrunde 26.12., D1): ein großer Satz, für wen geprüft wird und ohne was ("Für mich ohne Erdnüsse,
-/// Sesam und Kiwi", die Person ist antippbar), darunter der Sucher "Zutatenliste fotografieren" und zwei Textverweise
-/// für Speisekarte und Gericht. Jede der drei Arten öffnet ihren eigenen Ablauf (die Art geht als Hinweis an die KI).
+/// Start "Prüfen" (Lauf 5, Entwurf „Beleg“): ein großer Satz, für wen geprüft wird und ohne was ("Für mich ohne
+/// Erdnüsse, Sesam und Kiwi", die Person ist antippbar), darunter eine weiße Karte mit dunklem Sucher, dem einzigen
+/// Hauptknopf "Zutatenliste fotografieren" und dem Guthaben. Darunter eine Liste mit Zeilen ≥ 56 pt (Wahl Punkt 6):
+/// Notfall-Karte oben, dann Speisekarte und Gericht erfragen. Zuletzt "Letzter Beleg" als Bon-Abriss mit Markierungen.
+/// Jede Art öffnet ihren eigenen Ablauf (die Art geht als Hinweis an die KI).
 struct ShieldView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title) private var sentenceSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .caption) private var monoSize: CGFloat = ReceiptFont.monoSize
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
     let onScan: (CheckKind) -> Void
     let onShowShelf: () -> Void
     let onShowProfile: () -> Void
+    var onShowCard: () -> Void = {}
 
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
@@ -27,12 +31,11 @@ struct ShieldView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                // Design-Prüfung D15: höchstens sechs Gruppen; Lauf 4 D19: die Arten stehen im Sucher, darunter nur
-                // noch eine Textspalte (Notfall und ruhige Zeilen in derselben Form).
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 20) {
                     sentence
-                    viewfinder
-                    if profile.severity == .severe || !due.isEmpty || checks.first != nil { lines }
+                    scanCard
+                    rows
+                    if let last = checks.first { lastReceipt(last) }
                 }
                 .padding(.horizontal, AppLayout.edge)
                 .padding(.top, 16)
@@ -119,31 +122,31 @@ struct ShieldView: View {
         }
     }
 
-    // MARK: Sucher
+    // MARK: Sucher-Karte
 
-    /// D19 (Lauf 4): Sucher mit den beiden anderen Arten als Textzeile unten ("Speisekarte · Gericht erfragen").
-    /// Die Fläche selbst startet die Zutatenliste; die Verweise sind eigene Knöpfe darüber.
-    private var viewfinder: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.surface)
-                .contentShape(Rectangle())
-                .onTapGesture { scanLabel() }
+    /// Höhe des dunklen Suchers (Entwurf B: 208; etwas knapper, damit die Zeilen darunter ohne Scrollen sichtbar sind).
+    static let viewfinderHeight: CGFloat = 180
+    /// Ecke der weißen Karte und des Suchers.
+    static let cardCorner: CGFloat = 20
+
+    /// D26 aufgegangen: eine gefüllte Fläche in der Aktionsfarbe (der Hauptknopf), kein Untertitel mehr, drei Elemente.
+    private var scanCard: some View {
+        VStack(spacing: 12) {
+            Button(action: scanLabel) { viewfinder }
+                .buttonStyle(.plain)
                 .accessibilityHidden(true)
-            ViewfinderCorners(length: 30, radius: 16)
-                .stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                .padding(14)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            VStack(spacing: 14) {
-                Button(action: scanLabel) { viewfinderLabel }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
-                modeLinks
+            Button(action: scanLabel) { Label(T("home.scan.label"), systemImage: "camera") }
+                .buttonStyle(.primary)
+            if !core.purchases.hasAccess {
+                Text(T("home.free", core.gate.freeScansLeft))
+                    .font(.system(size: monoSize, design: .monospaced))
+                    .foregroundStyle(Palette.mono)
+                    .multilineTextAlignment(.center)
             }
-            .padding(.vertical, 28)
         }
-        .frame(minHeight: 220)
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: ShieldView.cardCorner, style: .continuous))
     }
 
     private func scanLabel() {
@@ -151,59 +154,86 @@ struct ShieldView: View {
         onScan(.label)
     }
 
-    private var viewfinderLabel: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "text.viewfinder")
-                .font(.system(size: 34, weight: .regular))
-                .foregroundStyle(theme.accent)
-            Text(T("home.scan.label"))
-                .font(theme.font(.title3, weight: .semibold))
-                .foregroundStyle(Palette.ink)
-            Text(T("home.scan.sub"))
-                .font(theme.font(.footnote))
-                .foregroundStyle(Color.readableSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
-            if !core.purchases.hasAccess {
-                // Gratis-Zähler im Sucher unter dem Untertitel (D15), statt als eigene Zeile.
-                Text(T("home.free", core.gate.freeScansLeft))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(Color.readableSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 28)
-            }
+    /// Dunkler Sucher mit weißen Ecken und einem schräg liegenden Zettel (Zeichnung, kein Foto).
+    private var viewfinder: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: ShieldView.cardCorner - 6, style: .continuous).fill(Palette.slot)
+            ViewfinderCorners(length: 26, radius: 4)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .padding(16)
+            labelSketch
         }
-        .frame(maxWidth: .infinity)
+        .frame(height: ShieldView.viewfinderHeight)
         .contentShape(Rectangle())
     }
 
-    /// Schriftgröße der Arten-Zeile im Sucher (D19: 15 pt halbfett, Violett).
-    static let modeLinkSize: CGFloat = 15
+    /// Breiten der grauen Zeilen auf dem gezeichneten Zettel.
+    static let sketchWidths: [CGFloat] = [150, 170, 140, 160, 96]
 
-    private var modeLinks: some View {
-        HStack(spacing: 8) {
-            Button(T("home.mode.menu")) { onScan(.menu) }
-            Text(verbatim: "·").foregroundStyle(Color.readableSecondary).accessibilityHidden(true)
-            Button(T("home.mode.dish")) { onScan(.dish) }
+    private var labelSketch: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            ForEach(Array(ShieldView.sketchWidths.enumerated()), id: \.offset) { _, width in
+                Capsule().fill(Color(hex: 0xB7BEC7)).frame(width: width, height: 5)
+            }
         }
-        .font(.system(size: ShieldView.modeLinkSize, weight: .semibold))
-        .tint(theme.accent)
-        .buttonStyle(.borderless)
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
+        .padding(.top, 20)
+        .padding(.bottom, 18)
+        .padding(.bottom, ReceiptShape.toothHeight)
+        .background(ReceiptShape().fill(Color.white))
+        .rotationEffect(.degrees(-3))
     }
 
-    // MARK: Zeilen unter dem Sucher
+    // MARK: Zeilen unter der Karte
 
-    /// Breite der Symbolspalte (D19): gleich dem Packungsfoto der Prüfungszeile, so stehen alle Zeilentitel auf
-    /// derselben Kante.
-    static let symbolColumn: CGFloat = 56
+    /// Eine Zeile der Startliste (Wahl Punkt 6).
+    enum StartRow: String, CaseIterable, Identifiable {
+        case card, menu, dish
+        var id: String { rawValue }
 
-    private var lines: some View {
+        var symbol: String {
+            switch self {
+            case .card: return "person.text.rectangle"
+            case .menu: return "menucard"
+            case .dish: return "fork.knife"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .card: return T("home.row.card")
+            case .menu: return T("home.mode.menu")
+            case .dish: return T("home.mode.dish")
+            }
+        }
+
+        /// Unterzeile; bei schwerer Allergie steht unter der Notfall-Karte der Notfall-Hinweis (vorher eigene Zeile).
+        func detail(severity: Severity) -> String {
+            switch self {
+            case .card: return severity == .severe ? T("home.emergency.body") : T("home.row.card.sub")
+            case .menu: return T("home.row.menu.sub")
+            case .dish: return T("home.row.dish.sub")
+            }
+        }
+    }
+
+    /// Reihenfolge der Startzeilen: die Notfall-Karte immer oben (Punkt 6), dann die beiden anderen Arten.
+    static let startRows: [StartRow] = [.card, .menu, .dish]
+    /// Mindesthöhe jeder Zeile (Punkt 6: ≥ 56 pt statt drei 112-pt-Kacheln).
+    static let rowMinHeight: CGFloat = 56
+    /// Breite der Symbolspalte in der Liste (Lauf 5: Zeilen ohne Packungsfoto, darum 32 statt 56).
+    static let symbolColumn: CGFloat = 32
+
+    private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if profile.severity == .severe {
-                emergencyLine
-                if !due.isEmpty || checks.first != nil { Divider() }
+            ForEach(ShieldView.startRows) { row in
+                Button { open(row) } label: {
+                    lineRow(symbol: row.symbol, title: row.title, detail: row.detail(severity: profile.severity))
+                }
+                .buttonStyle(.plain)
+                if row != ShieldView.startRows.last || !due.isEmpty {
+                    Divider().padding(.leading, ShieldView.symbolColumn + 26)
+                }
             }
             if !due.isEmpty {
                 Button(action: onShowShelf) {
@@ -212,20 +242,17 @@ struct ShieldView: View {
                             detail: ShieldView.recheckDetail(count: due.count))
                 }
                 .buttonStyle(.plain)
-                Divider()
             }
-            if let last = checks.first {
-                NavigationLink { CheckDetailView(check: last) } label: { CheckRow(check: last, profile: profile) }
-                    .buttonStyle(.plain)
-                // "Alle Prüfungen" nur, wenn die Erneut-Zeile nicht schon in den Verlauf führt (D15: ≤ 6 Gruppen).
-                if due.isEmpty {
-                    Divider()
-                    Button(T("home.last.all"), action: onShowShelf)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .tint(theme.accent)
-                        .padding(.top, 12)
-                }
-            }
+        }
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: ShieldView.cardCorner, style: .continuous))
+    }
+
+    private func open(_ row: StartRow) {
+        Haptics.tap()
+        switch row {
+        case .card: onShowCard()
+        case .menu: onScan(.menu)
+        case .dish: onScan(.dish)
         }
     }
 
@@ -240,35 +267,127 @@ struct ShieldView: View {
         severity.tracesMatter ? Palette.redInk : Palette.amberInk
     }
 
-    /// Symbol der Erneut-prüfen-Zeile auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
+    /// Symbol der Zeilen auf dem Start: Tinte, denn Farbe heißt in Spurenfrei nur Urteil (D15).
     static let recheckSymbolColor: Color = Palette.ink
 
-    private func lineRow(symbol: String, title: String, detail: String, chevron: Bool = true) -> some View {
-        HStack(spacing: 14) {
+    private func lineRow(symbol: String, title: String, detail: String) -> some View {
+        HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(ShieldView.recheckSymbolColor)
                 .frame(width: ShieldView.symbolColumn)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.body, weight: .semibold)).foregroundStyle(Palette.ink)
-                Text(detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                Text(detail).font(theme.font(.footnote)).foregroundStyle(Palette.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if chevron {
-                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
-            }
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.readableSecondary)
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: ShieldView.rowMinHeight)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: Notfall
+    // MARK: Letzter Beleg
 
-    /// D19: gleiche Form wie die anderen Zeilen (Symbolspalte, Titel in Tinte), ohne Pfeil.
-    private var emergencyLine: some View {
-        lineRow(symbol: "cross.case", title: T("home.emergency.title"), detail: T("home.emergency.body"), chevron: false)
-            .accessibilityElement(children: .combine)
+    /// "Letzter Beleg" als Bon-Abriss: Name, wann, und bis zu drei markierte Stellen aus der Zutatenliste.
+    private func lastReceipt(_ last: Check) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("home.last.title"))
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .foregroundStyle(Palette.secondaryInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(T("home.last.all"), action: onShowShelf)
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .tint(theme.accent)
+            }
+            NavigationLink { CheckDetailView(check: last) } label: { receiptStub(last) }
+                .buttonStyle(.plain)
+        }
+    }
+
+    private func receiptStub(_ check: Check) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(check.displayName)
+                    .font(theme.font(.headline, weight: .bold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(check.date.formatted(.relative(presentation: .named)))
+                    .font(.system(size: monoSize, design: .monospaced))
+                    .foregroundStyle(Palette.mono)
+                    .lineLimit(1)
+            }
+            stubLine(check)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .receiptPaper()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Bis zu drei markierte Wörter mit Auslassungen dazwischen; ohne Markierung die Urteilszeile wie in Listen.
+    @ViewBuilder
+    private func stubLine(_ check: Check) -> some View {
+        let words = ShieldView.stubWords(check, profile: profile)
+        if words.isEmpty {
+            if let analysis = check.analysis {
+                let line = CheckRow.line(AllergenCheck.verdict(for: analysis, profile: profile), theme: theme)
+                Text(line.text)
+                    .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
+                    .foregroundStyle(line.color)
+                    .lineLimit(1)
+            }
+        } else {
+            WordFlow(lineSpacing: 4) {
+                ForEach(words) { word in
+                    HStack(spacing: 0) {
+                        Text(verbatim: "… ")
+                            .font(.system(size: monoSize + 2, design: .monospaced))
+                            .foregroundStyle(Palette.mono)
+                        if let status = word.status {
+                            let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
+                            Text(word.text)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(tone.onFill)
+                                .padding(.horizontal, 3)
+                                .padding(.vertical, 1)
+                                .background(MarkFill(tone: tone))
+                        }
+                        Text(verbatim: " ")
+                    }
+                }
+                Text(verbatim: "…")
+                    .font(.system(size: monoSize + 2, design: .monospaced))
+                    .foregroundStyle(Palette.mono)
+            }
+        }
+    }
+
+    /// Markierte Wörter für den Bon-Abriss (höchstens drei, jedes Wort nur einmal).
+    static func stubWords(_ check: Check, profile: AllergyProfile) -> [MarkedWord] {
+        guard let analysis = check.analysis, check.kind == .label else { return [] }
+        let marking = LabelMarking.make(analysis, profile: profile, translated: true)
+        var seen = Set<String>()
+        var out: [MarkedWord] = []
+        for word in marking.ingredients + marking.traces where word.status != nil {
+            let key = word.text.lowercased()
+            if seen.contains(key) { continue }
+            seen.insert(key)
+            out.append(word)
+            if out.count == 3 { break }
+        }
+        return out
     }
 }
 
@@ -282,6 +401,8 @@ struct CheckRow: View {
     var thumbSize: CGFloat = 56
     /// Wie oft dieses Produkt geprüft wurde (Produkte gruppiert, D11). Ab 2 steht "4× geprüft · zuletzt …" darunter.
     var timesChecked = 1
+    /// D27: Unterzeile, wenn es dasselbe Produkt in einer anderen Sorte gibt ("Sorte mit Kiwi").
+    var variantNote: String? = nil
 
     var body: some View {
         HStack(spacing: 14) {
@@ -294,13 +415,19 @@ struct CheckRow: View {
             }
             .frame(width: thumbSize, height: thumbSize)
             .clipShape(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous))
-            // Heller Rand, damit helle Packungsfotos nicht in den weißen Grund laufen.
+            // Heller Rand, damit helle Packungsfotos nicht in den Grund laufen.
             .overlay(RoundedRectangle(cornerRadius: thumbSize * 0.22, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.displayName)
                     .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
+                if let variantNote {
+                    Text(variantNote)
+                        .font(theme.font(.caption))
+                        .foregroundStyle(Color.readableSecondary)
+                        .lineLimit(1)
+                }
                 if timesChecked > 1 {
                     Text(CheckRow.countLine(timesChecked, latest: check.date))
                         .font(theme.font(.caption))

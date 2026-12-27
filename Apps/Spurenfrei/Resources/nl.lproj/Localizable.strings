@@ -119,7 +119,7 @@
 "lookup.footer" = "Histamine staat nooit op de verpakking. De lijst noemt ingrediënten die vaak veel histamine bevatten en is alleen een hint.";
 "lookup.groups" = "Intoleranties";
 "lookup.intro" = "Allergenen staan onder deze namen in ingrediëntenlijsten. Spurenfrei vergelijkt op je iPhone precies met deze lijst (stand %@). Zonder garantie; de lijst is niet volledig.";
-"lookup.link.footer" = "Zie zonder foto welke namen bij een allergeen horen. Gratis.";
+"lookup.link.footer" = "Zie welke namen bij een allergeen horen. Gratis.";
 "lookup.search" = "Zoek een naam, bijv. wei";
 "lookup.title" = "Verborgen namen opzoeken";
 "lookup.unsure" = "Herkomst vaak onduidelijk (telt als ‘mogelijk’): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei zoekt hier ook naar, ook in langere woorden en in het meervoud. Veeg naar links om te verwijderen.";
 "profile.custom.placeholder" = "bijv. kiwi, aardbei, knoflook";
 "profile.group.add" = "%@ toevoegen";
-"profile.people.footer" = "Elke controle geldt voor iedereen. Bovenaan in de app kies je voor wie je kijkt. Veeg naar links om te verwijderen.";
+"profile.people.footer" = "Elke controle geldt voor iedereen. Veeg om te verwijderen.";
 "profile.person.add" = "Persoon toevoegen";
 "profile.person.name" = "Naam";
 "profile.person.new" = "Persoon %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "De 14 belangrijkste EU-allergenen. Eigen items zoals ‘kiwi’ voeg je later toe in je profiel.";
 "q.allergens.title" = "Wat moet je vermijden?";
 "q.finish" = "Mijn eerste ingrediëntenlijst controleren";
-"q.severity.sub" = "Dit bepaalt hoe streng Spurenfrei omgaat met ‘kan sporen bevatten’.";
+"q.severity.sub" = "Dit bepaalt hoe streng sporen tellen.";
 "q.severity.title" = "Hoe sterk reageer je?";
 "q.welcome.foot" = "3 gratis controles, allergiekaart altijd gratis";
 "q.welcome.l1" = "Je allergenen rood gemarkeerd";
 "q.welcome.l1.d" = "Direct in de ingrediëntenlijst, met de reden";
 "q.welcome.l2" = "‘Kan sporen bevatten’ apart gemarkeerd";
-"q.welcome.l2.d" = "Geel, rood bij een ernstige allergie";
+"q.welcome.l2.d" = "Geel, rood gestippeld bij een ernstige allergie";
 "q.welcome.sub" = "Fotografeer de ingrediëntenlijst en Spurenfrei markeert je allergenen.";
 "q.welcome.title" = "Houd je allergenen in beeld";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d producten zijn ouder dan drie maanden. Fotografeer hun ingrediëntenlijsten opnieuw.";
 "reminder.body.one" = "Je hebt ‘%@’ drie maanden geleden gecontroleerd. Recepten veranderen: fotografeer de ingrediëntenlijst opnieuw.";
 "reminder.denied" = "Meldingen staan uit voor Spurenfrei. Je kunt ze toestaan in de iPhone-instellingen onder Meldingen.";
-"reminder.footer" = "Fabrikanten passen recepten aan. Na drie maanden herinnert een melding je eraan een product opnieuw te controleren. Alleen op je iPhone ingepland.";
+"reminder.footer" = "Na drie maanden herinnert een melding je eraan.";
 "reminder.title" = "Tijd om opnieuw te controleren";
 "reminder.toggle" = "Herinner me als een product oud is";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Je allergieprofiel, andere personen, alle controles met foto’s, de kaartinstellingen en je toestemming voor de AI-analyse worden van deze iPhone verwijderd. Je abonnement blijft actief.";
 "next.unmatched" = "Controleer dit etiket opnieuw: Spurenfrei mist voor deze taal de versie waarmee het vergelijkt. Lees tot dan de ingrediënten zelf.";
 "verdict.unclear.unmatched" = "Voor sommige regels ontbreekt de vergelijkingsversie in deze taal. Daarom geeft Spurenfrei geen groen licht.";
+"bon.head" = "Spurenfrei · Controlebon";
+"bon.for.me" = "voor mij";
+"bon.for" = "voor %@";
+"bon.ingredients" = "Ingrediënten:";
+"bon.read" = "Gelezen";
+"bon.read.full" = "%d ingrediënten";
+"bon.read.partial" = "deels";
+"bon.read.none" = "onleesbaar";
+"bon.contains" = "bevat";
+"bon.traces" = "sporen";
+"bon.traces.severe" = "sporen · ernstig";
+"bon.possible" = "mogelijk";
+"bon.promise.title" = "Geen belofte – vraag bij twijfel";
+"bon.legend" = "Gemarkeerd = staat erin, geel = sporen.";
+"bon.legend.severe" = "Gemarkeerd = staat erin, gestippeld = sporen.";
+"home.row.card" = "Noodkaart tonen";
+"home.row.card.sub" = "Om te tonen in het restaurant, ook offline";
+"home.row.menu.sub" = "Gerechten met jouw allergenen vinden";
+"home.row.dish.sub" = "Foto van het bord, vragen voor het personeel";
+"home.last.title" = "Laatste bon";
+"card.sub" = "Om te tonen · %d talen · offline";
+"shelf.row.variant" = "Variant met %@";

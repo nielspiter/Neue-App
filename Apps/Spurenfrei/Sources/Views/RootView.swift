@@ -17,7 +17,8 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "checkmark.shield") {
-                    ShieldView(onScan: { scan($0) }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
+                    ShieldView(onScan: { scan($0) }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" },
+                               onShowCard: { tab = "card" })
                 },
                 ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.stack.3d.up") {
                     ShelfView(onScan: { scan(.label) })
@@ -122,7 +123,10 @@ enum ScreenshotSupport {
             ("Pad Thai", "", 5, [], "", .dish, ""),
             ("Pesto alla Genovese", "Sole Verde", 12, ["Basilico (45 %)", "Olio di girasole", "Formaggio Grana Padano", "Pinoli", "Sale"],
              "Può contenere tracce di frutta a guscio.", .label, "it"),
-            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)", "Honig"],
+            // D27 (Lauf 4): ältere Fassung derselben Sorte (mehr als die Hälfte der Zutaten gleich), damit sie mit der
+            // neuen in einer Zeile steht und "Rezeptur geändert" zeigt; vorher fielen beide als zwei Sorten auseinander.
+            ("Knusper-Müsli Beere", "Hofgold", 120, ["Haferflocken", "Dinkelflakes", "Zucker", "Haselnüsse", "Fruchtmischung (Erdbeere, Himbeere)",
+                                                     "Sonnenblumenöl", "Honig", "Speisesalz"],
              "Kann Spuren von Erdnüssen enthalten.", .label, "de"),
             ("Sesam-Cracker", "Kornkraft", 130, ["Weizenmehl", "Sesam (12 %)", "Rapsöl", "Salz"], "", .label, "de")
         ]

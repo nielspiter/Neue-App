@@ -119,7 +119,7 @@
 "lookup.footer" = "Histaminy nigdy nie podaje się na opakowaniu. Lista wymienia składniki często bogate w histaminę i jest tylko wskazówką.";
 "lookup.groups" = "Nietolerancje";
 "lookup.intro" = "Alergeny występują w składach pod tymi nazwami. Spurenfrei porównuje na twoim iPhonie dokładnie z tą listą (stan na %@). Bez gwarancji; lista nie jest pełna.";
-"lookup.link.footer" = "Zobacz bez zdjęcia, które nazwy należą do alergenu. Bezpłatnie.";
+"lookup.link.footer" = "Zobacz, które nazwy należą do alergenu. Bezpłatnie.";
 "lookup.search" = "Szukaj nazwy, np. serwatka";
 "lookup.title" = "Ukryte nazwy";
 "lookup.unsure" = "Pochodzenie często niejasne (liczy się jako „możliwe”): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei szuka także tych, również w dłuższych słowach i w liczbie mnogiej. Przesuń w lewo, aby usunąć.";
 "profile.custom.placeholder" = "np. kiwi, truskawka, czosnek";
 "profile.group.add" = "Dodaj: %@";
-"profile.people.footer" = "Każde sprawdzenie dotyczy wszystkich. Na górze aplikacji wybierasz, dla kogo patrzysz. Przesuń w lewo, aby usunąć.";
+"profile.people.footer" = "Każde sprawdzenie dotyczy wszystkich. Przesuń, aby usunąć.";
 "profile.person.add" = "Dodaj osobę";
 "profile.person.name" = "Imię";
 "profile.person.new" = "Osoba %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "14 głównych alergenów UE. Własne wpisy, np. „kiwi”, dodasz później w profilu.";
 "q.allergens.title" = "Czego musisz unikać?";
 "q.finish" = "Sprawdź mój pierwszy skład";
-"q.severity.sub" = "To decyduje, jak surowo Spurenfrei traktuje „może zawierać śladowe ilości”.";
+"q.severity.sub" = "To decyduje, jak surowo liczą się ślady.";
 "q.severity.title" = "Jak silnie reagujesz?";
 "q.welcome.foot" = "3 bezpłatne sprawdzenia, karta alergii zawsze bezpłatna";
 "q.welcome.l1" = "Twoje alergeny zaznaczone na czerwono";
 "q.welcome.l1.d" = "Bezpośrednio w składzie, z powodem";
 "q.welcome.l2" = "„Może zawierać śladowe ilości” osobno";
-"q.welcome.l2.d" = "Na żółto, na czerwono przy ciężkiej alergii";
+"q.welcome.l2.d" = "Na żółto, czerwoną przerywaną linią przy ciężkiej alergii";
 "q.welcome.sub" = "Sfotografuj skład, a Spurenfrei zaznaczy twoje alergeny.";
 "q.welcome.title" = "Miej swoje alergeny na oku";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "Produkty starsze niż trzy miesiące: %d. Sfotografuj ponownie ich skład.";
 "reminder.body.one" = "„%@” sprawdzono trzy miesiące temu. Receptury się zmieniają: sfotografuj ponownie skład.";
 "reminder.denied" = "Powiadomienia dla Spurenfrei są wyłączone. Możesz je włączyć w Ustawieniach iPhone’a w sekcji Powiadomienia.";
-"reminder.footer" = "Producenci zmieniają receptury. Po trzech miesiącach powiadomienie przypomni o ponownym sprawdzeniu produktu. Planowane tylko na twoim iPhonie.";
+"reminder.footer" = "Po trzech miesiącach przypomni o tym powiadomienie.";
 "reminder.title" = "Czas sprawdzić ponownie";
 "reminder.toggle" = "Przypominaj, gdy produkt jest stary";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Twój profil alergii, inne osoby, wszystkie sprawdzenia ze zdjęciami, ustawienia karty i Twoja zgoda na analizę przez AI zostaną usunięte z tego iPhone’a. Twoja subskrypcja pozostaje aktywna.";
 "next.unmatched" = "Sprawdź tę etykietę jeszcze raz: Spurenfrei brakuje wersji, z którą porównuje w tym języku. Do tego czasu przeczytaj składniki samodzielnie.";
 "verdict.unclear.unmatched" = "Dla niektórych wierszy brakuje wersji do porównania w tym języku, dlatego Spurenfrei nie daje zielonego światła.";
+"bon.head" = "Spurenfrei · Paragon kontroli";
+"bon.for.me" = "dla mnie";
+"bon.for" = "dla: %@";
+"bon.ingredients" = "Składniki:";
+"bon.read" = "Odczytano";
+"bon.read.full" = "składniki: %d";
+"bon.read.partial" = "częściowo";
+"bon.read.none" = "nieczytelne";
+"bon.contains" = "zawiera";
+"bon.traces" = "ślady";
+"bon.traces.severe" = "ślady · ciężka";
+"bon.possible" = "możliwe";
+"bon.promise.title" = "Bez gwarancji – w razie wątpliwości pytaj";
+"bon.legend" = "Zaznaczone = jest w składzie, żółte = ślady.";
+"bon.legend.severe" = "Zaznaczone = jest w składzie, przerywane = ślady.";
+"home.row.card" = "Pokaż kartę alarmową";
+"home.row.card.sub" = "Do pokazania w restauracji, także offline";
+"home.row.menu.sub" = "Znajdź dania z twoimi alergenami";
+"home.row.dish.sub" = "Zdjęcie talerza, pytania do obsługi";
+"home.last.title" = "Ostatni paragon";
+"card.sub" = "Do pokazania · języki: %d · offline";
+"shelf.row.variant" = "Odmiana z: %@";

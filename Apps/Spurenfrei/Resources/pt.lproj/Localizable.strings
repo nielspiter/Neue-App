@@ -119,7 +119,7 @@
 "lookup.footer" = "A histamina nunca aparece na embalagem. A lista indica ingredientes muitas vezes ricos em histamina e é só uma indicação.";
 "lookup.groups" = "Intolerâncias";
 "lookup.intro" = "Os alergénios aparecem nas listas de ingredientes com estes nomes. O Spurenfrei compara exatamente com esta lista no teu iPhone (atualizada a %@). Sem garantia; a lista não está completa.";
-"lookup.link.footer" = "Vê que nomes pertencem a um alergénio, sem foto. Grátis.";
+"lookup.link.footer" = "Vê que nomes pertencem a um alergénio. Grátis.";
 "lookup.search" = "Procura um nome, p. ex. soro de leite";
 "lookup.title" = "Procurar nomes escondidos";
 "lookup.unsure" = "Origem muitas vezes incerta (conta como “possível”): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "O Spurenfrei também procura estes, também dentro de palavras mais longas e no plural. Desliza para a esquerda para apagar.";
 "profile.custom.placeholder" = "p. ex. kiwi, morango, alho";
 "profile.group.add" = "Adicionar %@";
-"profile.people.footer" = "Cada verificação vale para todos. No topo da app escolhes para quem estás a ver. Desliza para a esquerda para apagar.";
+"profile.people.footer" = "Cada verificação vale para todos. Desliza para apagar.";
 "profile.person.add" = "Adicionar pessoa";
 "profile.person.name" = "Nome";
 "profile.person.new" = "Pessoa %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "Os 14 alergénios principais da UE. Mais tarde podes acrescentar entradas próprias como “kiwi” no perfil.";
 "q.allergens.title" = "O que tens de evitar?";
 "q.finish" = "Verificar a minha primeira lista de ingredientes";
-"q.severity.sub" = "Isto decide com que rigor o Spurenfrei trata “pode conter vestígios”.";
+"q.severity.sub" = "Isto decide o rigor com que contam os vestígios.";
 "q.severity.title" = "Com que intensidade reages?";
 "q.welcome.foot" = "3 verificações grátis, cartão de alergias sempre grátis";
 "q.welcome.l1" = "Os teus alergénios marcados a vermelho";
 "q.welcome.l1.d" = "Diretamente na lista de ingredientes, com o motivo";
 "q.welcome.l2" = "“Pode conter vestígios” marcado à parte";
-"q.welcome.l2.d" = "A amarelo, a vermelho se a tua alergia for grave";
+"q.welcome.l2.d" = "A amarelo, tracejado a vermelho se a tua alergia for grave";
 "q.welcome.sub" = "Fotografa a lista de ingredientes e o Spurenfrei marca os teus alergénios.";
 "q.welcome.title" = "Tem os teus alergénios à vista";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d produtos têm mais de três meses. Fotografa de novo as listas de ingredientes.";
 "reminder.body.one" = "Verificaste “%@” há três meses. As receitas mudam: fotografa de novo a lista de ingredientes.";
 "reminder.denied" = "As notificações do Spurenfrei estão desligadas. Podes permiti-las nas Definições do iPhone, em Notificações.";
-"reminder.footer" = "Os fabricantes mudam as receitas. Ao fim de três meses, uma notificação lembra-te de verificar um produto de novo. Agendada só no teu iPhone.";
+"reminder.footer" = "Ao fim de três meses, uma notificação lembra-te.";
 "reminder.title" = "Hora de verificar de novo";
 "reminder.toggle" = "Avisar-me quando um produto for antigo";
 
@@ -351,3 +351,25 @@
 "delete.message" = "O teu perfil de alergias, as outras pessoas, todas as verificações com fotos, as definições do cartão e o teu consentimento para a análise por IA serão apagados deste iPhone. A tua subscrição continua ativa.";
 "next.unmatched" = "Verifica este rótulo outra vez: falta ao Spurenfrei a versão com que compara neste idioma. Até lá, lê tu os ingredientes.";
 "verdict.unclear.unmatched" = "Falta a algumas linhas a versão de comparação para este idioma, por isso o Spurenfrei não dá luz verde.";
+"bon.head" = "Spurenfrei · Talão de verificação";
+"bon.for.me" = "para mim";
+"bon.for" = "para %@";
+"bon.ingredients" = "Ingredientes:";
+"bon.read" = "Lido";
+"bon.read.full" = "%d ingredientes";
+"bon.read.partial" = "em parte";
+"bon.read.none" = "ilegível";
+"bon.contains" = "contém";
+"bon.traces" = "vestígios";
+"bon.traces.severe" = "vestígios · grave";
+"bon.possible" = "possível";
+"bon.promise.title" = "Sem promessas – na dúvida, pergunta";
+"bon.legend" = "Marcado = consta, amarelo = vestígios.";
+"bon.legend.severe" = "Marcado = consta, tracejado = vestígios.";
+"home.row.card" = "Mostrar cartão de emergência";
+"home.row.card.sub" = "Para mostrar no restaurante, também offline";
+"home.row.menu.sub" = "Encontra pratos com os teus alergénios";
+"home.row.dish.sub" = "Foto do prato, perguntas para o pessoal";
+"home.last.title" = "Último talão";
+"card.sub" = "Para mostrar · %d idiomas · offline";
+"shelf.row.variant" = "Variedade com %@";

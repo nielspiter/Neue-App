@@ -119,7 +119,7 @@
 "lookup.footer" = "Histamine is never listed on the pack. The list names ingredients that are often high in histamine and is only a hint.";
 "lookup.groups" = "Intolerances";
 "lookup.intro" = "Allergens appear in ingredient lists under these names. Spurenfrei matches against exactly this list on your iPhone (as of %@). Without guarantee; the list is not complete.";
-"lookup.link.footer" = "See which names belong to an allergen without a photo. Free.";
+"lookup.link.footer" = "See which names belong to an allergen. Free.";
 "lookup.search" = "Search a name, e.g. whey";
 "lookup.title" = "Look up hidden names";
 "lookup.unsure" = "Source often unclear (counts as “possible”): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei looks for these too, also inside longer words and in the plural. Swipe left to delete.";
 "profile.custom.placeholder" = "e.g. kiwi, strawberry, garlic";
 "profile.group.add" = "Add %@";
-"profile.people.footer" = "Every check applies to everyone. At the top of the app you choose who you are looking at. Swipe left to delete.";
+"profile.people.footer" = "Every check applies to everyone. Swipe left to delete.";
 "profile.person.add" = "Add person";
 "profile.person.name" = "Name";
 "profile.person.new" = "Person %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "The 14 major EU allergens. Add your own entries like “kiwi” later in your profile.";
 "q.allergens.title" = "What do you need to avoid?";
 "q.finish" = "Check my first ingredient list";
-"q.severity.sub" = "This decides how strictly Spurenfrei treats “may contain traces”.";
+"q.severity.sub" = "This decides how strictly traces count.";
 "q.severity.title" = "How strongly do you react?";
 "q.welcome.foot" = "3 free checks, allergy card always free";
 "q.welcome.l1" = "Your allergens marked in red";
 "q.welcome.l1.d" = "Right in the ingredient list, with the reason";
 "q.welcome.l2" = "“May contain traces” marked separately";
-"q.welcome.l2.d" = "Yellow, red if your allergy is severe";
+"q.welcome.l2.d" = "Yellow, dashed red if your allergy is severe";
 "q.welcome.sub" = "Photograph the ingredient list and Spurenfrei marks your allergens.";
 "q.welcome.title" = "Keep your allergens in view";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d products are older than three months. Photograph their ingredient lists again.";
 "reminder.body.one" = "You checked “%@” three months ago. Recipes change: photograph the ingredient list again.";
 "reminder.denied" = "Notifications are turned off for Spurenfrei. You can allow them in iPhone Settings under Notifications.";
-"reminder.footer" = "Manufacturers change recipes. After three months a notification reminds you to check a product again. Scheduled only on your iPhone.";
+"reminder.footer" = "After three months a notification reminds you.";
 "reminder.title" = "Time to check again";
 "reminder.toggle" = "Remind me when a product is old";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Your allergy profile, other people, all checks with photos, the card settings and your consent to the AI analysis will be deleted from this iPhone. Your subscription stays active.";
 "next.unmatched" = "Check this label again: Spurenfrei is missing the version it matches against for this language. Until then, read the ingredients yourself.";
 "verdict.unclear.unmatched" = "Some lines lack the matching version for this language, so Spurenfrei gives no all-clear.";
+"bon.head" = "Spurenfrei · Check receipt";
+"bon.for.me" = "for me";
+"bon.for" = "for %@";
+"bon.ingredients" = "Ingredients:";
+"bon.read" = "Read";
+"bon.read.full" = "%d ingredients";
+"bon.read.partial" = "partly";
+"bon.read.none" = "not readable";
+"bon.contains" = "contained";
+"bon.traces" = "trace";
+"bon.traces.severe" = "trace · severe";
+"bon.possible" = "possible";
+"bon.promise.title" = "No promise – ask if in doubt";
+"bon.legend" = "Marked = listed, yellow = trace.";
+"bon.legend.severe" = "Marked = listed, dashed = trace.";
+"home.row.card" = "Show emergency card";
+"home.row.card.sub" = "To show at a restaurant, works offline";
+"home.row.menu.sub" = "Find dishes with your allergens";
+"home.row.dish.sub" = "Photo of the plate, questions for staff";
+"home.last.title" = "Last receipt";
+"card.sub" = "To show · %d languages · works offline";
+"shelf.row.variant" = "Variety with %@";

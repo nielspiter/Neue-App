@@ -48,8 +48,8 @@ struct ShelfView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.shelf"))
-            // Kleiner Titel oben (D11): Die Liste beginnt höher, Stern und Teilen stehen rechts daneben.
-            .navigationBarTitleDisplayMode(.inline)
+            // D27 (Lauf 4): großer Titel wie "Karte" und "Prüfen" (vorher klein, D11).
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 if !checks.isEmpty {
                     // D21 (Lauf 4): Filter als Menü in der Leiste statt als eigene Zeile über der Liste.
@@ -120,9 +120,11 @@ struct ShelfView: View {
                         .foregroundStyle(Color.readableSecondary)
                         .padding(.vertical, 20)
                 }
+                let allGroups = ShelfGroup.make(checks)
                 ForEach(shown) { group in
                     NavigationLink { CheckDetailView(check: group.latest) } label: {
-                        CheckRow(check: group.latest, profile: profile, thumbSize: 44, timesChecked: group.count)
+                        CheckRow(check: group.latest, profile: profile, thumbSize: 44, timesChecked: group.count,
+                                 variantNote: ShelfGroup.variantNote(group, among: allGroups))
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
@@ -243,6 +245,26 @@ struct ShelfGroup: Identifiable {
         return siblings.filter { $0 !== check }
     }
 
+    /// D27 (Lauf 4): Stehen zwei Zeilen mit gleicher Marke und gleichem Namen da (andere Sorte), nennt die Unterzeile
+    /// Zutaten, die nur diese Sorte hat ("Sorte mit Kiwi, Süßmolkenpulver"). Sonst `nil`.
+    static func variantNote(_ group: ShelfGroup, among groups: [ShelfGroup]) -> String? {
+        let check = group.latest
+        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return nil }
+        let siblings = groups.filter { $0.id != group.id && $0.latest.kind == .label && $0.latest.productKey == check.productKey }
+        guard !siblings.isEmpty else { return nil }
+        var others = Set<String>()
+        for sibling in siblings { others.formUnion(ingredientKeys(sibling.latest)) }
+        let ingredients: [Ingredient] = check.analysis?.ingredients ?? []
+        var names: [String] = []
+        for ingredient in ingredients {
+            let name = AllergenCheck.shownName(ingredient.text)
+            let key = Matching.key(name)
+            if !key.isEmpty && !others.contains(key) { names.append(name) }
+        }
+        guard !names.isEmpty else { return nil }
+        return T("shelf.row.variant", names.prefix(2).joined(separator: ", "))
+    }
+
     /// Zutaten einer Prüfung in Abgleich-Schreibung, ohne Prozentangaben.
     static func ingredientKeys(_ check: Check) -> Set<String> {
         guard let analysis = check.analysis else { return [] }
@@ -288,10 +310,10 @@ struct CheckDetailView: View {
                         changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis, custom: person.profile.custom) },
                         previousDate: previous?.date,
                         personName: person.isMe ? nil : person.name,
-                        onCorrect: analysis.kind == .label ? { correcting = true } : nil
+                        onCorrect: analysis.kind == .label ? { correcting = true } : nil,
+                        // Datum steht im Beleg-Kopf (Lauf 5), nicht mehr als eigene Zeile darunter.
+                        date: check.date
                     )
-                    Text(T("detail.date", check.date.formatted(date: .long, time: .shortened)))
-                        .font(.footnote).foregroundStyle(.secondary)
                     if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
                         Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
                             .font(.footnote.weight(.semibold))

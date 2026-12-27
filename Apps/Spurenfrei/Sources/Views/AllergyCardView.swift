@@ -29,7 +29,10 @@ struct AllergyCardScreen: View {
                             .font(theme.font(.largeTitle, weight: .bold))
                             .foregroundStyle(Palette.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T("card.intro")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                        // Übernommen aus Entwurf A (Wahl 27.12.): Untertitel „Zum Vorzeigen · n Sprachen“.
+                        Text(AllergyCardScreen.subtitle)
+                            .font(theme.font(.subheadline, weight: .medium))
+                            .foregroundStyle(Palette.secondaryInk)
                     }
                     PersonPicker(people: people, activeID: $activeID)
                     if profile.isEmpty {
@@ -51,7 +54,8 @@ struct AllergyCardScreen: View {
                 }
                 .padding(.horizontal, AppLayout.edge)
                 .padding(.top, 16)
-                .padding(.bottom, 24)
+                // D28 (Lauf 4): Luft über der Menüleiste (vorher 24).
+                .padding(.bottom, AllergyCardScreen.bottomPadding)
             }
             .screenBackground()
             .navigationTitle(T("tab.card"))
@@ -74,33 +78,49 @@ struct AllergyCardScreen: View {
         static let background = Color(hex: 0xFFFFFF)
         static let border = Color(hex: 0xECEDF0)
         static let label = Color(hex: 0x5E6370)
-        static let ink = Color(hex: 0x15151B)
-        static let red = Color(hex: 0xC81E2C)
+        /// Lauf 5 (Beleg): Tinte #111418 und Treffer-Rot #C4161C wie im Prüfbericht.
+        static let ink = Color(hex: 0x111418)
+        static let red = Color(hex: 0xC4161C)
+        static let number = Color(hex: 0x8E97A2)
         static let cornerRadius: CGFloat = 20
         static let padding: CGFloat = 20
         static let rotation: Double = -1.5
     }
+
+    /// Untertitel unter "Karte": "Zum Vorzeigen · 12 Sprachen".
+    static var subtitle: String { T("card.sub", CardLanguage.all.count) }
+
+    /// D28 (Lauf 4): Abstand unter dem letzten Inhalt.
+    static let bottomPadding: CGFloat = 40
+
+    /// Nummer einer Zeile der Karte in Monoschrift ("01", "02" …, Entwurf B).
+    static func number(_ index: Int) -> String {
+        index < 9 ? "0\(index + 1)" : "\(index + 1)"
+    }
+
     @ScaledMetric(relativeTo: .footnote) private var previewLabelSize: CGFloat = 13
     @ScaledMetric(relativeTo: .title2) private var previewAllergenSize: CGFloat = 24
     @ScaledMetric(relativeTo: .subheadline) private var previewSevereSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .caption) private var previewNumberSize: CGFloat = 12
 
     private var preview: some View {
         let shape = RoundedRectangle(cornerRadius: PreviewStyle.cornerRadius, style: .continuous)
+        let lines: [String] = profile.allergens.map(\.title) + profile.customTitles
         return VStack(alignment: .leading, spacing: 8) {
             Text(T("card.preview", language.name))
-                .font(.system(size: previewLabelSize, weight: .semibold))
+                .font(.system(size: previewLabelSize, weight: .semibold, design: .monospaced))
                 .foregroundStyle(PreviewStyle.label)
-            ForEach(profile.allergens) { allergen in
-                Text(allergen.title)
-                    .font(.system(size: previewAllergenSize, weight: .bold))
-                    .foregroundStyle(PreviewStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ForEach(profile.customTitles, id: \.self) { entry in
-                Text(entry)
-                    .font(.system(size: previewAllergenSize, weight: .bold))
-                    .foregroundStyle(PreviewStyle.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(verbatim: AllergyCardScreen.number(index))
+                        .font(.system(size: previewNumberSize, design: .monospaced))
+                        .foregroundStyle(PreviewStyle.number)
+                    Text(line)
+                        .font(.system(size: previewAllergenSize, weight: .heavy))
+                        .foregroundStyle(PreviewStyle.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if index < lines.count - 1 { DottedRule() }
             }
             if profile.severity.tracesMatter {
                 Text(T("card.preview.severe"))
@@ -146,9 +166,10 @@ struct CardLanguagePicker: View {
                             .font(theme.font(.subheadline, weight: .semibold))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .foregroundStyle(selected ? Color.white : (dark ? Color.black : Palette.ink))
+                            // Lauf 5 (Beleg): Kapseln wie im Entwurf, gewählt in der Aktionsfarbe, sonst Papier auf Grau.
+                            .foregroundStyle(selected ? theme.onAccent : (dark ? Color.black : Palette.ink))
                             .background(Capsule().fill(selected ? AnyShapeStyle(theme.accent)
-                                                                 : AnyShapeStyle(dark ? Color.black.opacity(0.06) : Palette.surface)))
+                                                                 : AnyShapeStyle(dark ? Color.black.opacity(0.06) : Palette.paper)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -214,14 +235,17 @@ struct FullCardView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if let name { Text(name).font(.system(.title, weight: .bold)) }
                     Text(content.intro).font(.system(.title3, weight: .regular))
+                    // Lauf 5 (Entwurf B): Nummern 01–04 in Monoschrift, Allergene groß und heavy, Punktlinien dazwischen.
                     VStack(alignment: .leading, spacing: 10) {
-                        ForEach(content.allergens, id: \.self) { line in
-                            Text(line).font(.system(size: 34, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+                        ForEach(Array(content.allergens.enumerated()), id: \.offset) { index, line in
+                            cardLine(number: index, text: line)
+                            DottedRule()
                         }
                         if let customTitle = content.customTitle {
                             Text(customTitle).font(.system(.title3, weight: .semibold)).padding(.top, 6)
-                            ForEach(content.custom, id: \.self) { entry in
-                                Text(entry).font(.system(size: 34, weight: .bold))
+                            ForEach(Array(content.custom.enumerated()), id: \.offset) { index, entry in
+                                cardLine(number: content.allergens.count + index, text: entry)
+                                DottedRule()
                             }
                         }
                     }
@@ -255,6 +279,16 @@ struct FullCardView: View {
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
             if let savedBrightness { currentScreen?.brightness = savedBrightness }
+        }
+    }
+
+    private func cardLine(number: Int, text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(verbatim: AllergyCardScreen.number(number))
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(AllergyCardScreen.PreviewStyle.number)
+                .accessibilityHidden(true)
+            Text(text).font(.system(size: 36, weight: .heavy)).fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -28,7 +28,7 @@ struct ShieldPlanView: View {
         ]
     }
 
-    /// Ziffer 17 semibold Violett, Titel 17 semibold fast schwarz, Text 15 grau (#5E6370), mit Dynamic Type
+    /// Ziffer 17 semibold in der Aktionsfarbe (Petrol), Titel 17 semibold fast schwarz, Text 15 grau (#5E6370), mit Dynamic Type
     /// (`.headline` = 17 semibold, `.subheadline` = 15). Trennlinien wie eine Liste.
     private var stepRows: some View {
         VStack(alignment: .leading, spacing: 0) {

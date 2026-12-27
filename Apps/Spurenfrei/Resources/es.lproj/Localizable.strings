@@ -119,7 +119,7 @@
 "lookup.footer" = "La histamina nunca aparece en el envase. La lista nombra ingredientes que suelen tener mucha histamina y es solo orientativa.";
 "lookup.groups" = "Intolerancias";
 "lookup.intro" = "Los alérgenos aparecen en las listas de ingredientes con estos nombres. Spurenfrei compara exactamente con esta lista en tu iPhone (a %@). Sin garantía; la lista no está completa.";
-"lookup.link.footer" = "Mira qué nombres pertenecen a un alérgeno, sin foto. Gratis.";
+"lookup.link.footer" = "Mira qué nombres pertenecen a un alérgeno. Gratis.";
 "lookup.search" = "Busca un nombre, p. ej. suero";
 "lookup.title" = "Buscar nombres ocultos";
 "lookup.unsure" = "Origen a menudo dudoso (cuenta como “posible”): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei también busca estos, también dentro de palabras más largas y en plural. Desliza a la izquierda para eliminar.";
 "profile.custom.placeholder" = "p. ej. kiwi, fresa, ajo";
 "profile.group.add" = "Añadir %@";
-"profile.people.footer" = "Cada revisión vale para todos. Arriba en la app eliges para quién miras. Desliza a la izquierda para eliminar.";
+"profile.people.footer" = "Cada revisión vale para todos. Desliza para eliminar.";
 "profile.person.add" = "Añadir persona";
 "profile.person.name" = "Nombre";
 "profile.person.new" = "Persona %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "Los 14 alérgenos principales de la UE. Más tarde puedes añadir entradas propias como “kiwi” en tu perfil.";
 "q.allergens.title" = "¿Qué tienes que evitar?";
 "q.finish" = "Revisar mi primera lista de ingredientes";
-"q.severity.sub" = "Esto decide con qué rigor trata Spurenfrei “puede contener trazas”.";
+"q.severity.sub" = "Decide con qué rigor cuentan las trazas.";
 "q.severity.title" = "¿Con qué intensidad reaccionas?";
 "q.welcome.foot" = "3 revisiones gratis, tarjeta de alergias siempre gratis";
 "q.welcome.l1" = "Tus alérgenos marcados en rojo";
 "q.welcome.l1.d" = "Directamente en la lista de ingredientes, con el motivo";
 "q.welcome.l2" = "“Puede contener trazas” marcado aparte";
-"q.welcome.l2.d" = "En amarillo, en rojo si tu alergia es grave";
+"q.welcome.l2.d" = "En amarillo, en rojo discontinuo si tu alergia es grave";
 "q.welcome.sub" = "Fotografía la lista de ingredientes y Spurenfrei marca tus alérgenos.";
 "q.welcome.title" = "Ten tus alérgenos a la vista";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d productos tienen más de tres meses. Fotografía de nuevo sus listas de ingredientes.";
 "reminder.body.one" = "Revisaste “%@” hace tres meses. Las recetas cambian: fotografía de nuevo la lista de ingredientes.";
 "reminder.denied" = "Las notificaciones de Spurenfrei están desactivadas. Puedes permitirlas en Ajustes del iPhone, en Notificaciones.";
-"reminder.footer" = "Los fabricantes cambian las recetas. A los tres meses, una notificación te recuerda revisar un producto de nuevo. Se programa solo en tu iPhone.";
+"reminder.footer" = "A los tres meses, una notificación te lo recuerda.";
 "reminder.title" = "Hora de revisar de nuevo";
 "reminder.toggle" = "Avisarme cuando un producto sea antiguo";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Tu perfil de alergias, las demás personas, todas las comprobaciones con fotos, los ajustes de la tarjeta y tu consentimiento al análisis con IA se borrarán de este iPhone. Tu suscripción sigue activa.";
 "next.unmatched" = "Vuelve a comprobar esta etiqueta: a Spurenfrei le falta la versión con la que compara en este idioma. Mientras tanto, lee tú mismo los ingredientes.";
 "verdict.unclear.unmatched" = "A algunas líneas les falta la versión de comparación para este idioma, por eso Spurenfrei no da luz verde.";
+"bon.head" = "Spurenfrei · Comprobante";
+"bon.for.me" = "para mí";
+"bon.for" = "para %@";
+"bon.ingredients" = "Ingredientes:";
+"bon.read" = "Leído";
+"bon.read.full" = "%d ingredientes";
+"bon.read.partial" = "en parte";
+"bon.read.none" = "ilegible";
+"bon.contains" = "contiene";
+"bon.traces" = "trazas";
+"bon.traces.severe" = "trazas · grave";
+"bon.possible" = "posible";
+"bon.promise.title" = "Sin garantía: si dudas, pregunta";
+"bon.legend" = "Marcado = figura, amarillo = trazas.";
+"bon.legend.severe" = "Marcado = figura, discontinuo = trazas.";
+"home.row.card" = "Mostrar tarjeta de emergencia";
+"home.row.card.sub" = "Para enseñar en el restaurante, también sin internet";
+"home.row.menu.sub" = "Encuentra platos con tus alérgenos";
+"home.row.dish.sub" = "Foto del plato, preguntas para el personal";
+"home.last.title" = "Último comprobante";
+"card.sub" = "Para enseñar · %d idiomas · sin internet";
+"shelf.row.variant" = "Variedad con %@";

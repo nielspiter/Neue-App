@@ -119,7 +119,7 @@
 "lookup.footer" = "L’histamine n’est jamais indiquée sur l’emballage. La liste cite des ingrédients souvent riches en histamine et n’est qu’une indication.";
 "lookup.groups" = "Intolérances";
 "lookup.intro" = "Les allergènes apparaissent sous ces noms dans les listes d’ingrédients. Spurenfrei compare exactement avec cette liste sur ton iPhone (état au %@). Sans garantie ; la liste n’est pas complète.";
-"lookup.link.footer" = "Vois quels noms appartiennent à un allergène, sans photo. Gratuit.";
+"lookup.link.footer" = "Vois quels noms appartiennent à un allergène. Gratuit.";
 "lookup.search" = "Chercher un nom, p. ex. lactosérum";
 "lookup.title" = "Noms cachés";
 "lookup.unsure" = "Origine souvent incertaine (compte comme « possible ») : %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei les recherche aussi, y compris dans des mots plus longs et au pluriel. Balaie vers la gauche pour supprimer.";
 "profile.custom.placeholder" = "p. ex. kiwi, fraise, ail";
 "profile.group.add" = "Ajouter %@";
-"profile.people.footer" = "Chaque vérification vaut pour tout le monde. En haut de l’app, tu choisis pour qui tu regardes. Balaie vers la gauche pour supprimer.";
+"profile.people.footer" = "Chaque vérification vaut pour tous. Balaie pour supprimer.";
 "profile.person.add" = "Ajouter une personne";
 "profile.person.name" = "Nom";
 "profile.person.new" = "Personne %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "Les 14 allergènes majeurs de l’UE. Ajoute plus tard tes propres entrées, comme « kiwi », dans ton profil.";
 "q.allergens.title" = "Que dois-tu éviter ?";
 "q.finish" = "Vérifier ma première liste d’ingrédients";
-"q.severity.sub" = "Cela détermine avec quelle rigueur Spurenfrei traite « peut contenir des traces ».";
+"q.severity.sub" = "Cela décide de la rigueur pour les traces.";
 "q.severity.title" = "Quelle est l’intensité de ta réaction ?";
 "q.welcome.foot" = "3 vérifications gratuites, carte d’allergie toujours gratuite";
 "q.welcome.l1" = "Tes allergènes surlignés en rouge";
 "q.welcome.l1.d" = "Directement dans la liste des ingrédients, avec la raison";
 "q.welcome.l2" = "« Peut contenir des traces » marqué à part";
-"q.welcome.l2.d" = "En jaune, en rouge si ton allergie est sévère";
+"q.welcome.l2.d" = "En jaune, en pointillé rouge si ton allergie est sévère";
 "q.welcome.sub" = "Photographie la liste d’ingrédients, Spurenfrei surligne tes allergènes.";
 "q.welcome.title" = "Garde tes allergènes à l’œil";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d produits ont plus de trois mois. Photographie à nouveau leurs listes d’ingrédients.";
 "reminder.body.one" = "Tu as vérifié « %@ » il y a trois mois. Les recettes changent : photographie à nouveau la liste d’ingrédients.";
 "reminder.denied" = "Les notifications sont désactivées pour Spurenfrei. Tu peux les autoriser dans les Réglages de l’iPhone, sous Notifications.";
-"reminder.footer" = "Les fabricants changent leurs recettes. Après trois mois, une notification te rappelle de revérifier un produit. Planifiée uniquement sur ton iPhone.";
+"reminder.footer" = "Après trois mois, une notification te le rappelle.";
 "reminder.title" = "À revérifier";
 "reminder.toggle" = "Me rappeler quand un produit est ancien";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Ton profil d’allergies, les autres personnes, toutes les vérifications avec photos, les réglages de la carte et ton accord pour l’analyse par IA seront supprimés de cet iPhone. Ton abonnement reste actif.";
 "next.unmatched" = "Vérifie à nouveau cette étiquette : il manque à Spurenfrei la version qui sert à la comparaison dans cette langue. En attendant, lis toi-même les ingrédients.";
 "verdict.unclear.unmatched" = "Il manque pour certaines lignes la version de comparaison dans cette langue. Spurenfrei ne donne donc pas de feu vert.";
+"bon.head" = "Spurenfrei · Ticket de contrôle";
+"bon.for.me" = "pour moi";
+"bon.for" = "pour %@";
+"bon.ingredients" = "Ingrédients :";
+"bon.read" = "Lu";
+"bon.read.full" = "%d ingrédients";
+"bon.read.partial" = "en partie";
+"bon.read.none" = "illisible";
+"bon.contains" = "contient";
+"bon.traces" = "traces";
+"bon.traces.severe" = "traces · sévère";
+"bon.possible" = "possible";
+"bon.promise.title" = "Aucune promesse – en cas de doute, demande";
+"bon.legend" = "Surligné = présent, jaune = traces.";
+"bon.legend.severe" = "Surligné = présent, pointillé = traces.";
+"home.row.card" = "Montrer la carte d’urgence";
+"home.row.card.sub" = "À montrer au restaurant, même hors ligne";
+"home.row.menu.sub" = "Trouver les plats avec tes allergènes";
+"home.row.dish.sub" = "Photo de l’assiette, questions pour le personnel";
+"home.last.title" = "Dernier ticket";
+"card.sub" = "À montrer · %d langues · hors ligne";
+"shelf.row.variant" = "Variante avec %@";

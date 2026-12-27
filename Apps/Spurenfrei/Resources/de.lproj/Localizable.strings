@@ -119,7 +119,7 @@
 "lookup.footer" = "Histamin steht nie auf der Packung. Die Liste nennt Zutaten, die oft viel Histamin enthalten, und ist nur ein Hinweis.";
 "lookup.groups" = "Unverträglichkeiten";
 "lookup.intro" = "Unter diesen Namen stehen Allergene in Zutatenlisten. Mit genau dieser Liste gleicht Spurenfrei auf deinem iPhone ab (Stand %@). Ohne Gewähr, die Liste ist nicht vollständig.";
-"lookup.link.footer" = "Ohne Foto nachsehen, welche Namen zu einem Allergen gehören. Gratis.";
+"lookup.link.footer" = "Ohne Foto nachsehen, welche Namen dazugehören. Gratis.";
 "lookup.search" = "Name suchen, z. B. Molke";
 "lookup.title" = "Decknamen nachschlagen";
 "lookup.unsure" = "Herkunft oft unklar (gilt als „möglich“): %@";
@@ -180,7 +180,7 @@
 "profile.custom.footer" = "Spurenfrei sucht auch danach, auch in längeren Wörtern wie „Röstzwiebeln“ und in der Mehrzahl. Zum Löschen nach links wischen.";
 "profile.custom.placeholder" = "z. B. Kiwi, Erdbeere, Knoblauch";
 "profile.group.add" = "%@ hinzufügen";
-"profile.people.footer" = "Jede Prüfung gilt für alle Personen. Oben in der App wählst du, für wen du gerade schaust. Zum Löschen nach links wischen.";
+"profile.people.footer" = "Jede Prüfung gilt für alle. Zum Löschen nach links wischen.";
 "profile.person.add" = "Person hinzufügen";
 "profile.person.name" = "Name";
 "profile.person.new" = "Person %d";
@@ -196,13 +196,13 @@
 "q.allergens.sub" = "Die 14 Hauptallergene der EU. Eigene Einträge wie „Kiwi“ fügst du später im Profil hinzu.";
 "q.allergens.title" = "Was musst du meiden?";
 "q.finish" = "Erste Zutatenliste prüfen";
-"q.severity.sub" = "Danach richtet sich, wie streng Spurenfrei „Spuren von“ bewertet.";
+"q.severity.sub" = "Danach richtet sich, wie streng Spuren zählen.";
 "q.severity.title" = "Wie stark reagierst du?";
 "q.welcome.foot" = "3 Prüfungen gratis, Allergie-Karte immer gratis";
 "q.welcome.l1" = "Deine Allergene rot angestrichen";
 "q.welcome.l1.d" = "Direkt in der Zutatenliste, mit Grund";
 "q.welcome.l2" = "„Spuren von“ eigens markiert";
-"q.welcome.l2.d" = "Gelb, bei schwerer Allergie rot";
+"q.welcome.l2.d" = "Gelb, bei schwerer Allergie rot gestrichelt";
 "q.welcome.sub" = "Fotografiere die Zutatenliste, Spurenfrei streicht deine Allergene an.";
 "q.welcome.title" = "Deine Allergene im Blick";
 
@@ -218,7 +218,7 @@
 "reminder.body.many" = "%d Produkte sind älter als drei Monate. Fotografiere ihre Zutatenlisten noch einmal.";
 "reminder.body.one" = "„%@“ hast du vor drei Monaten geprüft. Rezepturen ändern sich: fotografiere die Zutatenliste noch einmal.";
 "reminder.denied" = "Mitteilungen sind für Spurenfrei ausgeschaltet. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen erlauben.";
-"reminder.footer" = "Hersteller ändern Rezepturen. Nach drei Monaten erinnert dich eine Mitteilung, ein Produkt noch einmal zu prüfen. Wird nur auf deinem iPhone geplant.";
+"reminder.footer" = "Nach drei Monaten erinnert dich eine Mitteilung.";
 "reminder.title" = "Zeit zum erneuten Prüfen";
 "reminder.toggle" = "Erinnern, wenn ein Produkt alt ist";
 
@@ -351,3 +351,25 @@
 "delete.message" = "Dein Allergieprofil, weitere Personen, alle Prüfungen mit Fotos, die Karten-Einstellungen und deine Zustimmung zur KI-Auswertung werden von diesem iPhone gelöscht. Dein Abo bleibt bestehen.";
 "next.unmatched" = "Dieses Etikett noch einmal prüfen: Für seine Sprache fehlt die Fassung, mit der Spurenfrei abgleicht. Bis dahin die Zutaten selbst lesen.";
 "verdict.unclear.unmatched" = "Für diese Sprache fehlt die Abgleich-Fassung einiger Zeilen. Spurenfrei gibt darum keine Entwarnung.";
+"bon.head" = "Spurenfrei · Prüfbeleg";
+"bon.for.me" = "für mich";
+"bon.for" = "für %@";
+"bon.ingredients" = "Zutaten:";
+"bon.read" = "Gelesen";
+"bon.read.full" = "%d Zutaten";
+"bon.read.partial" = "teilweise";
+"bon.read.none" = "nicht lesbar";
+"bon.contains" = "enthalten";
+"bon.traces" = "Spur";
+"bon.traces.severe" = "Spur · schwer";
+"bon.possible" = "möglich";
+"bon.promise.title" = "Kein Versprechen – im Zweifel nachfragen";
+"bon.legend" = "Markiert = steht drin, gelb = Spur.";
+"bon.legend.severe" = "Markiert = steht drin, gestrichelt = Spur.";
+"home.row.card" = "Notfall-Karte zeigen";
+"home.row.card.sub" = "Zum Vorzeigen im Restaurant, auch ohne Internet";
+"home.row.menu.sub" = "Gerichte mit deinen Allergenen finden";
+"home.row.dish.sub" = "Foto vom Teller, Fragen fürs Personal";
+"home.last.title" = "Letzter Beleg";
+"card.sub" = "Zum Vorzeigen · %d Sprachen · ohne Internet";
+"shelf.row.variant" = "Sorte mit %@";
