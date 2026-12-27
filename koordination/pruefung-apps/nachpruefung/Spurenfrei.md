@@ -288,3 +288,17 @@ L11/L12 Bezahlseite (Kern).
 L13 Profil (Kern; Titelhöhe, Personen zuerst).
 L14 Produkte: drei Symbole oben rechts → Stern+Filter in Menü; Vorschau unlesbar → Packungsfarbe/Markenbuchstabe; Abzeichen ~18 px mit hellem Ring; Trennlinien ab Text.
 L15 Schutzplan: 110 px leer, Schritte ohne Nummern/Erklärung, Fortschritt blass → nummeriert mit Unterzeile, Vorschau des ersten Prüfberichts.
+
+# Spurenfrei Nachprüfung Lauf 10/11 · Funktion (frischer Prüfer, Stand ec83dc7b1, CI 52105257861: 175 Tests grün)
+Bestanden: P1, P2, P5–P7, V1–V6, F1-Rest, Notfall, Aufräumen L10; Code: H1, H2, H4, H5, H8, H9/H12 (App-Teil), H14, H15. Teilweise: V7, H3. Inhaber: P3, P4 (Proxy veröffentlichen), P8 (Name). Sicherheit bestanden.
+Nachbau py23: 142/142; 95 Alltagsproben ohne falsche Entwarnung bei Einzelzutaten.
+Y1 Antippen der Erinnerung führt ins Leere (kein UNUserNotificationCenterDelegate; App öffnet „Prüfen“; Start ohne fällige Produkte; Hinweisfeld in Produkte nicht antippbar; volle Liste ohne Kamera-Knopf, ShelfView.swift:46, RootView.swift:36) → Antippen öffnet Produkte; Hinweisfeld/Detail mit Knopf „Jetzt neu fotografieren“ (scan(.label)).
+Y2 Änderungskarte ganz unten nach dem Beleg (CheckReport.swift:53-58) → im oberen Bon-Teil Bernstein-Zeile „Rezeptur geändert – unten“.
+Y3/H3-Rest Listenkopf „nach Milch, Eier und Erdnüsse durchsucht“ (bon.list.searched, CheckReport.swift:301) → ohne Beugung („Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“).
+Y4/V7-Rest Stelle im Foto bei mehrteiligem Original-Allergen (frutta a guscio, fruits à coque, frutos de cáscara; Demo-Pesto RootView.swift:109-110) → Wortgruppe im Original suchen.
+Y5 Vergleich über verschiedene Marken ohne Marke (Models.swift:663-667, ShelfView sameRecipe) → ohne Marke nur bei gleichem Namen UND ≥ 80 % gleichen Zutaten; neutrale „gleich“-Karte nur bei gleicher Marke.
+Y6 > 50 % geänderte Zutaten → neue Sorte ohne „Rezeptur geändert“, alte Zeile bleibt fällig → bei gleichem Namen+Marke immer als Änderung werten; alte Zeile nicht mehr erinnern.
+Y7 Zahl im Hinweisfeld ignoriert Suche/Filter (ShelfView.swift:166) → passend zur Ansicht oder „insgesamt“.
+Y8 „Gelesen für Mia“ im Detail einer alten Prüfung nennt aktive statt damalige Person (ReadNote(personName:)) → damalige Person speichern/zeigen.
+Aufräumen L11: home.last.short/all (8 Sprachen), ShieldView.onShowShelf (ungenutzt, ggf. für Y1 nutzen), ProfileScreen.personSymbol, ShieldView.stubWords, symbolColumn, detailLineLimit (nur Tests).
+Randfälle: Ramen → Gluten; Gemüsebrühe → Sellerie „möglich“; Dijon → Senf; Pesto → Schalenfrüchte „möglich“ (Cashew/Pinie).
