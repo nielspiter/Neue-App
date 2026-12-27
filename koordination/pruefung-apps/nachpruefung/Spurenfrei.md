@@ -73,3 +73,13 @@ N10 Alte Prüfungen >80 Zutaten mit KI-Befund bleiben „ganz gelesen“ (Models
 N11 Karte: TR/EL Gruppentitel fallen auf App-Sprache zurück (Detector.swift:349-354) → Gruppentitel für Kartensprachen in CardTexts mitführen; nl group.histamine „Histamine (hint)“ übersetzen; bei Unverträglichkeit nicht „Lebensmittelallergie“ sagen.
 N12 Produkte: gleiche Marke+Name verschiedener Sorten verdecken sich; Gruppierung zusätzlich nach Urteil/Zutatenliste (gleiche Zutaten = gleiches Produkt), sonst getrennt.
 Fehlende Tests: eigene Einträge 4 Buchstaben im Wort, Laktose mit Käse/Butter, gleichlautend nl/es, „…freier“, Löschen löscht alles.
+
+# Spurenfrei Design-Nachprüfung Lauf 3 (frischer Prüfer, Bilder 3719b4968 aus Stand 4a7e72284)
+Noten vorher (Lauf 2): 7 · 7 · 8 · 7 · 6 → nachher: leicht/modern 8 · menschlich 7 · eigenständig 8 · Klarheit 8 · Handwerk 7.
+D18 Prüfbericht gedrängter: CheckReport.swift:95/:101 WordFlow(lineSpacing: 6→2); :159/:139 .padding(.vertical, 3→1); Parts.swift:232 Strich lineWidth 1.25, dash [4,3], inset 2. Abnahme: Zeilenabstand ≤ 31 px, letzte Begründung + Hinweis oberhalb y 790, „Gelesenen Text berichtigen“ in 3-ergebnis-mia über dem Knopf.
+D19 Prüfen-Start eine Textspalte: lineRow (ShieldView.swift:224) Symbolspalte 56 pt; emergencyLine (:238-249) gleiche Form, Palette.ink; modeLinks (:168-174) in den Sucher unter den Gratis-Zähler („Speisekarte · Gericht erfragen“, 15 pt semibold #5B2BB5, mittig), eigenen Bereich (:35) weg. Abnahme: Zeilentitel gleiche x (±1 px), unter Sucher ≤ 2 Bereiche.
+D20 Karte-Vorschau als echtes Kärtchen: AllergyCardView.swift:63-79 weiß #FFFFFF (auch dunkel), Rand 1 pt #ECEDF0, Ecke 20, Innen 20, oben 13 pt semibold #5E6370 „Allergie-Karte · Deutsch“, Allergene 24 pt bold #15151B, roter Satz 15 pt semibold #C81E2C, rotationEffect -1.5°, Schatten y 6 r 16 8 %; „Das steht auf der Karte“ weg. Abnahme: weiße Fläche mit Rand, auch dunkel.
+D21 Produkte eine Steuerzeile: ShelfView.swift:102-106 Segment weg → Menu mit line.3.horizontal.decrease in der Werkzeugleiste (:53-70); Personen-Chips bleiben, Abstand 8. Abnahme: erstes Produkt y ≤ 250 px.
+D22 Profil: Abzeichen-Abschnitt (ProfileScreen.swift:65-67) entfernen oder ans Ende mit einfarbigen Linien-Symbolen #15151B. Abnahme: kein violetter Fleck > 20 px unter „Decknamen nachschlagen“.
+Weitere Handwerk-Punkte: Titel-Linkskanten uneinheitlich (Fragebogen 26–27, Prüfen/Ergebnis/Produkte 21–22, Karte/Profil 19 px) – App-eigene auf gleiche Kante; Bezahlseite „7 Tage gratis“ 4× (Kern?).
+D23 liegt im Kern: Zustimmung (Kreise #FFEEFF, zweiter Knopf gefüllt), Fragebogen-Untertitel 3,54–3,84:1, Preis-Fuß 3,11:1, ✕ bei größter Schrift, Bezahlseite Mitteilungszeile zerschnitten.
