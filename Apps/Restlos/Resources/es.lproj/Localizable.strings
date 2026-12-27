@@ -89,6 +89,7 @@
 "saved.empty.body" = "Las recetas que abras se guardan aquí.";
 
 "progress.badges" = "Insignias";
+"progress.badges.next" = "Siguiente: %1$@ (%2$d de %3$d)";
 
 "badge.first_scan" = "Primer vistazo";
 "badge.first_scan.d" = "Primera receta encontrada";

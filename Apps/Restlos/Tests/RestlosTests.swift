@@ -1323,6 +1323,112 @@ final class RestlosTests: XCTestCase {
         let off: [String] = await center.pendingIDs()
         XCTAssertTrue(off.isEmpty, "\(off)")
     }
+
+    // MARK: Lauf 4, Design D12–D17
+
+    /// D12: Rezeptkarte ohne Foto: höchstens drei Figuren à 84 pt in einer 76-pt-Reihe, echtes Foto 3:2, Radius 16.
+    @MainActor
+    func testRecipeCardWithoutPhotoIsCompact() {
+        XCTAssertEqual(RecipeCard.figures(["Reis", "Spinat", "Ei", "Käse", "Tomate"]), ["Reis", "Spinat", "Ei"])
+        XCTAssertEqual(RecipeCard.figures(["Reis"]), ["Reis"])
+        XCTAssertTrue(RecipeCard.figures([]).isEmpty)
+        XCTAssertEqual(RecipeCard.drawingHeight, 76)
+        XCTAssertEqual(RecipeCard.figureWidth, 84)
+        XCTAssertEqual(RecipeCard.photoAspect, 1.5, accuracy: 0.001)
+        XCTAssertEqual(RecipeCard.photoRadius, 16)
+        // Drei Figuren passen nebeneinander auf die kleinste Karte (375 − 2 × 20 Rand − 2 × 14 Innenrand).
+        XCTAssertLessThanOrEqual(CGFloat(RecipeCard.figureLimit) * RecipeCard.figureWidth + 8, 375 - 40 - 28)
+        // Figur (40 Bild + 4 + zwei Zeilen Name) passt in die Reihe.
+        XCTAssertLessThanOrEqual(40 + 4 + CGFloat(FoodFigure.nameLines) * 16, RecipeCard.drawingHeight)
+    }
+
+    /// D13: Ideen-Karte mit einer Zeile „15 Min. · Einfach · ca. 300–460 kcal“, eigene Hülle Radius 24, Vorschaubild 64.
+    @MainActor
+    func testIdeaCardMetaIsOneLine() {
+        let line = IdeaCard.metaLine(idea())
+        let parts = line.components(separatedBy: " · ")
+        XCTAssertEqual(parts.count, 3, line)
+        XCTAssertEqual(parts[0], T("recipe.minutes", 15))
+        XCTAssertEqual(parts[1], T("recipe.easy"))
+        XCTAssertFalse(line.contains("%"), line)
+        XCTAssertFalse(line.contains("\n"), line)
+        XCTAssertEqual(IdeaCard.difficultyText("hard"), T("recipe.hard"))
+        XCTAssertEqual(IdeaCard.difficultyText("anything"), T("recipe.medium"))
+        XCTAssertEqual(IdeaCard.cornerRadius, 24)
+        XCTAssertEqual(IdeaCard.thumbnailSize, 64)
+        XCTAssertEqual(IdeaCard.thumbnailRadius, 14)
+    }
+
+    /// D14: Im Fragebogen nur Linien-Symbole (keine gefüllten).
+    @MainActor
+    func testOnboardingUsesLineSymbolsOnly() {
+        var symbols: [String] = []
+        for question in AppRecipe.questions {
+            switch question.kind {
+            case .info(let symbol, _):
+                symbols.append(symbol)
+            case .choice(let options), .multiChoice(let options):
+                symbols.append(contentsOf: options.compactMap { $0.systemImage })
+            default:
+                break
+            }
+        }
+        XCTAssertFalse(symbols.isEmpty)
+        for symbol in symbols {
+            XCTAssertFalse(symbol.contains(".fill"), symbol)
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+        }
+    }
+
+    /// D15: Der unterste Boden hat keine Glaslinie, die beiden oberen schon; Namen dürfen zweizeilig sein.
+    @MainActor
+    func testOnlyUpperShelvesHaveFloors() {
+        let shelves = FridgeShelf.shelves([])
+        XCTAssertEqual(shelves.map(\.id), ["today", "soon", "later"])
+        XCTAssertEqual(shelves.map(\.hasFloor), [true, true, false])
+        XCTAssertEqual(FoodFigure.nameLines, 2)
+    }
+
+    /// D16: Leerer Kühlschrank: zwei Böden auf einem und zwei Dritteln, keiner in der Mitte beim Satz.
+    @MainActor
+    func testEmptyFridgeFloorsAvoidTheSentence() {
+        let fractions = EmptyFridgeView.floorFractions
+        XCTAssertEqual(fractions.count, 2)
+        XCTAssertEqual(fractions[0], 1.0 / 3.0, accuracy: 0.001)
+        XCTAssertEqual(fractions[1], 2.0 / 3.0, accuracy: 0.001)
+        // Symbol (34 pt) und zwei Zeilen Text (2 × 22) mit 10 Abstand passen zwischen die Böden (320 pt hoch).
+        let gap = (fractions[1] - fractions[0]) * 320
+        XCTAssertGreaterThan(gap, 34 + 10 + 44)
+    }
+
+    /// D17: Statt des Rasters „Nächstes: … (2 von 5)“; nächstes ist das gesperrte, das am weitesten ist.
+    @MainActor
+    func testNextBadgeIsTheClosestLockedOne() {
+        let order: [String] = ["first_scan", "first_cook", "cook_5", "cook_20", "rescue_25", "week_goal", "streak_3"]
+        // Noch nichts: zuerst das erste Abzeichen.
+        let none = BadgeProgress.next(order: order, unlocked: [], counts: BadgeProgress.Counts())
+        XCTAssertEqual(none, BadgeProgress.Step(id: "first_scan", have: 0, need: 1))
+        // 2 gekocht, 1 von 3 diese Woche, 10 gerettet: „5 Gerichte“ (2/5 = 0,4) vor Woche (0,33) und Retten (0,4, später).
+        let counts = BadgeProgress.Counts(saved: 4, cooked: 2, rescued: 10, week: 1, goal: 3, streak: 1)
+        let next = BadgeProgress.next(order: order, unlocked: ["first_scan", "first_cook"], counts: counts)
+        XCTAssertEqual(next, BadgeProgress.Step(id: "cook_5", have: 2, need: 5))
+        XCTAssertEqual(next?.fraction ?? 0, 0.4, accuracy: 0.001)
+        // Stand nie über dem Ziel.
+        let over = BadgeProgress.step("cook_5", counts: BadgeProgress.Counts(cooked: 9))
+        XCTAssertEqual(over?.have, 5)
+        // Alle freigeschaltet: keine Zeile.
+        XCTAssertNil(BadgeProgress.next(order: order, unlocked: Set(order), counts: counts))
+        // Jedes Abzeichen der App hat eine Regel, und jede Linien-Fassung ist ein echtes Symbol ohne Füllung.
+        for badge in AppRecipe.badges {
+            XCTAssertNotNil(BadgeProgress.step(badge.id, counts: counts), badge.id)
+            let symbol = BadgeProgress.lineSymbol(badge.systemImage)
+            XCTAssertFalse(symbol.hasSuffix(".fill"), symbol)
+            XCTAssertNotNil(UIImage(systemName: symbol), symbol)
+        }
+        XCTAssertEqual(BadgeProgress.lineSymbol("leaf.fill"), "leaf")
+        XCTAssertEqual(BadgeProgress.lineSymbol("calendar.badge.checkmark"), "calendar.badge.checkmark")
+        XCTAssertFalse(T("progress.badges.next", "X", 2, 5).contains("%"))
+    }
 }
 
 /// Attrappe für die Mitteilungszentrale (H10): merkt sich geplante Mitteilungen, Erlaubnis frei wählbar.

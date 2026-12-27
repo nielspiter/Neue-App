@@ -36,7 +36,7 @@ struct ProgressScreen: View {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Color.readableSecondary)
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(alignment: .bottom, spacing: 10) {
+                            HStack(alignment: .top, spacing: 10) {
                                 ForEach(rescuedItems.prefix(12)) { item in
                                     FoodFigure(name: item.name, category: item.category)
                                 }
@@ -54,7 +54,7 @@ struct ProgressScreen: View {
                         line(weekLine, "calendar")
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+                    badgeRows
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -72,12 +72,76 @@ struct ProgressScreen: View {
         return streak >= 2 ? week + " · " + T("progress.streak.line", streak) : week
     }
 
+    /// Lauf 4, D17: statt des Rasters aus dem Kern je freigeschaltetem Abzeichen eine Zeile (Linien-Symbol 20 pt + Name),
+    /// darunter nur das nächste gesperrte mit Stand und 2-pt-Linie. Gesperrte erscheinen nicht einzeln.
+    private var badgeRows: some View {
+        let unlocked: [Badge] = badges.all.filter { badges.isUnlocked($0.id) }
+        let next: BadgeProgress.Step? = BadgeProgress.next(order: badges.all.map(\.id),
+                                                           unlocked: Set(badges.unlocked.keys),
+                                                           counts: badgeCounts)
+        let nextBadge: Badge? = next.flatMap { step in badges.all.first { $0.id == step.id } }
+        return VStack(alignment: .leading, spacing: 12) {
+            ForEach(unlocked) { badge in
+                HStack(spacing: 12) {
+                    Image(systemName: BadgeProgress.lineSymbol(badge.systemImage))
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(Kitchen.ink)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                    Text(badge.title).font(.subheadline.weight(.semibold))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(badge.detail)
+            }
+            if let next, let nextBadge {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("progress.badges.next", nextBadge.title, next.have, next.need))
+                        .font(.subheadline)
+                        .foregroundStyle(Color.readableSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ProgressLine(fraction: next.fraction)
+                        .accessibilityHidden(true)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(nextBadge.detail)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Dieselben Zahlen wie `Achievements.evaluate`.
+    private var badgeCounts: BadgeProgress.Counts {
+        BadgeProgress.Counts(
+            saved: recipes.count,
+            cooked: cooked.count,
+            rescued: cooked.reduce(0) { $0 + ($1.idea?.uses.count ?? 0) },
+            week: Achievements.cookedThisWeek(recipes),
+            goal: Achievements.weeklyGoal,
+            streak: Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current
+        )
+    }
+
     private func line(_ text: String, _ symbol: String) -> some View {
         Label {
             Text(text).font(.subheadline)
         } icon: {
             Image(systemName: symbol).foregroundStyle(Kitchen.ink)
         }
+    }
+}
+
+/// Feine Fortschrittslinie 2 pt: Glas als Spur, Nachtblau als Stand.
+struct ProgressLine: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Kitchen.glass)
+                Capsule().fill(Kitchen.ink).frame(width: geo.size.width * CGFloat(min(max(fraction, 0), 1)))
+            }
+        }
+        .frame(height: 2)
     }
 }
 

@@ -89,6 +89,7 @@
 "saved.empty.body" = "Les recettes que tu ouvres sont gardées ici.";
 
 "progress.badges" = "Badges";
+"progress.badges.next" = "Prochain : %1$@ (%2$d sur %3$d)";
 
 "badge.first_scan" = "Premier coup d'œil";
 "badge.first_scan.d" = "Première recette trouvée";

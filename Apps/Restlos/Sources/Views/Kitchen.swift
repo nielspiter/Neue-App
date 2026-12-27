@@ -51,6 +51,9 @@ struct FridgeShelf: Identifiable {
     let items: [PantryItem]
     let isToday: Bool
 
+    /// Lauf 4, D15: Der unterste Boden („Hat Zeit“) bekommt keine Glaslinie; unten schließt der Rahmen ab.
+    var hasFloor: Bool { id != "later" }
+
     /// Oben „Heute“ (auch schon drüber), Mitte „Morgen und übermorgen“, unten „Hat Zeit“.
     static func shelves(_ open: [PantryItem], now: Date = .now) -> [FridgeShelf] {
         func pick(_ urgencies: [Pantry.Urgency]) -> [PantryItem] {
@@ -80,7 +83,7 @@ struct FridgeView: View {
                 shelfView(shelf)
             }
         }
-        .padding(.bottom, 14)
+        .padding(.bottom, 18)
         .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1.5)
@@ -100,7 +103,8 @@ struct FridgeView: View {
                     .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: 12) {
+                    // D15: Figuren oben ausgerichtet, damit zweizeilige Namen die Zeichnungen nicht verschieben.
+                    HStack(alignment: .top, spacing: 12) {
                         ForEach(shelf.items) { item in
                             Button { onSelect(item) } label: {
                                 FoodFigure(name: item.name, category: item.category,
@@ -122,8 +126,10 @@ struct FridgeView: View {
                     .padding(.trailing, 4)
                 }
             }
-            // Glasboden, auf jedem Fach gleich lang.
-            Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
+            // Glasboden, auf jedem Fach gleich lang; der unterste fehlt (D15).
+            if shelf.hasFloor {
+                Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 18)
@@ -139,7 +145,7 @@ struct FridgeView: View {
     }
 }
 
-/// Ein Lebensmittel als feine Linienzeichnung (ohne Kästchen), Name 13 pt einzeilig darunter.
+/// Ein Lebensmittel als feine Linienzeichnung (ohne Kästchen), Name 13 pt darunter (höchstens zwei Zeilen).
 /// D8: eigene Zeichnung nach dem Namen (`FoodArt`), sonst das Symbol der Gruppe.
 struct FoodFigure: View {
     let name: String
@@ -148,6 +154,8 @@ struct FoodFigure: View {
     var tint: Color = Kitchen.ink
     /// D6: 84 pt, breit genug für „Haferflocken“ in einer Zeile ohne Trennstrich.
     var width: CGFloat = 84
+    /// Lauf 4, D15: lange Namen brechen um statt zu schrumpfen (alle Namen gleich groß).
+    static let nameLines = 2
 
     var body: some View {
         VStack(spacing: 4) {
@@ -158,10 +166,10 @@ struct FoodFigure: View {
             Text(name)
                 .font(.footnote)
                 .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(Self.nameLines)
                 .multilineTextAlignment(.center)
-                .frame(width: width)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: width, alignment: .top)
             if let note {
                 Text(note)
                     .font(.caption2.weight(.semibold))
@@ -190,22 +198,27 @@ struct FoodFigure: View {
     }
 }
 
-/// Leerer Kühlschrank: drei leere Glasböden, in der Mitte ein Satz und auf Wunsch der Knopf zum Foto.
+/// Leerer Kühlschrank: zwei leere Glasböden auf einem und zwei Dritteln der Höhe, dazwischen mittig Symbol und Satz,
+/// auf Wunsch der Knopf zum Foto. Lauf 4, D16: kein Boden läuft hinter dem Satz durch.
 struct EmptyFridgeView: View {
     var height: CGFloat = 320
     var message: String = T("fridge.empty")
     var onScan: (() -> Void)?
 
+    /// Lage der Böden als Anteil der Höhe (getestet: keiner in der Mitte, wo der Satz steht).
+    static let floorFractions: [CGFloat] = [1.0 / 3.0, 2.0 / 3.0]
+
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                ForEach(0..<3, id: \.self) { _ in
-                    Spacer(minLength: 0)
-                    Capsule().fill(Kitchen.glass).frame(height: 2).padding(.horizontal, 18)
+            GeometryReader { geo in
+                ForEach(Self.floorFractions, id: \.self) { fraction in
+                    Capsule().fill(Kitchen.glass)
+                        .frame(width: max(geo.size.width - 36, 0), height: 2)
+                        .position(x: geo.size.width / 2, y: geo.size.height * fraction)
                 }
-                Spacer(minLength: 0).frame(height: 18)
             }
-            VStack(spacing: 14) {
+            .accessibilityHidden(true)
+            VStack(spacing: 10) {
                 Image(systemName: "refrigerator")
                     .font(.system(size: 34, weight: .light))
                     .foregroundStyle(Kitchen.ink)
@@ -215,8 +228,6 @@ struct EmptyFridgeView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.primary)
                     .padding(.horizontal, 28)
-                    .padding(.vertical, 6)
-                    .background(Kitchen.surface)
                 if let onScan {
                     Button(T("scan.title"), action: onScan)
                         .font(.subheadline.weight(.semibold))

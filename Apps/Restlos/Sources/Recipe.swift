@@ -143,18 +143,20 @@ enum AppRecipe {
         }
     }
 
+    /// Lauf 4, D14: im Fragebogen nur Linien-Symbole wie die Zeichnungen der App. `OnboardingOption` des Kerns nimmt
+    /// nur ein SF-Symbol (`systemImage`), kein eigenes Bild; daher keine FoodArt-Zeichnungen hier.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "refrigerator.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "refrigerator", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "diet", title: T("q.diet.title"),
                 kind: .choice([
                     OnboardingOption("all", title: T("q.diet.all"), systemImage: "fork.knife"),
-                    OnboardingOption("vegetarian", title: T("q.diet.vegetarian"), systemImage: "carrot.fill"),
-                    OnboardingOption("vegan", title: T("q.diet.vegan"), systemImage: "leaf.fill")
+                    OnboardingOption("vegetarian", title: T("q.diet.vegetarian"), systemImage: "carrot"),
+                    OnboardingOption("vegan", title: T("q.diet.vegan"), systemImage: "leaf")
                 ])
             ),
             OnboardingQuestion(
@@ -165,18 +167,18 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "servings", title: T("q.servings.title"),
                 kind: .choice([
-                    OnboardingOption("1", title: T("q.servings.1"), systemImage: "person.fill"),
-                    OnboardingOption("2", title: T("q.servings.2"), systemImage: "person.2.fill"),
-                    OnboardingOption("4", title: T("q.servings.4"), systemImage: "person.3.fill"),
-                    OnboardingOption("6", title: T("q.servings.6"), systemImage: "person.3.sequence.fill")
+                    OnboardingOption("1", title: T("q.servings.1"), systemImage: "person"),
+                    OnboardingOption("2", title: T("q.servings.2"), systemImage: "person.2"),
+                    OnboardingOption("4", title: T("q.servings.4"), systemImage: "person.3"),
+                    OnboardingOption("6", title: T("q.servings.6"), systemImage: "person.3.sequence")
                 ])
             ),
             OnboardingQuestion(
                 id: "time", title: T("q.time.title"),
                 kind: .choice([
-                    OnboardingOption("15", title: T("q.time.15"), systemImage: "hare.fill"),
-                    OnboardingOption("30", title: T("q.time.30"), systemImage: "clock.fill"),
-                    OnboardingOption("60", title: T("q.time.60"), systemImage: "tortoise.fill")
+                    OnboardingOption("15", title: T("q.time.15"), systemImage: "hare"),
+                    OnboardingOption("30", title: T("q.time.30"), systemImage: "clock"),
+                    OnboardingOption("60", title: T("q.time.60"), systemImage: "tortoise")
                 ])
             ),
             OnboardingQuestion(

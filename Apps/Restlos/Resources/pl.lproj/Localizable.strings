@@ -89,6 +89,7 @@
 "saved.empty.body" = "Przepisy, które otworzysz, zapisują się tutaj.";
 
 "progress.badges" = "Odznaki";
+"progress.badges.next" = "Następna: %1$@ (%2$d z %3$d)";
 
 "badge.first_scan" = "Pierwsze spojrzenie";
 "badge.first_scan.d" = "Pierwszy znaleziony przepis";

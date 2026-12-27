@@ -89,6 +89,7 @@
 "saved.empty.body" = "Recepten die je opent, worden hier bewaard.";
 
 "progress.badges" = "Badges";
+"progress.badges.next" = "Volgende: %1$@ (%2$d van %3$d)";
 
 "badge.first_scan" = "Eerste blik";
 "badge.first_scan.d" = "Eerste recept gevonden";

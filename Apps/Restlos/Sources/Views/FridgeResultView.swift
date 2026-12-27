@@ -73,17 +73,16 @@ struct FridgeResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                // D9: Kopf (Bild 140 pt, Zahl) → Rezepte → Prüfliste → Vorratskarte mit dem einzigen gefüllten Knopf.
-                Image(uiImage: image)
-                    .resizable().scaledToFill()
-                    .frame(height: 140).frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-
+                // D9: Kopf (Zahl) → Rezepte → Prüfliste → Vorratskarte mit dem einzigen gefüllten Knopf.
+                // Lauf 4, D13: statt Kopfbild ein Vorschaubild 64 × 64 links neben der Zahl.
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        CountUp(Double(analysis.ingredients.count), font: .system(size: 44, weight: .light))
-                            .foregroundStyle(Kitchen.ink)
-                        Text(T("result.found")).font(theme.font(.title3, weight: .semibold))
+                    HStack(alignment: .center, spacing: 14) {
+                        thumbnail
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            CountUp(Double(analysis.ingredients.count), font: .system(size: 44, weight: .light))
+                                .foregroundStyle(Kitchen.ink)
+                            Text(T("result.found")).font(theme.font(.title3, weight: .semibold))
+                        }
                     }
                     Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
                     // „KI-Schätzung aus dem Foto“ in lesbarem Grau (über 4,5:1 statt 3,7:1 beim Grau des Kerns).
@@ -132,6 +131,26 @@ struct FridgeResultView: View {
             .padding(.bottom, 24)
         }
         .onAppear { appeared = true }
+    }
+
+    /// Vorschaubild 64 × 64, Radius 14. Im Beispiel kein Foto, sondern die Kühlschrank-Linie auf kühlem Grund.
+    @ViewBuilder
+    private var thumbnail: some View {
+        let shape = RoundedRectangle(cornerRadius: IdeaCard.thumbnailRadius, style: .continuous)
+        if isDemo {
+            Image(systemName: "refrigerator")
+                .font(.system(size: 28, weight: .light))
+                .foregroundStyle(Kitchen.ink)
+                .frame(width: IdeaCard.thumbnailSize, height: IdeaCard.thumbnailSize)
+                .background(Kitchen.pictureGround, in: shape)
+                .accessibilityHidden(true)
+        } else {
+            Image(uiImage: image)
+                .resizable().scaledToFill()
+                .frame(width: IdeaCard.thumbnailSize, height: IdeaCard.thumbnailSize)
+                .clipShape(shape)
+                .accessibilityHidden(true)
+        }
     }
 
     private func ideaCards(_ ideas: [RecipeIdea], offset: Int) -> some View {
@@ -388,20 +407,38 @@ struct IdeaCard: View {
     /// Zutaten, die das Rezept nutzt, der Nutzer aber abgewählt hat.
     var usesRemoved: [String] = []
 
+    /// Lauf 4, D13: eigene Hülle (Radius 24, 1 pt Glaslinie) statt der Karte des Kerns.
+    static let cornerRadius: CGFloat = 24
+    static let thumbnailSize: CGFloat = 64
+    static let thumbnailRadius: CGFloat = 14
+
+    /// „15 Min. · Einfach · ca. 300–460 kcal“ in einer Zeile statt drei Kapseln.
+    static func metaLine(_ idea: RecipeIdea) -> String {
+        [T("recipe.minutes", idea.minutes), difficultyText(idea.difficulty), idea.kcalText].joined(separator: " · ")
+    }
+
+    static func difficultyText(_ value: String) -> String {
+        switch value {
+        case "easy": return T("recipe.easy")
+        case "hard": return T("recipe.hard")
+        default: return T("recipe.medium")
+        }
+    }
+
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
+        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
                     Text(idea.title).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")
                         .foregroundStyle(isSaved ? theme.accent : .secondary)
                 }
-                HStack(spacing: 8) {
-                    InfoPill(T("recipe.minutes", idea.minutes), systemImage: "clock", tint: theme.accent)
-                    InfoPill(difficulty, systemImage: "chart.bar.fill", tint: .secondary)
-                    InfoPill(idea.kcalText, systemImage: "flame", tint: .secondary)
-                }
+                Text(Self.metaLine(idea))
+                    .font(.footnote)
+                    .foregroundStyle(Color.readableSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)
                 if haveTotal > 0 {
                     // „5 von 6 da“ wie bei Foodoholic: auf einen Blick, wie viel noch fehlt.
                     HStack(spacing: 8) {
@@ -440,21 +477,17 @@ struct IdeaCard: View {
                 if !idea.missing.isEmpty {
                     Text(T("recipe.missing", idea.missing.joined(separator: ", "))).font(.footnote).foregroundStyle(Kitchen.today)
                 }
-            }
         }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Kitchen.surface, in: shape)
+        .overlay { shape.strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .contentShape(shape)
     }
 
     /// Zutaten, die da sind (genutzt und nicht abgewählt), und alle, die das Rezept braucht.
     private var haveCount: Int { max(idea.uses.count - usesRemoved.count, 0) }
     private var haveTotal: Int { idea.uses.count + idea.missing.count }
-
-    private var difficulty: String {
-        switch idea.difficulty {
-        case "easy": return T("recipe.easy")
-        case "hard": return T("recipe.hard")
-        default: return T("recipe.medium")
-        }
-    }
 }
 
 /// Zutat mit Haltbarkeit (D9): weiße Kapsel mit feiner Glaslinie; Orange nur im Tage-Text bei bald Fälligem.

@@ -1,5 +1,33 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 4 (Design)
+
+Grundlage: Design-Nachprüfung Lauf 3 (Bilder fb7f76753, Stand 8742be1ec, D12–D17; Noten 7 · 6 · 7 · 7 · 6). Swift nur
+in der CI prüfbar, kein Lauf angestoßen. Kern unverändert.
+
+### Geändert
+- **D12** Rezeptkarte ohne Foto: keine 16:10-Fläche mehr, höchstens 3 Zeichnungen à 84 pt in einer 76-pt-Reihe direkt
+  auf der weißen Karte, darunter Glasboden 2 pt; echtes Foto 3:2, Radius 16 (`RecipeCard`, HomeView.swift). Test
+  `testRecipeCardWithoutPhotoIsCompact`.
+- **D13** Ergebnis: Kopfbild → Vorschaubild 64 × 64 (Radius 14) links neben der Zahl, im Beispiel Kühlschrank-Linie 28 pt
+  auf #F4F8FB; drei Kapseln → eine Zeile „15 Min. · Einfach · ca. 300–460 kcal“ (`IdeaCard.metaLine`); Ideen-Karten
+  mit eigener Hülle Radius 24, 1 pt Glaslinie statt `Card`. Test `testIdeaCardMetaIsOneLine`.
+- **D14** Fragebogen nur Linien-Symbole (refrigerator, carrot, leaf, person…, hare/clock/tortoise). `OnboardingOption`
+  des Kerns nimmt nur `systemImage`, kein eigenes Bild: daher keine FoodArt-Zeichnungen. Test
+  `testOnboardingUsesLineSymbolsOnly` (auch: jedes Symbol existiert).
+- **D15** Start: Namen bis 2 Zeilen ohne Verkleinern, Figuren oben ausgerichtet (auch unter „Gerettet“); unterster
+  Boden ohne Glaslinie (`FridgeShelf.hasFloor`), Abstand unten 18. Test `testOnlyUpperShelvesHaveFloors`.
+- **D16** Leerer Kühlschrank: zwei Böden auf 1/3 und 2/3 (`EmptyFridgeView.floorFractions`), Symbol und Satz mittig ohne
+  weiße Unterlage. Test `testEmptyFridgeFloorsAvoidTheSentence`.
+- **D17** Gerettet: Abzeichen-Raster des Kerns ersetzt durch eigene Zeilen (Linien-Symbol 20 pt + Name je
+  freigeschaltetem) und „Nächstes: … (2 von 5)“ mit 2-pt-Linie (`BadgeProgress`, `ProgressLine`); Gesperrte nicht
+  einzeln. Neuer Text `progress.badges.next` in 8 Sprachen. Test `testNextBadgeIsTheClosestLockedOne`.
+
+### Offen
+- Bildschirmfotos neu erzeugen und Abnahme messen (Karte ohne Foto ≤ 210 pt, Navy ≤ 4 %, keine Linie beim Satz).
+- Kern (nicht geändert): Zustimmung mit Kreis-Symbolen, Navy-Kachel der Bezahlseite, Platzhalter-Grau 2,0–2,1:1,
+  Verhalten bei größter Schrift; Fragebogen-Kacheln zeichnen Symbole halbfett.
+
 ## Prüfrunde 27.12., Lauf 4 (Funktion)
 
 Grundlage: unabhängige Nachprüfung Lauf 3 (Stand 8742be1ec, J1–J12, H10, D9-Rest). Swift nur in der CI prüfbar, kein

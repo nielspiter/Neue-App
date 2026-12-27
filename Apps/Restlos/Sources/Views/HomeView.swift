@@ -171,19 +171,29 @@ struct HomeView: View {
     }
 }
 
-/// Rezept als Karte: Foto 16:10 (oder die Zutaten als Zeichnung), Titel 22, „15 Min. · verbraucht Reis, Spinat“.
+/// Rezept als Karte: echtes Foto 3:2 (oder ohne Foto höchstens drei Zutaten als Zeichnung direkt auf der Karte),
+/// Titel 22, „15 Min. · verbraucht Reis, Spinat“.
 struct RecipeCard: View {
     let recipe: SavedRecipe
     var rescues: Int = 0
     /// Passt nicht mehr zu Ernährung oder Allergien (neu geprüft, `RecipeSafety.warnings`).
     var warning: String? = nil
 
+    /// Lauf 4, D12: ohne Foto keine 16:10-Fläche mehr, nur eine Zeichnungsreihe von 76 pt auf einem Glasboden.
+    static let photoAspect: CGFloat = 3 / 2
+    static let photoRadius: CGFloat = 16
+    static let drawingHeight: CGFloat = 76
+    static let figureLimit = 3
+    static let figureWidth: CGFloat = 84
+
+    /// Zutaten, die ohne Foto als Zeichnung erscheinen (höchstens drei).
+    static func figures(_ uses: [String]) -> [String] {
+        Array(uses.prefix(figureLimit))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             picture
-                .frame(maxWidth: .infinity)
-                .aspectRatio(16 / 10, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(recipe.title).font(.system(size: 22, weight: .semibold)).foregroundStyle(.primary)
@@ -221,22 +231,24 @@ struct RecipeCard: View {
     @ViewBuilder
     private var picture: some View {
         if let data = recipe.photo, let image = UIImage(data: data) {
-            Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .aspectRatio(Self.photoAspect, contentMode: .fit)
+                .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                .clipShape(RoundedRectangle(cornerRadius: Self.photoRadius, style: .continuous))
         } else {
-            // Ohne Foto: die verwendeten Zutaten als Zeichnung auf einem Glasboden (sagt, was drin ist).
-            ZStack(alignment: .bottom) {
-                Kitchen.pictureGround
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    HStack(alignment: .bottom, spacing: 4) {
-                        ForEach(Array((recipe.idea?.uses ?? []).prefix(4).enumerated()), id: \.offset) { _, use in
-                            FoodFigure(name: use, category: Pantry.guessCategory(use), width: 76)
-                        }
+            // Ohne Foto: die verwendeten Zutaten als Zeichnung direkt auf der weißen Karte, darunter ein Glasboden.
+            let uses: [String] = Self.figures(recipe.idea?.uses ?? [])
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(Array(uses.enumerated()), id: \.offset) { _, use in
+                        FoodFigure(name: use, category: Pantry.guessCategory(use), width: Self.figureWidth)
                     }
-                    .padding(.horizontal, 12)
-                    Capsule().fill(Kitchen.glass).frame(height: 2).padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 18)
                 }
+                .frame(maxWidth: .infinity, minHeight: Self.drawingHeight, maxHeight: Self.drawingHeight, alignment: .topLeading)
+                Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
             }
+            .accessibilityHidden(true)
         }
     }
 }
