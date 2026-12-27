@@ -129,7 +129,9 @@ final class LibraryScanner {
         }
         unchecked = late.count
         return SeriesGrouping.copies(toRead) { sums[$0] }
-            .map { DuplicateGroup(items: $0.compactMap { byID[$0] }) }
+            .map { group in
+                DuplicateGroup(items: DuplicateGroup.albumsFirst(group.compactMap { byID[$0] }) { self.source.albums(of: $0) })
+            }
             .filter { !$0.extras.isEmpty }
             .sorted { ByteSum($0.extras).bytes > ByteSum($1.extras).bytes }
     }
@@ -263,7 +265,7 @@ final class LibraryScanner {
 /// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
 enum ReadingCache {
     /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
-    static let version = 4
+    static let version = 5
 
     static var url: URL? { CacheFile.url("gelesen-v\(version).plist") }
     static func load(from file: URL? = nil) -> [String: ScreenshotReading] { CacheFile.load([String: ScreenshotReading].self, from: file ?? url) ?? [:] }
@@ -272,6 +274,6 @@ enum ReadingCache {
     static func clear() {
         CacheFile.remove(url)
         // Reste früherer Fassungen
-        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist"] { CacheFile.remove(CacheFile.url(old)) }
+        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist", "gelesen-v4.plist"] { CacheFile.remove(CacheFile.url(old)) }
     }
 }

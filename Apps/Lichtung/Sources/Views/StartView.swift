@@ -122,6 +122,7 @@ struct StartView: View {
         }
         .refreshable { await store.scan() }
         .saldoDialog($showsInfo, title: T("start.info"), message: explanation(report))
+        .onAppear { if ScreenshotSupport.opens("info") { showsInfo = true } }
     }
 
     /// Der Knopf sagt, was er bringt: „Serien durchsehen 1,05 GB“, derselbe Betrag wie in der Zeile. Bei Bedienhilfen-Schrift ohne Betrag,

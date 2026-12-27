@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Dimensione dei file eliminati. Quanto spazio si libera davvero lo misura iOS: FotoSaldo non può vederlo.";
 "expired.selectAll" = "Scegli tutti";
 "expired.selectNone" = "Nessuno";
-"expired.hint" = "iOS chiede ancora una volta prima di eliminare. Poi tutto resta 30 giorni in «Eliminati di recente». Se una foto è solo su iCloud, eliminarla libera poco spazio sull’iPhone.";
+"expired.hint" = "iOS chiede ancora una volta prima di eliminare. Poi tutto resta 30 giorni in «Eliminati di recente». Se una foto è solo su iCloud, eliminarla libera poco spazio sull’iPhone. Con Foto di iCloud, l’eliminazione vale su tutti i tuoi dispositivi.";
 "pass.progress" = "ancora %1$d su %2$d";
 "series.keepAll" = "Tieni tutte";
 "balance.helpLine" = "Si libereranno fino a %@ quando «Eliminati di recente» sarà vuoto.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d di %2$d";
 "dups.count" = "%d copie. L’originale resta sempre.";
 "dups.count.one" = "1 copia. L’originale resta sempre.";
-"dups.hint" = "Tocca una copia per tenerla. Tieni premuto per vedere in grande.";
+"dups.hint" = "Tocca una copia per tenerla. Tieni premuto per vedere in grande. Una copia eliminata perde i suoi album e la didascalia.";
 "gone.kept.label" = "foto migliori ti restano";
 "gone.kept.label.one" = "foto migliore ti resta";
 "intro.series.title" = "Serie";

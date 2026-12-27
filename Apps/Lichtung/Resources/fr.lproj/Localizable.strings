@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Taille des fichiers supprimés. L’espace réellement libéré est mesuré par iOS – FotoSaldo ne peut pas le voir.";
 "expired.selectAll" = "Tout choisir";
 "expired.selectNone" = "Ne rien choisir";
-"expired.hint" = "iOS redemande avant de supprimer. Ensuite, tout reste 30 jours dans « Supprimés récemment ». Si une photo n’est que dans iCloud, la supprimer libère peu d’espace sur l’iPhone.";
+"expired.hint" = "iOS redemande avant de supprimer. Ensuite, tout reste 30 jours dans « Supprimés récemment ». Si une photo n’est que dans iCloud, la supprimer libère peu d’espace sur l’iPhone. Avec Photos iCloud, la suppression vaut pour tous tes appareils.";
 "pass.progress" = "encore %1$d sur %2$d";
 "series.keepAll" = "Tout garder";
 "balance.helpLine" = "Jusqu’à %@ seront libérés dès que « Supprimés récemment » sera vide.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d sur %2$d";
 "dups.count" = "%d copies. L’original reste toujours.";
 "dups.count.one" = "1 copie. L’original reste toujours.";
-"dups.hint" = "Touche une copie pour la garder. Maintiens pour voir en grand.";
+"dups.hint" = "Touche une copie pour la garder. Maintiens pour voir en grand. Une copie supprimée perd ses albums et sa légende.";
 "gone.kept.label" = "meilleures photos te restent";
 "gone.kept.label.one" = "meilleure photo te reste";
 "intro.series.title" = "Série";

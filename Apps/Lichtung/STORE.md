@@ -73,8 +73,8 @@ one and it stays instead. The rest is only marked. "Keep all" remembers the seri
 
 **Pass** – Go through one month photo by photo: left to delete, right to keep. Nothing is deleted until the end, all at once.
 
-**One line per photo** – Below the big number, every photo that can go is a blue line. Black means it stays. After deleting, the lines drop out.
-With very many photos, one line stands for several.
+**At a glance** – Below the big number, a bar sorted by storage shows what makes up the space that can go. After deleting, the deleted part
+fades. In the list of series, there is one line for every photo of a series.
 
 **The size of every suggestion** – Every suggestion shows its size; estimates are marked "about". After deleting you see how many photos are
 gone, what can still go, and how much space is freed at most once "Recently Deleted" is empty. Until then, for up to 30 days, you can restore
@@ -95,3 +95,4 @@ in your Apple account settings.
 
 ## Datenblatt (App-Datenschutz bei Apple)
 „Keine Daten erfasst“. Fotozugriff nur auf dem Gerät; keine Analyse, kein Tracking, kein Konto. Kauf läuft über Apple.
+Begründete Schnittstellen: `UserDefaults` CA92.1 (eigene Einstellungen), Datei-Zeitstempel C617.1 (Zwischenspeicher des Kerns in der eigenen App).

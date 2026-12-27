@@ -238,6 +238,11 @@ final class EinstiegTests: XCTestCase {
         let support = try String(contentsOf: docs.appendingPathComponent("support.html"), encoding: .utf8)
         XCTAssertFalse(support.contains("Alle löschen"))
         XCTAssertTrue(support.contains("Abo verwalten oder kündigen"))
+        // Was gehen kann, ist seit dem 25.12.2026 rot (Nachprüfung 27.12.2026, K4).
+        let shop = try String(contentsOf: docs.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Apps/Lichtung/STORE.md"), encoding: .utf8)
+        for text in [support, shop] {
+            XCTAssertNil(text.range(of: "\\b(blau|blue)", options: [.regularExpression, .caseInsensitive]))
+        }
         let privacy = try String(contentsOf: docs.appendingPathComponent("privacy.html"), encoding: .utf8)
         XCTAssertTrue(privacy.contains("nach einer Bewertung"))
     }

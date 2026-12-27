@@ -97,6 +97,9 @@ struct Choices: Codable, Equatable {
     /// In einer Serie selbst als bleibendes Bild gewählt.
     var keepers: Set<String> = []
     var trash: [Mark] = []
+    /// Von der Vorauswahl ausgenommen: verschonte Kopien und abgewählte „sichere“ Tickets. Steht weiter in der Liste, ist aber nicht gewählt.
+    /// nil = keine (auch in Daten früherer Fassungen, die sonst nicht mehr lesbar wären).
+    var spared: Set<String>? = nil
 
     var trashIDs: Set<String> { Set(trash.map(\.id)) }
     var protected: Set<String> { kept.union(keepers) }
@@ -120,6 +123,14 @@ struct Choices: Codable, Equatable {
         keepers.insert(id)
     }
 
+    mutating func spare(_ id: String, _ stays: Bool) {
+        var next = spared ?? []
+        if stays { next.insert(id) } else { next.remove(id) }
+        spared = next.isEmpty ? nil : next
+    }
+
+    func isSpared(_ id: String) -> Bool { spared?.contains(id) ?? false }
+
     /// Vormerkung zurücknehmen, ohne etwas anderes zu entscheiden.
     mutating func unmark(_ ids: Set<String>) { trash.removeAll { ids.contains($0.id) } }
 
@@ -129,6 +140,7 @@ struct Choices: Codable, Equatable {
         trash.removeAll { ids.contains($0.id) }
         kept.subtract(ids)
         keepers.subtract(ids)
+        for id in ids where isSpared(id) { spare(id, false) }
     }
 
     // MARK: Speicher (UserDefaults)
@@ -230,6 +242,13 @@ struct DuplicateGroup: Identifiable, Hashable, Codable {
 
     var id: String { items.first?.id ?? "" }
     var extras: [LibItem] { items.dropFirst().filter { !$0.isProtected } }
+
+    /// Was in einem Album liegt, zuerst (in den meisten Alben ganz vorn), sonst in der gegebenen Reihenfolge: Mit einer Kopie ginge auch
+    /// ihr Platz im Album verloren, darum bleibt sie und die lose Fassung kann weg (Nachprüfung 27.12.2026, K7).
+    static func albumsFirst(_ items: [LibItem], albums: (String) -> Int) -> [LibItem] {
+        let counts = items.map { albums($0.id) }
+        return items.indices.sorted { counts[$0] == counts[$1] ? $0 < $1 : counts[$0] > counts[$1] }.map { items[$0] }
+    }
 }
 
 /// Ergebnis einer Durchsicht der Mediathek.
@@ -447,6 +466,14 @@ struct LibraryReport: Codable {
         var buckets: [[LibItem]] = [[], [], []]
         for item in monthItems { buckets[rank(item)].append(item) }
         return buckets[0] + buckets[1] + buckets[2]
+    }
+
+    /// Dieselbe Reihenfolge weiterführen, während der Durchgang offen ist: Was schon da war, behält seinen Platz, Gelöschtes fällt heraus,
+    /// Neues kommt ans Ende. So rutscht nie ein anderes Bild unter den Finger (Nachprüfung 27.12.2026, K6).
+    static func steady(_ shown: [LibItem], fresh: [LibItem]) -> [LibItem] {
+        let now = Dictionary(fresh.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let old = Set(shown.map(\.id))
+        return shown.compactMap { now[$0.id] } + fresh.filter { !old.contains($0.id) }
     }
 
     /// Screenshots neu einordnen: abgelaufen, alt (über 1 Jahr) oder noch gültig. Ungelesene werden gekennzeichnet,

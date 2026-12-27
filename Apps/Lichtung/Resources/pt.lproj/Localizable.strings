@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Tamanho dos ficheiros apagados. O espaço que fica realmente livre é medido pelo iOS – o FotoSaldo não o consegue ver.";
 "expired.selectAll" = "Escolher tudo";
 "expired.selectNone" = "Nenhum";
-"expired.hint" = "O iOS pergunta mais uma vez antes de apagar. Depois, tudo fica 30 dias em «Apagados recentemente». Se uma fotografia estiver só no iCloud, apagá-la poupa pouco espaço no iPhone.";
+"expired.hint" = "O iOS pergunta mais uma vez antes de apagar. Depois, tudo fica 30 dias em «Apagados recentemente». Se uma fotografia estiver só no iCloud, apagá-la poupa pouco espaço no iPhone. Com as Fotografias em iCloud, apagar vale para todos os teus dispositivos.";
 "pass.progress" = "faltam %1$d de %2$d";
 "series.keepAll" = "Manter todas";
 "balance.helpLine" = "Serão libertados até %@ quando «Apagados recentemente» estiver vazio.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d de %2$d";
 "dups.count" = "%d cópias. O original fica sempre.";
 "dups.count.one" = "1 cópia. O original fica sempre.";
-"dups.hint" = "Toca numa cópia para a manter. Mantém premido para ver em grande.";
+"dups.hint" = "Toca numa cópia para a manter. Mantém premido para ver em grande. Uma cópia apagada perde os seus álbuns e a legenda.";
 "gone.kept.label" = "melhores fotos ficam contigo";
 "gone.kept.label.one" = "melhor foto fica contigo";
 "intro.series.title" = "Série";

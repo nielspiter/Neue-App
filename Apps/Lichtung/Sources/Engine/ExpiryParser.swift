@@ -430,6 +430,18 @@ enum ExpiryParser {
 
     private static let looseYear = compile(#"(?<!\d)\d{1,4}[^\S\n]?[./-][^\S\n]?\d{1,2}[^\S\n]?[./-][^\S\n]?(\d{2})(?!\d)"#)
 
+    /// „12/27“, „12-27“, „12.27“, „09 / ’28“: Monat mit zweistelligem Jahr (Nachprüfung 27.12.2026, N3).
+    private static let shortMonthYear = compile(#"(?<!\d)(?<!\d[.:/,-])(0?[1-9]|1[0-2])[^\S\n]?([./-])[^\S\n]?['‘´`]?(\d{2})(?![\d:]|[^\S\n]?[./,-]\d)"#)
+    /// „Dez 27“, „Dezember ’27“, „déc. 27“; nicht „Nov 27, 2025“ und nicht „Oktober 14:30“.
+    private static let nameShortYear = compile(#"(?<!\p{L})(\p{L}{3,})\.?[^\S\n]*[/-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,]\d|(?:st|nd|rd|th)(?!\p{L})|,?\s+(?:de\s+)?(?:19|20)\d{2}(?!\d))"#)
+    /// „Saison 26/27“
+    private static let shortSeason = compile(#"(?<!\d)(?<!\d[.:/,-])(\d{2})/(\d{2})(?![\d:]|[./,-]\d)"#)
+    /// „Sommer ’27“
+    private static let apostropheYear = compile(#"(?<![\p{L}\d])['‘´`](\d{2})(?![\d'‘´`])"#)
+    /// „09.35 Uhr“, „9.35 am“
+    private static let clockAfter = compile(#"^[^\S\n]*(?:uhr|h|am|pm|uur)(?!\p{L})"#)
+    private static let untilAnywhere = compile(#"(?<!\p{L})(?:bis|until|till|through|thru|exp|jusqu'au|hasta|fino al|até|tot|do)(?!\p{L})"#)
+
     /// Der späteste Tag, der irgendwie im Bild steht, egal wozu. Auch „12/2027“, „bis 2028“ oder „Saison 2026/27“ (dann das Jahresende).
     /// Liegt er in der Zukunft, darf der Screenshot nicht unter „Alte Screenshots“ stehen, auch wenn die App ihn sonst nicht einordnen
     /// kann („Garantie bis 12.03.2028“, „Arzttermin 12.03.2027“).
@@ -451,6 +463,35 @@ enum ExpiryParser {
             add(year: m.range(at: 2).location == NSNotFound ? year : year + 1)
         }
         for m in looseYear.matches(in: low, range: whole) where free(m.range) { add(year: 2000 + (Int(ns.substring(with: m.range(at: 1))) ?? 0)) }
+        // Zweistelliges Jahr: Es zählt das Monatsende, wenn es nach der Aufnahme liegt. Im Zweifel wird nichts vorgeschlagen; „Seite 12/27“
+        // bleibt darum auch stehen.
+        func add(month: Int, year: Int) {
+            guard year <= limit, let start = calendar.date(from: DateComponents(year: year, month: month, day: 1)),
+                  let next = calendar.date(byAdding: .month, value: 1, to: start),
+                  let end = calendar.date(byAdding: .day, value: -1, to: next), end > captured else { return }
+            days.append(end)
+        }
+        func number(_ m: NSTextCheckingResult, _ i: Int) -> Int { Int(ns.substring(with: m.range(at: i))) ?? 0 }
+        let promises = hit(validText, low) || hit(untilAnywhere, low)
+        for m in shortMonthYear.matches(in: low, range: whole) where free(m.range) {
+            if ns.substring(with: m.range(at: 2)) == "." {
+                // Mit Punkt kann es auch eine Uhrzeit, ein Preis oder eine Version sein.
+                let from = max(0, m.range.location - 16), end = m.range.location + m.range.length
+                let before = ns.substring(with: NSRange(location: from, length: m.range.location - from))
+                let after = ns.substring(with: NSRange(location: end, length: min(12, ns.length - end)))
+                if hit(clockAfter, after) || hit(versionBefore, before) { continue }
+                if !promises, hit(amountBefore, before) || hit(amountAfter, after) { continue }
+            }
+            add(month: number(m, 1), year: 2000 + number(m, 3))
+        }
+        // Auch wenn schon ein Tag daraus gelesen wurde: „Dez 27“ kann der 27. Dezember oder der Dezember 2027 sein.
+        for m in nameShortYear.matches(in: low, range: whole) {
+            if let month = months[ns.substring(with: m.range(at: 1))] { add(month: month, year: 2000 + number(m, 2)) }
+        }
+        for m in shortSeason.matches(in: low, range: whole) where free(m.range) && number(m, 2) == number(m, 1) + 1 && number(m, 1) >= 20 {
+            add(year: 2000 + number(m, 2))
+        }
+        for m in apostropheYear.matches(in: low, range: whole) { add(year: 2000 + number(m, 1)) }
         return days.max()
     }
 

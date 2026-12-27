@@ -87,6 +87,7 @@ struct RootView: View {
         case "videos": startPath = [.area(.videos)]
         case "duplicates": startPath = [.area(.duplicates)]
         case "old": startPath = [.area(.oldScreenshots)]
+        case "marked": startPath = [.marked]
         case "series": store.tab = "series"
         case "serie":
             store.tab = "series"

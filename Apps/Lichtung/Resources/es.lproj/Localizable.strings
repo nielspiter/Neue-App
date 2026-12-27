@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Tamaño de los archivos eliminados. Cuánto espacio queda libre de verdad lo mide iOS: FotoSaldo no puede verlo.";
 "expired.selectAll" = "Elegir todo";
 "expired.selectNone" = "Ninguno";
-"expired.hint" = "iOS vuelve a preguntar antes de borrar. Después todo queda 30 días en «Eliminado». Si una foto solo está en iCloud, borrarla ahorra poco espacio en el iPhone.";
+"expired.hint" = "iOS vuelve a preguntar antes de borrar. Después todo queda 30 días en «Eliminado». Si una foto solo está en iCloud, borrarla ahorra poco espacio en el iPhone. Con Fotos en iCloud, se borra en todos tus dispositivos.";
 "pass.progress" = "quedan %1$d de %2$d";
 "series.keepAll" = "Conservar todas";
 "balance.helpLine" = "Se liberarán hasta %@ cuando «Eliminado» esté vacío.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d de %2$d";
 "dups.count" = "%d copias. El original siempre se queda.";
 "dups.count.one" = "1 copia. El original siempre se queda.";
-"dups.hint" = "Toca una copia para conservarla. Mantén pulsado para ver en grande.";
+"dups.hint" = "Toca una copia para conservarla. Mantén pulsado para ver en grande. Una copia borrada pierde sus álbumes y su descripción.";
 "gone.kept.label" = "mejores fotos se quedan";
 "gone.kept.label.one" = "mejor foto se queda";
 "intro.series.title" = "Serie";

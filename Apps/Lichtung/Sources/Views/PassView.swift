@@ -12,6 +12,8 @@ struct PassView: View {
     @State private var showsStack = false
     // Einmal je Bericht und Monat berechnet, nicht bei jeder Bewegung des Fingers.
     @State private var all: [LibItem] = []
+    /// Der Monat, zu dem `all` gehört: Solange er offen ist, bleibt die Reihenfolge stehen.
+    @State private var shownMonth: Date?
     @State private var hints: [String: PassHint] = [:]
     @State private var months: [Date] = []
 
@@ -47,7 +49,7 @@ struct PassView: View {
         if let current = queue.first {
             open(current, left: queue.count, marks: marks, stack: store.trashItems()).mediaViewer($viewing)
         } else {
-            finished(marks, stack: store.trashItems()).mediaViewer($viewing, onKeep: { store.keep($0.id) })
+            finished(marks, stack: store.trashItems()).mediaViewer($viewing, onKeep: { store.rescue($0.id) })
         }
     }
 
@@ -204,7 +206,9 @@ struct PassView: View {
     private func rebuild() {
         guard let report = store.report else { return }
         hints = report.passHints()
-        all = report.passOrder(hints: hints)
+        let fresh = report.passOrder(hints: hints)
+        all = shownMonth == report.passMonth ? LibraryReport.steady(all, fresh: fresh) : fresh
+        shownMonth = report.passMonth
         months = report.months()
         if !months.contains(report.passMonth) { months = ([report.passMonth] + months).sorted(by: >) }
     }

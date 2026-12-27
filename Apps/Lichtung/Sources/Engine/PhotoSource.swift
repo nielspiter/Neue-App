@@ -21,8 +21,14 @@ protocol PhotoSource: AnyObject {
     func look(at id: String) async -> ShotMetrics?
     /// Unähnlichkeit zweier schon angesehener Fotos.
     func distance(_ a: String, _ b: String) -> Float?
+    /// In wie vielen eigenen Alben ein Bild liegt.
+    func albums(of id: String) -> Int
     /// Gemessenes für das nächste Mal merken.
     func finish()
+}
+
+extension PhotoSource {
+    func albums(of id: String) -> Int { 0 }
 }
 
 struct FileDigest: Equatable {
@@ -159,6 +165,11 @@ final class SystemPhotoSource: PhotoSource {
         guard let result = await Self.readAll(asset) else { return nil }
         remember(item.id, stamp) { $0.bytes = result.bytes; $0.sum = result.sum }
         return result
+    }
+
+    func albums(of id: String) -> Int {
+        guard let asset = asset(id) else { return 0 }
+        return PHAssetCollection.fetchAssetCollectionsContaining(asset, with: .album, options: nil).count
     }
 
     private func remember(_ id: String, _ stamp: Double, _ change: (inout FileCache.Entry) -> Void) {
@@ -383,7 +394,7 @@ enum ReportArchive {
     /// Bei jeder Änderung am Aufbau des Berichts oder an den Regeln für Vorschläge erhöhen.
     static let version = 2
     /// Dateien früherer Fassungen
-    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist"]
+    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist", "durchsicht-v2-4.plist"]
 
     static var url: URL? { CacheFile.url("durchsicht-v\(version)-\(ReadingCache.version).plist") }
 

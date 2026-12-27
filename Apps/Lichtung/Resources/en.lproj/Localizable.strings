@@ -156,7 +156,7 @@
 "balance.notMeasured" = "File size of the deleted photos. How much storage actually becomes free is measured by iOS – FotoSaldo can’t see that.";
 "expired.selectAll" = "Select all";
 "expired.selectNone" = "Select none";
-"expired.hint" = "iOS asks once more before deleting. Afterwards everything stays in “Recently Deleted” for 30 days. If a photo is only in iCloud, deleting it saves little space on the iPhone.";
+"expired.hint" = "iOS asks once more before deleting. Afterwards everything stays in “Recently Deleted” for 30 days. If a photo is only in iCloud, deleting it saves little space on the iPhone. With iCloud Photos, deleting applies to all your devices.";
 "pass.progress" = "%1$d of %2$d left";
 "series.keepAll" = "Keep all";
 "balance.helpLine" = "Up to %@ will be freed once “Recently Deleted” is empty.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d of %2$d";
 "dups.count" = "%d copies. The original always stays.";
 "dups.count.one" = "1 copy. The original always stays.";
-"dups.hint" = "Tap to keep a copy after all. Hold to view large.";
+"dups.hint" = "Tap to keep a copy after all. Hold to view large. A deleted copy loses its albums and caption.";
 "gone.kept.label" = "best photos stay with you";
 "gone.kept.label.one" = "best photo stays with you";
 "intro.series.title" = "Series";

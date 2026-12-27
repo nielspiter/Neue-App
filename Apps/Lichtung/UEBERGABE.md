@@ -3,7 +3,15 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
-## Stand 24.12.2026 (vierter Durchgang) – ZUERST LESEN
+## Stand 27.12.2026 (sechster Durchgang, Nachprüfung N1–N3, K1–K7) – ZUERST LESEN
+- **„Doch behalten“** läuft über `LibraryStore.rescue`, nicht über `keep`: Es gilt auch in allen Ständen von `passHistory`.
+- **„Sicher vorbei“ nur bei höchstens einer Strecke** (`SureRule.isOneWay`): nach dem Ziel darf kein Ort mehr folgen. Neue Orte auch in `sameTown` eintragen.
+- **Monat mit zweistelligem Jahr** („12/27“, „Dez 27“) zählt in `ExpiryParser.furthestDay`. `ReadingCache.version` = 5: Screenshots werden einmal neu gelesen.
+- **Abgewählt bleibt abgewählt**: `Choices.spared` (Kopien, sichere Tickets). Neue Felder in `Choices` immer mit nil möglich, sonst gehen alte Entscheidungen verloren.
+- **Kopien**: Die Fassung im Album bleibt (`DuplicateGroup.albumsFirst`), Favoriten gehen vor. Reihenfolge im offenen Durchgang: `LibraryReport.steady`.
+- **Fotos**: `-shotDialog`, `-shotPicked`, `-shotMarked`, `-startTab marked`; `klein` in `screenshots.txt` wechselt auf das kleine iPhone.
+
+## Stand 24.12.2026 (vierter Durchgang)
 - **Vorbei erst nach einem vollen Tag Abstand** (`ExpiryFinding.isOver`): Nachtflug, Konzert nach Mitternacht, andere Zeitzone.
 - **Letzte Prüfung** (`DeletionGuard`) stoppt Favoriten und Behaltenes jetzt in jedem Bereich, auch bei alten Screenshots und Videos.
 - **Serienaufnahmen** (`LibItem.isBurst`) sind in der Fotos-App ein Stapel: nie Kopie, nie schwächeres Bild, im Durchgang steht es dabei.

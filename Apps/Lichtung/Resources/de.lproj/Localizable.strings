@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Dateigröße der gelöschten Bilder. Wie viel Speicher tatsächlich frei wird, misst iOS selbst – FotoSaldo kann das nicht sehen.";
 "expired.selectAll" = "Alle wählen";
 "expired.selectNone" = "Keine wählen";
-"expired.hint" = "iOS fragt vor dem Löschen noch einmal. Danach liegt alles 30 Tage in „Zuletzt gelöscht“. Liegt ein Bild nur in iCloud, spart es auf dem iPhone kaum Platz.";
+"expired.hint" = "iOS fragt vor dem Löschen noch einmal. Danach liegt alles 30 Tage in „Zuletzt gelöscht“. Liegt ein Bild nur in iCloud, spart es auf dem iPhone kaum Platz. Löschen wirkt mit iCloud-Fotos auf allen deinen Geräten.";
 "pass.progress" = "noch %1$d von %2$d";
 "series.keepAll" = "Alle behalten";
 "balance.helpLine" = "Bis zu %@ werden frei, sobald „Zuletzt gelöscht“ leer ist.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d von %2$d";
 "dups.count" = "%d Kopien. Das Original bleibt immer.";
 "dups.count.one" = "1 Kopie. Das Original bleibt immer.";
-"dups.hint" = "Antippen: Kopie doch behalten. Gedrückt halten zeigt groß.";
+"dups.hint" = "Antippen: Kopie doch behalten. Gedrückt halten zeigt groß. Alben und Beschriftung einer gelöschten Kopie gehen mit ihr verloren.";
 "gone.kept.label" = "beste Bilder bleiben dir";
 "gone.kept.label.one" = "bestes Bild bleibt dir";
 "intro.series.title" = "Serie";

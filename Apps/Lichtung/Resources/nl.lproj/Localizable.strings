@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Bestandsgrootte van de verwijderde foto’s. Hoeveel opslag echt vrijkomt, meet iOS zelf – FotoSaldo kan dat niet zien.";
 "expired.selectAll" = "Alles kiezen";
 "expired.selectNone" = "Niets kiezen";
-"expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op.";
+"expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op. Met iCloud-foto’s geldt verwijderen op al je apparaten.";
 "pass.progress" = "nog %1$d van %2$d";
 "series.keepAll" = "Alles houden";
 "balance.helpLine" = "Tot %@ komt vrij zodra ‘Recent verwijderd’ leeg is.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d van %2$d";
 "dups.count" = "%d kopieën. Het origineel blijft altijd.";
 "dups.count.one" = "1 kopie. Het origineel blijft altijd.";
-"dups.hint" = "Tik op een kopie om die toch te houden. Houd vast voor groot.";
+"dups.hint" = "Tik op een kopie om die toch te houden. Houd vast voor groot. Een verwijderde kopie verliest haar albums en bijschrift.";
 "gone.kept.label" = "beste foto’s blijven bij je";
 "gone.kept.label.one" = "beste foto blijft bij je";
 "intro.series.title" = "Serie";

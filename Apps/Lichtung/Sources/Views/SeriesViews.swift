@@ -196,6 +196,8 @@ struct SeriesDetailView: View {
             }
         }
         .onAppear {
+            if ScreenshotSupport.opens("why") { showsWhy = true }
+            if ScreenshotSupport.opens("viewer") { viewing = series.map { $0.members[$0.keepIndex].item } }
             guard order.isEmpty, let all = store.report?.series.map(\.id) else { return }
             let start = all.firstIndex(of: seriesID) ?? 0
             order = Array(all[start...]) + Array(all[..<start])
@@ -394,7 +396,8 @@ struct MarkedView: View {
                 AfterNote()
             }
         }
-        .mediaViewer($viewing, onKeep: { store.keep($0.id) })
+        .mediaViewer($viewing, onKeep: { store.rescue($0.id) })
+        .onAppear { if ScreenshotSupport.opens("marked") { viewing = items.first } }
         .onChange(of: items.isEmpty) { _, isEmpty in
             guard isEmpty else { return }
             if let onBack { onBack() } else { dismiss() }

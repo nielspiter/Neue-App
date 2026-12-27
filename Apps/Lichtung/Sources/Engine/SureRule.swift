@@ -110,6 +110,58 @@ enum SureRule {
     /// Was nach dem Streichen übrig bleiben darf: nur Leerraum und Satzzeichen ohne Aussage.
     private static let leftover = compile(#"[\p{L}\p{N}%€$£¥+?*…§&]"#)
 
+    // MARK: Strecke
+
+    /// Namen und Kürzel desselben Ortes. Was hier fehlt, gilt als eigener Ort: Dann heißt es eher „zum Prüfen“.
+    private static let sameTown = [
+        "wien vienna vienne viena wiedeń vie", "graz grz", "salzburg szg", "innsbruck inn", "linz lnz", "klagenfurt klu", "berlin berlino berlín berlim berlijn ber",
+        "hamburg ham", "münchen munich muc|monaco di baviera", "frankfurt fra", "köln cologne cgn", "düsseldorf dus", "stuttgart str", "hannover haj", "leipzig lej",
+        "dresden drs", "nürnberg nue", "zürich zurich zrh", "genf genève geneva gva", "basel bsl", "paris parigi parijs paryż cdg ory", "lyon lys", "marseille mrs",
+        "toulouse tls", "bordeaux bod", "nantes nte", "lille lil", "strasbourg sxb", "london londres londra londen londyn lhr lgw stn ltn", "manchester man",
+        "edinburgh edi", "glasgow gla", "dublin dub", "madrid madryt mad", "barcelona bcn", "sevilla svq", "valencia vlc", "málaga agp", "bilbao bio", "palma pmi",
+        "lissabon lisbon lisboa lisbona lizbona lis", "porto opo", "faro fao", "rom rome roma rzym fco cia", "mailand milan milano mxp lin bgy",
+        "venedig venezia vce", "neapel napoli nap", "florenz firenze flr", "bologna blq", "torino trn", "amsterdam ams", "rotterdam rtm", "eindhoven ein",
+        "brüssel brussels bruxelles brussel bru crl", "warschau warsaw warszawa waw", "krakau kraków krk", "gdańsk gdn", "wrocław wro", "poznań poz",
+        "prag prague praha praga prg", "budapest bud", "kopenhagen copenhagen cph", "stockholm arn", "oslo osl", "helsinki hel", "athen athens ath",
+        "istanbul ist saw", "zagreb zag", "new york|jfk|ewr",
+    ]
+    private static let town: [String: Int] = {
+        var result: [String: Int] = [:]
+        for (number, names) in sameTown.enumerated() {
+            for part in names.split(separator: "|") {
+                // Namen aus mehreren Wörtern stehen für sich, der Rest ist durch Leerzeichen getrennt.
+                let whole = String(part)
+                let list = places.contains(whole) ? [whole] : whole.split(separator: " ").map(String.init)
+                for name in list { result[name] = number }
+            }
+        }
+        return result
+    }()
+    private static let placeName = compile(words(places))
+    private static let airportCode = compile(#"(?<![\p{L}\p{N}])"# + codes(airports) + #"(?![\p{L}\p{N}])"#, anyCase: false)
+    /// „MUSTER/ANNA “ vor „MRS“: Das ist die Anrede und nicht Marseille. „LYS/CDG MRS“ sind dagegen drei Orte.
+    private static let nameBefore = compile(#"(?<!\p{L})(?!"# + codes(airports) + "/" + codes(airports) + #"(?!\p{L}))\p{Lu}{2,}/\p{Lu}{2,}[^\S\n]$"#, anyCase: false)
+    /// Zeichen für Hin und Zurück.
+    private static let bothWays = compile(#"[↔⇄⇆⇌⇋⇔⟷⮂⮀]|<\s*[-–—=]*\s*>"#)
+
+    /// Höchstens eine Strecke: Start und Ziel, danach kein Ort mehr. „Wien nach Graz … Graz nach Wien“ und „VIE BER … BER JFK“ sind zwei
+    /// Strecken, und die zweite kann noch offen sein (Nachprüfung 27.12.2026, N2). Auch dieselbe Strecke ein zweites Mal ist unklar.
+    static func isOneWay(_ text: String) -> Bool {
+        let ns = text as NSString
+        let whole = NSRange(location: 0, length: ns.length)
+        guard bothWays.firstMatch(in: text, range: whole) == nil else { return false }
+        let found = (placeName.matches(in: text, range: whole) + airportCode.matches(in: text, range: whole)).map(\.range)
+        var stops: [String] = []
+        for range in found.sorted(by: { $0.location < $1.location }) {
+            let name = ns.substring(with: range).lowercased()
+            if name == "mrs", nameBefore.firstMatch(in: text, range: NSRange(location: 0, length: range.location)) != nil { continue }
+            let stop = town[name].map { "\($0)" } ?? name
+            // „Wien (VIE)“ ist ein Halt, nicht zwei.
+            if stops.last != stop { stops.append(stop) }
+        }
+        return stops.count <= 2
+    }
+
     // MARK: Entscheidung
 
     static func isSure(kind: ScreenshotKind, text original: String, reading: ExpiryParser.Reading, captured: Date, calendar: Calendar) -> Bool {
@@ -129,6 +181,8 @@ enum SureRule {
             let end = found.range.location + found.range.length
             if has(openEnd, in: ns.substring(from: end)) { return false }
         }
+
+        guard isOneWay(text) else { return false }
 
         if has(boarding, in: text) {
             // Bordkarten gibt es erst kurz vor dem Flug, und nur eine Flugnummer: kein Weiterflug an einem anderen Tag.

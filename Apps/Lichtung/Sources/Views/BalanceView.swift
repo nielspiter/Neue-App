@@ -42,6 +42,7 @@ struct BalanceView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .onAppear { withAnimation(.easeIn(duration: 1.1).delay(0.35)) { fall = 1 } }
+        .onAppear { if ScreenshotSupport.opens("help") { showsHelp = true } }
         .saldoDialog($showsHelp, title: T("balance.undoTitle"), message: helpText)
     }
 

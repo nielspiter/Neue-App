@@ -98,6 +98,10 @@ final class GegenbeispieleTests: XCTestCase {
         "Ticket\nVorstellung 18.10.2026\nPlatz 7\n+ 1", "Ticket\nVorstellung 18.10.2026\nPlatz 7\n25 €", "Ticket\nVorstellung 18.10.2026\nPlatz 7\n72 h",
         "Ticket\nVorstellung 18.10.2026\nPlatz 7\n50 %", "Ticket\nPlatz 7\n18.10.2026", "Ticket\nVorstellung 18.10.2026 …\nPlatz 7",
         "Ticket\nVorstellung 18.–20.10.2026\nPlatz 7", "Ticket\nVorstellung 18.10.2026\nPlatz 7\n10x",
+        // Hin und zurück oder Weiterflug ohne ein Wort davon (Nachprüfung 27.12.2026, N2)
+        "Zugticket\nWien nach Graz\nAbfahrt 18.10.2026 08:12\nPlatz 61\nGraz nach Wien", "Billet de train\nParis à Lyon\nDépart 18 octobre 2026 14h20\nPlace 61\nLyon à Paris",
+        "Treinticket\nAmsterdam naar Parijs\nVertrek 18 oktober 2026 09:15\nStoel 61\nParijs naar Amsterdam", "Bordkarte\nFlug OS 231\nVIE BER\n18.10.2026\nBER VIE",
+        "Bordkarte\nFlug OS 231\nVIE BER\n18.10.2026\nBER JFK", "Bordkarte\nFlug OS 231\nWien ↔ Berlin\n18.10.2026",
     ]
 
     private func sure(_ text: String) -> Bool { ExpiryParser.evaluate(text: text, captured: day(2026, 10, 1), calendar: cal)?.isSure == true }
@@ -142,7 +146,10 @@ final class GegenbeispieleTests: XCTestCase {
         let old = Calendar.current.date(from: DateComponents(year: 2025, month: 6, day: 1))!
         let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22))!
         let texts = ["Garantie bis 12.03.2028", "Arzttermin 12.03.2027", "Vertrag Laufzeit bis 31.12.2027", "Reisepass\n04/2031", "gültig bis Ende 2028",
-                     "Saison 2026/27", "Warranty until March 12, 2028", "TÜV 12-03-28", "Konzert\nTour 2027"]
+                     "Saison 2026/27", "Warranty until March 12, 2028", "TÜV 12-03-28", "Konzert\nTour 2027",
+                     // Monat mit zweistelligem Jahr (Nachprüfung 27.12.2026, N3)
+                     "gültig bis 12/27", "VALID THRU 12/27", "EXP 09/28", "EXP:09/28", "bis 12.27", "bis 12-27", "valable jusqu’au 12/27", "läuft ab 04.31", "gültig bis Dez 27",
+                     "gültig bis Dezember ’27", "valid thru Mar 28", "Gutschein 25 €\n12/27", "Gutschein\nWert 25 € gültig bis 12.27", "Saison 26/27", "Sommer ’27"]
         for text in texts {
             var r = LibraryReport()
             let item = LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
@@ -153,7 +160,8 @@ final class GegenbeispieleTests: XCTestCase {
             XCTAssertTrue(r.expired.isEmpty, text)
         }
         // Gegenprobe: ohne Datum oder mit einem vergangenen bleibt es ein alter Screenshot.
-        for text in ["Rezept Linsensuppe", "Arzttermin 12.03.2026", "Highscore 98 Punkte"] {
+        for text in ["Rezept Linsensuppe", "Arzttermin 12.03.2026", "Highscore 98 Punkte", "Pizza 9.50 €", "Summe 12.80", "Treffen 9.35 Uhr", "iOS 17.40", "Bus 10:45",
+                     "Nov 27, 2025", "gültig bis 09/25"] {
             var r = LibraryReport()
             r.items = [LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)]
             r.readings = ["s": ScreenshotReading(finding: ExpiryParser.evaluate(text: text, captured: old), latest: ExpiryParser.furthestDay(in: text, captured: old))]

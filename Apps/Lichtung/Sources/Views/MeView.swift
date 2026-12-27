@@ -203,7 +203,11 @@ private struct AboutPage: View {
             DialogChoice(title: T("action.cancel"), kind: .soft)
         ])
         #if DEBUG
-        .onAppear { if UserDefaults.standard.bool(forKey: "shotDeleteAsk") { asksDelete = true } }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "shotDeleteAsk") { asksDelete = true }
+            if ScreenshotSupport.opens("kept") { asksKept = true }
+            if ScreenshotSupport.opens("restore") { note = RestoreNote(.notFound) }
+        }
         #endif
     }
 
@@ -371,10 +375,14 @@ struct LimitSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(LStyle.bg)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .fullScreenCover(isPresented: $showPaywall) {
+        // Nach dem Kauf erst die Bezahlseite ganz schließen, dann dieses Blatt.
+        .fullScreenCover(isPresented: $showPaywall, onDismiss: { store.limitLifted(hasAccess: core.purchases.hasAccess) }) {
             SaldoPaywall { showPaywall = false }
                 .environment(store)
                 .environment(core)
+        }
+        .onChange(of: core.purchases.hasAccess) { _, hasAccess in
+            if !showPaywall { store.limitLifted(hasAccess: hasAccess) }
         }
         .task { await core.purchases.loadProducts() }
     }

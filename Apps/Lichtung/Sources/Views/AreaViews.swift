@@ -35,6 +35,7 @@ struct VideosView: View {
             }
         }
         .mediaViewer($viewing)
+        .onAppear { if ScreenshotSupport.picks { selected = Set(videos.prefix(2).map(\.id)) } }
     }
 
     private func foot(_ chosen: [LibItem]) -> some View {
@@ -147,8 +148,8 @@ struct DuplicatesView: View {
     @Environment(CoreServices.self) private var core
     @State private var busy = false
     @State private var viewing: LibItem?
-    /// Kopien, die doch bleiben sollen.
-    @State private var spared: Set<String> = []
+    /// Kopien, die doch bleiben sollen. Im Speicher der App, damit sie beim nächsten Öffnen nicht wieder vorgewählt sind.
+    private var spared: Set<String> { store.choices.spared ?? [] }
 
     var body: some View {
         let groups = store.report?.duplicates ?? []
@@ -223,7 +224,7 @@ struct DuplicatesView: View {
     }
 
     private func toggle(_ item: LibItem) {
-        if spared.contains(item.id) { spared.remove(item.id) } else { spared.insert(item.id) }
+        store.spare(item.id, !spared.contains(item.id))
     }
 
     private func foot(_ away: [LibItem]) -> some View {
@@ -274,6 +275,7 @@ struct OldScreenshotsView: View {
             }
         }
         .mediaViewer($viewing)
+        .onAppear { if ScreenshotSupport.picks { selected = Set(shots.prefix(2).map(\.id)) } }
     }
 
     private func foot(_ chosen: [LibItem]) -> some View {

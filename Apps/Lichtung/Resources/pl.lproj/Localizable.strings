@@ -156,7 +156,7 @@
 "balance.notMeasured" = "Rozmiar usuniętych plików. Ile miejsca naprawdę się zwolni, mierzy iOS – FotoSaldo tego nie widzi.";
 "expired.selectAll" = "Zaznacz wszystko";
 "expired.selectNone" = "Odznacz wszystko";
-"expired.hint" = "iOS zapyta jeszcze raz przed usunięciem. Potem wszystko leży 30 dni w „Ostatnio usunięte”. Jeśli zdjęcie jest tylko w iCloud, usunięcie zwolni na iPhonie niewiele miejsca.";
+"expired.hint" = "iOS zapyta jeszcze raz przed usunięciem. Potem wszystko leży 30 dni w „Ostatnio usunięte”. Jeśli zdjęcie jest tylko w iCloud, usunięcie zwolni na iPhonie niewiele miejsca. Przy Zdjęciach iCloud usunięcie działa na wszystkich twoich urządzeniach.";
 "pass.progress" = "zostało %1$d z %2$d";
 "series.keepAll" = "Zachowaj wszystkie";
 "balance.helpLine" = "Do %@ zwolni się, gdy „Ostatnio usunięte” będzie puste.";
@@ -263,7 +263,7 @@
 "count.of" = "%1$d z %2$d";
 "dups.count" = "Kopie: %d. Oryginał zawsze zostaje.";
 "dups.count.one" = "Kopie: 1. Oryginał zawsze zostaje.";
-"dups.hint" = "Stuknij kopię, aby ją zostawić. Przytrzymaj, aby powiększyć.";
+"dups.hint" = "Stuknij kopię, aby ją zostawić. Przytrzymaj, aby powiększyć. Usunięta kopia traci albumy i podpis.";
 "gone.kept.label" = "zachowane najlepsze zdjęcia";
 "gone.kept.label.one" = "zachowane najlepsze zdjęcia";
 "intro.series.title" = "Seria";

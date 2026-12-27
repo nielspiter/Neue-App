@@ -113,6 +113,7 @@ final class LibraryStore {
             base?.expired.removeAll(where: \.isSure)
             rederive()
         case "failed": deleteFailed = true
+        case "changed": libraryChanged = true
         default: break
         }
         guard let r = base else { return }
@@ -130,6 +131,11 @@ final class LibraryStore {
                 passHistory = [earlier]
             }
         }
+        // Weg-Stapel: aus den ersten drei Serien ist schon vorgemerkt, was gehen kann.
+        if ScreenshotSupport.startTab == "marked" || shot.bool(forKey: "shotMarked") {
+            choices.trash = (shown?.series ?? []).prefix(3).flatMap { s in s.deletable().map { Choices.Mark(id: $0.id) } }
+        }
+        if ScreenshotSupport.opens("kept") { choices.kept = Set(r.items.prefix(12).map(\.id)) }
         rederive()
         if shot.bool(forKey: "shotBalance") { deleteForPhoto(r) }
         if shot.bool(forKey: "shotLimit") {
@@ -221,6 +227,16 @@ final class LibraryStore {
         for id in away { measure(id) }
     }
 
+    /// „Doch behalten“ auf dem Weg-Stapel. Anders als `keep` gilt es auch in allen gemerkten früheren Ständen: Der Pfeil „Zurücknehmen“ stellt
+    /// einen ganzen Stand her und würde ein ausdrücklich gerettetes Bild sonst still wieder vormerken (Nachprüfung 27.12.2026, N1).
+    func rescue(_ id: String) {
+        for i in passHistory.indices { passHistory[i].keep([id]) }
+        keep(id)
+    }
+
+    /// Eine vorgewählte Kopie oder ein vorgewähltes Ticket abwählen (`true`) oder wieder wählen. Gilt auch nach dem Verlassen der Seite (K1).
+    func spare(_ id: String, _ stays: Bool) { decide { $0.spare(id, stays) } }
+
     /// Letzte Entscheidung im Durchgang oder in den Serien zurücknehmen.
     func undoPass() {
         guard let earlier = passHistory.popLast() else { return }
@@ -231,6 +247,8 @@ final class LibraryStore {
     func restore(_ earlier: Choices) {
         var next = earlier
         if let known = base?.knownIDs { next.unmark(next.trashIDs.subtracting(known)) }
+        // Abgewähltes gehört nicht zum Durchgang und bleibt abgewählt.
+        next.spared = choices.spared
         decide { $0 = next }
     }
 
@@ -610,11 +628,19 @@ final class LibraryStore {
         return await delete(Array(pending.items.prefix(freeLeft)), area: pending.area, premium: false, allowWipe: pending.allowWipe)
     }
 
+    /// Das Abo gilt jetzt: Das Grenz-Blatt schließt sich und bietet keinen Teil und keinen Kauf mehr an. Gelöscht wird dabei nichts. Die
+    /// gemerkte Auswahl steht unverändert auf der Seite darunter, mit dem Löschknopf für alle (Nachprüfung 27.12.2026, K3).
+    func limitLifted(hasAccess: Bool) {
+        guard hasAccess, limitReached else { return }
+        limitReached = false
+        pending = nil
+    }
+
     /// Antwort auf „Von einem Motiv bliebe kein Bild“: je ein Bild behalten oder wirklich alle löschen.
     func resolveWipe(_ warning: WipeWarning, keepOne: Bool) async -> Bool {
         wipe = nil
         guard keepOne else { return await delete(warning.items, area: nil, premium: warning.premium, allowWipe: true) }
-        decide { $0.keep(warning.keep) }
+        for id in warning.keep { rescue(id) }
         return await delete(warning.items.filter { !warning.keep.contains($0.id) }, area: nil, premium: warning.premium)
     }
 
@@ -670,8 +696,13 @@ final class LibraryStore {
     static let reminderKey = "lichtung.monthlyReminder"
     static let reminderID = "lichtung.monthly"
 
-    nonisolated static func removeReminder() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lichtung.monthly"])
+    nonisolated static func removeReminder() { clearReminder(in: UNUserNotificationCenter.current()) }
+
+    /// Die geplante Erinnerung und die schon angezeigte: Nach „Alle Daten löschen“ bleibt keine Mitteilung stehen (K5).
+    nonisolated static func clearReminder(in center: ReminderCenter) {
+        let ids = ["lichtung.monthly"]
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+        center.removeDeliveredNotifications(withIdentifiers: ids)
     }
 
     /// Ist die Erinnerung wirklich geplant und darf sie erscheinen? Nur dann zeigt „Ich“ sie als eingeschaltet.
@@ -731,6 +762,14 @@ final class LibraryStore {
         install(nil)
     }
 }
+
+/// Die zwei Aufrufe der Mitteilungszentrale zum Aufräumen, damit die Tests sie nachstellen können.
+protocol ReminderCenter {
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+    func removeDeliveredNotifications(withIdentifiers identifiers: [String])
+}
+
+extension UNUserNotificationCenter: ReminderCenter {}
 
 /// Löschwunsch, der größer war als die Gratis-Grenze.
 struct PendingDeletion: Equatable {

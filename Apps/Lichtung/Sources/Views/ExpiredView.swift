@@ -59,7 +59,7 @@ struct ExpiredView: View {
         let shots = store.report?.expired ?? []
         guard !didPreselect, !shots.isEmpty else { return }
         didPreselect = true
-        selected = Set(shots.filter(\.isSure).map(\.id))
+        selected = Set(shots.filter { $0.isSure && !store.choices.isSpared($0.id) }.map(\.id))
     }
 
     @ViewBuilder private func grid(_ shots: [ExpiredShot]) -> some View {
@@ -112,7 +112,13 @@ struct ExpiredView: View {
     private func choice(_ shot: ExpiredShot) -> some ViewModifier {
         let on = selected.contains(shot.id)
         return ShotChoice(on: on, label: [shot.displayTitle, shot.shortReason, Fmt.size(shot.item)].joined(separator: ", "),
-                          tap: { if on { selected.remove(shot.id) } else { selected.insert(shot.id) } }, hold: { viewing = shot.item })
+                          tap: { toggle(shot, on) }, hold: { viewing = shot.item })
+    }
+
+    /// Ein abgewähltes sicheres Ticket bleibt abgewählt, auch wenn man die Seite verlässt.
+    private func toggle(_ shot: ExpiredShot, _ on: Bool) {
+        if on { selected.remove(shot.id) } else { selected.insert(shot.id) }
+        if shot.isSure { store.spare(shot.id, on) }
     }
 }
 

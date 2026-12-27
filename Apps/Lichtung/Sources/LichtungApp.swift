@@ -56,4 +56,8 @@ final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
 /// Startargumente für Bildschirmfotos in der CI (`-startTab expired|serie|pass|videos|me`).
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-shotDialog <Name>`: eine Meldung oder ein Bild gleich geöffnet zeigen. Nur mit Beispieldaten.
+    static func opens(_ name: String) -> Bool { DemoLibrary.isOn && UserDefaults.standard.string(forKey: "shotDialog") == name }
+    /// `-shotPicked YES`: zwei Einträge sind schon gewählt (Listen ohne Vorauswahl). Nur mit Beispieldaten.
+    static var picks: Bool { DemoLibrary.isOn && UserDefaults.standard.bool(forKey: "shotPicked") }
 }
