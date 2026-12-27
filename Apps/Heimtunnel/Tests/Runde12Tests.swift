@@ -67,6 +67,31 @@ final class Runde12Tests: XCTestCase {
         XCTAssertNil(RollWaechter.ziel(inhalt: 440, sichtbar: 400, stelle: 48, anfang: 0))
     }
 
+    /// Gegenprobe: Ohne Wächter bleibt eine Seite, die ganz hinpasst, weggerollt stehen. Erst mit ihm kehrt sie zurück.
+    func testOhneWaechterBliebeSieWeggerollt() throws {
+        let rolle = UIScrollView(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+        rolle.contentInsetAdjustmentBehavior = .never
+        let huelle = zeigen(Color.clear, breite: 375, hoehe: 480)
+        defer { huelle.isHidden = true }
+        try XCTUnwrap(huelle.rootViewController?.view).addSubview(rolle)
+        rolle.contentSize = CGSize(width: 300, height: 200)
+        rolle.setContentOffset(CGPoint(x: 0, y: 70), animated: false)
+        warten(0.3)
+        XCTAssertEqual(rolle.contentOffset.y, 70, accuracy: 0.6)
+        rolle.addSubview(RollWaechter.Fuehler(frame: CGRect(x: 0, y: 0, width: 300, height: 200)))
+        rolle.setContentOffset(CGPoint(x: 0, y: 71), animated: false)
+        warten(0.3)
+        XCTAssertEqual(rolle.contentOffset.y, 0, accuracy: 0.6)
+        // Dasselbe in SwiftUI. Was es ohne Wächter tut, ist Sache von iOS: nur aufschreiben, im Protokoll nachzulesen.
+        let blank = ScrollView { Color.gray.frame(height: 132) }.safeAreaInset(edge: .bottom) { Button("Weiter") {}.frame(height: 52) }
+        let fenster = zeigen(blank, breite: 375, hoehe: 480)
+        defer { fenster.isHidden = true }
+        let frei = try XCTUnwrap(alle(UIScrollView.self, in: fenster).first), anfang = -frei.adjustedContentInset.top
+        frei.setContentOffset(CGPoint(x: 0, y: anfang + 70), animated: false)
+        warten(0.3)
+        print("GEGENPROBE ohne Wächter: weggerollt um", frei.contentOffset.y - anfang)
+    }
+
     // MARK: L2
 
     private final class FalschesVPN: VPNKonfiguration {

@@ -497,8 +497,10 @@
 "setup.done.on" = "La tua casa è connessa.";
 "setup.done.ready" = "La tua casa è configurata.";
 "setup.done.trying" = "Homevia si sta connettendo per la prima volta …";
-"setup.done.notyet" = "La prima connessione non è ancora riuscita. In «In giro» vedi che cosa succede.";
+"setup.done.notyet" = "La prima connessione non è ancora riuscita. Con il tuo Wi-Fi di casa alcuni router non la permettono. Riprova con i dati mobili.";
 "setup.remind" = "Ricordamelo a casa";
 "setup.remind.on" = "Promemoria: %@";
 "setup.remind.off" = "Elimina promemoria";
 "setup.remind.notif" = "Sei a casa? Homevia si configura in circa 3 minuti.";
+"setup.ios.then" = "Poi Homevia si connette subito una volta alla tua casa.";
+"setup.done.end" = "Puoi disconnettere il tunnel in qualsiasi momento in «In giro».";

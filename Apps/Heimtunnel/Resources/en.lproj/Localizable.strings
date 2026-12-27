@@ -497,8 +497,10 @@
 "setup.done.on" = "Your home is connected.";
 "setup.done.ready" = "Your home is set up.";
 "setup.done.trying" = "Homevia is connecting for the first time …";
-"setup.done.notyet" = "The first connection didn’t go through yet. “On the go” shows what’s happening.";
+"setup.done.notyet" = "The first connection didn’t go through yet. On your own Wi-Fi, some routers don’t allow it. Try again on mobile data.";
 "setup.remind" = "Remind me at home";
 "setup.remind.on" = "Reminder: %@";
 "setup.remind.off" = "Delete reminder";
 "setup.remind.notif" = "Are you at home? Setting up Homevia takes about 3 minutes.";
+"setup.ios.then" = "Homevia then connects to your home once right away.";
+"setup.done.end" = "You can disconnect the tunnel at any time under “On the go”.";
