@@ -208,3 +208,85 @@ Schon vor dem Umbau so, weiter klein: Einträge lassen sich bis Mitternacht in d
 ## 7. Nicht prüfbar
 
 Bau und Tests des heutigen Stands (Lauf offen), N1 am Gerät, Apple Wetter mit echtem Zugang, Kauf und Wiederherstellen, Erinnerung ans Testende, Verhalten ohne Netz, Fotos des heutigen Stands (nicht angesehen).
+
+# 27.12., Funktion nach N1–N13
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten.
+
+| Was | Beleg |
+|---|---|
+| Geprüfter Stand | `2fc114ca0` (`claude/jagdkarte-leitbild`), verglichen mit `4edc61eba` (38 Dateien, zwei Commits) |
+| Prüflauf | CI 52148304331 auf `94074192c` (`claude/pruef-jagdkarte1`), grün. Protokoll selbst gelesen: „Executed 131 tests, with 0 failures“ |
+| Gleicher Stand? | Ja. `Apps/JagdKarte` hat in beiden Commits dieselbe Kennung (`9f4e9a2bf`), `Packages` ebenso (`2df5b042c`). Anders sind nur zwei Ablaufdateien und `scripts/aktive_apps.txt` |
+| Tests | 122 → 131. Im Quelltext stehen 131, also liefen alle. Das Protokoll zeigt nur die letzten 120 Zeilen, einzeln lesbar sind darum nur 52 Tests |
+| Abgeschwächt oder entfernt? | Nein. Zwei Zeilen geändert, beide strenger: kein Eintrag später am selben Tag; alle Absätze von „So rechnet die App“ statt einer festen Liste |
+| Kern-Tests | in diesem Lauf übersprungen; der Kern ist seit `4edc61eba` unverändert |
+| Eigene Rechnung | `SeatOutlook`, `SittingLog`, `Astro`, `WindDir`/`WindFit` und `WindStore` (ohne den Abruf bei Apple) unter Linux übersetzt und mit eigenen Fällen gerechnet |
+
+Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/Sources/Views/`.
+
+**Urteil: noch nicht bestanden, nur wegen M1 (mittel).** N1 bis N13 sind im Code behoben, N1 muss noch am Gerät bestätigt werden. Kein schwerer Fehler, keine verlorene Funktion. M1 gab es schon in `4edc61eba`, es fehlte in der letzten Nachprüfung.
+
+## 1. N1 bis N13
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Löschen einer Einrichtung | bestanden im Code, Gerät offen | Erst schließt das Sitzblatt, dann das Formular, nach 0,5 Sekunden wird gelöscht (Forms:1021-1026, PlacePicker:36-39). Beide Stellen, die das Formular öffnen, geben `MapFocus` mit (MapScreen:188, RootView:327). `testDeletingFacilityClosesItsSeatFirst` |
+| N2 Reviergröße | bestanden | Zeile unter dem Reviernamen (Models:27-34, ProfileScreen `ground`), Meldung nach dem Neuzeichnen (MapScreen:233-237, 1055). `testGroundNamesItsSize` |
+| N3 Datenschutz-Datei | bestanden | CA92.1 und C617.1 stehen in `Resources/PrivacyInfo.xcprivacy`; der Test liest sie aus der gebauten App. `testPrivacyFileNamesBothReasons` |
+| N4 Länge der Geruchsfahne | bestanden | Absatz `about.scent` in 8 Sprachen, an erster Stelle (ProfileScreen `topics`), auch auf der Hilfeseite. „Knapp“ stimmt mit der Rechnung überein (Game `WindFit.rate`). `testScentLengthIsExplained` |
+| N5 Datenschutzseite | bestanden | Stand 27.12., Ansitze, Menüweg und iCloud-Sicherung in Deutsch und Englisch. Name und Anschrift fehlen weiter (Inhaber) |
+| N6 Ladentext | bestanden | Orange, Ringe auf Wunsch, jüngster Eintrag, Apple Wetter und „Ansitz beginnen“ in allen 8 Sprachen; „Später“ ohne Wind-Vorhersage (`STORE.md`) |
+| N7 Satz ohne Erfolge | bestanden | `me.wins.empty` nennt die Zahl der Tage am Kranz, 8 Sprachen |
+| N8 Kirrung und Co. sichtbar | bestanden | `OthersLayer.reveal` beim Anlegen, Umwandeln und Einlesen (Models:159-166, Forms:1138, 1150, Backup:121); aus der Nähe auch bei ausgeschalteten Sitzen (MapScreen:111-115). `testOtherFacilitiesBecomeVisible` |
+| N9 anderer Tag | bestanden | Der Tag geht mit (SitView `plan`, MapFocus `open`), die Zeile nennt Tag und Stunde, der Handwert von heute erscheint nie, kein „Ansitz beginnen“ an einem anderen Tag, der bessere Sitz behält den Tag. `testSeatShowsTheChosenDay` |
+| N10 Jagdart in der Strecke | bestanden | LogView `detail`. `testLogRowNamesTheHunt` |
+| N11 laufender Ansitz in der Sicherung | bestanden, Rest M3 | SittingLog `all`, `merge`; zweimal einlesen ergibt keinen doppelten. `testBackupKeepsTheRunningSitting` |
+| N12 Sitz außerhalb der Grenze | bestanden | ProfileScreen `seats(of:)` mit `belongs(to:)`. `testSeatOutsideTheBoundaryCounts` |
+| N13 toter Text | bestanden | `wind.now` ist weg. 471 Texte je Sprache, gleiche Schlüssel und Platzhalter; `scripts/check_strings.py`: „Übersetzungen OK“ |
+
+Dazu behoben: Einträge in der Zukunft (Forms `entryDates`) und Löschen durch Wischen ohne Rückfrage (LogView `asksDelete`).
+
+## 2. Neue Mängel
+
+### M1, mittel: Alter Wind steht auf der Sitzseite als „Wind jetzt“, auch gegen die eigene Vorhersage
+- **Ablauf A, ohne Netz:** Apple Wetter an, um 14:05 geladen: jetzt SW, ab 16 Uhr NO. Danach kein Netz. Um 16:50 rechnet die App weiter mit SW als „jetzt“, obwohl ihre geladene Vorhersage für diese Stunde NO sagt. Ein Sitz für SW „passt“ und kann als beste Wahl dastehen, die Fahne zeigt in die falsche Richtung. Das dauert bis zu 3 Stunden nach dem letzten Laden. Nachgerechnet: `16:50 jetzt sw, 17:00 ne`.
+- **Ablauf B, von Hand:** Wind um 6:00 gewählt. Um 18:00 steht auf der Sitzseite „Wind SW“ und am Kranz „Wind jetzt“, ohne Uhrzeit. Beim laufenden Ansitz ebenso.
+- **Ursache:** `WindTimeline.make` nimmt immer den letzten Istwert als „jetzt“ (SeatOutlook, Zeile `let first = …`), die Stundenwerte zählen erst ab der nächsten vollen Stunde. Die Sitzseite fragt das Alter nirgends ab (SeatScreen `ringNotes`, `notes`, `windLine`). Nur die Karte nennt die Uhrzeit (MapScreen:746-754, 590), der Reiter „Ansitz“ im Fuß (SitView:437-441).
+- **Folge:** Gerade beim Ansitz ohne Netz liest man einen Stunden alten Wind als jetzigen. Ein neuer Abschuss übernimmt ihn auch als Wind des Eintrags (Forms `entryWind`), das verfälscht „Wind bei deinen Erfolgen“.
+- **Lösung:** (1) Ist der Apple-Istwert älter als eine Stunde (`isOld`) und gibt es einen Stundenwert für die laufende Stunde, gilt dieser, mit „Vorhersage“ beschriftet. (2) Ist der Wert alt, steht auf der Sitzseite „Wind um 14:05“ statt „Wind jetzt“, auch beim laufenden Ansitz und beim Vorlesen.
+- **Test:** `applyForecast(.sw, at: 14:05)`, Stundenwerte bis 15 Uhr SW, ab 16 Uhr NO, `timeline(now: 16:50)`: erste Richtung NO. Handwert von 6:00 um 18:00: Die Beschriftung enthält „6:00“ und nicht „jetzt“.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| M2 | Vorhersage für andere Tage ohne Alter: Die App bleibt offen im Speicher, drei Tage kein Netz. „Mi., 16 Uhr, Wind O 2 Bft“ stammt dann von vor drei Tagen, nichts sagt es (WindStore `revalidate` wirft nur vergangene Tage weg; `hourlyFetched` wird nirgends gezeigt; SitView `windSource`). Nach einem Neustart sind die Werte weg, darum klein. Schon vorher so | Ist der Abruf älter als etwa 12 Stunden, „Stand“ mit Tag und Uhrzeit nennen | Stundenwerte mit altem Abruf: Die Zeile nennt den Stand |
+| M3 | Neu durch N11: Sicherung mit laufendem Ansitz einlesen, während hier ein anderer läuft. Der aus der Sicherung wird still weggelassen (SittingLog `merge`, `guard running == nil`). Ist sonst nichts neu, meldet die App „Alles aus dieser Sicherung ist schon da“, was nicht stimmt (ProfileScreen `importBackup`) | Satz ergänzen: „Ein laufender Ansitz wurde nicht übernommen, weil hier schon einer läuft“ | Rückgabe unterscheidet „weggelassen“ von „schon da“; Text in 8 Sprachen |
+
+## 3. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Windrichtung nicht vertauscht | bestanden | Wind = Herkunft, Fahne genau gegenüber (Game `scentDegrees`), 0 Grad zeigt nach oben und im Uhrzeigersinn (WindArt:11-15); Apple liefert ebenfalls die Herkunft |
+| Annahmen benannt | bestanden | N4; Büchsenlicht als „Richtwert“; Nachtzeit mit Hinweis auf abweichende Länder |
+| Alte oder fehlende Wetterdaten | **nicht bestanden** | M1, M2. Fehlender Wind ist richtig: „unbekannt“, nie ein erfundener Wert |
+| Gewählter Tag und gewählte Stunde | bestanden | Heute je Stunde; an anderen Tagen der Wert zum letzten Licht, mit Tag und Stunde beschriftet |
+| Zeitumstellung | bestanden | 25.10.2026: letztes Licht 17:45, Wind von 17 Uhr; 28.03.2027: 20:21, alle Stunden da, 2 Uhr fehlt richtig. `testSunAcrossDaylightSaving` |
+| Kein Eindruck von Sicherheit | bestanden | Kein Text sagt etwas zu Schuss, Kugelfang oder Sicherheit; „passt“ meint nur den Wind |
+| Laufender Ansitz nach App-Ende | bestanden | wird sofort gespeichert und wieder gelesen (SittingLog `save`, `init`); nach 16 Stunden fragt die App nach dem Ende |
+| Jagdzeiten | bestanden | Die App zeigt keine und sagt es in 8 Sprachen (`about.seasons`), darum keine falsche Freigabe. Jagdjahr wechselt am 1. April, § 11 und § 19 mit Link zum Gesetz |
+| Revier, Sitze, Einrichtungen | bestanden im Code | anlegen, ändern, verschieben, löschen; Einträge bleiben beim Löschen erhalten und das steht dabei |
+| Ohne Netz, Standort verweigert | bestanden im Code, bis auf M1 | Einträge gehen ohne Netz (NetState); ohne Erlaubnis Hinweis mit Weg in die Einstellungen, kein erfundener Ort (MapScreen `locate`, Forms `startCoord`) |
+| Was das Gerät verlässt | bestanden | Nur die auf etwa 1 km gerundete Reviermitte an Apple Wetter, nur wenn eingeschaltet (WindStore `refresh`, MapScreen:148-152); Kartenausschnitte lädt Apple. Beides steht im Datenblatt (`APP.md`) und auf der Datenschutzseite |
+
+## 4. Wartet auf Fotos (Lauf 52167496856, noch kein Mac)
+
+- „Ich“: Größe und Zahl der Einrichtungen unter dem Reviernamen, auch in größter Schrift (18-ich).
+- Sitzseite für morgen: Tag, Stunde, Knopf „Heute zeigen“, Wetterquelle (43-sitz-morgen, neu).
+- Neuer Absatz „Geruch und Wind“ und die Überschrift „Ohne Netz“ in „So rechnet die App“.
+- Streckenzeile mit Jagdart auf schmalen iPhones.
+
+## 5. Nicht prüfbar
+
+N1 am Gerät (Löschen aus der Sitzseite), Apple Wetter mit echtem Zugang, echtes Verhalten ohne Netz, Standortfrage, Meldung nach dem Neuzeichnen und Rückfrage nach dem Wischen als Bedienung, Kauf und Wiederherstellen.
