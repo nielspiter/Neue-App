@@ -3,6 +3,11 @@
 Jeder Chat (beide Konten, alle Repos) liest diese Datei zu Beginn. Hier steht in Kurzform alles, was der Inhaber festgelegt hat, damit er nichts zweimal sagen muss.
 Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFAHREN.md (Dauerregel). Neue Wünsche: sofort hier als Zeile ergänzen (Datum, Kurzform, Verweis).
 
+## Gemeinsames Projektwissen (27.12.2026, gilt für beide Zugänge und alle Projekte)
+- Zentraler, privater Ort: Google Drive, Ordner „Claude Google/Zentrale“, Datei „00 START HIER“. Wer Drive hat, liest sie zu Beginn und legt jede Entscheidung, Aufgabe, Rückmeldung und jeden neuen Stand noch in derselben Runde dort ab.
+- Wer kein Drive hat (Unter-Helfer): hier in koordination/ ablegen; der leitende Chat überträgt es.
+- Technisches (Code, Prüfberichte, Bauregeln) bleibt auf GitHub. Dieses Repo ist öffentlich: Privates und Geschäftliches nie hier ablegen.
+
 ## Umgang
 - Deutsch, Sie-Form, einfach, ohne Fachwörter. Er schaut ca. zweimal pro Woche hinein. Nie zwischen 22 und 7 Uhr Wien unaufgefordert schreiben.
 - Nie etwas bestätigen lassen, keine Erlauben-Fenster (verboten: send_message, send_later, ArtifactData schreiben, Workflow, get_environment in Unter-Chats).
