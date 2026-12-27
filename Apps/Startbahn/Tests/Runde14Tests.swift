@@ -155,7 +155,7 @@ final class Runde14Tests: XCTestCase {
 
     /// Ohne Ersatz kam man nicht nach Frankfurt, also flog man auch nicht weiter; mit eingetragener Ankunft schon.
     func testLogbookWithoutReplacementIsEmpty() {
-        let (a, b) = reise(), weiter = flug("AA1", "JFK", "ORD", wien(25, 2, 0), 150)
+        let (a, b) = reise(), weiter = flug("AA1", "JFK", "ORD", wien(24, 21, 0), 150)
         for antwort in [false, nil] as [Bool?] {
             a.rerouted = antwort
             XCTAssertEqual(geflogen([a, b, weiter]), [], "die ganze Kette")

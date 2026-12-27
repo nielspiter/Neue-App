@@ -168,6 +168,12 @@ extension DemoData {
             missed.bookedTogether = true
             missed.replacedBy = new.uuid
             return [first, missed, new]
+        case "detour":
+            // OS 87 überbucht, Ersatz über London: Nach der ersten Landung geht es um BA 2.
+            let off = make("OS87", "VIE", "JFK", at(1, 9, 30), 600), first = make("BA701", "VIE", "LHR", at(1, 11, 0), 150)
+            let second = make("BA117", "LHR", "JFK", at(1, 15, 30), 480, seat: "24K", gate: "B 36", terminal: "5", boarding: 45)
+            off.disruption = .deniedBoarding
+            return [off, first, second]
         case "denied":
             // OS 111 überbucht, Ersatz eine Stunde später, LH 400 erreicht und pünktlich: 300 € für die ganze Reise.
             let off = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), new = make("OS113", "VIE", "FRA", at(-2, 7, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)

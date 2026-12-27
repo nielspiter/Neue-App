@@ -15,7 +15,8 @@ enum StartPage {
     static func of(_ flights: [Flight], now: Date) -> StartPage {
         let coming = upcoming(flights, now: now)
         let leaves: Date = coming.first?.departure ?? .distantFuture
-        if let c = grounded(flights, now: now).first, c.scheduledDeparture <= leaves, Plan.replacement(for: c, in: coming) == nil, Plan.detour(for: c, in: coming) == nil { return .cancelled(c) }
+        if let c = grounded(flights, now: now).first(where: { !Plan.isArranged($0, in: flights, now: now) }), c.scheduledDeparture <= leaves { return .cancelled(c) }
+        let flights = Plan.taken(flights)
         if let next = coming.first, let first = Plan.lost(next, in: flights), first.arrival <= now { return .stranded(first, next: next) }
         let soon = now.addingTimeInterval(86_400)
         if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(flights, now: now) { return .landed(l) }
@@ -29,12 +30,12 @@ enum StartPage {
     }
 
     static func upcoming(_ flights: [Flight], now: Date) -> [Flight] {
-        flights.filter { $0.isUpcoming(now: now) }.sorted { $0.departure < $1.departure }
+        Plan.taken(flights).filter { $0.isUpcoming(now: now) }.sorted { $0.departure < $1.departure }
     }
 
-    /// Eigene Flüge, die ohne den Nutzer gingen, bis zu ihrer geplanten Ankunft.
+    /// Eigene Flüge, die ohne den Nutzer gingen, bis zu ihrer geplanten Ankunft; waren sie vorher verspätet, bis zur erwarteten.
     static func grounded(_ flights: [Flight], now: Date) -> [Flight] {
-        flights.filter { !$0.isSample && $0.isGrounded && $0.scheduledArrival > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
+        flights.filter { !$0.isSample && $0.isGrounded && max($0.scheduledArrival, $0.estimatedArrival ?? $0.scheduledArrival) > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
     }
 
     private static func lastLanded(_ flights: [Flight], now: Date) -> Flight? {
@@ -55,7 +56,7 @@ enum StartPage {
     /// Der Zubringer, der laut Plan schon am Umsteigeort steht, während `flight` noch kommt.
     static func feeder(of flight: Flight, in flights: [Flight], now: Date) -> Flight? {
         guard now < flight.departure else { return nil }
-        return flights.filter { f in
+        return Plan.taken(flights).filter { f in
             guard !f.isGrounded, !f.isMissed, f.uuid != flight.uuid, f.arrival <= now, let link = Plan.connection(from: f, to: flight) else { return false }
             return link.gapMinutes > 0
         }

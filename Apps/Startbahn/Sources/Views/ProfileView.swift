@@ -21,7 +21,7 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    TitleBlock(title: T("tab.me"), sub: T("me.summary", own.count, own.filter { $0.isUpcoming(now: now) }.count))
+                    TitleBlock(title: T("tab.me"), sub: T("me.summary", own.count, Plan.used(own, now: now)))
                     IchAbo().padding(.top, 16)
                     einstellungen
                     IchAllgemein(onAllesLoeschen: deleteAll) {

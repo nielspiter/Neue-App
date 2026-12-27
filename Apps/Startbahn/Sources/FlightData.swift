@@ -35,17 +35,18 @@ enum Plan {
     /// Gratis: 3 kommende Flüge gleichzeitig (SOLL.md 9).
     static let freeUpcoming = 3
 
-    /// Wie viele Gratis-Plätze belegt sind: nur eigene, kommende Flüge. Beispiele zählen nie.
+    /// Wie viele Gratis-Plätze belegt sind: nur eigene, kommende Flüge, in denen man sitzen wird. Beispiele zählen nie.
     static func used(_ flights: [Flight], now: Date = .now) -> Int {
-        flights.filter { !$0.isSample && $0.isUpcoming(now: now) }.count
+        taken(flights).filter { !$0.isSample && $0.isUpcoming(now: now) }.count
     }
 
     /// Darf dieser Flug gespeichert werden? Vergangene Flüge fürs Logbuch sind immer frei.
     static func canSave(_ flight: Flight, among flights: [Flight], hasAccess: Bool, now: Date = .now) -> Bool {
         guard flight.isUpcoming(now: now) else { return true }
-        // Der neue Anschluss nimmt den Platz des verlorenen ein.
-        let freed = lostFlight(replacedBy: flight, in: flights)?.isUpcoming(now: now) == true ? 1 : 0
-        return canAdd(upcomingCount: used(flights, now: now) - freed, hasAccess: hasAccess)
+        // Der neue Anschluss nimmt den Platz des verlorenen ein, ein Ersatz den der Flüge, die er mit abdeckt.
+        let lost = lostFlight(replacedBy: flight, in: flights)?.uuid
+        let others = taken(flights.filter { $0.uuid != flight.uuid } + [flight]).filter { $0.uuid != flight.uuid && $0.uuid != lost }
+        return canAdd(upcomingCount: used(others, now: now), hasAccess: hasAccess)
     }
 
     static func canAdd(upcomingCount: Int, hasAccess: Bool) -> Bool {
@@ -124,6 +125,8 @@ enum Plan {
     /// eigener Flug rechtzeitig dort landet oder die Ankunft mit dem Ersatzflug vor dem Abflug eingetragen ist.
     static func risk(for flight: Flight, in flights: [Flight]) -> Flight? {
         guard !flight.isSample, !flight.isGrounded, !flight.isMissed else { return nil }
+        // Fliegt der Ersatz gleich bis ans Ziel, braucht man ihn nicht mehr.
+        guard taken(flights).contains(where: { $0.uuid == flight.uuid }) else { return nil }
         let feeders = flights.filter { !$0.isSample && !$0.isMissed && belongs($0, before: flight) }
         guard !feeders.contains(where: { !$0.isGrounded }) else { return nil }
         return feeders.first { c -> Bool in

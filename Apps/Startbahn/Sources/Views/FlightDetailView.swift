@@ -248,6 +248,7 @@ struct FlightEditView: View {
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
                 arrival.replan(flight, with: new, among: flights, now: now)
                 base = flight.dayBase(now: .now)
+                clock.set(flight.departure, plan: flight.scheduledDeparture, in: zone)
             }
         }
         .onAppear(perform: load)
@@ -457,6 +458,7 @@ struct FlightEditView: View {
         guard base == nil else { return }
         base = flight.dayBase(now: .now)
         opened = flight.estimatedDeparture
+        clock.set(flight.departure, plan: flight.scheduledDeparture, in: zone)
         arrival.isKnown = start == .arrival || flight.actualArrival != nil
         arrival.at = flight.arrival
     }
@@ -486,8 +488,12 @@ struct FlightEditView: View {
 struct ClockChoice {
     private(set) var dayByApp = false
 
-    /// Eine der festen Verspätungen, oder wieder wie geplant.
-    mutating func set(_ new: Date, plan: Date, in zone: TimeZone?) { dayByApp = !Self.sameDay(new, plan, zone) }
+    /// Was schon eingetragen ist, beim Öffnen und nach einer festen Verspätung: Ein neuer Abflug am nächsten Tag, aber keine zwölf Stunden nach dem
+    /// geplanten, ist über Mitternacht gerückt, nicht auf einen anderen Tag gelegt.
+    mutating func set(_ departure: Date, plan: Date, in zone: TimeZone?) {
+        let late = departure.timeIntervalSince(plan)
+        dayByApp = late > 0 && late < 12 * 3600 && !Self.sameDay(departure, plan, zone)
+    }
 
     /// Tag oder Uhrzeit gedreht: was der neue Abflug wird.
     mutating func pick(_ new: Date, was: Date, plan: Date, in zone: TimeZone?) -> Date {
