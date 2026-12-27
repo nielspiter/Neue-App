@@ -404,6 +404,7 @@
 "open.beforetax" = "Die Summe auf diesem Beleg ist vor Steuern.";
 "open.left" = "Noch offen: %@.";
 "check.date.hint" = "Steht auf dem Beleg, aber nicht eindeutig als „%@“.";
+"check.date.side" = "Das kann die Valuta sein. Der Handelstag liegt meist davor.";
 "check.sum.two" = "Mit Gebühren und Steuern ergibt das %1$@. Die beiden Gutschriften auf dem Beleg ergeben zusammen %2$@. Bitte prüfen.";
 "capture.foreign.rate" = "Beleg in %1$@. Umrechnung laut Beleg: %2$@.";
 "capture.foreign.unsure" = "Beleg in %1$@. Der Umrechnungskurs ist nicht sicher gelesen. Bitte die Beträge in %2$@ eintragen.";
