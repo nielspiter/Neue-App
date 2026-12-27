@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Fotografe o frigorífico e o Restlos sugere receitas à medida.";
 "q.welcome.b1" = "Uma foto em vez de procurar receitas";
 "q.welcome.b2" = "Deitar menos fora, comprar menos";
-"q.welcome.b3" = "Despensa, receitas e lista de compras ficam no seu iPhone; a foto do frigorífico só é enviada por instantes para reconhecer os ingredientes";
+"q.welcome.b3" = "Despensa e receitas ficam no seu iPhone; só a foto é enviada por instantes";
 "q.diet.title" = "Como come?";
 "q.diet.all" = "De tudo";
 "q.diet.vegetarian" = "Vegetariano";
@@ -323,3 +323,14 @@
 "pantry.edit.over" = "Passou há %d dias (%@)";
 "pantry.edit.plus.one" = "+1 dia";
 "pantry.edit.plus" = "+%d dias";
+"q.diet.all.sub" = "Carne, peixe, tudo";
+"q.diet.vegetarian.sub" = "Sem carne nem peixe";
+"q.diet.vegan.sub" = "Nada de origem animal";
+"result.cta" = "Cozinhar %@";
+"saved.new.title" = "Receitas novas";
+"saved.new.sub" = "Uma foto do frigorífico, três ideias novas.";
+"shopping.hint" = "Se faltar algo a uma receita, um toque traz para aqui.";
+"shopping.delete" = "Eliminar";
+"progress.week.metric.cooked" = "Pratos de aproveitamento esta semana";
+"progress.week.metric.streak" = "Dias seguidos a cozinhar";
+"progress.week.metric.streak.one" = "Dia seguido a cozinhar";

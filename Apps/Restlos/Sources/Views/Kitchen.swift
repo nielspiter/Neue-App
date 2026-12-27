@@ -48,11 +48,12 @@ enum Kitchen {
     static let today = dynamic(0xC8412B, 0xFF7A5F)
     /// Bildfläche der Heute-Karten: Rot 8 % auf Weiß.
     static let todayGround = dynamic(0xFBF0EE, 0x3D211A)
-    /// Nur „fehlt“ (Einkauf). Lauf 7 (E8): kräftigeres Blau #1F4F9A statt #2F5FA8 auf satterer Fläche #D3E0F5
-    /// (wirkte hellblau wie eine vierte Farbe), 5,96:1; dunkel #9DBDF5 auf #203457, 6,5:1.
-    static let missing = dynamic(0x1F4F9A, 0x9DBDF5)
+    /// Nur „fehlt“ (Einkauf). Lauf 8 (G10): Blau bleibt die eine Farbe für „fehlt“, aber gedämpft und wärmer (Schieferblau
+    /// #3B5878 auf #E4E7EC, 5,9:1; dunkel #B4C6DB auf #29323D, 7,4:1) statt des kräftigen #1F4F9A, das neben Creme und
+    /// Espresso fremd wirkte. Farbton 212°, weiter über 60° von Rot und Grün entfernt.
+    static let missing = dynamic(0x3B5878, 0xB4C6DB)
     /// Blau-Fläche der Kapseln und Knöpfe „fehlt“.
-    static let missingFill = dynamic(0xD3E0F5, 0x203457)
+    static let missingFill = dynamic(0xE4E7EC, 0x29323D)
     /// Nur „gerettet“: Grün #2E7D4F (dunkel #5CC98A), für große Zahl, Balken, Symbole.
     static let saved = dynamic(0x2E7D4F, 0x5CC98A)
     /// Kleine grüne Schrift auf grüner Fläche (dasselbe Grün, dunkler, damit es 4,5:1 erreicht).
@@ -75,6 +76,11 @@ enum Kitchen {
     static let pictureRadius: CGFloat = 14
     static let edge: CGFloat = 20
     static let buttonHeight: CGFloat = 56
+    /// Lauf 8 (G5, G9, G11): Abstand unter dem letzten Inhalt einer Seite mit Menüleiste: Leiste (rund 64 pt) + 16 + Luft,
+    /// damit nichts halb unter der schwebenden Leiste liegt („Insgesamt 4 gerettet“, Abzeichen-Namen).
+    static let barClearance: CGFloat = 96
+    /// Lauf 8 (G8): Abstand unter dem Rezept-Inhalt über „Jetzt kochen“: Knopfhöhe + 24.
+    static let buttonClearance: CGFloat = 56 + 24
 
     // Schrift: Serifen (New York) nur für die Hauptzeile und Rezepttitel, sonst SF.
     static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
@@ -177,9 +183,25 @@ enum FridgeNote {
     }
 }
 
+/// Lauf 8 (G6, G8, G10): Grund hinter einem schwebenden Hauptknopf: 24 pt weicher Verlauf über dem Knopf, darunter deckend
+/// bis zum unteren Rand (auch hinter der Menüleiste). Vorher schien der Inhalt halb durch Knopf und Leiste.
+struct KitchenBottomFade: View {
+    static let fade: CGFloat = 24
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Kitchen.background.opacity(0), Kitchen.background], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.fade)
+            Kitchen.background
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
+}
+
 /// Markenzeichen: der Kühlschrank als drei Fächer. Heute große Karten mit Rot-8-%-Bildfläche, Morgen und übermorgen
-/// kleine Karten, „Hat Zeit“ als Kapseln zum Wischen. Tippen öffnet die Auswahl (verbraucht, weggeworfen, …),
-/// langes Drücken und VoiceOver bieten dieselben Aktionen.
+/// kleine Karten, „Hat Zeit“ als Kapseln (Lauf 8, G6: umbrechend statt zum Wischen, keine halbe dritte Kapsel mehr).
+/// Tippen öffnet die Auswahl (verbraucht, weggeworfen, …), langes Drücken und VoiceOver bieten dieselben Aktionen.
 struct FridgeView: View {
     let items: [PantryItem]
     var onSelect: (PantryItem) -> Void = { _ in }
@@ -222,18 +244,13 @@ struct FridgeView: View {
                     .font(.footnote)
                     .foregroundStyle(Kitchen.secondary)
             } else if shelf.columns == 0 {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(shelf.items) { item in
-                            itemButton(item) { LaterCapsule(item: item) }
-                        }
+                // Lauf 8 (G6): Kapseln brechen um, statt zur Seite zu laufen: Die dritte Kapsel stand vorher nur halb da
+                // („H…/no…“) und schien unter dem Knopf durch.
+                FlowLayout(spacing: 8) {
+                    ForEach(shelf.items) { item in
+                        itemButton(item) { LaterCapsule(item: item) }
                     }
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, Kitchen.edge)
                 }
-                .padding(.horizontal, -Kitchen.edge)
-                .trailingFade()
-                .padding(.vertical, -8)
             } else {
                 let spacing: CGFloat = shelf.isToday ? 12 : 10
                 Grid(horizontalSpacing: spacing, verticalSpacing: spacing) {

@@ -152,6 +152,12 @@ final class SavedRecipe {
     /// gespeicherter Rezepte nutzt die Suchwörter dieser Sprache, auch wenn das iPhone später anders eingestellt ist.
     /// Ältere Einträge ohne Angabe: aktuelle Sprache.
     var language: String? = nil
+    /// Lauf 8 (E6-Rest): Wann der Nutzer das Rezept zum ersten Mal geöffnet hat. Gezeigte, nie geöffnete Vorschläge
+    /// liegen auch unter „Rezepte“ (`RecipeStore.keep`), liefern aber keine Einkaufs-Vorschläge (`ShoppingSuggestions`).
+    var openedAt: Date? = nil
+    /// Lauf 8 (E12-Rest): Beim Kochen abgebuchte Vorräte (nach „Rückgängig“ weniger). Ältere Einträge ohne Angabe: Zahl
+    /// der Zutaten wie bisher.
+    var rescuedCount: Int? = nil
 
     init(idea: RecipeIdea, photo: Data?, language: String = AppLanguage.current) {
         self.title = idea.title
@@ -183,6 +189,17 @@ final class SavedRecipe {
     /// Lauf 6 (Q8): Einkaufsliste ohne Grundvorrat, in der Sprache des Rezepts (`Staples.toBuy`).
     func toBuy(_ missing: [String], staples: [String]) -> [String] {
         Staples.toBuy(missing, staples: staples, language: recipeLanguage)
+    }
+
+    /// Lauf 8 (E12-Rest): „3 gerettet“ zählt die abgebuchten Vorräte, nicht die Zutaten des Rezepts. Ungekocht: 0.
+    var rescuedItems: Int {
+        guard cookedAt != nil else { return 0 }
+        return rescuedCount ?? (idea?.uses.count ?? 0)
+    }
+
+    /// Summe für Abzeichen und Fortschritt (dieselbe Zahl wie auf den Karten).
+    static func rescuedTotal(_ recipes: [SavedRecipe]) -> Int {
+        recipes.reduce(0) { $0 + $1.rescuedItems }
     }
 }
 
@@ -357,7 +374,9 @@ enum Pantry {
     /// und `otherThingByLanguage` (it „semi di zucca“). Lauf 6 (Q2): „Milch Schokolade“, „Paprika edelsüß“, „Knoblauch
     /// granuliert“, „passierte Tomaten“ sind etwas anderes.
     static let otherThingWords: Set<String> = Set([
-        "sweet", "spring", "bell", "ice", "sour", "paste", "sauce", "stock", "broth", "powder", "vinegar", "paper",
+        // Lauf 8 (P1-Rest): „bell“ steht nicht mehr hier: „bell peppers“ sind Paprika wie „red peppers“; das Gewürz „pepper“
+        // trennt `isSpiceName`.
+        "sweet", "spring", "ice", "sour", "paste", "sauce", "stock", "broth", "powder", "vinegar", "paper",
         "juice", "seed", "seeds", "puree", "extract",
         "süß", "süße", "süßer", "süßes", "sauer", "saure", "saurer", "saures", "brühe", "fond", "pulver", "essig", "soße",
         "mark", "eis", "saft", "kerne", "püree", "schokolade", "edelsüß", "rosenscharf", "granuliert", "granulierter",
@@ -387,15 +406,17 @@ enum Pantry {
     /// Paniermehl, „parmigiano grattugiato“ bleibt Parmesan; „fruits de mer“ sind keine Früchte, „sel de mer“ bleibt Salz.
     static let otherThingPairs: Set<String> = ["pan|rallado", "pao|ralado", "pain|rape", "pane|grattugiato", "fruit|mer",
                                                "fruits|mer", "frutti|mare", "frutto|mare", "frutos|mar", "fruto|mar",
-                                               // Lauf 6 (Q3): „green“ und „doux“ nur noch hier.
-                                               "onion|green", "onions|green", "pepper|green", "peppers|green", "bean|green",
-                                               "beans|green", "tea|green", "piment|doux"]
+                                               // Lauf 6 (Q3): „green“ und „doux“ nur noch hier. Lauf 8 (P1-Rest): „green beans“
+                                               // sind Bohnen wie deutsch „grüne Bohnen“ („grüne“ ist Füllwort).
+                                               "onion|green", "onions|green", "pepper|green", "peppers|green",
+                                               "tea|green", "piment|doux"]
 
     /// Lauf 6 (Q3): Zusatzwörter, die nur bei einem bestimmten Wort beschreiben, obwohl sie sonst ein eigenes Lebensmittel
     /// sind: Getreide beim Mehl („whole wheat flour“, „bread flour“, „harina de trigo“, „farine de blé“, „mąka pszenna“).
     /// Form „kurzes Wort|Zusatzwort“, normalisiert. „rice flour“ bleibt etwas anderes (Reis ist kein Weizen).
+    /// Lauf 8 (P1-Rest): „brot|toast“ auch im zusammengesetzten Wort („Toastbrot“, `sharesBaseWord`).
     static let describingPairs: Set<String> = ["flour|wheat", "flour|bread", "harina|trigo", "farinha|trigo", "farine|ble",
-                                               "maka|pszenna", "maka|pszenny", "farina|grano", "farina|frumento"]
+                                               "maka|pszenna", "maka|pszenny", "farina|grano", "farina|frumento", "brot|toast"]
 
     /// Lauf 6 (Q3): Zusatzwörter, die nur in einer Sprache ein anderes Ding machen: it „semi“ sind Samen („semi di zucca“),
     /// en „semi-skimmed milk“ bleibt Milch.
@@ -470,14 +491,25 @@ enum Pantry {
     static let bridgeableStates: Set<String> = ["canned", "smoked", "ground"]
 
     /// Passen die Zustände zweier Namen? Streng: gleich. Locker (`loose`): auch eine Seite ohne Zustand und die andere nur
-    /// mit Zuständen aus `bridgeableStates`.
-    static func statesFit(_ first: Set<String>, _ second: Set<String>, loose: Bool) -> Bool {
+    /// mit Zuständen aus `bridgeableStates`. Lauf 8 (U9): `oneWay` nur in eine Richtung: die zweite Seite (Grundvorrat)
+    /// ohne Zustand deckt die erste mit Zustand („Pfeffer“ deckt „gemahlener Pfeffer“), nicht umgekehrt („Dosentomaten“
+    /// im Grundvorrat streichen keine frischen Tomaten von der Einkaufsliste).
+    static func statesFit(_ first: Set<String>, _ second: Set<String>, loose: Bool, oneWay: Bool = false) -> Bool {
         if first == second { return true }
         guard loose else { return false }
-        if first.isEmpty { return second.isSubset(of: bridgeableStates) }
         if second.isEmpty { return first.isSubset(of: bridgeableStates) }
+        if oneWay { return false }
+        if first.isEmpty { return second.isSubset(of: bridgeableStates) }
         return false
     }
+
+    /// Lauf 8 (U10): Gemüse, das gemahlen oder geräuchert ein Gewürz ist („Paprika geräuchert“, „Ingwer gemahlen“,
+    /// „Knoblauch gemahlen“). Hier überbrückt `looseState` diese Zustände nicht: „Paprika“ im Rezept bucht nicht das
+    /// Gewürz ab. „Zimt“ und „gemahlener Zimt“ bleiben gleich (nur Gewürz).
+    static let freshAndSpiceWords: Set<String> = ["paprika", "paprikas", "ingwer", "ginger", "knoblauch", "garlic", "chili",
+                                                  "chilis", "chilli", "chillies", "zwiebel", "zwiebeln", "onion", "onions",
+                                                  "jengibre", "gengibre", "zenzero", "gember", "imbir", "ail", "ajo", "aglio",
+                                                  "alho", "knoflook", "czosnek", "papryka", "pimiento", "peperoncino"]
 
     /// Sprachen, in denen Zusätze meist angehängt werden („Vollmilch“, „volle melk“ steht selten getrennt). In den
     /// übrigen Sprachen stehen Zusätze als eigenes Wort („egg salad“, „pasta sfoglia“): Dort zählt ein unbekanntes
@@ -502,6 +534,8 @@ enum Pantry {
         "vegetable", "sunflower", "rapeseed", "canola", "caster", "granulated", "mashed", "beaten", "whites", "whipping",
         "roast", "roasted", "day", "old", "stale", "sharp", "iceberg", "streaky", "green", "doux", "russet", "rotisserie",
         "buffalo", "self", "raising", "rising", "rasher", "rashers",
+        // Lauf 8 (P1-Rest): „bell peppers“, „romaine lettuce“.
+        "bell", "romaine",
         // Verneinung und Allergen: „leche sin lactosa“ ist Milch, „pasta senza glutine“ Nudeln.
         "sin", "sans", "senza", "sem", "bez", "without", "lactosa", "lactose", "lattosio", "laktozy", "gluten", "glutine",
         "glutenu",
@@ -549,12 +583,14 @@ enum Pantry {
     /// „Frühlingszwiebeln“ bleiben etwas anderes. Normalisiert (ohne Umlaute).
     static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry", "salat", "weizen", "ruhr", "basmati",
                                       "jasmin", "rinder", "schweine", "pell", "gemuse", "dosen", "trocken", "raucher"]
+    /// Lauf 8 (P1-Rest): „Hähnchenbrustfilet“ ist Hähnchen, „Speckwürfel“ Speck.
     static let descriptiveSuffixes = ["zehen", "zehe", "teentjes", "teentje", "teen", "brust", "filet", "stangen", "stange",
-                                      "schoten", "schote", "schenkel", "keule", "koteletts", "kotelett"]
+                                      "schoten", "schote", "schenkel", "keule", "koteletts", "kotelett", "brustfilet", "wurfel"]
 
     /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
     /// pl „mak“ (Mohn) ist nicht „mąka“ (Mehl, ohne Akzent „maka“), obwohl „-a“ sonst der Wesfall ist („sera“).
-    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka"]
+    /// Lauf 8: „Eiswürfel“ sind kein „Eis“ (Nachsilbe „würfel“ wie „Speckwürfel“).
+    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka", "eis|eiswurfel"]
 
     /// Lauf 6 (Q4): en „pepper“ allein ist das Gewürz („salt and pepper“, „1 tsp pepper“), „red peppers“ und „bell pepper“
     /// sind Paprika. Ein Name nur aus diesem Wort passt deshalb nur zu einem Namen, der ebenfalls nur so heißt.
@@ -661,6 +697,7 @@ enum Pantry {
         }
         if sharesStem(a, b, language: language) { return true }
         if language == "nl" && doubledVowelPlural(short, long) { return true }
+        if language == "de" && sharesBaseWord(short, long) { return true }
         if language == "de" || language == "nl" {
             for prefix in descriptivePrefixes where long.hasPrefix(prefix) && long.count - prefix.count >= 3 {
                 if sameBaseWord(short, String(long.dropFirst(prefix.count))) { return true }
@@ -668,6 +705,38 @@ enum Pantry {
             for suffix in descriptiveSuffixes where long.hasSuffix(suffix) && long.count - suffix.count >= 3 {
                 if sameBaseWord(short, String(long.dropLast(suffix.count))) { return true }
             }
+        }
+        return false
+    }
+
+    /// Lauf 8 (P1-Rest): Grundwörter, die am Ende eines deutschen Worts dasselbe Ding bleiben: „Toastbrot“ ist Brot,
+    /// „Olivenöl“ Öl, „Kidneybohnen“ Bohnen, „Rotkohl“ Kohl, „Kochschinken“ Schinken, „Büffelmozzarella“ Mozzarella.
+    /// Nur diese Wörter (normalisiert); „Süßkartoffeln“, „Frühlingszwiebeln“, „Milchreis“ bleiben etwas anderes.
+    static let baseWords: Set<String> = ["brot", "ol", "bohne", "bohnen", "kohl", "schinken", "mozzarella", "speck", "essig", "zucker",
+                                         "salz", "wein", "sahne", "nudel", "nudeln", "pilz", "pilze", "linse", "linsen", "wurst",
+                                         "tomate", "tomaten", "mehl"]
+
+    /// Lauf 8 (P1-Rest): Wortanfänge, die vor einem Grundwort ein anderes Ding machen („Blumenkohl“, „Rosenkohl“,
+    /// „Grünkohl“, „Kaffeebohnen“, „Paniermehl“, „Johannisbrot“). Pflanzliche Wortanfänge („Kokosöl“, „Sojabohnen“) und
+    /// Lebensmittel („Eiernudeln“, „Butterbohnen“) zählen ohnehin nicht (`sharesBaseWord`).
+    static let baseWordBlock: [String] = ["kaffee", "kakao", "blumen", "rosen", "grun", "panier", "suss", "fruhling", "kondens",
+                                          "kicher", "essig", "gewurz", "lauch", "johannis", "knoblauch", "sellerie", "vanille"]
+
+    /// Lauf 8 (P1-Rest): Endet das längere deutsche Wort mit dem kürzeren als Grundwort („toastbrot“/„brot“)? Der Anfang
+    /// hat mindestens drei Buchstaben, ist kein pflanzlicher oder anderer Wortanfang (`otherKindWords`, `baseWordBlock`)
+    /// und kein eigenes Lebensmittel, außer er beschreibt nur (`describingPairs`, „brot|toast“).
+    static func sharesBaseWord(_ short: String, _ long: String) -> Bool {
+        guard long.count > short.count + 2, long.count >= 5 else { return false }
+        let letters: [Character] = Array(long)
+        for split in 3..<(letters.count - 1) {
+            let head: String = String(letters[..<split])
+            let tail: String = String(letters[split...])
+            guard sameBaseWord(short, tail) else { continue }
+            guard baseWords.contains(short) || baseWords.contains(tail) else { continue }
+            if otherKindWords.contains(where: { head.hasPrefix($0) }) { continue }
+            if baseWordBlock.contains(where: { head.hasPrefix($0) }) { continue }
+            if FoodLexicon.forLanguage("de").isFoodWord(head) && !describingPairs.contains("\(short)|\(head)") { continue }
+            return true
         }
         return false
     }
@@ -683,10 +752,18 @@ enum Pantry {
 
     /// Lauf 7 (S5): `looseState` lässt eine Seite ohne Zustand zu einer mit Dose, geräuchert oder gemahlen passen
     /// (`statesFit`). Nur für das Abbuchen, wenn nichts Gleiches da ist (`usedBy`), und für den Grundvorrat.
-    static func matches(_ use: String, _ item: String, language: String, looseState: Bool) -> Bool {
+    static func matches(_ use: String, _ item: String, language: String, looseState: Bool, oneWay: Bool = false) -> Bool {
         // Lauf 6 (Q2): Nur gleicher Zustand („dried basil“ ≠ „basil“, „Dosentomaten“ = „Tomaten (Dose)“). Die Zustandswörter
         // selbst zählen danach nicht mehr als Zusatzwort.
-        guard statesFit(states(use, language: language), states(item, language: language), loose: looseState) else { return false }
+        let useStates: Set<String> = states(use, language: language)
+        let itemStates: Set<String> = states(item, language: language)
+        guard statesFit(useStates, itemStates, loose: looseState, oneWay: oneWay) else { return false }
+        // Lauf 8 (U10): Gemahlen oder geräuchert macht aus Paprika, Ingwer, Knoblauch ein Gewürz: nicht überbrücken.
+        let spiceStates: Set<String> = ["ground", "smoked"]
+        if useStates != itemStates && !useStates.symmetricDifference(itemStates).isDisjoint(with: spiceStates) {
+            let names: [String] = keyWords(use) + keyWords(item)
+            if names.contains(where: { freshAndSpiceWords.contains($0) }) { return false }
+        }
         // Lauf 6 (Q4): „pepper“ (Gewürz) nur zu „pepper“, nie zu „red peppers“.
         let useIsSpice: Bool = isSpiceName(use)
         guard useIsSpice == isSpiceName(item) else { return false }
@@ -772,6 +849,8 @@ enum Pantry {
         func has(_ group: String) -> Bool { lexicon.scan(name, group: group, allergy: false).contains { !$0.exempted } }
         if has("meat") || has("fish") { return "meat_fish" }
         if has("lactose") { return "dairy" }
+        // Lauf 8 (U3): Pflanzenmilch („Hafermilch“) bleibt „other“, obwohl Hafer jetzt als Gluten zählt.
+        if lexicon.scan(name, group: "lactose", allergy: false).contains(where: { $0.exempted }) { return "other" }
         if has("gluten") { return "grains" }
         return "other"
     }
@@ -923,10 +1002,12 @@ extension Staples {
     /// Fehlende Zutaten ohne den Grundvorrat: Was man immer da hat, kommt nie auf die Einkaufsliste.
     /// „Salz und Pfeffer“ fällt nur weg, wenn beides zum Grundvorrat gehört.
     /// Lauf 7 (S6): Grundvorrat ohne Zustand deckt auch „gemahlener Pfeffer“, „ground black pepper“, „gemahlener Zimt“.
+    /// Lauf 8 (U9): nur in diese Richtung: „Dosentomaten“, „Paprika geräuchert“, „Ingwer gemahlen“, „Räucherlachs“ im
+    /// Grundvorrat streichen keine frischen Tomaten, roten Paprika, frischen Ingwer oder Lachs.
     static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
         missing.filter { name in
             !Pantry.parts(name).allSatisfy { part in
-                staples.contains { Pantry.matches(part, $0, language: language, looseState: true) }
+                staples.contains { Pantry.matches(part, $0, language: language, looseState: true, oneWay: true) }
             }
         }
     }

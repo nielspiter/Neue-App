@@ -32,6 +32,13 @@ enum ResultGroups {
     }
 }
 
+/// Lauf 8 (G10): Beschriftung des Hauptknopfs der Ergebnis-Seite („Zucchini-Feta-Omelett kochen“, getestet).
+enum ResultCTA {
+    static func title(for idea: RecipeIdea) -> String {
+        T("result.cta", idea.title)
+    }
+}
+
 /// Ein Vorschlag auf der Ergebnis-Seite. Die Stelle macht ihn eindeutig, auch bei zwei Rezepten mit gleichem Titel (L6).
 struct ResultLink: Hashable {
     let position: Int
@@ -159,15 +166,18 @@ struct FridgeResultView: View {
                     }
                     .accessibilityLabel(T("common.close"))
                 }
-                // „KI-Schätzung aus dem Foto“ links oben (rechts steht das ×).
+                // Lauf 8 (G1): links oben nur ein Symbol „Neu fotografieren“ (vorher „✨ …“ abgeschnitten in der Kapsel von
+                // iOS). „KI-Schätzung aus dem Foto“ steht jetzt unter „5 Zutaten erkannt“.
                 ToolbarItem(placement: .topBarLeading) {
-                    Label(SourceNote(.estimated).text, systemImage: "sparkles")
-                        .labelStyle(.titleAndIcon)
-                        // Lauf 7 (E8): 13 pt in Espresso statt 12 pt Warmgrau (auf dem Glas der Leiste nur ~3:1).
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(Kitchen.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                    Button {
+                        Haptics.tap()
+                        retake()
+                    } label: {
+                        Image(systemName: "camera")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                    }
+                    .accessibilityLabel(T("result.none.retake"))
                 }
             }
         }
@@ -181,16 +191,22 @@ struct FridgeResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     DetectedScene(ingredients: sortedIngredients, excluded: excluded, photo: isDemo ? nil : image)
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(foundText)
-                            .font(.headline)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(foundText)
+                                .font(.headline)
+                                .foregroundStyle(Kitchen.ink)
+                            Spacer(minLength: 8)
+                            Button(T("result.change")) {
+                                withAnimation(.easeInOut) { proxy.scrollTo("check", anchor: .top) }
+                            }
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Kitchen.ink)
-                        Spacer(minLength: 8)
-                        Button(T("result.change")) {
-                            withAnimation(.easeInOut) { proxy.scrollTo("check", anchor: .top) }
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Kitchen.ink)
+                        // Lauf 8 (G1): Quelle der Angaben hier statt abgeschnitten oben links.
+                        Label(SourceNote(.estimated).text, systemImage: "sparkles")
+                            .font(.footnote)
+                            .foregroundStyle(Kitchen.secondary)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("result.cook.title"))
@@ -239,8 +255,34 @@ struct FridgeResultView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
+            // Lauf 8 (G10): Hauptknopf „<erstes Rezept> kochen“ unten; die dritte Karte endet nicht mehr abgeschnitten
+            // am Rand, sondern läuft weich unter dem Knopf aus.
+            .safeAreaInset(edge: .bottom, spacing: 0) { cookButton }
         }
         .onAppear { appeared = true }
+    }
+
+    /// Rezepte in der gezeigten Reihenfolge (erst „alles da“, dann „fehlt noch“), wie die Karten.
+    private var shownInOrder: [RecipeIdea] {
+        let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
+        let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
+        return groups.complete + groups.needsShopping
+    }
+
+    @ViewBuilder
+    private var cookButton: some View {
+        if let first = shownInOrder.first {
+            NavigationLink(value: ResultLink(position: 0, idea: first)) {
+                Text(ResultCTA.title(for: first))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .buttonStyle(KitchenPrimaryButtonStyle())
+            .padding(.horizontal, Kitchen.edge)
+            .padding(.top, KitchenBottomFade.fade)
+            .padding(.bottom, 10)
+            .background { KitchenBottomFade() }
+        }
     }
 
     /// Zwischenzeile vor einer Gruppe von Rezeptkarten: klein, halbfett, Warmgrau (keine fünfte Farbe).
@@ -424,7 +466,8 @@ struct FridgeResultView: View {
                 Button(action: addToPantry) {
                     Label(T("result.pantry.button", chosenIngredients.count), systemImage: "plus")
                 }
-                .buttonStyle(KitchenPrimaryButtonStyle())
+                // Lauf 8 (G10): umrandet; der eine gefüllte Knopf der Seite ist jetzt „<Rezept> kochen“ unten.
+                .buttonStyle(.secondary)
                 .disabled(chosenIngredients.isEmpty)
                 .padding(.top, 6)
             }
@@ -580,10 +623,10 @@ struct IdeaCard: View {
                 if !allergyHits.isEmpty {
                     KitchenNotice(text: T("recipe.allergyWarn", allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")))
                 }
-                Text(T("recipe.uses", idea.uses.joined(separator: ", ")))
+                // Lauf 8 (G10): Wörter nur ganz umbrechen („Cherrytomaten“, nicht „Cherry-/tomaten“).
+                UnbrokenText(text: T("recipe.uses", idea.uses.joined(separator: ", ")))
                     .font(.footnote)
                     .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -645,6 +688,8 @@ struct DetectedScene: View {
     var photo: UIImage?
 
     static let slots = 8
+    /// Lauf 8 (G10): Häkchen im Namensschild, gleich groß und gleich hoch für alle.
+    static let checkSize: CGFloat = 16
     static let aspect: CGFloat = 350.0 / 176.0
     /// Glasboden und Bodenleiste als Anteil der Höhe (wie in `warm_art.py`: 84 und 160 von 176).
     static let shelfLines: [CGFloat] = [86.0 / 176.0, 162.0 / 176.0]
@@ -679,22 +724,25 @@ struct DetectedScene: View {
                     FoodPicture(name: item.name, category: item.category, size: size)
                         .opacity(isOff ? 0.35 : 1)
                         .position(x: x, y: base - size / 2 - 4)
-                    if !isOff {
-                        ZStack {
-                            Circle().fill(Kitchen.ink)
-                            Circle().strokeBorder(Kitchen.surface, lineWidth: 2)
-                            Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(Kitchen.surface)
+                    // Lauf 8 (G10): Häkchen im Namensschild, für alle Zutaten auf derselben Höhe (vorher über dem Bild,
+                    // je nach Zeichnung verschieden hoch).
+                    HStack(spacing: 4) {
+                        if !isOff {
+                            ZStack {
+                                Circle().fill(Kitchen.ink)
+                                Image(systemName: "checkmark").font(.system(size: 7, weight: .heavy)).foregroundStyle(Kitchen.surface)
+                            }
+                            .frame(width: Self.checkSize, height: Self.checkSize)
                         }
-                        .frame(width: 20, height: 20)
-                        .position(x: x + size * 0.42, y: base - size - 2)
+                        Text(item.name)
+                            .font(.footnote.weight(.semibold))
+                            .strikethrough(isOff)
+                            .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
-                    Text(item.name)
-                        .font(.footnote.weight(.semibold))
-                        .strikethrough(isOff)
-                        .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 8)
+                        .padding(.leading, isOff ? 8 : 4)
+                        .padding(.trailing, 8)
                         .frame(height: 24)
                         .background {
                             Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)

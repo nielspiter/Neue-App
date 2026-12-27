@@ -1,5 +1,105 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 8
+
+Grundlage: Nachprüfung Lauf 7 Funktion (U1–U10, P1-Rest, E6-Rest, E12-Rest) und Design (G1–G15), Stand 5aa61a58b.
+Kern unverändert, Proxy unverändert, kein CI-Lauf angestoßen. Python-Nachbau (Scratchpad `py17/`, alt gegen neu, 1486
+Texte aus Tests und Proben × 8 Sprachen × 14 Prüfungen als Zutat und als Schritt): 6 Zellen verloren (nur nl
+„currypasta“/„kerriepasta“ nicht mehr Gluten, gewollt), 897 neu (238 Text×Sprache, alle U1–U8). 280 Rezept-Beispiele
+der Tests mit Schritten: 3 geändert (nur „Nudeln einweichen“ nach „Reisnudeln“, Test angepasst; Hafer-Gluten in Tests
+ohne Gluten-Erwartung). Vorrats-Paare 405, davon 5 geändert (U10, P1, alle gewollt). Prüfbeispiele lauf7-funktion.md:
+65/65; neue Lauf-8-Tests im Nachbau 0 falsch; Lauf-7-Tests 0 falsch; Abgleich-Tests 260/260.
+
+### Geändert (Funktion)
+- **U1** Bindestrich-Teile werden einzeln geprüft (Zutaten, Titel, Schritte), mit den Teilen als Nachbarn
+  („Soja-Joghurt“ bleibt harmlos). Merkmal am Wort gilt für alle Teile („vegetarische Spinat-Schinken-Röllchen“).
+  Fehlfreunde auch über Teile hinweg, nur für die überdeckten Teile (`isPartFalseFriend`: „Burrata-Rinderherz-Tomaten“
+  frei, „Lachs-Sole“ bleibt Fisch). Ein ganzes Wort als Fehlfreund blendet die Teile nicht mehr aus.
+- **U2** „pesto“ in 8 Sprachen Laktose (neues Feld `strictKeys`: „Mandel-Pesto“ nicht harmlos, nur Merkmal „vegan“),
+  Tzatziki/Zaziki, ranch dressing, white sauce, fr „glace“ (nur ganz, nur Zutaten; Fehlfreunde sucre glace, thé glacé,
+  marrons glacés …), pl „beszamel“.
+- **U3** Hafer in allen 8 Sprachen Gluten: de hafer, en oat/oats/oatmeal/oatcake, fr avoine, es/it avena, pt aveia, nl
+  haver, pl owsian/owies/owsa. „glutenfrei“ hebt auf. Hafermilch bleibt in der Vorratsgruppe „other“ (`guessCategory`).
+- **U4** Maultaschen → Ei; Spinatmaultaschen und Gemüsesülze nicht mehr Fehlfreund (vegetarisch Konflikt);
+  `keyMarkers`: „ricotta“ macht Maultaschen vegetarisch („Spinat-Ricotta-Maultaschen“). Tortellini/Tortelloni/Ravioli
+  → Ei + Laktose (de über en, it).
+- **U5** Neues Feld `notInherited` (de: „toast“): englisches `exact`/`ingredientOnly` gilt nicht im Deutschen →
+  Vollkorntoast, Buttertoast, Toastscheiben Gluten; en „toast“ Gluten-Suchwort, nur in Zutaten („Toast the pine nuts“).
+  de Fehlfreund „toasted“.
+- **U6** Rückbezug im Schritt nur mit Artikel (`articles` je Sprache, „die Milch“, „the milk“) oder bei Wörtern mit
+  eigenen Beiwörtern („Brühe“ nach „Gemüsebrühe“); die harmlose Zutat darf auch im selben Satz stehen. Titel wie bisher.
+  „1 EL Butter“ nach Erdnussbutter, „Melt butter“, „Schuss Milch“ nach Kokosmilch, „mit Mehl“ nach Mandelmehl → Treffer.
+- **U7** Fisch: rote/grüne Currypaste, curry paste (+ fr/es/it/pt/nl/pl), caesar, fr lieu noir/jaune, bar, de Crevette.
+  Merkmal zwei Wörter davor zählt, wenn dazwischen nur ein Beiwort steht („vegane rote Currypaste“; nicht über
+  „und/mit“ = `linkWords`, nicht über ein Lebensmittel). fr „pâte de curry“, it „pasta di curry“, nl currypasta kein Gluten.
+- **U8** Vegetarisch: it macinato und pl mielone nur als Hauptwort (`nounKeys`/`nounLead`; „pepe macinato“,
+  „mielony pieprz“ frei), fr escalope, boulette (frei mit pois/lentille/légume …), pâté (nur mit Akzent, `accentKeys`;
+  „pâtes“, „pâte“ frei), de Brät (mit Akzent; „braten“, „Bräter“ frei), Bratenfond/-saft/-soße. Brühe einheitlich:
+  de Brühe/Brühwürfel, en stock/broth/gravy/bouillon, fr bouillon, it brodo, es/pt caldo, nl bouillon Konflikt, außer
+  mit Gemüse-Beiwort (`keyMarkers`). Fehlfreunde: stocken, überbrühen, brühen, Stockbrot, court-bouillon, bouillonner,
+  caldoso. „poulet au soja“ Konflikt (`withPrepositions` au/aux/al: kein Stoff). Titel zählt bei Ernährung als letztes
+  Netz (nur wenn Zutaten und Schritte nichts zeigen); Fehlfreunde Pilz-/Gemüse-/Kartoffelgulasch, Blumenkohlsteak u. a.
+- **U9** Grundvorrat nur in eine Richtung locker (`statesFit(oneWay:)`): Dosentomaten, Paprika geräuchert, Ingwer
+  gemahlen, Räucherlachs im Grundvorrat streichen nichts Frisches mehr.
+- **U10** Gemahlen/geräuchert wird bei Paprika, Ingwer, Knoblauch, Chili, Zwiebel (8 Sprachen, `freshAndSpiceWords`)
+  nicht überbrückt: „Paprika“ bucht nicht „Paprika geräuchert“. Zimt, Speck, Kichererbsen wie bisher.
+- **P1-Rest** Grundwort am Ende (`baseWords`, `sharesBaseWord`, nur de): Toastbrot/Brot, Olivenöl/Öl,
+  Kidneybohnen/Bohnen, Rotkohl/Kohl, Kochschinken/Schinken, Büffelmozzarella/Mozzarella; Nachsilben „brustfilet“,
+  „würfel“; Sperre `baseWordBlock` (Blumen-, Rosen-, Grünkohl, Kaffee-, Kakaobohnen, Paniermehl …), pflanzliche
+  Wortanfänge und Lebensmittel vorn bleiben anders (Kokosöl, Eiernudeln). en „bell“ und „romaine“ beschreiben,
+  „green beans“ = beans. Tomatenmark, Eierlikör, Süßkartoffeln, Milchreis bleiben getrennt.
+- **E6-Rest** `SavedRecipe.openedAt` (beim Öffnen gesetzt); Einkaufs-Vorschläge nur aus geöffneten, ungekochten
+  Rezepten (`ShoppingSuggestions.sources`).
+- **E12-Rest** `SavedRecipe.rescuedCount` = beim Kochen abgebuchte Vorräte (nach „Rückgängig“ weniger); Karte, Abzeichen
+  und Fortschritt zählen `rescuedItems` (ältere Einträge ohne Zahl: Zutaten wie bisher). Beispieldaten 2 + 2.
+- Tests `testLauf8U1…` bis `testLauf8E12…`. Fachlich angepasst (mit Kommentar): „Nudeln einweichen“ → „Die Nudeln
+  einweichen“ (U6); Spinatmaultaschen/Gemüsesülze von „fine“ nach „meat“ (U4); „bell peppers“, „green beans“ aus den
+  Gegenproben (P1).
+
+### Geändert (Aussehen)
+- **G1** Ergebnis: oben links nur Kamera-Symbol „Neu fotografieren“; „KI-Schätzung aus dem Foto“ unter „5 Zutaten erkannt“.
+- **G3 (App-Teil)** `theme.surface = .outlined` (Kacheln mit Rand), Ernährungs-Kacheln mit Unterzeile.
+- **G4 (App-Teil)** `paywall.fine.sample` über `AppConfig(texts:)` mit U+2060 (wie Spurenfrei).
+- **G5** Gerettet: Inhalt endet `Kitchen.barClearance` (96) über dem Rand.
+- **G6** Start: `KitchenBottomFade` (24 pt Verlauf, deckend bis unten hinter Knopf und Leiste); „Hat Zeit“ bricht um
+  (FlowLayout) statt halber dritter Kapsel.
+- **G7** Bearbeiten: Bild und Namensfeld in einer Zeile, Gruppen mit 16 pt, Rand 20, eigene Kopfzeile mit „Fertig“
+  als Text, Datum heute/drüber rot (`UseByLabel.isUrgent`).
+- **G8** Rezept: Verlauf hinter „Jetzt kochen“, Inhalt endet Knopf + 24, Schritte mit großen Nummern und Linien.
+- **G9** Einkaufsliste als eine Spalte mit 20 pt Rand (ScrollView statt eingerückter Liste; Löschen über langes Drücken
+  und VoiceOver), Titelzeile fester Höhe, „+“ Espresso/Warmgrau, Hinweis mit Zeichnung statt leerer Fläche,
+  „Beispieldaten“ unten.
+- **G10** „fehlt“ Schieferblau #3B5878 auf #E4E7EC (5,9:1; dunkel #B4C6DB/#29323D 7,4:1); „Verwendet: …“ bricht nur
+  ganze Wörter (`UnbrokenText`); Hauptknopf „<erstes Rezept> kochen“ unten mit Verlauf, „In den Vorrat“ umrandet;
+  Häkchen im Namensschild (gleich hoch).
+- **G11** Rezepte: gekochte Karten voll lesbar, nur Bild gedämpft mit Häkchen; Feld „Neue Rezepte“ (Kamera).
+- **G13** Datenschutz-Zeile auf Seite 1 gekürzt (8 Sprachen, ehrlich: Foto wird übertragen).
+- **G14 (App-Teil)** Profil: eigene Zeilen mit Symbol (Küchenprofil, Erinnerungen, Vorschlag Grundvorrat).
+- **G15** Woche: leere Tage als Punkt, zwei Kennzahlen („2 von 3 Reste-Gerichte diese Woche“, „2 Tage in Folge gekocht“).
+- Tests `testLauf8G…`. Neue Texte in 8 Sprachen, `check_strings.py` OK.
+
+### Offen / nur im Kern oder Proxy
+- **fridge.ts: Hafer in Gluten-Liste aufnehmen** (Proxy-Zweig, nicht hier geändert).
+- G2 Fragebogen/Zustimmung/Bezahlseite: Kern kennt nur Weiß/Grau/Akzentverlauf (`Backdrop`), keinen Creme-Grund und
+  keine eigene Überschrift-Schrift → Kern-Wunsch `Theme.screenColor`/`headingDesign`.
+- G3 „Vegan“ allein in der zweiten Reihe, Fläche darunter leer: Kern-Raster (zwei Spalten).
+- G4 Rest: Links gestapelt, Abzeichen ohne Zahl (Kern-Bezahlseite).
+- G12 größte Schrift auf der Bezahlseite: Kern; kein App-Teil.
+- G13 Fortschrittsbalken links 76 / rechts 21: Kern.
+- G14 Rest: Einzüge der Kern-Zeilen (Gratis-Analysen, Käufe wiederherstellen), „Fertig“-Kapsel von iOS in Profil (Kern).
+- Q9-Rest (echtes Antippen) unverändert ohne UI-Test-Ziel.
+- pl kennt keine Artikel: Rückbezug im Schritt nur über ten/ta/to … oder Gemüse-Beiwort; mehr Treffer als vorher möglich.
+
+### Kompilier-Risiken (kein Mac)
+- `FoodWords.swift`: `if !wholeFriend, var hit = match(...)`; `if let accented …, let original, …` (Kurzform);
+  getypte Tupel-Liste `[(text: String, isTitle: Bool)]`; `Hit` mit neuen Feldern (Memberwise-Init).
+- `Models.swift`: `isDisjoint(with: spiceStates)` mit Set; `Array(long)` + `letters[..<split]`.
+- `PantryView.swift`: `.listSectionSpacing(_:)`, `.contentMargins(.horizontal, _, for: .scrollContent)` (iOS 17),
+  `SwiftUI.Section { } footer: { if … }`, `ForEach(Array(open.enumerated()), id: \.element.id)`.
+- `OtherViews.swift`: `Toggle(isOn: Binding(get:set:)) { Label }` mit `Task` im Setter.
+- SwiftData: neue Felder `openedAt`, `rescuedCount` (optional, leichte Migration).
+- Tests `@MainActor` bei View-Statics (`UnbrokenText.words`, `DetectedScene.checkSize`, `KitchenBottomFade.fade`).
+
 ## Prüfrunde 27.12., Lauf 7
 
 Grundlage: Nachprüfung Lauf 6 Funktion (S1–S8, Reste) und Design (E1–E15), Stand 5d4149930. Kern unverändert, Swift

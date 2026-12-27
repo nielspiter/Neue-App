@@ -39,8 +39,8 @@ struct ProgressScreen: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E11): Inhalt endet mit Abstand über der Menüleiste.
-                .padding(.bottom, 40)
+                // Lauf 7 (E11), Lauf 8 (G5): Inhalt endet mindestens Leistenhöhe + 16 über dem unteren Rand.
+                .padding(.bottom, Kitchen.barClearance)
             }
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.progress"))
@@ -127,19 +127,49 @@ struct ProgressScreen: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
                 Rectangle().fill(Kitchen.line).frame(height: 1)
+                // Lauf 8 (G15): zwei Kennzahlen nebeneinander statt eines Satzes, der „2 / Tage in Folge“ umbrach.
                 // Verbesserung 1: Serien-Flamme dunkelbraun, kein zweites Grün.
-                Label {
-                    Text(weekLine).font(.subheadline).foregroundStyle(Kitchen.ink)
-                } icon: {
-                    Image(systemName: "flame").foregroundStyle(Kitchen.ink)
+                HStack(alignment: .top, spacing: 12) {
+                    weekMetric(value: T("progress.of", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal),
+                               caption: T("progress.week.metric.cooked"), systemImage: "fork.knife")
+                    weekMetric(value: "\(streak)", caption: streak == 1 ? T("progress.week.metric.streak.one")
+                                   : T("progress.week.metric.streak"), systemImage: "flame")
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(weekLine)
             }
         }
     }
 
-    /// Ein Tag: Zahl, Balken (leer ein flacher Strich), Buchstabe; heute in einer dunklen Kapsel.
+    /// Laufende Serie in Tagen (nicht die beste).
+    private var streak: Int { Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current }
+
+    /// Lauf 8 (G15): Zahl groß, Beschriftung klein darunter, je halbe Breite.
+    private func weekMetric(value: String, caption: String, systemImage: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: systemImage)
+                .font(.subheadline)
+                .foregroundStyle(Kitchen.ink)
+                .frame(width: 20)
+                .padding(.top, 3)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(value)
+                    .font(.system(.title3, design: .serif, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(1)
+                Text(caption)
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Ein Tag: Zahl, Balken (leer ein Punkt), Buchstabe; heute in einer dunklen Kapsel.
     private func weekBar(count: Int, top: Int, letter: String, isToday: Bool) -> some View {
-        let fill: Color = count > 0 ? Kitchen.saved.opacity(isToday ? 1 : 0.7) : Kitchen.saved.opacity(0.15)
+        let fill: Color = count > 0 ? Kitchen.saved.opacity(isToday ? 1 : 0.7) : Kitchen.saved.opacity(0.3)
         let number: String = count > 0 ? String(count) : " "
         let height: CGFloat = RescueGoal.barHeight(count: count, top: top, full: 56)
         return VStack(spacing: 4) {
@@ -147,9 +177,18 @@ struct ProgressScreen: View {
                 .font(.caption2.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(Kitchen.savedText)
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(fill)
-                .frame(height: height)
+            // Lauf 8 (G15): leerer Tag als Punkt statt 4-pt-Strich; Höhe sonst nach Menge (`RescueGoal.barHeight`).
+            Group {
+                if count > 0 {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(fill)
+                        .frame(height: height)
+                } else {
+                    Circle()
+                        .fill(fill)
+                        .frame(width: RescueGoal.emptyDot, height: RescueGoal.emptyDot)
+                }
+            }
             Text(letter)
                 .font(.caption2.weight(isToday ? .bold : .regular))
                 .foregroundStyle(isToday ? Kitchen.buttonText : Kitchen.secondary)
@@ -250,7 +289,7 @@ struct ProgressScreen: View {
         BadgeProgress.Counts(
             saved: recipes.count,
             cooked: cooked.count,
-            rescued: cooked.reduce(0) { $0 + ($1.idea?.uses.count ?? 0) },
+            rescued: SavedRecipe.rescuedTotal(cooked),
             week: Achievements.cookedThisWeek(recipes),
             goal: Achievements.weeklyGoal,
             streak: Streaks.compute(dates: cooked.compactMap(\.cookedAt)).current
@@ -361,9 +400,12 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("export.footer"))
                 }
+                // Lauf 8 (G14, App-Teil): jede eigene Zeile mit Linien-Symbol, damit die Texte gleich weit eingerückt stehen.
                 Section {
-                    Button(T("profile.redo")) { OnboardingStore.reset() }
-                    Toggle(T("profile.reminder"), isOn: Binding(get: { reminder }, set: { on in
+                    Button { OnboardingStore.reset() } label: {
+                        Label(T("profile.redo"), systemImage: "slider.horizontal.3")
+                    }
+                    Toggle(isOn: Binding(get: { reminder }, set: { on in
                         Task {
                             if on {
                                 reminder = await PantryReminder.enable(context: context)
@@ -373,7 +415,9 @@ struct ProfileScreen: View {
                                 reminder = false
                             }
                         }
-                    }))
+                    })) {
+                        Label(T("profile.reminder"), systemImage: "bell")
+                    }
                     // Abgelehnt: iOS fragt nicht noch einmal. Weg in die iPhone-Einstellungen zeigen.
                     if reminderDenied {
                         Button {
@@ -392,7 +436,9 @@ struct ProfileScreen: View {
                               axis: .vertical)
                         .lineLimit(2...5)
                     if Staples.parse(staples).isEmpty {
-                        Button(T("staples.suggest")) { staples = T("staples.defaults") }
+                        Button { staples = T("staples.defaults") } label: {
+                            Label(T("staples.suggest"), systemImage: "text.badge.plus")
+                        }
                     }
                 } header: {
                     Text(T("staples.title"))

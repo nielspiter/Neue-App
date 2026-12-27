@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Prends ton frigo en photo, Restlos te propose des recettes adaptées.";
 "q.welcome.b1" = "Une photo au lieu de chercher des recettes";
 "q.welcome.b2" = "Moins jeter, moins acheter";
-"q.welcome.b3" = "Réserves, recettes et liste de courses restent sur ton iPhone ; la photo du frigo n'est envoyée que brièvement pour reconnaître les ingrédients";
+"q.welcome.b3" = "Réserves et recettes restent sur ton iPhone ; seule la photo est envoyée brièvement";
 "q.diet.title" = "Comment manges-tu ?";
 "q.diet.all" = "De tout";
 "q.diet.vegetarian" = "Végétarien";
@@ -323,3 +323,14 @@
 "pantry.edit.over" = "Dépassé de %d jours (%@)";
 "pantry.edit.plus.one" = "+1 jour";
 "pantry.edit.plus" = "+%d jours";
+"q.diet.all.sub" = "Viande, poisson, tout";
+"q.diet.vegetarian.sub" = "Sans viande ni poisson";
+"q.diet.vegan.sub" = "Rien d'origine animale";
+"result.cta" = "Cuisiner : %@";
+"saved.new.title" = "Nouvelles recettes";
+"saved.new.sub" = "Une photo du frigo, trois nouvelles idées.";
+"shopping.hint" = "S'il manque quelque chose à une recette, un geste l'ajoute ici.";
+"shopping.delete" = "Supprimer";
+"progress.week.metric.cooked" = "Plats anti-gaspi cette semaine";
+"progress.week.metric.streak" = "Jours de cuisine d'affilée";
+"progress.week.metric.streak.one" = "Jour de cuisine d'affilée";

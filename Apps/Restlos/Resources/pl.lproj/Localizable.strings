@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Zrób zdjęcie lodówki, a Restlos zaproponuje pasujące przepisy.";
 "q.welcome.b1" = "Jedno zdjęcie zamiast szukania przepisów";
 "q.welcome.b2" = "Mniej wyrzucać, mniej kupować";
-"q.welcome.b3" = "Zapasy, przepisy i lista zakupów zostają na Twoim iPhonie; zdjęcie lodówki jest wysyłane tylko na chwilę, by rozpoznać składniki";
+"q.welcome.b3" = "Zapasy i przepisy zostają na Twoim iPhonie; tylko zdjęcie jest na chwilę wysyłane";
 "q.diet.title" = "Jak się odżywiasz?";
 "q.diet.all" = "Jem wszystko";
 "q.diet.vegetarian" = "Wegetariańsko";
@@ -323,3 +323,14 @@
 "pantry.edit.over" = "Po terminie od %d dni (%@)";
 "pantry.edit.plus.one" = "+1 dzień";
 "pantry.edit.plus" = "+%d dni";
+"q.diet.all.sub" = "Mięso, ryby, wszystko";
+"q.diet.vegetarian.sub" = "Bez mięsa i ryb";
+"q.diet.vegan.sub" = "Nic od zwierząt";
+"result.cta" = "Ugotuj: %@";
+"saved.new.title" = "Nowe przepisy";
+"saved.new.sub" = "Jedno zdjęcie lodówki, trzy nowe pomysły.";
+"shopping.hint" = "Gdy przepisowi czegoś brakuje, jedno stuknięcie doda to tutaj.";
+"shopping.delete" = "Usuń";
+"progress.week.metric.cooked" = "Dania z resztek w tym tygodniu";
+"progress.week.metric.streak" = "Dni gotowania z rzędu";
+"progress.week.metric.streak.one" = "Dzień gotowania z rzędu";

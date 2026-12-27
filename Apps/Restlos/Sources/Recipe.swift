@@ -32,6 +32,8 @@ enum AppRecipe {
         // schlichte Liste; ohne diese Angabe würde `.plain` das farbige Band wählen (`Theme.resolvedProfile`).
         theme.backdrop = .plain
         theme.layout.profile = .list
+        // Lauf 8 (G3): Kacheln im Fragebogen mit feinem Rand; auf reinem Weiß waren sie unsichtbar („ohne Karten“).
+        theme.surface = .outlined
         return theme
     }()
 
@@ -65,9 +67,16 @@ enum AppRecipe {
             "consent.control.title": T("kern.consent.control.title"),
             "consent.control.detail": T("kern.consent.control.detail"),
             "consent.agree": T("kern.consent.agree"),
-            "capture.private": T("kern.capture.private")
+            "capture.private": T("kern.capture.private"),
+            // Lauf 8 (G4): „Beispielpreise, nur für Bildschirmfotos.“ erscheint nur auf der Bezahlseite der Bildschirmfotos
+            // (`-showPaywall YES`, nie im App Store) und stand dort mitten im Kleingedruckten. Leer kann der Kern-Text nicht
+            // gesetzt werden (leer = Standard), darum ein unsichtbarer Wortverbinder, wie in Spurenfrei.
+            "paywall.fine.sample": hiddenSampleNote
         ]
     )
+
+    /// Unsichtbarer, nicht leerer Text (U+2060 WORD JOINER) für den Beispielpreis-Hinweis.
+    static let hiddenSampleNote = "\u{2060}"
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
@@ -155,10 +164,11 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "diet", title: T("q.diet.title"),
+                // Lauf 8 (G3): je eine kurze Erklärung, damit die Kacheln nicht leer wirken und klar ist, was zählt.
                 kind: .choice([
-                    OnboardingOption("all", title: T("q.diet.all"), systemImage: "fork.knife"),
-                    OnboardingOption("vegetarian", title: T("q.diet.vegetarian"), systemImage: "carrot"),
-                    OnboardingOption("vegan", title: T("q.diet.vegan"), systemImage: "leaf")
+                    OnboardingOption("all", title: T("q.diet.all"), subtitle: T("q.diet.all.sub"), systemImage: "fork.knife"),
+                    OnboardingOption("vegetarian", title: T("q.diet.vegetarian"), subtitle: T("q.diet.vegetarian.sub"), systemImage: "carrot"),
+                    OnboardingOption("vegan", title: T("q.diet.vegan"), subtitle: T("q.diet.vegan.sub"), systemImage: "leaf")
                 ])
             ),
             OnboardingQuestion(

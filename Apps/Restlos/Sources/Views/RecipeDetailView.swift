@@ -44,8 +44,8 @@ struct RecipeDetailView: View {
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 24)
-                        // Lauf 7 (E7): Inhalt endet mit Abstand über „Jetzt kochen“ (Karte „5 Schritte“ nicht halb verdeckt).
-                        .padding(.bottom, 40)
+                        // Lauf 7 (E7), Lauf 8 (G8): Inhalt endet mindestens Knopfhöhe + 24 über „Jetzt kochen“.
+                        .padding(.bottom, Kitchen.buttonClearance)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Kitchen.background,
                                     in: UnevenRoundedRectangle(topLeadingRadius: Self.sheetRadius, topTrailingRadius: Self.sheetRadius,
@@ -62,6 +62,13 @@ struct RecipeDetailView: View {
         .background(Kitchen.background.ignoresSafeArea())
         .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        // Lauf 8 (E6-Rest): Geöffnet = gemerkt; nur solche Rezepte liefern Einkaufs-Vorschläge. Beispiel-Rezepte liegen nicht
+        // im Speicher (`modelContext` leer) und bleiben unberührt.
+        .onAppear {
+            guard saved.openedAt == nil, saved.modelContext != nil else { return }
+            saved.openedAt = .now
+            try? context.save()
+        }
         .navigationTitle(saved.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
@@ -294,14 +301,25 @@ struct RecipeDetailView: View {
     }
 
     private func stepsPreview(_ idea: RecipeIdea) -> some View {
+        // Lauf 8 (G8): Schritte als Liste mit großen Nummern (New York) und feinen Trennlinien.
         KitchenBox {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text(T("recipe.steps", idea.steps.count)).font(.headline).foregroundStyle(Kitchen.ink)
+                    .accessibilityAddTraits(.isHeader)
                 ForEach(Array(idea.steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Kitchen.ink).frame(width: 20)
-                        Text(step).font(.body).foregroundStyle(Kitchen.ink)
+                    if index > 0 { Rectangle().fill(Kitchen.line).frame(height: 1) }
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Text("\(index + 1)")
+                            .font(.system(.title2, design: .serif, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Kitchen.ink)
+                            .frame(width: RecipeSteps.numberWidth, alignment: .leading)
+                        Text(step)
+                            .font(.body)
+                            .foregroundStyle(Kitchen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -337,14 +355,10 @@ struct RecipeDetailView: View {
             }
             .buttonStyle(KitchenPrimaryButtonStyle())
             .padding(.horizontal, Kitchen.edge)
-            .padding(.top, 14)
+            // Lauf 8 (G8): 24 pt Verlauf, darunter deckend; „5 Schritte“ scheint nicht mehr halb durch.
+            .padding(.top, KitchenBottomFade.fade)
             .padding(.bottom, 10)
-            .background {
-                LinearGradient(colors: [Kitchen.background.opacity(0), Kitchen.background], startPoint: .top,
-                               endPoint: UnitPoint(x: 0.5, y: 0.35))
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-            }
+            .background { KitchenBottomFade() }
         }
     }
 
@@ -418,6 +432,8 @@ struct RecipeDetailView: View {
     /// Falsch abgebucht? Dieses eine Ding zurück in den Kühlschrank (`Pantry.putBack`, getestet).
     private func undoUsed(_ item: PantryItem) {
         let rest = Pantry.putBack(item, from: usedNow)
+        // Lauf 8 (E12-Rest): „gerettet“ zählt nur, was abgebucht bleibt.
+        saved.rescuedCount = rest.count
         try? context.save()
         withAnimation { usedNow = rest }
         Task { await PantryReminder.refresh(context: context) }
@@ -429,6 +445,8 @@ struct RecipeDetailView: View {
         if isLast {
             saved.cookedAt = .now
             if let idea = saved.idea { usedNow = markPantryUsed(idea) }
+            // Lauf 8 (E12-Rest): „3 gerettet“ = abgebuchte Vorräte, nicht die Zahl der Zutaten.
+            saved.rescuedCount = usedNow.count
             try? context.save()
             stopTimer()
             celebrate = true
@@ -441,6 +459,11 @@ struct RecipeDetailView: View {
     }
 }
 
+/// Lauf 8 (G8): Maße der Schritt-Liste (große Nummern links, getestet).
+enum RecipeSteps {
+    static let numberWidth: CGFloat = 28
+}
+
 /// Lauf 7 (Rest): Farbe des Kurzzeitweckers. Auch „fertig“ in Espresso: Rot bleibt „heute verbrauchen“ (getestet).
 enum TimerLook {
     static func tint(secondsLeft: Int) -> Color {
@@ -448,7 +471,8 @@ enum TimerLook {
     }
 }
 
-/// Lauf 7 (E12): Rezepte in zwei Abschnitten, offene zuerst, Gekochtes gedimmt darunter (getestet).
+/// Lauf 7 (E12): Rezepte in zwei Abschnitten, offene zuerst, Gekochtes darunter (getestet). Lauf 8 (G11): gedämpft ist
+/// nur noch das Bild der gekochten Karte, nicht die Schrift.
 enum SavedRecipeSections {
     static let cookedOpacity: Double = 0.72
 
@@ -509,17 +533,20 @@ struct SavedRecipesView: View {
                                     .foregroundStyle(Kitchen.secondary)
                                     .accessibilityAddTraits(.isHeader)
                                     .padding(.top, parts.open.isEmpty ? 0 : 12)
+                                // Lauf 8 (G11): Text voll lesbar; nur das Bild ist gedämpft und trägt ein Häkchen (`RecipeCard`).
                                 ForEach(parts.cooked) { recipe in
                                     card(recipe, diet: profile.diet, allergies: profile.allergies)
-                                        .opacity(SavedRecipeSections.cookedOpacity)
                                 }
                             }
+                            // Lauf 8 (G11): Feld „Neue Rezepte“ statt leerer Fläche unter wenigen Karten.
+                            newRecipesCard
+                                .padding(.top, 4)
                             SampleDataNote()
                                 .padding(.top, 4)
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 8)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, Kitchen.barClearance)
                     }
                 }
             }
@@ -535,11 +562,44 @@ struct SavedRecipesView: View {
         }
     }
 
+    /// Lauf 8 (G11): gestricheltes Feld mit Kamera: ein neues Foto bringt neue Rezepte.
+    private var newRecipesCard: some View {
+        Button {
+            Haptics.tap()
+            onScan()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "camera")
+                    .font(.system(size: 22, weight: .regular))
+                    .foregroundStyle(Kitchen.ink)
+                    .frame(width: 52, height: 52)
+                    .background(Kitchen.neutralFill, in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("saved.new.title")).font(Kitchen.serifCard).foregroundStyle(Kitchen.ink)
+                    Text(T("saved.new.sub")).font(.footnote).foregroundStyle(Kitchen.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.secondary)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous)
+                    .strokeBorder(Kitchen.secondary.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Kitchen.cardRadius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
     private func card(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> some View {
         NavigationLink { RecipeDetailView(saved: recipe) } label: {
             RecipeCard(recipe: recipe, rescues: rescues(recipe),
                        warning: warning(recipe, diet: diet, allergies: allergies),
-                       rescued: recipe.cookedAt != nil ? (recipe.idea?.uses.count ?? 0) : 0)
+                       rescued: recipe.rescuedItems)
         }
         .buttonStyle(.plain)
         .contextMenu {

@@ -171,12 +171,10 @@ struct HomeView: View {
         .buttonStyle(KitchenPrimaryButtonStyle())
         .accessibilityHint(T("home.cook.hint"))
         .padding(.horizontal, Kitchen.edge)
-        .padding(.top, 14)
+        // Lauf 8 (G6): 24 pt Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`).
+        .padding(.top, KitchenBottomFade.fade)
         .padding(.bottom, 12)
-        .background {
-            LinearGradient(colors: [Kitchen.background.opacity(0), Kitchen.background], startPoint: .top, endPoint: .init(x: 0.5, y: 0.35))
-                .allowsHitTesting(false)
-        }
+        .background { KitchenBottomFade() }
     }
 
     /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides (`Pantry.homeTitle`, getestet).
@@ -279,7 +277,21 @@ struct RecipeCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
+            // Lauf 8 (G11): Gekocht: nur das Bild gedämpft, mit Häkchen; Titel und Kapseln bleiben voll lesbar.
             DishThumbnail(title: recipe.title, photo: recipe.photo, size: Self.thumbnailSize)
+                .opacity(recipe.cookedAt != nil ? SavedRecipeSections.cookedOpacity : 1)
+                .overlay(alignment: .bottomTrailing) {
+                    if recipe.cookedAt != nil {
+                        Image(systemName: "checkmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Kitchen.buttonText)
+                            .frame(width: 24, height: 24)
+                            .background(Kitchen.buttonFill, in: Circle())
+                            .overlay { Circle().strokeBorder(Kitchen.surface, lineWidth: 2) }
+                            .offset(x: 4, y: 4)
+                            .accessibilityHidden(true)
+                    }
+                }
             VStack(alignment: .leading, spacing: 6) {
                 Text(recipe.title)
                     .font(Kitchen.serifRecipe)

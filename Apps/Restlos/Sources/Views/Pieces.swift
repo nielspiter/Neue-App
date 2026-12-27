@@ -215,6 +215,29 @@ struct KitchenNotice: View {
     }
 }
 
+/// Lauf 8 (G10): Text, der nur zwischen ganzen Wörtern umbricht. iOS trennt deutsche Wörter sonst mit Bindestrich
+/// („Cherry-/tomaten“). Jedes Wort steht für sich im Fließ-Layout; VoiceOver liest den ganzen Satz.
+struct UnbrokenText: View {
+    let text: String
+
+    /// Wörter mit ihren Satzzeichen („Verwendet:“, „Eier,“), getestet.
+    static func words(_ text: String) -> [String] {
+        var out: [String] = []
+        for piece: Substring in text.split(separator: Character(" ")) where !piece.isEmpty { out.append(String(piece)) }
+        return out
+    }
+
+    var body: some View {
+        FlowLayout(spacing: 4) {
+            ForEach(Array(Self.words(text).enumerated()), id: \.offset) { _, word in
+                Text(word).fixedSize()
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+}
+
 /// Breite des weichen Auslaufs am rechten Rand (Lauf 7, E11; getestet: schmaler als der Rand plus eine halbe Kapsel).
 enum KitchenFade {
     static let width: CGFloat = 36
@@ -361,6 +384,9 @@ enum RescueGoal {
 
     /// Lauf 7 (E13): Höhe eines Wochenbalkens. Leer ein flacher Strich (4), sonst im Verhältnis zu einer Skala von
     /// mindestens 3 (eine Sache ist ein Drittel, nicht der ganze Balken), mindestens 10 pt.
+    /// Lauf 8 (G15): Durchmesser des Punkts für einen leeren Tag (statt eines 4-pt-Strichs).
+    static let emptyDot: CGFloat = 6
+
     static func barHeight(count: Int, top: Int, full: CGFloat) -> CGFloat {
         guard count > 0 else { return 4 }
         let scale: CGFloat = CGFloat(max(top, 3))

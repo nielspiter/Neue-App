@@ -102,7 +102,8 @@ enum Achievements {
     static func evaluate(context: ModelContext, badges: BadgeStore) {
         let all = (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []
         let cooked = all.filter { $0.cookedAt != nil }
-        let rescued = cooked.reduce(0) { $0 + ($1.idea?.uses.count ?? 0) }
+        // Lauf 8 (E12-Rest): abgebuchte Vorräte, wie auf den Karten.
+        let rescued: Int = SavedRecipe.rescuedTotal(cooked)
         badges.evaluate("first_scan", when: !all.isEmpty)
         badges.evaluate("first_cook", when: !cooked.isEmpty)
         badges.evaluate("cook_5", when: cooked.count >= 5)

@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Pantry, recipes and shopping list stay on your iPhone; the fridge photo is only sent briefly to spot ingredients";
+"q.welcome.b3" = "Pantry and recipes stay on your iPhone; only the photo is sent briefly";
 "q.diet.title" = "How do you eat?";
 "q.diet.all" = "Everything";
 "q.diet.vegetarian" = "Vegetarian";
@@ -323,3 +323,14 @@
 "pantry.edit.over" = "%d days past (%@)";
 "pantry.edit.plus.one" = "+1 day";
 "pantry.edit.plus" = "+%d days";
+"q.diet.all.sub" = "Meat, fish, everything";
+"q.diet.vegetarian.sub" = "No meat or fish";
+"q.diet.vegan.sub" = "Nothing from animals";
+"result.cta" = "Cook %@";
+"saved.new.title" = "New recipes";
+"saved.new.sub" = "One photo of your fridge, three new ideas.";
+"shopping.hint" = "If a recipe is missing something, one tap puts it here.";
+"shopping.delete" = "Delete";
+"progress.week.metric.cooked" = "Leftover meals this week";
+"progress.week.metric.streak" = "Days in a row cooking";
+"progress.week.metric.streak.one" = "Day in a row cooking";

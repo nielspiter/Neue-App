@@ -7,7 +7,7 @@
 "q.welcome.sub" = "Maak een foto van je koelkast, Restlos stelt passende recepten voor.";
 "q.welcome.b1" = "Eén foto in plaats van recepten zoeken";
 "q.welcome.b2" = "Minder weggooien, minder kopen";
-"q.welcome.b3" = "Voorraad, recepten en boodschappenlijst blijven op je iPhone; de koelkastfoto wordt alleen even verstuurd om ingrediënten te herkennen";
+"q.welcome.b3" = "Voorraad en recepten blijven op je iPhone; alleen de foto wordt even verstuurd";
 "q.diet.title" = "Hoe eet je?";
 "q.diet.all" = "Alles";
 "q.diet.vegetarian" = "Vegetarisch";
@@ -323,3 +323,14 @@
 "pantry.edit.over" = "Al %d dagen over (%@)";
 "pantry.edit.plus.one" = "+1 dag";
 "pantry.edit.plus" = "+%d dagen";
+"q.diet.all.sub" = "Vlees, vis, alles";
+"q.diet.vegetarian.sub" = "Zonder vlees en vis";
+"q.diet.vegan.sub" = "Niets van dieren";
+"result.cta" = "%@ koken";
+"saved.new.title" = "Nieuwe recepten";
+"saved.new.sub" = "Eén foto van je koelkast, drie nieuwe ideeën.";
+"shopping.hint" = "Mist er iets voor een recept, dan zet één tik het hier.";
+"shopping.delete" = "Verwijderen";
+"progress.week.metric.cooked" = "Restjesgerechten deze week";
+"progress.week.metric.streak" = "Dagen op rij gekookt";
+"progress.week.metric.streak.one" = "Dag op rij gekookt";

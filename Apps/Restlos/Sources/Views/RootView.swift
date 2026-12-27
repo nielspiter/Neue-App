@@ -109,7 +109,12 @@ struct RootView: View {
         for (index, idea) in demo.recipes.enumerated() {
             let recipe = SavedRecipe(idea: idea, photo: nil)
             recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
-            if index > 0 { recipe.cookedAt = recipe.savedAt }
+            recipe.openedAt = recipe.savedAt
+            if index > 0 {
+                recipe.cookedAt = recipe.savedAt
+                // Lauf 8 (E12-Rest): je zwei abgebuchte Vorräte, zusammen die vier aus „demo.used“ („Insgesamt 4 gerettet“).
+                recipe.rescuedCount = 2
+            }
             context.insert(recipe)
         }
         try? context.save()
