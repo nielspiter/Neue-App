@@ -195,34 +195,78 @@ struct ShoppingList: View {
 
 // MARK: Erinnerungen
 
+/// Schutzschicht um die Mitteilungszentrale von iOS. In der App die echte (`SystemReminderCenter`), in Tests eine
+/// Attrappe: So ist auch der Zweig „Erinnerungen an und erlaubt“ prüfbar, ohne dass der Simulator Mitteilungen erlaubt.
+protocol ReminderCenter {
+    func isAuthorized() async -> Bool
+    func pendingIDs() async -> [String]
+    func add(_ request: UNNotificationRequest) async
+    func remove(_ ids: [String])
+    func removeDelivered()
+}
+
+struct SystemReminderCenter: ReminderCenter {
+    func isAuthorized() async -> Bool { await Reminders.isAuthorized() }
+
+    func pendingIDs() async -> [String] {
+        let requests: [UNNotificationRequest] = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        return requests.map { $0.identifier }
+    }
+
+    func add(_ request: UNNotificationRequest) async {
+        try? await UNUserNotificationCenter.current().add(request)
+    }
+
+    func remove(_ ids: [String]) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    func removeDelivered() {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+    }
+}
+
 @MainActor
 enum PantryReminder {
     /// Frühere Fassung plante nur eine Erinnerung unter dieser Kennung.
     static let legacyID = "restlos.useby"
+    /// Frühere Fassung: tägliche Abendfrage um 17:30, auch an Tagen mit „bald verbrauchen“ um 17:00. Wird beim
+    /// Neuplanen entfernt; jetzt einzelne Abendfragen nur an Tagen ohne andere Mitteilung (`UseByPlan.eveningDates`).
     static let eveningID = "restlos.evening"
 
-    /// Je Ding eine Erinnerung am Vortag und am Tag selbst um 17 Uhr (UseByPlan). Wird bei jedem Start, nach jeder
-    /// Änderung am Vorrat und nach dem Kochen neu geplant.
+    /// Je Ding eine Erinnerung am Vortag und am Tag selbst um 17 Uhr (UseByPlan), an den übrigen Tagen die Abendfrage.
+    /// Wird bei jedem Start, nach jeder Änderung am Vorrat und nach dem Kochen neu geplant.
     static func refresh(context: ModelContext) async {
-        Reminders.cancel([legacyID])
-        await DueReminders.cancelAll(group: UseByPlan.group)
-        guard UserDefaults.standard.bool(forKey: RestlosKeys.reminder), await Reminders.isAuthorized() else { return }
+        await refresh(context: context, center: SystemReminderCenter(), defaults: UserDefaults.standard, now: Date())
+    }
+
+    static func refresh(context: ModelContext, center: any ReminderCenter, defaults: UserDefaults, now: Date) async {
+        let prefix: String = "\(UseByPlan.group).due."
+        let planned: [String] = await center.pendingIDs()
+        center.remove([legacyID, eveningID] + planned.filter { $0.hasPrefix(prefix) })
+        guard defaults.bool(forKey: RestlosKeys.reminder), await center.isAuthorized() else { return }
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
-        let center = UNUserNotificationCenter.current()
         // Nachholen höchstens einmal: Der Zeitpunkt wird gemerkt, danach zählt nur noch, was später dazukommt.
-        let batches = UseByPlan.planAndRemember(open)
+        let batches: [UseByPlan.Batch] = UseByPlan.planAndRemember(open, now: now, defaults: defaults)
         for batch in batches {
             let body = UseByPlan.body(for: batch)
             guard !body.isEmpty else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = T("rem.useby.title")
-            content.body = body
-            content.sound = .default
-            content.threadIdentifier = UseByPlan.group
-            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: batch.date)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            try? await center.add(UNNotificationRequest(identifier: batch.id, content: content, trigger: trigger))
+            await center.add(request(id: batch.id, title: T("rem.useby.title"), body: body, at: batch.date))
         }
+        for date in UseByPlan.eveningDates(after: batches, now: now) {
+            await center.add(request(id: UseByPlan.eveningID(date), title: "Restlos", body: T("rem.evening"), at: date))
+        }
+    }
+
+    private static func request(id: String, title: String, body: String, at date: Date) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        content.threadIdentifier = UseByPlan.group
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
     }
 
     /// Einschalten: fragt nach der Erlaubnis. Ohne Erlaubnis bleibt alles aus (nichts versprechen, was nicht kommt).
@@ -233,15 +277,12 @@ enum PantryReminder {
             return false
         }
         UserDefaults.standard.set(true, forKey: RestlosKeys.reminder)
-        Reminders.cancel([eveningID])
-        await Reminders.scheduleDaily(id: eveningID, hour: 17, minute: 30, title: "Restlos", body: T("rem.evening"))
         await refresh(context: context)
         return true
     }
 
     static func disable(context: ModelContext) async {
         UserDefaults.standard.set(false, forKey: RestlosKeys.reminder)
-        Reminders.cancel([eveningID])
         await refresh(context: context)
     }
 
@@ -262,8 +303,13 @@ enum PantryReminder {
 
     /// „Alle Daten löschen“: geplante und schon zugestellte Mitteilungen weg.
     static func removeAll() async {
-        Reminders.cancel([eveningID, legacyID, "restlos.timer"])
-        await DueReminders.cancelAll(group: UseByPlan.group)
-        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        await removeAll(center: SystemReminderCenter())
+    }
+
+    static func removeAll(center: any ReminderCenter) async {
+        let planned: [String] = await center.pendingIDs()
+        let own: [String] = planned.filter { $0.hasPrefix("\(UseByPlan.group).due.") }
+        center.remove([eveningID, legacyID, "restlos.timer"] + own)
+        center.removeDelivered()
     }
 }

@@ -233,6 +233,8 @@
 "home.sub.empty" = "One photo is enough: Restlos sees what's there and suggests three recipes.";
 "home.sub.cook" = "One photo, then three recipes that use exactly that up first.";
 "home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";
+"home.sub.expired" = "First look and smell whether it is still good. A photo brings three ideas for the rest.";
+"result.allergy.limited" = "Allergy check is limited: there are no search words for your language, and the AI named no allergens. Please check every ingredient yourself.";
 "home.cook" = "Cook something from it";
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";

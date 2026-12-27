@@ -58,6 +58,13 @@ struct RecipeDetailView: View {
             if saved.cookedAt != nil {
                 InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
             }
+            // J11: Mit den heutigen Angaben neu geprüft (Ernährung oder Allergien können sich seit dem Speichern geändert haben).
+            ForEach(warnings(idea), id: \.self) { warning in
+                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !usedNow.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
@@ -88,6 +95,12 @@ struct RecipeDetailView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    /// Hinweise aus `RecipeSafety.warnings` mit den aktuellen Antworten aus dem Fragebogen.
+    private func warnings(_ idea: RecipeIdea) -> [String] {
+        let profile = RecipeSafety.profile()
+        return RecipeSafety.warnings(for: idea, diet: profile.diet, allergies: profile.allergies)
     }
 
     private func ingredients(_ idea: RecipeIdea) -> some View {
@@ -296,9 +309,11 @@ struct SavedRecipesView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 16) {
                             SampleDataNote()
+                            let profile = RecipeSafety.profile()
                             ForEach(ordered) { recipe in
                                 NavigationLink { RecipeDetailView(saved: recipe) } label: {
-                                    RecipeCard(recipe: recipe, rescues: rescues(recipe))
+                                    RecipeCard(recipe: recipe, rescues: rescues(recipe),
+                                               warning: warning(recipe, diet: profile.diet, allergies: profile.allergies))
                                 }
                                 .buttonStyle(.plain)
                                 .contextMenu {
@@ -317,6 +332,12 @@ struct SavedRecipesView: View {
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.recipes"))
         }
+    }
+
+    /// J11: Passt ein gespeichertes Rezept nicht mehr zu Ernährung oder Allergien, steht es auf der Karte.
+    private func warning(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> String? {
+        guard let idea = recipe.idea else { return nil }
+        return RecipeSafety.warnings(for: idea, diet: diet, allergies: allergies).first
     }
 
     private func delete(_ recipe: SavedRecipe) {

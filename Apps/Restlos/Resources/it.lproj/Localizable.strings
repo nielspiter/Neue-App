@@ -233,6 +233,8 @@
 "home.sub.empty" = "Basta una foto: Restlos vede cosa c'è e propone tre ricette.";
 "home.sub.cook" = "Una foto, poi tre ricette che usano prima proprio questo.";
 "home.sub.fine" = "Oggi non c'è niente da consumare per forza. Una foto porta comunque tre idee.";
+"home.sub.expired" = "Prima guarda e annusa se è ancora buono. Una foto porta tre idee con il resto.";
+"result.allergy.limited" = "Controllo allergie limitato: non ci sono parole di ricerca per la tua lingua e l'IA non ha indicato allergeni. Controlla tu ogni ingrediente.";
 "home.cook" = "Cucina qualcosa con questo";
 "saved.delete" = "Elimina ricetta";
 "home.cook.hint" = "Apre la fotocamera; ciò che scade presto viene inviato come indizio.";

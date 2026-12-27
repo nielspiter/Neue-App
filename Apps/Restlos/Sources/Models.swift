@@ -70,6 +70,9 @@ struct RecipeIdea: Codable, Equatable, Hashable, Identifiable {
     /// Allergene laut KI (Proxy `allergens`, Werte wie in `AllergyCheck.selectable`): zweites Netz neben den
     /// Suchwörtern, das in jeder Sprache gilt (AllergyCheck).
     var allergens: [String] = []
+    /// Stand `allergens` gar nicht in der Antwort (älterer Proxy, gespeicherte alte Rezepte)? Dann heißt eine leere
+    /// Liste nicht „keine Allergene“, sondern „nicht gemeldet“ (AllergyCheck.isLimited). Selbst gebaute Rezepte: gemeldet.
+    var allergensMissing: Bool = false
 
     enum CodingKeys: String, CodingKey {
         case title, minutes, difficulty, servings, uses, missing, steps, kcalPerServing = "kcal_per_serving"
@@ -108,12 +111,32 @@ extension RecipeIdea {
         kcalPerServing = (try? c.decode(Int.self, forKey: .kcalPerServing)) ?? 0
         animalProducts = (try? c.decode([String].self, forKey: .animalProducts)) ?? []
         var reported: [String] = []
+        var readable = false
         if let list = try? c.decode([String].self, forKey: .allergens) {
             reported = list
+            readable = true
         } else if let text = try? c.decode(String.self, forKey: .allergens) {
             for piece: Substring in text.split(separator: Character(",")) { reported.append(String(piece)) }
+            readable = true
         }
         allergens = AllergyCheck.allergenKeys(reported)
+        allergensMissing = !readable
+    }
+
+    /// Eigene Schreib-Regel: `allergens` nur, wenn die KI es gemeldet hat. So bleibt „nicht gemeldet“ auch nach dem
+    /// Speichern erhalten (sonst stünde eine leere Liste da und das Rezept gälte als geprüft).
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(title, forKey: .title)
+        try c.encode(minutes, forKey: .minutes)
+        try c.encode(difficulty, forKey: .difficulty)
+        try c.encode(servings, forKey: .servings)
+        try c.encode(uses, forKey: .uses)
+        try c.encode(missing, forKey: .missing)
+        try c.encode(steps, forKey: .steps)
+        try c.encode(kcalPerServing, forKey: .kcalPerServing)
+        try c.encode(animalProducts, forKey: .animalProducts)
+        if !allergensMissing { try c.encode(allergens, forKey: .allergens) }
     }
 }
 
@@ -209,7 +232,9 @@ enum Pantry {
         // „green“ fehlt bewusst: „green onions“ sind Frühlingszwiebeln, „green pepper“ ist kein Pfeffer (otherThingWords).
         "of", "the", "and", "with", "fresh", "cooked", "leftover", "leftovers", "red", "yellow", "white", "small",
         "large", "big", "half", "pack", "can", "jar", "bunch", "slice", "slices", "cup", "cups", "opened", "chopped", "grated",
-        "diced", "frozen", "raw", "some"
+        "diced", "frozen", "raw", "some",
+        // Verbindungswörter (fr, es, it, pt): „choux de Bruxelles“ → choux, bruxelles; was danach steht, prüft `matches`.
+        "de", "di", "da", "do", "du", "del", "della"
     ].map(FoodWords.normalized))
 
     /// Alle Wörter eines Namens; Bindestrich-Teile einzeln („Bio-Eier“ → bio, eier; „Feta-Käse“ → feta, kase).
@@ -236,8 +261,14 @@ enum Pantry {
     /// „und“ in allen acht Sprachen: Ein Name mit „und“ nennt mehrere Dinge („Salz und Pfeffer“).
     static let conjunctions: Set<String> = ["und", "and", "et", "y", "e", "i", "en", "oraz", "ou", "or", "oder", "o", "u"]
 
-    /// Oberbegriffe, die ein Name zusätzlich tragen darf („Feta-Käse“ = „Feta“, „cheddar cheese“ = „cheese“).
+    /// Oberbegriffe, die ein Name zusätzlich tragen darf („Feta-Käse“ = „Feta“, „cheddar cheese“ = „cheese“). Nur hinter
+    /// einer Käsesorte: „cream cheese“ ist keine „cream“ (`isCheeseKind`).
     static let genericWords: Set<String> = ["kase", "cheese", "kaas", "fromage", "queso", "formaggio", "queijo", "ser"]
+
+    /// Ist der Name eine Käsesorte („Feta“, „cheddar“)? Dieselben Wörter wie die Käse-Zeichnung (FoodArt, 8 Sprachen).
+    static func isCheeseKind(_ words: [String]) -> Bool {
+        FoodArt.match(words.joined(separator: " ")) == .cheese
+    }
 
     /// Beiwörter, die aus einer Zutat etwas anderes machen („Hafer Sahne“, „peanut butter“, „lait de coco“,
     /// „veganer Käse“): die Wortanfänge aus `exempt` und `markers` aller Sprachen, ohne „-frei“-Wörter.
@@ -295,22 +326,38 @@ enum Pantry {
         "molho", "pó", "doce", "doces", "sorvete", "extrato", "polpa", "suco", "sumo", "sementes",
         "saus", "poeder", "azijn", "zoete", "zoet", "ijs", "lente", "sap", "pitten", "zaden", "concentraat",
         "koncentrat", "bulion", "sos", "proszek", "ocet", "słodkie", "słodki", "słodka", "lody", "przecier", "sok", "pestki",
-        "nasiona", "rosół"
+        "nasiona", "rosół",
+        // Prüfung Lauf 4: „pois chiches“, „chou-fleur“, „choux de Bruxelles“, „bread crumbs“, „potato starch“, „rice wine“,
+        // „Sahne-Meerrettich“, „leche condensada“, „onion rings“, „milk chocolate“, „coffee cream“, „pommes frites“.
+        "chiches", "fleur", "bruxelles", "crumbs", "starch", "stärke", "wine", "frito", "frita", "condensada", "condensado",
+        "condensed", "condensata", "condensato", "rings", "chocolate", "chocolat", "coffee", "frites", "frits", "fries",
+        "meerrettich"
     ].map(FoodWords.normalized))
+
+    /// Zusatzwörter, die nur bei einem bestimmten Wort ein anderes Ding machen: „pan rallado“ ist Paniermehl, aber
+    /// „queso rallado“ bleibt Käse. Form „kurzes Wort|Zusatzwort“, normalisiert.
+    static let otherThingPairs: Set<String> = ["pan|rallado", "pao|ralado", "pain|rape"]
 
     /// Beschreibende Vor- und Nachsilben in deutschen und niederländischen Zusammensetzungen: „Vollmilch“ ist Milch,
     /// „Knoblauchzehen“ sind Knoblauch, „Babyspinat“ ist Spinat. Nur diese; „Hafermilch“ bleibt etwas anderes.
-    static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry"]
-    static let descriptiveSuffixes = ["zehen", "zehe", "teentjes", "teentje", "teen"]
+    /// Lauf 4: „Salatgurke“ ist Gurke, „Hähnchenbrust“ Hähnchen, „Lauchstange“ Lauch, „Paprikaschoten“ Paprika.
+    static let descriptivePrefixes = ["voll", "schlag", "baby", "blatt", "natur", "cherry", "salat"]
+    static let descriptiveSuffixes = ["zehen", "zehe", "teentjes", "teentje", "teen", "brust", "filet", "stangen", "stange",
+                                      "schoten", "schote"]
 
     /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
     static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo"]
+
+    /// Unregelmäßige Mehrzahl, die keine Endungsregel trifft (pl „jajko“/„jaja“). Alphabetisch sortiert, mit „|“.
+    static let irregularSame: Set<String> = ["jaja|jajko", "jaja|jajka", "jajek|jajko", "jaj|jajko", "jaj|jajka"]
 
     /// Mehrzahl, die nur die Endung tauscht: (Endung Einzahl, Endung Mehrzahl, kürzester Wortstamm). Je Sprache, damit
     /// z. B. „pasta“/„paste“ nur im Italienischen gleich sein kann (englisch ist „paste“ etwas anderes).
     static func endingPairs(_ language: String) -> [(String, String, Int)] {
         switch language {
-        case "it": return [("o", "i", 3), ("a", "e", 3), ("e", "i", 3), ("o", "a", 3)]
+        // „fungo“/„funghi“, „albicocca“/„albicocche“: Mehrzahl mit h nach g und c.
+        case "it": return [("o", "i", 3), ("a", "e", 3), ("e", "i", 3), ("o", "a", 3), ("go", "ghi", 2), ("co", "chi", 2),
+                           ("ca", "che", 2), ("ga", "ghe", 2)]
         case "es": return [("z", "ces", 2)]
         case "pt": return [("ao", "oes", 1), ("ao", "aes", 1), ("ao", "aos", 1), ("l", "is", 3), ("m", "ns", 2)]
         case "en": return [("y", "ies", 2), ("f", "ves", 2), ("fe", "ves", 2)]
@@ -373,7 +420,9 @@ enum Pantry {
     /// aber nie ein anderes Wort („Ei“/„Eis“). In de und nl auch mit beschreibender Vor- oder Nachsilbe („Vollmilch“).
     static func sameWord(_ a: String, _ b: String, language: String = "") -> Bool {
         if a == b { return true }
-        if notSame.contains(a < b ? "\(a)|\(b)" : "\(b)|\(a)") { return false }
+        let pair: String = a < b ? "\(a)|\(b)" : "\(b)|\(a)"
+        if notSame.contains(pair) { return false }
+        if irregularSame.contains(pair) { return true }
         if sameBaseWord(a, b) { return true }
         let (short, long) = a.count <= b.count ? (a, b) : (b, a)
         if long.hasPrefix(short), extraEndings(language, shortCount: short.count).contains(String(long.dropFirst(short.count))) {
@@ -411,8 +460,15 @@ enum Pantry {
         let onlyGeneric = short.allSatisfy { genericWords.contains($0) }
         for word in extra {
             if otherThingWords.contains(word) || otherThingWords.contains(where: { sameBaseWord($0, word) }) { return false }
+            if short.contains(where: { otherThingPairs.contains("\($0)|\(word)") }) { return false }
             if otherKindWords.contains(where: { word.hasPrefix($0) }) { return false }
-            if !genericWords.contains(word) && !onlyGeneric && lexicon.isFoodWord(word) { return false }
+            // „Käse“ hinter einer Käsesorte beschreibt nur („Feta-Käse“); hinter etwas anderem macht es ein anderes Ding
+            // („cream cheese“ ist Frischkäse, keine Sahne).
+            if genericWords.contains(word) {
+                if !onlyGeneric && !isCheeseKind(short) { return false }
+                continue
+            }
+            if !onlyGeneric && lexicon.isFoodWord(word) { return false }
         }
         return true
     }
@@ -424,8 +480,16 @@ enum Pantry {
     }
 
     /// Was ein gekochtes Rezept aus dem Vorrat verbraucht: offene Dinge, die zu einer Zutat des Rezepts passen.
+    /// Eine Rezept-Zutat mit „und“ nennt mehrere Dinge: „Erbsen und Möhren“ bucht beide ab, „Salz & Pfeffer“ das Salz.
     static func usedBy(_ idea: RecipeIdea, in open: [PantryItem], language: String = AppLanguage.current) -> [PantryItem] {
-        open.filter { item in item.isOpen && idea.uses.contains { matches($0, item.name, language: language) } }
+        open.filter { item in item.isOpen && idea.uses.contains { use in usesItem(use, item.name, language: language) } }
+    }
+
+    /// Passt eine Rezept-Zutat, auch eines ihrer Teile bei „und“, zu einem Namen im Vorrat?
+    static func usesItem(_ use: String, _ item: String, language: String = AppLanguage.current) -> Bool {
+        if matches(use, item, language: language) { return true }
+        guard hasConjunction(use) else { return false }
+        return parts(use).contains { part in matches(part, item, language: language) }
     }
 
     /// Gruppe für von Hand ergänzte Dinge, damit z. B. Hähnchen die Warnung „zu verbrauchen bis“ bekommt.
@@ -508,7 +572,7 @@ enum Pantry {
 
     /// Wie viele der bald fälligen Dinge ein Rezept verbraucht (für „rettet am meisten“).
     static func rescueCount(_ idea: RecipeIdea, urgent: [String], language: String = AppLanguage.current) -> Int {
-        idea.uses.filter { use in urgent.contains { matches(use, $0, language: language) } }.count
+        idea.uses.filter { use in urgent.contains { usesItem(use, $0, language: language) } }.count
     }
 
     /// Was genau heute fällig ist („Heute: Spinat“). Abgelaufenes zählt nicht dazu, es steht eigens da (`expiredNames`).
@@ -541,9 +605,20 @@ enum Pantry {
         return T("home.title.fine")
     }
 
-    /// Was in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.
+    /// Untertitel passend zum Titel: Bald Fälliges → „drei Rezepte, die das zuerst verbrauchen“; nur Abgelaufenes →
+    /// erst ansehen (nicht „nichts muss weg“, das widerspräche „Abgelaufen: Reis“ darüber).
+    static func homeSubtitle(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> String {
+        let items = open.filter(\.isOpen)
+        if items.isEmpty { return T("home.sub.empty") }
+        if !urgentNames(items, now: now, calendar: calendar).isEmpty { return T("home.sub.cook") }
+        if !expiredNames(items, now: now, calendar: calendar).isEmpty { return T("home.sub.expired") }
+        return T("home.sub.fine")
+    }
+
+    /// Was in den nächsten zwei Tagen weg muss (heute bis übermorgen): geht als Hinweis an die KI und zählt für
+    /// „rettet“. Abgelaufenes nicht: Erst ansehen, ob es noch gut ist, statt es der KI als Zutat zu empfehlen.
     static func urgentNames(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, limit: Int = 6) -> [String] {
-        Array(open.filter { $0.isOpen && $0.daysLeft(now: now, calendar: calendar) <= 2 }
+        Array(open.filter { $0.isOpen && (0...2).contains($0.daysLeft(now: now, calendar: calendar)) }
             .sorted { $0.useBy < $1.useBy }
             .prefix(limit)
             .map(\.name))
@@ -599,7 +674,7 @@ enum RecipeStore {
         var result: [String: SavedRecipe] = [:]
         let open: [SavedRecipe] = ((try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []).filter { $0.cookedAt == nil }
         for idea in ideas where result[idea.title] == nil {
-            if let stored = open.first(where: { $0.title == idea.title }) {
+            if let stored = open.first(where: { isSame($0, as: idea) }) {
                 result[idea.title] = stored
                 continue
             }
@@ -609,6 +684,20 @@ enum RecipeStore {
         }
         try? context.save()
         return result
+    }
+
+    /// Dasselbe Rezept, nicht nur derselbe Titel: Die KI nennt ein neues Gericht oft wieder „Gemüsepfanne“, mit anderen
+    /// Zutaten und Schritten. Das neue darf dann nicht das alte öffnen (Lauf 4, J1).
+    static func isSame(_ stored: SavedRecipe, as idea: RecipeIdea) -> Bool {
+        stored.title == idea.title && stored.idea == idea
+    }
+
+    /// Das offene (ungekochte) gespeicherte Rezept zu genau diesem Vorschlag, falls es eines gibt.
+    static func openEntry(for idea: RecipeIdea, in context: ModelContext) -> SavedRecipe? {
+        let title: String = idea.title
+        let descriptor = FetchDescriptor<SavedRecipe>(predicate: #Predicate { $0.title == title && $0.cookedAt == nil })
+        let candidates: [SavedRecipe] = (try? context.fetch(descriptor)) ?? []
+        return candidates.first { isSame($0, as: idea) }
     }
 }
 
@@ -711,6 +800,32 @@ enum UseByPlan {
 
     private static func batchID(_ date: Date) -> String {
         "\(group).due.\(Int(date.timeIntervalSince1970))"
+    }
+
+    /// Abendfrage „Was ist noch im Kühlschrank?“ um 17:30.
+    static let eveningHour = 17
+    static let eveningMinute = 30
+    /// So viele Tage im Voraus; bei jedem Öffnen neu geplant. Wer die App länger nicht öffnet, wird nicht weiter gefragt.
+    static let eveningDays = 7
+
+    /// Tage mit Abendfrage: nie an einem Tag, an dem schon „bald verbrauchen“ kommt (früher 17:00 und 17:30, zwei
+    /// Mitteilungen in einer halben Stunde). Höchstens eine Mitteilung von Restlos am Tag.
+    static func eveningDates(after batches: [Batch], now: Date = .now, calendar: Calendar = .current, days: Int = eveningDays) -> [Date] {
+        var result: [Date] = []
+        let start: Date = calendar.startOfDay(for: now)
+        for offset in 0..<max(days, 0) {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start),
+                  let slot = calendar.date(bySettingHour: eveningHour, minute: eveningMinute, second: 0, of: day),
+                  slot > now else { continue }
+            if batches.contains(where: { calendar.isDate($0.date, inSameDayAs: day) }) { continue }
+            result.append(slot)
+        }
+        return result
+    }
+
+    /// Kennung wie die anderen Erinnerungen (`restlos.useby.due.…`): Neu planen und „Alle Daten löschen“ finden sie mit.
+    static func eveningID(_ date: Date) -> String {
+        "\(group).due.evening.\(Int(date.timeIntervalSince1970))"
     }
 
     /// Text einer Mitteilung: „Heute verbrauchen: Reis, Spinat · Morgen fällig: Feta“.

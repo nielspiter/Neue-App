@@ -52,6 +52,7 @@
         "en"
       ],
       "falseFriends": [
+        "butternuss",
         "honigmelone",
         "butternut",
         "muskatnuss",
@@ -77,6 +78,7 @@
       "groups": {
         "gluten": {
           "keys": [
+            "maultasche",
             "brezel",
             "grünkern",
             "weizen",
@@ -140,6 +142,7 @@
             "teig"
           ],
           "markers": [
+            "ohne-gluten",
             "glutenfrei"
           ],
           "falseFriends": [
@@ -201,6 +204,7 @@
             "pflanzlich"
           ],
           "allergyMarkers": [
+            "ohne-laktose",
             "laktosefrei"
           ],
           "falseFriends": [
@@ -215,6 +219,9 @@
           ]
         },
         "nuts": {
+          "falseFriends": [
+            "nussschinken"
+          ],
           "keys": [
             "pinienkern",
             "nuss",
@@ -237,6 +244,8 @@
         },
         "eggs": {
           "keys": [
+            "pfannkuchen",
+            "spätzle",
             "ei",
             "eier",
             "eiern",
@@ -469,6 +478,8 @@
       "groups": {
         "gluten": {
           "keys": [
+            "muffin",
+            "dumpling",
             "panko",
             "naan",
             "baguette",
@@ -559,6 +570,7 @@
         },
         "lactose": {
           "keys": [
+            "ghee",
             "milk",
             "cream",
             "cheese",
@@ -617,6 +629,9 @@
           ]
         },
         "nuts": {
+          "falseFriends": [
+            "water chestnut"
+          ],
           "keys": [
             "amaretto",
             "amaretti",
@@ -908,6 +923,9 @@
           ]
         },
         "nuts": {
+          "falseFriends": [
+            "noix de saint-jacques"
+          ],
           "keys": [
             "pignon",
             "amaretto",
@@ -955,6 +973,7 @@
         },
         "fish": {
           "keys": [
+            "saint-jacques",
             "moule",
             "dashi",
             "poisson",
@@ -1287,6 +1306,7 @@
             "chuleta",
             "morcilla",
             "carne picada",
+            "albondiga",
             "res"
           ],
           "exempt": [
@@ -1294,7 +1314,9 @@
             "vegano",
             "vegana",
             "vegetal",
-            "tofu"
+            "tofu",
+            "lenteja",
+            "garbanzo"
           ],
           "markers": [
             "vegetal",
@@ -1447,7 +1469,8 @@
             "vegetale",
             "vegetali",
             "vegano",
-            "vegana"
+            "vegana",
+            "vegan"
           ],
           "allergyMarkers": [
             "senza-lattosio",
@@ -1501,7 +1524,9 @@
           "markers": [
             "vegano",
             "vegana",
-            "vegetale"
+            "vegetale",
+            "vegan",
+            "vegetal"
           ]
         },
         "fish": {
@@ -1538,7 +1563,9 @@
           "markers": [
             "vegano",
             "vegana",
-            "vegetale"
+            "vegetale",
+            "vegan",
+            "vegetal"
           ]
         },
         "meat": {
@@ -1585,7 +1612,10 @@
             "vegano",
             "vegana",
             "vegetariano",
-            "vegetariana"
+            "vegetariana",
+            "vegan",
+            "vegetal",
+            "vegetarian"
           ]
         },
         "otherAnimal": {
@@ -1765,6 +1795,7 @@
             "pistacio",
             "pistácio",
             "amendoim",
+            "amendoins",
             "pesto",
             "macadamia",
             "maçapão",
@@ -1856,7 +1887,8 @@
             "bife",
             "picanha",
             "salsicha",
-            "alheira"
+            "alheira",
+            "borrego"
           ],
           "exempt": [
             "soja",
@@ -1972,7 +2004,8 @@
             "glutenvrije"
           ],
           "falseFriends": [
-            "gemberbier"
+            "gemberbier",
+            "pastasaus"
           ]
         },
         "lactose": {
@@ -2297,6 +2330,7 @@
             "makaron"
           ],
           "markers": [
+            "bez-glutenu",
             "bezglutenow",
             "ryzow",
             "ryżow",
@@ -2371,6 +2405,7 @@
             "kakaow"
           ],
           "allergyMarkers": [
+            "bez-laktozy",
             "bezlaktozow"
           ]
         },
@@ -2511,7 +2546,8 @@
             "mięsne",
             "mięsnym",
             "jagnięcina",
-            "jagnięciny"
+            "jagnięciny",
+            "pulpet"
           ],
           "exempt": [
             "kalafior",

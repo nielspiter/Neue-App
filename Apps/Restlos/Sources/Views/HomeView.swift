@@ -109,11 +109,8 @@ struct HomeView: View {
     /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides (`Pantry.homeTitle`, getestet).
     private var title: String { Pantry.homeTitle(items) }
 
-    private var subtitle: String {
-        if items.isEmpty { return T("home.sub.empty") }
-        // D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht.
-        return soonNames.isEmpty ? T("home.sub.fine") : T("home.sub.cook")
-    }
+    /// D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht (`Pantry.homeSubtitle`, getestet).
+    private var subtitle: String { Pantry.homeSubtitle(items) }
 
     @ViewBuilder
     private var footer: some View {
@@ -178,6 +175,8 @@ struct HomeView: View {
 struct RecipeCard: View {
     let recipe: SavedRecipe
     var rescues: Int = 0
+    /// Passt nicht mehr zu Ernährung oder Allergien (neu geprüft, `RecipeSafety.warnings`).
+    var warning: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -204,6 +203,12 @@ struct RecipeCard: View {
                     Text(rescues == 1 ? T("recipe.rescues.one") : T("recipe.rescues", rescues))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Kitchen.today)
+                }
+                if let warning {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

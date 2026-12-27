@@ -1,5 +1,58 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 4 (Funktion)
+
+Grundlage: unabhängige Nachprüfung Lauf 3 (Stand 8742be1ec, J1–J12, H10, D9-Rest). Swift nur in der CI prüfbar, kein
+Lauf angestoßen. Suchwörter, Vorrats-Abgleich und Zeichnungen in Python nachgebaut (Scratchpad): 340 Prüffälle alle
+erfüllt (alter Stand: 253), 1255 Alltagszutaten in 8 Sprachen ohne neuen Fehlalarm (2 Änderungen, beide gewollt:
+Nussschinken keine Nuss, borrego Fleisch), 1676 Wortpaare im Vorrat: 10 Änderungen, alle von falsch „gleich“ zu
+„verschieden“ (z. B. corn/corn starch). Proxy unverändert (170/170 grün).
+
+### Geändert
+- **J1** Gleicher Titel öffnet nicht mehr das alte Rezept: `RecipeStore.isSame` (Titel und ganzes Rezept),
+  `RecipeStore.openEntry`; das Ergebnis merkt sich Einträge je Vorschlag statt je Titel. Test
+  `testShownRecipesAreKeptWithoutOpening` fachlich ergänzt (neue „Suppe“ mit anderen Zutaten → eigener Eintrag).
+- **J2** `RecipeIdea.allergensMissing`: Stand `allergens` nicht in der Antwort, bleibt das auch gespeichert erhalten
+  (eigene Schreib-Regel). Sprache außerhalb der 8, Allergie gewählt → Karte „Allergie-Prüfung nur eingeschränkt“
+  (`AllergyCheck.isLimited`), auch im gespeicherten Rezept. Test `testMissingAllergensFieldShowsLimitedCheck`.
+- **J11** Gespeicherte Rezepte mit den heutigen Angaben neu geprüft (`RecipeSafety.warnings`): rote Zeile auf der Karte
+  unter „Rezepte“ und im Rezept. Test `testSavedRecipesAreCheckedAgainstTodaysProfile`.
+- **J3** Verneinung aus zwei Wörtern zählt wie das Beiwort mit Bindestrich (`FoodLexicon.isJoinedMarker`: „sin gluten“,
+  „sans lactose“, „bez laktozy“, „gluten free pasta“); neu „ohne-gluten“, „ohne-laktose“, „bez-glutenu“,
+  „bez-laktozy“. Butternuss (Fehlfreund), pastasaus, it „vegan…“/„vegetarian…“ als Beiwörter, es Linsen/Kichererbsen.
+  Test `testNegationPhrasesAndPlantWords`.
+- **J4** „Käse“ beschreibt nur hinter einer Käsesorte (`Pantry.isCheeseKind`, Wörter der Käse-Zeichnung); de/di/da/
+  do/du/del/della Füllwörter; Sperrwörter chiches, fleur, bruxelles, crumbs, starch, Stärke, wine, frito, condensada …,
+  meerrettich; nur bei bestimmtem Wort: pan|rallado, pão|ralado, pain|râpé („queso rallado“ bleibt Käse). Test
+  `testExtraWordsRound4`. „aus der Dose“ bewusst nicht gesperrt (Dosentomaten sind Tomaten).
+- **J5** „und“/„&“/„+“ in einer Rezept-Zutat bucht jedes Ding ab und zählt für „rettet“ (`Pantry.usesItem`). Test
+  `testConjunctionInRecipeBooksEachPart`.
+- **J6** „bald fällig“ nur heute bis übermorgen; Abgelaufenes geht nicht an die KI und zählt nicht für „rettet“. Neuer
+  Untertitel „Erst ansehen und riechen …“ bei nur Abgelaufenem (`Pantry.homeSubtitle`). Test
+  `testExpiredIsNotUrgentForTheAI`; `testTitleNamesWhatMustGoToday` fachlich angepasst (abgelaufener Reis nicht mehr
+  „bald fällig“).
+- **J7/J8** Neue Suchwörter Maultasche, muffin, dumpling, ghee (Laktose), amendoins, Pfannkuchen, Spätzle (Ei),
+  albóndiga, borrego, pulpet; Fehlfreunde Nussschinken, noix de saint-jacques (dafür Fisch), water chestnut. Tests
+  `testMissedWordsAreFoundRound4`, `testNoFalseAlarmsRound4`.
+- **J9** Zeichnungen: Pommes frites → Kartoffel, Granatapfel/pineapple → Korb, Apfelsinen → Zitrus, pl jabłka → Apfel,
+  peppermint/Pfefferminz → Kräuter, pt „salsa“ → Kräuter (`FoodArt.match(_:language:)`). Test `testFoodArtRound4`.
+- **J10** Salatgurke, Hähnchenbrust, Lauchstange, Paprikaschoten (de-Wortteile salat-, -brust, -filet, -stange, -schote),
+  it fungo/funghi (-go/-ghi, -co/-chi, -ca/-che, -ga/-ghe), pl jajko/jaja. Test `testPantryCompoundsRound4`.
+- **J12** Keine tägliche Abendfrage mehr neben „bald verbrauchen“: einzelne Abendfragen 17:30 für 7 Tage, nur an Tagen
+  ohne andere Mitteilung (`UseByPlan.eveningDates`); die alte tägliche wird beim Neuplanen entfernt. Wer die App eine
+  Woche nicht öffnet, wird nicht weiter gefragt. Test `testEveningQuestionOnlyOnDaysWithoutOtherReminder`.
+- **H10** Schutzschicht `ReminderCenter` (echt: `SystemReminderCenter`, Test: `FakeReminderCenter`). `refresh` im Zweig
+  „an und erlaubt“ geprüft (`testRefreshPlansRemindersWhenOnAndAllowed`); `testDeleteAllWipesEveryOwnKey` prüft vorher,
+  dass drei eigene Mitteilungen geplant sind (mit der echten Zentrale legte der Simulator ohne Erlaubnis keine an).
+- **D9-Rest** „Andere Rezepte vorschlagen“ und „Neu vorschlagen“ umrandet statt gefüllt: ein gefüllter Knopf je Seite
+  („In den Vorrat“). Ohne eigenen Test (nur Aussehen).
+
+### Offen
+- Mac-Bau und Tests (kein Lauf angestoßen).
+- Proxy mit `allergens` erst nach Übernahme nach hebc7k veröffentlicht; bis dahin gilt in den 8 Sprachen nur das
+  Suchwort-Netz, in anderen Sprachen steht der Hinweis „nur eingeschränkt“.
+- nl „zonder gluten/lactose“ nicht als Verneinung ergänzt. Allergien als Gesundheitsdaten im Datenschutzlabel: Inhaber.
+
 ## Prüfrunde 27.12., Lauf 3 (Design)
 
 Grundlage: Design-Nachprüfung Lauf 2 (Bilder 189b61a20, D6–D11 und Bildschirmfotos). Swift nur in der CI prüfbar,

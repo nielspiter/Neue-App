@@ -12,7 +12,9 @@ struct FridgeResultView: View {
     /// Schließen; optional zu einem Tab wechseln.
     let onDone: (String?) -> Void
 
-    @State private var saved: [String: SavedRecipe] = [:]
+    /// Je Vorschlag (ganzes Rezept, nicht nur der Titel) sein gespeicherter Eintrag: Ein neues Rezept mit altem Titel
+    /// öffnet so nie das alte (Lauf 4, J1).
+    @State private var saved: [RecipeIdea: SavedRecipe] = [:]
     @State private var appeared = false
     @State private var pantryAdded: Int?
     /// Vom Nutzer abgewählte Zutaten (falsch erkannt) und selbst ergänzte.
@@ -98,6 +100,14 @@ struct FridgeResultView: View {
                 if hidden > 0 {
                     hiddenCard(hidden: hidden, allHidden: RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies))
                 }
+                // J2: Sprache ohne Suchwörter und die KI hat keine Allergene gemeldet: nicht so tun, als sei geprüft.
+                if AllergyCheck.isLimited(safe, allergies: allergies) {
+                    Card {
+                        Label(T("result.allergy.limited"), systemImage: "exclamationmark.triangle")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 if !groups.complete.isEmpty {
                     SectionHeader(T("result.group.complete"))
                     ideaCards(groups.complete, offset: 0)
@@ -129,7 +139,7 @@ struct FridgeResultView: View {
             NavigationLink {
                 RecipeDetailView(saved: savedRecipe(for: idea))
             } label: {
-                IdeaCard(idea: idea, isSaved: saved[idea.title] != nil,
+                IdeaCard(idea: idea, isSaved: saved[idea] != nil,
                          rescuesUrgent: rescueCount(idea),
                          allergyHits: AllergyCheck.hits(in: idea, allergies: allergies),
                          dietConflicts: DietCheck.conflicts(in: idea, diet: diet),
@@ -167,7 +177,8 @@ struct FridgeResultView: View {
                         } label: {
                             Text(T("result.hidden.retry"))
                         }
-                        .buttonStyle(.primary)
+                        // D9: Der einzige gefüllte Knopf ist „In den Vorrat“; dieser ist umrandet.
+                        .buttonStyle(.secondary)
                     } else {
                         Button(T("result.none.retake"), action: scan.retake).buttonStyle(.secondary)
                     }
@@ -242,7 +253,8 @@ struct FridgeResultView: View {
                 } label: {
                     Text(T("result.refresh.button"))
                 }
-                .buttonStyle(.primary)
+                // D9: nur ein gefüllter Knopf auf der Seite („In den Vorrat“).
+                .buttonStyle(.secondary)
             }
         }
     }
@@ -338,26 +350,28 @@ struct FridgeResultView: View {
     /// weg, die Gratis-Auswertung aber verbraucht (`RecipeStore.keep`, getestet). Ausgeblendete Rezepte nicht.
     private func keepShown() {
         guard analysis.isFoodScene, !isDemo else { return }
-        let shown: [RecipeIdea] = analysis.recipes.filter { isSafe($0) && saved[$0.title] == nil }
+        let shown: [RecipeIdea] = analysis.recipes.filter { isSafe($0) && saved[$0] == nil }
         guard !shown.isEmpty else { return }
         let kept: [String: SavedRecipe] = RecipeStore.keep(shown, photo: ImagePrep.thumbnailJPEG(image), in: context)
-        for (title, recipe) in kept { saved[title] = recipe }
+        for idea in shown {
+            if let recipe = kept[idea.title] { saved[idea] = recipe }
+        }
         Achievements.evaluate(context: context, badges: badges)
     }
 
     /// Öffnen = speichern, damit nichts verloren geht.
     private func savedRecipe(for idea: RecipeIdea) -> SavedRecipe {
-        if let existing = saved[idea.title] { return existing }
-        // Dasselbe Rezept nicht doppelt speichern, wenn es schon offen in der Liste steht.
-        let title = idea.title
-        if let stored = try? context.fetch(FetchDescriptor<SavedRecipe>(predicate: #Predicate { $0.title == title && $0.cookedAt == nil })).first {
-            saved[idea.title] = stored
+        if let existing = saved[idea] { return existing }
+        // Dasselbe Rezept nicht doppelt speichern, wenn es schon offen in der Liste steht. Nur bei gleichem Inhalt:
+        // Ein neues Rezept mit altem Titel bekommt einen eigenen Eintrag (`RecipeStore.openEntry`, getestet).
+        if let stored = RecipeStore.openEntry(for: idea, in: context) {
+            saved[idea] = stored
             return stored
         }
         let recipe = SavedRecipe(idea: idea, photo: ImagePrep.thumbnailJPEG(image))
         context.insert(recipe)
         try? context.save()
-        saved[idea.title] = recipe
+        saved[idea] = recipe
         Achievements.evaluate(context: context, badges: badges)
         return recipe
     }

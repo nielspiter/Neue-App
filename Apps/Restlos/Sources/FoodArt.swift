@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Design-Prüfung D8 (Markenzeichen): eigene Linienzeichnungen der Lebensmittel statt fünf allgemeiner SF-Symbole.
 /// Die Bilder liegen als Vektor-Vorlagen in `Resources/Assets.xcassets/Food` (erzeugt mit `food_icons.py`, 28-pt-Raster,
@@ -27,7 +28,7 @@ enum FoodArt: String, CaseIterable {
             return ["paprika", "papryka", "pepper", "poivron", "pimiento", "pimento", "pimentao", "peperon"]
         case .potato:
             return ["kartoffel", "erdapfel", "potato", "patata", "patate", "batata", "aardappel", "ziemniak",
-                    "pomme de terre", "pommes de terre"]
+                    "pomme de terre", "pommes de terre", "pommes frites", "frites", "=fries", "=patat"]
         case .carrot:
             return ["mohre", "mohrrube", "karotte", "carrot", "zanahoria", "carotte", "carota", "carote", "carot",
                     "wortel", "marchew", "cenoura", "ruebli"]
@@ -59,12 +60,12 @@ enum FoodArt: String, CaseIterable {
             return ["hafer", "=oat", "oats", "oatmeal", "porridge", "avena", "avoine", "aveia", "haver", "owsian",
                     "musli", "muesli", "granola"]
         case .apple:
-            return ["apfel", "apple", "manzana", "=pomme", "=pommes", "=mela", "=mele", "appel", "jablko", "=maca",
+            return ["apfel", "apple", "manzana", "=pomme", "=pommes", "=mela", "=mele", "appel", "jablk", "=maca",
                     "=macas"]
         case .lemon:
             return ["zitrone", "limette", "lemon", "=lime", "=limes", "limon", "citron", "limone", "limao", "citroen",
                     "cytryn", "orange", "naranja", "arancia", "laranja", "sinaasappel", "appelsien", "pomarancz",
-                    "mandarin", "clementin"]
+                    "mandarin", "clementin", "apfelsin"]
         case .onion:
             return ["zwiebel", "onion", "cebolla", "oignon", "cipolla", "cebola", "=ui", "=uien", "cebul", "schalotte",
                     "shallot", "echalote", "scalogn", "lauch", "=leek", "=leeks", "porree", "puerro", "poireau"]
@@ -88,7 +89,7 @@ enum FoodArt: String, CaseIterable {
                     "=mint", "thyme", "rosemary", "perejil", "albahaca", "=menta", "herbes", "persil", "ciboulette",
                     "aneth", "menthe", "=thym", "romarin", "=erbe", "prezzemolo", "ervas", "manjericao", "coentro",
                     "hortela", "kruiden", "peterselie", "bieslook", "=munt", "ziola", "pietruszk", "bazyli",
-                    "koperek", "mieta"]
+                    "koperek", "mieta", "peppermint", "pfefferminz"]
         case .jar:
             return ["=glas", "=jar", "tarro", "bocal", "barattolo", "frasco", "=pot", "sloik", "pesto", "marmelade",
                     "konfiture", "=jam", "mermelada", "confiture", "marmellata", "honig", "honey", "=miel", "miele",
@@ -100,9 +101,15 @@ enum FoodArt: String, CaseIterable {
     /// Bild zu einem Namen, oder `nil`, wenn keines passt. Bei mehreren Treffern gewinnt die feste Wendung, dann das
     /// ganze Wort, dann das Wortende (im Deutschen und Niederländischen der Kern: „Kartoffelsalat“ ist ein Salat),
     /// dann der Wortanfang; bei Gleichstand das längere Schlüsselwort.
-    static func match(_ name: String) -> FoodArt? {
+    static func match(_ name: String, language: String = AppLanguage.current) -> FoodArt? {
         let text = normalized(name)
-        let words: [String] = text.split(separator: " ").map { String($0) }
+        let all: [String] = text.split(separator: " ").map { String($0) }
+        // Ein Wort, das in dieser Sprache etwas anderes heißt (pt „salsa“ ist Petersilie, es „salsa“ eine Soße).
+        if let local = languageWords[language] {
+            for word in all { if let art = local[word] { return art } }
+        }
+        // Andere Früchte, die nur so aussehen: „Granatapfel“, „pineapple“ sind keine Äpfel.
+        let words: [String] = all.filter { word in !otherFruits.contains { word.hasPrefix($0) } }
         guard !words.isEmpty else { return nil }
         var best: FoodArt?
         var bestScore = 0
@@ -121,6 +128,12 @@ enum FoodArt: String, CaseIterable {
         }
         return best
     }
+
+    /// Wortanfänge anderer Früchte, die ein Schlüsselwort enthalten (Granatapfel, Ananas auf Englisch). Bekommen den Korb.
+    static let otherFruits: [String] = ["granatapfel", "granaatappel", "pineapple"]
+
+    /// Ganze Wörter, die nur in einer Sprache ein bestimmtes Bild bekommen.
+    static let languageWords: [String: [String: FoodArt]] = ["pt": ["salsa": .herbs]]
 
     /// Klein, ohne Akzente, Satzzeichen und Bindestriche als Leerzeichen („Flocons d'avoine“ → „flocons d avoine“).
     static func normalized(_ text: String) -> String {

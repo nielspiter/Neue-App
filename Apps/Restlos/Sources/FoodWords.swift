@@ -265,7 +265,17 @@ struct FoodLexicon {
                 if (eligible && startsWithAny(afterPreposition, plant)) || startsWithAny(afterPreposition, markers) { return true }
             }
         }
+        // Verneinung als Wendung aus zwei Wörtern: „pasta sin gluten“, „lait sans lactose“, „mleko bez laktozy“ danach,
+        // „gluten free pasta“ davor. Zählt wie das Beiwort mit Bindestrich („sin-gluten“).
+        if next + 1 < segment.count, isJoinedMarker(segment[next], segment[next + 1], markers) { return true }
+        if index >= 2, isJoinedMarker(segment[index - 2], segment[index - 1], markers) { return true }
         return false
+    }
+
+    /// Zwei Wörter, mit Bindestrich verbunden, ergeben ein Beiwort mit Bindestrich („sin“ + „gluten“ = „sin-gluten“).
+    func isJoinedMarker(_ first: String, _ second: String, _ markers: [String]) -> Bool {
+        let joined: String = first + "-" + second
+        return markers.contains { marker in marker.contains("-") && joined.hasPrefix(marker) }
     }
 
     /// Alle Treffer einer Gruppe („gluten“, „meat“ …) in einem Text.
@@ -369,6 +379,13 @@ enum AllergyCheck {
                                        groups: groups[allergy] ?? [], allergy: true)
             return !result.parts.isEmpty || !result.words.isEmpty
         }
+    }
+
+    /// Nur eingeschränkt geprüft? Ohne Suchwörter für die Sprache (z. B. Schwedisch) bleibt nur die Angabe der KI
+    /// (`allergens`). Fehlt sie in der Antwort (älterer Proxy), darf das nicht wie „keine Allergene“ aussehen.
+    static func isLimited(_ ideas: [RecipeIdea], allergies: [String], language: String = AppLanguage.current) -> Bool {
+        guard !allergies.isEmpty, !FoodLexicon.supported.contains(language) else { return false }
+        return ideas.contains { $0.allergensMissing }
     }
 }
 
@@ -481,6 +498,21 @@ enum RecipeSafety {
             }
         }
         return false
+    }
+
+    /// Gespeichertes Rezept mit den heutigen Angaben neu geprüft: Ernährung oder Allergien können sich seit dem Speichern
+    /// geändert haben (Fragebogen neu). Hinweise wie auf den Rezeptkarten, leer, wenn alles passt.
+    static func warnings(for idea: RecipeIdea, diet: String?, allergies: [String], language: String = AppLanguage.current) -> [String] {
+        var result: [String] = []
+        let conflicts: [String] = DietCheck.conflicts(in: idea, diet: diet, language: language)
+        if !conflicts.isEmpty { result.append(T("recipe.dietWarn", conflicts.joined(separator: ", "))) }
+        let hits: [String] = AllergyCheck.hits(in: idea, allergies: allergies, language: language)
+        if !hits.isEmpty {
+            let names: [String] = hits.map { T("q.allergies.\($0)") }
+            result.append(T("recipe.allergyWarn", names.joined(separator: ", ")))
+        }
+        if AllergyCheck.isLimited([idea], allergies: allergies, language: language) { result.append(T("result.allergy.limited")) }
+        return result
     }
 
     /// Antworten aus dem Fragebogen.
