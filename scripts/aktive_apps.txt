@@ -1,2 +1,1 @@
-# App-Zweig claude/jagdkarte-leitbild: nur die eigene App bauen (BAUHANDBUCH, fest).
 JagdKarte
