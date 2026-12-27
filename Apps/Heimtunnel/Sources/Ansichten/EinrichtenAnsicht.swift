@@ -470,10 +470,12 @@ struct EinrichtenAnsicht: View {
         return min(rolle, max(17, passt))
     }
 
-    /// Größe der Punkte, wenn der Wert verdeckt ist.
+    /// Größe der Punkte, wenn der Wert verdeckt ist. Jede Größe wird gemessen: Kleine Schrift läuft bei iOS weiter, als sich aus großer ergibt.
     static func punkteGroesse(_ hoechstens: CGFloat, zeichen: Int, weite: CGFloat) -> CGFloat {
-        let einer = HTMessung.breite("•", punkt: 100, gewicht: .medium) / 100
-        return min(hoechstens, max(5, weite * 0.92 / (einer * CGFloat(max(1, zeichen)))))
+        let punkte = String(repeating: "•", count: max(1, zeichen))
+        var punkt = hoechstens
+        while punkt > 4, HTMessung.breite(punkte, punkt: punkt, gewicht: .medium) > weite * 0.96 { punkt -= 0.5 }
+        return punkt
     }
 
     private func aufdecken(_ f: Feld) {
