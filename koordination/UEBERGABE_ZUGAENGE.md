@@ -8,7 +8,7 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 
 | Zugang | Zuletzt | Belegt | Nächster Schritt |
 |---|---|---|---|
-| Zugang 2 | 27.12.2026, 20:15 Wien | Apps Nr. 2, 4–12, 15 sowie 57 und 58 (eigener Chat) | Hausrunde 12 und Lichtung sind im Bau, Boerse 14 in der Funktions-Nachprüfung; Mac-Läufe auswerten, dann Wortlaut prüfen |
+| Zugang 2 | 27.12.2026, abends | Apps Nr. 2, 4–13, 15 sowie 57 und 58 (eigener Chat) | Boerse 15 und Hausakte im Bau, danach Wortlaut (N1 schwer); Mac-Läufe auswerten. Genauer Stand: ABLAUF.md, Zeile „In Arbeit“ |
 | Zugang 1 | bis 27.12.2026 vormittags | nichts (keine Tokens bis 30.12., 11:00 Wien) | siehe unten |
 
 ## Start von Zugang 1 am 30.12.2026

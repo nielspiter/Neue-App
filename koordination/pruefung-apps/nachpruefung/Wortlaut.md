@@ -263,3 +263,138 @@ Zu tun: Fonotinta fehlt in der Tabelle `docs/VARIANTEN.md`, obwohl Soll das verl
 4. **Name „Fonotinta“**: amtliche Markenprüfung steht noch aus.
 
 Ohne Inhaber lösbar: M1 bis M13, K1 bis K11, neuer Prüflauf für HEAD und neue Fotos.
+
+---
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext der App gelesen, Zusammensetzen des Textes, Lücken, Sprecher-Regeln, Untertitel und Zerlegen der Zusammenfassung unter Linux nachgerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter Stand mit grünem Prüflauf | `28a208156` (22.12.) | Lauf 51089281938 grün, Kern-Tests übersprungen; 74 Tests im Quelltext |
+| Mängel M1 bis M13 bearbeitet | `0771c0471` (24.12.) | Commit-Text |
+| Letzter Stand mit grünen Tests laut Commit-Text | `f08323a93` (26.12., 02:28) | „164 Tests grün“, kein Lauf dazu bei GitHub |
+| Heute | `e051eb036` (26.12., 07:56) | drei Commits später, alle „ungetestet“; 168 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/Wortlaut/Sources/` oder `Sources/Views/`. „alt“ = `28a208156`.
+
+**Urteil: noch nicht bestanden.** Keine Hauptfunktion ist verloren, und die Aufnahme selbst ist gut geschützt. Aber der Umbau von „Wer spricht?“ hat einen schweren Fehler gebracht (N1: neuer Text verschwindet still). Dazu drei mittlere Mängel (N2 bis N4). Der heutige Stand ist ungetestet.
+
+## 1. Funktionen vorher und heute
+
+| Funktion vor dem Umbau | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Aufnehmen, mitlesen, Pause, Markieren, Verwerfen | da | bestanden, RecordView, Recorder |
+| Name für einen Absatz, für alle gleichen, für alle folgenden ohne Namen | da, als Angebot nach der ersten Zuordnung; dazu Liste, „Mehrere wählen“, „Ab hier abwechselnd“, Zurücknehmen | Funktion da, Fehler N1 |
+| Hinweis „Fonotinta erkennt Stimmen nicht selbst“ in der Abschrift | verschoben in den Einstieg: „Wer gesprochen hat, tragen Sie danach ein“ | bestanden, `q.welcome.names` |
+| Text korrigieren, Absatz löschen, Titel ändern, Gespräch löschen | da | bestanden, TranscriptView:150-172 |
+| Neu erstellen mit Sprachwahl, Lücke nachholen, frühere Fassung zurück | da, läuft jetzt beim Verlassen der Seite weiter; bis zu drei Fassungen statt einer | bestanden, TranscriptWork; Rest N1 |
+| Suche mit Satz, Zeit, letzten Suchbegriffen, Personen | da | bestanden, Transcript:175-202, SearchView |
+| Ordner anlegen, umbenennen, löschen | da | bestanden, FoldersView:47-90 |
+| Teilen als Text, Ton, PDF, Untertitel; Sprecher und Zeiten an/aus | da, dazu Vorschau | bestanden, Export, ProfileView |
+| „Heute N Gespräche“ auf der Startseite | weg | klein, ohne Folgen |
+| Datenblatt, Sicherung, Abo verwalten, Wiederherstellen, Sprache, Löschen, Hilfe | da, Datenblatt auf eigenem Blatt | bestanden, ProfileView; Rest K5 |
+| Gratis: 3 Gespräche je Woche, 2 Ordner, Text und Ton; Plus: PDF, Untertitel, Zusammenfassung | unverändert | bestanden, TranscriptView:1012-1026, FoldersView:137-141, Allowance |
+
+Versprochen im SOLL, nie gebaut, im Ladentext ausdrücklich nicht behauptet: Live-Aktivität auf dem Sperrbildschirm, Widget, Kurzbefehl. Pause und Stopp gehen also nur in der App. Der gespielte Text wird absatzweise hervorgehoben, nicht Wort für Wort.
+
+## 2. Neue Mängel
+
+### N1, schwer: „Wer spricht?“ überschreibt neu erkannten Text (durch den Umbau entstanden)
+- **Ablauf A:** Lücke „Text fehlt“ antippen, während des Nachholens „Wer spricht?“ öffnen. Der Text kommt an, die Lücke wird entfernt. Jetzt einen Namen vergeben: Der nachgeholte Text ist weg, und die Lücke steht auch nicht mehr da. Nachgerechnet: gespeichert bleiben „Guten Morgen.“ und „Bis bald.“, Lücken 0.
+- **Ablauf B:** „Abschrift neu erstellen“ läuft, „Wer spricht?“ ist offen. Nach dem Ende ersetzt der nächste Name die neue Abschrift durch die alte. Sprache und Lücken gehören dann zur neuen, der Text zur alten Fassung. Die neue Fassung liegt nicht unter den früheren.
+- **Ursache:** Das Blatt behält den Stand vom Öffnen (SpeakerPicker:81) und sichert bei jedem Namen und beim Zurücknehmen die ganze Liste (SpeakerPicker:849-855, 901; TranscriptView:147-149, 954-958). Alt wurde der Name auf den aktuellen Text gesetzt (alt TranscriptView:122-124). „Wer spricht?“ ist während der Arbeit nicht gesperrt (TranscriptView:520-533, 575).
+- Milderung: Der Ton bleibt; wer es merkt, kann neu erstellen.
+- **Lösung:** Das Blatt meldet nur Namen je Absatz-Kennung, die Abschrift setzt sie auf den aktuellen Text. Passen die Kennungen nach dem Neuerstellen nicht mehr, Blatt schließen und den Grund sagen.
+- **Test:** Stand des Blattes merken, `fill` abschließen lassen, Namen sichern: nachgeholter Absatz und Name stehen beide da. Dasselbe mit `rewrite`.
+
+### N2, mittel: Zusammenfassung macht aus gewöhnlichem Text Aufgaben
+- **Ablauf:** Jede Zeile ohne Strich oder Punkt mit Leerzeichen davor erscheint unter „Zu erledigen“ mit Kästchen. Nachgerechnet: „1. Eisen niedrig“, „•Eisen niedrig“ (ohne Leerzeichen), „Das Gespräch drehte sich um Blutwerte.“, „## Aufgaben“ und sogar „Keine Aufgaben vereinbart.“ werden Aufgaben. Umgekehrt landet eine Aufgabe mit „• “ unter „Besprochen“.
+- **Ursache:** Summary:11-19 und TranscriptView:690 schließen aus der Form auf die Bedeutung; die Anweisung (Summary:167-169) sagt nicht, wie Aufgaben aussehen sollen. Sie verlangt außerdem 3 bis 8 Punkte auch bei einem einzigen Satz, das lädt zum Erfinden ein. Dass im Gespräch Text fehlt, erfährt das Modell nicht und steht nicht in der Zusammenfassung.
+- **Lösung:** festes Kennzeichen für Aufgaben verlangen („TODO: “), alles andere ist ein Punkt; Überschriften und Nummern abstreifen; „höchstens 8 Punkte, bei wenig Text weniger“; bei Lücken einen Satz dazu.
+- **Test:** `testSummaryLines` um diese Zeilen erweitern. Er prüft heute nur die Musterform und legt die falsche Regel fest.
+
+### N3, mittel: Ein ähnlich gebauter Satz ersetzt den vorigen (Rest von M1)
+- **Ablauf:** Die Erkennung beginnt nach einer Pause neu und meldet nur den neuen Satz, ohne Zeiten. Nachgerechnet mit 3 Sekunden Pause: „Am Montag um zehn“, dann „Am Dienstag um elf“: übrig bleibt nur der Dienstag. „Ich nehme die Tabletten“, dann „Ich nehme sie abends“: der erste Satz ist weg. Keine Lücke, kein Hinweis. Beim Lesen einer Datei ebenso.
+- **Ursache:** Kehrt die Hälfte der Wörter wieder, gilt es als Korrektur, auch nach langer Pause (Assembler:151).
+- **Lösung:** Nach einer Sprechpause nur dann ersetzen, wenn der neue Text mit dem alten beginnt oder fast gleich ist. Im Zweifel beide Sätze behalten, so steht es auch im Kommentar.
+- **Test:** beide Paare in `testShortAnswersSurviveARestart`; die Korrekturen („Hund“, „Blutwerte“) müssen grün bleiben. Wie oft iPhones so melden, zeigt nur das Gerät.
+
+### N4, mittel: Der Satz zum Vorlesen fragt nicht nach der Aufnahme (war alt auch so)
+- **Ort:** `q.consent.phrase`, gezeigt in StartPages:162. Deutsch „Darf ich mitschreiben lassen?“, Spanisch „¿Le importa si lo transcribo?“, Niederländisch „Mag ik dit laten uitschrijven?“. Wer zustimmt, weiß nicht, dass Ton aufgenommen wird. Englisch, Französisch, Italienisch, Portugiesisch und Polnisch nennen die Aufnahme.
+- **Lösung:** zum Beispiel „Darf ich das Gespräch aufnehmen und mitschreiben lassen?“, ebenso Spanisch und Niederländisch.
+- **Test:** Der Satz enthält in jeder Sprache das Wort für Aufnehmen.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | Blatt „Text korrigieren“ offen, während neu erstellt wird: Die Korrektur geht still verloren, die Fassung gilt trotzdem als von Hand korrigiert (TranscriptView:917-939) | Text behalten und melden; Vermerk erst nach Erfolg. Test: `rewrite` bei offenem Blatt |
+| K2 | Zusammenfassung bricht beim Verlassen der Seite ohne Meldung ab; bei kurzen Gesprächen wird nach der Antwort nicht geprüft, ob abgebrochen oder gelöscht wurde (TranscriptView:135-138, 1032-1041; Summary:94-97) | weiterlaufen lassen wie das Neuerstellen, vor dem Sichern prüfen. Test: Löschen während der Antwort |
+| K3 | Lehnt das Modell den Inhalt ab, steht „Bitte noch einmal versuchen“, obwohl das nichts ändert (Summary:178-185) | eigener Satz. Test in `testSummaryErrorsAreExplained` |
+| K4 | Pause oder Anruf, bevor die Erkennung wieder anläuft, dann „Stopp“: Der aufgehobene Ton wird nicht mehr abgeschrieben (Recorder:216, 441). Ab 1,5 hörbaren Sekunden steht dort eine Lücke, darunter nichts | vor dem Beenden noch abschreiben. Test: Stille, ein Wort, Pause, Stopp |
+| K5 | Datenblatt und Datenschutzseite nennen die gespeicherte Zusammenfassung und abgehakte Aufgaben nicht (`data.stored.text`, privacy.html) | ergänzen, 8 Sprachen |
+| K6 | Bleibt beim Neuerstellen ein von Hand korrigierter Absatz stehen, verliert die Fassung den Vermerk „von Hand korrigiert“ (TranscriptWork:67) und wird später eher verworfen | Vermerk behalten, wenn alter Text übernommen wurde |
+
+### Schwerpunkte im Einzelnen
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Anruf, Siri, Mikrofon belegt | bestanden | Recorder:318-376; `testCallInterruptsAndContinues`, `testResumeIsOfferedWhenTheCallNeverEnds` |
+| Bildschirmsperre | bestanden im Code | project.yml `UIBackgroundModes: audio`, Dateischutz Models:204-215 |
+| App-Ende, Absturz, leerer Akku | bestanden, höchstens rund 10 Sekunden fehlen und werden genannt | Rescue; `testCrashedRecordingIsRescued` |
+| Voller Speicher | bestanden: Start erst ab 50 MB, Halt unter 20 MB, dann weiter | Recorder:162, 423; `testFullStorageStopsInTimeAndContinues` |
+| Bluetooth, Kopfhörer | bestanden | Recorder:378-399; `testHeadsetChangeRestartsMicrophone` |
+| Mikrofon verweigert oder entzogen | bestanden: Hinweis und Weg in die Einstellungen; beim Entziehen beendet iOS die App, dann greift die Rettung | RecordView:255-271, `testDeniedMicrophoneLeadsToSettings` |
+| Reihenfolge, Zeitmarken, Lücken | teilweise | Tests grün gerechnet; N1, N3 |
+| Sprecher | nicht bestanden | N1 |
+| Korrekturen bleiben | bestanden, frühere Fassung zurückholbar; Rest K1, K6 | Models:97-173, `testHandCorrectedVersionSurvivesRewriting` |
+| Suche | bestanden | `testSearchFindsSpeakerAndKeepsWholeWords` |
+| Zusammenfassung erfindet nichts | nicht bestanden | N2 |
+| Zusammenfassung nennt Fehler | bestanden für Sprache, Modell nicht bereit, zu lang (wird geteilt); kein Netz nötig; Rest K2, K3 | Summary:178-185, `testTooLongSectionIsHalved` |
+| Einwilligung vor der Aufnahme, sichtbar | bestanden: vor der allerersten immer, danach abschaltbar, Zeile immer da | RootView:120-127, 265-271; RecordView:114-124 |
+| Einwilligung in jeder Sprache richtig | nicht bestanden | N4; Hinweis auf Strafbarkeit in allen 8 Sprachen vorhanden |
+| Was das Gerät verlässt | bestanden: nichts außer selbst Geteiltem; Erkennung nur auf dem Gerät | Speech:97, `data.sent.nothing`; Rest K5 |
+| Löschen löscht alles | bestanden: Ton, Text, Teilstücke, geteilte Kopien; Zähler und Einstellungen bleiben und das steht da | Rescue:322-372; `testDeleteEverythingLeavesNothing`, `testSharedCopyGoesWithTheConversation` |
+| Teilen und Export | bestanden, Lücken stehen mit drin | Export; `testSubtitlesNameGapsWithoutOverlapping` |
+| Bezahlen, Gratis-Grenzen | bestanden im Code, Ladentext stimmt überein | PlusView, Recipe, store-texte.md |
+| Datenschutz-Datei | bestanden: C617.1 für den Kern, dazu CA92.1 und E174.1 | Resources/PrivacyInfo.xcprivacy |
+
+## 3. Übersetzung und Tests
+
+- **Texte:** 362 Texte in jeder der 8 Sprachen, gleiche Platzhalter; `check_strings.py` meldet „Übersetzungen OK“. Für Fonotinta nur Hinweise auf angeblich unbenutzte Texte, die der Code zusammengesetzt aufruft.
+- **Unter Linux gerechnet:** 21 Tests (alle 18 aus `AssemblerTests`, 3 aus `ReviewTests`), alle grün. Die übrigen brauchen Apples Bausteine und liefen hier nicht.
+- **Abgeschwächt?** Nein. Tests stiegen von 74 auf 168. Entfallen ist nur `testTitleSuggestion`, ersetzt durch zehn Titel-Tests, und der Streifen über mehrere Gespräche, den es nicht mehr gibt. `testSpokenFileIsTranscribed` ist strenger: ohne Erkennung übersprungen statt grün.
+- **Mac:** Für `e051eb036` gibt es keinen Prüflauf. TestFlight 51664225520 und Fotos 51182790209 (beide `28a208156`) endeten ohne Erfolg.
+- **Kernabläufe ohne Test:** N1; Gratis-Schranke bei PDF, Untertiteln, Ordnern und Zusammenfassung; Aufgaben-Erkennung (N2); Einwilligungsblatt vor der ersten Aufnahme und abgeschalteter Hinweis; Abbruch der Zusammenfassung (K2); Kauf.
+
+## 4. Offene Punkte der letzten Nachprüfung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 kurze Antworten | teilweise | die drei genannten Paare bleiben erhalten (nachgerechnet); Rest N3 |
+| M2 Löschen während der Rettung | bestanden | Rescue:207-238, 320-348 |
+| M3 Erinnerung vor Testende | bestanden | PlusView:692-702, `testReminderComesOnTheDayThePageNames` |
+| M4 Ladentext zur Übertragung | bestanden | „Die App überträgt …“ und Satz zur iPhone-Sicherung |
+| M5, M6 Sichern, geteilte Kopien | bestanden | Rescue:218-221, Export:174-182 |
+| M7 Handkorrektur nach zweimal Neuerstellen | bestanden | Models:97-173, `testHandCorrectedVersionSurvivesRewriting` |
+| M8 Sprachpaket anbieten | bestanden | SpeechPack |
+| M9 lange Aufnahme gilt als unvollständig | bestanden | Rescue:112-116, `testManyPartsDoNotDoubtAGoodFile` |
+| M10 „Ich“ nach Sprachwechsel | bestanden | Models:24-38 |
+| M11 Datum über Mitternacht | bestanden | DayText |
+| M12 Wiederherstellen ohne Netz | bestanden | `testRestoringSaysWhatHappened` |
+| M13 fremde Zugangsdaten | bestanden | project.yml, `testNoProxySecretInTheApp` |
+| K1 bis K11 | bestanden | K1 TranscriptWork, K10 `XCTSkipIf`, K11 support.html |
+
+## 5. Funde für alle Apps
+
+- Blätter, die beim Öffnen eine Kopie der Daten ziehen und am Ende die ganze Liste sichern, überschreiben alles, was inzwischen im Hintergrund entstand (N1). In jeder App mit Hintergrundarbeit prüfen.
+- Aus der Form einer KI-Antwort nicht auf ihre Bedeutung schließen (N2); festes Kennzeichen verlangen und Gegenbeispiele testen.
+
+## 6. Nicht prüfbar
+
+- Alles am Gerät: echtes Mikrofon, 60 Minuten mit gesperrtem Bildschirm, Anruf, Bluetooth, leerer Akku, Güte der Abschrift und der Zusammenfassung mit Apple Intelligence.
+- Ob die heutige Oberfläche übersetzt wird und die 168 Tests laufen: braucht einen Mac-Lauf für `e051eb036`.
+- Kauf, Gratis-Tage und Wiederherstellen mit echtem Apple-Testkonto.
+- Platzhalter für Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite sind weiter offen (Inhaber).
