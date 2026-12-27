@@ -291,7 +291,8 @@ enum VerdictTone: Equatable {
 }
 
 /// Kopf des Ergebnisses (Lauf 9, Küchenbeleg): Stopp-Achteck + Urteil 36 pt heavy in der Farbe der Stärke.
-/// „Kein Treffer“: kleine Zeile „Durchatmen.“ in Schiefer, Urteil in Tinte, rechts der Stempel ohne Haken.
+/// „Kein Treffer“: kleine sachliche Zeile „Nichts gefunden.“ in Schiefer (Lauf 10, V1; bei schwerer Allergie ohne),
+/// Urteil in Tinte, rechts der Stempel ohne Haken.
 struct VerdictHeader: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -306,8 +307,8 @@ struct VerdictHeader: View {
         let tone = VerdictTone.of(verdict)
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                if verdict.level == .nothingFound {
-                    Text(T("verdict.none.breathe"))
+                if let kicker = VerdictHeader.kicker(for: verdict) {
+                    Text(kicker)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Palette.blueGrey)
                 }
@@ -328,10 +329,18 @@ struct VerdictHeader: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if verdict.level == .nothingFound && !dynamicTypeSize.isAccessibilitySize {
-                NoHitStamp(personName: personName, date: date)
+                NoHitStamp(personName: personName, date: date, tracesMatter: verdict.tracesMatter)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Lauf 10 (V1): kleine Zeile über „Kein Treffer“. Vorher „Durchatmen.“ – ein Wort der Erleichterung vor dem
+    /// Garantie-Hinweis. Sicherere Wahl: nie ein Erleichterungs-Wort, sondern sachlich „Nichts gefunden.“; bei
+    /// schwerer Allergie gar keine Zeile (dort zählt nur „Das ist keine Garantie …“). Andere Urteile: keine Zeile.
+    static func kicker(for verdict: Verdict) -> String? {
+        guard verdict.level == .nothingFound, !verdict.tracesMatter else { return nil }
+        return T("verdict.none.plain")
     }
 
     /// Lauf 9: „Kein Treffer für Mia“ / „Kein Treffer für dich“ (kurz, damit es neben dem Stempel in zwei Zeilen
@@ -392,6 +401,14 @@ struct FaceView: View {
 struct NoHitStamp: View {
     let personName: String?
     let date: Date
+    /// Lauf 10 (V1): schwere Allergie – Figur neutral statt froh.
+    let tracesMatter: Bool
+
+    /// Lauf 10 (V1): Stimmung der Figur im Stempel. Bei schwerer Allergie neutral (`ok`), keine Erleichterung vor dem
+    /// Garantie-Hinweis; sonst froh wie im Entwurf.
+    static func mood(tracesMatter: Bool) -> FaceArt.Mood {
+        tracesMatter ? .ok : .happy
+    }
 
     static let size: CGFloat = 88
     static let rotation: Double = -8
@@ -415,7 +432,7 @@ struct NoHitStamp: View {
             Circle().strokeBorder(NoHitStamp.color, lineWidth: 2.5)
             Circle().stroke(NoHitStamp.color, lineWidth: 1.5)
                 .frame(width: size * 0.56, height: size * 0.56)
-            FaceView(isMe: personName == nil, mood: .happy, size: size * 0.5)
+            FaceView(isMe: personName == nil, mood: NoHitStamp.mood(tracesMatter: tracesMatter), size: size * 0.5)
             ForEach(Array(characters.enumerated()), id: \.offset) { index, character in
                 Text(String(character))
                     .font(.system(size: 8.5, weight: .bold, design: .monospaced))
@@ -446,6 +463,10 @@ struct HitChip: View {
     static let dashWidth: CGFloat = 1.5
     static let dash: [CGFloat] = [4, 3]
     static let symbolSize: CGFloat = 12
+    /// Lauf 10 (V5): Zeilen je Chip; `nil` = so viele wie nötig, nichts wird abgeschnitten.
+    static let lineLimit: Int? = nil
+    /// Lauf 10 (V5): Innenabstand oben/unten, falls der Chip umbricht (einzeilig bleibt er 32 pt hoch).
+    static let verticalPadding: CGFloat = 5
 
     /// Aussehen je Befund (getestet).
     struct Style: Equatable {
@@ -477,12 +498,18 @@ struct HitChip: View {
                     .foregroundStyle(style.line)
                     .accessibilityHidden(true)
             }
-            Text(hit.title).font(.system(size: textSize, weight: style.weight))
-            Text(CheckReport.statusWord(hit.status, tracesMatter: tracesMatter)).font(.system(size: textSize))
+            // Lauf 10 (V5): ein Text, der umbrechen darf (vorher zwei Texte mit lineLimit 1: bei großer Schrift wurde
+            // das Ergebnis „steht drin“/„Spur“ abgeschnitten).
+            (Text(hit.title).font(.system(size: textSize, weight: style.weight))
+                + Text(verbatim: " ")
+                + Text(CheckReport.statusWord(hit.status, tracesMatter: tracesMatter)).font(.system(size: textSize)))
+                .lineLimit(HitChip.lineLimit)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
         }
         .foregroundStyle(style.text)
-        .lineLimit(1)
         .padding(.horizontal, 10)
+        .padding(.vertical, HitChip.verticalPadding)
         .frame(minHeight: HitChip.height)
         .background(shape.fill(style.fill))
         .overlay(alignment: .bottom) {
@@ -832,8 +859,12 @@ struct ReceiptLine: View {
 struct ReceiptLegend: View {
     @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 12.5
 
+    /// Lauf 10 (V2, F1-Rest): zwei saubere Zeilen statt einer, die in fr/pl bei ≈311/313 pt mitten umbrach. Zeile 1
+    /// die Form (Fläche = steht drin, gestrichelt = „Spur oder möglich“ – „möglich“ ist auch gestrichelt), Zeile 2
+    /// die Farbe (Rot = meiden, Bernstein = Vorsicht).
+    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"], ["bon.legend.avoid", "bon.legend.caution"]]
     /// Texte der Legende, für jede Person dieselben.
-    static let keys: [String] = ["bon.legend.filled", "bon.legend.dashed", "bon.legend.avoid", "bon.legend.caution"]
+    static let keys: [String] = rows.flatMap { $0 }
     static let sampleWidth: CGFloat = 18
     static let sampleHeight: CGFloat = 10
     static let dotSize: CGFloat = 9
@@ -841,11 +872,15 @@ struct ReceiptLegend: View {
     static let dotColors: [Color] = [Palette.hitLine, Palette.traceLine]
 
     var body: some View {
-        FlowLayout(spacing: 12) {
-            item(sample(filled: true), text: T("bon.legend.filled"))
-            item(sample(filled: false), text: T("bon.legend.dashed"))
-            item(dot(Palette.hitLine), text: T("bon.legend.avoid"))
-            item(dot(Palette.traceLine), text: T("bon.legend.caution"))
+        VStack(alignment: .leading, spacing: 6) {
+            FlowLayout(spacing: 12) {
+                item(sample(filled: true), text: T("bon.legend.filled"))
+                item(sample(filled: false), text: T("bon.legend.dashed"))
+            }
+            FlowLayout(spacing: 12) {
+                item(dot(Palette.hitLine), text: T("bon.legend.avoid"))
+                item(dot(Palette.traceLine), text: T("bon.legend.caution"))
+            }
         }
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)

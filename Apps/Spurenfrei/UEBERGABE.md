@@ -742,3 +742,33 @@ Nicht kompiliert (kein Mac, CI nicht angestoßen). Neue Tests `testLauf9Design�
   Schließen-X). Begrüßungsbild `welcome_label` und App-Symbol noch im kühlen Ton (neu zeichnen).
 - Stempel-Text auf der Kreisbahn: Buchstaben gleichmäßig über 360° verteilt; bei sehr langen Namen eng. Bei
   Bedienungshilfen-Schriftgrößen entfällt der Stempel (Platz für das Urteil).
+
+## Prüfrunde 27.12., Lauf 10 (Nachprüfung Lauf 9 · Funktion)
+
+Grundlage: Befund „Spurenfrei Nachprüfung Lauf 9 · Funktion“ (Stand 645fd37b1, CI 157 Tests grün). Kern unverändert.
+
+- **V1 Keine Erleichterung vor dem Garantie-Hinweis:** „Durchatmen.“ entfällt ganz (sicherere Wahl). Bei „Kein Treffer“
+  steht sachlich „Nichts gefunden.“ (`verdict.none.plain`), bei schwerer Allergie keine Zeile; Stempel-Figur bei schwerer
+  Allergie neutral (`ok`), sonst froh. `VerdictHeader.kicker(for:)`, `NoHitStamp.mood(tracesMatter:)`.
+- **V2 „möglich“ in der Legende:** `bon.legend.dashed` = „Spur oder möglich“ (8 Sprachen).
+- **F1-Rest Legende:** zwei Zeilen (Form / Farbe, `ReceiptLegend.rows`), je Zeile ≤ 30 Zeichen in allen Sprachen
+  (fr 24, pl 23); jede Zeile bricht bei großer Schrift für sich um.
+- **V3 Start bei schwerer Allergie:** Notfall-Kachel allein in voller Zeile, darunter Speisekarte und Gericht
+  (`ShieldView.tileRows`, höchstens 2 je Reihe).
+- **V4 „Gesucht“:** zuerst alle Allergen-Namen und eigenen Einträge (nie gekürzt, auch > 9), dann Beispiele reihum je
+  Allergen bis 9 Wörter; App nicht deutsch → nur Namen (`CheckReport.searchedNames`).
+- **V5 Treffer-Chip:** ein Text, der umbricht (`HitChip.lineLimit = nil`), einzeilig weiter 32 pt.
+- **V6 Querverweis:** bei „Kein Treffer“ auch Personen mit „unklar“ ohne Treffer (neutrales Gesicht, ohne „0 Treffer“;
+  `CrossCheck.level/shownOnNoHit/flagged`).
+- **V7 Stelle im Foto:** beim übersetzten Spuren-Satz sucht der Tipp das markierte Originalwort (z. B. „arachidi“ statt
+  „Erdnüssen“), wie bei den Zutaten.
+- **Notfall:** Zeile „Notfall in der EU: 112“ auf der Vollbild-Karte für jede Stärke in allen 10 Kartensprachen
+  (`CardLanguage.emergencyLines`, `CardContent.emergency`, Symbol `phone.fill`), im geteilten Text, und in der Vorschau der
+  Karte (Sprache der App) – damit hat auch, wer nicht schwer allergisch ist, die 112 auf der Karte.
+- **Aufräumen:** `lastReceipt`, `receiptStub`, `stubLine` entfernt (`stubWords` bleibt, getestet); Texte
+  `home.emergency.body/.title`, `home.last.title`, `verdict.none.breathe` entfernt.
+- **Tests:** 10 neue (`testLauf10…`), bestehende unverändert.
+
+### Offen (Lauf 10)
+- Unbenutzte alte Legenden-Texte `bon.legend.contains/.trace/.color` noch in den Tabellen.
+- Notfall-Zeile in der Vorschau steht in der Sprache der App, auf der Vollbild-Karte in der Kartensprache.

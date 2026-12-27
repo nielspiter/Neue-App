@@ -72,14 +72,33 @@ struct LabelMarking: Equatable {
             if let whole = strongest(checks.compactMap { $0(full) }), statuses.allSatisfy({ $0 == nil }) {
                 statuses = parts.map { _ -> FindingStatus? in whole }
             }
+            // Lauf 10 (V7): Steht der übersetzte Spuren-Satz da, sucht „Stelle im Foto“ das Originalwort (wie bei den
+            // Zutaten oben), nicht das übersetzte – auf dem Foto steht nur das Original.
+            let originalTerms = sentence == original ? [] : originalTraceTerms(original, checks: checks)
             for (n, word) in parts.enumerated() {
                 let piece = MarkedWord.split(word)
+                let term = statuses[n].flatMap { originalTraceTerm(for: $0, in: originalTerms) } ?? clean(word)
                 traceWords.append(MarkedWord(id: id, lead: piece.lead, text: piece.core, tail: piece.trail + " ",
-                                             status: statuses[n], term: clean(word)))
+                                             status: statuses[n], term: term))
                 id += 1
             }
         }
         return LabelMarking(ingredients: words, traces: traceWords)
+    }
+
+    /// Lauf 10 (V7): markierte Wörter des Original-Spurensatzes mit ihrem Befund, in Reihenfolge.
+    private static func originalTraceTerms(_ original: String, checks: [(String) -> FindingStatus?]) -> [(term: String, status: FindingStatus)] {
+        var out: [(term: String, status: FindingStatus)] = []
+        for word in original.split(separator: " ").map(String.init) {
+            if let status = strongest(checks.compactMap { $0(word) }) { out.append((term: clean(word), status: status)) }
+        }
+        return out
+    }
+
+    /// Lauf 10 (V7): Originalwort zu einem markierten übersetzten Wort: zuerst eines mit demselben Befund, sonst das
+    /// erste markierte; ohne markiertes Originalwort `nil` (dann bleibt das Wort selbst).
+    private static func originalTraceTerm(for status: FindingStatus, in terms: [(term: String, status: FindingStatus)]) -> String? {
+        terms.first { $0.status == status }?.term ?? terms.first?.term
     }
 
     /// Je eigenem Allergen bzw. Eintrag, der im ganzen Text vorkommt, eine Prüfung für ein einzelnes Wort.

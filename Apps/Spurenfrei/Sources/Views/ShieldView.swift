@@ -386,6 +386,17 @@ struct ShieldView: View {
         let base: [StartRow] = ShieldView.startRows
         return severity == .severe ? [StartRow.card] + base : base
     }
+
+    /// Lauf 10 (V3): Kachel-Reihen. Bei schwerer Allergie steht die Notfall-Karte allein in einer vollen Zeile über
+    /// Speisekarte und Gericht (vorher drei Kacheln nebeneinander, je ≈60 pt Text: „Speisekarte“ und „Notfall-Karte
+    /// zeigen“ brachen oder wurden abgeschnitten). Höchstens zwei Kacheln je Reihe.
+    static func tileRows(severity: Severity) -> [[StartRow]] {
+        let rows = visibleRows(severity: severity)
+        guard rows.first == .card else { return [rows] }
+        return [[StartRow.card], Array(rows.dropFirst())]
+    }
+    /// Lauf 10 (V3): höchstens so viele Kacheln nebeneinander.
+    static let maxTilesPerRow = 2
     /// Mindesthöhe jeder Zeile (Punkt 6: ≥ 56 pt statt drei 112-pt-Kacheln).
     static let rowMinHeight: CGFloat = 56
     /// Breite der Symbolspalte in der Liste (Lauf 5: Zeilen ohne Packungsfoto, darum 32 statt 56).
@@ -398,10 +409,12 @@ struct ShieldView: View {
     private var rows: some View {
         let tileShape = RoundedRectangle(cornerRadius: ShieldView.tileCorner, style: .continuous)
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                ForEach(ShieldView.visibleRows(severity: profile.severity)) { row in
-                    Button { open(row) } label: { tile(row) }
-                        .buttonStyle(.plain)
+            ForEach(Array(ShieldView.tileRows(severity: profile.severity).enumerated()), id: \.offset) { _, line in
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(line) { row in
+                        Button { open(row) } label: { tile(row) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
             if !due.isEmpty {
@@ -561,84 +574,9 @@ struct ShieldView: View {
         }
     }
 
-    /// "Letzter Beleg" als Bon-Abriss: Name, wann, und bis zu drei markierte Stellen aus der Zutatenliste.
-    private func lastReceipt(_ last: Check) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("home.last.title"))
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(Palette.secondaryInk)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button(T("home.last.all"), action: onShowShelf)
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .tint(theme.accent)
-            }
-            NavigationLink { CheckDetailView(check: last) } label: { receiptStub(last) }
-                .buttonStyle(.plain)
-        }
-    }
-
-    private func receiptStub(_ check: Check) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(check.displayName)
-                    .font(theme.font(.headline, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                Text(check.date.formatted(.relative(presentation: .named)))
-                    .font(.system(size: monoSize, design: .monospaced))
-                    .foregroundStyle(Palette.mono)
-                    .lineLimit(1)
-            }
-            stubLine(check)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .receiptPaper()
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Bis zu drei markierte Wörter mit Auslassungen dazwischen; ohne Markierung die Urteilszeile wie in Listen.
-    @ViewBuilder
-    private func stubLine(_ check: Check) -> some View {
-        let words = ShieldView.stubWords(check, profile: profile)
-        if words.isEmpty {
-            if let analysis = check.analysis {
-                let line = CheckRow.line(AllergenCheck.verdict(for: analysis, profile: profile), theme: theme)
-                Text(line.text)
-                    .font(theme.font(.subheadline, weight: line.marked ? .semibold : .regular))
-                    .foregroundStyle(line.color)
-                    .lineLimit(1)
-            }
-        } else {
-            WordFlow(lineSpacing: 4) {
-                ForEach(words) { word in
-                    HStack(spacing: 0) {
-                        Text(verbatim: "… ")
-                            .font(.system(size: monoSize + 2, design: .monospaced))
-                            .foregroundStyle(Palette.mono)
-                        if let status = word.status {
-                            let tone = status.tone(tracesMatter: profile.severity.tracesMatter)
-                            Text(word.text)
-                                .font(.subheadline.weight(tone.weight))
-                                .foregroundStyle(tone.onFill)
-                                .padding(.horizontal, 3)
-                                .padding(.vertical, 1)
-                                .background(MarkFill(tone: tone))
-                        }
-                        Text(verbatim: " ")
-                    }
-                }
-                Text(verbatim: "…")
-                    .font(.system(size: monoSize + 2, design: .monospaced))
-                    .foregroundStyle(Palette.mono)
-            }
-        }
-    }
+    // Lauf 10 (Aufräumen): `lastReceipt`, `receiptStub` und `stubLine` entfernt, sie wurden seit Lauf 9 nirgends
+    // mehr angezeigt (die letzte Prüfung steht seit Lauf 9 als Kachel `lastTile`). `stubWords` bleibt, weil ein
+    // bestehender Test es prüft.
 
     /// Markierte Wörter für den Bon-Abriss (höchstens drei, jedes Wort nur einmal).
     static func stubWords(_ check: Check, profile: AllergyProfile) -> [MarkedWord] {

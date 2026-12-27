@@ -96,8 +96,6 @@
 "group.sorbitol" = "Sorbitolo";
 "group.sorbitol.ex" = "Sorbitolo, E420";
 
-"home.emergency.body" = "Porta con te i farmaci d’emergenza. Nell’UE il numero d’emergenza è il 112.";
-"home.emergency.title" = "Per le emergenze";
 "home.free" = "Ancora %d controlli gratuiti";
 "home.last.all" = "Tutti i prodotti";
 "home.mode.dish" = "Chiedere di un piatto";
@@ -380,7 +378,6 @@
 "home.row.card.sub" = "Da mostrare al ristorante, anche offline";
 "home.row.menu.sub" = "Trova i piatti con i tuoi allergeni";
 "home.row.dish.sub" = "Foto del piatto, domande per il personale";
-"home.last.title" = "Ultimo scontrino";
 "card.sub" = "Da mostrare · %d lingue · offline";
 "shelf.row.variant" = "Variante con %@";
 "reason.traces.ai" = "Nel testo solo come traccia, ma l’IA ha letto %1$@ come ingrediente: %2$@. Controlla tu l’etichetta.";
@@ -390,7 +387,7 @@
 "verdict.traces.sub.for" = "Il produttore avverte di tracce. Decidi in base alla reazione di %@.";
 "verdict.unclear.sub.for" = "Qualcosa potrebbe contenere allergeni di %@. Leggi bene la confezione.";
 "shelf.search.clear" = "Cancella ricerca";
-"verdict.none.breathe" = "Respira.";
+"verdict.none.plain" = "Non è stato trovato nulla.";
 "verdict.none.short.for" = "Nessun riscontro per %@";
 "verdict.none.reason" = "Niente di %@ trovato, né come ingrediente né come traccia.";
 "bon.searched" = "Cercato: %@";
@@ -400,7 +397,7 @@
 "bon.list.head" = "Ingredienti";
 "bon.list.searched" = "Ingredienti · cercato: %@";
 "bon.legend.filled" = "contiene";
-"bon.legend.dashed" = "traccia";
+"bon.legend.dashed" = "traccia o possibile";
 "bon.legend.avoid" = "evitare";
 "bon.legend.caution" = "attenzione";
 "stamp.me" = "Letto per te";

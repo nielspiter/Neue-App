@@ -246,4 +246,22 @@ struct CardLanguage: Identifiable, Equatable {
     ]
 
     var disclaimer: String { CardLanguage.disclaimers[code] ?? T("card.disclaimer") }
+
+    /// Lauf 10 (Notfall): Notruf-Zeile der Karte in der Kartensprache, für jede Stärke der Allergie (vorher stand die
+    /// 112 nur bei schwerer Allergie auf der Startseite und nie auf der Karte). 112 gilt EU-weit (auch in der Türkei).
+    static let emergencyLines: [String: String] = [
+        "de": "Notfall in der EU: 112",
+        "en": "Emergency in the EU: 112",
+        "fr": "Urgence dans l’UE : 112",
+        "es": "Emergencias en la UE: 112",
+        "it": "Emergenza nell’UE: 112",
+        "pt": "Emergência na UE: 112",
+        "nl": "Noodgeval in de EU: 112",
+        "pl": "Nagły wypadek w UE: 112",
+        "tr": "AB’de acil durum: 112",
+        "el": "Έκτακτη ανάγκη στην ΕΕ: 112"
+    ]
+
+    /// Lauf 10 (Notfall): fehlt eine Sprache, gilt der Text der App (`home.emergency.short`, enthält auch 112).
+    var emergency: String { CardLanguage.emergencyLines[code] ?? T("home.emergency.short") }
 }

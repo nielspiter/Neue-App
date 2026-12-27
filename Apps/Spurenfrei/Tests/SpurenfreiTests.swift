@@ -3273,4 +3273,193 @@ final class SpurenfreiTests: XCTestCase {
         let me = AllergyProfile(allergens: [.nuts, .peanuts, .sesame], custom: ["Kiwi"], severity: .severe)
         XCTAssertEqual(VerdictTone.of(AllergenCheck.verdict(for: sample, profile: me)), .avoid)
     }
+
+    // MARK: Prüfrunde 27.12., Lauf 10
+
+    private static let lauf10Languages: [String] = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    private func lauf10Table(_ language: String) throws -> [String: String] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil,
+                                                  forLocalization: language))
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+    }
+
+    /// V1: Bei „Kein Treffer“ kein Erleichterungs-Wort vor dem Garantie-Hinweis. Sachlich „Nichts gefunden.“, bei
+    /// schwerer Allergie gar keine Zeile und eine neutrale Figur im Stempel.
+    @MainActor
+    func testLauf10V1NoReliefBeforeGuarantee() throws {
+        let clean = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let mild = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts], severity: .allergy))
+        let severe = AllergenCheck.verdict(for: clean, profile: AllergyProfile(allergens: [.peanuts], severity: .severe))
+        XCTAssertEqual(mild.level, .nothingFound)
+        XCTAssertEqual(severe.level, .nothingFound)
+        XCTAssertEqual(VerdictHeader.kicker(for: mild), T("verdict.none.plain"))
+        XCTAssertNil(VerdictHeader.kicker(for: severe))
+        XCTAssertEqual(NoHitStamp.mood(tracesMatter: true), .ok)
+        XCTAssertEqual(NoHitStamp.mood(tracesMatter: false), .happy)
+        // Andere Urteile ohne Zeile.
+        let hit = AllergenCheck.verdict(for: label("de", [Ingredient(text: "Erdnüsse", translation: "")]),
+                                        profile: AllergyProfile(allergens: [.peanuts]))
+        XCTAssertNotEqual(hit.level, .nothingFound)
+        XCTAssertNil(VerdictHeader.kicker(for: hit))
+        // Der Garantie-Hinweis bleibt zuerst im Kasten; kein Text sagt mehr „Durchatmen“.
+        XCTAssertEqual(CheckReport.promiseLines.first, T("verdict.none.sub"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            XCTAssertNil(table["verdict.none.breathe"], language)
+            XCTAssertFalse((table["verdict.none.plain"] ?? "").isEmpty, language)
+        }
+        XCTAssertFalse(T("verdict.none.plain").lowercased().contains("atm"))
+    }
+
+    /// V2: „möglich“ ist gestrichelt wie „Spur“, die Legende sagt das in allen Sprachen.
+    @MainActor
+    func testLauf10V2LegendNamesPossible() throws {
+        XCTAssertEqual(FindingStatus.possible.tone(tracesMatter: false).dash, FindingStatus.traces.tone(tracesMatter: false).dash)
+        let marks: [String: String] = ["de": "möglich", "en": "possible", "fr": "possible", "es": "posible",
+                                       "it": "possibile", "pt": "possível", "nl": "mogelijk", "pl": "możliwe"]
+        for (language, mark) in marks {
+            let text = try XCTUnwrap(try lauf10Table(language)["bon.legend.dashed"])
+            XCTAssertTrue(text.contains(mark), "\(language): \(text)")
+        }
+    }
+
+    /// F1-Rest: Legende in zwei sauberen Zeilen (Form, Farbe), je Zeile kurz genug für 311 pt auch in fr/pl.
+    @MainActor
+    func testLauf10F1LegendTwoCleanRows() throws {
+        XCTAssertEqual(ReceiptLegend.rows.count, 2)
+        for row in ReceiptLegend.rows { XCTAssertEqual(row.count, 2) }
+        XCTAssertEqual(ReceiptLegend.keys, ReceiptLegend.rows.flatMap { $0 })
+        XCTAssertEqual(ReceiptLegend.keys.count, 4)
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for row in ReceiptLegend.rows {
+                let characters = row.map { (table[$0] ?? "").count }.reduce(0, +)
+                XCTAssertGreaterThan(characters, 0, language)
+                XCTAssertLessThanOrEqual(characters, 30, "\(language): \(row)")
+            }
+        }
+    }
+
+    /// V3: Bei schwerer Allergie steht die Notfall-Kachel allein in einer vollen Zeile über den beiden anderen.
+    @MainActor
+    func testLauf10V3EmergencyTileOwnRow() {
+        let severe: [[ShieldView.StartRow]] = [[.card], [.menu, .dish]]
+        let mild: [[ShieldView.StartRow]] = [[.menu, .dish]]
+        XCTAssertEqual(ShieldView.tileRows(severity: .severe), severe)
+        XCTAssertEqual(ShieldView.tileRows(severity: .allergy), mild)
+        XCTAssertEqual(ShieldView.tileRows(severity: .intolerance), mild)
+        for severity in [Severity.intolerance, .allergy, .severe] {
+            let rows = ShieldView.tileRows(severity: severity)
+            XCTAssertEqual(rows.flatMap { $0 }, ShieldView.visibleRows(severity: severity))
+            for row in rows { XCTAssertLessThanOrEqual(row.count, ShieldView.maxTilesPerRow) }
+        }
+    }
+
+    /// V4: „Gesucht“ nennt zuerst jeden Allergen-Namen (auch das zehnte), dann Beispiele; fremde App-Sprache nur Namen.
+    @MainActor
+    func testLauf10V4SearchedNamesFirst() {
+        let many = AllergyProfile(allergens: [.milk, .eggs, .peanuts, .nuts, .sesame, .soy, .gluten, .fish, .celery],
+                                  custom: ["Kiwi"], severity: .allergy)
+        let names = CheckReport.searchedNames(profile: many)
+        XCTAssertEqual(names.count, 10)
+        let text = CheckReport.searchedText(profile: many, german: true)
+        for name in names { XCTAssertTrue(text.contains(name), name) }
+        XCTAssertTrue(text.hasSuffix("…"))
+        let words = CheckReport.searchedWords(profile: many, german: true)
+        XCTAssertEqual(words.prefix(names.count).map { $0.lowercased() }, names.map { $0.lowercased() })
+        XCTAssertGreaterThan(words.count, names.count)
+        // Fremde App-Sprache: nur die Namen.
+        let foreign = CheckReport.searchedWords(profile: many, german: false)
+        XCTAssertEqual(foreign.map { $0.lowercased() }, names.map { $0.lowercased() })
+        XCTAssertFalse(CheckReport.searchedText(profile: many, german: false).hasSuffix("…"))
+        // Beispiele reihum: das erste Beispiel von Eiern steht vor dem dritten von Milch.
+        let mia = AllergyProfile(allergens: [.milk, .eggs], severity: .allergy)
+        let miaWords = CheckReport.searchedWords(profile: mia, german: true)
+        XCTAssertEqual(Array(miaWords.prefix(2)), [Allergen.milk.shortTitle, Allergen.eggs.shortTitle])
+        XCTAssertTrue(miaWords.contains("Butter"))
+    }
+
+    /// V5: Treffer-Chips brechen um statt das Ergebnis abzuschneiden.
+    @MainActor
+    func testLauf10V5ChipWraps() {
+        XCTAssertNil(HitChip.lineLimit)
+        XCTAssertEqual(HitChip.height, 32)
+        XCTAssertLessThanOrEqual(HitChip.verticalPadding * 2 + 17, HitChip.height)
+    }
+
+    /// V6: Querverweis bei „Kein Treffer“ zeigt auch „unklar“ ohne Treffer, nicht aber „Kein Treffer“.
+    @MainActor
+    func testLauf10V6CrossCheckShowsUnclear() {
+        let clean = label("de", [Ingredient(text: "Zucker", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let empty = CrossCheck.make(person: Person(id: "leo", name: "Leo", profile: AllergyProfile(allergens: [])),
+                                    analysis: clean, theme: AppRecipe.theme)
+        XCTAssertEqual(empty.level, .unclear)
+        XCTAssertEqual(empty.hitCount, 0)
+        XCTAssertTrue(empty.shownOnNoHit)
+        XCTAssertEqual(empty.mood, .ok)
+        XCTAssertEqual(empty.countSuffix, "")
+        let none = CrossCheck.make(person: Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.fish])),
+                                   analysis: clean, theme: AppRecipe.theme)
+        XCTAssertEqual(none.level, .nothingFound)
+        XCTAssertFalse(none.shownOnNoHit)
+        let hit = CrossCheck.make(person: Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.peanuts])),
+                                  analysis: label("de", [Ingredient(text: "Erdnüsse", translation: "")]), theme: AppRecipe.theme)
+        XCTAssertTrue(hit.shownOnNoHit)
+        XCTAssertEqual(hit.mood, .sorry)
+        XCTAssertTrue(hit.countSuffix.contains(HitSummary.countLine(hit.hitCount)))
+        let others: [CrossCheck] = [empty, none, hit]
+        XCTAssertEqual(CrossCheck.flagged(others, below: .nothingFound).map(\.id), ["leo", Person.meID])
+        XCTAssertTrue(CrossCheck.flagged(others, below: .contains).isEmpty)
+    }
+
+    /// V7: Beim übersetzten Spuren-Satz sucht „Stelle im Foto“ das Originalwort, nicht das übersetzte.
+    func testLauf10V7SpotUsesOriginalTraceWord() {
+        var analysis = label("it", [Ingredient(text: "zucchero", translation: "Zucker", matchEN: "sugar")],
+                             traces: "Può contenere tracce di arachidi.")
+        analysis.tracesStatement = "Kann Spuren von Erdnüssen enthalten."
+        let profile = AllergyProfile(allergens: [.peanuts])
+        let translated = LabelMarking.make(analysis, profile: profile, translated: true)
+        let marked = translated.traces.filter { $0.status != nil }
+        XCTAssertFalse(marked.isEmpty)
+        XCTAssertEqual(marked.first?.text, "Erdnüssen")
+        XCTAssertEqual(marked.first?.term, "arachidi")
+        // Original gezeigt: das Wort selbst.
+        let original = LabelMarking.make(analysis, profile: profile, translated: false)
+        XCTAssertEqual(original.traces.first { $0.status != nil }?.term, "arachidi")
+    }
+
+    /// Notfall: „Notfall in der EU: 112“ auf der Allergiekarte für alle Stärken, in allen Kartensprachen.
+    @MainActor
+    func testLauf10EmergencyLineOnCardForAll() throws {
+        let marks: [String: String] = ["de": "EU", "en": "EU", "fr": "UE", "es": "UE", "it": "UE", "pt": "UE", "nl": "EU",
+                                       "pl": "UE", "tr": "AB", "el": "ΕΕ"]
+        XCTAssertEqual(Set(CardLanguage.all.map(\.code)), Set(marks.keys))
+        for language in CardLanguage.all {
+            let line = language.emergency
+            XCTAssertEqual(CardLanguage.emergencyLines[language.code], line, language.code)
+            XCTAssertTrue(line.contains("112"), language.code)
+            XCTAssertTrue(line.contains(marks[language.code] ?? "?"), "\(language.code): \(line)")
+            for severity in [Severity.intolerance, .allergy, .severe] {
+                let content = CardContent(profile: AllergyProfile(allergens: [.peanuts], severity: severity), language: language)
+                XCTAssertEqual(content.emergency, line)
+            }
+        }
+        // Kartensprache Deutsch = derselbe Satz wie in der App auf Deutsch.
+        XCTAssertEqual(try lauf10Table("de")["home.emergency.short"], CardLanguage.german.emergency)
+        let share = AllergyCardScreen.shareText(profile: AllergyProfile(allergens: [.milk], severity: .allergy),
+                                                language: .french, name: nil)
+        XCTAssertTrue(share.contains(CardLanguage.french.emergency))
+    }
+
+    /// Aufräumen: ungenutzte Texte entfernt.
+    func testLauf10CleanupUnusedTexts() throws {
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["home.emergency.body", "home.emergency.title", "home.last.title", "verdict.none.breathe"] {
+                XCTAssertNil(table[key], "\(language): \(key)")
+            }
+            XCTAssertNotNil(table["home.emergency.short"], language)
+        }
+    }
 }

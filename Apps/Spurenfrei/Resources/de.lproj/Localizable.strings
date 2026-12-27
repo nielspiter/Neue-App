@@ -96,8 +96,6 @@
 "group.sorbitol" = "Sorbit";
 "group.sorbitol.ex" = "Sorbit, Sorbitol, E420";
 
-"home.emergency.body" = "Notfall-Medikamente dabeihaben. In der EU erreichst du den Rettungsdienst unter 112.";
-"home.emergency.title" = "Für den Notfall";
 "home.free" = "Noch %d Prüfungen gratis";
 "home.last.all" = "Alle Produkte";
 "home.mode.dish" = "Gericht erfragen";
@@ -380,7 +378,6 @@
 "home.row.card.sub" = "Zum Vorzeigen im Restaurant, auch ohne Internet";
 "home.row.menu.sub" = "Gerichte mit deinen Allergenen finden";
 "home.row.dish.sub" = "Foto vom Teller, Fragen fürs Personal";
-"home.last.title" = "Letzter Beleg";
 "card.sub" = "Zum Vorzeigen · %d Sprachen · ohne Internet";
 "shelf.row.variant" = "Sorte mit %@";
 "reason.traces.ai" = "Im Text nur als Spur, die KI hat %1$@ aber als Zutat gelesen: %2$@. Etikett selbst prüfen.";
@@ -390,7 +387,7 @@
 "verdict.traces.sub.for" = "Der Hersteller warnt vor Spuren. Entscheide nach der Verträglichkeit von %@.";
 "verdict.unclear.sub.for" = "Etwas könnte Allergene von %@ enthalten. Lies die Packung genau.";
 "shelf.search.clear" = "Suche leeren";
-"verdict.none.breathe" = "Durchatmen.";
+"verdict.none.plain" = "Nichts gefunden.";
 "verdict.none.short.for" = "Kein Treffer für %@";
 "verdict.none.reason" = "Nichts von %@ gefunden – weder als Zutat noch als Spur.";
 "bon.searched" = "Gesucht: %@";
@@ -400,7 +397,7 @@
 "bon.list.head" = "Zutatenliste";
 "bon.list.searched" = "Zutatenliste · nach %@ durchsucht";
 "bon.legend.filled" = "steht drin";
-"bon.legend.dashed" = "Spur";
+"bon.legend.dashed" = "Spur oder möglich";
 "bon.legend.avoid" = "meiden";
 "bon.legend.caution" = "Vorsicht";
 "stamp.me" = "Für dich gelesen";

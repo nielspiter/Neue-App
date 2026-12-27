@@ -96,8 +96,6 @@
 "group.sorbitol" = "Sorbitol";
 "group.sorbitol.ex" = "Sorbitol, E420";
 
-"home.emergency.body" = "Heb je noodmedicatie bij je. In de EU bereik je de hulpdiensten via 112.";
-"home.emergency.title" = "Voor noodgevallen";
 "home.free" = "Nog %d gratis controles";
 "home.last.all" = "Alle producten";
 "home.mode.dish" = "Naar een gerecht vragen";
@@ -380,7 +378,6 @@
 "home.row.card.sub" = "Om te tonen in het restaurant, ook offline";
 "home.row.menu.sub" = "Gerechten met jouw allergenen vinden";
 "home.row.dish.sub" = "Foto van het bord, vragen voor het personeel";
-"home.last.title" = "Laatste bon";
 "card.sub" = "Om te tonen · %d talen · offline";
 "shelf.row.variant" = "Variant met %@";
 "reason.traces.ai" = "In de tekst alleen als spoor, maar de AI las %1$@ als ingrediënt: %2$@. Controleer het etiket zelf.";
@@ -390,7 +387,7 @@
 "verdict.traces.sub.for" = "De fabrikant waarschuwt voor sporen. Beslis op basis van de reactie van %@.";
 "verdict.unclear.sub.for" = "Iets kan allergenen van %@ bevatten. Lees de verpakking goed.";
 "shelf.search.clear" = "Zoekopdracht wissen";
-"verdict.none.breathe" = "Even ademhalen.";
+"verdict.none.plain" = "Niets gevonden.";
 "verdict.none.short.for" = "Geen treffer voor %@";
 "verdict.none.reason" = "Niets van %@ gevonden – niet als ingrediënt en niet als spoor.";
 "bon.searched" = "Gezocht: %@";
@@ -400,7 +397,7 @@
 "bon.list.head" = "Ingrediënten";
 "bon.list.searched" = "Ingrediënten · gezocht: %@";
 "bon.legend.filled" = "staat erin";
-"bon.legend.dashed" = "spoor";
+"bon.legend.dashed" = "spoor of mogelijk";
 "bon.legend.avoid" = "vermijden";
 "bon.legend.caution" = "voorzichtig";
 "stamp.me" = "Voor jou gelezen";

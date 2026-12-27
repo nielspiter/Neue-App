@@ -96,8 +96,6 @@
 "group.sorbitol" = "Sorbitol";
 "group.sorbitol.ex" = "Sorbitol, E420";
 
-"home.emergency.body" = "Garde tes médicaments d’urgence sur toi. Dans l’UE, les secours répondent au 112.";
-"home.emergency.title" = "En cas d’urgence";
 "home.free" = "Encore %d vérifications gratuites";
 "home.last.all" = "Tous les produits";
 "home.mode.dish" = "Se renseigner sur un plat";
@@ -380,7 +378,6 @@
 "home.row.card.sub" = "À montrer au restaurant, même hors ligne";
 "home.row.menu.sub" = "Trouver les plats avec tes allergènes";
 "home.row.dish.sub" = "Photo de l’assiette, questions pour le personnel";
-"home.last.title" = "Dernier ticket";
 "card.sub" = "À montrer · %d langues · hors ligne";
 "shelf.row.variant" = "Variante avec %@";
 "reason.traces.ai" = "Seulement en traces dans le texte, mais l’IA a lu %1$@ comme ingrédient : %2$@. Vérifie l’étiquette toi-même.";
@@ -390,7 +387,7 @@
 "verdict.traces.sub.for" = "Le fabricant avertit de traces. Décide selon la réaction de %@.";
 "verdict.unclear.sub.for" = "Quelque chose pourrait contenir un allergène de %@. Lis l’emballage attentivement.";
 "shelf.search.clear" = "Effacer la recherche";
-"verdict.none.breathe" = "Respire.";
+"verdict.none.plain" = "Rien trouvé.";
 "verdict.none.short.for" = "Aucune correspondance pour %@";
 "verdict.none.reason" = "Rien trouvé de %@ – ni comme ingrédient ni comme trace.";
 "bon.searched" = "Recherché : %@";
@@ -400,7 +397,7 @@
 "bon.list.head" = "Ingrédients";
 "bon.list.searched" = "Ingrédients · recherche : %@";
 "bon.legend.filled" = "contenu";
-"bon.legend.dashed" = "trace";
+"bon.legend.dashed" = "trace ou possible";
 "bon.legend.avoid" = "éviter";
 "bon.legend.caution" = "prudence";
 "stamp.me" = "Lu pour toi";

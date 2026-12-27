@@ -96,8 +96,6 @@
 "group.sorbitol" = "Sorbitol";
 "group.sorbitol.ex" = "Sorbitol, E420";
 
-"home.emergency.body" = "Leva contigo a medicação de emergência. Na UE, o número de emergência é o 112.";
-"home.emergency.title" = "Para emergências";
 "home.free" = "Ainda tens %d verificações grátis";
 "home.last.all" = "Todos os produtos";
 "home.mode.dish" = "Perguntar por um prato";
@@ -380,7 +378,6 @@
 "home.row.card.sub" = "Para mostrar no restaurante, também offline";
 "home.row.menu.sub" = "Encontra pratos com os teus alergénios";
 "home.row.dish.sub" = "Foto do prato, perguntas para o pessoal";
-"home.last.title" = "Último talão";
 "card.sub" = "Para mostrar · %d idiomas · offline";
 "shelf.row.variant" = "Variedade com %@";
 "reason.traces.ai" = "No texto só como vestígio, mas a IA leu %1$@ como ingrediente: %2$@. Verifica tu o rótulo.";
@@ -390,7 +387,7 @@
 "verdict.traces.sub.for" = "O fabricante avisa de vestígios. Decide conforme a reação de %@.";
 "verdict.unclear.sub.for" = "Algo pode conter alergénios de %@. Lê a embalagem com atenção.";
 "shelf.search.clear" = "Limpar pesquisa";
-"verdict.none.breathe" = "Respira.";
+"verdict.none.plain" = "Nada encontrado.";
 "verdict.none.short.for" = "Nenhuma correspondência para %@";
 "verdict.none.reason" = "Nada de %@ encontrado, nem como ingrediente nem como vestígio.";
 "bon.searched" = "Procurado: %@";
@@ -400,7 +397,7 @@
 "bon.list.head" = "Ingredientes";
 "bon.list.searched" = "Ingredientes · procurado: %@";
 "bon.legend.filled" = "contém";
-"bon.legend.dashed" = "vestígio";
+"bon.legend.dashed" = "vestígio ou possível";
 "bon.legend.avoid" = "evitar";
 "bon.legend.caution" = "cuidado";
 "stamp.me" = "Lido para ti";

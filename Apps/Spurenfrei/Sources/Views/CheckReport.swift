@@ -189,8 +189,10 @@ struct CheckReport: View {
     }
 
     /// Verbesserung 5: tatsächliche Suchwörter des Abgleichs (`AllergenTable.entries`), je Allergen der Name und die
-    /// ersten Wörter der Liste, eigene Einträge mit ihrem Namen. Deutsch: Wörter, die im Wort gefunden werden;
-    /// andere Sprachen: zuerst die englischen Wortanfänge.
+    /// ersten Wörter der Liste, eigene Einträge mit ihrem Namen. Deutsch: Wörter, die im Wort gefunden werden.
+    /// Lauf 10 (V4): zuerst jeder Allergen-Name und jeder eigene Eintrag (vorher fehlten spätere Allergene, wenn die
+    /// ersten schon 9 Wörter füllten), danach Beispiele reihum je Allergen. Ist die App nicht deutsch, nur die Namen
+    /// (in der Sprache der App) – die Suchwörter der Tabelle sind deutsch oder englisch und passten nicht zur App.
     static func searchedWords(profile: AllergyProfile, german: Bool, perAllergen: Int = 3) -> [String] {
         var out: [String] = []
         var seen = Set<String>()
@@ -201,24 +203,34 @@ struct CheckReport: View {
             seen.insert(key)
             out.append(String(trimmed.prefix(1)).uppercased() + String(trimmed.dropFirst()))
         }
-        for allergen in profile.allergens {
-            add(allergen.shortTitle)
+        for name in searchedNames(profile: profile) { add(name) }
+        guard german else { return out }
+        let pools: [[String]] = profile.allergens.map { allergen -> [String] in
             let entry = AllergenTable.entries[allergen] ?? AllergenTable.Entry()
-            let pool: [String] = german ? entry.anywhere + entry.exact : entry.wordStart + entry.exact + entry.anywhere
-            for word in pool.prefix(perAllergen) { add(word) }
+            return Array((entry.anywhere + entry.exact).prefix(perAllergen))
         }
-        for title in profile.customTitles { add(title) }
+        let depth = pools.map(\.count).max() ?? 0
+        for index in 0..<depth {
+            for pool in pools where index < pool.count { add(pool[index]) }
+        }
         return out
     }
 
-    /// Höchstens so viele Suchwörter in der Zeile, danach "…".
+    /// Lauf 10 (V4): alle Namen, die immer in „Gesucht“ stehen (Allergene, dann eigene Einträge).
+    static func searchedNames(profile: AllergyProfile) -> [String] {
+        profile.allergens.map(\.shortTitle) + profile.customTitles
+    }
+
+    /// Höchstens so viele Suchwörter in der Zeile, danach "…". Lauf 10 (V4): die Namen stehen immer alle da, auch
+    /// wenn es mehr als 9 sind; gekürzt werden nur Beispiele.
     static let searchedLimit = 9
 
-    /// "Milch, Butter, Sahne, Rahm, Eier …".
+    /// "Milch, Eier, Erdnüsse, Butter, Eigelb, Erdnussöl …".
     static func searchedText(profile: AllergyProfile, german: Bool) -> String {
         let words = searchedWords(profile: profile, german: german)
-        let shown = words.prefix(searchedLimit).joined(separator: ", ")
-        return words.count > searchedLimit ? shown + " …" : shown
+        let count = max(searchedLimit, searchedNames(profile: profile).count)
+        let shown = words.prefix(count).joined(separator: ", ")
+        return words.count > count ? shown + " …" : shown
     }
 
     @ScaledMetric(relativeTo: .footnote) private var searchedSize: CGFloat = ReceiptFont.searchedSize
@@ -278,10 +290,11 @@ struct CheckReport: View {
     }
 
     /// Lauf 9 (Entwurf D, Bild 3): bei „Kein Treffer“ je weitere Person mit Treffern eine Zeile
-    /// "Für dich: Nicht für dich · 4 Treffer" mit besorgtem Gesicht; Tippen wechselt die Person.
+    /// "Für dich: Nicht für dich · 4 Treffer" mit besorgtem Gesicht; Tippen wechselt die Person. Lauf 10 (V6): auch
+    /// Personen mit „unklar“ ohne Treffer (neutrales Gesicht, ohne Trefferzahl).
     @ViewBuilder
     private var crossCheckRows: some View {
-        let flagged = verdict.level == .nothingFound ? others.filter { $0.hitCount > 0 } : []
+        let flagged = CrossCheck.flagged(others, below: verdict.level)
         if !flagged.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(flagged) { other in
@@ -289,10 +302,10 @@ struct CheckReport: View {
                         onSwitchPerson?(other.id)
                     } label: {
                         HStack(spacing: 10) {
-                            FaceView(isMe: other.isMe, mood: .sorry, size: 26)
+                            FaceView(isMe: other.isMe, mood: other.mood, size: 26)
                             (Text(other.title + ": ").foregroundColor(Palette.ink)
                                 + Text(other.headline).foregroundColor(other.color)
-                                + Text(" · " + HitSummary.countLine(other.hitCount)).foregroundColor(Palette.ink))
+                                + Text(other.countSuffix).foregroundColor(Palette.ink))
                                 .font(theme.font(.subheadline, weight: .semibold))
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 4)
@@ -747,6 +760,8 @@ struct CrossCheck: Identifiable {
     let hitCount: Int
     /// Farbe des Urteils nach Stärke.
     let color: Color
+    /// Lauf 10 (V6): Stufe des Urteils dieser Person (für „unklar“ ohne Treffer).
+    let level: VerdictLevel
 
     static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
         let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
@@ -755,7 +770,27 @@ struct CrossCheck: Identifiable {
                           title: person.isMe ? T("cross.for.me") : T("cross.for", person.name),
                           headline: VerdictStyle.headline(verdict, personName: name, theme: theme),
                           hitCount: verdict.hits.count,
-                          color: VerdictTone.of(verdict).headline)
+                          color: VerdictTone.of(verdict).headline,
+                          level: verdict.level)
+    }
+
+    /// Lauf 10 (V6): Zeigt der Querverweis bei „Kein Treffer“ diese Person? Ja bei Treffern und auch bei „unklar“
+    /// ohne Treffer (vorher nur mit Treffern – „unklar“ für eine andere Person blieb unsichtbar).
+    var shownOnNoHit: Bool { hitCount > 0 || level != .nothingFound }
+
+    /// Lauf 10 (V6): Zeilen des Querverweises unter einem Urteil.
+    static func flagged(_ others: [CrossCheck], below level: VerdictLevel) -> [CrossCheck] {
+        level == .nothingFound ? others.filter(\.shownOnNoHit) : []
+    }
+
+    /// Lauf 10 (V6): Gesicht der Zeile: besorgt bei Treffern, neutral bei „unklar“ ohne Treffer.
+    var mood: FaceArt.Mood { hitCount > 0 ? .sorry : .ok }
+
+    /// Lauf 10 (V6): „· 4 Treffer“ nur mit Treffern (sonst stünde „0 Treffer“ neben „unklar“).
+    /// Text wie `HitSummary.countLine`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
+    var countSuffix: String {
+        guard hitCount > 0 else { return "" }
+        return " · " + (hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount))
     }
 }
 

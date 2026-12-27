@@ -142,6 +142,8 @@ struct AllergyCardScreen: View {
         }
         if let severe = content.severe { lines.append(severe) }
         lines.append(content.ask)
+        // Lauf 10 (Notfall): Notruf-Zeile auch im geteilten Text.
+        lines.append(content.emergency)
         return lines.joined(separator: "\n")
     }
 
@@ -216,6 +218,13 @@ struct AllergyCardScreen: View {
                 .background(PreviewStyle.warningFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .padding(.top, 4)
             }
+            // Lauf 10 (Notfall): „Notfall in der EU: 112“ für alle, auch ohne schwere Allergie (die Startseite zeigt die
+            // 112 nur bei schwerer Allergie).
+            Label(T("home.emergency.short"), systemImage: FullCardView.emergencySymbol)
+                .font(.system(size: previewSevereSize, weight: .semibold))
+                .foregroundStyle(PreviewStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
         }
         .padding(PreviewStyle.padding)
         .padding(.vertical, ReceiptShape.toothHeight)
@@ -297,6 +306,8 @@ struct CardContent: Equatable {
     let custom: [String]
     let severe: String?
     let ask: String
+    /// Lauf 10 (Notfall): „Notfall in der EU: 112“ in der Kartensprache, für alle (nicht nur bei schwerer Allergie).
+    let emergency: String
 
     init(profile: AllergyProfile, language: CardLanguage) {
         title = language.title
@@ -306,6 +317,7 @@ struct CardContent: Equatable {
         custom = profile.custom.map { AllergyProfile.displayName($0, language: language.code) }
         severe = profile.severity.tracesMatter ? language.severe : nil
         ask = language.ask
+        emergency = language.emergency
     }
 }
 
@@ -375,6 +387,10 @@ struct FullCardView: View {
                         }
                     }
                     Text(content.ask).font(.system(.title3))
+                    // Lauf 10 (Notfall): Notruf-Zeile für alle, in der Kartensprache.
+                    Label(content.emergency, systemImage: FullCardView.emergencySymbol)
+                        .font(.system(.title3, weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
                     // Lauf 6 (D34): Haftungshinweis auf der Vollbild-Karte statt unter der Vorschau.
                     // Lauf 7 (D34-Rest): in der Kartensprache.
                     MedicalDisclaimer(text: language.disclaimer)
@@ -412,6 +428,8 @@ struct FullCardView: View {
 
     /// Lauf 7 (D51): Rotes Band oben (#C4161C, Weiß darauf 5,9:1).
     static let bandColor = Color(hex: 0xC4161C)
+    /// Lauf 10 (Notfall): Zeichen vor der Notruf-Zeile.
+    static let emergencySymbol = "phone.fill"
     /// Lauf 7 (D51): Oberbegriff 36 pt heavy, Beispiele darunter 20 pt.
     static let headSize: CGFloat = 36
     static let examplesSize: CGFloat = 20
