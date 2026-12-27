@@ -2,15 +2,85 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Was die Ergebnis-Seite zeigt (getestet): passende Rezepte, wie viele ausgeblendet sind, ob alle ausgeblendet sind,
+/// und der Hinweis, wenn die KI keine Allergene gemeldet hat.
+struct ResultPlan {
+    let shown: [RecipeIdea]
+    let hidden: Int
+    let allHidden: Bool
+    let limitedNote: String?
+
+    init(_ analysis: FridgeAnalysis, diet: String?, allergies: [String], language: String = AppLanguage.current) {
+        var safe: [RecipeIdea] = []
+        for idea in analysis.recipes where RecipeSafety.isSafe(idea, diet: diet, allergies: allergies, language: language) {
+            safe.append(idea)
+        }
+        shown = safe
+        hidden = analysis.recipes.count - safe.count
+        allHidden = RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies, language: language)
+        limitedNote = AllergyCheck.isLimited(safe, allergies: allergies) ? AllergyCheck.limitedNote(language: language) : nil
+    }
+}
+
+/// Ein Vorschlag auf der Ergebnis-Seite. Die Stelle macht ihn eindeutig, auch bei zwei Rezepten mit gleichem Titel (L6).
+struct ResultLink: Hashable {
+    let position: Int
+    let idea: RecipeIdea
+}
+
+/// Ziel eines Vorschlags: Der Eintrag entsteht erst, wenn das Rezept wirklich erscheint (Lauf 5, L3). Früher erzeugte
+/// das Ziel des Links ihn schon beim Zeichnen der Liste, alle gezeigten Rezepte galten als „geöffnet“.
+struct OpenedRecipeView: View {
+    let idea: RecipeIdea
+    let open: (RecipeIdea) -> SavedRecipe
+    @State private var recipe: SavedRecipe?
+
+    var body: some View {
+        Group {
+            if let recipe {
+                RecipeDetailView(saved: recipe)
+            } else {
+                Color.clear
+            }
+        }
+        .onAppear {
+            if recipe == nil { recipe = open(idea) }
+        }
+    }
+}
+
 /// Ergebnis: erkannte Zutaten und drei passende Rezepte.
 struct FridgeResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
 
-    let scan: ScanResult<FridgeAnalysis>
+    private let analysis: FridgeAnalysis
+    private let image: UIImage
+    private let isDemo: Bool
+    private let canReanalyze: Bool
+    private let reanalyze: ([String: String]) -> Void
+    private let retake: () -> Void
     /// Schließen; optional zu einem Tab wechseln.
     let onDone: (String?) -> Void
+
+    init(scan: ScanResult<FridgeAnalysis>, onDone: @escaping (String?) -> Void) {
+        self.init(analysis: scan.output, image: scan.image, isDemo: scan.isDemo, canReanalyze: scan.canReanalyze,
+                  reanalyze: scan.reanalyze, retake: scan.retake, onDone: onDone)
+    }
+
+    /// Auch für Tests: dieselbe Seite ohne Kamera-Ablauf.
+    init(analysis: FridgeAnalysis, image: UIImage, isDemo: Bool, canReanalyze: Bool = false,
+         reanalyze: @escaping ([String: String]) -> Void = { _ in }, retake: @escaping () -> Void = {},
+         onDone: @escaping (String?) -> Void) {
+        self.analysis = analysis
+        self.image = image
+        self.isDemo = isDemo
+        self.canReanalyze = canReanalyze
+        self.reanalyze = reanalyze
+        self.retake = retake
+        self.onDone = onDone
+    }
 
     /// Je Vorschlag (ganzes Rezept, nicht nur der Titel) sein gespeicherter Eintrag: Ein neues Rezept mit altem Titel
     /// öffnet so nie das alte (Lauf 4, J1).
@@ -31,10 +101,6 @@ struct FridgeResultView: View {
     private let allergies = RecipeSafety.profile().allergies
     private let diet = RecipeSafety.profile().diet
 
-    private var image: UIImage { scan.image }
-    private var analysis: FridgeAnalysis { scan.output }
-    private var isDemo: Bool { scan.isDemo }
-
     /// Hat der Nutzer die Zutaten geändert? Dann passen die Rezepte nicht mehr ganz: neu vorschlagen lassen.
     private var ingredientsChanged: Bool { !excluded.isEmpty || !extra.isEmpty }
 
@@ -46,8 +112,11 @@ struct FridgeResultView: View {
                 } else {
                     EmptyStateView(systemImage: "questionmark.circle", title: T("result.none.title"),
                                    message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
-                                   actionTitle: T("result.none.retake"), action: scan.retake)
+                                   actionTitle: T("result.none.retake"), action: retake)
                 }
+            }
+            .navigationDestination(for: ResultLink.self) { link in
+                OpenedRecipeView(idea: link.idea, open: { open($0) })
             }
             .background(Kitchen.background.ignoresSafeArea())
             .task { remindersOn = await PantryReminder.isActive() }
@@ -93,16 +162,15 @@ struct FridgeResultView: View {
                 }
 
                 // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
-                let safe = analysis.recipes.filter { isSafe($0) }
-                let hidden = analysis.recipes.count - safe.count
-                let groups = safe.groupedByMissing(rescues: { rescueCount($0) })
-                if hidden > 0 {
-                    hiddenCard(hidden: hidden, allHidden: RecipeSafety.offersRetry(analysis, diet: diet, allergies: allergies))
+                let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
+                let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
+                if plan.hidden > 0 {
+                    hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
                 }
-                // J2: Sprache ohne Suchwörter und die KI hat keine Allergene gemeldet: nicht so tun, als sei geprüft.
-                if AllergyCheck.isLimited(safe, allergies: allergies) {
+                // J2/L1: Die KI hat keine Allergene gemeldet (in jeder Sprache): nicht so tun, als sei vollständig geprüft.
+                if let note = plan.limitedNote {
                     Card {
-                        Label(T("result.allergy.limited"), systemImage: "exclamationmark.triangle")
+                        Label(note, systemImage: "exclamationmark.triangle")
                             .font(theme.font(.subheadline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -117,7 +185,7 @@ struct FridgeResultView: View {
                 }
 
                 ingredientChecklist
-                if ingredientsChanged, scan.canReanalyze { refreshCard }
+                if ingredientsChanged, canReanalyze { refreshCard }
                 if !analysis.tip.isEmpty {
                     Card {
                         Label(analysis.tip, systemImage: "lightbulb.fill")
@@ -153,11 +221,10 @@ struct FridgeResultView: View {
         }
     }
 
+    /// Lauf 5: Link mit Wert statt Ziel (L3: nichts wird beim Anzeigen gespeichert), Kennung je Stelle statt Titel (L6).
     private func ideaCards(_ ideas: [RecipeIdea], offset: Int) -> some View {
-        ForEach(Array(ideas.enumerated()), id: \.element.id) { index, idea in
-            NavigationLink {
-                RecipeDetailView(saved: savedRecipe(for: idea))
-            } label: {
+        ForEach(Array(ideas.enumerated()), id: \.offset) { index, idea in
+            NavigationLink(value: ResultLink(position: index + offset, idea: idea)) {
                 IdeaCard(idea: idea, isSaved: saved[idea] != nil,
                          rescuesUrgent: rescueCount(idea),
                          allergyHits: AllergyCheck.hits(in: idea, allergies: allergies),
@@ -189,17 +256,17 @@ struct FridgeResultView: View {
                     .font(theme.font(.subheadline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 if allHidden {
-                    if scan.canReanalyze {
+                    if canReanalyze {
                         Button {
                             Haptics.tap()
-                            scan.reanalyze([T("result.refresh.rules"): rulesText])
+                            reanalyze([T("result.refresh.rules"): rulesText])
                         } label: {
                             Text(T("result.hidden.retry"))
                         }
                         // D9: Der einzige gefüllte Knopf ist „In den Vorrat“; dieser ist umrandet.
                         .buttonStyle(.secondary)
                     } else {
-                        Button(T("result.none.retake"), action: scan.retake).buttonStyle(.secondary)
+                        Button(T("result.none.retake"), action: retake).buttonStyle(.secondary)
                     }
                 }
             }
@@ -268,7 +335,7 @@ struct FridgeResultView: View {
                 Text(T("result.refresh.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                 Button {
                     Haptics.tap()
-                    scan.reanalyze(refreshChanges)
+                    reanalyze(refreshChanges)
                 } label: {
                     Text(T("result.refresh.button"))
                 }
@@ -371,25 +438,20 @@ struct FridgeResultView: View {
         guard analysis.isFoodScene, !isDemo else { return }
         let shown: [RecipeIdea] = analysis.recipes.filter { isSafe($0) && saved[$0] == nil }
         guard !shown.isEmpty else { return }
-        let kept: [String: SavedRecipe] = RecipeStore.keep(shown, photo: ImagePrep.thumbnailJPEG(image), in: context)
+        let kept: [RecipeIdea: SavedRecipe] = RecipeStore.keep(shown, photo: ImagePrep.thumbnailJPEG(image), in: context)
         for idea in shown {
-            if let recipe = kept[idea.title] { saved[idea] = recipe }
+            if let recipe = kept[idea] { saved[idea] = recipe }
         }
         Achievements.evaluate(context: context, badges: badges)
     }
 
-    /// Öffnen = speichern, damit nichts verloren geht.
-    private func savedRecipe(for idea: RecipeIdea) -> SavedRecipe {
+    /// Öffnen = speichern, damit nichts verloren geht; erst beim Antippen (`OpenedRecipeView`). Dasselbe Rezept offen in
+    /// der Liste wird wiederverwendet, ein neues mit altem Titel bekommt einen eigenen Eintrag, Beispiel-Rezepte keinen
+    /// (`RecipeStore.entry`, getestet).
+    private func open(_ idea: RecipeIdea) -> SavedRecipe {
         if let existing = saved[idea] { return existing }
-        // Dasselbe Rezept nicht doppelt speichern, wenn es schon offen in der Liste steht. Nur bei gleichem Inhalt:
-        // Ein neues Rezept mit altem Titel bekommt einen eigenen Eintrag (`RecipeStore.openEntry`, getestet).
-        if let stored = RecipeStore.openEntry(for: idea, in: context) {
-            saved[idea] = stored
-            return stored
-        }
-        let recipe = SavedRecipe(idea: idea, photo: ImagePrep.thumbnailJPEG(image))
-        context.insert(recipe)
-        try? context.save()
+        let recipe = RecipeStore.entry(for: idea, photo: isDemo ? nil : ImagePrep.thumbnailJPEG(image), isDemo: isDemo, in: context)
+        guard !isDemo else { return recipe }
         saved[idea] = recipe
         Achievements.evaluate(context: context, badges: badges)
         return recipe

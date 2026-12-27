@@ -148,15 +148,29 @@ final class SavedRecipe {
     var cookedAt: Date?
     var ideaData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Sprache, in der die KI das Rezept geschrieben hat (Sprache des iPhones beim Speichern). Lauf 5, L9: Die Prüfung
+    /// gespeicherter Rezepte nutzt die Suchwörter dieser Sprache, auch wenn das iPhone später anders eingestellt ist.
+    /// Ältere Einträge ohne Angabe: aktuelle Sprache.
+    var language: String? = nil
 
-    init(idea: RecipeIdea, photo: Data?) {
+    init(idea: RecipeIdea, photo: Data?, language: String = AppLanguage.current) {
         self.title = idea.title
         self.ideaData = try? JSONEncoder().encode(idea)
         self.photo = photo
+        self.language = language
     }
 
     var idea: RecipeIdea? {
         ideaData.flatMap { try? JSONDecoder().decode(RecipeIdea.self, from: $0) }
+    }
+
+    /// Sprache für Prüfung und Abgleich dieses Rezepts.
+    var recipeLanguage: String { language ?? AppLanguage.current }
+
+    /// Hinweise mit den heutigen Angaben, in der Sprache des Rezepts (`RecipeSafety.warnings`).
+    func warnings(diet: String?, allergies: [String]) -> [String] {
+        guard let idea else { return [] }
+        return RecipeSafety.warnings(for: idea, diet: diet, allergies: allergies, language: recipeLanguage)
     }
 }
 
@@ -233,6 +247,8 @@ enum Pantry {
         "of", "the", "and", "with", "fresh", "cooked", "leftover", "leftovers", "red", "yellow", "white", "small",
         "large", "big", "half", "pack", "can", "jar", "bunch", "slice", "slices", "cup", "cups", "opened", "chopped", "grated",
         "diced", "frozen", "raw", "some",
+        // Lauf 5: Größe und Maße („Eier, Größe M“, „200 ml Milch“).
+        "größe", "ml", "kg", "cl", "dl", "oz", "lb", "lbs", "tbsp", "tsp",
         // Verbindungswörter (fr, es, it, pt): „choux de Bruxelles“ → choux, bruxelles; was danach steht, prüft `matches`.
         "de", "di", "da", "do", "du", "del", "della"
     ].map(FoodWords.normalized))
@@ -331,12 +347,75 @@ enum Pantry {
         // „Sahne-Meerrettich“, „leche condensada“, „onion rings“, „milk chocolate“, „coffee cream“, „pommes frites“.
         "chiches", "fleur", "bruxelles", "crumbs", "starch", "stärke", "wine", "frito", "frita", "condensada", "condensado",
         "condensed", "condensata", "condensato", "rings", "chocolate", "chocolat", "coffee", "frites", "frits", "fries",
-        "meerrettich"
+        "meerrettich",
+        // Lauf 5 (L4): „pasta sfoglia“ (Blätterteig), „panna cotta“, „egg salad“, „potato chips“, „chicken nuggets“,
+        // „corn flakes“, „rice pudding“, „lemon curd“, „œufs de lump“, „pain d'épices“, „mleko w proszku“.
+        "sfoglia", "cotta", "salad", "chips", "nuggets", "flakes", "pudding", "curd", "lump", "épices", "proszku",
+        // „kakao“ ist keine pflanzliche Ausnahme mehr (Kakaomilch ist Milch), „Kakao Milch“ bleibt trotzdem nicht „Milch“.
+        "kakao"
     ].map(FoodWords.normalized))
 
     /// Zusatzwörter, die nur bei einem bestimmten Wort ein anderes Ding machen: „pan rallado“ ist Paniermehl, aber
-    /// „queso rallado“ bleibt Käse. Form „kurzes Wort|Zusatzwort“, normalisiert.
-    static let otherThingPairs: Set<String> = ["pan|rallado", "pao|ralado", "pain|rape"]
+    /// „queso rallado“ bleibt Käse. Form „kurzes Wort|Zusatzwort“, normalisiert. Lauf 5: „pane grattugiato“ ist
+    /// Paniermehl, „parmigiano grattugiato“ bleibt Parmesan; „fruits de mer“ sind keine Früchte, „sel de mer“ bleibt Salz.
+    static let otherThingPairs: Set<String> = ["pan|rallado", "pao|ralado", "pain|rape", "pane|grattugiato", "fruit|mer",
+                                               "fruits|mer", "frutti|mare", "frutto|mare", "frutos|mar", "fruto|mar"]
+
+    /// Sprachen, in denen Zusätze meist angehängt werden („Vollmilch“, „volle melk“ steht selten getrennt). In den
+    /// übrigen Sprachen stehen Zusätze als eigenes Wort („egg salad“, „pasta sfoglia“): Dort zählt ein unbekanntes
+    /// Zusatzwort als „anderes Ding“, außer es beschreibt nur (Lauf 5, L4).
+    static let joinedLanguages: Set<String> = ["de", "nl"]
+
+    /// Beschreibende Zusatzwörter (Farbe, Sorte, Herkunft, Zuschnitt, Zubereitung) in den Sprachen mit getrennten
+    /// Wörtern: „olive oil“ ist Öl, „sea salt“ Salz, „chicken breast“ Hähnchen, „pechuga de pollo“ pollo, „lait entier“
+    /// Milch, „pierś z kurczaka“ kurczak. Mehrzahl zählt mit („breasts“, `sameBaseWord`). Nicht dabei: „black“
+    /// („black pepper“ ist nicht die Paprika „pepper“).
+    static let descriptiveWords: [String] = [
+        "whole", "baby", "cherry", "grape", "plum", "roma", "vine", "ripe", "medium", "extra", "virgin", "olive", "sea",
+        "kosher", "ground", "minced", "sliced", "shredded", "crushed", "peeled", "boneless", "skinless", "breast", "thigh",
+        "drumstick", "wing", "fillet", "filet", "loin", "clove", "sprig", "stalk", "leaf", "leaves", "floret", "head", "button",
+        "free", "range", "organic", "unsalted", "salted", "plain", "natural", "greek", "firm", "silken", "mature", "aged",
+        "light", "low", "fat", "skim", "skimmed", "semi", "full", "heavy", "double", "single", "brown", "long", "grain",
+        "basmati", "jasmine", "arborio", "canned", "tinned", "dried", "dry", "lean", "jumbo", "king", "tiger", "mini", "new",
+        "young", "farm", "fried", "scrambled", "boiled", "hard", "poached", "chop", "chops", "belly", "shoulder", "leg", "all",
+        "purpose", "dark",
+        // Verneinung und Allergen: „leche sin lactosa“ ist Milch, „pasta senza glutine“ Nudeln.
+        "sin", "sans", "senza", "sem", "bez", "without", "lactosa", "lactose", "lattosio", "laktozy", "gluten", "glutine",
+        "glutenu",
+        "brouillé", "brouillés", "dur", "durs", "poché", "pochés", "liquide", "épaisse", "fleurette", "rassis", "magret",
+        "revueltos", "duro", "duros", "escalfado", "molde", "para", "montar", "cocinar",
+        "sodo", "sode", "strapazzate", "cucina", "padano", "bollito",
+        "mexidos", "estrelado", "francês",
+        "twardo", "sadzone", "na", "ze", "włoskie",
+        "frais", "fraîche", "entier", "entière", "demi", "écrémé", "rouge", "jaune", "vert", "verte", "blanc", "cerise",
+        "paris", "râpé", "râpée", "haché", "hachée", "émincé", "cuit", "cuite", "fermier", "fermière", "plein", "air", "gros",
+        "grosse", "petit", "petite", "moyen", "moyenne", "vierge", "mer", "fin", "fine", "nouvelle", "cuisse", "gousse",
+        "feuille", "branche", "brin", "tranche", "morceau", "morceaux", "surgelé", "sec", "sèche", "moulu", "pelée", "nature",
+        "grec", "grecque",
+        "entera", "desnatada", "semidesnatada", "fresco", "fresca", "rojo", "roja", "verde", "amarillo", "amarilla",
+        "rallado", "rallada", "picado", "picada", "troceado", "cocido", "cocida", "pechuga", "muslo", "contramuslo", "filete",
+        "diente", "hoja", "rama", "loncha", "rodaja", "trozo", "grande", "pequeño", "pequeña", "mediano", "mediana", "virgen",
+        "oliva", "marina", "ecológico", "ecológica", "pera", "maduro", "madura", "griego", "seco", "seca", "molido", "molida",
+        "pelado",
+        "intero", "intera", "scremato", "parzialmente", "freschi", "fresche", "rosso", "rossa", "rossi", "rosse", "verdi",
+        "giallo", "gialla", "gialli", "gialle", "grattugiato", "grattugiata", "tritato", "tritata", "macinato", "macinata",
+        "cotto", "petto", "coscia", "cosce", "filetto", "filetti", "spicchio", "spicchi", "foglia", "foglie", "rametto", "fetta",
+        "fette", "pezzo", "pezzi", "ciliegino", "ciliegini", "pachino", "grandi", "piccolo", "piccola", "medio", "media",
+        "vergine", "marino", "biologico", "biologica", "naturale", "greco", "secco", "secchi", "pelati", "maturo", "matura",
+        "inteiro", "inteira", "integral", "desnatado", "magro", "vermelho", "vermelha", "amarelo", "amarela", "ralado",
+        "ralada", "moído", "moída", "peito", "coxa", "sobrecoxa", "filé", "dente", "folha", "ramo", "fatia", "pedaço",
+        "cereja", "pequeno", "médio", "média", "virgem", "marinho", "cozido", "cozida", "orgânico", "orgânica", "caipira",
+        "grego", "forma",
+        "pierś", "piersi", "filety", "fileta", "udko", "udka", "udziec", "skrzydełka", "ząbki", "ząbek", "plastry", "kostka",
+        "świeży", "świeże", "świeża", "czerwona", "czerwony", "czerwone", "zielona", "zielony", "zielone", "żółta", "żółty",
+        "żółte", "tarty", "mielone", "mielony", "mielona", "gotowane", "gotowany", "gotowana", "duże", "duży", "duża", "małe",
+        "mały", "mała", "ekologiczne", "wiejskie", "wiejski", "naturalny", "naturalne", "grecki"
+    ].map(FoodWords.normalized)
+
+    /// Beschreibt das Zusatzwort nur (`descriptiveWords`, auch in der Mehrzahl)?
+    static func isDescriptive(_ word: String) -> Bool {
+        descriptiveWords.contains { $0 == word || sameBaseWord($0, word) }
+    }
 
     /// Beschreibende Vor- und Nachsilben in deutschen und niederländischen Zusammensetzungen: „Vollmilch“ ist Milch,
     /// „Knoblauchzehen“ sind Knoblauch, „Babyspinat“ ist Spinat. Nur diese; „Hafermilch“ bleibt etwas anderes.
@@ -346,10 +425,12 @@ enum Pantry {
                                       "schoten", "schote"]
 
     /// Paare, die nach den Mehrzahl-Regeln gleich aussähen, aber verschiedene Dinge sind (it „pesca“ Pfirsich, „pesce“ Fisch).
-    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo"]
+    /// pl „mak“ (Mohn) ist nicht „mąka“ (Mehl, ohne Akzent „maka“), obwohl „-a“ sonst der Wesfall ist („sera“).
+    static let notSame: Set<String> = ["pesca|pesce", "pasta|paste", "pasta|pasto", "polpa|polpo", "mak|maka"]
 
     /// Unregelmäßige Mehrzahl, die keine Endungsregel trifft (pl „jajko“/„jaja“). Alphabetisch sortiert, mit „|“.
-    static let irregularSame: Set<String> = ["jaja|jajko", "jaja|jajka", "jajek|jajko", "jaj|jajko", "jaj|jajka"]
+    static let irregularSame: Set<String> = ["jaja|jajko", "jaja|jajka", "jajek|jajko", "jaj|jajko", "jaj|jajka",
+                                             "marchew|marchewka", "marchew|marchewki"]
 
     /// Mehrzahl, die nur die Endung tauscht: (Endung Einzahl, Endung Mehrzahl, kürzester Wortstamm). Je Sprache, damit
     /// z. B. „pasta“/„paste“ nur im Italienischen gleich sein kann (englisch ist „paste“ etwas anderes).
@@ -363,7 +444,8 @@ enum Pantry {
         case "en": return [("y", "ies", 2), ("f", "ves", 2), ("fe", "ves", 2)]
         case "fr": return [("al", "aux", 2)]
         case "pl":
-            var pairs: [(String, String, Int)] = [("ek", "ki", 3)]
+            // Lauf 5 (L7): Wesfall „czosnek“/„czosnku“, „serek“/„serka“ („ząbki czosnku“).
+            var pairs: [(String, String, Int)] = [("ek", "ki", 3), ("ek", "ku", 3), ("ek", "ka", 3)]
             let vowels: [String] = ["a", "o", "e", "y", "i"]
             for single: String in vowels {
                 for plural: String in vowels where plural != single { pairs.append((single, plural, 3)) }
@@ -374,12 +456,14 @@ enum Pantry {
     }
 
     /// Mehrzahl-Endungen, die zusätzlich angehängt werden dürfen (nl „ui“/„uien“, „ei“/„eieren“; fr „chou“/„choux“;
-    /// pl „pomidor“/„pomidory“).
+    /// pl „pomidor“/„pomidory“). Lauf 5 (L7): pl Wesfall „-a“/„-u“ („z kurczaka“, „ser“/„sera“, „ryż“/„ryżu“).
     static func extraEndings(_ language: String, shortCount: Int) -> [String] {
         switch language {
         case "nl": return shortCount <= 2 ? ["en", "eren"] : ["eren"]
         case "fr": return ["x"]
-        case "pl": return shortCount >= 4 ? ["y", "i", "e"] : []
+        case "pl":
+            if shortCount >= 4 { return ["y", "i", "e", "a", "u"] }
+            return shortCount == 3 ? ["a", "u"] : []
         default: return []
         }
     }
@@ -458,6 +542,7 @@ enum Pantry {
         guard !extra.isEmpty else { return true }
         let lexicon = FoodLexicon.forLanguage(language)
         let onlyGeneric = short.allSatisfy { genericWords.contains($0) }
+        let separate: Bool = !joinedLanguages.contains(language)
         for word in extra {
             if otherThingWords.contains(word) || otherThingWords.contains(where: { sameBaseWord($0, word) }) { return false }
             if short.contains(where: { otherThingPairs.contains("\($0)|\(word)") }) { return false }
@@ -468,7 +553,16 @@ enum Pantry {
                 if !onlyGeneric && !isCheeseKind(short) { return false }
                 continue
             }
-            if !onlyGeneric && lexicon.isFoodWord(word) { return false }
+            if onlyGeneric {
+                // „cheese“ und „cheddar cheese“: Die Käsesorte beschreibt. Ein anderes Lebensmittel davor nicht:
+                // „cream cheese“ ist Frischkäse (Lauf 5, L4). Andere Wörter („queso de cabra“) nennen die Sorte.
+                if lexicon.isFoodWord(word) && !isCheeseKind([word]) { return false }
+                continue
+            }
+            if lexicon.isFoodWord(word) { return false }
+            // Getrennte Wörter (en, fr, es, it, pt, pl): Ein unbekanntes Zusatzwort macht meist ein anderes Ding
+            // („egg salad“, „pasta sfoglia“, „cebula dymka“), außer es beschreibt nur („olive oil“, „chicken breast“).
+            if separate && !isDescriptive(word) { return false }
         }
         return true
     }
@@ -669,21 +763,35 @@ enum RestlosStore {
 /// Rezepte einer Auswertung behalten, ohne sie doppelt anzulegen.
 enum RecipeStore {
     /// Legt die Rezepte an, die noch nicht offen (ungekocht) gespeichert sind. Gibt jedes Rezept mit seinem Eintrag zurück.
+    /// Lauf 5, L6: je ganzem Rezept, nicht je Titel. Zwei Vorschläge „Gemüsepfanne“ mit anderen Zutaten bekommen zwei
+    /// Einträge; früher bekam der zweite den Eintrag des ersten und ging verloren.
     @discardableResult
-    static func keep(_ ideas: [RecipeIdea], photo: Data?, in context: ModelContext) -> [String: SavedRecipe] {
-        var result: [String: SavedRecipe] = [:]
+    static func keep(_ ideas: [RecipeIdea], photo: Data?, in context: ModelContext) -> [RecipeIdea: SavedRecipe] {
+        var result: [RecipeIdea: SavedRecipe] = [:]
         let open: [SavedRecipe] = ((try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []).filter { $0.cookedAt == nil }
-        for idea in ideas where result[idea.title] == nil {
+        for idea in ideas where result[idea] == nil {
             if let stored = open.first(where: { isSame($0, as: idea) }) {
-                result[idea.title] = stored
+                result[idea] = stored
                 continue
             }
             let recipe = SavedRecipe(idea: idea, photo: photo)
             context.insert(recipe)
-            result[idea.title] = recipe
+            result[idea] = recipe
         }
         try? context.save()
         return result
+    }
+
+    /// Eintrag zum Öffnen eines Vorschlags (Lauf 5, L3): erst beim Antippen, nicht schon beim Anzeigen. Dasselbe Rezept
+    /// offen in der Liste wird wiederverwendet. Beispiel-Rezepte (`isDemo`) werden nie gespeichert: Sie bekommen einen
+    /// Eintrag nur für die Ansicht, außerhalb des Speichers.
+    static func entry(for idea: RecipeIdea, photo: Data?, isDemo: Bool, in context: ModelContext) -> SavedRecipe {
+        if isDemo { return SavedRecipe(idea: idea, photo: nil) }
+        if let stored = openEntry(for: idea, in: context) { return stored }
+        let recipe = SavedRecipe(idea: idea, photo: photo)
+        context.insert(recipe)
+        try? context.save()
+        return recipe
     }
 
     /// Dasselbe Rezept, nicht nur derselbe Titel: Die KI nennt ein neues Gericht oft wieder „Gemüsepfanne“, mit anderen
@@ -703,7 +811,7 @@ enum RecipeStore {
 
 /// „Alle Daten löschen“: alles, was die App selbst in den Einstellungen ablegt.
 enum RestlosData {
-    static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey]
+    static let defaultsKeys = [Staples.key, RestlosKeys.reminder, UseByPlan.catchUpKey, UseByPlan.plannedKey, UseByPlan.sentKey]
 
     static func wipeDefaults(_ defaults: UserDefaults = .standard) {
         for key in defaultsKeys { defaults.removeObject(forKey: key) }
@@ -755,10 +863,19 @@ enum UseByPlan {
         let isCatchUp: Bool
     }
 
+    /// Zeitpunkte der zuletzt geplanten Mitteilungen (Sekunden seit 1970). Was davon vorbei ist, gilt als zugestellt.
+    static let plannedKey = "restlos.reminder.planned"
+    /// Letzte zugestellte Mitteilung von Restlos (aus `plannedKey` übernommen): An diesem Tag wird nichts nachgeholt.
+    static let sentKey = "restlos.reminder.sent"
+
     /// - Parameter lastCatchUp: zuletzt geplante Nachhol-Mitteilung. Liegt sie zurück, ist sie zugestellt: Was bis
     ///   dahin im Vorrat war, wird nicht noch einmal nachgeholt (sonst käme bei jedem Öffnen eine neue Mitteilung).
-    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, lastCatchUp: Date? = nil) -> [Batch] {
+    /// - Parameter lastSent: letzte zugestellte Mitteilung (Abendfrage oder „bald verbrauchen“). Kam heute schon eine,
+    ///   entfällt das Nachholen (Lauf 5, L8: 17:30 Abendfrage, 18:10 Neues, sonst 19:00 eine zweite Mitteilung).
+    static func plan(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current, lastCatchUp: Date? = nil,
+                     lastSent: Date? = nil) -> [Batch] {
         let delivered: Date? = lastCatchUp.flatMap { $0 <= now ? $0 : nil }
+        let sentToday: Bool = lastSent.map { $0 <= now && calendar.isDate($0, inSameDayAs: now) } ?? false
         let nextHour = calendar.nextDate(after: now, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime)
         var regular: [Date: [DueItem]] = [:]
         var catchUp: [DueItem] = []
@@ -774,7 +891,7 @@ enum UseByPlan {
                 }
                 // Verpasst: nur nachholen, wenn das Ding erst danach dazukam, noch nicht nachgeholt wurde und die
                 // nächste volle Stunde am selben Tag tagsüber liegt.
-                guard item.addedAt > slot, delivered.map({ item.addedAt > $0 }) ?? true,
+                guard !sentToday, item.addedAt > slot, delivered.map({ item.addedAt > $0 }) ?? true,
                       let nextHour, calendar.isDate(nextHour, inSameDayAs: slot),
                       awakeHours.contains(calendar.component(.hour, from: nextHour)) else { continue }
                 catchUp.append(due)
@@ -793,9 +910,30 @@ enum UseByPlan {
     /// auch wenn die App danach oft geöffnet wird (PantryReminder.refresh).
     static func planAndRemember(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current,
                                 defaults: UserDefaults = .standard) -> [Batch] {
-        let batches = plan(open, now: now, calendar: calendar, lastCatchUp: defaults.object(forKey: catchUpKey) as? Date)
+        let batches = plan(open, now: now, calendar: calendar, lastCatchUp: defaults.object(forKey: catchUpKey) as? Date,
+                           lastSent: defaults.object(forKey: sentKey) as? Date)
         if let catchUp = batches.first(where: { $0.isCatchUp }) { defaults.set(catchUp.date, forKey: catchUpKey) }
         return batches
+    }
+
+    /// Vor dem Neuplanen: Was zuletzt geplant war und jetzt vorbei ist, wurde zugestellt. Merkt die späteste davon
+    /// (`sentKey`) und gibt sie zurück.
+    @discardableResult
+    static func noteDelivered(now: Date = .now, defaults: UserDefaults = .standard) -> Date? {
+        let planned: [Double] = (defaults.array(forKey: plannedKey) as? [Double]) ?? []
+        var sent: Date? = defaults.object(forKey: sentKey) as? Date
+        for value in planned {
+            let date = Date(timeIntervalSince1970: value)
+            if date <= now, sent.map({ date > $0 }) ?? true { sent = date }
+        }
+        if let sent { defaults.set(sent, forKey: sentKey) }
+        return sent
+    }
+
+    /// Nach dem Neuplanen: alle jetzt geplanten Zeitpunkte merken (leer, wenn nichts geplant ist).
+    static func remember(planned dates: [Date], defaults: UserDefaults = .standard) {
+        let values: [Double] = dates.map { $0.timeIntervalSince1970 }
+        defaults.set(values, forKey: plannedKey)
     }
 
     private static func batchID(_ date: Date) -> String {

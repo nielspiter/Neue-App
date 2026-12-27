@@ -22,9 +22,15 @@ enum FoodWords {
     /// Satzzeichen trennen Abschnitte: Nachbarwörter zählen nur innerhalb eines Abschnitts („Reis, Milch“ ≠ „Reismilch“).
     static let separators: Set<Character> = [",", ";", ".", ":", "(", ")", "[", "]", "/", "!", "?", "\n", "\t", "&", "+", "\""]
 
+    /// Ein Abschnitt mit dem Satzzeichen, das ihn beendet (`nil` am Textende). „Nudeln (glutenfrei)“: „nudeln“ endet mit „(“.
+    struct Piece {
+        var words: [String]
+        var end: Character?
+    }
+
     /// Abschnitte aus Wörtern. Bindestriche bleiben im Wort („Soja-Joghurt“), Ziffern und Apostrophe trennen.
-    static func segments(_ text: String) -> [[String]] {
-        var result: [[String]] = []
+    static func pieces(_ text: String) -> [Piece] {
+        var result: [Piece] = []
         var segment: [String] = []
         var word = ""
         func flushWord() {
@@ -39,12 +45,19 @@ enum FoodWords {
             }
             flushWord()
             if separators.contains(character) {
-                if !segment.isEmpty { result.append(segment) }
+                if !segment.isEmpty { result.append(Piece(words: segment, end: character)) }
                 segment = []
             }
         }
         flushWord()
-        if !segment.isEmpty { result.append(segment) }
+        if !segment.isEmpty { result.append(Piece(words: segment, end: nil)) }
+        return result
+    }
+
+    /// Nur die Wörter der Abschnitte (`pieces`).
+    static func segments(_ text: String) -> [[String]] {
+        var result: [[String]] = []
+        for piece: Piece in pieces(text) { result.append(piece.words) }
         return result
     }
 
@@ -79,6 +92,9 @@ enum FoodWords {
     static let shortEndings = ["er", "s", "ern"]
     /// Endungen hinter einem Suchwort am Wortende („Thunfisch“, „Spiegeleiern“).
     static let tailEndings = ["", "n", "en", "e", "er", "s", "es"]
+    /// Endungen, die ein Wort aus `exact` haben darf („2 Eigelbe“, „3 Eiweiße“), außer es steht in `exactStrict`
+    /// („hacken“ ist kein Hack, „wilde Kräuter“ kein Wild).
+    static let exactEndings = ["e", "en", "s"]
 }
 
 // MARK: Daten aus FoodWords.json
@@ -98,6 +114,7 @@ struct FoodWordData: Decodable {
         var falseFriends: [String]?
         var startOnly: [String]?
         var exact: [String]?
+        var exactStrict: [String]?
         var groups: [String: Group]
     }
 
@@ -141,6 +158,7 @@ struct FoodLexicon {
     private(set) var falseFriends: [String] = []
     private(set) var startOnly: Set<String> = []
     private(set) var exact: Set<String> = []
+    private(set) var exactStrict: Set<String> = []
     private(set) var groups: [String: Group] = [:]
 
     static let supported = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
@@ -171,6 +189,7 @@ struct FoodLexicon {
             falseFriends += (item.falseFriends ?? []).map(FoodWords.key)
             startOnly.formUnion((item.startOnly ?? []).map(FoodWords.key))
             exact.formUnion((item.exact ?? []).map(FoodWords.key))
+            exactStrict.formUnion((item.exactStrict ?? []).map(FoodWords.key))
             for (name, source) in item.groups {
                 var group = merged[name] ?? Group()
                 group.keys += source.keys.map(FoodWords.key)
@@ -193,7 +212,10 @@ struct FoodLexicon {
     func wordMatches(_ token: String, _ key: String, compound: Bool) -> Bool {
         if token == key { return true }
         if key.count <= 3 { return FoodWords.shortEndings.contains { token == key + $0 } }
-        if exact.contains(key) { return false }
+        if exact.contains(key) {
+            guard !exactStrict.contains(key) else { return false }
+            return FoodWords.exactEndings.contains { token == key + $0 }
+        }
         if compound {
             if token.hasPrefix(key) { return true }
             if startOnly.contains(key) { return false }
@@ -278,11 +300,33 @@ struct FoodLexicon {
         return markers.contains { marker in marker.contains("-") && joined.hasPrefix(marker) }
     }
 
+    /// Klammer nur aus Beiwörtern („(glutenfrei)“, „(sans gluten)“, „(vegan)“, „(laktosefrei)“)? Sie gilt für das Wort
+    /// davor (Lauf 5, L2). Gegenprobe: „Nudeln (Weizen)“ bleibt ein Treffer.
+    func isMarkerNote(_ words: [String], markers: [String]) -> Bool {
+        guard !words.isEmpty else { return false }
+        var index = 0
+        while index < words.count {
+            if startsWithAny(words[index], markers) {
+                index += 1
+            } else if index + 1 < words.count, isJoinedMarker(words[index], words[index + 1], markers) {
+                index += 2
+            } else {
+                return false
+            }
+        }
+        return true
+    }
+
     /// Alle Treffer einer Gruppe („gluten“, „meat“ …) in einem Text.
     func scan(_ text: String, group name: String, allergy: Bool) -> [Hit] {
         guard let group = groups[name] else { return [] }
         var hits: [Hit] = []
-        for segment in FoodWords.segments(text) {
+        let markers: [String] = group.markers + (allergy ? group.allergyMarkers : [])
+        let pieces: [FoodWords.Piece] = FoodWords.pieces(text)
+        for (number, piece) in pieces.enumerated() {
+            let segment: [String] = piece.words
+            let opensNote: Bool = piece.end == Character("(")
+            let noted: Bool = opensNote && number + 1 < pieces.count && isMarkerNote(pieces[number + 1].words, markers: markers)
             for index in segment.indices {
                 if isFalseFriend(segment, index, extra: group.falseFriends) { continue }
                 let token = segment[index]
@@ -294,8 +338,8 @@ struct FoodLexicon {
                     }
                     let head = key.split(separator: " ").first.map(String.init) ?? key
                     let bare = token == head || (token.hasPrefix(key) && token.count - key.count <= 2)
-                    hits.append(Hit(key: key, exempted: isExempt(segment, index, key: key, group: group, allergy: allergy), bare: bare,
-                                    word: FoodWords.original(token, in: text)))
+                    let exempted: Bool = noted || isExempt(segment, index, key: key, group: group, allergy: allergy)
+                    hits.append(Hit(key: key, exempted: exempted, bare: bare, word: FoodWords.original(token, in: text)))
                     break
                 }
             }
@@ -368,24 +412,41 @@ enum AllergyCheck {
         return result
     }
 
-    /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken? Zwei Netze: die eigene Angabe der KI
-    /// je Rezept (`allergens`, gilt in jeder Sprache, auch Schwedisch) und die Suchwörter der Sprache.
+    /// Allergien, die in der Liste `animal_products` der KI stehen können (Milch, Ei, Fisch).
+    static let animalAllergies: Set<String> = ["lactose", "eggs", "fish"]
+
+    /// Welche der Allergien (Schlüssel wie "gluten") könnten im Rezept stecken? Drei Netze: die eigene Angabe der KI
+    /// je Rezept (`allergens`, gilt in jeder Sprache, auch Schwedisch), die Suchwörter der Sprache und, für Milch, Ei und
+    /// Fisch, die tierischen Zutaten laut KI (`animal_products`, Lauf 5, L1: „Parmesan“ dort, „Käse“ fehlt in den Zutaten).
     static func hits(in idea: RecipeIdea, allergies: [String], language: String = AppLanguage.current) -> [String] {
         let lexicon = FoodLexicon.forLanguage(language)
         let reported: [String] = allergenKeys(idea.allergens)
+        let animal: [String] = idea.animalProducts.filter { !lexicon.isNoneWord($0) }
         return allergies.filter { allergy in
             if reported.contains(allergy) { return true }
-            let result = lexicon.found(parts: idea.uses + idea.missing, texts: [idea.title] + idea.steps,
+            let extra: [String] = animalAllergies.contains(allergy) ? animal : []
+            let result = lexicon.found(parts: idea.uses + idea.missing + extra, texts: [idea.title] + idea.steps,
                                        groups: groups[allergy] ?? [], allergy: true)
             return !result.parts.isEmpty || !result.words.isEmpty
         }
     }
 
-    /// Nur eingeschränkt geprüft? Ohne Suchwörter für die Sprache (z. B. Schwedisch) bleibt nur die Angabe der KI
-    /// (`allergens`). Fehlt sie in der Antwort (älterer Proxy), darf das nicht wie „keine Allergene“ aussehen.
-    static func isLimited(_ ideas: [RecipeIdea], allergies: [String], language: String = AppLanguage.current) -> Bool {
-        guard !allergies.isEmpty, !FoodLexicon.supported.contains(language) else { return false }
+    /// Nur eingeschränkt geprüft? Fehlt `allergens` in der Antwort (Proxy ohne das Feld, alte gespeicherte Rezepte), darf
+    /// das nicht wie „keine Allergene“ aussehen. Lauf 5, L1: in jeder Sprache, nicht nur ohne Suchwörter, denn der
+    /// veröffentlichte Proxy meldet `allergens` noch nicht; Suchwörter allein übersehen manches.
+    static func isLimited(_ ideas: [RecipeIdea], allergies: [String]) -> Bool {
+        guard !allergies.isEmpty else { return false }
         return ideas.contains { $0.allergensMissing }
+    }
+
+    /// Ältere Form mit Sprache (Tests, Aufrufer): Die Sprache ändert nur den Text (`limitedNote`), nicht ob der Hinweis kommt.
+    static func isLimited(_ ideas: [RecipeIdea], allergies: [String], language: String) -> Bool {
+        isLimited(ideas, allergies: allergies)
+    }
+
+    /// Text des Hinweises: In den acht Sprachen mit Suchwörtern „nur mit Suchwörtern geprüft“, sonst „keine Suchwörter“.
+    static func limitedNote(language: String = AppLanguage.current) -> String {
+        FoodLexicon.supported.contains(language) ? T("result.allergy.unreported") : T("result.allergy.limited")
     }
 }
 
@@ -511,7 +572,7 @@ enum RecipeSafety {
             let names: [String] = hits.map { T("q.allergies.\($0)") }
             result.append(T("recipe.allergyWarn", names.joined(separator: ", ")))
         }
-        if AllergyCheck.isLimited([idea], allergies: allergies, language: language) { result.append(T("result.allergy.limited")) }
+        if AllergyCheck.isLimited([idea], allergies: allergies) { result.append(AllergyCheck.limitedNote(language: language)) }
         return result
     }
 

@@ -244,18 +244,27 @@ enum PantryReminder {
         let prefix: String = "\(UseByPlan.group).due."
         let planned: [String] = await center.pendingIDs()
         center.remove([legacyID, eveningID] + planned.filter { $0.hasPrefix(prefix) })
-        guard defaults.bool(forKey: RestlosKeys.reminder), await center.isAuthorized() else { return }
+        // Lauf 5, L8: Was vorher geplant war und vorbei ist, kam an. Kam heute schon eine Mitteilung, wird nicht nachgeholt.
+        UseByPlan.noteDelivered(now: now, defaults: defaults)
+        guard defaults.bool(forKey: RestlosKeys.reminder), await center.isAuthorized() else {
+            UseByPlan.remember(planned: [], defaults: defaults)
+            return
+        }
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
         // Nachholen höchstens einmal: Der Zeitpunkt wird gemerkt, danach zählt nur noch, was später dazukommt.
         let batches: [UseByPlan.Batch] = UseByPlan.planAndRemember(open, now: now, defaults: defaults)
+        var dates: [Date] = []
         for batch in batches {
             let body = UseByPlan.body(for: batch)
             guard !body.isEmpty else { continue }
             await center.add(request(id: batch.id, title: T("rem.useby.title"), body: body, at: batch.date))
+            dates.append(batch.date)
         }
         for date in UseByPlan.eveningDates(after: batches, now: now) {
             await center.add(request(id: UseByPlan.eveningID(date), title: "Restlos", body: T("rem.evening"), at: date))
+            dates.append(date)
         }
+        UseByPlan.remember(planned: dates, defaults: defaults)
     }
 
     private static func request(id: String, title: String, body: String, at date: Date) -> UNNotificationRequest {

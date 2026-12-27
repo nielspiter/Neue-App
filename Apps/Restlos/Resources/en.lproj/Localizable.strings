@@ -236,6 +236,7 @@
 "home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";
 "home.sub.expired" = "First look and smell whether it is still good. A photo brings three ideas for the rest.";
 "result.allergy.limited" = "Allergy check is limited: there are no search words for your language, and the AI named no allergens. Please check every ingredient yourself.";
+"result.allergy.unreported" = "Allergy check is limited: the AI named no allergens, so only search words were checked. Please check every ingredient yourself.";
 "home.cook" = "Cook something from it";
 "saved.delete" = "Delete recipe";
 "home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";

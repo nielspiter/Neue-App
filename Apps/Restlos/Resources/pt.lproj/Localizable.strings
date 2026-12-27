@@ -236,6 +236,7 @@
 "home.sub.fine" = "Hoje nada tem de ser gasto. Uma foto traz na mesma três ideias.";
 "home.sub.expired" = "Primeiro vê e cheira se ainda está bom. Uma foto traz três ideias com o resto.";
 "result.allergy.limited" = "Verificação de alergias limitada: não há palavras de pesquisa para o teu idioma e a IA não indicou alergénios. Verifica tu cada ingrediente.";
+"result.allergy.unreported" = "Verificação de alergias limitada: a IA não indicou alergénios, só se verificou com palavras de pesquisa. Verifica tu cada ingrediente.";
 "home.cook" = "Cozinhar algo com isto";
 "saved.delete" = "Apagar receita";
 "home.cook.hint" = "Abre a câmara; o que expira em breve segue como pista.";

@@ -97,10 +97,11 @@ struct RecipeDetailView: View {
         .padding(.top, 8)
     }
 
-    /// Hinweise aus `RecipeSafety.warnings` mit den aktuellen Antworten aus dem Fragebogen.
+    /// Hinweise aus `RecipeSafety.warnings` mit den aktuellen Antworten aus dem Fragebogen, in der Sprache des Rezepts
+    /// (Lauf 5, L9: nicht der heutigen iPhone-Sprache).
     private func warnings(_ idea: RecipeIdea) -> [String] {
         let profile = RecipeSafety.profile()
-        return RecipeSafety.warnings(for: idea, diet: profile.diet, allergies: profile.allergies)
+        return RecipeSafety.warnings(for: idea, diet: profile.diet, allergies: profile.allergies, language: saved.recipeLanguage)
     }
 
     private func ingredients(_ idea: RecipeIdea) -> some View {
@@ -336,8 +337,7 @@ struct SavedRecipesView: View {
 
     /// J11: Passt ein gespeichertes Rezept nicht mehr zu Ernährung oder Allergien, steht es auf der Karte.
     private func warning(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> String? {
-        guard let idea = recipe.idea else { return nil }
-        return RecipeSafety.warnings(for: idea, diet: diet, allergies: allergies).first
+        recipe.warnings(diet: diet, allergies: allergies).first
     }
 
     private func delete(_ recipe: SavedRecipe) {

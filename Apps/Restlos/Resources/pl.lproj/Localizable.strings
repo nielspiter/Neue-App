@@ -236,6 +236,7 @@
 "home.sub.fine" = "Dziś nic nie musi zniknąć. Zdjęcie i tak da trzy pomysły.";
 "home.sub.expired" = "Najpierw obejrzyj i powąchaj, czy to jeszcze dobre. Zdjęcie da trzy pomysły na resztę.";
 "result.allergy.limited" = "Sprawdzanie alergenów ograniczone: brak słów wyszukiwania dla twojego języka, a AI nie podała alergenów. Sprawdź sam każdy składnik.";
+"result.allergy.unreported" = "Sprawdzanie alergenów ograniczone: AI nie podała alergenów, sprawdzono tylko słowa wyszukiwania. Sprawdź sam każdy składnik.";
 "home.cook" = "Ugotuj coś z tego";
 "saved.delete" = "Usuń przepis";
 "home.cook.hint" = "Otwiera aparat; to, co trzeba szybko zużyć, idzie jako wskazówka.";

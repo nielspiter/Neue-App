@@ -236,6 +236,7 @@
 "home.sub.fine" = "Vandaag hoeft niets op. Een foto geeft toch drie ideeën.";
 "home.sub.expired" = "Kijk en ruik eerst of het nog goed is. Een foto geeft drie ideeën met de rest.";
 "result.allergy.limited" = "Allergiecontrole beperkt: er zijn geen zoekwoorden voor je taal en de AI noemde geen allergenen. Controleer elk ingrediënt zelf.";
+"result.allergy.unreported" = "Allergiecontrole beperkt: de AI noemde geen allergenen, er is alleen met zoekwoorden gecontroleerd. Controleer elk ingrediënt zelf.";
 "home.cook" = "Hier iets van koken";
 "saved.delete" = "Recept verwijderen";
 "home.cook.hint" = "Opent de camera; wat snel op moet, gaat als hint mee.";

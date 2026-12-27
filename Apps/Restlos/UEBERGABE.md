@@ -1,5 +1,66 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 5 (Funktion)
+
+Grundlage: unabhängige Nachprüfung Lauf 4 (Stand c671fcd54, L1–L9, J11-Rest, fehlende Tests). Swift nur in der CI
+prüfbar, kein Lauf angestoßen. Kern unverändert. Python-Nachbau (Scratchpad `py5/`): 174 Fälle aus L1–L7 mit
+Gegenproben erfüllt, 283 Abgleich-Prüfungen der Swift-Tests gleich (App-Sprache de und en), 80/80 Abnahmen.
+Allergie-Treffer 929 Fälle: verpasst 145 → 103 (15,6 % → 11,1 %). Ernährung: Fehlalarme 11 → 10, verpasst 54 → 47.
+Vorrat: 117 gleiche Paare verpasst 21 → 16, 119 verschiedene fälschlich gleich 4 → 0. 2289 Wörter × 8 Sprachen × 7
+Prüfungen: 230 neue Treffer, in der eigenen Sprache alle gewollt (13 nur bei fremdsprachigen Wörtern, z. B.
+„lardons végétaux“ in de), 52 weggefallen, alle gewollt (Klammer-Hinweise, nl „zonder“, Entenei, pt „banhar“).
+779 Vorrats-Paare der Sprachlisten: 135 von „gleich“ zu „verschieden“, keines umgekehrt.
+
+### Geändert
+- **L1** Hinweis „Allergie-Prüfung eingeschränkt“ immer, wenn eine Allergie gewählt ist und `allergens` fehlt (der
+  veröffentlichte Proxy meldet es noch nicht), auf der Ergebnis-Seite, im Rezept, unter „Rezepte“ und auf der Startseite;
+  in den 8 Sprachen neuer Text `result.allergy.unreported` („nur mit Suchwörtern geprüft“), sonst der alte
+  (`AllergyCheck.isLimited`, `limitedNote`). `animal_products` zählt für Milch, Ei, Fisch (`AllergyCheck.hits`).
+  `exact` mit Endung e/en/s („2 Eigelbe“), außer `exactStrict` (hack, wild). „rinde“ nur noch Fehlfreund für Fleisch
+  (Parmesan-, Käse-, Brotrinde treffen; Zimtrinde kein Rind). „kakao“ keine Laktose-Ausnahme mehr, dafür Fehlfreund
+  „kakaobutter“. Neue Suchwörter: penne, fusilli, tagliatelle, rigatoni, farfalle, linguine (de/en/fr/nl/it), Sojasoße,
+  Teriyaki, Hühnerei, Wachtelei, Entenei, Gänseei, Eidotter, homard, langosta, aragosta, lagosta, kreeft, homar, Austern
+  (huître, ostra, ostrica, oester, ostryg), Jakobsmuscheln (vieira, capesante, coquille, jakobsschelp, przegrzebk),
+  surimi (es/it/nl/pl); Fehlfreunde Austernpilz je Sprache, coquillette. Tests `testLimitedAllergyNoteInEveryLanguage`,
+  `testAnimalProductsCountForAllergies`, `testExactWordsWithEndings`, `testRindAndCocoaWords`,
+  `testMissedWordsAreFoundRound5`. `testMissingAllergensFieldShowsLimitedCheck` fachlich angepasst (de jetzt mit Hinweis).
+- **L2** Klammer nur aus Beiwörtern gilt für das Wort davor (`FoodWords.pieces`, `FoodLexicon.isMarkerNote`):
+  „Nudeln (glutenfrei)“, „Sahne (vegan)“, „pâtes (sans gluten)“ …; nl „zonder-gluten“, „zonder-lactose“. Test
+  `testBracketNotesMakeAHitHarmless` (Gegenproben „Nudeln (Weizen)“, „Sahne (frisch)“, laktosefrei nicht vegan).
+- **L3** Ergebnis: `NavigationLink(value:)` + `navigationDestination`; der Eintrag entsteht erst, wenn das Rezept
+  erscheint (`OpenedRecipeView`, `RecipeStore.entry`); Beispiel-Rezepte nie gespeichert; „Schließen“ springt nur nach
+  „Rezepte“, wenn eines geöffnet wurde. `FridgeResultView` hat einen zweiten Aufbau ohne Kamera (für Tests),
+  `ResultPlan` bündelt Ausblenden, „alle ausgeblendet“ und Hinweis. Tests `testResultPageSavesNothingWhenShown`
+  (Seite im Fenster gezeigt, danach kein Eintrag), `testOpeningSavesOnceAndDemoNever`, `testResultPageHidesAndNotes`.
+- **L4** Vorrat, Sprachen mit getrennten Wörtern (alle außer de, nl): unbekanntes Zusatzwort = anderes Ding, außer
+  `Pantry.descriptiveWords` (Farbe, Sorte, Zuschnitt, Zubereitung, „sin/sans/senza …“; „black“ bewusst nicht).
+  Sperrwörter sfoglia, cotta, salad, chips, nuggets, flakes, pudding, curd, lump, épices, proszku, kakao; nur bei
+  bestimmtem Wort pane|grattugiato („parmigiano grattugiato“ bleibt), fruits|mer u. a. Nur Käse-Wort kurz: ein anderes
+  Lebensmittel davor macht etwas anderes („cream cheese“). Füllwörter Größe, ml, kg … „frozen“ bleibt Füllwort
+  (TK-Erbsen sind Erbsen). Test `testExtraWordsRound5`; `testShownRecipesAreKeptWithoutOpening` fachlich angepasst (L6).
+- **L5** Schmalz, lard, saindoux, strutto, banha (nur ganzes Wort, „banhar“ zählt nicht), reuzel als Fleisch;
+  Fehlfreunde Butterschmalz, collard. Test `testLardIsNotVegetarian`.
+- **L6** `RecipeStore.keep` gibt Einträge je ganzem Rezept zurück; Ergebnis-Karten mit Kennung je Stelle
+  (`ResultLink`). Test `testSameTitleKeepsEachRecipe`.
+- **L7** pl Wesfall: Endung -a/-u (ab 3 Buchstaben), -ek/-ku, -ek/-ka, marchew/marchewka; „mak“/„mąka“ bleibt verschieden.
+  Test `testPolishCasesInThePantry`.
+- **L8** `UseByPlan.plannedKey`/`sentKey`: `refresh` merkt geplante Zeiten, Vergangenes gilt als zugestellt
+  (`noteDelivered`); kam heute schon eine Mitteilung, entfällt das Nachholen (`plan(lastSent:)`). Beide Schlüssel
+  werden bei „Alle Daten löschen“ entfernt. Test `testNoCatchUpAfterAnotherMessageToday`.
+- **L9** `SavedRecipe.language` (beim Speichern die iPhone-Sprache, ältere Einträge: aktuelle); Hinweise im Rezept,
+  unter „Rezepte“ und auf der Startseite in dieser Sprache (`SavedRecipe.warnings`). Test
+  `testSavedRecipeIsCheckedInItsLanguage`.
+- **J11-Rest** Startseite empfiehlt nur gemerkte Rezepte, die zu Ernährung und Allergien passen
+  (`HomeRecommendation.pick`); ein verbleibender Hinweis (eingeschränkte Prüfung) steht rot auf der Zeile. Test
+  `testHomeRecommendationIsCheckedAgain`.
+
+### Offen
+- Mac-Bau und Tests (kein Lauf angestoßen). Kompilier-Risiken: neue `SavedRecipe.language` (leichte Migration),
+  Fenster-Test `testResultPageSavesNothingWhenShown` (zeigt die Seite in einem eigenen Fenster der Test-App).
+- Proxy mit `allergens` weiter unveröffentlicht. Allergien als Gesundheitsdaten im Datenschutzlabel: Inhaber.
+- Weiter verpasst (Nachbau): z. B. Dorade, Heilbutt, brie, gruyère, roquefort, białko, Gyros, Döner, foie gras; im Vorrat
+  Hackfleisch/Rinderhackfleisch, Nudeln/Spaghetti, Möhren/Karotten.
+
 ## Prüfrunde 27.12., Lauf 4 (Design)
 
 Grundlage: Design-Nachprüfung Lauf 3 (Bilder fb7f76753, Stand 8742be1ec, D12–D17; Noten 7 · 6 · 7 · 7 · 6). Swift nur

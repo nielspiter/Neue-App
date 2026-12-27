@@ -2,6 +2,30 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Welches gemerkte Rezept die Startseite empfiehlt (getestet). Lauf 5, J11: mit den heutigen Angaben neu geprüft, in
+/// der Sprache des Rezepts. Passt eines nicht mehr zu Ernährung oder Allergien, wird es übersprungen; übrig bleibt
+/// höchstens ein Hinweis wie „Allergie-Prüfung eingeschränkt“, der dann auf der Zeile steht.
+enum HomeRecommendation {
+    static func pick(_ recipes: [SavedRecipe], urgent: [String], diet: String?, allergies: [String]) -> SavedRecipe? {
+        var fitting: [SavedRecipe] = []
+        for recipe in recipes where recipe.cookedAt == nil {
+            guard let idea = recipe.idea else { continue }
+            if !RecipeSafety.isSafe(idea, diet: diet, allergies: allergies, language: recipe.recipeLanguage) { continue }
+            fitting.append(recipe)
+        }
+        return fitting.max { a, b in
+            let ra = a.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
+            let rb = b.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
+            return ra != rb ? ra < rb : a.savedAt < b.savedAt
+        }
+    }
+
+    /// Hinweis auf der Zeile der Empfehlung (z. B. „Allergie-Prüfung eingeschränkt“), sonst `nil`.
+    static func note(_ recipe: SavedRecipe, diet: String?, allergies: [String]) -> String? {
+        recipe.warnings(diet: diet, allergies: allergies).first
+    }
+}
+
 /// Start und Vorrat in einem (Design D1, D2): Titel nennt, was heute weg muss, darunter der offene Kühlschrank,
 /// darunter der Knopf „Daraus etwas kochen“.
 struct HomeView: View {
@@ -23,14 +47,10 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var soonNames: [String] { Pantry.urgentNames(items) }
-    /// Gemerktes, noch nicht gekochtes Rezept, das am meisten bald Fälliges nutzt.
+    /// Gemerktes, noch nicht gekochtes Rezept, das am meisten bald Fälliges nutzt und noch zu den Angaben passt.
     private var openRecipe: SavedRecipe? {
-        let open = recipes.filter { $0.cookedAt == nil }
-        return open.max { a, b in
-            let ra = a.idea.map { Pantry.rescueCount($0, urgent: soonNames) } ?? 0
-            let rb = b.idea.map { Pantry.rescueCount($0, urgent: soonNames) } ?? 0
-            return ra != rb ? ra < rb : a.savedAt < b.savedAt
-        }
+        let profile = RecipeSafety.profile()
+        return HomeRecommendation.pick(recipes, urgent: soonNames, diet: profile.diet, allergies: profile.allergies)
     }
 
     var body: some View {
@@ -145,6 +165,13 @@ struct HomeView: View {
                 if let idea = recipe.idea {
                     Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 2)))
                         .font(.footnote).foregroundStyle(Color.readableSecondary).lineLimit(1)
+                }
+                let profile = RecipeSafety.profile()
+                if let note = HomeRecommendation.note(recipe, diet: profile.diet, allergies: profile.allergies) {
+                    Label(note, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
