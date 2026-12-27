@@ -26,7 +26,7 @@ vorbereiten() {
   xcrun simctl install "$SIM" "$APP_PATH"
   xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
   local bereich
-  for bereich in com.apple.keyboard.preferences com.apple.Preferences; do
+  for bereich in com.apple.keyboard.preferences com.apple.Preferences com.apple.InputModePreferences -g; do
     xcrun simctl spawn "$SIM" defaults write "$bereich" DidShowContinuousPathIntroduction -bool true || true
     xcrun simctl spawn "$SIM" defaults write "$bereich" DidShowGestureKeyboardIntroduction -bool true || true
     xcrun simctl spawn "$SIM" defaults write "$bereich" KeyboardDidShowProductivityTutorial -bool true || true
