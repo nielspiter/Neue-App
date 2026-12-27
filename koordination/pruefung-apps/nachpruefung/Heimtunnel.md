@@ -891,3 +891,65 @@ Keine gefunden. Verbinden, Trennen, Abbrechen, Löschen, Anmeldeseite, Pause mit
 ## Nicht prüfbar
 - 320 Breite, „Dein Zugang“: `x4d`, `x4d2` und `x4d3` sind Byte für Byte dasselbe Bild und zeigen die Startseite. Der grüne Fotolauf belegt diese drei nicht; ältere Fotos (`pruef-heimtunnel11`, `11b`) zeigen dort mit Tastatur einen angeschnittenen Titel.
 - Nur am Gerät: Notbremse an, aus und während eines stehenden Tunnels; Mitteilung nach 60 Sekunden mit umgelegten Schaltern; ob iOS das Schreiben wirklich so ablehnt wie die Attrappe; wie schnell der WLAN-Name beim Öffnen da ist; L2 und L4.
+
+---
+# Heimtunnel (Homevia) – Lauf 11, 27.12., Funktion
+**Urteil: NICHT BESTANDEN.** Ein mittlerer Punkt (M1): Wer mit Plus ein weiteres Zuhause anlegt, während ein Tunnel steht, sieht danach das **neue** Zuhause als „Verbunden“, obwohl dorthin nie ein Tunnel aufgebaut wurde. Der Schreibweg ist alt; neu ist, dass die App an dieser Stelle zusagt, den laufenden Tunnel in Ruhe zu lassen, und unter „Zuhause“ dazu Grün und Licht zeigt. L2, L3 und L4 sind im Code behoben, L1 im Code und Test, das Foto dazu fehlt noch. Fünf kleine Punkte (M2 bis M6). Beim ersten Zuhause zeigt die neue Abschluss-Seite „verbunden“ nur, wenn iOS es meldet.
+
+**Stand:** `claude/vpn-leitbild` e68969061 gegen 7399e911a (Lauf 10). Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`. Geprüft an Quelltext, Tests und CI-Protokoll; kein Gerät, kein Router, keine Fotos. Keine Design-Noten.
+
+**Prüfstand 2deee08ed:** weicht in `Sources/HeimtunnelApp.swift` nur um `PruefFenster` ab (setzt das Fenster auf die Breite aus `demoBreite`; ohne diesen Startwert tut es nichts), dazu `screenshots-klein.txt`, Abläufe und Simulator-Skripte. Alles nur Foto- und Prüfhilfe. Tests, Texte, Erweiterung und `Packages` sind gleich.
+**CI 52124559237 selbst gelesen:** grün, **225 Tests, 0 Fehler**, „TEST SUCCEEDED“. Kern-Tests übersprungen (Kern unverändert). 215 → 225: zehn neue in `Runde12Tests`, kein alter Test geändert oder entfallen. `check_strings.py`: Übersetzungen OK.
+
+## Wurde der Test abgeschwächt? Nein
+- `testSeiteDiePasstBleibtOben` scheiterte in 52115639805 und 52119392786 mit derselben Abweichung (8 statt −62). Das zweite Protokoll nennt den Grund: Mit leerem Fuß war der untere Rand 358 von 420 pt groß, die Seite passte im Testaufbau also gar nicht hin. Danach bekam der Test einen echten Knopf als Fuß (c1f6b0986) und **zwei zusätzliche** Bedingungen, die den Aufbau absichern. Die geprüfte Erwartung ist dieselbe geblieben.
+- Scheitert er ohne die L1-Änderung? Nach dem Quelltext ja: Der alte Code rollte nur zurück, wenn ein Feld aktiv war, der Test hat keines. Die Gegenprobe im Protokoll zeigt mit fast gleichem Aufbau ohne Wächter „weggerollt um 70.0“. Sie wird nur ausgedruckt, nicht verlangt. Einen Lauf des Tests gegen den alten Code gibt es nicht.
+- Grenze: Der Test rollt von Hand und öffnet keine Tastatur. Den in Lauf 10 verlangten Oberflächentest über alle vier Felder gibt es nicht. Den echten Ablauf belegen erst die Fotos.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| L1 Titel bei offener Tastatur | bestanden im Code, **Foto offen** | `Grundformen.swift` `RollWaechter`: misst an der rollenden Ansicht selbst und stellt bei jeder Bewegung zurück, solange alles hinpasst; zu lange Seiten rollen weiter. Tests `testSeiteDiePasstBleibtOben`, `testOhneWaechterBliebeSieWeggerollt` |
+| L2 Pause geht verloren | bestanden | `TunnelController.swift:217-224`: Ob pausiert ist, entscheidet sich erst, wenn der Vorgang an der Reihe ist; alle Schalter und „Bearbeiten“ gehen diesen Weg (`Bedienung.swift:69, 81, 95`). Test `testSchalterGleichNachTrennenBeendetDiePauseNicht`, auch die Gegenrichtung. Er scheiterte nach dem Quelltext am alten Code. Rest beim Anlegen: M3 |
+| L3 Rat nennt fehlenden Knopf | bestanden | `WLANAnsicht.swift` `rat`, `mitKnopf`. Test `testRatNenntNurDenKnopfDerDaIst` über alle Zustände und Sprachen |
+| L4 Ersetzte Zeichen im Kennwort | bestanden (Gerät offen) | `Grundformen.swift` `OhneErsetzung`; Test `testSichtbaresKennwortOhneErsetzung` prüft die drei Schalter vor und nach dem Tippen. Halb getippt, App verlassen, zurück: `EinrichtenAnsicht.swift:97-106`, Test `testKlartextNachDemZurueckkommen` |
+
+## Die erste Verbindung von selbst, Fall für Fall
+| Fall | Ergebnis | Beleg |
+|---|---|---|
+| Ankündigung vor dem Tipp | stimmt | `setup.ios.then` auf beiden Wegen, alle 8 Sprachen; fehlt richtig, wenn schon ein Tunnel läuft. Dass er danach stehen bleibt, sagt erst die Abschluss-Seite („Trennen kannst du den Tunnel jederzeit …“). Die Datenschutz-Seite sagt dazu nichts und widerspricht nicht |
+| „Nicht erlauben“ | in Ordnung | `EinrichtenAnsicht.swift:696-698`: kein Versuch, das Blatt schließt, das Zuhause bleibt gespeichert, der Grund steht auf „Unterwegs“ |
+| Gleich auf „Fertig“ | in Ordnung | Der Versuch läuft weiter, „Unterwegs“ zeigt „Verbindet …“ mit „Verbinden abbrechen“ |
+| Falsche Zugangsdaten | nie „verbunden“, aber falscher Rat | M2 |
+| Kein Netz | nie „verbunden“, Rat passt nicht | M2 |
+| Schon im Heim-WLAN | Satz dazu da | `setup.done.notyet`. Ist es mit Plus als vertraut eingetragen, gilt dort die Trennen-Regel: Verhalten nur am Gerät prüfbar |
+| Notbremse | keine falsche Sicherheit | Ob das Internet gerade angehalten ist, sagt erst „Unterwegs“ (M2) |
+| Pause, spätere Regeln | Pause endet ungesagt | M3. Ohne Plus werden keine Regeln geschrieben |
+| „Verbunden“ und Licht beim ersten Zuhause | stimmt | `HeimErinnerung.swift` `ErstesLicht.von`: nur bei iOS-Zustand „verbunden“; reißt er ab, sind Grün und Licht weg. Test `testErstesLichtNurWennEsStimmt` |
+| Weiteres Zuhause bei stehendem Tunnel | **falsch** | M1 |
+
+Der Ablauf selbst (`abschliessen`: Erlaubnis, Versuch, laufender Tunnel) hat keinen Test; geprüft ist nur die Tabelle `ErstesLicht`.
+
+## Neue Mängel
+- **M1 Neues Zuhause steht als „Verbunden“ da, der Tunnel führt zum alten (mittel; am Quelltext gefunden, iOS-Verhalten am Gerät zu bestätigen)** · `EinrichtenAnsicht.swift:802-806` und `:818-820`, `TunnelController.swift:252, 257`, `ZuhauseAnsicht.swift:244-246`, `Bedienung.swift:99-101`. Ablauf (Plus): Tunnel zu „Wien“ steht, unter „Zuhause“ „Eltern“ mit FRITZ!Box oder eigenem Server anlegen. `anlegen` wählt „Eltern“ als Ziel, `uebernehmen` überschreibt sofort die einzige iOS-Konfiguration und merkt sich „Eltern“ als eingerichtet. Die Abschluss-Seite sagt richtig nur „eingerichtet“. Nach „Fertig“ steht aber unter „Zuhause“ bei „Eltern“ „Verbunden“ mit grünem Tunnel und Licht, und „Unterwegs“ nennt „Eltern“ als Ziel. Ob die Zugangsdaten stimmen, weiß niemand. Lässt iOS den Tunnel beim Überschreiben stattdessen fallen, oder ist das neue Zuhause WireGuard und das alte nicht, kann der laufende Schutz ohne ein Wort enden. In beiden Fällen stimmt „Den lässt Homevia in Ruhe“ nicht. `zielWaehlen` vermeidet genau das schon (`Bedienung.swift:68`). · Lösung: Läuft ein Tunnel, das neue Zuhause nur speichern und nicht an iOS geben; das alte bleibt gewählt und eingerichtet. iOS bekommt es beim ersten „Nach Hause tunneln“ dorthin. Den Satz „Gleich fragt das iPhone …“ dann weglassen. · Test mit `FalschesVPN`: „Wien“ eingerichtet, `zustandSetzen(.verbunden)`, „Eltern“ anlegen. `eingerichteteID` und `vpn.iosName` müssen „Wien“ bleiben, `laufendesZiel` ebenso. Dazu muss der Ablauf aus der Ansicht in `TunnelBedienung` wandern.
+- **M2 Die Abschluss-Seite verschweigt den Grund (klein)** · `FertigSeite.swift:20-24`, `HeimErinnerung.swift` `satzKey`. Der Versuch soll Tippfehler zeigen (so auch `PRUEFNOTIZ.md`). Bei falschem Kennwort liegt `error.auth` vor, die Seite sagt aber „Im eigenen WLAN geht das bei manchen Routern nicht. Probier es noch einmal im Mobilfunk.“ Derselbe Satz kommt ohne Netz und wenn man schon im Mobilfunk ist. Der wahre Grund steht erst nach „Fertig“ auf „Unterwegs“ und verschwindet dort, sobald man dem Rat folgt und das Netz wechselt (`netzGewechselt`). Hält die Notbremse gerade an, fehlt auch das. · Lösung: bei bekanntem Grund dessen Satz zeigen (`StartAnsicht.fehlerTexte`), den WLAN-Satz nur bei „antwortet nicht“ im WLAN; hält die Notbremse, das dazusagen. · Test: Tabelle Fehler × Netz: `error.auth` nennt Benutzername und Kennwort, im Mobilfunk und ohne Netz kommt der WLAN-Satz nie.
+- **M3 Ein neues Zuhause beendet eine Pause ohne Hinweis (klein, Schreibweg alt)** · `EinrichtenAnsicht.swift:805, 819`. Ablauf (Plus): Auto-Schutz pausiert, zweites Zuhause anlegen. Die Regeln werden ohne Pause geschrieben, dann verbindet die App. Angekündigt ist nur „gleich einmal“; danach verbindet der Auto-Schutz wieder in jedem fremden WLAN. Scheitert der Versuch, ist die Pause trotzdem weg. · Lösung: `uebernehmenPauseBleibt` nehmen und bei Pause nicht von selbst verbinden, oder das Ende der Pause vorher ansagen. · Test: Pause an, zweites Zuhause anlegen: `autoPausiert` bleibt wahr, `vpn.iosAuto` falsch.
+- **M4 „Kam noch nicht zustande“, obwohl der Tunnel stand (klein)** · `FertigSeite.swift:69-71`. Ablauf: Die Seite zeigt „verbunden“, sie bleibt offen, der Tunnel endet (iOS-Einstellungen, Abriss). Dann steht da, die erste Verbindung sei nicht zustande gekommen. · Lösung: merken, dass er stand, und dann „Der Tunnel ist wieder getrennt“ sagen. · Test: Folge verbindet → verbunden → aus darf `setup.done.notyet` nicht liefern.
+- **M5 Erinnerung nennt einen falschen Grund (klein)** · `FertigSeite.swift:98-102`, `HeimErinnerung.swift` `planen`. Nimmt iOS die Mitteilung trotz Erlaubnis nicht an, steht da „Mitteilungen sind … aus“. · Lösung: „nicht erlaubt“ und „nicht angenommen“ getrennt zurückgeben. · Test mit einer Attrappe der Mitteilungszentrale.
+- **M6 Erinnerung auch, wenn schon ein Zuhause da ist (klein)** · `EinrichtenAnsicht.swift:621-626`. Beim zweiten Zuhause bietet die Seite „Zu Hause daran erinnern“ an; abends kommt „Homevia ist in etwa 3 Minuten eingerichtet“, obwohl Homevia längst läuft. · Lösung: Knopf nur ohne Zuhause zeigen oder eigener Text. · Test: Sichtbarkeit als reine Funktion mit 0 und 1 Zuhause.
+
+## Verlorene Funktionen
+Keine gefunden. „Wann greift er nicht?“ fehlt unter „Ich“ nur während einer Pause (so verlangt, Prüfer 2 D3). Verbinden, Trennen, Abbrechen, Löschen, Bearbeiten, Anmeldeseite, Pause und WireGuard-Einlesen sind weiter verdrahtet.
+
+## Design-Aufgaben: im Code vorhanden (ohne Note, Bild offen)
+- Offene rote Tür nur vor einer Anmeldeseite ohne Schutz: `StreckeAnsicht.swift` `tuer`, Test `testTuerOffenNurOhneSchutz`.
+- Blick durch den Tunnel unter „Zuhause“: `TunnelBlick`, Test `testBlickDurchDenTunnel`. Grün folgt dem Zustand, mit der Ausnahme M1.
+- „Licht an“ als Abschluss: `FertigSeite`. Prüfer 3 wollte bei Misserfolg das Bild 1d mit Grund; das fehlt (M2).
+- Pause unter „Ich“: kurzer Satz, graue Schalter, „Pause beenden“ gleich darunter: `ProfilAnsicht.swift`. Der Punkt ist gelb statt rot, im Code begründet.
+- Erinnerung am Abend: `HeimErinnerung.swift`, Test `testErinnerungAmAbend` (nur die Uhrzeit).
+
+## Wartet auf Fotos (Lauf 52125029056 lief bei Abschluss noch)
+- L1: `4d3`, `k4d3`, `x4d3` (Titel und „Konto“ ganz unter der Kopfzeile), dazu `4e2`, `4g2` und ihre kleinen Fassungen. Prüfen, ob die `x4d`-Bilder diesmal wirklich verschieden sind (in Lauf 10 dreimal dasselbe Bild).
+- `4i`, `4i2`, `4i3`, `10v`, `8p`: Abschluss-Seite; `1k`, `8r`: Tür; `3`, `3b`, `8n`, `8o`, `10u`: Blick durch den Tunnel; `6d`, `8q`: Pause; `2b`, `2c`: Rat der WLAN-Prüfung.
+
+## Nur am Gerät prüfbar
+M1 (was iOS beim Überschreiben mit einem stehenden Tunnel macht); erste Verbindung aus dem eigenen WLAN und in einem vertrauten WLAN; falsches Kennwort bei echter FRITZ!Box; Notbremse beim ersten Versuch; L4 mit echter Tastatur; die Mitteilung um 19 Uhr.
