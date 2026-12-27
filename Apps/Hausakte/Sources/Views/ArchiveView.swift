@@ -89,7 +89,7 @@ struct ArchiveView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("store.unreadable.title")).font(Typo.text(19, .semibold, .title3)).foregroundStyle(Palette.ink)
             Text(T("store.unreadable.body")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-            Button(T("store.retry")) { store.load() }.buttonStyle(.slab).padding(.top, 8)
+            Button(T("store.retry")) { store.reload() }.buttonStyle(.slab).padding(.top, 8)
             Button { confirmRebuild = true } label: { QuietLabel(title: T("store.rebuild")) }.buttonStyle(.plain)
         }
         .fixedSize(horizontal: false, vertical: true)

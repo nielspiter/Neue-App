@@ -428,7 +428,7 @@ final class StoreTests: XCTestCase {
     }
 }
 
-/// Attrappe der Mitteilungen: Erlaubnis erst nach der Frage, merkt sich Geplantes.
+/// Attrappe der Mitteilungen: Erlaubnis erst nach der Frage, merkt sich Geplantes und Zugestelltes.
 private final class FakeCenter: ReminderCenter, @unchecked Sendable {
     var allowed = false
     var answer = true
@@ -437,7 +437,23 @@ private final class FakeCenter: ReminderCenter, @unchecked Sendable {
     func requestPermission() async -> Bool { allowed = answer; return answer }
     func pendingIDs() async -> [String] { Array(pending.keys) }
     func remove(_ ids: [String]) { ids.forEach { pending[$0] = nil } }
-    func schedule(id: String, at date: Date, title: String, body: String) async { pending[id] = date }
+    func schedule(_ plan: ReminderPlanner.Plan) async {
+        pending[plan.id] = plan.date
+        plans[plan.id] = plan
+    }
+
+    private var plans: [String: ReminderPlanner.Plan] = [:]
+    /// Fremde Mitteilung (Kern): Sie darf nie verschwinden.
+    static let foreign = DeliveredReminder(id: "core.trial", title: "Fremd", about: nil)
+    var shown: [DeliveredReminder] = [FakeCenter.foreign]
+    func delivered() async -> [DeliveredReminder] { shown }
+    func removeDelivered(_ ids: [String]) { shown.removeAll { ids.contains($0.id) } }
+
+    /// Alles Geplante ist fällig geworden und liegt jetzt in der Mitteilungszentrale.
+    func deliverAll() {
+        shown += pending.keys.compactMap { plans[$0] }.map { DeliveredReminder(id: $0.id, title: $0.title, about: $0.about) }
+        pending = [:]
+    }
 }
 
 @MainActor
@@ -1885,5 +1901,301 @@ final class DeviceReviewTests: XCTestCase {
         inEveryLanguage { code in
             XCTAssertFalse(T("emergency.pages", count: 6).contains("6"), code + ": Die Zahl steht schon davor")
         }
+    }
+}
+
+/// Nachprüfung 27.12.2026 (N1–N4): zugestellte Mitteilungen, Nachlesen nach dem Nachladen, Person, Hilfeseite, sichtbares „Erledigt“.
+@MainActor
+final class AfterRebuildTests: XCTestCase {
+    private var root: URL!
+    private var defaults: UserDefaults!
+    private var suite = ""
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        suite = "akte-test-" + UUID().uuidString
+        defaults = UserDefaults(suiteName: suite)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    private func inDays(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: Calendar.current.startOfDay(for: .now))! }
+
+    @discardableResult
+    private func add(_ store: DocStore, _ title: String, days: Int = 400) throws -> Doc {
+        try store.add(Doc(title: title, kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["x"],
+                          deadline: Deadline(kind: .expires, date: inDays(days), certainty: .sure)), pdf: linePDF([title]))
+    }
+
+    private func refresh(_ store: DocStore, _ center: FakeCenter) async {
+        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
+    }
+
+    private func id(_ doc: Doc) -> String { ReminderPlanner.prefix + doc.id.uuidString }
+
+    /// Zwei Papiere, deren Erinnerungen schon zugestellt sind.
+    private func delivered() async throws -> (store: DocStore, center: FakeCenter, first: Doc, second: Doc) {
+        let store = DocStore(root: root), center = FakeCenter()
+        let first = try add(store, "Pass Jana"), second = try add(store, "Pass Tobias")
+        center.allowed = true
+        await refresh(store, center)
+        center.deliverAll()
+        XCTAssertEqual(Set(center.shown.map(\.id)), [id(first), id(second), "core.trial"])
+        return (store, center, first, second)
+    }
+
+    // MARK: N1
+
+    func testDeletedPaperLeavesTheLockScreen() async throws {
+        let (store, center, first, second) = try await delivered()
+        store.delete(first)
+        await refresh(store, center)
+        XCTAssertEqual(Set(center.shown.map(\.id)), [id(second), "core.trial"])
+    }
+
+    func testDoneDeadlineLeavesTheLockScreen() async throws {
+        let (store, center, first, second) = try await delivered()
+        store.setDone(first, true)
+        await refresh(store, center)
+        XCTAssertEqual(Set(center.shown.map(\.id)), [id(second), "core.trial"])
+    }
+
+    /// Mehrere nacheinander, dazwischen ohne neue Planung (wie bei schnellem Tippen).
+    func testSeveralAtOnce() async throws {
+        let (store, center, first, second) = try await delivered()
+        store.delete(first)
+        store.setDone(second, true)
+        await refresh(store, center)
+        XCTAssertEqual(center.shown, [FakeCenter.foreign])
+    }
+
+    /// Anderes Datum, andere Art, anderer Titel, „Hat keine Frist“: Die alte Mitteilung sagt etwas Falsches und geht.
+    func testChangedDeadlineLeavesTheLockScreen() async throws {
+        let changes: [(String, (inout Doc) -> Void)] = [
+            ("Datum", { [later = inDays(430)] doc in doc.deadline?.date = later }),
+            ("Art", { $0.deadline?.kind = .contractEnd }),
+            ("Titel", { $0.title = "Pass von Oma" }),
+            ("keine Frist", { $0.setDeadline(nil) })
+        ]
+        for (name, change) in changes {
+            try? FileManager.default.removeItem(at: root)
+            let (store, center, first, second) = try await delivered()
+            var doc = first
+            change(&doc)
+            store.update(doc)
+            await refresh(store, center)
+            XCTAssertEqual(Set(center.shown.map(\.id)), [id(second), "core.trial"], name)
+        }
+    }
+
+    /// Was noch stimmt, bleibt stehen: nichts geändert, nur Mappe, Person oder Vorlauf, App in anderer Sprache.
+    func testTrueReminderStays() async throws {
+        let (store, center, first, _) = try await delivered()
+        await refresh(store, center)
+        XCTAssertEqual(center.shown.count, 3)
+        var doc = first
+        doc.folder = .home
+        doc.deadline?.leadDays = 14
+        store.update(doc)
+        await refresh(store, center)
+        XCTAssertEqual(center.shown.count, 3)
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        for code in ["fr", "pl"] {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            await refresh(store, center)
+            XCTAssertEqual(center.shown.count, 3, code)
+        }
+        if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+    }
+
+    /// „Alle Daten löschen“: weder Geplantes noch Zugestelltes noch ein Eintrag der App bleibt; Fremdes bleibt.
+    func testEraseClearsRemindersAndEveryKey() async throws {
+        let (store, center, _, _) = try await delivered()
+        try add(store, "Pass Lea", days: 500)
+        await refresh(store, center)
+        XCTAssertFalse(center.pending.isEmpty)
+        center.pending["core.trial"] = inDays(3)
+        XCTAssertFalse(ReminderPlanner.ledger(defaults).isEmpty)
+        let keys = [Prefs.remindersKey, Prefs.lockKey, Prefs.appearanceKey, Prefs.firstFolderKey, AppLang.key]
+        // Der Schalter steht auf „aus“: Auch dann muss alles weg sein.
+        for key in keys { defaults.set("1", forKey: key) }
+        defaults.set(false, forKey: Prefs.remindersKey)
+        let gone = await Cleanup.eraseEverything(store: store, defaults: defaults, inbox: root.appendingPathComponent("inbox"), center: center)
+        XCTAssertTrue(gone)
+        XCTAssertEqual(Array(center.pending.keys), ["core.trial"])
+        XCTAssertEqual(center.shown, [FakeCenter.foreign])
+        XCTAssertEqual((defaults.persistentDomain(forName: suite) ?? [:]).keys.sorted(), [])
+        // Die Planung, die die leere Akte danach auslöst, legt nichts Neues an.
+        await refresh(store, center)
+        XCTAssertEqual((defaults.persistentDomain(forName: suite) ?? [:]).keys.sorted(), [])
+    }
+
+    /// Unlesbares Verzeichnis und „Neu aufbauen“: Die Mitteilung bleibt, bis feststeht, dass sie nicht mehr stimmt, und kommt nicht doppelt.
+    func testRebuildKeepsWhatIsStillTrue() async throws {
+        let store = DocStore(root: root), center = FakeCenter()
+        let due = inDays(60)
+        let line = "Gültig bis " + String(format: "%02d.%02d.%04d", cal.component(.day, from: due), cal.component(.month, from: due), cal.component(.year, from: due))
+        let saved = try store.add(Doc(title: "x", kind: .other, folder: .home, pageCount: 1, pageTexts: [], openFields: Doc.OpenField.allCases),
+                                  pdf: linePDF(["REISEPASS", line]))
+        await store.recognizePending()
+        let read = try XCTUnwrap(store.docs.first)
+        let deadline = try XCTUnwrap(read.deadline)
+        XCTAssertEqual(deadline.date, due)
+        center.allowed = true
+        await refresh(store, center)
+        center.deliverAll()
+        // Gestern zugestellt.
+        let ledger = [ReminderPlanner.key(saved.id, deadline): inDays(-1)]
+        defaults.set(ledger, forKey: ReminderPlanner.ledgerKey)
+
+        try Data("{ kaputt".utf8).write(to: store.indexURL)
+        store.load()
+        await refresh(store, center)
+        XCTAssertEqual(center.shown.count, 2, "unlesbar heißt nicht gelöscht")
+        try store.rebuild()
+        await refresh(store, center)
+        XCTAssertEqual(center.shown.count, 2, "die Frist wird noch gelesen")
+        await store.recognizePending()
+        XCTAssertEqual(store.docs.first?.deadline?.date, due)
+        await refresh(store, center)
+        XCTAssertEqual(center.shown.count, 2)
+        XCTAssertTrue(center.pending.isEmpty, "nicht ein zweites Mal erinnern")
+        store.delete(try XCTUnwrap(store.docs.first))
+        await refresh(store, center)
+        XCTAssertEqual(center.shown, [FakeCenter.foreign])
+    }
+
+    // MARK: N2, N3
+
+    /// Verzeichnis beim Start unlesbar, dann „Erneut versuchen“ oder Rückkehr: Die unterbrochene Erkennung läuft weiter.
+    func testReloadResumesReading() async throws {
+        let first = DocStore(root: root)
+        try first.add(Doc(title: "Sonstiges", kind: .other, folder: .home, pageCount: 1, pageTexts: [], openFields: Doc.OpenField.allCases),
+                      pdf: linePDF(["REISEPASS", "Gültig bis 03.03.2039"]))
+        let good = try Data(contentsOf: first.indexURL)
+        try Data("{ kaputt".utf8).write(to: first.indexURL)
+        let store = DocStore(root: root)
+        XCTAssertNil(store.reload(), "noch unlesbar: nichts zu lesen")
+        XCTAssertTrue(store.isUnreadable)
+        try good.write(to: store.indexURL)
+        let reading = store.reload()
+        XCTAssertEqual(store.docs.count, 1, "die Papiere sind sofort da")
+        await reading?.value
+        let doc = try XCTUnwrap(store.docs.first)
+        XCTAssertFalse(doc.needsText)
+        XCTAssertEqual(doc.kind, .passport)
+        XCTAssertEqual(doc.deadline?.date, day(2039, 3, 3))
+        XCTAssertNil(store.reload(), "alles gelesen")
+    }
+
+    /// Der Tipp auf eine Mitteilung lädt ein unlesbares Verzeichnis nach und liest dann ebenfalls weiter.
+    func testOpeningFromReminderResumesReading() async throws {
+        let first = DocStore(root: root)
+        let saved = try first.add(Doc(title: "Sonstiges", kind: .other, folder: .home, pageCount: 1, pageTexts: [], openFields: Doc.OpenField.allCases),
+                                  pdf: linePDF(["REISEPASS"]))
+        let good = try Data(contentsOf: first.indexURL)
+        try Data("{ kaputt".utf8).write(to: first.indexURL)
+        let store = DocStore(root: root), nav = AppNav()
+        try good.write(to: store.indexURL)
+        nav.openPaper(saved.id, in: store)
+        XCTAssertEqual(nav.openDoc?.id, saved.id)
+        for _ in 0..<100 where store.docs.first?.needsText == true { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertEqual(store.docs.first?.kind, .passport)
+    }
+
+    /// Früh abgelegt: Die Person wird nachgetragen, außer sie wurde selbst gewählt.
+    func testLateTextFillsThePerson() throws {
+        let store = DocStore(root: root)
+        ["Jana", "Tobias"].forEach { store.addPerson($0) }
+        let jana = store.people[0].id, tobias = store.people[1].id
+        func file(_ person: UUID?, open: [Doc.OpenField]) throws -> UUID {
+            try store.add(Doc(title: "Papier", kind: .other, folder: .home, personID: person, pageCount: 1, pageTexts: [], openFields: open),
+                          pdf: linePDF(["x"])).id
+        }
+        func person(_ id: UUID) -> UUID? { store.docs.first { $0.id == id }?.personID }
+        let text = "REISEPASS\nBerger, Jana"
+        let open = try file(nil, open: Doc.OpenField.allCases)
+        store.applyText([text], to: open)
+        XCTAssertEqual(person(open), jana)
+        // „Ganzer Haushalt“ auf der Ablegen-Seite selbst gewählt.
+        let household = try file(nil, open: Doc.OpenField.allCases.filter { $0 != .person })
+        store.applyText([text], to: household)
+        XCTAssertNil(person(household))
+        let both = try file(nil, open: Doc.OpenField.allCases)
+        store.applyText(["Jana und Tobias Berger"], to: both)
+        XCTAssertNil(person(both), "zwei Namen: ganzer Haushalt")
+        // Auf dem Papier geändert, während der Text noch gelesen wird.
+        let changed = try file(nil, open: Doc.OpenField.allCases)
+        var doc = try XCTUnwrap(store.docs.first { $0.id == changed })
+        doc.personID = tobias
+        store.update(doc)
+        store.applyText([text], to: changed)
+        XCTAssertEqual(person(changed), tobias)
+    }
+
+    // MARK: N4 und Texte
+
+    /// Die Hilfeseite nennt nur Knöpfe, die es auf dem Papier gibt.
+    func testHelpPageNamesRealButtons() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let page = try String(contentsOf: repo.appendingPathComponent("docs/hausakte/support.html"), encoding: .utf8)
+        try inEveryLanguage { code in
+            guard ["de", "en"].contains(code) else { return }
+            for key in ["deadline.add", "deadline.none"] {
+                XCTAssertTrue(page.contains((code == "de" ? "„" : "“") + T(key) + (code == "de" ? "“" : "”")), code + ": " + T(key))
+            }
+        }
+    }
+
+    /// Das iPhone-Backup sichert die Akte mit: Kein Text sagt „nur auf diesem iPhone“.
+    func testNoTextClaimsOnlyThisPhone() throws {
+        let claims = ["nur auf diesem iphone", "only on this iphone", "uniquement sur cet iphone", "solo en este iphone", "solo su questo iphone",
+                      "alleen op deze iphone", "tylko na tym iphonie", "apenas neste iphone"]
+        var texts = [Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String ?? ""]
+        XCTAssertFalse(texts[0].isEmpty)
+        for code in AppLang.codes {
+            let folder = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            for table in ["Localizable", "InfoPlist"] {
+                let all = try XCTUnwrap(NSDictionary(contentsOfFile: folder + "/" + table + ".strings") as? [String: String], code + " " + table)
+                texts += all.values
+            }
+        }
+        for text in texts { for claim in claims { XCTAssertFalse(text.lowercased().contains(claim), text) } }
+    }
+
+    // MARK: „Erledigt“ bei der nächsten Frist
+
+    /// Der Knopf steht sichtbar auf „Fristen“ (am gezeichneten Bild gelesen), nicht nur unter langem Drücken.
+    func testDoneIsVisibleAtTheNextDeadline() async throws {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        defer {
+            if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+        }
+        let store = DocStore(root: root), nav = AppNav()
+        try add(store, "Reisepass Jana")
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 2
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIHostingController(rootView: DeadlinesView().environment(store).environment(nav))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .seconds(1))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        let reading = await TextRecognizer.read(pages: [image])
+        let text = reading.texts.joined(separator: "\n")
+        XCTAssertTrue(text.contains("Reisepass"), text)
+        XCTAssertTrue(text.contains(T("deadline.markDone")), text)
+        store.finish(try XCTUnwrap(store.docs.first))
+        XCTAssertTrue(store.upcoming().isEmpty)
+        XCTAssertEqual(store.doneDeadlines.count, 1, "zurückholen geht weiter unten")
     }
 }

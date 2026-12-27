@@ -282,9 +282,21 @@ enum ScanInbox {
 
 extension DocStore {
     /// Texterkennung für schon abgelegte Papiere im Hintergrund zu Ende führen (Teilen und Ansehen warten nie darauf).
-    /// Läuft nach dem Ablegen und bei jedem Start, falls die App vorher beendet wurde.
+    /// Läuft nach dem Ablegen, bei jedem Start und nach jedem Nachladen, falls die App vorher beendet wurde.
     func recognizePending() async {
-        for doc in docs.filter(\.needsText) { await readText(of: doc.id) }
+        for doc in docs.filter(\.needsText) {
+            // Inzwischen gelesen (Ablegen, zweiter Durchgang) oder gelöscht?
+            guard docs.contains(where: { $0.id == doc.id && $0.needsText }) else { continue }
+            await readText(of: doc.id)
+        }
+    }
+
+    /// Verzeichnis neu lesen und unterbrochene Texterkennung fortsetzen. Die Papiere sind sofort da; die Aufgabe endet mit dem letzten Text.
+    @discardableResult
+    func reload() -> Task<Void, Never>? {
+        load()
+        guard !isUnreadable, docs.contains(where: \.needsText) else { return nil }
+        return Task { await recognizePending() }
     }
 
     /// Text eines Papiers aus seiner PDF lesen und eintragen.
@@ -311,6 +323,8 @@ extension DocStore {
             let title = parts.prefix(2).joined(separator: ", ")
             if !title.isEmpty { doc.title = title }
         }
+        // Wie auf der Ablegen-Seite: nur, wenn genau eine Person des Haushalts auf dem Papier steht.
+        if open.contains(.person), doc.personID == nil { doc.personID = FilingDraft.person(in: texts.joined(separator: "\n"), people: people) }
         if doc.deadline == nil, doc.noDeadline != true, open.contains(.deadline) || again { doc.deadline = draft.deadline }
         update(doc)
     }

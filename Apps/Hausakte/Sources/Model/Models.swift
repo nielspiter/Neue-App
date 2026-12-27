@@ -300,7 +300,7 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     /// Der Nutzer hat gesagt, dass dieses Papier keine Frist hat (z. B. unbefristeter Mietvertrag): nicht weiter nachfragen.
     var noDeadline: Bool?
 
-    enum OpenField: String, Codable, CaseIterable, Sendable { case title, kind, folder, deadline }
+    enum OpenField: String, Codable, CaseIterable, Sendable { case title, kind, folder, person, deadline }
 
     init(id: UUID = UUID(), title: String, kind: DocKind, folder: Folder, personID: UUID? = nil, created: Date = .now,
          pageCount: Int, pageTexts: [String], deadline: Deadline? = nil, serial: Int = 0,
@@ -328,6 +328,9 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
 
     /// Text noch nicht gelesen (App vor dem Ende der Erkennung beendet)? Dann wird das beim Start nachgeholt.
     var needsText: Bool { openFields != nil || pageTexts.isEmpty }
+
+    /// Keine Frist eingetragen, aber der Text wird noch (oder nach „Neu aufbauen“ wieder) gelesen: Es kann noch eine kommen.
+    var awaitsDeadline: Bool { deadline == nil && noDeadline != true && needsText }
 
     var fullText: String { pageTexts.joined(separator: "\n") }
 

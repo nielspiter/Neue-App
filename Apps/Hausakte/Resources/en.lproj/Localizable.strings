@@ -79,7 +79,7 @@
 "filing.person" = "Person";
 "filing.deadline" = "Deadline";
 "filing.remind" = "Reminder";
-"filing.storedHere" = "Folenda saves the PDF only on this iPhone, without a watermark.";
+"filing.storedHere" = "Folenda saves the PDF on this iPhone, without a watermark.";
 "filing.saveFailed" = "Couldn't file the document. Is your iPhone storage full?";
 "filing.idNote" = "ID copy: keep it for personal use. Before sharing, check which details the recipient needs.";
 "person.household" = "Whole household";

@@ -2,7 +2,13 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
-## Stand 24.12.2026, vierter Durchgang (Papier und Mappen) – ZUERST LESEN (noch nicht gebaut, nicht getestet)
+## Stand 27.12.2026 (Nachprüfung N1–N4) – ZUERST LESEN
+- Zugestellte Mitteilungen räumt `ReminderPlanner.run` nach jeder Änderung auf (`isOutdated`: Papier weg, Frist erledigt, entfernt oder geändert, anderer Titel).
+  Geplant wird in der App selbst (`SystemReminderCenter.schedule`), weil der Kern kein Merkmal zur Frist mitgeben und Zugestelltes nicht entfernen kann.
+- Verzeichnis nachladen immer mit `store.reload()`, nicht mit `load()`: Nur so läuft unterbrochene Texterkennung weiter.
+- „Nur auf diesem iPhone“ steht in keinem Text mehr, weil das iPhone-Backup die Akte mitsichert. Die Hilfeseite nennt Knöpfe wörtlich, ein Test vergleicht sie.
+
+## Stand 24.12.2026, vierter Durchgang (Papier und Mappen)
 - Bildwelt in `Views/Paper.swift`: `FolderStage` (Mappe aus Karton), `PageSheet`/`PaperPeek` (echte Seiten), `bracketed()` (Klammer). Keine weißen Karten mehr;
   Zeilen stehen mit `openRows()` direkt auf dem Grund. Die Bezahlseite ist selbst ein Papier, die Bedingung des Kaufs steht in der Klammer.
 - Vollständigkeit zählt über `Doc.covers` nach Inhalt, auch in anderen Mappen. „Scannen“ an der Lücke: `nav.scanMissing(kind)`.

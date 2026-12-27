@@ -79,7 +79,7 @@
 "filing.person" = "Persona";
 "filing.deadline" = "Plazo";
 "filing.remind" = "Recordatorio";
-"filing.storedHere" = "Folenda guarda el PDF solo en este iPhone, sin marca de agua.";
+"filing.storedHere" = "Folenda guarda el PDF en este iPhone, sin marca de agua.";
 "filing.saveFailed" = "No se pudo archivar. ¿Está lleno el almacenamiento del iPhone?";
 "filing.idNote" = "Copia del documento de identidad: consérvela para uso personal. Antes de compartirla, compruebe qué datos necesita el destinatario.";
 "person.household" = "Todo el hogar";

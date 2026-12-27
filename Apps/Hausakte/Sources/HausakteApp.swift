@@ -177,7 +177,7 @@ final class AppNav {
 
     /// Papier zu einer Erinnerung öffnen. Gibt es das Papier nicht mehr, bleibt es bei „Fristen“.
     func openPaper(_ id: UUID, in store: DocStore) {
-        if store.isUnreadable { store.load() }
+        if store.isUnreadable { store.reload() }
         tab = .deadlines
         openDoc = store.docs.first { $0.id == id }
     }

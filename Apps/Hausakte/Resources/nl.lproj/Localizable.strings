@@ -79,7 +79,7 @@
 "filing.person" = "Persoon";
 "filing.deadline" = "Termijn";
 "filing.remind" = "Herinnering";
-"filing.storedHere" = "Folenda bewaart de pdf alleen op deze iPhone, zonder watermerk.";
+"filing.storedHere" = "Folenda bewaart de pdf op deze iPhone, zonder watermerk.";
 "filing.saveFailed" = "Archiveren mislukt. Is de opslagruimte van uw iPhone vol?";
 "filing.idNote" = "Kopie van een identiteitsbewijs: voor eigen gebruik. Controleer vóór het delen welke gegevens de ontvanger nodig heeft.";
 "person.household" = "Hele huishouden";

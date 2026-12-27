@@ -79,7 +79,7 @@
 "filing.person" = "Persona";
 "filing.deadline" = "Scadenza";
 "filing.remind" = "Promemoria";
-"filing.storedHere" = "Folenda salva il PDF solo su questo iPhone, senza filigrana.";
+"filing.storedHere" = "Folenda salva il PDF su questo iPhone, senza filigrana.";
 "filing.saveFailed" = "Archiviazione non riuscita. La memoria dell’iPhone è piena?";
 "filing.idNote" = "Copia del documento d’identità: la conservi per uso personale. Prima di condividerla, verifichi quali dati servono al destinatario.";
 "person.household" = "Tutta la famiglia";

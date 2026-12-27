@@ -219,6 +219,7 @@ final class DocStore {
             case .title: return old.title == doc.title
             case .kind: return old.kind == doc.kind
             case .folder: return old.folder == doc.folder
+            case .person: return old.personID == doc.personID
             case .deadline: return old.deadline == doc.deadline && old.noDeadline == doc.noDeadline
             }
         }

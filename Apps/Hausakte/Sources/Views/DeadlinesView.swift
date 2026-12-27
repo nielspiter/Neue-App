@@ -48,17 +48,26 @@ struct DeadlinesView: View {
 
     @ViewBuilder private func nextHead(_ doc: Doc) -> some View {
         if let d = doc.deadline {
-            Button { nav.openDoc = doc } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true)
-                    proof(doc, d).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                Button { nav.openDoc = doc } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true)
+                        proof(doc, d).padding(.top, 12)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .modifier(DeadlineActions(doc: doc) { editing = doc })
+                // Sichtbar wie bei Abgelaufenem; wer nur tippt, fände es unter langem Drücken nicht.
+                Button(T("deadline.markDone")) { store.finish(doc) }
+                    .buttonStyle(.pill)
+                    .fixedSize(horizontal: !isLarge, vertical: false)
+                    .accessibilityLabel(T("deadline.markDone") + ": " + doc.title)
+                    .accessibilityIdentifier("nextDone")
+                    .padding(.top, 14)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .modifier(DeadlineActions(doc: doc) { editing = doc })
         }
     }
 

@@ -79,7 +79,7 @@
 "filing.person" = "Osoba";
 "filing.deadline" = "Termin";
 "filing.remind" = "Przypomnienie";
-"filing.storedHere" = "Folenda zapisuje PDF tylko na tym iPhonie, bez znaku wodnego.";
+"filing.storedHere" = "Folenda zapisuje PDF na tym iPhonie, bez znaku wodnego.";
 "filing.saveFailed" = "Nie udało się zapisać. Czy pamięć iPhone'a jest pełna?";
 "filing.idNote" = "Kopia dokumentu tożsamości: do użytku własnego. Przed udostępnieniem warto sprawdzić, jakich danych potrzebuje odbiorca.";
 "person.household" = "Wszyscy domownicy";

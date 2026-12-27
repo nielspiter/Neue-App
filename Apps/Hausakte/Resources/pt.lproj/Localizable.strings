@@ -79,7 +79,7 @@
 "filing.person" = "Pessoa";
 "filing.deadline" = "Prazo";
 "filing.remind" = "Lembrete";
-"filing.storedHere" = "A Folenda guarda o PDF apenas neste iPhone, sem marca de água.";
+"filing.storedHere" = "A Folenda guarda o PDF neste iPhone, sem marca de água.";
 "filing.saveFailed" = "Não foi possível arquivar. O armazenamento do iPhone está cheio?";
 "filing.idNote" = "Cópia do documento de identificação: para uso pessoal. Antes de a partilhar, verifique de que dados o destinatário necessita.";
 "person.household" = "Todo o agregado familiar";

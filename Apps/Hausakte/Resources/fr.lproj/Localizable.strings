@@ -79,7 +79,7 @@
 "filing.person" = "Personne";
 "filing.deadline" = "Échéance";
 "filing.remind" = "Rappel";
-"filing.storedHere" = "Folenda enregistre le PDF uniquement sur cet iPhone, sans filigrane.";
+"filing.storedHere" = "Folenda enregistre le PDF sur cet iPhone, sans filigrane.";
 "filing.saveFailed" = "Le classement a échoué. Le stockage de l’iPhone est-il plein ?";
 "filing.idNote" = "Copie de pièce d’identité : à conserver pour votre usage personnel. Avant tout envoi, vérifiez les informations nécessaires au destinataire.";
 "person.household" = "Tout le foyer";

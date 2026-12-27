@@ -9,7 +9,17 @@ protocol ReminderCenter: Sendable {
     func requestPermission() async -> Bool
     func pendingIDs() async -> [String]
     func remove(_ ids: [String])
-    func schedule(id: String, at date: Date, title: String, body: String) async
+    /// Schon zugestellte Mitteilungen, die noch in der Mitteilungszentrale und auf dem Sperrbildschirm stehen.
+    func delivered() async -> [DeliveredReminder]
+    func removeDelivered(_ ids: [String])
+    func schedule(_ plan: ReminderPlanner.Plan) async
+}
+
+struct DeliveredReminder: Equatable, Sendable {
+    let id: String
+    let title: String
+    /// Frist, von der sie spricht (`ReminderPlanner.about`); `nil` bei Mitteilungen früherer Fassungen.
+    let about: String?
 }
 
 struct SystemReminderCenter: ReminderCenter {
@@ -23,9 +33,30 @@ struct SystemReminderCenter: ReminderCenter {
         await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
     }
     func remove(_ ids: [String]) { Reminders.cancel(ids) }
-    func schedule(id: String, at date: Date, title: String, body: String) async {
-        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+    func delivered() async -> [DeliveredReminder] {
+        await UNUserNotificationCenter.current().deliveredNotifications().map { note in
+            let content = note.request.content
+            return DeliveredReminder(id: note.request.identifier, title: content.title, about: content.userInfo[Self.aboutKey] as? String)
+        }
     }
+    func removeDelivered(_ ids: [String]) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
+    /// Wie `Reminders.scheduleOnce` im Kern, dazu die Frist als Merkmal: Daran ist später zu erkennen, ob die zugestellte Mitteilung noch stimmt.
+    func schedule(_ plan: ReminderPlanner.Plan) async {
+        guard plan.date > Date() else { return }
+        let content = UNMutableNotificationContent()
+        content.title = plan.title
+        content.body = plan.body
+        content.sound = .default
+        content.userInfo = [Self.aboutKey: plan.about]
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: plan.date)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: plan.id, content: content, trigger: trigger))
+    }
+
+    private static let aboutKey = "frist"
 }
 
 /// Ob Erinnerungen gerade wirklich kommen. Nur bei `on` dürfen Anzeigen ein Erinnerungsdatum nennen.
@@ -64,9 +95,10 @@ enum ReminderPlanner {
     /// Schon geplante Erinnerungen (Papier + Frist + Vorlauf → Zeitpunkt), damit eine nachgeholte nur einmal kommt.
     static let ledgerKey = "akte.reminded"
 
-    struct Plan: Equatable {
+    struct Plan: Equatable, Sendable {
         let id: String
         let key: String
+        let about: String
         let date: Date
         let title: String
         let body: String
@@ -84,6 +116,18 @@ enum ReminderPlanner {
 
     static func key(_ docID: UUID, _ d: Deadline) -> String {
         "\(docID.uuidString)|\(DayCode.string(d.date))|\(d.leadDays)"
+    }
+
+    /// Art und Tag der Frist, unabhängig von Sprache und Vorlauf.
+    static func about(_ d: Deadline) -> String { d.kind.rawValue + "|" + DayCode.string(d.date) }
+
+    /// Stimmt eine zugestellte Mitteilung nicht mehr? Papier gelöscht, Frist entfernt oder erledigt, Titel, Art oder Datum geändert.
+    /// Wird der Text des Papiers gerade erst (wieder) gelesen, ist das noch offen: Dann bleibt sie stehen.
+    static func isOutdated(_ note: DeliveredReminder, docs: [Doc]) -> Bool {
+        guard let doc = docs.first(where: { prefix + $0.id.uuidString == note.id }) else { return true }
+        guard let d = doc.deadline else { return !doc.awaitsDeadline }
+        if d.isDone || note.title != doc.title { return true }
+        return note.about.map { $0 != about(d) } ?? false
     }
 
     static func ledger(_ defaults: UserDefaults = .standard) -> [String: Date] {
@@ -111,7 +155,7 @@ enum ReminderPlanner {
         docs.compactMap { doc -> Plan? in
             guard let d = doc.deadline, let at = date(for: d, docID: doc.id, now: now, calendar: calendar, ledger: ledger)
             else { return nil }
-            return Plan(id: prefix + doc.id.uuidString, key: key(doc.id, d), date: at, title: doc.title,
+            return Plan(id: prefix + doc.id.uuidString, key: key(doc.id, d), about: about(d), date: at, title: doc.title,
                         body: T("remind.body", d.kind.label, d.date.numeric))
         }
         .sorted { $0.date < $1.date }
@@ -133,31 +177,51 @@ enum ReminderPlanner {
     @MainActor
     private static func refresh(docs: [Doc], center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard,
                                 keepLedger: Bool = false) async {
+        await inOrder { await run(docs: docs, center: center, defaults: defaults, keepLedger: keepLedger) }
+    }
+
+    @MainActor
+    private static func inOrder(_ work: @escaping @MainActor () async -> Void) async {
         let before = last
         let task = Task { @MainActor in
             await before?.value
-            await run(docs: docs, center: center, defaults: defaults, keepLedger: keepLedger)
+            await work()
         }
         last = task
         await task.value
+    }
+
+    /// „Alle Daten löschen“: nichts Geplantes, nichts Zugestelltes und kein Merkzettel bleibt. Mitteilungen anderer Herkunft bleiben.
+    @MainActor
+    static func forgetAll(center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard) async {
+        await inOrder {
+            center.remove(await center.pendingIDs().filter { $0.hasPrefix(prefix) })
+            center.removeDelivered(await center.delivered().map(\.id).filter { $0.hasPrefix(prefix) })
+            defaults.removeObject(forKey: ledgerKey)
+        }
     }
 
     @MainActor
     private static func run(docs: [Doc], center: ReminderCenter, defaults: UserDefaults, keepLedger: Bool) async {
         center.remove(await center.pendingIDs().filter { $0.hasPrefix(prefix) })
         guard !keepLedger else { return }
+        // Zugestellte liegen auch auf dem Sperrbildschirm: Was nicht mehr stimmt, verschwindet dort.
+        let outdated = await center.delivered().filter { $0.id.hasPrefix(prefix) && isOutdated($0, docs: docs) }
+        if !outdated.isEmpty { center.removeDelivered(outdated.map(\.id)) }
         let now = AppClock.now
         // Schon Erinnertes merken, noch Geplantes neu eintragen, Gelöschtes vergessen.
         let live = Set(docs.compactMap { doc in doc.deadline.map { key(doc.id, $0) } })
-        let known = ledger(defaults).filter { live.contains($0.key) }
+        // Nach „Neu aufbauen“ fehlt die Frist, bis der Text wieder gelesen ist; bis dahin gilt sie nicht als gelöscht.
+        let reading = Set(docs.filter(\.awaitsDeadline).map(\.id.uuidString))
+        let known = ledger(defaults).filter { live.contains($0.key) || reading.contains(String($0.key.prefix(36))) }
         var next = known.filter { $0.value <= now }
         if isWanted(defaults), await center.isAuthorized() {
             for plan in plans(docs: docs, now: now, ledger: known) {
-                await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
+                await center.schedule(plan)
                 next[plan.key] = plan.date
             }
         }
-        defaults.set(next, forKey: ledgerKey)
+        if next.isEmpty { defaults.removeObject(forKey: ledgerKey) } else { defaults.set(next, forKey: ledgerKey) }
     }
 
     /// Um Erlaubnis bitten und danach sofort planen: Die erste Erinnerung soll nicht erst beim nächsten Start entstehen.

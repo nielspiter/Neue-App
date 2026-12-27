@@ -79,7 +79,7 @@
 "filing.person" = "Person";
 "filing.deadline" = "Frist";
 "filing.remind" = "Erinnerung";
-"filing.storedHere" = "Folenda speichert das PDF nur auf diesem iPhone, ohne Wasserzeichen.";
+"filing.storedHere" = "Folenda speichert das PDF auf diesem iPhone, ohne Wasserzeichen.";
 "filing.saveFailed" = "Ablegen hat nicht geklappt. Ist der iPhone-Speicher voll?";
 "filing.idNote" = "Ausweiskopie: Bewahren Sie sie für den eigenen Gebrauch auf. Prüfen Sie vor dem Teilen, welche Angaben der Empfänger benötigt.";
 "person.household" = "Ganzer Haushalt";

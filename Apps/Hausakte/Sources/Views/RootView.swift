@@ -152,7 +152,7 @@ struct RootView: View {
             guardian.unlock()
             // Verzeichnis war im gesperrten iPhone vielleicht nicht lesbar; Erlaubnis kann sich geändert haben.
             let now = TimeZone.current.identifier
-            if store.isUnreadable || now != zone { store.load() }
+            if store.isUnreadable || now != zone { store.reload() }
             zone = now
             nav.refreshDay()
             replan()

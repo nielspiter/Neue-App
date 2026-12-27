@@ -98,7 +98,7 @@ enum Cleanup {
         for file in files where ["pdf", "zip"].contains(file.pathExtension.lowercased()) { try? FileManager.default.removeItem(at: file) }
     }
 
-    /// „Alle Daten löschen“: Papiere, Verzeichnis samt Kopien, Zwischenspeicher, Erinnerungen und Einstellungen.
+    /// „Alle Daten löschen“: Papiere, Verzeichnis samt Kopien, Zwischenspeicher, Erinnerungen (geplant und schon zugestellt) und Einstellungen.
     /// `false`, wenn sich nicht alles löschen ließ.
     static func eraseEverything(store: DocStore, defaults: UserDefaults = .standard, inbox: URL = ScanInbox.directory,
                                 center: ReminderCenter = SystemReminderCenter()) async -> Bool {
@@ -107,8 +107,9 @@ enum Cleanup {
         ScanInbox.clear(in: inbox)
         PageThumbs.clear()
         QuoteLocator.clear()
-        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
-        if gone { Prefs.reset(defaults) }
+        await ReminderPlanner.forgetAll(center: center, defaults: defaults)
+        // Ließ sich nicht alles löschen, erinnert Folenda an das, was noch da ist.
+        if gone { Prefs.reset(defaults) } else { await ReminderPlanner.refresh(store: store, center: center, defaults: defaults) }
         return gone
     }
 }
