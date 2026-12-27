@@ -130,3 +130,27 @@ M9 „Stelle im Foto“ im Verlauf auf 640-px-Vorschau (CheckResultView.swift:15
 K3-Rest: Export (ShelfView.swift:97), Fehlermeldungstext (CheckReport.swift:477), VerdictDot (Parts.swift:466) → VerdictStyle.headline(verdict, personName:).
 D25-Rest: Begründung weglassen, wenn Quelle = Allergen-Titel/Suchwort selbst („Sesam (12 %)“ → keine Zeile; „Haselnussmark“ behält sie; CheckReport.detail(for:) :276-280).
 Tests fehlen für M1–M4.
+
+# Spurenfrei Nachprüfung Lauf 6 · Funktion (frischer Prüfer, Stand 4c620e545, CI 52067109952: 108 Tests grün)
+Bestanden: P1, P2, P5–P7, N1, K1, K3, D25, M1, M3–M9, D30–D32, D34 (Code). Teilweise: M2, D33. Inhaber: P3 (Support-Adresse), P4 (Proxy veröffentlichen), P8 (Name). Steuerung: D9 (VARIANTEN). Kern: D17/D23/D35.
+Nachbau py7/det.py: 155/155 Swift-Prüfungen gleich.
+M2-Rest Zweifel hinter der Verneinung und „unable/impossible“: „Nut free cannot be guaranteed“, „Nut-free status cannot be guaranteed“, „Peanut free is not guaranteed“, „Glutenfrei kann nicht garantiert werden“, „Unable to guarantee dairy free“, „Impossible to guarantee nut free“ → Treffer (Detector.swift:643, 652-661).
+Q1 Eigene Einträge in it/es/pt/nl/pl ohne Beugung (Detector.swift:833-849): Pomodori|passata di pomodoro, Pomodoro|pomodori pelati, Pesche|pesca, Cipolla|cipolle, Funghi|fungo, Mele|mela, Piselli|pisello, Peperoni|peperone; Melocotones|melocotón, Champiñones|champiñón; Limões|limão, Pimentões|pimentão; Tomaten|tomaat, Tomaat|tomatenpuree, Bananen|banaan, Uien|ui; Truskawki|truskawek/truskawkowy, Truskawka|truskawki, Cebula|cebuli, Jabłka|jabłek → Treffer (Endungen je Sprache; hilfsweise gleiche Grundform ≥ 4 Buchstaben mit ≤ 3 abweichenden Endbuchstaben → „möglich“).
+Q2 Englisch kurze Grundform (Detector.swift:845): Peas|pea protein/pea starch/pea fibre, Figs|dried fig paste/fig, Yams|yam flour → enthält.
+Q3 Meeresfrüchte/seafood/fruits de mer/marisco(s)/frutti di mare/frutos do mar/zeevruchten/owoce morza → Krebs- und Weichtiere „möglich“; Schalentiere/shellfish zusätzlich Weichtiere „möglich“ (Detector.swift:92-93, 249-253).
+Q4 Ergänzungsstrich (Detector.haystacks :590): „Erd- und Haselnüssen“, „Erd-, Hasel- und Walnüsse“, „Weich- und Krebstiere“, „Milch- und Eibestandteile“, „Schalen- und Krustentiere“ vor normalize ergänzen.
+Q5 Krustentiere, Krustentierextrakt, Langustinen (Detector.swift:91).
+Q6 Freilandei, Bodenhaltungsei, Wachtelei, Gänseei, Entenei, Eibestandteile, Eimasse einzeln (nicht „-ei“ allgemein).
+Q7 Gluten-Grundwörter (Detector.swift:41-61): de Blätterteig, Mürbeteig, Hefeteig, Pizzateig, Strudelteig, Biskuit, Spekulatius, Baguette, Croissant, Semmel, Sauerteig; en biscuit(s), crackers, cookies, pastry, puff pastry, pie crust, dough, pasta, spaghetti, pita, bagel, sponge cake, crispbread, rusk.
+Q8 Milch: weiße Schokolade, white chocolate, cioccolato bianco, chocolat blanc, chocolate blanco/branco, witte chocolade, biała czekolada, Stracciatella, Ayran, Lassi, Labneh (Detector.swift:16, 164-177).
+Q9 Fisch: Seezunge, Pollack, Köhler, Wittling, Rotzunge, Bückling; eel, pilchards, whiting, coley, snapper, sea bream, bream, turbot, perch, pike, shark, skate, mullet, roe, dashi, Caesar dressing, taramasalata; lieu, boquerón, nasello, baccalà, bottarga, dorada/orata/dourada, lubina/branzino/robalo/zeebaars, sola/linguado/tong, raie/raya, stoccafisso/stokvis („sole“, „bar“ nur in Verbindungen).
+Q10 Soja: bean curd, textured vegetable protein, TVP, Okara, Bohnenquark; Nüsse: Frangipane, Amaretti, Florentiner, pralinato, maçapão, torrão, paranoten; Sesam: Za'atar, Dukkah, Furikake, ajonjolí.
+Q11 Weich-/Krebstiere fremdsprachig: palourdes, bulots, berberechos, navajas, chipirones, totani, moscardini, seppiola, kokkels, zeekat, mątwa, molho de ostra; langusta, rak/raki, mazzancolle, canocchie, percebes, centolla, santola.
+Q12 ß → ss ausdrücklich in Matching.key (Allergens.swift:206-211), Test „Haselnuß“.
+K1-Rest „Skipjack tuna free school caught“ → Fisch („school“ nach „free“, Detector.swift:625-627).
+P2-Rest Fehlalarme: Austernseitlinge → Weichtiere (Detector.swift:255), butterhead lettuce → Milch.
+D31-Rest en „Emergency: call 112“ wieder „in the EU“ (en :378).
+D33-Rest .searchable nicht über dem eigenen Titel (ShelfView.swift:44, 53-55).
+K3-Rest VerdictDot (Parts.swift:487) ungenutzt → nutzen oder entfernen; verdict.unclear.sub „deine Allergene“ → Name der Person.
+D34-Rest Haftungshinweis im Vollbild in Kartensprache.
+Tests fehlen: eigene Einträge it/es/pt/nl/pl, Zweifel hinter Verneinung, Ergänzungsstrich, Meeresfrüchte, ß.
