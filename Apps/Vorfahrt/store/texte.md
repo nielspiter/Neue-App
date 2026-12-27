@@ -7,7 +7,7 @@ freischaltet, laut App: unbegrenzt Etappen, Übungsprüfungen, Schild-Fotos). Fa
 Übernommen: Land + Klasse in Name/Untertitel („in Deutschland“), kein Preis im Text (Apple 2.3.7, je Land andere Preise), keine Bestehens-Versprechen,
 Fehlerpunkte-Regel nicht verkürzt im Text (App zeigt die volle Regel inkl. „zweimal 5 Punkte“), Foto-Satz vorsichtig („wird zur Analyse übertragen“),
 Stichwörter ohne Wiederholung von Name/Untertitel und unter 100 Bytes, NL-Hinweis „Lernsprache ≠ Prüfungssprache“.
-Verworfen: nichts Wesentliches. Offen (Hürden): Muttersprachler-Gegenlesen vor Veröffentlichung; „Bestehens-Chance“ in der App → siehe SOLL.md 15.12.
+Verworfen: nichts Wesentliches. Offen (Hürden): Muttersprachler-Gegenlesen vor Veröffentlichung. Eine „Bestehens-Chance“ nennt die App nicht mehr (27.12.2026).
 Länder: zuerst DE, AT, CH (Annahme), weitere später. pt-PT ist europäisches Portugiesisch (nicht pt-BR). en-GB als Grundfassung, en-US: „license“.
 Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 Bytes).
 
@@ -23,9 +23,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   Das erwartet Sie:
   • Ihr täglicher Lernplan: Etavo wählt anhand Ihres Prüfungstermins und Lernstands neue Fragen und Wiederholungen aus.
   • Vier Lernstufen: Fragen, die Sie falsch beantworten, kommen gezielt wieder.
-  • Antworten auswählen, Zahlen eingeben und Fehlerpunkte verstehen – mit kurzen Erklärungen und Verweisen auf die Vorschriften.
-  • Übungsprüfungen mit 30 Fragen (Erweiterung: 20) und Ihren Antworten zum Nachlesen.
-  • Eine Einschätzung Ihres Lernstands mit Begründung statt einer einfachen grünen oder roten Ampel.
+  • Antworten auswählen, Zahlen eingeben und Fehlerpunkte verstehen – mit kurzen Erklärungen, bei Rechtsfragen meist mit Verweis auf die Vorschrift.
+  • Übungsprüfungen mit 30 Fragen (Erweiterung: 20), danach jeder Fehler mit Ihrer Antwort, der richtigen und dem Thema.
+  • Gesehene Fragen, geübte Themen und Fehler auf einen Blick; sobald Sie genug geübt haben, dazu eine Schätzung mit Begründung, keine Garantie.
   • Fotografieren Sie ein Verkehrszeichen und lassen Sie sich seine Bedeutung erklären. Das Foto wird zur Analyse übertragen.
   • Fragen suchen, schwierige Aufgaben merken und gezielt Zahlenfragen üben.
 
@@ -48,9 +48,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   What you can do with Etavo:
   • Follow a daily study plan based on your test date and progress.
   • Work through four learning stages and revisit questions you got wrong.
-  • Practise multiple-choice and numerical questions, with short explanations and references to German traffic law.
+  • Practise multiple-choice and numerical questions, with short explanations; most legal questions name the German rule behind them.
   • Take 30-question mock tests and review every mistake with your answer, the right one and its topic.
-  • See how prepared you are, with an explanation of your estimated level.
+  • See questions seen, topics practised and mistakes at a glance; once you have practised enough, an explained estimate, not a guarantee.
   • Take a photo of a road sign to find out what it means. The photo is sent for analysis.
   • Search for questions, save difficult ones and practise numerical questions separately.
 
@@ -75,7 +75,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Avancer en quatre étapes et revoir les questions qui vous ont posé problème.
   • Vous entraîner avec des questions à choix multiple ou à réponse chiffrée et comprendre vos erreurs grâce à de courtes explications.
   • Passer des examens blancs de 30 questions et consulter vos réponses.
-  • Obtenir une estimation de votre niveau de préparation et comprendre sur quoi elle repose.
+  • Voir les questions vues, les thèmes travaillés et vos erreurs ; après assez d’entraînement, une estimation expliquée, sans garantie.
   • Photographier un panneau pour découvrir sa signification. La photo est envoyée pour analyse.
 
   Application en huit langues, questions en allemand et en anglais. Sans compte ni publicité. Votre progression reste sur votre iPhone.
@@ -97,9 +97,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   Con Etavo puedes:
   • Seguir un plan de estudio adaptado a la fecha de tu examen y a tus resultados.
   • Avanzar en cuatro etapas y volver a practicar las preguntas que has fallado.
-  • Resolver preguntas de opción múltiple y de respuesta numérica, con explicaciones breves y referencias a la normativa alemana.
+  • Resolver preguntas de opción múltiple y de respuesta numérica, con explicaciones breves; la mayoría de las preguntas legales citan la norma alemana.
   • Hacer simulacros de 30 preguntas y repasar tus respuestas.
-  • Ver una estimación de tu nivel de preparación y entender cómo se calcula.
+  • Ver las preguntas vistas, los temas practicados y tus fallos; cuando hayas practicado lo suficiente, una estimación explicada, sin garantía.
   • Hacer una foto de una señal de tráfico para descubrir qué significa. La foto se envía para su análisis.
 
   Aplicación en ocho idiomas, preguntas en alemán e inglés. Sin cuenta y sin anuncios. Tu progreso se guarda en tu iPhone.
@@ -121,9 +121,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   Con Etavo puoi:
   • Seguire un piano di studio personalizzato in base alla data dell’esame e ai tuoi progressi.
   • Avanzare in quattro fasi e ripassare le domande a cui hai risposto in modo errato.
-  • Esercitarti con domande a scelta multipla e a risposta numerica, con brevi spiegazioni e riferimenti alle norme tedesche.
+  • Esercitarti con domande a scelta multipla e a risposta numerica, con brevi spiegazioni; la maggior parte delle domande giuridiche cita la norma tedesca.
   • Fare simulazioni d’esame da 30 domande e rivedere ogni errore con la tua risposta, quella giusta e l’argomento.
-  • Vedere una stima del tuo livello di preparazione e capire su cosa si basa.
+  • Vedere le domande viste, i temi esercitati e i tuoi errori; dopo abbastanza esercizio, una stima spiegata, senza garanzia.
   • Fotografare un segnale stradale per scoprirne il significato. La foto viene inviata per l’analisi.
 
   App in otto lingue, domande in tedesco e inglese. Senza account e senza pubblicità. I tuoi progressi restano sul tuo iPhone.
@@ -145,9 +145,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   Com a Etavo, pode:
   • Seguir um plano de estudo adaptado à data do exame e ao seu progresso.
   • Avançar em quatro etapas e voltar a praticar as perguntas a que respondeu incorretamente.
-  • Resolver perguntas de escolha múltipla e de resposta numérica, com explicações breves e referências à legislação alemã.
+  • Resolver perguntas de escolha múltipla e de resposta numérica, com explicações breves; a maioria das perguntas jurídicas indica a norma alemã.
   • Fazer testes de 30 perguntas e rever as suas respostas.
-  • Ver uma estimativa do seu nível de preparação e perceber como é calculada.
+  • Ver as perguntas vistas, os temas treinados e os seus erros; depois de treinar o suficiente, uma estimativa explicada, sem garantia.
   • Fotografar um sinal de trânsito para saber o que significa. A fotografia é enviada para análise.
 
   Aplicação em oito línguas, perguntas em alemão e inglês. Sem conta e sem publicidade. O seu progresso fica guardado no seu iPhone.
@@ -171,9 +171,9 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   Met Etavo kun je:
   • Een dagelijks leerplan volgen dat past bij je examendatum en je voortgang.
   • In vier stappen leren en vragen die je fout had opnieuw oefenen.
-  • Meerkeuzevragen en vragen met een getal als antwoord oefenen, met korte uitleg en verwijzingen naar de Duitse verkeersregels.
+  • Meerkeuzevragen en vragen met een getal als antwoord oefenen, met korte uitleg; bij de meeste juridische vragen staat de Duitse regel erbij.
   • Proefexamens van 30 vragen maken en je antwoorden nalezen.
-  • Zien hoe goed je bent voorbereid en waarop die inschatting is gebaseerd.
+  • Geziene vragen, geoefende thema’s en je fouten in één oogopslag zien; na genoeg oefenen ook een schatting met uitleg, geen garantie.
   • Een verkeersbord fotograferen om te ontdekken wat het betekent. De foto wordt voor analyse verstuurd.
 
   App in acht talen, vragen in het Duits en Engels. Zonder account en zonder advertenties. Je voortgang blijft op je iPhone.
@@ -197,7 +197,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Przechodzić przez cztery etapy nauki i wracać do pytań, które sprawiły Ci trudność.
   • Rozwiązywać pytania wielokrotnego wyboru i zadania wymagające wpisania liczby. Krótkie wyjaśnienia pomogą Ci zrozumieć błędy.
   • Rozwiązywać egzaminy próbne składające się z 30 pytań i przeglądać każdy błąd: swoją odpowiedź, poprawną i temat.
-  • Sprawdzić swój poziom przygotowania i dowiedzieć się, na czym opiera się ta ocena.
+  • Zobaczyć poznane pytania, ćwiczone tematy i błędy; po odpowiedniej liczbie pytań także objaśniony szacunek, bez gwarancji.
   • Zrobić zdjęcie znaku drogowego i poznać jego znaczenie. Zdjęcie jest przesyłane do analizy.
 
   Aplikacja w ośmiu językach, pytania po niemiecku i angielsku. Bez konta i bez reklam. Twoje postępy są zapisywane na Twoim iPhonie.

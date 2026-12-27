@@ -29,6 +29,13 @@ final class AppNav {
     /// Eine Seite braucht den ganzen Bildschirm (Schild erkannt): Leiste und oberer Rand treten zurück.
     var fullPage = false
 
+    /// Angefangene Übungsprüfung fortsetzen; ist ihre Zeit inzwischen vorbei, erscheint das Ergebnis.
+    func resumeExam(_ store: LearningStore) {
+        if let expired = store.submitExpiredExam() { finished = expired; return }
+        guard let open = store.data.openExam else { return }
+        session = Session(kind: .exam(open), questions: [])
+    }
+
     /// Startet eine Übungsrunde. Ist die Gratis-Grenze für heute erreicht, öffnet sich stattdessen die Bezahlseite.
     func practice(_ questions: [Question], kind: Session.Kind = .mixed, store: LearningStore) {
         guard !questions.isEmpty else { return }
@@ -111,22 +118,21 @@ struct RootView: View {
             openShotIfRequested()
         }
         .onChange(of: phase) { _, p in if p == .active { refresh() } }
+        .onChange(of: store.saveFailed) { _, failed in
+            if failed { notice = Notice(title: T("me.section.learn"), text: T("data.saveFailed"), cancel: T("common.close")) }
+        }
         .onChange(of: core.purchases.hasAccess) { _, _ in store.setAccess(core.purchases.hasAccess) }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
         .onChange(of: store.data.doneDays.count) { _, _ in Task { await StageReminder.refresh(store) } }
         .onChange(of: store.data.examDate) { _, _ in Task { await StageReminder.refresh(store) } }
     }
 
-    /// Beim Öffnen: Kaufstand übernehmen, abgelaufene Prüfung abgeben, Erinnerung nach der Prüfung beenden.
+    /// Beim Öffnen: Kaufstand übernehmen, abgelaufene Prüfung abgeben, Erinnerungen neu vormerken.
     private func refresh() {
         store.loadIfLocked()
         today = Calendar.current.startOfDay(for: .now)
         store.setAccess(core.purchases.hasAccess)
         if nav.session == nil, let r = store.submitExpiredExam() { nav.finished = r }
-        if store.examDay() == .past, store.data.reminderMinutes != nil {
-            StageReminder.disable()
-            store.setReminder(minutes: nil)
-        }
         Task { await StageReminder.refresh(store) }
     }
 
@@ -200,18 +206,16 @@ struct SessionView: View {
     @State private var record: ExamRecord?
     @State private var wrong: [Question]?
     @State private var readinessBefore: Readiness.Estimate?
-    /// Gab es vor dieser Prüfung schon eine? Nur dann lohnt der Vergleich mit vorher.
-    @State private var hadExam = false
 
     var body: some View {
         Group {
             if case .exam(let draft) = session.kind {
                 if let record {
-                    ExamResultView(record: record, before: hadExam ? readinessBefore : nil) { dismiss() }
+                    ExamResultView(record: record, before: readinessBefore) { dismiss() }
                 } else {
                     ExamRunView(draft: draft) { d, timeUp in
-                        readinessBefore = store.readiness
-                        hadExam = !store.data.exams.isEmpty
+                        // Vergleich mit vorher nur, wenn es schon vorher eine Schätzung gab.
+                        readinessBefore = store.hasEstimate ? store.readiness : nil
                         record = store.submitExam(d, timeUp: timeUp, now: timeUp ? min(Date.now, d.end) : Date.now)
                     }
                 }

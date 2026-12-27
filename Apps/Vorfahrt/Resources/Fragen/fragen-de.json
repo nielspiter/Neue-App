@@ -22,7 +22,7 @@
     "why": "Zwischen parkenden Autos sehen Sie ein Kind erst im letzten Moment."
    }
   ],
-  "explanation": "Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren."
+  "explanation": "Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren (StVO § 3 Abs. 2a)."
  },
  {
   "id": "g02",
@@ -165,7 +165,7 @@
   "points": 3,
   "text": "Faustregel „halber Tacho“: Welcher Abstand (in Metern) bei 100 km/h?",
   "answers": [],
-  "explanation": "Halber Tachowert in Metern: 100 ÷ 2 = 50 m.",
+  "explanation": "Halber Tachowert in Metern: 100 ÷ 2 = 50 m (Pflicht zum Abstand: StVO § 4 Abs. 1).",
   "number": 50,
   "unit": "m"
  },
@@ -295,7 +295,7 @@
   "points": 3,
   "text": "Wie hoch ist die Richtgeschwindigkeit auf der Autobahn (km/h)?",
   "answers": [],
-  "explanation": "130 km/h ist eine Empfehlung, keine Grenze – darüber haftet man bei Unfällen eher mit.",
+  "explanation": "130 km/h ist eine Empfehlung, keine Grenze – darüber haftet man bei Unfällen eher mit (Autobahn-Richtgeschwindigkeits-Verordnung § 1).",
   "number": 130,
   "unit": "km/h"
  },
@@ -373,7 +373,7 @@
     "why": "Dafür steht das Dreieck mit dem Balken, Zeichen 301."
    }
   ],
-  "explanation": "„Vorfahrt gewähren“: warten, wenn Verkehr kommt; anhalten nur wenn nötig.",
+  "explanation": "„Vorfahrt gewähren“: warten, wenn Verkehr kommt; anhalten nur wenn nötig (Zeichen 205, StVO Anlage 2).",
   "sign": "205"
  },
  {
@@ -399,7 +399,7 @@
     "why": "Diese Regel gehört zu „Vorfahrt gewähren“, nicht zum Stoppschild."
    }
   ],
-  "explanation": "Stopp: immer anhalten (an der Haltlinie, sonst mit Einblick) und dann Vorfahrt gewähren.",
+  "explanation": "Stopp: immer anhalten (an der Haltlinie, sonst mit Einblick) und dann Vorfahrt gewähren (Zeichen 206, StVO Anlage 2).",
   "sign": "206"
  },
  {
@@ -425,7 +425,7 @@
     "why": "Die Vorfahrt ändert nichts am Tempolimit."
    }
   ],
-  "explanation": "Vorfahrtstraße: Vorfahrt bis zum Ende oder zu einem anderen Zeichen; außerorts Parkverbot auf der Fahrbahn.",
+  "explanation": "Vorfahrtstraße: Vorfahrt bis zum Ende oder zu einem anderen Zeichen; außerorts Parkverbot auf der Fahrbahn (Zeichen 306, StVO Anlage 3).",
   "sign": "306"
  },
  {
@@ -451,7 +451,7 @@
     "why": "Den Gegenverkehr an Engstellen regelt Zeichen 308."
    }
   ],
-  "explanation": "Das Dreieck mit dem Balken gilt nur für die nächste Kreuzung oder Einmündung.",
+  "explanation": "Das Dreieck mit dem Balken gilt nur für die nächste Kreuzung oder Einmündung (Zeichen 301, StVO Anlage 3).",
   "sign": "301"
  },
  {
@@ -580,7 +580,7 @@
     "why": "Dafür bräuchte es das Zusatzzeichen „bei Nässe“."
    }
   ],
-  "explanation": "Zulässige Höchstgeschwindigkeit: gilt, bis sie aufgehoben oder durch ein anderes Zeichen ersetzt wird. Eine Kreuzung allein beendet sie nicht.",
+  "explanation": "Zulässige Höchstgeschwindigkeit: gilt, bis sie aufgehoben oder durch ein anderes Zeichen ersetzt wird. Eine Kreuzung allein beendet sie nicht (Zeichen 274, StVO Anlage 2).",
   "sign": "274"
  },
  {
@@ -606,7 +606,7 @@
     "why": "Das Zeichen gilt für alle Fahrzeuge."
    }
   ],
-  "explanation": "Verbot der Einfahrt, meist am Ende einer Einbahnstraße.",
+  "explanation": "Verbot der Einfahrt, meist am Ende einer Einbahnstraße (Zeichen 267, StVO Anlage 2).",
   "sign": "267"
  },
  {
@@ -632,7 +632,7 @@
     "why": "Ein Verbot nur für Lkw zeigt einen Lkw im Kreis."
    }
   ],
-  "explanation": "Verbot für Fahrzeuge aller Art; Schieben von Fahrrädern ist erlaubt.",
+  "explanation": "Verbot für Fahrzeuge aller Art; Schieben von Fahrrädern ist erlaubt (Zeichen 250, StVO Anlage 2).",
   "sign": "250"
  },
  {
@@ -658,7 +658,7 @@
     "why": "Das Verbot gilt Tag und Nacht."
    }
   ],
-  "explanation": "Absolutes Haltverbot: auf der Fahrbahn auch nicht kurz halten.",
+  "explanation": "Absolutes Haltverbot: auf der Fahrbahn auch nicht kurz halten (Zeichen 283, StVO Anlage 2).",
   "sign": "283"
  },
  {
@@ -684,7 +684,7 @@
     "why": "Laden ist erlaubt, wenn Sie es zügig tun."
    }
   ],
-  "explanation": "Eingeschränktes Haltverbot: Halten bis 3 Minuten, Ein- und Aussteigen sowie Laden erlaubt.",
+  "explanation": "Eingeschränktes Haltverbot: Halten bis 3 Minuten, Ein- und Aussteigen sowie Laden erlaubt (Zeichen 286, StVO Anlage 2).",
   "sign": "286"
  },
  {
@@ -710,7 +710,7 @@
     "why": "Wie Sie einparken, regelt das Zeichen nicht."
    }
   ],
-  "explanation": "Einbahnstraße: nur in Pfeilrichtung; Radfahrer dürfen entgegenkommen, wenn ein Zusatzzeichen das erlaubt.",
+  "explanation": "Einbahnstraße: nur in Pfeilrichtung; Radfahrer dürfen entgegenkommen, wenn ein Zusatzzeichen das erlaubt (Zeichen 220, StVO Anlage 2).",
   "sign": "220"
  },
  {
@@ -736,7 +736,7 @@
     "why": "Sie wissen noch nicht, was kommt, darum bremsbereit sein."
    }
   ],
-  "explanation": "Gefahrstelle: Gefahr ohne eigenes Zeichen – langsamer und bremsbereit.",
+  "explanation": "Gefahrstelle: Gefahr ohne eigenes Zeichen – langsamer und bremsbereit (Zeichen 101, StVO Anlage 1).",
   "sign": "101"
  },
  {
@@ -812,7 +812,7 @@
     "why": "Sie ist wichtig beim Verkauf und gehört sicher nach Hause."
    }
   ],
-  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause."
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (Führerschein mitführen: FeV § 4 Abs. 2)."
  },
  {
   "id": "b02",
@@ -837,7 +837,7 @@
     "why": "Dort warnt es zu spät, und Sie stehen in Gefahr."
    }
   ],
-  "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. Warnweste anziehen, hinter die Schutzplanke."
+  "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. Warnweste anziehen, hinter die Schutzplanke (Pflicht zum Absichern: StVO § 15)."
  },
  {
   "id": "b03",
@@ -898,7 +898,7 @@
     "why": "Die Farbe sagt nichts über die Eignung aus."
    }
   ],
-  "explanation": "Seit Oktober 2024 gelten bei Glätte nur Reifen mit dem Bergsymbol mit Schneeflocke."
+  "explanation": "Seit Oktober 2024 gelten bei Glätte nur Reifen mit dem Bergsymbol mit Schneeflocke (StVO § 2 Abs. 3a, StVZO § 36 Abs. 4)."
  },
  {
   "id": "t03",
@@ -1972,7 +1972,7 @@
     "why": "Ein auffahrendes Auto trifft Sie sonst im Wagen."
    }
   ],
-  "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf."
+  "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf (StVO § 15)."
  },
  {
   "id": "b09",
@@ -2288,7 +2288,7 @@
     "why": "Nach dem Lkw trifft Sie der Wind plötzlich mit voller Kraft."
    }
   ],
-  "explanation": "Böen kommen plötzlich, besonders an Brücken, Waldschneisen und beim Vorbeifahren an Lkw."
+  "explanation": "Böen kommen plötzlich, besonders an Brücken, Waldschneisen und beim Vorbeifahren an Lkw (Tempo anpassen: StVO § 3 Abs. 1)."
  },
  {
   "id": "g18",
@@ -4176,7 +4176,7 @@
   "points": 3,
   "text": "Faustregel „halber Tacho“: Welcher Abstand (in Metern) bei 130 km/h?",
   "answers": [],
-  "explanation": "Halber Tachowert in Metern: 130 ÷ 2 = 65 m.",
+  "explanation": "Halber Tachowert in Metern: 130 ÷ 2 = 65 m (Pflicht zum Abstand: StVO § 4 Abs. 1).",
   "number": 65,
   "unit": "m"
  },
@@ -4425,7 +4425,7 @@
     "why": "ABS hält lenkbar, macht die Straße aber nicht griffiger."
    }
   ],
-  "explanation": "Auf nasser Straße haften die Reifen schlechter. Langsamer fahren und mehr Abstand halten; ABS verkürzt den Bremsweg nicht auf Trockenwerte."
+  "explanation": "Auf nasser Straße haften die Reifen schlechter. Langsamer fahren und mehr Abstand halten; ABS verkürzt den Bremsweg nicht auf Trockenwerte (Tempo anpassen: StVO § 3 Abs. 1)."
  },
  {
   "id": "g29",
@@ -4811,7 +4811,7 @@
     "why": "Sie rutschen leichter und schleudern Steine auf andere."
    }
   ],
-  "explanation": "Auf Splitt ist die Haftung schlechter, aufgewirbelte Steine beschädigen Scheiben und Lack."
+  "explanation": "Auf Splitt ist die Haftung schlechter, aufgewirbelte Steine beschädigen Scheiben und Lack (Tempo anpassen: StVO § 3 Abs. 1)."
  },
  {
   "id": "g35",
@@ -5092,7 +5092,7 @@
     "why": "Zebrastreifen sind dort eher selten."
    }
   ],
-  "explanation": "In Tempo-30-Zonen gilt höchstens 30 km/h; Vorfahrt ist dort meist nicht durch Zeichen geregelt, also rechts vor links."
+  "explanation": "In Tempo-30-Zonen gilt höchstens 30 km/h; Vorfahrt ist dort meist nicht durch Zeichen geregelt, also rechts vor links (StVO § 45 Abs. 1c und § 8 Abs. 1)."
  },
  {
   "id": "v51",
@@ -5101,7 +5101,7 @@
   "points": 3,
   "text": "Pkw mit Anhänger mit Tempo-100-Zulassung (Plakette): Wie schnell dürfen Sie auf der Autobahn höchstens fahren (km/h)?",
   "answers": [],
-  "explanation": "Mit Tempo-100-Zulassung dürfen Pkw mit Anhänger auf Autobahnen und Kraftfahrstraßen 100 km/h fahren, sonst 80 km/h.",
+  "explanation": "Mit Tempo-100-Zulassung dürfen Pkw mit Anhänger auf Autobahnen und Kraftfahrstraßen 100 km/h fahren, sonst 80 km/h (Neunte Ausnahmeverordnung zur StVO).",
   "number": 100,
   "unit": "km/h"
  },
@@ -5205,7 +5205,7 @@
     "why": "Es zählt die nasse Fahrbahn, nicht der Regen."
    }
   ],
-  "explanation": "„Bei Nässe“ bedeutet: wenn die Fahrbahn nass ist – auch nach dem Regen."
+  "explanation": "„Bei Nässe“ bedeutet: wenn die Fahrbahn nass ist – auch nach dem Regen (Zusatzzeichen zu Zeichen 274, StVO Anlage 2)."
  },
  {
   "id": "s26",
@@ -5391,7 +5391,7 @@
     "why": "Die bestandene Prüfung bleibt gültig."
    }
   ],
-  "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; das Dokument müssen Sie beim Fahren aber dabeihaben."
+  "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; das Dokument müssen Sie beim Fahren aber dabeihaben (FeV § 4 Abs. 2)."
  },
  {
   "id": "t24",
@@ -5591,7 +5591,7 @@
     "why": "Gerade nachts brauchen Sie gute Augen."
    }
   ],
-  "explanation": "Gutes Sehen ist Voraussetzung fürs Fahren. Die Auflage 01 verpflichtet zur Sehhilfe."
+  "explanation": "Gutes Sehen ist Voraussetzung fürs Fahren. Die Auflage 01 verpflichtet zur Sehhilfe (FeV Anlage 9)."
  },
  {
   "id": "e22",

@@ -27,6 +27,7 @@
 "content.switchDE" = "Questions in German";
 "content.switchEN" = "Questions in English";
 "data.damaged" = "Your saved progress could not be read. A copy of the file stays on the iPhone, Etavo starts fresh.";
+"data.saveFailed" = "Your progress can’t be saved right now; your iPhone may be full. Please free up some space, otherwise new answers are lost when you close Etavo.";
 "done.allRight" = "All correct. The questions move ahead on your track.";
 "done.back" = "These %ld\U00A0will come back soon";
 "done.back.one" = "This question will come back soon";
@@ -39,10 +40,10 @@
 "exam.back" = "Back";
 "exam.basis" = "Calculated from %ld of your answers.";
 "exam.basis.one" = "Calculated from %ld of your answers.";
-"exam.chance" = "Chance of passing about %ld to %ld\U00A0%%";
 "exam.failedShort" = "failed";
 "exam.fiveNote" = "Where the car stops short of the line despite few enough points, two 5-point questions were wrong.";
 "exam.fiveRule" = "Two wrong 5-point questions always mean: not passed (German FeV, Annex 7).";
+"exam.freeLeft" = "%ld\U00A0free practice exam left today";
 "exam.freeUsed" = "You’ve used today’s free exam. There’s a new one tomorrow.";
 "exam.history" = "Past exams";
 "exam.how" = "How we work this out";
@@ -50,10 +51,13 @@
 "exam.kind.extension" = "Extension";
 "exam.kind.first" = "First licence";
 "exam.lanes" = "Error points";
+"exam.lastWrong" = "%ld\U00A0answered wrong last time";
 "exam.level.early" = "It’s still too early";
 "exam.level.good" = "It’s looking good";
 "exam.level.unsure" = "Not solid enough yet";
 "exam.mark" = "Mark for review";
+"exam.method" = "Where the percentages come from: using your hit rates, we play through many practice exams made of our own questions and count how many would be enough. That says nothing certain about the real exam.";
+"exam.needMore" = "You get an estimate once you have seen %ld\U00A0questions.";
 "exam.overview" = "Overview";
 "exam.overview.sub" = "%ld\U00A0answered · %ld\U00A0open · %ld\U00A0marked";
 "exam.own" = "%ld\U00A0practice questions of our own, not official ones";
@@ -63,11 +67,14 @@
 "exam.practice" = "Practise: %@";
 "exam.question" = "Question %ld of %ld";
 "exam.quit.discard" = "Discard exam";
+"exam.quit.free" = "That uses up today’s free practice exam.";
 "exam.quit.later" = "Continue later";
-"exam.quit.msg" = "Continue later: the clock keeps running. Discard: this exam doesn’t count and won’t appear in the history.";
+"exam.quit.msg" = "Continue later: the clock keeps running. Discard: this exam won’t appear in the history.";
 "exam.quit.title" = "Leave the exam?";
+"exam.readiness" = "Readiness (estimate): %ld to %ld\U00A0%%";
 "exam.resume" = "Continue the exam you started";
 "exam.rules" = "%ld\U00A0questions, at most %ld\U00A0error points (German FeV, Annex 7).";
+"exam.seen" = "%ld of %ld\U00A0questions seen";
 "exam.shakiest" = "Least solid: %@.";
 "exam.stand" = "As of December 2026. New scoring rules are planned from July 2027. Ask your driving school what applies to your date.";
 "exam.start" = "Start practice exam";
@@ -78,6 +85,7 @@
 "exam.submit.open.one" = "%ld\U00A0question is still open and counts as wrong. You can’t change anything afterwards.";
 "exam.timeNote" = "The %ld\U00A0minutes are our own practice time, not an official rule. Your driving school will tell you how much time you have in the real exam.";
 "exam.timeUp" = "Time is up. The exam was submitted as it was; open questions count as wrong.";
+"exam.topicsDone" = "%ld of %ld\U00A0topics practised";
 "exam.unmark" = "Remove mark";
 "kern.error.consentMissing" = "No photo is sent without your consent. Agree to the analysis to continue.";
 "kern.error.offline" = "No internet connection. Check Wi-Fi or mobile data and try again.";
@@ -126,6 +134,7 @@
 "me.noDateYet" = "No date yet";
 "me.owned" = "unlocked";
 "me.perDay" = "Questions a day";
+"me.perDay.tomorrow" = "Today’s stage has already begun and keeps its length; your choice applies from tomorrow.";
 "me.privacyPolicy" = "Privacy policy";
 "me.section.full" = "Full version";
 "me.section.help" = "Help and legal";
@@ -176,6 +185,7 @@
 "q.when.none" = "Don’t know yet";
 "q.when.sub" = "We use it to size your daily stage.";
 "q.when.title" = "When is your exam?";
+"questions.stand" = "Questions as of December\U00A02026";
 "quiz.check" = "Check";
 "quiz.correctNumber" = "Correct: %@ %@";
 "quiz.count" = "%ld of %ld";
@@ -202,6 +212,7 @@
 "quiz.wrong" = "Not quite.";
 "quiz.wrongPick" = "That’s not right.";
 "remind.blocked" = "Not active: notifications for Etavo are turned off in iPhone Settings.";
+"remind.paused" = "Paused because your exam date has passed. With a new date it continues at the time you chose.";
 "remind.push.body" = "A few questions and today’s stage is done.";
 "remind.push.title" = "Your stage is waiting";
 "remind.time" = "Time";
@@ -217,7 +228,7 @@
 "result.passed" = "Passed.";
 "result.practice" = "Practise %ld\U00A0mistakes";
 "result.practice.one" = "Practise %ld\U00A0mistake";
-"result.readiness" = "Readiness: %ld–%ld %% (before %ld–%ld %%)";
+"result.readiness" = "Readiness (estimate): %ld–%ld\U00A0%% (before %ld–%ld\U00A0%%)";
 "result.ruler.a11y" = "%ld\U00A0error points, limit %ld";
 "result.solution" = "Correct answer";
 "result.tight" = "%ld of at most %ld\U00A0error points. That was close.";
@@ -225,6 +236,7 @@
 "result.twoFives" = "Only %ld\U00A0error points, but two 5-point questions were wrong. That is enough to fail.";
 "result.unanswered" = "not answered";
 "road.captionPast" = "Your exam date has passed. Enter a new one or remove it.";
+"road.captionPastRough" = "Your approximate exam date has passed. Do you have the real one yet?";
 "road.captionToday" = "Your exam is today. Good luck!";
 "road.stage" = "Stage %ld";
 "road.stage.a11y" = "Stage %ld: %ld of %ld\U00A0questions answered";
@@ -264,6 +276,7 @@
 "signs.group.priority" = "Priority";
 "signs.group.regulatory" = "Regulatory";
 "signs.library" = "Choose photo";
+"signs.more" = "More signs in the photo";
 "signs.noneFound" = "No traffic sign found. Try closer and from directly in front. This photo doesn’t count.";
 "signs.notStored" = "Photo is not stored";
 "signs.number" = "Sign %@";
@@ -297,6 +310,7 @@
 "today.daysAbout" = "About %ld\U00A0days until your exam";
 "today.daysAbout.one" = "About %ld\U00A0day until your exam";
 "today.dueText" = "Still due: %ld. Today’s mistakes count too.";
+"today.enterDate" = "Enter the date";
 "today.estimateNote" = "Estimate from your answers, not a guarantee.";
 "today.examInstead" = "Take a practice exam";
 "today.free" = "Day off";
@@ -304,6 +318,8 @@
 "today.go" = "Start stage";
 "today.legDone" = "Stage done";
 "today.limitDone" = "Done for today";
+"today.mixNew" = "New: %ld";
+"today.mixReview" = "Review: %ld";
 "today.noDate" = "No exam date yet";
 "today.noEstimate" = "No estimate yet";
 "today.noEstimateText" = "Your first practice exam shows where you stand.";

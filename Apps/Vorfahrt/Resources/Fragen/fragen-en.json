@@ -22,7 +22,7 @@
     "why": "Between parked cars you see a child only at the last moment."
    }
   ],
-  "explanation": "Where a ball rolls, a child is often close by. Be ready to brake and slow down."
+  "explanation": "Where a ball rolls, a child is often close by. Be ready to brake and slow down (StVO § 3 para. 2a)."
  },
  {
   "id": "g02",
@@ -165,7 +165,7 @@
   "points": 3,
   "text": "Rule of thumb “half the speedometer”: what distance (in metres) at 100 km/h?",
   "answers": [],
-  "explanation": "Half the speed value in metres: 100 ÷ 2 = 50 m.",
+  "explanation": "Half the speed value in metres: 100 ÷ 2 = 50 m (duty to keep a distance: StVO § 4 para. 1).",
   "number": 50,
   "unit": "m"
  },
@@ -295,7 +295,7 @@
   "points": 3,
   "text": "What is the recommended speed on the motorway (km/h)?",
   "answers": [],
-  "explanation": "130 km/h is a recommendation, not a limit – above it you share more liability in accidents.",
+  "explanation": "130 km/h is a recommendation, not a limit – above it you share more liability in accidents (Autobahn-Richtgeschwindigkeits-Verordnung § 1).",
   "number": 130,
   "unit": "km/h"
  },
@@ -373,7 +373,7 @@
     "why": "That is the triangle with the bar, sign 301."
    }
   ],
-  "explanation": "“Give way”: wait if traffic comes; stop only if necessary.",
+  "explanation": "“Give way”: wait if traffic comes; stop only if necessary (sign 205, StVO Annex 2).",
   "sign": "205"
  },
  {
@@ -399,7 +399,7 @@
     "why": "That rule belongs to “Give way”, not to the stop sign."
    }
   ],
-  "explanation": "Stop: always stop (at the line, or where you can see) and then give way.",
+  "explanation": "Stop: always stop (at the line, or where you can see) and then give way (sign 206, StVO Annex 2).",
   "sign": "206"
  },
  {
@@ -425,7 +425,7 @@
     "why": "Priority does not change the speed limit."
    }
   ],
-  "explanation": "Priority road: priority until it ends or another sign; outside towns no parking on the carriageway.",
+  "explanation": "Priority road: priority until it ends or another sign; outside towns no parking on the carriageway (sign 306, StVO Annex 3).",
   "sign": "306"
  },
  {
@@ -451,7 +451,7 @@
     "why": "Oncoming traffic at narrow points is covered by sign 308."
    }
   ],
-  "explanation": "This triangle applies only to the next junction.",
+  "explanation": "This triangle applies only to the next junction (sign 301, StVO Annex 3).",
   "sign": "301"
  },
  {
@@ -580,7 +580,7 @@
     "why": "That would need the extra panel “when wet”."
    }
   ],
-  "explanation": "Maximum speed: applies until it is lifted or replaced by another sign. A junction alone does not end it.",
+  "explanation": "Maximum speed: applies until it is lifted or replaced by another sign. A junction alone does not end it (sign 274, StVO Annex 2).",
   "sign": "274"
  },
  {
@@ -606,7 +606,7 @@
     "why": "The sign applies to all vehicles."
    }
   ],
-  "explanation": "No entry, usually at the end of a one-way street.",
+  "explanation": "No entry, usually at the end of a one-way street (sign 267, StVO Annex 2).",
   "sign": "267"
  },
  {
@@ -632,7 +632,7 @@
     "why": "A ban on lorries only shows a lorry in the circle."
    }
   ],
-  "explanation": "No vehicles of any kind; pushing bicycles is allowed.",
+  "explanation": "No vehicles of any kind; pushing bicycles is allowed (sign 250, StVO Annex 2).",
   "sign": "250"
  },
  {
@@ -658,7 +658,7 @@
     "why": "The ban applies day and night."
    }
   ],
-  "explanation": "No stopping at all on the carriageway, not even briefly.",
+  "explanation": "No stopping at all on the carriageway, not even briefly (sign 283, StVO Annex 2).",
   "sign": "283"
  },
  {
@@ -684,7 +684,7 @@
     "why": "Loading is allowed if you do it without delay."
    }
   ],
-  "explanation": "No parking (“restricted stopping”): stops up to 3 minutes, getting in/out and loading are allowed.",
+  "explanation": "No parking (“restricted stopping”): stops up to 3 minutes, getting in/out and loading are allowed (sign 286, StVO Annex 2).",
   "sign": "286"
  },
  {
@@ -710,7 +710,7 @@
     "why": "The sign says nothing about how to park."
    }
   ],
-  "explanation": "One-way street: only in the arrow direction; cyclists may come towards you if an extra sign allows it.",
+  "explanation": "One-way street: only in the arrow direction; cyclists may come towards you if an extra sign allows it (sign 220, StVO Annex 2).",
   "sign": "220"
  },
  {
@@ -736,7 +736,7 @@
     "why": "You do not know yet what is coming, so be ready to brake."
    }
   ],
-  "explanation": "Danger point: a hazard without its own sign – slow down and be ready to brake.",
+  "explanation": "Danger point: a hazard without its own sign – slow down and be ready to brake (sign 101, StVO Annex 1).",
   "sign": "101"
  },
  {
@@ -812,7 +812,7 @@
     "why": "It matters when you sell the car and belongs safely at home."
    }
   ],
-  "explanation": "Carry part I and your licence; keep part II safe at home."
+  "explanation": "Carry part I and your licence; keep part II safe at home (carrying the licence: FeV § 4 para. 2)."
  },
  {
   "id": "b02",
@@ -837,7 +837,7 @@
     "why": "There it warns too late, and you stand in danger."
    }
   ],
-  "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. Wear a safety vest, get behind the barrier."
+  "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. Wear a safety vest, get behind the barrier (duty to secure the vehicle: StVO § 15)."
  },
  {
   "id": "b03",
@@ -898,7 +898,7 @@
     "why": "The colour says nothing about suitability."
    }
   ],
-  "explanation": "Since October 2024 only tyres with the mountain-snowflake symbol count in icy conditions."
+  "explanation": "Since October 2024 only tyres with the mountain-snowflake symbol count in icy conditions (StVO § 2 para. 3a, StVZO § 36 para. 4)."
  },
  {
   "id": "t03",
@@ -1972,7 +1972,7 @@
     "why": "A car running into yours would hit you inside."
    }
   ],
-  "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call."
+  "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call (StVO § 15)."
  },
  {
   "id": "b09",
@@ -2288,7 +2288,7 @@
     "why": "After the lorry the wind suddenly hits with full force."
    }
   ],
-  "explanation": "Gusts come suddenly, especially on bridges, forest gaps and when passing lorries."
+  "explanation": "Gusts come suddenly, especially on bridges, forest gaps and when passing lorries (adapt your speed: StVO § 3 para. 1)."
  },
  {
   "id": "g18",
@@ -4176,7 +4176,7 @@
   "points": 3,
   "text": "Rule of thumb “half the speedometer”: what distance (in metres) at 130 km/h?",
   "answers": [],
-  "explanation": "Half the speed value in metres: 130 ÷ 2 = 65 m.",
+  "explanation": "Half the speed value in metres: 130 ÷ 2 = 65 m (duty to keep a distance: StVO § 4 para. 1).",
   "number": 65,
   "unit": "m"
  },
@@ -4425,7 +4425,7 @@
     "why": "ABS keeps the car steerable but gives the road no more grip."
    }
   ],
-  "explanation": "On wet roads tyres grip less. Drive slower and keep more distance; ABS does not bring braking distance down to dry values."
+  "explanation": "On wet roads tyres grip less. Drive slower and keep more distance; ABS does not bring braking distance down to dry values (adapt your speed: StVO § 3 para. 1)."
  },
  {
   "id": "g29",
@@ -4811,7 +4811,7 @@
     "why": "You slip more easily and throw stones at others."
    }
   ],
-  "explanation": "Grip is worse on loose chippings, and flying stones damage windscreens and paint."
+  "explanation": "Grip is worse on loose chippings, and flying stones damage windscreens and paint (adapt your speed: StVO § 3 para. 1)."
  },
  {
   "id": "g35",
@@ -5092,7 +5092,7 @@
     "why": "Zebra crossings are rather rare there."
    }
   ],
-  "explanation": "In 30 zones the limit is 30 km/h; priority is usually not regulated by signs there, so priority to the right applies."
+  "explanation": "In 30 zones the limit is 30 km/h; priority is usually not regulated by signs there, so priority to the right applies (StVO § 45 para. 1c and § 8 para. 1)."
  },
  {
   "id": "v51",
@@ -5101,7 +5101,7 @@
   "points": 3,
   "text": "Car with trailer approved for 100 km/h (sticker): what is your maximum speed on the motorway (km/h)?",
   "answers": [],
-  "explanation": "With 100 km/h approval, cars with trailers may drive 100 km/h on motorways and expressways, otherwise 80 km/h.",
+  "explanation": "With 100 km/h approval, cars with trailers may drive 100 km/h on motorways and expressways, otherwise 80 km/h (Ninth exemption ordinance to the StVO).",
   "number": 100,
   "unit": "km/h"
  },
@@ -5205,7 +5205,7 @@
     "why": "The wet road counts, not the rain."
    }
   ],
-  "explanation": "“When wet” means: when the road surface is wet – also after the rain."
+  "explanation": "“When wet” means: when the road surface is wet – also after the rain (supplementary sign to sign 274, StVO Annex 2)."
  },
  {
   "id": "s26",
@@ -5391,7 +5391,7 @@
     "why": "The exam you passed stays valid."
    }
   ],
-  "explanation": "The card is only the document. The driving permission remains; but you must carry the document when driving."
+  "explanation": "The card is only the document. The driving permission remains; but you must carry the document when driving (FeV § 4 para. 2)."
  },
  {
   "id": "t24",
@@ -5591,7 +5591,7 @@
     "why": "You need good eyes at night above all."
    }
   ],
-  "explanation": "Good eyesight is a requirement for driving. Code 01 obliges you to wear visual aids."
+  "explanation": "Good eyesight is a requirement for driving. Code 01 obliges you to wear visual aids (FeV Annex 9)."
  },
  {
   "id": "e22",

@@ -29,6 +29,8 @@ struct LearningData: Codable, Equatable {
     var tallies: [String: HitTally]?
     /// Angefangene Übungsprüfung.
     var openExam: ExamDraft?
+    /// Beginn verworfener Übungsprüfungen mit mindestens einer Antwort: Sie zählen für „eine Prüfung am Tag gratis“.
+    var discardedExams: [Date]?
     /// Selbst gewählte Fragenzahl am Tag, nil = aus dem Termin gerechnet.
     var dailyGoal: Int?
     /// Tägliche Erinnerung: Minuten seit Mitternacht, nil = aus.
@@ -76,6 +78,8 @@ final class LearningStore {
     var practiceLimit: Int?
     /// Der Lernstand war beim Start nicht lesbar; eine Kopie der Datei liegt daneben.
     private(set) var wasDamaged = false
+    /// Das letzte Speichern ist gescheitert (zum Beispiel iPhone voll). Die App sagt es einmal.
+    private(set) var saveFailed = false
     private let url: URL?
     /// Datei ist da, aber gerade gesperrt (iPhone nach dem Einschalten noch nicht entsperrt): erst lesen, dann schreiben.
     @ObservationIgnored private var isLocked = false
@@ -125,7 +129,6 @@ final class LearningStore {
     /// Eine Übungsantwort (Etappe, Thema, gemerkte Fragen …). Zählt für die Tagesgrenze.
     /// `started` = Beginn der Runde: Eine Etappe, die über Mitternacht geht, zählt für den Tag, an dem sie begann.
     func record(_ q: Question, correct: Bool, leg: Bool = false, started: Date? = nil, now: Date = .now) {
-        let day = Calendar.current.startOfDay(for: now)
         let legTime = started ?? now
         if leg {
             let legDay = Calendar.current.startOfDay(for: legTime)
@@ -140,24 +143,40 @@ final class LearningStore {
             data.legDone = (data.legDone ?? 0) + 1
             if correct { data.legRight = data.legRight.map { $0 + 1 } }
         }
-        if data.practiceDay != day { data.practiceDay = day; data.practiceCount = 0 }
-        data.practiceCount = (data.practiceCount ?? 0) + 1
+        countPractice(started: legTime, now: now)
         apply(q, correct: correct, now: now)
         // Gleich hier und nicht erst auf der Schlussseite: Wer nach der letzten Antwort schließt, hat die Etappe trotzdem geschafft.
         if leg { finishLeg(now: legTime) }
         save()
     }
 
-    /// Lernkasten und Trefferquote fortschreiben.
+    /// Gratis-Grenze: Eine Runde verbraucht die Fragen des Tages, an dem sie begann, nicht die von morgen.
+    private func countPractice(started: Date, now: Date) {
+        let cal = Calendar.current, day = cal.startOfDay(for: started)
+        if data.practiceDay != day {
+            // Rest einer Runde von gestern, während heute schon gezählt wird: Der heutige Stand bleibt.
+            if let counted = data.practiceDay, day < counted, counted == cal.startOfDay(for: now) { return }
+            data.practiceDay = day
+            data.practiceCount = 0
+        }
+        data.practiceCount = (data.practiceCount ?? 0) + 1
+    }
+
+    /// Lernkasten und Trefferquote fortschreiben. In die Quote geht je Frage und Tag nur die erste Antwort ein:
+    /// Wer dieselbe Frage gleich noch einmal beantwortet, hat sie eben erst gelesen.
     private func apply(_ q: Question, correct: Bool, now: Date) {
-        let before = state(q.id)
-        var all = data.tallies ?? [:]
-        var t = all[String(before.stage.rawValue)] ?? HitTally()
-        t.total += 1
-        if correct { t.right += 1 }
-        all[String(before.stage.rawValue)] = t
-        data.tallies = all
-        data.cards[q.id] = Leitner.answer(before, correct: correct, now: now)
+        let before = state(q.id), day = Calendar.current.startOfDay(for: now)
+        if before.tallied != day {
+            var all = data.tallies ?? [:]
+            var t = all[String(before.stage.rawValue)] ?? HitTally()
+            t.total += 1
+            if correct { t.right += 1 }
+            all[String(before.stage.rawValue)] = t
+            data.tallies = all
+        }
+        var after = Leitner.answer(before, correct: correct, now: now)
+        after.tallied = day
+        data.cards[q.id] = after
     }
 
     func practiceCount(now: Date = .now) -> Int {
@@ -212,6 +231,20 @@ final class LearningStore {
 
     func isLegDone(now: Date = .now) -> Bool {
         data.doneDays.contains { Calendar.current.isDate($0, inSameDayAs: now) }
+    }
+
+    /// Heute wurde schon eine Frage der Etappe beantwortet; ihr Umfang steht damit fest.
+    func isLegStarted(now: Date = .now) -> Bool { data.legDay.map { Calendar.current.isDate($0, inSameDayAs: now) } ?? false }
+
+    /// Woraus die offenen Fragen der Etappe bestehen: Wiederholungen, neue Fragen und deren Themen, das häufigste zuerst.
+    func legMix(now: Date = .now) -> (review: Int, fresh: Int, topics: [Topic]) {
+        let fresh = todayQuestions(now: now).filter { state($0.id).stage == .new }
+        let groups = Dictionary(grouping: fresh, by: \.topic)
+        let topics = groups.keys.sorted { (a: Topic, b: Topic) -> Bool in
+            let x = groups[a]?.count ?? 0, y = groups[b]?.count ?? 0
+            return x == y ? a.rawValue < b.rawValue : x > y
+        }
+        return (todayQuestions(now: now).count - fresh.count, fresh.count, topics)
     }
 
     func todayPlan(now: Date = .now) -> DailyPlan.Leg { fullPlan(now: now).capped(to: practiceLeft(now: now)) }
@@ -282,6 +315,17 @@ final class LearningStore {
 
     func saveExam(_ draft: ExamDraft?) { data.openExam = draft; save() }
 
+    /// Verwerfen: kein Eintrag im Verlauf. Mit mindestens einer Antwort ist die Gratis-Prüfung des Tages trotzdem verbraucht,
+    /// sonst ließe sich die Grenze durch Neubeginnen umgehen.
+    func discardExam(_ draft: ExamDraft, now: Date = .now) {
+        data.openExam = nil
+        if draft.answeredCount > 0 {
+            let recent = (data.discardedExams ?? []).filter { now.timeIntervalSince($0) < 3 * 86_400 }
+            data.discardedExams = recent + [draft.start]
+        }
+        save()
+    }
+
     /// Abgeben: bewertet, in den Verlauf, jede beantwortete Frage in den Lernkasten.
     @discardableResult
     func submitExam(_ draft: ExamDraft, timeUp: Bool = false, now: Date = .now) -> ExamRecord {
@@ -317,7 +361,8 @@ final class LearningStore {
     }
 
     func examsToday(now: Date = .now) -> Int {
-        data.exams.filter { Calendar.current.isDate($0.started ?? $0.date, inSameDayAs: now) }.count
+        (data.exams.map { $0.started ?? $0.date } + (data.discardedExams ?? []))
+            .filter { Calendar.current.isDate($0, inSameDayAs: now) }.count
     }
 
     // MARK: Einstellungen
@@ -336,6 +381,7 @@ final class LearningStore {
     func deleteAll() {
         data = LearningData()
         wasDamaged = false
+        saveFailed = false
         if let url {
             try? FileManager.default.removeItem(at: url)
             try? FileManager.default.removeItem(at: Self.damagedURL(for: url))
@@ -410,6 +456,13 @@ final class LearningStore {
         for (k, v) in data.tallies ?? [:] { if let s = Int(k).flatMap(Stage.init(rawValue:)) { out[s] = v } }
         return out
     }
+
+    /// Fragen, die mindestens einmal beantwortet wurden.
+    var seenCount: Int { bank.count - newQuestions.count }
+    var practisedTopics: Int { Set(bank.filter { state($0.id).stage != .new }.map(\.topic)).count }
+    /// Ab so vielen gesehenen Fragen (der Hälfte) zeigt die App eine Schätzung; vorher wäre sie vor allem geraten.
+    var estimateNeeds: Int { (bank.count + 1) / 2 }
+    var hasEstimate: Bool { !data.exams.isEmpty && !bank.isEmpty && seenCount >= estimateNeeds }
 
     var readiness: Readiness.Estimate {
         let t = stageTallies
@@ -524,6 +577,11 @@ final class LearningStore {
     private func save() {
         guard let url, !isLocked else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if let raw = try? JSONEncoder().encode(data) { try? raw.write(to: url, options: .atomic) }
+        do {
+            try JSONEncoder().encode(data).write(to: url, options: .atomic)
+            if saveFailed { saveFailed = false }
+        } catch {
+            if !saveFailed { saveFailed = true }
+        }
     }
 }

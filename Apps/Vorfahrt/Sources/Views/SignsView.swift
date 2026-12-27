@@ -19,6 +19,9 @@ struct SignResult: Codable, Equatable {
     let confidence: Double
     let note: String
 
+    /// Alles außer dem Hauptschild; hängen mehrere Schilder am Mast, zeigt die Seite jedes.
+    var others: [Sign] { found == "none" ? [] : Array(signs.dropFirst()) }
+
     /// Nur ein wirklich erkanntes Schild verbraucht ein Gratis-Foto.
     var countsAsScan: Bool { found != "none" && !signs.isEmpty }
 }
@@ -179,6 +182,7 @@ struct SignsView: View {
                             message(error)
                         } else if let r = result, let s = r.signs.first, r.found != "none" {
                             recognized(s, note: r.note)
+                            others(r.others)
                         } else if result != nil {
                             message(T("signs.noneFound"))
                         }
@@ -253,6 +257,25 @@ struct SignsView: View {
             Text(T("signs.wrongHint")).font(AppFont.body).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             UnderlineButton(title: T("signs.another")) { reset(); startPhoto(.camera) }
+        }
+    }
+
+    /// Weitere Schilder auf demselben Foto, darunter gelistet.
+    @ViewBuilder private func others(_ list: [SignResult.Sign]) -> some View {
+        if !list.isEmpty {
+            Text(T("signs.more")).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 24).padding(.bottom, 4)
+            ForEach(Array(list.enumerated()), id: \.offset) { _, s in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(SignCatalog.hyphenated(s.name)).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink).accessibilityLabel(s.name)
+                    if !s.number.isEmpty { Text(T("signs.number", s.number)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted) }
+                    if level(s.certainty) == 1 { Text(T("signs.certainty.low")).font(AppFont.body).foregroundStyle(Palette.warn) }
+                    Text(s.meaning).font(AppFont.body).foregroundStyle(Palette.ink)
+                    Text(s.what_to_do).font(AppFont.body).foregroundStyle(Palette.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true).padding(.vertical, 12)
+                StopLine()
+            }
         }
     }
 

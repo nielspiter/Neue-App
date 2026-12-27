@@ -62,6 +62,13 @@ struct ProfileView: View {
             Button(T("me.auto")) { store.setDailyGoal(nil) }
             ForEach([10, 15, 25, 40], id: \.self) { n in Button("\(n)") { store.setDailyGoal(n) } }
             Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            let note = Self.goalNote(legStarted: store.isLegStarted(), limit: store.practiceLimit)
+            if !note.isEmpty { Text(note) }
+        }
+        .onChange(of: store.data.examDate) { _, _ in
+            // Neuer Termin: Eine ruhende Erinnerung läuft wieder, die Zeile soll das gleich zeigen.
+            Task { await StageReminder.refresh(store); reminder = await StageReminder.current(store) }
         }
         .confirmationDialog(T("me.contentLanguage"), isPresented: $showContent, titleVisibility: .visible) {
             ForEach(ContentLang.codes, id: \.self) { c in Button(AppLang.nativeName(c)) { content = c } }
@@ -113,6 +120,11 @@ struct ProfileView: View {
         return layout { content() }
     }
 
+    /// Was die Wahl der Fragenzahl heute nicht ändert: eine begonnene Etappe und die Gratis-Grenze.
+    static func goalNote(legStarted: Bool, limit: Int?) -> String {
+        [legStarted ? T("me.perDay.tomorrow") : nil, limit.map { T("plan.free", $0) }].compactMap { $0 }.joined(separator: " ")
+    }
+
     // MARK: Termin
 
     private var examBlock: some View {
@@ -140,7 +152,7 @@ struct ProfileView: View {
     private var dayLine: String {
         switch store.examDay() {
         case .none: return T("plan.noDate")
-        case .past: return T("road.captionPast")
+        case .past: return RoadText.days(store)
         case .today: return T("road.captionToday")
         case .ahead(let n):
             let done = store.data.doneDays.count
@@ -178,6 +190,9 @@ struct ProfileView: View {
                     UnderlineButton(title: T("common.openSettings")) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
                     }
+                } else if reminder == .paused {
+                    Text(T("remind.paused")).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 10)
                 } else if showTime {
                     DatePicker(T("remind.time"), selection: Binding { Self.time(minutes) } set: { setReminder(Self.minutes($0)) },
                                displayedComponents: .hourAndMinute)

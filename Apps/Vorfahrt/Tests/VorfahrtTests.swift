@@ -983,4 +983,248 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(QuestionSearch.find("   ", in: bank).isEmpty)
         XCTAssertTrue(QuestionSearch.find("xyzqwv", in: bank).isEmpty)
     }
+
+    // MARK: Nachprüfung 27.12.2026
+
+    private func inEveryLanguage(_ body: (String) throws -> Void) rethrows {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for lang in AppLang.codes {
+            UserDefaults.standard.set(lang, forKey: AppLang.key)
+            try body(lang)
+        }
+    }
+
+    /// N1: Kein Text der App nennt eine Chance zu bestehen, in keiner Sprache.
+    func testNoTextPromisesAChanceOfPassing() throws {
+        let banned = ["chance zu bestehen", "bestehens-chance", "chance of passing", "chance de réussir", "probabilidad de aprobar",
+                      "probabilità di superare", "probabilidade de passar", "slaagkans", "szansa na zdanie"]
+        for lang in AppLang.codes {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            for (key, value) in table { for b in banned { XCTAssertFalse(value.lowercased().contains(b), "\(lang) \(key)") } }
+        }
+    }
+
+    /// N1: Prozente erst ab der Hälfte gesehener Fragen, dann immer mit Vorbehalt daneben; vorher steht nur Belegtes da.
+    @MainActor func testEstimateNeedsEnoughQuestions() throws {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        XCTAssertNil(ExamHomeView.statement(store).facts)
+        XCTAssertEqual(store.estimateNeeds, 127)
+        // 105 Fragen in 14 Tagen ohne Fehler, dazu eine bestandene Prüfung: früher „94 bis 100 %“.
+        for q in store.bank.prefix(105) { store.record(q, correct: true, now: noon) }
+        var draft = ExamDraft(kind: .first, questions: Array(store.bank.prefix(30)), start: noon)
+        for q in draft.questions(from: store.bank) {
+            if q.isNumber { draft.setNumber(q.number, in: q.id) } else { for a in q.answers where a.correct { draft.toggle(try XCTUnwrap(a.origin), in: q.id) } }
+        }
+        XCTAssertTrue(store.submitExam(draft, now: noon).passed)
+        XCTAssertFalse(store.hasEstimate)
+        try inEveryLanguage { lang in
+            let early = ExamHomeView.statement(store)
+            XCTAssertFalse((early.main + (early.facts ?? "")).contains("%"), lang)
+            XCTAssertTrue(try XCTUnwrap(early.facts).contains("105"), lang)
+            XCTAssertTrue(early.main.contains("127"), lang)
+        }
+        for q in store.bank.dropFirst(105).prefix(22) { store.record(q, correct: false, now: noon) }
+        XCTAssertTrue(store.hasEstimate)
+        inEveryLanguage { lang in
+            let s = ExamHomeView.statement(store)
+            XCTAssertTrue(s.main.contains("%"), lang)
+            XCTAssertEqual(s.caveat, T("today.estimateNote"), lang)
+            XCTAssertTrue((s.facts ?? "").contains("127") && (s.facts ?? "").contains("22"), lang)
+        }
+    }
+
+    /// N2: Der Kern liest Dateidaten (Zwischenspeicher der Schild-Ergebnisse); beide Gründe müssen gemeldet sein.
+    func testPrivacyManifestNamesBothReasons() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(NSDictionary(contentsOf: url))
+        let types = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        XCTAssertEqual(Set(types.flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }), ["CA92.1", "C617.1"])
+    }
+
+    /// N3: Jede Frage eines Teils kommt gleich oft dran; Umfang und Aufteilung jeder Prüfung stimmen, kein Thema fehlt im Grundstoff.
+    func testExamDrawsEveryQuestionEquallyOften() {
+        let list = bank("de"), runs = 2000
+        for rules in [ExamRules(), ExamRules(.extended)] {
+            var rng = SeededRNG(seed: 11), hits: [String: Int] = [:]
+            for _ in 0..<runs {
+                let exam = rules.draw(from: list, using: &rng)
+                XCTAssertEqual(Set(exam.map(\.id)).count, rules.count)
+                XCTAssertEqual(exam.filter { $0.basis == .basic }.count, rules.basicCount)
+                XCTAssertEqual(exam.filter { $0.basis == .classB }.count, rules.classCount)
+                if rules.kind == .first { XCTAssertEqual(Set(exam.filter { $0.basis == .basic }.map(\.topic)), Set(list.filter { $0.basis == .basic }.map(\.topic))) }
+                for q in exam { hits[q.id, default: 0] += 1 }
+            }
+            for basis in [Basis.basic, .classB] {
+                let part = list.filter { $0.basis == basis }
+                let expected = Double(runs * (basis == .basic ? rules.basicCount : rules.classCount)) / Double(part.count)
+                for q in part {
+                    let n = Double(hits[q.id] ?? 0)
+                    XCTAssertGreaterThan(n, expected * 0.6, q.id)
+                    XCTAssertLessThan(n, expected * 1.4, q.id)
+                    XCTAssertLessThan(n, Double(runs) / 2, q.id)
+                }
+            }
+        }
+    }
+
+    /// K1: Jeder Fehler im Ergebnis nennt sein Thema, wie die Ladentexte es versprechen.
+    @MainActor func testMistakeNamesItsTopic() {
+        inEveryLanguage { lang in
+            for q in bank("de") {
+                XCTAssertEqual(MistakeRow.topic(q), T("topic.\(q.topic.rawValue)"), lang)
+                XCTAssertFalse(MistakeRow.topic(q).contains("topic."), lang)
+            }
+        }
+    }
+
+    /// K2: Nach dem Prüfungstag ruht die Erinnerung nur; die Uhrzeit bleibt, und ein neuer Termin weckt sie wieder.
+    @MainActor func testReminderPausesAndComesBack() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.setReminder(minutes: 18 * 60)
+        store.setExamDate(day(-1))
+        XCTAssertTrue(StageReminder.isPaused(store, now: noon))
+        XCTAssertTrue(StageReminder.dates(store, now: noon).isEmpty)
+        XCTAssertEqual(store.data.reminderMinutes, 18 * 60)
+        store.setExamDate(day(5))
+        XCTAssertFalse(StageReminder.isPaused(store, now: noon))
+        XCTAssertEqual(StageReminder.dates(store, now: noon).count, 5)
+        // Ein nur ungefährer Termin beendet nichts, die App fragt nach dem richtigen.
+        store.setExamDate(day(-1), rough: true)
+        XCTAssertFalse(StageReminder.dates(store, now: noon).isEmpty)
+        XCTAssertNotEqual(T("road.captionPastRough"), T("road.captionPast"))
+    }
+
+    /// K3: „Heute“ und „Prüfung“ öffnen dieselbe angefangene Prüfung; ist ihre Zeit vorbei, erscheint das Ergebnis.
+    @MainActor func testResumeExamFromToday() throws {
+        let store = LearningStore(bank: bank("de"), url: nil), nav = AppNav()
+        nav.session = nil
+        nav.resumeExam(store)
+        XCTAssertNil(nav.session)
+        let open = store.startExam(now: .now)
+        nav.resumeExam(store)
+        XCTAssertEqual(nav.session?.kind, .exam(open))
+        nav.session = nil
+        var late = store.startExam(now: Date.now.addingTimeInterval(-3600))
+        let q = try XCTUnwrap(late.questions(from: store.bank).first)
+        if q.isNumber { late.setNumber(1, in: q.id) } else { late.toggle(0, in: q.id) }
+        store.saveExam(late)
+        nav.resumeExam(store)
+        XCTAssertNil(nav.session)
+        XCTAssertEqual(nav.finished?.timeUp, true)
+    }
+
+    /// K4: Mehrere Schilder auf einem Foto gehen nicht verloren.
+    func testAllSignsOfAPhotoAreShown() {
+        func sign(_ n: String) -> SignResult.Sign { .init(number: n, name: n, category: "priority", meaning: "m", what_to_do: "w", certainty: "high") }
+        let r = SignResult(found: "sign", signs: [sign("205"), sign("274"), sign("283")], country_hint: "DE", confidence: 1, note: "")
+        XCTAssertEqual(r.others.map(\.number), ["274", "283"])
+        XCTAssertTrue(SignResult(found: "sign", signs: [sign("205")], country_hint: "DE", confidence: 1, note: "").others.isEmpty)
+    }
+
+    /// K5: Dieselbe Frage am selben Tag mehrmals richtig hebt die Trefferquote nicht; am nächsten Tag zählt sie wieder.
+    @MainActor func testHitRateCountsFirstAnswerPerDay() {
+        let store = LearningStore(bank: bank("de"), url: nil), q = store.bank[0]
+        store.record(q, correct: false, now: noon)
+        for _ in 0..<5 { store.record(q, correct: true, now: noon) }
+        XCTAssertEqual(store.stageTallies.values.reduce(0) { $0 + $1.total }, 1)
+        XCTAssertEqual(store.stageTallies.values.reduce(0) { $0 + $1.right }, 0)
+        XCTAssertEqual(store.state(q.id).right, 5)
+        store.record(q, correct: true, now: day(1))
+        XCTAssertEqual(store.stageTallies.values.reduce(0) { $0 + $1.total }, 2)
+    }
+
+    /// K6: Eine abends geöffnete Runde verbraucht nicht die Gratis-Fragen von morgen.
+    @MainActor func testEveningRoundKeepsTomorrowFree() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.setAccess(false, now: noon)
+        let evening = noon.addingTimeInterval(10 * 3600), morning = day(1).addingTimeInterval(-4 * 3600)
+        let round = store.todayQuestions(now: evening)
+        for q in round.prefix(8) { store.record(q, correct: true, leg: true, started: evening, now: morning) }
+        XCTAssertEqual(store.practiceLeft(now: morning), FreeLimits.legQuestions)
+        XCTAssertEqual(store.practiceCount(now: evening), 8)
+        // Heute schon geübt, dann noch eine Antwort aus der Runde von gestern: Der Stand von heute bleibt.
+        store.record(store.bank[200], correct: true, started: morning, now: morning)
+        store.record(store.bank[201], correct: true, started: evening, now: morning)
+        XCTAssertEqual(store.practiceCount(now: morning), 1)
+    }
+
+    /// K7: Unter der Wahl steht, was sie heute nicht ändert.
+    @MainActor func testGoalNote() {
+        XCTAssertEqual(ProfileView.goalNote(legStarted: false, limit: nil), "")
+        XCTAssertEqual(ProfileView.goalNote(legStarted: true, limit: nil), T("me.perDay.tomorrow"))
+        XCTAssertTrue(ProfileView.goalNote(legStarted: true, limit: 15).contains("15"))
+        let store = LearningStore(bank: bank("de"), url: nil)
+        XCTAssertFalse(store.isLegStarted(now: noon))
+        store.record(store.todayQuestions(now: noon)[0], correct: true, leg: true, now: noon)
+        XCTAssertTrue(store.isLegStarted(now: noon))
+        XCTAssertFalse(store.isLegStarted(now: day(1)))
+    }
+
+    /// K8: Verwerfen gibt die Gratis-Prüfung nicht zurück, außer es war noch nichts beantwortet.
+    @MainActor func testDiscardedExamIsUsedUp() throws {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.discardExam(store.startExam(now: noon), now: noon)
+        XCTAssertEqual(store.examsToday(now: noon), 0)
+        var draft = store.startExam(now: noon)
+        let q = try XCTUnwrap(draft.questions(from: store.bank).first)
+        if q.isNumber { draft.setNumber(1, in: q.id) } else { draft.toggle(0, in: q.id) }
+        store.discardExam(draft, now: noon)
+        XCTAssertNil(store.data.openExam)
+        XCTAssertTrue(store.data.exams.isEmpty)
+        XCTAssertEqual(store.examsToday(now: noon), 1)
+        XCTAssertEqual(store.examsToday(now: day(1)), 0)
+    }
+
+    /// K9: Fragen zu Verkehrszeichen nennen ihre Fundstelle, und die Sammlung zeigt ihren Stand.
+    func testSourcesAndDate() {
+        let ids = ["p02", "p03", "p04", "p05", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s25", "b01", "b02", "b33", "v50", "v51"]
+        for lang in ["de", "en"] {
+            let list = bank(lang)
+            for id in ids {
+                let text = list.first { $0.id == id }?.explanation ?? ""
+                XCTAssertTrue(text.contains("StVO") || text.contains("FeV"), "\(lang) \(id)")
+            }
+        }
+        inEveryLanguage { XCTAssertTrue(T("questions.stand").contains("2026"), $0) }
+    }
+
+    /// K10: Scheitert das Speichern, merkt es die App; klappt es wieder, ist der Hinweis erledigt.
+    @MainActor func testFailedSaveIsNoticed() throws {
+        let block = tempURL()
+        try Data("x".utf8).write(to: block)
+        defer { try? FileManager.default.removeItem(at: block) }
+        // Der „Ordner“ ist eine Datei: Schreiben muss scheitern.
+        let store = LearningStore(bank: bank("de"), url: block.appendingPathComponent("stand.json"))
+        XCTAssertFalse(store.saveFailed)
+        store.setReminder(minutes: 600)
+        XCTAssertTrue(store.saveFailed)
+        try FileManager.default.removeItem(at: block)
+        store.setReminder(minutes: 660)
+        XCTAssertFalse(store.saveFailed)
+    }
+
+    /// K11: Der Hinweis auf neue Regeln steht offen da, sobald der Termin am oder nach dem 1. Juli 2027 liegt.
+    func testNewRulesHintDependsOnDate() throws {
+        let cal = Calendar.current
+        let june = try XCTUnwrap(cal.date(from: DateComponents(year: 2027, month: 6, day: 30, hour: 23)))
+        XCTAssertFalse(ExamRules.mayChange(by: nil))
+        XCTAssertFalse(ExamRules.mayChange(by: june))
+        XCTAssertTrue(ExamRules.mayChange(by: day(1, from: june)))
+    }
+
+    /// Vorschau auf „Heute“: Wiederholungen und neue Fragen ergeben zusammen die offene Etappe.
+    @MainActor func testLegMixMatchesLeg() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.seedDemo(answered: 0, now: noon)
+        let mix = store.legMix(now: noon)
+        XCTAssertEqual(mix.review, 9)
+        XCTAssertEqual(mix.fresh, 6)
+        XCTAssertFalse(mix.topics.isEmpty)
+        let line = TodayView.mixLine(mix)
+        XCTAssertTrue(line.contains(T("today.mixReview", 9)) && line.contains(T("today.mixNew", 6)))
+        XCTAssertTrue(line.contains(T(mix.topics[0].titleKey)))
+        XCTAssertEqual(TodayView.mixLine((review: 0, fresh: 0, topics: [])), "")
+    }
 }

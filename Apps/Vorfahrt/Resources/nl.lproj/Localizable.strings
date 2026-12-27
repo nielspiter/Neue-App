@@ -27,6 +27,7 @@
 "content.switchDE" = "Vragen in het Duits";
 "content.switchEN" = "Vragen in het Engels";
 "data.damaged" = "De opgeslagen voortgang was niet leesbaar. Een kopie van het bestand blijft op de iPhone, Etavo begint opnieuw.";
+"data.saveFailed" = "Je voortgang kan nu niet worden opgeslagen, misschien is je iPhone vol. Maak ruimte vrij, anders gaan nieuwe antwoorden verloren als je Etavo sluit.";
 "done.allRight" = "Alles goed. De vragen schuiven op je route vooruit.";
 "done.back" = "Deze %ld\U00A0komen snel terug";
 "done.back.one" = "Deze vraag komt snel terug";
@@ -39,10 +40,10 @@
 "exam.back" = "Terug";
 "exam.basis" = "Berekend uit %ld\U00A0eigen antwoorden.";
 "exam.basis.one" = "Berekend uit %ld\U00A0eigen antwoord.";
-"exam.chance" = "Slaagkans ongeveer %ld tot %ld\U00A0%%";
 "exam.failedShort" = "gezakt";
 "exam.fiveNote" = "Staat de auto vóór de streep terwijl de punten genoeg waren, dan waren twee vragen van 5\U00A0punten fout.";
 "exam.fiveRule" = "Twee foute vragen van 5\U00A0punten betekenen altijd: gezakt (Duitse FeV, bijlage 7).";
+"exam.freeLeft" = "Vandaag nog %ld\U00A0gratis proefexamen";
 "exam.freeUsed" = "Het gratis examen van vandaag is op. Morgen is er een nieuw.";
 "exam.history" = "Eerdere examens";
 "exam.how" = "Zo rekenen we";
@@ -50,10 +51,13 @@
 "exam.kind.extension" = "Uitbreiding";
 "exam.kind.first" = "Eerste rijbewijs";
 "exam.lanes" = "Foutpunten";
+"exam.lastWrong" = "%ld\U00A0de laatste keer fout";
 "exam.level.early" = "Het is nog te vroeg";
 "exam.level.good" = "Het ziet er goed uit";
 "exam.level.unsure" = "Nog niet zeker genoeg";
 "exam.mark" = "Markeren om na te kijken";
+"exam.method" = "Zo ontstaan de procenten: met jouw score spelen we veel proefexamens met onze eigen vragen door en tellen we hoeveel er voldoende zijn. Over het echte examen zegt dat niets zekers.";
+"exam.needMore" = "Een schatting is er vanaf %ld\U00A0geziene vragen.";
 "exam.overview" = "Overzicht";
 "exam.overview.sub" = "%ld\U00A0beantwoord · %ld\U00A0open · %ld\U00A0gemarkeerd";
 "exam.own" = "%ld\U00A0eigen oefenvragen, geen officiële";
@@ -63,11 +67,14 @@
 "exam.practice" = "%@ oefenen";
 "exam.question" = "Vraag %ld van %ld";
 "exam.quit.discard" = "Examen weggooien";
+"exam.quit.free" = "Daarmee is het gratis proefexamen van vandaag gebruikt.";
 "exam.quit.later" = "Later verdergaan";
-"exam.quit.msg" = "Later verdergaan: de tijd loopt door. Weggooien: dit examen telt niet en komt niet in de geschiedenis.";
+"exam.quit.msg" = "Later verdergaan: de tijd loopt door. Weggooien: dit examen komt niet in de geschiedenis.";
 "exam.quit.title" = "Examen verlaten?";
+"exam.readiness" = "Examenrijpheid (schatting): %ld tot %ld\U00A0%%";
 "exam.resume" = "Begonnen examen voortzetten";
 "exam.rules" = "%ld\U00A0vragen, hoogstens %ld\U00A0foutpunten (Duitse FeV, bijlage 7).";
+"exam.seen" = "%ld van %ld\U00A0vragen gezien";
 "exam.shakiest" = "Minst zeker: %@.";
 "exam.stand" = "Stand: december 2026. Vanaf juli 2027 komen er waarschijnlijk nieuwe beoordelingsregels. Vraag je rijschool wat voor jouw datum geldt.";
 "exam.start" = "Proefexamen starten";
@@ -78,6 +85,7 @@
 "exam.submit.open.one" = "%ld\U00A0vraag is nog open en telt als fout. Daarna kun je niets meer wijzigen.";
 "exam.timeNote" = "De %ld\U00A0minuten zijn onze eigen oefentijd, geen officiële regel. Je rijschool vertelt hoeveel tijd je op het echte examen hebt.";
 "exam.timeUp" = "De tijd is om. Het examen is zo ingeleverd; open vragen tellen als fout.";
+"exam.topicsDone" = "%ld van %ld\U00A0thema’s geoefend";
 "exam.unmark" = "Markering weghalen";
 "kern.error.consentMissing" = "Zonder jouw toestemming wordt er geen foto verstuurd. Stem in met de analyse om verder te gaan.";
 "kern.error.offline" = "Geen internetverbinding. Controleer wifi of mobiele data en probeer het opnieuw.";
@@ -126,6 +134,7 @@
 "me.noDateYet" = "Nog geen datum";
 "me.owned" = "ontgrendeld";
 "me.perDay" = "Vragen per dag";
+"me.perDay.tomorrow" = "De etappe van vandaag is al begonnen en blijft even lang; je keuze geldt vanaf morgen.";
 "me.privacyPolicy" = "Privacyverklaring";
 "me.section.full" = "Volledige versie";
 "me.section.help" = "Hulp en juridisch";
@@ -176,6 +185,7 @@
 "q.when.none" = "Weet ik nog niet";
 "q.when.sub" = "Daarmee berekenen we je dagetappe.";
 "q.when.title" = "Wanneer is je examen?";
+"questions.stand" = "Stand van de vragen: december\U00A02026";
 "quiz.check" = "Controleren";
 "quiz.correctNumber" = "Juist is: %@ %@";
 "quiz.count" = "%ld van %ld";
@@ -202,6 +212,7 @@
 "quiz.wrong" = "Niet helemaal.";
 "quiz.wrongPick" = "Dat klopt niet.";
 "remind.blocked" = "Niet actief: meldingen voor Etavo staan uit in Instellingen.";
+"remind.paused" = "Gepauzeerd omdat je examendatum voorbij is. Met een nieuwe datum gaat het door op de gekozen tijd.";
 "remind.push.body" = "Een paar vragen en de etappe van vandaag is klaar.";
 "remind.push.title" = "Je etappe wacht";
 "remind.time" = "Tijd";
@@ -217,7 +228,7 @@
 "result.passed" = "Geslaagd.";
 "result.practice" = "%ld\U00A0fouten oefenen";
 "result.practice.one" = "%ld\U00A0fout oefenen";
-"result.readiness" = "Examenrijpheid: %ld–%ld %% (eerder %ld–%ld %%)";
+"result.readiness" = "Examenrijpheid (schatting): %ld–%ld\U00A0%% (eerder %ld–%ld\U00A0%%)";
 "result.ruler.a11y" = "%ld\U00A0foutpunten, grens %ld";
 "result.solution" = "Juist is";
 "result.tight" = "%ld van maximaal %ld\U00A0foutpunten. Dat was krap.";
@@ -225,6 +236,7 @@
 "result.twoFives" = "Maar %ld\U00A0foutpunten, maar twee vragen van 5\U00A0punten waren fout. Dat is genoeg om te zakken.";
 "result.unanswered" = "niet beantwoord";
 "road.captionPast" = "Je examendatum is voorbij. Vul een nieuwe in of verwijder hem.";
+"road.captionPastRough" = "Je geschatte examendatum is voorbij. Weet je de echte al?";
 "road.captionToday" = "Vandaag is je examen. Succes!";
 "road.stage" = "Etappe %ld";
 "road.stage.a11y" = "Etappe %ld: %ld van %ld\U00A0vragen beantwoord";
@@ -264,6 +276,7 @@
 "signs.group.priority" = "Voorrang";
 "signs.group.regulatory" = "Gebod";
 "signs.library" = "Foto kiezen";
+"signs.more" = "Meer borden op de foto";
 "signs.noneFound" = "Geen verkeersbord herkend. Probeer dichterbij en recht van voren. Deze foto telt niet.";
 "signs.notStored" = "Foto wordt niet bewaard";
 "signs.number" = "Bord %@";
@@ -297,6 +310,7 @@
 "today.daysAbout" = "Nog ongeveer %ld\U00A0dagen tot je examen";
 "today.daysAbout.one" = "Nog ongeveer %ld\U00A0dag tot je examen";
 "today.dueText" = "Nog te herhalen: %ld, ook de fouten van vandaag.";
+"today.enterDate" = "Datum invullen";
 "today.estimateNote" = "Schatting op basis van je antwoorden, geen garantie.";
 "today.examInstead" = "Proefexamen doen";
 "today.free" = "Vandaag vrij";
@@ -304,6 +318,8 @@
 "today.go" = "Etappe rijden";
 "today.legDone" = "Etappe klaar";
 "today.limitDone" = "Klaar voor vandaag";
+"today.mixNew" = "Nieuw: %ld";
+"today.mixReview" = "Herhalen: %ld";
 "today.noDate" = "Nog geen examendatum";
 "today.noEstimate" = "Nog geen schatting";
 "today.noEstimateText" = "Het eerste proefexamen laat zien waar je staat.";

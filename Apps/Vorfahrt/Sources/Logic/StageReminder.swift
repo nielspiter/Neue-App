@@ -12,7 +12,8 @@ enum StageReminder {
     nonisolated static let daysAhead = 30
     nonisolated static let ids = [id] + (0..<daysAhead).map { "\(id).\($0)" }
 
-    enum Status: Equatable { case off, active, blocked }
+    /// `paused` = gewünscht, aber der eingetragene Prüfungstag ist vorbei; mit einem neuen Termin geht es von selbst weiter.
+    enum Status: Equatable { case off, active, blocked, paused }
 
     nonisolated static func status(wanted: Int?, authorized: Bool, scheduled: Bool) -> Status {
         guard wanted != nil else { return .off }
@@ -31,12 +32,19 @@ enum StageReminder {
         }
     }
 
-    private static func dates(_ store: LearningStore, now: Date = .now) -> [Date] {
-        guard let minutes = store.data.reminderMinutes else { return [] }
+    /// Nach dem eingetragenen Prüfungstag ruht die Erinnerung, die gewünschte Uhrzeit bleibt gespeichert. Ein nur ungefährer Termin
+    /// aus dem Fragebogen beendet nichts: Wer danach noch übt, hat die Prüfung vermutlich noch vor sich.
+    static func isPaused(_ store: LearningStore, now: Date = .now) -> Bool {
+        store.data.reminderMinutes != nil && store.examDay(now: now) == .past && store.data.examDateIsRough != true
+    }
+
+    static func dates(_ store: LearningStore, now: Date = .now) -> [Date] {
+        guard let minutes = store.data.reminderMinutes, !isPaused(store, now: now) else { return [] }
         return dates(minutes: minutes, examDate: store.data.examDate, doneToday: store.isLegDone(now: now), now: now)
     }
 
     static func current(_ store: LearningStore) async -> Status {
+        if isPaused(store) { return .paused }
         let authorized = await Reminders.isAuthorized()
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
         // Kurz vor der Prüfung gibt es nichts mehr vorzumerken; das ist kein Fehler.

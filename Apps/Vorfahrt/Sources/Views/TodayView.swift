@@ -10,6 +10,7 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var daySign: SignInfo?
     @State private var detail: SignInfo?
+    @State private var editDate = false
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
@@ -22,8 +23,13 @@ struct TodayView: View {
                 header.padding(.horizontal, 24)
                 StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 4 : 2)
                 VStack(alignment: .leading, spacing: 0) {
+                    if let open = store.data.openExam { openExam(open).padding(.bottom, 14) }
                     if blocked || remaining == 0 { ending(blocked: blocked).padding(.bottom, 18) }
                     button(remaining: remaining, done: progress.done, blocked: blocked)
+                    if !blocked, remaining > 0 {
+                        Text(Self.mixLine(store.legMix())).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                    }
                     // Erst kurz vor der Grenze: Vorher stört die Zahl nur neben „7 von 15“.
                     if !blocked, let left = store.practiceLeft(), left <= 3 {
                         Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
@@ -37,6 +43,7 @@ struct TodayView: View {
         }
         .shotScroll()
         .task(id: content) { daySign = SignCatalog.ofTheDay(language: ContentLang.resolve(choice: content, app: AppLang.current)) }
+        .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }
         .sheet(item: $detail) { s in
             SignDetail(info: s, count: store.questions(sign: s.number).count) {
                 detail = nil
@@ -52,8 +59,41 @@ struct TodayView: View {
             ScreenTitle(text: T("road.stage", store.road().stage))
             Text(RoadText.days(store)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if store.examDay() == .past { UnderlineButton(title: T("today.enterDate")) { editDate = true } }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Angefangene Übungsprüfung: Ihre Zeit läuft weiter, darum steht sie schon hier.
+    private func openExam(_ open: ExamDraft) -> some View {
+        Button { nav.resumeExam(store) } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("exam.resume")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                    TimelineView(.periodic(from: .now, by: 15)) { t in
+                        Text(T("quiz.minutesLeft", (open.secondsLeft(now: t.date) + 59) / 60))
+                            .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    }
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Chevron()
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.vertical, 10).frame(minHeight: 52).contentShape(Rectangle())
+        }
+        .buttonStyle(QuietPress())
+    }
+
+    /// „Wiederholen: 6 · Neu: 9 (Vorfahrt, Technik …)“: was in der Etappe noch wartet.
+    static func mixLine(_ mix: (review: Int, fresh: Int, topics: [Topic])) -> String {
+        var parts: [String] = []
+        if mix.review > 0 { parts.append(T("today.mixReview", mix.review)) }
+        if mix.fresh > 0 {
+            let names = mix.topics.prefix(2).map { T($0.titleKey) }.joined(separator: ", ")
+            parts.append(T("today.mixNew", mix.fresh) + " (" + names + (mix.topics.count > 2 ? " …" : "") + ")")
+        }
+        return parts.joined(separator: " · ")
     }
 
     /// Aussage statt der Zahl in der Straße; nil = es ist noch etwas zu tun.

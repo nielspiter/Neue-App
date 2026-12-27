@@ -34,7 +34,7 @@ struct TopicsView: View {
                             query = ""
                         }
                     }
-                Text(T("topics.own", store.bank.count)).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                Text(T("topics.own", store.bank.count) + "\n" + T("questions.stand")).font(AppFont.text(15)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if searching { searchField.padding(.top, 16).onAppear { typing = true } }
                 if isSearching { searchResults.padding(.top, 14) } else { overview }

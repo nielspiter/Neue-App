@@ -27,6 +27,7 @@
 "content.switchDE" = "Questions en allemand";
 "content.switchEN" = "Questions en anglais";
 "data.damaged" = "La progression enregistrée était illisible. Une copie du fichier reste sur l’iPhone, Etavo repart à zéro.";
+"data.saveFailed" = "Votre progression ne peut pas être enregistrée pour le moment, l’iPhone est peut-être plein. Libérez de l’espace, sinon les nouvelles réponses seront perdues à la fermeture d’Etavo.";
 "done.allRight" = "Tout juste. Les questions avancent sur votre parcours.";
 "done.back" = "Ces %ld\U00A0questions reviendront bientôt";
 "done.back.one" = "Cette question reviendra bientôt";
@@ -39,10 +40,10 @@
 "exam.back" = "Retour";
 "exam.basis" = "Calculé à partir de %ld de vos réponses.";
 "exam.basis.one" = "Calculé à partir de %ld de vos réponses.";
-"exam.chance" = "Chance de réussir\U00A0: environ %ld à %ld\U00A0%%";
 "exam.failedShort" = "échoué";
 "exam.fiveNote" = "Si la voiture s’arrête avant la ligne malgré un total suffisant, c’est que deux questions à 5\U00A0points étaient fausses.";
 "exam.fiveRule" = "Deux questions à 5\U00A0points fausses signifient toujours\U00A0: échec (FeV allemande, annexe 7).";
+"exam.freeLeft" = "Encore %ld\U00A0examen blanc gratuit aujourd’hui";
 "exam.freeUsed" = "L’examen gratuit d’aujourd’hui est utilisé. Il y en aura un nouveau demain.";
 "exam.history" = "Examens passés";
 "exam.how" = "Notre calcul";
@@ -50,10 +51,13 @@
 "exam.kind.extension" = "Extension";
 "exam.kind.first" = "Premier permis";
 "exam.lanes" = "Points de faute";
+"exam.lastWrong" = "%ld\U00A0ratées la dernière fois";
 "exam.level.early" = "Il est encore trop tôt";
 "exam.level.good" = "C’est bien parti";
 "exam.level.unsure" = "Pas encore assez sûr";
 "exam.mark" = "Marquer à revoir";
+"exam.method" = "D’où viennent les pourcentages\U00A0: avec vos taux de réussite, nous simulons de nombreux examens blancs avec nos propres questions et comptons ceux qui suffisent. Cela ne dit rien de sûr sur le vrai examen.";
+"exam.needMore" = "Une estimation est donnée à partir de %ld\U00A0questions vues.";
 "exam.overview" = "Vue d’ensemble";
 "exam.overview.sub" = "%ld\U00A0répondues · %ld\U00A0ouvertes · %ld\U00A0marquées";
 "exam.own" = "%ld\U00A0questions maison, pas les officielles";
@@ -63,11 +67,14 @@
 "exam.practice" = "Réviser\U00A0: %@";
 "exam.question" = "Question %ld sur %ld";
 "exam.quit.discard" = "Abandonner l’examen";
+"exam.quit.free" = "L’examen blanc gratuit du jour est alors utilisé.";
 "exam.quit.later" = "Reprendre plus tard";
-"exam.quit.msg" = "Reprendre plus tard\U00A0: le temps continue. Abandonner\U00A0: cet examen ne compte pas et n’apparaît pas dans l’historique.";
+"exam.quit.msg" = "Reprendre plus tard\U00A0: le temps continue. Abandonner\U00A0: cet examen n’apparaît pas dans l’historique.";
 "exam.quit.title" = "Quitter l’examen\U00A0?";
+"exam.readiness" = "Préparation (estimation)\U00A0: %ld à %ld\U00A0%%";
 "exam.resume" = "Reprendre l’examen commencé";
 "exam.rules" = "%ld\U00A0questions, %ld\U00A0points de faute au plus (FeV allemande, annexe 7).";
+"exam.seen" = "%ld questions vues sur %ld";
 "exam.shakiest" = "Le moins sûr\U00A0: %@.";
 "exam.stand" = "État\U00A0: décembre 2026. De nouvelles règles de notation sont prévues à partir de juillet 2027. Demandez à votre auto-école ce qui vaut pour votre date.";
 "exam.start" = "Commencer l’examen blanc";
@@ -78,6 +85,7 @@
 "exam.submit.open.one" = "%ld\U00A0question est encore ouverte et compte comme fausse. Vous ne pourrez plus rien modifier.";
 "exam.timeNote" = "Les %ld\U00A0minutes sont notre temps d’entraînement, pas une règle officielle. Votre auto-école vous dira de combien de temps vous disposez à l’examen.";
 "exam.timeUp" = "Le temps est écoulé. L’examen a été rendu tel quel\U00A0; les questions ouvertes comptent comme fausses.";
+"exam.topicsDone" = "%ld thèmes travaillés sur %ld";
 "exam.unmark" = "Retirer la marque";
 "kern.error.consentMissing" = "Aucune photo n'est envoyée sans votre consentement. Acceptez l'analyse pour continuer.";
 "kern.error.offline" = "Pas de connexion Internet. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.";
@@ -126,6 +134,7 @@
 "me.noDateYet" = "Pas encore de date";
 "me.owned" = "débloqué";
 "me.perDay" = "Questions par jour";
+"me.perDay.tomorrow" = "L’étape du jour a déjà commencé et garde sa longueur\U00A0; votre choix vaut à partir de demain.";
 "me.privacyPolicy" = "Politique de confidentialité";
 "me.section.full" = "Version complète";
 "me.section.help" = "Aide et mentions légales";
@@ -176,6 +185,7 @@
 "q.when.none" = "Je ne sais pas encore";
 "q.when.sub" = "Nous calculons ainsi votre étape du jour.";
 "q.when.title" = "Quand est votre examen\U00A0?";
+"questions.stand" = "Questions à jour en décembre\U00A02026";
 "quiz.check" = "Vérifier";
 "quiz.correctNumber" = "Bonne réponse\U00A0: %@ %@";
 "quiz.count" = "%ld sur %ld";
@@ -202,6 +212,7 @@
 "quiz.wrong" = "Pas tout à fait.";
 "quiz.wrongPick" = "Ce n’est pas juste.";
 "remind.blocked" = "Inactif\U00A0: les notifications d’Etavo sont désactivées dans les Réglages.";
+"remind.paused" = "En pause, car votre date d’examen est passée. Avec une nouvelle date, le rappel reprend à l’heure choisie.";
 "remind.push.body" = "Quelques questions et l’étape du jour est bouclée.";
 "remind.push.title" = "Votre étape vous attend";
 "remind.time" = "Heure";
@@ -217,7 +228,7 @@
 "result.passed" = "Réussi.";
 "result.practice" = "S’entraîner sur %ld\U00A0erreurs";
 "result.practice.one" = "S’entraîner sur %ld\U00A0erreur";
-"result.readiness" = "Préparation\U00A0: %ld–%ld %% (avant %ld–%ld %%)";
+"result.readiness" = "Préparation (estimation)\U00A0: %ld–%ld\U00A0%% (avant %ld–%ld\U00A0%%)";
 "result.ruler.a11y" = "%ld\U00A0points de faute, limite %ld";
 "result.solution" = "La bonne réponse";
 "result.tight" = "%ld\U00A0points de faute sur %ld\U00A0au plus. C’était juste.";
@@ -225,6 +236,7 @@
 "result.twoFives" = "Seulement %ld\U00A0points de faute, mais deux questions à 5\U00A0points étaient fausses. Cela suffit pour échouer.";
 "result.unanswered" = "sans réponse";
 "road.captionPast" = "Votre date d’examen est passée. Indiquez-en une nouvelle ou supprimez-la.";
+"road.captionPastRough" = "Votre date d’examen approximative est passée. Connaissez-vous la vraie\U00A0?";
 "road.captionToday" = "Votre examen est aujourd’hui. Bonne chance\U00A0!";
 "road.stage" = "Étape %ld";
 "road.stage.a11y" = "Étape %ld\U00A0: %ld\U00A0questions sur %ld\U00A0traitées";
@@ -264,6 +276,7 @@
 "signs.group.priority" = "Priorité";
 "signs.group.regulatory" = "Obligation";
 "signs.library" = "Choisir une photo";
+"signs.more" = "Autres panneaux sur la photo";
 "signs.noneFound" = "Aucun panneau reconnu. Essayez plus près et bien de face. Cette photo ne compte pas.";
 "signs.notStored" = "La photo n’est pas enregistrée";
 "signs.number" = "Panneau %@";
@@ -297,6 +310,7 @@
 "today.daysAbout" = "Encore environ %ld\U00A0jours avant l’examen";
 "today.daysAbout.one" = "Encore environ %ld\U00A0jour avant l’examen";
 "today.dueText" = "Encore à réviser\U00A0: %ld, erreurs du jour comprises.";
+"today.enterDate" = "Indiquer la date";
 "today.estimateNote" = "Estimation d’après vos réponses, sans garantie.";
 "today.examInstead" = "Faire un examen blanc";
 "today.free" = "Journée libre";
@@ -304,6 +318,8 @@
 "today.go" = "Lancer l’étape";
 "today.legDone" = "Étape terminée";
 "today.limitDone" = "Terminé pour aujourd’hui";
+"today.mixNew" = "Nouvelles\U00A0: %ld";
+"today.mixReview" = "À revoir\U00A0: %ld";
 "today.noDate" = "Pas encore de date d’examen";
 "today.noEstimate" = "Pas encore d’estimation";
 "today.noEstimateText" = "Le premier examen blanc vous montre où vous en êtes.";

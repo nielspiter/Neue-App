@@ -613,7 +613,7 @@ enum RoadText {
     static func days(_ store: LearningStore) -> String {
         switch store.examDay() {
         case .none: return T("today.noDate")
-        case .past: return T("road.captionPast")
+        case .past: return T(store.data.examDateIsRough == true ? "road.captionPastRough" : "road.captionPast")
         case .today: return T("road.captionToday")
         case .ahead(let n):
             return T(store.data.examDateIsRough == true ? "today.daysAbout" : "today.days", n)

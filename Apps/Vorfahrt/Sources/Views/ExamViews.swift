@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: das Urteil mit seinem Grund (Bestehens-Chance und unsicherstes Thema), die letzten drei Übungsprüfungen als Fahrspuren vor und
+/// Prüfung: was belegt ist (gesehene Fragen, geübte Themen, Fehler), ab der Hälfte der Fragen dazu die Schätzung mit ihrem Vorbehalt, die letzten drei Übungsprüfungen als Fahrspuren vor und
 /// hinter der Ziellinie und der Knopf, den das Urteil empfiehlt. Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
@@ -66,11 +66,18 @@ struct ExamHomeView: View {
                 }
             }
             button
-            Text(freeUsedUp ? T("exam.freeUsed") : T("exam.own", store.examRules.count))
+            Text(note)
                 .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 24)
+    }
+
+    private var note: String {
+        if freeUsedUp { return T("exam.freeUsed") }
+        let own = T("exam.own", store.examRules.count)
+        guard !core.purchases.hasAccess, store.data.openExam == nil else { return own }
+        return own + ". " + T("exam.freeLeft", FreeLimits.examsPerDay - store.examsToday()) + "."
     }
 
     private var howButton: some View {
@@ -87,14 +94,14 @@ struct ExamHomeView: View {
     private var how: some View {
         let rules = store.examRules
         var lines: [String] = []
-        if !store.data.exams.isEmpty {
+        if store.hasEstimate {
             let r = store.readiness
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
-            lines.append(T("today.estimateNote"))
+            lines.append(T("exam.method"))
         }
         lines.append(T("exam.rules", rules.count, rules.maxPoints))
         lines.append(T("exam.fiveRule"))
-        lines.append(T("exam.stand"))
+        if !showsNewRules { lines.append(T("exam.stand")) }
         lines.append(T("exam.timeNote", rules.minutes))
         return VStack(alignment: .leading, spacing: 8) {
             ForEach(lines, id: \.self) { l in
@@ -105,6 +112,9 @@ struct ExamHomeView: View {
 
     // MARK: Prüfungsreife
 
+    /// Liegt der eigene Termin nach der geplanten Regeländerung, steht der Hinweis offen da, sonst nur unter „So rechnen wir“.
+    private var showsNewRules: Bool { ExamRules.mayChange(by: store.data.examDate) }
+
     private var level: Readiness.Level {
         let r = store.readiness
         return Readiness.level(low: r.low, high: r.high)
@@ -113,26 +123,47 @@ struct ExamHomeView: View {
     /// Womit man jetzt am besten anfängt. nil = es gibt noch keine Schätzung, es sieht gut aus, nichts ist unsicher oder eine
     /// angefangene Prüfung wartet (ihre Zeit läuft, darum geht sie vor).
     private var focus: Topic? {
-        guard !store.data.exams.isEmpty, store.data.openExam == nil, level != .good else { return nil }
+        guard !store.data.exams.isEmpty, store.data.openExam == nil, !store.hasEstimate || level != .good else { return nil }
         return store.mostShaky
     }
 
     private var readiness: some View {
-        let empty = store.data.exams.isEmpty
-        let r = store.readiness
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(empty ? T("today.noEstimate") : T("exam.level.\(level.rawValue)"))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(store.hasEstimate ? T("exam.level.\(level.rawValue)") : T("today.noEstimate"))
                 .font(AppFont.number(28)).tracking(-0.6).foregroundStyle(Palette.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            // Der Grund ist genau das, woraus das Urteil gerechnet ist; das Thema ist das des Knopfs darunter.
-            VStack(alignment: .leading, spacing: 0) {
-                Text(empty ? T("today.noEstimateText") : T("exam.chance", r.low, r.high) + ".")
-                if let focus { Text(T("exam.shakiest", T(focus.titleKey))) }
+            // Erst der Satz zum Urteil samt Vorbehalt, dann das Belegte; das Thema ist das des Knopfs darunter.
+            let s = Self.statement(store)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(s.main).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                if let caveat = s.caveat { Text(caveat).font(AppFont.body).foregroundStyle(Palette.ink) }
+                if let facts = s.facts { Text(facts).font(AppFont.body).foregroundStyle(Palette.muted) }
+                if let focus { Text(T("exam.shakiest", T(focus.titleKey))).font(AppFont.body).foregroundStyle(Palette.muted) }
+                if showsNewRules { Text(T("exam.stand")).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, 6) }
             }
-            .font(AppFont.text(17)).foregroundStyle(Palette.ink)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    struct Statement: Equatable {
+        let main: String
+        let caveat: String?
+        let facts: String?
+    }
+
+    /// Prozente stehen nur da, wenn genug Fragen gesehen sind, und dann immer mit dem Vorbehalt daneben.
+    static func statement(_ store: LearningStore) -> Statement {
+        let facts = store.seenCount == 0 ? nil : [
+            T("exam.seen", store.seenCount, store.bank.count), T("exam.topicsDone", store.practisedTopics, Topic.allCases.count),
+            T("exam.lastWrong", store.counts[.shaky] ?? 0)
+        ].joined(separator: ", ") + "."
+        if store.hasEstimate {
+            let r = store.readiness
+            return Statement(main: T("exam.readiness", r.low, r.high) + ".", caveat: T("today.estimateNote"), facts: facts)
+        }
+        let main = store.data.exams.isEmpty ? T("today.noEstimateText") : T("exam.needMore", store.estimateNeeds)
+        return Statement(main: main, caveat: nil, facts: facts)
     }
 
     // MARK: Bisherige Prüfungen
@@ -226,12 +257,8 @@ struct ExamHomeView: View {
     // MARK: Start
 
     @ViewBuilder private var button: some View {
-        if let open = store.data.openExam {
-            LaneButton(title: T("exam.resume")) {
-                if let expired = store.submitExpiredExam() { nav.finished = expired; return }
-                guard store.data.openExam != nil else { return }
-                nav.session = Session(kind: .exam(open), questions: [])
-            }
+        if store.data.openExam != nil {
+            LaneButton(title: T("exam.resume")) { nav.resumeExam(store) }
         } else {
             LaneButton(title: T("exam.start"), filled: focus == nil) {
                 if freeUsedUp { nav.paywall = true; return }
@@ -306,9 +333,11 @@ struct ExamRunView: View {
 
     private func askQuit() {
         typing = false
-        notice = Notice(title: T("exam.quit.title"), text: T("exam.quit.msg"), actions: [
+        // Gratis zählt die begonnene Prüfung für heute; das steht da, bevor jemand sie verwirft.
+        let used = store.practiceLimit != nil && draft.answeredCount > 0
+        notice = Notice(title: T("exam.quit.title"), text: T("exam.quit.msg") + (used ? " " + T("exam.quit.free") : ""), actions: [
             .init(title: T("exam.quit.later")) { dismiss() },
-            .init(title: T("exam.quit.discard"), weight: .danger) { submitted = true; store.saveExam(nil); dismiss() }
+            .init(title: T("exam.quit.discard"), weight: .danger) { submitted = true; store.discardExam(draft); dismiss() }
         ])
     }
 
@@ -522,9 +551,9 @@ struct ExamResultView: View {
             }
         }
         // Nur der Vergleich mit vorher ist hier neu; der Stand selbst steht auf „Prüfung“.
-        if isLatest, let before {
+        if isLatest, let before, store.hasEstimate {
             let now = store.readiness
-            Text(T("result.readiness", now.low, now.high, before.low, before.high)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+            Text(T("result.readiness", now.low, now.high, before.low, before.high) + ". " + T("today.estimateNote")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
@@ -559,6 +588,7 @@ struct MistakeRow: View {
                         .lineLimit(1).fixedSize()
                     Chevron(symbol: open ? "chevron.up" : "chevron.down")
                 }
+                Text(Self.topic(question)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 ForEach(Array(Self.lines(question, answer).enumerated()), id: \.offset) { _, l in line(l) }
                 if open {
                     if let sign = question.sign { SignView(number: sign, size: 72).padding(.top, 4) }
@@ -585,6 +615,9 @@ struct MistakeRow: View {
             }
         }
     }
+
+    /// Thema der Frage; die Ladentexte versprechen es je Fehler.
+    static func topic(_ q: Question) -> String { T(q.topic.titleKey) }
 
     /// Falsch Angekreuztes, dann alles Richtige; Übersehenes nur vermerkt, wenn ein Teil schon richtig war.
     static func lines(_ q: Question, _ a: ExamAnswer) -> [Line] {

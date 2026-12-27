@@ -2,7 +2,7 @@
 
 Projekt-id `fuehrerschein` · Zweig `claude/fuehrerschein-leitbild` · Konto 2.
 Theorie lernen für Klasse B in Deutschland: Tagesetappe, Lernkasten, Übungsprüfung nach FeV Anlage 7 (Ersterwerb 30 Fragen/10 Punkte,
-Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), Prüfungsreife als Spanne aus eigenen Antworten, Schild-Kamera,
+Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Lernstand (gesehene Fragen, Themen, Fehler) und erst ab der Hälfte der Fragen „Prüfungsreife (Schätzung)“ mit Vorbehalt, Schild-Kamera,
 Übersicht der 58 wichtigsten Schilder. Datenblatt: `SOLL.md` Abschnitt 11.
 
 ## Wo steht was
@@ -19,10 +19,12 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), Prüfungsre
 - App-Texte nur in `tools/texte.py` ändern, dann das Skript laufen lassen (nie die `.strings` von Hand).
 
 ## Fachlicher Stand (geprüft 25.12.2026)
+- Der Stand der Sammlung steht in der App unter „Themen“ (`questions.stand`): nach jeder fachlichen Durchsicht der Fragen anpassen.
+- Übungsprüfungen ziehen jede Frage eines Teils gleich oft (`ExamRules.draw`, Test `testExamDrawsEveryQuestionEquallyOften`).
 - FeV Anlage 7 (gesetze-im-internet.de/fev_2010/anlage_7.html): Ersterwerb 30 Fragen/10 Punkte, Erweiterung 20/6; zwei falsche 5-Punkte-Fragen = nicht
   bestanden, auch bei genau 10 Punkten (Test `testTwoFivesFailWithTenPoints`). Eine Prüfungszeit steht dort nicht: 45 Minuten heißen in der App „Übungszeit“.
 - **Frist 1. Juli 2027:** Reform (BR-Drs. 365/26) mit 30 Fragen und höchstens 3 Fehlern. Bei Verkündung `ExamRules`, `exam.fiveRule`, `exam.stand`,
-  `exam.fiveNote` und die Ziellinie anpassen.
+  `exam.fiveNote` und die Ziellinie anpassen. Liegt der Termin danach, steht der Hinweis offen auf „Prüfung“ (`ExamRules.mayChange`).
 - § 19 Abs. 1 StVO: Kraftfahrzeuge nicht überholen ab Zeichen 151/156 bis über den Bahnübergang (Frage g06).
 
 ## Kern-Wünsche (nicht hier gebaut)

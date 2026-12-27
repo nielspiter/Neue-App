@@ -16,6 +16,8 @@ struct CardState: Codable, Hashable, Sendable {
     var right: Int = 0
     var wrong: Int = 0
     var flagged = false
+    /// Tag, an dem diese Frage zuletzt in die Trefferquote einging (je Tag nur die erste Antwort).
+    var tallied: Date?
 }
 
 enum Leitner {

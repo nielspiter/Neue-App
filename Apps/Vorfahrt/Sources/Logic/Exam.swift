@@ -23,6 +23,12 @@ struct ExamRules: Equatable, Sendable {
     /// Eigene Übungszeit dieser App, keine amtliche Prüfungszeit: Die FeV nennt keine Minuten (geprüft am 25.12.2026).
     var minutes: Int { kind == .first ? 45 : 30 }
 
+    /// Ab diesem Tag sind neue Bewertungsregeln geplant (BR-Drs. 365/26).
+    static func mayChange(by examDate: Date?, calendar: Calendar = .current) -> Bool {
+        guard let examDate, let start = calendar.date(from: DateComponents(year: 2027, month: 7, day: 1)) else { return false }
+        return examDate >= start
+    }
+
     struct Result: Equatable, Sendable {
         let errorPoints: Int
         let wrongFivePointers: Int
@@ -36,19 +42,17 @@ struct ExamRules: Equatable, Sendable {
                wrongFivePointers: wrong.filter { $0.points == 5 }.count, maxPoints: maxPoints)
     }
 
-    /// Fragen für eine Übungsprüfung ziehen: Grundstoff + Zusatzstoff, Themen möglichst gestreut.
-    /// Reicht der Vorrat nicht, wird mit dem vorhandenen aufgefüllt.
+    /// Fragen für eine Übungsprüfung ziehen: Grundstoff + Zusatzstoff. Jede Frage eines Teils kommt gleich oft dran, und jedes Thema
+    /// so oft, wie es seinem Anteil an den Fragen entspricht. (Früher stand reihum jedes Thema gleich oft drin; darum kamen die drei
+    /// Umweltfragen des Zusatzstoffs in jeder Prüfung.) Reicht der Vorrat nicht, wird mit dem vorhandenen aufgefüllt.
     func draw<R: RandomNumberGenerator>(from bank: [Question], using rng: inout R) -> [Question] {
         func pick(_ list: [Question], _ n: Int) -> [Question] {
-            // Je Thema reihum eine Frage, damit jedes Thema vorkommt.
-            var byTopic = Dictionary(grouping: list.shuffled(using: &rng), by: \.topic)
-            var out: [Question] = []
-            while out.count < n, byTopic.values.contains(where: { !$0.isEmpty }) {
-                for t in Topic.allCases where out.count < n {
-                    if var l = byTopic[t], !l.isEmpty { out.append(l.removeFirst()); byTopic[t] = l }
-                }
-            }
-            return out
+            guard list.count > n else { return list.shuffled(using: &rng) }
+            // Nach Themen aufgereiht (innerhalb des Themas gemischt), dann mit zufälligem Anfang in gleichen Schritten herausgegriffen.
+            let byTopic = Dictionary(grouping: list.shuffled(using: &rng), by: \.topic)
+            let row = Topic.allCases.flatMap { byTopic[$0] ?? [] }
+            let step = Double(row.count) / Double(n), start = Double.random(in: 0..<step, using: &rng)
+            return (0..<n).map { row[min(row.count - 1, Int(start + Double($0) * step))] }.shuffled(using: &rng)
         }
         var all = pick(bank.filter { $0.basis == .basic }, basicCount) + pick(bank.filter { $0.basis == .classB }, classCount)
         if all.count < count {
