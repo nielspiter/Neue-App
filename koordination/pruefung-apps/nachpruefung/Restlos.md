@@ -243,3 +243,18 @@ X6 „gehacktes“ + Kraut/Nüsse/Gemüse („gehacktes Basilikum“, Schritt �
 X7 Grundvorrat Paprikapulver/Paprika edelsüß streicht fehlende „Paprika“/„2 Paprika“ (Gemüse) (Models.swift:1035; Test :2991) → bloßes „Paprika“ nur Gewürz mit TL/EL/Pulver/edelsüß/gemahlen; Test anpassen mit Begründung.
 U3-Rest Müsli, muesli, Granola, Porridge → Gluten (Hafer).
 P2-Rest „Nudeln, glutenfrei“ (Komma) → Merkmal nach Komma gilt fürs Wort davor.
+
+# Restlos Nachprüfung Lauf 10 · Funktion (frischer Prüfer, Stand c8d7447a7, CI 52112547732: 174 Tests grün)
+Bestanden: P1, P4–P6, P8, X1, X3–X6, U3-Rest, P2-Rest; Code: K2, K4, K8–K10, K13, K15. Teilweise: P2, X2, X7, K1, K3, K11, K14. Bild nötig: K12. Steuerung: P3 (Proxy). Inhaber: P7 (Preis), PORTFOLIO „ruht“.
+Prüfer-Urteil: mit allergens praktisch ausgeschlossen; ohne allergens nicht, aber Hinweis „eingeschränkt“ erscheint zuverlässig; Ernährung ohne animal_products nicht ausgeschlossen und OHNE Hinweis (AA1). App-seitig wesentlich nur AA1 und Rückschritt AA6.
+Nachbau py26: 262/262 gleich.
+AA1 Fleisch ohne Suchwort (de meat, FoodWords.json): Kasseler, Kasselerbraten, Geschnetzeltes, Sucuk, Cabanossi, Eisbein, Haxe, Wiener (allein, Fehlfreund „Wiener Schnitzel“ ist ohnehin Fleisch), Sauerbraten, Krustenbraten, Kebab, Aufschnitt, Vitello tonnato, Tatar, Grieben → Konflikt. ZUSÄTZLICH: wenn animal_products fehlt und eine Ernährung gewählt ist, Hinweis „Ernährungs-Prüfung eingeschränkt – bitte selbst prüfen“ wie bei Allergien (8 Sprachen). Fehlalarm „Palatschinken“ (Fehlfreund).
+AA2 Gluten ohne Suchwort: Stollen, Spekulatius, Plätzchen, Hefezopf, Berliner (nur ganz, Fehlfreund „Berliner Luft“?), Krapfen, Donut, Windbeutel, Brownies, Torte, Tortenboden, Tarte, Crumble, Streusel, Apfelstrudel, Börek, Lahmacun, Pide, Simit, Yufka, Gyoza, Frühlingsrollen, Samosa, Empanadas, Pierogi, Taboulé, Tempura, Panade, Soßenbinder, Cantuccini.
+AA3 Laktose: weiße Schokolade, Ayran, Lassi, Raita, Gratin, Gemüsegratin, Moussaka, Cannelloni, Vanillesoße, Crème brûlée, Mousse au Chocolat, Dulce de leche, Toffee, Karamellsoße, Philadelphia, Kässpätzle; Ei: Zabaione, Mousse au Chocolat, Crème brûlée, Hefezopf, Windbeutel, Brownies, Palatschinken, Sauce Tartare, Arme Ritter.
+AA4 Fehlalarme: Putenschnitzel, Hähnchenschnitzel, Schnitzelfleisch, „Schweineschnitzel natur“ → kein Ei/Gluten (rohes Fleisch; Fleisch-Wortanfänge/natur heben auf; „Wiener Schnitzel“, „paniertes Schnitzel“, „Schnitzel“ allein bleiben Treffer); Bratwurst → kein Gluten; Hirse-/Reis-/Buchweizen-/Quinoa-Porridge → kein Gluten.
+AA5 Wortmitte-Fehlalarme: Pflanzen-Wortanfänge vor milch um mandel, reis, erbsen, cashew, hanf, haselnuss, dinkel ergänzen (Mandelmilchreis, Mandelmilchshake, Reismilchkaffee, Erbsenmilchdrink, Hanfmilch frei); Leberkäse/Fleischkäse Fehlfreund Laktose; Schritte „butterweich“, „milchig“, „Käsereibe“, „Milchaufschäumer“, „Buttermesser“ frei. (Vorsicht: „Dinkel-Milchbrötchen“ bleibt Treffer – nur direkt „<pflanze>milch“ heben auf.)
+AA6 Rückschritt Sojapudding: Soja-/Hafer-/Mandel-/Kokos-/Kokosmilch-/Reismilch-pudding + vegan → frei; Reis-, Grieß-, Vanillepudding bleiben Treffer.
+AA7 Grundvorrat „Paprika“ streicht fehlende „Paprika“/„2 Paprika“ (Gemüse) (Models.swift:1025-1027) → bloße Gleichheit bei mehrdeutigem Gewürz nur, wenn Rezept-Zutat Gewürz-Hinweis hat; nl „1 tl paprika“ vs „paprikapoeder“ → gestrichen.
+AA8 buttonBarClearance ungenutzt (Kitchen.swift:87; HomeView.swift:94-97), Start-Abstand unten 28 → 16 gesenkt (HomeView.swift:97) → wirklich anwenden.
+K14-Rest „Heute dran“ passt nicht (alle offenen Rezepte) → „Noch offen“; einheitliches Kartenmaß.
+X6-Rest „Das Gehackte krümelig anbraten.“ → Fleisch.
