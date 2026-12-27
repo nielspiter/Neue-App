@@ -72,3 +72,115 @@ Abnahme: Test mit einer Nacht ohne Angaben: „–“ bei Schlaf und Wach, `aver
 
 ## Nur am iPhone prüfbar
 Ganze Nacht gesperrt; beendet; Neustart des iPhones; Anruf nachts; Kopfhörer; Tasten des System-Weckers bei beendeter App; Vibration im Hintergrund; Kauf im Sandbox-Konto.
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext der App gelesen; Schlafdauer, Mittelwerte, Weckzeiten, Zeitumstellung, Zeitzonen und Wiederaufnahme mit den Original-Rechnungen unter Linux nachgerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter Stand mit grünem Prüflauf | `aad9c9506` (22.12.) | Lauf 51073231145 grün, Kern-Tests übersprungen; 33 Tests im Quelltext |
+| Heute | `0e94c8a07` (26.12., 08:07) | Commit-Text „117 Tests grün“, im Quelltext sind es 117; **kein Lauf dazu bei GitHub** |
+
+Pfade ohne Ordner liegen unter `Apps/SchlafTagebuch/Sources/` oder `Sources/Views/`. „alt“ = `aad9c9506`.
+
+**Urteil: noch nicht bestanden**, wegen vier mittlerer Mängel (N1 bis N4). Kein schwerer Mangel. Der alte schwere Mangel S1 ist behoben, der Weckablauf ist im Quelltext schlüssig und durch Tests gut gedeckt.
+
+## 1. Frühere Mängel S1 bis S12
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| S1 Startseite nennt ungestellten Wecker | bestanden | „Noch nicht gestellt“ ohne Uhrzeit, der Tipp auf die Sonne stellt wirklich (NightHomeView:213-234, NightStart.set); `testHomeLineNamesNoTimeBeforeTheAlarmIsSet` |
+| S2 Erinnerung vor Testende | bestanden | Zwei Tage vorher, mit Weg zum Kündigen (PlusScreen:409-413, Reminders:90); `testTrialReminderNamesTheWayToCancel` |
+| S3 Laden-Texte | bestanden | Ersatzwecker ab iOS 26, Erlaubnis und „still bei stummem iPhone“ in allen 8 Sprachen (STORE.md:53, 111, 169, 227, 285, 343, 401, 459) |
+| S4 „Schlaf“ ohne Angabe | bestanden | „–“ statt Zahl, Schnitt nur aus Nächten mit Angabe (Models:139-142, SleepProtocol:12-34); drei Tests |
+| S5 Mittlere Zubettgehzeit | bestanden | 17:50 und 18:10 ergeben 18:00 ± 10, nachgerechnet |
+| S6 Schlafbedarf, Erinnerung | bestanden | ProfileScreen:211-220, ReminderOffer, RootView:86 |
+| S7 Löschen | bestanden | ProfileScreen:318-330; `testNoNightsMeansNoShareFolder` |
+| S8 Probeton | bestanden | AlarmEngine:243-245 |
+| S9 Schlummern | bestanden | SleepMath:182, Text `settings.snooze.footer` |
+| S10 Zeitumstellung | bestanden | 28.3.2027, 20 Uhr, 2:30 ergibt 29.3., 2:30 |
+| S11 Klingt nach Ursache | halb | Vorteilszeile geändert, dieselbe Aussage steht jetzt als Titel der Bezahlseite (K7) |
+| S12 Platzhalter auf Datenschutz- und Hilfeseite | offen, Inhaber | `docs/nachtbuch/privacy.html`, `support.html` |
+
+## 2. Funktionen heute
+
+| Funktion | Ergebnis | Beleg |
+|---|---|---|
+| Wecker läuft ab dem Stellen, auch ohne „Bettzeit merken“ | bestanden | AlarmEngine:197-260; `testForgottenGoodNightRingsAndAsksForTheBedtime` |
+| Sanfter Anstieg, kurzes Fenster bei naher Weckzeit, höchstens 30 Minuten | bestanden | AlarmEngine:371-391, SleepMath:187-215 |
+| Schlummern nie vor der Weckzeit, Ersatzwecker zieht mit | bestanden | SleepMath:176-182; `testBackupMovesWithSnoozeAndIsGoneAfterGettingUp` |
+| Ändern, Ausschalten, „Noch nicht im Bett“ | bestanden | `testChangingBeforeGoodNightMovesTheBackup`, `testNotInBedYetKeepsAlarmAndBackup` |
+| Überholte Planung lässt keinen Geisterwecker stehen | bestanden | AlarmEngine:478-499; zwei Tests |
+| Stummschalter, Fokus | bestanden (Gerät offen) | Ton als `.playback`; Mitteilungen bleiben still, `facts.closed.notification` sagt das |
+| App beendet | bestanden, ehrlich gesagt | Ohne Erlaubnis Warnung auf Startseite und Nachtbildschirm (NightHomeView:423, NightFlowView:157-163); Rest K1, K2 |
+| iPhone neu gestartet | halb | Wird beim Öffnen fortgesetzt (RootView:145-181), in der App aber nicht erwähnt (K1) |
+| Verweigerte Erlaubnis | bestanden | „Es klingelt nur, solange Tintono offen ist“, Weg in die Einstellungen; Rest K2 |
+| Lautstärke unten, Kopfhörer | halb | Warnung nur bei offener App; Erklärung verloren (N2) |
+| Über Mitternacht | bestanden | nachgerechnet; `testSettingAfterMidnightWakesTheSameMorning` |
+| Zeitumstellung | bestanden | 23 bis 7 Uhr: Frühjahr 7 h, Herbst 9 h; Wecker 7:00 bleibt 7:00 |
+| Zeitzonenwechsel | nicht bestanden | N3, K3 |
+| Mittagsschlaf | nicht bestanden | N1 |
+| Nachtragen | bestanden | Entsteht erst beim Speichern; `testMissedNightIsOnlyCreatedOnSave`; doppelte Nächte K4 |
+| Einträge gehen nicht verloren | bestanden | App-Neustart, fehlende Nacht, Nacht aus alter Fassung, je ein Test; neues Feld mit Vorgabewert (Models:82); Rest K11 |
+| Verlauf 7 Tage gratis, 30 Tage, alle, Vergleich, PDF mit Plus | bestanden | TrendView:49, 345; ProfileScreen:174-182 |
+| Tabelle gratis | halb | K5 |
+| Kauf, Wiederherstellen, Kündigen, kein erfundener Preis | bestanden (Sandbox offen) | PlusScreen:77-90, 361-370, 387-425; Beispielpreise nur im Testbau (:66-75) |
+| Apple Health | nicht versprochen, nicht vorhanden | STORE.md:13, APPREVIEW.md; keine Berechtigung in project.yml |
+| Datenblatt „nichts verlässt das iPhone“ | bestanden | Kein Netzaufruf in den App-Quellen außer Apples Laden; Teilen nur von Hand |
+| Keine Diagnose, Arzt-Hinweis | bestanden | `profile.disclaimer`, `pdf.footer`, Laden-Text in 8 Sprachen |
+| 8 Sprachen | bestanden | `check_strings.py`: „Übersetzungen OK“; je 318 Schlüssel, Platzhalter gleich |
+
+**Verloren beim Umbau:** (1) der Punkt „Die Lautstärke ist ganz unten“ auf „So klingelt der Wecker“ (N2); (2) die Karte „Letzte Nacht“ auf der Startseite, die Angaben stehen im Tagebuch, kein Mangel. Alle anderen Funktionen sind da.
+
+**Tests:** nicht abgeschwächt. `testRampHandlesSetWindowAndTime` entfiel mit der alten Weckrampe, Ersatz ist `testHandleAndRingsShowTheChosenMinutes`. Kein Test deckt Mittagsschlaf, Zeitzonenwechsel, doppelte Nächte und geschätzte Aufstehzeit.
+
+## 3. Neue Mängel
+
+### N1, mittel: Mittagsschlaf verfälscht Tagebuch, Schnitt und Protokoll
+- **Alltag:** jeder, der sich für einen Mittagsschlaf wecken lässt oder ihn einträgt; bei manchen mehrmals pro Woche.
+- **Ablauf A:** Zwei Mittagsschläfe von 45 Minuten zu sieben Nächten von 23 bis 7 Uhr. Nachgerechnet: „Im Bett“ fällt von 8 h 00 auf 6 h 23, die Zubettgehzeit rückt von 23:00 auf 20:47 ± 249 Minuten. Beides steht auch im PDF für den Arzt.
+- **Ablauf B:** Sieben Nächte ab 0:30 Uhr („Okay“) und zwei Mittagsschläfe („Sehr gut“): Der Verlauf sagt groß „Vor Mitternacht im Bett: morgens ging es besser“, obwohl keine Nacht vor Mitternacht begann. 13 Uhr zählt als „vor Mitternacht“ (BedSpan:19-24, 96-98).
+- **Ablauf C, neu durch den Umbau:** Wecker um 13:00 auf 13:45 stellen, ohne „Bettzeit merken“. Beim Aufstehen entsteht immer eine Nacht, Vorschlag 6:00 Uhr, „7 h 45 im Bett“, mit der Frage nach gestern Abend. „Nein, keine Nacht“ gibt es nicht, nur „Später“. Dann bleibt „Bettzeit fehlt“ stehen und verdeckt im Kalender die echte Nacht dieses Tages (AlarmDraft:96-119, DiaryView:239-245). Außerdem ist 13:45 abends die vorgeschlagene Weckzeit.
+- **Lösung:** Schlaf, der zwischen etwa 9 und 18 Uhr beginnt und kürzer als 4 Stunden ist, als „Mittagsschlaf“ führen: im Tagebuch sichtbar, nicht in Schnitt, Vergleich und Protokoll-Schnitt, änderbar im Eintrag (Schichtarbeit). Bei der Frage nach der Bettzeit eine Wahl „Nicht eintragen“. Eine Weckzeit für den Mittagsschlaf nicht als neue Vorgabe merken.
+- **Test:** Sieben Nächte plus zwei Mittagsschläfe ergeben denselben Schnitt wie ohne; Wecker 13:00 auf 13:45, „Nicht eintragen“: Tagebuch unverändert.
+
+### N2, mittel: Zu leises iPhone, Erklärung verloren und Warnung leicht zu übersehen
+- **Alltag:** wer abends im Bett ein Video leise schaut; häufig.
+- **Ablauf:** Um 18 Uhr Wecker stellen, um 23 Uhr Video leise drehen, sperren. „Bettzeit merken“ ist freiwillig, also öffnet niemand Tintono noch einmal. Der sanfte Ton folgt der leise gestellten Lautstärke und ist morgens kaum zu hören. Mit Ersatzwecker klingelt es eine Minute später; vor iOS 26 oder ohne Erlaubnis bleiben nur Mitteilungen, bei stummem iPhone nichts.
+- **Ursache:** Die App bemerkt es alle fünf Sekunden (AlarmEngine:437-441), zeigt es aber nur auf ihren eigenen Seiten (NightFlowView:157-163). „So klingelt der Wecker“ nannte den Fall früher (`facts.volume`, alt AlarmSettingsSheet:140), heute fehlt er in der Liste „Er klingelt nicht, wenn“ (AlarmPage:244-252). Auch der Laden-Text nennt die Lautstärke nicht, nur die Hilfeseite.
+- **Lösung:** Punkt „das iPhone sehr leise gestellt ist oder Kopfhörer verbunden sind“ zurück in die Liste, 8 Sprachen. Dazu bei gestelltem Wecker abends eine Mitteilung, wenn die Lautstärke unter die Grenze fällt, höchstens einmal je Wecker.
+- **Test:** `facts(rings: false, …)` enthält die Lautstärke bei jeder Erlaubnis; Lautstärke fällt nach dem Stellen: genau eine Mitteilung.
+
+### N3, mittel: Nach einer Fernreise stehen falsche Uhrzeiten im Tagebuch (war alt auch so)
+- **Alltag:** selten, dann aber alle Nächte der Reise und dauerhaft.
+- **Ablauf:** Eine Woche Tokio, dort 23 bis 7 Uhr. Wieder in Wien zeigen Tagebuch, Verlauf, PDF und Tabelle 15 bis 23 Uhr, Zubettgehzeit im Schnitt 15:00; die Nacht vom 6. auf den 7. steht am 6. New York: 5:00 Uhr. Auf der Reise gilt das umgekehrt für die Nächte zu Hause. Die Dauer stimmt.
+- **Ursache:** `Night` speichert nur Zeitpunkte, keine Zeitzone; überall gilt die heutige Zone des iPhones.
+- **Lösung:** Zeitzone beim Merken und Aufstehen mitspeichern (freies Feld mit Vorgabewert) und für Anzeige, Tag, Schnitt, PDF und Tabelle benutzen.
+- **Test:** Nacht in Tokio gespeichert, in Wien gelesen: 23:00 bis 7:00, Tag 7.
+
+### N4, mittel: „Nacht ohne Wecker“ bekommt eine erfundene Aufstehzeit (war alt auch so)
+- **Alltag:** freie Tage. Ohne Wecker hält nichts die App wach, iOS beendet sie nachts leicht.
+- **Ablauf:** 23:30 „Nacht ohne Wecker“, morgens nicht geöffnet, um 22 Uhr geöffnet. Nachgerechnet: Aufgestanden 7:30, immer genau acht Stunden. Der Eintrag zeigt „8 h 00 im Bett“ ohne Hinweis, dass die App geraten hat. Auch mit „Später“ zählt die Nacht sofort in Schnitt, PDF und Tabelle (SleepMath:274-277, RootView:174-178, Models:115). Das PDF sagt „Alle Angaben stammen aus den eigenen Einträgen“.
+- Verwandt: Wird die App erst über drei Stunden nach der Weckzeit geöffnet, gilt die Weckzeit als Aufstehzeit, ebenfalls ohne Hinweis (SleepMath:254).
+- **Lösung:** wie bei der Bettzeit fragen: „Wann sind Sie aufgestanden?“, Vorschlag stehen lassen, bis zur Antwort nicht mitzählen.
+- **Test:** Beginn 23:30, geöffnet 22:00: Aufstehzeit offen, `isUsable == false`; nach dem Speichern zählt sie.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | Nirgends steht, dass ein Neustart des iPhones (etwa nächtliches Update) wie „App beendet“ wirkt und dass der Wecker nur einmal klingelt. Sind nur Mitteilungen erlaubt, nennt die Startseite diese Grenze nicht (AlarmPage:244-260, NightHomeView:472) | `facts.closed`: „Tintono beendet oder das iPhone neu gestartet wurde“; „Der Wecker gilt für ein Mal“. Texttest in 8 Sprachen |
+| K2 | iOS 26: Beim Stellen nur Mitteilungen erlaubt, Wecker-Erlaubnis danach in den Einstellungen gegeben. Für diese Nacht wird nichts nachgestellt (`secureAgain` nur, wenn gar nichts steht, AlarmEngine:226-231), die Erklärseite verspricht trotzdem den Ersatzwecker. Wurde er abgelehnt und sind Mitteilungen erlaubt, führt kein Knopf mehr dorthin | auch nachstellen, wenn `system` fehlt und jetzt erlaubt ist; Weg in die Einstellungen anbieten. Test wie `testRefusedBackupIsTriedAgain` |
+| K3 | Zeitzone wechselt bei gestelltem Wecker: Ton und Ersatzwecker halten den Zeitpunkt, die Mitteilungen die Uhrzeit (AlarmEngine:522). Wien nach Athen: Mitteilungen klingeln eine Stunde zu früh, nach London eine Stunde zu spät | Zeitzone in den Auslöser schreiben oder nach Wechsel neu planen. Test mit zwei Zonen |
+| K4 | Doppelte oder überlappende Nächte werden ohne Hinweis gespeichert und zählen doppelt (MorningEntryView:59-75); ebenso Nächte beliebiger Länge | beim Speichern melden: „Für diese Zeit gibt es schon einen Eintrag“, mit Weg dorthin. Test |
+| K5 | „Alle Nächte als Tabelle sichern“ lässt Nächte mit fehlender Bettzeit still weg, samt Gefühl und Notiz (ProfileScreen:48, 312) | mit leerer Bettzeit aufnehmen. Test |
+| K6 | Morgens „Später“ getippt: Abends steht statt „Abend notieren“ nur „Letzte Nacht eintragen“ (NightHomeView:340-368). Speichern geht nur mit Gefühl, der heutige Abend ist also gesperrt | ab dem Abend beide Wege zeigen. Test |
+| K7 | Titel der Bezahlseite „Sehen Sie, welche Abende Ihnen guttun“ (`plus.title`, 8 Sprachen) behauptet eine Wirkung; der Verlauf sagt „Das kann auch Zufall sein“. Verglichen wird ab je zwei Nächten | „Ihre Abende im Vergleich“ |
+| K8 | Hilfeseite spricht noch von „Gute Nacht“ und nennt alte Wege unter „Ich“; der Laden-Text nennt „Ich“ › „Sprache“, sie liegt unter „Einstellungen“. APPREVIEW.md schickt Apples Prüfer für „Log the night“ auf die Sonne, die gestellt kein Knopf mehr ist | nachziehen, vor dem Einreichen Pflicht |
+| K9 | **C617.1 fehlt** in `Resources/PrivacyInfo.xcprivacy`; der Kern liest Datei-Zeitstempel (ResultCache:40-65) und hat keine eigene Datei | ergänzen wie bei JagdKarte, Pflicht vor dem Hochladen. Test liest die Datei aus der gebauten App |
+| K10 | Klingelt es, während niemand da ist, endet nach 30 Minuten nur der Weckton. Der stille Ton läuft weiter, bis jemand Tintono öffnet (AlarmEngine:381-385), und kostet Akku | danach auch den stillen Ton beenden, Zustand behalten. Test: 31 Minuten später `isHoldingAwake == false` |
+| K11 | Schlägt das Sichern fehl (Speicher voll), meldet die App nichts (`try? context.save()`, MorningEntryView:73, AlarmDraft:142). Sehr selten | Blatt offen lassen und melden |
+
+## 4. Nicht prüfbar
+Ganze Nacht gesperrt; Abend mit Video, Anruf und Spiel nach dem Stellen; App beendet; iPhone neu gestartet, auch vor dem ersten Entsperren; Ersatzwecker mit „Aufstehen“ und „Schlummern“ bei beendeter App; Kopfhörer; Vibrieren im Hintergrund; Akkuverbrauch; Kauf im Sandbox-Konto. Ergebnis der 117 Tests nur laut Commit-Text. Wartet auf Fotos: „So klingelt der Wecker“ mit und ohne Erlaubnis, Frage nach der Bettzeit, Bezahlseite.
