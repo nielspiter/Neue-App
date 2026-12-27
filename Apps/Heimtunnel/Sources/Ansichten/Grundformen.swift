@@ -484,7 +484,6 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
                 ScrollView {
                     gefasst(max(0, platz.size.height))
                         .background { ende(sichtbar: platz.size.height) }
-                        .background { RollWaechter(passt: passt, hoehe: platz.size.height, feld: feld) }
                 }
                 .coordinateSpace(name: "htSeite")
                 .scrollBounceBehavior(.basedOnSize)
@@ -525,13 +524,10 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
     private func ende(sichtbar: CGFloat) -> some View {
         GeometryReader { g in
             let weiter = g.frame(in: .named("htSeite")).maxY > sichtbar + luft + 1, ganz = g.size.height <= sichtbar + 1
-            Color.clear
-                .onAppear {
-                    gehtWeiter = weiter
-                    passt = ganz
-                }
-                .onChange(of: weiter) { _, neu in gehtWeiter = neu }
-                .onChange(of: ganz) { _, neu in passt = neu }
+            RollWaechter(stelle: g.frame(in: .named("htSeite")).minY, hoehe: sichtbar, feld: feld)
+                // `initial`: Getrennt über `onAppear` gesetzt, konnte der erste Stand veraltet stehen bleiben.
+                .onChange(of: weiter, initial: true) { _, neu in gehtWeiter = neu }
+                .onChange(of: ganz, initial: true) { _, neu in passt = neu }
         }
     }
 
@@ -547,30 +543,27 @@ struct HTSeite<Inhalt: View, Fuss: View>: View {
 }
 
 /// Passt die Seite ganz hin, steht sie am Anfang. iOS rollt zum Feld, in das man tippt, bevor die Seite wegen der Tastatur kürzer geworden ist,
-/// und lässt sie danach dort stehen: Der Titel wäre verdeckt, obwohl darunter Platz frei ist. Der Wächter sitzt im Inhalt, kennt so die
-/// rollende Ansicht darum herum und stellt sie bei jeder Bewegung sofort zurück, gleich wer sie ausgelöst hat.
+/// und lässt sie danach dort stehen: Der Titel wäre verdeckt, obwohl darunter Platz frei ist. Der Wächter sitzt im Inhalt, misst selbst an der
+/// rollenden Ansicht darum herum und stellt sie bei jeder Bewegung zurück, gleich wer sie ausgelöst hat.
 struct RollWaechter: UIViewRepresentable {
-    let passt: Bool
-    /// Ändert sich eines davon, sieht er noch einmal nach.
+    /// Wo der Inhalt gerade steht und wie viel davon zu sehen ist. Ändert sich eines davon, sieht er noch einmal nach.
+    let stelle: CGFloat
     let hoehe: CGFloat
     let feld: String?
 
     func makeUIView(context: Context) -> Fuehler { Fuehler() }
 
-    func updateUIView(_ v: Fuehler, context: Context) {
-        v.passt = passt
-        v.pruefen()
-    }
+    func updateUIView(_ v: Fuehler, context: Context) { v.pruefen() }
 
     /// Wohin die Seite muss. nil: Sie steht richtig, oder sie ist zu lang und darf rollen.
-    static func ziel(passt: Bool, stelle: CGFloat, anfang: CGFloat) -> CGFloat? {
-        passt && abs(stelle - anfang) > 0.5 ? anfang : nil
+    static func ziel(inhalt: CGFloat, sichtbar: CGFloat, stelle: CGFloat, anfang: CGFloat) -> CGFloat? {
+        inhalt <= sichtbar + 1 && abs(stelle - anfang) > 0.5 ? anfang : nil
     }
 
     final class Fuehler: UIView {
-        var passt = false
         private weak var rolle: UIScrollView?
         private var beobachter: NSKeyValueObservation?
+        private var siehtNach = false
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -581,15 +574,6 @@ struct RollWaechter: UIViewRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            beobachter = nil
-            rolle = nil
-            guard window != nil else { return }
-            var oben = superview
-            while let v = oben, !(v is UIScrollView) { oben = v.superview }
-            rolle = oben as? UIScrollView
-            beobachter = rolle?.observe(\.contentOffset) { [weak self] _, _ in
-                MainActor.assumeIsolated { self?.pruefen() }
-            }
             pruefen()
         }
 
@@ -598,10 +582,34 @@ struct RollWaechter: UIViewRepresentable {
             pruefen()
         }
 
+        /// Sofort und noch einmal, wenn iOS mit seiner eigenen Bewegung fertig ist: Mitten darin gesetzt, gälte sonst am Ende wieder deren Stelle.
         func pruefen() {
-            guard let rolle, !rolle.isTracking,
-                  let y = RollWaechter.ziel(passt: passt, stelle: rolle.contentOffset.y, anfang: -rolle.adjustedContentInset.top) else { return }
+            zuruecksetzen()
+            guard !siehtNach else { return }
+            siehtNach = true
+            DispatchQueue.main.async { [weak self] in
+                self?.siehtNach = false
+                self?.zuruecksetzen()
+            }
+        }
+
+        private func zuruecksetzen() {
+            suchen()
+            guard let rolle, !rolle.isTracking, rolle.bounds.height > 0 else { return }
+            let rand = rolle.adjustedContentInset, sichtbar = rolle.bounds.height - rand.top - rand.bottom
+            guard let y = RollWaechter.ziel(inhalt: rolle.contentSize.height, sichtbar: sichtbar, stelle: rolle.contentOffset.y, anfang: -rand.top) else { return }
             rolle.setContentOffset(CGPoint(x: rolle.contentOffset.x, y: y), animated: false)
+        }
+
+        private func suchen() {
+            if let rolle, isDescendant(of: rolle) { return }
+            beobachter = nil
+            var oben = superview
+            while let v = oben, !(v is UIScrollView) { oben = v.superview }
+            rolle = oben as? UIScrollView
+            beobachter = rolle?.observe(\.contentOffset) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.pruefen() }
+            }
         }
     }
 }

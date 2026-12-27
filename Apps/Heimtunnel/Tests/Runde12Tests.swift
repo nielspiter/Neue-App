@@ -55,12 +55,12 @@ final class Runde12Tests: XCTestCase {
                 let anfang = -rolle.adjustedContentInset.top
                 rolle.setContentOffset(CGPoint(x: 0, y: anfang + 70), animated: false)
                 warten(0.3)
-                XCTAssertEqual(rolle.contentOffset.y, zeilen == 3 ? anfang : anfang + 70, accuracy: 0.6, "\(breite), \(zeilen) Zeilen")
+                XCTAssertEqual(rolle.contentOffset.y, zeilen == 3 ? anfang : anfang + 70, accuracy: 0.6, "\(breite), \(zeilen) Zeilen, Inhalt \(rolle.contentSize.height) in \(rolle.bounds.height), Rand \(rolle.adjustedContentInset), Wächter \(alle(RollWaechter.Fuehler.self, in: rolle).count)")
             }
         }
-        XCTAssertNil(RollWaechter.ziel(passt: true, stelle: -20, anfang: -20))
-        XCTAssertEqual(RollWaechter.ziel(passt: true, stelle: 48, anfang: 0), 0)
-        XCTAssertNil(RollWaechter.ziel(passt: false, stelle: 48, anfang: 0))
+        XCTAssertNil(RollWaechter.ziel(inhalt: 400, sichtbar: 400, stelle: -20, anfang: -20))
+        XCTAssertEqual(RollWaechter.ziel(inhalt: 400, sichtbar: 400, stelle: 48, anfang: 0), 0)
+        XCTAssertNil(RollWaechter.ziel(inhalt: 440, sichtbar: 400, stelle: 48, anfang: 0))
     }
 
     // MARK: L2
