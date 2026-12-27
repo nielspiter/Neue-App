@@ -62,7 +62,8 @@ Stand bei der Übernahme (Läufe und Zweige nachgesehen):
 - **JagdKarte nach Umbau, Funktion am 27.12.: noch nicht bestanden** (Stand 4edc61eba, vier mittlere Punkte N1–N4, neun kleine, `nachpruefung/JagdKarte.md`; Prüflauf CI 52113123772 auf 4edc61eba grün). Kommt hinter Hausrunde in die Bau-Warteschlange. N3 (Datenschutz-Datei ohne Grund C617.1) betrifft laut Prüfer 28 von 29 Apps auf diesem Zweig.
 - **Hausakte nach Umbau, Funktion am 27.12.: noch nicht bestanden** (Stand 2eff39bad, N1 mittel: zugestellte Mitteilungen bleiben nach Löschen oder „Erledigt“ stehen; N2–N4 klein; „Erledigt“ bei der nächsten Frist wieder sichtbar machen; `nachpruefung/Hausakte.md`). Prüflauf CI 52113322385 auf 2eff39bad grün.
 - Weitere umgebaute Apps erst nachprüfen, wenn die Bau-Warteschlange kürzer ist: Lichtprobe, Lichtung, Wortlaut. Startbahn Lauf 14: Bau-Helfer arbeitet (27.12.).
-- Notenpult Lauf 8 (N1, N2): Bau-Helfer arbeitet (27.12.).
+- **Notenpult Lauf 8, Funktion am 27.12. nachgeprüft: bestanden** (01e8b58aa, CI 52113396583 mit 200 Tests grün). Vier kleine Punkte K1–K4 (`nachpruefung/Notenpult.md`). Fotos 52113560252 laufen, danach drei blinde Design-Prüfer. Auflage: KI-Dienst mit `bar_flow` vor oder mit der App veröffentlichen.
+- Startbahn Lauf 14 (425a86c38, CI 52117372896 grün): Funktions-Nachprüfung läuft. Boerse Lauf 13 (55469c333, CI 52118081447 grün): Funktions-Nachprüfung läuft. Hausrunde: Bau-Helfer arbeitet (27.12.).
 - Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
 
 ## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)

@@ -710,3 +710,45 @@ Fotolauf 52031338402: grün, 8 Fotos. 31d war beim ersten Versuch leer („App l
 **Achtung Fotos:** Auf `claude/pruef-notenpult` und am Zweigkopf sind nur diese 8 Fotos neu, 155 stammen noch aus Lauf 6 (Foto 07 zeigt dort noch „Neues Stück“). Der volle Satz zu Lauf 7 (169 Fotos, Programmstand `4fa022f03`, bis auf den Rand des Ausschnitts gleich) liegt nur auf dem überschriebenen Commit `87965d40f`; 07, 20b, 25d, 25e, 25f, 27b, 29, 31c, 38, p21b, p22, p23 und p35 habe ich dort angesehen. Vor der Design-Prüfung diesen Satz übernehmen.
 
 **Nur am iPhone:** echtes Drehen beim Spielen, Rollen und Vergrößern mit den Fingern, Dauer bis zum fertigen Blatt (N2), Ton und Gleichlauf mit Bluetooth, echte Notenfotos, VoiceOver.
+
+# Notenpult – Lauf 8, 27.12., Funktion
+Programmstand `01e8b58aa` gegen `0b2cc0a80` (Lauf 7) · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Alle Änderungen, die Tests und das CI-Protokoll gelesen; `Models.swift` mit dem echten Quelltext unter Linux laufen lassen. Nichts am iPhone bedient, nichts gehört. Ohne Design-Noten.
+
+**Urteil: BESTANDEN. N1 und N2 sind behoben, nichts Schweres, nichts Mittleres, 4 kleine Punkte.** Auflage bleibt: KI-Dienst mit dem Feld `bar_flow` vor oder mit der App veröffentlichen, vorher etwa 20 echte Blätter. Die Fotos liefen bei Abschluss noch (siehe unten).
+
+## Punkte aus Lauf 7
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Absturz beim Verbinden | **bestanden** | Die Liste wird nur noch geprüft gelesen (`Models.swift:188-192`), leere und kaputte bleiben „unbekannt“ (`:209-218`). Eigener Dauerversuch: 40.000 Stücke, 1,2 Mio. zufällige Schritte auf den Wegen der App (teilen, verbinden, Ende verschieben, markieren, Markierung weg, Taktzahl ändern, zurück zum vorigen Stand, sichern und laden), erster und letzter Abschnitt bevorzugt: kein Absturz, und nie gilt ein Ausschnitt als passend, der andere Takte zeigt. Gegenprobe: Derselbe Versuch stürzt mit dem Stand von Lauf 7 in `mergeWithNext` ab. |
+| N1 Nebenfolge: 1–8 läuft nach dem Verbinden nicht mehr mit | **bestanden** | Überlappende und angrenzende Ausschnitte zählen zusammen (`:213-214`); fehlt ein Takt, läuft nichts mit. `testSplitMarkedAndJoinedTwice`, `testMovedMarkedAndJoinedTwice`, `testMissingBarStaysUnknownAndNeverCrashes` |
+| N1 bei laufender Übung | **nicht möglich** | Aus dem Üben führt kein Weg zu „Stück ändern“; verbinden kann man erst nach „Fertig“, und das beendet Klick und Aufnahme (V`PracticeView.swift:1039-1050`). |
+| N2 leere Fläche beim Rechnen | **bestanden im Quelltext** | Ein Abschnitt zeigt sofort das Foto mit Satz und „Takte markieren“ (V`PracticeView.swift:188-192`, `:917`), „Ganz durchspielen“ erst ein Ladezeichen, dann das Foto (`:193`, `:928-936`). Geprüft ist die Auswahl (`testRemainingPagesAreShown`), nicht die Ansicht selbst. |
+| N2 fehlende Bilddatei | **bestanden** | Die Seitennummer geht überall mit (`PagePhotos.swift:96-98`): Üben, Stück, Liste, Blatt ansehen, tauschen, entfernen, markieren. `testRemainingPagesAreShown`, `testNewPageTakesThePlaceOfTheMissingOne`, `testUnsavedPageTakesItsAreasAlong` |
+
+## Neue Mängel, alle klein
+- **K1 Umschließt ein Abschnitt den nächsten, gehen beim Verbinden Takte verloren.** Der neue Schutz (`Models.swift:522`) greift nur beim direkten Aufruf. Die App sichert vorher das Blatt des Abschnitts (V`PieceEditor.swift:248-249`), und das kürzt ihn (`Models.swift:540`). Nachgerechnet: 1–8 und 5–6 ergeben in der App 1–6, im Test 1–8; Takt 7 und 8 gehören danach zu keinem Abschnitt. Schon Umbenennen und „Sichern“ kürzt auf 1–5. War in Lauf 7 genauso; nur möglich, wenn der KI-Dienst solche Abschnitte liefert.
+  · Lösung: das Ende nur setzen, wenn der Nutzer es geändert hat; besser schon in `Piece.from` Überschneidungen auflösen. · Test: `testOverlappingSectionsKeepTheirBars` um den Weg der App ergänzen (`setEnd` mit unverändertem Ende, dann `mergeWithNext`); erwartet 1–8.
+- **K2 Hat der erste Abschnitt keinen Ausschnitt, geht der des zweiten beim Verbinden verloren** (`Models.swift:210`). Ablauf: 1–8 teilen, 5–8 nicht markieren, mit 9–16 verbinden: 5–16 hat keine Noten mehr, obwohl 9–16 markiert war. Falsch läuft nichts mit. War schon vorher so.
+  · Lösung: den vorhandenen Ausschnitt mit seinen Takten übernehmen (`areaBars` = 9–16). · Test: genau dieser Ablauf; Ausschnitt da, `showsItsBars` falsch.
+- **K3 „Früher gegen heute“ kann nach dem Verbinden verschiedene Stellen vergleichen.** Aufnahmen wandern jetzt mit (`PieceStore.swift:145-151`), das ist richtig, aber an der Aufnahme steht nicht, welche Takte sie enthält. Der Vergleich nimmt die älteste und die neueste (V`TakesView.swift`, `TakePair`): etwa 1–8 gegen 9–16.
+  · Lösung: die Takte an der Aufnahme merken (freiwilliges Feld), in der Zeile nennen und nur gleiche Takte vergleichen. · Test: zwei Abschnitte mit je einer Aufnahme verbinden; kein Vergleich, beide Aufnahmen da.
+- **K4 Ein Foto kann liegen bleiben.** Räumt „Seite hinzufügen“ eine Seite mit fehlender Datei weg (`PagePhotos.swift:52-54`), bleibt ihr Foto vor dem Richten (`…-original.jpg`) im Ordner und geht auch beim Löschen des Stücks nicht mit, erst bei „Alle Daten löschen“. Sehr selten.
+  · Lösung: dort zusätzlich `removeFiles(name)`. · Test: Datei der ersten Seite löschen, ihr Original stehen lassen, Seite hinzufügen, Stück löschen; der Ordner ist leer.
+
+## Besonders geprüft
+| Bereich | Ergebnis | Beleg |
+|---|---|---|
+| Ändern, während das Blatt gerichtet wird | bestanden | Vorher galt die neue Lage auch nach geänderten Grenzen als passend. Jetzt `takeAreas` (`Models.swift:441-449`): 20.000 zufällige Änderungen vor dem Richten, kein falscher Ausschnitt; `testStraightenedAreasKnowTheirBars`. |
+| Wechsel vom Foto zum fertigen Blatt | bestanden | Nur einmal und nur, wenn nicht selbst gerollt oder vergrößert wurde (V`PracticeView.swift:956`); ein späteres Ergebnis nach Abschnittswechsel gilt nicht. Wer gleich „Start“ tippt, sieht den Wechsel beim Spielen. Wer gerollt hat, behält das Foto, bis die Noten neu geladen werden. |
+| Aufnahmen beim Verbinden und Kürzen | bestanden, außer K3 | `testTakesFollowTheirBars`; Aufnahmen des ganzen Stücks bleiben getrennt. |
+| Alte Daten | bestanden | Kein neues Feld; `[]`, `[3]`, `[9,2]`, `[1,2,3]` bleiben lesbar (`testStoredEmptyListsStayReadable`). |
+| Verlorene Funktionen | keine | Alle Änderungen gegen den Stand von Lauf 7 gelesen. Sind alle Bilddateien weg, zeigt das Stück die Abschnittsleiste; „Ganzes Notenblatt“ bleibt in den Angaben. |
+| Tests abgeschwächt? | nein | Keine alte Testdatei geändert, alle 188 alten Namen da, 12 neu in `AbschnitteTests.swift`. |
+
+## Tests und Läufe
+CI 52113396583 selbst gelesen: grün, **200 Tests, 0 Fehler**, Proxy 97 von 97, „Übersetzungen OK“; „Kern-Tests“ übersprungen, Kern unverändert. Das Protokoll zeigt nur die letzten Tests einzeln, die Summe nennt alle 200. Geprüft wurde `1d1e00386`: App-Ordner `bcda05517` und Packages `c7631cc2e` sind gleich `01e8b58aa`; anders sind nur Bau- und Fotoskripte und die Liste der aktiven Apps.
+
+**Wartet auf Fotos (Lauf 52113560252):** nicht erkannte Noten (31d, 31e, 31f, p03c, p22c, p36b), ganz durchspielen (25 bis 25f, p23b, p06b, p37b, p37c), Stück mit Blatt und Liste.
+**Auf keinem Foto zu sehen:** das Foto während des Rechnens und das Ladezeichen (N2). Der Fotolauf rechnet das Blatt vorher fertig (V`PracticeView.swift:922-926`, `:948`).
+
+**Nur am iPhone:** N2 mit echtem schiefem Foto, Dauer bis zum fertigen Blatt, ob der Abschnittswechsel stockt (das gedämpfte Foto wird dort auf dem Weg der Anzeige gerechnet, `PlainSheet.swift:22-27`), Rollen mit den Fingern im Augenblick des Wechsels, Ton, Bluetooth, VoiceOver.
