@@ -101,7 +101,7 @@ enum Plan {
 
     /// Umstieg zwischen zwei Flügen: gleicher Flughafen, nächster Abflug innerhalb von 24 h. Passte er nach Plan, bleibt er auch dann
     /// stehen, wenn der erste Flug erst nach dem Anschluss ankommt, egal wie viel später.
-    static func connection(from a: Flight, to b: Flight) -> Connection? {
+    static func connection<F: Planned>(from a: F, to b: F) -> Connection? {
         guard a.destination == b.origin else { return nil }
         let gap = Int(b.departure.timeIntervalSince(a.arrival) / 60)
         let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
@@ -116,13 +116,13 @@ enum Plan {
     }
 
     /// Reichte die Zeit von der Ankunft `at` bis zu `b`? Ja mit dem Richtwert, oder wenn schon der Plan nicht mehr vorsah; nie unter 30 Minuten.
-    static func reaches(_ b: Flight, at: Date, after a: Flight) -> Bool {
+    static func reaches<F: Planned>(_ b: F, at: Date, after a: F) -> Bool {
         let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival) / 60, need = Double(defaultConnectionMinutes + gateCloseMinutes)
         return b.departure.timeIntervalSince(at) / 60 >= min(need, max(30, planned))
     }
 
     /// Gehörten zwei Flüge nach Plan zusammen? Zählt auch, wenn einer davon annulliert ist.
-    static func belongs(_ a: Flight, before b: Flight) -> Bool {
+    static func belongs<F: Planned>(_ a: F, before b: F) -> Bool {
         let gap = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
         return a.uuid != b.uuid && a.destination == b.origin && gap >= 0 && gap < 86_400
     }
