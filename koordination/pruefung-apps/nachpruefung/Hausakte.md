@@ -74,3 +74,100 @@ Vor der Einreichung müssen die Fehler 1–3 behoben sein. Tests: 39 von 39 grü
 - Fotos- und Dateien-Auswahl am Gerät, Tempo bei vielen Seiten, Öffnen der ZIP.
 - „Ich“ unterhalb von „Haushalt“, zweite Frage der Begrüßung, leere App, große Schrift außerhalb der Bezahlseite: keine Bilder.
 - Übersetzungen nur stichprobenartig gelesen. Sieben der elf Vergleichsbilder habe ich nicht geöffnet.
+
+
+## 27.12., Funktion nach Umbau
+
+Code 2eff39bad (claude/scanner-leitbild). Nur Funktion, keine Noten. Verglichen mit d3f2f1e68 (Lauf 1, 22.12.) und 910b59989 (24.12. abends, letzter Stand vor der neuen Gestaltung).
+Pfade: V = `Apps/Hausakte/Sources/Views`, L = `…/Logic`, M = `…/Model`, T = `Apps/Hausakte/Tests/HausakteTests.swift`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Fehler gefunden. Ein mittlerer (N1), drei kleine (N2 bis N4), dazu drei kleine Verluste. Der Prüflauf fehlt noch.
+
+**Beleglage:** Prüflauf CI 52113322385 auf `claude/pruef-hausakte`: „Übersetzungen und Proxy“ grün, „App bauen (Hausakte)“ wartete beim Schreiben noch. „112 Tests grün“ steht nur im Titel von ba98d49b7 (26.12., 07:25), ohne Laufnummer. Die sechs Stände danach nennen keinen Testlauf. Deshalb heißt es unten „im Quelltext“, nicht „bestanden“. Endgültig bestanden erst, wenn der Lauf grün ist.
+
+### 1. Funktionen: vorher gegen heute (im Quelltext)
+| Funktion | Heute | Beleg |
+|---|---|---|
+| Scannen aus Leiste, Mappe, Lücke | da; neu auch „Nächstes Papier scannen“ | V/RootView:handle, V/FolderView:132, V/FiledView:130 |
+| Fotos und Dateien einlesen | da | V/RootView (Menü am Scannen-Knopf), V/ArchiveView (Importieren) |
+| Gratis-Grenze 15 Papiere, Bezahlseite, Wiederherstellen, Abo verwalten | da | T:341, V/FullAccessView, V/MeView:476 |
+| Ablegen: Art, Mappe, Person, Frist, Vorlauf | da | V/FilingView:295–351 |
+| Titelbausteine zum Antippen (Aussteller, Datum) | **verloren**; Titel wird vorgeschlagen und lässt sich nur noch tippen | früher `titleChips`, heute V/FilingView:424 |
+| Unsicherer Absender wird nachgefragt | da | V/FilingView:379, T:1192 |
+| Ablegen vor Ende der Erkennung, Nachlesen beim Start | da, siehe N2 und N3 | L/Scanning:286, T:710 |
+| Papier: Original, Text, Teilen, Umbenennen, Art, Mappe, Person, Text neu lesen, Löschen | da | V/DocumentView |
+| Frist ändern, „Datum stimmt“, „Hat keine Frist“, erledigt, zurückholen | da | V/DocumentView, T:1033, T:1341 |
+| Knöpfe „Frist ändern“ und „Erledigt“ bei der nächsten Frist in „Fristen“ | **verändert**: nur noch langes Drücken oder auf dem Papier | V/DeadlinesView:49–63, 310 |
+| Fristen nach Art filtern | **verloren**; dafür nach Jahren gruppiert | V/DeadlinesView:36, T:1357 |
+| Erinnerungstag je Zeile in „Fristen“ | **verändert**: steht auf dem Papier; in der Liste nur ein Hinweis, wenn etwas fehlt | V/DeadlinesView:75–88, V/DocumentView:224 |
+| Abgelaufen, Frist fehlt, Erledigt | da | V/DeadlinesView:108–187 |
+| Akte: Suche, nächste Frist, alle Mappen | da | V/ArchiveView |
+| Akte: „Zuletzt abgelegt“ | **verloren** | in V/ArchiveView nicht mehr vorhanden |
+| Akte: „x von 7 vollständig“ und fehlende Papiere je Mappe | **verändert**: sichtbar erst in der Mappe und in der Notfallmappe | V/ArchiveView (`status`), T:1163, T:1324 |
+| Notfallmappe: Familie gratis, weitere mit „Voll“, Kontakte, PDF | da | V/EmergencyView, T:359, T:1076 |
+| Haushalt, Personen, Sperre, Sprache, Aussehen, Export, Datenblatt, Löschen, Hilfe | da | V/MeView, T:559, T:772 |
+| Tipp auf eine Mitteilung öffnet das Papier; Neuzeichnen nach Mitternacht | da | HausakteApp:179, T:1089, T:1101 |
+
+Empfehlung zu den Verlusten: „Erledigt“ bei der nächsten Frist wieder sichtbar machen. Die übrigen sind vertretbar, wenn sie gewollt sind.
+
+### 2. Offene Punkte aus Lauf 1
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| 1 Falsche KI-Aussage | im Quelltext behoben | eigene Seite V/MeView:5–8; Test T:846 über 8 Sprachen |
+| 2 Falsche Kündigungsfristen | im Quelltext behoben | beide Sätze aus dem Bericht stehen in T:165 mit „keine Frist“, dazu 31 weitere; Gegenprobe T:210 |
+| 3 Löschen unvollständig | **teilweise** | Rückfrage nennt Papiere und PDFs in 8 Sprachen (T:870), PDF- und ZIP-Kopien werden entfernt (L/ArchiveExport:101, T:650). Zugestellte Mitteilungen bleiben: N1 |
+| 4 Erinnerungen aus, Anzeige sagt an | im Quelltext behoben | L/Reminders:187, T:482, T:499 |
+| 5 Sprachwahl wirkt nur halb | im Quelltext behoben | eigene Ansichten mit `T()`, T:858. iPhone Deutsch, App Französisch: kein Bild gesehen. Die Systemfragen zu Kamera und Face ID folgen der iPhone-Sprache |
+| 6 Zweiter Verzeichnisschaden | im Quelltext behoben | M/DocStore:317, T:632 |
+| 7 Unlesbares Verzeichnis löscht Erinnerungen | im Quelltext behoben | L/Reminders:128, T:513 |
+| 8 Beispielpreis | im Quelltext behoben | T:881 |
+| 8 Fehlertext beim Notfall-PDF | im Quelltext behoben | V/EmergencyView:91 |
+| 8 Hinweis auf iCloud-Backup | im Quelltext behoben | `sheet.backup.1`, `me.stamp.body` in 8 Sprachen, `docs/hausakte/privacy.html` |
+| 8 Hilfeseite | **nicht bestanden** | nach dem Umbau wieder falsch: N4 |
+| 9 Name, Anschrift, E-Mail | **offen, braucht den Inhaber** | Platzhalter in `docs/hausakte/privacy.html` und `support.html` |
+
+### 3. Funde „für alle Apps“
+| Fund | Ergebnis |
+|---|---|
+| Zahlenfelder | entfällt, keine Zahleneingabe |
+| Aussage zum KI-Dienst, Beispielergebnis auf eigenes Foto, Zustimmungssatz | entfällt, kein KI-Dienst; T:846 |
+| Mikrofon im Hintergrund | entfällt, kein Ton (`project.yml`) |
+| Apples Datenschutz-Datei | im Quelltext in Ordnung: C617.1 und CA92.1, keine erhobenen Daten |
+| Ladentext gegen Bezahlseite | stimmt überein: Jahresabo oder Einmalkauf, „kein Wochenabo“ (`Apps/Hausakte/docs/store-texte.md:44–46`) |
+| Löschen: Test über alle Schlüssel | **fehlt**; T:650 prüft nur die Sperre. Im Kern bleiben `core.positiveMoments` und `core.reviewAskedVersion` stehen (nichts Persönliches) |
+| Zugestellte Mitteilungen | **nicht bestanden**: N1 |
+| iCloud-Satz | vorhanden; „nur auf diesem iPhone“ steht aber weiter in `filing.storedHere` und im Kamera-Hinweis |
+| Schlüsselbund-Zähler, Erinnerung vor Testende | entfällt, kein Zähler für Auslesungen und kein Gratis-Test vorgesehen |
+
+### 4. Neue Mängel
+**N1 · mittel · Zugestellte Mitteilungen überleben das Löschen.**
+- Ablauf: Eine Erinnerung ist zugestellt und liegt in der Mitteilungszentrale. Papier löschen oder „Alle Daten löschen“. Titel des Papiers und Frist bleiben dort lesbar, auch auf dem Sperrbildschirm. Ebenso nach „Erledigt“.
+- Ursache: `SystemReminderCenter.remove` (L/Reminders:25) ruft nur `Reminders.cancel` im Kern, und der entfernt nur Geplantes. `run` (L/Reminders:147) kennt nur geplante Kennungen. `removeDeliveredNotifications` kommt in App und Kern nicht vor. Kein Fehler des Umbaus.
+- Lösung: In der App zugestellte Kennungen mit `akte.` abfragen und entfernen, wenn das Papier weg oder die Frist erledigt ist; bei „Alle Daten löschen“ alle.
+- Test: `FakeCenter` um zugestellte Kennungen erweitern. Nach `eraseEverything`, nach dem Löschen eines Papiers und nach „Erledigt“ darf die zugehörige nicht mehr da sein, eine fremde bleibt.
+
+**N2 · klein · Unterbrochene Texterkennung läuft nach „Erneut versuchen“ nicht weiter.**
+- Ablauf: Verzeichnis beim Start unlesbar, danach „Erneut versuchen“ oder Rückkehr in die App. Papiere ohne Text bleiben bis zum nächsten App-Start ohne Text und Frist.
+- Ursache: `store.load()` ohne `recognizePending()` (V/ArchiveView:92, V/RootView:155, HausakteApp:180); nur Start und Neuaufbau rufen es auf.
+- Lösung: nach jedem gelungenen Nachladen `recognizePending()` starten. Test: Verzeichnis unlesbar, wiederherstellen, nachladen; `needsText` ist danach falsch.
+
+**N3 · klein · Früh abgelegt: Die Person fehlt.**
+- Ablauf: Papier mit dem Namen einer Person ablegen, bevor die Erkennung fertig ist. Titel, Art, Mappe und Frist werden nachgetragen, die Person bleibt „Ganzer Haushalt“.
+- Ursache: `applyText` (L/Scanning:299–316) setzt keine Person; nur die Ablegen-Seite tut es (V/FilingView:422).
+- Lösung: Person als offenes Feld führen und nachtragen, wenn sie nicht selbst gewählt wurde. Test: wie T:726, mit Person im Text.
+
+**N4 · klein · Hilfeseite nennt einen Knopf, den es nicht gibt.**
+- `docs/hausakte/support.html` sagt: auf „Bitte eintragen“ tippen (Englisch „Please enter“). Der Knopf heißt „Frist eintragen“ / „Add a deadline“ (V/DocumentView:353).
+- Lösung: Text angleichen. Test: beide Knopfnamen kommen in der Hilfeseite vor.
+
+**Am Gerät ansehen (nicht belegt):** Tipp auf eine Erinnerung, während Ablegen-Seite oder Bezahlseite offen ist. Aus dem Quelltext bleibt offen, ob das Papier danach erscheint (V/RootView:94–110).
+
+### 5. Übersetzbarkeit und Tests
+- Kein sicherer Übersetzungsfehler gefunden. Geprüft durch Lesen, vor allem `PaperFeature.swift`, `QuoteLocator.swift` und die Änderungen seit ba98d49b7. Swift lief hier nicht.
+- Texte: 376 Schlüssel in jeder der 8 Sprachen, gleiche Platzhalter, kein benutzter Schlüssel fehlt; `scripts/check_strings.py` meldet „Übersetzungen OK“.
+- Tests durchgelesen: keine Stelle gefunden, die erkennbar nicht mehr zum Code passt. Die neue Aufteilung der Notfallmappe (T:1702) nachgerechnet: alle 48 Fälle stimmen.
+- Die Tests, die mit echter Texterkennung oder an Bildpunkten messen (T:913, T:1521, T:1682, T:1760, T:1799), lassen sich nur im Lauf beurteilen.
+
+### 6. Nicht prüfbar
+- Kamera, echte Scans, Face ID, zugestellte Mitteilungen, Käufe mit echten Preisen, Tempo bei vielen Seiten.
+- Neue Bildschirmfotos dieses Standes lagen nicht vor. Übersetzungen nur in Stichproben gelesen.
