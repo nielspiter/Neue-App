@@ -102,9 +102,10 @@ final class WortlautUITests: XCTestCase {
         XCTAssertFalse(app.buttons["consent.go"].exists)
     }
 
-    /// Ohne Abo führen PDF und ein dritter Ordner zur Bezahlseite.
+    /// Ohne Abo führen PDF und ein dritter Ordner zur Bezahlseite. `-qaPlan free`: Ein abgebrochener Kauf-Test kann im Simulator ein Abo
+    /// hinterlassen; davon hängt dieser Test nicht ab.
     func testPDFNeedsPlus() {
-        launch(["-seedDemo", "YES", "-openFirst", "YES", "-core.devUnlock", "NO"])
+        launch(["-seedDemo", "YES", "-openFirst", "YES", "-qaPlan", "free"])
         let share = app.buttons["Teilen"].firstMatch
         XCTAssertTrue(share.waitForExistence(timeout: 20))
         share.tap()
@@ -115,7 +116,7 @@ final class WortlautUITests: XCTestCase {
     }
 
     func testThirdFolderNeedsPlus() {
-        launch(["-seedDemo", "YES", "-startTab", "folders", "-core.devUnlock", "NO"])
+        launch(["-seedDemo", "YES", "-startTab", "folders", "-qaPlan", "free"])
         let new = app.buttons["Neuer Ordner"].firstMatch
         XCTAssertTrue(new.waitForExistence(timeout: 20))
         new.tap()

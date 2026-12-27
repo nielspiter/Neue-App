@@ -135,7 +135,7 @@ struct FoldersView: View {
 
     /// Gratis bis zwei Ordner, sonst die Bezahlseite.
     private func newFolder() {
-        guard FreePlan.allowsFolder(existing: stored.count, hasAccess: core.purchases.hasAccess) else { openPlus(); return }
+        guard FreePlan.allowsFolder(existing: stored.count, hasAccess: core.purchases.hasPlus) else { openPlus(); return }
         newName = ""
         naming = true
     }

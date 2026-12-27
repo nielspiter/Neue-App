@@ -128,7 +128,7 @@ struct ProfileView: View {
     // MARK: Liste
 
     @ViewBuilder private var settings: some View {
-        let hasPlus = core.purchases.hasAccess || DemoData.showsPlus
+        let hasPlus = core.purchases.hasPlus || DemoData.showsPlus
         if hasPlus {
             row(T("me.plus"), value: T("me.plus.active")) { showManage = true }.accessibilityHint(T("me.manage"))
         } else {

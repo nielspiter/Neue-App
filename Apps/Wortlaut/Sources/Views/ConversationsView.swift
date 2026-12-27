@@ -251,7 +251,7 @@ struct ConversationsView: View {
 
     /// In den vollen Beispieldaten hätte der Nutzer Plus, dort fehlt die Zeile. `-demoCount 2` zeigt sie.
     private var showsAllowance: Bool {
-        !core.purchases.hasAccess && !DemoData.showsPlus
+        !core.purchases.hasPlus && !DemoData.showsPlus
     }
 
     private var allowanceLine: some View {

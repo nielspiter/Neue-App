@@ -1017,7 +1017,7 @@ struct TranscriptView: View {
 
     private func share(_ format: ExportFormat) {
         // Text und Ton immer gratis; PDF und Untertitel gehören zum Abo.
-        guard FreePlan.allows(format, hasAccess: core.purchases.hasAccess) else { openPlus(); return }
+        guard FreePlan.allows(format, hasAccess: core.purchases.hasPlus) else { openPlus(); return }
         if let url = Exporter.file(format, conversation: conversation, options: .saved) {
             shareItem = ShareFile(url: url)
         } else {
@@ -1026,7 +1026,7 @@ struct TranscriptView: View {
     }
 
     private func makeSummary() {
-        guard FreePlan.allowsSummary(hasAccess: core.purchases.hasAccess) else { openPlus(); return }
+        guard FreePlan.allowsSummary(hasAccess: core.purchases.hasPlus) else { openPlus(); return }
         guard summary.job == nil else { problem = T("summary.other"); return }
         summary.start(conversation, context: context)
     }

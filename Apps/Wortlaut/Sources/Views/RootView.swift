@@ -109,7 +109,7 @@ struct RootView: View {
     /// Weg zur Aufnahme: Gratis-Grenze, noch offene Fragen des iPhones, Einverständnis.
     private func startRecording() {
         let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
-        guard Allowance.canRecord(dates: dates, hasAccess: core.purchases.hasAccess) else {
+        guard Allowance.canRecord(dates: dates, hasAccess: core.purchases.hasPlus) else {
             showPlus = true
             return
         }
@@ -197,7 +197,7 @@ struct RootView: View {
     /// Nach der ersten fertigen Abschrift je einmal, nacheinander: Mitteilung „angehalten“ und danach die Bezahlseite.
     private func offerOnce() {
         let defaults = UserDefaults.standard
-        offersPlusNext = !core.purchases.hasAccess && !defaults.bool(forKey: "wortlaut.firstOfferShown")
+        offersPlusNext = !core.purchases.hasPlus && !defaults.bool(forKey: "wortlaut.firstOfferShown")
         Task { @MainActor in
             let asks = await AlertPermission.status() == .open && !defaults.bool(forKey: "wortlaut.alertsAsked")
             try? await Task.sleep(for: .seconds(2.5))
@@ -212,7 +212,7 @@ struct RootView: View {
     }
 
     private func offerPlusIfNext() {
-        guard offersPlusNext, !showRecorder, !core.purchases.hasAccess else { return }
+        guard offersPlusNext, !showRecorder, !core.purchases.hasPlus else { return }
         offersPlusNext = false
         UserDefaults.standard.set(true, forKey: "wortlaut.firstOfferShown")
         Task { @MainActor in
