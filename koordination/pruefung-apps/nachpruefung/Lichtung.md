@@ -282,3 +282,95 @@ Neu seit dem Umbau: „Doch behalten“ im Stapel, Kopien verschonen, Zurückneh
 ## 7. Nicht prüfbar
 
 Bau und Mac-Tests des heutigen Stands (Lauf offen), Texterkennung mit echten Screenshots, iCloud „Speicher optimieren“, geteilte Mediathek, begrenzter Zugriff am Gerät, Tempo bei großer Mediathek, Kauf und Wiederherstellen, Mitteilungen, Bilder des heutigen Stands (gibt es noch nicht).
+
+# 27.12., Funktion nach N1–N3
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Zuletzt nachgeprüfter Stand `54dc3ead4`, heute `6d2a55815` (ein Commit dazwischen, ganz gelesen). Pfade wie oben. Ein Bericht des Bauers lag nicht vor.
+
+**Urteil: Funktion bestanden.** N1 bis N3 und K1 bis K7 sind behoben, K8 war nur ein Hinweis. Keine verlorene Funktion, kein schwerer oder mittlerer neuer Mangel. F1 bis F5 sind klein und gehören in den nächsten Lauf. Offen bleiben die Fotos und die Kontaktdaten des Inhabers.
+
+## 1. Prüflauf
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Geprüfter Stand | gleich | App-Ordner `bdd68ff96` und `Packages` `a8a98a40c` sind in `6d2a55815` und `b3549c3e8` identisch; anders sind nur zwei CI-Dateien und die App-Liste |
+| Mac-Lauf 52161963213 | grün | Schritt „Bauen und testen“ mit Erfolg beendet; er bricht bei jedem roten Test ab (`pipefail`), „Rote Tests mit Namen“ übersprungen |
+| Testzahl im Protokoll | **nicht belegt** | Das Protokoll endet mitten im letzten Bedien-Test („Nichts gelöscht“ gefunden). Die Zeilen „Executed … tests“ und „TEST SUCCEEDED“ fehlen; bei Boerse 14, Startbahn 16 und Heimtunnel 12 stehen sie da |
+| Tests im Quelltext | 187 (vorher 173) | 184 App-Tests, 3 Bedien-Tests; Kern-Tests in diesem Lauf übersprungen, der Kern ist unverändert |
+| Tests abgeschwächt oder entfernt? | nein | 14 neue; seit `54dc3ead4` kein Test entfernt, nur Sätze ergänzt; kein übersprungener Test (`XCTSkip`) |
+| Unter Linux gerechnet | 140 App-Tests, 132 grün | Einer der acht roten ist einzeln sechsmal grün (Nebenläufigkeit meines Nachbaus). Sieben scheitern an der Umgebung (Zahlenformat, fehlende Bilder und Texte im Paket, Dateipfade); Texte, Datenschutz-Datei und Webseiten davon von Hand geprüft |
+
+## 2. N1 bis N3, K1 bis K8
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Gerettetes bleibt gerettet | bestanden | `rescue` LibraryStore:232, benutzt in PassView:52, SeriesViews:399 und bei „je ein Bild behalten“ (:643). Gegenprobe: ohne diese Änderung werden drei neue Tests rot, und die Zufallsfolgen melden 464 Fälle |
+| N2 nur eine Strecke | bestanden, Rest F2 | `isOneWay` SureRule:149, `testOneWayOnly`, sechs neue Sätze in `tricky`; Wien–Graz–Wien, „und zurück“, „2 Fahrten“ selbst nachgerechnet: nicht sicher |
+| N3 Monat mit kurzem Jahr | bestanden, Rest F3 | alle Sätze aus N3 und „Dez 27“ geschützt; ExpiryParser:433-494, `testFutureDateIsNeverAnOldScreenshot`; Gelesenes wird neu gelesen (`ReadingCache.version` 5) |
+| K1 Abgewähltes bleibt abgewählt | bestanden, Folge F4 | `Choices.spared`, alte Daten bleiben lesbar (`testChoicesOfEarlierVersionsAreKept`) |
+| K2 iCloud auf allen Geräten | bestanden | `expired.hint` in 8 Sprachen gelesen; steht am Ende jeder Löschliste (`AfterNote`) |
+| K3 Grenz-Blatt nach dem Kauf | bestanden im Code | MeView:379-386, `testLimitSheetClosesOnceUnlocked`; der Kauf löscht nichts. Echter Kauf nicht prüfbar |
+| K4 Farben in Hilfe und Laden | bestanden | support.html, STORE.md: kein „blau“ oder „blue“ mehr, Test verbietet es |
+| K5 angezeigte Mitteilungen | bestanden | LibraryStore:702-706, `testReminderIsRemovedPlannedAndShown` |
+| K6 feste Reihenfolge im Durchgang | bestanden im Code | `steady` Models:473, PassView:206-212, `testOrderStaysWhileThePassIsOpen` |
+| K7 Kopie im Album bleibt | bestanden, Rest F5 | `albumsFirst` Models:248, `testCopyInAnAlbumIsKept`; Hinweis in 8 Sprachen |
+| K8 Kamera-Text | unverändert, nur Hinweis | project.yml:35 |
+
+## 3. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Nie ein Bild löschen, das nicht vorgemerkt oder vorgewählt gelassen wurde | bestanden, Rest F1 | 80 000 Zufallsfolgen am echten Speicher der App (rund 69 000 Löschungen): Vormerken, Serien, Wählen, Retten, Zurücknehmen, Abwählen, Neustart, Löschen und Favoriten in der Fotos-App, Zugriff entzogen und wieder erteilt. Drei Meldungen: zweimal F1 (in einer Reihenfolge, die die App selbst kaum zulässt), einmal gewollt (Herz gesetzt und wieder entfernt, die Vormerkung galt noch) |
+| Von jedem Motiv bleibt ein Bild, sonst Frage | bestanden | dieselben Folgen, kein Verstoß |
+| Neuer Favorit, noch nicht abgeglichen | bestanden | steht kurz noch in der Vorwahl, die letzte Prüfung löscht ihn nie (DeletionGuard:49-64) |
+| Geteilte Alben | bestanden | kommen nicht vor, `fetchOptions` in PhotoSource, unverändert |
+| „Sicher vorbei“ nur bei belegtem Datum | bestanden, Rest F2 | 10 Datumsformen je Sprache in 8 Sprachen: „18.–20.10.“ und zwei Tage nie sicher; „08/10“ im Englischen nie sicher |
+| Jahreswechsel | bestanden | Aufnahme 28.12.2026 mit „3.1.“ gilt bis 3.1.2027; Aufnahme 2.1.2027 mit „28.12.“ gilt bis Dezember 2027 |
+| Gutscheine und Garantien | bestanden | nie „sicher“, nie vorgewählt (SureRule lässt nur Bordkarte und Ticket zu); Rest F3 |
+| Anzahl, Größe, Summe der Bereiche nach dem Löschen | bestanden | in jeder der rund 69 000 Löschungen nachgerechnet; Rest auf dem Start: F4 |
+| Texte zu iOS | bestanden | „30 Tage in Zuletzt gelöscht“, „bis zu … werden frei, sobald …“, iCloud-Satz |
+| Was das Gerät verlässt | bestanden | kein Netzaufruf im Code der App; Datenblatt „keine Daten erfasst“, neue Merker stehen in privacy.html |
+| C617.1 | bestanden | `Resources/PrivacyInfo.xcprivacy`, Test `testPrivacyFileNamesFileTimes` |
+| 8 Sprachen | bestanden | je 325 Texte, `check_strings.py` meldet OK |
+
+## 4. Neue Mängel, alle klein
+
+### F1: Selbst gewähltes Bild einer Serie geht durch „Zurücknehmen“ verloren (gab es schon vorher)
+- **Ablauf:** Serie 1 „vormerken“. In Serie 2 ein anderes Bild antippen, damit es bleibt. Menü, „Zurücknehmen“, Serie 1 noch einmal vormerken. Serie 2 zeigt wieder den Vorschlag der App; „vormerken“ legt jetzt das selbst gewählte Bild auf den Stapel. Nachgerechnet: `keepers` ist leer, vorgeschlagen wird `d`, das gewählte Bild.
+- **Warum klein:** Die Seite zeigt vor dem Tippen groß, was bleibt; danach kommen Stapel, iOS-Rückfrage und 30 Tage.
+- **Ursache:** `choose` (LibraryStore:256) ändert die gemerkten früheren Stände nicht, dasselbe Muster wie N1.
+- **Lösung:** `choose` auch in allen `passHistory`-Ständen eintragen.
+- **Test:** `markSeries(1)`, `choose("d", in: 2)`, `undoPass()`: `d` bleibt gewählt, Serie 2 schlägt `c` vor.
+
+### F2: Zeichen für Hin und Zurück, die nicht in der Liste stehen (Rest von N2)
+- **Ablauf:** Zugticket mit einem Datum und „Wien ⟺ Graz“, „⇵“, „🔄“, „⭤“ ist nach zwei Tagen vorgewählt, ebenso „Wien = Graz“, „Wien ≥ Graz“, „Wien z Graz“. Das sind denkbare Lesefehler für „⇄“; ob die Texterkennung sie macht, ist hier nicht prüfbar. Auch zwei Zugnummern („RJ 653“, „RJ 760“) gelten als sicher.
+- **Ursache:** SureRule:145 zählt verbotene Zeichen auf, statt nur bekannte zu erlauben; `leftover` (:111) sieht nur Buchstaben, Ziffern und wenige Zeichen. Für Züge gibt es keine Grenze wie bei der Flugnummer.
+- **Lösung:** zwischen zwei Orten nur Leerraum, Zeilenwechsel, „-“, „–“, „/“, „→“, „>“ und die eindeutigen Wörter erlauben („z“ nur mit „do“); höchstens eine Zugnummer.
+- **Test:** diese Sätze in `tricky`; die 17 klaren Tickets bleiben sicher.
+
+### F3: Weitere Schreibweisen für ein Datum in der Zukunft (Rest von N3)
+- **Ablauf:** Über ein Jahr alter Screenshot „gültig 01/25-12/27“, „válido até dezembro de 27“, „diciembre de 27“, „bis Ende 27“, „gültig bis Q3 27“, „KW 45/27“ oder „EXP 12 27“ steht unter „Alte Screenshots“ mit „ohne Datum in der Zukunft“, und „Alle wählen“ nimmt ihn mit. Ebenso „24 Monate Garantie, Kauf 03.05.2025“. „Gutschein, 3 Jahre gültig“ steht unter „Abgelaufen, zum Prüfen“. Vorgewählt ist nichts davon.
+- **Ursache:** Bei „01/25-12/27“ greift `looseYear` und liest 2012 (ExpiryParser:431, 465), `shortMonthYear` (:434) schließt einen Strich davor aus. „de“ fehlt in `nameShortYear` (:436). Zeiträume liest die App gar nicht.
+- **Lösung:** Bereich Monat/Jahr bis Monat/Jahr lesen, „de“ zulassen; bei „Garantie“, „warranty“, „gültig“ mit „Monate“ oder „Jahre“ nicht vorschlagen.
+- **Test:** diese Sätze in `testFutureDateIsNeverAnOldScreenshot`.
+
+### F4: Verschonte Kopien und abgewählte Tickets zählen weiter zu „können weg“ (Folge von K1)
+- **Ablauf:** Einzige Kopie (3 MB) antippen, damit sie bleibt, zurück zum Start: Dort steht weiter „3 MB können weg“, ebenso auf „Gelöscht“ als Rest. Nachgerechnet: vorher und nachher 3 000 000. „Hier ist schon aufgeräumt“ kommt so nie.
+- **Ursache:** `proposal` (Models:383) kennt `spared` nicht. Früher galt das Abwählen nur auf der Seite, jetzt dauerhaft.
+- **Lösung:** `spared` in den Summen abziehen; auf der Seite der Kopien und Tickets weiter zeigen.
+- **Test:** `spare("k", true)`: `proposedBytes` ist 0, die Kopie steht weiter in `duplicates`.
+
+### F5: „Das Original bleibt immer“ stimmt nicht mehr immer (Folge von K7)
+- **Ablauf:** Die neuere Kopie liegt in einem Album, das ältere Original nicht. Jetzt bleibt die Kopie, das ältere Bild ist vorgewählt; darüber steht „Das Original bleibt immer“ (`dups.count`, 8 Sprachen). Der Inhalt ist gleich, das Datum in der Mediathek kann abweichen.
+- **Lösung:** „Ein Bild bleibt immer“ in 8 Sprachen. Nebenbei fehlt in privacy.html:16 ein Komma („gewählt, zum Löschen vorgemerkt“).
+- **Test:** `dups.count` enthält in keiner Sprache „Original“.
+
+## 5. Wartet auf Fotos (Lauf 52171077317, bei der Prüfung noch im Bau)
+
+- Neuer Satz in `expired.hint` und `dups.hint`: ganz lesbar, auch Polnisch, Französisch, größte Schrift und kleines iPhone.
+- Vorgemerkt mit „Doch behalten“ (22b), Gratis-Grenze ganz und zum Teil (23, 23b), „Nichts gelöscht“ (24b), „Kein Bild bliebe“ (10b).
+- Begrenzter und abgelehnter Zugriff (01d, 02c, 02d, 09c), ungelesene Screenshots (21c), Rückfragen unter „Ich“ (25c bis 25e).
+
+## 6. Nicht prüfbar
+
+Texterkennung mit echten Screenshots, echter Kauf und das Schließen des Grenz-Blatts danach, Mitteilungen, iCloud, geteilte Mediathek und begrenzter Zugriff am Gerät, Alben-Abfrage von iOS bei K7, Tempo bei großer Mediathek. **Weiter offen, braucht Inhaber:** Name, Anschrift und E-Mail in privacy.html und support.html.
