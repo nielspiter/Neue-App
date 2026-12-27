@@ -3,7 +3,10 @@
 Stand: `claude/zyklus-leitbild`, Commit `a4a53b37c6ca8dbcacd5824893ce20d47ce0d7d2` (Basis 95b4ee1aa), [skip ci]. Auftrag: nachpruefung/Zyklus.md, N1–N4 und K1–K10.
 
 ## Prüflauf
-- **Mit Xcode nicht gebaut und nicht getestet.** Kein GitHub-Lauf gestartet, kein Prüfzweig angelegt, Mac nicht benutzt.
+- **Mit Xcode steht noch kein Ergebnis fest.** Auf Anweisung des Hauptstrangs läuft dieser Stand über GitHub statt über den Mac: Prüfzweig `claude/pruef-zyklus1`, Commit `467549ff76e78f9c4458dc626fdf4d4099c5fe20` (App-Stand a4a53b37c, nur Intel-Mac, 150 Minuten und Liste „Zyklus“ geändert).
+  - Bau und Tests: Lauf **52190067927** (CI). Übersetzungen und Proxy erfolgreich, „App bauen (Zyklus)“ wartet auf einen Mac.
+  - Voller Fotosatz: Lauf **52190226694** (Bildschirmfotos), angestoßen, noch ohne Fotos.
+- Vor dem Start den Diff der Oberfläche und der Sperre noch einmal auf Übersetzungsfehler gelesen (Importe, async/MainActor, Typen in Ansichten): nichts gefunden, nichts geändert. Das ersetzt keinen Bau.
 - Hier unter Linux: alle Swift-Dateien ohne Syntaxfehler gelesen. Rechen- und Tagebuchteil übersetzt (Datenbank durch einfachen Ersatz vertreten): 107 Tests, 0 Fehler, davon 25 neue. Nicht dabei: 14 vorhandene Tests und der neue `testOpeningTheAppLogsNothing`; sie brauchen SwiftUI, den Kern oder die echte Datenbank.
 - **Die Oberfläche (SwiftUI) und die Sperre wurden hier nicht auf Typfehler geprüft.** Dort sind Baufehler am ehesten möglich.
 - Gegenprobe: 18-mal je eine Änderung zurückgenommen, jedes Mal scheiterte der passende Test. Es waren gezielte Rücknahmen; gegen den kompletten alten Stand lassen sich die neuen Tests nicht übersetzen.
@@ -42,6 +45,7 @@ Texte in 8 Sprachen, Hilfe- und Datenschutzseite (Sperre, Nachfrage), Store-Text
 - Sperre gebaut, weil iOS die Abfrage übernimmt und die App keinen Code speichert. Hat das iPhone keinen Code mehr, öffnet die App ohne Abfrage, sonst käme niemand an die eigenen Einträge.
 
 ## Offen
-- Bau und alle Tests mit Xcode, danach Prüfzweig und voller Fotosatz (Frage auf „Heute“, breites Fenster, Verlauf mit Lücke, Berichtsvorschau, auch in größter Schrift).
+- Ergebnis der beiden Läufe, danach alle Fotos ansehen.
+- Der Fotosatz zeigt mehrere neue Ansichten **nicht**, weil es dafür keine Beispieldaten gibt: Frage nach offenen Tagen, breites fruchtbares Fenster, Verlauf mit Lücke, Seite nach einer Schwangerschaft, Berichtsvorschau, Sperre.
 - Nur am Gerät prüfbar: Sperre, Abdeckung, Dateischutz (auch wenn das iPhone bei offener App gesperrt wird), Mitteilungen.
 - Beim Inhaber: Ja zu den fruchtbaren Tagen, Marke, Anschrift.

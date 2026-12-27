@@ -1110,3 +1110,42 @@ Leicht 9, menschlich 9 (9/9/8), eigenständig 9, **Klarheit 8, Handwerk 8** (je 
 - Fotos 25, 47, 59 neu und zum richtigen Zeitpunkt.
 
 **Nicht gebaut (je nur ein Prüfer):** blasser Knopf ohne Preis (A-D3), Fristbalken (A-D6), Zeile zu CHF (B-D2; X2 trotzdem beheben), Fuß der Bezahlseite in größter Schrift (B-D4, nur soweit für E2 nötig), Bildtexte in größter Schrift (B-D5), Treppe bei „Noch nicht billiger“ (C-D5), Datentext auf „Ich“ (C-D6).
+
+# 27.12., Funktion nach Lauf 15
+`74dcb3820` gegen `6a009569a` (Lauf 14) · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Quelltext, Tests und Protokoll gelesen; Lage der Beschriftung und Versand je Messung in einem eigenen Nachbau (Python) durchgerechnet. Einen Bauer-Bericht gibt es nicht. Nichts am Gerät bedient, keine neuen Fotos gesehen.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres, drei kleine Punkte (Y1–Y3).** E1 bis E5 und X1 bis X3 wirken, E1, E5 und X1 mit kleinem Rest. Keine Funktion verloren.
+
+## Auftrag E1–E5
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| E1 Ausführung fehlt | bestanden, Rest Y1 | Warten alle, steht oben „Ohne Ausführung nicht geprüft“ (`Sources/Pruefstand.swift:105`), auf „Wache“, „Gekauft“ und der Einzelseite; während der Prüfung weiter „Wird geprüft …“. „Ausführung wählen“ ist der volle Knopf (V`WatchListView.swift` `ausweg`, V`BoughtView.swift` `KaufKarte`, V`WatchDetailView.swift` `wahlKnopf`) und stellt die Ausführungen auf der nächsten Seite gleich zur Wahl. Gibt es schon Geld zurück, bleibt das der Hauptknopf. Ohne Netz sagt es ein Fenster, der Grund bleibt. In 8 Sprachen gelesen: richtig. Test `testMissingVariantIsTheNextStep` |
+| E2 Bezahlseite | bestanden | Alle Pflichtangaben in 8 Sprachen gelesen: Name des Abos, Preis und Laufzeit je Tarif, Tag und Betrag der ersten Abbuchung, automatische Verlängerung, Kündigung bis 24 Stunden vorher, Wiederherstellen, Bedingungen, Datenschutz. Der Fuß ist unverändert und steht fest; nur in sehr großer Schrift stehen die drei Verweise wie bisher im gerollten Teil. Das Bild nimmt nur freien Platz und fehlt unter 40 pt (V`Bezahlseite.swift`, `bildHoehe`), es verdrängt also nichts. Test `testPaywallPictureNeverPushesThePrices` |
+| E3 Shop-Knopf | bestanden | Vor dem Wunschpreis nur Umriss, beim Treffer voll (V`WatchDetailView.swift`, `mainAction`); er bleibt bedienbar |
+| E4 Linkwechsel | bestanden | Schon beim Tippen eines anderen Links verschwinden Preis, Laden, Name, Versand und Vorschlag der alten Seite (`Sources/Eingabe.swift`, `andereSeite`, `sicht`). Da steht „–“ und „Neuer Link, Preis noch nicht geholt“, der Knopf holt den Preis; anlegen geht vorher nicht. Eigene Eingaben bleiben, mit dem alten Link kommt alles zurück. Beim Holen wird wirklich geleert (`beginne`), auch wenn die neue Seite nicht lädt. Test `testAnotherLinkHidesTheOldPage` |
+| E5 Startpreis | bestanden, Rest Y2 | Steigt der Preis, steht die Beschriftung unter der ersten Stufe (V`Treppen.swift`, `unterDerStufe`). Der Fall aus Bild 66 stimmt. Nachgebaut: 400.000 zufällige Verläufe in fünf Bildgrößen, **0 Berührungen** mit Stufe, Linie, Rand oder anderer Schrift. Test `testStartPriceStandsAtTheFirstStep` |
+
+## Offene Punkte aus Lauf 14
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| X1 Versand je Messung | bestanden, Rest Y3 | Bevor ein anderer Versand gilt, bekommt jede frühere Messung den bisherigen fest (`Sources/WatchService.swift`, `settle`). Startpreis, Verlauf, Tiefstpreis und „weniger als am …“ rechnen damit. Ändert sich nur der Versand, entsteht eine Stufe, nach dem Kauf nicht. Eigener Versand gilt weiter für alle Messungen. Nachgebaut: 1,2 Millionen Schritte mit bis zu drei Shops; bei Preis- und Shopwechsel **0 rückwirkende Änderungen**. Alte Daten lesbar (freiwilliges Feld). Tests `testEveryPriceKeepsItsShipping`, `testOldPricesWithoutShippingStayReadable` |
+| X2 Währung nach der Frist | bestanden | `Claim.waehrung` ist nach der Frist leer, sichtbar und vorgelesen. Test `testCurrencyIsSilentAfterTheDeadline` |
+| X3 Unlesbarer Betrag | bestanden | Versand und Wunschpreis nennen den Grund unter dem Feld, Sichern ist so lange gesperrt. Test `testUnreadableAmountsInTheFormNameAReason` |
+
+## Neue Aufgaben
+| ID | Schwere | Befund, Beleg, Ablauf | Lösung | Test |
+|---|---|---|---|---|
+| Y1 | klein, neu | **Steht die wartende Wache oben und prüft die App andere, fehlt bei ihr der Grund.** Ablauf: Beim Anlegen einen eigenen Preis eintragen, statt eine Ausführung zu wählen; dazu eine zweite Wache, die geprüft wird. Oben steht „Prüft beim Öffnen“, darunter die Wache nur mit „Ausführung wählen“. Vorher stand daneben „Mehrere Ausführungen“ (V`WatchListView.swift`, `ausweg`). Nicht mittel: Der Titel sagt „1 von 2“, beim Anlegen stand der Satz, die Treppe ist gepunktet, vorgelesen wird der Grund. „Gekauft“ löst es schon richtig (`sagtWahl`) | Wie bei „Gekauft“: „Ohne Ausführung nicht geprüft“ über dem Knopf, wenn die Zeile oben anderen gilt | Zwei Wachen, eine wartet: Der Satz steht bei ihr |
+| Y2 | klein, Rest von E5 | **Bei manchem Verlauf steht der Startpreis weiter über einer höheren Stufe.** Zwei Fälle: Der Preis steigt und fällt bald unter den Start (80, 84, 79 € in den ersten zwei von acht Wochen), oder unter der ersten Stufe ist kein Platz, weil der Wunschpreis knapp darunter liegt. Nachgerechnet bei steigendem Anfang und vorgeschlagenem Wunschpreis: 5 % der zufälligen Verläufe im hohen Bild, 9 bis 13 % im niedrigen oder in größter Schrift; mit sehr nahem Wunschpreis bis 33 %. Betrag und Tag im Text stimmen immer | In diesen Fällen einen kurzen Strich von der Schrift zur ersten Stufe ziehen oder die Beschriftung weglassen | Verlauf 80, 84, 79 in den ersten zwei Wochen: Abstand zur ersten Stufe oder keine Beschriftung |
+| Y3 | klein, Rest von X1 | **Wird der gerade günstigste Shop ohne Versandangabe entfernt, ändert sich seine Messung rückwirkend.** 80 € ohne Versand, dann diesen Shop entfernen, der übrige nimmt 4,90 €: Aus 80 € werden im Verlauf 84,90 €. Ursache: `removeLink` stellt `urlString` schon um (`Sources/Models.swift:297-300`), `settle` erkennt den Shopwechsel nicht mehr. Im Nachbau der einzige Weg zu einer rückwirkenden Änderung | Versand vor dem Entfernen an den Messungen festhalten | Zwei Shops, günstigeren ohne Versand entfernen: 80 € bleibt |
+
+Gut zu wissen: Steht nach dem Tippen etwas im Linkfeld, das gar kein Link ist, zeigt das Formular nach dem Schließen der Tastatur wieder Preis und Laden der alten Seite. Der Hauptknopf verlangt dann einen Link.
+
+## Verlorene Funktionen, Tests und Lauf
+- Alle Kennungen von Knöpfen und Feldern sind noch da, eine neu (`newLink`). „Jetzt prüfen“ und die Zeile „Ausführung wählen“ beim Shop fehlen nur, solange der volle Knopf dasselbe für den einzigen Shop tut. 273 Texte in jeder der 8 Sprachen, `check_strings.py` ohne Fehler, C617.1 vorhanden. Nichts Neues verlässt das Gerät.
+- **GitHub-Lauf 52166089360 selbst gelesen: grün, Commit `62d355f8c`, 160 Tests, 0 Fehler.** `Apps/Preiswacht`, `Packages` und `proxy` sind dort und in `74dcb3820` gleich. Kern-Tests übersprungen, Kern unverändert. Das Protokoll nennt die neuen Tests nicht einzeln; 160 im Quelltext, 160 gelaufen.
+- 152 → 160: acht neue Tests, keiner entfernt. Der rote Lauf 52144039673 war ein Übersetzungsfehler in zwei Testzeilen, danach nur anders geschrieben, gleiche Werte. Zwei alte Tests angepasst (kürzerer Satz, Tag als Angabe), nicht abgeschwächt.
+- Nur gelesen, nicht getestet: die Knöpfe selbst, der Sprung von der Liste zur Ausführung, der Umriss beim Shop-Knopf.
+
+**Wartet auf Fotos (Lauf 52179133273, in der Warteschlange):** Bezahlseite mit Bild normal, klein, dunkel, größte Schrift · Kauf und Wache ohne Ausführung (62, 64, probe-73, 84, 85) · teurer geworden (66, probe-86) · anderer Link (27, probe-87) · Umriss-Knopf (08, 09, 14) · 25, 47, 59 zum richtigen Zeitpunkt. Die Bilder auf dem App-Zweig zeigen noch Lauf 14.
+**Nur am iPhone:** Update über eine ältere Fassung mit gespeicherten Wachen, Ausführungen direkt nach dem Seitenwechsel, Fenster ohne Netz, Tastatur beim Linkwechsel, VoiceOver, echte Shops, Kauf und Wiederherstellen.
