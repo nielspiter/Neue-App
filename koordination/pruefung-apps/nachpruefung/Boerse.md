@@ -940,3 +940,56 @@ Abnahme: Kein reines Weiß als Fläche; „Gebühren“ und der Vorschlagsknopf 
 - **Boerse-D6 · `10-pruefen-groesste-schrift`: Vorschlagsknopf freistellen.** Stört: „126,10 € übernehmen“ verschwindet halb unter dem festen Fuß.
 Lösung: Ab größter Schrift Fuß und Speichern mitrollen lassen, solange Angaben fehlen; Kopfhinweis auf „Zahl antippen zum Ändern“ kürzen. Fest wird der Knopf erst, wenn alles geklärt ist.
 Abnahme: Beim Öffnen sind Frage und Antwortknopf der ersten Rückfrage ganz lesbar; kein Knopftext liegt im Ausblendbereich.
+
+# Boerse (Belego) – Lauf 13, 27.12., Funktion
+Programmstand `55469c333` gegen `89369d147` (Lauf 12). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`, L = `DokumentLeser.swift`. Leser, Zahleneingabe und Prüfseite (`Entwurf`) unverändert unter Linux übersetzt und ausgeführt; am iPhone nichts bedient, Fotos noch nicht gesehen.
+
+**Urteil: NICHT BESTANDEN, nur wegen J1** (0 schwer, 1 mittel, 3 klein). H1 bis H3 sind behoben, H4 auch, aber die Behebung von H4 hat J1 ausgelöst. Kein gelesener Betrag ist schlechter geworden.
+
+## Offene Punkte
+**J1, mittel, neu: Umgerechneter Betrag ohne Hinweis auf die Fremdwährung.**
+- Ablauf: Dividende in Dollar, bei der auch die Summe in Dollar dasteht. Die App rechnet richtig um (flatex: 25,50 USD zu 1,1348 = 22,47 €) und fragt nach dem Betrag: „Nicht sicher gelesen. Bitte mit dem Beleg vergleichen.“ Auf dem Beleg stehen aber nur 25,50 USD; 22,47 € steht dort nirgends. Dass umgerechnet wurde, sagt die Seite nicht mehr. In Lauf 12 stand hier „Beleg in USD. Umrechnung laut Beleg: 1 EUR = 1,1348 USD“.
+- Folge: Wer wie verlangt vergleicht und 25,50 einträgt, speichert 25,50 € statt 22,47 €. Es kommt keine Warnung, „Speichern“ ist frei (nachgestellt, ebenso Baader 3,75 statt 3,43 und flatexDEGIRO 244,80 statt 227,78).
+- Ursache: L`:629-634` zeigt den Kurs nicht mehr, wenn nur umgerechnete Beträge ihn stützen. V`PruefBlatt.swift:669-676` nennt die Fremdwährung ohne diesen Kurs nur, wenn ein Betragsfeld leer ist. Hier ist es gefüllt.
+- Häufigkeit: 14 von 595 Musterbelegen mit Fremdwährung (Baader/Smartbroker+, flatex, DAB, Swissquote, Schoellerbank, Postbank) verlieren den Hinweis ganz, 9 weitere zeigen statt des Kurses „nicht sicher gelesen“. Bei allen 23 waren die Werte in Lauf 12 dieselben.
+- **Lösung:** Ist ein offener Betrag umgerechnet, immer sagen, woher er kommt: „Beleg in USD. Umgerechnet mit dem Kurs auf dem Beleg.“ Dafür in `pruefungen` einen dritten Zweig ergänzen (`nenntKurs`, kein leeres Feld) und in `warum` für Felder aus `erkannt.umgerechnet` nicht „mit dem Beleg vergleichen“ schreiben. Die Richtung muss dafür nicht behauptet werden, H4 bleibt behoben.
+- **Test:** Dividendenbeleg nur in USD mit Devisenkurs: Betrag gefüllt und offen, dann ist der Hinweistext nicht leer und nennt USD. Der vorhandene `testConvertedAmountDoesNotProveTheRate` prüft nur den Fall mit leerem Feld.
+
+**J2, klein, neu: „Stimmt so“ bei Abzügen, die nachweislich nicht zur Summe passen.**
+- Ablauf: DKB-Verkauf, auf dem „Abwicklungskosten Börse 0,06“ steht. Die App liest 13,22 € Gebühren (richtig 13,28) und fragt „13,22 €?“ mit „Stimmt so“, danach die Steuer. Erst nach beiden Antworten kommt „ergibt 2.051,08 €, der Beleg nennt 2.051,02 €“. Speichern geht trotzdem. In Lauf 12 blieb das Feld leer und musste eingetragen werden.
+- Bei Käufen widersprechen sich Zeile und Taste: Raiffeisen zeigt „18,47 €?“ und darunter „49,34 € übernehmen“ (richtig ist 49,34).
+- Zahlen: 14 Verkäufe und Ausschüttungen, 12 Käufe unter 2.882 Musterbelegen. Klein, weil die Warnung am Ende stehen bleibt.
+- **Lösung:** Gehen die gelesenen Abzüge zusammen nicht auf (`abgleich` mit den fraglichen Werten), den Grund sofort nennen („Mit 13,22 € fehlen 0,06 € zur Summe“) und bei Käufen mit Vorschlag den fraglichen Wert nicht in der Zeile zeigen. „Abwicklungskosten“ in `gebuehrWoerter` (L`:1213-1218`) aufnehmen.
+- **Test:** DKB-Verkauf mit dieser Zeile: Gebühren 13,28, nichts offen. Kauf mit zwei Gebühren, eine unbekannt: `vorschlag` und `fraglich` nie zugleich.
+
+**J3, klein, sehr selten: „Keine Steuern“ ohne Wirkung, wenn schon 0,00 dasteht.** `setze` bricht bei gleichem Text ab (V`ErfassenView.swift:1003`), das Feld bleibt offen. Weg: „Ändern“, dann „Keine Steuern“. 2 von 2.882 Belegen (Quirin, VBank, Quellensteuer). „Stimmt so“ hilft. **Lösung:** In `keine` das Feld auch bei gleichem Text bestätigen. **Test:** Quellensteuer 0,00 gelesen und offen, `keine(.quellensteuer)`, danach nicht mehr offen.
+
+**J4, klein: Falscher Satz bei nicht passender Steuerseite.** Steht „vor Steuern“ nicht lesbar da, zählt die eingetragene Steuer richtig nicht mit. Passt dann die Gebühr nicht, heißt es trotzdem „Mit Gebühren und Steuern ergibt das …“, weil V`PruefBlatt.swift:665` nach `vorSteuern` statt nach `steuerDanach` fragt. Nur im Quelltext gelesen. **Lösung:** nach `steuerDanach` entscheiden.
+
+## Offene Punkte aus Lauf 12
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| H1 falsche Warnung nach richtiger Steuer | bestanden | V`ErfassenView.swift:870-884`; `testEnteredTaxDoesNotContradictATotalBeforeTax`. An allen Musterbelegen mit Summe vor Steuern in 23 Kombinationen aus Sprache und Region 1.234,56 eingetippt: 0 falsche Warnungen, „Nach Steuern“ 1.104-mal richtig gerechnet |
+| H2 Erstattung zurücknehmen | bestanden | V`ErfassenView.swift:1098`, V`PruefBlatt.swift:347`; `testRefundCanBeTakenBack`; ohne Eingabe bleibt nichts zurück |
+| H3 „Abwicklungspauschale“ | bestanden | L`:1218`; drei echte Trade-Republic-Belege (`Kauf22`, `Verkauf15`, `Verkauf16`) lesen jetzt 1,00 €, beide Verkäufe ohne Frage. Eingetragene Gebühr holt die Steuer zurück, falsche nimmt sie wieder weg (`testEnteredFeeBringsTheTaxBack` und Musterbelege) |
+| H4 Steuerseite passt nicht | bestanden | L`:578-583`; `testBrokenTaxPageAloneAsksForTheTax`. Kein Musterbeleg fragt dadurch zusätzlich |
+| H4 Umrechnung verkehrt herum | bestanden, Nebenwirkung J1 | L`:627-635`; `testConvertedAmountDoesNotProveTheRate` |
+
+## Beträge, Rückfragen, Rechnung bis zur Summe
+- **Alt gegen neu an 2.882 öffentlichen Musterbelegen, je mit Euro und Franken:** Stück, Kurs, Betrag, Gebühren, Steuern und Tag gleich, außer 5 Trade-Republic-Belegen mit der neuen Gebühr (alle besser). Keine neue Frage, zwei Belege mehr ohne Frage. Ob jeder Wert stimmt, war hier nicht neu zu messen; das steht in Lauf 12.
+- **Rückfragen (bestanden bis auf J1):** Jeden Beleg in 23 Kombinationen durchgespielt: 8 Sprachen, dazu de_CH, de_AT, fr_CH, it_CH, en_CH und Mischungen wie App Deutsch mit Schweizer Tastatur. Antippen und Verlassen ändert nichts. „Stimmt so“ übernimmt über 6.500-mal genau den gelesenen Wert mit richtigem Vorzeichen, kein anderes Feld ändert sich, keine Frage hängt fest.
+- **Hin und zurück (bestanden):** Rund 20.500 fertige Buchungen gespeichert, zum Korrigieren geöffnet, jedes Feld angetippt: 0 Abweichungen.
+- **„Rechnung führt bis zur Summe des Belegs“ (bestanden):** V`ErfassenView.swift:1201-1215`; 7.751-mal gebildet, endet immer mit der Summe des Belegs, auch mit Quellensteuer und Steuergutschrift. Sie fehlt richtig, wenn es nicht aufgeht, umgerechnet ist oder noch etwas offen ist. `testSumLineEndsWithTheAmountOnTheSlip`.
+- **Verlorene Funktionen:** keine Eingabe entfallen. „Keine Gebühren/Steuern“ und „Erstattung“ stehen bei gelesenen Werten jetzt erst nach „Ändern“. Verloren ist nur der Hinweis aus J1.
+- **Hinweis:** Bei 365 Musterbelegen ist der gelesene Tag womöglich die Valuta. „Das kann die Valuta sein. Der Handelstag liegt meist davor.“ steht vor der Antwort; das genügt.
+
+## Tests und Lauf
+- CI 52118081447 selbst gelesen: grün, **221 Tests, 0 Fehler**, keine übersprungen (vorher 210; keiner entfallen, 11 neu). `Apps/Boerse` (`1c423540d`) und `Packages` (`c7631cc2e`) auf `5ebffa04f` gleich dem Programmstand. Kern-Tests übersprungen, Kern unverändert.
+- **`testAmountsMoveBelowTheNamesOnlyWhenNeeded` nicht abgeschwächt:** Alle alten Erwartungen stehen noch da, drei sind dazugekommen. Geändert wurde die App: Sie misst mit den Ziffern, die wirklich dastehen, Lücke und Pfeilabstand sind neben dem Band enger (V`DepotView.swift:257-275`). Der Spielraum ist knapp: rechnerisch 267,4 von 268 Punkten. `testStripBandCoversNoNumber` ist an die neue Lage angepasst und prüft jetzt zwei Breiten.
+- Texte: 8 Sprachen je 429, Platzhalter gleich, `check_strings.py` „Übersetzungen OK“.
+
+## Wartet auf Fotos (Lauf 52118204789)
+- Schmales iPhone nach dem Speichern: Bleibt „10.914,00 €“ neben „Vanguard FTSE“ in einer Zeile?
+- Größte Schrift: Frage und Antworttasten beim Öffnen ganz zu sehen, Fuß rollt mit.
+- Zwei Tasten nebeneinander in allen 8 Sprachen; Belegausschnitt im Dunkeln lesbar; Rechnung und Summenzeile ohne Umbruch mitten in einer Zahl.
+- Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf.

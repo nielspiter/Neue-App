@@ -64,7 +64,7 @@ Stand bei der Übernahme (Läufe und Zweige nachgesehen):
 - Weitere umgebaute Apps erst nachprüfen, wenn die Bau-Warteschlange kürzer ist: Lichtprobe, Lichtung, Wortlaut. Startbahn Lauf 14: Bau-Helfer arbeitet (27.12.).
 - **Notenpult Lauf 8, Funktion am 27.12. nachgeprüft: bestanden** (01e8b58aa, CI 52113396583 mit 200 Tests grün). Vier kleine Punkte K1–K4 (`nachpruefung/Notenpult.md`). Fotos 52113560252 laufen, danach drei blinde Design-Prüfer. Auflage: KI-Dienst mit `bar_flow` vor oder mit der App veröffentlichen.
 - **Startbahn Lauf 14, Funktion am 27.12.: nicht bestanden, nur wegen V1 (mittel)** (425a86c38, CI 52117372896 mit 182 Tests grün; Ersatz über einen Umweg zeigt nach der ersten Landung wieder den ausgefallenen Flug). V2–V6 klein (`nachpruefung/Startbahn.md`). Lauf 15 in Arbeit.
-- Boerse Lauf 13 (55469c333, CI 52118081447 grün): Funktions-Nachprüfung läuft. Hausrunde: Bau-Helfer arbeitet (27.12.).
+- **Boerse Lauf 13, Funktion am 27.12.: nicht bestanden, nur wegen J1 (mittel)** (55469c333, CI 52118081447 mit 221 Tests grün; Dollar-Dividende ohne Euro-Summe: Hinweis auf Kurs fehlt). J2–J4 klein (`nachpruefung/Boerse.md`). Lauf 14 in Arbeit. Hausrunde: Bau-Helfer arbeitet (27.12.).
 - Reihenfolge: Nachprüfungen und rote Tests dieser acht, dann die 37 Apps mit ungeprüftem Design-Umbau vom 25./26.12. Restlos und Spurenfrei bearbeitet ein eigener Chat.
 
 ## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)
