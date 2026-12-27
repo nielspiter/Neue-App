@@ -1,0 +1,423 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+// Lauf 5, Design „Küchentisch“: kleine Bausteine, die mehrere Bildschirme teilen.
+
+/// D20: Namen höchstens zwei Zeilen, getrennt nur an Leerzeichen, nie mitten im Wort („Cherrytoma-ten“).
+enum NameSplit {
+    static let maxLines = 2
+
+    /// Ein Wort bleibt eine Zeile; sonst die Trennstelle, bei der die längere Zeile am kürzesten ist
+    /// („Reis vom Vortag“ → „Reis vom“ / „Vortag“).
+    static func lines(_ name: String) -> [String] {
+        let words: [String] = name.split(separator: " ").map { String($0) }
+        guard words.count > 1 else { return [name] }
+        var best: [String] = [name]
+        var bestLength = Int.max
+        for cut in 1..<words.count {
+            let first: String = words[0..<cut].joined(separator: " ")
+            let second: String = words[cut...].joined(separator: " ")
+            let length = max(first.count, second.count)
+            if length < bestLength {
+                best = [first, second]
+                bestLength = length
+            }
+        }
+        return best
+    }
+}
+
+/// Name ohne Silbentrennung: eine Zeile, wenn sie passt; sonst zwei an der besten Stelle; passt ein Wort nicht in die
+/// Breite, wird es leicht verkleinert statt getrennt.
+struct BalancedName: View {
+    let name: String
+    var font: Font
+    var alignment: TextAlignment = .leading
+
+    private var stack: HorizontalAlignment {
+        switch alignment {
+        case .center: return .center
+        case .trailing: return .trailing
+        default: return .leading
+        }
+    }
+
+    private var lines: [String] { NameSplit.lines(name) }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(name).font(font).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: stack, spacing: 0) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(font).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                }
+            }
+            VStack(alignment: stack, spacing: 0) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(font).lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
+        }
+        .multilineTextAlignment(alignment)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+    }
+}
+
+/// Warme, flache Zeichnung eines Lebensmittels (`warm_art.py`, Vektor), sonst das Symbol der Gruppe in Warmgrau.
+struct FoodPicture: View {
+    let name: String
+    var category: String = "other"
+    var size: CGFloat = 40
+
+    var body: some View {
+        Group {
+            if let art = FoodArt.match(name) {
+                Image(art.warmAssetName)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                Image(systemName: Pantry.symbol(for: category))
+                    .font(.system(size: size * 0.5, weight: .regular))
+                    .foregroundStyle(Kitchen.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// D18: ein gezeichnetes Gericht je Rezept, gewählt nach Wörtern im Titel (alle 8 Sprachen, getestet).
+enum DishArt: String, CaseIterable {
+    case pan, bowl, bake, pasta, salad
+
+    var assetName: String { "dish_\(rawValue)" }
+
+    /// Reihenfolge der Prüfung: Nudeln vor Ofen vor Salat vor Schale; sonst die Pfanne.
+    static let order: [DishArt] = [.pasta, .bake, .salad, .bowl]
+
+    /// Wortanfang oder Wortende (deutsche Zusammensetzungen wie „Tomatensuppe“); unter 4 Buchstaben nur ganzes Wort.
+    var keys: [String] {
+        switch self {
+        case .pasta:
+            return ["nudel", "pasta", "spaghetti", "penne", "noodle", "fusilli", "tagliatelle", "lasagne", "lasagna",
+                    "gnocchi", "makkaroni", "macaroni", "pates", "fideo", "macarr", "makaron", "maccheroni", "ramen", "udon"]
+        case .bake:
+            return ["ofen", "auflauf", "gratin", "oven", "baked", "roast", "four", "horno", "forno", "assado", "zapiek",
+                    "pieczon", "frittata", "quiche", "tarte", "lasagnette", "ovenschotel", "bake"]
+        case .salad:
+            return ["salat", "salad", "salade", "insalata", "ensalada", "salada", "sla", "salatka", "salatk", "bowl"]
+        case .bowl:
+            return ["reis", "rice", "risotto", "suppe", "soup", "soupe", "sopa", "zuppa", "minestrone", "soep", "zupa",
+                    "curry", "eintopf", "porridge", "brei", "chili", "arroz", "riz", "rijst", "ryz", "ryzu", "riso", "dal",
+                    "stew", "ragout", "ragu", "eintopf", "congee", "pilaf"]
+        case .pan:
+            return []
+        }
+    }
+
+    static func match(_ title: String) -> DishArt {
+        let words: [String] = FoodArt.normalized(title).split(separator: " ").map { String($0) }
+        for art in order {
+            for key in art.keys {
+                let whole = key.count < 4
+                for word in words {
+                    if word == key { return art }
+                    if !whole && (word.hasPrefix(key) || word.hasSuffix(key)) { return art }
+                }
+            }
+        }
+        return .pan
+    }
+}
+
+/// Gericht auf cremiger Bildfläche (Rezeptkarten, Ergebnis), oder das echte Foto des Kühlschranks.
+struct DishThumbnail: View {
+    let title: String
+    var photo: Data?
+    var size: CGFloat = 84
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        Group {
+            if let photo, let image = UIImage(data: photo) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(DishArt.match(title).assetName)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(size * 0.06)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Kitchen.pictureGround, in: shape)
+        .clipShape(shape)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kapsel 24 pt mit einer Bedeutung: grün „Rettet 3“, blau „Fehlt: Sojasauce“, neutral „Alles da“.
+struct KitchenPill: View {
+    enum Kind { case saved, missing, neutral }
+
+    let text: String
+    var systemImage: String?
+    let kind: Kind
+
+    private var textColor: Color {
+        switch kind {
+        case .saved: return Kitchen.savedText
+        case .missing: return Kitchen.missing
+        case .neutral: return Kitchen.secondary
+        }
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .saved: return Kitchen.savedFill
+        case .missing: return Kitchen.missingFill
+        case .neutral: return Kitchen.neutralFill
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let systemImage {
+                Image(systemName: systemImage).font(.caption2.weight(.bold))
+            }
+            Text(text).font(.footnote.weight(.semibold)).lineLimit(1)
+        }
+        .foregroundStyle(textColor)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 24)
+        .background(fill, in: Capsule())
+    }
+}
+
+/// Hinweis zu Allergie oder Ernährung: eigene Zeile mit Warnsymbol, auf neutraler Fläche (kein Rot, das bleibt „heute“).
+struct KitchenNotice: View {
+    let text: String
+    var systemImage: String = "exclamationmark.triangle.fill"
+
+    var body: some View {
+        Label {
+            Text(text).foregroundStyle(Kitchen.ink)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(Kitchen.ink)
+        }
+        .font(.footnote.weight(.semibold))
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Kitchen.neutralFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+/// Karte mit 16 pt Innenrand in voller Breite (statt `Card` des Kerns, der den Kern-Grund und keinen Schatten hat).
+struct KitchenBox<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .kitchenCard()
+    }
+}
+
+extension View {
+    /// Weiße Karte, Radius 20 continuous, Schatten schwarz 6 % weich nach unten (Verbesserung 8).
+    func kitchenCard(radius: CGFloat = Kitchen.cardRadius) -> some View {
+        background {
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .fill(Kitchen.surface)
+                .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 4)
+        }
+    }
+}
+
+/// Überschrift einer Hauptseite: Oberzeile in Versalien, Titel in New York fett 34 (Serifen nur hier und bei Rezepten).
+struct KitchenHeader<Trailing: View>: View {
+    let overline: String?
+    let title: String
+    let trailing: Trailing
+
+    init(overline: String? = nil, title: String, @ViewBuilder trailing: () -> Trailing) {
+        self.overline = overline
+        self.title = title
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                if let overline {
+                    Text(overline.uppercased())
+                        .font(.caption.weight(.semibold))
+                        .tracking(0.9)
+                        .foregroundStyle(Kitchen.secondary)
+                }
+                Spacer(minLength: 8)
+                trailing
+            }
+            Text(title)
+                .font(Kitchen.serifLarge)
+                .foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+extension KitchenHeader where Trailing == EmptyView {
+    init(overline: String? = nil, title: String) {
+        self.init(overline: overline, title: title) { EmptyView() }
+    }
+}
+
+/// Umriss des Glases (wie `art_glass`, 120 × 150): als kleines Symbol im Hinweis „23 gerettet“.
+struct JarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        var path = Path()
+        path.addRoundedRect(in: CGRect(x: rect.minX + w * 0.22, y: rect.minY, width: w * 0.56, height: h * 0.14),
+                            cornerSize: CGSize(width: w * 0.06, height: w * 0.06))
+        path.addRoundedRect(in: CGRect(x: rect.minX + w * 0.12, y: rect.minY + h * 0.2, width: w * 0.76, height: h * 0.8),
+                            cornerSize: CGSize(width: w * 0.2, height: w * 0.2), style: .continuous)
+        return path
+    }
+}
+
+/// Monatsziel „23 von 30“ und das Glas (Übernahme 1 und 2 aus Entwurf C; getestet).
+enum RescueGoal {
+    /// Ziel im Monat: zehn Lebensmittel je Reste-Gericht im Wochenziel (2 → 20, 3 → 30, 5 → 50).
+    static func monthlyGoal(weekly: Int) -> Int { max(weekly, 1) * 10 }
+
+    /// Was in diesem Monat verbraucht wurde.
+    static func monthItems(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [PantryItem] {
+        items.filter { item in
+            guard let used = item.usedAt else { return false }
+            return calendar.isDate(used, equalTo: now, toGranularity: .month)
+        }
+    }
+
+    /// Füllstand 0…1.
+    static func fraction(count: Int, goal: Int) -> Double {
+        guard goal > 0 else { return 0 }
+        return min(max(Double(count) / Double(goal), 0), 1)
+    }
+
+    /// „Noch 7 bis zu deinem Monatsziel“, bei 1 eigene Form, erreicht „Monatsziel geschafft“.
+    static func remainingText(count: Int, goal: Int) -> String {
+        let left = goal - count
+        if left <= 0 { return T("progress.goal.done") }
+        return left == 1 ? T("progress.goal.left.one") : T("progress.goal.left", left)
+    }
+
+    /// Wie viele Bildchen im Glas liegen (je Viertel Füllung eins, höchstens `limit`).
+    static func visiblePictures(fraction: Double, limit: Int = 4) -> Int {
+        let clamped = min(max(fraction, 0), 1)
+        return min(limit, Int((clamped * Double(limit)).rounded(.up)))
+    }
+
+    /// Gerettetes je Tag der laufenden Woche, beginnend mit dem ersten Wochentag des Kalenders.
+    static func weekCounts(_ items: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> [Int] {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return Array(repeating: 0, count: 7) }
+        var counts: [Int] = Array(repeating: 0, count: 7)
+        for item in items {
+            guard let used = item.usedAt, week.contains(used) else { continue }
+            let day = calendar.dateComponents([.day], from: week.start, to: calendar.startOfDay(for: used)).day ?? 0
+            if (0..<7).contains(day) { counts[day] += 1 }
+        }
+        return counts
+    }
+
+    /// Kurze Namen der Wochentage in derselben Reihenfolge („M“, „D“, …).
+    static func weekdayLetters(calendar: Calendar = .current) -> [String] {
+        let symbols: [String] = calendar.veryShortStandaloneWeekdaySymbols
+        let start = calendar.firstWeekday - 1
+        return (0..<7).map { symbols[(start + $0) % 7] }
+    }
+
+    /// Stelle des heutigen Tages in `weekCounts`.
+    static func todayIndex(now: Date = .now, calendar: Calendar = .current) -> Int {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
+        let day = calendar.dateComponents([.day], from: week.start, to: calendar.startOfDay(for: now)).day ?? 0
+        return min(max(day, 0), 6)
+    }
+}
+
+/// Das Glas im Gerettet-Block: Vektor-Bild `art_glass`, Füllstand als grüne Form mit Maske, darin Zutaten-Bildchen.
+struct RescueGlass: View {
+    let fraction: Double
+    let names: [String]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let inner = CGRect(x: w * 16 / 120, y: h * 30 / 150, width: w * 88 / 120, height: h * 116 / 150)
+            let level = inner.height * CGFloat(min(max(fraction, 0), 1))
+            let shown = Array(names.prefix(RescueGoal.visiblePictures(fraction: fraction)))
+            ZStack {
+                ZStack(alignment: .bottom) {
+                    Color.clear
+                    Kitchen.saved.opacity(0.22).frame(height: level)
+                    pictures(shown, width: inner.width, level: level)
+                }
+                .frame(width: inner.width, height: inner.height)
+                .clipShape(RoundedRectangle(cornerRadius: inner.width * 0.2, style: .continuous))
+                .position(x: inner.midX, y: inner.midY)
+                Image("art_glass")
+                    .resizable()
+                    .frame(width: w, height: h)
+                    .position(x: w / 2, y: h / 2)
+            }
+        }
+        .aspectRatio(120.0 / 150.0, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+
+    /// Bis zu vier Bildchen, unten zwei, darüber zwei, nur so weit die Füllung reicht.
+    private func pictures(_ shown: [String], width: CGFloat, level: CGFloat) -> some View {
+        let size = width * 0.44
+        let rows: [[String]] = FridgeShelf.rows(shown, columns: 2)
+        return VStack(spacing: -size * 0.2) {
+            ForEach(Array(rows.reversed().enumerated()), id: \.offset) { _, row in
+                HStack(spacing: -size * 0.1) {
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, name in
+                        FoodPicture(name: name, size: size)
+                    }
+                }
+            }
+        }
+        .padding(.bottom, 4)
+        .frame(maxHeight: max(level, 0), alignment: .bottom)
+        .clipped()
+    }
+}
+
+/// Menüleiste im Ton des Grundes (D23): undurchsichtig Creme, oben eine feine Linie, aktiv Espresso, sonst Warmgrau.
+enum KitchenTabBar {
+    @MainActor
+    static func apply() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = Kitchen.uiBackground
+        appearance.shadowColor = Kitchen.uiLine
+        for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+            layout.normal.iconColor = Kitchen.uiSecondary
+            layout.normal.titleTextAttributes = [.foregroundColor: Kitchen.uiSecondary]
+            layout.selected.iconColor = Kitchen.uiInk
+            layout.selected.titleTextAttributes = [.foregroundColor: Kitchen.uiInk]
+        }
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+}

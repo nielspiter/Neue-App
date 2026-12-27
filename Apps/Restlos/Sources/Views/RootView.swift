@@ -22,29 +22,28 @@ struct RootView: View {
     @MainActor private static var didSeed = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "home", title: T("tab.fridge"), systemImage: "refrigerator") {
-                    HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
-                },
-                ShellTab(id: "recipes", title: T("tab.recipes"), systemImage: "book") {
-                    SavedRecipesView(onScan: { showScan = true })
-                },
-                ShellTab(id: "shopping", title: T("tab.shopping"), systemImage: "cart") {
-                    ShoppingScreen()
-                },
-                ShellTab(id: "progress", title: T("tab.progress"), systemImage: "leaf") {
-                    ProgressScreen(onScan: { showScan = true })
-                },
-            ],
-            selection: $tab,
-            scanLabel: T("scan.title"),
-            // Die Kamera ist der Knopf „Daraus etwas kochen“ unter dem Kühlschrank; die Leiste bleibt flach.
-            hidesScanButtonOn: ["home", "recipes", "shopping", "progress"],
-            onScan: { showScan = true }
-        )
+        // Lauf 5, D23: Menüleiste von iOS im Ton des Grundes (Creme, dunkel Braun), aktiv Espresso (`KitchenTabBar`).
+        // Die Leiste `TabShell` des Kerns hat immer einen weißen bzw. schwarzen Grund; die Kamera ist der Knopf
+        // „Daraus etwas kochen“ auf dem Start, die Leiste bleibt flach mit vier beschrifteten Plätzen.
+        TabView(selection: $tab) {
+            HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true }, onOpenProgress: { tab = "progress" })
+                .tabItem { Label(T("tab.fridge"), systemImage: "refrigerator") }
+                .tag("home")
+            SavedRecipesView(onScan: { showScan = true })
+                .tabItem { Label(T("tab.recipes"), systemImage: "book") }
+                .tag("recipes")
+            ShoppingScreen()
+                .tabItem { Label(T("tab.shopping"), systemImage: "cart") }
+                .tag("shopping")
+            ProgressScreen(onScan: { showScan = true })
+                .tabItem { Label(T("tab.progress"), systemImage: "leaf") }
+                .tag("progress")
+        }
+        .tint(Kitchen.ink)
         .badgeCelebration(store: badges)
-        .sheet(isPresented: $showProfile) { ProfileScreen() }
+        .sheet(isPresented: $showProfile) {
+            ProfileScreen().presentationDragIndicator(.visible)
+        }
         .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(

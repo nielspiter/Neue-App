@@ -5,12 +5,14 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fridge"
 
-    /// Design-Prüfung D1/D10: weißer Grund, Nachtblau #12355B für Schrift und Knopf, Orange nur für „heute“
-    /// (Views/Kitchen.swift), durchgehend SF Pro. Leiste flach mit vier beschrifteten Plätzen; die Kamera ist der
-    /// Knopf „Daraus etwas kochen“ unter dem Kühlschrank (D6: kein „+“ mehr in der Ecke).
+    /// Lauf 5 „Küchentisch“: Espresso #2B2118 für Schrift und Knopf (auch in den Bildschirmen des Kerns: Fragebogen,
+    /// Bezahlseite, Zustimmung), Creme-Grund und Farben je Bedeutung in Views/Kitchen.swift, Serifen nur für
+    /// Hauptzeilen. Leiste flach mit vier beschrifteten Plätzen (RootView); die Kamera ist der Knopf auf dem Start.
     static let theme: Theme = {
         var theme = Theme.premium(
-            accent: Color(hex: 0x12355B),
+            // Dunkel Creme mit Espresso-Schrift (wie der Hauptknopf der App, nie blass), hell Espresso mit Creme.
+            accent: Kitchen.buttonFill,
+            onAccent: Kitchen.buttonText,
             scanSymbol: "camera",
             layout: LayoutVariants(
                 shell: .classic,

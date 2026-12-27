@@ -1,5 +1,66 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 5 Design Küchentisch
+
+Grundlage: Entwurfswahl 27.12. (blind, Sieger A „Küchentisch“ 42 Punkte vor C 40,5 und B 37,5), Übernahmen 1–3 aus
+C/B, Verbesserungen 1–8, dazu D18–D32 aus der Design-Nachprüfung Lauf 4. Kern unverändert, Swift nur in der CI
+prüfbar, kein Lauf angestoßen.
+
+### Geändert
+- **Farben** (`Views/Kitchen.swift`): Grund Creme #FAF6F0, Karte Weiß mit Schatten 6 % (Radius 20), Schrift und Knopf
+  Espresso #2B2118, Nebentext Warmgrau #6E645A (≥ 4,5:1 auf Grund, Karte, Bildfläche, Kapsel, Gerettet-Block). Eine
+  Farbe je Bedeutung: Rot #C8412B nur „heute“, Blau #2F5FA8 nur „fehlt“, Grün #2E7D4F nur „gerettet“; Allergie- und
+  Ernährungshinweise als neutrale Zeile mit Warnsymbol (kein Rot mehr). Dunkel nach A.md, Hauptknopf Creme mit
+  Espresso-Schrift, voll deckend (D23). Theme-Akzent der Kern-Seiten = Hauptknopf (hell Espresso, dunkel Creme).
+- **Menüleiste**: eigene iOS-Leiste (`TabView` + `KitchenTabBar`) im Ton des Grundes, aktiv Espresso, Linie oben; die
+  Leiste `TabShell` des Kerns hat immer Weiß/Schwarz (D23). Vier Plätze wie bisher.
+- **Zeichnungen**: `warm_art.py` (nur Standardbibliothek) erzeugt 31 PDF-Vektorbilder in `Assets.xcassets/Warm`:
+  24 warme Lebensmittel (`warm_<FoodArt>`, 11 aus Entwurf A, 13 neu im selben Stil), 5 Gerichte (`dish_pan`, `bowl`,
+  `bake`, `pasta`, `salad`, Wahl nach Titel `DishArt.match`, 8 Sprachen), Regal-Szene und Glas (je hell/dunkel). Die
+  Linienzeichnungen (`food_icons.py`) bleiben im Katalog, werden nicht mehr gezeigt.
+- **Start** (A-1): Datum als Oberzeile, rechts „23 gerettet“ (grün, kleines Glas, Monat, tippen → Gerettet) und Profil
+  in der Titelzeile (D28), Titel New York. Heute: 2er-Raster, Bildfläche Rot 8 %, grau „seit 3 Tagen da“ (Verb. 5);
+  Morgen und übermorgen 3er-Raster; Hat Zeit: Kapseln 44 pt zum Wischen (Verb. 3). Festes Raster (`Grid`), Namen ohne
+  Silbentrennung höchstens zwei Zeilen (`NameSplit`, `BalancedName`, D20). Knopf schwebt über der Leiste.
+- **Ergebnis** (A-2): Regal-Szene mit bis zu 8 Zutaten, dunkelbraunes Häkchen 20 pt, Namensschild am Bild (Übernahme
+  3), Foto klein oben links, „+N“ bei mehr; „8 Zutaten erkannt“ SF + „Ändern“ (springt zur Prüfliste); eine
+  Serifen-Zeile „Daraus kochst du heute“; Karten mit Gericht 84 pt, Titel New York, Kapseln Rettet/Alles da/Fehlt.
+  KI-Schätzung oben rechts. Prüfliste, Neu-Vorschlag, Tipp, Vorratskarte, ausgeblendete Rezepte, „eingeschränkt“
+  unverändert vorhanden.
+- **Rezept** (A-3): Gericht auf warmem Verlauf, Blatt mit Radius 28, Zeit/Portionen/kcal, grüner Kasten „Rettet …“,
+  Zutaten-Zeilen mit Bild (rot „heute verbrauchen“, grau „noch 2 Tage“, Menge aus dem Vorrat), fehlende blau mit
+  „+ Einkaufsliste“ je Zeile (Blau 12 %, 32 pt, Verb. 6), Grundvorrat grau. „Jetzt kochen“ Espresso. Neuer Bildschirm
+  `4-rezept` (`-shotRecipe YES`).
+- **Gerettet** (A-4, D29): Zahl des Monats New York 72 grün, „≈ 41 € nicht weggeworfen · Schätzung“ eine Zeile,
+  Balken 6 pt „23 von 30“, „Noch 7 bis zu deinem Monatsziel“ (Ziel = Wochenziel × 10), Glas 130 × 162 mit Füllstand
+  als Form und Bildchen (Übernahme 1/2). Woche als Balken je Tag, Serien-Flamme dunkelbraun. Abzeichen als Medaillen,
+  gesperrt Bild 40 % + Schloss, Name gleicher Ton (Verb. 4). Gesamt, Wert, Weggeworfenes klein unten.
+- **Rezepte, Einkauf, Leerer Kühlschrank, Blätter**: Rezeptkarten mit Gericht (D18), Überschrift New York; leerer
+  Kühlschrank als Zeichnung 220 pt (D19); Blätter Ändern/Ergänzen mit Höhe nach Inhalt, Creme-Grund, Stift am Feld,
+  Platzhalter #857A6E (D26, D27); Einkaufsliste offen blau; Profil Creme-Grund + „Fertig“ + Griff (D31 teilweise).
+- **Tests**: neu `testLauf5DesignOneColorPerMeaning`, `…GrayContrast`, `…MonthGoalText`, `…GlassFill`, `…NameSplit`,
+  `…DishArtAndWarmDrawings`, `…FridgeNotesAndScene`, `…WeekBars` (96 → 104). Angepasst, weil das Aussehen es verlangt
+  (Begründung im Test): `testOneGroundAndReadableButton` (Creme statt Weiß), `testRecipeCardWithoutPhotoIsCompact`,
+  `testIdeaCardMetaIsOneLine` (Radius 20, Bild 84/16), `testOnlyUpperShelvesHaveFloors` (Raster 2/3/Kapseln),
+  `testEmptyFridgeFloorsAvoidTheSentence` (Zeichnung 220 pt). 27 neue Texte × 8 Sprachen.
+
+### Offen (bräuchte den Kern)
+- Kern-Seiten (Fragebogen, Zustimmung, Bezahlseite, Profil-Liste) zeichnen ihren Grund selbst (`ScreenBackdrop`:
+  Weiß/Schwarz) und nutzen SF statt New York; nur Akzent und Texte kommen aus der App.
+- D24 Bezahlseite größte Schrift (X, Untertitel, Tarife), D32 Preis je Monat/Ersparnis, gleich gerahmte Tarife,
+  Linkabstand: `PaywallView`. D25 drei Ernährungs-Kacheln: Kern bietet `.rows`, VARIANTEN.md weist Restlos aber
+  `tiles` zu (Steuerung entscheidet). D30 Titelbild im Fragebogen: `.info` nimmt nur ein SF-Symbol. D31 Einrückung und
+  Symbole der Profil-Liste: `CoreSettingsView`.
+- VARIANTEN.md (Zeile Restlos: floating, tinted, serif) passt nicht mehr zum Stand (eigene Leiste, plain/Creme,
+  Serifen nur in Überschriften) – Eintrag dort nachziehen.
+
+### Kompilier-Risiken (kein Mac)
+- `KitchenTabBar.apply()` ist `@MainActor` und wird in `RestlosApp.init` gerufen (App ist MainActor).
+- `Grid`/`GridRow` mit `gridCellUnsizedAxes`, `ViewThatFits`, `UnevenRoundedRectangle`, `navigationDestination(item:)`,
+  `presentationBackground` (alle iOS 16/17).
+- Große `ForEach`-Inhalte in `DetectedScene` (Typprüfung), Tupel-Kapseln `[(String, KitchenPill.Kind)]`.
+- PDF-Vektorbilder mit Deckkraft (`ExtGState`) und dunkler Variante im Katalog: Xcode-Asset-Compiler ungeprüft.
+
 ## Prüfrunde 27.12., Lauf 5 (Funktion)
 
 Grundlage: unabhängige Nachprüfung Lauf 4 (Stand c671fcd54, L1–L9, J11-Rest, fehlende Tests). Swift nur in der CI

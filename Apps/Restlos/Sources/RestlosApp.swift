@@ -10,6 +10,7 @@ struct RestlosApp: App {
     init() {
         let demo = Bundle.main.url(forResource: "DemoFridge", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        KitchenTabBar.apply()
     }
 
     var body: some Scene {

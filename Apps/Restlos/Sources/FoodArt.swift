@@ -4,13 +4,17 @@ import PhotoCore
 /// Design-Prüfung D8 (Markenzeichen): eigene Linienzeichnungen der Lebensmittel statt fünf allgemeiner SF-Symbole.
 /// Die Bilder liegen als Vektor-Vorlagen in `Resources/Assets.xcassets/Food` (erzeugt mit `food_icons.py`, 28-pt-Raster,
 /// 1,5 pt Strich). Welches Bild ein Lebensmittel bekommt, entscheidet sein Name über Schlüsselwörter in allen 8 Sprachen;
-/// passt keines, nimmt `FoodFigure` das Symbol der Gruppe (`Pantry.symbol(for:)`).
+/// passt keines, nimmt `FoodPicture` das Symbol der Gruppe (`Pantry.symbol(for:)`). Lauf 5: In der App erscheinen die
+/// warmen Farbbilder (`warmAssetName`, `warm_art.py`); die Linienzeichnungen bleiben im Katalog.
 enum FoodArt: String, CaseIterable {
     case egg, tomato, zucchini, pepper, potato, carrot, broccoli, greens, rice, cheese, yogurt, milk
     case pasta, bread, oats, apple, lemon, onion, garlic, chicken, fish, sausage, herbs, jar
 
     /// Name im Asset-Katalog (`food_egg` usw.).
     var assetName: String { "food_\(rawValue)" }
+
+    /// Lauf 5 „Küchentisch“: warme, flache Zeichnung in Farbe (`warm_egg` usw., erzeugt mit `warm_art.py`).
+    var warmAssetName: String { "warm_\(rawValue)" }
 
     /// Schlüsselwörter klein und ohne Akzente (de, en, fr, es, it, pt, nl, pl gemischt).
     /// `=` vorn: nur als ganzes Wort. Wörter unter 4 Buchstaben gelten immer nur als ganzes Wort.

@@ -2,34 +2,86 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben und Maße der App (Design-Prüfung D1, D10): ein Grund überall (hell Weiß), weiße Flächen mit feiner Glaslinie
-/// wie die Böden im Kühlschrank, Nachtblau für Schrift und Knopf, Orange nur für „heute“.
+/// Farben und Maße der App, Lauf 5 „Küchentisch“ (Sieger der Entwurfswahl 27.12.): cremiges Papier, weiße Karten mit
+/// weichem Schatten, Espresso für Schrift und Knopf. Eine Farbe je Bedeutung: Grün nur „gerettet“, Rot nur „heute“,
+/// Blau nur „fehlt“. Dunkel: warme Brauntöne, Knopf hell und voll deckend.
 enum Kitchen {
-    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(uiColor: UIColor { traits in
+    /// Farbe, die sich hell und dunkel anpasst.
+    static func uiDynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
+        UIColor { traits in
             let hex = traits.userInterfaceStyle == .dark ? dark : light
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        })
+        }
     }
 
-    /// D10: ein einziger Grund, hell reines Weiß (wie `theme.backdrop = .plain`).
-    static let background = dynamic(0xFFFFFF, 0x0D1014)
-    /// Fläche hinter den Zeichnungen auf Rezeptkarten ohne Foto (bleibt kühl getönt, damit die Karte ein Bild hat).
-    static let pictureGround = dynamic(0xF4F8FB, 0x0D1014)
-    static let surface = dynamic(0xFFFFFF, 0x171B21)
-    static let glass = dynamic(0xCFE0EC, 0x2B3642)
-    /// „Heute“: Orange #C2500A (Weiß darauf 4,6:1), dunkel heller.
-    static let today = dynamic(0xC2500A, 0xFF9A5C)
-    static let ink = dynamic(0x12355B, 0xA9C8EA)
-    /// D10: Hauptknopf hell Nachtblau mit Weiß (12:1), dunkel Hellblau mit fast Schwarz (über 7:1, getestet).
-    static let buttonFill = dynamic(0x12355B, 0xA9C8EA)
-    static let buttonText = dynamic(0xFFFFFF, 0x0D1014)
-    static let fridgeRadius: CGFloat = 28
-    static let figure: CGFloat = 56
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: uiDynamic(light, dark))
+    }
+
+    // Grundflächen
+    static let uiBackground = uiDynamic(0xFAF6F0, 0x17130F)
+    /// Ein Grund überall: Creme (dunkel fast schwarzes Braun). Menüleiste im selben Ton (`KitchenTabBar`).
+    static let background = Color(uiColor: uiBackground)
+    static let surface = dynamic(0xFFFFFF, 0x241E18)
+    /// Bildfläche hinter großen Zeichnungen (Gerichte, Zutaten in Zeilen).
+    static let pictureGround = dynamic(0xF7ECDD, 0x33291F)
+    static let uiLine = uiDynamic(0xEFE6D7, 0x3A3128)
+    static let line = Color(uiColor: uiLine)
+    /// Ältere Bezeichnung der feinen Linie (Lauf 1–4: „Glaslinie“).
+    static let glass = line
+    /// Fläche neutraler Kapseln („Alles da“, „Gekocht“).
+    static let neutralFill = dynamic(0xF3EEE6, 0x2E2720)
+
+    // Schrift
+    static let uiInk = uiDynamic(0x2B2118, 0xF6EFE4)
+    /// Text 1 und Symbole: Espresso (dunkel helles Creme).
+    static let ink = Color(uiColor: uiInk)
+    static let uiSecondary = uiDynamic(0x6E645A, 0xC2B5A3)
+    /// Nebentext warmgrau, mindestens 4,5:1 auf Grund, Karte und Bildfläche (Verbesserung 4, getestet).
+    static let secondary = Color(uiColor: uiSecondary)
+    /// Platzhalter in Feldern, dunkler als iOS-Standard (D27: mindestens so kräftig wie #8E8E93).
+    static let placeholder = dynamic(0x857A6E, 0x8C7F6E)
+
+    // Bedeutungen
+    /// Nur „heute“: Rot #C8412B (dunkel #FF7A5F).
+    static let today = dynamic(0xC8412B, 0xFF7A5F)
+    /// Bildfläche der Heute-Karten: Rot 8 % auf Weiß.
+    static let todayGround = dynamic(0xFBF0EE, 0x3D211A)
+    /// Nur „fehlt“ (Einkauf): Blau #2F5FA8 (dunkel #7FA8F0).
+    static let missing = dynamic(0x2F5FA8, 0x7FA8F0)
+    /// Blau 12 % auf Weiß.
+    static let missingFill = dynamic(0xE6ECF5, 0x1D2A40)
+    /// Nur „gerettet“: Grün #2E7D4F (dunkel #5CC98A), für große Zahl, Balken, Symbole.
+    static let saved = dynamic(0x2E7D4F, 0x5CC98A)
+    /// Kleine grüne Schrift auf grüner Fläche (dasselbe Grün, dunkler, damit es 4,5:1 erreicht).
+    static let savedText = dynamic(0x246640, 0x5CC98A)
+    /// Grün 15 % auf Weiß (Kapseln, Spur des Balkens).
+    static let savedFill = dynamic(0xE0ECE5, 0x17301F)
+    /// Gerettet-Block: Verlauf von oben links nach unten rechts, Schrift darauf.
+    static let savedBlockTop = dynamic(0xE7F2E9, 0x1B3324)
+    static let savedBlockBottom = dynamic(0xD4E9DA, 0x17301F)
+    static let savedInk = dynamic(0x1F4D33, 0xCDEBD8)
+
+    // Knopf
+    /// Hauptknopf voll deckend: hell Espresso mit Creme-Schrift, dunkel Creme mit Espresso-Schrift (nie blass).
+    static let buttonFill = dynamic(0x2B2118, 0xF6EFE4)
+    static let buttonText = dynamic(0xFFF8EE, 0x2A2119)
+
+    // Maße
+    static let cardRadius: CGFloat = 20
+    static let fridgeRadius: CGFloat = 20
+    static let pictureRadius: CGFloat = 14
+    static let edge: CGFloat = 20
+    static let buttonHeight: CGFloat = 56
+
+    // Schrift: Serifen (New York) nur für die Hauptzeile und Rezepttitel, sonst SF.
+    static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
+    static let serifTitle = Font.system(.title, design: .serif, weight: .bold)
+    static let serifRecipe = Font.system(.title3, design: .serif, weight: .bold)
 }
 
-/// Hauptknopf 56 pt, Pillenform, Nachtblau (dunkel Hellblau mit dunkler Schrift).
+/// Hauptknopf 56 pt, Radius 28, Espresso, voll deckend; leichter warmer Schatten.
 struct KitchenPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -37,10 +89,15 @@ struct KitchenPrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.system(.body, weight: .semibold))
             .foregroundStyle(Kitchen.buttonText)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: Kitchen.buttonHeight)
             .padding(.horizontal, 20)
-            .background(Kitchen.buttonFill.opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: Capsule())
-            .contentShape(Capsule())
+            .background {
+                RoundedRectangle(cornerRadius: Kitchen.buttonHeight / 2, style: .continuous)
+                    .fill(Kitchen.buttonFill)
+                    .opacity(isEnabled ? (configuration.isPressed ? 0.88 : 1) : 0.4)
+                    .shadow(color: Color(hex: 0x2A2119).opacity(isEnabled ? 0.22 : 0), radius: 10, x: 0, y: 6)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Kitchen.buttonHeight / 2, style: .continuous))
     }
 }
 
@@ -51,8 +108,15 @@ struct FridgeShelf: Identifiable {
     let items: [PantryItem]
     let isToday: Bool
 
-    /// Lauf 4, D15: Der unterste Boden („Hat Zeit“) bekommt keine Glaslinie; unten schließt der Rahmen ab.
-    var hasFloor: Bool { id != "later" }
+    /// Lauf 5: Heute zwei große Karten je Reihe, Morgen und übermorgen drei kleine, „Hat Zeit“ als waagerechte Kapseln
+    /// (0 = keine Karten). Ein festes Raster je Fach, alle Karten einer Reihe gleich hoch.
+    var columns: Int {
+        switch id {
+        case "today": return 2
+        case "soon": return 3
+        default: return 0
+        }
+    }
 
     /// Oben „Heute“ (auch schon drüber), Mitte „Morgen und übermorgen“, unten „Hat Zeit“.
     static func shelves(_ open: [PantryItem], now: Date = .now) -> [FridgeShelf] {
@@ -65,11 +129,54 @@ struct FridgeShelf: Identifiable {
             FridgeShelf(id: "later", title: T("fridge.shelf.later"), items: pick([.fine]), isToday: false)
         ]
     }
+
+    /// Reihen für das Raster (letzte Reihe kann kürzer sein).
+    static func rows<Element>(_ items: [Element], columns: Int) -> [[Element]] {
+        guard columns > 0 else { return [items] }
+        var out: [[Element]] = []
+        var index = 0
+        while index < items.count {
+            out.append(Array(items[index..<min(index + columns, items.count)]))
+            index += columns
+        }
+        return out
+    }
 }
 
-/// Markenzeichen: der offene Kühlschrank. Weißer Innenraum mit feinem Rahmen, drei Glasböden; die Lebensmittel stehen
-/// auf dem Boden, der zu ihrer Haltbarkeit passt. Gegessenes verschwindet, der Platz wird leer.
-/// D6: ohne Knopf „+“ in der Ecke (Foto über „Daraus etwas kochen“, Ergänzen im Fuß), alle Böden gleich lang.
+/// Texte unter den Namen im Kühlschrank (getestet).
+enum FridgeNote {
+    /// Heute-Karte: kein zweites Rot, sondern grau „seit 3 Tagen da“ (Verbesserung 5); Abgelaufenes „drüber“.
+    static func today(_ item: PantryItem, now: Date = .now, calendar: Calendar = .current) -> String {
+        if item.daysLeft(now: now, calendar: calendar) < 0 { return T("days.over") }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: item.addedAt),
+                                           to: calendar.startOfDay(for: now)).day ?? 0
+        if days <= 0 { return T("home.since.today") }
+        return days == 1 ? T("home.since.one") : T("home.since.n", days)
+    }
+
+    /// „noch 1 Tag“, „noch 6 Tage“, „heute“, „drüber“.
+    static func days(_ days: Int) -> String {
+        switch Pantry.urgency(daysLeft: days) {
+        case .expired: return T("days.over")
+        case .today: return T("days.today")
+        default: return days == 1 ? T("days.one") : T("days.n", days)
+        }
+    }
+
+    /// Für VoiceOver: „Feta, noch 1 Tag“.
+    static func spoken(_ item: PantryItem) -> String {
+        [item.name, days(item.daysLeft())].joined(separator: ", ")
+    }
+
+    /// „1 Sache“, „3 Sachen“.
+    static func count(_ n: Int) -> String {
+        n == 1 ? T("home.count.one") : T("home.count.n", n)
+    }
+}
+
+/// Markenzeichen: der Kühlschrank als drei Fächer. Heute große Karten mit Rot-8-%-Bildfläche, Morgen und übermorgen
+/// kleine Karten, „Hat Zeit“ als Kapseln zum Wischen. Tippen öffnet die Auswahl (verbraucht, weggeworfen, …),
+/// langes Drücken und VoiceOver bieten dieselben Aktionen.
 struct FridgeView: View {
     let items: [PantryItem]
     var onSelect: (PantryItem) -> Void = { _ in }
@@ -78,169 +185,207 @@ struct FridgeView: View {
     var onExtend: (PantryItem) -> Void = { _ in }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 22) {
             ForEach(FridgeShelf.shelves(items)) { shelf in
                 shelfView(shelf)
             }
-        }
-        .padding(.bottom, 18)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1.5)
         }
     }
 
     private func shelfView(_ shelf: FridgeShelf) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(shelf.title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(shelf.isToday ? Kitchen.today : Color.readableSecondary)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                if shelf.isToday {
+                    Circle().fill(Kitchen.today).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                }
+                Text(shelf.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(shelf.isToday ? Kitchen.today : (shelf.columns == 0 ? Kitchen.secondary : Kitchen.ink))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if !shelf.items.isEmpty {
+                    Text(FridgeNote.count(shelf.items.count)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                }
+            }
             if shelf.items.isEmpty {
                 Text(T("fridge.shelf.empty"))
                     .font(.footnote)
-                    .foregroundStyle(Color.readableSecondary.opacity(0.8))
-                    .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            } else {
+                    .foregroundStyle(Kitchen.secondary)
+            } else if shelf.columns == 0 {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    // D15: Figuren oben ausgerichtet, damit zweizeilige Namen die Zeichnungen nicht verschieben.
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(spacing: 8) {
                         ForEach(shelf.items) { item in
-                            Button { onSelect(item) } label: {
-                                FoodFigure(name: item.name, category: item.category,
-                                           note: daysText(item.daysLeft()), tint: shelf.isToday ? Kitchen.today : Kitchen.ink)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(T("fridge.item.hint"))
-                            .accessibilityAction(named: T("pantry.used")) { onUsed(item) }
-                            .accessibilityAction(named: T("pantry.wasted")) { onWasted(item) }
-                            .accessibilityAction(named: T("pantry.extend")) { onExtend(item) }
-                            .contextMenu {
-                                Button { onUsed(item) } label: { Label(T("pantry.used"), systemImage: "checkmark") }
-                                Button { onExtend(item) } label: { Label(T("pantry.extend"), systemImage: "calendar.badge.plus") }
-                                Button(role: .destructive) { onWasted(item) } label: { Label(T("pantry.wasted"), systemImage: "trash") }
-                            }
-                            .transition(.opacity.combined(with: .move(edge: .top)))
+                            itemButton(item) { LaterCapsule(item: item) }
                         }
                     }
-                    .padding(.trailing, 4)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, Kitchen.edge)
                 }
-            }
-            // Glasboden, auf jedem Fach gleich lang; der unterste fehlt (D15).
-            if shelf.hasFloor {
-                Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
+                .padding(.horizontal, -Kitchen.edge)
+                .padding(.vertical, -8)
+            } else {
+                let spacing: CGFloat = shelf.isToday ? 12 : 10
+                Grid(horizontalSpacing: spacing, verticalSpacing: spacing) {
+                    ForEach(Array(FridgeShelf.rows(shelf.items, columns: shelf.columns).enumerated()), id: \.offset) { _, row in
+                        GridRow {
+                            ForEach(row) { item in
+                                itemButton(item) {
+                                    if shelf.isToday { TodayCard(item: item) } else { SoonCard(item: item) }
+                                }
+                            }
+                            ForEach(row.count..<shelf.columns, id: \.self) { _ in
+                                Color.clear.gridCellUnsizedAxes(.vertical)
+                            }
+                        }
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18)
-        .padding(.top, 16)
     }
 
-    private func daysText(_ days: Int) -> String {
-        switch Pantry.urgency(daysLeft: days) {
-        case .expired: return T("days.over")
-        case .today: return T("days.today")
-        default: return days == 1 ? T("days.one") : T("days.n", days)
-        }
+    private func itemButton<Content: View>(_ item: PantryItem, @ViewBuilder label: () -> Content) -> some View {
+        let content: Content = label()
+        return Button { onSelect(item) } label: { content }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("fridge.item.hint"))
+            .accessibilityAction(named: T("pantry.used")) { onUsed(item) }
+            .accessibilityAction(named: T("pantry.wasted")) { onWasted(item) }
+            .accessibilityAction(named: T("pantry.extend")) { onExtend(item) }
+            .contextMenu {
+                Button { onUsed(item) } label: { SwiftUI.Label(T("pantry.used"), systemImage: "checkmark") }
+                Button { onExtend(item) } label: { SwiftUI.Label(T("pantry.extend"), systemImage: "calendar.badge.plus") }
+                Button(role: .destructive) { onWasted(item) } label: { SwiftUI.Label(T("pantry.wasted"), systemImage: "trash") }
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }
 
-/// Ein Lebensmittel als feine Linienzeichnung (ohne Kästchen), Name 13 pt darunter (höchstens zwei Zeilen).
-/// D8: eigene Zeichnung nach dem Namen (`FoodArt`), sonst das Symbol der Gruppe.
-struct FoodFigure: View {
-    let name: String
-    let category: String
-    var note: String?
-    var tint: Color = Kitchen.ink
-    /// D6: 84 pt, breit genug für „Haferflocken“ in einer Zeile ohne Trennstrich.
-    var width: CGFloat = 84
-    /// Lauf 4, D15: lange Namen brechen um statt zu schrumpfen (alle Namen gleich groß).
-    static let nameLines = 2
+/// Heute-Karte: Bildfläche Rot 8 % mit Zeichnung 64 pt, Name 16 halbfett (höchstens zwei Zeilen), grau „seit … da“.
+struct TodayCard: View {
+    let item: PantryItem
 
     var body: some View {
-        VStack(spacing: 4) {
-            picture
-                .foregroundStyle(tint)
-                .frame(width: Kitchen.figure, height: 40)
-                .accessibilityHidden(true)
-            Text(name)
+        VStack(alignment: .leading, spacing: 0) {
+            FoodPicture(name: item.name, category: item.category, size: 62)
+                .frame(maxWidth: .infinity)
+                .frame(height: 78)
+                .background(Kitchen.todayGround, in: RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
+            BalancedName(name: item.name, font: .callout.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .padding(.top, 11)
+            Text(FridgeNote.today(item))
                 .font(.footnote)
-                .foregroundStyle(.primary)
-                .lineLimit(Self.nameLines)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: width, alignment: .top)
-            if let note {
-                Text(note)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+                .foregroundStyle(Kitchen.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.top, 3)
         }
-        .frame(width: width)
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .kitchenCard()
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
     }
 
-    @ViewBuilder
-    private var picture: some View {
-        if let art = FoodArt.match(name) {
-            Image(art.assetName)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 32, height: 32)
-        } else {
-            Image(systemName: Pantry.symbol(for: category))
-                .font(.system(size: 26, weight: .light))
-        }
+    private var spoken: String {
+        [item.name, FridgeNote.days(item.daysLeft()), FridgeNote.today(item)].joined(separator: ", ")
     }
 }
 
-/// Leerer Kühlschrank: zwei leere Glasböden auf einem und zwei Dritteln der Höhe, dazwischen mittig Symbol und Satz,
-/// auf Wunsch der Knopf zum Foto. Lauf 4, D16: kein Boden läuft hinter dem Satz durch.
+/// Morgen-und-übermorgen-Karte: Zeichnung 50 pt frei auf Weiß, Name 15 halbfett, „noch 1 Tag“.
+struct SoonCard: View {
+    let item: PantryItem
+
+    var body: some View {
+        VStack(spacing: 0) {
+            FoodPicture(name: item.name, category: item.category, size: 48)
+            BalancedName(name: item.name, font: .subheadline.weight(.semibold), alignment: .center)
+                .foregroundStyle(Kitchen.ink)
+                .padding(.top, 8)
+            Text(FridgeNote.days(item.daysLeft()))
+                .font(.footnote)
+                .foregroundStyle(Kitchen.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.top, 2)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .kitchenCard()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(FridgeNote.spoken(item))
+    }
+}
+
+/// „Hat Zeit“: Kapsel 44 pt hoch, Bild 24, Name 15, Tage 13 (Verbesserung 3).
+struct LaterCapsule: View {
+    let item: PantryItem
+
+    var body: some View {
+        HStack(spacing: 8) {
+            FoodPicture(name: item.name, category: item.category, size: 26)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink).lineLimit(1)
+                Text(FridgeNote.days(item.daysLeft())).font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
+            }
+        }
+        .padding(.leading, 10)
+        .padding(.trailing, 14)
+        .frame(minHeight: 44)
+        .background {
+            Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+        }
+        .contentShape(Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(FridgeNote.spoken(item))
+    }
+}
+
+/// Leerer Kühlschrank (D19): echte Zeichnung (Regal mit Bodenleiste, Vektor-Bild `scene_fridge`) statt grauer Linien,
+/// darunter der Satz und auf Wunsch der Knopf zum Foto. Karte 220 pt statt 320.
 struct EmptyFridgeView: View {
-    var height: CGFloat = 320
+    var height: CGFloat = EmptyFridgeView.cardHeight
     var message: String = T("fridge.empty")
     var onScan: (() -> Void)?
 
-    /// Lage der Böden als Anteil der Höhe (getestet: keiner in der Mitte, wo der Satz steht).
-    static let floorFractions: [CGFloat] = [1.0 / 3.0, 2.0 / 3.0]
+    static let cardHeight: CGFloat = 220
+    /// Höhe der Zeichnung in der Karte (Rest: Satz und Rand).
+    static let sceneHeight: CGFloat = 118
 
     var body: some View {
-        ZStack {
-            GeometryReader { geo in
-                ForEach(Self.floorFractions, id: \.self) { fraction in
-                    Capsule().fill(Kitchen.glass)
-                        .frame(width: max(geo.size.width - 36, 0), height: 2)
-                        .position(x: geo.size.width / 2, y: geo.size.height * fraction)
+        VStack(spacing: 14) {
+            Image("scene_fridge")
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(height: Self.sceneHeight)
+                .frame(maxWidth: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
+                .overlay {
+                    Image(systemName: "camera")
+                        .font(.system(size: 26, weight: .regular))
+                        .foregroundStyle(Kitchen.secondary)
                 }
-            }
-            .accessibilityHidden(true)
-            VStack(spacing: 10) {
-                Image(systemName: "refrigerator")
-                    .font(.system(size: 34, weight: .light))
+                .accessibilityHidden(true)
+            Text(message)
+                .font(.body)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Kitchen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+            if let onScan {
+                Button(T("scan.title"), action: onScan)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Kitchen.ink)
-                    .accessibilityHidden(true)
-                Text(message)
-                    .font(.body)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, 28)
-                if let onScan {
-                    Button(T("scan.title"), action: onScan)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Kitchen.ink)
-                }
             }
         }
+        .padding(12)
         .frame(maxWidth: .infinity)
-        .frame(height: height)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: Kitchen.fridgeRadius, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1.5)
-        }
+        .frame(minHeight: height, alignment: .top)
+        .kitchenCard()
     }
 }
 
@@ -259,7 +404,7 @@ struct SampleDataNote: View {
         if UserDefaults.standard.bool(forKey: "seedDemo") {
             Label(T("demo.note"), systemImage: "info.circle")
                 .font(.caption)
-                .foregroundStyle(Color.readableSecondary)
+                .foregroundStyle(Kitchen.secondary)
         }
     }
 }

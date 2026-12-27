@@ -127,6 +127,7 @@ struct FridgeResultView: View {
                 excluded = []
                 extra = []
             }
+            .toolbarBackground(Kitchen.background, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) {
@@ -134,91 +135,91 @@ struct FridgeResultView: View {
                         keepShown()
                         onDone(opened ? "recipes" : nil)
                     }
+                    .foregroundStyle(Kitchen.ink)
+                }
+                // „KI-Schätzung aus dem Foto“ rechts oben in lesbarem Warmgrau (über 4,5:1).
+                ToolbarItem(placement: .topBarTrailing) {
+                    Label(SourceNote(.estimated).text, systemImage: "sparkles")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption)
+                        .foregroundStyle(Kitchen.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
         }
     }
 
+    /// Lauf 5 „Küchentisch“: gezeichnetes Regal mit den erkannten Zutaten (je ein dunkelbraunes Häkchen und ein
+    /// Namensschild am Bild), „8 Zutaten erkannt“ mit „Ändern“, eine Serifen-Hauptzeile „Daraus kochst du heute“,
+    /// die Rezeptkarten (erst „alles da“, dann „fehlt noch“), danach Prüfliste und Vorratskarte.
     private var content: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                // D9: Kopf (Zahl) → Rezepte → Prüfliste → Vorratskarte mit dem einzigen gefüllten Knopf.
-                // Lauf 4, D13: statt Kopfbild ein Vorschaubild 64 × 64 links neben der Zahl.
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .center, spacing: 14) {
-                        thumbnail
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            CountUp(Double(analysis.ingredients.count), font: .system(size: 44, weight: .light))
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    DetectedScene(ingredients: sortedIngredients, excluded: excluded, photo: isDemo ? nil : image)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(foundText)
+                            .font(.headline)
+                            .foregroundStyle(Kitchen.ink)
+                        Spacer(minLength: 8)
+                        Button(T("result.change")) {
+                            withAnimation(.easeInOut) { proxy.scrollTo("check", anchor: .top) }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Kitchen.ink)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("result.cook.title"))
+                            .font(Kitchen.serifTitle)
+                            .foregroundStyle(Kitchen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T("result.cook.sub"))
+                            .font(.subheadline)
+                            .foregroundStyle(Kitchen.secondary)
+                    }
+                    .padding(.top, 6)
+
+                    // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
+                    let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
+                    let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
+                    if plan.hidden > 0 {
+                        hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
+                    }
+                    // J2/L1: Die KI hat keine Allergene gemeldet (in jeder Sprache): nicht so tun, als sei vollständig geprüft.
+                    if let note = plan.limitedNote {
+                        KitchenNotice(text: note, systemImage: "exclamationmark.triangle")
+                    }
+                    ideaCards(groups.complete, offset: 0)
+                    ideaCards(groups.needsShopping, offset: groups.complete.count)
+
+                    ingredientChecklist
+                        .id("check")
+                        .padding(.top, 8)
+                    if ingredientsChanged, canReanalyze { refreshCard }
+                    if !analysis.tip.isEmpty {
+                        KitchenBox {
+                            Label(analysis.tip, systemImage: "lightbulb")
+                                .font(.subheadline)
                                 .foregroundStyle(Kitchen.ink)
-                            Text(T("result.found")).font(theme.font(.title3, weight: .semibold))
                         }
                     }
-                    Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
-                    // „KI-Schätzung aus dem Foto“ in lesbarem Grau (über 4,5:1 statt 3,7:1 beim Grau des Kerns).
-                    Label(SourceNote(.estimated).text, systemImage: "sparkles")
-                        .font(.caption)
-                        .foregroundStyle(Color.readableSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    pantryCard
+                    if isDemo { DemoPill() }
                 }
-
-                // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
-                let plan = ResultPlan(analysis, diet: diet, allergies: allergies)
-                let groups = plan.shown.groupedByMissing(rescues: { rescueCount($0) })
-                if plan.hidden > 0 {
-                    hiddenCard(hidden: plan.hidden, allHidden: plan.allHidden)
-                }
-                // J2/L1: Die KI hat keine Allergene gemeldet (in jeder Sprache): nicht so tun, als sei vollständig geprüft.
-                if let note = plan.limitedNote {
-                    Card {
-                        Label(note, systemImage: "exclamationmark.triangle")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if !groups.complete.isEmpty {
-                    SectionHeader(T("result.group.complete"))
-                    ideaCards(groups.complete, offset: 0)
-                }
-                if !groups.needsShopping.isEmpty {
-                    SectionHeader(T("result.group.shopping"))
-                    ideaCards(groups.needsShopping, offset: groups.complete.count)
-                }
-
-                ingredientChecklist
-                if ingredientsChanged, canReanalyze { refreshCard }
-                if !analysis.tip.isEmpty {
-                    Card {
-                        Label(analysis.tip, systemImage: "lightbulb.fill")
-                            .font(theme.font(.subheadline))
-                    }
-                }
-                pantryCard
-                if isDemo { DemoPill() }
+                .padding(.horizontal, Kitchen.edge)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
         }
         .onAppear { appeared = true }
     }
 
-    /// Vorschaubild 64 × 64, Radius 14. Im Beispiel kein Foto, sondern die Kühlschrank-Linie auf kühlem Grund.
-    @ViewBuilder
-    private var thumbnail: some View {
-        let shape = RoundedRectangle(cornerRadius: IdeaCard.thumbnailRadius, style: .continuous)
-        if isDemo {
-            Image(systemName: "refrigerator")
-                .font(.system(size: 28, weight: .light))
-                .foregroundStyle(Kitchen.ink)
-                .frame(width: IdeaCard.thumbnailSize, height: IdeaCard.thumbnailSize)
-                .background(Kitchen.pictureGround, in: shape)
-                .accessibilityHidden(true)
-        } else {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(width: IdeaCard.thumbnailSize, height: IdeaCard.thumbnailSize)
-                .clipShape(shape)
-                .accessibilityHidden(true)
-        }
+    /// „8 Zutaten erkannt“ (was gerade angehakt ist).
+    private var foundText: String {
+        let count = chosenIngredients.count
+        return count == 1 ? T("result.found.count.one") : T("result.found.count", count)
     }
 
     /// Lauf 5: Link mit Wert statt Ziel (L3: nichts wird beim Anzeigen gespeichert), Kennung je Stelle statt Titel (L6).
@@ -250,7 +251,7 @@ struct FridgeResultView: View {
     /// Rezepte gegen Ernährung oder Allergie werden nicht gezeigt. Sind alle weg, gibt es neue Vorschläge mit
     /// demselben Foto (zählt nicht als neue Auswertung).
     private func hiddenCard(hidden: Int, allHidden: Bool) -> some View {
-        Card {
+        KitchenBox {
             VStack(alignment: .leading, spacing: 10) {
                 Label(hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden), systemImage: "eye.slash")
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -289,13 +290,13 @@ struct FridgeResultView: View {
 
     /// Zutaten zum Abhaken: falsch Erkanntes abwählen, Fehlendes ergänzen.
     private var ingredientChecklist: some View {
-        Card {
+        KitchenBox {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.check.title")).font(theme.font(.headline, weight: .bold))
-                Text(T("result.check.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                Text(T("result.check.sub")).font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                 if sortedIngredients.contains(where: \.isUnsure) {
                     Label(T("result.unsure.hint"), systemImage: "questionmark.circle")
-                        .font(.caption).foregroundStyle(Color.readableSecondary)
+                        .font(.caption).foregroundStyle(Kitchen.secondary)
                 }
                 FlowLayout(spacing: 8) {
                     ForEach(sortedIngredients, id: \.self) { item in
@@ -328,11 +329,11 @@ struct FridgeResultView: View {
 
     /// Nach dem Abhaken: Rezepte zur echten Auswahl neu vorschlagen lassen (gleiches Foto, kostet nichts).
     private var refreshCard: some View {
-        Card {
+        KitchenBox {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("result.refresh.title"), systemImage: "arrow.triangle.2.circlepath")
                     .font(theme.font(.headline, weight: .bold))
-                Text(T("result.refresh.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                Text(T("result.refresh.sub")).font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                 Button {
                     Haptics.tap()
                     reanalyze(refreshChanges)
@@ -365,21 +366,21 @@ struct FridgeResultView: View {
     }
 
     private var pantryCard: some View {
-        Card {
+        KitchenBox {
             VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 14) {
                 Image(systemName: pantryAdded == nil ? "refrigerator" : "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Kitchen.ink)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     if let pantryAdded {
                         Text(T("result.pantry.done", pantryAdded)).font(theme.font(.headline, weight: .bold))
-                        Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                        Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                     } else {
                         Text(T("result.pantry.title")).font(theme.font(.headline, weight: .bold))
                         Text(remindersOn ? T("result.pantry.sub.on") : T("result.pantry.sub.off"))
-                            .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                            .font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -407,7 +408,7 @@ struct FridgeResultView: View {
                 // Abgelehnt: iOS fragt nicht noch einmal. Sagen, warum nichts passiert, und den Weg zeigen.
                 if remindersDenied {
                     Text(T("profile.reminder.denied"))
-                        .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Kitchen.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -469,10 +470,24 @@ struct IdeaCard: View {
     /// Zutaten, die das Rezept nutzt, der Nutzer aber abgewählt hat.
     var usesRemoved: [String] = []
 
-    /// Lauf 4, D13: eigene Hülle (Radius 24, 1 pt Glaslinie) statt der Karte des Kerns.
-    static let cornerRadius: CGFloat = 24
-    static let thumbnailSize: CGFloat = 64
-    static let thumbnailRadius: CGFloat = 14
+    /// Lauf 5 „Küchentisch“: weiße Karte Radius 20 mit weichem Schatten, links das gezeichnete Gericht 84 pt auf Creme.
+    static let cornerRadius: CGFloat = Kitchen.cardRadius
+    static let thumbnailSize: CGFloat = 84
+    static let thumbnailRadius: CGFloat = 16
+
+    /// Kapseln: grün „Rettet 3“, dann neutral „Alles da“, „3 von 4 Zutaten da“ (abgewählt) oder blau „Fehlt: Sojasauce“.
+    static func pills(rescues: Int, missing: [String], have: Int, total: Int) -> [(String, KitchenPill.Kind)] {
+        var out: [(String, KitchenPill.Kind)] = []
+        if rescues > 0 { out.append((T("recipe.rescuesShort", rescues), .saved)) }
+        if !missing.isEmpty {
+            out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
+        } else if have < total {
+            out.append((T("recipe.have", have, total), .neutral))
+        } else {
+            out.append((T("recipe.allThere"), .neutral))
+        }
+        return out
+    }
 
     /// „15 Min. · Einfach · ca. 300–460 kcal“ in einer Zeile statt drei Kapseln.
     static func metaLine(_ idea: RecipeIdea) -> String {
@@ -489,61 +504,54 @@ struct IdeaCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top) {
-                    Text(idea.title).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.leading)
-                    Spacer()
+        HStack(alignment: .top, spacing: 14) {
+            DishThumbnail(title: idea.title, size: Self.thumbnailSize)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .top, spacing: 8) {
+                    Text(idea.title)
+                        .font(Kitchen.serifRecipe)
+                        .foregroundStyle(Kitchen.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     Image(systemName: isSaved ? "bookmark.fill" : "chevron.right")
-                        .foregroundStyle(isSaved ? theme.accent : .secondary)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(isSaved ? Kitchen.ink : Kitchen.secondary)
+                        .padding(.top, 3)
                 }
                 Text(Self.metaLine(idea))
                     .font(.footnote)
-                    .foregroundStyle(Color.readableSecondary)
+                    .foregroundStyle(Kitchen.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.9)
-                if haveTotal > 0 {
-                    // „5 von 6 da“ wie bei Foodoholic: auf einen Blick, wie viel noch fehlt.
-                    HStack(spacing: 8) {
-                        ProgressView(value: Double(haveCount), total: Double(haveTotal))
-                            .tint(haveCount == haveTotal ? theme.accent : Kitchen.today)
-                            .frame(maxWidth: 90)
-                            .accessibilityHidden(true)
-                        Text(T("recipe.have", haveCount, haveTotal))
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(haveCount == haveTotal ? theme.accent : Kitchen.today)
+                FlowLayout(spacing: 6) {
+                    ForEach(Array(Self.pills(rescues: rescuesUrgent, missing: idea.missing, have: haveCount,
+                                             total: haveTotal).enumerated()), id: \.offset) { _, pill in
+                        KitchenPill(text: pill.0, systemImage: pill.1 == .saved ? "leaf" : (pill.1 == .neutral ? "checkmark" : nil),
+                                    kind: pill.1)
                     }
-                    .accessibilityElement(children: .combine)
                 }
+                .padding(.top, 2)
+                // Hinweise bleiben eigene Zeilen (Allergie, Ernährung, abgewählte Zutat), ohne Rot.
                 if !usesRemoved.isEmpty {
-                    Label(T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Kitchen.today)
+                    KitchenNotice(text: T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
                 }
                 if !dietConflicts.isEmpty {
-                    Label(T("recipe.dietWarn", dietConflicts.joined(separator: ", ")), systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.red)
+                    KitchenNotice(text: T("recipe.dietWarn", dietConflicts.joined(separator: ", ")))
                 }
                 if !allergyHits.isEmpty {
-                    Label(T("recipe.allergyWarn", allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.red)
+                    KitchenNotice(text: T("recipe.allergyWarn", allergyHits.map { T("q.allergies.\($0)") }.joined(separator: ", ")))
                 }
-                if rescuesUrgent > 0 {
-                    Label(rescuesUrgent == 1 ? T("recipe.rescues.one") : T("recipe.rescues", rescuesUrgent), systemImage: "leaf.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                }
-                Text(T("recipe.uses", idea.uses.joined(separator: ", "))).font(.footnote).foregroundStyle(Color.readableSecondary)
-                if !idea.missing.isEmpty {
-                    Text(T("recipe.missing", idea.missing.joined(separator: ", "))).font(.footnote).foregroundStyle(Kitchen.today)
-                }
+                Text(T("recipe.uses", idea.uses.joined(separator: ", ")))
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Kitchen.surface, in: shape)
-        .overlay { shape.strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .kitchenCard(radius: Self.cornerRadius)
         .contentShape(shape)
     }
 
@@ -563,28 +571,122 @@ struct IngredientChip: View {
         HStack(spacing: 6) {
             Image(systemName: isOff ? "circle" : "checkmark.circle.fill")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isOff ? Color.readableSecondary : Kitchen.ink)
+                .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
             Text(item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)")
                 .font(theme.font(.subheadline))
                 .strikethrough(isOff)
-                .foregroundStyle(isOff ? Color.readableSecondary : Color.primary)
+                .foregroundStyle(isOff ? Kitchen.secondary : Color.primary)
             if item.isUnsure && !isOff {
                 Image(systemName: "questionmark.circle")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.readableSecondary)
+                    .foregroundStyle(Kitchen.secondary)
                     .accessibilityLabel(T("result.unsure"))
             }
             if urgent {
+                // Lauf 5: Rot nur für „heute“, „noch 1 Tag“ in Warmgrau.
                 Text(item.useWithinDays <= 0 ? T("days.today") : item.useWithinDays == 1 ? T("days.one") : T("days.n", item.useWithinDays))
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(Kitchen.today)
+                    .foregroundStyle(item.useWithinDays <= 0 ? Kitchen.today : Kitchen.secondary)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .background(Kitchen.surface, in: Capsule())
-        .overlay { Capsule().strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .overlay { Capsule().strokeBorder(Kitchen.line, lineWidth: 1) }
         .opacity(isOff ? 0.7 : 1)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Lauf 5: Regal-Zeichnung (`scene_fridge`) mit bis zu acht erkannten Zutaten, oben vier auf dem Glasboden, unten vier
+/// auf der Bodenleiste. Je Zutat ein dunkelbraunes Häkchen (20 pt, weißer Haken) und ein Namensschild (weiße Kapsel
+/// 24 pt, 13 halbfett) direkt am Bild statt einer Chipleiste. Abgewählte stehen blass ohne Häkchen da.
+struct DetectedScene: View {
+    let ingredients: [Ingredient]
+    let excluded: Set<String>
+    var photo: UIImage?
+
+    static let slots = 8
+    static let aspect: CGFloat = 350.0 / 176.0
+    /// Glasboden und Bodenleiste als Anteil der Höhe (wie in `warm_art.py`: 84 und 160 von 176).
+    static let shelfLines: [CGFloat] = [86.0 / 176.0, 162.0 / 176.0]
+
+    /// Stelle einer Zutat als Anteil von Breite und Höhe (Mitte unten des Bildes, auf dem Boden). Oben die erste Hälfte.
+    static func slot(_ index: Int, count: Int) -> CGPoint {
+        let shown = min(count, slots)
+        let top = (shown + 1) / 2
+        let row = index < top ? 0 : 1
+        let inRow = row == 0 ? top : shown - top
+        let position = row == 0 ? index : index - top
+        let x = (CGFloat(position) + 0.5) / CGFloat(max(inRow, 1))
+        return CGPoint(x: 0.06 + x * 0.88, y: shelfLines[row])
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let size = h * 0.3
+            let shown: [Ingredient] = Array(ingredients.prefix(Self.slots))
+            let tagWidth: CGFloat = w / CGFloat(max((shown.count + 1) / 2, 1)) - 6
+            ZStack(alignment: .topLeading) {
+                Image("scene_fridge")
+                    .resizable()
+                    .frame(width: w, height: h)
+                ForEach(Array(shown.enumerated()), id: \.offset) { index, item in
+                    let point = Self.slot(index, count: shown.count)
+                    let isOff = excluded.contains(item.name)
+                    let x = w * point.x
+                    let base: CGFloat = h * point.y
+                    FoodPicture(name: item.name, category: item.category, size: size)
+                        .opacity(isOff ? 0.35 : 1)
+                        .position(x: x, y: base - size / 2 - 4)
+                    if !isOff {
+                        ZStack {
+                            Circle().fill(Kitchen.ink)
+                            Circle().strokeBorder(Kitchen.surface, lineWidth: 2)
+                            Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(Kitchen.surface)
+                        }
+                        .frame(width: 20, height: 20)
+                        .position(x: x + size * 0.42, y: base - size - 2)
+                    }
+                    Text(item.name)
+                        .font(.footnote.weight(.semibold))
+                        .strikethrough(isOff)
+                        .foregroundStyle(isOff ? Kitchen.secondary : Kitchen.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 8)
+                        .frame(height: 24)
+                        .background {
+                            Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.08), radius: 3, x: 0, y: 1)
+                        }
+                        .frame(maxWidth: tagWidth)
+                        .position(x: x, y: base + 2)
+                }
+                if let photo {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Kitchen.surface, lineWidth: 2) }
+                        .padding(10)
+                }
+                if ingredients.count > Self.slots {
+                    Text("+\(ingredients.count - Self.slots)")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Kitchen.ink)
+                        .padding(.horizontal, 8)
+                        .frame(height: 24)
+                        .background(Kitchen.surface, in: Capsule())
+                        .position(x: w - 26, y: 20)
+                }
+            }
+        }
+        .aspectRatio(Self.aspect, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ingredients.filter { !excluded.contains($0.name) }.map(\.name).joined(separator: ", "))
     }
 }

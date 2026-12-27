@@ -16,10 +16,12 @@ struct AddPantryItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(T("pantry.add.name"), text: $name)
-                TextField(T("pantry.add.amount"), text: $amount)
+                // D27: Platzhalter in kräftigerem Warmgrau statt iOS-Hellgrau (1,7:1).
+                TextField(T("pantry.add.name"), text: $name, prompt: Text(T("pantry.add.name")).foregroundColor(Kitchen.placeholder))
+                TextField(T("pantry.add.amount"), text: $amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
                 Stepper(days == 1 ? T("pantry.add.days.one") : T("pantry.add.days", days), value: $days, in: 0...60)
             }
+            .kitchenSheet(height: 340)
             .navigationTitle(T("pantry.add"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -51,15 +53,25 @@ struct EditPantryItemSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(T("pantry.add.name"), text: $item.name)
-                TextField(T("pantry.add.amount"), text: $item.amount)
+                // D26: Felder als änderbar erkennbar (Stift), Platzhalter kräftiger (D27).
+                HStack {
+                    TextField(T("pantry.add.name"), text: $item.name, prompt: Text(T("pantry.add.name")).foregroundColor(Kitchen.placeholder))
+                    Image(systemName: "pencil").foregroundStyle(Kitchen.secondary).accessibilityHidden(true)
+                }
+                HStack {
+                    TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
+                    Image(systemName: "pencil").foregroundStyle(Kitchen.secondary).accessibilityHidden(true)
+                }
                 DatePicker(T("pantry.edit.date"), selection: $item.useBy, displayedComponents: .date)
                 if item.category == "meat_fish" {
-                    Text(T("pantry.meatWarn.long")).font(.footnote).foregroundStyle(Kitchen.today)
+                    // Lauf 5: Hinweis mit Warnsymbol statt Rot (Rot bleibt „heute“).
+                    Label(T("pantry.meatWarn.long"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.ink)
                 } else {
-                    Text(T("pantry.edit.note")).font(.footnote).foregroundStyle(Color.readableSecondary)
+                    Text(T("pantry.edit.note")).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
             }
+            .kitchenSheet(height: 420)
             .navigationTitle(T("pantry.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -84,7 +96,20 @@ struct ShoppingScreen: View {
             ShoppingList()
                 .background(Kitchen.background.ignoresSafeArea())
                 .navigationTitle(T("shopping.title"))
+                .toolbarBackground(Kitchen.background, for: .navigationBar)
         }
+    }
+}
+
+extension View {
+    /// D26: Blatt so hoch wie sein Inhalt (größer ziehbar), fester Creme-Grund statt durchscheinendem Glas.
+    func kitchenSheet(height: CGFloat) -> some View {
+        scrollContentBackground(.hidden)
+            .background(Kitchen.background.ignoresSafeArea())
+            .presentationDetents([.height(height), .large])
+            .presentationBackground(Kitchen.background)
+            .presentationDragIndicator(.visible)
+            .tint(Kitchen.ink)
     }
 }
 
@@ -102,7 +127,7 @@ struct ShoppingList: View {
         List {
             SwiftUI.Section {
                 HStack {
-                    TextField(T("shopping.add"), text: $newItem)
+                    TextField(T("shopping.add"), text: $newItem, prompt: Text(T("shopping.add")).foregroundColor(Kitchen.placeholder))
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(add)
@@ -114,7 +139,7 @@ struct ShoppingList: View {
             if items.isEmpty {
                 Text(T("shopping.empty"))
                     .font(.subheadline)
-                    .foregroundStyle(Color.readableSecondary)
+                    .foregroundStyle(Kitchen.secondary)
                     .listRowBackground(Color.clear)
             }
             if !open.isEmpty {
@@ -149,6 +174,7 @@ struct ShoppingList: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .tint(Kitchen.ink)
         .toolbar {
             if !open.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
@@ -170,11 +196,11 @@ struct ShoppingList: View {
             HStack(spacing: 12) {
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(item.done ? theme.accent : Color.readableSecondary)
+                    .foregroundStyle(item.done ? Kitchen.ink : Kitchen.missing)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).strikethrough(item.done).foregroundStyle(item.done ? Color.readableSecondary : Color.primary)
+                    Text(item.name).strikethrough(item.done).foregroundStyle(item.done ? Kitchen.secondary : Color.primary)
                     if let recipe = item.fromRecipe {
-                        Text(T("shopping.for", recipe)).font(.caption).foregroundStyle(Color.readableSecondary)
+                        Text(T("shopping.for", recipe)).font(.caption).foregroundStyle(Kitchen.secondary)
                     }
                 }
             }

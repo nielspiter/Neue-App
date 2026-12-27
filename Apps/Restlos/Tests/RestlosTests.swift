@@ -1049,7 +1049,10 @@ final class RestlosTests: XCTestCase {
     func testOneGroundAndReadableButton() {
         XCTAssertEqual(AppRecipe.theme.backdrop, .plain)
         XCTAssertEqual(AppRecipe.theme.resolvedProfile, .list)
-        XCTAssertEqual(Theme.contrast(Kitchen.background, Color.white, style: .light), 1, accuracy: 0.01)
+        // Lauf 5 „Küchentisch“ verlangt es: Der eine Grund ist jetzt Creme #FAF6F0 statt Weiß (Entwurfswahl 27.12.,
+        // Verbesserung 8). Geprüft wird weiter „ein heller Grund, kaum anders als die weißen Karten“.
+        XCTAssertLessThan(Theme.contrast(Kitchen.background, Color.white, style: .light), 1.1)
+        XCTAssertGreaterThan(Theme.contrast(Kitchen.background, Color.white, style: .light), 1.0)
         XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .light), 7)
         XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: .dark), 7)
         XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, Kitchen.surface, style: .light), 4.5)
@@ -1330,20 +1333,15 @@ final class RestlosTests: XCTestCase {
 
     // MARK: Lauf 4, Design D12–D17
 
-    /// D12: Rezeptkarte ohne Foto: höchstens drei Figuren à 84 pt in einer 76-pt-Reihe, echtes Foto 3:2, Radius 16.
+    /// D12, in Lauf 5 angepasst, weil das neue Aussehen es verlangt: Die Rezeptkarte hat keine Zeichnungsreihe mehr
+    /// (`figures`, 76 pt), sondern links ein gezeichnetes Gericht oder das Foto 84 pt mit Radius 16 (D18). Geprüft wird
+    /// weiter, dass die Karte kompakt bleibt: Bild und Text passen nebeneinander auf die kleinste Karte.
     @MainActor
     func testRecipeCardWithoutPhotoIsCompact() {
-        XCTAssertEqual(RecipeCard.figures(["Reis", "Spinat", "Ei", "Käse", "Tomate"]), ["Reis", "Spinat", "Ei"])
-        XCTAssertEqual(RecipeCard.figures(["Reis"]), ["Reis"])
-        XCTAssertTrue(RecipeCard.figures([]).isEmpty)
-        XCTAssertEqual(RecipeCard.drawingHeight, 76)
-        XCTAssertEqual(RecipeCard.figureWidth, 84)
-        XCTAssertEqual(RecipeCard.photoAspect, 1.5, accuracy: 0.001)
-        XCTAssertEqual(RecipeCard.photoRadius, 16)
-        // Drei Figuren passen nebeneinander auf die kleinste Karte (375 − 2 × 20 Rand − 2 × 14 Innenrand).
-        XCTAssertLessThanOrEqual(CGFloat(RecipeCard.figureLimit) * RecipeCard.figureWidth + 8, 375 - 40 - 28)
-        // Figur (40 Bild + 4 + zwei Zeilen Name) passt in die Reihe.
-        XCTAssertLessThanOrEqual(40 + 4 + CGFloat(FoodFigure.nameLines) * 16, RecipeCard.drawingHeight)
+        XCTAssertEqual(RecipeCard.thumbnailSize, 84)
+        XCTAssertEqual(RecipeCard.thumbnailRadius, 16)
+        // 375 − 2 × 20 Rand − 2 × 12 Innenrand − 84 Bild − 14 Abstand: mindestens 200 pt für Titel und Kapseln.
+        XCTAssertGreaterThanOrEqual(375 - 40 - 24 - RecipeCard.thumbnailSize - 14, 200)
     }
 
     /// D13: Ideen-Karte mit einer Zeile „15 Min. · Einfach · ca. 300–460 kcal“, eigene Hülle Radius 24, Vorschaubild 64.
@@ -1358,9 +1356,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertFalse(line.contains("\n"), line)
         XCTAssertEqual(IdeaCard.difficultyText("hard"), T("recipe.hard"))
         XCTAssertEqual(IdeaCard.difficultyText("anything"), T("recipe.medium"))
-        XCTAssertEqual(IdeaCard.cornerRadius, 24)
-        XCTAssertEqual(IdeaCard.thumbnailSize, 64)
-        XCTAssertEqual(IdeaCard.thumbnailRadius, 14)
+        // Lauf 5 „Küchentisch“ verlangt es: Karte Radius 20 mit Schatten, Gericht 84 pt mit Radius 16 (vorher 24/64/14).
+        XCTAssertEqual(IdeaCard.cornerRadius, 20)
+        XCTAssertEqual(IdeaCard.thumbnailSize, 84)
+        XCTAssertEqual(IdeaCard.thumbnailRadius, 16)
     }
 
     /// D14: Im Fragebogen nur Linien-Symbole (keine gefüllten).
@@ -1384,25 +1383,27 @@ final class RestlosTests: XCTestCase {
         }
     }
 
-    /// D15: Der unterste Boden hat keine Glaslinie, die beiden oberen schon; Namen dürfen zweizeilig sein.
+    /// D15, in Lauf 5 angepasst, weil das neue Aussehen es verlangt: keine Glasböden mehr, sondern ein festes Raster je
+    /// Fach (Heute 2 Karten, Morgen und übermorgen 3, „Hat Zeit“ Kapseln). Namen weiter höchstens zwei Zeilen.
     @MainActor
     func testOnlyUpperShelvesHaveFloors() {
         let shelves = FridgeShelf.shelves([])
         XCTAssertEqual(shelves.map(\.id), ["today", "soon", "later"])
-        XCTAssertEqual(shelves.map(\.hasFloor), [true, true, false])
-        XCTAssertEqual(FoodFigure.nameLines, 2)
+        XCTAssertEqual(shelves.map(\.columns), [2, 3, 0])
+        XCTAssertEqual(NameSplit.maxLines, 2)
+        XCTAssertEqual(FridgeShelf.rows([1, 2, 3, 4, 5], columns: 2), [[1, 2], [3, 4], [5]])
+        XCTAssertEqual(FridgeShelf.rows([1, 2, 3], columns: 3), [[1, 2, 3]])
+        XCTAssertTrue(FridgeShelf.rows([Int](), columns: 2).isEmpty)
     }
 
-    /// D16: Leerer Kühlschrank: zwei Böden auf einem und zwei Dritteln, keiner in der Mitte beim Satz.
+    /// D16, in Lauf 5 angepasst, weil das neue Aussehen es verlangt (D19): Der leere Kühlschrank ist eine Zeichnung
+    /// (Regal `scene_fridge`) mit dem Satz darunter, 220 statt 320 pt; keine Linie läuft mehr durch den Satz.
     @MainActor
     func testEmptyFridgeFloorsAvoidTheSentence() {
-        let fractions = EmptyFridgeView.floorFractions
-        XCTAssertEqual(fractions.count, 2)
-        XCTAssertEqual(fractions[0], 1.0 / 3.0, accuracy: 0.001)
-        XCTAssertEqual(fractions[1], 2.0 / 3.0, accuracy: 0.001)
-        // Symbol (34 pt) und zwei Zeilen Text (2 × 22) mit 10 Abstand passen zwischen die Böden (320 pt hoch).
-        let gap = (fractions[1] - fractions[0]) * 320
-        XCTAssertGreaterThan(gap, 34 + 10 + 44)
+        XCTAssertEqual(EmptyFridgeView.cardHeight, 220)
+        // Zeichnung + Abstand + zwei Zeilen Text (2 × 22) + Innenrand passen in die Karte.
+        XCTAssertLessThanOrEqual(EmptyFridgeView.sceneHeight + 14 + 44 + 24, EmptyFridgeView.cardHeight)
+        XCTAssertNotNil(UIImage(named: "scene_fridge"))
     }
 
     /// D17: Statt des Rasters „Nächstes: … (2 von 5)“; nächstes ist das gesperrte, das am weitesten ist.
@@ -1738,6 +1739,186 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(HomeRecommendation.pick([unreported], urgent: [], diet: nil, allergies: ["nuts"]) === unreported)
         XCTAssertEqual(HomeRecommendation.note(unreported, diet: nil, allergies: ["nuts"]), T("result.allergy.unreported"))
         XCTAssertNil(HomeRecommendation.note(unreported, diet: nil, allergies: []))
+    }
+
+    // MARK: - Prüfrunde 27.12., Lauf 5 (Design „Küchentisch“)
+
+    /// Verbesserung 1: eine Farbe je Bedeutung. Rot (heute), Blau (fehlt), Grün (gerettet) sind verschiedene Farben,
+    /// jede lesbar auf ihrer Fläche (4,5:1), hell wie dunkel; Kapseln der Karten kennen nur Grün, Blau und Neutral.
+    @MainActor
+    func testLauf5DesignOneColorPerMeaning() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.today, Kitchen.surface, style: style), 4.5, "heute \(style.rawValue)")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.today, Kitchen.background, style: style), 4.5, "heute Grund")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.missing, Kitchen.missingFill, style: style), 4.5, "fehlt")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.missing, Kitchen.surface, style: style), 4.5, "fehlt Karte")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.savedText, Kitchen.savedFill, style: style), 4.5, "gerettet")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.saved, Kitchen.surface, style: style), 4.5, "gerettet Karte")
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.savedInk, Kitchen.savedBlockBottom, style: style), 4.5, "Block")
+            // Hauptknopf voll deckend und kräftig, auch dunkel (D23).
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.buttonText, style: style), 7)
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.buttonFill, Kitchen.background, style: style), 7)
+            // Die drei Bedeutungen unterscheiden sich deutlich voneinander.
+            XCTAssertGreaterThan(Self.hueDistance(Kitchen.today, Kitchen.missing, style: style), 60)
+            XCTAssertGreaterThan(Self.hueDistance(Kitchen.today, Kitchen.saved, style: style), 60)
+            XCTAssertGreaterThan(Self.hueDistance(Kitchen.missing, Kitchen.saved, style: style), 60)
+        }
+        let open = RecipeCard.pills(cooked: false, rescues: 2, missing: ["Sojasauce"]).map { $0.1 }
+        XCTAssertEqual(open, [.saved, .missing])
+        XCTAssertEqual(RecipeCard.pills(cooked: false, rescues: 0, missing: []).map { $0.0 }, [T("recipe.allThere")])
+        XCTAssertEqual(RecipeCard.pills(cooked: true, rescues: 3, missing: ["X"]).map { $0.1 }, [.neutral])
+        XCTAssertEqual(IdeaCard.pills(rescues: 3, missing: [], have: 3, total: 3).map { $0.1 }, [.saved, .neutral])
+        XCTAssertEqual(IdeaCard.pills(rescues: 0, missing: [], have: 2, total: 3).map { $0.0 }, [T("recipe.have", 2, 3)])
+        XCTAssertEqual(IdeaCard.pills(rescues: 0, missing: ["Knoblauch"], have: 2, total: 3).map { $0.0 },
+                       [T("recipe.missingChip", "Knoblauch")])
+        XCTAssertFalse(T("recipe.rescuesShort", 3).contains("%"))
+    }
+
+    /// Farbton in Grad (0…360) für den Abstand zweier Bedeutungsfarben.
+    private static func hueDistance(_ a: Color, _ b: Color, style: UIUserInterfaceStyle) -> CGFloat {
+        func hue(_ color: Color) -> CGFloat {
+            var h: CGFloat = 0, s: CGFloat = 0, v: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getHue(&h, saturation: &s, brightness: &v, alpha: &alpha)
+            return h * 360
+        }
+        let d = abs(hue(a) - hue(b))
+        return min(d, 360 - d)
+    }
+
+    /// Verbesserung 4: Warmgrau für Tage, „Alle ansehen“, „KI-Schätzung“ mindestens 4,5:1 auf Grund, Karte, Bildfläche
+    /// und neutraler Kapsel; Platzhalter mindestens so kräftig wie #8E8E93 auf Weiß (D27).
+    @MainActor
+    func testLauf5DesignGrayContrast() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for ground in [Kitchen.background, Kitchen.surface, Kitchen.pictureGround, Kitchen.neutralFill, Kitchen.savedBlockBottom] {
+                XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.secondary, ground, style: style), 4.5, "\(style.rawValue)")
+            }
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.ink, Kitchen.background, style: style), 7)
+        }
+        let iosGray = Color(uiColor: UIColor(red: 0x8E / 255, green: 0x8E / 255, blue: 0x93 / 255, alpha: 1))
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Kitchen.placeholder, Kitchen.surface, style: .light),
+                                    Theme.contrast(iosGray, Color.white, style: .light))
+    }
+
+    /// Übernahme 2: Monatsziel „23 von 30“ und „Noch 7 bis zu deinem Monatsziel“; gezählt wird nur dieser Monat.
+    @MainActor
+    func testLauf5DesignMonthGoalText() {
+        XCTAssertEqual(RescueGoal.monthlyGoal(weekly: 3), 30)
+        XCTAssertEqual(RescueGoal.monthlyGoal(weekly: 2), 20)
+        XCTAssertEqual(RescueGoal.monthlyGoal(weekly: 0), 10)
+        XCTAssertEqual(RescueGoal.remainingText(count: 23, goal: 30), T("progress.goal.left", 7))
+        XCTAssertEqual(RescueGoal.remainingText(count: 29, goal: 30), T("progress.goal.left.one"))
+        XCTAssertEqual(RescueGoal.remainingText(count: 30, goal: 30), T("progress.goal.done"))
+        XCTAssertEqual(RescueGoal.remainingText(count: 41, goal: 30), T("progress.goal.done"))
+        XCTAssertFalse(T("progress.goal.left", 7).contains("%"))
+        XCTAssertFalse(T("progress.of", 23, 30).contains("%"))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 12)) ?? Date()
+        let thisMonth = PantryItem(name: "Spinat", amount: "", category: "produce", useBy: now, estValue: 1)
+        thisMonth.usedAt = calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 9))
+        let lastMonth = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now, estValue: 1)
+        lastMonth.usedAt = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 20))
+        let wasted = PantryItem(name: "Sahne", amount: "", category: "dairy", useBy: now, estValue: 1)
+        wasted.discardedAt = now
+        let open = PantryItem(name: "Feta", amount: "", category: "dairy", useBy: now, estValue: 1)
+        let month = RescueGoal.monthItems([thisMonth, lastMonth, wasted, open], now: now, calendar: calendar)
+        XCTAssertEqual(month.map(\.name), ["Spinat"])
+    }
+
+    /// Übernahme 1: Glas-Füllstand = Anteil am Monatsziel (0…1), je Viertel ein Bildchen im Glas.
+    @MainActor
+    func testLauf5DesignGlassFill() {
+        XCTAssertEqual(RescueGoal.fraction(count: 23, goal: 30), 23.0 / 30.0, accuracy: 0.0001)
+        XCTAssertEqual(RescueGoal.fraction(count: 45, goal: 30), 1)
+        XCTAssertEqual(RescueGoal.fraction(count: -2, goal: 30), 0)
+        XCTAssertEqual(RescueGoal.fraction(count: 5, goal: 0), 0)
+        XCTAssertEqual(RescueGoal.visiblePictures(fraction: 0), 0)
+        XCTAssertEqual(RescueGoal.visiblePictures(fraction: 0.1), 1)
+        XCTAssertEqual(RescueGoal.visiblePictures(fraction: 0.5), 2)
+        XCTAssertEqual(RescueGoal.visiblePictures(fraction: 23.0 / 30.0), 4)
+        XCTAssertEqual(RescueGoal.visiblePictures(fraction: 3), 4)
+        XCTAssertNotNil(UIImage(named: "art_glass"))
+    }
+
+    /// D20: keine Silbentrennung. Ein Wort bleibt ganz, sonst zwei Zeilen an der besten Leerstelle.
+    @MainActor
+    func testLauf5DesignNameSplit() {
+        XCTAssertEqual(NameSplit.lines("Cherrytomaten"), ["Cherrytomaten"])
+        XCTAssertEqual(NameSplit.lines("Reis vom Vortag"), ["Reis vom", "Vortag"])
+        XCTAssertEqual(NameSplit.lines("Rote Zwiebel"), ["Rote", "Zwiebel"])
+        XCTAssertEqual(NameSplit.lines("Grüne Bohnen aus dem Glas").count, 2)
+        for name in ["Frühlingszwiebeln", "Naturjoghurt mit Honig", "Płatki owsiane górskie"] {
+            let lines = NameSplit.lines(name)
+            XCTAssertLessThanOrEqual(lines.count, NameSplit.maxLines)
+            XCTAssertEqual(lines.joined(separator: " "), name, "kein Wort geteilt")
+        }
+    }
+
+    /// D18: ein gezeichnetes Gericht je Rezept nach dem Titel; alle Bilder liegen im Katalog.
+    @MainActor
+    func testLauf5DesignDishArtAndWarmDrawings() {
+        XCTAssertEqual(DishArt.match("Zucchini-Feta-Omelett"), .pan)
+        XCTAssertEqual(DishArt.match("Gebratener Reis mit Gemüse"), .bowl)
+        XCTAssertEqual(DishArt.match("Ofentomaten mit Feta"), .bake)
+        XCTAssertEqual(DishArt.match("Spaghetti aglio e olio"), .pasta)
+        XCTAssertEqual(DishArt.match("Tomatensalat"), .salad)
+        XCTAssertEqual(DishArt.match("Kartoffelsuppe"), .bowl)
+        XCTAssertEqual(DishArt.match("Nudelsalat"), .pasta)
+        XCTAssertEqual(DishArt.match("Fried rice with egg"), .bowl)
+        XCTAssertEqual(DishArt.match("Gratin de courgettes"), .bake)
+        XCTAssertEqual(DishArt.match("Preiselbeer-Pfannkuchen"), .pan, "„reis“ nur am Wortanfang oder -ende")
+        for dish in DishArt.allCases {
+            XCTAssertNotNil(UIImage(named: dish.assetName), dish.assetName)
+        }
+        for art in FoodArt.allCases {
+            XCTAssertNotNil(UIImage(named: art.warmAssetName), art.warmAssetName)
+        }
+    }
+
+    /// Verbesserung 5: Heute-Karte grau „seit 3 Tagen da“ statt zweitem Rot; Fächer-Zähler; Stellen im Regal.
+    @MainActor
+    func testLauf5DesignFridgeNotesAndScene() {
+        let calendar = Calendar.current
+        let now = Date()
+        let threeDaysAgo = calendar.date(byAdding: .day, value: -3, to: now) ?? now
+        let spinach = PantryItem(name: "Spinat", amount: "", category: "produce", useBy: now, estValue: 1, addedAt: threeDaysAgo)
+        XCTAssertEqual(FridgeNote.today(spinach, now: now, calendar: calendar), T("home.since.n", 3))
+        let fresh = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now, estValue: 1, addedAt: now)
+        XCTAssertEqual(FridgeNote.today(fresh, now: now, calendar: calendar), T("home.since.today"))
+        let old = PantryItem(name: "Sahne", amount: "", category: "dairy",
+                             useBy: calendar.date(byAdding: .day, value: -1, to: now) ?? now, estValue: 1, addedAt: threeDaysAgo)
+        XCTAssertEqual(FridgeNote.today(old, now: now, calendar: calendar), T("days.over"))
+        XCTAssertEqual(FridgeNote.count(1), T("home.count.one"))
+        XCTAssertEqual(FridgeNote.count(3), T("home.count.n", 3))
+        XCTAssertEqual(FridgeNote.days(1), T("days.one"))
+        // Acht Zutaten: vier oben auf dem Glasboden, vier unten, jede an eigener Stelle innerhalb des Bildes.
+        let points = (0..<8).map { DetectedScene.slot($0, count: 8) }
+        XCTAssertEqual(points.filter { $0.y == DetectedScene.shelfLines[0] }.count, 4)
+        XCTAssertEqual(Set(points.map { "\($0.x)-\($0.y)" }).count, 8)
+        for point in points {
+            XCTAssertTrue((0...1).contains(point.x) && (0...1).contains(point.y))
+        }
+        XCTAssertEqual(DetectedScene.slot(0, count: 1).y, DetectedScene.shelfLines[0])
+    }
+
+    /// Woche als Balken: Gerettetes je Tag ab dem ersten Wochentag des Kalenders.
+    @MainActor
+    func testLauf5DesignWeekBars() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        calendar.firstWeekday = 2
+        // Donnerstag, 24.12.2026; Montag 21.12. und Mittwoch 23.12. je ein Gerettetes, Sonntag davor zählt nicht.
+        func day(_ d: Int, _ h: Int = 12) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h)) ?? Date() }
+        var items: [PantryItem] = []
+        for d in [21, 23, 20] {
+            let item = PantryItem(name: "X\(d)", amount: "", category: "other", useBy: day(d), estValue: 0)
+            item.usedAt = day(d)
+            items.append(item)
+        }
+        XCTAssertEqual(RescueGoal.weekCounts(items, now: day(24), calendar: calendar), [1, 0, 1, 0, 0, 0, 0])
+        XCTAssertEqual(RescueGoal.todayIndex(now: day(24), calendar: calendar), 3)
+        XCTAssertEqual(RescueGoal.weekdayLetters(calendar: calendar).count, 7)
     }
 }
 

@@ -26,17 +26,21 @@ enum HomeRecommendation {
     }
 }
 
-/// Start und Vorrat in einem (Design D1, D2): Titel nennt, was heute weg muss, darunter der offene Kühlschrank,
-/// darunter der Knopf „Daraus etwas kochen“.
+/// Start und Vorrat in einem, Lauf 5 „Küchentisch“: Datum als Oberzeile, rechts der grüne Hinweis „23 gerettet“ mit
+/// Glas und das Profil (D28: in der Titelzeile statt schwebend), Titel in New York („Heute: Spinat und Reis“), darunter
+/// der Kühlschrank in drei Fächern und der Knopf „Daraus etwas kochen“ schwebend über der Menüleiste.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
     private var items: [PantryItem]
+    /// Alles im Vorrat, auch Verbrauchtes: für „23 gerettet“ in diesem Monat (wie auf „Gerettet“).
+    @Query private var allPantry: [PantryItem]
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     let onScan: () -> Void
     var onOpenProfile: () -> Void = {}
+    var onOpenProgress: () -> Void = {}
 
     @State private var selected: PantryItem?
     @State private var editing: PantryItem?
@@ -53,22 +57,15 @@ struct HomeView: View {
         return HomeRecommendation.pick(recipes, urgent: soonNames, diet: profile.diet, allergies: profile.allergies)
     }
 
+    private var savedThisMonth: Int { RescueGoal.monthItems(allPantry).count }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(title)
-                            .font(.system(size: 34, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(subtitle)
-                            .font(.subheadline)
-                            .foregroundStyle(Color.readableSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                VStack(alignment: .leading, spacing: 22) {
+                    header
                     if items.isEmpty {
-                        EmptyFridgeView(height: 320, message: T("fridge.empty"))
+                        EmptyFridgeView(message: T("fridge.empty"))
                     } else {
                         FridgeView(items: items,
                                    onSelect: { selected = $0 },
@@ -76,32 +73,20 @@ struct HomeView: View {
                                    onWasted: { mark($0, used: false) },
                                    onExtend: extend)
                     }
-                    Button(action: onScan) {
-                        Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: "camera")
-                    }
-                    .buttonStyle(KitchenPrimaryButtonStyle())
-                    .accessibilityHint(T("home.cook.hint"))
                     if let openRecipe {
                         NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
                             .buttonStyle(.plain)
                     }
                     footer
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Kitchen.edge)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onOpenProfile) {
-                        Image(systemName: "person.crop.circle").font(.title3)
-                    }
-                    .accessibilityLabel(T("tab.profile"))
-                }
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { scanButton }
+            .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(selected?.name ?? "", isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
                                 titleVisibility: .visible, presenting: selected) { item in
                 Button(T("pantry.used")) { mark(item, used: true) }
@@ -112,8 +97,8 @@ struct HomeView: View {
             } message: { item in
                 Text(T("fridge.item.message", item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)"))
             }
-            .sheet(isPresented: $showAdd) { AddPantryItemSheet().presentationDetents([.medium]) }
-            .sheet(item: $editing) { item in EditPantryItemSheet(item: item).presentationDetents([.medium]) }
+            .sheet(isPresented: $showAdd) { AddPantryItemSheet() }
+            .sheet(item: $editing) { item in EditPantryItemSheet(item: item) }
             // Nur für das Bildschirmfoto „4-vorrat-bearbeiten“ (`-shotEdit YES`): Blatt zum Ändern öffnen, sobald Daten da sind.
             .onChange(of: items.count, initial: true) { _, count in
                 guard UserDefaults.standard.bool(forKey: "shotEdit"), !didShotEdit, count > 0 else { return }
@@ -123,6 +108,64 @@ struct HomeView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { day = Calendar.current.startOfDay(for: .now) }
             }
+        }
+    }
+
+    /// Oberzeile Datum, rechts „23 gerettet“ (grün, kleines Glas) und Profil; Titel New York; ein Satz darunter.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            KitchenHeader(overline: day.formatted(.dateTime.weekday(.wide).day().month(.wide)), title: title) {
+                HStack(spacing: 8) {
+                    if savedThisMonth > 0 {
+                        Button(action: onOpenProgress) {
+                            HStack(spacing: 5) {
+                                JarShape()
+                                    .stroke(Kitchen.savedText, lineWidth: 1.5)
+                                    .frame(width: 10, height: 13)
+                                    .accessibilityHidden(true)
+                                Text(T("home.saved.chip", savedThisMonth))
+                                    .font(.footnote.weight(.semibold))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(Kitchen.savedText)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 26)
+                            .background(Kitchen.savedFill, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button(action: onOpenProfile) {
+                        Image(systemName: "person.crop.circle")
+                            .font(.system(size: 22, weight: .regular))
+                            .foregroundStyle(Kitchen.ink)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("tab.profile"))
+                }
+                .padding(.vertical, -10)
+            }
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundStyle(Kitchen.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Hauptknopf 56 pt, 20 pt Rand, schwebt über der Menüleiste; der Inhalt läuft weich darunter aus.
+    private var scanButton: some View {
+        Button(action: onScan) {
+            Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: "camera")
+        }
+        .buttonStyle(KitchenPrimaryButtonStyle())
+        .accessibilityHint(T("home.cook.hint"))
+        .padding(.horizontal, Kitchen.edge)
+        .padding(.top, 14)
+        .padding(.bottom, 12)
+        .background {
+            LinearGradient(colors: [Kitchen.background.opacity(0), Kitchen.background], startPoint: .top, endPoint: .init(x: 0.5, y: 0.35))
+                .allowsHitTesting(false)
         }
     }
 
@@ -139,18 +182,19 @@ struct HomeView: View {
                 Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
                 if !core.purchases.hasAccess {
                     Spacer(minLength: 0)
-                    Text(T("home.free", core.gate.freeScansLeft)).foregroundStyle(Color.readableSecondary)
+                    Text(T("home.free", core.gate.freeScansLeft)).foregroundStyle(Kitchen.secondary)
                 }
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Kitchen.ink)
             if !items.isEmpty {
-                Text(T("pantry.hint")).font(.footnote).foregroundStyle(Color.readableSecondary)
+                Text(T("pantry.hint")).font(.footnote).foregroundStyle(Kitchen.secondary)
                 DisclosureGroup(T("pantry.dates.title")) {
-                    Text(T("pantry.dates.body")).font(.footnote).foregroundStyle(Color.readableSecondary)
+                    Text(T("pantry.dates.body")).font(.footnote).foregroundStyle(Kitchen.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.footnote.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
                 .tint(Kitchen.ink)
             }
             SampleDataNote()
@@ -158,28 +202,26 @@ struct HomeView: View {
     }
 
     private func savedRow(_ recipe: SavedRecipe) -> some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
+            DishThumbnail(title: recipe.title, photo: recipe.photo, size: 60)
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("home.saved")).font(.caption.weight(.semibold)).foregroundStyle(Color.readableSecondary)
-                Text(recipe.title).font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(2)
+                Text(T("home.saved").uppercased())
+                    .font(.caption.weight(.semibold)).tracking(0.9).foregroundStyle(Kitchen.secondary)
+                Text(recipe.title).font(.headline).foregroundStyle(Kitchen.ink).lineLimit(2)
                 if let idea = recipe.idea {
                     Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 2)))
-                        .font(.footnote).foregroundStyle(Color.readableSecondary).lineLimit(1)
+                        .font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
                 }
                 let profile = RecipeSafety.profile()
                 if let note = HomeRecommendation.note(recipe, diet: profile.diet, allergies: profile.allergies) {
-                    Label(note, systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
+                    KitchenNotice(text: note).padding(.top, 4)
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(Color.readableSecondary)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Kitchen.secondary)
         }
-        .padding(16)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .padding(12)
+        .kitchenCard()
         .accessibilityElement(children: .combine)
     }
 
@@ -198,84 +240,72 @@ struct HomeView: View {
     }
 }
 
-/// Rezept als Karte: echtes Foto 3:2 (oder ohne Foto höchstens drei Zutaten als Zeichnung direkt auf der Karte),
-/// Titel 22, „15 Min. · verbraucht Reis, Spinat“.
+/// Rezept als Karte (Lauf 5, D18): links ein gezeichnetes Gericht (oder das echte Foto) 84 pt auf Creme, rechts Titel
+/// New York 20, „15 Min. · verbraucht Reis, Spinat“ und Kapseln mit je einer Bedeutung (grün rettet, blau fehlt).
 struct RecipeCard: View {
     let recipe: SavedRecipe
     var rescues: Int = 0
     /// Passt nicht mehr zu Ernährung oder Allergien (neu geprüft, `RecipeSafety.warnings`).
     var warning: String? = nil
 
-    /// Lauf 4, D12: ohne Foto keine 16:10-Fläche mehr, nur eine Zeichnungsreihe von 76 pt auf einem Glasboden.
-    static let photoAspect: CGFloat = 3 / 2
-    static let photoRadius: CGFloat = 16
-    static let drawingHeight: CGFloat = 76
-    static let figureLimit = 3
-    static let figureWidth: CGFloat = 84
+    static let thumbnailSize: CGFloat = 84
+    static let thumbnailRadius: CGFloat = 16
 
-    /// Zutaten, die ohne Foto als Zeichnung erscheinen (höchstens drei).
-    static func figures(_ uses: [String]) -> [String] {
-        Array(uses.prefix(figureLimit))
+    /// Kapseln einer Karte: gekocht (neutral), rettet (grün), fehlt (blau) oder alles da (neutral). Getestet.
+    static func pills(cooked: Bool, rescues: Int, missing: [String]) -> [(String, KitchenPill.Kind)] {
+        var out: [(String, KitchenPill.Kind)] = []
+        if cooked {
+            out.append((T("recipe.cooked"), .neutral))
+            return out
+        }
+        if rescues > 0 { out.append((T("recipe.rescuesShort", rescues), .saved)) }
+        if missing.isEmpty {
+            out.append((T("recipe.allThere"), .neutral))
+        } else {
+            out.append((T("recipe.missingChip", NameList.joined(missing, limit: 2)), .missing))
+        }
+        return out
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            picture
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(recipe.title).font(.system(size: 22, weight: .semibold)).foregroundStyle(.primary)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    if recipe.cookedAt != nil {
-                        Label(T("recipe.cooked"), systemImage: "checkmark")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Kitchen.ink)
-                    }
-                }
+        HStack(alignment: .top, spacing: 14) {
+            DishThumbnail(title: recipe.title, photo: recipe.photo, size: Self.thumbnailSize)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(recipe.title)
+                    .font(Kitchen.serifRecipe)
+                    .foregroundStyle(Kitchen.ink)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let idea = recipe.idea {
                     Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 3)))
-                        .font(.subheadline).foregroundStyle(Color.readableSecondary)
-                }
-                if rescues > 0 && recipe.cookedAt == nil {
-                    Text(rescues == 1 ? T("recipe.rescues.one") : T("recipe.rescues", rescues))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Kitchen.today)
-                }
-                if let warning {
-                    Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.red)
+                        .font(.footnote).foregroundStyle(Kitchen.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                FlowLayout(spacing: 6) {
+                    ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues,
+                                             missing: recipe.idea?.missing ?? []).enumerated()), id: \.offset) { _, pill in
+                        KitchenPill(text: pill.0, systemImage: pillSymbol(pill.1), kind: pill.1)
+                    }
+                }
+                .padding(.top, 2)
+                if let warning {
+                    KitchenNotice(text: warning)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(14)
-        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .padding(12)
+        .kitchenCard()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var picture: some View {
-        if let data = recipe.photo, let image = UIImage(data: data) {
-            Color.clear
-                .frame(maxWidth: .infinity)
-                .aspectRatio(Self.photoAspect, contentMode: .fit)
-                .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                .clipShape(RoundedRectangle(cornerRadius: Self.photoRadius, style: .continuous))
-        } else {
-            // Ohne Foto: die verwendeten Zutaten als Zeichnung direkt auf der weißen Karte, darunter ein Glasboden.
-            let uses: [String] = Self.figures(recipe.idea?.uses ?? [])
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 4) {
-                    ForEach(Array(uses.enumerated()), id: \.offset) { _, use in
-                        FoodFigure(name: use, category: Pantry.guessCategory(use), width: Self.figureWidth)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: Self.drawingHeight, maxHeight: Self.drawingHeight, alignment: .topLeading)
-                Capsule().fill(Kitchen.glass).frame(maxWidth: .infinity).frame(height: 2)
-            }
-            .accessibilityHidden(true)
+    private func pillSymbol(_ kind: KitchenPill.Kind) -> String? {
+        switch kind {
+        case .saved: return "leaf"
+        case .missing: return nil
+        case .neutral: return "checkmark"
         }
     }
 }
