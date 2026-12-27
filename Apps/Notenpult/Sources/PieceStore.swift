@@ -135,8 +135,19 @@ final class PieceStore {
 
     func update(_ piece: Piece) {
         guard let index = pieces.firstIndex(where: { $0.id == piece.id }) else { return }
+        moveTakes(from: pieces[index], to: piece)
         pieces[index] = piece
         save()
+    }
+
+    /// Wurde ein Abschnitt mit einem anderen verbunden oder fiel er weg, gehören seine Aufnahmen zu dem, der jetzt seine Takte hat. Sonst
+    /// lägen sie auf dem iPhone, ohne dass man sie noch findet.
+    private func moveTakes(from old: Piece, to new: Piece) {
+        for i in takes.indices where takes[i].pieceID == new.id {
+            guard let gone = old.section(takes[i].sectionID), new.section(gone.id) == nil else { continue }
+            guard let home = new.sections.first(where: { $0.contains(bar: gone.fromBar) }) ?? new.sections.last else { continue }
+            takes[i].sectionID = home.id
+        }
     }
 
     func delete(_ id: UUID) {

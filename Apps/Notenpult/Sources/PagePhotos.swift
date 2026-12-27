@@ -11,8 +11,10 @@ extension PieceStore {
         let pages = images.indices.prefix(Self.maximumPages).map { i in
             PreparedPage(images[i], original: originals.indices.contains(i) && originals[i] !== images[i] ? originals[i] : nil)
         }
-        let names = pages.compactMap { writePage($0, piece.id) }
-        piece.photoFiles = names.isEmpty ? nil : names
+        let names = pages.map { writePage($0, piece.id) }
+        piece.photoFiles = names.map { $0 ?? "" }
+        // Ließ sich eine Seite nicht speichern, rücken die späteren nach, und mit ihnen die Lage der Abschnitte.
+        for i in names.indices.reversed() where names[i] == nil { piece.removePage(i) }
     }
 
     static let maximumPages = 4
@@ -46,6 +48,10 @@ extension PieceStore {
 
     func addPages(_ pages: [PreparedPage], to pieceID: UUID) {
         guard var piece = self.piece(pieceID) else { return }
+        // Seiten, deren Datei fehlt, halten keinen Platz besetzt.
+        for (i, name) in (piece.photoFiles ?? []).enumerated().reversed() where !FileManager.default.fileExists(atPath: pagesFolder.appendingPathComponent(name).path) {
+            piece.removePage(i)
+        }
         let old = piece.photoFiles ?? []
         let new = pages.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage($0, pieceID) }
         guard !new.isEmpty else { return }
@@ -85,8 +91,11 @@ extension PieceStore {
         return UIImage(contentsOfFile: pagesFolder.appendingPathComponent(files[page]).path)
     }
 
-    /// Alle gespeicherten Seiten in Reihenfolge.
-    func pagePhotos(of piece: Piece) -> [UIImage] { (0..<(piece.photoFiles?.count ?? 0)).compactMap { photo(of: piece, page: $0) } }
+    /// Alle Seiten in Reihenfolge, deren Foto da ist, je mit ihrer Nummer im Stück (ab 0). Fehlt eine Datei, ist die Stelle in dieser Liste
+    /// eine andere als die Nummer der Seite.
+    func storedPages(of piece: Piece) -> [(number: Int, photo: UIImage)] {
+        (0..<(piece.photoFiles?.count ?? 0)).compactMap { number in photo(of: piece, page: number).map { (number: number, photo: $0) } }
+    }
 
     /// Gibt es zu dieser Seite das Foto vor dem Richten? Ältere Seiten haben keins.
     func hasOriginal(of piece: Piece, page: Int) -> Bool {

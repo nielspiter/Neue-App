@@ -225,7 +225,7 @@ struct SectionSheet: View {
                 PultTitle(section.barsText).padding(.bottom, 16)
                 PultField(title: T("section.name"), text: $section.label).padding(.bottom, 8)
                 StepRow(title: T("section.end"), value: "\(section.toBar)") { delta in
-                    let highest = lastBar.map { $0 - 1 } ?? 2000
+                    let highest = max(section.fromBar, lastBar.map { $0 - 1 } ?? 2000)
                     section.toBar = min(max(section.toBar + delta, section.fromBar), highest)
                 }
                 Hairline()

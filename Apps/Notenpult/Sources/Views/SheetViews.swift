@@ -125,6 +125,8 @@ struct SheetViewer: View {
     @State private var area: PhotoArea?
     @State private var placing = false
     @State private var pictures: [SheetPicture] = []
+    /// Zu jedem Bild die Nummer seiner Seite im Stück; sie weicht ab, wenn eine Datei fehlt.
+    @State private var numbers: [Int] = []
     @State private var isLoading = true
     @State private var confirmRemove = false
     /// Das Foto, wie es aufgenommen wurde, statt der Druckseite.
@@ -133,6 +135,8 @@ struct SheetViewer: View {
 
     private var piece: Piece? { store.piece(pieceID) }
     private var section: PieceSection? { piece?.section(sectionID) }
+    /// Nummer der gezeigten Seite im Stück.
+    private var number: Int { numbers.indices.contains(page) ? numbers[page] : page }
 
     var body: some View {
         GeometryReader { geo in
@@ -160,7 +164,7 @@ struct SheetViewer: View {
         .onChange(of: picks) { _, items in Task { await add(items) } }
         .confirmationDialog(T("sheet.page.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("sheet.page.remove"), role: .destructive) {
-                store.removePage(page, of: pieceID)
+                store.removePage(number, of: pieceID)
                 Task { await load(keeping: max(0, page - 1)) }
             }
         } message: {
@@ -179,7 +183,7 @@ struct SheetViewer: View {
 
     // MARK: Druckseite oder Foto
 
-    private var hasOriginal: Bool { piece.map { store.hasOriginal(of: $0, page: page) } ?? false }
+    private var hasOriginal: Bool { piece.map { store.hasOriginal(of: $0, page: number) } ?? false }
     /// Ohne sichere Druckseite ist gleich das Foto zu sehen.
     private var isPhoto: Bool { showsPhoto || (pictures.indices.contains(page) && pictures[page].page == nil) }
 
@@ -201,7 +205,7 @@ struct SheetViewer: View {
 
     /// Von Hand gezogene Kanten rücken in den nächsten weißen Zwischenraum.
     private func whole(_ area: PhotoArea) -> PhotoArea {
-        guard pictures.indices.contains(area.pageIndex), let ink = SheetInk(pictures[area.pageIndex].photo) else { return area }
+        guard let place = numbers.firstIndex(of: area.pageIndex), pictures.indices.contains(place), let ink = SheetInk(pictures[place].photo) else { return area }
         return ink.whole(area)
     }
 
@@ -218,7 +222,7 @@ struct SheetViewer: View {
     @ViewBuilder
     private func pageView(_ picture: SheetPicture, _ index: Int) -> some View {
         if showsPhoto, index == page {
-            let original = piece.flatMap { store.original(of: $0, page: page) }
+            let original = piece.flatMap { store.original(of: $0, page: number) }
             ZoomImage(image: original ?? picture.photo, staves: nil).id("photo")
         } else if let printed = picture.page {
             ZoomImage(image: scheme == .dark ? printed.dark : printed.light, staves: picture.staves).id(scheme == .dark ? "dark" : "light")
@@ -232,8 +236,8 @@ struct SheetViewer: View {
     /// Seite mit der daneben tauschen und bei ihr bleiben.
     private func move(_ step: Int) {
         let other = page + step
-        guard pictures.indices.contains(other) else { return }
-        store.swapPages(page, other, of: pieceID)
+        guard pictures.indices.contains(other), numbers.indices.contains(other) else { return }
+        store.swapPages(number, numbers[other], of: pieceID)
         pictures.swapAt(page, other)
         page = other
         Haptics.tick()
@@ -264,7 +268,7 @@ struct SheetViewer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let section {
                 Button {
-                    area = section.area?.pageIndex == page ? section.area : PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
+                    area = section.area?.pageIndex == number ? section.area : PhotoArea(pageIndex: number, top: 0.1, bottom: 0.3)
                     placing = true
                 } label: { Text(T("sheet.place", section.barsText)).lineLimit(1) }
                     .buttonStyle(.pultSecondary)
@@ -284,7 +288,7 @@ struct SheetViewer: View {
                 TitleBlock(title: T("sheet.place", section?.barsText ?? ""), sub: T("sheet.place.hint"), subStyle: .body).pultMargins()
                 if pictures.indices.contains(page) {
                     AreaPicker(picture: pictures[page], width: width,
-                               area: Binding(get: { area ?? PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3) }, set: { area = $0 }))
+                               area: Binding(get: { area ?? PhotoArea(pageIndex: number, top: 0.1, bottom: 0.3) }, set: { area = $0 }))
                 }
             }
             .padding(.top, Stil.underHead)
@@ -310,15 +314,17 @@ struct SheetViewer: View {
 
     private func load(keeping wanted: Int?) async {
         guard let piece else { return }
-        let photos = store.pagePhotos(of: piece)
+        let stored = store.storedPages(of: piece), photos = stored.map(\.photo)
         // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
         let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
         let ready = isShot ? photos.map { SheetPicture($0) } : await SheetPicture.all(photos)
         showsPhoto = isShot && UserDefaults.standard.bool(forKey: "shotPhoto")
         pictures = ready
-        page = min(wanted ?? section?.area?.pageIndex ?? 0, max(0, ready.count - 1))
+        numbers = stored.map(\.number)
+        let marked = section?.area.flatMap { area in stored.firstIndex { $0.number == area.pageIndex } }
+        page = min(wanted ?? marked ?? 0, max(0, ready.count - 1))
         if marksAtOnce, section != nil, !ready.isEmpty {
-            area = section?.area ?? PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
+            area = marked == nil ? PhotoArea(pageIndex: number, top: 0.1, bottom: 0.3) : section?.area
             placing = true
         }
         isLoading = false
@@ -419,6 +425,8 @@ extension PhotoArea {
 
 /// Welcher Ausschnitt eines rollenden Blatts zu sehen ist, als Anteil seiner Größe. Bleibt beim Start, beim Stopp und beim Drehen derselbe.
 final class RollPlace {
+    /// Der Spieler hat selbst gerollt oder vergrößert.
+    var isMoved = false
     /// `nil` = noch nicht gezeigt: Es beginnt beim Abschnitt.
     var top: CGFloat?
     var left: CGFloat = 0
@@ -541,6 +549,7 @@ final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
     /// Nur was der Spieler selbst bewegt, wird gemerkt.
     private func keep() {
         guard !isPlacing, contentSize.width > 0, contentSize.height > 0 else { return }
+        place.isMoved = true
         place.zoom = zoomScale
         place.top = max(0, contentOffset.y) / contentSize.height
         place.left = max(0, contentOffset.x) / contentSize.width

@@ -84,10 +84,7 @@ struct SheetResultView: View {
     private func show(_ ready: (photos: [UIImage], piece: Piece), _ shown: [SheetPicture]) {
         photos = ready.photos
         pictures = shown
-        // Nur die Lage übernehmen: Titel oder Takte kann der Nutzer inzwischen geändert haben.
-        for section in ready.piece.sections {
-            if let i = piece.sections.firstIndex(where: { $0.id == section.id }) { piece.sections[i].area = section.area }
-        }
+        piece.takeAreas(from: ready.piece)
         isReady = true
     }
 

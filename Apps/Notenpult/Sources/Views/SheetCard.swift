@@ -13,6 +13,8 @@ enum BracketMode {
 struct SheetCard: View {
     let images: [SheetPicture]
     let piece: Piece
+    /// Zu jedem Bild die Nummer seiner Seite im Stück; leer = der Reihe nach.
+    var numbers: [Int] = []
     var mode: BracketMode = .marks
     /// Höchstens so hoch.
     let limit: CGFloat
@@ -23,7 +25,7 @@ struct SheetCard: View {
     @State private var page = 0
 
     var body: some View {
-        let layouts = images.indices.map { SheetCardLayout(image: images[$0].size, staves: images[$0].staves, sections: piece.sections, page: $0, width: width, limit: limit) }
+        let layouts = images.indices.map { SheetCardLayout(image: images[$0].size, staves: images[$0].staves, sections: piece.sections, page: number($0), width: width, limit: limit) }
         let height = layouts.map(\.height).max() ?? 0
         VStack(spacing: 6) {
             if photos.indices.contains(page) {
@@ -36,6 +38,8 @@ struct SheetCard: View {
             if images.count > 1 { dots }
         }
     }
+
+    private func number(_ index: Int) -> Int { numbers.indices.contains(index) ? numbers[index] : index }
 
     private func pager(_ layouts: [SheetCardLayout], height: CGFloat) -> some View {
         Group {

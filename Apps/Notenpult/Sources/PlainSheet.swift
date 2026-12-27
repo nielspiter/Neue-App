@@ -18,6 +18,18 @@ struct PlainSheet {
         dark = page?.dark ?? SheetPaper.dimmed(sheet) ?? sheet
     }
 
+    /// Nur das Foto, wie es ist, dunkel gedämpft: steht da, bis das Blatt gerechnet ist.
+    init(waiting photo: UIImage) {
+        cut = nil
+        isPrint = false
+        light = photo
+        dark = SheetPaper.dimmed(photo) ?? photo
+    }
+
+    static func waiting(_ photos: [UIImage]) async -> [PlainSheet] {
+        await Task.detached(priority: .userInitiated) { photos.map { PlainSheet(waiting: $0) } }.value
+    }
+
     /// Wo ein Abschnitt beginnt, dessen obere Kante auf dem Foto bei `top` liegt.
     func start(_ top: Double) -> Double { cut?.start(top) ?? top }
 
@@ -43,6 +55,12 @@ extension PieceStore {
         let files = piece.photoFiles ?? []
         let known = pages.compactMap { files.indices.contains($0) ? plain[files[$0]] : nil }
         return known.count == pages.count ? known : nil
+    }
+
+    /// Was jetzt zu sehen ist: die fertigen Blätter oder, solange eines fehlt, die Fotos selbst. Nie eine leere Fläche.
+    func sheetsToShow(of piece: Piece, pages: [Int], waiting: () -> [PlainSheet]) -> (sheets: [PlainSheet], isReady: Bool) {
+        if let ready = plainSheets(of: piece, pages: pages) { return (ready, true) }
+        return (waiting(), false)
     }
 
     /// Rechnet im Hintergrund, was fehlt.

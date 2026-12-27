@@ -113,9 +113,9 @@ struct FirstStaff: View {
 
     /// Nur der obere Teil der ersten Seite: Das ganze Blatt braucht die Liste nicht.
     private func first() -> UIImage? {
-        guard let page = store.photo(of: piece, page: 0) else { return nil }
-        let area = piece.sections.first { $0.area?.pageIndex == 0 }?.area ?? PhotoArea(pageIndex: 0, top: 0, bottom: 0.5)
-        return SectionCrop.crop(page, area) ?? page
+        guard let page = store.storedPages(of: piece).first else { return nil }
+        let area = piece.sections.first { $0.area?.pageIndex == page.number }?.area ?? PhotoArea(pageIndex: page.number, top: 0, bottom: 0.5)
+        return SectionCrop.crop(page.photo, area) ?? page.photo
     }
 }
 
@@ -131,6 +131,9 @@ struct PieceDetailView: View {
     @State private var showSheet = false
     @State private var confirmDelete = false
     @State private var pages: [SheetPicture] = []
+    @State private var numbers: [Int] = []
+    /// Von keiner Seite ist das Foto noch da.
+    @State private var hasNoPages = false
 
     var body: some View {
         PultPage(showsEnd: UserDefaults.standard.bool(forKey: "shotScroll")) {
@@ -162,13 +165,16 @@ struct PieceDetailView: View {
 
     private func loadPages() async {
         guard let piece = store.piece(pieceID) else { return }
-        let photos = store.pagePhotos(of: piece)
+        let stored = store.storedPages(of: piece), photos = stored.map(\.photo)
+        hasNoPages = stored.isEmpty
         // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
-        pages = UserDefaults.standard.object(forKey: "shotStage") == nil ? await SheetPicture.all(photos) : photos.map { SheetPicture($0) }
+        let ready = UserDefaults.standard.object(forKey: "shotStage") == nil ? await SheetPicture.all(photos) : photos.map { SheetPicture($0) }
+        numbers = stored.map(\.number)
+        pages = ready
     }
 
     /// Das Blatt trägt den Fortschritt, sobald mindestens ein Abschnitt darauf verortet ist.
-    private func showsCard(_ piece: Piece) -> Bool { !(piece.photoFiles ?? []).isEmpty && SheetMarks.canMark(piece.sections) }
+    private func showsCard(_ piece: Piece) -> Bool { !(piece.photoFiles ?? []).isEmpty && !hasNoPages && SheetMarks.canMark(piece.sections) }
 
     private func content(_ piece: Piece) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -179,7 +185,7 @@ struct PieceDetailView: View {
                         // Einen Augenblick, bis das Blatt gelesen ist; der Platz ist schon da, nichts springt.
                         Color.clear.frame(height: 342)
                     } else {
-                        SheetCard(images: pages, piece: piece, mode: .progress(today: piece.nextSection?.id), limit: 360) {
+                        SheetCard(images: pages, piece: piece, numbers: numbers, mode: .progress(today: piece.nextSection?.id), limit: 360) {
                             nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id))
                         }
                     }

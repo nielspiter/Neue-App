@@ -177,12 +177,19 @@ struct PieceSection: Codable, Identifiable, Equatable {
     var state: SectionState
     /// Wo der Abschnitt auf dem eigenen Notenfoto steht (nil = unbekannt, dann nur Notenlinien-Leiste).
     var area: PhotoArea? = nil
-    /// Erster und letzter Takt, die `area` wirklich zeigt, sobald sie von `fromBar` und `toBar` abweichen; `nil` = dieselben.
-    var areaBars: [Int]? = nil
+    /// Erster und letzter Takt, die `area` wirklich zeigt, sobald sie von `fromBar` und `toBar` abweichen; `nil` = dieselben, leer =
+    /// unbekannt. Gelesen wird das nur über `shownBars`.
+    private(set) var areaBars: [Int]? = nil
 
     /// Der Ausschnitt zeigt genau die Takte dieses Abschnitts. Nur dann dürfen die Noten mitlaufen.
     var showsItsBars: Bool { areaBars == nil || areaBars == [fromBar, toBar] }
-    fileprivate var shownBars: [Int] { areaBars ?? [fromBar, toBar] }
+
+    /// Welche Takte der Ausschnitt zeigt; `nil` = unbekannt. Gespeichert sein kann auch eine leere Liste.
+    private var shownBars: ClosedRange<Int>? {
+        let bars = areaBars ?? [fromBar, toBar]
+        guard bars.count == 2, bars[0] <= bars[1] else { return nil }
+        return bars[0]...bars[1]
+    }
 
     /// Neu markiert: Der Ausschnitt gilt für die Takte, die der Abschnitt jetzt hat.
     mutating func mark(_ new: PhotoArea?) {
@@ -195,6 +202,26 @@ struct PieceSection: Codable, Identifiable, Equatable {
         if area != nil, areaBars == nil, [from, to] != [fromBar, toBar] { areaBars = [fromBar, toBar] }
         fromBar = from
         toBar = to
+    }
+
+    /// Der Ausschnitt des folgenden Abschnitts kommt dazu, wenn er auf derselben Seite liegt. Beide zusammen zeigen alles vom kleinsten bis
+    /// zum größten Takt, wenn sie sich überlappen oder aneinanderstoßen. Fehlt dazwischen etwas, ist es unbekannt, und das bleibt es.
+    fileprivate mutating func joinArea(of next: PieceSection) {
+        guard let a = area, let b = next.area, a.pageIndex == b.pageIndex else { return }
+        let mine = shownBars, other = next.shownBars
+        area = PhotoArea(pageIndex: a.pageIndex, top: min(a.top, b.top), bottom: max(a.bottom, b.bottom))
+        if let mine, let other, other.lowerBound <= mine.upperBound + 1, mine.lowerBound <= other.upperBound + 1 {
+            areaBars = [min(mine.lowerBound, other.lowerBound), max(mine.upperBound, other.upperBound)]
+        } else {
+            areaBars = []
+        }
+    }
+
+    /// Derselbe Abschnitt mit genauerer Lage: Hat er inzwischen andere Grenzen, zeigt der Ausschnitt weiter die Takte von `other`.
+    fileprivate mutating func takeArea(of other: PieceSection) {
+        area = other.area
+        areaBars = other.areaBars
+        if area != nil, areaBars == nil, [other.fromBar, other.toBar] != [fromBar, toBar] { areaBars = [other.fromBar, other.toBar] }
     }
 
     var bars: Int { max(1, toBar - fromBar + 1) }
@@ -410,6 +437,17 @@ struct Piece: Codable, Identifiable, Equatable {
         }
     }
 
+    /// Die gerichteten Lagen aus `ready` übernehmen, sonst nichts: Titel, Takte und Einteilung kann der Nutzer inzwischen geändert haben.
+    mutating func takeAreas(from ready: Piece) {
+        let left = Set(sections.map(\.id))
+        for i in sections.indices {
+            guard let same = ready.section(sections[i].id) else { continue }
+            sections[i].takeArea(of: same)
+            // Inzwischen verbunden: Die Ausschnitte der verschwundenen Abschnitte gehören dazu.
+            for gone in ready.sections where !left.contains(gone.id) && sections[i].contains(bar: gone.fromBar) { sections[i].joinArea(of: gone) }
+        }
+    }
+
     /// Neues Stück aus einer Auswertung.
     static func from(_ analysis: SheetMusicAnalysis, now: Date = Date()) -> Piece {
         let target = TempoLadder.clamp(analysis.tempoBpm > 0 ? analysis.tempoBpm : Meter.defaultTarget)
@@ -481,19 +519,14 @@ struct Piece: Codable, Identifiable, Equatable {
         guard let index = sections.firstIndex(where: { $0.id == id }), index + 1 < sections.count else { return }
         let next = sections[index + 1]
         var merged = sections[index]
-        merged.setBars(merged.fromBar, next.toBar)
+        merged.setBars(merged.fromBar, max(merged.toBar, next.toBar))
         merged.difficulty = max(merged.difficulty, next.difficulty)
         merged.startBpm = min(merged.startBpm, next.startBpm)
         merged.tip = [merged.tip, next.tip].filter { !$0.isEmpty }.joined(separator: " ")
         merged.state.currentBpm = min(merged.state.currentBpm, next.state.currentBpm)
         merged.state.status = merged.state.status == next.state.status ? merged.state.status : .shaky
         merged.state.cleanPasses = min(merged.state.cleanPasses, next.state.cleanPasses)
-        if let a = merged.area, let b = next.area, a.pageIndex == b.pageIndex {
-            merged.area = PhotoArea(pageIndex: a.pageIndex, top: min(a.top, b.top), bottom: max(a.bottom, b.bottom))
-            // Beide Ausschnitte zusammen: vom ersten Takt des einen bis zum letzten des anderen, wenn sie aneinanderstoßen.
-            let first = sections[index].shownBars, second = next.shownBars
-            merged.areaBars = first[1] + 1 == second[0] ? [first[0], second[1]] : []
-        }
+        merged.joinArea(of: next)
         sections[index] = merged
         sections.remove(at: index + 1)
     }
@@ -502,6 +535,8 @@ struct Piece: Codable, Identifiable, Equatable {
     mutating func setEnd(_ id: UUID, bar: Int) {
         guard let index = sections.firstIndex(where: { $0.id == id }) else { return }
         if index + 1 < sections.count {
+            // Überschneiden sich gelesene Abschnitte, ist dazwischen vielleicht kein Platz für eine Grenze.
+            guard sections[index + 1].toBar > sections[index].fromBar else { return }
             let value = min(max(bar, sections[index].fromBar), sections[index + 1].toBar - 1)
             sections[index].setBars(sections[index].fromBar, value)
             sections[index + 1].setBars(value + 1, sections[index + 1].toBar)

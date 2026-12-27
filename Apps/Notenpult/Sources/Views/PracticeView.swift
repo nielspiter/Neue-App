@@ -49,6 +49,8 @@ struct PracticeView: View {
     @State private var rollPlace = RollPlace()
     /// Zählt jedes Laden mit: Was zu spät fertig wird, gilt nicht mehr.
     @State private var loads = 0
+    /// Die Seiten fürs Durchspielen werden gerade gelesen.
+    @State private var isReading = false
     /// Welche Reihen, welches Blatt oder, quer, welche Stelle zu sehen ist, wenn nichts mitläuft.
     @State private var shown = NotePlace()
     @State private var tool: Tool?
@@ -188,6 +190,8 @@ struct PracticeView: View {
                 roll(width, limit - unsureHeight(width))
                 unsure(width)
             }
+        } else if isReading {
+            ProgressView().tint(Stil.accent).frame(maxWidth: .infinity).frame(height: max(80, limit))
         }
     }
 
@@ -505,7 +509,7 @@ struct PracticeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     titleRow(piece, section, size.width)
-                    if !pictures.isEmpty, !isSure {
+                    if isReading || (!pictures.isEmpty && !isSure) {
                         restingNotes(size.width, limit: 380).padding(.top, 12)
                     } else if isWhole, !pictures.isEmpty {
                         notes(pictures[sheetPage], size.width, limit: size.height * 0.6) { if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) } }
@@ -906,23 +910,30 @@ struct PracticeView: View {
         loads += 1
         sheets = []
         rollPlace = RollPlace()
+        isReading = false
         guard isWhole else {
             pictures = section.flatMap { store.cropPicture(piece, $0) }.map { [$0] } ?? []
-            if let area = section?.area { loadSheets(piece, pages: [area.pageIndex], top: area.top) }
+            if let area = section?.area {
+                loadSheets(piece, pages: [area.pageIndex], top: area.top) { store.photo(of: piece, page: area.pageIndex).map { [PlainSheet(waiting: $0)] } ?? [] }
+            }
             return
         }
+        let stored = store.storedPages(of: piece), photos = stored.map(\.photo), numbers = stored.map(\.number)
         if isShot {
-            pictures = store.pagePhotos(of: piece).map { SheetPicture($0) }
-            loadSheets(piece, pages: Array(pictures.indices), top: 0)
+            pictures = photos.map { SheetPicture($0) }
+            loadSheets(piece, pages: numbers, top: 0) { [] }
             return
         }
         pictures = []
+        isReading = !photos.isEmpty
         let load = loads
         Task {
-            let pages = await SheetPicture.all(store.pagePhotos(of: piece))
+            let pages = await SheetPicture.all(photos)
+            let waiting = pages.allSatisfy(\.staves.isSure) ? [] : await PlainSheet.waiting(photos)
             guard load == loads else { return }
+            isReading = false
             pictures = pages
-            loadSheets(piece, pages: Array(pages.indices), top: 0)
+            loadSheets(piece, pages: numbers, top: 0) { waiting }
         }
     }
 
@@ -930,20 +941,22 @@ struct PracticeView: View {
     private var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
     /// Die ganzen Blätter gibt es nur, wenn eine Zeile nicht sicher erkannt ist. `top`: obere Kante des Abschnitts auf dem ersten Foto.
-    private func loadSheets(_ piece: Piece, pages: [Int], top: Double) {
+    /// `waiting`: die Fotos selbst; sie stehen da, bis die Blätter gerechnet sind, samt Satz und „Takte markieren“.
+    private func loadSheets(_ piece: Piece, pages: [Int], top: Double, waiting: () -> [PlainSheet]) {
         guard !pictures.isEmpty, !isSure else { return }
         let load = loads
-        func show() {
-            guard load == loads, let ready = store.plainSheets(of: piece, pages: pages) else { return }
-            sheets = ready
-            sheetStart = ready.first?.start(top) ?? 0
-        }
         if isShot { store.preparePlainSheetsNow(of: piece, pages: pages) }
-        show()
-        guard sheets.isEmpty else { return }
+        let now = store.sheetsToShow(of: piece, pages: pages, waiting: waiting)
+        sheets = now.sheets
+        sheetStart = now.sheets.first?.start(top) ?? 0
+        guard !now.isReady else { return }
         Task {
             await store.preparePlainSheets(of: piece, pages: pages)
-            show()
+            // Hat der Spieler schon gerollt oder vergrößert, bleibt das Foto stehen: Unter den Fingern springt nichts.
+            guard load == loads, !rollPlace.isMoved, let ready = store.plainSheets(of: piece, pages: pages) else { return }
+            rollPlace = RollPlace()
+            sheets = ready
+            sheetStart = ready.first?.start(top) ?? 0
         }
     }
 
