@@ -210,3 +210,22 @@ W9 Grundvorrat zu streng: „Zimt gemahlen“ deckt „Zimt“ nicht; Paprikapul
 U2-Rest Tsatsiki (FoodWords.json:277). U7-Rest korma/massaman/gelbe Currypaste als Fisch (vorsichtig, ok).
 Einkaufsliste: Wischen zum Löschen weg (ScrollView) – leichter Rückschritt → sichtbares × je Zeile oder zurück zu List mit swipeActions.
 SwiftData-Umstellung openedAt/rescuedCount sicher (optional).
+
+# Restlos Design-Nachprüfung Lauf 9 (frischer Prüfer, Bilder 20cbe9e39 aus Stand 62f19bc91)
+Noten vorher (Lauf 7): 7,5 · 8 · 7,5 · 8 · 6,5 → nachher: leicht/modern 7,5 · menschlich 8 · eigenständig 7,5 · Klarheit 8 · Handwerk 7.
+K1 Gerettet: Abzeichen-Reihe (y≈745–830) unter der Menüleiste, Namen unlesbar → Innenabstand unten ≥ Leiste + 16 oder Abzeichen höher als Wisch-Reihe.
+K2 Start hell/dunkel: „Haferflocken“-Kapsel halb unter „Daraus etwas kochen“; Knopf + Leiste zwei schwebende Ebenen → Knopf in die Seite einbetten/an Leiste andocken, „Hat Zeit“ vollständig zweispaltig.
+K3 Ergebnis: Chips der zweiten Karte („Fehlt: …“) unter dem Koch-Knopf → Platz unten frei, Fehlendes in die Titelzeile, Verlauf ≥ 40 px.
+K4 Rezept: „5 Schritte“ vom Knopf abgeschnitten, erster Schritt hellgrau → volle Textfarbe, klarer Verlauf oder „5 Schritte · 15 Min.“ über dem Knopf.
+K5 Fragebogen (Kern) weiß/SF/Strich-Symbole; Auswahl 3 Kacheln 2er-Raster (Kern/VARIANTEN; App: Symbole?).
+K6 Bezahlseite (Kern): Weiß, generisches Symbol, kein Nutzenbild, „Günstiger“ ohne Zahl, Links gestapelt.
+K7 Bezahlseite größte Schrift (Kern).
+K8 Plan/Start-leer: Kamerakarte innen oben 12, unten 55–65 px; Platzhalter wiederholt Kamera-Symbol → 16/16, gezeichneter leerer Kühlschrank oder Karte weg.
+K9 Plan: lose graue Zeile „2 Personen · 30 Min. · alles“ → antippbare Chips „Für 2 · bis 30 Min. · isst alles“ + Stift oder in die Karte.
+K10 Vorrat bearbeiten: Datum doppelt (Kapsel + „Heute (27.12.)“), zwei Stifte, 100 px leer, kein linkes Gegenstück → ein relatives Datum mit Auswahl, Felder ohne Stifte, Höhe nach Inhalt, links „Löschen“/„Abbrechen“.
+K11 „Beispieldaten“-Hinweis sichtbar (Einkaufsliste y≈475, Rezepte y≈730); Einkaufsliste 36 % leer → Hinweis im Bildschirmfoto-Modus ausblenden oder dezente Kopfzeile; Vorschläge füllen.
+K12 Menüleiste: schwere schwarze Symbole 26 px, Auswahl graues Pill (TabShell Kern? App: Symbolwahl leichter/outline prüfen).
+K13 Gerettet: vier gleich hohe Balken mit „1“, Dose hellgrün auf Mint, Inhalt winzig → mehr Kontrast, Füllstand 4/30 sichtbar, Woche als Tagesreihe mit Symbolen.
+K14 Rezepte: erste Karte ohne Überschrift („Heute dran“), Titel brechen (148 vs 122 px) → Überschrift, einheitliches Maß.
+K15 Ergebnis: Kamera- und X-Knopf gleich gestaltet → Kamera als Textknopf „Foto ergänzen“, oben nur X; zwei dichte Überschriften.
+Zustimmung (Kern): „Nicht jetzt“ fast so stark wie Hauptknopf.
