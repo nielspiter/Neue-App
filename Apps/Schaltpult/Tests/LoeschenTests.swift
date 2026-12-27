@@ -174,6 +174,18 @@ final class SchildAblaufTests: XCTestCase {
         override func stopLoading() {}
     }
 
+    /// Das Schild mit einer Kennung in der Ecke: ein Foto, das noch nie ausgewertet wurde. Der Kern merkt sich das Ergebnis je Foto
+    /// 14 Tage und fragt für dasselbe Foto nicht noch einmal; ein zweiter Test mit demselben Bild bekäme die Antwort des ersten.
+    private func neuesFoto() -> UIImage {
+        let schild = ShotLabelPage.photo, form = UIGraphicsImageRendererFormat()
+        form.scale = 1
+        return UIGraphicsImageRenderer(size: schild.size, format: form).image { _ in
+            schild.draw(at: .zero)
+            let schrift: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 40), .foregroundColor: UIColor.black, .backgroundColor: UIColor.white]
+            (UUID().uuidString as NSString).draw(at: CGPoint(x: 20, y: 20), withAttributes: schrift)
+        }
+    }
+
     /// Zeigt die Seite mit einem schon aufgenommenen Foto. `dienst`: Adresse der Auswertung; nil: Es gibt keine.
     private func seite(beispiel: Data?, dienst: URL?) throws -> (UIWindow, CoreServices) {
         var config = AppRecipe.config
@@ -183,7 +195,7 @@ final class SchildAblaufTests: XCTestCase {
         let store = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!), nav = AppNav()
         let connector = Connector(store: store, nav: nav) { false }
         nav.path = [.label]
-        let view = LabelScanView(photo: ShotLabelPage.photo).environment(core).environment(store).environment(nav).environment(connector)
+        let view = LabelScanView(photo: neuesFoto()).environment(core).environment(store).environment(nav).environment(connector)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: view)
@@ -218,6 +230,8 @@ final class SchildAblaufTests: XCTestCase {
         for _ in 0..<200 where Dienst.fragen == 0 { try await Task.sleep(nanoseconds: 100_000_000) }
         XCTAssertGreaterThan(Dienst.fragen, 0, "wirklich ausgewertet")
         try await Task.sleep(nanoseconds: 2_000_000_000)
+        // Eine Antwort, die sich nicht lesen lässt, fragt der Kern nach 0,8 s noch einmal an; dann wäre auch ohne die Regel nichts gezählt.
+        XCTAssertEqual(Dienst.fragen, 1, "die erste Antwort kam als Ergebnis an")
         XCTAssertEqual(core.gate.freeScansLeft, vorher)
     }
 
