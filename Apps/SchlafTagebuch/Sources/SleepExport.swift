@@ -15,36 +15,51 @@ enum ShareFiles {
         }
     }
 
-    /// Protokoll und Tabelle frisch schreiben. Ohne Nächte wird der Ordner geleert, damit nichts Gelöschtes liegen bleibt.
+    /// Protokoll und Tabelle frisch schreiben. Das Protokoll enthält nur bestätigte Nächte, die Tabelle alles. Ohne Einträge wird der Ordner geleert, damit nichts Gelöschtes liegen bleibt.
     static func prepare(_ nights: [Night]) -> (log: URL?, table: URL?) {
         guard !nights.isEmpty else {
             clear()
             return (nil, nil)
         }
-        return (SleepProtocol.file(nights.map(\.facts)), NightTable.file(nights))
+        let counted = nights.filter(\.isUsable).map(\.facts)
+        // Kein altes Protokoll liegen lassen, wenn die letzte ganze Nacht gelöscht ist.
+        if counted.isEmpty { clear() }
+        return (counted.isEmpty ? nil : SleepProtocol.file(counted), NightTable.file(nights))
     }
 
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// Alle Nächte als Tabelle (CSV), gratis: Die Einträge gehören dem Nutzer.
+/// Alle Einträge als Tabelle (CSV), gratis: Sie gehören dem Nutzer. Auch Mittagsschlaf und unvollständige Nächte stehen darin; was die App nur
+/// vermutet, bleibt leer. Uhrzeiten gelten am Ort der Nacht.
 enum NightTable {
     static func csv(_ nights: [Night], timeZone: TimeZone = .current) -> String {
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
-        format.timeZone = timeZone
         format.dateFormat = "yyyy-MM-dd HH:mm"
+        func clock(_ date: Date, _ zone: TimeZone?) -> String {
+            format.timeZone = zone ?? timeZone
+            return format.string(from: date)
+        }
         var lines = [[T("pdf.col.bed"), T("pdf.col.wake"), T("csv.inbed"), T("pdf.col.feeling"), T("morning.latency"),
-                      T("morning.wakeups"), T("morning.evening"), T("morning.memo")]]
+                      T("morning.wakeups"), T("morning.evening"), T("csv.kind"), T("csv.zone"), T("morning.memo")]]
         for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
+            let facts = night.facts
+            let bed = night.bedtimeIsOpen ? "" : clock(night.bedtime, facts.bedZone)
+            let wake = night.wakeTimeIsOpen ? "" : night.wakeTime.map { clock($0, facts.wakeZone) } ?? ""
+            let inBed = night.isOpen ? "" : night.inBed.map { String(Int(($0 / 60).rounded())) } ?? ""
+            var zones: [String] = []
+            for zone in [facts.bedZone ?? timeZone, facts.wakeZone ?? timeZone] where !zones.contains(zone.identifier) { zones.append(zone.identifier) }
             lines.append([
-                format.string(from: night.bedtime),
-                night.wakeTime.map { format.string(from: $0) } ?? "",
-                night.inBed.map { String(Int(($0 / 60).rounded())) } ?? "",
+                bed,
+                wake,
+                inBed,
                 night.feeling > 0 ? String(night.feeling) : "",
                 night.latency == .unknown ? "" : night.latency.title,
                 night.wakeupCount.map { String($0) } ?? "",
                 night.notes.map(\.title).joined(separator: ", "),
+                T(facts.isNap ? "kind.nap" : "kind.night"),
+                zones.joined(separator: " – "),
                 night.memo
             ])
         }

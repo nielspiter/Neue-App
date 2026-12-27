@@ -28,7 +28,7 @@ struct DiaryView: View {
     private func months(_ nights: [Night]) -> [MonthGroup] {
         let calendar = Calendar.current
         let groups = Dictionary(grouping: nights) { night in
-            calendar.dateInterval(of: .month, for: night.wakeTime ?? night.bedtime)?.start ?? night.bedtime
+            calendar.dateInterval(of: .month, for: night.facts.wakeDay(calendar))?.start ?? night.bedtime
         }
         return groups.keys.sorted(by: >).map { MonthGroup(start: $0, nights: groups[$0] ?? []) }
     }
@@ -52,7 +52,7 @@ struct DiaryView: View {
     }
 
     private var addButton: some View {
-        Button { onEdit(.missed(existing: finished.compactMap(\.wakeTime))) } label: { PillLabel(text: T("diary.add.text")).fixedSize() }
+        Button { onEdit(.missed(existing: finished.filter { !$0.isNap }.map { $0.facts.wakeDay(.current) })) } label: { PillLabel(text: T("diary.add.text")).fixedSize() }
             .buttonStyle(.plain)
             .accessibilityLabel(T("diary.add"))
     }
@@ -136,7 +136,7 @@ struct DiaryView: View {
     }
 
     private func lineRow(_ night: Night, axis: ClosedRange<Double>) -> some View {
-        let day = night.wakeTime ?? night.bedtime
+        let day = night.facts.wakeDay(.current)
         let span = BedSpan.nights([night.facts], short: true).first
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
@@ -148,16 +148,21 @@ struct DiaryView: View {
             .frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 6) {
                 // Ohne Bettzeit keine Linie: Sie zeigte eine Nacht, die niemand eingetragen hat.
-                if let span, !night.bedtimeIsOpen {
+                if night.isNap {
+                    // Kein Strich auf der Achse der Nächte: Ein Mittagsschlaf ist keine Nacht.
+                    Text(T("kind.nap")).font(Typo.scaled(17, weight: .semibold, limit: 24))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let span, !night.isOpen {
                     NightLine(start: span.start, end: span.end, feeling: night.feeling, axis: axis, radius: 15, grows: night.id == fresh)
                 }
                 Text(detail(night)).font(Typo.scaled(14, weight: .regular)).monospacedDigit().foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     // Beginnt genau unter der Zeitachse; rechts ohne Rand, damit eine Notiz in die Zeile passt.
-                    .padding(.leading, night.bedtimeIsOpen ? 0 : 5)
+                    .padding(.leading, night.isOpen || night.isNap ? 0 : 5)
             }
-            if night.bedtimeIsOpen {
+            if night.isNap { Spacer(minLength: 0) }
+            if night.isOpen {
                 Spacer(minLength: 0)
                 RowArrow()
             } else {
@@ -180,10 +185,11 @@ struct DiaryView: View {
     }
 
     private func bigRow(_ night: Night) -> some View {
-        let day = night.wakeTime ?? night.bedtime
+        let day = night.facts.wakeDay(.current)
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(BedSpan.nightDays(night.facts) + ", " + day.local(.dateTime.day().month(.abbreviated))).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                if night.isNap { Text(T("kind.nap")).font(Typo.text(16)).foregroundStyle(Palette.ink) }
                 Text(duration(night) + ", " + Feeling.title(night.feeling)).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 Text(detail(night)).font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
@@ -195,19 +201,22 @@ struct DiaryView: View {
         .padding(.vertical, 16)
     }
 
-    private func duration(_ night: Night) -> String { night.bedtimeIsOpen ? "–" : night.inBed.map { SleepMath.durationText($0) } ?? "–" }
+    private func duration(_ night: Night) -> String { night.isOpen ? "–" : night.inBed.map { SleepMath.durationText($0) } ?? "–" }
 
     private func detail(_ night: Night) -> String {
         if night.bedtimeIsOpen { return T("diary.bed.missing") }
-        let from = night.bedtime.local(date: .omitted, time: .shortened)
-        let to = night.wakeTime?.local(date: .omitted, time: .shortened) ?? ""
+        if night.wakeTimeIsOpen { return T("diary.wake.missing") }
+        let facts = night.facts
+        let from = night.bedtime.local(date: .omitted, time: .shortened, zone: facts.bedZone)
+        let to = night.wakeTime?.local(date: .omitted, time: .shortened, zone: facts.wakeZone) ?? ""
         let notes = night.notes.map(\.title).joined(separator: ", ")
         return [from + "–" + to, notes].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func spoken(_ night: Night) -> String {
-        let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.wide).day().month(.wide))
-        return [day, Feeling.title(night.feeling), duration(night), detail(night)].joined(separator: ", ")
+        let day = night.facts.wakeDay(.current).local(.dateTime.weekday(.wide).day().month(.wide))
+        let kind = night.isNap ? [T("kind.nap")] : []
+        return ([day] + kind + [Feeling.title(night.feeling), duration(night), detail(night)]).joined(separator: ", ")
     }
 }
 
@@ -235,11 +244,11 @@ struct DiaryCalendar: View {
         return [Date?](repeating: nil, count: lead) + days
     }
 
-    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere.
+    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere. Mittagsschlaf steht nur in der Liste, er verdeckte sonst die Nacht.
     static func byDay(_ nights: [Night], calendar: Calendar) -> [Date: Night] {
         var result: [Date: Night] = [:]
-        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
-            if let wake = night.wakeTime { result[calendar.startOfDay(for: wake)] = night }
+        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) where night.wakeTime != nil && !night.isNap {
+            result[night.facts.wakeDay(calendar)] = night
         }
         return result
     }

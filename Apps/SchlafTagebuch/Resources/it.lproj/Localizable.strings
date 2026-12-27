@@ -5,6 +5,7 @@
 "alarm.discard.title" = "Le modifiche non sono ancora salvate.";
 "alarm.keep" = "Continua a modificare";
 "alarm.set" = "Imposta sveglia: %@";
+"bed.ask.nap.sub" = "Basta un’ora approssimativa. Sembra un sonnellino. Puoi anche non annotarlo.";
 "bed.ask.sub" = "Basta un’ora approssimativa. Ieri non hai toccato “Segna l’ora di dormire”.";
 "bed.ask.title" = "A che ora sei andato/a a letto?";
 "common.cancel" = "Annulla";
@@ -22,6 +23,8 @@
 "core.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "core.trial.notification" = "La tua prova gratuita termina tra due giorni. Se non vuoi continuare, disdici entro domani in Tintono sotto “Io”, “Tintono Plus”, “Gestisci o disdici l’abbonamento”.";
 "csv.inbed" = "Minuti a letto";
+"csv.kind" = "Tipo";
+"csv.zone" = "Fuso orario";
 "diary.add" = "Aggiungi una notte";
 "diary.add.text" = "Aggiungi";
 "diary.bed.missing" = "Manca l’ora in cui sei andato/a a letto";
@@ -35,6 +38,7 @@
 "diary.month.all" = "Mese intero";
 "diary.month.before" = "Mese precedente";
 "diary.month.less" = "Due settimane";
+"diary.wake.missing" = "Manca l’ora in cui ti sei alzato/a";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Serata: %d annotati";
 "evening.note" = "Annota la serata";
@@ -52,7 +56,10 @@
 "facts.loud" = "forte";
 "facts.not" = "Non suona se";
 "facts.off" = "l’iPhone è spento o scarico";
+"facts.once" = "Suona una sola volta. Impostala di nuovo ogni sera.";
 "facts.quiet" = "piano";
+"facts.restart" = "l’iPhone si è riavviato, ad esempio dopo un aggiornamento";
+"facts.restart.sub" = "Poi apri Tintono una volta e la sveglia riprende.";
 "facts.settings" = "Apri Impostazioni";
 "facts.silent" = "l’iPhone è in silenzioso o in full immersion";
 "facts.test" = "Prova la sveglia di riserva";
@@ -63,6 +70,8 @@
 "facts.test.title" = "Prova della sveglia";
 "facts.title" = "Come suona la sveglia";
 "facts.unset" = "non l’hai impostata";
+"facts.volume" = "il volume dell’iPhone è molto basso o sono collegate le cuffie";
+"facts.volume.sub" = "Allora sentirai a malapena il suono dolce. Se abbassi il volume più tardi, Tintono non lo vede e non può avvisarti.";
 "feeling.0" = "non annotato";
 "feeling.1" = "Male";
 "feeling.2" = "Così così";
@@ -87,6 +96,9 @@
 "intro.welcome" = "Ti sveglia piano e poi cresce lentamente.";
 "intro.welcome.sub" = "Sveglia dolce e diario del sonno";
 "intro.window.sub" = "Trascina il cursore per scegliere quanto dura il crescendo.";
+"kind.nap" = "Sonnellino";
+"kind.nap.sub" = "Non conta nelle medie, nei confronti e nel protocollo PDF.";
+"kind.night" = "Notte";
 "language.system" = "Come l’iPhone";
 "latency.over60" = "oltre 60";
 "latency.to30" = "15–30";
@@ -97,6 +109,7 @@
 "morning.add" = "Aggiungi";
 "morning.asleep" = "Addormentarsi";
 "morning.choose" = "Tocca qui sotto com’è andata.";
+"morning.decline" = "Non annotare";
 "morning.delete" = "Elimina notte";
 "morning.delete.confirm" = "Eliminare questa notte dal diario?";
 "morning.evening" = "Ieri sera";
@@ -107,12 +120,18 @@
 "morning.memo" = "Nota";
 "morning.memo.placeholder" = "es. rumore fuori";
 "morning.optional" = "in minuti, facoltativo";
+"morning.overlap" = "Esiste già un’annotazione per questo orario.";
+"morning.overlap.open" = "Apri l’annotazione esistente";
 "morning.save" = "Salva";
+"morning.savefailed" = "Impossibile salvare l’annotazione. Forse la memoria dell’iPhone è piena. Riprova.";
 "morning.times.bed" = "Ora di andare a letto";
 "morning.times.hint" = "Modifica";
 "morning.times.wake" = "Ora di alzarsi";
+"morning.toolong" = "Tra l’andare a letto e l’alzarsi passano più di 24 ore. Controlla gli orari.";
 "morning.wakeups" = "Risvegli";
 "morning.wakeups.open" = "non indicato";
+"nap.delete" = "Elimina sonnellino";
+"nap.delete.confirm" = "Eliminare questo sonnellino dal diario?";
 "night.alarm.at" = "Sveglia: %@";
 "night.awake" = "Sono sveglio/a";
 "night.backup.notification" = "Se l’app si chiude, arriva solo una notifica: %@.";
@@ -173,7 +192,7 @@
 "pdf.filename" = "Registro del sonno";
 "pdf.footer" = "Tintono non fornisce alcuna diagnosi.";
 "pdf.nights" = "Notti";
-"pdf.note" = "Tutti i dati provengono dalle annotazioni della persona; non è stato misurato nulla. “In letto” va da “Segna l’ora di dormire” al momento di alzarsi. “Sonno” è questo tempo meno quello stimato per addormentarsi; il tempo sveglio di notte non è sottratto. “–” significa: non indicato.";
+"pdf.note" = "Tutti i dati provengono dalle annotazioni della persona; non è stato misurato nulla. “In letto” va da “Segna l’ora di dormire” al momento di alzarsi. “Sonno” è questo tempo meno quello stimato per addormentarsi; il tempo sveglio di notte non è sottratto. “–” significa: non indicato. I sonnellini non sono inclusi. Gli orari sono quelli del luogo in cui si è dormito.";
 "pdf.subtitle" = "Creato con Tintono il %@";
 "pdf.title" = "Registro del sonno";
 "plan.bed" = "A letto verso le";
@@ -195,7 +214,7 @@
 "plus.includes" = "In più tutto lo storico e il registro in PDF.";
 "plus.permonth" = "pari a %@ al mese";
 "plus.price.month" = "%@ al mese";
-"plus.title" = "Scopri quali serate ti fanno bene.";
+"plus.title" = "Le tue serate a confronto";
 "plus.trial.days" = "%d giorni gratis";
 "plus.trial.none" = "senza periodo gratuito";
 "plus.with" = "Serate con sport";
@@ -306,6 +325,8 @@
 "trend.say.note" = "Da %d notti. Può anche essere un caso.";
 "trend.say.typical" = "In media sei andato/a a letto verso le %@.";
 "trend.spread.short" = "± %d min";
+"wake.ask.sub" = "Tintono non conosce l’ora e ne propone solo una. L’annotazione conta solo dopo che l’hai salvata.";
+"wake.ask.title" = "A che ora ti sei alzato/a?";
 "wakeups.0" = "nessuno";
 "wakeups.1" = "una volta";
 "wakeups.n" = "%d volte";

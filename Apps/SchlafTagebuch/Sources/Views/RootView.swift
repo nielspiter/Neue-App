@@ -76,6 +76,7 @@ struct RootView: View {
         }
         .onAppear {
             prepareForScreenshots()
+            NightZones.adopt(in: context)
             continueOpenNight()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -99,19 +100,19 @@ struct RootView: View {
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" })
-            case "me": ProfileScreen(onAlarm: setAlarm, onNight: { tab = "night" })
-            default: NightHomeView(onAlarm: setAlarm, onNight: beginNight, onFree: beginFreeNight, onOpenNight: { morning = MorningDraft(night: $0) })
+            case "me": ProfileScreen(onAlarm: { setAlarm($0) }, onNight: { tab = "night" })
+            default: NightHomeView(onAlarm: { setAlarm($0) }, onNight: beginNight, onFree: beginFreeNight, onOpenNight: { morning = MorningDraft(night: $0) })
             }
         }
     }
 
     /// Wecker stellen oder die gestellte Zeit ändern. Man bleibt, wo man ist; die Startseite zeigt den Haken.
-    private func setAlarm() {
+    private func setAlarm(_ chosen: AlarmDraft? = nil) {
         let wasSet = engine.isSet
         if wasSet {
-            NightStart.change(nil, to: AlarmDraft(.standard), in: context, engine: engine)
+            NightStart.change(nil, to: chosen ?? AlarmDraft(.standard), in: context, engine: engine)
         } else {
-            guard NightStart.set(engine: engine) else { return }
+            guard NightStart.set(chosen, engine: engine) else { return }
         }
         Haptics.success()
         guard let alarm = engine.currentAlarm else { return }
@@ -155,7 +156,7 @@ struct RootView: View {
         if let decision = NightRecovery.decide(set: NightState.load()) {
             switch decision {
             case let .resume(state): engine.resume(state)
-            case .finish: if let night = NightStart.wake(in: context, engine: engine) { openMorning(night) }
+            case .finish: if let night = NightStart.wake(in: context, engine: engine, isGuess: true) { openMorning(night) }
             }
             return
         }
@@ -164,15 +165,15 @@ struct RootView: View {
             NightState.clear()
             return
         }
-        // Ältere offene Nächte (sollte es nicht geben) mit der Weckzeit abschließen, damit sie im Tagebuch stehen.
-        for old in nights.dropFirst() { old.wakeTime = old.alarmTime ?? old.bedtime.addingTimeInterval(8 * 3600) }
+        // Ältere offene Nächte (sollte es nicht geben) mit der Weckzeit als Vorschlag abschließen, damit sie im Tagebuch stehen.
+        for old in nights.dropFirst() { old.getUp(at: old.alarmTime ?? old.bedtime.addingTimeInterval(8 * 3600), isGuess: true) }
         switch NightRecovery.decide(bedtime: latest.bedtime, storedAlarm: latest.alarmTime, state: NightState.load()) {
         case let .resume(state):
             // Sofort, nicht erst mit dem Nachtbildschirm: Der Wecker darf nicht am Erscheinen einer Ansicht hängen.
             engine.resume(state)
             evening = NightEntry(night: latest)
-        case let .finish(wake):
-            latest.wakeTime = wake
+        case let .finish(wake, isGuess):
+            latest.getUp(at: wake, isGuess: isGuess)
             // Räumt auch übrig gebliebene Mitteilungen und den System-Wecker weg.
             engine.stop()
             openMorning(latest)
@@ -226,6 +227,26 @@ struct RootView: View {
             latest.bedtimeIsOpen = true
             latest.bedtime = AlarmPlan.lastTime(hour: 23, minute: 15, before: latest.wakeTime ?? .now)
             openMorning(latest)
+        case "nap":
+            // Wecker am Tag, nie „Bettzeit merken“ getippt: nur ein Vorschlag, den man ablehnen kann.
+            guard let wake = Calendar.current.date(bySettingHour: 13, minute: 45, second: 0, of: ShotClock.now()) else { break }
+            let nap = Night(bedtime: wake.addingTimeInterval(-45 * 60), alarmTime: wake)
+            nap.getUp(at: wake)
+            nap.bedtimeIsOpen = true
+            context.insert(nap)
+            openMorning(nap)
+        case "wakeTime":
+            guard let latest else { break }
+            latest.feeling = 0
+            latest.wakeTimeIsOpen = true
+            openMorning(latest)
+        case "napDiary":
+            guard let day = Calendar.current.date(byAdding: .day, value: -1, to: ShotClock.now()),
+                  let bed = Calendar.current.date(bySettingHour: 13, minute: 0, second: 0, of: day) else { break }
+            let nap = Night(bedtime: bed)
+            nap.getUp(at: bed.addingTimeInterval(45 * 60))
+            nap.feeling = 4
+            context.insert(nap)
         case "morning", "morningOpen":
             guard let latest else { break }
             // Eintrag direkt nach dem Aufstehen: In der Nacht steht noch nichts, der Entwurf zeigt die Auswahl (oder nichts).
@@ -237,7 +258,7 @@ struct RootView: View {
         case "edit":
             morning = latest.map { MorningDraft(night: $0) }
         case "add":
-            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).compactMap(\.wakeTime), now: ShotClock.now())
+            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).filter { $0.wakeTime != nil && !$0.isNap }.map { $0.facts.wakeDay(.current) }, now: ShotClock.now())
         case "empty":
             for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
             try? context.save()

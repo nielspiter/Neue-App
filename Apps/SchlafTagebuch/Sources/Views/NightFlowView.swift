@@ -56,8 +56,10 @@ struct NightFlowView: View {
             onFinish(NightStart.wake(in: context, engine: engine, now: wake))
             return
         }
+        // Vor dem Beenden: danach kennt der Wecker seine Weckzeit nicht mehr. Nach „Aufstehen“ am Ersatzwecker ist sie schon weg, der Tipp zählt.
+        let up = NightRecovery.gotUp(bedtime: night.bedtime, alarm: engine.currentAlarm, tapped: wake)
         engine.stop()
-        night.wakeTime = wake
+        night.getUp(at: up.wake, isGuess: up.isGuess)
         try? context.save()
         onFinish(night)
     }

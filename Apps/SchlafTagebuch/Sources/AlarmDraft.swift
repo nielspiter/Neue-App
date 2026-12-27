@@ -30,13 +30,21 @@ struct AlarmDraft: Equatable {
         minute = parts.minute ?? minute
     }
 
-    func save(_ defaults: UserDefaults = .standard) {
-        defaults.set(hour, forKey: AlarmSettings.hourKey)
-        defaults.set(minute, forKey: AlarmSettings.minuteKey)
+    /// `keepsTime` = `false`: Ton und Fenster merken, die gewohnte Weckzeit aber lassen.
+    func save(_ defaults: UserDefaults = .standard, keepsTime: Bool = true) {
+        if keepsTime {
+            defaults.set(hour, forKey: AlarmSettings.hourKey)
+            defaults.set(minute, forKey: AlarmSettings.minuteKey)
+        }
         defaults.set(window, forKey: AlarmSettings.windowKey)
         defaults.set(sound, forKey: AlarmSettings.soundKey)
         defaults.set(snooze, forKey: AlarmSettings.snoozeKey)
         defaults.set(vibrate, forKey: AlarmSettings.vibrateKey)
+    }
+
+    /// Tagsüber für höchstens vier Stunden gestellt: ein Wecker für den Mittagsschlaf. Er soll nicht zur neuen Weckzeit für morgens werden.
+    func isForNap(now: Date, calendar: Calendar = .current) -> Bool {
+        SleepKind.suggested(bed: now, wake: alarm(after: now, calendar: calendar), calendar: calendar) == .nap
     }
 
     var minutesOfDay: Int { hour * 60 + minute }
@@ -56,9 +64,9 @@ enum NightStart {
 
     /// Stellt den Wecker. Es entsteht noch keine Nacht. `false` = es läuft schon etwas.
     @discardableResult
-    static func set(engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
+    static func set(_ chosen: AlarmDraft? = nil, engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
         guard !engine.isRunning else { return false }
-        let draft = AlarmDraft(defaults)
+        let draft = chosen ?? AlarmDraft(defaults)
         engine.set(alarm: draft.alarm(after: ShotClock.now(now)), windowMinutes: draft.window, now: now)
         return true
     }
@@ -69,7 +77,13 @@ enum NightStart {
         if let set = NightState.load()?.setAt, now >= set, now.timeIntervalSince(set) < tapLock { return nil }
         guard engine.beginNight(now: now) else { return nil }
         return insert(Night(bedtime: now, alarmTime: engine.goal, windowMinutes: engine.currentWindow,
-                            notes: EveningDraft.take(defaults, now: now)), into: context)
+                            notes: evening(defaults, bed: now, wake: engine.goal)), into: context)
+    }
+
+    /// Abend-Notizen gehören zur Nacht: Ein Mittagsschlaf lässt sie liegen.
+    private static func evening(_ defaults: UserDefaults, bed: Date, wake: Date?, calendar: Calendar = .current) -> [EveningNote] {
+        if let wake, SleepKind.suggested(bed: bed, wake: wake, calendar: calendar) == .nap { return [] }
+        return EveningDraft.take(defaults, now: bed)
     }
 
     /// „Nacht ohne Wecker“: nur, wenn keiner gestellt ist.
@@ -91,10 +105,11 @@ enum NightStart {
     }
 
     /// Aufgestanden, ohne dass „Gute Nacht“ getippt war: Die Nacht kommt ins Tagebuch, ihre Bettzeit ist nur ein Vorschlag und offen.
-    /// `nil` = es war nichts gestellt oder die Nacht hatte begonnen.
+    /// Tagsüber gestellt ist es ein Mittagsschlaf, ebenfalls nur als Vorschlag. `isGuess`: Niemand hat „Aufstehen“ getippt, auch die Aufstehzeit
+    /// ist dann nur vermutet. `nil` = es war nichts gestellt oder die Nacht hatte begonnen.
     @discardableResult
     static func wake(in context: ModelContext, engine: AlarmEngine, defaults: UserDefaults = .standard, now: Date = .now,
-                     calendar: Calendar = .current) -> Night? {
+                     isGuess: Bool = false, calendar: Calendar = .current) -> Night? {
         guard let state = NightState.load(), state.isOnlySet, let alarm = state.alarm else { return nil }
         let goal = state.goal ?? alarm
         let wake = state.stoppedAt ?? NightRecovery.wakeTime(now: now, alarm: alarm)
@@ -102,17 +117,20 @@ enum NightStart {
         engine.stop()
         let need = defaults.object(forKey: SleepPlan.needKey) == nil ? 450 : defaults.integer(forKey: SleepPlan.needKey)
         let bed = suggestedBedtime(setAt: state.setAt, goal: goal, wake: wake, need: need, calendar: calendar)
-        let night = Night(bedtime: bed, alarmTime: goal, windowMinutes: state.window, notes: EveningDraft.take(defaults, now: wake))
-        night.wakeTime = wake
+        let isNap = SleepKind.suggested(bed: bed, wake: wake, calendar: calendar) == .nap
+        let night = Night(bedtime: bed, alarmTime: goal, windowMinutes: state.window,
+                          notes: isNap ? [] : EveningDraft.take(defaults, now: wake))
+        night.bedZoneID = calendar.timeZone.identifier
+        night.getUp(at: wake, isGuess: state.stoppedAt == nil && (isGuess || wake != now), zone: calendar.timeZone)
         night.bedtimeIsOpen = true
         return insert(night, into: context)
     }
 
-    /// Wer zwischen 20 und 4 Uhr stellt, liegt meist schon im Bett. Sonst gilt der Schlafplan, gelegt auf die Nacht vor dem Aufstehen.
+    /// Wer zwischen 20 und 4 Uhr stellt oder tagsüber für höchstens vier Stunden, legt sich meist gerade hin. Sonst gilt der Schlafplan, gelegt auf die Nacht vor dem Aufstehen.
     static func suggestedBedtime(setAt: Date?, goal: Date, wake: Date, need: Int, calendar: Calendar = .current) -> Date {
         if let setAt, setAt < wake, wake.timeIntervalSince(setAt) < 14 * 3600 {
             let hour = calendar.component(.hour, from: setAt)
-            if hour >= 20 || hour < 4 { return setAt }
+            if hour >= 20 || hour < 4 || SleepKind.suggested(bed: setAt, wake: goal, calendar: calendar) == .nap { return setAt }
         }
         let minutes = SleepPlan.bedtime(wakeMinutes: SleepMath.minutesOfDay(goal, calendar: calendar), needMinutes: need)
         return AlarmPlan.lastTime(hour: minutes / 60, minute: minutes % 60, before: wake, calendar: calendar)
@@ -137,7 +155,14 @@ enum NightStart {
         try? context.save()
     }
 
+    /// „Nicht eintragen“: Der Vorschlag wird nie Teil des Tagebuchs.
+    static func decline(_ night: Night, in context: ModelContext) {
+        context.delete(night)
+        try? context.save()
+    }
+
     private static func insert(_ night: Night, into context: ModelContext) -> Night {
+        if night.bedZoneID.isEmpty { night.bedZoneID = TimeZone.current.identifier }
         context.insert(night)
         try? context.save()
         return night

@@ -631,7 +631,7 @@ struct ProtocolSuns: View {
         var result: [NightFacts?] = []
         var last: Date?
         for night in nights {
-            let day = calendar.startOfDay(for: night.wakeTime ?? night.bedtime)
+            let day = night.wakeDay(calendar)
             if let last, let days = calendar.dateComponents([.day], from: last, to: day).day, days > 1 { result.append(nil) }
             result.append(night)
             last = day
@@ -639,7 +639,7 @@ struct ProtocolSuns: View {
         return result
     }
 
-    private func day(_ night: NightFacts) -> String { (night.wakeTime ?? night.bedtime).local(.dateTime.day(.defaultDigits)) }
+    private func day(_ night: NightFacts) -> String { night.wakeDay(.current).local(.dateTime.day(.defaultDigits)) }
 
     /// Ein Tag: Sonne, Linie, Datum. Fehlt er, bleibt der Platz leer; noch nicht erreichte Tage zeigen nur die Linie.
     private func place(_ index: Int, of slots: [NightFacts?], radius: CGFloat) -> some View {

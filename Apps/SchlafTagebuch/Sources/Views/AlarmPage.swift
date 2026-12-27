@@ -128,7 +128,8 @@ struct AlarmPage: View {
 
     /// Erst speichern und stellen, dann schließen: Der Wecker läuft schon, bevor die Seite weg ist.
     private func setAlarm() {
-        draft.save()
+        // Der Wecker für den Mittagsschlaf soll morgen nicht als gewohnte Weckzeit dastehen.
+        draft.save(keepsTime: !draft.isForNap(now: ShotClock.now()))
         onSet(draft)
         dismiss()
     }
@@ -247,9 +248,14 @@ struct AlarmFactsSheet: View {
             let always = [Fact(title: T("facts.silent")), Fact(title: T("facts.forgot"))]
             return level == .system ? always + [closed] : always
         }
-        let never = [Fact(title: T("facts.unset")), Fact(title: T("facts.off"))]
+        let never = [Fact(title: T("facts.volume"), detail: T("facts.volume.sub")),
+                     Fact(title: T("facts.restart"), detail: T("facts.restart.sub")),
+                     Fact(title: T("facts.unset")), Fact(title: T("facts.off"))]
         return level == nil || level == .system ? never : [closed] + never
     }
+
+    /// Mitteilungen sind erlaubt, der Ersatzwecker aber abgelehnt: Der Weg in die Einstellungen steht dann zusätzlich da.
+    static func offersSettings(level: SafetyLevel?, system: SystemWake.Permission) -> Bool { level == .notification && system == .denied }
 
     private static func closedDetail(_ level: SafetyLevel?, backup: String) -> String {
         switch level {
@@ -268,11 +274,15 @@ struct AlarmFactsSheet: View {
                 picture.padding(.top, 28)
                 list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
                 list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
+                Text(T("facts.once")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
                 InlineAction { action.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 20)
         }
+        .shotScroll()
         .bottomAction { action }
         .coversStatusBar()
         .nachtBackground()
@@ -322,8 +332,8 @@ struct AlarmFactsSheet: View {
                 Button(T(level == .open ? "facts.allow" : "facts.settings")) {
                     if level == .open {
                         Task { level = await SafetyLevel.request() }
-                    } else if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
+                    } else {
+                        openSettings()
                     }
                 }
                 .buttonStyle(MainButtonStyle())
@@ -332,7 +342,14 @@ struct AlarmFactsSheet: View {
                     Task { testMessage = await AlarmEngine.testBackup() ? T("facts.test.running") : T("facts.test.denied") }
                 }
                 .buttonStyle(QuietButtonStyle())
+                if Self.offersSettings(level: level, system: SystemWake.permission) {
+                    Button(T("facts.settings"), action: openSettings).buttonStyle(TextButtonStyle())
+                }
             }
         }
+    }
+
+    private func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 }

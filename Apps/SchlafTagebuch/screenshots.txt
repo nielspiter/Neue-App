@@ -25,6 +25,9 @@ light
 05-ohne-wecker -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightFree
 06-klingelt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing
 15-bettzeit-fehlt -shotStage 2 -seedDemo YES -shotOpen bedtime
+15-mittagsschlaf-vorschlag -shotStage 2 -seedDemo YES -shotOpen nap
+15-aufstehzeit-fehlt -shotStage 2 -seedDemo YES -shotOpen wakeTime
+10-tagebuch-mittagsschlaf -shotStage 2 -seedDemo YES -startTab diary -shotOpen napDiary
 06-morgen -shotStage 2 -seedDemo YES -shotOpen morning
 06-morgen-offen -shotStage 2 -seedDemo YES -shotOpen morningOpen
 06-nacht-aendern -shotStage 2 -seedDemo YES -shotOpen edit
@@ -42,6 +45,7 @@ light
 11-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
 13-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
 13-so-klingelt-er-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotOpen facts -shotSafety none
+13-so-klingelt-er-unten -shotStage 2 -seedDemo YES -shotOpen facts -shotScroll bottom
 02-nacht-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -app.language fr
 03-weckzeit-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -app.language fr
 04-gestellt-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -app.language fr

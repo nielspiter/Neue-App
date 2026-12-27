@@ -17,6 +17,13 @@ struct MorningDraft: Identifiable, Equatable {
     var notes: Set<EveningNote> = []
     /// „Bettzeit merken“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
     var asksBedtime = false
+    /// Die Aufstehzeit ist nur vermutet: Auch nach ihr fragt die App.
+    var asksWake = false
+    /// Selbst gewählte Art; `nil` = nach den Zeiten.
+    var kind: SleepKind?
+    /// Die Uhrzeiten gelten dort, wo geschlafen wurde.
+    var bedZone = TimeZone.current
+    var wakeZone = TimeZone.current
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
 
@@ -31,11 +38,44 @@ struct MorningDraft: Identifiable, Equatable {
         memo = night.memo
         notes = Set(night.notes)
         asksBedtime = night.bedtimeIsOpen
+        asksWake = night.wakeTimeIsOpen
+        kind = night.chosenKind
+        bedZone = night.facts.bedZone ?? .current
+        wakeZone = night.wakeTime == nil ? .current : night.facts.wakeZone ?? .current
     }
 
     init(bed: Date, wake: Date) {
         self.bed = bed
         self.wake = wake
+    }
+
+    private var suggested: SleepKind { .suggested(bed: bed, wake: wake, calendar: Calendar.current.moved(to: bedZone)) }
+
+    var isNap: Bool { (kind ?? suggested) == .nap }
+
+    /// Merkt sich nur, was von den Zeiten abweicht: So stimmt die Art auch, wenn die Zeiten danach geändert werden.
+    mutating func choose(_ new: SleepKind) { kind = new == suggested ? nil : new }
+
+    /// Was gegen das Speichern spricht.
+    enum Problem: Equatable {
+        case overlap(Night)
+        case tooLong
+
+        var text: String { T(self == .tooLong ? "morning.toolong" : "morning.overlap") }
+    }
+
+    static let longest: TimeInterval = 24 * 3600
+
+    @MainActor
+    func problem(in context: ModelContext) -> Problem? {
+        if wake.timeIntervalSince(bed) > Self.longest { return .tooLong }
+        let finished = FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime != nil }, sortBy: [SortDescriptor(\.bedtime, order: .reverse)])
+        let others = ((try? context.fetch(finished)) ?? []).filter { $0.id != night?.id }
+        let same = others.first { other in
+            guard let end = other.wakeTime else { return false }
+            return other.bedtime < wake && end > bed
+        }
+        return same.map { .overlap($0) }
     }
 
     /// Vergessene Nacht: der jüngste Morgen ohne Eintrag, 23:00 bis 7:00 als Vorschlag.
@@ -56,22 +96,50 @@ struct MorningDraft: Identifiable, Equatable {
 
     @MainActor
     @discardableResult
-    func save(in context: ModelContext) -> Night {
-        let target: Night
-        if let night { target = night } else {
-            target = Night(bedtime: bed)
-            context.insert(target)
+    func save(in context: ModelContext) -> Night { write(in: context) { try? $0.save() } }
+
+    /// Speichert oder meldet den Fehler. Dann steht das Tagebuch wieder da wie vorher, und der nächste Versuch legt nichts doppelt an.
+    @MainActor
+    func store(in context: ModelContext, commit: (ModelContext) throws -> Void = { try $0.save() }) throws -> Night {
+        let before = night.map { ($0, MorningDraft(night: $0), $0.wakeTime, $0.wakeZoneID) }
+        let target = write(in: context) { _ in }
+        do {
+            try commit(context)
+            return target
+        } catch {
+            if let (night, old, wakeTime, wakeZoneID) = before {
+                old.fill(night)
+                night.bedtimeIsOpen = old.asksBedtime
+                night.wakeTimeIsOpen = old.asksWake
+                night.wakeTime = wakeTime
+                night.wakeZoneID = wakeZoneID
+            } else {
+                context.delete(target)
+            }
+            throw error
         }
+    }
+
+    @MainActor
+    private func write(in context: ModelContext, commit: (ModelContext) -> Void) -> Night {
+        let target = night ?? Night(bedtime: bed)
+        if night == nil { context.insert(target) }
+        fill(target)
+        commit(context)
+        return target
+    }
+
+    private func fill(_ target: Night) {
         target.bedtime = bed
+        target.bedZoneID = bedZone.identifier
         target.bedtimeIsOpen = false
-        target.wakeTime = max(wake, bed)
+        target.getUp(at: max(wake, bed), zone: wakeZone)
+        target.chosenKind = kind
         target.feeling = feeling
         target.latency = latency
         target.wakeupCount = wakeups
         target.memo = memo
         target.notes = EveningNote.allCases.filter { notes.contains($0) }
-        try? context.save()
-        return target
     }
 }
 
@@ -90,6 +158,8 @@ struct MorningEntryView: View {
     @State private var confirmDelete = false
     @State private var extra: Extra?
     @State private var original: MorningDraft?
+    @State private var problem: MorningDraft.Problem?
+    @State private var saveFailed = false
 
     enum Extra: String, Identifiable {
         case latency, wakeups, evening, memo
@@ -103,17 +173,28 @@ struct MorningEntryView: View {
     /// Fünf Wörter nebeneinander passen nur bis zu einer mittleren Schrift.
     private var usesList: Bool { typeSize >= .xxLarge }
 
-    private func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
+    private func clock(_ date: Date, _ zone: TimeZone) -> String { date.local(date: .omitted, time: .shortened, zone: zone) }
 
     var body: some View {
         if draft.asksBedtime {
-            BedtimeQuestion(bed: draft.bed, wake: draft.wake, onLater: { dismiss() }) { bed in
+            TimeQuestion(asks: .bed, draft: draft, onLater: { dismiss() }, onDecline: decline) { bed in
                 draft.bed = bed
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksBedtime = false }
+            }
+        } else if draft.asksWake {
+            TimeQuestion(asks: .wake, draft: draft, onLater: { dismiss() }) { wake in
+                draft.wake = wake
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksWake = false }
             }
         } else {
             entry
         }
+    }
+
+    /// „Nicht eintragen“: Der Vorschlag verschwindet, das Tagebuch bleibt, wie es war.
+    private func decline() {
+        if let night = draft.night { NightStart.decline(night, in: context) }
+        dismiss()
     }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
@@ -129,11 +210,13 @@ struct MorningEntryView: View {
             .scrollIndicators(isBig ? .hidden : .automatic)
             .coordinateSpace(name: SteadyIndicator.space)
         }
-        .bottomAction(staysFixed: true) { saveButton }
+        .bottomAction(staysFixed: true) { saveArea }
         .nachtBackground()
         .nachtSheet()
-        .confirmationDialog(T("morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("morning.delete"), role: .destructive) {
+        .alert(T("morning.savefailed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
+        .onChange(of: draft) { _, _ in problem = nil }
+        .confirmationDialog(T(draft.isNap ? "nap.delete.confirm" : "morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T(draft.isNap ? "nap.delete" : "morning.delete"), role: .destructive) {
                 if let night = draft.night { context.delete(night) }
                 try? context.save()
                 dismiss()
@@ -176,7 +259,7 @@ struct MorningEntryView: View {
 
     private var deleteButton: some View {
         Button { confirmDelete = true } label: {
-            Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
+            Text(T(draft.isNap ? "nap.delete" : "morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -187,7 +270,7 @@ struct MorningEntryView: View {
         HStack(spacing: 12) {
             RoundHeadButton(label: isOpen ? T("morning.later") : T("common.cancel")) { dismiss() }
             Spacer(minLength: 0)
-            Text(draft.wake.local(.dateTime.weekday(.wide).day().month(.wide))).font(Typo.text(17)).foregroundStyle(Palette.muted)
+            Text(draft.wake.local(.dateTime.weekday(.wide).day().month(.wide), zone: draft.wakeZone)).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -210,9 +293,39 @@ struct MorningEntryView: View {
             .disabled(!Feeling.range.contains(draft.feeling))
     }
 
+    /// Über dem Knopf steht, warum nicht gespeichert wurde, mit dem Weg zum vorhandenen Eintrag.
+    private var saveArea: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let problem {
+                Text(problem.text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if case let .overlap(other) = problem {
+                    Button(T("morning.overlap.open")) { open(other) }.buttonStyle(QuietButtonStyle())
+                }
+            }
+            saveButton
+        }
+    }
+
+    private func open(_ other: Night) {
+        problem = nil
+        editTimes = false
+        draft = MorningDraft(night: other)
+        original = draft
+    }
+
     private func save() {
+        if let found = draft.problem(in: context) {
+            problem = found
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { editTimes = true }
+            UIAccessibility.post(notification: .announcement, argument: found.text)
+            return
+        }
         let isFirst = isNew || isOpen
-        let night = draft.save(in: context)
+        guard let night = try? draft.store(in: context) else {
+            saveFailed = true
+            return
+        }
         core.notePositiveMoment()
         dismiss()
         onSaved(night, isFirst)
@@ -339,11 +452,12 @@ struct MorningEntryView: View {
             // Zeit im Bett, nicht Schlaf.
             Button { withAnimation(.easeInOut(duration: 0.2)) { editTimes.toggle() } } label: {
                 ListRow(title: T("morning.inbed", SleepMath.durationText(max(0, draft.wake.timeIntervalSince(draft.bed)))), line: false) {
-                    RowText(text: clock(draft.bed) + "–" + clock(draft.wake))
+                    RowText(text: clock(draft.bed, draft.bedZone) + "–" + clock(draft.wake, draft.wakeZone))
                 }
             }
             .accessibilityHint(T("morning.times.hint"))
             if editTimes { timePickers.padding(.bottom, 12) }
+            if showsKind { kindRow }
             Button { extra = .latency } label: {
                 ListRow(T("morning.asleep"), draft.latency == .unknown ? T("morning.add") : T("latency.value", draft.latency.title))
             }
@@ -362,10 +476,31 @@ struct MorningEntryView: View {
         .buttonStyle(.plain)
     }
 
+    /// Nur, wo die Frage auftaucht: bei einem kurzen Schlaf am Tag, bei selbst gewählter Art und beim Ändern der Zeiten.
+    private var showsKind: Bool { draft.isNap || draft.kind != nil || editTimes }
+
+    private var kindRow: some View {
+        Toggle(isOn: Binding(get: { draft.isNap }, set: { draft.choose($0 ? .nap : .night) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("kind.nap")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                Text(T("kind.nap.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Palette.toggle)
+        .toggleFlush()
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .overlay(alignment: .top) { Hairline() }
+    }
+
     private var timePickers: some View {
         VStack(spacing: 4) {
             DatePicker(T("morning.times.bed"), selection: $draft.bed, in: ...draft.wake, displayedComponents: [.date, .hourAndMinute])
+                .environment(\.timeZone, draft.bedZone)
             DatePicker(T("morning.times.wake"), selection: $draft.wake, in: draft.bed...max(draft.bed, ShotClock.now()), displayedComponents: [.date, .hourAndMinute])
+                .environment(\.timeZone, draft.wakeZone)
         }
         .font(Typo.text(16))
         .tint(Palette.ink)
@@ -377,29 +512,57 @@ struct MorningEntryView: View {
     }
 }
 
-/// „Wann waren Sie im Bett?“: Die App rät keine Bettzeit, sie fragt. Der Vorschlag steht schon da; erst „Eintrag speichern“ auf der nächsten
-/// Seite macht ihn gültig.
-struct BedtimeQuestion: View {
-    let wake: Date
+/// „Wann waren Sie im Bett?“ und „Wann sind Sie aufgestanden?“: Die App rät keine Zeit, sie fragt. Der Vorschlag steht schon da; erst „Eintrag
+/// speichern“ auf der nächsten Seite macht ihn gültig.
+struct TimeQuestion: View {
+    enum Asks { case bed, wake }
+
+    let asks: Asks
+    let draft: MorningDraft
     let onLater: () -> Void
+    /// „Nicht eintragen“; `nil` = steht nicht da.
+    let onDecline: (() -> Void)?
     let onNext: (Date) -> Void
     @State private var hour: Int
     @State private var minute: Int
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(bed: Date, wake: Date, onLater: @escaping () -> Void, onNext: @escaping (Date) -> Void) {
-        self.wake = wake
+    init(asks: Asks, draft: MorningDraft, onLater: @escaping () -> Void, onDecline: (() -> Void)? = nil, onNext: @escaping (Date) -> Void) {
+        self.asks = asks
+        self.draft = draft
         self.onLater = onLater
+        self.onDecline = onDecline
         self.onNext = onNext
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: bed)
-        _hour = State(initialValue: parts.hour ?? 23)
+        let parts = Self.calendar(asks, draft).dateComponents([.hour, .minute], from: asks == .bed ? draft.bed : draft.wake)
+        _hour = State(initialValue: parts.hour ?? (asks == .bed ? 23 : 7))
         _minute = State(initialValue: parts.minute ?? 0)
     }
 
-    /// Eine Uhrzeit nach der Aufstehzeit meint den Vortag.
-    private var bed: Date { AlarmPlan.lastTime(hour: hour, minute: minute, before: wake) }
+    private static func calendar(_ asks: Asks, _ draft: MorningDraft) -> Calendar {
+        Calendar.current.moved(to: asks == .bed ? draft.bedZone : draft.wakeZone)
+    }
 
-    private func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
+    /// Die gewählte Uhrzeit als Zeitpunkt. Bettzeit: eine Uhrzeit nach der Aufstehzeit meint den Vortag. Aufstehzeit: nach der Bettzeit und nicht
+    /// in der Zukunft, sonst `nil`.
+    static func pick(_ asks: Asks, draft: MorningDraft, hour: Int, minute: Int, now: Date) -> Date? {
+        let calendar = Self.calendar(asks, draft)
+        switch asks {
+        case .bed: return AlarmPlan.lastTime(hour: hour, minute: minute, before: draft.wake, calendar: calendar)
+        case .wake: return AlarmPlan.nearest(hour: hour, minute: minute, to: draft.wake, after: draft.bed, now: now, calendar: calendar)
+        }
+    }
+
+    private var picked: Date? { Self.pick(asks, draft: draft, hour: hour, minute: minute, now: ShotClock.now()) }
+    private var bed: Date { asks == .bed ? picked ?? draft.bed : draft.bed }
+    private var wake: Date { asks == .wake ? picked ?? draft.wake : draft.wake }
+
+    private var title: String { T(asks == .bed ? "bed.ask.title" : "wake.ask.title") }
+    private var detail: String {
+        guard asks == .bed else { return T("wake.ask.sub") }
+        return T(draft.isNap ? "bed.ask.nap.sub" : "bed.ask.sub")
+    }
+
+    private func clock(_ date: Date, _ zone: TimeZone) -> String { date.local(date: .omitted, time: .shortened, zone: zone) }
 
     var body: some View {
         GeometryReader { page in
@@ -408,12 +571,12 @@ struct BedtimeQuestion: View {
                 HStack(spacing: 12) {
                     RoundHeadButton(label: T("morning.later"), action: onLater)
                     Spacer(minLength: 0)
-                    Text(wake.local(.dateTime.weekday(.wide).day().month(.wide))).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                    Text(wake.local(.dateTime.weekday(.wide).day().month(.wide), zone: draft.wakeZone)).font(Typo.text(17)).foregroundStyle(Palette.muted)
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                PageTitle(T("bed.ask.title"), size: 28).padding(.top, 14)
-                Text(T("bed.ask.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                PageTitle(title, size: 28).padding(.top, 14)
+                Text(detail).font(Typo.text(17)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
                 Spacer(minLength: 24)
@@ -442,14 +605,14 @@ struct BedtimeQuestion: View {
         let length = Text(T("morning.inbed", SleepMath.durationText(wake.timeIntervalSince(bed)))).font(Typo.text(17, bold: true))
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                Text(clock(bed)).fixedSize()
+                Text(clock(bed, draft.bedZone)).fixedSize()
                 Spacer(minLength: 0)
                 length.fixedSize()
                 Spacer(minLength: 0)
-                Text(clock(wake)).fixedSize()
+                Text(clock(wake, draft.wakeZone)).fixedSize()
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(clock(bed) + "–" + clock(wake))
+                Text(clock(bed, draft.bedZone) + "–" + clock(wake, draft.wakeZone))
                 length
             }
         }
@@ -457,7 +620,14 @@ struct BedtimeQuestion: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var next: some View { Button(T("intro.next")) { onNext(bed) }.buttonStyle(MainButtonStyle()) }
+    private var next: some View {
+        VStack(spacing: 4) {
+            Button(T("intro.next")) { if let picked { onNext(picked) } }
+                .buttonStyle(MainButtonStyle())
+                .disabled(picked == nil)
+            if let onDecline { Button(T("morning.decline"), action: onDecline).buttonStyle(TextButtonStyle()) }
+        }
+    }
 }
 
 /// Wie lange das Einschlafen gedauert hat, geschätzt und freiwillig. Noch einmal tippen nimmt die Angabe zurück.

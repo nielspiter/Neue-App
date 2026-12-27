@@ -118,8 +118,8 @@ final class WakeTests: XCTestCase {
         let bed = date(13, 23, 0), alarm = date(14, 7, 0)
         let running = NightState(startedAt: bed, alarm: alarm, window: 20)
         XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: running, now: date(14, 3, 0)), .resume(running))
-        XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: nil, now: date(14, 7, 4)), .finish(wake: date(14, 7, 4)))
-        XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: nil, now: date(14, 20, 0)), .finish(wake: alarm))
+        XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: nil, now: date(14, 7, 4)), .finish(wake: date(14, 7, 4), isGuess: true))
+        XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: nil, now: date(14, 20, 0)), .finish(wake: alarm, isGuess: true))
         var stopped = running
         stopped.stoppedAt = date(14, 7, 1)
         XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: stopped, now: date(14, 9, 0)), .finish(wake: date(14, 7, 1)))

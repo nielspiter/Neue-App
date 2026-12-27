@@ -8,7 +8,7 @@ import PhotoCore
 /// bei sehr großer Schrift hinter „Ändern“.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
-    let onAlarm: () -> Void
+    let onAlarm: (AlarmDraft?) -> Void
     /// „Bettzeit merken“.
     let onNight: () -> Void
     /// Nur diese Nacht ohne Wecker.
@@ -40,12 +40,28 @@ struct NightHomeView: View {
         if isSet, let alarm = engine.currentAlarm { return alarm.local(date: .omitted, time: .shortened) }
         return SleepMath.clockLabel(minutesOfDay: hour * 60 + minute)
     }
-    /// Letzte Nacht, wenn ihr Gefühl noch fehlt.
-    private var openNight: Night? { nights.first(where: { $0.wakeTime != nil }).flatMap { $0.feeling == 0 ? $0 : nil } }
+    /// Letzte Nacht, wenn ihr Gefühl noch fehlt. Ein Mittagsschlaf danach verdeckt sie nicht.
+    private var openNight: Night? { Self.open(nights) }
+
+    /// `nights`: neueste zuerst.
+    static func open(_ nights: [Night]) -> Night? {
+        let finished = nights.filter { $0.wakeTime != nil }
+        let latest = [finished.first { !$0.isNap }, finished.first].compactMap { $0 }
+        return latest.first { $0.feeling == 0 }
+    }
+
+    /// Tagsüber geht die offene Nacht vor. Ab dem Abend stehen beide Wege da: Sonst sperrte ein „Später“ vom Morgen die Notiz für heute.
+    static func showsEvening(hasOpenNight: Bool, now: Date, calendar: Calendar = .current) -> Bool {
+        let hour = calendar.component(.hour, from: now)
+        return !hasOpenNight || hour >= 17 || hour < 6
+    }
 
     private var notes: Binding<Set<EveningNote>> {
         Binding(get: { Set(EveningDraft.notes(from: evening)) }, set: { evening = EveningDraft.encode($0) })
     }
+
+    /// Nur Mitteilungen stehen als Sicherung: was sie können. Mit Ersatzwecker `nil`.
+    static func limit(_ safety: AlarmEngine.Safety) -> String? { safety.system == nil ? NightScreen.backup(safety) : nil }
 
     /// „Morgen, Samstag“; nach Mitternacht „Heute, Samstag“.
     static func dayTitle(alarm: Date, now: Date, calendar: Calendar = .current) -> String {
@@ -77,7 +93,7 @@ struct NightHomeView: View {
         .nachtBackground()
         .sheet(isPresented: $showEvening) { EveningSheet(title: T("evening.title"), detail: T("evening.sub"), selection: notes) }
         .fullScreenCover(isPresented: $showAlarm) {
-            AlarmPage(running: isSet ? engine.currentAlarm : nil, canTurnOff: isSet) { _ in onAlarm() }
+            AlarmPage(running: isSet ? engine.currentAlarm : nil, canTurnOff: isSet) { onAlarm($0) }
         }
         .fullScreenCover(isPresented: $showFacts) { AlarmFactsSheet() }
         .confirmationDialog(T("night.wake.confirm", clock), isPresented: $confirmOff, titleVisibility: .visible) {
@@ -156,7 +172,8 @@ struct NightHomeView: View {
     private var bigWays: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
-            Button(action: openEvening) { bigRow(eveningLabel) }
+            if let openNight { Button { onOpenNight(openNight) } label: { bigRow(openLabel(openNight)) } }
+            if showsEvening { Button { showEvening = true } label: { bigRow(eveningLabel) } }
             if !isSet { Button(action: onFree) { bigRow(T("home.free")) } }
         }
         .buttonStyle(.plain)
@@ -220,6 +237,12 @@ struct NightHomeView: View {
                 // Reihenfolge: Er steht und wann er klingelt, dann, worauf es ankommt: App offen lassen, nur sperren.
                 times.padding(.top, 4)
                 keepText.padding(.top, isBig ? 8 : 10)
+                // Nur Mitteilungen als Sicherung: Diese Grenze steht schon hier, nicht erst auf dem Nachtbildschirm.
+                if let backup = Self.limit(engine.safety) {
+                    Text(backup).font(Typo.scaled(16, weight: .regular, limit: 25)).monospacedDigit().foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                }
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -292,7 +315,7 @@ struct NightHomeView: View {
         let shown = 2 * radius * CGFloat(visible)
         return ZStack(alignment: .bottom) {
             if !isBig { rings(button: button, radius: radius, lift: shown - radius) }
-            Button(action: onAlarm) {
+            Button { onAlarm(nil) } label: {
                 SunDisc(visible: visible, radius: radius)
                     .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown).opacity(isSet ? 0 : 1) }
                     .contentShape(SunShape(visible: visible))
@@ -303,7 +326,7 @@ struct NightHomeView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("alarm.set", clock))
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction(.default, onAlarm)
+            .accessibilityAction { onAlarm(nil) }
             .accessibilityHidden(isSet)
             Rectangle().fill(Palette.skyline).frame(height: 2).allowsHitTesting(false).accessibilityHidden(true)
         }
@@ -337,9 +360,9 @@ struct NightHomeView: View {
             .frame(maxWidth: radius * 1.74)
     }
 
-    private var eveningLabel: String {
-        openNight == nil ? Self.eveningTitle(EveningDraft.notes(from: evening)) : T("home.last.add")
-    }
+    private var eveningLabel: String { Self.eveningTitle(EveningDraft.notes(from: evening)) }
+    private func openLabel(_ night: Night) -> String { T(night.isNap ? "kind.nap" : "home.last.add") }
+    private var showsEvening: Bool { Self.showsEvening(hasOpenNight: openNight != nil, now: ShotClock.now()) }
 
     private var secondaryLabel: String { isSet ? T("night.off") : T("home.free") }
 
@@ -347,25 +370,27 @@ struct NightHomeView: View {
     private var ways: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
-                eveningWay
+                eveningWays
                 Spacer(minLength: 16)
                 secondaryWay
             }
             VStack(alignment: .leading, spacing: 0) {
-                eveningWay
+                eveningWays
                 secondaryWay
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var eveningWay: some View { Button(action: openEvening) { WayLabel(text: eveningLabel) }.buttonStyle(.plain) }
-    private var secondaryWay: some View { Button(action: secondary) { WayLabel(text: secondaryLabel) }.buttonStyle(.plain) }
-
-    /// Fehlt noch das Gefühl der letzten Nacht, geht das vor.
-    private func openEvening() {
-        if let openNight { onOpenNight(openNight) } else { showEvening = true }
+    private var eveningWays: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let openNight { Button { onOpenNight(openNight) } label: { WayLabel(text: openLabel(openNight)) } }
+            if showsEvening { Button { showEvening = true } label: { WayLabel(text: eveningLabel) } }
+        }
+        .buttonStyle(.plain)
     }
+
+    private var secondaryWay: some View { Button(action: secondary) { WayLabel(text: secondaryLabel) }.buttonStyle(.plain) }
 
     /// Gestellt: ausschalten, mit Rückfrage. Sonst eine Nacht ohne Wecker.
     private func secondary() {

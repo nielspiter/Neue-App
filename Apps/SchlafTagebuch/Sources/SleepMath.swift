@@ -48,7 +48,7 @@ enum SleepMath {
 
     /// Durchschnittliche Zubettgehzeit (Minuten ab 18:00) mit Streuung in Minuten.
     static func bedtimeRegularity(_ nights: [NightFacts], calendar: Calendar = .current) -> (eveningMinutes: Int, spread: Int)? {
-        guard let result = meanClock(nights.map { minutesOfDay($0.bedtime, calendar: calendar) }) else { return nil }
+        guard let result = meanClock(nights.map { minutesOfDay($0.bedtime, calendar: $0.bedCalendar(calendar)) }) else { return nil }
         return ((result.mean - 18 * 60 + 1440) % 1440, result.spread)
     }
 
@@ -171,6 +171,20 @@ enum AlarmPlan {
         return time(daysBack: 1) ?? moment.addingTimeInterval(-8 * 3600)
     }
 
+    /// Diese Uhrzeit so nah wie möglich an `suggestion`, nach `bed` und nicht nach `now`; `nil`, wenn es keine solche gibt.
+    static func nearest(hour: Int, minute: Int, to suggestion: Date, after bed: Date?, now: Date, calendar: Calendar = .current) -> Date? {
+        let start = calendar.startOfDay(for: suggestion)
+        let times = [-1, 0, 1].compactMap { back -> Date? in
+            guard let day = calendar.date(byAdding: .day, value: back, to: start) else { return nil }
+            var parts = calendar.dateComponents([.year, .month, .day], from: day)
+            parts.hour = hour
+            parts.minute = minute
+            return calendar.date(from: parts)
+        }
+        return times.filter { $0 <= now && (bed == nil || $0 > bed!) }
+            .min { abs($0.timeIntervalSince(suggestion)) < abs($1.timeIntervalSince(suggestion)) }
+    }
+
     /// Ende des Schlummerns: jetzt plus Schlummerzeit, aber nie vor der gestellten Weckzeit. Wer um 6:42 im leisen Vorlauf
     /// tippt, wird also um 7:00 voll geweckt und nicht schon um 6:51.
     static func snoozeEnd(now: Date, minutes: Int, alarm: Date?) -> Date {
@@ -247,17 +261,29 @@ enum WindowScale {
 enum NightRecovery: Equatable {
     /// Weiter mit dem Nachtbildschirm.
     case resume(NightState)
-    /// Nacht abschließen und nach dem Gefühl fragen; die Zeit lässt sich dort ändern.
-    case finish(wake: Date)
+    /// Nacht abschließen und nach dem Gefühl fragen. `isGuess`: Niemand hat „Aufstehen“ getippt, die Zeit ist nur ein Vorschlag, und
+    /// die Nacht zählt erst, wenn sie bestätigt ist.
+    case finish(wake: Date, isGuess: Bool = false)
 
     /// Kurz nach der Weckzeit = jetzt aufgestanden, viel später = Weckzeit als bester Anhalt.
     static func wakeTime(now: Date, alarm: Date) -> Date { now.timeIntervalSince(alarm) < 3 * 3600 ? now : alarm }
+
+    /// Aufgestanden getippt. Liegt die Weckzeit Stunden zurück (App stand noch offen), ist der Tipp kein Beleg für die Uhrzeit: Dann ist sie
+    /// ein Vorschlag wie nach einem Neustart.
+    static func gotUp(bedtime: Date, alarm: Date?, tapped: Date) -> (wake: Date, isGuess: Bool) {
+        if let alarm {
+            let wake = wakeTime(now: tapped, alarm: alarm)
+            return (max(wake, bedtime), wake != tapped)
+        }
+        guard tapped.timeIntervalSince(bedtime) >= 14 * 3600 else { return (tapped, false) }
+        return (bedtime.addingTimeInterval(8 * 3600), true)
+    }
 
     /// Wecker gestellt, „Bettzeit merken“ nie getippt: weiter bis zur Weckzeit oder den Morgen öffnen. `nil` = nicht dieser Fall.
     static func decide(set state: NightState?, now: Date = .now) -> NightRecovery? {
         guard let state, state.isOnlySet, let alarm = state.alarm else { return nil }
         if let stopped = state.stoppedAt { return .finish(wake: stopped) }
-        return now < alarm ? .resume(state) : .finish(wake: wakeTime(now: now, alarm: alarm))
+        return now < alarm ? .resume(state) : .finish(wake: wakeTime(now: now, alarm: alarm), isGuess: true)
     }
 
     static func decide(bedtime: Date, storedAlarm: Date?, state: NightState?, now: Date = .now) -> NightRecovery {
@@ -269,11 +295,11 @@ enum NightRecovery: Equatable {
                 night.startedAt = bedtime
                 return .resume(night)
             }
-            return .finish(wake: wakeTime(now: now, alarm: alarm))
+            return .finish(wake: wakeTime(now: now, alarm: alarm), isGuess: true)
         }
         if now.timeIntervalSince(bedtime) < 14 * 3600 {
             return .resume(NightState(startedAt: bedtime, alarm: nil, window: 0))
         }
-        return .finish(wake: bedtime.addingTimeInterval(8 * 3600))
+        return .finish(wake: bedtime.addingTimeInterval(8 * 3600), isGuess: true)
     }
 }

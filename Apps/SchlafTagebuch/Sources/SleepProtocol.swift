@@ -6,14 +6,14 @@ import PhotoCore
 enum SleepProtocol {
     static let nightsCount = 14
 
-    /// Die Nächte im Protokoll, älteste zuerst.
-    static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
+    /// Die Nächte im Protokoll, älteste zuerst. Mittagsschlaf gehört nicht dazu.
+    static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(nights.filter { !$0.isNap }.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
 
     static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
         recent(nights).map { night in
-            let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
-            let bed = night.bedtime.local(date: .omitted, time: .shortened)
-            let wake = night.wakeTime?.local(date: .omitted, time: .shortened) ?? "–"
+            let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits), zone: night.wakeZone)
+            let bed = night.bedtime.local(date: .omitted, time: .shortened, zone: night.bedZone)
+            let wake = night.wakeTime?.local(date: .omitted, time: .shortened, zone: night.wakeZone) ?? "–"
             let inBed = night.inBed.map(SleepMath.durationText) ?? "–"
             let duration = night.duration.map(SleepMath.durationText) ?? "–"
             let latency = night.latencyMinutes > 0 ? (Latency(rawValue: night.latencyMinutes)?.title ?? "–") : "–"

@@ -5,6 +5,7 @@
 "alarm.discard.title" = "Zmiany nie są jeszcze zapisane.";
 "alarm.keep" = "Edytuj dalej";
 "alarm.set" = "Ustaw budzik na %@";
+"bed.ask.nap.sub" = "Wystarczy w przybliżeniu. To wygląda na drzemkę. Możesz ją też pominąć.";
 "bed.ask.sub" = "Wystarczy w przybliżeniu. Wczoraj nie stuknięto „Zapisz porę snu”.";
 "bed.ask.title" = "O której byłeś/aś w łóżku?";
 "common.cancel" = "Anuluj";
@@ -22,6 +23,8 @@
 "core.paywall.unavailable" = "Nie udało się wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "core.trial.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj do jutra w Tintono: „Ja”, „Tintono Plus”, „Zarządzaj subskrypcją lub ją anuluj”.";
 "csv.inbed" = "Minuty w łóżku";
+"csv.kind" = "Rodzaj";
+"csv.zone" = "Strefa czasowa";
 "diary.add" = "Dodaj noc";
 "diary.add.text" = "Dodaj";
 "diary.bed.missing" = "Brak pory położenia się";
@@ -35,6 +38,7 @@
 "diary.month.all" = "Cały miesiąc";
 "diary.month.before" = "Poprzedni miesiąc";
 "diary.month.less" = "Dwa tygodnie";
+"diary.wake.missing" = "Brak pory wstania";
 "duration.hm" = "%d godz. %02d";
 "evening.count" = "Wieczór: wpisy: %d";
 "evening.note" = "Zapisz wieczór";
@@ -52,7 +56,10 @@
 "facts.loud" = "głośno";
 "facts.not" = "Nie zadzwoni, gdy";
 "facts.off" = "iPhone jest wyłączony lub rozładowany";
+"facts.once" = "Dzwoni tylko raz. Ustawiaj go co wieczór.";
 "facts.quiet" = "cicho";
+"facts.restart" = "iPhone uruchomił się ponownie, np. po aktualizacji";
+"facts.restart.sub" = "Otwórz potem raz Tintono, a budzik będzie działać dalej.";
 "facts.settings" = "Otwórz Ustawienia";
 "facts.silent" = "iPhone jest wyciszony lub w trybie skupienia";
 "facts.test" = "Wypróbuj budzik zapasowy";
@@ -63,6 +70,8 @@
 "facts.test.title" = "Próba budzika";
 "facts.title" = "Jak dzwoni budzik";
 "facts.unset" = "nie jest ustawiony";
+"facts.volume" = "głośność iPhone’a jest bardzo niska lub podłączone są słuchawki";
+"facts.volume.sub" = "Wtedy ledwo usłyszysz łagodny dźwięk. Jeśli później ściszysz iPhone’a, Tintono tego nie widzi i nie może cię ostrzec.";
 "feeling.0" = "brak wpisu";
 "feeling.1" = "Źle";
 "feeling.2" = "Słabo";
@@ -87,6 +96,9 @@
 "intro.welcome" = "Budzi cicho i powoli narasta.";
 "intro.welcome.sub" = "Łagodny budzik i dziennik snu";
 "intro.window.sub" = "Przeciągnij uchwyt, aby wybrać, jak długo dźwięk narasta.";
+"kind.nap" = "Drzemka";
+"kind.nap.sub" = "Nie liczy się do średnich, porównań ani protokołu.";
+"kind.night" = "Noc";
 "language.system" = "Jak w iPhonie";
 "latency.over60" = "ponad 60";
 "latency.to30" = "15–30";
@@ -97,6 +109,7 @@
 "morning.add" = "Dodaj";
 "morning.asleep" = "Zasypianie";
 "morning.choose" = "Stuknij poniżej, jak było.";
+"morning.decline" = "Nie zapisuj";
 "morning.delete" = "Usuń noc";
 "morning.delete.confirm" = "Usunąć tę noc z dziennika?";
 "morning.evening" = "Wczorajszy wieczór";
@@ -107,12 +120,18 @@
 "morning.memo" = "Notatka";
 "morning.memo.placeholder" = "np. hałas na zewnątrz";
 "morning.optional" = "w minutach, opcjonalnie";
+"morning.overlap" = "Dla tego czasu istnieje już wpis.";
+"morning.overlap.open" = "Otwórz istniejący wpis";
 "morning.save" = "Zapisz wpis";
+"morning.savefailed" = "Nie udało się zapisać wpisu. Być może pamięć iPhone’a jest pełna. Spróbuj ponownie.";
 "morning.times.bed" = "Pójście spać";
 "morning.times.hint" = "Zmień";
 "morning.times.wake" = "Wstanie";
+"morning.toolong" = "Między położeniem się a wstaniem mija ponad 24 godziny. Sprawdź godziny.";
 "morning.wakeups" = "Przebudzenia";
 "morning.wakeups.open" = "nie podano";
+"nap.delete" = "Usuń drzemkę";
+"nap.delete.confirm" = "Usunąć tę drzemkę z dziennika?";
 "night.alarm.at" = "Budzik: %@";
 "night.awake" = "Już nie śpię";
 "night.backup.notification" = "Jeśli aplikacja się wyłączy, przyjdzie tylko powiadomienie o %@.";
@@ -173,7 +192,7 @@
 "pdf.filename" = "Zapis snu";
 "pdf.footer" = "Tintono nie stawia diagnozy.";
 "pdf.nights" = "Noce";
-"pdf.note" = "Wszystkie dane pochodzą z własnych wpisów; niczego nie mierzono. „W łóżku” to czas od „Zapisz porę snu” do wstania. „Sen” to ten czas minus szacowany czas zasypiania; nocne czuwanie nie jest odjęte. „–” oznacza: nie podano.";
+"pdf.note" = "Wszystkie dane pochodzą z własnych wpisów; niczego nie mierzono. „W łóżku” to czas od „Zapisz porę snu” do wstania. „Sen” to ten czas minus szacowany czas zasypiania; nocne czuwanie nie jest odjęte. „–” oznacza: nie podano. Drzemki nie są uwzględnione. Godziny podano według miejsca snu.";
 "pdf.subtitle" = "Utworzono w Tintono dnia %@";
 "pdf.title" = "Zapis snu";
 "plan.bed" = "Do łóżka około";
@@ -195,7 +214,7 @@
 "plus.includes" = "Do tego cała historia i zapis snu w PDF.";
 "plus.permonth" = "to %@ miesięcznie";
 "plus.price.month" = "%@ miesięcznie";
-"plus.title" = "Zobacz, jakie wieczory ci służą.";
+"plus.title" = "Porównanie twoich wieczorów";
 "plus.trial.days" = "%d dni bezpłatnie";
 "plus.trial.none" = "bez okresu próbnego";
 "plus.with" = "Wieczory ze sportem";
@@ -306,6 +325,8 @@
 "trend.say.note" = "Liczba nocy: %d. To może być też przypadek.";
 "trend.say.typical" = "Średnio kładziesz się spać około %@.";
 "trend.spread.short" = "± %d min";
+"wake.ask.sub" = "Tintono nie zna godziny i tylko ją proponuje. Wpis liczy się dopiero po zapisaniu.";
+"wake.ask.title" = "O której wstałeś/aś?";
 "wakeups.0" = "ani razu";
 "wakeups.1" = "raz";
 "wakeups.n" = "%d razy";

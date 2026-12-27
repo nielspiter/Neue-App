@@ -102,13 +102,16 @@ extension Double {
 
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
-    func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale)).keepingDayAndMonth
+    /// `zone` = Zeitzone der Nacht; ohne sie gilt die des Stils (sonst die des iPhones).
+    func local(_ style: Date.FormatStyle, zone: TimeZone? = nil) -> String {
+        var style = style.locale(AppSprache.locale)
+        if let zone { style.timeZone = zone }
+        return formatted(style).keepingDayAndMonth
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
-    func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale)).keepingDayAndMonth
+    func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle, zone: TimeZone? = nil) -> String {
+        local(Date.FormatStyle(date: date, time: time), zone: zone)
     }
 }
 

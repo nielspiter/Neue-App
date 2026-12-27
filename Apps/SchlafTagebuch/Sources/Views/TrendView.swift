@@ -48,7 +48,7 @@ struct TrendView: View {
 
     private var isLocked: Bool { range != .week && !hasAccess }
 
-    /// Nächte mit offener Bettzeit zählen nirgends mit.
+    /// Nächte mit offener Zeit und Mittagsschlaf zählen nirgends mit.
     private var usable: [NightFacts] { nights.filter(\.isUsable).map(\.facts) }
 
     private var facts: [NightFacts] { Self.select(usable, days: range.days, now: today) }
@@ -58,7 +58,7 @@ struct TrendView: View {
         let finished = nights.filter { $0.wakeTime != nil }
         guard let days else { return finished }
         let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
-        return finished.filter { ($0.wakeTime ?? .distantPast) >= start }
+        return finished.filter { $0.wakeDay(calendar) >= start }
     }
 
     var body: some View {
@@ -220,8 +220,7 @@ struct TrendView: View {
         let today = calendar.startOfDay(for: now)
         var weeks: [Int: [NightFacts]] = [:]
         for night in select(facts, days: weekDays, now: now, calendar: calendar) {
-            guard let wake = night.wakeTime else { continue }
-            let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: wake), to: today).day ?? 0
+            let back = calendar.dateComponents([.day], from: night.wakeDay(calendar), to: today).day ?? 0
             weeks[max(0, back) / 7, default: []].append(night)
         }
         return weeks.keys.sorted(by: >).compactMap { week -> SunItem? in
@@ -415,9 +414,9 @@ struct SunGroup: Identifiable {
 
     static func items(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunItem] {
         nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }.map { night in
-            let bed = night.bedtime.local(date: .omitted, time: .shortened)
+            let bed = night.bedtime.local(date: .omitted, time: .shortened, zone: night.bedZone)
             return SunItem(id: night.bedtime, feeling: Double(night.feeling), label: BedSpan.nightDays(night, calendar: calendar), detail: bed,
-                           spoken: Feeling.title(night.feeling) + ", " + bed, day: night.wakeTime ?? night.bedtime,
+                           spoken: Feeling.title(night.feeling) + ", " + bed, day: night.wakeDay(calendar),
                            isPale: paleBefore.map { night.bedtime < $0 } ?? false)
         }
     }

@@ -26,10 +26,12 @@ struct BedSpan: Identifiable, Equatable {
     static func nights(_ nights: [NightFacts], short: Bool, calendar: Calendar = .current) -> [BedSpan] {
         let finished = nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }
         return finished.enumerated().map { index, night in
-            let evening = evening(for: night.bedtime, calendar: calendar)
+            // Abend am Ort des Zubettgehens; das Ende folgt der echten Dauer, auch wenn man woanders aufwacht.
+            let evening = evening(for: night.bedtime, calendar: night.bedCalendar(calendar))
             let wake = night.wakeTime ?? night.bedtime
+            let zone = night.wakeZone
             return BedSpan(id: night.bedtime,
-                           label: short ? wake.local(.dateTime.weekday(.abbreviated)) : wake.local(.dateTime.day().month(.defaultDigits)),
+                           label: short ? wake.local(.dateTime.weekday(.abbreviated), zone: zone) : wake.local(.dateTime.day().month(.defaultDigits), zone: zone),
                            start: night.bedtime.timeIntervalSince(evening) / 3600,
                            end: wake.timeIntervalSince(evening) / 3600,
                            isLast: index == finished.count - 1,
@@ -40,6 +42,7 @@ struct BedSpan: Identifiable, Equatable {
     /// „Fr/Sa“: der Abend und der Morgen einer Nacht. Wer nach Mitternacht ins Bett geht, meint trotzdem die Nacht von Freitag auf Samstag.
     static func nightDays(_ night: NightFacts, calendar: Calendar = .current) -> String {
         let wake = night.wakeTime ?? night.bedtime
+        let calendar = night.wakeCalendar(calendar)
         let before = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: wake)) ?? wake
         // „Sa.“ und „sam.“ ohne Punkt, sonst stehen drei Zeichen zwischen zwei Buchstaben.
         func short(_ date: Date) -> String {
@@ -49,13 +52,14 @@ struct BedSpan: Identifiable, Equatable {
             // Sieben Nächte nebeneinander: „sob/niedz“ und „domingo/segunda“ wären dort abgeschnitten. „nd“ ist die übliche polnische Kürzung.
             return word == "niedz" ? "nd" : String(word.prefix(3))
         }
-        return short(before) + "/" + short(wake)
+        // Ein Mittagsschlaf liegt an einem einzigen Tag.
+        return night.isNap ? short(wake) : short(before) + "/" + short(wake)
     }
 
     /// Je Monat die mittlere Zubettgeh- und Aufstehzeit.
     static func months(_ facts: [NightFacts], calendar: Calendar = .current) -> [BedSpan] {
         let groups = Dictionary(grouping: facts.filter { $0.wakeTime != nil }) { night in
-            calendar.dateInterval(of: .month, for: night.wakeTime ?? night.bedtime)?.start ?? night.bedtime
+            calendar.dateInterval(of: .month, for: night.wakeDay(calendar))?.start ?? night.bedtime
         }
         let keys = groups.keys.sorted()
         return keys.map { key in
@@ -94,7 +98,7 @@ enum TrendStatement: Equatable {
 
     /// Vor Mitternacht ins Bett gegangen.
     static func isEarly(_ night: NightFacts, calendar: Calendar = .current) -> Bool {
-        night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: calendar)) < 6 * 3600
+        night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: night.bedCalendar(calendar))) < 6 * 3600
     }
 
     /// Mittleres Gefühl nach Nächten vor und ab Mitternacht; `nil`, wenn der Unterschied nichts sagt.

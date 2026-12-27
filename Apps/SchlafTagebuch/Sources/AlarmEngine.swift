@@ -90,6 +90,8 @@ struct AlarmBackup {
     /// Stellt die Sicherung zur Weckzeit und liefert, was iOS angenommen hat. `isCurrent` = `false`: Die Planung ist überholt.
     var schedule: @MainActor (_ alarm: Date, _ isCurrent: @escaping @MainActor () -> Bool) async -> AlarmEngine.Safety
     var cancel: @MainActor () -> Void
+    /// Darf der Ersatzwecker des iPhones gestellt werden?
+    var allowsSystem: @MainActor () -> Bool = { false }
 
     static let live = AlarmBackup(
         schedule: { alarm, isCurrent in
@@ -106,7 +108,8 @@ struct AlarmBackup {
             center.removePendingNotificationRequests(withIdentifiers: AlarmEngine.backupIDs)
             center.removeDeliveredNotifications(withIdentifiers: AlarmEngine.backupIDs)
             SystemWake.cancel()
-        }
+        },
+        allowsSystem: { SystemWake.permission == .allowed }
     )
 }
 
@@ -222,9 +225,11 @@ final class AlarmEngine {
         night.save()
     }
 
-    /// Hat iOS beim Stellen keine Sicherung angenommen, noch einmal versuchen (die Erlaubnis kann inzwischen da sein).
+    /// Hat iOS beim Stellen keine Sicherung angenommen, noch einmal versuchen (die Erlaubnis kann inzwischen da sein). Ebenso, wenn bisher nur
+    /// Mitteilungen stehen und der Ersatzwecker jetzt erlaubt ist.
     func secureAgain() {
-        guard case let .sleeping(alarm, _) = state, let alarm, safety.checked, safety.isEmpty else { return }
+        guard case let .sleeping(alarm, _) = state, let alarm, safety.checked, let backup,
+              safety.isEmpty || (safety.system == nil && backup.allowsSystem()) else { return }
         plan += 1
         safety = Safety()
         arm(at: alarm)
@@ -286,7 +291,11 @@ final class AlarmEngine {
         plan += 1
         safety = Safety()
         cancelBackups()
-        if isRunning { state = .sleeping(alarm: next, window: night.window) }
+        if isRunning {
+            state = .sleeping(alarm: next, window: night.window)
+            // Nach 30 Minuten Klingeln ist auch der stille Ton aus: Ab jetzt wird er wieder gebraucht.
+            keepAwake()
+        }
         arm(at: next)
     }
 
@@ -371,6 +380,13 @@ final class AlarmEngine {
     func tick(now: Date) {
         guard state != .idle else { return }
         checkOutput()
+        if let alarm = currentAlarm, now >= AlarmPlan.silentAfter(alarm: alarm) {
+            // Auch wenn die App über den Wecker hinweg angehalten war: Der Bildschirm gehört jetzt dem Morgen.
+            startRinging()
+            state = .ringing(alarm: alarm)
+            fallSilent()
+            return
+        }
         // Nach Anruf, Siri oder dem Wecker einer anderen App steht der stille Ton: wieder anwerfen, sonst schläft die App ein.
         if silence?.isPlaying != true { keepAwake() }
         if case let .sleeping(alarm, window) = state {
@@ -378,16 +394,20 @@ final class AlarmEngine {
             startRinging()
             ring(volume: AlarmPlan.volume(at: now, alarm: alarm, windowMinutes: window))
             if now >= alarm { state = .ringing(alarm: alarm) }
-        } else if case let .ringing(alarm) = state {
-            guard now < AlarmPlan.silentAfter(alarm: alarm) else {
-                chime?.stop()
-                return
-            }
+        } else {
             ring(volume: 1)
             if UserDefaults.standard.object(forKey: AlarmSettings.vibrateKey) as? Bool ?? true {
                 AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
             }
         }
+    }
+
+    /// Niemand ist da: Nach 30 Minuten enden der Weckton und der stille Ton, sonst liefe der Akku weiter leer. Der Bildschirm zum Aufstehen bleibt.
+    private func fallSilent() {
+        chime?.stop()
+        guard silence?.isPlaying == true else { return }
+        silence?.stop()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     /// Der erste Ton: Eine laufende Hörprobe weicht dem gewählten Weckton.
@@ -519,7 +539,12 @@ final class AlarmEngine {
         content.title = title
         content.body = body
         content.sound = UNNotificationSound(named: UNNotificationSoundName(AlarmSound.chosen.fileName))
-        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        // Fester Zeitpunkt wie Weckton und Ersatzwecker: Ohne Zeitzone klingelte die Mitteilung nach einer Reise zu einer anderen Stunde.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        var parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        parts.calendar = calendar
+        parts.timeZone = calendar.timeZone
         return UNNotificationRequest(identifier: id, content: content,
                                      trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
     }

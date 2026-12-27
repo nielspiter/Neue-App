@@ -5,6 +5,7 @@
 "alarm.discard.title" = "As suas alterações ainda não estão guardadas.";
 "alarm.keep" = "Continuar a editar";
 "alarm.set" = "Definir alarme: %@";
+"bed.ask.nap.sub" = "Basta uma hora aproximada. Parece uma sesta. Também pode não a registar.";
 "bed.ask.sub" = "Basta uma hora aproximada. Ontem não tocou em “Guardar hora de deitar”.";
 "bed.ask.title" = "A que horas se deitou?";
 "common.cancel" = "Cancelar";
@@ -22,6 +23,8 @@
 "core.paywall.unavailable" = "Não foi possível carregar as subscrições. Verifique a ligação à internet.";
 "core.trial.notification" = "O seu teste grátis termina dentro de dois dias. Se não quiser continuar, cancele até amanhã no Tintono em “Eu”, “Tintono Plus”, “Gerir ou cancelar subscrição”.";
 "csv.inbed" = "Minutos na cama";
+"csv.kind" = "Tipo";
+"csv.zone" = "Fuso horário";
 "diary.add" = "Adicionar noite";
 "diary.add.text" = "Adicionar";
 "diary.bed.missing" = "Falta a hora de deitar";
@@ -35,6 +38,7 @@
 "diary.month.all" = "Mês inteiro";
 "diary.month.before" = "Mês anterior";
 "diary.month.less" = "Duas semanas";
+"diary.wake.missing" = "Falta a hora de levantar";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Hoje: %d anotados";
 "evening.note" = "Anotar o dia";
@@ -52,7 +56,10 @@
 "facts.loud" = "alto";
 "facts.not" = "Não toca se";
 "facts.off" = "o iPhone está desligado ou sem bateria";
+"facts.once" = "Toca só uma vez. Defina-o de novo todas as noites.";
 "facts.quiet" = "baixo";
+"facts.restart" = "o iPhone foi reiniciado, por exemplo após uma atualização";
+"facts.restart.sub" = "Abra depois o Tintono uma vez e o despertador continua.";
 "facts.settings" = "Abrir Definições";
 "facts.silent" = "o iPhone está em silêncio ou num modo de concentração";
 "facts.test" = "Testar o alarme de reserva";
@@ -63,6 +70,8 @@
 "facts.test.title" = "Teste do alarme";
 "facts.title" = "Como toca o alarme";
 "facts.unset" = "não o definiu";
+"facts.volume" = "o volume do iPhone está muito baixo ou há auscultadores ligados";
+"facts.volume.sub" = "Nesse caso mal ouvirá o som suave. Se baixar o volume mais tarde, o Tintono não o vê e não o pode avisar.";
 "feeling.0" = "sem registo";
 "feeling.1" = "Mal";
 "feeling.2" = "Mais ou menos";
@@ -87,6 +96,9 @@
 "intro.welcome" = "Acorda-o baixinho e aumenta aos poucos.";
 "intro.welcome.sub" = "Despertador suave e diário de sono";
 "intro.window.sub" = "Arraste o controlo para escolher quanto tempo o som sobe.";
+"kind.nap" = "Sesta";
+"kind.nap.sub" = "Não conta nas médias, comparações nem no registo em PDF.";
+"kind.night" = "Noite";
 "language.system" = "Igual ao iPhone";
 "latency.over60" = "mais de 60";
 "latency.to30" = "15–30";
@@ -97,6 +109,7 @@
 "morning.add" = "Adicionar";
 "morning.asleep" = "Adormecer";
 "morning.choose" = "Toque em baixo em como foi.";
+"morning.decline" = "Não registar";
 "morning.delete" = "Apagar noite";
 "morning.delete.confirm" = "Apagar esta noite do diário?";
 "morning.evening" = "Ontem à noite";
@@ -107,12 +120,18 @@
 "morning.memo" = "Nota";
 "morning.memo.placeholder" = "p. ex. barulho lá fora";
 "morning.optional" = "em minutos, opcional";
+"morning.overlap" = "Já existe um registo para este período.";
+"morning.overlap.open" = "Abrir o registo existente";
 "morning.save" = "Guardar registo";
+"morning.savefailed" = "Não foi possível guardar o registo. O armazenamento do iPhone pode estar cheio. Tente novamente.";
 "morning.times.bed" = "Hora de deitar";
 "morning.times.hint" = "Editar";
 "morning.times.wake" = "Hora de levantar";
+"morning.toolong" = "Há mais de 24 horas entre deitar e levantar. Verifique as horas.";
 "morning.wakeups" = "Despertares";
 "morning.wakeups.open" = "não indicado";
+"nap.delete" = "Apagar sesta";
+"nap.delete.confirm" = "Apagar esta sesta do diário?";
 "night.alarm.at" = "Alarme: %@";
 "night.awake" = "Já acordei";
 "night.backup.notification" = "Se a app parar, chega só uma notificação: %@.";
@@ -173,7 +192,7 @@
 "pdf.filename" = "Registo do sono";
 "pdf.footer" = "O Tintono não faz qualquer diagnóstico.";
 "pdf.nights" = "Noites";
-"pdf.note" = "Todos os dados vêm dos registos da própria pessoa; nada foi medido. “Na cama” vai de “Guardar hora de deitar” até ao levantar. “Sono” é esse tempo menos o estimado para adormecer; o tempo acordado durante a noite não é descontado. “–” significa: não indicado.";
+"pdf.note" = "Todos os dados vêm dos registos da própria pessoa; nada foi medido. “Na cama” vai de “Guardar hora de deitar” até ao levantar. “Sono” é esse tempo menos o estimado para adormecer; o tempo acordado durante a noite não é descontado. “–” significa: não indicado. As sestas não estão incluídas. As horas são as do local onde se dormiu.";
 "pdf.subtitle" = "Criado com o Tintono em %@";
 "pdf.title" = "Registo do sono";
 "plan.bed" = "Deitar por volta das";
@@ -195,7 +214,7 @@
 "plus.includes" = "E ainda todo o histórico e o registo em PDF.";
 "plus.permonth" = "equivale a %@ por mês";
 "plus.price.month" = "%@ por mês";
-"plus.title" = "Veja que noites lhe fazem bem.";
+"plus.title" = "As suas noites comparadas";
 "plus.trial.days" = "%d dias grátis";
 "plus.trial.none" = "sem período grátis";
 "plus.with" = "Dias com exercício";
@@ -306,6 +325,8 @@
 "trend.say.note" = "De %d noites. Também pode ser acaso.";
 "trend.say.typical" = "Em média, deitou-se por volta das %@.";
 "trend.spread.short" = "± %d min";
+"wake.ask.sub" = "O Tintono não sabe a hora e apenas sugere uma. O registo só conta depois de o guardar.";
+"wake.ask.title" = "A que horas se levantou?";
 "wakeups.0" = "nenhum";
 "wakeups.1" = "uma vez";
 "wakeups.n" = "%d vezes";

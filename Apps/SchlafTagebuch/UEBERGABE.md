@@ -4,6 +4,10 @@ Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-th
 Rahmen: Schlaf-Tagebuch, sanfter Wecker, Verlauf; keine Meditations-Inhalte, keine Diagnose (kein Medizinprodukt),
 Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `claude/project-thread-hebc7k`), Commits nur `[skip ci]`.
 
+## Stand 27.12.2026: Funktion nach der Nachprüfung (N1–N4, K1–K11)
+- Mittagsschlaf als eigene Art, offene Aufstehzeit, Zeitzone je Nacht (`Models.swift`), Frage nach beiden Zeiten (`TimeQuestion`), Überschneidungen und
+  Speicherfehler werden gemeldet (`MorningDraft.problem`, `store`). Tests: `Tests/FunktionTests.swift`.
+
 ## Stand 25.12.2026: Meisterentwurf gebaut (gilt vor allem Älteren unten)
 - Sonne auf der Startseite stellt den Wecker (`NightStart`, `AlarmDraft`), Weckzeit-Seite `AlarmPage` mit Rad (`TimeWheel`) und Griff (`LouderEditor`),
   „Ändern“ nach dem Stellen. Schlummern endet nie vor der Weckzeit (`AlarmPlan.snoozeEnd`), der Ersatzwecker zieht mit um (`AlarmBackup`).

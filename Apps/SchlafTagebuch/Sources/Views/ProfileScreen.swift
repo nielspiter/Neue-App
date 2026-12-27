@@ -8,7 +8,7 @@ import PhotoCore
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     /// Wecker von hier aus stellen oder umstellen.
-    let onAlarm: () -> Void
+    let onAlarm: (AlarmDraft?) -> Void
     /// Danach zum Reiter Nacht: Dort steht, dass er gestellt ist.
     let onNight: () -> Void
 
@@ -46,6 +46,8 @@ struct ProfileScreen: View {
 
     /// Nur Nächte mit bekannter Bettzeit gehen in Protokoll und Tabelle.
     private var finished: [Night] { nights.filter(\.isUsable) }
+    /// Alles für die Tabelle, auch Mittagsschlaf und Nächte mit fehlender Zeit.
+    private var entries: [Night] { nights.filter { $0.wakeTime != nil } }
     private var bedtime: Int { SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need) }
 
     var body: some View {
@@ -71,8 +73,8 @@ struct ProfileScreen: View {
             Button(T("common.done")) { restoreMessage = nil }
         }
         .fullScreenCover(isPresented: $showAlarm, onDismiss: showNight) {
-            AlarmPage(running: engine.isSet ? engine.currentAlarm : nil, canTurnOff: engine.isSet) { _ in
-                onAlarm()
+            AlarmPage(running: engine.isSet ? engine.currentAlarm : nil, canTurnOff: engine.isSet) { draft in
+                onAlarm(draft)
                 didSetAlarm = true
             }
         }
@@ -83,6 +85,7 @@ struct ProfileScreen: View {
             if path.isEmpty, let page = UserDefaults.standard.string(forKey: "shotPage").flatMap({ Page(rawValue: $0) }) { path = [page] }
         }
         .onChange(of: finished.count) { _, _ in prepareFiles() }
+        .onChange(of: entries.count) { _, _ in prepareFiles() }
         .task { level = await SafetyLevel.current() }
         .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
     }
@@ -261,7 +264,7 @@ struct ProfileScreen: View {
 
     private var dataPage: some View {
         SubPage(title: T("profile.section.privacy")) {
-            if let tableURL, !finished.isEmpty {
+            if let tableURL, !entries.isEmpty {
                 ShareLink(item: tableURL) { ListRow(T("profile.csv")) }.buttonStyle(.plain)
             }
             row(T("profile.privacy")) { openURL(core.config.legal.privacy) }
@@ -309,7 +312,7 @@ struct ProfileScreen: View {
     }
 
     private func prepareFiles() {
-        let files = ShareFiles.prepare(finished)
+        let files = ShareFiles.prepare(entries)
         protocolURL = files.log
         tableURL = files.table
     }

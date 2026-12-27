@@ -5,6 +5,7 @@
 "alarm.discard.title" = "Your changes aren’t saved yet.";
 "alarm.keep" = "Keep editing";
 "alarm.set" = "Set alarm for %@";
+"bed.ask.nap.sub" = "A rough time is fine. This looks like a nap. You can also leave it out.";
 "bed.ask.sub" = "A rough time is fine. You didn’t tap “Save bedtime” yesterday.";
 "bed.ask.title" = "When did you go to bed?";
 "common.cancel" = "Cancel";
@@ -22,6 +23,8 @@
 "core.paywall.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
 "core.trial.notification" = "Your free trial ends in two days. If you don’t want to continue, cancel by tomorrow in Tintono under “Me”, “Tintono Plus”, “Manage or cancel subscription”.";
 "csv.inbed" = "Minutes in bed";
+"csv.kind" = "Type";
+"csv.zone" = "Time zone";
 "diary.add" = "Add a night";
 "diary.add.text" = "Add night";
 "diary.bed.missing" = "Bedtime missing";
@@ -35,6 +38,7 @@
 "diary.month.all" = "Whole month";
 "diary.month.before" = "Previous month";
 "diary.month.less" = "Two weeks";
+"diary.wake.missing" = "Wake-up time missing";
 "duration.hm" = "%d h %02d";
 "evening.count" = "Evening: %d noted";
 "evening.note" = "Note your evening";
@@ -52,7 +56,10 @@
 "facts.loud" = "loud";
 "facts.not" = "It doesn’t ring if";
 "facts.off" = "your iPhone is off or out of battery";
+"facts.once" = "It rings only once. Set it again every evening.";
 "facts.quiet" = "quiet";
+"facts.restart" = "your iPhone has restarted, for example after an update";
+"facts.restart.sub" = "Open Tintono once afterwards and the alarm carries on.";
 "facts.settings" = "Open Settings";
 "facts.silent" = "your iPhone is silent or in a Focus";
 "facts.test" = "Try the backup alarm";
@@ -63,6 +70,8 @@
 "facts.test.title" = "Backup test";
 "facts.title" = "How the alarm rings";
 "facts.unset" = "you haven’t set it";
+"facts.volume" = "your iPhone volume is very low or headphones are connected";
+"facts.volume.sub" = "Then you will hardly hear the gentle sound. If you turn the volume down later, Tintono doesn’t see it and can’t warn you.";
 "feeling.0" = "not logged";
 "feeling.1" = "Poor";
 "feeling.2" = "Fair";
@@ -87,6 +96,9 @@
 "intro.welcome" = "Wakes you quietly, then slowly gets louder.";
 "intro.welcome.sub" = "Gentle alarm and sleep diary";
 "intro.window.sub" = "Drag the handle to set how long the sound builds up.";
+"kind.nap" = "Nap";
+"kind.nap.sub" = "Not counted in averages, comparisons or the sleep log.";
+"kind.night" = "Night";
 "language.system" = "Same as iPhone";
 "latency.over60" = "over 60";
 "latency.to30" = "15–30";
@@ -97,6 +109,7 @@
 "morning.add" = "Add";
 "morning.asleep" = "Falling asleep";
 "morning.choose" = "Tap below how it was.";
+"morning.decline" = "Don’t add it";
 "morning.delete" = "Delete night";
 "morning.delete.confirm" = "Delete this night from your diary?";
 "morning.evening" = "Last evening";
@@ -107,12 +120,18 @@
 "morning.memo" = "Note";
 "morning.memo.placeholder" = "e.g. noisy outside";
 "morning.optional" = "in minutes, optional";
+"morning.overlap" = "There is already an entry for this time.";
+"morning.overlap.open" = "Open existing entry";
 "morning.save" = "Save entry";
+"morning.savefailed" = "The entry couldn’t be saved. Your iPhone storage may be full. Please try again.";
 "morning.times.bed" = "Went to bed";
 "morning.times.hint" = "Edit";
 "morning.times.wake" = "Got up";
+"morning.toolong" = "There are more than 24 hours between going to bed and getting up. Please check the times.";
 "morning.wakeups" = "Woke up";
 "morning.wakeups.open" = "not entered";
+"nap.delete" = "Delete nap";
+"nap.delete.confirm" = "Delete this nap from your diary?";
 "night.alarm.at" = "Alarm at %@";
 "night.awake" = "I'm awake";
 "night.backup.notification" = "If the app stops, you only get a notification at %@.";
@@ -173,7 +192,7 @@
 "pdf.filename" = "Sleep log";
 "pdf.footer" = "Tintono does not provide a diagnosis.";
 "pdf.nights" = "Nights";
-"pdf.note" = "All data comes from the user’s own entries; nothing was measured. “In bed” is the time from “Save bedtime” to getting up. “Sleep” is that time minus the estimated time to fall asleep; time awake at night is not subtracted. “–” means: not entered.";
+"pdf.note" = "All data comes from the user’s own entries; nothing was measured. “In bed” is the time from “Save bedtime” to getting up. “Sleep” is that time minus the estimated time to fall asleep; time awake at night is not subtracted. “–” means: not entered. Naps are not included. Times are local to where the person slept.";
 "pdf.subtitle" = "Created with Tintono on %@";
 "pdf.title" = "Sleep log";
 "plan.bed" = "Go to bed around";
@@ -195,7 +214,7 @@
 "plus.includes" = "Plus your full history and the sleep log as a PDF.";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
-"plus.title" = "See which evenings are good for you.";
+"plus.title" = "Your evenings compared";
 "plus.trial.days" = "%d days free";
 "plus.trial.none" = "no free period";
 "plus.with" = "Evenings with exercise";
@@ -306,6 +325,8 @@
 "trend.say.note" = "From %d nights. It could also be chance.";
 "trend.say.typical" = "On average you went to bed around %@.";
 "trend.spread.short" = "± %d min";
+"wake.ask.sub" = "Tintono doesn’t know the time and only suggests one. The entry only counts once you save it.";
+"wake.ask.title" = "When did you get up?";
 "wakeups.0" = "not at all";
 "wakeups.1" = "once";
 "wakeups.n" = "%d times";

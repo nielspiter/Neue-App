@@ -279,8 +279,8 @@ final class StellenTests: XCTestCase {
         second.stop()
 
         // Nach der Weckzeit: Der Morgen geht auf.
-        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 7, 10)), .finish(wake: at(1, 7, 10)))
-        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 20, 0)), .finish(wake: at(1, 7, 0)))
+        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 7, 10)), .finish(wake: at(1, 7, 10), isGuess: true))
+        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 20, 0)), .finish(wake: at(1, 7, 0), isGuess: true))
         XCTAssertNil(NightRecovery.decide(set: nil))
     }
 
