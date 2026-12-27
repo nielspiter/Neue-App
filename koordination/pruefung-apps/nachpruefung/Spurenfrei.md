@@ -114,3 +114,19 @@ D32 Produkte: recheckTint (ShieldView.swift:266-270, :447) → Palette.secondary
 D33 Ränder: ShelfView.swift:50 eigener Titel (largeTitle bold, padding AppLayout.edge) wie AllergyCardView.swift:29. Abnahme: Titelkante gleich ±1 px.
 D34 Karte: card.custom.hint (AllergyCardView.swift:47-50) nur bei unübersetzten eigenen Einträgen, eine Zeile; MedicalDisclaimer (:53) in die Vollbild-Karte; unten 24 pt über der Leiste. Abnahme: höchstens eine graue Zeile, nichts unter der Leiste.
 Kern (D35): gesperrter Weiter-Knopf 2,18:1; Zustimmung Kästchen/Kreise; CoreSettingsView sparkles, Textkante, Reihenfolge; Paywall größte Schrift; Rand 24/16/20.
+
+# Spurenfrei Nachprüfung Lauf 5 · Funktion (frischer Prüfer, Stand 819c26997 „Beleg“, CI 52061994022: 95 Tests grün)
+Bestanden: P1, P2, P5–P8, F1–F7, G1–G10, N2–N12, K2, K4–K7, D6–D16, D18–D22, D24, D26–D29. Braucht Inhaber: P3. Kern: D17, D23. Teilweise: P4 (Proxy nicht veröffentlicht), N1, K1, K3, D25.
+Beleg-Entwurf hat alle Funktionen behalten außer dem Warnsatz (M3).
+M1 FALSCHE ENTWARNUNG eigener Eintrag „Rind“: Detector.swift:778 "rind": ["rinde"] verschluckt „Rinderbrühe“, „Rinderhackfleisch“, „Rinderfett“ → durch ["zimtrinde","baumrinde","kaserinde","brotrinde","eichenrinde","weidenrinde"] ersetzen; auch „Rindfleisch“ soll „Rinderhackfleisch“ treffen. Abnahme customStatus("Rind","Rinderbrühe") == .contains (auch Rinderhackfleisch, Rinderfett), ("Rind","Zimtrinde") == nil.
+M2 FALSCHE ENTWARNUNG doppelte Verneinung (Detector.swift:616-631): „Cannot guarantee nut free“, „May not be nut free“, „Cannot guarantee peanut free“, „Nicht glutenfrei“, „not milk free“ → keine Verneinung, wenn im Abschnitt vorher not/cannot/can't/no guarantee/may not/nicht/kein/ohne Garantie steht (oder im Spuren-Satz nie verneinen). Abnahme: find(.nuts,"Cannot guarantee nut free")?.sure == true usw.; „nut free“ allein nil.
+M3 Warnsatz bei „Kein Treffer“ fehlt im Beleg (CheckReport.swift:82-83 showsSummary: !showsLabel; Parts.swift:215-220; report.ask.source bei nothingFound unterdrückt :464) → „Das ist keine Garantie. Bei schwerer Allergie das Etikett immer selbst lesen.“ (verdict.none.sub) wieder sichtbar im Beleg, report.ask.source auch bei nothingFound.
+M4 Spur im Text überstimmt KI-„enthält“ (Models.swift:330-339): KI contains + Text nur Spur → nicht „Spuren möglich“, sondern „unklar“ (oder enthält-möglich). Test.
+M5 Verpasst: Bier, Pils (Gluten; Detector.swift:57 nur beer), Keks, Oblaten, Waffel, whitebait, sprats.
+M6 Fehlalarme: „Emulgator: Lecithine (Sonnenblume)“, „E 322 (Raps)“ → Soja (Herkunft im eigenen Klammer-Abschnitt; Detector.swift:144-147); „Lupineneiweiß“ → Eier (:100); „Butterscotch“, „milk thistle“ → Milch.
+M7 Berichtigen Spuren-Feld: nur aus tracesStatement gefüllt (CorrectionView.swift:71); bei leerem Statement aus tracesOriginal füllen; Tippen löscht Original nicht (Models.swift:197-199).
+M8 Schwere Allergie + Spuren + unvollständige Liste: Hinweis „Liste unvollständig“ zusätzlich zeigen (CheckReport.swift:72-74).
+M9 „Stelle im Foto“ im Verlauf auf 640-px-Vorschau (CheckResultView.swift:150, ShelfView.swift:309): Foto in höherer Auflösung speichern (z. B. 1600 px lange Kante, nur lokal) oder Hinweis.
+K3-Rest: Export (ShelfView.swift:97), Fehlermeldungstext (CheckReport.swift:477), VerdictDot (Parts.swift:466) → VerdictStyle.headline(verdict, personName:).
+D25-Rest: Begründung weglassen, wenn Quelle = Allergen-Titel/Suchwort selbst („Sesam (12 %)“ → keine Zeile; „Haselnussmark“ behält sie; CheckReport.detail(for:) :276-280).
+Tests fehlen für M1–M4.
