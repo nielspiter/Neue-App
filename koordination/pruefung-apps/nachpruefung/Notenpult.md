@@ -752,3 +752,18 @@ CI 52113396583 selbst gelesen: grün, **200 Tests, 0 Fehler**, Proxy 97 von 97, 
 **Auf keinem Foto zu sehen:** das Foto während des Rechnens und das Ladezeichen (N2). Der Fotolauf rechnet das Blatt vorher fertig (V`PracticeView.swift:922-926`, `:948`).
 
 **Nur am iPhone:** N2 mit echtem schiefem Foto, Dauer bis zum fertigen Blatt, ob der Abschnittswechsel stockt (das gedämpfte Foto wird dort auf dem Weg der Anzeige gerechnet, `PlainSheet.swift:22-27`), Rollen mit den Fingern im Augenblick des Wechsels, Ton, Bluetooth, VoiceOver.
+
+## Lauf 8, 27.12., Design (drei blinde Prüfer, mittlerer Wert)
+
+Leicht 9 (9/8/9), menschlich 9, eigenständig 9, **Klarheit 8, Handwerk 8** (je alle drei). Ziel (überall 9) nicht erreicht. Einzelberichte mit Maßen: `ergebnis/Notenpult-8-design.md`.
+
+**Auftrag Lauf 9: gebaut wird, was mindestens zwei Prüfer unabhängig nennen, dazu K1–K4:**
+- E1 (A-D1, B-D1, C-D1), Bild 15: Üben entrümpeln. Zeile „Ohne Metronom“ wird Schalter in der Tempozeile, „Aufnehmen“ runder 56-pt-Knopf, „Start“ breit (A und C), mehr Luft um die Noten. Alle Funktionen bleiben erreichbar.
+- E2 (A-D2, B-D2), Bilder 15, 17, 25b: Notenzeilen links bündig bei 16 pt, gleicher Linienabstand, nichts verzerren; kurze Schlusszeilen bleiben kurz.
+- E3 (A-D3, B-D4), Bild 50: fester Hauptknopf „Takte 9–16 üben“ unten, „Zum Üben antippen“ entfällt.
+- E4 (A-D4, B-D5, C-D3), Bilder p36b, p22c, 31d: nie eine halbe Notenzeile, Hinweis und „Takte markieren“ in einer Reihe, 16 pt Luft bis zum Tempo.
+- E5 (A-D5, B-D6, C-D2), Bild 64: deckendes Blatt von unten, kurzer Text, „Alles löschen“ und sichtbares „Abbrechen“. Was bleibt (Abo, Erinnerung, Gratis-Stand, Kennung), muss weiter dastehen.
+- E6 (A-D3, B-D6, C-D4), Bild 49: „Noten fotografieren“ innerhalb des Stücks ohne Foto statt lose darunter.
+- E7 (A-D6, C-D6), Bild 02: „Weiter“ als großer Knopf unten wie auf 01 und 03.
+
+**Nicht gebaut (je nur ein Prüfer):** Rückmeldung nach dem Urteil unter die Treppe (B-D3), Werkzeugleiste auf drei Punkte kürzen (B-D1), Bezahlseite kürzen (C-D5). Aus den Noten nur ansehen: p21 (Wert zu „Auftritt“ vom Knopf verdeckt), 23b (leere Fläche).
