@@ -1039,3 +1039,65 @@ Programmstand `688833bc2` gegen `55469c333` (Lauf 13). Pfade ab `Apps/Boerse/Sou
 - Texte: 8 Sprachen je 432, `check_strings.py` „Übersetzungen OK“.
 - Fotos (`e1b6e10e9`): `4c-pruefen-dollar-offen` zeigt Rechnung und Kurs vollständig; auf dem 320er iPhone steht „10.914,00 €“ nach dem Speichern neben „Vanguard FTSE“.
 - Nur am iPhone: Kamera, echte Fotos, Bewegungen, VoiceOver, Kauf, die Warnung über „Speichern“ im Bild.
+
+# Boerse (Belego) – Lauf 15, 27.12., Funktion
+Programmstand `ba90dc176` gegen `688833bc2` (Lauf 14). Pfade ab `Apps/Boerse/Sources/`, V = `Views/`. Leser, Zahleneingabe und Prüfseite (`Entwurf`) unverändert unter Linux übersetzt und an 2.882 öffentlichen Musterbelegen ausgeführt, jeweils mit Euro und Franken; am iPhone nichts bedient. Österreich rechnet im Leser wie Deutschland.
+
+**Urteil: NICHT BESTANDEN, nur wegen M1** (0 schwer, 1 mittel, 3 klein). K1 ist für die gemeldeten Belege behoben, K2 bis auf zwei Belege. Der Lauf (CI 52169879073) ist inzwischen grün; die Fotos daraus sind nicht angesehen.
+
+## Offene Punkte
+**M1, mittel, neu (Folge der K1-Behebung): Eine falsche Stückzahl steht ohne Frage da.**
+- Ablauf: Land Schweiz, flatex-Kauf in Euro mit „Ausgeführt : 29 St.  Kurswert : 751,68 EUR“. Die App zeigt als Stück 751,68, also den Euro-Kurswert. Gefragt wird nur nach Kurs, Betrag, Gebühren und Steuern. Trägt man den Betrag 699,06 CHF ein, schlägt der Hauptknopf als Kurs 0,93 vor (699,06 ÷ 751,68). Die Rechnung geht auf, keine Warnung, „Speichern“ ist frei: 751,68 statt 29 Stück im Depot. In Lauf 14 blieb das Feld leer und wurde gefragt.
+- Wer zuerst den Kurs von Hand einträgt, wird danach nach der Stückzahl gefragt. Der Hauptknopf führt aber nicht dorthin.
+- Häufigkeit: 20 der 2.882 Belege, nur mit Land Schweiz: 18 Käufe und Verkäufe von flatex/DEGIRO/FinTech Group (z. B. `FinTechKauf09`, `FlatExDegiroKauf04`, `FlatExVerkauf01`) sowie `baaderbank/Kauf31` (91086) und `Kauf37` (5521), beide Zahlen aus der ISIN. Bei Euro kein Fall.
+- Ursache: V`ErfassenView.swift:831` lässt die Stückzahl gelten, sobald Kurs oder Betrag fehlt; `:895` fragt sie bei Kauf und Verkauf nur, wenn ein Kurs da ist. Beide fehlen jetzt, weil es keinen passenden Umrechnungskurs gibt.
+- **Lösung:** Fehlt der Kurs nur mangels Umrechnung, die Stückzahl zurückhalten und fragen, außer Stück × Kurs geht in der gedruckten Währung auf.
+- **Test:** „Ausgeführt : 20 St.  Kurswert : 500,00 EUR“, „Kurs : 25,000000 EUR“, `heim: "CHF"`: Stück leer, `offenePruefung` enthält `.stueck`; nach Betrag 465,00 kein Kursvorschlag, nicht speicherbar. Gegenprobe: 10 Stück × 100,00 USD = 1.000,00 USD bleibt ohne Frage.
+
+**M2, klein, neu: Ein richtiger Kurs wird verworfen, wenn eine dritte Währung auf dem Beleg steht.** „Devisenkurs EURUSD 1,0850“ oder „Devisenkurs 1,0850“ und irgendwo „CHF“ (Kostenhinweis, Fondsname): Alle Beträge leer, dazu der falsche Satz „Beleg in USD ohne Umrechnungskurs“. Vorher 92,16 richtig. Mit „EUR/USD“ kein Problem. Nur an eigenen Belegen gezeigt, in den Mustern kein Fall; nichts wird falsch gespeichert. `Devisenkurs.swift`, letzte Bedingung in `devisenkurs`. **Lösung:** Nennt die Zeile das passende Paar, gilt der Kurs auch zusammengeschrieben. Ohne Paar den Satz ändern in „Umrechnungskurs unsicher“. **Test:** beide Zeilen mit „Hinweis Kosten in CHF“: die erste ergibt 92,16, die zweite nicht den Satz „ohne Umrechnungskurs“.
+
+**K1-Rest, klein, alt: Zwei Kurse in einer Zeile.** „Devisenkurse EUR/CHF 0,9400 EUR/USD 1,0850“, Land Deutschland, Endbetrag in USD: Die App nimmt 0,94 und schlägt 106,38 € statt 92,17 € vor. Nach dem Betrag wird gefragt, mit „100,00 USD ÷ 0,94“. Steht der Endbetrag in Euro da, bleibt alles leer und wird gefragt. Umgekehrte Reihenfolge und zwei Zeilen sind richtig. Kein Muster enthält so eine Zeile. Ursache: `amPaar` nimmt bei gleich vielen Nachkommastellen die Zahl vor dem Paar. **Lösung:** Gehört die Zahl davor schon zu einem anderen Paar, die dahinter nehmen. **Test:** diese Zeile ergibt den Kurs 1,085.
+
+**K2-Rest, klein, alt: `comdirect/KaufMitSteuerbehandlung07` und `08` warnen weiter nicht.** Wer 28.870,99 (USD) oder 42.720,00 (GBP) als Euro einträgt, bekommt keine Warnung. Beide waren in K2 genannt. Der Betrag steht in der Zeile „Summe“ und wird nicht als fremder Betrag erkannt. Klein, weil das Feld leer ist und der Hinweis die Fremdwährung nennt. **Lösung:** Beträge der Zeile „Summe St.“ zu den fremden Beträgen nehmen. **Test:** 42720 eingetragen: Warnung.
+
+## Je Punkt
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K1 falsches Währungspaar | gemeldete Fälle behoben, aber neuer Mangel M1 | `Devisenkurs.swift:31-73`, `DokumentLeser.swift:478-480`, `:519-521`; `testRateOfAnotherPairIsNeverUsed`, `testRateOfTheRightPairStillCounts`, `testUnmarkedNumberIsNotTakenAsHomeCurrency` |
+| K2 Cent-genaue Warnung | bestanden bis auf den Rest oben | V`ErfassenView.swift:978-1006`; `testWarningAllowsForRounding`. 231,71 warnt, 241,97 nicht |
+| E1 eine Frage zur Zeit | am Quelltext bestanden | V`PruefBlatt.swift:55-59`, `:210-305`, `:801-822`, V`ErfassenView.swift:1057-1070`, `:1353-1383`; `testEveryOpenFieldIsCountedUntilAnswered`, `testConfirmationNamesItsValue`, `testWarningStaysWhenNothingIsOpen` |
+| E2 Band, E3 Zahl beim Rollen, E5 Begrüßung | am Quelltext bestanden | keine verlorene Funktion; `testTitleTakesOverOnlyWhenTheBigNumberIsGone` |
+| E4 Lesemoment | am Quelltext bestanden | V`ErfassenView.swift:1386-1405`; `testOnlyRecognisedValuesAppearWhileReading` |
+| J1 bis J4 aus Lauf 13 | gelten weiter | Durchlauf unten; die alten Tests dazu bestehen |
+
+**K1 im Einzelnen**
+- Alt gegen neu: Euro 90 Belege anders, Franken 613. Ohne jede Frage speicherbar: Euro 592 wie vorher, Franken 14 wie vorher.
+- Euro: kein richtig gelesener Geldbetrag schlechter. 23 Belege, die Euro nie nennen, zeigen jetzt keine Euro mehr. `ZKB Dividende04` gab 99,14 USD vorher ohne Frage zum Betrag als Euro aus. `FlatExDegiroDividende09` ist jetzt genauer: 231,71 ÷ 0,9576 = 241,97.
+- Franken: 176 Belege, die Franken nie nennen, zeigten falsche Franken, jetzt sind die Felder leer. Weitere 22 nennen Franken und sind jetzt leer; Stichproben (Baader `Dividende19`, Quirin `Kauf04`) waren Euro oder Dollar, also richtig.
+- Eigene Belege: beide Richtungen, Kehrwert, „1 EUR = 1,0850 USD“, Pence, Dollarkonto und Kurs ohne Paar richtig; verkehrt beschriftet oder ohne Kurs: leer und gefragt.
+
+**K2 im Einzelnen:** Gelesener richtiger Wert neu getippt: 0 falsche Warnungen in 13 Kombinationen aus Sprache und Region. Rund 2.170 gedruckte Heimatbeträge getippt: eine unnötige Warnung (`dkb/Dividende10`, 2,48 steht nur im Steuerteil, richtig ist 2,09).
+
+**E1 im Einzelnen**
+- Jede offene Angabe bleibt als Zeile sichtbar und lässt sich durch Tippen vorziehen; an allen Belegen geprüft, keine unerreichbar. „Speichern“ erscheint erst, wenn nichts mehr offen ist.
+- 21.016-mal eine offene Angabe beantwortet und wieder geleert: immer wieder offen, nie speicherbar.
+- 23 Kombinationen aus Sprache und Region: rund 20.500 fertige Buchungen, 0 Abweichungen. „… stimmt“ übernahm 5.543-mal genau den gelesenen Wert. 8.096 Rechnungen enden mit der Summe des Belegs.
+- Warnung vor fremder Währung: direkt über „Speichern“, solange noch etwas fehlt unter der Rechnung (`:686`).
+- Mehrere Belege: jeder beginnt mit frischem Zustand. Größte Schrift: Antwort in der Zeile, „Speichern“ am Seitenende.
+- VoiceOver: Die nächste Frage wird angesagt, der Zähler nennt alle offenen Namen. Anregung, kein Mangel: Beim Hauptknopf steht der Feldname nur im Hinweis, und Hinweise lassen sich abschalten; besser in den Namen der Taste nehmen.
+
+**E4 im Einzelnen:** Es erscheinen höchstens drei gelesene, nicht offene Werte, keine Geldwerte bei Fremdwährung, kein erfundener Fortschritt. „Bewegung reduzieren“ zeigt alles sofort, mit VoiceOver geht es direkt zur Prüfung. Abbrechen speichert nichts. Das Lesen läuft dann im Hintergrund zu Ende und kann einen Gratis-Beleg verbrauchen; das war schon vorher so.
+
+**Entfallene Doppeltaste: richtig entfernt.** „Stimmt so“ ist jetzt der Hauptknopf mit Wert („… stimmt“), „Ändern“ bleibt als eigener Textweg, 44 Punkte hoch (V`PruefBlatt.swift:323-330`). Keine verlorene Funktion.
+
+## Tests und Texte
+- 240 Tests im Quelltext, vorher 230: 10 neu, 1 ersetzt (`testBigNumberIsNeverCut`, weil E3 das Verhalten ändert), 1 umbenannt. `testStripBandCoversNoNumber` lässt jetzt 4 statt 16 Punkte Rand zu, Folge von E2. Bei Beträgen ist nichts abgeschwächt.
+- Unter Linux ausgeführt: die 145 Tests, die ohne Oberfläche und Datenbank laufen, 0 Fehler.
+- CI 52169879073 selbst gelesen: grün, **240 Tests, 0 Fehler**. `Apps/Boerse` (`07ec74f06`) und `Packages` (`c7631cc2e`) auf `eaff5bbfd` gleich dem Programmstand. Kern-Tests übersprungen, Kern unverändert.
+- 8 Sprachen: `check_strings.py` „Übersetzungen OK“; die neuen Texte stehen überall, `confirm.ok` ist überall entfernt. Kern und `PrivacyInfo` unverändert.
+
+## Wartet auf Fotos (von Lauf 52169879073 angestoßen)
+- `4c-pruefen-dollar-warnung`, `12-320-pruefen-dollar-warnung`, `10-pruefen-dollar-warnung-groesste-schrift`: Warnung ganz lesbar über der Taste.
+- `4b-/4c-pruefen-*`: eine Frage vorn, übrige Zeilen sichtbar. `10-/11-erfassen-liest`: Lesemoment.
+- `3-depot-nach-speichern`, `5-ausschuettungen-gerollt`, `1-begruessung`: Band, kleine Summe beim Rollen, Titel.
+- Nur am iPhone: Kamera, Zuschnitt dunkler Ränder an echten Fotos, Bewegungen, VoiceOver, Kauf.
