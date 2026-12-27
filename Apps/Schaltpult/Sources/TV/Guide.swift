@@ -50,15 +50,24 @@ enum Guide {
 
         /// Systeme, die Zapuno steuert.
         private static let fitting = ["tizen", "webos", "roku_os", "google_tv", "android_tv"]
-        /// Systeme, die es sicher nicht steuert. Philips mit Saphi verlangt eine Kopplung, die Zapuno noch nicht kann.
-        private static let foreign = ["netcast", "saphi", "vidaa", "fire_tv", "none"]
+        /// Systeme, die es sicher nicht steuert.
+        private static let foreign = ["netcast", "fire_tv", "none"]
+        /// Diese Systeme schließt der Dienst nur aus der Marke („Philips ohne Android“, „Hisense“). Ein Teil dieser Geräte lässt sich steuern.
+        private static let guessed = ["saphi", "vidaa"]
 
-        /// Passt er zu Zapuno? Beides wird nur gesagt, wenn System und Steuerung im WLAN feststehen; sonst heißt es „Noch nicht sicher“.
+        /// Philips mit Saphi ab 2016 verlangt eine Kopplung, die Zapuno noch nicht kann; ältere steuert es. Ein geratenes Jahr belegt nichts.
+        private var isNewSaphi: Bool { platform == "saphi" && year >= 2016 && ["model_code", "printed_date"].contains(year_basis) }
+
+        /// Passt er zu Zapuno? „Passt“ und „Passt nicht“ stehen nur da, wenn es belegt ist; sonst heißt es „Noch nicht sicher“.
         var verdict: Verdict {
             guard isRead else { return .unread }
             guard confidence >= 0.6 else { return .unsure }
-            if Self.foreign.contains(platform) || wifi_control == "unlikely" { return .no }
-            let isProven = Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
+            if Self.foreign.contains(platform) || isNewSaphi { return .no }
+            if Self.guessed.contains(platform) { return .unsure }
+            if wifi_control == "unlikely" { return .no }
+            // Auf der alten Fernbedienung oder ohne Modell steht nicht, welcher Fernseher es ist.
+            let isKnown = ["tv_label", "tv_screen"].contains(found) && !model.trimmingCharacters(in: .whitespaces).isEmpty
+            let isProven = isKnown && Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
             return isProven ? .yes : .unsure
         }
 
@@ -66,6 +75,11 @@ enum Guide {
         var searchBrand: TVBrand? {
             guard verdict == .yes || verdict == .unsure, !Self.foreign.contains(platform), let b = tvBrand, b.supported else { return nil }
             return b
+        }
+
+        /// Die Marke ist sicher gelesen, Zapuno hat für sie aber keinen eigenen Weg: Ob er passt, zeigt die Suche nach allem im WLAN.
+        var searchesAll: Bool {
+            verdict == .unsure && searchBrand == nil && confidence >= 0.6 && (!brandName.isEmpty || platform == "vidaa")
         }
 
         /// „Nicht erkannt“: warum, und was beim nächsten Foto hilft.

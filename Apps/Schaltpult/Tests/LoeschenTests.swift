@@ -255,19 +255,49 @@ final class SchildAblaufTests: XCTestCase {
         XCTAssertEqual(nurModell.verdict, .unsure, "ohne Marke weiß Zapuno nicht, ob er passt")
         XCTAssertNil(nurModell.searchBrand)
         XCTAssertEqual(nurModell.brandName, "", "nie „Other“ als Marke")
-        XCTAssertEqual(nurMarke.verdict, .yes)
+        // Z2: „Passt“ nur mit Modell vom Schild oder aus dem Menü. Die alte Fernbedienung sagt nicht, welcher Fernseher es ist.
+        for r in [nurMarke, mit { $0.model = " " }, mit { $0.found = "remote" }, mit { $0.found = "remote"; $0.model = "" }] {
+            XCTAssertEqual(r.verdict, .unsure)
+            XCTAssertEqual(r.searchBrand, .lg)
+        }
+        XCTAssertEqual(mit { $0.found = "tv_screen" }.verdict, .yes)
         // E3: „Passt“ nur, wenn System und Steuerung im WLAN feststehen; „Passt nicht“ nur, wenn das sicher ist.
         for r in [mit { $0.wifi_control = "maybe" }, mit { $0.wifi_control = "unknown" }, mit { $0.platform = "unknown" }, mit { $0.confidence = 0.59 }] {
             XCTAssertEqual(r.verdict, .unsure)
             XCTAssertEqual(r.searchBrand, .lg, "suchen lohnt sich trotzdem")
         }
-        for system in ["netcast", "saphi", "vidaa", "fire_tv", "none"] {
+        for system in ["netcast", "fire_tv", "none"] {
             XCTAssertEqual(mit { $0.platform = system }.verdict, .no, system)
             let offen = mit { $0.platform = system; $0.confidence = 0.5 }
             XCTAssertEqual(offen.verdict, .unsure, system)
             XCTAssertNil(offen.searchBrand, system)
         }
         XCTAssertEqual(mit { $0.wifi_control = "unlikely" }.verdict, .no)
+        // Z1: „saphi“ und „vidaa“ schließt der Dienst nur aus der Marke. Ältere Philips steuert Zapuno, manche Hisense haben Google TV.
+        func philips(_ jahr: Int, _ woher: String) -> Guide.LabelResult {
+            mit { $0.brand = "philips"; $0.model = "42PFL6008S"; $0.platform = "saphi"; $0.confidence = 0.9; $0.year = jahr; $0.year_basis = woher }
+        }
+        for r in [philips(2013, "model_code"), philips(2015, "printed_date"), philips(0, "unknown"), philips(2019, "guess")] {
+            XCTAssertEqual(r.verdict, .unsure, "\(r.year)")
+            XCTAssertEqual(r.searchBrand, .philips)
+            XCTAssertEqual(LabelResultView.unsureKey(r), "label.fit.unsure.sub")
+        }
+        for jahr in [2016, 2019] {
+            XCTAssertEqual(philips(jahr, "model_code").verdict, .no)
+            XCTAssertNil(philips(jahr, "model_code").searchBrand)
+        }
+        // Z6: Marke sicher gelesen, aber kein eigener Weg dorthin: suchen, ohne feste Marke. Der Satz widerspricht nicht dem Namen darüber.
+        for (marke, system) in [("hisense", "vidaa"), ("other", "vidaa"), ("panasonic", "unknown"), ("tcl", "unknown")] {
+            let r = mit { $0.brand = marke; $0.platform = system; $0.confidence = 0.9 }
+            XCTAssertEqual(r.verdict, .unsure, marke)
+            XCTAssertNil(r.searchBrand, marke)
+            XCTAssertTrue(r.searchesAll, marke)
+            XCTAssertEqual(LabelResultView.unsureKey(r), "label.fit.unsure.sub", marke)
+        }
+        for r in [nurModell, mit { $0.brand = "panasonic"; $0.platform = "unknown"; $0.confidence = 0.5 }] {
+            XCTAssertFalse(r.searchesAll)
+            XCTAssertEqual(LabelResultView.unsureKey(r), "label.fit.unsure.pick")
+        }
         for (seite, urteil) in [("fits", .yes), ("unsure", .unsure), ("nofit", .no), ("unread", .unread)] as [(String, Guide.Verdict)] {
             XCTAssertEqual(ShotLabelPage.result(seite).verdict, urteil, seite)
         }

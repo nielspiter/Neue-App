@@ -70,6 +70,40 @@ private func warte(_ bedingung: @escaping () async -> Bool, file: StaticString =
     XCTFail("Bedingung nicht erfüllt", file: file, line: line)
 }
 
+/// Was über die nachgebauten Leitungen ging.
+private actor Leitungsbuch {
+    private(set) var aufbauten = 0
+    private(set) var gesendet: [String] = []
+    func baut() { aufbauten += 1 }
+    func sendet(_ text: String) { gesendet.append(text) }
+}
+
+/// Leitung zum LG, deren Aufbau 1 s dauert und sich wie die echte nicht abbrechen lässt.
+private actor ZaeheLeitung: TVLine {
+    private let buch: Leitungsbuch
+    private var steht = false
+    private var antworten: [TVMessage] = []
+    init(_ buch: Leitungsbuch) { self.buch = buch }
+    var isOpen: Bool { steht }
+    func start() async throws {
+        await buch.baut()
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in DispatchQueue.global().asyncAfter(deadline: .now() + 1) { c.resume() } }
+        steht = true
+    }
+    func alive() async -> Bool { steht }
+    func send(_ text: String) async throws {
+        await buch.sendet(text)
+        let o = TVMessage(text: text).object, id = o["id"] as? String ?? ""
+        let art = o["type"] as? String == "register" ? "registered" : "response"
+        antworten.append(TVMessage(text: #"{"type":"\#(art)","id":"\#(id)","payload":{"returnValue":true,"channelName":"ZDF"}}"#))
+    }
+    func wait(seconds: Double, _ match: @escaping @Sendable (TVMessage) -> Bool) async throws -> TVMessage {
+        guard !Task.isCancelled, let i = antworten.firstIndex(where: match) else { throw TVError.timeout }
+        return antworten.remove(at: i)
+    }
+    nonisolated func close() {}
+}
+
 /// V1: Woran Zapuno erkennt, dass iOS es nicht ins lokale Netzwerk lässt, und wann es das nur vermutet.
 @MainActor
 final class ErlaubnisTests: XCTestCase {
@@ -517,14 +551,28 @@ final class SenderwechselTests: XCTestCase {
             try await warte { await s.playback == .playing }
             XCTAssertEqual(g.keys, [erste, .play], "\(brand)")
             XCTAssertEqual(s.pauseKey, erste, "\(brand)")
-            // Zurück zum Fernsehbild: wieder Ziffern bzw. „Info“.
-            s.press(.source)
-            try await warte { await s.pauseKey == nil }
-            XCTAssertNil(s.playback, "\(brand)")
+            // Zurück zum Fernsehbild oder auf die Startseite: wieder Ziffern bzw. „Info“.
+            for ende in [TVKey.source, .home] {
+                _ = await s.launch(TVApp(id: "1", name: "Mediathek"))
+                XCTAssertNotNil(s.pauseKey, "\(brand)")
+                s.press(ende)
+                try await warte { await s.pauseKey == nil }
+                XCTAssertNil(s.playback, "\(brand) \(ende)")
+            }
             s.pause()
         }
+        // Z3: Mit einzelnen Ziffern gibt man in der App die PIN eines Profils ein: „Pause“ bleibt. Ein Lieblingssender beendet sie.
+        let (s, g) = await pult(.samsung, [nil])
+        _ = await s.launch(TVApp(id: "1", name: "Mediathek"))
+        s.press(.digit1)
+        s.press(.digit2)
+        try await warte { await g.keys.count == 2 }
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(s.pauseKey, .pause)
+        s.tune("7", name: "KiKA")
+        try await warte { await s.pauseKey == nil }
+        try await warte { await g.keys.count == 4 }
         // Umschalten oder ein anderer Fernseher beendet sie auch.
-        let (s, _) = await pult(.samsung, [nil])
         _ = await s.launch(TVApp(id: "1", name: "Mediathek"))
         s.press(.channelUp)
         try await warte { await s.pauseKey == nil }
@@ -661,6 +709,83 @@ final class SenderwechselTests: XCTestCase {
         try await warte { await s.echo == .station(from: "3sat", to: "KiKA", up: true) }
         XCTAssertEqual(s.said, "KiKA")
         XCTAssertEqual(g.keys, [.channelUp, .channelUp, .channelUp], "gefragt, nichts zusätzlich gesendet")
+    }
+
+    /// Z7: Die Leitung zum LG ist zu, und ihr Aufbau dauert 1 s. Die Frage nach dem Sender baut keine eigene auf: genau ein Aufbau je Druck.
+    func testFrageBautKeineLeitungAuf() async throws {
+        let d = TVDevice(name: "Küche", brand: .lg, host: "192.0.2.1"), merkt = eigene(), buch = Leitungsbuch()
+        StationRight.given.save(d, merkt)
+        let c = LGClient(device: d, secret: { _ in "alt" }, line: { _ in ZaeheLeitung(buch) }, defaults: merkt)
+        let zu = await c.isReady()
+        XCTAssertFalse(zu)
+        let s = TVStore(defaults: eigene()) { _ in c }
+        s.search = { _ in [] }
+        s.isOpen = { _ in true }
+        s.add(d)
+        s.press(.channelUp)
+        try await warte { await buch.gesendet.contains { $0.contains("channelUp") } }
+        let aufbauten = await buch.aufbauten
+        XCTAssertEqual(aufbauten, 1)
+        // Steht sie, fragt Zapuno beim nächsten Druck vorher.
+        let offen = await c.isReady()
+        XCTAssertTrue(offen)
+        s.pause()
+        c.disconnect()
+    }
+
+    /// Z4: Die Regel für sich, mit festen Zeiten: Ein Fernseher, der jeden Wechsel erst `verzug` Sekunden später nennt.
+    private func zappen(_ drucke: [Double], verzug: Double, antwort: Double = 0.05) -> (paare: Int, falsch: [String]) {
+        var regel = StationTrail(), paare = 0, falsch: [String] = [], gesendet: [Double] = [], zuletzt = -100.0
+        let null = Date(timeIntervalSince1970: 1_000_000)
+        func name(_ t: Double) -> String { "S\(gesendet.filter { $0 + verzug <= t }.count)" }
+        func frage(_ t: Double) -> StationTrail.Answer { .init(name: name(t + antwort / 2), asked: null + t, came: null + t + antwort) }
+        regel.opened("S0", at: null)
+        for (i, t) in drucke.enumerated() {
+            let schnell = t - zuletzt < 2.5, bis = i + 1 < drucke.count ? drucke[i + 1] : .infinity
+            zuletzt = t
+            let vorher = schnell ? nil : frage(t), los = schnell ? t : t + antwort
+            gesendet.append(los)
+            regel.pressed(at: null + los, isQuick: schnell, answer: vorher, rest: 6, life: 30)
+            let soll = "S\(gesendet.count)", davor = "S\(gesendet.count - 1)"
+            var uhr = los
+            for n in 0..<5 {
+                uhr += n < 4 ? 0.45 : 6
+                guard uhr + antwort < bis else { break }
+                let a = frage(uhr)
+                uhr += antwort
+                if n == 4 { regel.rested(a) } else if let p = regel.heard(a, isLast: n == 3) {
+                    paare += 1
+                    if p.from != davor || p.to != soll { falsch.append("\(drucke) \(verzug): \(p.from) → \(p.to), es läuft \(soll)") }
+                }
+                if let m = regel.named, m.name != soll { falsch.append("\(drucke) \(verzug): gemerkt \(m.name), es läuft \(soll)") }
+            }
+        }
+        return (paare, falsch)
+    }
+
+    func testLangsamerFernseherHinktNieEinenSenderNach() {
+        // 3 s Verzug, alle 3 s gedrückt: Lauf 15 zeigte ab dem dritten Druck den falschen Sender.
+        for (abstand, verzug) in [(3.0, 3.0), (2.6, 2.7), (3.0, 2.9), (2.55, 4.0), (4.0, 4.5)] {
+            let folge = zappen((0..<6).map { 1 + Double($0) * abstand }, verzug: verzug)
+            XCTAssertEqual(folge.falsch, [])
+        }
+        // Ein flotter Fernseher nennt bei jedem Druck beide Namen.
+        for verzug in [0.1, 0.5, 1.0] {
+            let folge = zappen([1, 6, 11, 16], verzug: verzug)
+            XCTAssertEqual(folge.falsch, [])
+            XCTAssertEqual(folge.paare, 4, "\(verzug)")
+        }
+        // Zufällige Folgen, immer dieselben: Nie steht ein falsches Paar da, nie wird ein falscher Sender gemerkt.
+        var zufall: UInt64 = 20_261_227, paare = 0
+        func wahl(_ n: Int) -> Int { zufall = zufall &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((zufall >> 33) % UInt64(n)) }
+        for _ in 0..<3000 {
+            var t = 1.0
+            let drucke: [Double] = (0..<8).map { _ in t += [0.4, 0.6, 1, 1.5, 2, 2.6, 3, 4, 5, 8, 12][wahl(11)]; return t }
+            let folge = zappen(drucke, verzug: 0.1 + Double(wahl(49)) / 10, antwort: [0.05, 0.2][wahl(2)])
+            paare += folge.paare
+            if let erster = folge.falsch.first { XCTFail(erster); return }
+        }
+        XCTAssertGreaterThan(paare, 1000)
     }
 
     /// Y1: Antwortet er nicht gleich, wartet die Taste höchstens 0,3 s. Dann gilt wieder die strenge Regel.

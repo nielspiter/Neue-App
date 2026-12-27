@@ -506,6 +506,17 @@ final class WortTests: XCTestCase {
         }
     }
 
+    /// Z5: Kleines iPhone ohne Verbindung: Wer „Ändern“ antippt, bekommt trotzdem gesagt, wie es geht. Danach steht dort wieder „Prüfen“.
+    func testHinweisAuchOhneVerbindung() {
+        for link in [TVStore.Link.silent, .unpaired, .ready] { for stumm in [false, true] {
+            XCTAssertTrue(TafelEdit.takesPlace(asked: true, unlocked: false, link: link, offersUnmute: stumm))
+            XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: false, link: link, offersUnmute: stumm))
+        } }
+        XCTAssertTrue(TafelEdit.takesPlace(asked: false, unlocked: true, link: .ready, offersUnmute: false))
+        XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: true, link: .ready, offersUnmute: true))
+        XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: true, link: .silent, offersUnmute: false))
+    }
+
     /// E5: Größte Schrift auf niedrigen iPhones: Unter dem Kaufknopf bleiben mindestens 12 pt, und der Fuß wird nicht höher.
     func testKaufknopfHaeltAbstand() {
         for schmal in [false, true] {

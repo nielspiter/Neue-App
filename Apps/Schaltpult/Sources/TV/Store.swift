@@ -366,7 +366,7 @@ final class TVStore {
             var wasOff = false
             // Der laufende Sender, unmittelbar bevor er wechselt: Gemerkt ist vielleicht keiner, oder jemand nahm die alte Fernbedienung.
             let leaving = zaps && !isQuick ? await askLeaving(d) : nil
-            let trace = KeyTrace()
+            let trace = KeyTrace(), sent = Date()
             let failure = await KeyAge.$trace.withValue(trace, operation: {
                 await KeyAge.$until.withValue(until, operation: {
                     await attempt(on: d) {
@@ -410,7 +410,7 @@ final class TVStore {
             case .volumeUp, .volumeDown, .power: sentMute = false
             default: break
             }
-            settle(after: key)
+            settle(after: key, tuning: saying != nil)
             if key == .power {
                 if isOff { volume = nil; watchOff() }
                 if wasOff { announce(T("tv.turnOn")); return }
@@ -438,7 +438,7 @@ final class TVStore {
             } else {
                 // „Sender vor“ steht, bis der Fernseher den neuen Namen sicher genannt hat.
                 show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint, lasting: zaps && d.brand.tellsStation ? 2.8 : nil)
-                if zaps { follow(d, up: key == .channelUp, isQuick: isQuick, leaving: leaving) }
+                if zaps { follow(d, up: key == .channelUp, isQuick: isQuick, leaving: leaving, sent: sent) }
             }
         }
         running[me] = task
@@ -447,10 +447,8 @@ final class TVStore {
 
     /// Laufender Sender, wie der Fernseher ihn zuletzt nannte. nil: unbekannt, oder seitdem kann er gewechselt haben. Nach einer halben Minute
     /// gilt er nicht mehr: Vielleicht hat jemand mit der alten Fernbedienung umgeschaltet.
-    var station: String? { named.flatMap { Date().timeIntervalSince($0.at) < stationLife ? $0.name : nil } }
-    @ObservationIgnored private var named: (name: String, at: Date)?
-    /// Der Sender vor dem letzten Umschalten.
-    @ObservationIgnored private var left: String?
+    var station: String? { trail.named.flatMap { Date().timeIntervalSince($0.at) < stationLife ? $0.name : nil } }
+    @ObservationIgnored private var trail = StationTrail()
     @ObservationIgnored private var zap: Task<Void, Never>?
     @ObservationIgnored private var zapped = Date.distantPast
     /// Nach dem Umschalten braucht der Fernseher einen Moment, bis er den neuen Sender nennt; nur Tests setzen andere Werte ein.
@@ -463,66 +461,53 @@ final class TVStore {
     /// So lange wartet „Sender vor“ höchstens auf den Namen des laufenden Senders.
     @ObservationIgnored var zapAsk: Double = 0.3
 
-    private func keep(station name: String?) { named = name.map { ($0, Date()) } }
-    private func loseStation() { zap?.cancel(); named = nil; left = nil }
+    private func loseStation() { zap?.cancel(); trail = StationTrail() }
 
     /// Fragt vor dem Umschalten nach dem laufenden Sender. Antwortet er nicht gleich, geht die Taste ohne Namen hinaus.
-    private func askLeaving(_ d: TVDevice) async -> String? {
+    private func askLeaving(_ d: TVDevice) async -> StationTrail.Answer? {
         guard d.brand.tellsStation, !ShotArgs.isActive, isLit, d.id == current?.id else { return nil }
         let c = client(for: d)
+        // Steht die Leitung nicht, kostete der Aufbau mehr als die ganze Frage: Den macht die Taste selbst.
+        guard await c.isReady() else { return nil }
         // Die Frage ist zu Ende, bevor die Taste folgt: Beide zugleich bauten sich gegenseitig die Leitung ab.
-        return try? await withTimeout(seconds: zapAsk) { try await c.station() }
+        let asked = Date(), name = try? await withTimeout(seconds: zapAsk) { try await c.station() }
+        return name.map { StationTrail.Answer(name: $0, asked: asked, came: Date()) }
     }
 
-    /// Umgeschaltet: viermal nachfragen. Beide Namen erscheinen erst, wenn er den neuen zweimal hintereinander nennt; kommt danach noch ein
+    /// Umgeschaltet: viermal nachfragen. Beide Namen erscheinen erst, wenn der neue bestätigt ist (`StationTrail`); kommt danach noch ein
     /// anderer, wird es berichtigt. Schweigt er, bleibt es bei „Sender vor“, ebenso beim schnellen Durchschalten.
-    /// Ist der alte Sender nicht bekannt, kann der genannte noch der alte sein: Er wird weder gezeigt noch gemerkt. Ist der alte nur gemerkt
-    /// und nicht eben erst genannt (`leaving`), zählt ein einziger neuer Name erst nach der vierten Antwort. Beim schnellen Durchschalten kann
-    /// er zu einem Sender dazwischen gehören: Gemerkt wird nur, wenn er in dieser Runde gewechselt hat.
     /// Zuletzt wird in Ruhe einmal nachgesehen, ohne etwas zu zeigen.
-    private func follow(_ d: TVDevice, up: Bool, isQuick: Bool, leaving: String?) {
+    private func follow(_ d: TVDevice, up: Bool, isQuick: Bool, leaving: StationTrail.Answer?, sent: Date) {
         zap?.cancel()
         guard d.brand.tellsStation, !ShotArgs.isActive else { return }
-        // Nennt er immer noch den Sender vor dem letzten Druck, und der neue wurde nie sicher: Dann hinkt er nach, und der Name gilt nicht.
-        let lags = named == nil && leaving != nil && leaving == left, fresh = lags ? nil : leaving
-        let old = fresh ?? station ?? (isQuick ? left : nil)
-        left = lags ? leaving : old
-        named = nil
+        trail.pressed(at: sent, isQuick: isQuick, answer: leaving, rest: zapLate, life: stationLife)
         let first = echoes
         zap = Task {
-            var heard: [String] = [], shown = first
+            var shown = first
             for i in 0..<4 {
                 try? await Task.sleep(for: .seconds(zapPause))
                 guard !Task.isCancelled, !isPaused, isLit else { return }
                 // Es wird noch gedrückt: Tasten gehen vor.
                 guard pending == 0 else { continue }
                 guard let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
-                let before = heard.last
-                heard.append(now)
-                guard before == now else { named = nil; continue }
-                // Was er selbst eben noch nannte, geht dem Gemerkten vor.
-                let other = heard.last(where: { $0 != now })
-                // Immer noch der alte: Vielleicht braucht er länger. Bleibt es dabei, ist der neue unbekannt.
-                let isSure = other != nil || (!isQuick && (fresh != nil || i == 3))
-                guard let from = other ?? old, from != now, isSure else { continue }
-                keep(station: now)
-                if !isQuick, echoes == shown, echo != .station(from: from, to: now, up: up) {
-                    show(.station(from: from, to: now, up: up), .channel, saying: now)
-                    shown = echoes
-                }
+                guard let pair = trail.heard(now, isLast: i == 3), echoes == shown else { continue }
+                show(.station(from: pair.from, to: pair.to, up: up), .channel, saying: pair.to)
+                shown = echoes
             }
             try? await Task.sleep(for: .seconds(zapLate))
             guard !Task.isCancelled, !isPaused, isLit, pending == 0, let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
-            keep(station: now)
+            trail.rested(now)
         }
     }
 
     /// Hinter den Tasten anstellen, wie `probe`.
-    private func askStation(_ d: TVDevice) async -> String? {
+    private func askStation(_ d: TVDevice) async -> StationTrail.Answer? {
         let before = queue, c = client(for: d)
-        let ask = Task { () -> String? in
+        let ask = Task { () -> StationTrail.Answer? in
             await before?.value
-            return try? await c.station()
+            let asked = Date()
+            guard let name = try? await c.station() else { return nil }
+            return StationTrail.Answer(name: name, asked: asked, came: Date())
         }
         queue = Task { _ = await ask.value }
         return await ask.value
@@ -540,11 +525,12 @@ final class TVStore {
     }
 
     /// Was eine angekommene Taste an der laufenden App ändert. Alles, was zum Fernsehbild führt, beendet sie.
-    private func settle(after key: TVKey) {
+    /// Einzelne Ziffern nicht: Damit gibt man in Apps auch die PIN eines Profils ein. `tuning`: Sie gehören zu einem Lieblingssender.
+    private func settle(after key: TVKey, tuning: Bool) {
         guard playback != nil else { return }
+        if tuning { runs(nil); return }
         switch key {
-        case .channelUp, .channelDown, .source, .power: runs(nil)
-        case _ where TVKey.digits.contains(key): runs(nil)
+        case .channelUp, .channelDown, .source, .home, .power: runs(nil)
         case .pause: runs(.paused)
         // Wo eine Taste beides tut, weiß Zapuno nicht, ob der Film gerade steht.
         case .play: runs(.playing)
@@ -771,7 +757,7 @@ final class TVStore {
             await refreshVolume()
             guard now.brand.tellsStation, now.id == current?.id, isLit, !ShotArgs.isActive else { return }
             let name = try? await client(for: now).station()
-            if now.id == current?.id && !isPaused { keep(station: name) }
+            if now.id == current?.id && !isPaused { trail.opened(name, at: Date()) }
         }
         queue = task
         await task.value

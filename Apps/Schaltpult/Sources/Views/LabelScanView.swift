@@ -422,7 +422,7 @@ struct LabelResultView: View {
     private var brand: TVBrand? { result.searchBrand }
     private var steps: [String] { brand.map(Guide.steps) ?? [] }
     /// Ohne Marke geht es nur mit einem neuen Foto oder der eigenen Auswahl weiter; dann schließt das Kreuz oben.
-    private var asksBrand: Bool { !isDemo && verdict != .no && brand == nil }
+    private var asksBrand: Bool { !isDemo && verdict != .no && brand == nil && !result.searchesAll }
 
     var body: some View {
         if picksBrand { BrandPick(onBack: { picksBrand = false }, onChoice: onSearch) } else { page }
@@ -455,7 +455,7 @@ struct LabelResultView: View {
         } else if verdict == .no {
             MainButton(title: T("common.done"), action: onDone)
             TextButton(title: CoreText.current("failure.retake"), action: onRetake)
-        } else if let brand {
+        } else if brand != nil || result.searchesAll {
             MainButton(title: T("label.find")) { onSearch(brand) }
             if result.retake != "none" || verdict == .unsure { TextButton(title: retakeTitle, action: onRetake) }
             TextButton(title: T("common.done"), action: onDone)
@@ -485,8 +485,13 @@ struct LabelResultView: View {
         switch verdict {
         case .yes: "label.ready"
         case .no: "label.fit.no.sub"
-        default: brand == nil ? "label.fit.unsure.pick" : "label.fit.unsure.sub"
+        default: Self.unsureKey(result)
         }
+    }
+
+    /// „Die Marke ist nicht sicher zu lesen“ steht nie unter einer Marke, die sicher gelesen ist.
+    static func unsureKey(_ r: Guide.LabelResult) -> String {
+        r.searchBrand == nil && !r.searchesAll ? "label.fit.unsure.pick" : "label.fit.unsure.sub"
     }
 
     /// „LG OLED65C36LC“

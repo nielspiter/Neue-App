@@ -21,6 +21,8 @@ protocol TVClient: AnyObject {
     func isOn() async throws -> Bool?
     /// Name des laufenden Senders, sonst seine Nummer; nil, wenn er es nicht verrät oder gerade kein Sender läuft (nur `TVBrand.tellsStation`).
     func station() async throws -> String?
+    /// Kann er sofort gefragt werden, ohne erst eine Leitung aufzubauen?
+    func isReady() async -> Bool
     func disconnect()
 }
 
@@ -32,6 +34,7 @@ extension TVClient {
     func volume() async throws -> TVVolume? { nil }
     func isOn() async throws -> Bool? { nil }
     func station() async throws -> String? { nil }
+    func isReady() async -> Bool { true }
 }
 
 /// Ein Sender, wie der Fernseher ihn nennt.
@@ -471,6 +474,11 @@ final class LGClient: TVClient {
     }
 
     func verify() async throws { _ = try await ready() }
+
+    func isReady() async -> Bool {
+        guard let s = socket else { return false }
+        return await s.isOpen
+    }
 
     func send(_ key: TVKey) async throws {
         if key == .power { return try await powerOff() }

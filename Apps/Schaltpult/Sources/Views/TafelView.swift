@@ -94,10 +94,10 @@ private struct TafelHead: View {
         return askedHow ? T("tafel.lock.why", TafelEdit.word(size: lockSize, width: lockWidth)) : nil
     }
 
-    /// Kleines iPhone: Der Hinweis steht nur beim Ändern der Sender an der Stelle von „Stumm“, und nie statt „Ton einschalten“, außer
-    /// jemand hat eben danach gefragt. Die leeren Kreise sagen selbst, was ein Tipp tut.
+    /// Kleines iPhone: Der Hinweis hat keinen eigenen Platz.
     private var hintInstead: String? {
-        guard layout.hint == nil, !isEmpty, askedHow || !store.offersUnmute else { return nil }
+        guard layout.hint == nil, !isEmpty,
+              TafelEdit.takesPlace(asked: askedHow, unlocked: unlocked, link: store.link, offersUnmute: store.offersUnmute) else { return nil }
         return hint
     }
 
@@ -114,10 +114,10 @@ private struct TafelHead: View {
         }
         // Immer derselbe Platz: Beim Umschalten verschiebt sich nichts.
         Group {
-            if store.link != .ready { StageSide(centered: true) } else if let hintInstead {
+            if let hintInstead {
                 Text(hintInstead).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-            } else { TafelMute(size: layout.mute.size, large: layout.large) }
+            } else if store.link != .ready { StageSide(centered: true) } else { TafelMute(size: layout.mute.size, large: layout.large) }
         }
         .frame(width: layout.mute.width, height: layout.mute.height)
         .position(x: layout.mute.midX, y: layout.mute.midY)
@@ -213,6 +213,12 @@ struct TafelEdit: View {
 
     /// „Sender ändern“, wo es ganz passt; sonst nur „Ändern“.
     static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> String { Fit.width(full, size) <= width ? full : short }
+
+    /// Kleines iPhone: Steht der Hinweis an der Stelle von „Stumm“? Hat eben jemand danach gefragt, für 4 s immer, auch statt „Prüfen“ und
+    /// „Koppeln“. Beim Ändern der Sender nur, solange dort nichts Dringenderes steht.
+    static func takesPlace(asked: Bool, unlocked: Bool, link: TVStore.Link, offersUnmute: Bool) -> Bool {
+        asked || (unlocked && link == .ready && !offersUnmute)
+    }
 
     /// Was gerade auf der Taste steht. Der Hinweis nennt denselben Namen.
     static func word(size: CGFloat, width: CGFloat) -> String { title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width) }
