@@ -174,8 +174,8 @@ final class RundeVierzehnTests: XCTestCase {
         Zu Ihren Gunsten nach Steuern: EUR 4.310,60
         """)
         XCTAssertFalse(e.vorSteuern)
-        e.setze(.steuern, "105,50")
-        e.setze(.gebuehren, "19,90")
+        e.setze(.steuern, 105.5.feld())
+        e.setze(.gebuehren, 19.9.feld())
         XCTAssertEqual(e.abgleich?.passt, false)
         XCTAssertEqual(e.abgleich?.gerechnet ?? 0, 4406.10, accuracy: 0.001, "ohne die Steuer gerechnet")
         XCTAssertEqual(e.abgleichSatz, "check.sum.before")
