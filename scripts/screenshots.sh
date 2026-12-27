@@ -7,6 +7,30 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | awk '{print $2}')
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
+
+# Ein simctl-Aufruf kann ohne Ende hängen (27.12.: Foto 43, dann 105 Min Stillstand bis zum Abbruch). Darum hat jeder eine Frist
+# (perl statt „timeout“, das macOS nicht mitbringt). Danach liegt das Kennzeichen da, alle weiteren Aufrufe dieses Fotos
+# entfallen, und die Schleife unten startet den Simulator neu und nimmt das Foto noch einmal auf.
+HAENGT="$RUNNER_TEMP/simctl-haengt-$$"
+rm -f "$HAENGT"
+xcrun() {
+  [ -e "$HAENGT" ] && return 0
+  local rc=0
+  perl -e 'alarm shift @ARGV; exec @ARGV or exit 127' "${XCRUN_FRIST:-60}" xcrun "$@" || rc=$?
+  if [ "$rc" -eq 142 ]; then echo "simctl hängt: $*" >&2; touch "$HAENGT"; return 0; fi
+  return "$rc"
+}
+neustart() {
+  rm -f "$HAENGT"
+  local XCRUN_FRIST=300
+  xcrun simctl shutdown "$SIM" 2>/dev/null || true
+  xcrun simctl boot "$SIM" 2>/dev/null || true
+  xcrun simctl bootstatus "$SIM" -b >/dev/null || true
+  xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+  xcrun simctl ui "$SIM" appearance "$AUSSEHEN" || true
+  sleep "${SHOT_SETTLE_SECONDS:-25}"
+}
+AUSSEHEN=light
 SIM=$("$ROOT/scripts/pick_simulator.sh")
 xcrun simctl boot "$SIM" 2>/dev/null || true
 # SHOT_APP = Pfad zu einer schon gebauten App (.app für den Simulator): dann nicht selbst bauen.
@@ -14,14 +38,18 @@ xcrun simctl boot "$SIM" 2>/dev/null || true
 APP_PATH="${SHOT_APP:-}"
 if [ -z "$APP_PATH" ]; then
   xcodegen generate >/dev/null
-  xcrun simctl bootstatus "$SIM" -b >/dev/null
+  XCRUN_FRIST=900 xcrun simctl bootstatus "$SIM" -b >/dev/null
   xcodebuild build -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
     -derivedDataPath "$RUNNER_TEMP/dd-$APP" CODE_SIGNING_ALLOWED=NO -quiet
   APP_PATH="$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
 fi
+export XCRUN_FRIST=900
 xcrun simctl bootstatus "$SIM" -b >/dev/null
 xcrun simctl install "$SIM" "$APP_PATH"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+
+[ -e "$HAENGT" ] && { echo "::error::Der Simulator startet nicht."; exit 1; }
+XCRUN_FRIST=60
 
 # Einmal starten und wieder beenden: Sonst zeigt das erste Foto oben links "◀ andere App",
 # weil der Simulator die App aus einer anderen heraus geöffnet hat.
@@ -61,6 +89,8 @@ ruhig() {
     fi
     sleep 0.4
   done
+  # Auf einem langsamen Mac reichen 15 s nicht für vier Bilder: Zwei gleiche am Ende genügen dann.
+  [ "$same" -ge 1 ] && return 0
   echo "::warning::$APP-${name:-?}: Ansicht nach $max s noch nicht ruhig, Foto kann mitten in einer Bewegung sein"
 }
 
@@ -172,12 +202,21 @@ gewaehlt() {  # $1 = Fotoname; zählt mit und sagt, ob dieses Foto in diesem Lau
 while read -r name args <&3; do
   case "$name" in
     ""|\#*) continue ;;
-    dark|light) xcrun simctl ui "$SIM" appearance "$name"; continue ;;
+    dark|light) AUSSEHEN=$name; xcrun simctl ui "$SIM" appearance "$name"; continue ;;
   esac
   gewaehlt "$name" || continue
   echo "$(date +%H:%M:%S) Foto $name"  # Zeitzeile: zeigt, wo ein Lauf hängen bleibt
   # shellcheck disable=SC2086
   shot "$name" $args
+  if [ -e "$HAENGT" ]; then
+    echo "::warning::simctl hing bei $APP-$name: Simulator neu gestartet, Foto noch einmal"
+    rm -f "$OUT/$APP-$name.png"
+    neustart
+    # shellcheck disable=SC2086
+    shot "$name" $args
+    # Hängt er noch einmal: ohne dieses Foto weiter, statt ein falsches abzulegen.
+    if [ -e "$HAENGT" ]; then echo "::error::$APP-$name fehlt: simctl hing zweimal"; rm -f "$OUT/$APP-$name.png"; neustart; fi
+  fi
 done 3< "$LIST"
 # Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
 # (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).

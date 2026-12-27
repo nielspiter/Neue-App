@@ -434,9 +434,11 @@ struct LabelResultView: View {
             if asksBrand { HStack { CloseButton(action: onDone); Spacer(minLength: 0) }.padding(.leading, 14).padding(.top, 4) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let image { LabelPhoto(image: image, model: result.model).padding(.bottom, 24) }
+                    let endsWithPhoto = Self.endsWithPhoto(isLow: Screen.isLow, large: size.isAccessibilitySize)
+                    if let image, !endsWithPhoto { LabelPhoto(image: image, model: result.model).padding(.bottom, 24) }
                     if isDemo { example } else { answer }
                     VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
+                    if let image, endsWithPhoto { LabelPhoto(image: image, model: result.model).padding(.top, 24) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, SoftBottom.height)
@@ -465,6 +467,9 @@ struct LabelResultView: View {
             TextButton(title: T("label.pickBrand")) { picksBrand = true }
         }
     }
+
+    /// Niedriges iPhone mit großer Schrift: Das Foto steht unter der Antwort, sonst schnitten die Knöpfe das Urteil ab.
+    static func endsWithPhoto(isLow: Bool, large: Bool) -> Bool { isLow && large }
 
     /// Das Urteil, darunter Modell und Baujahr, und was es heißt.
     @ViewBuilder private var answer: some View {

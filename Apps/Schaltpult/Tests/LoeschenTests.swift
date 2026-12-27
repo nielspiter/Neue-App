@@ -363,6 +363,9 @@ final class SchildAblaufTests: XCTestCase {
         XCTAssertEqual(r.verdict, .unread)
         XCTAssertEqual(LabelResultView.whyKey(r.verdict), "label.seen")
         XCTAssertEqual(LabelResultView.whyKey(gut.verdict), "label.why")
+        // Kleines iPhone, größte Schrift: zuerst das Urteil, das Foto darunter.
+        XCTAssertTrue(LabelResultView.endsWithPhoto(isLow: true, large: true))
+        for (niedrig, gross) in [(true, false), (false, true), (false, false)] { XCTAssertFalse(LabelResultView.endsWithPhoto(isLow: niedrig, large: gross)) }
         XCTAssertFalse(Guide.LabelResult.blank.reasons.isEmpty, "das Muster zeigt den echten Fall")
         XCTAssertNil(r.searchBrand)
         var saetze: Set<String> = []
