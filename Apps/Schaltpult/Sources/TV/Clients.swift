@@ -232,13 +232,16 @@ final class SamsungClient: TVClient {
     let device: TVDevice
     private let base: String
     private let secret: (TVDevice) -> String?
-    private var socket: TVSocket?
+    private let line: (URL) -> any TVLine
+    private var socket: (any TVLine)?
     /// Wie oft er hintereinander trotz stehender Leitung geschwiegen hat.
     private var silences = 0
 
-    /// `base` und `secret` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund).
-    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) }) {
+    /// `base`, `secret` und `line` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund, Leitung ohne Netz).
+    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) },
+         line: @escaping (URL) -> any TVLine = { TVSocket(url: $0) }) {
         self.device = device
+        self.line = line
         self.secret = secret
         self.base = base ?? "wss://\(device.host):8002"
     }
@@ -280,7 +283,7 @@ final class SamsungClient: TVClient {
         disconnect()
         let known = anew ? nil : secret(device)
         guard let u = Self.url(base: base, token: known) else { throw TVError.notReachable }
-        let ws = TVSocket(url: u)
+        let ws = line(u)
         try await ws.start()
         do {
             // Beim ersten Mal bis zu 45 s warten, solange am Fernseher „Zulassen“ steht. Danach antwortet er sofort.
@@ -335,7 +338,7 @@ final class SamsungClient: TVClient {
 
     func launch(_ id: String) async throws { try await write(Self.launchMessage(id)) }
 
-    private func ready() async throws -> TVSocket {
+    private func ready() async throws -> any TVLine {
         if let s = socket, await s.alive() { return s }
         try await connect()
         guard let s = socket else { throw TVError.notReachable }
