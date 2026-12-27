@@ -347,13 +347,21 @@ struct RecipeDetailView: View {
     @ViewBuilder
     private func bottomBar(_ idea: RecipeIdea) -> some View {
         if !cooking && saved.cookedAt == nil {
-            Button {
-                Haptics.tap()
-                withAnimation(.spring) { cooking = true }
-            } label: {
-                Text(T("recipe.start"))
+            VStack(spacing: 8) {
+                // Lauf 10 (K4): „5 Schritte · 15 Min.“ in voller Textfarbe über dem Knopf, statt halb vom Knopf verdeckt.
+                Text(RecipeSteps.summary(idea))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Button {
+                    Haptics.tap()
+                    withAnimation(.spring) { cooking = true }
+                } label: {
+                    Text(T("recipe.start"))
+                }
+                .buttonStyle(KitchenPrimaryButtonStyle())
             }
-            .buttonStyle(KitchenPrimaryButtonStyle())
             .padding(.horizontal, Kitchen.edge)
             // Lauf 8 (G8): 24 pt Verlauf, darunter deckend; „5 Schritte“ scheint nicht mehr halb durch.
             .padding(.top, KitchenBottomFade.fade)
@@ -462,6 +470,11 @@ struct RecipeDetailView: View {
 /// Lauf 8 (G8): Maße der Schritt-Liste (große Nummern links, getestet).
 enum RecipeSteps {
     static let numberWidth: CGFloat = 28
+
+    /// Lauf 10 (K4): Zeile über „Jetzt kochen“: „5 Schritte · 15 Min.“.
+    static func summary(_ idea: RecipeIdea) -> String {
+        T("recipe.steps", idea.steps.count) + " · " + T("recipe.minutes", idea.minutes)
+    }
 }
 
 /// Lauf 7 (Rest): Farbe des Kurzzeitweckers. Auch „fertig“ in Espresso: Rot bleibt „heute verbrauchen“ (getestet).
@@ -520,19 +533,22 @@ struct SavedRecipesView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 12) {
                             KitchenHeader(title: T("tab.recipes"))
-                                .padding(.bottom, 6)
+                            // Lauf 10 (K11): „Beispieldaten“ dezent als Kopfzeile unter dem Titel.
+                            SampleDataNote()
                             let profile = RecipeSafety.profile()
                             let parts = SavedRecipeSections.split(ordered)
+                            // Lauf 10 (K14): Die erste Karte bekommt eine Überschrift wie „Schon gekocht“ darunter.
+                            if !parts.open.isEmpty {
+                                sectionTitle(T("saved.open.title"))
+                                    .padding(.top, 6)
+                            }
                             ForEach(parts.open) { recipe in
                                 card(recipe, diet: profile.diet, allergies: profile.allergies)
                             }
                             // Lauf 7 (E12): Gekochtes in einem eigenen, gedimmten Abschnitt „Schon gekocht“.
                             if !parts.cooked.isEmpty {
-                                Text(T("saved.cooked.title"))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(Kitchen.secondary)
-                                    .accessibilityAddTraits(.isHeader)
-                                    .padding(.top, parts.open.isEmpty ? 0 : 12)
+                                sectionTitle(T("saved.cooked.title"))
+                                    .padding(.top, parts.open.isEmpty ? 6 : 12)
                                 // Lauf 8 (G11): Text voll lesbar; nur das Bild ist gedämpft und trägt ein Häkchen (`RecipeCard`).
                                 ForEach(parts.cooked) { recipe in
                                     card(recipe, diet: profile.diet, allergies: profile.allergies)
@@ -540,8 +556,6 @@ struct SavedRecipesView: View {
                             }
                             // Lauf 8 (G11): Feld „Neue Rezepte“ statt leerer Fläche unter wenigen Karten.
                             newRecipesCard
-                                .padding(.top, 4)
-                            SampleDataNote()
                                 .padding(.top, 4)
                         }
                         .padding(.horizontal, Kitchen.edge)
@@ -560,6 +574,14 @@ struct SavedRecipesView: View {
                 shotRecipe = ordered.first
             }
         }
+    }
+
+    /// Lauf 10 (K14): Abschnitts-Überschrift („Heute dran“, „Schon gekocht“), klein, halbfett, Warmgrau.
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Kitchen.secondary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// Lauf 8 (G11): gestricheltes Feld mit Kamera: ein neues Foto bringt neue Rezepte.

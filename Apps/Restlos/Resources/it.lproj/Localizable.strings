@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Piatti con gli avanzi questa settimana";
 "progress.week.metric.streak" = "Giorni di fila ai fornelli";
 "progress.week.metric.streak.one" = "Giorno di fila ai fornelli";
+"saved.open.title" = "Da cucinare";

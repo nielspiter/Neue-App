@@ -70,7 +70,8 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                // Lauf 10 (K2): 18 statt 22 pt zwischen den Fächern, damit mehr vom Kühlschrank über dem Knopf steht.
+                VStack(alignment: .leading, spacing: 18) {
                     header
                     if items.isEmpty {
                         EmptyFridgeView(message: T("fridge.empty"))
@@ -90,8 +91,10 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste.
-                .padding(.bottom, 28)
+                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 10 (Grundregel K1–K4): Knopf
+                // (`safeAreaInset`) und Leiste (von iOS) rücken den Inhalt schon hoch; dazu 16 pt, zusammen
+                // `Kitchen.buttonBarClearance`.
+                .padding(.bottom, 16)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
@@ -160,6 +163,7 @@ struct HomeView: View {
                 .font(.subheadline)
                 .foregroundStyle(Kitchen.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            SampleDataNote()
         }
     }
 
@@ -171,9 +175,10 @@ struct HomeView: View {
         .buttonStyle(KitchenPrimaryButtonStyle())
         .accessibilityHint(T("home.cook.hint"))
         .padding(.horizontal, Kitchen.edge)
-        // Lauf 8 (G6): 24 pt Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`).
+        // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt).
         .padding(.top, KitchenBottomFade.fade)
-        .padding(.bottom, 12)
+        // Lauf 10 (K2): an die Menüleiste angedockt (4 pt) statt als zweite schwebende Ebene 12 pt darüber.
+        .padding(.bottom, Kitchen.dockGap)
         .background { KitchenBottomFade() }
     }
 
@@ -196,8 +201,8 @@ struct HomeView: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Kitchen.ink)
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
-            // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand.
-            SampleDataNote()
+            // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand. Lauf 10 (K11): „Beispieldaten“
+            // steht oben unter dem Titel.
         }
     }
 

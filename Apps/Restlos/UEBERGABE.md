@@ -1,5 +1,83 @@
 # Restlos: Übergabe
 
+## Prüfrunde 27.12., Lauf 10
+
+Grundlage: Nachprüfung Lauf 9 Funktion (X1–X7, U3-Rest, P2-Rest) und Design (K1–K15), Stand 20cbe9e39. Kern
+unverändert, kein CI-Lauf angestoßen. Python-Nachbau (Scratchpad `py22/`, aus `py21/` des Prüfers): alle Literale aus
+RestlosTests.swift × 8 Sprachen × 5 Allergien + 2 Ernährungen, als Zutat, Schritt, Titel und Vorrats-Paar (1 118 243
+Aufrufe), alt (20cbe9e39) gegen neu: 1 232 Unterschiede, alle gewollt (X1 Buletten/Klopse/Frikadellen als Gluten und
+Ei, Pudding/rice pudding, Quiche/Lasagne als Laktose, Bolognese/Carbonara nicht mehr in Schritt und Titel, black
+pudding keine Laktose, X7 Paprika). Betroffene Test-Erwartung nur `testLauf9W9…` („Paprika“/„Paprikapulver“, X7,
+angepasst mit Kommentar). Nachgerechnet: Abgleich-Tests 262/262, Lauf-8-Tests 0 falsch, Lauf-9-Prüfliste 0 falsch
+(außer der angepassten W9-Zeile), alle neuen Lauf-10-Fälle 0 falsch (`py22/x10.py`), Proben py19–py21 (cases, c9b):
+5 Zeilen geändert (Bratwurst, Gemüse-Frikadellen, Gemüse-Lachs-Lasagne, Grießbrei, Müsliriegel, alle gewollt), neg1/neg2
+0 verfehlt.
+
+### Geändert (Funktion)
+- **X3** Merkmal-Wörter („glutenfrei“, „vegan“, „pflanzlich“, „dairy-free“, „plant-based“, „glutenvrij“) stehen auch
+  unter `exempt`; `hasPlantNeighbor` überspringt sie jetzt (`isPlantWord`). „glutenfreie Nudeln“ + „Nudeln kochen.“,
+  „vegan butter“ + „Melt butter in a pan.“ usw. frei; W1 (peanut butter, coconut milk, Kokos-Milch) bleibt Treffer.
+- **X1/U3-Rest** Neue Suchwörter: Ei Frikadelle, Bulette, Klops, Schnitzel, Backfisch, Bandnudel, Kartoffelpuffer,
+  Reibekuchen, Kaiserschmarrn, en nugget, cordon bleu, crepe, tagliatelle, pappardelle, fettuccine; Gluten Frikadelle,
+  Bulette, Klops, Schnitzel, Cordon bleu, Backfisch, Quiche, Müsli, Bratwurst, Leberkäse, Kartoffelpuffer,
+  Kaiserschmarrn, en muesli, granola, porridge, nugget, quiche; Laktose Lasagne, Pizza, Quiche, Flammkuchen, Auflauf,
+  Grießbrei, Cordon bleu, Kaiserschmarrn, en lasagna, pizza, pudding, quiche, crepe. Gerichte mit Milch als
+  `strictKeys` (kein pflanzlicher Wortanfang macht „Reisauflauf“, „Dinkelgrießbrei“, „rice pudding“ harmlos). Harmlos:
+  Reis-/Glasbandnudeln, rice/egg-free tagliatelle, „ohne Ei“ (Merkmal `ohne-ei`, `eifrei`, Fehlfreund „ohne ei“),
+  Pizzatomaten, Pizzateig/-boden, Lasagneplatten, Auflaufform, pizza dough, black pudding, chia pudding. Hinweis: en
+  `pudding` ist jetzt `strictKeys`; de erbt das („Sojapudding“ nur mit Merkmal frei).
+- **X2** Neues Gruppenfeld `middleKeys`: Milch, Butter, Käse, Quark, Joghurt, Sahne zählen auch mitten im Wort
+  („Kräuterbutterbaguette“, „Vollmilchschokolade“, „Schinkenkäsetoast“, „Dinkelmilchbrötchen“). Harmlos, wenn ein
+  Fehlfreund die Stelle deckt („Dosenbutterbohnen“) oder ein pflanzlicher Wortanfang direkt davor steht (je Wort eigene
+  Liste: „Kokosmilchreis“, „Sojajoghurtdrink“, „Erdnussbutterkekse“; bewusst nicht Reis/Dinkel/Mandel vor Milch, wegen
+  „Reis-Milchschokolade“, „Dinkel-Milchbrötchen“). Nachbarprüfung mit dem Wortrest ab dem Suchwort.
+- **X4** Gerichtsnamen nur in den Zutaten (`ingredientOnly`): Pfannkuchen, Waffel, Kartoffelpüree/-brei/-stock/-gratin,
+  Kartoffelpuffer, Reibekuchen, Kaiserschmarrn, Auflauf, Pizza, Lasagne, Quiche, Flammkuchen, Grießbrei, en pancake,
+  waffle, crepe, mashed potato, potato gratin, lasagna, quiche, pizza. Ein ausgelassenes Suchwort deckt jetzt seine
+  Stelle im Wort (`FoodWords.span`): „Apfelpfannkuchen“ im Titel zählt nicht mehr über „kuchen“; „Rinderfrikadellen“
+  bleibt über „rind“ Treffer. Fehlfreund „Waffeleisen“.
+- **X5** Carbonara und Bolognese nur als Zutat (`ingredientOnly` de/en): Titel „Zucchini-Carbonara“, „Pilz-Carbonara“,
+  „Bolognese mit Sojagranulat“, Schritt „Die Bolognese … köcheln“ frei; Speck/Hackfleisch in den Zutaten und
+  „Carbonara-Sauce“/„Bolognese“ als Zutat bleiben Treffer. Dazu: harmlose Treffer des Titels gelten auch in den
+  Schritten (`found`, `titleHarmless`).
+- **X6** Neues Gruppenfeld `nounStops`: „Gehacktes“ vor Kraut, Nuss, Gemüse (Basilikum, Petersilie, Thaibasilikum …)
+  ist kein Fleisch; „Gehacktes anbraten“, „Gehacktes gründlich anbraten“ bleiben Treffer.
+- **X7** `Staples.missingSpiceKind`: fehlt bloßes „Paprika“ oder „2 Paprika“ (de, nl), streicht es kein Paprikapulver
+  und kein „Paprika edelsüß“ im Grundvorrat, nur derselbe bloße Name; mit TL/EL/Pulver/edelsüß/gemahlen bleibt es Gewürz.
+- **P2-Rest** „Nudeln, glutenfrei“: ein Abschnitt nur aus Merkmalen nach dem Komma gilt fürs Wort davor (nicht für
+  `keyMarkers`: „Brühe, Gemüse und Kartoffeln“ bleibt Fleisch).
+
+### Geändert (Aussehen)
+- **K1/K13** Woche als Tagesreihe (Kreis 30 pt je Tag, grün mit Blatt und Zahl, leer ein Ring) statt Balken, 52 statt
+  100 pt hoch: Abzeichen-Namen rücken über die Leiste. Glas-Füllung 40 % statt 22 % mit grüner Oberkante.
+- **K2** Knopf „Daraus etwas kochen“ an die Leiste angedockt (4 statt 12 pt), Verlauf 40 pt, „Hat Zeit“ in zwei gleich
+  breiten Spalten, 18 statt 22 pt zwischen den Fächern.
+- **K3/K4** Verlauf über allen Hauptknöpfen 40 pt (`KitchenBottomFade.fade`). Rezept: „5 Schritte · 15 Min.“ in voller
+  Textfarbe über „Jetzt kochen“ (`RecipeSteps.summary`).
+- **Grundregel** `Kitchen.buttonBarClearance` = Knopf + Leiste + 16 (Knopf über `safeAreaInset`, Leiste von iOS, dazu 16);
+  Seiten nur mit Leiste weiter `barClearance` 96 ≥ 64 + 16.
+- **K8** Leere Kühlschrank-Karte innen 16/16, Höhe nach Inhalt, kein Kamera-Symbol mehr auf dem Regal.
+- **K9** Plan: Antworten als Kapseln mit Symbol („2 Personen“, „30 Min.“, „vegan“, „ohne Laktose“), `PlanSummary`.
+- **K10** Vorrat bearbeiten: keine Stifte, Datum nur einmal (Auswahl rechts, links „Verbrauchen bis“ und in Worten
+  „Heute“, `UseByLabel.words`), links „Abbrechen“ (setzt zurück), Blatt 410 statt 470 pt.
+- **K11** „Beispieldaten“ dezent (caption2) als Kopfzeile unter dem Titel auf Start, Rezepte, Einkauf, Gerettet; bleibt
+  im Bildschirmfoto-Modus sichtbar.
+- **K12** (App-Mittel) Menüleiste mit Umriss-Symbolen (`symbolVariants .none`, `KitchenTabs`).
+- **K14** Überschrift „Heute dran“ über den offenen Rezepten (neuer Text `saved.open.title`, 8 Sprachen).
+- **K15** Ergebnis: oben nur das ×; „Neues Foto machen“ als Textknopf unter „5 Zutaten erkannt“; 14 statt 6 pt Luft vor
+  „Daraus kochst du heute“.
+- Tests: `testLauf10X3…` bis `testLauf10K11K12K14Labels` (14 neue); geändert nur `testLauf9W9…` (X7, mit Kommentar).
+
+### Offen
+- Mac-Bau, Tests und Bildschirmfotos (kein Lauf angestoßen); Aussehen nur im Code geprüft.
+- K3 „Fehlendes in die Titelzeile“ nicht umgesetzt (Kapsel „Fehlt: …“ bleibt; Platz unten über Verlauf 40 pt). K11
+  „Vorschläge füllen“ nicht umgesetzt. K14 Titel-Maß (148 vs 122 px) nicht eigens angeglichen.
+- Kern (nur notiert): K5 Fragebogen weiß/SF/Strich-Symbole, Auswahl 3 Kacheln im 2er-Raster; K6 Bezahlseite weiß,
+  generisches Symbol, kein Nutzenbild, „Günstiger“ ohne Zahl, Links gestapelt; K7 Bezahlseite bei größter Schrift;
+  K12 Grund, Größe und graue Auswahl-Kapsel der Menüleiste (iOS/`TabShell`); Zustimmung: „Nicht jetzt“ fast so stark
+  wie der Hauptknopf.
+- Proxy-Text (Steuerung): X1-Wörter (Frikadellen, Schnitzel, Müsli, Lasagne …) in die Allergen-Hinweise übernehmen.
+
 ## Prüfrunde 27.12., Lauf 9
 
 Grundlage: Nachprüfung Lauf 8 Funktion (W1–W9, U2-Rest, Einkaufsliste), Stand 8bbbfb255. Kern unverändert, kein CI-Lauf

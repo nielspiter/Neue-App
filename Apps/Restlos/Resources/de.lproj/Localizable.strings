@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Reste-Gerichte diese Woche";
 "progress.week.metric.streak" = "Tage in Folge gekocht";
 "progress.week.metric.streak.one" = "Tag in Folge gekocht";
+"saved.open.title" = "Heute dran";

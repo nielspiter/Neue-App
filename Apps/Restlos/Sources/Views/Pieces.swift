@@ -386,6 +386,9 @@ enum RescueGoal {
     /// mindestens 3 (eine Sache ist ein Drittel, nicht der ganze Balken), mindestens 10 pt.
     /// Lauf 8 (G15): Durchmesser des Punkts für einen leeren Tag (statt eines 4-pt-Strichs).
     static let emptyDot: CGFloat = 6
+    /// Lauf 10 (K13): Kreis je Tag in der Wochenreihe (statt Balken) und Höhe der ganzen Reihe mit Buchstabe.
+    static let dayDot: CGFloat = 30
+    static let dayRowHeight: CGFloat = dayDot + 4 + 18
 
     static func barHeight(count: Int, top: Int, full: CGFloat) -> CGFloat {
         guard count > 0 else { return 4 }
@@ -436,6 +439,9 @@ struct RescueGlass: View {
     /// Lauf 7 (E5): Monatsziel; mit Ziel liegt jedes Gerettete als eigene Figur im Glas (`RescueGoal.glassLayout`).
     var goal: Int = 0
 
+    /// Lauf 10 (K13): Deckkraft der grünen Füllung (vorher 0,22, hellgrün auf Mint kaum zu sehen).
+    static let fillOpacity: Double = 0.4
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
@@ -450,7 +456,12 @@ struct RescueGlass: View {
             ZStack {
                 ZStack(alignment: .bottom) {
                     Color.clear
-                    Kitchen.saved.opacity(0.22).frame(height: level)
+                    // Lauf 10 (K13): Füllung kräftiger (40 statt 22 %) mit klarer Oberkante: „4 von 30“ ist im Glas sichtbar.
+                    Kitchen.saved.opacity(RescueGlass.fillOpacity)
+                        .frame(height: level)
+                        .overlay(alignment: .top) {
+                            if level > 0 { Rectangle().fill(Kitchen.saved).frame(height: 2) }
+                        }
                     if goal > 0 {
                         figures(layout, width: inner.width, rowHeight: rowHeight)
                     } else {

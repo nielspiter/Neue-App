@@ -25,6 +25,8 @@ struct ProgressScreen: View {
                 VStack(alignment: .leading, spacing: 14) {
                     KitchenHeader(overline: Date.now.formatted(.dateTime.month(.wide)), title: T("tab.progress"))
                         .padding(.bottom, 4)
+                    // Lauf 10 (K11): „Beispieldaten“ dezent oben statt unter der Menüleiste.
+                    SampleDataNote()
                     savedBlock
                     if pantry.allSatisfy({ $0.usedAt == nil }) {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
@@ -35,7 +37,6 @@ struct ProgressScreen: View {
                         .padding(.top, 8)
                     smallPrint
                         .padding(.top, 8)
-                    SampleDataNote()
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
@@ -109,7 +110,6 @@ struct ProgressScreen: View {
         let counts: [Int] = RescueGoal.weekCounts(pantry)
         let letters: [String] = RescueGoal.weekdayLetters()
         let today = RescueGoal.todayIndex()
-        let top = counts.max() ?? 0
         let total = counts.reduce(0, +)
         return KitchenBox {
             VStack(alignment: .leading, spacing: 12) {
@@ -118,12 +118,14 @@ struct ProgressScreen: View {
                     Spacer(minLength: 8)
                     Text(FridgeNote.count(total)).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
-                HStack(alignment: .bottom, spacing: 12) {
+                // Lauf 10 (K13, K1): Woche als Tagesreihe (Kreis mit Zahl und Blatt je Tag) statt vier gleich hoher Balken
+                // mit „1“; 56 statt 100 pt hoch, damit die Abzeichen-Namen über der Menüleiste stehen.
+                HStack(alignment: .top, spacing: 6) {
                     ForEach(0..<7, id: \.self) { index in
-                        weekBar(count: counts[index], top: top, letter: letters[index], isToday: index == today)
+                        weekDay(count: counts[index], letter: letters[index], isToday: index == today)
                     }
                 }
-                .frame(height: 100, alignment: .bottom)
+                .frame(height: RescueGoal.dayRowHeight, alignment: .top)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
                 Rectangle().fill(Kitchen.line).frame(height: 1)
@@ -167,28 +169,27 @@ struct ProgressScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Ein Tag: Zahl, Balken (leer ein Punkt), Buchstabe; heute in einer dunklen Kapsel.
-    private func weekBar(count: Int, top: Int, letter: String, isToday: Bool) -> some View {
-        let fill: Color = count > 0 ? Kitchen.saved.opacity(isToday ? 1 : 0.7) : Kitchen.saved.opacity(0.3)
-        let number: String = count > 0 ? String(count) : " "
-        let height: CGFloat = RescueGoal.barHeight(count: count, top: top, full: 56)
+    /// Lauf 10 (K13): Ein Tag als Kreis: gerettet voll grün mit Blatt und Zahl (weiß, kräftiger Kontrast), leer ein feiner
+    /// Ring; darunter der Buchstabe, heute in einer dunklen Kapsel.
+    private func weekDay(count: Int, letter: String, isToday: Bool) -> some View {
+        let size: CGFloat = RescueGoal.dayDot
         return VStack(spacing: 4) {
-            Text(number)
-                .font(.caption2.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(Kitchen.savedText)
-            // Lauf 8 (G15): leerer Tag als Punkt statt 4-pt-Strich; Höhe sonst nach Menge (`RescueGoal.barHeight`).
-            Group {
+            ZStack {
                 if count > 0 {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(fill)
-                        .frame(height: height)
+                    Circle().fill(Kitchen.saved)
+                    VStack(spacing: 0) {
+                        Image(systemName: "leaf.fill")
+                            .font(.system(size: 9, weight: .bold))
+                        Text(String(count))
+                            .font(.caption2.weight(.bold))
+                            .monospacedDigit()
+                    }
+                    .foregroundStyle(Kitchen.buttonText)
                 } else {
-                    Circle()
-                        .fill(fill)
-                        .frame(width: RescueGoal.emptyDot, height: RescueGoal.emptyDot)
+                    Circle().strokeBorder(Kitchen.saved.opacity(0.35), lineWidth: 1.5)
                 }
             }
+            .frame(width: size, height: size)
             Text(letter)
                 .font(.caption2.weight(isToday ? .bold : .regular))
                 .foregroundStyle(isToday ? Kitchen.buttonText : Kitchen.secondary)
@@ -513,10 +514,14 @@ struct KitchenProfileView: View {
                     .padding(.top, 24)
                     .accessibilityAddTraits(.isHeader)
                 EmptyFridgeView(message: T("plan.fridge"))
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(Kitchen.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Lauf 10 (K9): Antworten als Kapseln mit Symbol („2 Personen“, „30 Min.“, „alles“) statt loser grauer Zeile.
+                FlowLayout(spacing: 6) {
+                    ForEach(Array(PlanSummary.chips(answers).enumerated()), id: \.offset) { _, chip in
+                        KitchenPill(text: chip.text, systemImage: chip.symbol, kind: .neutral)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(summary)
                 howItWorks
                     .padding(.top, 6)
             }
@@ -573,17 +578,36 @@ struct KitchenProfileView: View {
         .kitchenCard()
     }
 
-    /// „2 Personen · 30 Min. · alles · ohne Laktose“
+    /// „2 Personen · 30 Min. · alles · ohne Laktose“ (für VoiceOver, sichtbar als Kapseln).
     private var summary: String {
-        let people = answers.int("servings") ?? 2
-        var parts = [people == 1 ? T("plan.people.one") : T("plan.people", people), T("recipe.minutes", answers.int("time") ?? 30), dietText]
-        let list = answers.list("allergies").filter { $0 != "none" }
-        if !list.isEmpty { parts.append(T("plan.without", list.map { T("q.allergies.\($0)") }.joined(separator: ", "))) }
-        return parts.joined(separator: " · ")
+        PlanSummary.chips(answers).map(\.text).joined(separator: " · ")
+    }
+}
+
+/// Lauf 10 (K9): Antworten des Fragebogens als Kapseln mit Symbol (getestet).
+enum PlanSummary {
+    struct Chip {
+        let text: String
+        let symbol: String
     }
 
-    private var dietText: String {
-        switch answers["diet"] {
+    static func chips(_ answers: OnboardingAnswers) -> [Chip] {
+        let people: Int = answers.int("servings") ?? 2
+        var result: [Chip] = [
+            Chip(text: people == 1 ? T("plan.people.one") : T("plan.people", people), symbol: "person.2"),
+            Chip(text: T("recipe.minutes", answers.int("time") ?? 30), symbol: "clock"),
+            Chip(text: dietText(answers["diet"]), symbol: "fork.knife")
+        ]
+        let list: [String] = answers.list("allergies").filter { $0 != "none" }
+        if !list.isEmpty {
+            result.append(Chip(text: T("plan.without", list.map { T("q.allergies.\($0)") }.joined(separator: ", ")),
+                               symbol: "exclamationmark.shield"))
+        }
+        return result
+    }
+
+    static func dietText(_ diet: String?) -> String {
+        switch diet {
         case "vegetarian": return T("q.diet.vegetarian")
         case "vegan": return T("q.diet.vegan")
         default: return T("plan.diet.all")

@@ -98,6 +98,25 @@ enum FoodWords {
     /// Endungen, die ein Wort aus `exact` haben darf („2 Eigelbe“, „3 Eiweiße“), außer es steht in `exactStrict`
     /// („hacken“ ist kein Hack, „wilde Kräuter“ kein Wild).
     static let exactEndings = ["e", "en", "s"]
+
+    /// Lauf 10 (X4): Stelle eines Suchworts im Wort, in Zeichen: am Anfang, sonst das letzte Vorkommen.
+    static func span(of key: String, in token: String) -> Range<Int>? {
+        let characters: [Character] = Array(token)
+        let keyCharacters: [Character] = Array(key)
+        if token.hasPrefix(key) { return 0..<keyCharacters.count }
+        guard let last: Int = occurrences(keyCharacters, in: characters).last else { return nil }
+        return last..<(last + keyCharacters.count)
+    }
+
+    /// Lauf 10 (X2, X4): Alle Anfangsstellen von `needle` in `hay`.
+    static func occurrences(_ needle: [Character], in hay: [Character]) -> [Int] {
+        guard !needle.isEmpty, needle.count <= hay.count else { return [] }
+        var result: [Int] = []
+        for start: Int in 0...(hay.count - needle.count) where Array(hay[start..<(start + needle.count)]) == needle {
+            result.append(start)
+        }
+        return result
+    }
 }
 
 // MARK: Daten aus FoodWords.json
@@ -126,6 +145,11 @@ struct FoodWordData: Decodable {
         var nounKeys: [String]?
         /// Lauf 8 (U8): Suchwörter, die nur mit Akzent zählen („pâté“, „Brät“), weil sie ohne Akzent etwas anderes sind.
         var accentKeys: [String]?
+        /// Lauf 10 (X2): Suchwörter, die auch mitten im Wort zählen („Kräuterbutterbaguette“, „Vollmilchschokolade“), mit den
+        /// pflanzlichen Wortanfängen direkt davor, die sie harmlos machen („Kokosmilchreis“, „Sojajoghurtdrink“).
+        var middleKeys: [String: [String]]?
+        /// Lauf 10 (X6): Wörter nach einem Wort aus `nounKeys`, die es zum Beiwort machen („Gehacktes Basilikum“).
+        var nounStops: [String]?
     }
 
     struct Language: Decodable {
@@ -183,6 +207,9 @@ struct FoodLexicon {
         var nounKeys: Set<String> = []
         /// Suchwort (ohne Akzent) → Schreibweise mit Akzent, klein („pate“ → „pâté“).
         var accentKeys: [String: String] = [:]
+        /// Lauf 10 (X2): Suchwort → pflanzliche Wortanfänge direkt davor („milch“ → „kokos“, „soja“ …).
+        var middleKeys: [String: [String]] = [:]
+        var nounStops: [String] = []
     }
 
     struct Hit: Equatable {
@@ -277,6 +304,12 @@ struct FoodLexicon {
                 for word: String in source.accentKeys ?? [] {
                     group.accentKeys[FoodWords.key(word)] = word.lowercased()
                 }
+                for (word, list) in source.middleKeys ?? [:] {
+                    let normalizedKey: String = FoodWords.key(word)
+                    let cover: [String] = list.map(FoodWords.key)
+                    group.middleKeys[normalizedKey] = (group.middleKeys[normalizedKey] ?? []) + cover
+                }
+                group.nounStops += (source.nounStops ?? []).map(FoodWords.key)
                 merged[name] = group
             }
         }
@@ -403,17 +436,22 @@ struct FoodLexicon {
         let eligible: Bool = (group.exemptKeys.isEmpty || group.exemptKeys.contains(key)) && !group.strictKeys.contains(key)
         guard eligible else { return false }
         let token: String = segment[index]
-        let plant: [String] = group.exempt
         let keyParts: [String] = key.split(separator: " ").map(String.init)
         let head: String = keyParts.first ?? key
-        if !token.hasPrefix(head) && startsWithAny(token, plant) { return true }
-        if index > 0 && startsWithAny(segment[index - 1], plant) { return true }
+        if !token.hasPrefix(head) && isPlantWord(token, group: group) { return true }
+        if index > 0 && isPlantWord(segment[index - 1], group: group) { return true }
         let next: Int = index + keyParts.count
         if next + 1 < segment.count && prepositions.contains(segment[next]) && !withPrepositions.contains(segment[next])
-            && startsWithAny(segment[next + 1], plant) {
+            && isPlantWord(segment[next + 1], group: group) {
             return true
         }
         return false
+    }
+
+    /// Lauf 10 (X3): Pflanzliches Wort, aber kein Merkmal. „glutenfrei“, „vegan“, „pflanzlich“, „dairy-free“ stehen auch
+    /// unter `exempt`; als Merkmal gilt der Rückbezug im Schritt („glutenfreie Nudeln“ + „Nudeln kochen.“).
+    func isPlantWord(_ word: String, group: Group) -> Bool {
+        startsWithAny(word, group.exempt) && !startsWithAny(word, group.markers + group.allergyMarkers)
     }
 
     /// Zwei Wörter, mit Bindestrich verbunden, ergeben ein Beiwort mit Bindestrich („sin“ + „gluten“ = „sin-gluten“).
@@ -456,7 +494,12 @@ struct FoodLexicon {
             let segment: [String] = piece.words
             let opensNote: Bool = piece.end == Character("(")
             let note: [String] = opensNote && number + 1 < pieces.count ? pieces[number + 1].words : []
-            let noted: Bool = !note.isEmpty && isMarkerNote(note, markers: markers)
+            var noted: Bool = !note.isEmpty && isMarkerNote(note, markers: markers)
+            // Lauf 10 (P2): „Nudeln, glutenfrei“: Ein Abschnitt nur aus Merkmalen nach dem Komma gilt fürs Wort davor
+            // (nicht für Beiwörter aus `keyMarkers`: „Brühe, Gemüse und Kartoffeln“ bleibt ein Treffer).
+            if piece.end == Character(","), number + 1 < pieces.count, isMarkerNote(pieces[number + 1].words, markers: markers) {
+                noted = true
+            }
             // Gleiche Wortgrenzen mit und ohne Akzente; sonst (nie erwartet) zählt das Suchwort ohne Akzentprüfung.
             let originalWords: [String]? = number < originals.count && originals[number].words.count == segment.count
                 ? originals[number].words : nil
@@ -510,22 +553,49 @@ struct FoodLexicon {
     func match(_ segment: [String], _ index: Int, group: Group, allergy: Bool, noted: Bool, note: [String],
                skipping: Set<String>, original: String?) -> Hit? {
         let token: String = segment[index]
+        // Lauf 10 (X4): Ausgelassene Suchwörter (`ingredientOnly`) decken ihre Stelle im Wort: Im Titel „Apfelpfannkuchen“
+        // zählt dann auch „kuchen“ darin nicht. „Rinderfrikadellen“ bleibt über „rind“ (außerhalb) ein Treffer.
+        var skippedSpans: [Range<Int>] = []
+        for skipped: String in skipping.sorted() where !skipped.contains(" ") && wordMatches(token, skipped, compound: compound) {
+            if let span: Range<Int> = FoodWords.span(of: skipped, in: token) { skippedSpans.append(span) }
+        }
         for key in group.keys where !skipping.contains(key) {
+            var middle: Int? = nil
             if key.contains(" ") {
                 guard phrase(key, at: index, in: segment) else { continue }
             } else {
-                guard wordMatches(token, key, compound: compound) else { continue }
+                if !wordMatches(token, key, compound: compound) {
+                    guard let position: Int = middlePosition(token, key: key, group: group) else { continue }
+                    middle = position
+                }
+                var span: Range<Int>? = FoodWords.span(of: key, in: token)
+                if let middle { span = middle..<(middle + key.count) }
+                if let span, skippedSpans.contains(where: { $0.lowerBound <= span.lowerBound && span.upperBound <= $0.upperBound }) {
+                    continue
+                }
             }
             // Lauf 8 (U8): „pâté“ nur mit Akzent (nicht „pâtes“, „pâte“), „Brät“ nicht „braten“.
             if let accented: String = group.accentKeys[key], let original, !original.contains(accented) { continue }
             // Lauf 8 (U8): „macinato“ nur als Hauptwort („il macinato“), nicht „pepe macinato“.
             if group.nounKeys.contains(key) && index > 0 && !nounLead.contains(segment[index - 1]) { continue }
+            // Lauf 10 (X6): „Gehacktes Basilikum“ ist gehacktes Kraut, kein Hackfleisch.
+            if group.nounKeys.contains(key) && index + 1 < segment.count
+                && group.nounStops.contains(where: { wordMatches(segment[index + 1], $0, compound: true) }) {
+                continue
+            }
             let head = key.split(separator: " ").first.map(String.init) ?? key
             // Lauf 8 (U1): Ein Bindestrich-Teil zählt wie das Wort allein („Joghurt-Bowl“ im Titel nach „Sojajoghurt“).
-            let bare = token == head || (token.hasPrefix(key) && token.count - key.count <= 2)
+            var bare: Bool = token == head || (token.hasPrefix(key) && token.count - key.count <= 2)
                 || token.split(separator: Character("-")).contains { String($0) == head }
-            var exempted: Bool = noted || isExempt(segment, index, key: key, group: group, allergy: allergy)
-            let byMarker: Bool = exempted && !hasPlantNeighbor(segment, index, key: key, group: group)
+            // Lauf 10 (X2): Mitten im Wort zählt nur der Rest ab dem Suchwort für die Nachbarprüfung („Dinkelmilchbrötchen“:
+            // „dinkel“ macht die Milch nicht harmlos).
+            var checked: [String] = segment
+            if let middle {
+                bare = false
+                checked[index] = String(Array(token)[middle...])
+            }
+            var exempted: Bool = noted || isExempt(checked, index, key: key, group: group, allergy: allergy)
+            let byMarker: Bool = exempted && !hasPlantNeighbor(checked, index, key: key, group: group)
             if !exempted, let extra: [String] = group.keyMarkers[key],
                hasKeyMarker(segment, index, key: key, extra: extra, note: note) {
                 exempted = true
@@ -534,6 +604,35 @@ struct FoodLexicon {
                 || (index > 1 && articles.contains(segment[index - 2]))
             return Hit(key: key, exempted: exempted, bare: bare, word: token, afterArticle: afterArticle,
                        referable: group.keyMarkers[key] != nil, byMarker: byMarker)
+        }
+        return nil
+    }
+
+    /// Lauf 10 (X2): Stelle eines Suchworts aus `middleKeys` mitten im Wort (nicht am Anfang, nicht am Ende): „Kräuter|butter|
+    /// baguette“, „Voll|milch|schokolade“. Nicht, wenn ein Fehlfreund die Stelle deckt („Dosenbutterbohnen“) oder ein
+    /// pflanzlicher Wortanfang direkt davor steht („Kokosmilchreis“). Wörter mit Bindestrich prüft `scan` Teil für Teil.
+    func middlePosition(_ token: String, key: String, group: Group) -> Int? {
+        guard let cover: [String] = group.middleKeys[key], compound, !token.contains("-"), token.count > key.count else { return nil }
+        let characters: [Character] = Array(token)
+        let keyCharacters: [Character] = Array(key)
+        var friends: [[Character]] = []
+        for friend: String in falseFriends + group.falseFriends where !friend.contains(" ") {
+            let plain: String = friend.replacingOccurrences(of: "-", with: "")
+            if !plain.isEmpty { friends.append(Array(plain)) }
+        }
+        for position: Int in FoodWords.occurrences(keyCharacters, in: characters) {
+            guard position >= 1 && position + keyCharacters.count < characters.count else { continue }
+            var covered: Bool = false
+            for friend: [Character] in friends {
+                for start: Int in FoodWords.occurrences(friend, in: characters)
+                where start <= position && start + friend.count >= position + keyCharacters.count {
+                    covered = true
+                }
+            }
+            if covered { continue }
+            let before: String = String(characters[0..<position])
+            if cover.contains(where: { before.hasSuffix($0) }) { continue }
+            return position
         }
         return nil
     }
@@ -626,6 +725,15 @@ struct FoodLexicon {
         var all: [(text: String, isTitle: Bool)] = []
         if let title { all.append((text: title, isTitle: true)) }
         for text: String in texts { all.append((text: text, isTitle: false)) }
+        // Lauf 10 (X5): Harmloses aus dem Titel gilt auch in den Schritten („Vegane Sahnesoße“ + „Die Sahne unterrühren“).
+        var titleHarmless = Set<String>()
+        if let title {
+            for name in names {
+                for match: Hit in scan(title, group: name, allergy: allergy, skipping: ingredientOnly) where match.exempted {
+                    titleHarmless.insert(match.key)
+                }
+            }
+        }
         for entry in all {
             for name in names {
                 // Lauf 6 (Q5): „Eis“, „Topfen“, „ijs“, „gelado“ nur in den Zutaten (`ingredientOnly`); Lauf 7: auch
@@ -633,7 +741,7 @@ struct FoodLexicon {
                 let matches: [Hit] = scan(entry.text, group: name, allergy: allergy, skipping: ingredientOnly)
                 // Lauf 8 (U6): Auch eine im selben Satz genannte harmlose Zutat zählt („Gemüsebrühe angießen und die Brühe
                 // aufkochen“).
-                var harmless: Set<String> = exemptedKeys
+                var harmless: Set<String> = exemptedKeys.union(titleHarmless)
                 for match: Hit in matches where match.exempted { harmless.insert(match.key) }
                 for match: Hit in matches where !match.exempted {
                     let onlyHarmless: Bool = match.bare && harmless.contains(match.key) && !realKeys.contains(match.key)

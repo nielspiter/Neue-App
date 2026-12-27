@@ -10,6 +10,13 @@ enum ScreenshotSetup {
     }
 }
 
+/// Lauf 10 (K12, soweit App-Mittel): leichte Umriss-Symbole in der Menüleiste statt gefüllter schwarzer. Grund, Größe und
+/// die graue Auswahl-Kapsel gehören zur Leiste von iOS.
+enum KitchenTabs {
+    static let symbols: [String] = ["refrigerator", "book", "cart", "leaf"]
+    static let variant: SymbolVariants = .none
+}
+
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -27,16 +34,16 @@ struct RootView: View {
         // „Daraus etwas kochen“ auf dem Start, die Leiste bleibt flach mit vier beschrifteten Plätzen.
         TabView(selection: $tab) {
             HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true }, onOpenProgress: { tab = "progress" })
-                .tabItem { Label(T("tab.fridge"), systemImage: "refrigerator") }
+                .tabItem { tabLabel(T("tab.fridge"), KitchenTabs.symbols[0]) }
                 .tag("home")
             SavedRecipesView(onScan: { showScan = true })
-                .tabItem { Label(T("tab.recipes"), systemImage: "book") }
+                .tabItem { tabLabel(T("tab.recipes"), KitchenTabs.symbols[1]) }
                 .tag("recipes")
             ShoppingScreen()
-                .tabItem { Label(T("tab.shopping"), systemImage: "cart") }
+                .tabItem { tabLabel(T("tab.shopping"), KitchenTabs.symbols[2]) }
                 .tag("shopping")
             ProgressScreen(onScan: { showScan = true })
-                .tabItem { Label(T("tab.progress"), systemImage: "leaf") }
+                .tabItem { tabLabel(T("tab.progress"), KitchenTabs.symbols[3]) }
                 .tag("progress")
         }
         .tint(Kitchen.ink)
@@ -74,6 +81,12 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+    }
+
+    /// Lauf 10 (K12): Symbole der Menüleiste als Umriss (iOS füllt sie sonst schwarz und schwer).
+    private func tabLabel(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .environment(\.symbolVariants, KitchenTabs.variant)
     }
 
     /// Was im Vorrat in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.

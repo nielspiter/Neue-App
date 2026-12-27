@@ -166,19 +166,8 @@ struct FridgeResultView: View {
                     }
                     .accessibilityLabel(T("common.close"))
                 }
-                // Lauf 8 (G1): links oben nur ein Symbol „Neu fotografieren“ (vorher „✨ …“ abgeschnitten in der Kapsel von
-                // iOS). „KI-Schätzung aus dem Foto“ steht jetzt unter „5 Zutaten erkannt“.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        Haptics.tap()
-                        retake()
-                    } label: {
-                        Image(systemName: "camera")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(Kitchen.ink)
-                    }
-                    .accessibilityLabel(T("result.none.retake"))
-                }
+                // Lauf 10 (K15): oben nur noch das ×. „Neues Foto machen“ steht als Textknopf unter „5 Zutaten erkannt“
+                // (vorher ein Kamera-Knopf, gleich gestaltet wie das ×).
             }
         }
     }
@@ -204,9 +193,23 @@ struct FridgeResultView: View {
                             .foregroundStyle(Kitchen.ink)
                         }
                         // Lauf 8 (G1): Quelle der Angaben hier statt abgeschnitten oben links.
-                        Label(SourceNote(.estimated).text, systemImage: "sparkles")
-                            .font(.footnote)
-                            .foregroundStyle(Kitchen.secondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Label(SourceNote(.estimated).text, systemImage: "sparkles")
+                                .font(.footnote)
+                                .foregroundStyle(Kitchen.secondary)
+                            Spacer(minLength: 8)
+                            // Lauf 10 (K15): Kamera als Textknopf statt als zweiter runder Knopf neben dem ×.
+                            Button {
+                                Haptics.tap()
+                                retake()
+                            } label: {
+                                Label(T("result.none.retake"), systemImage: "camera")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("result.cook.title"))
@@ -218,7 +221,8 @@ struct FridgeResultView: View {
                             .font(.subheadline)
                             .foregroundStyle(Kitchen.secondary)
                     }
-                    .padding(.top, 6)
+                    // Lauf 10 (K15): mehr Luft zwischen „5 Zutaten erkannt“ und der Hauptzeile (vorher zwei dichte Überschriften).
+                    .padding(.top, 14)
 
                     // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                     let plan = ResultPlan(analysis, diet: diet, allergies: allergies)

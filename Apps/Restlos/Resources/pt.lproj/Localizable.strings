@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Pratos de aproveitamento esta semana";
 "progress.week.metric.streak" = "Dias seguidos a cozinhar";
 "progress.week.metric.streak.one" = "Dia seguido a cozinhar";
+"saved.open.title" = "Para cozinhar";

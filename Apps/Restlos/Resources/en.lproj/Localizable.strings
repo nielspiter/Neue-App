@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Leftover meals this week";
 "progress.week.metric.streak" = "Days in a row cooking";
 "progress.week.metric.streak.one" = "Day in a row cooking";
+"saved.open.title" = "Up next";

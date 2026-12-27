@@ -101,7 +101,10 @@
         "sole",
         "beefsteaktomate",
         "reiswaffel",
-        "maiswaffel"
+        "maiswaffel",
+        "waffeleisen",
+        "pizzatomate",
+        "pizzagewürz"
       ],
       "notFalseFriends": [
         "buchweizennudel",
@@ -113,7 +116,24 @@
         "topfen",
         "klops",
         "bulette",
-        "frikadelle"
+        "frikadelle",
+        "pfannkuchen",
+        "waffel",
+        "kartoffelpüree",
+        "kartoffelbrei",
+        "kartoffelstock",
+        "kartoffelgratin",
+        "kartoffelpuffer",
+        "reibekuchen",
+        "kaiserschmarrn",
+        "auflauf",
+        "pizza",
+        "lasagne",
+        "quiche",
+        "flammkuchen",
+        "grießbrei",
+        "bolognese",
+        "carbonara"
       ],
       "startOnly": [
         "ente",
@@ -208,7 +228,19 @@
             "fischstäbchen",
             "wan-tan",
             "wantan",
-            "wan tan"
+            "wan tan",
+            "frikadelle",
+            "bulette",
+            "klops",
+            "schnitzel",
+            "cordon bleu",
+            "backfisch",
+            "quiche",
+            "müsli",
+            "bratwurst",
+            "leberkäse",
+            "kartoffelpuffer",
+            "kaiserschmarrn"
           ],
           "exempt": [
             "reis",
@@ -313,8 +345,82 @@
             "semmelknödel",
             "serviettenknödel",
             "pfannkuchen",
-            "waffel"
+            "waffel",
+            "lasagne",
+            "pizza",
+            "quiche",
+            "flammkuchen",
+            "auflauf",
+            "grießbrei",
+            "cordon bleu",
+            "kaiserschmarrn"
           ],
+          "strictKeys": [
+            "lasagne",
+            "pizza",
+            "quiche",
+            "flammkuchen",
+            "auflauf",
+            "grießbrei",
+            "cordon bleu"
+          ],
+          "middleKeys": {
+            "milch": [
+              "kokos",
+              "soja",
+              "hafer",
+              "pflanz",
+              "vegan"
+            ],
+            "butter": [
+              "erdnuss",
+              "mandel",
+              "cashew",
+              "kakao",
+              "shea",
+              "kokos",
+              "soja",
+              "pflanz",
+              "vegan"
+            ],
+            "käse": [
+              "cashew",
+              "pflanz",
+              "vegan"
+            ],
+            "quark": [
+              "soja",
+              "mandel",
+              "pflanz",
+              "vegan"
+            ],
+            "joghurt": [
+              "soja",
+              "kokos",
+              "hafer",
+              "mandel",
+              "cashew",
+              "pflanz",
+              "vegan"
+            ],
+            "jogurt": [
+              "soja",
+              "kokos",
+              "hafer",
+              "mandel",
+              "cashew",
+              "pflanz",
+              "vegan"
+            ],
+            "sahne": [
+              "soja",
+              "hafer",
+              "kokos",
+              "mandel",
+              "pflanz",
+              "vegan"
+            ]
+          },
           "exempt": [
             "hafer",
             "soja",
@@ -351,6 +457,17 @@
             "kakaobutter",
             "chiapudding",
             "chia pudding",
+            "pizzateig",
+            "pizzaboden",
+            "pizzamehl",
+            "pizzasauce",
+            "pizzasoße",
+            "lasagneplatte",
+            "lasagneblatt",
+            "lasagneblätter",
+            "flammkuchenteig",
+            "auflaufform",
+            "quicheform",
             "crushed eis",
             "gestoßen eis",
             "zerstoßen eis",
@@ -415,13 +532,34 @@
             "waffel",
             "semmelknödel",
             "serviettenknödel",
-            "béarnaise"
+            "béarnaise",
+            "frikadelle",
+            "bulette",
+            "klops",
+            "schnitzel",
+            "backfisch",
+            "bandnudel",
+            "kartoffelpuffer",
+            "reibekuchen",
+            "kaiserschmarrn"
+          ],
+          "exempt": [
+            "reis",
+            "glas",
+            "soja",
+            "mungbohnen"
+          ],
+          "exemptKeys": [
+            "bandnudel"
           ],
           "markers": [
-            "vegan"
+            "vegan",
+            "ohne-ei",
+            "eifrei"
           ],
           "falseFriends": [
-            "eis"
+            "eis",
+            "ohne ei"
           ]
         },
         "fish": {
@@ -609,6 +747,36 @@
           ],
           "nounKeys": [
             "gehacktes"
+          ],
+          "nounStops": [
+            "basilikum",
+            "petersilie",
+            "schnittlauch",
+            "koriander",
+            "dill",
+            "kraut",
+            "kräuter",
+            "gemüse",
+            "obst",
+            "ei",
+            "nuss",
+            "nüsse",
+            "mandel",
+            "walnuss",
+            "haselnuss",
+            "pistazie",
+            "kerne",
+            "rosmarin",
+            "thymian",
+            "salbei",
+            "minze",
+            "oregano",
+            "estragon",
+            "majoran",
+            "ingwer",
+            "knoblauch",
+            "zwiebel",
+            "chili"
           ],
           "keyMarkers": {
             "maultasche": [
@@ -802,7 +970,18 @@
       ],
       "ingredientOnly": [
         "batter",
-        "toast"
+        "toast",
+        "pancake",
+        "waffle",
+        "crepe",
+        "mashed potato",
+        "potato gratin",
+        "lasagna",
+        "lasagne",
+        "quiche",
+        "pizza",
+        "carbonara",
+        "bolognese"
       ],
       "articles": [
         "the"
@@ -897,7 +1076,13 @@
             "fish finger",
             "fish stick",
             "wonton",
-            "won ton"
+            "won ton",
+            "muesli",
+            "granola",
+            "porridge",
+            "nugget",
+            "quiche",
+            "cordon bleu"
           ],
           "exempt": [
             "rice",
@@ -1016,13 +1201,26 @@
             "brioche",
             "croissant",
             "pancake",
-            "waffle"
+            "waffle",
+            "lasagna",
+            "lasagne",
+            "pizza",
+            "pudding",
+            "quiche",
+            "crepe",
+            "cordon bleu"
           ],
           "strictKeys": [
             "pesto",
             "tortellini",
             "tortelloni",
-            "ravioli"
+            "ravioli",
+            "lasagna",
+            "lasagne",
+            "pizza",
+            "pudding",
+            "quiche",
+            "cordon bleu"
           ],
           "exempt": [
             "oat",
@@ -1057,7 +1255,17 @@
             "butter lettuce",
             "apple butter",
             "buttercup",
-            "custard apple"
+            "custard apple",
+            "pizza dough",
+            "pizza base",
+            "pizza crust",
+            "pizza sauce",
+            "lasagna sheet",
+            "lasagna noodle",
+            "lasagne sheet",
+            "black pudding",
+            "chia pudding",
+            "chiapudding"
           ]
         },
         "nuts": {
@@ -1120,13 +1328,32 @@
             "tortelloni",
             "ravioli",
             "waffle",
-            "béarnaise"
+            "béarnaise",
+            "nugget",
+            "cordon bleu",
+            "crepe",
+            "tagliatelle",
+            "pappardelle",
+            "fettuccine"
+          ],
+          "exempt": [
+            "rice",
+            "glass",
+            "soy",
+            "konjac"
+          ],
+          "exemptKeys": [
+            "tagliatelle",
+            "pappardelle",
+            "fettuccine"
           ],
           "markers": [
-            "vegan"
+            "vegan",
+            "egg-free"
           ],
           "falseFriends": [
-            "custard apple"
+            "custard apple",
+            "without egg"
           ]
         },
         "fish": {

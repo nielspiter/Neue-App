@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Plats anti-gaspi cette semaine";
 "progress.week.metric.streak" = "Jours de cuisine d'affilée";
 "progress.week.metric.streak.one" = "Jour de cuisine d'affilée";
+"saved.open.title" = "À cuisiner";

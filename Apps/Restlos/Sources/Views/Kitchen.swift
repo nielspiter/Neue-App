@@ -81,6 +81,13 @@ enum Kitchen {
     static let barClearance: CGFloat = 96
     /// Lauf 8 (G8): Abstand unter dem Rezept-Inhalt über „Jetzt kochen“: Knopfhöhe + 24.
     static let buttonClearance: CGFloat = 56 + 24
+    /// Lauf 10 (K1–K4): Höhe der schwebenden Menüleiste von iOS (rund).
+    static let tabBarHeight: CGFloat = 64
+    /// Lauf 10 (K1–K4), Grundregel: Kein Inhalt endet unter Hauptknopf oder Menüleiste. Innenabstand unten auf Seiten mit
+    /// beidem = Knopf + Leiste + 16 pt.
+    static let buttonBarClearance: CGFloat = buttonHeight + tabBarHeight + 16
+    /// Lauf 10 (K2): Der Hauptknopf sitzt 4 pt über der Menüleiste (angedockt) statt als zweite schwebende Ebene.
+    static let dockGap: CGFloat = 4
 
     // Schrift: Serifen (New York) nur für die Hauptzeile und Rezepttitel, sonst SF.
     static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
@@ -185,8 +192,10 @@ enum FridgeNote {
 
 /// Lauf 8 (G6, G8, G10): Grund hinter einem schwebenden Hauptknopf: 24 pt weicher Verlauf über dem Knopf, darunter deckend
 /// bis zum unteren Rand (auch hinter der Menüleiste). Vorher schien der Inhalt halb durch Knopf und Leiste.
+/// Lauf 10 (K2–K4): Verlauf 40 statt 24 pt: Was unter dem Knopf weiterläuft, blendet sichtbar aus, statt abgeschnitten
+/// auszusehen („Haferflocken“, „Fehlt: …“, „5 Schritte“).
 struct KitchenBottomFade: View {
-    static let fade: CGFloat = 24
+    static let fade: CGFloat = 40
 
     var body: some View {
         VStack(spacing: 0) {
@@ -244,11 +253,18 @@ struct FridgeView: View {
                     .font(.footnote)
                     .foregroundStyle(Kitchen.secondary)
             } else if shelf.columns == 0 {
-                // Lauf 8 (G6): Kapseln brechen um, statt zur Seite zu laufen: Die dritte Kapsel stand vorher nur halb da
-                // („H…/no…“) und schien unter dem Knopf durch.
-                FlowLayout(spacing: 8) {
-                    ForEach(shelf.items) { item in
-                        itemButton(item) { LaterCapsule(item: item) }
+                // Lauf 8 (G6): Kapseln brechen um, statt zur Seite zu laufen. Lauf 10 (K2): in zwei gleich breiten Spalten
+                // (`LaterCapsule.columns`), damit „Hat Zeit“ geordnet und vollständig zweispaltig steht.
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    ForEach(Array(FridgeShelf.rows(shelf.items, columns: LaterCapsule.columns).enumerated()), id: \.offset) { _, row in
+                        GridRow {
+                            ForEach(row) { item in
+                                itemButton(item) { LaterCapsule(item: item, fills: true) }
+                            }
+                            ForEach(row.count..<LaterCapsule.columns, id: \.self) { _ in
+                                Color.clear.gridCellUnsizedAxes(.vertical)
+                            }
+                        }
                     }
                 }
             } else {
@@ -385,6 +401,11 @@ struct SoonCard: View {
 /// „Hat Zeit“: Kapsel 44 pt hoch, Bild 24, Name 15, Tage 13 (Verbesserung 3).
 struct LaterCapsule: View {
     let item: PantryItem
+    /// Lauf 10 (K2): in der Spalte volle Breite; der Name wird eher etwas kleiner als abgeschnitten.
+    var fills: Bool = false
+
+    /// Lauf 10 (K2): „Hat Zeit“ in zwei Spalten.
+    static let columns: Int = 2
 
     var body: some View {
         HStack(spacing: 8) {
@@ -392,14 +413,18 @@ struct LaterCapsule: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Lauf 7 (Rest): Name nie abgeschnitten („Naturjoghu…“); die Kapsel wird breiter, die Reihe lässt sich wischen.
                 Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink).lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(fills ? 0.7 : 1)
+                    .fixedSize(horizontal: !fills, vertical: false)
                 Text(FridgeNote.days(item.daysLeft())).font(.footnote).foregroundStyle(Kitchen.secondary).lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .minimumScaleFactor(fills ? 0.8 : 1)
+                    .fixedSize(horizontal: !fills, vertical: false)
             }
+            if fills { Spacer(minLength: 0) }
         }
         .padding(.leading, 10)
         .padding(.trailing, 14)
         .frame(minHeight: 44)
+        .frame(maxWidth: fills ? .infinity : nil, alignment: .leading)
         .background {
             Capsule().fill(Kitchen.surface).shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         }
@@ -430,14 +455,7 @@ struct EmptyFridgeView: View {
                 .frame(height: Self.sceneHeight)
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
-                .overlay {
-                    // Lauf 7 (E9): Das Symbol steht auf dem Regalboden, die Linie läuft darunter statt hindurch
-                    // (sah durchgestrichen aus).
-                    Image(systemName: "camera")
-                        .font(.system(size: 26, weight: .regular))
-                        .foregroundStyle(Kitchen.secondary)
-                        .offset(y: EmptyFridgeView.cameraLift)
-                }
+                // Lauf 10 (K8): kein Kamera-Symbol mehr auf dem Regal; es wiederholte nur den Kamera-Knopf darunter.
                 .accessibilityHidden(true)
             Text(message)
                 .font(.body)
@@ -451,11 +469,14 @@ struct EmptyFridgeView: View {
                     .foregroundStyle(Kitchen.ink)
             }
         }
-        .padding(12)
+        // Lauf 10 (K8): innen oben und unten je 16 pt, Höhe nach Inhalt (vorher 12 oben, 55–65 leer unten).
+        .padding(Self.innerPadding)
         .frame(maxWidth: .infinity)
-        .frame(minHeight: height, alignment: .top)
         .kitchenCard()
     }
+
+    /// Lauf 10 (K8): gleicher Innenrand oben und unten.
+    static let innerPadding: CGFloat = 16
 }
 
 /// Namen als Satz in der Sprache des iPhones („Reis und Spinat“), höchstens drei.
@@ -468,11 +489,15 @@ enum NameList {
 }
 
 /// Kennzeichnung „Beispieldaten“ für die automatischen Bildschirmfotos (einmal je Seite, nicht in jedem Titel).
+/// Lauf 10 (K11): bleibt sichtbar (ehrlich: es sind Beispieldaten), aber dezent als kleine Kopfzeile unter dem Titel statt
+/// mitten in der Seite.
 struct SampleDataNote: View {
+    static var isShown: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+
     var body: some View {
-        if UserDefaults.standard.bool(forKey: "seedDemo") {
+        if Self.isShown {
             Label(T("demo.note"), systemImage: "info.circle")
-                .font(.caption)
+                .font(.caption2)
                 .foregroundStyle(Kitchen.secondary)
         }
     }

@@ -1009,17 +1009,23 @@ extension Staples {
     /// Lauf 9 (W9): Gewürz-Namen sind in beide Richtungen gleich, gemahlen oder nicht: „Zimt gemahlen“ im Grundvorrat
     /// deckt „Zimt“, „Paprika“ deckt „Paprikapulver“ und umgekehrt. Frisches bleibt getrennt („rote Paprika“,
     /// „Paprikaschoten“, „Ingwer“), ebenso Geräuchertes („Paprika geräuchert“).
+    /// Lauf 10 (X7): Fehlt bloßes „Paprika“ oder „2 Paprika“ (de, nl: das Gemüse), streicht es kein „Paprikapulver“ und kein
+    /// „Paprika edelsüß“, nur derselbe bloße Name im Grundvorrat.
     static func toBuy(_ missing: [String], staples: [String], language: String = AppLanguage.current) -> [String] {
         missing.filter { name in
             !Pantry.parts(name).allSatisfy { part in
-                let kind: String? = spiceKind(part, language: language)
+                let plainKind: String? = spiceKind(part, language: language)
+                let kind: String? = missingSpiceKind(part, language: language)
                 let fresh: Bool = kind == nil && Pantry.keyWords(part).contains { word in
                     Pantry.freshAndSpiceWords.contains { word.hasPrefix($0) }
                 }
                 return staples.contains { staple in
                     let stapleKind: String? = spiceKind(staple, language: language)
                     // Gewürz im Grundvorrat („Paprika“) streicht nichts Frisches („rote Paprika“, „Paprikaschoten“).
-                    if fresh && stapleKind != nil { return false }
+                    if fresh && stapleKind != nil {
+                        guard plainKind != nil, missingSpiceKind(staple, language: language) == nil else { return false }
+                        return Pantry.matches(part, staple, language: language, looseState: true, oneWay: true)
+                    }
                     if Pantry.matches(part, staple, language: language, looseState: true, oneWay: true) { return true }
                     guard let kind else { return false }
                     return stapleKind == kind
@@ -1057,6 +1063,30 @@ extension Staples {
         }
         guard rest.count == 1 else { return nil }
         return spiceNames[rest[0]]
+    }
+
+    /// Lauf 10 (X7): Gewürz-Namen, die allein auch Gemüse heißen (de, nl „Paprika“, „2 Paprika“ = Schoten).
+    static let ambiguousSpices: Set<String> = ["paprika"]
+
+    /// Lauf 10 (X7): Wörter, die ein mehrdeutiges Gewürz als Gewürz ausweisen („1 TL Paprika“, „Paprika edelsüß“).
+    static let spiceHintWords: Set<String> = ["el", "tl", "msp", "prise", "pulver", "edelsuss", "rosenscharf", "powder", "tsp",
+                                              "tbsp", "pinch"]
+
+    /// Lauf 10 (X7): Gewürz einer fehlenden Zutat. Auf Deutsch und Niederländisch ist bloßes „Paprika“ das Gemüse: Nur mit
+    /// Menge, „Pulver“, „edelsüß“ oder „gemahlen“ streicht es ein Gewürz im Grundvorrat („Paprikapulver“). Im Grundvorrat
+    /// selbst bleibt „Paprika“ das Gewürz (`spiceKind`).
+    static func missingSpiceKind(_ name: String, language: String) -> String? {
+        guard let kind: String = spiceKind(name, language: language) else { return nil }
+        guard language == "de" || language == "nl" else { return kind }
+        var rest: [String] = []
+        for word: String in Pantry.words(name) {
+            if Pantry.stateWord(word) != nil || spiceExtraWords.contains(word) || Pantry.spiceWords.contains(word) { continue }
+            rest.append(word)
+        }
+        guard let first: String = rest.first, ambiguousSpices.contains(first) else { return kind }
+        if Pantry.states(name, language: language).contains("ground") { return kind }
+        if Pantry.words(name).contains(where: { spiceHintWords.contains($0) }) { return kind }
+        return nil
     }
 }
 

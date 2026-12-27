@@ -334,3 +334,4 @@
 "progress.week.metric.cooked" = "Dania z resztek w tym tygodniu";
 "progress.week.metric.streak" = "Dni gotowania z rzędu";
 "progress.week.metric.streak.one" = "Dzień gotowania z rzędu";
+"saved.open.title" = "Do ugotowania";

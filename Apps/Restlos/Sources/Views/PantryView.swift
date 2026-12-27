@@ -48,8 +48,24 @@ struct AddPantryItemSheet: View {
 /// und die schnellen Knöpfe des Blatts „Bearbeiten“ (getestet).
 enum UseByLabel {
     static let quickDays: [Int] = [1, 3]
-    /// Kopfzeile, Bild mit Name, Menge, Datum, Knöpfe, Hinweis: so hoch wie der Inhalt.
-    static let sheetHeight: CGFloat = 470
+    /// Kopfzeile, Bild mit Name, Menge, Datum, Knöpfe, Hinweis: so hoch wie der Inhalt. Lauf 10 (K10): 410 statt 470
+    /// (eine Zeile weniger, vorher rund 100 pt leer unter dem Hinweis).
+    static let sheetHeight: CGFloat = 410
+
+    /// Lauf 10 (K10): Stand eines Vorrats beim Öffnen des Blatts (für „Abbrechen“).
+    struct Snapshot: Equatable {
+        let name: String
+        let amount: String
+        let useBy: Date
+    }
+
+    /// Lauf 10 (K10): Datum nur in Worten („Heute“, „In 3 Tagen“, „Seit 2 Tagen drüber“), ohne das Datum in Klammern:
+    /// Das steht schon in der Auswahl daneben.
+    static func words(for date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let full: String = text(for: date, now: now, calendar: calendar)
+        let suffix: String = " (" + date.formatted(.dateTime.day().month(.twoDigits)) + ")"
+        return full.hasSuffix(suffix) ? String(full.dropLast(suffix.count)) : full
+    }
     /// Lauf 8 (G7): Abstand zwischen den Gruppen im Blatt.
     static let sectionSpacing: CGFloat = 16
 
@@ -83,6 +99,8 @@ struct EditPantryItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var item: PantryItem
+    /// Lauf 10 (K10): Stand beim Öffnen, für „Abbrechen“.
+    @State private var original: UseByLabel.Snapshot?
 
     var body: some View {
         NavigationStack {
@@ -95,25 +113,28 @@ struct EditPantryItemSheet: View {
                             .frame(width: 40, height: 40)
                             .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .accessibilityHidden(true)
+                        // Lauf 10 (K10): Felder ohne Stift (zwei Stifte wirkten unruhig); das Feld selbst zeigt die Eingabe.
                         TextField(T("pantry.add.name"), text: $item.name, prompt: Text(T("pantry.add.name")).foregroundColor(Kitchen.placeholder))
                             .font(.headline)
-                        Image(systemName: "pencil").foregroundStyle(Kitchen.secondary).accessibilityHidden(true)
                     }
-                    HStack {
-                        TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
-                        Image(systemName: "pencil").foregroundStyle(Kitchen.secondary).accessibilityHidden(true)
-                    }
+                    TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
                 }
                 SwiftUI.Section {
-                    DatePicker(T("pantry.edit.date"), selection: $item.useBy, displayedComponents: .date)
-                    // Lauf 7 (E14): „Heute (27.12.)“ in Worten und schnelle Knöpfe +1 / +3 Tage. Lauf 8 (G7): heute oder
-                    // drüber in Rot (Rot heißt „heute verbrauchen“).
+                    // Lauf 10 (K10): das Datum nur einmal (in der Auswahl rechts); links „Verbrauchen bis“ und darunter in
+                    // Worten „Heute“, „In 3 Tagen“ (ohne das Datum noch einmal in Klammern).
+                    DatePicker(selection: $item.useBy, displayedComponents: .date) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("pantry.edit.date"))
+                                .foregroundStyle(Kitchen.ink)
+                            Text(UseByLabel.words(for: item.useBy))
+                                .font(.footnote.weight(UseByLabel.isUrgent(item.useBy) ? .semibold : .regular))
+                                .foregroundStyle(UseByLabel.isUrgent(item.useBy) ? Kitchen.today : Kitchen.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                    }
+                    // Lauf 7 (E14): schnelle Knöpfe +1 / +3 Tage.
                     HStack(spacing: 8) {
-                        Text(UseByLabel.text(for: item.useBy))
-                            .font(.subheadline.weight(UseByLabel.isUrgent(item.useBy) ? .semibold : .regular))
-                            .foregroundStyle(UseByLabel.isUrgent(item.useBy) ? Kitchen.today : Kitchen.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
                         ForEach(UseByLabel.quickDays, id: \.self) { days in
                             Button(days == 1 ? T("pantry.edit.plus.one") : T("pantry.edit.plus", days)) {
@@ -148,6 +169,9 @@ struct EditPantryItemSheet: View {
             .toolbar(.hidden, for: .navigationBar)
             // Lauf 8 (G7): eigene Kopfzeile, „Fertig“ als Text innerhalb des Blatts (die Kapsel von iOS ragte über die Kante).
             .safeAreaInset(edge: .top, spacing: 0) { sheetHeader }
+            .onAppear {
+                if original == nil { original = UseByLabel.Snapshot(name: item.name, amount: item.amount, useBy: item.useBy) }
+            }
         }
     }
 
@@ -158,6 +182,19 @@ struct EditPantryItemSheet: View {
                 .foregroundStyle(Kitchen.ink)
                 .accessibilityAddTraits(.isHeader)
             HStack {
+                // Lauf 10 (K10): links „Abbrechen“ als Gegenstück zu „Fertig“: setzt Name, Menge und Datum zurück.
+                Button(T("common.cancel")) {
+                    if let original {
+                        item.name = original.name
+                        item.amount = original.amount
+                        item.useBy = original.useBy
+                    }
+                    dismiss()
+                }
+                .font(.body)
+                .foregroundStyle(Kitchen.ink)
+                .frame(minWidth: 44, minHeight: 44)
+                .buttonStyle(.plain)
                 Spacer(minLength: 0)
                 Button(T("common.done")) {
                     try? context.save()
@@ -299,6 +336,8 @@ struct ShoppingList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: ShoppingLayout.spacing) {
                 header
+                // Lauf 10 (K11): „Beispieldaten“ dezent als Kopfzeile unter dem Titel (vorher mitten in der Seite).
+                SampleDataNote()
                 addField
                 if !open.isEmpty {
                     sectionTitle(T("shopping.open", open.count))
@@ -329,7 +368,6 @@ struct ShoppingList: View {
                 } else {
                     emptyHint
                 }
-                SampleDataNote()
             }
             .padding(.horizontal, Kitchen.edge)
             .padding(.top, 8)
