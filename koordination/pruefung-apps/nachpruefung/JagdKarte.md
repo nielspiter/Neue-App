@@ -71,3 +71,140 @@ Bilder: hell = a75c131b9/63a1a89ce (aktuell). **9-*-dunkel = 439e2d007, vor D13�
 | D15 | bestanden hell; Ring braucht Inhaber | 6-ansitz: „3 Bft · von Hand · 9:41“ einzeilig; gelber Ring bleibt (Widerspruch D5/D15); 9-ansitz-dunkel veraltet |
 | D16 | durchgefallen | 7-ich: 2 Fußnoten, Trennung „dei-nes“, „Einrichtungen: 6“ unverändert; Füllung hell ok |
 | D17 | bestanden hell | 4-plus ohne Kästchen, Abschuss gold; 3-karte Kirrung/Kamera beschriftet; 9-karte-dunkel (alt) ohne Namen |
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Nur gelesen: Es gibt hier keinen Swift-Übersetzer und kein Gerät.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Vor dem Umbau | `9f6860edf` (24.12., 23:28) | letzter Stand vor dem ersten Umbau-Commit `9775116ef` (25.12., 00:34); 45 Tests |
+| Letzter formal nachgeprüfter Stand | `308bb2d7d` (Lauf 4, 22.12.) | Bericht oben |
+| Letzter Stand mit grünen Tests laut Commit-Text | `3ca540c1c` (25.12., 22:47) | 111 Tests im Quelltext |
+| Heute | `4edc61eba` (26.12., 08:05) | acht Commits seitdem, alle selbst mit „ungetestet“ beschriftet; 122 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/JagdKarte/Sources/` oder `Apps/JagdKarte/Sources/Views/`. „alt“ = `9f6860edf`.
+
+**Urteil: noch nicht bestanden.** Keine Hauptfunktion ist verloren und kein schwerer Fehler gefunden. Offen sind vier mittlere Mängel (N1 bis N4) und das Ergebnis des laufenden Mac-Laufs 52113123772. Bis er grün ist, gilt der heutige Stand als ungetestet.
+
+## 1. Funktionen vorher und heute
+
+| Funktion vor dem Umbau | Heute | Ergebnis, Beleg |
+|---|---|---|
+| Menü Karte, Strecke, Plus, Ansitz, Ich | da, eigene Leiste | bestanden, RootView:137-202 |
+| Plus: Abschuss, Sichtung, Einrichtung, Revier; Grenze 1 Revier und 8 Einrichtungen | da | bestanden, RootView:100-134, Recipe `freeReviere`/`freeFacilities` |
+| Langer Druck auf die Karte | da | bestanden, MapScreen:159-166, 322-330 |
+| Revier zeichnen (Tippen, Fadenkreuz, Rückgängig), Namen geben, Grenze neu zeichnen | da | bestanden, MapScreen:318-321, 666-687, 958-1060 |
+| Revier wechseln (Karte und Ansitz) | da | bestanden, MapScreen:666, SitView:123 |
+| Revier umbenennen, löschen | da | bestanden, ProfileScreen:156-169 |
+| **Reviergröße in Hektar und Zahl der Einrichtungen unter „Ich“** | **weg** | **nicht bestanden, N2** |
+| Kartenart, Ebenen | da, als Blatt mit Bildern | bestanden, LayersSheet |
+| Kirrung, Kamera und Co. auf der Karte | verändert: in der Übersicht anfangs aus | bestanden mit Rest N8, MapScreen:54, 109-112 |
+| Abschüsse und Sichtungen auf Wunsch oder nah | da; Sichtungen ohne Platz erst beim Hineinzoomen | bestanden, MapScreen:269-286 |
+| Standort, Kompass, Maßstab | da | bestanden, MapScreen:303, 590, 754 |
+| Wind von Hand mit Stärke, Wind aus Apple Wetter, Uhrzeit des Windes | da | bestanden, MapScreen:1152-1314, WindStore:86-138 |
+| Büchsenlicht im Kartenkopf | da, jetzt unten mit Band und Stundenwahl | bestanden, MapScreen:849-897 |
+| Reihe aller Sitze unten auf der Karte | verändert: nur die beste Wahl; alle Sitze auf der Karte und im Reiter „Ansitz“ | bestanden, SitView:202 |
+| Sitz: Urteil, Grund, Verschieben, Bearbeiten, Eintragen | da, als eigene Seite; dazu besserer Sitz | bestanden, SeatScreen:358-389, 566-577 |
+| Ringe 100 bis 300 m | da, aber anfangs aus und im Menü „…“ | bestanden, SeatScreen:30, 569; Ladentext siehe N6 |
+| Letzter Abschuss **und** letzte Sichtung am Sitz | verändert: nur der jüngste Eintrag, und nicht, wenn ein besserer Sitz gezeigt wird | bestanden mit Rest N6, SeatScreen:411-418, 455 |
+| Ansitz: Tag wählen, Uhr läuft mit, Sitze nach Eignung, Sonne, Nachtzeit, Mond | da | bestanden, SitView:86-97, 135-155, 344-376 |
+| Strecke je Sitz (Premium) | da | bestanden, SitView:380-423 |
+| Strecke: Jahr, Wildart, Revier filtern; Aufschlüsselung; Teilen als Text; Tabelle (Premium) | da | bestanden, LogView:145, 168-172, 240-253, 435-450 |
+| Jagdart in der Streckenzeile | weg aus der Zeile, steht noch im geöffneten Eintrag | klein, N10 (LogView:352, 414; alt LogView:225) |
+| Abschuss, Sichtung, Einrichtung eintragen, ändern, löschen, Foto | da | bestanden, Forms:241, 679-711, 803, 953, 958-1148 |
+| Sichern, Einlesen, alles löschen, Käufe wiederherstellen, Abo verwalten, Sprache, Hilfe, Datenschutz | da | bestanden, ProfileScreen:394, 441-513 |
+| „So rechnet die App“ mit Gesetz und Hinweis auf Österreich und Schweiz | da, zwei Wege | bestanden, SitView:427, ProfileScreen:522-528, Text `about.night` in 8 Sprachen |
+
+Neu seit dem Umbau: Ansitz beginnen und beenden, Liste der Ansitze, Stundenwahl, Vorschlag eines besseren Sitzes, Auswertung „Wind bei deinen Erfolgen“, Aussehen „Nachts dunkel“, Hinweis ohne Netz.
+
+## 2. Neue Mängel
+
+### N1, mittel, Verdacht: Absturz beim Löschen einer Einrichtung möglich
+- **Ablauf:** Karte, Sitz antippen, „…“, Einrichtung bearbeiten, Einrichtung löschen, bestätigen.
+- **Ursache:** Das Formular schließt und löscht nach 0,5 Sekunden (Forms:1008-1010, 22-29). Die Sitzseite darunter bleibt offen und hält denselben Sitz (SeatScreen:10, MapScreen:216-222). Sie wird erst nach dem Löschen weich ausgeblendet und kann dabei noch den gelöschten Sitz lesen. Davor warnt der Code selbst (Forms:20-21). Das Löschen setzt `focus.seatID` nirgends zurück. Alt war es eine kleine Karte ohne Übergang.
+- **Lösung:** beim Bestätigen zuerst `focus.seatID = nil`, dann schließen und löschen.
+- **Test:** Bedienungstest: Sitz öffnen, bearbeiten, löschen; die Karte steht da, die App lebt, der Sitz ist weg. Sicher nur am Simulator oder Gerät zu klären.
+
+### N2, mittel: Reviergröße nicht mehr zu finden
+- **Ablauf:** Revier zeichnen, Namen geben, später die Größe nachsehen. Sie steht nirgends.
+- **Ursache:** Hektar kommen nur noch in der Namensfrage nach dem ersten Zeichnen vor (MapScreen:180). `Revier.hectares` (Models:25) wird nicht mehr benutzt. Nach „Grenze neu zeichnen“ kommt keine Namensfrage, also nie eine Zahl. Alt: ProfileScreen:91 mit Größe und Zahl der Einrichtungen. „So rechnet die App“ erklärt die Hektar weiter.
+- **Lösung:** Hektar und Zahl der Einrichtungen unter „Ich“ zum Reviernamen setzen, nach dem Neuzeichnen die neue Größe zeigen.
+- **Test:** Zeile zum Revier als Funktion; enthält bei einer bekannten Fläche die Hektarzahl, nach geänderter Grenze die neue.
+
+### N3, mittel, Fund für alle Apps: Datenschutz-Datei unvollständig
+- **Beleg:** `Resources/PrivacyInfo.xcprivacy` nennt nur Einstellungen (CA92.1). Der Kern liest Änderungszeiten von Dateien (`PhotoCore/AI/ResultCache.swift`:41, 62, 65) und hat keine eigene Datenschutz-Datei. Auch `core.resetOnboarding()` ruft diesen Teil auf. Nur 1 von 29 Apps auf diesem Zweig nennt den Grund.
+- **Folge:** Apple kann das Hochladen beanstanden.
+- **Lösung:** Dateizeitstempel mit Grund C617.1 ergänzen.
+- **Test:** `scripts/`-Prüfung oder App-Test: Die Datei nennt beide Gründe.
+
+### N4, mittel: Länge der Geruchsfahne ist eine Annahme, steht aber nirgends als solche
+- **Beleg:** 330, 450 oder 570 m je nach Windstärke sind feste Werte, im Code steht „Ein Bild, keine Messung“ (Game:288-292). Auf der Sitzseite wird die Fahne maßstäblich neben Ringen von 100 bis 300 m gezeichnet (SeatScreen, `map.length(meters:)`), beim laufenden Ansitz ohne Rose. In der Übersicht ist die Fahne der Empfehlung seit dem 26.12. bis 1,7-mal so lang (Support, `PlumeRoom.leading`). „So rechnet die App“ sagt nichts zu Fahne und „knapp“ (ProfileScreen:522-527).
+- **Folge:** Wer die Ringe nutzt, liest die Fahne als gemessene Reichweite.
+- **Lösung:** Absatz „Geruch und Wind“ in 8 Sprachen: Die Fahne zeigt die Richtung; ihre Länge ist ein Bild, keine Messung; „knapp“ heißt eine Windrichtung daneben; Gelände und Wirbel kennt die App nicht.
+- **Test:** `about.scent` ist in allen Sprachen vorhanden und die Seite zeigt ihn.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Beleg | Lösung | Test |
+|---|---|---|---|
+| N5 | Datenschutzseite (`docs/jagdkarte/privacy.html`): „Stand 14. Dezember“ ist älter als der Inhalt; Ansitze mit Beginn und Ende fehlen; der Weg „Ich, Sichern“ heißt heute „Ich, Daten sichern und löschen, Sichern“; „nur auf deinem iPhone“ ohne Satz zur iCloud-Sicherung des iPhones | Text nachziehen | Textprüfung auf „Ansitz“ und Menünamen |
+| N6 | Ladentext (`STORE.md`:60, 63, 78, 430, 431, gleich in den anderen Sprachen): „gelb“ ist heute orange, gelb heißt nur Büchsenlicht; Ringe sind anfangs aus; „letzte Erlegung und Sichtung“ zeigt heute nur den jüngsten Eintrag; Bild 2 nennt „Abschuss hier“; Sprache steht unter „Aussehen und Sprache“; „Wind setzt du von Hand“ und „Später: Wind-Vorhersage“ passen nicht zum eingebauten Apple Wetter; „Ansitz beginnen“ fehlt | Text nach dem Bild der App neu schreiben | Durchsicht je Sprache |
+| N7 | „Ich“ ohne Erfolge: Text verspricht „bei diesem Sitz ein Punkt“ (`me.wins.empty`, 8 Sprachen), gezeigt wird eine Zahl am Windkranz (ProfileScreen, `SeatWins`) | Satz ändern | keiner nötig, Durchsicht |
+| N8 | Hochsitz in Kirrung ändern oder Sicherung mit Kirrungen einlesen: Das Zeichen fehlt in der Übersicht, weil nur beim Neuanlegen eingeschaltet wird (Forms:1144). Sind Sitze und Weitere aus, hilft auch Hineinzoomen nicht (MapScreen:110), sind nur Weitere aus, schon | beim Ändern und Einlesen ebenso einschalten | Sicherung mit Kirrung einlesen, Schalter ist an |
+| N9 | Ansitz, anderen Tag wählen, Sitz antippen: Die Sitzseite zeigt den Wind von heute, ohne Hinweis auf den Tag (SitView:203-206, MapScreen:217) | gewählten Tag mitgeben oder Tag nennen | Tag morgen wählen, Sitz öffnen |
+| N10 | Streckenzeile ohne Jagdart (LogView:352, 414) | Jagdart ergänzen, wenn sie nicht „Ansitz“ ist | Zeile für Drückjagd enthält das Wort |
+| N11 | Ein laufender Ansitz fehlt in der Sicherung (ProfileScreen:441 `sittings.finished`), der Hinweis nennt nur die Fotos | Satz ergänzen oder mitsichern | Sichern bei laufendem Ansitz |
+| N12 | Ein Sitz außerhalb der Grenze zählt auf der Karte und im Ansitz zum Revier (Models:76-79), fehlt aber samt Erfolgen unter „Ich“ (ProfileScreen:111) | dort auch `belongs(to:)` nutzen | Sitz ohne Revier erscheint im Kranz |
+| N13 | Text `wind.now` wird nirgends benutzt | entfernen | Skript-Abgleich |
+
+Schon vor dem Umbau so, weiter klein: Einträge lassen sich bis Mitternacht in die Zukunft datieren (Forms:32); Wischen löscht einen Eintrag der Strecke ohne Rückfrage (LogView:418, der volle Wisch ist gesperrt).
+
+## 3. Übersetzungsfehler und Tests
+
+- **Quelltext seit `3ca540c1c` durchgesehen (Karte, Sitz, Ansitz, Ich, Zeichnungen):** kein wahrscheinlicher Übersetzungsfehler gefunden. Lesen ersetzt keinen Mac-Lauf.
+- **Tests zum Code:** Ein Namensabgleich fand keinen aufgerufenen Typ-Namen ohne Gegenstück. Geänderte Werte (`quietShare` 0,5) sind im Test nachgezogen. Kein Test passt erkennbar nicht mehr.
+- **Texte:** `scripts/check_strings.py`: „Übersetzungen OK“. 466 Texte in jeder der 8 Sprachen, gleiche Platzhalter, kein fester Textschlüssel ohne Text.
+- **Mac-Lauf 52113123772** (`claude/pruef-jagdkarte`, App-Code gleich `4edc61eba`): beim Schreiben noch nicht fertig. „Übersetzungen und Proxy“ grün, App-Bau und App-Tests offen, Kern-Tests übersprungen.
+- **Nicht durch Tests abgedeckt:** N1, N2, N8, N9, N11, N12.
+
+## 4. Offene Punkte der letzten Nachprüfung
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 alter Wind, P4 anderer Tag, L3, L4 | bestanden | WindStore:104-138, 206-219; SitView:35-39, 86-97 |
+| P2 Sitz bestimmt den Ort | bestanden im Code | Forms:739-749, 919-927 |
+| L2 Kartenmitte nur nah | bestanden | MapScreen:311, PlacePicker:83 (0,05 Grad) |
+| L1 nur Reviermitte an Apple, Apple-Hinweis am Wert | bestanden | MapScreen:144-146, 804; SitView:214, 256; SeatScreen:239 |
+| L1 Ladentext zu Apple Wetter | teilweise | Regel und Beschreibung stimmen, Liste „Später“ ist veraltet (N6) |
+| P3 Apple Wetter am echten Gerät | nicht prüfbar | Berechtigung steht in project.yml:32 und Config/archiv_berechtigungen.txt |
+| P5 Jagdzeiten | siehe Abschnitt 6 | |
+| P6 Hinweis Österreich und Schweiz | bestanden | App `about.night`; Ladentext in allen 8 Sprachen |
+| P7 Sicherung mit allen Feldern | bestanden, Rest N11 | Backup, `testBackupKeepsSittings` |
+| D3, D19 überdeckte Namen | im Code gelöst | `NameLayout`, `testExtraNamesOnlyWhereFree`; Bild nicht geprüft |
+| D7, D10 Kern | entfallen für diese App | eigene Bezahlseite und eigene Begrüßung (Recipe) |
+| Tote Texte `q.region.*` | bestanden, entfernt | nicht mehr in den 466 Texten |
+
+## 5. Funde für alle Apps
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Zahlen mit Komma und Punkt | bestanden | Models:163-181, `testWeightInput` |
+| Alles löschen | bestanden | Backup:132-142, WindStore:178, SittingLog:127, ProfileScreen:497-511, `testWipeRemovesEntriesAndSettings`. Die Erinnerung ans Testende bleibt, was zum weiterlaufenden Abo passt |
+| Datenschutz-Datei | nicht bestanden | N3 |
+| Datenschutzseite | nicht bestanden, klein | N5; Name und Anschrift fehlen noch (Inhaber) |
+| Ladentexte | nicht bestanden, klein | N6 |
+| Erfundene Angaben | bestanden | Beispielpreise nur im Foto-Modus (PremiumView:98-104), Beispielrevier als „Beispiel“ beschriftet, keine Nutzerzahlen oder Sterne |
+| Annahmen als Tatsache | nicht bestanden | N4. Büchsenlicht ist im Ansitz als „Richtwert“ beschriftet (SitView:320, 431) |
+| Bezahlseite, Gratis-Test, Erinnerung | bestanden | Erinnerung zwei Tage vor Ende und nur zugesagt, wenn erlaubt (PremiumView `reminderText`, Kern `Reminders.trialReminderDay`) |
+
+## 6. Jagdzeiten: was die App heute zeigt und verspricht
+
+- Sie zeigt keine Jagd- oder Schonzeiten und sagt das offen: „Jagd- und Schonzeiten zeigt die App nicht“ (`about.seasons`, 8 Sprachen; auch auf der Hilfeseite).
+- Der Ladentext verspricht sie nicht (`STORE.md`, Regeln). Ein Test wacht darüber (`testSeasonsAreNotClaimed`).
+- Aus dem Recht gezeigt werden nur Beginn der Nachtzeit (§ 19) und Jagdjahr (§ 11 Bundesjagdgesetz), mit Hinweis auf abweichende Länder.
+- Die Erlaubnis des Inhabers vom 27.12., amtliche Gesetzesseiten zu lesen, ist vermerkt; Einbau später. Dann müssen `about.seasons`, Hilfeseite, Ladentext und der Test zusammen geändert werden.
+
+## 7. Nicht prüfbar
+
+Bau und Tests des heutigen Stands (Lauf offen), N1 am Gerät, Apple Wetter mit echtem Zugang, Kauf und Wiederherstellen, Erinnerung ans Testende, Verhalten ohne Netz, Fotos des heutigen Stands (nicht angesehen).
