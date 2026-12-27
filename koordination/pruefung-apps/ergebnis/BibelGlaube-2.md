@@ -3,8 +3,9 @@
 | Was | Stand |
 |---|---|
 | Zweig / Commit | `claude/bibel-leitbild`, 49dd036ddecfb5081232d1c9ab68a1e951eb7570 |
-| Mac-Lauf zu diesem Stand | **offen**, wartet auf den Hauptstrang |
-| GitHub-Lauf zu diesem Stand | keiner gestartet (Vorgabe). Letzter: 52178479275, rot wegen V2 |
+| Mac-Lauf zu diesem Stand | laut Hauptstrang 113 Tests, 0 Fehler (Protokoll nicht selbst gesehen) |
+| GitHub-Lauf zu diesem Stand | CI **52189963067**, läuft, Ergebnis offen (Prüfzweig `claude/pruef-bibel1`, bd0ca1240, App-Code gleich 49dd036dd). Davor 52178479275, rot wegen V2 |
+| Fotolauf, voller Satz | **52189962092**, läuft, Ergebnis offen (gleicher Stand) |
 | Tests | 105 → 113, keiner entfernt oder abgeschwächt |
 | Linux-Probe | Eingabe-, Speicher-, Entwurf- und Vorlese-Regeln: 0 Fehler. Speicher nachgebaut, **ohne Oberfläche**. Die Bildschirm-Dateien sind nur auf Schreibfehler geprüft, nicht übersetzt |
 | Texte | `check_strings.py`: „Übersetzungen OK“, 3 neue Texte in 8 Sprachen |
@@ -32,9 +33,10 @@ Rundlauf unter Linux: 31.872 von der App gedruckte Stellen (alle Ausgaben, 8 Spr
 
 ## Offen
 
-- **V2:** Ursache des GitHub-Fehlers nicht gefunden. Die neue Reihenfolge hilft, wenn beide Einträge dort denselben Zeitpunkt hatten; das ist eine Vermutung. Belegt ist es erst mit einem grünen GitHub-Lauf, der Mac war schon vorher grün.
+- **V2:** Ursache des GitHub-Fehlers nicht gefunden. Die neue Reihenfolge hilft, wenn beide Einträge dort denselben Zeitpunkt hatten; das ist eine Vermutung. Belegt ist es erst mit einem grünen GitHub-Lauf, der Mac war schon vorher grün (laut Hauptstrang 40-mal, alt wie neu). Wird 52189963067 dort wieder rot: Erwartung nicht ändern, die ausgegebenen Zeitpunkte lesen und im Test den Zeitpunkt erst nach dem Einfügen setzen, so wie die App es tut.
 - Oberfläche der neuen Nachfrage, des Gedanken-Felds und der Meldung: nur am Quelltext geprüft, kein Test tippt sie an, kein Foto.
-- Fotolauf 52183204055 (Stand aus Lauf 1) wartet noch und wurde nicht angehalten. Kein Bild der Liste zeigt eine geänderte Stelle, die neuen Meldungen hat er aber nicht. Fotos sind weder eingesammelt noch angesehen.
+- Fotolauf 52183204055 (Stand Lauf 1) ist abgebrochen. Fotos aus 52189962092 sind noch einzusammeln und anzusehen; die neuen Meldungen stehen in keinem Bild der Liste.
 - Kürzel und Texte in FR, ES, IT, PT, NL, PL: kein Muttersprachler hat sie gelesen, Nachschlagequellen waren im Netz gesperrt.
 - Am iPhone zu prüfen: App während des Tippens beenden, neu starten, Notiz fortsetzen.
 - K2 (Name, Anschrift, E-Mail auf den Hilfeseiten) wartet auf den Inhaber.
+- W1 bis W6 der Nachprüfung sind nicht gebaut, sie kommen mit den Design-Punkten (Vorgabe).
