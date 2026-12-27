@@ -471,5 +471,6 @@
  "me.facilities": "Strutture: %d",
  "draw.redrawn": "Nuovo confine salvato",
  "about.scent.t": "Odore e vento",
- "about.scent": "La scia alla postazione mostra dove il vento porta il tuo odore. La sua lunghezza è un’immagine, non una misura: l’app non sa a che distanza la selvaggina ti sente. «Al limite» vuol dire che il vento viene da una direzione accanto ai tuoi venti buoni. L’app non conosce terreno, bosco e vortici."
+ "about.scent": "La scia alla postazione mostra dove il vento porta il tuo odore. La sua lunghezza è un’immagine, non una misura: l’app non sa a che distanza la selvaggina ti sente. «Al limite» vuol dire che il vento viene da una direzione accanto ai tuoi venti buoni. L’app non conosce terreno, bosco e vortici.",
+ "about.offline.t": "Senza rete"
 }

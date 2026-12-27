@@ -332,6 +332,7 @@
 "look.footer" = "Nocą ciemny: od zmierzchu aplikacja jest ciemna, żeby ekran cię nie oślepiał.";
 "me.data" = "Kopia i usuwanie danych";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Bez sieci";
 "about.offline" = "Obraz mapy pochodzi z Map Apple i wymaga sieci. Twoje wpisy działają także bez niej.";
 "paywall.b.unlimited" = "Dowolna liczba łowisk i urządzeń";
 "pay.yearly" = "Rocznie";

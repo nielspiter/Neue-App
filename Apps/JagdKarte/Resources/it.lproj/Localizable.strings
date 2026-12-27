@@ -332,6 +332,7 @@
 "look.footer" = "Scuro di notte: dal crepuscolo l’app diventa scura, così lo schermo non ti abbaglia.";
 "me.data" = "Backup ed eliminazione dati";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Senza rete";
 "about.offline" = "L’immagine della mappa viene da Mappe di Apple e richiede la rete. Le tue voci funzionano anche senza.";
 "paywall.b.unlimited" = "Tutte le riserve e strutture che vuoi";
 "pay.yearly" = "Annuale";

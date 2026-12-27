@@ -471,5 +471,6 @@
  "me.facilities": "Instalações: %d",
  "draw.redrawn": "Novo limite guardado",
  "about.scent.t": "Cheiro e vento",
- "about.scent": "O rasto no posto mostra para onde o vento leva o teu cheiro. O comprimento é uma imagem, não uma medição: a app não sabe a que distância a caça te cheira. «À justa» quer dizer que o vento vem de uma direção ao lado dos teus ventos bons. A app não conhece o relevo, a mata nem os redemoinhos."
+ "about.scent": "O rasto no posto mostra para onde o vento leva o teu cheiro. O comprimento é uma imagem, não uma medição: a app não sabe a que distância a caça te cheira. «À justa» quer dizer que o vento vem de uma direção ao lado dos teus ventos bons. A app não conhece o relevo, a mata nem os redemoinhos.",
+ "about.offline.t": "Sem rede"
 }

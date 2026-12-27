@@ -332,6 +332,7 @@
 "look.footer" = "Sombre la nuit : dès le crépuscule, l’app devient sombre pour que l’écran ne t’éblouisse pas.";
 "me.data" = "Sauvegarder et supprimer les données";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Sans réseau";
 "about.offline" = "Le fond de carte vient d’Apple Plans et nécessite une connexion. Tes entrées fonctionnent aussi sans.";
 "paywall.b.unlimited" = "Autant de territoires et d’installations que tu veux";
 "pay.yearly" = "Par an";

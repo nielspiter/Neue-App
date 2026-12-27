@@ -471,5 +471,6 @@
  "me.facilities": "Urządzenia: %d",
  "draw.redrawn": "Nowa granica zapisana",
  "about.scent.t": "Zapach i wiatr",
- "about.scent": "Smuga przy ambonie pokazuje, dokąd wiatr niesie twój zapach. Jej długość to obraz, a nie pomiar: aplikacja nie wie, z jakiej odległości zwierzyna cię wyczuje. „Na granicy” znaczy, że wiatr wieje z kierunku tuż obok twoich dobrych wiatrów. Aplikacja nie zna ukształtowania terenu, lasu ani zawirowań."
+ "about.scent": "Smuga przy ambonie pokazuje, dokąd wiatr niesie twój zapach. Jej długość to obraz, a nie pomiar: aplikacja nie wie, z jakiej odległości zwierzyna cię wyczuje. „Na granicy” znaczy, że wiatr wieje z kierunku tuż obok twoich dobrych wiatrów. Aplikacja nie zna ukształtowania terenu, lasu ani zawirowań.",
+ "about.offline.t": "Bez sieci"
 }

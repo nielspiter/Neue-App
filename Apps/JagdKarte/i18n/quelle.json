@@ -1331,6 +1331,10 @@
   "de": "Premium",
   "en": "Premium"
  },
+ "about.offline.t": {
+  "de": "Ohne Netz",
+  "en": "Without a connection"
+ },
  "about.offline": {
   "de": "Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen auch ohne.",
   "en": "The map image comes from Apple Maps and needs a connection. Your entries work without one."

@@ -332,6 +332,7 @@
 "look.footer" = "Oscuro de noche: desde el crepúsculo la app se oscurece para que la pantalla no te deslumbre.";
 "me.data" = "Copia y borrado de datos";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Sin conexión";
 "about.offline" = "La imagen del mapa viene de Mapas de Apple y necesita conexión. Tus entradas funcionan también sin ella.";
 "paywall.b.unlimited" = "Todos los cotos e instalaciones que quieras";
 "pay.yearly" = "Anual";

@@ -332,6 +332,7 @@
 "look.footer" = "’s Nachts donker: vanaf de schemering wordt de app donker, zodat het scherm je niet verblindt.";
 "me.data" = "Gegevens bewaren en wissen";
 "me.premium.name" = "Premium";
+"about.offline.t" = "Zonder internet";
 "about.offline" = "Het kaartbeeld komt van Apple Kaarten en heeft internet nodig. Je invoer werkt ook zonder.";
 "paywall.b.unlimited" = "Zoveel jachtvelden en voorzieningen als je wilt";
 "pay.yearly" = "Per jaar";
