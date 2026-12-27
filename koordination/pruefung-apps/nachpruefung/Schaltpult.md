@@ -1319,3 +1319,18 @@ Mehr Aufgaben sind nicht nötig; am Pult selbst (01, 20) nichts umbauen.
 
 **Wartet auf Fotos (Lauf 52104230709):** größte Schrift auf 320 pt (Suche samt „Einstellungen öffnen“, Geräte, Tippen und Wischen, Bezahlseite), „Nicht erkannt“ (30n), Beispiel mit Modell als größtem Text (11, 31), Plus und Minus an und aus (20, 22c), Luft unter der unteren Reihe.
 **Nur am Gerät:** Verzögerung der Sendernamen, wovon Y1 und Y2 abhängen; Auswertung durch den echten Dienst; sonst unverändert wie Lauf 13.
+
+## Lauf 14, 27.12., Design (drei blinde Prüfer, mittlerer Wert)
+
+Alle drei Prüfer: leicht 9, menschlich 9, eigenständig 9, **Klarheit 8, Handwerk 8**. Ziel (überall 9) nicht erreicht. Einzelberichte mit Maßen: `ergebnis/Schaltpult-14-design.md`. Foto 03 war mitten im Einblenden aufgenommen und lag den Prüfern nicht vor; im nächsten Lauf neu aufnehmen.
+
+**Auftrag Lauf 15: gebaut wird, was mindestens zwei Prüfer unabhängig nennen, dazu Y1–Y3:**
+- E1 (A-D1, B-D1): Pause auf dem Pult erreichbar, sobald eine App läuft.
+- E2 (A-D2, C-D1): „Stumm“ auch in „Große Tasten“, gleich groß wie „Ton einschalten“; der Raumname weicht.
+- E3 (A-D5, B-D3, C-D4): Typenschild-Ergebnis sagt zuerst, ob der Fernseher zu Zapuno passt (nur wenn belegt, sonst „Noch nicht sicher“). „Nicht erkannt“ nennt Grund und nächsten Schritt: „Neues Foto machen“, „Marke selbst wählen“. Zusammen mit Y3 lösen.
+- E4 (A-D6, B-D6): Knopf zum Ändern der Sender und Hinweistext nennen denselben Namen, auch beim Halten.
+- E5 (A-D6, B-D4, C-D6): 320 pt und größte Schrift: mindestens 8 pt zwischen Tasten, 44-pt-Tippfelder, Luft unter dem Kaufknopf, Hinweis höchstens zwei Zeilen.
+- E6 (B-D5, C-D5): Seite und Knopf heißen beide „Tastatur“.
+- Dazu klein: „On / Off“ in Französisch und Spanisch übersetzen (B-D6).
+
+**Nicht gebaut (je nur ein Prüfer):** „Aus“ zu „Ausschalten“, kürzere Tonleiste, „Pult“ überall „Fernbedienung“, Fundmoment mit einem Knopf, Wörter statt „i“ und Strichen.
