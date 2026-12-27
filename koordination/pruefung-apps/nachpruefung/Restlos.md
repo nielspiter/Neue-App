@@ -156,3 +156,22 @@ E12 Rezepte: „Rettet“ nur auf Karte 1, Gekochtes gleichrangig, „Beispielda
 E13 Gerettet-Wochenbalken: gleich hoch, blass, heute nur Strich → Zahlen, proportionale Höhe, heute hervorheben.
 E14 Vorrat bearbeiten: 120 px leer unter Blatt, kein Lebensmittel-Bild, Datum ohne „Heute“ → Detent, Bild + Name oben, „Heute (27.12.)“, +1/+3 Tage.
 E15 Bezahlseite: Schablone, Monatstarif ohne Rahmen, Links je 55 px (Kern; App-Untertitel mit persönlichem Bezug möglich?).
+
+# Restlos Nachprüfung Lauf 7 · Funktion (frischer Prüfer, Stand d7e432d3b, CI 52082889435: 130 Tests grün)
+Bestanden: P4, P6, P8, S1, S2, S4, S5, S6 (Pfeffer/Zimt), S8, Timer, Kapsel, D21; Code: E4, E5, E7, E8, E9, E11, E13, E14. Teilweise: P1, P2, P5, S3, Q9, E6, E12, E10 (Kern). P3 Code fertig, braucht Proxy-Veröffentlichung. P7 Preis: Inhaber.
+Prüfer-Urteil: falsche Entwarnung NICHT praktisch ausgeschlossen – ohne `allergens` (heutiger Stand) rutschen Pesto, Hafer, Toast, Maultaschen, Bindestrich-Mittelteile, Currypaste durch; vegan/vegetarisch nur über animal_products.
+Nachbau py15/port.py: 245/245 Vorrats-, 45 Allergie-Prüfungen gleich.
+U1 Bindestrich-Mittelteil nie geprüft (FoodWords.swift:231-247, 373-388): Spinat-Ricotta-Tortellini, Tomaten-Mozzarella-Ravioli (Laktose), Gemüse-Lachs-Lasagne (Fisch, vegetarisch), Kartoffel-Speck-Pfanne, Brokkoli-Schinken-Quiche (vegetarisch), Mais-Weizen-Tortillas (Gluten), Titel Zucchini-Feta-Omelett → Teile einzeln prüfen (wie Pantry.words); auch Schritte.
+U2 Pesto nur bei Nüssen (FoodWords.json:286 u. a. 8 Sprachen): Pesto → Laktose + vegan-Konflikt (außer Merkmal vegan); Tzatziki (de/en), ranch dressing, white sauce, fr glace, pl beszamel → Laktose.
+U3 Hafer nur de (FoodWords.json:137): oats, rolled oats, flocons d'avoine, copos de avena, aveia/flocos de aveia, havermout, płatki owsiane → Gluten (EU-Kennzeichnung zählt Hafer; sicherere Wahl); Prompt fridge.ts Gluten-Liste um Hafer ergänzen (Proxy-Zweig claude/proxy-spurenfrei-restlos).
+U4 Maultaschen/gefüllte Nudeln: Maultaschen → Ei; vegan: Gemüse-/Spinatmaultaschen Konflikt (Teig mit Ei); vegetarisch: Spinatmaultaschen nur mit Merkmal (vegetarisch/Ricotta) frei; Gemüsesülze → Konflikt (Gelatine); Tortellini/Ravioli → Ei + Laktose (de/en/it).
+U5 Toast (FoodWords.json:627, en exact gilt über also für de): Vollkorntoast, Buttertoast, Sandwichtoast, Toastscheiben, en toast, French toast, wholemeal toast → Gluten; exact nicht auf de übertragen.
+U6 Rückbezug in Schritten (FoodWords.swift:420): Zutat Erdnussbutter + Schritt „1 EL Butter schmelzen“, peanut butter + „Melt butter“, Kokosmilch + „Schuss Milch“, Mandelmehl + „mit Mehl bestäuben“ → Treffer; Wort im Schritt nur überspringen, wenn dort die pflanzliche Zutat genannt ist.
+U7 Versteckter Fisch: rote/grüne Currypaste, thai red/green curry paste (Garnelenpaste) → Fisch/Krebstiere „möglich“ außer Merkmal vegan; caesar dressing (Sardellen), fr lieu noir, bar (nur ganz, Fehlfreund beachten), de Crevetten.
+U8 Vegetarisch: it macinato, pl mielone, fr escalope, boulettes, pâté, de Brät, Bratenfond → Konflikt; Brühe einheitlich (Brühe/stock/gravy/bouillon/brodo/caldo ohne Merkmal Gemüse → Konflikt wie pl bulion; Gemüsebrühe/vegetable stock frei); fr „poulet au soja“ → Konflikt (FoodWords.swift:320-323); Titel auch bei Ernährung prüfen (:516).
+U9 Grundvorrat zu großzügig (Models.swift:926-933, 474-482; PantryView.swift:179): Grundvorrat Dosentomaten/Tomaten (Dose)/canned tomatoes streicht frische Tomaten; Paprika geräuchert streicht rote Paprika; Ingwer gemahlen streicht frischen Ingwer; Räucherlachs streicht Lachs → locker nur in eine Richtung (Grundvorrat ohne Zustand deckt Zutat mit Zustand).
+U10 Kochen bucht Gewürz statt Gemüse (Models.swift:745-757): „Paprika“ bucht „Paprika geräuchert“, „Ingwer“ bucht „Ingwer gemahlen“ → gemahlen/geräuchert bei Gewürzen nicht überbrücken.
+P1-Rest Grundwort am Ende: Toastbrot/Brot, Olivenöl/Öl, Kidneybohnen/Bohnen, Rotkohl/Kohl, Kochschinken/Schinken, Speckwürfel/Speck, Hähnchenbrustfilet/Hähnchen, Büffelmozzarella/Mozzarella; en romaine lettuce, bell peppers, green beans → abbuchen (Sperrliste Tomatenmark, Eierlikör usw. bleibt).
+E6-Rest Einkaufs-Vorschläge nur aus geöffneten/gespeicherten Rezepten, nicht aus allen gezeigten (PantryView.swift:179-189).
+E12-Rest „3 gerettet“ = abgebuchte Vorräte statt Zutatenzahl (RecipeDetailView.swift:542, OtherViews.swift:253, RestlosApp.swift:105).
+Q9-Rest echtes Antippen ungetestet (kein UI-Test-Ziel).
