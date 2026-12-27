@@ -137,8 +137,13 @@ struct CheckResultView: View {
     }
 
     /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.
-    @MainActor
-    static func savesResult(isDemo: Bool, screenshots: Bool = ScreenshotSupport.isActive) -> Bool {
+    static func savesResult(isDemo: Bool, screenshots: Bool) -> Bool {
         !isDemo || screenshots
+    }
+
+    /// Ohne Standardwert: Swift wertet Standardwerte außerhalb des Hauptthreads aus.
+    @MainActor
+    static func savesResult(isDemo: Bool) -> Bool {
+        savesResult(isDemo: isDemo, screenshots: ScreenshotSupport.isActive)
     }
 }
