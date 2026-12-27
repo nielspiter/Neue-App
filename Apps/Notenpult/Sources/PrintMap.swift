@@ -248,26 +248,38 @@ struct PrintMap {
         var beside = 0
         for y in floor..<rows.upperBound { for x in first..<left where isDark(x, y) { beside += 1 } }
         guard Double(beside) < pitch else { return nil }
-        // Nur bis zur ersten leeren Bildzeile: Was erst darunter kommt, ist nicht mehr die Zahl, sondern die Spitze des Schlüssels.
-        func hasInk(_ y: Int, _ last: Int) -> Bool { (first...last).contains { isDark($0, y) } }
-        func reach(_ last: Int) -> ClosedRange<Int>? {
-            guard let from = (rows.lowerBound..<floor).first(where: { hasInk($0, last) }) else { return nil }
-            return from...((from..<floor).first { !hasInk($0, last) } ?? floor) - 1
-        }
         let gap = Int(0.7 * pitch), widest = Int(6 * pitch)
+        // Was mit der Zeile zusammenhängt, gehört zu ihr, vor allem die Spitze des Schlüssels: Neben einer dreistelligen Zahl reicht sie
+        // manchmal bis auf deren Höhe.
+        let tied = self.tied(first...(first + widest + gap), rows.lowerBound..<floor)
+        func isFree(_ x: Int, _ y: Int) -> Bool { isDark(x, y) && !tied(x, y) }
+        guard !(rows.lowerBound..<floor).contains(where: { y in (first..<left).contains { tied($0, y) } }) else { return nil }
+        func hasInk(_ y: Int, _ last: Int) -> Bool { (first...last).contains { isFree($0, y) } }
+        /// Vom Druck in `known` aus nach oben und unten bis zur ersten leeren Bildzeile: Was erst danach kommt, etwa eine tiefe Note der Zeile
+        /// darüber, ist nicht mehr die Zahl.
+        func reach(_ last: Int, from known: ClosedRange<Int>) -> ClosedRange<Int> {
+            var top = known.lowerBound, bottom = known.upperBound
+            while top > rows.lowerBound, hasInk(top - 1, last) { top -= 1 }
+            while bottom + 1 < floor, hasInk(bottom + 1, last) { bottom += 1 }
+            return top...bottom
+        }
         var last = left - 1
-        guard var height = reach(last) else { return nil }
+        guard let start = (rows.lowerBound..<floor).first(where: { hasInk($0, last) }) else { return nil }
+        var height = reach(last, from: start...start)
         for _ in 0..<2 {
             last = left - 1
             var x = left
             while x - last <= gap, x - first <= widest {
-                if height.contains(where: { isDark(x, $0) }) { last = x }
+                if height.contains(where: { isFree(x, $0) }) { last = x }
                 x += 1
             }
-            height = reach(last) ?? height
+            height = reach(last, from: height)
         }
         // Reicht sie bis an die Zeile, berührt sie den Schlüssel: Dann bleibt alles, wo es ist.
         guard height.upperBound < floor - 1, last - first < widest, (0.7 * pitch...3.5 * pitch).contains(Double(height.count)) else { return nil }
+        // Eine Ziffer, die den Schlüssel berührt, fehlt sonst: Hängt daneben schon in der oberen Hälfte etwas an der Zeile, bleibt alles stehen.
+        let upper = height.lowerBound...(height.lowerBound + height.upperBound) / 2
+        guard !upper.contains(where: { y in (last + 1...last + max(1, gap)).contains { tied($0, y) } }) else { return nil }
         // Was an der neuen Stelle darunter liegt, meist die Spitze des Schlüssels.
         var below = Int(top)
         for x in left...(left + last - first + 1) {
@@ -278,10 +290,30 @@ struct PrintMap {
         }
         let lift = max(0, Double(height.upperBound) + 0.3 * pitch - Double(below))
         // Zwei Punkte Zugabe: der weiche Rand der Ziffern. Der Schlüssel darunter bleibt ganz.
-        let bottom = (height.upperBound + 1...height.upperBound + 3).first { hasInk($0, last + 2) } ?? height.upperBound + 3
+        let right = (last + 1...last + 2).first { x in height.contains { isDark(x, $0) } } ?? last + 3
+        let bottom = (height.upperBound + 1...height.upperBound + 3).first { y in (first..<right).contains { isDark($0, y) } } ?? height.upperBound + 3
         let w = Double(width), h = Double(self.height)
-        return BarNumber(left: Double(max(0, first - 2)) / w, right: Double(last + 3) / w, top: Double(max(0, height.lowerBound - 2)) / h,
+        return BarNumber(left: Double(max(0, first - 2)) / w, right: Double(right) / w, top: Double(max(0, height.lowerBound - 2)) / h,
                          bottom: Double(bottom) / h, lift: lift / h)
+    }
+
+    /// Der Druck in diesem Fenster, der mit seiner untersten Bildzeile zusammenhängt, auch über Ecken.
+    private func tied(_ columns: ClosedRange<Int>, _ rows: Range<Int>) -> (Int, Int) -> Bool {
+        let wide = columns.count
+        var marks = [Bool](repeating: false, count: wide * rows.count), open: [(x: Int, y: Int)] = []
+        func add(_ x: Int, _ y: Int) {
+            guard columns.contains(x), rows.contains(y), isDark(x, y) else { return }
+            let index = (y - rows.lowerBound) * wide + x - columns.lowerBound
+            guard !marks[index] else { return }
+            marks[index] = true
+            open.append((x, y))
+        }
+        for x in columns { add(x, rows.upperBound - 1) }
+        while let (x, y) = open.popLast() {
+            for down in -1...1 { for across in -1...1 { add(x + across, y + down) } }
+        }
+        let found = marks
+        return { x, y in columns.contains(x) && rows.contains(y) && found[(y - rows.lowerBound) * wide + x - columns.lowerBound] }
     }
 
     /// Häufigster Abstand von einem dunklen Anfang zum nächsten darunter.
