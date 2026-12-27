@@ -107,3 +107,88 @@ Keine: Dies ist die erste Funktionsprüfung.
 - Ob der heutige Stand sich bauen lässt und alle Tests grün sind.
 - Fachliche Richtigkeit der religiösen Einstufung (Gegenlesen steht aus).
 - Wartet auf Fotos: Ergebnis je Zustand, Rest-Ablauf, Bezahlseite, größte Schrift.
+
+## 28.12., Funktion nach Lauf 1
+Frischer Prüfer, nichts gebaut, kein Mac-Lauf. Geprüft: `a99991ae9` gegen `8dd60fdf5`. Pfade ohne Zusatz: `Apps/Zutatenklar/Sources`.
+
+**Urteil: nicht bestanden.** Kein schwerer Mangel mehr; N1, N2, N4, N6, N7, N8, N10 und N11 sind behoben. Offen sind vier mittlere Mängel: ein verbliebener Weg zu einer falschen Entwarnung (M1) und drei, bei denen Harmloses offen bleibt oder „passt nicht“ heißt (M2 bis M4).
+
+| Beleg | Stand |
+|---|---|
+| GitHub-Lauf 52190026069 (Bau und Tests, gleicher App-Stand) | 27.12., 23:58 UTC: „Übersetzungen und Proxy“ grün, „App bauen“ wartet noch |
+| GitHub-Lauf 52190354081 (Fotos) | wartet |
+| Tests unter Linux nachgelaufen (Regeln, Tabelle, reine Logik) | 212, 0 Fehler; 22 Tests und 6 Testdateien brauchen den Mac |
+| Eigene Liste, nicht die des Bauers | 4.500 Namen in 8 Sprachen, alter und neuer Stand verglichen |
+| `scripts/check_strings.py`, C617.1 | fehlerfrei, vorhanden; alle neuen Texte in 8 Sprachen da |
+
+### 1. Kein Weg zu einem falschen „passt“?
+| Weg | Ergebnis | Beleg |
+|---|---|---|
+| Teilfotos ohne Überlappung, fehlende Mitte | bestanden | `Models.swift` `fromPhotos`, `appending`: offen bis zur Bestätigung; eigene Probe |
+| Rest einer anderen Packung | bestanden | bleibt offen; der Mensch bestätigt nach Vergleich. Die App vergleicht die Produktnamen nicht (K1) |
+| Unlesbares Restfoto | bestanden | `RestPhoto.pending`, `Views/RootView.swift` `onRetake` |
+| Zutat nur im Volltext | bestanden | „Gelatine“ und Unbekanntes halten das Ergebnis offen |
+| Nachträgliches Berichtigen | **nicht bestanden** | M1 |
+| KI ohne die drei neuen Felder | bestanden | ein und zwei Fotos: „Ist die Liste jetzt vollständig?“ |
+| Verlauf, Start, Einkaufsliste, Teilen | bestanden | alle rechnen mit `Rules.status` und `Rules.product`; Spuren und Allergie-Satz sind dabei |
+| Versteckt Tierisches, Schwein, Alkohol | bestanden | kein Schweine-, Fisch- oder Alkoholname wird fälschlich entwarnt; Randfälle K2 |
+| Religiöse Freigabe | bestanden | „Kein religiöses Urteil“, „koscher bestätigt nur ein Siegel“; Verbot auch in der KI-Anweisung |
+
+### 2. Mängel
+**M1, mittel: Eine Korrektur im Text löscht die Warnung „Fehlt eine Zutat?“.** Häufigkeit: jedes Mal, wenn die KI eine Zutat nicht aufzählt und die Person etwas anderes berichtigt; wie oft die KI etwas auslässt, ist ungemessen.
+- Nachgestellt: Volltext „Zucker, Schweinegelatine, Sa1z“, Aufzählung ohne die Gelatine. Die App warnt richtig. Die Person verbessert nur „Sa1z“ zu „Salz“, ohne „Die Liste ist vollständig“ einzuschalten. Danach: „nichts Fragliches“, auch für halal.
+- Ursache: `Views/Sheets.swift`, `TextEdit.apply`, letzte Zeilen: Der gelesene Volltext wird durch die eigene Aufzählung ersetzt, der Vergleich hat nichts mehr zu finden.
+- Lösung: vor dem Ersetzen die noch offenen Fundstellen festhalten und offen lassen, bis die Person sie übernimmt, verneint oder den Schalter einschaltet.
+- Test: genau dieser Ablauf; Status bleibt `.incomplete`, mit Schalter `.fits`.
+
+**M2, mittel, neu durch Lauf 1: Grundzutaten bleiben offen, die vorher richtig erkannt wurden.** Häufigkeit: mit italienischer App-Sprache fast jede Liste, Deutsch bei Ketchup, Senf, Mayonnaise und Gurken.
+- Italienisch „sale“ (Salz) ist offen. Ursache: „salé“ (französisch, gesalzen) steht neu unter den Wörtern, die nichts beweisen, und wird ohne Akzent zu „sale“. Die Liste „farina di frumento, zucchero, olio di girasole, sale“ ergibt „fraglich“, mit „Vorsorglich ausschließen“ sogar „passt nicht“ wegen Salz.
+- „Branntweinessig“ ist offen, weil „brannt“ als unbekannter Namensteil gilt; vegetarisch und vegan streng „passt nicht“. Ebenso „vinagre de vino tinto/blanco“, „vinagre de vinho branco/tinto“, „witte/rode wijnazijn“, „Rapskernöl“.
+- Das gilt, wenn die KI die Herkunft nicht als „steht auf der Packung“ meldet; bei Salz und Essig verlangt die Anweisung das auch nicht.
+- Der Test des Bauers enthält „sale“ und „Branntweinessig“, übersieht beides aber, weil 12 % offen erlaubt sind.
+- Lösung: „salé“ nur mit Akzent oder „sale“ als sicheres Wort; Essig-Wörter und Farben ergänzen.
+- Test: feste Liste der 40 häufigsten Grundzutaten je Sprache, jede einzeln „passt“, ohne Spielraum.
+
+**M3, mittel: Übliche Fußnoten gelten als fehlende Zutat.** Häufigkeit: bei Bio-Ware und fett gedruckten Allergenen sehr oft, sofern die KI die Fußnote mitliest (nicht messbar).
+- Offen, obwohl alles gelesen ist: „*aus kontrolliert biologischem Anbau“, „Allergene sind fett gedruckt“, „Kakao: 60 % mindestens“, „(aus Italien)“, „*Certified organic“, „*issus de l'agriculture biologique“, „*De agricultura ecológica“, auch „pflanzliche Öle (Palm, Raps)“, wenn nur Palm und Raps aufgezählt sind.
+- Folge: „Fehlt eine Zutat?“ und „nicht vollständig gelesen“ bei harmloser Ware. Wer oft „Gehört nicht zu den Zutaten“ tippen muss, tippt es auch bei Gelatine.
+- Lösung: Fußnoten zu Bio, Allergenen, Herkunftsland und Mindestgehalt in acht Sprachen kennen; Gattungswörter vor einer Klammer nicht melden. Tierisches darin weiter melden.
+- Test: zehn echte Bio-Etiketten je Sprache ohne Lücke; dieselben mit „Gelatine“ in der Fußnote mit Lücke.
+
+**M4, mittel, Rest von N5 (bestand schon vorher): Pflanzliches gilt weiter als „passt nicht“.** Häufigkeit: oft bei Suppen, Currys, eingelegtem Gemüse.
+- „Kokosmilchpulver“, „Sojamilchpulver“, „Reismilchpulver“, „kokosmelkpoeder“, „sojamelkpoeder“: Milch, also nicht vegan. Italienisch „aceto di alcool“ / „aceto d'alcool“ (Branntweinessig): Alkohol, also nicht halal; nur „alcol“ mit einem o ist bekannt. „Vleestomaten“: Fleisch.
+- Auch die Angabe „pflanzlich“ der KI ändert daran nichts, weil der Tabelleneintrag eindeutig ist.
+- Lösung: Pflanzenmilch auch vor „-pulver/-poeder/-extrakt“ überdecken; die zweite Schreibweise ergänzen. Test: jede genannte Zutat einzeln.
+
+**Klein**
+- K1: Restfotos sind ohne Grenze frei. Wer eine angefangene Prüfung offen lässt, kann damit weitere Packungen auswerten. Mühsam, alles landet in einer Liste; der Proxy begrenzt Anfragen je Gerät. Lösung: höchstens fünf freie Restfotos je Prüfung.
+- K2: Seltene falsche Entwarnungen: „Haselnusscreme“, „hazelnut cream“, „crème d'amandes“, „crema di nocciole“, „Erbsenrahm“ gelten als vegan (oft mit Milch, dann aber meist einzeln aufgezählt); „kidney“ allein (Niere) und „gehakt met ui“ gelten als schlicht, wenn auch die KI die Herkunft nicht erkennt. Besser offen.
+- K3: Tabelle: Blut steht bei halal und koscher auf „fraglich“ wegen Tierart und Schlachtung, ist aber in beiden Fällen ausgeschlossen. E1518 (aus Glycerin) gilt als passend, Glycerin selbst als offen. Sonst keine sachlich falsche Einordnung gefunden.
+- K4: Der Abgleich mit dem Volltext übersieht Zutaten nach „Lagerung“ und nach „contains traces of …“ bzw. „peut contenir: …“ in Klammern ohne Punkt. Zählt nur, wenn die KI sie zugleich auslässt.
+- K5: Ohne eingebaute Dienst-Adresse zeigt die App weiter ein Beispiel auf das eigene Foto, jetzt klar benannt und nicht gespeichert. Die Regel in `ABLAUF.md` verlangt „Zurzeit nicht möglich“. Betrifft nur falsch gebaute Fassungen.
+
+### 3. Ist die App noch nützlich?
+- Harmlose Namen meiner Liste, die für halal und vegan „passt“ ergeben: vorher 824, jetzt 917 von 1.391 (66 %). Falsche „passt nicht“ gingen von 78 auf 43 zurück, die meisten davon ausgefallene Namen.
+- 36 nachgestellte harmlose Alltagslisten: 16 ergeben für vegan „nichts Fragliches“, 20 bleiben offen, meist wegen einer einzigen Zutat (Tahini, Natural flavors, pepino, Natursauerteig, sale, Branntweinessig). Gerechnet ohne Herkunftsangabe der KI, also eher vorsichtig. Der Bauer nennt höchstens 12 % offene Zutaten; bei meiner Liste sind es 24 bis 39 % je Sprache; sie enthält auch seltenere Namen.
+- Vorsichtig, nicht falsch, aber für den Alltag knapp. Nach M2 bis M4 wird es deutlich besser.
+
+### 4. Offene Punkte der letzten Nachprüfung
+| Nr. | Stand |
+|---|---|
+| N1, N2 | behoben |
+| N3 | behoben bis auf M1; neue Fehlalarme M3 |
+| N4 | behoben (Eierlikör, Honigwein, Rumaroma) |
+| N5 | Blätterteig, Butterschmalz, Pflanzensahne behoben; Rest M4 |
+| N6 | behoben: Restfoto zählt nicht und geht auch bei 10 von 10; K1 |
+| N7, N8, N10, N11 | behoben |
+| N9 | behoben bis auf K5 und den Abbruch beim Hochladen (gemeinsame Datei) |
+
+### 5. Oberfläche, auf Übersetzungsfehler gelesen
+Kein sicherer Fehler gefunden (Closures, Vorgabewerte, optionale Knöpfe, neue Texte, Swift 5). Die lange Kette in `CheckResultContent.body` hat ein weiteres Hinweisfenster; ob der Übersetzer sie in der Zeit schafft, zeigt erst der Lauf. Verlorene Funktionen: keine.
+Geänderte Tests: Die neue Erwartung bei `testRestIsAppendedWithoutLosingAnything` ist richtig. `testNoAllergyWordInAnyLanguage` nimmt nur den einen Absage-Satz aus und prüft ihn eigens. Nichts abgeschwächt.
+
+### 6. Nicht prüfbar
+- Bau mit Xcode, die Tests für Oberfläche und Speicher, Fotos (neue Zeilen im Ergebnis, große Schrift).
+- Echte Lesung durch die KI, besonders ob sie Anfang, Ende und Überlappung ehrlich meldet, Fußnoten mitliest und Zutaten auslässt.
+- Religiöse Einordnung und Übersetzungen der Tabelle: Gegenlesen steht aus.
+- **Vor dem Hochladen:** Das geänderte Halal-Rezept im Proxy zuerst veröffentlichen.
