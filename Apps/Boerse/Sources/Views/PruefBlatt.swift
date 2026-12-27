@@ -668,9 +668,8 @@ struct EntwurfFormular: View {
         }
         if let netto = entwurf.nachSteuern { hinweis(T("check.aftertax", netto.geldImmer)) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
-        if let falsch = entwurf.inFremderWaehrung {
-            hinweis(T("capture.foreign.wrong", entwurf.titel(falsch.feld), falsch.wert, falsch.waehrung, Steuerland.aktuell.waehrung), pruefen: true)
-        }
+        // Sobald sich speichern lässt, steht die Warnung im Fuß.
+        if let falsch = falscheWaehrung, entwurf.wasFehlt != nil { hinweis(falsch, pruefen: true) }
         if let fremd = entwurf.fremdwaehrung {
             if let kurs = entwurf.gedruckterKurs {
                 hinweis(T("capture.foreign.rate", fremd, kurs.text))
@@ -682,6 +681,11 @@ struct EntwurfFormular: View {
                 hinweis(T("capture.foreign.converted", fremd, entwurf.gelesenes?.gerechneterKurs?.zahl.feld(2...8) ?? "", Steuerland.aktuell.waehrung))
             }
         }
+    }
+
+    /// Eine Zahl vom Beleg, aber in der fremden Währung.
+    private var falscheWaehrung: String? {
+        entwurf.inFremderWaehrung.map { T("capture.foreign.wrong", entwurf.titel($0.feld), $0.wert, $0.waehrung, Steuerland.aktuell.waehrung) }
     }
 
     private var betragFehlt: Bool { entwurf.offenePruefung.contains { $0.istGeld && entwurf.istLeer($0) } }
@@ -778,12 +782,16 @@ struct EntwurfFormular: View {
     }
 
     /// Fester Fuß, damit „Speichern“ ohne Rollen zu sehen ist; nur bei größter Schrift steht er am Ende der Seite. Solange es nicht geht, steht
-    /// darüber, was fehlt.
+    /// darüber, was fehlt, danach die Warnung vor einer Zahl in fremder Währung.
     private var fuss: some View {
         VStack(spacing: 8) {
             if let fehlt = entwurf.wasFehlt {
                 Text(fehlt).font(stil.notiz).foregroundStyle(stil.gedaempft).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true).nebenbei()
+            } else if let falsch = falscheWaehrung {
+                // Direkt über „Speichern“: Niemand speichert Dollar als Euro, ohne es gelesen zu haben.
+                Text(falsch).font(stil.zeile).foregroundStyle(stil.pruefen).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Button(nochOffen > 0 ? T("capture.save.continue", String(nochOffen)) : T("common.save")) { onSpeichern(entwurf, nochOffen > 0) }
                 .buttonStyle(HauptTaste())
