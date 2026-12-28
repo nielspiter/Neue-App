@@ -1,6 +1,9 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+#if DEBUG
+import PDFKit
+#endif
 
 /// Unterseiten des Verlaufs.
 enum HistoryPage: String, Hashable {
@@ -15,6 +18,9 @@ struct HistoryView: View {
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @State private var showReport = false
     @State private var pickFirst = false
+    #if DEBUG
+    @State private var showPDF = false
+    #endif
     @State private var chosen: Date?
     /// Offene Unterseiten. `-shotPage patterns` öffnet die Muster für Bildschirmfotos.
     @State private var path: [HistoryPage] = HistoryView.shotPath
@@ -69,11 +75,15 @@ struct HistoryView: View {
             }
             .sheet(isPresented: $showReport) { ReportSheet(values: values, facts: facts) }
             .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
+            #if DEBUG
+            .fullScreenCover(isPresented: $showPDF) { ShotPDF(data: CycleReport.pdf(logs: values, limit: nil, facts: facts)) }
+            #endif
         }
         .tint(Palette.ink)
         .onAppear {
             #if DEBUG
-            // Bildschirmfotos: der Bericht mit seiner Vorschau.
+            // Bildschirmfotos: der Bericht mit seiner Vorschau oder das fertige PDF.
+            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "pdf" { showPDF = true }
             if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "report" { showReport = true }
             #endif
         }
@@ -128,16 +138,16 @@ struct HistoryView: View {
             } else {
                 NoteText(T("hist.caption"), font: Typo.note)
             }
-            ForEach(bars.filter { $0.isGap && (chosen == nil || chosen == $0.start) }) { bar in gap(bar) }
+            ForEach(HistoryText.openGaps(bars, chosen: chosen)) { bar in gap(bar) }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 6)
         .padding(.bottom, 14)
     }
 
-    /// Vermutlich fehlt hier eine Periode: sagen, dass der Abstand nicht zählt, und beide Auswege anbieten.
+    /// Vielleicht fehlt hier eine Periode: sagen, ob der Abstand zählt, und beide Auswege anbieten.
     @ViewBuilder private func gap(_ bar: CycleBar) -> some View {
-        if chosen == nil { NoteText(NoBreak.all(bar.start.dayMonth) + ": " + T("hist.gap"), font: Typo.note).padding(.top, 6) }
+        if chosen == nil { NoteText(NoBreak.all(bar.start.dayMonth) + ": " + T(bar.isGap ? "hist.gap" : "hist.gap.counted"), font: Typo.note).padding(.top, 6) }
         LinkButton(title: T("hist.gap.add")) {
             store.calendarMonth = CycleMath.add(bar.length / 2, to: bar.start)
             store.tab = "calendar"
@@ -226,24 +236,35 @@ enum HistoryText {
     }
 
     /// Rat aus allen abgeschlossenen Zyklen ohne positiven Test. Was die App nur vermutet, darf ihn nicht verschweigen.
+    /// Bei der Blutung zählen alle eingetragenen Tage, auch ohne bekanntes Ende: Kürzer war sie nicht.
     static func advice(_ rows: [CycleReport.Row]) -> [String] {
         let done = rows.filter { $0.cycleLength != nil && $0.judged != .positiveTest }
         return advice(lengths: CycleReport.countedLengths(rows), suspected: done.filter { !$0.isCounted }.compactMap(\.cycleLength),
                       isUnsure: done.contains { !$0.isConfirmed && ($0.cycleLength ?? 0) > CycleMath.gapThreshold },
-                      periods: rows.filter { !$0.isOnlyStart }.map(\.periodLength))
+                      periods: rows.map(\.periodLength))
+    }
+
+    /// Abstände, zu denen „Periode nachtragen“ und „Der Abstand stimmt“ stehen: der angetippte, sonst jede Lücke und die
+    /// letzten beiden langen, die unbestätigt mitzählen (mehr davon erst beim Antippen).
+    static func openGaps(_ bars: [CycleBar], chosen: Date?) -> [CycleBar] {
+        if let chosen { return bars.filter { $0.start == chosen && ($0.isGap || $0.isUnconfirmedLong) } }
+        let long = Set(bars.filter(\.isUnconfirmedLong).suffix(2).map(\.start))
+        return bars.filter { $0.isGap || long.contains($0.start) }
     }
 
     static func bar(_ bar: CycleBar) -> String {
         if bar.isRunning {
-            return bar.isOnlyStart ? T("hist.bar.start.running", bar.start.dayMonth, bar.length)
+            return bar.isLengthUnknown ? T("hist.bar.start.running", bar.start.dayMonth, bar.length)
                                    : T("hist.bar.a11y.running", bar.start.dayMonth, bar.length, bar.periodLength)
         }
-        let text = bar.isOnlyStart ? T("hist.bar.start", bar.start.dayMonth, bar.length)
+        let text = bar.isLengthUnknown ? T("hist.bar.start", bar.start.dayMonth, bar.length)
                                    : T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
         switch bar.verdict {
         case .looksMissing: return text + ". " + T("hist.gap")
         case .tooShort, .positiveTest: return text + ". " + T("hist.notCounted")
-        case .counts: return bar.isConfirmed ? text + ". " + T("hist.gap.confirmed") : text
+        case .counts:
+            if bar.isUnconfirmedLong { return text + ". " + T("hist.gap.counted") }
+            return bar.isConfirmed ? text + ". " + T("hist.gap.confirmed") : text
         }
     }
 }
@@ -423,7 +444,11 @@ private struct PatternPage: View {
                 NoteText(T("hist.patterns.caption"), font: Typo.note).padding(.vertical, 8)
                 ForEach(model.rows.dropFirst()) { row in patternRow(row, model) }
             } else {
-                NoteText(T("hist.tally.none"), font: Typo.body).padding(.vertical, 18)
+                NoteText(T(model.wellbeing.isEmpty ? "hist.tally.none" : "hist.tally.noComplaints"), font: Typo.body).padding(.vertical, 18)
+            }
+            if !model.wellbeing.isEmpty {
+                SectionTitle(T("report.col.wellbeing")).padding(.top, 18).padding(.bottom, 8)
+                ForEach(model.wellbeing) { row in patternRow(row, model) }
             }
             NavigationLink(value: HistoryPage.during) {
                 RowLabel(title: T("hist.tally.during"), value: during.items.first?.symptom.standaloneTitle)
@@ -467,15 +492,21 @@ private struct DuringPage: View {
                                       days: HistoryView.daysBefore)
         SubPage(T("hist.tally.during")) {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(tally.items) { item in
-                    RowLabel(title: item.symptom.standaloneTitle.sentenceStart, value: T("hist.patterns.of", item.count, tally.base), chevron: false)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(item.symptom.standaloneTitle + ", " + T("hist.patterns.in", item.count, tally.base))
+                ForEach(tally.items) { item in row(item, tally.base) }
+                if !tally.wellbeing.isEmpty {
+                    SectionTitle(T("report.col.wellbeing")).padding(.top, 18).padding(.bottom, 8)
+                    ForEach(tally.wellbeing) { item in row(item, tally.base) }
                 }
             }
             .padding(.top, 18)
-            NoteText(tally.items.isEmpty ? T("hist.patterns.none") : T("hist.tally.missing")).padding(.top, 14).ruled()
+            NoteText(tally.items.isEmpty && tally.wellbeing.isEmpty ? T("hist.patterns.none") : T("hist.tally.missing")).padding(.top, 14).ruled()
         }
+    }
+
+    private func row(_ item: SymptomTally.Item, _ base: Int) -> some View {
+        RowLabel(title: item.symptom.standaloneTitle.sentenceStart, value: T("hist.patterns.of", item.count, base), chevron: false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.symptom.standaloneTitle + ", " + T("hist.patterns.in", item.count, base))
     }
 }
 
@@ -576,17 +607,16 @@ struct HistoryLedger: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .overlay(alignment: .bottom) { if index < rows.count - 1 || sumLine != nil { Hairline() } }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(row.isOnlyStart
+                .accessibilityLabel(row.isLengthUnknown
                     ? T("hist.row.a11y.start", row.start.dayMonth, cycleText(row), noteText(row))
                     : T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, noteText(row)))
             }
             if let sum = sumLine {
                 sumRow(sum)
             }
-            if rows.contains(where: { $0.cycleLength != nil && !$0.isCounted }) { NoteText(T("report.skipped")).padding(.top, 14) }
-            if rows.contains(where: \.isOnlyStart) { NoteText(T("report.onlyStart")).padding(.top, 14) }
-            // Ältere Fassungen haben manchen Beginn als „1 Tag“ vermerkt: sagen, wo sich das ändern lässt.
-            if rows.contains(where: { $0.periodLength == 1 && !$0.isOnlyStart }) { NoteText(T("hist.oneDay")).padding(.top, 14) }
+            ForEach(CycleReport.notes(rows), id: \.self) { NoteText($0).padding(.top, 14) }
+            // Sagen, wo sich die Dauer nennen oder ändern lässt.
+            if rows.contains(where: { $0.isLengthUnknown || $0.isOldEnd }) { NoteText(T("hist.length.change")).padding(.top, 14) }
         }
     }
 
@@ -677,11 +707,11 @@ struct HistoryLedger: View {
         .accessibilityLabel(T("hist.sum.a11y", sum.cycle, sum.period))
     }
 
-    private func periodText(_ row: CycleReport.Row) -> String { row.isOnlyStart ? "–" : "\(row.periodLength)" }
+    private func periodText(_ row: CycleReport.Row) -> String { row.periodText }
 
     /// „28“, „56 *“ (zählt nicht im Durchschnitt) oder „läuft · 24“.
     private func cycleText(_ row: CycleReport.Row) -> String {
-        if let l = row.cycleLength { return row.isCounted ? "\(l)" : "\(l) *" }
+        if let text = row.cycleText { return text }
         return T("hist.running.days", CycleMath.days(from: row.start, to: today) + 1)
     }
 
@@ -840,7 +870,7 @@ struct ReportSheet: View {
     private var shareButton: some View {
         Button {
             if csv {
-                shared = SharedFile.make(Data(CycleReport.csv(logs: rangeValues).utf8), name: T("report.file.csv"))
+                shared = SharedFile.make(Data(CycleReport.csv(logs: rangeValues, facts: facts).utf8), name: T("report.file.csv"))
             } else {
                 shared = SharedFile.make(CycleReport.pdf(content), name: T("report.file.pdf"))
             }
@@ -850,3 +880,20 @@ struct ReportSheet: View {
         .buttonStyle(PillStyle())
     }
 }
+
+#if DEBUG
+/// Nur für Bildschirmfotos (`-shotOpen pdf`): die erste Seite des Berichts, wie sie geteilt wird.
+private struct ShotPDF: UIViewRepresentable {
+    let data: Data
+
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.document = PDFDocument(data: data)
+        view.displayMode = .singlePage
+        view.autoScales = true
+        return view
+    }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
+}
+#endif

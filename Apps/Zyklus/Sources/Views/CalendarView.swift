@@ -16,6 +16,8 @@ struct CalendarView: View {
     @State private var editDays: Set<Date> = []
     @State private var selected: Date = CycleMath.day(.now)
     @State private var showLegend = false
+    /// Vor dem Speichern: Sind alle Tage der geänderten Perioden eingetragen?
+    @State private var askAllDays = false
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 32
     let onAdd: (Date) -> Void
 
@@ -61,6 +63,13 @@ struct CalendarView: View {
         .clearsTabBar()
         .coversStatusBar()
         .sheet(isPresented: $showLegend) { LegendSheet() }
+        .confirmationDialog(T("cal.edit.all"), isPresented: $askAllDays, titleVisibility: .visible) {
+            Button(T("cal.edit.all.yes")) { saveEdit(areAllDays: true) }
+            Button(T("cal.edit.all.no")) { saveEdit(areAllDays: false) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("cal.edit.all.why"))
+        }
         // Neuer Tag oder neue Zeitzone: wieder heute zeigen, außer es wird gerade bearbeitet.
         .onChange(of: store.today) { _, now in
             guard !editing else { return }
@@ -76,6 +85,12 @@ struct CalendarView: View {
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "shotOpen") == "legend" { showLegend = true }
+            // Bildschirmfotos: ein Tag in so vielen Tagen, etwa mit beiden Zeichen.
+            let ahead = UserDefaults.standard.integer(forKey: "shotDay")
+            if DemoData.isRequested, ahead > 0 {
+                selected = CycleMath.add(ahead, to: today)
+                month = CycleMath.monthStart(selected)
+            }
             #endif
         }
     }
@@ -281,21 +296,33 @@ struct CalendarView: View {
         let estimate = estimateText(d, marks)
         if !estimate.isEmpty { RuledRow(T("cal.day.estimate")) { Text(estimate) } }
         if let log { loggedRows(log) }
-        oneDay(d)
+        length(d)
     }
 
-    /// Eine vergangene Periode aus einem einzigen Tag: sagen, ob das ihre Dauer ist, und beides ändern lassen. Weitere Tage
-    /// kommen über „Periodentage ändern“ dazu.
-    @ViewBuilder private func oneDay(_ d: Date) -> some View {
-        if let span = store.spans(logs).last(where: { $0.contains(d) }), span.length == 1,
-           Diary.endedFlag(span.start) || span.end < CycleMath.add(-1, to: today) {
-            RuledRow(T("legend.period")) { Text(T(span.isOnlyStart ? "cal.length.unknown" : "cal.length.one")) }
-            LinkButton(title: T(span.isOnlyStart ? "cal.length.isOne" : "cal.length.isUnknown")) {
-                Diary.endPeriod(startedOn: span.start, isLengthKnown: span.isOnlyStart)
-                store.noteChange()
-                Haptics.tick()
+    /// Eine vergangene Periode: ob ihre Dauer bekannt ist, und beides ändern lassen. Weitere Tage kommen über „Periodentage
+    /// ändern“ dazu.
+    @ViewBuilder private func length(_ d: Date) -> some View {
+        if let span = store.spans(logs).last(where: { $0.contains(d) }),
+           Diary.endedFlag(span.start) || span.endsByEntry || span.end < CycleMath.add(-1, to: today) {
+            let days = span.length == 1 ? T("cal.length.one") : T("hist.days", span.length)
+            RuledRow(T("legend.period")) {
+                Text(span.isLengthUnknown ? T("cal.length.unknown") : span.isOldEnd ? T("cal.length.old", days) : days)
+            }
+            if !span.endsByEntry {
+                if span.isLengthUnknown || span.isOldEnd {
+                    LinkButton(title: T("cal.length.isLast", NoBreak.all(span.end.dayMonth))) { setEnd(.known, span) }
+                }
+                if !span.isLengthUnknown {
+                    LinkButton(title: T("cal.length.isUnknown")) { setEnd(.unknown, span) }
+                }
             }
         }
+    }
+
+    private func setEnd(_ end: PeriodEnd, _ span: PeriodSpan) {
+        Diary.setEnd(end, startedOn: span.start)
+        store.noteChange()
+        Haptics.tick()
     }
 
     private func dayName(_ name: String) -> some View {
@@ -422,7 +449,9 @@ struct CalendarView: View {
 
     @ViewBuilder private var foot: some View {
         if editing {
-            Button { saveEdit() } label: { Text(T("common.save")) }
+            Button {
+                if Diary.needsEnd(editDays, today: today, in: context) { askAllDays = true } else { saveEdit(areAllDays: false) }
+            } label: { Text(T("common.save")) }
                 .buttonStyle(PillStyle())
             Button { editing = false } label: { Text(T("common.cancel")) }
                 .buttonStyle(PillStyle(kind: .second))
@@ -443,8 +472,8 @@ struct CalendarView: View {
         editing = true
     }
 
-    private func saveEdit() {
-        Diary.saveCalendar(editDays, today: today, in: context)
+    private func saveEdit(areAllDays: Bool) {
+        Diary.saveCalendar(editDays, areAllDays: areAllDays, today: today, in: context)
         guard store.noteChange() else { return }
         editing = false
         Haptics.success()

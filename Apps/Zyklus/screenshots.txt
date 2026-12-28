@@ -59,3 +59,14 @@ G-offene-tage -shotStage 2 -seedDemo YES -seedCase open -UIPreferredContentSizeC
 G-verlauf-luecke-unten -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-nach-schwangerschaft -shotStage 2 -seedDemo YES -seedCase pregnancy -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-berichtsvorschau -shotStage 2 -seedDemo YES -seedCase gap -startTab history -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Lauf 3 der Nachprüfung: Satz beim ersten Start, beide Kalenderzeichen, PDF-Spalten, Frage nach dem letzten Tag
+40-letzte-periode-unten -shotStage 1 -seedDemo YES -shotScroll end
+41-kalender-beide-zeichen -shotStage 2 -seedDemo YES -seedCase wide -startTab calendar -shotDay 17
+42-letzter-tag -shotStage 2 -seedDemo YES -seedCase open -shotOpen lastDay
+43-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf
+44-berichtsvorschau-gemischt -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen report -shotScroll end
+45-verlauf-lang -shotStage 2 -seedDemo YES -seedCase mixed -startTab history
+46-muster-wohlbefinden -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage patterns
+47-tabelle -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage table -shotScroll end
+L-fr-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage fr
+L-nl-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage nl

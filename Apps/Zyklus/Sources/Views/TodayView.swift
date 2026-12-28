@@ -57,6 +57,8 @@ struct TodayView: View {
             #if DEBUG
             // Bildschirmfotos: die Erklärung hinter dem Info-Zeichen.
             if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "reason" { showReason = true }
+            // Die Frage nach dem letzten Tag.
+            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "lastDay" { askWhenOver = true }
             #endif
         }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
@@ -197,9 +199,9 @@ struct TodayView: View {
 
     /// Während der Periode: dass die App morgen fragt oder dass heute der letzte Tag ist.
     private func periodNote(_ f: Forecast, _ spans: [PeriodSpan]) -> String? {
-        guard let day = f.periodDay, let last = spans.last else { return nil }
+        guard f.periodDay != nil, let last = spans.last else { return nil }
         if Diary.endedFlag(last.start) { return ended == nil ? T("today.end.lastDay") : nil }
-        return day < f.periodLength ? T("today.asks") : nil
+        return T("today.asks")
     }
 
     private var flows: [Date: Flow] {

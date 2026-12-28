@@ -52,8 +52,10 @@ final class CycleStore {
     /// Was die Person zu ihren Perioden gesagt hat (Ende, bestätigte Abstände).
     var facts: CycleFacts {
         _ = endChanges
-        return CycleFacts(ended: Diary.endedStarts, unknownLength: Diary.unknownLengthStarts, confirmed: Set(settings.confirmedCycles ?? []),
-                          usualCycle: settings.usualCycle)
+        var facts = Diary.endFacts
+        facts.confirmed = Set(settings.confirmedCycles ?? [])
+        facts.usualCycle = settings.usualCycle
+        return facts
     }
 
     func spans(_ logs: [DayLog]) -> [PeriodSpan] { Diary.periodSpans(logs, facts: facts) }
