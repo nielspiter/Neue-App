@@ -40,9 +40,12 @@ struct ProgressScreen: View {
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E11), Lauf 8 (G5): Inhalt endet mindestens Leistenhöhe + 16 über dem unteren Rand.
-                .padding(.bottom, Kitchen.barClearance)
+                // Lauf 7 (E11), Lauf 8 (G5): Inhalt endet mindestens Leistenhöhe + 16 über dem unteren Rand. Lauf 12 (M1):
+                // Leiste (safeArea) + Streifen (`kitchenBarEdge`, am ScrollView) + `endPadding`; der Streifen deckt auch
+                // im ungescrollten Bild alles unter der Leiste ab.
+                .padding(.bottom, Kitchen.endPadding)
             }
+            .kitchenBarEdge()
             .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.progress"))
             .toolbar(.hidden, for: .navigationBar)
@@ -219,8 +222,10 @@ struct ProgressScreen: View {
                 Spacer(minLength: 8)
                 Text(T("progress.of", badges.unlocked.count, badges.all.count)).font(.footnote).foregroundStyle(Kitchen.secondary)
             }
+            // Lauf 12 (M1): bewusster Anschnitt: auf dem iPhone 3½ Medaillen breit (`MedalLayout`), die halbe vierte zeigt,
+            // dass es zur Seite weitergeht (vorher 4 Medaillen mit zufällig angeschnittenem Namen „5 Gerichte“).
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 6) {
+                HStack(alignment: .top, spacing: MedalLayout.spacing) {
                     ForEach(order) { badge in
                         medal(badge)
                     }
@@ -261,18 +266,19 @@ struct ProgressScreen: View {
                 }
             }
             .accessibilityHidden(true)
+            // Lauf 12 (M1): Name in einer Zeile (vorher bis zwei, „3 Tage in / Folge“), lieber etwas kleiner.
             Text(badge.title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(MedalLayout.titleLines)
+                .minimumScaleFactor(0.75)
             Text(sub)
                 .font(.caption2)
                 .foregroundStyle(Kitchen.secondary)
                 .lineLimit(1)
         }
-        .frame(width: 86)
+        .frame(width: MedalLayout.width)
         .accessibilityElement(children: .combine)
         .accessibilityHint(badge.detail)
     }
@@ -320,6 +326,19 @@ struct ProgressScreen: View {
         } icon: {
             Image(systemName: symbol).font(.footnote).foregroundStyle(Kitchen.secondary)
         }
+    }
+}
+
+/// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
+/// 20 Rand + 3 × (100 + 10) + 50 = 400.
+enum MedalLayout {
+    static let width: CGFloat = 100
+    static let spacing: CGFloat = 10
+    static let titleLines: Int = 1
+
+    /// Wie viele Medaillen ab dem linken Rand auf eine Breite passen (Bruchteil = Anschnitt).
+    static func visible(screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
+        (screenWidth - edge + spacing) / (width + spacing)
     }
 }
 
@@ -549,8 +568,21 @@ struct KitchenProfileView: View {
     }
 
     /// Lauf 7 (E9): Die leere Fläche unter dem Kühlschrank zeigt in drei gezeichneten Schritten, was nach dem Foto
-    /// passiert (Zutaten erkennen, nach Haltbarkeit einsortieren, drei Rezepte), statt leer zu bleiben.
+    /// passiert. Lauf 12 (M6): als eigene Karte `PlanHowCard`, auch auf dem leeren Start.
     private var howItWorks: some View {
+        PlanHowCard()
+    }
+
+    /// „2 Personen · 30 Min. · alles · ohne Laktose“ (für VoiceOver, sichtbar als Kapseln).
+    private var summary: String {
+        PlanSummary.chips(answers).map(\.text).joined(separator: " · ")
+    }
+}
+
+/// Lauf 7 (E9), Lauf 12 (M6): „So geht es weiter“ in drei gezeichneten Schritten (Zutaten erkennen, nach Haltbarkeit
+/// einsortieren, drei Rezepte). Nach dem Fragebogen und auf dem leeren Start.
+struct PlanHowCard: View {
+    var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("plan.how.title"))
                 .font(.subheadline.weight(.semibold))
@@ -576,11 +608,6 @@ struct KitchenProfileView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitchenCard()
-    }
-
-    /// „2 Personen · 30 Min. · alles · ohne Laktose“ (für VoiceOver, sichtbar als Kapseln).
-    private var summary: String {
-        PlanSummary.chips(answers).map(\.text).joined(separator: " · ")
     }
 }
 

@@ -7,7 +7,11 @@
 "q.welcome.sub" = "Snap your fridge, Restlos suggests recipes that fit.";
 "q.welcome.b1" = "One photo instead of searching for recipes";
 "q.welcome.b2" = "Waste less, shop less";
-"q.welcome.b3" = "Saved only on your iPhone; only photos and your cooking details are sent briefly";
+"q.welcome.b3" = "Stays on iPhone · sent: photos + details";
+"result.source" = "AI estimate";
+"pantry.edit.amount.label" = "Amount";
+"pantry.edit.amount.less" = "Less";
+"pantry.edit.amount.more" = "More";
 "q.diet.title" = "How do you eat?";
 "q.diet.all" = "Everything";
 "q.diet.vegetarian" = "Vegetarian";

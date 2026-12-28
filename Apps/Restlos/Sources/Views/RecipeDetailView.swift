@@ -44,8 +44,10 @@ struct RecipeDetailView: View {
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 24)
-                        // Lauf 7 (E7), Lauf 8 (G8): Inhalt endet mindestens Knopfhöhe + 24 über „Jetzt kochen“.
-                        .padding(.bottom, Kitchen.buttonClearance)
+                        // Lauf 7 (E7), Lauf 8 (G8): Inhalt endet mindestens Knopfhöhe + 24 über „Jetzt kochen“. Lauf 12 (M5):
+                        // Knopf und Verlauf rücken das Scroll-Ende schon per `safeAreaInset` (unten am ScrollView) hoch;
+                        // `buttonClearance` kam doppelt dazu. Jetzt nur die Luft: Kante (40) + `endPadding` über dem Knopf.
+                        .padding(.bottom, Kitchen.endPadding)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Kitchen.background,
                                     in: UnevenRoundedRectangle(topLeadingRadius: Self.sheetRadius, topTrailingRadius: Self.sheetRadius,
@@ -348,17 +350,16 @@ struct RecipeDetailView: View {
     private func bottomBar(_ idea: RecipeIdea) -> some View {
         if !cooking && saved.cookedAt == nil {
             VStack(spacing: 8) {
-                // Lauf 10 (K4): „5 Schritte · 15 Min.“ in voller Textfarbe über dem Knopf, statt halb vom Knopf verdeckt.
-                Text(RecipeSteps.summary(idea))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Kitchen.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                // Lauf 10 (K4) → Lauf 12 (M5): Die Zeile „5 Schritte · 15 Min.“ über dem Knopf ist weg (die Minuten stehen
+                // schon unter dem Titel, die Schritte doppelt mit der Karte „5 Schritte“); die Zahl steht nur noch in der
+                // Taste: „Jetzt kochen · 5 Schritte“.
                 Button {
                     Haptics.tap()
                     withAnimation(.spring) { cooking = true }
                 } label: {
-                    Text(T("recipe.start"))
+                    Text(RecipeSteps.buttonTitle(idea))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
                 .buttonStyle(KitchenPrimaryButtonStyle())
             }
@@ -472,8 +473,14 @@ enum RecipeSteps {
     static let numberWidth: CGFloat = 28
 
     /// Lauf 10 (K4): Zeile über „Jetzt kochen“: „5 Schritte · 15 Min.“.
+    /// (Lauf 12: nicht mehr über dem Knopf angezeigt; bleibt als Kurzform, z. B. für Tests und Vorlesen.)
     static func summary(_ idea: RecipeIdea) -> String {
         T("recipe.steps", idea.steps.count) + " · " + T("recipe.minutes", idea.minutes)
+    }
+
+    /// Lauf 12 (M5): Beschriftung der Taste: „Jetzt kochen · 5 Schritte“ (bei einem Schritt nur „Jetzt kochen“).
+    static func buttonTitle(_ idea: RecipeIdea) -> String {
+        idea.steps.count > 1 ? T("recipe.start") + " · " + T("recipe.steps", idea.steps.count) : T("recipe.start")
     }
 }
 
@@ -560,8 +567,10 @@ struct SavedRecipesView: View {
                         }
                         .padding(.horizontal, Kitchen.edge)
                         .padding(.top, 8)
-                        .padding(.bottom, Kitchen.barClearance)
+                        // Lauf 12 (M1): Leiste (safeArea) + Streifen (`kitchenBarEdge`) + `endPadding`.
+                        .padding(.bottom, Kitchen.endPadding)
                     }
+                    .kitchenBarEdge()
                 }
             }
             .background(Kitchen.background.ignoresSafeArea())

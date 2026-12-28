@@ -117,7 +117,16 @@ struct EditPantryItemSheet: View {
                         TextField(T("pantry.add.name"), text: $item.name, prompt: Text(T("pantry.add.name")).foregroundColor(Kitchen.placeholder))
                             .font(.headline)
                     }
-                    TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
+                    // Lauf 12 (M12): Menge mit Beschriftung links und − / + rechts (vorher nur „1 Schale“ ohne Hinweis,
+                    // was das Feld ist). Die Knöpfe ändern die Zahl vorne („1 Schale“ → „2 Schalen“ bleibt Freitext).
+                    HStack(spacing: 10) {
+                        Text(T("pantry.edit.amount.label"))
+                            .foregroundStyle(Kitchen.ink)
+                        TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
+                            .multilineTextAlignment(.trailing)
+                        amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
+                        amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
+                    }
                 }
                 SwiftUI.Section {
                     // Lauf 10 (K10): das Datum nur einmal (in der Auswahl rechts); links „Verbrauchen bis“ und darunter in
@@ -210,6 +219,47 @@ struct EditPantryItemSheet: View {
         .padding(.horizontal, Kitchen.edge)
         .padding(.top, 14)
         .background(Kitchen.background)
+    }
+
+    /// Lauf 12 (M12): runder − / + Knopf 32 pt (Tippfläche 44) für die Zahl vorn in der Menge (`AmountStep`).
+    private func amountButton(_ symbol: String, label: String, delta: Int) -> some View {
+        let next: String? = AmountStep.step(item.amount, by: delta)
+        return Button {
+            if let next {
+                item.amount = next
+                Haptics.tick()
+            }
+        } label: {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Kitchen.ink)
+                .frame(width: 32, height: 32)
+                .background(Kitchen.neutralFill, in: Circle())
+                .frame(width: 40, height: 44)
+                .contentShape(Rectangle())
+        }
+        // In einer Zeile des Formulars: jeder Knopf einzeln antippbar, nicht die ganze Zeile.
+        .buttonStyle(.borderless)
+        .disabled(next == nil)
+        .opacity(next == nil ? 0.4 : 1)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Lauf 12 (M12): Plus/Minus für die Menge im Freitext: ändert nur eine ganze Zahl ganz vorn („1 Schale“ → „2 Schale“,
+/// „3“ → „4“), nie unter 1. Leer + Plus = „1“. Brüche („1/2 Packung“), Kommazahlen und Text ohne Zahl bleiben unberührt
+/// (`nil` = Knopf aus). Getestet.
+enum AmountStep {
+    static func step(_ amount: String, by delta: Int) -> String? {
+        let trimmed: String = amount.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return delta > 0 ? "1" : nil }
+        let digits: String = String(trimmed.prefix { $0.isASCII && $0.isNumber })
+        guard !digits.isEmpty, let value = Int(digits) else { return nil }
+        let rest: Substring = trimmed.dropFirst(digits.count)
+        if let first = rest.first, first == "/" || first == "," || first == "." || first.isNumber { return nil }
+        let next: Int = value + delta
+        guard next >= 1, next <= 999 else { return nil }
+        return String(next) + String(rest)
     }
 }
 
@@ -371,8 +421,10 @@ struct ShoppingList: View {
             }
             .padding(.horizontal, Kitchen.edge)
             .padding(.top, 8)
-            .padding(.bottom, Kitchen.barClearance)
+            // Lauf 12 (M1): Leiste (safeArea) + Streifen (`kitchenBarEdge`) + `endPadding`.
+            .padding(.bottom, Kitchen.endPadding)
         }
+        .kitchenBarEdge()
         .scrollDismissesKeyboard(.interactively)
         .tint(Kitchen.ink)
     }

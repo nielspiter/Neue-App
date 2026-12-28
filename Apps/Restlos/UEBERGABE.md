@@ -1,9 +1,11 @@
 # Restlos: Übergabe
 
 ## Bis fertig fehlt nur noch (Inhaber/Steuerung/Kern)
-Stand Lauf 11. App-seitig ist nichts Bekanntes offen; offen ist nur, was die App nicht selbst erledigen kann.
-- **Steuerung:** Mac-Bau, Tests (jetzt 174 + 11 neue) und Bildschirmfotos in der CI anstoßen und prüfen (Lauf 11 ohne
-  CI-Lauf, `[skip ci]`).
+Stand Lauf 12 (Design). App-seitig ist nichts Bekanntes offen; offen ist nur, was die App nicht selbst erledigen kann.
+- **Steuerung:** Mac-Bau, Tests (jetzt 185 + 9 neue `testLauf12Design…`) und Bildschirmfotos in der CI anstoßen und
+  prüfen (Lauf 12 ohne CI-Lauf, `[skip ci]`). Am Bild nachsehen: Start/Gerettet/Rezept ohne Inhalt unter Knopf und
+  Leiste (M1/M3/M5), Zahlen auf „Gerettet“ (M2), neue Zeichnung leerer Kühlschrank (M6), Datenschutz-Satz Seite 1 in
+  einer Zeile (M10; falls er bei 40 Zeichen doch umbricht, nur noch kürzen).
 - **Steuerung (Proxy, P3):** den veröffentlichten Proxy mit `allergens` und `animal_products` je Rezept ausliefern; bis
   dahin stehen die Hinweise „Allergie-Prüfung eingeschränkt“ und neu „Ernährungs-Prüfung eingeschränkt“ bei jeder
   Auswertung. Dazu die neuen Wörter aus X1/AA1–AA3 in die Allergen-Hinweise des Prompts übernehmen.
@@ -12,8 +14,66 @@ Stand Lauf 11. App-seitig ist nichts Bekanntes offen; offen ist nur, was die App
 - **Kern (nur notiert, App ändert den Kern nicht):** K5 Fragebogen (weiß/SF/Strich-Symbole, 3 Kacheln im 2er-Raster),
   K6/K7 Bezahlseite (weiß, generisches Symbol, kein Nutzenbild, „Günstiger“ ohne Zahl, Links gestapelt, größte Schrift),
   K12 Grund/Größe/graue Auswahl-Kapsel der Menüleiste (`TabShell`/iOS), Zustimmung „Nicht jetzt“ fast so stark wie der
-  Hauptknopf.
-- **Bild nötig:** K12 (Menüleiste) und K14-Rest (Kartenmaß) am Bildschirmfoto der CI nachsehen.
+  Hauptknopf. Aus Lauf 12 dazu M7 Bezahlseite bei größter Schrift, M8 Weiß/SF auf Kern-Bildschirmen (Fragebogen,
+  Zustimmung, Bezahlseite), M9 Auswahl im 2er-Raster, M10 Kern-Teil Fortschrittsbalken des Fragebogens.
+- **Bild nötig:** K12 (Menüleiste) am Bildschirmfoto der CI nachsehen.
+
+## Prüfrunde 28.12., Lauf 12 Design
+
+Grundlage: Design-Nachprüfung Lauf 11 (M1–M12), Bilder 9f735413c aus Stand 223c875f7 (CI grün, 185 Tests). Kern
+unverändert, kein CI-Lauf angestoßen. An der Erkennung (FoodWords/Pantry) nichts geändert.
+
+### Ursache M1/M3/M5 (warum die Abstands-Konstanten aus Lauf 8–11 nichts zeigten)
+- Restlos nutzt nicht die Kern-Leiste `TabShell`, sondern die `TabView` von iOS (schwebende Leiste). Die Leiste rückt den
+  Inhalt jedes ScrollViews schon selbst über die safeArea hoch; der Start- und der Rezept-Knopf tun dasselbe per
+  `safeAreaInset`. `barClearance` (96), `homeBottomPadding` (80) und `buttonClearance` (80) kamen als Innenabstand
+  **zusätzlich** dazu, und ein Innenabstand am Inhaltsende wirkt nur ganz unten beim Scrollen.
+- Die Bildschirmfotos zeigen die Seiten ungescrollt. Ist eine Seite länger als der Bildschirm (Gerettet, Start mit
+  Beispieldaten, Rezept), läuft der Inhalt dort zwangsläufig unter Knopf und Leiste weiter, egal wie groß der Abstand am
+  Ende ist. Sichtbar wurde das als Text neben/unter der durchsichtigen Leiste (Gerettet) und im langen, gleichmäßigen
+  40-pt-Verlauf über dem Knopf, der den Inhalt halb durchscheinen ließ („Geistertext“, Start und Rezept).
+
+### Geändert
+- **M1** Gerettet, Rezepte, Einkauf: neuer Streifen `KitchenBarEdge` (`.kitchenBarEdge()`, Kitchen.swift) per
+  `safeAreaInset` direkt am ScrollView: 16 pt über der Leiste, Grund deckend bis unter die Leiste. Kein Inhalt scheint
+  mehr unter oder neben der Leiste durch; das Scroll-Ende liegt Leiste + 16 + `Kitchen.endPadding` (16) über dem Rand.
+  Der doppelte Innenabstand `barClearance` hängt nicht mehr am Inhalt (Konstante bleibt als Gesamtmaß: 64 + 16 + 16 = 96).
+  Abzeichen: Name einzeilig (`MedalLayout.titleLines` 1, kleiner statt Umbruch), Medaille 100 pt, Abstand 10:
+  bewusster Anschnitt bei 3½ Medaillen (393–402 pt).
+- **M2** Zahlen auf „Gerettet“: Ursache in den Beispieldaten (Logik stimmt). Gekocht/verbraucht wurde 1–4 Tage zurück;
+  am Montag (Wochenanfang, Datum der Bilder) lag nichts in „Diese Woche“ (0 Sachen, leere Kreise, „0 von 3“), Monat 4,
+  Serie 2. Neu `DemoTimeline` (RootView.swift): Kochtage heute und gestern (nur wenn gestern in derselben Woche und im
+  selben Monat liegt, sonst beide heute), je Kochtag 2 verbrauchte Vorräte. Damit immer: Monat = Woche = Summe der
+  Tageskreise = „Insgesamt“ = Summe „2 gerettet“ auf den Karten = 4, heutiger Kreis gefüllt, Serie = Kochtage,
+  „2 von 3“. Glas (`warm_art.py`, `art_glass`): kräftiger warmer Umriss 2,2 pt, Körper 35 statt 45 % Weiß, damit die
+  grüne Füllung (4 von 30) darunter kräftiger wirkt.
+- **M3** Start: Knopf flacher (`Kitchen.homeButtonHeight` 50 statt 56, leichterer Schatten,
+  `KitchenPrimaryButtonStyle(compact:)`), Inhalt nur noch `endPadding`. `KitchenBottomFade` steil statt gleichmäßig:
+  nach 12 pt (`edgeHeight`) schon 92 % deckend, dann voll; darunter ruhiger Creme-Grund bis zum Knopf (Dock).
+- **M4** Rezeptkarten: Meta „15 Min. · verbraucht …“ bis zwei Zeilen (`metaLines` 2), Titel ohne reservierten Platz
+  (`reservesTitleSpace` false): Höhe am Inhalt. Test `testLauf11K14…` dazu angepasst (metaLines 1 → 2, mit Kommentar).
+- **M5** Rezept: Zeile „5 Schritte · 15 Min.“ über dem Knopf entfernt; Taste „Jetzt kochen · 5 Schritte“
+  (`RecipeSteps.buttonTitle`); Inhaltsende nur `endPadding` (vorher `buttonClearance` doppelt); klare Kante wie M3.
+- **M6** Neue Vektor-Zeichnung `scene_fridge_open` (240 × 120, hell/dunkel, `warm_art.py`): offener, leerer Kühlschrank
+  mit Licht, drei Fächern, Gemüsefach, offener Tür mit Türfächern, Sucher-Ecken als Kamera-Hinweis; in
+  `EmptyFridgeView` ganz sichtbar (`fit`) auf der warmen Bildfläche (Plan-Seite und leerer Start). Leerer Start:
+  „Etwas hinzufügen“ direkt unter der Karte, darunter „So geht es weiter“ (neu `PlanHowCard`, auch auf der Plan-Seite).
+- **M10 (App-Teil)** `q.welcome.b3` in 8 Sprachen ≤ 40 Zeichen, ehrlich: „Bleibt lokal · gesendet: Fotos + Angaben“.
+- **M11** Ergebnis: × oben links wie im Kern (`ResultClose.placement` = `.topBarLeading`); Quelle „KI-Schätzung“
+  (`result.source`, eine Zeile) statt Kern-Text „KI-Schätzung aus dem Foto“ mit Waise.
+- **M12** „Hat Zeit“: Bild 30 pt (`LaterCapsule.pictureSize`) auf warmem Kreis 36 pt, konzentrisch in der Kapsel.
+  Bearbeiten: Zeile „Menge“ mit Feld rechts und − / + (`AmountStep`: nur ganze Zahl vorn, nie unter 1, Brüche/Komma/Text
+  ohne Zahl → Knopf aus).
+
+### Nur notiert (Kern, App ändert den Kern nicht)
+- M7 Bezahlseite bei größter Schrift, M8 Weiß/SF statt Creme/Serifen auf Kern-Bildschirmen, M9 Auswahl im 2er-Raster,
+  M10 Fortschrittsbalken des Fragebogens (`OnboardingFlow`, `PaywallView`).
+
+### Kompilier-Risiken (kein Mac)
+- `KitchenPrimaryButtonStyle`: eigener `init(compact:)` (der erzeugte wäre wegen privater `@Environment` nicht sichtbar).
+- `LinearGradient(stops:)` mit `CGFloat`-Orten (`edgeShare` als CGFloat).
+- `ResultClose.placement` als berechnete `static var` (`ToolbarItemPlacement`, iOS 17).
+- Tests lesen Quelltext über `#filePath` (wie GainPlate `Z2Gp0225…`); Regex über `range(of:options: .regularExpression)`.
 
 ## Prüfrunde 27.12., Lauf 11
 

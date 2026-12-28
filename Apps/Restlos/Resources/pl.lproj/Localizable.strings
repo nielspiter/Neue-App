@@ -7,7 +7,11 @@
 "q.welcome.sub" = "Zrób zdjęcie lodówki, a Restlos zaproponuje pasujące przepisy.";
 "q.welcome.b1" = "Jedno zdjęcie zamiast szukania przepisów";
 "q.welcome.b2" = "Mniej wyrzucać, mniej kupować";
-"q.welcome.b3" = "Zapisane tylko na Twoim iPhonie; na chwilę wysyłane są tylko zdjęcia i dane o gotowaniu";
+"q.welcome.b3" = "Lokalnie · wysyłane: zdjęcia + dane";
+"result.source" = "Szacunek AI";
+"pantry.edit.amount.label" = "Ilość";
+"pantry.edit.amount.less" = "Mniej";
+"pantry.edit.amount.more" = "Więcej";
 "q.diet.title" = "Jak się odżywiasz?";
 "q.diet.all" = "Jem wszystko";
 "q.diet.vegetarian" = "Wegetariańsko";

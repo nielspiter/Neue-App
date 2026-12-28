@@ -92,6 +92,15 @@ enum Kitchen {
     static let homeBottomPadding: CGFloat = buttonBarClearance - buttonHeight
     /// Lauf 10 (K2): Der Hauptknopf sitzt 4 pt über der Menüleiste (angedockt) statt als zweite schwebende Ebene.
     static let dockGap: CGFloat = 4
+    /// Lauf 12 (M1, M3, M5): Innenabstand am Ende des ScrollView-Inhalts. Leiste (safeArea von iOS) und Knopf bzw.
+    /// Streifen (`safeAreaInset`) rücken das Scroll-Ende schon hoch; hier nur noch die Luft dazu. Zusammen auf Seiten nur
+    /// mit Leiste: Leiste + `KitchenBarEdge.height` + `endPadding` = `barClearance` (96).
+    /// Die älteren Zahlen `barClearance`, `buttonBarClearance` und `homeBottomPadding` bleiben als Gesamtmaß der
+    /// Grundregel stehen, hängen aber nicht mehr als Innenabstand am Inhalt (dort zählten Leiste und Knopf doppelt).
+    static let endPadding: CGFloat = 16
+    /// Lauf 12 (M3): Knopf auf dem Start eine Stufe flacher (50 statt 56 pt), damit Knopf und Leiste nicht wie zwei
+    /// schwere Balken übereinander liegen.
+    static let homeButtonHeight: CGFloat = 50
 
     // Schrift: Serifen (New York) nur für die Hauptzeile und Rezepttitel, sonst SF.
     static let serifLarge = Font.system(.largeTitle, design: .serif, weight: .bold)
@@ -104,20 +113,29 @@ enum Kitchen {
 /// Hauptknopf 56 pt, Radius 28, Espresso, voll deckend; leichter warmer Schatten.
 struct KitchenPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    /// Lauf 12 (M3): flachere Form für den Start (`Kitchen.homeButtonHeight`), mit leichterem Schatten.
+    let compact: Bool
+
+    /// Eigener Init: Der vom Compiler erzeugte wäre wegen der privaten Umgebungswerte nur in dieser Datei sichtbar.
+    init(compact: Bool = false) {
+        self.compact = compact
+    }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let height: CGFloat = compact ? Kitchen.homeButtonHeight : Kitchen.buttonHeight
+        return configuration.label
             .font(.system(.body, weight: .semibold))
             .foregroundStyle(Kitchen.buttonText)
-            .frame(maxWidth: .infinity, minHeight: Kitchen.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 20)
             .background {
-                RoundedRectangle(cornerRadius: Kitchen.buttonHeight / 2, style: .continuous)
+                RoundedRectangle(cornerRadius: height / 2, style: .continuous)
                     .fill(Kitchen.buttonFill)
                     .opacity(isEnabled ? (configuration.isPressed ? 0.88 : 1) : 0.4)
-                    .shadow(color: Color(hex: 0x2A2119).opacity(isEnabled ? 0.22 : 0), radius: 10, x: 0, y: 6)
+                    .shadow(color: Color(hex: 0x2A2119).opacity(isEnabled ? (compact ? 0.12 : 0.22) : 0),
+                            radius: compact ? 6 : 10, x: 0, y: compact ? 3 : 6)
             }
-            .contentShape(RoundedRectangle(cornerRadius: Kitchen.buttonHeight / 2, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
     }
 }
 
@@ -198,17 +216,66 @@ enum FridgeNote {
 /// bis zum unteren Rand (auch hinter der Menüleiste). Vorher schien der Inhalt halb durch Knopf und Leiste.
 /// Lauf 10 (K2–K4): Verlauf 40 statt 24 pt: Was unter dem Knopf weiterläuft, blendet sichtbar aus, statt abgeschnitten
 /// auszusehen („Haferflocken“, „Fehlt: …“, „5 Schritte“).
+/// Lauf 12 (M3, M5): Die Bilder zeigen die Seite ungescrollt; was dort unter dem Knopf weiterläuft, stand im langen,
+/// gleichmäßigen 40-pt-Verlauf halb durchsichtig da („Geistertext“). Der Verlauf ist jetzt steil: nach `edgeShare` des
+/// Weges schon `edgeOpacity` deckend, danach voll. Ergebnis: eine klare, weiche Kante (rund 12 pt), darunter ruhiger
+/// Creme-Grund bis zum Knopf (der Knopf steht „im Dock“ statt als zweite Ebene über dem Inhalt).
 struct KitchenBottomFade: View {
+    /// Gesamthöhe des Bereichs über dem Knopf (Kante + ruhiger Grund).
     static let fade: CGFloat = 40
+    /// Anteil von `fade`, nach dem der Grund schon fast deckt (12 von 40 pt).
+    static let edgeShare: CGFloat = 0.3
+    static let edgeOpacity: Double = 0.92
+    /// Kantenbreite in pt (für Tests und Rechnung).
+    static var edgeHeight: CGFloat { fade * edgeShare }
+
+    /// Höhe des Verlaufs; Standard `fade` (Knopf-Seiten), kürzer an der reinen Menüleiste (`KitchenBarEdge`).
+    var height: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
-            LinearGradient(colors: [Kitchen.background.opacity(0), Kitchen.background], startPoint: .top, endPoint: .bottom)
-                .frame(height: Self.fade)
+            LinearGradient(stops: [
+                .init(color: Kitchen.background.opacity(0), location: 0),
+                .init(color: Kitchen.background.opacity(Self.edgeOpacity), location: Self.edgeShare),
+                .init(color: Kitchen.background, location: min(Self.edgeShare + CGFloat(0.2), CGFloat(1))),
+                .init(color: Kitchen.background, location: 1)
+            ], startPoint: .top, endPoint: .bottom)
+                .frame(height: height ?? Self.fade)
             Kitchen.background
         }
         .ignoresSafeArea(edges: .bottom)
         .allowsHitTesting(false)
+    }
+}
+
+/// Lauf 12 (M1): Ursache, warum frühere Abstände (`barClearance` 96) nichts änderten: Ein Innenabstand am Ende des
+/// ScrollView-Inhalts wirkt nur ganz unten beim Scrollen. Die Bildschirmfotos zeigen die Seite oben; ist sie länger als
+/// der Bildschirm, läuft der Inhalt dort zwingend unter der schwebenden Menüleiste von iOS weiter (die Leiste rückt den
+/// Inhalt über die safeArea schon selbst hoch, der Abstand kam doppelt dazu, aber nur am Ende). Lösung: über der
+/// Leiste ein 16-pt-Streifen per `safeAreaInset` am ScrollView (rückt das Scroll-Ende hoch) mit deckendem Creme-Grund,
+/// der bis unter die Leiste reicht: kein Inhalt scheint mehr unter oder neben der Leiste durch, das Ende liegt
+/// Leiste + 16 + `Kitchen.endPadding` über dem Rand.
+struct KitchenBarEdge: ViewModifier {
+    /// Streifen über der Menüleiste (= die „+ 16“ der Grundregel).
+    static let height: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear
+                .frame(height: Self.height)
+                .frame(maxWidth: .infinity)
+                .background { KitchenBottomFade(height: Self.height) }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    /// Lauf 12 (M1): an jedes ScrollView einer Seite mit Menüleiste, aber ohne eigenen Hauptknopf (Gerettet, Rezepte,
+    /// Einkauf). Seiten mit Knopf (Start, Rezept) tragen den Knopf selbst per `safeAreaInset` mit `KitchenBottomFade`.
+    func kitchenBarEdge() -> some View {
+        modifier(KitchenBarEdge())
     }
 }
 
@@ -410,10 +477,17 @@ struct LaterCapsule: View {
 
     /// Lauf 10 (K2): „Hat Zeit“ in zwei Spalten.
     static let columns: Int = 2
+    /// Lauf 12 (M12): Zeichnung mindestens 24 pt (jetzt 30) auf einem 36-pt-Kreis.
+    static let pictureSize: CGFloat = 30
+    static let pictureGround: CGFloat = 36
 
     var body: some View {
         HStack(spacing: 8) {
-            FoodPicture(name: item.name, category: item.category, size: 26)
+            // Lauf 12 (M12): Bild 30 pt (vorher 26, im Bild nur rund 16 px und blass) auf einem warmen Kreis 36 pt, damit
+            // helle Zeichnungen (Joghurt, Eier) auf der weißen Kapsel in voller Farbe stehen.
+            FoodPicture(name: item.name, category: item.category, size: Self.pictureSize)
+                .frame(width: Self.pictureGround, height: Self.pictureGround)
+                .background(Kitchen.pictureGround, in: Circle())
             VStack(alignment: .leading, spacing: 0) {
                 // Lauf 7 (Rest): Name nie abgeschnitten („Naturjoghu…“); die Kapsel wird breiter, die Reihe lässt sich wischen.
                 Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(Kitchen.ink).lineLimit(1)
@@ -425,8 +499,10 @@ struct LaterCapsule: View {
             }
             if fills { Spacer(minLength: 0) }
         }
-        .padding(.leading, 10)
+        // Lauf 12 (M12): Kreis innen konzentrisch zur Kapsel (4 pt Rand).
+        .padding(.leading, 4)
         .padding(.trailing, 14)
+        .padding(.vertical, 4)
         .frame(minHeight: 44)
         .frame(maxWidth: fills ? .infinity : nil, alignment: .leading)
         .background {
@@ -446,6 +522,8 @@ struct EmptyFridgeView: View {
     var onScan: (() -> Void)?
 
     static let cardHeight: CGFloat = 220
+    /// Lauf 12 (M6): Bild des leeren Kühlschranks (offen, 350 x 176, hell und dunkel).
+    static let sceneAsset: String = "scene_fridge_open"
     /// Höhe der Zeichnung in der Karte (Rest: Satz und Rand).
     static let sceneHeight: CGFloat = 118
     /// Lauf 7 (E9): Kamera-Symbol (gut 22 pt hoch) um 17 pt nach oben, damit es auf der Regallinie in der Mitte steht.
@@ -453,12 +531,15 @@ struct EmptyFridgeView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Image("scene_fridge")
+            // Lauf 12 (M6): echte Zeichnung „offener, leerer Kühlschrank“ (Tür auf, drei Fächer, Licht, Sucher-Ecken als
+            // Kamera-Hinweis; `warm_art.py`, Bild `scene_fridge_open`) statt des beigen Regal-Ausschnitts, der wie ein nicht
+            // geladenes Bild wirkte. Ganz sichtbar (`fit`) auf der warmen Bildfläche.
+            Image(Self.sceneAsset)
                 .resizable()
-                .aspectRatio(contentMode: .fill)
+                .aspectRatio(contentMode: .fit)
                 .frame(height: Self.sceneHeight)
                 .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
+                .background(Kitchen.pictureGround, in: RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
                 // Lauf 10 (K8): kein Kamera-Symbol mehr auf dem Regal; es wiederholte nur den Kamera-Knopf darunter.
                 .accessibilityHidden(true)
             Text(message)

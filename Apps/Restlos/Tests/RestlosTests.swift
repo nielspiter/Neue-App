@@ -3492,7 +3492,160 @@ final class RestlosTests: XCTestCase {
         let bundle = try XCTUnwrap(Bundle(path: path))
         XCTAssertEqual(bundle.localizedString(forKey: "saved.open.title", value: nil, table: nil), "Noch offen")
         XCTAssertEqual(RecipeCard.titleLines, 2)
-        XCTAssertEqual(RecipeCard.metaLines, 1)
+        // Lauf 12 (M4) verlangt zwei Zeilen für „15 Min. · verbraucht …“ statt „…“ (vorher 1) und Höhe am Inhalt.
+        XCTAssertEqual(RecipeCard.metaLines, 2)
+    }
+
+    // MARK: Prüfrunde 28.12., Lauf 12 Design
+
+    /// Quelltext einer App-Datei (der Simulator liest den Ordner des Rechners mit), um zu prüfen, an welchem View ein
+    /// Wert hängt; eine reine Zahl im Test sagt das nicht.
+    private func appSource(_ relative: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(relative)
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    private func matches(_ pattern: String, in text: String) -> Bool {
+        text.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    /// M1: Seiten nur mit Menüleiste: der Streifen `kitchenBarEdge()` hängt direkt am ScrollView (gleich nach der
+    /// schließenden Klammer des Inhalts mit `endPadding`), der alte doppelte Innenabstand `barClearance` hängt nirgends
+    /// mehr am Inhalt. Gesamtmaß: Leiste + Streifen + Luft = 96.
+    @MainActor
+    func testLauf12DesignBarEdgeOnScrollViews() throws {
+        XCTAssertEqual(Kitchen.tabBarHeight + KitchenBarEdge.height + Kitchen.endPadding, Kitchen.barClearance)
+        XCTAssertEqual(KitchenBarEdge.height, 16)
+        let attached: String = #"Kitchen\.endPadding\)\s*\}\s*\.kitchenBarEdge\(\)"#
+        let barPages: [String] = ["Sources/Views/OtherViews.swift", "Sources/Views/RecipeDetailView.swift", "Sources/Views/PantryView.swift"]
+        for file in barPages {
+            let code: String = try appSource(file)
+            XCTAssertTrue(matches(attached, in: code), file)
+            XCTAssertFalse(code.contains(".padding(.bottom, Kitchen.barClearance)"), file)
+        }
+        let files: [String] = ["Sources/Views/HomeView.swift", "Sources/Views/OtherViews.swift", "Sources/Views/RecipeDetailView.swift",
+                               "Sources/Views/PantryView.swift"]
+        var all: String = ""
+        for file in files { all += try appSource(file) }
+        XCTAssertFalse(all.contains("Kitchen.homeBottomPadding)"))
+        XCTAssertFalse(all.contains(".padding(.bottom, Kitchen.buttonClearance)"))
+    }
+
+    /// M3: Start: Knopf per `safeAreaInset` unten am ScrollView, Inhalt nur mit `endPadding` (Leiste und Knopf zählten
+    /// doppelt); Verlauf mit klarer Kante (12 pt, dann fast deckend) statt 40 pt halb durchsichtig; Knopf flacher.
+    @MainActor
+    func testLauf12DesignHomeDockAndEdge() throws {
+        let code: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{ scanButton \}"#,
+                              in: code))
+        XCTAssertTrue(code.contains("KitchenPrimaryButtonStyle(compact: true)"))
+        XCTAssertLessThanOrEqual(KitchenBottomFade.edgeHeight, 12)
+        XCTAssertGreaterThanOrEqual(KitchenBottomFade.edgeOpacity, 0.9)
+        XCTAssertLessThan(Kitchen.homeButtonHeight, Kitchen.buttonHeight)
+        XCTAssertGreaterThanOrEqual(Kitchen.homeButtonHeight, 44)
+        XCTAssertEqual(Kitchen.endPadding, 16)
+    }
+
+    /// M5: „Jetzt kochen · 5 Schritte“ nur in der Taste, keine Zeile „5 Schritte · 15 Min.“ mehr darüber.
+    @MainActor
+    func testLauf12DesignCookButtonCarriesSteps() throws {
+        XCTAssertEqual(RecipeSteps.buttonTitle(idea(uses: ["Reis"], steps: ["a", "b", "c", "d", "e"])),
+                       T("recipe.start") + " · " + T("recipe.steps", 5))
+        XCTAssertEqual(RecipeSteps.buttonTitle(idea(uses: ["Reis"], steps: ["a"])), T("recipe.start"))
+        let code: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertFalse(code.contains("Text(RecipeSteps.summary(idea))"))
+        XCTAssertTrue(code.contains("Text(RecipeSteps.buttonTitle(idea))"))
+    }
+
+    /// M2: Beispieldaten erzählen eine Geschichte: Monat = Woche = Summe der Tageskreise = 4, heutiger Kreis gefüllt,
+    /// Serie = Zahl der Kochtage, gekochte Rezepte dieser Woche = 2. Montag (Wochenanfang), Mittwoch, Monatserster.
+    @MainActor
+    func testLauf12DesignDemoNumbersAgree() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        calendar.firstWeekday = 2
+        func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
+            calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12)) ?? Date()
+        }
+        let cases: [(Date, Int)] = [(date(2026, 12, 28), 1), (date(2026, 12, 30), 2), (date(2027, 1, 1), 1)]
+        for (now, cookDayCount) in cases {
+            let days: [Date] = DemoTimeline.cookDays(now: now, calendar: calendar)
+            XCTAssertEqual(days.count, 2)
+            var items: [PantryItem] = []
+            for index in 0..<4 {
+                let used: Date = DemoTimeline.usedAt(index: index, now: now, calendar: calendar)
+                let item = PantryItem(name: "X\(index)", amount: "", category: "produce", useBy: used, estValue: 1.5)
+                item.usedAt = used
+                items.append(item)
+            }
+            let week: [Int] = RescueGoal.weekCounts(items, now: now, calendar: calendar)
+            XCTAssertEqual(RescueGoal.monthItems(items, now: now, calendar: calendar).count, 4, "\(now)")
+            XCTAssertEqual(week.reduce(0, +), 4, "\(now)")
+            XCTAssertGreaterThan(week[RescueGoal.todayIndex(now: now, calendar: calendar)], 0, "\(now)")
+            XCTAssertEqual(Streaks.compute(dates: days, now: now, calendar: calendar).current, cookDayCount, "\(now)")
+            XCTAssertEqual(days.filter { calendar.isDate($0, equalTo: now, toGranularity: .weekOfYear) }.count, 2, "\(now)")
+            XCTAssertEqual(DemoTimeline.usedPerCookDay * days.count, items.count)
+        }
+    }
+
+    /// M1: Abzeichen-Namen einzeilig, bewusster Anschnitt (3½ Medaillen auf 393–402 pt).
+    @MainActor
+    func testLauf12DesignMedalRow() {
+        XCTAssertEqual(MedalLayout.titleLines, 1)
+        for width in [CGFloat(393), CGFloat(402)] {
+            let visible: CGFloat = MedalLayout.visible(screenWidth: width)
+            XCTAssertGreaterThan(visible - visible.rounded(.down), 0.3, "\(width)")
+            XCTAssertLessThan(visible - visible.rounded(.down), 0.7, "\(width)")
+        }
+    }
+
+    /// M6: neue Zeichnung „offener, leerer Kühlschrank“ als Vektor-Bild; „So geht es weiter“ auch auf dem leeren Start.
+    @MainActor
+    func testLauf12DesignEmptyFridgeArt() throws {
+        XCTAssertEqual(EmptyFridgeView.sceneAsset, "scene_fridge_open")
+        XCTAssertNotNil(UIImage(named: EmptyFridgeView.sceneAsset))
+        let code: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(code.contains("PlanHowCard()"))
+    }
+
+    /// M10 (App-Teil): Datenschutz-Satz auf Seite 1 kurz (eine Zeile) und ehrlich: nennt Speichern und Senden.
+    func testLauf12DesignPrivacyOneLine() throws {
+        for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let text: String = bundle.localizedString(forKey: "q.welcome.b3", value: nil, table: nil)
+            XCTAssertLessThanOrEqual(text.count, 40, "\(language): \(text)")
+            XCTAssertTrue(text.contains("·") && text.contains("+"), "\(language): \(text)")
+        }
+    }
+
+    /// M11: × der Ergebnis-Seite links wie im Kern; Quelle kurz „KI-Schätzung“ (keine Waise „Foto“).
+    @MainActor
+    func testLauf12DesignResultCloseAndSource() throws {
+        XCTAssertTrue(ResultClose.isLeading)
+        let code: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertTrue(code.contains("ToolbarItem(placement: ResultClose.placement)"))
+        XCTAssertFalse(code.contains(".topBarTrailing"))
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        XCTAssertEqual(bundle.localizedString(forKey: "result.source", value: nil, table: nil), "KI-Schätzung")
+    }
+
+    /// M12: „Hat Zeit“-Bilder mindestens 24 pt auf eigenem Kreis; Menge mit Plus/Minus (nur ganze Zahl vorn, nie unter 1).
+    @MainActor
+    func testLauf12DesignLaterPicturesAndAmountStep() {
+        XCTAssertGreaterThanOrEqual(LaterCapsule.pictureSize, 24)
+        XCTAssertGreaterThan(LaterCapsule.pictureGround, LaterCapsule.pictureSize)
+        XCTAssertEqual(AmountStep.step("1 Schale", by: 1), "2 Schale")
+        XCTAssertEqual(AmountStep.step("3", by: -1), "2")
+        XCTAssertNil(AmountStep.step("1 Schale", by: -1))
+        XCTAssertEqual(AmountStep.step("", by: 1), "1")
+        XCTAssertNil(AmountStep.step("", by: -1))
+        XCTAssertNil(AmountStep.step("1/2 Packung", by: 1))
+        XCTAssertNil(AmountStep.step("1,5 kg", by: 1))
+        XCTAssertNil(AmountStep.step("etwas", by: 1))
+        XCTAssertEqual(AmountStep.step("9 Eier", by: 1), "10 Eier")
     }
 }
 

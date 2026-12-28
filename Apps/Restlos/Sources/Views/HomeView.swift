@@ -75,6 +75,10 @@ struct HomeView: View {
                     header
                     if items.isEmpty {
                         EmptyFridgeView(message: T("fridge.empty"))
+                        // Lauf 12 (M6): „Etwas hinzufügen“ direkt unter der Karte; die Fläche darunter (vorher 270 pt leer)
+                        // zeigt wie nach dem Fragebogen in drei Schritten, was nach dem Foto passiert.
+                        footer
+                        PlanHowCard()
                     } else {
                         FridgeView(items: items,
                                    onSelect: { selected = $0 },
@@ -87,13 +91,15 @@ struct HomeView: View {
                         NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
                             .buttonStyle(.plain)
                     }
-                    footer
+                    if !items.isEmpty { footer }
                 }
                 .padding(.horizontal, Kitchen.edge)
                 .padding(.top, 8)
-                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 11 (AA8, Grundregel K1–K4):
-                // Knopf über `safeAreaInset`, Leiste + 16 als Abstand, zusammen `Kitchen.buttonBarClearance`.
-                .padding(.bottom, Kitchen.homeBottomPadding)
+                // Lauf 7 (E4): Inhalt endet mit Abstand über der schwebenden Haupttaste. Lauf 12 (M3): Die Leiste rückt
+                // das Scroll-Ende über die safeArea von iOS hoch, der Knopf mit Verlauf über `safeAreaInset` (unten am
+                // ScrollView); hier nur noch die Luft dazu. Die 80 pt aus Lauf 11 zählten Leiste und Knopf doppelt und
+                // wirkten ohnehin nur ganz unten, nicht im ungescrollten Bild.
+                .padding(.bottom, Kitchen.endPadding)
                 .id(day)
             }
             .background(Kitchen.background.ignoresSafeArea())
@@ -171,7 +177,8 @@ struct HomeView: View {
         Button(action: onScan) {
             Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: "camera")
         }
-        .buttonStyle(KitchenPrimaryButtonStyle())
+        // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
+        .buttonStyle(KitchenPrimaryButtonStyle(compact: true))
         .accessibilityHint(T("home.cook.hint"))
         .padding(.horizontal, Kitchen.edge)
         // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt).
@@ -256,9 +263,12 @@ struct RecipeCard: View {
 
     static let thumbnailSize: CGFloat = 84
     static let thumbnailRadius: CGFloat = 16
-    /// Lauf 11 (K14-Rest): feste Zeilenzahl für Titel und Zeile darunter, damit alle Karten gleich hoch sind.
+    /// Lauf 11 (K14-Rest): höchstens zwei Zeilen Titel. Lauf 12 (M4): Die Zeile „15 Min. · verbraucht …“ darf zwei Zeilen
+    /// haben (vorher eine mit „…“: „verbraucht Zucchini, Eier un…“); der Titel reserviert keinen Platz mehr für eine
+    /// zweite Zeile (das gab 30 pt Lücke bei einzeiligen Titeln). Die Karte ist so hoch wie ihr Inhalt.
     static let titleLines: Int = 2
-    static let metaLines: Int = 1
+    static let metaLines: Int = 2
+    static let reservesTitleSpace: Bool = false
 
     /// Kapseln einer Karte: gekocht (neutral), rettet (grün), fehlt (blau) oder alles da (neutral). Getestet.
     static func pills(cooked: Bool, rescues: Int, missing: [String]) -> [(String, KitchenPill.Kind)] {
@@ -300,17 +310,18 @@ struct RecipeCard: View {
                     }
                 }
             VStack(alignment: .leading, spacing: 6) {
-                // Lauf 11 (K14-Rest): einheitliches Kartenmaß. Titel immer zwei Zeilen hoch (auch wenn er in eine passt),
-                // die Zeile „15 Min. · verbraucht …“ eine Zeile; so springen die Karten nicht zwischen 122 und 148 px.
+                // Lauf 12 (M4): Höhe am Inhalt (kein reservierter Platz), Meta bis zwei Zeilen statt „…“.
                 Text(recipe.title)
                     .font(Kitchen.serifRecipe)
                     .foregroundStyle(Kitchen.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(Self.titleLines, reservesSpace: true)
+                    .lineLimit(Self.titleLines, reservesSpace: Self.reservesTitleSpace)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let idea = recipe.idea {
                     Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 3)))
                         .font(.footnote).foregroundStyle(Kitchen.secondary)
                         .lineLimit(Self.metaLines)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 FlowLayout(spacing: 6) {
                     ForEach(Array(Self.pills(cooked: recipe.cookedAt != nil, rescues: rescues,

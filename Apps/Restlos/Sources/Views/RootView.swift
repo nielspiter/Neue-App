@@ -10,6 +10,31 @@ enum ScreenshotSetup {
     }
 }
 
+/// Lauf 12 (M2): Zeitplan der Beispieldaten, damit alle Zahlen auf „Gerettet“ dieselbe Geschichte erzählen. Vorher
+/// lagen Kochen und Verbrauchen 1–4 Tage zurück: An einem Montag (erster Tag der Woche) war davon nichts in „Diese
+/// Woche“ (0 Sachen, leere Kreise, „0 von 3“), aber der Monat zeigte 4 und die Serie „2 Tage in Folge“.
+/// Jetzt: zwei Kochtage, heute und gestern, aber nur, wenn gestern in derselben Woche und demselben Monat liegt (sonst
+/// beide heute). Je Kochtag zwei verbrauchte Vorräte. So gilt immer: Monat = Woche = Summe der Tageskreise =
+/// „Insgesamt“ = Summe der „2 gerettet“ auf den Rezeptkarten = 4, heutiger Kreis gefüllt, Serie = Zahl der Kochtage
+/// und „x von 3“ = Zahl der gekochten Rezepte in dieser Woche. Getestet.
+enum DemoTimeline {
+    static let usedPerCookDay: Int = 2
+
+    /// Kochtage der beiden gekochten Beispiel-Rezepte (neuestes zuerst).
+    static func cookDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+              calendar.isDate(yesterday, equalTo: now, toGranularity: .weekOfYear),
+              calendar.isDate(yesterday, equalTo: now, toGranularity: .month) else { return [now, now] }
+        return [now, yesterday]
+    }
+
+    /// Wann der `index`-te verbrauchte Vorrat (aus „demo.used“) verbraucht wurde: je zwei an einem Kochtag.
+    static func usedAt(index: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let days: [Date] = cookDays(now: now, calendar: calendar)
+        return days[min(index / usedPerCookDay, days.count - 1)]
+    }
+}
+
 /// Lauf 10 (K12, soweit App-Mittel): leichte Umriss-Symbole in der Menüleiste statt gefüllter schwarzer. Grund, Größe und
 /// die graue Auswahl-Kapsel gehören zur Leiste von iOS.
 enum KitchenTabs {
@@ -119,14 +144,16 @@ struct RootView: View {
               let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
         Self.didSeed = true
         seedPantry(demo)
+        let cookDays: [Date] = DemoTimeline.cookDays()
         for (index, idea) in demo.recipes.enumerated() {
             let recipe = SavedRecipe(idea: idea, photo: nil)
             recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
             recipe.openedAt = recipe.savedAt
             if index > 0 {
-                recipe.cookedAt = recipe.savedAt
+                // Lauf 12 (M2): gekocht an den Kochtagen aus `DemoTimeline` (heute, gestern), passend zu den Vorräten.
+                recipe.cookedAt = cookDays[min(index - 1, cookDays.count - 1)]
                 // Lauf 8 (E12-Rest): je zwei abgebuchte Vorräte, zusammen die vier aus „demo.used“ („Insgesamt 4 gerettet“).
-                recipe.rescuedCount = 2
+                recipe.rescuedCount = DemoTimeline.usedPerCookDay
             }
             context.insert(recipe)
         }
@@ -148,8 +175,10 @@ struct RootView: View {
             context.insert(PantryItem(name: name, amount: amount, category: category, useBy: day(days), estValue: value, addedAt: day(-2)))
         }
         for (index, name) in T("demo.used").split(separator: "|").enumerated() {
-            let item = PantryItem(name: String(name), amount: "", category: "produce", useBy: day(-index), estValue: 1.5, addedAt: day(-6))
-            item.usedAt = day(-index - 1)
+            // Lauf 12 (M2): verbraucht an den Kochtagen (je zwei), damit Woche, Tageskreise und Monat zusammenpassen.
+            let used: Date = DemoTimeline.usedAt(index: index)
+            let item = PantryItem(name: String(name), amount: "", category: "produce", useBy: used, estValue: 1.5, addedAt: day(-6))
+            item.usedAt = used
             context.insert(item)
         }
         let wasted = PantryItem(name: T("demo.wasted"), amount: "", category: "dairy", useBy: day(-3), estValue: 0.8, addedAt: day(-9))

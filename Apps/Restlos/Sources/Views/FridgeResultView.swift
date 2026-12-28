@@ -42,6 +42,12 @@ enum ResultCTA {
     }
 }
 
+/// Lauf 12 (M11): Das × der Ergebnis-Seite steht links wie auf den Kern-Seiten des Ablaufs (getestet).
+enum ResultClose {
+    static var placement: ToolbarItemPlacement { .topBarLeading }
+    static let isLeading: Bool = true
+}
+
 /// Ein Vorschlag auf der Ergebnis-Seite. Die Stelle macht ihn eindeutig, auch bei zwei Rezepten mit gleichem Titel (L6).
 struct ResultLink: Hashable {
     let position: Int
@@ -156,8 +162,9 @@ struct FridgeResultView: View {
             }
             .toolbarBackground(Kitchen.background, for: .navigationBar)
             .toolbar {
-                // Lauf 7 (Rest D21): Schließen als × oben rechts (wie Blätter in iOS), mit Namen für VoiceOver.
-                ToolbarItem(placement: .topBarTrailing) {
+                // Lauf 7 (Rest D21): Schließen als × mit Namen für VoiceOver. Lauf 12 (M11): oben links wie auf den
+                // Kern-Seiten (Kamera, Analyse), damit das × im ganzen Ablauf an derselben Stelle steht.
+                ToolbarItem(placement: ResultClose.placement) {
                     Button {
                         let opened = !saved.isEmpty
                         keepShown()
@@ -197,7 +204,10 @@ struct FridgeResultView: View {
                         }
                         // Lauf 8 (G1): Quelle der Angaben hier statt abgeschnitten oben links.
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Label(SourceNote(.estimated).text, systemImage: "sparkles")
+                            // Lauf 12 (M11): kurz „KI-Schätzung“ in einer Zeile (der Kern-Text „… aus dem Foto“ brach um
+                            // und ließ „Foto“ allein in der zweiten Zeile stehen).
+                            Label(T("result.source"), systemImage: "sparkles")
+                                .lineLimit(1)
                                 .font(.footnote)
                                 .foregroundStyle(Kitchen.secondary)
                             Spacer(minLength: 8)

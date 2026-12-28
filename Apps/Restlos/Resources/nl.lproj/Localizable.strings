@@ -7,7 +7,11 @@
 "q.welcome.sub" = "Maak een foto van je koelkast, Restlos stelt passende recepten voor.";
 "q.welcome.b1" = "Eén foto in plaats van recepten zoeken";
 "q.welcome.b2" = "Minder weggooien, minder kopen";
-"q.welcome.b3" = "Alleen op je iPhone bewaard; alleen foto’s en je kookgegevens worden even verstuurd";
+"q.welcome.b3" = "Blijft lokaal · verstuurd: foto’s + info";
+"result.source" = "AI-schatting";
+"pantry.edit.amount.label" = "Hoeveelheid";
+"pantry.edit.amount.less" = "Minder";
+"pantry.edit.amount.more" = "Meer";
 "q.diet.title" = "Hoe eet je?";
 "q.diet.all" = "Alles";
 "q.diet.vegetarian" = "Vegetarisch";

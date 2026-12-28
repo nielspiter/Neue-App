@@ -6,6 +6,7 @@ Stil wie im Sieger-Entwurf A: flache Flächen ohne Kontur, je ein Glanzlicht und
 - 5 Gerichte von oben (200 x 150, `dish_pan`, `dish_bowl`, `dish_bake`, `dish_pasta`, `dish_salad`)
 - Kühlschrank-Szene für das Ergebnis und den leeren Kühlschrank (350 x 176, `scene_fridge`, hell und dunkel)
 - Glas für „Gerettet“ (120 x 150, `art_glass`, hell und dunkel); der Füllstand kommt als Form aus SwiftUI.
+- Offener, leerer Kühlschrank für den leeren Start (240 x 120, `scene_fridge_open`, hell und dunkel, Lauf 12 M6)
 
 Ausgabe: `Resources/Assets.xcassets/Warm/<name>.imageset` mit „preserves-vector-representation“ (Originalfarben,
 keine Vorlage). Nur Python-Standardbibliothek, keine Netz-Bilder.
@@ -715,12 +716,65 @@ def art_glass(cv, dark=False):
     cv.fill(rect(26, 15, 68, 7, 3), lid_dark, 0.8)
     cv.fill(rect(32, 22, 56, 8, 2), "#FFFFFF" if not dark else "#5A4E42", 0.55)
     body = P("M30 30h60c8 0 14 7 14 16v84c0 9-7 16-16 16H32c-9 0-16-7-16-16V46c0-9 6-16 14-16z")
-    cv.fill(body, "#FFFFFF" if not dark else "#3A3128", 0.45)
+    # Lauf 12 (M2): Glas deutlicher auf dem Mint-Grund: kräftiger warmer Umriss (vorher keine Kante, „kontrastarm“);
+    # der Körper etwas durchsichtiger (35 statt 45 % Weiß), damit die grüne Füllung darunter kräftiger durchkommt.
+    cv.fill(body, "#FFFFFF" if not dark else "#3A3128", 0.35)
     cv.fill(P("M24 52c0-6 2-10 5-12v86c-3-2-5-6-5-12z"), "#FFFFFF", 0.7 if not dark else 0.25)
     cv.fill(P("M92 50c3 2 4 6 4 10v40c0 4-1 6-4 8z"), "#FFFFFF", 0.45 if not dark else 0.15)
+    cv.stroke(body, "#7A6A58" if not dark else "#C9B79F", 2.2, 0.85)
 
 
-SCENES = {"scene_fridge": (350, 176, scene_fridge), "art_glass": (120, 150, art_glass)}
+def scene_fridge_open(cv, dark=False):
+    """Lauf 12 (M6): offener, leerer Kühlschrank (240 x 120) für den leeren Start und die Seite nach dem Fragebogen.
+
+    Grund durchsichtig (die Karte legt die warme Bildfläche darunter). Kühlschrank von vorn mit drei leeren Fächern und
+    warmem Licht oben, Tür nach rechts offen (zwei Türfächer), Schatten am Boden, ringsum vier Sucher-Ecken als leiser
+    Hinweis aufs Foto.
+    """
+    if dark:
+        body, side, inside_top, inside_bottom = "#3A3128", "#2E261F", "#5A4A37", "#43382C"
+        shelf, door, door_shelf, gasket = "#6E5D49", "#332B23", "#55483A", "#241D17"
+        light, corner, spark, shadow = "#FFD98A", "#C2B5A3", "#F2C46B", "#000000"
+    else:
+        body, side, inside_top, inside_bottom = "#FFFDF8", "#EADFCC", "#FFF4DC", "#F6E8CF"
+        shelf, door, door_shelf, gasket = "#E0CFB2", "#F3EADB", "#E4D6BE", "#D9CAB1"
+        light, corner, spark, shadow = "#FFD98A", "#6E645A", "#E8A93A", "#8A7155"
+    # Schatten am Boden
+    cv.fill(ellipse(124, 113, 66, 4.5), shadow, 0.18)
+    # Korpus mit dunklerer linker Seite
+    cv.fill(rect(76, 8, 76, 106, 9), body)
+    cv.fill(rect(76, 8, 7, 106, 4), side, 0.9)
+    # Innenraum: warmes Licht von oben nach unten
+    bands = 12
+    for i in range(bands):
+        y0 = 15 + 92 * i / bands
+        cv.fill(rect(84, y0, 62, 92 / bands + 0.5), mix(inside_top, inside_bottom, i / (bands - 1)))
+    # Lampe und Lichtkegel
+    cv.fill(rect(106, 16, 18, 4, 2), light)
+    cv.fill(polygon([(104, 20), (126, 20), (140, 44), (90, 44)]), light, 0.22 if not dark else 0.14)
+    # drei leere Fächer (Glasböden) mit heller Vorderkante
+    for y in (44, 66, 88):
+        cv.fill(rect(84, y, 62, 3.2, 1.2), shelf)
+        cv.fill(rect(84, y + 3.2, 62, 1.2), "#FFFFFF", 0.5 if not dark else 0.12)
+    # Gemüsefach unten
+    cv.fill(rect(88, 94, 54, 11, 3), shelf, 0.55)
+    # Tür nach rechts offen (Innenseite), mit Dichtung und zwei Türfächern
+    cv.fill(polygon([(152, 9), (190, 19), (190, 103), (152, 113)]), door)
+    cv.fill(polygon([(152, 9), (156, 10), (156, 112), (152, 113)]), gasket, 0.9)
+    for top in (40, 72):
+        cv.fill(polygon([(160, top), (186, top + 5), (186, top + 12), (160, top + 8)]), door_shelf)
+    cv.fill(rect(162, 20, 3, 14, 1.5), "#FFFFFF", 0.55 if not dark else 0.15)
+    # Sucher-Ecken (Kamera-Hinweis)
+    arm = 11
+    for (x, y, dx, dy) in ((58, 4, 1, 1), (206, 4, -1, 1), (58, 116, 1, -1), (206, 116, -1, -1)):
+        cv.stroke(P(f"M{x} {y + dy * arm}V{y}H{x + dx * arm}"), corner, 2.6, 0.9)
+    # kleines Funkeln: der Kühlschrank wartet aufs Foto
+    cv.fill(star(214, 30, 5.5, 2.2, 4, 0), spark, 0.9)
+    cv.fill(star(36, 84, 4, 1.6, 4, 0), spark, 0.6)
+
+
+SCENES = {"scene_fridge": (350, 176, scene_fridge), "art_glass": (120, 150, art_glass),
+          "scene_fridge_open": (240, 120, scene_fridge_open)}
 
 
 # ---------- Ausgabe
