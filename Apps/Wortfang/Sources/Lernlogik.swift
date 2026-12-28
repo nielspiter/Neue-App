@@ -180,6 +180,14 @@ struct Tagesstand {
         if fehlt.contains(word.id) { return .leer }
         return word.sitzt ? .sitzt : .wort
     }
+
+    /// Stand eines Fotos in Worten: „3 fehlen“, „4 von 6 sitzen“ oder, solange nichts sitzt, „6 Wörter“.
+    func text(zu szene: SceneEntry) -> String {
+        let offen = fehlen(in: szene)
+        if offen > 0 { return TN("scene.missing", offen) }
+        let sitzen = szene.words.filter(\.sitzt).count
+        return sitzen > 0 ? T(sitzen == 1 ? "scene.known.one" : "scene.known", sitzen, szene.words.count) : TN("scene.words", szene.words.count)
+    }
 }
 
 /// Serie: Tage in Folge mit einer Runde. Je Kalenderwoche (ab Montag) darf ein Tag fehlen, ohne dass die Serie reißt (gratis).
@@ -235,6 +243,21 @@ enum TagStatus: Equatable {
 }
 
 extension Serie {
+    /// Die letzten sieben Tage, heute ganz rechts: Hier stehen die Tage, die die Zahl darüber zählt. Die Kalenderwoche war an jedem Montag leer.
+    static func letzteSieben(runden: [Date], heute: Date, calendar: Calendar = .current) -> [(tag: Date, status: TagStatus)] {
+        let kalender = Kalendertag.kalender(calendar)
+        let tage = Set(runden.map { kalender.startOfDay(for: $0) })
+        let heuteStart = kalender.startOfDay(for: heute)
+        let frei = verlauf(runden: runden, heute: heute, calendar: calendar).frei
+        return (0..<7).reversed().compactMap { zurueck in
+            guard let roh = kalender.date(byAdding: .day, value: -zurueck, to: heuteStart) else { return nil }
+            let tag = kalender.startOfDay(for: roh)
+            if tage.contains(tag) { return (tag, .geuebt) }
+            if zurueck == 0 { return (tag, .heute) }
+            return (tag, frei.contains(tag) ? .frei : .offen)
+        }
+    }
+
     /// Die sieben Tage der laufenden Kalenderwoche, immer Montag bis Sonntag (auch bei US-Einstellung des iPhones).
     static func woche(runden: [Date], heute: Date, calendar: Calendar = .current) -> [TagStatus] {
         let kalender = Kalendertag.kalender(calendar)
@@ -420,6 +443,14 @@ enum Eingabe {
         let teile = klein.split(separator: " ", maxSplits: 1).map(String.init)
         guard teile.count == 2, Artikelpruefung.erlaubt.values.contains(where: { $0.contains(teile[0]) }) else { return klein }
         return teile[1]
+    }
+
+    /// Dasselbe Wort mit anderer Übersetzung, das schon gelernt wird („la tazza“: erst „die Tasse“, jetzt „die Kaffeetasse“).
+    /// Ob es dasselbe meint, weiß nur der Nutzer („die Bank“). Steht das Wort schon mit gleicher Übersetzung da, gibt es nichts zu fragen.
+    static func bekanntAls(_ display: String, uebersetzung: String, vorrat: [WordCard]) -> WordCard? {
+        let gleiche = vorrat.filter { genau($0.display) == genau(display) }
+        guard !gleiche.contains(where: { bedeutung($0.translation) == bedeutung(uebersetzung) }) else { return nil }
+        return gleiche.first { !$0.isNew }
     }
 
     /// Gesprochen: Die Grundform kommt im Erkannten als ganzes Wort vor. Ziffern zählen als Zahlwort
@@ -830,10 +861,15 @@ enum Artikelpruefung {
         case "de":
             return lemma.first?.isUppercase ?? false
         case "fr":
-            if vokal && (artikel == "le" || artikel == "la") { return false }
-            if artikel == "l'" && !vokal && !klein.hasPrefix("h") { return false }
+            // le onze, le oui: kein Apostroph trotz Selbstlaut. l'yeuse, l'Yonne: Apostroph trotz y.
+            if vokal && (artikel == "le" || artikel == "la") { return ["onze", "onzieme", "oui", "ouistiti"].contains(klein) }
+            if artikel == "l'" && !vokal && !klein.hasPrefix("h") && !["yeuse", "yonne"].contains(klein) { return false }
             return true
         case "it":
+            // Wie ein Mitlaut gesprochen (lo iogurt) oder mit weichem ch (lo chef). Vor pn und y sagt man il und lo.
+            let iVorVokal = klein.hasPrefix("i") && klein.dropFirst().first.map { "aeou".contains($0) } == true
+            if artikel == "lo" && (iVorVokal || ["chef", "chal", "champ", "pn"].contains(where: { klein.hasPrefix($0) })) { return true }
+            if artikel == "il" && klein.hasPrefix("y") { return true }
             if vokal && ["il", "lo", "la"].contains(artikel) { return false }
             if artikel == "l'" && !vokal && !klein.hasPrefix("h") { return false }
             let zweiter = klein.dropFirst().first

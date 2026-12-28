@@ -29,15 +29,15 @@ struct TodayView: View {
         return GeometryReader { geo in
             // Querformate stehen ganz da, statt links und rechts angeschnitten zu werden.
             let hoechstens = Bildfeld.hoechsteHoehe(bild, breite: geo.size.width)
-            let hoch: CGFloat = min(max(geo.size.height * 0.47, 260), 340)
-            let mindestens: CGFloat = karten ? hoechstens : (gross ? hoch : 260)
+            // Größte Schrift: kleineres Foto, damit Name und Zahl darunter ganz über dem festen Knopf stehen.
+            let mindestens: CGFloat = karten ? hoechstens : (gross ? 220 : 260)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(stand)
                     if let vorn {
                         foto(vorn, stand: stand)
                             .frame(minHeight: min(mindestens, hoechstens),
-                                   maxHeight: min(gross ? 340 : .infinity, hoechstens))
+                                   maxHeight: min(gross ? 220 : .infinity, hoechstens))
                     }
                     if gross {
                         // Ohne eigenen Namen läse sich die erste Zeile der Liste („Im Park, 3 fehlen“) als Unterschrift des Gartens.
@@ -47,7 +47,6 @@ struct TodayView: View {
                                 .padding(.horizontal, Stil.rand)
                                 .padding(.top, 10)
                         }
-                        knopf(stand).padding(.horizontal, Stil.rand).padding(.top, 14)
                         zeilen(runde, vorn: vorn, stand: stand).padding(.horizontal, Stil.rand).padding(.top, 10)
                         ruhe(stand).padding(.horizontal, Stil.rand)
                     } else {
@@ -68,6 +67,10 @@ struct TodayView: View {
                 .frame(minHeight: geo.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Größte Schrift: Der Knopf steht fest über der Leiste und ist nie angeschnitten.
+            if gross { knopf(stand).festerFuss() }
         }
         .wortGrund()
         .unterUhr()
@@ -93,6 +96,7 @@ struct TodayView: View {
                 .accessibilityAddTraits(.isHeader)
             if stand.genug, !stand.fertig {
                 Text(rundenText(stand)).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -117,16 +121,16 @@ struct TodayView: View {
 
     private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let fehlen = stand.fehlen(in: szene)
-        // Jede Lücke trägt ihr rotes Schild, bekannte Wörter stehen weiß daneben.
+        // Höchstens drei Lücken tragen ein rotes Schild, die übrigen einen roten Punkt an ihrem Ding; bekannte Wörter stehen weiß daneben.
         // Größte Schrift: nur die Lücken, sonst bliebe vom Foto nichts übrig.
         let gezeigte = szene.words.filter { !gross || stand.fehlt.contains($0.id) }
         let nachbarn = szene.nachbarn(ohne: Set(gezeigte.map(\.id)))
-        let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
+        let teile = Schild.begrenzt(Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort })
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
         let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
         let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)
         return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle,
-                          schrift: Schildschrift.groesse(schriftgroesse), frei: szene.freieStellen, nachbarn: nachbarn, aussen: .fehlende,
+                          schrift: Schildschrift.groesse(schriftgroesse), punkt: 12, frei: szene.freieStellen, nachbarn: nachbarn, aussen: .fehlende,
                           ohneDing: ohneDing, ansage: szene.displayTitle + ", " + zahl,
                           onTipp: { tippe($0, szene: szene, stand: stand) })
         .onTapGesture { onOpenScene(szene) }
@@ -181,7 +185,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 8) {
                 // Bis zum unteren Rand des Fotos: Was am Boden steht (der blaue Koffer), ist ganz zu sehen.
                 // Je Lücke ein roter Punkt, damit „2 fehlen“ auch im Foto steht.
-                SzenenFoto(bild: store.bild(for: szene), schilder: luecken, ausschnitt: .mitte(CGPoint(x: 0.5, y: 1), zoom: 1),
+                SzenenFoto(bild: store.bild(for: szene), schilder: luecken, ausschnitt: .mitte(CGPoint(x: 0.5, y: 1), zoom: 1), punkt: 12,
                            nurPunkte: true, aussen: .fehlende, ohneDing: stand.fehlen(in: szene) - luecken.count)
                     .frame(minHeight: 96, maxHeight: .infinity)
                     .clipShape(form)
@@ -240,6 +244,7 @@ struct TodayView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Größte Schrift: die übrigen Fotos der Runde als Zeilen. Das Foto oben trägt seinen Namen direkt darunter.

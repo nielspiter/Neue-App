@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis nach dem Foto: das eigene Foto mit einem Schild an jedem Ding. Ist die KI unsicher, trägt das Schild ein Fragezeichen,
-/// und darunter steht genau dieses Wort zur Klärung, wenn möglich als Wahl zwischen zwei Wörtern. Jedes andere Schild lässt sich
+/// Ergebnis nach dem Foto: das eigene Foto mit einem Schild an jedem Ding. Ist die KI unsicher, trägt das Schild ein Fragezeichen;
+/// das gefragte ist dunkel hervorgehoben, und darunter steht genau dieses Wort zur Klärung, wenn möglich als Wahl zwischen zwei Wörtern. Jedes andere Schild lässt sich
 /// antippen, anhören und ändern. Weiter unten: alle Wörter, gelesener Text, Name der Szene.
 struct CatchResultView: View {
     @Environment(WortSpeicher.self) private var store
@@ -36,7 +36,12 @@ struct CatchResultView: View {
     private var unsicher: Int { words.filter { $0.brauchtPruefung(sprache: sprache) }.count }
     /// Das Wort unter dem Foto: angetippt, sonst das erste unsichere, sonst das erste.
     private var gezeigt: CaughtWord? {
-        words.first { $0.id == fokus } ?? words.first { $0.brauchtPruefung(sprache: sprache) } ?? words.first
+        words.first { $0.id == fokus } ?? words.first { $0.brauchtPruefung(sprache: sprache) } ?? words.first { bekannt($0) != nil } ?? words.first
+    }
+
+    /// Dasselbe Wort wird schon gelernt, aber mit anderer Übersetzung.
+    private func bekannt(_ word: CaughtWord) -> WordCard? {
+        Eingabe.bekanntAls(word.display, uebersetzung: word.translation, vorrat: store.words(language: sprache))
     }
 
     init(image: UIImage, result: CaptureResult, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (SceneEntry?) -> Void) {
@@ -58,9 +63,8 @@ struct CatchResultView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf.padding(.horizontal, Stil.rand).padding(.top, 1).padding(.bottom, 12)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { kopfHoehe = $0 }
-                        foto.frame(height: gross ? 212 : max(geo.size.height - 179 - kopfHoehe, 240))
+                        foto.frame(height: gross ? 200 : max(geo.size.height - 179 - kopfHoehe, 240))
                         klaerung(leser).padding(.horizontal, Stil.rand).padding(.top, 16)
-                        if gross { vorbehalt.padding(.horizontal, Stil.rand).padding(.top, 16) }
                         rest.padding(.horizontal, Stil.rand).padding(.top, 28).id(Self.listenAnker)
                     }
                     .padding(.bottom, 24)
@@ -69,11 +73,7 @@ struct CatchResultView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            sichern
-                .padding(.horizontal, Stil.rand)
-                .padding(.top, 10)
-                .padding(.bottom, gross ? 8 : 22)
-                .background(Stil.papier.ignoresSafeArea(edges: .bottom))
+            sichern.festerFuss(unten: gross ? 8 : 22)
         }
         .wortGrund()
         .unterUhr()
@@ -98,32 +98,26 @@ struct CatchResultView: View {
             SeitenKopf(titel: TN("catch.caught", words.count), symbol: "xmark", ansage: T("common.close")) {
                 if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
-            // Ganz oben, bevor man das erste Wort liest: Das hier ist nicht das eigene Foto.
-            if isDemo { DemoPill().padding(.bottom, 6) }
-            if gross {
-                // Größte Schrift: hier in einer Zeile, ganz unter dem gezeigten Wort; sonst bliebe für Foto und Frage kein Platz.
-                Text(unsicher > 0 ? TN("catch.ai.unsure", unsicher) : T("catch.ai.short")).schrift(.notiz).foregroundStyle(Stil.leise)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                vorbehalt
-            }
+            // Größte Schrift: Der Titel bleibt in einer Zeile, sonst bliebe für Foto und Frage kein Platz.
+            .dynamicTypeSize(...(gross ? DynamicTypeSize.xLarge : DynamicTypeSize.accessibility5))
+            // Eine Zeile sagt alles, bevor man das erste Wort liest: nicht das eigene Foto (nur Beispiel), Vorschläge der KI, wie viele unsicher sind.
+            Text(hinweis).schrift(.notiz).foregroundStyle(Stil.leise)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
-    private var vorbehalt: some View {
-        Text(unsicher > 0 ? TN("catch.unsure", unsicher) : T("catch.suggestions.note"))
-            .schrift(.notiz)
-            .foregroundStyle(Stil.leise)
-            .fixedSize(horizontal: false, vertical: true)
+    private var hinweis: String {
+        let stand = unsicher > 0 ? TN("catch.ai.unsure", unsicher) : T("catch.ai.short")
+        return isDemo ? T("catch.demo") + " · " + stand : stand
     }
 
     private var foto: some View {
         // Größte Schrift: nur das gezeigte und die unsicheren Wörter tragen ein Schild. Die übrigen stehen in der Liste; Punkte ohne Wort
         // sagten nichts. Ihre Dinge bleiben trotzdem frei.
-        let gezeigte = words.filter { !gross || $0.id == gezeigt?.id || $0.brauchtPruefung(sprache: sprache) }
+        let mitte = gezeigt?.id
+        let gezeigte = words.filter { !gross || $0.id == mitte || $0.brauchtPruefung(sprache: sprache) }
         let nachbarn = words.filter { word in !gezeigte.contains { $0.id == word.id } }.compactMap { word -> CGRect? in
             guard let lage = word.lage else { return nil }
             let umfang = Dingmass.groesse(word.w, word.h)
@@ -133,7 +127,8 @@ struct CatchResultView: View {
         let teile = gezeigte.compactMap { word -> Schild? in
             guard let lage = word.lage else { return nil }
             let offen = word.brauchtPruefung(sprache: sprache)
-            let zustand: SchildZustand = offen ? .unsicher : .wort
+            // Dunkel ist nur das Wort, nach dem unten gefragt wird.
+            let zustand: SchildZustand = offen ? (word.id == mitte ? .frage : .unsicher) : .wort
             return Schild(id: word.id, text: word.display.gesetzt, lage: lage, umfang: Dingmass.groesse(word.w, word.h), zustand: zustand)
         }
         // Das Wort, nach dem gefragt wird, ist im Bild, auch wenn wenig Höhe bleibt; was nicht zu sehen ist, wird gezählt.
@@ -170,7 +165,19 @@ struct CatchResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("words.confirm")) {
                         Haptics.tick()
-                        ersetze(word.alsGeprueft)
+                        ersetze(word.bestaetigt(sprache: sprache))
+                        fokus = word.id
+                    }
+                    .buttonStyle(WortRandTaste())
+                } else if let schon = bekannt(word) {
+                    // Sonst finge ein gelerntes Wort von vorn an, nur weil es hier anders übersetzt ist.
+                    Text(T("catch.known.ask", schon.translation.gesetzt)).schrift(.notiz).foregroundStyle(Stil.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("catch.known.same")) {
+                        Haptics.tick()
+                        var gleich = word
+                        gleich.translation = schon.translation
+                        ersetze(gleich)
                         fokus = word.id
                     }
                     .buttonStyle(WortRandTaste())
@@ -214,7 +221,7 @@ struct CatchResultView: View {
     @ViewBuilder
     private func zweiWoerter(_ vorschlag: CaughtWord, jetzt: CaughtWord) -> some View {
         let felder = Group {
-            wahlFeld(vorschlag.alsGeprueft, aktiv: jetzt.geprueft && jetzt.lemma == vorschlag.lemma)
+            wahlFeld(vorschlag.bestaetigt(sprache: sprache), aktiv: jetzt.geprueft && jetzt.lemma == vorschlag.lemma)
             wahlFeld(vorschlag.alsAlternative, aktiv: jetzt.geprueft && jetzt.lemma == vorschlag.altLemma)
         }
         if gross { VStack(spacing: 10) { felder } } else { HStack(spacing: 10) { felder } }
@@ -234,6 +241,7 @@ struct CatchResultView: View {
             }
             .multilineTextAlignment(.leading)
             .minimumScaleFactor(0.8)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 13)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
@@ -275,7 +283,7 @@ struct CatchResultView: View {
                     zeile(word)
                 }
                 Haarlinie()
-                Text(T("catch.review.note")).schrift(.klein).foregroundStyle(Stil.leise)
+                Text(unsicher > 0 ? TN("catch.unsure", unsicher) + " " + T("catch.review.note") : T("catch.suggestions.note")).schrift(.klein).foregroundStyle(Stil.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
             }
@@ -329,18 +337,10 @@ struct CatchResultView: View {
     // MARK: Sichern
 
     private var sichern: some View {
-        Button { save() } label: {
-            VStack(spacing: 0) {
-                Text(TN("catch.save.count", words.count))
-                // Noch offene Wörter werden mitgesichert, kommen aber erst nach dem OK dran. Größte Schrift: Die Antworten darüber brauchen den Platz.
-                if unsicher > 0, !schriftgroesse.isAccessibilitySize {
-                    Text(TN("catch.save.open", unsicher))
-                        .font(.footnote)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-            }
+        // Die Zahl nennt genau die Wörter, die in die Runde kommen. Ein offenes bleibt im Foto und wartet dort auf das OK.
+        let bereit = CaughtWord.bereit(words, sprache: sprache)
+        return Button { save() } label: {
+            Text(bereit > 0 ? TN("catch.save.count", bereit) : T("catch.save.photo")).lineLimit(1).minimumScaleFactor(0.7)
         }
             .buttonStyle(WortTaste(aktiv: !words.isEmpty))
             .disabled(words.isEmpty)

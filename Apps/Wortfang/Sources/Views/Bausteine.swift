@@ -122,19 +122,19 @@ struct MerkStapel: View {
 
 /// Serie als sieben Felder der Woche (Montag bis Sonntag): geübt schwarz mit Haken, freier Tag umrandet, heute kräftig umrandet, solange nicht geübt ist.
 struct WochenFelder: View {
-    let woche: [TagStatus]
+    /// Sieben Tage, heute ganz rechts.
+    let tage: [(tag: Date, status: TagStatus)]
 
     private var kuerzel: [String] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = AppSprache.locale
         let namen = calendar.shortStandaloneWeekdaySymbols
-        // Montag zuerst (Serie nach Kalenderwoche).
-        return Array(namen[1...]) + [namen[0]]
+        return tage.map { namen[calendar.component(.weekday, from: $0.tag) - 1] }
     }
 
     var body: some View {
         HStack(spacing: 7) {
-            ForEach(Array(woche.enumerated()), id: \.offset) { index, status in
+            ForEach(Array(tage.map(\.status).enumerated()), id: \.offset) { index, status in
                 VStack(spacing: 5) {
                     feld(status).frame(height: 30)
                     Text(index < kuerzel.count ? kuerzel[index] : "")
@@ -162,15 +162,13 @@ struct WochenFelder: View {
                 .overlay(Text(T("week.free")).schrift(.klein).foregroundStyle(Stil.leise).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 3))
         case .heute:
             form.strokeBorder(Stil.tinte, lineWidth: 2)
-        case .offen:
-            form.strokeBorder(Stil.linie, lineWidth: 1.5)
-        case .kommt:
+        case .offen, .kommt:
             form.fill(Stil.flaeche)
         }
     }
 
     private var a11y: String {
-        woche.enumerated().map { index, status in
+        tage.map(\.status).enumerated().map { index, status in
             let tag = index < kuerzel.count ? kuerzel[index] : ""
             switch status {
             case .geuebt: return tag + " " + T("week.a11y.done")

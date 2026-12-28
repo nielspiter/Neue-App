@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem Punkt an jedem Ding (rot = fehlt heute, Ring = sitzt).
+/// „Fotos“: die eigenen Fotos in ihrem Format, zwei Spalten, mit einem roten Punkt an jedem Wort, das heute fehlt.
+/// Wie es sonst um das Foto steht, sagt der Text darunter („3 fehlen“, „4 von 6 sitzen“).
 /// Das Startpaket steht daneben, nach Anlass gegliedert. Die Suche findet Fotos und Wörter in beiden.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
@@ -37,8 +38,8 @@ struct ScenesView: View {
                         TextReiter(reiter: [(id: "own", titel: T("scenes.filter.own")), (id: "starter", titel: T("scenes.filter.starter"))],
                                    wahl: Binding(get: { reiter }, set: { wahl = $0 }))
                             .padding(.top, -6)
+                            .padding(.bottom, 4)
                     }
-                    if !sucht && !(reiter == "own" ? eigene : start).isEmpty { PunktLegende().padding(.bottom, 12) }
                     if !frage.isEmpty {
                         let treffer = alle.filter { passt($0, frage: frage) }
                         if treffer.isEmpty { leer(T("scenes.search.none")) } else { raster(treffer, stand: stand) }
@@ -110,21 +111,21 @@ struct ScenesView: View {
     }
 
     private func karte(_ scene: SceneEntry, stand: Tagesstand) -> some View {
-        let fehlen = stand.fehlen(in: scene)
+        let luecken = Schild.aus(scene.words.filter { stand.fehlt.contains($0.id) }) { _ in .luecke }
         return NavigationLink(value: scene.id) {
             VStack(alignment: .leading, spacing: 7) {
-                SzenenFoto(bild: store.bild(for: scene), schilder: Schild.aus(scene.words) { stand.zustand($0) }, punkt: 7.2, nurPunkte: true)
+                SzenenFoto(bild: store.bild(for: scene), schilder: luecken, punkt: 12, nurPunkte: true)
                     .aspectRatio(seite(scene), contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: Stil.radiusFoto, style: .continuous))
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         name(scene).lineLimit(1).fixedSize()
                         Spacer(minLength: 0)
-                        zahl(fehlen).fixedSize()
+                        zahl(scene, stand: stand).fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         name(scene)
-                        zahl(fehlen)
+                        zahl(scene, stand: stand)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -140,9 +141,8 @@ struct ScenesView: View {
         Text(scene.displayTitle).schrift(.notizStark).foregroundStyle(Stil.tinte)
     }
 
-    @ViewBuilder
-    private func zahl(_ fehlen: Int) -> some View {
-        if fehlen > 0 { Text(TN("scene.missing", fehlen)).schrift(.notiz).foregroundStyle(Stil.fehltText).lineLimit(1) }
+    private func zahl(_ scene: SceneEntry, stand: Tagesstand) -> some View {
+        Text(stand.text(zu: scene)).schrift(.klein).foregroundStyle(stand.fehlen(in: scene) > 0 ? Stil.fehltText : Stil.leise).lineLimit(1)
     }
 
     // MARK: Leer
@@ -159,45 +159,6 @@ struct ScenesView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 12)
-    }
-}
-
-/// Was die Punkte in den kleinen Fotos heißen: rot = fehlt heute, voll = lernst du noch, Ring = sitzt.
-struct PunktLegende: View {
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) { eintraege.fixedSize() }
-            VStack(alignment: .leading, spacing: 6) { eintraege }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var eintraege: some View {
-        eintrag(.leer, T("word.plan.today"))
-        eintrag(.wort, T("scenes.legend.learning"))
-        eintrag(.sitzt, T("stair.known"))
-    }
-
-    private func eintrag(_ zustand: SchildZustand, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            zeichen(zustand).accessibilityHidden(true)
-            Text(text).schrift(.klein).foregroundStyle(Stil.leise)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Der Punkt wie im Foto, auf grauem Grund, damit auch Weiß zu sehen ist.
-    private func zeichen(_ zustand: SchildZustand) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color(white: 0.45)).frame(width: 18, height: 18)
-            if zustand == .sitzt {
-                Circle().stroke(Color.white, lineWidth: 2).frame(width: 8.2, height: 8.2)
-            } else {
-                Circle().fill(Color.white).frame(width: zustand.rot ? 10.8 : 8.2, height: zustand.rot ? 10.8 : 8.2)
-                if zustand.rot { Circle().fill(Stil.fehlt).frame(width: 7.2, height: 7.2) }
-            }
-        }
     }
 }
 

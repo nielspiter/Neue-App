@@ -458,6 +458,8 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
     let zustand: SchildZustand
     /// Großes Foto (Wahl) oder ein kleineres, wenn unten mehr Platz gebraucht wird.
     var gross = false
+    /// Bei größter Schrift steht der Fuß fest über Rand oder Tastatur, der Inhalt rollt darüber.
+    var fussFest = false
     /// Das Wort wird direkt in die rote Lücke geschrieben; `nil` = nur ansehen.
     var schreibfeld: Schreibfeld?
     /// Mindestbreite der Lücke; bleibt auch nach dem Prüfen gleich, damit das Foto nicht springt.
@@ -485,24 +487,26 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
                         .padding(.horizontal, Stil.rand)
                         .padding(.top, 20)
                     Spacer(minLength: 16)
-                    fuss
-                        .padding(.horizontal, Stil.rand)
-                        .padding(.bottom, 22)
+                    if !fest {
+                        fuss
+                            .padding(.horizontal, Stil.rand)
+                            .padding(.bottom, 22)
+                    }
                 }
                 .frame(minHeight: geo.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if fest { fuss.festerFuss() }
+        }
     }
 
+    private var fest: Bool { fussFest && schriftgroesse.isAccessibilitySize }
+
     private func hoehe(_ seite: CGFloat) -> CGFloat {
-        if gross && !schriftgroesse.isAccessibilitySize { return max(seite - 338, 220) }
-        // Größte Schrift mit vier Antworten: Das Foto gibt nach, damit alle samt „Weiß ich nicht“ Platz haben.
-        if gross { return min(max(seite * 0.25, 150), 170) }
-        // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
-        if seite < 480 && !schriftgroesse.isAccessibilitySize { return schreibBreite > 0 ? 168 : 112 }
-        return min(max(seite * 0.34, 190), 240)
+        Bildfeld.aufgabe(seite: seite, wahl: gross, bedienhilfe: schriftgroesse.isAccessibilitySize, schreibt: schreibBreite > 0)
     }
 
     /// Wer das Foto nicht sieht, hört, welches Ding gemeint ist.
@@ -568,6 +572,8 @@ struct AufgabenFrage: View {
             Text(frage)
                 .schrift(wort == nil ? .titel : .notiz)
                 .foregroundStyle(wort == nil ? Stil.tinte : Stil.leise)
+                // Die Anweisung ist Nebentext: Sie nimmt dem Wort und dem Feld darunter nicht den Platz.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             if let wort { Text(wort.gesetzt).schrift(.titel).foregroundStyle(Stil.tinte) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -816,7 +822,7 @@ struct WahlAufgabe: View {
     }
 
     var body: some View {
-        AufgabenGeruest(bild: bild, word: ziel, zustand: schild, gross: true) {
+        AufgabenGeruest(bild: bild, word: ziel, zustand: schild, gross: true, fussFest: stand != .offen) {
             if stand == .offen {
                 VStack(alignment: .leading, spacing: 14) {
                     frage
@@ -983,7 +989,7 @@ struct TippAufgabe: View {
 
     var body: some View {
         AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .leer,
-                        schreibfeld: schreibfeld, schreibBreite: imSchild ? 200 : 0) {
+                        fussFest: true, schreibfeld: schreibfeld, schreibBreite: imSchild ? 200 : 0) {
             if geprueft {
                 Rueckmeldung(ziel: aufgabe.ziel, korrekt: korrekt, modus: modus, getippt: eingabe.trimmingCharacters(in: .whitespaces), auch: auch)
             } else {
@@ -992,6 +998,8 @@ struct TippAufgabe: View {
                     if !imSchild { feld }
                     Text(T("round.type.hint")).schrift(.klein).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    if schriftgroesse.isAccessibilitySize { weissNicht }
                 }
             }
         } fuss: {
@@ -1000,20 +1008,24 @@ struct TippAufgabe: View {
             } else {
                 VStack(spacing: 4) {
                     Button(T("round.check")) { pruefe() }.buttonStyle(WortTaste(aktiv: !leer)).disabled(leer)
-                    Button(T("round.dontKnow")) {
-                        eingabe = ""
-                        pruefe()
-                    }
-                    .buttonStyle(WortLinkTaste(rolle: .textStark))
+                    if !schriftgroesse.isAccessibilitySize { weissNicht }
                 }
             }
         }
         .onAppear { fokus = true }
     }
 
+    private var weissNicht: some View {
+        WeissNichtKnopf {
+            eingabe = ""
+            pruefe()
+        }
+    }
+
     private var feld: some View {
         TextField(T("round.type.placeholder"), text: $eingabe)
             .schrift(.text)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(Stil.tinte)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled(true)
@@ -1160,6 +1172,7 @@ struct SatzAufgabe: View {
     let onDone: () -> Void
     /// Indizes der gewählten Kacheln in Reihenfolge.
     @State private var gelegt: [Int] = []
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
     @State private var geprueft = false
 
     private var antwort: [String] { gelegt.map { aufgabe.kacheln[$0] } }
@@ -1167,14 +1180,15 @@ struct SatzAufgabe: View {
     private var voll: Bool { gelegt.count == aufgabe.kacheln.count }
 
     var body: some View {
-        AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .wort) {
+        AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .wort, fussFest: true) {
             if geprueft {
                 Rueckmeldung(ziel: aufgabe.ziel, korrekt: korrekt, modus: modus, satz: true)
             } else {
                 VStack(alignment: .leading, spacing: 14) {
                     AufgabenFrage(frage: T("round.sentence.prompt"),
                                   wort: aufgabe.ziel.exampleTranslation.isEmpty ? aufgabe.ziel.translation : aufgabe.ziel.exampleTranslation)
-                    kacheln
+                    kacheln.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    if schriftgroesse.isAccessibilitySize { weissNicht }
                 }
             }
         } fuss: {
@@ -1183,13 +1197,16 @@ struct SatzAufgabe: View {
             } else {
                 VStack(spacing: 4) {
                     Button(T("round.check")) { pruefe() }.buttonStyle(WortTaste(aktiv: voll)).disabled(!voll)
-                    Button(T("round.dontKnow")) {
-                        gelegt = []
-                        pruefe()
-                    }
-                    .buttonStyle(WortLinkTaste(rolle: .textStark))
+                    if !schriftgroesse.isAccessibilitySize { weissNicht }
                 }
             }
+        }
+    }
+
+    private var weissNicht: some View {
+        WeissNichtKnopf {
+            gelegt = []
+            pruefe()
         }
     }
 

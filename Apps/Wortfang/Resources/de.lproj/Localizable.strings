@@ -370,10 +370,6 @@
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
 "common.back" = "Zurück";
-"scenes.legend.learning" = "lernst du noch";
-"catch.save.open" = "%d kommen erst nach deinem OK in die Runde";
-"catch.save.open.one" = "%d kommt erst nach deinem OK in die Runde";
-"catch.save.open.few" = "%d kommen erst nach deinem OK in die Runde";
 
 /* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
 "catch.article.note" = "Artikel, Geschlecht oder Mehrzahl passen nicht zusammen. Stimmt das Wort?";
@@ -389,3 +385,9 @@
 "today.round.minutes" = "etwa %d Minuten";
 "today.round.minutes.one" = "etwa %d Minute";
 "today.round.minutes.few" = "etwa %d Minuten";
+"catch.demo" = "Beispiel";
+"catch.save.photo" = "Foto sichern";
+"catch.known.ask" = "Du lernst dieses Wort schon als „%@“. Ist es dasselbe?";
+"catch.known.same" = "Ja, dasselbe Wort";
+"scene.known" = "%d von %d sitzen";
+"scene.known.one" = "%d von %d sitzt";

@@ -13,9 +13,10 @@ enum Wortwissen {
     private static let woerter: [String: [String: Set<String>]] = [
         "es": ["m": ["clima", "dia", "diploma", "esquema", "idioma", "mapa", "planeta", "poema", "problema", "programa", "sistema", "sofa", "tema"],
                "f": ["foto", "mano", "moto"]],
-        "it": ["m": ["cinema", "clima", "diploma", "panorama", "pianeta", "pigiama", "poema", "problema", "programma", "schema", "sistema", "tema"],
+        // Männlich in der Einzahl, weiblich in der Mehrzahl: l'uovo, le uova.
+        "it": ["m": ["braccio", "dito", "ginocchio", "labbro", "lenzuolo", "orecchio", "uovo", "cinema", "clima", "diploma", "panorama", "pianeta", "pigiama", "poema", "problema", "programma", "schema", "sistema", "tema"],
                "f": ["auto", "foto", "mano", "moto", "radio"]],
-        "pt": ["m": ["cinema", "clima", "coracao", "dia", "diploma", "idioma", "mapa", "planeta", "poema", "problema", "programa", "sistema", "sofa", "tema"],
+        "pt": ["m": ["cacao", "calcao", "cinema", "clima", "coracao", "dia", "diploma", "idioma", "mapa", "planeta", "poema", "problema", "programa", "sistema", "sofa", "tema"],
                "f": ["foto", "mao", "moto"]],
         "fr": ["m": ["musee", "probleme", "programme", "systeme", "theme"], "f": ["eau", "main"]],
         "nl": ["n": ["bed", "boek", "bord", "brood", "ei", "fruit", "glas", "hotel", "huis", "kind", "mes", "papier", "park", "raam", "station",
@@ -39,6 +40,8 @@ enum Wortwissen {
         case "de":
             // „-chen“ ohne Verkleinerung.
             if ["kuchen", "knochen", "rachen", "drachen", "rochen", "rechen", "groschen"].contains(where: { klein.hasSuffix($0) }) { return nil }
+            // „-schen“ ist fast immer eine Mehrzahl (Kirschen, Taschen); Verkleinerungen tragen einen Umlaut (Häuschen, Röschen).
+            if klein.hasSuffix("schen") && !klein.contains(where: { "äöü".contains($0) }) { return nil }
             if endet("chen", "lein") { return "n" }
             if klein.hasSuffix("sprung") || klein.hasSuffix("schwung") { return "m" }
             if endet("ung", "heit", "keit", "schaft", "tion", "tät") { return "f" }
@@ -58,8 +61,16 @@ enum Wortwissen {
         return nil
     }
 
-    /// Deutsche Wörter, die man auch ohne Artikel großschreibt.
-    static let ausrufe: Set<String> = ["achtung", "bitte", "danke", "entschuldigung", "hallo", "ja", "nein", "stopp", "tschüss", "vorsicht", "willkommen"]
+    /// Deutsche Wörter, die man auch ohne Artikel großschreibt: Ausrufe, Wochentage, Monate, Sprachen.
+    static let ausrufe: Set<String> = [
+        "achtung", "bitte", "danke", "entschuldigung", "gesundheit", "hallo", "ja", "mahlzeit", "nein", "prost", "stopp", "tschüss", "vorsicht", "willkommen",
+        "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonnabend", "sonntag",
+        "januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember",
+        "deutsch", "englisch", "französisch", "spanisch", "italienisch", "portugiesisch", "niederländisch", "polnisch"
+    ]
+
+    /// Wörter mit zwei Artikeln und zwei Bedeutungen: a caixa (Schachtel), o caixa (Kassierer). Ohne Akzente geschrieben.
+    static let zweiArtikel: [String: Set<String>] = ["pt": ["caixa"]]
 
     /// Artikel der geprüften Wörter aus dem Startpaket: Sprache → Wort → Artikel.
     static let startpaket: [String: [String: Set<String>]] = {
@@ -87,37 +98,24 @@ extension Artikelpruefung {
         guard sprache != "pl", erlaubt[sprache] != nil else { return true }
         let artikel = rohArtikel.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "’", with: "'")
         let wort = lemma.trimmingCharacters(in: .whitespaces)
-        if !artikel.isEmpty, let bekannt = Wortwissen.startpaket[sprache]?[wort], !bekannt.contains(artikel) { return false }
+        let zweiArtikel = Wortwissen.zweiArtikel[sprache]?.contains(Wortwissen.ohneAkzente(wort)) == true
+        if !artikel.isEmpty, !zweiArtikel, let bekannt = Wortwissen.startpaket[sprache]?[wort], !bekannt.contains(artikel) { return false }
         let angabe = ["m", "f", "n"].contains(rohGeschlecht) ? rohGeschlecht : nil
         let mehr = mehrzahl.trimmingCharacters(in: .whitespaces)
         if artikel.isEmpty {
+            // „Prost“, „Montag“, „Deutsch“ stehen auch mit Geschlecht oder Übersetzung zu Recht allein.
+            if sprache == "de" && Wortwissen.ausrufe.contains(wort.lowercased()) { return true }
             // Ein Hauptwort ohne Artikel: an Mehrzahl, Geschlecht, Großschreibung (Deutsch) oder der Übersetzung zu erkennen.
             let grossGeschrieben = sprache == "de" && !wort.contains(" ") && wort.first?.isUppercase == true
-                && !Wortwissen.ausrufe.contains(wort.lowercased())
             return !(grossGeschrieben || !mehr.isEmpty || angabe != nil || nenntHauptwort(uebersetzung))
         }
         guard sprache != "en" else { return true }
 
-        // Was der Artikel sagt. „el“ kann vor betontem a auch weiblich sein, „l'“ sagt nichts.
-        let amArtikel = Spickzettel.geschlecht(artikel: artikel, sprache: sprache).map { String($0.suffix(1)) }
-        let elVorA = sprache == "es" && artikel == "el"
-            && ["a", "ha"].contains { Wortwissen.ohneAkzente(wort).hasPrefix($0) }
-            && !["ción", "sión", "dad", "tad"].contains { wort.lowercased().hasSuffix($0) }
+        // „die Möbel, die Möbel“: Die Grundform ist schon die Mehrzahl. Das Geschlecht der Einzahl passt dann nicht zu „die“.
+        if istMehrzahlform(artikel, wort, mehr, sprache) { return true }
         if sprache == "es" && artikel == "la" && Wortwissen.elWeiblich.contains(Wortwissen.ohneAkzente(wort)) { return false }
-        func passtZu(_ geschlecht: String) -> Bool {
-            guard let amArtikel else { return true }
-            if sprache == "nl" { return (amArtikel == "n") == (geschlecht == "n") }
-            return amArtikel == geschlecht || (elVorA && geschlecht == "f")
-        }
-        if let angabe {
-            if !passtZu(angabe) { return false }
-            // Sächlich gibt es nur im Deutschen und Niederländischen.
-            if angabe == "n" && !["de", "nl"].contains(sprache) { return false }
-        }
-        if let sicher = Wortwissen.geschlecht(wort, sprache: sprache) {
-            if !passtZu(sicher) { return false }
-            if sprache != "nl", let angabe, angabe != sicher { return false }
-        }
+        if let angabe, !angabePasst(angabe, artikel, wort, sprache) { return false }
+        if let sicher = Wortwissen.geschlecht(wort, sprache: sprache), !artikelPasst(artikel, wort, sprache, zu: sicher) { return false }
 
         // Mehrzahl: der Artikel davor muss einer der Mehrzahl sein und zum Geschlecht passen.
         let teile = mehr.lowercased().replacingOccurrences(of: "’", with: "'").split(separator: " ").map(String.init)
@@ -127,9 +125,49 @@ extension Artikelpruefung {
         if mehrzahlArtikel[sprache]?.contains(vorn) != true { return false }
         guard let inMehrzahl = pluralGeschlecht(vorn, sprache: sprache) else { return true }
         // il dito, le dita; l'uovo, le uova; l'orecchio, le orecchie: männlich in der Einzahl, weiblich in der Mehrzahl.
-        if sprache == "it" && vorn == "le" && (mehr.hasSuffix("a") || wort.lowercased() == "orecchio") { return true }
+        if sprache == "it" && vorn == "le" && (mehr.hasSuffix("a") || wort.lowercased() == "orecchio") { return angabe != "f" }
+        // el arte, las artes: ebenso.
+        if sprache == "es" && vorn == "las" && Wortwissen.ohneAkzente(wort) == "arte" { return angabe != "f" }
         if let angabe { return angabe == inMehrzahl }
-        return passtZu(inMehrzahl)
+        return artikelPasst(artikel, wort, sprache, zu: inMehrzahl)
+    }
+
+    /// Kann ein Wort mit diesem Artikel dieses Geschlecht haben? „el“ kann vor betontem a auch weiblich sein, „l'“ sagt nichts.
+    private static func artikelPasst(_ artikel: String, _ wort: String, _ sprache: String, zu geschlecht: String) -> Bool {
+        guard let amArtikel = Spickzettel.geschlecht(artikel: artikel, sprache: sprache).map({ String($0.suffix(1)) }) else { return true }
+        if sprache == "nl" { return (amArtikel == "n") == (geschlecht == "n") }
+        let elVorA = sprache == "es" && artikel == "el"
+            && ["a", "ha"].contains { Wortwissen.ohneAkzente(wort).hasPrefix($0) }
+            && !["ción", "sión", "dad", "tad"].contains { wort.lowercased().hasSuffix($0) }
+        return amArtikel == geschlecht || (elVorA && geschlecht == "f")
+    }
+
+    /// Passt das genannte Geschlecht zum Artikel und zu dem, was über das Wort feststeht?
+    private static func angabePasst(_ angabe: String, _ artikel: String, _ wort: String, _ sprache: String) -> Bool {
+        guard artikelPasst(artikel, wort, sprache, zu: angabe) else { return false }
+        // Sächlich gibt es nur im Deutschen und Niederländischen.
+        if angabe == "n" && !["de", "nl"].contains(sprache) { return false }
+        guard sprache != "nl", let sicher = Wortwissen.geschlecht(wort, sprache: sprache) else { return true }
+        return angabe == sicher
+    }
+
+    /// Deutsches Wort, dessen Grundform schon die Mehrzahl ist (Möbel, Schuhe, Kirschen). „die Mädchen“ bleibt eine Rückfrage wert.
+    private static func istMehrzahlform(_ artikel: String, _ wort: String, _ mehrzahl: String, _ sprache: String) -> Bool {
+        guard sprache == "de", artikel == "die", mehrzahl == "die " + wort else { return false }
+        return Wortwissen.geschlecht(wort, sprache: sprache) != "n"
+    }
+
+    /// Geschlecht nach dem OK oder der Korrektur des Nutzers: Widerspricht es dem bestätigten Artikel („der Löffel“ mit „n“), gilt das
+    /// sicher bekannte oder keines. Sonst lehrte der Spickzettel weiter das Falsche, und ändern ließe es sich nirgends.
+    static func bereinigt(_ geschlecht: String?, artikel rohArtikel: String, lemma: String, mehrzahl: String, sprache: String) -> String? {
+        guard let geschlecht, ["m", "f", "n"].contains(geschlecht), !["en", "pl"].contains(sprache) else { return geschlecht }
+        let artikel = rohArtikel.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "’", with: "'")
+        let wort = lemma.trimmingCharacters(in: .whitespaces)
+        guard !artikel.isEmpty, !istMehrzahlform(artikel, wort, mehrzahl.trimmingCharacters(in: .whitespaces), sprache),
+              !angabePasst(geschlecht, artikel, wort, sprache) else { return geschlecht }
+        guard let sicher = Wortwissen.geschlecht(wort, sprache: sprache), ["m", "f", "n"].contains(sicher),
+              artikelPasst(artikel, wort, sprache, zu: sicher) else { return nil }
+        return sicher
     }
 
     static func pluralGeschlecht(_ artikel: String, sprache: String) -> String? {
@@ -257,7 +295,7 @@ extension WordCard {
         let neu = Korrektur.abgleich(alt: vorher.angaben, neu: angaben, sprache: language)
         var wort = self
         wort.plural = neu.mehrzahl
-        wort.gender = neu.geschlecht
+        wort.gender = Artikelpruefung.bereinigt(neu.geschlecht, artikel: article, lemma: lemma, mehrzahl: neu.mehrzahl, sprache: language)
         wort.example = neu.satz
         wort.exampleTranslation = neu.satzUebersetzt
         return wort
@@ -275,9 +313,21 @@ extension CaughtWord {
         let neu = Korrektur.abgleich(alt: vorher.angaben, neu: angaben, sprache: sprache)
         var wort = self
         wort.plural = neu.mehrzahl
-        wort.gender = neu.geschlecht ?? ""
+        wort.gender = Artikelpruefung.bereinigt(neu.geschlecht, artikel: article, lemma: lemma, mehrzahl: neu.mehrzahl, sprache: sprache) ?? ""
         wort.example = neu.satz
         wort.exampleTranslation = neu.satzUebersetzt
         return wort
+    }
+
+    /// „Stimmt so“: vom Nutzer bestätigt. Ein Geschlecht, das dem bestätigten Artikel widerspricht, bleibt nicht stehen.
+    func bestaetigt(sprache: String) -> CaughtWord {
+        var wort = alsGeprueft
+        wort.gender = Artikelpruefung.bereinigt(gender, artikel: article, lemma: lemma, mehrzahl: plural, sprache: sprache) ?? ""
+        return wort
+    }
+
+    /// So viele Wörter kommen mit dem Sichern in die Runde; die übrigen warten im Foto auf das OK.
+    static func bereit(_ words: [CaughtWord], sprache: String) -> Int {
+        words.filter { !$0.brauchtPruefung(sprache: sprache) }.count
     }
 }

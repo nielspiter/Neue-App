@@ -370,10 +370,6 @@
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
 "common.back" = "Retour";
-"scenes.legend.learning" = "en cours";
-"catch.save.open" = "%d entreront dans tes sessions après ton accord";
-"catch.save.open.one" = "%d entrera dans tes sessions après ton accord";
-"catch.save.open.few" = "%d entreront dans tes sessions après ton accord";
 
 /* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
 "catch.article.note" = "L’article, le genre ou le pluriel ne vont pas ensemble. Le mot est-il juste ?";
@@ -389,3 +385,9 @@
 "today.round.minutes" = "environ %d minutes";
 "today.round.minutes.one" = "environ %d minute";
 "today.round.minutes.few" = "environ %d minutes";
+"catch.demo" = "Exemple";
+"catch.save.photo" = "Enregistrer la photo";
+"catch.known.ask" = "Tu apprends déjà ce mot avec le sens « %@ ». Est-ce le même ?";
+"catch.known.same" = "Oui, le même mot";
+"scene.known" = "%d sur %d acquis";
+"scene.known.one" = "%d sur %d acquis";

@@ -17,12 +17,15 @@ struct WortfangApp: App {
     /// Sprachfrage dieses Durchgangs beantwortet; `core.onboarding.index` ist die offene Frage des Kerns.
     @AppStorage(SprachFrageView.storageKey) private var spracheGefragt = false
     @AppStorage("core.onboarding.index") private var frage = 0
+    @AppStorage(GrundFrageView.storageKey) private var grundGefragt = false
 
     init() {
-        // Bildschirmfotos: `-shotStage 0` zeigt den Einstieg, mit `-shotIntro YES` gleich die Sprachfrage, mit `-shotQuestion` die Fragen danach.
+        // Bildschirmfotos: `-shotStage 0` zeigt den Einstieg, mit `-shotIntro YES` gleich die Sprachfrage, mit `-shotQuestion 0` die Frage
+        // nach dem Grund, mit höherer Zahl die Fragen des Kerns.
         if UserDefaults.standard.string(forKey: "shotStage") == "0" {
             UserDefaults.standard.set(UserDefaults.standard.bool(forKey: "shotIntro"), forKey: EinstiegView.storageKey)
             UserDefaults.standard.set(UserDefaults.standard.object(forKey: "shotQuestion") != nil, forKey: SprachFrageView.storageKey)
+            UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "shotQuestion") > 0, forKey: GrundFrageView.storageKey)
         }
         AppSprache.anwenden()
         // Ohne Adresse des Netzdienstes meldet der Kern ehrlich, dass keine Auswertung möglich ist. Ein Beispiel gibt es nur für Bildschirmfotos.
@@ -36,6 +39,10 @@ struct WortfangApp: App {
                     EinstiegView { withAnimation(.easeInOut(duration: 0.25)) { einstiegGesehen = true } }
                 } else if stage == 0 && !spracheGefragt {
                     SprachFrageView(bisher: OnboardingStore.load()["target"], onWahl: merkeSprache)
+                } else if stage == 0 && !grundGefragt {
+                    GrundFrageView(bisher: OnboardingStore.load()["reason"], sprache: OnboardingStore.load()["target"] ?? Lernsprache.standard,
+                                   onWahl: merkeGrund)
+                        .overlay(alignment: .topLeading) { zurueck { spracheGefragt = false } }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,
@@ -46,7 +53,7 @@ struct WortfangApp: App {
                         },
                         main: { RootView(tab: $tab) }
                     )
-                    .overlay(alignment: .topLeading) { if stage == 0 && frage == 0 { zurueck } }
+                    .overlay(alignment: .topLeading) { if stage == 0 && frage == 0 { zurueck { grundGefragt = false } } }
                 }
             }
             .environment(core)
@@ -56,7 +63,11 @@ struct WortfangApp: App {
             .environment(\.paywallPage, { close in AnyView(PictolexPaywall(onClose: close)) })
             .id(language)
             // „Einführung noch einmal zeigen“ beginnt wieder mit der Sprache.
-            .onChange(of: stage) { _, neu in if neu != 0 { spracheGefragt = false } }
+            .onChange(of: stage) { _, neu in
+                guard neu != 0 else { return }
+                spracheGefragt = false
+                grundGefragt = false
+            }
             .task(id: language) {
                 // Texte der Bezahlseite in der gewählten Sprache.
                 core.paywall = AppRecipe.paywall
@@ -73,11 +84,18 @@ struct WortfangApp: App {
         withAnimation(.easeInOut(duration: 0.25)) { spracheGefragt = true }
     }
 
-    /// Von der ersten Frage des Kerns zurück zur Sprache, an der Stelle seines eigenen Zurück-Knopfs.
-    private var zurueck: some View {
+    private func merkeGrund(_ grund: String) {
+        var antworten = OnboardingStore.load()
+        antworten["reason"] = grund
+        OnboardingStore.save(antworten)
+        withAnimation(.easeInOut(duration: 0.25)) { grundGefragt = true }
+    }
+
+    /// Eine Frage zurück, an der Stelle, an der auch der Kern seinen Zurück-Knopf hat.
+    private func zurueck(_ schritt: @escaping () -> Void) -> some View {
         Button {
             Haptics.tap()
-            withAnimation(.easeInOut(duration: 0.25)) { spracheGefragt = false }
+            withAnimation(.easeInOut(duration: 0.25)) { schritt() }
         } label: {
             Image(systemName: "chevron.left")
                 .font(.headline)

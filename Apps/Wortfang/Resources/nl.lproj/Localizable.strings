@@ -370,10 +370,6 @@
 
 /* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
 "common.back" = "Terug";
-"scenes.legend.learning" = "leer je nog";
-"catch.save.open" = "%d komen pas na je akkoord in de ronde";
-"catch.save.open.one" = "%d komt pas na je akkoord in de ronde";
-"catch.save.open.few" = "%d komen pas na je akkoord in de ronde";
 
 /* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
 "catch.article.note" = "Lidwoord, geslacht of meervoud kloppen niet met elkaar. Is het woord juist?";
@@ -389,3 +385,9 @@
 "today.round.minutes" = "ongeveer %d minuten";
 "today.round.minutes.one" = "ongeveer %d minuut";
 "today.round.minutes.few" = "ongeveer %d minuten";
+"catch.demo" = "Voorbeeld";
+"catch.save.photo" = "Foto opslaan";
+"catch.known.ask" = "Je leert dit woord al als ‘%@’. Is het hetzelfde?";
+"catch.known.same" = "Ja, hetzelfde woord";
+"scene.known" = "%d van %d zitten goed";
+"scene.known.one" = "%d van %d zit goed";

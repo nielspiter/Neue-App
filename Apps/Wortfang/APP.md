@@ -4,18 +4,21 @@ Leitbild: Duolingo. Soll: SOLL.md. Stand und Übergabe: UEBERGABE.md.
 
 Bundle-ID: `com.nielspiter.wortfang` · Proxy-ID: `wortfang` · Abos: `wortfang.premium.yearly` (Vorschlag 49,99 €/Jahr), `wortfang.premium.monthly`
 (Vorschlag 8,99 €/Monat), 7 Tage Gratis-Test, kein Wochenabo · Gratis: Startpaket, Tagesrunde, 3 Fotos.
-Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite eigene (`PictolexPaywall`) · Analyse rings.
+Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter · Antworten rows · Titel links · Bezahlseite eigene (`PictolexPaywall`) · Analyse rings.
 
 ## Aussehen (Meisterentwurf 25.12.2026)
-Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Haken = sitzt (in den kleinen Fotos ein Ring); Fragezeichen am Schild = KI unsicher.
+Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Haken = sitzt; Fragezeichen am Schild = KI unsicher.
 Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz ist Bedienung. Ein Schild steht neben seinem Ding und verdeckt nie das gefragte (`Schilder.anordnen`, mit Tests).
 Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Rote Linien haben eine weiße Kontur.
 Kleine Bilder zeigen das ganze Ding (`DingBild`); leere Flächen wie Himmel stehen nie vorn auf einem Stapel (`Bildkontrast`).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
-Auf „Heute“ trägt jede Lücke ihr rotes Schild, damit Bild und Zahl („6 fehlen“) zusammenpassen; bekannte Wörter stehen weiß daneben.
+Auf „Heute“ tragen höchstens drei Lücken je Foto ein rotes Schild, die übrigen einen roten Punkt auf ihrem Ding (`Schild.begrenzt`); so passen Bild und Zahl („6 fehlen“) zusammen, und keine Fäden kreuzen sich. Bekannte Wörter stehen weiß daneben.
 Das Schild ist auch Bedienung: Die Antworten der Runde sind dieselben weißen Schilder, das gewählte fliegt in die Lücke (`FliegendesSchild`; bei „Bewegung reduzieren“, VoiceOver und größter Schrift nur der Wechsel). Beim Tippen wird direkt ins rote Schild geschrieben (`SchreibSchild`), in größter Schrift in ein Feld darunter.
-Punkte in kleinen Fotos: rot = fehlt heute, voll = lernst du noch, Ring = sitzt; so steht es über den Fotos (`PunktLegende`).
-Die Lernsprache fragt `SprachFrageView` vor dem Fragebogen des Kerns; die Antwort liegt bei dessen Antworten.
+Kleine Fotos tragen nur rote Punkte für fehlende Wörter. Den Rest sagt der Text darunter: „3 fehlen“, „4 von 6 sitzen“ (`Tagesstand.text`).
+Im Ergebnis ist nur das gefragte Schild dunkel. Der Knopf nennt die Zahl der Wörter, die in die Runde kommen; ein offenes bleibt im Foto und wartet auf das OK.
+Die Serie unter „Ich“ zeigt die letzten sieben Tage, heute ganz rechts (`Serie.letzteSieben`).
+Bei größter Schrift steht der Hauptknopf fest über Leiste oder Tastatur (`festerFuss`), das Foto gibt nach (`Bildfeld.aufgabe`).
+Lernsprache (`SprachFrageView`) und Grund (`GrundFrageView`) fragt die App vor dem Fragebogen des Kerns; die Antworten liegen bei dessen Antworten.
 Gesichter bleiben frei: in Beispielfotos nach `SceneEntry.frei` (Hundekopf und Anhänger, Gericht), in eigenen Fotos sucht das iPhone sie selbst (`Gesichter`, nichts davon wird gespeichert).
 Fäden setzen seitlich in der Mitte des Schilds an, nie an einer Ecke. Sie laufen möglichst genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`), aber nie dafür lang über andere Dinge.
 Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto, höchstens so nah, wie es scharf bleibt; das breite Feld bekommt das Foto mit den meisten Bildpunkten. Beispielbilder: Heute Hund, Runde Supermarkt, Tippen und größte Schrift Garten.

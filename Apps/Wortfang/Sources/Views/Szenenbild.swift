@@ -12,6 +12,8 @@ enum SchildZustand: Equatable {
     case wort
     /// Weißes Schild mit Fragezeichen: Die KI ist nicht sicher.
     case unsicher
+    /// Nach diesem unsicheren Wort fragt die Seite gerade: dunkles Schild, damit klar ist, welches Ding gemeint ist.
+    case frage
     /// Daneben: das richtige Wort, weiß wie jedes andere. Rot bleibt allein der offenen Lücke.
     case falsch
     /// Weißes Schild mit grünem Haken.
@@ -22,7 +24,7 @@ enum SchildZustand: Equatable {
     case sitzt
 
     /// Ding, nach dem gerade gefragt wird: Kein Schild darf es verdecken.
-    var gefragt: Bool { rot || self == .falsch || self == .richtig || self == .unsicher }
+    var gefragt: Bool { rot || self == .falsch || self == .richtig || self == .unsicher || self == .frage }
     /// Rot heißt nur: Hier fehlt ein Wort.
     var rot: Bool { self == .leer || self == .luecke }
 }
@@ -44,6 +46,35 @@ struct Schild: Identifiable, Equatable {
         words.compactMap { word in
             word.lage.map { Schild(id: word.id, text: word.display.gesetzt, lage: $0, umfang: word.umfang, zustand: zustand(word)) }
         }
+    }
+
+    /// Höchstens so viele rote Schilder in einem Foto; die übrigen Lücken bleiben rote Punkte an ihrem Ding.
+    static let hoechstensRot = 3
+
+    static func begrenzt(_ schilder: [Schild], rot hoechstens: Int = hoechstensRot) -> [Schild] {
+        let bleiben = verteilt(schilder.filter { $0.zustand == .leer }, hoechstens)
+        return schilder.map { schild in
+            guard schild.zustand == .leer, !bleiben.contains(schild.id) else { return schild }
+            var punkt = schild
+            punkt.zustand = .luecke
+            return punkt
+        }
+    }
+
+    /// Große, weit auseinander liegende Dinge: erst das größte, dann immer das, was groß und weit weg von den gewählten ist. So bleibt neben
+    /// jedem Schild Platz, und keine Fäden kreuzen sich.
+    private static func verteilt(_ schilder: [Schild], _ zahl: Int) -> Set<UUID> {
+        guard schilder.count > zahl else { return Set(schilder.map(\.id)) }
+        func groesse(_ schild: Schild) -> CGFloat { (schild.umfang.width * schild.umfang.height).squareRoot() }
+        func weg(_ a: Schild, _ b: Schild) -> CGFloat { hypot(a.lage.x - b.lage.x, a.lage.y - b.lage.y) }
+        var gewaehlt: [Schild] = []
+        while gewaehlt.count < zahl {
+            let uebrig = schilder.filter { schild in !gewaehlt.contains { $0.id == schild.id } }
+            func wert(_ schild: Schild) -> CGFloat { groesse(schild) * (gewaehlt.map { weg($0, schild) }.min() ?? 1) }
+            guard let naechstes = uebrig.max(by: { wert($0) < wert($1) }) else { break }
+            gewaehlt.append(naechstes)
+        }
+        return Set(gewaehlt.map(\.id))
     }
 }
 
@@ -325,6 +356,18 @@ enum Schilder {
 
 /// Wo das ganze Foto liegt, wenn ein Rahmen nur einen Teil davon zeigt: füllend, ohne leeren Rand.
 enum Bildfeld {
+    /// Höhe des Fotos über einer Aufgabe. `seite`: freie Höhe ohne Tastatur und festen Knopf, `bedienhilfe`: eine der größten Schriften.
+    static func aufgabe(seite: CGFloat, wahl: Bool, bedienhilfe: Bool, schreibt: Bool) -> CGFloat {
+        if wahl && !bedienhilfe { return max(seite - 338, 220) }
+        // Größte Schrift mit vier Antworten: Das Foto gibt nach, damit alle samt „Weiß ich nicht“ Platz haben.
+        if wahl { return min(max(seite * 0.25, 150), 170) }
+        // Größte Schrift: Frage, Feld und Kacheln brauchen den Platz, mit Tastatur erst recht.
+        if bedienhilfe { return seite < 480 ? 120 : 160 }
+        // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
+        if seite < 480 { return schreibt ? 168 : 112 }
+        return min(max(seite * 0.34, 190), 240)
+    }
+
     /// Größte Höhe, bei der ein Querformat noch ganz zu sehen ist; Hochformate füllen den Platz, den sie bekommen.
     static func hoechsteHoehe(_ bild: UIImage?, breite: CGFloat) -> CGFloat {
         guard let bild, bild.size.height > 0, bild.size.width > bild.size.height else { return .infinity }
@@ -590,7 +633,7 @@ struct SzenenFoto: View {
         let extra: CGFloat
         switch schild.zustand {
         case .punkt, .sitzt, .luecke: return nil
-        case .unsicher: extra = 26
+        case .unsicher, .frage: extra = 26
         case .richtig: extra = 24
         case .leer, .wort, .falsch: extra = 0
         }
@@ -728,20 +771,21 @@ struct SzenenFoto: View {
 
     private func etikett(_ schild: Schild, schrift: CGFloat) -> some View {
         let rot = schild.zustand.rot
+        let dunkel = schild.zustand == .frage
         return HStack(spacing: 6) {
             if schild.zustand != .leer {
                 Text(schild.text)
                     .font(.system(size: schrift, weight: .semibold))
-                    .foregroundStyle(rot ? Color.white : Stil.schildSchrift)
+                    .foregroundStyle(rot || dunkel ? Color.white : Stil.schildSchrift)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            if schild.zustand == .unsicher {
+            if schild.zustand == .unsicher || dunkel {
                 Text(verbatim: "?")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(dunkel ? Stil.schildSchrift : .white)
                     .frame(width: 20, height: 20)
-                    .background(Circle().fill(Stil.schildSchrift))
+                    .background(Circle().fill(dunkel ? Color.white : Stil.schildSchrift))
             }
             if schild.zustand == .richtig {
                 Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Stil.schildHaken)
@@ -749,7 +793,7 @@ struct SzenenFoto: View {
         }
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SchildGrund(farbe: rot ? Stil.fehlt : Color.white))
+        .background(SchildGrund(farbe: rot ? Stil.fehlt : (dunkel ? Stil.schildSchrift : Color.white)))
         .overlay(alignment: .bottom) {
             if schild.zustand == .leer {
                 Capsule().fill(Color.white).frame(height: 2).padding(.horizontal, 11).padding(.bottom, 9)

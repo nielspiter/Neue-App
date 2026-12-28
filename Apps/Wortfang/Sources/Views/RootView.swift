@@ -191,7 +191,10 @@ struct RootView: View {
         Self.didPrepare = true
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
+        #if DEBUG
+        // Ersetzt eigene Fotos durch Beispiele: nur in der Entwicklerfassung (Fotoläufe).
         if defaults.bool(forKey: "seedDemo") { DemoDaten.seed(store) }
+        #endif
         switch defaults.string(forKey: "shotOpen") {
         case "round": runde = RundenStart(freiwillig: false)
         case "scene": openScene = store.sceneList(language: Lernsprache.code).first

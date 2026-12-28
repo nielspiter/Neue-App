@@ -26,7 +26,7 @@ enum AppRecipe {
             layout: LayoutVariants(
                 shell: .floating,
                 onboardingProgress: .counter,
-                onboardingOptions: .tiles,
+                onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .planThenMain,
                 paywall: .calm,
@@ -88,18 +88,19 @@ enum AppRecipe {
     static let reasonKey = "learn.reason"
 
     /// Die Lernsprache fragt `SprachFrageView` davor.
+    /// Antworten der Frage „Wofür lernst du?“ (`GrundFrageView`, vor den Fragen des Kerns); gespeichert unter `reason`.
+    static var gruende: [OnboardingOption] {
+        [
+            OnboardingOption("travel", title: T("q.reason.travel"), systemImage: "airplane"),
+            OnboardingOption("move", title: T("q.reason.move"), systemImage: "house"),
+            OnboardingOption("partner", title: T("q.reason.partner"), systemImage: "person.2"),
+            OnboardingOption("job", title: T("q.reason.job"), systemImage: "briefcase"),
+            OnboardingOption("fun", title: T("q.reason.fun"), systemImage: "book")
+        ]
+    }
+
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "reason", title: T("q.reason.title"),
-                kind: .choice([
-                    OnboardingOption("travel", title: T("q.reason.travel"), systemImage: "airplane"),
-                    OnboardingOption("move", title: T("q.reason.move"), systemImage: "house"),
-                    OnboardingOption("partner", title: T("q.reason.partner"), systemImage: "person.2"),
-                    OnboardingOption("job", title: T("q.reason.job"), systemImage: "briefcase"),
-                    OnboardingOption("fun", title: T("q.reason.fun"), systemImage: "book")
-                ])
-            ),
             OnboardingQuestion(
                 id: "level", title: T("q.level.title"), subtitle: T("q.level.sub"),
                 kind: .choice([

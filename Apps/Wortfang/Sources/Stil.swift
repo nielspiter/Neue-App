@@ -114,6 +114,24 @@ extension View {
     }
 }
 
+extension View {
+    /// Hauptknopf, der bei größter Schrift fest über Leiste oder Tastatur steht. Der Inhalt läuft darüber weich aus, statt hart abgeschnitten zu sein.
+    func festerFuss(unten: CGFloat = 12) -> some View {
+        padding(.horizontal, Stil.rand)
+            .padding(.top, 10)
+            .padding(.bottom, unten)
+            .frame(maxWidth: .infinity)
+            .background(Stil.papier.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Stil.papier.opacity(0), Stil.papier], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .offset(y: -24)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+    }
+}
+
 extension String {
     /// Druckfähiger Apostroph („l’uovo“); in den Daten steht der einfache.
     var gesetzt: String { replacingOccurrences(of: "'", with: "’") }
@@ -215,17 +233,14 @@ struct WortLinkTaste: ButtonStyle {
 struct TextReiter: View {
     let reiter: [(id: String, titel: String)]
     @Binding var wahl: String
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        if schriftgroesse.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 0) { knoepfe }
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 20) { knoepfe }.padding(.horizontal, Stil.rand)
-            }
-            .padding(.horizontal, -Stil.rand)
+        // Auch bei größter Schrift eine Zeile, die sich schieben lässt: Untereinander füllten die Reiter die halbe Seite.
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 20) { knoepfe }.padding(.horizontal, Stil.rand)
         }
+        .padding(.horizontal, -Stil.rand)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var knoepfe: some View {

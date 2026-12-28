@@ -198,8 +198,10 @@ final class WortSpeicher {
     /// Vorschlag bestätigen („Stimmt so“): gilt als geprüft und darf ab jetzt in die Wiederholung.
     func bestaetige(_ wordID: UUID) {
         guard let (s, w) = stelle(wordID) else { return }
+        let wort = scenes[s].words[w]
         scenes[s].words[w].needsReview = false
         scenes[s].words[w].confirmed = true
+        scenes[s].words[w].gender = Artikelpruefung.bereinigt(wort.gender, artikel: wort.article, lemma: wort.lemma, mehrzahl: wort.plural, sprache: wort.language)
         save()
     }
 

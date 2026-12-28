@@ -4,6 +4,8 @@ light
 # Erster Start des Hauptbereichs blieb im Simulator leer (Lauf 50305607794): einmal vorweg, das zweite Foto ersetzt das erste.
 00-erster-tag -shotStage 2 -learn.language es
 00-erster-tag -shotStage 2 -learn.language es
+# Auch hier zeigte das erste Foto nur das Startbild: zweimal, das zweite zählt.
+00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-woerter -shotStage 2 -learn.language es -startTab words
 00-erster-tag-ich -shotStage 2 -learn.language es -startTab me

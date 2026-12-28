@@ -25,6 +25,7 @@ struct PlanView: View {
                     Text(T("me.minutes.daily", minutes) + ". " + TN("plan.rounds", Tagesziel.runden(minuten: minutes)))
                         .schrift(.text)
                         .foregroundStyle(Stil.leise)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Stil.rand)
@@ -32,7 +33,8 @@ struct PlanView: View {
                 .padding(.bottom, 14)
                 BeispielFoto(szene: "fruehstueck", zustand: ["uovo": .wort, "piatto": .wort, "forchetta": .leer], sprache: target,
                              ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.6), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse))
-                    .frame(height: 250)
+                    // Größte Schrift: Das Foto gibt nach, damit der erste Schritt ganz zu sehen ist.
+                    .frame(height: gross ? 180 : 250)
                 VStack(alignment: .leading, spacing: 0) {
                     schritt(.wort, T("plan.step1.title"), T("plan.step1.body"))
                     Haarlinie()
@@ -43,6 +45,7 @@ struct PlanView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, Stil.rand)
                 .padding(.top, 8)
             }
@@ -50,17 +53,10 @@ struct PlanView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Auch in der größten Schrift gleich zu sehen.
-            knopf.padding(.top, 10).background(Stil.papier.ignoresSafeArea(edges: .bottom))
+            Button(T("plan.start"), action: onContinue).buttonStyle(WortTaste()).festerFuss()
         }
         .wortGrund()
         .unterUhr()
-    }
-
-    private var knopf: some View {
-        Button(T("plan.start"), action: onContinue)
-            .buttonStyle(WortTaste())
-            .padding(.horizontal, Stil.rand)
-            .padding(.bottom, 12)
     }
 
     /// Dasselbe Ei wie im Foto darüber.

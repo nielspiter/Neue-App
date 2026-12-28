@@ -128,8 +128,8 @@ enum DemoDaten {
             guard let word = store.words(language: language).first(where: { $0.starterID == eintrag.id }) else { continue }
             store.update(gelernt(word, stufe: eintrag.stufe, tage: eintrag.tage, now: now, calendar: calendar))
         }
-        // Serie: die letzten sieben Tage, einer davon frei (zählt nicht, reißt aber nicht).
-        store.seedRounds([1, 2, 4, 5, 6, 7].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) })
+        // Serie: die sechs Tage vor heute, heute ist noch offen. Die Felder unter „Ich“ zeigen genau diese Tage.
+        store.seedRounds([1, 2, 3, 4, 5, 6].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) })
         defaults.set(minuten, forKey: AppRecipe.minutesKey)
         defaults.set("Bologna", forKey: Reise.ortKey)
         let abreise = calendar.date(byAdding: .day, value: 13, to: now) ?? now
