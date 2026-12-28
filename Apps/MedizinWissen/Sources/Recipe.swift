@@ -119,7 +119,10 @@ enum AppRecipe {
             // Skripte haben kleine Schrift: schärfer hochladen (2048 px).
             sendsFineDetail: true,
             // Patientendaten sollen gar nicht erst übertragen werden: ausgefüllte Felder werden geschwärzt, Lernstoff bleibt lesbar.
-            redaction: RedactionConfig(keywords: PatientFields.keywords, searchedTopShare: 1, hint: T("scan.redact")),
+            redaction: RedactionConfig(
+                keywords: PatientFields.keywords, searchedTopShare: 1, hint: T("scan.redact"),
+                confirmRemoval: .init(question: T("scan.redact.ask"), button: T("scan.redact.remove"))
+            ),
             context: {
                 let answers = OnboardingStore.load()
                 var context: [String: String] = [:]

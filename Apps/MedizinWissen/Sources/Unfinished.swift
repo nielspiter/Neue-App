@@ -7,10 +7,19 @@ enum Unfinished {
         URL.applicationSupportDirectory.appendingPathComponent("Unfinished", isDirectory: true)
     }
 
+    /// Wie der Zwischenspeicher des Kerns: nicht in die Geräte-Sicherung.
+    fileprivate static func prepare(_ folder: URL) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var url = folder
+        try? url.setResourceValues(values)
+    }
+
     static func removeAll(in folder: URL = folder) { try? FileManager.default.removeItem(at: folder) }
 
     fileprivate static func write<Value: Encodable>(_ value: Value, _ name: String, in folder: URL) {
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        prepare(folder)
         try? JSONEncoder().encode(value).write(to: folder.appendingPathComponent(name), options: .atomic)
     }
 
@@ -54,7 +63,7 @@ struct PendingResult: Codable, Equatable {
 
     static func savePhotos(_ photos: [Data], in folder: URL = Unfinished.folder) {
         removePhotos(in: folder)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        Unfinished.prepare(folder)
         for (i, data) in photos.enumerated() { try? data.write(to: folder.appendingPathComponent(photo(i)), options: .atomic) }
     }
 

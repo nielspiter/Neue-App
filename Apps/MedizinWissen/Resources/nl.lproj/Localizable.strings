@@ -328,3 +328,5 @@
 "source.claimed" = "De AI noemt als bron: “%@”";
 "learn.source.photo" = "Foto %d bekijken";
 "result.terms.note" = "Uitgelegd door de AI, controleer dit.";
+"scan.redact.ask" = "Onder deze balk hebben we persoonlijke gegevens herkend. Toch weghalen? Dan worden ze meegestuurd.";
+"scan.redact.remove" = "Balk weghalen";
