@@ -1,0 +1,1454 @@
+diff --git a/Apps/Notenpult/Resources/PrivacyInfo.xcprivacy b/Apps/Notenpult/Resources/PrivacyInfo.xcprivacy
+index 59d676a41..7d2a19af6 100644
+--- a/Apps/Notenpult/Resources/PrivacyInfo.xcprivacy
++++ b/Apps/Notenpult/Resources/PrivacyInfo.xcprivacy
+@@ -20,6 +20,18 @@
+ 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+ 			</array>
+ 		</dict>
++		<dict>
++			<key>NSPrivacyCollectedDataType</key>
++			<string>NSPrivacyCollectedDataTypeDeviceID</string>
++			<key>NSPrivacyCollectedDataTypeLinked</key>
++			<false/>
++			<key>NSPrivacyCollectedDataTypeTracking</key>
++			<false/>
++			<key>NSPrivacyCollectedDataTypePurposes</key>
++			<array>
++				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
++			</array>
++		</dict>
+ 	</array>
+ 	<key>NSPrivacyAccessedAPITypes</key>
+ 	<array>
+diff --git a/Apps/Notenpult/Resources/de.lproj/Localizable.strings b/Apps/Notenpult/Resources/de.lproj/Localizable.strings
+index e374493bf..a71c5f81f 100644
+--- a/Apps/Notenpult/Resources/de.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/de.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Nochmal";
+ "practice.clean" = "Sauber";
+ "practice.elapsed" = "%d Min. am Pult";
+-"practice.fb.again" = "Nochmal mit Tempo %d.";
+-"practice.fb.clean" = "Sauber im Zieltempo %d. Dieser Abschnitt sitzt.";
+-"practice.fb.down" = "Etwas langsamer: weiter mit Tempo %d.";
+-"practice.fb.up" = "Gut. Weiter mit Tempo %d.";
++"practice.fb.again" = "Nochmal mit %d";
++"practice.fb.clean" = "Sauber im Zieltempo %d";
++"practice.fb.down" = "Etwas langsamer: %d";
++"practice.fb.up" = "Gut, jetzt %d";
+ "practice.finish" = "Fertig";
+ "practice.missing" = "Dieses Stück gibt es nicht mehr.";
+ "practice.note" = "Notiz";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Vorschlag zu %@";
+ "practice.note.sub" = "Kommt mit dieser Übe-Einheit ins Tagebuch.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d von %2$d";
+ "result.read" = "Gelesen: %@";
+ "result.start" = "Starttempo";
+ "result.hard" = "vermutlich schwer, langsamer beginnen";
+diff --git a/Apps/Notenpult/Resources/en.lproj/Localizable.strings b/Apps/Notenpult/Resources/en.lproj/Localizable.strings
+index dd026055a..e9776878f 100644
+--- a/Apps/Notenpult/Resources/en.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/en.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Again";
+ "practice.clean" = "Clean";
+ "practice.elapsed" = "%d min at the stand";
+-"practice.fb.again" = "Again at tempo %d.";
+-"practice.fb.clean" = "Clean at the goal tempo %d. This section is secure.";
+-"practice.fb.down" = "A little slower: now tempo %d.";
+-"practice.fb.up" = "Good. On to tempo %d.";
++"practice.fb.again" = "Again at %d";
++"practice.fb.clean" = "Clean at goal tempo %d";
++"practice.fb.down" = "A little slower: %d";
++"practice.fb.up" = "Good, now %d";
+ "practice.finish" = "Done";
+ "practice.missing" = "This piece no longer exists.";
+ "practice.note" = "Note";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Suggestion for %@";
+ "practice.note.sub" = "Saved to your diary with this session.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d of %2$d";
+ "result.read" = "Read: %@";
+ "result.start" = "Start tempo";
+ "result.hard" = "probably hard, start slower";
+diff --git a/Apps/Notenpult/Resources/es.lproj/Localizable.strings b/Apps/Notenpult/Resources/es.lproj/Localizable.strings
+index 41788953d..5097ae9fb 100644
+--- a/Apps/Notenpult/Resources/es.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/es.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Otra vez";
+ "practice.clean" = "Limpio";
+ "practice.elapsed" = "%d min en el atril";
+-"practice.fb.again" = "Otra vez a tempo %d.";
+-"practice.fb.clean" = "Limpio al tempo meta %d. Esta sección está lista.";
+-"practice.fb.down" = "Un poco más lento: tempo %d.";
+-"practice.fb.up" = "Bien. Sigue a tempo %d.";
++"practice.fb.again" = "Otra vez a %d";
++"practice.fb.clean" = "Limpio al tempo meta %d";
++"practice.fb.down" = "Un poco más lento: %d";
++"practice.fb.up" = "Bien, ahora %d";
+ "practice.finish" = "Listo";
+ "practice.missing" = "Esta obra ya no existe.";
+ "practice.note" = "Nota";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Sugerencia para %@";
+ "practice.note.sub" = "Se guarda en el diario con esta sesión.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d de %2$d";
+ "result.read" = "Leído: %@";
+ "result.start" = "Tempo inicial";
+ "result.hard" = "quizá difícil, empieza más lento";
+diff --git a/Apps/Notenpult/Resources/fr.lproj/Localizable.strings b/Apps/Notenpult/Resources/fr.lproj/Localizable.strings
+index 00988edcb..51c70948c 100644
+--- a/Apps/Notenpult/Resources/fr.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/fr.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Encore";
+ "practice.clean" = "Propre";
+ "practice.elapsed" = "%d min au pupitre";
+-"practice.fb.again" = "Encore au tempo %d.";
+-"practice.fb.clean" = "Propre au tempo visé %d. Cette section est acquise.";
+-"practice.fb.down" = "Un peu plus lent : tempo %d.";
+-"practice.fb.up" = "Bien. On continue au tempo %d.";
++"practice.fb.again" = "Encore à %d";
++"practice.fb.clean" = "Propre au tempo visé %d";
++"practice.fb.down" = "Un peu plus lent : %d";
++"practice.fb.up" = "Bien, maintenant %d";
+ "practice.finish" = "Terminé";
+ "practice.missing" = "Ce morceau n’existe plus.";
+ "practice.note" = "Note";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Suggestion pour %@";
+ "practice.note.sub" = "Ajoutée au journal avec cette séance.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d sur %2$d";
+ "result.read" = "Lu : %@";
+ "result.start" = "Tempo de départ";
+ "result.hard" = "sans doute difficile, plus lentement";
+diff --git a/Apps/Notenpult/Resources/it.lproj/Localizable.strings b/Apps/Notenpult/Resources/it.lproj/Localizable.strings
+index 9193b3f1a..84f5e2025 100644
+--- a/Apps/Notenpult/Resources/it.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/it.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Ancora";
+ "practice.clean" = "Pulito";
+ "practice.elapsed" = "%d min al leggio";
+-"practice.fb.again" = "Ancora a tempo %d.";
+-"practice.fb.clean" = "Pulito al tempo obiettivo %d. Questa sezione è sicura.";
+-"practice.fb.down" = "Un po’ più lento: tempo %d.";
+-"practice.fb.up" = "Bene. Avanti a tempo %d.";
++"practice.fb.again" = "Ancora a %d";
++"practice.fb.clean" = "Pulito al tempo obiettivo %d";
++"practice.fb.down" = "Un po’ più lento: %d";
++"practice.fb.up" = "Bene, ora %d";
+ "practice.finish" = "Fine";
+ "practice.missing" = "Questo brano non esiste più.";
+ "practice.note" = "Nota";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Suggerimento per %@";
+ "practice.note.sub" = "Va nel diario con questa sessione.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d su %2$d";
+ "result.read" = "Letto: %@";
+ "result.start" = "Tempo iniziale";
+ "result.hard" = "forse difficile, inizia più piano";
+diff --git a/Apps/Notenpult/Resources/nl.lproj/Localizable.strings b/Apps/Notenpult/Resources/nl.lproj/Localizable.strings
+index 269fb0d04..bd317bf5c 100644
+--- a/Apps/Notenpult/Resources/nl.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/nl.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Nog eens";
+ "practice.clean" = "Zuiver";
+ "practice.elapsed" = "%d min aan de lessenaar";
+-"practice.fb.again" = "Nog eens op tempo %d.";
+-"practice.fb.clean" = "Zuiver op doeltempo %d. Dit deel zit.";
+-"practice.fb.down" = "Iets langzamer: verder op tempo %d.";
+-"practice.fb.up" = "Goed. Verder op tempo %d.";
++"practice.fb.again" = "Nog eens op %d";
++"practice.fb.clean" = "Zuiver op doeltempo %d";
++"practice.fb.down" = "Iets langzamer: %d";
++"practice.fb.up" = "Goed, nu %d";
+ "practice.finish" = "Klaar";
+ "practice.missing" = "Dit stuk bestaat niet meer.";
+ "practice.note" = "Notitie";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Voorstel voor %@";
+ "practice.note.sub" = "Komt met deze sessie in het dagboek.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d van %2$d";
+ "result.read" = "Gelezen: %@";
+ "result.start" = "Starttempo";
+ "result.hard" = "vermoedelijk lastig, begin langzamer";
+diff --git a/Apps/Notenpult/Resources/pl.lproj/Localizable.strings b/Apps/Notenpult/Resources/pl.lproj/Localizable.strings
+index 21a4590e4..82e7e553b 100644
+--- a/Apps/Notenpult/Resources/pl.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/pl.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Jeszcze raz";
+ "practice.clean" = "Czysto";
+ "practice.elapsed" = "%d min przy pulpicie";
+-"practice.fb.again" = "Jeszcze raz w tempie %d.";
+-"practice.fb.clean" = "Czysto w tempie docelowym %d. Ten fragment jest opanowany.";
+-"practice.fb.down" = "Trochę wolniej: teraz tempo %d.";
+-"practice.fb.up" = "Dobrze. Dalej w tempie %d.";
++"practice.fb.again" = "Jeszcze raz w tempie %d";
++"practice.fb.clean" = "Czysto w tempie docelowym %d";
++"practice.fb.down" = "Trochę wolniej: %d";
++"practice.fb.up" = "Dobrze, teraz %d";
+ "practice.finish" = "Gotowe";
+ "practice.missing" = "Ten utwór już nie istnieje.";
+ "practice.note" = "Notatka";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Propozycja: %@";
+ "practice.note.sub" = "Trafi do dziennika z tą sesją.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d z %2$d";
+ "result.read" = "Odczytano: %@";
+ "result.start" = "Tempo startowe";
+ "result.hard" = "zapewne trudne, zacznij wolniej";
+diff --git a/Apps/Notenpult/Resources/pt.lproj/Localizable.strings b/Apps/Notenpult/Resources/pt.lproj/Localizable.strings
+index 59d422f89..a964a4998 100644
+--- a/Apps/Notenpult/Resources/pt.lproj/Localizable.strings
++++ b/Apps/Notenpult/Resources/pt.lproj/Localizable.strings
+@@ -101,10 +101,10 @@
+ "practice.again" = "Outra vez";
+ "practice.clean" = "Limpo";
+ "practice.elapsed" = "%d min na estante";
+-"practice.fb.again" = "Outra vez a tempo %d.";
+-"practice.fb.clean" = "Limpo no andamento meta %d. Esta secção está segura.";
+-"practice.fb.down" = "Um pouco mais lento: tempo %d.";
+-"practice.fb.up" = "Bem. Continue a tempo %d.";
++"practice.fb.again" = "Outra vez a %d";
++"practice.fb.clean" = "Limpo no andamento meta %d";
++"practice.fb.down" = "Um pouco mais lento: %d";
++"practice.fb.up" = "Bem, agora %d";
+ "practice.finish" = "Concluído";
+ "practice.missing" = "Esta peça já não existe.";
+ "practice.note" = "Nota";
+@@ -346,6 +346,7 @@
+ "practice.tips.sub" = "Sugestão para %@";
+ "practice.note.sub" = "Fica no diário com esta sessão.";
+ "tempo.value" = "Tempo %d";
++"tempo.of" = "%1$d de %2$d";
+ "result.read" = "Lido: %@";
+ "result.start" = "Tempo inicial";
+ "result.hard" = "talvez difícil, comece mais lento";
+diff --git a/Apps/Notenpult/Sources/L10n.swift b/Apps/Notenpult/Sources/L10n.swift
+index 8a7025cc4..2c7af996d 100644
+--- a/Apps/Notenpult/Sources/L10n.swift
++++ b/Apps/Notenpult/Sources/L10n.swift
+@@ -34,9 +34,13 @@ enum AppSprache {
+         return Bundle.preferredLocalizations(from: supported, forPreferences: Locale.preferredLanguages).first ?? "en"
+     }
+ 
+-    /// Für Datum und Zahlen: bei „Wie das iPhone“ die Einstellungen des iPhones, sonst die gewählte Sprache.
+-    static var locale: Locale {
+-        chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
++    /// Für Datum und Zahlen: immer die Sprache der Texte, dazu die Region des iPhones. Kennt die App die Sprache des iPhones nicht, sind
++    /// ihre Texte englisch, und das Datum ist es dann auch.
++    static var locale: Locale { locale(code: code, isSystem: chosen.isEmpty, device: .autoupdatingCurrent) }
++
++    static func locale(code: String, isSystem: Bool, device: Locale) -> Locale {
++        if isSystem, device.language.languageCode?.identifier == code { return device }
++        return Locale(identifier: device.region.map { "\(code)_\($0.identifier)" } ?? code)
+     }
+ 
+     static var bundle: Bundle {
+diff --git a/Apps/Notenpult/Sources/NoteRows.swift b/Apps/Notenpult/Sources/NoteRows.swift
+index a804dc8f7..e08d1e839 100644
+--- a/Apps/Notenpult/Sources/NoteRows.swift
++++ b/Apps/Notenpult/Sources/NoteRows.swift
+@@ -31,17 +31,21 @@ struct NoteRow: Equatable {
+     func contains(_ bar: Int) -> Bool { pieces.contains { $0.bar == bar } }
+ }
+ 
+-/// Bricht Notenzeilen so um, dass die Linien rund 9 Punkte auseinanderliegen, in allen Reihen gleich weit: an Taktstrichen, in sehr
+-/// langen Takten an einer Stelle ohne Noten. Ohne Ansicht, damit es prüfbar ist.
++/// Bricht Notenzeilen so um, dass die Linien rund 9 Punkte auseinanderliegen: an Taktstrichen, in sehr langen Takten an einer Stelle ohne
++/// Noten. Wie im Notendruck beginnt und endet jede Reihe am Seitenrand; dafür wird eine kürzere als Ganzes etwas größer, nie verzerrt.
++/// Ohne Ansicht, damit es prüfbar ist.
+ enum NoteRows {
+     /// Aus gut einer Armlänge (60 cm) lesbar.
+     static let least: CGFloat = 9
+-    /// Auf dem schmalen iPhone eine Spur weniger: So passen weiter zwei Takte in die Reihe, und die Taktzahl klebt nicht am Rand.
+-    static func least(_ width: CGFloat) -> CGFloat { width < 380 ? 8.6 : least }
++    /// Nur die längste Reihe darf eine Spur darunterliegen, damit alle bis zum Seitenrand reichen und weiter zwei Takte in eine passen; im
++    /// Mittel sind es mindestens 9.
++    static func least(_ width: CGFloat) -> CGFloat { width < 380 ? 8.2 : 8.6 }
+     /// Steht in jeder Reihe nur ein Takt, bleibt rechts lieber Platz, als dass er riesig wird und weniger Reihen passen.
+-    private static func most(_ count: Int, _ least: CGFloat) -> CGFloat { (count == 1 ? 10.5 : 13) * least / Self.least }
+-    /// Rand links und rechts, auch für die Taktzahlen; er ist schmaler als der für Text, denn hier zählt jeder Punkt.
+-    static let margin: CGFloat = 16
++    private static func most(_ count: Int, _ share: CGFloat) -> CGFloat { (count == 1 ? 10.5 : 13) * share }
++    /// So viel größer als die längste wird eine kürzere Reihe höchstens. Reicht das nicht bis zum Rand, endet sie früher.
++    static let stretch: CGFloat = 1.3
++    /// Rand links und rechts, auch für die Taktzahlen: derselbe wie für Titel und Knöpfe.
++    static let margin: CGFloat = 24
+     /// Luft zwischen zwei Reihen; darin liegt auch der Strich unter dem laufenden Takt.
+     static let gap: CGFloat = 6
+ 
+@@ -61,10 +65,15 @@ enum NoteRows {
+                 bar += line.barCount
+             }
+         }
+-        // Alle Reihen gleich groß, die längste füllt die Breite; kurze bleiben kurz.
+-        let longest = drafts.map(\.length).max() ?? 1
+-        let pitch: CGFloat = min(room / CGFloat(max(1, longest + lead)), most(drafts.map(\.pieces.count).max() ?? 1, least))
+-        return drafts.map { $0.row(pitch: pitch, lead: lead) }
++        // Vor den Notenlinien bleibt so viel frei, wie die breiteste Klammer in ihrer eigenen Reihe braucht.
++        let share: CGFloat = drafts.map { CGFloat($0.before / max($0.length, 0.0001)) }.max() ?? 0
++        let lines: CGFloat = room / (1 + share)
++        // Die längste Reihe gibt das Maß; die anderen füllen dieselbe Breite.
++        let longest = CGFloat(max(1, drafts.map(\.length).max() ?? 1))
++        let most: CGFloat = Self.most(drafts.map(\.pieces.count).max() ?? 1, least / 8.6), base: CGFloat = min(lines / longest, most)
++        let pitches = drafts.map { min(lines / CGFloat(max($0.length, 0.0001)), base * stretch, most) }
++        let edge: CGFloat = zip(drafts, pitches).map { CGFloat($0.before) * $1 }.max() ?? 0
++        return zip(drafts, pitches).map { $0.row(pitch: $1, edge: edge) }
+     }
+ 
+     private struct Draft {
+@@ -78,8 +87,11 @@ enum NoteRows {
+         private var start: Double { isFirst ? max(0, from - line.overhang) : from }
+         /// Länge der Notenlinien in Linienabständen.
+         var length: Double { (to - from) / max(line.pitch, 0.0001) }
++        /// Was davor zu sehen bleibt, etwa eine Klammer, ebenso.
++        var before: Double { (from - start) / max(line.pitch, 0.0001) }
+ 
+-        func row(pitch: CGFloat, lead: Double) -> NoteRow {
++        /// `edge`: Hier beginnen die Notenlinien aller Reihen, vom Rand aus.
++        func row(pitch: CGFloat, edge: CGFloat) -> NoteRow {
+             let imageWidth: CGFloat = pitch / CGFloat(max(line.pitch, 0.0001)), number = isFirst ? line.number : nil
+             let ratio = Double(size.height / max(size.width, 1))
+             let ink: ClosedRange<Double> = line.reach(start, to) ?? 0...1
+@@ -88,7 +100,7 @@ enum NoteRows {
+             let above: Double = number.map { $0.top - $0.lift } ?? 1
+             let top: Double = min(max(0, ink.lowerBound - air), above), bottom: Double = min(1, ink.upperBound + air)
+             return NoteRow(picture: picture, pieces: pieces, range: top...bottom, start: start,
+-                           inset: CGFloat(lead) * pitch - CGFloat(from - start) * imageWidth, number: number,
++                           inset: edge - CGFloat(from - start) * imageWidth, number: number,
+                            image: CGSize(width: imageWidth, height: imageWidth * CGFloat(ratio)), pitch: pitch)
+         }
+     }
+@@ -195,13 +207,17 @@ struct NotePages: Equatable {
+     static let mostDots = 12
+ 
+     /// `keepsBars`: Jeder Takt muss auf einer Seite ganz zu sehen sein. Ist er selbst dafür zu groß, werden alle Noten kleiner.
+-    init(_ pages: [(staves: SheetStaves, size: CGSize)], width: CGFloat, limit: CGFloat, keepsBars: Bool) {
++    /// `resting`: Höhe vor dem Start. Sie bestimmt dann auch beim Spielen, wie groß die Noten sind: Beim Start springt nichts.
++    init(_ pages: [(staves: SheetStaves, size: CGSize)], width: CGFloat, limit: CGFloat, resting: CGFloat? = nil, keepsBars: Bool) {
+         var least = NoteRows.least(width)
+         while true {
+             let rows = NoteRows.rows(pages, width: width, least: least), heights = rows.map(\.height), spans = NoteRows.spans(rows)
+-            let all = NoteRows.windows(heights, limit: limit, spans: spans)
+-            let room: CGFloat = all.count > 1 ? limit - Self.footer : limit
+-            let windows = all.count > 1 ? NoteRows.windows(heights, limit: room, spans: spans) : all
++            func split(_ limit: CGFloat) -> (windows: [Range<Int>], room: CGFloat) {
++                let all = NoteRows.windows(heights, limit: limit, spans: spans)
++                guard all.count > 1 else { return (all, limit) }
++                return (NoteRows.windows(heights, limit: limit - Self.footer, spans: spans), limit - Self.footer)
++            }
++            let windows = split(limit).windows, room = split(min(limit, resting ?? limit)).room
+             let fits = spans.allSatisfy { span in
+                 heights[span].reduce(0, +) + NoteRows.gap * CGFloat(span.count - 1) <= room
+             }
+@@ -216,6 +232,19 @@ struct NotePages: Equatable {
+         }
+     }
+ 
++    /// So hoch wird die höchste Seite, wenn die Reihen `gap` auseinanderstehen, samt der Zeile darunter.
++    func height(gap: CGFloat) -> CGFloat {
++        let tallest: CGFloat = windows.map { rows[$0].map(\.height).reduce(0, +) + gap * CGFloat($0.count - 1) }.max() ?? 0
++        return tallest + (windows.count > 1 ? Self.footer : 0)
++    }
++
++    /// Abstand der Reihen, der auf jeder Seite passt, höchstens 24.
++    func gap(limit: CGFloat) -> CGFloat {
++        let used: CGFloat = windows.count > 1 ? Self.footer : 0
++        let free = windows.map { (limit - used - rows[$0].map(\.height).reduce(0, +)) / CGFloat($0.count) }.min() ?? 0
++        return min(24, max(NoteRows.gap, free))
++    }
++
+     /// Der erste Takt, der auf einer Seite zu sehen ist.
+     func firstBar(ofWindow index: Int) -> Int { windows.indices.contains(index) ? rows[windows[index].lowerBound].pieces.first?.bar ?? 0 : 0 }
+ 
+diff --git a/Apps/Notenpult/Sources/PrintMap.swift b/Apps/Notenpult/Sources/PrintMap.swift
+index c1634eb8c..68e6a324a 100644
+--- a/Apps/Notenpult/Sources/PrintMap.swift
++++ b/Apps/Notenpult/Sources/PrintMap.swift
+@@ -215,28 +215,60 @@ struct PrintMap {
+     func line(_ band: Band) -> StaffLine? {
+         let rows = band.top..<band.bottom
+         guard let pitch = self.pitch(rows, band.span), let tops = self.tops(rows, band.span, pitch) else { return nil }
++        let span = start(band.span, tops, pitch)...band.span.upperBound
+         // Viel höher als seine Systeme: Hier hängen mehrere Zeilen zusammen, etwa auf einem schief liegenden Blatt.
+         guard Double(rows.count) <= 26 * pitch * Double(tops.count) else { return nil }
+-        let w = Double(width), left = Double(band.span.lowerBound), right = Double(band.span.upperBound + 1)
++        let w = Double(width), left = Double(span.lowerBound), right = Double(span.upperBound + 1)
+         // Ganz am Anfang und am Ende steht kein innerer Taktstrich.
+         let first: Double = left + 1.5 * pitch, last: Double = right - 1.2 * pitch
+-        let inner = bars(band.span, tops, pitch).filter { $0 > first && $0 < last }
+-        let over = overhang(rows, band.span.lowerBound, pitch)
+-        let number = tops.first.flatMap { self.number(rows, left: band.span.lowerBound, over: Int(over), top: $0.at(band.span.lowerBound), pitch) }
++        let inner = bars(span, tops, pitch).filter { $0 > first && $0 < last }
++        let (over, isWhole) = overhang(rows, span.lowerBound, pitch)
++        let number = !isWhole ? nil : tops.first.flatMap { self.number(rows, left: span.lowerBound, over: Int(over), top: $0.at(span.lowerBound), pitch) }
+         return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
+-                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: number == nil ? over / w : 0, number: number,
+-                         hasRepeat: hasRepeat(band.span, tops, pitch))
++                         free: self.free(span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: number == nil ? over / w : 0, number: number,
++                         hasRepeat: hasRepeat(span, tops, pitch))
+     }
+ 
+-    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen, höchstens drei Linienabstände. Einzelne dunkle Punkte zählen nicht.
+-    private func overhang(_ rows: Range<Int>, _ left: Int, _ pitch: Double) -> Double {
+-        let first = max(0, left - Int(3 * pitch)), some = max(2, Int(pitch / 2))
+-        for x in first..<max(first, left) {
++    /// Wo die Notenlinien wirklich beginnen: Eine Klammer und eine Taktzahl darüber kreuzen eine Spalte auch vier Mal und sehen in `span`
++    /// aus wie Linien. Hier müssen in jedem System alle fünf an ihrer Stelle liegen, einen ganzen Linienabstand weit.
++    private func start(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> Int {
++        let wide = max(4, Int(pitch)), last = min(span.upperBound, span.lowerBound + Int(6 * pitch))
++        func hasLines(_ x: Int) -> Bool {
++            tops.allSatisfy { top in
++                (0..<5).allSatisfy { line in
++                    let y = Int((top.at(x) + Double(line) * pitch).rounded())
++                    return (y - 2...y + 2).contains { isDark(x, $0) }
++                }
++            }
++        }
++        guard last + wide <= span.upperBound else { return span.lowerBound }
++        for x in span.lowerBound...last where hasLines(x) {
++            // Blasse Linien dürfen kurz aussetzen.
++            if (x..<(x + wide)).filter(hasLines).count * 10 >= wide * 8 {
++                // Wenige Bildpunkte sind nur der weiche Rand.
++                return Double(x - span.lowerBound) >= 0.5 * pitch ? x : span.lowerBound
++            }
++        }
++        return span.lowerBound
++    }
++
++    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen, höchstens fünf Linienabstände: So breit ist auch eine große
++    /// dreistellige Zahl. Einzelne dunkle Punkte zählen nicht. Reicht der Druck noch weiter, ist es Text, etwa der Name des Instruments
++    /// (`isWhole` = `false`): Dann bleiben wie bisher drei Abstände stehen, und nichts davon wird als Taktzahl verschoben.
++    private func overhang(_ rows: Range<Int>, _ left: Int, _ pitch: Double) -> (over: Double, isWhole: Bool) {
++        let some = max(2, Int(pitch / 2))
++        func hasPrint(_ x: Int) -> Bool {
+             var count = 0
+             for y in rows { for column in x..<min(left, x + some) where isDark(column, y) { count += 1 } }
+-            if Double(count) >= pitch { return Double(left - x) }
++            return Double(count) >= pitch
++        }
++        func over(_ reach: Double) -> Double {
++            let first = max(0, left - Int(reach * pitch))
++            return (first..<max(first, left)).first(where: hasPrint).map { Double(left - $0) } ?? 0
+         }
+-        return 0
++        let far = over(5), edge = left - Int(5 * pitch)
++        guard edge > 0, far >= Double(left - edge), hasPrint(edge - 1) else { return (far, true) }
++        return (over(3), false)
+     }
+ 
+     /// Steht vor den Linien nur eine Taktzahl, ganz über der obersten Linie? Dann ihr Kasten samt dem Teil, der schon über der Zeile steht.
+diff --git a/Apps/Notenpult/Sources/Views/Bezahlseite.swift b/Apps/Notenpult/Sources/Views/Bezahlseite.swift
+index f66fd03b9..584fb1d05 100644
+--- a/Apps/Notenpult/Sources/Views/Bezahlseite.swift
++++ b/Apps/Notenpult/Sources/Views/Bezahlseite.swift
+@@ -72,6 +72,15 @@ struct Tarif: Identifiable {
+         return first + " " + T("pay.renews")
+     }
+ 
++    /// Derselbe Text für die Seite: Die letzten vier Wörter bleiben zusammen, damit nie zwei allein in der letzten Zeile stehen.
++    static func tied(_ text: String) -> String {
++        var words = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
++        guard words.count > 8 else { return text }
++        let end = words.suffix(4).joined(separator: "\u{00A0}")
++        words.removeLast(4)
++        return (words + [end]).joined(separator: " ")
++    }
++
+     var button: String { trialDays > 0 ? T("pay.cta.trial", trialDays) : T("pay.cta.start") }
+ 
+     /// Nennt das Ende und den Weg zum Kündigen mit den Wörtern, die in der App stehen.
+@@ -86,6 +95,7 @@ struct Bezahlseite: View {
+     let onClose: () -> Void
+ 
+     @Environment(CoreServices.self) private var core
++    @Environment(PieceStore.self) private var store: PieceStore?
+     @Environment(\.openURL) private var openURL
+     @Environment(\.dynamicTypeSize) private var typeSize
+     @State private var selected: String?
+@@ -102,9 +112,9 @@ struct Bezahlseite: View {
+     init(onClose: @escaping () -> Void) { self.onClose = onClose }
+ 
+     private var large: Bool { typeSize.isAccessibilitySize }
+-    /// Zwischen Titel und Treppe: So viel bleibt über der Note immer frei, auch im Sprung.
++    /// Zwischen Titel und Fahrplan.
+     static let air: CGFloat = 12
+-    /// Kleines iPhone: Beide Preise gehören ganz ins Bild, die Treppe tritt zurück.
++    /// Kleines iPhone: Beide Preise gehören ganz ins Bild, der Fahrplan zeigt eine Woche weniger.
+     private var isSmall: Bool { Stil.isSmall }
+ 
+     var body: some View {
+@@ -137,11 +147,12 @@ struct Bezahlseite: View {
+     private func content(_ list: [Tarif], _ choice: Tarif?) -> some View {
+         VStack(alignment: .leading, spacing: 0) {
+             PultTitle(core.paywall.headline)
+-            LadderSketch(noteHeight: isSmall ? 34 : 46).frame(height: isSmall ? 58 : 104).padding(.top, Self.air)
+-            benefits.padding(.top, isSmall ? 8 : 20)
+-            free.padding(.top, isSmall ? 8 : 12)
+-            tariffs(list, choice: choice).padding(.top, isSmall ? 16 : 24)
+-            reminder(choice).padding(.top, isSmall ? 12 : 16)
++            if let plan = PlanSample(store?.todayPiece, now: store?.today ?? .now) { PlanSampleView(sample: plan, isSmall: isSmall).padding(.top, Self.air) }
++            benefits.padding(.top, isSmall ? 8 : 16)
++            // Darüber, was Plus bringt; darunter, was ohne bleibt.
++            Hairline().padding(.top, isSmall ? 8 : 12)
++            free.padding(.top, isSmall ? 6 : 10)
++            tariffs(list, choice: choice).padding(.top, isSmall ? 12 : 20)
+             links
+         }
+     }
+@@ -152,33 +163,30 @@ struct Bezahlseite: View {
+             PultTitle(core.paywall.headline)
+             benefits.padding(.top, 8)
+             tariffs(list, choice: choice).padding(.top, 16)
+-            if let choice { Text(choice.terms()).stil(.footnote).padding(.top, 16) }
+-            reminder(choice).padding(.top, 14)
++            if let choice { Text(Tarif.tied(choice.terms())).stil(.footnote).padding(.top, 16) }
+             free.padding(.top, 14)
+             links
+         }
+     }
+ 
+     private var benefits: some View {
+-        VStack(alignment: .leading, spacing: isSmall ? 1 : 8) {
++        VStack(alignment: .leading, spacing: isSmall ? 1 : 6) {
+             ForEach(core.paywall.benefits) { benefit in
+-                Text(benefit.text).font(Stil.text(.body)).foregroundStyle(Stil.ink).lineSpacing(0.75).fixedSize(horizontal: false, vertical: true)
++                Text(benefit.text).font(Stil.text(.body, weight: .medium)).foregroundStyle(Stil.ink).lineSpacing(0.75).fixedSize(horizontal: false, vertical: true)
+             }
+         }
+     }
+ 
+-    /// Was ohne Plus bleibt, gleich unter den Vorteilen und so gut zu lesen wie sie; es nennt auch das eine eigene Stück.
++    /// Was ohne Plus bleibt, gleich unter den Vorteilen, aber durch Linie und Farbe von ihnen getrennt; es nennt auch das eine eigene Stück.
+     @ViewBuilder
+     private var free: some View {
+-        if let note = core.paywall.freeNote { Text(note).stil(.subheadline) }
++        if let note = core.paywall.freeNote { Text(note).stil(.subheadline, .regular, Stil.muted) }
+     }
+ 
+-    @ViewBuilder
+-    private func reminder(_ choice: Tarif?) -> some View {
+-        if let day = choice?.reminderDay, promise != .none {
+-            // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
+-            small(T(promise == .sure ? "pay.reminder" : "pay.reminder.ask", day))
+-        }
++    /// Steht in der Karte des Abos, das einen Gratis-Test hat. Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
++    private func reminder(_ tarif: Tarif) -> String? {
++        guard let day = tarif.reminderDay, promise != .none else { return nil }
++        return T(promise == .sure ? "pay.reminder" : "pay.reminder.ask", day)
+     }
+ 
+     private func small(_ text: String) -> some View {
+@@ -206,7 +214,7 @@ struct Bezahlseite: View {
+             VStack(spacing: 10) {
+                 ForEach(list) { tarif in
+                     let on = tarif.id == choice?.id
+-                    Button { selected = tarif.id } label: { TarifRow(tarif: tarif, isOn: on) }
++                    Button { selected = tarif.id } label: { TarifRow(tarif: tarif, note: reminder(tarif), isOn: on) }
+                         .buttonStyle(.plain)
+                         .accessibilityAddTraits(on ? .isSelected : [])
+                 }
+@@ -234,7 +242,7 @@ struct Bezahlseite: View {
+             .disabled(tarif == nil || isBuying)
+             .accessibilityIdentifier("buy")
+             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+-            if let tarif, !large { Text(tarif.terms()).stil(.footnote).multilineTextAlignment(.center) }
++            if let tarif, !large { Text(Tarif.tied(tarif.terms())).stil(.footnote).multilineTextAlignment(.center) }
+         }
+         .pultMargins()
+         .padding(.top, 12)
+@@ -276,11 +284,85 @@ struct Bezahlseite: View {
+     }
+ }
+ 
++/// Ein Ausschnitt aus dem Fahrplan, den Plus zeigt: vom Stück auf dem Pult, sonst vom Beispiel, und dann steht das dabei. Gerechnet wie
++/// der ganze Plan, nichts ist erfunden. Ohne Ansicht, damit es prüfbar ist.
++struct PlanSample: Equatable {
++    let table: PlanTable
++    let isExample: Bool
++
++    /// Mehr Abschnitte passen nicht nebeneinander.
++    static let mostColumns = 4
++
++    init?(_ own: Piece?, now: Date) {
++        if let own, let table = PlanTable(own, now: now) {
++            self.table = table
++            isExample = own.isExample
++        } else if let table = PlanTable(DemoContent.etude(now: now, practiced: true), now: now) {
++            self.table = table
++            isExample = true
++        } else {
++            return nil
++        }
++    }
++
++    /// Diese Woche, die nächste und die letzte; auf dem kleinen iPhone nur diese und die letzte.
++    func rows(isSmall: Bool) -> [PlanTable.Row] {
++        let wanted = isSmall ? [0, table.rows.count - 1] : [0, 1, table.rows.count - 1]
++        return table.rows.filter { wanted.contains($0.id) }
++    }
++}
++
++private struct PlanSampleView: View {
++    let sample: PlanSample
++    let isSmall: Bool
++    @ScaledMetric(relativeTo: .subheadline) private var line: CGFloat = 28
++    @ScaledMetric(relativeTo: .subheadline) private var smallLine: CGFloat = 24
++    @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 104
++
++    var body: some View {
++        let columns = Array(sample.table.columns.prefix(PlanSample.mostColumns)), rows = sample.rows(isSmall: isSmall), height: CGFloat = isSmall ? smallLine : line
++        VStack(spacing: 0) {
++            row(T(sample.isExample ? "pult.example" : "result.bars"), columns.map(\.bars), .regular, Stil.muted).frame(height: height)
++            ForEach(rows) { week in
++                row(week.date, week.bpms.prefix(columns.count).map { "\($0)" }, week.isCurrent ? .medium : .regular, week.isCurrent ? Stil.accent : Stil.ink).frame(height: height)
++            }
++            row(sample.table.performanceDate, [T("plan.performance")], .medium, Stil.ink).frame(height: height)
++        }
++        .accessibilityElement(children: .ignore)
++        .accessibilityLabel(spoken(columns, rows))
++        .accessibilityIdentifier("planSample")
++    }
++
++    private func row(_ title: String, _ values: [String], _ weight: Font.Weight, _ color: Color) -> some View {
++        HStack(spacing: 0) {
++            Text(title).frame(width: values.count > 1 ? dateWidth : nil, alignment: .leading)
++            if values.count == 1 { Spacer(minLength: 8) }
++            ForEach(Array(values.enumerated()), id: \.offset) { _, value in
++                Text(verbatim: value).frame(maxWidth: values.count > 1 ? .infinity : nil, alignment: .trailing)
++            }
++        }
++        .font(Stil.text(.subheadline, weight: weight))
++        .foregroundStyle(color)
++        .lineLimit(1)
++        .minimumScaleFactor(0.8)
++    }
++
++    private func spoken(_ columns: [PlanTable.Column], _ rows: [PlanTable.Row]) -> String {
++        let weeks = rows.map { week in ([week.date] + zip(columns, week.bpms).map { T("plan.goal", $0.spoken, $1) }).joined(separator: ", ") }
++        let title = sample.isExample ? T("pult.example") + ", " + T("plan.title") : T("plan.title")
++        return ([title] + weeks + [sample.table.performanceDate + ", " + T("plan.performance")]).joined(separator: ". ")
++    }
++}
++
+ /// Ein Tarif zum Antippen: gewählt mit zarter Fläche und blauem Rand.
+ private struct TarifRow: View {
+     let tarif: Tarif
++    /// Die Erinnerung vor dem Ende des Gratis-Tests.
++    var note: String?
+     let isOn: Bool
+     @Environment(\.dynamicTypeSize) private var typeSize
++    /// Rand innen, links und rechts.
++    static let inset: CGFloat = 18
+ 
+     var body: some View {
+         let shape = RoundedRectangle(cornerRadius: Stil.corner, style: .continuous)
+@@ -301,25 +383,29 @@ private struct TarifRow: View {
+                     }
+                     if tarif.trialDays > 0 { trial }
+                     per
++                    if let note { Text(note).stil(.footnote, .regular, Stil.muted) }
+                 }
+                 .frame(maxWidth: .infinity, alignment: .leading)
+                 .padding(.vertical, 14)
+             } else {
+-                PultRow(padding: 9) {
+-                    VStack(alignment: .leading, spacing: 0) {
+-                        Text(tarif.title).stil(.body, .medium)
+-                        if tarif.trialDays > 0 { trial }
+-                    }
+-                } value: {
+-                    VStack(alignment: .trailing, spacing: 0) {
+-                        Text(tarif.price).stil(.title3).lineLimit(1)
+-                        per
++                VStack(alignment: .leading, spacing: 0) {
++                    PultRow(padding: 9) {
++                        VStack(alignment: .leading, spacing: 0) {
++                            Text(tarif.title).stil(.body, .medium)
++                            if tarif.trialDays > 0 { trial }
++                        }
++                    } value: {
++                        VStack(alignment: .trailing, spacing: 0) {
++                            Text(tarif.price).stil(.title3).lineLimit(1)
++                            per
++                        }
+                     }
++                    if let note { Text(note).stil(.footnote, .regular, Stil.muted).padding(.top, -4).padding(.bottom, 8) }
+                 }
+             }
+         }
+         .frame(minHeight: 64)
+-        .padding(.horizontal, 18)
++        .padding(.horizontal, Self.inset)
+         .background(isOn ? Stil.tint : Stil.paper, in: shape)
+         .overlay(shape.strokeBorder(isOn ? Stil.accent : Stil.staff, lineWidth: isOn ? 1.5 : 1))
+         .contentShape(Rectangle())
+diff --git a/Apps/Notenpult/Sources/Views/LadderStaff.swift b/Apps/Notenpult/Sources/Views/LadderStaff.swift
+index 655922130..ef3dcb87e 100644
+--- a/Apps/Notenpult/Sources/Views/LadderStaff.swift
++++ b/Apps/Notenpult/Sources/Views/LadderStaff.swift
+@@ -9,6 +9,9 @@ struct LadderStaff: View {
+     var noteHeight: CGFloat = 58
+     var thickness: CGFloat = 4
+     var showsLabels = true
++    /// Steht kurz anstelle von „Start“ und „Ziel“: wie es nach dem Urteil weitergeht. `isGood`: eine Stufe höher.
++    var news: String?
++    var isGood = false
+     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+     /// So lange dauert ein Hüpfer.
+@@ -29,13 +32,14 @@ struct LadderStaff: View {
+             let g = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: noteHeight, thickness: thickness, hasLabels: showsLabels)
+             let step = ladder.stepIndex(state.currentBpm)
+             ZStack(alignment: .topLeading) {
+-                LadderSteps(ladder: ladder, state: state, g: g)
++                LadderSteps(ladder: ladder, state: state, g: g, news: news, isGood: isGood)
+                 HoppingNote(place: Self.still ?? CGFloat(step), g: g, height: g.note)
+                     .animation(reduceMotion ? nil : .easeInOut(duration: Self.hop), value: step)
+             }
+         }
+         .accessibilityElement(children: .ignore)
+         .accessibilityLabel(T("a11y.ladder", state.currentBpm, ladder.startBpm, ladder.targetBpm))
++        .accessibilityValue(news ?? "")
+     }
+ }
+ 
+@@ -58,6 +62,9 @@ struct LadderSteps: View {
+     let ladder: TempoLadder
+     let state: SectionState
+     let g: LadderGeometry
++    var news: String?
++    var isGood = false
++    static let newsSize: CGFloat = 16
+ 
+     var body: some View {
+         let current = ladder.stepIndex(state.currentBpm)
+@@ -68,14 +75,25 @@ struct LadderSteps: View {
+                     .position(g.center(index))
+             }
+             if g.hasLabels {
+-                HStack {
+-                    Text(T("ladder.start", ladder.startBpm))
+-                    Spacer(minLength: 8)
+-                    Text(T("ladder.target", ladder.targetBpm))
++                ZStack {
++                    if let news {
++                        Text(news).font(.custom(NotenpultStyle.face(.medium), fixedSize: Self.newsSize)).foregroundStyle(isGood ? Stil.accent : Stil.ink)
++                            .lineLimit(1)
++                            .minimumScaleFactor(0.8)
++                            .transition(.opacity)
++                    } else {
++                        HStack {
++                            Text(T("ladder.start", ladder.startBpm))
++                            Spacer(minLength: 8)
++                            Text(T("ladder.target", ladder.targetBpm))
++                        }
++                        .lineLimit(1)
++                        .font(.custom(NotenpultStyle.face(.regular), fixedSize: 13))
++                        .foregroundStyle(Stil.muted)
++                        .transition(.opacity)
++                    }
+                 }
+-                .lineLimit(1)
+-                .font(.custom(NotenpultStyle.face(.regular), fixedSize: 13))
+-                .foregroundStyle(Stil.muted)
++                .animation(.easeInOut(duration: 0.2), value: news)
+                 .frame(width: g.size.width)
+                 .position(x: g.size.width / 2, y: g.center(0).y + 16)
+             }
+diff --git a/Apps/Notenpult/Sources/Views/NoteRowsView.swift b/Apps/Notenpult/Sources/Views/NoteRowsView.swift
+index 2b30e88cc..224b76374 100644
+--- a/Apps/Notenpult/Sources/Views/NoteRowsView.swift
++++ b/Apps/Notenpult/Sources/Views/NoteRowsView.swift
+@@ -31,6 +31,8 @@ struct NoteRowsView: View {
+     var isByHand = false
+     /// Beim Spielen verteilen sich die Reihen auf die ganze Höhe.
+     var isPlaying = false
++    /// Fester Abstand der Reihen: vor dem Start und beim Spielen derselbe, damit beim Start keine springt.
++    var gap: CGFloat?
+     @Binding var place: NotePlace
+     /// Was ein Tipp auf die Noten tut; `nil` = weiter zur nächsten Seite.
+     var onTap: (() -> Void)?
+@@ -45,7 +47,7 @@ struct NoteRowsView: View {
+         if windows.indices.contains(index) {
+             let shown = windows[index]
+             let used: CGFloat = pages.rows[shown].map(\.height).reduce(0, +) + (windows.count > 1 ? NotePages.footer : 0)
+-            let air = Self.spread(limit - used, rows: shown.count, isPlaying: isPlaying, isWhole: windows.count == 1)
++            let air = gap.map { (gap: $0, above: CGFloat(0)) } ?? Self.spread(limit - used, rows: shown.count, isPlaying: isPlaying, isWhole: windows.count == 1)
+             let name: String = windows.count > 1 ? T("a11y.photo") + ", " + T("a11y.page", index + 1, windows.count) : T("a11y.photo")
+             VStack(spacing: 0) {
+                 VStack(alignment: .leading, spacing: air.gap) {
+@@ -77,7 +79,7 @@ struct NoteRowsView: View {
+         }
+     }
+ 
+-    /// Bleibt Platz, stehen die Reihen lockerer, beim Spielen bis 56 auseinander. Sind es dafür zu wenige, rücken sie
++    /// Bei großer Schrift: Bleibt Platz, stehen die Reihen lockerer, beim Spielen bis 56 auseinander. Sind es dafür zu wenige, rücken sie
+     /// in die Mitte; bei mehreren Seiten (`isWhole` = `false`) nicht, sonst begänne jede auf einer anderen Höhe.
+     static func spread(_ free: CGFloat, rows: Int, isPlaying: Bool, isWhole: Bool) -> (gap: CGFloat, above: CGFloat) {
+         let count = CGFloat(max(1, rows)), gap: CGFloat = min(isPlaying ? 56 : 24, max(NoteRows.gap, free / count))
+diff --git a/Apps/Notenpult/Sources/Views/PiecesView.swift b/Apps/Notenpult/Sources/Views/PiecesView.swift
+index 5eabd6489..2ad2afe11 100644
+--- a/Apps/Notenpult/Sources/Views/PiecesView.swift
++++ b/Apps/Notenpult/Sources/Views/PiecesView.swift
+@@ -274,7 +274,7 @@ struct PieceDetailView: View {
+                         Text(T("status.clean")).stil()
+                         Image(systemName: "checkmark").font(.system(size: 13, weight: .medium)).foregroundStyle(Stil.accent)
+                     }
+-                case .shaky: Text(T("tempo.value", section.state.currentBpm)).stil()
++                case .shaky: Text(T("tempo.of", section.state.currentBpm, piece.targetBpm)).stil()
+                 case .open: Text(T("ladder.start", section.state.currentBpm)).stil(.body, .regular, Stil.muted)
+                 }
+                 Pfeil(art: .next)
+diff --git a/Apps/Notenpult/Sources/Views/PracticeView.swift b/Apps/Notenpult/Sources/Views/PracticeView.swift
+index 747000084..18eb7d6d1 100644
+--- a/Apps/Notenpult/Sources/Views/PracticeView.swift
++++ b/Apps/Notenpult/Sources/Views/PracticeView.swift
+@@ -106,7 +106,7 @@ struct PracticeView: View {
+                     }
+                 } else {
+                     VStack(alignment: .leading, spacing: 24) {
+-                        head(nil)
++                        head
+                         Text(T("practice.missing")).stil(.body, .regular, Stil.muted).pultMargins()
+                     }
+                 }
+@@ -165,8 +165,8 @@ struct PracticeView: View {
+     // MARK: Noten
+ 
+     /// Die Bilder in Reihen von wenigen Takten, auf Seiten verteilt.
+-    private func notePages(_ width: CGFloat, limit: CGFloat, keepsBars: Bool = true) -> NotePages {
+-        NotePages(pictures.map { ($0.staves, $0.size) }, width: width, limit: limit, keepsBars: keepsBars)
++    private func notePages(_ width: CGFloat, limit: CGFloat, resting: CGFloat? = nil, keepsBars: Bool = true) -> NotePages {
++        NotePages(pictures.map { ($0.staves, $0.size) }, width: width, limit: limit, resting: resting, keepsBars: keepsBars)
+     }
+ 
+     /// Alle Notenzeilen sicher erkannt. Sonst ist das ganze Foto zu sehen, und die Seite sagt es.
+@@ -189,116 +189,143 @@ struct PracticeView: View {
+             .accessibilityIdentifier("notes")
+     }
+ 
+-    /// Im Stehen: ein Tipp zeigt die Noten quer, ein Wisch die nächsten Takte.
++    /// Höhe der Noten vor dem Start und beim Spielen, in normaler Schrift. Beides beginnt an derselben Stelle.
++    private func limits(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> (rest: CGFloat, play: CGFloat) {
++        let m = PracticeMeasures(height: size.height, isSmall: small), title = titleHeight(piece, section, size.width)
++        return (isWhole ? m.whole(title: title) : m.limit(title: title), m.playing(title: title))
++    }
++
++    /// Dieselben Reihen vor dem Start und beim Spielen: gleich groß und gleich weit auseinander. Beim Start kommen unten nur welche dazu.
++    private func steadyRows(_ width: CGFloat, _ limits: (rest: CGFloat, play: CGFloat)) -> (rest: NotePages, play: NotePages, gap: CGFloat) {
++        let above = hint(width).map { $0.height + NoteHint.gap } ?? 0, still = limits.rest - above, live = limits.play - above
++        let rest = notePages(width, limit: still), play = notePages(width, limit: live, resting: still)
++        return (rest, play, min(rest.gap(limit: still), play.gap(limit: live)))
++    }
++
++    /// Im Stehen: ein Tipp zeigt die Noten quer, ein Wisch die nächsten Takte. `rows`: feste Reihen; bei großer Schrift `nil`.
+     @ViewBuilder
+-    private func restingNotes(_ width: CGFloat, limit: CGFloat) -> some View {
+-        if isSure {
+-            // Im Rollenden der größten Schrift ist wenig Platz; dort blättert man lieber, als dass die Noten winzig werden.
+-            let text = shownText, below: CGFloat = large ? 0 : text.map { noteHeight(width, $0) } ?? 0, room: CGFloat = limit - below
+-            VStack(spacing: 0) {
+-                NoteRowsView(pictures: pictures, pages: notePages(width, limit: room, keepsBars: !large), width: width, limit: room, position: nil, place: $shown,
+-                             onTap: { Drehung.turn(landscape: true) })
+-                if let text { sheetNote(width, text) }
+-            }
+-        } else if !sheets.isEmpty {
+-            VStack(spacing: 0) {
+-                roll(width, limit - linesHeight - markHeight)
+-                linesRow
+-                if !isWhole { markButton.frame(maxWidth: .infinity, alignment: .leading).pultMargins() }
++    private func restingNotes(_ width: CGFloat, limit: CGFloat, rows: (pages: NotePages, gap: CGFloat)? = nil) -> some View {
++        let hint = self.hint(width), room: CGFloat = limit - (hint.map { $0.height + NoteHint.gap } ?? 0)
++        VStack(spacing: 0) {
++            if let hint { hintRow(hint, showsButton: true) }
++            if isSure {
++                // Im Rollenden der größten Schrift ist wenig Platz; dort blättert man lieber, als dass die Noten winzig werden.
++                let height: CGFloat = large ? limit : room
++                NoteRowsView(pictures: pictures, pages: rows?.pages ?? notePages(width, limit: height, keepsBars: !large), width: width, limit: height, position: nil,
++                             gap: rows?.gap, place: $shown, onTap: { Drehung.turn(landscape: true) })
++            } else if !sheets.isEmpty {
++                let height = restingRoll(limit, width)
++                roll(width, height, resting: height)
++                MoreLines(place: rollPlace).frame(maxWidth: .infinity).frame(height: moreHeight)
++            } else if isReading {
++                ProgressView().tint(Stil.accent).frame(maxWidth: .infinity).frame(height: max(80, limit))
+             }
+-        } else if isReading {
+-            ProgressView().tint(Stil.accent).frame(maxWidth: .infinity).frame(height: max(80, limit))
+         }
+     }
+ 
+     private func sheetRoll(resting: CGFloat? = nil) -> SheetRoll { SheetRoll(sheets: sheets, start: sheetStart, place: rollPlace, resting: resting) }
+ 
++    /// So hoch wird die Fläche mit den ganzen Blättern: nie höher als das, was ab dem Abschnitt noch kommt, und lieber etwas niedriger als
++    /// mit einer halben Notenzeile.
++    private func rollHeight(_ width: CGFloat, _ height: CGFloat, resting: CGFloat) -> (height: CGFloat, endsInGap: Bool) {
++        let roll = sheetRoll(resting: resting), room: CGFloat = max(80, min(height, roll.below(width))), end = roll.end(width, height: room)
++        return (end ?? room, end != nil)
++    }
++
+     /// Das ganze Blatt: in voller Breite, rollend, mit zwei Fingern zu vergrößern. Beim Start bleibt derselbe Ausschnitt stehen.
+-    private func roll(_ width: CGFloat, _ height: CGFloat, resting: CGFloat? = nil) -> some View {
+-        var roll = sheetRoll(resting: resting ?? height)
+-        // Nie höher als alle Blätter zusammen, und lieber etwas niedriger als mit einer halben Notenzeile: Dann steht der Satz gleich darunter.
+-        let room: CGFloat = max(80, min(height, roll.height(width))), end = roll.end(width, height: room)
+-        roll.endsInGap = end != nil
+-        return roll.frame(height: end ?? room)
++    private func roll(_ width: CGFloat, _ height: CGFloat, resting: CGFloat) -> some View {
++        var roll = sheetRoll(resting: resting)
++        let shown = rollHeight(width, height, resting: resting)
++        roll.endsInGap = shown.endsInGap
++        return roll.frame(height: shown.height)
+     }
+ 
+     /// Nicht erkannte Zeilen: Bis wohin gespielt wird. Das ganze Stück hat kein Ende zu nennen, dort steht, was los ist.
+     private var untilText: String { isWhole ? T("sheet.unsure") : section.map { T("practice.until", $0.toBar) } ?? "" }
+ 
+-    private var linesHeight: CGFloat { large ? 88 : 36 }
+-    private var markHeight: CGFloat { isWhole ? 0 : large ? 60 : 44 }
+-    /// So hoch dürfen die ganzen Blätter bei größter Schrift werden, samt dem, was darunter steht.
+-    private static let largeSheet: CGFloat = 404
+-
+-    /// Unter den ganzen Blättern, vor dem Spielen und dabei an derselben Stelle: bis wohin gespielt wird, und dass es weitergeht.
+-    private var linesRow: some View {
+-        let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+-        return row {
+-            Text(untilText).stil(.subheadline, .medium).lineLimit(1).minimumScaleFactor(0.6)
+-                .accessibilityLabel(isWhole ? untilText : T("sheet.unsure") + " " + untilText)
+-                .accessibilityIdentifier("unsure")
+-                .frame(height: large ? 44 : nil)
+-            if !large { Spacer(minLength: 0) }
+-            MoreLines(place: rollPlace)
+-        }
+-        .frame(maxWidth: .infinity, alignment: .leading)
+-        .frame(height: linesHeight)
+-        .pultMargins()
+-    }
+-
+-    private var markButton: some View {
+-        Button(T("sheet.mark")) { sheetAim = .mark }.buttonStyle(PultPillStyle()).accessibilityIdentifier("markBars")
+-    }
+-
+     /// Stehen andere Takte da, als der Abschnitt hat, sagt es die Seite.
+     private var shownText: String? { isWhole ? nil : section?.shownText }
+ 
+-    /// Passen Satz und „Takte markieren“ nebeneinander?
+-    private func noteFits(_ width: CGFloat, _ text: String) -> Bool {
+-        guard !large, !isWhole else { return false }
+-        return TextFit.width(text, 15, weight: .regular) + 12 + TextFit.width(T("sheet.mark"), 15) + 2 * PultPillStyle.inset <= width - 2 * Stil.margin
++    private var moreHeight: CGFloat { large ? 44 : 36 }
++    /// So hoch dürfen die ganzen Blätter bei größter Schrift werden, samt Hinweis und „Mehr Zeilen“.
++    private static let largeSheet: CGFloat = 404
++    /// Vor dem Start genügen etwa vier Zeilen, darunter steht „Mehr Zeilen“; auf hohen iPhones mehr, damit keine Lücke bleibt.
++    static func restingSheet(_ room: CGFloat) -> CGFloat { max(80, min(room, max(215, room - 60))) }
++
++    /// Höhe der ganzen Blätter vor dem Start; `limit` samt allem, was dazugehört.
++    private func restingRoll(_ limit: CGFloat, _ width: CGFloat) -> CGFloat {
++        let above: CGFloat = hint(width).map { $0.height + NoteHint.gap } ?? 0
++        let room: CGFloat = limit - above - moreHeight
++        return large || isWhole ? max(80, room) : Self.restingSheet(room)
+     }
+ 
+-    private func noteHeight(_ width: CGFloat, _ text: String) -> CGFloat { noteFits(width, text) ? 52 : 84 }
++    /// Der eine Hinweis über den Noten: bis wohin gespielt wird oder welche Takte dastehen, daneben der Ausweg.
++    private func hint(_ width: CGFloat) -> NoteHint? {
++        guard let text = isSure ? shownText : sheets.isEmpty ? nil : untilText, !text.isEmpty else { return nil }
++        return NoteHint(text: text, button: isWhole ? nil : T("sheet.mark"), width: width, isLarge: large)
++    }
+ 
+-    /// Ehrlich sagen, dass andere Takte zu sehen sind, und rechts daneben den Ausweg zeigen.
+-    private func sheetNote(_ width: CGFloat, _ text: String) -> some View {
+-        let fits = noteFits(width, text)
+-        let row = fits ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
++    /// Vor dem Spielen und dabei an derselben Stelle; beim Spielen ohne Knopf, in normaler Schrift bleibt sein Platz frei.
++    private func hintRow(_ hint: NoteHint, showsButton: Bool) -> some View {
++        let row = hint.isOneLine ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(alignment: .leading, spacing: hint.spacing))
+         return row {
+-            Text(text).stil(.subheadline, .regular, Stil.muted).multilineTextAlignment(.leading).accessibilityIdentifier("shows")
+-            if fits { Spacer(minLength: 0) }
+-            markButton
++            Text(hint.text).font(Stil.text(large ? .subheadline : .body, weight: .medium)).foregroundStyle(Stil.ink)
++                .lineLimit(1).minimumScaleFactor(0.6)
++                .frame(maxWidth: .infinity, alignment: .leading)
++                .frame(height: hint.line)
++                .accessibilityLabel(isSure || isWhole ? hint.text : T("sheet.unsure") + " " + hint.text)
++                .accessibilityIdentifier(isSure ? "shows" : "unsure")
++            if let button = hint.button, showsButton || !large {
++                Button(button) { sheetAim = .mark }.buttonStyle(PultPillStyle()).fixedSize(horizontal: !large, vertical: false)
++                    .accessibilityIdentifier("markBars")
++                    .opacity(showsButton ? 1 : 0)
++                    .disabled(!showsButton)
++                    .accessibilityHidden(!showsButton)
++            }
+         }
+-        .padding(.top, fits ? 8 : 12)
+         .frame(maxWidth: .infinity, alignment: .leading)
++        .frame(height: showsButton || !large ? hint.height : hint.line)
+         .pultMargins()
++        .padding(.bottom, NoteHint.gap)
+     }
+ 
+     // MARK: Hochformat, beim Spielen
+ 
+-    /// Nur das Nötige: was gespielt wird, die Noten groß, Tempo mit Taktlinie und „Stopp“. Die Frage kommt erst danach.
++    /// Nur das Nötige: was gespielt wird, die Noten groß, Tempo mit Taktlinie und „Stopp“. Die Frage kommt erst danach. Titel und Noten
++    /// bleiben beim Start, wo sie waren; was unten frei wird, bekommen weitere Reihen und die Taktlinie.
+     private func playing(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+-        let top: CGFloat = 8, air: CGFloat = small ? 10 : 14, button: CGFloat = large ? 60 : Stil.buttonHeight + 4
++        let m = PracticeMeasures(height: size.height, isSmall: small), isSteady = !large && !pictures.isEmpty
++        let top: CGFloat = isSteady ? m.top : 8, air: CGFloat = m.playAir, button: CGFloat = large ? 60 : Stil.buttonHeight + 4
+         // Der Sprung der Note gehört zur Taktlinie: Ihr Rahmen reicht bis knapp unter die Noten, und darüber hinaus kommt sie nie.
+-        let over: CGFloat = small ? 4 : 6
++        let over: CGFloat = m.over
+         // Ohne Metronom steht dort die laufende Zeit, gleich hoch: So springen die Noten zwischen beidem nicht.
+-        let beats: CGFloat = air - over + (large ? 112 : small ? 74 : 84)
+-        let limit = size.height - 44 - top - over - beats - air - button - 14
+-        let resting: CGFloat = (large ? Self.largeSheet : PracticeMeasures(height: size.height, isSmall: small).limit(title: titleHeight(piece, section, size.width))) - linesHeight - markHeight
++        let least: CGFloat = large ? air - over + 112 : m.beats
++        let limits = self.limits(piece, section, size), limit: CGFloat = large ? size.height - 44 - top - over - least - air - button - 14 : limits.play
+         let bars = barsToFollow(piece, section)
+         // Ganz durchspielen, ohne dass die Noten mitlaufen: Dann bleibt das Blatt ganz, so muss niemand mitten im Stück tippen.
+-        let pages = isSure && (!isWhole || bars != nil) ? notePages(size.width, limit: limit) : nil
++        let hasRows = isSure && (!isWhole || bars != nil)
++        let steady = hasRows && isSteady ? steadyRows(size.width, limits) : nil
++        let pages: NotePages? = hasRows ? steady?.play ?? notePages(size.width, limit: limit) : nil
++        let resting = restingRoll(large ? Self.largeSheet : limits.rest, size.width)
++        let above: CGFloat = hint(size.width).map { (large ? $0.line : $0.height) + NoteHint.gap } ?? 0
++        let used: CGFloat = steady.map { $0.play.height(gap: $0.gap) + above }
++            ?? (isSure ? limits.rest : above + moreHeight + rollHeight(size.width, limit - above - moreHeight, resting: resting).height)
++        let beats: CGFloat = isSteady ? m.beatsHeight(free: limit - used) : least
+         return BarWatch { clicked in
+             let place = position(clicked, bars)
+             VStack(spacing: 0) {
+-                playingHead(piece, section, isCountIn: place == .countIn)
++                if isSteady {
++                    steadyHead(piece, section, size.width, isCountIn: place == .countIn)
++                } else {
++                    playingHead(piece, section, isCountIn: place == .countIn)
++                }
+                 if pictures.isEmpty {
+                     playingWithoutNotes(piece, section, size).frame(maxWidth: .infinity, maxHeight: .infinity)
+                 } else {
+-                    playingNotes(pages, size.width, limit: limit, resting: resting, place: place).padding(.top, top)
++                    playingNotes(pages, size.width, limit: isSure && pages == nil && !large ? limits.rest : limit, resting: resting, gap: steady?.gap, place: place)
++                        .padding(.top, top)
+                     Spacer(minLength: 0)
+-                    playingBeats.frame(maxWidth: .infinity, minHeight: beats, maxHeight: large ? 158 : 136, alignment: .bottomLeading).pultMargins().padding(.top, over)
++                    playingBeats(isSteady ? beats : 0).frame(maxWidth: .infinity, minHeight: beats, maxHeight: large ? 158 : beats, alignment: .bottomLeading).pultMargins().padding(.top, over)
+                 }
+                 ButtonRow() {
+                     if recorder.recordingStarted != nil { recordButton(piece, section) }
+@@ -312,6 +339,25 @@ struct PracticeView: View {
+         }
+     }
+ 
++    /// Kopf und Titel genau wie vor dem Start; nur Uhrzeit, „Fertig“, Pfeil und „Vergrößern“ sind weg.
++    private func steadyHead(_ piece: Piece, _ section: PieceSection, _ width: CGFloat, isCountIn: Bool) -> some View {
++        VStack(spacing: 0) {
++            HStack(spacing: 0) {
++                Spacer(minLength: 0)
++                if isCountIn { countInText }
++            }
++            .frame(height: 44)
++            titleText(title(piece, section), twoLines: isTwoLines(piece, section, width), hasMenu: false)
++                .frame(maxWidth: .infinity, alignment: .leading)
++                .padding(.top, Stil.underHead)
++        }
++        .pultMargins()
++    }
++
++    private var countInText: some View {
++        Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
++    }
++
+     private func playingHead(_ piece: Piece, _ section: PieceSection, isCountIn: Bool) -> some View {
+         HStack(spacing: 12) {
+             // Bei größter Schrift ist nur für eines Platz.
+@@ -322,7 +368,7 @@ struct PracticeView: View {
+             }
+             Spacer(minLength: 0)
+             if isCountIn {
+-                Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
++                countInText
+             }
+         }
+         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+@@ -331,18 +377,19 @@ struct PracticeView: View {
+     }
+ 
+     @ViewBuilder
+-    private func playingNotes(_ pages: NotePages?, _ width: CGFloat, limit: CGFloat, resting: CGFloat, place: PlayPosition?) -> some View {
+-        if let pages {
+-            NoteRowsView(pictures: pictures, pages: pages, width: width, limit: limit, position: place, isByHand: place == nil, isPlaying: true, place: $shown, onTurn: { isByHand = true })
+-        } else if !isSure {
+-            VStack(spacing: 0) {
+-                roll(width, limit - linesHeight, resting: resting)
+-                linesRow
+-            }
+-        } else if !pictures.isEmpty {
+-            let count = pictures.count
+-            VStack(spacing: 0) {
+-                notes(pictures[sheetPage], width, limit: count > 1 ? limit - NotePages.footer : limit) { turnPage(1) }
++    private func playingNotes(_ pages: NotePages?, _ width: CGFloat, limit: CGFloat, resting: CGFloat, gap: CGFloat?, place: PlayPosition?) -> some View {
++        let hint = self.hint(width), above: CGFloat = hint.map { (large ? $0.line : $0.height) + NoteHint.gap } ?? 0
++        VStack(spacing: 0) {
++            if let hint { hintRow(hint, showsButton: false) }
++            if let pages {
++                NoteRowsView(pictures: pictures, pages: pages, width: width, limit: limit - above, position: place, isByHand: place == nil, isPlaying: true, gap: gap, place: $shown,
++                             onTurn: { isByHand = true })
++            } else if !isSure {
++                roll(width, limit - above - moreHeight, resting: resting)
++                MoreLines(place: rollPlace).frame(maxWidth: .infinity).frame(height: moreHeight)
++            } else if !pictures.isEmpty {
++                let count = pictures.count
++                notes(pictures[sheetPage], width, limit: count > 1 ? limit - 22 : limit) { turnPage(1) }
+                     .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
+                 if count > 1 { PageLine(index: sheetPage, count: count, isByHand: true) }
+             }
+@@ -374,12 +421,14 @@ struct PracticeView: View {
+     }
+ 
+     /// Links das Tempo, daneben die Note, die mit dem Klick hüpft. Ohne Metronom an derselben Stelle die laufende Zeit.
++    /// `height`: Platz dafür; 0 bei großer Schrift.
+     @ViewBuilder
+-    private var playingBeats: some View {
++    private func playingBeats(_ height: CGFloat) -> some View {
+         let number: CGFloat = small ? 48 : 56
+         if isSilent {
+             VStack(alignment: .leading, spacing: 0) {
+-                if let playClock { PlayTime(clock: playClock, size: number).frame(height: number) }
++                let time: CGFloat = max(number, min(112, height - 30))
++                if let playClock { PlayTime(clock: playClock, size: time).frame(height: time) }
+                 Text(T("practice.noClick")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
+             }
+         } else {
+@@ -389,7 +438,7 @@ struct PracticeView: View {
+                     if !large { Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
+                 }
+                 .fixedSize()
+-                BeatLine(thickness: 4, digits: large ? 24 : 15, tallest: 96, air: large ? 40 : 28)
++                BeatLine(thickness: 4, digits: large ? 24 : 15, tallest: large ? 96 : 150, air: large ? 40 : 28)
+             }
+         }
+     }
+@@ -404,20 +453,20 @@ struct PracticeView: View {
+ 
+     private func portrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+         let hasNotes = !pictures.isEmpty
+-        let m = PracticeMeasures(height: size.height, isSmall: small)
+-        let limit: CGFloat = m.limit(title: titleHeight(piece, section, size.width))
++        let m = PracticeMeasures(height: size.height, isSmall: small), limits = self.limits(piece, section, size)
+         return VStack(spacing: 0) {
+-            head(hasPlayed ? lastTry(section) : feedback)
++            head
+             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
+             if hasNotes {
+-                restingNotes(size.width, limit: limit).padding(.top, m.top)
++                let rows = steadyRows(size.width, limits)
++                restingNotes(size.width, limit: limits.rest, rows: (pages: rows.rest, gap: rows.gap)).padding(.top, m.top)
+                 Spacer(minLength: 0)
+                 tempoRow(piece, section).pultMargins().padding(.top, m.air)
+                 if hasProblem, !hasPlayed {
+                     // Ein Hinweis zu Ton oder Mikrofon steht kurz anstelle der Treppe: So springt nichts.
+                     problem.frame(maxWidth: .infinity).frame(height: m.stairs).pultMargins()
+                 } else {
+-                    LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: PracticeMeasures.note).frame(height: m.stairs).pultMargins()
++                    stairs(piece, section, noteHeight: PracticeMeasures.note).frame(height: m.stairs).pultMargins()
+                 }
+             } else {
+                 tempo(piece, section, number: 112).padding(.top, small ? 14 : 31)
+@@ -425,7 +474,7 @@ struct PracticeView: View {
+                     .frame(maxWidth: .infinity)
+                     .overlay(alignment: .bottomTrailing) { if !hasPlayed { clickSwitch } }
+                     .pultMargins()
+-                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: small ? 46 : 52)
++                stairs(piece, section, noteHeight: small ? 46 : 52)
+                     .frame(maxHeight: .infinity)
+                     .padding(.top, 4)
+                     .pultMargins()
+@@ -443,6 +492,13 @@ struct PracticeView: View {
+         }
+     }
+ 
++    /// Die Treppe. Nach einem Urteil steht darunter vier Sekunden lang, wie es weitergeht: dort, wo Note und Zahl sich gerade ändern.
++    /// Solange die nächste Frage offen ist, steht dort, was zuletzt war.
++    private func stairs(_ piece: Piece, _ section: PieceSection, noteHeight: CGFloat) -> some View {
++        LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: noteHeight,
++                    news: hasPlayed ? lastTry(section) : isFresh ? feedback : nil, isGood: !hasPlayed && mine.last?.clean == true)
++    }
++
+     /// Tempo in einer Zeile: langsamer, Zahl, schneller und rechts der Schalter für das Metronom.
+     private func tempoRow(_ piece: Piece, _ section: PieceSection) -> some View {
+         HStack(spacing: 8) {
+@@ -458,7 +514,7 @@ struct PracticeView: View {
+             .layoutPriority(1)
+             Spacer(minLength: hasPlayed ? 0 : 44)
+         }
+-        .overlay(alignment: .trailing) { if !hasPlayed { clickSwitch } }
++        .overlay(alignment: .trailing) { if !hasPlayed, !isWhole { clickSwitch } }
+         .frame(height: PracticeMeasures.row)
+     }
+ 
+@@ -508,45 +564,52 @@ struct PracticeView: View {
+ 
+     // MARK: Hochformat, ganz durchspielen
+ 
+-    /// Vor dem Spielen das ganze Blatt auf einen Blick, ohne Rollen. Die fertige Treppe sagt hier nichts mehr; die Taktlinie steht
+-    /// klein neben dem Tempo. Mehrere Seiten: weiter mit einem Tipp oder einem Wisch.
++    /// Vor dem Spielen dieselben Reihen wie beim Spielen, das ganze Blatt steht unter „Blatt“. Läuft nichts mit, ist es schon hier ganz zu
++    /// sehen, auch dann beim Spielen gleich groß; mehrere Seiten: weiter mit einem Tipp oder einem Wisch. Die fertige Treppe sagt hier
++    /// nichts mehr.
+     private func wholePortrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+-        let row: CGFloat = small ? 62 : 74
+-        let above: CGFloat = 44 + Stil.underHead + 34 + (small ? 8 : 12)
+-        let below: CGFloat = (small ? 8 : 12) + row + (small ? 8 : 14) + Stil.buttonHeight + (small ? 12 : 16) + (small ? 60 : 66)
+-        let dots: CGFloat = pictures.count > 1 ? 22 : 0
++        let m = PracticeMeasures(height: size.height, isSmall: small), limits = self.limits(piece, section, size)
+         return VStack(spacing: 0) {
+-            head(nil)
++            head
+             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
+-            if !isSure {
+-                restingNotes(size.width, limit: size.height - above - below).padding(.top, small ? 8 : 12)
+-            } else if !pictures.isEmpty {
+-                notes(pictures[sheetPage], size.width, limit: size.height - above - below - dots) {
+-                    if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
++            if pictures.isEmpty, !isReading {
++                tempo(piece, section, number: 112).padding(.top, small ? 14 : 31)
++                Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
++                Spacer(minLength: 0)
++                problem.pultMargins()
++            } else {
++                Group {
++                    if !isSure {
++                        restingNotes(size.width, limit: limits.rest)
++                    } else if barsToFollow(piece, section) != nil {
++                        let rows = steadyRows(size.width, limits)
++                        restingNotes(size.width, limit: limits.rest, rows: (pages: rows.rest, gap: rows.gap))
++                    } else {
++                        wholeSheet(size.width, limits.rest)
++                    }
+                 }
+-                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
+-                .padding(.top, small ? 8 : 12)
+-                if pictures.count > 1 {
+-                    Text(T("sheet.page.number", sheetPage + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
++                .padding(.top, m.top)
++                Spacer(minLength: 0)
++                Group {
++                    // Ein Hinweis zu Ton oder Mikrofon steht kurz anstelle des Tempos: So springt nichts.
++                    if hasProblem { problem.frame(maxWidth: .infinity).frame(height: PracticeMeasures.row) } else { tempoRow(piece, section) }
+                 }
++                .pultMargins()
++                .padding(.top, PracticeMeasures.wholeAir)
+             }
+-            Spacer(minLength: 0)
+-            HStack(alignment: .top, spacing: 24) {
+-                VStack(spacing: 0) {
+-                    HStack(spacing: 4) {
+-                        stepper(-1, piece, section)
+-                        figure(bpm(section), small ? 44 : 52).frame(width: 100, height: small ? 44 : 52)
+-                        stepper(1, piece, section)
+-                    }
+-                    Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
+-                }
+-                BeatLine(thickness: 4, digits: 15, tallest: 46, air: 28, hops: false)
++            ready(piece, section).frame(height: m.block, alignment: .bottom).padding(.top, PracticeMeasures.gap)
++        }
++    }
++
++    private func wholeSheet(_ width: CGFloat, _ limit: CGFloat) -> some View {
++        VStack(spacing: 0) {
++            notes(pictures[sheetPage], width, limit: pictures.count > 1 ? limit - 22 : limit) {
++                if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
++            }
++            .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
++            if pictures.count > 1 {
++                Text(T("sheet.page.number", sheetPage + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
+             }
+-            .frame(height: row)
+-            .pultMargins()
+-            problem.pultMargins()
+-            playButtons(piece, section).pultMargins().padding(.top, small ? 8 : 14).padding(.bottom, small ? 12 : 16)
+-            toolBar(piece, section)
+         }
+     }
+ 
+@@ -592,7 +655,7 @@ struct PracticeView: View {
+     /// Oben Rollendes, unten fest die Handlung: vor dem Spielen „Start“, danach die Frage mit ihren zwei Antworten und sonst nichts.
+     private func largePortrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+         VStack(spacing: 0) {
+-            head(nil)
++            head
+             ScrollView {
+                 VStack(spacing: 0) {
+                     titleRow(piece, section, size.width)
+@@ -662,16 +725,11 @@ struct PracticeView: View {
+ 
+     // MARK: Kopf und Titel
+ 
+-    /// Links die Zeit am Pult; nach dem Urteil, wie es weitergeht.
+-    private func head(_ news: String?) -> some View {
++    /// Links immer die Zeit am Pult, rechts „Fertig“.
++    private var head: some View {
+         HStack(spacing: 12) {
+-            if let news {
+-                // Zwei Zeilen haben Platz; was länger ist, sagt sein erster Satz.
+-                Text(TextFit.oneLine(news, 15, width: 460)).font(Stil.text(.subheadline, weight: .medium)).foregroundStyle(Stil.ink).lineLimit(2).accessibilityIdentifier("practiceLine")
+-            } else {
+-                TimelineView(.periodic(from: .now, by: 20)) { context in
+-                    Text(T("practice.elapsed", clock.minutes(at: context.date))).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).lineLimit(1)
+-                }
++            TimelineView(.periodic(from: .now, by: 20)) { context in
++                Text(T("practice.elapsed", clock.minutes(at: context.date))).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).lineLimit(1)
+             }
+             Spacer(minLength: 0)
+             Button {
+@@ -1146,7 +1204,7 @@ struct PracticeView: View {
+         UIAccessibility.post(notification: .announcement, argument: feedback)
+     }
+ 
+-    /// Im Querformat weicht die Rückmeldung nach vier Sekunden wieder der Taktlinie.
++    /// Die Rückmeldung weicht nach vier Sekunden wieder „Start“ und „Ziel“, quer der Taktlinie.
+     private func fade() async {
+         guard feedback != nil, UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
+         try? await Task.sleep(nanoseconds: 4_000_000_000)
+@@ -1267,11 +1325,54 @@ struct PracticeMeasures {
+     /// Auf niedrigen iPhones flacher, sonst passte dort eine Notenreihe weniger.
+     var stairs: CGFloat { height < 750 ? 74 : 86 }
+ 
++    /// Kopfzeile, Titel und Luft: Darunter beginnen die Noten, vor dem Start und beim Spielen.
++    private func head(_ title: CGFloat) -> CGFloat { 44 + (isSmall ? 0 : 4) + title + top }
++
+     /// So hoch dürfen die Noten sein.
+-    func limit(title: CGFloat) -> CGFloat {
+-        let head: CGFloat = 44 + (isSmall ? 0 : 4) + title + top
+-        return height - head - air - Self.row - stairs - Self.gap - block
++    func limit(title: CGFloat) -> CGFloat { height - head(title) - air - Self.row - stairs - Self.gap - block }
++
++    /// Beim ganzen Stück gibt es keine Treppe; ihr Platz gehört den Noten.
++    func whole(title: CGFloat) -> CGFloat { height - head(title) - Self.wholeAir - Self.row - Self.gap - block }
++    static let wholeAir: CGFloat = 28
++
++    // MARK: Beim Spielen
++
++    /// Luft über und unter der Taktlinie; so hoch ist sie mindestens und höchstens.
++    var over: CGFloat { isSmall ? 4 : 6 }
++    var playAir: CGFloat { isSmall ? 10 : 14 }
++    var beats: CGFloat { isSmall ? 80 : 92 }
++    static let mostBeats: CGFloat = 220
++
++    func playing(title: CGFloat) -> CGFloat {
++        let button: CGFloat = (isSmall ? 52 : 56) + 4
++        return height - head(title) - over - beats - playAir - button - 14
+     }
++
++    /// Brauchen die Noten nicht alles, wird die Taktlinie höher und die Note größer: So bleibt keine leere Fläche.
++    func beatsHeight(free: CGFloat) -> CGFloat { min(Self.mostBeats, beats + max(0, free)) }
++}
++
++/// Der Hinweis über den Noten und daneben „Takte markieren“; passt beides nicht in eine Zeile, steht der Knopf darunter. Ohne Ansicht,
++/// damit es prüfbar ist.
++struct NoteHint: Equatable {
++    let text: String
++    /// Beim ganzen Stück gibt es nichts zu markieren.
++    let button: String?
++    let width: CGFloat
++    let isLarge: Bool
++
++    /// Bis zu den Noten.
++    static let gap: CGFloat = 8
++
++    var isOneLine: Bool {
++        guard let button else { return true }
++        return !isLarge && TextFit.width(text, 17) + 12 + TextFit.width(button, 15) + 2 * PultPillStyle.inset <= width - 2 * Stil.margin
++    }
++
++    /// Höhe des Textes; der Knopf ist 44 hoch, bei großer Schrift 52.
++    var line: CGFloat { isLarge || isOneLine ? 44 : 26 }
++    var spacing: CGFloat { isLarge ? 0 : 4 }
++    var height: CGFloat { button == nil || isOneLine ? line : line + spacing + (isLarge ? 52 : 44) }
+ }
+ 
+ /// Ob die Frage „War es sauber?“ offen ist.
+diff --git a/Apps/Notenpult/Sources/Views/SheetCard.swift b/Apps/Notenpult/Sources/Views/SheetCard.swift
+index 14dc0157d..d46562d96 100644
+--- a/Apps/Notenpult/Sources/Views/SheetCard.swift
++++ b/Apps/Notenpult/Sources/Views/SheetCard.swift
+@@ -178,7 +178,8 @@ struct SheetCardLayout {
+     }
+ }
+ 
+-/// Eine Klammer mit ihren Takten. Beim Stück füllt sie sich von unten mit dem Tempo; der heutige Abschnitt ist blau und trägt
++/// Eine Klammer mit ihren Takten, immer in einer Farbe: Sie sagt nur, welche Takte zusammengehören, das Tempo steht in der Liste
++/// darunter. Beim Stück sind saubere dunkel mit Haken, offene hell; der heutige Abschnitt ist blau und trägt
+ /// unter der Taktzahl die kleine Note der Tempotreppe, dort, wo bei sauberen der Haken steht.
+ struct SheetBracket: View {
+     let section: PieceSection
+@@ -191,28 +192,24 @@ struct SheetBracket: View {
+         return false
+     }
+ 
+-    private var share: CGFloat {
+-        guard case .progress = mode else { return 1 }
+-        return CGFloat(piece.ladder(for: section).progress(section.state))
+-    }
+-
+     private var isBlue: Bool {
+         if case .progress = mode { return isToday }
+         return section.difficulty >= SheetMarks.hardLevel
+     }
+ 
+     private var color: Color { isBlue ? Stil.accent : Stil.ink }
++    private var line: Color {
++        if case .progress = mode, !isBlue, section.state.status != .clean { return Stil.staff }
++        return color
++    }
+ 
+-    private static let line = StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
++    private static let stroke = StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round)
+ 
+     var body: some View {
+         let height = max(12, mark.height - 8)
+         let x: CGFloat = 68 - CGFloat(mark.lane) * 11
+         ZStack(alignment: .topLeading) {
+-            BracketShape().stroke(Stil.staff, style: Self.line).frame(width: 7, height: height).offset(x: x)
+-            BracketShape().stroke(color, style: Self.line).frame(width: 7, height: height)
+-                .mask(alignment: .bottom) { Rectangle().frame(width: 40, height: share <= 0 ? 0 : height * share + (share >= 1 ? 8 : 4)).offset(y: 4) }
+-                .offset(x: x)
++            BracketShape().stroke(line, style: Self.stroke).frame(width: 7, height: height).offset(x: x)
+             label(room: x - Stil.margin - 5)
+         }
+         .frame(width: SheetCardLayout.gutter, height: height, alignment: .topLeading)
+diff --git a/Apps/Notenpult/Sources/Views/SheetViews.swift b/Apps/Notenpult/Sources/Views/SheetViews.swift
+index 6eda44c11..1f6bdb350 100644
+--- a/Apps/Notenpult/Sources/Views/SheetViews.swift
++++ b/Apps/Notenpult/Sources/Views/SheetViews.swift
+@@ -483,6 +483,12 @@ struct SheetRoll: View {
+ 
+     private func frames(_ width: CGFloat) -> [CGRect] { PhotoRollView.frames(sheets.map(\.light.size), width: width - 2 * margin) }
+ 
++    /// So viel kommt ab der Stelle, an der es beginnt, bis zum Ende des letzten Blatts.
++    func below(_ width: CGFloat) -> CGFloat {
++        let frames = self.frames(width), total = frames.last?.maxY ?? 0
++        return total - PhotoRollView.top(start, first: frames.first?.height ?? 0, total: total, resting: resting ?? 0)
++    }
++
+     /// Höhe, bei der am Anfang nur ganze Notenzeilen zu sehen sind, höchstens `height`; `nil` = keine Lücke zu finden.
+     func end(_ width: CGFloat, height: CGFloat) -> CGFloat? {
+         let frames = self.frames(width), total = frames.last?.maxY ?? 0

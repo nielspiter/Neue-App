@@ -6,8 +6,8 @@ Zweig `claude/instrument-leitbild`, Kopf **33fefb761**, Programmstand **1eb9b2a2
 | CI 52176808526 | b6e57f47f | rot: Übersetzungsfehler in `PracticeView.swift:197`, behoben in c005edc6f |
 | Mac (Koordinator) | c005edc6f | baut, ein Test rot: `testLongNumbersLeaveTheClefWhole` |
 | CI 52183503028 | 69be233d6 | rot: 219 Tests, 1 Fehler: `testNumbersBesideTheClefAreFoundWhole`. Der Mac-Fehler ist weg |
-| CI 52200245729 | 6d3a17476 | gestartet, **Ergebnis offen** |
-| Fotos 52183665518 | 69be233d6 (gleicher Programmstand) | wartet auf einen Mac, **Bilder offen** |
+| CI 52200245729 | 6d3a17476 | grün: Auftrag „App bauen (Notenpult)“ mit Tests erfolgreich (28.12., Ende abgewartet) |
+| Fotos 52183665518 | 69be233d6 (gleicher Programmstand) | grün, Bilder in d45556d6a auf `claude/pruef-notenpult10` |
 
 **AUFLAGE (unverändert):** KI-Dienst mit dem Feld `bar_flow` vor oder mit der App veröffentlichen, vorher etwa 20 echte Blätter.
 
@@ -28,6 +28,8 @@ Zweig `claude/instrument-leitbild`, Kopf **33fefb761**, Programmstand **1eb9b2a2
 | E6 | Bezahlseite ruhiger; Abbuchungstext wörtlich unverändert | Bilder offen; Fahrplan-Ausschnitt nicht gebaut |
 
 ## Offen
-1. Ergebnis CI 52200245729.
+1. Erledigt: CI 52200245729 ist grün.
 2. Fotosatz (173 Bilder geplant) einsammeln und alle ansehen, besonders 63, 23d, 23b, 27c, 31b, 31d, 31g–31j, 25d, 28, p22b, p25, p29, p45. Altes Bild `Notenpult-23c-ueben-metronom-aus.jpg` löschen.
 3. Nur am iPhone prüfbar: Ton, Mikrofon, Bluetooth, VoiceOver, echte Notenfotos.
+
+**Nachtrag 28.12.:** Weiter in `Notenpult-11.md`.
