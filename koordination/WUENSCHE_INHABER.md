@@ -94,3 +94,10 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Wunsch: „mit den Tokens ein bisschen besser haushalten … wähle jeweils das Modell, was wirklich notwendig ist“.
 - Heißt: Einfaches (Listen, Stände, Bilder sortieren, Texte übertragen) mit dem kleinsten Modell, das reicht; Bauen und Fehlerbeheben mit dem mittleren; das stärkste nur für schwierige Fehler und die unabhängige Prüfung. Helfer nur starten, wenn sie nötig sind; kurze Ausgaben, nichts doppelt lesen oder prüfen.
 - Die Messlatte (Funktion bestanden, Tests grün, alle fünf Design-Noten mindestens 9) bleibt.
+- Ergänzung (28.12.): Das Modell richtet sich von selbst nach der Aufgabe: wird sie schwieriger, das stärkere, wird sie einfacher, das kleinere. Kommt ein kleines Modell nicht weiter, nächste Stufe.
+
+## Ein Leitstand für alles (28.12.2026, dauerhaft, beide Zugänge)
+- Ein universeller Leitstand über alles, was beide Zugänge steuern, in beiden sichtbar und gleich. Er zeigt zu jedem Softwareprojekt (Apps und andere) das aktuelle Aussehen und wird regelmäßig von selbst erneuert, auch bei Design-Änderungen.
+- Der Inhaber braucht dafür immer einen einfachen Link. Links: `UEBERGABE_ZUGAENGE.md`, Anleitung: `leitstand/README.md`.
+- Was ein Zugang entwickelt, muss der andere genauso können und wissen (umgekehrt ebenso). Zugang 1 soll das ab Mittwoch, 30.12.2026, 11 Uhr Wien, verwenden.
+- Der Inhaber will alle Apps auch auf seinem Mac haben (Simulator, in Xcode „DeviceHub“, iPhone 18 Pro): 58 von 59 sind drauf, Homevia fehlt (braucht das Werkzeug Go). Kurz vor dem Verkauf will er die Ablage auf privat umstellen; dann laufen die Tests auf seinem Mac.

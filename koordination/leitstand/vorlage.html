@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Leitstand – alle Projekte</title>
+<meta name="claude:search" content="Leitstand für 59 Apps und weitere Projekte: Fortschritt je App mit Erreichtem, offener Funktion, Design-Noten, Tests und Fotos, dazu Zeitplan mit geschätztem Ende im Januar 2027, Entscheidungen zum Beantworten und Hürden vor der Veröffentlichung. Himmelblaues Band, weiße Flächen, Orange für das Wichtige. Auch: Projektübersicht, Dashboard, Statusseite.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf3fb);--soft:light-dark(#46586e,#a9bdd1);--sky:light-dark(#4fb3e8,#123f63);--line:light-dark(#d5dee7,#26394e);--pan:light-dark(#f3f6f8,#12233a);--or:#ff7a1a;--rot:light-dark(#b3261e,#ff9a8f);--ok:light-dark(#10223a,#eaf3fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.sky{background:var(--sky)}.pan{background:var(--pan)}
+header p{margin-top:12px;font-size:17px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-top:20px}nav a{flex:none;color:inherit;font-weight:600;padding:10px 0;margin-right:14px;min-height:44px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.feld{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.feld button{aspect-ratio:1;border:0;border-radius:6px;padding:0;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--fg);background:var(--c);min-height:0}
+.s-fertig{--c:#10223a;--fg:#fff}.s-pruef{--c:#fff;--fg:#10223a}.s-bau{--c:#ffe27a;--fg:#10223a}.s-rot{--c:#ff7a1a;--fg:#10223a}.s-aktiv{--c:#ffd9bd;--fg:#10223a}.s-design{--c:#bfe3f7;--fg:#10223a}.s-wartet{--c:light-dark(#86cbef,#1f567f);--fg:light-dark(#10223a,#eaf3fb)}
+.zahlen{list-style:none;margin:22px 0 0;padding:0}.zahlen button{all:unset;cursor:pointer;display:grid;grid-template-columns:22px 44px 1fr;align-items:center;width:100%;min-height:44px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.zahlen i{width:16px;height:16px;border-radius:4px;background:var(--c)}.zahlen b{font:600 24px Outfit,sans-serif}
+.liste{margin-top:20px;border-top:1px solid var(--line)}.liste>article,.liste>details{border-bottom:1px solid var(--line);padding:18px 0}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.klein{color:var(--soft);font-size:15px;margin-top:4px}
+.emp{margin-top:8px}.emp b{font-weight:600}
+.akt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+.k{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}.k.p{background:var(--or);border-color:var(--or);color:#10223a}
+.k:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);font-size:16px;width:100%}
+.such{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:18px;}
+.band>.such{max-width:1240px;grid-template-columns:minmax(0,460px) minmax(0,240px)}
+summary{cursor:pointer;min-height:44px;list-style-position:inside}
+.app summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:4px 20px;align-items:baseline;list-style:none}.app summary::-webkit-details-marker{display:none}
+.app h3 small{display:block;font:400 14px Inter,sans-serif;color:var(--soft)}
+.mk{font-size:14px;font-weight:600;padding:3px 10px;border-radius:6px;background:var(--c);color:var(--fg);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);white-space:nowrap}
+dl{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 20px;margin:14px 0 0;font-size:15px}dt{color:var(--soft)}dd{margin:0}
+dd ul,.pl{margin:0;padding-left:18px}.pl li{padding:5px 0}
+.ok{font-weight:600}
+.plan{width:100%;border-collapse:collapse;margin-top:18px}.plan td,.plan th{border-top:1px solid var(--line);padding:14px 20px 14px 0;text-align:left;vertical-align:top;font-weight:400}.plan th b{font-weight:600}.plan td{font:600 18px/1.35 Outfit,sans-serif;width:32%}.plan small{display:block;color:var(--soft);font:15px/1.5 Inter,sans-serif;margin-top:2px}
+.stand{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}.stand b{display:block;font:600 34px/1.1 Outfit,sans-serif}.stand span{font-size:15px;color:var(--soft)}
+.weg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}.weg li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;border:1.5px solid var(--soft);margin-right:6px}.weg .j{color:var(--ink)}.weg .j::before{background:var(--ink);border-color:var(--ink)}
+.an{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:24px 18px}.an button{all:unset;cursor:pointer;display:block;width:100%}.an button:focus-visible{outline:3px solid var(--or);outline-offset:4px}.an img{display:block;width:100%;aspect-ratio:9/19.5;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line);background:var(--pan)}.an b{display:block;margin-top:8px;font:600 17px/1.2 Outfit,sans-serif}.an span{font-size:14px;color:var(--soft)}
+#schau{border:0;padding:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--bg);color:var(--ink)}#schau[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}#schau header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px)}#schau header p{margin:2px 0 0;font-size:15px;color:var(--soft)}#mitte{position:relative;overflow:hidden}#bild{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#schau footer{display:flex;justify-content:center;gap:10px;padding:12px 16px 18px}#schau footer .k{min-width:120px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nt{display:flex;flex-wrap:wrap;gap:2px 18px}.nt b{font-weight:600}.wichtig{font-weight:600}
+pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;background:var(--bg);padding:16px;border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+@media(max-width:860px){.stand{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.plan tr{display:block;border-top:1px solid var(--line);padding:12px 0}.plan th,.plan td{display:block;width:auto;border:0;padding:0 0 4px}.feld{grid-template-columns:repeat(10,minmax(0,1fr))}.app summary{grid-template-columns:minmax(0,1fr)}.app summary .mk{justify-self:start;grid-row:2;margin:4px 0}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}.band>.such{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band sky"><div class="top"><div>
+<h1>43 von 59 Apps haben die Funktionsprüfung bestanden</h1>
+<p>Zwei davon sind ganz fertig, Pakuno und Quedo. Bei den anderen fehlt vor allem noch das Design: Alle fünf Noten müssen bei mindestens 9 von 10 liegen, vergeben von drei Prüfern, die das Ziel nicht kennen.</p>
+<p class="wichtig">Alle Apps fertig geprüft: voraussichtlich zwischen 8. und 20. Januar 2027. Das ist eine Schätzung.</p>
+<p>Stand: 28. Dezember 2026, 9:40 Uhr Wien. Bilder ergänzt um 10:10 Uhr. Dieser Leitstand gilt für Zugang 1 und Zugang 2.</p>
+<ul class="zahlen" id="zahlen"></ul></div>
+<div><div class="feld" id="feld" aria-label="Alle 59 Apps als Kacheln"></div><p class="klein" style="color:inherit">Jede Kachel ist eine App. Antippen öffnet sie in der Liste.</p></div></div>
+<nav aria-label="Abschnitte"><a href="#stand">Stand</a><a href="#zeitplan">Zeitplan</a><a href="#ansichten">Bilder</a><a href="#apps">Alle Apps</a><a href="#jetzt">Jetzt in Arbeit</a><a href="#fuer-sie">Für Sie</a><a href="#weitere">Weitere Projekte</a><a href="#huerden">Vor der Veröffentlichung</a></nav></header>
+
+<section class="band" id="stand"><h2>Was erreicht ist</h2><p>Fünf Schritte führen jede App ans Ziel. So viele von 59 Apps haben den Schritt am heutigen Stand geschafft:</p><ul class="stand" id="schritte"></ul>
+<p class="klein" style="margin-top:18px">„Funktion bestanden“ heißt: Ein unabhängiger Prüfer fand am Programmtext keinen mittleren oder schweren Fehler mehr. Auf einem echten iPhone ist das noch nicht geprüft. Die 50 Testversionen, die bei Apple liegen, sind älter als dieser Stand.</p>
+<h3 style="margin-top:32px">Das kommt bei allen Apps noch dazu</h3><ul class="pl">
+<li><b>Kauf-Test:</b> Erst zwei Apps prüfen automatisch, ob Kaufen und Wiederherstellen klappen. In den anderen 57 fehlt dieser Test noch.</li>
+<li><b>Gemeinsame Korrekturen:</b> ein gedrehtes Foto bei quer gehaltenem iPhone, Foto-Ergebnisse in der Gerätesicherung, Hilfe-Nummern nach Land und ganze Wörter beim Schwärzen. Sie werden einmal gelöst und dann in alle betroffenen Apps übernommen.</li>
+<li><b>Neue Testversion</b> für jede App, sobald sie fertig geprüft ist.</li></ul></section>
+
+<section class="band pan" id="zeitplan"><h2>Wann alles erledigt sein wird</h2><p>Geschätzt aus dem Tempo der letzten Tage. Die Zeiträume überschneiden sich, weil viele Apps gleichzeitig laufen.</p>
+<table class="plan"><tbody>
+<tr><td>30. Dezember bis 2. Januar</td><th scope="row"><b>Funktion bei allen Apps bestanden</b><small>Offen sind noch 14 Apps, dazu Restlos und Spurenfrei in einem eigenen Chat.</small></th></tr>
+<tr><td>31. Dezember bis 5. Januar</td><th scope="row"><b>Tests grün und neue Fotos bei allen Apps</b><small>Heute früh warteten rund 60 Läufe auf einen freien Mac.</small></th></tr>
+<tr><td>2. bis 7. Januar</td><th scope="row"><b>Neue Design-Noten für alle Apps</b><small>45 Apps wurden seit ihrem letzten Umbau noch nicht neu benotet.</small></th></tr>
+<tr><td>2. bis 8. Januar</td><th scope="row"><b>Die zehn am weitesten fortgeschrittenen Apps fertig</b><small>Etikami, Avinota, LimitBell, Belego, Homevia, Zapuno, Lapio, Folenda, FotoSaldo und NotaVolta.</small></th></tr>
+<tr><td>6. bis 16. Januar</td><th scope="row"><b>31 weitere Apps fertig</b><small>Ihre Funktion ist bestanden, die Design-Runden beginnen erst.</small></th></tr>
+<tr><td>8. bis 20. Januar</td><th scope="row"><b>Die letzten 16 Apps fertig</b><small>Hier wird noch an der Funktion gearbeitet, oder das Design liegt weit unter 9.</small></th></tr>
+<tr><td>Kein Datum möglich</td><th scope="row"><b>Verkauf im App Store</b><small>Das hängt von Apple und von Ihnen ab: Preise, Name und Anschrift, Markenprüfung, Fachprüfungen und Ihr Ja zum Einreichen.</small></th></tr>
+</tbody></table>
+<details style="margin-top:20px"><summary><b>So ist gerechnet</b></summary><ul class="pl"><li>Pakuno und Quedo brauchten zehn und zwölf Runden bis zum Ziel. Zehn weitere Apps stehen nach bis zu 19 Runden kurz davor; meist fehlt je ein Punkt bei Klarheit und Handwerk.</li><li>Angenommen sind zwei bis sechs Runden für die zehn vordersten Apps und fünf bis zehn für die übrigen 47. Das sind etwa 250 bis 530 Runden mit je zwei bis drei Mac-Läufen.</li><li>Am 26. und 27. Dezember schafften die Macs bei GitHub rund 100 Läufe am Tag. Das ergibt 6 bis 13 Tage, mit Pausen und Wartezeiten 9 bis 20.</li></ul></details>
+<details><summary><b>Was es verzögern kann</b></summary><ul class="pl"><li>Die Macs bei GitHub sind der größte Engpass.</li><li>Das Wochenkontingent: Zugang 1 kann erst ab 30. Dezember, 11 Uhr, wieder arbeiten. Zugang 2 stand am 22. Dezember schon einmal deswegen still.</li><li>Strenge Noten: Neue Prüfer können eine Note auch wieder senken. Das ist bei Avinota passiert.</li></ul></details></section>
+
+<section class="band" id="ansichten"><h2>So sehen die Apps aus</h2><p>Tippen Sie auf eine App und blättern Sie durch ihre Bildschirme, hell und dunkel. Das Datum sagt, wann die Bilder entstanden. Bilder vom November und Anfang Dezember zeigen oft noch das Aussehen vor dem Umbau.</p><ul class="an" id="an"></ul><p class="klein" id="aninfo" role="status">Bilder werden geladen.</p></section>
+<dialog id="schau" aria-labelledby="sn"><header><div><h3 id="sn"></h3><p id="st" aria-live="polite"></p></div><button class="k" id="szu">Schließen</button></header><div id="mitte"><img id="bild" alt=""></div><footer><button class="k" id="sv">Zurück</button><button class="k p" id="sw">Weiter</button></footer></dialog>
+
+<section class="band pan" id="apps"><h2>Alle Apps</h2><div class="such"><input id="suche" type="search" placeholder="App oder Thema suchen" aria-label="App oder Thema suchen"><select id="filter" aria-label="Nach Stand filtern"></select></div><p class="klein" id="treffer" role="status"></p><div class="liste" id="liste"></div></section>
+
+<section class="band" id="jetzt"><h2>Jetzt in Arbeit</h2><p>Bei diesen 14 Apps wird noch an der Funktion gearbeitet. Die übrigen warten auf Tests, Fotos und Design-Noten.</p><div class="liste zwei" id="z1"></div>
+<p class="klein" style="margin-top:18px">Restlos und Spurenfrei bearbeitet ein eigener Chat.</p></section>
+
+<section class="band pan" id="fuer-sie"><h2>Für Sie</h2><p id="dbinfo">Tippen Sie auf eine Antwort, sie wird hier gespeichert. Ohne Ihr Ja wird nichts veröffentlicht; die Arbeit an den Apps läuft trotzdem weiter.</p>
+<div class="liste" id="dringend"></div>
+<details style="margin-top:16px"><summary><b>Text für den Apple-Support</b></summary><pre id="apple"></pre><button class="k" id="kopie">Text kopieren</button></details>
+<h3 style="margin-top:32px">Entschieden: Vorerst wird nichts veröffentlicht</h3><p class="klein">Das gilt auch für den KI-Dienst und die Datenschutz- und Hilfeseiten. Testversionen sehen nur Sie. Ganz am Schluss fragen wir wieder.</p><div id="fragen"></div>
+<details style="margin-top:20px"><summary><b>Ihre Antworten vom 27. Dezember</b> (hier änderbar)</summary><div class="liste zwei" id="alt"></div></details>
+<details><summary><b>Früher beantwortet</b> (wird nicht mehr gefragt)</summary><ul class="pl" id="beant"></ul><p class="klein">Die neuen Entwürfe je App sind nur zum Ansehen und vorab freigegeben. Die Apple-Einträge aus den alten Listen sind angelegt.</p></details></section>
+
+<section class="band" id="weitere"><h2>Weitere Projekte</h2><p>Stand vom 23. Dezember 2026, soweit nicht anders angegeben.</p><div class="liste zwei" id="projekte"></div></section>
+
+<section class="band pan" id="huerden"><h2>Vor der Veröffentlichung</h2><p>Das muss je App erledigt sein, bevor sie in den App Store kann. Ihr Ja zum Einreichen ist immer der letzte Schritt.</p><div class="liste" id="vor"></div>
+<h2 style="margin-top:44px">Bekannte Hürden je App</h2><div class="liste" id="hu"></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ST={fertig:'Fertig geprüft',pruef:'Funktion bestanden, Design folgt',rot:'Funktion wird nachgebessert',wartet:'Nachprüfung läuft',aktiv:'Eigener Chat arbeitet daran'};
+const DRING=[
+['apple','Testversionen auf dem iPhone: Apple anschreiben','Am 19. Dezember sind alle alten Testversionen auf einmal abgelaufen, neue ließen sich zuletzt nicht installieren. Schreiben können nur Sie: auf developer.apple.com/contact mit der Apple-ID Ihres Entwicklerkontos anmelden, dann Distribution und TestFlight wählen. Die E-Mail vom Claude-Abo passt dafür nicht. Dort sehen Sie auch, ob es schon eine Anfrage gibt. Der Text unten nennt jetzt alle 50 Apps.','Ist schon gesendet oder die Installation klappt wieder']];
+const NEU=[];
+const FR=[
+['openai','Alle Apps mit KI','OpenAI-Guthaben für die Foto-Erkennung aufgeladen?','Am 22. Dezember war es leer.','Ist aufgeladen'],
+['flugdaten','Avinota','Echte Flugdaten von einem bezahlten Anbieter?','Ohne Anbieter bleiben Beispieldaten und Eingabe von Hand. Kosten grob ab 0 bis 30 $ im Monat, ungeprüft.','Ja, günstigsten passenden Anbieter mit Preisen vorschlagen'],
+['jagdzeiten','VentoMap','Dürfen die Chats die amtlichen Gesetzesseiten für Jagdzeiten lesen?','Ohne diese Seiten zeigt die App keine Jagdzeiten.','Ja, freigeben'],
+['dhl','Pakuno','Pakete später automatisch bei DHL abfragen?','Der Schlüssel ist kostenlos, Sie müssten ihn beantragen.','Vorerst ohne automatische Abfrage'],
+['mikrofon','Tintono','Nachts über das Mikrofon den Schlaf messen?','Das kostet Akku und kommt Gesundheitsaussagen nahe.','Nein, nur Tagebuch und Wecker'],
+['setfolio-preis','Setfolio','2,99 € im Monat und 21,99 € im Jahr, 7 Tage gratis?','Etwa 10 % unter dem Marktführer Hevy.','Ja'],
+['setfolio-foto','Setfolio','Soll Version 1.0 die Technik-Prüfung per Foto schon enthalten?','Sie braucht vorher einen bezahlten Testlauf, wenige Euro.','Nein, erst mit Version 1.1'],
+['listinta','Listinta','Aufbau wie Yuka, aber ohne Punktzahl?','Start mit der Kamera, großes Urteil oben, Verlauf als zweiter Reiter.','Ja, so bauen'],
+['margino','Margino','„Frag nach“ auch für gespeicherte Arbeiten?','Ist ausgeschaltet, bis Sie entscheiden.','Vorerst ausgeschaltet lassen'],
+['gemini','Videos','Liegen die 120 € Gemini-Guthaben beim richtigen Google-Projekt?','Google meldete das Guthaben noch als leer. Die Video-Auswertung stand deshalb still.','Geprüft, liegt richtig'],
+['avinota-stil','Avinota','Bei den gewählten Entwürfen bleiben?','Andere Fassungen sind vorhanden.','Ja, Empfehlung behalten']];
+const ART={preis:'Preise und Abos anlegen',name:'Namen und Marke prüfen',anschrift:'Name, Anschrift und E-Mail für Datenschutz und Hilfe',recht:'Rechtlich oder sprachlich gegenlesen lassen',einreichen:'Ihr Ja zum Einreichen',sonst:'Weitere Punkte'};
+$('apple').textContent="Subject: TestFlight: none of my 50 apps can be installed (\"The requested app is not available or doesn't exist\")\n\nHello,\nsince December 19, 2026, I cannot install any TestFlight build of any of my apps.\n\nWhat happened: on December 19 between 13:16:12 and 13:16:21 UTC, all 196 TestFlight builds in all of my apps were marked as expired within nine seconds, including builds uploaded the day before. I did not expire them.\n\nCurrent state: since December 20 I have uploaded new builds. On December 26, App Store Connect showed 50 apps with a processed, valid build in \"Testing\" for my internal group. The TestFlight app lists them, but installing fails with: \"... could not be installed. The requested app is not available or doesn't exist.\"\n\nLatest documented attempts: December 23, 2026, 14:37 UTC\n- com.nielspiter.wiederwert (Apple ID 6840357243), version 1.0.0 build 316\n- com.nielspiter.rotstift, version 1.0.0 build 319\n\nAlready tried without success: new builds, resending invitations, checking the internal group and the tester.\nBecause all apps are affected at the same time, this looks like an account-level TestFlight problem, as described in Apple Developer Forums threads 857429, 813703 and 826046 (missing beta contract). Please check the TestFlight status of my team and restore it. If needed, please escalate this to the responsible team.\n\nAll affected apps (name, bundle ID, latest valid build on December 26):\n- Alternio – Betreuungsplan, com.nielspiter.alternio, build 441\n- Aspekta – Astro-Tagebuch, com.nielspiter.aspekta, build 431\n- Bauchgefühl: Schwanger essen, com.nielspiter.bauchgefuehl, build 433\n- Briefklar: Behördenbriefe, com.nielspiter.briefklar, build 400\n- Calendula, com.nielspiter.zyklus, build 427\n- CookTab: Rezepte & Wochenplan, com.nielspiter.rezeptheft, build 440\n- Entdeckerfuchs: Naturforscher, com.nielspiter.entdeckerfuchs, build 401\n- Etapio: Einrichten mit KI, com.nielspiter.wohnidee, build 457\n- Etavo: Führerschein Theorie, com.nielspiter.vorfahrt, build 437\n- Fangbuch: Fisch-Check, com.nielspiter.fangbuch, build 421\n- Farbsaison: Farbtyp-Analyse, com.nielspiter.farbsaison, build 436\n- Folenda – Papiere & Fristen, com.nielspiter.hausakte, build 382\n- Fonotinta: Mitschrift, com.nielspiter.wortlaut, build 452\n- Formwerk: Körper-Check, com.nielspiter.formwerk, build 403\n- FotoSaldo, com.nielspiter.lichtung, build 349\n- Fundwert: Wert per Foto, com.nielspiter.fundwert, build 453\n- GainPlate, com.nielspiter.gainplate, build 443\n- Gradino: Foto richten, com.nielspiter.lichtprobe, build 428\n- Grünteller: Vegan-Check, com.nielspiter.gruenteller, build 459\n- Haarbild: Haar-Verlauf, com.nielspiter.haarbild, build 404\n- Habgut: Hausrat-Inventar, com.nielspiter.habgut, build 407\n- Haltungscheck: Haltungs-Foto, com.nielspiter.haltungscheck, build 451\n- Handfest: Handwerker-Kosten, com.nielspiter.handfest, build 445\n- Kartenwert: Sammelkarten, com.nielspiter.kartenwert, build 449\n- Ketoblick: Keto per Foto, com.nielspiter.ketoblick, build 409\n- Kilovia: Fahrtenbuch, com.nielspiter.wegbuch, build 383\n- Klarilo: Fragen erklärt, com.nielspiter.nachgefragt, build 397\n- Leichtraum: Ausmisten, com.nielspiter.leichtraum, build 411\n- LimitBell: Preisalarm, com.nielspiter.preiswacht, build 343\n- Lucevia: Bibel & Lesepläne, com.nielspiter.bibelglaube, build 448\n- Lächelcheck: Zahnpflege, com.nielspiter.laechelcheck, build 410\n- ManuLinea, com.nielspiter.zeilenweise, build 439\n- Menüwahl: Speisekarte, com.nielspiter.menuewahl, build 412\n- Pfotencheck: Tier-Check, com.nielspiter.pfotencheck, build 405\n- Pictolex: Wörter aus Fotos, com.nielspiter.wortfang, build 438\n- PlanDuo, com.nielspiter.verabredet, build 429\n- Pulsbuch: Blutdruck-Tagebuch, com.nielspiter.pulsbuch, build 447\n- Rasenrat: Rasen-Check, com.nielspiter.rasenrat, build 415\n- Restitu: Fahrgastrechte, com.nielspiter.restitu, build 424\n- Restlos: Rezepte aus Resten, com.nielspiter.restlos, build 462\n- Rondaro: Autocheck mit Fotos, com.nielspiter.autolupe, build 432\n- Rotstift: Hausaufgaben prüfen, com.nielspiter.rotstift, build 434\n- Sepalio: Pflanzen bestimmen, com.nielspiter.pflanzen, build 384\n- Spurenfrei: Allergie-Check, com.nielspiter.spurenfrei, build 414\n- Stilfaden: Kleiderschrank, com.nielspiter.stilfaden, build 460\n- TintaTempo: Lernkarten, com.nielspiter.medizinwissen, build 378\n- Tintono: Schlaf-Tagebuch, com.nielspiter.nachtbuch, build 390\n- VentoMap: Revierkarte & Wind, com.nielspiter.jagdkarte, build 446\n- Wandklar: Schimmel-Check, com.nielspiter.wandklar, build 376\n- Zutatenklar: Zutaten-Check, com.nielspiter.zutatenklar, build 416\n\nThank you.\n";
+$('kopie').onclick=async()=>{try{await navigator.clipboard.writeText($('apple').textContent);$('kopie').textContent='Kopiert'}catch{$('kopie').textContent='Bitte Text markieren und kopieren'}};
+const akt=(id,ja)=>`<div class="akt" data-id="${id}" data-ja="${e(ja)}"></div>`;
+$('dringend').innerHTML=DRING.map(d=>`<article><h3>${e(d[1])}</h3><p class="klein">${e(d[2])}</p>${akt(d[0],d[3])}</article>`).join('');
+const fr=L=>L.map(f=>`<article><h3>${e(f[1])}: ${e(f[2])}</h3><p class="klein">${e(f[3])}</p><p class="emp"><b>Empfehlung:</b> ${e(f[4])}</p>${akt(f[0],f[4])}</article>`).join('');$('fragen').innerHTML=fr(NEU);$('alt').innerHTML=fr(FR);
+(async()=>{try{const PR=await(await fetch('weitere.json')).json();$('projekte').innerHTML=PR.map(p=>`<article><h3>${e(p.name)}</h3><p class="klein">${e(p.stand)}</p><p class="emp">${p.bilder?`<a href="${e(p.bilder)}" target="_blank" rel="noopener">Aussehen ansehen</a>`:'Noch keine Bilder hinterlegt.'}</p></article>`).join('')}catch{$('projekte').innerHTML='<p>Die weiteren Projekte konnten nicht geladen werden. Bitte die Seite neu öffnen.</p>'}})();
+/* Antworten */
+let db=null;const ANT={},auf={};
+const zeig=el=>{const id=el.dataset.id,a=ANT[id],dring=DRING.some(d=>d[0]===id);
+ if(auf[id]){el.innerHTML=`<textarea id="t-${id}" rows="2" aria-label="Ihre Antwort"></textarea><button class="k p" data-a="sp">Speichern</button><button class="k" data-a="ab">Abbrechen</button>`;return}
+ if(a){el.innerHTML=`<p class="ok">Ihre Antwort: ${e(a.text)}</p><button class="k" data-a="weg">Ändern</button>`;return}
+ el.innerHTML=`<button class="k p" data-a="ja" ${db?'':'disabled'}>${dring?e(el.dataset.ja):'Empfehlung nehmen'}</button><button class="k" data-a="an" ${db?'':'disabled'}>Etwas anderes</button>`};
+const alle=()=>document.querySelectorAll('.akt').forEach(x=>{if(!auf[x.dataset.id])zeig(x)});
+const spei=async(el,text)=>{const id=el.dataset.id;try{await db.doc('antworten/'+id).set({text,zeit:new Date().toISOString()});ANT[id]={text};auf[id]=0;zeig(el)}catch{let m=el.querySelector('.f');if(!m){m=document.createElement('p');m.className='f';el.append(m)}m.textContent='Nicht gespeichert. Bitte noch einmal versuchen oder in den Chat schreiben.'}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('.akt button');if(!b)return;const el=b.closest('.akt'),id=el.dataset.id,a=b.dataset.a;
+ if(a==='ja')spei(el,el.dataset.ja);
+ if(a==='an'){auf[id]=1;zeig(el);el.querySelector('textarea').focus()}
+ if(a==='ab'){auf[id]=0;zeig(el)}
+ if(a==='sp'){const v=el.querySelector('textarea').value.trim();if(v)spei(el,v)}
+ if(a==='weg'){const alt=ANT[id].text;auf[id]=1;zeig(el);el.querySelector('textarea').value=alt}});
+alle();
+const ohne=()=>{if(!db)$('dbinfo').textContent='Speichern geht in dieser Ansicht gerade nicht. Schreiben Sie Ihre Antworten einfach in den Chat. Ohne Ihr Ja wird nichts veröffentlicht.'};
+const uhr=setTimeout(ohne,10000);
+(async()=>{try{db=await window.claude?.use?.('db')}catch{}clearTimeout(uhr);if(!db){ohne();return}
+ $('dbinfo').textContent='Tippen Sie auf eine Antwort, sie wird hier gespeichert. Ohne Ihr Ja wird nichts veröffentlicht; die Arbeit an den Apps läuft trotzdem weiter.';
+ alle();db.collection('antworten').onSnapshot(s=>{for(const k in ANT)delete ANT[k];s.docs.forEach(d=>ANT[d.id]=d.data());alle()},()=>{})})();
+/* Daten */
+(async()=>{let R;try{R=await(await fetch('daten.json')).json()}catch{$('treffer').textContent='Die Liste konnte nicht geladen werden. Bitte die Seite neu öffnen.';return}
+const A=R.filter(r=>r.k==='app');A.forEach(a=>a.s=a.st==='z1'||a.art==='rot'?a.art:a.st);
+const nach=(k,f)=>{const m={};R.filter(r=>r.k===k).forEach(r=>(m[f(r)]??=[]).push(r));return m},T=nach('task',r=>r.p),H=nach('huerde',r=>r.p);
+const datum=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.':'';
+$('feld').innerHTML=A.map(a=>`<button class="s-${a.s}" data-n="${a.n}" title="${e(a.name)}: ${ST[a.s]}" aria-label="${e(a.name)}: ${ST[a.s]}">${e(a.name.slice(0,2))}</button>`).join('');
+$('zahlen').innerHTML=Object.keys(ST).map(s=>`<li class="s-${s}"><button data-s="${s}"><i></i><b>${A.filter(a=>a.s===s).length}</b><span>${ST[s]}</span></button></li>`).join('');
+$('filter').innerHTML='<option value="">Jeder Stand</option>'+Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('z1').innerHTML=A.filter(a=>a.st==='rot'||a.st==='wartet').map(a=>`<article class="s-${a.s}"><h3>${e(a.name)} <span class="mk">${ST[a.s]}</span></h3><p class="klein">${e(a.was)}</p><p class="emp">${e(a.lage)}</p></article>`).join('');
+$('beant').innerHTML=R.filter(r=>r.k==='beant').map(b=>`<li>${e(b.p)}: ${e(b.a)}</li>`).join('');
+const LG=a=>a.lage||(a.s==='fertig'?'Funktion bestanden, alle fünf Noten bei 9.':a.s==='aktiv'?'Wird gerade geprüft und verbessert.':a.s==='design'?`Design-Umbau von Zugang 1, zuletzt ${datum(a.ld)}: ${a.lm}`:'Noch nicht begonnen.');
+const SCH=['Funktion','Tests','Fotos','Design','Testversion'],SL=['Funktion bestanden','Tests am neuesten Stand grün','Aktuelle Fotos für die Prüfer','Alle fünf Design-Noten bei 9','Neueste Fassung als Testversion'];
+$('schritte').innerHTML=SL.map((t,i)=>`<li><b>${A.filter(a=>a.w[i]).length}</b><span>${t}</span></li>`).join('');
+const NN=['Leicht und modern','Menschlich','Eigenständig','Klarheit','Handwerk'],NA={b:'Mittel aus drei Prüfern, die das Ziel nicht kannten',e:'Ein Prüfer',v:'Vor dem Umbau, 22. Dezember. Eine neue Note fehlt'};
+const noten=a=>a.note?`<span class="nt">${a.note.split('/').map((n,i)=>`<span>${NN[i]} <b>${e(n)}</b></span>`).join('')}</span><span class="klein">${NA[a.na]}.</span>`:'Noch keine.';
+const ul=L=>L?.length?`<ul>${L.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:'';
+const zeile=(l,w)=>w?`<dt>${l}</dt><dd>${w}</dd>`:'';
+$('liste').innerHTML=A.map(a=>`<details class="app s-${a.s}" id="app-${a.n}" data-q="${e((a.name+' '+a.was+' '+a.ordner).toLowerCase())}" data-s="${a.s}"><summary><h3>${e(a.name)}<small>${e(a.was||(a.ordner!==a.name?a.ordner:''))}</small></h3><span class="lg">${e(LG(a))}<ol class="weg" aria-label="Geschaffte Schritte">${SCH.map((s,i)=>`<li class="${a.w[i]?'j':''}">${s}<span class="vh">${a.w[i]?' geschafft':' offen'}</span></li>`).join('')}</ol></span><span class="mk">${ST[a.s]}</span></summary><button class="k zb" data-b="${a.n}" style="margin-top:12px">Bilder ansehen</button><dl>${zeile('Erreicht',ul(a.er))}${zeile('Funktion: noch zu tun',e(a.fo))}${zeile('Design: Stand und nächster Schritt',e(a.de))}${zeile('Design-Noten',noten(a))}${zeile('Tests',e(a.te))}${zeile('Fotos für die Prüfer',e(a.ph))}${zeile('Testversion',a.build?`Nummer ${a.build} lag am 26. Dezember bei Apple bereit. Sie ist älter als der heutige Stand.`:'In der letzten Abfrage vom 26. Dezember nicht enthalten.')}${a.s==='fertig'?'':zeile('Fertig geprüft, geschätzt',e(a.zt))}${zeile('Von Ihnen nötig',T[a.name]?`<ul>${T[a.name].map(t=>`<li>${e(t.t)}</li>`).join('')}</ul>`:'')}${zeile('Frühere Namen und Ablage',e(a.ordner)+', '+e(a.zweig.replaceAll('`','')))}</dl></details>`).join('');
+const filt=()=>{const q=$('suche').value.trim().toLowerCase(),s=$('filter').value;let n=0;document.querySelectorAll('.app').forEach(d=>{const z=(!q||d.dataset.q.includes(q))&&(!s||d.dataset.s===s);d.hidden=!z;n+=z});$('treffer').textContent=n?`${n} von ${A.length} Apps`:'Keine App gefunden.'};
+let C={};try{C=await(await fetch('ansichten.json')).json()}catch{}
+const mon=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],tag=d=>+d.slice(8)+'. '+mon[+d.slice(5,7)-1];
+$('an').innerHTML=A.map(a=>C[a.n]?`<li><button data-b="${a.n}"><img loading="lazy" alt="" src="data:image/webp;base64,${C[a.n][3]}"><b>${e(a.name)}</b><span>${C[a.n][1]} Bilder, ${tag(C[a.n][0])}</span></button></li>`:'').join('');
+const OB=A.filter(a=>!C[a.n]).map(a=>a.name);$('aninfo').textContent=OB.length===A.length?'Die Bilder konnten nicht geladen werden. Bitte die Seite neu öffnen.':OB.length?'Noch ohne Bilder: '+OB.join(', ')+'.':'';
+document.querySelectorAll('.zb').forEach(b=>b.hidden=!C[b.dataset.b]);
+const G={};let gn=0,gi=0;
+const male=()=>{const g=G[gn].b,x=g[gi];$('bild').src='data:image/webp;base64,'+x[3];$('bild').alt=x[0];$('st').textContent=`${gi+1} von ${g.length}: ${x[0]}`;$('sv').disabled=!gi;$('sw').disabled=gi===g.length-1};
+const auf2=async n=>{gn=n;gi=0;$('sn').textContent=A.find(a=>a.n==n).name;$('st').textContent='Bilder werden geladen.';$('bild').removeAttribute('src');$('sv').disabled=$('sw').disabled=true;$('schau').showModal();try{G[n]??=await(await fetch('bilder/'+n+'.json')).json();if(gn===n)male()}catch{$('st').textContent='Die Bilder konnten nicht geladen werden. Bitte schließen und noch einmal versuchen.'}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(b)auf2(b.dataset.b)});
+const geh=d=>{const g=G[gn]?.b;if(g&&g[gi+d]){gi+=d;male()}};
+$('sv').onclick=()=>geh(-1);$('sw').onclick=()=>geh(1);$('szu').onclick=()=>$('schau').close();$('bild').onclick=()=>geh(1);
+$('schau').addEventListener('keydown',ev=>{if(ev.key==='ArrowRight')geh(1);if(ev.key==='ArrowLeft')geh(-1)});
+let tx=0;$('mitte').ontouchstart=ev=>tx=ev.touches[0].clientX;$('mitte').ontouchend=ev=>{const d=ev.changedTouches[0].clientX-tx;if(Math.abs(d)>40)geh(d<0?1:-1)};
+$('suche').oninput=$('filter').onchange=filt;filt();
+$('feld').onclick=ev=>{const n=ev.target.dataset.n;if(!n)return;$('suche').value='';$('filter').value='';filt();const d=$('app-'+n);d.open=true;d.scrollIntoView({block:'start'})};
+$('zahlen').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;$('suche').value='';$('filter').value=b.dataset.s;filt();$('apps').scrollIntoView()};
+$('vor').innerHTML=Object.entries(ART).map(([k,v])=>{const L=R.filter(r=>r.k==='task'&&r.a===k);return`<details><summary><b>${v}</b> (${L.length})</summary><ul class="pl">${L.map(t=>`<li><b>${e(t.p)}:</b> ${e(t.t)}</li>`).join('')}</ul></details>`}).join('');
+$('hu').innerHTML=Object.keys(H).sort((a,b)=>a.localeCompare(b,'de')).map(p=>`<details><summary><b>${e(p)}</b> (${H[p].length})</summary><ul class="pl">${H[p].map(h=>`<li>${e(h.h)}<br><span class="klein">Weg: ${e(h.t)}${h.w?` · Zuständig: ${e(h.w)}`:''}</span></li>`).join('')}</ul></details>`).join('');
+if(location.hash)document.querySelector(location.hash)?.scrollIntoView();
+})()}</script></body></html>
