@@ -26,7 +26,9 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Eigene Allergieprüfung (`Allergenpruefung`, `Allergenwoerter`, seit 28.12.2026): Wortliste in acht Sprachen über Name, gedruckten Namen, Beschreibung und
   „oft drin“, dazu Kürzel, aber nur über die Legende auf dem Foto. Sie ergänzt den KI-Dienst und hebt seine Warnung nie auf. Treffer: raus aus den
   Vorschlägen, in „Alle Gerichte“ unter „Passt nicht zu deinen Angaben“. Kein Treffer heißt nie „ohne“; die Nachfrage beim Personal bleibt überall.
-- Andere Allergie als freier Text (Kiwi, Mais, Knoblauch): steht immer auf der Bestellkarte, unübersetzt. Vegetarisch und vegan: Hinweis und Nachfrage zu Brühe, Gelatine, Schmalz.
+- Andere Allergie als freier Text (Kiwi, Mais, Knoblauch): steht immer auf der Bestellkarte, unübersetzt. Vegetarisch, vegan und kein Schwein: Hinweis und Nachfrage zu Brühe, Speck, Gelatine, Schmalz.
+- Eine Regel für jede Einschränkung (`DinerProfile.mustAsk`, 28.12.2026): Allergie, Ernährung, kein Schwein, selbst Getipptes, Schwangerschaft. Findet die Prüfung etwas, fliegt das Gericht heraus; sonst heißt es „erst fragen“, „Passt“ steht nie allein.
+- Notiz an der Kamera (`Notiz`, 28.12.2026): Allergie, Unverträglichkeit, Ernährung oder Schwangerschaft darin zählt für diesen Besuch wie das Profil, auch für andere am Tisch. Gerät und KI-Dienst (`note_check`) lesen sie getrennt und ergänzen sich nur. Nicht sicher verstanden: vorsichtige Fassung, die Notiz steht im Wortlaut auf der Bestellkarte. Ins Profil kommt sie nur per Knopf.
 - Sprache in der App wählbar (Ich → Sprache): wie das iPhone oder eine von acht.
 - Bestellkarte zum Hinlegen: oben, zur Bedienung gedreht, der Satz in der Sprache der Karte mit der Allergie-Nachfrage, unten die
   Übersetzung. Vorlesen läuft auf dem iPhone. Ergebnis und Verlauf bauen sie auf demselben Weg (`OrderCard`); Allergien, die der
@@ -72,7 +74,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | Je Auswertung | Ziel (`goal`), Einschränkungen (`restrictions`), davon Allergien (`allergies`), auch selbst eingetippte | Proxy → KI-Dienst | Vorschläge sortieren, Allergie-Nachfrage formulieren |
 | Je Auswertung, wenn eingetragen | „Mag ich nicht“ (`dislikes`, freier Text, höchstens 10 Einträge) | Proxy → KI-Dienst | Gerichte mit dieser Hauptzutat nicht vorschlagen |
 | Je Auswertung, wenn nicht „normal“ | Hunger (`hunger`) | Proxy → KI-Dienst | Portionsgröße |
-| Je Auswertung, wenn eingetragen | Notiz vor dem Foto (`description`) | Proxy → KI-Dienst | Wunsch oder Unverträglichkeit beachten |
+| Je Auswertung, wenn eingetragen | Notiz vor dem Foto (`description`) | Proxy → KI-Dienst | Wunsch, Allergie, Unverträglichkeit oder Schwangerschaft beachten; kommt unverändert zurück und bleibt mit dem Besuch auf dem iPhone |
 | Je Auswertung, wenn bewertet | Namen der zuletzt gewählten Gerichte, die geschmeckt oder nicht geschmeckt haben (`liked_before`, `not_liked_before`, je höchstens 6) | Proxy → KI-Dienst | Ähnliches vorschlagen oder meiden |
 | Immer (Kern) | App-Kennung, Sprache der App, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |

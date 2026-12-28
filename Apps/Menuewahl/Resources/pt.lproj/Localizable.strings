@@ -338,3 +338,19 @@
 "visit.other" = "Comi outra coisa";
 "visit.other.placeholder" = "Nome do prato";
 "visit.undo" = "Anular escolha";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "pergunta antes";
+"ask.pregnancy" = "gravidez";
+"ask.note" = "indicações da tua nota";
+"ask.allergies" = "alergias";
+"result.pork.hint" = "O toucinho, a banha e a gelatina muitas vezes não estão na ementa. Pergunta, por favor.";
+"result.pregnancy.hint" = "O peixe cru, a carne crua, o leite cru, os ovos crus e o álcool muitas vezes não estão na ementa. Pergunta, por favor.";
+"result.note.hint" = "A tua nota não foi entendida com certeza. Aparece palavra por palavra no cartão de pedido.";
+"avoid.pregnancy" = "Muitas vezes cru ou com álcool; na gravidez, pergunta antes";
+"waiter.diet.pork" = "Não como porco. Este prato tem porco, toucinho, banha ou gelatina?";
+"waiter.pregnancy" = "Na nossa mesa há uma pessoa grávida. Este prato tem peixe cru, carne crua, leite cru, ovos crus ou álcool?";
+"waiter.note" = "Por favor, tenha em conta: «%@». Este prato é adequado?";
+"note.only" = "Da tua nota, só para esta visita: %@";
+"note.adopt" = "Adicionar ao perfil";
+"note.adopted" = "Já está no teu perfil";

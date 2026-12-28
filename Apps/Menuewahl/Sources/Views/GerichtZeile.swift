@@ -8,6 +8,8 @@ struct GerichtZeile: View {
     let selected: Bool
     /// Widerspruch zu den heutigen Angaben (Allergie nach dem Besuch eingestellt); `nil` = nichts gefunden.
     var einwand: String?
+    /// Etwas ist zu fragen: Dann steht „Passt“ nie allein.
+    let fragen: Bool
     let onSelect: () -> Void
 
     @State private var showsMore = false
@@ -41,7 +43,7 @@ struct GerichtZeile: View {
     private var short: some View {
         VStack(alignment: .leading, spacing: 1) {
             if dish.showsOriginal { Text(dish.originalName) }
-            Text(dish.shortReason)
+            Text(dish.shortReason(asking: fragen))
         }
         .font(.subheadline)
         .foregroundStyle(Farbe.neben)
@@ -49,8 +51,8 @@ struct GerichtZeile: View {
     }
 
     private var firstLine: String {
-        guard let tip = dish.orderTips.first else { return dish.summary }
-        return dish.summary + " " + T("dish.tip", tip.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))
+        guard let tip = dish.orderTips.first else { return dish.summary(asking: fragen) }
+        return dish.summary(asking: fragen) + " " + T("dish.tip", tip.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))
     }
 
     private var details: some View {
@@ -113,7 +115,7 @@ struct GerichtDetails: View {
     }
 }
 
-/// Was außer den Allergien noch offen ist: Kürzel ohne Legende und tierische Zutaten, die selten auf der Karte stehen.
+/// Was außerdem offen ist: Kürzel ohne Legende, Zutaten, die selten auf der Karte stehen, und eine Notiz, die die App nicht ganz versteht.
 struct Nachfragehinweise: View {
     let analysis: MenuAnalysis
     /// `nil` = Hinweis zur ganzen Karte.
@@ -129,7 +131,9 @@ struct Nachfragehinweise: View {
 
     var body: some View {
         if let kuerzel { Warnzeile(text: kuerzel) }
-        if profile.diet != nil { Warnzeile(text: T("result.diet.hint")) }
+        if let diet = profile.diet { Warnzeile(text: T(diet == .pork ? "result.pork.hint" : "result.diet.hint")) }
+        if profile.schwanger { Warnzeile(text: T("result.pregnancy.hint")) }
+        if !profile.notiz.isEmpty { Warnzeile(text: T("result.note.hint")) }
     }
 }
 
@@ -147,7 +151,7 @@ struct GerichteListe: View {
             Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
             ForEach(analysis.top) { dish in
                 GerichtZeile(dish: dish, currency: analysis.currency, selected: dish.rank == selectedRank,
-                             einwand: analysis.objection(to: dish, profile: profile)) {
+                             einwand: analysis.objection(to: dish, profile: profile), fragen: profile.mustAsk) {
                     guard dish.rank != selectedRank else { return }
                     Haptics.tick()
                     withAnimation(.easeInOut(duration: 0.25)) { selectedRank = dish.rank }
@@ -211,9 +215,9 @@ struct AllDishesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // Dieselbe Warnung wie im Ergebnis, über allen Gerichten.
-                if profile.mustAsk || profile.diet != nil {
+                if profile.mustAsk {
                     VStack(alignment: .leading, spacing: 8) {
-                        if profile.mustAsk { Warnzeile(text: T("result.unclear", profile.allergyText)) }
+                        Warnzeile(text: T("result.unclear", profile.allergyText))
                         Nachfragehinweise(analysis: analysis, dish: nil, profile: profile)
                     }
                 }
@@ -243,7 +247,7 @@ struct AllDishesView: View {
                 } else {
                     ForEach(groups) { entry in
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(entry.group.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                            Text(entry.group.title(asking: profile.mustAsk)).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                             lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
                         }
                     }

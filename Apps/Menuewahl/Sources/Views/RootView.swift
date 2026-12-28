@@ -71,7 +71,7 @@ struct RootView: View {
         ) { scan in
             MenuResultView(
                 images: ScreenshotSupport.sampleMenu.map { [$0] } ?? scan.images,
-                analysis: scan.output.cleaned.respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo, replaces: ersetzt,
+                analysis: ScreenshotSupport.mitNotiz(scan.output.cleaned).respecting(DinerProfile(answers: OnboardingStore.load())), isDemo: scan.isDemo, replaces: ersetzt,
                 onRetake: { visit in
                     zaehler.neuesFoto(gezaehlt: visit != nil)
                     if let visit { ersetzt = visit }
@@ -131,7 +131,24 @@ enum ScreenshotSupport {
     }
 
     /// Profil der Beispielperson (nur Bildschirmfotos).
-    static var person: DinerProfile { DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")]) }
+    /// `-shotProfile none` ohne Einschränkung, `-shotProfile pork` kein Schwein.
+    static var person: DinerProfile {
+        switch UserDefaults.standard.string(forKey: "shotProfile") {
+        case "none": return DinerProfile(goal: .lighter, restrictions: [])
+        case "pork": return DinerProfile(goal: .lighter, restrictions: [.pork])
+        default: return DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")])
+        }
+    }
+
+    /// `-shotNote Nussallergie`: das Beispiel so, als stünde das in der Notiz. Die Beispielfrage nach Nüssen bleibt nur, wenn sie dazu passt.
+    static func mitNotiz(_ analysis: MenuAnalysis) -> MenuAnalysis {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "shotScan"), let profil = defaults.string(forKey: "shotProfile") else { return analysis }
+        var copy = analysis
+        copy.userNote = defaults.string(forKey: "shotNote")
+        if profil == "pork" || copy.userNote != "Nussallergie" { copy.allergyQuestion = "" } else { copy.allergyQuestionNames = ["tree_nuts"] }
+        return copy
+    }
 
     /// Vor der ersten Ansicht: Das Profil der Beispielperson ersetzt das eigene (`-seedDemo YES`).
     static func seedProfileIfRequested() {

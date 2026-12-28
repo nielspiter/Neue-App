@@ -338,3 +338,19 @@
 "visit.other" = "Ho mangiato altro";
 "visit.other.placeholder" = "Nome del piatto";
 "visit.undo" = "Annulla la scelta";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "prima chiedi";
+"ask.pregnancy" = "gravidanza";
+"ask.note" = "indicazioni della tua nota";
+"ask.allergies" = "allergie";
+"result.pork.hint" = "Pancetta, strutto e gelatina spesso non sono scritti nel menù. Chiedi, per favore.";
+"result.pregnancy.hint" = "Pesce crudo, carne cruda, latte crudo, uova crude e alcol spesso non sono scritti nel menù. Chiedi, per favore.";
+"result.note.hint" = "La tua nota non è stata capita con certezza. È riportata parola per parola sulla scheda per ordinare.";
+"avoid.pregnancy" = "Spesso crudo o con alcol: in gravidanza chiedi prima";
+"waiter.diet.pork" = "Non mangio maiale. Questo piatto contiene maiale, pancetta, strutto o gelatina?";
+"waiter.pregnancy" = "Al nostro tavolo c’è una persona incinta. Questo piatto contiene pesce crudo, carne cruda, latte crudo, uova crude o alcol?";
+"waiter.note" = "Attenzione: «%@». Questo piatto va bene?";
+"note.only" = "Dalla tua nota, solo per questa visita: %@";
+"note.adopt" = "Aggiungi al profilo";
+"note.adopted" = "Ora è nel tuo profilo";

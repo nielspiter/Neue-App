@@ -210,4 +210,52 @@ final class AllergenTests: XCTestCase {
             XCTAssertEqual(Dislikes.found([entry], in: [name]), [], name)
         }
     }
+
+    // MARK: Kleine Funde vom 28.12.2026
+
+    private func bleibt(_ gericht: String, _ restriction: Restriction) -> Bool { !menu([dish(gericht)]).respecting(profile(restriction)).top.isEmpty }
+
+    /// „Free range“ heißt Freiland und nimmt kein Wort davor heraus; „nut free“ schon.
+    func testFreeRangeIsNoNegation() {
+        XCTAssertFalse(bleibt("Walnuts & free-range chicken salad", .nuts))
+        XCTAssertFalse(bleibt("Smoked salmon, free range scrambled eggs", .seafood))
+        XCTAssertFalse(bleibt("Smoked salmon, free range scrambled eggs", .egg))
+        XCTAssertTrue(bleibt("Nut free cookie", .nuts))
+    }
+
+    /// Jedes Allergiewort der App trifft in jeder Sprache die Wortliste, auch als Bedeutung in der Legende.
+    func testEveryAllergyWordOfTheAppIsKnown() {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            for restriction in Restriction.allCases where restriction.isAllergy || restriction == .pork {
+                let wort = AppLanguageChoice.text("restriction.short." + restriction.rawValue, language: language)
+                let codes = Allergenpruefung.kennungen(["X"], legende: [Kuerzel(code: "X", meaning: wort)])
+                XCTAssertFalse(codes.isDisjoint(with: restriction.forbiddenContents), language + " " + wort)
+                XCTAssertFalse(bleibt("Teller mit " + wort, restriction), language + " " + wort)
+            }
+        }
+        for (wort, code) in [("Amendoins", "peanuts"), ("Moluscos", "seafood"), ("Lácteos", "dairy"), ("Dairy", "dairy"), ("Hühnerei", "egg"), ("Produits laitiers", "dairy"), ("Zuivel", "dairy")] {
+            XCTAssertTrue(Allergenpruefung.kennungen(["X"], legende: [Kuerzel(code: "X", meaning: wort)]).contains(code), wort)
+        }
+    }
+
+    /// „Veggie“ und „vegan“ im Namen beruhigen bei der Ernährung, nie bei einer Allergie.
+    func testVeggieInTheNameNeverSwitchesOffAnAllergy() {
+        XCTAssertFalse(bleibt("Veggie Pad Thai", .seafood))
+        XCTAssertFalse(bleibt("Vegane Käseplatte", .lactose))
+        XCTAssertFalse(bleibt("Veganes Omelett", .egg))
+        XCTAssertTrue(bleibt("Veggie Pad Thai", .vegetarian))
+        XCTAssertTrue(bleibt("Vegane Käseplatte", .vegan))
+        XCTAssertTrue(bleibt("Veggie Schnitzel mit Speck-Ersatz", .pork))
+    }
+
+    func testFalseAlarmsAndMissedDishes() {
+        for (gericht, restriction) in [("Pommes noisette", Restriction.nuts), ("Nussbraten vom Kalb", .nuts), ("Maisbrot", .gluten), ("Buttersalat", .lactose)] {
+            XCTAssertTrue(bleibt(gericht, restriction), gericht)
+        }
+        for (gericht, restriction) in [
+            ("Bún thịt nướng", Restriction.peanuts), ("Ribollita", .gluten), ("Panzanella", .gluten), ("Zupa rakowa", .seafood), ("Frankfurter Grüne Soße", .egg), ("Uitsmijter", .egg),
+            ("Aligot", .lactose), ("Fabada", .vegetarian), ("Stamppot met spek", .vegetarian), ("Pierogi ze skwarkami", .vegetarian), ("Cassoulet", .vegetarian), ("Stegt flæsk", .vegetarian),
+            ("Cochinillo", .vegetarian), ("Eton Mess", .vegan), ("Dom Rodrigo", .nuts), ("Printen-Eis", .nuts)
+        ] { XCTAssertFalse(bleibt(gericht, restriction), gericht) }
+    }
 }

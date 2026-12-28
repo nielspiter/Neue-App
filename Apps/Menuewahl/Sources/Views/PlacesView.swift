@@ -321,7 +321,7 @@ struct VisitDetailView: View {
             KartenfotoView(images: photos)
         }
         .restaurantUmbenennen($renaming, name: $nameDraft) {
-            visit.restaurantName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+            visit.umbenennen(nameDraft)
             save()
         }
         .alert(T("visit.other"), isPresented: $otherShown) {
@@ -341,7 +341,7 @@ struct VisitDetailView: View {
 
     private func choice(_ analysis: MenuAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            GerichteListe(analysis: analysis, profile: profile, selectedRank: $selectedRank)
+            GerichteListe(analysis: analysis, profile: visit.person(profile), selectedRank: $selectedRank)
             if let dish = analysis.top.first(where: { $0.rank == selectedRank }) {
                 if visit.chosenRank == dish.rank {
                     Label(T("dish.chosen"), systemImage: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
@@ -368,7 +368,7 @@ struct VisitDetailView: View {
             }
             .buttonStyle(.plain)
             if !analysis.dishesRead.isEmpty {
-                NavigationLink { AllDishesView(analysis: analysis, profile: profile, photos: [], onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
+                NavigationLink { AllDishesView(analysis: analysis, profile: visit.person(profile), photos: [], onRetake: nil) } label: { Zeile(titel: T("result.all", analysis.dishesRead.count)) }
                     .buttonStyle(.plain)
             }
         }
@@ -417,7 +417,7 @@ struct VisitDetailView: View {
         visit.usedWaiterCard = true
         if visit.chosenRank == nil { visit.choose(dish) }
         save()
-        orderCard = visit.orderCard(for: dish, allergies: profile.allergies, otherAllergies: profile.otherAllergies, diet: profile.diet)
+        orderCard = visit.orderCard(for: dish, profile: profile)
     }
 
     private func save() {

@@ -338,3 +338,19 @@
 "visit.other" = "Etwas anderes gegessen";
 "visit.other.placeholder" = "Name des Gerichts";
 "visit.undo" = "Wahl zurücknehmen";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "erst fragen";
+"ask.pregnancy" = "Schwangerschaft";
+"ask.note" = "Angaben aus deiner Notiz";
+"ask.allergies" = "Allergien";
+"result.pork.hint" = "Speck, Schmalz und Gelatine stehen oft nicht auf der Karte. Bitte fragen.";
+"result.pregnancy.hint" = "Roher Fisch, rohes Fleisch, Rohmilch, rohe Eier und Alkohol stehen oft nicht auf der Karte. Bitte fragen.";
+"result.note.hint" = "Deine Notiz ist nicht sicher verstanden. Sie steht im Wortlaut auf der Bestellkarte.";
+"avoid.pregnancy" = "Oft roh oder mit Alkohol, bei Schwangerschaft bitte erst fragen";
+"waiter.diet.pork" = "Ich esse kein Schweinefleisch. Enthält dieses Gericht Schwein, Speck, Schmalz oder Gelatine?";
+"waiter.pregnancy" = "An unserem Tisch ist jemand schwanger. Enthält dieses Gericht rohen Fisch, rohes Fleisch, Rohmilch, rohe Eier oder Alkohol?";
+"waiter.note" = "Bitte beachten: „%@“. Passt dieses Gericht dazu?";
+"note.only" = "Aus deiner Notiz, gilt nur für diesen Besuch: %@";
+"note.adopt" = "Ins Profil übernehmen";
+"note.adopted" = "Steht jetzt in deinem Profil";

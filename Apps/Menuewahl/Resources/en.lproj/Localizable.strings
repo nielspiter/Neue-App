@@ -338,3 +338,19 @@
 "visit.other" = "Had something else";
 "visit.other.placeholder" = "Name of the dish";
 "visit.undo" = "Undo choice";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "ask first";
+"ask.pregnancy" = "pregnancy";
+"ask.note" = "details from your note";
+"ask.allergies" = "allergies";
+"result.pork.hint" = "Bacon, lard and gelatine are often not on the menu. Please ask.";
+"result.pregnancy.hint" = "Raw fish, raw meat, raw milk, raw eggs and alcohol are often not on the menu. Please ask.";
+"result.note.hint" = "Your note was not clearly understood. It appears word for word on the order card.";
+"avoid.pregnancy" = "Often raw or with alcohol, please ask first during pregnancy";
+"waiter.diet.pork" = "I do not eat pork. Does this dish contain pork, bacon, lard or gelatine?";
+"waiter.pregnancy" = "Someone at our table is pregnant. Does this dish contain raw fish, raw meat, raw milk, raw eggs or alcohol?";
+"waiter.note" = "Please note: “%@”. Does this dish fit?";
+"note.only" = "From your note, for this visit only: %@";
+"note.adopt" = "Add to profile";
+"note.adopted" = "Now in your profile";

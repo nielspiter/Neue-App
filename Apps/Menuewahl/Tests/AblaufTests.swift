@@ -131,6 +131,68 @@ final class AblaufTests: XCTestCase {
         XCTAssertTrue(zaehler.zaehlt(try demo(), profile: DinerProfile(goal: .balanced, restrictions: [])))
     }
 
+    /// Dieselbe Karte neu fotografiert, nachdem man den Namen geändert oder schon gewählt hat: ein Besuch, Name und Wahl bleiben.
+    @MainActor
+    func testNewPhotoReplacesTheVisit() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try pruefeErsatz { container.mainContext.insert($0) }
+    }
+
+    private func pruefeErsatz(_ insert: (Visit) -> Void) throws {
+        func besuch(_ name: String, _ gerichte: Int = 3) throws -> Visit {
+            var analysis = try demo()
+            analysis.restaurant.name = name
+            analysis.top = Array(analysis.top.prefix(gerichte))
+            let visit = Visit(analysis: analysis, goal: .balanced, photo: nil)
+            insert(visit)
+            return visit
+        }
+        // Umbenannt: Der eigene Name bleibt, auch wenn die KI einen liest. Nicht umbenannt: Der neu gelesene gilt, ein leerer nie.
+        let erster = try besuch("Trattoria"), zweiter = try besuch("Trattorla")
+        erster.umbenennen("  Bei Lucia ")
+        zweiter.ersetzt(erster)
+        XCTAssertEqual(zweiter.restaurantName, "Bei Lucia")
+        XCTAssertEqual(zweiter.date, erster.date)
+        XCTAssertNil(zweiter.chosenRank)
+        // Zweimal neu: Der eigene Name hält auch beim nächsten Foto.
+        let dritter = try besuch("Trattoria X")
+        dritter.ersetzt(zweiter)
+        XCTAssertEqual(dritter.restaurantName, "Bei Lucia")
+        let gelesen = try besuch("Osteria"), ohneName = try besuch("")
+        gelesen.ersetzt(try besuch("Ostria"))
+        XCTAssertEqual(gelesen.restaurantName, "Osteria")
+        ohneName.ersetzt(gelesen)
+        XCTAssertEqual(ohneName.restaurantName, "Osteria")
+        // Schon gewählt: Die Wahl kommt mit, am neuen Platz; steht das Gericht nicht mehr da, als eigenes.
+        let gewaehlt = try besuch("A")
+        let gericht = try XCTUnwrap(gewaehlt.analysis?.top.last)
+        gewaehlt.choose(gericht)
+        gewaehlt.tasteRaw = "liked"
+        let neu = try besuch("A"), kurz = try besuch("A", 1)
+        neu.ersetzt(gewaehlt)
+        XCTAssertEqual(neu.chosenDish, gericht.dish)
+        XCTAssertEqual(neu.chosenRank, gericht.rank)
+        XCTAssertEqual(neu.tasteRaw, "liked")
+        kurz.ersetzt(gewaehlt)
+        XCTAssertEqual(kurz.chosenDish, gericht.dish)
+        XCTAssertEqual(kurz.chosenRank, 0)
+        XCTAssertEqual(kurz.tasteRaw, "liked")
+    }
+
+    /// Unbrauchbares neues Foto: Es wird nichts gespeichert, der alte Besuch bleibt der, den das nächste Foto ersetzt.
+    func testUnusablePhotoReplacesNothing() throws {
+        var leer = try demo()
+        leer.top = []
+        XCTAssertFalse(leer.isUsable)
+        var zaehler = Zaehler()
+        let person = DinerProfile(goal: .balanced, restrictions: [])
+        XCTAssertTrue(zaehler.zaehlt(try demo(), profile: person))
+        zaehler.neuesFoto(gezaehlt: true)
+        XCTAssertFalse(zaehler.zaehlt(leer, profile: person))
+        zaehler.neuesFoto(gezaehlt: false)
+        XCTAssertFalse(zaehler.zaehlt(try demo(), profile: person), "die freie Wiederholung ist noch da")
+    }
+
     // MARK: K3, K4, K6
 
     @MainActor

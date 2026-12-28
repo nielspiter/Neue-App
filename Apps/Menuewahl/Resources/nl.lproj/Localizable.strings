@@ -338,3 +338,19 @@
 "visit.other" = "Iets anders gegeten";
 "visit.other.placeholder" = "Naam van het gerecht";
 "visit.undo" = "Keuze ongedaan maken";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "vraag eerst";
+"ask.pregnancy" = "zwangerschap";
+"ask.note" = "gegevens uit je notitie";
+"ask.allergies" = "allergieën";
+"result.pork.hint" = "Spek, reuzel en gelatine staan vaak niet op de kaart. Vraag het even na.";
+"result.pregnancy.hint" = "Rauwe vis, rauw vlees, rauwe melk, rauwe eieren en alcohol staan vaak niet op de kaart. Vraag het even na.";
+"result.note.hint" = "Je notitie is niet met zekerheid begrepen. Ze staat woord voor woord op de bestelkaart.";
+"avoid.pregnancy" = "Vaak rauw of met alcohol, vraag het bij zwangerschap eerst";
+"waiter.diet.pork" = "Ik eet geen varkensvlees. Zit er varkensvlees, spek, reuzel of gelatine in dit gerecht?";
+"waiter.pregnancy" = "Aan onze tafel is iemand zwanger. Zit er rauwe vis, rauw vlees, rauwe melk, rauw ei of alcohol in dit gerecht?";
+"waiter.note" = "Let op: “%@”. Past dit gerecht daarbij?";
+"note.only" = "Uit je notitie, alleen voor dit bezoek: %@";
+"note.adopt" = "Aan profiel toevoegen";
+"note.adopted" = "Staat nu in je profiel";

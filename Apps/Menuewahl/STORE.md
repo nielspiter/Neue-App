@@ -332,7 +332,7 @@ Grundlage: Datenblatt in `APP.md` und `Resources/PrivacyInfo.xcprivacy`; ein Tes
 | Datenart | Was | Zweck | Mit Person verknüpft | Tracking |
 | --- | --- | --- | --- | --- |
 | Fotos oder Videos | Fotos der Speisekarte | App-Funktion | nein | nein |
-| Gesundheit | Allergien, auch selbst eingetippte | App-Funktion | nein | nein |
+| Gesundheit | Allergien, auch selbst eingetippte; Allergie oder Schwangerschaft in der Notiz | App-Funktion | nein | nein |
 | Andere Nutzerinhalte | Ernährungsweise, Ziel, „Mag ich nicht“, Hunger, Notiz, Namen bewerteter Gerichte | App-Funktion | nein | nein |
 | Geräte-ID | zufällige Kennung, nur beim Vermittler, begrenzt die Zahl der Anfragen | App-Funktion | nein | nein |
 

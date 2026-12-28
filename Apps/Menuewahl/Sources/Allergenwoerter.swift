@@ -23,22 +23,23 @@ struct Allergenwoerter {
             baklava, baklawa, bakława, muhammara, korma, nutella, giandui, praline, pralin, krokant, croccante, crocant, frangipan, mozartkugel, vanillekipferl,
             =financier, =financiers, paris brest, baci di dama, cassata, toucinho do ceu, makowiec, torta caprese, caprese al cioccolato, caprese al limone,
             florentiner, dukka, bakewell, esterhazy, panforte, panellets, trapanese, stollen, engadiner, granola, muesli, musli, malakoff, amandine,
-            ricciarelli, galette des rois, bolo rei, banketstaaf, gevulde koek, gevulde spec, gevuld spec, mazurek, romescu, ferrero, rocher, amandel, ravani, maamoul, picada
+            ricciarelli, galette des rois, bolo rei, banketstaaf, gevulde koek, gevulde spec, gevuld spec, mazurek, romescu, ferrero, rocher, amandel, ravani, maamoul, picada, dom rodrigo, printen
             """,
             nicht: """
             muskatnuss, kokosnuss, erdnuss, genuss, butternuss, macaroni, beurre noisette, noisette d agneau, noisettes d agneau, noisettes de chevreuil, noisettes de porc, noisettes de veau,
             noix de coco, noix de muscade, noix muscade, noix de saint jacques, noix de st jacques, noix de veau, noix de porc, noix de boeuf, nuez moscada, nueces moscada,
             noce moscata, noce di cocco, noci di cocco, noce di vitello, noce di manzo, noce di maiale, noz moscada, orzechy ziemn, orzechami ziemn,
-            orzechow ziemn, orzechem kokos, orzech kokos, orzechy kokos, butternut, tiger nut
+            orzechow ziemn, orzechem kokos, orzech kokos, orzechy kokos, butternut, tiger nut, pommes noisette, pomme noisette,
+            nussbraten vom, nussstuck, kalbsnuss, schweinsnuss, rindsnuss, noci di vitello
             """),
         "peanuts": Allergenwoerter(
             offen: """
-            erdnuss, peanut, groundnut, cacahuet, cacahuat, arachid, amendoim, ^pinda, orzeszki ziemn, orzeszkami ziemn, orzeszk, orzechy ziemn, orzechami ziemn, orzechow ziemn,
+            erdnuss, peanut, groundnut, cacahuet, cacahuat, arachid, amendoi, ^pinda, orzeszki ziemn, orzeszkami ziemn, orzeszk, orzechy ziemn, orzechami ziemn, orzechow ziemn,
             =mani, =kacang
             """,
             gerichte: """
             satay, ^sate, kipsate, ajamsate, varkenssate, gado gado, gadogado, pad thai, phad thai, padthai, massaman, kung pao, kungpao, gong bao, maafe, =mafe, reese,
-            snickers, dan dan, mole poblano, mole negro, =mole, vatapa, xinxim, som tam, som tum, papaya salad, rojak, aji de gallina, ocopa
+            snickers, dan dan, mole poblano, mole negro, =mole, vatapa, xinxim, som tam, som tum, papaya salad, bun thit nuong, bun bo nam bo, rojak, aji de gallina, ocopa
             """),
         "gluten": Allergenwoerter(
             offen: """
@@ -63,12 +64,12 @@ struct Allergenwoerter {
             sos sojowy, francesinha, acorda, =migas, gazpacho, salmorejo, zurek, frittaten, fladle, speculaas, spekulatius, kaiserschmarr, buchtel, brezel, bretzel, pretzel, laugen, semmel,
             alfajor, spring roll, fruhlingsrolle, loempia, rouleau de printemps, rouleaux de printemps, involtini primavera, samosa, meuniere, mugnaia, mullerin, panetton, pandoro, baba au rhum,
             savarin, clafouti, kipferl, stollen, stout, guinness, stroganoff, clam chowder, pigs in blanket, makowiec, pissaladiere, wellington, gulasz, pastel de nata, pasteis de nata,
-            custard tart, toffee pudding, christmas pudding, butter pudding, a la romana, leche frita, suppli, rissoi, rissol, =tosti, kremowk, kibbeh, kibe, financier, saltimbocca
+            custard tart, toffee pudding, christmas pudding, butter pudding, a la romana, leche frita, suppli, rissoi, rissol, =tosti, kremowk, kibbeh, kibe, financier, saltimbocca, ribollita, panzanella
             """,
             nicht: """
             buchweizen, buckwheat, ble noir, grano saraceno, trigo sarraceno, maisgriess, reisnudel, glasnudel, rice noodle, glass noodle, tortilla espanol, tortilla de pata, tortilla francesa,
             tortilla de maiz, tortillas de maiz, corn tortilla, maistortilla, risotto alla milanes, risotto milanes, naturschnitzel, flourless, breadfruit, rice cake,
-            pasta di mandorle, crepinette
+            pasta di mandorle, crepinette, maisbrot
             """),
         "soy": Allergenwoerter(
             offen: "soja, sojow, ^soy, =soia, tofu, edamame, tempeh",
@@ -92,7 +93,7 @@ struct Allergenwoerter {
             nicht: "rape rosse, cime di rape"),
         "seafood": Allergenwoerter(
             offen: """
-            meeresfr, seafood, fruits de mer, frutti di mare, =mare, marisc, zeevrucht, owoce morza, owocami morza, owocow morza, schalentier, krustentier, krebs, weichtier, crustac, crostace, mollus,
+            meeresfr, seafood, fruits de mer, frutti di mare, =mare, marisc, zeevrucht, owoce morza, owocami morza, owocow morza, schalentier, krustentier, krebs, weichtier, crustac, crostace, mollus, molusc,
             skorupiak, mieczak, schaaldier, weekdier, shellfish, garnel, gamba, shrimp, prawn, crevett, gamber, camarao, camaroes, camaron, garnal, krewet, langostin, langoust, lagost, scampi,
             lobster, =hummer, hummerb, hummers, homard, astice, aragost, bogavant, kreeft, =homar, homara, =crab, =crabs, crabe, crabcake, crabmeat, krabbe, =krab, =kraba, granchi, cangrejo, caranguejo,
             muschel, mussel, =moules, =moule, =cozze, mejillon, mexilh, mossel, =malze, =malzami, vongole, =clam, =clams, palourde, almeja, ameijoa, scallop, saint jacques, st jacques, capesant,
@@ -100,7 +101,7 @@ struct Allergenwoerter {
             octopus, oktopus, =pulpo, =polpo, poulpe, =polvo, =polipo, osmiornic, =krake, schneck, escargot, =snails, lumache, caracol, slakken
             """,
             gerichte: """
-            fritto misto, bisque, cioppino, zarzuela, cataplana, paella, paelha, laksa, tom yum, tom yam, nasi goreng, pad thai, phad thai, padthai, bouillabaiss, jambalaya, gumbo, =ebi, =kani, surimi
+            fritto misto, bisque, cioppino, zarzuela, cataplana, paella, paelha, laksa, tom yum, tom yam, nasi goreng, pad thai, phad thai, padthai, bouillabaiss, jambalaya, gumbo, =ebi, =kani, surimi, ^rakow, =raki, =rakami, =rakow
             """,
             nicht: """
             austernpilz, austernseitling, oyster mushroom, king oyster, oesterzwam, muschelnudel, zimtschneck, nussschneck, schneckennudel, mohnschneck, rosinenschneck, seta ostra, setas ostra
@@ -108,7 +109,7 @@ struct Allergenwoerter {
         "egg": Allergenwoerter(
             offen: """
             =ei, =eier, =eiern, ^eier, =egg, =eggs, ^egg, spiegelei, ruhrei, setzei, fruhstucksei, wachtelei, soleier, =oeuf, =oeufs, =uovo, =uova, =huevo, =huevos, =ovo, =ovos, jajk, jajecz, =jaja, =jaj,
-            eigelb, eidotter, volleiern
+            eigelb, eidotter, volleiern, huhnerei
             """,
             gerichte: """
             omelet, tortilla espanol, tortilla de pata, tortilla francesa, frittata, eggnog, advocaat, ajerkoniak, mayo, maiones, =majo, majonez, aioli, alioli, allioli, hollandais, bearnais,
@@ -120,7 +121,7 @@ struct Allergenwoerter {
             muffin, brownie, gateau, =bolo, biskuit, sachert, =quiche, =quiches, clafouti, profiterol, eclair, paris brest, brioch, panetton, pandoro, cannoli, schnitzel, milanes, kotlet schabow, tempura, cordon bleu,
             arancin, croquet, krokett, kroket, frikadel, bulett, fleischpflanz, faschiert, hackbraten, meatball, polpett, albondiga, almondega, placki ziemniacz, kartoffelpuffer, reibekuchen, latke, pasteis de nata,
             pastel de nata, natillas, leite creme, toucinho, bacalhau a bras, fried rice, gebratener reis, nasi goreng, pad thai, phad thai, padthai, bibimbap, shakshuka, benedict, nicois, cobb salad, tamago, okonomiyaki,
-            yorkshire, sernik, tarta de santiago, bienenstich, linzer, vanillesauc, vanillesoss, churro, donut, doughnut, kedgeree, financier, makowiec, taart, ciasto, a la romana, tonnat, bolinho, kremowk, key lime, suppli
+            yorkshire, sernik, tarta de santiago, bienenstich, linzer, vanillesauc, vanillesoss, churro, donut, doughnut, kedgeree, financier, makowiec, taart, ciasto, a la romana, tonnat, bolinho, kremowk, key lime, suppli, grune soss, grune sauce, grie soss, uitsmijter, eton mess
             """,
             nicht: """
             eggplant, eierschwamm, eierfrucht, flammkuchen, lebkuchen, fischkuchen, naturschnitzel, risotto alla milanes, risotto milanes, rice cake
@@ -147,7 +148,7 @@ struct Allergenwoerter {
         "lupin": Allergenwoerter(offen: "lupin, altramu, tremoco, =lubin, =lubinu, =lubinem", gerichte: ""),
         "sulphites": Allergenwoerter(
             offen: """
-            sulfit, sulphit, solfit, siarczyn, schwefel, sulfureux, solforosa, dwutlenek siarki, dioxido de enxofre, dioxido de azufre, zwaveldioxide, wein, =vin, =vins, =vino, =vinho, =wine, =wines, =wijn, wijns,
+            sulfit, sulfiet, sulphit, solfit, siarczyn, schwefel, sulfureux, solforosa, dwutlenek siarki, dioxido de enxofre, dioxido de azufre, zwaveldioxide, wein, =vin, =vins, =vino, =vinho, =wine, =wines, =wijn, wijns,
             =wino, =winem, =wina, champagner, =champagne, prosecco, =sekt, ^sekts, =cava, marsala, =sherry, madeira, =madere, sangria
             """,
             gerichte: """
@@ -157,7 +158,7 @@ struct Allergenwoerter {
             nicht: "schwein, weintraub, weinblatt, weinblatter, weinbergschneck, raisin frais, raisins frais"),
         "dairy": Allergenwoerter(
             offen: """
-            milch, milk, =lait, =latte, =latticini, =lattosio, =leche, =leite, laktos, lactos, laktoz, melk, mlek, =mleczn, mleczny, sahne, rahm, obers, cream, creme, ^crema, =panna, =nata, =natas, slagroom,
+            milch, milk, dairy, zuivel, nabial, laitier, lactici, lacteo, =lait, =latte, =latticini, =lattosio, =leche, =leite, laktos, lactos, laktoz, melk, mlek, =mleczn, mleczny, sahne, rahm, obers, cream, creme, ^crema, =panna, =nata, =natas, slagroom,
             =room, roomsaus, roomkaas, roomboter, smietan, butter, =beurre, =burro, mantequill, manteiga, boter, =maslo, =maslem, maslan, ghee, kase, cheese, fromage, formagg, queso, queijo, kaas, =ser, =sera, =serem, =serow,
             serow, twarog, oscypek, bryndz, mozzarell, parmesan, parmigian, parmezan, parmesao, grana padano, pecorin, gorgonzol, ricott, mascarpon, =feta, =feto, halloumi, haloumi, hellim, burrata, gruyer, emmental, cheddar,
             =brie, camembert, roquefort, chevre, manchego, gouda, scamorza, provolone, taleggio, fontina, paneer, quark, topfen, skyr, joghurt, jogurt, yogurt, yoghurt, yaourt, iogurt, =yogur, buttermilch
@@ -168,29 +169,30 @@ struct Allergenwoerter {
             bavarois, custard, croissant, brioch, puree, kartoffelbrei, kartoffelstampf, mashed potato, =mash, pure di patate, pure de, =pure, naan, butter chicken, tikka masala, korma, bearnais, hollandais, mousse, pancake,
             pfannkuchen, palatschinke, =crepe, =crepes, kaiserschmarr, waffel, waffle, wafel, gaufre, gofre, pannenkoek, nalesnik, arroz doce, arroz con leche, rice pudding, pudding, pudim, budino, natillas, ranch, banoffee,
             alfajor, cannoli, cassata, profiterol, eclair, paris brest, clafouti, cappuccino, macchiato, kuchen, torte, cake, cookie, brownie, muffin, gateau, =bolo, =tort, ciasto, taart, koek, gnocchi alla romana, pierogi ruskie,
-            ruskie, chowder, kasnock, sernik, kedgeree, francesinha, bienenstich, blanquett, veloute, saltimbocca, nougat, tres leches, panettone, moussaka, musaka, financier, schwarzwald, szeged, key lime, affogat, kremowk
+            ruskie, chowder, kasnock, sernik, kedgeree, francesinha, bienenstich, blanquett, veloute, saltimbocca, nougat, tres leches, panettone, moussaka, musaka, financier, schwarzwald, szeged, key lime, affogat, kremowk, aligot, eton mess
             """,
             nicht: """
             kokosmilch, kokosnussmilch, mandelmilch, sojamilch, hafermilch, reismilch, coconut milk, almond milk, soy milk, oat milk, rice milk, coconut cream, lait de coco, lait d amande, lait de soja, lait de noix de coco, cochon de lait,
             latte di cocco, latte di mandorl, latte di soia, leche de coco, leche de almendra, leche de tigre, leite de coco, kokosmelk, kokosnootmelk, amandelmelk, sojamelk, havermelk, mlekiem kokos, mleko kokos, mleku kokos,
             mleczkiem kokos, butternut, butternuss, butterfly, erdnussbutter, peanut butter, almond butter, kakaobutter, cocoa butter, butterpilz, butterbohn, butter bean, butterhead, butterkopf,
             beurre de cacahuet, beurre d arachid, burro di arachid, burro di cacao, mantequilla de cacahuet, mantequilla de mani, manteiga de amendoim, pindakaas, maslo orzech, maslem orzech, leberkas, fleischkas, lebkuchen, fischkuchen,
-            fish cake, crab cake, rice cake, creme de cassis, crema di balsam, creme de balsam, pizza marinara, cremant, coconut yog, tomatenpuree, tomato puree, puree de tomate, fruchtpuree, beerenpuree, apfelpuree
+            buttersalat, fish cake, crab cake, rice cake, creme de cassis, crema di balsam, creme de balsam, pizza marinara, cremant, coconut yog, tomatenpuree, tomato puree, puree de tomate, fruchtpuree, beerenpuree, apfelpuree
             """),
         "honey": Allergenwoerter(offen: "honig, honey, =miel, =miele, =mel, honing, =miod, miodem, miodow", gerichte: "baklava, baklawa, nougat, turron, torrone"),
         "pork": Allergenwoerter(
             offen: """
             schwein, =pork, =porc, =porco, =cochon, maiale, cerdo, leitao, varken, wieprz, speck, bacon, schinken, =ham, =hams, jambon, prosciutt, =jamon, presunto, fiambre, szynk, bocze, boczk, lardon, guancial,
-            pancett, nduja, kasseler, kassler, eisbein, spanferkel, golonk, tocino, toucinho, schmalz, =lard, smalec, smalc, strutto, =manteca, =banha, reuzel, saindoux
+            pancett, nduja, kasseler, kassler, eisbein, spanferkel, golonk, tocino, toucinho, schmalz, =lard, smalec, smalc, strutto, =manteca, =banha, reuzel, saindoux,
+            =spek, ^spekj, ^spekr, skwark, =flaesk
             """,
             gerichte: """
             salami, salame, salsicc, chorizo, chourico, linguica, morcill, morcela, mortadella, saucisson, saucisse, kielbas, kabanos, wurst, sausage, =worst, rookworst, schabow, spareribs, spare ribs, char siu, tonkatsu,
             carbonara, amatriciana, saltimbocca, cordon bleu, croque, quiche lorraine, leberkas, fleischkas, feijoada, francesinha, porchetta, cotechino, zampone, frikandel, flammkuchen, tarte flambee, cochinita, al pastor, carnitas,
-            rillettes, andouill, boudin, bigos, cobb salad, zurek, migas extrem, chucrut, choucroute
+            rillettes, andouill, boudin, bigos, cobb salad, zurek, migas extrem, chucrut, choucroute, cassoulet, fabada, cochinillo, pepperoni, pinkel, gyoza, stegt flaesk, stamppot met spek
             """,
             nicht: """
             rinderschinken, putenschinken, turkey ham, turkey bacon, beef bacon, putenspeck, jambon de dinde, rindswurst, rinderwurst, kalbswurst, geflugelwurst, putenwurst, lammwurst, beef sausage, chicken sausage, lamb sausage,
-            toucinho do ceu
+            toucinho do ceu, gemuse gyoza, vegetable gyoza, veggie gyoza
             """),
         "poultry": Allergenwoerter(
             offen: """
@@ -214,6 +216,17 @@ struct Allergenwoerter {
             fruchtfleisch, fleischtomat, krebsfleisch, krabbenfleisch, crabmeat, plant based meat, gebraten, anbraten, blumenkohlsteak, cauliflower steak, selleriesteak, selerieschnitzel, sellerieschnitzel, gemuseschnitzel, lupinen schnitzel,
             thunfischsteak, tuna steak, salmon steak, lachssteak, beete carpaccio, bete carpaccio, beetroot carpaccio, zucchini carpaccio, octopus carpaccio, gemusegulasch, kartoffelgulasch, pilzgulasch, seitan gulasch, ragu di verdur, ragu di fungh,
             gemuseburger, bean burger, tofu burger, tofuburger, tofu steak, tofusteak, seitansteak, seitan steak, fischburger, fish burger, halloumi burger, falafel burger, gemuselasagn, vegetable lasagn, lasagne di verdur, spinatlasagn, reis burger, tatar vom lachs, lachstatar, carpaccio di polpo
+            """),
+        // In der Schwangerschaft: oft roh, aus Rohmilch oder mit Alkohol. Keine Kennung des KI-Dienstes, nur für die Notiz.
+        "raw": Allergenwoerter(
+            offen: "",
+            gerichte: """
+            sushi, sashimi, nigiri, tartar, =tatar, =tataki, carpaccio, ceviche, cebiche, =mett, mettbrot, mettbrotch, mettigel, hackepeter, tiramisu, mousse au chocolat, zabaion, zabagl, sabayon, auster, oyster, huitre, ostric, =ostra,
+            =ostras, oester, ostryg, =poke, matjes, maatjes, gravlax, graved, gravad, rohmilch, raw milk, lait cru, latte crudo, leche cruda, leite cru, rauwe melk, surow, =crudo, =cruda, =cru, =raw, =roh, =rohe, =roher, =rohes, rauw,
+            filet americain, eierlikor, =rum, baba au rhum, eggnog, advocaat, ajerkoniak, limoncello, grappa, cocktail, =spritz, amarett
+            """,
+            nicht: """
+            austernpilz, austernseitling, oyster mushroom, king oyster, oesterzwam, seta ostra, setas ostra, sauce tartare, tartar sauce, sos tatarski, salsa tartar, beete carpaccio, bete carpaccio, beetroot carpaccio, zucchini carpaccio
             """),
         // Tierische Bestandteile, die auf der Karte selten stehen: Gelatine, Schmalz, Fleischbrühe, Fischsoße, tierisches Lab.
         "animal_derived": Allergenwoerter(

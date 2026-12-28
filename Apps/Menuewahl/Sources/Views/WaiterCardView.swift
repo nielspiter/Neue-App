@@ -140,8 +140,8 @@ struct WaiterCardView: View {
             } else if let own = card.ownQuestion {
                 Text(own).font(.system(size: frage, weight: .medium))
             }
-            if let diet = card.dietQuestion {
-                Text(spokenAttributes(diet.text)).font(.system(size: frage, weight: .medium))
+            ForEach(card.weitereFragen, id: \.self) { weitere in
+                Text(spokenAttributes(weitere.text)).font(.system(size: frage, weight: .medium))
             }
         }
         .multilineTextAlignment(.leading)
@@ -171,7 +171,7 @@ struct WaiterCardView: View {
             if card.fixedQuestion != nil, let own = card.ownQuestion {
                 Text(own).font(.body)
             }
-            if let own = card.dietQuestion?.own { Text(own).font(.body) }
+            ForEach(card.weitereFragen.compactMap(\.own), id: \.self) { Text($0).font(.body) }
             // Ohne festen Satz in der Sprache der Karte bleibt alles Übrige unübersetzt; eigene Einträge übersetzt die App nie.
             let offen = Restriction.list(card.fixedQuestion == nil ? card.uncovered : [], and: card.otherAllergies)
             if !offen.isEmpty {

@@ -37,7 +37,14 @@ struct MenuResultView: View {
     @State private var restaurantName = ""
     @State private var appeared = false
     @State private var straightPhotos: [UIImage]?
-    @State private var profile = DinerProfile(answers: OnboardingStore.load())
+    /// Das gespeicherte Profil; `profile` ist es zusammen mit der Notiz an der Kamera.
+    @State private var eigenes = DinerProfile(answers: OnboardingStore.load())
+    /// „Ins Profil übernehmen“ wurde getippt.
+    @State private var uebernommen = false
+    /// Einmal gelesen und gemerkt, weil jede Zeile danach fragt.
+    @State private var gemerkt: DinerProfile?
+    private var profile: DinerProfile { gemerkt ?? gelesen }
+    private var gelesen: DinerProfile { eigenes.fuer(analysis, damals: eigenes.allergies) }
 
     private var photos: [UIImage] { straightPhotos ?? images }
     private var isLarge: Bool { schriftgrad.isAccessibilitySize }
@@ -57,6 +64,7 @@ struct MenuResultView: View {
         }
         .tint(Farbe.tinte)
         .onAppear {
+            gemerkt = gelesen
             saveVisit()
             // Bildschirmfoto der Bestellkarte (`-shotOrder YES`): bestellt gleich das erste Gericht.
             if UserDefaults.standard.bool(forKey: "shotOrder"), let selected {
@@ -113,7 +121,7 @@ struct MenuResultView: View {
                     if !profile.mustAsk {
                         praise(selected)
                     } else {
-                        Warnzeile(text: selected.verdict(asking: profile.allergies, and: profile.otherAllergies))
+                        Warnzeile(text: selected.verdict(asking: profile.zuFragen, and: profile.weiteresZuFragen))
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -186,10 +194,32 @@ struct MenuResultView: View {
                 Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", ")))
             }
             Nachfragehinweise(analysis: analysis, dish: dish, profile: profile)
+            ausDerNotiz
         }
         .padding(.horizontal, rand)
         .padding(.top, 8)
         .padding(.bottom, 12)
+    }
+
+    /// Was die Notiz nennt, gilt nur für diesen Besuch. Ins Profil kommt es auf Knopfdruck, nie von selbst.
+    @ViewBuilder private var ausDerNotiz: some View {
+        if let neu = eigenes.neu(aus: profile) {
+            Text(T("note.only", neu.allergyText)).font(.subheadline).foregroundStyle(Farbe.neben)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("note.adopt")) {
+                var antworten = OnboardingStore.load()
+                eigenes = DinerProfile(answers: antworten).uebernommen(neu)
+                eigenes.apply(to: &antworten)
+                OnboardingStore.save(antworten)
+                gemerkt = gelesen
+                uebernommen = true
+                Haptics.success()
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("result.note.adopt")
+        } else if uebernommen {
+            Label(T("note.adopted"), systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(Farbe.tinte)
+        }
     }
 
     /// Nur Alternativen haben ein Bild: Dann steht der Hinweis bei ihnen, sonst trägt ihn der große Teller.
@@ -239,7 +269,7 @@ struct MenuResultView: View {
                     Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
                     Group {
                         if dish.showsOriginal { Text(dish.originalName) }
-                        Text(dish.shortReason)
+                        Text(dish.shortReason(asking: profile.mustAsk))
                     }
                     .font(.subheadline)
                     .foregroundStyle(Farbe.neben)
@@ -343,15 +373,15 @@ struct MenuResultView: View {
     // MARK: Aktionen
 
     /// Der Beispielsatz fragt nur nach Nüssen, ein echter nach den eingestellten Allergien.
-    private var askedAllergies: [Restriction] { isDemo ? DemoMenu.askedAllergies : profile.allergies }
+    private var askedAllergies: [Restriction] { isDemo ? DemoMenu.askedAllergies : eigenes.allergies }
 
     private func saveVisit() {
         guard visit == nil, analysis.isUsable else { return }
         let new = Visit(analysis: analysis, goal: profile.goal, photo: ImagePrep.thumbnailJPEG(images[0]), askedAllergies: askedAllergies,
                         morePhotos: images.dropFirst().compactMap { ImagePrep.thumbnailJPEG($0) })
-        // Dieselbe Karte noch einmal fotografiert: kein doppelter Besuch, der Name bleibt.
-        if let replaces, replaces.chosenRank == nil {
-            if new.restaurantName.isEmpty { new.restaurantName = replaces.restaurantName }
+        // Dieselbe Karte noch einmal fotografiert: kein doppelter Besuch, eigener Name und Wahl bleiben.
+        if let replaces {
+            new.ersetzt(replaces)
             context.delete(replaces)
         }
         context.insert(new)
@@ -369,12 +399,12 @@ struct MenuResultView: View {
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges)
-        orderCard = visit.orderCard(for: dish, allergies: profile.allergies, otherAllergies: profile.otherAllergies, diet: profile.diet)
+        orderCard = visit.orderCard(for: dish, profile: eigenes)
     }
 
     private func rename() {
-        restaurantName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        visit?.restaurantName = restaurantName
+        visit?.umbenennen(nameDraft)
+        restaurantName = visit?.restaurantName ?? ""
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
     }

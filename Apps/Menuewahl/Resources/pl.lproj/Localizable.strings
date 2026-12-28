@@ -338,3 +338,19 @@
 "visit.other" = "Zjedzone coś innego";
 "visit.other.placeholder" = "Nazwa dania";
 "visit.undo" = "Cofnij wybór";
+
+/* Notiz an der Kamera, kein Schwein, Schwangerschaft */
+"result.askfirst" = "najpierw zapytaj";
+"ask.pregnancy" = "ciąża";
+"ask.note" = "informacje z twojej notatki";
+"ask.allergies" = "alergie";
+"result.pork.hint" = "Boczku, smalcu i żelatyny często nie ma w menu. Zapytaj.";
+"result.pregnancy.hint" = "Surowej ryby, surowego mięsa, surowego mleka, surowych jaj i alkoholu często nie ma w menu. Zapytaj.";
+"result.note.hint" = "Notatka nie została na pewno zrozumiana. Jest słowo w słowo na karcie zamówienia.";
+"avoid.pregnancy" = "Często surowe lub z alkoholem, w ciąży najpierw zapytaj";
+"waiter.diet.pork" = "Nie jem wieprzowiny. Czy to danie zawiera wieprzowinę, boczek, smalec albo żelatynę?";
+"waiter.pregnancy" = "Przy naszym stole jest osoba w ciąży. Czy to danie zawiera surową rybę, surowe mięso, surowe mleko, surowe jajka albo alkohol?";
+"waiter.note" = "Proszę uwzględnić: „%@”. Czy to danie jest odpowiednie?";
+"note.only" = "Z twojej notatki, tylko na tę wizytę: %@";
+"note.adopt" = "Dodaj do profilu";
+"note.adopted" = "Jest już w twoim profilu";

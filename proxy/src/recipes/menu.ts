@@ -1,4 +1,4 @@
-import { arr, bool, int, languageName as sharedLanguageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 /** Erkennbare Bestandteile je Gericht; die App sortiert damit selbst noch einmal gegen die Einschränkungen. */
 const CONTENTS = [
@@ -11,17 +11,12 @@ const ASKED = [
   "gluten", "dairy", "tree_nuts", "peanuts", "fish", "seafood", "egg", "soy", "sesame", "celery", "mustard", "lupin", "sulphites",
 ] as const;
 
-/** Die App spricht acht Sprachen; Niederländisch und Polnisch kennt die gemeinsame Liste noch nicht. */
-const languageName = (language: string): string => {
-  const code = language.slice(0, 2).toLowerCase();
-  return code === "nl" ? "Dutch" : code === "pl" ? "Polish" : sharedLanguageName(language);
-};
-
 /** Speisekarten-Coach: Speisekarte fotografieren, die drei besten Gerichte für das eigene Ziel bekommen. */
 export const recipe: AnalysisRecipe = {
   id: "menu",
   // 2: Kürzel, Legende, gedruckte Beschreibung, tierische Bestandteile, eigener Satz (28.12.2026).
-  version: "2",
+  // 3: Notiz an der Kamera zählt wie das Profil: `user_note` im Wortlaut und `note_check` (28.12.2026).
+  version: "3",
   schemaName: "menu_choice",
   // Kürzel und Legenden sind klein gedruckt: Die App schickt 2048 statt 1280 Bildpunkte, und der Anbieter soll sie auch nutzen.
   detail: "high",
@@ -67,6 +62,13 @@ export const recipe: AnalysisRecipe = {
     allergy_question: str,
     allergy_question_translation: str,
     allergy_question_names: arr(oneOf(...ASKED)),
+    note_check: obj({
+      health: oneOf("no", "yes", "unsure"),
+      needs: arr(oneOf(...ASKED, "pork", "vegetarian", "vegan")),
+      other: arr(str),
+      pregnant: bool,
+    }),
+    user_note: str,
     tip: str,
   }),
   system: (language) => `You are the menu coach inside an app that helps people order well in restaurants.
@@ -124,7 +126,16 @@ Rules:
 - dish_fits: for every name in dishes_read, same name and order, how well it fits the user's goal and hunger: "good", "ok" or "poor";
   "clash" if it obviously breaks a restriction or allergy (for example meat for a vegetarian) or its main ingredient is disliked. Drinks: "ok" unless they clash.
   This lets the user check that the menu was read correctly. Do not invent dishes.
-- allergy_question: only if the user has allergies: one short, polite question to the staff in the language of the menu,
+- note_check: what the user's note for this visit says about health and diet. The user may write in any language, with typos.
+  It also counts when it is about someone else at the table ("my daughter has a nut allergy", "meine Frau ist schwanger").
+  needs: every allergy, intolerance, diet or "no pork" it names, as groups from the list (lactose = "dairy", coeliac = "gluten",
+  tree nuts = "tree_nuts", halal or kosher = "pork"). other: allergies or intolerances that are not in the list, as single words in the
+  user's words (e.g. "Kiwi"). pregnant: true if the note says that someone at the table is pregnant.
+  Mind negation: "no allergies", "keine Allergien", "not pregnant" name nothing; "no allergies except nuts" names nuts.
+  health: "yes" if the note names any of this, "no" only if it is clearly just a wish about the meal or there is no note, otherwise "unsure".
+  If someone is pregnant, never put dishes with raw or undercooked fish, meat or egg, raw milk cheese or alcohol into "top".
+- user_note: always an empty string.
+- allergy_question: only if the user has allergies, in the profile or in the note: one short, polite question to the staff in the language of the menu,
   naming each allergy, asking whether the chosen dish contains it and whether it can be prepared without it.
   If the user gives a sentence of their own that names an allergy or intolerance, the question names that one too.
   allergy_question_names: the groups from the list that the question really names (tree nut allergy = "tree_nuts", lactose = "dairy",
@@ -132,6 +143,9 @@ Rules:
   allergy_question_translation: the same in ${languageName(language)}. Without allergies both are empty strings.
 - tip: one short, general ordering tip for this kind of restaurant.
 - Never give medical advice. Write all text except order_phrase, allergy_question, dishes_read, description, codes and legend in ${languageName(language)}.`,
+  // Der Wortlaut kommt aus der Anfrage, nicht vom Modell: Die App liest ihn am Gerät noch einmal selbst.
+  finalize: (result, ctx) =>
+    result && typeof result === "object" ? { ...result, user_note: (ctx.description ?? "").trim() } : result,
   userText: (ctx) => {
     const lines = ["Pick my best dishes from this menu, at most 3."];
     lines.push(`Goal: ${ctx.goal ?? "balanced"}.`);
@@ -145,6 +159,7 @@ Rules:
       lines.push(
         `Note from the user for this visit: "${ctx.description}". Follow it as a wish about the dishes (e.g. starters only, sharing). ` +
           "If it names an allergy or intolerance, treat that exactly like the allergies above: strict, and ask the staff about it. " +
+          "The same goes for a diet or a pregnancy, and when it is about someone else at the table. Report it in note_check. " +
           "It never loosens a restriction or an allergy.",
       );
     }

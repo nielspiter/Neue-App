@@ -57,6 +57,9 @@ enum Allergenpruefung {
         }
     }
 
+    /// Wörter ohne jede Deutung von „ohne“ oder „frei“, für die Notiz an der Kamera.
+    static func roh(_ worte: [String]) -> Suchtext { Suchtext(text: " " + worte.joined(separator: " ") + " ") }
+
     private static func angabe(_ name: String, _ anfaenge: [String]) -> Bool {
         let liste = woerter(name)
         return Set(liste).isDisjoint(with: wahlweise) && liste.contains { wort in anfaenge.contains { wort.hasPrefix($0) } }
@@ -73,6 +76,8 @@ enum Allergenpruefung {
         while index < liste.count {
             let wort = liste[index]
             if ohne.contains(wort) { index += 2; continue }
+            // „Free range“ heißt Freiland und verneint nichts.
+            if wort == "free", index + 1 < liste.count, liste[index + 1].hasPrefix("rang") { index += 2; continue }
             if wort == "free" { if !rest.isEmpty { rest.removeLast() }; index += 1; continue }
             if !istFreiWort(wort) { rest.append(wort) }
             index += 1
@@ -120,13 +125,14 @@ enum Allergenpruefung {
     }
 
     /// Steckt diese Kennung (z. B. „tree_nuts“) in einem der Texte?
+    /// - Parameter ernaehrung: „vegan“ oder „vegetarisch“ im Namen beruhigt nur, wer sich so ernährt oder kein Schwein isst, nie bei einer Allergie.
     /// - Parameter nurOffen: nur die Zutat selbst zählt, nicht Gerichte, in denen sie üblicherweise steckt (Legende, „Mag ich nicht“).
-    static func trifft(_ kennung: String, in texte: [Suchtext], nurOffen: Bool = false) -> Bool {
+    static func trifft(_ kennung: String, in texte: [Suchtext], nurOffen: Bool = false, ernaehrung: Bool = false) -> Bool {
         guard let muster = muster[kennung] else { return false }
         return texte.contains { eintrag in
             if kennung == "gluten", eintrag.glutenfrei { return false }
-            if eintrag.vegan, ["dairy", "egg", "honey"].contains(kennung) { return false }
-            if eintrag.vegetarisch, ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"].contains(kennung) { return false }
+            if ernaehrung, eintrag.vegan, ["dairy", "egg", "honey"].contains(kennung) { return false }
+            if ernaehrung, eintrag.vegetarisch, ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"].contains(kennung) { return false }
             var text = eintrag.text
             for wort in muster.nicht where text.contains(wort) { text = text.replacingOccurrences(of: wort, with: " # ") }
             let bytes = Array(text.utf8)
@@ -143,7 +149,7 @@ enum Allergenpruefung {
                 if kuerzel.contains(kennung) { return true }
                 // Laktosefreier Käse passt bei Laktose, nicht bei vegan.
                 let geprueft = einschraenkung == .lactose ? texte.filter { !$0.laktosefrei } : texte
-                return trifft(kennung, in: geprueft)
+                return trifft(kennung, in: geprueft, ernaehrung: !einschraenkung.isAllergy)
             }
         }
     }
