@@ -6,6 +6,8 @@
 - **Vorab ohne Mac geprüft:** Die App-Oberfläche ist noch nirgends übersetzt worden, das zeigt erst der Prüflauf. Die reine Logik lief unter Linux mit 63 Testfällen ohne Fehlschlag (App-Teile dort durch Platzhalter ersetzt), Proxy 168 Tests ohne Fehlschlag samt Typprüfung, Textprüfung für Grünteller ohne Beanstandung (Gesamtlauf meldet weiter nur Restitu).
 - Dass jeder neue Test ohne die Änderung scheitert, ist nicht einzeln vorgeführt: Die meisten prüfen neue Bausteine und lassen sich am alten Stand gar nicht übersetzen.
 
+- **Im Prüflauf schon rot:** der Schritt „Übersetzungen prüfen“, wegen `Apps/Restitu/Resources` (Ordner ohne Übersetzungen, lag schon im Ausgangsstand). Dadurch entfallen dort die Proxy-Tests; sie liefen nur hier. App-Bau und App-Tests sind davon unabhängig.
+
 ## Vor dem Hochladen zu veröffentlichen
 **Rezept `vegan`** (`proxy/src/recipes/vegan.ts`): Algen je Zutat, strengere B12-Regel, E120/E441/E901/E904, Molke, Laktose, Antworten auch auf Niederländisch und Polnisch. Alte und neue App vertragen sich mit altem und neuem Rezept.
 

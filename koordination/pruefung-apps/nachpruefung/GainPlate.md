@@ -115,3 +115,110 @@ Abnahme: „Nüssen“ ungetrennt; „p“ in 11 vollständig; keine angeschnitt
 Stört: „Ziel und Sollbereich“ und „Ziel und aktuelles Gewicht“ mit demselben Symbol sind nicht zu unterscheiden; Großbuchstaben-Etikett „OFT GEBRAUCHT“; Einheiten offen ausgeklappt; 08 stapelt acht Zahlen plus vier Unterseiten; Plus-Knöpfe mal schwarz (06), mal blau (04).
 Lösung: Ein Punkt „Mein Ziel“ (Wert rechts: „74 kg“), Zeilen 52 pt in einer Karte ohne Untertext, „Einheiten“ als Zeile mit „kg, cm ›“, Überschrift „Oft gebraucht“ 15 pt normal. 08: vier wichtigste Zahlen, Rest hinter „Alle Zahlen“. 01: Zeile „Mahlzeit eintragen“ entfällt, wenn der Kamera-Knopf das Eintragen-Blatt (04) öffnet. Plus-Knöpfe überall #2449D6.
 Abnahme: Profil zeigt mindestens sechs Punkte ohne Rollen; nur ein Ziel-Eintrag; „Heute eingetragen“ mit erster Mahlzeit in 01 sichtbar.
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext gelesen; Tagebuch, Ziel und Wochenplan mit dem echten Rechen-Code der App unter Linux und eigenen Zufallsfällen nachgerechnet. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter Stand mit grünem Prüflauf | `4de7fadf9` (22.12.) | Lauf 51085922813, 2761 Tests |
+| Letzter Prüflauf des Zweigs | `62e73c50e` (22.12.) | Lauf 51169839538: Übersetzungen und Vermittler grün, App-Bau abgebrochen |
+| Letzter Stand mit grünen Tests laut Commit-Text | `248bd52c7` (26.12.) | „2858 Tests grün“ am Mac, kein Lauf bei GitHub |
+| Heute | `24227ff51` (26.12.) | vier Commits später, alle „ungetestet“; 2864 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/GainPlate/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, vier mittlere (N1 bis N4). Tagebuch, Zielrechnung und Schutz sind gut, Abnehmen ist wirklich aus, keine verlorene Funktion gefunden. Der heutige Stand ist ungetestet; ob er sich bauen lässt, ist nicht belegt.
+
+## 1. Mängel
+
+### N1, mittel: Ohne KI-Adresse wird eine Beispiel-Mahlzeit zum eigenen Eintrag
+- **Häufigkeit:** jede Schätzung in einem Bau ohne Adresse (`Config/Base.xcconfig:4` ist leer). Mit eingetragener Adresse nie.
+- **Ablauf:** Teller fotografieren. Nach 2,6 Sekunden steht auf „Heute“ eine fertige Karte mit der Beispiel-Mahlzeit und „Ins Tagebuch eintragen“, ohne jeden Hinweis. Auf der Ergebnisseite steht „Beispiel-Ergebnis“ erst weit unten (MealResultView:823). Bei der Schätzung aus Text steht gar kein Hinweis. Das Beispiel lässt sich eintragen und zählt als Schätzung (RootView:161-166, TextEntrySection:234-239).
+- **Ursache:** Die App gibt das Beispiel immer mit (GainPlateApp:26-31), der Kern liefert es ohne Adresse (AnalysisClient:110-116).
+- **Lösung:** Beispiel nur für Bildschirmfotos und Entwicklung mitgeben. Sonst „Auswertung ist nicht eingerichtet“ mit Suche, Strichcode und Eintrag von Hand.
+- **Test:** ohne Adresse Foto und Text schätzen: Fehler, nichts gezählt, nichts eintragbar.
+
+### N2, mittel: Später geöffnete Foto-Karte landet am falschen Tag oder bei der falschen Mahlzeit
+- **Häufigkeit:** immer, wenn man das Foto macht und erst später einträgt. Dafür ist die Karte da, sie bleibt bis zu 7 Tage.
+- **Ablauf, nachgerechnet:** Foto 27.12. 19:30, geöffnet 28.12. 8:00: vorgeschlagen wird „Heute, Frühstück“. Foto 12:30, geöffnet 18:45: vorgeschlagen wird Abendessen. Beide Tagessummen sind dann falsch, wenn man es nicht bemerkt.
+- **Ursache:** Für Fotos von heute wird kein Tag gemerkt (RootView:172-174); der Eintrag beginnt mit der Uhrzeit des Öffnens (MealResultView:35). Der gespeicherte Aufnahme-Zeitpunkt wird dafür nicht benutzt (MealResultView:201).
+- **Lösung:** Tag, Uhrzeit und Mahlzeit aus dem Aufnahme-Zeitpunkt nehmen; ist es ein früherer Tag, das sichtbar sagen.
+- **Test:** beide Abläufe oben, dazu 23:55 / 0:05 Uhr.
+
+### N3, mittel: Der Wochenplan ist bei Zielen unter etwa 2.100 kcal zu groß und sagt das Gegenteil
+- **Häufigkeit:** jede Person mit kleinerem Ziel. Beispiel aus der App-Rechnung: Frau, 60 kg, 165 cm, wenig aktiv, Gewicht halten: Ziel 1.740 kcal. Bezahlte Funktion.
+- **Nachgerechnet** (1.664 Pläne): Die Tage liegen im Schnitt bei etwa 2.280 kcal.
+
+| Ziel | Plan liegt darüber |
+|---|---|
+| 1.700 | 34 % (einzelne Tage über 2.500 kcal) |
+| 1.800 | 26 % |
+| 1.900 | 20 % |
+| 2.000 | 14 % |
+| 2.200 | 5 % |
+| ab 2.400 | passt |
+
+- **Falsche Aussage:** „Die Portionen passen zu deinem Tagesziel“ und „Portionen etwas kleiner, damit der Tag nah an deinem Ziel … liegt“ (WeekPlanView:186-192). Dasselbe bei Rezepten mit „Passt zu mir“: Beim Ziel 1.740 sind 57 von 64 Gerichten mehr als 10 % zu groß, darunter steht „Portion für dein Ziel“.
+- **Ursache:** Portionen werden nie kleiner als 0,75, gerundet 0,8 (WeekPlan:314-318, 517). Die leichten Gerichte gibt es nur beim Abnehmen (WeekPlan:242-247).
+- **Lösung:** Leichte Gerichte auch bei kleinem Ziel nehmen oder „Zwischendurch“ weglassen. Bleibt mehr als 10 % Abstand, das ehrlich sagen.
+- **Test:** Ziele von 1.400 bis 2.400: jeder Tag höchstens 10 % daneben, sonst anderer Text. `GainPlanTests:340` und `:1091` legen heute die falsche Grenze fest.
+
+### N4, mittel: Hilfe bei Essstörungen nennt in vielen Ländern die falsche Nummer (Kern)
+- **Häufigkeit:** selten geöffnet, aber dann wichtig.
+- **Ablauf:** Österreich und Schweiz bekommen die deutschen Nummern 0221 892031 und 0800 1110111. Frankreich, Italien, Spanien, Niederlande, Polen und Portugal bekommen eine Nummer in den USA und „988“, obwohl die App diese Sprachen anbietet.
+- **Ursache:** `Packages/PhotoCore/.../Safety.swift:24-52`. Bekannt als Nr. 14 in ABLAUF.md, dort bisher nur für Österreich und Schweiz.
+- **Lösung:** geprüfte Nummer je Land, sonst ein internationales Verzeichnis, nie eine US-Nummer als Ersatz.
+- **Test:** je Land der acht Sprachen: keine Nummer eines anderen Landes.
+
+### Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | `PrivacyInfo.xcprivacy` nennt die Geräte-Kennung nicht, sie geht aber mit (AnalysisClient:136). Vor dem Hochladen Pflicht | eintragen; auch im englischen Teil der Datenschutzseite nennen |
+| K2 | Datenschutzseite: „Das Löschen der App entfernt sie ebenfalls“ stimmt nicht für Gratis-Zähler und Geräte-Kennung (Schlüsselbund) | einen Satz ergänzen, auch bei „Alles löschen“ |
+| K3 | Schwangerschaft, Stillzeit, Diabetes mit Medikamenten werden nur beim Körperumbau gefragt. Bei Aufbauen und Halten steht nur der allgemeine Hinweis | eine Zeile auf der Plan-Seite: vorher ärztlich klären |
+| K4 | Strichcode: Fehlen bei Open Food Facts Eiweiß, Kohlenhydrate oder Fett, steht „0 g“ statt „unbekannt“ (FoodDatabase, `macro`) | „keine Angabe“ zeigen. Test: Produkt ohne Eiweiß-Angabe |
+| K5 | Ausschlüsse im Plan kennen kein Soja, es gibt aber Gerichte mit Tofu und Sojadrink | „Kein Soja“ ergänzen |
+| K6 | Sehr kleine, ältere Personen: Untergrenze 1.500 kcal hebt Aufbauen auf +21 % statt der genannten 5 bis 15 % (Frau, 155 cm, 50 kg, 68 Jahre: Bedarf 1.306, Ziel 1.580) | Zuschlag begrenzen oder den Grund nennen |
+| K7 | Eiweiß-Ziel ohne Obergrenze: 142 kg ergibt 257 g am Tag | Obergrenze oder angepasstes Gewicht |
+| K8 | Quelle beim Strichcode (`np11.source.package`) nennt Open Food Facts, aber nicht die Lizenz ODbL; an anderen Stellen steht sie | ergänzen, 8 Sprachen |
+| K9 | Wochen nach einer Reise: Einträge werden nach der heutigen Zeitzone sortiert. Frühstück am 20.12. in Tokio steht in Berlin am 19.12. | Kalendertag beim Eintragen mitspeichern |
+| K10 | STORE.md veraltet: „Abnehmen ist wählbar“, Preise 30,99/5,99 € (App: 29,99/8,99 €), Platzhalter {APPNAME} | angleichen |
+| K11 | Fußtext der Pause sagt „sobald du die App öffnest“, sie endet aber von selbst | Text kürzen |
+
+## 2. Schwerpunkte im Einzelnen
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Eintragen, Menge ändern, Löschen, Tagessumme, Spanne, Tageswechsel | bestanden, außer N2 | 4.000 Zufallstagebücher, 26.366 Einträge, 7 Zeitzonen mit Zeitumstellung: 0 Abweichungen |
+| Für einen anderen Tag eintragen, wiederholen, Doppeltipp | bestanden (Quelltext) | Z2EntryDay, BookingGuard; `testNoEntryWayIgnoresTheChosenDay` |
+| Ziel und Bedarf (Mifflin-St Jeor mal Aktivität) | bestanden, Rest K6, K7 | 100.000 Zufallsfälle; nie unter der Untergrenze, Nährstoffe ergeben die Kalorien |
+| Essstörung, Untergewicht, unter 18 | bestanden, außer N4 | Schutz in allen Zufallsfällen aktiv; Alter ab 18, gefragt wird nur das Geburtsjahr |
+| Abnehmen aus | bestanden | `LoseRules.released = false` (GoalModes:111); in keinem Zufallsfall aktiv, Hilfe-Artikel dazu ausgeblendet (HelpArticlesP8:24-31) |
+| Eingetippter Text erreicht die KI | bestanden | Beschreibung steht im Auftrag des Vermittlers |
+| Wochenplan: Ausschlüsse, Einkaufsliste | bestanden, außer N3, K5 | alle 64 Kombinationen: kein ausgeschlossenes Gericht, Liste = Summe |
+| Apple Health | bestanden (Quelltext) | nur nach Einschalten; eigene Werte werden nicht zurückgelesen, keine Doppelten |
+| Widget, Erinnerungen | bestanden (Quelltext) | neuer Tag beginnt bei 0; Erinnerung an Testende am 12. von 14 Tagen |
+| Alle Daten löschen | bestanden (Quelltext) | AppDataScreen:175-205: Einträge, Fotos, Karten, Widget, Mitteilungen; gemerkte KI-Antworten über `resetOnboarding`. Absturz-Korrektur `cf6198ec6` ungetestet |
+| Leere Versprechen in App, Bezahlseite, Store-Text | bestanden, außer N3 | kein „bald“; Uhr-App und Abnehmen werden nicht versprochen |
+| Sprachen | bestanden | `check_strings.py` in Ordnung, alle acht vorhanden |
+| `PrivacyInfo.xcprivacy` | teilweise | C617.1 vorhanden, Geräte-Kennung fehlt (K1) |
+| Name | bestanden | überall sichtbar Kalorama; GainPlate nur in Dateiendung und technischer Kennung |
+| Tests abgeschwächt? | nein, soweit gelesen | 111 neu, 7 entfernt oder umbenannt wegen neuer Gestaltung. Mit `testGroupHeaderSpokenTexts` fiel die Prüfung weg, dass die vorgelesene Überschrift im Schutzfall keine Kalorien nennt: wieder aufnehmen |
+
+**Was der Nutzer sieht und nicht geht:** Abnehmen (wird ehrlich gesagt); Schätzung ohne KI-Adresse (N1). Abgeschaltet und nicht sichtbar: Uhr-App, Serien, Bewegung aufs Tagesziel, Prozent-Anzeige der Auswertung, Tiefensensor ab Werk.
+
+## 3. Offene Aufgaben P1 bis P19
+
+| Aufgabe | Stand |
+|---|---|
+| P1 bis P7, P12 bis P14, P16, P18, D5 | erledigt (Quelltext, Tests, eigene Rechnung) |
+| P8 „Weitere Wege“, P10 Hinweis bei gesperrten Mitteilungen | im Quelltext da, wartet auf Fotos |
+| P9 Widget, P17 | wartet auf Fotos |
+| P11 | Inhaber: Abnehmen, Uhr-App, Preis |
+| P15 | Inhaber: Name, Anschrift, E-Mail auf der Datenschutzseite; Rest K1, K2 |
+| P19 | halb: Testmodus ist noch an (`TestFeatures.inThisBuild`), die Sperre vor dem Einreichen greift |
+
+**Nicht prüfbar:** Bau des heutigen Stands, KI-Antworten, Kamera, Widget, Mitteilungen, Apple Health und Kauf am Gerät. Nur teilweise gelesen: Fortschritt nach dem letzten Commit, Formular für eigene Gerichte, Rezeptseite.
