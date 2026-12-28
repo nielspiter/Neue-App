@@ -13,7 +13,11 @@ Zweig `claude/boerse-leitbild`, Programmstand ba90dc176 (90e2fb21e plus Testanpa
 
 ## Läufe
 - **CI 52169879073 grün, 240 Tests, 0 Fehler.**
-- Fotolauf 52170051200: steht noch in der Schlange (Stand beim Schreiben von Bericht 16), Fotos nicht angesehen.
+- **Fotolauf 52170051200 grün, 159 Bilder** (Programmstand ba90dc176), alle angesehen, abgelegt in `docs/screenshots/Boerse-*.jpg` auf dem App-Zweig.
+  - **Falsches Bild:** `3d-auswertung-rechnung` zeigt den Seitenwechsel zur Auswertung statt der Rechnung. Das Motiv fehlt, im Satz von Runde 14 ebenso.
+  - `10-pruefen-dollar-warnung-groesste-schrift`: Beim Rollen scheint die Zeile „Zahltag 25.11.2026“ hinter Uhrzeit und Schließen-Knopf durch. Das Feld mit dem falschen Betrag ist neben der Warnung nicht zu sehen.
+  - `1-begruessung` und `11-depot` blieben beim ersten Versuch leer („App läuft, Ansicht bleibt leer“), nach einem Neustart der App waren sie gefüllt. Ob das am langsamen Simulator oder an der App liegt, ist nicht geklärt.
+  - Runde 16 (d7b265002) überholt kein Bild: gleiche Oberfläche, die 8 Belegtexte der Fotos werden gleich gelesen.
 
 ## Offen
 - Die Nachprüfung fand M1, M2, einen Rest von K1 und zwei Belege aus K2: siehe `Boerse-16.md`.
