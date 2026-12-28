@@ -1,0 +1,4 @@
+/* Sätze für Siri (Sources/RecordShortcut.swift) */
+"Aufnahme mit ${applicationName} starten" = "Rozpocznij nagranie z ${applicationName}";
+"Gespräch mit ${applicationName} aufnehmen" = "Nagraj rozmowę z ${applicationName}";
+"Mit ${applicationName} aufnehmen" = "Nagrywaj z ${applicationName}";

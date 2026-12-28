@@ -1,6 +1,11 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Stand 28.12.2026, Funktion nach Messung (FM1–FM3)
+- Neu: Tonaufnahmen übernehmen, Kurzbefehl „Aufnahme starten“, Widget „Aufnehmen“, Live-Anzeige mit Stopp, Einstieg auf einer Seite.
+- Neues Ziel `WortlautWidget` (`com.nielspiter.wortlaut.widget`), braucht eine App-ID bei Apple; keine App-Gruppe, keine neue Berechtigung.
+- Übersetzt und getestet wurde hier nichts (kein Xcode): erster Lauf in der CI. Am Gerät offen: siehe `APP.md`, Abschnitt „Offen“.
+
 ## Stand 22.12.2026, zweiter Durchgang (Zugang 2, nach der Nachprüfung) – ZUERST LESEN
 - Grundregel im Quelltext: Ton und Text werden nie gelöscht oder ersetzt, bevor das Neue nachweislich lesbar gespeichert ist; jede Lücke
   steht sichtbar in Abschrift, Band und geteiltem Text (`Gaps.swift`, `Rescue.swift`, `FileTranscriber.swift`, Tests `SafetyTests.swift`).

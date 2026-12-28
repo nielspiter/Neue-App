@@ -1,0 +1,4 @@
+/* Sätze für Siri (Sources/RecordShortcut.swift) */
+"Aufnahme mit ${applicationName} starten" = "Een opname starten met ${applicationName}";
+"Gespräch mit ${applicationName} aufnehmen" = "Een gesprek opnemen met ${applicationName}";
+"Mit ${applicationName} aufnehmen" = "Opnemen met ${applicationName}";

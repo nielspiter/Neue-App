@@ -57,8 +57,15 @@ struct RecordView: View {
             Button(T("rec.discard.keep"), role: .cancel) {}
         }
         .interactiveDismissDisabled()
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            // „Stopp“ auf dem Sperrbildschirm geht denselben Weg wie der Knopf hier.
+            RecordingRemote.stop = { if claimEnd() { await save() } }
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            RecordingRemote.stop = nil
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { recorder.appBecameActive() }
         }
@@ -441,21 +448,28 @@ struct RecordView: View {
 
     private func finish() {
         guard !recorder.isDemo else { onFinish(nil); return }
-        guard !isEnding else { return }
+        if claimEnd() { Task { await save() } }
+    }
+
+    /// `false`: Die Aufnahme endet schon (Stopp oder Verwerfen).
+    private func claimEnd() -> Bool {
+        guard !recorder.isDemo, !isEnding else { return false }
         hasEnded = true
         confirmDiscard = false
-        Task {
-            await recorder.stop()
-            guard recorder.elapsed >= 1 else {
-                await recorder.discard()
-                onFinish(nil)
-                return
-            }
-            var draft = recorder.draft
-            draft.segments = recorder.segments
-            draft.gaps = recorder.gaps
-            onFinish(RecordingResult(draft: draft, duration: recorder.elapsed))
+        return true
+    }
+
+    private func save() async {
+        await recorder.stop()
+        guard recorder.elapsed >= 1 else {
+            await recorder.discard()
+            onFinish(nil)
+            return
         }
+        var draft = recorder.draft
+        draft.segments = recorder.segments
+        draft.gaps = recorder.gaps
+        onFinish(RecordingResult(draft: draft, duration: recorder.elapsed))
     }
 }
 

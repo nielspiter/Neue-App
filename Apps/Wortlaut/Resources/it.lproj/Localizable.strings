@@ -132,11 +132,6 @@
 "data.share" = "Condivisione";
 "data.share.body" = "Un file viene inviato solo quando tocca Lei “Condividi”, e solo dove decide di inviarlo.";
 "q.welcome.title" = "Lei parla. Il Suo iPhone scrive.";
-"q.use.title" = "Per cosa desidera usare Fonotinta?";
-"q.use.health" = "Visite mediche";
-"q.use.school" = "Scuola e università";
-"q.use.work" = "Lavoro e clienti";
-"q.use.other" = "Altro";
 "q.finish" = "Avvia la prima registrazione";
 "demo.1.title" = "Visita dalla dott.ssa Brandt";
 "demo.1.lines" = "Dott.ssa Brandt#Buongiorno. I Suoi esami del sangue sono nella norma, solo il ferro è un po’ basso.|Io#Devo prendere qualcosa?|Dott.ssa Brandt#Dipende da come si sente. Ultimamente è spesso senza energie?|Io#Sì, soprattutto il pomeriggio. Più o meno dall’estate.|Dott.ssa Brandt#Ha fatto più sport o ha mangiato in modo diverso?|Io#Ho ripreso a correre, due volte a settimana.|Dott.ssa Brandt#Allora tutto torna. Per cominciare consiglierei tre mesi di compresse di ferro.|Io#Non basta l’alimentazione?|Dott.ssa Brandt#Da sola quasi mai. Lenticchie e avena aiutano, ma lentamente.|Io#Bene, ci provo.|Dott.ssa Brandt#Prenda le compresse al mattino, mezz’ora prima di colazione.|Io#Anche nel fine settimana, quando mi alzo più tardi?|Dott.ssa Brandt#Sì, l’orario preciso non conta. Basta avere lo stomaco vuoto.|Io#E se ne dimentico una?|Dott.ssa Brandt#Allora la salti. Mai due insieme.|Io#Devo evitare qualcosa?|Dott.ssa Brandt#Caffè e tè nero riducono l’assorbimento. Aspetti circa un’ora dopo la compressa.|Io#Quindi la compressa, poi la colazione, e il caffè più tardi.|Dott.ssa Brandt#Esatto. Un bicchiere di succo d’arancia aiuta il corpo ad assorbire il ferro.|Io#E quando noterò qualcosa?|Dott.ssa Brandt#Di solito dopo due o tre settimane. Il sangue ha i suoi tempi.|Io#Bene, me lo segno.|Dott.ssa Brandt#Alcuni non le tollerano bene. In quel caso cambiamo prodotto.|Io#E se mi gira la testa?|Dott.ssa Brandt#In caso di capogiri mi chiami subito, non aspetti la prossima volta.|Io#D’accordo.|Dott.ssa Brandt#Fissi alla reception una visita tra tre mesi. Misureremo di nuovo il ferro.|Io#Devo venire a digiuno?|Dott.ssa Brandt#Sì, per favore. Beva solo un bicchiere d’acqua.|Io#E lo sport? Posso continuare a correre?|Dott.ssa Brandt#Certo, ma con calma. Se resta senza fiato, faccia una pausa.|Io#Mi sembra fattibile. Grazie mille.|Dott.ssa Brandt#Prego. Ci vediamo a marzo. Buona guarigione.";
@@ -247,8 +242,6 @@
 "transcript.redo.partly" = "Alcuni punti non sono stati riscritti. Lì restano il testo precedente o un avviso della lacuna.";
 "q.back" = "Indietro";
 "q.next" = "Continua";
-"q.step" = "%d di %d";
-"q.use.sub" = "Poi creeremo due cartelle adatte.";
 "q.consent.phrase" = "Le dispiace se registro la conversazione e la faccio trascrivere?";
 "q.price" = "Gratis: %1$d conversazioni a settimana. Fonotinta Plus: %2$@, annullabile in qualsiasi momento.";
 "q.price.trial" = "Gratis: %1$d conversazioni a settimana. Fonotinta Plus: %2$d giorni di prova gratuita, poi %3$@, annullabile in qualsiasi momento.";
@@ -298,14 +291,6 @@
 "consent.go" = "Sì, registra";
 "consent.body" = "Chieda il consenso a tutti i presenti. Registrare di nascosto una conversazione riservata è reato in molti Paesi.";
 "rec.consentDone" = "Tutti sono d’accordo";
-"q.ask.two" = "Il Suo iPhone chiederà due volte";
-"q.ask.one" = "Il Suo iPhone Le farà una domanda";
-"q.ask.mic" = "Microfono";
-"q.ask.mic.body" = "Registra la conversazione.";
-"q.ask.speech" = "Riconoscimento vocale";
-"q.ask.speech.body" = "La trasforma in testo, solo su questo iPhone.";
-"q.ask.nothing" = "Fonotinta non invia nulla";
-"q.ask.nothing.body" = "La domanda di Apple parla di invio perché è uguale in tutte le app.";
 "rec.halt.mic.title" = "Il microfono è occupato";
 "rec.halt.mic.body" = "Ad esempio da una chiamata. Poi la registrazione riprende da sola.";
 "rec.halt.mic.retry" = "Tocchi per continuare a registrare.";
@@ -390,3 +375,22 @@
 "summary.other" = "È in corso il riepilogo di un’altra conversazione. Attenda che finisca.";
 "summary.error.declined" = "Il modello linguistico di Apple non riassume il contenuto di questa conversazione. La Sua trascrizione resta invariata.";
 "summary.gaps" = "Una parte della conversazione manca nella trascrizione e quindi anche qui.";
+/* Startordner (FM3) */
+"folder.private" = "Privato";
+/* Tonaufnahmen übernehmen (FM1) */
+"home.import" = "Importa una registrazione";
+"import.title" = "Importazione della registrazione";
+"import.body" = "Tenga aperto Fonotinta nel frattempo. La trascrizione avviene su questo iPhone, il Suo file resta invariato. Conta come una nuova conversazione.";
+"import.reading" = "Lettura dell’audio: %d%%";
+"import.failed.title" = "Non ha funzionato";
+"import.failed.unreadable" = "Questo file non può essere letto come registrazione. Forse è danneggiato o protetto. Non è stato importato nulla.";
+"import.failed.short" = "La registrazione dura meno di un secondo. Non è stato importato nulla.";
+"import.failed.space" = "Sull’iPhone non c’è abbastanza spazio libero. Liberi prima dello spazio. Non è stato importato nulla.";
+"import.notAllowed" = "L’audio è importato, manca ancora il testo. Consenta il riconoscimento vocale nelle Impostazioni dell’iPhone, poi tocchi «Ricrea la trascrizione».";
+"import.noText" = "L’audio è importato, ma la trascrizione non è riuscita. Tocchi «Ricrea la trascrizione» per riprovare.";
+"transcript.redo.import" = "La trascrizione si è fermata perché è stata importata una registrazione. Il testo attuale resta invariato.";
+/* Kurzbefehl und Live-Anzeige (FM2) */
+"intent.record.title" = "Avvia registrazione";
+"intent.record.description" = "Apre Fonotinta e avvia una registrazione. Prima l’app chiede il consenso.";
+"intent.stop.title" = "Termina registrazione";
+"live.stale" = "Apri Fonotinta";

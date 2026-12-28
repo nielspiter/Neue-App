@@ -132,11 +132,6 @@
 "data.share" = "Udostępnianie";
 "data.share.body" = "Plik trafia tam, dokąd go wyślesz, tylko wtedy, gdy sam dotkniesz „Udostępnij”.";
 "q.welcome.title" = "Ty mówisz. iPhone zapisuje.";
-"q.use.title" = "Do czego chcesz używać Fonotinta?";
-"q.use.health" = "Wizyty u lekarza";
-"q.use.school" = "Szkoła i studia";
-"q.use.work" = "Praca i klienci";
-"q.use.other" = "Coś innego";
 "q.finish" = "Rozpocznij pierwsze nagranie";
 "demo.1.title" = "Wizyta u dr Brandt";
 "demo.1.lines" = "Dr Brandt#Dzień dobry. Wyniki badania krwi są w normie, tylko żelazo jest nieco za niskie.|Ja#Czy muszę coś na to brać?|Dr Brandt#To zależy od samopoczucia. Czy ostatnio często brakuje Panu energii?|Ja#Tak, głównie po południu. Mniej więcej od lata.|Dr Brandt#Czy było więcej sportu albo inne jedzenie?|Ja#Znowu biegam, dwa razy w tygodniu.|Dr Brandt#To wszystko wyjaśnia. Na początek zalecam trzy miesiące tabletek z żelazem.|Ja#Czy nie wystarczy zmiana diety?|Dr Brandt#Zwykle nie. Soczewica i owsianka pomagają, ale powoli.|Ja#Dobrze, spróbuję.|Dr Brandt#Proszę brać tabletki rano, pół godziny przed śniadaniem.|Ja#W weekend też, kiedy wstaję później?|Dr Brandt#Tak, dokładna pora nie ma znaczenia. Ważne, żeby żołądek był pusty.|Ja#A jeśli o jednej zapomnę?|Dr Brandt#Wtedy proszę ją pominąć. Nigdy dwie naraz.|Ja#Czy mam czegoś unikać?|Dr Brandt#Kawa i czarna herbata hamują wchłanianie. Proszę odczekać godzinę po tabletce.|Ja#Czyli najpierw tabletka, potem śniadanie, a kawa później.|Dr Brandt#Właśnie. Szklanka soku pomarańczowego pomaga wchłonąć żelazo.|Ja#A kiedy poczuję różnicę?|Dr Brandt#Zwykle po dwóch, trzech tygodniach. Krew potrzebuje czasu.|Ja#Dobrze, zapiszę to sobie.|Dr Brandt#Niektórzy źle je znoszą. Wtedy zmieniamy preparat.|Ja#A jeśli zakręci mi się w głowie?|Dr Brandt#Przy zawrotach głowy proszę od razu zadzwonić, nie czekać do następnego razu.|Ja#Dobrze.|Dr Brandt#Proszę umówić w recepcji wizytę za trzy miesiące. Wtedy znowu zmierzymy żelazo.|Ja#Czy mam przyjść na czczo?|Dr Brandt#Tak, poproszę. Można wypić tylko szklankę wody.|Ja#A sport? Mogę dalej biegać?|Dr Brandt#Oczywiście, ale spokojnie. Przy zadyszce proszę zrobić przerwę.|Ja#Brzmi rozsądnie. Bardzo dziękuję.|Dr Brandt#Proszę. Do zobaczenia w marcu. Dużo zdrowia.";
@@ -247,8 +242,6 @@
 "transcript.redo.partly" = "Niektórych fragmentów nie udało się zapisać od nowa. Pozostaje tam poprzedni tekst albo informacja o luce.";
 "q.back" = "Wstecz";
 "q.next" = "Dalej";
-"q.step" = "%d z %d";
-"q.use.sub" = "Potem utworzymy dwa pasujące foldery.";
 "q.consent.phrase" = "Czy mogę nagrać rozmowę i przepisać ją na tekst?";
 "q.price" = "Za darmo: %1$d rozmowy tygodniowo. Fonotinta Plus: %2$@, rezygnacja w każdej chwili.";
 "q.price.trial" = "Za darmo: %1$d rozmowy tygodniowo. Fonotinta Plus: %2$d dni za darmo, potem %3$@, rezygnacja w każdej chwili.";
@@ -298,14 +291,6 @@
 "consent.go" = "Tak, nagrywaj";
 "consent.body" = "Zapytaj wszystkich uczestników. Potajemne nagrywanie poufnej rozmowy jest w wielu krajach karalne.";
 "rec.consentDone" = "Wszyscy się zgadzają";
-"q.ask.two" = "iPhone zapyta zaraz dwa razy";
-"q.ask.one" = "iPhone zaraz zapyta";
-"q.ask.mic" = "Mikrofon";
-"q.ask.mic.body" = "Nagrywa rozmowę.";
-"q.ask.speech" = "Rozpoznawanie mowy";
-"q.ask.speech.body" = "Zamienia ją w tekst, tylko na tym iPhonie.";
-"q.ask.nothing" = "Fonotinta niczego nie wysyła";
-"q.ask.nothing.body" = "Pytanie Apple mówi o wysyłaniu, bo jest takie samo w każdej aplikacji.";
 "rec.halt.mic.title" = "Mikrofon jest zajęty";
 "rec.halt.mic.body" = "Na przykład przez połączenie. Potem nagrywanie ruszy samo.";
 "rec.halt.mic.retry" = "Stuknij, aby nagrywać dalej.";
@@ -390,3 +375,22 @@
 "summary.other" = "Trwa podsumowywanie innej rozmowy. Poczekaj, aż się skończy.";
 "summary.error.declined" = "Model językowy Apple nie podsumuje treści tej rozmowy. Transkrypcja pozostaje bez zmian.";
 "summary.gaps" = "W transkrypcji brakuje części rozmowy, dlatego nie ma jej też tutaj.";
+/* Startordner (FM3) */
+"folder.private" = "Prywatne";
+/* Tonaufnahmen übernehmen (FM1) */
+"home.import" = "Importuj nagranie";
+"import.title" = "Importowanie nagrania";
+"import.body" = "Nie zamykaj w tym czasie aplikacji Fonotinta. Przepisywanie odbywa się na tym iPhonie, a plik pozostaje bez zmian. Liczy się to jako nowa rozmowa.";
+"import.reading" = "Odczytywanie dźwięku: %d%%";
+"import.failed.title" = "Nie udało się";
+"import.failed.unreadable" = "Tego pliku nie można odczytać jako nagrania. Może być uszkodzony lub chroniony. Niczego nie zaimportowano.";
+"import.failed.short" = "Nagranie trwa krócej niż sekundę. Niczego nie zaimportowano.";
+"import.failed.space" = "Na iPhonie jest za mało wolnego miejsca. Najpierw zwolnij miejsce. Niczego nie zaimportowano.";
+"import.notAllowed" = "Dźwięk zaimportowano, brakuje jeszcze tekstu. Zezwól na rozpoznawanie mowy w Ustawieniach iPhone’a, a potem dotknij „Utwórz transkrypcję ponownie”.";
+"import.noText" = "Dźwięk zaimportowano, ale przepisanie się nie udało. Dotknij „Utwórz transkrypcję ponownie”, aby spróbować ponownie.";
+"transcript.redo.import" = "Przepisywanie zatrzymano, bo zaimportowano nagranie. Obecny tekst zostaje bez zmian.";
+/* Kurzbefehl und Live-Anzeige (FM2) */
+"intent.record.title" = "Rozpocznij nagrywanie";
+"intent.record.description" = "Otwiera aplikację Fonotinta i rozpoczyna nagranie. Najpierw aplikacja pyta o zgodę.";
+"intent.stop.title" = "Zakończ nagranie";
+"live.stale" = "Otwórz Fonotinta";

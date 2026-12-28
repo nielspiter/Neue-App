@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Menüleiste mit Gespräche, Ordner, Suche und Profil, bei den Gesprächen darüber „Aufnehmen“. Ein einziger Seitenstapel liegt um sie herum, deshalb
@@ -14,8 +15,11 @@ struct RootView: View {
     /// Vor dieser Aufnahme wurde das Einverständnis bestätigt.
     @State private var consentConfirmed = false
     @State private var showConsent = false
-    @State private var showQuestions = false
-    @State private var questions = OpenQuestions.both
+    /// Tondatei, die gerade übernommen wird.
+    @State private var importing: ImportItem?
+    @State private var showImporter = false
+    /// Für eine geteilte Datei fehlte ein Gratis-Gespräch; nach der Bezahlseite entscheidet sich, ob es weitergeht.
+    @State private var importNeedsPlus = false
     /// Nach dem Schließen eines Blatts geht es hier weiter (zwei Blätter gleichzeitig zeigt iOS nicht).
     @State private var startsNext = false
     @State private var path = NavigationPath()
@@ -28,7 +32,30 @@ struct RootView: View {
     @MainActor private static var didSeed = false
     @MainActor private static var didRescue = false
 
-    var body: some View {
+    var body: some View { answersOutside(pages) }
+
+    /// Was von außen kommt: geteilte Tondateien, Kurzbefehl und Widget. (Getrennt von `pages`, sonst wird der Ausdruck dem Übersetzer zu lang.)
+    private func answersOutside(_ content: some View) -> some View {
+        content
+            .sheet(item: $importing) { item in
+                ImportSheet(item: item) { done in
+                    importing = nil
+                    if let done { save(done.result, note: done.note) }
+                }
+            }
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio]) { result in
+                if case .success(let url) = result { ImportInbox.shared.add(url) }
+            }
+            // Auch das Übernehmen braucht die Spracherkennung für sich.
+            .onChange(of: importing != nil) { _, isOpen in
+                TranscriptWork.shared.recorder(isOpen: isOpen, reason: T("transcript.redo.import"))
+                SummaryWork.shared.recorder(isOpen: isOpen)
+            }
+            .task(id: ImportState(files: ImportInbox.shared.files.count, isBusy: importing != nil || showRecorder || showPlus)) { await takeNextImport() }
+            .task(id: RecordRequest.shared.askedAt) { await answerRecordRequest() }
+    }
+
+    private var pages: some View {
         NavigationStack(path: $path) {
             AppShell(selection: $tab, onRecord: startRecording) { page($0).pageText() }
                 .toolbar(.hidden, for: .navigationBar)
@@ -65,9 +92,6 @@ struct RootView: View {
                 if let result { save(result) }
             })
         }
-        .fullScreenCover(isPresented: $showQuestions, onDismiss: { if takeNext() { askConsent() } }) {
-            QuestionsPage(questions: questions, onDone: { startsNext = true; showQuestions = false }, onCancel: { showQuestions = false })
-        }
         .sheet(isPresented: $showConsent, onDismiss: { if takeNext() { openRecorder(confirmed: true) } }) {
             ConsentSheet(onConfirm: { startsNext = true; showConsent = false }, onCancel: { showConsent = false })
         }
@@ -86,13 +110,15 @@ struct RootView: View {
         }
         // Auch nachholen, wenn die App mit einer Aufnahme begonnen hat.
         .task(id: showRecorder) { if !showRecorder { await rescueOnce() } }
-        .reviewPrompt(core: core, isBusy: showRecorder)
+        .reviewPrompt(core: core, isBusy: showRecorder || importing != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
             createStarterFolders()
-            // Bildschirmfotos zeigen nie die echte Aufnahme (kein Mikrofon im Simulator).
-            if !UserDefaults.standard.bool(forKey: "shotScan") { startRecording() }
+            // Ein Kurzbefehl während des Einstiegs ist damit erfüllt.
+            RecordRequest.shared.take()
+            // Bildschirmfotos zeigen nie die echte Aufnahme (kein Mikrofon im Simulator). Wer mit einer geteilten Datei kam, bekommt zuerst sie.
+            if !UserDefaults.standard.bool(forKey: "shotScan"), ImportInbox.shared.files.isEmpty { startRecording() }
         }
         .onAppear(perform: prepareForScreenshots)
     }
@@ -102,30 +128,58 @@ struct RootView: View {
         switch tab {
         case .home:
             ConversationsView(path: $path, rescued: rescued, onRetryRescue: { Task { await rescue() } },
-                              onDismissRescued: { rescued = Rescue.Report() })
+                              onDismissRescued: { rescued = Rescue.Report() }, onImport: chooseFile)
         case .folders: FoldersView(path: $path)
         case .search: SearchView(path: $path)
         case .me: ProfileView(path: $path)
         }
     }
 
-    /// Weg zur Aufnahme: Gratis-Grenze, noch offene Fragen des iPhones, Einverständnis.
+    private var counted: [Date] { Allowance.counted(conversations.map(\.countedAt), logged: Allowance.logged()) }
+
+    /// Weg zur Aufnahme, für den Knopf, die Aktionstaste, Siri und das Widget derselbe. Fehlt noch eine Erlaubnis, fragt iOS beim Start der
+    /// Aufnahme danach.
     private func startRecording() {
-        let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
-        guard Allowance.canRecord(dates: dates, hasAccess: core.purchases.hasPlus) else {
-            showPlus = true
-            return
+        guard !showRecorder, !showConsent else { return }
+        let asks = ConsentNote.asks(isOn: ConsentNote.isOn, conversations: conversations.count, recorded: Allowance.logged().count)
+        switch RecordPath.next(counted: counted, hasAccess: core.purchases.hasPlus, asksConsent: asks) {
+        case .plus: showPlus = true
+        case .consent: showConsent = true
+        case .record: openRecorder(confirmed: false)
         }
-        questions = OpenQuestions.current
-        if questions.isEmpty { askConsent() } else { showQuestions = true }
     }
 
-    private func askConsent() {
-        if ConsentNote.asks(isOn: ConsentNote.isOn, conversations: conversations.count, recorded: Allowance.logged().count) {
-            showConsent = true
-        } else {
-            openRecorder(confirmed: false)
+    /// Wunsch aus Kurzbefehl oder Widget. Läuft schon eine Aufnahme, ist er erfüllt; liegt etwas anderes offen, wartet er kurz.
+    private func answerRecordRequest() async {
+        guard RecordRequest.shared.askedAt != nil else { return }
+        if showRecorder || showConsent { RecordRequest.shared.take(); return }
+        guard await FreeScreen.wait() else { return }
+        // Danach gibt es keine Wartestelle mehr: Mit `take` endet dieser Auftrag, der Start selbst läuft noch zu Ende.
+        if RecordRequest.shared.take() { startRecording() }
+    }
+
+    // MARK: Tonaufnahmen übernehmen
+
+    private struct ImportState: Equatable {
+        var files: Int
+        var isBusy: Bool
+    }
+
+    /// Eine übernommene Aufnahme zählt wie ein Gespräch; ist die Woche verbraucht, kommt die Bezahlseite statt der Dateiauswahl.
+    private func chooseFile() {
+        if Allowance.canRecord(dates: counted, hasAccess: core.purchases.hasPlus) { showImporter = true } else { showPlus = true }
+    }
+
+    private func takeNextImport() async {
+        guard importing == nil, !showRecorder, !showPlus, !ImportInbox.shared.files.isEmpty else { return }
+        guard await FreeScreen.wait() else { return }
+        guard Allowance.canRecord(dates: counted, hasAccess: core.purchases.hasPlus) else {
+            if importNeedsPlus { ImportInbox.shared.clear() } else { showPlus = true }
+            importNeedsPlus.toggle()
+            return
         }
+        importNeedsPlus = false
+        if let url = ImportInbox.shared.takeFirst() { importing = ImportItem(url: url) }
     }
 
     private func takeNext() -> Bool {
@@ -141,14 +195,16 @@ struct RootView: View {
         if !UserDefaults.standard.bool(forKey: "shotRecord") { Task { await AlertPermission.allowQuietly() } }
     }
 
-    private func save(_ result: RecordingResult) {
+    /// `note`: was die Abschrift beim ersten Zeigen sagen soll (übernommene Datei ohne Text).
+    private func save(_ result: RecordingResult, note: String? = nil) {
         let conversation = Conversation.make(from: result.draft, duration: result.duration)
         context.insert(conversation)
         conversation.gaps = result.draft.gaps ?? []
-        Allowance.note(result.draft.startedAt)
+        Allowance.note(result.draft.countedAt)
         if (try? context.save()) != nil {
             // Der Absturzschutz verschwindet erst, wenn die Tondatei nachweislich lesbar und vollständig ist.
             Task { @MainActor in
+                await Self.unlocked()
                 let done = await Rescue.settle(result.draft, conversation: conversation, store: .standard, context: context)
                 if !done { rescued.waiting = max(1, rescued.waiting) }
             }
@@ -159,8 +215,22 @@ struct RootView: View {
         improveTitle(of: conversation)
         core.notePositiveMoment()
         tab = "home"
-        open(conversation)
-        offerOnce()
+        if let note { TranscriptWork.shared.tell(note, for: conversation.id) }
+        if UIApplication.shared.isProtectedDataAvailable {
+            open(conversation)
+        } else {
+            let mark = Removal.log.count
+            Task { @MainActor in
+                await Self.unlocked()
+                if !Removal.wasDeleted(result.draft.id, since: mark), !showRecorder { open(conversation) }
+            }
+        }
+        offerOnce(asksAlerts: result.draft.importedAt == nil)
+    }
+
+    /// Auf dem Sperrbildschirm beendet: Die fertige Tondatei lässt sich erst nach dem Entsperren lesen. Bis dahin schützen sie die Teilstücke.
+    private static func unlocked() async {
+        while !UIApplication.shared.isProtectedDataAvailable, !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
     }
 
     private func open(_ conversation: Conversation) {
@@ -187,9 +257,14 @@ struct RootView: View {
     /// Gespräche, die durch Absturz oder leeren Akku nicht gespeichert wurden, einmal je Start der App retten.
     private func rescueOnce() async {
         guard !Self.didRescue, !showRecorder else { return }
+        // Gesperrt wären fertige Tondateien nicht lesbar und sähen verloren aus.
+        await Self.unlocked()
+        guard !Self.didRescue, !showRecorder, !Task.isCancelled else { return }
         Self.didRescue = true
         // Reste vom letzten Teilen, falls die App dabei beendet wurde.
         Exporter.clearShared()
+        if importing == nil { ImportInbox.clearLeftovers() }
+        LiveRecording.endLeftovers()
         await rescue()
     }
 
@@ -198,14 +273,17 @@ struct RootView: View {
     }
 
     /// Nach der ersten fertigen Abschrift je einmal, nacheinander: Mitteilung „angehalten“ und danach die Bezahlseite.
-    private func offerOnce() {
+    /// Die Mitteilung betrifft nur eigene Aufnahmen, nach einer übernommenen Datei wird nicht danach gefragt.
+    private func offerOnce(asksAlerts: Bool) {
         let defaults = UserDefaults.standard
         offersPlusNext = !core.purchases.hasPlus && !defaults.bool(forKey: "wortlaut.firstOfferShown")
         Task { @MainActor in
-            let asks = await AlertPermission.status() == .open && !defaults.bool(forKey: "wortlaut.alertsAsked")
+            let asks = asksAlerts && !defaults.bool(forKey: "wortlaut.alertsAsked")
+            var isOpen = false
+            if asks { isOpen = await AlertPermission.status() == .open }
             try? await Task.sleep(for: .seconds(2.5))
-            guard !showRecorder else { return }
-            if asks {
+            guard !showRecorder, importing == nil else { return }
+            if isOpen {
                 defaults.set(true, forKey: "wortlaut.alertsAsked")
                 askAlerts = true
             } else {
@@ -226,8 +304,7 @@ struct RootView: View {
 
     private func createStarterFolders() {
         guard ((try? context.fetchCount(FetchDescriptor<Folder>())) ?? 0) == 0 else { return }
-        let use = UserDefaults.standard.string(forKey: "wortlaut.use")
-        for (index, name) in AppRecipe.starterFolders(for: use).enumerated() {
+        for (index, name) in AppRecipe.starterFolders.enumerated() {
             context.insert(Folder(name: name, colorIndex: index))
         }
         try? context.save()
@@ -242,7 +319,7 @@ struct RootView: View {
         if defaults.bool(forKey: "showPaywall") { showPlus = true }
         if defaults.bool(forKey: "shotConsent") { showConsent = true }
         if defaults.string(forKey: "shotSheet") == "sharing" { path.append(Route.sharing) }
-        if defaults.bool(forKey: "shotQuestions") { questions = OpenQuestions(microphone: false, speech: true); showQuestions = true }
+        if defaults.bool(forKey: "shotImport") { importing = ImportItem(url: AudioImport.folder) }
         switch defaults.string(forKey: "shotRescue") {
         case "waiting": rescued = Rescue.Report(rescued: 0, waiting: 1, lost: 0)
         case "done": rescued = Rescue.Report(rescued: 1, waiting: 0, lost: 0)

@@ -3,8 +3,6 @@
 light
 leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
 01-einstieg -shotStage 0
-einstieg-nutzung -shotStage 0 -shotQuestion 1
-einstieg-fragen -shotStage 0 -shotQuestion 2
 einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 07-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES
 14-bezahlseite-monatlich -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI YES -shotPlan monthly
@@ -30,7 +28,7 @@ luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak 
 suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 profil -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 # Weitere Zustände, die echte Nutzer sehen
-eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotQuestions YES
+tonaufnahme-uebernehmen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotImport YES
 gespraeche-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2
 gespraeche-gerettet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue done
 gespraeche-sprachpaket -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotPack YES
@@ -70,7 +68,7 @@ gross-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -s
 gross-bezahlseite-ohne-ki -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotAI NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-vor-der-abfrage -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-tonaufnahme-uebernehmen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotImport YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

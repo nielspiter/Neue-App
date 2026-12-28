@@ -132,11 +132,6 @@
 "data.share" = "Delen";
 "data.share.body" = "Alleen als u zelf op “Delen” tikt, gaat er een bestand naar de plek waar u het naartoe stuurt.";
 "q.welcome.title" = "U praat. Uw iPhone schrijft mee.";
-"q.use.title" = "Waarvoor wilt u Fonotinta gebruiken?";
-"q.use.health" = "Doktersafspraken";
-"q.use.school" = "School en studie";
-"q.use.work" = "Werk en klanten";
-"q.use.other" = "Iets anders";
 "q.finish" = "Eerste opname starten";
 "demo.1.title" = "Afspraak bij dr. Brandt";
 "demo.1.lines" = "Dr. Brandt#Goedemorgen. Uw bloedwaarden zijn verder in orde, alleen het ijzer is wat laag.|Ik#Moet ik daar iets voor innemen?|Dr. Brandt#Dat hangt ervan af hoe u zich voelt. Bent u de laatste tijd vaak moe?|Ik#Ja, vooral ’s middags. Sinds de zomer ongeveer.|Dr. Brandt#Hebt u meer gesport of anders gegeten?|Ik#Ik loop weer hard, twee keer per week.|Dr. Brandt#Dan klopt het plaatje. Ik zou eerst drie maanden ijzertabletten aanraden.|Ik#Is andere voeding niet genoeg?|Dr. Brandt#Op zichzelf meestal niet. Linzen en havermout helpen, maar langzaam.|Ik#Goed, dan probeer ik het.|Dr. Brandt#Neem de tabletten ’s ochtends in, een half uur voor het ontbijt.|Ik#Ook in het weekend, als ik later opsta?|Dr. Brandt#Ja, het precieze tijdstip maakt niet uit. Als uw maag maar leeg is.|Ik#En als ik er een keer een vergeet?|Dr. Brandt#Sla hem dan over. Nooit twee tegelijk.|Ik#Moet ik iets vermijden?|Dr. Brandt#Koffie en zwarte thee remmen de opname. Wacht daarmee een uur na de tablet.|Ik#Dus eerst de tablet, dan ontbijt en later pas koffie.|Dr. Brandt#Precies. Een glas sinaasappelsap helpt het lichaam om het ijzer op te nemen.|Ik#En wanneer merk ik er iets van?|Dr. Brandt#Meestal na twee tot drie weken. Bloed heeft tijd nodig.|Ik#Goed, dat noteer ik.|Dr. Brandt#Sommige mensen verdragen ze slecht. Dan kiezen we iets anders.|Ik#En als ik duizelig word?|Dr. Brandt#Bij duizeligheid belt u me direct, wacht niet tot de volgende keer.|Ik#Dat doe ik.|Dr. Brandt#Maak aan de balie een afspraak over drie maanden. Dan meten we het ijzer opnieuw.|Ik#Moet ik dan nuchter zijn?|Dr. Brandt#Ja, graag. Drink alleen een glas water.|Ik#En sporten? Kan ik blijven hardlopen?|Dr. Brandt#Zeker, maar rustig aan. Raakt u snel buiten adem, neem dan pauze.|Ik#Dat klinkt haalbaar. Dank u wel.|Dr. Brandt#Graag gedaan. Tot in maart. Beterschap.";
@@ -247,8 +242,6 @@
 "transcript.redo.partly" = "Sommige stukken konden niet opnieuw worden geschreven. Daar staat nog de vorige tekst of een melding van het gat.";
 "q.back" = "Terug";
 "q.next" = "Verder";
-"q.step" = "%d van %d";
-"q.use.sub" = "Daarna maken we twee passende mappen.";
 "q.consent.phrase" = "Mag ik dit gesprek opnemen en laten uitschrijven?";
 "q.price" = "Gratis: %1$d gesprekken per week. Fonotinta Plus: %2$@, op elk moment opzegbaar.";
 "q.price.trial" = "Gratis: %1$d gesprekken per week. Fonotinta Plus: %2$d dagen gratis proberen, daarna %3$@, op elk moment opzegbaar.";
@@ -298,14 +291,6 @@
 "consent.go" = "Ja, opnemen";
 "consent.body" = "Vraag het aan alle betrokkenen. Een vertrouwelijk gesprek heimelijk opnemen is in veel landen strafbaar.";
 "rec.consentDone" = "Iedereen is akkoord";
-"q.ask.two" = "Uw iPhone vraagt zo twee keer iets";
-"q.ask.one" = "Uw iPhone vraagt zo iets";
-"q.ask.mic" = "Microfoon";
-"q.ask.mic.body" = "Neemt het gesprek op.";
-"q.ask.speech" = "Spraakherkenning";
-"q.ask.speech.body" = "Maakt er tekst van, alleen op deze iPhone.";
-"q.ask.nothing" = "Fonotinta verstuurt niets";
-"q.ask.nothing.body" = "Apples vraag noemt versturen, omdat die in alle apps gelijk is.";
 "rec.halt.mic.title" = "De microfoon is bezet";
 "rec.halt.mic.body" = "Bijvoorbeeld door een telefoongesprek. Daarna gaat de opname vanzelf verder.";
 "rec.halt.mic.retry" = "Tik om verder op te nemen.";
@@ -390,3 +375,22 @@
 "summary.other" = "Er wordt net een ander gesprek samengevat. Wacht tot het klaar is.";
 "summary.error.declined" = "Het taalmodel van Apple vat de inhoud van dit gesprek niet samen. Uw transcript blijft ongewijzigd.";
 "summary.gaps" = "Een deel van het gesprek ontbreekt in het transcript en dus ook hier.";
+/* Startordner (FM3) */
+"folder.private" = "Privé";
+/* Tonaufnahmen übernehmen (FM1) */
+"home.import" = "Opname importeren";
+"import.title" = "Opname wordt geïmporteerd";
+"import.body" = "Houd Fonotinta zolang geopend. Het uitschrijven gebeurt op deze iPhone, uw bestand blijft ongewijzigd. Het telt als een nieuw gesprek.";
+"import.reading" = "Geluid wordt gelezen: %d%%";
+"import.failed.title" = "Dat is niet gelukt";
+"import.failed.unreadable" = "Dit bestand kan niet als opname worden gelezen. Misschien is het beschadigd of beveiligd. Er is niets geïmporteerd.";
+"import.failed.short" = "De opname is korter dan een seconde. Er is niets geïmporteerd.";
+"import.failed.space" = "Er is te weinig ruimte vrij op de iPhone. Maak eerst ruimte vrij. Er is niets geïmporteerd.";
+"import.notAllowed" = "Het geluid is geïmporteerd, de tekst ontbreekt nog. Sta spraakherkenning toe in de iPhone-instellingen en tik daarna op “Transcript opnieuw maken”.";
+"import.noText" = "Het geluid is geïmporteerd, maar het uitschrijven is niet gelukt. Tik op “Transcript opnieuw maken” om het opnieuw te proberen.";
+"transcript.redo.import" = "Het uitschrijven is gestopt omdat er een opname werd geïmporteerd. De huidige tekst blijft staan.";
+/* Kurzbefehl und Live-Anzeige (FM2) */
+"intent.record.title" = "Opname starten";
+"intent.record.description" = "Opent Fonotinta en start een opname. De app vraagt eerst naar de toestemming.";
+"intent.stop.title" = "Opname stoppen";
+"live.stale" = "Fonotinta openen";

@@ -1,0 +1,5 @@
+/* Texte der Erweiterung (Widget/WortlautWidget.swift), in der Sprache des iPhones */
+"widget.record.name" = "Aufnehmen";
+"widget.record.title" = "Aufnehmen";
+"widget.record.description" = "Ein Tipp führt zur Aufnahme. Vorher fragt Fonotinta nach dem Einverständnis.";
+"intent.stop.title" = "Aufnahme beenden";

@@ -167,7 +167,7 @@ struct ProfileView: View {
 
     /// Ohne Abo: je Gratis-Gespräch dieser Woche ein Stück, dunkel = schon aufgenommen.
     private var freeWeek: some View {
-        let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
+        let dates = Allowance.counted(conversations.map(\.countedAt), logged: Allowance.logged())
         let left = Allowance.leftThisWeek(dates: dates, now: AppClock.now)
         return Button { openPlus() } label: {
             VStack(alignment: .leading, spacing: 10) {

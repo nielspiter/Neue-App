@@ -39,12 +39,16 @@ final class TranscriptWork {
     /// Die Aufnahme liegt über allem: Sie braucht die Spracherkennung für sich, und Meldungen warten bis danach.
     private(set) var isRecording = false
 
-    func recorder(isOpen: Bool) {
+    /// Dasselbe gilt, solange eine Tondatei übernommen wird; `reason` sagt dann etwas anderes.
+    func recorder(isOpen: Bool, reason: String = T("transcript.redo.stopped")) {
         isRecording = isOpen
         guard isOpen, let job else { return }
-        messages[job.id] = T("transcript.redo.stopped")
+        messages[job.id] = reason
         cancel()
     }
+
+    /// Was die Abschrift eines eben übernommenen Gesprächs beim ersten Zeigen sagen soll.
+    func tell(_ message: String, for id: UUID) { messages[id] = message }
 
     /// Das Gespräch wurde gelöscht (`nil` = alle): nicht weiterrechnen.
     func forget(_ id: UUID?) {

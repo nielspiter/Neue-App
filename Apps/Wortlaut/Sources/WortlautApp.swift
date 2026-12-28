@@ -71,8 +71,7 @@ struct WortlautApp: App {
                 if isSpeechCheck {
                     speechCheck
                 } else if stage == 0 {
-                    WelcomeView { use in
-                        UserDefaults.standard.set(use, forKey: "wortlaut.use")
+                    WelcomeView {
                         core.wantsImmediateScan = true
                         withAnimation(.easeInOut) { stage = 2 }
                     }
@@ -88,6 +87,10 @@ struct WortlautApp: App {
             #if DEBUG
             .onAppear { PhotoCurtain.shared.cover() }
             #endif
+            // Geteilte Tondatei oder Tipp auf das Widget. Gesammelt wird hier, damit auch vor dem Ende des Einstiegs nichts verloren geht.
+            .onOpenURL { url in
+                if url.isFileURL { ImportInbox.shared.add(url) } else if RecordLink.matches(url) { RecordRequest.shared.ask() }
+            }
             .tint(AppRecipe.Palette.ink)
             .environment(core)
             .environment(\.theme, AppRecipe.theme)

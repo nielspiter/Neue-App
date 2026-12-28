@@ -509,15 +509,19 @@ final class LanguageAndPlusTests: XCTestCase {
         }
     }
 
-    /// Vor Apples Fragen: je ein kurzer Satz, und dass nichts gesendet wird, steht als eigene Aussage da.
-    func testQuestionsAreShortAndSayNothingIsSent() {
+    /// Beim Übernehmen: jeder Zustand und jeder Fehler hat in jeder Sprache eigene Worte, und der Name des Menüpunkts darin stimmt.
+    @MainActor
+    func testImportHasWordsInEveryLanguage() {
         for code in AppLanguageChoice.codes {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
-            XCTAssertTrue(T("q.ask.nothing").contains("Fonotinta"), code)
-            for text in [T("q.ask.mic.body"), T("q.ask.speech.body"), T("q.ask.nothing.body")] {
-                XCTAssertLessThanOrEqual(text.count, 84, "\(code): \(text)")
-                XCTAssertFalse(text.contains("q.ask"), "\(code): \(text)")
+            let reasons = [AudioImport.Failure.unreadable, .short, .space].map { ImportSheet.reason($0) }
+            XCTAssertEqual(Set(reasons).count, 3, code)
+            let notes = [FileTranscriber.Failure.notAllowed, .unsupported, .failed].map { ImportJob.note(for: $0) }
+            XCTAssertEqual(Set(notes).count, 3, code)
+            for text in reasons + notes + [T("import.title"), T("import.body"), T("home.import"), T("live.stale"), T("transcript.redo.import")] {
+                XCTAssertFalse(text.contains("import.") || text.contains("live.") || text.contains("redo.") || text.contains("REDO"), "\(code): \(text)")
             }
+            XCTAssertTrue(notes[0].contains(T("transcript.redo")) && notes[2].contains(T("transcript.redo")), code)
         }
     }
 

@@ -132,11 +132,6 @@
 "data.share" = "Sharing";
 "data.share.body" = "A file only goes where you send it when you tap “Share” yourself.";
 "q.welcome.title" = "You talk. Your iPhone writes it down.";
-"q.use.title" = "What will you use Fonotinta for?";
-"q.use.health" = "Doctor’s visits";
-"q.use.school" = "School and studies";
-"q.use.work" = "Work and clients";
-"q.use.other" = "Something else";
 "q.finish" = "Start first recording";
 "demo.1.title" = "Dr. Brandt appointment";
 "demo.1.lines" = "Dr. Brandt#Good morning. Your blood results look fine, only your iron is a little low.|Me#Do I need to take something for that?|Dr. Brandt#That depends on how you feel. Have you been tired a lot lately?|Me#Yes, mostly in the afternoons. Since about the summer.|Dr. Brandt#Have you been doing more sport or eating differently?|Me#I’ve started running again, twice a week.|Dr. Brandt#Then it all fits. I’d suggest three months of iron tablets to begin with.|Me#Isn’t a change of diet enough?|Dr. Brandt#Usually not on its own. Lentils and oats help, but slowly.|Me#All right, I’ll give it a try.|Dr. Brandt#Take the tablets in the morning, half an hour before breakfast.|Me#At weekends too, when I get up later?|Dr. Brandt#Yes, the exact time isn’t important. Your stomach should just be empty.|Me#And if I forget one?|Dr. Brandt#Then leave it out. Never take two at once.|Me#Is there anything I should avoid?|Dr. Brandt#Coffee and black tea slow the absorption. Wait about an hour after the tablet.|Me#So the tablet first, then breakfast, and coffee later on.|Dr. Brandt#Exactly. A glass of orange juice with it helps your body absorb the iron.|Me#And when will I notice a difference?|Dr. Brandt#Usually after two to three weeks. Blood takes its time.|Me#Good, I’ll make a note of that.|Dr. Brandt#Some people don’t tolerate them well. Then we switch to something else.|Me#And what if I feel dizzy?|Dr. Brandt#Then please call me straight away, don’t wait for the next visit.|Me#I will.|Dr. Brandt#Please book an appointment at the front desk in three months. Then we’ll measure your iron again.|Me#Do I have to fast for that?|Dr. Brandt#Yes, please. Just drink a glass of water.|Me#And sport? Can I keep running?|Dr. Brandt#Definitely, but take it easy. If you get out of breath quickly, take a break.|Me#That sounds doable. Thank you.|Dr. Brandt#You’re welcome. See you in March, then. Get well soon.";
@@ -247,8 +242,6 @@
 "transcript.redo.partly" = "Some parts couldn’t be rewritten. The previous text or a note about the gap remains there.";
 "q.back" = "Back";
 "q.next" = "Continue";
-"q.step" = "%d of %d";
-"q.use.sub" = "We’ll set up two matching folders for you.";
 "q.consent.phrase" = "Mind if I record this and have it transcribed?";
 "q.price" = "Free: %1$d conversations a week. Fonotinta Plus: %2$@, cancel anytime.";
 "q.price.trial" = "Free: %1$d conversations a week. Fonotinta Plus: free for %2$d days, then %3$@, cancel anytime.";
@@ -298,14 +291,6 @@
 "consent.go" = "Yes, record";
 "consent.body" = "Please ask everyone involved. Secretly recording a private conversation is illegal in many countries.";
 "rec.consentDone" = "Everyone agreed";
-"q.ask.two" = "Your iPhone will ask you twice";
-"q.ask.one" = "Your iPhone will ask you";
-"q.ask.mic" = "Microphone";
-"q.ask.mic.body" = "Records the conversation.";
-"q.ask.speech" = "Speech recognition";
-"q.ask.speech.body" = "Turns it into text, only on this iPhone.";
-"q.ask.nothing" = "Fonotinta sends nothing";
-"q.ask.nothing.body" = "Apple’s question mentions sending because it reads the same in every app.";
 "rec.halt.mic.title" = "The microphone is in use";
 "rec.halt.mic.body" = "For example by a call. Recording then continues by itself.";
 "rec.halt.mic.retry" = "Tap to keep recording.";
@@ -390,3 +375,22 @@
 "summary.other" = "Another conversation is being summarised. Please wait until it is done.";
 "summary.error.declined" = "Apple’s language model won’t summarise the content of this conversation. Your transcript stays unchanged.";
 "summary.gaps" = "Part of the conversation is missing from the transcript and therefore from this summary.";
+/* Startordner (FM3) */
+"folder.private" = "Personal";
+/* Tonaufnahmen übernehmen (FM1) */
+"home.import" = "Import a recording";
+"import.title" = "Importing the recording";
+"import.body" = "Please keep Fonotinta open meanwhile. Transcribing happens on this iPhone, and your file stays unchanged. It counts as one new conversation.";
+"import.reading" = "Reading the audio: %d%%";
+"import.failed.title" = "That didn’t work";
+"import.failed.unreadable" = "This file can’t be read as a recording. It may be damaged or protected. Nothing was imported.";
+"import.failed.short" = "The recording is shorter than one second. Nothing was imported.";
+"import.failed.space" = "There isn’t enough free storage on this iPhone. Please free up space first. Nothing was imported.";
+"import.notAllowed" = "The audio is imported, the text is still missing. Please allow speech recognition in iPhone Settings, then tap “Recreate transcript”.";
+"import.noText" = "The audio is imported, but transcribing didn’t work. Tap “Recreate transcript” to try again.";
+"transcript.redo.import" = "Transcribing stopped because a recording was imported. The current transcript is unchanged.";
+/* Kurzbefehl und Live-Anzeige (FM2) */
+"intent.record.title" = "Start recording";
+"intent.record.description" = "Opens Fonotinta and starts a recording. The app asks for consent first.";
+"intent.stop.title" = "Stop recording";
+"live.stale" = "Open Fonotinta";

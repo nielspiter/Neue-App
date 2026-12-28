@@ -13,8 +13,13 @@ struct RecordingDraft: Codable, Equatable, Sendable {
     var gaps: [Gap]?
     /// Ordentlich beendet: `elapsed` ist dann die genaue Länge. (Freiwillig wie `gaps`.)
     var isFinished: Bool?
+    /// Von außen übernommen: wann, und wie die Datei hieß. (Freiwillig wie `gaps`.)
+    var importedAt: Date?
+    var importName: String?
 
     var fileName: String { id.uuidString + ".m4a" }
+    /// Dieser Zeitpunkt zählt für die Gratis-Woche.
+    var countedAt: Date { importedAt ?? startedAt }
 }
 
 /// Absturzschutz: je Aufnahme ein Ordner mit Zwischenstand und Ton-Teilstücken. Er verschwindet erst, wenn das
@@ -261,7 +266,7 @@ enum Rescue {
                 report.waiting += 1
                 continue
             }
-            Allowance.note(draft.startedAt)
+            Allowance.note(draft.countedAt)
             if restored == .blocked {
                 report.waiting += 1
             } else {
@@ -306,13 +311,17 @@ extension Conversation {
     static func make(from draft: RecordingDraft, duration: Double, hasAudio: Bool = true) -> Conversation {
         let stamp = draft.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguageChoice.locale))
         let segments = Marks.apply(draft.marks, to: draft.segments)
+        // Eine übernommene Datei bringt einen Namen mit; er ist besser als „Gespräch vom …“.
+        let name = draft.importName ?? ""
+        let fallback = name.isEmpty ? T("conversation.untitled", stamp) : name
         let conversation = Conversation(
-            title: TitleSuggestion.make(from: segments, languageCode: draft.languageCode, fallback: T("conversation.untitled", stamp)),
+            title: TitleSuggestion.make(from: segments, languageCode: draft.languageCode, fallback: fallback),
             createdAt: draft.startedAt, duration: duration, audioFile: hasAudio ? draft.fileName : "",
             segments: segments, languageCode: draft.languageCode
         )
         conversation.markTimes = draft.marks
         conversation.gaps = draft.gaps ?? []
+        conversation.importedAt = draft.importedAt
         return conversation
     }
 }
@@ -347,9 +356,9 @@ enum Removal {
         return true
     }
 
-    /// Alle Gespräche, Ordner, Tondateien, Rettungsordner, Suchbegriffe und Zwischendateien. `false`: Es ist noch etwas da.
+    /// Alle Gespräche, Ordner, Tondateien, Rettungsordner, Suchbegriffe, Zwischendateien und geteilte Dateien im Eingang. `false`: Es ist noch etwas da.
     static func deleteEverything(store: RescueStore = .standard, context: ModelContext, defaults: UserDefaults = .standard,
-                                 temporary: URL = FileManager.default.temporaryDirectory) -> Bool {
+                                 temporary: URL = FileManager.default.temporaryDirectory, inbox: URL = ImportInbox.folder) -> Bool {
         // Einzeln löschen: Das Sammel-Löschen erreicht schon geladene Objekte nicht zuverlässig.
         do {
             for item in try context.fetch(FetchDescriptor<Conversation>()) { context.delete(item) }
@@ -364,7 +373,7 @@ enum Removal {
         TranscriptWork.shared.forget(nil)
         SummaryWork.shared.forget(nil)
         store.clearAll()
-        for folder in [store.recordings, temporary] {
+        for folder in [store.recordings, temporary, inbox] {
             for url in contents(of: folder) { try? FileManager.default.removeItem(at: url) }
         }
         for key in [RecentSearches.storageKey, "wortlaut.use", "core.onboarding.answers"] { defaults.removeObject(forKey: key) }

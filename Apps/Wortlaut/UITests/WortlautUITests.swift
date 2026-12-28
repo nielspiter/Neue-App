@@ -103,21 +103,35 @@ final class WortlautUITests: XCTestCase {
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
     }
 
-    /// Vor „Erste Aufnahme starten“ fragt die App nichts, erst danach.
-    func testFirstStartAsksOnlyAfterTheButton() {
+    /// Ein Tipp führt zum Einverständnis; das iPhone fragt erst danach, und eine Seite dazwischen gibt es nicht.
+    func testFirstStartIsOneTapAndConsent() {
+        // Beispiele früherer Tests würden die Gratis-Woche verbrauchen.
+        launch(["-seedEmpty", "YES", "-startTab", "home"])
+        XCTAssertTrue(text(containing: "Noch kein Gespräch").waitForExistence(timeout: 20))
+        app.terminate()
         app.resetAuthorizationStatus(for: .microphone)
-        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-shotStage", "0", "-shotQuestion", "2"]
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-shotStage", "0", "-qaPlan", "free", "-wortlaut.recordedAt", "()"]
         app.launch()
         let start = app.buttons["welcome.next"]
         XCTAssertTrue(start.waitForExistence(timeout: 20))
-        XCTAssertTrue(text(containing: "Fonotinta sendet nichts").exists)
+        XCTAssertTrue(text(containing: "Gespräche je Woche").exists, "Was gratis ist, steht vor dem ersten Tipp da")
+        start.tap()
+        let consent = app.buttons["consent.go"]
+        XCTAssertTrue(consent.waitForExistence(timeout: 20), "Als Nächstes kommt das Einverständnis")
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         XCTAssertFalse(alert.waitForExistence(timeout: 3), "Zu früh gefragt")
-        start.tap()
+        consent.tap()
         XCTAssertTrue(answerSystemAlert(allow: false), "Jetzt kommt die Frage nach dem Mikrofon")
-        // Die zweite Frage (Spracherkennung) kommt nur, wenn sie auf diesem Simulator noch offen ist. Erlaubt, damit
-        // `ZSpeechFileUITests` danach wirklich prüfen kann.
-        _ = answerSystemAlert(allow: true, timeout: 5)
+        XCTAssertTrue(text(containing: "Ohne Zugriff auf das Mikrofon").waitForExistence(timeout: 20))
+    }
+
+    /// „Tonaufnahme übernehmen“ steht auf der Startseite und ist groß genug zum Treffen.
+    func testImportIsOnTheHomePage() {
+        launch(["-seedDemo", "YES", "-startTab", "home", "-qaPlan", "free"])
+        let button = app.buttons["home.import"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 20))
+        XCTAssertGreaterThanOrEqual(button.frame.height, 43)
+        XCTAssertGreaterThanOrEqual(button.frame.width, 43)
     }
 
     func testRedoMenuOffersTheLanguage() {

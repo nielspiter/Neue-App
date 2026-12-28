@@ -132,11 +132,6 @@
 "data.share" = "Teilen";
 "data.share.body" = "Nur wenn Sie selbst auf „Teilen“ tippen, geht eine Datei dorthin, wohin Sie sie schicken.";
 "q.welcome.title" = "Sie reden. Ihr iPhone schreibt mit.";
-"q.use.title" = "Wofür möchten Sie Fonotinta nutzen?";
-"q.use.health" = "Arzttermine";
-"q.use.school" = "Schule und Studium";
-"q.use.work" = "Arbeit und Kunden";
-"q.use.other" = "Etwas anderes";
 "q.finish" = "Erste Aufnahme starten";
 "demo.1.title" = "Arzttermin Dr. Brandt";
 "demo.1.lines" = "Dr. Brandt#Guten Morgen. Ihre Blutwerte sind so weit unauffällig, nur das Eisen ist etwas niedrig.|Ich#Muss ich da etwas einnehmen?|Dr. Brandt#Das hängt davon ab, wie Sie sich fühlen. Sind Sie in letzter Zeit oft müde?|Ich#Ja, vor allem nachmittags. Seit dem Sommer ungefähr.|Dr. Brandt#Haben Sie mehr Sport gemacht oder anders gegessen?|Ich#Ich laufe wieder, zweimal in der Woche.|Dr. Brandt#Dann passt das zusammen. Ich würde zunächst drei Monate Eisentabletten empfehlen.|Ich#Reicht nicht auch die Ernährung?|Dr. Brandt#Allein meist nicht. Linsen und Haferflocken helfen, aber langsam.|Ich#Gut, dann probiere ich es.|Dr. Brandt#Nehmen Sie die Tabletten morgens, eine halbe Stunde vor dem Frühstück.|Ich#Auch am Wochenende, wenn ich später aufstehe?|Dr. Brandt#Ja, die Uhrzeit ist nicht entscheidend. Nur der Magen sollte leer sein.|Ich#Und wenn ich einmal eine vergesse?|Dr. Brandt#Dann lassen Sie sie aus. Nie zwei auf einmal.|Ich#Sollte ich auf etwas verzichten?|Dr. Brandt#Kaffee und schwarzer Tee hemmen die Aufnahme. Warten Sie damit nach der Tablette etwa eine Stunde.|Ich#Also erst die Tablette, dann Frühstück und der Kaffee am Vormittag.|Dr. Brandt#Genau. Ein Glas Orangensaft dazu hilft dem Körper, das Eisen aufzunehmen.|Ich#Und wann merke ich etwas davon?|Dr. Brandt#Meist nach zwei bis drei Wochen. Das Blut braucht seine Zeit.|Ich#Gut, das notiere ich mir.|Dr. Brandt#Manche vertragen die Tabletten schlecht. Dann wechseln wir das Mittel.|Ich#Und wenn mir schwindelig wird?|Dr. Brandt#Dann rufen Sie mich bitte gleich an, nicht erst zum nächsten Termin.|Ich#Mache ich.|Dr. Brandt#Machen Sie vorn bitte einen Termin in drei Monaten. Dann messen wir das Eisen noch einmal.|Ich#Muss ich dafür nüchtern sein?|Dr. Brandt#Ja, bitte. Trinken Sie nur ein Glas Wasser.|Ich#Und der Sport? Kann ich weiter laufen?|Dr. Brandt#Unbedingt, aber ruhig. Wenn Sie schnell außer Atem kommen, machen Sie eine Pause.|Ich#Das klingt machbar. Vielen Dank.|Dr. Brandt#Gern. Dann sehen wir uns im März. Gute Besserung.";
@@ -247,8 +242,6 @@
 "transcript.redo.partly" = "Einige Stellen ließen sich nicht neu schreiben. Dort steht weiter der bisherige Text oder ein Hinweis auf die Lücke.";
 "q.back" = "Zurück";
 "q.next" = "Weiter";
-"q.step" = "%d von %d";
-"q.use.sub" = "Danach legen wir zwei passende Ordner an.";
 "q.consent.phrase" = "Darf ich das Gespräch aufnehmen und mitschreiben lassen?";
 "q.price" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus: %2$@, jederzeit kündbar.";
 "q.price.trial" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus: %2$d Tage gratis testen, danach %3$@, jederzeit kündbar.";
@@ -298,14 +291,6 @@
 "consent.go" = "Ja, aufnehmen";
 "consent.body" = "Bitte fragen Sie alle Beteiligten. Ein vertrauliches Gespräch heimlich aufzunehmen, ist in Deutschland strafbar.";
 "rec.consentDone" = "Alle sind einverstanden";
-"q.ask.two" = "Ihr iPhone fragt gleich zweimal";
-"q.ask.one" = "Ihr iPhone fragt gleich";
-"q.ask.mic" = "Mikrofon";
-"q.ask.mic.body" = "Nimmt das Gespräch auf.";
-"q.ask.speech" = "Spracherkennung";
-"q.ask.speech.body" = "Macht daraus Text, nur auf diesem iPhone.";
-"q.ask.nothing" = "Fonotinta sendet nichts";
-"q.ask.nothing.body" = "Apples Frage spricht vom Senden, weil sie in allen Apps gleich lautet.";
 "rec.halt.mic.title" = "Das Mikrofon ist belegt";
 "rec.halt.mic.body" = "Zum Beispiel durch einen Anruf. Danach geht es von selbst weiter.";
 "rec.halt.mic.retry" = "Tippen Sie, um weiter aufzunehmen.";
@@ -390,3 +375,22 @@
 "summary.other" = "Gerade wird ein anderes Gespräch zusammengefasst. Bitte warten Sie, bis es fertig ist.";
 "summary.error.declined" = "Apples Sprachmodell fasst den Inhalt dieses Gesprächs nicht zusammen. Ihre Abschrift bleibt unverändert.";
 "summary.gaps" = "Ein Teil des Gesprächs fehlt in der Abschrift und damit auch hier.";
+/* Startordner (FM3) */
+"folder.private" = "Privat";
+/* Tonaufnahmen übernehmen (FM1) */
+"home.import" = "Tonaufnahme übernehmen";
+"import.title" = "Tonaufnahme wird übernommen";
+"import.body" = "Bitte lassen Sie Fonotinta so lange geöffnet. Abgeschrieben wird auf diesem iPhone, Ihre Datei bleibt unverändert. Es zählt wie ein neues Gespräch.";
+"import.reading" = "Ton wird gelesen: %d %%";
+"import.failed.title" = "Das hat nicht geklappt";
+"import.failed.unreadable" = "Diese Datei lässt sich nicht als Tonaufnahme lesen. Vielleicht ist sie beschädigt oder geschützt. Es wurde nichts übernommen.";
+"import.failed.short" = "Die Aufnahme ist kürzer als eine Sekunde. Es wurde nichts übernommen.";
+"import.failed.space" = "Auf dem iPhone ist zu wenig Speicher frei. Bitte zuerst Platz schaffen. Es wurde nichts übernommen.";
+"import.notAllowed" = "Der Ton ist übernommen, der Text fehlt noch. Bitte erlauben Sie die Spracherkennung in den iPhone-Einstellungen und tippen Sie danach auf „Abschrift neu erstellen“.";
+"import.noText" = "Der Ton ist übernommen, die Abschrift hat nicht geklappt. Tippen Sie auf „Abschrift neu erstellen“, um es noch einmal zu versuchen.";
+"transcript.redo.import" = "Das Abschreiben wurde angehalten, weil eine Tonaufnahme übernommen wurde. Die bisherige Abschrift bleibt.";
+/* Kurzbefehl und Live-Anzeige (FM2) */
+"intent.record.title" = "Aufnahme starten";
+"intent.record.description" = "Öffnet Fonotinta und startet eine Aufnahme. Vorher fragt die App nach dem Einverständnis.";
+"intent.stop.title" = "Aufnahme beenden";
+"live.stale" = "Fonotinta öffnen";

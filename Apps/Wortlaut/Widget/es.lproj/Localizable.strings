@@ -1,0 +1,5 @@
+/* Texte der Erweiterung (Widget/WortlautWidget.swift), in der Sprache des iPhones */
+"widget.record.name" = "Grabar";
+"widget.record.title" = "Grabar";
+"widget.record.description" = "Un toque lleva a la grabación. Antes, Fonotinta pregunta por el consentimiento.";
+"intent.stop.title" = "Detener la grabación";

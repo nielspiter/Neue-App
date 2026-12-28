@@ -67,6 +67,8 @@ final class Conversation {
     var isSummaryOutdated: Bool?
     /// Abgehakte Punkte aus „Zu erledigen“ (JSON `[String]`).
     var doneTasksData: Data?
+    /// Wann die Tondatei von außen übernommen wurde (`nil` = selbst aufgenommen). `createdAt` ist dann der Tag der Aufnahme.
+    var importedAt: Date?
     var folder: Folder?
 
     init(title: String, createdAt: Date = .now, duration: Double = 0, audioFile: String = "",
@@ -126,6 +128,9 @@ final class Conversation {
         if !old.segments.isEmpty, !old.hasSameText(as: new) { kept.insert(old, at: 0) }
         previousVersions = TranscriptVersion.trimmed(kept)
     }
+
+    /// Zählt für die Gratis-Woche an diesem Tag: Eine alte, heute übernommene Aufnahme zählt heute.
+    var countedAt: Date { importedAt ?? createdAt }
 
     /// Kennung der Aufnahme; so heißt auch ihr Ordner im Absturzschutz.
     var recordingID: UUID? { UUID(uuidString: (audioFile as NSString).deletingPathExtension) }

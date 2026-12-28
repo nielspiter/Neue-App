@@ -18,7 +18,7 @@ extension Recorder {
                             freeBytes: { isFull ? 10_000_000 : Storage.freeBytes() })
         }
         #endif
-        return Recorder()
+        return Recorder(display: LiveRecording())
     }
 }
 

@@ -120,15 +120,8 @@ enum AppRecipe {
     /// Der Kern verlangt einen Inhalt für seine eigene Bezahlseite. Gezeigt wird immer `PlusView`.
     static let paywall = PaywallContent(headline: "Fonotinta Plus", benefits: [])
 
-    /// Ordner, die nach dem Einstieg passend zur Antwort angelegt werden.
-    static func starterFolders(for use: String?) -> [String] {
-        switch use {
-        case "health": return [T("folder.health"), T("folder.work")]
-        case "school": return [T("folder.school"), T("folder.study")]
-        case "work": return [T("folder.work"), T("folder.health")]
-        default: return [T("folder.health"), T("folder.work")]
-        }
-    }
+    /// Ordner, die nach dem Einstieg da sind: für alle dieselben, umbenennen kann man sie jederzeit.
+    static var starterFolders: [String] { [T("folder.private"), T("folder.work")] }
 }
 
 /// `Font.system(size:)` wüchse allein nicht mit. Obergrenzen (`quietText` und andere) gelten, wenn sie außen herum stehen.

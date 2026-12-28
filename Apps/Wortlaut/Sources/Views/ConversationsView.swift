@@ -10,6 +10,8 @@ struct ConversationsView: View {
     var rescued = Rescue.Report()
     var onRetryRescue: () -> Void = {}
     var onDismissRescued: () -> Void = {}
+    /// „Tonaufnahme übernehmen“: eine Datei wählen.
+    var onImport: () -> Void = {}
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
@@ -42,7 +44,14 @@ struct ConversationsView: View {
 
     private var list: some View {
         List {
-            homeTitle.plainRow(top: 12, bottom: 6)
+            HStack(alignment: .center, spacing: 12) {
+                homeTitle.frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onImport) { HeadIcon(symbol: "square.and.arrow.down") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("home.import"))
+                    .accessibilityIdentifier("home.import")
+            }
+            .plainRow(top: 12, bottom: 6)
             if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
             if showsPack { packNote.plainRow(top: 6, bottom: 8) }
             if conversations.isEmpty {
@@ -73,7 +82,7 @@ struct ConversationsView: View {
 
     /// Wächst als einzige Hauptüberschrift bis zur größten Stufe mit: Darunter wächst auch der Satz so weit.
     private var homeTitle: some View {
-        FitText(text: T("home.title"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
+        FitText(text: T("home.title"), size: 34, weight: .semibold, style: .largeTitle, inset: 56).foregroundStyle(P.ink)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -217,6 +226,15 @@ struct ConversationsView: View {
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
+            Button(action: onImport) {
+                Text(T("home.import"))
+                    .font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                    .underline()
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             if showsAllowance { allowanceLine }
             Text(T("home.tips")).typo(19, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                 .keepsWordsWhole()
@@ -257,7 +275,7 @@ struct ConversationsView: View {
     }
 
     private var allowanceLine: some View {
-        let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged()), now: now)
+        let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.countedAt), logged: Allowance.logged()), now: now)
         return Button(action: openPlus) {
             Text(left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left))
                 .font(.subheadline).foregroundStyle(P.muted)

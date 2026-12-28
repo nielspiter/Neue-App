@@ -1,0 +1,5 @@
+/* Texte der Erweiterung (Widget/WortlautWidget.swift), in der Sprache des iPhones */
+"widget.record.name" = "Opnemen";
+"widget.record.title" = "Opnemen";
+"widget.record.description" = "Eén tik leidt naar de opname. Fonotinta vraagt eerst naar de toestemming.";
+"intent.stop.title" = "Opname stoppen";

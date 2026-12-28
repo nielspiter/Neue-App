@@ -13,7 +13,7 @@ Ton und Text werden von der App nie übertragen.
   Ordner (über die 2 Start-Ordner hinaus), Teilen als PDF und Untertitel, Zusammenfassung (nur wo das iPhone sie kann).
   Bezahlseite erscheint von selbst genau einmal: nach der ersten fertigen Abschrift.
 - Aufbau (Meisterbau 25.12.2026, Welt „Hellzeile“): eigene Menüleiste `AppShell` (vier Bereiche mit Wort, nur bei den
-  Gesprächen darüber „Aufnehmen“) · Einstieg in drei Schritten (`WelcomeView`: Beispiel, wofür, die zwei Fragen des iPhones) · eigene Bezahlseite
+  Gesprächen darüber „Aufnehmen“) · Einstieg auf einer Seite (`WelcomeView`: Beispiel und Preis; danach das Einverständnis, die Fragen des iPhones stellt die Aufnahme) · eigene Bezahlseite
   `PlusView` · alle Seiten auf einem Seitenstapel (`RootView`) · Grund weiß, eine Schrift: San Francisco (`typo`).
 - Farbregel: Kopiertinte gehört nur dem, was andere gesagt haben (Streifen, Faden). Rot steht nur für die laufende Aufnahme
   (Punkt am Wort und Schreibpunkt), deren Spur und Faden sind grau. Alles zum Tippen ist Tinte.
@@ -49,6 +49,10 @@ Ton und Text werden von der App nie übertragen.
 - Verlässlichkeit (22.12.): Anruf/Siri/Kopfhörer halten an und setzen von selbst fort (`Recorder`), sonst Mitteilung.
   Absturzschutz: Zwischenstand und 10-s-Teilstücke in `Application Support/Rescue`, Rettung beim nächsten Start (`Rescue`).
   „Abschrift neu erstellen“ aus der Tondatei (`FileTranscriber`).
+- Tonaufnahmen übernehmen (`AudioImport`, `ImportSheet`): „Teilen“ aus anderen Apps oder Knopf oben auf der Startseite. Umrechnen (m4a mono) und
+  abschreiben in der Zwischenablage, erst dann in einem Zug ablegen; Abbruch lässt nichts zurück. Zählt am Tag der Übernahme (`countedAt`).
+- Kurzbefehl „Aufnahme starten“ und Widget (`RecordShortcut`, `RecordRequest`) gehen durch `RootView.startRecording` wie der Knopf. Live-Anzeige
+  (`LiveRecording`, `Widget/`): Zustand, Zeit, Stopp, kein Text. Keine Pause dort: Aus dem Hintergrund darf iOS-Ton nicht neu starten.
 - Markenzeichen: **Gesprächsstreifen** (`Band`, `BandLayout`, `ConversationBand`): eine Reihe je Stimme (`BandRows`), unten „Ich“, ohne
   Namen grau in der Mitte. Je Absatz ein Stück, so lang wie gesprochen; ab 80 Stücken zusammengefasst. Ab vier Personen teilen sich
   alle weiteren die mittlere Reihe. Fähnchen = markiert, gestrichelte Lücke = kein Ton. In der
@@ -64,7 +68,8 @@ Ton und Text werden von der App nie übertragen.
   `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI YES|NO` (Bezahlseite mit oder ohne Zusammenfassung; ohne Angabe entscheidet das Gerät, auch der Simulator), `-shotGrips`, `-shotTurns`, `-shotCheck` („Wer spricht?“), `-demoBreak` (Unterbrechung ohne Ton).
 
 ## Offen
-- Live-Aktivität (Pause/Stopp auf dem Sperrbildschirm), Widget, Kurzbefehl für den Action-Button (eigenes Ziel).
+- Am Gerät ungeprüft: Live-Anzeige (Zeit und Stopp gesperrt), Aktionstaste, Siri, Widget, „Teilen“ aus Sprachmemos und Mail, mp3.
+- App-ID `com.nielspiter.wortlaut.widget` bei Apple (neues Erweiterungs-Ziel `WortlautWidget`).
 - Am Gerät ungeprüft: echtes Mikrofon und echte Erkennung (60 Min.), Anruf, Kopfhörer, gesperrter Bildschirm, `SpeechAnalyzer`,
   Zusammenfassung mit Apple Intelligence. Im Simulator laufen dafür Nachbauten (`Tests/RecorderTests.swift`).
 - Entscheidung: Aufnahmen aus der iPhone-Sicherung ausnehmen? (zurzeit nicht).

@@ -67,6 +67,8 @@ final class Recorder {
     @ObservationIgnored private let speech: any SpeechEngine
     @ObservationIgnored private let store: RescueStore
     @ObservationIgnored private let alerts: any StopAlerts
+    /// Anzeige außerhalb der App (Sperrbildschirm); `nil` = keine.
+    @ObservationIgnored private let display: (any RecordingDisplay)?
     @ObservationIgnored private let timing: Timing
     @ObservationIgnored private var tap: AudioTap?
     @ObservationIgnored private var assembler = TranscriptAssembler()
@@ -92,7 +94,7 @@ final class Recorder {
     @ObservationIgnored private let write: AudioTap.Write
 
     init(languageCode: String = Recorder.preferredLanguage, input: (any AudioInput)? = nil, speech: (any SpeechEngine)? = nil,
-         store: RescueStore = .standard, alerts: (any StopAlerts)? = nil, timing: Timing = Timing(),
+         store: RescueStore = .standard, alerts: (any StopAlerts)? = nil, display: (any RecordingDisplay)? = nil, timing: Timing = Timing(),
          now: @escaping () -> Date = { .now }, freeBytes: @escaping () -> Int64? = { Storage.freeBytes() },
          write: @escaping AudioTap.Write = { try $0.write(from: $1) }) {
         self.languageCode = languageCode
@@ -100,6 +102,7 @@ final class Recorder {
         self.speech = speech ?? SystemSpeech()
         self.store = store
         self.alerts = alerts ?? SystemStopAlerts()
+        self.display = display
         self.timing = timing
         self.now = now
         self.freeBytes = freeBytes
@@ -179,6 +182,7 @@ final class Recorder {
             try input.start { tap.handle($0) }
             lastSound = now()
             phase = .recording
+            updateDisplay()
             observeSystem()
             startTicker()
             startSession()
@@ -194,6 +198,7 @@ final class Recorder {
         guard phase == .recording else { return }
         phase = .paused
         halt(.pause)
+        updateDisplay()
     }
 
     /// Weiter nach Pause oder Unterbrechung. Ist das Mikrofon noch belegt, bleibt es angehalten.
@@ -203,6 +208,18 @@ final class Recorder {
         if !tryToContinue() {
             phase = .interrupted
             offersResume = true
+            updateDisplay()
+        }
+    }
+
+    /// Sperrbildschirm und Dynamic Island zeigen denselben Zustand wie die Aufnahme-Seite. Hier und nicht in der Ansicht, weil
+    /// iOS Ansichten im Hintergrund nicht neu zeichnet.
+    private func updateDisplay() {
+        switch phase {
+        case .recording: display?.show(.running, elapsed: elapsed)
+        case .paused: display?.show(.paused, elapsed: elapsed)
+        case .interrupted: display?.show(.interrupted, elapsed: elapsed)
+        default: display?.end()
         }
     }
 
@@ -218,6 +235,7 @@ final class Recorder {
         guard isActive || phase == .preparing else { return segments }
         guard phase != .preparing, !isDemo else { phase = .finished; return segments }
         phase = .finishing
+        updateDisplay()
         input.stop()
         restartTask?.cancel()
         if waitsForWords { await transcribeRest() }
@@ -323,6 +341,7 @@ final class Recorder {
         closeHalt()
         lastSound = now()
         phase = .recording
+        updateDisplay()
         alerts.cancel()
         startSession()
         return true
@@ -361,6 +380,7 @@ final class Recorder {
         guard phase == .recording else { return }
         phase = .interrupted
         halt(.interruption, since: since)
+        updateDisplay()
         offersResume = false
         offerTask?.cancel()
         offerTask = Task { [weak self, timing] in
@@ -418,6 +438,7 @@ final class Recorder {
         storageFull = true
         phase = .interrupted
         halt(.storage)
+        updateDisplay()
         offersResume = true
         alerts.schedule(after: 1, reason: .storage)
     }
@@ -431,6 +452,7 @@ final class Recorder {
                 try? await Task.sleep(for: .seconds(timing.tick))
                 guard !Task.isCancelled, let self else { return }
                 guard self.phase == .recording else { continue }
+                self.updateDisplay()
                 if Date.now.timeIntervalSince(lastDraft) >= timing.draftEvery {
                     lastDraft = .now
                     self.saveDraft()
