@@ -181,8 +181,8 @@ Eigene Rechnung unter Linux mit dem Quelltext der App: je Fall 250 erdachte Rase
 ## 3. Gift und Pilze
 - Alte Antwort ohne Feld `toxic`: lesbar, Jakobskreuzkraut wird trotzdem als giftig gemeldet.
 - Ohne KI-Adresse entsteht kein Ergebnis, also auch keine Entwarnung.
-- In allen 447 Texten der acht Sprachen steht keine der 57 gesuchten Entwarnungen. Die festen Sätze sind in allen acht Sprachen gelesen und vorhanden.
-- „Nie nach dieser Bestimmung essen oder verfüttern“ steht bei jeder angezeigten Unkraut-Bestimmung.
+- In allen 447 Texten der acht Sprachen steht keine der Entwarnungen aus der Liste der App (`allClearWords`). Die festen Sätze sind in allen acht Sprachen gelesen und vorhanden.
+- „Nie nach dieser Bestimmung essen oder verfüttern“ steht in der Unkraut-Prüfung, bei den Einzelheiten und im geteilten Text. In der Unkraut-Liste steht nur die Kurzform („giftig“), der Satz erst nach dem Antippen.
 
 ## 4. Mängel
 
