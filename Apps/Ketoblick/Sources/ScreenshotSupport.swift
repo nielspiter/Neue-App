@@ -44,13 +44,9 @@ enum ScreenshotSupport {
         static var coffee: Sample { Sample(name: T("seed.coffee"), net: 2, protein: 1, fat: 6, confidence: "manual", photo: nil) }
     }
 
-    /// `-seedDemo YES`: Plan und Mahlzeiten einer Beispielwoche. Ersetzt vorhandene Einträge.
-    /// `-seedDay before|full|over|parts|empty|none`: Stand des heutigen Tages (`none` = noch nie etwas eingetragen,
-    /// `parts` = getauschte Mahlzeit ohne passendes Foto).
-    static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
+    /// `-seedDemo YES`: Beispielplan. Eigener Schritt, weil die Plan-Seite (`-shotStage 1`) vor dem Hauptbereich kommt.
+    static func seedPlanIfRequested(_ planStore: PlanStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
-        for meal in (try? context.fetch(FetchDescriptor<KetoMeal>())) ?? [] { context.delete(meal) }
-        badges.reset()
         let calendar = Calendar.current
         let year = calendar.component(.year, from: .now) - 38
         let answers = [
@@ -63,6 +59,16 @@ enum ScreenshotSupport {
         )
         planStore.plan = nil
         planStore.plan = plan
+    }
+
+    /// `-seedDemo YES`: Plan und Mahlzeiten einer Beispielwoche. Ersetzt vorhandene Einträge.
+    /// `-seedDay before|full|over|parts|empty|none`: Stand des heutigen Tages (`none` = noch nie etwas eingetragen,
+    /// `parts` = getauschte Mahlzeit ohne passendes Foto).
+    static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        for meal in (try? context.fetch(FetchDescriptor<KetoMeal>())) ?? [] { context.delete(meal) }
+        badges.reset()
+        seedPlanIfRequested(planStore)
         let day = UserDefaults.standard.string(forKey: "seedDay") ?? "before"
         if day != "none" {
             // Tag zurück: Mahlzeiten in der Reihenfolge des Tages (8:10, 12:30, 19:10).

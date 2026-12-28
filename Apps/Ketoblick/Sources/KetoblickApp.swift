@@ -76,6 +76,7 @@ private struct AppEntry: View {
                 root
             }
         }
+        .onAppear { ScreenshotSupport.seedPlanIfRequested(planStore) }
         // Nach „Einführung noch einmal“ oder „Alle Daten löschen“ beginnt es wieder mit der Begrüßung.
         .onChange(of: stage, initial: true) { _, now in
             if now != 0 { welcomed = false }

@@ -72,7 +72,7 @@
 "q.weight.sub" = "Fica só no teu iPhone.";
 "q.activity.title" = "Quão ativo é o teu dia?";
 "q.activity.low" = "Pouco ativo";
-"q.activity.low.sub" = "Muito tempo sentado, pouco desporto";
+"q.activity.low.sub" = "Vida sedentária, pouco desporto";
 "q.activity.medium" = "Médio";
 "q.activity.medium.sub" = "Andas muito a pé ou desporto 1–3 × por semana";
 "q.activity.high" = "Muito ativo";

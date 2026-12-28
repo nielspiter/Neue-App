@@ -72,7 +72,7 @@
 "q.weight.sub" = "Resta solo sul tuo iPhone.";
 "q.activity.title" = "Quanto è attiva la tua giornata?";
 "q.activity.low" = "Piuttosto poco";
-"q.activity.low.sub" = "Molto tempo seduti, poco sport";
+"q.activity.low.sub" = "Vita sedentaria, poco sport";
 "q.activity.medium" = "Media";
 "q.activity.medium.sub" = "Molto a piedi o sport 1–3 × a settimana";
 "q.activity.high" = "Molto attiva";
@@ -456,7 +456,7 @@
 "q.avoid.vegan" = "Tutto ciò che è animale (vegano)";
 "q.avoid.gluten" = "Glutine";
 "care.sglt2.title" = "Niente keto senza il tuo medico";
-"care.sglt2" = "Con gli inibitori di SGLT2 (principi attivi in «-gliflozin») la keto può causare una pericolosa acidificazione del sangue, una chetoacidosi, anche con glicemia normale. Parla con il medico prima di mangiare meno carboidrati e non cambiare il farmaco da solo. Nausea, vomito, mal di pancia, respiro veloce e profondo, forte stanchezza o confusione sono un’emergenza: chiama subito i soccorsi e di’ quale farmaco prendi.";
+"care.sglt2" = "Con gli inibitori di SGLT2 (principi attivi in «-gliflozin») la keto può causare una pericolosa acidificazione del sangue, una chetoacidosi, anche con glicemia normale. Parla con il medico prima di mangiare meno carboidrati e non cambiare il farmaco di tua iniziativa. Nausea, vomito, mal di pancia, respiro veloce e profondo, forte stanchezza o confusione sono un’emergenza: chiama subito i soccorsi e di’ quale farmaco prendi.";
 "care.kidney.title" = "Proteine: chiedi al tuo medico";
 "care.kidney" = "Con una malattia renale molte proteine possono fare male. Per questo non mostriamo un valore indicativo. Parla prima con il medico della keto e della tua quantità di proteine.";
 "plan.title.diary" = "Il tuo diario";
