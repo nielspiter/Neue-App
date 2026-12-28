@@ -74,14 +74,14 @@ Bau und Tests mit Xcode, Fotos, Prüfung am Gerät; ob Motiv 42 den Auswahldialo
 
 # Nachtrag Lauf 4 (28.12.)
 
-**Stand:** App-Zweig `55d0b6ff1c3d12b4e29ab4f7093b67c2365aaf71`, Prüfzweig `claude/pruef-zyklus3` `b0d9ad879036bfb26537bdeb71630798baf6a7ad`. Prüflauf 52262932720 läuft, Ergebnis offen. Der volle Fotosatz startet aus diesem Lauf.
+**Stand:** App-Zweig `55d0b6ff1c3d12b4e29ab4f7093b67c2365aaf71`, Prüfzweig `claude/pruef-zyklus3` `b0d9ad879036bfb26537bdeb71630798baf6a7ad`. Prüflauf 52262932720 („App bauen“ wartet) und voller Fotosatz 52263557454 laufen, Ergebnisse offen.
 
 ## Roter Prüflauf 52197324789
 `NachpruefungTests.swift`, Zeilen 325 und 792: Aufruf direkt an einer Zahl. Das Xcode der CI lehnt das ab, das Swift 6.0.3 unter Linux nicht. Eingeklammert; in den anderen Testdateien kommt das Muster nicht vor. Weitere Fehler nur in Xcode sind möglich, der Bau brach dort ab.
 
 ## Belege
 - **Linux:** 143 Tests, 0 Fehler (Rechen-, Tagebuch- und Berichtsteil wirklich übersetzt; Tests, die Ansichten brauchen, laufen dort nicht). Ansichten nur syntaktisch gelesen, nicht übersetzt.
-- **Gegenprobe:** acht Änderungen gemeinsam zurückgenommen; für K18, K19, E1, E2 (Hinweis, Zahl), E4 und E5 schlug je der passende Test an. **E3 schlug nicht an**: Das Beispiel enthielt kein Wort mit Trennstelle. Test mit „Schlaflosigkeit“ verschärft, die Gegenprobe dafür nicht wiederholt.
+- **Gegenprobe:** acht Änderungen gemeinsam zurückgenommen; für K18, K19, E1, E2 (Hinweis, Zahl), E4 und E5 schlug je der passende Test an. E3 schlug zuerst nicht an (Beispiel ohne Trennstelle); Test mit „Schlaflosigkeit“ verschärft, Gegenprobe wiederholt, jetzt schlägt er an.
 - **Texte:** 8 Sprachen, `check_strings.py`: Übersetzungen OK; nicht von Muttersprachlern gelesen.
 
 ## Je Punkt
