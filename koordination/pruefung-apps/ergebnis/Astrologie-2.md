@@ -68,3 +68,24 @@ Aussagekräftig ist die zweite Probe: **Auf neue Formulierungen trifft die Liste
 - Läufe auswerten, neue Fotos ansehen.
 - Neue Texte und Krisen-Wörter hat niemand mit dieser Muttersprache gegengelesen.
 - `privacy.html` und `support.html` sind noch nicht veröffentlicht. Inhaber: Name, Anschrift und E-Mail dort.
+
+# Nachtrag: roter Lauf 52208997919, Preis im deutschen Satz
+
+**Stand:** App-Zweig `3d1d872bc8e97e997a45ab0f1e28baf70d02fba0`. **Prüfzweig:** `claude/pruef-astrologie3`, Commit `49c8227d01fd1a3b19aa7c575dae923bc433d956`.
+**Prüflauf:** [52281537211](https://github.com/nielspiter/Neue-App/actions/runs/52281537211), bei Übergabe gerade gestartet, Ergebnis offen. Kein neuer Fotosatz; 52209011608 läuft weiter und zeigt noch den Stand davor.
+
+Laut Hauptstrang waren in 52208997919 119 von 120 Tests grün. Die App hat also gebaut; rot war nur `testPlansSayWhatIsChargedAndWhen`.
+
+**Ursache: ein echter Fehler der App, nicht nur des Tests.** Bei deutschen Texten und einer fremden Region im iPhone (hier USA) nimmt iOS Komma und Punkt der Region. Unter Linux nachgestellt: Deutsch mit Region USA ergibt „34.99 €“. Betroffen waren der Monatspreis unter dem Jahrespreis, dazu Gradzahlen, Stimmungswerte und Prozent. Die Beispielpreise im Test liefen über denselben Weg. Der Hauptpreis kam fertig geschrieben von Apple und konnte ebenso vom deutschen Satz abweichen, wenn App-Sprache und iPhone nicht zusammenpassen.
+
+**Änderung**
+- Zahlen und Preise folgen der Sprache der Texte (`AspektaLanguage.numbers`). Das Land zählt nur, wenn man die Sprache dort spricht, etwa Deutsch in der Schweiz. Englische Texte in Deutschland zeigen jetzt „€34.99“ statt „34,99 €“.
+- Betrag und Währung sind immer die von Apple. Passt Apples Schreibweise zu den Texten, bleibt sie unverändert, sonst wird derselbe Betrag neu geschrieben. Preise ohne Nachkommastellen bleiben ohne.
+- Datum und Uhrzeit waren schon in der Sprache der Texte und sind unverändert; Region und 12- oder 24-Stunden-Uhr bleiben die des iPhones.
+
+**Tests**
+- Der rote Test hat dieselben Erwartungen, dazu eine zusätzliche Prüfung (Komma, kein Punkt).
+- Neu: `testNumbersFollowTheLanguageOfTheTexts` und `testApplesPriceKeepsAmountAndCurrency`, mit fest vorgegebener Sprache und Region. Beide liefen unter Linux ohne Fehler, auf dem Mac noch nicht.
+- Alle übrigen Tests mit Texten, Datum oder verbotenen Wörtern durchgesehen: Wo ein fester Satz erwartet wird, ist die Sprache vorgegeben. Die ohne Vorgabe vergleichen nur Schlüssel, Zahlen oder Eingaben, die nicht von der Sprache abhängen. Keine weitere Stelle geändert.
+
+**Offen:** Mit echten Preisen von Apple ist nichts geprüft, das geht erst mit einem Testkauf. Im Kern (`OnboardingFlow`, `PaywallView`) stehen Preise ebenfalls in der Schreibweise des iPhones; Aspekta hat für die erste Frage und die Bezahlseite eigene Seiten, andere Apps können betroffen sein. Kern nicht geändert, nur gemeldet.

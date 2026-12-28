@@ -225,3 +225,87 @@ Neuer Weg: Zeit und grober Ort kommen aus der Datei. Mit fehlender, unlesbarer, 
 - Tabellen gegen den amtlichen Text (P15). **Inhaber: ja.**
 
 **Wartet auf Fotos:** voller Satz 52203740105.
+
+
+# 28.12., Funktion nach der Fotorunde
+
+**Stand:** `3c4d5a3e3bf85cef549052c4786cf91c0ded3f58` gegen `55aa9918697629e3f91af7ce1055cf9c157211e8` und gegen den zuletzt geprüften `7e319920a`.
+
+**Urteil: am Quelltext bestanden.** 0 schwer, 0 mittel, 3 klein. Keine Funktion verloren. Bau und Tests fehlen noch: Die Läufe 52279522588 (Tests) und 52279715347 (Fotos) stehen in der Warteschlange, ebenso 52258053887 (alter Stand). Der Prüfzweig `e5125999a` enthält genau diesen App-Stand, verändert sind nur Ablaufdateien und die App-Liste.
+
+## 1. Regeländerung, alt gegen neu
+Regeln beider Stände unter Linux gebaut und Fall für Fall verglichen: alle Regionen und Arten, vier Sicherheiten, 92 Tage, sechs Längen, mit und ohne genannte Verwechslungsart, zusammen 3.188.352 Fälle.
+
+| Frage | Ergebnis |
+| --- | --- |
+| Unbestätigte Art als erlaubt, mit Haken oder ohne „Art bestätigen“ | 0 |
+| Verbot der eigenen Art verloren (Schonzeit, zu klein, zu groß) | 0 |
+| Bestätigte Art anders beurteilt | 0 |
+| Überschrift milder: „geschont“ wird „Art bestätigen“ | je 41.969 Fälle bei „mittel“ und „niedrig“, bei „hoch“ keiner |
+
+**Behält jemand dadurch eher einen geschützten Fisch?** Die Überschrift ist milder, der Weg zum Mitnehmen aber gleich lang. „Zurückgesetzt“ bleibt vorgewählt, bei „Entnommen“ steht die Warnung, und der Fang trägt in der Liste „Art bestätigen“. Schon vorher löste eine Bestätigung das Verbot. Nennt die Auswertung die geschonte Art selbst, bleibt das Verbot.
+
+**Untermaßig:** unverändert. Die feste Liste hat auch vorher nie vor dem Maß einer anderen Art gewarnt; nur eine von der Auswertung genannte Art tut das, und das gilt weiter.
+
+**Paare:** Huchen steht jetzt bei Bach-, Regenbogen- und Seeforelle (Bayern, 10. Mai, alle Sicherheiten). Lachs, Meerforelle und Äsche sind in der Liste. **Maifisch kennt die App nicht**, wie andere geschützte Arten; dafür steht der neue Satz im Blatt zur Art. Sind mehrere Arten zugleich ganz geschont, wird nur eine genannt (F1).
+
+## 2. Ortszeit
+| Fall | Ergebnis |
+| --- | --- |
+| Schonzeit-Grenze Hecht in Bayern, 23:30 und 00:30 Uhr, iPhone auf Tokio, Weltzeit und Toronto | richtig |
+| Tagesgrenze an 16 Tagen in drei Jahren, auch Zeitumstellung, alle zehn Minuten (6.912) | 0 Fehler |
+| Sonne in Kiel, Garmisch und Helsinki gegen eigene Rechnung, auch am Tag der Umstellung | höchstens 3 Minuten daneben, Tromsø 5; Polartag und Polarnacht ohne Zeit |
+| Orte der vier Sonnentests | Erwartungen stimmen |
+| Ausland mit Ort | eigene Zeitzone, auch in Sicherung und Tabelle (gelesen) |
+| Kein Ort, Region gewählt | deutsche Zeit, siehe F2 |
+| Fang aus alter Fassung, alte Sicherung | bleibt lesbar; Uhr folgt aus Ort oder Region |
+
+## 3. Nachmessen
+Bestanden. Der Vorschlag ist nur Anzeige: Die eingegebene Zahl bleibt 0, der Hauptknopf gesperrt (`MeasurePage`, `LengthEntry.next`). „Als Schätzung speichern“ setzt keine Messung. Erst Ziehen, Tippen oder Minus und Plus **und** danach der Hauptknopf machen eine Messung daraus. Eine reine Schätzung wird kein Rekord und bekommt keinen Haken; über dem Schonmaß heißt es „Wohl über dem Schonmaß“ und „Vor dem Mitnehmen nachmessen“. Auf der Seite eines gespeicherten Fangs gibt es keinen Vorschlag.
+
+## 4. Geänderte Tests
+| Test | Urteil |
+| --- | --- |
+| `testFixedLookalikesCountWithoutTheAnswer` | berechtigt, folgt der Regeländerung; prüft zusätzlich, dass es keine Entwarnung gibt |
+| `testTodayLeavesRoomForPhotos` | ersetzt, der Fotostreifen ist weg |
+| Maße des Lineals auf „Heute“ | nachgerechnet, stimmen |
+| Eine Zeile unter der Antwort | berechtigt; Erwartungen nachgerechnet, der Vorbehalt der Quelle wird jetzt auch beim Verbot geprüft |
+| Schlüsselliste der Texte | berechtigt, ein gelöschter Text raus, sieben rein |
+
+Nicht im Nachtrag genannt: `testEmptyProfilePointsToTheTop` erwartet auf Polnisch jetzt „u góry“ statt „górze“, und `testPrivacyFileNamesFileTimes` prüft zusätzlich die Geräte-Kennung. Beides ist keine Abschwächung.
+
+Die Erwartungen zu Regeln, Texten, Schonzeit-Grenze und Sonne habe ich in 65 Prüfungen auf drei Geräte-Zeitzonen nachgerechnet: alle richtig.
+
+## 5. Die acht kleinen Punkte aus Lauf 3
+| Punkt | Stand |
+| --- | --- |
+| K1 Huchen, Schonzeit nur in bestimmten Gewässern | behoben |
+| K2 Satz zu fehlenden Arten | behoben, acht Sprachen |
+| K3 Sichern ohne Fangzeit | behoben, der Startwert ist offen und `save()` sperrt selbst |
+| K4 Sichern, während ein Foto lädt | behoben, nur das zuletzt gewählte Bild zählt |
+| K5 Ladezeichen | behoben, mit Abbrechen |
+| K6 „Ganzjährig geschont“ über fast jeder Forelle | behoben |
+| K7 fünf Namen | behoben; 304 Namen, 0 falsch, 0 nicht zugeordnet |
+| K8 Datenschutzseite | behoben, alle acht Sprachen |
+
+Dorsch wird nicht mehr zum Hecht. Steht „Dorsch“ neben der Kennung Hecht, gilt die Art als unsicher und „Dorsch“ steht zur Wahl.
+
+## 6. Bezahlseite
+Die Zahlen 25 am Tag und 150 im Monat, in der Testzeit 10 und 30, kommen direkt aus `FairCap` und gelten so in der App; der Store-Text nennt dieselben. **Der Vermittler kennt diese Grenzen nicht.** Er bremst nur bei 30 Anfragen je Minute und Gerät (`proxy/wrangler.toml`). Gezählt wird allein auf dem iPhone. Die Aussage auf der Seite ist richtig, ein Schutz gegen Missbrauch ist das nicht. Das war schon vorher so.
+
+## 7. Kleine Mängel
+| Nr. | Mangel | Lösung und Test |
+| --- | --- | --- |
+| F1 | Sind mehrere Verwechslungsarten zugleich ganz geschont, nennt der Hinweis nur die erste der Liste, manchmal die schwächere. Beispiel Hessen, Regenbogenforelle an 182 Tagen: genannt wird die Bachforelle (Schonzeit), nicht der ganzjährig geschützte Lachs. In NRW, Niedersachsen und Baden-Württemberg fehlt der Lachs neben der Meerforelle. Häufig, aber die Bestätigung wird immer verlangt und „Zurückgesetzt“ bleibt vorgewählt | Alle nennen wie bei `closedInArea`, ganzjährig geschützte zuerst. Test: Regenbogenforelle „mittel“, Hessen, im Winter nennt den Lachs |
+| F2 | Reise außerhalb der deutschen Uhr ohne Standortfreigabe, Region noch Bayern: Ein Kamerafang um 06:14 Uhr in Kanada steht als 12:14 Uhr da und zählt zur falschen Beißzeit. Selten, die Schonzeit ist nicht betroffen | Weicht die Uhr des iPhones beim Kamerafang ab und fehlt der Ort, dessen Zeitzone merken. Vorsicht: Ein iPhone mit fest eingestellter fremder Uhr ist davon nicht zu unterscheiden. Test: Toronto ohne Ort bleibt 06:14 |
+| F3 | Das Blatt, auf dem man die Art bestätigt, wiederholt den Hinweis auf die geschonte Art nicht. Er steht nur auf der Karte davor | Hinweis dort über den Knopf setzen. Test: Text im Blatt enthält die genannte Art |
+
+## 8. Neue Fehler und Typfehler-Muster
+Alle geänderten Stellen gelesen, auch Aufrufe aus Tests und `@MainActor`: nichts gefunden. `FangScreen` wird nur aus Ansichten benutzt, die neuen Testklassen laufen auf dem Haupt-Thread. Regeln, Namen, Urteilstexte, Ortszeit und Sonne ließen sich unter Linux bauen. Die Oberfläche hat noch niemand übersetzt. Alle fest geschriebenen Textschlüssel sind vorhanden, `scripts/check_strings.py`: „Übersetzungen OK“. C617.1 und Geräte-Kennung stehen in der Datenschutz-Datei.
+
+## 9. Nicht prüfbar
+- Bau und Tests, bis Lauf 52279522588 fertig ist.
+- Verhalten auf dem iPhone: Ladeseite, Ziehen am Lineal, Uhr im Datumsfeld, verkleinertes Fenster für die Fotos 40 bis 48.
+- Tabellen gegen den amtlichen Text (P15). **Inhaber: ja.**
+
+**Wartet auf Fotos:** voller Satz 52279715347.
