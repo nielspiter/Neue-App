@@ -218,3 +218,142 @@ Die Angaben des Bauers stimmen in der Größenordnung. Locker über ein Jahr ist
 
 - **Läufe 52217581926 (Prüflauf) und 52217581882 (Fotos) auf dem Prüfzweig: Stand nicht abgewartet. Ob die App baut und die Tests grün sind, ist offen.**
 - Gesichts-Erkennung und Kopf verdecken an echten Fotos (Spiegel, Seite, Rücken), Neigungs-Führung, Wiederherstellen aus der Sicherung, alle Ansichten (warten auf iPhone und Fotos).
+
+# 28.12., Funktion nach Lauf 2
+
+Stand 4c64e8e1f gegen 407fdd48a. Geprüft am Quelltext und mit eigenem Rechenprogramm (Swift unter Linux, Original-Code der App für Kopf-Regel, Linie, Reihen, Körperfett). Vision, die Ansichten und echte Fotos laufen hier nicht: Körperpunkte und ihre Sicherheit sind nachgestellt.
+
+**Urteil: N1 (schwer) ist behoben, der Weg zur KI versagt immer in Richtung „nicht senden“. Noch nicht fertig: drei neue mittlere Mängel (R1 bis R3), sonst Kleines.** N1 bis N5 und N8 bis N12 bestanden, N7 nur zum Teil. N6 bleibt offen.
+
+## 1. Frühere Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 | **bestanden** | siehe Abschnitt 2 |
+| N2 | bestanden | `measure.open` ist wieder der Knopftext, der Hinweis heißt `measure.waiting`; in 8 Sprachen je 488 Texte, keiner doppelt eingetragen, `check_strings.py` ohne Fehler für Formwerk. Gleiche Texte unter zwei Namen („Rücken“, „Ja“, „Neues Foto“) passen an beiden Stellen. |
+| N3, N10 | bestanden | Plan entsteht aus den gesicherten Antworten, Änderungen im Profil gehen dorthin zurück, fehlende Angabe heißt neu fragen und so lange nichts schätzen. |
+| N4 | bestanden | Kleidungsfrage beim Einlesen, Tag und Kleidung in der Einzelansicht änderbar. |
+| N5 | bestanden | Datum jeder Datei zählt. Rest (klein): Beim späteren Ändern des Tages wird nur der neue Tag geprüft. |
+| N7 | **teilweise** | Echte +10 % in einem Jahr werden jetzt voll gezeigt (Mittel +9,6 %, vorher höchstens etwa +7 %). Dafür neuer Fehler R1. |
+| N8 | bestanden | siehe Abschnitt 4 |
+| N9 | bestanden | „wird nie an uns oder die KI gesendet“ stimmt; die Datenschutzseite nennt die Sicherung. |
+| N11 | bestanden | nächster 9-Uhr-Termin, auch heute, je Termin einmal. |
+| N12 | bestanden | Genauigkeit steht auf der Bezahlseite, normale und große Schrift. |
+
+## 2. N1: Jeder Weg, auf dem ein Bild die App verlässt
+
+| Weg | Ergebnis |
+|---|---|
+| Auswertung nach der Aufnahme oder aus der Mediathek | Nur die verdeckten Kopien gehen hinaus, erst nach „Das wird geschickt“ und Knopfdruck. Lehnt die Regel ein Foto ab, geht keines hinaus. |
+| „Neu einschätzen“ | nimmt die verdeckten Kopien |
+| Suche von Vision läuft nicht, keine Linie, kein Körper, Zahl der Kopien falsch | nichts wird gesendet |
+| Gespeichertes Foto später auswerten | gibt es nicht |
+| Tabelle ausführen | enthält keine Fotos |
+| iPhone-Sicherung | nur wenn eingeschaltet, steht so da |
+| **„Vergleich teilen“** | Mit Linien nur Linien. **Mit Fotos: zwei Fotos mit offenem Gesicht**, siehe R4. |
+
+**Nachgestellte Haltungen** (je 4.000 Versuche, Punkte um 0,8 / 1,6 % der Körperhöhe verstreut):
+
+| Haltung | gesendet | davon Kopf nicht ganz verdeckt |
+|---|---|---|
+| Front, auch lange Haare | 100 / 100 % | 0 % |
+| Seite, Kopf normal | 99 / 88 % | 0 / 0,6 % |
+| Seite, Kopf vorgeschoben (3,5 % / 5 % der Körperhöhe) | etwa 50 % / 9 bis 24 % | 0 bis 0,1 % |
+| Rücken, beide Ohren sicher | 100 % | 0 % |
+| Rücken, ein Ohr oder keines (lange Haare) | **0 %** | keiner |
+| gebeugt, Kopf unter dem Hals | 0 % | keiner |
+| halb gebeugt, Kinn auf der Brust | 94 bis 100 % | 0 % |
+| Arme gestreckt über dem Kopf | 100 / 97 % | 0 % |
+| Doppelbizeps | 91 / 59 % | 0 % |
+| Hände hinter dem Kopf | 0 % | keiner |
+| Spiegel, iPhone vor dem Gesicht, Hand erkannt oder nicht | 0 % | keiner |
+| Spiegel, halb gedreht, ohne Gesicht, Hand nicht erkannt | 0 / 3 % | 0 % |
+| zwei Personen (Körper, Gesicht oder nur Umriss gefunden) | 0 % | keiner |
+| bodenlanges Kleid, Knöchel verdeckt | 0 % | keiner |
+| weite Kleidung, eine Schulter unsicher | 100 % | 0 % |
+| weite Kleidung, Hals unsicher | 0 % | keiner |
+
+Zwei Schwachstellen, beide klein, weil die Vorschau das Bild vorher zeigt:
+- **Seite, Hals zu hoch geschätzt:** Liegt der Halspunkt um 4 % der Körperhöhe zu hoch, wird die Fläche zu klein (von der Seite hält keine Schulterbreite dagegen). Dann blieb in 42 % der gesendeten Fälle ein Teil des Kopfes frei, meist Kinn oder Nacken, im schlechtesten Fall über ein Viertel (bei viel Streuung über die Hälfte). Lösung: Maß für den Kopf nie kleiner als 9 % der Körperhöhe; die ganze Körperhöhe ist an dieser Stelle immer bekannt. Test: Seite, Hals 4 % zu hoch.
+- **Dutt, den die Linie nicht enthält:** in 3 bis 11 % ragt die Spitze heraus.
+
+**Bleibt sichtbar:** Haare unterhalb des Kinns, Tätowierungen, Schmuck, Raum im Hintergrund, eine zweite Person, die keine der drei Suchen findet. Die Vorschau fragt nur allgemein „Ist noch etwas zu sehen, das nicht mit soll?“. Lösung: Beispiele nennen („zum Beispiel eine Tätowierung oder jemand im Hintergrund“).
+
+## 3. Neue Mängel
+
+### R1, mittel: Ist das älteste Foto schräg, meldet die App dauerhaft „Schultern breiter“
+- **Ablauf:** Startfoto um 25 bis 35 Grad gedreht, danach alle Fotos gerade. Drei gerade Fotos nacheinander zeigen denselben Unterschied, also gilt er seit Lauf 2 als echt. Bestätigt wird aber nur, dass die neuen Fotos zueinander passen, nicht, dass das Startfoto gerade war. Es wird auch nirgends als schräg gemeldet.
+- **Nachgerechnet,** Körper unverändert, 7 Fotos in 12 Wochen, je 100 Reihen:
+
+| Startfoto gedreht | jetzt falsch, sorgfältig / locker | gezeigt | vor Lauf 2 |
+|---|---|---|---|
+| 25 Grad | 71 / 22 % | +7 % | 28 / 17 % |
+| 30 Grad | 68 / 10 % | +11 % | 0 / 0 % |
+| 35 Grad | 77 / 12 % | +15 % | 0 / 0 % |
+
+- **Häufigkeit:** gelegentlich bei der Kamera, öfter bei eingelesenen alten Fotos: Dort steht man oft halb schräg. Dann bleibt die falsche Aussage bei jedem weiteren Foto stehen und lobt einen Zuwachs, den es nicht gibt.
+- **Lösung:** Über 7 % nur gelten lassen, wenn der Unterschied nach und nach gewachsen ist. Zeigt ihn schon das erste passende Foto nach dem Startfoto, war das Startfoto schräg: wie bisher ein anderes Startfoto nehmen. Der echte Zuwachs über ein Jahr bleibt so erhalten.
+- **Test:** Startfoto 30 Grad gedreht, sechs gerade Fotos, Körper gleich: höchstens 5 % melden etwas. Dazu weiter +12 % in einem Jahr: mindestens +9 % gezeigt.
+
+### R2, mittel: Gute Rückenfotos werden abgelehnt, der Rat hilft nicht weiter (ABLAUF Nr. 27)
+- **Ablauf:** Für Rücken und Gesäß verlangt die App ein Foto von hinten. Die Kopf-Regel braucht dort beide Ohren sicher. Bei langen offenen Haaren sind sie verdeckt. Die App sagt dann „Mehr Licht und ein ruhiger Hintergrund helfen“. Das stimmt nicht, das nächste Foto scheitert genauso.
+- **Häufigkeit:** voraussichtlich bei vielen mit langen Haaren, die das Rückenfoto machen. Wie sicher Vision verdeckte Ohren angibt, ist nur am iPhone zu messen. Vorn und Seite sind kaum betroffen.
+- **Ebenso, seltener:** vorgeschobener Kopf von der Seite und Kopf schräg: „Das Bild liegt quer, oder du stehst nicht aufrecht“ (das Bild ist aber hochkant). Bodenlanges Kleid: „Stell das iPhone weiter weg“, obwohl alles im Bild ist. Doppelbizeps und iPhone in Kinnhöhe: Der Rat „Arme unten“ passt.
+- **Was der Nutzer noch bekommt:** „Neues Foto“ nimmt nur das abgelehnte Foto (und spätere) weg, die Auswertung geht danach mit den übrigen. „Ohne KI speichern“ geht auch. Beides ist gut, dass man das Foto weglassen darf, steht aber nirgends.
+- **Lösung:** (1) Bei Seite und Rücken im Hinweis einen Knopf „Ohne dieses Foto auswerten“. (2) Rücken ohne Ohren zulassen, wenn der ganze Körper im Bild ist, Hals und beide Schultern sicher sind und die linke Schulter links steht: dann alles oberhalb des Halses verdecken. Das ist sicherer als eine Fläche aus Ohren. (3) Eigener Rat je Foto: hinten „Haare zusammenbinden“, Seite „Schau geradeaus“, Kleid „Knöchel frei“.
+- **Test:** Rücken ohne Ohrpunkte ergibt eine Fläche vom Scheitel bis zum Hals; ohne sicheren Hals weiter Ablehnung.
+
+### R3, mittel: Bezahlseite verkauft Auswertungen an Menschen, die keine bekommen (ABLAUF Nr. 30)
+- **Ablauf:** Bei Schwangerschaft und niedrigem Gewicht wertet die App nichts aus. Auf der Seite mit dem Plan ist der Preis deshalb zu Recht weg. Unter „Ich“ steht die Premium-Zeile trotzdem (`ProfileScreen.swift`, `premium`), ebenso in den weiteren Einstellungen (`CoreSettingsView`). Beide öffnen die Bezahlseite mit „Nach jedem Foto wissen, was dran ist“ und „Jedes Foto auswerten, ohne Limit“. Ein Hinweis fehlt, der Kauf geht durch. `FormPaywall` nutzt den Schutz nur für das Beispielbild.
+- **Folge:** Geld für etwas, das gesperrt ist, gerade bei den geschützten Menschen. Ob es vor Lauf 2 schon so war: ja, bisher nicht gemeldet. Seit Lauf 2 gilt es auch ohne Plan nach einer Wiederherstellung.
+- **Häufigkeit:** jede betroffene Person sieht die Zeile; gekauft wird sicher selten.
+- **Lösung:** Bei `care.pauses` in `FormPaywall` statt Preisen den Satz „Zurzeit wertet Formwerk bei dir nichts aus. Ein Abo brauchst du deshalb nicht.“ und nur „Käufe wiederherstellen“; die Zeile unter „Ich“ ausblenden. Wer schon zahlt, sieht dort die Kündigung.
+- **Test:** Plan mit „schwanger“, „niedriges Gewicht“ und ohne Plan: kein Kaufknopf. Dazu ein Foto dieser Seite.
+
+### Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| R4 | „Vergleich teilen“ gibt in der Foto-Ansicht zwei Fotos in Unterwäsche oder Sportkleidung mit offenem Gesicht weiter, ohne Hinweis. Man löst es selbst aus und sieht die Vorschau, die Datenschutzseite nennt es. Klein, aber wer sich an den verdeckten Kopf gewöhnt hat, rechnet nicht damit. | Vor dem Teilen „Gesicht verdecken“ anbieten, vorab eingeschaltet. |
+| R5 | Rest von N1: Hals zu hoch, Dutt, Beispiele in der Vorschau (Abschnitt 2). | siehe dort |
+
+## 4. Körperfett und Reihen, selbst gerechnet
+
+| Schwankung der Schätzung | falsch, letztes Foto | irgendwann falsch: 3 / 7 / 27 Fotos | −6 Punkte erkannt | −8 Punkte erkannt |
+|---|---|---|---|---|
+| ±1,8 | 1,8 % | 1,8 / 5,9 / 16 % | 58 % | 86 % |
+| ±2 | 3,0 % | 3,0 / 9,1 / 23 % | 56 % | 82 % |
+| ±2,5 | 6,7 % | 6,7 / 19 / 44 % | 51 % | 74 % |
+
+- „Erkannt“ gilt, wenn das Foto davor den Unterschied schon voll zeigt. Bei langsamer Abnahme über 12 Wochen sind es bei ±2 nur 47 % (−6) und 73 % (−8), bei nur drei Fotos 27 und 42 %. −3 und −4 Punkte: 13 und 22 %.
+- Vor Lauf 2 waren es 11 % (±2) und 20 % (±2,5) falsche Meldungen beim letzten Foto. Die Bestätigung wirkt. Meine Werte liegen etwas über denen des Bauers (1,0 / 1,8 / 4,7 %), Größenordnung gleich.
+- **Ehrlich?** Ja. Was nur ein Foto zeigt, heißt „noch unsicher“ (6 bis 14 % ohne echte Änderung), die Spanne steht dabei, die Bezahlseite nennt „grobe Schätzung“. Eine Schwäche: Verpasste echte Änderungen heißen „etwa gleich“. Die Spanne macht das erträglich.
+
+| Körper unverändert (100 Reihen) | letztes Foto falsch | irgendwann falsch | in Lauf 1 |
+|---|---|---|---|
+| sorgfältig, 7 / 27 Fotos | 0 / 0 % | 0 / 4 % | 0 / 2 % |
+| locker, 7 / 27 Fotos | 2 / 3 % | 8 / 36 % | 5 / 43 % |
+
+Taille −10 % in 12 Wochen: 88 % sorgfältig, 43 % locker (Lauf 1: 92 / 48 %), im Rahmen des Zufalls gleich.
+
+## 5. Tests
+
+- `CareTests`: Eine Erwartung umgedreht (ohne Plan jetzt pausiert). Berechtigt und strenger.
+- `PrivacyTests`: `testHeadIsCoveredFromTheLineAlone` ersetzt durch `testLineAloneIsNotEnough`. Berechtigt, der alte Test hielt den Fehler N1 fest. `testFaceIsCoveredWithMargin` prüft den Bildrand nicht mehr mit einem Gesicht am Rand, das ist etwas schwächer. `testNothingIsSentWithoutAHead` gleich streng. Kein anderer Test entfernt.
+- `testRealBodyFatChangeIsFound`: Schwelle 70 % erst nach dem Ergebnis (76,8 %) gesetzt, offen genannt. In Ordnung.
+- `HeadRuleTests` decken alle Haltungen des Auftrags ab, aber ohne Streuung; deshalb blieb „Hals zu hoch“ unentdeckt. `testBigChangeCountsOnceThreePhotosShowIt` prüft kein schräges Startfoto (R1).
+- Neue und geänderte Ansichten auf Typfehler gelesen: keiner gefunden. Suche nach `a < b, c > (…)`: kein Treffer. Der Rechenteil übersetzt unter Linux.
+- 11 von 11 Proxy-Tests (Körperanalyse, Ergänzungen) selbst laufen lassen, grün.
+
+## 6. Verlorene Funktionen
+
+- Auswertung von Fotos bis Knie, Hüfte oder Brust: gewollt, mit passendem Rat.
+- Rückenfoto bei langen offenen Haaren: voraussichtlich verloren (R2).
+- Sonst nichts.
+
+## 7. Offen
+
+- **Läufe 52221363522 (Prüflauf) und 52221363086 (Fotos): Stand nicht abgewartet. Ob die App baut und die Tests grün sind, ist hier nicht belegt.**
+- Nur am iPhone mit echten Fotos: wie sicher Vision Ohren von hinten, Hals bei weiter Kleidung und Knöchel findet, also die wahre Zahl der Ablehnungen; ob die Linie Haare einschließt; ein halbes Gesicht im Spiegel; zweite Person im Hintergrund.
+- N6: Erkennen Minderjähriger ohne Gesicht, Messung an Testbildern vor der Freigabe. Ebenso die wahre Schwankung beim Körperfett.
+- Das Rezept der Körperanalyse und die Datenschutzseite müssen vor der App veröffentlicht sein.

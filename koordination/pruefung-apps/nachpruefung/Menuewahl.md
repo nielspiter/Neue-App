@@ -375,3 +375,81 @@ Antwort des Dienstes ohne `user_note` und ohne `note_check`, Profil leer:
 - Kern-Änderung, Ansichten und App sind noch nie auf einem Mac gebaut. Echte Antworten der KI und Muttersprachler fehlen.
 
 **Reihenfolge:** L-2, dann im Kern L-4 und der Zusatz zu L-3, danach `user_note` entfernen und Seiten ergänzen, zuletzt L-1.
+
+# 28.12., Funktion nach Lauf 4
+
+Stand `b7666d18b` gegen `8047a5599`. Unter Linux mit eigenen Listen nachgerechnet, dazu gelesen. Kein Mac-Bau, keine echte Antwort der KI.
+
+**Ergebnis: 0 schwer, 1 mittel (L-2-Rest), 3 klein. L-1, L-3 und L-4 behoben. Kern-Commits: dreimal JA, sobald die Kern-Tests grün sind.**
+
+## 1. L-1 bis L-4
+
+| Punkt | Ergebnis |
+|---|---|
+| L-1 KI entwarnt | **behoben**: 24 von 24 neuen Allergie-Notizen fragen, auch wenn die KI „harmlos“ meldet; alte Listen 0 still |
+| L-2 „laut Karte vegan“ | **Beispiele behoben**, die Lücke besteht bei „vegan erhältlich“ weiter (siehe L-2-Rest) |
+| L-3 Gratis-Versuch | **behoben**: sortiert nur die Notiz alles aus, zählt der Versuch nicht |
+| L-4 alte Antworten | **behoben**: 14,1 Tage alt ist weg, 13,9 Tage alt bleibt |
+
+**Gezählt mit eigenen, neuen Namen und Notizen**
+
+| Liste | Ergebnis |
+|---|---|
+| 30 Namen, die nicht „laut Karte“ heißen dürfen | 2 zu Unrecht, 25 heraus, 3 „erst fragen“ |
+| 22 Namen, die wirklich ganz vegan oder vegetarisch sind | 0 unnötige Nachfragen, 0 heraus |
+| 32 Namen „vegan erhältlich“, „vegane Variante“ mit Komma oder Klammer | 0 zu Unrecht, 24 heraus, 8 „erst fragen“ |
+| dieselben 32 ohne Satzzeichen | **27 zu Unrecht „laut Karte vegan“** |
+| 16 Legendentexte, die „nur auf Bestellung“ oder „oder“ meinen | **12 zu Unrecht**, 4 „erst fragen“; „V = vegan“ bleibt richtig |
+| 18 harmlose Wünsche | 17 fragen unnötig (bewusst schwere Liste: meist Lust auf Fisch, Käse, Garnelen) |
+
+Die zweite Liste habe ich nach dem ersten Fund gezielt auf diese Lücke geschrieben; 27 von 32 ist also kein Alltagswert.
+
+**Was der Nutzer am Ende noch bekommt (Nr. 27):** vier Karten mit je 12 Gerichten. Es bleiben bei vegan 20 von 48, vegetarisch 28, ohne Schwein 46, glutenfrei 31, laktosefrei 36, Nüsse 48. Das ist gleich viel wie nach Lauf 3. Fast alle tragen „erst fragen“, weil normale Karten selten „vegan“ schreiben. Auf einer Karte mit drei benannten veganen Gerichten stehen diese ruhig als „laut Karte vegan“, zwei weitere mit „erst fragen“. Ohne Einschränkung und ohne Notiz fragt nichts.
+
+## 2. Mittlerer Mangel
+
+### L-2-Rest, mittel: „laut Karte vegan“, obwohl das Gericht nur vegan bestellt werden kann
+- **Ablauf:** Vegan eingestellt. Die Legende erklärt „V = vegan erhältlich“ oder „vegane Variante“, das Gericht trägt „V“. Die App zeigt „laut Karte vegan“ ohne Nachfrage. Wer normal bestellt, bekommt das Gericht mit Milch oder Ei. Ebenso bei Namen ohne Satzzeichen: „Pizza Funghi vegan erhältlich“, „Pancakes make it vegan +2“, „Crêpe complète version végane“.
+- **Ursache:** Die Regel kennt eine Liste gefährlicher Wörter („auf Wunsch“, „option“, „kann“). „erhältlich, bestellbar, Variante, Version, zubereitbar, make it, ask for, verkrijgbaar, wersja“ fehlen. Das ist der Fall aus ABLAUF Nr. 23.
+- **Häufigkeit:** Solche Legenden und Zusätze sind auf heutigen Karten üblich. Mit Klammer oder Komma im Namen passiert es nicht. Die KI kann das Gericht noch zurückhalten. Allergien sind nicht betroffen.
+- **Lösung:** Umgekehrt bauen. Eine Legende zählt nur, wenn sie allein aus „vegan“ oder „vegetarisch“ und Wörtern der Liste `reineAngabe` besteht. Im Namen zählt das Wort nur ganz vorn oder ganz hinten im ersten Teil, und die fehlenden Wörter kommen zu `wahlweise`. Sonst „erst fragen“.
+- **Test:** die Beispiele oben, dazu „V = vegan“, „Vegan Burger“ und „Linsencurry vegan“, die ruhig bleiben.
+
+## 3. Kleine Mängel
+
+- **K-1, Wünsche mit einem Lebensmittel:** „Heute Lust auf Fisch“ oder „Ich liebe Käse“ setzt „erst fragen“ an jedes Gericht, und auf der Bestellkarte steht der Wunsch als Frage ans Personal. Nicht gefährlich, aber lästig; die Beispiele der App („Nur Vorspeisen“) sind nicht betroffen. Lösung: feste Wunschwörter („Lust auf“, „ich liebe“, „craving“, „envie de“, „voglia di“) nur dann als harmlos werten, wenn sonst nichts Unbekanntes in der Notiz steht. Test: meine 17 Wünsche ruhig, meine 24 Allergie-Notizen fragen weiter.
+- **K-2, Allergie erkannt, Zutat nicht:** Bei 12 von 24 neuen Notizen („Senf bringt mich um“, „Finger weg von Erdnüssen“) fragt die App, sortiert aber nichts aus, wenn die KI die Allergie nicht meldet. Lösung: „bringt mich um“, „Finger weg“, „Lebensgefahr“, „Durchfall“, „Notaufnahme“, „keine Luft“, „kribbeln“, „jeuk“, „comichão“ ergänzen. Test: diese 12.
+- **K-3, vegan mögliche Gerichte fallen weg:** „Kürbisrisotto (vegan bestellbar)“ wird für Veganer aussortiert, obwohl die Karte es anbietet; 24 von 32 Namen. Bei „auf Wunsch vegan“ war das schon vorher so. Lösung: „erst fragen“ mit dem Satz „laut Karte vegan möglich“. Test: Gericht bleibt und fragt.
+
+## 4. Die zwei umgedrehten Tests
+
+**Richtig, nicht abgeschwächt.** „Heute gern Fisch“ und „Romantischer Jahrestag“ mit KI „harmlos“ mussten früher schweigen und müssen jetzt fragen. Das folgt aus der Regel „Die KI darf nur verschärfen“. Neu ist zugleich geprüft, dass „Nur Vorspeisen“ ruhig bleibt. Der Preis steht unter K-1.
+
+## 5. Kern-Commits für alle 28 Apps
+
+| Commit | Urteil | Grund |
+|---|---|---|
+| `a513771eb` Sicherung | **übernehmen JA** | nimmt nur den Ordner der Antworten aus der Geräte-Sicherung |
+| `020271c3b` Löschen | **übernehmen JA** | nach `a513771eb`; Löschen nachgerechnet |
+| `ebf03ef63` Zählen mit Notiz | **übernehmen JA** | nach `81a980115`; ab Werk aus, die Aufrufe der anderen Apps bleiben unverändert |
+
+Bedingung für alle drei: **Kern-Tests einmal grün**, sie sind noch nie gelaufen. In der Reihenfolge `81a980115`, `a513771eb`, `020271c3b`, `ebf03ef63` gehen sie ohne Konflikt auf den Hauptstand `870de4ef4`.
+
+- **Löscht er wirklich nach 14 Tagen?** Ja, beim Start der App und bei jeder Auswertung. Bleibt die App ungeöffnet, liegen die Antworten länger; die Seite sagt das.
+- **Geht etwas verloren?** Nein. Abgelaufene Antworten wurden schon bisher nicht mehr benutzt. Keine App greift selbst auf den Ordner zu; Verlauf und Besuche liegen getrennt.
+- **Bleibt nach der Rücknahme etwas zurück?** Im Zwischenspeicher nichts. Auch eine Antwort, die erst danach eintrifft, wird nicht abgelegt. Gespeicherte Besuche bleiben, das ist gewollt. GainPlate und Entdeckerfuchs nutzen denselben Weg.
+- **Stimmt der Satz auf der Datenschutzseite?** Ja, in allen acht Sprachen gleich. Eine Feinheit ohne Mangel: Kehrt die App nach 14 Tagen nur aus dem Hintergrund zurück, löscht sie erst beim nächsten Foto. Sauber wäre, auch beim Zurückkehren zu löschen.
+- **Neuer Versuch nach Rücknahme und neuer Zustimmung:** vertretbar. Wer zurücknimmt, will die Antworten weg haben, und das Foto wird wirklich neu ausgewertet. Es trifft nur Nutzer ohne Abo mit demselben Foto. Ein Satz am Knopf wäre freundlich, ist aber keine Bedingung.
+- Die anderen 27 Datenschutzseiten nennen den Zwischenspeicher noch nicht. Der Satz gehört beim Übernehmen dort hinein.
+
+## 6. Dienst ohne `user_note`
+
+**Kein Fehler in älteren Fassungen.** Das Feld ist in der App freiwillig. Die Fassung aus Lauf 2 liest eine Antwort ohne das Feld, nachgerechnet, und fragt weiter, wenn `note_check` die Allergie meldet. Dort fehlt dann nur das eigene Lesen der Notiz am Gerät. Ab Lauf 3 kommt die Notiz aus dem Kern. Veröffentlicht ist bisher keine Fassung.
+
+## 7. Tests und offen
+
+- Proxy 11 von 11 (Menü und Sprachen), Übersetzungen in Ordnung, Schreibprüfung der geänderten Swift-Dateien ohne Fehler. Schweinefleisch, Verlauf und Rechnungen wie nach Lauf 3. **Verlorene Funktionen:** keine.
+- Läufe nur angesehen: 52258647057 Texte und Proxy grün, Kern-Tests und App-Bau warten. 52258662898 Fotos warten.
+- Echte Antworten der KI und Muttersprachler fehlen weiter.
+
+**Reihenfolge:** L-2-Rest, dann Kern-Tests abwarten und Kern übernehmen, danach K-3, K-2, K-1.
