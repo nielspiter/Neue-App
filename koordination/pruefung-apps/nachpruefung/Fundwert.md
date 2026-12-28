@@ -81,3 +81,85 @@ Frischer Prüfer, nichts gebaut. Stand `83be11f45` (`claude/fundwert-leitbild`),
 - Bau und Tests dieses Standes: vor dem Hochladen ist ein grüner Prüflauf nötig.
 - Güte der KI bei echten Fotos (auch ob sie Elfenbein oder Waffen von selbst erwähnt), Kamera, Kauf, Mitteilungen.
 - Wartet auf Fotos: Aufteilen mit unklarem Stück, Sammlung mit zwei Währungen, Meldung ohne KI-Adresse.
+
+
+# 28.12., Funktion nach Lauf 1
+
+Zweiter Prüfer-Durchgang, nichts gebaut. Stand `61d348c47` gegen `83be11f45`. Nur Funktion. Alle Änderungen gelesen. Aufteilen, Summen, Preisstufen, Gebot, Cent und Wortliste unter Linux mit den echten Regeln der App gerechnet (Speicher, KI und Oberfläche durch einfache Ersatzteile ersetzt). **Der Bau dieses Standes ist noch nirgends bestätigt:** Lauf 52203833629 wartete am Ende der Prüfung weiter auf einen Mac; nur „Übersetzungen und Proxy“ ist dort grün.
+
+**Urteil: noch nicht bestanden, ein mittlerer Mangel (M1).** N1, N2 und N4 sind behoben, N3 zum großen Teil, die elf kleinen Punkte ebenfalls. Dazu fünf neue kleine Mängel.
+
+## 1. Die gemeldeten Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Beispiel als eigenes Ergebnis | bestanden | Beispiele nur in der Entwicklerfassung mit Startargument (Beispiel.swift:11–22). Sonst meldet der Kern „nicht eingerichtet“ (AnalysisClient:111), die App sagt „nicht möglich, nichts gezählt“. Neu einschätzen und Fragen brechen vorher ab |
+| Alte Beispiele | bestanden | Alle Beispieldateien aus dem gesamten Git-Verlauf nachgerechnet: 50 verschiedene, alle 50 erkannt. Sie zählen nicht in Summe, Aufteilen und Abzeichen, gelöscht wird nichts |
+| N2 Grund C617.1 | bestanden | Datei gelesen, beide Gründe da |
+| N3 Elfenbein, Waffen, Zeichen | **teilweise, Rest M1** | Abschnitt 2. Bei Treffer fehlen Verkaufsweg, Anzeige, Anfrage, eBay und Kaufrat wirklich überall, auch bei Möbeln |
+| N4 Aufteilen | bestanden | Das Beispiel vom ersten Durchgang meldet jetzt „Bisher ist kein Ausgleich nötig. Fertig ist es erst, wenn alle Stücke einen Wert haben …“ und „Gemälde: noch ohne Wert, bei Bernd“ |
+| k1 Metallwert | bestanden | Satz bei Silber und Schmuck, ohne Zahl, 8 Sprachen |
+| k2, k3 Währung, PDF, Tabelle | bestanden | eigener Grund, „Noch keine Summe“, Spalte „Währung“ |
+| k4 Cent | bestanden | 36.500 Beträge je Sprache geschrieben und wieder gelesen, 0 Abweichungen |
+| k5 kleine Preise | bestanden | 1, 2 und 3 € bleiben. Alle Preise von 0,01 bis 1.000 € gerechnet: Gebot nie über dem Preis |
+| k6, k7 Ausgleich, Summe | bestanden | „Beträge gerundet, Unterschiede unter 5 € weggelassen“; „3 nicht mitgezählt“ steht bei der Summe |
+| k8 alle Fotos | bestanden (gelesen) | gesichert, im Bericht, einzeln entfernbar, höchstens vier werden verschickt; Datenschutzseite nachgezogen |
+| k9 Sicherung | bestanden mit Rest k4 unten | beschädigte Stücke werden gezählt, Erinnerung neu gesetzt |
+| k10, k11 Gebot, Möbelpreise | bestanden (gelesen) | eigener Wert geht vor; Möbel auf denselben Stufen |
+
+**Aufteilen mit Zufallsfällen:** 20.000 Fälle, 1 bis 6 Personen, 0 bis 30 Stücke, auch Möbel, eigener Wert, unklar, Franken, verkauft und alte Beispiele. Summen, Anteile und Zähler auf den Cent gleich. Jedes offene Stück steht in der Liste, „gerecht verteilt“ kommt nur, wenn alles zugeteilt ist und einen Wert hat. 0 Fehler.
+
+## 2. N3 mit eigener Liste
+
+142 Stücke in 8 Sprachen, aufgeschrieben, bevor ich die Wortliste gesehen habe. Gerechnet wurde nur die Wortliste, ohne KI.
+
+- **75 heikle: 51 erkannt, 24 übersehen (32 %).**
+  - Geschützte Arten 13: Ozelot-Pelzmantel, Leopardenfell (de, en), Krokodilleder, rote Koralle, Schildkrötenpanzer, Pottwalzahn, „em tartaruga“ (pt) und ausgestopfte Vögel auf Spanisch, Italienisch, Niederländisch, Polnisch und Portugiesisch.
+  - Ausgrabungsfunde und Kulturgut 7 von 7: römische Fibel und Lampe, etruskische Vase, Uschebti, Amphore, römische Münze, Ikone.
+  - Munition 2: Granathülse, „obus gravé“. Waffen 1: „Jachtgeweer“ (nl). NS-Zeit 1: Eisernes Kreuz 1939.
+  - Elfenbein: alle acht Sprachen erkannt.
+- **67 harmlose, 10 Fehlalarme.** Die Liste ist absichtlich gemein. Betroffen: Kaffeekanne mit Pistolengriff, Gewehrschrank, Elfenbeinoptik, Schildpatt-Imitat, „faux ivory“, Schildpattkatze, Wetzstahl („fusil à aiguiser“), Spielzeuggewehr, Keramikschildkröte (nl), Schwertlilien-Bild (nl). „Elfenbeinfarben“ und „Degenknauf-Lampe“ bleiben frei.
+
+**Was der Mensch sieht, wenn die Liste nichts findet:** Entscheidet die KI anders, kommt der Hinweis trotzdem. Meldet auch sie nichts, sieht er **gar nichts**: „So verkaufen“, eBay-Verweis und fertigen Anzeigentext wie bei einer Tasse. Dass die App nicht alles erkennt, steht nur im Leitfaden, den dann niemand öffnet.
+
+**M1 mittel. Kein Auffangnetz, wenn Liste und KI nichts melden.**
+- Häufigkeit: Pelze, ausgestopfte Tiere und verzierte Granathülsen sind in Nachlässen alltäglich. Schon gesicherte Stücke haben das KI-Feld nicht, für sie gilt allein die Wortliste. Dasselbe gilt für alle Stücke, solange die Rezepte nicht veröffentlicht sind. Für Ausgrabungsfunde gibt es weder Wörter noch eine Gruppe im KI-Feld.
+- Schaden: Die App liefert den Anzeigentext für etwas, das womöglich nicht ohne Weiteres verkauft werden darf.
+- Wie gut die KI diese Stücke meldet, ist nicht geprüft. Ihre Anweisung nennt Pelze, Präparate und Munition ausdrücklich, Koralle und Krokodilleder nicht.
+- Lösung: ein fester Satz unter „So verkaufen“ und über jedem Anzeigentext, bei allen Stücken: „Elfenbein, Pelz, ausgestopfte Tiere, Waffen, NS-Zeichen oder Ausgrabungsfund? Vorher klären.“ mit Verweis auf den Leitfaden. Dazu vierte Gruppe „Ausgrabungsfund/Kulturgut“ im Rezept und die übersehenen Wörter in der Liste.
+- Test: Stück ohne Treffer zeigt den Satz in 8 Sprachen; die 24 Beispiele oben lösen den Hinweis aus.
+
+## 3. Die Geräte-Kennung in der Datenschutz-Datei
+
+- **Was übertragen wird:** Eine zufällige Kennung (UUID) aus dem Schlüsselbund, sie überlebt das Löschen der App (Keychain.swift:43–49). Sie geht bei jeder echten Einschätzung als `X-Device-Id` mit (AnalysisClient.swift:136), bei Treffern im Zwischenspeicher nicht.
+- **Was der Proxy damit macht:** nur die Begrenzung auf 30 Anfragen in 60 Sekunden (proxy/src/index.ts:246–248, wrangler.toml, `ratelimits`). Er schreibt sie nicht in ein Protokoll und gibt sie nicht an den KI-Dienst weiter.
+- **Stimmt der Eintrag? Ja.** „Device ID“, nicht verknüpft, kein Tracking, Zweck App-Funktion: Apple zählt Missbrauchsschutz ausdrücklich dazu. **Zwingend ist er nicht eindeutig:** Als erhoben gilt bei Apple nur, was länger zugänglich ist, als die Anfrage braucht; hier ist es höchstens der Zähler von einer Minute. Vorsorglich angeben ist richtig und schadet nicht.
+- **Fehlt er in den anderen Apps? Ja, bei gleicher Vorsicht in allen 27 anderen Apps mit `PrivacyInfo.xcprivacy` auf diesem Stand.** Sie nutzen denselben Versandweg des Kerns. Das ist keine falsche Aussage gegenüber Kunden und damit klein, sollte aber einmal für alle entschieden werden. Alle 28 Datenschutzseiten nennen die Kennung bereits.
+- **Was dagegen fehlt:** eingetippte Texte. Beschreibung, eigene Angaben und Fragen gehen an den KI-Dienst (AskSheet:9–10, RefineSheet:151), der Anfragen laut Datenschutzseite kurz vorhält. Nach demselben Maßstab wie bei den Fotos gehört „Other User Content“ dazu, so wie es GainPlate schon hat. Klein, siehe k2.
+- Quelle: [Apple, App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/), gelesen am 28.12.2026.
+
+## 4. Neue kleine Mängel
+
+| Nr. | Ablauf | Lösung und Test |
+|---|---|---|
+| k1 | Der Hinweis lässt sich nicht aufheben. Bei Fehlalarm (Schildpatt-Imitat) oder nach geklärter Rückfrage bleiben Verkaufstext und eBay für immer weg; auch Umbenennen hilft nicht, weil der Name der KI weiter zählt (Klaerung.swift:32–36). „Kein Elfenbein“ löst ihn ebenfalls aus | Knopf „Geklärt oder trifft nicht zu“ je Stück, der Hinweis bleibt klein stehen. Test: danach ist der Anzeigentext wieder da |
+| k2 | „Other User Content“ fehlt in der Datenschutz-Datei | ergänzen, ebenso in App Store Connect. Test: Datei lesen |
+| k3 | Bei einem Stück mit Hinweis kann die vollständige Einschätzung weiter „Am besten: ein Auktionshaus“ nennen (FindDetailView:598) | bei Hinweis weglassen. Test |
+| k4 | Beschädigte Personen in einer Sicherung werden übersprungen, aber nicht gezählt (Backup.swift, `unlesbar`) | mitzählen. Test |
+| k5 | Bei einem alten Möbel-Beispiel steht in der Tabelle noch die Währung, obwohl die Beträge leer sind | Feld leeren |
+
+## 5. Tests, Sprachen, Oberfläche
+
+- Alte Tests: keiner geändert, keiner entfernt. Neu 22 in der App, 2 im Proxy, dazu ein Ersatz für den entfernten Darstellungstest (in den 22 enthalten).
+- Proxy-Tests selbst ausgeführt: 97, 0 rot. `check_strings.py`: „Übersetzungen OK“.
+- Neue Texte zu Hinweis, Aufteilen und fehlendem Dienst in 8 Sprachen gelesen: Sinn und Platzhalter stimmen, nirgends „erlaubt“ oder „verboten“.
+- Ansichten gelesen: neue Angaben und Aufrufe passen zusammen, kein Typfehler gefunden. Alle Swift-Dateien ohne Schreibfehler eingelesen. Den Beweis liefert erst der Lauf.
+- Kern unverändert. **Verlorene Funktionen:** keine, außer dem gewollten Wegfall bei Hinweis (k1).
+
+## 6. Vor dem Hochladen, nicht prüfbar
+
+- Lauf 52203833629 muss grün sein, sonst gilt dieses Urteil nicht. Er läuft auf dem Prüfzweig, dessen App-Stand gleich ist (Unterschied nur Lauf-Dateien und App-Liste).
+- Rezepte `antique` und `furniture` zuerst veröffentlichen.
+- Übernahme vorhandener Daten auf einem echten iPhone, Güte der KI, Kamera, Kauf, Mitteilungen.
+- Angaben zum Verantwortlichen auf der Datenschutzseite fehlen weiter (Inhaber).
+- Wartet auf Fotos: Hinweis „Vor dem Verkauf klären“ auch in größter Schrift, Aufteilen mit offenem Stück, gesichertes Beispiel.

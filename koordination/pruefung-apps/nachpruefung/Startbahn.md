@@ -1316,3 +1316,54 @@ Sie gilt bei Anschluss weg, Umstieg zu kurz, Verknüpfen, „Mitgeflogen“, „
 - **CI 52194586572 (`4e6f45eb7`, App-Ordner und Kern gleich `6f7595e9c`): noch kein Ergebnis.** Übersetzungen und Proxy grün, der App-Bau wartet auf einen Mac. Bis dahin ist die Übersetzung für das iPhone nicht belegt.
 - **Wartet auf Fotos:** Lauf 52194585496 in der Warteschlange; 104 bis 108 und die Zeile „Mit … geflogen“ während des Flugs.
 - **Nicht prüfbar:** Bedienung, VoiceOver, Kauf, Kamera, Mitteilungen am iPhone. **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen.
+
+# Startbahn – 28.12., Funktion nach Lauf 18
+Stand `095fd29aa` gegen `6f7595e9c`. Umfang: nur Y1 bis Y5 und neue Fehler darin. Gerechnet unter Linux mit den echten Quelldateien, die Oberfläche nur gelesen.
+
+**Urteil: BESTANDEN bei der Funktion, kein Mangel ab mittel.** Vier kleine Punkte, davon N1 neu durch Lauf 18 und zuerst zu beheben. Der App-Bau in der CI hat noch kein Ergebnis.
+
+## Y1 bis Y5
+| Punkt | Ergebnis | Beleg (eigene Reisen) |
+|---|---|---|
+| Y1 Flug von gestern als Ersatz | behoben | Hin und zurück gestern, heute Ausfall, „Ja“: kein Betrag mehr, das Ankunftsblatt darf öffnen (`arrivalDelayMinutes == nil`), fünf Stunden später 250 €. Auch Madrid, New York, Ersatz nach Köln. Echter Vorabend-Ersatz bleibt im Fall |
+| Y2 Flug von morgen nach der Verspätung eingetragen | behoben | Anschluss von morgen zuerst eingetragen, dann der Zubringer: nichts verknüpft, statt 250 € die Frage „Mitgeflogen?“ |
+| Y3 „Nein“ und direkter Heimflug | behoben | kein Flug von morgen im Fall |
+| Y4 ganze Tagesreise verschoben | behoben beim Hinflug | 250 € nach der Ankunft. Nebenwirkung: N1 |
+| Y5 CDG/ORY | behoben | Start zeigt alle vier Flüge, 4 statt 2 Erinnerungen und Plätze |
+| Zweite Schleife in `Instead` | behoben | gelesen, Regel steht jetzt dort |
+
+## Die Fragen des Koordinators
+- **„Kein Anspruch“ beim Rückflug (Nr. 7500, 18768): vertretbar, nicht mittel.** Beide Male fiel der Hinflug aus, der Ersatz kam erst nach dem Abflug des Rückflugs an. Dieser flog planmäßig, der Gast war nicht am Flughafen. Hin- und Rückflug zählen auch in einer Buchung getrennt (EuGH C-173/07); ein so verpasster Flug ist keine Nichtbeförderung (BGH Xa ZR 78/08). Das Geld für den Hinflug steht daneben (250 und 400 €). Die Überschrift sagt „Voraussichtlich“. Einen Anspruch gäbe es, wenn die Airline den Rückflug strich oder die Mitnahme ablehnte (EuGH C-238/22); dafür hat die App eigene Angaben. Vorher stand bei einer Buchung „kein Anspruch“ für den ersten und „prüfen lassen“ für den zweiten Teil desselben Rückflugs. Die Urteile kenne ich nur aus Zusammenfassungen, nicht im Volltext: gehört in die juristische Prüfung der Texte. Der Text dazu ist falsch gewählt: N3.
+- **18 Stunden:** im Alltag richtig, sobald der Rückflug von gestern eingetragen ist. Rest: N2.
+- **Unter 6 Stunden:** kein falscher Betrag gefunden. Neuer Flug 1 Stunde nach dem knappen Anschluss, über Mitternacht: kein Geld; 5,5 Stunden: 250 € („Grund offen“), wie bei 7 Stunden. Zwei eigene Flüge derselben Strecke so dicht hintereinander kommen praktisch nicht vor.
+- **100 km:** kein falscher Betrag, höchstens eine Frage mehr. Echte Umstiege zwischen so nahen Orten gibt es kaum (Lanzarote–Fuerteventura 60 km: Ersatz direkt nach Fuerteventura wird nicht erkannt, die App fragt).
+- **Y4, Hinflug 250 € und Rückflug mit Frage: vertretbar.** Der Rückflug nennt nie einen falschen Betrag. Der Bericht ist hier ungenau: Sind die Ankünfte der neuen Flüge eingetragen, steht beim alten Rückflug dauerhaft „prüfen lassen“, keine Frage. Wie in Lauf 17.
+- **Neu genannter Betrag bei 2:24 Stunden Verspätung:** richtig. Bis 1.500 km wird nur bis 2 Stunden halbiert.
+
+## Klein
+| ID | Ablauf und Beleg | Häufigkeit | Lösung | Test |
+|---|---|---|---|---|
+| N1 (neu) | Heute fallen Hin- **und** Rückflug aus (Streik), man kommt noch heute mit einem Ersatz an, der nicht eingetragen ist. Morgen ist dieselbe Reise geplant und schon eingetragen. Nach „Ja, ich trage die Ankunft ein“ öffnet sich das Blatt für den Flug von **morgen**; die Ankunft von heute passt dort nicht und wird nicht übernommen. Ist der Flug von morgen geflogen, stehen 250 € da (Madrid 400 €), auch wenn der Ersatz heute nur eine Stunde später kam und nichts zusteht. Lauf 17 fragte richtig nach der Ankunft von heute. Abhilfe für den Nutzer: Ankunft beim ausgefallenen Flug über „Ändern“. Gleiche Ursache: Ein Ersatz über Amsterdam ist eingetragen, trotzdem nimmt die App den Flug von morgen (Startzahl 101, Nr. 19154) | selten: beide Flüge eines Tages weg, am selben Tag ersetzt, Ersatz nicht eingetragen, morgen dieselbe Strecke. Darum nicht mittel | Liegt ein ausgefallener Rückflug dazwischen und ist der Flug von morgen an einem anderen Kalendertag, nicht annehmen, sondern nach der Ankunft beim ausgefallenen Flug fragen (V`RightsView.swift:604` mit `subject`). Kostet bei Y4 eine Antwort, dafür nie ein falscher Betrag | beide aus, morgen dieselbe Reise, „Ja“: Blatt für den ausgefallenen Flug, Ankunft +1 Stunde: kein Betrag |
+| N2 (alt) | Gestern 17 oder 18 Uhr Wien–Frankfurt, mit dem Zug zurück, heute 7 Uhr dieselbe Strecke fällt aus: 125 € **ohne eine Frage**, gerechnet mit dem Flug von gestern; 250 € können zustehen. Bei 17 Stunden Abstand kommt zuerst die Frage, nach „Ja“ wieder 125 € | sehr selten: Rückweg ohne Flug und über Nacht | bei einem Flug vom Vortag ohne Antwort immer erst fragen | 13 und 14 Stunden vorher, `rerouted == nil`: Betrag 0 |
+| N3 (alt, jetzt öfter sichtbar) | Verpasster Rückflug mit Umstieg in einer Buchung: „Bei getrennter Buchung zählt nur der Flug davor“ und darunter „laut Ihrer Angabe eine Buchung“. Widerspricht sich (S`RightsCase.swift:165`) | bei jedem so verpassten Rückflug mit Umstieg | eigener Satz: Rückflug zählt getrennt vom Hinflug, das Geld steht beim Hinflug | Fall mit zwei Flügen, erster verpasst: nicht `rights.missedAlone` |
+| N4 (neu) | Rückflug abends aus, zwei Tage später fällt auch der Hinflug aus, der Rückflug von dort gilt als Ersatz: 250 €. Dieselbe Ursache wie N1 | sehr selten | mit N1 | wie N1 |
+
+## Zahlen
+| | Lauf 17 | Lauf 18 |
+|---|---|---|
+| Geldprobe Startzahl 7 (13.529 Reisen): Betrag mit fremdem Flug / zu hoch / fehlt still | 15 / 254 / 133 | 0 / 248 / 135 |
+| Startzahl 101, neu (16.838): zu hoch / fehlt still | 287 / 154 | 283 / 154 |
+| Startzahl 2027, neu (16.835): zu hoch / fehlt still | 282 / 167 | 280 / 166 |
+| **Neue Pendlerprobe** (zwei bis vier Tage dieselbe Strecke, 10 % der Wege gestört): falsche Beträge und still fehlende | 3.652 | 449 |
+| davon in Lauf 18 neu dazugekommen, fast alle N1/N4 | – | 219 |
+| Vergleichsmodell, Startzahl 77, neu (8.043 Reisen) | – | gleich, nur Logbuchfrage nach Zug 52 → 53 |
+
+- In den Zeilen „zu hoch“ stecken weiter die bekannten Abweichungen des Vergleichs (Ersatz flog über eine Stunde früher ab). Die in Lauf 18 neu still fehlenden Beträge (Startzahlen 101 und 2027) sind alle verpasste Rückflüge wie Nr. 7500.
+- Der Zufall in der Pendlerprobe stört weit öfter als das Leben; sie vergleicht zwei Stände und ist keine Häufigkeit im Alltag.
+- Zahlen des Bauers zur Geldprobe bestätigt (15 → 0, 248, 133 → 135).
+
+## Tests, Sprachen, Lauf
+- 225 → 239 Tests, 14 neu, keiner entfernt oder abgeschwächt (`ReisemodellTests` trägt nur über `Plan.add` ein). 85 Tests der Runden 13 bis 18 und des Modells unter Linux grün; am alten Stand sind 12 der 14 neuen rot, wie berichtet. N1 deckt kein Test ab.
+- `check_strings.py`: Übersetzungen OK, keine neuen Texte. Kern unverändert.
+- **CI 52202255281 (`d232c899d`, App-Ordner und Kern gleich `095fd29aa`): noch kein Ergebnis.** Übersetzungen und Proxy grün, „App bauen (Startbahn)“ wartet auf einen Mac. Bis dahin ist die Übersetzung für das iPhone nicht belegt; an der einen geänderten Zeile in V`AddFlightView.swift` ist kein Fehler zu sehen.
+- **Nicht prüfbar:** Bedienung am iPhone, auch das Blatt aus N1 (nur aus dem Quelltext abgeleitet). **Braucht den Inhaber:** Rechte-Texte juristisch prüfen lassen.

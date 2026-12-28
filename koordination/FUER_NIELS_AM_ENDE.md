@@ -306,5 +306,6 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Calendula (Zyklus):** Ihr Ja zur Anzeige der fruchtbaren Tage (als Schätzung, nicht als Verhütung).
 - **KI-Dienst veröffentlichen, bevor diese Apps hochgeladen werden:** Listinta, Pictolex, Etapio, Murento, Margino, NotaVolta, Valtago, TintaTempo, Rondaro, Finmetra, Estimaro, Klarilo (dort besonders wichtig: die alte Fassung kürzt lange Nachrichten und erkennt keine Krise). Technisch vorbereitet; ausgelöst wird es erst mit Ihrem Ja.
 - **Trinota (Bauchgefuehl):** Vor dem Verkauf sollte eine Hebamme oder Ärztin die Liste „was darf ich essen“ und die Warnzeichen gegenlesen.
+- **Avinota (Startbahn):** Vor dem Verkauf sollte jemand mit Reiserecht-Kenntnis die Regeln zu den Fluggastrechten gegenlesen. Eine Frage dabei: Ist „voraussichtlich kein Anspruch“ für den Rückflug richtig, wenn man wegen des ausgefallenen Hinflugs nicht mitfliegen konnte?
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).

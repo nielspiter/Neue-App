@@ -52,3 +52,14 @@ Neu: gerollte Seiten bei größter Schrift (Position, Auswertung, Prüfseite, Po
 ## Offen
 - Falsche Stückzahl ohne Frage bleibt bei vier Anleihen mit Einstellung Deutschland (ingdiba/Kauf12, 17, 18, 20: Nennwert statt Stück) und bei fünf Kontoauszügen von sbroker (beide Länder).
 - Die Farben ab der sechsten Position sind weiter ein gemeinsames Grau.
+
+## Nachbesserung (28.12., nach der Nachprüfung)
+**Stand:** `f3b7f0b7ffeb645ac35db04b4aff156481964c2f`, Prüfzweig `71f90d0b7a868c32b5c89d9fe188d19e02f905b3`, neuer CI-Lauf **52205393642**. Der alte CI-Lauf 52200299741 ist
+zum Abbruch gemeldet. Der Fotolauf 52200484060 bleibt; er zeigt den Stand `644f5d14b`, an den Motiven ändert sich nichts.
+- **T1:** Beide Tests übergeben die Schritte jetzt neuester zuerst und liefen hier unter Linux ohne Fehler (ohne die Zeilen, die `PositionView` brauchen).
+  In der App ruft nur `PositionView.swift:34` `bestandsweg` auf, mit umgedrehter Liste, also richtig. Die Reihenfolge steht jetzt im Kommentar.
+- **N5:** Ein Tag unter „Wir haben für Sie gekauft“ ist keine Stückzahl. Test: testDateBelowTheHeadlineIsNotAPieceCount.
+- **N6:** Bei Kauf und Verkauf zählen Zeilen mit „Bestand“ oder „bisher“ nicht, bei Ausschüttungen weiter schon. Test: testHoldingIsNotTheTradedAmount.
+- **N7:** Bei 0 € Kosten steht keine Zahl da. Test: testAnalysisRowShowsRealCosts, erweitert.
+- Tests zu N5 und N6 scheitern am vorigen Stand. Die Lesung der 2.882 Musterbelege ist unverändert.
+- Berichtigung: „Kein vorher richtig gelesener Beleg wurde schlechter“ gilt nur für Käufe und Verkäufe (siehe Nachprüfung, Abschnitt c).
