@@ -19,10 +19,8 @@ struct KetoPlanView: View {
                 box(plan)
                 if plan.hasCaution { PlanCautions(plan: plan) }
                 if isLarge { button }
-                if plan.limit != nil {
-                    levels(plan)
-                    targets(plan)
-                }
+                if let limit = plan.limit { levels(limit) }
+                if plan.showsTargets { targets(plan) }
                 // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich.
                 if !plan.hasCaution { firstDays }
                 MedicalDisclaimer(text: T("disclaimer"))
@@ -41,7 +39,7 @@ struct KetoPlanView: View {
 
     private func box(_ plan: KetoPlan) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            LunchBox(tiles: [], budget: plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
+            LunchBox(tiles: [], budget: plan.limit ?? plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
                 VStack(spacing: 2) {
                     if let limit = plan.limit {
                         Text(limit.whole)
@@ -63,7 +61,7 @@ struct KetoPlanView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(plan.limit.map { $0.whole + " " + T("box.perDay") } ?? T("box.noLimit"))
             VStack(alignment: .leading, spacing: 4) {
-                if plan.limit != nil { Text(T("plan.style.\(plan.style.rawValue)")).font(.body.weight(.semibold)) }
+                if plan.limit != nil { Text(plan.insulinCaution ? T("plan.practice") : T("plan.style.\(plan.style.rawValue)")).font(.body.weight(.semibold)) }
                 Text(T("plan.budget.sub")).foregroundStyle(Tone.mute)
             }
             .font(.body)
@@ -72,11 +70,11 @@ struct KetoPlanView: View {
         }
     }
 
-    private func levels(_ plan: KetoPlan) -> some View {
-        let more = (plan.netCarbBudget * 1.5).whole
+    private func levels(_ budget: Double) -> some View {
+        let more = (budget * 1.5).whole
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("plan.levels.title")).padding(.bottom, 4)
-            level(T("plan.levels.fits"), T("plan.levels.upTo", plan.netCarbBudget.whole), share: 0.9)
+            level(T("plan.levels.fits"), T("plan.levels.upTo", budget.whole), share: 0.9)
             Hairline()
             level(T("plan.levels.over"), T("plan.levels.upTo", more), share: 1.4)
             Hairline()

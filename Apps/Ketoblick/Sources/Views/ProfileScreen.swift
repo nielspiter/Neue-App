@@ -11,6 +11,9 @@ struct ProfileScreen: View {
     @AppStorage("keto.reminders.week") private var weekReminder = false
     @State private var showHelp = false
     @State private var deleteFailed = false
+    /// Mit der Praxis vereinbarte Grenze, wie sie im Feld steht.
+    @State private var practiceText = ""
+    @State private var practiceInvalid = false
 
     private static let reminderIDs = ["keto.lunch", "keto.dinner", "keto.week"]
 
@@ -18,6 +21,7 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .health, .help, .legal]), onDeleteAllData: deleteAll) {
                 boxSection
+                practiceSection
                 goalSection
                 remindersSection
                 helpSection
@@ -40,7 +44,7 @@ struct ProfileScreen: View {
     private static let range: ClosedRange<Double> = 15...150
 
     private func changeBudget(by step: Double) {
-        guard let plan = planStore.plan else { return }
+        guard let plan = planStore.plan, !plan.insulinCaution else { return }
         let range = Self.range
         let new = min(max(plan.netCarbBudget + step, range.lowerBound), range.upperBound)
         guard new != plan.netCarbBudget else { return }
@@ -58,17 +62,55 @@ struct ProfileScreen: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: Metric.margin - 4, bottom: 4, trailing: Metric.margin - 4))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-            if let plan = planStore.plan, plan.limit != nil {
+            if let plan = planStore.plan, plan.limit != nil, !plan.insulinCaution {
                 budgetBox(plan)
                     .listRowInsets(EdgeInsets(top: 8, leading: Metric.margin - 4, bottom: 30, trailing: Metric.margin - 4))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
         } footer: {
-            if let plan = planStore.plan {
-                Text(plan.limit == nil ? T("profile.budget.pregnant") : T("profile.budget.footer"))
+            if let plan = planStore.plan, !plan.allowsLimit || !plan.insulinCaution {
+                Text(plan.limit != nil ? T("profile.budget.footer") : plan.pregnancyCaution ? T("profile.budget.pregnant") : T("profile.budget.meds"))
             }
         }
+    }
+
+    /// Mit Insulin schlägt die App keine Grenze vor; ein mit der Praxis vereinbarter Wert lässt sich eintragen.
+    @ViewBuilder
+    private var practiceSection: some View {
+        if let plan = planStore.plan, plan.allowsLimit, plan.insulinCaution {
+            Section {
+                if let limit = plan.practiceLimit {
+                    LabeledContent(T("profile.budget"), value: T("unit.g", limit.whole))
+                    Button(T("practice.remove"), role: .destructive) { setPractice(nil) }
+                } else {
+                    LabeledContent(T("profile.budget")) {
+                        HStack(spacing: 4) {
+                            TextField("–", text: $practiceText)
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .accessibilityLabel(T("practice.title"))
+                            Text("g")
+                        }
+                    }
+                    Button(T("common.save")) {
+                        if let value = KetoPlan.practiceValue(practiceText) { setPractice(value) } else { practiceInvalid = true }
+                    }
+                    .alert(T("practice.invalid"), isPresented: $practiceInvalid) { Button(T("common.done"), role: .cancel) {} }
+                }
+            } header: {
+                Text(T("practice.title"))
+            } footer: {
+                Text(T("practice.footer"))
+            }
+        }
+    }
+
+    private func setPractice(_ value: Double?) {
+        guard var plan = planStore.plan else { return }
+        plan.practiceLimit = value
+        planStore.plan = plan
+        practiceText = ""
     }
 
     private func budgetBox(_ plan: KetoPlan) -> some View {
@@ -137,7 +179,7 @@ struct ProfileScreen: View {
                         LabeledContent(T("macro.fat"), value: T("unit.g", fat.whole))
                     }
                 }
-                if plan.limit != nil { LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)")) }
+                if plan.limit != nil, !plan.insulinCaution { LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)")) }
                 Button(T("profile.redo")) { OnboardingStore.reset() }
             }
         }

@@ -77,8 +77,6 @@
 "q.activity.medium.sub" = "Veel lopen of 1–3 × per week sporten";
 "q.activity.high" = "Heel actief";
 "q.activity.high.sub" = "Lichamelijk werk of 4 × per week of vaker sporten";
-"q.meds.title" = "Gebruik je medicijnen tegen diabetes of hoge bloeddruk?";
-"q.meds.sub" = "Bijvoorbeeld insuline of tabletten tegen hoge bloedsuiker. Ketoblick geeft geen advies over diabetesmedicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
 "q.meds.no" = "Nee";
 "q.meds.yes" = "Ja";
 "q.meds.unsure" = "Weet ik niet zeker";
@@ -98,8 +96,6 @@
 
 /* Hinweise */
 "care.help" = "Bekijk waar je hulp vindt";
-"care.meds.title" = "Praat eerst met je arts";
-"care.meds" = "Bij medicijnen tegen diabetes of hoge bloeddruk kan minder koolhydraten eten leiden tot een te lage bloedsuiker of bloeddruk. Bespreek keto eerst met je arts. Ketoblick geeft geen advies over medicijnen.";
 "care.pregnant.title" = "Nu geen keto, alleen een dagboek";
 "care.pregnant" = "Tijdens zwangerschap en borstvoeding heeft je lichaam koolhydraten nodig. Heel weinig eten daarvan kan in deze periode, vooral bij borstvoeding, in zeldzame gevallen leiden tot een gevaarlijke verzuring van het bloed. Ketoblick geeft je daarom geen grens en stelt geen wissels voor. Bespreek met je arts of verloskundige hoeveel goed is voor jou.";
 "care.ed.title" = "Zorg goed voor jezelf";
@@ -511,3 +507,33 @@
 "manual.label.portions" = "Aantal porties";
 "manual.values.perPortion" = "Andere waarden per portie";
 "care.noPush" = "Daarom rekenen we geen calorietekort en tonen we geen reeksen of badges.";
+"q.sglt2.brands" = "Merknamen zijn bijvoorbeeld %@.";
+"q.insulin.title" = "Gebruik je insuline of een ander medicijn dat een te lage bloedsuiker kan geven?";
+"q.insulin.sub" = "Bijvoorbeeld insuline, glimepiride, gliclazide, tolbutamide of repaglinide. Gebruik je iets anders tegen diabetes en twijfel je, kies dan “Weet ik niet zeker”. Ketoblick geeft geen advies over medicijnen, epilepsie of zwangerschap; dat bespreek je met je arts.";
+"q.pressure.title" = "Gebruik je medicijnen tegen hoge bloeddruk?";
+"q.pressure.sub" = "Minder koolhydraten eten kan je bloeddruk nog verder verlagen.";
+"care.insulin.title" = "Bespreek eerst de dosis met je arts";
+"care.insulin" = "Bij insuline en sommige diabetestabletten kan minder koolhydraten eten een te lage bloedsuiker geven als de dosis niet wordt aangepast. Bespreek dit eerst met je arts en verander de dosis niet zelf.";
+"care.insulin.diary" = "Daarom stelt Ketoblick geen grens in. Heb je met je arts een waarde afgesproken, dan kun je die onder “%@” invullen.";
+"care.pressure.title" = "Let op je bloeddruk";
+"care.pressure" = "Bij medicijnen tegen hoge bloeddruk kan minder koolhydraten eten leiden tot een te lage bloeddruk, bijvoorbeeld duizeligheid bij het opstaan. Bespreek keto eerst met je arts.";
+"care.diaryOnly" = "Daarom stelt Ketoblick geen grens in, stelt het geen ruilopties voor en toont het geen reeksen of badges. Je dagboek kun je gewoon blijven bijhouden.";
+"care.ask.title" = "Drie vragen over je medicijnen";
+"care.ask" = "We vragen nu wat preciezer door. Tot je hebt geantwoord, houdt Ketoblick alleen je dagboek bij, zonder daggrens en zonder ruilopties.";
+"care.ask.go" = "Nu beantwoorden";
+"meds.title" = "Medicijnen";
+"meds.missing" = "Beantwoord alle drie de vragen.";
+"profile.budget.meds" = "Vanwege je medicijnen of open vragen daarover is er geen daggrens. Vragen over je voeding bespreek je met je arts.";
+"practice.title" = "Grens afgesproken met je arts";
+"practice.footer" = "Vul alleen een waarde in die je met je arts hebt afgesproken. Ketoblick stelt er geen voor. Zonder waarde blijft de app een dagboek.";
+"practice.invalid" = "Vul een getal van 20 tot 400 in.";
+"practice.remove" = "Grens verwijderen";
+"plan.practice" = "Afgesproken met je arts";
+"q.ready.diary.sub" = "Je krijgt een dagboek zonder daggrens. Op de volgende pagina lees je waarom.";
+"manual.missing.name" = "Om op te slaan ontbreekt nog wat je hebt gegeten of gedronken.";
+"manual.missing.carbs" = "Om op te slaan ontbreken nog de koolhydraten.";
+"manual.missing.amount" = "Om op te slaan ontbreekt nog de gegeten hoeveelheid.";
+"manual.missing.portions" = "Om op te slaan ontbreekt nog het aantal porties.";
+"manual.missing.number" = "Een getal is niet leesbaar. Gebruik alleen cijfers en een komma.";
+"manual.missing.over100" = "Per 100 g kan er hoogstens 100 g koolhydraten in zitten.";
+"manual.missing.conflict" = "De waarden kloppen niet met elkaar: vezels en polyolen zijn samen meer dan de koolhydraten. Kijk nog eens op de verpakking.";

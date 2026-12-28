@@ -14,15 +14,23 @@ enum ScreenshotSupport {
     /// `-shotManual YES`: „Selbst eintragen“ mit einem Etikett je 100 g.
     static var showsManual: Bool { UserDefaults.standard.bool(forKey: "shotManual") }
 
+    /// `-shotManualConflict YES`: dazu widersprüchliche Werte, „Speichern“ ist grau und das Blatt sagt warum.
+    static var showsManualConflict: Bool { UserDefaults.standard.bool(forKey: "shotManualConflict") }
+
     /// `-shotCameraPreview YES`: die Kamera auch ohne eingerichtete Auswertung zeigen.
     static var showsCamera: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
 
-    /// `-seedPlan pregnant|disorder|cautions`: Beispielplan mit Schutz-Angaben.
+    /// `-seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|oldmeds`: Beispielplan mit Schutz-Angaben
+    /// (`practice` = Insulin mit Wert der Praxis, `oldmeds` = nur die alte Sammelfrage beantwortet).
     private static var planAnswers: [String: String] {
         switch UserDefaults.standard.string(forKey: "seedPlan") {
         case "pregnant": return ["pregnant": "yes"]
         case "disorder": return ["edHistory": "yes"]
-        case "cautions": return ["sglt2": "yes", "meds": "yes", "kidney": "yes"]
+        case "cautions": return ["sglt2": "yes", "insulin": "yes", "pressure": "yes", "kidney": "yes"]
+        case "sglt2": return ["sglt2": "yes"]
+        case "insulin", "practice": return ["insulin": "yes"]
+        case "pressure": return ["pressure": "yes"]
+        case "oldmeds": return ["meds": "yes"]
         default: return [:]
         }
     }
@@ -49,14 +57,17 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let calendar = Calendar.current
         let year = calendar.component(.year, from: .now) - 38
-        let answers = [
+        var answers = [
             "goal": "lose", "style": "standard", "sex": "female", "birthYear": String(year), "height": "168",
-            "weight": "79", "activity": "medium", "meds": "no", "sglt2": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"
+            "weight": "79", "activity": "medium", "sglt2": "no", "insulin": "no", "pressure": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"
         ].merging(planAnswers) { $1 }
-        let plan = KetoPlan.make(
+        let seed = UserDefaults.standard.string(forKey: "seedPlan")
+        if seed == "oldmeds" { ["insulin", "pressure"].forEach { answers[$0] = nil } }
+        var plan = KetoPlan.make(
             from: OnboardingAnswers(values: answers),
             now: calendar.date(byAdding: .day, value: -9, to: .now) ?? .now
         )
+        if seed == "practice" { plan.practiceLimit = 120 }
         planStore.plan = nil
         planStore.plan = plan
     }

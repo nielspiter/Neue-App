@@ -37,7 +37,7 @@ POUR ÊTRE HONNÊTE
 - Toutes les valeurs tirées d’une photo sont des estimations. Une photo ne montre pas de façon sûre les sauces et les sucres cachés.
 - L’app compare les échanges avec ce que tu ne manges pas. En cas d’allergie, ne t’y fie jamais : lis l’emballage.
 - Ketoblick n’est pas un avis médical et ne promet aucun effet. Avec des médicaments contre le diabète ou l’hypertension, avec des inhibiteurs du SGLT2 ou en cas de maladie rénale, parle à ton médecin avant le keto.
-- Pendant la grossesse et l’allaitement, l’app ne fixe aucune limite ; elle est alors seulement un journal.
+- Pendant la grossesse et l’allaitement, avec des inhibiteurs du SGLT2 et avec de l’insuline, l’app ne fixe aucune limite ; elle est alors seulement un journal.
 - Pour les adultes à partir de 18 ans.
 
 CONFIDENTIALITÉ
@@ -84,7 +84,7 @@ CON SINCERIDAD
 - Todos los valores de una foto son estimaciones. Una foto no muestra con seguridad salsas y azúcares escondidos.
 - La app compara los cambios con lo que no comes. Si tienes alergias, no te fíes nunca de esto: lee el envase.
 - Ketoblick no es consejo médico y no promete ningún efecto. Si tomas medicamentos para la diabetes o la tensión alta, inhibidores de SGLT2 o tienes una enfermedad renal, habla con tu médico antes de empezar keto.
-- Durante el embarazo y la lactancia la app no pone límite; entonces es solo un diario.
+- Durante el embarazo y la lactancia, con inhibidores de SGLT2 y con insulina la app no pone límite; entonces es solo un diario.
 - Para personas adultas a partir de 18 años.
 
 PRIVACIDAD
@@ -131,7 +131,7 @@ IN TUTTA ONESTÀ
 - Tutti i valori da una foto sono stime. Una foto non mostra con certezza salse e zuccheri nascosti.
 - L’app confronta gli scambi con ciò che non mangi. In caso di allergie non affidarti mai a questo: leggi la confezione.
 - Ketoblick non è una consulenza medica e non promette effetti. Con farmaci per il diabete o la pressione alta, con inibitori di SGLT2 o con una malattia renale, parla con il medico prima della keto.
-- In gravidanza e allattamento l’app non mette limiti; allora è solo un diario.
+- In gravidanza e allattamento, con inibitori di SGLT2 e con insulina l’app non mette limiti; allora è solo un diario.
 - Per persone adulte dai 18 anni.
 
 PRIVACY
@@ -178,7 +178,7 @@ COM HONESTIDADE
 - Todos os valores de uma foto são estimativas. Uma foto não mostra com certeza molhos e açúcares escondidos.
 - A app compara as trocas com o que não comes. Com alergias, nunca confies nisto: lê a embalagem.
 - O Ketoblick não é aconselhamento médico e não promete nenhum efeito. Com medicamentos para a diabetes ou a tensão alta, com inibidores do SGLT2 ou com uma doença renal, fala com o teu médico antes do keto.
-- Na gravidez e na amamentação, a app não põe limite; é então só um diário.
+- Na gravidez e na amamentação, com inibidores do SGLT2 e com insulina, a app não põe limite; é então só um diário.
 - Para adultos a partir dos 18 anos.
 
 PRIVACIDADE
@@ -225,7 +225,7 @@ EERLIJK GEZEGD
 - Alle waarden van een foto zijn schattingen. Een foto laat verborgen sauzen en suikers niet zeker zien.
 - De app vergelijkt wissels met wat je niet eet. Vertrouw daar bij een allergie nooit op: lees de verpakking.
 - Ketoblick is geen medisch advies en belooft geen effect. Gebruik je medicijnen tegen diabetes of hoge bloeddruk, SGLT2-remmers of heb je een nierziekte, praat dan met je arts voordat je met keto begint.
-- Tijdens zwangerschap en borstvoeding stelt de app geen grens; dan is het alleen een dagboek.
+- Tijdens zwangerschap en borstvoeding, bij SGLT2-remmers en bij insuline stelt de app geen grens; dan is het alleen een dagboek.
 - Voor volwassenen vanaf 18 jaar.
 
 PRIVACY
@@ -272,7 +272,7 @@ UCZCIWIE
 - Wszystkie wartości ze zdjęcia to szacunki. Zdjęcie nie pokaże pewnie ukrytych sosów i cukru.
 - Aplikacja porównuje zamiany z tym, czego nie jesz. Przy alergiach nigdy na tym nie polegaj: czytaj opakowanie.
 - Ketoblick nie jest poradą medyczną i nie obiecuje żadnego działania. Jeśli bierzesz leki na cukrzycę lub nadciśnienie, inhibitory SGLT2 albo masz chorobę nerek, przed keto porozmawiaj z lekarzem.
-- W ciąży i podczas karmienia piersią aplikacja nie wyznacza limitu; jest wtedy tylko dziennikiem.
+- W ciąży, podczas karmienia piersią, przy inhibitorach SGLT2 i przy insulinie aplikacja nie wyznacza limitu; jest wtedy tylko dziennikiem.
 - Dla dorosłych od 18 lat.
 
 PRYWATNOŚĆ

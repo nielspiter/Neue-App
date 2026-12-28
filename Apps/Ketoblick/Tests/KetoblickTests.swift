@@ -86,7 +86,7 @@ final class KetoblickTests: XCTestCase {
     func testPlanBudgetsAndSafety() {
         let base: [String: String] = ["goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985",
                                       "height": "168", "weight": "80", "activity": "medium",
-                                      "meds": "no", "pregnant": "no", "edHistory": "no"]
+                                      "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no", "edHistory": "no"]
         let plan = KetoPlan.make(from: OnboardingAnswers(values: base))
         XCTAssertEqual(plan.netCarbBudget, 20)
         XCTAssertFalse(plan.hasCaution)
@@ -107,8 +107,9 @@ final class KetoblickTests: XCTestCase {
         XCTAssertGreaterThan(edPlan.kcalTarget, plan.kcalTarget, "Kein Kaloriendefizit bei Hinweis auf Essstörung")
 
         var meds = base
-        meds["meds"] = "unsure"
-        XCTAssertTrue(KetoPlan.make(from: OnboardingAnswers(values: meds)).medsCaution)
+        meds["insulin"] = "unsure"
+        XCTAssertTrue(KetoPlan.make(from: OnboardingAnswers(values: meds)).insulinCaution)
+        XCTAssertNil(KetoPlan.make(from: OnboardingAnswers(values: meds)).limit)
     }
 
     @MainActor

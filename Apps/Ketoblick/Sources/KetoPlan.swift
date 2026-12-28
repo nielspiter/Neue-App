@@ -43,7 +43,7 @@ struct KetoPlan: Codable, Equatable {
     var fatTarget: Double
     var kcalTarget: Double
     var startDate: Date
-    /// Nimmt Medikamente gegen Diabetes (Insulin, Tabletten): vor dem Start ärztlich besprechen.
+    /// Alte Sammelfrage „Diabetes oder Bluthochdruck“. Heute: Insulin oder Blutdruckmittel. Zählt nur noch, solange die zwei neuen Antworten fehlen.
     var medsCaution: Bool
     /// Schwanger oder stillend: kein strenges Keto.
     var pregnancyCaution: Bool
@@ -53,6 +53,12 @@ struct KetoPlan: Codable, Equatable {
     var lowBMI: Bool
     /// Nimmt SGLT2-Hemmer („…gliflozin“), egal wofür, oder weiß es nicht: Gefahr einer Übersäuerung.
     var sglt2: Bool? = nil
+    /// Insulin oder andere Mittel, die Unterzucker auslösen können, oder „weiß nicht“. `nil` = noch nicht einzeln gefragt.
+    var insulin: Bool? = nil
+    /// Mittel gegen Bluthochdruck oder „weiß nicht“. `nil` = noch nicht einzeln gefragt.
+    var pressure: Bool? = nil
+    /// Tagesgrenze, die die Person mit ihrer Praxis vereinbart und selbst eingetragen hat. Die App schlägt keine vor.
+    var practiceLimit: Double? = nil
     /// Nierenkrankheit: kein Richtwert für Eiweiß.
     var kidney: Bool? = nil
     /// Selbst eingestellte Werte bleiben beim erneuten Ausfüllen des Fragebogens stehen.
@@ -62,18 +68,33 @@ struct KetoPlan: Codable, Equatable {
 
     var sglt2Caution: Bool { sglt2 ?? false }
     var kidneyCaution: Bool { kidney ?? false }
-    var hasCaution: Bool { medsCaution || pregnancyCaution || edCaution || lowBMI || sglt2Caution || kidneyCaution }
-    /// Tagesgrenze. In Schwangerschaft und Stillzeit gibt es keine: nur Tagebuch, kein Urteil.
-    var limit: Double? { pregnancyCaution ? nil : netCarbBudget }
+    var insulinCaution: Bool { insulin ?? false }
+    var pressureCaution: Bool { pressure ?? false }
+    /// Angaben aus der alten Sammelfrage oder gar keine: neu fragen, bis dahin gilt die strengste Fassung.
+    var needsMedsAnswers: Bool { sglt2 == nil || medsCaution && (insulin == nil || pressure == nil) }
+    var hasCaution: Bool {
+        needsMedsAnswers || sglt2Caution || insulinCaution || pressureCaution || pregnancyCaution || edCaution || lowBMI || kidneyCaution
+    }
+    /// Tagesgrenze; `nil` = nur Tagebuch, kein Urteil. So ist es in Schwangerschaft und Stillzeit, mit SGLT2-Hemmern und solange
+    /// die Fragen zu Medikamenten offen sind. Mit Insulin gilt nur ein Wert, den die Person mit ihrer Praxis vereinbart hat.
+    var limit: Double? {
+        if !allowsLimit { return nil }
+        return insulinCaution ? practiceLimit : netCarbBudget
+    }
+    var allowsLimit: Bool { !pregnancyCaution && !sglt2Caution && !needsMedsAnswers }
+    /// Tausche senken die Kohlenhydrate: nicht ohne Grenze und nicht mit Insulin.
+    var allowsSwaps: Bool { limit != nil && !insulinCaution }
     /// Rat, etwas wegzulassen oder nur die Hälfte zu essen, gibt es nur ohne Schutz-Hinweis.
     var allowsLess: Bool { !hasCaution }
-    /// Mittel, bei denen wenig Kohlenhydrate gefährlich werden können. Die Frage nennt Diabetes und Blutdruck zusammen, deshalb gilt beides.
-    var needsDoctorFirst: Bool { medsCaution || sglt2Caution }
+    /// Mittel, bei denen wenig Kohlenhydrate gefährlich werden können. Blutdruckmittel allein gehören nicht dazu.
+    var needsDoctorFirst: Bool { sglt2Caution || insulinCaution || needsMedsAnswers }
     /// Serien, Etappen, Abzeichen und „x von y Tagen passten“: nicht bei Essstörung, nicht ohne Grenze, nicht vor dem Arztgespräch.
     var showsRewards: Bool { !edCaution && !pregnancyCaution && !needsDoctorFirst }
-    /// Richtwert für Eiweiß; bei Nierenkrankheit und ohne Grenze keiner.
-    var shownProtein: Double? { kidneyCaution || pregnancyCaution ? nil : proteinTarget }
-    var shownFat: Double? { pregnancyCaution ? nil : fatTarget }
+    /// Eigene Richtwerte der App gibt es nicht ohne Grenze und nicht mit Insulin.
+    var showsTargets: Bool { limit != nil && !insulinCaution }
+    /// Richtwert für Eiweiß; auch bei Nierenkrankheit keiner.
+    var shownProtein: Double? { kidneyCaution || !showsTargets ? nil : proteinTarget }
+    var shownFat: Double? { showsTargets ? fatTarget : nil }
     /// Kalorien werden nur gezeigt, wenn kein Hinweis auf eine Essstörung vorliegt.
     var showsCalories: Bool { !edCaution }
     /// Ob die Kalorien ein Abnehm-Defizit enthalten (gleiche Bedingung wie in `make`).
@@ -107,8 +128,11 @@ struct KetoPlan: Codable, Equatable {
         let height = answers.double("height") ?? 172
         let weight = answers.double("weight") ?? 78
 
-        let meds = answers["meds"] == "yes" || answers["meds"] == "unsure"
-        let sglt2 = answers["sglt2"] == "yes" || answers["sglt2"] == "unsure"
+        // „Weiß nicht“ zählt wie „Ja“. Wer die alte Sammelfrage mit „Nein“ beantwortet hat, nimmt weder Insulin noch Blutdruckmittel.
+        func takes(_ id: String) -> Bool? { answers[id].map { $0 != "no" } ?? (id != "sglt2" && answers["meds"] == "no" ? false : nil) }
+        let sglt2 = takes("sglt2")
+        let insulin = takes("insulin")
+        let pressure = takes("pressure")
         let kidney = answers["kidney"] == "yes" || answers["kidney"] == "unsure"
         // Wer die Frage beantwortet und danach „Männlich“ wählt, sieht sie nicht mehr: Dann gilt die alte Antwort nicht.
         let pregnant = answers["pregnant"] == "yes" && sex != .male
@@ -126,7 +150,8 @@ struct KetoPlan: Codable, Equatable {
         default: activity = 1.5
         }
         let maintenance = KetoPlan.bmr(sex: sex, weight: weight, heightCm: height, age: age) * activity
-        let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant && !meds && !sglt2 && startBMI >= 20
+        let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant 
+            && sglt2 == false && insulin == false && pressure != nil && startBMI >= 20
         let deficit: Double = allowsDeficit ? 400 : 0
         let minimumKcal: Double = sex == .male ? 1600 : 1400
         let kcal = (max(maintenance - deficit, minimumKcal) / 10).rounded() * 10
@@ -140,8 +165,8 @@ struct KetoPlan: Codable, Equatable {
         var plan = KetoPlan(
             style: style, goal: goal, sex: sex, age: age, heightCm: height, weightKg: weight,
             netCarbBudget: carbs, proteinTarget: protein, fatTarget: fat, kcalTarget: kcal, startDate: now,
-            medsCaution: meds, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI,
-            sglt2: sglt2, kidney: kidney
+            medsCaution: insulin ?? true || pressure ?? true, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI,
+            sglt2: sglt2, insulin: insulin, pressure: pressure, kidney: kidney
         )
         if let previous { plan.keepOwnValues(of: previous) }
         return plan
@@ -149,6 +174,49 @@ struct KetoPlan: Codable, Equatable {
 }
 
 extension KetoPlan {
+    static let medsQuestions = ["sglt2", "insulin", "pressure"]
+
+    /// Führen diese Antworten zu einem Tagebuch ohne Tagesgrenze? Für die letzte Seite des Fragebogens.
+    static func isDiary(_ answers: OnboardingAnswers) -> Bool {
+        func takes(_ id: String) -> Bool { ["yes", "unsure"].contains(answers[id] ?? "") }
+        return takes("sglt2") || takes("insulin") || takes("meds") && answers["insulin"] == nil
+            || answers["pregnant"] == "yes" && answers["sex"] != "male"
+    }
+
+    /// Neuer Plan mit den Antworten auf die drei Fragen; alles andere bleibt, wie es war.
+    func answering(_ meds: [String: String], stored: OnboardingAnswers, now: Date = .now) -> KetoPlan {
+        var answers = stored
+        if answers["weight"] == nil {
+            // Fragebogen nicht mehr da: aus dem Plan zurückrechnen.
+            let year = Calendar.current.component(.year, from: now) - age
+            answers = OnboardingAnswers(values: [
+                "goal": goal.rawValue, "style": style.rawValue, "sex": sex.rawValue, "birthYear": String(year), "height": String(heightCm),
+                "weight": String(weightKg), "kidney": kidneyCaution ? "yes" : "no", "pregnant": pregnancyCaution ? "yes" : "no",
+                "edHistory": edCaution ? "yes" : "no"
+            ])
+        }
+        for (id, value) in meds { answers[id] = value }
+        return KetoPlan.make(from: answers, now: now, keeping: self)
+    }
+
+    /// Eingetippte Grenze der Praxis; `nil`, wenn es keine Zahl von 20 bis 400 ist.
+    static func practiceValue(_ text: String) -> Double? {
+        GramText.parse(text).flatMap { (20...400).contains($0) ? $0.rounded() : nil }
+    }
+
+    /// Was zur Auswertung mitgeht: ohne Grenze weder Rest noch Stil, mit einem Wert der Praxis nur der Rest.
+    static func requestContext(plan: KetoPlan?, remaining: Double) -> [String: String] {
+        guard plan == nil || plan?.limit != nil else { return [:] }
+        var context = ["remaining_net_carbs": String(Int(max(remaining, 0).rounded()))]
+        guard plan?.insulinCaution != true else { return context }
+        switch plan?.style {
+        case .strict: context["style"] = "strict"
+        case .lowcarb: context["style"] = "lowcarb"
+        default: context["style"] = "keto"
+        }
+        return context
+    }
+
     /// Das eigene Budget gehört zur gewählten Stufe: Wer eine andere wählt, bekommt deren Wert.
     mutating func keepOwnValues(of previous: KetoPlan) {
         startDate = previous.startDate
@@ -156,6 +224,7 @@ extension KetoPlan {
             netCarbBudget = previous.netCarbBudget
             ownBudget = true
         }
+        if insulinCaution { practiceLimit = previous.practiceLimit }
         if previous.ownProtein == true, !kidneyCaution {
             proteinTarget = previous.proteinTarget
             ownProtein = true
@@ -163,6 +232,19 @@ extension KetoPlan {
         if previous.ownFat == true {
             fatTarget = previous.fatTarget
             ownFat = true
+        }
+    }
+}
+
+/// Übliche Handelsnamen im Land des iPhones, damit man das Mittel an der Packung erkennt. Quellen (nur Suchauszug, 28.12.2026):
+/// fda.gov, canada.ca, nice.org.uk, amboss.com; Edistride und Ebymect: PMC7368210.
+enum MedNames {
+    static func sglt2(region: String) -> String {
+        switch region.uppercased() {
+        case "US": return "Farxiga, Jardiance, Invokana"
+        case "CA", "GB": return "Forxiga, Jardiance, Invokana"
+        case "ES": return "Forxiga, Jardiance, Edistride, Ebymect"
+        default: return "Forxiga, Jardiance, Xigduo"
         }
     }
 }
@@ -189,12 +271,16 @@ final class PlanStore {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             plan = try? JSONDecoder().decode(KetoPlan.self, from: data)
         }
-        if limits.entries.isEmpty { remember() }
+        // Auch ein gespeicherter Plan kann heute eine andere Grenze haben als gestern (neue Regeln zu Medikamenten).
+        if limits.entries.isEmpty || plan != nil { remember() }
     }
 
     /// Tagesgrenze Netto-Kohlenhydrate (ohne Plan 30 g); `nil` = Tagebuch ohne Grenze.
     var limit: Double? { plan == nil ? 30 : plan?.limit }
+    /// Grenzen für den Verlauf. Führt der Plan nur ein Tagebuch, beurteilt die App auch frühere Tage nicht.
+    var shownLimits: BudgetHistory { limit == nil ? BudgetHistory(always: nil) : limits }
     var allowsLess: Bool { plan?.allowsLess ?? true }
+    var allowsSwaps: Bool { plan?.allowsSwaps ?? true }
     var showsRewards: Bool { plan?.showsRewards ?? true }
 
     private func remember() {

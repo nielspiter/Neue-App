@@ -77,8 +77,6 @@
 "q.activity.medium.sub" = "Beaucoup de marche ou sport 1 à 3 × par semaine";
 "q.activity.high" = "Très active";
 "q.activity.high.sub" = "Travail physique ou sport 4 × par semaine et plus";
-"q.meds.title" = "Prends-tu des médicaments contre le diabète ou l’hypertension ?";
-"q.meds.sub" = "Par exemple de l’insuline ou des comprimés contre un taux de sucre élevé. Ketoblick ne donne aucun conseil sur les médicaments du diabète, l’épilepsie ou la grossesse ; c’est à voir avec ton médecin.";
 "q.meds.no" = "Non";
 "q.meds.yes" = "Oui";
 "q.meds.unsure" = "Je ne sais pas exactement";
@@ -98,8 +96,6 @@
 
 /* Hinweise */
 "care.help" = "Voir où trouver de l’aide";
-"care.meds.title" = "Parles-en d’abord à ton médecin";
-"care.meds" = "Avec des médicaments contre le diabète ou l’hypertension, manger moins de glucides peut provoquer une hypoglycémie ou une tension trop basse. Parle du keto avec ton médecin avant de commencer. Ketoblick ne donne aucun conseil sur les médicaments.";
 "care.pregnant.title" = "Pas de keto pour l’instant, seulement un journal";
 "care.pregnant" = "Pendant la grossesse et l’allaitement, ton corps a besoin de glucides. En manger très peu pendant cette période, surtout en allaitant, peut dans de rares cas entraîner une acidification dangereuse du sang. Ketoblick ne te fixe donc aucune limite et ne propose aucun échange. Vois avec ton médecin ou ta sage-femme quelle quantité te convient.";
 "care.ed.title" = "Prends soin de toi";
@@ -511,3 +507,33 @@
 "manual.label.portions" = "Nombre de portions";
 "manual.values.perPortion" = "Autres valeurs par portion";
 "care.noPush" = "C’est pourquoi nous ne prévoyons pas de déficit calorique et n’affichons ni séries ni badges.";
+"q.sglt2.brands" = "Noms de marque, par exemple : %@.";
+"q.insulin.title" = "Prends-tu de l’insuline ou un autre médicament qui peut provoquer une hypoglycémie ?";
+"q.insulin.sub" = "Par exemple insuline, glimépiride, gliclazide, glibenclamide ou répaglinide. Si tu prends autre chose contre le diabète et que tu as un doute, choisis « Je ne sais pas exactement ». Ketoblick ne donne aucun conseil sur les médicaments, l’épilepsie ou la grossesse ; c’est à voir avec ton médecin.";
+"q.pressure.title" = "Prends-tu des médicaments contre l’hypertension ?";
+"q.pressure.sub" = "Manger moins de glucides peut faire baisser encore la tension.";
+"care.insulin.title" = "Vois d’abord la dose avec ton médecin";
+"care.insulin" = "Avec l’insuline et certains comprimés contre le diabète, manger moins de glucides peut provoquer une hypoglycémie si la dose n’est pas adaptée. Parles-en d’abord à ton médecin et ne change pas la dose toi-même.";
+"care.insulin.diary" = "C’est pourquoi Ketoblick ne fixe pas de limite. Si tu as convenu d’une valeur avec ton médecin, tu peux la saisir sous « %@ ».";
+"care.pressure.title" = "Surveille ta tension";
+"care.pressure" = "Avec des médicaments contre l’hypertension, manger moins de glucides peut faire trop baisser la tension, par exemple avec des vertiges en te levant. Parle d’abord du keto avec ton médecin.";
+"care.diaryOnly" = "C’est pourquoi Ketoblick ne fixe pas de limite, ne propose pas d’échanges et n’affiche ni séries ni badges. Tu peux continuer à tenir ton journal.";
+"care.ask.title" = "Trois questions sur tes médicaments";
+"care.ask" = "Nous posons maintenant des questions plus précises. Tant que tu n’as pas répondu, Ketoblick tient seulement ton journal, sans limite par jour et sans échanges.";
+"care.ask.go" = "Répondre maintenant";
+"meds.title" = "Médicaments";
+"meds.missing" = "Réponds aux trois questions, s’il te plaît.";
+"profile.budget.meds" = "En raison de tes médicaments ou de questions encore ouvertes à ce sujet, il n’y a pas de limite par jour. Pour toute question sur ton alimentation, adresse-toi à ton médecin.";
+"practice.title" = "Limite convenue avec ton médecin";
+"practice.footer" = "Saisis uniquement une valeur convenue avec ton médecin. Ketoblick n’en propose aucune. Sans valeur, l’app reste un journal.";
+"practice.invalid" = "Saisis un nombre de 20 à 400.";
+"practice.remove" = "Supprimer la limite";
+"plan.practice" = "Convenu avec ton médecin";
+"q.ready.diary.sub" = "Tu obtiens un journal sans limite par jour. La page suivante t’explique pourquoi.";
+"manual.missing.name" = "Pour enregistrer, il manque ce que tu as mangé ou bu.";
+"manual.missing.carbs" = "Pour enregistrer, il manque les glucides.";
+"manual.missing.amount" = "Pour enregistrer, il manque la quantité mangée.";
+"manual.missing.portions" = "Pour enregistrer, il manque le nombre de portions.";
+"manual.missing.number" = "Un nombre est illisible. Utilise uniquement des chiffres et une virgule.";
+"manual.missing.over100" = "Pour 100 g, il peut y avoir au maximum 100 g de glucides.";
+"manual.missing.conflict" = "Les valeurs ne vont pas ensemble : les fibres et les polyols dépassent les glucides. Vérifie encore une fois sur l’emballage.";

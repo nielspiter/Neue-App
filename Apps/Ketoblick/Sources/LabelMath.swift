@@ -40,8 +40,11 @@ struct LabelValues: Equatable {
     var net: Double { max(carbs - minusFiber - minusErythritol - minusOthers - minusAllulose, 0) }
     /// Es wurde etwas abgezogen: Dann zeigt die App den Rechenweg.
     var isReduced: Bool { minusFiber + minusErythritol + minusOthers + minusAllulose > 0 }
-    /// Teile, die im Kohlenhydrat-Wert stecken, können nicht größer sein als er.
-    var isPlausible: Bool { minusFiber + allSugarAlcohols + minusAllulose <= carbs + 0.5 }
+    /// Teile, die im Kohlenhydrat-Wert stecken, können nicht größer sein als er. In den USA ist jeder Wert je Portion auf ganze Gramm
+    /// gerundet, zusammen kann das bis zu 2 g ausmachen.
+    func isPlausible(perServing: Bool = true) -> Bool {
+        minusFiber + allSugarAlcohols + minusAllulose <= carbs + (kind == .total && perServing ? 2 : 0.5)
+    }
 }
 
 /// Zahlen, wie sie auf Packungen stehen: mit Komma oder Punkt, auch „<0,5“.
@@ -105,6 +108,18 @@ struct LabelEntry: Equatable {
         return grams / 100
     }
 
+    /// Warum es noch keinen Wert gibt. Steht im Blatt, damit „Speichern“ nie ohne Erklärung grau ist.
+    enum Problem: String, CaseIterable { case carbs, amount, portions, number, over100, conflict }
+
+    var problem: Problem? {
+        func isEmpty(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }
+        if isEmpty(carbs) { return .carbs }
+        guard let value = GramText.parse(carbs), Self.optional(fiber) != nil, Self.optional(sugarAlcohols) != nil else { return .number }
+        if factor == nil { return basis == .per100 ? .amount : .portions }
+        if basis == .per100, value > 100 { return .over100 }
+        return values == nil ? .conflict : nil
+    }
+
     /// Werte für die gegessene Menge; `nil`, solange etwas fehlt oder nicht stimmen kann.
     var values: LabelValues? {
         guard let factor, let carbs = GramText.parse(carbs), let fiber = Self.optional(fiber),
@@ -112,7 +127,7 @@ struct LabelEntry: Equatable {
         if basis == .per100, carbs > 100 { return nil }
         let printed = LabelValues(kind: kind, carbs: carbs, fiber: fiber, sugarAlcohols: polyols,
                                   erythritol: sugarAlcohol == .erythritol ? polyols : 0)
-        guard printed.isPlausible else { return nil }
+        guard printed.isPlausible(perServing: basis == .perPortion) else { return nil }
         return LabelValues(kind: kind, carbs: carbs * factor, fiber: fiber * factor, sugarAlcohols: polyols * factor,
                            erythritol: printed.erythritol * factor)
     }

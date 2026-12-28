@@ -14,7 +14,7 @@ final class NachpruefungTests: XCTestCase {
 
     private func plan(_ extra: [String: String] = [:]) -> KetoPlan {
         let base = ["goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
-                    "activity": "medium", "meds": "no", "sglt2": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"]
+                    "activity": "medium", "sglt2": "no", "insulin": "no", "pressure": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"]
         return KetoPlan.make(from: OnboardingAnswers(values: base.merging(extra) { $1 }))
     }
 
@@ -54,19 +54,25 @@ final class NachpruefungTests: XCTestCase {
     func testQuestionnaireAsksForSGLT2AndKidneys() throws {
         let ids = Recipe.questions.map(\.id)
         XCTAssertTrue(ids.contains("sglt2"))
+        XCTAssertTrue(ids.contains("insulin") && ids.contains("pressure"), "Drei getrennte Fragen")
+        XCTAssertFalse(ids.contains("meds"), "Keine Sammelfrage mehr")
         XCTAssertTrue(ids.contains("kidney"))
+        let sglt2 = Recipe.questions.first { $0.id == "sglt2" }
+        XCTAssertTrue(sglt2?.subtitle?.contains("Jardiance") ?? false, "Namen, die auf der Packung stehen")
         for language in Self.languages {
             let texts = try strings(language)
             let question = try XCTUnwrap(texts["q.sglt2.sub"]).lowercased()
             // Die Beispiele heißen in jeder Sprache fast gleich (pl: „kanagliflozyna“).
             for name in ["dapaglifloz", "empaglifloz"] { XCTAssertTrue(question.contains(name), "\(language): \(name)") }
             XCTAssertTrue(try XCTUnwrap(texts["care.sglt2"]).contains("SGLT2"), language)
-            XCTAssertNotEqual(texts["care.sglt2"], texts["care.meds"], language)
+            XCTAssertNotEqual(texts["care.sglt2"], texts["care.insulin"], language)
+            XCTAssertNotEqual(texts["care.insulin"], texts["care.pressure"], language)
+            XCTAssertTrue(try XCTUnwrap(texts["q.insulin.sub"]).lowercased().contains("insulin"), language)
         }
         let german = try strings("de")
         XCTAssertTrue(try XCTUnwrap(german["care.sglt2"]).contains("Ketoazidose"))
         XCTAssertTrue(try XCTUnwrap(german["care.sglt2"]).contains("Notfall"))
-        XCTAssertTrue(try XCTUnwrap(german["care.meds"]).contains("Unterzucker"))
+        XCTAssertTrue(try XCTUnwrap(german["care.insulin"]).contains("Unterzucker"))
     }
 
     // MARK: N7 Schwangerschaft und Stillzeit
@@ -78,6 +84,73 @@ final class NachpruefungTests: XCTestCase {
         let usual = Recipe.scanConfig(remainingNetCarbs: 12, plan: plan()).context()
         XCTAssertEqual(usual["style"], "strict")
         XCTAssertEqual(usual["remaining_net_carbs"], "12")
+    }
+
+    // MARK: M1 Medikamente: was die KI bekommt, was die Mitteilungen sagen
+
+    func testRiskyMedicationSendsNoLimit() {
+        for changes in [["sglt2": "yes"], ["sglt2": "unsure"], ["insulin": "yes"], ["insulin": "unsure"]] {
+            let sent = Recipe.scanConfig(remainingNetCarbs: 20, plan: plan(changes)).context()
+            XCTAssertNil(sent["style"], "\(changes)")
+            XCTAssertNil(sent["remaining_net_carbs"], "\(changes)")
+        }
+        var agreed = plan(["insulin": "yes"])
+        agreed.practiceLimit = 120
+        let sent = Recipe.scanConfig(remainingNetCarbs: 90, plan: agreed).context()
+        XCTAssertEqual(sent["remaining_net_carbs"], "90")
+        XCTAssertNil(sent["style"], "Kein „strict keto“ mit Insulin")
+    }
+
+    /// Mitteilungen sind für alle gleich: Sie dürfen deshalb nie eine Grenze, ein Urteil oder einen Tausch nennen.
+    func testRemindersNameNoLimitAndNoVerdict() throws {
+        let words = ["de": ["passt", "grenze", "budget", "tausch"], "en": ["fit", "limit", "budget", "swap"], "fr": ["limite", "budget", "échange"],
+                     "es": ["límite", "cabe", "cambio"], "it": ["limite", "budget", "scambi"], "pt": ["limite", "cabe", "troca"],
+                     "nl": ["grens", "past", "budget", "ruil"], "pl": ["limit", "mieści", "zamian"]]
+        for language in Self.languages {
+            let texts = try strings(language)
+            for key in ["rem.lunch", "rem.dinner", "rem.week"] {
+                let text = try XCTUnwrap(texts[key]).lowercased()
+                XCTAssertFalse(text.contains(where: \.isNumber), "\(language) \(key)")
+                for word in words[language] ?? [] { XCTAssertFalse(text.contains(word), "\(language) \(key): \(word)") }
+            }
+        }
+    }
+
+    func testStoredPlanFromTheOldQuestionIsStrictUntilAnswered() {
+        let defaults = UserDefaults.standard
+        let kept = (defaults.data(forKey: "keto.plan"), defaults.data(forKey: "keto.limits"))
+        defer {
+            defaults.set(kept.0, forKey: "keto.plan")
+            defaults.set(kept.1, forKey: "keto.limits")
+        }
+        // Gestern galten 20 g; der gespeicherte Plan kennt nur die Sammelfrage.
+        var old = plan()
+        old.medsCaution = true
+        old.insulin = nil
+        old.pressure = nil
+        var limits = BudgetHistory()
+        limits.set(20, from: "2026-12-01")
+        defaults.set(try? JSONEncoder().encode(old), forKey: "keto.plan")
+        defaults.set(try? JSONEncoder().encode(limits), forKey: "keto.limits")
+        let store = PlanStore()
+        XCTAssertNil(store.limit)
+        XCTAssertNil(store.limits.limit(on: DayKey.key(.now)))
+        XCTAssertNil(store.shownLimits.limit(on: "2026-12-05"), "Auch frühere Tage ohne Urteil")
+        XCTAssertFalse(store.allowsSwaps || store.showsRewards)
+        store.plan = old.answering(["sglt2": "no", "insulin": "no", "pressure": "yes"], stored: OnboardingAnswers())
+        XCTAssertEqual(store.limit, 20)
+        XCTAssertEqual(store.limits.limit(on: "2026-12-05"), 20, "Die alten Tage behalten ihre Grenze")
+    }
+
+    // MARK: K16 Kein grauer Knopf ohne Erklärung
+
+    func testEveryReasonHasAText() throws {
+        for language in Self.languages {
+            let texts = try strings(language)
+            for reason in LabelEntry.Problem.allCases.map(\.rawValue) + ["name"] {
+                XCTAssertNotNil(texts["manual.missing.\(reason)"], "\(language) \(reason)")
+            }
+        }
     }
 
     // MARK: N8 Kein Verzicht, keine Belohnung

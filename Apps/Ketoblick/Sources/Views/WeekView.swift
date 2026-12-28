@@ -17,7 +17,7 @@ struct WeekView: View {
     let onNoPhoto: () -> Void
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var limits: BudgetHistory { planStore.limits }
+    private var limits: BudgetHistory { planStore.shownLimits }
     private var showsRewards: Bool { planStore.showsRewards }
     private var week: [DaySummary] { KetoStats.days(meals, limits: limits, count: 7) }
     private var logged: [DaySummary] { week.filter(\.hasMeals) }
@@ -388,7 +388,7 @@ struct MonthView: View {
     private var summaries: [DaySummary] {
         let today = Calendar.current.startOfDay(for: .now)
         let count = weeks.joined().filter { $0 <= today }.count
-        return KetoStats.days(meals, limits: planStore.limits, count: count)
+        return KetoStats.days(meals, limits: planStore.shownLimits, count: count)
     }
 
     /// „5 von 6 Tagen passten in die Dose“; der laufende Tag zählt noch nicht.

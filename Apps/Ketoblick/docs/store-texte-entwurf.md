@@ -44,7 +44,7 @@ EHRLICH GESAGT
 - Alle Werte vom Foto sind Schätzungen. Versteckte Soßen und Zucker kann ein Foto nicht sicher zeigen.
 - Tausch-Ideen prüft die App gegen das, was du nicht isst. Bei Allergien verlass dich nie darauf, lies die Packung.
 - Ketoblick ist keine medizinische Beratung und verspricht keine Wirkung. Mit Medikamenten gegen Diabetes oder Bluthochdruck, mit SGLT2-Hemmern oder bei einer Nierenkrankheit sprich vor Keto mit deiner Praxis.
-- In Schwangerschaft und Stillzeit setzt die App keine Grenze, sie ist dann nur ein Tagebuch.
+- In Schwangerschaft und Stillzeit, mit SGLT2-Hemmern und mit Insulin setzt die App keine Grenze, sie ist dann nur ein Tagebuch.
 - Für Erwachsene ab 18 Jahren.
 
 DATENSCHUTZ
@@ -91,7 +91,7 @@ TO BE HONEST
 - All values from a photo are estimates. A photo cannot reliably show hidden sauces and sugar.
 - The app checks swap ideas against what you don't eat. With allergies, never rely on this; read the package.
 - Ketoblick is not medical advice and promises no effect. If you take medication for diabetes or high blood pressure, take SGLT2 inhibitors or have kidney disease, talk to your doctor before keto.
-- During pregnancy and breastfeeding the app sets no limit; it is then only a diary.
+- During pregnancy and breastfeeding, with SGLT2 inhibitors and with insulin the app sets no limit; it is then only a diary.
 - For adults aged 18 and over.
 
 PRIVACY

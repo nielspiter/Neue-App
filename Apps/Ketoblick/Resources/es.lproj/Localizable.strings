@@ -77,8 +77,6 @@
 "q.activity.medium.sub" = "Caminas mucho o haces deporte 1–3 × por semana";
 "q.activity.high" = "Muy activo";
 "q.activity.high.sub" = "Trabajo físico o deporte 4 × por semana o más";
-"q.meds.title" = "¿Tomas medicamentos para la diabetes o la tensión alta?";
-"q.meds.sub" = "Por ejemplo, insulina o pastillas para el azúcar alto. Ketoblick no da consejos sobre medicamentos para la diabetes, epilepsia ni embarazo; eso lo aclara tu consulta médica.";
 "q.meds.no" = "No";
 "q.meds.yes" = "Sí";
 "q.meds.unsure" = "No lo sé con seguridad";
@@ -98,8 +96,6 @@
 
 /* Hinweise */
 "care.help" = "Ver dónde encontrar ayuda";
-"care.meds.title" = "Habla antes con tu médico";
-"care.meds" = "Con medicamentos para la diabetes o la tensión alta, comer menos hidratos puede provocar una bajada de azúcar o de tensión. Habla antes sobre keto en tu consulta médica. Ketoblick no da consejos sobre medicamentos.";
 "care.pregnant.title" = "Ahora sin keto, solo diario";
 "care.pregnant" = "Durante el embarazo y la lactancia tu cuerpo necesita hidratos. Comer muy pocos en esta etapa, sobre todo al dar el pecho, puede llevar en casos raros a una acidificación peligrosa de la sangre. Por eso Ketoblick no te pone límite ni te propone cambios. Consulta con tu médico o tu matrona qué cantidad es adecuada para ti.";
 "care.ed.title" = "Cuídate mucho";
@@ -511,3 +507,33 @@
 "manual.label.portions" = "Número de porciones";
 "manual.values.perPortion" = "Otros valores por porción";
 "care.noPush" = "Por eso no calculamos un déficit de calorías ni mostramos rachas ni insignias.";
+"q.sglt2.brands" = "Algunas marcas son %@.";
+"q.insulin.title" = "¿Usas insulina u otro medicamento que pueda causar una bajada de azúcar?";
+"q.insulin.sub" = "Por ejemplo, insulina, glimepirida, gliclazida, glibenclamida o repaglinida. Si tomas otra cosa para la diabetes y tienes dudas, elige «No lo sé con seguridad». Ketoblick no da consejos sobre medicamentos, epilepsia ni embarazo; eso lo aclara tu consulta médica.";
+"q.pressure.title" = "¿Tomas medicamentos para la tensión alta?";
+"q.pressure.sub" = "Comer menos hidratos puede bajar aún más la tensión.";
+"care.insulin.title" = "Aclara antes la dosis con tu médico";
+"care.insulin" = "Con insulina y algunas pastillas para la diabetes, comer menos hidratos puede causar una bajada de azúcar si no se ajusta la dosis. Háblalo antes con tu médico y no cambies la dosis por tu cuenta.";
+"care.insulin.diary" = "Por eso Ketoblick no te pone un límite. Si has acordado un valor con tu médico, puedes anotarlo en «%@».";
+"care.pressure.title" = "Vigila tu tensión";
+"care.pressure" = "Con medicamentos para la tensión alta, comer menos hidratos puede bajarla demasiado, por ejemplo con mareos al levantarte. Habla antes sobre keto con tu médico.";
+"care.diaryOnly" = "Por eso Ketoblick no te pone un límite, no propone cambios de alimentos y no muestra rachas ni insignias. Puedes seguir con tu diario.";
+"care.ask.title" = "Tres preguntas sobre tus medicamentos";
+"care.ask" = "Ahora preguntamos con más detalle. Hasta que respondas, Ketoblick solo lleva tu diario, sin límite diario y sin proponer cambios.";
+"care.ask.go" = "Responder ahora";
+"meds.title" = "Medicamentos";
+"meds.missing" = "Responde a las tres preguntas, por favor.";
+"profile.budget.meds" = "Por tus medicamentos o por preguntas pendientes sobre ellos, no hay límite diario. Las dudas sobre tu alimentación, con tu médico.";
+"practice.title" = "Límite acordado con tu médico";
+"practice.footer" = "Anota solo un valor que hayas acordado con tu médico. Ketoblick no propone ninguno. Sin valor, la app sigue siendo un diario.";
+"practice.invalid" = "Escribe un número de 20 a 400.";
+"practice.remove" = "Quitar el límite";
+"plan.practice" = "Acordado con tu médico";
+"q.ready.diary.sub" = "Tendrás un diario sin límite diario. En la página siguiente verás el motivo.";
+"manual.missing.name" = "Para guardar falta lo que has comido o bebido.";
+"manual.missing.carbs" = "Para guardar faltan los hidratos.";
+"manual.missing.amount" = "Para guardar falta la cantidad que has comido.";
+"manual.missing.portions" = "Para guardar falta el número de porciones.";
+"manual.missing.number" = "Hay un número que no se puede leer. Usa solo cifras y una coma.";
+"manual.missing.over100" = "Por 100 g puede haber como máximo 100 g de hidratos.";
+"manual.missing.conflict" = "Los valores no encajan: la fibra y los polialcoholes suman más que los hidratos. Vuelve a mirar el envase, por favor.";

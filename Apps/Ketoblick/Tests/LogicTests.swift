@@ -38,7 +38,7 @@ final class LogicTests: XCTestCase {
 
     private func plan(_ changes: [String: String] = [:], keeping previous: KetoPlan? = nil, now: Date = .now) -> KetoPlan {
         var values = ["goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
-                      "activity": "medium", "meds": "no", "sglt2": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"]
+                      "activity": "medium", "sglt2": "no", "insulin": "no", "pressure": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"]
         for (key, value) in changes { values[key] = value }
         return KetoPlan.make(from: OnboardingAnswers(values: values), now: now, keeping: previous)
     }
@@ -297,7 +297,7 @@ final class LogicTests: XCTestCase {
         for answer in ["yes", "unsure"] {
             let sglt2 = plan(["sglt2": answer])
             XCTAssertTrue(sglt2.sglt2Caution && sglt2.hasCaution)
-            XCTAssertFalse(sglt2.medsCaution, "Auch ohne Diabetes")
+            XCTAssertFalse(sglt2.insulinCaution || sglt2.pressureCaution, "Auch ohne Diabetes")
             let kidney = plan(["kidney": answer])
             XCTAssertTrue(kidney.kidneyCaution)
             XCTAssertNil(kidney.shownProtein, "Kein Eiweiß-Richtwert bei Nierenkrankheit")
@@ -324,7 +324,7 @@ final class LogicTests: XCTestCase {
     }
 
     func testNoAdviceToEatLessWithACaution() {
-        for caution in [["edHistory": "yes"], ["meds": "yes"], ["sglt2": "yes"], ["weight": "48"], ["kidney": "yes"]] {
+        for caution in [["edHistory": "yes"], ["insulin": "yes"], ["pressure": "yes"], ["sglt2": "yes"], ["weight": "48"], ["kidney": "yes"]] {
             let own = plan(caution)
             XCTAssertFalse(own.allowsLess, "\(caution)")
             // Ohne Schutz-Hinweis hieße der Rat „Reis weglassen“ oder „halbe Portion“.
@@ -335,21 +335,218 @@ final class LogicTests: XCTestCase {
         XCTAssertFalse(plan(["edHistory": "yes"]).showsRewards, "Keine Serien und Abzeichen")
     }
 
-    /// K11: Mit Diabetes- oder Blutdruckmitteln und SGLT2-Hemmern kein Defizit, keine Serien, kein Ansporn. Die Warnung bleibt.
+    /// K11 und M1: Mit SGLT2-Hemmern und Insulin kein Defizit, keine Serien, kein Ansporn. Blutdruckmittel allein: nur der Hinweis.
     func testRiskyMedicationSwitchesOffDeficitAndRewards() {
         let plain = plan()
         XCTAssertTrue(plain.hasDeficit && plain.showsRewards)
-        for question in ["meds", "sglt2"] {
-            for answer in ["yes", "unsure"] {
+        for answer in ["yes", "unsure"] {
+            for question in ["insulin", "sglt2"] {
                 let own = plan([question: answer])
                 XCTAssertFalse(own.hasDeficit, "\(question) \(answer)")
                 XCTAssertEqual(own.kcalTarget, plain.kcalTarget + 400, accuracy: 10.001, "\(question) \(answer): Bedarf ohne Abzug")
                 XCTAssertFalse(own.showsRewards, "\(question) \(answer)")
                 XCTAssertTrue(own.hasCaution, "Die Warnung bleibt")
-                XCTAssertNotNil(own.limit)
+                XCTAssertNil(own.limit)
             }
+            let pressure = plan(["pressure": answer])
+            XCTAssertTrue(pressure.hasDeficit && pressure.showsRewards)
+            XCTAssertEqual(pressure.kcalTarget, plain.kcalTarget)
+            XCTAssertEqual(pressure.limit, 20)
+            XCTAssertTrue(pressure.hasCaution && !pressure.allowsLess, "Hinweis bleibt, kein Rat zum Weglassen")
         }
         XCTAssertTrue(plan(["kidney": "yes"]).showsRewards, "Nieren: nur kein Eiweiß-Richtwert")
+    }
+
+    // MARK: M1 Strengste Grenze bei SGLT2-Hemmern und Insulin
+
+    /// Jede Kombination der Antworten an jedem Ort, an dem eine Grenze, ein Urteil oder ein Tausch stehen könnte.
+    /// Ein Widget hat die App nicht; die festen Mitteilungstexte prüft `NachpruefungTests`.
+    func testEveryCombinationOfMedicationAtEveryPlace() {
+        let now = Date.now
+        let meals = (1...6).map { meal(now.addingTimeInterval(-86_400 * Double($0)), $0.isMultiple(of: 2) ? 10 : 60) }
+        let swap = KetoSwap(item: "Brot", swapTo: "Salat", newNetCarbs: 1, reason: "")
+        var seen = 0
+        // `nil` = Frage nie gestellt; „meds“ = alte Sammelfrage.
+        let answers: [String?] = ["no", "yes", "unsure", nil]
+        for sglt2 in answers { for insulin in answers { for pressure in answers { for old in ["no", "yes", "unsure", nil] as [String?] {
+            for pregnant in ["no", "yes"] { for style in ["strict", "lowcarb"] { for agreed in [nil, 120] as [Double?] { for own in [nil, 15] as [Double?] {
+                var values = ["goal": "lose", "style": style, "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
+                              "activity": "medium", "kidney": "no", "pregnant": pregnant, "edHistory": "no"]
+                values["sglt2"] = sglt2
+                values["insulin"] = insulin
+                values["pressure"] = pressure
+                values["meds"] = old
+                var plan = KetoPlan.make(from: OnboardingAnswers(values: values))
+                plan.practiceLimit = agreed
+                if let own {
+                    plan.netCarbBudget = own
+                    plan.ownBudget = true
+                }
+                // Nach erneutem Fragebogen gilt dasselbe.
+                for plan in [plan, KetoPlan.make(from: OnboardingAnswers(values: values), keeping: plan)] {
+                    seen += 1
+                    let place = "sglt2 \(sglt2 ?? "-"), insulin \(insulin ?? "-"), pressure \(pressure ?? "-"), meds \(old ?? "-"), \(pregnant), \(style)"
+                    // Erwartung, unabhängig vom Plan formuliert.
+                    let takesInsulin = insulin.map { $0 != "no" }
+                    let isAsked = (insulin != nil && pressure != nil) || old == "no"
+                    let isDiary = sglt2 != "no" || !isAsked || pregnant == "yes" || (takesInsulin == true && agreed == nil)
+                    let expected: Double? = isDiary ? nil : takesInsulin == true ? agreed : own ?? (style == "strict" ? 20 : 100)
+                    XCTAssertEqual(plan.limit, expected, place)
+                    let isRisky = sglt2 != "no" || !isAsked || takesInsulin == true
+
+                    // Ergebnis: ein kleiner Salat und ein Brot.
+                    for net in [3.0, 60] {
+                        let answer = dish([item("Brot", net: net)], swaps: [swap]).checked(allowsSwaps: plan.allowsSwaps)
+                        let check = KetoCheck(answer, limit: plan.limit, allowsLess: plan.allowsLess)
+                        if isDiary {
+                            XCTAssertEqual(check.verdict, .diary, place)
+                            XCTAssertFalse(check.isOver, place)
+                            XCTAssertNil(check.fix, place)
+                        }
+                        if isDiary || isRisky { XCTAssertTrue(answer.swaps.isEmpty, "Kein Tausch: \(place)") } else { XCTAssertEqual(answer.swaps.count, 1, place) }
+                    }
+                    // Tagebuch: „Heute“ und Verlauf.
+                    for net in [0.0, 12, 90] {
+                        let key = DayHeadline.key(net: net, limit: plan.limit, isEmpty: net == 0)
+                        if isDiary { XCTAssertEqual(key, net == 0 ? "box.empty" : "box.diary", place) }
+                    }
+                    let history = BudgetHistory(always: plan.limit)
+                    XCTAssertEqual(KetoStats.days(meals, limits: history, now: now).contains { $0.isJudged }, !isDiary, place)
+                    if isDiary {
+                        XCTAssertEqual(KetoStats.weekResult(meals, limits: history, now: now).finished, 0, place)
+                        XCTAssertEqual(KetoStats.greenDays(meals, limits: history, now: now), 0, place)
+                    }
+                    if isRisky || isDiary {
+                        XCTAssertFalse(plan.showsRewards, "Serien, Abzeichen, Lob: \(place)")
+                        XCTAssertFalse(plan.hasDeficit, place)
+                        XCTAssertNil(plan.shownFat, place)
+                        XCTAssertNil(plan.shownProtein, place)
+                    } else {
+                        XCTAssertTrue(plan.showsRewards && plan.hasDeficit, "Blutdruckmittel allein: \(place)")
+                    }
+                    // Anfrage an die KI.
+                    let sent = KetoPlan.requestContext(plan: plan, remaining: 12)
+                    XCTAssertEqual(sent["remaining_net_carbs"] == nil, isDiary, place)
+                    XCTAssertEqual(sent["style"] == nil, isDiary || isRisky, place)
+                    XCTAssertFalse(sent.keys.contains { ["sglt2", "insulin", "pressure", "meds"].contains($0) }, place)
+                    // Hinweis unter der Dose.
+                    if isRisky || pressure == "yes" || pressure == "unsure" { XCTAssertTrue(plan.hasCaution && !plan.allowsLess, place) }
+                }
+            } } } }
+        } } } }
+        XCTAssertEqual(seen, 256 * 16 * 2)
+        // Export: nur, was gegessen wurde. Er kennt weder Grenze noch Urteil.
+        let head = KetoExport.csv(meals: meals).split(separator: "\n")[0]
+        for word in ["limit", "budget", "level", "fits", "swap"] { XCTAssertFalse(head.contains(word), word) }
+    }
+
+    func testOldCollectiveAnswerIsAskedAgain() throws {
+        // So liegt ein Plan aus der alten Fassung auf dem iPhone: ohne die neuen Felder.
+        var json = try XCTUnwrap(try JSONSerialization.jsonObject(with: JSONEncoder().encode(plan(["style": "strict"]))) as? [String: Any])
+        json["insulin"] = nil
+        json["pressure"] = nil
+        json["medsCaution"] = true
+        let old = try JSONDecoder().decode(KetoPlan.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertTrue(old.needsMedsAnswers && old.hasCaution)
+        XCTAssertNil(old.limit)
+        XCTAssertFalse(old.showsRewards || old.allowsSwaps || old.hasDeficit)
+        // Nur Blutdruck: alles wie bei anderen, auch das Defizit zählt genau einmal.
+        let only = ["sglt2": "no", "insulin": "no", "pressure": "yes"]
+        for stored in [[:], ["weight": "80", "height": "168", "sex": "female", "birthYear": "1985", "goal": "lose", "style": "strict",
+                             "activity": "medium", "meds": "yes"]] as [[String: String]] {
+            let answered = old.answering(only, stored: OnboardingAnswers(values: stored))
+            XCTAssertFalse(answered.needsMedsAnswers)
+            XCTAssertEqual(answered.limit, 20)
+            XCTAssertEqual(answered.kcalTarget, plan().kcalTarget, accuracy: 20)
+            XCTAssertEqual(answered.startDate, old.startDate)
+        }
+        let insulin = old.answering(["sglt2": "no", "insulin": "unsure", "pressure": "no"], stored: OnboardingAnswers())
+        XCTAssertNil(insulin.limit)
+        XCTAssertTrue(insulin.allowsLimit)
+        // Mit „Nein“ auf die Sammelfrage fehlt nichts; ohne die SGLT2-Frage schon.
+        json["medsCaution"] = false
+        XCTAssertFalse(try JSONDecoder().decode(KetoPlan.self, from: JSONSerialization.data(withJSONObject: json)).needsMedsAnswers)
+        json["sglt2"] = nil
+        XCTAssertNil(try JSONDecoder().decode(KetoPlan.self, from: JSONSerialization.data(withJSONObject: json)).limit)
+    }
+
+    func testLimitWithInsulinOnlyFromThePractice() {
+        var own = plan(["insulin": "yes"])
+        XCTAssertNil(own.limit)
+        own.practiceLimit = 130
+        XCTAssertEqual(own.limit, 130)
+        XCTAssertEqual(plan(["insulin": "yes"], keeping: own).limit, 130, "Bleibt nach erneutem Fragebogen")
+        XCTAssertEqual(plan(keeping: own).limit, 20, "Ohne Insulin gilt der Wert nicht weiter")
+        XCTAssertNil(plan(["insulin": "yes", "sglt2": "unsure"], keeping: own).limit, "SGLT2-Hemmer gehen vor")
+        XCTAssertEqual(KetoPlan.practiceValue("130"), 130)
+        XCTAssertEqual(KetoPlan.practiceValue("129,6 g"), 130)
+        for text in ["", "0", "19", "401", "viel"] { XCTAssertNil(KetoPlan.practiceValue(text), text) }
+    }
+
+    func testLastPageMatchesThePlan() {
+        for changes in [[:], ["sglt2": "yes"], ["insulin": "unsure"], ["pressure": "yes"], ["pregnant": "yes"], ["pregnant": "yes", "sex": "male"]] as [[String: String]] {
+            var values = ["style": "strict", "sex": "female", "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no"]
+            for (key, value) in changes { values[key] = value }
+            let answers = OnboardingAnswers(values: values)
+            XCTAssertEqual(KetoPlan.isDiary(answers), KetoPlan.make(from: answers).limit == nil, "\(changes)")
+        }
+        for region in ["DE", "US", "CA", "GB", "ES", "??"] { XCTAssertTrue(MedNames.sglt2(region: region).contains("Jardiance"), region) }
+        XCTAssertTrue(MedNames.sglt2(region: "US").contains("Farxiga") && MedNames.sglt2(region: "DE").contains("Forxiga"))
+    }
+
+    /// K15: Schnaps und trockener Wein haben Kalorien aus Alkohol.
+    func testRealZeroInAlcoholDoesNotAsk() {
+        func asks(_ name: String, _ grams: Double, _ kcal: Double) -> Bool {
+            let answer = dish([item(name, grams: grams, net: 0, label: "read", portion: "stated", carbs: 0, kcal: kcal)], fromLabel: true).checked()
+            return KetoCheck(answer, limit: 20).openPoint != nil
+        }
+        for (name, grams, kcal) in [("Wodka", 40.0, 92.0), ("London Dry Gin", 40, 96), ("Whisky, 4 cl", 40, 95), ("Trockener Rotwein", 150, 110),
+                                    ("Dry white wine", 150, 105), ("vin blanc sec", 150, 105), ("vino tinto seco", 150, 110)] {
+            XCTAssertFalse(asks(name, grams, kcal), name)
+        }
+        for (name, grams, kcal) in [("Gin Tonic", 250.0, 180.0), ("Cola-Rum", 250, 200), ("Eierlikör", 40, 110), ("Lieblicher Weißwein", 150, 130),
+                                    ("Halbtrockener Weißwein", 150, 120), ("vin demi-sec", 150, 120), ("Schokolade", 40, 220), ("Bier", 500, 210)] {
+            XCTAssertTrue(asks(name, grams, kcal), name)
+        }
+    }
+
+    /// K16: US-Werte sind auf ganze Gramm gerundet; und ohne Wert nennt das Blatt immer den Grund.
+    func testRoundedLabelsAndReasons() {
+        let bar = item("Bar", grams: 50, net: 0, label: "read", portion: "package", carbs: 22, erythritol: 9, fiber: 14)
+        XCTAssertEqual(dish([bar], kind: "total").checked().items[0].label, "read", "1 g Rundung")
+        XCTAssertFalse(LabelValues(kind: .total, carbs: 22, fiber: 16, erythritol: 9).isPlausible(), "3 g sind mehr als Rundung")
+        XCTAssertFalse(LabelValues(kind: .available, carbs: 22, erythritol: 23).isPlausible(), "Europa: Zehntelgramm")
+        XCTAssertFalse(LabelValues(kind: .total, carbs: 22, fiber: 23).isPlausible(perServing: false))
+        var entry = LabelEntry(region: "US")
+        XCTAssertEqual(entry.problem, .carbs)
+        entry.carbs = "22"
+        XCTAssertNil(entry.problem)
+        entry.fiber = "23"
+        XCTAssertNil(entry.problem)
+        entry.fiber = "25"
+        XCTAssertEqual(entry.problem, .conflict)
+        entry.fiber = "x"
+        XCTAssertEqual(entry.problem, .number)
+        entry.fiber = ""
+        entry.portions = "0"
+        XCTAssertEqual(entry.problem, .portions)
+        entry.basis = .per100
+        XCTAssertEqual(entry.problem, .amount)
+        entry.grams = "50"
+        entry.carbs = "120"
+        XCTAssertEqual(entry.problem, .over100)
+        // Ein Grund genau dann, wenn es keinen Wert gibt.
+        let texts = ["", "0", "3", "40", "101", "x"]
+        for basis in LabelEntry.Basis.allCases { for carbs in texts { for fiber in texts { for polyols in texts { for amount in texts {
+            var entry = LabelEntry(region: "US")
+            entry.basis = basis
+            entry.carbs = carbs
+            entry.fiber = fiber
+            entry.sugarAlcohols = polyols
+            entry.grams = amount
+            entry.portions = amount
+            XCTAssertEqual(entry.problem == nil, entry.net != nil, "\(entry)")
+        } } } } }
     }
 
     // MARK: N9 Selbst eintragen
@@ -488,7 +685,7 @@ final class LogicTests: XCTestCase {
             // K13
             ("dairy", "Tzatziki"), ("dairy", "Emmentaler"), ("dairy", "Brie"), ("dairy", "Raclette"), ("nuts", "Satay-Spieße"), ("nuts", "saté"),
             ("gluten", "Low-Carb-Toast"), ("gluten", "Baguette"), ("gluten", "Pizza"), ("pork", "Serrano"), ("pork", "Mortadella"),
-            ("vegetarian", "Serrano"), ("vegetarian", "Mortadella"), ("fish", "Calamari"), ("fish", "Kalamary"), ("fish", "Sushi"),
+            ("vegetarian", "Serrano"), ("vegetarian", "Gyros"), ("vegan", "Gyros-Teller"), ("pork", "Gyros"), ("vegetarian", "Döner"), ("vegetarian", "Mortadella"), ("fish", "Calamari"), ("fish", "Kalamary"), ("fish", "Sushi"),
             ("vegetarian", "Sushi"), ("vegan", "Tzatziki"), ("gluten", "Vollkorn-Spaghetti")
         ]
         for (avoid, name) in blocked { XCTAssertFalse(AvoidFilter.allows(name, avoid: [avoid]), "\(avoid): \(name)") }

@@ -60,7 +60,7 @@ final class DataSheetTests: XCTestCase {
     private func plan() -> KetoPlan {
         KetoPlan.make(from: OnboardingAnswers(values: [
             "goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
-            "activity": "medium", "meds": "yes", "pregnant": "no", "edHistory": "yes"
+            "activity": "medium", "sglt2": "no", "insulin": "no", "pressure": "yes", "pregnant": "no", "edHistory": "yes"
         ]))
     }
 

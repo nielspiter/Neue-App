@@ -7,8 +7,8 @@ extension KetoAnalysis {
     /// - Was als „gelesen“ kommt, braucht einen gedruckten Wert und eine Menge, sonst gilt das Etikett als nicht lesbar.
     /// - Widersprechen sich die gelesenen Werte (mehr Zuckeralkohole oder Ballaststoffe als Kohlenhydrate), gilt keiner von ihnen.
     /// - Der Netto-Wert folgt immer der Regel in `LabelValues`, auch wenn der Vermittler noch eine ältere Fassung hat.
-    /// - Tausche mit etwas, das der Nutzer nicht isst, fallen weg.
-    func checked(avoiding avoid: [String] = []) -> KetoAnalysis {
+    /// - Tausche mit etwas, das der Nutzer nicht isst, fallen weg; ohne Grenze und mit Insulin alle.
+    func checked(avoiding avoid: [String] = [], allowsSwaps: Bool = true) -> KetoAnalysis {
         var result = self
         result.items = items.map { item in
             var item = item
@@ -20,7 +20,7 @@ extension KetoAnalysis {
                 return item
             }
             if let values = item.labelValues(kind: kind) {
-                guard values.isPlausible else {
+                guard values.isPlausible() else {
                     item.label = "conflict"
                     return item
                 }
@@ -29,7 +29,7 @@ extension KetoAnalysis {
             return item
         }
         if !result.items.isEmpty { result.fromLabel = result.items.allSatisfy { $0.label == "read" } }
-        result.swaps = swaps.filter { AvoidFilter.allows($0, avoid: avoid) }
+        result.swaps = !allowsSwaps ? [] : swaps.filter { AvoidFilter.allows($0, avoid: avoid) }
         return result
     }
 
@@ -63,8 +63,43 @@ extension KetoItem {
 
     /// „0 g“ gelesen, aber die Energie ist mit Eiweiß, Fett und Ballaststoffen nicht erklärt. Meist fehlt dann der Wert.
     var isDoubtfulZero: Bool {
-        guard label == "read", (labelCarbs ?? 0) <= 0 else { return false }
+        guard label == "read", (labelCarbs ?? 0) <= 0, !Alcohol.explains(kcal: kcal, grams: grams, name: name) else { return false }
         return kcal - protein * 4 - fat * 9 - fiber * 2 > max(kcal * 0.2, 20)
+    }
+}
+
+/// Schnaps und trockener Wein haben Kalorien aus Alkohol; 0 g Kohlenhydrate sind dort normal.
+enum Alcohol {
+    private static let spirits: Set<String> = [
+        "wodka", "vodka", "gin", "whisky", "whiskey", "rum", "rhum", "ron", "tequila", "mezcal", "cognac", "brandy", "schnaps", "obstler", "korn",
+        "grappa", "raki", "jenever", "bourbon", "scotch", "aguardente", "aguardiente"
+    ]
+    private static let wine = ["wein ", "wine ", " vin ", " vino ", " vinho ", "wijn ", " wino "]
+    private static let dry = [" trocken", " dry ", " sec ", " seco ", " secco ", " droge ", " wytrawn"]
+    private static let halfDry = [" halb", " demi", " semi", " medium ", " off ", " half", " pol"]
+
+    /// „London Dry Gin“, nicht „Gin Tonic“: Das Getränk heißt am Ende so und hat die Energie von reinem Schnaps.
+    static func explains(kcal: Double, grams: Double, name: String) -> Bool {
+        guard grams > 0 else { return false }
+        let text = AvoidFilter.plain(name)
+        let density = kcal / grams
+        let words = text.split(separator: " ").map(String.init).filter { !["ml", "cl", "g", "vol"].contains($0) }
+        if (1.8...3).contains(density), let last = words.last, spirits.contains(last) { return true }
+        return (0.5...1).contains(density) && wine.contains { text.contains($0) } && dry.contains { text.contains($0) }
+            && !halfDry.contains { text.contains($0) }
+    }
+}
+
+/// Überschrift auf „Heute“. Ohne Grenze kein Urteil, nur das Tagebuch.
+enum DayHeadline {
+    static func key(net: Double, limit: Double?, isEmpty: Bool, isLarge: Bool = false) -> String {
+        if isEmpty { return "box.empty" }
+        guard let limit else { return "box.diary" }
+        switch CarbLight.forDay(netCarbs: net, budget: limit) {
+        case .green: return limit - net < 0.5 ? "box.full" : isLarge ? "box.room.short" : "box.room"
+        case .yellow: return "box.over"
+        case .red: return "box.over.far"
+        }
     }
 }
 
@@ -277,11 +312,11 @@ enum AvoidFilter {
 
     /// Wortteile in den acht Sprachen der App. Ein Leerzeichen vorn heißt „Wortanfang“, hinten „Wortende“; ohne gilt das Wort
     /// überall, denn deutsche und niederländische Zusammensetzungen tragen es hinten („Schafskäse“, „Walnuss“).
-    private static let pork = ["serrano", "mortadella", "coppa", "iberico", "kassler", "carbonara", "salame", "salsiccia",
+    private static let pork = ["gyros", "souvlaki", "serrano", "mortadella", "coppa", "iberico", "kassler", "carbonara", "salame", "salsiccia",
                                 "schwein", "speck", "schinken", "salami", "mettwurst", "bratwurst", "pork", "bacon", "ham ", "chorizo", "prosciutto",
                                "porc", "jambon", "lardon", "saucisson", "cerdo", "jamon", "tocino", "panceta", "maiale", "pancetta", "porco",
                                "presunto", "toucinho", "varken", "spek", "wieprz", "szynk", "boczek", "boczk", "kabanos", "guanciale", "speck"]
-    private static let meat = pork + ["fleisch", "rind", "kalb", "lamm", "huhn", "huhner", "hahnchen", " pute", " ente ", "wurst", "hack", " steak",
+    private static let meat = pork + [" doner ", "kebab", "kebap", "shawarma", "fleisch", "rind", "kalb", "lamm", "huhn", "huhner", "hahnchen", " pute", " ente ", "wurst", "hack", " steak",
                                       "meat", "beef", "veal", "lamb", "chicken", "turkey", "duck", "sausage", "mince", "burger",
                                       "viande", "boeuf", "veau", "agneau", "poulet", "dinde", "canard", "saucisse",
                                       "carne", "ternera", "pollo", "pavo", "cordero", " pato", "salchicha", "chuleta",

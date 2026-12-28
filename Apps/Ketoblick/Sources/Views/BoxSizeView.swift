@@ -249,16 +249,22 @@ struct GoalView: View {
     }
 }
 
-/// Letzte Seite des Fragebogens: So groß wird die Dose mit den gegebenen Antworten.
+/// Letzte Seite des Fragebogens: So groß wird die Dose mit den gegebenen Antworten; im reinen Tagebuch ohne Zahl.
 struct ReadyBox: View {
     var body: some View {
-        let budget = KetoPlan.make(from: OnboardingStore.load()).netCarbBudget
+        let answers = OnboardingStore.load()
+        let isDiary = KetoPlan.isDiary(answers)
+        let budget = KetoPlan.make(from: answers).netCarbBudget
         LunchBox(tiles: [], budget: budget, style: .light) { _, _ in
             EmptyView()
         } free: { _ in
             VStack(spacing: 2) {
-                Text(budget.whole).font(.system(size: 80, weight: .light)).tracking(-2).monospacedDigit()
-                Text(T("box.perDay")).font(.body)
+                if isDiary {
+                    Text(T("box.noLimit")).font(.title2)
+                } else {
+                    Text(budget.whole).font(.system(size: 80, weight: .light)).tracking(-2).monospacedDigit()
+                    Text(T("box.perDay")).font(.body)
+                }
             }
             .foregroundStyle(Tone.text)
             .lineLimit(1)
@@ -268,6 +274,6 @@ struct ReadyBox: View {
         .frame(height: 176)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(budget.whole + " " + T("box.perDay"))
+        .accessibilityLabel(isDiary ? T("box.noLimit") : budget.whole + " " + T("box.perDay"))
     }
 }

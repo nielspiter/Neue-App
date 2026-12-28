@@ -77,8 +77,6 @@
 "q.activity.medium.sub" = "Viel zu Fuß oder 1–3 × Sport pro Woche";
 "q.activity.high" = "Sehr aktiv";
 "q.activity.high.sub" = "Körperliche Arbeit oder 4 × Sport und mehr";
-"q.meds.title" = "Nimmst du Medikamente gegen Diabetes oder Bluthochdruck?";
-"q.meds.sub" = "Zum Beispiel Insulin oder Tabletten gegen hohen Blutzucker. Ketoblick gibt keinen Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
 "q.meds.no" = "Nein";
 "q.meds.yes" = "Ja";
 "q.meds.unsure" = "Weiß ich nicht genau";
@@ -98,8 +96,6 @@
 
 /* Hinweise */
 "care.help" = "Hilfe-Adressen ansehen";
-"care.meds.title" = "Erst mit Ärztin oder Arzt sprechen";
-"care.meds" = "Mit Medikamenten gegen Diabetes oder Bluthochdruck können weniger Kohlenhydrate zu Unterzuckerung oder zu niedrigem Blutdruck führen. Bitte besprich Keto vorher mit deiner Praxis. Ketoblick gibt keinen Rat zu Medikamenten.";
 "care.pregnant.title" = "Jetzt kein Keto, nur Tagebuch";
 "care.pregnant" = "In Schwangerschaft und Stillzeit braucht dein Körper Kohlenhydrate. Sehr wenige können in dieser Zeit, vor allem beim Stillen, in seltenen Fällen zu einer gefährlichen Übersäuerung führen. Ketoblick setzt dir deshalb keine Grenze und schlägt keine Tausche vor. Wie viel für dich richtig ist, besprich bitte mit deiner Ärztin, deinem Arzt oder deiner Hebamme.";
 "care.ed.title" = "Gut auf dich achten";
@@ -511,3 +507,33 @@
 "manual.label.portions" = "Zahl der Portionen";
 "manual.values.perPortion" = "Weitere Werte je Portion";
 "care.noPush" = "Deshalb rechnen wir kein Kaloriendefizit ein und zeigen keine Serien und Abzeichen.";
+"q.sglt2.brands" = "Handelsnamen sind zum Beispiel %@.";
+"q.insulin.title" = "Nimmst du Insulin oder ein anderes Mittel, das Unterzucker auslösen kann?";
+"q.insulin.sub" = "Zum Beispiel Insulin, Glimepirid, Gliclazid, Glibenclamid oder Repaglinid. Nimmst du etwas anderes gegen Diabetes und bist unsicher, wähle „Weiß ich nicht genau“. Ketoblick gibt keinen Rat zu Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
+"q.pressure.title" = "Nimmst du Mittel gegen Bluthochdruck?";
+"q.pressure.sub" = "Weniger Kohlenhydrate können den Blutdruck zusätzlich senken.";
+"care.insulin.title" = "Erst die Dosis mit der Praxis klären";
+"care.insulin" = "Mit Insulin und manchen Diabetes-Tabletten können weniger Kohlenhydrate zu Unterzucker führen, wenn die Dosis nicht angepasst wird. Bitte besprich das vorher mit deiner Praxis und ändere die Dosis nicht selbst.";
+"care.insulin.diary" = "Ketoblick setzt dir deshalb keine Grenze. Hast du mit deiner Praxis einen Wert vereinbart, kannst du ihn unter „%@“ eintragen.";
+"care.pressure.title" = "Blutdruck im Blick behalten";
+"care.pressure" = "Mit Mitteln gegen Bluthochdruck können weniger Kohlenhydrate zu niedrigem Blutdruck führen, zum Beispiel mit Schwindel beim Aufstehen. Bitte besprich Keto vorher mit deiner Praxis.";
+"care.diaryOnly" = "Ketoblick setzt dir deshalb keine Grenze, schlägt keine Tausche vor und zeigt keine Serien und Abzeichen. Dein Tagebuch kannst du weiter führen.";
+"care.ask.title" = "Drei Fragen zu deinen Medikamenten";
+"care.ask" = "Wir fragen jetzt genauer nach. Bis du geantwortet hast, führt Ketoblick nur dein Tagebuch, ohne Tagesgrenze und ohne Tausche.";
+"care.ask.go" = "Jetzt beantworten";
+"meds.title" = "Medikamente";
+"meds.missing" = "Bitte beantworte alle drei Fragen.";
+"profile.budget.meds" = "Wegen deiner Medikamente oder offener Fragen dazu gibt es keine Tagesgrenze. Fragen zur Ernährung klärst du mit deiner Praxis.";
+"practice.title" = "Mit der Praxis vereinbarte Grenze";
+"practice.footer" = "Trag nur einen Wert ein, den du mit deiner Praxis vereinbart hast. Ketoblick schlägt keinen vor. Ohne Wert bleibt es beim Tagebuch.";
+"practice.invalid" = "Bitte gib eine Zahl von 20 bis 400 ein.";
+"practice.remove" = "Grenze entfernen";
+"plan.practice" = "Mit deiner Praxis vereinbart";
+"q.ready.diary.sub" = "Du bekommst ein Tagebuch ohne Tagesgrenze. Den Grund liest du auf der nächsten Seite.";
+"manual.missing.name" = "Zum Speichern fehlt noch, was du gegessen oder getrunken hast.";
+"manual.missing.carbs" = "Zum Speichern fehlen noch die Kohlenhydrate.";
+"manual.missing.amount" = "Zum Speichern fehlt noch die gegessene Menge.";
+"manual.missing.portions" = "Zum Speichern fehlt noch die Zahl der Portionen.";
+"manual.missing.number" = "Eine Zahl ist nicht lesbar. Bitte nur Ziffern und ein Komma.";
+"manual.missing.over100" = "Je 100 g können es höchstens 100 g Kohlenhydrate sein.";
+"manual.missing.conflict" = "Die Werte passen nicht zusammen: Ballaststoffe und mehrwertige Alkohole sind mehr als die Kohlenhydrate. Bitte sieh noch einmal auf der Packung nach.";

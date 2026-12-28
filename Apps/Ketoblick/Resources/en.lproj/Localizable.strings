@@ -77,8 +77,6 @@
 "q.activity.medium.sub" = "Lots of walking or exercise 1–3 × a week";
 "q.activity.high" = "Very active";
 "q.activity.high.sub" = "Physical work or exercise 4 × a week or more";
-"q.meds.title" = "Do you take medication for diabetes or high blood pressure?";
-"q.meds.sub" = "For example insulin or tablets for high blood sugar. Ketoblick gives no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
 "q.meds.no" = "No";
 "q.meds.yes" = "Yes";
 "q.meds.unsure" = "Not sure";
@@ -98,8 +96,6 @@
 
 /* Care notes */
 "care.help" = "See where to get help";
-"care.meds.title" = "Talk to your doctor first";
-"care.meds" = "With medication for diabetes or high blood pressure, eating fewer carbs can lead to low blood sugar or low blood pressure. Please discuss keto with your doctor first. Ketoblick gives no advice on medication.";
 "care.pregnant.title" = "No keto right now, diary only";
 "care.pregnant" = "While you are pregnant or breastfeeding, your body needs carbs. In rare cases, eating very few of them during this time, especially while breastfeeding, can lead to a dangerous build-up of acid in the blood. That is why Ketoblick sets no limit and suggests no swaps. Please talk to your doctor or midwife about how much is right for you.";
 "care.ed.title" = "Take good care of yourself";
@@ -511,3 +507,33 @@
 "manual.label.portions" = "Number of servings";
 "manual.values.perPortion" = "Other values per serving";
 "care.noPush" = "That is why we don’t plan a calorie deficit and don’t show streaks or badges.";
+"q.sglt2.brands" = "Brand names include %@.";
+"q.insulin.title" = "Do you take insulin or another medicine that can cause low blood sugar?";
+"q.insulin.sub" = "For example insulin, glimepiride, gliclazide, glipizide or repaglinide. If you take something else for diabetes and are unsure, choose “Not sure”. Ketoblick gives no advice on medication, epilepsy or pregnancy; please ask your doctor.";
+"q.pressure.title" = "Do you take medication for high blood pressure?";
+"q.pressure.sub" = "Eating fewer carbs can lower blood pressure further.";
+"care.insulin.title" = "Settle the dose with your doctor first";
+"care.insulin" = "With insulin and some diabetes tablets, eating fewer carbs can cause low blood sugar if the dose isn’t adjusted. Please discuss this with your doctor first and don’t change the dose yourself.";
+"care.insulin.diary" = "That is why Ketoblick sets no limit. If you have agreed on a value with your doctor, you can enter it under “%@”.";
+"care.pressure.title" = "Keep an eye on your blood pressure";
+"care.pressure" = "With medication for high blood pressure, eating fewer carbs can lead to low blood pressure, for example dizziness when you stand up. Please discuss keto with your doctor first.";
+"care.diaryOnly" = "That is why Ketoblick sets no limit, suggests no swaps and shows no streaks or badges. You can keep using your diary.";
+"care.ask.title" = "Three questions about your medication";
+"care.ask" = "We now ask in more detail. Until you have answered, Ketoblick only keeps your diary, with no daily limit and no swaps.";
+"care.ask.go" = "Answer now";
+"meds.title" = "Medication";
+"meds.missing" = "Please answer all three questions.";
+"profile.budget.meds" = "Because of your medication or open questions about it, there is no daily limit. Please ask your doctor any questions about your diet.";
+"practice.title" = "Limit agreed with your doctor";
+"practice.footer" = "Only enter a value you have agreed on with your doctor. Ketoblick doesn’t suggest one. Without a value, the app stays a diary.";
+"practice.invalid" = "Please enter a number from 20 to 400.";
+"practice.remove" = "Remove limit";
+"plan.practice" = "Agreed with your doctor";
+"q.ready.diary.sub" = "You get a diary without a daily limit. The next page tells you why.";
+"manual.missing.name" = "To save, please enter what you ate or drank.";
+"manual.missing.carbs" = "To save, please enter the carbs.";
+"manual.missing.amount" = "To save, please enter the amount you ate.";
+"manual.missing.portions" = "To save, please enter the number of servings.";
+"manual.missing.number" = "One number can’t be read. Please use digits and a decimal point only.";
+"manual.missing.over100" = "Per 100 g there can be at most 100 g of carbs.";
+"manual.missing.conflict" = "The values don’t match: fibre and sugar alcohols add up to more than the carbs. Please check the pack again.";

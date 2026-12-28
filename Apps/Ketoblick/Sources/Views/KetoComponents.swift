@@ -48,14 +48,29 @@ struct HelpSheet: View {
 /// Alle Hinweise aus dem Plan (Medikamente, SGLT2-Hemmer, Nieren, Schwangerschaft, Essstörung, niedriger BMI).
 struct PlanCautions: View {
     let plan: KetoPlan
+    @State private var showsMeds = UserDefaults.standard.bool(forKey: "shotMeds")
+
+    private var insulinText: String {
+        guard plan.allowsLimit else { return T("care.insulin") }
+        return T("care.insulin") + " " + (plan.limit == nil ? T("care.insulin.diary", T("tab.profile")) : T("care.noPush"))
+    }
 
     var body: some View {
         VStack(spacing: 10) {
-            if plan.sglt2Caution {
-                CareCard(title: T("care.sglt2.title"), text: T("care.sglt2") + " " + T("care.noPush"))
+            if plan.needsMedsAnswers {
+                CareCard(title: T("care.ask.title"), text: T("care.ask"))
+                Button(T("care.ask.go")) { showsMeds = true }
+                    .buttonStyle(MainButtonStyle())
+                    .sheet(isPresented: $showsMeds) { MedsSheet(plan: plan) }
             }
-            if plan.medsCaution {
-                CareCard(title: T("care.meds.title"), text: T("care.meds") + (plan.sglt2Caution ? "" : " " + T("care.noPush")))
+            if plan.sglt2Caution {
+                CareCard(title: T("care.sglt2.title"), text: T("care.sglt2") + " " + T("care.diaryOnly"))
+            }
+            if plan.insulinCaution {
+                CareCard(title: T("care.insulin.title"), text: insulinText)
+            }
+            if plan.pressureCaution {
+                CareCard(title: T("care.pressure.title"), text: T("care.pressure"))
             }
             if plan.kidneyCaution {
                 CareCard(title: T("care.kidney.title"), text: T("care.kidney"))
@@ -67,6 +82,67 @@ struct PlanCautions: View {
                 CareCard(title: T("care.ed.title"), text: plan.edCaution ? T("care.ed") : T("care.lowbmi"), showsHelp: true)
             }
         }
+    }
+}
+
+/// Die drei Fragen zu Medikamenten für alle, die früher nur die Sammelfrage beantwortet haben.
+struct MedsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    let plan: KetoPlan
+    @State private var answers: [String: String] = [:]
+    @State private var showsMissing = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                ForEach(KetoPlan.medsQuestions, id: \.self) { id in
+                    Section {
+                        Text(T("q.\(id).title")).font(.body.weight(.semibold))
+                        ForEach(["no", "yes", "unsure"], id: \.self) { value in row(id, value) }
+                    } footer: {
+                        Text(note(id))
+                    }
+                }
+            }
+            .navigationTitle(T("meds.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                // Nie grau: Fehlt eine Antwort, sagt das Blatt es.
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
+            }
+            .alert(T("meds.missing"), isPresented: $showsMissing) { Button(T("common.done"), role: .cancel) {} }
+        }
+    }
+
+    private func note(_ id: String) -> String {
+        T("q.\(id).sub") + (id == "sglt2" ? " " + T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region)) : "")
+    }
+
+    private func row(_ id: String, _ value: String) -> some View {
+        let isOn = answers[id] == value
+        return Button { answers[id] = value } label: {
+            HStack {
+                Text(T("q.meds.\(value)")).foregroundStyle(Tone.text)
+                Spacer(minLength: 12)
+                if isOn { Image(systemName: "checkmark").foregroundStyle(Tone.ink) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func save() {
+        guard KetoPlan.medsQuestions.allSatisfy({ answers[$0] != nil }) else {
+            showsMissing = true
+            return
+        }
+        var stored = OnboardingStore.load()
+        planStore.plan = plan.answering(answers, stored: stored)
+        for (id, value) in answers { stored[id] = value }
+        OnboardingStore.save(stored)
+        dismiss()
     }
 }
 
@@ -318,14 +394,22 @@ struct ManualAddSheet: View {
     private var finalNet: Double? { usesLabel ? label.net : GramText.parse(net) }
     /// Eiweiß und Fett stehen auf derselben Spalte des Etiketts wie die Kohlenhydrate.
     private var factor: Double { usesLabel ? label.factor ?? 1 : 1 }
-    private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespaces).isEmpty && finalNet != nil
-            && [protein, fat].allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty || GramText.parse($0) != nil }
+    private var canSave: Bool { problem == nil }
+    /// Was zum Speichern noch fehlt, als Schlüssel für den Text; `nil` = es kann gespeichert werden.
+    private var problem: String? {
+        func isEmpty(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }
+        if isEmpty(name) { return "name" }
+        if usesLabel, let problem = label.problem { return problem.rawValue }
+        if !usesLabel, isEmpty(net) { return "carbs" }
+        if finalNet == nil || [protein, fat].contains(where: { !isEmpty($0) && GramText.parse($0) == nil }) { return "number" }
+        return nil
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                // Steht oben beim Knopf, damit „Speichern“ nie ohne Erklärung grau ist.
+                if let problem { Section { Text(T("manual.missing.\(problem)")).font(.footnote) } }
                 Section {
                     TextField(T("manual.name"), text: $name, axis: .vertical)
                     // Vergessene Mahlzeiten der letzten zwei Wochen nachtragen.
@@ -398,7 +482,7 @@ struct ManualAddSheet: View {
                 }
             }
         } footer: {
-            if usesLabel { Text(labelNote) }
+            if usesLabel { Text(label.problem == .conflict ? T("manual.missing.conflict") + " " + labelNote : labelNote) }
         }
     }
 
@@ -437,7 +521,7 @@ struct ManualAddSheet: View {
             label.basis = .per100
             label.grams = "50"
             label.carbs = "52"
-            label.sugarAlcohols = "46"
+            label.sugarAlcohols = ScreenshotSupport.showsManualConflict ? "60" : "46"
         }
     }
 

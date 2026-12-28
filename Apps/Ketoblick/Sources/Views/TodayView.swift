@@ -55,17 +55,7 @@ struct TodayView: View {
     private var weekday: Date.FormatStyle.Symbol.Weekday { isLarge ? .abbreviated : .wide }
 
     private var title: String {
-        let net = today.totals.netCarbs
-        if today.isEmpty { return T("box.empty") }
-        // Ohne Grenze kein Urteil, nur das Tagebuch.
-        guard let limit = planStore.limit else { return T("box.diary") }
-        switch CarbLight.forDay(netCarbs: net, budget: limit) {
-        case .green:
-            if limit - net < 0.5 { return T("box.full") }
-            return isLarge ? T("box.room.short") : T("box.room")
-        case .yellow: return T("box.over")
-        case .red: return T("box.over.far")
-        }
+        T(DayHeadline.key(net: today.totals.netCarbs, limit: planStore.limit, isEmpty: today.isEmpty, isLarge: isLarge))
     }
 
     // MARK: Gegessen

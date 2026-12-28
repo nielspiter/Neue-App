@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -seedPlan pregnant|disorder|cautions = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable|conflict = anderes Ergebnis, -shotManual YES = Selbst eintragen.
+# -seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|oldmeds = Plan mit Schutz-Angaben, -shotResult question|label|grams|unreadable|conflict = anderes Ergebnis, -shotManual YES = Selbst eintragen.
 # -seedDay before|full|over|parts|empty|none = Stand des heutigen Tages (ersetzt vorhandene Beispieldaten), -shotSwap YES = Tausch übernommen.
 light
 z0-verlauf-leer -shotStage 2 -seedDemo YES -seedDay none -startTab week
@@ -18,7 +18,7 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 12-fragebogen -shotStage 0 -shotQuestion 2
 12-fragebogen-stil -shotStage 0 -shotStyle YES
 12-fragebogen-ziel -shotStage 0 -shotGoal YES
-12-fragebogen-bereit -shotStage 0 -shotQuestion 13
+12-fragebogen-bereit -shotStage 0 -shotQuestion 14
 13-plan -shotStage 1 -seedDemo YES
 14-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 15-etappen -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage journey
@@ -35,8 +35,11 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 21-etikett-widerspruch -shotStage 2 -seedDemo YES -shotScan YES -shotResult conflict
 22-nicht-moeglich -shotStage 2 -seedDemo YES -shotCamera denied
 23-selbst-eintragen -shotStage 2 -seedDemo YES -shotManual YES
-24-fragebogen-sglt2 -shotStage 0 -shotQuestion 9
-24-fragebogen-nieren -shotStage 0 -shotQuestion 10
+23-selbst-eintragen-widerspruch -shotStage 2 -seedDemo YES -shotManual YES -shotManualConflict YES
+24-fragebogen-sglt2 -shotStage 0 -shotQuestion 8
+24-fragebogen-insulin -shotStage 0 -shotQuestion 9
+24-fragebogen-blutdruck -shotStage 0 -shotQuestion 10
+24-fragebogen-nieren -shotStage 0 -shotQuestion 11
 25-plan-hinweise -shotStage 1 -seedDemo YES -seedPlan cautions
 25-plan-schwanger -shotStage 1 -seedDemo YES -seedPlan pregnant
 25-heute-hinweise -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today
@@ -46,6 +49,17 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 25-verlauf-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -seedDay full -startTab week
 25-verlauf-essstoerung -shotStage 2 -seedDemo YES -seedPlan disorder -seedDay full -startTab week
 25-ergebnis-schwanger -shotStage 2 -seedDemo YES -seedPlan pregnant -shotScan YES -shotResult label
+27-plan-sglt2 -shotStage 1 -seedDemo YES -seedPlan sglt2
+27-ergebnis-sglt2 -shotStage 2 -seedDemo YES -seedPlan sglt2 -shotScan YES
+27-ich-sglt2 -shotStage 2 -seedDemo YES -seedPlan sglt2 -startTab profile
+27-heute-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -startTab today
+27-ich-insulin -shotStage 2 -seedDemo YES -seedPlan insulin -startTab profile
+27-ich-insulin-praxis -shotStage 2 -seedDemo YES -seedPlan practice -startTab profile
+27-ergebnis-insulin-praxis -shotStage 2 -seedDemo YES -seedPlan practice -shotScan YES
+27-plan-insulin-praxis -shotStage 1 -seedDemo YES -seedPlan practice
+27-plan-blutdruck -shotStage 1 -seedDemo YES -seedPlan pressure
+27-heute-neu-fragen -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today
+27-medikamente -shotStage 2 -seedDemo YES -seedPlan oldmeds -startTab today -shotMeds YES
 26-unklar-gross -shotStage 2 -seedDemo YES -shotScan YES -shotResult question -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-heute-hinweise-gross -shotStage 2 -seedDemo YES -seedPlan cautions -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-plan-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -54,27 +68,27 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 31-heute-fr -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (fr) -AppleLocale fr_FR
 31-passt-nicht-fr -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
 31-bezahlseite-fr -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
-31-sglt2-fr -shotStage 0 -shotQuestion 9 -AppleLanguages (fr) -AppleLocale fr_FR
+31-sglt2-fr -shotStage 0 -shotQuestion 8 -AppleLanguages (fr) -AppleLocale fr_FR
 31-heute-es -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (es) -AppleLocale es_ES
 31-passt-nicht-es -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES
 31-bezahlseite-es -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (es) -AppleLocale es_ES
-31-sglt2-es -shotStage 0 -shotQuestion 9 -AppleLanguages (es) -AppleLocale es_ES
+31-sglt2-es -shotStage 0 -shotQuestion 8 -AppleLanguages (es) -AppleLocale es_ES
 31-heute-it -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (it) -AppleLocale it_IT
 31-passt-nicht-it -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT
 31-bezahlseite-it -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (it) -AppleLocale it_IT
-31-sglt2-it -shotStage 0 -shotQuestion 9 -AppleLanguages (it) -AppleLocale it_IT
+31-sglt2-it -shotStage 0 -shotQuestion 8 -AppleLanguages (it) -AppleLocale it_IT
 31-heute-pt -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (pt) -AppleLocale pt_PT
 31-passt-nicht-pt -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT
 31-bezahlseite-pt -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pt) -AppleLocale pt_PT
-31-sglt2-pt -shotStage 0 -shotQuestion 9 -AppleLanguages (pt) -AppleLocale pt_PT
+31-sglt2-pt -shotStage 0 -shotQuestion 8 -AppleLanguages (pt) -AppleLocale pt_PT
 31-heute-nl -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (nl) -AppleLocale nl_NL
 31-passt-nicht-nl -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL
 31-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (nl) -AppleLocale nl_NL
-31-sglt2-nl -shotStage 0 -shotQuestion 9 -AppleLanguages (nl) -AppleLocale nl_NL
+31-sglt2-nl -shotStage 0 -shotQuestion 8 -AppleLanguages (nl) -AppleLocale nl_NL
 31-heute-pl -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (pl) -AppleLocale pl_PL
 31-passt-nicht-pl -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
 31-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
-31-sglt2-pl -shotStage 0 -shotQuestion 9 -AppleLanguages (pl) -AppleLocale pl_PL
+31-sglt2-pl -shotStage 0 -shotQuestion 8 -AppleLanguages (pl) -AppleLocale pl_PL
 30-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES -startTab today

@@ -49,7 +49,7 @@ und zwar nur, wenn der Nutzer eine Mahlzeit auswerten lässt (nach der Zustimmun
 | `description` | freiwillige Beschreibung aus dem Textfeld | Kamera-Ablauf |
 | `meal_text` | nur bei „Beschreiben statt fotografieren“: der eingegebene Satz (max. 280 Zeichen); statt Foto geht ein leeres weißes Bild mit | Beschreiben-Blatt |
 | `user_correction` | nur nach „Korrigieren“: was der Nutzer ergänzt (Was, Menge, Soße) | Korrigieren-Blatt |
-| `style` | `strict`, `keto` oder `lowcarb` | Fragebogen; fehlt ohne Grenze (Schwangerschaft, Stillzeit) |
+| `style` | `strict`, `keto` oder `lowcarb` | Fragebogen; fehlt ohne Grenze (Schwangerschaft, Stillzeit, SGLT2-Hemmer, Insulin) und mit einem Wert der Praxis |
 | `remaining_net_carbs` | Rest des Tagesbudgets in ganzen Gramm | auf dem Gerät gerechnet; fehlt ohne Grenze |
 | `avoid` | was der Nutzer nicht isst (z. B. „meat and fish“, „any animal product“, „gluten (wheat, rye, barley, spelt)“) | Fragebogen |
 | `locale`, `region`, App-Kennung, zufällige Geräte-Kennung | Sprache, Land, Missbrauchsschutz | Kern |
@@ -61,14 +61,18 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **SGLT2-Hemmer** (Wirkstoffe auf „-gliflozin“): eigene Frage, unabhängig vom Grund der Einnahme. „Ja“ und „weiß nicht“ führen zum selben Hinweis:
   Ketoazidose ist auch bei normalem Blutzucker möglich, Warnzeichen, dann sofort Notruf, nichts eigenmächtig absetzen.
-- **Diabetes- oder Blutdruck-Medikamente** (Ja oder „weiß nicht“): Hinweis, Keto vorher ärztlich zu besprechen.
-  Die KI-Anleitung verbietet jeden Rat zu Medikamenten, Insulin, Fasten und extremem Verzicht.
+  Nur Tagebuch: keine Grenze, kein Urteil, keine Tausche, keine Richtwerte, kein Defizit, keine Serien und Abzeichen. Handelsnamen je Land: `MedNames`.
+- **Insulin oder andere Mittel, die Unterzucker auslösen können** (Ja oder „weiß nicht“): ebenso nur Tagebuch. Eine Grenze gibt es nur, wenn die Person
+  den mit ihrer Praxis vereinbarten Wert unter „Ich“ selbst einträgt (20 bis 400 g, kein Vorschlag). Auch dann keine Tausche, kein Defizit, keine Serien.
+- **Blutdruckmittel allein** (Ja oder „weiß nicht“): Hinweis; Grenze, Defizit und Abzeichen wie bei anderen, kein Rat zum Weglassen.
+- Wer nur die alte Sammelfrage „Diabetes oder Bluthochdruck“ mit Ja beantwortet hat, wird neu gefragt; bis dahin nur Tagebuch.
+- Die KI-Anleitung verbietet jeden Rat zu Medikamenten, Insulin, Fasten und extremem Verzicht.
 - **Nierenkrankheit** (Ja oder „weiß nicht“): kein Eiweiß-Ziel, Hinweis auf die Praxis.
 - **Schwanger oder stillend:** keine Keto-Grenze, kein Rest und kein Urteil, nur Tagebuch, Hinweis auf die Praxis.
 - **Essstörung** (jetzt, früher oder keine Angabe): keine Kalorien, keine Serien, Abzeichen und Etappen, kein Kaloriendefizit,
   Hilfe-Adressen des eigenen Landes (Kern-Baustein `HelpResourcesView`) direkt unter der Dose und unter „Ich“.
-- **Diabetes- oder Blutdruckmittel und SGLT2-Hemmer:** zusätzlich kein Kaloriendefizit, keine Serien, Etappen und Abzeichen. Die Frage nennt Diabetes
-  und Blutdruck zusammen, deshalb gilt es für beide. **Fachlich gegenzulesen**, ebenso ob die Grenze von 20 g mit diesen Mitteln wählbar bleiben soll.
+- **Fachlich gegenzulesen:** die drei Fragen zu Medikamenten und ihre Folgen, ob ein selbst eingetragener Praxis-Wert bei Insulin erlaubt ist, ob andere
+  Diabetes-Mittel (z. B. Metformin allein) ohne Hinweis bleiben dürfen, ob Defizit und Abzeichen bei Blutdruckmitteln vertretbar sind.
 - Mit einem dieser Hinweise: kein Rat zum Weglassen, keine Tipps zu den ersten Tagen, neutrale Überschriften. Keine Belohnungssprache für Verzicht.
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
 - Quellen, alle nur Suchauszug und vor dem Einreichen fachlich gegenzulesen: EMA (Ketoazidose unter SGLT2-Hemmern), PMC8325382 und PMC7924151 (Fälle unter Keto),

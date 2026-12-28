@@ -73,16 +73,7 @@ enum Recipe {
             checksPhotoQuality: mealText == nil,
             context: {
                 onStart()
-                var context: [String: String] = [:]
-                // Ohne Grenze (Schwangerschaft, Stillzeit) gehen weder Rest noch Stil mit.
-                if plan == nil || plan?.limit != nil {
-                    context["remaining_net_carbs"] = String(Int(max(remainingNetCarbs, 0).rounded()))
-                    switch plan?.style {
-                    case .strict: context["style"] = "strict"
-                    case .lowcarb: context["style"] = "lowcarb"
-                    default: context["style"] = "keto"
-                    }
-                }
+                var context = KetoPlan.requestContext(plan: plan, remaining: remainingNetCarbs)
                 let avoid = AvoidFilter.request(OnboardingStore.load().list("avoid"))
                 if !avoid.isEmpty { context["avoid"] = avoid }
                 if let mealText { context["meal_text"] = String(mealText.prefix(280)) }
@@ -103,9 +94,9 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
-    private static func yesNoUnsure(_ id: String) -> OnboardingQuestion {
+    private static func yesNoUnsure(_ id: String, extra: String = "") -> OnboardingQuestion {
         OnboardingQuestion(
-            id: id, title: T("q.\(id).title"), subtitle: T("q.\(id).sub"),
+            id: id, title: T("q.\(id).title"), subtitle: T("q.\(id).sub") + extra,
             kind: .choice([
                 OnboardingOption("no", title: T("q.meds.no")),
                 OnboardingOption("yes", title: T("q.meds.yes")),
@@ -161,15 +152,9 @@ enum Recipe {
                     OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"))
                 ])
             ),
-            OnboardingQuestion(
-                id: "meds", title: T("q.meds.title"), subtitle: T("q.meds.sub"),
-                kind: .choice([
-                    OnboardingOption("no", title: T("q.meds.no")),
-                    OnboardingOption("yes", title: T("q.meds.yes")),
-                    OnboardingOption("unsure", title: T("q.meds.unsure"))
-                ])
-            ),
-            yesNoUnsure("sglt2"),
+            yesNoUnsure("sglt2", extra: " " + T("q.sglt2.brands", MedNames.sglt2(region: AppLanguage.region))),
+            yesNoUnsure("insulin"),
+            yesNoUnsure("pressure"),
             yesNoUnsure("kidney"),
             OnboardingQuestion(
                 id: "pregnant", title: T("q.pregnant.title"),
@@ -189,7 +174,13 @@ enum Recipe {
             ),
             OnboardingQuestion(
                 id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
+                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")]),
+                isVisible: { !KetoPlan.isDiary($0) }
+            ),
+            OnboardingQuestion(
+                id: "readyDiary", title: T("q.ready.title"), subtitle: T("q.ready.diary.sub"),
+                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b3")]),
+                isVisible: { KetoPlan.isDiary($0) }
             )
         ]
     }

@@ -100,7 +100,7 @@ struct RootView: View {
             },
             onClose: { showScan = false }
         ) { scan in
-            KetoResultView(image: scan.image, analysis: scan.output.checked(avoiding: OnboardingStore.load().list("avoid")),
+            KetoResultView(image: scan.image, analysis: scan.output.checked(avoiding: OnboardingStore.load().list("avoid"), allowsSwaps: planStore.allowsSwaps),
                            eaten: meals.on(.now), limit: planStore.limit, allowsLess: planStore.allowsLess,
                            isDemo: scan.isDemo, isDescribed: session.isDescribed,
                            onDone: scan.close, onRetake: session.isDescribed ? { describeAgain() } : scan.retake, onManual: openManual,
