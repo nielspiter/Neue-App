@@ -78,7 +78,7 @@ Stand 28.12.2026, nur aus Suchauszügen belegt (Seiten der Träger waren in der 
 - DE 116 123: gesund.bund.de, hamburg.de · AT 142: telefonseelsorge.at · CH 143: bag.admin.ch · GB, IE 116 123: samaritans.org
 - US 988: samhsa.gov, usa.gov · CA 988: canada.ca, 988.ca · FR 3114: sante.gouv.fr · ES 024: sanidad.gob.es
 - IT 02 2327 2327 (9 bis 24 Uhr): telefonoamico.it · PT 1411: portugal.gov.pt · NL 0800 0113: rijksoverheid.nl, 113.nl
-- BE 1813: findahelpline.com, opgroeien.be; 0800 32 123: findahelpline.com, preventionsuicide.be · PL 800 70 2222: gov.pl
+- BE 1813: findahelpline.com, opgroeien.be; 0800 32 123: findahelpline.com (schwächer belegt, Seite des Trägers noch nicht gesehen) · PL 800 70 2222: gov.pl
 - BR 188: cvv.org.br, senado.leg.br · AU 13 11 14: lifeline.org.au, healthdirect.gov.au · NZ 1737: 1737.org.nz, mentalhealth.org.nz
 
 ## Foto-Auswertung ohne Adresse
