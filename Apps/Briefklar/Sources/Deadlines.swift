@@ -220,12 +220,68 @@ enum Deposit {
         }
     }
 
-    static func text(country: String) -> String {
+    /// Deutsche Behörde und „nach Bekanntgabe“: Die Frage kommt erst, wenn jemand einen späteren Tag antippt als den Vorschlag.
+    /// Dann war es womöglich ein gelber Umschlag, und es zählt der Tag des Zettels.
+    static func asksWhenLater(country: String, senderKind: String, quote: String) -> Bool {
+        country == "DE" && DeadlineRules.postalRuleKinds.contains(senderKind) && !asks(country: country, senderKind: senderKind, quote: quote)
+    }
+
+    static func text(country: String, isFormal: Bool = true) -> String {
+        if country == "DE", !isFormal { return T("deposit.DE.yellow") }
         switch country {
         case "AT": return T("deposit.AT")
         case "CH": return T("deposit.CH")
         default: return T("deposit.DE")
         }
+    }
+}
+
+/// Was auf der Seite „Wann kam der Brief an?“ gewählt ist. Hier und nicht in der Ansicht, damit es sich prüfen lässt.
+struct ArrivalChoice: Equatable {
+    enum Answer: String { case open = "", no, yes }
+
+    let country: String
+    let senderKind: String
+    let quote: String
+    /// Vorschlag nach der Regel, `nil` ohne Briefdatum.
+    let suggested: Date?
+    /// Früher bestätigter Tag.
+    let known: Date?
+    private(set) var picked: Date?
+    private(set) var answer = Answer.open
+    private var pickedLater = false
+
+    init(country: String, senderKind: String, quote: String, suggested: Date?, known: Date?, answer: Answer = .open) {
+        self.country = country
+        self.senderKind = senderKind
+        self.quote = quote
+        self.suggested = suggested
+        self.known = known
+        self.answer = answer
+    }
+
+    private var asksAlways: Bool { Deposit.asks(country: country, senderKind: senderKind, quote: quote) }
+    /// Steht die Frage „Lag der Brief bei der Post?“ da?
+    var asks: Bool { asksAlways || pickedLater }
+    var wasDeposited: Bool { asks && answer == .yes }
+    var depositText: String { Deposit.text(country: country, isFormal: asksAlways) }
+
+    /// Abgeholt: weder den Vorschlag noch den bisherigen Tag übernehmen, der Nutzer tippt den richtigen an.
+    var arrived: Date? { picked ?? (wasDeposited ? nil : known ?? suggested) }
+    var canTake: Bool { arrived != nil && (!asks || answer != .open) }
+    /// Der Tag ist noch ein Vorschlag: weder bestätigt noch angetippt.
+    var isGuess: Bool { picked == nil && (known == nil || wasDeposited) }
+
+    mutating func pick(_ day: Date, calendar: Calendar = .current) {
+        picked = day
+        guard Deposit.asksWhenLater(country: country, senderKind: senderKind, quote: quote) else { return }
+        if suggested.map({ calendar.startOfDay(for: day) > calendar.startOfDay(for: $0) }) ?? true { pickedLater = true }
+    }
+
+    mutating func reply(_ new: Answer) {
+        // „Nein“ lässt den angetippten Tag stehen; mit „Ja“ war es vermutlich der Abholtag, der zählt nicht.
+        if new == .yes || answer == .yes { picked = nil }
+        answer = new
     }
 }
 

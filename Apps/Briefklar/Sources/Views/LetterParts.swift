@@ -160,6 +160,7 @@ struct ReplyBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !ScamCheck.evidence(for: analysis, country: item.rulesCountry, checked: item.checkedValues).isEmpty { WarningText(T("scam.advice")) }
+            if let open = analysis.allDeadlines.first(where: { $0.kind == "objection" }) { RemedyChoice(item: item, deadline: open) }
             if text.isEmpty {
                 Text(emptyText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -279,7 +280,7 @@ struct ScamBlock: View {
     var body: some View {
         let signs = ScamCheck.warnings(for: analysis, country: item.rulesCountry, checked: item.checkedValues)
         // Eine falsch gelesene Kontonummer ist nur ein Hinweis zum Vergleichen.
-        ForEach(ScamCheck.hints(for: analysis, checked: item.checkedValues), id: \.self) { WarningText($0) }
+        ForEach(ScamCheck.hints(for: analysis, country: item.rulesCountry, checked: item.checkedValues), id: \.self) { WarningText($0) }
         if !signs.isEmpty {
             PlainSection(title: T("scam.title")) {
                 ForEach(Array(signs.enumerated()), id: \.offset) { _, sign in
@@ -289,6 +290,18 @@ struct ScamBlock: View {
                 Button(T("scam.clear")) {
                     Haptics.tick()
                     item.clearSuspicion()
+                    try? context.save()
+                }
+                .buttonStyle(.textLink)
+            }
+            .padding(.bottom, 8)
+        } else if !ScamCheck.warnings(for: analysis, country: item.rulesCountry).isEmpty {
+            // Ein Tipp daneben darf die Warnung nicht für immer löschen.
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("scam.cleared")).font(.post(.body)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Button(T("scam.undo")) {
+                    Haptics.tick()
+                    item.restoreSuspicion()
                     try? context.save()
                 }
                 .buttonStyle(.textLink)

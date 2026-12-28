@@ -354,7 +354,7 @@
 "list.by" = "%@";
 "list.on" = "%@";
 "list.estimated" = "estimado";
-"action.check" = "comprobar primero";
+"action.check" = "señales de alerta: comprueba primero";
 "move.remind.pay" = "Recordarme el pago";
 "move.remind.appear" = "Recordarme la cita";
 "move.payment" = "Ver los datos de pago";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Haz revisar la rescisión enseguida. Si da un plazo, puedes oponerte por dificultades especiales, normalmente solo hasta dos meses antes del fin del alquiler (§ 574b BGB). Si es inmediata, cada día cuenta. Acude a una asociación de inquilinos o a un abogado.";
 "termination.home.AT" = "En Austria, el casero normalmente debe rescindir a través del juzgado (§ 33 Mietrechtsgesetz). Si llega una rescisión del juzgado, solo tienes cuatro semanas desde la entrega para oponerte. Ve enseguida a la Mietervereinigung o a un abogado.";
 "termination.home.CH" = "En Suiza solo puedes impugnar la rescisión en los 30 días tras recibirla, ante la autoridad de conciliación en materia de alquiler (art. 273 OR). Pide consejo enseguida a la asociación de inquilinos o a esa autoridad.";
+"scam.ibanAbroad" = "La cuenta está en el extranjero (%@). Puede ser correcto. Compárala con la carta y tu contrato antes de pagar.";
+"scam.cleared" = "Has confirmado que la carta es auténtica. El aviso está oculto.";
+"scam.undo" = "Deshacer: mostrar de nuevo el aviso";
+"deposit.DE.yellow" = "Si el sobre era amarillo, cuenta normalmente el día en que llegó el aviso de Correos. A menudo figura también en el sobre. En una carta certificada cuenta normalmente el día en que la recogiste. Toca el día correcto; en caso de duda, el anterior.";
+"remedy.which" = "¿Qué vía se aplica?";
+"remedy.ask" = "La frase no deja claro qué puedes hacer ahora y qué se ha presentado ya. Mira el final de la carta y elige. Hasta entonces no hay modelo.";

@@ -72,9 +72,9 @@ enum ReminderPlan {
             + ["briefklar.\(id.uuidString).early", "briefklar.\(id.uuidString).day"]
     }
 
-    /// - Parameter isDoubtful: Der Brief hat Warnzeichen. Die Mitteilung nennt trotzdem die Frist und sagt dazu, dass man erst prüfen soll.
-    static func text(_ fire: ReminderFire, title: String, isDoubtful: Bool = false) -> String {
-        if isDoubtful { return text(fire, title: title) + " " + T("notify.check") }
+    /// - Parameter hasWarning: Der Brief hat Warnzeichen. Sie stehen zuerst, die Frist folgt in derselben Mitteilung.
+    static func text(_ fire: ReminderFire, title: String, hasWarning: Bool = false) -> String {
+        if hasWarning { return T("notify.check") + " " + text(fire, title: title) }
         if fire.isAppointment, !fire.isOpen {
             switch fire.daysBefore {
             case 0: return T("notify.day.appear", title)
@@ -115,7 +115,7 @@ enum ReminderPlan {
         guard item.modelContext != nil else { return .nothing }
         // Werte vor dem ersten Warten lesen: Der Brief kann währenddessen gelöscht werden.
         let id = item.id, title = item.reminderTitle, wanted = item.remindersOn, closed = item.isClosed
-        let isDoubtful = item.isDoubtful
+        let hasWarning = item.hasWarning
         let dueDates = closed ? [] : item.dueDates
         let fires = ReminderPlan.fires(id: id, dueDates: dueDates)
         let permission = await Reminders.promise()
@@ -123,7 +123,7 @@ enum ReminderPlan {
         var planned: [Date] = []
         if wanted, permission == .sure {
             for fire in fires {
-                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire), body: text(fire, title: title, isDoubtful: isDoubtful))
+                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire), body: text(fire, title: title, hasWarning: hasWarning))
             }
             // Während des Planens gelöscht oder erledigt: nichts stehen lassen.
             if item.modelContext == nil || item.isClosed {

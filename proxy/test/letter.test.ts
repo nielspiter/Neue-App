@@ -33,7 +33,7 @@ test("letter: Rechtsmittel bleiben, was im Brief steht, und Klagen werden nie vo
   for (const word of ["Klage", "Berufung", "Revision", "Vorlageantrag", "Rechtsvorschlag", "Rekurs"]) assert.match(system, new RegExp(word));
   assert.match(system, /Never replace one remedy with another/);
   assert.match(system, /never draft it: needed false/);
-  assert.equal(recipe.version, "4");
+  assert.equal(recipe.version, "5");
 });
 
 test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit Beratung", () => {
@@ -56,4 +56,11 @@ test("letter: Kündigung vom Vermieter und ohne das Wort wird benannt", () => {
   const system = recipe.system("de");
   assert.match(system, /termination or eviction by a landlord: level "lawyer", topic "tenancy"/);
   assert.match(system, /when the letter avoids the word/);
+});
+
+test("letter: Ankündigung ist keine Kündigung, Zahl-QR kein Zeichen, schon Erhobenes kein Rechtsmittel", () => {
+  const system = recipe.system("de");
+  assert.match(system, /announcement \(German "Ankündigung"[^)]*\)[^.]*is NOT a termination/);
+  assert.match(system, /payment QR code on an ordinary bill \(GiroCode, Swiss QR bill\)[^;]*is NOT a sign/);
+  assert.match(system, /not an earlier sentence about a remedy that was already filed/);
 });

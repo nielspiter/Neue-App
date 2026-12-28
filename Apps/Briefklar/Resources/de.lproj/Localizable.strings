@@ -354,7 +354,7 @@
 "list.by" = "bis %@";
 "list.on" = "am %@";
 "list.estimated" = "geschätzt";
-"action.check" = "erst prüfen";
+"action.check" = "Warnzeichen: erst prüfen";
 "move.remind.pay" = "An die Zahlung erinnern";
 "move.remind.appear" = "An den Termin erinnern";
 "move.payment" = "Zahlungsdaten ansehen";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Lass die Kündigung sofort prüfen. Bei einer Kündigung mit Frist kannst du wegen besonderer Härte widersprechen, meist nur bis zwei Monate vor dem Ende des Mietvertrags (§ 574b BGB). Bei einer fristlosen Kündigung zählt jeder Tag. Geh zum Mieterverein oder zu einem Anwalt.";
 "termination.home.AT" = "In Österreich muss der Vermieter meist über das Gericht kündigen (§ 33 Mietrechtsgesetz). Kommt eine Aufkündigung vom Gericht, hast du ab der Zustellung nur vier Wochen für Einwendungen. Geh sofort zur Mietervereinigung oder zu einem Anwalt.";
 "termination.home.CH" = "In der Schweiz kannst du die Kündigung nur 30 Tage lang ab Empfang anfechten, bei der Schlichtungsbehörde für Mietsachen (Art. 273 OR). Hol dir sofort Rat beim Mieterverband oder bei der Schlichtungsbehörde.";
+"scam.ibanAbroad" = "Das Konto liegt im Ausland (%@). Das kann stimmen. Vergleiche es vor dem Zahlen mit dem Brief und deinem Vertrag.";
+"scam.cleared" = "Du hast bestätigt, dass der Brief echt ist. Die Warnung ist ausgeblendet.";
+"scam.undo" = "Rückgängig: Warnung wieder zeigen";
+"deposit.DE.yellow" = "War der Umschlag gelb, zählt meist der Tag, an dem der Zettel der Post kam. Er steht oft auch auf dem Umschlag. Bei einem Einschreiben zählt meist der Tag, an dem du es geholt hast. Tippe auf den passenden Tag, im Zweifel auf den früheren.";
+"remedy.which" = "Welcher Weg gilt?";
+"remedy.ask" = "Aus dem Satz geht nicht sicher hervor, was du jetzt tun kannst und was schon erhoben wurde. Lies am Ende des Briefs nach und wähle aus. Bis dahin gibt es keine Vorlage.";

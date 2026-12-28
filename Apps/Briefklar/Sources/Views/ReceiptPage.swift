@@ -11,13 +11,25 @@ struct ReceiptPage: View {
     let deadline: LetterAnalysis.Deadline
     let onBack: () -> Void
     let onSave: () -> Void
-    @State private var picked: Date?
-    /// „yes“ oder „no“: Lag der Brief bei der Post? Leer, solange nicht beantwortet.
-    @State private var deposit = ScreenshotSupport.deposit
+    @State private var choice: ArrivalChoice
 
-    private var asksDeposit: Bool { Deposit.asks(country: item.rulesCountry, senderKind: item.senderKind, quote: deadline.quote) }
-    private var wasDeposited: Bool { asksDeposit && deposit == "yes" }
-    private var canTake: Bool { arrived != nil && (!asksDeposit || !deposit.isEmpty) }
+    init(item: LetterCase, analysis: LetterAnalysis, deadline: LetterAnalysis.Deadline, onBack: @escaping () -> Void, onSave: @escaping () -> Void) {
+        _item = Bindable(wrappedValue: item)
+        self.analysis = analysis
+        self.deadline = deadline
+        self.onBack = onBack
+        self.onSave = onSave
+        let letterDate = analysis.letterDay(now: item.createdAt)
+        let suggested = letterDate.map {
+            DeadlineRules.suggestedReceipt(letterDate: $0, country: item.rulesCountry, senderKind: item.senderKind, quote: deadline.quote, now: item.createdAt)
+        }
+        var choice = ArrivalChoice(country: item.rulesCountry, senderKind: item.senderKind, quote: deadline.quote, suggested: suggested,
+                                   known: item.receivedAt, answer: ScreenshotSupport.deposit)
+        if let later = ScreenshotSupport.laterDays, let day = suggested.flatMap({ Calendar.current.date(byAdding: .day, value: later, to: $0) }) { choice.pick(min(day, item.createdAt)) }
+        _choice = State(initialValue: choice)
+    }
+
+    private var arrived: Date? { choice.arrived }
 
     private var letterDate: Date? { analysis.letterDay(now: item.createdAt) }
 
@@ -41,17 +53,6 @@ struct ReceiptPage: View {
         }
     }
 
-    /// Ohne Briefdatum kein Vorschlag: Der Nutzer tippt den Tag selbst an.
-    private var arrived: Date? {
-        if let picked { return picked }
-        // Abgeholt: weder den Vorschlag noch den bisherigen Tag übernehmen, der Nutzer tippt den richtigen an.
-        if wasDeposited { return nil }
-        if let known = item.receivedAt { return known }
-        guard letterDate != nil else { return nil }
-        return DeadlineRules.suggestedReceipt(letterDate: letterDate, country: item.rulesCountry, senderKind: item.senderKind,
-                                             quote: deadline.quote, now: item.createdAt)
-    }
-
     private var plan: DeadlineRules.Plan {
         DeadlineRules.plan(for: deadline, letterDate: letterDate, senderKind: analysis.sender.kind, receivedAt: arrived,
                            country: item.rulesCountry, now: item.createdAt)
@@ -65,25 +66,25 @@ struct ReceiptPage: View {
                 .font(.post(fixed: min(titleSize, 42))).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if asksDeposit { depositQuestion.padding(.top, 14) }
+            if choice.asks { depositQuestion.padding(.top, 14) }
             result(plan, showsToday: grid.days.contains(grid.today)).padding(.top, 12)
             ArrivalCalendar(grid: grid) { day in
                 Haptics.tick()
-                picked = Letters.noon(day)
+                choice.pick(Letters.noon(day))
             }
             .padding(.horizontal, -Post.margin / 2)
             .padding(.top, 10)
             notes(plan).padding(.top, 12)
         } foot: {
-            Button(asksDeposit && deposit.isEmpty ? T("deposit.first") : arrived == nil ? T("receipt.pick") : plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
-                guard canTake, let arrived else { return }
+            Button(choice.asks && choice.answer == .open ? T("deposit.first") : arrived == nil ? T("receipt.pick") : plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
+                guard choice.canTake, let arrived else { return }
                 item.confirmReceipt(Letters.noon(arrived))
                 Haptics.success()
                 onSave()
             }
             .buttonStyle(.ink)
-            .disabled(!canTake)
-            .opacity(canTake ? 1 : 0.5)
+            .disabled(!choice.canTake)
+            .opacity(choice.canTake ? 1 : 0.5)
         }
     }
 
@@ -91,10 +92,10 @@ struct ReceiptPage: View {
     private var depositQuestion: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("deposit.question")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
-            ChoiceRows(options: [Choice(id: "no", title: T("deposit.no")), Choice(id: "yes", title: T("deposit.yes"))], selection: $deposit)
-                .onChange(of: deposit) { picked = nil }
-            if wasDeposited {
-                WarningText(Deposit.text(country: item.rulesCountry))
+            ChoiceRows(options: [Choice(id: "no", title: T("deposit.no")), Choice(id: "yes", title: T("deposit.yes"))],
+                       selection: Binding(get: { choice.answer.rawValue }, set: { choice.reply(ArrivalChoice.Answer(rawValue: $0) ?? .open) }))
+            if choice.wasDeposited {
+                WarningText(choice.depositText)
                 Button(T("deposit.unknown")) {
                     item.clearReceipt()
                     onSave()
@@ -113,7 +114,7 @@ struct ReceiptPage: View {
                 VStack(alignment: .leading, spacing: 8) { signs(showsToday: showsToday) }
             }
             if let end = plan.date {
-                MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: isGuess || plan.periodDiffers,
+                MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: choice.isGuess || plan.periodDiffers,
                            font: .post(fixed: min(endSize, 52)), extra: 2, seed: 4)
                     .accessibilityElement(children: .combine)
             }
@@ -135,13 +136,10 @@ struct ReceiptPage: View {
         }
     }
 
-    /// Der Tag ist noch ein Vorschlag: weder bestätigt noch angetippt.
-    private var isGuess: Bool { picked == nil && (item.receivedAt == nil || wasDeposited) }
-
     /// Welcher Tag zählt, Hinweis auf Werktage und zum Aufklappen die Rechnung mit dem Stand der Regel.
     private func notes(_ plan: DeadlineRules.Plan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !wasDeposited { Text(explanation).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) }
+            if !choice.wasDeposited { Text(explanation).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) }
             if QuotePeriod.countsWorkdays(deadline.quote) {
                 Text(T("deadline.workdays")).font(.post(.subheadline)).foregroundStyle(Palette.ink).lineSpacing(2)
             }

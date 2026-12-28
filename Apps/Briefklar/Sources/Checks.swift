@@ -76,28 +76,39 @@ enum ScamCheck {
     static let clearedKey = "scam:ok"
 
     /// Hinweise zum Vergleichen: eine Kontonummer mit falscher Prüfziffer ist meist nur falsch gelesen, nie ein Betrugszeichen.
-    static func hints(for analysis: LetterAnalysis, checked: Set<String> = []) -> [String] {
+    static func hints(for analysis: LetterAnalysis, country: String = Letters.country, checked: Set<String> = []) -> [String] {
         analysis.references.enumerated().filter { index, reference in
             IBANCheck.looksLikeIBAN(reference.value) && !IBANCheck.isValid(reference.value)
                 && !checked.contains(ReplyTemplates.key(index, reference))
-        }.map { T("scam.ibanInvalid", $0.element.value) }
+        }.map { T("scam.ibanInvalid", $0.element.value) } + foreignAccounts(analysis, country: country)
+    }
+
+    /// Firma oder Inkasso mit Konto im Ausland: oft in Ordnung, deshalb nur ein ruhiger Hinweis. Bei Behörden ist es ein Zeichen (`signs`).
+    private static func foreignAccounts(_ analysis: LetterAnalysis, country: String) -> [String] {
+        guard !officialKinds.contains(analysis.sender.kind) else { return [] }
+        let codes = analysis.references.map(\.value).filter { IBANCheck.looksLikeIBAN($0) && IBANCheck.isValid($0) }.map { IBANCheck.country($0) }
+        return Set(codes).filter { $0 != country }.sorted().map { T("scam.ibanAbroad", $0) }
     }
 
     /// Alle echten Zeichen zum Anzeigen, ohne die Hinweise zur Prüfziffer.
     static func warnings(for analysis: LetterAnalysis, country: String, checked: Set<String> = []) -> [String] {
         guard !checked.contains(clearedKey) else { return [] }
-        let hints = Set(hints(for: analysis))
+        let hints = Set(hints(for: analysis, country: country))
         return signs(for: analysis, country: country).filter { !hints.contains($0) }
     }
 
     private static let account = "account"
     /// Was dasselbe meint, zählt nur einmal: Zwei Sätze über das Konto sind ein Zeichen, nicht zwei.
     private static let themes: [(name: String, pattern: String)] = [
-        ("voucher", #"gutschein|voucher|gift ?card|cadeau|tarjetas? regalo|buon[oi]|cartão|cartões|podarunk|krypto|crypto|cripto|kryptow|bitcoin"#),
+        ("voucher", #"gutschein|voucher|gift ?card|cadeau|tarjetas? (?:de )?regalo|\bbuon[oi] (?:regalo|acquisto)|cart(?:ão|ões) (?:de )?(?:presente|oferta)|vale-?oferta|podarunk|krypto|crypto|cripto|bitcoin"#),
+        // Vor dem Konto: „Kontodaten über einen QR-Code bestätigen“ ist die Masche, nicht eine Frage des Kontos. „links“ (Richtung) zählt nicht.
+        ("link", #"\blink\b|\b(?:click|the|on|via|these) links\b|\bqr\b|qr-?code|https?:|enlace|(?<!sans |aucun )\blien\b|collegamento|\błącz|\bodnośnik"#),
         (account, #"iban|konto|bankverb|\baccount|compte|cuenta|\bconto\b|\bconta\b|rekening|\bkonta\b"#),
-        ("link", #"\blinks?\b|\bqr\b|qr-?code|http|enlace|\blien\b|collegamento|\błącz"#),
         ("pressure", #"\b24\b|stunde|hours?\b|heures?\b|\bore\b|\bhoras?\b|\buur\b|godzin|zeitdruck|sofort|immediat|inmediat|immédiat|unverzüglich|droh|threat|menac|amenaz|minacci|ameaç|dreig|groź|pfänd|verhaft|arrest"#)
     ]
+
+    /// Diese Maschen genügen allein: Kein echter Absender lässt per Gutschein oder Krypto zahlen, und Daten über einen Link sind die bekannteste Falle.
+    private static let decisive: Set<String> = ["voucher", "link"]
 
     /// Unabhängige Zeichen. Eins allein kann ein Lesefehler sein.
     static func evidence(for analysis: LetterAnalysis, country: String, checked: Set<String> = []) -> Set<String> {
@@ -115,17 +126,19 @@ enum ScamCheck {
         return found
     }
 
-    /// Verdacht erst ab zwei unabhängigen Zeichen. Er ordnet ein, verdrängt aber nie Frist, Gericht, Kündigung, Schritte oder Entwurf.
+    /// Verdacht ab zwei unabhängigen Zeichen oder einer bekannten Masche (Link, QR-Code, Gutschein, Krypto). Er ordnet ein, verdrängt aber nie Frist, Gericht, Kündigung, Schritte oder Entwurf.
     static func isSuspicious(_ analysis: LetterAnalysis, country: String, checked: Set<String> = []) -> Bool {
-        evidence(for: analysis, country: country, checked: checked).count >= 2
+        let found = evidence(for: analysis, country: country, checked: checked)
+        return found.count >= 2 || !found.isDisjoint(with: decisive)
     }
 
     /// Soll zu dieser Art Frist „erst prüfen“ stehen statt der Forderung? Zum Zahlen genügt dafür ein einziges Zeichen.
     /// Ein Rechtsmittel bleibt immer genannt: Es verlangt nichts, es schützt.
     static func hidesDemand(_ kind: String, in analysis: LetterAnalysis, country: String, checked: Set<String> = []) -> Bool {
-        let count = evidence(for: analysis, country: country, checked: checked).count
+        let found = evidence(for: analysis, country: country, checked: checked)
+        let count = found.count
         guard count > 0, kind != "objection" else { return false }
         let isDunning = ["bill", "reminder", "warning"].contains(analysis.letterType) || analysis.sender.kind == "debt_collector"
-        return count >= 2 || kind == "pay" || (isDunning && !analysis.amounts.isEmpty && kind != "appear")
+        return count >= 2 || kind == "pay" || (kind != "appear" && !found.isDisjoint(with: decisive)) || (isDunning && !analysis.amounts.isEmpty && kind != "appear")
     }
 }

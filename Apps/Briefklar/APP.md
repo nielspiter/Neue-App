@@ -50,13 +50,15 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Brief lag bei der Post (`Deposit`): Die App fragt danach und nimmt den Abholtag nicht ungeprüft. AT: erster Tag der Abholfrist (§ 17 Abs. 3 ZustG).
   DE, nur förmliche Zustellung: Tag, an dem die Mitteilung kam (§ 181 ZPO). CH: Abholtag, höchstens der siebte Tag nach dem ersten Versuch
   (Art. 138 Abs. 3 ZPO). „Ich weiß den Tag nicht“: vorsichtig geschätzt und so benannt.
+- DE, Behörde, „nach Bekanntgabe“: Die Frage nach der Post kommt nur, wenn ein späterer Tag als der Vorschlag angetippt wird (gelber Umschlag). „Ich weiß den Tag nicht“ rechnet dann ab dem Tag nach dem Briefdatum.
 - Ohne lesbares Briefdatum (oder mit einem Datum in der Zukunft) nennt die App keinen Tag und plant keine Erinnerung, bis der Ankunftstag angetippt ist.
 - „ab Rechnungsdatum“, „ab Datum dieses Schreibens“: zählt ab dem Briefdatum und bleibt geschätzt, bis der Nutzer das Datum bestätigt.
 - Rechtsmittel heißen immer wie im Brief (`Remedy.swift`). Klage, Berufung, Revision: keine Vorlage, sondern wohin, bis wann, wer hilft.
+- „Sie haben Widerspruch erhoben“ öffnet keinen Weg. Ist nicht eindeutig, welcher Weg gilt, fragt die App (`RemedyChoice`) und bietet bis zur Antwort keine Vorlage an.
 - Kündigung vom Arbeitgeber: fester Hinweis ohne gerechnetes Datum. DE § 4 KSchG (drei Wochen ab Zugang), AT § 105 ArbVG
   (je nach Betriebsrat ein bis zwei Wochen), CH Art. 336b OR (Einsprache bis Ende der Kündigungsfrist, Klage in 180 Tagen). Vor dem Start von einer rechtskundigen Person lesen lassen.
 - Kündigung vom Vermieter: eigener fester Hinweis. DE § 574b BGB, AT § 33 MRG, CH Art. 273 OR. Beide Kündigungen erkennt die App in acht Sprachen
-  auch ohne das Wort („Das Mietverhältnis endet“, „Räumen Sie die Wohnung“), Drohungen und Bestätigungen zählen nicht. Auch dies vor dem Start rechtlich lesen lassen.
+  auch ohne das Wort („Das Mietverhältnis endet“, „Räumen Sie die Wohnung“). Ankündigung, Kündigungsrecht, Drohung, Bestätigung, eigene Kündigung und Kautionsabrechnung zählen nicht (`Termination.swift`, Liste in `Tests/Kuendigungsliste.swift`). Auch dies vor dem Start rechtlich lesen lassen.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -64,8 +66,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   und auf der Hilfe-Seite.
 - Die KI empfiehlt bei ernsten Fällen (Gericht, Kündigung, Vollstreckung, hohe Beträge) ausdrücklich Beratung oder
   einen Anwalt; die App zeigt dann passende Stellen.
-- Betrugsverdacht erst ab zwei unabhängigen Zeichen; bei einer Zahlungsforderung genügt eines für „erst prüfen“. Eine falsch gelesene IBAN ist nur ein Hinweis.
-  Verdacht verdrängt nie Frist, Gericht, Kündigung, Schritte oder Entwurf; „Stimmt, der Brief ist echt“ hebt ihn auf.
+- Betrugsverdacht ab zwei unabhängigen Zeichen; Link oder QR-Code, Gutschein oder Krypto genügen allein. Bei einer Zahlungsforderung genügt jedes Zeichen für „erst prüfen“.
+  Eine falsch gelesene IBAN und ein Auslandskonto einer Firma sind nur Hinweise. Vorlesen und Mitteilung nennen jedes Warnzeichen zuerst.
+  Verdacht verdrängt nie Frist, Gericht, Kündigung, Schritte oder Entwurf; „Stimmt, der Brief ist echt“ hebt ihn auf, „Rückgängig“ holt ihn zurück.
 - Bei Verdacht steht, was der Brief verlangt, nur unter „Das behauptet der Brief“, nie als eigene Aussage der App.
 - Vorlagen enthalten unsicher gelesene Werte nur als Lücke. Ratenzahlung nur mit Hinweis und „ohne Anerkennung einer Rechtspflicht“;
   bei Inkasso und Mahnung steht „Forderung nachweisen lassen“ zuerst.

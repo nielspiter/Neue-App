@@ -166,6 +166,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if !item.isClosed {
                 // Klage oder Berufung: Wohin, bis wann und wer hilft, gleich hier.
                 if analysis.deadline.kind == "objection" {
+                    RemedyChoice(item: item, deadline: analysis.deadline).padding(.top, 14)
                     RemedyBlock(deadline: analysis.deadline, until: day, isEstimated: isEstimated, country: item.rulesCountry).padding(.top, 14)
                 }
                 if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 14) }
@@ -507,7 +508,8 @@ struct RemedyBlock: View {
 
     static func lines(_ deadline: LetterAnalysis.Deadline, until: Date?, isEstimated: Bool, country: String) -> [String] {
         guard let remedy = Remedy.find(for: deadline) else { return [T("remedy.unnamed")] }
-        guard !remedy.hasTemplate else { return [] }
+        // Bei offener Wahl fragt `RemedyChoice` gleich darüber.
+        guard !remedy.hasTemplate, remedy.choices.isEmpty else { return [] }
         let day = until.map { isEstimated ? T("deadline.estimated.short", $0.dayMonthYear) : $0.dayMonthYear }
         return [remedy.whereText, day.map { T("remedy.until", $0) } ?? T("remedy.until.unknown"), remedy.helpText(country: country)]
     }
@@ -520,6 +522,27 @@ struct RemedyBlock: View {
                 ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in
                     Text(line).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                 }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Wer hat schon Widerspruch oder Klage erhoben? Ist der Weg nicht eindeutig, liest der Nutzer am Brief nach; erst dann gibt es eine Vorlage.
+struct RemedyChoice: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var item: LetterCase
+    let deadline: LetterAnalysis.Deadline
+
+    var body: some View {
+        if !item.isClosed, let choices = Remedy.printed(for: deadline)?.choices, !choices.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("remedy.which")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
+                Text(T("remedy.ask")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                ChoiceRows(options: choices.map { Choice(id: $0, title: $0) }, selection: Binding(get: { deadline.chosenRemedy ?? "" }, set: {
+                    item.choose(remedy: $0, for: deadline)
+                    try? context.save()
+                }))
             }
             .fixedSize(horizontal: false, vertical: true)
         }

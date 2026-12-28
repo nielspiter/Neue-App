@@ -354,7 +354,7 @@
 "list.by" = "by %@";
 "list.on" = "on %@";
 "list.estimated" = "estimated";
-"action.check" = "check first";
+"action.check" = "warning signs: check first";
 "move.remind.pay" = "Remind me to pay";
 "move.remind.appear" = "Remind me of the appointment";
 "move.payment" = "See payment details";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Have the notice checked right away. If it gives a notice period, you can object because of special hardship, usually only until two months before the tenancy ends (section 574b BGB). If it takes effect immediately, every day counts. Go to a tenants’ association or a lawyer.";
 "termination.home.AT" = "In Austria, landlords usually have to give notice through the court (section 33 Mietrechtsgesetz). If a notice from the court arrives, you have only four weeks from delivery to object. Go to the Mietervereinigung or a lawyer right away.";
 "termination.home.CH" = "In Switzerland you can only challenge the notice within 30 days of receiving it, at the conciliation authority for tenancy matters (art. 273 OR). Get advice from the tenants’ association or that authority right away.";
+"scam.ibanAbroad" = "The account is abroad (%@). That may be fine. Compare it with the letter and your contract before you pay.";
+"scam.cleared" = "You confirmed that the letter is genuine. The warning is hidden.";
+"scam.undo" = "Undo: show the warning again";
+"deposit.DE.yellow" = "If the envelope was yellow, the day the note from the post arrived usually counts. It is often also written on the envelope. For registered mail, the day you collected it usually counts. Tap the right day; if in doubt, the earlier one.";
+"remedy.which" = "Which route applies?";
+"remedy.ask" = "The sentence does not clearly say what you can do now and what has already been filed. Look at the end of the letter and choose. Until then there is no template.";

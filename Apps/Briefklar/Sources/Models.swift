@@ -63,6 +63,8 @@ struct LetterAnalysis: Codable, Equatable {
         var quote: String = ""
         /// Was zu tun ist, in wenigen Wörtern („412 € zahlen“). Fehlt bei älteren Briefen.
         var action: String = ""
+        /// Welcher Weg gilt, vom Nutzer am Brief abgelesen. Steht nicht in der Antwort der KI, `LetterCase.analysis` setzt es ein.
+        var chosenRemedy: String?
 
         enum CodingKeys: String, CodingKey {
             case date, kind, description, isEstimated = "is_estimated"
@@ -264,7 +266,29 @@ final class LetterCase {
         data.flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
-    var analysis: LetterAnalysis? { decoded(LetterAnalysis.self, analysisData) }
+    var analysis: LetterAnalysis? {
+        guard var result = decoded(LetterAnalysis.self, analysisData) else { return nil }
+        let answers = checkedValues.filter { $0.hasPrefix(Self.remedyKey) }
+        guard !answers.isEmpty else { return result }
+        func answered(_ deadline: LetterAnalysis.Deadline) -> LetterAnalysis.Deadline {
+            var deadline = deadline
+            let key = Self.remedyKey(deadline)
+            deadline.chosenRemedy = answers.first { $0.hasPrefix(key) }.map { String($0.dropFirst(key.count)) }
+            return deadline
+        }
+        result.deadline = answered(result.deadline)
+        result.otherDeadlinesRaw = result.otherDeadlinesRaw?.map(answered)
+        return result
+    }
+
+    private static let remedyKey = "remedy:"
+    private static func remedyKey(_ deadline: LetterAnalysis.Deadline) -> String { "\(remedyKey)\(deadline.quote):" }
+
+    /// „Klage“ oder „Widerspruch“: Der Nutzer hat am Ende des Bescheids nachgelesen.
+    func choose(remedy: String, for deadline: LetterAnalysis.Deadline) {
+        let key = Self.remedyKey(deadline)
+        checkedValues = checkedValues.filter { !$0.hasPrefix(key) }.union([key + remedy])
+    }
     var pages: [Data] { decoded([Data].self, pagesData) ?? [] }
 
     var spots: [QuoteSpot?]? {
@@ -296,6 +320,13 @@ final class LetterCase {
     func rule(for deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> DeadlineRules.Plan {
         var plan = DeadlineRules.plan(for: deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind,
                                       receivedAt: receivedAt, country: rulesCountry, now: createdAt)
+        // Lag bei der Post, Tag unbekannt: Der Zettel kann schon am Tag nach dem Brief gekommen sein. Dann gilt die 4-Tage-Annahme nicht.
+        if receivedAt == nil, plan.asksForReceipt, checkedValues.contains(Self.depositKey), let letterDay = analysis.letterDay(now: createdAt),
+           let next = Calendar.current.date(byAdding: .day, value: 1, to: letterDay) {
+            plan = DeadlineRules.plan(for: deadline, letterDate: letterDay, senderKind: analysis.sender.kind,
+                                      receivedAt: min(next, createdAt), country: rulesCountry, now: createdAt)
+            plan.isEstimated = true
+        }
         // „Datum stimmt“ bei einer weiteren Frist: gilt nur für genau diesen Satz und diesen Tag.
         if let date = plan.date, plan.isEstimated, checkedValues.contains(Self.dateKey(deadline, date)) {
             plan.isEstimated = false
@@ -327,7 +358,7 @@ final class LetterCase {
     }
 
     /// Ändert sich dieser Text, müssen die Mitteilungen neu geplant werden.
-    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") + (isDoubtful ? "?" : "") }
+    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") + (isDoubtful ? "?" : hasWarning ? "!" : "") }
 
     /// Uhrzeit des Haupttermins. Hat der Nutzer den Tag selbst gesetzt, gilt die Uhrzeit aus dem Brief nicht mehr sicher.
     var mainTime: ClockTime? { deadlineManual ? nil : analysis?.deadline.time }
@@ -394,6 +425,7 @@ final class LetterCase {
     /// Ankunftstag bestätigen: rechnet die Frist neu, außer der Nutzer hat sie selbst gesetzt.
     func confirmReceipt(_ day: Date) {
         receivedAt = day
+        checkedValues.remove(Self.depositKey)
         guard !deadlineManual, let analysis else { return }
         let plan = rule(for: analysis.deadline, in: analysis)
         guard let date = plan.date else { return }
@@ -401,9 +433,12 @@ final class LetterCase {
         deadlineConfirmed = !plan.isEstimated
     }
 
+    private static let depositKey = "deposit:unknown"
+
     /// Der Nutzer weiß den Tag nicht (Brief lag bei der Post): vorsichtig schätzen, bis er ihn nennt.
     func clearReceipt() {
         receivedAt = nil
+        checkedValues.insert(Self.depositKey)
         guard !deadlineManual, let analysis else { return }
         let plan = rule(for: analysis.deadline, in: analysis)
         deadline = plan.date
@@ -449,6 +484,10 @@ final class LetterCase {
     var isDoubtful: Bool { isSuspicious || hidesTitle }
     /// Der Nutzer hat den Brief geprüft: „Stimmt, der Brief ist echt.“
     func clearSuspicion() { checkedValues.insert(ScamCheck.clearedKey) }
+    /// Doch nicht sicher: Die Warnung kommt zurück.
+    func restoreSuspicion() { checkedValues.remove(ScamCheck.clearedKey) }
+    /// Mindestens ein Warnzeichen: Vorlesen und Mitteilung nennen es zuerst.
+    var hasWarning: Bool { analysis.map { !ScamCheck.warnings(for: $0, country: rulesCountry, checked: checkedValues).isEmpty } ?? false }
     var isTermination: Bool { analysis.map(Termination.applies) ?? false }
     /// Kein Tag, aber trotzdem ansehen: unklare Frist oder Kündigung.
     var needsLook: Bool { isUnclear || (deadline == nil && isTermination) }

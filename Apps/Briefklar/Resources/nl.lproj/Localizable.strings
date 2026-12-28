@@ -354,7 +354,7 @@
 "list.by" = "t/m %@";
 "list.on" = "%@";
 "list.estimated" = "geschat";
-"action.check" = "eerst controleren";
+"action.check" = "waarschuwing: eerst controleren";
 "move.remind.pay" = "Herinner me aan de betaling";
 "move.remind.appear" = "Herinner me aan de afspraak";
 "move.payment" = "Betaalgegevens bekijken";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Laat de opzegging meteen controleren. Bij een opzegging met termijn kun je bezwaar maken wegens bijzondere hardheid, meestal maar tot twee maanden voor het einde van de huur (§ 574b BGB). Geldt ze meteen, dan telt elke dag. Ga naar een huurdersvereniging of advocaat.";
 "termination.home.AT" = "In Oostenrijk moet de verhuurder meestal via de rechtbank opzeggen (§ 33 Mietrechtsgesetz). Komt er een opzegging van de rechtbank, dan heb je vanaf de bezorging maar vier weken om bezwaar te maken. Ga meteen naar de Mietervereinigung of een advocaat.";
 "termination.home.CH" = "In Zwitserland kun je de opzegging maar 30 dagen na ontvangst aanvechten, bij de bemiddelingsinstantie voor huurzaken (art. 273 OR). Vraag meteen advies bij de huurdersvereniging of bij die instantie.";
+"scam.ibanAbroad" = "De rekening is in het buitenland (%@). Dat kan kloppen. Vergelijk hem met de brief en je contract voordat je betaalt.";
+"scam.cleared" = "Je hebt bevestigd dat de brief echt is. De waarschuwing is verborgen.";
+"scam.undo" = "Ongedaan maken: waarschuwing weer tonen";
+"deposit.DE.yellow" = "Was de envelop geel, dan telt meestal de dag waarop het bericht van de post kwam. Die staat vaak ook op de envelop. Bij een aangetekende brief telt meestal de dag waarop je hem ophaalde. Tik op de juiste dag, bij twijfel op de vroegste.";
+"remedy.which" = "Welke weg geldt?";
+"remedy.ask" = "Uit de zin blijkt niet zeker wat je nu kunt doen en wat al is ingediend. Lees het einde van de brief en kies. Tot dan is er geen voorbeeldbrief.";

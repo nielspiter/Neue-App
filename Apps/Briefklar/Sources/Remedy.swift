@@ -17,6 +17,8 @@ struct Remedy: Equatable {
     var way: Way
     /// Dort genanntes Gericht oder Betreibungsamt, leer, wenn der Satz keines nennt.
     var place: String
+    /// Steht nur fest, wer schon etwas erhoben hat, oder nennt der Satz mehrere Wege: Diese stehen zur Wahl, entschieden wird am Brief.
+    var choices: [String] = []
 
     var hasTemplate: Bool { way == .letter }
 
@@ -49,7 +51,30 @@ struct Remedy: Equatable {
             .sorted { $0.at < $1.at }.map { $0.word }
     }
 
+    /// Sätze und Satzteile; „31. Januar“ trennt nicht.
+    private static func clauses(_ quote: String) -> [String] {
+        plain(quote).replacingOccurrences(of: #"(?<=\p{Ll}{2})[.;,:] "#, with: "\n", options: .regularExpression).components(separatedBy: "\n")
+    }
+
+    private static func has(_ pattern: String, _ text: String) -> Bool {
+        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// „Sie haben Widerspruch erhoben“, „über Ihren Widerspruch“, „Die Gegenseite hat Klage eingereicht“: schon geschehen, kein offener Weg.
+    private static func isDone(_ clause: String) -> Bool {
+        let done = #"(?:erhoben|eingelegt|eingereicht|gestellt|zurückgewiesen|abgewiesen|entschieden)"#
+        if has(#"(?<!\p{L})(?:kann|können|könnte\p{L}*) .*"# + done + #" werden(?!\p{L})"#, clause) { return false }
+        let helper = #"(?:haben|habe|hat|hatten|hatte|wurde|wurden|worden)(?!\p{L})"#
+        if has(#"(?<!\p{L})"# + helper + ".*" + done, clause) || has(done + #"\s+"# + helper, clause) { return true }
+        let own = #"(?<!\p{L})(?:(?:ihr|dein)(?:e|en|em|es|er)?|von ihnen (?:erhobene|eingelegte|eingereichte)[nr]?)\s+(?:\p{L}+\s+)?(?:widerspr[uü]ch|einspr[uü]ch|klage|beschwerde|berufung|einsprache)"#
+        let opens = #"(?<!\p{L})(?:kann|können|könnte\p{L}*|möglich|zulässig|statthaft|gegeben|einlegen|einzulegen|einreichen|einzureichen|erheben|binnen|innerhalb|innert)(?!\p{L})"#
+        return has(own, clause) && !has(opens, clause)
+    }
+
     static func find(in quote: String) -> Remedy? {
+        // Was schon erhoben ist, ist kein Weg, der jetzt offensteht.
+        let parts = clauses(quote), open = parts.filter { !isDone($0) }
+        let quote = open.count == parts.count ? quote : open.joined(separator: ". ")
         var words = words(in: quote)
         var source = quote
         // Bescheide erwähnen oft nebenbei die Klage. Es zählt der Weg, den der Brief eröffnet („ist der Einspruch gegeben“).
@@ -61,15 +86,14 @@ struct Remedy: Equatable {
         }
         // „Klage oder Berufung“ bleibt beim Gericht; gemischt entscheidet der Leser am Brief, nicht die App.
         let isCourt = words.allSatisfy(courtWords.contains)
-        return Remedy(word: words.joined(separator: " / "), way: isCourt ? .court : .other, place: place)
+        return Remedy(word: words.joined(separator: " / "), way: isCourt ? .court : .other, place: place, choices: isCourt ? [] : words)
     }
 
     /// Der eine Weg, den der Text ausdrücklich eröffnet. Eröffnet er zwei verschiedene oder keinen, bleibt es offen.
     private static func opened(in quote: String) -> (word: String, source: String)? {
-        let opens = #"(?<!\p{L})(?:gegeben|zulässig|statthaft|eingelegt|einlegen|einzulegen|erhoben|erheben|zu erheben)(?!\p{L})"#
+        let opens = #"(?<!\p{L})(?:gegeben|zulässig|statthaft|eingelegt|einlegen|einzulegen|eingereicht|einreichen|einzureichen|erhoben|erheben|zu erheben)(?!\p{L})"#
         let closes = #"(?<!\p{L})(?:nicht|kein|keine|keinen|ausgeschlossen|unzulässig|zurückgewiesen|abgewiesen|erfolglos\p{L}*)(?!\p{L})"#
-        let parts = plain(quote).replacingOccurrences(of: #"(?<=\p{Ll}{2})[.;,] "#, with: "\n", options: .regularExpression).components(separatedBy: "\n")
-        let open = parts.filter { part in
+        let open = clauses(quote).filter { part in
             !words(in: part).isEmpty && part.range(of: opens, options: [.regularExpression, .caseInsensitive]) != nil
                 && part.range(of: closes, options: [.regularExpression, .caseInsensitive]) == nil
         }
@@ -99,9 +123,24 @@ struct Remedy: Equatable {
     /// Rechtsmittel zu einer Frist. Steht keines im zitierten Satz, zählt die kurze Handlung nur, wenn sie zum Gericht führt:
     /// So wird aus „Klage erheben“ nie eine Vorlage ans Amt.
     static func find(for deadline: LetterAnalysis.Deadline) -> Remedy? {
+        guard let chosen = deadline.chosenRemedy else { return printed(for: deadline) }
+        let place = place(in: deadline.quote), isCourt = courtWords.contains(chosen)
+        return Remedy(word: chosen, way: isCourt ? .court : otherWords.contains(chosen) ? .other : .letter,
+                      place: place.localizedCaseInsensitiveContains("gericht") == isCourt ? place : "")
+    }
+
+    /// Wie `find(for:)`, aber ohne die Antwort des Nutzers.
+    static func printed(for deadline: LetterAnalysis.Deadline) -> Remedy? {
         if let printed = find(in: deadline.quote) { return printed }
         if let told = find(in: deadline.action + ". " + deadline.description), !told.hasTemplate { return told }
-        return deadline.kind == "objection" ? atCourt(deadline.quote) : nil
+        guard deadline.kind == "objection" else { return nil }
+        if let court = atCourt(deadline.quote) { return court }
+        // Der Satz nennt nur, was schon erhoben ist: nicht raten, welcher Weg jetzt gilt, sondern fragen.
+        var found = words(in: deadline.quote)
+        guard !found.isEmpty else { return nil }
+        if !found.contains(where: letterWords.contains) { found.insert("Widerspruch", at: 0) }
+        if !found.contains(where: courtWords.contains) { found.append("Klage") }
+        return Remedy(word: T("remedy.which"), way: .other, place: "", choices: found)
     }
 
     /// Das Rechtsmittel des Briefs: aus der Einspruchsfrist, sonst aus irgendeinem Fristsatz.
@@ -118,6 +157,7 @@ struct Remedy: Equatable {
 
     /// Wohin damit.
     var whereText: String {
+        if !choices.isEmpty { return T("remedy.ask") }
         switch way {
         case .court: return place.isEmpty ? T("remedy.court.where") : T("remedy.court.named", place)
         case .other: return place.isEmpty ? T("remedy.other.where", word) : T("remedy.other.named", word, place)
@@ -134,69 +174,6 @@ struct Remedy: Equatable {
         case "AT": return T("remedy.help.AT")
         case "CH": return T("remedy.help.CH")
         default: return T("remedy.help.DE")
-        }
-    }
-}
-
-/// Kündigung durch Arbeitgeber oder Vermieter: Die Frist dafür steht oft nicht im Brief, sondern im Gesetz.
-/// Arbeit. DE: 3 Wochen ab Zugang (§ 4 KSchG). AT: Anfechtung meist in ein bis zwei Wochen (§ 105 ArbVG).
-/// CH: Einsprache bis zum Ende der Kündigungsfrist, Klage in 180 Tagen danach (Art. 336b OR).
-/// Wohnung. DE: Widerspruch meist bis zwei Monate vor dem Ende (§ 574b BGB). AT: Einwendungen in vier Wochen gegen die
-/// gerichtliche Aufkündigung (§ 33 MRG). CH: Anfechtung in 30 Tagen (Art. 273 OR).
-/// Bewusst kein gerechnetes Datum: Ob und ab wann die Frist läuft, hängt vom Einzelfall ab.
-enum Termination {
-    enum Kind: Equatable { case job, home }
-
-    /// Wörter für „kündigen“ in acht Sprachen.
-    private static let words = ["kündig", "kuendig", "entlass", "terminat", "dismiss", "licenci", "despid", "despedi", "licenzia",
-                                "ontslag", "ontslaan", "wypowiedz", "wypowiada", "zwolnie", "disdett", "résili", "opzeg", "évict", "evict"]
-    /// „endet“, „aufgelöst“ und dergleichen; zählt nur zusammen mit dem Vertrag.
-    private static let ends = #"beend|endet|enden|zu ende|auflös|aufgelöst|gelöst|\bends?\b|\bending\b|\bended\b|terminat|rupture|rompre|rompu|résili|met(?:tre|tons|tent)? fin|prend(?:ra)? fin|\bcess|risol|disdett|recess|\bfinisce|rescind|rescis|extin|\btermina|finaliz|\bcesa|denúncia|denunci|beëindig|beeindig|eindig|ontbind|ontbond|opzeg|opgezegd|rozwiąz|wypowi|zakończ|ustaj|ustan|wygaś"#
-    private static let jobs = #"arbeitsverhältnis|arbeitsvertrag|dienstverhältnis|dienstvertrag|anstellung|beschäftigungsverhältnis|employment|\bjob\b|contrat de travail|rapports? de travail|\bemploi\b|rapporto di lavoro|contratto di lavoro|\bimpiego|contrato laboral|contrato de trabajo|relación laboral|\bempleo|contrato de trabalho|relação de trabalho|\bemprego|arbeidsovereenkomst|arbeidscontract|dienstverband|umow\p{L}+ o pracę|stosunek pracy|stosunku pracy|zatrudnieni"#
-    private static let leases = #"mietverhältnis|mietvertrag|tenancy|\blease\b|rental (?:contract|agreement)|\bbail\b|contrat de location|contratto d(?:i |')affitto|locazione|contrato de alquiler|arrendamiento|arrendamento|huurovereenkomst|huurcontract|umow\p{L}+ najmu|\bnajem|\bnajmu"#
-    private static let homes = #"wohnung|\bflat\b|apartment|\bhome\b|logement|appartement|appartamento|alloggio|vivienda|\bpiso\b|habitação|\bcasa\b|apartamento|woning|mieszkani|\blokal"#
-    private static let leaves = #"\bräum(?:en|ung|e|t)?\b|geräumt|ausziehen|auszuziehen|verlassen|herausgeben|herauszugeben|move out|vacate|\bleave\b|quitter|libérer|expuls|lasciare|liberare|sfratt|rilasci|desaloj|abandonar|\bdejar|desahuci|desocup|\bsair\b|deixar|despej|verlaten|ontruim|opuści|opuszcz|opróżni|eksmis|wyprowadz"#
-    /// Nur angedroht, möglich oder die eigene Kündigung des Mieters: keine Kündigung vom Vermieter.
-    private static let onlyMentioned = #"droh|andernfalls|\bsonst\b|könn|\bkann\b|würd|vorbehalt|behalten uns|\bfalls\b|\bwenn\b|bestätig|kündigungsfrist|(?:ihre|deine|eure)r? kündigung (?:erhalten|bekommen)|threat|otherwise|\bmay\b|\bcould\b|\bif\b|confirm|menac|sinon|pourr|\bpeut|\bsi\b|minacc|altrimenti|\bpuò|potrebb|\bse\b|conferm|amenaz|podr|\bpuede|de lo contrario|ameaç|caso contrário|\bpode|dreig|anders|\bkan\b|\bkunnen|\bals\b|bevestig|groz|groź|\bmoże|\bjeśli|\bjeżeli|potwierdz|inaczej"#
-
-    private static func has(_ pattern: String, _ text: String) -> Bool {
-        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
-    }
-
-    /// Beide Wörter im selben Satz, nicht weiter als eine Zeile auseinander.
-    private static func pair(_ a: String, _ b: String, _ text: String) -> Bool {
-        has("(?:\(a)).{0,70}(?:\(b))|(?:\(b)).{0,70}(?:\(a))", text)
-    }
-
-    static func kind(of analysis: LetterAnalysis) -> Kind? {
-        let sender = analysis.sender.kind, topic = analysis.help.topic
-        let parts = [analysis.subject, analysis.inOneSentence, analysis.summary, analysis.deadline.quote] + analysis.keyPoints
-        // Satz für Satz; „31. Januar“ und „z. B.“ trennen nicht.
-        let sentences = parts.flatMap {
-            $0.lowercased().replacingOccurrences(of: #"(?<=\p{L}{3})[.!?;]\s+|\n"#, with: "\u{1}", options: .regularExpression).components(separatedBy: "\u{1}")
-        }
-        func names(_ text: String) -> Bool { words.contains { text.contains($0) } }
-        if sender == "employer" || (topic == "labour" && ["other", "court"].contains(sender)) {
-            return sentences.contains { names($0) || (pair(ends, jobs, $0) && !has(onlyMentioned, $0)) } ? .job : nil
-        }
-        if sender == "landlord" || (topic == "tenancy" && ["other", "court"].contains(sender)) {
-            return sentences.contains { !has(onlyMentioned, $0) && (names($0) || pair(ends, leases, $0) || pair(leaves, homes, $0)) } ? .home : nil
-        }
-        return nil
-    }
-
-    static func applies(to analysis: LetterAnalysis) -> Bool { kind(of: analysis) != nil }
-
-    static func title(_ kind: Kind = .job) -> String { kind == .job ? T("termination.title") : T("termination.home.title") }
-
-    static func text(country: String, kind: Kind = .job) -> String {
-        switch (kind, country) {
-        case (.job, "AT"): return T("termination.AT")
-        case (.job, "CH"): return T("termination.CH")
-        case (.job, _): return T("termination.DE")
-        case (.home, "AT"): return T("termination.home.AT")
-        case (.home, "CH"): return T("termination.home.CH")
-        case (.home, _): return T("termination.home.DE")
         }
     }
 }

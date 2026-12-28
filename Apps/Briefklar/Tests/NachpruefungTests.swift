@@ -281,9 +281,9 @@ final class NachpruefungTests: XCTestCase {
         for offset in ReminderPlan.offsets {
             let fire = ReminderFire(id: "x", date: .now, daysBefore: offset, isOpen: false)
             let plain = ReminderPlan.text(fire, title: item.reminderTitle)
-            let text = ReminderPlan.text(fire, title: item.reminderTitle, isDoubtful: true)
-            XCTAssertTrue(text.hasPrefix(plain))
-            XCTAssertTrue(text.hasSuffix(T("notify.check")))
+            let text = ReminderPlan.text(fire, title: item.reminderTitle, hasWarning: true)
+            XCTAssertTrue(text.hasSuffix(plain))
+            XCTAssertTrue(text.hasPrefix(T("notify.check")))
         }
         // Der Entwurf bleibt, mit Warnung.
         var withReply = analysis

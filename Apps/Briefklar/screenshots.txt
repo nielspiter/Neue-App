@@ -48,6 +48,14 @@ light
 24-ohne-briefdatum-frist -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -shotPart deadline
 26-post-frage -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt
 26-post-ja -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes
+22-betrug-frist -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -shotPart deadline
+26-post-gelb -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt -shotLater 6
+26-post-gelb-ja -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt -shotLater 6 -shotDeposit yes
+27-qr-code -shotStage 2 -seedDemo YES -shotSample qrcode -shotOpen YES
+27-qr-code-start -shotStage 2 -seedDemo YES -shotSample qrcode
+27-qr-code-bestaetigt -shotStage 2 -seedDemo YES -shotSample qrcode -shotCleared YES -shotOpen YES
+28-weg-unklar -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES
+28-weg-unklar-antwort -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES -shotPart reply
 25-dienst-fehlt -shotStage 2 -shotUnavailable YES
 30-start-kleine-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 30-brief-kleine-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
@@ -63,6 +71,7 @@ light
 31-betrug-gross -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-kuendigung-gross -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-post-ja-gross -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-weg-unklar-gross -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-ohne-briefdatum-gross -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
@@ -79,6 +88,7 @@ dark
 18-betrug-dunkel -shotStage 2 -seedDemo YES -shotSample scam -shotOpen YES
 18-kuendigung-dunkel -shotStage 2 -seedDemo YES -shotSample termination -shotOpen YES
 18-post-ja-dunkel -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes
+18-weg-unklar-dunkel -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES
 18-ohne-briefdatum-dunkel -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES
 18-schreiben-dunkel -shotStage 2 -seedDemo YES -shotOpen YES -shotPart reply -shotWriter YES
 18-dienst-fehlt-dunkel -shotStage 2 -shotUnavailable YES

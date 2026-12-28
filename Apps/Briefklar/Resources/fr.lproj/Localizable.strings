@@ -354,7 +354,7 @@
 "list.by" = "%@";
 "list.on" = "%@";
 "list.estimated" = "estimé";
-"action.check" = "vérifier d’abord";
+"action.check" = "signes suspects : vérifiez d’abord";
 "move.remind.pay" = "Me rappeler le paiement";
 "move.remind.appear" = "Me rappeler le rendez-vous";
 "move.payment" = "Voir les données de paiement";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Faites vérifier la résiliation tout de suite. Si elle respecte un préavis, vous pouvez vous y opposer pour situation particulièrement difficile, en général jusqu’à deux mois avant la fin du bail (§ 574b BGB). Si elle est immédiate, chaque jour compte. Adressez-vous à une association de locataires ou à un avocat.";
 "termination.home.AT" = "En Autriche, le bailleur doit en général passer par le tribunal (§ 33 Mietrechtsgesetz). Si une résiliation du tribunal arrive, vous n’avez que quatre semaines après la remise pour vous y opposer. Allez tout de suite à la Mietervereinigung ou chez un avocat.";
 "termination.home.CH" = "En Suisse, vous ne pouvez contester le congé que dans les 30 jours après réception, auprès de l’autorité de conciliation en matière de bail (art. 273 CO). Demandez conseil tout de suite à l’association des locataires ou à cette autorité.";
+"scam.ibanAbroad" = "Le compte est à l’étranger (%@). Cela peut être normal. Comparez-le avec le courrier et votre contrat avant de payer.";
+"scam.cleared" = "Vous avez confirmé que le courrier est authentique. L’avertissement est masqué.";
+"scam.undo" = "Annuler : réafficher l’avertissement";
+"deposit.DE.yellow" = "Si l’enveloppe était jaune, c’est en général le jour où l’avis de la poste est arrivé qui compte. Il figure souvent aussi sur l’enveloppe. Pour un recommandé, c’est en général le jour du retrait. Touchez le bon jour ; en cas de doute, le plus tôt.";
+"remedy.which" = "Quelle voie s’applique ?";
+"remedy.ask" = "La phrase ne dit pas clairement ce que vous pouvez faire maintenant et ce qui a déjà été déposé. Lisez la fin du courrier et choisissez. D’ici là, il n’y a pas de modèle.";

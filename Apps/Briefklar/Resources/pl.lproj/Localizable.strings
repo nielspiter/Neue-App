@@ -354,7 +354,7 @@
 "list.by" = "do %@";
 "list.on" = "%@";
 "list.estimated" = "szacowany";
-"action.check" = "najpierw sprawdzić";
+"action.check" = "znaki ostrzegawcze: najpierw sprawdź";
 "move.remind.pay" = "Przypomnij o płatności";
 "move.remind.appear" = "Przypomnij o wizycie";
 "move.payment" = "Zobacz dane do płatności";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Od razu daj sprawdzić wypowiedzenie. Jeśli podano okres wypowiedzenia, możesz się sprzeciwić z powodu szczególnie trudnej sytuacji, zwykle tylko do dwóch miesięcy przed końcem najmu (§ 574b BGB). Jeśli jest natychmiastowe, liczy się każdy dzień. Idź do stowarzyszenia lokatorów lub prawnika.";
 "termination.home.AT" = "W Austrii wynajmujący musi zwykle wypowiedzieć najem przez sąd (§ 33 Mietrechtsgesetz). Jeśli przyjdzie wypowiedzenie z sądu, masz tylko cztery tygodnie od doręczenia na sprzeciw. Od razu idź do Mietervereinigung lub prawnika.";
 "termination.home.CH" = "W Szwajcarii możesz zaskarżyć wypowiedzenie tylko w ciągu 30 dni od otrzymania, w urzędzie rozjemczym do spraw najmu (art. 273 OR). Od razu poradź się stowarzyszenia lokatorów lub tego urzędu.";
+"scam.ibanAbroad" = "Konto jest za granicą (%@). To może się zgadzać. Porównaj je z pismem i umową, zanim zapłacisz.";
+"scam.cleared" = "Potwierdzono, że pismo jest prawdziwe. Ostrzeżenie jest ukryte.";
+"scam.undo" = "Cofnij: pokaż ostrzeżenie ponownie";
+"deposit.DE.yellow" = "Jeśli koperta była żółta, liczy się zwykle dzień, w którym przyszło awizo. Często jest też na kopercie. Przy liście poleconym liczy się zwykle dzień odbioru. Dotknij właściwego dnia, a w razie wątpliwości wcześniejszego.";
+"remedy.which" = "Która droga obowiązuje?";
+"remedy.ask" = "Ze zdania nie wynika jasno, co możesz teraz zrobić, a co już złożono. Sprawdź na końcu pisma i wybierz. Do tego czasu nie ma wzoru.";

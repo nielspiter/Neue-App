@@ -354,7 +354,7 @@
 "list.by" = "até %@";
 "list.on" = "%@";
 "list.estimated" = "estimado";
-"action.check" = "verificar primeiro";
+"action.check" = "sinais de alerta: verifique primeiro";
 "move.remind.pay" = "Lembrar-me do pagamento";
 "move.remind.appear" = "Lembrar-me da marcação";
 "move.payment" = "Ver os dados de pagamento";
@@ -456,3 +456,9 @@
 "termination.home.DE" = "Mande verificar a rescisão já. Se houver aviso prévio, pode opor-se por dificuldade especial, normalmente só até dois meses antes do fim do arrendamento (§ 574b BGB). Se for imediata, cada dia conta. Vá a uma associação de inquilinos ou a um advogado.";
 "termination.home.AT" = "Na Áustria, o senhorio tem normalmente de rescindir através do tribunal (§ 33 Mietrechtsgesetz). Se chegar uma rescisão do tribunal, tem só quatro semanas após a entrega para se opor. Vá já à Mietervereinigung ou a um advogado.";
 "termination.home.CH" = "Na Suíça só pode contestar a rescisão nos 30 dias após a receber, junto da autoridade de conciliação em matéria de arrendamento (art. 273 OR). Peça já conselho à associação de inquilinos ou a essa autoridade.";
+"scam.ibanAbroad" = "A conta é no estrangeiro (%@). Pode estar certo. Compare-a com a carta e o seu contrato antes de pagar.";
+"scam.cleared" = "Confirmou que a carta é verdadeira. O aviso está oculto.";
+"scam.undo" = "Anular: mostrar de novo o aviso";
+"deposit.DE.yellow" = "Se o envelope era amarelo, conta normalmente o dia em que chegou o aviso dos correios. Muitas vezes está também no envelope. Numa carta registada conta normalmente o dia em que a levantou. Toque no dia certo; em caso de dúvida, no mais cedo.";
+"remedy.which" = "Que via se aplica?";
+"remedy.ask" = "A frase não diz claramente o que pode fazer agora e o que já foi apresentado. Leia o fim da carta e escolha. Até lá não há modelo.";

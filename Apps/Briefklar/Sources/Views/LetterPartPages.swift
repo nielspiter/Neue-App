@@ -92,6 +92,7 @@ struct LetterPartView: View {
                 .padding(.top, 10)
             }
             if deadline.kind == "objection" {
+                RemedyChoice(item: item, deadline: deadline).padding(.top, 20)
                 let plan = item.rule(for: deadline, in: analysis)
                 RemedyBlock(deadline: deadline, until: plan.date, isEstimated: plan.isEstimated, country: item.rulesCountry).padding(.vertical, 20)
                 if Remedy.find(for: deadline)?.hasTemplate ?? true {
@@ -120,6 +121,11 @@ struct WordsPage: View {
 
     private var isDoubtful: Bool { item.isDoubtful }
     private var isAppointment: Bool { analysis.deadline.kind == "appear" }
+    /// „Bis 15. Januar Warnzeichen: erst prüfen.“ Damit fehlt die Frist auch beim Vorlesen nicht.
+    private var due: String {
+        let headline = Headline(item, now: .now)
+        return headline.when.map { "\($0): \(headline.what)" } ?? ""
+    }
 
     var body: some View {
         SubPage(title: T("result.plain"), accessory: AnyView(readButton), onBack: onBack) {
@@ -167,7 +173,7 @@ struct WordsPage: View {
 
     private var readButton: some View {
         RoundButton(symbol: reader.isSpeaking ? "stop.fill" : "speaker.wave.2", label: reader.isSpeaking ? T("read.stop") : T("read.start")) {
-            reader.toggle(Spoken.text(analysis, detailed: detailed, country: item.rulesCountry, checked: item.checkedValues, isDoubtful: isDoubtful))
+            reader.toggle(Spoken.text(analysis, detailed: detailed, country: item.rulesCountry, checked: item.checkedValues, isDoubtful: isDoubtful, due: due))
         }
     }
 
@@ -221,16 +227,18 @@ struct WordsPage: View {
 
 /// Was „Vorlesen“ spricht. Bei Warnzeichen zuerst Warnung und Rat, und was der Brief verlangt, nur als seine Behauptung.
 enum Spoken {
-    static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String, checked: Set<String> = [], isDoubtful: Bool) -> String {
+    static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String, checked: Set<String> = [], isDoubtful: Bool, due: String = "") -> String {
         let signs = ScamCheck.warnings(for: analysis, country: country, checked: checked)
         let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
         let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" } ?? ""
         let points = detailed ? analysis.keyPoints : []
         let parts: [String]
+        // Schon ein einziges Zeichen steht vor allem anderen.
+        let warning = signs.isEmpty ? [] : [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice")]
         if isDoubtful {
-            parts = [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice"), notice, T("scam.claim") + ":", analysis.summary, ignored] + points
+            parts = warning + [due, notice, T("scam.claim") + ":", analysis.summary, ignored] + points
         } else {
-            parts = [analysis.inOneSentence, notice, analysis.summary, ignored] + points
+            parts = warning + [analysis.inOneSentence, notice, analysis.summary, ignored] + points
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
     }

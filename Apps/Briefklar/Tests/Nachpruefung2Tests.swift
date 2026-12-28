@@ -47,7 +47,7 @@ final class Nachpruefung2Tests: XCTestCase {
     private let brokenIBAN = "DE89 3704 0044 0532 0130 01"
 
     private enum Case: String, CaseIterable { case court, objection, pay, appear, documents, dismissal, landlord, nothing, undated }
-    private enum Doubt: String, CaseIterable { case none, misread, misreadAndSameSign, one, two, cleared }
+    private enum Doubt: String, CaseIterable { case none, misread, misreadAndSameSign, weak, voucher, link, two, cleared }
 
     private func build(_ what: Case, _ doubt: Doubt) throws -> LetterAnalysis {
         var analysis: LetterAnalysis
@@ -78,8 +78,11 @@ final class Nachpruefung2Tests: XCTestCase {
         case .misreadAndSameSign:
             analysis.references = [.init(label: "IBAN", value: brokenIBAN)]
             analysis.scamSignsRaw = ["Die IBAN sieht ungewöhnlich aus."]
-        case .one: analysis.scamSignsRaw = ["Der Brief verlangt Gutscheinkarten."]
-        case .two, .cleared: analysis.scamSignsRaw = ["Der Brief verlangt Gutscheinkarten.", "Es fehlt ein Aktenzeichen."]
+        case .weak: analysis.scamSignsRaw = ["Es fehlt ein Aktenzeichen."]
+        case .voucher: analysis.scamSignsRaw = ["Der Brief verlangt Gutscheinkarten."]
+        case .link: analysis.scamSignsRaw = ["Kontodaten sollen über einen QR-Code bestätigt werden."]
+        case .two: analysis.scamSignsRaw = ["Es fehlt ein Aktenzeichen.", "Der Briefkopf hat Schreibfehler."]
+        case .cleared: analysis.scamSignsRaw = ["Der Brief verlangt Gutscheinkarten.", "Es fehlt ein Aktenzeichen."]
         }
         return analysis
     }
@@ -93,7 +96,10 @@ final class Nachpruefung2Tests: XCTestCase {
                 let analysis = try build(what, doubt)
                 let item = LetterCase(analysis: analysis, pages: [], country: "DE")
                 if doubt == .cleared { item.clearSuspicion() }
-                XCTAssertEqual(item.isSuspicious, doubt == .two, name)
+                // Gutschein, Krypto, Link und QR-Code genügen allein, ein schwaches Zeichen nicht.
+                let isAlarm = [.voucher, .link, .two].contains(doubt)
+                XCTAssertEqual(item.isSuspicious, isAlarm, name)
+                XCTAssertEqual(item.hasWarning, isAlarm || doubt == .weak || doubt == .misreadAndSameSign, name)
 
                 // Frist, Tag und Erinnerungen sind in jedem Fall dieselben.
                 XCTAssertEqual(item.mainDeadline, calm.mainDeadline, name)
@@ -111,7 +117,8 @@ final class Nachpruefung2Tests: XCTestCase {
                 XCTAssertFalse(ReplyTemplates.kinds(for: analysis, country: "DE", checked: item.checkedValues).isEmpty, name)
 
                 // „Erst prüfen“ verdrängt nur, was der Brief verlangt, nie ein Rechtsmittel.
-                let hides = doubt == .two && ![.court, .objection, .undated].contains(what) || doubt == .one && what == .pay
+                let demands = ![.court, .objection, .undated].contains(what)
+                let hides = demands && (doubt == .two || [.voucher, .link].contains(doubt) && what != .appear) || doubt == .weak && what == .pay
                 XCTAssertEqual(item.hidesDemand(analysis.deadline.kind), hides, name)
                 if headline.when != nil { XCTAssertEqual(headline.what == Headline.sentence(T("action.check")), hides, name) }
                 let move = NextMove.pick(for: item, analysis, asksReminder: true)
@@ -126,16 +133,22 @@ final class Nachpruefung2Tests: XCTestCase {
                 // Die Mitteilung nennt immer die Frist.
                 for offset in ReminderPlan.offsets {
                     let fire = ReminderFire(id: "x", date: .now, daysBefore: offset, isOpen: false)
-                    let text = ReminderPlan.text(fire, title: item.reminderTitle, isDoubtful: item.isDoubtful)
-                    XCTAssertTrue(text.hasPrefix(ReminderPlan.text(fire, title: item.reminderTitle)), name)
-                    XCTAssertEqual(text.contains(T("notify.check")), item.isDoubtful, name)
+                    let text = ReminderPlan.text(fire, title: item.reminderTitle, hasWarning: item.hasWarning)
+                    XCTAssertTrue(text.hasSuffix(ReminderPlan.text(fire, title: item.reminderTitle)), name)
+                    XCTAssertEqual(text.hasPrefix(T("notify.check")), item.hasWarning, name)
                     XCTAssertFalse(ReminderPlan.heading(fire) == T("title.check"), name)
                 }
 
                 // Vorlesen: Der Kündigungshinweis fehlt nie, bei Zweifel steht er vor der Behauptung.
-                let spoken = Spoken.text(analysis, detailed: false, country: "DE", checked: item.checkedValues, isDoubtful: item.isDoubtful)
+                let spoken = Spoken.text(analysis, detailed: false, country: "DE", checked: item.checkedValues, isDoubtful: item.isDoubtful, due: "Bis 15. Januar: X.")
                 if let kind = Termination.kind(of: analysis) { XCTAssertTrue(spoken.contains(Termination.text(country: "DE", kind: kind)), name) }
-                XCTAssertEqual(spoken.hasPrefix(T("scam.title")), item.isDoubtful, name)
+                XCTAssertEqual(spoken.hasPrefix(T("scam.title")), item.hasWarning, name)
+                if item.isDoubtful {
+                    XCTAssertTrue(spoken.contains("Bis 15. Januar"), name)
+                    // Die Aufforderung steht nirgends vor „Das behauptet der Brief“.
+                    let claim = try XCTUnwrap(spoken.range(of: T("scam.claim")))
+                    XCTAssertFalse(spoken[..<claim.lowerBound].contains(analysis.inOneSentence), name)
+                }
             }
         }
     }

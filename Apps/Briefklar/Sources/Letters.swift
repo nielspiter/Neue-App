@@ -100,7 +100,7 @@ enum Letters {
         // Beim Rechtsmittel zählt das Wort aus dem Brief: „Klage“ heißt nie „Einspruch einlegen“.
         if deadline.kind == "objection", let remedy = Remedy.find(for: deadline),
            !remedy.hasTemplate || Remedy.words(in: action).contains(where: { $0 != remedy.word }) || action.isEmpty {
-            return T("action.remedy", remedy.word)
+            return remedy.choices.isEmpty ? T("action.remedy", remedy.word) : T("remedy.which")
         }
         if !action.isEmpty, action.count <= 48, numbers(in: action).allSatisfy({ number in
             numbers(in: deadline.quote).contains(number) || analysis.amounts.contains { !$0.isUncertain && abs($0.value - number) < 0.005 }
