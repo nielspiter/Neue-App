@@ -120,18 +120,18 @@ struct HistoryView: View {
     /// Die eine graue Zeile. Welches Foto nicht zählt, steht in seiner Reihe.
     private var subtitle: String {
         if checks.isEmpty { return T("history.empty.body") }
-        return comparable.isEmpty ? T("history.counts.many", 0, checks.count) : scale
+        return comparable.isEmpty ? T("history.counts.many", 0, checks.count) : scale ?? T("history.scale")
     }
 
-    /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt.
-    private var scale: String {
+    /// Bei einer echten Veränderung stehen die beiden Stufen da, aus denen sich der Titel ergibt; ist es zu früh, wie viele Fotos fehlen.
+    private var scale: String? {
         let readings = Array(comparable.reversed().map(\.reading))
-        guard let first = readings.first, let last = readings.last, let trend = ShadeTrend.overall(readings) else { return T("history.scale") }
+        guard let trend = ShadeTrend.overall(readings) else { return nil }
         switch trend {
         case .brighter, .darker:
-            guard let means = ShadeTrend.means(readings) else { return T("history.fromTo", first.stage, last.stage) }
-            return T("history.fromTo.mean", ShadeTrend.step(means.first), ShadeTrend.step(means.last))
-        case .withinNoise, .notComparable: return T("history.scale")
+            return ShadeTrend.means(readings).map { T("history.fromTo.mean", ShadeTrend.step($0.first), ShadeTrend.step($0.last)) }
+        case .tooEarly: return SmileStory.overall(comparable)?.detail
+        case .withinNoise, .notComparable: return nil
         }
     }
 

@@ -15,7 +15,7 @@ Stand 28.12.2026. **Entwurf, nicht eingereicht.** Vor dem Einreichen von Mutters
 | Werbetext | 170 | Heller geworden oder nur anderes Licht? Fotografiere dein Lächeln mit einem weißen Blatt und sieh, welche Fotos sich wirklich vergleichen lassen. | 145 |
 | Stichwörter | 100 | zähne,zahnfarbe,bleaching,aufhellen,lächeln,vorher nachher,verfärbung,kaffee,zahnarzt,putzen | 92 |
 
-### Beschreibung (1622 Zeichen, Grenze 4000)
+### Beschreibung (1713 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck schätzt deine Zahnfarbe aus einem Foto, auf einer Leiste von Stufe 1 (hell) bis 16 (dunkel), immer mit Spanne. Ein weißes Blatt neben der Wange zeigt, ob das Licht täuscht.
@@ -26,6 +26,7 @@ SO GEHT ES
 - Fotos bei Lampenlicht, Blitz oder mit überbelichtetem Blatt zählen nicht mit. Der Grund steht dabei.
 
 EHRLICH VERGLEICHEN
+- Vergleich erst ab dem vierten Foto, das zählt, also nach den drei Gratis-Einschätzungen.
 - „Heller“ oder „dunkler“ steht nur da, wenn der Unterschied größer ist als die Unsicherheit, die wir annehmen.
 - Sonst heißt es „Kein sicherer Unterschied“. Kleine Veränderungen erkennt ein Handyfoto oft nicht.
 - Fotos untereinander oder mit Schieberegler, dazu der Verlauf als Kurve.
@@ -53,7 +54,7 @@ Kein Konto, keine Werbung, kein Tracking. Zur Auswertung geht das Foto nach dein
 | Werbetext | 170 | Lighter teeth or just different light? Photograph your smile with a sheet of white paper and see which photos can really be compared. | 133 |
 | Stichwörter | 100 | teeth,tooth colour,whitening,smile,before after,stains,coffee,dentist,brushing,shade,tracker | 92 |
 
-### Beschreibung (1547 Zeichen, Grenze 4000)
+### Beschreibung (1635 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck estimates your tooth colour from a photo, on a scale from level 1 (light) to 16 (dark), always with a range. A sheet of white paper next to your cheek shows whether the light is misleading.
@@ -64,6 +65,7 @@ HOW IT WORKS
 - Photos in lamp light, with flash or with overexposed paper do not count. The reason is shown.
 
 HONEST COMPARISON
+- Comparison only from the fourth photo that counts, so after the three free estimates.
 - “Lighter” or “darker” only appears if the difference is bigger than the uncertainty we assume.
 - Otherwise it says “No certain difference”. A phone photo often misses small changes.
 - Photos stacked or with a slider, plus your history as a curve.
@@ -91,7 +93,7 @@ No account, no ads, no tracking. For the estimate, and only with your consent, t
 | Werbetext | 170 | Des dents plus claires ou juste une autre lumière ? Photographie ton sourire avec une feuille blanche et vois quelles photos sont vraiment comparables. | 151 |
 | Stichwörter | 100 | dents,couleur,blanchiment,sourire,avant après,taches,café,dentiste,brossage,teinte,suivi | 88 |
 
-### Beschreibung (1741 Zeichen, Grenze 4000)
+### Beschreibung (1834 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck estime la couleur de tes dents à partir d’une photo, sur une échelle du niveau 1 (clair) au niveau 16 (foncé), toujours avec une fourchette. Une feuille blanche contre la joue montre si la lumière trompe.
@@ -102,6 +104,7 @@ COMMENT ÇA MARCHE
 - Les photos à la lampe, au flash ou avec une feuille surexposée ne comptent pas. La raison est indiquée.
 
 COMPARER HONNÊTEMENT
+- Comparaison dès la quatrième photo qui compte, donc après les trois estimations gratuites.
 - « Plus clair » ou « plus foncé » n’apparaît que si l’écart dépasse l’incertitude que nous supposons.
 - Sinon : « Pas de différence sûre ». Une photo de téléphone ne voit souvent pas les petits changements.
 - Photos l’une sous l’autre ou avec un curseur, et l’historique en courbe.
@@ -129,7 +132,7 @@ Pas de compte, pas de publicité, pas de suivi. Pour l’analyse, et avec ton ac
 | Werbetext | 170 | ¿Dientes más claros o solo otra luz? Fotografía tu sonrisa con una hoja blanca y descubre qué fotos se pueden comparar de verdad. | 129 |
 | Stichwörter | 100 | dientes,color,blanqueamiento,sonrisa,antes después,manchas,café,dentista,cepillado,tono | 87 |
 
-### Beschreibung (1590 Zeichen, Grenze 4000)
+### Beschreibung (1687 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck estima el color de tus dientes a partir de una foto, en una escala del nivel 1 (claro) al 16 (oscuro), siempre con un rango. Una hoja blanca junto a la mejilla muestra si la luz engaña.
@@ -140,6 +143,7 @@ ASÍ FUNCIONA
 - Las fotos con lámpara, flash u hoja sobreexpuesta no cuentan. Se indica el motivo.
 
 COMPARAR CON HONESTIDAD
+- Comparación solo desde la cuarta foto que cuenta, es decir, tras las tres estimaciones gratis.
 - «Más claro» o «más oscuro» solo aparece si la diferencia supera la incertidumbre que suponemos.
 - Si no, dice «Sin diferencia segura». Una foto de móvil a menudo no detecta cambios pequeños.
 - Fotos una bajo otra o con deslizador, y el historial como curva.
@@ -167,7 +171,7 @@ Sin cuenta, sin publicidad, sin seguimiento. Para el análisis, y con tu consent
 | Werbetext | 170 | Denti più chiari o solo un’altra luce? Fotografa il sorriso con un foglio bianco e scopri quali foto si possono davvero confrontare. | 132 |
 | Stichwörter | 100 | denti,colore,sbiancamento,sorriso,prima dopo,macchie,caffè,dentista,spazzolino,tonalità | 87 |
 
-### Beschreibung (1581 Zeichen, Grenze 4000)
+### Beschreibung (1660 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck stima il colore dei tuoi denti da una foto, su una scala dal livello 1 (chiaro) al 16 (scuro), sempre con un intervallo. Un foglio bianco vicino alla guancia mostra se la luce inganna.
@@ -178,6 +182,7 @@ COME FUNZIONA
 - Le foto con lampada, flash o foglio sovraesposto non contano. Il motivo è indicato.
 
 CONFRONTO ONESTO
+- Confronto solo dalla quarta foto che conta, quindi dopo le tre stime gratis.
 - «Più chiaro» o «più scuro» appare solo se la differenza supera l’incertezza che supponiamo.
 - Altrimenti c’è scritto «Nessuna differenza sicura». Una foto del telefono spesso non vede piccoli cambiamenti.
 - Foto una sotto l’altra o con cursore, e la cronologia come curva.
@@ -205,7 +210,7 @@ Nessun account, nessuna pubblicità, nessun tracciamento. Per l’analisi, e con
 | Werbetext | 170 | Dentes mais claros ou só outra luz? Fotografa o teu sorriso com uma folha branca e vê que fotos se podem mesmo comparar. | 120 |
 | Stichwörter | 100 | dentes,cor,branqueamento,sorriso,antes depois,manchas,café,dentista,escovagem,tom | 81 |
 
-### Beschreibung (1593 Zeichen, Grenze 4000)
+### Beschreibung (1689 Zeichen, Grenze 4000)
 
 ```text
 A Lächelcheck estima a cor dos teus dentes a partir de uma foto, numa escala do nível 1 (claro) ao 16 (escuro), sempre com um intervalo. Uma folha branca junto à bochecha mostra se a luz engana.
@@ -216,6 +221,7 @@ COMO FUNCIONA
 - Fotos com candeeiro, flash ou folha sobre-exposta não contam. O motivo é indicado.
 
 COMPARAR COM HONESTIDADE
+- Comparação só a partir da quarta foto que conta, ou seja, depois das três estimativas grátis.
 - «Mais claro» ou «mais escuro» só aparece se a diferença é maior do que a incerteza que supomos.
 - Caso contrário, diz «Sem diferença segura». Uma foto de telemóvel muitas vezes não vê pequenas mudanças.
 - Fotos uma sob a outra ou com deslizador, e o histórico em curva.
@@ -243,7 +249,7 @@ Sem conta, sem publicidade, sem rastreio. Para a análise, e com o teu consentim
 | Werbetext | 170 | Lichtere tanden of alleen ander licht? Fotografeer je lach met een wit vel papier en zie welke foto’s echt te vergelijken zijn. | 127 |
 | Stichwörter | 100 | tanden,tandkleur,bleken,glimlach,voor na,verkleuring,koffie,tandarts,poetsen,wit | 80 |
 
-### Beschreibung (1548 Zeichen, Grenze 4000)
+### Beschreibung (1636 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck schat je tandkleur uit een foto, op een schaal van stap 1 (licht) tot 16 (donker), altijd met een marge. Een wit vel papier naast je wang laat zien of het licht misleidt.
@@ -254,6 +260,7 @@ ZO WERKT HET
 - Foto’s bij lamplicht, met flits of met overbelicht papier tellen niet mee. De reden staat erbij.
 
 EERLIJK VERGELIJKEN
+- Vergelijking pas vanaf de vierde foto die meetelt, dus na de drie gratis schattingen.
 - ‘Lichter’ of ‘donkerder’ staat er alleen als het verschil groter is dan de onzekerheid die we aannemen.
 - Anders staat er ‘Geen zeker verschil’. Kleine veranderingen ziet een telefoonfoto vaak niet.
 - Foto’s onder elkaar of met schuifregelaar, en het verloop als curve.
@@ -281,7 +288,7 @@ Geen account, geen reclame, geen tracking. Voor de schatting gaat de foto, met j
 | Werbetext | 170 | Jaśniejsze zęby czy tylko inne światło? Sfotografuj uśmiech z białą kartką i zobacz, które zdjęcia naprawdę da się porównać. | 124 |
 | Stichwörter | 100 | zęby,kolor zębów,wybielanie,uśmiech,przed po,przebarwienia,kawa,dentysta,mycie zębów | 84 |
 
-### Beschreibung (1500 Zeichen, Grenze 4000)
+### Beschreibung (1595 Zeichen, Grenze 4000)
 
 ```text
 Lächelcheck szacuje kolor zębów ze zdjęcia, na skali od stopnia 1 (jasny) do 16 (ciemny), zawsze z zakresem. Biała kartka przy policzku pokazuje, czy światło myli.
@@ -292,6 +299,7 @@ JAK TO DZIAŁA
 - Zdjęcia przy lampie, z błyskiem lub z prześwietloną kartką się nie liczą. Powód jest podany.
 
 UCZCIWE PORÓWNANIE
+- Porównanie dopiero od czwartego zdjęcia, które się liczy, czyli po trzech darmowych ocenach.
 - „Jaśniej” lub „ciemniej” pojawia się tylko wtedy, gdy różnica jest większa niż niepewność, którą zakładamy.
 - W innym razie widać „Brak pewnej różnicy”. Zdjęcie z telefonu często nie pokaże małych zmian.
 - Zdjęcia jedno pod drugim lub z suwakiem, a historia jako wykres.

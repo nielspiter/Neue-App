@@ -44,32 +44,17 @@ struct ShadeResultView: View {
         CareTips.merged(diary: StainLoad.topKinds(diary), habits: AppRecipe.habits, ai: analysis.careTips)
     }
 
-    private func trend(against check: SmileCheck) -> ShadeTrend {
-        ShadeTrend.between(check.reading, ShadeReading(stage: analysis.stage, range: range, quality: comparability))
-    }
-
     /// Über alle zählenden Fotos und dieses, wie später im Verlauf.
     private var overall: ShadeTrend? {
-        ShadeTrend.overall(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, range: range, quality: comparability)])
+        ShadeTrend.overall(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, quality: comparability)])
     }
 
     private var story: SmileStory {
         if isMisleading { return SmileStory.misleading(conditions, light: light) }
-        if let first, let overall {
-            return SmileStory.against(overall, date: first.date, isMean: earlier.count + 1 >= ShadeTrend.photosForMeans)
-        }
+        // Bis zum vierten Foto steht oben die aktuelle Stufe, der Fortschritt darunter.
+        if let first, let overall, !overall.isTooEarly { return SmileStory.against(overall, date: first.date) }
         return SmileStory(title: T("group.\(ShadeScale.group(of: analysis.stage))"),
                           detail: T("result.range", range.lowerBound, range.upperBound))
-    }
-
-    /// Zweiter Satz: gegen das letzte Foto. Bei nur einem früheren Foto steht das Wesentliche schon im Titel.
-    private var sinceLast: SmileStory? {
-        guard !isMisleading, let last, let first else { return nil }
-        let change = trend(against: last)
-        if last.id == first.id {
-            guard case .withinNoise = change else { return nil }
-        }
-        return SmileStory.sinceLast(change, date: last.date)
     }
 
     var body: some View {
@@ -195,16 +180,33 @@ struct ShadeResultView: View {
             // Mit früherem Foto zeigen die schmalen Leisten den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.
             if first == nil { ladder }
             Text(verdict).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+            // Noch kein Vergleich: Dafür stehen Fotoqualität und Tipp offen da.
+            if isEarly {
+                quality
+                photoTip
+            }
         }
+    }
+
+    private var isEarly: Bool { !isMisleading && overall?.isTooEarly == true }
+
+    private var quality: some View {
+        Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
+    }
+
+    @ViewBuilder
+    private var photoTip: some View {
+        if !analysis.photo.tip.isEmpty { paragraph(analysis.photo.tip) }
     }
 
     private var ladder: some View {
         ShadeLadder(range: range, label: T("ladder.today"), earlier: first?.shadeRange, earlierLabel: first.map { Day.short($0.date) })
     }
 
-    /// Der eine Satz unter den Leisten. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
+    /// Der eine Satz unter den Leisten. Alles Weitere (Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
     private var verdict: String {
-        overall?.verdict ?? SmileStory.conditions(conditions, light: light)
+        guard let overall else { return SmileStory.conditions(conditions, light: light) }
+        return overall.isTooEarly ? [overall.title, overall.verdict].joined(separator: ". ") : overall.verdict
     }
 
     // MARK: Mehr
@@ -252,18 +254,17 @@ struct ShadeResultView: View {
         }
     }
 
-    /// Einen Tipp tiefer: Vergleich mit dem letzten Foto, Vergleichbarkeit, Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
+    /// Einen Tipp tiefer: Vergleichbarkeit, Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
     private var details: some View {
         VStack(alignment: .leading, spacing: 12) {
             if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) } else {
                 if first != nil { ladder }
-                if let sinceLast { Fact(title: sinceLast.title, detail: sinceLast.detail) }
-                Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
+                if !isEarly { quality }
             }
             if conditions.paper, let light {
                 Fact(title: T("cond.cast.\(light.cast.rawValue)"), detail: T("cond.cast.d"))
             }
-            if !analysis.photo.tip.isEmpty { paragraph(analysis.photo.tip) }
+            if !isEarly { photoTip }
             if WhiteningPlan.method != .none {
                 Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
                 small(T("whitening.restorations"))

@@ -106,7 +106,7 @@
 "diary.whitening.start" = "Sinds";
 "diary.recent" = "Laatst ingevuld";
 "diary.remove" = "Notitie wissen";
-"history.empty.title" = "Twee foto’s maken de vergelijking";
+"history.empty.title" = "Vier foto’s maken de vergelijking";
 "history.empty.body" = "Hier staan ze dan onder elkaar.";
 "history.chart" = "Kleurstap in de tijd";
 "history.chart.a11y" = "Verloop van %d foto’s";
@@ -128,7 +128,7 @@
 "result.whitening" = "Jouw bleken";
 "result.correct" = "Aanvullen en opnieuw schatten";
 "result.disclaimer" = "Lächelcheck schat alleen de kleur uit een telefoonfoto en vervangt geen tandarts. Ga bij pijn, zwelling, bloeding of een afgebroken tand naar de tandarts.";
-"source.trend" = "We spreken alleen van verandering als beide foto’s meetellen, hun marges elkaar niet overlappen en er minstens %d stappen tussen zitten, oplopend tot %d als de foto’s maar redelijk vergelijkbaar zijn. We nemen aan dat een schatting er ruim 1 tot 2 stappen naast kan zitten. Gemeten is dat nog niet.";
+"source.trend" = "We spreken pas van verandering vanaf vier foto’s die meetellen: dan vergelijken we het gemiddelde van de eerste twee met dat van de laatste twee. Daar moeten minstens %@ stappen tussen zitten, of %@ als foto’s maar redelijk vergelijkbaar zijn. We nemen aan dat een schatting er ruim 1 tot 2 stappen naast kan zitten. Gemeten is dat nog niet.";
 "source.load" = "Ruwe weging per drankje, geen meting";
 "cond.light.no" = "Licht niet ideaal";
 "cond.lighting.daylight" = "Zacht licht van voren maakt foto’s vergelijkbaar.";
@@ -149,7 +149,6 @@
 "trend.brighter" = "%d stappen lichter";
 "trend.darker" = "%d stappen donkerder";
 "trend.notComparable" = "Niet vergelijkbaar";
-"trend.real.detail" = "Groter dan de onzekerheid die we voor beide foto’s aannemen, en de marges overlappen elkaar niet.";
 "trend.noise.detail" = "%d stappen verschil bewijst nog niets: zoveel kan de schatting alleen al schommelen.";
 "trend.notComparable.detail" = "Een van de foto’s telt niet mee, meestal door het licht. Maak de volgende bij het raam met wit papier.";
 "ladder.light" = "licht";
@@ -222,7 +221,7 @@
 "group.2" = "Licht";
 "group.3" = "Gemiddeld";
 "group.4" = "Donkerder";
-"paywall.b.trend" = "Vergelijking met de vorige foto na elke opname";
+"paywall.b.trend" = "Vergelijking van je foto’s, vanaf de vierde die meetelt";
 "history.view.side" = "Onder elkaar";
 "history.view.slider" = "Schuifregelaar";
 "history.share" = "Voor/na delen";
@@ -256,18 +255,14 @@
 "first.2.detail" = "Gewoon printerpapier, links in beeld";
 "first.3.title" = "Breed lachen";
 "first.3.detail" = "Tot je bovenste voortanden vrij zijn";
-"today.one.title" = "Je begin is gemaakt";
 "today.nonePoor.title" = "Er telt nog geen foto mee";
 "today.nonePoor.body" = "Naar het raam, lampen uit, papier tegen je wang.";
-"story.than" = "dan op %@, geschat";
 "story.with" = "met de foto van %@";
 "story.since" = "sinds %@";
 "story.shade" = "%@, stap %d tot %d";
 "trend.unclear" = "Geen zeker verschil";
 "trend.noise.detail.one" = "1 stap verschil bewijst nog niets: zoveel kan de schatting alleen al schommelen.";
 "since.same.detail" = "De schatting geeft dezelfde stap. Kleine veranderingen ziet een telefoonfoto niet.";
-"since.brighter" = "Sinds %1$@ %2$d stappen lichter";
-"since.darker" = "Sinds %1$@ %2$d stappen donkerder";
 "reason.too_warm" = "Lamplicht";
 "reason.too_cool" = "Blauwachtig licht";
 "reason.flash" = "Flits";
@@ -335,7 +330,7 @@
 "kt.paywall.cta.trial" = "%d dagen gratis proberen";
 "kt.paywall.restore" = "Herstellen";
 "kt.paywall.terms" = "Voorwaarden";
-"paywall.sample" = "Nagemaakt voorbeeld";
+"paywall.sample" = "Nagemaakt voorbeeld, vier foto’s";
 "paywall.sample.first" = "Eerste foto";
 "paywall.sample.last" = "Latere foto";
 "paywall.claim" = "Lichter geworden of alleen het licht?";
@@ -355,7 +350,7 @@
 "paywall.reminder.ask" = "Herinnering op dag %d als je meldingen toestaat.";
 
 /* Leere Streifen und gekürzte Seiten */
-"plan.compare.title" = "Je eerste vergelijking: %@";
+"plan.compare.title" = "Eerste vergelijking vanaf %@";
 "plan.until" = "Tot dan";
 "sheet.first.title" = "Eerste foto";
 "sheet.first.detail" = "Je begin, bij het raam met wit papier";
@@ -367,7 +362,6 @@
 /* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
 "capture.light" = "Gezicht naar het raam, lampen uit";
 "history.step" = "Stap %d";
-"history.fromTo" = "Van %d naar %d. Stap 1 is het lichtst.";
 "diary.since" = "sinds de foto van %@";
 "diary.photo" = "Foto";
 "diary.photo.a11y" = "Foto: %@";
@@ -394,7 +388,6 @@
 "shade.estimated" = "geschat %d tot %d";
 
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
-"since.unclear" = "Sinds %@ geen zeker verschil";
 "reason.paper.warm" = "Papier gelig";
 "reason.paper.cool" = "Papier blauwachtig";
 "reason.paper.clipped" = "Papier overbelicht";
@@ -419,8 +412,14 @@
 "goal.minor" = "Tandkleur in de gaten houden";
 "story.mean" = "sinds %@, geschat uit het gemiddelde van telkens twee foto’s";
 "history.fromTo.mean" = "Gemiddeld van %@ naar %@. Stap 1 is het lichtst.";
-"source.trend.mean" = "Vanaf vier foto’s die meetellen vergelijken we preciezer: het gemiddelde van de eerste twee met dat van de laatste twee. Dan zijn %@ stappen genoeg, of %@ als foto’s maar redelijk vergelijkbaar zijn.";
-"paywall.limits" = "Kleine veranderingen blijven vaak onopgemerkt.";
+"paywall.limits" = "Een betrouwbare vergelijking kan pas vanaf de vierde foto die meetelt. Kleine veranderingen blijven vaak onopgemerkt.";
 "whitening.switch.title" = "Wanneer begon ‘%@’?";
 "whitening.switch.today" = "Vandaag";
 "whitening.switch.keep" = "Begin blijft: %@";
+"early.title" = "Nog te vroeg om te vergelijken";
+"early.left.one" = "Nog 1 foto die meetelt (%d van %d).";
+"early.left.many" = "Nog %d foto’s die meetellen (%d van %d).";
+"early.latest" = "Laatst: %@.";
+"early.why" = "Met minder dan vier foto’s kan alleen al de schatting het verschil maken.";
+"compare.pair.title" = "Alleen om te bekijken";
+"compare.pair.why" = "Twee losse foto’s zijn niet genoeg voor een uitspraak.";
