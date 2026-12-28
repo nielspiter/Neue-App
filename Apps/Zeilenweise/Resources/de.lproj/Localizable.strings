@@ -87,7 +87,7 @@
 "folder.everyone" = "Alle Personen";
 "folder.facts" = "Namen und Daten";
 "folder.facts.none" = "Hier stehen noch keine Namen oder Daten.";
-"folder.facts.unsure" = "? = Datum nur erschlossen, bitte im Original prüfen";
+"folder.facts.unsure" = "? = unsicher, bitte im Original prüfen";
 "folder.noPerson" = "Ohne Person";
 "folder.pages" = "%d Seiten";
 "folder.pages.one" = "1 Seite";
@@ -113,7 +113,7 @@
 "limit.title" = "%d Seiten in diesem Monat gelesen";
 "line.edit" = "Zeile ändern";
 "line.edited" = "von Hand geändert";
-"line.hint" = "Tippen Sie eine Zeile an, um sie hervorzuheben. Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern.";
+"line.hint" = "Tippen Sie eine Zeile an, um sie hervorzuheben. Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern. In einer Übersetzung stehen sie unter dem Satz.";
 "line.move.below" = "Auch die Zeilen darunter verschieben";
 "line.move.down" = "Ausschnitt nach unten";
 "line.adjust" = "Ausschnitt anpassen";
@@ -242,7 +242,7 @@
 "word.confidence.low" = "kaum";
 "word.confidence.medium" = "möglich";
 "word.confidence.own" = "selbst eingetragen";
-"word.illegible" = "unlesbar";
+"word.illegible" = "unleserlich";
 "word.onlyModern" = "Geändert wird nur die heutige Schreibweise. In der Abschrift ist die Stelle nicht eindeutig.";
 "word.onlyOriginal" = "Geändert wird nur die Abschrift. In der heutigen Schreibweise ist die Stelle nicht eindeutig.";
 "word.own" = "Anderes Wort eintippen";
@@ -251,3 +251,20 @@
 "word.take" = "Übernehmen";
 "word.term" = "Begriff erklärt";
 "word.undo" = "Wahl zurücknehmen";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = unsicher gelesen, %@ = nicht lesbar";
+"text.unsure" = "unsicher: %@";
+"line.unsure" = "Zeile unsicher gelesen";
+"line.illegible" = "Zeile kaum lesbar";
+"reading.doubtful" = "%d Zeilen prüfen";
+"reading.doubtful.one" = "1 Zeile prüfen";
+"result.unreadable.title" = "Seite nicht lesbar";
+"result.unreadable.tip" = "Die Schrift ist zu blass oder zu unscharf. Fotografieren Sie die Seite näher und bei Tageslicht. Diese Seite zählt nicht.";
+"translation.fits" = "Übersetzung passt";
+"save.failed.title" = "Nicht gesichert";
+"save.failed.text" = "Das iPhone konnte die Seite nicht ablegen. Vielleicht ist der Speicher voll. Schaffen Sie Platz und tippen Sie noch einmal auf „In die Mappe“.";
+"draft.title" = "Seite noch nicht gesichert";
+"draft.text" = "Diese Seite liegt noch nicht in der Mappe. Lesung und Änderungen sind noch da.";
+"draft.open" = "Weiterlesen";
+"core.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";

@@ -87,7 +87,7 @@
 "folder.everyone" = "Todas las personas";
 "folder.facts" = "Nombres y fechas";
 "folder.facts.none" = "Aquí aún no hay nombres ni fechas.";
-"folder.facts.unsure" = "? = fecha solo deducida, compruébela en el original";
+"folder.facts.unsure" = "? = dudoso, compruébelo en el original";
 "folder.noPerson" = "Sin persona";
 "folder.pages" = "%d páginas";
 "folder.pages.one" = "1 página";
@@ -113,7 +113,7 @@
 "limit.title" = "%d páginas leídas este mes";
 "line.edit" = "Cambiar línea";
 "line.edited" = "cambiado a mano";
-"line.hint" = "Toque una línea para resaltarla. Las palabras dudosas llevan un subrayado de puntos; tóquelas para ver las lecturas posibles. Mantenga pulsada una línea para cambiarla.";
+"line.hint" = "Toque una línea para resaltarla. Las palabras dudosas llevan un subrayado de puntos; tóquelas para ver las lecturas posibles. Mantenga pulsada una línea para cambiarla. En una traducción aparecen debajo de la frase.";
 "line.move.below" = "Mover también las líneas de abajo";
 "line.move.down" = "Bajar el recorte";
 "line.adjust" = "Ajustar el recorte";
@@ -251,3 +251,20 @@
 "word.take" = "Usar";
 "word.term" = "Término explicado";
 "word.undo" = "Deshacer la elección";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = lectura dudosa, %@ = no se puede leer";
+"text.unsure" = "dudoso: %@";
+"line.unsure" = "Línea dudosa";
+"line.illegible" = "Línea casi ilegible";
+"reading.doubtful" = "Revisar %d líneas";
+"reading.doubtful.one" = "Revisar 1 línea";
+"result.unreadable.title" = "Página ilegible";
+"result.unreadable.tip" = "La escritura es demasiado tenue o borrosa. Fotografíe la página más de cerca y con luz natural. Esta página no cuenta.";
+"translation.fits" = "La traducción es correcta";
+"save.failed.title" = "No se ha guardado";
+"save.failed.text" = "El iPhone no ha podido guardar la página. Puede que no quede espacio. Libere espacio y toque de nuevo «A la carpeta».";
+"draft.title" = "Página aún sin guardar";
+"draft.text" = "Esta página aún no está en la carpeta. La lectura y sus cambios siguen aquí.";
+"draft.open" = "Seguir leyendo";
+"core.error.notConfigured" = "No es posible en este momento. No se ha enviado nada.";

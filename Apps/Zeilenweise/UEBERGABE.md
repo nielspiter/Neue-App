@@ -1,5 +1,15 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
+## Stand 28.12.2026, Runde nach der Prüfung (Q1–Q9, K1–K7) – gilt vor allem Älteren unten
+- **Unsicherheit in Textform steht an einer Stelle** (`Sources/Doubt.swift`): „[?]“ hinter jedem offenen Wort, „[unleserlich]“ für Lücken, dazu eine
+  Zeile Erklärung. Kopie, Teilen, PDF und „Liste kopieren“ nutzen sie; unter einer Übersetzung stehen die unsicheren Wörter ebenso.
+  Der Wächter-Test (`Tests/DoubtTests.swift`) prüft das mit Zufallstexten. Neue Ausfuhren immer über `written` und `writtenTranslation`.
+- **Spalten:** Jede Zeile hat `left` und `right` (Rezept Fassung 3). Ohne Lage werden Wörter nur markiert, wenn sie sicher passen (`WordLayout.find`).
+- **Entwurf:** Eine frische Lesung liegt sofort in `DraftStore` und wird nach einem Neustart angeboten (`Sources/Draft.swift`).
+- Ohne KI-Adresse zeigt die App eine ehrliche Meldung; das Beispiel als Ergebnis gibt es nur noch in Fotoläufen.
+- **Vor dem Hochladen:** Rezept `zeilenweise` (Fassung 3) auf den Sammelzweig bringen und veröffentlichen. `zeilenweise_uebersetzen` nicht.
+- Kern: eigener kleiner Commit, der die Drehung beim Auslösen auch auf dem iPhone übernimmt. Am Gerät prüfen.
+
 
 ## Stand Meisterentwurf (25.12.2026) – gilt vor allem Älteren unten
 Oberfläche nach dem Meisterentwurf neu gebaut (Einzelheiten `APP.md`, „Bau“). Leselineal und erfundene Beispielseite „Feldpost 1916“ sind entfernt.

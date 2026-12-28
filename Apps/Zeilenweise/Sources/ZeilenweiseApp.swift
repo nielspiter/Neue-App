@@ -17,8 +17,14 @@ struct ZeilenweiseApp: App {
         // Paket-Seiten, die im Abo gelesen wurden, abziehen, bevor der Kern seinen Vorrat liest.
         PackPages.own.settle()
         CoreWording.apply()
-        let demo = Bundle.main.url(forResource: "DemoReading", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demoResult(isShot: ScreenshotSupport.isShot))
+    }
+
+    /// Das Beispiel steht nur in automatischen Bildschirmfotos für ein Ergebnis. Fehlt der App die Adresse der Auswertung, sagt sie das;
+    /// nie zeigt sie ein Beispiel als Ergebnis des eigenen Fotos.
+    static func demoResult(isShot: Bool) -> Data? {
+        guard isShot else { return nil }
+        return Bundle.main.url(forResource: "DemoReading", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
     }
 
     var body: some Scene {

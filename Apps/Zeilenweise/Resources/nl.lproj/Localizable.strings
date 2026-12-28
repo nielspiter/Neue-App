@@ -87,7 +87,7 @@
 "folder.everyone" = "Alle personen";
 "folder.facts" = "Namen en data";
 "folder.facts.none" = "Hier staan nog geen namen of data.";
-"folder.facts.unsure" = "? = datum alleen afgeleid, controleer het origineel";
+"folder.facts.unsure" = "? = onzeker, controleer het origineel";
 "folder.noPerson" = "Zonder persoon";
 "folder.pages" = "%d pagina's";
 "folder.pages.one" = "1 pagina";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pagina's gelezen deze maand";
 "line.edit" = "Regel wijzigen";
 "line.edited" = "met de hand gewijzigd";
-"line.hint" = "Tik op een regel om die te markeren. Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen.";
+"line.hint" = "Tik op een regel om die te markeren. Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen. In een vertaling staan ze onder de zin.";
 "line.move.below" = "Ook de regels eronder verplaatsen";
 "line.move.down" = "Uitsnede omlaag";
 "line.adjust" = "Uitsnede aanpassen";
@@ -251,3 +251,20 @@
 "word.take" = "Gebruiken";
 "word.term" = "Begrip uitgelegd";
 "word.undo" = "Keuze ongedaan maken";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = onzeker gelezen, %@ = niet leesbaar";
+"text.unsure" = "onzeker: %@";
+"line.unsure" = "Regel onzeker gelezen";
+"line.illegible" = "Regel nauwelijks leesbaar";
+"reading.doubtful" = "%d regels controleren";
+"reading.doubtful.one" = "1 regel controleren";
+"result.unreadable.title" = "Pagina niet leesbaar";
+"result.unreadable.tip" = "Het schrift is te vaag of te onscherp. Fotografeer de pagina van dichterbij en bij daglicht. Deze pagina telt niet mee.";
+"translation.fits" = "Vertaling klopt";
+"save.failed.title" = "Niet bewaard";
+"save.failed.text" = "De iPhone kon de pagina niet bewaren. Misschien is de opslag vol. Maak ruimte vrij en tik nogmaals op ‘In de map’.";
+"draft.title" = "Pagina nog niet bewaard";
+"draft.text" = "Deze pagina ligt nog niet in de map. De lezing en uw wijzigingen zijn er nog.";
+"draft.open" = "Verder lezen";
+"core.error.notConfigured" = "Op dit moment niet mogelijk. Er is niets verstuurd.";

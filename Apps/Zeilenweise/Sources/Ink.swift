@@ -31,13 +31,15 @@ enum InkMask {
     /// Mehr als dieser Anteil dunkler Fläche ist keine Schrift auf Papier (sehr dunkles Foto, Umschlag …).
     static let maxCoverage = 0.4
 
-    static func make(from strip: UIImage, text: String) -> InkLine? {
+    /// `span`: Nur in diesem Teil der Breite steht die Zeile (Spalten); `nil`, wenn das nicht bekannt ist.
+    static func make(from strip: UIImage, text: String, span: ClosedRange<Double>? = nil) -> InkLine? {
         guard let cg = strip.cgImage, cg.width >= 8, cg.height >= 8 else { return nil }
         let scale = min(1, Double(maxWidth) / Double(cg.width))
         let w = max(8, Int(Double(cg.width) * scale)), h = max(8, Int(Double(cg.height) * scale))
-        guard var gray = grayscale(cg, width: w, height: h), let mask = alpha(&gray, width: w, height: h),
-              let image = template(mask, width: w, height: h) else { return nil }
-        var found = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text))
+        guard var gray = grayscale(cg, width: w, height: h), var mask = alpha(&gray, width: w, height: h) else { return nil }
+        if let span { WordLayout.clear(&mask, width: w, outside: span) }
+        guard let image = template(mask, width: w, height: h) else { return nil }
+        var found = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text), isPlaced: span != nil)
         // Unlesbares am Zeilenende („[...]“) ist oft nur ein blasser Rest: bis zur letzten Spur von Tinte mitnehmen.
         if let end = Words.tokens(text).last, end.contains("["), !found.isEmpty {
             found[found.count - 1].end = max(found[found.count - 1].end, lastTrace(in: mask, width: w, height: h))
@@ -345,23 +347,44 @@ enum InkWordCut {
 /// Findet die Wörter einer handgeschriebenen Zeile. Die Zahl der Wörter ist aus der Lesung bekannt; gesucht werden die
 /// Lücken, die am besten zu den Wortlängen passen, bei schräger Schrift entlang der Neigung.
 enum WordLayout {
-    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String]) -> [InkWord] {
+    /// Alles außerhalb des eigenen Teils der Breite wegnehmen: Die Nachbarspalte gehört nicht zur Zeile.
+    static func clear(_ alpha: inout [UInt8], width: Int, outside span: ClosedRange<Double>) {
+        guard width > 0 else { return }
+        let from = Int(span.lowerBound * Double(width)), to = Int((span.upperBound * Double(width)).rounded(.up))
+        for i in alpha.indices where i % width < from || i % width >= to { alpha[i] = 0 }
+    }
+
+    /// Leer, wenn die Wörter nicht sicher zur Schrift passen: Dann wird nichts markiert statt das falsche Wort. `isPlaced`: Der Teil der
+    /// Breite, in dem die Zeile steht, ist bekannt.
+    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String], isPlaced: Bool = false) -> [InkWord] {
         guard !words.isEmpty else { return [] }
         let weights = words.map(weight)
         var best: (cost: Double, words: [InkWord])?
-        var extent: (Int, Int)?
         for step in 0..<9 {
             let slant = Double(step) * 0.12
             let sums = columns(alpha, width: width, height: height, slant: slant)
             guard let span = inkSpan(sums, height: height) else { continue }
-            if extent == nil { extent = span }
             guard let found = fit(sums, span: span, weights: weights, height: height) else { continue }
             if best == nil || found.cost < best!.cost { best = found }
         }
-        if let best { return best.words }
-        // Keine passenden Lücken (verbundene Schrift): Wörter nach ihrer Länge verteilen.
-        let span = extent ?? (0, width)
-        return spread(weights, from: CGFloat(span.0), to: CGFloat(span.1))
+        guard let best, isPlausible(best.words, cost: best.cost, weights: weights, height: height, isPlaced: isPlaced) else { return [] }
+        return best.words
+    }
+
+    /// Passt die gefundene Aufteilung zum Text? Stehen zwei Spalten nebeneinander und der Text nennt nur eine, sind die „Wörter“ viel zu
+    /// breit, ungleich breit oder voller Lücken. Gemessen an den 32 Zeilen der Beispiele, einzeln und paarweise nebeneinander: Von 310
+    /// Paaren kommt eines durch, von den einzelnen Zeilen 25.
+    private static func isPlausible(_ words: [InkWord], cost: Double, weights: [Double], height: Int, isPlaced: Bool) -> Bool {
+        let widths = words.map { Double($0.end - $0.start) }
+        let total = weights.reduce(0, +)
+        guard total > 0, height > 0, widths.allSatisfy({ $0 > 0 }) else { return false }
+        let unit = widths.reduce(0, +) / total
+        // So breit schreibt niemand: Hier fehlen Wörter im Text.
+        guard unit <= 0.6 * Double(height) else { return false }
+        if isPlaced { return true }
+        let count = Double(words.count)
+        guard cost <= (words.count == 1 ? 0.5 : -0.7 * (count - 1)) else { return false }
+        return zip(widths, weights).reduce(0) { $0 + abs(log($1.0 / ($1.1 * unit))) } / count <= 0.35
     }
 
     /// Geschätzte Breite eines Worts in Buchstabenbreiten.
@@ -375,17 +398,6 @@ enum WordLayout {
             return total + (c.isUppercase ? 1.25 : 1)
         }
         return max(0.7, sum)
-    }
-
-    static func spread(_ weights: [Double], from left: CGFloat, to right: CGFloat) -> [InkWord] {
-        let gap = 1.0
-        let unit = Double(right - left) / (weights.reduce(0, +) + gap * Double(max(0, weights.count - 1)))
-        var x = Double(left)
-        return weights.map { weight in
-            let word = InkWord(start: CGFloat(x), end: CGFloat(x + weight * unit))
-            x += (weight + gap) * unit
-            return word
-        }
     }
 
     /// Tinte je Spalte im mittleren Band der Zeile, entlang der Neigung aufsummiert.

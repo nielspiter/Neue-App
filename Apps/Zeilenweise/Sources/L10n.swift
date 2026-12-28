@@ -85,6 +85,11 @@ extension Date {
     var longDay: String {
         formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).day().month(.wide).year())
     }
+
+    /// Nur Monat und Jahr, z. B. „März 1864“.
+    var longMonth: String {
+        formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).month(.wide).year())
+    }
 }
 
 /// Text des Kerns in der Sprache und im Wortlaut der App.
@@ -106,7 +111,8 @@ enum CoreWording {
     static func texts(for language: String) -> [String: String] {
         var out = language == "de" ? formal : [:]
         for key in ["settings.delete.message", "settings.privacy.body", "settings.freeLeft", "settings.freeLeft.card", "settings.getPremium.card",
-                    "capture.freeLeft", "plan.pack", "paywall.restore", "paywall.terms", "paywall.calm.free"] {
+                    "capture.freeLeft", "plan.pack", "paywall.restore", "paywall.terms", "paywall.calm.free",
+                    "error.notConfigured"] {
             out[key] = T("core.\(key)")
         }
         return out

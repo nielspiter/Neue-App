@@ -12,6 +12,10 @@ struct RootView: View {
     @State private var visited: Set<RootTab> = []
     @State private var showScan = false
     @State private var showLimit = false
+    /// Gelesene Seite, die beim letzten Mal nicht mehr in die Mappe kam.
+    @State private var draft: PageDraft?
+    @State private var offersDraft = false
+    @State private var openedDraft: PageDraft?
     let onLanguageChange: () -> Void
 
     private var selected: RootTab { RootTab(rawValue: tab) ?? .home }
@@ -39,20 +43,32 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             // Reste eines abgebrochenen Teilens vom letzten Mal.
             ExportFolder.clear()
+            offerDraft()
         }
         .limitAlert($showLimit)
+        .background {
+            Color.clear.alert(T("draft.title"), isPresented: $offersDraft, presenting: draft) { found in
+                Button(T("draft.open")) { openedDraft = found }
+                Button(T("result.close.discard"), role: .destructive) { DraftStore.clear() }
+            } message: { found in
+                Text(found.reading.title.isEmpty ? T("draft.text") : "\(found.reading.title)\n\(T("draft.text"))")
+            }
+        }
+        .fullScreenCover(item: $openedDraft) { found in
+            DraftScreen(draft: found, onSaved: { tab = RootTab.home.rawValue }, onClose: { openedDraft = nil })
+        }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HandwritingReading, AnyView>(
                 config: AppRecipe.scanConfig(),
                 countsAsScan: { output in
                     // Probe-Auswertungen zeigen das Beispiel und kosten nichts.
-                    guard output.isUsable, !core.analysis.isDemo else { return false }
+                    guard AppRecipe.counts(output, isDemo: core.analysis.isDemo) else { return false }
                     // Im Abo zählt die App selbst (der Kern zählt nur Gratis- und Paket-Seiten).
                     if core.purchases.hasAccess { PageAllowance.record(output.fingerprint, month: .own, pack: .own) }
                     return true
                 },
                 rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.tip") : output.note)
+                    AppRecipe.rejection(of: output)
                 },
                 onClose: { showScan = false }
             ) { scan in
@@ -65,6 +81,13 @@ struct RootView: View {
             core.wantsImmediateScan = false
             scan()
         }
+    }
+
+    /// Nach einem Neustart: die Lesung anbieten, die noch nicht in der Mappe liegt.
+    private func offerDraft() {
+        guard !ScreenshotSupport.isShot, !showScan, openedDraft == nil, let found = DraftStore.load() else { return }
+        draft = found
+        offersDraft = true
     }
 
     @ViewBuilder private func content(_ item: RootTab) -> some View {
@@ -203,13 +226,21 @@ struct ResultScreen: View {
     @State private var asksToClose = false
     @State private var asksToRetake = false
     @State private var showsLimit = false
+    @State private var isDrafted = false
 
     var body: some View {
         ReadingView(reading: shown.reading, images: images, sampleID: sampleID, target: shown.language,
                     onClose: { if isSaved { scan.close() } else { asksToClose = true } },
-                    onSave: save, onRetake: retake, onSavedChange: { isSaved = $0 })
+                    onSave: save, onRetake: retake, onSavedChange: { isSaved = $0 },
+                    onEdits: { DraftStore.update($0) })
+            // Sofort sichern: Beendet iOS die App im Hintergrund, bleibt die gelesene Seite erhalten.
+            .task {
+                guard !scan.isDemo, !ScreenshotSupport.isShot, !isDrafted, !isSaved else { return }
+                isDrafted = true
+                await DraftStore.begin(reading: shown.reading, language: shown.language, images: images)
+            }
             .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
-                Button(T("result.close.discard"), role: .destructive) { scan.close() }
+                Button(T("result.close.discard"), role: .destructive) { DraftStore.clear(); scan.close() }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("result.close.text"))
@@ -218,7 +249,7 @@ struct ResultScreen: View {
             .background {
                 Color.clear.confirmationDialog(T("result.close.title"), isPresented: $asksToRetake, titleVisibility: .visible) {
                     // Ohne freie Seite führt der Weg über die Angebote.
-                    Button(T("result.close.retake"), role: .destructive) { if core.gate.canScan { scan.retake() } else { onOffers() } }
+                    Button(T("result.close.retake"), role: .destructive) { DraftStore.clear(); if core.gate.canScan { scan.retake() } else { onOffers() } }
                     Button(T("common.cancel"), role: .cancel) {}
                 } message: {
                     Text(T("result.close.text"))
@@ -246,14 +277,10 @@ struct ResultScreen: View {
     }
 
     private func save(_ edits: PageEdits) -> SavedDocument? {
-        let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048), fine: true) }
-        let document = SavedDocument(reading: shown.reading, pages: pages, targetLanguage: shown.language, edits: edits)
+        let document = SavedDocument(reading: shown.reading, pages: images.compactMap(DraftStore.jpeg), targetLanguage: shown.language, edits: edits)
         document.sampleID = sampleID
-        context.insert(document)
-        guard (try? context.save()) != nil else { return nil }
-        let all = (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? []
-        Achievements.evaluate(documents: all, decidedWord: !edits.chosen.isEmpty, badges: badges)
-        core.notePositiveMoment()
+        guard document.file(in: context) else { return nil }
+        document.celebrate(edits, context: context, badges: badges, core: core)
         onSaved()
         return document
     }

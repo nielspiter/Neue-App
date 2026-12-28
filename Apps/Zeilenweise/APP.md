@@ -15,7 +15,7 @@ Großeltern lesen möchten.
 |---|---|
 | Ordner / Anzeigename | `Apps/Zeilenweise` / „Zeilenweise“ |
 | Bundle-ID (Vorschlag) | `com.nielspiter.zeilenweise` |
-| Proxy-Rezepte | `proxy/src/recipes/zeilenweise.ts` (Fassung 2: genaue Wortstellen, Zeile je Ereignis) und `zeilenweise_uebersetzen.ts` (nur Text, kein Foto; abgeschaltet, **nicht veröffentlichen** ohne Ja des Inhabers) |
+| Proxy-Rezepte | `proxy/src/recipes/zeilenweise.ts` (Fassung 3 vom 28.12.2026: linker und rechter Rand je Zeile, Reihenfolge von Spalten und Randnotizen, Umgerechnetes als unsicher; seit Fassung 2 genaue Wortstellen und Zeile je Ereignis) und `zeilenweise_uebersetzen.ts` (nur Text, kein Foto; abgeschaltet, **nicht veröffentlichen** ohne Ja des Inhabers) |
 | Abos (Annahme A4) | `zeilenweise.premium.monthly` 6,99 €, `zeilenweise.premium.yearly` 39,99 €, 7 Tage gratis; kein Wochenabo |
 | Einmalkauf | `zeilenweise.pages100`: 100 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
 | Gratis | 3 Seiten |

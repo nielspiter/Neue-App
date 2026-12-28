@@ -19,6 +19,8 @@ struct LineEditView: View {
     @State private var offset: Double
     @State private var movesBelow = false
     @State private var asksToReset = false
+    /// „Übersetzung passt“ ist angetippt; gilt mit „Sichern“.
+    @State private var isFitting = false
     /// Verschieben ist selten nötig und steht erst nach „Ausschnitt anpassen“ da.
     @State private var isAdjusting = false
 
@@ -42,6 +44,7 @@ struct LineEditView: View {
                     if String(page.reading.sourceLanguage.prefix(2)).lowercased() != language {
                         VStack(alignment: .leading, spacing: 10) {
                             field(T("translation.in", AppLang.name(language)), $translation)
+                            if isOutdated { fitting }
                             if let sentence { whole(sentence) }
                         }
                     }
@@ -113,6 +116,27 @@ struct LineEditView: View {
         .accessibilityLabel(label)
     }
 
+    // MARK: Übersetzung passt noch
+
+    /// Die unveränderte Übersetzung gehört zu einem älteren Wortlaut der Zeile.
+    private var isOutdated: Bool {
+        let now = page.line(line, language: language)
+        guard !now.translation.isEmpty, translation == now.translation else { return false }
+        return now.translationIsStale || modern.trimmingCharacters(in: .whitespacesAndNewlines) != now.modern
+    }
+
+    private var fitting: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !isFitting { Text(T("translation.stale")).font(Typo.small).foregroundStyle(Ink.unsureText) }
+            Button { isFitting.toggle(); Haptics.tick() } label: {
+                Label(T("translation.fits"), systemImage: isFitting ? "checkmark.circle.fill" : "circle")
+                    .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isFitting ? .isSelected : [])
+        }
+    }
+
     // MARK: Ganzer Satz
 
     /// Übersetzung des ganzen Satzes, wenn er über die Zeile hinausgeht: Für sich allein ist ein Stück davon oft nicht zu verstehen.
@@ -160,6 +184,7 @@ struct LineEditView: View {
         // Eine Zeile bleibt eine Zeile: Umbrüche aus der Tastatur werden Leerzeichen.
         func flat(_ text: String) -> String { text.replacingOccurrences(of: "\n", with: " ") }
         edited.correct(line, original: flat(original), modern: flat(modern), translation: flat(translation), language: language)
+        if isFitting, isOutdated { edited.confirmTranslation(line, language: language) }
         onSave(edited)
         dismiss()
     }

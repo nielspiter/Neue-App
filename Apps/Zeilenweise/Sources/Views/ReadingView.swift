@@ -174,6 +174,8 @@ struct ReadingView: View {
     var onDelete: (() -> Void)?
     /// Meldet dem Ablauf, ob beim Schließen etwas verloren ginge.
     var onSavedChange: (Bool) -> Void = { _ in }
+    /// Jede Änderung an einer Seite, die noch nicht in der Mappe liegt (für den Entwurf).
+    var onEdits: (PageEdits) -> Void = { _ in }
 
     @State private var page: PageText
     @State private var shown: ShownText
@@ -190,6 +192,8 @@ struct ReadingView: View {
     @State private var translating: Task<Void, Never>?
     @State private var problem: String?
     @State private var asksConsent = false
+    /// Das Ablegen in der Mappe ist gescheitert (Speicher voll).
+    @State private var saveFailed = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
     /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen etwas zurückgenommen, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
@@ -201,11 +205,12 @@ struct ReadingView: View {
 
     init(reading: HandwritingReading, images: [UIImage], sampleID: String = "", document: SavedDocument? = nil, target: String = TargetLanguage.current,
          onClose: @escaping () -> Void, onSave: ((PageEdits) -> SavedDocument?)? = nil, onRetake: (() -> Void)? = nil,
-         onPerson: (() -> Void)? = nil, onDelete: (() -> Void)? = nil, onSavedChange: @escaping (Bool) -> Void = { _ in }, desk: ReadingDesk? = nil) {
+         onPerson: (() -> Void)? = nil, onDelete: (() -> Void)? = nil, onSavedChange: @escaping (Bool) -> Void = { _ in },
+         edits: PageEdits? = nil, onEdits: @escaping (PageEdits) -> Void = { _ in }, desk: ReadingDesk? = nil) {
         self.reading = reading; self.images = images; self.sampleID = sampleID; self.document = document
         self.onClose = onClose; self.onSave = onSave; self.onRetake = onRetake; self.onPerson = onPerson; self.onDelete = onDelete
-        self.onSavedChange = onSavedChange
-        let page = PageText(reading, edits: document?.edits ?? PageEdits(), baseLanguage: target)
+        self.onSavedChange = onSavedChange; self.onEdits = onEdits
+        let page = PageText(reading, edits: document?.edits ?? edits ?? PageEdits(), baseLanguage: target)
         _desk = State(initialValue: desk ?? ReadingDesk())
         _page = State(initialValue: page)
         _shown = State(initialValue: ShownText.first(for: page, chosen: document?.shownLanguage))
@@ -256,6 +261,14 @@ struct ReadingView: View {
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(T("translation.consent.text", core.config.aiService.name))
+        }
+        .background {
+            // Zwei Hinweise an derselben Ansicht würden sich verdecken.
+            Color.clear.alert(T("save.failed.title"), isPresented: $saveFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("save.failed.text"))
+            }
         }
         .fullScreenCover(isPresented: $showsPhoto) { OriginalPhotoView(images: images) }
         .onDisappear {
@@ -482,7 +495,7 @@ struct ReadingView: View {
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(Typo.screenTitle).foregroundStyle(Ink.text)
+            Text(page.signed(title)).font(Typo.screenTitle).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if !FactList.facts(of: page).isEmpty {
@@ -544,7 +557,7 @@ struct ReadingView: View {
                           words: page.openWords(line) + page.decidedWords(line), open: page.openWords(line),
                           isEdited: now.isEdited, cut: strips?.cut(of: line), ink: ink, isWaiting: isWaiting(line),
                           aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true, isActive: line.id == active,
-                          spots: spots(line), onSelect: { select(line) },
+                          spots: spots(line), doubt: page.isDoubtful(line) ? PageText.doubtNote(line) : nil, onSelect: { select(line) },
                           onWord: { open($0, in: line) }, onEdit: { edit(line) })
             .background { frameReader(line.id) }
     }
@@ -577,7 +590,7 @@ struct ReadingView: View {
     private func sentence(_ block: SentenceBlock, isActive: Bool) -> some View {
         let now = block.lines.map { page.line($0, language: shown.language ?? page.baseLanguage) }
         let isStale = shown.language != nil && now.contains(where: \.translationIsStale)
-        return SentenceRow(block: block, source: pageSource, strips: strips, large: isActive ? active : nil, isModern: shown == .modern,
+        return SentenceRow(block: block, source: pageSource, language: shown.language, strips: strips, large: isActive ? active : nil, isModern: shown == .modern,
                            marks: marks(in: block), isStale: isStale, isEdited: now.contains(where: \.isEdited),
                            spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
                            onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
@@ -615,7 +628,7 @@ struct ReadingView: View {
             if !reading.summary.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     RuleLabel(text: T("reading.summary"))
-                    Text(page.renamed(reading.summary)).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    Text(page.signed(page.renamed(reading.summary))).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !reading.terms.isEmpty {
@@ -668,15 +681,16 @@ struct ReadingView: View {
     private var actionBar: some View {
         let open = openWords
         let gaps = reading.lines.reduce(0) { $0 + Words.gaps(in: page.original($1)) }
+        let lines = page.doubtfulLines
         // Nebeneinander nur, wenn beides ohne Umbruch passt; sonst untereinander mit genug Abstand zum Tippen.
         let button = mainButton
         return Group {
-            if open.isEmpty && gaps == 0 {
+            if open.isEmpty && gaps == 0 && lines.isEmpty {
                 button.frame(maxWidth: .infinity)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { doubts(open, gaps).fixedSize(); Spacer(minLength: 0); button.fixedSize() }
-                    VStack(alignment: .leading, spacing: 14) { doubts(open, gaps); button.frame(maxWidth: .infinity) }
+                    HStack(spacing: 16) { doubts(open, gaps, lines).fixedSize(); Spacer(minLength: 0); button.fixedSize() }
+                    VStack(alignment: .leading, spacing: 14) { doubts(open, gaps, lines); button.frame(maxWidth: .infinity) }
                 }
             }
         }
@@ -697,8 +711,9 @@ struct ReadingView: View {
         }
     }
 
-    /// „1 Wort prüfen“ führt zum nächsten offenen Wort, „2 Stellen unlesbar“ zur ersten Lücke.
-    private func doubts(_ open: [(line: ReadLine, word: UncertainWord)], _ gaps: Int) -> some View {
+    /// „1 Wort prüfen“ führt zum nächsten offenen Wort, „2 Stellen unlesbar“ zur ersten Lücke, „1 Zeile prüfen“ zur
+    /// ersten Zeile, die als Ganzes unsicher ist.
+    private func doubts(_ open: [(line: ReadLine, word: UncertainWord)], _ gaps: Int, _ lines: [ReadLine]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let next = open.first {
                 doubt(open.count == 1 ? T("reading.unsure.one") : T("reading.unsure", open.count)) { self.open(next.word, in: next.line) }
@@ -707,6 +722,9 @@ struct ReadingView: View {
                 doubt(gaps == 1 ? T("reading.illegible.one") : T("reading.illegible", gaps)) {
                     if let line = reading.lines.first(where: { Words.gaps(in: page.original($0)) > 0 }) { edit(line) }
                 }
+            }
+            if let line = lines.first {
+                doubt(lines.count == 1 ? T("reading.doubtful.one") : T("reading.doubtful", lines.count)) { edit(line) }
             }
         }
     }
@@ -749,6 +767,8 @@ struct ReadingView: View {
         if let target = document ?? saved {
             target.apply(edited.edits)
             try? context.save()
+        } else {
+            onEdits(edited.edits)
         }
         Task {
             await strips?.prepare(reading.lines, in: edited)
@@ -856,7 +876,8 @@ struct ReadingView: View {
     }
 
     private func save() {
-        guard saved == nil, let onSave, let document = onSave(page.edits) else { return }
+        guard saved == nil, let onSave else { return }
+        guard let document = onSave(page.edits) else { saveFailed = true; return }
         // Bleibt offen, solange der Nutzer keine Fassung gewählt hat.
         if shown != ShownText.first(for: page, chosen: nil) { document.shownLanguage = shown.language ?? "" }
         try? context.save()
@@ -883,6 +904,8 @@ struct ReadingRow: View {
     /// Die Zeile, die gerade gelesen wird: Handschrift in voller Farbe und große Druckschrift darunter.
     let isActive: Bool
     let spots: [BandSpot]
+    /// Hinweis, wenn die Zeile als Ganzes unsicher gelesen ist.
+    let doubt: String?
     let onSelect: () -> Void
     let onWord: (UncertainWord) -> Void
     let onEdit: () -> Void
@@ -898,6 +921,7 @@ struct ReadingRow: View {
                 } else {
                     FittedLine(text: text, marks: marks, onWord: onWord)
                 }
+                if let doubt { Text(doubt).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
             .padding(.horizontal, StyleMetrics.margin)
@@ -921,6 +945,7 @@ struct ReadingRow: View {
     private var spoken: String {
         var parts = [T("reading.a11y.line", line.line, Words.shown(text))]
         if !open.isEmpty { parts.append(T("reading.a11y.unsure", open.map(\.text).joined(separator: ", "))) }
+        if let doubt { parts.append(doubt) }
         return parts.joined(separator: " ")
     }
 }
@@ -936,6 +961,8 @@ struct LineMark {
 struct SentenceRow: View {
     let block: SentenceBlock
     let source: PageSource
+    /// Sprache der gezeigten Übersetzung; `nil` bei heutiger Schreibweise.
+    let language: String?
     let strips: PageStrips?
     /// Gewählte Zeile, wenn sie in diesem Block steht; dann ist der ganze Satz hervorgehoben.
     let large: String?
@@ -967,6 +994,7 @@ struct SentenceRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 MarkedLineText(text: block.raw, marks: marks.map(\.mark), font: isActive ? font : Typo.body,
                                onMark: marks.isEmpty ? nil : { onWord(marks[$0].mark.word, marks[$0].line) })
+                ForEach(doubts, id: \.self) { Text($0).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
@@ -1036,6 +1064,10 @@ struct SentenceRow: View {
         isPlaced = true
     }
 
+    /// Was in diesem Satz unsicher ist. In der heutigen Schreibweise sind die Wörter selbst markiert; in einer Übersetzung stehen sie
+    /// hier, mit demselben Zeichen wie in Kopie und PDF.
+    private var doubts: [String] { page.doubtNotes(for: block.lines, language: language) }
+
     /// Unsichere und schon entschiedene Wörter; beide bleiben erreichbar.
     private var words: [WordFocus] {
         block.lines.flatMap { line in (page.openWords(line) + page.decidedWords(line)).map { WordFocus(line: line, word: $0) } }
@@ -1045,6 +1077,7 @@ struct SentenceRow: View {
         var parts = [T("reading.a11y.line", block.lines.first?.line ?? 1, block.text)]
         let open = block.lines.flatMap { page.openWords($0).map(\.text) }
         if !open.isEmpty { parts.append(T("reading.a11y.unsure", open.joined(separator: ", "))) }
+        parts += page.doubtNotes(for: block.lines.filter(page.isDoubtful), language: nil)
         return parts.joined(separator: " ")
     }
 }
@@ -1162,16 +1195,19 @@ enum PDFExport {
                         strip.draw(in: CGRect(x: margin, y: y, width: h * strip.size.width / max(1, strip.size.height), height: h))
                         y += h + 2
                     }
-                    let number = "\(line.line)  "
-                    if layers.original { draw(number + now.original, bodyFont, ink) }
-                    if layers.modern { draw(number + now.modern, bodyFont, ink) }
-                    if layers.translation && !now.translation.isEmpty {
-                        draw(now.translationIsStale ? "\(now.translation) (\(T("translation.stale")))" : now.translation, bodyFont, muted)
-                    }
+                    let number = text.number(of: line) + "  "
+                    if layers.original { draw(number + text.written(line, .original), bodyFont, ink) }
+                    if layers.modern { draw(number + text.written(line, .modern), bodyFont, ink) }
+                    let translation = layers.translation ? text.writtenTranslation(line, language: language) : ""
+                    if !translation.isEmpty { draw(translation, bodyFont, muted) }
                     y += 8
                 }
-                if !text.reading.summary.isEmpty { y += 6; draw(text.renamed(text.reading.summary), bodyFont, ink) }
+                let summary = text.signed(text.renamed(text.reading.summary))
+                if !summary.isEmpty { y += 6; draw(summary, bodyFont, ink) }
                 y += 10
+                if DoubtSign.isUsed(in: text.plainText(title: title, layers: layers, language: language, footer: "") + summary) {
+                    draw(DoubtSign.legend, smallFont, muted)
+                }
                 draw(T("export.footer"), smallFont, muted)
             }
             return url

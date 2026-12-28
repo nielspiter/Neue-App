@@ -87,7 +87,7 @@
 "folder.everyone" = "Toutes les personnes";
 "folder.facts" = "Noms et dates";
 "folder.facts.none" = "Pas encore de noms ni de dates ici.";
-"folder.facts.unsure" = "? = date seulement déduite, veuillez vérifier dans l'original";
+"folder.facts.unsure" = "? = incertain, veuillez vérifier dans l'original";
 "folder.noPerson" = "Sans personne";
 "folder.pages" = "%d pages";
 "folder.pages.one" = "1 page";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pages lues ce mois-ci";
 "line.edit" = "Modifier la ligne";
 "line.edited" = "modifié à la main";
-"line.hint" = "Touchez une ligne pour la mettre en évidence. Les mots incertains sont soulignés en pointillé ; touchez-les pour voir les lectures possibles. Maintenez une ligne appuyée pour la modifier.";
+"line.hint" = "Touchez une ligne pour la mettre en évidence. Les mots incertains sont soulignés en pointillé ; touchez-les pour voir les lectures possibles. Maintenez une ligne appuyée pour la modifier. Dans une traduction, ils figurent sous la phrase.";
 "line.move.below" = "Déplacer aussi les lignes suivantes";
 "line.move.down" = "Descendre l'extrait";
 "line.adjust" = "Ajuster l’extrait";
@@ -251,3 +251,20 @@
 "word.take" = "Utiliser";
 "word.term" = "Terme expliqué";
 "word.undo" = "Annuler le choix";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = lecture incertaine, %@ = non lisible";
+"text.unsure" = "incertain : %@";
+"line.unsure" = "Ligne incertaine";
+"line.illegible" = "Ligne à peine lisible";
+"reading.doubtful" = "Vérifier %d lignes";
+"reading.doubtful.one" = "Vérifier 1 ligne";
+"result.unreadable.title" = "Page illisible";
+"result.unreadable.tip" = "L'écriture est trop pâle ou trop floue. Photographiez la page de plus près, à la lumière du jour. Cette page n'est pas décomptée.";
+"translation.fits" = "La traduction convient";
+"save.failed.title" = "Non enregistré";
+"save.failed.text" = "L'iPhone n'a pas pu enregistrer la page. Le stockage est peut-être plein. Libérez de l'espace, puis touchez de nouveau « Au dossier ».";
+"draft.title" = "Page pas encore enregistrée";
+"draft.text" = "Cette page n'est pas encore dans le dossier. La lecture et vos modifications sont toujours là.";
+"draft.open" = "Reprendre la lecture";
+"core.error.notConfigured" = "Impossible pour le moment. Rien n'a été envoyé.";

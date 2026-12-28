@@ -87,7 +87,7 @@
 "folder.everyone" = "Tutte le persone";
 "folder.facts" = "Nomi e date";
 "folder.facts.none" = "Qui non ci sono ancora nomi o date.";
-"folder.facts.unsure" = "? = data solo dedotta, la verifichi nell'originale";
+"folder.facts.unsure" = "? = incerto, verifichi nell'originale";
 "folder.noPerson" = "Senza persona";
 "folder.pages" = "%d pagine";
 "folder.pages.one" = "1 pagina";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pagine lette questo mese";
 "line.edit" = "Modifica riga";
 "line.edited" = "modificato a mano";
-"line.hint" = "Tocchi una riga per evidenziarla. Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla.";
+"line.hint" = "Tocchi una riga per evidenziarla. Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla. In una traduzione sono elencate sotto la frase.";
 "line.move.below" = "Sposta anche le righe sotto";
 "line.move.down" = "Sposta il ritaglio in basso";
 "line.adjust" = "Regola il ritaglio";
@@ -251,3 +251,20 @@
 "word.take" = "Usa";
 "word.term" = "Termine spiegato";
 "word.undo" = "Annulla la scelta";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = lettura incerta, %@ = non leggibile";
+"text.unsure" = "incerto: %@";
+"line.unsure" = "Riga incerta";
+"line.illegible" = "Riga quasi illeggibile";
+"reading.doubtful" = "Controlla %d righe";
+"reading.doubtful.one" = "Controlla 1 riga";
+"result.unreadable.title" = "Pagina illeggibile";
+"result.unreadable.tip" = "La scrittura è troppo sbiadita o sfocata. Fotografi la pagina più da vicino e alla luce del giorno. Questa pagina non viene conteggiata.";
+"translation.fits" = "La traduzione va bene";
+"save.failed.title" = "Non salvata";
+"save.failed.text" = "L'iPhone non ha potuto salvare la pagina. Forse la memoria è piena. Liberi spazio e tocchi di nuovo «In cartella».";
+"draft.title" = "Pagina non ancora salvata";
+"draft.text" = "Questa pagina non è ancora nella cartella. La lettura e le modifiche ci sono ancora.";
+"draft.open" = "Continua a leggere";
+"core.error.notConfigured" = "Al momento non è possibile. Non è stato inviato nulla.";

@@ -55,6 +55,11 @@ enum Words {
 
     static func tokens(_ text: String) -> [String] { text.split(whereSeparator: \.isWhitespace).map(String.init) }
 
+    /// Steht hier mindestens ein gelesenes Wort? Lücken „[...]“ und das Zeichen „[?]“ zählen nicht.
+    static func isReadable(_ text: String) -> Bool {
+        text.replacingOccurrences(of: "\\[[^\\]]*\\]", with: " ", options: .regularExpression).contains { $0.isLetter || $0.isNumber }
+    }
+
     /// Wort ohne Satzzeichen am Rand: „Paradeplatz.“ → „Paradeplatz“. Lücken „[...]“ bleiben, wie sie sind.
     static func bare(_ token: String) -> String {
         if token.contains("[") { return token }
@@ -368,8 +373,14 @@ struct PageText {
             if let spot = now.spots[Self.key(line, word)] { return [WordMark(word: word, range: spot, isOpen: isOpen)] }
             guard isOpen, layers(line, word).isEmpty else { return [] }
             let text = layer == .original ? line.original : line.modern
+            // Eine andere, schon gewählte Lesart davor kann länger oder kürzer sein als das Gelesene: Die Stellen dahinter rücken mit.
+            let placed = line.uncertainWords.compactMap { other -> (end: String.Index, growth: Int)? in
+                guard let own = Self.place(other, of: line, in: layer), let spot = now.spots[Self.key(line, other)] else { return nil }
+                return (own.upperBound, spot.count - text[own].count)
+            }
             return Self.candidates(word, of: line, in: layer).map { range in
-                let start = text.distance(from: text.startIndex, to: range.lowerBound)
+                let growth = placed.filter { $0.end <= range.lowerBound }.reduce(0) { $0 + $1.growth }
+                let start = text.distance(from: text.startIndex, to: range.lowerBound) + growth
                 return WordMark(word: word, range: start..<(start + text[range].count), isOpen: true)
             }
         }
@@ -454,6 +465,13 @@ struct PageText {
         if translation != before.translation {
             edits.translations[language, default: [:]][line.id] = LineTranslation(text: translation, source: modern, byHand: true)
         }
+    }
+
+    /// Die Übersetzung passt trotz der Änderung noch: Sie gilt ab jetzt für den jetzigen Wortlaut der Zeile.
+    mutating func confirmTranslation(_ line: ReadLine, language: String) {
+        let now = self.line(line, language: language)
+        guard now.translationIsStale else { return }
+        edits.translations[language, default: [:]][line.id] = LineTranslation(text: now.translation, source: now.modern, byHand: true)
     }
 
     /// Hat der Nutzer an dieser Zeile etwas geändert (Text, Lesart, Ausschnitt oder Übersetzung)?
@@ -597,21 +615,21 @@ struct PageText {
 
     /// Text zum Kopieren und Teilen aus den gewählten Ebenen.
     func plainText(title: String, layers: Layers, language: String, footer: String) -> String {
-        var out = [title]
+        var out = [signed(title)]
         for line in reading.lines {
-            let now = self.line(line, language: language)
             var parts: [String] = []
-            if layers.original { parts.append(now.original) }
-            if layers.modern { parts.append(now.modern) }
-            if layers.translation && !now.translation.isEmpty {
-                parts.append(now.translationIsStale ? "\(now.translation) (\(T("translation.stale")))" : now.translation)
-            }
-            let number = reading.pageCount > 1 ? "\(line.page)/\(line.line)" : "\(line.line)"
-            out.append("\(number)  " + parts.joined(separator: "\n    "))
+            if layers.original { parts.append(written(line, .original)) }
+            if layers.modern { parts.append(written(line, .modern)) }
+            if layers.translation { parts.append(writtenTranslation(line, language: language)) }
+            out.append("\(number(of: line))  " + parts.filter { !$0.isEmpty }.joined(separator: "\n    "))
         }
+        if DoubtSign.isUsed(in: out.joined(separator: "\n")) { out.append(DoubtSign.legend) }
         out.append("— " + footer)
         return out.joined(separator: "\n")
     }
+
+    /// Nummer einer Zeile in Kopie und PDF, bei mehreren Seiten mit der Seite: „2/1“.
+    func number(of line: ReadLine) -> String { reading.pageCount > 1 ? "\(line.page)/\(line.line)" : "\(line.line)" }
 
     struct Layers { var original = false; var modern = true; var translation = false }
 }

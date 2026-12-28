@@ -15,6 +15,9 @@ struct Fact: Identifiable, Equatable {
     let isUncertain: Bool
 
     var shownTitle: String { isUncertain ? title + " ?" : title }
+
+    /// Dasselbe zum Kopieren, mit dem Zeichen aller Texte: „Hansen [?]“.
+    var writtenTitle: String { isUncertain ? "\(title) \(DoubtSign.sign)" : title }
 }
 
 /// Zieht die Angaben aus einer Seite. Gezeigt wird nur, was sich in einer Zeile wiederfindet: Zu jeder Angabe gehört die Stelle im
@@ -36,7 +39,8 @@ enum FactList {
 
     /// Eine Zeile je Angabe, zum Kopieren.
     static func listText(title: String, facts: [Fact]) -> String {
-        ([title] + facts.map { "\($0.shownTitle) – \($0.label), \(T("line.number", $0.line.line))" }).joined(separator: "\n")
+        let list = ([title] + facts.map { "\($0.writtenTitle) – \($0.label), \(T("line.number", $0.line.line))" }).joined(separator: "\n")
+        return DoubtSign.isUsed(in: list) ? list + "\n" + DoubtSign.legend : list
     }
 
     // MARK: Angaben
@@ -57,8 +61,11 @@ enum FactList {
         // Steht das Jahr nicht in dieser Zeile, ist es erschlossen.
         let texts = page.original(place.line) + " " + page.modern(place.line)
         let isGuessed = hasYear && !texts.contains(year) && !texts.contains(String(year.suffix(2)))
+        // Solange in seinen Zeilen ein Wort offen ist, das im Ereignis steckt, ist auch das Ereignis unsicher.
+        let own = named + (named.contains { $0.id == place.line.id } ? [] : [place.line])
+        let isOpen = page.isOpen(event, in: own) || own.contains(where: page.isDoubtful)
         return Fact(id: "\(place.line.id)|\(event.id)", title: title, label: [kind, about].filter { !$0.isEmpty }.joined(separator: ", "),
-                    line: place.line, slots: place.slots, position: place.position, isUncertain: event.uncertain || isGuessed)
+                    line: place.line, slots: place.slots, position: place.position, isUncertain: event.uncertain || isGuessed || isOpen)
     }
 
     private static func fact(_ person: Person, in page: PageText) -> Fact? {
@@ -66,10 +73,18 @@ enum FactList {
         guard !name.isEmpty else { return nil }
         // Steht der Name nicht am Stück da (über zwei Zeilen), genügt der Nachname.
         let last = Words.tokens(name).last.map(Words.bare) ?? ""
-        guard let place = find([name] + (last.count >= 4 ? [last] : []), in: page.reading.lines, of: page) else { return nil }
-        let isOpen = page.openWords(place.line).contains { Words.contains($0.placeInOriginal(of: place.line), in: name) }
+        let whole = find([name], in: page.reading.lines, of: page)
+        guard let place = whole ?? find(last.count >= 4 ? [last] : [], in: page.reading.lines, of: page) else { return nil }
+        // Über zwei Zeilen verteilt: Dann zählt ein offenes Wort in jeder Zeile.
+        let isOpen = (whole == nil ? page.reading.lines : [place.line]).contains { line in
+            page.openWords(line).contains { word in
+                TextLayer.allCases.compactMap { page.name(of: word, in: line, $0) }.contains { Words.contains($0, in: name) }
+            }
+        } || page.isDoubtful(place.line)
+        // Die Auswertung nannte die Person unsicher: Das gilt, bis der Nutzer das Wort entschieden hat.
+        let isUnsure = person.uncertain && !page.isDecided(name)
         return Fact(id: "\(place.line.id)|\(person.id)", title: name, label: person.role.isEmpty ? T("facts.person") : person.role,
-                    line: place.line, slots: place.slots, position: place.position, isUncertain: person.uncertain || isOpen)
+                    line: place.line, slots: place.slots, position: place.position, isUncertain: isUnsure || isOpen)
     }
 
     // MARK: Stelle

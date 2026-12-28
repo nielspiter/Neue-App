@@ -39,6 +39,25 @@ test("zeilenweise: uncertain words carry their place in both texts, old fields s
   assert.match(recipe.system("de"), /never a part of a longer word/);
 });
 
+test("zeilenweise: every line names its column, and the order of columns and marginal notes is fixed", () => {
+  const line = (recipe.schema as any).properties.lines.items;
+  for (const key of ["left", "right"]) {
+    assert.equal(line.properties[key].type, "number", key);
+    assert.ok(line.required.includes(key), key);
+  }
+  assert.match(recipe.system("de"), /a line never runs across two columns/);
+  assert.match(recipe.system("de"), /Marginal notes: return each as its own line/);
+  assert.equal(recipe.version, "3");
+});
+
+test("zeilenweise: worked-out dates are reported as uncertain, old month names are not misread", () => {
+  const text = recipe.system("de");
+  assert.match(text, /7ber = September/);
+  assert.match(text, /Republican calendar[^.]*set uncertain: true/);
+  assert.match(text, /Keep Julian \(old style\) dates exactly as written/);
+  assert.match(text, /write YYYY-MM/);
+});
+
 const env = { PROVIDER: "openai", OPENAI_MODEL: "x", ANTHROPIC_MODEL: "y", APP_SHARED_SECRET: "s" } as any;
 const ask = (context: Record<string, string>) =>
   new Request("https://x/v1/analyze", {

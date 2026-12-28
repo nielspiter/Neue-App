@@ -257,5 +257,6 @@ enum AppData {
         defaults.removeObject(forKey: "zeilenweise.rulerUsed")
         CutStore.clear()
         ExportFolder.clear()
+        DraftStore.clear()
     }
 }

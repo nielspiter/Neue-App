@@ -327,6 +327,12 @@ final class PageLogicTests: XCTestCase {
         let types = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
         let names = Set(types.compactMap { $0["NSPrivacyCollectedDataType"] as? String })
         XCTAssertEqual(names, ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeDeviceID"])
+        // Einstellungen und Dateizeiten (Zwischenspeicher der Auswertungen), jeweils mit dem erlaubten Grund.
+        let used = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let reasons = Dictionary(uniqueKeysWithValues: used.compactMap { item in
+            (item["NSPrivacyAccessedAPIType"] as? String).map { ($0, item["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []) }
+        })
+        XCTAssertEqual(reasons, ["NSPrivacyAccessedAPICategoryUserDefaults": ["CA92.1"], "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"]])
     }
 
     // MARK: Sprache der Kern-Texte
@@ -358,7 +364,7 @@ final class PageLogicTests: XCTestCase {
         defer { AppLang.choose(before ?? AppLang.system) }
         for code in AppLang.codes {
             AppLang.choose(code)
-            for key in ["reading.unsure", "reading.illegible", "folder.pages", "folder.samples", "me.free", "me.pages.pack"] {
+            for key in ["reading.unsure", "reading.illegible", "reading.doubtful", "folder.pages", "folder.samples", "me.free", "me.pages.pack"] {
                 let one = T(key + ".one")
                 XCTAssertTrue(one.contains("1") && !one.contains("%"), "\(code) \(key)")
                 XCTAssertTrue(T(key, 7).contains("7"), "\(code) \(key)")

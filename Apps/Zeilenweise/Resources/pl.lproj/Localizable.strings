@@ -87,7 +87,7 @@
 "folder.everyone" = "Wszystkie osoby";
 "folder.facts" = "Imiona, nazwiska i daty";
 "folder.facts.none" = "Nie ma tu jeszcze nazwisk ani dat.";
-"folder.facts.unsure" = "? = data tylko wywnioskowana, proszę sprawdzić w oryginale";
+"folder.facts.unsure" = "? = niepewne, proszę sprawdzić w oryginale";
 "folder.noPerson" = "Bez osoby";
 "folder.pages" = "Strony: %d";
 "folder.pages.one" = "1 strona";
@@ -113,7 +113,7 @@
 "limit.title" = "Odczytane strony w tym miesiącu: %d";
 "line.edit" = "Zmień wiersz";
 "line.edited" = "zmienione ręcznie";
-"line.hint" = "Dotknięcie wiersza wyróżnia go. Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić.";
+"line.hint" = "Dotknięcie wiersza wyróżnia go. Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić. W tłumaczeniu są wymienione pod zdaniem.";
 "line.move.below" = "Przesuń także wiersze poniżej";
 "line.move.down" = "Przesuń wycinek w dół";
 "line.adjust" = "Dopasuj wycinek";
@@ -251,3 +251,20 @@
 "word.take" = "Użyj";
 "word.term" = "Objaśnienie pojęcia";
 "word.undo" = "Cofnij wybór";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = odczyt niepewny, %@ = nie do odczytania";
+"text.unsure" = "niepewne: %@";
+"line.unsure" = "Wiersz odczytany niepewnie";
+"line.illegible" = "Wiersz prawie nieczytelny";
+"reading.doubtful" = "Wiersze do sprawdzenia: %d";
+"reading.doubtful.one" = "Sprawdź 1 wiersz";
+"result.unreadable.title" = "Strona nieczytelna";
+"result.unreadable.tip" = "Pismo jest zbyt blade lub nieostre. Proszę sfotografować stronę z bliska i przy świetle dziennym. Ta strona nie jest liczona.";
+"translation.fits" = "Tłumaczenie pasuje";
+"save.failed.title" = "Nie zapisano";
+"save.failed.text" = "iPhone nie mógł zapisać strony. Być może brakuje pamięci. Proszę zwolnić miejsce i ponownie dotknąć „Do teczki”.";
+"draft.title" = "Strona jeszcze niezapisana";
+"draft.text" = "Tej strony nie ma jeszcze w teczce. Odczyt i zmiany nadal tu są.";
+"draft.open" = "Czytaj dalej";
+"core.error.notConfigured" = "Chwilowo niemożliwe. Nic nie zostało wysłane.";

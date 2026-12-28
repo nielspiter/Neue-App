@@ -14,6 +14,13 @@ struct LineCut: @unchecked Sendable {
     var own = InkArea()
     var aspect: CGFloat { image.size.height > 0 ? image.size.width / image.size.height : 14 }
 
+    /// Nur die Tinte der eigenen Spalte: Was daneben steht, gehört nicht zur Zeile.
+    mutating func limit(to span: ClosedRange<Double>) {
+        let count = Double(columns.count), width = own.width
+        for i in columns.indices where Double(i) + 1 <= span.lowerBound * count || Double(i) >= span.upperBound * count { columns[i] = nil }
+        WordLayout.clear(&own.values, width: width, outside: span)
+    }
+
     /// Wo die Schrift beginnt (Anteil der Breite).
     var inkStart: CGFloat {
         guard let first = written(columns.indices.filter { columns[$0] != nil }) else { return 0 }
@@ -107,8 +114,8 @@ enum PaperCut {
     static let maxWidth: CGFloat = 1400
 
     /// Streifen für `rows` Zeilen: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich abgedeckt. Hebt sich die Tinte nicht ab,
-    /// ein einfacher Streifen mit etwas Rand.
-    static func make(from page: UIImage, top: Double, bottom: Double, rows: Int = 1) -> LineCut? {
+    /// ein einfacher Streifen mit etwas Rand. `span`: Teil der Breite, in dem die Zeilen stehen (Spalten).
+    static func make(from page: UIImage, top: Double, bottom: Double, rows: Int = 1, span: ClosedRange<Double>? = nil) -> LineCut? {
         let upright = LineGeometry.upright(page)
         if let cg = upright.cgImage, let ink = LineInk.find(in: cg, top: top, bottom: bottom, rows: rows) {
             let height = Double(cg.height)
@@ -121,6 +128,7 @@ enum PaperCut {
                 cut?.bottom = Double(place.maxY) / height
                 cut?.columns = ink.columns
                 cut?.own = ink.own
+                if let span { cut?.limit(to: span) }
                 return cut
             }
         }
@@ -208,7 +216,7 @@ final class PageStrips {
     }
 
     private func key(_ line: ReadLine, _ place: (top: Double, bottom: Double)) -> String? {
-        name.map { CutStore.key($0, page: line.page, place) }
+        name.map { CutStore.key($0, page: line.page, place, span: line.span) }
     }
 
     private func photo(_ line: ReadLine) -> UIImage? { pages.indices.contains(line.page - 1) ? pages[line.page - 1] : nil }
@@ -252,9 +260,10 @@ final class PageStrips {
             positions[line.id] = place
             let made: LineCut?
             if let key = key(line, place) {
-                made = await CutStore.cut(key, from: page, place)
+                made = await CutStore.cut(key, from: page, place, span: line.span)
             } else {
-                made = await Task.detached(priority: .userInitiated) { PaperCut.make(from: page, top: place.top, bottom: place.bottom) }.value
+                let span = line.span
+                made = await Task.detached(priority: .userInitiated) { PaperCut.make(from: page, top: place.top, bottom: place.bottom, span: span) }.value
             }
             guard !Task.isCancelled else { return }
             // Wurde die Zeile inzwischen weiter verschoben, gilt das neuere Ergebnis.
@@ -278,7 +287,7 @@ final class PageStrips {
                 finished.insert(line.id)
                 continue
             }
-            let words = line.original
+            let words = line.original, span = line.span
             var known: LineCut?
             if let old = positions[line.id], old == place { known = cuts[line.id] }
             let ready = known
@@ -291,16 +300,16 @@ final class PageStrips {
             let made: (words: InkLine?, clean: InkLine?)
             if let key = key(line, place) {
                 let row = "\(key)|\(line.id)"
-                let found = await CutStore.ink(row, from: strip, text: words)
+                let found = await CutStore.ink(row, from: strip, text: words, span: span)
                 let cut: LineCut?
-                if let ready { cut = ready } else { cut = await CutStore.cut(key, from: page, place) }
+                if let ready { cut = ready } else { cut = await CutStore.cut(key, from: page, place, span: span) }
                 var clean: InkLine?
                 if let cut { clean = await CutStore.clean("\(row)|", from: cut) }
                 made = (found, clean)
             } else {
                 made = await Task.detached(priority: .userInitiated) { () -> (words: InkLine?, clean: InkLine?) in
-                    let found = InkMask.make(from: strip, text: words)
-                    let cut = ready ?? PaperCut.make(from: page, top: place.top, bottom: place.bottom)
+                    let found = InkMask.make(from: strip, text: words, span: span)
+                    let cut = ready ?? PaperCut.make(from: page, top: place.top, bottom: place.bottom, span: span)
                     return (found, cut.flatMap { InkMask.clean(from: $0) })
                 }.value
             }
@@ -373,20 +382,29 @@ enum CutStore {
         return (all.map(\.top).min() ?? 0, all.map(\.bottom).max() ?? 0)
     }
 
-    static func key(_ source: PageSource, _ lines: [ReadLine]) -> String { key(source.id, page: lines.first?.page ?? 1, place(lines, in: source.page)) }
+    static func key(_ source: PageSource, _ lines: [ReadLine]) -> String { key(source.id, page: lines.first?.page ?? 1, place(lines, in: source.page), span: span(lines)) }
 
-    static func key(_ name: String, page: Int, _ place: (top: Double, bottom: Double)) -> String { "\(name)|\(page)|\(place.top)|\(place.bottom)" }
+    /// Teil der Breite, in dem alle diese Zeilen stehen; `nil`, sobald er bei einer fehlt.
+    static func span(_ lines: [ReadLine]) -> ClosedRange<Double>? {
+        let all = lines.compactMap(\.span)
+        guard all.count == lines.count, let from = all.map(\.lowerBound).min(), let to = all.map(\.upperBound).max() else { return nil }
+        return from...to
+    }
+
+    static func key(_ name: String, page: Int, _ place: (top: Double, bottom: Double), span: ClosedRange<Double>? = nil) -> String {
+        "\(name)|\(page)|\(place.top)|\(place.bottom)" + (span.map { "|\($0.lowerBound)-\($0.upperBound)" } ?? "")
+    }
 
     // Was gerade gerechnet wird: Lesung und Ausschnitte brauchen oft dieselbe Zeile zur selben Zeit, gerechnet wird sie nur einmal.
     private static var cutting: [String: Task<LineCut?, Never>] = [:]
     private static var finding: [String: Task<InkLine?, Never>] = [:]
     private static var cleaning: [String: Task<InkLine?, Never>] = [:]
 
-    static func cut(_ key: String, from page: UIImage, _ place: (top: Double, bottom: Double), rows: Int = 1) async -> LineCut? {
+    static func cut(_ key: String, from page: UIImage, _ place: (top: Double, bottom: Double), rows: Int = 1, span: ClosedRange<Double>? = nil) async -> LineCut? {
         if let known = cuts.object(forKey: key as NSString) { return known.value }
         if let running = cutting[key] { return await running.value }
         let top = place.top, bottom = place.bottom
-        let work = Task.detached(priority: .userInitiated) { PaperCut.make(from: page, top: top, bottom: bottom, rows: rows) }
+        let work = Task.detached(priority: .userInitiated) { PaperCut.make(from: page, top: top, bottom: bottom, rows: rows, span: span) }
         cutting[key] = work
         let made = await work.value
         cutting[key] = nil
@@ -395,10 +413,10 @@ enum CutStore {
     }
 
     /// Wortstellen einer Zeile aus ihrem Streifen.
-    static func ink(_ key: String, from strip: UIImage, text: String) async -> InkLine? {
+    static func ink(_ key: String, from strip: UIImage, text: String, span: ClosedRange<Double>? = nil) async -> InkLine? {
         if let known = inks.object(forKey: key as NSString) { return known.value }
         if let running = finding[key] { return await running.value }
-        let work = Task.detached(priority: .userInitiated) { InkMask.make(from: strip, text: text) }
+        let work = Task.detached(priority: .userInitiated) { InkMask.make(from: strip, text: text, span: span) }
         finding[key] = work
         let made = await work.value
         finding[key] = nil
@@ -424,7 +442,7 @@ enum CutStore {
     static func cut(_ source: PageSource, _ lines: [ReadLine]) async -> LineCut? {
         if let known = ready(source, lines) { return known }
         guard let first = lines.first, let page = photo(source, first.page) else { return nil }
-        return await cut(key(source, lines), from: page, place(lines, in: source.page), rows: lines.count)
+        return await cut(key(source, lines), from: page, place(lines, in: source.page), rows: lines.count, span: span(lines))
     }
 
     /// Ausschnitt für die Mappe.
@@ -481,6 +499,6 @@ enum CutStore {
         if let known = inks.object(forKey: key as NSString) { return known.value }
         let place = source.page.position(line)
         guard let page = photo(source, line.page), let strip = LineGeometry.strip(of: page, top: place.top, bottom: place.bottom) else { return nil }
-        return await ink(key, from: strip, text: line.original)
+        return await ink(key, from: strip, text: line.original, span: line.span)
     }
 }

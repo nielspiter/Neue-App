@@ -30,7 +30,7 @@ ManuLinea liest alte Handschrift: Briefe und Postkarten in Kurrent und Sütterli
 SO GEHT'S
 • Seite fotografieren, bis zu vier Fotos je Brief.
 • Zeile für Zeile: Sie sehen den Streifen aus dem Original, darunter steht, was er heißt: in heutiger Schreibweise, als buchstabengetreue Abschrift oder übersetzt in Ihre Sprache.
-• Ehrlich unsicher: Unsichere Wörter sind gepunktet unterstrichen. Antippen zeigt den Ausschnitt groß und die möglichen Lesarten. Sie wählen – oder tragen Ihre eigene Lesung ein.
+• Ehrlich unsicher: Unsichere Wörter sind gepunktet unterstrichen, in der Übersetzung stehen sie unter dem Satz. Antippen zeigt den Ausschnitt groß und die möglichen Lesarten. Sie wählen – oder tragen Ihre eigene Lesung ein.
 • Unter der Seite steht, wie viele Wörter noch unsicher oder unlesbar sind.
 
 FÜR DIE FAMILIENFORSCHUNG

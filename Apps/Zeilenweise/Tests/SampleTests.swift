@@ -406,7 +406,7 @@ final class SampleTests: XCTestCase {
 
     func testGapsAreNamed() {
         german {
-            XCTAssertEqual(Words.shown("liebe [...] Mutter"), "liebe [unlesbar] Mutter")
+            XCTAssertEqual(Words.shown("liebe [...] Mutter"), "liebe [unleserlich] Mutter")
             XCTAssertEqual(Words.gaps(in: "[...] und [...]"), 2)
         }
     }

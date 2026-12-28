@@ -87,7 +87,7 @@
 "folder.everyone" = "Everyone";
 "folder.facts" = "Names and dates";
 "folder.facts.none" = "No names or dates here yet.";
-"folder.facts.unsure" = "? = date only inferred, please check the original";
+"folder.facts.unsure" = "? = uncertain, please check the original";
 "folder.noPerson" = "No person";
 "folder.pages" = "%d pages";
 "folder.pages.one" = "1 page";
@@ -113,7 +113,7 @@
 "limit.title" = "%d pages read this month";
 "line.edit" = "Edit line";
 "line.edited" = "edited by hand";
-"line.hint" = "Tap a line to highlight it. Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it.";
+"line.hint" = "Tap a line to highlight it. Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it. In a translation they are listed below the sentence.";
 "line.move.below" = "Also move the lines below";
 "line.move.down" = "Move strip down";
 "line.adjust" = "Adjust the section";
@@ -251,3 +251,20 @@
 "word.take" = "Use";
 "word.term" = "Term explained";
 "word.undo" = "Undo choice";
+
+/* Unsicherheit in Textform, Entwurf, Hinweise */
+"export.signs" = "%@ = uncertain reading, %@ = not legible";
+"text.unsure" = "uncertain: %@";
+"line.unsure" = "Line uncertain";
+"line.illegible" = "Line barely legible";
+"reading.doubtful" = "Check %d lines";
+"reading.doubtful.one" = "Check 1 line";
+"result.unreadable.title" = "Page not legible";
+"result.unreadable.tip" = "The writing is too faint or too blurred. Photograph the page from closer and in daylight. This page does not count.";
+"translation.fits" = "Translation still fits";
+"save.failed.title" = "Not saved";
+"save.failed.text" = "The iPhone could not store the page. Its storage may be full. Free up some space and tap “To folder” again.";
+"draft.title" = "Page not saved yet";
+"draft.text" = "This page is not in the folder yet. The reading and your changes are still here.";
+"draft.open" = "Continue reading";
+"core.error.notConfigured" = "Not possible at the moment. Nothing was sent.";

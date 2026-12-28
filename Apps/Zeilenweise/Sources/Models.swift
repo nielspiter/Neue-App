@@ -58,8 +58,11 @@ struct HandwritingReading: Codable, Equatable {
         return SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Brauchbar, wenn mindestens eine Zeile gelesen wurde. Sonst kostet die Seite keine Gratis-Seite.
-    var isUsable: Bool { lines.contains { !$0.original.isEmpty || !$0.modern.isEmpty } }
+    /// Brauchbar, wenn mindestens ein Wort gelesen wurde. Eine Seite nur aus Lücken kostet keine Gratis-Seite.
+    var isUsable: Bool { lines.contains { Words.isReadable($0.original) || Words.isReadable($0.modern) } }
+
+    /// Schrift ist da, aber kein einziges Wort war zu lesen.
+    var isUnreadable: Bool { !isUsable && lines.contains { !$0.original.isEmpty || !$0.modern.isEmpty || $0.legibility == .illegible } }
 
     var pageCount: Int { max(1, lines.map(\.page).max() ?? 1) }
 
@@ -81,6 +84,9 @@ struct ReadLine: Codable, Equatable, Identifiable {
     /// Lage der Zeile im Foto der Seite (Anteil 0…1 der Bildhöhe).
     var top: Double
     var bottom: Double
+    /// Linker und rechter Rand der Zeile (Anteil der Bildbreite): bei Spalten nur die eigene. `nil` bei älteren Lesungen.
+    var left: Double?
+    var right: Double?
     var original: String
     var modern: String
     var translation: String
@@ -94,11 +100,12 @@ struct ReadLine: Codable, Equatable, Identifiable {
     var id: String { copy == 0 ? "\(page)-\(line)" : "\(page)-\(line)-\(copy)" }
 
     enum CodingKeys: String, CodingKey {
-        case page, line, top, bottom, original, modern, translation, legibility, uncertainWords = "uncertain_words"
+        case page, line, top, bottom, left, right, original, modern, translation, legibility, uncertainWords = "uncertain_words"
     }
 
     init(page: Int, line: Int, top: Double, bottom: Double, original: String, modern: String, translation: String,
-         legibility: Legibility, uncertainWords: [UncertainWord] = []) {
+         legibility: Legibility, uncertainWords: [UncertainWord] = [], left: Double? = nil, right: Double? = nil) {
+        self.left = left; self.right = right
         self.page = page; self.line = line; self.top = top; self.bottom = bottom; self.original = original
         self.modern = modern; self.translation = translation; self.legibility = legibility; self.uncertainWords = uncertainWords
     }
@@ -111,11 +118,22 @@ struct ReadLine: Codable, Equatable, Identifiable {
         let rawTop = (try? c.decodeIfPresent(Double.self, forKey: .top)) ?? 0
         let rawBottom = (try? c.decodeIfPresent(Double.self, forKey: .bottom)) ?? 0
         (top, bottom) = LineGeometry.clamp(top: rawTop, bottom: rawBottom)
+        left = (try? c.decodeIfPresent(Double.self, forKey: .left)) ?? nil
+        right = (try? c.decodeIfPresent(Double.self, forKey: .right)) ?? nil
         original = (try? c.decodeIfPresent(String.self, forKey: .original)) ?? ""
         modern = (try? c.decodeIfPresent(String.self, forKey: .modern)) ?? ""
         translation = (try? c.decodeIfPresent(String.self, forKey: .translation)) ?? ""
         legibility = (try? c.decodeIfPresent(Legibility.self, forKey: .legibility)) ?? .unsure
         uncertainWords = (try? c.decodeIfPresent([UncertainWord].self, forKey: .uncertainWords)) ?? []
+    }
+}
+
+extension ReadLine {
+    /// Teil der Breite, in dem die Zeile steht, mit etwas Rand; `nil`, wenn die Auswertung keinen brauchbaren nennt.
+    var span: ClosedRange<Double>? {
+        guard let left, let right, left.isFinite, right.isFinite else { return nil }
+        let from = max(0, min(left, right) - 0.01), to = min(1, max(left, right) + 0.01)
+        return to - from >= 0.05 ? from...to : nil
     }
 }
 
@@ -375,9 +393,17 @@ enum LineGeometry {
 enum Genealogy {
     private static let calendar = Calendar(identifier: .gregorian)
 
-    /// „1843-03-14“ → langes Datum in der Sprache der App; „1868“ oder „um 1870“ bleiben stehen.
+    /// „1843-03-14“ → langes Datum in der Sprache der App, „1843-03“ → „März 1843“; „1868“ oder „um 1870“ bleiben stehen.
     static func displayDate(_ raw: String) -> String {
-        let parts = raw.split(separator: "-")
+        let parts = raw.split(separator: "-", omittingEmptySubsequences: false)
+        guard let first = parts.first, first.count == 4, first.allSatisfy(\.isNumber) else { return raw }
+        if parts.count == 2, let y = Int(first), let m = Int(parts[1]), (1...12).contains(m), y > 0,
+           let date = calendar.date(from: DateComponents(year: y, month: m, day: 1)) { return date.longMonth }
+        // Der 29. Februar 1700 stand im alten (julianischen) Kalender und ist kein Lesefehler.
+        if parts.count == 3, let y = Int(first), y > 0, y % 4 == 0, Int(parts[1]) == 2, Int(parts[2]) == 29,
+           let eve = calendar.date(from: DateComponents(year: y, month: 2, day: 28)) {
+            return eve.longDay.replacingOccurrences(of: "28", with: "29")
+        }
         guard parts.count == 3, let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
               let date = calendar.date(from: DateComponents(year: y, month: m, day: d)),
               // Verlesene Tage wie der 30. Februar bleiben stehen, statt still auf den 2. März zu rutschen.

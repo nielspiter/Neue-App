@@ -102,6 +102,16 @@ enum AppRecipe {
         )
     }
 
+    /// Kostet diese Lesung eine Seite? Nur, wenn wirklich etwas gelesen wurde.
+    static func counts(_ output: HandwritingReading, isDemo: Bool) -> Bool { output.isUsable && !isDemo }
+
+    /// Hinweis statt eines Ergebnisses: Schrift, die niemand lesen konnte, ist etwas anderes als keine Schrift.
+    static func rejection(of output: HandwritingReading) -> ScanRejection? {
+        if output.isUsable { return nil }
+        if output.isUnreadable { return ScanRejection(title: T("result.unreadable.title"), tip: T("result.unreadable.tip")) }
+        return ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.tip") : output.note)
+    }
+
     static var badges: [Badge] {
         [
             Badge(id: "first_page", title: T("badge.first_page"), detail: T("badge.first_page.d"), systemImage: "text.viewfinder"),

@@ -157,13 +157,14 @@ struct DocumentScreen: View {
         }
         .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("doc.delete"), role: .destructive) {
-                let page = document, store = context
+                let page = document, store = context, reading = document.reading
                 dismiss()
                 // Erst löschen, wenn die Ansicht zu ist: Sie liest bis dahin noch aus der Seite.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(700))
                     store.delete(page)
                     try? store.save()
+                    AnswerCache.remove(reading)
                 }
             }
         }
