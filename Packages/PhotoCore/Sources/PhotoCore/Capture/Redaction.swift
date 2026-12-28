@@ -5,8 +5,9 @@ import Vision
 /// Schwärzen vor dem Senden: Namen und andere persönliche Angaben werden auf dem iPhone überdeckt,
 /// bevor ein Foto zur Auswertung geht. Das geschwärzte Bild ist das einzige, das gesendet und gespeichert wird.
 public struct RedactionConfig: Sendable {
-    /// Wörter, die ein persönliches Feld ankündigen (z. B. „Name", „Klasse"). Die Zeile wird ab dem Wort
-    /// bis zum rechten Rand geschwärzt, weil der Eintrag meist handgeschrieben dahinter steht.
+    /// Wörter, die ein persönliches Feld ankündigen (z. B. „Name", „Klasse"). Die Zeile wird
+    /// bis zum rechten Rand geschwärzt, weil der Eintrag meist handgeschrieben dahinter steht. Nur eine deutlich getrennte
+    /// zweite Spalte, die sicher nichts Persönliches ist (Aufgabe, Betrag, Briefdatum), bleibt frei.
     public var keywords: [String]
     /// Nur im oberen Teil der Seite suchen (0.35 = oberes Drittel). 1 = ganze Seite.
     public var searchedTopShare: Double
@@ -64,17 +65,47 @@ public enum Redaction {
     }
 
     /// Aus erkannten Zeilen (Text und Lage, oben links gezählt) die zu schwärzenden Rechtecke bilden.
-    static func rects(from lines: [(String, CGRect)], config: RedactionConfig) -> [CGRect] {
+    /// `year` ist das laufende Jahr; daran unterscheidet sich ein Briefdatum von einem Geburtsdatum.
+    static func rects(from lines: [(String, CGRect)], config: RedactionConfig,
+                      year: Int = Calendar(identifier: .gregorian).component(.year, from: Date())) -> [CGRect] {
         let keywords = config.keywords.map { $0.lowercased() }
         // Kleinschreibung einmal je Zeile: Manche Apps suchen mit Tausenden Stichwörtern.
         let found = lines.map { (text: $0.0, box: $0.1, lowered: $0.0.lowercased()) }
             .filter { line in line.box.minY <= config.searchedTopShare && keywords.contains { announces($0, in: line.text, lowered: line.lowered) } }
-        var result = found.compactMap { bar(over: $0.box) }
-        // Steht nur das Feldwort da, ist der Eintrag eine eigene Zeile: daneben, sonst darunter.
-        for line in found where keywords.contains(where: { isLabelOnly(line.text, lowered: line.lowered, keyword: $0) }) {
-            for entry in entries(for: line.box, in: lines, besides: found.map(\.box)) where !result.contains(where: { covers($0, entry.box) }) {
-                if let rect = bar(over: entry.box, toRightEdge: entry.isBeside) { result.append(rect) }
+        let labels = found.map(\.box)
+        var result: [CGRect] = []
+        var empty: [(box: CGRect, right: CGFloat, below: [CGRect], isAddress: Bool)] = []
+        let fields = found.map { line in
+            let isEmpty = keywords.contains { isLabelOnly(line.text, lowered: line.lowered, keyword: $0) }
+            let isAddress = SecondColumn.isAddressField(line.text)
+            return (line: line, isEmpty: isEmpty, isAddress: isAddress,
+                    below: isEmpty ? entriesBelow(line.box, in: lines, besides: labels, isAddress: isAddress) : [])
+        }
+        let besideEmpty = fields.filter(\.isEmpty).flatMap { entriesBeside($0.line.box, in: lines, besides: labels) }
+        let names = SecondColumn.nameWords(found.map(\.text) + fields.flatMap { $0.below.map(\.text) } + lines.filter { besideEmpty.contains($0.1) }.map(\.0))
+        for (line, isEmpty, isAddress, below) in fields {
+            let field: SecondColumn.Field = isAddress && (!isEmpty || below.contains { SecondColumn.isStreet($0.text) }) ? .address
+                : !isEmpty && SecondColumn.isNumberField(line.text) ? .number : .other
+            // Neben einem leeren Feld ohne Schreiblinie könnte das Nächste der Eintrag selbst sein: nur mit großem Abstand Schluss.
+            let gap: CGFloat = isEmpty && !line.text.contains("__") && field != .address ? 0.15 : SecondColumn.gap
+            let right = rightEnd(of: line.box, in: lines, labels: labels, gap: gap, field: field, year: year, names: names)
+            if let rect = bar(over: line.box, to: right) { result.append(rect) }
+            if isEmpty { empty.append((line.box, right, below.map(\.box), isAddress)) }
+        }
+        // Steht nur das Feldwort da, ist der Eintrag eine eigene Zeile: daneben, sonst darunter. Eine Anschrift kann beides haben.
+        // Erst alles daneben, dann alles darunter: Ein schmaler Balken darunter soll keinen breiten daneben ersparen.
+        var below: [CGRect] = []
+        for label in empty {
+            let beside = entriesBeside(label.box, in: lines, besides: labels).filter { $0.minX < label.right }
+            for entry in beside where !result.contains(where: { covers($0, entry) }) {
+                // Der Eintrag kann etwas höher oder tiefer stehen als das Feldwort: Der Balken endet nie vor dem des Feldworts.
+                let right = max(label.right, rightEnd(of: entry, in: lines, labels: labels, gap: SecondColumn.gap, field: .other, year: year, names: names))
+                if let rect = bar(over: entry, to: right) { result.append(rect) }
             }
+            if beside.isEmpty || label.isAddress { below += label.below }
+        }
+        for entry in below where !result.contains(where: { covers($0, entry) }) {
+            if let rect = bar(over: entry, to: entry.maxX + entry.height * padding) { result.append(rect) }
         }
         return result
     }
@@ -85,44 +116,88 @@ public enum Redaction {
         return bar.minX <= box.minX + slack && bar.maxX >= box.maxX - slack && bar.minY <= box.minY + slack && bar.maxY >= box.maxY - slack
     }
 
-    /// Neben dem Feldwort reicht der Balken bis zum rechten Rand, über einer Zeile darunter nur so weit wie diese Zeile.
-    private static func bar(over box: CGRect, toRightEdge: Bool = true) -> CGRect? {
-        let padding = box.height * 0.35
-        let right = toRightEdge ? 1 : box.maxX + padding
-        let rect = CGRect(x: box.minX, y: box.minY - padding, width: right - box.minX, height: box.height + 2 * padding)
+    private static let padding: CGFloat = 0.35
+
+    private static func bar(over box: CGRect, to right: CGFloat) -> CGRect? {
+        let margin = box.height * padding
+        let rect = CGRect(x: box.minX, y: box.minY - margin, width: right - box.minX, height: box.height + 2 * margin)
             .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
         return rect.isNull || rect.isEmpty ? nil : rect
     }
 
-    /// Zeilen, die als Eintrag zu einem alleinstehenden Feldwort gehören. `labels` sind die Zeilen, die selbst ein Feldwort tragen.
-    private static func entries(for label: CGRect, in lines: [(String, CGRect)], besides labels: [CGRect]) -> [(box: CGRect, isBeside: Bool)] {
-        let others = lines.filter { !labels.contains($0.1) }
-        let beside = others.filter { abs($0.1.midY - label.midY) < max($0.1.height, label.height) * 0.75 && $0.1.minX >= label.maxX - 0.02 }
-        // Zwischen Feldwort und Eintrag steht kein weiteres Feldwort („Name   Klasse   Datum“ als Kopf einer Tabelle).
-        let nextLabel = labels.filter { abs($0.midY - label.midY) < label.height * 0.75 && $0.minX > label.maxX - 0.02 }.map(\.minX).min() ?? 1
-        let own = beside.filter { $0.1.minX < nextLabel }
-        if !own.isEmpty { return own.map { ($0.1, true) } }
-        let below = others.filter { text, box in
-            box.midY > label.maxY && box.minY - label.maxY < label.height * 1.5 && abs(box.minX - label.minX) < 0.15 && looksLikeEntry(text)
+    /// Wo der Balken über einem Feld endet: am rechten Rand oder kurz vor der zweiten Spalte. Die Lücke davor bleibt schwarz,
+    /// dort kann Handschrift stehen, die nicht erkannt wurde. Schluss ist nur, wenn von dort an alles in dieser Höhe
+    /// sicher nicht zum Feld gehört oder einen eigenen Balken hat.
+    private static func rightEnd(of box: CGRect, in lines: [(String, CGRect)], labels: [CGRect], gap: CGFloat, field: SecondColumn.Field, year: Int, names: Set<String>) -> CGFloat {
+        // Bei schiefem Foto wandert die Zeile nach oben oder unten: Zur Höhe des Felds gehört auch, was an seinen Nachbarn anschließt.
+        var row: [(String, CGRect)] = []
+        for line in lines.filter({ $0.1 != box && $0.1.maxX > box.maxX }).sorted(by: { $0.1.minX < $1.1.minX })
+        where sharesRow(line.1, with: box) || row.contains(where: { sharesRow(line.1, with: $0.1) }) {
+            row.append(line)
         }
-        guard let first = below.min(by: { $0.1.minY < $1.1.minY })?.1 else { return [] }
-        // Vor- und Nachname können als zwei Zeilen erkannt sein: alles in derselben Höhe bis zum nächsten Feldwort gehört dazu.
-        let row = others.filter { text, box in
-            abs(box.midY - first.midY) < first.height * 0.75 && box.minX > label.minX - 0.15 && box.minX < nextLabel && looksLikeEntry(text)
+        let isFree = row.map { !labels.contains($0.1) && SecondColumn.isUnrelated($0.0, to: field, year: year, names: names) }
+        var reached = box.maxX
+        for index in row.indices {
+            if isFree[index], row[index].1.minX - reached >= gap,
+               row.indices[index...].allSatisfy({ isFree[$0] || labels.contains(row[$0].1) }) {
+                return row[index].1.minX - 0.005
+            }
+            reached = max(reached, row[index].1.maxX)
         }
-        return row.map { ($0.1, false) }
+        return 1
+    }
+
+    private static func sharesRow(_ box: CGRect, with other: CGRect) -> Bool {
+        let margin = other.height * padding
+        return min(box.maxY, other.maxY + margin) - max(box.minY, other.minY - margin) > box.height * 0.2
+    }
+
+    /// Links vom nächsten Feldwort in derselben Höhe („Name   Klasse   Datum“ als Kopf einer Tabelle).
+    private static func nextLabel(after label: CGRect, in labels: [CGRect]) -> CGFloat {
+        labels.filter { abs($0.midY - label.midY) < label.height * 0.75 && $0.minX > label.maxX - 0.02 }.map(\.minX).min() ?? 1
+    }
+
+    /// Zeilen neben einem alleinstehenden Feldwort. `labels` sind die Zeilen, die selbst ein Feldwort tragen.
+    private static func entriesBeside(_ label: CGRect, in lines: [(String, CGRect)], besides labels: [CGRect]) -> [CGRect] {
+        let end = nextLabel(after: label, in: labels)
+        return lines.map(\.1).filter { box in
+            !labels.contains(box) && abs(box.midY - label.midY) < max(box.height, label.height) * 0.75 && box.minX >= label.maxX - 0.02 && box.minX < end
+        }
+    }
+
+    /// Zeilen unter einem alleinstehenden Feldwort, die sein Eintrag sein können; bei einer Anschrift der ganze Block.
+    private static func entriesBelow(_ label: CGRect, in lines: [(String, CGRect)], besides labels: [CGRect], isAddress: Bool) -> [(text: String, box: CGRect)] {
+        let end = nextLabel(after: label, in: labels)
+        let others = lines.filter { !labels.contains($0.1) && looksLikeEntry($0.0, isAddress: isAddress) }
+        var result: [(text: String, box: CGRect)] = []
+        var last = label
+        for _ in 0..<(isAddress ? 4 : 1) {
+            let below = others.filter { _, box in
+                box.midY > last.maxY && box.minY - last.maxY < label.height * 1.5 && abs(box.minX - label.minX) < 0.15
+            }
+            guard let first = below.min(by: { $0.1.minY < $1.1.minY })?.1 else { break }
+            // Vor- und Nachname können als zwei Zeilen erkannt sein: alles in derselben Höhe bis zum nächsten Feldwort gehört dazu.
+            result += others.filter { _, box in
+                abs(box.midY - first.midY) < first.height * 0.75 && box.minX > label.minX - 0.15 && box.minX < end
+            }.map { (text: $0.0, box: $0.1) }
+            last = first
+        }
+        return result
     }
 
     /// Kurz genug für Name, Klasse oder Datum; keine Frage, kein Satz, keine nummerierte Aufgabe, keine Rechnung, kein Betrag, keine Überschrift.
-    private static func looksLikeEntry(_ text: String) -> Bool {
-        text.split(whereSeparator: \.isWhitespace).count <= 4
-            && !matches("\\d\\s*=|=\\s*\\d|\\d\\s*[+−×÷·]\\s*\\d|[€$£]|\\d\\s*(?i:euro|eur|cent)(?!\\p{L})", text)
+    /// Straße und Hausnummer zählen immer, unter „Anschrift“ auch mit mehr Wörtern und in jeder Schreibweise.
+    private static func looksLikeEntry(_ text: String, isAddress: Bool) -> Bool {
+        if matches("\\d\\s*=|=\\s*\\d|\\d\\s*[+−×÷·]\\s*\\d|[€$£]|\\d\\s*(?i:euro|eur|cent)(?!\\p{L})", text) { return false }
+        if SecondColumn.isStreet(text) { return true }
+        if isAddress, SecondColumn.isAddressLine(text) { return true }
+        return text.split(whereSeparator: \.isWhitespace).count <= 4
             // Nur Wörter, die kaum in Namen vorkommen. „Das“, „La“ und „De“ fehlen mit Absicht (Das Gupta, La Rosa, De Vries).
             && !matches("^\\W*(?:(?i:der|die|ein|eine|the|les|los|gli|het)\\s+\\p{L}|\\p{L}*(?i:rechnen|rechnung|rechnungen|schreibung|aufgaben?|übung|übungen)\\W*$)", text)
             && !matches("[?.!:]\\s*$|^\\s*\\d+[.)]\\s*(?:\\p{L}|$)|^\\s*\\p{L}+\\.?\\s+\\d+\\s*[.:)]?\\s*$", text)
     }
 
-    private static func matches(_ pattern: String, _ text: String) -> Bool {
+    static func matches(_ pattern: String, _ text: String) -> Bool {
         text.range(of: pattern, options: .regularExpression) != nil
     }
 
