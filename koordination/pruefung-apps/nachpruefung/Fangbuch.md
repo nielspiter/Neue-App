@@ -57,3 +57,111 @@ Abnahme: Test auf der Platte: zwei Fänge mit Bild, löschen, neu öffnen, 0 Fä
 **P15 „Geprüft am 28.11.2026“ belegen**
 Problem: Die App nennt dieses Datum für alle fünf Länder. Laut Aufgabenliste waren Baden-Württemberg, Niedersachsen und die Schonzeiten NRW nicht bestätigbar; auch hier waren amtliche Volltexte gesperrt. Zander Hessen „keine Schonzeit“: nur für die Fassung 2016 gefunden, nicht für 2023.
 Änderung: Verordnungen im Volltext Zeile für Zeile vergleichen, danach Datum setzen; bis dahin unbestätigte Länder nicht als geprüft führen. Abnahme: Vergleichsliste mit Fundstelle je Zeile. Inhaber: **ja** (amtliche Seiten freigeben oder Volltexte liefern).
+
+---
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Aussage zum Aussehen. Vergleich mit Lauf 1 oben (8d8c236cc).
+
+| Stand | Commit | Beleg |
+| --- | --- | --- |
+| Zweig claude/fangbuch-leitbild | 5c9afb76f01f59c86f9d760682136a753d152bbe | **Kein Prüflauf auf GitHub** zu diesem Stand (`[skip ci]`); „189 Tests grün“ steht nur im Commit-Text |
+| Letzter grüner Lauf | 18f6776757b7c6e9fde0408e13f42bded70664d1 (22.12.) | Lauf 51091216692 |
+| Eigene Probe | `Rules.swift`, `Fish.swift`, `Models.swift` aus dem Stand, unter Linux übersetzt (SwiftData und Apple-Dienste durch Platzhalter ersetzt) | Zahlen unten |
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, sechs mittlere (N1 bis N6), alle mit kleinem Aufwand zu beheben. Die Regel-Tabellen rechnen richtig und zeigen nirgends „erlaubt“. Die Aufgaben P9 bis P14 aus Lauf 1 sind umgesetzt; P15 (amtlicher Vergleich) braucht weiter den Inhaber.
+
+Pfade ohne Zusatz liegen unter `Apps/Fangbuch/Sources`.
+
+## 1. Funktionen vorher und heute
+
+| Funktion | Heute | Urteil |
+| --- | --- | --- |
+| Foto, Art, Verwechslungsart, Länge als Spanne | da | bestanden, außer N1 und N3 |
+| Nachmessen, Messwert nur nach Bestätigung (P9) | da, `MeasureDraft`, `MeasurePage` | bestanden |
+| Schonmaß und Schonzeit für 5 Bundesländer, Kalender, Vereinsregel | da | bestanden, außer N3 |
+| Schonzeit-Erinnerung | ohne belegte Tabelle kein Schalter und keine Termine | bestanden, ehrlich |
+| Fangbuch, Suche, Rekorde, Köder, Beißzeit, Gewässer, Jahresliste | da | bestanden, außer N2 |
+| Fang ohne Foto, Teilen, Tabelle, Sicherung, Löschen, 8 Sprachen | da | bestanden |
+| Vorauswahl „zurückgesetzt“, solange nichts belegt ist | heute „Entnommen“, sobald die Zahlen passen | geändert, siehe N3 |
+
+Keine Funktion verloren. Einheiten: nur cm, °C und hPa, auch auf Englisch; Zoll und Pfund gab es nie und verspricht die App nicht.
+
+## 2. Neue Mängel
+
+### N1, mittel: Ohne KI-Adresse kommt eine Beispiel-Forelle als Ergebnis des eigenen Fotos und kostet eine Gratis-Prüfung
+Ablauf: Bau ohne Adresse, eigenes Foto. Nach etwa 2,6 s steht dort „Bachforelle, 49–55 cm“, Sicherheit hoch. Eines der drei Gratis-Fotos ist weg. Speichern geht, im Fangbuch fehlt danach jeder Beispiel-Hinweis.
+Ursache: `PROXY_BASE_URL` ist in `Config/Base.xcconfig:4` leer; `FangbuchApp.swift:16` gibt das Beispiel auch im Store-Bau mit; `FairCap.swift:93–95` liefert „brauchbar“ auch beim Beispiel, der Kern zählt dann. `testflight.yml` warnt bei fehlender Adresse nur und baut weiter. Einziger Hinweis ist eine kleine Zeile bei der Art (`CatchResultView.swift:341`).
+Häufigkeit: jedes Foto, solange die Adresse fehlt; mit Adresse nie.
+Lösung: Beispiel nur im Testbau; sonst „Zurzeit nicht möglich, es wurde nichts verschickt“. `return usable && !isDemo`. Beispiel nicht speicherbar.
+Test: `XCTAssertFalse(FairCap.noteResult(good, isDemo: true, …))`. Der vorhandene Test `testFailureAndDemoDoNotCount` ruft das auf, wirft die Antwort aber mit `_ =` weg und sieht den Fehler deshalb nicht.
+
+### N2, mittel: Neuer Rekord wird beim Speichern als „Erster Fang“ gemeldet
+Ablauf: Brachse 40 cm ist im Fangbuch. Neues Foto, Brachse 50 cm, Art bestätigt, gemessen, gespeichert. Es erscheint „Erster Fang: Brachse“, kein Rekord, kein Rekord-Abzeichen. In der Detailseite steht beim selben Fang „neuer Rekord“.
+Ursache: `CatchResultView.swift:56–59` nimmt den Namen der KI („Brachse“), gespeichert ist der feste Name („Brachse (Blei)“). Zeile 514 und 515 vergleichen die beiden Texte.
+Eigene Probe mit üblichen KI-Namen: falsch bei Brachse, Döbel, Barsch, Renke, Quappe, Aland (6 von 13); richtig bei Hecht, Zander, Karpfen, Wels, Aal, Schleie, Bachforelle. Barsch und Brachse sind Alltagsfische.
+Lösung: über die Kennung der Art vergleichen (`item.speciesName` statt `speciesName`).
+Test: gespeicherter Barsch 30 cm, neuer Fang mit KI-Name „Barsch“ 35 cm: Rekord muss wahr sein.
+
+### N3, mittel: Unsichere Art bekommt Haken und die Vorauswahl „Entnommen“
+Ablauf: Bayern, 20. Oktober. Eine Bachforelle (Schonzeit) wird mit Sicherheit „niedrig“ als Regenbogenforelle erkannt, die KI nennt keine Verwechslungsart. Nach dem Messen (40 cm) steht „über dem Schonmaß, laut Tabelle heute keine Schonzeit“ mit Haken, „Entnommen“ ist vorgewählt. Die Aufforderung, die Art zu bestätigen, kommt nie. Beim Barsch genügt das Foto, ganz ohne Messen.
+Ursache: `RuleCheck.evaluate(… confidence …)` gibt bei unbelegter Tabelle sofort zurück (`guard primary.verdict.isGreen`), und unbelegt sind derzeit alle Tabellen. `VerdictText.isClear` (`VerdictBlock.swift:197`) kennt die Sicherheit der Art nicht.
+Eigene Probe: gleiche Antwort bei „niedrig“, „mittel“, „hoch“ und „bestätigt“. Nennt die KI die Bachforelle als Verwechslungsart, kommt richtig „Schonzeit“. Vor diesem Umbau war ohne Grün „zurückgesetzt“ vorgewählt.
+Lösung: Haken und „Entnommen“ nur bei bestätigter Art; sonst „Art bestätigen“ und „Zurückgesetzt“. Bei Forellen und Lachs die festen Doppelgänger immer mitprüfen, auch wenn die KI keine nennt.
+Test: Regenbogenforelle „low“, 40 cm, Bayern, 20.10.: `isClear` muss falsch sein.
+
+### N4, mittel: Foto aus der Mediathek bekommt „jetzt“ und „hier“ als Fangzeit und Ort
+Ablauf: Morgens am See fotografiert, abends zu Hause über die Mediathek ausgewertet. Der Fang trägt die Abendzeit, das Wetter und den ungefähren Ort von zu Hause. Folge: falsche Beißzeit, falscher Luftdruck, „Route in Karten“ führt nach Hause, am Rand einer Schonzeit das Urteil für den falschen Tag.
+Ursache: `CatchResultView.swift:54` setzt immer die aktuelle Zeit. Der Kern bietet die Mediathek an (`CaptureView.swift:367`), gibt das Aufnahmedatum aber nicht weiter. Die Prüfung „nur frische Fänge“ (`CatchWeather.swift:20, 90`) sieht deshalb immer „gerade eben“. Die Ergebnisseite zeigt keinen Tag. Wird der Tag später berichtigt, bleiben Wetter und Ort stehen.
+Lösung: Aufnahmedatum des Fotos lesen (bleibt auf dem Gerät) und als Fangzeit zeigen, änderbar; ohne Datum fragen „Jetzt gefangen?“. Bei älteren Fotos kein Wetter und kein Ort. Beim Berichtigen des Tages automatisches Wetter entfernen.
+Test: Bild mit Aufnahmedatum gestern: Fangdatum gestern, kein Wetter, kein Ort.
+
+### N5, mittel: Laden-Text verspricht eine Gewichts-Schätzung, die nirgends steht
+`STORE.md:60` („Art, Länge und Gewicht sind Schätzungen aus dem Foto“), ebenso in allen sieben anderen Sprachen (Zeilen 112, 160, 208, 256, 304, 352, 400) und in den Hinweisen für Apple (535, 555). Die KI liefert das Gewicht, es wird gespeichert (`Models.swift:265`) und in der Sicherung mitgenommen, aber auf keiner Seite gezeigt; `CatchInsights.weight` wird nie aufgerufen.
+Lösung: Gewicht als „ca. … aus dem Foto geschätzt“ zeigen und eintragbar machen, oder aus dem Laden-Text streichen.
+Test: Ergebnis mit 1800 g zeigt „ca. 1,8 kg“, ohne Bezug im Bild kein Gewicht.
+
+### N6, mittel: Angabe C617.1 fehlt in der Datenschutz-Datei
+`Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der Kern liest Änderungsdaten von Dateien (`ResultCache.swift:62–65`) und hat keine eigene Datei. Folge: Apple kann den Upload beanstanden; für den Angler ohne Wirkung.
+Lösung: `NSPrivacyAccessedAPICategoryFileTimestamp` mit `C617.1` ergänzen. Test: Datei im fertigen Paket lesen und den Eintrag prüfen.
+
+## 3. Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+| --- | --- | --- |
+| K1 | 49,8 cm wird als „50 cm“ gezeigt und zugleich „unter dem Schonmaß 50 cm“ genannt (Probe). Urteil richtig, Anzeige rundet auf halbe cm. Nur bei getippten Zehnteln | Gemessenes mit einer Nachkommastelle zeigen |
+| K2 | Jahresliste trennt „Ammersee“ und „ammersee“ in zwei Abschnitte, der Gewässer-Reiter fasst sie zusammen (Probe) | gleicher Schlüssel wie `CatchInsights.waters` |
+| K3 | „Beste Tageszeit“ und „bester Köder“ werden auch bei Gleichstand genannt, der Köder kann „Anderer“ heißen (`BiteView.swift:142`, `RecordsView.swift:125`) | bei Gleichstand nichts oder beide nennen |
+| K4 | „Der erste kommt über den Knopf unten“ (`me.summary.empty`), der Knopf steht oben neben dem Titel | Text ändern |
+| K5 | Nachmessen beginnt mit der Schätzung als Zahl; ein Tipp macht daraus „selbst gemessen“ | Feld leer beginnen, Schätzung daneben |
+| K6 | Sicherung wird als eine Datei samt Fotos im Speicher gebaut; Verhalten bei sehr vielen Fängen offen | am Gerät mit 1000 Fängen prüfen |
+
+## 4. Schwerpunkte im Einzelnen
+
+| Punkt | Ergebnis | Beleg |
+| --- | --- | --- |
+| Schonzeit je Tag, Jahreswechsel, Grenztage | bestanden | eigene Probe: 19 Gebiete, alle Arten, jeder Tag 2026 und 2027, je 0:01 und 23:56 Uhr, 1.081.860 Fälle, 0 Abweichungen von der eigenen Nachrechnung |
+| Nie „erlaubt“ ohne Beleg | bestanden | dieselbe Probe mit bestätigter Art und 500 cm: 0-mal Grün. Offen bleibt N3 (Haken ohne Grün) |
+| Mindestmaß an der Grenze | bestanden | 330 Fälle (0,5 und 0,1 darunter, genau, darüber), 0 Fehler |
+| Gebiet, Stand und Quelle an der Aussage | bestanden | „Tabelle …, nicht amtlich bestätigt“ und amtliche Stelle stehen am Urteil und am Kalender; Tests `LieferstandTests` |
+| Vor Beginn der Tabelle und nach Ablauf (31.12.2027) | bestanden | keine Auskunft, 6.954 Fälle; `testExpiredTableGivesNoAnswer`, `testOldCatchIsNotJudgedByANewerVersion` |
+| 29. Februar | bestanden | `testLeapDayBelongsToTheSeason` (gelesen) |
+| Bodensee, Küste | bestanden | `WaterScope`, `testLakeConstanceAndCoastGetNoAnswer` (gelesen) |
+| Rekorde, Durchschnitt, Köder, Tageszeit, Monate | bestanden | 2.000 Zufallsverläufe mit bis zu 40 Fängen, 0 Abweichungen. Der Fehler N2 liegt davor, beim übergebenen Namen |
+| Fangplätze bleiben privat | bestanden | Teilen ohne Gewässer als Standard, nie Koordinaten; Fotos neu geschrieben ohne Ort (`testStoredPhotoHasNoLocation`); Tabelle ohne Koordinaten; Sicherung enthält den gerundeten Ort und sagt es |
+| Löschen | bestanden | Rückfrage, Fehlermeldung, spätes Wetter schreibt nicht mehr; Kern leert den Zwischenspeicher (`CoreServices.swift:211`) |
+| Sicherung | bestanden | feste Kennung verhindert Doppelte; `testBackupSurvivesNewPhoneAndRestart` (gelesen) |
+| Abgeschaltete Teile | bestanden | nur die Erinnerung; dafür gibt es keinen toten Schalter |
+| Was das Gerät verlässt | bestanden | Datenblatt in `APP.md` und Datenschutzseite decken Foto, Sprache, Region, Zielfische, Notiz, Wetter-Ort |
+
+**Tests:** 83 in Lauf 1, heute 189. Sechs entfielen (`testBoardScale`, `testBoardScaleStart`, `testLengthBarFractions`, `testMeSummary`, `testSeasonTodaySegments`, `testTodayPage`), alle zu Ansichten, die es nicht mehr gibt. Keine Prüfung zu Regeln, Rekorden oder Datenschutz entfernt. Lücken: N1 bis N4 haben keinen Test.
+**Sprachen:** `scripts/check_strings.py`: „Übersetzungen OK“; die Warnungen zu pauschalen Datenschutz-Sätzen betreffen nicht Fangbuch.
+
+## 5. Nicht prüfbar
+- Die 189 Tests selbst (kein Lauf auf GitHub, hier kein Mac); Bedienung am Gerät, Wetterdienst, Kauf, echte Sicherungsdatei.
+- Ob die Zahlen der Tabellen dem amtlichen Text entsprechen (P15). **Inhaber: ja**, Volltexte nötig.
+- Treffsicherheit der KI bei Art und Länge und welche Artnamen sie wirklich schreibt (N2 mit üblichen Namen gerechnet).
+- Ob für den Store-Bau eine KI-Adresse hinterlegt ist (N1).
+
+**Wartet auf Fotos:** echtes Foto eines Fischs neben einem Maßband; Lage der Striche an Maul und Schwanzende auf echten Fotos.
