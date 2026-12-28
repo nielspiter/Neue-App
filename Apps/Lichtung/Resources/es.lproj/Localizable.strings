@@ -273,6 +273,8 @@
 "marked.title" = "Marcadas";
 "me.about" = "Suscripción, privacidad y ayuda";
 "me.help" = "Ayuda";
+"help.pull" = "En la página «FotoSaldo», desliza hacia abajo para buscar de nuevo.";
+"help.estimate" = "«aprox.»: tamaño de archivo estimado.";
 "pass.go" = "%d se van";
 "pass.go.one" = "1 se va";
 "pass.stay" = "%d se quedan";

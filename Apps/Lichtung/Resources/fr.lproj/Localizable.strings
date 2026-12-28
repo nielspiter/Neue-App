@@ -273,6 +273,8 @@
 "marked.title" = "Mises de côté";
 "me.about" = "Abonnement, vie privée, aide";
 "me.help" = "Aide";
+"help.pull" = "Sur la page « FotoSaldo », tire vers le bas pour relancer la recherche.";
+"help.estimate" = "« env. » : taille de fichier estimée.";
 "pass.go" = "%d partent";
 "pass.go.one" = "1 part";
 "pass.stay" = "%d restent";

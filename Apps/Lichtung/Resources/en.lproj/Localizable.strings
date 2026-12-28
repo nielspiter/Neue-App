@@ -273,6 +273,8 @@
 "marked.title" = "Marked";
 "me.about" = "Plan, privacy and help";
 "me.help" = "Help";
+"help.pull" = "Pull down on the “FotoSaldo” page to look again.";
+"help.estimate" = "“about” means the file size is estimated.";
 "pass.go" = "%d go";
 "pass.go.one" = "1 goes";
 "pass.stay" = "%d stay";

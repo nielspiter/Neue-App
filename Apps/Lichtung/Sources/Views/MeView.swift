@@ -14,6 +14,7 @@ struct MeView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(LichtLanguage.key) private var language = ""
     @AppStorage(LibraryStore.reminderKey) private var reminderOn = false
     @State private var reminderDenied = false
@@ -28,11 +29,19 @@ struct MeView: View {
             }
             .shotReady(.page("me"))
             .navigationDestination(for: MeRoute.self) { _ in AboutPage().shotReady(.page("about")) }
-            .task { await core.purchases.loadProducts() }
+            // Die Seite bleibt beim Wechseln stehen, darum hängt beides daran, dass sie zu sehen ist (Nachprüfung 28.12.2026, S1).
+            .task(id: isShown) { if isShown { await core.purchases.loadProducts() } }
             // Der Schalter zeigt nur „ein“, wenn die Erinnerung wirklich geplant ist und erscheinen darf.
-            .task { if !store.isDemo, reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false } }
+            .task(id: isShown) {
+                if isShown, !store.isDemo, reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false }
+            }
         }
     }
+
+    private var isShown: Bool { Self.isShown(tab: store.tab, phase: scenePhase) }
+
+    /// Wird bei jedem Wechsel auf „Ich“ und bei jeder Rückkehr in die App neu wahr.
+    static func isShown(tab: String, phase: ScenePhase) -> Bool { tab == "me" && phase == .active }
 
     // MARK: Gelöscht seit Beginn
 
@@ -242,7 +251,8 @@ private struct AboutPage: View {
 
     private var help: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHead(title: T("me.help")).padding(.bottom, 4)
+            SectionHead(title: T("me.help"))
+            Hint(T("help.pull") + " " + T("help.estimate")).padding(.top, 4).padding(.bottom, 8)
             if let support = core.config.legal.support { row(CoreText.current("settings.support")) { openURL(support) } }
             row(T("me.terms")) { openURL(core.config.legal.terms) }
             row(CoreText.current("settings.restartIntro")) { UserDefaults.standard.set(IntroStage.questions, forKey: IntroStage.key) }

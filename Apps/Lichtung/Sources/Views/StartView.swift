@@ -114,19 +114,22 @@ struct StartView: View {
         return steps(report).first.map { (T("start.review.\($0.rawValue)"), $0) }
     }
 
-    /// Bereiche, in denen es etwas zu tun gibt: zuerst nach Größe, dann was noch zu prüfen oder zu lesen ist, dann große Videos. Ganz am Ende,
-    /// was schon durchgesehen ist und bleiben soll (verschonte Kopien, abgewählte Tickets).
+    /// Bereiche, in denen es etwas zu tun gibt: zuerst nach Größe, dann was noch zu prüfen oder zu lesen ist, dann große Videos.
     static func steps(_ report: LibraryReport) -> [AreaKind] {
-        let all = rows(report)
-        let rest = all.filter { report.bytes($0) == 0 }
-        func isDone(_ area: AreaKind) -> Bool {
+        let done = reviewed(report)
+        return rows(report).filter { !done.contains($0) } + (report.count(.videos) > 0 ? [.videos] : [])
+    }
+
+    /// Bereiche, in denen alles Übrige bleiben soll (verschonte Kopien, abgewählte Tickets). Dort ist nichts mehr zu tun; erreichbar bleiben sie.
+    static func reviewed(_ report: LibraryReport) -> [AreaKind] {
+        rows(report).filter { area in
+            guard report.bytes(area) == 0 else { return false }
             switch area {
             case .duplicates: return true
             case .expired: return report.expired.allSatisfy(\.isSure)
             default: return false
             }
         }
-        return all.filter { report.bytes($0) > 0 } + rest.filter { !isDone($0) } + (report.count(.videos) > 0 ? [.videos] : []) + rest.filter(isDone)
     }
 
     /// Wohin es von einem leeren Bereich aus weitergeht; nil = nirgends mehr etwas.
@@ -329,10 +332,12 @@ struct StartView: View {
         .accessibilityIdentifier("start.area.\(area.rawValue)")
     }
 
-    /// „8 zum Prüfen“, „3 Kopien“ (alle verschont), „ungelesen“
+    /// „8 zum Prüfen“, „1 Bild“ (abgewähltes Ticket), „3 Kopien“ (alle verschont), „ungelesen“
     static func openValue(_ area: AreaKind, _ report: LibraryReport) -> String {
         switch area {
-        case .expired: return T("expired.unsure", report.expired.count)
+        case .expired:
+            let unsure = report.expired.filter { !$0.isSure }.count
+            return unsure > 0 ? T("expired.unsure", unsure) : TCount("series.count", report.expired.count)
         case .duplicates: return TCount("dups.copies", report.count(.duplicates))
         default: return T("old.badge")
         }
@@ -345,6 +350,10 @@ struct StartView: View {
             Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             KeptGrid(photos: Self.newest(report, without: store.choices.trashIDs)).padding(.bottom, 16)
+            ForEach(Self.reviewed(report), id: \.self) { area in
+                unread(area, report)
+                ThinRule()
+            }
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
                 LineRow(title: T("start.since", Fmt.month(first)),
                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)), mutedTitle: true, minHeight: 36)
@@ -354,9 +363,11 @@ struct StartView: View {
         }
     }
 
-    /// Die neuesten Fotos, ohne Vorgemerktes. Volle Reihen zu vier, höchstens drei; bei weniger als vier Fotos eine kurze Reihe.
+    /// Die neuesten Fotos, die wirklich bleiben: ohne Vorgemerktes, ohne jeden Vorschlag und ohne alles, was noch zu prüfen ist. Volle Reihen
+    /// zu vier; bei weniger als vier Fotos eine kurze Reihe. Fallen neue Bilder weg, rücken keine älteren als „neueste“ nach.
     static func newest(_ report: LibraryReport, without away: Set<String>, most: Int = 12) -> [LibItem] {
-        let photos = report.items.filter { !$0.isVideo && !away.contains($0.id) }.prefix(most)
+        let open = Set(LibraryReport.counted.flatMap { report.candidates($0).map(\.id) } + report.expired.map(\.id) + report.oldScreenshots.map(\.id))
+        let photos = report.items.filter { !$0.isVideo }.prefix(most).filter { !away.contains($0.id) && !open.contains($0.id) }
         let whole = photos.count < 4 ? photos.count : photos.count / 4 * 4
         return Array(photos.prefix(whole))
     }

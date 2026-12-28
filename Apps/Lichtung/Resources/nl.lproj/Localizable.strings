@@ -273,6 +273,8 @@
 "marked.title" = "Gemarkeerd";
 "me.about" = "Abonnement, privacy en hulp";
 "me.help" = "Hulp";
+"help.pull" = "Trek op de pagina ‘FotoSaldo’ omlaag om opnieuw te zoeken.";
+"help.estimate" = "‘ca.’ betekent: bestandsgrootte geschat.";
 "pass.go" = "%d gaan weg";
 "pass.go.one" = "1 gaat weg";
 "pass.stay" = "%d blijven";

@@ -116,10 +116,14 @@ final class LibraryStore {
             progress = 0.42
             return
         case "areaEmpty":
-            // Nur der gezeigte Bereich ist leer; der Hauptknopf führt zum nächsten mit Fund.
+            // Nur der gezeigte Bereich ist leer; der Hauptknopf führt zum nächsten mit Fund. Seine Bilder gibt es dann auch nicht, sonst
+            // stünde die abgelaufene Bordkarte unter „bleiben“.
             switch shot.string(forKey: "startTab") {
             case "series": base?.series = []
-            case "expired": base?.expired = []
+            case "expired":
+                let gone = Set(base?.expired.map(\.id) ?? [])
+                base?.items.removeAll { gone.contains($0.id) }
+                base?.expired = []
             case "duplicates": base?.duplicates = []
             case "videos": base?.videos = []
             case "old": base?.oldScreenshots = []
