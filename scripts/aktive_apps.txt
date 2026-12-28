@@ -1,3 +1,1 @@
-# Eigener Zweig dieser App: Die CI baut hier nur Autolupe (Rondaro), auch bei Kern-Änderungen.
-# Regel: docs/BAUHANDBUCH.md auf claude/project-thread-cznay1 („nennt nur die eigene App“).
 Autolupe
