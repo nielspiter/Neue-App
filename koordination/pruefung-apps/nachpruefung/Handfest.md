@@ -270,7 +270,7 @@ Kurze Nachprüfung von M1, R1, R2, dem geänderten Test und neuen Fehlern. Nur F
 | Stand | Commit | Beleg |
 |---|---|---|
 | Geprüft | `399f05237` (`claude/handfest-erechnung`) gegen `136255d8d` | Änderungen gelesen, Rechnungs-Code auf Linux übersetzt, eigene Zufallsfolgen |
-| Mac | CI 52215147244 (Prüfzweig `claude/pruef-handfest3`) | **offen**, beim Nachsehen in der Warteschlange. Der Lauf davor (52212204951) wurde beim Bau abgebrochen, ohne Ergebnis |
+| Mac | CI 52215147244 (Prüfzweig `claude/pruef-handfest3`) | **offen**, beim Nachsehen noch im Bau. Der Lauf davor (52212204951) wurde beim Bau abgebrochen, ohne Ergebnis |
 
 **Urteil: Funktion bestanden.** M1 und R2 sind behoben, R1 bis auf einen kleinen Rest. Kein schwerer, kein mittlerer Mangel offen, zwei kleine. Vor der Freigabe muss der Mac-Lauf grün sein.
 
@@ -288,7 +288,7 @@ Kurze Nachprüfung von M1, R1, R2, dem geänderten Test und neuen Fehlern. Nur F
 - **Nummern:** 18 eigene Formate, je 140 weitere Rechnungen über zwei Jahreswechsel, alle Antworten durchgespielt: **keine doppelte Nummer**, nie mehr als eine Frage.
 
 ## 3. Geänderter Test
-`testAfterTheTermMarkPaidTakesTheFullAmount` heißt jetzt `testAfterTheTermTheAppStillAsks`. Die neue Erwartung ist richtig, denn die alte schrieb den Mangel M1 fest. Der volle Betrag nach der Frist bleibt mitgeprüft, neu sind Skonto nach der Frist und „ohne Vereinbarung keine Frage“. **Nicht abgeschwächt**, kein Test entfernt, fünf neue. Welche Knöpfe das Blatt öffnen, prüft kein Test.
+`testAfterTheTermMarkPaidTakesTheFullAmount` heißt jetzt `testAfterTheTermTheAppStillAsks`. Die neue Erwartung ist richtig, denn die alte schrieb den Mangel M1 fest. Der volle Betrag nach der Frist bleibt mitgeprüft, neu sind Skonto nach der Frist und „ohne Vereinbarung keine Frage“. **Nicht abgeschwächt**, kein Test entfernt, sechs neue. Welche Knöpfe das Blatt öffnen, prüft kein Test.
 
 ## 4. Kleine Mängel
 | Nr. | Ablauf und Ursache | Lösung und Test |
