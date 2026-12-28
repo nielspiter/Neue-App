@@ -1,0 +1,162 @@
+{
+"Rasenrat": {
+"sha": "568957d7db0c8e9e833a07b5fc4a3d300b27b29c",
+"ok": true
+},
+"Leichtraum": {
+"sha": "5740b9c3191402be27c1b6696789895c1182e022",
+"ok": true
+},
+"Laechelcheck": {
+"sha": "d52f1c23ae5a9d6d94c7501194467954c14331ab",
+"ok": true
+},
+"Gruenteller": {
+"sha": "7b174f2d1d894e76c6928debfcea309668225c1a",
+"ok": true
+},
+"Haarbild": {
+"sha": "7c954e5f8fbd966530c5afe102214624e64e38ea",
+"ok": true
+},
+"Stilfaden": {
+"sha": "67fa4d4ea7786419eb52a41a0d9bdf51e4071a99",
+"ok": true
+},
+"Pfotencheck": {
+"sha": "69234c27baeffe47d93e45dc0ef2fff4dafdf689",
+"ok": true
+},
+"Habgut": {
+"sha": "df20324a2f81df127734ec604fb506daa0de15ec",
+"ok": true
+},
+"Farbsaison": {
+"sha": "0dc8df6b53e5dacdbb41c74296f51f225e41c988",
+"ok": true
+},
+"Menuewahl": {
+"sha": "aabfbdce1f317ef65372ce12c6cc1af64b532b50",
+"ok": true
+},
+"Formwerk": {
+"sha": "1cda4342ea98fc080049ffb7376d4c4628bfae71",
+"ok": true
+},
+"Rotstift": {
+"sha": "1fea8d4daa40d97564f8b9901925ffc559e1d5a0",
+"ok": true
+},
+"Wandklar": {
+"sha": "d3d93edfb09650f84dd801c83e706c3dd95ecd77",
+"ok": false
+},
+"Handfest": {
+"sha": "479672eb98c4742399f1ff5a85db8d0dbbf68ad2",
+"ok": true
+},
+"Schaltpult": {
+"sha": "7f113696714eca42adc70a91de42fb19ccd4f20d",
+"ok": false
+},
+"Fangbuch": {
+"sha": "0af95df05fece5a028e7c42cb927450de8ae09bc",
+"ok": false
+},
+"Rezeptheft": {
+"sha": "b0d6f8f2d545dc94c3cb7721c06848fcc1a76ffc",
+"ok": false
+},
+"Wiederwert": {
+"sha": "d9deae01fdebd8f0a05efed58c3eaf9928020a9e",
+"ok": false
+},
+"Fundwert": {
+"sha": "74a4b52d1ccc99caa1cbff4c0adc62194cd3defd",
+"ok": true
+},
+"Ketoblick": {
+"sha": "8102bcd537ee22823f1d6e0ad636311700f3faf5",
+"ok": true
+},
+"Kartenwert": {
+"sha": "2e6fa3c500e17535dcf0d91e4c5aa002ab55b5f6",
+"ok": true
+},
+"Astrologie": {
+"sha": "f70729c3cef8443412c6d1c1da3e2bf4111321da",
+"ok": false
+},
+"Preiswacht": {
+"sha": "2afe688064a970171e576b35fbf0363cc8052454",
+"ok": false
+},
+"BibelGlaube": {
+"sha": "711640e514bc729c0746909d207b05328c94adab",
+"ok": false
+},
+"Hausakte": {
+"sha": "7393c7a07ca8596fbd4a8181760bbdb5c617a935",
+"ok": true
+},
+"Hausrunde": {
+"sha": "73cc3d7d1d0bcc505746a5fb956c468d4c9398ea",
+"ok": true
+},
+"MedizinWissen": {
+"sha": "99165599987851adf2e1dd0711cefd4cda440af0",
+"ok": true
+},
+"Paketlotse": {
+"sha": "0b0e5f0db30ec296a283cb7e17b33bad7deacb9d",
+"ok": true
+},
+"Pulsbuch": {
+"sha": "915941260881fa7c4241e2be65d005accdc1803b",
+"ok": true
+},
+"Startbahn": {
+"sha": "003a9f9e45a1ef114cac8a4ead3a95da197da0df",
+"ok": true
+},
+"Monatsrest": {
+"sha": "6828c17ef52fb086a1e33949b108fc061aa388af",
+"ok": false
+},
+"Boerse": {
+"sha": "e93b478cfac0045d8151a263bf00384c774503e3",
+"ok": true
+},
+"Zyklus": {
+"sha": "4ef18978e8d5109cbbbf4fa95af9548f43510890",
+"ok": true
+},
+"JagdKarte": {
+"sha": "1f6734bd82e0c12e5ac1ba988ed59faf16090fc4",
+"ok": false
+},
+"Lichtung": {
+"sha": "681d9da83dc8426829ab085d75ebbed5fcc78aba",
+"ok": false
+},
+"Pendelplan": {
+"sha": "80262e2d1a1f71dbb268f2c5254113d93133f290",
+"ok": true
+},
+"SchlafTagebuch": {
+"sha": "06ae241246cac4a85e8faa41cf93a23c75495c22",
+"ok": true
+},
+"Zeilenweise": {
+"sha": "864281cc02679eb7407344231d3adf25db49c12d",
+"ok": false
+},
+"Blattkunde": {
+"sha": "a71eb6fc6635ac9c4dbd145b34350da60973c35a",
+"ok": true
+},
+"Restitu": {
+"sha": "7e40d5f3dd84ba64710c9943cd8d81921fe9d701",
+"ok": true
+}
+}

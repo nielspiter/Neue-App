@@ -13,6 +13,20 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 | Zugang 2 | 28.12.2026, 13:10 UTC | Apps Nr. 2–56 und 59 sowie 57 und 58 (eigener Chat) | Funktion am Quelltext bestanden (56 von 59): 1–43, 45–56, 59; im Umbau oder in Nachprüfung: 44. Nr. 1 (Wiederwert): Funktion Lauf 8 am 27.12. bestanden, Design-Fotos nur mit Schlüssel aus Zugang 1. Prüfläufe, Fotos und Design-Noten folgen; GitHub-Macs sind der Engpass (rund 90 Läufe warten). Nächster Schritt: Übergaben der Bauer aufnehmen, Nachprüfer wecken, bei fertigen Fotos drei neue blinde Design-Prüfer. Kern: Zwischenspeicher (vier Commits) wartet auf Kern-Tests 52258647057; Aufnahmezeit, Schwärzung, Preisspannen (dab72d723, 68782e85f, 91811470e) geprüft, Lauf 52271569919; alles kommt gebündelt als Kern-Paket (claude/pruef-kern-paket1, KERN-PAKET.md). Kauf-Test: Vergleichslauf 52258653616, erst Wortlaut mehrfach grün, dann alle. Stand je App immer in pruefung-apps/ABLAUF.md, Funde für alle Apps dort Nr. 5–41. Übersicht für Niels: Leitstand Zugang 2, Drive „02 Stand der Apps“ |
 | Zugang 1 | bis 27.12.2026 vormittags | nichts (keine Tokens bis 30.12., 11:00 Wien) | siehe unten |
 
+## Wechsel der Hauptarbeit (Inhaber, 28.12.2026, bindend)
+
+- Zugang 2 ist am 28.12. bei rund 90 % seines Kontingents. Es erneuert sich erst am **Samstag, 02.01.2027, 9:00 Wien**.
+- **Zugang 1 übernimmt die Hauptarbeit ab Mittwoch, 30.12.2026, 11:00 Wien.** Bis dahin arbeitet Zugang 2 nur noch sparsam weiter: laufende Umbauten sichern, prüfen, testen, Stand hier nachziehen.
+- Alles, was der andere Zugang braucht, liegt hier oder in der Drive-„Zentrale“. Nichts bleibt nur in einem Chat, Arbeitsordner oder Konto-Gedächtnis.
+
+**Lesereihenfolge für den übernehmenden Zugang**
+1. `WUENSCHE_INHABER.md`: alle Regeln und Wünsche (die untersten Abschnitte sind die neuesten).
+2. Diese Datei.
+3. `pruefung-apps/ABLAUF.md`: Stand der Prüfrunden je App (richtig, stabil, Design).
+4. `FUNKTION_STAND.md`: Stand des Funktionsumbaus je App samt nächstem Schritt; Kriterien in `FUNKTION_MESSWERTE.md`, Aufträge und Testskript in `werkzeuge/funktion/`.
+5. `FUNKTION_ENTSCHEIDUNGEN.md` und `FUER_NIELS_AM_ENDE.md`: was ein Ja des Inhabers braucht. Ohne Ja nicht tun, nicht warten, weiterarbeiten.
+6. Design: `docs/design/DESIGN_ARBEITSANWEISUNG.md` und `design-elemente/SOLL_IST.md`.
+
 ## Leitstand (eine Seite für alles, gleich in beiden Zugängen)
 
 | Zugang | Link | Wird erneuert |
@@ -29,6 +43,7 @@ Er zeigt Stand, Zeitplan und zu jeder App alle Bildschirme mit Datum. Quelle und
 3. Prüfen, ob dort dasselbe Google Drive verbunden ist. Wenn nicht, das Niels in einem Satz sagen.
 4. Wiederwert (Etikami): Design-Fotos entschlüsseln und die Design-Prüfung abschließen. Der Schlüssel liegt nur in Zugang 1.
 6. **Leitstand anlegen** nach `koordination/leitstand/README.md` (erstes Mal `--alles`), Link oben eintragen, Niels den Link schicken und eine tägliche Aufgabe „Leitstand aktualisieren“ einrichten.
+5. **Funktionsumbau fortsetzen** nach `FUNKTION_STAND.md` (Zweige `claude/funktion-<app>`): erst fehlende Mac-Tests und Nachkontrollen, dann in die App-Zweige übernehmen.
 7. **Neue Regeln vom 28.12. beachten** (WUENSCHE_INHABER.md, unterste Abschnitte): nichts veröffentlichen, sparsam mit dem Kontingent, gemeinsamer Leitstand.
 8. Danach weitere freie Apps übernehmen, von hinten her (ab Nr. 43 abwärts), damit sich die Zugänge nicht treffen. Apps, die oben als belegt stehen, nicht anfassen. Vor Beginn die eigene Zeile oben eintragen.
 

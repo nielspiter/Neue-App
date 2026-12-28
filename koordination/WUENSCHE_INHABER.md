@@ -112,3 +112,8 @@ Funktionen aller Apps parallel und ohne Rückfragen an messbaren Kriterien verbe
 Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-elemente/AUFTRAG_INHABER.md`. Bis die Sollbeschreibungen stehen, keine großen Design-Umbauten beginnen; Fehler beheben läuft weiter.
 
 **Dauerhaft für jedes Softwareprojekt**, auch neue und fertige (Inhaber 28.12.2026): `docs/design/DESIGN_ARBEITSANWEISUNG.md`. Dort stehen alle Maßstäbe des Inhabers und der Ablauf.
+
+## Alles zentral, beide Zugänge gleich (28.12.2026, dauerhaft, bindend)
+- Alle Soll-Anforderungen, festgelegten Regeln, Entscheidungen und Stände werden zentral abgelegt, damit beide Zugänge sie haben. Das gehört zur routinemäßigen Arbeit jeder Runde, ohne Erinnerung.
+- Technisches hier in `koordination/`, Privates in Google Drive „Claude Google/Zentrale“. Auch Arbeitsaufträge, Skripte und Zwischenergebnisse, ohne die der andere nicht weitermachen kann.
+- Zugang 1 übernimmt die Hauptarbeit ab Mittwoch, 30.12.2026, 11:00 Wien. Das Kontingent von Zugang 2 erneuert sich am Samstag, 02.01.2027, 9:00 Wien. Einstieg: `UEBERGABE_ZUGAENGE.md`.

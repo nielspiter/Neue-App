@@ -1,0 +1,238 @@
+{
+ "Briefklar": {
+  "zweig": "claude/pruefung-briefklar",
+  "stand": "36b4d42b9"
+ },
+ "Entdeckerfuchs": {
+  "zweig": "claude/pruefung-entdeckerfuchs",
+  "stand": "6c954343e"
+ },
+ "Farbsaison": {
+  "zweig": "claude/pruefung-farbsaison",
+  "stand": "5b4589f9e"
+ },
+ "Formwerk": {
+  "zweig": "claude/pruefung-formwerk",
+  "stand": "45ae70790"
+ },
+ "Gruenteller": {
+  "zweig": "claude/gruenteller-leitbild",
+  "stand": "6043e61d9"
+ },
+ "Haarbild": {
+  "zweig": "claude/pruefung-haarbild",
+  "stand": "075f9777b"
+ },
+ "Habgut": {
+  "zweig": "claude/pruefung-habgut",
+  "stand": "2734b476e"
+ },
+ "Ketoblick": {
+  "zweig": "claude/ketoblick-leitbild",
+  "stand": "e6d8f043c"
+ },
+ "Laechelcheck": {
+  "zweig": "claude/laechelcheck-leitbild",
+  "stand": "d6fccaf13"
+ },
+ "Leichtraum": {
+  "zweig": "claude/leichtraum-leitbild",
+  "stand": "fa78d89de"
+ },
+ "Menuewahl": {
+  "zweig": "claude/menuewahl-leitbild",
+  "stand": "027d961c1"
+ },
+ "Pfotencheck": {
+  "zweig": "claude/pruefung-pfotencheck",
+  "stand": "047d3c3ca"
+ },
+ "Rasenrat": {
+  "zweig": "claude/rasenrat-leitbild",
+  "stand": "2c7bfa195"
+ },
+ "Restlos": {
+  "zweig": "claude/pruefung-restlos",
+  "stand": "09ea5b2ec"
+ },
+ "Spurenfrei": {
+  "zweig": "claude/pruefung-spurenfrei",
+  "stand": "1b738fae8"
+ },
+ "Stilfaden": {
+  "zweig": "claude/pruefung-stilfaden",
+  "stand": "60259f15b"
+ },
+ "Bauchgefuehl": {
+  "zweig": "claude/schwangerschaft-leitbild",
+  "stand": "bb50d66a4"
+ },
+ "Fangbuch": {
+  "zweig": "claude/fangbuch-leitbild",
+  "stand": "3c4d5a3e3"
+ },
+ "Fundwert": {
+  "zweig": "claude/fundwert-leitbild",
+  "stand": "e95976264"
+ },
+ "GainPlate": {
+  "zweig": "claude/gp-0356-auswahl",
+  "stand": "a937ffa0b"
+ },
+ "Haltungscheck": {
+  "zweig": "claude/training-leitbild",
+  "stand": "b9a4cba06"
+ },
+ "Handfest": {
+  "zweig": "claude/handfest-erechnung",
+  "stand": "e11a6f4a6"
+ },
+ "Kartenwert": {
+  "zweig": "claude/kartenwert-leitbild",
+  "stand": "88a37d349"
+ },
+ "Rotstift": {
+  "zweig": "claude/hausaufgaben-leitbild",
+  "stand": "c8b94deed"
+ },
+ "Wandklar": {
+  "zweig": "claude/wandklar-leitbild",
+  "stand": "9f728a4f5"
+ },
+ "Wiederwert": {
+  "zweig": "claude/project-thread-e4wcma",
+  "stand": "45013bb4c"
+ },
+ "Zutatenklar": {
+  "zweig": "claude/zutatenklar-leitbild",
+  "stand": "d3c7491dc"
+ },
+ "Startbahn": {
+  "zweig": "claude/flugtracker-leitbild",
+  "stand": "a14a8a6c5"
+ },
+ "Paketlotse": {
+  "zweig": "claude/paket-leitbild",
+  "stand": "19a80666e"
+ },
+ "Preiswacht": {
+  "zweig": "claude/preisalarme-leitbild",
+  "stand": "c7de40eeb"
+ },
+ "Boerse": {
+  "zweig": "claude/boerse-leitbild",
+  "stand": "f3b7f0b7f"
+ },
+ "Heimtunnel": {
+  "zweig": "claude/vpn-leitbild",
+  "stand": "ee06e9e9b"
+ },
+ "Schaltpult": {
+  "zweig": "claude/fernbedienung-leitbild",
+  "stand": "08d41bd32"
+ },
+ "Hausrunde": {
+  "zweig": "claude/laufen-leitbild",
+  "stand": "6f91a6233"
+ },
+ "JagdKarte": {
+  "zweig": "claude/jagdkarte-leitbild",
+  "stand": "81b695bc3"
+ },
+ "Hausakte": {
+  "zweig": "claude/scanner-leitbild",
+  "stand": "f34627a3e"
+ },
+ "Lichtprobe": {
+  "zweig": "claude/fotobearbeitung-leitbild",
+  "stand": "03c58bef9"
+ },
+ "Lichtung": {
+  "zweig": "claude/speicher-leitbild",
+  "stand": "1d529cacd"
+ },
+ "Wortlaut": {
+  "zweig": "claude/mitschrift-leitbild",
+  "stand": "17f311ee1"
+ },
+ "Monatsrest": {
+  "zweig": "claude/haushaltsbuch-leitbild",
+  "stand": "75c9d12fd"
+ },
+ "Notenpult": {
+  "zweig": "claude/instrument-leitbild",
+  "stand": "151ae038a"
+ },
+ "Restitu": {
+  "zweig": "claude/sammelklagen-leitbild",
+  "stand": "fff81acbb"
+ },
+ "Zeilenweise": {
+  "zweig": "claude/uebersetzer-leitbild",
+  "stand": "f9a52cc4e"
+ },
+ "Astrologie": {
+  "zweig": "claude/astrologie-leitbild",
+  "stand": "3d1d872bc"
+ },
+ "Autolupe": {
+  "zweig": "claude/fahrzeugcheck-leitbild",
+  "stand": "630850c68"
+ },
+ "BibelGlaube": {
+  "zweig": "claude/bibel-leitbild",
+  "stand": "22623613a"
+ },
+ "Blattkunde": {
+  "zweig": "claude/pflanzen-leitbild",
+  "stand": "a0c5bae9f"
+ },
+ "MedizinWissen": {
+  "zweig": "claude/medizinwissen-leitbild",
+  "stand": "4c94e5c37"
+ },
+ "Nachgefragt": {
+  "zweig": "claude/kichat-leitbild",
+  "stand": "8bb8a9588"
+ },
+ "Pendelplan": {
+  "zweig": "claude/eltern-leitbild",
+  "stand": "cbd6072af"
+ },
+ "Pulsbuch": {
+  "zweig": "claude/blutdruck-leitbild",
+  "stand": "fe37a0d05"
+ },
+ "Rezeptheft": {
+  "zweig": "claude/rezepte-leitbild",
+  "stand": "dd5c66aa5"
+ },
+ "SchlafTagebuch": {
+  "zweig": "claude/schlaf-leitbild",
+  "stand": "5f4ac040b"
+ },
+ "Verabredet": {
+  "zweig": "claude/partnersuche-leitbild",
+  "stand": "ee1e0619a"
+ },
+ "Vorfahrt": {
+  "zweig": "claude/fuehrerschein-leitbild",
+  "stand": "48e40c251"
+ },
+ "Wegbuch": {
+  "zweig": "claude/fahrtenbuch-leitbild",
+  "stand": "830f5c863"
+ },
+ "Wohnidee": {
+  "zweig": "claude/einrichten-leitbild",
+  "stand": "03997e1bf"
+ },
+ "Wortfang": {
+  "zweig": "claude/sprachen-leitbild",
+  "stand": "553c17b79"
+ },
+ "Zyklus": {
+  "zweig": "claude/zyklus-leitbild",
+  "stand": "7b366b8df"
+ }
+}

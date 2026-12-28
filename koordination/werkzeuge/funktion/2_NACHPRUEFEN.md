@@ -1,0 +1,6 @@
+# Unabhängige Nachprüfung der Funktionspunkte
+Du hast nicht mitgebaut. S = eigener Arbeitsordner; S/cz = dieser Zweig, S/fmbau/<app> = Arbeitsbaum des App-Zweigs, S/quelle = ausgecheckte App-Quellen. Je App: Aufgaben S/cz/koordination/funktion-messung/<App>.json; Arbeitsbaum S/fmbau/<app klein> (nur lesen). Unterschied: `git diff <stand aus der JSON-Datei> -- Apps/<App>` (bzw. ab dem Commit vor den Funktions-Commits; `git log`).
+Versuche jede Änderung zu widerlegen: Kette von der Taste bis zur Wirkung, Sonderfälle (Abbruch, kein Netz, Erlaubnis verweigert, Neustart, alte gespeicherte Daten, Update mitten im Fragebogen, Gratis-Zähler, Zustimmung vor dem Senden, Datenschutz-Zusagen, Warnhinweise und Schutzregeln, Doppeltes, Datenverlust), Texte in allen Sprachen sinngemäß richtig, Tests prüfen wirklich die Wirkung und sind nirgends abgeschwächt. Auch: Ist etwas weggefallen, das jemand braucht?
+Mängel nur mit Beleg Datei:Zeile und genauem Ablauf, der schiefgeht; schwer / mittel / klein. Keine Geschmacksfragen, nichts Altes, das nicht mit der Änderung zu tun hat (außer schwer).
+Ergebnis nach S/cz/koordination/funktion-messung/pruefung/<App>.md (kurz: Urteil je Aufgabe, Mängel). Nichts ändern, nichts committen, keine Agenten, kein sed/awk.
+Antwort: je App eine Zeile: bestanden / nicht bestanden, Zahl schwer/mittel/klein, wichtigster Mangel.

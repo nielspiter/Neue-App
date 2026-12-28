@@ -217,3 +217,7 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 ## 2026-12-27 | alle Projekte | Übergabe an Zugang 1 für den 30.12.
 Zuerst `koordination/UEBERGABE_ZUGAENGE.md` lesen: Stand, belegte Apps und Startliste. Auftrag des Inhabers: Projektwissen immer gemeinsam ablegen.
 Was sich dadurch ändert: Kein Stand bleibt mehr nur in einem Leitstand, Chat oder Konto-Gedächtnis.
+
+## 2026-12-28 | alle Projekte | Hauptarbeit ab 30.12., 11:00 Wien bei Zugang 1
+Einstieg `koordination/UEBERGABE_ZUGAENGE.md`, Abschnitt „Wechsel der Hauptarbeit“. Neu seit dem 27.12.: Funktionsumbau aller Apps (`koordination/FUNKTION_STAND.md`, Zweige `claude/funktion-<app>`), Regeln „Funktion zuerst“, „Nichts veröffentlichen“, „Sparsam“, „Kein KI-Look“, Vergleich mit den Marktführern (`design-elemente/SOLL_IST.md`).
+Was sich dadurch ändert: Vor jedem Bau einer App ihren Funktionszweig übernehmen, sonst gehen die Umbauten verloren.
