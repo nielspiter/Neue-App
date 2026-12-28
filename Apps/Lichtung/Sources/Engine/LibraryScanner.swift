@@ -264,8 +264,8 @@ final class LibraryScanner {
 
 /// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
 enum ReadingCache {
-    /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
-    static let version = 8
+    /// Bei jeder Änderung an `ExpiryParser` oder `SureRule` erhöhen, dann wird neu gelesen.
+    static let version = 9
     /// Dateien früherer Fassungen
     static var old: [String] { ["gelesen-v1.json", "gelesen-v2.json"] + (3..<version).map { "gelesen-v\($0).plist" } }
 

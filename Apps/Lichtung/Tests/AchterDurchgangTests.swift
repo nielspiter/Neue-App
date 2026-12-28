@@ -108,6 +108,41 @@ final class AchterDurchgangTests: XCTestCase {
         }
     }
 
+    // MARK: Falsch gelesene Striche (Zufallslauf 28.12.2026)
+
+    private func isSure(_ text: String) -> Bool {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let taken = cal.date(from: DateComponents(year: 2026, month: 10, day: 1))!
+        return ExpiryParser.evaluate(text: text, captured: taken, calendar: cal)?.isSure == true
+    }
+
+    /// „18.10.2026 –“ ist ein offenes Ende, auch wenn der Strich in der nächsten Zeile gelesen wird.
+    func testOpenEndOnTheNextLineIsNotSure() {
+        XCTAssertTrue(isSure("Bordkarte\nFlug OS 231\n18.10.2026"))
+        for end in ["\n–", "\n– ", "\n-", "\n—", " \n – ", "\n\n–", "\n..", "\n–\nGate C36"] {
+            XCTAssertFalse(isSure("Bordkarte\nFlug OS 231\n18.10.2026" + end), end)
+        }
+        XCTAssertFalse(isSure("Boarding pass\nFlight BA 117\n18 Oct 2026\n–"))
+    }
+
+    /// Ein Strich vor oder hinter der Strecke kann ein Pfeil gewesen sein, der etwas anderes heißt.
+    func testDashOutsideTheRouteIsNotSure() {
+        for route in ["- Wien nach Graz", "– Wien nach Graz", "— Wien nach Graz", "-\nWien nach Graz", "Wien nach Graz -", "Wien nach Graz\n–", "- Wien – Graz"] {
+            XCTAssertFalse(isSure("Zugticket\n" + route + "\nAbfahrt 18.10.2026 08:12\nPlatz 61"), route)
+        }
+        XCTAssertFalse(isSure("Zugticket -\nWien nach Graz\nAbfahrt 18.10.2026 08:12\nPlatz 61"))
+    }
+
+    /// Verstandene Striche lösen keine Nachfrage aus: zwischen zwei Orten, vor der Uhrzeit, zwischen zwei Uhrzeiten.
+    func testUnderstoodDashesStaySure() {
+        for text in ["Zugticket\nWien – Graz\nAbfahrt 18.10.2026 08:12\nPlatz 61", "Zugticket\nWien (VIE) - Berlin (BER)\nAbfahrt 18.10.2026 08:12\nPlatz 61",
+                     "Zugticket\nWien nach Graz\nAbfahrt 18.10.2026 – 08:12\nPlatz 61", "Zugticket\nWien nach Graz\nAbfahrt 18.10.2026 08:12 – 10:47\nPlatz 61",
+                     "Zugticket\nWien nach Graz\nAbfahrt 18.10.2026 08:12 Uhr - 10:47 Uhr\nPlatz 61", "E-Ticket\nVorstellung 18.10.2026 20:15 Uhr\nReihe F Platz 7"] {
+            XCTAssertTrue(isSure(text), text)
+        }
+    }
+
     // MARK: Verdeckte Hauptseiten
 
     /// Verdeckte Seiten sind für VoiceOver weg, gezeigte da. Geprüft an der echten Navigation, nicht am SwiftUI-Zusatz.
