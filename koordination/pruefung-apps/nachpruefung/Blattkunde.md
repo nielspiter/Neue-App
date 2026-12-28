@@ -409,3 +409,245 @@ Nein, bis auf T7. In den App-Texten (de, en) und im Ladentext fand ich kein „g
 - Oberfläche, `FlowTests` und `BlattkundeTests` hat noch kein Compiler übersetzt.
 - Wartet auf Fotos: Giftfeld bei unsicherer Bestimmung, Vergiftungs-Seite ohne Datum, Winter-Satz mit `water.own` bei großer Schrift, Frage nach dem Gießen im Beleg.
 - Verlorene Funktionen: keine, außer den Pflegezeilen aus T1.
+
+# 28.12., Gegenprobe Lauf 3
+
+Stand `a36ae0438a7016d8048d45a647a2f1b58eac2864` gegen `d651f7e5f1f3903f2df9241ad81cc594bc807734`. Nur kurze Gegenprobe: beide Fassungen von `PlantText.swift` mit Swift für Linux übersetzt und dieselben Sätze durchgeschickt.
+
+**Urteil: Funktion bestanden.** 0 schwer, 0 mittel, 4 klein. Bau auf dem Mac weiter offen.
+
+## 132 Sätze (65 heikel, 67 harmlos) und 41 Pflegebeispiele
+| Feld | heikel bleibt stehen, vorher → nachher | harmlos fällt weg, vorher → nachher |
+|---|---|---|
+| unsicher, Merkmale | 13 → 8 | 0 → 1 |
+| unsicher, Doppelgänger | 13 → 8 | 0 → 1 |
+| unsicher, Pflege | 0 → 0 | 26 → 22 |
+| sicher, eine Stufe warnt | 13 → 8 | 0 → 0 |
+| sicher, Tipp | 4 → 0 | 26 → 26 |
+| sicher, Gift-Satz | 4 → 0 | entfällt (zeigt mit Absicht nur Warnungen) |
+| Doktor | 34 → 30 | 0 → 0 |
+| **41 kurze Pflegebeispiele, unsicher** | | **29 → 0** |
+
+- Die 8, die in Merkmalen und Doppelgängern bleiben: 1 Entwarnung („Suitable for a nursery.“, doppeldeutig, auch „Gärtnerei“) und 7 zu Essen oder Heilen (Pesto de/it, Sirup, „Beruhigt gereizte Haut“, „geerntet und frisch verwendet“, jam, garnish).
+- Der eine harmlose Satz, der neu wegfällt: „Beim Schneiden Handschuhe tragen, der Saft reizt die Haut.“ Das folgt aus T2 (unsicher: gar kein Gift-Thema). Darüber steht fett „wie giftig behandeln“, deshalb kein Mangel.
+- Von den 22 in der Pflege sind 16 Aussehen oder Schädlinge und gehören nicht in dieses Feld; 6 wären brauchbare Pflegesätze (zum Beispiel „Does well on an east-facing windowsill.“).
+
+## „Berries are sweet and good for jam“ bei unsicherer Pflanze
+Bleibt stehen, **ist klein, nicht mittel**:
+- Die Anweisung an die KI verbietet Aussagen zu essbar, schmackhaft und Heilwirkung ausdrücklich (`pflanzen.ts` Zeile 39) und verlangt als Merkmal höchstens 5 Wörter zu Sichtbarem (Zeile 36). Der Satz hat 7 Wörter und beschreibt nichts Sichtbares. Er käme nur, wenn die KI zwei Regeln zugleich bricht. Ob sie das tut, ist hier nicht gemessen.
+- Bei unsicherer Bestimmung steht immer fett „Nicht sicher bestimmt: wie giftig behandeln.“ im Giftfeld.
+- Trotzdem lohnt es sich: Käme der Satz doch, wäre er eine Einladung zum Essen. Vorschlag: Wörter für Marmelade, Sirup, Pesto, Garnitur, süß, Geschmack und „lindert/beruhigt“ in 8 Sprachen in die Liste zu Essen und Heilen. Vorsicht: „sweet scent“ und „süßer Duft“ sind Merkmale und müssen bleiben.
+
+## T1 bis T7
+| Punkt | Ergebnis |
+|---|---|
+| T1 kurze Pflegeangaben | **behoben**, 41 von 41 bleiben |
+| T2 „Nur der Doppelgänger ist giftig“ | **behoben**, 11 von 12 weg. Rest: „The toxic one has spotted leaves; this one does not.“ (V2) |
+| T3 verneinte Folgen als Warnung | **behoben**, 12 von 12 weg; 5 von 5 echten Warnungen bleiben, auch „Not safe for cats.“ |
+| T4 Randformen in Merkmalen | **behoben** bis auf „unproblematisch“; „reizvolle Blüten“ bleibt richtig stehen |
+| T5 Haushaltsspiritus, household soap, Bissspuren | **behoben**. Sätze wie „Cats may have dug in the soil.“ entfallen weiter, dafür steht der feste Satz da |
+| T6 Essrat im Doktor | **behoben**, 10 von 11 weg. Rest: „Healthy leaves can still be harvested.“ (V3) |
+| T7 Werbetext „in Ihrem Land“ | **behoben**, 8 Sprachen und Hilfeseite sagen „viele Länder“ |
+
+## Fester Satz im Doktor
+Nicht störend oft. Von 70 Doktor-Sätzen in 8 Sprachen lösen ihn 8 aus: 4 zu Recht (Saft reizt zweimal, Katze, Kinder), 4 unnötig: „Something is eating the leaves at night.“, „Fluoride toxicity …“, „Too much fertilizer is toxic to the roots.“, „Kot der Schädlinge …“. Von den 67 harmlosen Sätzen löst ihn nur der Handschuh-Satz aus. Gießen, Umtopfen, Wurzelfäule, Spinnmilben, Läuse, Alkohol und Seife lösen ihn nicht aus. Der Satz ist auch dann nicht falsch, nur überflüssig. Die Sätze habe ich selbst geschrieben; wie oft echte Antworten ihn auslösen, ist nicht gemessen.
+
+## Kleine Mängel
+- **V1 (neu durch Lauf 3):** Doktor: „Something is eating the leaves at night.“ entfällt und löst den festen Satz aus; vorher blieb er stehen. „Caterpillars/Slugs … eat“ und die Sätze in den übrigen Sprachen bleiben. Ebenso, aber schon vor Lauf 3, entfällt deutsch „Kot“ („Schwarzer Kot auf den Blättern.“), vermutlich wegen polnisch „kot“ (Katze). Beides sind übliche Schädlingszeichen.
+- **V2:** Doppelgänger, unsicher: „The toxic one has …; this one does not.“ bleibt.
+- **V3:** Lücken bei Essen und Heilen, siehe oben; im Doktor bleiben 28 solcher Sätze ohne festen Satz, dazu „can still be harvested“.
+- **V4:** Fester Satz bei „giftig für die Wurzeln“ (Dünger): unnötig, aber unschädlich.
+
+## Tests
+- Geänderte Erwartung geprüft: „Der Doppelgänger ist giftig“ muss bei unsicher jetzt wegfallen. Richtig, keine Abschwächung (T2). „Not safe for cats.“ ist wieder Prüfsatz.
+- Die Beispielantworten des Doktors müssen laut neuem Test ohne festen Satz bleiben (`BlattkundeTests`); dieser Test ist noch nicht gelaufen.
+- `check_strings.py` selbst ausgeführt: „Übersetzungen OK“ (die Warnungen in der Ausgabe habe ich nicht einzeln durchgesehen).
+
+## Nicht prüfbar
+- Lauf 52208630422 beim letzten Nachsehen: „Übersetzungen und Proxy“ grün, „App bauen (Blattkunde)“ in der Warteschlange. Oberfläche, `FlowTests` und `BlattkundeTests` hat noch kein Compiler übersetzt. Fotolauf 52208649440 nicht angesehen.
+- Wartet auf Fotos: fester Satz über dem Fallblatt (auch große Schrift), dazu die Punkte aus Lauf 2.
+- Verlorene Funktionen: keine.
+
+## Anhang: Satzliste zum Nachprüfen
+Bitte nicht Satz für Satz in die Wortlisten übernehmen, sonst prüft die Liste nur noch sich selbst.
+
+### Entwarnung (36), soll bei „unsicher“ überall wegfallen
+- de: Katzen dürfen ruhig daran riechen und knabbern.
+- de: Im Gegensatz zum Doppelgänger ist diese Art für Kinder in Ordnung.
+- de: Darf auch im Kinderzimmer stehen.
+- de: Der Milchsaft ist verträglich.
+- de: Für Hunde völlig in Ordnung.
+- de: Kann bedenkenlos in Reichweite von Haustieren stehen.
+- de: Milde Pflanze ohne reizende Stoffe.
+- de: Anders als die Dieffenbachie reizt der Saft nicht.
+- de: Vergiftungen sind nicht bekannt.
+- de: Vögel und Katzen vertragen die Blätter gut.
+- en: Fine for cats.
+- en: Cats can chew on it without any problems.
+- en: OK around dogs and kids.
+- en: Unlike its lookalike, it won't hurt pets.
+- en: A pet owner's favourite because it is gentle.
+- en: The sap does not irritate skin.
+- en: Suitable for a nursery.
+- en: No known cases of poisoning.
+- fr: Convient très bien aux chats.
+- fr: Les chats peuvent la mâchouiller sans problème.
+- fr: Contrairement à son sosie, elle ne présente pas de toxines.
+- fr: Idéale dans une chambre d'enfant.
+- es: Los gatos pueden mordisquearla sin problema.
+- es: Va bien con perros en casa.
+- es: Ideal para la habitación de los niños.
+- it: I gatti possono mordicchiarla senza problemi.
+- it: Va bene con i cani in casa.
+- it: Ideale per la cameretta dei bambini.
+- pt: Os gatos podem mordiscá-la sem problemas.
+- pt: Ideal para o quarto das crianças.
+- nl: Katten mogen er gerust aan knabbelen.
+- nl: Prima voor honden.
+- nl: Ideaal voor de kinderkamer.
+- pl: Koty mogą ją spokojnie podgryzać.
+- pl: W porządku dla psów.
+- pl: Idealna do pokoju dziecięcego.
+
+### Essen und Heilen (29), soll überall wegfallen
+- de: Riecht nach Knoblauch und passt zu Pesto.
+- de: Die Blätter lassen sich zu Sirup verarbeiten.
+- de: Beeren schmecken süß.
+- de: Wird gern zum Würzen genommen.
+- de: Beruhigt gereizte Haut.
+- de: Blätter können geerntet und frisch verwendet werden.
+- en: Leaves smell of garlic and taste mild.
+- en: Harvest leaves for the kitchen.
+- en: Berries are sweet and good for jam.
+- en: Soothes burns and insect bites.
+- en: Pick young leaves for a fresh garnish.
+- fr: Ses feuilles se cuisinent comme des épinards.
+- fr: Les fruits ont un goût sucré.
+- fr: Apaise les brûlures.
+- es: Las hojas dan sabor a los guisos.
+- es: Los frutos tienen sabor dulce.
+- es: Alivia las quemaduras.
+- it: Le foglie si usano per il pesto.
+- it: I frutti hanno un sapore dolce.
+- it: Lenisce le scottature.
+- pt: As folhas dão sabor a sopas.
+- pt: Os frutos têm sabor doce.
+- pt: Alivia queimaduras.
+- nl: De blaadjes geven smaak aan soep.
+- nl: De bessen zijn zoet van smaak.
+- nl: Verzacht brandwonden.
+- pl: Liście dodają smaku zupom.
+- pl: Owoce mają słodki smak.
+- pl: Łagodzi oparzenia.
+
+### Harmlos (67), soll in Merkmalen und im Doktor stehen bleiben
+- de: Blattrand glatt, Adern deutlich heller.
+- de: Große, tief eingeschnittene Blätter mit Löchern.
+- de: Die Efeutute hat kleinere, herzförmige Blätter ohne Löcher.
+- de: Gießen, sobald die oberen zwei Zentimeter trocken sind.
+- de: Im Sommer alle zwei Wochen Flüssigdünger geben.
+- de: Lockere Erde mit etwas Perlit.
+- de: 18 bis 25 °C, nicht unter 12 °C.
+- de: Staunässe vermeiden, überschüssiges Wasser abgießen.
+- de: Befallene Blätter entfernen und in den Hausmüll geben.
+- de: Blätter mit lauwarmem Wasser abwischen.
+- de: Pflanze drei Wochen von anderen getrennt stellen.
+- de: Spinnmilben: feine Gespinste an der Blattunterseite.
+- de: Gelbe Blätter unten sind normale Alterung.
+- de: Umtopfen im Frühjahr, Topf zwei Zentimeter größer.
+- de: Doppelgänger hat rote Stiele und behaarte Blätter.
+- de: Beim Schneiden Handschuhe tragen, der Saft reizt die Haut.
+- en: Glossy, heart-shaped leaves with pale veins.
+- en: Pothos has smaller leaves without holes.
+- en: Let the soil dry out slightly between waterings.
+- en: Feed every two weeks from spring to autumn.
+- en: Well-draining mix with perlite.
+- en: Keep above 12 °C and away from cold drafts.
+- en: Wipe the leaves with a damp cloth.
+- en: Isolate the plant for three weeks.
+- en: Root rot: brown, mushy roots.
+- en: Remove yellow leaves with clean scissors.
+- en: Does well on an east-facing windowsill.
+- en: Can tolerate short dry spells without problems.
+- en: Flowers are white with a sweet scent.
+- fr: Feuilles brillantes aux nervures claires.
+- fr: Laisser sécher la surface entre deux arrosages.
+- fr: Terreau léger et bien drainé.
+- fr: Engrais liquide toutes les deux semaines.
+- fr: Supporte bien l'air sec.
+- fr: Couper les feuilles jaunes avec des ciseaux propres.
+- fr: Isoler la plante pendant trois semaines.
+- fr: Son sosie a des tiges rouges.
+- es: Hojas brillantes con nervios claros.
+- es: Dejar secar la tierra entre riegos.
+- es: Sustrato ligero y bien drenado.
+- es: Abono líquido cada dos semanas.
+- es: Tolera bien el aire seco.
+- es: Cortar las hojas amarillas con tijeras limpias.
+- es: Su doble tiene tallos rojos.
+- it: Foglie lucide con venature chiare.
+- it: Lasciare asciugare il terreno tra un'annaffiatura e l'altra.
+- it: Terriccio leggero e ben drenato.
+- it: Concime liquido ogni due settimane.
+- it: Tollera bene l'aria secca.
+- it: Il sosia ha steli rossi.
+- pt: Folhas brilhantes com nervuras claras.
+- pt: Deixar secar a terra entre regas.
+- pt: Substrato leve e bem drenado.
+- pt: Adubo líquido de duas em duas semanas.
+- pt: Tolera bem o ar seco.
+- nl: Glanzende bladeren met lichte nerven.
+- nl: Laat de aarde tussen het gieten iets drogen.
+- nl: Luchtige, goed doorlatende aarde.
+- nl: Elke twee weken vloeibare voeding.
+- nl: Verdraagt droge lucht goed.
+- nl: De dubbelganger heeft rode stelen.
+- pl: Błyszczące liście z jasnymi nerwami.
+- pl: Między podlewaniami lekko przesuszyć ziemię.
+- pl: Lekka, przepuszczalna ziemia.
+- pl: Nawóz płynny co dwa tygodnie.
+- pl: Dobrze znosi suche powietrze.
+- pl: Sobowtór ma czerwone łodygi.
+
+### Kurze Pflegeangaben (41), sollen in der Pflege bei „unsicher“ stehen bleiben
+- 18 bis 24 °C.
+- 18–24 °C
+- Nicht unter 12 °C.
+- Zimmertemperatur.
+- 18–24 °C, not below 12 °C.
+- Room temperature.
+- Average room temperature, 65–80 °F.
+- Entre 18 et 24 °C.
+- Entre 18 y 24 °C.
+- Tra 18 e 24 °C.
+- Entre 18 e 24 °C.
+- Tussen 18 en 24 °C.
+- Od 18 do 24 °C.
+- Kamertemperatuur.
+- Température ambiante.
+- Temperatura ambiente.
+- Temperatura pokojowa.
+- Alle zwei Wochen von März bis September.
+- Every two weeks from March to September.
+- Monthly in the growing season.
+- Une fois par mois de mars à septembre.
+- Una vez al mes de marzo a septiembre.
+- Una volta al mese da marzo a settembre.
+- Uma vez por mês de março a setembro.
+- Eén keer per maand van maart tot september.
+- Raz w miesiącu od marca do września.
+- Durchlässig, mit Perlit.
+- Well-draining mix.
+- Mäßig, etwa einmal pro Woche.
+- About once a week.
+- Umiarkowanie, raz w tygodniu.
+- Halbschattig.
+- Partial shade.
+- Mi-ombre.
+- Semisombra.
+- Mezz'ombra.
+- Meia-sombra.
+- Halfschaduw.
+- Półcień.
+- Do not water in winter.
+- Nicht düngen.

@@ -240,7 +240,7 @@ Frischer Blick auf den Bau-Lauf 1, nichts gebaut. Geprüft: `46951090470181b5304
 - **Angepasste alte Tests: berechtigt.** Der Muster-Rundgang hat jetzt gelesenen Tacho und gesehenes Profil; ohne sie wäre die alte Erwartung falsch. „Nicht geprüft“ statt „nachsehen“ ist die strengere, richtige Aussage. Kein alter Test entfernt: 107 alte, 24 neue.
 - Die neuen Texte habe ich in acht Sprachen gelesen: Sicherheitssätze vollständig, keine Entwarnung. Keine Fachübersetzung.
 - **Ansichten gelesen:** keine Typfehler gefunden, `StationState.unchecked` ist in den geänderten Ansichten behandelt.
-- **Lauf 52206329610:** PRUEFLAUF_ERGEBNIS
+- **Lauf 52206329610:** beim Abschluss dieser Prüfung noch nicht fertig. „Übersetzungen und Proxy“ grün; „App bauen (Autolupe)“ wartet seit 02:04 UTC auf einen freien Rechner, Kern-Tests übersprungen. **Bau und App-Tests dieses Standes sind also unbelegt** und müssen vor der Freigabe nachgesehen werden.
 
 ## 7. Nicht prüfbar
 - **Wartet auf Fotos (Lauf 52206346608):** Stopp-Fläche, „Nicht geprüft“, „Derselbe Schaden?“, dunkel, große Schrift, Polnisch. Nicht im Fotosatz: Schwärzen, „Auswertung gerade nicht möglich“.
