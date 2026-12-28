@@ -1,5 +1,11 @@
 #!/bin/bash
 # Gibt die Kennung eines verfügbaren iPhone-Simulators aus.
+# Nur Prüfzweig: SIM_KLEIN=1 legt ein kleines iPhone an.
+if [ -n "${SIM_KLEIN:-}" ]; then
+  for typ in "iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 16e"; do
+    id=$(xcrun simctl create "Klein" "$typ" 2>/dev/null) && [ -n "$id" ] && { echo "$id"; exit 0; }
+  done
+fi
 xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
