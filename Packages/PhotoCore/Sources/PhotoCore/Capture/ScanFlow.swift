@@ -155,6 +155,9 @@ public struct ScanResult<Output> {
     public let captureID: UUID
     /// Entfernungs-Messung des Hauptfotos, wenn `ScanFlowConfig.measuresDepth` an ist und das Gerät sie liefert.
     public let depth: DepthReading?
+    /// Was der Nutzer in der Kamera dazugeschrieben hat, in voller Länge und so, wie es vom iPhone kommt (nicht vom
+    /// KI-Dienst zurückgegeben, der kürzt); `nil` = nichts. Der Kern speichert und protokolliert den Text nicht.
+    public internal(set) var userDescription: String? = nil
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -342,6 +345,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             _phase = State(initialValue: .result(resuming.images, output))
             _captureID = State(initialValue: resuming.id)
             _depth = State(initialValue: resuming.depth)
+            _userDescription = State(initialValue: resuming.userDescription ?? "")
             _presetUsed = State(initialValue: true)
         }
         self.result = result
@@ -448,7 +452,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         question: question,
                         ask: { text in ask(images, question: text) },
                         captureID: captureID,
-                        depth: depth
+                        depth: depth,
+                        userDescription: Self.note(userDescription)
                     ))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
@@ -650,6 +655,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case rejected(ScanRejection)
     }
 
+    /// Notiz für das Ergebnis: ohne Leerraum am Rand, `nil` statt leer. Alle Wege zum Ergebnis laufen hier durch.
+    static func note(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     /// Kontext für die Auswertung, beim Start festgehalten (die Auswertung kann die Ansicht überdauern).
     private func analysisContext() -> [String: String] {
         var context = config.context()
@@ -688,7 +699,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offersPaywall = core.config.theme.layout.entry == .planThenPaywall
         let core = core
         let flow = self
-        let scan = PendingScan<Output>(id: id, images: images, depth: depth) {
+        let scan = PendingScan<Output>(id: id, images: images, depth: depth, userDescription: Self.note(description)) {
             func failure(_ reason: ScanFailure.Reason) -> ScanFailure {
                 ScanFailure(captureID: id, images: images, reason: reason, userDescription: description)
             }
