@@ -1,8 +1,8 @@
 # Stilfaden, Runde 1 nach der Nachprüfung vom 28.12.2026
 
-- App-Zweig `claude/pruefung-stilfaden`, Ausgang `f0ee402b4dca5014a179cc5a2a43f593e094f6ee`, neuer Stand `5a48e2c8f11494761c1a9257bfd646d078988b5b` (@@STAND@@).
+- App-Zweig `claude/pruefung-stilfaden`, Ausgang `f0ee402b4dca5014a179cc5a2a43f593e094f6ee`, neuer Stand `5a48e2c8f11494761c1a9257bfd646d078988b5b` (gepusht; **noch nicht für das iPhone übersetzt**).
 - Prüfzweig `claude/pruef-stilfaden1` (`4eec55e6093617c3be4f1847eeb0d9a195662887`): Prüflauf **52216157483**, voller Fotosatz **52216194935** (3 Macs, Teil 3 auf dem iPhone SE).
-- @@LAUF@@
+- Bei der Übergabe warteten beide Läufe noch auf einen Mac. Fertig war nur der Teil „Übersetzungen und Proxy“ (grün). Bau, App-Tests und Fotos stehen aus.
 - Kern, Vermittler-Grundcode und gemeinsame Skripte auf dem App-Zweig unverändert. Grundstil vom 26.12. unverändert.
 
 ## Vor dem Hochladen zu veröffentlichen
@@ -48,10 +48,10 @@ Ohne das fehlen: eigener Satz bei weiteren Prüfungen, Notiz, Namen ab dem zweit
 - Höchstens fünf Namensfelder (rund 75 Teile, reihum aus jeder Art, Meistgetragenes und Vergessenes abwechselnd). Mehr macht jede Prüfung teurer; wiedererkannt werden alle, denn das macht das iPhone.
 - Das Wetter wiegt mehr als der Anlass: lieber feste Schuhe eines anderen Anlasses als Sandalen im Frost.
 - „Serie fotografieren“ bleibt unverändert Teil für Teil mit „bitte ansehen“, ohne Nachfrage nach ähnlichen Teilen.
-- Fotoliste: 34 neue Fotos plus die bisherigen; „klein-…“ entsteht nur im Prüfzweig auf dem iPhone SE.
+- Fotoliste: 38 neue Fotos plus die bisherigen; „klein-…“ entsteht nur im Prüfzweig auf dem iPhone SE.
 
 ## Offen
-- @@OFFEN@@
+- Prüflauf und Fotos ansehen. Die Oberfläche ist nur auf Schreibfehler im Aufbau geprüft, nicht übersetzt; Übersetzungsfehler sind möglich.
 - Echte KI-Antworten (mehrere Personen, Kinder, Körperfragen, eigener Satz) sind nicht geprüft.
 - Inhaber: Name, Anschrift und Support-Adresse auf den Seiten in `docs/stilfaden/`; KI-Adresse; Store-Angaben zum Datenschutz wie in der Datenschutz-Datei ausfüllen.
 - Gemeinsame Datei, nicht geändert: `testflight.yml` warnt ohne KI-Adresse nur, sollte abbrechen (Rest von K14).
