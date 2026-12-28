@@ -509,8 +509,8 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(store.isLegDone(now: noon))
         XCTAssertEqual(store.streak(now: noon), 1)
         store.setAccess(true, now: noon)
-        // 253 Fragen, 12 Tage bis zur Prüfung, davon 9 mit neuen Fragen: 29, nicht 15 + 27.
-        XCTAssertEqual(store.legProgress(now: noon).total, 29)
+        // 12 Tage bis zur Prüfung, davon 9 mit neuen Fragen: alle Fragen auf 9 Tage verteilt (266 Fragen: 30), nicht zusätzlich zu den 15.
+        XCTAssertEqual(store.legProgress(now: noon).total, Int((Double(store.bank.count) / 9).rounded(.up)))
         XCTAssertFalse(store.todayQuestions(now: noon).isEmpty)
     }
 
