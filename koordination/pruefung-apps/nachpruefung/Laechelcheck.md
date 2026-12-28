@@ -1,0 +1,127 @@
+# Laechelcheck: Nachprüfung
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Stand `61696c659aac375ccb1078ac6ba80aebfbdab4a1` (`claude/laechelcheck-leitbild`), verglichen mit `0f3c657ca` (29.11., vor dem Umbau). Nur Funktion, keine Design-Noten. Quelltext, Texte, Datenblatt und KI-Anweisung gelesen. Farbstufen, Schwelle, Lichtmessung, Verlauf, Tagebuch und Termine unter Linux mit den echten Regeln der App gerechnet (Datenspeicher, Mitteilungen und das Einlesen des Bildes durch einfache Ersatzteile ersetzt). **Zu diesem Stand und diesem Zweig gibt es keinen Prüflauf bei GitHub** (alle Commits mit `[skip ci]`); die App ist also in diesem Stand nie nachweislich übersetzt worden. Ältere Funktionsaufgaben gibt es nicht (`koordination/pruefung-apps/Laechelcheck.md` fehlt).
+
+**Urteil: nicht bestanden.** Kein schwerer, sieben mittlere Mängel (N1 bis N7). Zuerst N1: „verändert“ wird gemeldet, obwohl die eigenen Spannen sich überlappen.
+
+## 1. Geprüfte Funktionen
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Stufe 1 bis 16 mit Spanne | bestanden | Models:75–82; Reihenfolge gleich mit `smile.ts`:7; Spanne enthält immer die Stufe |
+| „Verändert“ nur über der Messunsicherheit | **nicht bestanden** | N1 |
+| Nur bei vergleichbarem Licht | **nicht bestanden** | N2. Bestanden für Blitz und für Farbstich, den die KI selbst meldet: zählt nie mit |
+| Verlauf, Löschen, Zeitzonen | bestanden mit K1 | 9.000 Zufallsreihen in 6 Zeitzonen, nach jedem Löschen neu gerechnet (rund 58.000 Prüfungen): Titel, Fototage, Bilanz und nächster Termin stimmen. Einzige Abweichung in Kairo am Tag der Uhrumstellung |
+| Tagebuch und Putz-Serie | bestanden | StainLoad, BrushLog; zurücknehmen und löschen vorhanden |
+| Keine Diagnose, keine Beschämung | bestanden | kein Feld für Karies, keine Note; Worte „Sehr hell“ bis „Dunkler“; `smile.ts`:47, 65, 69 |
+| Warnzeichen zum Zahnarzt | bestanden mit K2, K3 | einzelner dunkler Zahn, abgebrochen, dunkler Fleck, geschwollenes Zahnfleisch in `smile.ts`:65; steht auch bei schlechtem Licht vor allem anderen (ShadeResultView:172). Schmerz, Schwellung, Blutung: fester Satz an jedem Ergebnis und unter „Ich“ |
+| Aufhellung: richtig und vollständig | **nicht bestanden** | N5 |
+| Alter ab 16 | bestanden | Recipe:57, Sperre im Fragebogen (nur nach Geburtsjahr, Selbstauskunft) |
+| Gesicht: was wird gesendet | bestanden mit K4 | ganzes Foto, verkleinert, ohne Standort, erst nach Zustimmung; Sprache, Land, freiwillige Ergänzung, zufällige Kennung. Alles steht im Datenblatt. Fragebogen, Tagebuch und frühere Stufe gehen nicht mit |
+| Was gespeichert wird | bestanden | Foto und Ergebnis nur auf dem iPhone; Mund und Lippen werden auf dem Gerät gesucht und nicht gespeichert; „Alles löschen“ entfernt Fotos, Tagebuch, Termine, Erinnerungen, Zustimmung, Ablage |
+| Erinnerungen | **nicht bestanden** | N4. Putzen, „morgen am Fenster“ und Ende des Gratis-Tests bestanden |
+| Bau ohne KI-Adresse | **nicht bestanden** | N3 |
+| PrivacyInfo: C617.1 und Geräte-Kennung | **nicht bestanden** | N6 |
+| Acht Sprachen | **nicht bestanden** | N7 |
+| Foto ohne Zähne | bestanden | wird abgelehnt, kostet nichts (Models:72, RootView:136) |
+| Bezahlseite | bestanden | Preise nur von Apple, erste Abbuchung mit Tag und Betrag, Beispiel beschriftet |
+| Leere Versprechen | nicht bestanden | „Mehr, als Licht allein erklärt.“ (N1), „Dann erinnern wir wöchentlich“ und Zahnarzt-Termin (N4) |
+
+**Verlorene Funktionen:** keine wesentliche gefunden. Einweisung, Vergleich, Regler, Teilen, Tabelle, Tagebuch, Aufhellung und Zahnarzt sind noch da. **Tests:** keiner entfernt oder abgeschwächt, 12 am 29.11., jetzt 31. Einer hält allerdings den Fehler aus N2 fest (`testWarmLightDowngradesGoodPhoto`). Nie gebaut wurde die „Ursachen-Spur“ aus SOLL.md (V4).
+
+## 2. Mittlere Mängel, wichtigster zuerst
+
+### N1: „2 Stufen heller. Mehr, als Licht allein erklärt.“, obwohl die Spannen sich überlappen
+- **Ablauf:** Erstes Foto Stufe 9 (geschätzt 8 bis 10), neues Foto Stufe 7 (6 bis 8), beide gut vergleichbar. Die App meldet eine sichere Veränderung, dabei könnten beide Fotos Stufe 8 zeigen. Bei mittlerem Licht noch deutlicher: 5 bis 13 gegen 2 bis 10 ergibt „3 Stufen heller“.
+- **Ursache:** `ShadeTrend.between` (Models:188–198) vergleicht nur die Mitte mit festen 2 oder 3 Stufen und liest die Spanne nie. Die KI-Anweisung gibt bei schlechterem Licht selbst 3 bis 4 Stufen je Seite vor (`smile.ts`:60). APP.md nennt die Schwelle eine eigene Festlegung; gemessen wurde die Schwankung nie.
+- **Gerechnet** (Zahnfarbe bleibt gleich, Schätzfehler zufällig, je 20.000 Reihen mit 9 Wochenfotos, alles „gut vergleichbar“):
+
+| Üblicher Schätzfehler in Stufen | falsch „verändert“ beim letzten Foto | mindestens einmal in 8 Wochen |
+|---|---|---|
+| 0,5 | 5 % | 25 % |
+| 0,8 | 19 % | 67 % |
+| 1,0 | 29 % | 85 % |
+| 1,5 | 48 % | 98 % |
+
+  Wie groß der Fehler der KI wirklich ist, weiß niemand. Der einzige eigene Versuch (29.11., gleiches Foto, anders eingefärbt) ergab zwei verschiedene Stufen.
+- **Häufigkeit:** betrifft jeden, der wöchentlich fotografiert. SOLL.md nennt genau das den ersten Sperrfehler.
+- **Lösung:** „heller“ oder „dunkler“ nur, wenn sich die Spannen nicht überlappen **und** die Schwelle erreicht ist; sonst „Kein klarer Unterschied“. Satz ersetzen, zum Beispiel „Größer als die geschätzte Unsicherheit beider Fotos.“ Später Schwelle aus gemessenen Fotopaaren setzen. Gilt an allen Stellen: Heute, Verlauf, Ergebnis, Vergleich, Bilanz, Bild zum Teilen.
+- **Test:** 8–10 gegen 6–8 und 5–13 gegen 2–10 ergeben „Kein klarer Unterschied“, 9–11 gegen 5–7 ergibt „heller“.
+
+### N2: Zu dunkle, gemischt beleuchtete und am Blatt gelb gemessene Fotos zählen im Verlauf mit
+- **Ablauf a:** Abends mit Blatt. Die KI meldet „zu dunkel“ oder „gemischtes Licht“. Weil ein Blatt da ist, gilt das Foto als „mittel vergleichbar“ und zählt (Models:173). Die App schreibt selbst „Dunkles Licht lässt Zähne grauer wirken“ und meldet trotzdem Veränderungen.
+- **Ablauf b:** Die KI meldet Tageslicht, das iPhone misst am Blatt starken Gelbstich. Das Foto sinkt nur auf „mittel“ und zählt (Models:161–165). War es schon „mittel“, ändert die Messung gar nichts. Der Kommentar darunter sagt dagegen: Farbstich ist nie Teil eines Trends.
+- **Ablauf c:** Die Messung nimmt die hellsten 3 % des ganzen Bildes, nicht das Blatt (LightCheck:45). Eigene gerechnete Bilder:
+
+| Bild | gemessen | richtig wäre |
+|---|---|---|
+| Blatt, Lampe | gelblich | gelblich |
+| Blatt, Lampe, Blatt überbelichtet | **neutral** | gelblich |
+| Blatt, Lampe, helles Fenster im Hintergrund | **neutral** | gelblich |
+| Blatt, Schatten | bläulich | bläulich |
+| Blatt, neutral, auch mit rotem Lippenstift oder Zahnspange | neutral | neutral |
+| Blatt, sehr dunkel | keine Aussage | keine Aussage |
+
+  Darunter steht dann „Das iPhone hat das Weiß des Blatts nachgemessen“, auch wenn es das Fenster war.
+- **Ablauf d:** Die Messung wird nicht gespeichert. Ein gelb gemessenes Foto heißt später im Verlauf „Mittel vergleichbar: Tageslicht, **Blatt weiß**, Zähne ganz zu sehen“ (HistoryView:228 übergibt `light: nil`).
+- **Häufigkeit:** im Winter morgens und abends alltäglich.
+- **Lösung:** „zu dunkel“ und „gemischt“ sowie ein gemessener Farbstich zählen nicht mit. Blattfläche messen (die Suche danach gibt es in `SmileFinder.paperArea`); überbelichtetes Papier gibt „keine Aussage“. Messwert mit dem Foto speichern.
+- **Test:** Tabelle Licht × Blatt × Messung; die Bilder oben als feste Fälle; nach dem Sichern nennt die Fotoseite denselben Grund wie das Ergebnis.
+
+### N3: Bau ohne KI-Adresse zeigt das Beispiel als Ergebnis des eigenen Fotos
+- **Ablauf:** Ohne `PROXY_BASE_URL` ein eigenes Foto machen. Nach 2,6 Sekunden steht darüber „Hell, wahrscheinlich Stufe 5 bis 7“, gut vergleichbar. Der Hinweis „Beispiel-Ergebnis (Demo)“ steht erst ganz unten (ShadeResultView:226). Es kostet eine von drei Gratis-Prüfungen, lässt sich sichern und zählt danach ohne jeden Hinweis in Verlauf, Vergleich und Tabelle.
+- **Häufigkeit:** jedes Foto in so einem Bau, auch jedes Foto ohne Zähne.
+- **Ursache:** LaechelcheckApp:12 gibt die Beispiel-Antwort immer mit (`DemoSeed.demoData`), AnalysisClient:110–116.
+- **Lösung:** Beispiel nur bei `-shotScan`. Sonst „Zurzeit nicht möglich, es wurde nichts verschickt“, nichts zählen. Muster: Wortfang.
+- **Test:** ohne Adresse und ohne Startargument kein Ergebnis, Zähler bleibt bei 3, Verlauf bleibt leer.
+
+### N4: Erinnerungen kommen nicht oder zu spät
+- **Zahnarzt:** Der Fragebogen fragt „Für die Erinnerung an die nächste Kontrolle“. Die App errechnet daraus ein ungefähres Datum (3, 9 oder 15 Monate zurück, Care:182–188) und zeigt „Nächste Kontrolle: März 2027“ und „Wir erinnern dich einmal“. Geplant wird **nichts**, das geschieht nur beim Ändern auf der Zahnarzt-Seite (ProfilePages: `DentistPage.save`). Das geratene Datum steht dort wie ein eigener Eintrag, und das Abzeichen „Letzten Zahnarzt-Termin eingetragen“ kommt ohne Eintrag.
+- **Schlechtes Foto:** „Trotzdem sichern“ verschiebt die Mitteilung um 7 oder 28 Tage, obwohl „Heute“ das Foto weiter als fällig zeigt (ShadeResultView:321–323). Gerechnet: Foto heute fällig, Mitteilung erst am 25.1.
+- **Takt:** Wer im Lauf eine Aufhellung beginnt, bekommt den Takt 7 Tage angezeigt, die alte Mitteilung bleibt bei 28 (`WhiteningPage.change` plant nicht neu). Wer von 28 auf 7 Tage stellt und das letzte Foto vor 10 Tagen hatte, bekommt gar keine: Der Termin liegt in der Vergangenheit und wird still verworfen.
+- **Einmalig:** „Dann erinnern wir wöchentlich“, geplant wird aber immer nur eine Mitteilung. Wer sie übergeht, hört nichts mehr.
+- **Häufigkeit:** Zahnarzt bei fast jedem neuen Nutzer, der Rest regelmäßig während einer Aufhellung.
+- **Lösung:** eine Stelle, die aus letztem zählenden Foto und Takt plant, aufgerufen nach Sichern, Löschen, Takt- und Methodenwechsel; bei überfälligem Termin am nächsten Tag um 10 Uhr; mehrere Termine im Voraus. Zahnarzt: nur ein echtes Datum anzeigen oder „ungefähr“ dazuschreiben und die Erinnerung dann auch planen (mit Frage nach der Erlaubnis).
+- **Test:** geplante Termine nach jedem dieser Schritte prüfen.
+
+### N5: Aufhellung wird begleitet, ohne Alter, Schwangerschaft und Dauer zu beachten
+- **Ablauf:** Mit 16 oder 17 Jahren „Schiene vom Zahnarzt“ oder „Streifen“ wählen: Die App erinnert wöchentlich und schreibt „Oft sind über einige Wochen mehrere Stufen möglich“. Das Geburtsjahr ist bekannt, wird dafür aber nicht benutzt. Die Regel „nicht unter 18“ steht erst unter „Mehr dazu“ und bei „Bleaching in der Praxis“ gar nicht (ProfilePages, `facts`).
+- Schwangerschaft und Stillzeit kommen in der ganzen App nicht vor, ebenso kein Satz zur Dauer, zum Aufhören bei Schmerz oder zur Kontrolle vor Beginn. Ratgeber raten Schwangeren, Stillenden und Jugendlichen ab (gefunden bei ERGO; Verbraucherzentrale: nicht bei Karies oder undichten Kronen).
+- **Richtig:** „frei höchstens 0,1 %, bis 6 % nur über die Praxis, nicht unter 18“ passt zu LGL Bayern und Verbraucherzentrale. **Ungenau:** „Aufhellungsmittel sind in der EU erst ab 18 erlaubt“ (`q.age.sub`) gilt nur für Mittel über 0,1 %.
+- **Häufigkeit:** Aufhellung ist das erste Ziel im Fragebogen; Jugendliche ab 16 sind ausdrücklich zugelassen.
+- **Lösung:** unter 18 keine Erwartung und kein Aufhell-Takt, stattdessen der Satz zur Regel. Bei jeder Methode sichtbar: „Nicht in Schwangerschaft und Stillzeit. Nur so lange wie auf der Packung oder von der Praxis vorgegeben. Bei Schmerzen aufhören und die Praxis fragen.“ Quelle nennen, vorher fachlich gegenlesen.
+- **Test:** Geburtsjahr für 16 und 17 mit jeder Methode; die drei Hinweise in jeder Sprache.
+
+### N6: Angaben für Apple fehlen in `Resources/PrivacyInfo.xcprivacy`
+- **C617.1 fehlt** (nur CA92.1). Der Kern liest Dateizeiten (`ResultCache`, `attributesOfItem` und `contentModificationDateKey`) und bringt keine eigene Datei mit. Die **Geräte-Kennung fehlt**, obwohl jede Auswertung `X-Device-Id` mitschickt (AnalysisClient:136). Apple kann das Hochladen beanstanden; betrifft jeden Upload, Nutzer merken nichts.
+- **Lösung:** beides eintragen, dazu den freiwilligen Text aus „Ergänzen“. **Test:** liest die Datei und prüft alle Einträge.
+
+### N7: Nur Deutsch und Englisch (Bauaufgabe)
+- Vorgabe acht. Es fehlen **Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch**, je 387 Texte, dazu Kamera-Satz (`InfoPlist.strings`) und die Liste in `project.yml`. Deutsch und Englisch sind vollständig.
+- **Test:** `check_strings.py` mit acht Sprachen; Bezahlseite, Zustimmung und Zahnarzt-Satz gegenlesen.
+
+## 3. Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung |
+|---|---|---|
+| K1 | Zeitzonen mit Umstellung um Mitternacht (Kairo): Foto am Umstellungstag steht im Tagebuch eine Spalte daneben (Care:136) | Tage über Mittag statt Mitternacht zählen |
+| K2 | Weiße Flecken fehlen in der Anweisung, sowohl als sichtbares Zeichen als auch als Grund für „Lieber anschauen lassen“. Nach einer Zahnspange häufig, beim Aufhellen oft auffälliger | in `smile.ts` ergänzen, ohne Diagnose |
+| K3 | „Lieber anschauen lassen“ steht nur im Ergebnis, nicht mehr beim gesicherten Foto im Verlauf | auf der Fotoseite wiederholen |
+| K4 | Zustimmung sagt „Mitgeschickt werden nur Sprache und Land“; zufällige Kennung und freiwillige Ergänzung gehen auch mit (stehen richtig in Datenblatt und Datenschutzseite) | Satz ergänzen |
+| K5 | Die KI-Anweisung kennt Zahnspange, Kronen, Verblendungen, Zahnersatz und Lippenstift nicht. „Ergänzen“ fragt nach Kronen vorn, gemerkt wird es nicht: Beim nächsten Foto fehlt die Angabe wieder | Regeln ergänzen, Angabe auf dem iPhone merken und dort anzeigen („Kronen hellen nicht auf“) |
+| K6 | Vorher-Foto am Tag vor dem Beginn der Aufhellung fehlt in der Bilanz. Gerechnet: Verlauf „3 Stufen heller“, Bilanz „Kein klarer Unterschied“ (Care:280) | letztes zählendes Foto vor dem Beginn als Anfang nehmen |
+| K7 | „Fragebogen neu beantworten“ übernimmt neue Antworten zu Aufhellung und Zahnarzt nicht (Care:180, 263), stellt aber den selbst gewählten Takt zurück | neue Antworten übernehmen |
+| K8 | Erst sichern, dann „Ergänzen und neu einschätzen“ und wieder sichern: dasselbe Foto liegt zweimal im Verlauf und wird mit sich selbst verglichen | vorhandenen Eintrag ersetzen |
+| K9 | „Rauchen: … Zahnreinigung zweimal im Jahr hilft am meisten“ übergeht das Aufhören | Satz ändern |
+
+## 4. Nicht prüfbar, wartet
+
+- **Wartet auf einen Mac-Lauf:** Bau und alle 31 App-Tests zu diesem Stand.
+- **Wartet auf Fotos:** alle Bildschirme, große Schrift, dunkel, nach N1 bis N7 neu.
+- **KI ungeprüft:** ob die Stufe stimmt und wie stark sie schwankt. Ohne Zugang zum KI-Dienst ließ sich keine Stufe zu eigenen Bildern abrufen; gerechnet sind nur Lichtmessung und Regeln auf dem iPhone. Zahnspange, Kronen, Verblendungen, Lippenstift, Flecken und dunkler Einzelzahn sind also nur in der Anweisung gelesen. Der Freigabetest aus SOLL.md (20 Fotos mit bekannter Farbe, Paare mit anderem Licht) fehlt weiter; der letzte Fototest ist vom 29.11.
+- **Quellen:** Der Wortlaut der EU-Richtlinie und die Ratgeberseiten waren von hier aus nicht abrufbar, geprüft nur über Auszüge der Suche.
+- **Vermittler-Tests:** für `smile` gibt es keinen eigenen. Der allgemeine Test lief hier nicht, weil eine erzeugte Datei fehlt.
+- **Am Gerät:** Kamera, Weißabgleich der Frontkamera, Mitteilungen.
+- **Braucht Inhaber:** Name, Anschrift und E-Mail auf der Datenschutzseite (Platzhalter).
