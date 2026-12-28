@@ -367,6 +367,7 @@ enum WaterSummary {
 /// Beleg im Detail: Etikett, Gift-Felder, Pflege; gegossen, Gießabstand, in den Garten, Etikett teilen (Soll V4), löschen.
 struct SpecimenDetailView: View {
     @Bindable var specimen: Specimen
+    @State private var asksWatered = false
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
@@ -427,6 +428,7 @@ struct SpecimenDetailView: View {
             }
             .ignoresSafeArea()
         }
+        .modifier(LastWateredQuestion(isPresented: $asksWatered) { moveToGarden(true, wateredDaysAgo: $0) })
         .sheet(isPresented: $showsLight) { LightMeterView(target: specimen.analysis?.care.lightLevel ?? -1, plantName: specimen.displayName) }
     }
 
@@ -480,13 +482,7 @@ struct SpecimenDetailView: View {
                 .buttonStyle(OutlineButtonStyle())
             }
             Button {
-                withAnimation(.easeInOut(duration: 0.3)) { specimen.setInGarden(!specimen.inGarden) }
-                save()
-                let asks = specimen.inGarden
-                Task {
-                    if asks { await Watering.offerRemindersIfNeeded() }
-                    await Watering.scheduleAll(context: context)
-                }
+                if !specimen.inGarden && specimen.waterEveryDays > 0 { asksWatered = true } else { moveToGarden(!specimen.inGarden) }
             } label: {
                 Label(specimen.inGarden ? T("detail.remove.garden") : T("detail.add.garden"),
                       systemImage: specimen.inGarden ? "minus" : "plus")
@@ -510,6 +506,19 @@ struct SpecimenDetailView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// `daysAgo` = vor so vielen Tagen gegossen; `nil` = nicht angegeben.
+    private func moveToGarden(_ on: Bool, wateredDaysAgo daysAgo: Int? = nil) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            specimen.setInGarden(on)
+            if let daysAgo { specimen.begin(wateredDaysAgo: daysAgo) }
+        }
+        save()
+        Task {
+            if on { await Watering.offerRemindersIfNeeded() }
+            await Watering.scheduleAll(context: context)
         }
     }
 
@@ -634,7 +643,9 @@ struct SpecimenDetailView: View {
             }
             .padding(.top, 12)
             if interval > 0 {
-                Text(Watering.checkText(seasonal: specimen.watersLessInWinter, now: today))
+                // Wer im Winter den längeren Abstand ändert, soll wissen, dass er auch im Sommer gilt.
+                Text(Watering.checkText(seasonal: specimen.watersLessInWinter, now: today)
+                    + (interval != specimen.waterEveryDays ? " " + T("water.own") : ""))
                     .font(HerbFont.scaled(15))
                     .foregroundStyle(Herb.mute)
                     .fixedSize(horizontal: false, vertical: true)

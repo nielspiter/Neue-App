@@ -262,7 +262,7 @@
  "fertilized.done": "Gevoed",
  "undo": "Ongedaan maken",
  "plant.generic": "Uw plant",
- "tox.unsure": "De bepaling is nog niet zeker. Daarom staat hier nergens “niet giftig”.",
+ "tox.unsure": "Niet zeker herkend: behandel hem als giftig.",
  "water.noplan": "geen gietschema",
  "care.every.one": "elke dag",
  "fertilize.pause": "Winterpauze, verder vanaf %@",
@@ -336,9 +336,9 @@
  "demo.case3.fix": "Lucht vochtiger houden, kalkarm water geven",
  "demo.case3.c1": "Te droge lucht",
  "demo.case3.c1.check": "De plant staat dicht bij de verwarming en de randen krullen.",
- "tox.conflict": "De gegevens over giftigheid spreken elkaar tegen. Daarom staat hier nergens “niet giftig”.",
+ "tox.conflict": "De gegevens over giftigheid spreken elkaar tegen: behandel hem als giftig.",
  "water.check": "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.",
- "water.check.winter": "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.",
+ "water.check.winter": "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.",
  "core.error.notConfigured": "Op dit moment niet mogelijk. Er is niets verstuurd en geen analyse geteld.",
  "watered.ask": "Wanneer voor het laatst water gegeven?",
  "watered.ask.today": "Vandaag",
@@ -359,7 +359,7 @@
  "poison.people": "Mensen",
  "poison.people.center": "Bel meteen, ook zonder klachten.",
  "poison.people.regional": "Bel meteen, ook zonder klachten. Kies het centrum voor uw regio.",
- "poison.people.healthline": "De gifdienst helpt hier alleen professionals. Voor alle anderen is dit nummer er. In Noord-Ierland: de huisarts of de huisartsenpost.",
+ "poison.people.healthline": "De gifdienst helpt hier alleen professionals. Voor alle anderen is dit nummer er. In Noord-Ierland: de huisarts of de huisartsenpost; krijgt u niet snel advies, ga dan naar de spoedeisende hulp.",
  "poison.people.doctor": "Het vergiftigingencentrum helpt alleen professionals. Bel meteen uw huisarts, 's avonds en in het weekend de huisartsenpost.",
  "poison.people.emergency": "Voor dit land konden we geen vergiftigingencentrum bevestigen. Bel bij een vermoeden het alarmnummer hierboven.",
  "poison.people.unknown": "Voor dit land hebben we geen bevestigd nummer. Bel het plaatselijke alarmnummer of een arts.",
@@ -369,6 +369,6 @@
  "poison.bring": "Houd de plant of een foto ervan bij de hand.",
  "poison.country": "Land",
  "poison.country.none": "Ander land",
- "poison.checked": "Nummers gecontroleerd op %@.",
- "poison.call.a11y": "Bellen: %@"
+ "poison.call.a11y": "Bellen: %@",
+ "water.own": "Als u de tussenpoos hier wijzigt, geldt die het hele jaar, ook in de zomer."
 }

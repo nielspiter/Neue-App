@@ -262,7 +262,7 @@
  "fertilized.done": "Concimata",
  "undo": "Annulla",
  "plant.generic": "La Sua pianta",
- "tox.unsure": "L'identificazione non è ancora certa. Per questo qui nulla è indicato come «non tossica».",
+ "tox.unsure": "Identificazione non certa: la tratti come tossica.",
  "water.noplan": "nessun piano d'irrigazione",
  "care.every.one": "ogni giorno",
  "fertilize.pause": "Pausa invernale, riprende il %@",
@@ -336,9 +336,9 @@
  "demo.case3.fix": "Aria più umida, acqua poco calcarea",
  "demo.case3.c1": "Aria troppo secca",
  "demo.case3.c1.check": "La pianta è vicina a un termosifone e i bordi si arricciano.",
- "tox.conflict": "Le indicazioni sulla tossicità si contraddicono. Per questo qui nulla è indicato come «non tossica».",
+ "tox.conflict": "Le indicazioni sulla tossicità si contraddicono: la tratti come tossica.",
  "water.check": "È solo indicativo: prima infili un dito nel terreno. Se è ancora umido, aspetti.",
- "water.check.winter": "In inverno l'app calcola intervalli più lunghi. È solo indicativo: prima infili un dito nel terreno. Se è ancora umido, aspetti.",
+ "water.check.winter": "In inverno l'app calcola intervalli più lunghi. È solo indicativo: prima infili un dito nel terreno, anche prima se il riscaldamento secca l'aria. Se è ancora umido, aspetti.",
  "core.error.notConfigured": "Al momento non è possibile. Non è stato inviato nulla e nessuna analisi è stata conteggiata.",
  "watered.ask": "Quando è stata annaffiata l'ultima volta?",
  "watered.ask.today": "Oggi",
@@ -359,7 +359,7 @@
  "poison.people": "Persone",
  "poison.people.center": "Chiami subito, anche senza sintomi.",
  "poison.people.regional": "Chiami subito, anche senza sintomi. Scelga il centro più vicino.",
- "poison.people.healthline": "Qui il servizio antiveleni risponde solo ai professionisti. Per tutti gli altri c'è questo numero. In Irlanda del Nord: il medico di base o la guardia medica.",
+ "poison.people.healthline": "Qui il servizio antiveleni risponde solo ai professionisti. Per tutti gli altri c'è questo numero. In Irlanda del Nord: il medico di base o la guardia medica; se non rispondono presto, vada al pronto soccorso.",
  "poison.people.doctor": "Qui il centro antiveleni risponde solo ai professionisti. Chiami subito il medico di base, oppure la guardia medica la sera e nel fine settimana.",
  "poison.people.emergency": "Per questo Paese non abbiamo potuto verificare un centro antiveleni. In caso di sospetto, chiami il numero di emergenza qui sopra.",
  "poison.people.unknown": "Per questo Paese non abbiamo un numero verificato. Chiami i soccorsi locali o un medico.",
@@ -369,6 +369,6 @@
  "poison.bring": "Tenga a portata di mano la pianta o una sua foto.",
  "poison.country": "Paese",
  "poison.country.none": "Altro Paese",
- "poison.checked": "Numeri verificati il %@.",
- "poison.call.a11y": "Chiama: %@"
+ "poison.call.a11y": "Chiama: %@",
+ "water.own": "Se cambia qui l'intervallo, vale tutto l'anno, anche in estate."
 }

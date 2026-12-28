@@ -219,7 +219,6 @@
 "poison.animals.body" = "Appelez tout de suite votre vétérinaire, ou les urgences vétérinaires la nuit et le week-end.";
 "poison.bring" = "Gardez la plante ou une photo à portée de main.";
 "poison.call.a11y" = "Appeler : %@";
-"poison.checked" = "Numéros vérifiés le %@.";
 "poison.country" = "Pays";
 "poison.country.none" = "Autre pays";
 "poison.danger" = "Danger de mort";
@@ -230,7 +229,7 @@
 "poison.people.center" = "Appelez tout de suite, même sans symptômes.";
 "poison.people.doctor" = "Ici, le centre antipoison ne conseille que les professionnels. Appelez tout de suite votre médecin traitant, ou la garde médicale le soir et le week-end.";
 "poison.people.emergency" = "Pour ce pays, nous n'avons pas pu vérifier de centre antipoison. En cas de suspicion, appelez le numéro d'urgence ci-dessus.";
-"poison.people.healthline" = "Ici, le service antipoison ne conseille que les professionnels. Pour toute autre personne, c'est ce numéro. En Irlande du Nord : le médecin traitant ou la garde médicale.";
+"poison.people.healthline" = "Ici, le service antipoison ne conseille que les professionnels. Pour toute autre personne, c'est ce numéro. En Irlande du Nord : le médecin traitant ou la garde médicale ; sans réponse rapide, allez aux urgences.";
 "poison.people.regional" = "Appelez tout de suite, même sans symptômes. Choisissez le centre le plus proche.";
 "poison.people.unknown" = "Nous n'avons pas de numéro vérifié pour ce pays. Appelez les secours locaux ou un médecin.";
 "poison.title" = "Suspicion d'intoxication";
@@ -334,7 +333,7 @@
 "tox.band.title" = "toxique pour %@";
 "tox.cat" = "les chats";
 "tox.cat.short" = "Chat";
-"tox.conflict" = "Les indications sur la toxicité se contredisent. C'est pourquoi rien n'est indiqué comme « non toxique ».";
+"tox.conflict" = "Les indications sur la toxicité se contredisent : à traiter comme toxique.";
 "tox.dog" = "les chiens";
 "tox.dog.short" = "Chien";
 "tox.household.harmful" = "Concerne votre foyer : %@";
@@ -348,12 +347,12 @@
 "tox.level.toxic" = "toxique";
 "tox.level.unknown" = "inconnu";
 "tox.source" = "Source de la toxicité : %@";
-"tox.unsure" = "L'identification n'est pas encore sûre. C'est pourquoi rien n'est indiqué comme « non toxique ».";
+"tox.unsure" = "Identification incertaine : à traiter comme toxique.";
 "undo" = "Annuler";
 "undo.name" = "Annuler : %@";
 "water.a11y" = "%@, arrosage : %@";
 "water.check" = "Simple repère : enfoncez d'abord un doigt dans la terre. Si elle est encore humide, attendez.";
-"water.check.winter" = "En hiver, l'app compte des intervalles plus longs. Simple repère : enfoncez d'abord un doigt dans la terre. Si elle est encore humide, attendez.";
+"water.check.winter" = "En hiver, l'app compte des intervalles plus longs. Simple repère : enfoncez d'abord un doigt dans la terre, plus tôt si le chauffage assèche l'air. Si elle est encore humide, attendez.";
 "water.done" = "arrosée";
 "water.in" = "dans %d jours";
 "water.last" = "Dernier arrosage il y a %d jours";
@@ -361,6 +360,7 @@
 "water.noplan" = "pas de plan d'arrosage";
 "water.overdue" = "à faire depuis %d jours";
 "water.overdue.one" = "à faire depuis hier";
+"water.own" = "Si vous modifiez l'intervalle ici, il vaut toute l'année, été compris.";
 "water.today" = "aujourd'hui";
 "water.tomorrow" = "demain";
 "watered.ask" = "Quand a-t-elle été arrosée pour la dernière fois ?";

@@ -262,7 +262,7 @@
  "fertilized.done": "Abonada",
  "undo": "Deshacer",
  "plant.generic": "Su planta",
- "tox.unsure": "La identificación aún no es segura. Por eso aquí nada figura como «no tóxica».",
+ "tox.unsure": "Identificación no segura: trátela como tóxica.",
  "water.noplan": "sin plan de riego",
  "care.every.one": "cada día",
  "fertilize.pause": "Pausa de invierno, sigue el %@",
@@ -336,9 +336,9 @@
  "demo.case3.fix": "Más humedad, agua con poca cal",
  "demo.case3.c1": "Aire demasiado seco",
  "demo.case3.c1.check": "La planta está cerca de un radiador y los bordes se enrollan.",
- "tox.conflict": "Los datos sobre la toxicidad se contradicen. Por eso aquí nada figura como «no tóxica».",
+ "tox.conflict": "Los datos sobre la toxicidad se contradicen: trátela como tóxica.",
  "water.check": "Es solo orientativo: primero meta un dedo en la tierra. Si aún está húmeda, espere.",
- "water.check.winter": "En invierno la app calcula intervalos más largos. Es solo orientativo: primero meta un dedo en la tierra. Si aún está húmeda, espere.",
+ "water.check.winter": "En invierno la app calcula intervalos más largos. Es solo orientativo: primero meta un dedo en la tierra, antes si la calefacción reseca el aire. Si aún está húmeda, espere.",
  "core.error.notConfigured": "No es posible en este momento. No se ha enviado nada ni se ha contado ningún análisis.",
  "watered.ask": "¿Cuándo se regó por última vez?",
  "watered.ask.today": "Hoy",
@@ -359,7 +359,7 @@
  "poison.people": "Personas",
  "poison.people.center": "Llame enseguida, aunque no haya síntomas.",
  "poison.people.regional": "Llame enseguida, aunque no haya síntomas. Elija el centro de su zona.",
- "poison.people.healthline": "Aquí el servicio de toxicología solo atiende a profesionales. Para los demás está este número. En Irlanda del Norte: el médico de cabecera o el servicio de guardia.",
+ "poison.people.healthline": "Aquí el servicio de toxicología solo atiende a profesionales. Para los demás está este número. En Irlanda del Norte: el médico de cabecera o el servicio de guardia; si no responden pronto, vaya a urgencias.",
  "poison.people.doctor": "Aquí el centro toxicológico solo atiende a profesionales. Llame enseguida a su médico de cabecera, o al servicio de guardia por la noche y el fin de semana.",
  "poison.people.emergency": "Para este país no hemos podido verificar ningún centro toxicológico. Si sospecha una intoxicación, llame al número de emergencias de arriba.",
  "poison.people.unknown": "No tenemos ningún número verificado para este país. Llame a emergencias o a un médico.",
@@ -369,6 +369,6 @@
  "poison.bring": "Tenga a mano la planta o una foto de ella.",
  "poison.country": "País",
  "poison.country.none": "Otro país",
- "poison.checked": "Números comprobados el %@.",
- "poison.call.a11y": "Llamar: %@"
+ "poison.call.a11y": "Llamar: %@",
+ "water.own": "Si cambia el intervalo aquí, valdrá todo el año, también en verano."
 }

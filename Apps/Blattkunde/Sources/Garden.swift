@@ -28,12 +28,26 @@ enum Watering {
     static func interval(everyDays: Int, seasonal: Bool, now: Date = .now, region: String = AppLanguage.region,
                          calendar: Calendar = .current) -> Int {
         guard everyDays > 0 else { return 0 }
-        return seasonal && isWinter(now, region: region, calendar: calendar) ? (3 * everyDays + 1) / 2 : everyDays
+        return seasonal && stretchesWatering(now, region: region, calendar: calendar) ? (3 * everyDays + 1) / 2 : everyDays
+    }
+
+    /// Länder, in denen der Winter fast überall kalt ist. Nur dort wird der Abstand länger. Alle anderen (Tropen, trockener Winter,
+    /// große Länder mit beidem wie Australien, Brasilien, Argentinien, Südafrika, China) behalten den Vorschlag: im Zweifel kein Aufschlag.
+    /// Die Düngepause (`isWinter`) hängt nicht an dieser Liste.
+    static let coldWinterRegions: Set<String> = [
+        "AD", "AL", "AM", "AT", "BA", "BE", "BG", "BY", "CA", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GB", "GE", "HR", "HU", "IE",
+        "IS", "IT", "JP", "KG", "KR", "KZ", "LI", "LT", "LU", "LV", "MD", "ME", "MK", "MN", "NL", "NO", "NZ", "PL", "RO", "RS", "RU", "SE",
+        "SI", "SK", "SM", "UA", "US", "XK"
+    ]
+
+    /// Gilt an diesem Tag der längere Winterabstand?
+    static func stretchesWatering(_ date: Date, region: String = AppLanguage.region, calendar: Calendar = .current) -> Bool {
+        coldWinterRegions.contains(region) && isWinter(date, region: region, calendar: calendar)
     }
 
     /// Der ehrliche Satz neben jedem Gießabstand: Anhaltspunkt, erst die Erde prüfen; im Winter, warum der Abstand länger ist.
     static func checkText(seasonal: Bool, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> String {
-        T(seasonal && isWinter(now, region: region, calendar: calendar) ? "water.check.winter" : "water.check")
+        T(seasonal && stretchesWatering(now, region: region, calendar: calendar) ? "water.check.winter" : "water.check")
     }
 
     static func interval(for specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> Int {
@@ -51,7 +65,7 @@ enum Watering {
         var offset = 0
         while missing > 0 {
             let day = calendar.date(byAdding: .day, value: offset, to: start) ?? start
-            missing -= isWinter(day, region: region, calendar: calendar) ? 2 : 3
+            missing -= stretchesWatering(day, region: region, calendar: calendar) ? 2 : 3
             offset += 1
         }
         return calendar.date(byAdding: .day, value: offset, to: start)

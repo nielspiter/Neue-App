@@ -91,13 +91,7 @@ struct PlantResultView: View {
             }
         }
         .onAppear(perform: onShown)
-        .confirmationDialog(T("watered.ask"), isPresented: $asksWatered, titleVisibility: .visible) {
-            Button(T("watered.ask.today")) { save(inGarden: true, wateredDaysAgo: 0) }
-            Button(T("watered.ask.yesterday")) { save(inGarden: true, wateredDaysAgo: 1) }
-            Button(T("watered.ask.days")) { save(inGarden: true, wateredDaysAgo: 3) }
-            Button(T("watered.ask.week")) { save(inGarden: true, wateredDaysAgo: 7) }
-            Button(T("watered.ask.skip")) { save(inGarden: true) }
-        }
+        .modifier(LastWateredQuestion(isPresented: $asksWatered) { save(inGarden: true, wateredDaysAgo: $0) })
         .alert(T("save.failed.title"), isPresented: $saveFailed) {
             Button(coreText("common.ok")) {}
         } message: { Text(T("save.failed.body")) }
@@ -312,7 +306,7 @@ struct PlantResultView: View {
         guard savedNumber == nil, Keep.canSave(isDemo: isDemo) else { return }
         let number = nextNumber
         let specimen = Specimen(number: number, analysis: raw, photo: PhotoStore.jpeg(image), inGarden: inGarden)
-        if let daysAgo, let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) { specimen.begin(lastWatered: day) }
+        if let daysAgo { specimen.begin(wateredDaysAgo: daysAgo) }
         guard Keep.insert(specimen, context: context) else {
             saveFailed = true
             return
@@ -368,5 +362,21 @@ enum PhotoStore {
             image.draw(in: CGRect(origin: .zero, size: target))
         }
         return resized.jpegData(compressionQuality: 0.72)
+    }
+}
+
+/// „Wann zuletzt gegossen?“, immer wenn eine Pflanze in den Garten kommt. `nil` = weiß ich nicht: Der Plan zählt ab heute.
+struct LastWateredQuestion: ViewModifier {
+    @Binding var isPresented: Bool
+    let answer: (Int?) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(T("watered.ask"), isPresented: $isPresented, titleVisibility: .visible) {
+            Button(T("watered.ask.today")) { answer(0) }
+            Button(T("watered.ask.yesterday")) { answer(1) }
+            Button(T("watered.ask.days")) { answer(3) }
+            Button(T("watered.ask.week")) { answer(7) }
+            Button(T("watered.ask.skip")) { answer(nil) }
+        }
     }
 }

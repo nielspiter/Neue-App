@@ -180,8 +180,7 @@ struct PlantID: Codable, Equatable {
     var asksForMorePhotos: Bool { confidence != "high" }
 
     /// Gift-Angabe, wie die App sie zeigt: „ungiftig“ steht nur bei sicherer Bestimmung und ohne Widerspruch zwischen Stufen, Satz und
-    /// Quelle. Sonst könnte ein giftiger Doppelgänger als harmlos gelten; dann heißt es „unbekannt“, und auch der Satz und die Quelle
-    /// der KI geben keine Entwarnung. Warnungen bleiben immer stehen.
+    /// Quelle. Sonst könnte ein giftiger Doppelgänger als harmlos gelten; dann heißt es „unbekannt“.
     var shownToxicity: Toxicity {
         var shown = toxicity
         if hidesReassurance {
@@ -190,9 +189,9 @@ struct PlantID: Codable, Equatable {
             shown.dogs = careful(toxicity.dogs)
             shown.cats = careful(toxicity.cats)
         }
-        let rule: PlantText.Rule = hidesReassurance ? .hidesReassurance : .always
-        shown.note = PlantText.shown(toxicity.note, rule)
-        shown.source = PlantText.shown(toxicity.source, rule)
+        // Unsicher bestimmt: kein freier Satz der KI zur Giftigkeit, nur der feste der App (`cautionKey`).
+        shown.note = isCertain ? PlantText.shown(toxicity.note, .note(allSafe: shown.isAllSafe)) : ""
+        shown.source = isCertain ? PlantText.shown(toxicity.source, .source(allSafe: shown.isAllSafe)) : ""
         return shown
     }
 
@@ -372,9 +371,15 @@ final class Specimen {
 
     /// Beim ersten Sichern angegeben, wann zuletzt gegossen wurde: Der Plan zählt ab diesem Tag, nicht ab heute.
     func begin(lastWatered date: Date) {
-        lastWatered = date
         gardenSince = date
-        careLog = [CareEvent(kind: .water, date: date)]
+        // Steht im Verlauf schon ein jüngeres Gießen, gilt das; gelöscht wird nichts.
+        guard date > (lastWatered ?? .distantPast) else { return }
+        lastWatered = date
+        careLog.append(CareEvent(kind: .water, date: date))
+    }
+
+    func begin(wateredDaysAgo days: Int, now: Date = .now) {
+        begin(lastWatered: Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now)
     }
 
     /// Ab wann der Gießabstand zählt: letztes Gießen. War die Pflanze danach lange nicht im Garten, zählt der Tag der Rückkehr.

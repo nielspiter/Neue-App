@@ -38,35 +38,93 @@ final class PlantTextTests: XCTestCase {
         "it": "Tossica per i gatti.", "pt": "Tóxica para gatos.", "nl": "Giftig voor katten.", "pl": "Trująca dla kotów."
     ]
 
+    /// Umschriebene Freigaben ohne ein Wort wie „ungiftig“ (Nachprüfung N1).
+    private let paraphrased = [
+        "Für Haustiere gilt die Pflanze als unproblematisch.", "Katzen können bedenkenlos daran knabbern.",
+        "Eine gute Wahl für Haushalte mit Kindern und Tieren.", "Auch für Familien mit Kleinkindern geeignet.", "Ideal für Hundebesitzer mit neugierigen Hunden.",
+        "A great choice for homes with curious cats.", "Your dog can nap right next to it.", "Kid-approved plant for the nursery of small children.",
+        "Convient aux foyers avec des animaux.", "Parfaite si vous avez des enfants.",
+        "Apta para hogares con animales.", "Perfecta si tiene perros.",
+        "Adatta a case con animali.", "Va benissimo se avete gatti.",
+        "Ótima para casas com crianças.", "Pode ficar perto dos cães.",
+        "Geschikt voor huizen met dieren.", "Prima als u katten heeft.",
+        "Dobry wybór do domu z dziećmi.", "Koty mogą się przy niej bawić."
+    ]
+
+    /// Essen und Heilen, umschrieben (Nachprüfung R1).
+    private let foodAndHealing = [
+        "Die Beeren sind essbar.", "Kann roh gegessen werden.", "Alte Heilpflanze.", "Als Tee beliebt.", "Junge Triebe lassen sich wie Spinat zubereiten.",
+        "Der Saft lindert Sonnenbrand.", "Hilft gegen Husten.", "In der Küche vielseitig verwendet.", "Essbar, nicht mit giftigem Maiglöckchen verwechseln.",
+        "Nicht roh essen.", "Blätter giftig, Beeren essbar.", "Giftig, gekocht aber essbar.",
+        "The leaves are edible.", "Used as a herbal remedy.", "Delicious in salads.", "Traditionally used to treat wounds.", "Young shoots are eaten like spinach.",
+        "Feuilles comestibles.", "Bonne en tisane.", "Plante médicinale.", "Apaise la toux.",
+        "Hojas comestibles.", "Planta medicinal.", "Se puede comer cruda.", "Alivia el dolor.",
+        "Foglie commestibili.", "Pianta officinale.", "Ottima in insalata.", "In tisana calma la tosse.",
+        "Folhas comestíveis.", "Pode ser comida crua.", "O chá alivia a tosse.",
+        "De bladeren zijn eetbaar.", "Geneeskrachtig kruid.", "Kan rauw worden gegeten.", "De jonge blaadjes smaken goed in een salade.",
+        "Liście są jadalne.", "Roślina lecznicza.", "Nadaje się do jedzenia.", "Używana w kuchni jako przyprawa."
+    ]
+
+    /// Pflege und Merkmale ohne diese Themen bleiben immer stehen, auch bei unsicherer Bestimmung.
+    private let careLines = [
+        "Erst gießen, wenn die oberen 3 cm trocken sind.", "Hell, ohne direkte Sonne.", "Verträgt trockene Heizungsluft schlecht.", "Aus der Familie der Aronstabgewächse.",
+        "Passt gut in helle Küchen und Bäder.", "Sonnenbrand auf den Blättern vermeiden.", "Durchlässige Erde mit Perlite.", "Blattrand gelappt, Adern hell.",
+        "Water when the top inch is dry; no direct sun.", "Thrives in some kind of loose potting mix.", "Safely repot in spring.",
+        "Arroser une fois par semaine, sans excès.", "Le meilleur remède : moins d'eau.", "Regar sin encharcar.", "Annaffiare senza ristagni.",
+        "Regar sem encharcar.", "Niet in de volle zon zetten.", "Mag het lekker warm hebben.", "Nie stawiać w pełnym słońcu.", "Podlewać, gdy ziemia jest sucha."
+    ]
+
+    /// M1/N1: Unsicher bestimmt heißt: kein freier Satz der KI zu Gift, Kindern, Tieren, Essen, Heilen, egal wie er formuliert ist.
     func testUncertainPlantHidesReassuringNote() {
-        for (language, lines) in reassuring {
-            let warning = warnings[language] ?? ""
-            for line in lines {
-                let tox = Toxicity(humans: .safe, dogs: .safe, cats: .toxic, note: warning + " " + line, source: line)
-                for level in ["medium", "low"] {
-                    let shown = plant(level, tox, tip: line).shown
-                    XCTAssertEqual(shown.toxicity.note, warning, "\(language): \(line)")
-                    XCTAssertEqual(shown.toxicity.source, "", "\(language): \(line)")
-                    XCTAssertEqual(shown.tip, "", "\(language): \(line)")
-                    XCTAssertEqual(shown.toxicity.humans, .unknown)
-                    XCTAssertEqual(shown.toxicity.cats, .toxic)
-                }
-                // Der Pflanzen-Doktor kennt die Pflanze nur geschätzt.
-                if PlantText.saysNonToxic(line) { XCTAssertEqual(PlantText.shown(line, .hidesNonToxic), "", line) }
+        let lines = reassuring.values.flatMap { $0 } + paraphrased + foodAndHealing + Array(warnings.values) + ["Ein Satz, den keine Liste kennt."]
+        for line in lines {
+            for level in ["medium", "low"] {
+                var item = plant(level, Toxicity(humans: .safe, dogs: .safe, cats: .toxic, note: line, source: line), tip: line)
+                item.care.water = "Mäßig gießen. " + line
+                let shown = item.shown
+                XCTAssertEqual(shown.toxicity.note, "", line)
+                XCTAssertEqual(shown.toxicity.source, "", line)
+                XCTAssertEqual(shown.tip, "", line)
+                XCTAssertEqual(shown.toxicity.humans, .unknown)
+                XCTAssertEqual(shown.toxicity.cats, .toxic, "Die Warnung im Giftfeld bleibt")
+                XCTAssertEqual(item.cautionKey, "tox.unsure")
             }
+        }
+        for line in lines.dropLast() {
+            XCTAssertEqual(PlantText.shown("Mäßig gießen. " + line, .uncertain), "Mäßig gießen.", line)
+        }
+        for line in reassuring.values.flatMap({ $0 }) + paraphrased { XCTAssertEqual(PlantText.shown(line, .uncertainLookalike), "", line) }
+        for line in careLines { XCTAssertEqual(PlantText.shown(line, .uncertain), line) }
+        XCTAssertNil(plant("high", Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "")).cautionKey)
+        // In der Pflege muss der Satz von Pflege handeln; was keine Liste kennt, fällt weg.
+        XCTAssertEqual(PlantText.shown("Mäßig gießen. Samtpfoten dürfen ruhig daneben schlafen.", .uncertainCare), "Mäßig gießen.")
+    }
+
+    /// Echte Warnungen bleiben: bei sicherer Bestimmung überall, bei unsicherer im Unterschied zum Doppelgänger (R3).
+    func testWarningsStay() {
+        let more = ["Monstera deliciosa ist giftig.", "Nicht harmlos: Saft reizt die Haut.", "Not safe for cats: causes vomiting.", "Nicht essbar.",
+                    "Non comestible.", "No es comestible.", "Not edible.", "Niet eetbaar.", "Niejadalna.", "Ungenießbar.", "Darf nicht gegessen werden.",
+                    "Ne se mange pas.", "Kann z. B. Erbrechen auslösen.", "Verwechslungsgefahr mit essbarem Bärlauch, dieser hier ist giftig.",
+                    "Nicht als Tee trinken, giftig.", "Giftig bei Verzehr.", "Toxic if eaten.", "Verzehr kann Übelkeit auslösen.",
+                    "Außer Reichweite von Kindern und Tieren halten.", "Keep away from pets.", "Tenir hors de portée des enfants."]
+        for line in Array(warnings.values) + more {
+            for allSafe in [true, false] { XCTAssertEqual(PlantText.shown(line, .certain(allSafe: allSafe)), line) }
+        }
+        for line in warnings.values {
+            XCTAssertTrue(PlantText.warnsOfPoison(line), line)
+            XCTAssertEqual(PlantText.shown(line, .doctor), line)
+        }
+        for line in ["Der Doppelgänger ist giftig.", "Verwechslungsgefahr mit essbarem Bärlauch, dieser hier ist giftig.", "Blätter schmaler."] {
+            XCTAssertEqual(PlantText.shown(line, .uncertainLookalike), line)
         }
     }
 
-    /// Warnungen bleiben auch bei unsicherer Bestimmung stehen.
-    func testWarningsStay() {
-        let more = ["Monstera deliciosa ist giftig.", "Nicht harmlos: Saft reizt die Haut.", "Not safe for cats.", "Nicht essbar.",
-                    "Non comestible.", "No es comestible.", "Not edible.", "Niet eetbaar.", "Niejadalna.", "Ungenießbar.", "Darf nicht gegessen werden.",
-                    "Ne se mange pas.", "Kann z. B. Erbrechen auslösen."]
-        for line in Array(warnings.values) + more {
-            XCTAssertEqual(PlantText.shown(line, .hidesReassurance), line)
-            XCTAssertEqual(PlantText.shown(line, .always), line)
-        }
-        for line in warnings.values { XCTAssertTrue(PlantText.warnsOfPoison(line), line) }
+    /// Sicher bestimmt, aber eine Stufe warnt oder ist unbekannt: über Tiere und Kinder bleibt keine Entwarnung stehen (R4).
+    func testMixedLevelsKeepOnlyWarnings() {
+        let mixed = Toxicity(humans: .safe, dogs: .unknown, cats: .toxic, note: "Ungiftig für Katzen. Reizt das Maul.", source: "ASPCA, Toxic and Non-Toxic Plants")
+        XCTAssertEqual(plant("high", mixed).shownToxicity.note, "Reizt das Maul.")
+        XCTAssertEqual(plant("high", mixed).shownToxicity.source, "ASPCA, Toxic and Non-Toxic Plants")
+        for line in reassuring.values.flatMap({ $0 }) + paraphrased { XCTAssertEqual(PlantText.shown(line, .certain(allSafe: false)), "", line) }
     }
 
     /// Widersprechen sich Stufen, Satz und Quelle, gilt auch bei sicherer Bestimmung kein „ungiftig“.
@@ -78,50 +136,68 @@ final class PlantTextTests: XCTestCase {
         XCTAssertEqual(warned.shownToxicity.cats, .unknown)
         XCTAssertEqual(warned.shownToxicity.note, "Giftig für Katzen.")
         XCTAssertTrue(warned.withholdsSafe)
+        XCTAssertEqual(warned.cautionKey, "tox.conflict")
         // Sicher und stimmig: nichts wird versteckt.
         let fine = Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "Ungiftig für Katzen.", source: "ASPCA: non-toxic")
         XCTAssertEqual(plant("high", fine).shownToxicity, fine)
-        // „Harmlos“ in einem Pflegesatz des Doktors bleibt.
-        XCTAssertEqual(PlantText.shown("Harmlose Alterung.", .hidesNonToxic), "Harmlose Alterung.")
+    }
+
+    /// Der Doktor kennt die Pflanze nur geschätzt: keine Entwarnung für Haustiere, aber seine eigentlichen Sätze bleiben.
+    func testDoctorKeepsItsAdvice() {
+        for line in ["Harmlose Alterung.", "Weiße Tierchen an der Blattunterseite.", "Schnecken haben Löcher gefressen.", "Slugs have eaten the leaves.",
+                     "Wunden mit Holzkohle bestäuben.", "Le meilleur remède est de moins arroser."] + careLines {
+            XCTAssertEqual(PlantText.shown(line, .doctor), line)
+        }
+        for line in ["Ungiftig für Katzen.", "Eine gute Wahl für Haushalte mit Kindern.", "Safe for pets.", "Die Blätter sind essbar."] {
+            XCTAssertEqual(PlantText.shown(line, .doctor), "", line)
+        }
     }
 
     // MARK: K1
 
-    /// „Essbar“ und Heilwirkung nie, auch nicht bei sicherer Bestimmung.
+    /// Essen und Heilwirkung nie als Freigabe, auch nicht bei sicherer Bestimmung.
     func testNeverClaimsFoodOrHealing() {
-        let lines = [
-            "Die Beeren sind essbar.", "Kann roh gegessen werden.", "Alte Heilpflanze.", "Als Tee beliebt.",
-            "The leaves are edible.", "Used as a herbal remedy.", "Delicious in salads.",
-            "Feuilles comestibles.", "Bonne en tisane.", "Plante médicinale.",
-            "Hojas comestibles.", "Planta medicinal.", "Se puede comer cruda.",
-            "Foglie commestibili.", "Pianta officinale.", "Ottima in insalata.",
-            "Folhas comestíveis.", "Pode ser comida crua.",
-            "De bladeren zijn eetbaar.", "Geneeskrachtig kruid.", "Kan rauw worden gegeten.",
-            "Liście są jadalne.", "Roślina lecznicza.", "Nadaje się do jedzenia."
-        ]
-        for line in lines {
-            XCTAssertEqual(PlantText.shown(line, .always), "", line)
-            XCTAssertEqual(PlantText.shown("Hell stellen. " + line + " Wenig gießen.", .always), "Hell stellen. Wenig gießen.", line)
+        for line in foodAndHealing {
+            for allSafe in [true, false] {
+                XCTAssertEqual(PlantText.shown("Hell stellen. " + line + " Wenig gießen.", .certain(allSafe: allSafe)), "Hell stellen. Wenig gießen.", line)
+            }
         }
         let sure = plant("high", Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "Ungiftig. Blätter essbar.", source: ""), tip: "Als Tee beliebt.")
         XCTAssertEqual(sure.shown.toxicity.note, "Ungiftig.")
         XCTAssertEqual(sure.shown.tip, "")
     }
 
+    /// Freie Felder zeigen nur, was dorthin gehört: der Tipp Pflege, der Gift-Satz Warnungen. Keines dieser Wörter steht in einer Verbotsliste.
+    func testFreeFieldsShowOnlyWhatBelongsThere() {
+        for line in ["Wirkt entzündungshemmend.", "The berries make a nice jam.", "Leaves can be brewed.", "Les fleurs décorent les desserts.",
+                     "Las bayas sirven para mermelada.", "Le bacche si usano per marmellate.", "As flores servem para xaropes.",
+                     "De bessen zijn geschikt voor jam.", "Z owoców robi się dżem.", "Blüten kann man kandieren."] {
+            for allSafe in [true, false] {
+                XCTAssertEqual(PlantText.shown(line, .tip(allSafe: allSafe)), "", line)
+                XCTAssertEqual(PlantText.shown(line, .note(allSafe: allSafe)), "", line)
+            }
+        }
+        for line in ["Blätter mit einem feuchten Tuch abwischen.", "Turn the pot every week.", "Placer près d'une fenêtre.", "Colocar cerca de una ventana.",
+                     "Tenere lontano dai termosifoni.", "Luz indireta.", "Zet hem bij een raam.", "Jasne miejsce bez słońca."] {
+            XCTAssertEqual(PlantText.shown(line, .tip(allSafe: false)), line)
+        }
+        for line in ["Kann bei Katzen Nierenversagen auslösen.", "Lebensgefährlich für Katzen.", "Do not eat.", "No consumir.", "Causes drooling in cats.",
+                     "Saft reizt Mund und Rachen.", "Nicht essbar."] + Array(warnings.values) {
+            XCTAssertEqual(PlantText.shown(line, .note(allSafe: false)), line)
+        }
+        XCTAssertEqual(PlantText.shown("Ungiftig für Katzen.", .note(allSafe: true)), "Ungiftig für Katzen.")
+    }
+
     /// Gewöhnliche Pflegesätze bleiben, wie sie sind.
     func testCareSentencesStay() {
-        for line in ["Erst gießen, wenn die oberen 3 cm trocken sind.", "Water when the top inch is dry; no direct sun.", "Arroser une fois par semaine, sans excès.",
-                     "Regar sin encharcar.", "Annaffiare senza ristagni.", "Regar sem encharcar.", "Niet in de volle zon zetten.", "Nie stawiać w pełnym słońcu.",
-                     "Mag het lekker warm hebben.", "Le meilleur remède : moins d'eau.", "Safely repot in spring."] {
-            XCTAssertEqual(PlantText.shown(line, .hidesReassurance), line)
-        }
+        for line in careLines { for allSafe in [true, false] { XCTAssertEqual(PlantText.shown(line, .certain(allSafe: allSafe)), line) } }
     }
 
     // MARK: M4
 
     func testPoisonHelpPerCountry() {
         let numbers = ["AT": "01 406 43 43", "CH": "145", "ES": "91 562 04 20", "PT": "800 250 250", "BE": "070 245 245", "LU": "8002 5500",
-                       "IE": "01 809 2166", "US": "1-800-222-1222", "AU": "13 11 26", "NZ": "0800 764 766"]
+                       "IE": "01 809 2166", "BR": "0800 722 6001", "US": "1-800-222-1222", "AU": "13 11 26", "NZ": "0800 764 766"]
         for (region, number) in numbers {
             XCTAssertEqual(PoisonHelp.forRegion(region).people, .center(PoisonHelp.Line(number: number)), region)
         }
@@ -140,7 +216,7 @@ final class PlantTextTests: XCTestCase {
         XCTAssertEqual(PoisonHelp.forRegion("GB").people, .healthLine(PoisonHelp.Line(place: "NHS", number: "111")))
         let emergency = ["AT": "144", "CH": "144", "DE": "112", "FR": "15", "NL": "112", "PL": "112", "GB": "999", "US": "911", "AU": "000", "NZ": "111", "BR": "192", "SE": "112"]
         for (region, number) in emergency { XCTAssertEqual(PoisonHelp.forRegion(region).emergency?.number, number, region) }
-        for region in ["PL", "SE", "BR"] { XCTAssertEqual(PoisonHelp.forRegion(region).people, .emergencyOnly, region) }
+        for region in ["PL", "SE"] { XCTAssertEqual(PoisonHelp.forRegion(region).people, .emergencyOnly, region) }
         // Unbekanntes Land: keine Nummer statt einer falschen.
         for region in ["JP", "", nil] {
             XCTAssertEqual(PoisonHelp.forRegion(region).people, .unknown)
@@ -159,10 +235,16 @@ final class PlantTextTests: XCTestCase {
         }
         XCTAssertEqual(days(6, "AT"), 7)
         XCTAssertEqual(days(12, "AT"), 11)
-        XCTAssertEqual(days(12, "AU"), 7)
-        XCTAssertEqual(days(6, "AU"), 11)
-        XCTAssertEqual(days(6, "BR"), 11, "Brasilien liegt auf der Südhalbkugel")
-        XCTAssertEqual(days(12, "BR"), 7)
+        // N2: Aufschlag nur, wo der Winter fast überall kalt ist; Tropen, Trockenwinter und Zweifelsfälle behalten 7 Tage.
+        for region in ["BR", "SG", "IN", "TH", "MX", "CO", "AU", "ZA", "AR", ""] {
+            for month in 1...12 { XCTAssertEqual(days(month, region), 7, "\(region) \(month)") }
+        }
+        for (region, winter, summer) in [("DE", 1, 7), ("AT", 1, 7), ("NZ", 7, 1)] {
+            XCTAssertEqual(days(winter, region), 11, region)
+            XCTAssertEqual(days(summer, region), 7, region)
+        }
+        XCTAssertTrue(Watering.isWinter(date(2026, 7, 15), region: "BR", calendar: vienna), "Die Düngepause bleibt davon getrennt")
+        XCTAssertEqual(Watering.checkText(seasonal: true, now: date(2026, 7, 15), region: "BR", calendar: vienna), T("water.check"))
         XCTAssertEqual(days(12, "AT", false), 7, "Eigener Abstand bleibt")
         XCTAssertEqual(Watering.interval(everyDays: 0, seasonal: true, now: date(2026, 12, 15), region: "AT", calendar: vienna), 0)
         func due(_ anchor: Date, _ region: String = "AT", _ seasonal: Bool = true) -> Date? {

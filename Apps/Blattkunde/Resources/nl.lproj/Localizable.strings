@@ -219,7 +219,6 @@
 "poison.animals.body" = "Bel meteen uw dierenarts, 's nachts en in het weekend de dierenspoedkliniek.";
 "poison.bring" = "Houd de plant of een foto ervan bij de hand.";
 "poison.call.a11y" = "Bellen: %@";
-"poison.checked" = "Nummers gecontroleerd op %@.";
 "poison.country" = "Land";
 "poison.country.none" = "Ander land";
 "poison.danger" = "Levensgevaar";
@@ -230,7 +229,7 @@
 "poison.people.center" = "Bel meteen, ook zonder klachten.";
 "poison.people.doctor" = "Het vergiftigingencentrum helpt alleen professionals. Bel meteen uw huisarts, 's avonds en in het weekend de huisartsenpost.";
 "poison.people.emergency" = "Voor dit land konden we geen vergiftigingencentrum bevestigen. Bel bij een vermoeden het alarmnummer hierboven.";
-"poison.people.healthline" = "De gifdienst helpt hier alleen professionals. Voor alle anderen is dit nummer er. In Noord-Ierland: de huisarts of de huisartsenpost.";
+"poison.people.healthline" = "De gifdienst helpt hier alleen professionals. Voor alle anderen is dit nummer er. In Noord-Ierland: de huisarts of de huisartsenpost; krijgt u niet snel advies, ga dan naar de spoedeisende hulp.";
 "poison.people.regional" = "Bel meteen, ook zonder klachten. Kies het centrum voor uw regio.";
 "poison.people.unknown" = "Voor dit land hebben we geen bevestigd nummer. Bel het plaatselijke alarmnummer of een arts.";
 "poison.title" = "Mogelijke vergiftiging";
@@ -334,7 +333,7 @@
 "tox.band.title" = "giftig voor %@";
 "tox.cat" = "katten";
 "tox.cat.short" = "Kat";
-"tox.conflict" = "De gegevens over giftigheid spreken elkaar tegen. Daarom staat hier nergens “niet giftig”.";
+"tox.conflict" = "De gegevens over giftigheid spreken elkaar tegen: behandel hem als giftig.";
 "tox.dog" = "honden";
 "tox.dog.short" = "Hond";
 "tox.household.harmful" = "Betreft uw huishouden: %@";
@@ -348,12 +347,12 @@
 "tox.level.toxic" = "giftig";
 "tox.level.unknown" = "onbekend";
 "tox.source" = "Bron giftigheid: %@";
-"tox.unsure" = "De bepaling is nog niet zeker. Daarom staat hier nergens “niet giftig”.";
+"tox.unsure" = "Niet zeker herkend: behandel hem als giftig.";
 "undo" = "Ongedaan maken";
 "undo.name" = "Ongedaan maken: %@";
 "water.a11y" = "%@, water geven: %@";
 "water.check" = "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
-"water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
+"water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.";
 "water.done" = "water gegeven";
 "water.in" = "over %d dagen";
 "water.last" = "Laatste keer water: %d dagen geleden";
@@ -361,6 +360,7 @@
 "water.noplan" = "geen gietschema";
 "water.overdue" = "sinds %d dagen";
 "water.overdue.one" = "sinds gisteren";
+"water.own" = "Als u de tussenpoos hier wijzigt, geldt die het hele jaar, ook in de zomer.";
 "water.today" = "vandaag";
 "water.tomorrow" = "morgen";
 "watered.ask" = "Wanneer voor het laatst water gegeven?";

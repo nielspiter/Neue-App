@@ -89,12 +89,6 @@ struct PoisonHelpView: View {
             .tint(Herb.jade)
             .frame(minHeight: 44)
             .padding(.leading, -12)
-            if help.emergency != nil, let day = Calendar(identifier: .gregorian).date(from: PoisonHelp.checkedOn) {
-                Text(T("poison.checked", day.formatted(.dateTime.day().month(.wide).year().locale(PlantLanguage.locale))))
-                    .font(HerbFont.scaled(13))
-                    .foregroundStyle(Herb.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 

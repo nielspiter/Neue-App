@@ -222,6 +222,16 @@ final class FlowTests: XCTestCase {
         XCTAssertEqual(plant.careLog.map(\.kind), [.water])
         plant.begin(lastWatered: day(-3, from: now))
         XCTAssertEqual(Watering.daysUntilDue(plant, now: now, region: "AT"), 4)
+        // R5: später aus dem Herbar in den Garten. Ein jüngerer Eintrag im Verlauf gilt weiter, nichts wird gelöscht.
+        plant.setInGarden(false)
+        plant.setInGarden(true, at: now)
+        plant.begin(wateredDaysAgo: 7, now: now)
+        XCTAssertEqual(Watering.daysUntilDue(plant, now: now, region: "AT"), 4)
+        XCTAssertEqual(plant.careLog.count, 2)
+        let other = Specimen(number: 2, analysis: try demo(PlantID.self), photo: nil, inGarden: false, createdAt: day(-90, from: now))
+        other.setInGarden(true, at: now)
+        other.begin(wateredDaysAgo: 3, now: now)
+        XCTAssertEqual(Watering.daysUntilDue(other, now: now, region: "AT"), 4)
     }
 
     /// K9: Scheitert das Sichern, bleibt kein halber Eintrag zurück, und die Seite erfährt es.

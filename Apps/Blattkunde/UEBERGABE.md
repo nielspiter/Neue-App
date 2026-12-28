@@ -1,11 +1,11 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
 ## Stand 28.12.2026 – Mängel M1–M6, K1–K9 der Nachprüfung (Bauer Lauf 1)
-- `PlantText.swift`: feste Prüfung der KI-Sätze in allen acht Sprachen (nie „essbar“/Heilwirkung; „ungiftig“ nur bei sicherer, stimmiger Bestimmung).
+- `PlantText.swift`: feste Prüfung der KI-Sätze in allen acht Sprachen nach THEMA, nicht nach Wortlaut: unsicher bestimmt = kein freier KI-Satz zu Gift, Kindern, Tieren, Essen, Heilen, nur der feste Satz der App; Tipp und Gift-Satz zeigen nur Pflege bzw. Warnungen.
   Seiten zeigen immer `PlantID.shown` / `Diagnosis.shown`, gespeichert bleibt die Antwort der KI.
 - `ReminderCenter.swift`: Mitteilungszentrale austauschbar (Tests mit Ersatz), Wunsch `pflanzen.reminders.wanted`; `Watering.refresh` plant bei jedem Öffnen alles nach.
-- Winter: Vorschlag der KI = Sommerwert, im Winter anderthalbfach (eigene vorsichtige Annahme, keine amtliche Zahl); eigener Abstand bleibt.
-- `PoisonHelp.swift`: Nummern je Land mit Fundstelle, Stand im Feld `checkedOn`. Vor jeder Veröffentlichung nachschlagen und das Datum nachziehen.
+- Winter: Vorschlag der KI = Sommerwert, im Winter anderthalbfach, nur in `coldWinterRegions` (eigene vorsichtige Annahme, keine amtliche Zahl); eigener Abstand bleibt.
+- `PoisonHelp.swift`: Nummern je Land mit Fundstelle, bisher nur aus Such-Auszügen. Vor der Veröffentlichung jede Seite öffnen; erst dann darf die App ein Prüfdatum zeigen.
 - Beispiel-Antwort nur noch mit `-shotScan YES`; ohne Adresse des Dienstes kommt eine ehrliche Meldung.
 - Wochenstreifen `WeekStrip.swift` wieder im Garten, unter der Fotowand. Neue Bilder: z2c, z5, z5b, gross-woche, gross-vergiftung, dunkel-woche.
 

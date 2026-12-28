@@ -1,7 +1,8 @@
 import Foundation
 
-/// Hilfe bei Verdacht auf Vergiftung, je LAND (nicht je Sprache). Jede Nummer ist an einer amtlichen Seite oder der Seite der Giftzentrale
-/// belegt (Stand `checkedOn`; Fundstellen im Kommentar). Wo nichts Belegtes bekannt ist, steht keine Nummer, sondern ein allgemeiner Satz.
+/// Hilfe bei Verdacht auf Vergiftung, je LAND (nicht je Sprache). Jede Nummer stammt aus dem Such-Auszug
+/// einer amtlichen Seite oder der Seite der Giftzentrale (28.12.2026, Fundstelle im Kommentar). Die Seiten selbst waren nicht aufrufbar:
+/// vor der Veröffentlichung jede einmal öffnen. Erst dann darf die App ein Prüfdatum zeigen. Wo nichts Belegtes bekannt ist, steht keine Nummer, sondern ein allgemeiner Satz.
 struct PoisonHelp: Equatable {
     /// Eine Stelle zum Anrufen. `place` ist ein Eigenname (Bundesländer, Stadt, Dienst); leer = die eine Stelle des Landes.
     struct Line: Equatable, Identifiable {
@@ -33,9 +34,6 @@ struct PoisonHelp: Equatable {
     let emergency: Line?
     /// Zusatz zu den Zeiten, wenn die Zentrale nicht rund um die Uhr da ist (Textschlüssel).
     var hoursKey: String?
-
-    /// Alle Nummern an diesem Tag nachgeschlagen.
-    static let checkedOn = DateComponents(year: 2026, month: 12, day: 28)
 
     /// Land laut iPhone-Einstellung; fehlt es, bleibt es unbekannt.
     static var deviceRegion: String? { Locale.current.region?.identifier }
@@ -101,7 +99,7 @@ struct PoisonHelp: Equatable {
         case "LU": return help(one("8002 5500"), "112")
         // pacjent.gov.pl: bei Verdacht auf Vergiftung 112. Für die Ortszentren fand sich keine aktuelle amtliche Liste.
         case "PL": return help(.emergencyOnly, "112")
-        // nhs.uk „Poisoning“, hse.gov.uk: Der Giftdienst (NPIS) berät nur Fachleute, die Bevölkerung ruft 111 an.
+        // nhs.uk „Poisoning“, hse.gov.uk: Der Giftdienst (NPIS) berät nur Fachleute, die Bevölkerung ruft 111 an. Nordirland: nidirect.gov.uk.
         case "GB": return help(.healthLine(Line(place: "NHS", number: "111")), "999")
         // poisons.ie: Public Poisons Line, täglich 8 bis 22 Uhr.
         case "IE": return help(one("01 809 2166"), "112", hours: "poison.hours.ie")
@@ -116,8 +114,8 @@ struct PoisonHelp: Equatable {
         case "AU": return help(one("13 11 26"), "000")
         // poisons.co.nz.
         case "NZ": return help(one("0800 764 766"), "111")
-        // gov.br/saude: SAMU 192, ausdrücklich auch bei Vergiftung.
-        case "BR": return help(.emergencyOnly, "192")
+        // portal.anvisa.gov.br: Disque-Intoxicação, kostenlos, auch für die Bevölkerung; SAMU 192: gov.br/saude.
+        case "BR": return help(one("0800 722 6001"), "192")
         case let code? where otherEU.contains(code): return help(.emergencyOnly, "112")
         default: return PoisonHelp(region: nil, people: .unknown, emergency: nil)
         }

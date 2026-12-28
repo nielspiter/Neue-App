@@ -262,7 +262,7 @@
  "fertilized.done": "Nawieziono",
  "undo": "Cofnij",
  "plant.generic": "Twoja roślina",
- "tox.unsure": "Rozpoznanie nie jest jeszcze pewne. Dlatego nigdzie nie ma tu oznaczenia „nietrująca”.",
+ "tox.unsure": "Rozpoznanie niepewne: traktować jak trującą.",
  "water.noplan": "bez planu podlewania",
  "care.every.one": "codziennie",
  "fertilize.pause": "Przerwa zimowa, dalej od %@",
@@ -342,9 +342,9 @@
  "demo.case3.fix": "Wilgotniejsze powietrze, miękka woda",
  "demo.case3.c1": "Zbyt suche powietrze",
  "demo.case3.c1.check": "Roślina stoi blisko kaloryfera, a brzegi się zwijają.",
- "tox.conflict": "Informacje o toksyczności są sprzeczne. Dlatego nigdzie nie ma tu oznaczenia „nietrująca”.",
+ "tox.conflict": "Informacje o toksyczności są sprzeczne: traktować jak trującą.",
  "water.check": "To tylko wskazówka: najpierw włożyć palec w ziemię. Jeśli jest jeszcze wilgotna, poczekać.",
- "water.check.winter": "Zimą aplikacja przyjmuje dłuższe odstępy. To tylko wskazówka: najpierw włożyć palec w ziemię. Jeśli jest jeszcze wilgotna, poczekać.",
+ "water.check.winter": "Zimą aplikacja przyjmuje dłuższe odstępy. To tylko wskazówka: najpierw włożyć palec w ziemię, wcześniej przy suchym powietrzu z ogrzewania. Jeśli jest jeszcze wilgotna, poczekać.",
  "core.error.notConfigured": "Obecnie niedostępne. Nic nie wysłano i nie naliczono żadnej analizy.",
  "watered.ask": "Kiedy ostatnio podlewana?",
  "watered.ask.today": "Dziś",
@@ -365,7 +365,7 @@
  "poison.people": "Ludzie",
  "poison.people.center": "Dzwonić od razu, nawet bez objawów.",
  "poison.people.regional": "Dzwonić od razu, nawet bez objawów. Wybrać ośrodek dla swojego regionu.",
- "poison.people.healthline": "Służba toksykologiczna doradza tu tylko specjalistom. Dla pozostałych osób jest ten numer. W Irlandii Północnej: lekarz rodzinny lub dyżur lekarski.",
+ "poison.people.healthline": "Służba toksykologiczna doradza tu tylko specjalistom. Dla pozostałych osób jest ten numer. W Irlandii Północnej: lekarz rodzinny lub dyżur lekarski; bez szybkiej porady jechać na oddział ratunkowy.",
  "poison.people.doctor": "Ośrodek toksykologiczny doradza tu tylko specjalistom. Od razu zadzwonić do lekarza rodzinnego, wieczorem i w weekend na dyżur lekarski.",
  "poison.people.emergency": "Dla tego kraju nie udało się potwierdzić ośrodka toksykologicznego. Przy podejrzeniu dzwonić na numer alarmowy powyżej.",
  "poison.people.unknown": "Dla tego kraju nie mamy potwierdzonego numeru. Dzwonić na miejscowy numer alarmowy lub do lekarza.",
@@ -375,6 +375,6 @@
  "poison.bring": "Mieć pod ręką roślinę lub jej zdjęcie.",
  "poison.country": "Kraj",
  "poison.country.none": "Inny kraj",
- "poison.checked": "Numery sprawdzono %@.",
- "poison.call.a11y": "Zadzwoń: %@"
+ "poison.call.a11y": "Zadzwoń: %@",
+ "water.own": "Zmieniony tutaj odstęp obowiązuje przez cały rok, także latem."
 }

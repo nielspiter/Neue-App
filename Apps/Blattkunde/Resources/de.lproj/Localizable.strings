@@ -219,7 +219,6 @@
 "poison.animals.body" = "Rufen Sie sofort Ihren Tierarzt an, nachts und am Wochenende den tierärztlichen Notdienst.";
 "poison.bring" = "Halten Sie die Pflanze oder ein Foto davon bereit.";
 "poison.call.a11y" = "Anrufen: %@";
-"poison.checked" = "Nummern geprüft am %@.";
 "poison.country" = "Land";
 "poison.country.none" = "Anderes Land";
 "poison.danger" = "Lebensgefahr";
@@ -230,7 +229,7 @@
 "poison.people.center" = "Auch ohne Beschwerden gleich anrufen und nicht auf Anzeichen warten.";
 "poison.people.doctor" = "Das Giftzentrum berät hier nur Fachleute. Rufen Sie sofort Ihren Hausarzt an, abends und am Wochenende den ärztlichen Bereitschaftsdienst.";
 "poison.people.emergency" = "Für dieses Land haben wir keine Giftzentrale sicher belegt. Rufen Sie beim Verdacht den Notruf oben an.";
-"poison.people.healthline" = "Der Giftdienst berät hier nur Fachleute. Für alle anderen ist diese Nummer da. In Nordirland: Hausarzt oder dessen Notdienst.";
+"poison.people.healthline" = "Der Giftdienst berät hier nur Fachleute. Für alle anderen ist diese Nummer da. In Nordirland: Hausarzt oder dessen Notdienst; kommt dort nicht schnell Rat, in die Notaufnahme.";
 "poison.people.regional" = "Auch ohne Beschwerden gleich anrufen. Wählen Sie die Stelle für Ihre Gegend.";
 "poison.people.unknown" = "Für dieses Land kennen wir keine belegte Nummer. Rufen Sie den örtlichen Notruf oder einen Arzt an.";
 "poison.title" = "Verdacht auf Vergiftung";
@@ -334,7 +333,7 @@
 "tox.band.title" = "giftig für %@";
 "tox.cat" = "Katze";
 "tox.cat.short" = "Katze";
-"tox.conflict" = "Die Angaben zur Giftigkeit widersprechen sich. Darum steht hier nirgends „ungiftig“.";
+"tox.conflict" = "Die Angaben zur Giftigkeit widersprechen sich: wie giftig behandeln.";
 "tox.dog" = "Hund";
 "tox.dog.short" = "Hund";
 "tox.household.harmful" = "In Ihrem Haushalt betroffen: %@";
@@ -348,12 +347,12 @@
 "tox.level.toxic" = "giftig";
 "tox.level.unknown" = "unbekannt";
 "tox.source" = "Gift-Einstufung: %@";
-"tox.unsure" = "Die Bestimmung ist noch nicht sicher. Darum steht hier nirgends „ungiftig“.";
+"tox.unsure" = "Nicht sicher bestimmt: wie giftig behandeln.";
 "undo" = "Rückgängig";
 "undo.name" = "Rückgängig: %@";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
-"water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
+"water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher. Ist sie noch feucht, warten Sie.";
 "water.done" = "gegossen";
 "water.in" = "in %d Tagen";
 "water.last" = "Zuletzt vor %d Tagen gegossen";
@@ -361,6 +360,7 @@
 "water.noplan" = "kein Gießplan";
 "water.overdue" = "seit %d Tagen fällig";
 "water.overdue.one" = "seit gestern fällig";
+"water.own" = "Ändern Sie den Abstand hier, gilt er das ganze Jahr, auch im Sommer.";
 "water.today" = "heute";
 "water.tomorrow" = "morgen";
 "watered.ask" = "Wann zuletzt gegossen?";

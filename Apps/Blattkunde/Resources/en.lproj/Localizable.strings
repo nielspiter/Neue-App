@@ -219,7 +219,6 @@
 "poison.animals.body" = "Call your vet right away, or the emergency vet at night and at weekends.";
 "poison.bring" = "Keep the plant or a photo of it at hand.";
 "poison.call.a11y" = "Call %@";
-"poison.checked" = "Numbers checked on %@.";
 "poison.country" = "Country";
 "poison.country.none" = "Other country";
 "poison.danger" = "Life-threatening";
@@ -230,7 +229,7 @@
 "poison.people.center" = "Call right away, even without symptoms.";
 "poison.people.doctor" = "The poison center here only advises professionals. Call your family doctor right away, or the out-of-hours doctor in the evening and at weekends.";
 "poison.people.emergency" = "We could not confirm a poison center for this country. If you suspect poisoning, call the emergency number above.";
-"poison.people.healthline" = "The poisons service here only advises professionals. Everyone else calls this number. In Northern Ireland: your GP or the out-of-hours service.";
+"poison.people.healthline" = "The poisons service here only advises professionals. Everyone else calls this number. In Northern Ireland: your GP or the out-of-hours service; if you can't get advice quickly, go to an emergency department.";
 "poison.people.regional" = "Call right away, even without symptoms. Choose the center for your area.";
 "poison.people.unknown" = "We have no confirmed number for this country. Call the local emergency number or a doctor.";
 "poison.title" = "Suspected poisoning";
@@ -334,7 +333,7 @@
 "tox.band.title" = "toxic to %@";
 "tox.cat" = "cats";
 "tox.cat.short" = "Cat";
-"tox.conflict" = "The toxicity details contradict each other, so nothing here is marked “non-toxic”.";
+"tox.conflict" = "The toxicity details contradict each other: treat it as toxic.";
 "tox.dog" = "dogs";
 "tox.dog.short" = "Dog";
 "tox.household.harmful" = "Affects your household: %@";
@@ -348,12 +347,12 @@
 "tox.level.toxic" = "toxic";
 "tox.level.unknown" = "unknown";
 "tox.source" = "Toxicity source: %@";
-"tox.unsure" = "The identification isn't certain yet, so nothing here is marked “non-toxic”.";
+"tox.unsure" = "Not identified for certain: treat it as toxic.";
 "undo" = "Undo";
 "undo.name" = "Undo: %@";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
-"water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
+"water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";
 "water.done" = "watered";
 "water.in" = "in %d days";
 "water.last" = "Last watered %d days ago";
@@ -361,6 +360,7 @@
 "water.noplan" = "no watering plan";
 "water.overdue" = "due for %d days";
 "water.overdue.one" = "due since yesterday";
+"water.own" = "If you change the interval here, it applies all year, including summer.";
 "water.today" = "today";
 "water.tomorrow" = "tomorrow";
 "watered.ask" = "When was it last watered?";

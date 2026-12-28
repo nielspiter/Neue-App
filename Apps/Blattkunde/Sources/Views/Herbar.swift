@@ -356,8 +356,8 @@ struct ToxicShield: View {
 /// Darunter, was passiert und was zu tun ist.
 struct ToxicBand: View {
     let toxicity: Toxicity
-    /// Warum „ungiftig“ zurückgehalten wurde (Bestimmung unsicher oder Angaben widersprüchlich); `nil` = nichts zurückgehalten.
-    let withheld: String?
+    /// Fester Satz bei unsicherer Bestimmung oder widersprüchlichen Angaben: „wie giftig behandeln“; `nil` = nicht nötig.
+    let caution: String?
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -365,7 +365,7 @@ struct ToxicBand: View {
     /// Nur über die geprüfte Angabe (`shownToxicity`), nie direkt mit der Antwort der KI.
     init(_ analysis: PlantID) {
         toxicity = analysis.shownToxicity
-        withheld = analysis.withholdsSafe ? T(analysis.confidence == "high" ? "tox.conflict" : "tox.unsure") : nil
+        caution = analysis.cautionKey.map { T($0) }
     }
 
     private struct Group: Identifiable {
@@ -396,14 +396,14 @@ struct ToxicBand: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
+                if let caution {
+                    Text(caution).font(HerbFont.scaled(17, weight: .semibold)).foregroundStyle(Herb.ink)
+                }
                 if let detail {
                     Text(detail).foregroundStyle(Herb.ink)
                 }
                 if hasUnknownAtHome, let line = Household.householdLine(toxicity) {
                     Text(line).foregroundStyle(Herb.warn)
-                }
-                if let withheld {
-                    Text(withheld).foregroundStyle(Herb.mute)
                 }
                 if detail != nil { PoisonHelpRow() }
             }
@@ -411,7 +411,7 @@ struct ToxicBand: View {
             .modifier(WholeWords(always: true))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.top, detail == nil && !hasUnknownAtHome && withheld == nil ? 0 : 14)
+            .padding(.top, detail == nil && !hasUnknownAtHome && caution == nil ? 0 : 14)
         }
         .id(householdRevision)
     }

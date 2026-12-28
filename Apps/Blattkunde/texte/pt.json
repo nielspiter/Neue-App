@@ -262,7 +262,7 @@
  "fertilized.done": "Adubada",
  "undo": "Anular",
  "plant.generic": "A sua planta",
- "tox.unsure": "A identificação ainda não é certa. Por isso, nada aqui aparece como «não tóxica».",
+ "tox.unsure": "Identificação incerta: trate-a como tóxica.",
  "water.noplan": "sem plano de rega",
  "care.every.one": "todos os dias",
  "fertilize.pause": "Pausa de inverno, retoma a %@",
@@ -336,9 +336,9 @@
  "demo.case3.fix": "Ar mais húmido, água com pouco calcário",
  "demo.case3.c1": "Ar demasiado seco",
  "demo.case3.c1.check": "A planta está perto de um radiador e as bordas enrolam.",
- "tox.conflict": "As indicações sobre a toxicidade contradizem-se. Por isso, nada aqui aparece como «não tóxica».",
+ "tox.conflict": "As indicações sobre a toxicidade contradizem-se: trate-a como tóxica.",
  "water.check": "É só uma orientação: primeiro meta um dedo na terra. Se ainda estiver húmida, espere.",
- "water.check.winter": "No inverno, a app conta com intervalos maiores. É só uma orientação: primeiro meta um dedo na terra. Se ainda estiver húmida, espere.",
+ "water.check.winter": "No inverno, a app conta com intervalos maiores. É só uma orientação: primeiro meta um dedo na terra, mais cedo se o aquecimento secar o ar. Se ainda estiver húmida, espere.",
  "core.error.notConfigured": "De momento não é possível. Nada foi enviado e nenhuma análise foi contada.",
  "watered.ask": "Quando foi regada pela última vez?",
  "watered.ask.today": "Hoje",
@@ -359,7 +359,7 @@
  "poison.people": "Pessoas",
  "poison.people.center": "Ligue de imediato, mesmo sem sintomas.",
  "poison.people.regional": "Ligue de imediato, mesmo sem sintomas. Escolha o centro da sua zona.",
- "poison.people.healthline": "Aqui, o serviço antivenenos só aconselha profissionais. Para as outras pessoas existe este número. Na Irlanda do Norte: o médico de família ou o serviço de urgência.",
+ "poison.people.healthline": "Aqui, o serviço antivenenos só aconselha profissionais. Para as outras pessoas existe este número. Na Irlanda do Norte: o médico de família ou o médico de serviço; sem resposta rápida, vá às urgências.",
  "poison.people.doctor": "Aqui, o centro antivenenos só aconselha profissionais. Ligue de imediato ao seu médico de família, ou ao médico de serviço à noite e ao fim de semana.",
  "poison.people.emergency": "Para este país não conseguimos confirmar um centro antivenenos. Em caso de suspeita, ligue para o número de emergência acima.",
  "poison.people.unknown": "Não temos um número confirmado para este país. Ligue para a emergência local ou para um médico.",
@@ -369,6 +369,6 @@
  "poison.bring": "Tenha à mão a planta ou uma foto dela.",
  "poison.country": "País",
  "poison.country.none": "Outro país",
- "poison.checked": "Números verificados em %@.",
- "poison.call.a11y": "Ligar: %@"
+ "poison.call.a11y": "Ligar: %@",
+ "water.own": "Se alterar aqui o intervalo, ele vale para todo o ano, também no verão."
 }

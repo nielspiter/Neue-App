@@ -39,7 +39,11 @@ final class BlattkundeTests: XCTestCase {
             XCTAssertEqual(plant.toxicity.dogs, german.toxicity.dogs, language)
             XCTAssertEqual(plant.toxicity.cats, german.toxicity.cats, language)
             XCTAssertNotEqual(plant.toxicity.note, german.toxicity.note, language)
-            XCTAssertEqual(try JSONDecoder().decode(Diagnosis.self, from: data).causes.count, 3, language)
+            let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: data)
+            XCTAssertEqual(diagnosis.causes.count, 3, language)
+            // Die feste Prüfung der KI-Sätze lässt eine gewöhnliche Antwort in jeder Sprache unverändert.
+            XCTAssertEqual(plant.shown, plant, language)
+            XCTAssertEqual(diagnosis.shown, diagnosis, language)
         }
     }
 
