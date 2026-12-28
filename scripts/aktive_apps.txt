@@ -1,2 +1,1 @@
-# Eigener Zweig claude/uebersetzer-leitbild: nur Zeilenweise bauen (Handbuch Schritt 6, „aktive_apps nennt nur die eigene App“).
 Zeilenweise
