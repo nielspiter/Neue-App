@@ -394,3 +394,45 @@ Wurde mit dem Stand aus Lauf 1 eine falsche Zahl gespeichert („6 : 1/2 = 3“)
 - Bau und Tests: Lauf 52196750967 abwarten.
 - Ob die KI bei nicht gekürzten Brüchen „falsch“ oder „teilweise“ sagt (Q1) und wie oft sie selbst falsch rechnet: braucht echte Blätter.
 - Wartet auf Fotos: neue Vermerke, „Gewählt: …“, drei Knöpfe mit Teilpunkten bei großer Schrift.
+
+# 28.12., Nachbesserung Lauf 2
+
+Stand b048eff02 gegen a00be14d3, nur Q1 bis Q6. Die Rechenteile der App unter Linux übersetzt und mit beiden Ständen gerechnet: 124 eigene Einzelfälle, dazu die alten Listen (277 und 162 Aufgaben). Oberfläche und Tests der App sind nur gelesen.
+
+**Urteil: bestanden.** Kein schwerer und kein mittlerer Mangel mehr. Fünf kleine; R1 sollte vor dem Einreichen behoben werden.
+
+## Q1 bis Q6
+
+| Punkt | Urteil | Beleg |
+|---|---|---|
+| Q1 | bestanden | 40 Aufgaben mit verlangter Form, nur die Form fehlt, KI „falsch“ oder „teilweise“: 29 behalten das Urteil mit richtigem Grund, 4 fragen neutral nach, 7 behalten das Urteil ohne Grund (wie vorher). Der irreführende Satz „Antwort und Lösung sind gleich“ kommt bei keiner mehr. Ohne verlangte Form („3/8 + 1/8 = 4/8“) fragt die App weiter nach, falsche Werte bleiben falsch |
+| Q2 | bestanden, aber zu weit | 0,67 und 2/3, 4,9 und 5 cm bleiben zu; siehe R2 und R3 |
+| Q3 | bestanden | „So gelesen, von Hand als falsch gewertet.“; fehlt nur die Form, steht dort der Grund |
+| Q4 | bestanden bis auf den Rest | Uhrzeit mit Punkt, über Mitternacht und Nummer stimmen; siehe R1 |
+| Q5 | bestanden | 8 eigene Fälle mit einer unsicheren Ziffer (24/28 cm, 136/186, 1,75/1,25 €, 12.3./12.8.): Zahl, Zeichen und Lösung passen zusammen |
+| Q6 | bestanden | Satz steht unter dem Lösungsweg (gelesen) |
+
+Gegenprobe: In beiden alten Listen ist keine richtige Antwort unnötig offen, kein Text wird umgeschrieben. Unbemerkte falsche Haken: 7 von 277 (vorher 2) und 1 von 162 (vorher 0, „2 : 11 = 0,2“).
+
+## Empfehlung zu den zwei gelockerten Stellen
+
+- **„50 : 6 = 8“: nachfragen.** In der Grundschule heißt „50 : 6 =“ fast immer „mit Rest“, und der vergessene Rest ist ein typischer Fehler. Ein Haken wäre dort falsch, eine Rückfrage kostet einen Fingertipp. Auch „10 : 3 = 3“ soll wieder offen werden. Dass es zu bleiben soll, war mein eigener Vorschlag in Q4; ich nehme ihn zurück.
+- **„2 : 3 = 0,7“: Haken lassen**, solange die Aufgabe keine Genauigkeit nennt. Es ist richtig gerundet. Nennt sie eine („auf zwei Stellen“, „auf Hundertstel“), nachfragen.
+- **Geänderte Testerwartung:** Für die fünf Rundungen berechtigt, nicht abgeschwächt. Nicht berechtigt ist die Erwartung, dass „10 : 3 = 3“ ohne Zweifel bleibt.
+
+## Kleine Mängel
+
+R1 bis R4 brauchen eine KI, die eine falsche Antwort als richtig wertet; das dürfte selten sein. Neu durch die Nachbesserung sind R1 (erster Teil), R2, R3 und R4.
+
+| Nr. | Ablauf | Lösung und Test |
+|---|---|---|
+| R1 | „50 : 6 = 8“ und „17 : 5 = 3“ mit gleicher Lösung behalten den Haken (vorher offen). Steht „mit Rest“ in der Aufgabe, bleibt der Haken sogar bei Lösung „8 Rest 2“ (schon vorher so). Ohne diese Wörter fragt die App bei „8 Rest 2“ richtig nach | `isRoundedToWhole` nur bei „≈“, „runde“, „ungefähr“. Hat die Lösung einen Rest und die Antwort keinen, immer nachfragen. Test: „50 : 6 =“ 8/8 offen, „Rechne mit Rest: 50 : 6 =“ 8 / 8 Rest 2 offen, „50 : 6 ≈“ 8/8 zu |
+| R2 | „Runde auf zwei Stellen: 2 : 3“ mit 0,7 statt 0,67, „Runde 3,14159 auf zwei Stellen“ mit 3,1; auch „Ergebnis“ 5,6 statt 5,64 bleibt mit Haken zu | Rundung nur zulassen, wenn keine Genauigkeit genannt ist; ohne eigene Rechnung nur bei Prozent oder Bruch gegen Dezimalzahl |
+| R3 | Die 2,5 % Spielraum gelten für jede Länge, jedes Gewicht und jeden Inhalt, auch gerechnete: „Wie weit fährt der Zug?“ 98 statt 100 km, „Umfang des Rechtecks“ 82 statt 80 cm, 40 statt 41 l | Nur bei „miss“, „zeichne“, „schätze“ und Kreisaufgaben (dort höchstens 1 %) |
+| R4 | „Finde einen gemeinsamen Nenner von 1/4 und 1/6“ mit 10 statt 12, „Find a number that is half of 18“ mit 8 gelten als freies Beispiel | Nur „nenne/name“ mit gerader, ungerader Zahl, Primzahl oder „Beispiel“ |
+| R5 | Nicht erkannt: „in Metern“, „in Minuten“, „in Euro“, „in Prozent“ (Grund fehlt), „Vereinfache“, „unechter Bruch“, „Dezimalzahl: 1/2“ (Rückfrage). Ohne verlangte Einheit bleibt „2 m“ bei Lösung „200 cm“ und KI „falsch“ falsch, ohne Rückfrage (schon vorher) | Wörter ergänzen; bei gleicher Größe in anderer Einheit ebenfalls `sameValue` |
+
+## Nicht prüfbar
+- Bau und Tests dieses Standes: Lauf 52199022692 war beim Schreiben noch in der Warteschlange (Übersetzungen und Proxy grün). Der vorige Lauf 52196750967 ist grün.
+- Wie oft die KI eine falsche Antwort als richtig wertet: braucht echte Blätter.
+- Wartet auf Fotos: Gründe zur Form, Satz unter dem Lösungsweg bei großer Schrift.
