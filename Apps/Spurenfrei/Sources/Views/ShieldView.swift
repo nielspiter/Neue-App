@@ -500,6 +500,8 @@ struct CheckRow: View {
     var due: Bool? = nil
     /// Lauf 13 (Z1): Dieselbe Ware wurde am … in einer anderen Zeile neu geprüft (andere Zutaten). Dann steht
     /// „Ältere Rezeptur – am … neu geprüft“ in Bernstein statt „Sorte mit …“, und ohne Treffer kein ruhiges Urteil.
+    /// Lauf 14 (AB4): neutral „Gleicher Name, andere Zutaten – zuletzt am … geprüft“ (es kann auch eine zweite echte
+    /// Sorte sein, keine ältere Rezeptur). Kein ruhiges Urteil bleibt.
     var recheckedLater: Date? = nil
 
     /// Lauf 13 (Z1): Zeichen und Farbe des Hinweises „Ältere Rezeptur“.

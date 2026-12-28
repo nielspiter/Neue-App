@@ -423,5 +423,5 @@
 "plan.preview" = "Exemplo · Assim é um relatório";
 "plan.preview.before" = "Açúcar, ";
 "plan.preview.after" = ", sal";
-"shelf.row.older" = "Receita anterior – verificada de novo em %@";
-"detail.older" = "Receita anterior: em %@ a mesma marca com o mesmo nome foi verificada com outros ingredientes. Este resultado só vale para a embalagem de então.";
+"shelf.row.older" = "Mesmo nome, outros ingredientes – verificado pela última vez em %@";
+"detail.older" = "Mesmo nome, outros ingredientes: em %@ a mesma marca com o mesmo nome foi verificada com outros ingredientes – outra variedade ou uma receita nova. Este resultado só vale para a embalagem de então. Compara a lista de ingredientes da tua embalagem.";

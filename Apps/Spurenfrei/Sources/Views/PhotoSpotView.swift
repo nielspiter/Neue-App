@@ -21,11 +21,11 @@ enum PhotoSpot {
 
     /// Lauf 12 (Y4, L10): sucht auch Wortgruppen über einen Zeilenumbruch („frutta a“ / „guscio“) und gibt den
     /// gelesenen Text mit.
+    /// Lauf 14 (AB2): Das Aufrichten des Fotos läuft mit der Texterkennung abseits des Hauptthreads.
     static func find(_ term: String, in image: UIImage) async -> Match? {
         guard !Matching.key(term).isEmpty else { return nil }
-        let upright = normalized(image)
-        guard let cgImage = upright.cgImage else { return nil }
         return await Task.detached(priority: .userInitiated) { () -> Match? in
+            guard let cgImage = PhotoSpot.searchImage(image) else { return nil }
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = false
@@ -55,6 +55,12 @@ enum PhotoSpot {
             }
             return Match(rect: rect, text: range.map { lines[$0] }.joined(separator: " "), word: word)
         }.value
+    }
+
+    /// Lauf 14 (AB2): Bild für die Texterkennung: das Foto aufrecht in voller Auflösung (nie das verkleinerte
+    /// Anzeigebild), damit Kleingedrucktes lesbar bleibt.
+    static func searchImage(_ image: UIImage) -> CGImage? {
+        normalized(image).cgImage
     }
 
     /// Vision zählt von unten links, die Anzeige von oben links.
@@ -117,7 +123,7 @@ enum PhotoSpot {
     }
 
     /// Lauf 13 (Z2): Foto in einem Zug aufrecht und verkleinert (Maßstab 1, Größe in Pixeln). Koordinaten als Anteil
-    /// des Bildes bleiben gleich, die Texterkennung arbeitet auf demselben Bild.
+    /// des Bildes bleiben gleich. Lauf 14 (AB2): Die Texterkennung arbeitet auf dem Original (`searchImage`).
     static func prepared(_ image: UIImage, maxSide: CGFloat) -> UIImage {
         let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
         let target = targetPixels(pixels, maxSide: maxSide)
@@ -232,11 +238,15 @@ struct PhotoSpotView: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .task {
-            // Lauf 13 (Z2): aufrecht und verkleinert abseits des Hauptthreads, Texterkennung auf demselben Bild,
-            // Ausschnitt einmal danach.
-            let ready = await PhotoSpot.preparedInBackground(image)
+            // Lauf 13 (Z2): aufrecht und verkleinert abseits des Hauptthreads, Ausschnitt einmal danach.
+            // Lauf 14 (AB2): Texterkennung auf dem Originalfoto (`PhotoSpot.searchImage`), gleichzeitig mit dem
+            // Verkleinern. Auf 2048 px wurde Kleingedrucktes (x-Höhe 7–9 px) schlechter gefunden. Die Fundstelle ist
+            // ein Anteil des Bildes und passt deshalb auch auf das verkleinerte Anzeigebild.
+            let original = image, wanted = term
+            async let search = PhotoSpot.find(wanted, in: original)
+            let ready = await PhotoSpot.preparedInBackground(original)
             upright = ready
-            let found = await PhotoSpot.find(term, in: ready)
+            let found = await search
             match = found
             if let found {
                 zoomed = PhotoSpotView.crop(ready, to: PhotoSpot.zoomRect(line: found.rect, word: found.word))

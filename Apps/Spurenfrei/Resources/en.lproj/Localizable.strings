@@ -423,5 +423,5 @@
 "plan.preview" = "Example · This is what a report looks like";
 "plan.preview.before" = "Sugar, ";
 "plan.preview.after" = ", salt";
-"shelf.row.older" = "Older recipe – rechecked on %@";
-"detail.older" = "Older recipe: on %@ the same brand and name was checked with different ingredients. This result only applies to the pack from back then.";
+"shelf.row.older" = "Same name, different ingredients – last checked on %@";
+"detail.older" = "Same name, different ingredients: on %@ the same brand and name was checked with different ingredients – another variety or a new recipe. This result only applies to the pack from back then. Compare the ingredient list on your pack.";

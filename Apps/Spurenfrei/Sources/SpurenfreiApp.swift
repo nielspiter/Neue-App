@@ -6,8 +6,11 @@ import PhotoCore
 struct SpurenfreiApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    /// Lauf 14: Datenbank über das versionierte Schema mit Umstellungsplan (`SpurenfreiStore`).
+    private let container: ModelContainer
 
     init() {
+        container = SpurenfreiStore.appContainer()
         let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
         // Lauf 12 (Y1): Antippen der Erinnerung öffnet „Produkte“ (vor der ersten Mitteilung einhängen).
@@ -27,7 +30,7 @@ struct SpurenfreiApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: Check.self)
+        .modelContainer(container)
     }
 }
 

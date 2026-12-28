@@ -423,5 +423,5 @@
 "plan.preview" = "Exemple · Voici à quoi ressemble un rapport";
 "plan.preview.before" = "Sucre, ";
 "plan.preview.after" = ", sel";
-"shelf.row.older" = "Ancienne recette – revérifiée le %@";
-"detail.older" = "Ancienne recette : le %@, la même marque avec le même nom a été vérifiée avec d’autres ingrédients. Ce résultat ne vaut que pour l’emballage d’alors.";
+"shelf.row.older" = "Même nom, autres ingrédients – vérifié en dernier le %@";
+"detail.older" = "Même nom, autres ingrédients : le %@, la même marque avec le même nom a été vérifiée avec d’autres ingrédients – une autre variété ou une nouvelle recette. Ce résultat ne vaut que pour l’emballage d’alors. Compare la liste d’ingrédients de ton emballage.";

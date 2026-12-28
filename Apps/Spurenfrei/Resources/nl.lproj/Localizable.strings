@@ -423,5 +423,5 @@
 "plan.preview" = "Voorbeeld · Zo ziet een rapport eruit";
 "plan.preview.before" = "Suiker, ";
 "plan.preview.after" = ", zout";
-"shelf.row.older" = "Oudere receptuur – op %@ opnieuw gecontroleerd";
-"detail.older" = "Oudere receptuur: op %@ is hetzelfde merk met dezelfde naam en andere ingrediënten gecontroleerd. Dit resultaat geldt alleen voor de verpakking van toen.";
+"shelf.row.older" = "Zelfde naam, andere ingrediënten – laatst gecontroleerd op %@";
+"detail.older" = "Zelfde naam, andere ingrediënten: op %@ is hetzelfde merk met dezelfde naam en andere ingrediënten gecontroleerd – een andere soort of een nieuwe receptuur. Dit resultaat geldt alleen voor de verpakking van toen. Vergelijk de ingrediëntenlijst op je verpakking.";

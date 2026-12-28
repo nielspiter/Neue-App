@@ -42,14 +42,17 @@ enum RecheckReminder {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         // Je Zeile der Produktliste (Produkt und Sorte, Lauf 5, K6); die Kennung der Zeile hält zwei Sorten auseinander.
         var items: [(Check, Date, String, String)] = []
-        for (rowID, check) in ShelfInsights.latestPerVariant(checks) {
+        // Lauf 14 (AB1): Die Frist zählt ab `base` (ältere Zeile gleicher Marke und gleichen Namens: ab der neuesten
+        // Prüfung dieser Ware). Kommt eine solche Prüfung nach dem Planen dazu, rückt eine geplante Mitteilung nach hinten.
+        for row in ShelfInsights.recheckRows(checks) {
+            let check = row.check, rowID = row.id
             let key = announceKey(for: check)
+            let due = calendar.date(byAdding: .day, value: ShelfInsights.recheckDays, to: row.base) ?? row.base
             if let planned = announced[key] {
                 if planned <= now { continue }
-                items.append((check, planned, key, rowID))
+                items.append((check, max(planned, at(hour, on: due, calendar)), key, rowID))
                 continue
             }
-            let due = calendar.date(byAdding: .day, value: ShelfInsights.recheckDays, to: check.date) ?? check.date
             items.append((check, at(hour, on: max(due, tomorrow), calendar), key, rowID))
         }
         // Alles, was am selben Tag kommt, in einer Sammel-Mitteilung statt vieler einzelner. Verglichen wird mit dem

@@ -714,10 +714,37 @@ enum ShelfInsights {
     }
 
     /// Je Produkt nur die neueste Prüfung (Etiketten mit Namen), älteste zuerst, die erneut geprüft werden sollten.
+    /// Lauf 14 (AB1): Die Frist zählt ab `recheckBase` (bei einer älteren Zeile gleicher Marke und gleichen Namens ab
+    /// der neuesten solchen Prüfung). Vorher blieb „Erneut prüfen“ nach einer Rezepturänderung für immer an der alten Zeile.
     static func dueForRecheck(_ checks: [Check], now: Date = .now) -> [Check] {
-        latestPerProduct(checks)
-            .filter { daysSince($0.date, now: now) >= recheckDays }
+        recheckRows(checks)
+            .filter { daysSince($0.base, now: now) >= recheckDays }
+            .map(\.check)
             .sorted { $0.date < $1.date }
+    }
+
+    /// Lauf 14 (AB1): Ab wann die 90 Tage einer Prüfung zählen: ihr Datum, oder – wurde dieselbe Ware (gleiche Marke,
+    /// gleicher Name) später in einer anderen Zeile geprüft (`recheckedLater`) – das Datum der neuesten solchen Prüfung.
+    /// Die ältere Zeile wird so erst wieder erinnert, wenn auch die neueste Prüfung dieser Ware alt ist.
+    static func recheckBase(_ check: Check, in checks: [Check]) -> Date {
+        max(check.date, recheckedLater(check, in: checks) ?? check.date)
+    }
+
+    /// Lauf 14 (AB1): Hinweis „alte Prüfung“ in der Detailansicht (Etiketten, nach `recheckBase`).
+    static func isDue(_ check: Check, in checks: [Check], now: Date = .now) -> Bool {
+        check.kind == .label && daysSince(recheckBase(check, in: checks), now: now) >= recheckDays
+    }
+
+    /// Lauf 14 (AB1): Je Zeile die neueste Prüfung mit Kennung und Beginn der Frist (einmal gruppiert, für Liste und
+    /// Mitteilungen; `ShelfGroup.recheckedLater(_:among:)` rechnet wie `recheckedLater(_:in:)` auf den fertigen Zeilen).
+    static func recheckRows(_ checks: [Check]) -> [(id: String, check: Check, base: Date)] {
+        let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
+        let groups = ShelfGroup.make(labels)
+        return groups.map { group -> (id: String, check: Check, base: Date) in
+            let latest = group.latest
+            let later = ShelfGroup.recheckedLater(group, among: groups) ?? latest.date
+            return (id: group.id.storageID ?? latest.productKey, check: latest, base: max(latest.date, later))
+        }
     }
 
     /// Je Zeile der Produktliste (Produkt und Sorte, `ShelfGroup`) die neueste Prüfung (Lauf 5, K6).
@@ -728,8 +755,9 @@ enum ShelfInsights {
     /// Wie `latestPerProduct`, mit fester Kennung der Zeile (für Mitteilungen: zwei Sorten dürfen sich nicht ersetzen).
     /// Lauf 13 (Z7): Jede Zeile erinnert. Lauf 12 (Y6) meldete bei gleicher Marke und gleichem Namen nur die Zeile mit der
     /// neuesten Prüfung; zwei echte Sorten (weniger als die Hälfte gleicher Zutaten, also zwei Zeilen) mit gleichem
-    /// gelesenem Namen verloren so die Erinnerung der älteren. Die ältere Zeile trägt stattdessen den Hinweis „Ältere
-    /// Rezeptur – am … neu geprüft“ (`recheckedLater`, Z1) und zeigt kein ruhiges Urteil.
+    /// gelesenem Namen verloren so die Erinnerung der älteren. Die ältere Zeile trägt stattdessen den Hinweis „Gleicher
+    /// Name, andere Zutaten – zuletzt am … geprüft“ (`recheckedLater`, Z1, Lauf 14 AB4) und zeigt kein ruhiges Urteil.
+    /// Lauf 14 (AB1): Ihre Frist zählt ab der neuesten Prüfung dieser Ware (`recheckRows`).
     static func latestPerVariant(_ checks: [Check]) -> [(id: String, check: Check)] {
         let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
         return ShelfGroup.make(labels).map { group -> (id: String, check: Check) in

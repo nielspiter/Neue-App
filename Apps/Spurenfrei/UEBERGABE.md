@@ -957,10 +957,57 @@ nicht gebaut (kein Mac, keine CI angestoßen).
 - SwiftData: Typwechsel `readForID/readForName` `String` → `String?` und neues Feld `packColorRGB` (leichte Umstellung).
 - Neue Memberwise-Parameter in `AllergenTable.Entry` (Reihenfolge `unsure` vor `excluded` vor `unsureDespite`, `unsureExact`).
 
+## Prüfrunde 28.12., Lauf 14
+
+Grundlage: Nachprüfung Lauf 13 Funktion (AB1–AB4 und Empfehlung; Stand 52841d18c, CI 200 Tests grün). Kern unverändert.
+Swift nicht gebaut (kein Mac, keine CI angestoßen).
+
+- **AB1 „Erneut prüfen“ nach Rezepturänderung:** Die Frist einer Zeile zählt ab `ShelfInsights.recheckBase` (eigenes
+  Datum, oder bei `recheckedLater` das Datum der neuesten Prüfung gleicher Marke + Name). `recheckRows` (einmal
+  gruppiert) liefert Zeile, Kennung und Fristbeginn für `dueForRecheck` und `RecheckReminder.plans`; eine schon geplante
+  Mitteilung rückt nach hinten, wenn eine solche Prüfung dazukommt (`max(planned, fällig)`). Detail-Hinweis „älter als
+  drei Monate“ über `ShelfInsights.isDue` (Etiketten ohne Namen wie vorher). Ohne Marke unverändert.
+- **AB2 Stelle im Foto:** Texterkennung auf dem Originalfoto (`PhotoSpot.searchImage`: aufrecht, volle Auflösung),
+  Aufrichten jetzt mit im `Task.detached` (vorher auf dem Hauptthread); läuft per `async let` gleichzeitig mit dem
+  Verkleinern der Anzeige (2048 px). Fundstelle als Anteil, Ausschnitt weiter aus dem Anzeigebild.
+- **Schema (Empfehlung):** `Sources/Store.swift`: `SpurenfreiSchemaV1` (`VersionedSchema`, 1.0.0, Modell `Check`
+  unverändert, kein Umbenennen), `SpurenfreiMigrationPlan` (nur V1, keine Stufe; Anleitung für V2 mit
+  `MigrationStage.lightweight` im Kommentar), `SpurenfreiStore.container`/`appContainer` (gleicher Speicherort wie vorher
+  `.modelContainer(for: Check.self)`; Rückfall ohne Plan, zuletzt nur im Speicher, nichts wird gelöscht).
+  `SpurenfreiApp` nutzt `.modelContainer(container)`.
+- **Z6 echter Test:** Konstante `notesReadForOnlyOnSave` ersetzt durch `CheckResultView.checkToSave(existing:…readFor:)`
+  (nur ohne gesicherte Prüfung, setzt den Vermerk); `save()` nutzt sie.
+- **AB4 neutraler Hinweis:** `shelf.row.older` = „Gleicher Name, andere Zutaten – zuletzt am … geprüft“, `detail.older`
+  nennt „andere Sorte oder neue Rezeptur“ und „Vergleiche die Zutatenliste auf deiner Packung“ (8 Sprachen). Bernstein,
+  kein ruhiges Urteil wie bisher.
+- **AB3 Sellerie „möglich“:** Hühner-, Geflügel-, Rinder-, Kalbs-, Wild-, Lamm-, Enten-, Bratenfond; Knochen-, Kraftbrühe
+  (auch Rinderkraftbrühe); Hühnersuppe; chicken/beef bouillon, bone broth, chicken soup; fremdsprachig bouillon de
+  poulet/volaille, fond de veau/volaille, brodo di pollo/carne, caldo de pollo/carne/galinha, kippen-/runderbouillon,
+  rosół (nur ganzes Wort, mit/ohne „ł“, auch „rosołowa“). Bewusst nicht „fond“ allein (eine Ausnahmeliste stünde im
+  Nachschlagen unter „zählt nicht“, „Fischfond zählt nicht“ wäre falsch beruhigend).
+- **Nachbau AB3:** `scratchpad/py31` (Kopie py29, `lib31.py`/`cmp31.py`, alt = Stand 52841d18c): 7212 Proben
+  (py7b…py23, py27, py29), 0 verloren, 0 schwächer, 36 neu (alle gewollt). Gegenproben ohne Befund: Fischfond, Fondant,
+  Fondue, fondu, fond de teint, Käsefondue, cioccolato fondente, rosolio, Brühe, Bouillon u. a.
+- **Texte:** `check_strings.py`: Übersetzungen OK.
+- **Tests:** neu 6 `testLauf14…` (AB1, AB2, Schema, AB4, AB3, Vermerk). Gewollt geändert (mit Kommentar):
+  `testLauf12Y6…` (AB1: alte Zeile nicht mehr fällig, Mitteilung ≥ 89 Tage nach der neuen Prüfung),
+  `testVariantsStaySeparateEverywhere` (AB1: beide Zeilen am selben Tag → Sammel-Mitteilung, beide Kennungen),
+  `testLauf13Z6…` (Konstante entfallen).
+
+### Kompilier-Risiken (Lauf 14, nur in der CI prüfbar)
+- `VersionedSchema` mit `static var versionIdentifier = Schema.Version(1, 0, 0)` und `static var models` (Swift 5).
+- `ModelContainer(for: Schema, migrationPlan:, configurations:)`, `ModelConfiguration(url:)`, `ModelContext(container)`.
+- Öffnen einer unversioniert angelegten Datei mit Plan (Test `testLauf14SchemaVersionedContainer`); scheitert es, nimmt
+  die App den alten Weg ohne Plan.
+- `async let` in `.task` mit `UIImage`; `UIGraphicsImageRenderer` im `Task.detached` (`PhotoSpot.normalized`).
+- Tupel `(id:check:base:)` aus `recheckRows`; `Schema.entities.map(\.name)` im Test.
+
 ### Bis fertig fehlt nur noch (Inhaber/Steuerung/Kern)
 - **Inhaber:** Support-Adresse (P3); Name der App (P8); Ja zur Einreichung nach Messlatte 3.1 Nr. 11.
-- **Steuerung:** Proxy veröffentlichen (P4); CI-Lauf für Lauf 13 und Bildschirmfotos; Fach-Gegenlesen der Decknamen
-  (inkl. Z4/Z5); Messlauf KI-Lesequalität; Freigabe nach Messlatte 3.1 Nr. 11.
+- **Steuerung:** Proxy veröffentlichen (P4); CI-Lauf für Lauf 14 und Bildschirmfotos (Zeile „Gleicher Name, andere
+  Zutaten“); Fach-Gegenlesen der Decknamen (inkl. Z4/Z5/AB3); Messlauf KI-Lesequalität; Freigabe nach Messlatte 3.1 Nr. 11.
+- **Am Gerät:** „Stelle im Foto“ mit Kleingedrucktem am echten 12-MP-Foto (AB2); Öffnen einer Datenbank aus einer
+  älteren Fassung nach Update (Schema).
 - **Kern:** L1 (`Theme.Backdrop`), L4/L7 (Fragebogen), L8/H7 (`TabShell`), L11/L12/H10/H11 (Bezahlseite), L13/H9
   (Profil), H6, F8–F12; Kamera liefert 12 MP auf den Hauptthread (Z2-Rest, `Camera.swift`).
 - **App-seitig:** nichts Freigabe-Blockierendes offen.

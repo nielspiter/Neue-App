@@ -1801,9 +1801,12 @@ final class SpurenfreiTests: XCTestCase {
         // Lauf 13 (Z7, gewollt): Jede Zeile erinnert wieder (Lauf 12/Y6 hatte 1 – zwei echte Sorten mit gleichem
         // gelesenem Namen verloren so eine Erinnerung). Die ältere Zeile trägt „Ältere Rezeptur“ (Z1).
         XCTAssertEqual(ShelfInsights.latestPerProduct(all).count, 2)
+        // Lauf 14 (AB1, gewollt geändert): Die Frist der älteren Zeile zählt ab der Schoko-Prüfung (vor 80 Tagen); beide
+        // Zeilen sind am selben Tag fällig und kommen in einer Sammel-Mitteilung (vorher zwei Mitteilungen an
+        // verschiedenen Tagen). Jede Zeile bleibt mit eigener Kennung gemeldet.
         let plans = RecheckReminder.plans(for: all, now: now)
-        XCTAssertEqual(plans.count, 2)
-        XCTAssertEqual(Set(plans.map(\.id)).count, 2)
+        XCTAssertEqual(Set(plans.flatMap(\.keys)),
+                       Set([RecheckReminder.announceKey(for: oldBerry), RecheckReminder.announceKey(for: chocolate)]))
         // Dieselbe Sorte wird weiter verglichen, gruppiert und gezählt.
         let newBerry = check(berry, daysAgo: 0)
         let more = [oldBerry, chocolate, newBerry]
@@ -3822,8 +3825,12 @@ final class SpurenfreiTests: XCTestCase {
         let reminded = ShelfInsights.latestPerVariant(all)
         XCTAssertEqual(reminded.count, 2)
         XCTAssertTrue(reminded.contains { $0.check === new })
-        XCTAssertTrue(ShelfInsights.dueForRecheck(all).contains { $0 === old }, "die alte Zeile (120 Tage) ist fällig")
-        XCTAssertTrue(RecheckReminder.plans(for: all).contains { $0.keys.contains(RecheckReminder.announceKey(for: old)) })
+        // Lauf 14 (AB1, gewollt geändert): Die alte Zeile (120 Tage) ist nicht mehr fällig, ihre Frist zählt ab der
+        // neuen Prüfung derselben Ware (heute). Sie erinnert weiter, aber erst 90 Tage nach der neuen Prüfung.
+        XCTAssertFalse(ShelfInsights.dueForRecheck(all).contains { $0 === old }, "Frist ab der neuesten Prüfung")
+        let oldKey = RecheckReminder.announceKey(for: old)
+        let oldPlan = try XCTUnwrap(RecheckReminder.plans(for: all).first { $0.keys.contains(oldKey) })
+        XCTAssertGreaterThanOrEqual(oldPlan.date, new.date.addingTimeInterval(89 * 86_400))
         XCTAssertEqual(ShelfInsights.recheckedLater(old, in: all), new.date)
         // Andere Marke, gleicher Name: kein Vergleich.
         var foreign = base
@@ -4253,7 +4260,8 @@ final class SpurenfreiTests: XCTestCase {
     /// Z6: Ein Personenwechsel nach dem Sichern überschreibt den Vermerk nicht mehr.
     @MainActor
     func testLauf13Z6ReadForOnlyOnSave() throws {
-        XCTAssertTrue(CheckResultView.notesReadForOnlyOnSave)
+        // Lauf 14 (Empfehlung, gewollt geändert): Die Konstante `notesReadForOnlyOnSave` ist entfallen (ihr Test prüfte
+        // nichts); geprüft wird jetzt `CheckResultView.checkToSave` in `testLauf14ReadForSetOnlyOnce`.
         let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts]))
         let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
         let check = Check(analysis: try demo(), photo: nil)
@@ -4306,5 +4314,199 @@ final class SpurenfreiTests: XCTestCase {
         try container.mainContext.save()
         let fetched = try container.mainContext.fetch(FetchDescriptor<Check>())
         XCTAssertEqual(fetched.first?.readForID ?? "", Person.meID)
+    }
+
+    // MARK: Prüfrunde 28.12., Lauf 14 (Funktion)
+
+    /// AB1: Nach einer neuen Prüfung gleicher Marke und gleichen Namens (andere Zeile) zählt die Frist der älteren Zeile
+    /// ab der neuen Prüfung; „Erneut prüfen“ bleibt nicht für immer an der alten Zeile.
+    @MainActor
+    func testLauf14AB1RecheckCountsFromNewest() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let oldList: [String] = ["Haferflocken", "Zucker", "Rosinen", "Sonnenblumenöl", "Salz", "Honig"]
+        let newList: [String] = ["Weizenflakes", "Haselnüsse", "Kakaopulver", "Glukosesirup", "Palmfett", "Honig"]
+        let old = lauf13Check(oldList, daysAgo: 120, in: container)
+        let new = lauf13Check(newList, daysAgo: 10, in: container)
+        let all: [Check] = [old, new]
+        XCTAssertEqual(ShelfGroup.make(all).count, 2)
+        XCTAssertEqual(ShelfInsights.recheckBase(old, in: all), new.date)
+        XCTAssertEqual(ShelfInsights.recheckBase(new, in: all), new.date)
+        let rows = ShelfInsights.recheckRows(all)
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows.first { $0.check === old }?.base, new.date)
+        XCTAssertTrue(ShelfInsights.dueForRecheck(all).isEmpty, "alte Zeile nicht mehr fällig")
+        XCTAssertFalse(ShelfInsights.isDue(old, in: all))
+        // 85 Tage später sind beide Zeilen 95 Tage nach der neuesten Prüfung: beide fällig.
+        let later = Date.now.addingTimeInterval(85 * 86_400)
+        XCTAssertEqual(ShelfInsights.dueForRecheck(all, now: later).count, 2)
+        XCTAssertTrue(ShelfInsights.isDue(old, in: all, now: later))
+        // Mitteilung der alten Zeile erst 90 Tage nach der neuen Prüfung, auch wenn sie vorher auf morgen geplant war.
+        let oldKey = RecheckReminder.announceKey(for: old)
+        let earliest = new.date.addingTimeInterval(89 * 86_400)
+        let plan = try XCTUnwrap(RecheckReminder.plans(for: all).first { $0.keys.contains(oldKey) })
+        XCTAssertGreaterThanOrEqual(plan.date, earliest)
+        let tomorrow = Date.now.addingTimeInterval(86_400)
+        let moved = try XCTUnwrap(RecheckReminder.plans(for: all, announced: [oldKey: tomorrow]).first { $0.keys.contains(oldKey) })
+        XCTAssertGreaterThanOrEqual(moved.date, earliest)
+        // Ohne neue Prüfung derselben Ware bleibt es bei 90 Tagen ab der eigenen Prüfung.
+        XCTAssertTrue(ShelfInsights.dueForRecheck([old]).contains { $0 === old })
+        XCTAssertEqual(RecheckReminder.plans(for: [old]).count, 1)
+        // Ohne Marke kein Verschieben (gleicher Name kann ein anderer Hersteller sein).
+        let plainOld = lauf13Check(oldList, brand: "", daysAgo: 120, in: container)
+        let plainNew = lauf13Check(newList, brand: "", daysAgo: 10, in: container)
+        XCTAssertTrue(ShelfInsights.dueForRecheck([plainOld, plainNew]).contains { $0 === plainOld })
+        // Detail: auch eine Packung ohne gelesenen Namen heißt nach 90 Tagen „alt“ (wie vorher).
+        var unnamed = label("de", [Ingredient(text: "Zucker", translation: "")])
+        unnamed.product = ProductInfo(name: "", brand: "")
+        let nameless = Check(analysis: unnamed, photo: nil)
+        container.mainContext.insert(nameless)
+        nameless.date = Date.now.addingTimeInterval(-100 * 86_400)
+        XCTAssertTrue(ShelfInsights.isDue(nameless, in: [nameless]))
+    }
+
+    /// AB2: Die Texterkennung bekommt das Foto aufrecht in voller Auflösung, nicht das 2048-px-Anzeigebild.
+    @MainActor
+    func testLauf14AB2SearchUsesFullResolution() throws {
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        let big = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 2250), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 2250))
+        }
+        let search = try XCTUnwrap(PhotoSpot.searchImage(big))
+        XCTAssertEqual(search.width, 3000)
+        XCTAssertEqual(search.height, 2250)
+        XCTAssertGreaterThan(CGFloat(search.width), PhotoSpot.displayMaxSide)
+        // Gedreht aufgenommen: aufrecht, weiter in voller Auflösung.
+        let rotated = UIImage(cgImage: try XCTUnwrap(big.cgImage), scale: 1, orientation: .right)
+        let upright = try XCTUnwrap(PhotoSpot.searchImage(rotated))
+        XCTAssertEqual(upright.width, 2250)
+        XCTAssertEqual(upright.height, 3000)
+        // Das Anzeigebild bleibt verkleinert.
+        XCTAssertEqual(PhotoSpot.prepared(big, maxSide: PhotoSpot.displayMaxSide).size, CGSize(width: 2048, height: 1536))
+    }
+
+    /// Empfehlung: Datenbank über ein versioniertes Schema (Fassung 1 = heutiges Modell) mit Umstellungsplan; ältere,
+    /// unversioniert gespeicherte Daten öffnen weiter.
+    @MainActor
+    func testLauf14SchemaVersionedContainer() throws {
+        XCTAssertEqual(String(describing: SpurenfreiSchemaV1.versionIdentifier), String(describing: Schema.Version(1, 0, 0)))
+        XCTAssertEqual(SpurenfreiMigrationPlan.schemas.count, 1)
+        XCTAssertEqual(SpurenfreiMigrationPlan.schemas.first.map { ObjectIdentifier($0) }, ObjectIdentifier(SpurenfreiSchemaV1.self))
+        XCTAssertTrue(SpurenfreiMigrationPlan.stages.isEmpty)
+        XCTAssertEqual(SpurenfreiSchemaV1.models.count, 1)
+        XCTAssertEqual(SpurenfreiStore.schema.entities.map(\.name), Schema([Check.self]).entities.map(\.name))
+        // Im Speicher über das Schema: sichern und in einem neuen Kontext wieder lesen.
+        let container = try SpurenfreiStore.inMemoryContainer()
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        let check = Check(analysis: try demo(), photo: nil)
+        check.noteReadFor(mia)
+        check.packColorRGB = 0x123456
+        container.mainContext.insert(check)
+        try container.mainContext.save()
+        let fetched = try ModelContext(container).fetch(FetchDescriptor<Check>())
+        XCTAssertEqual(fetched.count, 1)
+        XCTAssertEqual(fetched.first?.readForID, "mia")
+        XCTAssertEqual(fetched.first?.packColorRGB, 0x123456)
+        XCTAssertEqual(fetched.first?.formatVersion, Check.currentFormat)
+        XCTAssertNotNil(fetched.first?.analysis)
+        // Datei einer älteren Fassung (ohne Schema gespeichert) öffnet mit dem Plan weiter.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("spurenfrei-l14-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("legacy.store")
+        do {
+            let legacy = try ModelContainer(for: Check.self, configurations: ModelConfiguration(url: url))
+            let stored = Check(analysis: try demo(), photo: nil)
+            legacy.mainContext.insert(stored)
+            try legacy.mainContext.save()
+        }
+        let reopened = try SpurenfreiStore.container(ModelConfiguration(url: url))
+        let old = try reopened.mainContext.fetch(FetchDescriptor<Check>())
+        XCTAssertEqual(old.count, 1)
+        XCTAssertEqual(old.first?.productName, try demo().product.name.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// AB4: Zwei echte Sorten gleicher Marke und gleichen Namens: neutral „Gleicher Name, andere Zutaten – zuletzt am …
+    /// geprüft“ statt „Ältere Rezeptur“; weiterhin kein ruhiges Urteil, Bernstein statt Grün.
+    @MainActor
+    func testLauf14AB4NeutralSameNameNote() throws {
+        let de = try lauf10Table("de")
+        XCTAssertEqual(de["shelf.row.older"], "Gleicher Name, andere Zutaten – zuletzt am %@ geprüft")
+        XCTAssertTrue((de["detail.older"] ?? "").hasPrefix("Gleicher Name, andere Zutaten"))
+        XCTAssertTrue((try lauf10Table("en")["shelf.row.older"] ?? "").hasPrefix("Same name, different ingredients"))
+        for language in SpurenfreiTests.lauf10Languages {
+            let table = try lauf10Table(language)
+            for key in ["shelf.row.older", "detail.older"] {
+                let text = table[key] ?? ""
+                XCTAssertTrue(text.contains("%@"), "\(language): \(key)")
+                for old in ["Ältere Rezeptur", "Older recipe", "Ancienne recette", "Receta anterior", "Ricetta precedente",
+                            "Receita anterior", "Oudere receptuur", "Starsza receptura"] {
+                    XCTAssertFalse(text.hasPrefix(old), "\(language): \(key)")
+                }
+            }
+        }
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let berry = lauf13Check(["Haferflocken", "Zucker", "Erdbeeren", "Himbeeren", "Honig", "Salz"], daysAgo: 20, in: container)
+        let choco = lauf13Check(["Weizenflakes", "Zartbitterschokolade", "Kakaopulver", "Glukosesirup", "Palmfett", "Salz"],
+                                daysAgo: 5, in: container)
+        let all: [Check] = [berry, choco]
+        let later = try XCTUnwrap(ShelfInsights.recheckedLater(berry, in: all))
+        let calm = AllergenCheck.verdict(for: try XCTUnwrap(berry.analysis), profile: AllergyProfile(allergens: [.sesame], severity: .allergy))
+        XCTAssertEqual(calm.level, .nothingFound)
+        XCTAssertTrue(CheckRow.hidesVerdict(calm, recheckedLater: later))
+        let badge = CheckRow.badge(calm, recheckedLater: later, theme: AppRecipe.theme)
+        XCTAssertEqual(badge.color, Palette.amberInk)
+        XCTAssertNotEqual(badge.color, CheckRow.badge(calm, theme: AppRecipe.theme).color)
+        XCTAssertTrue(ShelfGroup.olderRecipeNote(later).contains(later.formatted(date: .abbreviated, time: .omitted)))
+        XCTAssertTrue(CheckDetailView.olderRecipeText(later).contains(later.formatted(date: .abbreviated, time: .omitted)))
+    }
+
+    /// AB3: Fleisch- und Geflügelfonds, Knochen- und Kraftbrühe, Hühnersuppe (auch fremdsprachig) → Sellerie „möglich“.
+    /// Fischfond, Fondant, Fondue, fondu, fond de teint bleiben ohne Befund (Python-Nachbau py31: 7212 Proben, 0 verloren,
+    /// 0 schwächer, 36 neu, alle beabsichtigt).
+    @MainActor
+    func testLauf14AB3MeatStocksCeleryPossible() {
+        let possible: [String] = ["Hühnerfond", "Huehnerfond", "Rinderfond", "Kalbsfond", "Wildfond", "Geflügelfond", "Lammfond",
+                                  "Entenfond", "Bratenfond", "Knochenbrühe", "Rinderkraftbrühe", "Kraftbrühe", "Hühnersuppe",
+                                  "chicken bouillon", "beef bouillon", "bone broth", "chicken soup", "bouillon de poulet",
+                                  "bouillon de volaille", "fond de veau", "fond de volaille", "brodo di pollo", "brodo di carne",
+                                  "caldo de pollo", "caldo de carne", "caldo de galinha", "kippenbouillon", "runderbouillon",
+                                  "rosół", "rosol", "kostka rosołowa"]
+        for text in possible { XCTAssertEqual(Detector.find(.celery, in: text)?.sure, false, text) }
+        let none: [String] = ["Fischfond", "Fondant", "Fondue", "fondu", "fond de teint", "Käsefondue", "cioccolato fondente",
+                              "rosolio", "Brühe", "Hühnerfleisch", "Suppenhuhn", "Bouillon"]
+        for text in none { XCTAssertNil(Detector.find(.celery, in: text), text) }
+        XCTAssertEqual(Detector.find(.celery, in: "Hühnerfond (Wasser, Sellerie)")?.sure, true)
+        let stock = label("de", [Ingredient(text: "Kalbsfond", translation: ""), Ingredient(text: "Salz", translation: "")])
+        let verdict = AllergenCheck.verdict(for: stock, profile: AllergyProfile(allergens: [.celery], severity: .allergy))
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertEqual(verdict.possible.first?.allergen, Allergen.celery)
+    }
+
+    /// Empfehlung (ersetzt die Konstante `notesReadForOnlyOnSave`): Der Vermerk „für wen gelesen“ entsteht nur beim
+    /// ersten Sichern; ein späterer Personenwechsel legt keine neue Prüfung an und ändert den gespeicherten Vermerk nicht.
+    @MainActor
+    func testLauf14ReadForSetOnlyOnce() throws {
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts]))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        let analysis = try demo()
+        let saved = try XCTUnwrap(CheckResultView.checkToSave(existing: nil, analysis: analysis, photo: nil, readFor: mia))
+        XCTAssertEqual(saved.readForID, "mia")
+        XCTAssertEqual(saved.readForName, "Mia")
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container.mainContext.insert(saved)
+        try container.mainContext.save()
+        // Danach „Ich“ gewählt: keine zweite Prüfung, der Vermerk bleibt Mia.
+        XCTAssertNil(CheckResultView.checkToSave(existing: saved, analysis: analysis, photo: nil, readFor: me))
+        XCTAssertEqual(saved.readForID, "mia")
+        let stored = try ModelContext(container).fetch(FetchDescriptor<Check>())
+        XCTAssertEqual(stored.count, 1)
+        XCTAssertEqual(stored.first?.readForID, "mia")
+        XCTAssertEqual(stored.first?.readForName, "Mia")
+        // Für „Ich“ gesichert: Kennung „Ich“, kein Name.
+        let mine = try XCTUnwrap(CheckResultView.checkToSave(existing: nil, analysis: analysis, photo: nil, readFor: me))
+        XCTAssertEqual(mine.readForID, Person.meID)
+        XCTAssertEqual(mine.readForName, "")
     }
 }

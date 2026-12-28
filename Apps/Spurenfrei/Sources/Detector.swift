@@ -352,7 +352,12 @@ enum AllergenTable {
                      "vegetable bouillon",
                      // Lauf 13 (Z5): Suppengemüse, Fleisch- und Hühnerbrühe, Mirepoix enthalten meist Sellerie.
                      "suppengemüse", "hühnerbrüh", "fleischbrüh", "rinderbrüh", "mirepoix", "chicken stock",
-                     "chicken broth", "beef stock", "beef broth"]
+                     "chicken broth", "beef stock", "beef broth",
+                     // Lauf 14 (AB3): Fonds aus Fleisch und Geflügel, Knochen- und Kraftbrühe, Hühnersuppe. Bewusst nicht
+                     // "fond" allein (Fondant, Fondue, "fondente") und nicht Fischfond.
+                     "hühnerfond", "geflügelfond", "rinderfond", "kalbsfond", "wildfond", "lammfond", "entenfond",
+                     "bratenfond", "knochenbrüh", "kraftbrüh", "hühnersuppe", "chicken bouillon", "beef bouillon",
+                     "bone broth", "chicken soup"]
         ),
         .mustard: Entry(
             anywhere: ["senf"],
@@ -576,7 +581,14 @@ enum AllergenTable {
         .celery: Entry(
             anywhere: ["sedano", "selder"],
             wordStart: ["celer", "seler"],
-            exact: ["apio", "aipo"]
+            exact: ["apio", "aipo"],
+            // Lauf 14 (AB3): Hühner- und Fleischbrühen enthalten meist Sellerie: "möglich".
+            unsure: ["bouillon de poulet", "bouillon de volaille", "fond de volaille", "fond de veau", "brodo di pollo",
+                     "brodo di carne", "caldo de pollo", "caldo de carne", "caldo de galinha", "kippenbouillon",
+                     "runderbouillon"],
+            // Polnisch "rosół" (Brühe) nur als ganzes Wort, mit und ohne "ł" geschrieben.
+            unsureExact: ["rosół", "rosol", "rosołu", "rosolu", "rosołowa", "rosolowa", "rosołowy", "rosolowy",
+                          "rosołowe", "rosolowe"]
         ),
         .mustard: Entry(
             anywhere: ["moutard", "mostaz", "senape", "mostard", "mosterd", "gorczyc", "musztard"]

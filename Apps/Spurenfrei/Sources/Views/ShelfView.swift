@@ -439,7 +439,8 @@ struct ShelfGroup: Identifiable {
         return dates.max()
     }
 
-    /// Lauf 13 (Z1): Unterzeile einer älteren Zeile: „Ältere Rezeptur – am … neu geprüft“.
+    /// Lauf 13 (Z1): Unterzeile einer älteren Zeile. Lauf 14 (AB4): „Gleicher Name, andere Zutaten – zuletzt am …
+    /// geprüft“ statt „Ältere Rezeptur – am … neu geprüft“ (zwei echte Sorten hießen sonst „ältere Rezeptur“).
     static func olderRecipeNote(_ date: Date) -> String {
         T("shelf.row.older", date.formatted(date: .abbreviated, time: .omitted))
     }
@@ -523,7 +524,8 @@ struct CheckDetailView: View {
                         readFor: ReadFor.make(storedID: check.readForID ?? "", storedName: check.readForName ?? "",
                                               active: person, people: people)
                     )
-                    if ShelfInsights.daysSince(check.date) >= ShelfInsights.recheckDays && check.kind == .label {
+                    // Lauf 14 (AB1): Frist ab der neuesten Prüfung gleicher Marke und gleichen Namens.
+                    if ShelfInsights.isDue(check, in: all) {
                         VStack(alignment: .leading, spacing: 10) {
                             Label(T("detail.old"), systemImage: "clock.arrow.circlepath")
                                 .font(.footnote.weight(.semibold))

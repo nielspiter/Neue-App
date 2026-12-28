@@ -204,8 +204,9 @@ struct CheckResultView: View {
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).
         guard check == nil, analysis.isUsable, CheckResultView.savesResult(isDemo: isDemo) else { return }
-        let new = Check(analysis: analysis, photo: images.first.flatMap { CheckPhoto.storedJPEG($0) })
-        new.noteReadFor(person)
+        guard let new = CheckResultView.checkToSave(existing: check, analysis: analysis,
+                                                    photo: images.first.flatMap { CheckPhoto.storedJPEG($0) },
+                                                    readFor: person) else { return }
         // Lauf 13 (Z3): Packungsfarbe der Vorschau einmal beim Sichern (aus dem gespeicherten 1600-px-Foto).
         new.packColorRGB = PackColor.rgb(photoData: new.photo)
         context.insert(new)
@@ -218,8 +219,14 @@ struct CheckResultView: View {
     }
 
     /// Lauf 13 (Z6): Der Vermerk „für wen gelesen“ wird nur beim Sichern gesetzt, ein Personenwechsel danach ändert
-    /// ihn nicht mehr (getestet).
-    static let notesReadForOnlyOnSave = true
+    /// ihn nicht mehr. Lauf 14: als eigene Funktion (vorher nur eine Konstante, deren Test nichts prüfte). Gibt es
+    /// schon eine gesicherte Prüfung, entsteht keine neue und der Vermerk der gesicherten bleibt.
+    static func checkToSave(existing: Check?, analysis: AllergenAnalysis, photo: Data?, readFor person: Person) -> Check? {
+        guard existing == nil else { return nil }
+        let new = Check(analysis: analysis, photo: photo)
+        new.noteReadFor(person)
+        return new
+    }
 
     /// Wird das Ergebnis gespeichert? Echte Auswertungen immer, das Beispiel nur für die Bildschirmfotos.
     static func savesResult(isDemo: Bool, screenshots: Bool) -> Bool {
