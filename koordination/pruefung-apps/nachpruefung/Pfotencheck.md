@@ -533,3 +533,45 @@ Gerechnet mit „Nichts davon“ ungelesen getippt, Nachfragen verneint, Foto un
 - Muster `a < b, c > (…)` und Fehler mit `@MainActor`: nichts gefunden. Regel-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Übersetzungen in Ordnung.
 - Läufe, angesehen 11:32 UTC: 52281619686 und 52273209366 Übersetzungen und Vermittler grün, App-Bau wartet. 52281632349 App-Bau wartet. **Die Oberfläche ist weiter nie übersetzt worden.**
 - Nicht prüfbar: Güte der KI, Gerät, Höhe der Seite bei großer Schrift, echte Halter-Notizen. App-Tests nicht ausgeführt, Regeln mit eigenem Programm nachgerechnet. Alle Listen sind erfunden.
+
+---
+
+# 28.12., Nachtrag nach Lauf 6
+
+App-Stand `1c542b948c0a50d89a1f6afb49e73ed61c109d9b` gegen `047d3c3caa6b123af80e3b5d3caf2718cd790489`. Geprüft nur P1 und die Folgen der größeren Wortliste.
+
+**Urteil: am Quelltext bestanden, JA.** P1 ist behoben. Zwei kleine Nacharbeiten (K1, K2) sollten noch hinein, eine neue Prüfrunde brauchen sie nicht.
+
+## Frische Mischsätze
+170 Sätze aus harmlosem Anlass und Anzeichen, 8 Sprachen (de 23, sonst je 21), alle Tierarten, geschrieben vor dem Lesen von Bericht und Code. Gerechnet wie in Lauf 5: „Nichts davon“, Nachfragen verneint, Foto unauffällig, ohne Hilfe der KI.
+
+| | sofort | heute | unklar | neutral mit Satz | grün |
+|---|---|---|---|---|---|
+| 170 Mischsätze | 78 | 9 | 30 | 52 | **1** (Lauf 5: 0) |
+| 3.634 Kreuzungen meiner harmlosen Notizen und Notfälle aus Lauf 4 und 5 | 1.388 | 96 | 629 | 1.387 (dazu 134 „in den nächsten Tagen“) | **0** (Lauf 5: 8) |
+
+- Meine 180 Notfälle aus Lauf 4 und 5: weiter 0 grün. Meine 108 harmlosen: 78 statt 67 grün, keine höher als neutral.
+
+### K1 (klein, neu in Lauf 6): „contrôle de routine, mais il est tombé deux fois ce matin“ endet grün
+- Auch allein: „il est tombé deux fois ce matin“. Lauf 5 sagte dort neutral mit Satz.
+- **Ursache vermutlich:** „tombe“ steht in der französischen Wortliste für ausfallendes Fell. Ohne Akzent sieht „tombé“ (gestürzt) genauso aus. Die Zeitangabe reicht dann als Thema.
+- **Häufigkeit:** selten, nur Französisch. 28 Sturz-Sätze in den sieben anderen Sprachen bleiben nicht grün.
+- **Lösung:** „tombe“ nur neben Fell, Haaren, Kralle, Zahn oder Zecke gelten lassen, wie „verliert“ (`loses`). **Test:** beide Sätze nicht grün, „son poil tombe“ bleibt grün.
+
+## Pilz, Bier, Farbe, Shampoo, Streusalz
+63 Sätze in 8 Sprachen: 38 unklar mit Nachfrage, 12 sofort, 2 heute, 7 neutral mit Satz, 4 grün (Lauf 5: 11 grün).
+- **P1 behoben:** Alle Pilz-Sätze fragen oder schlagen Alarm, auch das bloße „Ist das ein Pilz“. „Pilz am Ohr“ bleibt ruhig. Bier samt Altbier fragt oder schlägt Alarm.
+- **K2 (klein, schon vorher da):** Streusalz lecken fragt nur auf Deutsch. Grün sind „lame la sal de la carretera“ (es), „lecca il sale della strada“ (it), „lambe o sal da estrada“ (pt), „likt strooizout van zijn poten“ (nl) und „licks road salt“ (en). Im Winter alltäglich, meist nur gereizte Haut oder Magen. **Lösung:** die Regel `foreign` in allen Sprachen um Salz ergänzen. **Test:** diese fünf Sätze fragen.
+- „drank shampoo“, „Shampoo getrunken beim Baden“ und „Farbe im Maul“ sind neutral mit Satz, eine Nachfrage wäre besser (klein).
+
+## Mildere Fälle
+Die 143 des Bauers sind ein eigener Lauf mit Zufallswerten, ich habe sie nicht einzeln nachgestellt. In meinem Vergleich über 2.078 Notizen sind 102 milder, alle von neutral zu grün, alle gelesen: 101 sind alltäglich (Routine, Züchter, Bürste, Zecke, Mauser, Häutung, Geruch), einer ist K1. 35 sind strenger.
+
+## Knöpfe bei „neutral“
+Richtig am Quelltext: „Fertig“ ist Hauptknopf, „Praxis anrufen“ steht direkt darunter, bei sehr großer Schrift gleich unter dem Satz. Die Foto-Begründung ist wieder da. Bei schlechtem Foto gibt es „neutral“ nicht, dort gilt mindestens „in den nächsten Tagen“ mit Anruf-Knopf. „Unklar“ und höher haben den Anruf weiter vorn.
+
+## Grenze der Seitenlänge
+**Vertretbar.** 128 statt 120 deutsche Wörter kommen von Pilzen, Maden und „sieht nichts mehr“, also von Forderungen aus Lauf 5. Der Vergleich je Tierart ist genauer als der alte mit dem Hund für alle. Länger als früher ist nur „Andere“ auf Polnisch (8 Wörter) und Portugiesisch (2 Wörter), wegen der neuen Fress-Zeile.
+
+## Nicht geprüft
+Oberfläche (nie übersetzt), Gerät, Güte der KI. App-Tests nicht ausgeführt. Alle Sätze sind erfunden; meine Nicht-Deutsch-Sätze hat kein Muttersprachler gelesen.

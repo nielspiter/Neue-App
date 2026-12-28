@@ -609,3 +609,31 @@ Gerechnet unter Linux mit dem echten Code beider Stände. Briefe und Zeichen der
 - K27 (Balken über „Frist …“) unverändert offen, liegt im Kern.
 - Geänderte Ansichten gelesen: kein Typfehler gefunden. Rechenteile übersetzen unter Linux. Prüfskript für acht Sprachen ohne Fehler; nur die deutschen neuen Texte gelesen.
 - **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 7, Mitteilungen und Vorlesen am Gerät. **Wartet auf Fotos:** `32-amt-link*`, `33-einspruch-vorbei*`, `23-kuendigung-grund*`.
+
+# 28.12., Funktion nach Lauf 6
+
+Stand `3dee8c363f34bf213f6694d049aff218386bde53` gegen `e12bf13f6`. **Bestanden: NEIN** (ein neuer mittlerer Mangel, N20).
+Gemessen unter Linux mit dem App-Code (ohne Ansichten): 77 frische Briefe je mit und ohne Meldung der KI (soweit sie eine haben), dazu 30 Briefe mit E-Mail, Webadresse, Code, 18 weitere Warnsätze und 24.000 Zufallsbriefe alt gegen neu. Kein Mac-Lauf, Ansichten nur gelesen. Die Tests des Bauers habe ich gelesen, nicht selbst laufen lassen.
+
+## Neu
+**N20, mittel: E-Mail-Adressen und Firmennamen mit „.de“ oder „.com“ gelten als Link.** Neu durch K29 (`LinkTask.pages` in `Checks.swift`, dazu `safe` jetzt bei jedem Absender).
+- Jobcenter, „Mietvertrag per E-Mail an post@jobcenter-ort.de schicken“: groß steht „Seite selbst öffnen, nicht über den Code“, dazu der Hinweis „Der Brief führt über einen Link oder Code ins Internet“. Beides ist falsch, im Brief ist kein Link und kein Code. Lauf 5 zeigte „Unterlagen schicken“ und die Adresse. Ebenso bei Krankenkasse und Versicherung.
+- Praxis, Vermieter, Arbeitgeber, Laden: Der Schritt „An info@praxis.de schreiben“ wird durch „Seite selbst öffnen, nicht über den Code“ ersetzt, der Satz „Schreib an info@praxis.de“ auch.
+- Betreff „Ihre Bestellung bei zalando.de“, „Rechnung von Booking.com“: Der Titel heißt „Brief prüfen“. „Du hast bei Booking.com ein Zimmer gebucht“ wird ganz ersetzt.
+- 12 von 12 echten Briefen mit E-Mail-Adresse oder solchem Firmennamen waren verfälscht, in Lauf 5 keiner. Häufig: E-Mail-Adressen stehen in vielen Briefen. Die Adresse bleibt nur in der längeren Erklärung und im Foto lesbar.
+- Lösung: E-Mail-Adressen vor der Prüfung herausnehmen. Eine Adresse ohne „www.“ oder „http“ nur dann als Link werten, wenn im selben Satz aufrufen, öffnen, besuchen, eingeben, anmelden oder „unter … zahlen“ steht; verdächtige Endungen (.top, .xyz) wie bisher. Im Betreff nur Link, Code und Klick.
+- Test: die genannten Sätze bei Amt, Kasse, Praxis, Vermieter, Laden: Überschrift, Schritt, Satz und Titel unverändert, kein Hinweis; „www.beispiel.top aufrufen“ bleibt ersetzt.
+
+## Geprüfte Punkte
+- **N17 behoben.** Falsche Behörde, Fälschung, Haft, Karte einschicken oder abholen: Alarm, Forderung verdeckt. Bloße Vorladung bleibt ruhig. Rest klein: „Haftbefehl“, „ziet er vals uit“, „spedire la carta“, „odesłanie karty“ geben nur den Warnkasten, die Forderung bleibt groß.
+- **N18 behoben.** 12 von 15 Firmen- und Praxisbriefen ohne Meldung still, 2 zeigen die kleine Frage im Brief („Arbeitsvertrag“, „neue Wohnung“), „Unser Mitarbeiter hat gekündigt“ fragt groß (klein).
+- **N19 behoben.** Zahlung ans Amt über Code: Betrag bleibt, Weg ist weg, Hinweis steht da, in allen geprüften Sprachen. Termin über Code: „zum Termin gehen“. Rest klein: „Bußgeld über die Seite im Code zahlen“ und „28 € mit Smartphone und Code zahlen“ stehen noch groß, ohne Hinweis. Das Rezept verbietet der KI solche Aufgaben, deshalb selten.
+- **K24 behoben.** Ohne Anzeichen kleine Frage, nicht in der Liste. Versteckte Kündigung neben Lohnabrechnung oder Nebenkosten fragt jetzt.
+- **K28 behoben.** Terminbuchung, Führerschein, Rentenversicherung, Zählerstand, Kundenportal ruhig; mit Passwort, Geld oder Sperrung Alarm. Rest klein: Führerschein „sofort … sonst Strafe“ und Rentenseite „Geburtsdatum nennen“ nur Hinweis; der Rat „Seite selbst öffnen“ schützt dort.
+- **K29:** Links sind weg, aber zu viel getroffen (N20).
+- **Zufallsvergleich:** 0 mildere Stellen, 2.855 strengere.
+- **Drei angepasste Tests:** nicht abgeschwächt. Sie folgen N18 und K24, der Weg „Es ist eine Kündigung“ bleibt geprüft. Die entfernte Möbelhaus-Zeile fragt jetzt nie.
+
+## Die genannte Grenze
+Umschriebene Kündigung einer Firma ohne Arbeitswort und ohne Meldung: vertretbar, klein. Die KI müsste Absender, Thema und Meldung zugleich falsch lesen, und die Gegenseite war eine falsche Frage bei jedem Firmenbrief.
+Die Grenze ist aber enger beschrieben, als sie ist: Auch „Hiermit sprechen wir die fristlose Kündigung aus“, „Wir kündigen Ihnen ordentlich zum 31. März“ und der Betreff „Kündigung“ führen zu keiner Frage, die Liste sagt „keine Frist gefunden“ (Lauf 5 fragte). Ebenfalls klein aus demselben Grund, aber mitbeheben: Das Rezept lässt die KI bei Kündigungen immer „Kündigung“ in den Betreff schreiben. Steht das Wort im Betreff oder Satz und ist kein anderer Vertrag genannt, soll die App fragen. Das gilt nur, wenn Fassung 7 des Rezepts vor der App veröffentlicht ist; ohne sie fehlt die Meldung der KI immer, dann wäre es mittel.

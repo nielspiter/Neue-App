@@ -147,3 +147,10 @@ App-Zweig: `b62b402d05505444565527d4c26e612abb9cb38b`. Kein neuer Lauf. 52285948
 
 **Geprüft:** Linux-Probe mit Ersatzteilen: 32 Tests, 66.032 Prüfungen, 0 Fehler, samt Zufallsabläufen mit dem Schritt „Abgleich übernehmen“. Gegenprobe ohne die Änderungen: sechs dieser Tests scheitern. Bestehende Tests aus acht Dateien, soweit dort übersetzbar: 749 Prüfungen, 62 Fehler, im Stand a937ffa0b genau dieselben. Übersetzungen OK, Syntax ohne Fehler.
 **Nicht geprüft:** Bau auf iOS, Ansichten, Text- und Quellen-Tests als Lauf, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
+
+# Nachtrag: Meldung beim Anheben (N17), Programmstil (N18)
+
+App-Zweig: `ab247667a0ab667a451e73c61af2f133bbf8d7fb`. Kein Lauf.
+- N17: Alle sechs Meldungen `p9.notice.hand…` ohne „selbst gesetzt“ und ohne „einmal“, acht Sprachen. Tests `testLaterRaiseAfterWeeklyCheckHasANotice` und `testRaiseNoticesFitOwnAndSuggestedTargets`.
+- N18: `TargetPriority.offered` prüft auch bei geändertem Stil. Ältere Tageswerte unter der Grenze werden beim Wechsel ohne eigene Meldung angehoben. Test `testStyleChangeWithOlderDaysStaysAfterTaking`.
+- Linux-Probe: 34 Tests, 66.041 Prüfungen, 0 Fehler. Der Text-Test lief dort nicht; die Wörter sind per Skript in allen acht Sprachdateien geprüft. Übersetzungen OK. Nicht geprüft: iOS-Bau, Ansichten, Übersetzungen durch Muttersprachler.
