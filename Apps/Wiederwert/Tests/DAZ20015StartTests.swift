@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import Wiederwert
 
-/// DA-Z2-0015: Erfahrung, Geld-Ziel und Ausfüll-Liste im Fragebogen der neuen Oberfläche.
+/// DA-Z2-0015: Erfahrung, Geld-Ziel und Ausfüll-Liste. Seit FM3 stehen Erfahrung und Ziel nicht mehr im Fragebogen.
 final class DAZ20015StartTests: XCTestCase {
     private func defaults() -> UserDefaults {
         let name = "DAZ20015-\(UUID().uuidString)"
@@ -35,6 +35,20 @@ final class DAZ20015StartTests: XCTestCase {
         XCTAssertNil(MonthGoal.amount(OnboardingAnswers(values: ["monthgoal": "none"])))
     }
 
+    /// FM3: Das Ziel wird bei den Einnahmen gewählt, dort lässt es sich auch wieder wegnehmen.
+    func testGoalIsChosenAtEarnings() throws {
+        let d = defaults()
+        MonthGoal.choose(250, defaults: d)
+        XCTAssertEqual(d.double(forKey: Achievements.goalKey), 250)
+        MonthGoal.choose(nil, defaults: d)
+        XCTAssertEqual(d.double(forKey: Achievements.goalKey), 0)
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Showcase/ShowcaseEarnings.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(source.contains("ForEach(MonthGoal.amounts"))
+        XCTAssertTrue(source.contains("MonthGoal.choose(amount)"))
+    }
+
     func testFillListMatchesBelegregel() {
         let sources = Dictionary(uniqueKeysWithValues: FillList.entries.map { ($0.key, $0.source) })
         XCTAssertEqual(sources["title"], .photo)
@@ -45,8 +59,7 @@ final class DAZ20015StartTests: XCTestCase {
     }
 
     func testTextsExistAndPromiseNothing() {
-        let keys = ["q.exp.title", "q.exp.sub", "q.exp.beginner", "q.exp.sometimes", "q.exp.regular", "q.exp.pro",
-                    "q.month.title", "q.month.sub", "q.month.none", "q.fills.title", "q.fills.photo", "q.fills.confirm", "q.fills.note"]
+        let keys = ["earn.goal.set", "earn.goal.change", "q.month.title", "q.month.sub", "q.month.none", "q.fills.title", "q.fills.photo", "q.fills.confirm", "q.fills.note"]
         for key in keys {
             let text = T(key).lowercased()
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
@@ -56,23 +69,12 @@ final class DAZ20015StartTests: XCTestCase {
     }
 
     func testNoGenderQuestion() {
-        let ids = (AppRecipe.questions + AppRecipe.newStartQuestions).map(\.id)
+        let ids = AppRecipe.questions.map(\.id)
         XCTAssertFalse(ids.contains { $0.lowercased().contains("gender") || $0.lowercased().contains("sex") })
     }
 
-    /// Schalter aus (Tests laufen so): Fragebogen wie bisher, keine neuen Seiten.
-    func testSwitchOffKeepsOldQuestions() throws {
-        try XCTSkipIf(NewSurface.isOn, "Schalter an")
+    /// Alte und neue Oberfläche: drei Seiten; Erfahrung und Monatsziel fragt der Erststart nicht (FM3: 5 statt 7 Tipper).
+    func testStartAsksOnlyWhatChangesTheFirstResult() {
         XCTAssertEqual(AppRecipe.questions.map(\.id), ["welcome", "markets", "goal"])
-        XCTAssertTrue(AppRecipe.newStartQuestions.isEmpty)
-    }
-
-    /// Neue Seiten stehen vor der letzten Frage, die ohne Knopf weiterführt.
-    func testNewPagesComeBeforeLastQuestion() {
-        let ids = AppRecipe.questions.map(\.id)
-        XCTAssertEqual(ids.last, "goal")
-        if NewSurface.isOn {
-            XCTAssertEqual(ids, ["welcome", "markets", "experience", "monthgoal", "goal"], "WW-0158: Ausfüll-Liste beim ersten Ergebnis")
-        }
     }
 }

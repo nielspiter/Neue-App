@@ -5,7 +5,6 @@ import XCTest
 /// Ergebnis; „regelmäßig“ und „Profi“ bekommen sie nicht (sichtbare Wirkung der Antwort).
 final class WW0158OnboardingFillListTests: XCTestCase {
     func testKeineInfoSeiteImFragebogen() {
-        XCTAssertFalse(AppRecipe.newStartQuestions.map(\.id).contains("fills"))
         XCTAssertFalse(AppRecipe.questions.map(\.id).contains("fills"))
     }
 

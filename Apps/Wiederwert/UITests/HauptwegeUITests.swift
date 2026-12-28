@@ -72,11 +72,12 @@ final class HauptwegeUITests: XCTestCase {
     func testErststartBisErstesErgebnis() throws {
         launch(stage: 0)
         var taps: [String] = []
-        let order = ["Einverstanden", "Foto aufnehmen", "Überspringen", "Weiter", "Anfänger", "Kein Ziel", "Fairer Preis",
+        let order = ["Einverstanden", "Foto aufnehmen", "Überspringen", "Weiter", "Fairer Preis",
                      "Erstes Teil fotografieren", "#createListing", "Fotografieren"]
         try walk(order, once: ["Foto aufnehmen", "Erstes Teil fotografieren", "#createListing", "Fotografieren"],
                  until: { self.resultVisible() }, taps: &taps, shotPrefix: "privat-erststart")
-        report("Erststart", taps, limit: 8)
+        // FM3: ohne die Fragen Erfahrung und Monatsziel; gezählt 5 (Weiter, Überspringen, Fairer Preis, Zustimmung, Auslöser).
+        report("Erststart", taps, limit: 5)
     }
 
     func testDreiTeileZweitesTeilUndTafel() throws {

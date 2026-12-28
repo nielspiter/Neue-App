@@ -359,7 +359,7 @@ final class DataSheetTests: XCTestCase {
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es
-    /// gibt keine Rückfrage (`ask`, Feld `user_question`), und neu bewertet wird nur aus dem Korrektur-Blatt. Was eine
+    /// gibt keine Rückfrage (`ask`, Feld `user_question`), und neu bewertet wird nur mit Angaben, die der Nutzer selbst bestätigt hat. Was eine
     /// Webseite öffnet, steht in `allowedOpens`. Preisart, Kategorie-Wahl und Größen-Rückfrage bleiben damit auf dem iPhone.
     func testNoOtherSendPathInSources() throws {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -372,6 +372,7 @@ final class DataSheetTests: XCTestCase {
         var checked = 0
         var found: [String] = []
         var corrections: [String] = []
+        var confirmed: [String] = []
         var reanalyze: [String] = []
         var openHits: [String: Int] = [:]
         for case let url as URL in walker where url.pathExtension == "swift" {
@@ -394,7 +395,10 @@ final class DataSheetTests: XCTestCase {
                         found.append("\(place) (\(pattern))")
                     }
                 }
-                if line.contains("onCorrect(") { corrections.append(around.contains("CorrectionSheet(") ? "CorrectionSheet" : place) }
+                if line.contains("onCorrect(") {
+                    corrections.append(around.contains("CorrectionSheet(") ? "CorrectionSheet" : around.contains("func sendConfirmed(") ? "sendConfirmed" : place)
+                }
+                if line.contains("sendConfirmed("), !line.contains("func sendConfirmed(") { confirmed.append(line.trimmingCharacters(in: .whitespaces)) }
                 if line.contains(".reanalyze") { reanalyze.append(line.trimmingCharacters(in: .whitespaces)) }
             }
         }
@@ -403,7 +407,11 @@ final class DataSheetTests: XCTestCase {
         for allowed in Self.allowedOpens {
             XCTAssertEqual(openHits["\(allowed.file)|\(allowed.pattern)", default: 0], allowed.count, "\(allowed.file): \(allowed.pattern)")
         }
-        XCTAssertEqual(corrections, ["CorrectionSheet"], "Neu bewerten nur aus dem Korrektur-Blatt")
+        // FM1/FM2: Daneben genau zwei Knöpfe, beide „neu bewerten“ mit derselben Angabe `user_correction`: der gewählte Zustand und
+        // der Text vom Etikett, den der Verkäufer vorher sieht und bestätigt.
+        XCTAssertEqual(corrections, ["CorrectionSheet", "sendConfirmed"], "Neu bewerten nur aus dem Korrektur-Blatt oder mit bestätigten Angaben")
+        XCTAssertEqual(confirmed, ["private var revalue: (() -> Void)? { canRevalue ? { sendConfirmed() } : nil }",
+                                   "LabelScanRow(isMissing: LabelText.isMissing(analysis)) { sendConfirmed(LabelText.additions($0)) }"])
         XCTAssertEqual(reanalyze, ["onCorrect: scan.reanalyze,"])
     }
 }

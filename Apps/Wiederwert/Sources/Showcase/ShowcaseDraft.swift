@@ -697,7 +697,7 @@ enum DraftText {
 
     /// Woher die Schätzung kommt und wie sicher sie ist (früher unter dem Preis, jetzt im „…“ der Preisseite).
     static func priceDetails(_ analysis: ResaleAnalysis, date: Date, ownSales: Int) -> [String] {
-        [PriceStep.rangeLine(analysis, origin: .chosen, preselected: true),
+        [Revaluation.hint(analysis), PriceStep.rangeLine(analysis, origin: .chosen, preselected: true),
          PriceStep.sourceLine(date: date, ownSales: ownSales, fromTable: analysis.priceSource == "table"),
          Selling.priceReason(of: analysis), T("result.reliable.body"), T("result.orientation.honest")]
             .compactMap { $0 }.filter { !$0.isEmpty }

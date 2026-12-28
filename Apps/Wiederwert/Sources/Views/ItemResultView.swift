@@ -40,7 +40,7 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     /// WW-0144: Zeitpunkt der Auswertung, solange das Teil noch nicht im Stapel liegt.
     @State private var openedAt = Date()
-    /// WW-0145 (A18): Erfahrung aus dem Fragebogen steuert die Tipps (offen und Grundlagen bei wenig Erfahrung).
+    /// WW-0145 (A18): Erfahrung steuert die Tipps (offen und Grundlagen bei wenig Erfahrung); ohne Antwort beim ersten Teil offen (FM3).
     @State private var experience = SellerExperience.from(OnboardingStore.load())
     @State private var tipsOpen = SellerExperience.tipsOpen(SellerExperience.from(OnboardingStore.load()))
     /// WW-0158: Ausfüll-Liste beim ersten Ergebnis (nicht bei „regelmäßig“ und „Profi“).
@@ -274,8 +274,32 @@ struct ItemResultView: View {
         }
     }
 
+    /// Neu auswerten mit dem, was der Verkäufer hier selbst gewählt oder bestätigt hat (Zustand, Größe, Text vom Etikett). Neben dem
+    /// Korrektur-Blatt der einzige Weg dorthin; gesendet wird dieselbe Angabe wie dort (`user_correction`).
+    private func sendConfirmed(_ extra: [String: String] = [:]) {
+        Haptics.tap()
+        onCorrect(Revaluation.additions(size: typedSize, grade: conditionGrade, original: analysis.condition.grade).merging(extra) { _, new in new })
+    }
+
+    private var canRevalue: Bool {
+        Revaluation.isOffered(canReanalyze: canReanalyze, isSaved: savedItem != nil, autoSaved: autoSaved)
+    }
+    private var revalue: (() -> Void)? { canRevalue ? { sendConfirmed() } : nil }
+    /// Der gezeigte Preis gilt noch für eine andere Zustandsstufe.
+    private var showsRevalueNote: Bool {
+        showPrice && Revaluation.hint(current) != nil && Revaluation.concerns(decision, preselected: pricePreselected)
+    }
+
+    @ViewBuilder
+    private var labelScanRow: some View {
+        if canRevalue, LabelText.isAsked(analysis, confirmed: confirmed) {
+            LabelScanRow(isMissing: LabelText.isMissing(analysis)) { sendConfirmed(LabelText.additions($0)) }
+        }
+    }
+
     private func shareCard() {
-        if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme, confirmed: confirmed) {
+        // Passt die Spanne nicht mehr zum gewählten Zustand, steht sie nicht auf einer Karte, die ohne Hinweis weitergegeben wird.
+        if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice && Revaluation.hint(current) == nil, theme: theme, confirmed: confirmed) {
             // WW-0059: Auch das Teilen der Karte meldet Abbruch ehrlich; es ändert nichts am Stand „übergeben“.
             handedOverBefore = handedOver
             shareItems = [card]
@@ -568,6 +592,8 @@ struct ItemResultView: View {
             // Leitfaden Frage 10: Plattform, Versand und Tempo des Vorbilds vorbelegen (einmal, alles bleibt änderbar).
             if !templateChecked {
                 templateChecked = true
+                experience = SellerExperience.effective(experience, isFirstItem: allItems.isEmpty)
+                tipsOpen = SellerExperience.tipsOpen(experience)
                 if let wanted = RepeatStore.pending, analysis.isUsable {
                     platform = wanted.platform
                     shipping = wanted.shipping(current: shipping)
@@ -739,7 +765,10 @@ struct ItemResultView: View {
             },
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
-            head: { MissingNamesLine(fields: left, part: MissingFlow.categoryPart(current, confirmed: confirmed), quiet: cells.isEmpty) },
+            head: {
+                MissingNamesLine(fields: left, part: MissingFlow.categoryPart(current, confirmed: confirmed), quiet: cells.isEmpty)
+                if showsRevalueNote { RevalueNote(analysis: current, onRevalue: revalue).padding(.top, 6) }
+            },
             markets: { showcaseMarkets(cells) },
             notes: { showcaseNotes(cells) },
             destination: { showcaseSubpage($0) },
@@ -812,6 +841,7 @@ struct ItemResultView: View {
     private func showcaseNotes(_ cells: [BoardCell]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             statusNotes
+            labelScanRow
             if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) { FakeChecklist() }
             if analysis.closeUp == true {
                 Button(action: onRetake) {
@@ -952,10 +982,11 @@ struct ItemResultView: View {
                                   value: listingPrice ?? suggestion ?? 0, kind: decision?.kind, suggestion: suggestion, lastSale: own.first,
                                   soldSearch: Selling.soldSearchQuery(current, confirmed: confirmed),
                                   details: DraftText.priceDetails(current, date: savedItem?.createdAt ?? openedAt, ownSales: own.count),
-                                  keep: { DraftText.keep($0, platform: platform, selection: shipping, currency: range.currency) }),
+                                  keep: { DraftText.keep($0, platform: platform, selection: shipping, currency: range.currency) },
+                                  graded: current),
             onTake: { value, origin, kind in setDecision(PriceDecision(askingPrice: value, origin: origin, kind: kind)) },
             onNoPrice: { setDecision(PriceStep.withoutPrice()) },
-            onGiveaway: { setDecision(PriceStep.giveaway()) })
+            onGiveaway: { setDecision(PriceStep.giveaway()) }, onRevalue: revalue)
     }
 
     /// Kurze Zeilen zum Stand über dem Inserat: Vorlage übernommen, übergeben, rückgängig, gesichert.
@@ -987,6 +1018,7 @@ struct ItemResultView: View {
     /// Alles unter Angaben, Preis und Versand, in beiden Fassungen gleich.
     @ViewBuilder
     private var moreSections: some View {
+        labelScanRow
         if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
             FakeChecklist()
         }
@@ -1485,7 +1517,8 @@ struct ItemResultView: View {
         typedSize = value
         sizeFocused = false
         if let savedItem {
-            savedItem.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: value))
+            // Die gewählte Zustandsstufe bleibt dabei erhalten.
+            savedItem.analysisData = try? JSONEncoder().encode(FactPick.withCondition(PriceStep.withSize(analysis, size: value), grade: conditionGrade))
             try? context.save()
         }
     }
@@ -1770,7 +1803,7 @@ struct ItemResultView: View {
     }
 
     /// Fehlende Größe direkt unter dem Inserat (Astra 4, E6): eintippen oder bewusst ohne weiter. Keine neue Auswertung.
-    /// „Etikett fotografieren“ gibt es hier nicht: Ein weiteres Foto würde eine neue Auswertung auslösen.
+    /// „Etikett fotografieren“ gibt es hier nicht: Das löst eine neue Auswertung aus und steht darum nur bei unsicherer Marke (`LabelScanRow`).
     private var sizeQuestion: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
@@ -1813,6 +1846,7 @@ struct ItemResultView: View {
         let currency = current.price.normalized.currency
         return Card(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
+                if showsRevalueNote { RevalueNote(analysis: current, onRevalue: revalue) }
                 if let decision, !PriceStep.isOpen(decision) {
                     chosenPrice(decision, currency: currency)
                 } else {

@@ -35,13 +35,16 @@ struct ResaleAnalysis: Codable, Equatable {
     var itemGroup: String? = nil
     /// WW-0090: eigene Fassung von Titel und Text je Marktplatz (Schlüssel wie `ListingPlatform.rawValue`). `nil` = ältere Antwort.
     var listingVariants: [String: ListingVariant]? = nil
+    /// Zustandsstufe, für die der Preis geschätzt wurde, wenn der Verkäufer danach eine andere gewählt hat (nur lokal, FM1).
+    /// `nil` = der Preis gilt für `condition.grade`.
+    var pricedGrade: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
-        case itemGroup = "item_group", listingVariants = "listing_variants"
+        case itemGroup = "item_group", listingVariants = "listing_variants", pricedGrade = "priced_grade"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.

@@ -185,34 +185,8 @@ enum AppRecipe {
         Badge(id: "goal", title: T("badge.goal"), detail: T("badge.goal.d"), systemImage: "target")
     ]
 
-    /// DA-Z2-0015 (nur neue Oberfläche): Erfahrung und Geld-Ziel je Monat. Alte Oberfläche: nichts.
-    /// WW-0158: Die Ausfüll-Liste ist keine Frage mehr; sie steht beim ersten Ergebnis (`FillList.showsAtResult`).
-    static var newStartQuestions: [OnboardingQuestion] {
-        guard NewSurface.isOn else { return [] }
-        var monthOptions: [OnboardingOption] = MonthGoal.amounts.map { amount in
-            OnboardingOption(String(amount), title: T("q.month.amount", amount), systemImage: "eurosign.circle.fill")
-        }
-        monthOptions.append(OnboardingOption(MonthGoal.noneID, title: T("q.month.none"), subtitle: T("q.month.none.sub"), systemImage: "minus.circle.fill"))
-        return [
-            OnboardingQuestion(
-                id: SellerExperience.questionID, title: T("q.exp.title"), subtitle: T("q.exp.sub"),
-                kind: .choice([
-                    OnboardingOption(SellerExperience.beginner.rawValue, title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub"), systemImage: "leaf.fill"),
-                    OnboardingOption(SellerExperience.sometimes.rawValue, title: T("q.exp.sometimes"), subtitle: T("q.exp.sometimes.sub"), systemImage: "calendar"),
-                    OnboardingOption(SellerExperience.regular.rawValue, title: T("q.exp.regular"), subtitle: T("q.exp.regular.sub"), systemImage: "repeat"),
-                    OnboardingOption(SellerExperience.pro.rawValue, title: T("q.exp.pro"), subtitle: T("q.exp.pro.sub"), systemImage: "briefcase.fill")
-                ])
-            ),
-            OnboardingQuestion(
-                id: MonthGoal.questionID, title: T("q.month.title"), subtitle: T("q.month.sub"),
-                kind: .choice(monthOptions)
-            )
-        ]
-    }
-
-    /// Kurze Begrüßung, dann direkt das erste Foto. Alte Oberfläche: drei Seiten (Begrüßung, Marktplätze, Ziel).
-    /// Neue Oberfläche (WW-0158): fünf Seiten, jede mit Wirkung: Marktplätze und Ziel gehen in Inserat und Preis-Vorwahl,
-    /// Erfahrung steuert Tipps und die Ausfüll-Liste beim ersten Ergebnis, das Geld-Ziel setzt das Sparziel.
+    /// Kurze Begrüßung, dann direkt das erste Foto: drei Seiten (Begrüßung, Marktplätze, Ziel), jede mit Wirkung auf Inserat und
+    /// Preis-Vorwahl. Erfahrung und Monatsziel fragt der Erststart nicht mehr (FM3, siehe `SellerStart.swift`).
     static var questions: [OnboardingQuestion] {
         let head: [OnboardingQuestion] = [
             OnboardingQuestion(
@@ -247,7 +221,7 @@ enum AppRecipe {
                 ])
             )
         ]
-        return head + newStartQuestions + tail
+        return head + tail
     }
 }
 

@@ -168,11 +168,14 @@ enum FactPick {
         return result
     }
 
-    /// Auswertung mit der vom Verkäufer gewählten Zustandsstufe. `nil` oder unbekannte Stufe: unverändert.
+    /// Auswertung mit der vom Verkäufer gewählten Zustandsstufe. `nil` oder unbekannte Stufe: unverändert. Der Preis bleibt, wie er
+    /// geschätzt wurde; `pricedGrade` merkt sich, für welche Stufe (Hinweis und neue Schätzung: `Revaluation`).
     static func withCondition(_ analysis: ResaleAnalysis, grade: String?) -> ResaleAnalysis {
         guard let grade, grades.contains(grade), grade != analysis.condition.grade else { return analysis }
         var copy = analysis
+        let priced = analysis.pricedGrade ?? analysis.condition.grade
         copy.condition.grade = grade
+        copy.pricedGrade = priced == grade ? nil : priced
         return copy
     }
 }

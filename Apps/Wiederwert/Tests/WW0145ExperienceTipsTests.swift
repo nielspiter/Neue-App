@@ -1,7 +1,7 @@
 import XCTest
 @testable import Wiederwert
 
-/// WW-0145 (Messlatte A18): Die Frage nach der Erfahrung hat sichtbaren Nutzen: sie steuert die Tipps im Ergebnis.
+/// WW-0145 (Messlatte A18): Die Erfahrung steuert die Tipps im Ergebnis. Seit FM3 ohne Frage im Erststart: beim ersten Teil offen.
 final class WW0145ExperienceTipsTests: XCTestCase {
     func testTippsOffenNachErfahrung() {
         XCTAssertTrue(SellerExperience.tipsOpen(.beginner))
@@ -21,8 +21,17 @@ final class WW0145ExperienceTipsTests: XCTestCase {
         XCTAssertEqual(SellerExperience.tips(["A"], experience: .pro), ["A"])
     }
 
-    func testFrageSagtWozu() {
-        XCTAssertTrue(T("q.exp.sub").contains("Tipps") || T("q.exp.sub").contains("tips"))
+    /// FM3: Ohne Antwort sind die Tipps beim ersten Teil offen, danach zu; eine frühere Antwort gilt immer.
+    func testOhneFrageBeimErstenTeilOffen() {
+        XCTAssertTrue(SellerExperience.tipsOpen(SellerExperience.effective(nil, isFirstItem: true)))
+        XCTAssertFalse(SellerExperience.tipsOpen(SellerExperience.effective(nil, isFirstItem: false)))
+        for answer in SellerExperience.allCases {
+            XCTAssertEqual(SellerExperience.effective(answer, isFirstItem: true), answer)
+            XCTAssertEqual(SellerExperience.effective(answer, isFirstItem: false), answer)
+        }
+    }
+
+    func testGrundlagenHabenTexte() {
         for key in ["tips.basic.light", "tips.basic.flaws", "tips.basic.ship"] { XCTAssertNotEqual(T(key), key, key) }
     }
 
@@ -32,5 +41,6 @@ final class WW0145ExperienceTipsTests: XCTestCase {
         let source = try String(contentsOf: file, encoding: .utf8)
         XCTAssertTrue(source.contains("DisclosureGroup(isExpanded: $tipsOpen)"))
         XCTAssertTrue(source.contains("SellerExperience.tips(analysis.tips, experience: experience)"))
+        XCTAssertTrue(source.contains("SellerExperience.effective(experience, isFirstItem: allItems.isEmpty)"))
     }
 }

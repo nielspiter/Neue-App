@@ -129,6 +129,16 @@ Wiederwert wird nur fertig gemacht (Inhaber 13.12.), keine neue Großbaustelle: 
   einmal gebaut werden (`AppRecipe.config`, Fragebogen), wechseln erst nach Neustart. App-Store-Texte je Sprache erst nach dem Namen.
 - Prüflauf: Wegwerf-Zweig `claude/wiederwert-lauf` (nur `scripts/aktive_apps.txt` = Wiederwert), Lauf 49293331823. Lauf grün (Neustart nach fehlendem Mac-Rechner); TestFlight-Lauf 49302497365 hat Build **147** hochgeladen (14.12.2026 14:10 UTC).
 
+## Funktion optimiert (28.12.2026, FM1 bis FM3)
+- FM1 `Sources/Revaluation.swift`: Nach einem anderen Zustand steht beim Preis, für welche Stufe er geschätzt ist. Direkt nach dem Foto gibt es
+  „Für … neu bewerten“ (echte Auswertung über den Kern, kein Gratis-Teil, zählt für die faire Obergrenze). Im Stapel nur der Hinweis: Dort
+  bietet der Kern keine neue Auswertung. Merker `pricedGrade` in der gespeicherten Auswertung, ältere Teile laden wie bisher.
+- FM2 ebenda (`LabelText`, `LabelScanRow`): Zeile „Etikett fotografieren“ bei unsicherer oder fehlender Marke (Kleidung). Das iPhone liest den
+  Text, der Verkäufer bestätigt ihn, er geht als Ergänzung in die neue Auswertung. Das Etikett-Foto selbst wird nicht mitgeschickt und
+  nicht am Teil gespeichert; das ginge nur mit einer Änderung im Kern.
+- FM3: Erststart ohne Erfahrung und Monatsziel. Ziel auf der Seite „Einnahmen“ (ab Werk im Archiv, `earningsTab`), Tipps beim ersten Teil offen.
+- Offen: nicht übersetzt, Tests nicht gelaufen; Lesen des Etiketts am Gerät und Wirkung der Ergänzung auf die KI ungeprüft.
+
 ## Wer baut
 Konto 2 seit 14.12.2026 (Inhaber: Hauptarbeit bei Konto 2 bis Mi 16.12. 9:00 Wien). Konto 1 endet still.
 

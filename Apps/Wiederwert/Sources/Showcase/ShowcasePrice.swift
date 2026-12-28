@@ -207,6 +207,8 @@ struct PricePageInput {
     var details: [String]
     /// „Dir bleiben 30 €“ zu einem Betrag, mit Name der Börse.
     var keep: (Double) -> String?
+    /// Auswertung mit der gewählten Zustandsstufe: Gilt die Schätzung für eine andere, steht das über dem Lineal (`Revaluation`).
+    var graded: ResaleAnalysis? = nil
 }
 
 struct PricePage: View {
@@ -214,6 +216,8 @@ struct PricePage: View {
     let onTake: (Double, PriceOrigin, PriceKind) -> Void
     let onNoPrice: () -> Void
     let onGiveaway: () -> Void
+    /// Für den gewählten Zustand neu schätzen lassen; `nil` = hier nicht möglich, dann nur der Hinweis.
+    let onRevalue: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -225,11 +229,12 @@ struct PricePage: View {
     @State private var showsDetails = false
 
     init(input: PricePageInput, onTake: @escaping (Double, PriceOrigin, PriceKind) -> Void, onNoPrice: @escaping () -> Void,
-         onGiveaway: @escaping () -> Void) {
+         onGiveaway: @escaping () -> Void, onRevalue: (() -> Void)? = nil) {
         self.input = input
         self.onTake = onTake
         self.onNoPrice = onNoPrice
         self.onGiveaway = onGiveaway
+        self.onRevalue = onRevalue
         _value = State(initialValue: input.value)
         _kind = State(initialValue: input.kind == .fixed ? .fixed : .negotiable)
     }
@@ -263,6 +268,9 @@ struct PricePage: View {
                 .padding(.horizontal, 12)
         } fold: {
             VStack(spacing: 0) {
+                if let graded = input.graded, Revaluation.hint(graded) != nil {
+                    RevalueNote(analysis: graded, onRevalue: onRevalue).padding(.bottom, 14)
+                }
                 ruler.padding(.bottom, 22)
                 SegmentSwitch(options: [(value: PriceKind.fixed, label: PriceKind.fixed.label),
                                         (value: PriceKind.negotiable, label: T("show.price.negotiable"))],

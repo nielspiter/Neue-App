@@ -1338,6 +1338,10 @@ struct StackItemView: View {
                     Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                 } else {
                     MissingNamesLine(fields: left, part: MissingFlow.categoryPart(item), quiet: firstTime)
+                    // FM1: Neu auswerten geht hier nicht mehr (die Fotos der Aufnahme hat nur der Ablauf im Kern), darum nur der Hinweis.
+                    if Revaluation.hint(analysis) != nil, Revaluation.concerns(item, showPrice: showPrice) {
+                        RevalueNote(analysis: analysis).padding(.top, 6)
+                    }
                 }
             },
             markets: { if item.stage < .sold { showcaseMarkets(cells) } },
@@ -1591,7 +1595,8 @@ struct StackItemView: View {
                                   value: own ?? suggestion ?? 0, kind: item.priceKind, suggestion: suggestion, lastSale: nil,
                                   soldSearch: Selling.soldSearchQuery(analysis, confirmed: item.confirmedFacts),
                                   details: analysis.isOwnEntry ? [] : DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
-                                  keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) }),
+                                  keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) },
+                                  graded: analysis),
             onTake: { value, origin, kind in
                 setPrice(value, origin: origin)
                 item.priceKind = kind

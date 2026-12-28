@@ -267,7 +267,7 @@ Nur Kurzform; Wortlaut der Runden, Prüf-Tabellen und Preistabellen-Fassungen st
 | älterer Stand, am Gerät gemessen | 4 in Serie, 5 vom Stapel, Auswertung rund 4 s | ja (älter) |
 | nahe Fassung, zweites Teil bis Vorschau oder Börsen-Hilfe: Foto-Knopf, Auslöser, „Inserat weitergeben“ | 3 (ohne Teilen) | im Simulator, Beispiel-Ergebnis statt KI (WW-0175, Lauf 48218804912, Grenze 4) |
 | nahe Fassung, vom Ergebnis bis zur Einstell-Hilfe einer Börse: erstes Teil „Inserat weitergeben“, Börse wählen; ab dem zweiten Teil (zuletzt benutzte Börse) nur „Inserat weitergeben“ (WW-0179) | 2, dann 1 (Messlatte: 1) | im Simulator (WW-0175/0179, Grenzen 2 und 1); bis in die Börse (Webseite in Safari) im Simulator mit 2 Tipps (WW-0183); am Gerät und in der Börsen-App nicht gemessen |
-| nahe Fassung, Erststart: Fragebogen (5 Seiten), Zustimmung, Auslöser bis zum ersten Ergebnis | 7 | im Simulator (WW-0175, Grenze 8) |
+| nahe Fassung, Erststart: Fragebogen (3 Seiten, FM3 28.12.2026), Zustimmung, Auslöser bis zum ersten Ergebnis | 5 (vorher 7) | 5 am Code gezählt, Zähltest `testErststartBisErstesErgebnis` mit Grenze 5 noch nicht gelaufen; 7 war im Simulator gemessen (WW-0175) |
 | nahe Fassung, Stapel bis Häkchen-Tafel mit drei Teilen: „Mehr“, „Bei mehreren Börsen einstellen“, „Weiter (3)“ | 3 | im Simulator (WW-0176, Grenze 3) |
 
 - Übergabe: Teilen-Menü des iPhones mit Foto und Text, dazu „Titel kopieren“, „Text kopieren“, „Foto sichern“,

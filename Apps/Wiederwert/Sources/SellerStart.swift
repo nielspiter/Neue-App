@@ -1,8 +1,9 @@
 import Foundation
 import PhotoCore
 
-/// DA-Z2-0015 (nur neue Oberfläche): Erfahrung und Geld-Ziel im Fragebogen, dazu die Ausfüll-Liste.
-/// Alle Antworten bleiben lokal in `OnboardingStore`. Die Erfahrung steuert die Tipps im Ergebnis (WW-0145, Messlatte A18)
+/// DA-Z2-0015 (nur neue Oberfläche): Erfahrung und Geld-Ziel, dazu die Ausfüll-Liste. Seit FM3 (28.12.2026) fragt der Erststart
+/// nicht mehr danach: Das Ziel steht bei den Einnahmen, wo es wirkt; die Tipps sind beim ersten Teil von selbst offen.
+/// Frühere Antworten bleiben lokal in `OnboardingStore` und gelten weiter. Die Erfahrung steuert die Tipps im Ergebnis (WW-0145, Messlatte A18)
 /// und geht nie an die KI (`AppRecipe.scanConfig` liest sie nicht). Das Geld-Ziel schreibt in das vorhandene Sparziel
 /// (`Achievements.goalKey`), es gibt keine zweite Zahl.
 enum SellerExperience: String, CaseIterable {
@@ -12,6 +13,12 @@ enum SellerExperience: String, CaseIterable {
 
     static func from(_ answers: OnboardingAnswers) -> SellerExperience? {
         answers[questionID].flatMap(SellerExperience.init(rawValue:))
+    }
+
+    /// FM3: Der Erststart fragt nicht mehr danach. Ohne Antwort gilt das erste Teil als „zum ersten Mal“ (Tipps offen, mit
+    /// Grundlagen), danach wie bisher zugeklappt. Früher gegebene Antworten gelten weiter.
+    static func effective(_ answer: SellerExperience?, isFirstItem: Bool) -> SellerExperience? {
+        answer ?? (isFirstItem ? .beginner : nil)
     }
 
     /// WW-0145: Tipps im Ergebnis gleich offen (wer selten oder zum ersten Mal verkauft); sonst zugeklappt wie bisher.
@@ -52,6 +59,11 @@ enum MonthGoal {
     static func apply(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {
         guard let value = amount(answers) else { return }
         defaults.set(value, forKey: Achievements.goalKey)
+    }
+
+    /// Wahl bei den Einnahmen: ein Betrag oder `nil` für „kein Ziel“ (dort gemeint als: Ziel wegnehmen).
+    static func choose(_ amount: Int?, defaults: UserDefaults = .standard) {
+        defaults.set(Double(amount ?? 0), forKey: Achievements.goalKey)
     }
 }
 

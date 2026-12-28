@@ -16,6 +16,7 @@ struct ShowcaseEarnings: View {
     @State private var period: EarningsPeriod = .month
     @State private var showSellable = false
     @State private var showNotes = false
+    @State private var picksGoal = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Verkäufe des Zeitraums, neueste zuerst (dieselbe Regel wie `Selling.periodEarnings`).
@@ -44,7 +45,11 @@ struct ShowcaseEarnings: View {
                 VStack(alignment: .leading, spacing: 0) {
                     SoldHeader(items: items, period: $period)
                     if typeSize.isAccessibilitySize { SoldCaption(period: period) }
-                    if period == .month, goal > 0 { goalBar.padding(.top, 16) }
+                    if period == .month {
+                        if goal > 0 { goalBar.padding(.top, 16) }
+                        TextButton(T(goal > 0 ? "earn.goal.change" : "earn.goal.set"), strong: false) { picksGoal = true }
+                            .accessibilityIdentifier("monthGoal")
+                    }
                     VStack(spacing: 0) {
                         ForEach(sales) { item in
                             NavigationLink { SellPlanView(item: item) } label: {
@@ -88,6 +93,16 @@ struct ShowcaseEarnings: View {
         .navigationTitle(T("tab.earnings"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
+        // FM3: Das Monatsziel steht hier, wo es wirkt, nicht mehr im Erststart.
+        .confirmationDialog(T("q.month.title"), isPresented: $picksGoal, titleVisibility: .visible) {
+            ForEach(MonthGoal.amounts, id: \.self) { amount in
+                Button(T("q.month.amount", amount)) { MonthGoal.choose(amount) }
+            }
+            Button(T("q.month.none")) { MonthGoal.choose(nil) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("q.month.sub"))
+        }
     }
 
     private var goalBar: some View {
