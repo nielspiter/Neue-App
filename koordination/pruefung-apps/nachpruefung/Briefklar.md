@@ -534,3 +534,78 @@ Acht harmlose Briefe: nie fälschlich als Kündigung behauptet.
 - **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 6, Vorlesen und Mitteilungen am Gerät, Schwärzung an echten Fotos. „Dann bist du rechtzeitig, egal wie der Brief kam“ rechtskundig lesen lassen.
 - **Vor dem Start nötig:** Rezept Fassung 6 veröffentlichen. Ohne sie fehlen die Meldung zur Kündigung und die Nachfrage bei Balken.
 - **Wartet auf Fotos:** `29-*`, `28-weg-franzoesisch*`, `22-pin`, `23-kuendigung-fragen*`, `24-verdeckt`, große Schrift.
+
+# 28.12., Funktion nach Lauf 5
+
+Geprüft: `claude/pruefung-briefklar`, Commit `e12bf13f66a6910e683a83205c229ff332275b72` gegen `36b4d42b9bfe1601633dfe18482e942db8cc4dc8`.
+Laufstand: **offen**. 52285628430, 52285640543 und 52269515446 stehen in der Schlange. Kein Mac hat die Oberfläche übersetzt.
+Gerechnet unter Linux mit dem echten Code beider Stände. Briefe und Zeichen der KI sind von mir, die Kernlisten vor dem Lesen des Codes geschrieben. Die Lesung der KI ist nicht geprüft.
+
+**Urteil: bestanden NEIN. Kein schwerer, drei mittlere Mängel (N17, N18, N19).** N15 und K25 sind behoben, N16 für alle Fälle, in denen die KI den Link meldet.
+
+## 1. Mittlere Mängel
+
+### N17, neu durch K26: Offensichtlich falsche Vorladung und „Karte einschicken“ werden milder gezeigt
+| Zeichen der KI | Lauf 4 | Lauf 5 |
+|---|---|---|
+| „Die Vorladung nennt eine falsche Behörde“, „droht mit Verhaftung“, „sieht gefälscht aus“, „The summons looks fake“ | Alarm, Forderung verdeckt | nur ruhiger Hinweis, groß steht „zum Termin gehen“, „sofort antworten“, „per E-Mail antworten“ |
+| „Du sollst deine Kreditkarte einschicken“, „einem Boten übergeben“, „Foto der Kreditkarte“ | Alarm, Forderung verdeckt | Warnkasten im Brief, aber groß und auf der Startseite steht „Kreditkarte einschicken“ |
+
+- **Ursache:** `isPlainSummons` und `isOnlyCard` prüfen nur, ob ein Wort der Forderungsliste fehlt. Alles Unbekannte gilt als harmlos. Das ist das Gegenteil von Regel 23. Meine eigene Empfehlung zu K26 war dafür zu grob.
+- **Häufigkeit:** falsche Vorladungen und das Abfragen oder Abholen von Bankkarten sind übliche Maschen.
+- **Lösung:** Ruhig bleibt nur ein Satz, der **nichts außer** der Vorladung nennt („Der Brief ist eine Vorladung“), und nur „Sperrung der Kreditkarte“. Jedes weitere Wort wie falsch, gefälscht, Haft, Verhaftung, Fehler, einschicken, abholen, übergeben, Foto warnt wie bisher.
+- **Test:** die Sätze der Tabelle, acht Sprachen: Alarm, Forderung verdeckt.
+
+### N18, neu durch K24: Fast jeder Brief einer Firma oder eines sonstigen Absenders fragt nach einer Kündigung
+- **Gemessen:** 20 gewöhnliche Briefe ohne Zahlung oder Termin von Firma, Arztpraxis, Verein, Kindergarten, Bücherei, Kirche: **20 von 20** zeigen groß „Ist das eine Kündigung? Dann zählen oft nur drei Wochen“ und in der Liste „Kündigung? Bitte prüfen“. In Lauf 4 waren es 0. Beispiele: „Dein Rad ist fertig repariert“, „Die Kirche lädt zum Konzert ein“.
+- **Falsche Aussage:** Bei „Wir bestätigen die Kündigung deines Handyvertrags“ steht dieselbe Frage. Die drei Wochen gelten nur für die Arbeit. Tippt jemand „Ja“, führt das in die Irre.
+- **Der Bauer hat das nicht gemeldet:** Seine 49 von 57 betreffen nur Arbeit und Miete.
+- **Lösung:** Bei Firma und „sonstige“ ohne Wort zu Arbeit oder Wohnung und ohne Meldung der KI nichts zeigen, höchstens den kleinen Satz am Ende der Seite, ohne Listenhinweis.
+- **Test:** 20 solche Briefe ohne große Frage und ohne Listenhinweis; „letzter Arbeitstag“ von einer Firma fragt weiter.
+
+### N19, bestand schon: Zahlung an ein Amt über Link oder Code ganz ohne Hinweis
+- **Ablauf:** Gefälschtes Parkbußgeld, KI meldet kein Zeichen. Der Kurzsatz lautet „Zahle 35 € über den QR-Code“, die Aufgabe „35 € über den Code zahlen“. Groß steht „35 € über den Code zahlen“, **kein Hinweis**. Ebenso „Du sollst 35 € über einen Link zahlen“.
+- Damit stimmen zwei Sätze des Bauers nicht: „der Link wird auch dort nie als Aufgabe genannt“ und „der Rat steht dann als Hinweis darunter“.
+- **Ursache:** `LinkTask.isUsed` lässt Zahlungen aus, `acts` kennt „Code“ nur zusammen mit „scannen“. Das Rezept nennt den Code auf einer Rechnung ausdrücklich kein Zeichen.
+- **Lösung:** Betrag und „zahlen“ behalten, Link und Code aus der Aufgabe streichen. Bei jedem Amt mit Zahlung über Link oder Code der ruhige Satz: „Prüfe Empfänger und Kontonummer auf der selbst geöffneten Seite des Amts, bevor du zahlst.“ „über den Code“ in allen acht Sprachen erkennen.
+
+## 2. Die Abweichung zu N16
+- **Termin und Rechtsmittel: richtig so.** Der Tag muss stehen bleiben, der Hinweis genügt. Nur „Termin über den Code bestätigen“ darf nicht mehr groß dastehen (gemessen, sogar bei Alarm).
+- **Zahlung: reicht nicht.** Meldet die KI den Link, ist die Forderung verdeckt, das ist gut. Meldet sie ihn nicht, warnt nichts, siehe N19.
+
+## 3. N16 mit eigenen Briefen
+| 20 Betrugsbriefe, 20 echte Briefe | Lauf 4 | Lauf 5 |
+|---|---|---|
+| Betrug, KI meldet das Zeichen: gewarnt | 9 von 20 | **19 von 20** |
+| der letzte Fall (Formular, Adresse endet auf „.top“) | Hinweis | Hinweis, aber Überschrift „Seite selbst öffnen“: hinnehmbar |
+| Betrug, KI meldet nichts (19 Fälle): ganz ohne Hinweis | 19 | 16 |
+| Echt, zu Unrecht Alarm | 5 von 20 | 7 von 20 |
+
+- Die zweite Zeile zeigt die Grenze: Alles hängt daran, dass die KI den Link nennt. Rezept Fassung 7 verlangt das, gemessen ist es nicht. **Vor dem Start mit echter KI messen.**
+- Neu zu Unrecht: Rentenversicherung „Code führt zur Seite der Rentenversicherung“, Führerschein „über einen Link umtauschen“. Die Überschrift „Seite selbst öffnen“ passt trotzdem, deshalb klein (K28).
+
+## 4. N15, K25, Fund 40
+- **N15 behoben:** 400 Zufallsbriefe mit zwei bis vier Fristen an je acht Tagen, 3.200 Prüfungen: 0 Fehler, Lauf 4 hatte 583. Der Fall Steuerbescheid zeigt ab 22.12. die Zahlung, auch am Tag selbst und nach dem Öffnen. Ein eigenes Datum wird richtig behandelt.
+- **K25 behoben:** Ohne Briefdatum fragt der Hauptknopf zuerst danach. Der Fundtag bleibt auch bestätigt „nach deiner Angabe“, auch in der Mitteilung. Mit eingetragenem Briefdatum gilt wieder der sichere Tag.
+- **Fund 40, 9.000 eigene Zufallsbriefe** (auch leere, unsinnige und sehr große Werte): 453 strenger, 1.088 milder. Der hohe Wert kommt daher, dass ich mehr Sätze zu Vorladung und Karte eingestreut habe. Die drei Gründe des Bauers stimmen der Art nach, sind aber **zu weit gefasst**: 464 mildere Fälle nennen selbst Fälschung oder Verhaftung, 243 verlangen die Karte selbst (N17). Ein vierter, unbekannter Grund kam nicht vor.
+
+## 5. K24 im Alltag (Fund 27)
+- **Arbeit und Miete: noch brauchbar, aber zu laut.** Von meinen 20 harmlosen Briefen fragen 10 groß, darunter „Bitte stell keine Räder in den Hausflur“ und „Das Wasser wird abgestellt“. Ein Tipp auf „Nein“ genügt je Brief. Wer die Frage bei jedem zweiten Brief wegtippt, tippt sie aber auch beim echten weg.
+- **Andersherum lückenhaft:** 4 von 9 versteckten Kündigungen bekommen nur den kleinen Satz, weil ein harmloses Wort im Brief steht („Lohnabrechnung liegt bei. Es ist die letzte, ab Februar brauchen wir dich nicht mehr“). Hier hilft nur die Meldung der KI.
+- **Vorschlag (K24 bleibt klein):** Bei Arbeit und Miete ohne jedes Anzeichen die Frage im Brief behalten, aber kleiner und **ohne** Listenhinweis. Groß und in der Liste nur bei passendem Wort oder Meldung der KI. Ein harmloses Wort entwarnt nur, wenn alle Sätze harmlos sind.
+
+## 6. Die fünf geänderten alten Tests: keiner abgeschwächt
+| Test | Bewertung |
+|---|---|
+| `testEveryJobOrHomeLetterHasAWayToSayTermination` | berechtigt, strenger. Lücke: kein Test für gewöhnliche Firmenbriefe, deshalb blieb N18 unbemerkt |
+| `testDoubtNeverHidesWhatIsUrgent` | berechtigt; lässt genau zwei Warntexte zu |
+| `testWithoutLetterDateNoDayIsNamed` | berechtigt, strenger |
+| `testNoQuoteMeansNoNumber` | berechtigt, fester Tag statt heute |
+| `testEstimatedDeadlineSaysSo` | berechtigt, war seit N13 veraltet; prüft jetzt beide Seiten |
+
+## 7. Kleine Mängel, nicht prüfbar
+- **K28:** echte Links zu Unrecht als Alarm: Kundenportal der Versicherung, Zählerstand, Terminbuchung im Bürgeramt, Führerschein, Rentenversicherung. Nur, wenn die KI sie als Zeichen meldet.
+- **K29:** „Seite aufrufen“ und „Seite im Brief öffnen“ bleiben als Überschrift stehen, weil nur „Link“, „QR“ und „Code scannen“ erkannt werden. Webadresse, „www“ und „Seite im Brief“ ergänzen.
+- K27 (Balken über „Frist …“) unverändert offen, liegt im Kern.
+- Geänderte Ansichten gelesen: kein Typfehler gefunden. Rechenteile übersetzen unter Linux. Prüfskript für acht Sprachen ohne Fehler; nur die deutschen neuen Texte gelesen.
+- **Nicht prüfbar:** Lesung der KI mit Rezept Fassung 7, Mitteilungen und Vorlesen am Gerät. **Wartet auf Fotos:** `32-amt-link*`, `33-einspruch-vorbei*`, `23-kuendigung-grund*`.
