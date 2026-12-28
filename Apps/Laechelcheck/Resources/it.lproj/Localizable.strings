@@ -45,12 +45,6 @@
 "q.habits.none" = "Niente di tutto ciò";
 "q.whitening.title" = "Stai sbiancando i denti adesso?";
 "q.whitening.sub" = "Allora te lo ricordiamo ogni settimana e mostriamo un bilancio onesto.";
-"q.dentist.title" = "Quando sei andato/a dal dentista l’ultima volta?";
-"q.dentist.sub" = "Per ricordarti il prossimo controllo. Potrai inserire la data esatta più tardi.";
-"q.dentist.recent" = "Negli ultimi 6 mesi";
-"q.dentist.year" = "Da 6 a 12 mesi fa";
-"q.dentist.longer" = "Più di un anno fa";
-"q.dentist.unknown" = "Non lo so";
 "q.age.title" = "In che anno sei nato/a?";
 "q.age.sub" = "Lächelcheck è dai 16 anni in su. Nell’UE gli sbiancanti più forti sono consentiti solo dai 18 anni.";
 "plan.diary.detail" = "%@: basta un tocco";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "Con dolore, gonfiore o un dente rotto non aspettare: chiama subito.";
 "today.dentist.unknown" = "Inserisci l’ultima visita e ti ricorderemo il prossimo controllo.";
 "today.dentist.edit" = "Inserisci l’ultima visita";
+"today.dentist.offer" = "Così ti ricorderemo il prossimo controllo, se consenti le notifiche.";
 "brush.morning" = "Mattina";
 "brush.evening" = "Sera";
 "load.0" = "Basso";
@@ -166,6 +161,8 @@
 "next.save.action" = "Salva nella cronologia";
 "next.saved.title" = "Salvata";
 "next.saved.detail" = "Prossima foto di confronto: %@.";
+"next.saved.dated" = "Salvata con la data dello scatto: %@.";
+"result.dated.between" = "Hai già foto più recenti di questa. Dopo il salvataggio, la cronologia le confronta tutte.";
 "correct.title" = "Aggiungi dettagli";
 "correct.light" = "Luce della foto";
 "correct.light.ph" = "es. luce del giorno dalla finestra";

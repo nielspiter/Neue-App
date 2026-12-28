@@ -10,6 +10,8 @@ struct CapturePage: View {
     let context: CapturePageContext
     /// Letztes vergleichbares Foto; `nil` beim ersten Mal.
     let last: SmileCheck?
+    /// Merkt sich den Aufnahmetag eines Fotos aus der Mediathek.
+    let photoDay: PhotoDay
     @State private var lastPicture: SmilePicture?
 
     /// Der Streifen oben zeigt den Mund herangeholt. Damit er im laufenden Bild bei normalem Armabstand ähnlich groß ist, wird
@@ -29,6 +31,9 @@ struct CapturePage: View {
         }
         .foregroundStyle(Smile.ink)
         .background(Smile.page.ignoresSafeArea())
+        .onChange(of: context.libraryItem.wrappedValue) { _, item in
+            if let item { photoDay.read(item) }
+        }
     }
 
     private var topBar: some View {
@@ -218,7 +223,10 @@ struct CapturePage: View {
             .frame(width: sideWidth, alignment: .leading)
             .accessibilityLabel(T("capture.library"))
             Spacer()
-            Button(action: context.shoot) {
+            Button {
+                photoDay.reset()
+                context.shoot()
+            } label: {
                 Image(systemName: "camera")
                     .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(Smile.onAccent)

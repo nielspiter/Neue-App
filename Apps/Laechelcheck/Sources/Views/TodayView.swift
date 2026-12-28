@@ -127,7 +127,11 @@ private struct ComparisonToday: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             BrushRow(checks: checks)
-            if let due = DentistPlan.upcoming, due <= .now { dentistLine }
+            if let due = DentistPlan.upcoming, due <= .now {
+                dentistLine(T("today.dentist.overdue"), detail: T("today.dentist.edit"))
+            } else if DentistPlan.isOffered(photos: checks.count) {
+                dentistLine(T("today.dentist.edit"), detail: T("today.dentist.offer"))
+            }
         }
         .padding(.horizontal, Smile.margin)
         .padding(.bottom, 20)
@@ -173,12 +177,13 @@ private struct ComparisonToday: View {
         return T("today.photo.next", Day.full(nextPhoto))
     }
 
-    private var dentistLine: some View {
+    private func dentistLine(_ title: String, detail: String) -> some View {
         Button(action: onDentist) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("today.dentist.overdue")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
-                    Text(T("today.dentist.edit")).font(.subheadline).foregroundStyle(Smile.mute)
+                    Text(title).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
+                    Text(detail).font(.subheadline).foregroundStyle(Smile.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 RowSymbol()

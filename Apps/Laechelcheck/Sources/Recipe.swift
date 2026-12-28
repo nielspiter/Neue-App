@@ -115,7 +115,8 @@ enum AppRecipe {
         Badge(id: "dentist_set", title: T("badge.dentist_set"), detail: T("badge.dentist_set.d"), systemImage: "calendar.badge.clock")
     ]
 
-    /// Ziel, Gewohnheiten, Geburtsjahr, Aufhellung (ab 18), Zahnarzt. Jede Antwort ändert Plan oder Tipps.
+    /// Ziel, Gewohnheiten, Geburtsjahr, Aufhellung (ab 18). Jede Antwort ändert Plan oder Tipps. Den letzten Zahnarzt-Termin
+    /// trägt man auf seiner Seite im Profil ein; „Heute“ bietet das nach dem ersten gesicherten Foto an.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -154,15 +155,6 @@ enum AppRecipe {
                     OnboardingOption("in_office", title: T("whitening.in_office"), systemImage: WhiteningMethod.inOffice.symbol)
                 ]),
                 isVisible: { Adult.isAdult($0) }
-            ),
-            OnboardingQuestion(
-                id: "dentist", title: T("q.dentist.title"), subtitle: T("q.dentist.sub"),
-                kind: .choice([
-                    OnboardingOption("recent", title: T("q.dentist.recent"), systemImage: "checkmark.seal.fill"),
-                    OnboardingOption("year", title: T("q.dentist.year"), systemImage: "calendar"),
-                    OnboardingOption("longer", title: T("q.dentist.longer"), systemImage: "hourglass"),
-                    OnboardingOption("unknown", title: T("q.dentist.unknown"), systemImage: "questionmark.circle")
-                ])
             )
         ]
     }

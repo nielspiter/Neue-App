@@ -22,12 +22,12 @@ enum ScreenshotSupport {
     nonisolated static func seedAnswersIfRequested() {
         if UserDefaults.standard.bool(forKey: "seedEmpty") {
             OnboardingStore.save(OnboardingAnswers(values: [
-                "goal": "curious", "habits": "coffee,tea", "whitening": "none", "dentist": "unknown", "birthYear": "1992"
+                "goal": "curious", "habits": "coffee,tea", "whitening": "none", "birthYear": "1992"
             ]))
         }
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         OnboardingStore.save(OnboardingAnswers(values: [
-            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "dentist": "recent", "birthYear": isMinor ? "\(Calendar.current.component(.year, from: .now) - 17)" : "1992"
+            "goal": "whitening", "habits": "coffee,tea", "whitening": "dentist_home", "birthYear": isMinor ? "\(Calendar.current.component(.year, from: .now) - 17)" : "1992"
         ]))
     }
 

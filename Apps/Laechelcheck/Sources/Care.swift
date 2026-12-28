@@ -228,9 +228,14 @@ enum DentistPlan {
         return months < 6 ? "recent" : (months < 12 ? "year" : "longer")
     }
 
-    /// Aus der Fragebogen-Antwort einen ungefähren letzten Besuch ableiten. Ein selbst eingetragenes Datum bleibt, solange die
+    /// Nach dem ersten gesicherten Foto bietet „Heute“ an, den letzten Termin einzutragen. Ab dem zweiten Foto steht das nur noch im Profil.
+    static func isOffered(photos: Int) -> Bool { lastVisit == nil && photos == 1 }
+
+    /// Bis Dezember 2026 fragte der Fragebogen nach dem Zahnarzt: Aus der alten Antwort einen ungefähren letzten Besuch ableiten.
+    /// Ohne Antwort bleibt alles, wie es ist. Ein selbst eingetragenes Datum bleibt, solange die
     /// Antwort dazu passt; sonst gilt die neue Antwort, wieder als Schätzung.
     static func seedFromAnswers(_ answers: OnboardingAnswers, now: Date = .now) {
+        guard answers["dentist"] != nil else { return }
         let months: Int?
         switch answers["dentist"] {
         case "recent": months = 3
@@ -476,6 +481,12 @@ enum WhiteningPlan {
 
     /// Unter 18 keine Erwartung, kein Takt, keine Bilanz: nur der Verweis auf die Praxis.
     static var isAllowed: Bool { Adult.isAdult(OnboardingStore.load()) }
+
+    /// Was an einem Tag lief. Ein älteres Foto von vor dem Beginn trägt keine Aufhellung.
+    static func method(on date: Date, calendar: Calendar = .current) -> WhiteningMethod {
+        guard let start, date < calendar.startOfDay(for: start) else { return method }
+        return .none
+    }
 
     /// Im Plan geht es ums Aufhellen: eine Methode ist gewählt oder das Ziel heißt „Aufhellung verfolgen“. Nur ab 18.
     static func needsCare(_ answers: OnboardingAnswers) -> Bool {

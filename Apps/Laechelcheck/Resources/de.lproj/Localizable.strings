@@ -45,12 +45,6 @@
 "q.habits.none" = "Nichts davon";
 "q.whitening.title" = "Hellst du gerade auf?";
 "q.whitening.sub" = "Dann erinnern wir wöchentlich und zeigen eine ehrliche Bilanz.";
-"q.dentist.title" = "Wann warst du zuletzt beim Zahnarzt?";
-"q.dentist.sub" = "Für die Erinnerung an die nächste Kontrolle. Du kannst das Datum später genau eintragen.";
-"q.dentist.recent" = "In den letzten 6 Monaten";
-"q.dentist.year" = "Vor 6 bis 12 Monaten";
-"q.dentist.longer" = "Vor über einem Jahr";
-"q.dentist.unknown" = "Weiß nicht";
 "q.age.title" = "In welchem Jahr bist du geboren?";
 "q.age.sub" = "Lächelcheck ist ab 16 Jahren. Stärkere Aufhellungsmittel sind in der EU erst ab 18 erlaubt.";
 "plan.diary.detail" = "%@: ein Tipp genügt";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "Bei Schmerzen, Schwellung oder einem abgebrochenen Zahn nicht warten, sondern gleich anrufen.";
 "today.dentist.unknown" = "Trag deinen letzten Termin ein, dann erinnern wir dich an die nächste Kontrolle.";
 "today.dentist.edit" = "Letzten Termin eintragen";
+"today.dentist.offer" = "Dann erinnern wir dich an die nächste Kontrolle, wenn du Mitteilungen erlaubst.";
 "brush.morning" = "Morgens";
 "brush.evening" = "Abends";
 "load.0" = "Niedrig";
@@ -166,6 +161,8 @@
 "next.save.action" = "Im Verlauf sichern";
 "next.saved.title" = "Gesichert";
 "next.saved.detail" = "Nächstes Vergleichsfoto: %@.";
+"next.saved.dated" = "Gesichert unter dem Aufnahmetag: %@.";
+"result.dated.between" = "Es gibt schon neuere Fotos als dieses. Den Vergleich über alle siehst du nach dem Sichern im Verlauf.";
 "correct.title" = "Etwas ergänzen";
 "correct.light" = "Licht beim Foto";
 "correct.light.ph" = "z. B. Tageslicht vom Fenster";

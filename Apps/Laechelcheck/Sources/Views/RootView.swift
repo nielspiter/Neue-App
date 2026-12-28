@@ -9,6 +9,7 @@ struct RootView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var tab = "today"
     @State private var showScan = false
+    @State private var photoDay = PhotoDay()
     @State private var historyPath: [HistoryRoute] = []
     @State private var profilePath: [ProfileRoute] = []
 
@@ -61,7 +62,7 @@ struct RootView: View {
             },
             onClose: { showScan = false }
         ) { scan in
-            ShadeResultView(scan: scan, onDone: { isSaved in
+            ShadeResultView(scan: scan, libraryDay: photoDay.day, onDone: { isSaved in
                 scan.close()
                 if isSaved {
                     historyPath = []
@@ -69,10 +70,13 @@ struct RootView: View {
                 }
             })
         }
-        .environment(\.capturePage, { page in AnyView(CapturePage(context: page, last: last)) })
+        .environment(\.capturePage, { page in AnyView(CapturePage(context: page, last: last, photoDay: photoDay)) })
     }
 
-    private func startScan() { showScan = true }
+    private func startScan() {
+        photoDay.reset()
+        showScan = true
+    }
 
     private func prepareShots() {
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)

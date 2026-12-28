@@ -45,12 +45,6 @@
 "q.habits.none" = "Nic z tych rzeczy";
 "q.whitening.title" = "Czy teraz wybielasz zęby?";
 "q.whitening.sub" = "Wtedy przypominamy co tydzień i pokazujemy uczciwy bilans.";
-"q.dentist.title" = "Kiedy ostatnio była wizyta u dentysty?";
-"q.dentist.sub" = "Do przypomnienia o następnej kontroli. Dokładną datę można wpisać później.";
-"q.dentist.recent" = "W ostatnich 6 miesiącach";
-"q.dentist.year" = "6 do 12 miesięcy temu";
-"q.dentist.longer" = "Ponad rok temu";
-"q.dentist.unknown" = "Nie wiem";
 "q.age.title" = "Jaki jest Twój rok urodzenia?";
 "q.age.sub" = "Lächelcheck jest od 16 lat. Mocniejsze środki wybielające są w UE dozwolone dopiero od 18 lat.";
 "plan.diary.detail" = "%@: wystarczy jedno dotknięcie";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "Przy bólu, opuchliźnie lub złamanym zębie nie czekaj, zadzwoń od razu.";
 "today.dentist.unknown" = "Wpisz ostatnią wizytę, a przypomnimy o następnej kontroli.";
 "today.dentist.edit" = "Wpisz ostatnią wizytę";
+"today.dentist.offer" = "Wtedy przypomnimy o następnej kontroli, jeśli zezwolisz na powiadomienia.";
 "brush.morning" = "Rano";
 "brush.evening" = "Wieczorem";
 "load.0" = "Niskie";
@@ -166,6 +161,8 @@
 "next.save.action" = "Zapisz w historii";
 "next.saved.title" = "Zapisano";
 "next.saved.detail" = "Następne zdjęcie porównawcze: %@.";
+"next.saved.dated" = "Zapisano pod dniem wykonania: %@.";
+"result.dated.between" = "Masz już nowsze zdjęcia niż to. Po zapisaniu historia porówna wszystkie.";
 "correct.title" = "Uzupełnij";
 "correct.light" = "Światło na zdjęciu";
 "correct.light.ph" = "np. światło dzienne z okna";

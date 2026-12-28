@@ -199,7 +199,7 @@ Pflege-Begleiter), Tooth Shade Scanner (ehrlichste Wortwahl, fairster Preis).
 | Vorher/Nachher nebeneinander | WS, TS | gebaut |
 | Vorher/Nachher mit Schieberegler | WS | gebaut 28.11. (Verlauf → Ansicht „Schieberegler“) |
 | Vorher/Nachher als Bild teilen | – (Nr. 33: Übergabe mit einem Tipper) | gebaut 28.11. (mit Hinweis „Handyfoto, keine zahnärztliche Aussage“) |
-| Kurzer Fragebogen zu Ziel und Methode | EN | gebaut (Ziel, Gewohnheiten, Aufhellung, Zahnarzt) |
+| Kurzer Fragebogen zu Ziel und Methode | EN | gebaut (Ziel, Gewohnheiten, Geburtsjahr, Aufhellung; der Zahnarzt-Termin steht im Profil und wird nach dem ersten Foto angeboten) |
 | Pflege-Begleiter | WS | gebaut (Färbe-Tagebuch, Putz-Serie, Zahnarzt-Erinnerung) |
 | „Wie die Farbe auf dem Foto erscheint“, „unter ähnlichem Licht“ | TS | gebaut |
 | Einweisung vor dem ersten Foto | Dental Monitoring | gebaut |

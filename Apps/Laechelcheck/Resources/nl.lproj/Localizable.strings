@@ -45,12 +45,6 @@
 "q.habits.none" = "Niets hiervan";
 "q.whitening.title" = "Ben je nu aan het bleken?";
 "q.whitening.sub" = "Dan herinneren we je wekelijks en tonen we een eerlijke balans.";
-"q.dentist.title" = "Wanneer was je voor het laatst bij de tandarts?";
-"q.dentist.sub" = "Voor de herinnering aan de volgende controle. De precieze datum kun je later invullen.";
-"q.dentist.recent" = "In de afgelopen 6 maanden";
-"q.dentist.year" = "6 tot 12 maanden geleden";
-"q.dentist.longer" = "Meer dan een jaar geleden";
-"q.dentist.unknown" = "Weet ik niet";
 "q.age.title" = "In welk jaar ben je geboren?";
 "q.age.sub" = "Lächelcheck is vanaf 16 jaar. Sterkere bleekmiddelen zijn in de EU pas vanaf 18 toegestaan.";
 "plan.diary.detail" = "%@: één tik is genoeg";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "Wacht niet bij pijn, zwelling of een afgebroken tand, maar bel meteen.";
 "today.dentist.unknown" = "Vul je laatste afspraak in, dan herinneren we je aan de volgende controle.";
 "today.dentist.edit" = "Laatste afspraak invullen";
+"today.dentist.offer" = "Dan herinneren we je aan de volgende controle, als je meldingen toestaat.";
 "brush.morning" = "Ochtend";
 "brush.evening" = "Avond";
 "load.0" = "Laag";
@@ -166,6 +161,8 @@
 "next.save.action" = "In verloop bewaren";
 "next.saved.title" = "Bewaard";
 "next.saved.detail" = "Volgende vergelijkingsfoto: %@.";
+"next.saved.dated" = "Bewaard op de dag van de opname: %@.";
+"result.dated.between" = "Je hebt al nieuwere foto’s dan deze. Na het bewaren vergelijkt het verloop ze allemaal.";
 "correct.title" = "Aanvullen";
 "correct.light" = "Licht bij de foto";
 "correct.light.ph" = "bijv. daglicht van het raam";

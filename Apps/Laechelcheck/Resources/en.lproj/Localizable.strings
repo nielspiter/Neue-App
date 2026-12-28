@@ -45,12 +45,6 @@
 "q.habits.none" = "None of these";
 "q.whitening.title" = "Are you whitening right now?";
 "q.whitening.sub" = "Then we remind you weekly and show an honest balance.";
-"q.dentist.title" = "When did you last see a dentist?";
-"q.dentist.sub" = "For the reminder of your next check-up. You can enter the exact date later.";
-"q.dentist.recent" = "Within the last 6 months";
-"q.dentist.year" = "6 to 12 months ago";
-"q.dentist.longer" = "More than a year ago";
-"q.dentist.unknown" = "Don't know";
 "q.age.title" = "What year were you born?";
 "q.age.sub" = "Lächelcheck is for ages 16 and up. In the EU, stronger whitening products are only allowed from 18.";
 "plan.diary.detail" = "%@: one tap is enough";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "With pain, swelling or a broken tooth, don't wait: call right away.";
 "today.dentist.unknown" = "Enter your last appointment and we'll remind you of the next check-up.";
 "today.dentist.edit" = "Enter your last appointment";
+"today.dentist.offer" = "Then we'll remind you of the next check-up if you allow notifications.";
 "brush.morning" = "Morning";
 "brush.evening" = "Evening";
 "load.0" = "Low";
@@ -166,6 +161,8 @@
 "next.save.action" = "Save to history";
 "next.saved.title" = "Saved";
 "next.saved.detail" = "Next comparison photo: %@.";
+"next.saved.dated" = "Saved under the day it was taken: %@.";
+"result.dated.between" = "You already have newer photos than this one. After saving, the history shows the comparison across all of them.";
 "correct.title" = "Add details";
 "correct.light" = "Light in the photo";
 "correct.light.ph" = "e.g. daylight from a window";

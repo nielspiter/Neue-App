@@ -45,12 +45,6 @@
 "q.habits.none" = "Rien de tout cela";
 "q.whitening.title" = "Éclaircis-tu tes dents en ce moment ?";
 "q.whitening.sub" = "Nous te le rappelons alors chaque semaine et montrons un bilan honnête.";
-"q.dentist.title" = "Quand es-tu allé·e chez le dentiste la dernière fois ?";
-"q.dentist.sub" = "Pour te rappeler le prochain contrôle. Tu pourras saisir la date exacte plus tard.";
-"q.dentist.recent" = "Au cours des 6 derniers mois";
-"q.dentist.year" = "Il y a 6 à 12 mois";
-"q.dentist.longer" = "Il y a plus d’un an";
-"q.dentist.unknown" = "Je ne sais pas";
 "q.age.title" = "En quelle année es-tu né·e ?";
 "q.age.sub" = "Lächelcheck est réservé aux 16 ans et plus. Dans l’UE, les produits éclaircissants plus forts ne sont autorisés qu’à partir de 18 ans.";
 "plan.diary.detail" = "%@ : une touche suffit";
@@ -68,6 +62,7 @@
 "today.dentist.body" = "En cas de douleur, de gonflement ou de dent cassée, n’attends pas : appelle tout de suite.";
 "today.dentist.unknown" = "Saisis ton dernier rendez-vous et nous te rappellerons le prochain contrôle.";
 "today.dentist.edit" = "Saisir le dernier rendez-vous";
+"today.dentist.offer" = "Nous te rappellerons alors le prochain contrôle, si tu autorises les notifications.";
 "brush.morning" = "Matin";
 "brush.evening" = "Soir";
 "load.0" = "Faible";
@@ -166,6 +161,8 @@
 "next.save.action" = "Enregistrer dans l’historique";
 "next.saved.title" = "Enregistrée";
 "next.saved.detail" = "Prochaine photo de comparaison : %@.";
+"next.saved.dated" = "Enregistrée à la date de prise de vue : %@.";
+"result.dated.between" = "Tu as déjà des photos plus récentes que celle-ci. Après l’enregistrement, l’historique les compare toutes.";
 "correct.title" = "Compléter";
 "correct.light" = "Lumière de la photo";
 "correct.light.ph" = "p. ex. lumière du jour de la fenêtre";

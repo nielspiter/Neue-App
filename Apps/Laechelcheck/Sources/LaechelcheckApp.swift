@@ -75,7 +75,7 @@ struct EntryView: View {
             },
             plan: { answers, next in
                 PlanView(answers: answers) {
-                    // Der Plan nennt den ungefähren Termin beim Zahnarzt: Hier ist klar, wofür die Mitteilung ist.
+                    // Nennt der Plan einen Termin beim Zahnarzt, ist hier klar, wofür die Mitteilung ist.
                     if DentistPlan.lastVisit != nil { Task { await DentistPlan.scheduleReminder(asks: true) } }
                     next()
                 }

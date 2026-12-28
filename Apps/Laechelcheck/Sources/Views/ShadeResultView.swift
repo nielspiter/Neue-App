@@ -14,6 +14,8 @@ struct ShadeResultView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
 
     let scan: ScanResult<SmileAnalysis>
+    /// Aufnahmetag eines älteren Fotos aus der Mediathek; `nil` = heute.
+    let libraryDay: Date?
     /// `true` = das Foto liegt jetzt im Verlauf.
     let onDone: (Bool) -> Void
 
@@ -36,8 +38,13 @@ struct ShadeResultView: View {
     private var comparability: Comparability { conditions.adjustedComparability(light: light) }
     private var isMisleading: Bool { comparability == .poor }
     private var range: ClosedRange<Int> { analysis.stageRange }
-    /// Vergleichbare Fotos vor diesem, neueste zuerst.
-    private var earlier: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID && $0.captureID != scan.captureID } }
+    private var others: [SmileCheck] { TrendSet.comparable(checks).filter { $0.id != savedID && $0.captureID != scan.captureID } }
+    /// Vergleichbare Fotos vor diesem, neueste zuerst. Ein älteres Foto wird nur mit denen verglichen, die vor ihm entstanden.
+    private var earlier: [SmileCheck] { others.filter { $0.date <= day } }
+    /// Es gibt schon neuere Fotos als dieses: Den Vergleich über alle zeigt erst der Verlauf.
+    private var isBetween: Bool { libraryDay != nil && earlier.count < others.count }
+    private var day: Date { libraryDay ?? .now }
+    private var dayLabel: String { libraryDay.map { Day.short($0) } ?? T("result.today") }
     /// Mit diesem Foto beginnt der Vergleich.
     private var first: SmileCheck? {
         let oldestFirst = Array(earlier.reversed()), start = comparison?.start ?? 0
@@ -50,7 +57,7 @@ struct ShadeResultView: View {
 
     /// Über alle zählenden Fotos und dieses, wie später im Verlauf.
     private var comparison: ShadeTrend.Comparison? {
-        ShadeTrend.compare(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, quality: comparability, date: .now)])
+        ShadeTrend.compare(earlier.reversed().map(\.reading) + [ShadeReading(stage: analysis.stage, quality: comparability, date: day)])
     }
 
     private var overall: ShadeTrend? { comparison?.trend }
@@ -134,9 +141,9 @@ struct ShadeResultView: View {
             if let before { CheckStrip(check: before, height: isLarge ? 96 : 176, value: stepText(before.countsInTrend ? before.stage : nil)) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
-                    StripDate(T("result.today"), value: stepText(isMisleading ? nil : analysis.stage)).padding(.horizontal, Smile.margin)
+                    StripDate(dayLabel, value: stepText(isMisleading ? nil : analysis.stage)).padding(.horizontal, Smile.margin)
                 }
-                SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 96 : 176), label: isLarge ? nil : T("result.today"))
+                SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 96 : 176), label: isLarge ? nil : dayLabel)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(photoSpoken)
@@ -160,7 +167,7 @@ struct ShadeResultView: View {
     private var fields: some View {
         if !isMisleading, let first {
             ShadeSteps(before: first.shadeSide,
-                       after: ShadeSteps.Side(label: T("result.today"), stage: analysis.stage, range: range))
+                       after: ShadeSteps.Side(label: dayLabel, stage: analysis.stage, range: range))
         }
     }
 
@@ -206,11 +213,12 @@ struct ShadeResultView: View {
     }
 
     private var ladder: some View {
-        ShadeLadder(range: range, label: T("ladder.today"), earlier: first?.shadeRange, earlierLabel: first.map { Day.short($0.date) })
+        ShadeLadder(range: range, label: libraryDay == nil ? T("ladder.today") : dayLabel, earlier: first?.shadeRange, earlierLabel: first.map { Day.short($0.date) })
     }
 
     /// Der eine Satz unter den Leisten. Alles Weitere (Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
     private var verdict: String {
+        if isBetween { return T("result.dated.between") }
         guard let overall else { return SmileStory.conditions(conditions, light: light) }
         return overall.isTooEarly ? [overall.title, overall.verdict].joined(separator: ". ") : overall.verdict
     }
@@ -330,6 +338,7 @@ struct ShadeResultView: View {
     private var status: String? {
         if reminder == .denied { return T("reminder.denied") }
         if savedID != nil {
+            if let libraryDay { return T("next.saved.dated", libraryDay.formatted(date: .long, time: .omitted)) }
             guard !isMisleading, let next = PhotoRhythm.nextPhoto(after: .now) else { return T("next.saved.title") }
             return T("next.saved.detail", Day.full(next))
         }
@@ -347,12 +356,13 @@ struct ShadeResultView: View {
         guard savedID == nil else { return }
         let counts = !isMisleading
         let photo = scan.image.jpegData(compressionQuality: 0.7)
-        savedID = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, in: context)
+        savedID = SmileSaver.save(analysis, photo: photo, light: light, captureID: scan.captureID, date: day, in: context)
         Haptics.success()
         let all = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         Achievements.evaluate(checks: all, diary: diary, badges: badges)
         core.notePositiveMoment()
-        if counts { WindowReminder.cancel() }
+        // Ein älteres Foto ersetzt das am Fenster nicht.
+        if counts && libraryDay == nil { WindowReminder.cancel() }
         PhotoRhythm.replan(context, asks: true)
     }
 
@@ -378,14 +388,15 @@ struct ShadeResultView: View {
 /// Sichert ein Ergebnis im Verlauf. Dieselbe Aufnahme, neu eingeschätzt, ersetzt ihren Eintrag.
 @MainActor
 enum SmileSaver {
-    static func save(_ analysis: SmileAnalysis, photo: Data?, light: LightCheck.Result?, captureID: UUID, in context: ModelContext) -> UUID {
+    static func save(_ analysis: SmileAnalysis, photo: Data?, light: LightCheck.Result?, captureID: UUID, date: Date = .now,
+                     in context: ModelContext) -> UUID {
         let saved = (try? context.fetch(FetchDescriptor<SmileCheck>())) ?? []
         let check: SmileCheck
         if let known = saved.first(where: { $0.captureID == captureID }) {
             known.apply(analysis, light: light)
             check = known
         } else {
-            check = SmileCheck(analysis: analysis, photo: photo, whitening: WhiteningPlan.method, light: light, captureID: captureID)
+            check = SmileCheck(analysis: analysis, photo: photo, date: date, whitening: WhiteningPlan.method(on: date), light: light, captureID: captureID)
             context.insert(check)
         }
         try? context.save()

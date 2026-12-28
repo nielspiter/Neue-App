@@ -1,5 +1,7 @@
-import XCTest
+import ImageIO
 import SwiftData
+import UIKit
+import XCTest
 import PhotoCore
 @testable import Laechelcheck
 
@@ -177,6 +179,57 @@ final class NachpruefungTests: XCTestCase {
         desk.isAllowed = false
         let isDenied = await !DentistPlan.scheduleReminder(asks: true)
         XCTAssertTrue(isDenied, "abgelehnt: Die Seite muss es sagen können")
+    }
+
+    /// Der Fragebogen fragt nicht mehr nach dem Zahnarzt; „Heute“ bietet es genau nach dem ersten gesicherten Foto an.
+    func testDentistIsOfferedAfterTheFirstPhoto() throws {
+        XCTAssertFalse(AppRecipe.questions.contains { $0.id == "dentist" })
+        XCTAssertEqual(AppRecipe.questions.last?.id, "whitening")
+        XCTAssertFalse(DentistPlan.isOffered(photos: 0))
+        XCTAssertTrue(DentistPlan.isOffered(photos: 1))
+        XCTAssertFalse(DentistPlan.isOffered(photos: 2))
+        let visit = Date.now.addingTimeInterval(-40 * 86_400)
+        DentistPlan.lastVisit = visit
+        XCTAssertFalse(DentistPlan.isOffered(photos: 1), "Termin steht schon fest")
+        // Ein neuer Fragebogen ohne die Frage nimmt keinen Termin weg, auch keinen geschätzten.
+        DentistPlan.isEstimate = true
+        DentistPlan.seedFromAnswers(answer(birthYear: 1992))
+        XCTAssertEqual(DentistPlan.lastVisit, visit)
+        XCTAssertTrue(DentistPlan.isEstimate)
+    }
+
+    // MARK: Ältere Fotos aus der Mediathek
+
+    func testPhotoDayComesFromTheFile() throws {
+        let now = day(20, 12, 15)
+        let taken = try XCTUnwrap(PhotoDay.taken(at: "2024:03:14 09:26:53", now: now, calendar: berlin))
+        let parts = berlin.dateComponents([.year, .month, .day, .hour], from: taken)
+        XCTAssertEqual([parts.year, parts.month, parts.day, parts.hour], [2024, 3, 14, 9])
+        XCTAssertNil(PhotoDay.taken(at: "0000:00:00 00:00:00", now: now, calendar: berlin), "Kamera ohne Uhr")
+        XCTAssertNil(PhotoDay.taken(at: "2099:01:01 10:00:00", now: now, calendar: berlin), "liegt in der Zukunft")
+        XCTAssertNil(PhotoDay.taken(in: Data("kein Bild".utf8), now: now, calendar: berlin))
+
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
+        let file = NSMutableData()
+        let target = try XCTUnwrap(CGImageDestinationCreateWithData(file, "public.jpeg" as CFString, 1, nil))
+        let exif = [kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: "2024:03:14 09:26:53"]] as CFDictionary
+        CGImageDestinationAddImage(target, try XCTUnwrap(image.cgImage), exif)
+        XCTAssertTrue(CGImageDestinationFinalize(target))
+        XCTAssertEqual(PhotoDay.taken(in: file as Data, now: now, calendar: berlin), taken)
+        XCTAssertNil(PhotoDay.taken(in: try XCTUnwrap(image.jpegData(compressionQuality: 1)), now: now, calendar: berlin), "ohne Datum gilt heute")
+    }
+
+    @MainActor
+    func testOldPhotoIsSavedUnderItsDay() throws {
+        let context = try makeContext()
+        let begin = Date.now.addingTimeInterval(-20 * 86_400), old = Date.now.addingTimeInterval(-90 * 86_400)
+        WhiteningPlan.choose(.homeKit, now: begin)
+        _ = SmileSaver.save(try analysis(9), photo: nil, light: neutral, captureID: UUID(), date: old, in: context)
+        _ = SmileSaver.save(try analysis(7), photo: nil, light: neutral, captureID: UUID(), in: context)
+        let saved = try context.fetch(FetchDescriptor<SmileCheck>(sortBy: [SortDescriptor(\.date)]))
+        XCTAssertEqual(saved.map(\.stage), [9, 7])
+        XCTAssertEqual(saved.first?.date, old)
+        XCTAssertEqual(saved.map(\.whiteningRaw), ["none", "home_kit"], "vor dem Beginn lief keine Aufhellung")
     }
 
     /// Schon fällig: morgen einmal, danach nicht jeden Tag neu.

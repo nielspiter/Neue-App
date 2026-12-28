@@ -17,13 +17,11 @@ struct PlanView: View {
 
     private var showsCare: Bool { WhiteningPlan.needsCare(answers) }
 
-    private var dentistDetail: String {
-        switch answers["dentist"] {
-        case "longer", "unknown": return T("plan.dentist.soon")
-        default:
-            guard let due = DentistPlan.upcoming, due > .now else { return T("plan.dentist.soon") }
-            return T("plan.dentist.detail", DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate))
-        }
+    /// Nur mit bekanntem Termin (Fragebogen noch einmal beantwortet); sonst fragt „Heute“ nach dem ersten Foto danach.
+    private var dentistDetail: String? {
+        guard let due = DentistPlan.upcoming else { return nil }
+        guard due > .now else { return T("plan.dentist.soon") }
+        return T("plan.dentist.detail", DentistPlan.monthText(due, isEstimate: DentistPlan.isEstimate))
     }
 
     var body: some View {
@@ -38,7 +36,7 @@ struct PlanView: View {
                 strips
                 VStack(alignment: .leading, spacing: 20) {
                     if showsCare { Fact(title: T("whitening.care.title"), detail: T("whitening.care")) }
-                    Fact(title: T("plan.dentist.title"), detail: dentistDetail)
+                    if let dentistDetail { Fact(title: T("plan.dentist.title"), detail: dentistDetail) }
                     Text(T("plan.honest")).font(.footnote).foregroundStyle(Smile.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
