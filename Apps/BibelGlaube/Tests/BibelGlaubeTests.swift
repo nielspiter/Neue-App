@@ -5,8 +5,33 @@ import PhotoCore
 @testable import BibelGlaube
 
 final class BibelGlaubeTests: XCTestCase {
+    /// Alle acht Texte nur einmal lesen (die App selbst behält höchstens drei).
+    override class func setUp() {
+        super.setUp()
+        Bible.mostTexts = Translation.allCases.count
+    }
+
+    override class func tearDown() {
+        Bible.mostTexts = 3
+        super.tearDown()
+    }
+
     private func text(_ t: Translation) throws -> BibleText {
         try XCTUnwrap(Bible.text(t))
+    }
+
+    /// Kein Vers der Ausgabe enthält das Muster. Gesucht wird in allen Versen auf einmal, je Vers eine Zeile.
+    private func assertNoVerse(of t: Translation, matches pattern: String, file: StaticString = #filePath, line: UInt = #line) throws {
+        let bible = try text(t)
+        var lines: [String] = []
+        for book in Bible.books {
+            for c in 1...book.chapters { lines += bible.verses(book.code, c).map(\.1) }
+        }
+        XCTAssertEqual(lines.count, bible.verseCount, "\(t)", file: file, line: line)
+        XCTAssertFalse(lines.contains { $0.contains("\n") }, "\(t)", file: file, line: line)
+        let all = lines.joined(separator: "\n")
+        let found = all.range(of: pattern, options: .regularExpression)
+        XCTAssertNil(found, "\(t): \(found.map { all[all.lineRange(for: $0)] } ?? "")", file: file, line: line)
     }
 
     /// Jede Übersetzung ist die ganze Bibel: 66 Bücher, 1.189 Kapitel, 31.102 Verse in einheitlicher Zählung. Die Berean Standard
@@ -28,7 +53,7 @@ final class BibelGlaubeTests: XCTestCase {
                 for c in 1...book.chapters {
                     let own = bible.verses(book.code, c)
                     XCTAssertEqual(own.map(\.0), own.map(\.0).sorted(), "\(t) \(book.code) \(c)")
-                    XCTAssertFalse(own.contains { $0.1.trimmingCharacters(in: .whitespaces).isEmpty }, "\(t) \(book.code) \(c)")
+                    XCTAssertFalse(own.contains { $0.1.allSatisfy(\.isWhitespace) }, "\(t) \(book.code) \(c)")
                     let numbers = Set(own.map(\.0))
                     for (v, _) in reference.verses(book.code, c) where !numbers.contains(v) { missing.insert("\(book.code).\(c).\(v)") }
                 }
@@ -46,13 +71,7 @@ final class BibelGlaubeTests: XCTestCase {
             for (b, c, v) in gaps {
                 XCTAssertGreaterThan(bible.text(VerseRef(book: b, chapter: c, verse: v))?.count ?? 0, 10, "\(t) \(b) \(c):\(v)")
             }
-            for book in Bible.books {
-                for c in 1...book.chapters {
-                    for (v, line) in bible.verses(book.code, c) {
-                        XCTAssertNil(line.range(of: #"\[\d+:\d+\]|\(H\d|<[a-z/]"#, options: .regularExpression), "\(t) \(book.code) \(c):\(v)")
-                    }
-                }
-            }
+            try assertNoVerse(of: t, matches: #"\[\d+:\d+\]|\(H\d|<[a-z/]"#)
         }
     }
 
@@ -116,14 +135,7 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertFalse(french.text(VerseRef(book: "HEB", chapter: 12, verse: 28))?.contains("feu dévorant") ?? true)
         // Zwei Wörter ohne Leerzeichen: kleiner Buchstabe, Satzzeichen, Buchstabe („Dieu,et“).
         for t in Translation.allCases {
-            let bible = try text(t)
-            for book in Bible.books {
-                for c in 1...book.chapters {
-                    for (v, line) in bible.verses(book.code, c) {
-                        XCTAssertNil(line.range(of: #"\p{Ll}[,;:]\p{L}|\p{L}\d|\d\p{L}|  "#, options: .regularExpression), "\(t) \(book.code) \(c):\(v): \(line)")
-                    }
-                }
-            }
+            try assertNoVerse(of: t, matches: #"\p{Ll}[,;:]\p{L}|\p{L}\d|\d\p{L}|  "#)
         }
     }
 
@@ -947,6 +959,17 @@ final class BibelGlaubeTests: XCTestCase {
 }
 
 final class RefParserTests: XCTestCase {
+    /// Jede Sprache hat ihre eigene Ausgabe: alle acht nur einmal lesen.
+    override class func setUp() {
+        super.setUp()
+        Bible.mostTexts = Translation.allCases.count
+    }
+
+    override class func tearDown() {
+        Bible.mostTexts = 3
+        super.tearDown()
+    }
+
     func testTypedReferences() {
         let d = UserDefaults.standard
         let before = d.string(forKey: AppLang.key)
@@ -1312,14 +1335,14 @@ final class StorageTests: XCTestCase {
             let c = try open()
             let clean = VerseMark(ref: ref(12)); clean.colorIndex = 1; clean.note = "Reines Herz"
             // Alte Zählung: 51,1 und 51,2 waren die Überschrift, 51,3 der heutige Vers 1.
-            let title = VerseMark(ref: ref(1)); title.note = "Überschrift"; title.updated = Date(timeIntervalSince1970: 1)
+            let title = VerseMark(ref: ref(1)); title.note = "Überschrift"; title.changedAt = Date(timeIntervalSince1970: 1)
             let first = VerseMark(ref: ref(3)); first.note = "Gnade"; first.colorIndex = 3; first.bookmarked = true
             [clean, title, first].forEach { c.insert($0) }
             let old = ReadingDay(day: Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_797_000_000)))
             old.key = ""
             c.insert(old)
             try c.save()
-            dates = try c.fetch(FetchDescriptor<VerseMark>()).map { "\($0.ref.verse): \($0.updated.timeIntervalSince1970)" }.joined(separator: ", ")
+            dates = try c.fetch(FetchDescriptor<VerseMark>()).map { "\($0.ref.verse): \($0.changedAt.timeIntervalSince1970)" }.joined(separator: ", ")
             Upgrade.run(in: c, defaults: d, translation: .segond1910)
         }
         let c = try open()
@@ -1335,6 +1358,43 @@ final class StorageTests: XCTestCase {
                        DayKey.string(Date(timeIntervalSince1970: 1_797_000_000)))
         Upgrade.run(in: c, defaults: d, translation: .segond1910)
         XCTAssertEqual(try c.fetch(FetchDescriptor<VerseMark>()).map(\.ref).sorted(), [ref(1), ref(10)], "nur einmal umrechnen")
+    }
+
+    /// Die Zeitpunkte einer Markierung überleben Speichern und Neustart. Auf dem GitHub-Mac kam statt der letzten Änderung der
+    /// 1.1.2001 zurück, solange das Feld `updated` hieß.
+    func testMarkKeepsItsDates() throws {
+        let made = Date(timeIntervalSince1970: 1_797_000_000), changed = Date(timeIntervalSince1970: 1_797_600_000)
+        let place = VerseRef(book: "JHN", chapter: 3, verse: 16)
+        do {
+            let c = try open()
+            let mark = VerseMark(ref: place)
+            mark.created = made
+            mark.changedAt = changed
+            c.insert(mark)
+            try c.save()
+            XCTAssertEqual(mark.changedAt, changed, "nach dem Speichern")
+        }
+        let c = try open()
+        let mark = try XCTUnwrap(try c.fetch(FetchDescriptor<VerseMark>()).first)
+        XCTAssertEqual(mark.created, made)
+        XCTAssertEqual(mark.changedAt, changed)
+        let later = changed.addingTimeInterval(60)
+        mark.changedAt = later
+        try c.save()
+        XCTAssertEqual(try open().fetch(FetchDescriptor<VerseMark>()).first?.changedAt, later)
+    }
+
+    /// Kein gespeichertes Feld heißt wie eine Eigenschaft, die der Speicher von Apple selbst hat: Dort käme deren Wert zurück.
+    func testNoStoredFieldHidesBehindCoreData() {
+        let taken: Set<String> = ["updated", "inserted", "deleted", "fault", "hasChanges", "hasPersistentChangedValues", "objectID",
+                                  "managedObjectContext", "entity", "faultingState", "description", "hash"]
+        let schema = Schema([VerseMark.self, Prayer.self, PlanEnrollment.self, ReadingDay.self, ReadChapter.self])
+        XCTAssertEqual(schema.entities.count, 5)
+        for entity in schema.entities {
+            let names = Set(entity.attributes.map(\.name))
+            XCTAssertFalse(names.isEmpty, entity.name)
+            XCTAssertEqual(names.intersection(taken), [], entity.name)
+        }
     }
 
     /// Zwei Notizen fallen auf einen Vers: Die Reihenfolge hängt nicht davon ab, wie der Speicher sie liefert. Älteres zuerst, bei
@@ -1355,15 +1415,15 @@ final class StorageTests: XCTestCase {
                 try c.save()
             }
             title.note = "Überschrift"
-            title.updated = dates.title
+            title.changedAt = dates.title
             first.note = "Gnade"
-            first.updated = dates.first
+            first.changedAt = dates.first
             try c.save()
             Upgrade.renumberMarks(in: c, translation: .segond1910)
             try c.save()
             let marks = try c.fetch(FetchDescriptor<VerseMark>())
             XCTAssertEqual(marks.map(\.note), [dates.note], "\(dates) umgekehrt eingefügt: \(reversed)")
-            XCTAssertEqual(marks.first?.updated, max(dates.title, dates.first))
+            XCTAssertEqual(marks.first?.changedAt, max(dates.title, dates.first))
         }
     }
 

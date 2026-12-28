@@ -845,7 +845,7 @@ struct DayDoneView: View {
         let existing = marks.first { $0.ref == ref }
         let m = existing ?? { let n = VerseMark(ref: ref); context.insert(n); return n }()
         m.note = m.hasNote ? m.note + "\n" + note : note
-        m.updated = .now
+        m.changedAt = .now
         try? context.save()
         NoteDraft.keepThought(nil, for: ref)
         onClose()

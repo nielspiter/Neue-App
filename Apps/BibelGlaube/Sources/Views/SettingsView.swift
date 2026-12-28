@@ -105,7 +105,7 @@ struct SettingsPage: View {
     private static let appearanceKeys = ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"]
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
-    private var notes: [VerseMark] { marks.filter(\.hasNote).sorted { $0.updated > $1.updated } }
+    private var notes: [VerseMark] { marks.filter(\.hasNote).sorted { $0.changedAt > $1.changedAt } }
 
     private var reminderDate: Binding<Date> {
         Binding {

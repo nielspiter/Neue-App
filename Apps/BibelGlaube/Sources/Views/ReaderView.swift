@@ -834,7 +834,7 @@ struct ReaderView: View {
     }
 
     private func cleanUp(_ mark: VerseMark) {
-        mark.updated = .now
+        mark.changedAt = .now
         if mark.isEmpty { context.delete(mark) }
     }
 
@@ -1093,7 +1093,7 @@ struct NoteEditor: View {
             return m
         }()
         mark.note = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        mark.updated = .now
+        mark.changedAt = .now
         if mark.isEmpty { context.delete(mark) }
         try? context.save()
         NoteDraft.forget(ref)

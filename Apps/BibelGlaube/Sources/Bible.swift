@@ -495,6 +495,9 @@ enum Bible {
         text(translation)?.text(ref) ?? T("verse.missing")
     }
 
+    /// So viele Texte bleiben im Speicher. Nur die Tests erhöhen das, damit sie nicht jeden Text mehrmals lesen.
+    nonisolated(unsafe) static var mostTexts = 3
+
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
     static func text(_ translation: Translation) -> BibleText? {
         BibleCache.shared.text(translation)
@@ -597,8 +600,8 @@ final class BibleCache: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if let t = cache[translation] { return t }
-        // Ein Text braucht viel Speicher: höchstens drei behalten.
-        if cache.count >= 3 { cache.removeAll() }
+        // Ein Text braucht viel Speicher: nur wenige behalten.
+        if cache.count >= Bible.mostTexts { cache.removeAll() }
         let t = BibleText(translation: translation)
         cache[translation] = t
         return t
@@ -624,7 +627,7 @@ enum RefParser {
     /// Nur Buchstaben und Ziffern, klein geschrieben, Akzente bleiben: „1. Kön“ → „1kön“, „II Sam“ → „2sam“.
     static func plain(_ s: String) -> String {
         var text = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if let roman = text.range(of: #"^i{1,3}[\s.]+(?=\p{L})"#, options: .regularExpression) {
+        if text.first == "i", let roman = text.range(of: #"^i{1,3}[\s.]+(?=\p{L})"#, options: .regularExpression) {
             let count = text[roman].filter { $0 == "i" }.count
             text.replaceSubrange(roman, with: "\(count)")
         }
@@ -668,14 +671,13 @@ enum RefParser {
 
     /// „<Buch> <Kapitel>[,:.]<Vers>“; eine führende Ziffer gehört zum Buch („1 Kor“). Danach darf stehen, was die Stelle verlängert:
     /// „-18“, „–18“, „, 19“, „.18“, ein Versteil („16a“) oder „f“, „ff“ (französisch, spanisch „s“, „ss“; niederländisch „v“, polnisch „n“).
-    private static let pattern = #"^(.*?[^\d\s.][^\d]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?"#
-        + #"(?:[a-d](?!\p{L})|\s*[-‐‑‒–—−,.;:+&]\s*\d+|\s*(?:ff?|ss?|vv?|nn?)(?!\p{L}))*[\s.,;:]*$"#
+    private static let pattern = try? NSRegularExpression(pattern: #"^(.*?[^\d\s.][^\d]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?"#
+        + #"(?:[a-d](?!\p{L})|\s*[-‐‑‒–—−,.;:+&]\s*\d+|\s*(?:ff?|ss?|vv?|nn?)(?!\p{L}))*[\s.,;:]*$"#)
 
     /// Trennt den Buchnamen von Kapitel und (erstem) Vers; ohne Zahl ist alles Buchname.
     private static func split(_ input: String) -> (book: String, chapter: Int?, verse: Int?) {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let re = try? NSRegularExpression(pattern: pattern),
-              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+        guard let m = pattern?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let bookRange = Range(m.range(at: 1), in: text),
               let chRange = Range(m.range(at: 2), in: text),
               let chapter = Int(text[chRange]) else { return (text, nil, nil) }
@@ -844,8 +846,8 @@ struct BookIndex: Sendable {
     static func names(_ language: String) -> BookIndex {
         lock.lock()
         defer { lock.unlock() }
-        // Nur für die Sprache der App gibt es die gedruckten Kürzel, deshalb zählt sie zum Schlüssel.
-        let key = "\(language).\(AppLang.current)"
+        // Für die Sprache der App kommen die gedruckten Kürzel dazu.
+        let key = language == AppLang.current ? "\(language).app" : language
         if let known = cache[key] { return known }
         let index = BookIndex(language)
         cache[key] = index

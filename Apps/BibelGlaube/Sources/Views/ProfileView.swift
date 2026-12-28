@@ -141,7 +141,7 @@ struct ProfileView: View {
     // MARK: Weitere Bereiche
 
     /// Die jüngste Markierung.
-    private var lastHighlight: VerseMark? { marks.filter(\.isHighlighted).max { $0.updated < $1.updated } }
+    private var lastHighlight: VerseMark? { marks.filter(\.isHighlighted).max { $0.changedAt < $1.changedAt } }
 
     private var marksRow: some View {
         NavigationLink(value: MeRoute.marks) {
@@ -484,7 +484,7 @@ private struct MarksPage: View {
     }
 
     private var byDate: some View {
-        ForEach(marks.sorted { $0.updated > $1.updated }) { m in entryButton(m, showDate: true) }
+        ForEach(marks.sorted { $0.changedAt > $1.changedAt }) { m in entryButton(m, showDate: true) }
     }
 
     private var byColor: some View {
@@ -605,7 +605,7 @@ struct MarkEntryRow: View {
                 }
                 if showDate {
                     Spacer(minLength: 8)
-                    Text(mark.updated.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+                    Text(mark.changedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
                         .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }

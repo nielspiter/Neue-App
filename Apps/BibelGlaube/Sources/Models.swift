@@ -13,7 +13,9 @@ final class VerseMark {
     var note: String = ""
     var bookmarked: Bool = false
     var created: Date = Date.now
-    var updated: Date = Date.now
+    /// Zuletzt geändert. Nicht wieder `updated` nennen: Unter diesem Namen kam auf dem GitHub-Mac immer der 1.1.2001 zurück (Wert 0),
+    /// wohl weil der Speicher von Apple selbst ein `isUpdated` hat. Auf dem Mac des Inhabers trat es nicht auf.
+    @Attribute(originalName: "updated") var changedAt: Date = Date.now
 
     init(ref: VerseRef) {
         book = ref.book
@@ -352,7 +354,7 @@ enum Upgrade {
         let table = Renumbering.load(translation)
         let marks = ((try? context.fetch(FetchDescriptor<VerseMark>())) ?? [])
             // Bei gleichem Zeitpunkt entscheidet die alte Stelle: Der Speicher liefert keine feste Reihenfolge.
-            .sorted { ($0.updated, $0.ref, $0.created) < ($1.updated, $1.ref, $1.created) }
+            .sorted { ($0.changedAt, $0.ref, $0.created) < ($1.changedAt, $1.ref, $1.created) }
         guard !table.isEmpty, !marks.isEmpty else { return }
         var kept: [VerseRef: VerseMark] = [:]
         for mark in marks {
@@ -367,7 +369,7 @@ enum Upgrade {
             if mark.hasNote { other.note = other.hasNote ? other.note + "\n" + mark.note : mark.note }
             other.bookmarked = other.bookmarked || mark.bookmarked
             other.created = min(other.created, mark.created)
-            other.updated = max(other.updated, mark.updated)
+            other.changedAt = max(other.changedAt, mark.changedAt)
             context.delete(mark)
         }
     }
