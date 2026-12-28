@@ -258,7 +258,7 @@ enum LinkTask {
         + #"|(?:webseite|internetseite|internetadresse|website|página web|sito|site internet|stron\p{L}*).{0,40}(?:gefälscht|falsch|nicht (?:echt|offiziell)|\bfake|not (?:real|genuine|official)|\bfals[oa]|faux|\bvals|fałszyw)"#)
 
     /// Aufgaben am Code, auch ohne das Wort „QR“: „Code scannen“, „Hier klicken“.
-    private static let acts = TextRule(#"\bcode\b.{0,20}scan|\bcode\b.{0,20}(?:abfotograf|fotograf|\bnutzen\b|benutz|verwenden)|scan\p{L}*\b.{0,20}\bcode|\bklick|\bclick\b|\bcliqu|\bhaz clic|\bfai clic|\bcliccar|\bclicar|\bklik|zeskanuj|scanner le code|escane|scansiona|digitaliz\p{L}* o código"#)
+    private static let acts = TextRule(#"(?:kamera|camera|caméra|cámara|câmara)\b.{0,20}\b(?:code|código|codice)\b|\bcode\b.{0,20}scan|\bcode\b.{0,20}(?:abfotograf|fotograf|\bnutzen\b|benutz|verwenden)|scan\p{L}*\b.{0,20}\bcode|\bklick|\bclick\b|\bcliqu|\bhaz clic|\bfai clic|\bcliccar|\bclicar|\bklik|zeskanuj|scanner le code|escane|scansiona|digitaliz\p{L}* o código"#)
     /// Der Weg über Link oder Code: „über den Code“, „per QR-Code“, in acht Sprachen.
     private static let route = TextRule(#"\s*\b(?:über|per|mit|via|durch)\s+(?:(?:den|einen|dem|einem|diesen|diesem)\s+)?(?:\p{L}+(?:en|em)\s+)?(?:qr[- ]?)?(?:code|(?:\p{L}+-?)?link)\b"#
         + #"|\s*\b(?:via|per|mit|über) qr\b|\s*\b(?:via|through|using|with|by)\s+(?:(?:the|a|this)\s+)?(?:qr[- ]?)?(?:code|link)\b|\s*\b(?:avec|via|par|grâce au?)\s+(?:(?:le|un|ce)\s+)?(?:code(?: qr)?|lien)\b"#
@@ -266,7 +266,9 @@ enum LinkTask {
         + #"|\s*\b(?:com|por|pel[oa]|através d[eoa]|via)\s+(?:(?:um|uma|o|a)\s+)?(?:código(?: qr)?|link|ligação)\b|\s*\b(?:via|met|door)\s+(?:(?:de|een|deze)\s+)?(?:qr[- ]?)?(?:code|link)\b"#
         // „über die Seite im Code“, „mit Smartphone und Code“
         + #"|\s*\b(?:über|auf|mit|via|on|with|avec|sur|con|su|com|em|met|op|na)\s+(?:\p{L}{1,5}\s+)?(?:\p{L}*(?:seite|smartphone|handy|telefon)|website|page|phone|téléphone|página|móvil|teléfono|pagina|telefono|telemóvel|telefone|telefoon|stronie)\s+(?:im|aus dem|hinter dem|vom|und|in|and|et|dans|en|y|nel|e|no|w|z)\s+(?:\p{L}{1,4}\s+)?(?:qr[- ]?)?(?:code|código|codice|kodzie|kodu)\b"#
-        + #"|\s*\btelefonem i kodem\b"#
+        + #"|\s*\btelefonem i kodem\b|\s*\baparatem (?:\p{L}+ )?na kod\b"#
+        // „mit der Handykamera auf den Code“
+        + #"|\s*\b(?:mit|with|avec|con|com|met)\s+(?:\p{L}+['’ ]+){0,3}?\p{L}*(?:kamera|camera|caméra|cámara|câmara|appareil photo)\b(?:\s+\p{L}+){0,3}?\s+(?:auf|on|at|sur|sobre|en|sul|su|no|op)\s+(?:\p{L}{1,4}\s+)?(?:qr[- ]?)?(?:code|código|codice)\b"#
         + #"|\s*\b(?:przez|poprzez|za pomocą)\s+(?:kodu?(?: qr)?|linku?)\b|\s*\b(?:kodem(?: qr)?|linkiem)\b"#)
     static let shortAddress = TextRule(#"\bbit\.ly|tinyurl|kurz-?(?:adresse|link|url)|endet auf \.\p{L}+|\b[\p{L}\d-]{2,}\.(?:top|xyz|click|shop|icu|online|site|buzz|cyou)\b"#)
     /// „Seite aufrufen“, „www.“, eine Webadresse. „Letzte Seite ausfüllen“ zählt nicht.
@@ -274,8 +276,29 @@ enum LinkTask {
         + #"|(?:seite|website|homepage|portal)\b.{0,25}\b(?:aufruf|aufzuruf|öffn|zu öffnen|besuch|anklick|gehen)|\b(?:öffne|öffnen|besuche|besuchen)\b.{0,25}(?:seite|website|homepage|portal)\b"#
         + #"|\b(?:open|visit|go to)\b.{0,20}\b(?:web ?site|web ?page|page|site)\b|\b(?:ouvr|visit|consult|aller)\p{L}*.{0,20}\b(?:page|site)\b|\b(?:abr|visit|entr|ir a)\p{L}*.{0,20}\b(?:página|sitio|web)\b"#
         + #"|\b(?:apr|visit)\p{L}*.{0,20}\b(?:pagina|sito)\b|\b(?:abr|visit|aced)\p{L}*.{0,20}\b(?:página|site)\b|\b(?:open|bezoek|ga naar)\p{L}*.{0,20}\b(?:pagina|website|site)\b|(?:pagina|website|site) (?:openen|bezoeken)|\b(?:otw|odwied|wej)\p{L}*.{0,20}\bstron"#)
-    /// „shop.de“ ist meist nur ein Name. Als Link zählt es erst mit aufrufen, öffnen, besuchen, eingeben, anmelden oder „unter … zahlen“ im selben Satz.
-    private static let domain = #"\b[\p{L}\d-]{2,}\.(?:de|at|ch|com|net|org|info|eu|gov|fr|es|it|pt|nl|pl|shop|online|site)\b(?:/\S*)?"#
+    private static let domain = #"\b(?:[\p{L}\d-]{2,}\.)+(?:de|at|ch|com|net|org|info|eu|gov|fr|es|it|pt|nl|pl|shop|online|site|app|io|biz|cc|ru|li|lu|uk|store|website|live|support)\b(?:/\S*)?"#
+    /// Das Wort vor der Adresse entscheidet: „auf, unter, über, via shop.de“ führt auf eine Seite, „an, von, mit shop.de“ ist ein Name.
+    /// Das Tätigkeitswort zählt nicht: Hochladen, beantragen, begleichen – die Liste würde nie vollständig.
+    private static let site = #"\p{L}*(?:seite|portal|website|webpage|site|page|página|pagina|sito|stronie|stronę|internetadresse|webadresse|\bweb|sitio(?: web)?)"#
+    private static let addressed = TextRule(#"\b(?:auf|unter|über|via|at|on|through|under|using|sur|par|en|por|mediante|vía|a través del?|su|sul|sulla|tramite|attraverso|em|no|na|pelo|pela|através d[eoa]|op|onder|przez|poprzez|pod)\s+(?:(?:\p{L}{1,7}\s+){0,2}"# + site + #"\s+)?[„“"«(]?"# + domain
+        + #"|\b"# + site + #"[\s:]+"# + domain + #"|:\s*"# + domain + #"|^\s*(?:https?://)?"# + domain + #"\s*[:–-]\s"#)
+    /// „bei“ ist bei einer Firma ein Name („bei Otto.de bestellt“), bei Amt, Polizei, Gericht, Kasse und Bank ein Weg.
+    private static let addressedAtOffice = TextRule(#"\b(?:bei|chez|presso|bij|we?|u)\s+"# + domain)
+    private static let host = TextRule(domain)
+    /// Eine Erklärung verlangt etwas: Daten, Ausweis, Karte, Konto, Erstattung, Geld, bestätigen, registrieren.
+    private static let demands = TextRule(#"daten|angaben|ausweis|identi[td]|\bid\b|karte|konto|iban|\bpin\b|\btan\b|passw|erstatt|geld|gewinn|bestätig|registrier|anmeld|zahl|überweis"#
+        + #"|\bdata\b|details|\bcard|account|refund|money|confirm|register|\bpay|données|\bcarte|\bcompte|rembours|argent|inscri|enregistr|\bdatos|tarjeta|cuenta|reembols|devolución|dinero|regístr|registr|\bpag"#
+        + #"|\bdati\b|\bcarta\b|\bconto\b|rimbors|denaro|soldi|conferma|\bdados|cidadão|cartão|\bconta\b|devolução|dinheiro|regist|gegevens|kaart|rekening|terugga|terugbetal|bevestig|betal"#
+        + #"|\bdan(?:e|ych)\b|dowód|\bkart|\bzwrot|pieni|potwierd|płac"#)
+    /// Bloße Auskunft: „Mehr dazu steht auf …“. Sie bleibt stehen, außer der Satz verlangt daneben ausdrücklich etwas.
+    private static let informs = TextRule(#"veröffentlich|informier|bekannt ?gegeben|bekanntgegeben|published|publié|pubblicat|publicad|gepubliceerd|opublikowan|\b(?:steht|stehen|findest|findet|finden|gibt es|infos?|informationen|erfährst|nachlesen)\b|\bmore (?:on|information)|\b(?:you will find|available|listed|can be found)\b|\btrouv|disponib|indiqué|\bencontrar|\bestán?\b|más información|\btrov|informazioni|\b(?:è|sono) su\b|\bencontra|\bestão\b|disponíve|\b(?:staat|staan|vind|vinden|informatie)\b|\bznajd|\bjest\b|dostępn|podane"#)
+    private static let insists = TextRule(#"\b(?:sollst|sollen|musst|müssen|muss|bitte|must|should|please|devez|doit|veuillez|debes?|devi|deve|moet|masz|trzeba|należy|proszę)\b|registrier|\bregister|inscri|regístr|registr|registe-|zarejestr"#)
+    /// „Deine Zahlung bei Otto.de wurde abgelehnt“ berichtet nur.
+    private static let reports = TextRule(#"\b(?:wurden?|worden|hast|hat|haben|ist|sind|war|avez|a été|ont été|hai|ha|è stat[oa]|hebt|heeft|is|werd|został\p{L}*|masz)\b"#)
+    private static let offers = TextRule(#"\b(?:kannst|können|kann|can|may|pouvez|peut|puedes?|puoi|può|pode|podes|kunt|kan|możesz|można)\b"#)
+    /// Geheimes per E-Mail schicken: nie als Aufgabe, auch wenn die Adresse sonst nur ein Name ist.
+    private static let secrets = TextRule(#"\bpins?\b|\btans?\b|passw|kennwort|zugangsdat|\bcv[vc]\b|mot de passe|code secret|contraseña|palavra-passe|\bsenha\b|wachtwoord|\bhasł|kreditkarten|karten(?:nummer|daten)|card (?:number|details)|numéro de (?:la )?carte|número de (?:la )?tarjeta|numero (?:della )?carta|número do cartão|kaart(?:nummer|gegevens)|numer karty"#)
+    /// Dazu die Tätigkeitswörter, die auch ohne Verhältniswort auf eine Seite führen: „shop.de aufrufen“.
     private static let payWord = #"\p{L}*(?:zahl|überweis|begleich|entricht|betal)\p{L}*|\bpay\b|\bpa(?:yer|yez|gar|gue|ga|gare)\b|\bzapła\p{L}+"#
     private static let addressTasks: [TextRule] = [
         TextRule(domain + #".{0,60}\b(?:auf(?:zu)?rufen|(?:zu )?öffnen|(?:zu )?besuchen|ein(?:zu)?geben|an(?:zu)?melden|openen|bezoeken|inloggen|aanmelden|invoeren)\b"#),
@@ -333,12 +356,41 @@ enum LinkTask {
     static func isAlarming(_ text: String) -> Bool { fakePage.hits(text) || alarms.contains { $0.hits(text) } }
 
     /// Nur für den Test: Ein Tippfehler in einem Ausdruck machte ihn sonst still wirkungslos.
-    static var rules: [TextRule] { [words, fakePage, acts, route, shortAddress, pages, mail, oddEnding, pays, wantsData, money, notMoney, harmless, meter, customerPage, service] + addressTasks + alarms }
+    static var rules: [TextRule] { [words, fakePage, acts, route, shortAddress, pages, mail, oddEnding, pays, wantsData, money, notMoney, harmless, meter, customerPage, service,
+        addressed, addressedAtOffice, host, demands, informs, insists, reports, offers, secrets] + addressTasks + alarms }
 
-    /// Der Text verlangt oder nennt einen Link, einen Code oder einen Klick.
-    static func isNamed(_ text: String) -> Bool {
+    /// Wo der Text steht: Handlung und Schritt sind Aufgaben, alles andere erklärt.
+    enum Place { case task, text }
+
+    /// Der Text verlangt oder nennt einen Link, einen Code, einen Klick oder den Weg auf eine Seite.
+    static func isNamed(_ text: String, as place: Place = .text, from sender: String = "") -> Bool {
         if isLinked(text) { return true }
-        return sentences(mail.removed(from: text)).contains { sentence in pages.hits(sentence) || addressTasks.contains { $0.hits(sentence) } }
+        return sentences(text).contains { sentence in
+            if mail.hits(sentence), secrets.hits(mail.removed(from: sentence)) { return true }
+            let sentence = mail.removed(from: sentence)
+            return pages.hits(sentence) || addressTasks.contains { $0.hits(sentence) } || leadsToPage(sentence, as: place, from: sender)
+        }
+    }
+    private static func leadsToPage(_ sentence: String, as place: Place, from sender: String) -> Bool {
+        let isOffice = ScamCheck.officialKinds.contains(sender) || sender == "bank"
+        let isDirect = addressed.hits(sentence), isAtOffice = isOffice && addressedAtOffice.hits(sentence)
+        guard isDirect || isAtOffice else { return false }
+        if place == .task { return true }
+        let words = host.removed(from: sentence)
+        if demands.hits(words), !informs.hits(words) || insists.hits(words), isDirect || !reports.hits(words) { return true }
+        // „Vertrag über shop.de verlängern“ fordert auf, „steht auf“, „hast du auf“ und „kannst du auf“ geben Auskunft.
+        return isDirect && !informs.hits(words) && !reports.hits(words) && !offers.hits(words)
+    }
+    /// Zahlen auf einer Seite. „zahlung24.eu“ im Namen der Seite zählt nicht.
+    private static func paysOnPage(_ text: String) -> Bool { pays.hits(host.removed(from: text)) }
+    private static func asksForPage(_ text: String, from sender: String) -> Bool {
+        sentences(mail.removed(from: text)).contains { leadsToPage($0, as: .text, from: sender) }
+    }
+    /// Handlungen und Schritt-Titel mit einer Seite: Dieselbe Adresse steht dann auch in der Erklärung nicht mehr.
+    private static func taskHosts(_ analysis: LetterAnalysis) -> [String] {
+        (analysis.allDeadlines.map(\.action) + analysis.steps.map(\.title)).filter { isNamed($0, as: .task, from: analysis.sender.kind) }.flatMap { text -> [String] in
+            text.split { $0.isWhitespace || "„“\"«»(),;".contains($0) }.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".:!?")).lowercased() }.filter { !$0.contains("@") && host.hits($0) }
+        }
     }
     /// Im Betreff zählen nur Link, Code, Klick und eine verdächtige Endung: „Ihre Bestellung bei zalando.de“ bleibt stehen, „www.amt.top“ nie.
     static func isNamedInSubject(_ text: String) -> Bool { isLinked(text) || oddEnding.hits(text) }
@@ -360,8 +412,13 @@ enum LinkTask {
         let open = analysis.allDeadlines.filter { $0.kind != "pay" }
         let tasks = open.map(\.action) + analysis.steps.map(\.title)
         if isNamedInSubject(analysis.subject), !isAboutMoney(analysis.subject) { return true }
-        let texts = [analysis.inOneSentence] + open.flatMap { [$0.description, $0.quote] } + analysis.steps.map(\.detail)
-        return tasks.contains { isNamed($0) && !isAboutMoney($0) } || texts.contains { isLinked($0) && !isAboutMoney($0) }
+        let told = [analysis.inOneSentence] + open.map(\.description) + analysis.steps.map(\.detail), texts = told + open.map(\.quote)
+        // Der Wortlaut des Briefs nennt die Seite des Amts oft nebenbei. Es zählen nur die Sätze der KI, die etwas verlangen.
+        if told.contains(where: { asksForPage($0, from: analysis.sender.kind) && !paysOnPage($0) }) { return true }
+        // „Konto auf … entsperren“ ist keine Zahlung.
+        return tasks.contains { task in
+            isNamed(task, as: .task, from: analysis.sender.kind) && (!isAboutMoney(task) || (host.hits(mail.removed(from: task)) && !paysOnPage(task)))
+        } || texts.contains { isLinked($0) && !isAboutMoney($0) }
     }
 
     /// Zahlung ans Amt, und irgendwo im Brief steht ein Link oder Code, auch wenn die KI nichts gemeldet hat.
@@ -369,7 +426,7 @@ enum LinkTask {
         guard ScamCheck.officialKinds.contains(analysis.sender.kind) else { return false }
         let texts = context(analysis) + analysis.allDeadlines.map(\.quote) + analysis.steps.flatMap { [$0.title, $0.detail] } + (analysis.scamSignsRaw ?? [])
         guard analysis.allDeadlines.contains(where: { $0.kind == "pay" }) || texts.contains(where: { isLinked($0) && pays.hits($0) }) else { return false }
-        return texts.contains(where: isLinked) || (analysis.allDeadlines.map(\.action) + analysis.steps.map(\.title)).contains(where: isNamed)
+        return texts.contains(where: isLinked) || (analysis.allDeadlines.map(\.action) + analysis.steps.map(\.title)).contains { isNamed($0, as: .task, from: analysis.sender.kind) }
     }
 
     /// Link oder Code in einem Brief vom Amt: Dann heißt es überall „Seite selbst öffnen, nicht über den Code“.
@@ -379,7 +436,8 @@ enum LinkTask {
     static func asksToSignIn(_ analysis: LetterAnalysis) -> Bool {
         guard ScamCheck.officialKinds.contains(analysis.sender.kind), !ScamCheck.aiSigns(analysis).contains(where: { words.hits($0) }) else { return false }
         return (isNamedInSubject(analysis.subject) && isAlarming(analysis.subject))
-            || ([analysis.inOneSentence] + analysis.allDeadlines.flatMap { [$0.action, $0.description] }).contains { isNamed($0) && isAlarming($0) }
+            || analysis.allDeadlines.contains { isNamed($0.action, as: .task, from: analysis.sender.kind) && isAlarming($0.action) }
+            || ([analysis.inOneSentence] + analysis.allDeadlines.map(\.description)).contains { isNamed($0, from: analysis.sender.kind) && isAlarming($0) }
     }
 
     /// Die Handlung ohne Link: beim Amt „Seite selbst öffnen“, sonst `nil` für den allgemeinen Text zur Art der Frist.
@@ -394,11 +452,12 @@ enum LinkTask {
         let action = deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
         // „Termin online bestätigen“ ist die Aufgabe am Link, nicht der Termin.
         if deadline.kind == "appear", confirming.hits(action), isOfficial(analysis) { return "" }
-        guard isNamed(action) else { return action }
+        let sender = analysis.sender.kind
+        guard isNamed(action, as: .task, from: sender) else { return action }
         let short = without(action)
-        if ["pay", "objection"].contains(deadline.kind), !isNamed(short), !wantsData.hits(short) { return short }
+        if ["pay", "objection"].contains(deadline.kind), !isNamed(short, as: .task, from: sender), !wantsData.hits(short) { return short }
         // „Use the QR code to pay 35 €“: Der Satz lässt sich nicht kürzen, der Betrag bleibt.
-        guard deadline.kind == "pay", !wantsData.hits(action), let range = action.range(of: sum, options: .regularExpression) else { return "" }
+        guard deadline.kind == "pay", !wantsData.hits(host.removed(from: action)), let range = action.range(of: sum, options: .regularExpression) else { return "" }
         return T("demo.pay", String(action[range]))
     }
     private static let sum = #"\d[\d.,]*\s?(?:€|EUR\b|CHF\b)|(?:€|CHF)\s?\d[\d.,]*\d"#
@@ -406,9 +465,16 @@ enum LinkTask {
     private static func without(_ text: String) -> String { route.dropped(from: text).trimmingCharacters(in: .whitespaces) }
 
     /// Kein Satz der KI nennt den Link als Aufgabe, bei keinem Absender. Zahlen bleibt Zahlen, die übrigen Sätze bleiben stehen.
-    static func safe(_ text: String, in analysis: LetterAnalysis) -> String { safe(text, instead: Headline.sentence(T("action.openYourself"))) }
+    static func safe(_ text: String, in analysis: LetterAnalysis) -> String {
+        safe(text, as: .text, instead: Headline.sentence(T("action.openYourself")), in: analysis)
+    }
 
-    private static func safe(_ text: String, instead: String) -> String {
+    private static func safe(_ text: String, as place: Place, instead: String, in analysis: LetterAnalysis) -> String {
+        let hosts = host.hits(text) ? taskHosts(analysis) : [], sender = analysis.sender.kind
+        func isNamed(_ sentence: String) -> Bool {
+            LinkTask.isNamed(sentence, as: place, from: sender)
+                || (hosts.contains { sentence.lowercased().contains($0) } && leadsToPage(mail.removed(from: sentence), as: .task, from: sender))
+        }
         guard isNamed(text) else { return text }
         var result: [String] = []
         for sentence in sentences(text) {
@@ -425,6 +491,7 @@ enum LinkTask {
     }
 
     static func safe(_ step: LetterAnalysis.Step, in analysis: LetterAnalysis) -> LetterAnalysis.Step {
-        .init(title: safe(step.title, instead: T("action.openYourself")), detail: safe(step.detail, instead: T("scam.openYourself")))
+        .init(title: safe(step.title, as: .task, instead: T("action.openYourself"), in: analysis),
+              detail: safe(step.detail, as: .text, instead: T("scam.openYourself"), in: analysis))
     }
 }

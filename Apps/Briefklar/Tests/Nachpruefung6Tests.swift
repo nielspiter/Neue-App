@@ -188,4 +188,86 @@ final class Nachpruefung6Tests: XCTestCase {
             XCTAssertEqual(Termination.offer(analysis), asks ? .question(.open) : nil, text)
         }
     }
+
+    private static let hosts = ["portal-beispiel.de", "service.amt-ort.com", "zahlung24.eu"]
+    private static let offices = ["authority", "tax_office", "police", "court", "health_insurance", "bank"]
+
+    /// N21: Das Wort vor der Adresse entscheidet, nicht das Tätigkeitswort. Beide Seiten in einem Lauf: Aufgaben ersetzt, Namen unverändert.
+    func testWordBeforeTheAddressDecides() throws {
+        let now = try XCTUnwrap(Letters.parseDay("2026-12-28"))
+        for (language, lines) in Prueftafel.aufgaben.sorted(by: { $0.key < $1.key }) {
+            for (index, line) in lines.enumerated() {
+                for (offset, host) in Self.hosts.enumerated() {
+                    let isOffice = line.hasPrefix("!") || (index + offset) % 4 != 3
+                    let sender = isOffice ? Self.offices[(index + offset) % 6] : "company"
+                    let action = line.replacingOccurrences(of: "!", with: "").replacingOccurrences(of: "#", with: host), pays = action.contains("28 €")
+                    var analysis = try letter(sender, pays ? "pay" : "respond", action: action, text: action + ".")
+                    analysis.steps = [.init(title: action, detail: action + ".")]
+                    let item = LetterCase(analysis: analysis, pages: [], country: "DE", now: now), name = "\(language) \(sender) \(action)"
+                    let shown = [Headline(item, now: now).what, item.steps.first?.title ?? "", item.steps.first?.detail ?? "", LinkTask.safe(action + ".", in: analysis)]
+                    XCTAssertFalse(shown.contains { $0.contains(host) }, "\(name) -> \(shown)")
+                    // Bei Amt und Polizei nie ohne Hinweis. Eine Bank hat keinen eigenen ruhigen Satz.
+                    if isOffice, sender != "bank" { XCTAssertTrue(level(item, analysis) != "still", name) }
+                }
+            }
+        }
+        for (language, lines) in Prueftafel.namen.sorted(by: { $0.key < $1.key }) {
+            for (index, line) in lines.enumerated() {
+                for (offset, host) in Self.hosts.enumerated() {
+                    let sender = (Self.offices + ["company", "landlord", "other"])[(index + offset) % 9]
+                    let action = line.replacingOccurrences(of: "#", with: host)
+                    var analysis = try letter(sender, action.contains("28 €") ? "pay" : "respond", action: action, text: action + ".")
+                    analysis.steps = [.init(title: action, detail: action + ".")]
+                    let item = LetterCase(analysis: analysis, pages: [], country: "DE", now: now), name = "\(language) \(sender) \(action)"
+                    XCTAssertEqual(LinkTask.wording(analysis.deadline, in: analysis), action, name)
+                    XCTAssertEqual(item.steps.first?.title, action, name)
+                    XCTAssertEqual(item.steps.first?.detail, action + ".", name)
+                    XCTAssertEqual(LinkTask.safe(action + ".", in: analysis), action + ".", name)
+                    XCTAssertEqual(level(item, analysis), "still", name)
+                }
+            }
+        }
+    }
+
+    /// N21: In der Erklärung zählt die Adresse nur, wenn der Satz etwas verlangt.
+    func testExplanationsAreReplacedOnlyWhenTheyAsk() throws {
+        for sender in ["authority", "bank", "company"] {
+            for (table, isKept) in [(Prueftafel.verlangt, false), (Prueftafel.auskunft, true)] {
+                for (line, host) in table.values.flatMap({ $0 }).flatMap({ line in Self.hosts.map { (line, $0) } }) {
+                    let text = line.replacingOccurrences(of: "#", with: host) + "."
+                    let analysis = try letter(sender, "respond", action: "antworten", text: text)
+                    XCTAssertEqual(LinkTask.safe(text, in: analysis) == text, isKept, "\(sender) \(text)")
+                    // Verlangt der Satz beim Amt etwas auf einer Seite, steht auch ein Hinweis da.
+                    if !isKept, sender == "authority" { XCTAssertTrue(level(LetterCase(analysis: analysis, pages: [], country: "DE"), analysis) != "still", text) }
+                    if isKept { XCTAssertEqual(level(LetterCase(analysis: analysis, pages: [], country: "DE"), analysis), "still", "\(sender) \(text)") }
+                }
+            }
+        }
+    }
+
+    /// Alle Betrugssätze der Prüfung: keine Webadresse, kein Link und kein Code groß oder als Schritt, auch ohne Meldung der KI.
+    func testReviewersFraudNeverShowsTheAddress() throws {
+        let now = try XCTUnwrap(Letters.parseDay("2026-12-28"))
+        for line in Prueftafel.betrugPruefer {
+            let p = line.components(separatedBy: "|")
+            for signs in p[2].isEmpty ? [[]] : [[p[2]], []] {
+                var analysis = try letter(p[0], p[1], action: p[3], text: p[4], signs: signs)
+                analysis.steps = [.init(title: p[3], detail: p[4])]
+                let item = LetterCase(analysis: analysis, pages: [], country: "DE", now: now)
+                let shown = [Headline(item, now: now).what, item.steps.first?.title ?? "", item.steps.first?.detail ?? "", LinkTask.safe(p[4], in: analysis)].joined(separator: " | ")
+                    .replacingOccurrences(of: T("scam.openYourself"), with: "").replacingOccurrences(of: "eite selbst öffnen, nicht über den Code", with: "")
+                XCTAssertNil(shown.range(of: "\\.(?:de|com|net|info|eu|org|fr|it|pl|es|nl|top)\\b|\\bcode\\b|codice|código|\\blink", options: [.regularExpression, .caseInsensitive]), "\(signs) \(line) -> \(shown)")
+                if p[4].contains("Handykamera") { XCTAssertEqual(Headline(item, now: now).what, "28 € zahlen.", line) }
+            }
+        }
+        // Geheime Daten per E-Mail: nie groß, bei keinem Absender. Eine gewöhnliche Kopie per E-Mail bleibt.
+        for (action, isKept) in [("PIN an sicherheit@bank-hilfe.com schicken", false), ("Passwort an hilfe@amt-ort.de mailen", false), ("Send the PIN to help@bank.com", false), ("Envoyer le mot de passe à aide@banque.fr", false),
+                                 ("Enviar la contraseña a ayuda@banco.es", false), ("Inviare la password a aiuto@banca.it", false), ("Enviar a palavra-passe para ajuda@banco.pt", false), ("Wachtwoord naar hulp@bank.nl sturen", false),
+                                 ("Wysłać hasło na pomoc@bank.pl", false), ("Kreditkartendaten an kasse@amt-ort.de senden", false), ("Mietvertrag an amt@ort.de schicken", true)] {
+            for sender in ["bank", "authority", "company"] {
+                let analysis = try letter(sender, "respond", action: action, text: "Mitteilung.")
+                XCTAssertEqual(LinkTask.wording(analysis.deadline, in: analysis) == action, isKept, "\(sender) \(action)")
+            }
+        }
+    }
 }
