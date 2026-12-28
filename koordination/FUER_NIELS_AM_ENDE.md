@@ -310,5 +310,6 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **ManuLinea (Zeilenweise):** Wie gut die App echte alte Handschriften liest, wurde noch nie gemessen. Dafür brauchen wir etwa 20 Fotos echter Briefe oder Kirchenbuchseiten und den veröffentlichten KI-Dienst.
 - **Aspekta (Astrologie) und Klarilo (Nachgefragt):** Vor dem Verkauf jede Krisen-Nummer auf der Seite der jeweiligen Stelle bestätigen.
 - **Grünteller:** Vor dem Verkauf eine Ernährungsfachkraft über die Tagesziele und die Hinweise zu B12, Jod und Schwangerschaft schauen lassen.
+- **Briefklar:** Vor dem Verkauf jemanden mit Rechtskenntnis über Fristen, Klage-Hinweise und die Antwortvorlagen schauen lassen.
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
