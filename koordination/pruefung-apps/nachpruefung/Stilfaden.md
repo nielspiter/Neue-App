@@ -1,0 +1,116 @@
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Zweig `claude/pruefung-stilfaden`, Stand `f0ee402b4dca5014a179cc5a2a43f593e094f6ee`. Quelltext gelesen; Kombi-Planer, Woche, Reise, Kauf-Vergleich, Korrektur-Text und Preise mit den echten Regeln unter Linux gerechnet (20.000 Zufallsschränke, dazu je Anlass rund 550 bis 1.300 volle Schränke). Kein iPhone, kein Mac, keine echte KI-Antwort.
+
+**Prüflauf:** Bei GitHub gibt es zu diesem Zweig keinen einzigen. „71 Tests grün“ steht nur im Commit-Text von `91c8e4f3f` (26.12.); danach kamen sechs Commits, heute sind es 72 Tests im Quelltext. **Ältere Aufgaben:** `koordination/pruefung-apps/Stilfaden.md` gibt es nicht, nur den Design-Bericht.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, keine Hauptfunktion verloren. Sechs mittlere Mängel (M1 bis M6). Der wichtigste ist M1: Etwa zwei Wochen nach dem Eintragen achten die Vorschläge kaum noch auf den Anlass.
+
+Pfade ohne Ordner liegen unter `Apps/Stilfaden/Sources/` oder `Sources/Views/`.
+
+## Mittlere Mängel
+
+### M1: Vorschläge vergessen den Anlass, sobald Teile länger im Schrank liegen (alt, schon vor dem Umbau)
+- **Alltag:** täglich, für fast jeden Nutzer ab der dritten Woche. Am ersten Tag fällt es nicht auf.
+- **Ablauf (gerechnet):** Anlass Arbeit, Hemden und Anzughose sind da. Zuerst kommt „Rotes T-Shirt + Chino + Lederschuhe“, für die Verabredung „Hoodie + Chino + Sneaker“, für den Alltag „Schwarzes Kleid + Winterstiefel“.
+
+| Schrank (16 bis 29 Teile, genug Passendes vorhanden), mild | Erster Vorschlag enthält ein Teil, das nicht zum Anlass gehört: Arbeit | Verabredung | Alltag |
+|---|---|---|---|
+| gerade eingetragen (bis 13 Tage) | 0 von 828 | 0 von 552 | 0 von 1272 |
+| 3 Wochen alt, noch nie getragen | **689 von 862** | **467 von 569** | **897 von 1296** |
+| gemischt: frisch, vor 3 bis 20 Tagen, lange nicht getragen | **426 von 842** | **265 von 559** | **465 von 1282** |
+
+- **Reise ist immer betroffen:** Sie streicht den letzten Tragetag (Planner:391-394), dann gilt jedes Teil nach 14 Tagen als „lange nicht getragen“. Reise nur für die Arbeit: 1.698 von 2.388 Tagen mit einem Teil, das nicht zur Arbeit gehört.
+- **Ursache:** Der Zuschlag für lange nicht Getragenes ist bis 0,18 groß und die Summe wird bei 1 abgeschnitten (Planner:223-227). Viele Kombis haben dann genau 100 Punkte, und es entscheidet die zufällige Kennung (Planner:168). Der volle Anlass-Anteil ist nur 0,2.
+- **Lösung:** nicht abschneiden und den Zuschlag klein halten, sodass er nur zwischen ähnlich guten Kombis entscheidet; für die Reise „nie getragen“ nicht als Zuschlag werten. Zur Probe mit Zuschlag höchstens 0,04 und ohne Abschneiden gerechnet: 0, 0 und 0 statt 689, 467 und 897; gemischt 14, 24 und 8; Reise 14 statt 1.698.
+- **Test:** Schrank mit 20 Teilen, alle 60 Tage alt und nie getragen, zwei volle Arbeits-Kombis vorhanden: Der erste Vorschlag für Arbeit besteht nur aus Arbeits-Teilen. Dasselbe für `TripPlanner`. Die heutigen Tests legen die Teile frisch an oder rechnen mit wenigen Teilen, darum fiel es nie auf.
+
+### M2: „Dazu fehlt eine Jacke. Im Schrank ist noch keine.“, obwohl eine da ist
+- **Alltag:** häufig im Winter: Woche bei „Mild“ geplant, dann wird es kalt; oder eine selbst gebaute Kombi ohne Jacke.
+- **Ablauf:** Der Satz prüft nur, ob die gezeigte Kombi eine Jacke enthält, nie den Schrank (TodayView:310). Bei Schuhen ebenso (TodayView:313): Eigene Kombi ohne Schuhe ergibt „Im Schrank sind noch keine passenden“, auch mit fünf Paaren. Alle 8 Sprachen sagen dasselbe.
+- **Lösung:** die Zahl je Art (`owned`, TodayView:204) mitprüfen. Ist etwas da: „Es ist kalt. Nimm eine Jacke dazu.“ mit Knopf „Jacke dazu“ (ebenso Schuhe).
+- **Test:** Kombi ohne Jacke, kalt, einmal mit und einmal ohne Jacke im Schrank: Nur im zweiten Fall steht „noch keine“.
+
+### M3: Ab etwa 15 Teilen erkennt „Outfit prüfen“ eigene Teile nicht wieder und legt sie doppelt an
+- **Alltag:** häufig; der Fragebogen rechnet selbst mit 40 bis über 100 Teilen.
+- **Ablauf:** An die KI gehen höchstens 290 Zeichen Teilenamen (Planner:286), die meistgetragenen zuerst (RootView:89). Gerechnet: 15 von 30 üblichen Namen. Ein Teil dahinter kann die KI nicht als eigenes melden; heißt es bei ihr anders („Blaues Hemd“ statt „Hellblaues Hemd“), passt auch der Namensvergleich nicht (Wardrobe:127-130). Es ist als neu vorausgewählt (OutfitResultView:421) und zählt dort als getragen.
+- **Folge:** doppeltes Teil, falsche Kosten pro Tragen, das echte Teil bleibt „lange nicht getragen“. Auch die Tipps nennen nie die selten getragenen Teile, dabei verspricht die App „Vergessene Teile kommen wieder dran“. Unter „Etwas stimmt nicht“ lässt sich kein eigenes Teil auswählen, nur der Name abtippen.
+- **Lösung:** den Vergleich wie beim Kauf-Check auf dem iPhone machen (Art, Farbe, Schnitt) und bei ähnlichen Teilen fragen: „Ist das dein Hellblaues Hemd?“ mit Auswahl. Mehr Namen mitschicken (mehrere Felder oder höhere Grenze im Vermittler). Datenblatt anpassen.
+- **Test:** 30 Teile, erkannt wird „Blaues Hemd“ in der Farbe des 25. Teils „Hellblaues Hemd“: Es ist nicht als neues Teil vorausgewählt, die Auswahl nennt das vorhandene.
+
+### M4: „So etwas hast du schon“ bei Rock und Hose, Gürtel und Mütze
+- **Alltag:** häufig bei Schwarz und Dunkelblau. „Vor dem Kauf“ ist die Hauptfunktion des Abos.
+- **Ablauf (gerechnet):** Schwarzer Rock gegen schwarze Stoffhose, Jeansrock gegen Jeans, schwarzer Gürtel gegen schwarze Mütze, schwarze Stiefel gegen schwarze Sneaker, schwarzer Blazer gegen schwarze Lederjacke, dunkelblaue gegen schwarze Stoffhose: immer „So etwas hast du schon“. Die neuen Kombis stehen dann nur noch klein.
+- **Ursache:** Verglichen werden nur grobe Art, Farbe, Wärme und Schick-Stufe (Planner:504-512). „Hose oder Rock“ und „Zubehör“ sind je eine Art.
+- **Lösung:** den Schnitt mitvergleichen, den die App schon aus dem Namen bestimmt (`GarmentCut.best`, GarmentCuts:266); bei Zubehör und Schuhen, deren Schnitt sie nicht kennt, höchstens „Farblich ähnlich“. Farbgrenze für dunkle Töne enger.
+- **Test:** die sechs Paare oben ergeben nicht `similarOwned`, schwarze Stoffhose gegen schwarze Stoffhose schon.
+
+### M5: Eingetippter Text geht bei „Noch einmal prüfen“ und „Frag nach“ verloren
+- **Alltag:** gelegentlich: „Hochzeit im Garten“ eintippen, danach eine Farbe berichtigen oder nachfragen.
+- **Ablauf:** Beim ersten Mal kommt der Satz an (Kern ScanFlow:657, outfit.ts:98). Bei der zweiten Prüfung baut die App die Angaben ohne ihn neu (RootView:73, OutfitResultView:334 und 351). Die KI beurteilt den Anlass dann für „Alltag“, und das neue Ergebnis ersetzt das alte.
+- **Dazu:** „Sonst noch etwas?“ steht hinter den Teilen und fällt ohne Hinweis weg, wenn 290 Zeichen voll sind (Corrections:85-92). Gerechnet: drei berichtigte Teile und ein Satz mit 93 Zeichen, der Satz fehlt.
+- **Lösung:** die Beschreibung aus dem Ergebnis des Kerns (`userDescription`, ScanFlow:204) in beide Anfragen legen; die Notiz als eigenes Feld schicken. In der KI-Anweisung: Der eigene Satz geht dem gewählten Anlass vor.
+- **Test:** Anfrage abfangen: `description` steht in der ersten Prüfung, in „Noch einmal prüfen“ und in „Frag nach“; die Notiz kommt auch bei drei geänderten Teilen an.
+
+### M6: Datenschutz-Datei unvollständig
+- `Resources/PrivacyInfo.xcprivacy`: **C617.1 fehlt** (nur CA92.1). Der Kern liest Dateidaten (`ResultCache`:40-41, 62-65) und bringt keine eigene Datei mit. Apple beanstandet das beim Hochladen.
+- **Geräte-Kennung fehlt:** Mit jeder Prüfung geht `X-Device-Id` mit (AnalysisClient). Datenschutzseite und Datenblatt nennen sie, das Manifest nur Fotos. Auch die eingetippten Texte und Namen der Teile (sonstige Nutzerinhalte) fehlen.
+- **Lösung:** ergänzen, die Store-Angaben gleich ausfüllen. **Test:** Datei im Bau lesen und die Einträge prüfen.
+
+## Kleine Mängel
+
+| Nr. | Punkt | Lösung |
+|---|---|---|
+| K1 | Das Wetter wählt man von Hand, und es bleibt für immer stehen (TodayView:18). Wer im Oktober „Mild“ tippt, bekommt im Januar Kombis ohne Jacke. Oben steht „Mild“, die App behauptet also nichts Falsches | morgens einmal nachfragen, wenn die Wahl älter als ein Tag ist; später Apple Wetter |
+| K2 | Blazer und Jacken kommen nur bei „Kalt“ vor (Planner:150, 195), auch für Arbeit bei „Mild“. Taschen und Zubehör kommen nie vor, zählen in der Bilanz aber als nicht getragen | bei Mild leichte Jacken und Blazer zulassen, Zubehör in „Du trägst x von y“ getrennt |
+| K3 | Kalt mit Sandalen, obwohl andere Schuhe da sind (762 von 46.399 Vorschlägen), dicker Strick mit kurzer Hose bei „Mild“ (771) | leichte Schuhe bei Kalt nur ohne andere; Strick und kurze Hose nicht zusammen |
+| K4 | Der dritte Vorschlag meidet jedes schon gezeigte Teil, auch wenn dann nur Unpassendes bleibt (kleiner Schrank, Arbeit: Pullover mit Jogginghose und Lederschuhen) | lieber dieselbe Hose noch einmal als ein unpassendes Teil |
+| K5 | „In den letzten zwei Tagen getragen“ zählt Stunden (Planner:209, 248): Vorgestern 7:30 getragen gilt heute um 7:15 noch, um 7:45 nicht mehr | Kalendertage zählen |
+| K6 | Über Nacht offen: Morgens bleibt die zuletzt gezeigte Kombi vorn, wenn sie noch in der Liste ist; die für heute geplante steht dann dahinter (TodayView:134-137) | bei neuem Tag auf die erste Kombi gehen |
+| K7 | Die Erinnerung sagt immer „Deine Kombis für heute liegen bereit“, auch bei leerem Schrank oder nur Oberteilen | erst anbieten, wenn es eine Kombi gibt, sonst anderer Satz |
+| K8 | Vergangene Tage lassen sich weder nachtragen noch berichtigen; bei zwei Kombis am Tag ist nach dem Neuaufbau nur die letzte zurücknehmbar (TodayView:135) | im Kalender Tag antippen: ändern, löschen, nachtragen |
+| K9 | „Mit anderem Teil zusammenlegen“ geschieht mit einem Tipp, ohne Nachfrage und ohne Zurück (ClosetView:426-439) | Nachfrage mit beiden Bildern |
+| K10 | Mehrere Personen im Bild: Die KI-Anweisung sagt nicht, wessen Kleidung gilt, die Teile aller kämen in den Schrank. Zu Kindern und zu Fragen wie „Macht mich das schlank?“ fehlt eine klare Antwortregel; das allgemeine Verbot gilt auch dort | „nur die Person in der Mitte, sonst nachfragen“; bei Fragen zum Körper freundlich ablehnen; Proxy-Test |
+| K11 | Vor der Kamera und unter „Ich“ steht „das Foto“, aber nicht, dass das Gesicht mitgeht, wenn es im Bild ist, und dass das Foto mit Gesicht im Verlauf bleibt. Der eigene Satz fehlt dort auch (auf der Datenschutzseite steht er) | einen Satz ergänzen: „Dein Gesicht muss nicht mit aufs Bild“ |
+| K12 | Tabelle: Datum in Weltzeit. Um 0:30 Uhr in Wien eingetragen steht der Vortag, in Amerika abends der nächste Tag (Planner:323) | Zeitzone des iPhones |
+| K13 | „In den letzten Tagen nicht getragen“ kann bei gemischten Kombis stehen, wenn nur ein Teil lange lag (Planner:232, TodayView:327) | Satz nur, wenn es für alle Teile stimmt |
+| K14 | Bau ohne KI-Adresse: Die Meldung kommt erst nach Foto und Zustimmung, und das Abo ließe sich trotzdem kaufen. `testflight.yml` warnt nur | Knopf vorher sperren; Hochladen ohne Adresse abbrechen |
+
+## Geprüft und bestanden
+
+| Punkt | Ergebnis, Beleg |
+|---|---|
+| Unmögliche Kombinationen | 0 von 46.399: immer Oberteil mit Hose oder Rock, oder ein Kleid allein; nie zwei Teile einer Art; nie dieselbe Kombi doppelt; bei Kalt immer eine Jacke, wenn eine da ist |
+| Ein Teil, nur Oberteile, nur Schuhe | leer mit ehrlichem Satz, was fehlt; Kleid allein geht; ein Oberteil und eine Hose geben genau eine Kombi. Die App verspricht „eine Kombi“, nicht drei |
+| Gestern getragen | rutscht nach hinten; Platz 1 nie, wenn anderes ging. 116-mal auf Platz 2 oder 3, obwohl noch andere Teile da waren |
+| Farbregeln | Rot mit Grün wird abgewertet, Neutrales passt zu allem; ungültige Farbe stürzt nicht ab |
+| Wäsche | gibt es nicht und wird nirgends versprochen |
+| Woche | kein Hauptteil an zwei Tagen hintereinander (14 Teile gerechnet); Geplantes bleibt (Auswahl leidet unter M1) |
+| Trage-Zähler | je Teil einmal am Tag, Zurücknehmen stellt Zahl und Datum genau wieder her, auch bei zwei Einträgen (Wardrobe:12-52, Test) |
+| Zusammenlegen, Löschen | gemeinsame Tage nur einmal gezählt; Pläne und eigene Kombis werden mit bereinigt (Wardrobe:56-89, Test) |
+| Kosten pro Tragen, Preise | „49,90“, „1.299“, „1.299,00“, „120 €“ richtig gelesen |
+| Unsicher erkannte Teile | nie vorausgewählt, überall „bitte ansehen“ |
+| Nur Kleidung | Anweisung verbietet jede Aussage zu Körper, Gewicht, Figur, Gesicht, Haut, Alter, Attraktivität, auch Lob; gilt ausdrücklich für Nachfragen (outfit.ts:59, 79); keine Zahl als Note; nur ein Gesicht im Bild gilt nicht als Outfit |
+| KI-Anweisung auf dem Sammelzweig | gleich mit diesem Stand (`870de4ef4`); 6 Proxy-Tests grün |
+| Bau ohne KI-Adresse | im echten Bau nie ein Beispiel (Recipe:36-41): ehrliche Meldung, keine Gratis-Prüfung verbraucht. Nur die Testfassung zeigt ein Beispiel, klar beschriftet |
+| Gratis-Zähler | keine Kleidung erkannt, Nachfragen und zweite Prüfung zählen nicht |
+| Erinnerung am Morgen | folgt der Ortszeit des iPhones, auch auf Reisen und bei der Zeitumstellung; abgelehnte Mitteilungen werden gesagt; „Alles löschen“ nimmt sie mit |
+| Wetterquelle und Standort | keine Quelle, kein Standort; gesendet wird nur die gewählte Stufe, steht im Datenblatt |
+| Was das Gerät verlässt | Datenblatt, Datenschutzseite und Quelltext stimmen überein; Fotos ohne Ort und Kameradaten; Serie und Kauf-Vergleich laufen auf dem iPhone |
+| Gespeichert | Foto des geprüften Outfits verkleinert nur auf dem iPhone, einzeln löschbar |
+| Sicherung | mit Fotos, Plänen und eigenen Kombis; doppeltes Einlesen verdoppelt nichts |
+| Bezahlseite | Preise nur von Apple, erste Abbuchung mit Tag und Betrag, Erinnerung zwei Tage vorher |
+| Sprachen | alle acht da, auch der Kamera-Text; `check_strings.py` ohne Fehler. Keine Bauaufgabe |
+
+## Verlorene Funktionen
+Keine Hauptfunktion. Weggefallen sind kleine Anzeigen: Schrankwert, Tage in Folge, Zahl der Tage im Monat, „Zuletzt getragen“ am Teil. „Das passt schon“ (Stärken des Outfits) liefert die KI weiter, gezeigt wird es nirgends; oben steht jetzt nur noch, was man ändern soll. Bitte wieder zeigen oder nicht mehr anfordern.
+
+## Tests
+Vor dem Umbau 32, heute 72. Nicht abgeschwächt; ein Test entfiel mit der Anzeige „Zahl der Einträge je Tag“ und ist durch `testMonthShowsLastEntryOfADay` ersetzt. Es fehlen Tests zu M1 bis M6. `DataSheetTests` prüft Angaben, die der Test selbst einsetzt, nicht die echte zweite Anfrage; darum fiel M5 nicht auf.
+
+## Nicht prüfbar
+- Bau und Tests auf dem Mac (kein Lauf bei GitHub). Vor der nächsten Runde einen vollen Lauf starten.
+- Echte KI-Antworten: Teile erkennen, Wiedererkennen, Einhalten der Körper-Regel in acht Sprachen, Bilder mit mehreren Personen oder Kindern.
+- Freistellen und Farbe schätzen auf echten Fotos, Mitteilungen am iPhone, Kauf bei Apple.
+- Inhaber: Name, Anschrift und Support-Adresse fehlen auf Datenschutz- und Hilfeseite.
+- Wartet auf Fotos: Heute mit eigener Kombi bei Kalt (M2), Vor dem Kauf mit ähnlichem Teil (M4).
