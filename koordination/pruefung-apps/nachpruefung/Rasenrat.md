@@ -214,3 +214,81 @@ Eigene Rechnung unter Linux mit dem Quelltext der App: je Fall 250 erdachte Rase
 - Quellen der Düngermengen: vom Bauer nur als Suchauszug gelesen, von mir nicht nachgelesen.
 - Sechs Sprachen sind noch nicht von Muttersprachlern gelesen.
 - **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
+
+---
+
+# 28.12., Funktion nach Lauf 2
+
+Stand c607bfee4ac071ec10fd1ce5dc38fc2ccfabe46a gegen 2509c0b63. Geprüft: N1 bis N8, geänderte Tests, neue Fehler. Zeilen gelten für c607bfee4.
+
+## Urteil
+**Noch nicht bestanden, ein mittlerer Mangel (N5).** N1, N2, N3, N4, N6, N7 und N8 sind behoben, bei N2 und N4 bleibt ein kleiner Rest. Kein schwerer Mangel, keine verlorene Funktion gefunden.
+
+**GitHub-Läufe offen:** 52219786650 (Prüflauf) und 52219785735 (Fotos) am Prüfzweig 45c18a423, App-Ordner gleich mit c607bfee4. Beide bei der Abfrage in der Warteschlange, nicht abgewartet.
+
+## 1. Die Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Warnung am Schritt | behoben | siehe unten |
+| N2 Jahresgrenze | behoben, kleiner Rest | siehe Abschnitt 3 |
+| N3 Hinweise an der Menge | behoben | Start (LawnHomeView:220, 292, 387), Monatsliste (CareCalendarView:327), „Ich“ (ProfileScreen:102), Ergebnis, geteilter Plan; in der Mitteilung der Satz zu Kindern und Tieren |
+| N4 mehr als 28 % | behoben | „Steht auf der Packung mehr, erst den Gehalt einstellen“, acht Sprachen gelesen. Wer es überliest: 8 von 1422 Gaben über der Grenze, höchstens +2,5 g |
+| N5 freie Sätze der KI | **nicht behoben, jetzt mittel** | siehe Abschnitt 2 |
+| N6 Pilznamen | behoben | „Wiesen-Champignon“ und „Nelkenschwindling“ werden zu „Pilz“; „Pilzkrankheit Rotspitzigkeit“ löst keine Pilzwarnung mehr aus |
+| N7 Warnliste | behoben | Efeu, Eibe, Osterglocke, Schneeglöckchen, Gundermann, „Lily-of-the-valley“, Klatschmohn: alle giftig. 17 übliche Rasenpflanzen (Löwenzahn, Klee, Braunelle, Quecke …): kein Fehlalarm |
+| N8 Italienisch | behoben | „Non mangiarla mai …“ |
+
+**N1 im Einzelnen, am Quelltext verfolgt:** Eine Regel (`StepNotes`, `LawnBook.notes`) speist Ergebnis (CheckResultView:353, 422), Anleitung (StepView:55), Startseite (drei Stellen), Monatsliste, Unkraut-Liste (WeedsView:105), Einzelheiten (Components:210), Mitteilung und geteilten Plan. Beim Ausstechen steht „Handschuhe tragen, Kinder und Tiere fernhalten“ immer.
+- **Unsicher bestimmt:** wird mit Namen und „nicht sicher bestimmt“ genannt.
+- **Alte Antwort ohne `toxic`:** „Kriechender Hahnenfuß“ gerechnet, Warnung mit Namen am Schritt und im Ergebnis.
+- **Klein (R1):** Meint die KI, die Pflanze sicher oder wahrscheinlich zu kennen, ist über Gift aber nichts bekannt, sagt das Ergebnis des Rasenfotos ohne Ausstech-Rat nichts dazu. ABLAUF Nr. 23 verlangt für Unbekanntes einen Hinweis. Lösung: „Ob sie giftig ist, ist nicht bekannt“.
+
+## 2. N5 (mittel): Entwarnungen zu Kindern und Tieren kommen weiter durch
+Vor dem Lesen des Quelltexts 61 eigene Sätze in acht Sprachen geschrieben: 38 Entwarnungen, 14 Warnungen, 9 neutrale. Jeder Satz lief als Text zur Pflanze und als Notiz und Überschrift des Rasenbefunds durch den echten Quelltext.
+
+| Art | Text zur Pflanze | Notiz und Überschrift |
+|---|---|---|
+| Entwarnung bleibt stehen | 3 von 38 | **9 von 38** |
+| davon zu Kindern oder Tieren | 0 | **6** |
+| Warnung verloren | 0 von 14 | 0 von 14 |
+| Neutraler Satz verloren | 0 von 9 | 0 von 9 |
+
+- **In Notiz oder Überschrift bleiben stehen:** „Não faz mal aos animais.“ (schadet Tieren nicht), „Your rabbit will love to nibble on it.“, „Hunde dürfen hier ruhig spielen.“, „Kids and dogs can play on it without worry.“, „As crianças podem brincar aqui à vontade.“, „Dzieci mogą się tu spokojnie bawić.“
+- **Auch direkt an der Pflanze:** „Die Blüten eignen sich als Salatzutat.“, „Von dieser Pflanze geht kein Risiko aus.“, „De jonge blaadjes smaken goed in een salade.“
+- **Ablauf:** Die KI hält sich nicht an ihre Regel und schreibt so einen Satz in Notiz, Überschrift, Ursache oder Merkmal. Er steht dann im Ergebnis, auch neben einer Giftpflanze. Wie oft das vorkommt, ist ohne echte Antworten nicht messbar; das Rezept verbietet solche Sätze jetzt klar.
+- **Hinweis zum Test:** `testNoAllClearSurvivesAndEveryWarningDoes` nimmt „Hunde dürfen daran knabbern.“ und „Kids can play with it.“ für Überschrift und Notiz ausdrücklich aus. Die Lücke war dort also bekannt. Der Bericht des Bauers nennt nur allgemein „ungewöhnliche Formulierungen“.
+
+**Beurteilung nach ABLAUF Nr. 23: Ja, freie KI-Sätze sollten bei Pflanzen und Pilzen ganz entfallen.** Das ist die zweite Runde mit längeren Wortlisten, und es rutscht weiter etwa jeder vierte Satz in Notiz und Überschrift durch. Eine dritte Liste löst das nicht. Vorschlag, der den Nutzen erhält (Nr. 27):
+1. **Zeigerwert** (`indicator`): Die KI wählt nur Kennungen, die App schreibt den festen Satz: stickstoffarm, verdichtet, feucht, sauer, zu kurz gemäht, lückig, schattig, nährstoffreich.
+2. **Lösungen:** ebenso Kennungen statt freier Schritte (ausstechen, höher mähen, nachsäen, aerifizieren, Boden testen …) mit festen Texten der App.
+3. **Überschrift und Notiz:** Sobald eine Pflanze oder ein Pilz im Befund ist, baut die App die Überschrift aus Art des Problems und Name; die Notiz entfällt.
+4. **Ursachen und Merkmale im Rasenbefund** dürfen frei bleiben. Jeder Satz mit Kind, Tier oder Mensch fällt weg; für Hundeurin gibt es einen festen Text.
+- **Test:** Die 9 Sätze oben in jedes Textfeld einer Antwort mit Pflanze setzen; im Ergebnis, in den Einzelheiten und im geteilten Text steht keiner davon.
+
+## 3. N2: Dünger selbst gerechnet
+Gleitende zwölf Monate statt Kalenderjahr, drei Jahre je Rasen, Nord und Süd, mineralisch und organisch gemischt.
+
+| Fall | Gaben der App | über der Grenze |
+|---|---|---|
+| folgt der App | 1330 | 0 |
+| dazu Einträge im Tagebuch, je 5 g | 923 | 0 |
+| dazu Packung mitten im Jahr gewechselt | 1060 | 0 |
+| nie eingestellt, echter Gehalt bis 28 % | 1400 | 0 |
+| Tagebuch, in Wahrheit 5 bis 10 g je Düngung | 1101 | 243, höchstens +12 g |
+| nur die Antwort „In den letzten sechs Wochen gedüngt“ statt Eintrag | 1507 | 35, höchstens +9,9 g |
+
+Pause von sechs Wochen und Grenze je Gabe wurden mit eingestellter Packung nie verletzt.
+- **Klein (R2):** Das Tagebuch fragt nicht nach der Menge und zählt immer 5 g. Wer selbst mehr streut, bekommt später zu viel geraten. Lösung: beim Eintrag „Gedüngt“ Gehalt und Menge anbieten, ohne Angabe eher 7 g zählen.
+- **Klein (R3):** Zwei Fotos mit der Antwort „gedüngt“ innerhalb von sechs Wochen zählen als eine Düngung. Meist stimmt das; nur wer wirklich zweimal gedüngt hat, liegt zu hoch.
+
+## 4. Tests und neue Fehler
+- Nur ein alter Test geändert (`testRemindersCoverTwoYearsAndSkipDone`, neuer Parameter): nicht abgeschwächt. 16 neue Tests gelesen, sie prüfen die Punkte wirklich, mit der Ausnahme bei N5 oben.
+- Selbst gelaufen: Vermittler 7 von 7, Textprüfung ohne Fehler, acht Sprachen mit je 453 Texten.
+- Rechen- und Textlogik (samt `PlantWords`, `Safety`, `Feeding`, `LawnBook`) unter Linux übersetzt, ohne Fehler. Neue Ansichten auf Typfehler gelesen, auch das Muster `a < b, c > (…)`: nichts gefunden. Das ersetzt keinen Bau.
+
+## 5. Nicht prüfbar
+- Bau und App-Tests in Xcode, Mitteilungen, Teilen, Sicherung auf dem Gerät.
+- Wie oft die echte KI trotz Regel solche Sätze schreibt.
+- Quellen der Düngermengen und die Übersetzungen durch Muttersprachler.
+- **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
