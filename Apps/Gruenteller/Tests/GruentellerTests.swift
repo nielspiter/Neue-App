@@ -199,6 +199,46 @@ final class GruentellerTests: XCTestCase {
         XCTAssertTrue(AddedFood.plants([AddedFood(food: seaweed)]).isEmpty)
     }
 
+    /// „Zahlen zeigen“ nennt dieselbe Menge, aus der die Stufe folgt, auch bei ergänzten Zutaten.
+    func testNumbersIncludeAddedIngredients() throws {
+        let yeast = AddedFood(food: try XCTUnwrap(QuickFoods.food("yeastflakes")))
+        let yogurt = AddedFood(food: try XCTUnwrap(QuickFoods.food("soyyogurt")), portions: 2)
+        let analysis = PlateAnalysis(isFood: true, mealName: "Reis", veganStatus: "vegan", veganFlags: [], items: [], total: .zero,
+                                     confidence: "high", swaps: [], absorptionTip: "", note: "")
+        func own(_ nutrient: Nutrient, extras: Set<PlateExtra>, added: [AddedFood], confirmed: Bool = false) throws -> (own: Double, counted: Double) {
+            let total = PlateMath.counted(analysis: analysis, removing: [], portion: 1, extras: extras, b12Confirmed: confirmed, added: added)
+            let insights = NutrientInsight.make(total: total, items: [], portion: 1, extras: extras, confidence: "high", targets: .fallback,
+                                                b12Confirmed: confirmed, added: added)
+            let insight = try XCTUnwrap(insights.first { $0.nutrient == nutrient })
+            return (PlateMath.ownAmount(insight, extras: extras, b12Confirmed: confirmed, added: added), insight.amount)
+        }
+        let b12 = try own(.b12, extras: [], added: [yeast])
+        XCTAssertEqual(b12.own, 1.5, accuracy: 0.001)
+        XCTAssertEqual(b12.own, b12.counted, accuracy: 0.001)
+        let calcium = try own(.calcium, extras: [.fortifiedDrink], added: [yogurt])
+        XCTAssertEqual(calcium.own, 600, accuracy: 0.001)
+        XCTAssertEqual(calcium.own, calcium.counted, accuracy: 0.001)
+        let confirmed = try own(.b12, extras: [.fortifiedDrink], added: [yeast], confirmed: true)
+        XCTAssertEqual(confirmed.own, confirmed.counted, accuracy: 0.001)
+        XCTAssertEqual(try own(.omega3, extras: [], added: []).own, 0)
+    }
+
+    /// Update mitten im Fragebogen: keine Frage fällt aus.
+    func testUpdateDoesNotSkipAQuestion() {
+        let woman = ["sex", "birthYear", "weight", "pregnant", "supplements", "b12Rhythm", "habits"]
+        let man = ["sex", "birthYear", "weight", "supplements", "habits"]
+        func resumed(_ index: Int, _ ids: [String], _ mark: String? = nil) -> String { ids[PlateAnswers.resume(at: index, mark: mark, in: ids)] }
+        // Alte Nummern, ohne Merkzeichen.
+        XCTAssertEqual((0...8).map { resumed($0, woman) },
+                       ["sex", "birthYear", "weight", "pregnant", "supplements", "supplements", "b12Rhythm", "habits", "habits"])
+        XCTAssertEqual((0...6).map { resumed($0, man) }, ["sex", "birthYear", "weight", "supplements", "supplements", "habits", "habits"])
+        // Neue Nummern mit Merkzeichen.
+        for (index, id) in woman.enumerated() { XCTAssertEqual(resumed(index, woman, PlateAnswers.mark(index, id: id)), id) }
+        // Merkzeichen von früher, Fragebogen beginnt neu.
+        XCTAssertEqual(resumed(0, woman, "6|habits"), "sex")
+        XCTAssertEqual(PlateAnswers.resume(at: 3, mark: nil, in: []), 0)
+    }
+
     /// Jede Frage ändert das Ergebnis; die letzte trägt den Preishinweis und braucht deshalb eine Fußleiste (keine Einzelauswahl).
     func testQuestionnaireOnlyAsksWhatChangesTheResult() throws {
         XCTAssertEqual(AppRecipe.questions.map(\.id), ["sex", "birthYear", "weight", "pregnant", "supplements", "b12Rhythm", "habits"])

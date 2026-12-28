@@ -351,7 +351,7 @@
 "rem.meal.any" = "Hai inserito tutto quello che hai mangiato oggi?";
 "profile.rem.meal" = "Ricorda la sera un pasto mancante";
 "quick.sentence.example" = "Porridge con bevanda di soia, noci e semi di lino";
-"result.range.ticked" = "contato con certezza: %@ da ciò che hai spuntato";
+"result.range.ticked" = "contato: %@ da ciò che hai spuntato o aggiunto";
 "result.range.none" = "nessun numero: non si vede in una foto";
 "detail.avg.words" = "Dalle foto si stima solo un livello approssimativo. Conta con certezza ciò che spunti o confermi: integratori e cibi arricchiti.";
 "profile.shopDay" = "Giorno della spesa";

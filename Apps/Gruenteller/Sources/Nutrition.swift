@@ -682,6 +682,13 @@ enum PlateMath {
         return out + AddedFood.total(added)
     }
 
+    /// Was der Nutzer selbst angehakt oder aus der Tabelle ergänzt hat: Nur dafür nennt „Zahlen zeigen“ bei Nährstoffen, die
+    /// ein Foto nicht hergibt, eine Zahl. Bestätigtes B12 aus dem Foto gehört dazu, so passt die Zahl zur Stufe.
+    static func ownAmount(_ insight: NutrientInsight, extras: Set<PlateExtra>, b12Confirmed: Bool, added: [AddedFood]) -> Double {
+        if insight.nutrient == .b12, b12Confirmed { return insight.amount }
+        return PlateExtra.total(extras)[insight.nutrient] + AddedFood.total(added)[insight.nutrient]
+    }
+
     /// Die Auswertung vermutet B12 auf dem Teller: Dann fragt die App nach der Packung.
     static func asksForB12(analysis: PlateAnalysis, removing removed: Set<String>) -> Bool {
         total(analysis: analysis, removing: removed).b12 > 0

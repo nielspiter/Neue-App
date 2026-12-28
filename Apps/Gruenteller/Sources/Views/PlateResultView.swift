@@ -363,12 +363,11 @@ struct PlateResultView: View {
         return source + ", " + insight.certainty.label
     }
 
-    /// Zahlen nur, wo ein Foto sie hergibt (Eiweiß, Eisen) oder der Nutzer selbst etwas angehakt hat.
+    /// Zahlen nur, wo ein Foto sie hergibt (Eiweiß, Eisen) oder der Nutzer selbst etwas angehakt oder ergänzt hat.
     private func numbersText(_ insight: NutrientInsight) -> String {
         if insight.nutrient.photoEstimable { return T("result.range", insight.rangeText) }
-        if insight.nutrient == .b12, b12Confirmed { return T("result.range.ticked", insight.nutrient.estimate(insight.amount)) }
-        let ticked = PlateExtra.total(extras)[insight.nutrient]
-        return ticked > 0 ? T("result.range.ticked", insight.nutrient.estimate(ticked)) : T("result.range.none")
+        let own = PlateMath.ownAmount(insight, extras: extras, b12Confirmed: b12Confirmed, added: added)
+        return own > 0 ? T("result.range.ticked", insight.nutrient.estimate(own)) : T("result.range.none")
     }
 
     private var portionSection: some View {

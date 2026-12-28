@@ -351,7 +351,7 @@
 "rem.meal.any" = "Já registaste tudo o que comeste hoje?";
 "profile.rem.meal" = "Lembrar à noite a refeição que falta";
 "quick.sentence.example" = "Papas de aveia com bebida de soja, nozes e linhaça";
-"result.range.ticked" = "contado com certeza: %@ do que assinalaste";
+"result.range.ticked" = "contado: %@ do que assinalaste ou acrescentaste";
 "result.range.none" = "sem número: não se vê numa foto";
 "detail.avg.words" = "Pelas fotos só se estima um nível aproximado. Conta com certeza o que assinalas ou confirmas: suplementos e alimentos enriquecidos.";
 "profile.shopDay" = "Dia de compras";

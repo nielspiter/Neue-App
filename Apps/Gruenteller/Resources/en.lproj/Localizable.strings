@@ -352,7 +352,7 @@
 "rem.meal.any" = "Have you added everything you ate today?";
 "profile.rem.meal" = "Evening reminder for a missing meal";
 "quick.sentence.example" = "Oat porridge with soy drink, walnuts and linseed";
-"result.range.ticked" = "counted for sure: %@ from what you ticked";
+"result.range.ticked" = "counted: %@ from what you ticked or added";
 "result.range.none" = "no number: cannot be seen in a photo";
 "detail.avg.words" = "Only a rough level can be estimated from photos. What you tick or confirm counts for sure: supplements and fortified foods.";
 "profile.shopDay" = "Shopping day";

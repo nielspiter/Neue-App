@@ -352,7 +352,7 @@
 "rem.meal.any" = "Schon alles eingetragen, was du heute gegessen hast?";
 "profile.rem.meal" = "Abends an fehlende Mahlzeit erinnern";
 "quick.sentence.example" = "Haferbrei mit Sojadrink, Walnüssen und Leinsamen";
-"result.range.ticked" = "sicher gezählt: %@ aus dem, was du angehakt hast";
+"result.range.ticked" = "gezählt: %@ aus dem, was du angehakt oder ergänzt hast";
 "result.range.none" = "keine Zahl: auf einem Foto nicht zu sehen";
 "detail.avg.words" = "Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst oder bestätigst: Ergänzungen und angereicherte Lebensmittel.";
 "profile.shopDay" = "Einkaufstag";

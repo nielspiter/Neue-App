@@ -351,7 +351,7 @@
 "rem.meal.any" = "Heb je alles ingevuld wat je vandaag hebt gegeten?";
 "profile.rem.meal" = "’s Avonds herinneren aan een ontbrekende maaltijd";
 "quick.sentence.example" = "Havermoutpap met sojadrink, walnoten en lijnzaad";
-"result.range.ticked" = "zeker geteld: %@ uit wat je hebt aangevinkt";
+"result.range.ticked" = "geteld: %@ uit wat je hebt aangevinkt of toegevoegd";
 "result.range.none" = "geen getal: niet te zien op een foto";
 "detail.avg.words" = "Uit foto’s is alleen een grof niveau te schatten. Wat je afvinkt of bevestigt telt zeker: supplementen en verrijkte producten.";
 "profile.shopDay" = "Boodschappendag";

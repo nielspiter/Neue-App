@@ -81,6 +81,20 @@ enum PlateAnswers {
         return max(counted.count, 1)
     }
 
+    /// Merkzeichen zur gespeicherten Nummer: welche Frage das war, etwa „4|supplements“.
+    static func mark(_ index: Int, id: String) -> String { "\(index)|\(id)" }
+
+    /// Wo es nach dem Schließen weitergeht. Gilt das Merkzeichen für die gespeicherte Nummer, zählt die Frage, nicht die Nummer.
+    /// Bis Dezember 2026 gab es nur die Nummer, dazu „seit wann“ vor den Ergänzungen und eine Seite am Ende: beides herausrechnen,
+    /// sonst fiele beim Update eine Frage aus.
+    static func resume(at index: Int, mark: String?, in visible: [String]) -> Int {
+        guard index > 0, !visible.isEmpty else { return 0 }
+        if let mark, let found = visible.firstIndex(where: { mark == Self.mark(index, id: $0) }) { return found }
+        let old = visible.flatMap { $0 == "supplements" ? ["since", $0] : [$0] }
+        guard index < old.count else { return visible.count - 1 }
+        return visible.firstIndex(of: old[index] == "since" ? "supplements" : old[index]) ?? 0
+    }
+
     /// Neue Auswahl bei „mehrere möglich“: „Nichts davon“ schließt alles andere aus.
     static func toggled(_ option: OnboardingOption, in options: [OnboardingOption], chosen: [String]) -> [String] {
         if option.isExclusive { return chosen == [option.id] ? [] : [option.id] }
@@ -105,6 +119,7 @@ struct PlateQuestions: View {
 
     /// Schlüssel des Kerns: bei welcher Frage man zuletzt war.
     private static let indexKey = "core.onboarding.index"
+    private static let markKey = "gruen.question"
     private static let plateRadius: CGFloat = 88
 
     @State private var answers: OnboardingAnswers
@@ -119,8 +134,9 @@ struct PlateQuestions: View {
         // Nur für Bildschirmfotos: `-shotQuestion 4` beginnt bei der fünften Frage.
         let shot = defaults.integer(forKey: "shotQuestion")
         let isShot = defaults.object(forKey: "shotQuestion") != nil
-        let start = isShot ? shot : defaults.integer(forKey: Self.indexKey)
-        let last = max(questions.filter { $0.isVisible(saved) }.count - 1, 0)
+        let visible = questions.filter { $0.isVisible(saved) }.map(\.id)
+        let start = isShot ? shot : PlateAnswers.resume(at: defaults.integer(forKey: Self.indexKey), mark: defaults.string(forKey: Self.markKey), in: visible)
+        let last = max(visible.count - 1, 0)
         _answers = State(initialValue: saved)
         _index = State(initialValue: min(max(start, 0), last))
         _isTooYoung = State(initialValue: false)
@@ -465,6 +481,7 @@ struct PlateQuestions: View {
         guard new >= 0 else { return }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { index = new }
         UserDefaults.standard.set(new, forKey: Self.indexKey)
+        if visible.indices.contains(new) { UserDefaults.standard.set(PlateAnswers.mark(new, id: visible[new].id), forKey: Self.markKey) }
     }
 }
 

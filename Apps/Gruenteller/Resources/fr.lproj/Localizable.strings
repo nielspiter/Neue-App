@@ -351,7 +351,7 @@
 "rem.meal.any" = "As-tu noté tout ce que tu as mangé aujourd’hui ?";
 "profile.rem.meal" = "Rappeler le soir un repas manquant";
 "quick.sentence.example" = "Porridge au lait de soja, noix et graines de lin";
-"result.range.ticked" = "compté avec certitude : %@ de ce que tu as coché";
+"result.range.ticked" = "compté : %@ de ce que tu as coché ou ajouté";
 "result.range.none" = "pas de chiffre : invisible sur une photo";
 "detail.avg.words" = "Les photos ne donnent qu’un niveau approximatif. Ce que tu coches ou confirmes compte vraiment : compléments et aliments enrichis.";
 "profile.shopDay" = "Jour de courses";
