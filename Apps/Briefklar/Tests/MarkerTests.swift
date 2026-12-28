@@ -125,10 +125,10 @@ final class MarkerTests: XCTestCase {
         XCTAssertEqual(grid.days.filter { grid.isSelectable($0) }.count, 11)
     }
 
-    func testLongPeriodStaysOnOnePage() {
+    func testLongPeriodStaysOnOnePage() throws {
         let grid = ArrivalDays(letterDate: nil, arrived: day(6, 10), end: day(12, 10), today: day(6, 12), calendar: calendar)
         XCTAssertLessThanOrEqual(grid.weeks, ArrivalDays.maxWeeks)
-        XCTAssertTrue(grid.days.contains(grid.arrived))
+        XCTAssertTrue(grid.days.contains(try XCTUnwrap(grid.arrived)))
     }
 
     // MARK: Marker
