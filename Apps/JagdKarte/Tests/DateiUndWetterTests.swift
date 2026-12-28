@@ -117,7 +117,8 @@ final class DateiUndWetterTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "jk.wetter"))
         defaults.removePersistentDomain(forName: "jk.wetter")
         defer { defaults.removePersistentDomain(forName: "jk.wetter") }
-        let now = try at(22, 9, 41), place = corners[0], start = try at(22, 0)
+        // Etwas östlich der Grenze oben: Dort endete das Licht um 17:00:30, also genau auf der Kippe zur nächsten Stunde.
+        let now = try at(22, 9, 41), place = Coord(lat: 50.5, lon: 10.5), start = try at(22, 0)
         let store = WindStore(defaults: defaults, now: now, calendar: berlin)
         let hours = (0..<48).map {
             WindStore.HourWind(date: start.addingTimeInterval(Double($0) * 3600), direction: .w, strength: 3, temperature: Double($0), rainChance: 0.4)
@@ -127,7 +128,7 @@ final class DateiUndWetterTests: XCTestCase {
 
         defaults.set(true, forKey: WindStore.forecastKey)
         let today = store.weather(on: now, now: now, place: place)
-        // Büchsenlicht bis kurz vor 17 Uhr: 9, 12, 14 und 16 Uhr.
+        // Bürgerliche Dämmerung bis 16:55 (nachgerechnet nach NOAA): 9, 12, 14 und 16 Uhr.
         XCTAssertEqual(today.map { berlin.component(.hour, from: $0.date) }, [9, 12, 14, 16])
         XCTAssertEqual(today.compactMap(\.temperature), [9, 12, 14, 16])
         XCTAssertTrue(SeatText.rain(today[0])?.contains("40") ?? false)
@@ -150,6 +151,8 @@ final class DateiUndWetterTests: XCTestCase {
     func testTemperaturText() {
         XCTAssertEqual(SeatText.temperature(6.4, locale: Locale(identifier: "de_DE")), "6°")
         XCTAssertEqual(SeatText.temperature(10, locale: Locale(identifier: "en_US")), "50°")
+        XCTAssertEqual(SeatText.temperature(-20, locale: Locale(identifier: "en_US")), "-4°")
+        XCTAssertEqual(SeatText.temperature(10, locale: Locale(identifier: "en_GB")), "10°")
         XCTAssertEqual(SeatText.temperature(-0.2, locale: Locale(identifier: "de_DE")), "0°")
         let snow = WindStore.HourWind(date: Date(), direction: .n, strength: 1, temperature: -2, rainChance: 0.7, isSnow: true)
         XCTAssertNotEqual(SeatText.rain(snow), SeatText.rain(WindStore.HourWind(date: Date(), direction: .n, strength: 1, temperature: 2, rainChance: 0.7)))

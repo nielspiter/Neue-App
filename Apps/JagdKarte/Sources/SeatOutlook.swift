@@ -167,12 +167,9 @@ enum SeatRanking {
 enum SeatText {
     /// „6°“ oder „43°“, je nach Region des iPhones.
     static func temperature(_ celsius: Double, locale: Locale = .current) -> String {
-        let format = MeasurementFormatter()
-        format.locale = locale
-        format.unitOptions = .temperatureWithoutUnit
-        format.numberFormatter.maximumFractionDigits = 0
-        let text = format.string(from: Measurement(value: celsius, unit: UnitTemperature.celsius))
-        return text == "-0°" ? "0°" : text
+        // Selbst umgerechnet: `MeasurementFormatter` lässt mit `.temperatureWithoutUnit` auch in den USA Celsius stehen.
+        let value = locale.measurementSystem == .us ? celsius * 9 / 5 + 32 : celsius
+        return Int(value.rounded()).formatted(.number.locale(locale)) + "°"
     }
 
     /// „Regen 30 %“; gemeint ist die Wahrscheinlichkeit für diese Stunde.
