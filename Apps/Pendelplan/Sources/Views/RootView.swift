@@ -75,6 +75,18 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// Beispielbrief als Ergebnis, nur im Testbau und nur für Bildschirmfotos (`-shotScan YES`). Sonst nil: Ohne eingerichteten
+    /// Dienst meldet der Foto-Ablauf ehrlich, dass keine Auswertung möglich ist, und nichts zählt als verbraucht.
+    nonisolated static var sampleLetter: Data? {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "shotScan") else { return nil }
+        return Bundle.main.url(forResource: "DemoDocument", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #else
+        return nil
+        #endif
+    }
+
     private static var sheetTaken = false
 
     /// Blatt, das ein Bildschirmfoto gleich öffnen soll (`-shotSheet day`); nur einmal und nur für die passende Seite.

@@ -78,7 +78,7 @@ struct MeScreen: View {
                        options: [ChoicePage.Option(id: "", title: T("q.state.none"))]
                            + GermanState.allCases.map { ChoicePage.Option(id: $0.rawValue, title: $0.officialName) },
                        selected: store.data.state?.rawValue ?? "") { raw in
-                store.update { $0.state = GermanState(rawValue: raw) }
+                store.changeHolidays { $0.state = GermanState(rawValue: raw) }
             }
         case .currency:
             ChoicePage(title: T("me.currency"),

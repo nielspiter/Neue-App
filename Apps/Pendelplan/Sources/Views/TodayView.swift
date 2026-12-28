@@ -356,7 +356,7 @@ enum EventText {
     /// „Do., 18. März, 19:00, du gehst hin“
     @MainActor
     static func line(_ event: FamilyEvent, store: DataStore) -> String {
-        var parts = [Fmt.dayShort(event.day)]
+        var parts = [Fmt.daysBrief(event.range)]
         if let start = event.startMinutes { parts.append(Fmt.time(start)) }
         let kids = store.data.childNames(of: event)
         if !kids.isEmpty { parts.append(Fmt.list(kids)) }

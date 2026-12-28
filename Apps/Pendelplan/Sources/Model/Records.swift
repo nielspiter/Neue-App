@@ -35,11 +35,72 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     var together: Bool?
     /// Um welche Kinder es geht; nil oder leer = alle. Optional, damit ältere Daten lesbar bleiben.
     var childIDs: [UUID]?
+    /// Letzter Tag bei mehreren Tagen („Schulfrei bis 5.2.“); nil = nur `day`. Optional, damit ältere Daten lesbar bleiben.
+    var endDay: CivilDay?
+
+    /// Alle Tage des Termins.
+    var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
 
     /// Wer hingeht oder sich kümmert; leer = noch offen.
     var attending: [ParentRole] {
         if together == true { return [.me, .other] }
         return responsible.map { [$0] } ?? []
+    }
+}
+
+/// Letzter Tag eines mehrtägigen Termins. Die Auswertung liefert nur den ersten Tag, der letzte steht im Titel
+/// („Schulfrei bis 5.2.“, „No school until Feb 5“).
+enum EventDays {
+    /// Wort vor dem letzten Tag in den acht Sprachen der App.
+    private static let words = "bis|until|till|through|to|jusqu['’]au|au|hasta el|hasta|al|fino al|até|a|tot en met|tot|t/m|do"
+
+    /// nil = kein späterer Tag gefunden. Gelesen wird nur ein Tag nach `start`, höchstens ein halbes Jahr später.
+    static func last(in title: String, from start: CivilDay, locale: Locale = LanguageSettings.locale) -> CivilDay? {
+        let text = title.lowercased(with: locale)
+        let lead = "(?:\\b(?:\(words))\\s+(?:zum\\s+|the\\s+|dia\\s+)?|\\s?[–—-]\\s?)(?:\\p{L}{2,3}\\.?,?\\s+)?"
+        if let hit = match(lead + "(\\d{1,2})\\s?([./-])\\s?(\\d{1,2})(?!\\d)(?!\\s*(?:uhr|h\\b))", text), let a = Int(hit[0]), let b = Int(hit[2]) {
+            let dayFirst = day(a, b, after: start)
+            guard hit[1] == "/", let monthFirst = day(b, a, after: start) else { return dayFirst }
+            // Mit Schrägstrich kann der Monat vorn stehen (2/5). Auf Englisch ist beides üblich: Es gilt der nähere Tag.
+            guard let dayFirst else { return monthFirst }
+            return locale.identifier.hasPrefix("en") ? min(dayFirst, monthFirst) : dayFirst
+        }
+        if let hit = match(lead + "(\\d{1,2})\\.?\\s(?:de\\s)?(\\p{L}{3,})", text), let number = Int(hit[0]), let month = month(hit[1], locale) {
+            return day(number, month, after: start)
+        }
+        if let hit = match(lead + "(\\p{L}{3,})\\.?\\s(\\d{1,2})(?!\\d)", text), let number = Int(hit[1]), let month = month(hit[0], locale) {
+            return day(number, month, after: start)
+        }
+        return nil
+    }
+
+    private static func match(_ pattern: String, _ text: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let found = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last else { return nil }
+        return (1..<found.numberOfRanges).compactMap { Range(found.range(at: $0), in: text).map { String(text[$0]) } }
+    }
+
+    /// Monat nach Name oder eindeutigem Anfang („Feb“, „März“).
+    private static func month(_ word: String, _ locale: Locale) -> Int? {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        let names: [[String]] = [formatter.monthSymbols ?? [], formatter.standaloneMonthSymbols ?? []]
+        for list in names {
+            let hits = list.indices.filter { list[$0].lowercased(with: locale).hasPrefix(word) }
+            if hits.count == 1 { return hits[0] + 1 }
+        }
+        return nil
+    }
+
+    private static func day(_ number: Int, _ month: Int, after start: CivilDay) -> CivilDay? {
+        guard (1...12).contains(month), (1...31).contains(number) else { return nil }
+        for year in [start.year, start.year + 1] {
+            let first = CivilDay(year, month, 1)
+            guard number <= first.lastOfMonth.day else { continue }
+            let day = CivilDay(year, month, number)
+            if day > start, start.days(until: day) <= 183 { return day }
+        }
+        return nil
     }
 }
 
@@ -81,6 +142,8 @@ struct AppData: Codable, Sendable {
     var packList: [PackItem]?
     /// Frühere Pläne, damit Kalender und Berichte über vergangene Monate stimmen.
     var pastPlans: [PastPlan]?
+    /// Frühere Ferienregeln, damit eine neue Aufteilung keine vergangene Nacht ändert.
+    var pastHolidays: [PastHolidayRule]?
     /// Übliche Aufteilung je Kategorie: mein Anteil in Prozent (Schlüssel = `ExpenseCategory.rawValue`).
     var categoryShares: [String: Int]?
     /// Währung aller Beträge (ISO-Kürzel); nil = Euro.
@@ -104,6 +167,24 @@ struct AppData: Codable, Sendable {
         let ids = Set(event.childIDs ?? [])
         let named = children.filter { ids.contains($0.id) && !$0.name.isEmpty }
         return named.count == children.count ? [] : named.map(\.name)
+    }
+
+    /// Die Ferienregel, die gerade gilt.
+    var holidayRule: HolidayRule { HolidayRule(split: holidaySplit, state: state, own: ownHolidays) }
+
+    /// Aufteilung, Bundesland oder eigene Ferien ändern. Gilt ab `today`: Für die Nächte davor bleibt die bisherige Regel stehen.
+    mutating func changeHolidays(on today: CivilDay, _ change: (inout AppData) -> Void) {
+        let old = holidayRule
+        change(&self)
+        var list = pastHolidays ?? []
+        if let last = list.last, last.until >= today {
+            // Heute schon geändert: Die Regel von gestern steht bereits da.
+            if last.rule == holidayRule { list.removeLast() }
+        } else if holidayRule != old, old.split.enabled || holidaySplit.enabled,
+                  let begins = pastPlans?.first?.plan.begins ?? plan?.begins, begins < today {
+            list.append(PastHolidayRule(rule: old, until: today))
+        }
+        pastHolidays = list.isEmpty ? nil : list
     }
 
     /// Neuen Plan übernehmen; der bisherige bleibt für die Zeit davor erhalten.

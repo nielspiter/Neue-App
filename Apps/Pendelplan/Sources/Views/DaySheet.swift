@@ -157,6 +157,8 @@ struct EventEditor: View {
     @Environment(\.dismiss) private var dismiss
     let isNew: Bool
     @State private var event: FamilyEvent
+    /// Letzter Tag; gleich dem ersten = eintägig.
+    @State private var end: CivilDay
     @State private var hasTime: Bool
     @State private var minutes: Int
     @State private var bring: String
@@ -168,6 +170,7 @@ struct EventEditor: View {
     init(event: FamilyEvent, isNew: Bool) {
         self.isNew = isNew
         _event = State(initialValue: event)
+        _end = State(initialValue: event.range.end)
         _hasTime = State(initialValue: event.startMinutes != nil)
         _minutes = State(initialValue: event.startMinutes ?? 9 * 60)
         _bring = State(initialValue: event.bring.joined(separator: ", "))
@@ -201,6 +204,7 @@ struct EventEditor: View {
                 Section {
                     TextField(T("review.field.title"), text: $event.title, axis: .vertical)
                     DayPicker(title: T("review.field.day"), day: $event.day)
+                    DayPicker(title: T("swap.end"), day: Binding(get: { end }, set: { end = max($0, event.day) }))
                     kidsRow
                     Toggle(T("review.field.hastime"), isOn: $hasTime).tint(Style.toggleOn)
                     if hasTime { MinutesPicker(title: T("review.field.time"), minutes: $minutes) }
@@ -223,6 +227,10 @@ struct EventEditor: View {
                         }
                     }
                 }
+            }
+            // Der letzte Tag wandert mit, wenn der erste dahinter gelegt wird.
+            .onChange(of: event.day) { old, new in
+                end = end < new || end == old ? new : end
             }
             .navigationTitle(isNew ? T("event.new") : T("today.stamp.event"))
             .navigationBarTitleDisplayMode(.inline)
@@ -251,6 +259,7 @@ struct EventEditor: View {
     private func save() {
         var saved = event
         saved.title = title
+        saved.endDay = end > saved.day ? end : nil
         saved.startMinutes = hasTime ? minutes : nil
         // Das Ende gilt nur, solange es hinter dem Beginn liegt.
         if !hasTime || (saved.endMinutes ?? 0) <= minutes { saved.endMinutes = nil }

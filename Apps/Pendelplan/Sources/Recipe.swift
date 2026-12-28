@@ -70,9 +70,11 @@ enum AppRecipe {
         CoreText.apply(language: code, overrides: [:])
         let keys = ["settings.premiumActive", "settings.getPremium", "paywall.col.premium", "paywall.pending.message",
                     "settings.cancel.help", "settings.noFree"]
-        let own = Dictionary(uniqueKeysWithValues: keys.map { key in
+        var own = Dictionary(uniqueKeysWithValues: keys.map { key in
             (key, CoreText.current(key).replacingOccurrences(of: "Premium", with: Brand.plusName))
         })
+        // Ohne eingerichteten Dienst sagt die App das, statt Beispiel-Termine zum eigenen Foto zu zeigen.
+        own["error.notConfigured"] = T("scan.unavailable")
         CoreText.apply(language: code, overrides: own)
     }
 

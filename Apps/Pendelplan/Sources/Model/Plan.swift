@@ -181,13 +181,22 @@ struct SwapRequest: Codable, Hashable, Identifiable, Sendable {
     var createdAt = Date()
     /// Letzter Tag, wenn mehrere Tage getauscht werden (z. B. ein Wochenende); nil = nur `day`.
     var endDay: CivilDay?
-    /// Erster Tag, der dafür zurückkommt; es sind genauso viele Nächte. nil = ohne Ausgleich.
+    /// Erster Tag, der dafür zurückkommt. nil = ohne Ausgleich.
     var returnDay: CivilDay?
+    /// So viele Nächte ändert der Tausch laut Plan wirklich (gerechnet beim Sichern). Nächte, in denen die Kinder ohnehin
+    /// dort wären, zählen nicht. nil = ältere Einträge: alle Tage von `range`.
+    var nights: Int?
+    /// Letzter Tag, der zurückkommt; bis dahin wechseln genau `nights` Nächte. nil = `returnDay` und gleich viele Tage wie `range`.
+    var returnEnd: CivilDay?
 
     var isEffective: Bool { response == .accepted }
     var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
-    /// Die Nächte, die dafür zurückkommen.
-    var returnRange: DayRange? { returnDay.map { DayRange($0, $0.adding(days: range.count - 1)) } }
+    /// Die Tage, die dafür zurückkommen.
+    var returnRange: DayRange? {
+        returnDay.map { DayRange($0, max($0, returnEnd ?? $0.adding(days: range.count - 1))) }
+    }
+    /// Nächte, die der Tausch ändert (für die Anzeige).
+    var movedNights: Int { nights ?? range.count }
     /// Alle Tage, die sich ändern würden.
     var ranges: [DayRange] { [range] + (returnRange.map { [$0] } ?? []) }
 
@@ -213,6 +222,26 @@ struct HolidaySplit: Codable, Hashable, Sendable {
         let firstHalfParent = period.start.year % 2 == 0 ? firstHalfInEvenYears : firstHalfInEvenYears.opposite
         return inFirstHalf ? firstHalfParent : firstHalfParent.opposite
     }
+}
+
+/// Was die Zuständigkeit in Ferien bestimmt: Aufteilung, Bundesland und eigene Ferienzeiten.
+struct HolidayRule: Codable, Hashable, Sendable {
+    var split = HolidaySplit()
+    var state: GermanState?
+    var own: [DayRange] = []
+}
+
+/// Eine frühere Ferienregel: galt bis zum Tag vor `until`. So ändert eine neue Aufteilung keine vergangene Nacht.
+struct PastHolidayRule: Codable, Hashable, Sendable {
+    var rule: HolidayRule
+    var until: CivilDay
+}
+
+/// Dieselbe frühere Regel mit ihren Ferienzeiten, fertig zum Rechnen.
+struct PastHolidays: Hashable, Sendable {
+    var split: HolidaySplit
+    var holidays: [DayRange]
+    var until: CivilDay
 }
 
 /// Eine Übergabe: an diesem Tag zur Übergabezeit wechseln die Kinder von `from` zu `to`.
@@ -253,6 +282,8 @@ struct PlanCalculator: Sendable {
     var split = HolidaySplit()
     /// Frühere Pläne, nach `until` aufsteigend.
     var past: [PastPlan] = []
+    /// Frühere Ferienregeln, nach `until` aufsteigend.
+    var pastHolidays: [PastHolidays] = []
 
     /// Der Plan, der an einem Tag gilt.
     func plan(on day: CivilDay) -> CarePlan { past.first { day < $0.until }?.plan ?? plan }
@@ -278,7 +309,9 @@ struct PlanCalculator: Sendable {
         if let swap = swaps.last(where: { $0.isEffective && $0.caretaker(on: day) != nil }), let role = swap.caretaker(on: day) {
             return role
         }
-        if split.enabled, let period = holidays.first(where: { $0.contains(day) }),
+        let earlier = pastHolidays.first { day < $0.until }
+        let split = earlier?.split ?? self.split
+        if split.enabled, let period = (earlier?.holidays ?? holidays).first(where: { $0.contains(day) }),
            let parent = split.caretaker(on: day, in: period) {
             return parent
         }
@@ -309,16 +342,82 @@ struct PlanCalculator: Sendable {
         }
     }
 
-    /// Vorschlag, welcher Tag für einen Tausch zurückkommt: derselbe Wochentag in einer der nächsten Wochen, an dem die Kinder
-    /// laut Plan dort wären, wohin sie jetzt zusätzlich sollen. Findet sich in acht Wochen keiner, der erste passende Tag.
-    func returnSuggestion(for swap: SwapRequest) -> CivilDay {
-        let nights = swap.range.count
-        func fits(_ first: CivilDay) -> Bool {
-            DayRange(first, first.adding(days: nights - 1)).days.allSatisfy { caretaker(on: $0) == swap.newCaretaker }
+    // MARK: Tausch
+
+    /// Dieselbe Rechnung ohne einen bestimmten Tausch.
+    func without(_ swap: SwapRequest) -> PlanCalculator {
+        var base = self
+        base.swaps.removeAll { $0.id == swap.id }
+        return base
+    }
+
+    /// Tage des Tauschs, an denen die Kinder ohne ihn beim anderen Elternteil übernachten würden.
+    func changingDays(_ swap: SwapRequest) -> [CivilDay] {
+        let base = without(swap)
+        return swap.range.days.filter { base.caretaker(on: $0) != swap.newCaretaker }
+    }
+
+    /// Letzter Tag der Rückgabe: Ab `first` sind bis dahin genau `nights` Nächte beim neuen Elternteil, die also zurückwechseln.
+    /// nil = innerhalb eines Jahres nicht möglich.
+    private func returnEnd(from first: CivilDay, nights: Int, role: ParentRole) -> CivilDay? {
+        var found = 0
+        for offset in 0..<366 {
+            let day = first.adding(days: offset)
+            if caretaker(on: day) == role { found += 1 }
+            if found == nights { return day }
         }
-        let weekly = (1...8).map { swap.day.adding(days: $0 * 7) }.filter { $0 > swap.range.end }
+        return nil
+    }
+
+    /// Der Tausch mit den Nächten, die sich wirklich ändern, und einer Rückgabe über genauso viele. Ändert sich nichts, gibt es
+    /// auch nichts zurück. Überschneiden sich beide Zeiträume, rückt die Rückgabe auf den Vorschlag.
+    func settled(_ swap: SwapRequest) -> SwapRequest {
+        var result = swap
+        let nights = changingDays(swap).count
+        result.nights = nights
+        result.returnEnd = nil
+        guard let day = swap.returnDay else { return result }
+        guard nights > 0 else {
+            result.returnDay = nil
+            return result
+        }
+        let base = without(swap)
+        result.returnEnd = base.returnEnd(from: day, nights: nights, role: swap.newCaretaker)
+        if let back = result.returnRange, back.intersection(swap.range) != nil {
+            let first = returnSuggestion(for: swap)
+            result.returnDay = first
+            result.returnEnd = base.returnEnd(from: first, nights: nights, role: swap.newCaretaker)
+        }
+        return result
+    }
+
+    /// Vorschlag, welcher Tag für einen Tausch zurückkommt: derselbe Wochentag in einer der nächsten Wochen, an dem die Kinder
+    /// laut Plan dort wären, wohin sie jetzt zusätzlich sollen, für so viele Nächte, wie sich ändern. Findet sich in acht Wochen
+    /// keine zusammenhängende Zeit, der erste Tag, an dem sie dort sind.
+    func returnSuggestion(for swap: SwapRequest) -> CivilDay {
+        let base = without(swap)
+        let changing = changingDays(swap)
+        let nights = max(changing.count, 1)
+        func fits(_ first: CivilDay) -> Bool {
+            DayRange(first, first.adding(days: nights - 1)).days.allSatisfy { base.caretaker(on: $0) == swap.newCaretaker }
+        }
+        let origin = changing.first ?? swap.day
+        let weekly = (1...8).map { origin.adding(days: $0 * 7) }.filter { $0 > swap.range.end }
         let daily = (1...56).map { swap.range.end.adding(days: $0) }
-        return (weekly + daily).first(where: fits) ?? swap.range.end.adding(days: 1)
+        return (weekly + daily).first(where: fits) ?? daily.first { base.caretaker(on: $0) == swap.newCaretaker }
+            ?? swap.range.end.adding(days: 1)
+    }
+
+    // MARK: Vergleich
+
+    /// Nächte vor einem Tag, die nach einer anderen Rechnung anders liegen; auch solche, die nur eine von beiden zählt.
+    func changedNights(comparedTo other: PlanCalculator, before day: CivilDay) -> Int {
+        let first = min(firstDay, other.firstDay)
+        guard first < day else { return 0 }
+        return DayRange(first, day.adding(days: -1)).days.filter { night in
+            let mine = night < firstDay ? nil : caretaker(on: night)
+            return mine != (night < other.firstDay ? nil : other.caretaker(on: night))
+        }.count
     }
 
     /// Anteil nur für die Tage, für die es einen Plan gibt.

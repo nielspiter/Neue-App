@@ -30,9 +30,13 @@ Regeln der Seiten:
 - Brief: je unsicherer Angabe eine Frage mit der Stelle aus dem Foto (Texterkennung nur auf dem iPhone, `LetterFinder`; nicht gefunden = Foto
   und gelesener Satz), dann „Wer geht hin?“, dann alle Termine über der Straße. Erst deren Knopf trägt sie in den Plan ein.
 - Tausch: Anfragen trägt man selbst ein, auch die des anderen Elternteils. Jede nennt, wer die Kinder dann hat und was dafür zurückkommt
-  (`returnDay`, gleich viele Nächte). Frage und Antwort gehen nur über das Teilen-Menü hinaus. Die Zahl am Reiter „Plan“ = offene Anfragen.
+  (`returnDay`; `PlanCalculator.settled` zählt nur Nächte, die laut Plan wirklich wechseln, und gibt genauso viele zurück). Frage und Antwort gehen nur über das Teilen-Menü hinaus. Die Zahl am Reiter „Plan“ = offene Anfragen.
 - Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.
 - Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
+  Notizen zu Übergaben und Absprachen kommen nur nach Auswahl im Bericht vor (jedes Mal neu aus), nie in die Kalenderdatei. Die große
+  Vorschau zeigt Wort für Wort, was hinausgeht. „Offen“ im Bericht zählt nur den Zeitraum und sagt das.
+- Foto: Ohne Adresse des Vermittlungs-Dienstes sagt die App, dass die Auswertung nicht möglich ist; kein Beispiel, nichts gilt als verbraucht.
+  Der Beispielbrief kommt nur im Testbau mit `-shotScan YES`. Beleg ohne Datum: erst nach Wahl des Tages zu sichern. Fremde Währung: Betrag leer.
 - Assistent: Namen zuerst, dann Rhythmus, Beginn, Uhrzeit und Ort, Vorschau.
 - Kinder: jede Seite gleich aufgebaut; leere Angaben sind Zeilen zum Eintragen. Nur der geteilte Ausweis sagt „keine Angabe“.
 - Größte Schrift: höchstens Stufe A3 (`Style.largestType`), fester Fuß nur für den Hauptknopf auf „Heute“ und beim Prüfen des Briefs, lange Wörter begrenzen ihre Zeile (`keepsWords`).
@@ -51,9 +55,13 @@ Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt
 
 ## Schulferien
 `Resources/Schulferien.json` kommt aus `tools/schulferien.py` (Tabelle mit Prüfungen, `--check` vergleicht). Alle 16 Bundesländer von
-Weihnachten 2026 bis Sommer 2028. Einmal im Jahr ergänzen. Einzelne schulfreie Tage der Schulen fehlen bewusst.
+Weihnachten 2026 bis Sommer 2028. Einmal im Jahr ergänzen. Bewegliche Ferientage der Schulen fehlen bewusst.
 
 ## Regeln der Rechnung
 - Gezählt werden Nächte: Ein Tag gehört dem Elternteil, bei dem die Kinder übernachten. Am Übergabetag gilt bis zur Uhrzeit noch der vorige.
 - Zugestimmter Tausch geht vor Ferienaufteilung, die geht vor dem Muster. Geteilt werden Ferien ab 5 Tagen.
 - Ein neuer Plan ab einem späteren Tag archiviert den alten (`PastPlan`). Vor dem ersten Plan wird nichts gezählt.
+- Beim Ändern ist der nächste Wechsel vorbelegt, die Reihenfolge der Tage läuft bei gleichem Rhythmus weiter (`PlanDraft.keepsRhythm`). Ein Beginn vor
+  heute zeigt, wie viele Nächte sich ändern, und wird eigens bestätigt.
+- Ferienteilung, Bundesland und eigene Ferien gelten bei Änderung ab heute (`AppData.pastHolidays`); vergangene Nächte bleiben.
+- Anteile rechnet nur `Expense.parts` (ganze Cent, zusammen immer der Betrag). Termine können mehrere Tage dauern (`FamilyEvent.endDay`).

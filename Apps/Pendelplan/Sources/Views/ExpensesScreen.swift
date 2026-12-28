@@ -315,6 +315,10 @@ struct ExpenseEditor: View {
     let isNew: Bool
     /// Belegfoto aus der Auswertung (wird erst beim Speichern abgelegt).
     var receipt: UIImage?
+    /// Auf dem Beleg stand kein Datum: Erst nach der Wahl lässt sich sichern.
+    var needsDay = false
+    /// Betrag in fremder Währung laut Beleg.
+    var foreign: ReceiptDraft.Foreign?
     var onSaved: (() -> Void)?
     @State private var amountText = ""
     /// Aus der Fotomediathek gewähltes Belegfoto.
@@ -324,6 +328,32 @@ struct ExpenseEditor: View {
     /// Der Anteil folgt der Kategorie, bis er von Hand geändert wurde.
     @State private var shareTouched = false
     @State private var confirmDelete = false
+    @State private var dayChosen = false
+
+    private var missesDay: Bool { needsDay && !dayChosen }
+
+    /// Ohne Datum auf dem Beleg: Hinweis und zwei Wege, „heute“ oder ein anderer Tag.
+    @ViewBuilder
+    private var dayFields: some View {
+        if missesDay {
+            alert(T("review.nodate"))
+            Button(T("expense.day.today", Fmt.day(store.today))) {
+                expense.day = store.today
+                dayChosen = true
+            }
+        }
+        DayPicker(title: T("expense.day"), day: Binding(get: { expense.day }, set: { new in
+            expense.day = new
+            dayChosen = true
+        }))
+    }
+
+    private func alert(_ text: String) -> some View {
+        Label(text, systemImage: "exclamationmark.triangle")
+            .font(Style.text(.subheadline))
+            .foregroundStyle(Style.alert)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     var body: some View {
         NavigationStack {
@@ -333,7 +363,10 @@ struct ExpenseEditor: View {
                     TextField(T("expense.amount"), text: $amountText)
                         .keyboardType(.decimalPad)
                         .font(Style.number(.body))
-                    DayPicker(title: T("expense.day"), day: $expense.day)
+                    if let foreign {
+                        alert(T("expense.foreign", Money2.format(foreign.cents, currency: foreign.code), Money2.currency))
+                    }
+                    dayFields
                     Picker(T("expense.category"), selection: $expense.category) {
                         ForEach(ExpenseCategory.allCases) { category in
                             Text(T("category.\(category.rawValue)")).tag(category)
@@ -348,8 +381,9 @@ struct ExpenseEditor: View {
                                 shareTouched = true
                             }), in: 0...100, step: 5)
                     if let cents = Money2.parse(amountText), cents > 0 {
-                        Text(T("expense.split.amounts", T("bar.me"), Money2.format(Money2.percent(cents, expense.myShare)),
-                               store.name(.other), Money2.format(cents - Money2.percent(cents, expense.myShare))))
+                        let parts = Expense.parts(cents, myShare: expense.myShare, paidBy: expense.paidBy)
+                        Text(T("expense.split.amounts", T("bar.me"), Money2.format(parts.me),
+                               store.name(.other), Money2.format(parts.other)))
                             .font(Style.text(.footnote))
                             .foregroundStyle(Style.mute)
                     }
@@ -415,7 +449,7 @@ struct ExpenseEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save"), action: save)
-                        .disabled((Money2.parse(amountText) ?? 0) <= 0)
+                        .disabled((Money2.parse(amountText) ?? 0) <= 0 || missesDay)
                 }
             }
             .confirmationDialog(T("expense.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

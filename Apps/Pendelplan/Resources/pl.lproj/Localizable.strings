@@ -91,12 +91,12 @@
 "swap.requested" = "Prosił(a)";
 "swap.answer" = "Odpowiedź";
 "swap.note" = "Notatka (opcjonalnie)";
-"swap.footer" = "Tylko zaakceptowana zamiana zmienia plan. Data odpowiedzi zostaje zapisana.";
+"swap.footer" = "Tylko zaakceptowana zamiana zmienia plan. Data odpowiedzi zostaje zapisana. Notatka trafia do raportu tylko wtedy, gdy ją tam wybierzesz.";
 "note.title" = "Notatka z przekazania";
 "note.outcome" = "Jak poszło?";
 "note.minutes" = "%@ min później";
 "note.text" = "Notatka (rzeczowa, opcjonalna)";
-"note.footer" = "Tylko dla ciebie. Opisz, co się stało, a nie kto zawinił.";
+"note.footer" = "Dla ciebie. Notatka trafia do raportu tylko wtedy, gdy ją tam wybierzesz. Opisz, co się stało, a nie kto zawinił.";
 "outcome.onTime" = "punktualnie";
 "outcome.late" = "później";
 "outcome.lateBy" = "%@ min później";
@@ -357,7 +357,7 @@
 "children.share.stand" = "stan na %@";
 "report.preview.enlarge" = "Powiększ podgląd";
 "me.section.protection" = "Blokada i kopia zapasowa";
-"me.protection.footer" = "Z blokadą aplikacji plan, wydatki i karty dzieci są widoczne dopiero po odblokowaniu. Kopię zapasową tworzysz sam(a); aplikacja nie robi kopii automatycznie.";
+"me.protection.footer" = "Z blokadą aplikacji plan, wydatki i karty dzieci są widoczne dopiero po odblokowaniu.\n\nNowy iPhone? Bez własnego pliku kopii nic tam nie będzie: dane nie trafiają ani do iCloud, ani do kopii zapasowej iPhone’a. Najpierw utwórz tu plik i przechowuj go poza tym iPhonem. Zdjęcia paragonów nie są dołączone. Aplikacja sama nie robi kopii.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ nocy";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ u ciebie, %2$@ u %3$@";
 "share.header" = "Noce w miesiącu: %1$@, %2$@";
 "share.note" = "Noc liczy się tam, gdzie śpią dzieci. Liczymy od pierwszego dnia twojego planu, z zamianami i feriami.";
-"wizard.start.old" = "Dotychczasowy plan obowiązuje do %@ i zostaje w raporcie. Jeśli chcesz tylko coś poprawić, nie zmieniaj daty.";
+"wizard.start.old" = "Dotychczasowy plan obowiązuje do %@ włącznie. Minione noce pozostają bez zmian.";
 "wizard.time.friday" = "Odbiór w piątek";
 "wizard.return.day" = "Powrót w";
 "wizard.return.time" = "Powrót";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "Dzieci są wtedy u ciebie: %@";
 "swap.msg.back.me" = "W zamian u mnie: %@";
 "swap.msg.back.other" = "W zamian u ciebie: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Odczyt zdjęć jest teraz niemożliwy. Twoje zdjęcie nie zostało wysłane. Wydarzenia i wydatki możesz wpisać ręcznie.";
+"wizard.start.change" = "Nowy plan obowiązuje od";
+"wizard.past.title" = "Zmienić minione dni?";
+"wizard.past.confirm" = "Zapisz z mocą wsteczną";
+"wizard.past.nights" = "Zmieni się %@ minionych nocy, także w kalendarzu i raporcie.";
+"wizard.past.nights.one" = "Zmieni się %@ miniona noc, także w kalendarzu i raporcie.";
+"wizard.past.nights.few" = "Zmienią się %@ minione noce, także w kalendarzu i raporcie.";
+"wizard.past.none" = "Żadna miniona noc się nie zmieni, ale godzina i miejsce minionych przekazań będą z nowego planu.";
+"wizard.rhythm.keep" = "Kolejność dni bez zmian";
+"wizard.rhythm.keep.sub" = "Po wyłączeniu rytm zaczyna się od nowa w wybranym dniu.";
+"plan.split.fromtoday" = "Zmiany podziału i ferii obowiązują od dziś. Minione noce pozostają bez zmian.";
+"swap.nights" = "Według planu zmienia się %@ nocy.";
+"swap.nights.one" = "Według planu zmienia się %@ noc.";
+"swap.nights.few" = "Według planu zmieniają się %@ noce.";
+"swap.nights.back" = "Tyle samo wraca: %@.";
+"swap.nights.none" = "Według planu dzieci i tak są wtedy tam. Żadna noc się nie zmienia, więc żadna nie wraca.";
+"expense.day.today" = "Dzisiaj, %@";
+"expense.foreign" = "Na paragonie jest %1$@. Wpisz kwotę w %2$@ samodzielnie, aplikacja nie przelicza.";
+"report.balance.scope" = "Liczone są tylko nierozliczone wydatki z datą w tym okresie, nie całe saldo.";
+"ics.update.note" = "Po zmianie planu wyślij plik ponownie. Stare przekazania trzeba najpierw usunąć z kalendarza, inaczej w nim zostaną.";
+"report.notes.handovers" = "Dołącz notatki o przekazaniach";
+"report.notes.swaps" = "Dołącz notatki do uzgodnień";
+"report.notes.hint" = "Notatki są dla ciebie. Wychodzą tylko wtedy, gdy je tu włączysz.";

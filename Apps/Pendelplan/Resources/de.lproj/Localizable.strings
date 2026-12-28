@@ -91,12 +91,12 @@
 "swap.requested" = "Gefragt hat";
 "swap.answer" = "Antwort";
 "swap.note" = "Notiz (freiwillig)";
-"swap.footer" = "Nur ein zugestimmter Tausch ändert den Plan. Das Datum der Antwort wird gespeichert.";
+"swap.footer" = "Nur ein zugestimmter Tausch ändert den Plan. Das Datum der Antwort wird gespeichert. Die Notiz kommt nur in den Bericht, wenn du sie dort auswählst.";
 "note.title" = "Übergabe-Notiz";
 "note.outcome" = "Wie lief es?";
 "note.minutes" = "%@ Minuten später";
 "note.text" = "Notiz (sachlich, freiwillig)";
-"note.footer" = "Nur für deine Übersicht. Schreib, was war, nicht wer schuld ist.";
+"note.footer" = "Für dich. In den Bericht kommt die Notiz nur, wenn du sie dort auswählst. Schreib, was war, nicht wer schuld ist.";
 "outcome.onTime" = "pünktlich";
 "outcome.late" = "später";
 "outcome.lateBy" = "%@ Min. später";
@@ -357,7 +357,7 @@
 "children.share.stand" = "Stand %@";
 "report.preview.enlarge" = "Vorschau vergrößern";
 "me.section.protection" = "App-Sperre und Sicherung";
-"me.protection.footer" = "Mit der App-Sperre sind Plan, Ausgaben und Kinder-Infos nur nach Entsperren sichtbar. Eine Sicherung legst du selbst an; die App sichert nicht automatisch.";
+"me.protection.footer" = "Mit der App-Sperre sind Plan, Ausgaben und Kinder-Infos nur nach Entsperren sichtbar.\n\nNeues iPhone? Ohne eigene Sicherungsdatei ist dort nichts mehr da: Die Daten kommen weder in iCloud noch in die Sicherung des iPhones. Leg vorher unter „Datensicherung als Datei“ eine Datei an und bewahre sie außerhalb dieses iPhones auf. Belegfotos sind nicht enthalten. Die App sichert nicht von selbst.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ Nächte";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ bei dir, %2$@ bei %3$@";
 "share.header" = "Nächte je Monat: %1$@, %2$@";
 "share.note" = "Eine Nacht zählt dort, wo die Kinder schlafen. Gezählt wird ab dem ersten Tag deines Plans, mit Tausch und Ferien.";
-"wizard.start.old" = "Bis zum %@ gilt dein bisheriger Plan weiter und bleibt im Bericht. Willst du nur etwas berichtigen, lass das Datum stehen.";
+"wizard.start.old" = "Bis einschließlich %@ gilt dein bisheriger Plan. Vergangene Nächte bleiben, wie sie waren.";
 "wizard.time.friday" = "Abholung am Freitag";
 "wizard.return.day" = "Rückgabe am";
 "wizard.return.time" = "Rückgabe";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "Die Kinder sind dann bei dir: %@";
 "swap.msg.back.me" = "Dafür bei mir: %@";
 "swap.msg.back.other" = "Dafür bei dir: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Die Auswertung von Fotos ist zurzeit nicht möglich. Dein Foto wurde nicht verschickt. Termine und Ausgaben kannst du von Hand eintragen.";
+"wizard.start.change" = "Neuer Plan gilt ab";
+"wizard.past.title" = "Vergangene Tage ändern?";
+"wizard.past.confirm" = "Rückwirkend sichern";
+"wizard.past.nights" = "%@ vergangene Nächte ändern sich, auch in Kalender und Bericht.";
+"wizard.past.nights.one" = "%@ vergangene Nacht ändert sich, auch in Kalender und Bericht.";
+"wizard.past.nights.few" = "%@ vergangene Nächte ändern sich, auch in Kalender und Bericht.";
+"wizard.past.none" = "Keine vergangene Nacht ändert sich. Uhrzeit und Ort vergangener Übergaben kommen aber aus dem neuen Plan.";
+"wizard.rhythm.keep" = "Reihenfolge läuft weiter wie bisher";
+"wizard.rhythm.keep.sub" = "Ausgeschaltet beginnt der Rhythmus am gewählten Tag von vorn.";
+"plan.split.fromtoday" = "Änderungen an Aufteilung und Ferien gelten ab heute. Vergangene Nächte bleiben, wie sie waren.";
+"swap.nights" = "%@ Nächte wechseln laut Plan.";
+"swap.nights.one" = "%@ Nacht wechselt laut Plan.";
+"swap.nights.few" = "%@ Nächte wechseln laut Plan.";
+"swap.nights.back" = "Genauso viele kommen zurück: %@.";
+"swap.nights.none" = "Laut Plan sind die Kinder dann ohnehin dort. Es wechselt keine Nacht, darum kommt auch keine zurück.";
+"expense.day.today" = "Heute, %@";
+"expense.foreign" = "Auf dem Beleg stehen %1$@. Trag den Betrag in %2$@ selbst ein, die App rechnet nicht um.";
+"report.balance.scope" = "Gezählt sind nur offene Ausgaben mit Datum in diesem Zeitraum, nicht der gesamte Stand.";
+"ics.update.note" = "Nach einer Änderung am Plan schick die Datei neu. Die alten Übergaben müssen vorher aus dem Kalender gelöscht werden, sonst stehen sie weiter darin.";
+"report.notes.handovers" = "Übergabe-Notizen mitgeben";
+"report.notes.swaps" = "Notizen zu Absprachen mitgeben";
+"report.notes.hint" = "Notizen sind für dich gedacht. Sie gehen nur hinaus, wenn du sie hier einschaltest.";

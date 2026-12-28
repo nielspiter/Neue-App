@@ -25,7 +25,7 @@ struct DocumentReviewView: View {
     @State private var position = 0
     @State private var loaded = false
     @State private var editing: EventDraft?
-    @State private var expenseDraft: Expense?
+    @State private var expenseDraft: ReceiptDraft?
     @State private var expenseSaved = false
     @State private var showPhoto = false
 
@@ -39,10 +39,11 @@ struct DocumentReviewView: View {
             DraftSheet(draft: draft) { apply($0) }.environment(store)
         }
         .sheet(item: $expenseDraft) { draft in
-            ExpenseEditor(expense: draft, isNew: true, receipt: image, onSaved: { expenseSaved = true })
+            ExpenseEditor(expense: draft.expense, isNew: true, receipt: image, needsDay: draft.needsDay, foreign: draft.foreign,
+                          onSaved: { expenseSaved = true })
                 .environment(store)
         }
-        .sheet(isPresented: $showPhoto) { PhotoSheet(image: image, onRetake: onRetake) }
+        .sheet(isPresented: $showPhoto) { PhotoSheet(image: image, wasSent: !isDemo, onRetake: onRetake) }
         .onAppear(perform: load)
     }
 
@@ -130,7 +131,8 @@ struct DocumentReviewView: View {
     // MARK: Übersicht
 
     private var overview: some View {
-        let proposal = analysis.proposedExpense(children: store.data.children, today: store.today, shares: store.data.categoryShares ?? [:])
+        let proposal = analysis.receiptDraft(children: store.data.children, today: store.today, shares: store.data.categoryShares ?? [:],
+                                             own: Money2.currency)
         // Bei größter Schrift steht nur der Hauptknopf fest, „Brief ansehen“ und der Hinweis rollen mit.
         let large = typeSize.isAccessibilitySize
         return FooterPage(isPinned: true) {
@@ -228,25 +230,27 @@ struct DocumentReviewView: View {
 
     // MARK: Ausgabe
 
-    private func expenseCard(_ expense: Expense) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    private func expenseCard(_ draft: ReceiptDraft) -> some View {
+        let expense = draft.expense
+        let category = T("category.\(expense.category.rawValue)")
+        return VStack(alignment: .leading, spacing: 8) {
             FieldLabel(T("review.expense"))
             Text(expense.title).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
-            Text(Money2.format(expense.amountCents)).font(Style.number(.title2, weight: .semibold)).foregroundStyle(Style.ink)
-            Text(Fmt.day(expense.day) + ", " + T("category.\(expense.category.rawValue)"))
+            Text(draft.foreign.map { Money2.format($0.cents, currency: $0.code) } ?? Money2.format(expense.amountCents))
+                .font(Style.number(.title2, weight: .semibold)).foregroundStyle(Style.ink)
+            Text(draft.needsDay ? category : Fmt.day(expense.day) + ", " + category)
                 .font(Style.text(.subheadline)).foregroundStyle(Style.mute)
             if analysis.expense.uncertain {
                 warning(analysis.expense.uncertainReason.isEmpty ? T("review.uncertain") : analysis.expense.uncertainReason)
             }
-            if let code = analysis.foreignCurrency(own: Money2.currency) {
-                warning(T("review.currency", code, Money2.currency))
-            }
+            if draft.needsDay { warning(T("review.nodate")) }
+            if let foreign = draft.foreign { warning(T("review.currency", foreign.code, Money2.currency)) }
             if isDemo {
                 EmptyView()
             } else if expenseSaved {
                 Label(T("review.expense.saved"), systemImage: "checkmark").font(Style.text(.subheadline)).foregroundStyle(Style.ink)
             } else {
-                Button(T("review.expense.check")) { expenseDraft = expense }.buttonStyle(.smallInk)
+                Button(T("review.expense.check")) { expenseDraft = draft }.buttonStyle(.smallInk)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -711,7 +715,8 @@ private struct EventWords: View {
     /// Kurz: „8 € Eintritt, Brotzeit, Regenjacke“. Als Zeile auch Tag, Kinder und wo sie an dem Tag sind.
     private var detail: String {
         guard !draft.missingDay else { return T("review.nodate") }
-        var result = isShort ? [] : [Fmt.dayShort(draft.day)]
+        // Die Straße zeigt nur den ersten Tag, mehrere Tage stehen darum immer dabei.
+        var result = isShort && draft.range.count == 1 ? [] : [Fmt.daysBrief(draft.range)]
         if draft.unsure { return (result + [T("review.unsure.tag")]).joined(separator: ", ") }
         if !draft.selected { return (result + [T("review.notselected")]).joined(separator: ", ") }
         if !isShort {
@@ -742,7 +747,14 @@ private struct DraftSheet: View {
             Form {
                 Section {
                     TextField(T("review.field.title"), text: $draft.title, axis: .vertical)
-                    DayPicker(title: T("review.field.day"), day: $draft.day)
+                    DayPicker(title: T("review.field.day"), day: Binding(get: { draft.day }, set: { new in
+                        // Der letzte Tag wandert mit, wenn der erste dahinter gelegt wird.
+                        if draft.range.end <= new { draft.endDay = nil }
+                        draft.day = new
+                    }))
+                    DayPicker(title: T("swap.end"), day: Binding(get: { draft.range.end }, set: { new in
+                        draft.endDay = new > draft.day ? new : nil
+                    }))
                     Toggle(T("review.field.hastime"), isOn: $draft.hasTime).tint(Style.toggleOn)
                     if draft.hasTime { MinutesPicker(title: T("review.field.time"), minutes: $draft.minutes) }
                 } footer: {
@@ -802,6 +814,8 @@ struct EventDraft: Identifiable {
     let id = UUID()
     var title: String
     var day: CivilDay
+    /// Letzter Tag bei mehreren Tagen; nil = nur `day`.
+    var endDay: CivilDay?
     var hasTime: Bool
     var minutes: Int
     var endMinutes: Int?
@@ -846,6 +860,10 @@ struct EventDraft: Identifiable {
                   minutes: event.startMinutes ?? 8 * 60, endMinutes: event.endMinutes, bring: event.bring,
                   cost: event.cost > 0 ? Money2.cents(from: event.cost) : nil, quote: event.quote, uncertainReason: reason)
         missingDay = event.day == nil
+        // Mehrere freie Tage: Der letzte steht nur im Titel („Schulfrei bis 5.2.“). Eine Frist („bis 5.2.“) ist ein einzelner Tag.
+        if let first = event.day, event.startMinutes == nil, event.kind != "deadline" {
+            endDay = EventDays.last(in: event.title, from: first)
+        }
         isForParents = event.kind == "parents_evening"
     }
 
@@ -879,10 +897,14 @@ struct EventDraft: Identifiable {
         return hits.count == 1 ? hits[0].id : nil
     }
 
+    /// Alle Tage des Termins.
+    var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
+
     /// Der Termin, wie er in den Plan kommt.
     var event: FamilyEvent {
         var event = FamilyEvent(title: title, day: day, startMinutes: hasTime ? minutes : nil, endMinutes: savedEnd,
                                 bring: bringWithCost, responsible: attendance.role)
+        if let endDay, endDay > day { event.endDay = endDay }
         if attendance == .both { event.together = true }
         if !childIDs.isEmpty { event.childIDs = childIDs }
         return event
@@ -930,7 +952,12 @@ struct EventDraft: Identifiable {
 struct PhotoSheet: View {
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
+    /// Das Foto ging wirklich an den Auswertungsdienst; nur dann steht das da.
+    let wasSent: Bool
     var onRetake: (() -> Void)?
+
+    /// Satz zur Übertragung; nil = es wurde nichts übertragen.
+    static func transferNote(wasSent: Bool) -> String? { wasSent ? T("review.privacy") : nil }
 
     var body: some View {
         NavigationStack {
@@ -944,10 +971,12 @@ struct PhotoSheet: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let onRetake {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T("review.privacy"))
-                            .font(Style.text(.footnote))
-                            .foregroundStyle(Style.mute)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if let note = Self.transferNote(wasSent: wasSent) {
+                            Text(note)
+                                .font(Style.text(.footnote))
+                                .foregroundStyle(Style.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         TextButton(T("review.retake")) {
                             dismiss()
                             onRetake()

@@ -117,7 +117,7 @@ struct WelcomeView: View {
         } footer: {
             Button(T("q.finish")) {
                 let chosen = GermanState(rawValue: state)
-                store.update { $0.state = chosen }
+                store.changeHolidays { $0.state = chosen }
                 onDone()
             }
             .buttonStyle(.ink)

@@ -11,8 +11,8 @@ struct PendelplanApp: App {
     @AppStorage(LanguageSettings.storageKey) private var language = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoDocument", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall,
+                                                 demoResult: ScreenshotSupport.sampleLetter))
         AppRecipe.applyLanguage()
         Exports.clear()
         let store = DataStore()

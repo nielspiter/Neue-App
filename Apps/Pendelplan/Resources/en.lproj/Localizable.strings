@@ -91,12 +91,12 @@
 "swap.requested" = "Asked by";
 "swap.answer" = "Answer";
 "swap.note" = "Note (optional)";
-"swap.footer" = "Only an agreed swap changes the plan. The date of the answer is saved.";
+"swap.footer" = "Only an agreed swap changes the plan. The date of the answer is saved. The note only goes into the report if you select it there.";
 "note.title" = "Handover note";
 "note.outcome" = "How did it go?";
 "note.minutes" = "%@ minutes late";
 "note.text" = "Note (factual, optional)";
-"note.footer" = "Just for your own record. Write what happened, not who is to blame.";
+"note.footer" = "For you. The note only goes into the report if you select it there. Write what happened, not who is to blame.";
 "outcome.onTime" = "on time";
 "outcome.late" = "late";
 "outcome.lateBy" = "%@ min late";
@@ -357,7 +357,7 @@
 "children.share.stand" = "as of %@";
 "report.preview.enlarge" = "Enlarge preview";
 "me.section.protection" = "App lock and backup";
-"me.protection.footer" = "With the app lock, plan, expenses and child info are visible only after unlocking. You create backups yourself; the app does not back up automatically.";
+"me.protection.footer" = "With the app lock, plan, expenses and child info are visible only after unlocking.\n\nNew iPhone? Without your own backup file nothing will be there: the data goes neither to iCloud nor into the iPhone backup. Create a backup file here first and keep it outside this iPhone. Receipt photos are not included. The app does not back up by itself.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ nights";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ with you, %2$@ with %3$@";
 "share.header" = "Nights per month: %1$@, %2$@";
 "share.note" = "A night counts where the children sleep. Counting starts on the first day of your plan, including swaps and holidays.";
-"wizard.start.old" = "Your current plan stays valid until %@ and stays in the report. If you only want to correct something, leave the date as it was.";
+"wizard.start.old" = "Your current plan applies up to and including %@. Past nights stay as they were.";
 "wizard.time.friday" = "Pick-up on Friday";
 "wizard.return.day" = "Return on";
 "wizard.return.time" = "Return";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "The children are then with you: %@";
 "swap.msg.back.me" = "In return with me: %@";
 "swap.msg.back.other" = "In return with you: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Photos can’t be read at the moment. Your photo was not sent. You can enter events and expenses by hand.";
+"wizard.start.change" = "New plan applies from";
+"wizard.past.title" = "Change past days?";
+"wizard.past.confirm" = "Save, including past days";
+"wizard.past.nights" = "%@ past nights will change, also in the calendar and report.";
+"wizard.past.nights.one" = "%@ past night will change, also in the calendar and report.";
+"wizard.past.nights.few" = "%@ past nights will change, also in the calendar and report.";
+"wizard.past.none" = "No past night changes, but time and place of past handovers will come from the new plan.";
+"wizard.rhythm.keep" = "Keep the current order of days";
+"wizard.rhythm.keep.sub" = "When off, the rhythm starts over on the chosen day.";
+"plan.split.fromtoday" = "Changes to the split and holidays apply from today. Past nights stay as they were.";
+"swap.nights" = "%@ nights change under the plan.";
+"swap.nights.one" = "%@ night changes under the plan.";
+"swap.nights.few" = "%@ nights change under the plan.";
+"swap.nights.back" = "The same number comes back: %@.";
+"swap.nights.none" = "Under the plan the children are there anyway. No night changes, so none comes back.";
+"expense.day.today" = "Today, %@";
+"expense.foreign" = "The receipt says %1$@. Enter the amount in %2$@ yourself, the app does not convert.";
+"report.balance.scope" = "Only open expenses dated within this period are counted, not the overall balance.";
+"ics.update.note" = "After a change to the plan, send the file again. The old handovers must be deleted from the calendar first, otherwise they stay there.";
+"report.notes.handovers" = "Include handover notes";
+"report.notes.swaps" = "Include notes on agreements";
+"report.notes.hint" = "Notes are meant for you. They only go out if you turn them on here.";

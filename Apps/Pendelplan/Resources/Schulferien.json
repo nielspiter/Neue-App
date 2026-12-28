@@ -1,6 +1,6 @@
 {
- "source": "Ferienkalender der Länder (KMK), abgeglichen an Ferienportalen",
- "as_of": "2026-12-24",
+ "source": "Ferienkalender der Länder (KMK), abgeglichen an Auszügen der KMK-Tabellen",
+ "as_of": "2026-12-28",
  "covers_until": "2028-09-11",
  "note": "Erzeugt mit tools/schulferien.py; Quellen und Auslassungen stehen dort. Jedes Jahr im Herbst ergänzen.",
  "year": 2027,
@@ -74,6 +74,11 @@
     "to": "2027-04-02"
    },
    {
+    "kind": "other",
+    "from": "2027-05-07",
+    "to": "2027-05-07"
+   },
+   {
     "kind": "whitsun",
     "from": "2027-05-18",
     "to": "2027-05-19"
@@ -104,6 +109,11 @@
     "to": "2028-04-22"
    },
    {
+    "kind": "other",
+    "from": "2028-05-26",
+    "to": "2028-05-26"
+   },
+   {
     "kind": "whitsun",
     "from": "2028-06-01",
     "to": "2028-06-02"
@@ -119,6 +129,11 @@
     "kind": "christmas",
     "from": "2026-12-23",
     "to": "2027-01-09"
+   },
+   {
+    "kind": "other",
+    "from": "2027-03-25",
+    "to": "2027-03-25"
    },
    {
     "kind": "easter",
@@ -144,6 +159,11 @@
     "kind": "christmas",
     "from": "2027-12-23",
     "to": "2028-01-08"
+   },
+   {
+    "kind": "other",
+    "from": "2028-04-13",
+    "to": "2028-04-13"
    },
    {
     "kind": "easter",
@@ -426,6 +446,11 @@
     "to": "2028-02-17"
    },
    {
+    "kind": "other",
+    "from": "2028-02-18",
+    "to": "2028-02-18"
+   },
+   {
     "kind": "easter",
     "from": "2028-04-12",
     "to": "2028-04-21"
@@ -701,6 +726,11 @@
     "kind": "easter",
     "from": "2027-03-26",
     "to": "2027-04-02"
+   },
+   {
+    "kind": "other",
+    "from": "2027-05-07",
+    "to": "2027-05-07"
    },
    {
     "kind": "whitsun",

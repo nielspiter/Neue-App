@@ -91,12 +91,12 @@
 "swap.requested" = "Richiesto da";
 "swap.answer" = "Risposta";
 "swap.note" = "Nota (facoltativa)";
-"swap.footer" = "Solo uno scambio accettato cambia il piano. La data della risposta viene salvata.";
+"swap.footer" = "Solo uno scambio accettato cambia il piano. La data della risposta viene salvata. La nota entra nel resoconto solo se la selezioni lì.";
 "note.title" = "Nota del passaggio";
 "note.outcome" = "Com’è andata?";
 "note.minutes" = "%@ minuti di ritardo";
 "note.text" = "Nota (oggettiva, facoltativa)";
-"note.footer" = "Solo per te. Scrivi cosa è successo, non di chi è la colpa.";
+"note.footer" = "Per te. La nota entra nel resoconto solo se la selezioni lì. Scrivi cosa è successo, non di chi è la colpa.";
 "outcome.onTime" = "puntuale";
 "outcome.late" = "in ritardo";
 "outcome.lateBy" = "%@ min di ritardo";
@@ -357,7 +357,7 @@
 "children.share.stand" = "aggiornato al %@";
 "report.preview.enlarge" = "Ingrandisci anteprima";
 "me.section.protection" = "Blocco app e backup";
-"me.protection.footer" = "Con il blocco, piano, spese e schede dei figli sono visibili solo dopo lo sblocco. Il backup lo crei tu; l’app non fa backup automatici.";
+"me.protection.footer" = "Con il blocco, piano, spese e schede dei figli sono visibili solo dopo lo sblocco.\n\nNuovo iPhone? Senza un tuo file di backup lì non ci sarà nulla: i dati non vanno né su iCloud né nel backup dell’iPhone. Crea prima un file qui e conservalo fuori da questo iPhone. Le foto degli scontrini non sono incluse. L’app non fa backup da sola.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ notti";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ da te, %2$@ da %3$@";
 "share.header" = "Notti al mese: %1$@, %2$@";
 "share.note" = "Una notte conta dove dormono i bambini. Si conta dal primo giorno del tuo piano, con scambi e vacanze.";
-"wizard.start.old" = "Il piano attuale resta valido fino al %@ e rimane nel resoconto. Se vuoi solo correggere qualcosa, lascia la data com’era.";
+"wizard.start.old" = "Il piano attuale vale fino al %@ compreso. Le notti passate restano com’erano.";
 "wizard.time.friday" = "Ritiro il venerdì";
 "wizard.return.day" = "Rientro di";
 "wizard.return.time" = "Rientro";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "I bambini stanno allora da te: %@";
 "swap.msg.back.me" = "In cambio da me: %@";
 "swap.msg.back.other" = "In cambio da te: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Al momento non è possibile leggere le foto. La tua foto non è stata inviata. Puoi inserire eventi e spese a mano.";
+"wizard.start.change" = "Il nuovo piano vale dal";
+"wizard.past.title" = "Modificare i giorni passati?";
+"wizard.past.confirm" = "Salva anche per il passato";
+"wizard.past.nights" = "Cambiano %@ notti passate, anche nel calendario e nel resoconto.";
+"wizard.past.nights.one" = "Cambia %@ notte passata, anche nel calendario e nel resoconto.";
+"wizard.past.nights.few" = "Cambiano %@ notti passate, anche nel calendario e nel resoconto.";
+"wizard.past.none" = "Nessuna notte passata cambia, ma ora e luogo dei passaggi passati verranno dal nuovo piano.";
+"wizard.rhythm.keep" = "L’ordine dei giorni continua";
+"wizard.rhythm.keep.sub" = "Se disattivi, il ritmo riparte da capo nel giorno scelto.";
+"plan.split.fromtoday" = "Le modifiche a divisione e vacanze valgono da oggi. Le notti passate restano com’erano.";
+"swap.nights" = "Secondo il piano cambiano %@ notti.";
+"swap.nights.one" = "Secondo il piano cambia %@ notte.";
+"swap.nights.few" = "Secondo il piano cambiano %@ notti.";
+"swap.nights.back" = "Ne tornano altrettante: %@.";
+"swap.nights.none" = "Secondo il piano i figli sono già lì. Non cambia nessuna notte, quindi non ne torna nessuna.";
+"expense.day.today" = "Oggi, %@";
+"expense.foreign" = "Lo scontrino indica %1$@. Inserisci tu l’importo in %2$@, l’app non converte.";
+"report.balance.scope" = "Contano solo le spese da saldare con data in questo periodo, non il saldo complessivo.";
+"ics.update.note" = "Dopo una modifica al piano, invia di nuovo il file. I vecchi passaggi vanno prima eliminati dal calendario, altrimenti restano lì.";
+"report.notes.handovers" = "Includi le note sui passaggi";
+"report.notes.swaps" = "Includi le note sugli accordi";
+"report.notes.hint" = "Le note sono per te. Escono solo se le attivi qui.";

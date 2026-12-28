@@ -5,9 +5,10 @@ import Foundation
 enum CalendarExport {
     /// - Parameters:
     ///   - names: Anzeigename je Elternteil (z. B. „ich“, „Jana“).
+    ///   - placeOn: Ort je Tag, wenn sich der Plan im Zeitraum ändert; sonst gilt `place`.
     ///   - durationMinutes: Länge des Termins.
     static func ics(changeovers: [Changeover], names: ParentNames, place: String,
-                    stamp: Date = Date(), durationMinutes: Int = 30) -> String {
+                    placeOn: ((CivilDay) -> String)? = nil, stamp: Date = Date(), durationMinutes: Int = 30) -> String {
         var lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
@@ -26,7 +27,8 @@ enum CalendarExport {
             lines.append("DTEND:\(endDay.compact)T\(clock(end % (24 * 60)))00")
             let summary = T("ics.summary", names(change.from), names(change.to))
             lines.append("SUMMARY:\(escape(summary))")
-            if !place.isEmpty { lines.append("LOCATION:\(escape(place))") }
+            let location = placeOn?(change.day) ?? place
+            if !location.isEmpty { lines.append("LOCATION:\(escape(location))") }
             lines.append("END:VEVENT")
         }
         lines.append("END:VCALENDAR")

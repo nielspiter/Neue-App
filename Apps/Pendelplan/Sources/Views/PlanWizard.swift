@@ -16,6 +16,8 @@ struct PlanWizard: View {
     @State private var otherName = ""
     @State private var kids: [KidName] = [KidName(id: UUID(), name: "")]
     @State private var loaded = false
+    /// Der neue Plan würde vergangene Tage ändern: vorher fragen.
+    @State private var asksPast = false
 
     /// Vorname eines Kindes im ersten Schritt; `id` = Kennung des Kindes.
     private struct KidName: Identifiable {
@@ -53,6 +55,12 @@ struct PlanWizard: View {
         }
         .pageBackground()
         .onAppear(perform: load)
+        .confirmationDialog(T("wizard.past.title"), isPresented: $asksPast, titleVisibility: .visible) {
+            Button(T("wizard.past.confirm"), role: .destructive, action: save)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(pastText ?? "")
+        }
     }
 
     // MARK: Ablauf
@@ -87,7 +95,7 @@ struct PlanWizard: View {
 
     private var nextButton: some View {
         Button(step == steps - 1 ? T("wizard.save") : T("common.next")) {
-            if step == steps - 1 { save() } else { move(to: step + 1) }
+            if step == steps - 1 { finish() } else { move(to: step + 1) }
         }
         .buttonStyle(.ink)
         .disabled(step >= 2 && !draft.isComplete)
@@ -100,7 +108,7 @@ struct PlanWizard: View {
         otherName = store.data.otherParentName
         let known = store.data.children.map { KidName(id: $0.id, name: $0.name) }
         if !known.isEmpty { kids = known }
-        draft = store.data.plan.map { PlanDraft(plan: $0) } ?? PlanDraft(today: store.today)
+        draft = store.data.plan.map { PlanDraft(plan: $0, today: store.today) } ?? PlanDraft(today: store.today)
         step = firstStep
         // Nur für automatische Bildschirmfotos (`-shotWizardStep 2`).
         let shot = UserDefaults.standard.integer(forKey: "shotWizardStep")
@@ -140,6 +148,19 @@ struct PlanWizard: View {
                 }
             }
         }
+    }
+
+    /// Vergangene Nächte, die der neue Plan ändern würde; nil = er beginnt heute oder später, die Vergangenheit bleibt.
+    private var pastChange: Int? { PlanDraft.pastChange(store, adopting: draft.plan()) }
+
+    /// „12 vergangene Nächte ändern sich.“
+    private var pastText: String? {
+        pastChange.map { $0 > 0 ? TN("wizard.past.nights", $0) : T("wizard.past.none") }
+    }
+
+    /// Ändert der Plan Vergangenes, kommt erst die Rückfrage mit der Zahl der Nächte.
+    private func finish() {
+        if pastChange == nil { save() } else { asksPast = true }
     }
 
     private func save() {
@@ -297,24 +318,52 @@ struct PlanWizard: View {
 
     private var startStep: some View {
         VStack(alignment: .leading, spacing: 18) {
-            DayPicker(title: T("wizard.start"), day: $draft.start)
+            DayPicker(title: T(isEditing ? "wizard.start.change" : "wizard.start"),
+                      day: Binding(get: { draft.start }, set: { draft.begin(on: $0) }))
                 .font(Style.text(.body))
                 .tint(Style.ink)
+            pastNote
+            if draft.isSameRhythm { rhythmToggle }
             switch draft.model {
             case .alternateWeekends:
-                note(T("wizard.start.weekend", Fmt.day(draft.plan().start)))
+                note(T("wizard.start.weekend", Fmt.day(draft.firstWeekend)))
             case .custom:
                 field(T("wizard.custom"), hint: T("wizard.custom.hint")) { customEditor }
             default:
-                field(T("wizard.starter"), hint: nil) { rolePicker($draft.starter) }
-            }
-            if let old = store.data.plan, draft.start > old.begins {
-                Text(T("wizard.start.old", Fmt.day(draft.start)))
-                    .font(Style.text(.subheadline))
-                    .foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !draft.continuesRhythm {
+                    field(T("wizard.starter"), hint: nil) {
+                        rolePicker(Binding(get: { draft.starter }, set: { draft.choose(starter: $0) }))
+                    }
+                }
             }
             nestToggle
+        }
+    }
+
+    /// Beim Ändern: bis wann der bisherige Plan gilt, oder wie viele vergangene Nächte sich ändern.
+    @ViewBuilder
+    private var pastNote: some View {
+        if let old = store.data.plan {
+            Group {
+                if let pastText {
+                    Label(pastText, systemImage: "exclamationmark.triangle").foregroundStyle(Style.alert)
+                } else if draft.start > old.begins {
+                    Text(T("wizard.start.old", Fmt.day(draft.start.adding(days: -1)))).foregroundStyle(Style.ink)
+                }
+            }
+            .font(Style.text(.subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Gleicher Rhythmus, nur Uhrzeit oder Ort neu: Die Reihenfolge der Tage läuft weiter, statt neu zu beginnen.
+    private var rhythmToggle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: $draft.keepsRhythm) {
+                Text(T("wizard.rhythm.keep")).font(Style.text(.body)).foregroundStyle(Style.ink)
+            }
+            .tint(Style.toggleOn)
+            note(T("wizard.rhythm.keep.sub"))
         }
     }
 
@@ -350,7 +399,7 @@ struct PlanWizard: View {
         let role: ParentRole = draft.custom[index] ? .me : .other
         return Button { draft.custom[index].toggle() } label: {
             VStack(spacing: 0) {
-                Text(Fmt.weekdayShort(draft.start.adding(days: index))).font(Style.text(.footnote))
+                Text(Fmt.weekdayShort(draft.plan().start.adding(days: index))).font(Style.text(.footnote))
                 Text(verbatim: "\(index + 1)").font(Style.number(.footnote, weight: .semibold))
             }
             .lineLimit(1)
@@ -438,15 +487,24 @@ struct PlanDraft {
     /// Das eigene Muster stammt aus einem gesicherten Plan.
     var hasCustomPattern = false
     var nestHome = false
+    /// Der Plan, der geändert wird.
+    private(set) var old: CarePlan?
+    /// Die Reihenfolge der Tage läuft weiter, solange der Rhythmus derselbe ist.
+    var keepsRhythm = true
+    private var starterChosen = false
 
     init(today: CivilDay) { start = today }
 
-    init(plan: CarePlan) {
+    /// Beim Ändern gilt der Plan ab dem nächsten Wechsel (heute zählt mit), sonst ab heute. Ein Plan, der erst noch beginnt,
+    /// behält seinen Beginn.
+    init(plan: CarePlan, today: CivilDay) {
+        old = plan
         // Ältere Pläne „Nestmodell“ rechnen wie 7/7: als Rhythmus 7/7 mit Nest-Zusatz zeigen.
         model = plan.model == .nest ? .weekly : plan.model
         nestHome = plan.isNest
-        start = plan.begins
-        starter = plan.starter
+        start = plan.begins > today ? plan.begins
+            : PlanCalculator(plan: plan).nextChangeover(after: today)?.day ?? today
+        starter = plan.baseCaretaker(on: start)
         residence = plan.residence
         minutes = plan.handoverMinutes
         if plan.model == .alternateWeekends {
@@ -458,6 +516,43 @@ struct PlanDraft {
             custom = plan.customPattern
             hasCustomPattern = plan.model == .custom
         }
+    }
+
+    /// Anderer Beginn: Wer beginnt, folgt dem bisherigen Plan, bis man es selbst gewählt hat.
+    mutating func begin(on day: CivilDay) {
+        start = day
+        if let old, !starterChosen { starter = old.baseCaretaker(on: day) }
+    }
+
+    mutating func choose(starter role: ParentRole) {
+        starter = role
+        starterChosen = true
+    }
+
+    /// Derselbe Rhythmus wie im bisherigen Plan?
+    var isSameRhythm: Bool {
+        guard let old, model == (old.model == .nest ? .weekly : old.model) else { return false }
+        return model != .custom || custom == old.customPattern
+    }
+
+    var continuesRhythm: Bool { keepsRhythm && isSameRhythm }
+
+    /// „Jedes 2. Wochenende“: Freitag des ersten Wochenendes ab dem Beginn.
+    var firstWeekend: CivilDay {
+        let friday = plan().start
+        guard friday < start else { return friday }
+        return start.adding(days: (14 - friday.days(until: start) % 14) % 14)
+    }
+
+    /// Vergangene Nächte, die sich mit `plan` ändern würden. nil = keine Rückfrage nötig: Es gab bisher keine vergangenen Tage im
+    /// Plan, oder der neue beginnt heute oder später.
+    @MainActor
+    static func pastChange(_ store: DataStore, adopting plan: CarePlan) -> Int? {
+        let today = store.today
+        guard plan.begins < today, let before = store.calculator, before.firstDay < today else { return nil }
+        var changed = store.data
+        changed.adopt(plan)
+        return store.calculator(for: changed).map { before.changedNights(comparedTo: $0, before: today) }
     }
 
     /// Ein eigenes Muster braucht Tage bei beiden, sonst gäbe es nie eine Übergabe.
@@ -477,6 +572,11 @@ struct PlanDraft {
             plan.start = start.adding(days: (5 - start.isoWeekday + 7) % 7)
             plan.weekendReturnsSunday = returnsSunday
             plan.weekendReturnMinutes = returnMinutes
+        }
+        if continuesRhythm, chosen == model, let old {
+            // Gleicher Rhythmus: Der alte Anker bleibt, sonst verschöben sich die Tage.
+            plan.start = old.start
+            plan.starter = old.starter
         }
         return plan
     }

@@ -91,12 +91,12 @@
 "swap.requested" = "Lo pidió";
 "swap.answer" = "Respuesta";
 "swap.note" = "Nota (opcional)";
-"swap.footer" = "Solo un intercambio aceptado cambia el plan. Se guarda la fecha de la respuesta.";
+"swap.footer" = "Solo un intercambio aceptado cambia el plan. Se guarda la fecha de la respuesta. La nota solo aparece en el informe si la seleccionas allí.";
 "note.title" = "Nota del cambio";
 "note.outcome" = "¿Cómo fue?";
 "note.minutes" = "%@ minutos tarde";
 "note.text" = "Nota (objetiva, opcional)";
-"note.footer" = "Solo para tu registro. Escribe lo que pasó, no quién tiene la culpa.";
+"note.footer" = "Para ti. La nota solo aparece en el informe si la seleccionas allí. Escribe lo que pasó, no quién tiene la culpa.";
 "outcome.onTime" = "puntual";
 "outcome.late" = "tarde";
 "outcome.lateBy" = "%@ min tarde";
@@ -357,7 +357,7 @@
 "children.share.stand" = "actualizado: %@";
 "report.preview.enlarge" = "Ampliar vista previa";
 "me.section.protection" = "Bloqueo y copia de seguridad";
-"me.protection.footer" = "Con el bloqueo, el plan, los gastos y las fichas de los niños solo se ven tras desbloquear. Las copias las creas tú; la app no hace copias automáticas.";
+"me.protection.footer" = "Con el bloqueo, el plan, los gastos y las fichas de los niños solo se ven tras desbloquear.\n\n¿iPhone nuevo? Sin tu propio archivo de copia allí no habrá nada: los datos no van ni a iCloud ni a la copia del iPhone. Crea antes un archivo aquí y guárdalo fuera de este iPhone. No incluye fotos de recibos. La app no hace copias por sí sola.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ noches";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ contigo, %2$@ con %3$@";
 "share.header" = "Noches por mes: %1$@, %2$@";
 "share.note" = "Una noche cuenta donde duermen los niños. Se cuenta desde el primer día de tu plan, con cambios y vacaciones.";
-"wizard.start.old" = "Tu plan actual sigue valiendo hasta el %@ y se mantiene en el informe. Si solo quieres corregir algo, no cambies la fecha.";
+"wizard.start.old" = "Tu plan actual vale hasta el %@ incluido. Las noches pasadas quedan como estaban.";
 "wizard.time.friday" = "Recogida el viernes";
 "wizard.return.day" = "Regreso el";
 "wizard.return.time" = "Regreso";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "Los niños están entonces contigo: %@";
 "swap.msg.back.me" = "A cambio conmigo: %@";
 "swap.msg.back.other" = "A cambio contigo: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Ahora mismo no se pueden leer fotos. Tu foto no se ha enviado. Puedes anotar citas y gastos a mano.";
+"wizard.start.change" = "El nuevo plan vale desde";
+"wizard.past.title" = "¿Cambiar días pasados?";
+"wizard.past.confirm" = "Guardar con efecto retroactivo";
+"wizard.past.nights" = "Cambian %@ noches pasadas, también en el calendario y el informe.";
+"wizard.past.nights.one" = "Cambia %@ noche pasada, también en el calendario y el informe.";
+"wizard.past.nights.few" = "Cambian %@ noches pasadas, también en el calendario y el informe.";
+"wizard.past.none" = "No cambia ninguna noche pasada, pero la hora y el lugar de los cambios pasados saldrán del nuevo plan.";
+"wizard.rhythm.keep" = "El orden de los días sigue igual";
+"wizard.rhythm.keep.sub" = "Si lo desactivas, el ritmo empieza de nuevo el día elegido.";
+"plan.split.fromtoday" = "Los cambios de reparto y vacaciones valen desde hoy. Las noches pasadas quedan como estaban.";
+"swap.nights" = "Según el plan cambian %@ noches.";
+"swap.nights.one" = "Según el plan cambia %@ noche.";
+"swap.nights.few" = "Según el plan cambian %@ noches.";
+"swap.nights.back" = "Vuelven las mismas: %@.";
+"swap.nights.none" = "Según el plan, los niños ya están allí. No cambia ninguna noche, así que no vuelve ninguna.";
+"expense.day.today" = "Hoy, %@";
+"expense.foreign" = "El recibo indica %1$@. Escribe tú el importe en %2$@, la app no convierte.";
+"report.balance.scope" = "Solo cuentan los gastos pendientes con fecha en este periodo, no el saldo total.";
+"ics.update.note" = "Tras un cambio en el plan, vuelve a enviar el archivo. Antes hay que borrar del calendario los cambios antiguos; si no, siguen ahí.";
+"report.notes.handovers" = "Incluir notas de los cambios";
+"report.notes.swaps" = "Incluir notas de los acuerdos";
+"report.notes.hint" = "Las notas son para ti. Solo salen si las activas aquí.";

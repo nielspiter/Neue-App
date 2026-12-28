@@ -91,12 +91,12 @@
 "swap.requested" = "Demandé par";
 "swap.answer" = "Réponse";
 "swap.note" = "Note (facultatif)";
-"swap.footer" = "Seul un échange accepté modifie le planning. La date de la réponse est enregistrée.";
+"swap.footer" = "Seul un échange accepté modifie le planning. La date de la réponse est enregistrée. La note ne figure dans le rapport que si tu l’y ajoutes.";
 "note.title" = "Note de passage";
 "note.outcome" = "Comment ça s’est passé ?";
 "note.minutes" = "%@ minutes de retard";
 "note.text" = "Note (factuelle, facultative)";
-"note.footer" = "Uniquement pour ton suivi. Note ce qui s’est passé, pas qui est en tort.";
+"note.footer" = "Pour toi. La note ne figure dans le rapport que si tu l’y ajoutes. Note ce qui s’est passé, pas qui est en tort.";
 "outcome.onTime" = "à l’heure";
 "outcome.late" = "en retard";
 "outcome.lateBy" = "%@ min de retard";
@@ -357,7 +357,7 @@
 "children.share.stand" = "à jour au %@";
 "report.preview.enlarge" = "Agrandir l’aperçu";
 "me.section.protection" = "Verrouillage et sauvegarde";
-"me.protection.footer" = "Avec le verrouillage, le planning, les dépenses et les fiches enfants ne sont visibles qu’après déverrouillage. Tu crées toi-même les sauvegardes ; l’app ne sauvegarde pas automatiquement.";
+"me.protection.footer" = "Avec le verrouillage, le planning, les dépenses et les fiches enfants ne sont visibles qu’après déverrouillage.\n\nNouvel iPhone ? Sans ton propre fichier de sauvegarde, tout est perdu : les données ne vont ni dans iCloud ni dans la sauvegarde de l’iPhone. Crée d’abord un fichier ici et garde-le hors de cet iPhone. Les photos de reçus ne sont pas incluses. L’app ne sauvegarde pas d’elle-même.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ nuits";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ chez toi, %2$@ chez %3$@";
 "share.header" = "Nuits par mois : %1$@, %2$@";
 "share.note" = "Une nuit compte là où dorment les enfants. Le compte part du premier jour de ton planning, échanges et vacances compris.";
-"wizard.start.old" = "Ton planning actuel reste valable jusqu’au %@ et figure toujours dans le rapport. Pour une simple correction, ne change pas la date.";
+"wizard.start.old" = "Ton planning actuel vaut jusqu’au %@ inclus. Les nuits passées restent telles quelles.";
 "wizard.time.friday" = "Départ le vendredi";
 "wizard.return.day" = "Retour le";
 "wizard.return.time" = "Retour";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "Les enfants sont alors chez toi : %@";
 "swap.msg.back.me" = "En échange chez moi : %@";
 "swap.msg.back.other" = "En échange chez toi : %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "La lecture des photos est impossible pour le moment. Ta photo n’a pas été envoyée. Tu peux saisir les rendez-vous et les dépenses à la main.";
+"wizard.start.change" = "Nouveau planning à partir du";
+"wizard.past.title" = "Modifier des jours passés ?";
+"wizard.past.confirm" = "Enregistrer rétroactivement";
+"wizard.past.nights" = "%@ nuits passées changent, aussi dans le calendrier et le rapport.";
+"wizard.past.nights.one" = "%@ nuit passée change, aussi dans le calendrier et le rapport.";
+"wizard.past.nights.few" = "%@ nuits passées changent, aussi dans le calendrier et le rapport.";
+"wizard.past.none" = "Aucune nuit passée ne change, mais l’heure et le lieu des passages passés viendront du nouveau planning.";
+"wizard.rhythm.keep" = "L’ordre des jours continue";
+"wizard.rhythm.keep.sub" = "Désactivé, le rythme repart de zéro au jour choisi.";
+"plan.split.fromtoday" = "Les changements de partage et de vacances valent à partir d’aujourd’hui. Les nuits passées restent telles quelles.";
+"swap.nights" = "%@ nuits changent selon le planning.";
+"swap.nights.one" = "%@ nuit change selon le planning.";
+"swap.nights.few" = "%@ nuits changent selon le planning.";
+"swap.nights.back" = "Autant reviennent : %@.";
+"swap.nights.none" = "Selon le planning, les enfants y sont déjà. Aucune nuit ne change, donc aucune ne revient.";
+"expense.day.today" = "Aujourd’hui, %@";
+"expense.foreign" = "Le reçu indique %1$@. Saisis toi-même le montant en %2$@, l’app ne convertit pas.";
+"report.balance.scope" = "Seules les dépenses en attente datées de cette période sont comptées, pas le solde total.";
+"ics.update.note" = "Après un changement de planning, renvoie le fichier. Les anciens passages doivent d’abord être supprimés du calendrier, sinon ils y restent.";
+"report.notes.handovers" = "Inclure les notes de passage";
+"report.notes.swaps" = "Inclure les notes sur les accords";
+"report.notes.hint" = "Les notes sont pour toi. Elles ne sont transmises que si tu les actives ici.";

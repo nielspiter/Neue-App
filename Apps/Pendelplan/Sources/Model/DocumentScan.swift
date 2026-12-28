@@ -1,5 +1,20 @@
 import Foundation
 
+/// Ausgabe aus einem Beleg, wie sie zum Prüfen geöffnet wird, mit dem, was auf dem Beleg fehlt oder nicht passt.
+struct ReceiptDraft: Identifiable, Sendable {
+    var expense: Expense
+    /// Auf dem Beleg steht kein lesbares Datum: Es muss gewählt werden.
+    var needsDay: Bool
+    /// Betrag in fremder Währung laut Beleg (Cent und Kürzel). Dann ist in `expense` kein Betrag vorbelegt.
+    var foreign: Foreign?
+    var id: UUID { expense.id }
+
+    struct Foreign: Hashable, Sendable {
+        var cents: Int
+        var code: String
+    }
+}
+
 /// Antwort der Foto-Auswertung, genau nach dem Schema in `proxy/src/recipes/pendelplan.ts` (`coparent_document`).
 struct DocumentAnalysis: Codable, Sendable {
     struct Event: Codable, Hashable, Sendable {
@@ -73,6 +88,14 @@ struct DocumentAnalysis: Codable, Sendable {
     func foreignCurrency(own: String) -> String? {
         let code = expense.currency.trimmingCharacters(in: .whitespaces).uppercased()
         return code.isEmpty || code == own ? nil : code
+    }
+
+    /// Vorschlag zum Prüfen im Bogen „Ausgabe“: Ein fremder Betrag wird nicht als eigener eingetragen, ein fehlendes Datum nicht geraten.
+    func receiptDraft(children: [Child], today: CivilDay, shares: [String: Int] = [:], own: String) -> ReceiptDraft? {
+        guard var proposal = proposedExpense(children: children, today: today, shares: shares) else { return nil }
+        let foreign = foreignCurrency(own: own).map { ReceiptDraft.Foreign(cents: proposal.amountCents, code: $0) }
+        if foreign != nil { proposal.amountCents = 0 }
+        return ReceiptDraft(expense: proposal, needsDay: CivilDay(iso: expense.date) == nil, foreign: foreign)
     }
 
     /// "HH:MM" in Minuten nach Mitternacht.

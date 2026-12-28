@@ -91,12 +91,12 @@
 "swap.requested" = "Pedido por";
 "swap.answer" = "Resposta";
 "swap.note" = "Nota (opcional)";
-"swap.footer" = "Só uma troca aceite altera o plano. A data da resposta é guardada.";
+"swap.footer" = "Só uma troca aceite altera o plano. A data da resposta é guardada. A nota só entra no relatório se a escolheres lá.";
 "note.title" = "Nota da troca";
 "note.outcome" = "Como correu?";
 "note.minutes" = "%@ minutos de atraso";
 "note.text" = "Nota (objetiva, opcional)";
-"note.footer" = "Só para o teu registo. Escreve o que aconteceu, não quem tem culpa.";
+"note.footer" = "Para ti. A nota só entra no relatório se a escolheres lá. Escreve o que aconteceu, não quem tem culpa.";
 "outcome.onTime" = "a horas";
 "outcome.late" = "atrasada";
 "outcome.lateBy" = "%@ min de atraso";
@@ -357,7 +357,7 @@
 "children.share.stand" = "atualizado: %@";
 "report.preview.enlarge" = "Ampliar pré-visualização";
 "me.section.protection" = "Bloqueio e cópia de segurança";
-"me.protection.footer" = "Com o bloqueio, o plano, as despesas e as fichas dos filhos só ficam visíveis depois de desbloquear. As cópias crias tu; a app não faz cópias automáticas.";
+"me.protection.footer" = "Com o bloqueio, o plano, as despesas e as fichas dos filhos só ficam visíveis depois de desbloquear.\n\niPhone novo? Sem a tua própria cópia em ficheiro não haverá lá nada: os dados não vão para o iCloud nem para a cópia de segurança do iPhone. Cria antes um ficheiro aqui e guarda-o fora deste iPhone. As fotos de recibos não estão incluídas. A app não faz cópias sozinha.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ noites";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ contigo, %2$@ com %3$@";
 "share.header" = "Noites por mês: %1$@, %2$@";
 "share.note" = "Uma noite conta onde as crianças dormem. Conta-se a partir do primeiro dia do teu plano, com trocas e férias.";
-"wizard.start.old" = "O teu plano atual continua válido até %@ e fica no relatório. Se só queres corrigir algo, deixa a data como estava.";
+"wizard.start.old" = "O teu plano atual vale até %@, inclusive. As noites passadas ficam como estavam.";
 "wizard.time.friday" = "Recolha à sexta";
 "wizard.return.day" = "Regresso ao";
 "wizard.return.time" = "Regresso";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "As crianças ficam então contigo: %@";
 "swap.msg.back.me" = "Em troca comigo: %@";
 "swap.msg.back.other" = "Em troca contigo: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "De momento não é possível ler fotos. A tua foto não foi enviada. Podes introduzir eventos e despesas à mão.";
+"wizard.start.change" = "Novo plano a partir de";
+"wizard.past.title" = "Alterar dias passados?";
+"wizard.past.confirm" = "Guardar com efeito retroativo";
+"wizard.past.nights" = "Mudam %@ noites passadas, também no calendário e no relatório.";
+"wizard.past.nights.one" = "Muda %@ noite passada, também no calendário e no relatório.";
+"wizard.past.nights.few" = "Mudam %@ noites passadas, também no calendário e no relatório.";
+"wizard.past.none" = "Nenhuma noite passada muda, mas a hora e o local das trocas passadas virão do novo plano.";
+"wizard.rhythm.keep" = "A ordem dos dias continua";
+"wizard.rhythm.keep.sub" = "Desligado, o ritmo recomeça no dia escolhido.";
+"plan.split.fromtoday" = "As alterações à divisão e às férias valem a partir de hoje. As noites passadas ficam como estavam.";
+"swap.nights" = "Segundo o plano, mudam %@ noites.";
+"swap.nights.one" = "Segundo o plano, muda %@ noite.";
+"swap.nights.few" = "Segundo o plano, mudam %@ noites.";
+"swap.nights.back" = "Voltam outras tantas: %@.";
+"swap.nights.none" = "Segundo o plano, as crianças já lá estão. Não muda nenhuma noite, por isso nenhuma volta.";
+"expense.day.today" = "Hoje, %@";
+"expense.foreign" = "O recibo indica %1$@. Escreve tu o valor em %2$@, a app não converte.";
+"report.balance.scope" = "Contam só as despesas em aberto com data neste período, não o saldo total.";
+"ics.update.note" = "Depois de uma alteração ao plano, envia o ficheiro de novo. As trocas antigas têm de ser apagadas antes do calendário, senão continuam lá.";
+"report.notes.handovers" = "Incluir notas das trocas";
+"report.notes.swaps" = "Incluir notas dos acordos";
+"report.notes.hint" = "As notas são para ti. Só saem se as ativares aqui.";

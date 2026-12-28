@@ -57,13 +57,20 @@ struct Expense: Codable, Hashable, Identifiable, Sendable {
     /// Was der andere Elternteil mir schuldet (positiv) oder ich ihm (negativ), solange die Ausgabe offen ist.
     var balanceCents: Int {
         guard status == .open else { return 0 }
+        let parts = Expense.parts(amountCents, myShare: myShare, paidBy: paidBy)
+        return paidBy == .me ? parts.other : -parts.me
+    }
+
+    /// Beide Anteile in ganzen Cent, zusammen immer der Betrag. Gerundet wird, was der eine dem anderen überweist; der Rest
+    /// bleibt bei der Person, die bezahlt hat. Eingabe, Saldo und Bericht rechnen nur hierüber.
+    static func parts(_ cents: Int, myShare: Int, paidBy: ParentRole) -> (me: Int, other: Int) {
         let share = min(max(myShare, 0), 100)
-        switch paidBy {
-        case .me:
-            return Money2.percent(amountCents, 100 - share)
-        case .other:
-            return -Money2.percent(amountCents, share)
+        if paidBy == .me {
+            let other = Money2.percent(cents, 100 - share)
+            return (cents - other, other)
         }
+        let me = Money2.percent(cents, share)
+        return (me, cents - me)
     }
 }
 
@@ -102,8 +109,7 @@ struct ExpenseBalance: Equatable, Sendable {
     static func share(_ expenses: [Expense], of role: ParentRole) -> Int {
         let open = expenses.filter { $0.status == .open }
         let mine = open.reduce(0) { sum, item in
-            // Derselbe Rundungsweg wie im Saldo, damit beide Häuser zusammen immer die Summe ergeben.
-            sum + (item.paidBy == .me ? item.amountCents - item.balanceCents : -item.balanceCents)
+            sum + Expense.parts(item.amountCents, myShare: item.myShare, paidBy: item.paidBy).me
         }
         return role == .me ? mine : open.reduce(0) { $0 + $1.amountCents } - mine
     }
@@ -125,7 +131,17 @@ enum Money2 {
     }
 
     /// Betrag aus der Auswertung (z. B. 59.9) in Cent.
-    static func cents(from amount: Double) -> Int { Int((amount * 100).rounded()) }
+    static func cents(from amount: Double) -> Int { cents(text: "\(amount)") ?? 0 }
+
+    /// Dezimalzahl mit Punkt in ganze Cent, kaufmännisch gerundet. Ohne Umweg über Kommazahlen des Rechners: 1,005 sind 1,01.
+    private static func cents(text: String) -> Int? {
+        guard let value = Double(text), value >= 0, value < 1_000_000,
+              let exact = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        var scaled = exact * 100
+        var whole = Decimal()
+        NSDecimalRound(&whole, &scaled, 0, .plain)
+        return NSDecimalNumber(decimal: whole).intValue
+    }
 
     /// Währung aus dem Profil; der Speicher setzt sie beim Laden und bei jeder Änderung.
     static var currency = "EUR"
@@ -161,7 +177,6 @@ enum Money2 {
             let parts = cleaned.replacingOccurrences(of: ",", with: ".").split(separator: ".", omittingEmptySubsequences: false)
             normalized = parts.joined(separator: parts.count > 1 && parts.last?.count == 3 ? "" : ".")
         }
-        guard let value = Double(normalized), value >= 0, value < 1_000_000 else { return nil }
-        return cents(from: value)
+        return cents(text: normalized)
     }
 }

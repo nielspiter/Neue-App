@@ -91,12 +91,12 @@
 "swap.requested" = "Gevraagd door";
 "swap.answer" = "Antwoord";
 "swap.note" = "Notitie (optioneel)";
-"swap.footer" = "Alleen een ruil waarmee is ingestemd verandert het plan. De datum van het antwoord wordt bewaard.";
+"swap.footer" = "Alleen een ruil waarmee is ingestemd verandert het plan. De datum van het antwoord wordt bewaard. De notitie komt alleen in het verslag als je haar daar kiest.";
 "note.title" = "Notitie overdracht";
 "note.outcome" = "Hoe ging het?";
 "note.minutes" = "%@ minuten later";
 "note.text" = "Notitie (zakelijk, optioneel)";
-"note.footer" = "Alleen voor je eigen overzicht. Schrijf wat er gebeurde, niet wie schuld heeft.";
+"note.footer" = "Voor jou. De notitie komt alleen in het verslag als je haar daar kiest. Schrijf wat er gebeurde, niet wie schuld heeft.";
 "outcome.onTime" = "op tijd";
 "outcome.late" = "later";
 "outcome.lateBy" = "%@ min later";
@@ -357,7 +357,7 @@
 "children.share.stand" = "bijgewerkt %@";
 "report.preview.enlarge" = "Voorbeeld vergroten";
 "me.section.protection" = "App-slot en back-up";
-"me.protection.footer" = "Met de app-vergrendeling zijn plan, uitgaven en kinderinfo pas zichtbaar na ontgrendelen. Een back-up maak je zelf; de app maakt geen automatische back-ups.";
+"me.protection.footer" = "Met de app-vergrendeling zijn plan, uitgaven en kinderinfo pas zichtbaar na ontgrendelen.\n\nNieuwe iPhone? Zonder eigen back-upbestand staat daar niets meer: de gegevens gaan niet naar iCloud en niet in de reservekopie van de iPhone. Maak hier eerst een bestand en bewaar het buiten deze iPhone. Foto’s van bonnen zitten er niet in. De app maakt zelf geen back-ups.";
 
 /* Fassung vom 24.12.2026: Mehrzahlformen, Termine, Tage im Jahr, Erinnerung, Beispiel */
 "count.nights" = "%@ nachten";
@@ -418,7 +418,7 @@
 "share.percent" = "%1$@ bij jou, %2$@ bij %3$@";
 "share.header" = "Nachten per maand: %1$@, %2$@";
 "share.note" = "Een nacht telt waar de kinderen slapen. Er wordt geteld vanaf de eerste dag van je plan, met ruilen en vakanties.";
-"wizard.start.old" = "Je huidige plan blijft gelden tot %@ en blijft in het verslag staan. Wil je alleen iets verbeteren, laat de datum dan staan.";
+"wizard.start.old" = "Je huidige plan geldt tot en met %@. Voorbije nachten blijven zoals ze waren.";
 "wizard.time.friday" = "Ophalen op vrijdag";
 "wizard.return.day" = "Terug op";
 "wizard.return.time" = "Terugbrengen";
@@ -628,3 +628,28 @@
 "swap.msg.at.other" = "De kinderen zijn dan bij jou: %@";
 "swap.msg.back.me" = "In ruil bij mij: %@";
 "swap.msg.back.other" = "In ruil bij jou: %@";
+
+/* Nachprüfung Lauf 1 (28.12.2026) */
+"scan.unavailable" = "Foto’s kunnen op dit moment niet worden gelezen. Je foto is niet verstuurd. Afspraken en uitgaven kun je met de hand invullen.";
+"wizard.start.change" = "Nieuw plan geldt vanaf";
+"wizard.past.title" = "Voorbije dagen wijzigen?";
+"wizard.past.confirm" = "Met terugwerkende kracht bewaren";
+"wizard.past.nights" = "%@ voorbije nachten veranderen, ook in de kalender en het verslag.";
+"wizard.past.nights.one" = "%@ voorbije nacht verandert, ook in de kalender en het verslag.";
+"wizard.past.nights.few" = "%@ voorbije nachten veranderen, ook in de kalender en het verslag.";
+"wizard.past.none" = "Er verandert geen voorbije nacht, maar tijd en plaats van eerdere overdrachten komen uit het nieuwe plan.";
+"wizard.rhythm.keep" = "Volgorde van de dagen loopt door";
+"wizard.rhythm.keep.sub" = "Uit: het ritme begint op de gekozen dag opnieuw.";
+"plan.split.fromtoday" = "Wijzigingen in verdeling en vakanties gelden vanaf vandaag. Voorbije nachten blijven zoals ze waren.";
+"swap.nights" = "Volgens het plan wisselen %@ nachten.";
+"swap.nights.one" = "Volgens het plan wisselt %@ nacht.";
+"swap.nights.few" = "Volgens het plan wisselen %@ nachten.";
+"swap.nights.back" = "Evenveel komen terug: %@.";
+"swap.nights.none" = "Volgens het plan zijn de kinderen dan al daar. Er wisselt geen nacht, dus er komt er ook geen terug.";
+"expense.day.today" = "Vandaag, %@";
+"expense.foreign" = "Op de bon staat %1$@. Vul zelf het bedrag in %2$@ in, de app rekent niet om.";
+"report.balance.scope" = "Alleen openstaande uitgaven met een datum in deze periode tellen mee, niet het totaal.";
+"ics.update.note" = "Stuur het bestand na een wijziging van het plan opnieuw. De oude overdrachten moeten eerst uit de agenda worden verwijderd, anders blijven ze staan.";
+"report.notes.handovers" = "Notities bij overdrachten meegeven";
+"report.notes.swaps" = "Notities bij afspraken meegeven";
+"report.notes.hint" = "Notities zijn voor jou. Ze gaan alleen mee als je ze hier aanzet.";

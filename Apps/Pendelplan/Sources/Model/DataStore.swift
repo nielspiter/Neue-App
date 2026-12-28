@@ -117,6 +117,12 @@ final class DataStore {
         save()
     }
 
+    /// Ferienaufteilung, Bundesland oder eigene Ferien ändern: gilt ab heute, vergangene Nächte bleiben.
+    func changeHolidays(_ change: (inout AppData) -> Void) {
+        let today = self.today
+        update { $0.changeHolidays(on: today, change) }
+    }
+
     /// Alles ersetzen (Datensicherung einlesen). Belegfotos sind nicht in der Sicherung: Verweise ohne Foto fallen weg,
     /// Fotos ohne Ausgabe werden gelöscht.
     func replace(with newData: AppData) {
@@ -189,16 +195,20 @@ final class DataStore {
     // MARK: Abgeleitete Werte
 
     /// Ferienzeiten für die Aufteilung: eigene zuerst (sie gehen vor), dann die aus der Daten-Datei (Bundesland).
-    var holidayRanges: [DayRange] {
-        var ranges = data.ownHolidays
-        if let state = data.state, let file = holidayFile { ranges += file.ranges(for: state) }
+    private func ranges(_ rule: HolidayRule) -> [DayRange] {
+        var ranges = rule.own
+        if let state = rule.state, let file = holidayFile { ranges += file.ranges(for: state) }
         return ranges
     }
 
-    var calculator: PlanCalculator? {
+    var calculator: PlanCalculator? { calculator(for: data) }
+
+    /// Rechnung für einen Stand der Daten, auch für einen, der noch nicht gesichert ist (Vorschau).
+    func calculator(for data: AppData) -> PlanCalculator? {
         guard let plan = data.plan else { return nil }
-        return PlanCalculator(plan: plan, swaps: data.swaps, holidays: holidayRanges, split: data.holidaySplit,
-                              past: data.pastPlans ?? [])
+        let past = (data.pastHolidays ?? []).map { PastHolidays(split: $0.rule.split, holidays: ranges($0.rule), until: $0.until) }
+        return PlanCalculator(plan: plan, swaps: data.swaps, holidays: ranges(data.holidayRule), split: data.holidaySplit,
+                              past: data.pastPlans ?? [], pastHolidays: past)
     }
 
     func name(_ role: ParentRole) -> String {
@@ -245,11 +255,11 @@ final class DataStore {
     var openExpenses: [Expense] { data.expenses.filter { $0.status == .open } }
 
     func events(on day: CivilDay) -> [FamilyEvent] {
-        data.events.filter { $0.day == day }.sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
+        data.events.filter { $0.range.contains(day) }.sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
     }
 
     var upcomingEvents: [FamilyEvent] {
-        data.events.filter { $0.day >= today }
+        data.events.filter { $0.range.end >= today }
             .sorted { ($0.day, $0.startMinutes ?? -1) < ($1.day, $1.startMinutes ?? -1) }
     }
 }

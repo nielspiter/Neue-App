@@ -117,7 +117,7 @@ struct PlanScreen: View {
                 ArrowRow(text: T("plan.swaps"), value: store.data.swaps.isEmpty ? nil : "\(store.data.swaps.count)") { sheet = .swaps }
                     .rowRule()
                 ArrowRow(text: T("plan.year", "\(month.year)")) { sheet = .year }.rowRule()
-                ArrowRow(text: T("plan.ics"), detail: T("plan.ics.note")) { shareCalendar(calculator) }
+                ArrowRow(text: T("plan.ics"), detail: T("plan.ics.note") + " " + T("ics.update.note")) { shareCalendar(calculator) }
             }
             .padding(.horizontal, Style.gutter)
         }
@@ -137,7 +137,8 @@ struct PlanScreen: View {
 
     private func shareCalendar(_ calculator: PlanCalculator) {
         let changes = calculator.changeovers(in: DayRange(store.today, store.today.adding(days: 365)))
-        let text = CalendarExport.ics(changeovers: changes, names: store.publicNames, place: calculator.plan.handoverPlace)
+        let text = CalendarExport.ics(changeovers: changes, names: store.publicNames, place: calculator.plan.handoverPlace,
+                                      placeOn: { calculator.plan(on: $0).handoverPlace })
         if let url = CalendarExport.writeFile(text) { sheet = .share(SharedFile(url: url)) }
     }
 
@@ -525,7 +526,7 @@ enum SwapText {
 
     /// „1 Nacht von dir zu Jana“
     static func move(_ swap: SwapRequest, other: String) -> String {
-        TN("count.nights", swap.range.count) + " "
+        TN("count.nights", swap.movedNights) + " "
             + (swap.newCaretaker == .me ? T("swap.move.toMe", other) : T("swap.move.toOther", other))
     }
 
@@ -686,6 +687,7 @@ struct HolidaySheet: View {
                 }
                 if store.data.holidaySplit.enabled {
                     Text(T("plan.split.hint", "\(SchoolHolidayFile.shortestSplit)"))
+                    Text(T("plan.split.fromtoday"))
                 }
             }
         }
@@ -695,13 +697,13 @@ struct HolidaySheet: View {
     private var splitToggle: some View {
         Toggle(T("plan.split"), isOn: Binding(
             get: { store.data.holidaySplit.enabled },
-            set: { value in store.update { $0.holidaySplit.enabled = value } }
+            set: { value in store.changeHolidays { $0.holidaySplit.enabled = value } }
         ))
         .tint(Style.toggleOn)
         if store.data.holidaySplit.enabled {
             ParentPicker(title: T("plan.split.even"), role: Binding(
                 get: { store.data.holidaySplit.firstHalfInEvenYears },
-                set: { value in store.update { $0.holidaySplit.firstHalfInEvenYears = value } }
+                set: { value in store.changeHolidays { $0.holidaySplit.firstHalfInEvenYears = value } }
             ))
         }
     }
@@ -713,7 +715,7 @@ struct HolidaySheet: View {
                     Text(T("plan.own.range", Fmt.dayFull(range.start), Fmt.dayFull(range.end)))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button {
-                        store.update { data in data.ownHolidays.removeAll { $0 == range } }
+                        store.changeHolidays { data in data.ownHolidays.removeAll { $0 == range } }
                     } label: {
                         Image(systemName: "trash")
                             .frame(width: Style.tap, height: Style.tap)
@@ -775,7 +777,7 @@ struct MonthMarks {
 
     @MainActor
     init(month: CivilDay, store: DataStore) {
-        self.init(range: DayRange.month(month.year, month.month), state: store.data.state, events: store.data.events.map(\.day),
+        self.init(range: DayRange.month(month.year, month.month), state: store.data.state, events: store.data.events.flatMap(\.range.days),
                   requests: store.pendingSwaps)
     }
 }
@@ -1123,7 +1125,7 @@ extension SwapRequest {
     static func proposal(on day: CivilDay, calculator: PlanCalculator?) -> SwapRequest {
         var swap = SwapRequest(day: day, newCaretaker: calculator?.caretaker(on: day).opposite ?? .other)
         swap.returnDay = calculator?.returnSuggestion(for: swap)
-        return swap
+        return calculator?.settled(swap) ?? swap
     }
 }
 
@@ -1197,7 +1199,7 @@ struct SwapSheet: View {
         }
     }
 
-    /// Welcher Tag dafür zurückkommt. Es sind immer genauso viele Nächte.
+    /// Welcher Tag dafür zurückkommt. Es sind genauso viele Nächte, wie laut Plan wechseln.
     @ViewBuilder
     private var returnFields: some View {
         Toggle(T("swap.return"), isOn: Binding(get: { swap.returnDay != nil }, set: { isOn in
@@ -1211,15 +1213,27 @@ struct SwapSheet: View {
                 returnTouched = true
             }))
         }
+        Text(balanceText).font(Style.text(.footnote)).foregroundStyle(Style.mute)
     }
 
-    /// Der Tausch mit den gerade eingestellten Tagen.
+    /// Der Tausch mit den gerade eingestellten Tagen, mit den Nächten, die er laut Plan ändert und zurückbringt.
     private var current: SwapRequest {
         var current = swap
         let range = DayRange(swap.day, end)
         current.day = range.start
         current.endDay = range.count > 1 ? range.end : nil
-        return current
+        // Ein gesicherter Tausch mit denselben Tagen bleibt, wie er vereinbart wurde, auch wenn sich der Plan inzwischen geändert hat.
+        if let before = store.data.swaps.first(where: { $0.id == swap.id }), before.range == current.range,
+           before.newCaretaker == current.newCaretaker, before.returnDay == current.returnDay { return current }
+        return store.calculator?.settled(current) ?? current
+    }
+
+    /// „3 Nächte wechseln, 3 kommen zurück: 9. – 11. Januar“
+    private var balanceText: String {
+        let swap = current
+        guard swap.movedNights > 0 else { return T("swap.nights.none") }
+        let nights = TN("swap.nights", swap.movedNights)
+        return swap.returnRange.map { nights + " " + T("swap.nights.back", Fmt.days($0)) } ?? nights
     }
 
     private var suggestion: CivilDay {
@@ -1233,13 +1247,9 @@ struct SwapSheet: View {
     }
 
     private func save() {
-        let range = DayRange(swap.day, end)
         let before = store.data.swaps.first { $0.id == swap.id }
-        var saved = swap
-        saved.day = range.start
-        saved.endDay = range.count > 1 ? range.end : nil
-        // Derselbe Tag kann nicht zugleich weggehen und zurückkommen.
-        if let back = saved.returnRange, back.intersection(range) != nil { saved.returnDay = suggestion }
+        // Nur Nächte, die wirklich wechseln, kommen zurück; derselbe Tag kann nicht zugleich weggehen und zurückkommen.
+        var saved = current
         if saved.response == .pending {
             saved.respondedOn = nil
         } else if before?.response != saved.response || saved.respondedOn == nil {
@@ -1281,7 +1291,7 @@ struct OwnHolidaySheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         let range = DayRange(start, end)
-                        store.update { $0.ownHolidays.append(range) }
+                        store.changeHolidays { $0.ownHolidays.append(range) }
                         dismiss()
                     }
                 }

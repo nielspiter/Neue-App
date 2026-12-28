@@ -44,11 +44,11 @@ Alternio ordnet den Alltag nach der Trennung: wer wann die Kinder hat, die näch
 
 HEUTE AUF EINEN BLICK
 • Bei wem sind die Kinder heute? Wann und wo ist die nächste Übergabe?
-• Das Zeitband zeigt die nächsten 14 Tage als Band in zwei Farben, jede Übergabe mit Uhrzeit. Schieb es weiter, um spätere Tage zu sehen.
+• Eine Reihe Häuser zeigt die nächsten Nächte: Jedes Haus ist ein Aufenthalt, jedes Fenster eine Nacht, zwei Farben für zwei Zuhause.
 • Auf Wunsch erinnert dich das iPhone am Vorabend an die Übergabe.
 
 DEIN PLAN IN WENIGEN SCHRITTEN
-• Vorlagen: Woche um Woche (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, jedes zweite Wochenende, Nestmodell oder ein eigenes Muster.
+• Vorlagen: Woche um Woche (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, jedes zweite Wochenende oder ein eigenes Muster. Das Nestmodell geht mit jedem davon.
 • Startdatum, wer beginnt, Uhrzeit der Übergabe. Vor dem Speichern siehst du die Tage je Elternteil. Ein neuer Plan ab einem späteren Tag lässt die Vergangenheit unverändert.
 • Tausch und Änderungen festhalten, mit Datum und der Antwort des anderen Elternteils. Übergaben notieren: pünktlich, verspätet oder ausgefallen.
 • Feiertage und Schulferien aller deutschen Bundesländer, zurzeit bis Sommer 2028. Ferien in Hälften teilen, die jedes Jahr wechseln.
@@ -80,7 +80,7 @@ WAS ALTERNIO NICHT IST
 Kein Chat zwischen den Eltern, keine Ortung, keine Bewertung von Nachrichten und keine Rechtsberatung.
 
 GRATIS UND ALTERNIO PLUS
-• Gratis und ohne Ablaufdatum: der Plan mit allen Vorlagen, Tausch und Kalenderdatei, die Heute-Ansicht mit Zeitband und Übergabe-Notizen, die Kinder-Infos.
+• Gratis und ohne Ablaufdatum: der Plan mit allen Vorlagen, Tausch und Kalenderdatei, die Heute-Ansicht mit Häuserreihe und Übergabe-Notizen, die Kinder-Infos.
 • Alternio Plus bringt dazu: Ausgaben mit Saldo, Foto-Auswertung, Schulferien je Bundesland und PDF-Berichte.
 • 3,99 € im Monat oder 29,99 € im Jahr, die ersten 7 Tage gratis. Kein Wochenabo. Den Preis in deinem Land siehst du vor dem Kauf in der App.
 • Nur ein Elternteil braucht die App. Der andere braucht weder App noch Abo.
@@ -97,7 +97,7 @@ wechselmodell,umgang,trennung,getrennt,eltern,kinder,übergabe,ausgaben,residenz
 
 ### Neuerungen
 ```text
-Die erste Version von Alternio: Plan mit sechs Vorlagen, Heute mit Zeitband, Kinder-Infos und mit Alternio Plus Ausgaben mit Saldo, Foto-Auswertung, Schulferien und PDF-Berichte.
+Die erste Version von Alternio: Plan mit sechs Rhythmen, Heute mit Häuserreihe, Kinder-Infos und mit Alternio Plus Ausgaben mit Saldo, Foto-Auswertung, Schulferien und PDF-Berichte.
 ```
 
 ## English (en-US, en-GB)
@@ -123,11 +123,11 @@ Alternio brings order to everyday life after a separation: who has the kids when
 
 TODAY AT A GLANCE
 • Where are the kids today? When and where is the next handover?
-• The schedule strip shows the next 14 days as a band in two colours, with the time of every handover. Slide it to see later days.
+• A row of houses shows the next nights: each house is a stay, each window a night, two colours for two homes.
 • If you like, your iPhone reminds you the evening before each handover.
 
 YOUR SCHEDULE IN A FEW STEPS
-• Templates: week on, week off (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, every other weekend, nesting, or your own pattern.
+• Templates: week on, week off (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, every other weekend, or your own pattern. Nesting works with any of them.
 • Pick a start date, who goes first and the handover time. Before saving, you see the days with each parent. A new schedule from a later date leaves the past unchanged.
 • Note swaps and changes with the date and the other parent's reply. Log handovers: on time, late or missed.
 • Add school holidays and split them in halves that alternate every year. German public and school holidays are built in.
@@ -159,7 +159,7 @@ WHAT ALTERNIO IS NOT
 No chat between parents, no location tracking, no rating of messages and no legal advice.
 
 FREE AND ALTERNIO PLUS
-• Free with no end date: the schedule with all templates, swaps and calendar file, the Today view with schedule strip and handover notes, and the children's details.
+• Free with no end date: the schedule with all templates, swaps and calendar file, the Today view with the row of houses and handover notes, and the children's details.
 • Alternio Plus adds: shared costs with balance, photo reading, school holidays and PDF reports.
 • €3.99 a month or €29.99 a year, first 7 days free. No weekly plan. The price in your country is shown in the app before you buy.
 • Only one parent needs the app. The other needs neither the app nor a subscription.
@@ -176,7 +176,7 @@ coparenting,custody,schedule,separated,divorce,parents,kids,calendar,handover,ex
 
 ### Neuerungen
 ```text
-The first version of Alternio: a schedule with six templates, Today with the schedule strip, children's details, and with Alternio Plus shared costs, photo reading, school holidays and PDF reports.
+The first version of Alternio: a schedule with six rhythms, Today with the row of houses, children's details, and with Alternio Plus shared costs, photo reading, school holidays and PDF reports.
 ```
 
 ## Français (fr-FR)
@@ -202,11 +202,11 @@ Alternio organise le quotidien après une séparation : qui a les enfants et qua
 
 AUJOURD'HUI EN UN COUP D'ŒIL
 • Chez qui sont les enfants aujourd'hui ? Quand et où a lieu le prochain passage ?
-• La bande de garde affiche les 14 prochains jours en deux couleurs, avec l'heure de chaque passage. Fais-la glisser pour voir la suite.
+• Une rangée de maisons montre les prochaines nuits : une maison par séjour, une fenêtre par nuit, deux couleurs.
 • Si tu veux, l'iPhone te rappelle le passage la veille au soir.
 
 TON PLANNING EN QUELQUES ÉTAPES
-• Modèles : une semaine sur deux (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, un week-end sur deux, garde au nid, ou ton propre rythme.
+• Modèles : une semaine sur deux (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, un week-end sur deux ou ton propre rythme. Résidence nid possible avec chacun.
 • Date de début, qui commence, heure du passage. Avant d'enregistrer, tu vois les jours de chaque parent. Un nouveau planning à partir d'une date ultérieure ne change pas le passé.
 • Note les échanges et les changements, avec la date et la réponse de l'autre parent. Note chaque passage : à l'heure, en retard ou annulé.
 • Saisis les vacances scolaires et partage-les en moitiés qui alternent chaque année. Celles des Länder allemands sont incluses, jours fériés compris.
@@ -238,7 +238,7 @@ CE QU'ALTERNIO N'EST PAS
 Pas de messagerie entre parents, pas de géolocalisation, pas d'évaluation des messages et pas de conseil juridique.
 
 GRATUIT ET ALTERNIO PLUS
-• Gratuit et sans limite de durée : le planning avec tous les modèles, les échanges et le fichier calendrier, la vue Aujourd'hui avec la bande de garde et les notes de passage, les infos des enfants.
+• Gratuit et sans limite de durée : le planning avec tous les modèles, les échanges et le fichier calendrier, la vue Aujourd'hui avec la rangée de maisons et les notes de passage, les infos des enfants.
 • Alternio Plus ajoute : les dépenses avec solde, la lecture des photos, les vacances scolaires et les rapports PDF.
 • 3,99 € par mois ou 29,99 € par an, les 7 premiers jours offerts. Pas d'abonnement à la semaine. Le prix dans ton pays s'affiche dans l'app avant l'achat.
 • Un seul parent a besoin de l'application. L'autre n'a besoin ni de l'app ni d'un abonnement.
@@ -255,7 +255,7 @@ coparentalité,garde alternée,séparation,divorce,parents,enfants,calendrier,d�
 
 ### Neuerungen
 ```text
-Première version d'Alternio : planning avec six modèles, vue Aujourd'hui avec la bande de garde, infos des enfants et, avec Alternio Plus, dépenses avec solde, lecture des photos, vacances scolaires et rapports PDF.
+Première version d'Alternio : planning avec six rythmes, vue Aujourd'hui avec la rangée de maisons, infos des enfants et, avec Alternio Plus, dépenses avec solde, lecture des photos, vacances scolaires et rapports PDF.
 ```
 
 ## Español (es-ES)
@@ -281,11 +281,11 @@ Alternio pone orden en el día a día después de una separación: quién tiene 
 
 HOY DE UN VISTAZO
 • ¿Con quién están hoy los niños? ¿Cuándo y dónde es el próximo intercambio?
-• La franja de turnos muestra los próximos 14 días en dos colores, con la hora de cada intercambio. Deslízala para ver días posteriores.
+• Una fila de casas muestra las próximas noches: una casa por estancia, una ventana por noche, dos colores.
 • Si quieres, el iPhone te avisa la noche anterior a cada intercambio.
 
 TU CALENDARIO EN POCOS PASOS
-• Plantillas: semanas alternas (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, fines de semana alternos, casa nido o tu propio patrón.
+• Plantillas: semanas alternas (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, fines de semana alternos o tu propio patrón. El modelo nido vale con todos.
 • Fecha de inicio, quién empieza y hora del intercambio. Antes de guardar ves los días de cada progenitor. Un plan nuevo desde una fecha posterior no cambia el pasado.
 • Anota cambios de día y modificaciones con la fecha y la respuesta del otro progenitor. Registra cada intercambio: puntual, con retraso o cancelado.
 • Añade las vacaciones escolares y repártelas en mitades que alternan cada año. Los festivos y vacaciones de los estados alemanes ya están incluidos.
@@ -317,7 +317,7 @@ LO QUE ALTERNIO NO ES
 No es un chat entre progenitores, no localiza a nadie, no valora mensajes y no ofrece asesoramiento jurídico.
 
 GRATIS Y ALTERNIO PLUS
-• Gratis y sin fecha de caducidad: el calendario con todas las plantillas, cambios de día y archivo de calendario, la vista Hoy con la franja de turnos y las notas de intercambio, y los datos de los niños.
+• Gratis y sin fecha de caducidad: el calendario con todas las plantillas, cambios de día y archivo de calendario, la vista Hoy con la fila de casas y las notas de intercambio, y los datos de los niños.
 • Alternio Plus añade: gastos con saldo, lectura de fotos, vacaciones escolares e informes PDF.
 • 3,99 € al mes o 29,99 € al año, los primeros 7 días gratis. Sin suscripción semanal. El precio en tu país aparece en la app antes de comprar.
 • Solo un progenitor necesita la app. El otro no necesita ni la app ni una suscripción.
@@ -334,7 +334,7 @@ custodia compartida,separación,divorcio,padres,hijos,visitas,turnos,gastos,cria
 
 ### Neuerungen
 ```text
-Primera versión de Alternio: calendario con seis plantillas, vista Hoy con la franja de turnos, datos de los niños y, con Alternio Plus, gastos con saldo, lectura de fotos, vacaciones escolares e informes PDF.
+Primera versión de Alternio: calendario con seis ritmos, vista Hoy con la fila de casas, datos de los niños y, con Alternio Plus, gastos con saldo, lectura de fotos, vacaciones escolares e informes PDF.
 ```
 
 ## Italiano (it)
@@ -360,11 +360,11 @@ Alternio mette ordine nella vita di tutti i giorni dopo una separazione: chi ha 
 
 OGGI IN UN COLPO D'OCCHIO
 • Con chi sono oggi i bambini? Quando e dove è il prossimo passaggio?
-• La striscia dei turni mostra i prossimi 14 giorni in due colori, con l'orario di ogni passaggio. Scorrila per vedere i giorni successivi.
+• Una fila di case mostra le prossime notti: una casa per ogni permanenza, una finestra per notte, due colori.
 • Se vuoi, l'iPhone ti ricorda il passaggio la sera prima.
 
 IL TUO CALENDARIO IN POCHI PASSI
-• Modelli: settimane alterne (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, un fine settimana su due, casa nido o uno schema tutto tuo.
+• Modelli: settimane alterne (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, un fine settimana su due o uno schema tutto tuo. Il modello nido vale con tutti.
 • Data di inizio, chi comincia, orario del passaggio. Prima di salvare vedi i giorni di ogni genitore. Un nuovo piano da una data successiva non cambia il passato.
 • Annota scambi di giorni e modifiche con la data e la risposta dell'altro genitore. Registra ogni passaggio: puntuale, in ritardo o saltato.
 • Inserisci le vacanze scolastiche e dividile in metà che si alternano ogni anno. Quelle dei Länder tedeschi sono già incluse, festività comprese.
@@ -396,7 +396,7 @@ COSA ALTERNIO NON È
 Non è una chat tra genitori, non localizza nessuno, non valuta i messaggi e non offre consulenza legale.
 
 GRATIS E ALTERNIO PLUS
-• Gratis e senza scadenza: il calendario con tutti i modelli, gli scambi e il file di calendario, la vista Oggi con la striscia dei turni e le note dei passaggi, le informazioni sui bambini.
+• Gratis e senza scadenza: il calendario con tutti i modelli, gli scambi e il file di calendario, la vista Oggi con la fila di case e le note dei passaggi, le informazioni sui bambini.
 • Alternio Plus aggiunge: spese con saldo, lettura delle foto, vacanze scolastiche e resoconti PDF.
 • 3,99 € al mese o 29,99 € all'anno, i primi 7 giorni gratis. Nessun abbonamento settimanale. Il prezzo nel tuo Paese è indicato nell'app prima dell'acquisto.
 • Basta che un solo genitore abbia l'app. All'altro non servono né l'app né un abbonamento.
@@ -413,7 +413,7 @@ affido condiviso,separazione,divorzio,genitori,figli,turni,spese,cogenitorialit�
 
 ### Neuerungen
 ```text
-Prima versione di Alternio: calendario con sei modelli, vista Oggi con la striscia dei turni, informazioni sui bambini e, con Alternio Plus, spese con saldo, lettura delle foto, vacanze scolastiche e resoconti PDF.
+Prima versione di Alternio: calendario con sei ritmi, vista Oggi con la fila di case, informazioni sui bambini e, con Alternio Plus, spese con saldo, lettura delle foto, vacanze scolastiche e resoconti PDF.
 ```
 
 ## Português (pt-PT)
@@ -439,11 +439,11 @@ O Alternio organiza o dia a dia depois de uma separação: quem fica com as cria
 
 HOJE NUM RELANCE
 • Com quem estão hoje as crianças? Quando e onde é a próxima troca?
-• A faixa de turnos mostra os próximos 14 dias em duas cores, com a hora de cada troca. Desliza-a para ver os dias seguintes.
+• Uma fila de casas mostra as próximas noites: uma casa por estadia, uma janela por noite, duas cores.
 • Se quiseres, o iPhone lembra-te da troca na véspera.
 
 O TEU PLANO EM POUCOS PASSOS
-• Modelos: semanas alternadas (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, fins de semana alternados, casa-ninho ou um padrão próprio.
+• Modelos: semanas alternadas (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, fins de semana alternados ou um padrão próprio. O modelo ninho vale com todos.
 • Data de início, quem começa e hora da troca. Antes de guardar, vês os dias de cada progenitor. Um plano novo a partir de uma data posterior não muda o passado.
 • Regista trocas de dias e alterações com a data e a resposta do outro progenitor. Anota cada troca: a horas, atrasada ou falhada.
 • Introduz as férias escolares e divide-as em metades que alternam todos os anos. Os feriados e férias dos estados alemães já estão incluídos.
@@ -475,7 +475,7 @@ O QUE O ALTERNIO NÃO É
 Não é um chat entre progenitores, não localiza ninguém, não avalia mensagens e não presta aconselhamento jurídico.
 
 GRÁTIS E ALTERNIO PLUS
-• Grátis e sem prazo: o plano com todos os modelos, trocas de dias e ficheiro de calendário, a vista Hoje com a faixa de turnos e as notas de troca, e as informações das crianças.
+• Grátis e sem prazo: o plano com todos os modelos, trocas de dias e ficheiro de calendário, a vista Hoje com a fila de casas e as notas de troca, e as informações das crianças.
 • O Alternio Plus acrescenta: despesas com saldo, leitura de fotos, férias escolares e relatórios em PDF.
 • 3,99 € por mês ou 29,99 € por ano, os primeiros 7 dias grátis. Sem subscrição semanal. O preço no teu país aparece na app antes da compra.
 • Só um progenitor precisa da app. O outro não precisa nem da app nem de uma subscrição.
@@ -492,7 +492,7 @@ guarda partilhada,residência alternada,separação,divórcio,pais,filhos,calend
 
 ### Neuerungen
 ```text
-Primeira versão do Alternio: plano com seis modelos, vista Hoje com a faixa de turnos, informações das crianças e, com o Alternio Plus, despesas com saldo, leitura de fotos, férias escolares e relatórios em PDF.
+Primeira versão do Alternio: plano com seis ritmos, vista Hoje com a fila de casas, informações das crianças e, com o Alternio Plus, despesas com saldo, leitura de fotos, férias escolares e relatórios em PDF.
 ```
 
 ## Nederlands (nl-NL)
@@ -518,11 +518,11 @@ Alternio brengt rust in het dagelijks leven na een scheiding: wie wanneer de kin
 
 VANDAAG IN ÉÉN OOGOPSLAG
 • Bij wie zijn de kinderen vandaag? Wanneer en waar is de volgende wissel?
-• De wisselbalk toont de komende 14 dagen in twee kleuren, met het tijdstip van elke wissel. Schuif hem door om latere dagen te zien.
+• Een rij huizen toont de komende nachten: elk huis is een verblijf, elk raam een nacht, twee kleuren.
 • Als je wilt, herinnert je iPhone je de avond voor elke wissel.
 
 JE ROOSTER IN EEN PAAR STAPPEN
-• Sjablonen: week om week (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, om het weekend, nestmodel of je eigen patroon.
+• Sjablonen: week om week (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, om het weekend of je eigen patroon. Het nestmodel kan bij elk ritme.
 • Startdatum, wie begint en het tijdstip van de wissel. Voor je opslaat zie je de dagen per ouder. Een nieuw rooster vanaf een latere dag laat het verleden ongewijzigd.
 • Leg ruilingen en wijzigingen vast met datum en het antwoord van de andere ouder. Noteer elke wissel: op tijd, te laat of niet doorgegaan.
 • Voer de schoolvakanties in en verdeel ze in helften die elk jaar wisselen. Feestdagen en vakanties van de Duitse deelstaten zitten er al in.
@@ -554,7 +554,7 @@ WAT ALTERNIO NIET IS
 Geen chat tussen ouders, geen locatie volgen, geen beoordeling van berichten en geen juridisch advies.
 
 GRATIS EN ALTERNIO PLUS
-• Gratis en zonder einddatum: het rooster met alle sjablonen, ruilingen en agendabestand, het overzicht Vandaag met de wisselbalk en notities per wissel, en de info over de kinderen.
+• Gratis en zonder einddatum: het rooster met alle sjablonen, ruilingen en agendabestand, het overzicht Vandaag met de rij huizen en notities per wissel, en de info over de kinderen.
 • Alternio Plus voegt toe: uitgaven met saldo, foto's laten uitlezen, schoolvakanties en pdf-verslagen.
 • € 3,99 per maand of € 29,99 per jaar, de eerste 7 dagen gratis. Geen weekabonnement. De prijs in jouw land zie je in de app voor je koopt.
 • Maar één ouder heeft de app nodig. De ander heeft geen app en geen abonnement nodig.
@@ -571,7 +571,7 @@ co-ouderschap,omgangsregeling,scheiding,gescheiden,ouders,kinderen,rooster,agend
 
 ### Neuerungen
 ```text
-De eerste versie van Alternio: rooster met zes sjablonen, Vandaag met de wisselbalk, info over de kinderen en met Alternio Plus uitgaven met saldo, foto's laten uitlezen, schoolvakanties en pdf-verslagen.
+De eerste versie van Alternio: rooster met zes ritmes, Vandaag met de rij huizen, info over de kinderen en met Alternio Plus uitgaven met saldo, foto's laten uitlezen, schoolvakanties en pdf-verslagen.
 ```
 
 ## Polski (pl)
@@ -597,11 +597,11 @@ Alternio porządkuje codzienność po rozstaniu: kto i kiedy ma dzieci, najbliż
 
 DZIŚ W JEDNYM SPOJRZENIU
 • U kogo są dziś dzieci? Kiedy i gdzie jest najbliższe przekazanie?
-• Pasek zmian pokazuje najbliższe 14 dni w dwóch kolorach, z godziną każdego przekazania. Przesuń go, aby zobaczyć późniejsze dni.
+• Rząd domów pokazuje najbliższe noce: dom to pobyt, okno to noc, dwa kolory to dwa domy dziecka.
 • Jeśli chcesz, iPhone przypomni Ci o przekazaniu dzień wcześniej wieczorem.
 
 TWÓJ PLAN W KILKU KROKACH
-• Szablony: tydzień na tydzień (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, co drugi weekend, model gniazda albo własny rytm.
+• Szablony: tydzień na tydzień (7/7), 2-2-3, 2-2-5-5, 3-4-4-3, co drugi weekend albo własny rytm. Model gniazda działa z każdym z nich.
 • Data początkowa, kto zaczyna i godzina przekazania. Przed zapisaniem widzisz dni u każdego z rodziców. Nowy plan od późniejszej daty nie zmienia przeszłości.
 • Zapisuj zamiany i zmiany z datą i odpowiedzią drugiego rodzica. Notuj każde przekazanie: punktualnie, z opóźnieniem lub odwołane.
 • Wpisz ferie i wakacje szkolne i podziel je na połowy, które co roku się zamieniają. Święta i ferie niemieckich krajów związkowych są już wpisane.
@@ -633,7 +633,7 @@ CZYM ALTERNIO NIE JEST
 To nie czat między rodzicami, nie śledzi lokalizacji, nie ocenia wiadomości i nie udziela porad prawnych.
 
 ZA DARMO I ALTERNIO PLUS
-• Za darmo i bez terminu ważności: plan ze wszystkimi szablonami, zamianami i plikiem kalendarza, widok Dziś z paskiem zmian i notatkami z przekazań oraz informacje o dzieciach.
+• Za darmo i bez terminu ważności: plan ze wszystkimi szablonami, zamianami i plikiem kalendarza, widok Dziś z rzędem domów i notatkami z przekazań oraz informacje o dzieciach.
 • Alternio Plus dodaje: wydatki z saldem, odczytywanie zdjęć, ferie i wakacje szkolne oraz raporty PDF.
 • 3,99 € miesięcznie lub 29,99 € rocznie, pierwsze 7 dni za darmo. Bez subskrypcji tygodniowej. Cenę w Twoim kraju zobaczysz w aplikacji przed zakupem.
 • Aplikacji potrzebuje tylko jeden rodzic. Drugi nie potrzebuje ani aplikacji, ani subskrypcji.
@@ -650,17 +650,17 @@ opieka naprzemienna,rozwód,rozstanie,rodzice,dzieci,kontakty,kalendarz,wydatki,
 
 ### Neuerungen
 ```text
-Pierwsza wersja Alternio: plan z sześcioma szablonami, widok Dziś z paskiem zmian, informacje o dzieciach, a z Alternio Plus wydatki z saldem, odczytywanie zdjęć, ferie szkolne i raporty PDF.
+Pierwsza wersja Alternio: plan z sześcioma rytmami, widok Dziś z rzędem domów, informacje o dzieciach, a z Alternio Plus wydatki z saldem, odczytywanie zdjęć, ferie szkolne i raporty PDF.
 ```
 
 ## Offene Punkte (vor dem Einreichen)
 - Datenschutzseite `docs/pendelplan/privacy.html`: Name, Anschrift und E-Mail-Adresse trägt der Inhaber ein.
-- Schulferien stehen bis Sommer 2028 in `Resources/Schulferien.json` (abgeglichen an mehreren Ferienportalen, die Seite der KMK war
-  nicht abrufbar). Jedes Jahr mit `tools/schulferien.py` ergänzen. AT und CH sind nicht enthalten.
+- Schulferien stehen bis Sommer 2028 in `Resources/Schulferien.json` (alle 16 Länder am 28.12.2026 mit Suchauszügen der
+  KMK-Tabellen und einer zweiten Quelle abgeglichen, siehe Kopf von `tools/schulferien.py`). Jedes Jahr mit `tools/schulferien.py` ergänzen. AT und CH sind nicht enthalten.
 - Die faire Grenze „100 Fotos im Monat“ (SOLL Nr. 11) ist im Code nicht umgesetzt und steht deshalb nicht im Text.
 - Preise gelten für den Euro-Raum; für CH (CHF), PL (PLN) und andere Länder setzt App Store Connect eigene Preise.
   Die Texte sagen deshalb, dass der Preis im eigenen Land vor dem Kauf in der App steht.
 - Ob die 7 Gratistage für Monat und Jahr gelten, muss zur Einrichtung in App Store Connect passen.
 - Untertitel FR/ES/IT/PT/NL/PL sind neu (in `marke/NAME.md` nur DE/EN festgelegt); Muttersprachen-Gegenlesen empfohlen.
 - Rechtsprüfung (Hürde H1) für Anteil-Hinweis und Wortwahl steht aus.
-- Bezeichnungen in der App (Zeitband, Heute, Plus-Funktionen) in den sechs neuen Sprachen mit den Texten in `Resources/*.lproj` abgleichen.
+- Bezeichnungen in der App (Heute, Plus-Funktionen) in den sechs neuen Sprachen mit den Texten in `Resources/*.lproj` abgleichen.

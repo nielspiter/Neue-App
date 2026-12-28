@@ -25,6 +25,10 @@ struct CareReport {
     var calculator: PlanCalculator?
     var names: ParentNames
     var created = Date()
+    /// Übergabe-Notizen (pünktlich, später, ausgefallen und der Text) nur nach bewusster Auswahl.
+    var includesHandoverNotes = false
+    /// Notizen zu Absprachen nur nach bewusster Auswahl.
+    var includesSwapNotes = false
 
     // MARK: Inhalt
 
@@ -92,11 +96,12 @@ struct CareReport {
         let changes = calculator.flatMap { calc in calc.covered(range).map { calc.changeovers(in: $0) } } ?? []
         // Notizen zu Tagen, an denen nach dem heutigen Plan keine Übergabe liegt, gehen nicht verloren.
         let changeDays = Set(changes.map(\.day))
-        let others = data.handoverNotes.filter { range.contains($0.day) && !changeDays.contains($0.day) }.sorted { $0.day < $1.day }
+        let notes = includesHandoverNotes ? data.handoverNotes : []
+        let others = notes.filter { range.contains($0.day) && !changeDays.contains($0.day) }.sorted { $0.day < $1.day }
         if changes.isEmpty && others.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for change in changes {
             var text = T("report.handover", Fmt.day(change.day), Fmt.time(change.minutes), names(change.from), names(change.to))
-            if let note = data.handoverNotes.last(where: { $0.day == change.day }) {
+            if let note = notes.last(where: { $0.day == change.day }) {
                 text += " · " + Fmt.outcome(note)
                 if !note.text.isEmpty { text += " · " + note.text }
             }
@@ -120,6 +125,7 @@ struct CareReport {
         }
         let balance = ExpenseBalance(list)
         out.append(Line(text: Fmt.balance(balance, names: names), style: .body))
+        out.append(Line(text: T("report.balance.scope"), style: .small))
         return out
     }
 
@@ -132,7 +138,7 @@ struct CareReport {
                          T("swap.\(swap.response.rawValue)"))
             if let back = swap.returnRange { text += " · " + T("report.swap.return", Fmt.days(back), names(swap.newCaretaker.opposite)) }
             if let answered = swap.respondedOn { text += " · " + T("report.answered", Fmt.day(answered)) }
-            if !swap.note.isEmpty { text += " · " + swap.note }
+            if includesSwapNotes, !swap.note.isEmpty { text += " · " + swap.note }
             out.append(Line(text: text, style: .body))
         }
         return out
@@ -218,6 +224,11 @@ struct CareReport {
         return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// Fußzeile einer Seite, im PDF und in der Vorschau gleich.
+    static func footer(_ page: [Line], number: Int, of count: Int) -> String {
+        T("report.footer", "\(number)", "\(count)", checksum(page))
+    }
+
     /// Das fertige PDF.
     func pdf() -> Data {
         let pages = Self.paginate(lines())
@@ -243,7 +254,7 @@ struct CareReport {
                                                  attributes: attributes, context: nil)
                     y += Self.height(line, width: width) - (line.style == .heading ? 10 : 0)
                 }
-                let footer = T("report.footer", "\(index + 1)", "\(pages.count)", Self.checksum(page))
+                let footer = Self.footer(page, number: index + 1, of: pages.count)
                 let footerRect = CGRect(x: Self.margin, y: Self.pageSize.height - Self.margin - 18,
                                         width: width, height: 30)
                 (footer as NSString).draw(with: footerRect, options: [.usesLineFragmentOrigin],
