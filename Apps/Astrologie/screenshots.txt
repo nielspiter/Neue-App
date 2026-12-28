@@ -22,9 +22,11 @@
 09-himmel-mittag -shotStage 2 -seedDemo YES -shotNow 1797937200 -startTab sky
 10-horoskop -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart
 10-horoskop-alle -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotAllPositions YES -shotBottom YES
+10-vergleich-aendern -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES -shotEditPerson YES
 10-vergleich -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES
 11-profil -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES
 11-profil-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -shotBottom YES -core.devUnlock YES
+11-profil-hilfe -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -shotHelp YES -core.devUnlock YES
 11-einstellungen -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -shotSettings YES
 02-heute-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 04-muster-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR

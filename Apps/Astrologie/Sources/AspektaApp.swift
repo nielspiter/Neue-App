@@ -20,9 +20,8 @@ struct AspektaApp: App {
         CoreText.apply(language: AspektaLanguage.effective)
     }
 
-    private static func makeCore() -> CoreServices {
-        let demo = Bundle.main.url(forResource: "DemoDiary", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+    static func makeCore() -> CoreServices {
+        CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult())
     }
 
     var body: some Scene {

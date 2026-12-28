@@ -78,19 +78,7 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<DiaryReading, DiaryEntrySheet>(
-                config: AppRecipe.diaryConfig(),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("reject.title"), tip: output.tip.isEmpty ? T("reject.tip") : output.tip)
-                },
-                onClose: { showScan = false }
-            ) { scan in
-                DiaryEntrySheet(image: scan.image, reading: scan.output, birth: birth) { saved in
-                    if saved { tab = "diary" }
-                    scan.close()
-                }
-            }
+            DiaryScan(birth: birth, onSaved: { tab = "diary" }, onClose: { showScan = false })
         }
         .fullScreenCover(isPresented: $showShotDay) {
             DiaryEntrySheet(image: DemoDiary.dinner, reading: DemoDiary.dinnerReading, birth: birth, preset: (mood: 4, text: DemoDiary.text(3))) { _ in
@@ -122,6 +110,35 @@ struct RootView: View {
         Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: 1, badges: badges)
         badges.justUnlocked = nil
         if defaults.bool(forKey: "shotDay") { showShotDay = true }
+    }
+}
+
+/// Tagebuch-Foto: Kamera, Auswertung, dann das Blatt zum Sichern. Scheitert die Auswertung (auch weil der Dienst nicht eingerichtet ist),
+/// zeigt der Kern den Grund; ein Eintrag entsteht dann nicht und keine Gratis-Auswertung ist verbraucht.
+struct DiaryScan: View {
+    let birth: BirthData?
+    /// Vorhandenes Foto statt Kamera (Tests).
+    var photos: [UIImage] = []
+    var onFailure: ((ScanFailure) -> Void)?
+    let onSaved: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        ScanFlowView<DiaryReading, DiaryEntrySheet>(
+            config: AppRecipe.diaryConfig(),
+            presetImages: photos,
+            countsAsScan: { $0.isUsable },
+            rejection: { output in
+                output.isUsable ? nil : ScanRejection(title: T("reject.title"), tip: output.tip.isEmpty ? T("reject.tip") : output.tip)
+            },
+            onFailure: onFailure,
+            onClose: onClose
+        ) { scan in
+            DiaryEntrySheet(image: scan.image, reading: scan.output, wasSent: !scan.isDemo, birth: birth) { saved in
+                if saved { onSaved() }
+                scan.close()
+            }
+        }
     }
 }
 

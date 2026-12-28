@@ -7,8 +7,11 @@ import UserNotifications
 /// Altersgrenze 16 (SOLL P10): geprüft am eingegebenen Geburtsdatum.
 enum AgeRule {
     static let minimum = 16
-    static func isOldEnough(day: Date, now: Date = .now, calendar: Calendar = .current) -> Bool {
-        (calendar.dateComponents([.year], from: day, to: now).year ?? 0) >= minimum
+    /// Vergleicht Kalendertage, nicht Uhrzeiten: Am 16. Geburtstag gilt es ab Mitternacht.
+    static func isOldEnough(day: Date, now: Date = .now, calendar: Calendar = .gregorianHere) -> Bool {
+        let born = calendar.dateComponents([.year, .month, .day], from: day), today = calendar.dateComponents([.year, .month, .day], from: now)
+        guard let y = born.year, let m = born.month, let d = born.day, let ty = today.year, let tm = today.month, let td = today.day else { return false }
+        return ty - y - ((tm, td) < (m, d) ? 1 : 0) >= minimum
     }
 }
 

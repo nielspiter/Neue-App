@@ -39,6 +39,7 @@ struct ProfileScreen: View {
                         SetupCard(onSetup: onEditBirth).padding(.top, 16)
                     }
                     rows.padding(.top, 20)
+                    HelpOffer()
                     leaving.padding(.top, 28)
                     InkText(T("profile.badges")).padding(.top, 28)
                     BadgeGrid(store: badges).padding(.top, 14)
@@ -238,6 +239,7 @@ struct ProfileScreen: View {
             dataRow(T("data.place"), T("data.place.what"))
             dataRow(T("data.photo"), T("data.photo.what"))
             Text(T("data.rest")).font(InkFont.text(15)).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
+            Text(T("data.backup")).font(InkFont.text(15)).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
         }
     }
 

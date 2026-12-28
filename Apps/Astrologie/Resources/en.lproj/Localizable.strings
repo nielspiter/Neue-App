@@ -60,6 +60,9 @@
 "birth.time.unknown" = "No problem: we use noon. We then leave out the ascendant and houses, because they aren't reliable without a time.";
 "birth.title" = "Your birth";
 "birth.zone" = "Time zone: %@";
+"birth.zone.missing" = "This time didn't exist that day because the clocks went forward. We use %@.";
+"birth.zone.then" = "Time zone: %1$@, %2$@ at the time";
+"birth.zone.twice" = "This time happened twice that day because the clocks went back. We use %@; for the other one the ascendant may differ.";
 "body.jupiter" = "Jupiter";
 "body.mars" = "Mars";
 "body.mercury" = "Mercury";
@@ -135,6 +138,7 @@
 "core.consent.send.detail" = "Only the photo is sent encrypted to an AI service. We don't store it and it isn't used for training; the AI service may keep requests briefly. Location and camera data are removed.";
 "core.consent.send.title" = "%@ reads keywords from your journal photo";
 "core.consent.title" = "Before we look at your photo";
+"core.error.notConfigured" = "Photo analysis isn't available right now. Nothing was sent. You can log the day without a photo.";
 "core.onboarding.price" = "Free analyses to start: %1$d. Aspekta Plus afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "Free analyses to start: %d. You will see the Aspekta Plus price before anything is charged.";
 "core.onboarding.price.trial" = "Free analyses to start: %1$d. Aspekta Plus: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
@@ -144,7 +148,8 @@
 "core.settings.getPremium" = "Unlock Aspekta Plus";
 "core.settings.getPremium.card" = "More analyses with Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus is active";
-"core.settings.privacy.body" = "No account, no cloud. Only a journal photo you choose to analyse goes to the AI service %@. We don't store it. Under its terms the service doesn't use it for training and may keep it briefly. For the place search, only the search word and the chosen place go to Apple. Name, date of birth, journal and location stay on this iPhone.";
+"core.settings.privacy.body" = "No account, no cloud. Only a journal photo you choose to analyse goes to the AI service %@. We don't store it. Under its terms the service doesn't use it for training and may keep it briefly. For the place search, only the search word and the chosen place go to Apple. Name, date of birth, journal and location stay on this iPhone and in your own iPhone backup.";
+"data.backup" = "If you back up your iPhone to iCloud or a computer, this information is in your backup too. That is the only way it gets to a new iPhone.";
 "data.header" = "What leaves your iPhone";
 "data.photo" = "Journal photo";
 "data.photo.what" = "to an AI service for analysis, we don't store it";
@@ -305,6 +310,7 @@
 "fine.exact" = "%1$@, exact at %2$@";
 "fine.today" = "%@, today";
 "help.line" = "If you're having a hard time: you don't have to carry it alone. Here you'll find free help in your country, much of it around the clock. In immediate danger, please call emergency services.";
+"help.open" = "Not feeling okay? Find help here.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Whole signs";
 "meaning.jupiter" = "Jupiter in %@: where you grow and look for luck.";
@@ -397,7 +403,7 @@
 "profile.birth" = "Birth details";
 "profile.export" = "Export journal";
 "profile.export.failed" = "The file couldn't be written. Storage may be full.";
-"profile.export.footer" = "The export contains all texts and moods as a table, but no photos.";
+"profile.export.footer" = "The export contains your journal's texts, moods and keywords as a table, but no photos, birth details or people. It is for reading; Aspekta can't import it again.";
 "profile.houses" = "Houses";
 "profile.language" = "Language";
 "profile.language.footer" = "Keywords for new photos and questions from iOS switch language the next time you open the app.";
@@ -480,6 +486,7 @@
 "sky.focus.below" = "%1$@ is below the horizon right now, towards %2$@.";
 "sky.focus.up" = "%1$@ is %2$d° above the horizon right now, towards %3$@.";
 "sky.here" = "Your location";
+"sky.here.last" = "Last location";
 "sky.hint" = "Pan slowly. If the direction is off, move your iPhone in a figure eight.";
 "sky.last" = "Sky at your last location from %@ (local time there)";
 "sky.location.denied" = "Location is turned off for Aspekta. You can allow it in iPhone Settings.";

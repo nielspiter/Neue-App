@@ -90,6 +90,7 @@ enum AppRecipe {
             "consent.control.detail": T("core.consent.control.detail"),
             "consent.agree": T("core.consent.agree"),
             "capture.private": T("core.capture.private"),
+            "error.notConfigured": T("core.error.notConfigured"),
             "settings.delete.message": T("core.settings.delete.message"),
             "settings.privacy.body": T("core.settings.privacy.body")
         ]
@@ -108,6 +109,13 @@ enum AppRecipe {
         ],
         symbol: "circle.dotted"
     ) }
+
+    /// Beispiel-Auswertung, nur für automatische Bildschirmfotos (`-shotScan YES`). Sonst nil: Fehlt im Bau die Adresse des
+    /// Auswertungsdienstes, gäbe der Kern das Beispiel für jedes eigene Foto als Ergebnis aus. Ohne Beispiel sagt er, dass nichts verschickt wurde.
+    static func demoResult(defaults: UserDefaults = .standard) -> Data? {
+        guard defaults.bool(forKey: "shotScan") else { return nil }
+        return Bundle.main.url(forResource: "DemoDiary", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
 
     /// Tagebuch-Foto: ein Foto des Tages. Gesendet wird nur das Foto; Satz, Stimmung und Geburtsdaten bleiben auf dem Gerät (SOLL 8).
     static func diaryConfig() -> ScanFlowConfig {

@@ -60,6 +60,9 @@
 "birth.time.unknown" = "Kein Problem: Wir rechnen mit Mittag. Aszendent und Häuser lassen wir dann weg, weil sie ohne Uhrzeit nicht stimmen.";
 "birth.title" = "Deine Geburt";
 "birth.zone" = "Zeitzone: %@";
+"birth.zone.missing" = "Diese Uhrzeit gab es an dem Tag nicht, weil die Uhr vorgestellt wurde. Gerechnet wird mit %@.";
+"birth.zone.then" = "Zeitzone: %1$@, damals %2$@";
+"birth.zone.twice" = "Diese Uhrzeit gab es an dem Tag zweimal, weil die Uhr zurückgestellt wurde. Gerechnet wird mit %@; beim anderen Mal kann der Aszendent abweichen.";
 "body.jupiter" = "Jupiter";
 "body.mars" = "Mars";
 "body.mercury" = "Merkur";
@@ -135,6 +138,7 @@
 "core.consent.send.detail" = "Nur das Foto geht verschlüsselt an einen KI-Dienst. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
 "core.consent.send.title" = "%@ liest Stichworte aus deinem Tagebuch-Foto";
 "core.consent.title" = "Kurz bevor wir dein Foto ansehen";
+"core.error.notConfigured" = "Die Foto-Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt. Du kannst den Tag ohne Foto eintragen.";
 "core.onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Aspekta Plus danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Aspekta Plus siehst du, bevor irgendetwas abgebucht wird.";
 "core.onboarding.price.trial" = "Gratis-Auswertungen zum Start: %1$d. Aspekta Plus: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
@@ -144,7 +148,8 @@
 "core.settings.getPremium" = "Aspekta Plus freischalten";
 "core.settings.getPremium.card" = "Mehr auswerten mit Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus ist aktiv";
-"core.settings.privacy.body" = "Kein Konto, keine Cloud. Nur ein Tagebuch-Foto, das du auswerten lässt, geht an den KI-Dienst %@. Wir speichern es nicht. Der Dienst nutzt es nach seinen Bedingungen nicht zum Training und kann es kurz vorhalten. Bei der Ortssuche gehen nur das Suchwort und der gewählte Ort an Apple. Name, Geburtsdatum, Tagebuch und Standort bleiben auf diesem iPhone.";
+"core.settings.privacy.body" = "Kein Konto, keine Cloud. Nur ein Tagebuch-Foto, das du auswerten lässt, geht an den KI-Dienst %@. Wir speichern es nicht. Der Dienst nutzt es nach seinen Bedingungen nicht zum Training und kann es kurz vorhalten. Bei der Ortssuche gehen nur das Suchwort und der gewählte Ort an Apple. Name, Geburtsdatum, Tagebuch und Standort bleiben auf diesem iPhone und in deiner eigenen iPhone-Sicherung.";
+"data.backup" = "Sicherst du dein iPhone mit iCloud oder am Computer, liegen diese Angaben auch in deiner Sicherung. Nur so kommen sie auf ein neues iPhone.";
 "data.header" = "Das verlässt dein iPhone";
 "data.photo" = "Tagebuch-Foto";
 "data.photo.what" = "zum Auswerten an einen KI-Dienst, wir speichern es nicht";
@@ -305,6 +310,7 @@
 "fine.exact" = "%1$@, genau um %2$@";
 "fine.today" = "%@, heute";
 "help.line" = "Wenn es dir gerade schlecht geht: Du musst das nicht allein tragen. Hier findest du kostenlose Hilfe in deinem Land, viele Stellen rund um die Uhr. Bei akuter Gefahr ruf bitte den Notruf.";
+"help.open" = "Dir geht es nicht gut? Hier findest du Hilfe.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Ganze Zeichen";
 "meaning.jupiter" = "Jupiter in %@: wo du wächst und Glück suchst.";
@@ -397,7 +403,7 @@
 "profile.birth" = "Geburtsdaten";
 "profile.export" = "Tagebuch exportieren";
 "profile.export.failed" = "Die Datei ließ sich nicht schreiben. Vielleicht ist der Speicher voll.";
-"profile.export.footer" = "Der Export enthält alle Texte und Stimmungen als Tabelle, aber keine Fotos.";
+"profile.export.footer" = "Der Export enthält Texte, Stimmungen und Stichworte des Tagebuchs als Tabelle, aber keine Fotos, keine Geburtsdaten und keine Personen. Er ist zum Nachlesen da; Aspekta kann ihn nicht wieder einlesen.";
 "profile.houses" = "Häuser";
 "profile.language" = "Sprache";
 "profile.language.footer" = "Stichworte zu neuen Fotos und Rückfragen von iOS wechseln die Sprache erst beim nächsten Öffnen der App.";
@@ -480,6 +486,7 @@
 "sky.focus.below" = "%1$@ steht gerade unter dem Horizont, Richtung %2$@.";
 "sky.focus.up" = "%1$@ steht gerade %2$d° über dem Horizont, Richtung %3$@.";
 "sky.here" = "Dein Standort";
+"sky.here.last" = "Letzter Standort";
 "sky.hint" = "Langsam schwenken. Stimmt die Richtung nicht, bewege das iPhone in einer liegenden Acht.";
 "sky.last" = "Himmel an deinem letzten Standort vom %@ (dortige Uhrzeit)";
 "sky.location.denied" = "Der Standort ist für Aspekta ausgeschaltet. Du kannst ihn in den iPhone-Einstellungen erlauben.";

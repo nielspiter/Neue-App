@@ -43,6 +43,9 @@ struct SkyPlace: Equatable {
                         timeZone: TimeZone(identifier: birth.timeZoneID) ?? .current, birthPlace: birth.placeName)
     }
 
+    /// Name im Kopf von „Himmel“: Geburtsort, „Dein Standort“ oder, wenn er nicht mehr aktuell ist, „Letzter Standort“.
+    var title: String { birthPlace ?? T(isHere ? "sky.here" : "sky.here.last") }
+
     /// Hinweis, für welchen Ort und welche Ortszeit gerechnet wird; nil beim aktuellen Standort.
     var note: String? {
         if let birthPlace { return T("arc.birthplace", birthPlace) }

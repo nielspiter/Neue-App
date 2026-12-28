@@ -133,6 +133,51 @@ struct BirthDraft: Equatable {
     }
 }
 
+/// Wie die eingegebene Ortszeit verstanden wird: mit welchem Zeitversatz, und ob es die Uhrzeit an diesem Tag zweimal oder gar nicht gab.
+/// Beides verschiebt den Aszendenten deutlich, deshalb steht es unter dem Ort und passiert nicht still.
+struct BirthClock: Equatable {
+    enum Kind { case normal, twice, missing }
+
+    let kind: Kind
+    let instant: Date
+    let zone: TimeZone
+
+    /// nil ohne Uhrzeit oder ohne Ort mit Zeitzone.
+    init?(_ draft: BirthDraft) {
+        guard draft.timeKnown, let birth = draft.birthData(needsPlace: true), let zone = TimeZone(identifier: birth.timeZoneID) else { return nil }
+        let calendar = Calendar.gregorian(in: zone), parts: Set<Calendar.Component> = [.day, .hour, .minute]
+        let day = BirthDraft.wall.dateComponents([.day], from: draft.day), time = BirthDraft.wall.dateComponents([.hour, .minute], from: draft.time)
+        let used = calendar.dateComponents(parts, from: birth.instant)
+        self.zone = zone
+        instant = birth.instant
+        if [used.day, used.hour, used.minute] != [day.day, time.hour, time.minute] {
+            kind = .missing
+        } else {
+            // Uhren wurden um 20 Minuten bis 2 Stunden zurückgestellt: Steht dieselbe Uhrzeit in der Nähe noch einmal da?
+            let again = stride(from: 10, through: 180, by: 10).contains { minutes in
+                [-1.0, 1.0].contains { calendar.dateComponents(parts, from: birth.instant.addingTimeInterval($0 * Double(minutes) * 60)) == used }
+            }
+            kind = again ? .twice : .normal
+        }
+    }
+
+    /// „UTC+2“, „UTC−3“, „UTC+5:30“.
+    var offset: String {
+        let seconds = zone.secondsFromGMT(for: instant), minutes = abs(seconds) / 60
+        return "UTC" + (seconds < 0 ? "−" : "+") + String(minutes / 60) + (minutes % 60 == 0 ? "" : String(format: ":%02d", minutes % 60))
+    }
+
+    /// Erste Zeile: Zeitzone mit Versatz. Zweite nur bei doppelter oder fehlender Uhrzeit.
+    var lines: [String] {
+        let first = T("birth.zone.then", zone.identifier, offset)
+        switch kind {
+        case .normal: return [first]
+        case .twice: return [first, T("birth.zone.twice", offset)]
+        case .missing: return [first, T("birth.zone.missing", DateText.time(instant, zone: zone))]
+        }
+    }
+}
+
 /// Tagebuch sichern, ändern, löschen. Meldet Fehler weiter, statt sie zu verschlucken.
 @MainActor
 enum DiaryStore {
@@ -261,6 +306,18 @@ final class Companion {
     }
 
     var birth: BirthData? { try? JSONDecoder().decode(BirthData.self, from: birthJSON) }
+
+    /// Angaben ändern; das Horoskop wird bei jeder Anzeige aus ihnen gerechnet. Klappt das Sichern nicht, bleibt alles, wie es war.
+    @MainActor func update(_ birth: BirthData, context: ModelContext) throws {
+        let before = (name: name, json: birthJSON)
+        birthJSON = try JSONEncoder().encode(birth)
+        name = birth.name
+        do { try context.save() } catch {
+            name = before.name
+            birthJSON = before.json
+            throw error
+        }
+    }
 }
 
 /// Antwort des Proxy-Rezepts `astrologie` (proxy/src/recipes/astrologie.ts): was im Tagebuch-Foto und -Satz steht.

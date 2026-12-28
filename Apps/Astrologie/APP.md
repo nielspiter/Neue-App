@@ -40,11 +40,12 @@ Regen am Fenster, Kaffee am Morgen, Abendessen zu zweit. Vorher wird kein Store-
 | Kamera-Bild Himmel, Lage-Sensoren | nein | – | Himmel-Ansicht (nicht gespeichert) |
 | Standort | nein | – | Himmel und Winkelbild; auf 0,1° gerundet mit Zeitzone und Zeitpunkt gemerkt, nach 12 Stunden oder Zonenwechsel „letzter Standort“; entzogene Erlaubnis und „Alle Daten löschen“ entfernen ihn |
 | Sprache, Land des iPhones, Zufalls-Kennung | ja | nur mit dem Tagebuch-Foto, an den Proxy (Sprache auch an die KI) | Antwort-Sprache, Begrenzung je Minute. Kennung und Gratis-Zähler liegen im Schlüsselbund und überleben das Löschen der App; „Alle Daten löschen“ entfernt die Kennung |
-| Vergleichs-Personen | nein | – | Synastrie auf dem Gerät |
+| Vergleichs-Personen | nein | – | Synastrie auf dem Gerät; änderbar |
+| Alles, was auf dem Gerät liegt | nur in der eigenen iPhone-Sicherung (iCloud oder Computer) | wenn der Nutzer sichert, an Apple oder den eigenen Computer | Umzug auf ein neues iPhone; steht im Profil und in privacy.html |
 
 ## Schutz
 Altersgrenze 16+ (geprüft am eingegebenen Geburtsdatum), Hinweis „Unterhaltung und Selbstbeobachtung, keine Wissenschaft“ (Heute + Profil), Hilfe-Hinweis bei belastenden
-Worten im Tagebuch-Satz oder Foto (findahelpline.com), keine Aussagen zu Gesundheit, Geld, Tod, Trennung (Texte + Rezept).
+Worten im Tagebuch-Satz oder Foto (`SupportCheck`, 8 Sprachen) und immer erreichbar über eine leise Zeile beim Eintragen und im Profil (`HelpOffer`, findahelpline.com), keine Aussagen zu Gesundheit, Geld, Tod, Trennung (Texte + Rezept).
 
 ## Texte
 `texte/de_en.py` (DE + EN) und `texte/<sprache>.json` (fr es it pt nl pl) → `python3 Apps/Astrologie/texte/build.py`.
@@ -71,6 +72,9 @@ Der Einstieg zeigt die echte Mondphase von heute (`WelcomeDome`).
 ## Tagebuch-Tag
 Jeder Eintrag hat einen wählbaren Tag; vor 4 Uhr morgens ist der Vortag eingestellt. Die Zeitzone des Eintrags wird mitgespeichert (`zoneID`, nur auf dem Gerät), damit er nach
 einer Reise an seinem Tag bleibt. Die Stimmung ist nie vorausgewählt; das Foto gibt nur einen Hinweis. Abzeichen zählen Tage, nicht Einträge.
+
+## Foto-Auswertung ohne Adresse
+Fehlt im Bau `ProxyBaseURL`, sagt die App „Es wurde nichts verschickt“; kein Eintrag, kein Zähler. Das Beispiel `DemoDiary.json` gibt es nur mit `-shotScan YES` (`AppRecipe.demoResult`).
 
 ## Muster-Bericht
 Alle Transite jedes Tages, immer mit den heutigen Geburtsdaten neu gerechnet; gespeicherte Schlüssel gelten nur noch, wenn Geburtsdaten fehlen. Geprüft wird nach

@@ -60,6 +60,9 @@
 "birth.time.unknown" = "Geen probleem: we rekenen met 12 uur 's middags. Ascendant en huizen laten we dan weg, omdat ze zonder tijd niet kloppen.";
 "birth.title" = "Je geboorte";
 "birth.zone" = "Tijdzone: %@";
+"birth.zone.missing" = "Dit tijdstip bestond die dag niet, omdat de klok werd vooruitgezet. We rekenen met %@.";
+"birth.zone.then" = "Tijdzone: %1$@, toen %2$@";
+"birth.zone.twice" = "Dit tijdstip kwam die dag twee keer voor, omdat de klok werd teruggezet. We rekenen met %@; bij het andere kan de ascendant afwijken.";
 "body.jupiter" = "Jupiter";
 "body.mars" = "Mars";
 "body.mercury" = "Mercurius";
@@ -135,6 +138,7 @@
 "core.consent.send.detail" = "Alleen de foto gaat versleuteld naar een AI-dienst. Wij bewaren hem niet en hij wordt niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Locatie en cameragegevens worden verwijderd.";
 "core.consent.send.title" = "%@ haalt trefwoorden uit je dagboekfoto";
 "core.consent.title" = "Voordat we je foto bekijken";
+"core.error.notConfigured" = "De foto-analyse is nu niet beschikbaar. Er is niets verstuurd. Je kunt de dag zonder foto noteren.";
 "core.onboarding.price" = "Gratis analyses om mee te beginnen: %1$d. Daarna Aspekta Plus voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.onboarding.price.free" = "Gratis analyses om mee te beginnen: %d. De prijs van Aspekta Plus zie je voordat er iets wordt afgeschreven.";
 "core.onboarding.price.trial" = "Gratis analyses om mee te beginnen: %1$d. Aspekta Plus: %4$d dagen gratis proberen, daarna %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
@@ -144,7 +148,8 @@
 "core.settings.getPremium" = "Aspekta Plus ontgrendelen";
 "core.settings.getPremium.card" = "Meer analyseren met Aspekta Plus";
 "core.settings.premiumActive" = "Aspekta Plus is actief";
-"core.settings.privacy.body" = "Geen account, geen cloud. Alleen een dagboekfoto die je laat bekijken gaat naar de AI-dienst %@. Wij bewaren die niet. Volgens de voorwaarden gebruikt de dienst die niet voor training en kan die kort bewaren. Bij het zoeken van een plaats gaan alleen het zoekwoord en de gekozen plaats naar Apple. Naam, geboortedatum, dagboek en locatie blijven op deze iPhone.";
+"core.settings.privacy.body" = "Geen account, geen cloud. Alleen een dagboekfoto die je laat bekijken gaat naar de AI-dienst %@. Wij bewaren die niet. Volgens de voorwaarden gebruikt de dienst die niet voor training en kan die kort bewaren. Bij het zoeken van een plaats gaan alleen het zoekwoord en de gekozen plaats naar Apple. Naam, geboortedatum, dagboek en locatie blijven op deze iPhone en in je eigen reservekopie.";
+"data.backup" = "Maak je een reservekopie van je iPhone met iCloud of op een computer, dan staan deze gegevens ook daarin. Alleen zo komen ze op een nieuwe iPhone.";
 "data.header" = "Dit verlaat je iPhone";
 "data.photo" = "Dagboekfoto";
 "data.photo.what" = "naar een AI-dienst voor analyse, wij slaan haar niet op";
@@ -305,6 +310,7 @@
 "fine.exact" = "%1$@, precies om %2$@";
 "fine.today" = "%@, vandaag";
 "help.line" = "Gaat het even niet goed met je? Je hoeft het niet alleen te dragen. Hier vind je gratis hulp in jouw land, vaak dag en nacht. Bel bij direct gevaar het alarmnummer.";
+"help.open" = "Gaat het niet goed met je? Hier vind je hulp.";
 "houses.placidus" = "Placidus";
 "houses.whole" = "Hele tekens";
 "meaning.jupiter" = "Jupiter in %@: waar je groeit en geluk zoekt.";
@@ -397,7 +403,7 @@
 "profile.birth" = "Geboortegegevens";
 "profile.export" = "Dagboek exporteren";
 "profile.export.failed" = "Het bestand kon niet worden gemaakt. Misschien is de opslag vol.";
-"profile.export.footer" = "De export bevat alle teksten en stemmingen als tabel, maar geen foto's.";
+"profile.export.footer" = "De export bevat de teksten, stemmingen en trefwoorden van je dagboek als tabel, maar geen foto's, geboortegegevens of personen. Hij is om na te lezen; Aspekta kan hem niet weer inlezen.";
 "profile.houses" = "Huizen";
 "profile.language" = "Taal";
 "profile.language.footer" = "Trefwoorden bij nieuwe foto's en vragen van iOS wisselen van taal als je de app opnieuw opent.";
@@ -480,6 +486,7 @@
 "sky.focus.below" = "%1$@ staat nu onder de horizon, richting %2$@.";
 "sky.focus.up" = "%1$@ staat nu %2$d° boven de horizon, richting %3$@.";
 "sky.here" = "Jouw locatie";
+"sky.here.last" = "Laatste locatie";
 "sky.hint" = "Beweeg langzaam. Klopt de richting niet, maak dan een acht met je iPhone.";
 "sky.last" = "Hemel op je laatste locatie van %@ (tijd daar)";
 "sky.location.denied" = "Locatie staat uit voor Aspekta. Je kunt dit toestaan in de iPhone-instellingen.";

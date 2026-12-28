@@ -1,5 +1,10 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
+## Stand 28.12.2026: Nachbesserung nach der Funktionsprüfung (M1, K1–K8)
+- Beispiel-Auswertung nur noch für Bildschirmfotos; Hilfe immer erreichbar, Wortliste erweitert (`SupportCheck.swift`); Zeitversatz unter dem Geburtsort (`BirthClock`);
+  Person änderbar; Sicherung und Export ehrlich erklärt; `C617.1`. Tests: `Tests/NachbesserungTests.swift`. Neue Startargumente: `-shotHelp YES`, `-shotEditPerson YES`.
+- Offen beim Inhaber: Name, Anschrift und E-Mail auf `privacy.html` und `support.html`.
+
 ## Stand 22.12.2026, abends: Funde der Vorprüfung behoben (N1–N8 und kleinere)
 - Neu: Tagessatz aus dem tragenden Mond-Winkel (83 Sätze × 8 Sprachen), Muster-Bericht mit vollständigen Transiten und festen Prüftagen, Standort mit Zeitzone und
   Zeitpunkt, Vergleich „viel gemeinsam“, Krisen-Hinweis in 8 Sprachen mit Link, Geburtsdaten unabhängig von Kalender und Sommerzeit des iPhones.

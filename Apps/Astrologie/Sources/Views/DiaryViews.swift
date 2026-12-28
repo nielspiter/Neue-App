@@ -8,6 +8,8 @@ import PhotoCore
 struct DiaryEntrySheet: View {
     let image: UIImage?
     let reading: DiaryReading?
+    /// Hat das Foto für `reading` das iPhone verlassen? Nur dann steht das da.
+    let wasSent: Bool
     let birth: BirthData?
     let editing: DiaryEntry?
     let onDone: (_ saved: Bool) -> Void
@@ -28,9 +30,10 @@ struct DiaryEntrySheet: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     /// `preset`: Vorbelegung nur für Bildschirmfotos (`-shotDay YES`).
-    init(image: UIImage?, reading: DiaryReading?, birth: BirthData?, editing: DiaryEntry? = nil, preset: (mood: Int, text: String)? = nil, onDone: @escaping (Bool) -> Void) {
+    init(image: UIImage?, reading: DiaryReading?, wasSent: Bool = true, birth: BirthData?, editing: DiaryEntry? = nil, preset: (mood: Int, text: String)? = nil, onDone: @escaping (Bool) -> Void) {
         self.image = image ?? editing?.photo.flatMap(UIImage.init(data:))
         self.reading = reading
+        self.wasSent = wasSent
         self.birth = birth
         self.editing = editing
         self.onDone = onDone
@@ -71,7 +74,7 @@ struct DiaryEntrySheet: View {
                 Text(T("diary.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                if reading?.needsSupport == true || SupportCheck.needsHelp(text) { HelpNote().padding(.top, 16) }
+                HelpOffer(isDetected: reading?.needsSupport == true || SupportCheck.needsHelp(text))
                 if let reading, !reading.reflection.isEmpty {
                     InkLabel(text: T("diary.reflection")).padding(.top, 22)
                     Text(reading.reflection).font(InkFont.text(17)).foregroundStyle(Ink.ink)
@@ -129,13 +132,16 @@ struct DiaryEntrySheet: View {
         InkButton(title: T(editing == nil ? "diary.save" : "common.save"), action: save).disabled(mood == nil)
     }
 
+    /// Satz unter den Stichworten; nil, wenn nichts verschickt wurde.
+    static func sentNote(wasSent: Bool) -> String? { wasSent ? T("diary.photo.sent") : nil }
+
     /// Was die Auswertung erkannt hat, und dass das Foto dafür das iPhone verlassen hat. Nur nach einer Auswertung.
     private func seen(_ reading: DiaryReading) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if !reading.keywords.isEmpty {
                 Text(T("diary.seen") + ": " + reading.keywords.joined(separator: ", ")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
             }
-            Text(T("diary.photo.sent")).font(InkFont.small()).foregroundStyle(Ink.mute)
+            if let note = Self.sentNote(wasSent: wasSent) { Text(note).font(InkFont.small()).foregroundStyle(Ink.mute) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -183,6 +189,32 @@ struct HelpNote: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// Hilfe ist immer erreichbar: nach belastenden Worten steht der Hinweis gleich da, sonst eine leise Zeile, die ihn öffnet.
+/// So hängt das Angebot nie allein an der Erkennung (`SupportCheck`).
+struct HelpOffer: View {
+    enum Look { case note, link }
+    static func look(isDetected: Bool, isOpen: Bool) -> Look { isDetected || isOpen ? .note : .link }
+
+    var isDetected = false
+    /// `-shotHelp YES`: nur für Bildschirmfotos.
+    @State private var isOpen = UserDefaults.standard.bool(forKey: "shotHelp")
+
+    var body: some View {
+        switch Self.look(isDetected: isDetected, isOpen: isOpen) {
+        case .note: HelpNote().padding(.top, 16)
+        case .link:
+            Button { isOpen = true } label: {
+                Text(T("help.open")).font(InkFont.small()).underline().foregroundStyle(Ink.mute)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
 
@@ -344,47 +376,6 @@ struct FlowLayout: Layout {
         for (view, place) in zip(subviews, rows(bounds.width, subviews)) {
             view.place(at: CGPoint(x: bounds.minX + place.origin.x, y: bounds.minY + place.origin.y), proposal: ProposedViewSize(place.size))
         }
-    }
-}
-
-/// Einfache Prüfung auf belastende Worte im Tagebuch-Satz (SOLL P10). Zeigt nur einen ruhigen Hilfe-Hinweis, bewertet nichts, speichert
-/// nichts, sendet nichts. Geprüft werden immer alle Sprachen: Viele schreiben nicht in der Sprache der App. Lieber einmal zu viel.
-enum SupportCheck {
-    /// Wortfolgen in Kleinbuchstaben ohne Akzente und Satzzeichen (so wird auch der Satz verglichen); ein Treffer beginnt am Wortanfang.
-    static let phrases: [String: [String]] = [
-        "de": ["suizid", "selbstmord", "mich umbringen", "mich umzubringen", "bringe mich um", "bring mich um", "nicht mehr leben", "will sterben", "mochte sterben",
-               "wurde am liebsten sterben", "lieber tot", "ware tot", "nicht mehr aufwachen", "das leben nehmen", "leben beenden", "will nicht mehr da sein", "mochte nicht mehr da sein",
-               "keinen sinn mehr", "mich ritzen", "mich geritzt", "ritze mich", "mich selbst verletz", "verletze mich selbst", "mir etwas antun",
-               "mir was antun"],
-        "en": ["suicide", "suicidal", "kill myself", "killing myself", "want to die", "wanna die", "wish i was dead", "wish i were dead",
-               "better off dead", "end my life", "take my own life", "dont want to live", "do not want to live", "dont want to be here anymore",
-               "no reason to live", "self harm", "selfharm", "want to hurt myself", "hurting myself", "cutting myself"],
-        "fr": ["suicide", "suicidaire", "me suicider", "me tuer", "envie de mourir", "veux mourir", "voudrais mourir", "plus envie de vivre",
-               "veux plus vivre", "en finir avec la vie", "mettre fin a mes jours", "mieux mort", "me faire du mal", "me mutiler", "me scarifi"],
-        "es": ["suicid", "matarme", "quiero morir", "quisiera morir", "querer morir", "ganas de morir", "no quiero vivir", "no quiero seguir viviendo",
-               "quitarme la vida", "acabar con mi vida", "estaria mejor muert", "hacerme dano", "me hago dano", "autolesi", "cortarme los brazos", "cortarme las venas"],
-        "it": ["suicid", "uccidermi", "ammazzarmi", "voglio morire", "vorrei morire", "voglia di morire", "non voglio piu vivere", "togliermi la vita",
-               "farla finita", "vorrei essere mort", "farmi del male", "mi faccio del male", "autolesion", "tagliarmi le vene", "tagliarmi le braccia"],
-        "pt": ["suicid", "matar me", "me matar", "quero morrer", "queria morrer", "vontade de morrer", "nao quero viver", "nao quero mais viver",
-               "tirar a minha vida", "acabar com a minha vida", "estar morto", "estar morta", "magoar me", "me machucar", "automutila", "cortar os pulsos"],
-        "nl": ["zelfmoord", "suicide", "mezelf van kant", "wil dood", "wil sterven", "wil niet meer leven", "niet meer leven", "was ik maar dood",
-               "einde aan mijn leven", "van het leven beroven", "mezelf pijn doen", "mezelf snijden", "snijd mezelf", "zelfbeschadig"],
-        "pl": ["samoboj", "zabic sie", "sie zabic", "zabije sie", "sie zabije", "chce umrzec", "chcialbym umrzec", "chcialabym umrzec", "nie chce zyc",
-               "nie chce juz zyc", "odebrac sobie zycie", "skonczyc ze soba", "wolalbym nie zyc", "wolalabym nie zyc", "zrobic sobie krzywde",
-               "krzywdze sie", "okaleczam", "okaleczyc sie", "tne sie"]
-    ]
-
-    static func normalized(_ text: String) -> String {
-        let plain = text.replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "Ł", with: "l")
-            .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()
-        let words = plain.map { $0.isLetter || $0.isNumber ? $0 : " " }
-        return " " + String(words).split(separator: " ").joined(separator: " ") + " "
-    }
-
-    static func needsHelp(_ text: String) -> Bool {
-        let sentence = normalized(text)
-        return phrases.values.contains { list in list.contains { sentence.contains(" " + $0) } }
     }
 }
 

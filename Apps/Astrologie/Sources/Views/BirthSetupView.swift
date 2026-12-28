@@ -99,7 +99,7 @@ struct BirthForm: View {
                 }
             }
             .listRowBackground(Ink.card)
-            PlaceSection(place: $draft.place, footer: T(needsPlace || draft.timeKnown ? "birth.place.footer" : "birth.place.optional"))
+            PlaceSection(place: $draft.place, zoneLines: BirthClock(draft)?.lines, footer: T(needsPlace || draft.timeKnown ? "birth.place.footer" : "birth.place.optional"))
             Section {
                 Text(note).font(InkFont.small()).foregroundStyle(Ink.mute)
                 if let saveButton { saveButton.listRowInsets(EdgeInsets()) }
@@ -191,6 +191,8 @@ final class PlaceFinder {
 
 struct PlaceSection: View {
     @Binding var place: PlaceChoice?
+    /// Zeitzone mit dem gerechneten Versatz (`BirthClock`); nil = nur die Zeitzone nennen.
+    let zoneLines: [String]?
     let footer: String
     @State private var finder = PlaceFinder()
     @State private var query = ""
@@ -201,7 +203,9 @@ struct PlaceSection: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(place.name).foregroundStyle(Ink.ink)
-                        Text(T("birth.zone", place.timeZoneID ?? "–")).font(.caption).foregroundStyle(Ink.mute)
+                        ForEach(zoneLines ?? [T("birth.zone", place.timeZoneID ?? "–")], id: \.self) { line in
+                            Text(line).font(.caption).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     Spacer()
                     Button(T("birth.place.change")) { self.place = nil; query = "" }.foregroundStyle(Ink.midnight)

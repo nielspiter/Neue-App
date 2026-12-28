@@ -129,7 +129,7 @@ struct SkyScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("sky.title")).font(InkFont.title(34)).tracking(-0.8).foregroundStyle(Ink.onSky)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("sky.sub", place.birthPlace ?? T("sky.here"), DateText.time(now, zone: place.timeZone), look.illuminated.percent))
+            Text(T("sky.sub", place.title, DateText.time(now, zone: place.timeZone), look.illuminated.percent))
                 .font(InkFont.text(15)).foregroundStyle(Ink.skyMute)
         }
         .fixedSize(horizontal: false, vertical: true)

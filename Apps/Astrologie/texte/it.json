@@ -289,10 +289,10 @@
  "profile.language.footer": "Le parole chiave delle nuove foto e le richieste di iOS cambiano lingua alla prossima apertura dell'app.",
  "profile.reminder.blocked": "Le notifiche sono disattivate per Aspekta, quindi non è previsto nulla. Puoi consentirle nelle impostazioni.",
  "profile.reminder.next": "Prossima notifica: %1$@, %2$@. Previste per %3$d giorni; ogni apertura le prolunga.",
- "profile.export.footer": "L'esportazione contiene testi e umori in una tabella, ma non le foto.",
+ "profile.export.footer": "L'esportazione contiene testi, umori e parole chiave del diario in una tabella, ma non foto, dati di nascita o persone. Serve per rileggere; Aspekta non può importarla di nuovo.",
  "profile.export.failed": "Impossibile scrivere il file. Forse la memoria è piena.",
  "core.settings.delete.message": "Vengono eliminati dati di nascita, diario con tutte le foto e parole chiave, confronti, posizione memorizzata, notifiche, distintivi e impostazioni. Restano solo la lingua, il contatore delle analisi gratuite e l'abbonamento.",
- "core.settings.privacy.body": "Nessun account, nessun cloud. Solo una foto del diario che fai analizzare va al servizio di IA %@. Noi non la salviamo. Secondo le sue condizioni il servizio non la usa per l'addestramento e può conservarla per breve tempo. Per la ricerca del luogo, ad Apple vanno solo la parola cercata e il luogo scelto. Nome, data di nascita, diario e posizione restano su questo iPhone.",
+ "core.settings.privacy.body": "Nessun account, nessun cloud. Solo una foto del diario che fai analizzare va al servizio di IA %@. Noi non la salviamo. Secondo le sue condizioni il servizio non la usa per l'addestramento e può conservarla per breve tempo. Per la ricerca del luogo, ad Apple vanno solo la parola cercata e il luogo scelto. Nome, data di nascita, diario e posizione restano su questo iPhone e nel tuo backup personale.",
  "demo.kw.dinner": "Pasta, Cena, Formaggio",
  "demo.kw.breakfast": "Colazione, Uovo fritto, Tè",
  "today.because.none": "Oggi nessun pianeta veloce tocca il tuo tema.",
@@ -590,5 +590,12 @@
  "advice.good.neptune": "buono per la fantasia",
  "advice.tense.neptune": "chiedi i dettagli",
  "advice.good.pluto": "buono per cambiare",
- "advice.tense.pluto": "lascia un po' andare"
+ "advice.tense.pluto": "lascia un po' andare",
+ "core.error.notConfigured": "L'analisi delle foto al momento non è disponibile. Non è stato inviato nulla. Puoi annotare la giornata senza foto.",
+ "sky.here.last": "Ultima posizione",
+ "help.open": "Non stai bene? Qui trovi aiuto.",
+ "birth.zone.then": "Fuso orario: %1$@, allora %2$@",
+ "birth.zone.twice": "Quell'ora c'è stata due volte quel giorno, perché l'orologio è stato spostato indietro. Calcoliamo con %@; con l'altra l'ascendente può essere diverso.",
+ "birth.zone.missing": "Quell'ora non c'è stata quel giorno, perché l'orologio è stato spostato in avanti. Calcoliamo con %@.",
+ "data.backup": "Se fai il backup dell'iPhone su iCloud o sul computer, questi dati sono anche nel tuo backup. Solo così arrivano su un nuovo iPhone."
 }

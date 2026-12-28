@@ -14,7 +14,11 @@ enum SkyClock {
 
 /// Nur für Bildschirmfotos (`-shotBottom YES`): Seite beginnt am unteren Ende.
 enum ShotArgs {
-    static var anchor: UnitPoint? { UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil }
+    static var anchor: UnitPoint? {
+        if UserDefaults.standard.bool(forKey: "shotBottom") { return .bottom }
+        // Die Hilfe steht im Profil in der Mitte der Seite.
+        return UserDefaults.standard.bool(forKey: "shotHelp") ? .center : nil
+    }
 }
 
 /// Wie der Mond gerade aussieht: Anteil im Licht, Richtung der hellen Seite und Neigung der Scheibe.

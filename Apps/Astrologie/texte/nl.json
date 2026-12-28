@@ -289,10 +289,10 @@
  "profile.language.footer": "Trefwoorden bij nieuwe foto's en vragen van iOS wisselen van taal als je de app opnieuw opent.",
  "profile.reminder.blocked": "Meldingen staan uit voor Aspekta, dus er is niets gepland. Je kunt ze toestaan in de instellingen.",
  "profile.reminder.next": "Volgende melding: %1$@, %2$@. Gepland voor %3$d dagen; elke keer openen verlengt dit.",
- "profile.export.footer": "De export bevat alle teksten en stemmingen als tabel, maar geen foto's.",
+ "profile.export.footer": "De export bevat de teksten, stemmingen en trefwoorden van je dagboek als tabel, maar geen foto's, geboortegegevens of personen. Hij is om na te lezen; Aspekta kan hem niet weer inlezen.",
  "profile.export.failed": "Het bestand kon niet worden gemaakt. Misschien is de opslag vol.",
  "core.settings.delete.message": "Verwijderd worden geboortegegevens, dagboek met alle foto's en trefwoorden, vergelijkingen, onthouden locatie, meldingen, badges en instellingen. Alleen de taal, de teller van gratis analyses en je abonnement blijven.",
- "core.settings.privacy.body": "Geen account, geen cloud. Alleen een dagboekfoto die je laat bekijken gaat naar de AI-dienst %@. Wij bewaren die niet. Volgens de voorwaarden gebruikt de dienst die niet voor training en kan die kort bewaren. Bij het zoeken van een plaats gaan alleen het zoekwoord en de gekozen plaats naar Apple. Naam, geboortedatum, dagboek en locatie blijven op deze iPhone.",
+ "core.settings.privacy.body": "Geen account, geen cloud. Alleen een dagboekfoto die je laat bekijken gaat naar de AI-dienst %@. Wij bewaren die niet. Volgens de voorwaarden gebruikt de dienst die niet voor training en kan die kort bewaren. Bij het zoeken van een plaats gaan alleen het zoekwoord en de gekozen plaats naar Apple. Naam, geboortedatum, dagboek en locatie blijven op deze iPhone en in je eigen reservekopie.",
  "demo.kw.dinner": "Pasta, Avondeten, Kaas",
  "demo.kw.breakfast": "Ontbijt, Gebakken ei, Thee",
  "today.because.none": "Vandaag raakt geen snelle planeet je horoscoop.",
@@ -590,5 +590,12 @@
  "advice.good.neptune": "goed voor fantasie",
  "advice.tense.neptune": "vraag liever goed door",
  "advice.good.pluto": "goed voor verandering",
- "advice.tense.pluto": "laat ook eens los"
+ "advice.tense.pluto": "laat ook eens los",
+ "core.error.notConfigured": "De foto-analyse is nu niet beschikbaar. Er is niets verstuurd. Je kunt de dag zonder foto noteren.",
+ "sky.here.last": "Laatste locatie",
+ "help.open": "Gaat het niet goed met je? Hier vind je hulp.",
+ "birth.zone.then": "Tijdzone: %1$@, toen %2$@",
+ "birth.zone.twice": "Dit tijdstip kwam die dag twee keer voor, omdat de klok werd teruggezet. We rekenen met %@; bij het andere kan de ascendant afwijken.",
+ "birth.zone.missing": "Dit tijdstip bestond die dag niet, omdat de klok werd vooruitgezet. We rekenen met %@.",
+ "data.backup": "Maak je een reservekopie van je iPhone met iCloud of op een computer, dan staan deze gegevens ook daarin. Alleen zo komen ze op een nieuwe iPhone."
 }

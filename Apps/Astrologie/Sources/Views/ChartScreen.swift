@@ -309,17 +309,25 @@ extension Companion {
     var displayName: String { name.isEmpty ? T("compare.someone") : name }
 }
 
-/// Eingabe einer Person zum Vergleich: dieselben Felder wie bei den eigenen Daten; der Ort ist nur mit Uhrzeit nötig.
+/// Eingabe einer Person zum Vergleich, neu oder zum Ändern: dieselben Felder wie bei den eigenen Daten; der Ort ist nur mit Uhrzeit nötig.
 struct CompanionForm: View {
+    let title: String
     let onSave: (BirthData) -> Void
     let onCancel: () -> Void
-    @State private var draft = BirthDraft(timeKnown: false)
+    @State private var draft: BirthDraft
+
+    init(existing: BirthData? = nil, onSave: @escaping (BirthData) -> Void, onCancel: @escaping () -> Void) {
+        title = T(existing == nil ? "compare.add" : "diary.edit")
+        self.onSave = onSave
+        self.onCancel = onCancel
+        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false))
+    }
 
     var body: some View {
         NavigationStack {
             BirthForm(draft: $draft, note: T("compare.form.note"), needsPlace: false)
                 .background(Ink.sheet.ignoresSafeArea())
-                .navigationTitle(T("compare.add"))
+                .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) }
@@ -391,6 +399,8 @@ struct CompareDetail: View {
     @State private var selected: Planet?
     /// Welche der drei engsten Verbindungen in der Zeichnung kräftig ist.
     @State private var picked = 0
+    @State private var editing = UserDefaults.standard.bool(forKey: "shotEditPerson")
+    @State private var saveFailed = false
     @State private var confirmDelete = false
     @State private var isGone = false
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotAllLinks")
@@ -422,6 +432,21 @@ struct CompareDetail: View {
         .navigationTitle(isGone ? "" : companion.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button(T("diary.edit")) { editing = true } }
+        }
+        .sheet(isPresented: $editing) {
+            CompanionForm(existing: companion.birth) { birth in
+                editing = false
+                // Andere Angaben, andere Verbindungen: Die Auswahl von vorher passt nicht mehr.
+                picked = 0
+                selected = nil
+                do { try companion.update(birth, context: context) } catch { saveFailed = true }
+            } onCancel: {
+                editing = false
+            }
+        }
+        .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
         .confirmationDialog(T("compare.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("compare.delete"), role: .destructive) {
                 isGone = true

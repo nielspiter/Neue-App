@@ -289,10 +289,10 @@
  "profile.language.footer": "Słowa kluczowe do nowych zdjęć i pytania iOS zmienią język po ponownym otwarciu aplikacji.",
  "profile.reminder.blocked": "Powiadomienia są wyłączone dla Aspekta, więc nic nie zaplanowano. Możesz je włączyć w ustawieniach.",
  "profile.reminder.next": "Następne powiadomienie: %1$@, %2$@. Zaplanowano na %3$d dni; każde otwarcie to przedłuża.",
- "profile.export.footer": "Eksport zawiera wszystkie teksty i nastroje w tabeli, ale bez zdjęć.",
+ "profile.export.footer": "Eksport zawiera teksty, nastroje i słowa kluczowe dziennika w tabeli, ale bez zdjęć, danych urodzenia i osób. Służy do czytania; Aspekta nie wczyta go z powrotem.",
  "profile.export.failed": "Nie udało się zapisać pliku. Może brakuje miejsca.",
  "core.settings.delete.message": "Usunięte zostaną dane urodzenia, dziennik ze wszystkimi zdjęciami i słowami kluczowymi, porównania, zapamiętana lokalizacja, powiadomienia, odznaki i ustawienia. Zostają tylko język, licznik darmowych analiz i subskrypcja.",
- "core.settings.privacy.body": "Bez konta i bez chmury. Tylko zdjęcie z dziennika, które dasz do analizy, trafia do usługi AI %@. Nie zapisujemy go. Zgodnie z warunkami usługa nie używa go do trenowania i może je krótko przechować. Przy wyszukiwaniu miejsca do Apple trafia tylko szukane słowo i wybrane miejsce. Imię, data urodzenia, dziennik i lokalizacja zostają na tym iPhonie.",
+ "core.settings.privacy.body": "Bez konta i bez chmury. Tylko zdjęcie z dziennika, które dasz do analizy, trafia do usługi AI %@. Nie zapisujemy go. Zgodnie z warunkami usługa nie używa go do trenowania i może je krótko przechować. Przy wyszukiwaniu miejsca do Apple trafia tylko szukane słowo i wybrane miejsce. Imię, data urodzenia, dziennik i lokalizacja zostają na tym iPhonie i w twojej własnej kopii zapasowej.",
  "demo.kw.dinner": "Makaron, Kolacja, Ser",
  "demo.kw.breakfast": "Śniadanie, Jajko sadzone, Herbata",
  "today.because.none": "Dziś żadna szybka planeta nie dotyka twojego horoskopu.",
@@ -590,5 +590,12 @@
  "advice.good.neptune": "dobry czas na wyobraźnię",
  "advice.tense.neptune": "dopytaj o szczegóły",
  "advice.good.pluto": "dobry czas na zmiany",
- "advice.tense.pluto": "odpuść trochę kontrolę"
+ "advice.tense.pluto": "odpuść trochę kontrolę",
+ "core.error.notConfigured": "Analiza zdjęć jest teraz niedostępna. Nic nie zostało wysłane. Możesz zapisać dzień bez zdjęcia.",
+ "sky.here.last": "Ostatnia lokalizacja",
+ "help.open": "Źle się czujesz? Tu znajdziesz pomoc.",
+ "birth.zone.then": "Strefa czasowa: %1$@, wtedy %2$@",
+ "birth.zone.twice": "Ta godzina wystąpiła tego dnia dwa razy, bo cofnięto zegary. Liczymy z %@; przy drugiej ascendent może być inny.",
+ "birth.zone.missing": "Ta godzina nie istniała tego dnia, bo zegary przesunięto do przodu. Liczymy z %@.",
+ "data.backup": "Jeśli robisz kopię zapasową iPhone’a w iCloud lub na komputerze, te dane są też w twojej kopii. Tylko tak trafią na nowego iPhone’a."
 }
