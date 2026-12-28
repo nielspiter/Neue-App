@@ -3,17 +3,18 @@
 Grundlage: `nachpruefung/MedizinWissen.md` (N1 bis N7, K1 bis K14). Ausgangsstand `c6dc4be75f26ff5cb1b8dbd7c3536d0e8c9e226d`.
 
 ## Stand
-- App-Zweig `claude/medizinwissen-leitbild`: `bbb561d87840b3e83bf2d74708cacdfcac53ce8f` (vorgespult, [skip ci]).
-- Drei Kern-Commits darin:
-  1. `d582369ad13ba5bcc801a900550d66ed1fe3ef51` Schwärzung sucht ganze Wörter (für Rotstift und Briefklar).
-  2. `d378dc054b97208305579d6432d1c71992511007` Rückfrage vor dem Entfernen erkannter Balken, Voreinstellung aus, andere Apps unverändert.
-  3. `3632b5fb7043345f35249ec0574ebcaeba210037` Ergebnisse nicht in die Geräte-Sicherung, unverändert übernommen aus `2937236bb8a0cabc16895ff62481c88ee0a48842`.
-- Prüfzweig `claude/pruef-medizinwissen1`: `3c22635106c5cd24dea117bd86fb69a0ab7fe94a` (App-Stand plus die drei Änderungen an CI-Dateien und App-Liste).
+- App-Zweig `claude/medizinwissen-leitbild`: `650227aff6cbcef4a6a8123394bf800b4cadb5c6` (vorgespult, [skip ci]).
+- Vier Kern-Commits darin, in dieser Reihenfolge zu übernehmen (1 nie ohne 4):
+  1. `d582369ad13ba5bcc801a900550d66ed1fe3ef51` Schwärzung sucht ganze Wörter.
+  2. `d378dc054b97208305579d6432d1c71992511007` Rückfrage vor dem Entfernen erkannter Balken, Voreinstellung aus.
+  3. `3632b5fb7043345f35249ec0574ebcaeba210037` Ergebnisse nicht in die Geräte-Sicherung, unverändert aus `2937236bb8a0cabc16895ff62481c88ee0a48842`.
+  4. `af0e80ddcc314683bfc368287fe1d8c645866132` Schwärzung: Mehrzahl, zusammengesetzte Feldwörter, Name in eigener Zeile (R1, R2).
+- Prüfzweig `claude/pruef-medizinwissen1`: `0fa8d85529bb8b506224178eca1b52f8d6496004` (App-Stand plus die drei Änderungen an CI-Dateien und App-Liste).
 
 ## Prüflauf
-- Bau, App-Tests und Kern-Tests (CI): Lauf 52204028539. Voller Fotosatz: Lauf 52204031232. Beide am 28.12. gestartet, bei Übergabe ohne Ergebnis.
-- Die früheren Läufe 52201941490, 52203091542 und 52201940664 sind abgebrochen; keiner hatte mit dem Bauen begonnen.
-- Vorab unter Linux (Attrappen statt SwiftData und XCTest, ohne Oberfläche): neue Tests und 26 vorhandene Logik-Tests, 423 Prüfungen, 0 Fehler, auch mit Zeitzone Los Angeles und Tokio. Das ersetzt den Xcode-Bau nicht. Nach der Ergänzung (Rückfrage, Sicherung) schlägt dort nur die neue Prüfung des Sicherungs-Kennzeichens an, das es unter Linux nicht gibt; Rückfrage und Sicherung sind also noch nirgends gelaufen.
+- Bau, App-Tests und Kern-Tests (CI): Lauf 52205177022. Voller Fotosatz: Lauf 52205179527. Beide am 28.12. gestartet, bei Übergabe ohne Ergebnis.
+- Alle früheren Läufe des Prüfzweigs sind abgebrochen; keiner hatte mit dem Bauen begonnen.
+- Vorab unter Linux (Attrappen statt SwiftData und XCTest, ohne Oberfläche): Stand `650227aff`: neue Tests und 26 vorhandene Logik-Tests, 437 Prüfungen, 1 Fehler (Sicherungs-Kennzeichen, siehe unten); dazu 40 Prüfungen der Kern-Schwärzung, 0 Fehler. Los Angeles und Tokio nur beim ersten Stand geprüft (0 Fehler). Das ersetzt den Xcode-Bau nicht. Nach der Ergänzung (Rückfrage, Sicherung) schlägt dort nur die neue Prüfung des Sicherungs-Kennzeichens an, das es unter Linux nicht gibt; Rückfrage und Sicherung sind also noch nirgends gelaufen.
 - Gegenprobe unter Linux: Für N2, N3, N4 (3 Teile), K2, K3, K4, K6 (2 Teile) und K7 wurde die Änderung einzeln ausgeschaltet; jedes Mal schlug mindestens ein Test an. Für N1 wären mit der alten Wortliste und der alten Suche 22 von 66 Skriptzeilen schwarz und 28 von 48 Patientenköpfen offen gewesen, jetzt 0 und 0. Für N5, N7, K1, K5, K8 bis K14 gibt es keine Gegenprobe.
 
 ## Je Punkt
@@ -43,8 +44,17 @@ Grundlage: `nachpruefung/MedizinWissen.md` (N1 bis N7, K1 bis K14). Ausgangsstan
 
 Weitere Lücken: `testWholeRound`, `testSubmitExam` (Lernstand, offene Fragen, Zähler, Zeit um), `testExamTodayOrPast`, `testMissedDaysAreDueToday`, `testSpokenTextsDoNotTellTheAnswer`, `testCardFields` (vorhanden). Kein vorhandener Test wurde geändert oder entfernt.
 
+## Nachtrag nach der Nachprüfung (R1, R2, M1 bis M4)
+| Punkt | Änderung | Test |
+|---|---|---|
+| R1, R2 | Feldwort zählt auch als Wortende, in der Mehrzahl und am Anfang eines Worts, wenn ein Name folgt. Steht es allein, wird die Zeile daneben oder darunter überdeckt | `testEveryHeaderCoveredBeforeStaysCovered` (80 feste Kopfzeilen mit den Listen von Rotstift `b048eff02` und Briefklar), `testLearningTextStaysFree`, `testNameOnItsOwnLineIsCovered`. Gegenprobe unter Linux: mit `d582369ad` scheitern alle drei |
+| M1 | **nur zum Teil:** bloße Jahreszahl nach „geb.“ bleibt frei. „Generic name: …“, „Patient: a 45-year-old …“ und „Der Patient: Rechte …“ werden weiter schwarz | Skriptzeilen in `RedactionFieldsTests` (jetzt 70) |
+| M2 | alle genannten Formen ergänzt, auch „Patient Müller, Hans“ | Patientenköpfe in `RedactionFieldsTests` (jetzt 63) |
+| M3 | Fehlt ein tragendes Wort des Zitats auf dem Foto, wird der Wortlaut des Fotos gezeigt und markiert; „3“ und „drei“ sowie „CO₂“ fallen nicht mehr unnötig auf | `testWrongWordInTheQuoteIsFlagged`, `testSpelledNumbersAndFormulasAreEqual` |
+| M4 | Abbruch hat ein eigenes Kennzeichen, die Lösungen erscheinen nicht mehr | `testRunningExamSurvivesARestart` (kein Stand nach Abbruch; das Bild beim Schließen ist nicht getestet) |
+
 ## Entscheidungen
-- Kern nur nach Freigabe des Hauptstrangs geändert (Wortsuche, Rückfrage, Sicherung).
+- Kern nur nach Freigabe des Hauptstrangs geändert (Wortsuche, Rückfrage, Sicherung, R1 und R2). In Kern-Commit 4 zusätzlich: Stichwörter mit Doppelpunkt zählen am Zeilenanfang auch vor Vor- und Nachname; das braucht M2 und wirkt auch in Rotstift („Nom Léa Martin“).
 - „Angefangenes“ (laufende Prüfung, ungespeichertes Ergebnis) kommt wie der Zwischenspeicher des Kerns nicht in die Geräte-Sicherung. Die Datenschutzseite sagt jetzt auch, dass gespeicherte Skripte darin enthalten sein können.
 - Zahlen werden streng verglichen: Nennt die Antwort eine Zahl, die nicht in der zitierten Zeile steht, wird die Karte markiert, auch wenn sie an anderer Stelle der Seite steht. Eher eine Markierung zu viel. Im Beispielskript fiel dafür „(48 mmol/mol)“ aus der HbA1c-Karte weg.
 - Ältere Karten holen den Vergleich beim Öffnen einmal nach; dabei können schon als geprüft markierte Karten einmal wieder „bitte prüfen“ tragen. Danach gilt „Geprüft, stimmt“.
@@ -57,5 +67,7 @@ Weitere Lücken: `testWholeRound`, `testSubmitExam` (Lernstand, offene Fragen, Z
 
 ## Offen
 - Das Fenster der Rückfrage ist auf keinem Bildschirmfoto des Satzes zu sehen; getestet ist nur die Entscheidung, wann gefragt wird. Am Gerät ansehen.
+- **M1, Rest:** Mit Stichwörtern allein lassen sich Ausnahmen („generic name:“) und Kleinschreibung („Patient: a …“) nicht ausdrücken. Dafür bräuchte der Kern eine abschaltbare eigene Regel je App; das war nicht freigegeben. Bis dahin schwarz und antippbar.
+- Die Schwärzung im Kern ist jetzt absichtlich großzügiger. Ein kurzer Titel direkt unter einem alleinstehenden Feldwort wird mit überdeckt. Frei bleibt „Klassenarbeit Lena“ (nur ein Vorname, nicht von „Klassenarbeit Mathe“ zu unterscheiden).
 - Grenzen der Schwärzung: Name und Datum ganz ohne Feldwort („Beispiel, Erika 01.02.1950“) werden nicht erkannt; „Patient: 65 J., Husten“ in einer Fallgeschichte wird schwarz.
 - Prüfläufe: bei Übergabe nicht ausgewertet; die neue Oberfläche ist damit noch nirgends übersetzt oder angesehen.
