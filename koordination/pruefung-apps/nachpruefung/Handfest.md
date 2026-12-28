@@ -261,3 +261,40 @@ Beispiel nachgestellt: Auftrag 11.900,00 €, Abschlag 3.570,00 €, davon 2 % S
 - Bau und Tests der App bis zum Ende von Lauf 52212204951.
 - **Wartet auf Fotos:** fertiges PDF mit langen Texten, Skonto-Feld, Zeitraum, Datumsfrage, Zahlungsfragen.
 - **Wartet auf Gerät oder Inhaber:** ZIP-Datei, Mail, Mitteilungen, ZUGFeRD (P7), echtes KI-Foto (P8), Name und E-Mail auf der Datenschutzseite.
+
+---
+
+# 28.12., Funktion nach Lauf 3
+Kurze Nachprüfung von M1, R1, R2, dem geänderten Test und neuen Fehlern. Nur Funktion, kein App-Code geändert.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Geprüft | `399f05237` (`claude/handfest-erechnung`) gegen `136255d8d` | Änderungen gelesen, Rechnungs-Code auf Linux übersetzt, eigene Zufallsfolgen |
+| Mac | CI 52215147244 (Prüfzweig `claude/pruef-handfest3`) | **offen**, beim Nachsehen in der Warteschlange. Der Lauf davor (52212204951) wurde beim Bau abgebrochen, ohne Ergebnis |
+
+**Urteil: Funktion bestanden.** M1 und R2 sind behoben, R1 bis auf einen kleinen Rest. Kein schwerer, kein mittlerer Mangel offen, zwei kleine. Vor der Freigabe muss der Mac-Lauf grün sein.
+
+## 1. Nachgeprüft
+| Nr. | Stand | Beleg |
+|---|---|---|
+| M1 | behoben | Alle Wege zum Bezahlen gelesen (Hauptknopf, Menü, Liste, Zahlungsblatt): Bei vereinbartem Skonto kommt immer erst die Auswahl „Voller Betrag“, „Mit Skonto“ oder „Anderer Betrag“ mit Zahltag. Nichts ist vorausgewählt, „Sichern“ ist bis zur Wahl gesperrt. Ein stehen gebliebener Rest wird nicht mehr als Geld gebucht |
+| R1 | behoben, Rest siehe R3 | „24/26“ läuft über „26/26“ zu „27/26“ und im neuen Jahr zu „1/27“. Bei „26/26“ ohne Vorgänger fragt die App einmal; die Antwort gilt auch nach Neustart, Storno und Jahreswechsel |
+| R2 | behoben | „nach Zahltag“ in der Übersicht, „Rechnungsdatum“ in der CSV, dazu ein Satz zur Abweichung. Texte in allen 8 Sprachen vorhanden, `check_strings.py` in Ordnung |
+
+## 2. Rechnen
+- **Zahlungen:** 3000 Aufträge, 7276 Belege, 1394 davon mit Skonto. Gemischt: Auswahl im Blatt, in und nach der Frist, Teilzahlung, kleiner Rest anerkannt oder offen, Zahltag geändert (auch ins nächste Jahr), Zahlung gelöscht, Storno. In Python nachgerechnet: **0 Abweichungen.** Rest, Umsatz und Umsatzsteuer stimmen, je Steuersatz und in der CSV.
+- **Jahre:** Eingang 2026 plus 2027 ergibt immer alle Zahlungen, das Skonto beider Jahre immer den ganzen gewährten Abzug.
+- **Zahltag ändern** ändert weder Beträge noch die gestellte Rechnung.
+- **Nummern:** 18 eigene Formate, je 140 weitere Rechnungen über zwei Jahreswechsel, alle Antworten durchgespielt: **keine doppelte Nummer**, nie mehr als eine Frage.
+
+## 3. Geänderter Test
+`testAfterTheTermMarkPaidTakesTheFullAmount` heißt jetzt `testAfterTheTermTheAppStillAsks`. Die neue Erwartung ist richtig, denn die alte schrieb den Mangel M1 fest. Der volle Betrag nach der Frist bleibt mitgeprüft, neu sind Skonto nach der Frist und „ohne Vereinbarung keine Frage“. **Nicht abgeschwächt**, kein Test entfernt, fünf neue. Welche Knöpfe das Blatt öffnen, prüft kein Test.
+
+## 4. Kleine Mängel
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| R3, klein | Eigenes Format ohne einzelne Jahreszahl: Auf „A-12-25“ folgt richtig „A-12-26“, dann aber „A-13-26“ statt „A-12-27“. Ebenso „2612-26“ → „2613-26“ (nachgestellt). **Eingestuft als klein:** seltenes Format, tritt nur auf, wenn der Zähler die Jahreszahl erreicht. Die Nummer bleibt einmalig, ist sichtbar und änderbar | Hatte die frühere Nummer im selben Format an dieser Stelle kein Jahr, ist es auch jetzt keins (`Numbering.yearGroups`). Test: nach „A-12-25“, „A-12-26“ folgt „A-12-27“; „24/26“ bleibt wie heute |
+| R4, klein | Steht Skonto nur frei in der Notiz, fragt die App beim Bezahlen nicht und bucht den vollen Betrag (nachgestellt). Vor dem Senden weist sie auf das Feld hin, darum nur klein. Betrifft auch Rechnungen aus der Zeit vor dem Feld | Bei Skonto in der Notiz statt der Ein-Tipp-Buchung das Zahlungsblatt öffnen. Test: Notiz mit Skonto, „Als bezahlt markieren“ bucht nicht sofort |
+
+## 5. Gelesen, nicht übersetzt
+Zahlungsblatt, Nummernfrage und Datumsfelder: keinen Typ- oder Schreibfehler gefunden, die Schreibweise hat der Swift-Übersetzer auf Linux bestätigt. Ob die Ansichten auf dem Mac bauen, zeigt erst der Lauf. **Wartet auf Fotos:** Auswahl im Zahlungsblatt, Datumsfeld neben langer Notiz, längere Zeilen der Übersicht bei großer Schrift. Alles Übrige aus dem vorigen Abschnitt bleibt offen (Gerät, Mail, ZIP, P7, P8, Datenschutzseite).
