@@ -89,3 +89,8 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Wortlaut: „Ich will nicht, dass du jetzt irgendwas veröffentlichen. Kommt ganz zum Schluss. … Ich will das höchstens sehen bei Testpilot, aber nicht, dass das fremde Leute irgendwie benutzen können … Ich will, dass die Tests höchstens funktionieren.“
 - Heißt: **Kein Push mit Änderungen unter `proxy/` auf `claude/project-thread-hebc7k`** (das veröffentlicht den KI-Dienst sofort), kein Start von `proxy.yml`, keine Datenschutz-/Hilfeseiten ins Netz, keine Beta-Prüfung und keine öffentlichen TestFlight-Links einschalten. Die Antworten „Ja“ zu `ki-dienst` und `seiten` auf der Leitstand-Seite gelten nicht mehr.
 - Weiter erlaubt: Testversionen in die interne Gruppe hochladen, Tests und Bau auf GitHub und auf dem Mac.
+
+## Sparsam mit dem Kontingent (28.12.2026, dauerhaft, alle Chats)
+- Wunsch: „mit den Tokens ein bisschen besser haushalten … wähle jeweils das Modell, was wirklich notwendig ist“.
+- Heißt: Einfaches (Listen, Stände, Bilder sortieren, Texte übertragen) mit dem kleinsten Modell, das reicht; Bauen und Fehlerbeheben mit dem mittleren; das stärkste nur für schwierige Fehler und die unabhängige Prüfung. Helfer nur starten, wenn sie nötig sind; kurze Ausgaben, nichts doppelt lesen oder prüfen.
+- Die Messlatte (Funktion bestanden, Tests grün, alle fünf Design-Noten mindestens 9) bleibt.
