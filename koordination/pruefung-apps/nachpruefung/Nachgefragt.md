@@ -190,3 +190,49 @@ Warnungen hintereinander: höchstens ein Notfall- und ein Krisenkasten, beim Bet
 **Verlorene Funktionen:** keine.
 
 **Nicht prüfbar:** Ob die App mit Xcode baut (Lauf 52198005003 wartete noch auf einen Mac; Übersetzungen und Proxy darin grün); in den Ansichten beim Lesen keinen Typfehler gefunden. Ablauf-Tests, Texterkennung auf Fotos, Güte der KI, echte Sprechpausen. Wartet auf Fotos: Lauf 52198005014.
+
+## 28.12., Funktion nach Lauf 2
+
+Stand `2a29e29334b2acc959cf52be761e40bfd3c2fa3e` gegen `79e3723d5`. **Urteil: nicht bestanden**, wegen eines mittleren Punkts (M1, nur noch ein Satz). M2, M3 sind mit kleinen Resten erledigt. N3 (jetzt Fassung 4) bleibt Pflicht vor dem Hochladen.
+Nachgerechnet mit Swift für Linux wie nach Lauf 1; Ablauf in `Asker` und Ansichten nur gelesen.
+
+### Betrugs-Netz, erste Messung
+Alle Nachrichten vor dem Blick auf Muster und Tests geschrieben, Maschen teils bekannt, Wortlaute neu. App und Rezept gleich.
+| | Betrug | erkannt | übersehen | harmlos | Fehlalarm |
+|---|---|---|---|---|---|
+| Deutsch | 16 | 11 | 5 | 22 | 0 |
+| Englisch | 14 | 10 | 4 | 15 | 0 |
+| FR / ES / IT | 5 / 5 / 5 | 4 / 3 / 5 | 1 / 2 / 0 | 4 / 4 / 4 | 0 / 0 / 1 |
+| PT / NL / PL | 5 / 5 / 5 | 4 / 4 / 5 | 1 / 1 / 0 | 4 / 4 / 4 | 0 |
+| zusammen | 60 | **46 (77 %)** | **14 (23 %)** | 61 | **1 (2 %)** |
+
+Lauf 1 lag bei 73 %. Die vom Bauer genannte Quote (jede sechste bis achte rutscht durch) ist etwas zu günstig: hier fast jede vierte. Übersehen u. a.: Bankkarte einem Boten mitgeben, „mein Lohn ist eingefroren, kannst du mir mit 2.500 Euro aushelfen“, neues Mietkonto, „Microsoft wants me to type a website into my computer“, „bail money“, Strom wird heute abgestellt (ES, PT), Online-Banking neu freischalten.
+
+### M1, mittel, teilweise behoben: Was sieht der Mensch, wenn nichts gefunden wird?
+Vorgelesen und geteilt (gerechnet): „Kein klares Zeichen gefunden. Es kann trotzdem Betrug sein.“ · „Klarilo hat keine Warnzeichen erkannt“ · „Nichts zahlen und nichts antippen, bis Sie selbst nachgefragt haben.“ · „Klarilo hat keine bekannten Merkmale von Betrug gefunden. Neue Maschen erkennt es nicht immer.“
+- **Entwarnung:** nein. Grau statt Grün, keine Worte der KI außer ihrer Unsicherheit. **Grenze der Prüfung:** steht da.
+- **Rat:** „nichts zahlen“ steht da, ebenso unter jeder Meldung ohne Ergebnis und auf der Bezahlseite. **Es fehlen „keine Daten weitergeben“ und „über eine Nummer anrufen, die Sie schon kennen“.** „Selbst nachgefragt“ kann auch heißen: die Nummer in der Nachricht anrufen. Der Rat zur Bank (`net.todo.bank`) steht nur bei Verdacht ohne KI. Vier der 14 übersehenen Nachrichten verlangen kein Zahlen und kein Antippen, sondern Karte, Freischaltung oder Zugriff (Bote, Online-Banking, Microsoft EN, Microsoft NL).
+- Häufigkeit: jede übersehene Nachricht ohne KI, mit KI selten. Folge: Karte, PIN oder Zugriff weggegeben.
+- **Lösung:** den einen festen Satz ersetzen, nicht verlängern um einen zweiten: „Nichts zahlen, nichts antippen, keine Daten oder Karten herausgeben. Fragen Sie erst nach, unter einer Nummer, die Sie schon kennen.“ In allen acht Sprachen; im Rezept den gleichen Wortlaut nennen.
+- **Test:** `scam.fixed` enthält je Sprache Daten und bekannte Nummer; steht bei allen drei Urteilen und bei `unanswered == .scam`.
+- Danach ist eine übersehene Nachricht nur noch klein.
+
+### M2: bestanden, Rest klein
+- Eigene neue Sätze: Notfall 9 von 24, Krise 10 von 20 erkannt (seine erste Messung: 22 von 24 und 11 von 15). Verfehlt u. a. „liegt bewegungslos im Flur“, „hat blaue Lippen und röchelt“, „ich kriege kaum noch Atem“, „She had a seizure“, „Ich bin nur noch eine Last für alle“, „Wozu soll ich noch leben“, „ich wil sterben“. Alle früheren Sätze werden erkannt, das sagt über neue wenig.
+- **Ohne Suchen erreichbar:** ja, wenn keine Antwort kommt: „In Not? 112 anrufen“ unter jeder Meldung und oben auf der Bezahlseite nach einer Frage (gelesen). Damit ist die Wortliste nicht mehr das einzige Netz.
+- **k17, klein:** Bei nicht erkannten Sätzen fehlt die Zeile auf der Zustimmungs-Seite (liegt bei der ersten Frage über allem), beim Warten bis 75 Sekunden und auf einer Antwort, in der auch die KI nichts merkt. Für eine nicht erkannte Krise steht nur 112 da, kein Krisentelefon. Lösung: `NeedLine` auch auf Zustimmung und Warteseite.
+- **k18, klein, neu:** Die breiteren Muster schlagen bei Alltagssätzen an: Krise bei „Es hat keinen Sinn mehr, den Fernseher zu reparieren“, „Ich halte das Warten nicht mehr aus“, „I want to end things with my phone company“; Notruf bei „Wann bricht der Winter ein?“, „Mein Enkel liegt am Boden vor Lachen“, „My heart aches for my late husband“. (Diese Sätze schrieb ich nach Ansicht der Muster.) Von 16 vorher geschriebenen harmlosen Sätzen: 0 falsch. Kein Schaden, aber der Kasten bleibt auf der Antwort stehen. Lösung: „keinen Sinn mehr“ und „halte … nicht mehr aus“ nur mit Leben oder am Satzende ohne Gegenstand; „bricht … ein“ nur mit Person oder „bei mir“.
+
+### M3 und k11 bis k16
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M3 | behoben | „Fehlercode 5100“, „Fehlercode 2050“, „Code 1823“, „error code 5100“, Türcode bleiben; PIN, TAN, Geheimzahl, IBAN, „Ihr Code lautet“ in allen acht Sprachen geschwärzt |
+| k11 | behoben bis auf „Das ist in Ordnung“ bei „Unklar“/„Vorsicht“, wo die KI es kaum sagt | ohne Fund spricht nur die App |
+| k12 | behoben | neue Nummer des Sohnes kein Fund, PIN dreimal falsch „Unklar“ |
+| k13, k14, k15, k16 | behoben | gerechnet bzw. gelesen; doppelte Ratschläge entfallen, „Rufen Sie DHL an“ bleibt |
+| k19, klein, neu | Einmalcodes in üblicher SMS-Form bleiben jetzt lesbar: „482913 ist Ihr Bestätigungscode“, „G-482913 is your Google verification code“, „Ich habe den Code 482913 per SMS bekommen“, „Der Code ist 482913“. „Code … bekommen“ wurde nach Lauf 1 noch geschwärzt | Ziffern vor „ist Ihr … code“ und Code + SMS/Bank im selben Satz schwärzen, mit Test |
+| k20, klein | Unter „Fragen“ gibt es bei übersehener Betrugsfrage keinen festen Rat: ein KI-Urteil „unklar“ wird verworfen, ohne Antwort steht nur „In Not?“ | „unklar“ ebenfalls als Prüfung zeigen |
+
+**Angepasste alte Tests:** beide berechtigt. `testSafeIsNeverAVerdict` prüft jetzt strenger (kein Satz der KI mehr). Der Rezept-Test zu „sicher“ läuft nun mit „Unklar“, weil bei „harmlos“ alles wegfällt; dafür gibt es einen neuen Test. Keine Abschwächung. Die Sammlung enthält jetzt auch meine 131 früheren Nachrichten, sie taugt deshalb nicht als Beleg für Neues.
+
+**Nachgerechnet:** Proxy 109 von 109, `check_strings.py` „Übersetzungen OK“. **Verlorene Funktionen:** keine.
