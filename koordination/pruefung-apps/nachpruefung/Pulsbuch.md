@@ -181,7 +181,7 @@ Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81
 
 Derselbe Nachprüfer. Stand `59774df27b89f0e77b7f50e3be76493272933fdb` gegen `0bb949126`, nur die Änderungen.
 
-**Urteil: noch nicht bestanden, wegen N5 (mittel, neu).** N4 und R1 bis R4, R6 sind behoben, R5 bis auf einen Rest. LAUFZEILE
+**Urteil: noch nicht bestanden, wegen N5 (mittel, neu).** N4 und R1 bis R4, R6 sind behoben, R5 bis auf einen Rest. Lauf 52195166486: Übersetzungen und Proxy grün, der Bau der App lief nach gut 20 Minuten noch, also weiter kein Ergebnis von Xcode. Der frühere Lauf 52193125384 wurde abgebrochen, ohne Ergebnis.
 
 | Punkt | Ergebnis | Beleg |
 |---|---|---|
