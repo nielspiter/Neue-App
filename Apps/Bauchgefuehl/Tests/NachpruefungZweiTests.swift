@@ -168,6 +168,10 @@ final class NachpruefungZweiTests: XCTestCase {
     }
 
     func testAPlateAnswersPerIngredient() throws {
+        // Der Satz unten ist deutsch, das iPhone im Prüflauf steht auf Englisch.
+        let defaults = UserDefaults.standard, old = defaults.string(forKey: AppLanguage.storageKey)
+        defer { if let old { defaults.set(old, forKey: AppLanguage.storageKey) } else { defaults.removeObject(forKey: AppLanguage.storageKey) } }
+        defaults.set("de", forKey: AppLanguage.storageKey)
         let bread = plate("Käsebrot", ["Brot", "Käse", "Butter"])
         XCTAssertEqual(SafetyRules.finalVerdict(bread), .caution)
         XCTAssertEqual(SafetyRules.sortedItems(bread).filter { SafetyRules.itemVerdict($0) == .ok }.map(\.name), ["Brot", "Butter"])
