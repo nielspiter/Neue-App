@@ -1,0 +1,110 @@
+{
+ "app": "Zeilenweise",
+ "stand": "f9a52cc4e",
+ "marktfuehrer": "iTranslate / Transkribus",
+ "kern": [
+  {
+   "funktion": "Foto aufnehmen oder aus Mediathek lesen",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:84; Sources/Views/RootView.swift:60-61",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Text erkennen und übersetzen, Zeile für Zeile",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:61-80",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Mehrere Seiten (bis 4)",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:90-94",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zeilen berichtigen",
+   "status": "geht",
+   "beleg": "Sources/Views/ReadingView.swift:216-219",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kopieren, PDF, Teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/ReadingView.swift:822,836",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/ReadingView.swift:828",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf / gespeicherte Seiten",
+   "status": "geht",
+   "beleg": "Sources/Views/FolderView.swift:6",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zielsprache am Ergebnis wechseln",
+   "status": "halb",
+   "beleg": "Sources/LineTranslator.swift:5,10 (abgeschaltet)",
+   "bemerkung": "bereits ABLAUF P6, braucht Inhaber; keine neue Aufgabe"
+  },
+  {
+   "funktion": "Vorhandene Dateien einlesen (PDF)",
+   "status": "fehlt",
+   "beleg": "gesucht: fileImporter und PDFDocument/.pdf in Sources und Kern-Capture; nur PDF-Export (ReadingView.swift:1134)",
+   "bemerkung": "Bilder aus der Mediathek gehen"
+  },
+  {
+   "funktion": "Gespeicherte Texte durchsuchen",
+   "status": "fehlt",
+   "beleg": "gesucht: searchable/search und suche; Suchfeld nur im Wörterbuch (DictionaryView.swift:42)",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Liest alte Handschrift, markiert unsichere Wörter",
+   "beleg": "APP.md Zweck"
+  },
+  {
+   "funktion": "Wörterbuch alter Begriffe offline",
+   "beleg": "Sources/Views/DictionaryView.swift:42"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 6,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Weiter, Zielsprache bestätigen und fotografieren, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten (ManuRoot.swift:15-42)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein Beleg (Leitbild ohne BILDSCHIRME.md)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "PDF aus „Dateien“ einlesen: Seiten (bis 4) auf dem iPhone in Bilder wandeln und in denselben Ablauf geben (Archive liefern PDF)",
+   "datei": "Sources/Views/RootView.swift, Packages/PhotoCore/Sources/PhotoCore/Capture/",
+   "abnahme": "Test: 2-seitiges PDF ergibt 2 Seitenbilder; Auswahl auf der Kamera- oder Startseite; sonst nichts ändert sich beim Datenweg",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Mappe durchsuchen (Abschrift, heutige Schreibweise, Übersetzung, Namen, Orte)",
+   "datei": "Sources/Views/FolderView.swift",
+   "abnahme": "Test: Wort aus Zeile 3 eines gespeicherten Briefs findet ihn, ohne Groß-/Kleinschreibung",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

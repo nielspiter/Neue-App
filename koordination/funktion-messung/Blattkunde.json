@@ -1,0 +1,115 @@
+{
+ "app": "Blattkunde",
+ "stand": "a0c5bae9f",
+ "marktfuehrer": "PictureThis",
+ "kern": [
+  {
+   "funktion": "Pflanze per Foto bestimmen (Kamera, Mediathek)",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:147; Sources/Views/PlantCapturePage.swift:21",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Krankheit erkennen und Behandlung",
+   "status": "geht",
+   "beleg": "Sources/Views/DoctorViews.swift:8",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Pflegehinweise",
+   "status": "geht",
+   "beleg": "Sources/Views/PlantResultView.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Gift-Hinweis",
+   "status": "geht",
+   "beleg": "Sources/Views/PlantResultView.swift:65",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Eigener Garten mit Namen",
+   "status": "geht",
+   "beleg": "Sources/Views/PlantResultView.swift:305; Sources/Views/GardenView.swift:529",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gieß- und Düngeerinnerung mit eigenem Takt",
+   "status": "geht",
+   "beleg": "Sources/Garden.swift:364,461; Sources/Views/GardenView.swift:632",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Lichtmesser",
+   "status": "geht",
+   "beleg": "Sources/Views/LightMeterView.swift:5",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Pflanze nach Namen suchen / nachschlagen",
+   "status": "fehlt",
+   "beleg": "gesucht: searchable/search und suche in Sources",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Pflanze ohne Bestimmung in den Garten legen",
+   "status": "fehlt",
+   "beleg": "Specimen wird nur aus Ergebnis angelegt (PlantResultView.swift:308); gesucht: addPlant/manual und „von Hand“",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Gift-Einstufung je Kind, Hund, Katze ohne Bezahlschranke",
+   "beleg": "Sources/Recipe.swift:131-137"
+  },
+  {
+   "funktion": "Herbar mit teilbarem Etikett",
+   "beleg": "Sources/Views/GardenView.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Frage „Wo stehen deine Pflanzen?“: fließt nur als ein Satz in die KI-Anfrage (Recipe.swift:195-199)"
+  ],
+  "beleg": "Am Quelltext gezählt: Weiter, Haushalt wählen und weiter, Orte wählen und weiter, Zustimmung, Kamera-Erlaubnis, Auslöser, Bestimmen (SepalioRoot.swift:30-42, QuestionsPage.swift:180)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 3,
+  "beleg": "videos/Blattkunde/BILDSCHIRME.md Wege 1 und 2 (X, Kamera, Auslöser; ohne Erlaubnisse; zweite Nutzung 2)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Frage nach den Orten aus dem Einstieg nehmen (im Profil freiwillig), nur die Haushaltsfrage bleibt",
+   "datei": "Sources/Recipe.swift:222-230, Sources/Views/ProfileScreen.swift",
+   "abnahme": "Erster Start: eine Frage, 2 Antippen weniger",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Pflanze ohne Bestimmung anlegen: eigenes Foto, Name, Gießtakt; ohne KI und ohne Gratis-Zähler",
+   "datei": "Sources/Views/GardenView.swift, Sources/Models.swift",
+   "abnahme": "Ohne Netz angelegt, erscheint im Garten mit Erinnerung; Zähler unverändert; keine erfundenen Pflege- oder Gift-Angaben",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Nachschlagen nach Name (Pflege und Gift) anbieten; braucht Datenquelle oder Textanfrage an den KI-Dienst",
+   "datei": "Sources/Views/, proxy/src/recipes/",
+   "abnahme": "Suche „Monstera“ liefert Pflege und Gift-Zeile mit Quelle",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

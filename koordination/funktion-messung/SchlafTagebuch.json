@@ -1,0 +1,95 @@
+{
+ "app": "SchlafTagebuch",
+ "stand": "5f4ac040b",
+ "marktfuehrer": "Sleep Cycle",
+ "kern": [
+  {
+   "funktion": "Wecker stellen, sanft ansteigend im Fenster",
+   "status": "geht",
+   "beleg": "Sources/Views/AlarmPage.swift:106; Sources/AlarmEngine.swift:551",
+   "bemerkung": "ohne Sensoren; am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Schlummern",
+   "status": "geht",
+   "beleg": "Sources/SystemAlarm.swift:133",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wecktöne wählen",
+   "status": "geht",
+   "beleg": "Sources/Views/AlarmPage.swift:54-55,78",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Morgen-Eintrag mit Befinden",
+   "status": "geht",
+   "beleg": "Sources/Views/MorningEntryView.swift:190",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagebuch je Nacht",
+   "status": "geht",
+   "beleg": "Sources/Views/DiaryView.swift:6",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf Woche/Monat und Notizen-Vergleich",
+   "status": "geht",
+   "beleg": "Sources/Views/TrendView.swift:9",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Abend-Notizen (Einflussfaktoren), auch eigene",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:5-17",
+   "bemerkung": "sechs feste, keine eigenen"
+  },
+  {
+   "funktion": "Schlafanalyse über Mikrofon/Bewegung, Schnarchen",
+   "status": "fehlt",
+   "beleg": "SOLL.md §3/§8",
+   "bemerkung": "bewusst, keine Aufgabe"
+  },
+  {
+   "funktion": "Einschlafhilfen (Klänge)",
+   "status": "fehlt",
+   "beleg": "SOLL.md §7",
+   "bemerkung": "bewusst, keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Schlafprotokoll als PDF für den Arzt",
+   "beleg": "Sources/Views/ProfileScreen.swift:193"
+  },
+  {
+   "funktion": "Alle Nächte als CSV gratis",
+   "beleg": "Sources/SleepExport.swift:33"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 6,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Los, Weckzeit Weiter, Schlafbedarf Weiter, Wecker stellen, Stellen, Mitteilungs-/Wecker-Erlaubnis (IntroView.swift:40-75, AlarmPage.swift:106)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": 2,
+  "beleg": "videos/SchlafTagebuch/ZUSAMMENFASSUNG.md Ablauf 1 (mindestens 2 Tipps, ohne Einrichtung)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Eigene Abend-Notizen anlegen (z. B. Medikament, Mittagsschlaf), im Vergleich und Export mitgeführt",
+   "datei": "Sources/Models.swift, Sources/Views/TrendView.swift, Sources/SleepExport.swift",
+   "abnahme": "Eigene Notiz anlegen, antippen, erscheint in Vergleich und CSV; alte Einträge unverändert",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

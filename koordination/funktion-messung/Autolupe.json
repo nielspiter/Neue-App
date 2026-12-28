@@ -1,0 +1,83 @@
+{
+ "app": "Autolupe",
+ "stand": "630850c68",
+ "marktfuehrer": "carVertical",
+ "kern": [
+  {
+   "funktion": "Fahrgestellnummer eingeben oder scannen und entschlüsseln",
+   "status": "geht",
+   "beleg": "Sources/Views/VinView.swift:6; Sources/Views/VinScannerView.swift:100",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zustandsbericht zum Auto",
+   "status": "geht",
+   "beleg": "Sources/Views/WalkView.swift:296; Sources/Views/ReportView.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Kilometerstand prüfen",
+   "status": "geht",
+   "beleg": "Sources/Views/ReportView.swift:209-212",
+   "bemerkung": "KI ungeprüft; nur Tacho gegen Inserat, keine Verlaufsdaten"
+  },
+  {
+   "funktion": "Preis-Einschätzung / Verhandlungsspanne",
+   "status": "geht",
+   "beleg": "Sources/Model/Inspection.swift:436-459",
+   "bemerkung": "aus Befunden, kein Marktwert"
+  },
+  {
+   "funktion": "Rückrufe",
+   "status": "geht",
+   "beleg": "Sources/Views/VinView.swift:267,345-352",
+   "bemerkung": "amtlicher Link (SOLL §4)"
+  },
+  {
+   "funktion": "Berichte speichern, ansehen, als PDF teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/ReportView.swift:73; Sources/Views/ReportsView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ausstattung/Daten aus der FIN",
+   "status": "halb",
+   "beleg": "Sources/Views/VinView.swift",
+   "bemerkung": "Hersteller, Baujahr, Werk; keine Ausstattung (Datenkauf nötig)"
+  },
+  {
+   "funktion": "Historie: Schäden, Diebstahl, Vorbesitzer, Kilometerverlauf",
+   "status": "fehlt",
+   "beleg": "SOLL.md §4 „Weggelassen“",
+   "bemerkung": "bewusst (Geld/Vertrag), keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Prüft das Auto vor Ort mit Fotos",
+   "beleg": "Sources/Views/WalkView.swift:296"
+  },
+  {
+   "funktion": "Autos vergleichen",
+   "beleg": "Sources/Views/ReportsView.swift:33"
+  },
+  {
+   "funktion": "Checklisten",
+   "beleg": "Sources/Views/ChecklistsView.swift:6"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 10,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Weiter, Verkäufer (oder Überspringen), Besichtigung starten, Speichern und los, Foto, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten, ggf. Kennzeichen-Schwärzen (Recipe.swift:97-100). Nur FIN-Weg ist kürzer."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": 11,
+  "beleg": "videos/Autolupe/BILDSCHIRME.md Weg 1 (ca. 11 Tipps bis Bericht)"
+ },
+ "aufgaben": []
+}

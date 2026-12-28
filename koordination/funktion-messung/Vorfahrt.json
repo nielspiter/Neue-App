@@ -1,0 +1,119 @@
+{
+ "app": "Vorfahrt",
+ "stand": "48e40c251",
+ "marktfuehrer": "theorie24 / Zutobi / Degener",
+ "kern": [
+  {
+   "funktion": "Fragen nach Themen üben mit Erklärung",
+   "status": "geht",
+   "beleg": "Sources/Views/TopicsView.swift:5; Sources/Views/QuizView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Amtlicher, vollständiger Fragenkatalog",
+   "status": "halb",
+   "beleg": "Resources/Fragen/fragen-de.json (253 eigene Fragen); SOLL.md §8",
+   "bemerkung": "Lizenz offen"
+  },
+  {
+   "funktion": "Bild-/Video-Fragen",
+   "status": "halb",
+   "beleg": "Sources/Views/JunctionView.swift",
+   "bemerkung": "gezeichnete Szenen, keine amtlichen Videos (SOLL: Lizenz)"
+  },
+  {
+   "funktion": "Prüfungssimulation",
+   "status": "geht",
+   "beleg": "Sources/Logic/Exam.swift:15",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fehler wiederholen (Lernkasten)",
+   "status": "geht",
+   "beleg": "Sources/Logic/Leitner.swift:5",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Lernstand je Thema",
+   "status": "geht",
+   "beleg": "Sources/Views/TopicsView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Markieren und Suchen",
+   "status": "geht",
+   "beleg": "Sources/Views/QuizView.swift:359; Sources/Logic/Questions.swift:124",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verkehrszeichen nachschlagen",
+   "status": "geht",
+   "beleg": "Sources/Views/SignsView.swift:31",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Theorie zum Nachlesen (Lehrbuch)",
+   "status": "fehlt",
+   "beleg": "gesucht: lehrbuch/lernstoff und lesson/ebook in Sources",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fragen auf Englisch",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:198",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Schild-Kamera",
+   "beleg": "Sources/Views/SignsView.swift"
+  },
+  {
+   "funktion": "Ohne Konto und Abo, offline",
+   "beleg": "SOLL.md V5"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Begrüßung, Prüfungsart + Weiter, Termin + Weiter, Plan Los, Etappe fahren, Antwort, Prüfen (VorfahrtApp.swift:31-43, TodayView.swift:163)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Amtlichen Fragenkatalog samt Videofragen lizenzieren und einbauen; ohne ihn deckt die App nur einen Bruchteil der Prüfung ab",
+   "datei": "Resources/Fragen/, Sources/Logic/Questions.swift",
+   "abnahme": "Alle amtlichen Fragen Klasse B vorhanden, Stand benannt",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Bis zur Lizenz die eigenen Übungsfragen in den dünnen Themen ausbauen (z. B. Umwelt 19, Fahreignung 22)",
+   "datei": "tools/fragen.py, Resources/Fragen/",
+   "abnahme": "Jedes Thema mindestens 40 fachlich geprüfte Fragen, Tests grün",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Kurzer Nachlese-Text je Thema, von der Frage aus erreichbar",
+   "datei": "Sources/Views/TopicsView.swift, Sources/Views/QuizView.swift, Resources/",
+   "abnahme": "Jedes Thema hat eine geprüfte Seite; aus jeder Frage in 1 Antippen erreichbar",
+   "wirkung": "klein",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

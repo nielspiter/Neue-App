@@ -1,0 +1,91 @@
+{
+ "app": "Notenpult",
+ "stand": "151ae038a",
+ "marktfuehrer": "Simply Piano",
+ "kern": [
+  {
+   "funktion": "Noten beim Üben vor sich sehen",
+   "status": "geht",
+   "beleg": "Sources/Views/SheetViews.swift:117; Sources/Views/PracticeView.swift:366",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eigenes Stück aufnehmen (Foto, Mediathek oder von Hand)",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:88; Sources/Views/RootView.swift:345-359",
+   "bemerkung": "KI ungeprüft (Fotoweg); Dienst laut ABLAUF pausiert"
+  },
+  {
+   "funktion": "Abschnittsweise üben, langsam beginnen und steigern",
+   "status": "geht",
+   "beleg": "Sources/TempoLadder.swift:7",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Metronom mit Einzähler",
+   "status": "geht",
+   "beleg": "Sources/Metronome.swift:238; Sources/Views/PracticeView.swift:343",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ergebnis je Durchgang und Fortschritt",
+   "status": "geht",
+   "beleg": "Sources/Views/PracticeView.swift:308-360; Sources/Views/PiecesView.swift:145",
+   "bemerkung": "Selbsturteil sauber/nochmal"
+  },
+  {
+   "funktion": "Tägliche Übezeit, Serie, Tagebuch",
+   "status": "geht",
+   "beleg": "Sources/Views/DiaryView.swift:34",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tägliche Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/PracticeReminder.swift:18; Sources/Views/ProfileScreen.swift:87-89",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Stimmgerät",
+   "status": "geht",
+   "beleg": "Sources/Tuner.swift:192",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Mithören und Fehler beim Spielen bewerten",
+   "status": "fehlt",
+   "beleg": "Sources/Tuner.swift (nur Einzelton); SOLL.md §1",
+   "bemerkung": "bewusst (SOLL §1), keine Aufgabe"
+  },
+  {
+   "funktion": "Lied- und Lektionsbibliothek",
+   "status": "fehlt",
+   "beleg": "SOLL.md §1",
+   "bemerkung": "bewusst (SOLL §1), keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Arbeitet mit dem eigenen Notenblatt, jedes Instrument",
+   "beleg": "Sources/Recipe.swift:88-107"
+  },
+  {
+   "funktion": "Aufnahmen vergleichen",
+   "beleg": "Sources/Views/TakesView.swift:27"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Los, Instrument, Fertig, Noten fotografieren, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten (Einstieg.swift, PultView Leerseite, Recipe.swift:88-97). Bis zum ersten Üben mit Klick +3."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": 23,
+  "beleg": "videos/Notenpult/BILDSCHIRME.md Weg 1 (20–25 Tipps plus Eingabe) und Weg 2 (3 Tipps bis zum Spielen, zweite Nutzung)"
+ },
+ "aufgaben": []
+}

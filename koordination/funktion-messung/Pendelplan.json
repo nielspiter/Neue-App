@@ -1,0 +1,134 @@
+{
+ "app": "Pendelplan",
+ "stand": "cbd6072af",
+ "marktfuehrer": "OurFamilyWizard",
+ "kern": [
+  {
+   "funktion": "Umgangskalender aus Vorlagen",
+   "status": "geht",
+   "beleg": "Sources/Views/PlanWizard.swift:6; Sources/Model/Plan.swift:24",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ferien und Feiertage",
+   "status": "geht",
+   "beleg": "Sources/Model/Holidays.swift:4",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tausch anfragen und beantworten",
+   "status": "geht",
+   "beleg": "Sources/Views/DaySheet.swift:39",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ausgaben mit Aufteilung, Beleg und Saldo",
+   "status": "geht",
+   "beleg": "Sources/Views/ExpensesScreen.swift:9; Sources/Model/Expenses.swift:54-61",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kinder-Infos",
+   "status": "geht",
+   "beleg": "Sources/Views/ChildrenScreen.swift:7",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bericht als PDF",
+   "status": "geht",
+   "beleg": "Sources/Views/ReportScreen.swift:42",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung an Übergaben",
+   "status": "geht",
+   "beleg": "Sources/HandoverReminders.swift:36",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Termine der Kinder mit Erinnerung",
+   "status": "halb",
+   "beleg": "Sources/Views/DaySheet.swift:155; Sources/HandoverReminders.swift:36-65 plant nur Übergaben; Sources/Views/PlanScreen.swift:140 exportiert nur Übergaben",
+   "bemerkung": "Termin wird gespeichert, meldet sich nie und kommt nicht in den Kalender"
+  },
+  {
+   "funktion": "Wiederkehrende Termine",
+   "status": "fehlt",
+   "beleg": "Sources/Model/Records.swift:22-44 ohne Wiederholung; gesucht: recurr/series und wöchentlich/repeat",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gemeinsamer Stand mit dem anderen Elternteil",
+   "status": "halb",
+   "beleg": "Sources/Views/PlanScreen.swift:140; Sources/Views/MeScreen.swift:247",
+   "bemerkung": "nur PDF/ICS hinaus, Import nur eigene Sicherung"
+  },
+  {
+   "funktion": "Nachrichten zwischen den Eltern",
+   "status": "fehlt",
+   "beleg": "SOLL.md §8",
+   "bemerkung": "bewusst, keine Aufgabe"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Foto eines Elternbriefs oder Bons wird Termin/Ausgabe",
+   "beleg": "Sources/Views/DocumentReviewView.swift:225"
+  },
+  {
+   "funktion": "Ohne Konto, Daten auf dem iPhone",
+   "beleg": "APP.md Zweck"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt: Weiter, Bundesland wählen, Fertig, Namen (Weiter), Modell (Weiter), Start (Weiter), Zeit (Speichern), davon 1–2 Auswahlen (RootView Stufen, PlanWizard.swift:97-101). Heute-Ansicht bei zweiter Nutzung ohne Antippen."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 0
+ },
+ "weg_marktfuehrer": {
+  "antippen": 5,
+  "beleg": "videos/Pendelplan/BILDSCHIRME.md W1 (ca. 4–5 Tipps, ohne Registrierung)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Erinnerung für Termine (Vorabend, mit „Was mitgeben“), auch für Termine aus Elternbriefen",
+   "datei": "Sources/HandoverReminders.swift, Sources/Views/DaySheet.swift, Sources/Views/DocumentReviewView.swift",
+   "abnahme": "Test: Termin morgen ergibt geplante Mitteilung ohne Namen auf dem Sperrbildschirm; gelöschter Termin entfernt sie; Grenze von iOS eingehalten",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Termine in die Kalenderdatei aufnehmen",
+   "datei": "Sources/Export/CalendarExport.swift, Sources/Views/PlanScreen.swift",
+   "abnahme": "Test: .ics enthält Termine mit Uhrzeit bzw. ganztägig und mehrtägig",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Termine wöchentlich oder alle 14 Tage wiederholen",
+   "datei": "Sources/Model/Records.swift, Sources/Views/DaySheet.swift",
+   "abnahme": "Test: Turnen jeden Dienstag einmal angelegt, steht in jeder Woche; einzelner Tag löschbar; alte Daten lesbar",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "Plan und Ausgaben als Datei an den anderen Elternteil übergeben und dort übernehmen (SOLL §12, ohne Server)",
+   "datei": "Sources/Export/Backup.swift, Sources/Views/MeScreen.swift",
+   "abnahme": "Import auf zweitem Gerät zeigt denselben Plan mit vertauschten Rollen, überschreibt nichts Eigenes ohne Rückfrage",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  }
+ ]
+}

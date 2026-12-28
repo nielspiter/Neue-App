@@ -1,0 +1,125 @@
+{
+ "app": "Monatsrest",
+ "stand": "75c9d12fd",
+ "marktfuehrer": "Finanzguru / Money Manager (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Ausgaben und Einnahmen von Hand",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:186-206; Views/EntryPadView.swift:277-355; nachpruefung/Monatsrest.md",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verfügbarer Rest bis Monats-/Gehaltsende",
+   "status": "geht",
+   "beleg": "Sources/Budget.swift:291-333; Views/MonthView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Budgets je Kategorie",
+   "status": "geht",
+   "beleg": "Sources/Views/PotsView.swift",
+   "bemerkung": "3 gratis"
+  },
+  {
+   "funktion": "Fixkosten und Verträge mit Termin und Kündigungsfrist, Einnahmen",
+   "status": "geht",
+   "beleg": "Sources/Views/FixedView.swift:30,191-205; Budget.swift:158-164; NoticeReminders.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Umsätze der Bank",
+   "status": "halb",
+   "beleg": "Sources/Views/RootView.swift:124; StatementImport.swift",
+   "bemerkung": "Kontoauszug-Datei statt Bankanbindung; Anbindung bräuchte Ja des Inhabers (SOLL.md Abschnitt 4)"
+  },
+  {
+   "funktion": "Verträge automatisch erkennen",
+   "status": "fehlt",
+   "beleg": "Sources/StatementImport.swift:376-578 ordnet Umsätze nur vorhandenen Verträgen zu; FixedCost( entsteht nur in Views/FixedView.swift:205 und BudgetStore+Views.swift:36; gesucht: erkennen, detect, recurring",
+   "bemerkung": "docs/leitbild/videos/Monatsrest/ZUSAMMENFASSUNG.md Verträge-Erkennung (Video 17, Kernablauf 2)"
+  },
+  {
+   "funktion": "Kategorien, auch eigene",
+   "status": "halb",
+   "beleg": "Sources/Budget.swift:4-6 feste 21 Kategorien; gesucht: eigene Kategorie, customCategory ohne Treffer",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Auswertungen und Monatsvergleich",
+   "status": "geht",
+   "beleg": "Sources/Views/ComparisonView.swift; Views/SpendCurve.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Suche und Bearbeiten der Buchungen",
+   "status": "geht",
+   "beleg": "Sources/Views/BookingsView.swift:32-72; Views/EntryEditView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Export und Sicherung",
+   "status": "geht",
+   "beleg": "Sources/Backup.swift; Views/ProfileView.swift:50",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Stand ohne App sehen/erfassen (Widget)",
+   "status": "fehlt",
+   "beleg": "gesucht: WidgetKit, AppIntent – ohne Treffer in Sources und project.yml",
+   "bemerkung": "SOLL.md Abschnitt 5: später"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Kassenbon-Foto füllt Betrag, Geschäft und Kategorie (KI ungeprüft)",
+   "beleg": "Sources/ReceiptReading.swift; Views/ReceiptResultView.swift"
+  },
+  {
+   "funktion": "Ohne Bankzugang und Konto, alles auf dem iPhone, App-Sperre",
+   "beleg": "Sources/Views/PrivacyLock.swift; SOLL.md Abschnitt 4"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 3,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Code bis zum ersten Monatsrest: Beginnen, Weiter (Einkommen), Los (Fixkosten) (Views/Einstieg.swift:47-49,75), Ziffern nicht mitgezählt; alle drei Angaben ändern das Ergebnis"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": 6,
+  "beleg": "docs/leitbild/videos/Monatsrest/ZUSAMMENFASSUNG.md Ablauf 1 Finanzguru: Konto verknüpfen ca. 6–7 Tipps (erster Start); Money Manager Ausgabe von Hand ca. 10–11 (täglich)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Beim Einlesen eines Kontoauszugs wiederkehrende Abbuchungen erkennen (gleicher Empfänger, ähnlicher Betrag, Rhythmus) und als Fixkosten vorschlagen; nur nach Antippen übernehmen",
+   "datei": "Apps/Monatsrest/Sources/StatementImport.swift; Views/StatementReviewView.swift",
+   "abnahme": "Test: Auszug mit 3 Monaten Miete/Streaming → 2 Vorschläge mit richtigem Rhythmus und Tag, Supermarkt nicht; übernommene zählen im Monatsrest nicht doppelt",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Eigene Kategorien anlegen (Name, Zeichen), nutzbar beim Buchen, in Töpfen, Auswertung, Export und Sicherung",
+   "datei": "Apps/Monatsrest/Sources/Budget.swift; Views/EntryPadView.swift; Views/PotsView.swift; Backup.swift",
+   "abnahme": "Test: eigene Kategorie buchen, Topf setzen, Sicherung zurückspielen: alles erhalten; alte Sicherung lädt weiter",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Widget „noch pro Tag“ mit Taste, die direkt das Ausgabe-Tastenfeld öffnet (achtet App-Sperre und „Beträge verbergen“)",
+   "datei": "Apps/Monatsrest (neues Widget-Ziel); Sources/Views/RootView.swift",
+   "abnahme": "Gerät: Widget zeigt denselben Wert wie Start; Taste führt ohne Menü zum Tastenfeld (2 statt 4 Antippen bis gebucht); bei Sperre keine Beträge",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

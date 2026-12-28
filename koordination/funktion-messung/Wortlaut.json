@@ -1,0 +1,124 @@
+{
+ "app": "Wortlaut",
+ "stand": "17f311ee1",
+ "marktfuehrer": "Otter (Feld vorbild)",
+ "kern": [
+  {
+   "funktion": "Aufnehmen mit Live-Abschrift, Pause, Markieren",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:113-139; Recorder.swift:94-162; Speech.swift:104-139",
+   "bemerkung": "Mikrofon am Gerät unbelegt"
+  },
+  {
+   "funktion": "Unterbrechungen und Rettung bei Absturz",
+   "status": "geht",
+   "beleg": "Sources/Recorder.swift:336-350; Rescue.swift; nachpruefung/Wortlaut.md (bestanden im Code)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorhandene Tonaufnahme/Datei abschreiben (Import)",
+   "status": "fehlt",
+   "beleg": "gesucht: fileImporter, onOpenURL, DocumentTypes, importAudio – ohne Treffer in Sources und project.yml; FileTranscriber.swift verarbeitet nur eigene Aufnahmen",
+   "bemerkung": "Apps/Wortlaut/LEITBILD.md (Otter); Abschrift aus Datei ist mit FileTranscriber vorhanden"
+  },
+  {
+   "funktion": "Lesen, korrigieren, zur Stelle springen, Tempo",
+   "status": "geht",
+   "beleg": "Sources/Views/TranscriptView.swift:1720-1820; Player.swift:33,97",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sprecher erkennen und benennen",
+   "status": "halb",
+   "beleg": "Sources/Views/SpeakerPicker.swift",
+   "bemerkung": "nur von Hand; automatisch nicht versprochen (SOLL Technik)"
+  },
+  {
+   "funktion": "Zusammenfassung mit Aufgaben",
+   "status": "halb",
+   "beleg": "Sources/Summary.swift:8-90; FreePlan.swift:allowsSummary",
+   "bemerkung": "nur iOS 26 mit Apple Intelligence; Abo"
+  },
+  {
+   "funktion": "Fragen an die Mitschrift (KI-Chat)",
+   "status": "fehlt",
+   "beleg": "gesucht: chat, ask, Frage an – ohne Treffer",
+   "bemerkung": "Apps/Wortlaut/LEITBILD.md (Otter) Kernablauf 4; nur mit Apple-Modell auf dem Gerät zulässig"
+  },
+  {
+   "funktion": "Suche über alle Gespräche mit Sprung",
+   "status": "geht",
+   "beleg": "Sources/Views/SearchView.swift; Transcript.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ordner",
+   "status": "geht",
+   "beleg": "Sources/Views/FoldersView.swift",
+   "bemerkung": "2 gratis"
+  },
+  {
+   "funktion": "Teilen als Text, PDF, Untertitel, Ton",
+   "status": "geht",
+   "beleg": "Sources/Export.swift; FreePlan.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Schnellstart ohne App (Widget, Kurzbefehl, Live-Anzeige)",
+   "status": "fehlt",
+   "beleg": "gesucht: AppIntent, ActivityKit, WidgetKit – ohne Treffer in Sources und project.yml",
+   "bemerkung": "SOLL Technik nennt sie"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Ton und Text bleiben auf dem iPhone, ohne Konto und ohne Minuten-Grenze je Gespräch",
+   "beleg": "Sources/Speech.swift:45; SOLL.md Technik; FreePlan.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 5,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Frage „Wofür?“ (WelcomeView.swift:103-108): steuert nur Startordner, nicht das Ergebnis",
+   "Eigene Seite „Das iPhone fragt gleich zwei Dinge“ (WelcomeView.swift:126-131) vor den Systemfragen"
+  ],
+  "beleg": "Am Code: Weiter, Wofür, Fertig (WelcomeView.swift:146), Einverständnis (RootView.swift:123-128), Stopp; dazu iOS-Mikrofon und Spracherkennung"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": 2,
+  "beleg": "Apps/Wortlaut/LEITBILD.md (Otter) Kernablauf: Mikrofon-Knopf, Stopp (zweite Nutzung; erster Start mit Konto nicht belegt)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Tonaufnahmen importieren (Sprachmemos, Mail, Dateien: „Teilen an“ und in der App „Datei wählen“) und mit der vorhandenen Abschrift verarbeiten",
+   "datei": "Apps/Wortlaut/project.yml; Sources/WortlautApp.swift; Views/ConversationsView.swift; FileTranscriber.swift",
+   "abnahme": "Test: m4a/mp3-Datei → neues Gespräch mit Abschrift, Zeiten und Ton; Abbruch lässt nichts Halbes; zählt wie ein Gespräch",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Kurzbefehl „Aufnahme starten“ (AppIntent für Aktionstaste, Siri, Widget) und Live-Anzeige mit Zeit/Stopp während der Aufnahme",
+   "datei": "Apps/Wortlaut/Sources (neu); project.yml",
+   "abnahme": "Gerät: Aktionstaste startet die Aufnahme nach Einverständnis-Regel; Sperrbildschirm zeigt Zeit und Stopp; Test: Intent nutzt denselben Weg inkl. Gratis-Grenze",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Erster Start: „Wofür?“ und die Ankündigungsseite der Systemfragen entfallen; Startordner neutral",
+   "datei": "Apps/Wortlaut/Sources/Views/WelcomeView.swift; RootView.swift",
+   "abnahme": "Erster Start bis Aufnahme: 1 Antippen + Einverständnis; keine Frage ohne Wirkung aufs Ergebnis",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

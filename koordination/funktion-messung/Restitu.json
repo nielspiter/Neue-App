@@ -1,0 +1,119 @@
+{
+ "app": "Restitu",
+ "stand": "fff81acbb",
+ "marktfuehrer": "Settlemate / Catch (US-Sammelklagen)",
+ "kern": [
+  {
+   "funktion": "Laufende Verfahren finden",
+   "status": "halb",
+   "beleg": "Resources/verfahren.json (7 Einträge, updated 2026-12-24); Sources/Claims.swift:579,750",
+   "bemerkung": "Nachladen geht; Bestand sehr klein"
+  },
+  {
+   "funktion": "Betroffenheit prüfen",
+   "status": "geht",
+   "beleg": "Sources/Claims.swift:474-486; Sources/Views/ProceedingsView.swift:248",
+   "bemerkung": "als Text je Verfahren"
+  },
+  {
+   "funktion": "Anmeldung/Antrag vorbereiten",
+   "status": "geht",
+   "beleg": "Sources/Views/ProceedingsView.swift:304",
+   "bemerkung": "Registerfelder zum Kopieren; Einreichen beim Register"
+  },
+  {
+   "funktion": "Stand des eigenen Falls verfolgen",
+   "status": "geht",
+   "beleg": "Sources/Views/FilesView.swift:7",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fristen mit Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/RestituApp.swift:93,188-189",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Hinweis auf neue oder bald startende Verfahren",
+   "status": "fehlt",
+   "beleg": "Sources/Views/ProceedingsView.swift:83 (nur Nachladen beim Öffnen); gesucht: newEntries/isNew/UNNotification und neu/Benachrichtigung",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Belege zum Fall ablegen",
+   "status": "fehlt",
+   "beleg": "gesucht: PhotosPicker/attach und Beleg/receipt in Sources; nur fileImporter für Sicherung (ProfileView.swift:52)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Flug-/Bahnanspruch berechnen",
+   "status": "geht",
+   "beleg": "Sources/Rules.swift:226,403",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bordkarte einlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckView.swift:1308",
+   "bemerkung": "am Gerät ungeprüft"
+  },
+  {
+   "funktion": "Schreiben erzeugen und senden",
+   "status": "geht",
+   "beleg": "Sources/Views/LetterView.swift:177-203",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Ohne Provision, alles auf dem iPhone",
+   "beleg": "BEGRUENDUNG.md:18-19"
+  },
+  {
+   "funktion": "Fahrgastrechte Flug, Bahn, Bus",
+   "beleg": "Sources/Rules.swift:226"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 5,
+  "pflichtfragen": 0,
+  "unnoetig": [],
+  "beleg": "Am Quelltext gezählt, Flug mit Bordkarte: Start, Scannen, Kamera-Erlaubnis, Verspätungsdauer (2). Ohne Bordkarte etwa 8 plus Eingaben."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 19,
+  "beleg": "videos/Mitklage/BILDSCHIRME.md W1 (etwa 19 Tipps bis zur Bezahlseite, Settlemate)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Katalog auf alle derzeit zur Anmeldung offenen Verbandsklagen im BfJ-Register erweitern (heute 7), mit Quelle und Prüfdatum",
+   "datei": "Resources/verfahren.json, docs/restitu/verfahren.json",
+   "abnahme": "Stichprobe gegen das Register: jedes offene Verbraucherverfahren mit Registerlink ist enthalten; tools/pruefe_verfahren.py grün",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Nach dem Nachladen neue Verfahren kennzeichnen und für „bald“-Einträge eine freiwillige lokale Erinnerung anbieten",
+   "datei": "Sources/Claims.swift, Sources/Views/ProceedingsView.swift, Sources/RestituApp.swift",
+   "abnahme": "Test: neuer Eintrag in der Ferndatei erscheint als „neu“; vorgemerkter „bald“-Eintrag meldet sich nach Wechsel auf offen beim nächsten Abruf",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Belege (Foto oder PDF) an eine Akte hängen und mit dem Schreiben teilen",
+   "datei": "Sources/Models.swift, Sources/Views/CaseDetailView.swift, Sources/Backup.swift",
+   "abnahme": "Beleg bleibt nach Neustart, steht im Teilen-Blatt, wird mit der Akte gelöscht; Daten nur auf dem iPhone",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}
