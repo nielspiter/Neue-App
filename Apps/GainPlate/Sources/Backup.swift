@@ -505,18 +505,24 @@ struct ProductCorrectionRecord: Codable {
     var protein100: Double?
     var carbs100: Double?
     var fat100: Double?
-    var updated: Date?
+    var changedAt: Date?
+
+    /// In der Datei heißt das Feld weiter `updated`, damit ältere Sicherungen lesbar bleiben.
+    private enum CodingKeys: String, CodingKey {
+        case barcode, kcal100, protein100, carbs100, fat100
+        case changedAt = "updated"
+    }
 
     init() {}
 
     init(_ c: ProductCorrection) {
         barcode = c.barcode; kcal100 = c.kcal100; protein100 = c.protein100; carbs100 = c.carbs100; fat100 = c.fat100
-        updated = c.updated
+        changedAt = c.changedAt
     }
 
     func model() -> ProductCorrection {
         let values = Nutrients(kcal: kcal100 ?? 0, protein: protein100 ?? 0, carbs: carbs100 ?? 0, fat: fat100 ?? 0)
-        return ProductCorrection(barcode: barcode ?? "", per100: values, updated: updated ?? Date())
+        return ProductCorrection(barcode: barcode ?? "", per100: values, changedAt: changedAt ?? Date())
     }
 }
 

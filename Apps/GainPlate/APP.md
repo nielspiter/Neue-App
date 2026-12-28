@@ -670,4 +670,6 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   Hinweis, sonst eine kurze Zeile. Ein Tipp öffnet dieselbe Frage wie im Fragebogen; der Wochen-Abgleich rechnet sofort damit.
 - **Text und Link (K17):** Unter dem Textfeld steht, dass auch Sprache, Region und eine zufällige Geräte-Kennung hinausgehen.
 - **Bedien-Test (K18):** `UITests/FotoZeitfrageUITests.swift` mit `-qaAsksWhen YES`: Frage, andere Zeit, Eintrag am Vortag.
+- **Berichtigte Produkte:** `ProductCorrection.changedAt` hieß `updated`; der Name kollidiert vermutlich mit Core Data. Gespeicherte Daten und
+  ältere Sicherungen werden übernommen.
 - **Zeitgrenzen (T2):** Eine eingebaute Bremse prüft, dass eine echte Verlangsamung trotz Vergleichsarbeit auffällt.

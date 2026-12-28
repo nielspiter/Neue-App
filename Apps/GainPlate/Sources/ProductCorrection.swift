@@ -15,15 +15,17 @@ final class ProductCorrection {
     var protein100: Double = 0
     var carbs100: Double = 0
     var fat100: Double = 0
-    var updated: Date = Date()
+    /// Zeitpunkt der Berichtigung (bei mehreren zu einem Code gilt die neueste). Nicht wieder `updated` nennen: Unter diesem Namen kam in
+    /// einer anderen App auf dem GitHub-Mac immer der 1.1.2001 zurück, wohl weil der Speicher von Apple selbst ein `isUpdated` hat.
+    @Attribute(originalName: "updated") var changedAt: Date = Date()
 
-    init(barcode: String, per100: Nutrients, updated: Date = .now) {
+    init(barcode: String, per100: Nutrients, changedAt: Date = .now) {
         self.barcode = barcode
         self.kcal100 = per100.kcal
         self.protein100 = per100.protein
         self.carbs100 = per100.carbs
         self.fat100 = per100.fat
-        self.updated = updated
+        self.changedAt = changedAt
     }
 
     var per100: Nutrients { Nutrients(kcal: kcal100, protein: protein100, carbs: carbs100, fat: fat100) }
@@ -52,7 +54,7 @@ enum ProductCorrections {
     /// Die eigene Berichtigung zu einem Code, falls vorhanden (die neueste, falls es je mehrere gäbe).
     static func find(_ code: String, in stored: [ProductCorrection]) -> ProductCorrection? {
         let matching: [ProductCorrection] = stored.filter { $0.barcode == code }
-        return matching.max { $0.updated < $1.updated }
+        return matching.max { $0.changedAt < $1.changedAt }
     }
 
     /// Produkt mit eigenen Werten. Die Werte der Datenbank bleiben im Produkt gemerkt (`databaseValues`), damit
@@ -100,7 +102,7 @@ enum ProductCorrections {
     static func save(_ values: Nutrients, code: String, context: ModelContext, now: Date = .now) {
         let stored: [ProductCorrection] = (try? context.fetch(FetchDescriptor<ProductCorrection>())) ?? []
         for old in stored where old.barcode == code { context.delete(old) }
-        context.insert(ProductCorrection(barcode: code, per100: values, updated: now))
+        context.insert(ProductCorrection(barcode: code, per100: values, changedAt: now))
         try? context.save()
     }
 
