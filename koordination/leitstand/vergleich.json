@@ -1,0 +1,4986 @@
+{
+"apps": [
+{
+"app": "Rondaro",
+"was": "Gebrauchtwagen prüfen",
+"v": "carVertical",
+"art": "Ernst und selten",
+"ist": 6.8,
+"vor": 7.04,
+"n": [
+[
+null,
+8
+],
+[
+6,
+8
+],
+[
+8,
+7
+],
+[
+7,
+6
+],
+[
+6,
+8
+],
+[
+6,
+null
+],
+[
+6,
+7
+],
+[
+7,
+4
+],
+[
+7,
+6
+],
+[
+4,
+4
+],
+[
+7,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "23.12.2026",
+"vorsprung": "Prüft das Auto vor Ort selbst, nennt Preisspielraum und Fragen an den Verkäufer; vieles gratis.",
+"luecken": [
+"Keine Unfall- und Kilometergeschichte, also fehlt der Hauptgrund für carVertical-Käufe.",
+"Ob die Fotoauswertung echte Schäden richtig erkennt, ist nirgends belegt.",
+"Der Rundgang ist lang; erster Nutzen kommt erst nach mehreren Fotos."
+],
+"plan": [
+"Auswertung mit echten Autofotos prüfen und Trefferquote festhalten; unsichere Befunde deutlich als unsicher zeigen.",
+"Schon nach dem ersten Foto ein Zwischenergebnis zeigen und Rundgang-Abbruch ohne Verlust erlauben.",
+"Bezahlseite mit eigenem Befund und gefundener Preisspanne beginnen, darunter Preis und Kündigung.",
+"Echte Befundfotos größer zeigen; Buchstabenlegende der Fahrgestellnummer als einfache Liste ordnen."
+],
+"g": 9,
+"m": {
+"g": 6,
+"n": 8,
+"t": 10,
+"f": [
+"Ausstattung/Daten aus der FIN (halb)",
+"Historie: Schäden, Diebstahl, Vorbesitzer, Kilometerverlauf (fehlt)"
+],
+"a": []
+}
+},
+{
+"app": "Restitu",
+"was": "Fahrgastrechte & Sammelklagen",
+"v": "Catch: Class Action Finder",
+"art": "Ernst und selten",
+"ist": 6.54,
+"vor": 5.25,
+"n": [
+[
+6,
+4
+],
+[
+7,
+5
+],
+[
+8,
+7
+],
+[
+6,
+6
+],
+[
+6,
+7
+],
+[
+6,
+null
+],
+[
+4,
+6
+],
+[
+7,
+4
+],
+[
+7,
+5
+],
+[
+4,
+5
+],
+[
+7,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "22.12.2026",
+"vorsprung": "Rechnet den Anspruch mit Gesetzesstelle, schreibt den Brief und zeigt Ergebnis vor dem Bezahlen.",
+"luecken": [
+"Angaben zu laufenden Klagen sind nicht amtlich bestätigt; falsche Angaben zerstören Vertrauen.",
+"Sammelklagen sind nur eine Textliste; unklar bleibt, ob man selbst betroffen ist.",
+"Sehr kahl: kein Firmenbild, keine klare Fallkarte, Geldbetrag nicht überall führend."
+],
+"plan": [
+"Jedes Verfahren am amtlichen Register prüfen, Stand und Link je Eintrag zeigen, Unbestätigtes weglassen.",
+"Drei kurze Fragen beantworten lassen und dann nur passende Verfahren mit Betrag und Frist zeigen.",
+"Bezahlseite kürzen: eigener Betrag, was kostenlos bleibt, Preis und Probezeit ohne Scrollen.",
+"Fälle als ruhige Karten mit Unternehmen, Betrag, Frist; saubere Abstände, echtes Bordkartenfoto."
+],
+"g": 10,
+"m": {
+"g": 7,
+"n": 10,
+"t": 5,
+"f": [
+"Laufende Verfahren finden (halb)",
+"Hinweis auf neue oder bald startende Verfahren (fehlt)",
+"Belege zum Fall ablegen (fehlt)"
+],
+"a": [
+"Katalog auf alle derzeit zur Anmeldung offenen Verbandsklagen im BfJ-Register erweitern (heute 7), mit Quelle und Prüfdatum",
+"Nach dem Nachladen neue Verfahren kennzeichnen und für „bald“-Einträge eine freiwillige lokale Erinnerung anbieten",
+"Belege (Foto oder PDF) an eine Akte hängen und mit dem Schreiben teilen"
+]
+}
+},
+{
+"app": "Belego",
+"was": "Depot aus Belegen",
+"v": "getquin",
+"art": "Geld und Handel",
+"ist": 6.22,
+"vor": 7.03,
+"n": [
+[
+null,
+7
+],
+[
+6,
+8
+],
+[
+7,
+6
+],
+[
+7,
+6
+],
+[
+4,
+9
+],
+[
+6,
+null
+],
+[
+6,
+7
+],
+[
+7,
+6
+],
+[
+6,
+6
+],
+[
+4,
+8
+],
+[
+8,
+7
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: Copilot",
+"fotos": "27.12.2026",
+"vorsprung": "Jede Zahl ist bis zum Beleg nachvollziehbar, ohne Konto und ohne Bankzugang.",
+"luecken": [
+"Ohne laufende Kurse zeigt das Depot alte Werte; kein Grund wiederzukommen.",
+"Lesen echter Abrechnungen verschiedener Banken ist unbelegt; das ist der Kern.",
+"Jeden Beleg einzeln erfassen ist mühsam; Depotauszug und mehrere Dateien fehlen."
+],
+"plan": [
+"Leser mit geschwärzten Abrechnungen von mindestens acht Banken prüfen; Unsicheres zum Bestätigen markieren.",
+"Viele PDF auf einmal und Depotauszug einlesen; danach Gesamtwert sofort zeigen.",
+"Kurse aktuell holen oder ein sehr einfaches Kurs-Nachtragen je Monat mit Erinnerung anbieten.",
+"Plus-Seite mit eigener Aufteilung unscharf zeigen; Depotwert und Verlauf ruhiger und größer setzen."
+],
+"g": 9,
+"m": {
+"g": 5,
+"n": 10,
+"t": 7,
+"f": [
+"Bestand in einem Zug übernehmen (Depotauszug oder Broker-Anbindung) (halb)",
+"Aktueller Wert mit laufenden Kursen (halb)",
+"Wertentwicklung über die Zeit als Kurve (fehlt)",
+"Aufteilung nach Land, Branche, Anbieter (halb)",
+"Kursalarm und Merkliste (fehlt)"
+],
+"a": [
+"Depotauszug übernehmen: jede Zeile mit ISIN, Stück und Kurs als Bestand vorschlagen, Einstand als „unbekannt“ lassen und nie als Kauf buchen",
+"Tages- und Verlaufskurse je ISIN über einen Kursdienst (Wert aktuell, Wertentwicklung als Kurve)",
+"Land, Branche und Anbieter aus mitgelieferter ISIN-Tabelle bzw. ISIN-Länderkennung vorschlagen, als Vorschlag gekennzeichnet"
+]
+}
+},
+{
+"app": "Lächelcheck",
+"was": "Zahnfarbe",
+"v": "Enamel",
+"art": "Gewohnheit",
+"ist": 5.77,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+6,
+null
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+7,
+7
+],
+[
+null,
+null
+],
+[
+3,
+null
+],
+[
+5,
+null
+],
+[
+5,
+null
+],
+[
+6,
+7
+],
+[
+8,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste",
+"fotos": "29.11.2026",
+"vorsprung": "Weißes Blatt als Lichtvergleich und ehrliche Spanne; kein Wochenabo.",
+"luecken": [
+"Ob Farbstufe und Veränderung bei anderem Licht stimmen, ist nicht belegt.",
+"Kein echtes Zahnfoto im Ergebnis; Vorher und Nachher wirken wie Platzhalter.",
+"Sechs Fragen und viel Text, bevor man die eigene Farbe sieht."
+],
+"plan": [
+"Gleiches Gebiss bei verschiedenem Licht testen; schlechte Fotos ablehnen und den Grund nennen.",
+"Nach der Begrüßung direkt zum ersten Foto mit Mund-Schablone, Fragen danach.",
+"Bezahlseite mit eigenem erstem Foto und Skala; Zeitstrahl ganz sichtbar, Preis klar.",
+"Verlauf und Rosa-Flächen entfernen, echtes Zahnfoto groß, eine Farbe, Schwebeknopf in die Leiste."
+],
+"g": 3,
+"m": {
+"g": 8,
+"n": 8,
+"t": 12,
+"f": [],
+"a": [
+"Zahnarzt-Frage aus dem Fragebogen nehmen; Termin im Profil bzw. nach dem ersten gesicherten Foto anbieten",
+"Foto aus der Mediathek mit seinem Aufnahmedatum in den Verlauf übernehmen (heute zählt jedes als 'jetzt'; ein altes Vorher-Foto wird falsch eingeordnet). Ohne Datum in der Datei: nachfragen oder heute kennzeichnen"
+]
+}
+},
+{
+"app": "Grünteller",
+"was": "Pflanzlich essen",
+"v": "GapPlate",
+"art": "Gewohnheit",
+"ist": 5.58,
+"vor": 6.54,
+"n": [
+[
+null,
+null
+],
+[
+5,
+7
+],
+[
+7,
+6
+],
+[
+4,
+5
+],
+[
+7,
+7
+],
+[
+null,
+null
+],
+[
+4.5,
+7
+],
+[
+6,
+7
+],
+[
+5,
+9
+],
+[
+6,
+5
+],
+[
+7,
+6
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: MacroFactor",
+"fotos": "28.11.2026",
+"vorsprung": "Foto statt Abtippen, Wochensicht und Einkaufsliste für die Lücken.",
+"luecken": [
+"Ergebnisbild erklärt nicht, was fehlt; bunter Teller ohne Beschriftung.",
+"Zu langer Einstieg vor dem ersten Teller, während Gratis-Apps sofort starten.",
+"Verläufe und Leuchtkugeln wirken billig; echte Essensfotos sind winzig."
+],
+"plan": [
+"Ergebnis als Essensfoto mit sechs beschrifteten Zeilen: reicht, knapp, fehlt, dazu ein Vorschlag.",
+"Einstieg auf höchstens zwei Schritte kürzen und gleich den ersten Teller fotografieren lassen.",
+"Bezahlseite erst nach dem dritten Teller, mit eigener Wochenlücke; gratis Umfang klar nennen.",
+"Verläufe, Kugeln und Schein entfernen; große Fotos, eine grüne Farbe, ruhige Liste."
+],
+"g": 9,
+"m": {
+"g": 8,
+"n": 9,
+"t": 17,
+"f": [
+"Erkannte Zutaten und Mengen berichtigen (halb)"
+],
+"a": [
+"Im Foto-Ergebnis eine nicht erkannte Zutat ergänzen (aus der geprüften Tabelle, Suche wie 'Ohne Foto'), die sechs Stufen rechnen sofort neu; Hinweistext 'result.items.hint' anpassen",
+"Frage 'seit wann vegan' und Info-Seite 'ready' aus dem Fragebogen nehmen (Preishinweis auf die neue letzte Frage)"
+]
+}
+},
+{
+"app": "Setfolio",
+"was": "Trainings-Tagebuch",
+"v": "Hevy",
+"art": "Gewohnheit",
+"ist": 6.81,
+"vor": 7.65,
+"n": [
+[
+null,
+8
+],
+[
+7,
+8
+],
+[
+8,
+8
+],
+[
+6,
+7
+],
+[
+7,
+9
+],
+[
+null,
+7
+],
+[
+5,
+6
+],
+[
+7,
+8
+],
+[
+null,
+6
+],
+[
+7,
+8
+],
+[
+8,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Hevy",
+"fotos": "30.11.2026",
+"vorsprung": "Ohne Konto, Verlauf immer gratis, dazu Technikprüfung per Foto oder Video auf dem iPhone.",
+"luecken": [
+"Keine Bewegungsbilder der Übungen; Übungsliste zeigt nur Text und gleiches Symbol.",
+"Kein sichtbarer Erfolgsmoment beim Rekord oder Trainingsende; Bögen sagen wenig.",
+"Technikprüfung zeigt Strichfigur und lange Vorbehalte; an echten Menschen unbelegt."
+],
+"plan": [
+"Satz-Eintragen am Gerät mit ganzem Training prüfen: Tipps zählen, Pause, Abbruch, Wiederaufnahme.",
+"Trainingsende mit Rekorden, Gewicht und Vergleich zum letzten Mal als klares Ergebnisbild zeigen.",
+"Bezahlseite nach erstem Training zeigen und dort das eigene Training als Beispiel nutzen.",
+"Unerklärte Bögen durch Zahlen ersetzen; echte Übungsfotos; lange Vorbehalte auf eine Zeile kürzen."
+],
+"g": 8,
+"m": {
+"g": 11,
+"n": 11,
+"t": 9,
+"f": [],
+"a": []
+}
+},
+{
+"app": "Trinota",
+"was": "Schwangerschaft",
+"v": "Pregnancy+",
+"art": "Gewohnheit",
+"ist": 6.45,
+"vor": 7.12,
+"n": [
+[
+null,
+null
+],
+[
+7,
+7
+],
+[
+7,
+7
+],
+[
+6,
+6
+],
+[
+7,
+8
+],
+[
+null,
+null
+],
+[
+5,
+6
+],
+[
+7,
+8
+],
+[
+5,
+6
+],
+[
+7,
+9
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Pregnancy + | Tracker App",
+"fotos": "29.11.2026",
+"vorsprung": "Essen fotografieren mit Ampel je Zutat, was Pregnancy+ laut Videos nicht zeigt.",
+"luecken": [
+"Essensurteile sind nicht fachlich geprüft; falsches Grün wäre gefährlich.",
+"Wocheninhalte dünn und ohne Bild; kaum Grund zum wöchentlichen Öffnen.",
+"Antwort Kommt darauf an sagt nicht klar, was jetzt zu tun ist."
+],
+"plan": [
+"Liste von einer Hebamme oder Ärztin prüfen lassen und Prüfdatum je Eintrag zeigen.",
+"Bei unklar eine einzige Frage stellen und danach eindeutig ja oder nein sagen.",
+"Bezahlseite erst nach einigen Prüfungen, mit dem eigenen Ergebnis statt Herz-Symbol.",
+"Je Woche ein hochwertiges Bild mit Rechten und kurzer Text; ruhige Überschriften, weniger Rosaflächen."
+],
+"g": 9,
+"m": {
+"g": 9,
+"n": 9,
+"t": 8,
+"f": [],
+"a": [
+"Nach dem ersten Foto direkt auswerten (autoAnalyzeAfterFirstShot: true); Zusatzfoto bleibt über „Weitere Fotos“"
+]
+}
+},
+{
+"app": "Etavo",
+"was": "Führerschein-Theorie",
+"v": "theorie24 Führerschein",
+"art": "Lernen",
+"ist": 7.19,
+"vor": 6.44,
+"n": [
+[
+null,
+null
+],
+[
+7,
+7
+],
+[
+9,
+6
+],
+[
+7,
+6
+],
+[
+5,
+8
+],
+[
+null,
+null
+],
+[
+7,
+5
+],
+[
+8,
+6
+],
+[
+7,
+6
+],
+[
+7,
+7
+],
+[
+6,
+8
+]
+],
+"aufwand": "groß",
+"beleg": "Video",
+"fotos": "28.12.2026",
+"vorsprung": "Tagesetappe aus dem Prüfungstermin, klare Erklärungen, einmal zahlen statt Abo.",
+"luecken": [
+"Ohne amtliche Prüfungsfragen ist der Hauptzweck nicht erfüllt.",
+"Keine Fotos oder Videos von Verkehrslagen wie in der echten Prüfung.",
+"Kalender aus Strichen und leere Fahrbahnen nehmen Platz ohne Aussage."
+],
+"plan": [
+"Lizenz für amtliche Fragen klären und einbauen; sonst offen als Zusatztrainer anbieten.",
+"Verkehrslagen mit echten Fotos ergänzen, zuerst Vorfahrt und Gefahren.",
+"Bezahlseite nach erster Übungsprüfung mit eigenen unsicheren Fragen und Termin zeigen.",
+"Leere Straßenflächen und Strichkalender durch schlichte Zahlen ersetzen; Straße nur bei Erklärungen."
+],
+"g": 9,
+"m": {
+"g": 7,
+"n": 10,
+"t": 9,
+"f": [
+"Amtlicher, vollständiger Fragenkatalog (halb)",
+"Bild-/Video-Fragen (halb)",
+"Theorie zum Nachlesen (Lehrbuch) (fehlt)"
+],
+"a": [
+"Amtlichen Fragenkatalog samt Videofragen lizenzieren und einbauen; ohne ihn deckt die App nur einen Bruchteil der Prüfung ab",
+"Bis zur Lizenz die eigenen Übungsfragen in den dünnen Themen ausbauen (z. B. Umwelt 19, Fahreignung 22)",
+"Kurzer Nachlese-Text je Thema, von der Frage aus erreichbar"
+]
+}
+},
+{
+"app": "Pictolex",
+"was": "Sprachen lernen",
+"v": "Duolingo",
+"art": "Sofort-Ergebnis",
+"ist": 7.39,
+"vor": 8.12,
+"n": [
+[
+null,
+8
+],
+[
+8,
+8
+],
+[
+8,
+9
+],
+[
+7,
+8
+],
+[
+6,
+9
+],
+[
+null,
+8
+],
+[
+7.5,
+8
+],
+[
+8,
+8
+],
+[
+7,
+7
+],
+[
+5,
+9
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Duolingo",
+"fotos": "28.12.2026",
+"vorsprung": "Lernt Wörter an eigenen Fotos; Unsicherheit wird gezeigt.",
+"luecken": [
+"Ob echte Fotos richtig erkannt und benannt werden, ist nicht belegt.",
+"Nur Wörter und kurze Sätze; kein Sprechen, kaum Aufbau über Wochen.",
+"Leere graue Kästen am Anfang und bei großer Schrift zerfallende Ergebnisseite."
+],
+"plan": [
+"Mit vielen echten Alltagsfotos Trefferquote prüfen; Schilder müssen genau auf den Dingen sitzen.",
+"Nach dem Sichern sofort eine kurze Runde mit diesen Wörtern anbieten, mit Aussprechen.",
+"Bezahlseite nach dem dritten Foto mit eigenen Fotos und gesammelten Wörtern zeigen.",
+"Leere Statistikkästen durch eigene Fotokacheln ersetzen; große Schrift sauber umbrechen."
+],
+"g": 9,
+"m": {
+"g": 7,
+"n": 8,
+"t": 7,
+"f": [
+"Genug Lernstoff mit steigender Schwierigkeit (halb)"
+],
+"a": [
+"Startpaket ausbauen: mindestens 40 Szenen (rund 320 Wörter) je Lernsprache in zwei bis drei Stufen; Stufe aus der Niveau-Antwort. Inhalte liegen auf dem iPhone, Bilder selbst erstellt bzw. mit freiem Nachweis."
+]
+}
+},
+{
+"app": "Stilfaden",
+"was": "Kleiderschrank",
+"v": "Alta Daily",
+"art": "Sofort-Ergebnis",
+"ist": 5.6,
+"vor": 7.97,
+"n": [
+[
+null,
+null
+],
+[
+5,
+9
+],
+[
+7,
+7
+],
+[
+5,
+7
+],
+[
+6,
+9
+],
+[
+null,
+null
+],
+[
+5,
+8
+],
+[
+5,
+8
+],
+[
+5,
+null
+],
+[
+6,
+7
+],
+[
+7,
+7
+]
+],
+"aufwand": "groß",
+"beleg": "Funktionsliste, Bilder: Alta Daily",
+"fotos": "30.11.2026",
+"vorsprung": "Kosten pro Tragen, keine Körperbewertung, Schrank bleibt ohne Abo nutzbar.",
+"luecken": [
+"Kleidungsstücke sind nicht freigestellt; Ausschnitte zeigen Beine, Boden und Platzhalter.",
+"Der Schrank füllt sich zu mühsam; erster brauchbarer Vorschlag braucht viele Teile.",
+"Kein Kalender für getragene Outfits und keine Reiseplanung."
+],
+"plan": [
+"Jedes Teil sauber freistellen und richtig benennen; mit echten Outfitfotos prüfen.",
+"Start mit einem Outfitfoto, alle Teile übernehmen und sofort eine Kombination zeigen.",
+"Bezahlseite mit drei eigenen Kombinationen statt T-Shirt-Symbol, Preis darunter.",
+"Ruhiges Raster auf hellem Grund, keine Symbolkacheln, kein Verlauf, weniger Schildchen."
+],
+"g": 8,
+"m": {
+"g": 11,
+"n": 11,
+"t": 15,
+"f": [],
+"a": [
+"Auf der leeren Heute-Seite „Outfit prüfen“ als direkten Knopf anbieten; heute steht dort nur Schrank füllen, die Prüfung liegt im Plus-Menü.",
+"Frage zur Schrankgröße aus dem Einstieg nehmen und das Ziel aus dem echten Schrank oder einem Vorgabewert ableiten."
+]
+}
+},
+{
+"app": "Spurenfrei",
+"was": "Allergien & Zutaten",
+"v": "Gluten Free Scanner",
+"art": "Sofort-Ergebnis",
+"ist": 6.42,
+"vor": null,
+"n": [
+[
+6,
+null
+],
+[
+7,
+7
+],
+[
+7,
+null
+],
+[
+5,
+null
+],
+[
+8,
+6
+],
+[
+6,
+null
+],
+[
+6,
+7
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+5,
+null
+],
+[
+8,
+5
+]
+],
+"aufwand": "klein",
+"beleg": "Funktionsliste, Bilder: Yuka",
+"fotos": "27.12.2026",
+"vorsprung": "Liest die echte Zutatenliste, prüft mehrere Personen und hat eine Karte fürs Restaurant.",
+"luecken": [
+"Nach dem Berichtigen kann eine fremdsprachige Liste fälschlich als unbedenklich erscheinen.",
+"Zwei Urteile für zwei Personen stehen gleichzeitig da und wirken widersprüchlich.",
+"Zu viele Kästen, Marken und Kleintext; das Urteil geht unter."
+],
+"plan": [
+"Falsche Entwarnung schließen: unbekannte Sprache oder Handkorrektur nie als vollständig gelesen werten.",
+"Oben ein Urteil je Person untereinander, gleiche Form; darunter nur die Zutatenliste.",
+"Bezahlseite nach dritter Prüfung mit letztem eigenen Ergebnis und Familiennutzen.",
+"Hinweise auf eine Zeile kürzen, weniger Rahmen, größere Schrift, Produktfoto oben."
+],
+"g": 4,
+"m": {
+"g": 10,
+"n": 10,
+"t": 9,
+"f": [],
+"a": [
+"Packung: nach dem ersten Foto sofort auswerten; Rückseite/zweites Foto über den Chip vor dem Auslösen oder 'neu fotografieren' bei unvollständiger Liste",
+"Knopf 'Nächstes Produkt' auf dem Ergebnis (öffnet direkt die Kamera); heute 'Fertig' und dann erneut 'Prüfen'"
+]
+}
+},
+{
+"app": "Haarbild",
+"was": "Haare",
+"v": "Hair Snap",
+"art": "Sofort-Ergebnis",
+"ist": 5.57,
+"vor": 4.95,
+"n": [
+[
+4,
+null
+],
+[
+5,
+5
+],
+[
+6,
+null
+],
+[
+4,
+null
+],
+[
+8,
+7
+],
+[
+null,
+null
+],
+[
+4.5,
+6.5
+],
+[
+6,
+3
+],
+[
+5,
+3
+],
+[
+6,
+6
+],
+[
+7,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: HairLoss AI",
+"fotos": "30.11.2026",
+"vorsprung": "Ehrlich kein Unterschied, fester Vierwochen-Takt und erstes Ergebnis ohne Bezahlen.",
+"luecken": [
+"Das Urteil kann das Gegenteil dessen sagen, was der Nutzer beschreibt.",
+"Nur gezeichnete Beispielköpfe; ob echte Haarfotos vergleichbar ausgewertet werden, ist unbelegt.",
+"Ergebnisseite erklärt mit Skala und Oval mehr, als ein Laie versteht."
+],
+"plan": [
+"Schalter für Verlaufsangaben einbauen und mit echten Fotopaaren samt Doppelfoto prüfen.",
+"Ergebnis auf Vorher, Nachher nebeneinander und einen Satz kürzen; Fachskala einklappen.",
+"Bezahlseite mit eigenem Startfoto und nächstem Prüftermin, ohne abgeschnittenen Zeitstrahl.",
+"Strichköpfe durch echte Beispielfotos ersetzen; Verläufe weg, eine ruhige Farbe."
+],
+"g": 7,
+"m": {
+"g": 11,
+"n": 12,
+"t": 17,
+"f": [
+"Feste Aufnahmepunkte mit Vorlage und Neigungsanzeige (halb)"
+],
+"a": [
+"Selbstauslöser (3/10 s, mit Ton oder Vibration) für die Haar-Aufnahmen, damit Oberkopf und Wirbel allein fotografiert werden können; Hinweistext zum Wirbel anpassen.",
+"Haartyp, Wäschen und heutige Pflege aus dem Einstieg auf die Pflege-Seite verlegen (mit Vorgabewerten), wie im Soll A18 (Muster, seit wann, Behandlung)."
+]
+}
+},
+{
+"app": "Finmetra",
+"was": "Fangbuch",
+"v": "Fishbrain",
+"art": "Sofort-Ergebnis",
+"ist": 7.39,
+"vor": 5.77,
+"n": [
+[
+null,
+7
+],
+[
+8,
+5
+],
+[
+8,
+6
+],
+[
+7,
+5
+],
+[
+5,
+9
+],
+[
+null,
+null
+],
+[
+7,
+6
+],
+[
+8,
+5
+],
+[
+8,
+4
+],
+[
+6,
+9
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Fishbrain",
+"fotos": "30.11.2026",
+"vorsprung": "Sagt sofort, ob der Fisch mitdarf, ohne Konto und ohne Fangplätze preiszugeben.",
+"luecken": [
+"Schonmaße sind nicht amtlich bestätigt; damit bleibt die wichtigste Antwort unsicher.",
+"Keine Karte mit eigenen Fangplätzen, obwohl Angler genau das erwarten.",
+"Erkennungsgüte bei echten Fängen ist nicht belegt."
+],
+"plan": [
+"Regeln je Bundesland am amtlichen Text bestätigen und Stand neben der Ampel zeigen.",
+"Fischerkennung und Längenschätzung mit echten Fangfotos prüfen; bei Zweifel Auswahl anbieten.",
+"Private Karte der eigenen Fangplätze ergänzen; Bezahlseite bleibt, zeigt den eigenen letzten Fang.",
+"Wartebild mit dem eigenen Foto statt dunkler Unschärfe; graue Menüzeilen ruhiger ordnen."
+],
+"g": 9,
+"m": {
+"g": 8,
+"n": 10,
+"t": 9,
+"f": [
+"Schonmaß und Schonzeit je Bundesland plus Vereinsregel (halb)",
+"Sofort-Urteil mitnehmen oder zurücksetzen (halb)"
+],
+"a": [
+"Fehlerbildschirm ohne Netz bekommt „Von Hand eintragen“, Foto wird mitgenommen (ScanFallback)",
+"Nach dem ersten Foto direkt auswerten; Zusatzfotos bleiben freiwillig"
+]
+}
+},
+{
+"app": "Metriva",
+"was": "Angebote & E-Rechnung",
+"v": "Invoice Simple",
+"art": "Werkzeug",
+"ist": 6.92,
+"vor": 6.95,
+"n": [
+[
+null,
+7
+],
+[
+7,
+8
+],
+[
+8,
+7
+],
+[
+8,
+7
+],
+[
+7,
+8
+],
+[
+5,
+null
+],
+[
+6,
+7
+],
+[
+6,
+6
+],
+[
+5,
+4
+],
+[
+7,
+7
+],
+[
+6,
+6
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "29.11.2026",
+"vorsprung": "E-Rechnung für deutsche Betriebe, Prüfliste und Angebot mit einem Tipp zur Rechnung.",
+"luecken": [
+"Eine grüne Prüfliste muss immer eine gültige E-Rechnung bedeuten; bisher nicht gesichert.",
+"Storno und Abschlag rechneten falsch; Behebung ist noch nicht durch Tests belegt.",
+"Positionen aus Foto liefern nur Beispielwerte, die Auswertung ist pausiert."
+],
+"plan": [
+"Alle Rechnungsfälle gegen den amtlichen Prüfer laufen lassen, Storno und Abschlag testen.",
+"Erste Rechnung ohne Firmendaten beginnen lassen; fehlende Angaben erst vor dem Senden erfragen.",
+"Bezahlseite beim Senden zeigen, mit der eigenen fertigen Rechnung als Bild.",
+"Vorschau der Rechnung größer zeigen, Fotofunktion erst zeigen, wenn sie wirklich arbeitet."
+],
+"g": 9,
+"m": {
+"g": 10,
+"n": 11,
+"t": 16,
+"f": [
+"Daten sichern und auf neuem Gerät wiederherstellen (fehlt)"
+],
+"a": [
+"Alle Daten als eine Datei sichern und wieder einlesen (Dokumente, Kunden, Artikel, Firma, Bilder)",
+"Seite 'Ihr Betrieb' entfallen lassen (nach den Fragen direkt in die App)",
+"Gewerk erst beim ersten 'Aus Foto' fragen"
+]
+}
+},
+{
+"app": "Kilovia",
+"was": "Fahrtenbuch",
+"v": "Driversnote",
+"art": "Werkzeug",
+"ist": 6.23,
+"vor": 7.56,
+"n": [
+[
+null,
+7
+],
+[
+5,
+8
+],
+[
+8,
+8
+],
+[
+6,
+7
+],
+[
+7,
+9
+],
+[
+null,
+7
+],
+[
+6.5,
+6
+],
+[
+6,
+7
+],
+[
+5,
+6
+],
+[
+7,
+8
+],
+[
+7,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Mileage Tracker by Driversnote",
+"fotos": "16.12.2026",
+"vorsprung": "Fristen und Kilometerlücken sind deutlich; alles bleibt ohne Konto auf dem iPhone.",
+"luecken": [
+"Automatisches Erfassen ist nicht belegt; von Hand führt kaum jemand durch.",
+"Ob das Buch vor dem Finanzamt besteht, hat kein Steuerberater geprüft.",
+"Unbeschriftete Striche und Begriffe wie Kette geprüft erklären sich nicht."
+],
+"plan": [
+"Automatische Erfassung auf echten Fahrten prüfen: erkannte Fahrten, Lücken und Akkuverbrauch messen.",
+"Einordnen mit einem Wisch zeigen und unbeschriftete Striche durch Klartext ersetzen.",
+"Bezahlseite nach erster erkannter Fahrt, alle Vorteile sichtbar; Steuerberater prüft den Bericht.",
+"Fahrten mit kleiner Karte zeigen, Abstände ruhiger, App-Symbol ohne Leuchten."
+],
+"g": 9,
+"m": {
+"g": 8,
+"n": 10,
+"t": 3,
+"f": [
+"Kilometerbetrag in Euro (Erstattung/Absetzen) (fehlt)",
+"Fahrzeug von selbst erkennen (Bluetooth/CarPlay) (fehlt)"
+],
+"a": [
+"Kilometerbetrag zeigen: Satz je km einstellbar (Vorgabe nach Land, als solcher benannt), Summe dienstlich in € im Bericht und in PDF/CSV; für Fahrtenbuch-Nutzer mit Firmenwagen abschaltbar",
+"Fahrzeug an der Audio-Verbindung (CarPlay/Bluetooth-Name, bleibt auf dem Gerät) erkennen und Fahrten zuordnen, nur bei zwei oder mehr Autos anbieten"
+]
+}
+},
+{
+"app": "Alternio",
+"was": "Getrennte Eltern",
+"v": "OurFamilyWizard",
+"art": "Ernst und selten",
+"ist": 6.44,
+"vor": 6.11,
+"n": [
+[
+7,
+8
+],
+[
+7,
+4
+],
+[
+6,
+5
+],
+[
+5,
+4
+],
+[
+6,
+9
+],
+[
+7,
+null
+],
+[
+5.5,
+5
+],
+[
+5,
+5
+],
+[
+6,
+5
+],
+[
+7,
+8
+],
+[
+8,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: OurFamilyWizard Co-Parent App",
+"fotos": "18.12.2026",
+"vorsprung": "Sofort ohne Konto nutzbar, anderer Elternteil braucht keine App, ruhiger und billiger.",
+"luecken": [
+"Übergabe-Satz widerspricht sich; erste Seite verliert dadurch Vertrauen.",
+"Ausgaben zeigen gratis nichts: kein Beispiel für Saldo oder Aufteilung.",
+"Kein Weg zum anderen Elternteil außer Weitergeben; Vorbild dokumentiert Nachrichten nachweisbar."
+],
+"plan": [
+"Übergabesatz berichtigen, Waage unter dem Kalender streichen, angeschnittenen Titel auf „Ich“ beheben.",
+"Heute-Seite mit genau einer Hauptaktion; Tausch-Antwort und Plan als teilbare Nachricht anbieten.",
+"Ausgaben mit beschriftetem Beispiel-Saldo zeigen, Bezahlseite darauf beziehen.",
+"Willkommensseite ohne Verlaufssymbol und Häkchen: echtes Familienfoto oder eigener Plan, mehr Ruhe."
+],
+"g": 10,
+"m": {
+"g": 7,
+"n": 11,
+"t": 8,
+"f": [
+"Termine der Kinder mit Erinnerung (halb)",
+"Wiederkehrende Termine (fehlt)",
+"Gemeinsamer Stand mit dem anderen Elternteil (halb)",
+"Nachrichten zwischen den Eltern (fehlt)"
+],
+"a": [
+"Erinnerung für Termine (Vorabend, mit „Was mitgeben“), auch für Termine aus Elternbriefen",
+"Termine in die Kalenderdatei aufnehmen",
+"Termine wöchentlich oder alle 14 Tage wiederholen"
+]
+}
+},
+{
+"app": "Pfotencheck",
+"was": "Haustier: zum Tierarzt?",
+"v": "VetGPT",
+"art": "Ernst und selten",
+"ist": 6.93,
+"vor": null,
+"n": [
+[
+7,
+null
+],
+[
+7,
+null
+],
+[
+7,
+null
+],
+[
+7,
+null
+],
+[
+8,
+6
+],
+[
+7,
+null
+],
+[
+5,
+4.5
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+5,
+null
+],
+[
+7,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: SafePet AI",
+"fotos": "29.11.2026",
+"vorsprung": "Vier Dringlichkeitsstufen mit Begründung, Kontrollfoto, kostenlose Notfallseite, auf Deutsch.",
+"luecken": [
+"Aussehen wie jede Tier-App; Tierfotos klein, Pfote ersetzt das eigene Tier.",
+"Wichtigste Empfehlung in Gelb auf Creme ist schlecht lesbar.",
+"Warnzeichen-Liste ohne tierärztliche Prüfung; wenig Grund zurückzukommen."
+],
+"plan": [
+"Empfehlung dunkel und groß setzen, direkt darunter Kontrollfoto-Erinnerung anbieten.",
+"Einstieg kürzen: Tierart, dann gleich Foto; Name und Plan erst danach.",
+"Bezahlseite mit dem eigenen Tier und seinem letzten Befund zeigen.",
+"Echte Tierfotos groß, weißer Grund ohne Verlauf, Kennzahlkarten weg, ruhigere Akte."
+],
+"g": 2,
+"m": {
+"g": 12,
+"n": 12,
+"t": 17,
+"f": [],
+"a": [
+"Die zwei Einstiegsfragen „Sorgen-Bereiche“ und „letzte Vorsorge“ vor dem ersten Check streichen; Vorsorge im Tierprofil bzw. auf der Vorsorge-Zeile erfragen. (Soll A18 führt sie als nützlich für Plan/Termin.)"
+]
+}
+},
+{
+"app": "LimitBell",
+"was": "Preisalarme",
+"v": "idealo",
+"art": "Geld und Handel",
+"ist": 6.54,
+"vor": 7.4,
+"n": [
+[
+7,
+7
+],
+[
+6,
+8
+],
+[
+7,
+7
+],
+[
+7,
+7
+],
+[
+5,
+9
+],
+[
+7,
+null
+],
+[
+6,
+6
+],
+[
+7,
+8
+],
+[
+7,
+null
+],
+[
+6,
+8
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "27.12.2026",
+"vorsprung": "Wunschpreis für beliebige Shop-Links, Rückgabefrist nach dem Kauf, ohne Konto und Werbung.",
+"luecken": [
+"Nutzer muss Produkt und Shops selbst finden; Vorbild sucht und vergleicht.",
+"Produkte nur als Text, ohne Foto; Wunsch wird nicht sichtbar.",
+"Alarm nicht verlässlich zeitnah und an echten Shops noch nicht belegt."
+],
+"plan": [
+"An echten Shops und Gerät prüfen; bei „kein Preis“ sofort Handeingabe anbieten.",
+"Teilen aus dem Shop direkt in die App, damit Kopieren entfällt.",
+"Bezahlseite am eigenen Produkt zeigen: Wunschpreis, Verlauf, Hintergrundprüfung.",
+"Produktfoto in jede Zeile, leere Treppen durch eigenes Produkt ersetzen, Linie ohne Delle."
+],
+"g": 9,
+"m": {
+"g": 6,
+"n": 10,
+"t": 4,
+"f": [
+"Preisverlauf als Kurve (halb)",
+"Produkt nach Name suchen (fehlt)",
+"Strichcode im Laden scannen (fehlt)",
+"Mehrere Shops vergleichen (halb)"
+],
+"a": [
+"Produktsuche und Strichcode über eine Preisdatenquelle (Angebote mehrerer Shops zu EAN/Name)",
+"Rückwirkenden Preisverlauf anzeigen (Datenquelle mit Historie), Herkunft und Zeitraum genannt; ohne Quelle wie heute",
+"Zum Vergleich Such-Links anbieten: aus der Wache mit einem Tipp die Produktsuche bei anderen Shops im Browser öffnen, Fundseite zurückteilen wird derselben Wache zugeordnet"
+]
+}
+},
+{
+"app": "Lucevia",
+"was": "Bibel & Lesepläne",
+"v": "YouVersion",
+"art": "Gewohnheit",
+"ist": 6.93,
+"vor": 8.26,
+"n": [
+[
+7,
+9
+],
+[
+8,
+8
+],
+[
+8,
+7
+],
+[
+6,
+7
+],
+[
+6,
+9
+],
+[
+6,
+8
+],
+[
+6.5,
+7.5
+],
+[
+7,
+9
+],
+[
+5,
+null
+],
+[
+7,
+9
+],
+[
+7,
+9
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Bible",
+"fotos": "22.12.2026",
+"vorsprung": "Ohne Konto, ruhiger, sanftes Aufholen verpasster Tage.",
+"luecken": [
+"Fortschrittsbild aus haarfeinen Streifen ist unverständlich.",
+"Bezahlseite sagt nicht greifbar, was Plus mehr bringt.",
+"Tests nicht grün; Bibeltext vor Freigabe am neuen Stand bestätigen."
+],
+"plan": [
+"Testlauf grün machen und Verszahlen aller Übersetzungen am Gerät stichprobenartig bestätigen.",
+"Streifenbild durch einfachen Planbalken mit Tageszahl und Buchname ersetzen.",
+"Bezahlseite mit konkreten Plänen und eigener Notiz als Beispiel, Grenzen als Zahlen.",
+"Tagesvers mit ruhigem echten Foto, Schriftbild beibehalten, Häkchenseite ersetzen."
+],
+"g": 10,
+"m": {
+"g": 8,
+"n": 12,
+"t": 4,
+"f": [
+"Aktuelle, gut verständliche deutsche Übersetzung (halb)",
+"Vers als Bild teilen (fehlt)",
+"Widget mit Tagesvers (fehlt)",
+"Gemeinsam mit Freunden lesen (fehlt)"
+],
+"a": [
+"Die drei Einstiegsfragen aus dem Pflichtweg nehmen: nach „Weiter“ direkt zu Heute; Planvorschlag und Erinnerung dort anbieten, wo man einen Plan beginnt",
+"Widget „Vers des Tages“ (Home- und Sperrbildschirm), Text aus der mitgelieferten Bibel",
+"Vers als Bild teilen: vorhandene Buchbilder als Hintergrund, Stelle und Ausgabe darauf"
+]
+}
+},
+{
+"app": "Rasenrat",
+"was": "Rasenpflege",
+"v": "RasenCoach",
+"art": "Gewohnheit",
+"ist": 5.78,
+"vor": null,
+"n": [
+[
+5,
+null
+],
+[
+5,
+null
+],
+[
+7,
+null
+],
+[
+5,
+null
+],
+[
+8,
+7
+],
+[
+5,
+null
+],
+[
+5,
+5.5
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+7,
+null
+],
+[
+5,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Sunday Yard & Lawn Care",
+"fotos": "29.11.2026",
+"vorsprung": "Mengen in Gramm, verkauft keinen Dünger, kein Konto, günstiger als das Vorbild.",
+"luecken": [
+"Falsche Entwarnungen und giftige Pflanzen als „nichts bekannt“.",
+"Vorher-Nachher und Funde zeigen keine Rasenfotos.",
+"Unklare Zeichen: doppelte Blume, Farbpunkte ohne Erklärung, lange Befragung."
+],
+"plan": [
+"Die drei Fehler beheben und mit echten Rasen- und Pflanzenfotos nachprüfen.",
+"Einstieg auf drei Fragen kürzen; Kameraknopf beschriften, Unkraut anderes Zeichen, Punkte beschriften.",
+"Bezahlseite mit eigenem Foto, Befund und Verlauf derselben Stelle zeigen.",
+"Echte Fotos groß in Ergebnis und Vergleich, Tropfenbilder durch schlichte Werte ersetzen."
+],
+"g": 2,
+"m": {
+"g": 10,
+"n": 10,
+"t": 13,
+"f": [],
+"a": [
+"Beim Rasen-Foto nach dem ersten Auslösen sofort auswerten (autoAnalyzeAfterFirstShot wie Lächelcheck); Nachfotos bleiben über 'weitere Fotos' wählbar. Unkraut-Modus mit Blatt/Wurzel so lassen",
+"Info-Seite 'promise' streichen und die Zusagen auf die Planseite nehmen",
+"Wetter (Trockenheit, Regen, Frost) beim nächsten Schritt berücksichtigen ('lieber warten'); braucht Standort oder PLZ und einen Wetterdienst"
+]
+}
+},
+{
+"app": "PlanDuo",
+"was": "Partnersuche",
+"v": "Tinder",
+"art": "Gewohnheit",
+"ist": 6.04,
+"vor": 7.3,
+"n": [
+[
+null,
+9
+],
+[
+6,
+6
+],
+[
+8,
+8
+],
+[
+6,
+7
+],
+[
+5,
+9
+],
+[
+5,
+null
+],
+[
+6.5,
+8
+],
+[
+6,
+7
+],
+[
+5,
+7
+],
+[
+6,
+8
+],
+[
+5,
+6
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: Tinder Dating App",
+"fotos": "18.12.2026",
+"vorsprung": "Verabredung mit Ort und Zeit statt Wischen, Treffen-Begleiter, niemand kauft sich nach oben.",
+"luecken": [
+"Keine Gesichter und Orte: Niemand sieht, wen man trifft.",
+"Echtheitsprüfung ist nur Beispiel, trägt aber großes Siegel.",
+"Nutzen hängt an genügend Menschen; Start in einer Stadt ist ungelöst."
+],
+"plan": [
+"Siegel erst nach echter Prüfung zeigen; Foto-Dienst anschließen oder Funktion entfernen.",
+"Fotos der Person und des Orts in Wochenblatt und Plan zeigen.",
+"Bezahlseite erst nach erster Bewerbung, mit eigenem Beispiel: weitere Pläne dieser Woche.",
+"Uhrzeit-Auswahl lesbar machen, Verlaufstasse ersetzen, ruhige Schrift beibehalten."
+],
+"g": 9,
+"m": {
+"g": 3,
+"n": 9,
+"t": 6,
+"f": [
+"Echte Menschen in der Nähe entdecken (fehlt)",
+"Interesse bekunden (Anfrage mit Satz statt Wischen) (halb)",
+"Gegenseitige Zusage (halb)",
+"Nachrichten schreiben (halb)",
+"Mitteilung bei neuer Anfrage oder Nachricht (fehlt)",
+"Melden und Blockieren (halb)"
+],
+"a": [
+"Eigener Server mit Anmeldung, echten Profilen, Plänen, Anfragen, Nachrichten, Mitteilungen und Moderation (zweite Umsetzung des Protokolls DatingService). Ohne das ist die App nicht nutzbar.",
+"Frage „Absicht“ aus dem Einstieg nehmen; im Profil bzw. vor der ersten Anfrage wählen."
+]
+}
+},
+{
+"app": "CookTab",
+"was": "Rezepte & Wochenplan",
+"v": "ReciMe",
+"art": "Gewohnheit",
+"ist": 6.12,
+"vor": null,
+"n": [
+[
+6,
+8
+],
+[
+null,
+7
+],
+[
+null,
+null
+],
+[
+null,
+null
+],
+[
+6,
+9
+],
+[
+6,
+7
+],
+[
+null,
+null
+],
+[
+null,
+7
+],
+[
+null,
+6
+],
+[
+null,
+8
+],
+[
+7,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "",
+"vorsprung": "Alles bleibt auf dem Gerät, kein Konto; unklare Mengen werden nachgefragt.",
+"luecken": [
+"Kein Import aus Social-Media-Videos, der Hauptanreiz des Vorbilds.",
+"Zutatenlesen nur an selbst geschriebenen Zeilen geprüft, nicht an echten Rezeptseiten.",
+"Oberfläche ohne aktuelle Fotos: Weg, Klarheit und Aussehen unbelegt."
+],
+"plan": [
+"Grünen Testlauf und Fotosatz am neuesten Stand holen, dann erst bewerten.",
+"Echte Rezeptseiten in mehreren Sprachen importieren und Lesefehler beheben.",
+"Teilen-Knopf aus anderen Apps in CookTab bauen, auch für Videobeschreibungen.",
+"Danach Bezahlseite und Aussehen anhand der Fotos prüfen: echte Gerichtsfotos, ruhige Schrift."
+],
+"g": 3,
+"m": {
+"g": 9,
+"n": 11,
+"t": 9,
+"f": [
+"Aus Instagram/TikTok/YouTube per Link (halb)",
+"Aus anderer App über das Teilen-Menü speichern (fehlt)"
+],
+"a": [
+"Teilen-Erweiterung: Link oder Text aus Safari, Instagram, TikTok, YouTube per Teilen an die App; Übergabe über App-Gruppe, Einlesen beim nächsten Öffnen.",
+"Einstieg kürzen: Herkunfts-Frage streichen, Haushaltsgröße mit Vorgabe ins Profil, Zwischenseite entfällt."
+]
+}
+},
+{
+"app": "Margino",
+"was": "Hausaufgaben-Hilfe",
+"v": "Gauth",
+"art": "Lernen",
+"ist": 6.69,
+"vor": 6.92,
+"n": [
+[
+7,
+7
+],
+[
+7,
+9
+],
+[
+6,
+8
+],
+[
+6,
+6
+],
+[
+8,
+8
+],
+[
+6,
+6
+],
+[
+5,
+6
+],
+[
+8,
+6
+],
+[
+6,
+null
+],
+[
+7,
+5
+],
+[
+8,
+5
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Gauth",
+"fotos": "29.11.2026",
+"vorsprung": "Für Eltern: prüfen statt abschreiben, Unsicheres offen, Übung aus eigenen Fehlern.",
+"luecken": [
+"Ergebnisseite ist lang und unruhig, mehrere Aktionen konkurrieren.",
+"Foto-Vergleich und Mappe zeigen laut Bericht nur die erste Seite.",
+"Aktueller Stand ohne grünen Bau und Gerätetest mit echter Handschrift."
+],
+"plan": [
+"Testlauf grün, echte Kinderhefte prüfen, alle Seiten im Vergleich zeigen.",
+"Ergebnis oben: Blatt mit Markierungen und eine Taste; Rest eingeklappt.",
+"Bezahlseite mit der eigenen korrigierten Arbeit und dem Lernziel zeigen.",
+"Echtes Heftfoto als Leitbild, weniger Karten, Verlaufssymbol entfernen."
+],
+"g": 10,
+"m": {
+"g": 10,
+"n": 10,
+"t": 7,
+"f": [],
+"a": [
+"Nach dem ersten Foto direkt zur Schwärz-Vorschau; 'Weitere Seiten/Lösungsblatt' als Wahl vor dem Auslösen"
+]
+}
+},
+{
+"app": "Klarilo",
+"was": "KI-Chat",
+"v": "ChatGPT",
+"art": "Sofort-Ergebnis",
+"ist": 6.36,
+"vor": 7.88,
+"n": [
+[
+null,
+8
+],
+[
+7,
+9
+],
+[
+8,
+8
+],
+[
+5,
+6
+],
+[
+7,
+9
+],
+[
+5,
+8
+],
+[
+5.5,
+7
+],
+[
+6,
+8
+],
+[
+5,
+null
+],
+[
+5,
+8
+],
+[
+7,
+6
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: ChatGPT",
+"fotos": "18.12.2026",
+"vorsprung": "Einfache Sprache, große Schrift, Vorlesen und Betrugsprüfung für Ältere.",
+"luecken": [
+"Vorleseleiste und Knöpfe brechen Wörter um, gerade für Ältere schlimm.",
+"Schriftwahl zeigt keinen Unterschied; Bezahlseite nennt keine Grenze.",
+"Antwortgüte und Nachfragen am echten Dienst nicht belegt."
+],
+"plan": [
+"Vorleseleiste auf eine große Taste reduzieren; Umbrüche bei größter Schrift prüfen.",
+"Schriftauswahl in Originalgröße zeigen; unter Antworten eine Taste „Nachfragen“.",
+"Bezahlseite mit Zahlen: gratis je Tag, mit Plus je Tag.",
+"Mehr Luft, ein Grün sparsam, Häkchenseite durch echtes Beispiel mit Foto ersetzen."
+],
+"g": 9,
+"m": {
+"g": 8,
+"n": 10,
+"t": 9,
+"f": [
+"Zur Antwort weiterfragen (Gespräch) (fehlt)",
+"Aktuelle Auskünfte aus dem Netz (fehlt)"
+],
+"a": [
+"Knopf „Dazu weiterfragen“ am Zettel (sprechen oder tippen): neue Frage geht mit der bisherigen Antwort an das vorhandene Feld previous_result; Rezept entsprechend anpassen.",
+"Aktuelle Auskünfte (Öffnungszeiten, Nachrichten) mit Websuche im Vermittlungsdienst und Quellenangabe."
+]
+}
+},
+{
+"app": "Etapio",
+"was": "Einrichten mit KI",
+"v": "Home AI",
+"art": "Sofort-Ergebnis",
+"ist": 5.8,
+"vor": 6.56,
+"n": [
+[
+4,
+7
+],
+[
+7,
+7
+],
+[
+8,
+7
+],
+[
+6,
+6
+],
+[
+6,
+8
+],
+[
+6,
+6
+],
+[
+4,
+7
+],
+[
+6,
+6
+],
+[
+5,
+5
+],
+[
+7,
+5
+],
+[
+7,
+5
+]
+],
+"aufwand": "groß",
+"beleg": "Video",
+"fotos": "19.12.2026",
+"vorsprung": "Budget, abhakbarer Fahrplan, Farbcodes; klare Angaben zu Daten und Preisen.",
+"luecken": [
+"Kein Bild des eigenen Zimmers nach der Umgestaltung.",
+"Zimmer und Stile als Rechtecke, weckt keine Wohnlust.",
+"Farbspalten und unbeschriftete Fußleiste erschweren das Verstehen."
+],
+"plan": [
+"Ergebnis als Vorher-Nachher am eigenen Foto liefern, Fenster und Türen unverändert.",
+"Fußleiste beschriften; Farben und Möbel als lesbare Zeilen statt fünf Spalten.",
+"Bezahlseite mit dem eigenen Nachher-Bild und weiteren Stilen zeigen.",
+"Echte Raumfotos für Stile und Raumbuch, Verlaufssofa entfernen."
+],
+"g": 11,
+"m": {
+"g": 8,
+"n": 10,
+"t": 6,
+"f": [
+"Neu gestaltetes Bild des eigenen Raums (fehlt)",
+"Vorher/Nachher ansehen (halb)"
+],
+"a": [
+"Neu gestaltetes Bild des eigenen Raums (Stufe 2) mit Vorher/Nachher-Schieber; braucht Bild-KI im Vermittlungsdienst."
+]
+}
+},
+{
+"app": "Listinta",
+"was": "Zutaten-Check",
+"v": "Yuka",
+"art": "Sofort-Ergebnis",
+"ist": 6.37,
+"vor": 8.15,
+"n": [
+[
+null,
+7
+],
+[
+6,
+9
+],
+[
+7,
+8
+],
+[
+6,
+8
+],
+[
+7,
+8
+],
+[
+7,
+null
+],
+[
+5.5,
+7
+],
+[
+7,
+9
+],
+[
+6,
+7
+],
+[
+6,
+8
+],
+[
+8,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Yuka",
+"fotos": "29.11.2026",
+"vorsprung": "Liest jede Zutatenliste ohne Strichcode, erklärt Herkunft, formuliert Fragen an Hersteller.",
+"luecken": [
+"Bei „passt nicht“ keine Alternative.",
+"Keine Packungsfotos, Produkte im Regal nicht wiederzuerkennen.",
+"Verlauf und Serifen-Kleintext wirken dekorativ und unruhig."
+],
+"plan": [
+"Leseerfolg mit echten Packungen messen; Urteil und Grund oben, Rest eingeklappt.",
+"Passende Produkte aus dem eigenen Regal als Ersatz anbieten.",
+"Bezahlseite am zuletzt geprüften Produkt zeigen, Inhalt nicht abschneiden.",
+"Verlauf durch eine ruhige Farbe ersetzen, eigene Packungsfotos speichern und zeigen."
+],
+"g": 9,
+"m": {
+"g": 11,
+"n": 12,
+"t": 11,
+"f": [
+"Einmalkauf neben Abo (fehlt)"
+],
+"a": [
+"Nach dem ersten Foto direkt auswerten; Rest- und Siegelfoto bleiben freiwillig",
+"Knopf „Erste Zutatenliste prüfen“ öffnet wirklich die Kamera (heute nur die Startseite)"
+]
+}
+},
+{
+"app": "Entdeckerfuchs",
+"was": "Kinder entdecken die Natur",
+"v": "Seek von iNaturalist",
+"art": "Sofort-Ergebnis",
+"ist": 6.09,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+5,
+null
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+8,
+6
+],
+[
+6,
+null
+],
+[
+5,
+6
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+7,
+null
+],
+[
+7,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Seek by iNaturalist",
+"fotos": "29.11.2026",
+"vorsprung": "Kindgerechte Erklärung mit Vorlesen, Schutzhinweise, auch Dinge statt nur Lebewesen.",
+"luecken": [
+"Album zeigt Symbole statt der selbst gemachten Fotos.",
+"Vorbild ist völlig gratis und ohne Anmeldung; Abo braucht sichtbaren Mehrwert.",
+"Falsche Warnung bei Speiseeis; Erkennung an echten Fotos unbelegt."
+],
+"plan": [
+"Warnfehler beheben, Erkennung mit echten Kinderfotos prüfen.",
+"Foto groß im Ergebnis und Album; Quizfrage immer mit dem Bild.",
+"Bezahlseite mit den eigenen Funden des Kindes für Eltern zeigen.",
+"Verlauf entfernen, eine ruhige Farbe, Fuchs sparsam, Fotos statt Symbolkreise."
+],
+"g": 3,
+"m": {
+"g": 9,
+"n": 10,
+"t": 14,
+"f": [
+"Foto ergibt Namen und Erklärung (halb)"
+],
+"a": [
+"Frage 'Lieblingsthemen' aus dem Einstieg nehmen (bleibt im Elternbereich)",
+"Eigene Kamera-Ansicht ohne Bestätigungsseite: Auslöser führt direkt zur Menschen-Prüfung und Auswertung"
+]
+}
+},
+{
+"app": "Fonotinta",
+"was": "Gespräche mitschreiben",
+"v": "Otter",
+"art": "Werkzeug",
+"ist": 7.2,
+"vor": 6.76,
+"n": [
+[
+null,
+7
+],
+[
+8,
+7
+],
+[
+8,
+7
+],
+[
+7,
+6
+],
+[
+7,
+9
+],
+[
+5,
+7
+],
+[
+7,
+6
+],
+[
+7,
+6
+],
+[
+8,
+6
+],
+[
+6,
+8
+],
+[
+8,
+5
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Otter Transcribe Voice Notes",
+"fotos": "28.12.2026",
+"vorsprung": "Schreibt nur auf dem iPhone mit, ohne Konto, ohne Bot; ruhiger als das Vorbild.",
+"luecken": [
+"Lange Aufnahmen am Gerät nie erprobt: Anruf, Pause, Absturz.",
+"Sprecher müssen absatzweise von Hand benannt werden.",
+"Zusammenfassung nur auf neuen Geräten; sonst schwacher Grund zu zahlen."
+],
+"plan": [
+"Gerätetest mit Anruf und 60 Minuten, Fehler beheben, Kauf-Test grün machen.",
+"Sprecher einmal benennen und auf passende Absätze übertragen.",
+"Bezahlseite mit dem eigenen letzten Gespräch; Geräte ohne Zusammenfassung ehrlich behandeln.",
+"Gesprächsfoto ersetzen oder weglassen, Leerflächen ordnen, Spur beschriften."
+],
+"g": 10,
+"m": {
+"g": 6,
+"n": 11,
+"t": 5,
+"f": [
+"Vorhandene Tonaufnahme/Datei abschreiben (Import) (fehlt)",
+"Sprecher erkennen und benennen (halb)",
+"Zusammenfassung mit Aufgaben (halb)",
+"Fragen an die Mitschrift (KI-Chat) (fehlt)",
+"Schnellstart ohne App (Widget, Kurzbefehl, Live-Anzeige) (fehlt)"
+],
+"a": [
+"Tonaufnahmen importieren (Sprachmemos, Mail, Dateien: „Teilen an“ und in der App „Datei wählen“) und mit der vorhandenen Abschrift verarbeiten",
+"Kurzbefehl „Aufnahme starten“ (AppIntent für Aktionstaste, Siri, Widget) und Live-Anzeige mit Zeit/Stopp während der Aufnahme",
+"Erster Start: „Wofür?“ und die Ankündigungsseite der Systemfragen entfallen; Startordner neutral"
+]
+}
+},
+{
+"app": "Avinota",
+"was": "Flug-Tracker",
+"v": "Flighty",
+"art": "Werkzeug",
+"ist": 5.84,
+"vor": 8.67,
+"n": [
+[
+5,
+9
+],
+[
+5,
+9
+],
+[
+8,
+8
+],
+[
+7,
+8
+],
+[
+4,
+9
+],
+[
+6,
+null
+],
+[
+7,
+9
+],
+[
+6,
+9
+],
+[
+null,
+8
+],
+[
+4,
+8
+],
+[
+8,
+8
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: Flighty – Live Flight Tracker",
+"fotos": "28.12.2026",
+"vorsprung": "Entschädigung berechnen und Schreiben an die Airline, ehrlich und werbefrei.",
+"luecken": [
+"Keine echten Flugdaten: Verspätung und Gate kommen nicht von selbst.",
+"Zeiten von Hand eintragen kostet Mühe und Fehler.",
+"Ohne Live-Warnung kaum Grund zu zahlen oder wiederzukommen."
+],
+"plan": [
+"Entscheiden: echte Flugdaten beschaffen oder die App als Fluggastrechte-Helfer ausrichten.",
+"Eingabe verkürzen: aus Bordkarte alles übernehmen, nur Fehlendes fragen; Erinnerung einschalten.",
+"Bezahlseite am eigenen Fall zeigen, nachdem Betrag und Schreiben sichtbar sind.",
+"Verspätungsskala durchgehend zeichnen, Leerflächen ordnen, ruhigen Stil behalten."
+],
+"g": 9,
+"m": {
+"g": 5,
+"n": 10,
+"t": 11,
+"f": [
+"Flug nur mit Nummer und Tag anlegen (Daten kommen selbst) (fehlt)",
+"Live-Status, Verspätung, Gate (fehlt)",
+"Mitteilung bei Änderung (fehlt)",
+"Countdown auf Sperrbildschirm / Widget (fehlt)",
+"Flüge aus Kalender übernehmen (fehlt)"
+],
+"a": [
+"Flugdaten holen (Strecke, Zeiten, Gate, Verspätung) über einen Flugdatendienst per Proxy, mit Mitteilung bei Änderung",
+"Flüge aus dem iPhone-Kalender vorschlagen (Flugnummer, Orte, Zeiten auf dem Gerät lesen)",
+"Live-Aktivität mit Countdown bis Einsteigen/Abflug aus den eingetragenen Zeiten (ohne Server)"
+]
+}
+},
+{
+"app": "Zapuno",
+"was": "TV-Fernbedienung",
+"v": "Smart Fernbedienung Universal",
+"art": "Werkzeug",
+"ist": 7.09,
+"vor": 5.82,
+"n": [
+[
+null,
+7
+],
+[
+7,
+6
+],
+[
+8,
+7
+],
+[
+7,
+6
+],
+[
+7,
+8
+],
+[
+6,
+6
+],
+[
+5.5,
+5
+],
+[
+8,
+4
+],
+[
+8,
+3
+],
+[
+7,
+7
+],
+[
+8,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "27.12.2026",
+"vorsprung": "Keine Werbung, keine Sperre beim Start, Einmalkauf, klare Hilfe bei Verbindungsfehlern.",
+"luecken": [
+"Steuerung an keinem echten Fernseher belegt.",
+"Keine Spracheingabe und kein Wischfeld.",
+"Comicumrisse und Pastellflächen wirken spielzeughaft."
+],
+"plan": [
+"Samsung, LG und Google TV am Gerät erproben, ungeprüfte Marken nicht versprechen.",
+"Gezeichneten „Akzeptieren“-Knopf als Bild kennzeichnen; Wischfeld ergänzen.",
+"Bezahlseite beim zweiten Fernseher zeigen, Einmalpreis voranstellen.",
+"Dünnere Umrisse, ruhigere Farben, Typenschild-Seite ohne leere Mitte."
+],
+"g": 10,
+"m": {
+"g": 10,
+"n": 12,
+"t": 4,
+"f": [
+"Zurück- und Vorspulen (fehlt)",
+"Bildschirm spiegeln / Cast (fehlt)"
+],
+"a": [
+"Zurück- und Vorspulen als Tasten anbieten, wo Play/Pause steht (Tastatur-Seite und beim laufenden Programm), nur für Marken mit Befehl",
+"Markenfrage aus dem ersten Start nehmen: nach „Weiter“ sofort suchen; Typenschild-Foto bleibt auf der Suchseite"
+]
+}
+},
+{
+"app": "Habgut",
+"was": "Hausrat",
+"v": "Home Contents",
+"art": "Ernst und selten",
+"ist": 6.87,
+"vor": 6.79,
+"n": [
+[
+null,
+null
+],
+[
+7,
+7
+],
+[
+7,
+null
+],
+[
+5,
+null
+],
+[
+8,
+7
+],
+[
+6,
+null
+],
+[
+5.5,
+5
+],
+[
+7,
+null
+],
+[
+5.5,
+7
+],
+[
+3,
+null
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Home Contents",
+"fotos": "29.11.2026",
+"vorsprung": "Raumfoto liefert mehrere Vorschläge mit Preisspanne; PDF, Schadensliste und Sicherung bleiben gratis.",
+"luecken": [
+"Treffsicherheit und Preise aus dem Raumfoto sind nie belegt; gezeigt wird nur ein Beispiel.",
+"Zahlen ertrinken in Schildchen, Warnzeilen und winzigem Grau; Gegenstandsnamen werden abgeschnitten.",
+"Abo für seltenen Bedarf, während das Vorbild einmalig 6,99 Euro verlangt."
+],
+"plan": [
+"Raumerkennung mit echten Zimmerfotos prüfen: gefundene Stücke, falsche Treffer und Preisspannen festhalten.",
+"Listen beruhigen: voller Name, ein Preis, eine Markierung; Nebenrechnungen erst nach Antippen zeigen.",
+"Einmalkauf anbieten und auf der Bezahlseite das eigene Zimmer mit Ergebnis zeigen.",
+"Echte Fotos statt Symbolkacheln, Abzeichen mit Verlauf entfernen, Schrift und Abstände vereinheitlichen."
+],
+"g": 5,
+"m": {
+"g": 11,
+"n": 11,
+"t": 9,
+"f": [],
+"a": [
+"autoAnalyzeAfterFirstShot einschalten: nach dem ersten Foto sofort auswerten, Zusatzfotos über den Knopf „Weitere Fotos“ davor",
+"Raumfrage überspringbar machen oder Wohnzimmer, Küche, Schlafzimmer vorwählen (Rückfall gibt es schon in Household.chosenRooms)",
+"Für Sachen aus Serienaufnahme, Mediathek oder von Hand mit Foto: „Aus dem Foto benennen und schätzen“. Heute bekommt nur der Raum-Scan Name und Wert, diese Sachen fehlen in der Summe"
+]
+}
+},
+{
+"app": "Etikami",
+"was": "Gebrauchtes verkaufen",
+"v": "Vinted",
+"art": "Geld und Handel",
+"ist": 5.86,
+"vor": 7.5,
+"n": [
+[
+null,
+8
+],
+[
+6,
+7
+],
+[
+5.5,
+8
+],
+[
+4.5,
+7
+],
+[
+7,
+8
+],
+[
+6.5,
+6
+],
+[
+5,
+7.5
+],
+[
+6,
+8
+],
+[
+6,
+null
+],
+[
+5,
+9
+],
+[
+7,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Vinted",
+"fotos": "03.12.2026",
+"vorsprung": "Aus einem Foto entsteht Inserattext für drei Plattformen mit Gebühren und Porto.",
+"luecken": [
+"Inserat muss von Hand übertragen werden; Preis und Größe fehlen oft.",
+"Preis, Porto, Gebühren und Angaben stehen in langen grauen Absätzen übereinander.",
+"Kein belegter Vergleichspreis: Nutzer muss verkaufte Artikel selbst suchen und eintippen."
+],
+"plan": [
+"Ergebnisseite auf Foto, Titel, Preis und einen Übergabeknopf kürzen; Einzelheiten aufklappbar machen.",
+"Preis und Größe vor der Übergabe in einem Schritt erfragen, dann vollständiges Inserat übergeben.",
+"Bezahlseite mit dem eigenen fertigen Inserat zeigen und Gratis-Stand klar nennen.",
+"Freigestellte echte Warenfotos groß zeigen, Kartenstapel abbauen, Kleingedrucktes vergrößern."
+],
+"g": 9,
+"m": {
+"g": 9,
+"n": 14,
+"t": 7,
+"f": [
+"Rückfrage bei Unsicherheit (Frage oder Etikett-Foto) (halb)",
+"Echte Marktdaten neben der KI-Zahl (halb)",
+"Zustand antippen ändert den Preis (halb)",
+"Beste Plattform mit Grund (halb)",
+"Urteil in einem Wort: lohnt sich das? (fehlt)"
+],
+"a": [
+"Wahl eines anderen Zustands wirkt auf den Preis: Neubewertung anbieten (ein Tipp) oder Orientierung sichtbar anpassen",
+"Bei unsicherer oder fehlender Marke eine Zeile 'Etikett fotografieren', das Foto ergänzt und wertet neu aus, ohne einen weiteren Gratis-Zähler",
+"Fragen Erfahrung und Monatsziel aus dem Erststart nehmen (Monatsziel bei 'Einnahmen', Tipps standardmäßig offen beim ersten Teil)"
+]
+}
+},
+{
+"app": "Ketoblick",
+"was": "Kohlenhydrate prüfen",
+"v": "Carb Manager",
+"art": "Gewohnheit",
+"ist": 5.37,
+"vor": 6.67,
+"n": [
+[
+null,
+null
+],
+[
+5,
+6
+],
+[
+6,
+null
+],
+[
+4,
+5
+],
+[
+6,
+8.5
+],
+[
+5,
+null
+],
+[
+5,
+6.5
+],
+[
+7,
+null
+],
+[
+5,
+null
+],
+[
+7,
+8
+],
+[
+5,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Carb Manager",
+"fotos": "29.11.2026",
+"vorsprung": "Zeigt ehrliche Spannen, eine Ampel vor dem Essen und direkte Tauschvorschläge.",
+"luecken": [
+"Widersprüchliche Zahlen: Spanne, Ampel, Rest und Kästchen erklären sich nicht gegenseitig.",
+"Bezahlseite verspricht zu viel und der Hinweis zu Insulin fehlt (laut Lage).",
+"Keine Lebensmittelsuche und kein Strichcode, die beim Vorbild Alltagswege sind."
+],
+"plan": [
+"Ergebnis auf eine Zahl mit Spanne und ein Urteil bringen; Kästchen und doppelte Balken streichen.",
+"Insulin-Hinweis ergänzen, Versprechen der Bezahlseite an den echten Funktionsumfang anpassen.",
+"Suche und Strichcode als schnelle Wege ohne Foto ergänzen.",
+"Braun-Gold-Verlauf und Sirene entfernen, echte Essensfotos groß, eine ruhige Farbe."
+],
+"g": 5,
+"m": {
+"g": 8,
+"n": 8,
+"t": 25,
+"f": [],
+"a": [
+"Größe, Gewicht, Aktivität und Geschlecht aus dem Pflichtweg nehmen und unter „Ich“ als freiwillig für Richtwerte anbieten; Größe und Gewicht nur bei Ziel „abnehmen“ fragen (Untergewichts-Schutz). Ohne Angaben: kein Defizit, keine Richtwerte, Schwangerschaftsfrage an alle. Soll A18 nennt nur Budget, Ziel, Schutzfragen",
+"Info-Seite „Bereit“ vor dem Plan entfallen lassen",
+"Portion „Doppelt“ ergänzen (Vergleich Nr. 6: halbe, ganze, doppelte); heute höchstens anderthalb"
+]
+}
+},
+{
+"app": "TensiNote",
+"was": "Blutdruck-Tagebuch",
+"v": "SmartBP",
+"art": "Gewohnheit",
+"ist": 7.47,
+"vor": 6.91,
+"n": [
+[
+8,
+8
+],
+[
+8,
+8
+],
+[
+8,
+6
+],
+[
+6.5,
+5.5
+],
+[
+7,
+9
+],
+[
+7,
+null
+],
+[
+6,
+4.5
+],
+[
+7,
+null
+],
+[
+7,
+6
+],
+[
+8,
+7
+],
+[
+8,
+7
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: Blood Pressure Tracker SmartBP",
+"fotos": "28.12.2026",
+"vorsprung": "Deutlich ruhiger und klarer: Ziel, Messwoche und Arztbericht auf einen Blick, ohne Werbung.",
+"luecken": [
+"Keine Übernahme vom Messgerät und kein Apple Health, das Vorbild bietet beides.",
+"App heißt in den Bildern mal Pulsbuch, mal TensiNote; zwei Knopffarben und Aufbauten.",
+"Eintragen: Zusatzangaben liegen als lose Wörter und Kapseln ungeordnet unter den Feldern."
+],
+"plan": [
+"Einen Namen und eine Heute-Seite festlegen, alte Fassung samt zweiter Knopffarbe entfernen.",
+"Apple Health einbauen und bis dahin den Hinweis 'kommt später' aus den Einstellungen nehmen.",
+"Zusatzangaben in Arm, Haltung und Befinden gruppieren, Vorwahl vom letzten Mal übernehmen.",
+"Bezahlseite auf Deutsch prüfen und Einstieg statt Häkchenliste mit echtem Wochenbild zeigen."
+],
+"g": 9,
+"m": {
+"g": 7,
+"n": 8,
+"t": 7,
+"f": [
+"Medikamente mit Name und Dosis (Einnahme) (halb)"
+],
+"a": [
+"Medikamentenliste (Name, Dosis, seit wann) je Person auf dem iPhone; steht oben im PDF-Bericht. Keine Deutung, keine Empfehlung."
+]
+}
+},
+{
+"app": "Formwerk",
+"was": "Körper & Fitness",
+"v": "GainFrame",
+"art": "Gewohnheit",
+"ist": 5.01,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+4,
+null
+],
+[
+6,
+null
+],
+[
+4,
+null
+],
+[
+6,
+7.5
+],
+[
+5,
+null
+],
+[
+4.5,
+5
+],
+[
+5,
+null
+],
+[
+4,
+null
+],
+[
+7,
+7
+],
+[
+5,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: FormLab",
+"fotos": "29.11.2026",
+"vorsprung": "Gibt Körperfett als Spanne an und verbindet Vergleich mit Trainingsschwerpunkten über zwölf Wochen.",
+"luecken": [
+"Kein echtes Körperfoto zu sehen: Vergleich zeigt eine Toilettenschild-Figur.",
+"Preis widersprüchlich: 34,99 Dollar im Einstieg, 29,99 Euro auf der Bezahlseite.",
+"Fußleiste ohne Beschriftung mit doppelten Figuren; Zweck der Knöpfe ist zu erraten."
+],
+"plan": [
+"Erstes Foto mit Umriss-Hilfe vor die Bezahlseite ziehen und echtes Ergebnis gratis zeigen.",
+"Preis überall aus derselben Quelle anzeigen und Fußleiste beschriften, Doppelfigur entfernen.",
+"Vorher-Nachher mit echten, deckungsgleich ausgerichteten Fotos und Selbstauslöser bauen.",
+"Türkis-Violett-Verlauf und Leuchtringe entfernen, Fotos in den Mittelpunkt, ruhige Schrift."
+],
+"g": 3,
+"m": {
+"g": 9,
+"n": 11,
+"t": 21,
+"f": [
+"Ältere Fotos als Startpunkt einlesen (halb)",
+"Ohne KI gespeicherten Check-in später auswerten (fehlt)"
+],
+"a": [
+"In der Detailansicht eines Check-ins ohne Auswertung (ohne Netz gespeichert oder eingelesen) einen Knopf „Jetzt auswerten“: gespeichertes Foto durch Kopf-Verdecken, „Das wird geschickt“, Zustimmung und Auswertung führen und am selben Check-in speichern.",
+"Einstieg kürzen: Info-Seite „ready“ streichen; Wunsch-Schwerpunkt, Rhythmus und Trainingstage mit Vorgabewert erst nach dem ersten Ergebnis bzw. im Profil."
+]
+}
+},
+{
+"app": "Calendula",
+"was": "Zyklus",
+"v": "Flo",
+"art": "Gewohnheit",
+"ist": 7.28,
+"vor": 6.5,
+"n": [
+[
+7.5,
+null
+],
+[
+8,
+4
+],
+[
+8.5,
+7
+],
+[
+6.5,
+5.5
+],
+[
+6.5,
+9
+],
+[
+7,
+null
+],
+[
+6.5,
+6.5
+],
+[
+7,
+8
+],
+[
+7,
+6
+],
+[
+7,
+8.5
+],
+[
+8.5,
+5
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Flo Cycle & Period Tracker",
+"fotos": "28.12.2026",
+"vorsprung": "Ruhiger, werbefrei, lokal; Vorausschau als eigenes Bild mit ehrlicher Spanne statt Scheingenauigkeit.",
+"luecken": [
+"Eine einzige Blume trägt alles; Verlauf und Bericht fallen in nackte Tabellen zurück.",
+"Kaum Antwort auf Beschwerden: kein Rat, keine Einordnung nach dem Eintragen, anders als Flo.",
+"Sternchen-Erklärungen widersprechen sich: lange Zyklen zählen einmal mit, einmal nicht."
+],
+"plan": [
+"Regel für ungewöhnliche Zyklen vereinheitlichen und direkt an der Zahl in einem Satz erklären.",
+"Nach jedem Eintrag eine eigene Antwort zeigen: was bei dir an diesem Zyklustag wiederkehrt.",
+"Bezahlseite mit eigenen Daten füllen, sobald genug Zyklen da sind, sonst klar 'Beispiel'.",
+"Für Verlauf, Beschwerden und Bericht eigene ruhige Formen entwerfen statt Blume oder Tabelle."
+],
+"g": 9,
+"m": {
+"g": 7,
+"n": 9,
+"t": 8,
+"f": [
+"Frühere Daten übernehmen (Apple Health) (fehlt)",
+"Wissensartikel zum Zyklus (halb)"
+],
+"a": [
+"Perioden aus Apple Health einlesen (mit Erlaubnis, nur lesen), im Einstieg bei „letzte Periode“ und unter „Ich“."
+]
+}
+},
+{
+"app": "TintaTempo",
+"was": "Medizin lernen",
+"v": "AMBOSS",
+"art": "Lernen",
+"ist": 6.59,
+"vor": 7.16,
+"n": [
+[
+null,
+8.5
+],
+[
+7,
+6
+],
+[
+8,
+7
+],
+[
+6.5,
+6
+],
+[
+5,
+9.5
+],
+[
+6.5,
+null
+],
+[
+4.5,
+7
+],
+[
+7.5,
+7
+],
+[
+5.5,
+null
+],
+[
+6.5,
+8.5
+],
+[
+7,
+9
+]
+],
+"aufwand": "mittel",
+"beleg": "Video",
+"fotos": "18.12.2026",
+"vorsprung": "Fragen aus dem eigenen Skript mit Fundstelle zu jeder Antwort.",
+"luecken": [
+"Güte der erzeugten Fragen aus echten Seiten ist nicht belegt.",
+"Lernstand unsichtbar: flacher Lernpuls ohne Werte, keine Schwächen je Thema erkennbar.",
+"Keine Fallfragen mit Auswahl und Erklärung sichtbar, das Herzstück des Vorbilds."
+],
+"plan": [
+"Zehn echte Skriptseiten auswerten und falsche oder unbelegte Fragen zählen.",
+"Lernpuls durch 'sicher gewusst' je Thema und nächste Schwäche mit Lernknopf ersetzen.",
+"Fallfrage mit Antworten, Auflösung und Fundstelle als zentralen Lernbildschirm ausbauen.",
+"Verlaufssymbol entfernen, eigene Skriptfotos zeigen, Heftchen breit und lesbar setzen."
+],
+"g": 8,
+"m": {
+"g": 6,
+"n": 8,
+"t": 10,
+"f": [
+"Eigene Unterlagen als Datei (PDF-Skript) einlesen (fehlt)",
+"Nachschlage-Bibliothek (fehlt)"
+],
+"a": [
+"PDF aus „Dateien“ einlesen: Seiten wählen (bis 4 je Durchgang), auf dem iPhone in Bilder wandeln, durch dieselbe Schwärzung, Zustimmung und Auswertung."
+]
+}
+},
+{
+"app": "Farbsaison",
+"was": "Farbtyp",
+"v": "Dressika",
+"art": "Sofort-Ergebnis",
+"ist": 5.75,
+"vor": 5.6,
+"n": [
+[
+null,
+4
+],
+[
+5,
+6
+],
+[
+7,
+null
+],
+[
+5.5,
+null
+],
+[
+7.5,
+8.5
+],
+[
+6,
+5
+],
+[
+5,
+6
+],
+[
+6.5,
+null
+],
+[
+6.5,
+4
+],
+[
+4,
+5
+],
+[
+8,
+3.5
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Color Analysis",
+"fotos": "29.11.2026",
+"vorsprung": "Nennt Sicherheit und Nachbartyp, hält den Typ fest und zeigt ihn gratis.",
+"luecken": [
+"Ob das Selfie den richtigen und gleichbleibenden Typ ergibt, ist nicht belegt.",
+"Tücherprobe auf einer flachen Puppe und Haarfarben mit gleichen lila Punkten.",
+"Fragebogen, Farbplan und Licht-Hinweise stehen vor dem ersten eigenen Ergebnis."
+],
+"plan": [
+"Dasselbe Gesicht mehrfach bei Tageslicht auswerten und Gleichheit des Typs belegen.",
+"Fragebogen kürzen: Selfie nach höchstens zwei Schritten, restliche Fragen danach.",
+"Tücherprobe mit großem eigenem Foto und Vorher-Nachher-Vergleich; echte Haarfarben zeigen.",
+"Verlauf Lila-Orange entfernen, deine zwölf Farben als Gestaltung nutzen, Abzeichen streichen."
+],
+"g": 7,
+"m": {
+"g": 8,
+"n": 8,
+"t": 14,
+"f": [],
+"a": [
+"autoAnalyzeAfterFirstShot einschalten; Handgelenk-Foto bleibt über „Weitere Fotos“ vor dem Auslösen",
+"Licht-Blatt nur beim ersten Selfie (und nach abgelehntem Foto) zeigen; Kurzhinweis bleibt in der Kamera, „Für jemand anderen“ bleibt erreichbar. Soll P1 (Hinweis vor der Kamera) bleibt beim ersten Mal erfüllt",
+"Seite „erste Richtung“ mit dem Selfie-Knopf zusammenlegen: „Weiter“ startet direkt das erste Selfie"
+]
+}
+},
+{
+"app": "Estimaro",
+"was": "Antiquitäten schätzen",
+"v": "AntiqSnap",
+"art": "Sofort-Ergebnis",
+"ist": 6.41,
+"vor": 5.64,
+"n": [
+[
+null,
+4.5
+],
+[
+6.5,
+6
+],
+[
+7,
+null
+],
+[
+4,
+null
+],
+[
+8,
+7
+],
+[
+6,
+null
+],
+[
+5,
+6.5
+],
+[
+7,
+6
+],
+[
+6,
+3.5
+],
+[
+5.5,
+5
+],
+[
+7,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: AntiqSnap",
+"fotos": "28.12.2026",
+"vorsprung": "Ehrlicher: Spannen, Sicherheit, Prüfschritte und Flohmarkt-Rat statt eines festen Preises.",
+"luecken": [
+"Bestimmung und Wert sind nur Beispiel; kein belegter Vergleich mit echten Verkäufen.",
+"Bild zeigt eine Vase, Titel nennt ein Teak-Sideboard: zerstört sofort Vertrauen.",
+"Ergebnis ist eine lange Textwüste; Wert und Rat erst nach weitem Rollen."
+],
+"plan": [
+"Beispieldaten berichtigen und echte Fundstücke mit bekannten Verkaufspreisen prüfen.",
+"Oben Foto, Name, Spanne und eine Empfehlung zeigen; Begründungen darunter aufklappbar.",
+"Bezahlseite mit dem eigenen Stück und verbleibenden Gratis-Auswertungen statt Tempelzeichen.",
+"Fotos groß, Tempelkreise und gelben Kasten entfernen, je Seite andere passende Darstellung."
+],
+"g": 7,
+"m": {
+"g": 10,
+"n": 11,
+"t": 5,
+"f": [
+"Gleiches Stück, gleiches Ergebnis (halb)"
+],
+"a": [
+"Am Flohmarkt (und bei Marken-Foto) nach dem ersten Foto sofort auswerten; weiteres Foto vorher wählbar",
+"Schon erfasstes Stück wiedererkennen (Bildvergleich auf dem Gerät) und das gespeicherte Ergebnis anbieten"
+]
+}
+},
+{
+"app": "Sepalio",
+"was": "Pflanzen bestimmen",
+"v": "PictureThis",
+"art": "Sofort-Ergebnis",
+"ist": 6.95,
+"vor": 6.19,
+"n": [
+[
+null,
+7
+],
+[
+8,
+5
+],
+[
+8,
+6.5
+],
+[
+6.5,
+5
+],
+[
+7,
+9
+],
+[
+5,
+7
+],
+[
+7,
+7
+],
+[
+7,
+7
+],
+[
+6,
+5
+],
+[
+6.5,
+8
+],
+[
+6,
+6
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: PictureThis",
+"fotos": "22.12.2026",
+"vorsprung": "Gift-Hinweis ganz oben, sichtbare Sicherheit, ruhiger und ohne aufdringliche Bezahlfenster.",
+"luecken": [
+"Laut Prüfbericht blendet der Gift-Hinweis im Warnfall Haushalt und Unbekanntes aus.",
+"'Foto ergänzen' wirft laut Prüfbericht die Fotos weg und verbraucht eine Auswertung.",
+"Gieß-Erinnerung ab Werk aus und nicht angeboten; Erkennung nie mit echten Fotos belegt."
+],
+"plan": [
+"Gift-Anzeige vollständig machen, Fotos beim Ergänzen behalten und Tests grün bekommen.",
+"Erkennung mit echten Pflanzenfotos messen und Fehlbestimmungen offen festhalten.",
+"Beim Speichern in den Garten die Erinnerung anbieten; Bezahlseite mit eigener Pflanze zeigen.",
+"Weiße Leerseite klären, Kartenlisten beruhigen, eigene Fotos überall größer nutzen."
+],
+"g": 10,
+"m": {
+"g": 7,
+"n": 9,
+"t": 9,
+"f": [
+"Pflanze nach Namen suchen / nachschlagen (fehlt)",
+"Pflanze ohne Bestimmung in den Garten legen (fehlt)"
+],
+"a": [
+"Frage nach den Orten aus dem Einstieg nehmen (im Profil freiwillig), nur die Haushaltsfrage bleibt",
+"Pflanze ohne Bestimmung anlegen: eigenes Foto, Name, Gießtakt; ohne KI und ohne Gratis-Zähler",
+"Nachschlagen nach Name (Pflege und Gift) anbieten; braucht Datenquelle oder Textanfrage an den KI-Dienst"
+]
+}
+},
+{
+"app": "Leichtraum",
+"was": "Ausmisten",
+"v": "Clean AI",
+"art": "Sofort-Ergebnis",
+"ist": 5.97,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+6,
+null
+],
+[
+7,
+null
+],
+[
+5,
+null
+],
+[
+8,
+7.5
+],
+[
+5.5,
+null
+],
+[
+4.5,
+4.5
+],
+[
+6.5,
+null
+],
+[
+5,
+null
+],
+[
+6,
+null
+],
+[
+7,
+4.5
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Declutter",
+"fotos": "29.11.2026",
+"vorsprung": "Kleine Aufgaben mit Uhr, vier Stapel, Vorher-Nachher und Entscheidung bleibt beim Menschen.",
+"luecken": [
+"Ob aus einem echten Zimmerfoto sinnvolle Aufgaben entstehen, ist nicht belegt.",
+"Statt Fotos Platzhalter und Zeichnungen; Vorher-Nachher wirkt wie ein Kinderbild.",
+"Heute-Seite überladen mit Häkchenwoche, Zeitwahl, Treppe ohne Werte und Symbolleiste."
+],
+"plan": [
+"Mit echten Zimmerfotos prüfen, ob Aufgaben zum Bild passen und machbar sind.",
+"Heute-Seite auf eine Aufgabe, Foto der Ecke und Startknopf reduzieren; Fußleiste beschriften.",
+"Bezahlseite erst nach der ersten erledigten Aufgabe, mit eigenem Vorher-Nachher.",
+"Echte Fotos statt Zeichnungen, Funkelsterne und Balkentreppe entfernen, ruhige Schrift."
+],
+"g": 3,
+"m": {
+"g": 7,
+"n": 8,
+"t": 7,
+"f": [
+"An Zeit und Kraft anpassen (halb)"
+],
+"a": [
+"Zeit für diesen Einsatz (5/15/60) direkt auf der Start- bzw. Ergebnisseite wählbar machen (LimitMenu besteht schon), ohne Pflichtfrage",
+"Nach dem ersten fertigen Block die tägliche Erinnerung einmal anbieten (Soll-Übernahme 5); heute nur im Profil zu finden",
+"Knopf der Erklärseite öffnet direkt die Kamera (mit der Zustimmung davor)"
+]
+}
+},
+{
+"app": "Menüwahl",
+"was": "Speisekarte & Allergien",
+"v": "Menu Order AI",
+"art": "Sofort-Ergebnis",
+"ist": 6.26,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+7,
+8
+],
+[
+7.5,
+null
+],
+[
+5.5,
+null
+],
+[
+7,
+7
+],
+[
+5.5,
+null
+],
+[
+5,
+4.5
+],
+[
+7,
+7
+],
+[
+5.5,
+null
+],
+[
+4,
+null
+],
+[
+6,
+null
+]
+],
+"aufwand": "klein",
+"beleg": "Funktionsliste, Bilder: WellMenu",
+"fotos": "29.11.2026",
+"vorsprung": "Deutsch, mit Allergie-Hinweis, Satz fürs Personal und vollständiger Liste gelesener Gerichte.",
+"luecken": [
+"Lesen echter Karten und Allergen-Sicherheit sind nicht belegt.",
+"Ergebnis zu lang: nur ein Gericht sichtbar statt drei auf einen Blick.",
+"Verlaufskacheln mit Buchstaben, zerhackte Wörter und Balken ohne Aussage."
+],
+"plan": [
+"Echte, schwierige Speisekarten mit Allergien prüfen; bei Unklarheit deutlich 'Personal fragen'.",
+"Drei Gerichte mit Preis und einem Grund auf den ersten Bildschirm, Rest aufklappen.",
+"Umbrüche reparieren, Balken und Bilanz streichen; Bezahlseite mit eigener Karte zeigen.",
+"Echtes Kartenfoto groß nutzen, Verlaufskacheln entfernen, Schrift und Abstände ordnen."
+],
+"g": 4,
+"m": {
+"g": 10,
+"n": 10,
+"t": 9,
+"f": [],
+"a": [
+"autoAnalyzeAfterFirstShot einschalten; mehrere Seiten über „Weitere Fotos“ vor dem ersten Auslösen",
+"Karte von der Webseite auch als PDF annehmen (Datei wählen, Seiten 1–3 als Bilder). Bildschirmfoto aus der Mediathek geht schon; PDF und „Teilen an“ fehlen (Soll: Foto aus anderer App teilen)"
+]
+}
+},
+{
+"app": "ManuLinea",
+"was": "Alte Handschrift lesen",
+"v": "iTranslate",
+"art": "Werkzeug",
+"ist": 6.86,
+"vor": 4.69,
+"n": [
+[
+null,
+6.5
+],
+[
+7.5,
+3.5
+],
+[
+7,
+5
+],
+[
+5.5,
+4
+],
+[
+8,
+7
+],
+[
+5.5,
+null
+],
+[
+6.5,
+5
+],
+[
+7,
+5
+],
+[
+6,
+3.5
+],
+[
+5,
+null
+],
+[
+7,
+7
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: iTranslate Translator",
+"fotos": "15.12.2026",
+"vorsprung": "Liest alte Schrift Zeile für Zeile mit Originalstreifen, Lesarten, Personenmappe und Wörterbuch.",
+"luecken": [
+"Kernleistung nie an echten Seiten geprüft; alles Gezeigte ist das mitgelieferte Beispiel.",
+"Gleicher Brief in mehreren Darstellungen mit Streichgeste und Balkencode, die erklärt werden müssen.",
+"Bezahlseite zeigt Scannersymbol statt Handschrift; lange Lesarten brechen mitten im Wort."
+],
+"plan": [
+"Zehn echte Seiten mit bekannter Abschrift messen; unter 70 Prozent nicht veröffentlichen.",
+"Eine Leseansicht festlegen: Originalstreifen, darunter heutiger Text; Streichgeste nur zusätzlich.",
+"Bezahlseite mit der eigenen gelesenen Zeile zeigen und Seitenpakete sichtbar machen.",
+"Echte Fotos alter Briefe groß zeigen, Wortumbruch und Verlaufssymbol beseitigen."
+],
+"g": 8,
+"m": {
+"g": 7,
+"n": 10,
+"t": 6,
+"f": [
+"Zielsprache am Ergebnis wechseln (halb)",
+"Vorhandene Dateien einlesen (PDF) (fehlt)",
+"Gespeicherte Texte durchsuchen (fehlt)"
+],
+"a": [
+"PDF aus „Dateien“ einlesen: Seiten (bis 4) auf dem iPhone in Bilder wandeln und in denselben Ablauf geben (Archive liefern PDF)",
+"Mappe durchsuchen (Abschrift, heutige Schreibweise, Übersetzung, Namen, Orte)"
+]
+}
+},
+{
+"app": "Homevia",
+"was": "VPN nach Hause",
+"v": "NordVPN",
+"art": "Werkzeug",
+"ist": 5.55,
+"vor": 7.97,
+"n": [
+[
+null,
+8
+],
+[
+4,
+8.5
+],
+[
+8,
+9
+],
+[
+5,
+7
+],
+[
+6.5,
+8
+],
+[
+4.5,
+8
+],
+[
+7,
+7
+],
+[
+5,
+null
+],
+[
+7.5,
+null
+],
+[
+5,
+null
+],
+[
+6,
+7
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: NordVPN",
+"fotos": "26.12.2026",
+"vorsprung": "Verbindet direkt nach Hause ohne fremde Server, Zustand als eigenes Bild, Einmalkauf.",
+"luecken": [
+"Tunnel nie an echtem Router belegt; nach Selbstverbinden falsches Zuhause genannt.",
+"Einrichtung verlangt Kennwort, geheimen Schlüssel und Gruppenname; Vorbild verbindet mit einem Tipp.",
+"Laut Prüfbericht schreibt das bezahlte Tagebuch falsche Dauern und Zuhause lässt sich nicht bearbeiten."
+],
+"plan": [
+"Falsches Zuhause beheben und Verbindung an echtem Router über WLAN und Mobilfunk belegen.",
+"Einrichtung per QR-Code nach vorn, Fachfelder mit Anleitungsbild und Fehlerhilfe, Bearbeiten ergänzen.",
+"Tagebuch nur mit belegten Zeiten führen, erst dann auf der Bezahlseite versprechen.",
+"Tunnelbild kleiner und ruhiger, Zustand farblich eindeutig, leeres Tagebuch sichtbar erklären."
+],
+"g": 7,
+"m": {
+"g": 8,
+"n": 11,
+"t": 5,
+"f": [
+"Pause mit Zeitwahl (halb)",
+"Übertragene Datenmenge / letzter Handschlag anzeigen (fehlt)",
+"Schnellzugriff ohne App (Widget, Kurzbefehl, Kontrollzentrum) (fehlt)"
+],
+"a": [
+"Für FRITZ!Box-IPsec und IKEv2 die Namensseite überspringen: nach Benutzername/Kennwort sofort anlegen, Name aus dem Vorschlag, änderbar unter „Bearbeiten“",
+"Bei stehendem WireGuard-Tunnel empfangene/gesendete Menge und letzten Handschlag zeigen (laufzeitWerte aufrufen); bei IPsec nichts zeigen",
+"Kurzbefehl/Siri „Nach Hause tunneln“ und „Trennen“ (AppIntent), auch für Kontrollzentrum/Widget nutzbar"
+]
+}
+},
+{
+"app": "Folenda",
+"was": "Scanner & PDF",
+"v": "CamScanner",
+"art": "Werkzeug",
+"ist": 7.22,
+"vor": 5.78,
+"n": [
+[
+null,
+8
+],
+[
+7.5,
+5
+],
+[
+8,
+6
+],
+[
+7,
+4.5
+],
+[
+7,
+9
+],
+[
+6,
+8
+],
+[
+6.5,
+4.5
+],
+[
+7.5,
+6
+],
+[
+8,
+4
+],
+[
+7.5,
+5
+],
+[
+7.5,
+5
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: CamScanner",
+"fotos": "27.12.2026",
+"vorsprung": "Findet Fristen im Papier mit Fundstelle, ohne Konto, ohne Wasserzeichen, mit Notfallmappe.",
+"luecken": [
+"Laut älterem Prüfbericht können Fristen falsch 'sicher' sein und Erinnerungen ausbleiben.",
+"Kein echter Kamera-Scan belegt; Kanten, Filter und Texterkennung sind ungesehen.",
+"PDF-Werkzeuge des Vorbilds fehlen: Seiten ändern, unterschreiben, Text kopieren."
+],
+"plan": [
+"Fristen und Erinnerungen mit echten Papieren prüfen, Sperre über offenem Papier sicherstellen.",
+"Echten Scanweg am Gerät belegen, inklusive fehlender Kamera-Erlaubnis und schlechtem Licht.",
+"Seiten ergänzen, drehen, löschen; dann Bezahlseite mit den eigenen Papieren zeigen.",
+"Leere Ablege-Animation mit echtem Scanbild füllen, Trefferbilder größer mit Fundstelle."
+],
+"g": 10,
+"m": {
+"g": 7,
+"n": 11,
+"t": 4,
+"f": [
+"PDF oder Foto aus Mail/Dateien direkt an die App schicken (Teilen/Öffnen mit) (fehlt)",
+"Seiten nachträglich hinzufügen, drehen, umordnen (abgelegtes Dokument) (fehlt)",
+"Ausweis-Modus: Vorder- und Rückseite auf einem A4-Blatt (fehlt)",
+"Unterschreiben (fehlt)"
+],
+"a": [
+"PDFs und Bilder über „Teilen“/„Öffnen mit“ aus Mail und Dateien direkt in die Ablage übernehmen (Dokumenttypen anmelden, gleicher Ablege-Weg wie Import)",
+"Bei abgelegtem Dokument „Seiten hinzufügen“ (Kamera/Import) und Seiten umordnen, drehen, einzeln löschen; PDF und Text werden neu gebildet, Frist bleibt bestätigt",
+"Für Ausweis/Führerschein: Vorder- und Rückseite auf Wunsch als ein A4-Blatt in Originalgröße ausgeben"
+]
+}
+},
+{
+"app": "Briefklar",
+"was": "Behördenbriefe verstehen",
+"v": "Brief verstanden",
+"art": "Ernst und selten",
+"ist": 6.64,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+7,
+null
+],
+[
+7,
+8
+],
+[
+6,
+null
+],
+[
+7,
+8
+],
+[
+null,
+null
+],
+[
+4.5,
+null
+],
+[
+6.5,
+null
+],
+[
+5.5,
+null
+],
+[
+7,
+null
+],
+[
+7.5,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste",
+"fotos": "30.11.2026",
+"vorsprung": "Schwärzen vor dem Senden, Frist mit Fundstelle und Rechenweg, Beratungsstellen.",
+"luecken": [
+"Ergebnisseite überlädt: Frist, Betrag und nächster Schritt gehen zwischen Karten und Kleintext unter.",
+"Kein PDF oder Bildschirmfoto als Eingang und kein Betrugs-Check wie beim Vorbild.",
+"Bezahlseite zeigt nur Symbol und Preise statt Nutzen am eigenen Brief; Einzelkauf fehlt."
+],
+"plan": [
+"Ergebnis oben auf drei Dinge kürzen: was tun, bis wann, ein Knopf. Alles andere aufklappbar darunter.",
+"PDF und Bildschirmfoto als Eingang ergänzen, dazu eine einfache Warnung bei verdächtigen Zahlungsforderungen.",
+"Bezahlseite am eigenen Brief zeigen und Einzelkauf für Seltennutzer anbieten.",
+"Rahmen und Symbolkacheln entfernen, echtes Briefbild führen lassen, Schrift größer und dunkler, Abstände ruhiger."
+],
+"g": 2,
+"m": {
+"g": 9,
+"n": 12,
+"t": 8,
+"f": [
+"Rückfragen zum Brief (halb)",
+"Persönliche Angaben vor dem Senden abdecken (halb)",
+"Betrag, IBAN, Aktenzeichen kopieren (halb)"
+],
+"a": [
+"Rückfrage auch beim gespeicherten Brief (vorgeschlagene Fragen und freies Feld); SOLL P5 wartet auf Text-Anfrage ohne Foto im Kern",
+"Anschriftenfeld (Name, Straße, Ort des Empfängers) als Schwärz-Vorschlag vormarkieren",
+"Betrag kopierbar machen (unsicher gelesene erst nach Prüfen, wie bei IBAN)"
+]
+}
+},
+{
+"app": "Quedo",
+"was": "Haushaltsbuch",
+"v": "Finanzguru",
+"art": "Geld und Handel",
+"ist": 6.68,
+"vor": 7.53,
+"n": [
+[
+7.5,
+8
+],
+[
+7,
+null
+],
+[
+7.5,
+null
+],
+[
+6.5,
+null
+],
+[
+6,
+8.5
+],
+[
+7,
+8
+],
+[
+4.5,
+6
+],
+[
+6,
+null
+],
+[
+5.5,
+7
+],
+[
+5.5,
+8
+],
+[
+8,
+6
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Finanzguru – Finance Manager",
+"fotos": "26.12.2026",
+"vorsprung": "Ohne Bankzugang und Konto; Rechnung offen einsehbar; keine Versicherungsverkäufe.",
+"luecken": [
+"Alles muss getippt werden; das Vorbild liest Buchungen und Verträge selbst.",
+"Startseite wirkt wie ein Rechenblatt mit Deko-Kurve: keine Kategorien, keine Beträge an der Linie.",
+"Bezahlseite bietet wenig: mehr Töpfe und Bon-Fotos begründen kaum ein Jahresabo."
+],
+"plan": [
+"Kontoauszug-Einlesen an den Anfang holen und wiederkehrende Zahlungen daraus als Fixkosten vorschlagen.",
+"Startseite ordnen: großer Tagesbetrag, darunter Kategorien mit Restbeträgen; Kurve klein und beschriftet oder weg.",
+"Bezahlseite am eigenen Monat zeigen, etwa Vormonatsvergleich und erkannte Abos.",
+"Schrift und Abstände neu setzen, weniger Violett, klare Listen mit Händlerzeichen nach Vorbild-Aufbau."
+],
+"g": 7,
+"m": {
+"g": 7,
+"n": 11,
+"t": 3,
+"f": [
+"Umsätze der Bank (halb)",
+"Verträge automatisch erkennen (fehlt)",
+"Kategorien, auch eigene (halb)",
+"Stand ohne App sehen/erfassen (Widget) (fehlt)"
+],
+"a": [
+"Beim Einlesen eines Kontoauszugs wiederkehrende Abbuchungen erkennen (gleicher Empfänger, ähnlicher Betrag, Rhythmus) und als Fixkosten vorschlagen; nur nach Antippen übernehmen",
+"Eigene Kategorien anlegen (Name, Zeichen), nutzbar beim Buchen, in Töpfen, Auswertung, Export und Sicherung",
+"Widget „noch pro Tag“ mit Taste, die direkt das Ausgabe-Tastenfeld öffnet (achtet App-Sperre und „Beträge verbergen“)"
+]
+}
+},
+{
+"app": "Tintono",
+"was": "Schlaf-Tagebuch",
+"v": "Sleep Cycle",
+"art": "Gewohnheit",
+"ist": 7.34,
+"vor": 6.83,
+"n": [
+[
+null,
+6
+],
+[
+8,
+6
+],
+[
+8,
+null
+],
+[
+6.5,
+null
+],
+[
+6,
+8.5
+],
+[
+null,
+7
+],
+[
+8,
+7.5
+],
+[
+7,
+null
+],
+[
+7,
+5
+],
+[
+6.5,
+8
+],
+[
+8.5,
+6
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: Sleep Cycle",
+"fotos": "28.12.2026",
+"vorsprung": "Ehrlich ohne Messung, Wecker und Tagebuch gratis, Daten bleiben auf dem Handy.",
+"luecken": [
+"Wecker klingelt nur verlässlich bei offener App; Warnung steht klein und verunsichert.",
+"Ohne Messung wenig Stoff am Morgen: fünf Wortnoten, erst nach Wochen ein Vergleich.",
+"Nur eine Bildidee: dieselbe Sonne für Wecker, Note, Verlauf und Bezahlseite."
+],
+"plan": [
+"Weckersicherheit prüfen und verbessern, dann Zustand in einem Satz zeigen: klingelt sicher oder nicht.",
+"Nach jedem Eintrag sofort etwas zurückgeben: letzte Nächte, Bettzeit, nächster Vergleich in wie vielen Tagen.",
+"Bezahlseite erst nach einigen echten Nächten und mit den eigenen Werten zeigen.",
+"Verlauf als ruhige Zeitbalken je Nacht mit Stunden; Sonne nur für Wecker und Morgenfrage."
+],
+"g": 6,
+"m": {
+"g": 6,
+"n": 9,
+"t": 6,
+"f": [
+"Abend-Notizen (Einflussfaktoren), auch eigene (halb)",
+"Schlafanalyse über Mikrofon/Bewegung, Schnarchen (fehlt)",
+"Einschlafhilfen (Klänge) (fehlt)"
+],
+"a": [
+"Eigene Abend-Notizen anlegen (z. B. Medikament, Mittagsschlaf), im Vergleich und Export mitgeführt"
+]
+}
+},
+{
+"app": "Aspekta",
+"was": "Astrologie",
+"v": "Co–Star",
+"art": "Gewohnheit",
+"ist": 5.33,
+"vor": 7.59,
+"n": [
+[
+7,
+null
+],
+[
+7,
+null
+],
+[
+6.5,
+8
+],
+[
+4,
+6
+],
+[
+5,
+8
+],
+[
+null,
+null
+],
+[
+5,
+8
+],
+[
+4.5,
+null
+],
+[
+4,
+null
+],
+[
+6,
+8
+],
+[
+7,
+null
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: Co–Star Personalized Astrology",
+"fotos": "18.12.2026",
+"vorsprung": "Ehrliche Haltung, kein Konto, Tagebuch gegen die Sterne.",
+"luecken": [
+"Horoskop ist eine Zahlentabelle ohne Erklärung; die persönliche Deutung fehlt.",
+"Kein Vergleich mit Freunden sichtbar, der beim Vorbild zum Wiederkommen führt.",
+"Bezahlseite bietet nur unbegrenzte Fotos; kein Grund zu zahlen."
+],
+"plan": [
+"Jede Horoskopzeile als verständlichen Satz zeigen, Kürzel und Grad erst beim Antippen.",
+"Vergleich mit einer zweiten Person sichtbar machen, mit teilbarem Ergebnis ohne Konto.",
+"Plus auf tiefere Deutung und Vergleiche ausrichten und am eigenen Horoskop anreißen.",
+"Große ruhige Schrift wie beim Vorbild, echte Tagesfotos, Bogen und Platzhalterkreis entfernen."
+],
+"g": 5,
+"m": {
+"g": 8,
+"n": 11,
+"t": 7,
+"f": [
+"Deutung der eigenen Stellungen (Zeichen und Häuser) (halb)",
+"Ausblick: morgen / Woche / Monat (fehlt)",
+"Freunde mit eigenem Konto hinzufügen (fehlt)"
+],
+"a": [
+"Ausblick auf morgen und die nächsten 7 Tage: je Tag Tagessatz und wichtigster Transit aus der vorhandenen Rechnung (DailyText mit anderem Datum)",
+"Deutung je Gestirn um das Haus ergänzen (12 Häuser, nur bei bekannter Geburtszeit), in 8 Sprachen",
+"Startfrage aus dem Pflichtweg nehmen: Start auf „Heute“, Startseite im Profil wählbar; Preisangabe auf die Willkommensseite"
+]
+}
+},
+{
+"app": "Lapio",
+"was": "Laufen & Rad",
+"v": "Strava",
+"art": "Gewohnheit",
+"ist": 7.4,
+"vor": 7.89,
+"n": [
+[
+null,
+9
+],
+[
+8,
+7
+],
+[
+8,
+8
+],
+[
+6,
+null
+],
+[
+6.5,
+9
+],
+[
+null,
+8
+],
+[
+7,
+7
+],
+[
+6.5,
+null
+],
+[
+null,
+6
+],
+[
+7,
+9
+],
+[
+7.5,
+8
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Strava",
+"fotos": "28.12.2026",
+"vorsprung": "Läuft privat gegen die eigene Bestzeit; Verlust je Kilometer in einem Satz.",
+"luecken": [
+"Keine Karte: Strecke ist nur ein Umriss, Ort und Weg bleiben unklar.",
+"Fotos zeigen Streifenmuster und abgeschnittene Blätter; Ursache muss geklärt werden.",
+"Ringe als Zeichen für Läufe erklären sich nicht von selbst."
+],
+"plan": [
+"Anzeigefehler am Gerät nachstellen und beheben; dann echte Laufprobe mit gesperrtem Handy.",
+"Echte Karte in Zusammenfassung und Lauf zeigen, Umriss nur als kleines Erkennungszeichen.",
+"Ringe nur bei Bestzeit zeigen und beschriften; Verlauf als verständliche Zeitenliste.",
+"Plus am eigenen Lauf anbieten: Abstand zur Bestzeit einmal gratis erleben, dann Preis."
+],
+"g": 6,
+"m": {
+"g": 10,
+"n": 14,
+"t": 7,
+"f": [
+"Streckendarstellung nach der Einheit (halb)",
+"Puls aus Apple Health anzeigen (fehlt)",
+"Routen planen / Karte erkunden (fehlt)",
+"Feed, Kudos, Folgen (fehlt)"
+],
+"a": [
+"Puls aus Apple Health lesen und in der Auswertung zeigen (Schnitt und Höchstwert) für Einheiten, zu denen Health Werte hat; ohne Werte keine Zeile",
+"Wochenziel-Frage aus dem ersten Start nehmen (Vorgabe 20 km bleibt, Ändern in „Ich“)"
+]
+}
+},
+{
+"app": "Kalorama",
+"was": "Ernährung per Foto",
+"v": "Cal AI",
+"art": "Gewohnheit",
+"ist": 5.69,
+"vor": 6.65,
+"n": [
+[
+5,
+6
+],
+[
+6.5,
+5
+],
+[
+6,
+8
+],
+[
+4.5,
+7
+],
+[
+8,
+8.5
+],
+[
+5,
+6
+],
+[
+4.5,
+7.5
+],
+[
+6,
+8
+],
+[
+5,
+5
+],
+[
+6.5,
+8
+],
+[
+7,
+5
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Cal AI",
+"fotos": "02.12.2026",
+"vorsprung": "Ehrliche Unsicherheit mit Rückfrage zu Öl; vieles dauerhaft gratis.",
+"luecken": [
+"Zu niedriges eigenes Kalorienziel wird laut Stand nicht angehoben: Gesundheitsrisiko.",
+"Ergebnis und Tagesseite ersticken in Hinweisen, doppelten Balken und winzigem Grau.",
+"Gezeigte alte orange Oberfläche wirkt billig; neue laut Bericht nur im Testkanal."
+],
+"plan": [
+"Zielschutz reparieren und prüfen; versteckte bezahlte Wege sichtbar machen oder aus dem Angebot nehmen.",
+"Heute und Foto-Ergebnis entrümpeln: eine große Zahl, drei Nährwerte einmal, Hinweise hinter einem Zeichen.",
+"Bezahlseite nach erstem Foto-Ergebnis mit genau diesem Teller zeigen, ohne Sterne.",
+"Neue Oberfläche freigeben oder ablösen: große Essensfotos, neutrale Farben, ruhige Schrift nach Vorbild."
+],
+"g": 11,
+"m": {
+"g": 12,
+"n": 13,
+"t": 26,
+"f": [
+"Erstes Foto-Ergebnis ohne Bezahlen (halb)"
+],
+"a": [
+"Seiten ohne Wirkung vor dem ersten Ergebnis streichen (Sprache, Vorname, Motivation); Grundlagen und Erinnerungen erst nach der ersten Mahlzeit"
+]
+}
+},
+{
+"app": "NotaVolta",
+"was": "Instrument lernen",
+"v": "Simply Piano",
+"art": "Lernen",
+"ist": 6.81,
+"vor": 6.89,
+"n": [
+[
+null,
+7
+],
+[
+7,
+5
+],
+[
+7.5,
+8
+],
+[
+6.5,
+null
+],
+[
+6,
+8
+],
+[
+null,
+7
+],
+[
+7,
+6.5
+],
+[
+7,
+null
+],
+[
+null,
+6
+],
+[
+6,
+8
+],
+[
+7.5,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: Simply Piano",
+"fotos": "26.12.2026",
+"vorsprung": "Übt mit den eigenen Noten, für jedes Instrument.",
+"luecken": [
+"Kein Mithören: Sauber oder nicht urteilt man selbst, das Vorbild reagiert sofort.",
+"Fortschritt über Tage ist nicht sichtbar; wenig Grund wiederzukommen.",
+"Noten auf dem Handy klein und eng, viel Fläche darunter leer."
+],
+"plan": [
+"Foto-Erkennung mit echten, schiefen Notenblättern prüfen und Abschnitte verschiebbar machen.",
+"Übemodus: nur aktuellen Abschnitt groß zeigen, Bildschirm wach halten, Aufnahme nie verlieren.",
+"Nach dem Üben Tempo-Fortschritt je Abschnitt und Wochenstand zeigen; dort Plus anbieten.",
+"Instrumentwahl und leere Seiten ruhiger füllen, mit echtem Foto des eigenen Stücks."
+],
+"g": 5,
+"m": {
+"g": 8,
+"n": 10,
+"t": 8,
+"f": [
+"Mithören und Fehler beim Spielen bewerten (fehlt)",
+"Lied- und Lektionsbibliothek (fehlt)"
+],
+"a": []
+}
+},
+{
+"app": "Gradino",
+"was": "Foto richten",
+"v": "CapCut",
+"art": "Sofort-Ergebnis",
+"ist": 7.4,
+"vor": 6.43,
+"n": [
+[
+null,
+8
+],
+[
+8.5,
+7
+],
+[
+8,
+null
+],
+[
+7,
+null
+],
+[
+6,
+8
+],
+[
+null,
+8
+],
+[
+7,
+6.5
+],
+[
+7,
+null
+],
+[
+6.5,
+4
+],
+[
+5,
+7
+],
+[
+8,
+5
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: CapCut",
+"fotos": "28.12.2026",
+"vorsprung": "Sagt selbst, was am Foto nicht stimmt; Original bleibt, nichts wird hochgeladen.",
+"luecken": [
+"Ob die vorgeschlagene Korrektur das Foto wirklich verbessert, ist nicht belegt.",
+"Nur drei Korrekturen; Zuschneiden und Schärfe fehlen.",
+"Bezahlseite zeigt ein fremdes, abgedunkeltes Beispiel statt des eigenen Fotos."
+],
+"plan": [
+"Mit zwanzig echten schwierigen Fotos prüfen: Horizont, Farbe und Helligkeit in richtige Richtung.",
+"Zuschneiden ergänzen und die Streifenwahl durch kleine Vorschaubilder wie bei der Person ersetzen.",
+"Bezahlseite mit dem eigenen zuletzt gerichteten Foto und der Restzahl zeigen."
+],
+"g": 6,
+"m": {
+"g": 6,
+"n": 11,
+"t": 4,
+"f": [
+"Kontrast, Sättigung, Farbtemperatur von Hand (halb)",
+"Zuschneiden / Seitenverhältnis (fehlt)",
+"Filter (fehlt)",
+"Hintergrund entfernen / Objekte retuschieren (fehlt)",
+"Video bearbeiten (fehlt)"
+],
+"a": [
+"Zuschneiden ergänzen (frei, Original, 1:1, 4:5, 9:16) als Schritt neben „Selbst einstellen“, zusammen mit Drehen gesichert",
+"Bei „Selbst einstellen“ immer auch Kontrast, Sättigung und Wärme anbieten (auch ohne Befund)"
+]
+}
+},
+{
+"app": "FotoSaldo",
+"was": "Handy-Speicher aufräumen",
+"v": "Cleanup",
+"art": "Sofort-Ergebnis",
+"ist": 6.95,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+7.5,
+null
+],
+[
+8,
+null
+],
+[
+6,
+null
+],
+[
+7,
+8
+],
+[
+5,
+null
+],
+[
+7,
+5.5
+],
+[
+8,
+null
+],
+[
+7,
+4
+],
+[
+5,
+null
+],
+[
+7.5,
+4
+]
+],
+"aufwand": "klein",
+"beleg": "Video, Bilder: Cleanup",
+"fotos": "27.12.2026",
+"vorsprung": "Begründet jeden Vorschlag, faire Gratisgrenze, kein Wochenabo.",
+"luecken": [
+"Sicherheit der Löschvorschläge nicht belegt; ein falsches Bild zerstört das Vertrauen.",
+"Zahl und farbiger Balken mit Strichen erklären sich erst durch langen Text.",
+"Suchlauf zeigt nur Prozent und leere Seite statt gefundener Fotos."
+],
+"plan": [
+"Vorschläge mit großer echter Mediathek prüfen; Bilder vor dem Löschen groß ansehbar machen.",
+"Balken und Striche streichen: je Bereich eine Zeile mit Vorschaubild, Anzahl und Größe.",
+"Während des Suchens gefundene Fotos und wachsende Summe zeigen."
+],
+"g": 4,
+"m": {
+"g": 7,
+"n": 11,
+"t": 6,
+"f": [
+"Unscharfe Fotos als eigener Bereich (fehlt)",
+"Videos komprimieren statt löschen (fehlt)",
+"Kontakte zusammenführen (fehlt)",
+"Kalender / E-Mail aufräumen (fehlt)"
+],
+"a": [
+"Große Videos verkleinern: auf dem Gerät neu kodieren, Größe vorher/nachher zeigen, neue Fassung sichern und Original erst nach Rückfrage löschen (Datum/Ort behalten)",
+"Bereich „Unscharf“: verwackelte Einzelfotos zum Prüfen anbieten (nie vorausgewählt), mit der vorhandenen Schärfemessung"
+]
+}
+},
+{
+"app": "Murento",
+"was": "Schimmel-Check",
+"v": "Mold Finder AI",
+"art": "Sofort-Ergebnis",
+"ist": 6.76,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+7,
+null
+],
+[
+7,
+null
+],
+[
+6,
+null
+],
+[
+8.5,
+5
+],
+[
+7,
+null
+],
+[
+5.5,
+3.5
+],
+[
+7,
+null
+],
+[
+5,
+4
+],
+[
+7.5,
+null
+],
+[
+8,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: Mold Finder AI, Inspection",
+"fotos": "30.11.2026",
+"vorsprung": "Ursache, Verlauf und Vermieterbrief statt fraglicher Schimmelart.",
+"luecken": [
+"Heute-Seite mischt Kontrollen, Lüften, Serie und Stellen: Wichtigstes geht unter.",
+"Ergebnis ist textschwer; Dringlichkeit und nächster Schritt stehen nicht auf einen Blick.",
+"Uneinheitliche Schrift und Standardkarten wirken billig."
+],
+"plan": [
+"Ergebnis oben: Foto, ein Urteil, eine Dringlichkeit, ein Schritt; Begründungen darunter einklappen.",
+"Heute auf die fällige Kontrolle beschränken; Lüften in seinen Reiter.",
+"Bezahlseite mit eigenem Stellenfoto und Verlauf zeigen.",
+"Eine Schrift, weniger Karten und Symbole, Fotos groß und hell wie in ruhigen Foto-Apps."
+],
+"g": 4,
+"m": {
+"g": 10,
+"n": 10,
+"t": 7,
+"f": [],
+"a": [
+"Nach dem ersten Foto sofort auswerten; Nah- und Raumfoto vorher wählbar (Folgefoto auf Bitte der Auswertung bleibt frei)"
+]
+}
+},
+{
+"app": "Restlos",
+"was": "Kühlschrank & Rezepte",
+"v": "Foodoholic",
+"art": "Sofort-Ergebnis",
+"ist": 6.45,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+6,
+null
+],
+[
+8,
+null
+],
+[
+6.5,
+null
+],
+[
+7,
+8.5
+],
+[
+6.5,
+null
+],
+[
+6,
+4
+],
+[
+6.5,
+null
+],
+[
+4.5,
+null
+],
+[
+7,
+null
+],
+[
+7,
+null
+]
+],
+"aufwand": "mittel",
+"beleg": "Funktionsliste, Bilder: AI Fridge",
+"fotos": "28.12.2026",
+"vorsprung": "Zeigt zuerst, was heute weg muss; günstiger als das Vorbild.",
+"luecken": [
+"Sieben Einstiegsschritte, bevor die App etwas liefert.",
+"Keine echten Essensfotos: Rezepte und Zutaten wirken wie Kinderzeichnungen.",
+"Nur ein Foto und kein Wochenplan; Vorbild bietet mehr."
+],
+"plan": [
+"Erst Foto, dann höchstens zwei Fragen; Ernährungs- und Allergiefilter mit Gegenbeispielen prüfen.",
+"Mehrere Fotos je Durchgang erlauben und erkannte Zutaten mit Fotoausschnitt bestätigen lassen.",
+"Bezahlseite nach dem ersten Rezept mit den geretteten eigenen Zutaten zeigen.",
+"Zeichnungen durch echte Fotos ersetzen; weißer ruhiger Grund, klare Rezeptliste."
+],
+"g": 2,
+"m": {
+"g": 11,
+"n": 12,
+"t": 13,
+"f": [
+"Ernährung und Allergien werden beachtet (halb)"
+],
+"a": [
+"Weitere Allergene wählbar machen (mindestens Erdnuss getrennt, Soja, Sesam, Krebs-/Weichtiere, Sellerie, Senf) samt Prüfwörtern in 8 Sprachen und Werteliste im KI-Auftrag (Vermittler-Veröffentlichung nötig)",
+"Nach dem ersten Foto sofort auswerten; weitere Fotos über den vorhandenen Chip vor dem Auslösen (autoAnalyzeAfterFirstShot)",
+"Frage 'Wochenziel' aus dem Einstieg nehmen, Vorgabe 3, änderbar im Profil"
+]
+}
+},
+{
+"app": "Valtago",
+"was": "Sammelkarten & Münzen",
+"v": "CoinSnap",
+"art": "Sofort-Ergebnis",
+"ist": 7.6,
+"vor": 6.38,
+"n": [
+[
+null,
+5
+],
+[
+8,
+7
+],
+[
+8,
+null
+],
+[
+6,
+null
+],
+[
+7.5,
+8.5
+],
+[
+null,
+6
+],
+[
+7.5,
+6
+],
+[
+7.5,
+null
+],
+[
+7,
+4
+],
+[
+7,
+8
+],
+[
+7.5,
+4
+]
+],
+"aufwand": "mittel",
+"beleg": "Video, Bilder: CoinSnap",
+"fotos": "28.12.2026",
+"vorsprung": "Preis mit Quelle und Stand, Zustand am Bildausschnitt, keine aufdringliche Werbung.",
+"luecken": [
+"Echte Preisquelle und Erkennung nicht belegt; Bilder zeigen Beispiel-Datenbank.",
+"Marktpreis ignoriert den Zustand; zwei verschiedene Summen verwirren.",
+"Zustandswerte und 56:44 sind unerklärt."
+],
+"plan": [
+"Echte Preisquelle anschließen und mit echten Karten und Münzen Erkennung prüfen.",
+"Eine Sammlungssumme überall; Stücke ohne Verlauf direkt daneben nennen.",
+"Zustand in einem Satz mit Preiswirkung zeigen, Einzelwerte erst beim Antippen.",
+"Beispiele durch echte Kartenfotos ersetzen, deren Nutzung erlaubt ist."
+],
+"g": 6,
+"m": {
+"g": 12,
+"n": 15,
+"t": 8,
+"f": [
+"Deutsche Karten als deutsche bewerten (halb)",
+"Suche ohne Foto (halb)",
+"Preis je Zustand (fehlt)"
+],
+"a": [
+"Bei Karten nach dem ersten Foto direkt auswerten; Rückseite bleibt freiwillig (Münzen unverändert)",
+"Preis ohne Foto: gefundene Karte „In die Sammlung“ legen",
+"Preissuche Pokémon auch mit deutschem Kartennamen (TCGdex /de, gleicher Dienst)"
+]
+}
+},
+{
+"app": "VentoMap",
+"was": "Jagd-Karte",
+"v": "Jagdgefährte",
+"art": "Werkzeug",
+"ist": 6.48,
+"vor": null,
+"n": [
+[
+null,
+null
+],
+[
+6,
+null
+],
+[
+7.5,
+null
+],
+[
+6.5,
+null
+],
+[
+6,
+9
+],
+[
+7,
+null
+],
+[
+7,
+6.5
+],
+[
+6,
+null
+],
+[
+4.5,
+null
+],
+[
+7,
+null
+],
+[
+7.5,
+null
+]
+],
+"aufwand": "groß",
+"beleg": "Video, Bilder: onX Hunt",
+"fotos": "22.12.2026",
+"vorsprung": "Sagt je Sitz, ob der Wind passt, ohne Konto.",
+"luecken": [
+"Keine gemeinsame Revierarbeit und keine Flurstücke, beim Vorbild zentral.",
+"Einrichtung mühsam; ohne eigenes Revier kein Nutzen.",
+"Bezahlseite zeigt Goldsymbol statt der eigenen Karte mit Windurteil."
+],
+"plan": [
+"Wind stets mit Alter zeigen und für gewählte Tage vorhersagen; Kegel kurz erklären.",
+"Einrichtung verkürzen: ein Sitz am Standort genügt für das erste Urteil, Grenze später.",
+"Teilen des Reviers mit Mitjägern prüfen, zuerst als Datei mit Sitzen.",
+"Bezahlseite mit eigener Revierkarte; Luftbild wählbar, Goldverlauf weg."
+],
+"g": 2,
+"m": {
+"g": 7,
+"n": 12,
+"t": 8,
+"f": [
+"Revier aus Datei übernehmen (KML/GPX) (fehlt)",
+"Wettervorhersage mit Temperatur und Niederschlag (fehlt)",
+"Jagd- und Schonzeiten (fehlt)",
+"Karte ohne Netz (fehlt)",
+"Revier mit Mitjägern teilen / Jäger einladen (fehlt)"
+],
+"a": [
+"Reviergrenze aus KML- oder GPX-Datei übernehmen (lokal, Vorschau auf der Karte, dann speichern), neben „Revier zeichnen“",
+"Im Ansitz zur Stunde auch Temperatur und Regen aus derselben Apple-Wetter-Antwort zeigen (nur bei eingeschaltetem Wetter)",
+"Einrichtungen und Grenze als Datei an Mitjäger weitergeben, Einlesen ergänzt statt ersetzt (ohne Dienst, Nutzer verschickt selbst)"
+]
+}
+},
+{
+"app": "Pakuno",
+"was": "Paket-Verfolgung",
+"v": "pkge",
+"art": "Werkzeug",
+"ist": 5.91,
+"vor": 7.82,
+"n": [
+[
+5,
+8
+],
+[
+7,
+8
+],
+[
+8.5,
+null
+],
+[
+7,
+null
+],
+[
+5,
+8
+],
+[
+7,
+8
+],
+[
+5.5,
+null
+],
+[
+6,
+null
+],
+[
+6,
+6
+],
+[
+5.5,
+8
+],
+[
+8.5,
+null
+]
+],
+"aufwand": "groß",
+"beleg": "Video",
+"fotos": "25.12.2026",
+"vorsprung": "Abholcode, Abholfrist und Retourenfrist groß; kein Konto, keine Werbung.",
+"luecken": [
+"Keine automatische Sendungsverfolgung: genau dafür lädt man solche Apps.",
+"Jede Änderung muss man selbst eintragen; keine Meldung bei neuem Stand.",
+"Plus verkauft nur mehr Einträge."
+],
+"plan": [
+"Automatische Abfrage über einen Paketdaten-Dienst anschließen, sonst offen als Abhol-Merkliste vermarkten.",
+"Nummer und Code aus Zwischenablage oder geteiltem Bildschirmfoto übernehmen.",
+"Plus an Statusmeldungen und Retouren-Geld knüpfen; Knopf nennt Preis.",
+"Ruhigen Aufbau behalten, Zeichnungen verkleinern, Liste nach Dringlichkeit mit Stand je Paket."
+],
+"g": 6,
+"m": {
+"g": 7,
+"n": 11,
+"t": 3,
+"f": [
+"Sendungsstand kommt automatisch (fehlt)",
+"Mitteilung bei Statuswechsel (fehlt)",
+"Weg zur Seite des Paketdienstes (halb)",
+"Bestellungen aus E-Mail/Shop übernehmen (fehlt)"
+],
+"a": [
+"Automatische Abfrage des Sendungsstands (Sammeldienst über Proxy) mit record(source: .carrier) und Mitteilung bei Wechsel; schon als Paketlotse-P5 geführt",
+"Teilen-Erweiterung: Text oder Link aus Mail/Shop/Safari an Pakuno geben, Nummer auf dem Gerät erkennen (vorhandenes extractNumber)",
+"Einfügen-Knopf schon auf der Startseite, wenn die Zwischenablage Text hat (System-PasteButton, liest erst beim Antippen)"
+]
+}
+}
+],
+"K": [
+"Ergebnis",
+"Schnell am Ziel",
+"Klarer nächster Schritt",
+"Keine Verwirrung",
+"Richtige Funktionen",
+"Gute Umsetzung",
+"Design",
+"Geben und Fordern",
+"Bezahlseite",
+"Wiederkommen",
+"Vertrauen"
+],
+"krit": [
+{
+"n": "Richtige Funktionen",
+"i": 6.6,
+"v": 8.1,
+"z": 59
+},
+{
+"n": "Wiederkommen",
+"i": 6.1,
+"v": 7.4,
+"z": 44
+},
+{
+"n": "Ergebnis",
+"i": 6.2,
+"v": 7.4,
+"z": 12
+},
+{
+"n": "Gute Umsetzung",
+"i": 5.8,
+"v": 6.9,
+"z": 15
+},
+{
+"n": "Design",
+"i": 5.8,
+"v": 6.2,
+"z": 55
+},
+{
+"n": "Keine Verwirrung",
+"i": 6.0,
+"v": 6.2,
+"z": 34
+},
+{
+"n": "Schnell am Ziel",
+"i": 6.7,
+"v": 6.8,
+"z": 45
+},
+{
+"n": "Geben und Fordern",
+"i": 6.8,
+"v": 6.6,
+"z": 33
+},
+{
+"n": "Klarer nächster Schritt",
+"i": 7.5,
+"v": 7.2,
+"z": 36
+},
+{
+"n": "Bezahlseite",
+"i": 6.2,
+"v": 5.2,
+"z": 33
+},
+{
+"n": "Vertrauen",
+"i": 7.3,
+"v": 6.2,
+"z": 47
+}
+],
+"zahl": [
+489,
+616,
+59
+]
+}

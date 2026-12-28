@@ -1,7 +1,7 @@
 # Übergabe: Hilfsmittel „Videos der Marktführer lesen“ (Projekt-id videos)
 
 ## AUFTRAG INHABER 28.12.2026: Testvideos wieder ansehen, Kostengrenze jetzt 280 $ (ersetzt die Antwort vom 14.12.)
-Ausführen: Zugang 1 (nur dort liegt der Schlüssel für aiplatform.googleapis.com; Zugang 2 bekommt 401). Liste: `meinungen.md` (liegt sie noch nicht da, stellt Zugang 2 sie gerade fertig). Start:
+Ausführen: Zugang 1 (nur dort liegt der Schlüssel für aiplatform.googleapis.com; Zugang 2 bekommt 401). Liste: `meinungen.md` (71 Videos für 49 Apps, geschätzt 11 $). Start:
 `AUFTRAG_DATEI=meinungen.md BACKEND=vertex CAP_USD=280 PAR=6 python3 docs/leitbild/videos/werkzeug/lauf.py .`
 Nie AI-Studio-Guthaben nachkaufen. Danach je App neue Kritik nach `koordination/werkzeuge/wettbewerb/WIRTSCHAFT.md` einordnen, in `koordination/leitstand/vorteile.json` ergänzen, `bau.py` ausführen, Leitstand aktualisieren.
 

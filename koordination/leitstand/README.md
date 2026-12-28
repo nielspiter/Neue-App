@@ -28,3 +28,5 @@ Kacheln, Bilder und Liste stehen vom besten zum schwächsten Design. Die Seite s
 
 Gibt es nichts Neues: nichts hochladen, still beenden.
 Sicht nach außen: Die Seite nie öffentlich teilen.
+
+`vergleich.json`: Tabelle „Unsere Apps gegen die Konkurrenz“ (Abschnitt `#vergleich`, Wunsch des Inhabers: muss im Leitstand bleiben). Je App Noten wir/Marktführer nach elf Kriterien (`K`, `n`), gezählte Funktionen (`m`), Lücken, Plan. Nach jeder neuen Bewertung mit `design-elemente/SOLL_IST.md` gleichziehen.
