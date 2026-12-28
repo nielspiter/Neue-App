@@ -17,6 +17,17 @@ enum CalendarDay {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
+    /// Kalendertage zwischen zwei Zeitpunkten, von Mittag zu Mittag gezählt: Wo die Sommerzeit um Mitternacht beginnt
+    /// (Ägypten, Chile, Azoren), gibt es an diesem Tag keine 0 Uhr und der Tag wäre eine Stunde zu kurz.
+    static func days(from: Date, to: Date, calendar: Calendar = CalendarDay.calendar) -> Int {
+        func noon(_ date: Date) -> Date {
+            var parts = calendar.dateComponents([.year, .month, .day], from: date)
+            parts.hour = 12
+            return calendar.date(from: parts) ?? date
+        }
+        return calendar.dateComponents([.day], from: noon(from), to: noon(to)).day ?? 0
+    }
+
     static func date(_ day: String, calendar: Calendar = CalendarDay.calendar) -> Date? {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]),
@@ -57,7 +68,7 @@ enum Pregnancy {
 
     /// Tage bis zum Termin; nach dem Termin negativ.
     static func daysUntilDue(_ due: Date, now: Date = .now, calendar: Calendar = CalendarDay.calendar) -> Int {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: due)).day ?? 0
+        CalendarDay.days(from: now, to: due, calendar: calendar)
     }
 
     /// „noch 114 Tage“, „heute ist dein Termin“, „5 Tage über dem Termin“.
@@ -260,11 +271,12 @@ enum SupplementLog {
         let allowed = await Reminders.requestPermission()
         defaults.set(allowed, forKey: reminderKey)
         guard allowed else { return false }
-        await Reminders.scheduleDaily(id: reminderID, hour: hour, minute: 0, title: T("app.name"), body: T("rem.supplement"))
+        await Reminders.scheduleDaily(id: reminderID, hour: hour, minute: 0, title: ReminderText.title(nil, detailed: ReminderText.isDetailed(defaults)),
+                                      body: ReminderText.supplement(detailed: ReminderText.isDetailed(defaults)))
         return true
     }
 
-    /// Nach einem Sprachwechsel: Mitteilung mit neuem Text planen, ohne nach der Erlaubnis zu fragen.
+    /// Nach einem Sprachwechsel oder „Mitteilungen mit genauem Text“: Mitteilung mit neuem Text planen, ohne nach der Erlaubnis zu fragen.
     static func refreshText(_ defaults: UserDefaults = .standard) async {
         guard defaults.bool(forKey: reminderKey), await Reminders.isAuthorized() else { return }
         await schedule(hour: hour(defaults), defaults: defaults)
@@ -310,6 +322,8 @@ enum SafetyRules {
         if analysis.containsAlcohol { verdict = max(verdict, .avoid) }
         // Unsicher gelesen (Messlatte A12) oder nicht vollständig zu lesen ist nie Grün.
         if analysis.confidence == "low" || analysis.isListIncomplete { verdict = max(verdict, .caution) }
+        // „Passt“ nur, wenn auch jedes Wort der Zutatenliste bekannt ist, nicht nur, was die KI daraus als Zutat nennt.
+        if !analysis.unknownOnLabel.isEmpty { verdict = max(verdict, .caution) }
         if analysis.caffeineMg > 0, caffeineToday + analysis.caffeineMg > Caffeine.dailyLimit {
             verdict = max(verdict, .caution)
         }
@@ -319,16 +333,40 @@ enum SafetyRules {
     /// Zutaten der KI, dazu das Gericht selbst, wenn sein Name in der Tabelle etwas auslöst, das keine Zutat abdeckt
     /// (Tiramisu: rohes Ei? „Vino tinto“: Alkohol). Bei einer Speisekarte zählt jedes Gericht für sich.
     static func effectiveItems(_ analysis: FoodCheckAnalysis) -> [FoodItem] {
+        var items = analysis.items
+        // Steht auf dem Etikett etwas Heikles, das die KI nicht als Zutat nennt, kommt es dazu.
+        if analysis.isPackage {
+            for part in FoodText.parts(KnownFoods.ingredients(analysis.labelText)) {
+                let known = Set(items.flatMap { concerns($0.name) }.map(\.id))
+                let isNew = concerns(part).contains { !known.contains($0.id) } || (AlcoholNet.contains(part) && !items.contains(where: isAlcohol))
+                if isNew { items.append(added(part)) }
+            }
+        }
         let name = analysis.dishName
-        guard analysis.photoKind != "menu", !analysis.items.contains(where: { $0.name == name }) else { return analysis.items }
-        let known = Set(analysis.items.flatMap { concerns($0.name) }.map(\.id))
+        guard analysis.photoKind != "menu", !items.contains(where: { $0.name == name }) else { return items }
+        let known = Set(items.flatMap { concerns($0.name) }.map(\.id))
         let missing = concerns(name).filter { !known.contains($0.id) }
-        let addsAlcohol = AlcoholNet.contains(name) && !analysis.items.contains(where: isAlcohol)
-        guard !missing.isEmpty || addsAlcohol else { return analysis.items }
-        let entry = addsAlcohol ? Lexicon.entries.first { $0.id == "alcohol" } : missing.max { $0.verdict < $1.verdict }
-        let dish = FoodItem(name: name, status: Verdict.ok.rawValue, risk: addsAlcohol ? "alcohol" : "none", reason: entry?.detail ?? "",
-                            saferOption: "", question: "", ifYes: Verdict.ok.rawValue, ifNo: Verdict.ok.rawValue)
-        return [dish] + analysis.items
+        let addsAlcohol = AlcoholNet.contains(name) && !items.contains(where: isAlcohol)
+        // Ein unbekanntes Wort im Namen des Gerichts kann eine Zutat sein, die niemand nennt. Marken auf Packungen zählen nicht.
+        let isUnknown = !analysis.isPackage && !KnownFoods.unknownWords(name).isEmpty
+        guard !missing.isEmpty || addsAlcohol || isUnknown else { return items }
+        return [added(name)] + items
+    }
+
+    private static func added(_ name: String) -> FoodItem {
+        let addsAlcohol = AlcoholNet.contains(name)
+        let entry = addsAlcohol ? Lexicon.entries.first { $0.id == "alcohol" } : concerns(name).max { $0.verdict < $1.verdict }
+        return FoodItem(name: name, status: Verdict.ok.rawValue, risk: addsAlcohol ? "alcohol" : "none", reason: entry?.detail ?? "",
+                        saferOption: "", question: "", ifYes: Verdict.ok.rawValue, ifNo: Verdict.ok.rawValue)
+    }
+
+    /// Nicht eindeutig in der geprüften Tabelle: „Nicht sicher, frag nach“, gleich was die KI meint oder welche Antwort kam.
+    /// Einträge mit Frage oder Warnung zählen als bekannt; über sie entscheidet ihre eigene Stufe.
+    static func isUnlisted(_ item: FoodItem) -> Bool { !KnownFoods.isListed(item.name) }
+
+    /// Liegt Gelb nur daran, dass die Zutat nicht in der Tabelle steht?
+    static func isOnlyUnlisted(_ item: FoodItem, answers: Answers = [:]) -> Bool {
+        isUnlisted(item) && knownLevel(item, answers: answers) == .ok
     }
 
     /// Einträge der Tabelle zu einem Namen, die nicht einfach „passt“ sind.
@@ -378,6 +416,12 @@ enum SafetyRules {
 
     /// Strengste Stufe aus allem, was offen oder beantwortet ist. Eine Antwort ersetzt nur die Stufe ihrer eigenen Frage.
     static func itemVerdict(_ item: FoodItem, answers: Answers = [:]) -> Verdict {
+        let level = knownLevel(item, answers: answers)
+        return isUnlisted(item) ? max(level, .caution) : level
+    }
+
+    /// Stufe aus KI, Tabelle und Antworten, noch ohne die Frage, ob die Zutat überhaupt in der Tabelle steht.
+    private static func knownLevel(_ item: FoodItem, answers: Answers) -> Verdict {
         if isAlcohol(item) { return .avoid }
         let entries = concerns(item.name)
         let asked = questions(item)
@@ -405,19 +449,34 @@ enum SafetyRules {
 
     /// Kommt die Einstufung aus der Tabelle auf dem Gerät? Nicht, wenn die KI strenger war.
     static func fromTable(_ item: FoodItem) -> LexiconEntry? {
-        Lexicon.match(item.name).flatMap { $0.verdict >= aiStatus(item) ? $0 : nil }
+        (Lexicon.match(item.name) ?? KnownFoods.entry(item.name)).flatMap { !isUnlisted(item) && $0.verdict >= aiStatus(item) ? $0 : nil }
     }
 
     /// Grund zur gezeigten Stufe. Ist die Tabelle strenger als die KI, passt deren Satz nicht dazu („Passt gut“ unter Rot).
     static func reason(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: Answers = [:]) -> String {
         guard verdict == .caution || verdict == .avoid, verdict > Verdict(raw: analysis.verdict),
               let item = sortedItems(analysis, answers: answers).first(where: { itemVerdict($0, answers: answers) == verdict }),
-              aiStatus(item) < verdict else { return analysis.verdictReason }
-        return reason(item, level: verdict)
+              aiStatus(item) < verdict else {
+            guard verdict == .caution, analysis.isUsable else { return analysis.verdictReason }
+            // Nach den Antworten bleibt nur noch, dass etwas nicht in der Tabelle steht.
+            if openQuestion(analysis, answers: answers) == nil,
+               let item = sortedItems(analysis, answers: answers).first(where: { itemVerdict($0, answers: answers) == .caution }),
+               isOnlyUnlisted(item, answers: answers) { return T("ask.item", item.name) }
+            return unknownLabelReason(analysis) ?? analysis.verdictReason
+        }
+        return isOnlyUnlisted(item, answers: answers) ? T("ask.item", item.name) : reason(item, level: verdict, answers: answers)
+    }
+
+    /// „Nicht in der geprüften Liste: …“ für Wörter des Etiketts, wenn sonst alles passt.
+    static func unknownLabelReason(_ analysis: FoodCheckAnalysis) -> String? {
+        let words = analysis.unknownOnLabel
+        return words.isEmpty ? nil : T("ask.label", words.prefix(5).joined(separator: ", "))
     }
 
     /// Grund zu einer Zutat; aus der Tabelle, wenn sie strenger ist als die KI.
-    static func reason(_ item: FoodItem, level: Verdict) -> String {
+    static func reason(_ item: FoodItem, level: Verdict, answers: Answers = [:]) -> String {
+        // Der Satz der KI kann hier milder klingen („gut verträglich“); gezeigt wird, warum es kein „Passt“ gibt.
+        if level == .caution, isOnlyUnlisted(item, answers: answers) { return T("ask.reason") }
         guard level > aiStatus(item), let entry = Lexicon.match(item.name), entry.verdict != .ok else { return item.reason }
         return entry.detail
     }
@@ -444,13 +503,17 @@ enum ResultHeadline {
     static let byRisk: [String: String] = [
         "mercury": "little", "vitamin_a": "little", "herbal": "little", "sweetener": "little", "caffeine": "caffeine"
     ]
-    static let all = ["wait", "little", "caffeine"]
+    static let all = ["wait", "little", "caffeine", "ask"]
 
     static func key(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
         guard verdict == .caution else { return "verdict.\(verdict.rawValue)" }
         // Offene Frage, unsicher gelesen oder unvollständige Liste: warten.
         guard SafetyRules.openQuestion(analysis, answers: answers) == nil, analysis.confidence != "low", !analysis.isListIncomplete,
-              let item = yellowItem(analysis, answers: answers) else { return "act.wait" }
+              let item = yellowItem(analysis, answers: answers) else {
+            let isOpen = SafetyRules.openQuestion(analysis, answers: answers) != nil || analysis.confidence == "low" || analysis.isListIncomplete
+            return !isOpen && !analysis.unknownOnLabel.isEmpty ? "act.ask" : "act.wait"
+        }
+        if SafetyRules.isOnlyUnlisted(item, answers: answers) { return "act.ask" }
         let entry = Lexicon.hits(item.name).first { $0.verdict == .caution && byEntry[$0.id] != nil }
         return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "wait")"
     }
@@ -478,7 +541,8 @@ enum AlcoholNet {
         "vinho", "cerveja", "espumante",
         "wijn", "likeur", "jenever",
         "wino", "wina", "piwo", "piwa", "wódka", "likier", "nalewka", "szampan",
-        "mojito", "caipirinha", "radler", "shandy"
+        "mojito", "caipirinha", "radler", "shandy", "weinbrand", "rumkugel", "rumkugeln", "weinbrandbohne", "weinbrandbohnen", "weinbrandpralinen", "kirschwasser", "baileys",
+        "tequila", "campari", "ouzo", "calvados", "alkohol", "alcohol", "alcool", "álcool", "ethanol", "äthanol"
     ]
     /// Zusammengesetzte Wörter: Weizenbier, Glühwein, Kirschlikör; nicht Schwein, Malzbier oder zwijn.
     private static let endings = ["wein", "bier", "likör", "schnaps", "wijn"]
@@ -491,7 +555,7 @@ enum AlcoholNet {
 
     /// Essig aus Wein ist kein Alkohol-Treffer, Weingummi und Root Beer auch nicht.
     static func isHarmless(_ part: String) -> Bool {
-        FoodText.has(part, "essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)")
+        FoodText.has(part, "essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)|sugar alcohol|zuckeralkohol")
     }
 
     private static func isFree(_ part: String) -> Bool { FoodText.saysAlcoholFree(part) || FoodText.saysZeroPercent(part) }
@@ -531,8 +595,9 @@ enum ShareSummary {
         if !reason.isEmpty { lines.append(reason) }
         for item in SafetyRules.sortedItems(analysis, answers: answers) {
             let level = SafetyRules.itemVerdict(item, answers: answers)
-            let why = SafetyRules.reason(item, level: level)
-            lines.append("• \(item.name): \(level.title)" + (why.isEmpty ? "" : " – \(why)"))
+            let why = SafetyRules.reason(item, level: level, answers: answers)
+            let title = level == .caution && SafetyRules.isOnlyUnlisted(item, answers: answers) ? T("ask.title") : level.title
+            lines.append("• \(item.name): \(title)" + (why.isEmpty ? "" : " – \(why)"))
         }
         lines.append("")
         lines.append(T("share.footer"))

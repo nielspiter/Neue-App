@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Chercher un aliment";
 "lexicon.all" = "Tout";
-"lexicon.none" = "Pas dans la liste ? Photographie-le simplement, et Trinota vérifie chaque ingrédient.";
+"lexicon.none" = "Absent de la liste vérifiée. Cela ne veut dire ni bien ni mal : en cas de doute, demande à ta sage-femme ou à ton médecin. Tu peux photographier des aliments. Trinota n'évalue pas les médicaments, compléments, plantes médicinales ni cosmétiques.";
 "lexicon.scan" = "Vérifier avec une photo";
 "cat.dairy" = "Lait et fromage";
 "cat.meat" = "Viande et charcuterie";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Terme prévu";
-"profile.due.footer" = "Tu trouveras le terme dans ton carnet de maternité. Il reste uniquement sur ton iPhone.";
+"profile.due.footer" = "Tu trouveras le terme dans ton carnet de maternité. Il reste sur ton iPhone et dans ta sauvegarde iPhone, si tu en utilises une.";
 "profile.diet" = "Alimentation";
 "profile.reminder" = "Rappel quotidien d'acide folique et d'iode";
 "profile.reminder.time" = "Heure";
@@ -718,7 +718,7 @@
 "bump.empty" = "Pas encore de photo du ventre. Une photo par semaine montrera joliment plus tard comment ton ventre a grandi.";
 "bump.week" = "Semaine %d";
 "bump.a11y" = "Photo du ventre de la semaine %d";
-"bump.footer" = "Les photos du ventre restent dans l'appli sur ton iPhone et ne sont envoyées nulle part.";
+"bump.footer" = "Les photos du ventre restent dans l'appli sur ton iPhone et dans ta sauvegarde iPhone (par exemple iCloud), si tu en utilises une. Nous ne les recevons pas.";
 "report.title" = "Rapport pour ta sage-femme ou ton médecin";
 "report.created" = "Créé le %@";
 "report.due" = "Terme : %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Les flocons d’avoine cuits conviennent.";
 "food.belly" = "Dans le ventre : ce qui convient.";
 "food.yolk" = "Jaune pas ferme";
+"act.ask" = "Pas sûr, demande conseil";
+"ask.title" = "Pas sûr";
+"ask.risk" = "Absent de la liste vérifiée";
+"ask.item" = "« %@ » ne figure pas clairement dans la liste vérifiée. Cela ne veut dire ni bien ni mal : demande à ta sage-femme ou à ton médecin.";
+"ask.reason" = "Ne figure pas clairement dans la liste vérifiée. Demande à ta sage-femme ou à ton médecin.";
+"ask.label" = "L'étiquette mentionne quelque chose qui n'est pas dans la liste vérifiée : %@. Demande à ta sage-femme ou à ton médecin.";
+"remedy.title" = "Trinota n'évalue pas cela";
+"remedy.body" = "Cela ressemble à un médicament, un complément alimentaire, une plante médicinale ou un cosmétique. Seuls ton médecin ou ta pharmacie peuvent dire si cela te convient. N'arrête pas un traitement prescrit sans leur avis.";
+"remedy.centre" = "Informations publiques sur les médicaments pendant la grossesse :";
+"rem.neutral.title" = "Rappel";
+"rem.neutral" = "Rappel pour aujourd'hui";
+"rem.details" = "Notifications avec le texte complet";
+"rem.details.footer" = "Désactivé, l'écran verrouillé affiche seulement « Rappel », avec l'heure pour les rendez-vous. Activé, il indique aussi le sujet, par exemple « Échographie » ou « acide folique ».";
+"core.error.notConfigured" = "Impossible pour le moment, rien n'a été envoyé.";
+"closing.sub" = "Ton abonnement continue jusqu'à ce que tu le résilies. Tu peux le faire ici, quand tu veux.";
+"source.bzfe" = "Centre fédéral allemand de la nutrition et BfR, décembre 2026, à revoir d'ici fin 2027";
+"lex.rindcheese" = "Fromages à croûte lavée (munster, époisses)";
+"lex.rindcheese.d" = "Déconseillés même au lait pasteurisé : la listeria peut se développer sur la croûte collante. Seulement bien chauds à cœur.";
+"lex.sushi" = "Sushis (en général)";
+"lex.sushi.d" = "Avec des légumes ou du poisson bien cuit, oui ; avec du poisson cru, non.";
+"lexq.sushi" = "Contient-il seulement des légumes ou du poisson bien cuit ?";
+"lex.fish" = "Poisson (saumon, truite)";
+"lex.fish.d" = "Bien cuit à cœur, oui. Cru, translucide ou fumé à froid, mieux vaut éviter.";
+"lexq.fish" = "Le poisson est-il bien cuit à cœur ?";
+"lex.meat" = "Viande (haché, steak, rôti)";
+"lex.meat.d" = "Bien cuite à cœur, oui. Rosée ou crue, mieux vaut éviter : toxoplasmes, listeria, salmonelles.";
+"lexq.meat" = "Est-elle bien cuite à cœur, plus du tout rosée ?";
+"lex.egg" = "Œuf (en général)";
+"lex.egg.d" = "Blanc et jaune bien fermes, oui. Coulant ou cru, mieux vaut éviter : salmonelles.";
+"lexq.egg" = "Le blanc et le jaune sont-ils bien fermes ?";
+"lex.pantry" = "Sel, sucre, huile, épices, ingrédients de pâtisserie";
+"lex.pantry.d" = "En quantité habituelle de cuisine, oui. Choisis du sel iodé.";

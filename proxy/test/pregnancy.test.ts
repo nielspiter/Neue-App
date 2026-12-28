@@ -16,3 +16,13 @@ test("pregnancy: short deciding question, never a promise", () => {
   assert.match(system, /at most 8 words/);
   assert.match(system, /Never use the words "safe"/);
 });
+
+test("pregnancy: medicines, supplements, herbs and cosmetics are never rated", () => {
+  const system = recipe.system("de");
+  assert.match(system, /Medicines, food supplements .*medicinal herbs and cosmetics are not food: never rate them/);
+  assert.match(system, /keep the product name in dish_name/);
+});
+
+test("pregnancy: sticky rind cheese is avoided even when pasteurised", () => {
+  assert.match(recipe.system("de"), /sticky smear rind .* even when made from pasteurised milk \(Harzer, .*Limburger/);
+});

@@ -32,6 +32,8 @@ struct LexiconEntry: Identifiable, Hashable {
         case vz
         /// gesund.bund.de, Bundesministerium für Gesundheit: Ernährung in der Schwangerschaft.
         case bund
+        /// Bundeszentrum für Ernährung und BfR: Listeriose und Toxoplasmose in der Schwangerschaft (Dezember 2026).
+        case bzfe
     }
 
     init(_ id: String, _ verdict: Verdict, _ category: Category, _ keywords: [String],
@@ -58,9 +60,13 @@ enum Lexicon {
 
     static let entries: [LexiconEntry] = [
         // Milch und Käse
-        LexiconEntry("rawmilk", .avoid, .dairy, ["rohmilch", "vorzugsmilch", "raw milk"]),
+        LexiconEntry("rawmilk", .avoid, .dairy, ["rohmilch", "vorzugsmilch", "raw milk", "nicht pasteurisiert", "unpasteurised", "unpasteurized"]),
         LexiconEntry("rawmilkcheese", .avoid, .dairy, ["rohmilchkäse", "raw-milk cheese", "raw milk cheese", "au lait cru"]),
         LexiconEntry("softcheese", .caution, .dairy, ["brie", "camembert", "weichkäse", "soft cheese"], yes: .ok, no: .avoid),
+        // Käse mit klebriger Rinde und Sauermilchkäse: auch aus pasteurisierter Milch nicht zu empfehlen (BZfE, BfR).
+        LexiconEntry("rindcheese", .avoid, .dairy, ["harzer", "handkäse", "mainzer käse", "korbkäse", "stangenkäse", "sauermilchkäse", "olmützer", "quargel", "limburger", "romadur",
+                                                    "esrom", "munster", "münster", "münsterkäse", "tilsiter", "tilsit", "rotschmier", "gelbschmier", "weinkäse", "bierkäse",
+                                                    "smear-ripened", "washed-rind", "washed rind"], source: .bzfe),
         LexiconEntry("bluecheese", .caution, .dairy, ["gorgonzola", "roquefort", "blauschimmel", "blue cheese"], yes: .ok, no: .avoid),
         LexiconEntry("hardcheese", .ok, .dairy, ["gouda", "emmentaler", "parmesan", "bergkäse", "cheddar", "hartkäse"]),
         LexiconEntry("mozzarella", .ok, .dairy, ["mozzarella", "frischkäse", "quark", "cream cheese", "ricotta"]),
@@ -68,26 +74,38 @@ enum Lexicon {
         LexiconEntry("yogurt", .ok, .dairy, ["joghurt", "yogurt", "yoghurt"]),
         LexiconEntry("softice", .caution, .dairy, ["softeis", "soft serve"], yes: .ok, no: .caution),
         // Fleisch und Wurst
-        LexiconEntry("mett", .avoid, .meat, ["mett", "tatar", "tartare", "carpaccio", "hackepeter", "rindertatar", "mettbrötchen", "mettigel"]),
-        LexiconEntry("salami", .caution, .meat, ["salami", "teewurst", "rohwurst", "chorizo", "pepperoni"], yes: .ok, no: .avoid),
-        LexiconEntry("rawham", .avoid, .meat, ["parmaschinken", "serrano", "prosciutto", "rohschinken", "schwarzwälder schinken", "cured ham"]),
+        LexiconEntry("mett", .avoid, .meat, ["mett", "tatar", "tartare", "carpaccio", "hackepeter", "rindertatar", "mettbrötchen", "mettigel", "rohes fleisch", "raw meat"]),
+        LexiconEntry("salami", .caution, .meat, ["salami", "teewurst", "rohwurst", "chorizo", "pepperoni", "mettwurst", "landjäger", "cabanossi", "kaminwurz", "cervelatwurst", "ahle wurst", "dry sausage"], yes: .ok, no: .avoid),
+        LexiconEntry("rawham", .avoid, .meat, ["parmaschinken", "serrano", "prosciutto", "rohschinken", "schwarzwälder schinken", "cured ham",
+                                               "räucherschinken", "nussschinken", "lachsschinken", "südtiroler speck", "bündnerfleisch", "bresaola", "coppa stagionata", "dry-cured", "parma ham"]),
         LexiconEntry("cookedham", .ok, .meat, ["kochschinken", "putenbrust", "cooked ham"]),
         LexiconEntry("steakrare", .avoid, .meat, ["medium rare", "blutig", "rosa gebraten", "rare steak"]),
+        // Fleisch ohne Angabe der Garstufe: die eine Frage, die entscheidet.
+        LexiconEntry("meat", .caution, .meat, ["hackfleisch", "gehacktes", "rinderhackfleisch", "schweinehackfleisch", "rinderhack", "rindfleisch", "schweinefleisch", "lammfleisch", "kalbfleisch", "wildfleisch", "steak", "rumpsteak", "rindersteak",
+                                               "rinderfilet", "schweinefilet", "schweinebraten", "rinderbraten", "roastbeef", "schnitzel", "kotelett", "beef", "pork", "lamb", "veal", "venison",
+                                               "minced meat", "ground beef", "ground meat"], yes: .ok, no: .avoid),
         LexiconEntry("steakdone", .ok, .meat, ["durchgebraten", "well done"]),
-        LexiconEntry("liver", .avoid, .meat, ["leber", "liver", "leberwurst", "leberpastete", "pâté"]),
+        LexiconEntry("liver", .avoid, .meat, ["leber", "liver", "leberwurst", "leberpastete", "pâté", "kalbsleber", "rinderleber", "schweineleber", "hühnerleber", "hähnchenleber",
+                                             "geflügelleber", "gänseleber", "putenleber", "lammleber", "leberknödel", "leberspätzle", "leberspieß", "leberklöße", "liverwurst"]),
         LexiconEntry("doener", .caution, .meat, ["döner", "doener", "gyros", "kebab"], yes: .ok, no: .avoid),
         // Fisch
         LexiconEntry("sushiraw", .avoid, .fish, ["sashimi", "roher fisch", "raw fish", "ceviche", "poke mit lachs", "lachstatar", "thunfischtatar", "fischtatar"]),
-        LexiconEntry("sushiveg", .ok, .fish, ["maki gurke", "avocado maki", "kappa maki", "inside out vegetarisch"]),
+        LexiconEntry("sushi", .caution, .fish, ["sushi", "nigiri", "maki", "temaki", "hosomaki", "uramaki", "poke"], yes: .ok, no: .avoid),
+        LexiconEntry("sushiveg", .ok, .fish, ["maki gurke", "gurken-maki", "avocado maki", "avocado-maki", "kappa maki", "inside out vegetarisch"]),
         LexiconEntry("smokedsalmon", .caution, .fish, ["räucherlachs", "raeucherlachs", "smoked salmon", "graved", "gravlax"], yes: .ok, no: .avoid),
         LexiconEntry("hotsmoked", .caution, .fish, ["räucherforelle", "makrele geräuchert", "stremellachs", "hot-smoked", "smoked mackerel"], yes: .ok, no: .avoid),
         LexiconEntry("tuna", .caution, .fish, ["thunfisch", "tuna"]),
-        LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "hering", "seelachs", "fischstäbchen", "fish fingers"]),
+        LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "seelachs", "fischstäbchen", "fish fingers"]),
+        // Fisch ohne Angabe der Garstufe: die eine Frage, die entscheidet.
+        LexiconEntry("fish", .caution, .fish, ["fisch", "lachs", "lachsfilet", "fischfilet", "forelle", "hering", "makrele", "scholle", "rotbarsch", "fish", "salmon", "salmon fillet",
+                                               "trout", "herring", "mackerel", "haddock"], yes: .ok, no: .avoid),
         LexiconEntry("oysters", .avoid, .fish, ["austern", "auster", "oyster", "oysters"]),
         LexiconEntry("swordfish", .avoid, .fish, ["schwertfisch", "swordfish", "haifisch", "shark", "königsmakrele", "king mackerel",
                                               "heilbutt", "halibut", "seeteufel", "monkfish"], source: .bfr),
         // Eier und Süßes
-        LexiconEntry("softegg", .avoid, .eggs, ["weiches ei", "wachsweich", "soft-boiled", "runny yolk", "spiegelei flüssig"]),
+        LexiconEntry("softegg", .avoid, .eggs, ["weiches ei", "wachsweich", "soft-boiled", "runny yolk", "spiegelei flüssig", "rohes ei", "raw egg"]),
+        // Ei ohne Angabe der Garstufe.
+        LexiconEntry("egg", .caution, .eggs, ["ei", "eier", "eigelb", "egg", "eggs", "egg yolk"], yes: .ok, no: .avoid),
         LexiconEntry("friedegg", .caution, .eggs, ["spiegelei", "spiegeleier", "fried egg", "fried eggs"], yes: .ok, no: .avoid),
         LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hard-boiled", "rührei"]),
         LexiconEntry("homemayo", .avoid, .eggs, ["hausgemachte mayonnaise", "selbst gemachte mayo", "aioli", "homemade mayo"]),
@@ -106,7 +124,7 @@ enum Lexicon {
         LexiconEntry("water", .ok, .drinks, ["wasser", "water", "saftschorle"]),
         // Obst, Gemüse, Sonstiges
         LexiconEntry("baggedsalad", .avoid, .plants, ["abgepackter salat", "salatmischung", "bagged salad", "pre-cut salad"]),
-        LexiconEntry("sprouts", .caution, .plants, ["sprossen", "keimlinge", "sprouts"], yes: .ok, no: .avoid),
+        LexiconEntry("sprouts", .caution, .plants, ["sprossen", "keimlinge", "sprouts", "alfalfa"], yes: .ok, no: .avoid),
         LexiconEntry("frozenberries", .caution, .plants, ["tiefkühlbeeren", "tk-beeren", "frozen berries"], yes: .ok, no: .avoid),
         LexiconEntry("fruit", .ok, .plants, ["obst", "gemüse", "fruit", "vegetables", "ingwer", "ginger"]),
         LexiconEntry("delisalad", .caution, .plants, ["nudelsalat", "kartoffelsalat", "fleischsalat", "eiersalat", "pasta salad", "potato salad"], yes: .ok, no: .caution),
@@ -142,7 +160,7 @@ enum Lexicon {
         LexiconEntry("goatcheese", .caution, .dairy, ["ziegenkäse", "ziegenfrischkäse", "chèvre", "goat cheese", "goat's cheese"], yes: .ok, no: .avoid),
         LexiconEntry("packedice", .ok, .dairy, ["eis aus der packung", "speiseeis", "eiscreme", "ice cream", "milchshake", "milkshake"]),
         LexiconEntry("leberkaese", .caution, .meat, ["leberkäse", "fleischkäse", "meat loaf"], yes: .ok, no: .caution),
-        LexiconEntry("bacon", .caution, .meat, ["bacon", "frühstücksspeck", "bauchspeck"], yes: .ok, no: .avoid),
+        LexiconEntry("bacon", .caution, .meat, ["bacon", "frühstücksspeck", "bauchspeck", "speck", "speckwürfel"], yes: .ok, no: .avoid),
         LexiconEntry("broth", .ok, .meat, ["brühe", "hühnersuppe", "gulasch", "eintopf", "broth", "stew", "soup"]),
         LexiconEntry("roe", .avoid, .fish, ["kaviar", "fischrogen", "lachskaviar", "forellenkaviar", "caviar", "fish roe", "ikura", "tobiko"]),
         LexiconEntry("surimi", .ok, .fish, ["surimi", "crab sticks", "krebsfleisch-sticks"]),
@@ -160,6 +178,7 @@ enum Lexicon {
         LexiconEntry("sweetener", .caution, .plants, ["süßstoff", "aspartam", "sucralose", "saccharin", "sweetener"]),
         LexiconEntry("mushrooms", .ok, .plants, ["champignons", "pilze gebraten", "pfifferlinge", "mushrooms"]),
         LexiconEntry("avocado", .ok, .plants, ["avocado", "guacamole", "oliven", "olives", "pesto aus dem glas"], source: .bfr),
+        LexiconEntry("pantry", .ok, .plants, ["salz", "zucker", "pfeffer", "essig", "speiseöl", "salt", "sugar", "vinegar"]),
         LexiconEntry("seeds", .ok, .plants, ["leinsamen", "chiasamen", "sonnenblumenkerne", "kürbiskerne", "flaxseed", "chia seeds"])
     ]
 
@@ -168,7 +187,7 @@ enum Lexicon {
         return entries.filter { entry in
             (category == nil || entry.category == category)
                 && (trimmed.isEmpty || entry.name.lowercased().contains(trimmed) || entry.detail.lowercased().contains(trimmed)
-                    || entry.keywords.contains { $0.contains(trimmed) })
+                    || entry.keywords.contains { $0.contains(trimmed) } || (trimmed.count >= 3 && KnownFoods.words[entry.id]?.contains(trimmed) == true))
         }
     }
 
@@ -196,12 +215,29 @@ enum Lexicon {
         let parts = FoodText.parts(text)
         let whole = text.lowercased()
         return entries.filter { entry in
-            if parts.contains(where: { hit(entry, part: $0, in: whole) }) { return true }
+            if parts.contains(where: { hit(entry, part: $0, in: whole) && !isSettled(entry, part: $0, in: whole) }) { return true }
+            if isRaw(entry, parts, in: whole) { return true }
             // Stichwörter, die über ein Bindewort gehen („poke mit lachs“).
             return entry.keywords.contains { keyword in
                 keyword.contains(" ") && whole.contains(keyword) && !parts.contains { $0.contains(keyword) }
             } && !FoodText.isExempt(entry, whole, in: whole)
         }
+    }
+
+    /// Allgemeine Einträge („Fisch“, „Fleisch“, „Ei“) fragen nur, wenn kein genauerer Eintrag denselben Teil schon kennt.
+    private static let general: Set<String> = ["meat", "fish", "egg", "sushi"]
+    private static func isSettled(_ entry: LexiconEntry, part: String, in whole: String) -> Bool {
+        guard general.contains(entry.id) else { return false }
+        return entries.contains { $0.category == entry.category && !general.contains($0.id) && hit($0, part: part, in: whole) }
+            // „Tatar vom Rind“, „Forelle geräuchert“: Der genauere Eintrag darf über Bindewörter gehen.
+            || (entry.id == "egg" && FoodText.has(part, "eierlikör|eggplant"))
+    }
+
+    /// „Roher Lachs“, „surowe mięso“, „œuf cru“: Das Wort für roh macht aus der Frage eine Antwort.
+    private static let rawTargets = ["mett": "meat", "sushiraw": "fish", "softegg": "egg", "rawmilk": "milk"]
+    private static func isRaw(_ entry: LexiconEntry, _ parts: [String], in whole: String) -> Bool {
+        guard let target = rawTargets[entry.id], let general = entries.first(where: { $0.id == target }) else { return false }
+        return parts.contains { part in FoodText.saysRaw(part) && (hit(general, part: part, in: whole) || KnownFoods.names(part, as: target)) }
     }
 
     private static func hit(_ entry: LexiconEntry, part: String, in whole: String) -> Bool {
@@ -225,7 +261,7 @@ enum Lexicon {
 /// (Döner: „heiß abgeschnitten?“ sagt nichts über Listerien im Salat).
 enum LexiconRisks {
     static let asked: [String: Set<String>] = [
-        "softcheese": ["listeria"], "bluecheese": ["listeria"], "feta": ["listeria"], "goatcheese": ["listeria"],
+        "softcheese": ["listeria"], "bluecheese": ["listeria"], "feta": ["listeria"], "meat": ["toxoplasma", "salmonella", "listeria"], "fish": ["listeria"], "sushi": ["listeria"], "egg": ["raw_egg", "salmonella"], "goatcheese": ["listeria"],
         "softice": ["listeria", "salmonella"], "salami": ["toxoplasma", "listeria", "salmonella"], "doener": ["toxoplasma", "salmonella"],
         "smokedsalmon": ["listeria"], "hotsmoked": ["listeria"], "tiramisu": ["raw_egg", "salmonella"], "friedegg": ["raw_egg", "salmonella"], "hollandaise": ["raw_egg", "salmonella"],
         "sprouts": ["listeria", "salmonella"], "frozenberries": ["listeria", "salmonella"], "delisalad": ["listeria"], "cutfruit": ["listeria", "salmonella"],

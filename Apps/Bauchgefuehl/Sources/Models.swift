@@ -30,18 +30,29 @@ struct FoodCheckAnalysis: Codable, Equatable {
     /// Kein Essen erkannt, Foto unbrauchbar oder Etikett nicht vollständig lesbar: kein Urteil,
     /// sondern "bitte neu fotografieren". Kostet keine Gratis-Prüfung.
     var isUsable: Bool {
-        guard isFood, photoQuality != "poor", !items.isEmpty, verdict != "unclear" else { return false }
-        let isLabel = photoKind == "label" || photoKind == "packaged"
-        return !(isLabel && confidence == "low")
+        guard isFood, photoQuality != "poor", !items.isEmpty, verdict != "unclear", !isRemedy else { return false }
+        return !(isPackage && confidence == "low")
+    }
+
+    var isPackage: Bool { photoKind == "label" || photoKind == "packaged" }
+
+    /// Medikament, Nahrungsergänzung, Heilkraut oder Kosmetik: Das prüft die App selbst, gleich was die KI meldet. Kein Urteil.
+    /// Der Dienst meldet dann oft „kein Essen“; Name und Zutaten kommen trotzdem mit.
+    var isRemedy: Bool {
+        Remedies.isRemedy(dishName) || items.contains { Remedies.isRemedy($0.name) } || Remedies.isDeclared(onLabel: labelText)
     }
 
     /// Zutatenliste nicht ganz gelesen. Der Dienst meldet „high“ nur, wenn die ganze Liste lesbar war. Solange etwas fehlt,
     /// kann keine Antwort zu einer einzelnen Zutat das Ergebnis Grün machen.
     var isListIncomplete: Bool {
-        guard confidence != "high" else { return false }
-        if photoKind == "label" { return true }
-        return Verdict(raw: verdict) != .ok && (photoKind == "packaged" || !labelText.isEmpty)
+        let text = labelText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Eine Packung ohne ganz gelesene Zutatenliste passt nie, auch wenn die KI „ok“ meldet.
+        if isPackage { return confidence != "high" || text.isEmpty || text.hasSuffix("…") || text.hasSuffix("...") }
+        return confidence != "high" && Verdict(raw: verdict) != .ok && !text.isEmpty
     }
+
+    /// Was auf dem Etikett steht und nicht in der geprüften Liste.
+    var unknownOnLabel: [String] { isPackage ? KnownFoods.unknownOnLabel(labelText) : [] }
 
     /// Ein Foto vom Gericht zeigt nie alles (Garstufe, Rohmilch): höchstens "mittel".
     var shownConfidence: String {

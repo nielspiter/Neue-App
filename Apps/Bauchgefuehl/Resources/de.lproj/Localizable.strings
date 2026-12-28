@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Lebensmittel suchen";
 "lexicon.all" = "Alle";
-"lexicon.none" = "Nicht in der Liste? Fotografiere es einfach, dann prüft Trinota jede Zutat.";
+"lexicon.none" = "Nicht in der geprüften Liste. Das heißt weder gut noch schlecht: Frag im Zweifel deine Hebamme oder Ärztin. Lebensmittel kannst du fotografieren. Medikamente, Nahrungsergänzung, Heilkräuter und Kosmetik bewertet Trinota nicht.";
 "lexicon.scan" = "Mit Foto prüfen";
 "cat.dairy" = "Milch & Käse";
 "cat.meat" = "Fleisch & Wurst";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Errechneter Termin";
-"profile.due.footer" = "Den Termin findest du im Mutterpass. Er bleibt nur auf deinem iPhone.";
+"profile.due.footer" = "Den Termin findest du im Mutterpass. Er bleibt auf deinem iPhone und in deiner iPhone-Sicherung, falls du eine nutzt.";
 "profile.diet" = "Ernährung";
 "profile.reminder" = "Täglich an Folsäure und Jod erinnern";
 "profile.reminder.time" = "Uhrzeit";
@@ -718,7 +718,7 @@
 "bump.empty" = "Noch kein Bauchfoto. Ein Foto je Woche zeigt später schön, wie dein Bauch gewachsen ist.";
 "bump.week" = "Woche %d";
 "bump.a11y" = "Bauchfoto aus Woche %d";
-"bump.footer" = "Bauchfotos bleiben in der App auf deinem iPhone und werden nirgends hochgeladen.";
+"bump.footer" = "Bauchfotos liegen nur in der App auf deinem iPhone und in deiner iPhone-Sicherung (zum Beispiel iCloud), falls du eine nutzt. Wir bekommen sie nicht.";
 "report.title" = "Bericht für Hebamme oder Ärztin";
 "report.created" = "Erstellt am %@";
 "report.due" = "Termin: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Gekochte Haferflocken passen.";
 "food.belly" = "Im Bauch liegt, was passt.";
 "food.yolk" = "Dotter nicht fest";
+"act.ask" = "Nicht sicher, frag nach";
+"ask.title" = "Nicht sicher";
+"ask.risk" = "Nicht in der geprüften Liste";
+"ask.item" = "„%@“ steht nicht eindeutig in der geprüften Liste. Das heißt weder gut noch schlecht: Frag deine Hebamme oder Ärztin.";
+"ask.reason" = "Steht nicht eindeutig in der geprüften Liste. Frag deine Hebamme oder Ärztin.";
+"ask.label" = "Auf dem Etikett steht etwas, das nicht in der geprüften Liste ist: %@. Frag deine Hebamme oder Ärztin.";
+"remedy.title" = "Das bewertet Trinota nicht";
+"remedy.body" = "Das sieht nach Medikament, Nahrungsergänzung, Heilkraut oder Kosmetik aus. Ob es für dich passt, können nur Arztpraxis oder Apotheke sagen. Setz verordnete Mittel nicht ohne Rücksprache ab.";
+"remedy.centre" = "Öffentliche Informationen zu Arzneimitteln in der Schwangerschaft:";
+"rem.neutral.title" = "Erinnerung";
+"rem.neutral" = "Erinnerung für heute";
+"rem.details" = "Mitteilungen mit genauem Text";
+"rem.details.footer" = "Ausgeschaltet steht auf dem Sperrbildschirm nur „Erinnerung“, bei Terminen mit Uhrzeit. Eingeschaltet auch, worum es geht, zum Beispiel „Ultraschall“ oder „Folsäure“.";
+"core.error.notConfigured" = "Zurzeit nicht möglich, es wurde nichts verschickt.";
+"closing.sub" = "Dein Abo läuft weiter, bis du es kündigst. Das geht hier, wann immer du magst.";
+"source.bzfe" = "Bundeszentrum für Ernährung und BfR, Stand Dezember 2026, zu prüfen bis Ende 2027";
+"lex.rindcheese" = "Käse mit klebriger Rinde, Sauermilchkäse (Harzer, Limburger)";
+"lex.rindcheese.d" = "Auch aus pasteurisierter Milch nicht zu empfehlen: Auf der klebrigen Rinde können sich Listerien vermehren. Nur durch und durch heiß erhitzt eine Möglichkeit.";
+"lex.sushi" = "Sushi (allgemein)";
+"lex.sushi.d" = "Mit Gemüse oder ganz durchgegartem Fisch passt es, mit rohem Fisch nicht.";
+"lexq.sushi" = "Ist nur Gemüse oder ganz durchgegarter Fisch drin?";
+"lex.fish" = "Fisch (Lachs, Forelle)";
+"lex.fish.d" = "Ganz durchgegart passt er. Roh, glasig oder kalt geräuchert lieber nicht.";
+"lexq.fish" = "Ist der Fisch ganz durchgegart?";
+"lex.meat" = "Fleisch (Hackfleisch, Steak, Braten)";
+"lex.meat.d" = "Ganz durchgegart passt es. Innen rosa oder roh lieber nicht, wegen Toxoplasmen, Listerien und Salmonellen.";
+"lexq.meat" = "Ist es innen ganz durch, nicht mehr rosa?";
+"lex.egg" = "Ei (allgemein)";
+"lex.egg.d" = "Eiweiß und Dotter ganz fest, dann passt es. Weich oder roh lieber nicht, wegen Salmonellen.";
+"lexq.egg" = "Sind Eiweiß und Dotter ganz fest?";
+"lex.pantry" = "Salz, Zucker, Öl, Gewürze, Backzutaten";
+"lex.pantry.d" = "In üblicher Küchenmenge passt das. Bei Salz jodiertes nehmen.";

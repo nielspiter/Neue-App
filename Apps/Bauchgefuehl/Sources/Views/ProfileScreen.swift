@@ -7,7 +7,7 @@ import PhotoCore
 enum DataEraser {
     static let keys = [
         Pregnancy.dueDayKey, Pregnancy.legacyDueKey, Pregnancy.dietKey, Pregnancy.toxoKey, PregnancyPhase.key,
-        SupplementLog.key, SupplementLog.reminderKey, SupplementLog.reminderHourKey,
+        SupplementLog.key, SupplementLog.reminderKey, SupplementLog.reminderHourKey, ReminderText.detailsKey,
         Warning.numberKey, CareStep.doneKey
     ]
 
@@ -59,6 +59,7 @@ struct ProfileScreen: View {
     @AppStorage(Pregnancy.dietKey) private var diet = "mixed"
     @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
     @AppStorage(Warning.numberKey) private var number = ""
+    @AppStorage(ReminderText.detailsKey) private var detailedReminders = false
     @State private var editsDue = false
     @State private var asksEnd = false
     @State private var asksDelete = false
@@ -98,6 +99,15 @@ struct ProfileScreen: View {
         // Nur Bildschirmfoto: dieselbe Rückfrage, die sonst erst nach einem Tipp erscheint.
         .onAppear { if UserDefaults.standard.bool(forKey: "shotDeleteAsk") { asksDelete = true } }
         #endif
+    }
+
+    /// Schon geplante Mitteilungen bekommen sofort den neuen Text.
+    private func rewriteReminders() {
+        let appointments = (try? context.fetch(FetchDescriptor<Appointment>())) ?? []
+        Task {
+            await AppointmentReminder.refresh(appointments)
+            await SupplementLog.refreshText()
+        }
     }
 
     private func deleteAll() {
@@ -208,6 +218,14 @@ struct ProfileScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 link(.language, T("profile.language"), AppLanguage.selected.nativeName)
+                PassRule()
+                Toggle(T("rem.details"), isOn: $detailedReminders)
+                    .font(Pass.body(17)).foregroundStyle(Pass.ink).tint(Pass.toggle)
+                    .frame(minHeight: 51)
+                    .onChange(of: detailedReminders) { _, _ in rewriteReminders() }
+                Text(T("rem.details.footer")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
                 PassRule()
                 link(.badges, T("profile.badges"), T("status.of", badges.all.filter { badges.isUnlocked($0.id) }.count, badges.all.count))
                 PassRule()

@@ -88,7 +88,7 @@ enum AppRecipe {
     }
 
     /// „Alles löschen“ nennt genau, was weg ist; „Sprache“ meint hier die iPhone-Einstellungen (die App hat eine eigene Wahl).
-    static let ownCoreKeys = ["consent.title", "settings.delete.message", "settings.language"]
+    static let ownCoreKeys = ["consent.title", "settings.delete.message", "settings.language", "error.notConfigured"]
 
     /// Der Kern braucht einen Inhalt; gezeigt wird überall die eigene Bezahlseite (`TrinotaPaywall`).
     static var paywall: PaywallContent { PaywallContent(

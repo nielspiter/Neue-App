@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 import PhotoCore
 
 /// Begleitung beenden. Fragt nur, was sie wissen muss, und sagt vorher, was passiert.
@@ -69,6 +70,10 @@ struct ClosingView: View {
     let phase: PregnancyPhase
     @State private var showsSettings = false
     @State private var showsSupport = false
+    @State private var showsManage = false
+
+    /// Der Satz zum Abo erscheint nur, wenn wirklich eines läuft; ohne Abo gibt es hier nichts zu Geld.
+    static func showsSubscription(isPremium: Bool) -> Bool { isPremium }
 
     var body: some View {
         NavigationStack {
@@ -97,11 +102,19 @@ struct ClosingView: View {
                         }
                         NavigationLink { ClosedSettingsView(phase: phase) } label: { PassRow(symbol: "gearshape", title: T("closing.settings")) }.buttonStyle(.plain)
                     }
+                    // Nur bei laufendem Abo: leise, aber ohne Suchen.
+                    if Self.showsSubscription(isPremium: core.purchases.isPremium) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("closing.sub")).font(Pass.body(16)).foregroundStyle(Pass.mute).fixedSize(horizontal: false, vertical: true)
+                            Button(CoreText.current("settings.cancel")) { showsManage = true }.buttonStyle(PassLinkStyle())
+                        }
+                    }
                 }
                 .padding(20)
             }
             .passBackground()
             .navigationBarTitleDisplayMode(.inline)
+            .manageSubscriptionsSheet(isPresented: $showsManage)
             .navigationDestination(isPresented: $showsSettings) { ClosedSettingsView(phase: phase) }
             .navigationDestination(isPresented: $showsSupport) { SupportView(phase: phase) }
         }

@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Szukaj produktów";
 "lexicon.all" = "Wszystkie";
-"lexicon.none" = "Nie ma na liście? Po prostu zrób zdjęcie, a Trinota sprawdzi każdy składnik.";
+"lexicon.none" = "Brak na sprawdzonej liście. To nie znaczy ani dobrze, ani źle: w razie wątpliwości zapytaj położną lub lekarkę. Jedzenie możesz sfotografować. Trinota nie ocenia leków, suplementów, ziół leczniczych ani kosmetyków.";
 "lexicon.scan" = "Sprawdź ze zdjęciem";
 "cat.dairy" = "Mleko i ser";
 "cat.meat" = "Mięso i wędliny";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Wyliczony termin";
-"profile.due.footer" = "Termin znajdziesz w karcie ciąży. Zostaje tylko na twoim iPhonie.";
+"profile.due.footer" = "Termin znajdziesz w karcie ciąży. Zostaje na twoim iPhonie i w kopii zapasowej iPhone'a, jeśli z niej korzystasz.";
 "profile.diet" = "Odżywianie";
 "profile.reminder" = "Codziennie przypominaj o kwasie foliowym i jodzie";
 "profile.reminder.time" = "Godzina";
@@ -718,7 +718,7 @@
 "bump.empty" = "Jeszcze nie ma zdjęcia brzuszka. Jedno zdjęcie na tydzień pięknie pokaże potem, jak rósł twój brzuch.";
 "bump.week" = "Tydzień %d";
 "bump.a11y" = "Zdjęcie brzuszka z tygodnia %d";
-"bump.footer" = "Zdjęcia brzuszka zostają w aplikacji na twoim iPhonie i nigdzie nie są wysyłane.";
+"bump.footer" = "Zdjęcia brzuszka są tylko w aplikacji na twoim iPhonie i w kopii zapasowej iPhone'a (na przykład iCloud), jeśli z niej korzystasz. My ich nie otrzymujemy.";
 "report.title" = "Raport dla położnej lub lekarza";
 "report.created" = "Utworzono: %@";
 "report.due" = "Termin porodu: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Gotowane płatki owsiane są w porządku.";
 "food.belly" = "W brzuchu leży to, co w porządku.";
 "food.yolk" = "Żółtko nieścięte";
+"act.ask" = "Nie wiadomo, zapytaj";
+"ask.title" = "Nie wiadomo";
+"ask.risk" = "Brak na sprawdzonej liście";
+"ask.item" = "„%@” nie figuruje jednoznacznie na sprawdzonej liście. To nie znaczy ani dobrze, ani źle: zapytaj położną lub lekarkę.";
+"ask.reason" = "Nie figuruje jednoznacznie na sprawdzonej liście. Zapytaj położną lub lekarkę.";
+"ask.label" = "Na etykiecie jest coś, czego nie ma na sprawdzonej liście: %@. Zapytaj położną lub lekarkę.";
+"remedy.title" = "Trinota tego nie ocenia";
+"remedy.body" = "To wygląda na lek, suplement, zioło lecznicze lub kosmetyk. Tylko lekarz lub apteka mogą powiedzieć, czy to dla ciebie odpowiednie. Nie odstawiaj przepisanych leków bez konsultacji.";
+"remedy.centre" = "Publiczne informacje o lekach w ciąży:";
+"rem.neutral.title" = "Przypomnienie";
+"rem.neutral" = "Przypomnienie na dziś";
+"rem.details" = "Powiadomienia z pełnym tekstem";
+"rem.details.footer" = "Gdy wyłączone, na ekranie blokady jest tylko „Przypomnienie”, przy wizytach z godziną. Gdy włączone, także czego dotyczy, na przykład „USG” lub „kwas foliowy”.";
+"core.error.notConfigured" = "Obecnie niemożliwe, nic nie zostało wysłane.";
+"closing.sub" = "Twoja subskrypcja trwa, dopóki jej nie anulujesz. Możesz to zrobić tutaj, kiedy zechcesz.";
+"source.bzfe" = "Niemieckie Federalne Centrum Żywienia i BfR, grudzień 2026, do sprawdzenia do końca 2027";
+"lex.rindcheese" = "Sery maziowe i kwaśne (limburski, harceński)";
+"lex.rindcheese.d" = "Niezalecane nawet z mleka pasteryzowanego: na lepkiej skórce może rozwijać się listeria. Tylko gorące w całości.";
+"lex.sushi" = "Sushi (ogólnie)";
+"lex.sushi.d" = "Z warzywami lub dobrze ugotowaną rybą tak, z surową rybą nie.";
+"lexq.sushi" = "Czy są w nim tylko warzywa lub dobrze ugotowana ryba?";
+"lex.fish" = "Ryba (łosoś, pstrąg)";
+"lex.fish.d" = "Dobrze ugotowana tak. Surowa, szklista lub wędzona na zimno lepiej nie.";
+"lexq.fish" = "Czy ryba jest całkiem ugotowana?";
+"lex.meat" = "Mięso (mielone, stek, pieczeń)";
+"lex.meat.d" = "Dobrze wypieczone tak. Różowe lub surowe w środku lepiej nie: toksoplazma, listeria, salmonella.";
+"lexq.meat" = "Czy w środku jest całkiem wypieczone, już nie różowe?";
+"lex.egg" = "Jajko (ogólnie)";
+"lex.egg.d" = "Białko i żółtko całkiem ścięte, wtedy tak. Miękkie lub surowe lepiej nie: salmonella.";
+"lexq.egg" = "Czy białko i żółtko są całkiem ścięte?";
+"lex.pantry" = "Sól, cukier, olej, przyprawy, dodatki do pieczenia";
+"lex.pantry.d" = "W zwykłych ilościach kuchennych w porządku. Wybieraj sól jodowaną.";

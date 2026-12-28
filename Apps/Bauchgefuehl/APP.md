@@ -51,13 +51,19 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
   Die Tabelle auf dem Gerät (`Sources/Lexicon.swift`, Gesund ins Leben 2018, EFSA 2015) setzt die Mindeststufe und
   steht mit Quelle bei der Zutat. Alkohol ist immer Rot, geringe Sicherheit nie Grün. Unlesbares oder abgeschnittenes
   Etikett ergibt kein Urteil, sondern „Bitte neu fotografieren“ (kostet keine Gratis-Prüfung). Nie „sicher“.
+- **„Passt“ nur aus der geprüften Tabelle** (seit 28.12.2026): Jedes Wort des Namens und des Etiketts muss in `Lexicon.swift` oder im
+  Wortschatz dazu (`KnownFoods.swift`, acht Sprachen) stehen. Alles andere ist „Nicht sicher, frag nach“, auch wenn die KI „ok“ meldet.
+  Packungen ohne ganz gelesene Zutatenliste passen nie.
+- **Medikamente, Nahrungsergänzung, Heilkräuter, Kosmetik** erkennt die App selbst (`Remedies.swift`, Suche und Foto) und bewertet sie nie:
+  Verweis auf Arztpraxis, Apotheke und, wo belegt, eine Beratungsstelle.
+- **Mitteilungen** stehen ab Werk neutral auf dem Sperrbildschirm; genauer Text nur auf Wunsch (Ich, Einstellungen).
 - **Koffein-Zähler** mit Tagesgrenze 200 mg (EFSA), Schnell-Knöpfe für typische Getränke, Koffein aus dem Foto
   wird auf Wunsch mitgezählt.
 - **Schwangerschaftswoche** (SSW 23+4) aus dem Termin, Drittel, Tage bis zum Termin, Tipp der Woche je Drittel,
   Fahrplan durch die Drittel mit Ernährungs-Schwerpunkten (DGE: +250 kcal im zweiten, +500 kcal im letzten Drittel).
 - **Folsäure und Jod abhaken** mit Serie und täglicher Erinnerung (Uhrzeit wählbar). Keine Mengen: die bespricht
   man mit Ärztin oder Hebamme.
-- **Lebensmittel-Liste** mit 93 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
+- **Lebensmittel-Liste** mit 99 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
 - **Fragebogen:** Begrüßung, Schwangerschaftswoche, Toxoplasmose (mit „weiß ich nicht“). Ernährungsform im Profil.
 - **Verlauf** nach Tagen mit Ampel-Filter und Wochenzählung.
 

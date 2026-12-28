@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Buscar alimento";
 "lexicon.all" = "Todos";
-"lexicon.none" = "¿No está en la lista? Hazle una foto y Trinota revisa cada ingrediente.";
+"lexicon.none" = "No está en la lista revisada. No significa ni bueno ni malo: si dudas, pregunta a tu matrona o médica. Puedes fotografiar alimentos. Trinota no valora medicamentos, complementos, plantas medicinales ni cosméticos.";
 "lexicon.scan" = "Revisar con foto";
 "cat.dairy" = "Leche y queso";
 "cat.meat" = "Carne y embutido";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Fecha prevista de parto";
-"profile.due.footer" = "La fecha prevista figura en la cartilla del embarazo. Solo se queda en tu iPhone.";
+"profile.due.footer" = "La fecha prevista figura en la cartilla del embarazo. Se queda en tu iPhone y en la copia de seguridad del iPhone, si la usas.";
 "profile.diet" = "Alimentación";
 "profile.reminder" = "Recordarme cada día el ácido fólico y el yodo";
 "profile.reminder.time" = "Hora";
@@ -718,7 +718,7 @@
 "bump.empty" = "Todavía no hay foto de la barriga. Una foto por semana mostrará después cómo ha crecido tu barriga.";
 "bump.week" = "Semana %d";
 "bump.a11y" = "Foto de la barriga de la semana %d";
-"bump.footer" = "Las fotos de la barriga se quedan en la app, en tu iPhone, y no se suben a ningún sitio.";
+"bump.footer" = "Las fotos de la barriga están solo en la app, en tu iPhone, y en la copia de seguridad del iPhone (por ejemplo iCloud), si la usas. Nosotros no las recibimos.";
 "report.title" = "Informe para tu matrona o tu médico";
 "report.created" = "Creado el %@";
 "report.due" = "Fecha: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Los copos de avena cocidos van bien.";
 "food.belly" = "En la barriga: lo que va bien.";
 "food.yolk" = "Yema sin cuajar";
+"act.ask" = "Sin certeza, pregunta";
+"ask.title" = "Sin certeza";
+"ask.risk" = "No está en la lista revisada";
+"ask.item" = "«%@» no figura claramente en la lista revisada. No significa ni bueno ni malo: pregunta a tu matrona o médica.";
+"ask.reason" = "No figura claramente en la lista revisada. Pregunta a tu matrona o médica.";
+"ask.label" = "La etiqueta menciona algo que no está en la lista revisada: %@. Pregunta a tu matrona o médica.";
+"remedy.title" = "Trinota no valora esto";
+"remedy.body" = "Parece un medicamento, un complemento alimenticio, una planta medicinal o un cosmético. Solo tu médica o la farmacia pueden decir si es adecuado para ti. No dejes un tratamiento recetado sin consultarlo.";
+"remedy.centre" = "Información pública sobre medicamentos en el embarazo:";
+"rem.neutral.title" = "Recordatorio";
+"rem.neutral" = "Recordatorio para hoy";
+"rem.details" = "Avisos con el texto completo";
+"rem.details.footer" = "Si está desactivado, la pantalla bloqueada solo muestra «Recordatorio», con la hora en las citas. Si está activado, también de qué se trata, por ejemplo «Ecografía» o «ácido fólico».";
+"core.error.notConfigured" = "Ahora no es posible, no se ha enviado nada.";
+"closing.sub" = "Tu suscripción sigue activa hasta que la canceles. Puedes hacerlo aquí cuando quieras.";
+"source.bzfe" = "Centro Federal de Nutrición alemán y BfR, diciembre de 2026, a revisar antes de finales de 2027";
+"lex.rindcheese" = "Quesos de corteza lavada (Limburger, Munster)";
+"lex.rindcheese.d" = "No se recomiendan ni siquiera de leche pasteurizada: en la corteza pegajosa puede crecer listeria. Solo muy calientes por dentro.";
+"lex.sushi" = "Sushi (en general)";
+"lex.sushi.d" = "Con verdura o pescado bien cocinado sí, con pescado crudo no.";
+"lexq.sushi" = "¿Lleva solo verdura o pescado bien cocinado?";
+"lex.fish" = "Pescado (salmón, trucha)";
+"lex.fish.d" = "Bien hecho por dentro, sí. Crudo, translúcido o ahumado en frío, mejor no.";
+"lexq.fish" = "¿Está el pescado bien hecho por dentro?";
+"lex.meat" = "Carne (picada, filete, asado)";
+"lex.meat.d" = "Bien hecha por dentro, sí. Rosada o cruda, mejor no: toxoplasma, listeria y salmonela.";
+"lexq.meat" = "¿Está bien hecha por dentro, ya nada rosada?";
+"lex.egg" = "Huevo (en general)";
+"lex.egg.d" = "Clara y yema bien cuajadas, sí. Blando o crudo, mejor no: salmonela.";
+"lexq.egg" = "¿Están la clara y la yema bien cuajadas?";
+"lex.pantry" = "Sal, azúcar, aceite, especias, ingredientes de repostería";
+"lex.pantry.d" = "En cantidades normales de cocina, sí. Elige sal yodada.";

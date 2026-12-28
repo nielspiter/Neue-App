@@ -41,8 +41,12 @@ struct MainTabs: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             showsShotSheet = ScreenshotSupport.sheet != nil
         }
-        // Beim Start und nach einem Sprachwechsel (dann entsteht diese Ansicht neu): geplante Termin-Mitteilungen in der jetzigen Sprache.
-        .task { await AppointmentReminder.refresh((try? context.fetch(FetchDescriptor<Appointment>())) ?? []) }
+        // Beim Start und nach einem Sprachwechsel (dann entsteht diese Ansicht neu): geplante Mitteilungen in der jetzigen Sprache.
+        // Nach einem Update ersetzt das auch früher geplante Texte, die noch die Art des Termins nannten.
+        .task {
+            await AppointmentReminder.refresh((try? context.fetch(FetchDescriptor<Appointment>())) ?? [])
+            await SupplementLog.refreshText()
+        }
         .onChange(of: tab) { _, new in MainTabs.lastTab = new }
         .sheet(item: $opened) { CheckDetailSheet(check: $0) }
         .sheet(isPresented: $showsShotSheet) {

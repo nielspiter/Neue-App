@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Procurar alimentos";
 "lexicon.all" = "Todos";
-"lexicon.none" = "Não está na lista? Fotografa-o e o Trinota verifica cada ingrediente.";
+"lexicon.none" = "Não está na lista verificada. Não quer dizer bom nem mau: na dúvida, pergunta à tua parteira ou médica. Podes fotografar alimentos. O Trinota não avalia medicamentos, suplementos, plantas medicinais nem cosméticos.";
 "lexicon.scan" = "Verificar com foto";
 "cat.dairy" = "Leite e queijo";
 "cat.meat" = "Carne e enchidos";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Data prevista do parto";
-"profile.due.footer" = "A data está no boletim de saúde da grávida. Fica só no teu iPhone.";
+"profile.due.footer" = "A data está no boletim de saúde da grávida. Fica no teu iPhone e na cópia de segurança do iPhone, se a usares.";
 "profile.diet" = "Alimentação";
 "profile.reminder" = "Lembrar todos os dias o ácido fólico e o iodo";
 "profile.reminder.time" = "Hora";
@@ -718,7 +718,7 @@
 "bump.empty" = "Ainda nenhuma foto da barriga. Uma foto por semana mostra, mais tarde, como a tua barriga cresceu.";
 "bump.week" = "Semana %d";
 "bump.a11y" = "Foto da barriga da semana %d";
-"bump.footer" = "As fotos da barriga ficam na app, no teu iPhone, e não são enviadas para lado nenhum.";
+"bump.footer" = "As fotos da barriga ficam só na app, no teu iPhone, e na cópia de segurança do iPhone (por exemplo iCloud), se a usares. Nós não as recebemos.";
 "report.title" = "Relatório para a enfermeira obstetra ou médica";
 "report.created" = "Criado em %@";
 "report.due" = "Data prevista: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Os flocos de aveia cozidos estão bem.";
 "food.belly" = "Na barriga: o que está bem.";
 "food.yolk" = "Gema não firme";
+"act.ask" = "Sem certeza, pergunta";
+"ask.title" = "Sem certeza";
+"ask.risk" = "Não está na lista verificada";
+"ask.item" = "“%@” não está claramente na lista verificada. Não quer dizer bom nem mau: pergunta à tua parteira ou médica.";
+"ask.reason" = "Não está claramente na lista verificada. Pergunta à tua parteira ou médica.";
+"ask.label" = "O rótulo menciona algo que não está na lista verificada: %@. Pergunta à tua parteira ou médica.";
+"remedy.title" = "O Trinota não avalia isto";
+"remedy.body" = "Parece um medicamento, um suplemento, uma planta medicinal ou um cosmético. Só a tua médica ou a farmácia podem dizer se é adequado para ti. Não pares um tratamento receitado sem falar com elas.";
+"remedy.centre" = "Informação pública sobre medicamentos na gravidez:";
+"rem.neutral.title" = "Lembrete";
+"rem.neutral" = "Lembrete para hoje";
+"rem.details" = "Notificações com o texto completo";
+"rem.details.footer" = "Desligado, o ecrã bloqueado mostra só “Lembrete”, com a hora nas consultas. Ligado, mostra também o assunto, por exemplo “Ecografia” ou “ácido fólico”.";
+"core.error.notConfigured" = "De momento não é possível, nada foi enviado.";
+"closing.sub" = "A tua subscrição continua até a cancelares. Podes fazê-lo aqui, quando quiseres.";
+"source.bzfe" = "Centro Federal de Nutrição alemão e BfR, dezembro de 2026, a rever até ao fim de 2027";
+"lex.rindcheese" = "Queijos de casca lavada (Limburger, Munster)";
+"lex.rindcheese.d" = "Não recomendados mesmo com leite pasteurizado: na casca pegajosa pode crescer listéria. Só muito quentes por dentro.";
+"lex.sushi" = "Sushi (em geral)";
+"lex.sushi.d" = "Com legumes ou peixe bem cozinhado sim, com peixe cru não.";
+"lexq.sushi" = "Leva só legumes ou peixe bem cozinhado?";
+"lex.fish" = "Peixe (salmão, truta)";
+"lex.fish.d" = "Bem cozinhado por dentro, sim. Cru, translúcido ou fumado a frio, melhor não.";
+"lexq.fish" = "O peixe está bem cozinhado por dentro?";
+"lex.meat" = "Carne (picada, bife, assado)";
+"lex.meat.d" = "Bem passada por dentro, sim. Rosada ou crua, melhor não: toxoplasma, listéria e salmonela.";
+"lexq.meat" = "Está bem passada por dentro, já nada rosada?";
+"lex.egg" = "Ovo (em geral)";
+"lex.egg.d" = "Clara e gema bem firmes, sim. Mole ou cru, melhor não: salmonela.";
+"lexq.egg" = "A clara e a gema estão bem firmes?";
+"lex.pantry" = "Sal, açúcar, óleo, especiarias, ingredientes de pastelaria";
+"lex.pantry.d" = "Em quantidades normais de cozinha, sim. Escolhe sal iodado.";

@@ -27,6 +27,20 @@ enum OwnReminders {
     }
 }
 
+/// Was auf dem Sperrbildschirm steht. Ab Werk verrät keine Mitteilung die Schwangerschaft; den genauen Text gibt es nur auf Wunsch.
+enum ReminderText {
+    static let detailsKey = "bauch.reminderDetails"
+    static func isDetailed(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: detailsKey) }
+
+    /// - Parameter kind: Art des Termins („Ultraschall“); `nil` bei der täglichen Erinnerung.
+    static func title(_ kind: String?, detailed: Bool) -> String {
+        guard detailed else { return T("rem.neutral.title") }
+        return kind ?? T("app.name")
+    }
+
+    static func supplement(detailed: Bool) -> String { T(detailed ? "rem.supplement" : "rem.neutral") }
+}
+
 /// Erinnerung an einen Termin.
 enum AppointmentReminder {
     static let prefix = "appt."
@@ -49,7 +63,7 @@ enum AppointmentReminder {
 
     @MainActor static func schedule(_ item: Appointment) async -> Outcome {
         cancel(item)
-        let (id, title, date) = (id(item), item.title, item.date)
+        let (id, title, date) = (id(item), ReminderText.title(item.title, detailed: ReminderText.isDetailed()), item.date)
         guard let fire = fireDate(for: date) else { return .tooLate }
         guard await Reminders.requestPermission() else { return .denied }
         await Reminders.scheduleOnce(id: id, at: fire, title: title, body: body(for: date, fire: fire))
@@ -85,7 +99,7 @@ enum AppointmentReminder {
         for item in items where needsRefresh(id: id(item), remind: item.remind, date: item.date, scheduled: scheduled) {
             guard let fire = fireDate(for: item.date) else { continue }
             // Gleiche Kennung: ersetzt die alte Mitteilung.
-            await Reminders.scheduleOnce(id: id(item), at: fire, title: item.title, body: body(for: item.date, fire: fire))
+            await Reminders.scheduleOnce(id: id(item), at: fire, title: ReminderText.title(item.title, detailed: ReminderText.isDetailed()), body: body(for: item.date, fire: fire))
         }
     }
 
@@ -95,7 +109,7 @@ enum AppointmentReminder {
 enum AppointmentText {
     /// „heute“, „morgen“, „in 3 Tagen“
     static func days(until date: Date, now: Date = .now, calendar: Calendar = CalendarDay.calendar) -> String {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+        let days = CalendarDay.days(from: now, to: date, calendar: calendar)
         switch days {
         case ...0: return T("home.next.today")
         case 1: return T("home.next.tomorrow")

@@ -24,7 +24,14 @@ struct BauchgefuehlApp: App {
     @MainActor private static func services() -> CoreServices {
         // Auch Datum und Zahlen des Kerns (Bezahlseite) folgen der Sprache der App.
         CoreText.apply(language: AppLanguage.selected == .system ? nil : AppLanguage.code)
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: try? JSONEncoder().encode(DemoCheck.toast()))
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demoResult())
+    }
+
+    /// Das Beispiel gibt es nur für Bildschirmfotos. Fehlt im Bau die Adresse des Dienstes, sagt der Kern „Zurzeit nicht möglich“
+    /// und zählt nichts, statt ein fremdes Ergebnis unter das eigene Foto zu setzen.
+    static func demoResult(isScreenshot: Bool = ScreenshotSupport.isActive) -> Data? {
+        guard isScreenshot else { return nil }
+        return try? JSONEncoder().encode(DemoCheck.toast())
     }
 
     var body: some Scene {

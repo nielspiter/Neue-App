@@ -58,6 +58,11 @@ enum FoodText {
         return words(rest).allSatisfy { ["alk", "alc", "vol", "er", "es", "e", "en", "a", "o", "e", "te", "we", "ca", "co"].contains($0) }
     }
 
+    // MARK: Roh
+
+    private static let rawWord = "(?<!\\p{L})(roh(e[nrsm]?)?|raw|uncooked|crus?|crues?|crud[oaie]s?|cruas?|rauwe?|surow(y|a|e|ą|ego|ych))(?!\\p{L})"
+    static func saysRaw(_ part: String) -> Bool { has(part, rawWord) }
+
     // MARK: Ausnahmen je Eintrag der Tabelle
 
     private static let start = "(?<!\\p{L})"
@@ -90,8 +95,12 @@ enum FoodText {
 
     private static let exceptions: [String: String] = [
         "oysters": "austernpilz|austernseitling|austernsau|austernso|oyster (mushroom|sauce)|oesterzwam|sauce d['’]huître|salsa de ostras|salsa di ostriche",
+        // „Poudre à lever“ ist Backpulver.
+        "liver": "à lever",
         "sprouts": "brussels?[- ]sprout",
-        "rawham": "serrano[- ](chil|pepper)|(chile|chili|pimiento|jalape\\p{L}*) serrano",
+        "sushi": "vegetar|veggie|vegan|végétar|wegetar",
+        "meat": "(?<!\\p{L})(beefsteaktomat|beef tomato|carne de membrillo)",
+        "rawham": "serrano[- ](chil|pepper)|(chile|chili|pimiento|jalape\\p{L}*) serrano|(jamón|prosciutto|presunto) (cocido|cotto|cozido)",
         "coffee": "\(decaf)|kaffeekuchen|coffee cake",
         "greentea": decaf
     ]

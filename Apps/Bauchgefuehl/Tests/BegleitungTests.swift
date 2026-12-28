@@ -405,7 +405,7 @@ final class BegleitungTests: XCTestCase {
 
     func testEverythingStoredIsErased() {
         XCTAssertEqual(Set(DataEraser.keys), [Pregnancy.dueDayKey, Pregnancy.legacyDueKey, Pregnancy.dietKey, Pregnancy.toxoKey, PregnancyPhase.key,
-                                              SupplementLog.key, SupplementLog.reminderKey, SupplementLog.reminderHourKey, Warning.numberKey,
+                                              SupplementLog.key, SupplementLog.reminderKey, SupplementLog.reminderHourKey, ReminderText.detailsKey, Warning.numberKey,
                                               CareStep.doneKey])
     }
 

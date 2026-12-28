@@ -157,7 +157,12 @@ struct FoodResultView: View {
         }
     }
 
+    @ViewBuilder
     private var unusable: some View {
+        if analysis.isRemedy { RemedyNote(isPage: true) } else { unreadable }
+    }
+
+    private var unreadable: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("result.unusable.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
             Text(analysis.note.isEmpty ? T("result.unusable.body") : analysis.note).font(Pass.body(17)).foregroundStyle(Pass.ink)
@@ -313,11 +318,14 @@ struct CheckDetailContent: View {
         }
     }
 
+    /// Gelb nur, weil etwas nicht in der geprüften Liste steht.
+    private var isUnlisted: Bool { ResultHeadline.key(analysis, verdict: verdict, answers: answers) == "act.ask" }
+
     /// Das Zeichen des Urteils und daneben in derselben Farbe das Risiko beim Namen, direkt unter der Überschrift.
     @ViewBuilder
     private var riskLine: some View {
         if verdict != .ok {
-            let name: String = focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
+            let name: String = isUnlisted ? T("ask.risk") : focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 Image(systemName: verdict.symbol).font(Pass.body(20)).accessibilityHidden(true)
                 Text(name).font(Pass.capped(17, bold: true, upTo: .accessibilityExtraLarge)).fixedSize(horizontal: false, vertical: true)
@@ -391,6 +399,7 @@ struct CheckDetailContent: View {
         if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
         // Nichts Einzelnes mehr offen, aber die Liste war nicht ganz zu lesen: das sagen, statt den alten Grund zu wiederholen.
         if verdict == .caution, analysis.isListIncomplete, ResultHeadline.yellowItem(analysis, answers: answers) == nil { return T("result.incomplete") }
+        if isUnlisted, ResultHeadline.yellowItem(analysis, answers: answers) == nil, let label = SafetyRules.unknownLabelReason(analysis) { return label }
         let why = SafetyRules.reason(analysis, verdict: verdict, answers: answers)
         return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
     }
@@ -504,12 +513,15 @@ struct CheckDetailContent: View {
         // Die oberste offene Frage steht schon im Kopf.
         let questions = SafetyRules.questions(item).filter { $0.key != open?.key }
         let table = SafetyRules.fromTable(item)
-        let why = SafetyRules.reason(item, level: level)
+        let why = SafetyRules.reason(item, level: level, answers: answers)
+        let isUnlisted = level == .caution && SafetyRules.isOnlyUnlisted(item, answers: answers)
         return HStack(alignment: .top, spacing: 12) {
             VerdictDot(verdict: level, size: 18)
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.name).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
-                if level != .ok, let risk = RiskName.text(item.risk) {
+                if isUnlisted {
+                    Text(T("ask.title")).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
+                } else if level != .ok, let risk = RiskName.text(item.risk) {
                     Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
                 }
                 if !why.isEmpty { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
@@ -518,7 +530,7 @@ struct CheckDetailContent: View {
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }
                 ForEach(questions, id: \.key) { question in questionRow(question) }
-                Text(table.map { T("result.from.table", $0.sourceText) } ?? T("result.from.ai")).font(Pass.caption).foregroundStyle(Pass.mute)
+                Text(table.map { T("result.from.table", $0.sourceText) } ?? T(isUnlisted ? "ask.risk" : "result.from.ai")).font(Pass.caption).foregroundStyle(Pass.mute)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

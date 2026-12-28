@@ -8,7 +8,9 @@ struct LexiconView: View {
 
     let onScan: () -> Void
 
-    private var results: [LexiconEntry] { Lexicon.search(query, in: category) }
+    /// Medikamente und Ähnliches: weder Treffer aus der Liste noch der Rat, es zu fotografieren.
+    private var isRemedy: Bool { Remedies.isRemedy(typing: query) }
+    private var results: [LexiconEntry] { isRemedy ? [] : Lexicon.search(query, in: category) }
 
     var body: some View {
         Group {
@@ -40,7 +42,9 @@ struct LexiconView: View {
                         .padding(.vertical, 4)
                         .accessibilityElement(children: .combine)
                     }
-                    if results.isEmpty {
+                    if isRemedy {
+                        RemedyNote().padding(.vertical, 6)
+                    } else if results.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(T("lexicon.none")).font(Pass.body(16))
                             Button(T("lexicon.scan"), action: onScan).buttonStyle(PassButtonStyle(height: 50))
@@ -50,9 +54,11 @@ struct LexiconView: View {
                 } footer: {
                     BauchSourceNote().padding(.top, 8)
                 }
-                Section {
-                    Button(action: onScan) {
-                        Label(T("lexicon.scan"), systemImage: "camera.fill")
+                if !isRemedy {
+                    Section {
+                        Button(action: onScan) {
+                            Label(T("lexicon.scan"), systemImage: "camera.fill")
+                        }
                     }
                 }
             }

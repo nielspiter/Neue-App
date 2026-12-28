@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Cerca un alimento";
 "lexicon.all" = "Tutti";
-"lexicon.none" = "Non è nell'elenco? Fotografalo e Trinota controlla ogni ingrediente.";
+"lexicon.none" = "Non è nell'elenco verificato. Non vuol dire né bene né male: nel dubbio chiedi alla tua ostetrica o al medico. Puoi fotografare gli alimenti. Trinota non valuta farmaci, integratori, piante medicinali e cosmetici.";
 "lexicon.scan" = "Controlla con la foto";
 "cat.dairy" = "Latte e formaggi";
 "cat.meat" = "Carne e salumi";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Data presunta del parto";
-"profile.due.footer" = "La data presunta si trova nel libretto di gravidanza. Resta solo sul tuo iPhone.";
+"profile.due.footer" = "La data presunta si trova nel libretto di gravidanza. Resta sul tuo iPhone e nel backup dell'iPhone, se lo usi.";
 "profile.diet" = "Alimentazione";
 "profile.reminder" = "Ricordami ogni giorno acido folico e iodio";
 "profile.reminder.time" = "Orario";
@@ -718,7 +718,7 @@
 "bump.empty" = "Ancora nessuna foto della pancia. Una foto a settimana mostrerà poi bene come è cresciuta la tua pancia.";
 "bump.week" = "Settimana %d";
 "bump.a11y" = "Foto della pancia della settimana %d";
-"bump.footer" = "Le foto della pancia restano nell'app sul tuo iPhone e non vengono caricate da nessuna parte.";
+"bump.footer" = "Le foto della pancia restano nell'app sul tuo iPhone e nel backup dell'iPhone (per esempio iCloud), se lo usi. Noi non le riceviamo.";
 "report.title" = "Resoconto per ostetrica o medico";
 "report.created" = "Creato il %@";
 "report.due" = "Data: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "I fiocchi d’avena cotti vanno bene.";
 "food.belly" = "Nella pancia: ciò che va bene.";
 "food.yolk" = "Tuorlo non sodo";
+"act.ask" = "Non certo, chiedi";
+"ask.title" = "Non certo";
+"ask.risk" = "Non è nell'elenco verificato";
+"ask.item" = "«%@» non è chiaramente nell'elenco verificato. Non vuol dire né bene né male: chiedi alla tua ostetrica o al medico.";
+"ask.reason" = "Non è chiaramente nell'elenco verificato. Chiedi alla tua ostetrica o al medico.";
+"ask.label" = "Sull'etichetta c'è qualcosa che non è nell'elenco verificato: %@. Chiedi alla tua ostetrica o al medico.";
+"remedy.title" = "Trinota non lo valuta";
+"remedy.body" = "Sembra un farmaco, un integratore, una pianta medicinale o un cosmetico. Solo il medico o la farmacia possono dire se va bene per te. Non sospendere una cura prescritta senza parlarne con loro.";
+"remedy.centre" = "Informazioni pubbliche sui farmaci in gravidanza:";
+"rem.neutral.title" = "Promemoria";
+"rem.neutral" = "Promemoria per oggi";
+"rem.details" = "Notifiche con testo completo";
+"rem.details.footer" = "Se è disattivato, la schermata di blocco mostra solo «Promemoria», con l'ora per gli appuntamenti. Se è attivato, anche di che cosa si tratta, per esempio «Ecografia» o «acido folico».";
+"core.error.notConfigured" = "Al momento non è possibile, non è stato inviato nulla.";
+"closing.sub" = "Il tuo abbonamento continua finché non lo disdici. Puoi farlo qui, quando vuoi.";
+"source.bzfe" = "Centro federale tedesco per la nutrizione e BfR, dicembre 2026, da rivedere entro fine 2027";
+"lex.rindcheese" = "Formaggi a crosta lavata (Taleggio, Limburger)";
+"lex.rindcheese.d" = "Sconsigliati anche se di latte pastorizzato: sulla crosta appiccicosa può crescere la listeria. Solo se ben caldi anche all'interno.";
+"lex.sushi" = "Sushi (in generale)";
+"lex.sushi.d" = "Con verdure o pesce ben cotto sì, con pesce crudo no.";
+"lexq.sushi" = "Contiene solo verdure o pesce ben cotto?";
+"lex.fish" = "Pesce (salmone, trota)";
+"lex.fish.d" = "Ben cotto anche all'interno, sì. Crudo, traslucido o affumicato a freddo, meglio di no.";
+"lexq.fish" = "Il pesce è ben cotto anche all'interno?";
+"lex.meat" = "Carne (macinata, bistecca, arrosto)";
+"lex.meat.d" = "Ben cotta anche all'interno, sì. Rosata o cruda, meglio di no: toxoplasma, listeria e salmonella.";
+"lexq.meat" = "È ben cotta anche all'interno, non più rosata?";
+"lex.egg" = "Uovo (in generale)";
+"lex.egg.d" = "Albume e tuorlo ben sodi, sì. Morbido o crudo, meglio di no: salmonella.";
+"lexq.egg" = "Albume e tuorlo sono ben sodi?";
+"lex.pantry" = "Sale, zucchero, olio, spezie, ingredienti per dolci";
+"lex.pantry.d" = "Nelle normali quantità da cucina, sì. Scegli sale iodato.";

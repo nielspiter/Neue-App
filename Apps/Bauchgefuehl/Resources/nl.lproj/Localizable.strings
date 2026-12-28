@@ -96,7 +96,7 @@
 /* Liste */
 "lexicon.search" = "Eten zoeken";
 "lexicon.all" = "Alles";
-"lexicon.none" = "Staat het er niet bij? Maak gewoon een foto, dan kijkt Trinota elk ingrediënt na.";
+"lexicon.none" = "Niet op de gecontroleerde lijst. Dat betekent niet goed en niet slecht: vraag bij twijfel je verloskundige of arts. Eten kun je fotograferen. Medicijnen, supplementen, geneeskrachtige kruiden en cosmetica beoordeelt Trinota niet.";
 "lexicon.scan" = "Checken met foto";
 "cat.dairy" = "Melk en kaas";
 "cat.meat" = "Vlees en vleeswaren";
@@ -207,7 +207,7 @@
 
 /* Profil */
 "profile.due" = "Uitgerekende datum";
-"profile.due.footer" = "De datum staat op je zwangerschapskaart. Hij blijft alleen op je iPhone.";
+"profile.due.footer" = "De datum staat op je zwangerschapskaart. Hij blijft op je iPhone en in je iPhone-reservekopie, als je die gebruikt.";
 "profile.diet" = "Voeding";
 "profile.reminder" = "Dagelijks herinneren aan foliumzuur en jodium";
 "profile.reminder.time" = "Tijd";
@@ -718,7 +718,7 @@
 "bump.empty" = "Nog geen buikfoto. Een foto per week laat later mooi zien hoe je buik is gegroeid.";
 "bump.week" = "Week %d";
 "bump.a11y" = "Buikfoto uit week %d";
-"bump.footer" = "Buikfoto’s blijven in de app op je iPhone en worden nergens geüpload.";
+"bump.footer" = "Buikfoto’s staan alleen in de app op je iPhone en in je iPhone-reservekopie (bijvoorbeeld iCloud), als je die gebruikt. Wij krijgen ze niet.";
 "report.title" = "Rapport voor verloskundige of arts";
 "report.created" = "Gemaakt op %@";
 "report.due" = "Uitgerekend: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Gekookte havermout is prima.";
 "food.belly" = "In de buik ligt wat past.";
 "food.yolk" = "Dooier niet gestold";
+"act.ask" = "Niet zeker, vraag het na";
+"ask.title" = "Niet zeker";
+"ask.risk" = "Niet op de gecontroleerde lijst";
+"ask.item" = "‘%@’ staat niet duidelijk op de gecontroleerde lijst. Dat betekent niet goed en niet slecht: vraag je verloskundige of arts.";
+"ask.reason" = "Staat niet duidelijk op de gecontroleerde lijst. Vraag je verloskundige of arts.";
+"ask.label" = "Op het etiket staat iets dat niet op de gecontroleerde lijst staat: %@. Vraag je verloskundige of arts.";
+"remedy.title" = "Dit beoordeelt Trinota niet";
+"remedy.body" = "Dit lijkt een medicijn, voedingssupplement, geneeskrachtig kruid of cosmetica. Alleen je arts of apotheek kan zeggen of het bij je past. Stop niet zonder overleg met voorgeschreven middelen.";
+"remedy.centre" = "Openbare informatie over medicijnen tijdens de zwangerschap:";
+"rem.neutral.title" = "Herinnering";
+"rem.neutral" = "Herinnering voor vandaag";
+"rem.details" = "Meldingen met volledige tekst";
+"rem.details.footer" = "Uitgeschakeld staat op het toegangsscherm alleen ‘Herinnering’, bij afspraken met de tijd. Ingeschakeld ook waar het om gaat, bijvoorbeeld ‘Echo’ of ‘foliumzuur’.";
+"core.error.notConfigured" = "Nu niet mogelijk, er is niets verstuurd.";
+"closing.sub" = "Je abonnement loopt door tot je het opzegt. Dat kan hier, wanneer je maar wilt.";
+"source.bzfe" = "Duits federaal voedingscentrum en BfR, december 2026, te herzien vóór eind 2027";
+"lex.rindcheese" = "Kaas met kleverige korst (Limburger, Munster)";
+"lex.rindcheese.d" = "Ook van gepasteuriseerde melk af te raden: op de kleverige korst kan listeria groeien. Alleen als hij door en door heet is.";
+"lex.sushi" = "Sushi (algemeen)";
+"lex.sushi.d" = "Met groente of goed gegaarde vis kan het, met rauwe vis niet.";
+"lexq.sushi" = "Zit er alleen groente of goed gegaarde vis in?";
+"lex.fish" = "Vis (zalm, forel)";
+"lex.fish.d" = "Goed doorgegaard kan het. Rauw, glazig of koudgerookt liever niet.";
+"lexq.fish" = "Is de vis helemaal gaar?";
+"lex.meat" = "Vlees (gehakt, biefstuk, gebraad)";
+"lex.meat.d" = "Goed doorbakken kan het. Rosé of rauw liever niet, vanwege toxoplasma, listeria en salmonella.";
+"lexq.meat" = "Is het van binnen helemaal gaar, niet meer roze?";
+"lex.egg" = "Ei (algemeen)";
+"lex.egg.d" = "Eiwit en dooier helemaal gestold, dan kan het. Zacht of rauw liever niet, vanwege salmonella.";
+"lexq.egg" = "Zijn eiwit en dooier helemaal gestold?";
+"lex.pantry" = "Zout, suiker, olie, specerijen, bakingrediënten";
+"lex.pantry.d" = "In normale keukenhoeveelheden prima. Kies gejodeerd zout.";

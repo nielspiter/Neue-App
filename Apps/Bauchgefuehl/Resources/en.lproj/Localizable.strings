@@ -96,7 +96,7 @@
 /* Food list */
 "lexicon.search" = "Search foods";
 "lexicon.all" = "All";
-"lexicon.none" = "Not on the list? Just take a photo and Trinota checks every ingredient.";
+"lexicon.none" = "Not on the checked list. That means neither good nor bad: if in doubt, ask your midwife or doctor. You can take a photo of food. Trinota does not rate medicines, supplements, medicinal herbs or cosmetics.";
 "lexicon.scan" = "Check with a photo";
 "cat.dairy" = "Milk & cheese";
 "cat.meat" = "Meat & cold cuts";
@@ -207,7 +207,7 @@
 
 /* Profile */
 "profile.due" = "Due date";
-"profile.due.footer" = "You'll find the due date in your maternity records. It stays on your iPhone only.";
+"profile.due.footer" = "You'll find the due date in your maternity records. It stays on your iPhone and in your iPhone backup, if you use one.";
 "profile.diet" = "Diet";
 "profile.reminder" = "Daily reminder for folic acid and iodine";
 "profile.reminder.time" = "Time";
@@ -718,7 +718,7 @@
 "bump.empty" = "No bump photo yet. One photo a week shows nicely, later on, how your bump has grown.";
 "bump.week" = "Week %d";
 "bump.a11y" = "Bump photo from week %d";
-"bump.footer" = "Bump photos are saved only inside this app and are never uploaded.";
+"bump.footer" = "Bump photos are saved in this app on your iPhone and in your iPhone backup (for example iCloud), if you use one. We never receive them.";
 "report.title" = "Report for your midwife or doctor";
 "report.created" = "Created on %@";
 "report.due" = "Due: %@ · %@";
@@ -968,3 +968,35 @@
 "demo.s.oats.r" = "Cooked oats are fine.";
 "food.belly" = "In the belly: what is fine.";
 "food.yolk" = "Yolk not firm";
+"act.ask" = "Not sure, please ask";
+"ask.title" = "Not sure";
+"ask.risk" = "Not on the checked list";
+"ask.item" = "“%@” is not clearly on the checked list. That means neither good nor bad: ask your midwife or doctor.";
+"ask.reason" = "Not clearly on the checked list. Ask your midwife or doctor.";
+"ask.label" = "The label names something that is not on the checked list: %@. Ask your midwife or doctor.";
+"remedy.title" = "Trinota does not rate this";
+"remedy.body" = "This looks like a medicine, supplement, medicinal herb or cosmetic. Only your doctor or pharmacy can say whether it suits you. Do not stop prescribed medicine without talking to them.";
+"remedy.centre" = "Public information on medicines in pregnancy:";
+"rem.neutral.title" = "Reminder";
+"rem.neutral" = "Reminder for today";
+"rem.details" = "Notifications with full text";
+"rem.details.footer" = "When off, the lock screen only says “Reminder”, with the time for appointments. When on, it also says what it is about, for example “Ultrasound” or “folic acid”.";
+"core.error.notConfigured" = "Not possible right now, nothing was sent.";
+"closing.sub" = "Your subscription continues until you cancel it. You can do that here whenever you like.";
+"source.bzfe" = "German Federal Centre for Nutrition and BfR, as of December 2026, to be reviewed by end of 2027";
+"lex.rindcheese" = "Smear-ripened and sour milk cheese (Limburger, Munster)";
+"lex.rindcheese.d" = "Not recommended even when made from pasteurised milk: listeria can grow on the sticky rind. Only an option when heated until steaming hot all the way through.";
+"lex.sushi" = "Sushi (in general)";
+"lex.sushi.d" = "Fine with vegetables or fully cooked fish, not with raw fish.";
+"lexq.sushi" = "Does it contain only vegetables or fully cooked fish?";
+"lex.fish" = "Fish (salmon, trout)";
+"lex.fish.d" = "Fine when cooked through. Not raw, translucent or cold-smoked.";
+"lexq.fish" = "Is the fish cooked all the way through?";
+"lex.meat" = "Meat (mince, steak, roast)";
+"lex.meat.d" = "Fine when cooked through. Not pink or raw inside, because of toxoplasma, listeria and salmonella.";
+"lexq.meat" = "Is it cooked all the way through, no longer pink?";
+"lex.egg" = "Egg (in general)";
+"lex.egg.d" = "Fine when white and yolk are firm. Not soft or raw, because of salmonella.";
+"lexq.egg" = "Are the white and yolk completely firm?";
+"lex.pantry" = "Salt, sugar, oil, spices, baking ingredients";
+"lex.pantry.d" = "Fine in normal cooking amounts. Choose iodised salt.";

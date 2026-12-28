@@ -1,6 +1,6 @@
 # Quellen für Grenzwerte und Nummern (Trinota)
 
-Stand: 24. Dezember 2026. „Suchtreffer“ heißt: Die Aussage stand im Auszug der Suchmaschine, die Seite selbst war aus der
+Stand: 28. Dezember 2026. „Suchtreffer“ heißt: Die Aussage stand im Auszug der Suchmaschine, die Seite selbst war aus der
 Arbeitsumgebung nicht abrufbar. Vor dem Einreichen einmal am echten Rechner öffnen.
 
 | Aussage in der App | Quelle | Geprüft |
@@ -17,6 +17,25 @@ Arbeitsumgebung nicht abrufbar. Vor dem Einreichen einmal am echten Rechner öff
 | Heilbutt und Seeteufel meiden, Oliven und Antipasti nicht aus offenen Behältern | BfR, https://www.bfr.bund.de/ueber-uns/risikobewertung-durch-das-bfr/schwangere/ | gelesen |
 | Algen und größere Mengen Mohn meiden | https://gesund.bund.de/schwangerschaft-ernaehrung | gelesen |
 | Kindsbewegungen werden gegen Ende nicht weniger; bei weniger sofort anrufen | Tommy's, https://www.tommys.org/pregnancy/symptom-checker/baby-fetal-movements | gelesen |
+| Käse mit klebriger Rinde (Esrom, Limburger) und Sauermilchkäse (Harzer Roller) nicht zu empfehlen | BZfE, https://www.bzfe.de/presse/pressemeldungen-archiv/listeriose-und-toxoplasmose-in-der-schwangerschaft | nur Auszug (28.12.2026), Seite gesperrt |
+| Das gilt auch für Käse aus pasteurisierter Milch mit Gelb- oder Rotschmiere (Handkäse, Harzer, Korbkäse, Limburger, Münster, Tilsiter, Esrom) | BfR, https://www.bfr.bund.de/cm/350/verbrauchertipps-schutz-vor-lebensmittelinfektionen-mit-listerien.pdf; ebenso Gesund ins Leben, Seite „Listeriose und Toxoplasmose“ für Fachkreise | nur Auszug. Romadur: LGL Bayern (Auszug). Taleggio, Époisses, Maroilles, Reblochon und weitere sind nach ihrer Rinde zugeordnet, nicht einzeln belegt |
+| Rohes oder nicht durchgegartes Fleisch, roher Fisch, Rohwurst, roher Schinken, Rohmilch, rohe Eier, rohe Sprossen meiden; durchgegart ab 70 °C im Kern | BZfE und BfR wie oben; NHS, https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/; ACOG, https://www.acog.org/womens-health/faqs/listeria-and-pregnancy | nur Auszug |
+| Leber aller Tiere meiden (Vitamin A) | BfR, NHS wie oben | nur Auszug |
+| Brie und Camembert | NHS: nur heiß; BfR-Kommission: aus pasteurisierter Milch nicht nötig zu meiden; DGE (11/2013): auch aus erhitzter Milch meiden | nur Auszug. **Quellen widersprechen sich**, die App behält ihre Frage (pasteurisiert und ohne Rinde, oder heiß); Fachperson bitte bestätigen |
+| Nahrungsergänzung nur nach ärztlichem Rat | BfR, Mitteilung vom 18.02.2026 (folsaeure-und-co-muessen-schwangere-ihre-nahrung-ergaenzen.pdf) | nur Auszug |
+| Wortschatz „passt“ in acht Sprachen (`KnownFoods.swift`) | eigene Zuordnung zu den Einträgen der Tabelle, Grundsatz Gesund ins Leben (Obst, Gemüse, Getreide, erhitzte Milch) | nicht Wort für Wort belegt; Fachperson bitte durchsehen |
+
+## Beratungsstellen zu Arzneimitteln (`AdviceCentre`)
+
+Alle nur aus Auszügen der Suche (28.12.2026). Gezeigt wird nur die Internetadresse, keine Telefonnummer. Länder ohne Beleg: nur Arztpraxis und Apotheke.
+
+| Land | Stelle | Adresse |
+|---|---|---|
+| Deutschland | Embryotox, Charité Berlin | https://www.embryotox.de |
+| Großbritannien | Bumps (UKTIS) | https://www.medicinesinpregnancy.org |
+| Niederlande | Moeders van Morgen (Lareb) | https://www.moedersvanmorgen.nl |
+| Frankreich | CRAT | https://www.lecrat.fr |
+| USA | MotherToBaby | https://mothertobaby.org |
 
 ## Nummern zum Reden (`Warning.talkLine`)
 
@@ -36,6 +55,11 @@ Arbeitsumgebung nicht abrufbar. Vor dem Einreichen einmal am echten Rechner öff
 | Schweiz, Liechtenstein | 144 | https://peers.universityofgalway.ie/EuropeanEmergencyContacts/EuropeanEmergencyContacts.htm | Suchtreffer |
 | Island | 112 | wie Schweiz | Suchtreffer |
 | Brasilien 192, Mexiko 911, Neuseeland 111, Australien 000 | | nur Sammelliste https://learn.microsoft.com/en-NZ/microsoftteams/emergency-numbers-reference | keine amtliche Quelle; vor dem Verkauf in diesen Ländern belegen |
+| Türkei | 112 | https://www.gov.uk/foreign-travel-advice/turkey/getting-help | nur Auszug |
+| Serbien | 194 | https://www.gov.uk/foreign-travel-advice/serbia/getting-help | nur Auszug |
+| Nordmazedonien | 194 | https://www.gov.uk/foreign-travel-advice/north-macedonia/getting-help | nur Auszug |
+| Bosnien und Herzegowina | 124 | https://www.gov.uk/foreign-travel-advice/bosnia-and-herzegovina/getting-help | nur Auszug |
+| Japan | 119 | travel.state.gov, Länderseite Japan | nur Auszug |
 | Übrige Länder in `Warning.swift` | | keine eigene Quelle festgehalten | offen |
 
 Die App kennt nur die Region aus den iPhone-Einstellungen, nicht den Aufenthaltsort. Sie sagt das unter dem Notruf-Knopf.

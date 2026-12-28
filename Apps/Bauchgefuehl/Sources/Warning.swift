@@ -25,7 +25,10 @@ enum Warning {
         // 112 ist in Norwegen die Polizei und wird erst weitergeleitet.
         case "NO": return "113"
         case "DE", "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
-             "PL", "PT", "RO", "SE", "SI", "SK", "IS": return "112"
+             "PL", "PT", "RO", "SE", "SI", "SK", "IS", "TR": return "112"
+        case "RS", "MK": return "194"
+        case "BA": return "124"
+        case "JP": return "119"
         default: return nil
         }
     }
