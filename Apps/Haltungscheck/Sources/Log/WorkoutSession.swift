@@ -376,7 +376,10 @@ final class WorkoutSession {
         sets[s] = changed
         if changed.kg != old.kg, Self.takesWeight(changed) {
             if weightCarry?.set != changed.id {
-                let followers = sets[(s + 1)...].filter { Self.takesWeight($0) && !$0.done && ($0.kg == nil || $0.kg == old.kg) }
+                let followers = sets[(s + 1)...].filter { later in
+                    guard Self.takesWeight(later), !later.done else { return false }
+                    return later.kg == nil || later.kg == old.kg
+                }
                 weightCarry = (changed.id, Set(followers.map(\.id)))
             }
             for index in sets.indices where !sets[index].done && weightCarry?.followers.contains(sets[index].id) == true {

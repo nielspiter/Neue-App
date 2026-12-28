@@ -395,8 +395,11 @@ enum LogMath {
 
     /// Bester erledigter Arbeitssatz: schwerster, bei gleichem Gewicht der mit den meisten Wiederholungen.
     static func bestSet(_ sets: [LoggedSet]) -> LoggedSet? {
-        sets.filter { $0.kind.isWorking && $0.done }
-            .max { ($0.kg ?? 0, $0.reps ?? 0) < ($1.kg ?? 0, $1.reps ?? 0) }
+        sets.filter { $0.kind.isWorking && $0.done }.max { first, second in
+            let firstKg: Double = first.kg ?? 0, secondKg: Double = second.kg ?? 0
+            let firstReps: Int = first.reps ?? 0, secondReps: Int = second.reps ?? 0
+            return firstKg == secondKg ? (firstReps < secondReps) : (firstKg < secondKg)
+        }
     }
 
     /// Bestwerte je Training einer Übung (für das Diagramm auf der Übungs-Seite), älteste zuerst.

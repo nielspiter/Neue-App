@@ -268,7 +268,12 @@ enum MotionRules {
     static func clearReps(_ samples: [FrameSample], exercise: Exercise) -> [Rep] {
         let all = swings(samples, exercise: exercise)
         // Größte Gruppe mit ähnlichem Endpunkt; gibt es zwei gleich große, ist nicht klar, welche die Übung ist.
-        let groups = all.map { low in all.filter { $0.degrees >= low.degrees && $0.degrees <= low.degrees + alikeWithin } }
+        let groups: [[Rep]] = all.map { low in
+            all.filter { rep in
+                guard rep.degrees >= low.degrees, rep.degrees <= low.degrees + alikeWithin else { return false }
+                return exercise != .deadlift || hasAlikeKnees(low, rep, in: samples)
+            }
+        }
         let most = groups.map(\.count).max() ?? 0
         guard most >= neededReps else { return [] }
         let largest = groups.filter { $0.count == most }
@@ -312,6 +317,7 @@ enum MotionRules {
             guard min(fall, rise) >= 0.6 * max(fall, rise),
                   isInPose(steady(samples, at: bottom.index), exercise, sinks: sinks(samples, from: before.index, to: bottom.index)) else { return nil }
             let inside = values.filter { $0.index >= before.index && $0.index <= after.index }
+            guard exercise != .deadlift || bends(samples, from: before.index, to: bottom.index) else { return nil }
             // Ein einziges Bild unten ist noch keine klare Wiederholung.
             guard inside.filter({ $0.value <= bottom.value + 0.5 * min(fall, rise) }).count >= 2 else { return nil }
             let start = inside.last { $0.index < bottom.index && $0.value >= bottom.value + 0.9 * fall }?.index ?? before.index
@@ -338,6 +344,20 @@ enum MotionRules {
             if !sorted.isEmpty { result[joint] = sorted[sorted.count / 2] }
         }
         return FrameSample(time: samples[index].time, pose: samples[index].pose, angles: angles)
+    }
+
+    /// Beugt sich der Rumpf beim Kreuzheben erst in dieser Bewegung nach vorn? Wer vorgebeugt geht, ist es vorher schon (K19).
+    /// Fehlt ein Winkel, entscheidet nur die Haltung.
+    private static func bends(_ samples: [FrameSample], from start: Int, to bottom: Int) -> Bool {
+        guard let before = steady(samples, at: start).angles[.trunkLean],
+              let lean = steady(samples, at: bottom).angles[.trunkLean] else { return true }
+        return lean - before >= 12
+    }
+
+    /// Hocke oder Hebung (K18)? Beim Kreuzheben kann beides gleich viel Hüfte zeigen, die Knie sind aber verschieden tief gebeugt.
+    private static func hasAlikeKnees(_ one: Rep, _ other: Rep, in samples: [FrameSample]) -> Bool {
+        guard let first = steady(samples, at: one.key).angles[.knee], let second = steady(samples, at: other.key).angles[.knee] else { return true }
+        return abs(first - second) <= alikeWithin
     }
 
     /// Sinkt das Becken seit Beginn der Wiederholung um mindestens 8 % der Beinhöhe (Hüfte bis Knöchel im Bild)? Beim Gehen wippt es nur

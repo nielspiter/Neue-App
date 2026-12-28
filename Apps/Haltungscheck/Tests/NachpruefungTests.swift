@@ -402,6 +402,14 @@ final class NachpruefungTests: XCTestCase {
 
     // MARK: K7
 
+    /// Der Vergleich ist in Schritte zerlegt, damit er sich schnell übersetzen lässt; die Reihenfolge bleibt: Gewicht, dann Wiederholungen.
+    func testBestSetIsTheHeaviestThenTheLongest() {
+        let sets = [set(80, 8), set(100, 3), set(100, 5), set(nil, 20)]
+        XCTAssertEqual(LogMath.bestSet(sets)?.id, sets[2].id)
+        XCTAssertEqual(LogMath.bestSet([sets[2], sets[1]])?.id, sets[2].id)
+        XCTAssertNil(LogMath.bestSet([]))
+    }
+
     func testVideoEstimatesAreNotCalledFaults() throws {
         let words = ["de": "Fehler", "en": "fault", "es": "fallo", "fr": "erreur", "it": "errori", "nl": "fouten", "pl": "błęd", "pt": "erros"]
         for (code, word) in words {
@@ -432,12 +440,26 @@ final class VideoPartTests: XCTestCase {
 
     private func knee(_ degrees: Double) -> [Joint: Double] { [.knee: degrees, .hip: degrees * 0.95, .trunkLean: (180 - degrees) * 0.4] }
 
+    /// 0 am Anfang und Ende einer Bewegung aus `count` Bildern, 1 in der Mitte.
+    private func depth(_ step: Int, of count: Int) -> Double {
+        let angle: Double = Double(step) / Double(count) * 2 * Double.pi
+        return (1 - cos(angle)) / 2
+    }
+
     private func squats(_ lowest: [Double]) -> [[Joint: Double]] {
-        lowest.flatMap { low in (0..<20).map { knee((175 + low) / 2 + (175 - low) / 2 * cos(Double($0) / 20 * 2 * .pi)) } } + [knee(175)]
+        var frames: [[Joint: Double]] = []
+        for low in lowest {
+            for step in 0..<20 { frames.append(knee(175 - (175 - low) * depth(step, of: 20))) }
+        }
+        frames.append(knee(175))
+        return frames
     }
 
     private func pushups(_ count: Int, line: (Int) -> Double = { _ in 175 }) -> [[Joint: Double]] {
-        (0...(count * 20)).map { [.elbow: 130 + 40 * cos(Double($0) / 20 * 2 * .pi), .bodyLine: line($0), .trunkLean: 80, .knee: 172] }
+        (0...(count * 20)).map { step -> [Joint: Double] in
+            let elbow: Double = 170 - 80 * depth(step, of: 20)
+            return [.elbow: elbow, .bodyLine: line(step), .trunkLean: 80, .knee: 172]
+        }
     }
 
     func testGettingUpDoesNotCountForThePlank() throws {
@@ -476,7 +498,10 @@ final class VideoPartTests: XCTestCase {
         XCTAssertNil(MotionRules.part(timed(squats([115, 115, 70, 70])), exercise: .squat), "zwei gleich große Gruppen")
         XCTAssertNil(MotionRules.part(timed(Array(repeating: knee(170), count: 60)), exercise: .squat))
         // Gehen: Knie beugt sich, Hüfte kaum.
-        let steps = (0..<60).map { [Joint.knee: 145 + 30 * cos(Double($0) / 8 * 2 * .pi), .hip: 165, .trunkLean: 5] }
+        let steps = (0..<60).map { step -> [Joint: Double] in
+            let bent: Double = 175 - 60 * depth(step, of: 8)
+            return [.knee: bent, .hip: 165, .trunkLean: 5]
+        }
         XCTAssertNil(MotionRules.part(timed(steps), exercise: .squat))
         XCTAssertEqual(MotionRules.part(timed(squats([90, 92])), exercise: .squat)?.reps, 2)
         XCTAssertFalse(VideoReportView.failTitle(.unclear) == VideoReportView.failTitle(.tooFewFrames))
@@ -519,7 +544,7 @@ final class VideoPartTests: XCTestCase {
     func testHangingArmsAreNoPress() throws {
         func arm(_ elbow: Double, _ shoulder: Double) -> [Joint: Double] { [.elbow: elbow, .shoulder: shoulder, .trunkLean: 4] }
         let press = (0...40).map { step -> [Joint: Double] in
-            let up = (1 - cos(Double(step) / 20 * 2 * .pi)) / 2
+            let up: Double = depth(step, of: 20)
             return arm(60 + 100 * up, 40 + 130 * up)
         }
         let hang = Array(repeating: arm(172, 15), count: 5) + [arm(120, 25), arm(80, 35)]
@@ -576,7 +601,7 @@ final class VideoPartTests: XCTestCase {
     /// N6: Schritte zur Stange beugen die Hüfte auf etwa 146 Grad; beurteilt wird die Hebung.
     func testStepsToTheBarAreNoDeadlift() throws {
         func hip(_ degrees: Double) -> [Joint: Double] { [.hip: degrees, .knee: 150, .trunkLean: (180 - degrees) * 0.5] }
-        let walk = (0..<30).map { hip(161.5 + 15.5 * cos(Double($0) / 4 * .pi)) }
+        let walk = (0..<30).map { hip(177 - 31 * depth($0, of: 8)) }
         let bend = (0...10).map { hip(170 - Double($0) * 10.4) }
         let lift = bend + bend.reversed() + bend + bend.reversed()
         XCTAssertNil(MotionRules.part(timed(walk), exercise: .deadlift))
@@ -588,11 +613,13 @@ final class VideoPartTests: XCTestCase {
     /// aufrechtem Rumpf; dort sinkt das Becken, und sie zählt. Darum trägt der Test jetzt Körperpunkte.
     func testStepsKeepTheHipsUp() {
         func frames(drop: Double, knee: Double = 116, hip: Double = 138) -> [FrameSample] {
-            (0...60).map { step in
-                let depth = (1 - cos(Double(step) / 12 * 2 * .pi)) / 2
-                let pose = BodyPose(hip: PosePoint(x: 0.5, y: 0.5 + 0.4 * drop * depth), ankle: PosePoint(x: 0.5, y: 0.9))
-                return FrameSample(time: Double(step) * 0.15, pose: pose,
-                                   angles: [.knee: 175 - (175 - knee) * depth, .hip: 176 - (176 - hip) * depth, .trunkLean: 8])
+            (0...60).map { step -> FrameSample in
+                let down: Double = depth(step, of: 12)
+                let height: Double = 0.5 + 0.4 * drop * down
+                let kneeNow: Double = 175 - (175 - knee) * down
+                let hipNow: Double = 176 - (176 - hip) * down
+                let pose = BodyPose(hip: PosePoint(x: 0.5, y: height), ankle: PosePoint(x: 0.5, y: 0.9))
+                return FrameSample(time: Double(step) * 0.15, pose: pose, angles: [.knee: kneeNow, .hip: hipNow, .trunkLean: 8])
             }
         }
         for exercise in [Exercise.squat, .lunge] {
@@ -632,6 +659,61 @@ final class VideoPartTests: XCTestCase {
         }
     }
 
+    /// Hebungen vom Boden mit etwas davor und danach; wie viele Videos ohne Urteil bleiben und wie viele falsch beurteilt sind.
+    private func judgeLifts(_ count: Int, before: [Film.Scene], after: [Film.Scene] = []) -> (unclear: Int, wrong: Int) {
+        var dice = Dice(state: 41)
+        let truth: Double = SideView.front.key(.deadlift)
+        let trueKnee: Double = AngleMath.measure(SideView.front.pose(.deadlift, 1), aspect: SideView.aspect)[.knee] ?? 0
+        var unclear = 0, wrong = 0
+        for _ in 0..<20 {
+            let still: Film.Scene = (0.6, { _ in SideView.front.standing })
+            var scenes: [Film.Scene] = before
+            scenes.append(still)
+            scenes += Film.lifts(Reps(count: count, seconds: 4), in: .standard(.deadlift), view: .front)
+            scenes.append(still)
+            scenes += after
+            guard let part = MotionRules.part(Film.record(scenes, dice: &dice), exercise: .deadlift) else { unclear += 1; continue }
+            let hipOff: Double = abs((part.angles[.hip] ?? 0) - truth)
+            let kneeOff: Double = abs((part.angles[.knee] ?? trueKnee) - trueKnee)
+            if (hipOff > 15) || (kneeOff > 20) { wrong += 1 }
+        }
+        return (unclear, wrong)
+    }
+
+    /// K19: Stark vorgebeugtes Gehen vor und nach der Hebung ist keine halbe Hebung.
+    func testWalkingBentForwardIsNoDeadlift() {
+        for lean in [15.0, 20] {
+            let before: [Film.Scene] = [(4.5, { SideView.front.walking($0, slant: 1, lean: lean) })]
+            let after: [Film.Scene] = [(3, { SideView.front.walking($0, slant: 1, lean: lean) })]
+            for count in [1, 2] {
+                let result = judgeLifts(count, before: before, after: after)
+                XCTAssertLessThanOrEqual(result.wrong, 1, "falsch: \(lean) Grad, \(count) Hebungen")
+                XCTAssertLessThanOrEqual(result.unclear, 2, "nicht beurteilt: \(lean) Grad, \(count) Hebungen")
+            }
+        }
+    }
+
+    /// K18: Zweimal in die Hocke (Scheiben auflegen), dann eine oder zwei Hebungen. Nie wird die Hocke als Hebung beurteilt.
+    /// Bei einer Hebung stehen zwei Hocken gegen Greifen und Ablegen, dann ist „nicht sicher“ richtig.
+    func testCrouchesBeforeTheLiftAreNotJudged() {
+        let start = Form.standard(.deadlift).start
+        for end in [Form.Limbs(30, -80, 35, 180, 180), Form.Limbs(25, -75, 20, 180, 180), Form.Limbs(30, -75, 60, 180, 180)] {
+            let crouch = Form(name: "Hocke", exercise: .deadlift, start: start, end: end)
+            var before: [Film.Scene] = []
+            for _ in 0..<2 {
+                before.append(Film.move(crouch, .front, from: 0, to: 1, seconds: 0.9))
+                before.append((0.8, { _ in SideView.front.pose(crouch, 1) }))
+                before.append(Film.move(crouch, .front, from: 1, to: 0, seconds: 0.9))
+                before.append((0.6, { _ in SideView.front.standing }))
+            }
+            for count in [1, 2] {
+                let result = judgeLifts(count, before: before)
+                XCTAssertLessThanOrEqual(result.wrong, 1, "Hocke beurteilt: \(end), \(count) Hebungen")
+                if count == 2 { XCTAssertLessThanOrEqual(result.unclear, 2, "nicht beurteilt: \(end)") }
+            }
+        }
+    }
+
     /// K17: Beim Kreuzheben steht keine Zahl da, die um das erste Bücken zu hoch wäre.
     func testDeadliftShowsNoWrongCount() throws {
         var dice = Dice(state: 3)
@@ -644,8 +726,10 @@ final class VideoPartTests: XCTestCase {
     /// N7: Hinteres Bein zur Kamera, Hüfte fast gestreckt.
     func testLungeWithTheBackLegInFrontIsJudged() throws {
         let frames = (0...160).map { step -> [Joint: Double] in
-            let depth = (1 - cos(Double(step) / 20 * 2 * .pi)) / 2
-            return [.knee: 172 - 82 * depth, .hip: 176 - 5 * depth, .trunkLean: 4]
+            let down: Double = depth(step, of: 20)
+            let kneeNow: Double = 172 - 82 * down
+            let hipNow: Double = 176 - 5 * down
+            return [.knee: kneeNow, .hip: hipNow, .trunkLean: 4]
         }
         let part = try XCTUnwrap(MotionRules.part(timed(frames), exercise: .lunge))
         XCTAssertGreaterThanOrEqual(part.reps, 2)
@@ -719,11 +803,13 @@ struct SideView: CustomStringConvertible {
     var kneeling: BodyPose { body(shank: 88, thigh: -5, trunk: 40, upper: 178, fore: 178, ankle: (0.2, 0.85)) }
 
     /// Gehen nach Lehrbuch: Hüfte 30 Grad gebeugt bis 10 Grad gestreckt, Knie bis 60 Grad, Becken wippt um gut 4 cm. `slant` unter 1: schräg.
-    func walking(_ time: Double, slant: Double) -> BodyPose {
+    /// `lean`: so weit ist der Rumpf zusätzlich vorgebeugt.
+    func walking(_ time: Double, slant: Double, lean: Double = 0) -> BodyPose {
         let phase = time / 1.1 * 2 * .pi
         let thigh = -(10 + 20 * cos(phase)) * slant
         let knee = (12 + 48 * max(0, sin(phase + 2.5))) * slant
-        return body(shank: thigh + knee, thigh: thigh, trunk: 4, upper: 180 + 15 * sin(phase) * slant, fore: 172 + 15 * sin(phase) * slant,
+        let swing: Double = 15 * sin(phase) * slant
+        return body(shank: thigh + knee, thigh: thigh, trunk: 4 + lean, upper: 180 + swing, fore: 172 + swing,
                     hipHeight: 0.562 + 0.009 * cos(2 * phase))
     }
 
@@ -822,10 +908,7 @@ enum Film {
 
     static func of(_ exercise: Exercise, view: SideView, form: Form? = nil, walk: Double, reps: Reps, dice: inout Dice) -> [FrameSample] {
         let form = form ?? .standard(exercise, backLeg: view.backLeg)
-        /// Bewegung von einer Tiefe zur anderen.
-        func move(_ from: Double, _ to: Double, _ seconds: Double) -> Scene {
-            (seconds, { view.pose(form, from + (to - from) * (1 - cos($0 / seconds * .pi)) / 2) })
-        }
+        func move(_ from: Double, _ to: Double, _ seconds: Double) -> Scene { Self.move(form, view, from: from, to: to, seconds: seconds) }
         let half = reps.seconds * 0.45, rest = reps.seconds * 0.1
         var scenes: [Scene] = []
         if walk > 0 { scenes.append((walk, { view.walking($0, slant: 1) })) }
@@ -834,10 +917,7 @@ enum Film {
         case .plank:
             scenes += [(0.8, { _ in view.kneeling }), (Double(reps.count) * reps.seconds, { _ in view.pose(form, 1) }), (0.8, { _ in view.kneeling })]
         case .deadlift:
-            // Vom Boden: bücken, je Hebung hoch und wieder ablegen, zum Schluss aufrichten.
-            scenes += [move(0, 1, 1), (0.8, { _ in view.pose(form, 1) })]
-            for _ in 0..<reps.count { scenes += [move(1, 0, half), (rest, { _ in view.pose(form, 0) }), move(0, 1, half), (rest, { _ in view.pose(form, 1) })] }
-            scenes.append(move(1, 0, 1))
+            scenes += lifts(reps, in: form, view: view)
         default:
             if exercise == .pushup { scenes.append((0.8, { _ in view.kneeling })) }
             scenes.append((0.5, { _ in view.pose(form, 0) }))
@@ -847,6 +927,30 @@ enum Film {
         scenes.append((0.8, { _ in view.standing }))
         if walk > 0 { scenes.append((3, { view.walking($0, slant: 1) })) }
         return record(scenes, dice: &dice)
+    }
+
+    /// Bewegung von einer Tiefe zur anderen.
+    static func move(_ form: Form, _ view: SideView, from: Double, to: Double, seconds: Double) -> Scene {
+        (seconds, { time in
+            let done: Double = (1 - cos(time / seconds * Double.pi)) / 2
+            return view.pose(form, from + (to - from) * done)
+        })
+    }
+
+    /// Kreuzheben vom Boden: bücken, je Hebung hoch und wieder ablegen, zum Schluss aufrichten.
+    static func lifts(_ reps: Reps, in form: Form, view: SideView) -> [Scene] {
+        let half: Double = reps.seconds * 0.45, rest: Double = reps.seconds * 0.1
+        let top: Scene = (rest, { _ in view.pose(form, 0) })
+        let floor: Scene = (rest, { _ in view.pose(form, 1) })
+        var scenes: [Scene] = [move(form, view, from: 0, to: 1, seconds: 1), (0.8, { _ in view.pose(form, 1) })]
+        for _ in 0..<reps.count {
+            scenes.append(move(form, view, from: 1, to: 0, seconds: half))
+            scenes.append(top)
+            scenes.append(move(form, view, from: 0, to: 1, seconds: half))
+            scenes.append(floor)
+        }
+        scenes.append(move(form, view, from: 1, to: 0, seconds: 1))
+        return scenes
     }
 
     static func record(_ scenes: [Scene], dice: inout Dice) -> [FrameSample] {
