@@ -47,8 +47,17 @@ enum ResultCache {
         guard let folder else { return }
         let manager = FileManager.default
         try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        excludeFromBackup(folder)
         try? data.write(to: folder.appendingPathComponent(key + ".json"), options: .atomic)
         prune(in: folder)
+    }
+
+    /// Die Ergebnisse bleiben auf dem iPhone: Der Ordner kommt nicht in die Geräte-Sicherung, auch einer aus älteren Fassungen.
+    private static func excludeFromBackup(_ folder: URL) {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var url = folder
+        try? url.setResourceValues(values)
     }
 
     static func clear(in folder: URL? = directory) {
