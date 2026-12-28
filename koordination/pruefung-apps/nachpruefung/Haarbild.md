@@ -214,3 +214,73 @@ Die Zahlen des Bauers stimmen. „Unter 10 %“ gilt aber nur bis zur Streuung 0
 **Geänderte alte Tests:** `testChartNeverContradictsResult`, `testShownLevelFollowsTheSingleZone` und `testStoryNamesTheChangeAndTheCheckBefore` erwarten jetzt eine Bestätigung. Das ist richtig, nicht abgeschwächt. Kein Test entfernt, 24 neue. `DataSheetTests` siehe N7. Vermittler: `hair.test.ts` und `correction.test.ts` 7 von 7 grün.
 
 **Nicht prüfbar:** Streuung der echten KI, Kamera, Mitteilungen und PDF am Gerät, Ergebnis beider Läufe. **Wartet auf Fotos:** Fragen vor der Kamera, Startbild wiederholen, Praxis-Hinweis, große Schrift, kleines iPhone. **Vor dem Hochladen:** Rezept `hair` Fassung 2 veröffentlichen.
+
+# 28.12., Funktion nach Lauf 2
+
+**Stand:** `77cb4448834de5865f5092ea3ca00a2ad47195c4` gegen `789b9c5b0f72b477f13ebc5857f3fcdc1a7f94d9`. Nur N5–N7, K10–K13, neue Vergleichsregel, geänderte Tests, neue Fehler.
+**Urteil: nicht bestanden, aber nur wegen eines Mangels (N8, mittel), der sich mit einem Satz beheben lässt.** N5, N6, K10, K12, K13 behoben, K11 weitgehend. N7 am Quelltext behoben, Testlauf offen.
+
+## Neuer Mangel, mittel
+**N8. Wer einen bestätigten Rückgang hat, bekommt keinen Rat zur Praxis.** Der Satz „Machst du dir Sorgen, … frag in einer Hautarztpraxis“ steht nur bei „Noch kein sicherer Unterschied“, in den ersten Checks mit „Kein Unterschied“ und bei Unterbrechungen. Sobald die App sicher ist, verschwindet er.
+Nachgerechnet mit dem echten Quelltext, Reihe 9, 9, 3, 3: Check 3 „Noch kein sicherer Unterschied“ mit Rat; Check 4 „Ansatz etwas lichter“, Stufe „sehr licht“, darunter kein Hinweis (bei laufender Behandlung nur „Beende es nicht“). Dasselbe bei 7, 7, 4, 4, 4. „Etwas lichter“ steht auch bei sechs Punkten Unterschied.
+Ausnahme: Die KI setzt selbst einen Arzthinweis, oder der Nutzer hat plötzlichen Ausfall angegeben oder Beschwerden eingetippt. Darauf ist beim bloßen Vergleich kein Verlass.
+Stellen: `HairMath.showsSlowNote` (HairTrend.swift), `StoryNotes.lines` (Shared.swift), `TimelineScreen.notes`, `ComparePage.showsSlowNote`. Fehlte schon vor Lauf 2, fällt jetzt aber auf, weil der unsichere Fall besser beraten wird als der sichere.
+**Empfehlung:** bei `.thinner` ein eigener Satz in acht Sprachen: „Mehrere Checks zeigen weniger Haar. Lass die Ursache in einer Hautarztpraxis klären, bei plötzlichem oder starkem Ausfall bald.“ Ab drei Punkten Unterschied „deutlich lichter“ statt „etwas lichter“. Test: 9, 9, 3, 3 zeigt den Satz an Ergebnis, Heute, Vergleich und Einzelansicht.
+
+## Regel selbst nachgerechnet
+Echter Quelltext unter Linux, eigener Zufall, 6.000 Reihen je Wert, drei Bereiche, ganze Zahlen, ein Check alle vier Wochen. „Falsch“ heißt: unverändertes Haar, irgendwann in der Reihe eine Meldung.
+
+| Streuung (Bereich / Licht) | Falsch | minus 3 ab Check 4 | langsam 8 → 5 | minus 2 ab Check 4 | zum Vergleich mein Vorschlag aus Lauf 1: falsch / langsam |
+|---|---|---|---|---|---|
+| 0,4 / 0,3 | 0,1 % | 99,7 % | 60 % | 69 % | 0,0 / 65 % |
+| 0,6 / 0,4 | 1,5 % | 97 % | 55 % | 66 % | 1,5 / 62 % |
+| 0,75 / 0,5 | 6,4 % | 94 % | 53 % | 61 % | 7,8 / 63 % |
+| 0,9 / 0,6 | **13,8 %** | 89 % | 51 % | 60 % | 20,6 / 65 % |
+| 0,6 / 0,4, 10 % Ausreißer (3 Punkte) | 9,5 % | 88 % | 50 % | 59 % | 20,4 / 63 % |
+| dasselbe, 20 % Lücken, 15 % unsicher | 3,9 % | 65 % | 32 % | 37 % | 11,3 / 47 % |
+| 0,6 / 0,4, 13 Checks | 4,6 % | 99,9 % | 88 % | 87 % | 5,7 / 90 % |
+
+Die Zahlen des Bauers stimmen (bei Lücken habe ich mehr angenommen als er). Bei Ausreißern halbiert die Regel die Falschmeldungen gegenüber meinem Vorschlag und verliert dafür rund 13 Punkte beim langsamen Rückgang. Das ist ein vertretbarer Tausch.
+
+**Noch nützlich (ABLAUF Nr. 27)? Ja, mit Grenzen.** Schneller deutlicher Rückgang nach dem zweiten Check wird fast immer gemeldet. Langsamer Rückgang im ersten Halbjahr nur in jedem zweiten Fall, nach einem Jahr zu 88 %. Bei unverändertem Haar steht unter 46 % der Checks „Noch kein sicherer Unterschied“, bei 0,75 / 0,5 unter 63 %. Der Nutzer bekommt immer Fotos nebeneinander, Stufen, Pflege und Bericht. Die Grenzen stehen an Ergebnis, Heute, Vergleich, Einzelansicht und Bezahlseite. Bei langsamem Rückgang ist am siebten Check nur noch in 2,4 % der Reihen „Kein Unterschied“ zu lesen. Alle Streuungen sind angenommen: Vor einer Messung mit Doppelfotos ist offen, welche Zeile gilt.
+
+## Sprung gleich nach dem Startbild (7 → 4)
+**Der ersetzte Test ist richtig, nicht abgeschwächt.** Ein einziges Startbild lässt sich von einem missglückten Foto nicht unterscheiden. Der neue Test `testAJumpRightAfterTheStartIsNeverHidden` hält das alte Beispiel fest, mit „nicht sicher“ und Hinweis. `testLevelAndVerdictNeverContradict` prüft weiter dasselbe, nur mit einer Reihe, die noch gemeldet wird.
+**Der Preis ist aber hoch**, 3.000 Reihen je Wert, Streuung 0,6 / 0,4:
+
+| Echter Sprung nach dem Startbild | als „lichter“ gemeldet, 7 Checks | 13 Checks | Abzeichen „Gleich geblieben“ irgendwann, 7 / 13 Checks |
+|---|---|---|---|
+| 8 → 5 | 5 % | 11 % | **10 % / 23 %** |
+| 8 → 4 | 13 % | 23 % | 1 % / 4 % |
+| 8 → 3 | 42 % | 58 % | 0 % / 0,3 % |
+
+„Nicht sicher“ löst sich also auch nach einem Jahr meist nicht auf. Der Rat zur Praxis steht dabei: in 88 % der Reihen beim siebten Check (8 → 5), bei 8 → 4 und 8 → 3 überall, wo nicht „lichter“ gemeldet wird. **Rät die App bei plötzlichem starkem Ausfall zur Praxis?** Solange sie unsicher ist: ja, aber der Satz beginnt mit „Ein langsamer Rückgang“ und passt nicht zum Sprung. Sobald sie sicher ist: nein (N8).
+
+## Kleine Mängel
+- **K14.** Bei echtem 8 → 5 gleich nach dem Startbild gibt es in 10 % der Halbjahre das Abzeichen „Gleich geblieben“ (0,75 / 0,5: 12 %, in einem Jahr 28 %). Beispiel 8, 5, 5, 6, 5, 7, 6: ab Check 6 „Kein Unterschied“, „Auch seit deinem Startbild … kein sicherer Unterschied“ und Abzeichen. Ein einzelner höherer Wert löscht den Hinweis zum Startbild. Empfehlung: `isStartApart` am Mittel aller Checks nach dem Startbild messen (ab 1,5 Punkten) und das Abzeichen dann sperren.
+- **K15.** `start.apart` nennt keinen nächsten Schritt außer den Fotos. Empfehlung: Rat zur Praxis dort ohne das Wort „langsam“, dazu ein Knopf „Ab dem zweiten Foto vergleichen“. Sonst bleibt die Reihe für immer offen.
+- **K16.** Unverändertes Haar mit einem einzigen Neubeginn: In 28 % der Halbjahre (0,75 / 0,5: 38 %) erscheint irgendwann „Auf deinem ersten Startbild … Jetzt: …“, obwohl sich nichts verändert hat. Der Zusatz zu Schnitt und Farbe mildert das. Empfehlung: erst ab drei Punkten Unterschied, oder zwei gegen zwei Checks. Daneben kann „Auch seit deinem Startbild … kein sicherer Unterschied“ stehen, mit anderem Datum; „neues Startbild“ wäre klarer.
+- **K17.** `reveal.price` sagt vor dem ersten Check „Die ersten 3 Checks sind gratis und vollständig“, ohne den vierten Check zu nennen.
+- **K11, Rest.** Weiter nicht erkannt: „Meine Haare fallen seit zwei Wochen stark aus“, „starker Haarausfall nach Fieber“, „hair falling out fast“, „coçar muito“. Neu falsch erkannt: „Alle drei Fotos auf einmal gemacht“ gilt als plötzlicher Ausfall. Folge ist nur ein überflüssiger Hinweis.
+
+## Je Punkt
+- **N5 behoben.** 9 → 3 mit Neubeginn bei jedem Check: ab Check 3 „So ist kein Vergleich möglich“, erstes Startbild und Stufen daneben. Jeder zweite: ab Check 5. Jeder dritte: ab Check 7. Jeder vierte (12 Checks): kein „lichter“, aber ab Check 5 stehen immer die Stufen von damals und jetzt da.
+- **N6 behoben.** Satz in acht Sprachen, „Der nächste Check zeigt mehr“ ist weg. Abzeichen bei langsamem 8 → 5 noch in 9 % statt 58 % der Reihen.
+- **N7 am Quelltext behoben.** Zustimmung wird vor jedem Test gegeben und danach zurückgenommen, Gegentest ohne Zustimmung ist sinnvoll. Nicht gelaufen.
+- **K10 behoben, ehrlich.** Auf derselben Seite wie der Knopf steht vorher: „Siehst du das Ergebnis trotzdem an, zählt es als einer.“ Zweites Antippen und Nachfragen kosten nichts. Der Satz steht klein und grau; besser in normaler Schrift direkt über dem Knopf.
+- **K12 behoben.** Check um 18 Uhr, Erinnerung am 14. Tag um 10 Uhr zählt als neuer Termin.
+- **K13 behoben.** Auf der Bezahlseite steht der Satz über den Abos (in größter Schrift gleich darunter), in Textfarbe, nicht im Kleingedruckten, in acht Sprachen. Dazu im ersten Ergebnis und im leeren Vergleich.
+- **Geänderte Tests:** `testSteadyBadgeForCalmSeries` ist strenger. Kein Test abgeschwächt, keiner entfernt.
+- **Beispiele** entsprechen der neuen Regel: normal „Kein Unterschied erkennbar“, „etwas lichter“ mit vier Checks „Ansatz etwas lichter“.
+- **Typfehler:** beim Lesen keiner gefunden, Muster `a < b, c > (…)` kommt in den Swift-Dateien der App nicht vor. Die Logik übersetzt unter Linux, die Ansichten sind nicht übersetzt.
+- `check_strings.py`: Übersetzungen OK. Vermittler: 8 von 8 der betroffenen Tests (Haar, Korrektur, Antwortsprachen).
+
+## Empfehlung zur Zahl der Gratis-Checks
+**Vier statt drei** (Entscheidung beim Inhaber). Der vierte Check ist der erste, der ein sicheres Urteil erlaubt. Mit drei zahlt man, bevor man das Versprochene einmal gesehen hat. Kosten: eine Auswertung mehr je Nutzer und ein vierwöchiger Aufschub des Kaufs. Mit vier Checks passt auch K17. Bleibt es bei drei, ist das durch den Satz auf der Bezahlseite ehrlich und kein Mangel.
+
+## Verlorene Funktionen
+Keine entfernt. Bewusst schwächer: Meldung frühestens ab Check 4 statt früher, Sprung nach dem Startbild meist ohne Urteil, „Gleich geblieben“ erst nach sechs Checks, unsicheres Ergebnis nicht mehr beliebig oft gratis.
+
+## Nicht prüfbar
+- Läufe 52221095467 (Bau und Tests) und 52221104145 (Fotos) auf `df02c62943cb90497429dfc2d5ce3a2c707345ca`: beide in der Warteschlange, Ergebnis offen. Nicht gewartet.
+- Ansichten, Bezahlseite in kleiner und größter Schrift, die Verbindung von „Ergebnis trotzdem ansehen“ zum Zähler (nur gelesen), Streuung der echten KI, Sprachgefühl der sieben Übersetzungen.

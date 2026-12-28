@@ -284,3 +284,57 @@ Geprüft: `890fcb84ab2989e508443d3114a3db315292db3a` gegen `24227ff5141266c2c4cb
 - **Gesundheitsangaben: `store-vorbereitung-block-2.md` hat recht, STORE.md nicht.** Bei jeder Teller- und Text-Schätzung gehen die heute noch offenen Kalorien und das offene Eiweiß mit (Recipe:187-191, `proxy/src/recipes/gainplate.ts:142`). STORE.md sagt „nein“ und nennt nur Apple Health; das stimmt nur für Gewicht, Maße und Health-Werte. Auch `PrivacyInfo.xcprivacy` nennt es nicht. Entweder an allen drei Stellen angeben oder die zwei Werte nicht mehr senden; sie dienen nur dem Tipp. Dasselbe gilt für den Suchverlauf: Block 2 will ihn angeben, die Datei nennt ihn nicht. Vor dem Hochladen klären.
 
 **Nicht prüfbar:** Bau und Tests (Lauf offen), Fotos, Kamera, Reise am echten iPhone, Übersetzungen durch Muttersprachler, ob die Hilfe-Nummern stimmen.
+
+# 28.12., Funktion nach Runde 4
+
+Geprüft: `715d252bc1b78edee18fdd39e3e8811f05462bef` gegen `890fcb84ab2989e508443d3114a3db315292db3a`. Alle Änderungen an Quelltext und Tests gelesen, Texte in acht Sprachen angesehen, Rechenteile mit dem echten Code unter Linux übersetzt und nachgerechnet. Prüflauf 52220498061 ist inzwischen fertig: **App gebaut, 2.911 Tests, 4 davon rot** (siehe T1 und T2).
+
+**Urteil: nicht bestanden, aber nah dran.** B1 ist behoben, N5 und K12 bis K16 sind gelöst. Offen sind eine mittlere Lücke (N6) und ein vergessener Test (T1). Beides ist klein in der Arbeit.
+
+## 1. Mängel
+
+### N6, mittel: Wer später schwanger wird oder erkrankt, kann es nirgends angeben
+- **Häufigkeit:** selten, aber mit demselben möglichen Schaden wie N5.
+- **Ablauf:** Im Fragebogen „Nichts davon“ gewählt, Monate später schwanger. Der Hinweis samt „Angabe ändern“ erscheint nur, solange „trifft zu“ gilt (`HealthNote.swift:13`). Sonst fragt nur die Karte Körperumbau, und nur wenn noch nie geantwortet wurde (`GoalModeViews.swift:258`). Wer sich bei „Angabe ändern“ vertippt, kommt ebenfalls nicht zurück. Dasselbe gilt für ältere Nutzer ohne Antwort.
+- **Folge, nachgerechnet:** Halten, 65 kg, +0,5 kg je Woche, „Nichts davon“ oder keine Antwort: Vorschlag 1.830 → 1.660 kcal. Mit „trifft zu“ bleibt es bei 1.830.
+- **Lösung:** Auf der Ziel-Seite immer eine Zeile zur Gesundheitsangabe zeigen, mit derselben Frage; der lange Hinweis weiter nur bei „trifft zu“.
+- **Test:** Bei keiner Antwort, „Nichts davon“ und „trifft zu“ ist die Frage auf der Ziel-Seite erreichbar.
+
+### Kleine Mängel
+
+| Nr. | Befund | Lösung |
+|---|---|---|
+| T1 | `Z2CoverageProfileRowsTests.swift:179` ist rot: verlangt in der Datenkarte noch „Tageswerte“ / „day values“. Der App-Text ist richtig, der Test wurde bei K16 vergessen | Test umdrehen: Die Wörter dürfen nicht mehr vorkommen |
+| T2 | Drei Zeitmessungen rot (`Z2Gp0071PerformanceTests`: 104, 63 und 294 ms). Sehr wahrscheinlich ein langsamer Rechner: Auch unveränderter Code brauchte das 4- bis 5-Fache des grünen Laufs vom 22.12. (Gewichtskurve 603 → 3.146 ms), alle Tests zusammen 98 → 691 s | Lauf wiederholen, Grenze nicht anheben. Bleibt es dabei rot, die neue Zeile `missingNote` messen |
+| K17 | „Zur Schätzung geht **nur** dein Text hinaus“ (`text.footer`, acht Sprachen) stimmt nicht ganz: Sprache, Region und Geräte-Kennung gehen mit, wie Hilfe und Datenschutzseite sagen | „nur“ streichen: „geht dein Text hinaus, kein Foto“ |
+| K18 | Die Frage nach der Essenszeit ist in Bedien-Tests aus. Geprüft sind Erkennung und Entwurf, aber kein Tipp durch Frage, Zeitwahl und Eintragen; zwei Tests suchen nur Wörter im Quelltext | Debug-Schalter, der die Frage im Bedien-Test einschaltet; Weg „Andere Zeit“ bis zum Eintrag am Vortag |
+
+## 2. Gemeldete Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| B1 Bau | bestanden | `Plan.swift:148-149` unverändert unter Linux übersetzt; App und Tests im Prüflauf gebaut. Das Muster kommt in App, Tests und Kern nicht mehr vor |
+| N5 Abgleich senkt nie | bestanden, solange „trifft zu“ gilt | 241.920 eigene Abgleiche: fünf Ziele, sechs Personen, Ziel von Hand höher und tiefer, vier Wochen in Folge, alle Schalter. 0 Senkungen; ohne Angabe 11.108 |
+| N5 Angabe spät, zurückgenommen | bestanden | Wirkt sofort in beide Richtungen; der Weg zur späten Angabe fehlt (N6) |
+| N5 Sicherung, Neustart | bestanden (Quelltext) | Schlüssel `gain.lose.health` ist dauerhaft gespeichert und in der Sicherung (`BackupSettings.includes`) |
+| N5 Zielwechsel, neu berechnen, von Hand | kein Mangel | Das Ziel kann sinken, aber nur, wenn die Person es selbst ändert. Die einmalige Angleichung an den Sollbereich fragt die Angabe nicht ab: 3.510 → 2.810 kcal, nur bei Aufbauen und altem, zu hohem Ziel. Sehr selten |
+| K12 Tagessumme | bestanden | Hinweis auf „Heute“, im Tagesstreifen und in der Tagesgruppe, wird auf „Heute“ auch vorgelesen; Einzahl und Mehrzahl in acht Sprachen |
+| K13 Mediathek-Foto | bestanden | siehe Abschnitt 3 |
+| K14 Wassermengen | bestanden | Kein Schritt eines Plan-Gerichts nennt in acht Sprachen noch g, ml oder l. Vier leichte Gerichte schon, sie werden nie verkleinert |
+| K15 Eiweiß | bestanden | 1.740 kcal, Ziel 108 g: 63 bis 96 g je Tag, der Abstand steht an allen sieben Tagen. Die App gleicht ihn nicht aus |
+| K16 Datenschutz | bestanden, Rest K17 | PrivacyInfo, STORE.md, Block 2 und Datenschutzseite passen zusammen: Fotos, andere Nutzerinhalte, Suchverlauf, Geräte-ID. C617.1 unverändert |
+| K16 Nutzen (ABLAUF Nr. 27) | bestanden, kleiner Verlust | Der Tipp zum Auffüllen kommt weiter, kennt aber den Rest des Tages nicht mehr. Rest und passende Ideen rechnet das iPhone auf „Heute“ |
+| Abnehmen aus | bestanden | `LoseRules.released = false` (`GoalModes.swift`), keine Änderung daran; nur ein Debug-Schalter für Bildschirmfotos |
+| Kern: Notrufnummer nach Region | passt zur App | gebaut, Texte in acht Sprachen vorhanden; die Nummern selbst wurden hier nicht nachgeprüft |
+
+**Geänderte Tests:** nicht abgeschwächt. Sie verlangen jetzt, dass keine Tageswerte hinausgehen, und sind damit strenger. Alle neuen Tests der Runde sind im Prüflauf grün.
+
+## 3. K13: Wie oft liegt die Bildgröße falsch?
+
+- **Mediathek:** Der Kern verkleinert jedes gewählte Bild auf höchstens 2.048 Pixel, auch Bildschirmfotos. Die Frage kommt also immer, wenn alle Bilder aus der Mediathek sind.
+- **Kamera:** Die App nimmt in voller Fotogröße auf und schneidet nichts ab. iPhones mit iOS 17 liefern rund 3.000 (vorne) oder 4.000 Pixel (hinten). Eine falsche Frage ist dort nicht zu erwarten; am Gerät nicht geprüft.
+- **Fehlende Frage:** nur bei einem Mediathek-Foto zusammen mit einem frischen Kamerafoto. Selten, kein Schaden.
+- **Lästig:** Wer das Foto eben erst mit der Kamera-App gemacht hat, tippt einmal mehr. Vertretbar.
+- **Zerbrechlich:** Ändert der Kern die Größe, fällt die Erkennung aus. Ein Test wacht darüber. Besser wäre, der Kern gibt Herkunft und Aufnahmezeit mit.
+
+**Nicht prüfbar:** Bedienung der neuen Frage und Kamera am echten iPhone, Aussehen (wartet auf Fotos, Lauf 52220496639 offen), Übersetzungen durch Muttersprachler.

@@ -26,3 +26,9 @@ Läufe: CI 52220498061, Bildschirmfotos (voller Satz, 5 Teile) 52220496639. Beid
 - Die App erkennt Mediathek-Fotos an der Größe (höchstens 2.048 Pixel lange Seite). Liefert eine Kamera kleinere Fotos, fragt sie einmal zu viel. Am echten iPhone nicht erprobt. Bei Bildschirmfotos und Bedien-Tests ist die Frage aus, sie ist dort also nicht zu sehen.
 - Vier leichte Gerichte (nur Rezeptliste) nennen weiter feste Wassermengen.
 - Proxy unverändert, kein Rezept neu zu veröffentlichen. Die geänderte Datenschutzseite muss veröffentlicht werden.
+
+## Nachtrag nach CI 52220498061 (baut, 4 von 2.911 Tests rot)
+Nur lokal eingetragen, noch nicht gepusht und noch nicht gelaufen.
+- Zeitgrenzen: überwiegend der Intel-Rechner. Auch unveränderte Berechnungen brauchten dort 3- bis 8-mal so lang wie in vier Läufen vom 16. bis 22.12. auf Apple-Chips; die drei roten Werte 7- bis 8-mal. K12 las für die Wochenleiste aber unnötig Nährwerte, geschätzt ein Achtel mehr Arbeit; das ist entfernt.
+- Die Grenzen 50/100 ms bleiben und wachsen nur mit einer Vergleichsarbeit auf demselben Gerät (Bezug 18 ms).
+- Datenkarten-Test: Der Text stimmte, der Test verlangte noch „Tageswerte“. Er prüft jetzt die vier genannten Angaben und dass Tageswerte weder gesendet noch genannt werden.
