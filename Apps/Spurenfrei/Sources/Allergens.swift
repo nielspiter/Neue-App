@@ -80,11 +80,14 @@ enum Severity: String, CaseIterable, Identifiable, Codable {
     /// voll). Eindeutig als Stufe lesbar, anders als die früheren Bildchen (D10: Magen, Ausrufezeichen).
     /// Lauf 11 (H12): Die drei Tacho-Zeiger (33/67/100 %) sahen in 22 pt fast gleich aus. Jetzt ein, zwei, drei
     /// Ausrufezeichen: die Stufe ist schon an der Zahl der Zeichen zu sehen (SF Symbols 2, ab iOS 14).
+    /// Lauf 15 (O6, App-Teil): statt roher Ausrufezeichen „! / !! / !!!“ gefüllte Stufen-Kreise 1, 2, 3 – ruhig, gleich
+    /// groß und gleich schwer, die Stufe steht als Zahl im Kreis. Eine Reihe aus 1–3 Punkten bräuchte eine eigene
+    /// Ansicht im Fragebogen des Kerns (`OnboardingOption` nimmt nur einen SF-Symbol-Namen) – als Kern-Teil notiert.
     var levelSymbol: String {
         switch self {
-        case .intolerance: return "exclamationmark"
-        case .allergy: return "exclamationmark.2"
-        case .severe: return "exclamationmark.3"
+        case .intolerance: return "1.circle.fill"
+        case .allergy: return "2.circle.fill"
+        case .severe: return "3.circle.fill"
         }
     }
 

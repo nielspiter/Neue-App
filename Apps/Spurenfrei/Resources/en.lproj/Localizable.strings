@@ -206,7 +206,14 @@
 
 "reason.ai.dish" = "Visible or typically included: %@";
 "reason.ai.label" = "Not found in the read text, but suspected by the AI: %@";
-"reason.contains" = "%1$@ counts as %2$@";
+"reason.contains" = "%1$@: part of the group %2$@";
+"verdict.none.headline.for" = "No match for %@ – no guarantee";
+"verdict.none.hint" = "With a severe allergy always read the label yourself. Recipes change.";
+"cross.status.avoid" = "not suitable";
+"cross.status.traces" = "caution, traces";
+"cross.status.unclear" = "unclear";
+"plan.watch.custom" = "Add your own ingredients, such as kiwi, in your profile.";
+"home.recent" = "Recently checked";
 "reason.custom" = "Listed in the ingredient: %@";
 "reason.custom.possible" = "Possibly in the ingredient (as part of a word): %@";
 "reason.menu" = "Likely in: %@";

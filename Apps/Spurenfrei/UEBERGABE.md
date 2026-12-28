@@ -1011,3 +1011,59 @@ Swift nicht gebaut (kein Mac, keine CI angestoßen).
 - **Kern:** L1 (`Theme.Backdrop`), L4/L7 (Fragebogen), L8/H7 (`TabShell`), L11/L12/H10/H11 (Bezahlseite), L13/H9
   (Profil), H6, F8–F12; Kamera liefert 12 MP auf den Hauptthread (Z2-Rest, `Camera.swift`).
 - **App-seitig:** nichts Freigabe-Blockierendes offen.
+
+## Prüfrunde 28.12., Lauf 15 Design
+
+Grundlage: Design-Nachprüfung Lauf 14 (Bilder 67f74c406). Sicherheitsverletzungen O1 und O3 zuerst behoben. Erkennung
+(`Detector`) unverändert, Kern unverändert.
+
+- **O1 Karte kürzt nie (Sicherheit):** Ursache war kein `lineLimit`, sondern ein fester Text „Cashews …“ in allen 10
+  Kartensprachen (sah aus wie abgeschnitten, vier Schalenfrüchte fehlten). Jetzt die volle EU-Liste (Anhang II: acht
+  Schalenfrüchte) in de/en/fr/es/it/pt/nl/pl/tr/el, ohne Auslassungspunkte (`CardTexts.swift`, `CardLanguage.hasEllipsis`).
+  Allergene/Beispiele in Vorschau und Vollbild mit `lineLimit(FullCardView.allergenLineLimit)` = nil; Platzmangel →
+  kleinere Fassung, dann Scrollen (wie Lauf 12). Geteilter Text enthält die volle Liste.
+- **O3 Kachel nie grün (Sicherheit):** `PackColor.tile` entsättigt (≤ 0,28) und ersetzt Grüntöne (50°–195°) durch
+  gedämpftes Beige-Braun (35°); Helligkeit 0,42–0,88. Gespeicherte Farbe bleibt, gedämpft wird beim Zeichnen.
+  Urteils-Abzeichen 28 pt mit 20-pt-Zeichen (vorher 20/12). Buchstabe einheitlich, auch bei Gericht/Speisekarte
+  (`CheckRow.tileName`).
+- **O4 Kein Treffer:** eine Überschrift „Kein Treffer für Mia – keine Garantie“ (`verdict.none.headline.for`), keine
+  Zeile „Keine Garantie.“ mehr, kein „Nichts gefunden.“ darüber, Hinweis ein Satz ohne eigene Fläche
+  (`verdict.none.hint`: „Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern sich.“), sichtbar ohne
+  Scrollen direkt unter der Begründung. Querverweis „Ich: nicht geeignet (2 Treffer) ›“ (`cross.status.*`), rot bei
+  meiden. Zeichen „Kein Treffer“ überall `minus.circle` (`NoHitMark`) statt Lupe; nie Häkchen, nie Grün.
+- **O7 Legende:** eine Zeile, zwei Zeichen (Fläche = steht drin, gestrichelt = Spur oder möglich), ohne Farbpunkte.
+  Dunkle Treffer-Fläche `hitFill` #6A2A28 (vorher #4A2220, 1,03:1 zum dunklen Bon = unsichtbar; jetzt 1,31:1, Tinte
+  darauf 9,0:1, Rot-Schrift 6,3:1).
+- **O8:** `reason.contains` ohne Beugung: „Haselnüsse: Teil der Gruppe Schalenfrüchte (Nüsse)“ (8 Sprachen).
+  „Weitere Allergene im Produkt“ als Karte auf Papier. Abstand unter dem Inhalt 64 statt 40 pt, Verlauf über „Fertig“
+  32 statt 24 pt. Kopfleiste des Ergebnisses `.ultraThickMaterial` statt deckendem Leinen.
+- **O2:** „Alle 10“ fest links, die Sprachreihe läuft rechts bis zum Rand mit 44-pt-Ausblendung, links 12-pt-Kante.
+- **O9 Stelle im Foto:** Ausschnitt bleibt in der gelesenen Zeile (+ halbe Zeilenhöhe) und mittig auf dem Wort (kein
+  roter Packungsblock mehr), keine Bildunterschrift bei Fund, Blatt gleich in voller Höhe ohne Griff (eine
+  Schließen-Form).
+- **O10 (App-Teil):** „Zuletzt geprüft“ mit zwei Produkten wieder auf „Prüfen“ (`ShieldView.recent`, Zeilen wie in
+  „Produkte“, antippbar). Bon „Neuer Beleg“ mit Zacken oben und unten.
+- **O11 Schutzplan:** eigene Einträge (Kiwi) unter „Darauf achtet Spurenfrei“; ohne eigene Einträge Hinweis
+  „Eigene Zutaten wie Kiwi fügst du im Profil hinzu.“ Abstand Inhalt–Knopf 32 + 12 pt, Verlauf über dem Knopf.
+- **O6 (App-Teil):** Stufen-Symbole `1/2/3.circle.fill` statt „! / !! / !!!“.
+- **Nur notiert (Kern):** O5 Kern-Bildschirme grau; O6 Stufen als 1–3 Punkte bräuchte eigene Ansicht in
+  `OnboardingFlow` (nimmt nur SF-Symbol-Namen); O10 Menüleiste weiß auf Beige (`TabShell`); O12 Profil/Bezahlseite.
+- **Nicht geändert:** Chips „enthalten“ (Fläche, Achteck, volle Kante) vs. „Spur“ (gestrichelt) bleiben bewusst
+  verschieden – „enthalten“ muss stärker wirken als „Spur“.
+- **Texte:** neu `verdict.none.headline.for`, `verdict.none.hint`, `cross.status.avoid/traces/unclear`,
+  `plan.watch.custom`, `home.recent`; geändert `reason.contains` (je 8 Sprachen). `check_strings.py`: Übersetzungen OK.
+- **Tests:** neu 6 `testLauf15Design…` (Karte kürzt nie in allen 10 Kartensprachen inkl. geteiltem Text; Kachel nie
+  grün über 120 Farbtöne × 3 Sättigungen × 3 Helligkeiten; Kein Treffer; Sprachreihe/Stufen/Legende; Begründung/Foto;
+  Zuletzt/Schutzplan). Gewollt geändert (mit Kommentar): `testSafetyColorsBeleg` (hitFill dunkel),
+  Beleg-Test (bottomPadding 64), `testLauf6NothingFoundShowsWarning`, Legende-Tests Lauf 7/10 (2 statt 4 Schlüssel,
+  1 Zeile), `testLauf7DesignPrintSlotAndBars` (Verlauf 32), Lauf-9-Kein-Treffer- und Querverweis-Test, `testLauf10V1…`
+  (kein Kicker), Lauf-11-Produkte-Test (Abzeichen 28/20), `testLauf11DesignStartCalm` (`.recent`),
+  `testLauf12DesignNoHitHeaderAndCrossAlert` (Zeichen, keine Garantie-Zeile).
+
+### Kompilier-Risiken (Lauf 15, nur in der CI prüfbar)
+- `@Query` neu in `ShieldView` (SwiftData-Import vorhanden) und `NavigationLink` zu `CheckDetailView` dort.
+- `.toolbarBackground(Material, for: .navigationBar)` mit `static let headerMaterial: Material` im View-Typ.
+- `UIColor.getHue(_:saturation:brightness:alpha:)` in `PackColor.tile` und im Test; `ClosedRange<CGFloat>.contains`.
+- `NoHitMark` (kein View-Typ) wird aus `CrossCheck` (nicht MainActor) gelesen; `VerdictTone.of` dort ebenso.
+- `let`-Deklarationen in ViewBuildern (`ShieldView.body`, `ShieldPlanView`), `Text.lineLimit(Int?)` mit statischem Wert.
+- Test legt `Check`-Objekte in einem In-Memory-`ModelContainer` an (wie bestehende Gruppentests).

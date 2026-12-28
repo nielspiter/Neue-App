@@ -206,7 +206,14 @@
 
 "reason.ai.dish" = "Zichtbaar of meestal aanwezig: %@";
 "reason.ai.label" = "Niet gevonden in de gelezen tekst, maar vermoed door de AI: %@";
-"reason.contains" = "%1$@ valt onder %2$@";
+"reason.contains" = "%1$@: hoort bij de groep %2$@";
+"verdict.none.headline.for" = "Geen treffer voor %@ – geen garantie";
+"verdict.none.hint" = "Lees bij een ernstige allergie het etiket altijd zelf. Recepten veranderen.";
+"cross.status.avoid" = "niet geschikt";
+"cross.status.traces" = "voorzichtig, sporen";
+"cross.status.unclear" = "onduidelijk";
+"plan.watch.custom" = "Eigen ingrediënten, zoals kiwi, voeg je toe in je profiel.";
+"home.recent" = "Laatst gecontroleerd";
 "reason.custom" = "Staat in het ingrediënt: %@";
 "reason.custom.possible" = "Mogelijk in het ingrediënt (in een woord): %@";
 "reason.menu" = "Waarschijnlijk in: %@";

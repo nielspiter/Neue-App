@@ -23,7 +23,9 @@ enum PaletteValues {
     /// Treffer-Rot (Linie, Symbol, Urteil „Nicht für …“): hell #B3141F (6,8:1 auf Papier, Verbesserung 3), dunkel #FF8A80.
     static let hitLine = dynamic(0xB3141F, 0xFF8A80)
     /// Fläche unter einem enthaltenen Allergen (Chip und Liste, Verbesserung 3): hell #F7CFCF, dunkel #4A2220.
-    static let hitFill = dynamic(0xF7CFCF, 0x4A2220)
+    /// Lauf 15 (O7): dunkel #6A2A28 statt #4A2220 – die Fläche war auf dem dunklen Bon (#312B25, 1,03:1) unsichtbar,
+    /// „enthalten“ sah dunkel wie eine Spur aus. Jetzt 1,31:1 zum Bon, Tinte darauf 9,0:1, Rot-Schrift 6,3:1.
+    static let hitFill = dynamic(0xF7CFCF, 0x6A2A28)
     /// Rot als Schrift (Chips, Karte): hell #8E1823 (8,9:1 auf Papier), dunkel #FFB4AC.
     static let redInk = dynamic(0x8E1823, 0xFFB4AC)
     /// „Kein Treffer“: Schiefer #4C5B6B (6,8:1 auf Papier), dunkel #AFBDCB. Nie Grün.
@@ -194,7 +196,8 @@ struct VerdictStyle {
             }
         case .nothingFound:
             color = Palette.blueGrey
-            symbol = "magnifyingglass.circle.fill"
+            // Lauf 15 (O4): neutrales Zeichen statt Lupe.
+            symbol = NoHitMark.filledSymbol
             title = T("verdict.none")
             subtitle = T("verdict.none.sub")
         }
@@ -363,22 +366,21 @@ struct VerdictHeader: View {
     }
 
     /// Lauf 12 (L3): Zeile „Keine Garantie.“ unter „Kein Treffer“; sonst keine.
-    static func guaranteeLine(for verdict: Verdict) -> String? {
-        verdict.level == .nothingFound ? T("verdict.none.noguarantee") : nil
-    }
+    /// Lauf 15 (O4): keine eigene Zeile mehr – „keine Garantie“ steht in der einen Überschrift („Kein Treffer für Mia –
+    /// keine Garantie“, `title`). Vorher stand „keine Garantie“ dreimal auf 480 px (Überschrift, Zeile, Kasten).
+    static func guaranteeLine(for verdict: Verdict) -> String? { nil }
 
     /// Lauf 10 (V1): kleine Zeile über „Kein Treffer“. Vorher „Durchatmen.“ – ein Wort der Erleichterung vor dem
     /// Garantie-Hinweis. Sicherere Wahl: nie ein Erleichterungs-Wort, sondern sachlich „Nichts gefunden.“; bei
     /// schwerer Allergie gar keine Zeile (dort zählt nur „Das ist keine Garantie …“). Andere Urteile: keine Zeile.
-    static func kicker(for verdict: Verdict) -> String? {
-        guard verdict.level == .nothingFound, !verdict.tracesMatter else { return nil }
-        return T("verdict.none.plain")
-    }
+    /// Lauf 15 (O4): keine Zeile mehr über „Kein Treffer“ – „Nichts gefunden.“ wiederholte nur die Überschrift.
+    static func kicker(for verdict: Verdict) -> String? { nil }
 
-    /// Lauf 9: „Kein Treffer für Mia“ / „Kein Treffer für dich“ (kurz, damit es neben dem Stempel in zwei Zeilen
-    /// passt); alle anderen Urteile wie bisher („Nicht für dich“).
+    /// Lauf 9: „Kein Treffer für Mia“ / „Kein Treffer für dich“; alle anderen Urteile wie bisher („Nicht für dich“).
+    /// Lauf 15 (O4): eine Überschrift mit der Garantie-Aussage: „Kein Treffer für Mia – keine Garantie“ (vorher
+    /// „Kein Treffer für Mia“ und darunter „Keine Garantie.“ als zweite Zeile).
     static func title(_ verdict: Verdict, personName: String?, theme: Theme) -> String {
-        if verdict.level == .nothingFound { return T("verdict.none.short.for", personName ?? T("person.you")) }
+        if verdict.level == .nothingFound { return T("verdict.none.headline.for", personName ?? T("person.you")) }
         return VerdictStyle.headline(verdict, personName: personName, theme: theme)
     }
 
@@ -398,8 +400,16 @@ struct VerdictHeader: View {
         }
     }
 
-    /// Lauf 12 (L3): Lupe vor „Kein Treffer“.
-    static let noHitSymbol = "magnifyingglass"
+    /// Lauf 12 (L3): Lupe vor „Kein Treffer“. Lauf 15 (O4): neutraler Kreis mit Strich statt Lupe (die Lupe wirkte
+    /// wie ein Suchfeld); kein Häkchen, nie Grün.
+    static let noHitSymbol = NoHitMark.symbol
+}
+
+/// Lauf 15 (O4): Zeichen für „Kein Treffer“ an allen Stellen (Kopf, Querverweis, Abzeichen in „Produkte“). Kein
+/// View-Typ, damit auch `CrossCheck` (kein MainActor-Typ) es lesen kann.
+enum NoHitMark {
+    static let symbol = "minus.circle"
+    static let filledSymbol = "minus.circle.fill"
 }
 
 /// Lauf 12 (Y8): Für wen eine gespeicherte Prüfung gelesen wurde. Der Vermerk nennt die damals gewählte Person; ist
@@ -951,7 +961,10 @@ struct ReceiptLegend: View {
     /// Lauf 10 (V2, F1-Rest): zwei saubere Zeilen statt einer, die in fr/pl bei ≈311/313 pt mitten umbrach. Zeile 1
     /// die Form (Fläche = steht drin, gestrichelt = „Spur oder möglich“ – „möglich“ ist auch gestrichelt), Zeile 2
     /// die Farbe (Rot = meiden, Bernstein = Vorsicht).
-    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"], ["bon.legend.avoid", "bon.legend.caution"]]
+    /// Lauf 15 (O7): nur noch die Form-Zeile (zwei Zeichen: Fläche = enthalten, gestrichelt = Spur oder möglich).
+    /// Die Farbpunkte „meiden/Vorsicht“ kamen im Text nie als Punkte vor; die Farbe zeigen die Muster selbst (in der
+    /// Farbe dieser Person). Die Texte `bon.legend.avoid/caution` bleiben in den Sprachdateien.
+    static let rows: [[String]] = [["bon.legend.filled", "bon.legend.dashed"]]
     /// Texte der Legende, für jede Person dieselben.
     static let keys: [String] = rows.flatMap { $0 }
     static let sampleWidth: CGFloat = 20
@@ -962,15 +975,10 @@ struct ReceiptLegend: View {
 
     var body: some View {
         let tones = ReceiptLegend.sampleTones(tracesMatter: tracesMatter)
-        VStack(alignment: .leading, spacing: 6) {
-            FlowLayout(spacing: 12) {
-                item(sample(tones[0]), text: T("bon.legend.filled"))
-                item(sample(tones[1]), text: T("bon.legend.dashed"))
-            }
-            FlowLayout(spacing: 12) {
-                item(dot(Palette.hitLine), text: T("bon.legend.avoid"))
-                item(dot(Palette.traceLine), text: T("bon.legend.caution"))
-            }
+        // Lauf 15 (O7): eine Zeile, zwei Zeichen, ohne Farbpunkte.
+        FlowLayout(spacing: 12) {
+            item(sample(tones[0]), text: T("bon.legend.filled"))
+            item(sample(tones[1]), text: T("bon.legend.dashed"))
         }
         .font(.system(size: size, weight: .medium))
         .foregroundStyle(ReceiptFont.detailColor)

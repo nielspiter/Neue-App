@@ -160,13 +160,22 @@ struct ShieldPlanView: View {
                         Text(T("plan.watch"))
                             .font(theme.font(.footnote, weight: .semibold))
                             .foregroundStyle(Color.readableSecondary)
-                        if profile.allergens.isEmpty {
+                        let names = ShieldPlanView.watchNames(profile: profile)
+                        if names.isEmpty {
                             Text(T("plan.watch.empty")).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
                         } else {
-                            // Allergene als Text, nicht als Pillen (Prüfrunde 26.12., D1).
-                            Text(profile.allergens.map(\.title).formatted(.list(type: .and)))
+                            // Allergene als Text, nicht als Pillen (Prüfrunde 26.12., D1). Lauf 15 (O11): eigene
+                            // Einträge (z. B. Kiwi) stehen mit da – vorher fehlten sie hier.
+                            Text(names.formatted(.list(type: .and)))
                                 .font(theme.font(.title3, weight: .semibold))
                                 .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Lauf 15 (O11): ohne eigene Einträge ein Hinweis, wo man sie ergänzt.
+                        if ShieldPlanView.showsCustomHint(profile: profile) {
+                            Text(T("plan.watch.custom"))
+                                .font(theme.font(.footnote))
+                                .foregroundStyle(Color.readableSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Divider()
@@ -184,7 +193,8 @@ struct ShieldPlanView: View {
                 Text(T("plan.footer")).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
             }
             .padding(.horizontal, ShieldPlanView.edge)
-            .padding(.bottom, 24)
+            // Lauf 15 (O11): ≥ 32 pt Luft zwischen dem letzten Inhalt und dem Knopf (vorher 24 + 10, im Bild 18 px).
+            .padding(.bottom, ShieldPlanView.contentBottom)
         }
         // Lauf 7 (D49): Knopf fest unten mit Abstand zum Home-Balken (vorher bis y≈897 im Inhalt).
         .safeAreaInset(edge: .bottom) {
@@ -193,9 +203,17 @@ struct ShieldPlanView: View {
             }
             .buttonStyle(.primary)
             .padding(.horizontal, ShieldPlanView.edge)
-            .padding(.top, 10)
+            .padding(.top, ShieldPlanView.buttonTop)
             .padding(.bottom, ShieldPlanView.buttonBottomInset)
             .background(Palette.linen)
+            // Lauf 15 (O11): weicher Übergang über dem Knopf, damit Text nicht hart am Knopf endet.
+            .background(alignment: .top) {
+                LinearGradient(colors: [Palette.linen.opacity(0), Palette.linen], startPoint: .top, endPoint: .bottom)
+                    .frame(height: ShieldPlanView.fadeHeight)
+                    .offset(y: -ShieldPlanView.fadeHeight)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         }
         .linenBackground()
     }
@@ -203,4 +221,20 @@ struct ShieldPlanView: View {
     /// Unterer Innenabstand des Knopfs innerhalb der sicheren Fläche: mit dem Home-Balken (34 pt) zusammen mehr als
     /// 34 pt Luft; ohne Home-Balken (Touch-ID-Geräte) mindestens 12 pt.
     static let buttonBottomInset: CGFloat = 12
+    /// Lauf 15 (O11): Abstand unter dem letzten Inhalt (vorher 24) und über dem Knopf (vorher 10): zusammen ≥ 32 pt.
+    static let contentBottom: CGFloat = 32
+    static let buttonTop: CGFloat = 12
+    /// Lauf 15 (O11): Verlauf über dem Knopf.
+    static let fadeHeight: CGFloat = 24
+
+    /// Lauf 15 (O11): Was unter „Darauf achtet Spurenfrei“ steht: Hauptallergene, dann eigene Einträge (vorher fehlte
+    /// z. B. Kiwi).
+    static func watchNames(profile: AllergyProfile) -> [String] {
+        profile.allergens.map(\.title) + profile.customTitles
+    }
+
+    /// Lauf 15 (O11): Hinweis „Eigene Zutaten wie Kiwi fügst du im Profil hinzu.“ nur ohne eigene Einträge.
+    static func showsCustomHint(profile: AllergyProfile) -> Bool {
+        profile.custom.isEmpty
+    }
 }

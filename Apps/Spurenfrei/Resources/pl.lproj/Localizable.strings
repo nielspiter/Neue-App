@@ -206,7 +206,14 @@
 
 "reason.ai.dish" = "Widoczne lub zwykle obecne: %@";
 "reason.ai.label" = "Nie ma w odczytanym tekście, ale AI to podejrzewa: %@";
-"reason.contains" = "%1$@ należy do grupy: %2$@";
+"reason.contains" = "%1$@ · grupa: %2$@";
+"verdict.none.headline.for" = "Brak trafień dla %@ – bez gwarancji";
+"verdict.none.hint" = "Przy ciężkiej alergii zawsze czytaj etykietę samodzielnie. Receptury się zmieniają.";
+"cross.status.avoid" = "nieodpowiednie";
+"cross.status.traces" = "ostrożnie, ślady";
+"cross.status.unclear" = "niejasne";
+"plan.watch.custom" = "Własne składniki, np. kiwi, dodasz w profilu.";
+"home.recent" = "Ostatnio sprawdzone";
 "reason.custom" = "Występuje w składniku: %@";
 "reason.custom.possible" = "Możliwe w składniku (jako część słowa): %@";
 "reason.menu" = "Prawdopodobnie w: %@";

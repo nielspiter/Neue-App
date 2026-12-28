@@ -25,12 +25,22 @@ struct ShieldView: View {
     private var person: Person { Household.active(people, id: activeID) }
     private var profile: AllergyProfile { person.profile }
 
+    @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
+
     /// Lauf 11 (H5): Teile des Starts von oben nach unten – Personenwahl, Kamera, höchstens ein Nebenelement.
-    enum StartPart: String, CaseIterable { case people, camera, secondary }
-    static let startParts: [StartPart] = [.people, .camera, .secondary]
-    /// Lauf 11 (H5): „Produkt erneut prüfen“ und „Zuletzt“ nicht mehr auf dem Start, sondern in „Produkte“.
+    /// Lauf 15 (O10): darunter wieder „Zuletzt geprüft“ mit höchstens zwei Produkten (vorher 95 px leer).
+    enum StartPart: String, CaseIterable { case people, camera, secondary, recent }
+    static let startParts: [StartPart] = [.people, .camera, .secondary, .recent]
+    /// Lauf 11 (H5): „Produkt erneut prüfen“ nicht auf dem Start, sondern in „Produkte“.
     static let showsRecheckOnStart = false
-    static let showsLastOnStart = false
+    /// Lauf 15 (O10): „Zuletzt geprüft“ wieder auf dem Start (zwei Zeilen wie in „Produkte“).
+    static let showsLastOnStart = true
+    static let recentCount = 2
+
+    /// Lauf 15 (O10): die neuesten Produkte (je Produkt eine Zeile wie in „Produkte“), höchstens `recentCount`.
+    static func recent(_ checks: [Check]) -> [Check] {
+        Array(ShelfGroup.make(checks).prefix(recentCount).map(\.latest))
+    }
 
     var body: some View {
         NavigationStack {
@@ -57,6 +67,9 @@ struct ShieldView: View {
                     // Lauf 11 (H5): nur Personenwahl, Kamera und ein Nebenelement (die Kacheln). „Produkt erneut
                     // prüfen“ und „Zuletzt“ stehen jetzt in „Produkte“ (`ShelfView`).
                     rows
+                    // Lauf 15 (O10): „Zuletzt geprüft“ mit den zwei neuesten Produkten.
+                    let recent = ShieldView.recent(checks)
+                    if !recent.isEmpty { recentSection(recent) }
                 }
                 .padding(.horizontal, ShieldView.paperEdge)
                 .padding(.top, 12)
@@ -303,8 +316,12 @@ struct ShieldView: View {
         .padding(.top, 18)
         .padding(.bottom, 22)
         .frame(maxWidth: .infinity)
-        .receiptPaper(fill: Palette.paper, top: false, bottom: true)
+        // Lauf 15 (O10): Zackenkante oben und unten (vorher nur unten, oben gerade – wirkte abgeschnitten).
+        .receiptPaper(fill: Palette.paper, top: ShieldView.scanCardTeeth, bottom: true)
     }
+
+    /// Lauf 15 (O10): Zacken auch oben am Bon „Neuer Beleg“.
+    static let scanCardTeeth = true
 
     private func scanLabel() {
         Haptics.tap()
@@ -452,6 +469,28 @@ struct ShieldView: View {
         .overlay(shape.strokeBorder(Palette.dots, lineWidth: 1))
         .contentShape(shape)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Lauf 15 (O10): „ZULETZT GEPRÜFT“ in Mono, darunter die Zeilen wie in „Produkte“ (antippbar zum Bericht).
+    private func recentSection(_ recent: [Check]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("home.recent").uppercased())
+                .font(.system(size: monoSize, weight: .medium, design: .monospaced))
+                .tracking(ReceiptFont.monoTracking)
+                .foregroundStyle(Palette.mono)
+                .padding(.bottom, 2)
+            ForEach(Array(recent.enumerated()), id: \.offset) { index, check in
+                if index > 0 { Divider().padding(.leading, ShelfView.thumbSize + 14) }
+                NavigationLink {
+                    CheckDetailView(check: check, onScan: { onScan(.label) })
+                } label: {
+                    CheckRow(check: check, profile: profile, thumbSize: ShelfView.thumbSize, showsBadge: true)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, AppLayout.edge - ShieldView.paperEdge)
+        .padding(.top, 8)
     }
 
     private func open(_ row: StartRow) {
@@ -622,14 +661,17 @@ struct CheckRow: View {
     /// das Foto bei jedem Neuzeichnen jeder Zeile neu geladen und gezeichnet. Ältere Prüfungen rechnen einmal nach.
     @ViewBuilder
     private var thumbnail: some View {
-        let color = PackColor.color(rgb: check.packColorRGB)
+        // Lauf 15 (O3, Sicherheit): Packungsfarbe nur gedämpft und nie grün (`PackColor.tile`) – vorher lag eine
+        // sattgrüne Kachel neben „Spuren: Nüsse“ und wirkte wie eine Freigabe.
+        let color = PackColor.color(rgb: check.packColorRGB).map { PackColor.tile($0) }
         ZStack {
             if let color {
                 Color(uiColor: color)
             } else {
                 Palette.surface
             }
-            if let letter = CheckRow.initial(brand: check.brand, name: check.productName), check.kind == .label {
+            // Lauf 15 (O3): einheitlich ein Buchstabe, auch bei Gerichten und Speisekarten (vorher Gabel bei „Pad Thai“).
+            if let letter = CheckRow.initial(brand: check.brand, name: CheckRow.tileName(check)) {
                 Text(letter)
                     .font(.system(size: thumbSize * CheckRow.letterScale, weight: .heavy, design: .serif))
                     .foregroundStyle(CheckRow.letterColor(on: color))
@@ -654,6 +696,12 @@ struct CheckRow: View {
 
     /// Lauf 12 (L14): Buchstabe groß im Vorschaubild (Anteil der Kantenlänge).
     static let letterScale: CGFloat = 0.5
+
+    /// Lauf 15 (O3): Name für den Buchstaben der Kachel: bei Etiketten der gelesene Produktname, bei Gerichten und
+    /// Speisekarten der angezeigte Name („Pad Thai“ → „P“).
+    static func tileName(_ check: Check) -> String {
+        check.kind == .label ? check.productName : check.displayName
+    }
 
     /// Lauf 12 (L14): erster Buchstabe der Marke, sonst des Produkts; `nil` ohne beides.
     static func initial(brand: String, name: String) -> String? {
@@ -746,14 +794,16 @@ struct CheckRow: View {
     static func badge(_ verdict: Verdict, theme: Theme) -> (symbol: String, color: Color) {
         let row = CheckRow.line(verdict, theme: theme)
         if let symbol = CheckRow.lineSymbol(verdict) { return (symbol, row.color) }
-        if verdict.level == .nothingFound { return ("magnifyingglass", Palette.blueGrey) }
+        // Lauf 15 (O4): neutrales Zeichen statt Lupe, wie im Kopf des Berichts.
+        if verdict.level == .nothingFound { return (NoHitMark.symbol, Palette.blueGrey) }
         return (VerdictStyle(verdict, theme: theme).symbol, row.color)
     }
 
     /// Lauf 11 (H4): Abzeichen 26 pt mit 18-pt-Zeichen (vorher 22 pt mit rund 14 pt, wirkte wie 16 px).
     /// Lauf 12 (L14): 20 pt mit 12-pt-Zeichen und hellem 2-pt-Ring (26 pt lag wie ein Knopf auf dem Bild).
-    static let badgeSize: CGFloat = 20
-    static let badgeSymbolSize: CGFloat = 12
+    /// Lauf 15 (O3): Urteil als Zeichen mit 20 pt (vorher 12 pt, ≈ 12 px im Bild kaum lesbar) auf 28-pt-Papierkreis.
+    static let badgeSize: CGFloat = 28
+    static let badgeSymbolSize: CGFloat = 20
     static let badgeRing: CGFloat = 2
 }
 
@@ -797,6 +847,38 @@ enum PackColor {
     static func rgb(photoData: Data?) -> Int {
         guard let data = photoData, let image = UIImage(data: data), let color = average(image) else { return missing }
         return rgb(color)
+    }
+
+    /// Lauf 15 (O3, Sicherheit): Farbtöne, die als Grün gelesen werden können (Gelbgrün bis Türkis, 50°–195°).
+    static let greenHues: ClosedRange<CGFloat> = (50.0 / 360.0)...(195.0 / 360.0)
+    /// Lauf 15 (O3): höchste Sättigung der Kachel (vorher die volle Packungsfarbe).
+    static let maxSaturation: CGFloat = 0.28
+    /// Lauf 15 (O3): Ersatz-Farbton für grüne Packungen: warmes Beige-Braun (35°), wie das Papier des Belegs.
+    static let neutralHue: CGFloat = 35.0 / 360.0
+    static let neutralSaturation: CGFloat = 0.16
+    /// Lauf 15 (O3): Helligkeit der Kachel begrenzt (nicht schwarz, nicht weiß wie der Grund).
+    static let minBrightness: CGFloat = 0.42
+    static let maxBrightness: CGFloat = 0.88
+
+    /// Lauf 15 (O3, Sicherheit): Kachelfarbe aus der Packungsfarbe: entsättigt (≤ 0,28) und ohne Grünton – ein Grün
+    /// wird zum gedämpften Beige-Braun gleicher Helligkeit. Grün darf in Spurenfrei nie neben einem Urteil stehen.
+    static func tile(_ color: UIColor) -> UIColor {
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
+            return UIColor(hue: neutralHue, saturation: neutralSaturation, brightness: 0.8, alpha: 1)
+        }
+        let shownBrightness = min(max(brightness, minBrightness), maxBrightness)
+        if greenHues.contains(hue) {
+            return UIColor(hue: neutralHue, saturation: min(saturation, neutralSaturation), brightness: shownBrightness, alpha: 1)
+        }
+        return UIColor(hue: hue, saturation: min(saturation, maxSaturation), brightness: shownBrightness, alpha: 1)
+    }
+
+    /// Lauf 15 (O3): Ist eine Farbe grünlich (Grün-Anteil über Rot und Blau)? Für Tests und Prüfungen.
+    static func looksGreen(_ color: UIColor) -> Bool {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return false }
+        return green > max(red, blue) + 0.004
     }
 
     /// Gespeicherter Wert zurück als Farbe (`nil` = noch nicht berechnet oder kein Foto).

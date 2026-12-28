@@ -50,6 +50,18 @@ struct CardLanguage: Identifiable, Equatable {
 
     static let all: [CardLanguage] = [german, english, french, spanish, italian, portuguese, dutch, polish, turkish, greek]
 
+    /// Lauf 15 (O1, Sicherheit): Beispiele auf der Karte werden nie gekürzt. Vorher stand bei den Nüssen in allen
+    /// Sprachen „Cashews …“ – das las sich wie abgeschnittener Text und ließ vier der acht Schalenfrüchte weg. Jetzt
+    /// steht die vollständige EU-Liste (Anhang II: Mandeln, Haselnüsse, Walnüsse, Cashews, Pekannüsse, Paranüsse,
+    /// Pistazien, Macadamianüsse) da, ohne Auslassungspunkte; die Karte bricht mehrzeilig um, wird kleiner oder scrollt.
+    static let ellipsis: [String] = ["…", "..."]
+
+    /// Lauf 15 (O1): Steht irgendwo auf der Karte dieser Sprache eine Auslassung (getestet: nie)?
+    var hasEllipsis: Bool {
+        let texts: [String] = Array(names.values) + Array(groups.values) + [title, intro, introIntolerance, severe, ask, custom]
+        return texts.contains { text in CardLanguage.ellipsis.contains { text.contains($0) } }
+    }
+
     static let german = CardLanguage(
         code: "de", name: "Deutsch", title: "Allergie-Karte",
         intro: "Ich habe eine Lebensmittelallergie. Mein Essen darf Folgendes nicht enthalten:",
@@ -60,7 +72,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (Weizen, Roggen, Gerste, Hafer)", .crustaceans: "Krebstiere (Garnelen, Krabben, Hummer)",
             .eggs: "Eier", .fish: "Fisch", .peanuts: "Erdnüsse", .soy: "Soja",
-            .milk: "Milch und Milchprodukte (auch Laktose)", .nuts: "Nüsse (Mandeln, Haselnüsse, Walnüsse, Cashews …)",
+            .milk: "Milch und Milchprodukte (auch Laktose)", .nuts: "Nüsse (Mandeln, Haselnüsse, Walnüsse, Cashews, Pekannüsse, Paranüsse, Pistazien, Macadamianüsse)",
             .celery: "Sellerie", .mustard: "Senf", .sesame: "Sesam", .sulphites: "Schwefeldioxid und Sulfite",
             .lupin: "Lupinen", .molluscs: "Weichtiere (Muscheln, Tintenfisch, Schnecken)"
         ],
@@ -78,7 +90,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (wheat, rye, barley, oats)", .crustaceans: "Crustaceans (prawns, crab, lobster)",
             .eggs: "Eggs", .fish: "Fish", .peanuts: "Peanuts", .soy: "Soy",
-            .milk: "Milk and dairy (including lactose)", .nuts: "Tree nuts (almonds, hazelnuts, walnuts, cashews …)",
+            .milk: "Milk and dairy (including lactose)", .nuts: "Tree nuts (almonds, hazelnuts, walnuts, cashews, pecans, Brazil nuts, pistachios, macadamia nuts)",
             .celery: "Celery", .mustard: "Mustard", .sesame: "Sesame", .sulphites: "Sulphur dioxide and sulphites",
             .lupin: "Lupin", .molluscs: "Molluscs (mussels, squid, snails)"
         ],
@@ -96,7 +108,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (blé, seigle, orge, avoine)", .crustaceans: "Crustacés (crevettes, crabe, homard)",
             .eggs: "Œufs", .fish: "Poisson", .peanuts: "Arachides (cacahuètes)", .soy: "Soja",
-            .milk: "Lait et produits laitiers (y compris le lactose)", .nuts: "Fruits à coque (amandes, noisettes, noix, noix de cajou …)",
+            .milk: "Lait et produits laitiers (y compris le lactose)", .nuts: "Fruits à coque (amandes, noisettes, noix, noix de cajou, noix de pécan, noix du Brésil, pistaches, noix de macadamia)",
             .celery: "Céleri", .mustard: "Moutarde", .sesame: "Sésame", .sulphites: "Anhydride sulfureux et sulfites",
             .lupin: "Lupin", .molluscs: "Mollusques (moules, calamars, escargots)"
         ],
@@ -114,7 +126,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (trigo, centeno, cebada, avena)", .crustaceans: "Crustáceos (gambas, cangrejo, langosta)",
             .eggs: "Huevos", .fish: "Pescado", .peanuts: "Cacahuetes", .soy: "Soja",
-            .milk: "Leche y lácteos (incluida la lactosa)", .nuts: "Frutos de cáscara (almendras, avellanas, nueces, anacardos …)",
+            .milk: "Leche y lácteos (incluida la lactosa)", .nuts: "Frutos de cáscara (almendras, avellanas, nueces, anacardos, pacanas, nueces de Brasil, pistachos, nueces de macadamia)",
             .celery: "Apio", .mustard: "Mostaza", .sesame: "Sésamo", .sulphites: "Dióxido de azufre y sulfitos",
             .lupin: "Altramuces", .molluscs: "Moluscos (mejillones, calamares, caracoles)"
         ],
@@ -132,7 +144,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Glutine (frumento, segale, orzo, avena)", .crustaceans: "Crostacei (gamberi, granchio, aragosta)",
             .eggs: "Uova", .fish: "Pesce", .peanuts: "Arachidi", .soy: "Soia",
-            .milk: "Latte e latticini (incluso il lattosio)", .nuts: "Frutta a guscio (mandorle, nocciole, noci, anacardi …)",
+            .milk: "Latte e latticini (incluso il lattosio)", .nuts: "Frutta a guscio (mandorle, nocciole, noci, anacardi, noci pecan, noci del Brasile, pistacchi, noci macadamia)",
             .celery: "Sedano", .mustard: "Senape", .sesame: "Sesamo", .sulphites: "Anidride solforosa e solfiti",
             .lupin: "Lupini", .molluscs: "Molluschi (cozze, calamari, lumache)"
         ],
@@ -150,7 +162,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Glúten (trigo, centeio, cevada, aveia)", .crustaceans: "Crustáceos (camarão, caranguejo, lagosta)",
             .eggs: "Ovos", .fish: "Peixe", .peanuts: "Amendoins", .soy: "Soja",
-            .milk: "Leite e laticínios (incluindo lactose)", .nuts: "Frutos de casca rija (amêndoas, avelãs, nozes, cajus …)",
+            .milk: "Leite e laticínios (incluindo lactose)", .nuts: "Frutos de casca rija (amêndoas, avelãs, nozes, cajus, nozes-pecã, castanhas-do-pará, pistácios, nozes de macadâmia)",
             .celery: "Aipo", .mustard: "Mostarda", .sesame: "Sésamo", .sulphites: "Dióxido de enxofre e sulfitos",
             .lupin: "Tremoço", .molluscs: "Moluscos (mexilhões, lulas, caracóis)"
         ],
@@ -168,7 +180,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (tarwe, rogge, gerst, haver)", .crustaceans: "Schaaldieren (garnalen, krab, kreeft)",
             .eggs: "Eieren", .fish: "Vis", .peanuts: "Pinda’s", .soy: "Soja",
-            .milk: "Melk en zuivel (ook lactose)", .nuts: "Noten (amandelen, hazelnoten, walnoten, cashewnoten …)",
+            .milk: "Melk en zuivel (ook lactose)", .nuts: "Noten (amandelen, hazelnoten, walnoten, cashewnoten, pecannoten, paranoten, pistachenoten, macadamianoten)",
             .celery: "Selderij", .mustard: "Mosterd", .sesame: "Sesamzaad", .sulphites: "Zwaveldioxide en sulfiet",
             .lupin: "Lupine", .molluscs: "Weekdieren (mosselen, inktvis, slakken)"
         ],
@@ -186,7 +198,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (pszenica, żyto, jęczmień, owies)", .crustaceans: "Skorupiaki (krewetki, kraby, homary)",
             .eggs: "Jaja", .fish: "Ryby", .peanuts: "Orzeszki ziemne (arachidowe)", .soy: "Soja",
-            .milk: "Mleko i produkty mleczne (także laktoza)", .nuts: "Orzechy (migdały, orzechy laskowe, włoskie, nerkowce …)",
+            .milk: "Mleko i produkty mleczne (także laktoza)", .nuts: "Orzechy (migdały, orzechy laskowe, orzechy włoskie, nerkowce, orzechy pekan, orzechy brazylijskie, pistacje, orzechy makadamia)",
             .celery: "Seler", .mustard: "Gorczyca (musztarda)", .sesame: "Sezam", .sulphites: "Dwutlenek siarki i siarczyny",
             .lupin: "Łubin", .molluscs: "Mięczaki (małże, kałamarnice, ślimaki)"
         ],
@@ -204,7 +216,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Gluten (buğday, çavdar, arpa, yulaf)", .crustaceans: "Kabuklular (karides, yengeç, ıstakoz)",
             .eggs: "Yumurta", .fish: "Balık", .peanuts: "Yer fıstığı", .soy: "Soya",
-            .milk: "Süt ve süt ürünleri (laktoz dahil)", .nuts: "Sert kabuklu yemişler (badem, fındık, ceviz, kaju …)",
+            .milk: "Süt ve süt ürünleri (laktoz dahil)", .nuts: "Sert kabuklu yemişler (badem, fındık, ceviz, kaju, pekan cevizi, Brezilya fındığı, antep fıstığı, makadamya)",
             .celery: "Kereviz", .mustard: "Hardal", .sesame: "Susam", .sulphites: "Kükürt dioksit ve sülfitler",
             .lupin: "Acı bakla (lupin)", .molluscs: "Yumuşakçalar (midye, kalamar, salyangoz)"
         ],
@@ -222,7 +234,7 @@ struct CardLanguage: Identifiable, Equatable {
         names: [
             .gluten: "Γλουτένη (σιτάρι, σίκαλη, κριθάρι, βρώμη)", .crustaceans: "Καρκινοειδή (γαρίδες, καβούρια, αστακός)",
             .eggs: "Αυγά", .fish: "Ψάρια", .peanuts: "Αράπικα φιστίκια", .soy: "Σόγια",
-            .milk: "Γάλα και γαλακτοκομικά (και λακτόζη)", .nuts: "Ξηροί καρποί (αμύγδαλα, φουντούκια, καρύδια, κάσιους …)",
+            .milk: "Γάλα και γαλακτοκομικά (και λακτόζη)", .nuts: "Ξηροί καρποί (αμύγδαλα, φουντούκια, καρύδια, κάσιους, πεκάν, καρύδια Βραζιλίας, φιστίκια Αιγίνης, μακαντάμια)",
             .celery: "Σέλινο", .mustard: "Μουστάρδα", .sesame: "Σουσάμι", .sulphites: "Διοξείδιο του θείου και θειώδη",
             .lupin: "Λούπινο", .molluscs: "Μαλάκια (μύδια, καλαμάρια, σαλιγκάρια)"
         ],

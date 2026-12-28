@@ -97,7 +97,7 @@ struct CheckResultView: View {
             // Leiste mit Hintergrund, damit gescrollter Text nicht unter der Uhr durchscheint (Design-Prüfung Lauf 2).
             // Lauf 7 (D46): deckend im Seitengrund statt durchscheinend, sonst schimmert das große Urteil beim
             // Scrollen unscharf hinter "Schließen" und "Prüfbericht" durch.
-            .toolbarBackground(CheckResultView.barBackground, for: .navigationBar)
+            .toolbarBackground(CheckResultView.headerMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -196,10 +196,14 @@ struct CheckResultView: View {
     /// Grund der Kopf- und der Knopfleiste: derselbe wie die Seite (Lauf 9: Leinen, dunkel #1E1A17). Deckend, damit
     /// zwischen Beleg und Fertig-Knopf kein Text durchscheint (Mangel F3).
     static let barBackground: Color = Palette.linen
-    /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf.
-    static let fadeHeight: CGFloat = 24
-    /// D24: Abstand unter dem letzten Inhalt (vorher 24).
-    static let bottomPadding: CGFloat = 40
+    /// Lauf 7 (D46): Höhe des Verlaufs über dem Knopf. Lauf 15 (O8): 32 statt 24.
+    static let fadeHeight: CGFloat = 32
+    /// D24: Abstand unter dem letzten Inhalt (vorher 24). Lauf 15 (O8): 64 statt 40 – die letzte Zeile wurde vom
+    /// Fertig-Knopf abgeschnitten; jetzt liegt sie auch am Ende über dem Verlauf frei.
+    static let bottomPadding: CGFloat = 64
+    /// Lauf 15 (O8): Kopfleiste beim Scrollen mit Material (vorher deckendes Leinen, der Kopf wirkte wie
+    /// abgeschnitten). Sehr dicht, damit das große Urteil nicht unscharf durchschimmert (D46).
+    static let headerMaterial: Material = .ultraThickMaterial
 
     private func save() {
         // Das Beispiel-Ergebnis wird nie als echte Prüfung gespeichert, außer für die Bildschirmfotos (Lauf 4, N9).

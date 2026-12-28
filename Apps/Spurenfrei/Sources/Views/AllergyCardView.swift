@@ -207,6 +207,8 @@ struct AllergyCardScreen: View {
                 Text(line)
                     .font(.system(size: previewAllergenSize, weight: .heavy))
                     .foregroundStyle(PreviewStyle.ink)
+                    // Lauf 15 (O1): auch in der Vorschau nie gekürzt.
+                    .lineLimit(FullCardView.allergenLineLimit)
                     .fixedSize(horizontal: false, vertical: true)
                 if index < lines.count - 1 { DottedRule() }
             }
@@ -266,12 +268,20 @@ struct CardLanguagePicker: View {
     var body: some View {
         // Lauf 12 (L6): rechts fest ein Knopf „Alle 10“ mit der ganzen Liste. Die Reihe davor blendet sichtbar aus
         // (vorher wirkte „Español“ am Rand hart abgeschnitten, und dass es zehn Sprachen gibt, war nicht zu sehen).
+        // Lauf 15 (O2): „Alle 10“ steht fest links, die Reihe läuft rechts bis an den Bildschirmrand und blendet dort weich
+        // aus (vorher überdeckte „Alle 10“ rechts hart die letzte sichtbare Sprache, z. B. „Français“). Links blendet die
+        // Reihe beim Scrollen ebenfalls kurz aus, damit nichts hart an „Alle 10“ abbricht.
         HStack(spacing: 6) {
-            chips
             allMenu
-                .padding(.trailing, inset)
+                .padding(.leading, inset)
+            chips
         }
     }
+
+    /// Lauf 15 (O2): „Alle 10“ fest links (vorher rechts über der Reihe).
+    static let allMenuLeading = true
+    /// Lauf 15 (O2): weiche Kante links neben „Alle 10“.
+    static let leadingFadeWidth: CGFloat = 12
 
     /// Lauf 12 (L6): Menü mit allen Sprachen (die gewählte mit Haken).
     private var allMenu: some View {
@@ -332,12 +342,14 @@ struct CardLanguagePicker: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
-            .padding(.leading, inset)
+            .padding(.leading, CardLanguagePicker.leadingFadeWidth)
             .padding(.trailing, CardLanguagePicker.fadeWidth)
         }
         // Lauf 9 (Mangel F7): rechts eine Ausblendkante, damit sichtbar ist, dass weitere Sprachen folgen.
         .mask(
             HStack(spacing: 0) {
+                LinearGradient(colors: [Color.black.opacity(0), Color.black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: CardLanguagePicker.leadingFadeWidth)
                 Color.black
                 LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .leading, endPoint: .trailing)
                     .frame(width: CardLanguagePicker.fadeWidth)
@@ -496,6 +508,8 @@ struct FullCardView: View {
     /// Lauf 12 (L5): Reihenfolge der Versuche (getestet).
     enum Fit: String, CaseIterable { case regular, compact, scrolling }
     static let fitOrder: [Fit] = [.regular, .compact, .scrolling]
+    /// Lauf 15 (O1, Sicherheit): Allergene und Beispiele haben auf der Karte keine Zeilengrenze (getestet).
+    static let allergenLineLimit: Int? = nil
 
     /// Inhalt der Karte; `compact` = kleinere Schrift und engere Abstände.
     private func cardBody(_ content: CardContent, compact: Bool) -> some View {
@@ -551,11 +565,15 @@ struct FullCardView: View {
         let parts = CardLanguage.split(text)
         return VStack(alignment: .leading, spacing: 2) {
             Text(parts.head).font(.system(size: compact ? compactHead : scaledHead, weight: .heavy))
+                .lineLimit(FullCardView.allergenLineLimit)
                 .fixedSize(horizontal: false, vertical: true)
             if let examples = parts.examples {
+                // Lauf 15 (O1, Sicherheit): Beispiele nie kürzen – mehrzeilig, ohne Zeilengrenze und ohne Verkleinern
+                // auf Auslassung; passt die Karte nicht, greift die kleinere Fassung oder das Scrollen (ViewThatFits).
                 Text(examples)
                     .font(.system(size: compact ? compactExamples : scaledExamples))
                     .foregroundStyle(Color(hex: 0x3A3F47))
+                    .lineLimit(FullCardView.allergenLineLimit)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

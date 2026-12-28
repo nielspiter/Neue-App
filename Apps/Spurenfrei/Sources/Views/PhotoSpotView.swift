@@ -80,8 +80,13 @@ enum PhotoSpot {
             let left = max(0, line.minX - side), right = min(1, line.maxX + side)
             return CGRect(x: left, y: top, width: right - left, height: bottom - top)
         }
-        let width = min(1, max(1 / factor, word.width * 1.4))
-        let left = min(max(0, word.midX - width / 2), 1 - width)
+        // Lauf 15 (O9): Der Ausschnitt bleibt innerhalb der gelesenen Zeile (plus etwas Rand) und mittig auf dem Wort.
+        // Vorher reichte er bis an den Bildrand, und links stand ein 60-px-Block der roten Packung im Ausschnitt.
+        let side = line.height * cropLineSide
+        let low = max(0, min(line.minX - side, word.minX))
+        let high = min(1, max(line.maxX + side, word.maxX))
+        let width = min(high - low, max(1 / factor, word.width * 1.4))
+        let left = min(max(low, word.midX - width / 2), high - width)
         return CGRect(x: left, y: top, width: width, height: bottom - top)
     }
 
@@ -91,6 +96,8 @@ enum PhotoSpot {
     /// (Anteil der Zeilenhöhe), damit Nachbarzeilen nicht halb hineinragen (vorher 4 % der Bildbreite, 60 % der Höhe).
     static let cropSideMargin: CGFloat = 0.06
     static let cropLineMargin: CGFloat = 0.25
+    /// Lauf 15 (O9): Rand links/rechts der Zeile beim Wort-Ausschnitt (Anteil der Zeilenhöhe).
+    static let cropLineSide: CGFloat = 0.5
 
     /// Lauf 12 (Y4): Welche Zeilen enthalten den Suchbegriff? Zuerst eine Zeile allein, dann zwei aufeinander folgende
     /// Zeilen zusammen (Wortgruppe über den Umbruch), zuletzt das längste Wort der Gruppe (ab 4 Buchstaben) allein.
@@ -205,17 +212,19 @@ struct PhotoSpotView: View {
                                 .textSelection(.enabled)
                         }
                     }
-                    Group {
-                        if searching {
-                            Label(T("spot.searching"), systemImage: "text.magnifyingglass")
-                        } else if spot != nil {
-                            Label(T("spot.found", term), systemImage: "viewfinder")
-                        } else {
-                            Label(T("spot.notfound", term), systemImage: "eye")
+                    // Lauf 15 (O9): keine Bildunterschrift „… ist rot umrandet“ mehr, wenn die Stelle gefunden ist
+                    // (der Rahmen zeigt es). Nur beim Suchen und wenn nichts gefunden wurde, steht eine Zeile da.
+                    if PhotoSpotView.showsStatus(searching: searching, found: spot != nil) {
+                        Group {
+                            if searching {
+                                Label(T("spot.searching"), systemImage: "text.magnifyingglass")
+                            } else {
+                                Label(T("spot.notfound", term), systemImage: "eye")
+                            }
                         }
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(Color.readableSecondary)
                     }
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(Color.readableSecondary)
                     if let upright {
                         photo(upright)
                     } else {
@@ -234,9 +243,10 @@ struct PhotoSpotView: View {
                 }
             }
         }
-        // Halbe Höhe zuerst (Nebenbei, Lauf 2): Das Foto füllt das Blatt, statt unten eine leere Fläche zu lassen.
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        // Halbe Höhe zuerst (Nebenbei, Lauf 2). Lauf 15 (O9): gleich volle Höhe, damit das ganze Foto sichtbar ist
+        // (vorher unten abgeschnitten), und nur eine Schließen-Form („Schließen“ oben) – ohne Griff-Strich.
+        .presentationDetents([.large])
+        .presentationDragIndicator(.hidden)
         .task {
             // Lauf 13 (Z2): aufrecht und verkleinert abseits des Hauptthreads, Ausschnitt einmal danach.
             // Lauf 14 (AB2): Texterkennung auf dem Originalfoto (`PhotoSpot.searchImage`), gleichzeitig mit dem
@@ -291,6 +301,9 @@ struct PhotoSpotView: View {
 
     /// Lauf 12 (L10): Zoom des ganzen Fotos zwischen 1- und 4-fach; Doppeltippen 2,5-fach.
     static func clampedZoom(_ value: CGFloat) -> CGFloat { min(max(value, 1), maxZoom) }
+
+    /// Lauf 15 (O9): Statuszeile nur beim Suchen oder ohne Fund (gefunden: keine Bildunterschrift).
+    static func showsStatus(searching: Bool, found: Bool) -> Bool { searching || !found }
     static let maxZoom: CGFloat = 4
     static let doubleTapZoom: CGFloat = 2.5
     /// Lauf 12 (L10): Rahmen des Ausschnitts.

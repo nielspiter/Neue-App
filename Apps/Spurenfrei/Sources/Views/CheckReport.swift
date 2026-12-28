@@ -286,29 +286,30 @@ struct CheckReport: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Kasten bei „Kein Treffer“: Papier auf der Schiefer-Tönung, Info-Zeichen, zuerst "Das ist keine Garantie …".
+    /// Hinweis bei „Kein Treffer“. Lauf 15 (O4): nur noch ein kurzer Hinweis direkt auf der Schiefer-Tönung, ohne
+    /// eigenen Papier-Kasten (vorher drei Flächenfarben übereinander) und ohne erneutes „keine Garantie“ – das steht
+    /// schon in der Überschrift. Steht ohne Scrollen sichtbar direkt unter der Begründung.
     private var guaranteeBox: some View {
-        let shape = RoundedRectangle(cornerRadius: CheckReport.promiseCorner, style: .continuous)
-        return HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "info.circle")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Palette.blueGrey)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { index, line in
+                ForEach(Array(CheckReport.promiseLines.enumerated()), id: \.offset) { _, line in
                     Text(line)
-                        .font(theme.font(.subheadline, weight: index == 0 ? .semibold : .regular))
+                        .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
-        .padding(CheckReport.promisePadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.paper, in: shape)
-        .overlay(shape.strokeBorder(Palette.promise.opacity(0.35), lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
+
+    /// Lauf 15 (O4): der Hinweis hat keine eigene Fläche mehr (getestet).
+    static let promiseHasBox = false
 
     /// Mono-Kopf über der Liste: "ZUTATENLISTE" bzw. "ZUTATENLISTE · NACH MILCH DURCHSUCHT"; rechts der Sprachwechsel.
     /// Lauf 12 (Y3): „Zutatenliste · Gesucht: Milch, Eier, Erdnüsse“ – Aufzählung nach dem Doppelpunkt, in keiner
@@ -629,7 +630,9 @@ struct CheckReport: View {
     }
 
     /// Lauf 6 (M3): Der Warnsatz "Das ist keine Garantie …" steht im Beleg wieder sichtbar, zuerst und in Tinte.
-    static var promiseLines: [String] { [T("verdict.none.sub"), T("next.none")] }
+    /// Lauf 15 (O4): ein kurzer Hinweis „Bei schwerer Allergie das Etikett immer selbst lesen. Rezepturen ändern
+    /// sich.“ – „keine Garantie“ steht jetzt in der Überschrift (vorher hier ein zweites Mal).
+    static var promiseLines: [String] { [T("verdict.none.hint")] }
 
     /// Lauf 6 (M3): "Bei schwerer Allergie immer das Etikett selbst lesen …" steht bei jedem Urteil, auch bei "kein Treffer".
     static func showsAskSource(_ verdict: Verdict) -> Bool { true }
@@ -806,7 +809,17 @@ struct CheckReport: View {
             Text(T("report.others", others.count)).font(theme.font(.subheadline, weight: .semibold))
         }
         .tint(theme.accent)
+        // Lauf 15 (O8): eigene Karte auf Papier (vorher lose auf dem Leinen zwischen Beleg und Hinweisen).
+        .padding(CheckReport.othersPadding)
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: CheckReport.othersCorner, style: .continuous)
+            .strokeBorder(Palette.dots, lineWidth: 1))
     }
+
+    /// Lauf 15 (O8): „Weitere Allergene im Produkt“ als eigene Karte.
+    static let othersInCard = true
+    static let othersPadding: CGFloat = 14
+    static let othersCorner: CGFloat = 14
 
     // MARK: Hinweise
 
@@ -884,11 +897,12 @@ struct CrossCheck: Identifiable {
 
     static func make(person: Person, analysis: AllergenAnalysis, theme: Theme) -> CrossCheck {
         let verdict = AllergenCheck.verdict(for: analysis, profile: person.profile)
-        let name: String? = person.isMe ? nil : person.name
         let tone = VerdictTone.of(verdict)
+        // Lauf 15 (O4): „Ich: nicht geeignet (2 Treffer) ›“ statt „Für dich: Nicht für dich · 2 Treffer“ (holprig,
+        // brach um). Links der Name wie im Personen-Umschalter, dann ein kurzes Urteil in der Farbe der Stärke.
         return CrossCheck(id: person.id, isMe: person.isMe,
-                          title: person.isMe ? T("cross.for.me") : T("cross.for", person.name),
-                          headline: VerdictStyle.headline(verdict, personName: name, theme: theme),
+                          title: person.isMe ? T("person.me") : person.name,
+                          headline: status(for: verdict),
                           hitCount: verdict.hits.count,
                           color: tone.headline,
                           level: verdict.level,
@@ -902,7 +916,17 @@ struct CrossCheck: Identifiable {
         case .contains: return "xmark.octagon.fill"
         case .traces: return verdict.tracesMatter ? "xmark.octagon.fill" : "exclamationmark.triangle.fill"
         case .unclear: return "questionmark.diamond.fill"
-        case .nothingFound: return "magnifyingglass"
+        case .nothingFound: return NoHitMark.symbol
+        }
+    }
+
+    /// Lauf 15 (O4): kurzes Urteil im Querverweis: meiden → „nicht geeignet“, Spur ohne schwere Allergie →
+    /// „Vorsicht, Spuren“, sonst „unklar“. Nie ein beruhigendes Wort (bei „Kein Treffer“ steht die Person nicht da).
+    static func status(for verdict: Verdict) -> String {
+        switch VerdictTone.of(verdict) {
+        case .avoid: return T("cross.status.avoid")
+        case .caution: return verdict.level == .traces ? T("cross.status.traces") : T("cross.status.unclear")
+        case .clear, .neutral: return T("cross.status.unclear")
         }
     }
 
@@ -920,9 +944,10 @@ struct CrossCheck: Identifiable {
 
     /// Lauf 10 (V6): „· 4 Treffer“ nur mit Treffern (sonst stünde „0 Treffer“ neben „unklar“).
     /// Text wie `HitSummary.countLine`, hier ohne View-Aufruf (CrossCheck ist kein MainActor-Typ).
+    /// Lauf 15 (O4): in Klammern „(2 Treffer)“ statt „· 2 Treffer“.
     var countSuffix: String {
         guard hitCount > 0 else { return "" }
-        return " · " + (hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount))
+        return " (" + (hitCount == 1 ? T("bon.hits.one") : T("bon.hits.many", hitCount)) + ")"
     }
 }
 

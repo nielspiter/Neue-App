@@ -206,7 +206,14 @@
 
 "reason.ai.dish" = "Visível ou habitual: %@";
 "reason.ai.label" = "Não encontrado no texto lido, mas suspeito pela IA: %@";
-"reason.contains" = "%1$@ conta como %2$@";
+"reason.contains" = "%1$@: faz parte do grupo %2$@";
+"verdict.none.headline.for" = "Nenhuma correspondência para %@ – sem garantia";
+"verdict.none.hint" = "Com uma alergia grave, lê sempre o rótulo tu mesmo. As receitas mudam.";
+"cross.status.avoid" = "não adequado";
+"cross.status.traces" = "cuidado, vestígios";
+"cross.status.unclear" = "incerto";
+"plan.watch.custom" = "Adiciona os teus próprios ingredientes, como o kiwi, no perfil.";
+"home.recent" = "Verificados recentemente";
 "reason.custom" = "Consta do ingrediente: %@";
 "reason.custom.possible" = "Talvez no ingrediente (dentro de uma palavra): %@";
 "reason.menu" = "Provavelmente em: %@";
