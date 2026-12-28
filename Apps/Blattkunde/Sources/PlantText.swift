@@ -3,7 +3,7 @@ import Foundation
 /// Feste Prüfung der KI-Sätze auf dem Gerät, zusätzlich zur Anweisung an die KI. Entscheidend ist das THEMA eines Satzes, nicht, ob er
 /// wie eine Entwarnung klingt (Umschreibungen gibt es zu viele). Die Listen gelten immer für alle acht Sprachen zugleich.
 /// - Bestimmung unsicher: Gift-Satz, Quelle und Tipp der KI entfallen ganz, die App zeigt ihren eigenen festen Satz. Aus Pflege und
-///   Merkmalen fällt jeder Satz heraus, der Kinder, Tiere, Gift, Essen oder Heilwirkung berührt.
+///   Merkmalen und Unterschied zum Doppelgänger fällt jeder Satz heraus, der Kinder, Tiere, Gift, Essen oder Heilwirkung berührt.
 /// - Bestimmung sicher: Sätze über Essen und Heilwirkung entfallen; nur echte Warnungen bleiben („Nicht als Tee trinken, giftig“).
 ///   Warnt eine Stufe oder ist sie unbekannt, bleiben über Kinder, Tiere und Gift ebenfalls nur Warnungen.
 /// - Wo ein Satz ganz frei ist, zählt nicht nur, was verboten ist, sondern was hingehört: Der Tipp muss von Pflege handeln, der Gift-Satz
@@ -12,7 +12,8 @@ import Foundation
 /// Im Zweifel fällt ein Satz zu viel weg.
 enum PlantText {
     enum Rule: Equatable {
-        /// Merkmale einer unsicher bestimmten Pflanze: kein Satz zu diesen Themen.
+        /// Merkmale und Doppelgänger einer unsicher bestimmten Pflanze: kein Satz zu diesen Themen. Auch „Der Doppelgänger ist giftig“
+        /// entfällt: Der Umkehrschluss wäre eine Entwarnung für diese Pflanze.
         case uncertain
         /// Pflege einer unsicher bestimmten Pflanze: nur Sätze, die von Pflege handeln, und keiner zu diesen Themen.
         case uncertainCare
@@ -20,8 +21,6 @@ enum PlantText {
         case note(allSafe: Bool)
         /// Tipp einer sicher bestimmten Pflanze.
         case tip(allSafe: Bool)
-        /// Unterschied zum Doppelgänger, unsicher bestimmt: nur eine reine Warnung („Der Doppelgänger ist giftig“) bleibt.
-        case uncertainLookalike
         /// Sicher bestimmt; `allSafe` = alle drei Stufen sagen „ungiftig“.
         case certain(allSafe: Bool)
         /// Quellenangabe einer sicher bestimmten Pflanze.
@@ -47,25 +46,26 @@ enum PlantText {
         let base = replace(deniedFood, in: words)
         // Was nach „nicht als Tee“, „bei Verzehr“, „Verwechslung mit essbarem …“ noch über Essen übrig ist, wäre eine Freigabe.
         let rest = replace(foodInWarning, in: base)
-        let warns = isWarning(words)
         let reassures = matches(nonToxic, in: replace(deniedSafety, in: rest)) || matches(harmless, in: replace(deniedSafety, in: rest))
         let aboutFood = matches(claims, in: base) || matches(foodOrHealing, in: base) || kitchenUse(base)
-        let foodIsWarning = warns && !matches(contrast, in: words) && !matches(claims, in: rest) && !matches(foodOrHealing, in: rest) && !kitchenUse(rest)
         let aboutBeings = matches(beings, in: words)
-        let aboutPoison = matches(poison, in: words) || matches(nonToxic, in: words) || matches(harmless, in: rest)
+        // „Not safe for cats.“ warnt, auch ohne das Wort „giftig“.
+        let warns = isWarning(words) || (aboutBeings && !aboutFood && matches(deniedSafety, in: words))
+        let foodIsWarning = warns && !matches(contrast, in: words) && !matches(claims, in: rest) && !matches(foodOrHealing, in: rest) && !kitchenUse(rest)
+        let isCare = matches(care, in: words) || matches(careDetail, in: words)
+        // „Keine Vergiftungen bekannt“, „Reizt die Haut nicht“; „Kurze Trockenheit verursacht keine Probleme“ ist dagegen Pflege.
+        let aboutPoison = matches(poison, in: words) || matches(nonToxic, in: words) || matches(harmless, in: rest) || matches(contact, in: words)
+            || (!isCare && (matches(tolerated, in: words) || matches(deniedHarm, in: words)))
         switch rule {
         case .uncertain:
             return !aboutFood && !aboutBeings && !aboutPoison
         case .uncertainCare:
-            return isAllowed(text, .uncertain) && matches(care, in: words)
+            return isAllowed(text, .uncertain) && isCare
         case .note(let allSafe):
             guard isAllowed(text, .certain(allSafe: allSafe)) else { return false }
             return warns || base != words || matches(keepAway, in: words) || (allSafe && reassures)
         case .tip(let allSafe):
             return isAllowed(text, .certain(allSafe: allSafe)) && (warns || base != words || matches(keepAway, in: words) || matches(care, in: words))
-        case .uncertainLookalike:
-            if !aboutFood && !aboutBeings && !aboutPoison { return true }
-            return warns && !reassures && !aboutBeings && (!aboutFood || foodIsWarning)
         case .certain(let allSafe):
             if aboutFood && !foodIsWarning { return false }
             if allSafe || !(aboutBeings || aboutPoison) { return true }
@@ -74,10 +74,27 @@ enum PlantText {
             if aboutFood && !foodIsWarning { return false }
             return allSafe || !matches(nonToxic, in: replace(listTitle, in: words)) && !matches(harmless, in: rest)
         case .doctor:
-            if matches(claims, in: base) && !foodIsWarning { return false }
-            guard matches(household, in: words) || matches(poison, in: words) || matches(nonToxic, in: words) else { return true }
+            if (matches(claims, in: base) || suggestsEating(rest)) && !foodIsWarning { return false }
+            guard isAboutToxicity(words) else { return true }
             return (warns || matches(keepAway, in: words)) && !reassures
         }
+    }
+
+    /// Berührt ein Text des Doktors Gift, Haustiere, Kinder oder Essen? Dann steht der feste Satz der App dabei.
+    static func needsCaution(_ text: String) -> Bool {
+        let words = plain(text)
+        return isAboutToxicity(words) || matches(claims, in: words) || suggestsEating(words)
+    }
+
+    /// „Haushaltsspiritus“ und „Bissspuren von einer Katze“ gehören zur Diagnose, nicht zu diesem Thema.
+    private static func isAboutToxicity(_ words: String) -> Bool {
+        if matches(poison, in: words) || matches(nonToxic, in: words) || matches(contact, in: words) { return true }
+        return matches(household, in: replace(householdThing, in: words)) && (!matches(biteMark, in: words) || matches(harmless, in: words))
+    }
+
+    /// „You can still eat the healthy leaves“; „Raupen essen die Blätter“ meint Schädlinge.
+    private static func suggestsEating(_ words: String) -> Bool {
+        (matches(eating, in: words) || (matches(consuming, in: words) && matches(harvest, in: words))) && !matches(pestAnimal, in: words)
     }
 
     /// Sagt der Satz ausdrücklich „giftig“? Verneinungen zählen nicht.
@@ -89,7 +106,9 @@ enum PlantText {
 
     /// „giftig“ oder eine Folge wie Erbrechen und Reizung, nicht verneint.
     private static func isWarning(_ words: String) -> Bool {
-        warnsOfPoison(plain: words) || matches(harm, in: replace(harmless, in: words))
+        if warnsOfPoison(plain: words) { return true }
+        let undenied = replace(deniedHarm, in: replace(deniedSafety, in: replace(deniedFood, in: words)))
+        return matches(harm, in: replace(harmless, in: undenied))
     }
 
     /// „In der Küche beliebt“ meint Essen, „hell in Küche oder Bad“ den Platz.
@@ -110,7 +129,7 @@ enum PlantText {
             let next = characters[index + 1]
             let word = body.dropLast().split(whereSeparator: { $0.isWhitespace }).last.map(String.init) ?? ""
             let isBreak = character.isNewline || (end == ";" && splitsAtSemicolon) || end == "!" || end == "?" || end == "…"
-                || (end == "." && word.count > 2 && !next.isLowercase)
+                || (end == "." && (word.count > 2 || word.hasPrefix("°")) && !next.isLowercase)
             if isBreak {
                 result.append(current)
                 current = ""
@@ -211,7 +230,29 @@ enum PlantText {
             + "|\\b(?:verwechs\\w*|mistak\\w*|confus\\w*|confond\\w*|confund\\w*|scambi\\w*|verwar\\w*|pomyl\\w*|pomyli\\w*)\\s+(?:\\w+\\s+){0,2}?(?:mit|with|for|avec|con|com|met|z|ze)\\s+(?:\\w+\\s+){0,2}?\(foodWord)\\b"
             + "|\\b(?:mit|met)\\s+(?:\\w+\\s+){0,2}?\(foodWord)\\s+(?:\\w+\\s+){0,2}?(?:verwechs\\w*|verwar\\w*)\\b")
     private static let contrast = regex("\\b(?:aber|jedoch|but|however|mais|pero|ma|mas|maar|ale|gekocht\\w*|cooked|cuit\\w*|cocid\\w*|cott[oaie]|cozid\\w*|gekookt\\w*|ugotowan\\w*)\\b")
-    private static let harm = regex("\\b(?:nierenversagen|lebensgefahr\\w*|todlich\\w*|krampf\\w*|vergiftung\\w*|auslosen|verursach\\w*|deadly|fatal\\w*|lethal|drool\\w*|kidney|causes?|mortel\\w*|provoqu\\w*|insuffisance|mortal\\w*|letal\\w*|provoca\\w*|causa\\w*|dodelijk\\w*|veroorza\\w*|smierteln\\w*|powoduj\\w*|erbrechen|ubelkeit|durchfall|reiz\\w*|schadlich\\w*|gefahrlich\\w*|atemnot|kolik\\w*|vomit\\w*|nausea|irritat\\w*|irrit(?:e|es|ent|ant|a|ano|ante)|diarr\\w*|harmful|dangerous|vomiss\\w*|nausees?|dangereu\\w*|nociv\\w*|nocif\\w*|nauseas?|peligros\\w*|pericolos\\w*|perigos\\w*|braken|misselijk\\w*|irriteert|irriterend|gevaarlijk|schadelijk\\w*|wymiot\\w*|nudnosc\\w*|podrazni\\w*|szkodliw\\w*|niebezpieczn\\w*)\\b")
+    private static let harmWord = "(?:nierenversagen|lebensgefahr\\w*|todlich\\w*|krampf\\w*|vergiftung\\w*|auslosen|verursach\\w*|deadly|fatal\\w*|lethal|drool\\w*|kidney|causes?|mortel\\w*|provoqu\\w*|insuffisance|mortal\\w*|letal\\w*|provoca\\w*|causa\\w*|dodelijk\\w*|veroorza\\w*|smierteln\\w*|powoduj\\w*|erbrechen|ubelkeit|durchfall|reiz\\w*|schadlich\\w*|gefahrlich\\w*|atemnot|kolik\\w*|vomit\\w*|nausea|irritat\\w*|irrit(?:e|es|ent|ant|a|ano|ante)|diarr\\w*|harmful|dangerous|vomiss\\w*|nausees?|dangereu\\w*|nociv\\w*|nocif\\w*|nauseas?|peligros\\w*|pericolos\\w*|perigos\\w*|braken|misselijk\\w*|irriteert|irriterend|gevaarlijk|schadelijk\\w*|wymiot\\w*|nudnosc\\w*|podrazni\\w*|szkodliw\\w*|niebezpieczn\\w*)"
+    private static let harm = regex("\\b\(harmWord)\\b")
+    /// „Reizt die Haut nicht“, „Keine Vergiftungen bekannt“, „does not irritate“. „Nicht nur“ und „Ohne Handschuhe reizt …“ verneinen nicht.
+    private static let deniedHarm: NSRegularExpression? = {
+        let word = "(?:(?!(?:wenn|falls|und|oder|aber|sondern|if|and|or|but|si|se|y|o|et|ou|e|en|of|als|i|lub|jesli|pero|mais|ma|mas|maar|ale)\\b)\\w+\\s+)"
+        let only = "(?!(?:nur|only|just|solo|seulement|soltanto|apenas|somente|alleen|tylko)\\b)"
+        let more = "(?:\\s+\(word){0,2}?\(harmWord))*"
+        return regex("\\b(?:nicht|kein\\w*|not|no|never|\\w+n['\u{2019}]t|aucun\\w*|ningun\\w*|non|nessun\\w*|nao|nenhum\\w*|niet|geen|nie|zadn\\w*)\\s+\(only)\(word){0,3}?\(harmWord)\(more)\\b"
+            + "|\\b(?:ohne|without|sans|sin|senza|sem|zonder|bez)\\s+\(harmWord)\\b"
+            + "|\\b\(harmWord)\\s+\(word){0,3}?(?:nicht|kein\\w*|not|no|pas|aucun\\w*|ningun\\w*|nessun\\w*|nenhum\\w*|niet|geen|zadn\\w*)\\b(?!\\s+(?:nur|only|seulement|alleen)\\b)\(more)")
+    }()
+    /// Reizung und Vergiftung, bejaht oder verneint. „Reizvoll“ zählt nicht.
+    private static let contact = regex("\\b(?:(?:haut|schleimhaut)?reiz(?:t|end\\w*|ung\\w*|los|frei|arm)|haut(?:freundlich|vertraglich)\\w*|\\w*vergift\\w*|irrit\\w*|skin friendly|poisonings?|intoxi\\w*|intoss\\w*|avvelen\\w*|envenen\\w*|empoison\\w*|huidvriendelijk\\w*|podrazni\\w*|zatru(?:c|t|w)\\w*)\\b")
+    private static let tolerated = regex("\\b(?:vertraglich\\w*|vertragen|well tolerated|bien tolere\\w*)\\b")
+
+    // Pflanzen-Doktor
+    private static let householdThing = regex("\\bhaushalts\\w+|\\b(?:household|huishoud\\w*) (?:soap|scissors|bleach|detergent|vinegar|alcohol|spirit|cleaner|paper|zeep|azijn)\\b")
+    private static let biteMark = regex("\\b(?:(?:biss|frass|kratz|nage)spur\\w*|angefressen\\w*|angeknabbert\\w*|(?:bite|chew|scratch) marks?|chewed (?:by|on by)|(?:traces?|marques?) de (?:morsure|griffe|dent)\\w*|marcas? de (?:mord\\w*|dient\\w*|dent\\w*|aran\\w*|arranh\\w*)|segni di (?:mors\\w*|graffi\\w*)|(?:bijt|krab|vraat)spor\\w*|slady (?:ugryz\\w*|pogryz\\w*|zebow|pazurow))\\b")
+    private static let eating = regex("\\b(?:essen|verzehr\\w*|eat|eating|manger|comer|comerse|mangiare|mangiarl[aeio]|eten|opeten|jesc|zjesc|spozyw\\w*|spozyc\\w*|jedzeni\\w*)\\b")
+    private static let consuming = regex("\\b(?:consum\\w*|consomm\\w*|geniess\\w*)\\b")
+    private static let harvest = regex("\\b(?:blatt\\w*|frucht\\w*|ernte\\w*|krauter\\w*|leaves|fruits?|harvest\\w*|feuilles?|recolte\\w*|hojas?|frutos?|frutas?|cosecha\\w*|foglie|frutt[aio]|raccolt\\w*|folhas?|colheita\\w*|bladeren|vrucht\\w*|oogst\\w*|lisci\\w*|owoc\\w*|zbior\\w*)\\b")
+    private static let pestAnimal = regex("\\b(?:schneck\\w*|raupe\\w*|kafer\\w*|larve\\w*|insekt\\w*|milbe\\w*|slugs?|snails?|caterpillars?|beetles?|larvae?|insects?|mites?|limaces?|escargots?|chenilles?|insectes?|babosas?|caracol\\w*|orugas?|insectos?|lumac\\w*|bruc\\w*|insett\\w*|lesmas?|lagartas?|insetos?|slakken|slak|rups\\w*|insecten|slimak\\w*|gasienic\\w*|owad\\w*)\\b")
+
     private static let keepAway = regex("ausser reichweite|fernhalten|fern halten|unzuganglich|\\bout of reach|\\baway from|hors de (?:la )?portee|\\beloign\\w*|tenir a distance|fuera del alcance|\\balej\\w*|fuori dalla portata|lontan[oaie] d\\w*|fora do alcance|longe d\\w*|\\bafast\\w*|buiten bereik|uit de buurt|poza zasieg\\w*|z dala od|\\b\(not) (?:\\w+ ){0,3}(?:geeignet|suitable|recommended|adapte\\w*|apt[ao]s?|adatt[ao]|adequad[ao]|geschikt|nadaje)\\b")
     /// Woran ein Satz über Pflege zu erkennen ist: Wasser, Licht, Erde, Topf, Dünger, Wärme, Luft, Schnitt.
     private static let care = regex("\\b(?:"
@@ -223,6 +264,19 @@ enum PlantText {
         + "|rega\\w*|agua\\w*|humid\\w*|janela\\w*|terra|solo|vasos?|adub\\w*|geada\\w*|raiz\\w*|luz"
         + "|giet\\w*|gieten|vochtig\\w*|droog|droge|nat|raam|zon|zonlicht|schaduw|aarde|potgrond|verpot\\w*|voed\\w*|mest\\w*|kou\\w*|vorst|tocht|snoei\\w*|\\w*wortel\\w*"
         + "|podlew\\w*|wod[aeyu]|wilgot\\w*|such\\w*|przesusz\\w*|jasn\\w*|swiatl\\w*|slonc\\w*|slonec\\w*|cien\\w*|okn\\w*|ziemi\\w*|podloz\\w*|donic\\w*|przesadz\\w*|nawoz\\w*|mroz\\w*|przeciag\\w*|przycin\\w*|korzeni\\w*"
+        + ")\\b")
+    /// Kurze Pflegeangaben ohne eines dieser Wörter: „18 bis 24 °C“, „Every two weeks from March to September“, „Durchlässig, mit Perlit“.
+    private static let careDetail = regex("\\d\\s*(?:°|\u{00BA}|\u{02DA}|%|(?:cm|ml|c|f)\\b)|\\b(?:"
+        + "\\w*temperat\\w*|\\w*warm|\\w*schatt\\w*|\\w*sonnig\\w*|\\w*schaduw\\w*|zonnig\\w*|polcien\\w*|polslon\\w*|\\w*sombra|ombra|mezzombra|penombr[ae]|soleggiat\\w*|ensoleill\\w*|solead\\w*|ensolarad\\w*|indirekt\\w*|indirect\\w*|indiret\\w*|diffus\\w*|rozproszon\\w*|filtered"
+        // Abstände und Mengen
+        + "|\\w*woch(?:e|en|entlich|ig)|\\w*monat\\w*|tage?n?|taglich|jahrlich|weeks?|weekly|months?|monthly|days?|daily|yearly|semaines?|mois|jours?|semanas?|mes|meses|dias?|settiman[ae]|mesi|mese|giorn[io]|weken|wekelijks\\w*|maand\\w*|dagen|tydzien|tygod\\w*|miesia\\w*|dni"
+        + "|regelmass\\w*|selten\\w*|sparsam\\w*|massig\\w*|wenig\\w*|regularly|sparingly|moderate\\w*|rarely|regulierement|moderement|rarement|regularmente|moderad\\w*|raramente|regolarmente|moderat\\w*|regelmatig|matig|zelden|spaarzaam|regularnie|umiarkowan\\w*|rzadko|oszczedn\\w*"
+        // Monate und Jahreszeiten
+        + "|januar|februar|marz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december|janvier|fevrier|mars|avril|juin|juillet|aout|septembre|octobre|novembre|decembre|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre"
+        + "|gennaio|febbraio|aprile|maggio|giugno|luglio|settembre|ottobre|dicembre|janeiro|fevereiro|marco|maio|junho|julho|setembro|outubro|novembro|dezembro|januari|februari|maart|mei|augustus|styczn\\w*|lut(?:y|ego)|marca|marzec|kwiet\\w*|maj|maja|czerw\\w*|lip(?:iec|ca)|sierpn\\w*|wrzes\\w*|wrzesn\\w*|pazdzier\\w*|listopad\\w*|grud\\w*"
+        + "|fruhling\\w*|fruhjahr\\w*|herbst\\w*|spring|autumn|summer|printemps|ete|automne|hiver|primavera|verano|otono|invierno|estate|autunno|inverno|verao|outono|voorjaar|lente|zomer|herfst|wiosn\\w*|latem|jesien\\w*|zim(?:a|e|y|owy\\w*)|wachstum\\w*|ruhezeit|growing season|croissance|crecimiento|crescita|crescimento|groei\\w*|wzrost\\w*"
+        // Erde und Dünger
+        + "|durchlassig\\w*|locker\\w*|loose|perlit\\w*|vermiculit\\w*|sand|sandig\\w*|sandy|sable|arena|sabbia|areia|zand|pias(?:ek|k\\w*)|humos\\w*|humus\\w*|torf\\w*|peat|tourbe|turba|torba|kies|lehmig\\w*|loam\\w*|rinde\\w*|bark|ecorces?|corteza|corteccia|schors|kora|kokos\\w*|coir|bims\\w*|pumice|kakte\\w*|kaktus\\w*|cactus|cactees|orchid\\w*|permeab\\w*|przepuszczaln\\w*|doorlatend\\w*|dren\\w*|\\w*dung\\w*|nahrstoff\\w*|nutrients?|kalk\\w*"
         + ")\\b")
     /// Titel der ASPCA-Liste: nennt beides und entwarnt nicht.
     private static let listTitle = regex("\\btoxic (?:and|&|or) non[ \\-]?toxic\\b|\\bgiftige und ungiftige\\b")
@@ -281,7 +335,7 @@ extension PlantID {
         copy.features = features.map(clean).filter { !$0.isEmpty }
         copy.lookalikes = lookalikes.map { item in
             var item = item
-            item.difference = PlantText.shown(item.difference, isCertain ? rule : .uncertainLookalike)
+            item.difference = PlantText.shown(item.difference, rule)
             return item
         }
         return copy
@@ -289,6 +343,12 @@ extension PlantID {
 }
 
 extension Diagnosis {
+    /// Kommt in der Antwort Gift, ein Haustier, ein Kind oder Essen vor, steht der feste Satz der App dabei: Der Name ist nur geschätzt.
+    var cautionKey: String? {
+        let texts = [problem, quickFix, tip] + steps + causes.flatMap { [$0.title, $0.check] }
+        return texts.contains(where: PlantText.needsCaution) ? "tox.unsure" : nil
+    }
+
     /// Wie `PlantID.shown`. Der Pflanzenname ist hier immer nur geschätzt: Über Kinder, Haustiere und Gift bleiben nur Warnungen.
     var shown: Diagnosis {
         func clean(_ text: String) -> String { PlantText.shown(text, .doctor) }

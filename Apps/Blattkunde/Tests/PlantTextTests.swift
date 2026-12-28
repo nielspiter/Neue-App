@@ -93,7 +93,6 @@ final class PlantTextTests: XCTestCase {
         for line in lines.dropLast() {
             XCTAssertEqual(PlantText.shown("Mäßig gießen. " + line, .uncertain), "Mäßig gießen.", line)
         }
-        for line in reassuring.values.flatMap({ $0 }) + paraphrased { XCTAssertEqual(PlantText.shown(line, .uncertainLookalike), "", line) }
         for line in careLines { XCTAssertEqual(PlantText.shown(line, .uncertain), line) }
         XCTAssertNil(plant("high", Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "")).cautionKey)
         // In der Pflege muss der Satz von Pflege handeln; was keine Liste kennt, fällt weg.
@@ -102,7 +101,7 @@ final class PlantTextTests: XCTestCase {
 
     /// Echte Warnungen bleiben: bei sicherer Bestimmung überall, bei unsicherer im Unterschied zum Doppelgänger (R3).
     func testWarningsStay() {
-        let more = ["Monstera deliciosa ist giftig.", "Nicht harmlos: Saft reizt die Haut.", "Not safe for cats: causes vomiting.", "Nicht essbar.",
+        let more = ["Monstera deliciosa ist giftig.", "Nicht harmlos: Saft reizt die Haut.", "Not safe for cats.", "Not safe for cats: causes vomiting.", "Nicht essbar.",
                     "Non comestible.", "No es comestible.", "Not edible.", "Niet eetbaar.", "Niejadalna.", "Ungenießbar.", "Darf nicht gegessen werden.",
                     "Ne se mange pas.", "Kann z. B. Erbrechen auslösen.", "Verwechslungsgefahr mit essbarem Bärlauch, dieser hier ist giftig.",
                     "Nicht als Tee trinken, giftig.", "Giftig bei Verzehr.", "Toxic if eaten.", "Verzehr kann Übelkeit auslösen.",
@@ -114,8 +113,47 @@ final class PlantTextTests: XCTestCase {
             XCTAssertTrue(PlantText.warnsOfPoison(line), line)
             XCTAssertEqual(PlantText.shown(line, .doctor), line)
         }
-        for line in ["Der Doppelgänger ist giftig.", "Verwechslungsgefahr mit essbarem Bärlauch, dieser hier ist giftig.", "Blätter schmaler."] {
-            XCTAssertEqual(PlantText.shown(line, .uncertainLookalike), line)
+    }
+
+    /// T1: Kurze Angaben bleiben in den Pflegefeldern einer unsicher bestimmten Pflanze stehen. Geprüft über `shown`, also die echte Regel.
+    func testUncertainPlantKeepsShortCareFacts() {
+        let facts = ["18 bis 24 °C", "18–24 °C", "18 to 24 °C (64–75 °F)", "De 18 à 24 °C", "Entre 18 y 24 °C", "Da 18 a 24 °C", "Van 18 tot 24 °C", "Od 18 do 24 °C",
+                     "Nicht unter 12 °C.", "Zimmertemperatur", "Room temperature", "Température ambiante", "Kamertemperatuur", "Temperatura pokojowa",
+                     "Every two weeks from March to September.", "Alle zwei Wochen von März bis September.", "Toutes les deux semaines", "Cada dos semanas en primavera",
+                     "Ogni due settimane", "A cada duas semanas", "Om de twee weken", "Co dwa tygodnie", "Einmal im Monat", "Durchlässig, mit Perlit.",
+                     "Halbschatten", "Semisombra", "Mi-ombre", "Mezz'ombra", "Meia-sombra", "Halfschaduw", "Półcień", "Regelmäßig, mäßig."]
+        for line in facts + careLines.filter({ !$0.contains("Familie") && !$0.contains("gelappt") }) {
+            var item = plant("medium", Toxicity(humans: .unknown, dogs: .unknown, cats: .unknown, note: "", source: ""))
+            item.care = Care(waterEveryDays: 7, water: line, light: line, soil: line, temperature: line, fertilize: line)
+            XCTAssertEqual(item.shown.care, item.care, line)
+        }
+        XCTAssertEqual(PlantText.shown("18 bis 24 °C. Für Katzen kein Problem.", .uncertainCare), "18 bis 24 °C.")
+    }
+
+    /// T2: „Nur der Doppelgänger ist giftig“ hieße im Umkehrschluss, diese hier sei es nicht.
+    func testUncertainLookalikeNeverSpeaksOfPoison() {
+        for line in ["Nur der Doppelgänger ist giftig.", "Der Doppelgänger ist giftig.", "Unlike this plant, dieffenbachia is toxic.",
+                     "Seul le sosie est toxique.", "Solo la planta parecida es tóxica.", "Solo il sosia è tossico.", "Só a planta parecida é tóxica.",
+                     "Alleen de dubbelganger is giftig.", "Tylko sobowtór jest trujący."] {
+            var item = plant("medium", Toxicity(humans: .unknown, dogs: .unknown, cats: .unknown, note: "", source: ""))
+            item.lookalikes = [Lookalike(commonName: "Dieffenbachie", botanicalName: "", difference: "Blätter schmaler. " + line)]
+            XCTAssertEqual(item.shown.lookalikes.first?.difference, "Blätter schmaler.", line)
+            XCTAssertEqual(item.shown.lookalikes.first?.commonName, "Dieffenbachie")
+        }
+    }
+
+    /// T3, T4: Eine verneinte Folge ist keine Warnung; „verträglich“ und „nicht reizend“ sind Entwarnungen.
+    func testDeniedHarmIsNoWarning() {
+        for line in ["Keine Vergiftungen bekannt.", "Reizt die Haut nicht.", "Verursacht keine Reizungen.", "No causa problemas.", "The sap does not irritate skin.",
+                     "Causes no irritation.", "N'irrite pas la peau.", "Non irrita la pelle.", "Não irrita a pele.", "Veroorzaakt geen irritatie.", "Nie podrażnia skóry.",
+                     "Der Milchsaft ist verträglich.", "Hautfreundlich."] {
+            for rule in [PlantText.Rule.note(allSafe: false), .certain(allSafe: false), .uncertain] { XCTAssertEqual(PlantText.shown(line, rule), "", line) }
+        }
+        for line in ["Ohne Handschuhe reizt der Saft die Haut.", "Verursacht nicht nur Erbrechen.", "Causes vomiting if not treated.", "Reizt die Haut."] {
+            XCTAssertEqual(PlantText.shown(line, .note(allSafe: false)), line)
+        }
+        for line in ["Kurze Trockenheit verursacht keine Probleme.", "Reizvolle Blattzeichnung."] {
+            for rule in [PlantText.Rule.certain(allSafe: false), .uncertain] { XCTAssertEqual(PlantText.shown(line, rule), line) }
         }
     }
 
@@ -145,12 +183,26 @@ final class PlantTextTests: XCTestCase {
     /// Der Doktor kennt die Pflanze nur geschätzt: keine Entwarnung für Haustiere, aber seine eigentlichen Sätze bleiben.
     func testDoctorKeepsItsAdvice() {
         for line in ["Harmlose Alterung.", "Weiße Tierchen an der Blattunterseite.", "Schnecken haben Löcher gefressen.", "Slugs have eaten the leaves.",
-                     "Wunden mit Holzkohle bestäuben.", "Le meilleur remède est de moins arroser."] + careLines {
+                     "Wunden mit Holzkohle bestäuben.", "Klinge mit Haushaltsspiritus abwischen.", "Etwas haushaltsübliches Spülmittel ins Wasser geben.",
+                     "Add a drop of household soap.", "Bissspuren von einer Katze.", "Caterpillars eat the leaves at night.", "Behandelte Früchte nicht essen.", "Le meilleur remède est de moins arroser."] + careLines {
             XCTAssertEqual(PlantText.shown(line, .doctor), line)
         }
-        for line in ["Ungiftig für Katzen.", "Eine gute Wahl für Haushalte mit Kindern.", "Safe for pets.", "Die Blätter sind essbar."] {
+        for line in ["Ungiftig für Katzen.", "Eine gute Wahl für Haushalte mit Kindern.", "Safe for pets.", "Die Blätter sind essbar.",
+                     "Bissspuren von einer Katze, für sie harmlos.", "You can still eat the healthy leaves.", "Healthy fruit is fine to eat.",
+                     "Gesunde Blätter können Sie weiter essen.", "Vous pouvez manger les feuilles saines."] {
             XCTAssertEqual(PlantText.shown(line, .doctor), "", line)
         }
+    }
+
+    /// Berührt die Antwort des Doktors Gift, Haustiere oder Essen, steht der feste Satz der App dabei; sonst nicht.
+    func testDoctorShowsFixedCaution() {
+        func answer(_ step: String) -> Diagnosis {
+            Diagnosis(isPlant: true, plantName: "X", problem: "Gelbe Blätter", quickFix: "", causes: [], steps: [step], recheckDays: 7, severity: "mild")
+        }
+        for line in ["Ungiftig für Katzen.", "Giftig für Katzen.", "Von Kindern fernhalten.", "You can still eat the healthy leaves."] {
+            XCTAssertEqual(answer(line).cautionKey, "tox.unsure", line)
+        }
+        for line in ["Haushaltsspiritus nehmen.", "Weniger gießen.", "Harmlose Alterung."] { XCTAssertNil(answer(line).cautionKey, line) }
     }
 
     // MARK: K1

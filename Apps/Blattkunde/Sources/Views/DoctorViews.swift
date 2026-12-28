@@ -248,12 +248,20 @@ struct CaseTitle: View {
 struct CaseSheet: View {
     let diagnosis: Diagnosis
     @Binding var doneSteps: Set<Int>
+    /// Fester Satz, wenn die Antwort der KI Gift, Haustiere oder Essen berührt (`Diagnosis.cautionKey`).
+    var caution: String?
     /// Im gespeicherten Fall steht die Sofortmaßnahme schon über dem Knopf.
     var showsQuickFix = true
     @State private var showsMoreCauses = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
+            if let caution {
+                Text(caution)
+                    .font(HerbFont.scaled(17, weight: .semibold))
+                    .foregroundStyle(Herb.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if showsQuickFix, !diagnosis.quickFix.isEmpty {
                 QuickFix(text: diagnosis.quickFix)
             }
@@ -393,7 +401,7 @@ struct DiagnosisResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 CaseTitle(diagnosis: diagnosis, headline: diagnosis.problem)
-                CaseSheet(diagnosis: diagnosis, doneSteps: $doneSteps)
+                CaseSheet(diagnosis: diagnosis, doneSteps: $doneSteps, caution: raw.cautionKey.map { T($0) })
                 recheckBlock
                 if isLarge { saveButton }
                 retakeBlock
@@ -534,6 +542,7 @@ struct CaseDetailView: View {
                 if let diagnosis = doctorCase.diagnosis?.shown {
                     CaseSheet(diagnosis: diagnosis,
                               doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }),
+                              caution: doctorCase.diagnosis?.cautionKey.map { T($0) },
                               showsQuickFix: false)
                 }
                 compare

@@ -13,7 +13,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio bestimmt Pflanzen aus einem Foto und erklärt, warum.
   • Erkannt an: Merkmale wie Blattrand, Adern oder Kelchblatt, als kurze Liste unter Ihrem Foto.
   • Ehrlich: drei Sicherheitsstufen. Ist Sepalio unsicher, bittet es gezielt um ein weiteres Foto statt zu raten. Das ergänzte Foto zählt nicht als weitere Auswertung.
-  • Gift-Ampel ganz oben: Kind, Hund, Katze, mit Quelle und den Nummern für den Notfall in Ihrem Land.
+  • Gift-Ampel ganz oben: Kind, Hund, Katze, mit Quelle und Notfallnummern für viele Länder.
   • Nicht verwechseln mit: der eine Unterschied zum Doppelgänger.
   • Pflanzen-Doktor: 1–4 Fotos, wahrscheinliche Ursachen und das eine, das jetzt hilft.
   • Mein Garten: Gießplan der Woche und Erinnerungen. Herbar: jede Bestimmung mit Nummer und Datum.
@@ -31,7 +31,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio identifies plants from a photo and explains why.
   • Recognized by: features like leaf margin, veins or sepals, listed below your photo.
   • Honest: three confidence levels. When unsure, Sepalio asks for one more specific photo instead of guessing. Adding it doesn't count as another analysis.
-  • Toxicity first: child, dog, cat, with source and the numbers to call in your country.
+  • Toxicity first: child, dog, cat, with source and emergency numbers for many countries.
   • Don't confuse with: the one difference to its look-alike.
   • Plant doctor: 1–4 photos, likely causes and the one thing that helps now.
   • My garden: weekly watering plan and reminders. Herbarium: every identification numbered and dated.
@@ -49,7 +49,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio identifie les plantes à partir d'une photo et explique pourquoi.
   • Reconnue grâce à : des caractères visibles (bord de la feuille, nervures, sépales), en liste sous votre photo.
   • Honnête : trois niveaux de certitude. En cas de doute, Sepalio demande une photo précise au lieu de deviner. Cet ajout ne compte pas comme une analyse de plus.
-  • Toxicité en premier : enfant, chien, chat, avec source et les numéros à appeler dans votre pays.
+  • Toxicité en premier : enfant, chien, chat, avec source et les numéros d'urgence de nombreux pays.
   • À ne pas confondre avec : la différence clé avec le sosie.
   • Docteur des plantes : 1–4 photos, causes probables et le geste qui aide maintenant.
   • Mon jardin : arrosages de la semaine et rappels. Herbier : chaque identification numérotée et datée.
@@ -67,7 +67,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio identifica plantas a partir de una foto y explica por qué.
   • Reconocida por: rasgos como el borde de la hoja, las nervaduras o los sépalos, en una lista bajo su foto.
   • Honesto: tres niveles de seguridad. Si duda, Sepalio pide una foto concreta en lugar de adivinar. Añadirla no cuenta como otro análisis.
-  • Toxicidad primero: niño, perro, gato, con fuente y los números a los que llamar en su país.
+  • Toxicidad primero: niño, perro, gato, con fuente y los números de emergencia de muchos países.
   • No confundir con: la diferencia clave con su doble.
   • Doctor de plantas: 1–4 fotos, causas probables y lo único que ayuda ahora.
   • Mi jardín: plan de riego semanal y recordatorios. Herbario: cada identificación con número y fecha.
@@ -85,7 +85,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio riconosce le piante da una foto e spiega il perché.
   • Riconosciuta da: caratteri come margine fogliare, nervature o sepali, in un elenco sotto la Sua foto.
   • Onesto: tre livelli di sicurezza. Se è incerto, Sepalio chiede una foto mirata invece di tirare a indovinare. Aggiungerla non conta come un'altra analisi.
-  • Tossicità in cima: bambino, cane, gatto, con fonte e i numeri da chiamare nel Suo Paese.
+  • Tossicità in cima: bambino, cane, gatto, con fonte e i numeri di emergenza per molti Paesi.
   • Da non confondere con: l'unica differenza dal sosia.
   • Dottore delle piante: 1–4 foto, cause probabili e la cosa che aiuta adesso.
   • Il mio giardino: annaffiature della settimana e promemoria. Erbario: ogni riconoscimento con numero e data.
@@ -103,7 +103,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   O Sepalio identifica plantas a partir de uma foto e explica porquê.
   • Reconhecida por: características como a margem da folha, as nervuras ou as sépalas, numa lista por baixo da sua foto.
   • Honesto: três níveis de certeza. Na dúvida, o Sepalio pede uma foto específica em vez de adivinhar. Acrescentá-la não conta como mais uma análise.
-  • Toxicidade em primeiro lugar: criança, cão, gato, com fonte e os números para onde ligar no seu país.
+  • Toxicidade em primeiro lugar: criança, cão, gato, com fonte e os números de emergência de muitos países.
   • Não confundir com: a diferença principal para a planta parecida.
   • Doutor das plantas: 1–4 fotos, causas prováveis e o que ajuda agora.
   • Meu jardim: plano de rega da semana e lembretes. Herbário: cada identificação com número e data.
@@ -121,7 +121,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio herkent planten op een foto en legt uit waarom.
   • Herkend aan: kenmerken zoals bladrand, nerven of kelkbladen, als lijst onder je foto.
   • Eerlijk: drie zekerheidsniveaus. Twijfelt Sepalio, dan vraagt het om één gerichte foto in plaats van te gokken. Die extra foto telt niet als nieuwe analyse.
-  • Giftigheid bovenaan: kind, hond, kat, met bron en wie je in jouw land kunt bellen.
+  • Giftigheid bovenaan: kind, hond, kat, met bron en noodnummers voor veel landen.
   • Niet verwarren met: het ene verschil met de dubbelganger.
   • Plantendokter: 1–4 foto's, waarschijnlijke oorzaken en wat nu helpt.
   • Mijn tuin: waterschema van de week en herinneringen. Herbarium: elke herkenning met nummer en datum.
@@ -139,7 +139,7 @@ Gegenlesen: Astra (frage-store-pflanzen-1) und Muttersprachler vor Veröffentlic
   Sepalio rozpoznaje rośliny ze zdjęcia i wyjaśnia dlaczego.
   • Rozpoznana po: cechach, takich jak brzeg liścia, nerwy czy działki kielicha, na liście pod Twoim zdjęciem.
   • Uczciwie: trzy poziomy pewności. Gdy nie jest pewny, Sepalio prosi o konkretne zdjęcie zamiast zgadywać. Dodane zdjęcie nie liczy się jako kolejna analiza.
-  • Toksyczność na początku: dziecko, pies, kot, ze źródłem i numerami, pod które zadzwonić w Twoim kraju.
+  • Toksyczność na początku: dziecko, pies, kot, ze źródłem i numerami alarmowymi dla wielu krajów.
   • Nie pomyl z: jedna różnica względem sobowtóra.
   • Doktor roślin: 1–4 zdjęcia, prawdopodobne przyczyny i to, co pomoże teraz.
   • Mój ogród: plan podlewania na tydzień i przypomnienia. Zielnik: każde rozpoznanie z numerem i datą.

@@ -44,6 +44,7 @@ final class BlattkundeTests: XCTestCase {
             // Die feste Prüfung der KI-Sätze lässt eine gewöhnliche Antwort in jeder Sprache unverändert.
             XCTAssertEqual(plant.shown, plant, language)
             XCTAssertEqual(diagnosis.shown, diagnosis, language)
+            XCTAssertNil(diagnosis.cautionKey, language)
         }
     }
 
