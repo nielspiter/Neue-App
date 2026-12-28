@@ -326,7 +326,7 @@ final class NoteRowsTests: XCTestCase {
     /// Eine dreistellige Zahl, deren letzte Ziffer unten neben der Spitze des Schlüssels steht, wird ganz gefunden, ohne die Spitze
     /// mitzunehmen; berührt sie den Schlüssel, bleibt sie stehen. Tiefe Noten der Zeile darüber gehören nicht dazu.
     func testNumbersBesideTheClefAreFoundWhole() throws {
-        func line(clef: CGFloat, low: Bool = false) throws -> StaffLine {
+        func line(clef: CGFloat, low: Bool = false, opening: Bool = false) throws -> StaffLine {
             let format = UIGraphicsImageRendererFormat()
             format.scale = 1
             let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 400), format: format).image { context in
@@ -334,7 +334,8 @@ final class NoteRowsTests: XCTestCase {
                 context.fill(CGRect(x: 0, y: 0, width: 1200, height: 400))
                 UIColor.black.setFill()
                 for i in 0..<5 { context.fill(CGRect(x: 60, y: 200 + 15 * CGFloat(i), width: 1080, height: 2)) }
-                for x in [CGFloat(60), 420, 780, 1138] { context.fill(CGRect(x: x, y: 200, width: 2, height: 62)) }
+                // Einstimmige Notenzeilen beginnen ohne Strich; mit Strich siehe unten.
+                for x in (opening ? [CGFloat(60)] : []) + [420, 780, 1138] { context.fill(CGRect(x: x, y: 200, width: 2, height: 62)) }
                 // Drei Ziffern als Balken, 22 hoch; die Spitze des Schlüssels ragt 4 hinein.
                 for x in [CGFloat(38), 56, 74] { context.fill(CGRect(x: x, y: 155, width: 10, height: 22)) }
                 context.fill(CGRect(x: clef, y: 173, width: 6, height: 80))
@@ -353,6 +354,10 @@ final class NoteRowsTests: XCTestCase {
             XCTAssertLessThanOrEqual(number.bottom * 400, 181)
         }
         XCTAssertNil(try line(clef: 82).number, "berührt: Alles bleibt, wo es ist")
+        // Ein Strich vor der Zeile zählt wie eine Klammer: Die Zahl bleibt stehen, und die Reihe reicht so weit nach links, dass beides ganz bleibt.
+        let opened = try line(clef: 90, opening: true)
+        XCTAssertNil(opened.number)
+        XCTAssertLessThanOrEqual((opened.left - opened.overhang) * 1200, 38, "Strich und Zahl ganz im Bild")
     }
 
     /// Eine Klammer lässt sich nicht verschieben: Dann rücken die anderen Reihen ein, und die Linien stehen trotzdem untereinander.
