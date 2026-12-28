@@ -67,6 +67,7 @@ struct StartView: View {
                     LPage(title: "FotoSaldo") { ScanningBlock() }
                 }
             }
+            .hiddenWithItsPage()
             .startDestinations($path)
         }
     }
