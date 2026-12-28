@@ -121,3 +121,32 @@ Prüflauf CI **52221216394** (`claude/pruef-lichtung4`, `a411b492f`), läuft bei
 **Tests:** 209 im Quelltext, 183 unter Linux gerechnet, dieselben sechs rot durch den Nachbau. `check_strings.py`: OK.
 
 **Eigener Fehler:** Gegen 03:57 UTC habe ich mit `pkill -f "lauf.sh"` alle Prozesse dieses Namens beendet statt nur meine. Läufe anderer Helfer mit gleichnamigem Skript können abgebrochen sein.
+
+# Vierte Nachbesserung: falsch gelesene Striche (28.12.)
+App-Zweig `claude/speicher-leitbild`, Commit `1d529cacdf765afdbd1f6da1e7241b59e456dd15`. Ersetzt `166bb0b00`. **Für iOS noch nicht kompiliert.**
+Prüflauf CI **52262942557** (`claude/pruef-lichtung5`, `83fb503a9`), läuft bei Übergabe. 52221216394 vor dem App-Bau abgebrochen, ohne Ergebnis.
+
+**Änderung (`SureRule`):** Ein Strich gilt nur noch als verstanden zwischen zwei Orten, zwischen Tag und Uhrzeit oder zwischen zwei Uhrzeiten in derselben Zeile. Jeder andere Strich führt zu „zum Prüfen“. Offenes Ende zählt auch in der nächsten Zeile. `ReadingCache.version` 9, damit kein früher gemerktes „sicher“ stehen bleibt.
+
+| Muster | Test | ohne Änderung |
+|---|---|---|
+| Strich nach dem Datum in der nächsten Zeile | `testOpenEndOnTheNextLineIsNotSure` | rot |
+| Pfeil als Strich gelesen, vor oder hinter der Strecke | `testDashOutsideTheRouteIsNotSure` | rot |
+| Verstandene Striche bleiben sicher | `testUnderstoodDashesStaySure` | grün, schützt vor zu vielen Nachfragen |
+
+**Zufallsläufe unter Linux (vollständig, nachgestellte Lesefehler, nicht Apples Erkennung), falsch „sicher“:**
+
+| Texte | vorher | nachher |
+|---|---|---|
+| alter Startwert, dieselben 136.504 | 9 | 0 |
+| neuer Startwert, 136.504 | 8 | 0 |
+
+**Neue Nachfragen bei richtigen Texten:**
+- 28 unveränderte richtige Tickets: 0 neu.
+- 14.000 richtige mit zufälligen Lesefehlern: 0 neu (6.728 „sicher“, vorher und nachher dieselben; der Rest fragte schon vorher nach).
+- 107 Texte, in denen ein Strich zwei Angaben trennt („Bordkarte - Flug OS 231“): **98 neu** (vorher 99 „sicher“, jetzt 1). Das ist der Preis der Änderung. Wie oft echte Tickets so aussehen, ist nicht gemessen.
+
+**Grenze:** Wird „Wien ↔ Graz“ als „Wien - Graz“ gelesen, ist das vom normalen Strich zwischen zwei Orten nicht zu unterscheiden und gälte als „sicher“. Der Zufallslauf stellt diesen Lesefehler nicht nach. Ausschließen ließe er sich nur, wenn jede Strecke mit Strich nachfragt.
+
+**Tests:** 212 im Quelltext, 186 unter Linux gerechnet, dieselben sechs rot durch den Nachbau. `check_strings.py`: OK. Ein Zufallslauf wurde wegen Überlastung nach 550 s abgebrochen und vollständig wiederholt; oben stehen nur vollständige Läufe.
+**Aufgeräumt:** alter Arbeitsbaum `scratchpad/licht/pruef` entfernt, sein Commit liegt auf GitHub (`claude/pruef-lichtung2`), offene Dateien gab es nicht. `pruef-lichtung5` ebenfalls entfernt.
