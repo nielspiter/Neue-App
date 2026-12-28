@@ -75,3 +75,11 @@ struct PlanView: View {
         return T("plan.price.none", AppRecipe.freeScans)
     }
 }
+
+extension PlanView {
+    /// FM2: „Erste Zutatenliste prüfen“ öffnet wirklich die Kamera, nicht nur die Startseite.
+    @MainActor static func startFirstCheck(_ core: CoreServices, then next: () -> Void) {
+        core.wantsImmediateScan = true
+        next()
+    }
+}
