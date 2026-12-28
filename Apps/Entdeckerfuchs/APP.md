@@ -31,10 +31,10 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
   deutliches Schild. Auch vieles Harmlose bekommt so den Hinweis; das ist gewollt.
 - **Pilze und die gefährlichsten Funde tragen immer das Schild** (`WorstFinds.swift`): jeder Pilz, Giftpflanzen, Giftschlangen, Kampfmittel, Spritzen,
   Medikamente, Knopfzellen, Magnete und Ähnliches, acht Sprachen. Die Liste verstärkt nur; was fehlt, behält den Hinweis.
-- **Fuchs-Lexikon** (`Lexicon.swift`, `Resources/Lexikon`): 71 häufige Funde und 25 Gruppen mit festen Texten für drei Altersstufen, einem Merkmal,
+- **Fuchs-Lexikon** (`Lexicon.swift`, `Resources/Lexikon`): 113 häufige Funde und 35 Gruppen mit festen Texten für drei Altersstufen, einem Merkmal,
   einem Rätsel und zwei Nachfragen, acht Sprachen, ohne Internet. **Die KI schreibt keinen Satz, den ein Kind sieht**; sie nennt Name, Oberbegriff und
   Kennung (`lexicon_id`). Unbekannte Kennung, geratener Fund oder Widerspruch: nur der Gruppentext ohne Rätsel. Mit Schild nie Rätsel, Nachfragen
-  oder Merkmal. Ohne Gruppe und bei Pilzen bleiben die allgemeinen Sätze (`FindFacts.swift`). Das gilt auch für alte Einträge, im Buch und beim Vorlesen.
+  oder Merkmal; Tiere mit Schild (Löwe, Krokodil) bekommen trotzdem ihren eigenen oder den Gruppentext. Ohne Gruppe und bei Pilzen bleiben die allgemeinen Sätze (`FindFacts.swift`). Das gilt auch für alte Einträge, im Buch und beim Vorlesen.
 - **Feste Aufgaben** (`Tasks.swift`): je Alter (3–5, 6–8, 9–11) und Art des Funds, immer mit „zusammen mit einem Erwachsenen“.
   Aufgabentexte der KI werden nicht gezeigt. Unter 6 nichts mit Rädern, Strom, Metall oder Kleinteilen.
 - **Der Bau** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt (zwei „Hunde“ oder ein roter und ein blauer Ball bleiben getrennt). Ein Bau je Familie,

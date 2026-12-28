@@ -100,7 +100,7 @@ struct FindAnalysis: Codable, Hashable {
               ["thing", "toy_art", "building", "sky"].contains(subjectKind), ![.food, .vehicles].contains(kind),
               Set(traits).isDisjoint(with: ["tiny", "uses_electricity", "edible_food", "lives_in_water", "has_wheels"]),
               let rule = HarmlessThings.rule(for: name, language: textLanguage), isPlainDisplayName,
-              !rule.indoorsOnly || traits.contains("indoors"), rule.allowsMetal || !traits.contains("made_of_metal") else { return false }
+              !rule.indoorsOnly || (traits.contains("indoors") && !traits.contains("outdoors")), rule.allowsMetal || !traits.contains("made_of_metal") else { return false }
         return knownDanger == .none && !HazardWords.mentionsDanger(features ?? [], language: textLanguage)
             && !HazardWords.looksSuspicious(features ?? [], allowsMetal: rule.allowsMetal, language: textLanguage)
     }
@@ -210,7 +210,7 @@ struct FindAnalysis: Codable, Hashable {
         if level != .none, Certainty.article(name: copy.name, displayName: copy.displayName) == nil { copy.displayName = copy.name }
         if !Self.isShortName(copy.alternative) { copy.alternative = "" }
         copy.group = copy.group.flatMap { Self.isShortName($0) ? $0 : nil }
-        let hit = Lexicon.hit(for: copy).flatMap { copy.canTell($0) ? $0 : nil }
+        let hit = Lexicon.hit(for: copy).flatMap { level.isAlarm ? Lexicon.underShield($0, for: copy, level: level) : $0 }
         // Unter dem Schild gibt es nichts zu raten und nichts, was näher heranlockt.
         let asks = hit?.canAsk == true && !level.isAlarm
         copy.features = asks ? [hit?.entry.feature].compactMap { $0 } : []
@@ -221,13 +221,6 @@ struct FindAnalysis: Codable, Hashable {
         copy.parentTip = FindFacts.parentTip(for: copy)
         copy.lookCloser = copy.origin == nil && copy.certainty != .sure ? FindFacts.question(for: copy) : ""
         return copy
-    }
-
-    /// Mit Schild erzählt das Lexikon nur von dem, was wirklich so heißt und zum Anschauen da ist (Eiche, Bagger). Ein Ding mit Schild
-    /// behält die Sätze zur Gefahr.
-    private func canTell(_ hit: Lexicon.Hit) -> Bool {
-        guard SafetyLevel(rawValue: safety)?.isAlarm != false else { return true }
-        return hit.isExact && ["animal", "plant", "vehicle", "building", "sky"].contains(subjectKind)
     }
 
     private static func isShortName(_ text: String) -> Bool {

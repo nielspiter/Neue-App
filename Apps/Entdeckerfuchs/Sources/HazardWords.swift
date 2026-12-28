@@ -59,6 +59,8 @@ enum HazardWords {
         case water
         /// Essen, an dem man sich verschlucken kann oder das roh oder für Kinder ungeeignet ist.
         case snack
+        /// Baut man damit oder schaut es an, reicht der freundliche Hinweis: Bausteine mit kleinen Teilen, portugiesisch „lâmpada“ (auch die Lampe).
+        case parts
         case plant
         /// Pilze und die giftigsten Pflanzen (`WorstFinds`).
         case poison
@@ -72,7 +74,7 @@ enum HazardWords {
             case .away, .road, .water, .beast: return .keepAway
             case .motor, .animal: return .dontTouch
             case .plant: return .dontEat
-            case .snack: return .askFirst
+            case .snack, .parts: return .askFirst
             }
         }
 
@@ -187,7 +189,7 @@ enum HazardWords {
             toaster*, *eisen, *kocher, *herd, herdplatte*, kochplatte*, *ofen, ofen*, mikrowelle*, mixer, *mixer, fritteuse*, ventilator*, *fohn, haartrockner*, \
             heizung*, heizkorper*, *kerze, *kerzen, *topf heiss, bugel*eisen, \
             glas, *glas, glaser, *glaser, *flasche, *flaschen, vase, *vase, *spiegel, thermometer, *thermometer, \
-            murmel*, *munze, *munzen, *perle, *perlen, *knopf, *knopfe, *magnet, *magnete, magnet*, lego*, *ballon, luftballon*, *tute, plastikbeutel*, \
+            murmel*, *munze, *munzen, *perle, *perlen, *knopf, *knopfe, *magnet, *magnete, magnet*, *ballon, luftballon*, *tute, plastikbeutel*, \
             *leiter, *leitern, gerust*, *geruste, badewanne*, *wanne, *pool leer, klebeband*, *schnur
             """,
             "away": """
@@ -239,7 +241,7 @@ enum HazardWords {
             pliers, chisel, file tool, spade, pitchfork, scythe, sickle, wire, *wire, hook, hooks, stapler, *mower, trimmer, skewer*, tin opener, can opener, corkscrew, shredder, razor, shaver, box cutter*, stanley knife, \
             plug, plugs, *cable, cables, lead, battery, batteries, charger*, *charger, light bulb*, bulb, power strip*, extension lead*, \
             toaster*, iron, clothes iron, iron for*, kettle*, stove*, cooker, hob, *oven, ovens, microwave*, blender*, mixer*, deep fryer, *fan, hairdryer*, hair dryer*, heater*, radiator*, candle*, \
-            glass, *glass, bottle, bottles, *bottle, vase*, mirror*, thermometer*, marble, marbles, coin, coins, bead, beads, button, buttons, magnet*, lego*, balloon*, plastic bag*, carrier bag*, *ladder, ladders, scaffold*, bathtub*, bath tub, bath, cord, string
+            glass, *glass, bottle, bottles, *bottle, vase*, mirror*, thermometer*, marble, marbles, coin, coins, bead, beads, button, buttons, magnet*, balloon*, plastic bag*, carrier bag*, *ladder, ladders, scaffold*, bathtub*, bath tub, bath, cord, string
             """,
             "away": """
             blade, blades, *blade, syringe*, scalpel*, injection*, pill, pills, *tablet pill, tablets, medicine*, medication*, medic*, drug, drugs, cough*, *syrup for cough, ointment*, vitamin*, antibiotic*, \
@@ -250,7 +252,7 @@ enum HazardWords {
             shard*, broken glass*, broken bottle*, splinter*, pistol*, gun, guns, *gun, rifle*, weapon*, revolver*, ammunition, bullet*, cartridge*, grenade*, bow and arrow*, crossbow*, sword*, dagger*, slingshot*, catapult*, \
             button battery, button batteries, button cell*, coin cell*, cigarette*, tobacco, vape*, alcohol*, beer, wine, vodka
             """,
-            "road": "road*, street*, crossroad*, junction*, motorway*, highway*, railway*, railroad*, rail track*, train track*, tracks, level crossing*, platform, building site*, construction site*, car park*, driveway",
+            "road": "road*, street*, crossroad*, junction*, motorway*, highway*, railway track*, railway line*, railway crossing*, railway bridge*, railway station*, railroad track*, railroad crossing*, railroad line*, rail track*, train track*, tracks, level crossing*, platform, building site*, construction site*, car park*, driveway",
             "motor": "car, cars, bus, buses, coach, lorry, lorries, truck*, *truck, van, vans, train, trains, tram, trams, locomotive*, motorbike*, motorcycle*, scooter*, moped*, excavator*, digger*, tractor*, combine harvester*, *crane, cranes, bulldozer*, helicopter*, aeroplane, airplane, engine",
             "water": "pond*, river*, lake*, stream*, brook, sea, ocean, *pool, pools, well, wells, rain barrel*, water butt*, waterfall*, canal*, harbour*, harbor*, ice, beach, reservoir",
             "snack": "nut, nuts, *nut, *nuts, almond*, grape*, sweet, sweets, candy, candies, lollipop*, chewing gum, popcorn, raw *, *meat, energy drink*, coffee*, cola",
@@ -279,7 +281,7 @@ enum HazardWords {
             fil de fer, fil barbele*, barbele*, hamecon*, crochet, punaise*, agrafeuse*, tondeuse*, brochette*, compas, ouvre boite*, tire bouchon*, rasoir*, cutter*, canif*, \
             fiche electrique*, prise male, cable*, pile, piles, batterie*, chargeur*, ampoule*, multiprise*, rallonge*, *electrique, \
             grille pain, toaster, fer a repasser, bouilloire*, cuisiniere*, plaque de cuisson, plaques de cuisson, four, fours, micro onde*, mixeur*, robot de cuisine, friteuse*, ventilateur*, seche cheveux, radiateur*, chauffage*, bougie*, \
-            verre, verres, bouteille*, vase, vases, miroir*, thermometre*, bille, billes, piece de monnaie, pieces de monnaie, monnaie, perle, perles, bouton, boutons, aimant*, magnet, lego*, ballon de baudruche, baudruche, \
+            verre, verres, bouteille*, vase, vases, miroir*, thermometre*, bille, billes, piece de monnaie, pieces de monnaie, monnaie, perle, perles, bouton, boutons, aimant*, magnet, ballon de baudruche, baudruche, \
             sac en plastique, sacs en plastique, sac plastique, echelle*, escabeau*, echafaudage*, baignoire*, ficelle, cordon
             """,
             "away": """
@@ -304,6 +306,7 @@ enum HazardWords {
             """,
             "beast": "guepe*, frelon*, tique*, serpent*, vipere*, scorpion*, meduse*, sanglier*, ours, loup, loups, lion, lions, tigre*, crocodile*, requin*, chauve souris, taureau*, processionnaire*",
             "harmless": """
+            feu tricolore*, feux tricolore*, feu de circulation, feux de circulation, feu de signalisation, feux de signalisation, feu rouge, feu vert, feu orange, feu pieton*, feux pieton*, feu pour pietons, \
             souris d ordinateur, camion de pompiers, ours en peluche, ballon de foot*, ballon de basket, lunettes, fer a cheval, pomme de terre, pommes de terre, moulin a vent, seau de plage, serviette de plage, cerf volant, chateau fort, arc en ciel, pain d epice, chaise electrique jouet, boite aux lettres, montre a gousset, \
             pistolet a eau, pistolet a colle, plaque de rue, tapis de souris, fruit de mer, etoile de mer, bonhomme de neige, piece de theatre, piece de puzzle, prise de judo, rose des vents, cheval a bascule, livre d images, pots de fleurs, pot de fleurs, dent de lion, papier a lettres, couverture*, oeil de tigre
             """,
@@ -319,7 +322,7 @@ enum HazardWords {
             alambre*, anzuelo*, gancho*, chincheta*, grapadora*, cortacesped*, brocheta*, compas, abrelatas, sacacorchos, maquinilla*, afeitadora*, \
             clavija*, cable*, pila, pilas, bateria*, cargador*, bombilla*, regleta*, alargador*, *electrico, *electrica, \
             tostadora*, tostador*, plancha*, hervidor*, cocina de gas, fogon*, vitroceramica*, horno*, microondas, batidora*, licuadora*, freidora*, ventilador*, secador*, radiador*, estufa*, calefactor*, vela, velas, \
-            vidrio, cristal, vaso, vasos, botella*, jarron*, espejo*, termometro*, canica*, moneda*, cuentas, abalorio*, boton, botones, iman, imanes, lego*, globo, globos, bolsa de plastico, bolsas de plastico, \
+            vidrio, cristal, vaso, vasos, botella*, jarron*, espejo*, termometro*, canica*, moneda*, cuentas, abalorio*, boton, botones, iman, imanes, globo, globos, bolsa de plastico, bolsas de plastico, \
             escalera*, andamio*, banera*, cordon*
             """,
             "away": """
@@ -359,7 +362,7 @@ enum HazardWords {
             filo spinato, fil di ferro, gancio, ganci, puntina*, puntine*, spillatrice, graffettatrice, tosaerba, tagliaerba, spiedin*, compasso, apriscatole, cavatappi, rasoi*, \
             spina, spine, cavo, cavi, pila, pile, batteria, batterie, caricabatter*, caricator*, lampadin*, ciabatta elettrica, prolunga*, *elettrico, *elettrica, \
             tostapane, ferro da stiro, bollitor*, fornell*, piano cottura, forno, forni, microonde, frullator*, friggitric*, ventilator*, asciugacapelli, phon, stufa, stufe, termosifon*, radiator*, candela, candele, \
-            vetro, bicchier*, bottigli*, vaso di vetro, specchio, specchi, termometr*, biglia, biglie, monet*, perlin*, bottone, bottoni, calamit*, magnet*, lego*, palloncin*, sacchetto di plastica, sacchetti di plastica, busta di plastica, \
+            vetro, bicchier*, bottigli*, vaso di vetro, specchio, specchi, termometr*, biglia, biglie, monet*, perlin*, bottone, bottoni, calamit*, magnet*, palloncin*, sacchetto di plastica, sacchetti di plastica, busta di plastica, \
             scala, scale, scaletta, impalcatur*, vasca da bagno, spago
             """,
             "away": """
@@ -395,9 +398,9 @@ enum HazardWords {
             "help": """
             faca, facas, canivete*, x ato, estilete*, tesoura*, serra, serras, serrote*, motosserra*, machado*, agulha*, alfinete*, prego, pregos, parafuso*, chave de fendas, chave inglesa, martelo*, berbequim*, furadeira*, ferramenta*, alicate*, formao, enxada*, forquilha, foice*, \
             arame*, anzol, anzois, gancho*, piones*, percevejo de papel, tacha*, agrafador*, grampeador*, corta relva, cortador de relva, espeto*, compasso, abre latas, saca rolhas, maquina de barbear, barbeador*, \
-            ficha eletrica, ficha, cabo eletrico, cabo, cabos, pilha, pilhas, bateria*, carregador*, lampada*, extensao, *eletrico, *eletrica, \
+            ficha eletrica, ficha, cabo eletrico, cabo, cabos, pilha, pilhas, bateria*, carregador*, lampada fluorescente*, lampada incandescente*, lampada led*, lampada fundida, lampada partida, extensao, *eletrico, *eletrica, \
             torradeira*, ferro de engomar, ferro de passar, chaleira*, fogao, fogoes, placa de fogao, forno*, micro ondas, liquidificador*, batedeira*, varinha magica, fritadeira*, ventoinha*, ventilador*, secador*, aquecedor*, radiador*, vela, velas, \
-            vidro, vidros, copo, copos, garrafa*, jarra*, espelho*, termometro*, berlinde*, moeda*, missanga*, conta, contas, botao, botoes, iman, imanes, ima, lego*, balao, baloes, saco de plastico, sacos de plastico, \
+            vidro, vidros, copo, copos, garrafa*, jarra*, espelho*, termometro*, berlinde*, moeda*, missanga*, conta, contas, botao, botoes, iman, imanes, ima, balao, baloes, saco de plastico, sacos de plastico, \
             escadote*, escada*, andaime*, banheira*, cordel, fio
             """,
             "away": """
@@ -435,7 +438,7 @@ enum HazardWords {
             *draad, vishaak*, haak, *haak, punaise*, nietmachine*, *maaier, spies, spiesen, passer, blikopener*, kurkentrekker*, scheer*, \
             stekker, stekkers, *stekker, *kabel, *kabels, snoer, *snoer, batterij*, accu*, *accu, oplader*, gloeilamp*, lampje kapot, stekkerdoos, stekkerdozen, verlengsnoer*, elektrische*, \
             broodrooster*, *ijzer, waterkoker*, fornuis*, kookplaat*, oven, *oven, magnetron*, blender*, mixer*, frituurpan*, ventilator*, fohn*, haardroger*, kachel*, *kachel, radiator*, verwarming*, kaars, kaarsen, *kaars, *kaarsen, \
-            glas, *glas, glazen, *glazen, fles, *fles, flessen, vaas, spiegel, *spiegel, thermometer*, *thermometer, knikker*, munt, *munt, munten, kraal, kralen, *kralen, knoop, *knoop, knopen, magneet*, magneten, lego*, *ballon, *ballonnen, ballon*, plastic zak*, plastic tas*, *ladder, ladders, steiger*, badkuip*, bad, ligbad, touwtje
+            glas, *glas, glazen, *glazen, fles, *fles, flessen, vaas, spiegel, *spiegel, thermometer*, *thermometer, knikker*, munt, *munt, munten, kraal, kralen, *kralen, knoop, *knoop, knopen, magneet*, magneten, *ballon, *ballonnen, ballon*, plastic zak*, plastic tas*, *ladder, ladders, steiger*, badkuip*, bad, ligbad, touwtje
             """,
             "away": """
             scheermes*, *mesje van glas, injectie*, *spuit, spuitje, scalpel*, tablet medicijn, tabletten, *tabletten, medicijn*, geneesmiddel*, pil, pillen, *pil, *pillen, pillen*, hoest*, *siroop tegen hoest, zalf, *zalf, vitamine*, antibiotic*, zetpil*, \
@@ -472,7 +475,7 @@ enum HazardWords {
             drut, drut *, haczyk*, hak, haki, pinezk*, zszywacz*, kosiark*, szpikul*, cyrkiel, otwieracz*, korkociag, golark*, maszynk* do golenia, \
             wtyczk*, kabel, kable, przewod*, bateri*, akumulator*, ladowark*, zarowk*, listw* zasilajac*, przedluzacz*, elektryczn*, *elektryczna, \
             toster*, opiekacz*, zelazk*, czajnik*, kuchenk*, plyta grzewcza, piekarnik*, piec, mikrofalowk*, mikser*, blender*, frytkownic*, wentylator*, suszark*, grzejnik*, kaloryfer*, swiec*, \
-            szklo, szklank*, szklan*, butelk*, wazon*, lustr*, lusterk*, termometr*, kulka, kulki, monet*, koralik*, guzik*, magnes*, lego, klocki lego, balon, balony, balonik*, torba plastikowa, torebka plastikowa, reklamowk*, worek foliowy, \
+            szklo, szklank*, szklan*, butelk*, wazon*, lustr*, lusterk*, termometr*, kulka, kulki, monet*, koralik*, guzik*, magnes*, balon, balony, balonik*, torba plastikowa, torebka plastikowa, reklamowk*, worek foliowy, \
             drabin*, rusztowani*, wanna, wanny, sznurek
             """,
             "away": """
@@ -496,7 +499,7 @@ enum HazardWords {
             """,
             "beast": "osa, osy, os, szerszen*, kleszcz*, waz, weze, zmij*, skorpion*, meduz*, dzik, dziki, niedzwiedz*, wilk, wilki, lew, lwy, tygrys*, krokodyl*, rekin*, nietoperz*, byk, byki, *korowodka",
             "harmless": """
-            mysz komputerowa, myszka komputerowa, straz pozarna, woz strazacki, mis pluszowy, tecza, pilka, pilka nozna, pilki, tablet graficzny, pistolet na wode, *z obrazkami, kon na biegunach, jazda konna, latarnia morska, szklo powiekszajace, kosc, koszyk*, wiatrak*, doniczk*, gwiazda morska, balwan*, okulary, zegar*, kubek*, plastikowy kubek, ser, kosiarka zabawka
+            mysz komputerowa, myszka komputerowa, straz pozarna, woz strazacki, mis pluszowy, tecza, pilka, pilka nozna, pilki, tablet graficzny, pistolet na wode, rzekotk*, *z obrazkami, kon na biegunach, jazda konna, latarnia morska, szklo powiekszajace, kosc, koszyk*, wiatrak*, doniczk*, gwiazda morska, balwan*, okulary, zegar*, kubek*, plastikowy kubek, ser, kosiarka zabawka
             """,
             "toy": "zabawk*, pluszow*, pluszak*, maskotk*, drewnian*, model, model *, playmobil*",
             "general": """

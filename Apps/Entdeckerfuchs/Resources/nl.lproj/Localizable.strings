@@ -406,7 +406,7 @@
 "facts.vehicle.4" = "Wie een groot voertuig bestuurt, heeft daar lang voor geoefend.";
 "facts.vehicle.tip" = "Waarmee reisden jullie het laatst samen?";
 "facts.food.1" = "Elke familie kookt een beetje anders.";
-"facts.food.2" = "Niet iedereen kan tegen dezelfde soorten voedsel.";
+"facts.food.2" = "Veel gerechten bestaan uit meer dan één ingrediënt.";
 "facts.food.3" = "Gerechten hebben in elk land een andere naam.";
 "facts.food.4" = "Koks wassen altijd hun handen voor het koken.";
 "facts.food.tip" = "Wat koken jullie het liefst samen?";
@@ -420,7 +420,7 @@
 "facts.building.3" = "Gebouwen zien er in elk land iets anders uit.";
 "facts.building.4" = "Sommige gebouwen staan er al honderden jaren.";
 "facts.building.tip" = "Welk gebouw vinden jullie het mooist?";
-"facts.danger.1" = "Sommige dingen zijn alleen voor volwassenen bedoeld.";
+"facts.danger.1" = "Je ziet niet altijd meteen dat iets gevaarlijk is.";
 "facts.danger.2" = "Ook volwassenen passen hier goed op.";
 "facts.danger.3" = "Borden en kleuren waarschuwen mensen voor gevaar.";
 "facts.danger.4" = "Wie iets zegt, helpt iedereen.";
@@ -428,5 +428,5 @@
 "facts.thing.1" = "Veel dingen herken je pas als je nog eens kijkt.";
 "facts.thing.2" = "Achter elke vondst zit een verhaal.";
 "facts.thing.3" = "Elke ontdekking begint met een goede vraag.";
-"facts.thing.4" = "Ook onderzoekers weten in het begin vaak niet wat ze zien.";
+"facts.thing.4" = "Overal is iets te ontdekken, binnen en buiten.";
 "facts.thing.tip" = "Waar is het voor, denken jullie?";

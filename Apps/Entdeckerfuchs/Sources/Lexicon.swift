@@ -9,6 +9,7 @@ enum Lexicon {
         let names: [String]
         let small: [String]
         let middle: [String]
+        /// Drei Sätze, die ohne die der Mittleren auskommen. Der zweite steht bei den Mittleren allein unter „Wusstest du?“.
         let big: [String]
         /// Ein Merkmal zum Selberschauen.
         let feature: String
@@ -18,15 +19,15 @@ enum Lexicon {
 
         init?(line: String) {
             let cells = line.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-            guard cells.count == 17, !cells.contains(where: \.isEmpty) else { return nil }
+            guard cells.count == 18, !cells.contains(where: \.isEmpty) else { return nil }
             id = cells[0]
             names = cells[1].components(separatedBy: "/").map { $0.trimmingCharacters(in: .whitespaces) }
             small = [cells[2], cells[3]]
             middle = [cells[4], cells[5]]
-            big = [cells[6], cells[7]]
-            feature = cells[8]
-            riddle = (cells[9], [cells[10], cells[11], cells[12]])
-            followUps = [FollowUp(question: cells[13], answer: cells[14]), FollowUp(question: cells[15], answer: cells[16])]
+            big = [cells[6], cells[7], cells[8]]
+            feature = cells[9]
+            riddle = (cells[10], [cells[11], cells[12], cells[13]])
+            followUps = [FollowUp(question: cells[14], answer: cells[15]), FollowUp(question: cells[16], answer: cells[17])]
         }
 
         /// Je Altersstufe andere Sätze: kurz für die Kleinen, mehr Wissen für die Großen.
@@ -34,7 +35,7 @@ enum Lexicon {
             switch age {
             case .small: return small
             case .middle: return middle
-            case .big: return big + [middle[1]]
+            case .big: return big
             }
         }
 
@@ -72,8 +73,8 @@ enum Lexicon {
         ladybird beetle animal
         ant insect animal
         bee insect animal
-        snail - animal
-        earthworm - animal
+        snail crawler animal
+        earthworm crawler animal
         dog mammal animal
         cat mammal animal
         horse mammal animal
@@ -104,22 +105,22 @@ enum Lexicon {
         stick - plant,thing
         puddle - thing,sky,rock
         cloud - sky
-        moon - sky
+        moon sky_light sky
         rainbow - sky
         snowman - thing,toy_art,sky
         apple fruit food,plant
         banana fruit food,plant
-        tomato - food,plant
-        carrot - food,plant
-        bread - food,thing
-        excavator - vehicle
-        tractor - vehicle
-        car - vehicle
-        bus - vehicle
-        train - vehicle
+        tomato vegetable food,plant
+        carrot vegetable food,plant
+        bread dish food,thing
+        excavator vehicle vehicle
+        tractor vehicle vehicle
+        car vehicle vehicle
+        bus vehicle vehicle
+        train vehicle vehicle
         fire_engine truck vehicle
-        bicycle - vehicle
-        airplane - vehicle
+        bicycle vehicle vehicle
+        airplane vehicle vehicle
         ball toy toy_art,thing
         teddy toy toy_art,thing
         toy_car toy toy_art,thing
@@ -131,11 +132,11 @@ enum Lexicon {
         table furniture thing
         bed furniture thing
         lamp device thing
-        clock - thing
-        book - thing
-        pencil - thing
-        umbrella - thing
-        backpack - thing
+        clock household thing
+        book household thing
+        pencil household thing
+        umbrella household thing
+        backpack household thing
         shoe clothing thing
         bridge - building
         church - building
@@ -165,6 +166,58 @@ enum Lexicon {
         instrument = thing,toy_art
         fruit = food,plant
         house = building
+        elephant mammal animal
+        lion mammal animal
+        giraffe mammal animal
+        monkey mammal animal
+        penguin bird animal
+        crocodile reptile animal
+        zebra mammal animal
+        tiger mammal animal
+        bear mammal animal
+        crab sea_animal animal
+        starfish sea_animal animal
+        seagull bird animal
+        sandcastle - thing,toy_art
+        sea - thing,sky,rock
+        lighthouse house building
+        garbage_truck truck vehicle
+        police_car vehicle vehicle
+        crane vehicle vehicle,thing,building
+        tram vehicle vehicle
+        helicopter vehicle vehicle
+        motorcycle vehicle vehicle
+        slide playground thing,toy_art,building
+        swing playground thing,toy_art,building
+        castle house building
+        sun sky_light sky
+        snow - sky,thing
+        bricks toy toy_art,thing
+        stairs house_part building,thing
+        window house_part building,thing
+        key household thing
+        toilet household thing
+        bathtub household thing
+        toothbrush household thing
+        fridge device thing
+        tv device thing
+        pizza dish food
+        cake dish food
+        ice_cream dish food
+        egg dish food
+        caterpillar insect animal
+        sheep mammal animal
+        pig mammal animal
+        sea_animal = animal
+        crawler = animal
+        dish = food
+        vegetable = food,plant
+        vehicle = vehicle
+        sky_light = sky
+        playground = thing,toy_art,building
+        house_part = building,thing
+        houseplant = plant,thing
+        household = thing
         """
         var out: [String: Spec] = [:]
         for row in rows.split(separator: "\n") {
@@ -177,6 +230,7 @@ enum Lexicon {
     }()
 
     static var allIDs: Set<String> { Set(specs.keys) }
+    static func kinds(of id: String) -> Set<String> { specs[id]?.kinds ?? [] }
     static func isGroup(_ id: String) -> Bool { specs[id]?.parent == id }
     /// Die Gruppe über einem Eintrag; eine Gruppe ist ihre eigene. `nil`: Dann gelten die allgemeinen Sätze (`FindFacts`).
     static func group(of id: String?) -> String? { id.flatMap { specs[$0]?.parent } }
@@ -225,16 +279,33 @@ enum Lexicon {
 
     // MARK: Zuordnung
 
+    /// Mit Schild: Tiere (Löwe, Krokodil), Pflanzen, Fahrzeuge und Gebäude sind zum Anschauen da, dort erzählt der genaue Eintrag, sonst die
+    /// Gruppe. Dinge mit Schild behalten die Sätze zur Gefahr; Ausnahmen sind `lookOnly`. Ein Rätsel gibt es unter dem Schild nie.
+    static func underShield(_ hit: Hit, for find: FindAnalysis, level: SafetyLevel) -> Hit? {
+        // Bei wirklich gefährlichem Werkzeug (Abstand halten) bleiben die Sätze zur Gefahr.
+        if lookOnly.contains(hit.entry.id), hit.entry.id != "tool" || level == .askAdult { return hit }
+        guard ["animal", "plant", "vehicle", "building", "sky"].contains(find.subjectKind) else { return nil }
+        if hit.isExact { return hit }
+        guard find.subjectKind == "animal", let entry = group(of: hit.entry.id).flatMap({ book(for: find.textLanguage)[$0] }) else { return nil }
+        return Hit(entry: entry, canAsk: false, isExact: false)
+    }
+
+    /// Ihre Sätze beschreiben nur und laden zu nichts ein.
+    private static let lookOnly: Set<String> = ["sea", "tool", "traffic_light"]
+
     /// Name, Oberbegriff und Kennung müssen zusammenpassen. Unbekannte Kennung, unsicherer Fund oder Widerspruch: nur der Gruppentext.
-    static func hit(for find: FindAnalysis) -> Hit? {
+    static func hit(for find: FindAnalysis, region: String? = Locale.current.region?.identifier) -> Hit? {
         // Zu Pilzen und Unbekanntem gibt es nur die allgemeinen Sätze.
         guard find.isUsable, find.subjectKind != "fungus", find.origin != .unknown else { return nil }
         let language = find.textLanguage, book = book(for: language)
         // Hat die Familie den Namen eingetippt, gilt die Art der KI nicht mehr; nur Spielzeug bleibt Spielzeug.
         let kind: String? = find.origin == .family && find.subjectKind != "toy_art" ? nil : find.subjectKind
-        let named = book.id(named: find.name, kind: kind, language: language)
-        let broad = find.group.flatMap { book.id(named: $0, kind: kind, language: language) }
-        let said = find.lexiconId.flatMap { id in specs[id]?.kinds.contains(find.subjectKind) == true ? id : nil }
+        // „Blackbird“ ist in Nordamerika ein anderer Vogel als die Amsel: Dort gibt es nur den Gruppentext.
+        let otherBlackbird = language == "en" && ["US", "CA"].contains(region ?? "") && !["common blackbird", "eurasian blackbird"].contains(WordPattern.plain(find.name))
+        func local(_ id: String?) -> String? { id == "blackbird" && otherBlackbird ? "bird" : id }
+        let named = local(book.id(named: find.name, kind: kind, language: language))
+        let broad = local(find.group.flatMap { book.id(named: $0, kind: kind, language: language) })
+        let said = local(find.lexiconId.flatMap { id in specs[id]?.kinds.contains(find.subjectKind) == true ? id : nil })
 
         func hit(_ id: String?, asks: Bool, exact: Bool = false) -> Hit? {
             id.flatMap { book[$0] }.map { Hit(entry: $0, canAsk: asks, isExact: exact) }

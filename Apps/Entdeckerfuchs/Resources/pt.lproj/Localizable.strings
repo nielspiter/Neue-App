@@ -406,7 +406,7 @@
 "facts.vehicle.4" = "Quem conduz um veículo grande treinou muito antes.";
 "facts.vehicle.tip" = "Em que viajaram juntos da última vez?";
 "facts.food.1" = "Cada família cozinha de forma um pouco diferente.";
-"facts.food.2" = "Algumas pessoas ficam doentes com comida que outras toleram bem.";
+"facts.food.2" = "Muitos pratos levam vários ingredientes.";
 "facts.food.3" = "Os pratos têm nomes diferentes em cada país.";
 "facts.food.4" = "Os cozinheiros lavam sempre as mãos antes de cozinhar.";
 "facts.food.tip" = "O que gostam de cozinhar juntos?";
@@ -420,7 +420,7 @@
 "facts.building.3" = "Os edifícios são um pouco diferentes em cada país.";
 "facts.building.4" = "Alguns edifícios existem há centenas de anos.";
 "facts.building.tip" = "De que edifício gostam mais?";
-"facts.danger.1" = "Algumas coisas são só para adultos.";
+"facts.danger.1" = "Nem sempre se vê à primeira vista que uma coisa é perigosa.";
 "facts.danger.2" = "Aqui também os adultos têm cuidado.";
 "facts.danger.3" = "Os sinais e as cores avisam as pessoas dos perigos.";
 "facts.danger.4" = "Avisar alguém ajuda toda a gente.";
@@ -428,5 +428,5 @@
 "facts.thing.1" = "Muitas coisas só se reconhecem ao segundo olhar.";
 "facts.thing.2" = "Por trás de cada achado há uma história.";
 "facts.thing.3" = "Toda a descoberta começa com uma boa pergunta.";
-"facts.thing.4" = "Até os cientistas muitas vezes não sabem no início o que estão a ver.";
+"facts.thing.4" = "Há coisas para descobrir em todo o lado, dentro e fora de casa.";
 "facts.thing.tip" = "Para que acham que serve?";

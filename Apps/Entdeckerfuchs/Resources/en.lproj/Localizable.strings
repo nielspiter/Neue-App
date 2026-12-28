@@ -406,7 +406,7 @@
 "facts.vehicle.4" = "People who steer big vehicles have practised for a long time.";
 "facts.vehicle.tip" = "What did you last travel in together?";
 "facts.food.1" = "Every family cooks a little differently.";
-"facts.food.2" = "Some people get ill from food that is fine for others.";
+"facts.food.2" = "Many dishes are made of several ingredients.";
 "facts.food.3" = "Dishes have different names in every country.";
 "facts.food.4" = "Cooks always wash their hands before cooking.";
 "facts.food.tip" = "What do you like cooking together?";
@@ -420,7 +420,7 @@
 "facts.building.3" = "Buildings look a little different in every country.";
 "facts.building.4" = "Some buildings have stood for many hundreds of years.";
 "facts.building.tip" = "Which building do you like best?";
-"facts.danger.1" = "Some things are only meant for grown-ups.";
+"facts.danger.1" = "You cannot always see at first glance that something is dangerous.";
 "facts.danger.2" = "Grown-ups are careful here, too.";
 "facts.danger.3" = "Signs and colours warn people of danger.";
 "facts.danger.4" = "Telling someone helps everyone.";
@@ -428,5 +428,5 @@
 "facts.thing.1" = "Many things only become clear at a second look.";
 "facts.thing.2" = "There is a story behind every find.";
 "facts.thing.3" = "Every discovery starts with a good question.";
-"facts.thing.4" = "Even scientists often don't know at first what they are looking at.";
+"facts.thing.4" = "There is something to discover everywhere, indoors and outdoors.";
 "facts.thing.tip" = "What do you think it is for?";

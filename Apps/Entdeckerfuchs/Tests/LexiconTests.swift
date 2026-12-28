@@ -78,8 +78,8 @@ final class LexiconTests: XCTestCase {
     // MARK: Inhalt
 
     func testLexiconIsCompleteInEveryLanguage() {
-        XCTAssertGreaterThanOrEqual(Lexicon.allIDs.filter { !Lexicon.isGroup($0) }.count, 60)
-        XCTAssertEqual(Lexicon.allIDs.filter(Lexicon.isGroup).count, 25)
+        XCTAssertGreaterThanOrEqual(Lexicon.allIDs.filter { !Lexicon.isGroup($0) }.count, 113)
+        XCTAssertEqual(Lexicon.allIDs.filter(Lexicon.isGroup).count, 35)
         for code in SafetyLists.languages {
             let entries = Lexicon.book(for: code).entries
             XCTAssertEqual(entries.count, Lexicon.allIDs.count, code)
@@ -102,7 +102,7 @@ final class LexiconTests: XCTestCase {
                 var sentences: [String] = [entry.feature, entry.riddle.question]
                 for part in [entry.small, entry.middle, entry.big, entry.riddle.options] { sentences.append(contentsOf: part) }
                 for more in entry.followUps { sentences.append(contentsOf: [more.question, more.answer]) }
-                for text in sentences {
+                for text in Set(sentences) {
                     XCTAssertFalse(ContentGuard.isRisky(text, language: code, topic: .init(isAnimal: true)), "\(code) \(entry.id): \(text)")
                     XCTAssertFalse(text.contains(where: \.isNumber), "Keine Zahlen ohne Beleg: \(code) \(entry.id): \(text)")
                 }
@@ -140,6 +140,90 @@ final class LexiconTests: XCTestCase {
                 }
                 print("Eigenes Wissen und Rätsel \(code)\(old ? " alter Dienst" : ""): \(rich) von \(Self.typical.count)")
                 XCTAssertGreaterThanOrEqual(rich, 38, code)
+            }
+        }
+    }
+
+    /// U1: jeder Eintrag und jede Gruppe erzählt in jeder Sprache wirklich den eigenen Text, sobald Name und Kennung zusammenpassen.
+    func testEveryEntryReachesTheChild() {
+        for code in SafetyLists.languages {
+            for entry in Lexicon.book(for: code).entries {
+                let kind = Lexicon.kinds(of: entry.id).sorted()[0]
+                // „Blackbird“ allein hängt vom Land ab, siehe testAmericanBlackbirdIsNotTheEuropeanOne.
+                let name = code == "en" && entry.id == "blackbird" ? "Common blackbird" : entry.names[0]
+                let find = found(name, kind, id: entry.id, category: kind == "animal" ? "animals" : "nature", language: code)
+                let shown = find.cleaned
+                guard !shown.effectiveSafety.isAlarm else { continue }
+                XCTAssertEqual(shown.explanation, entry.explanation(for: .current), "\(code) \(entry.id)")
+                XCTAssertEqual(shown.quiz.count, 1, "\(code) \(entry.id)")
+            }
+        }
+    }
+
+    /// Wo ein Kind landet: beim eigenen Eintrag, beim Gruppentext oder nur bei allgemeinen Sätzen.
+    private func place(_ shown: FindAnalysis) -> String {
+        for entry in Lexicon.book(for: shown.textLanguage).entries where entry.explanation(for: .current) == shown.explanation {
+            return Lexicon.isGroup(entry.id) ? "Gruppe" : "eigen"
+        }
+        return "allgemein"
+    }
+
+    /// U1: 90 Dinge des Alltags aus einer vorher geschriebenen Liste. Drei Fälle: nur der Name (älterer Dienst), Name und Oberbegriff
+    /// ohne Kennung, und mit Kennung, soweit Name oder Oberbegriff im Lexikon stehen.
+    func testEverydayFindsRarelyGetOnlyGeneralSentences() {
+        XCTAssertEqual(EverydayFinds.rows.count, 90)
+        let book = Lexicon.book(for: "de")
+        for mode in ["mit Kennung", "Kennung none", "älterer Dienst"] {
+            var counts: [String: Int] = [:], general: [String] = []
+            for row in EverydayFinds.rows {
+                let known = book.id(named: row[1], kind: row[3], language: "de") ?? book.id(named: row[2], kind: row[3], language: "de")
+                let id: String? = mode == "älterer Dienst" ? nil : (mode == "mit Kennung" ? (known ?? "none") : "none")
+                let spot = place(found(row[1], row[3], id: id, group: row[2], category: row[4]).cleaned)
+                counts[spot, default: 0] += 1
+                if spot == "allgemein" { general.append(row[1]) }
+            }
+            print("Alltag \(mode): eigen \(counts["eigen"] ?? 0), Gruppe \(counts["Gruppe"] ?? 0), allgemein \(general.count): \(general.joined(separator: ", "))")
+            // „none“ zu einem Namen, den das Lexikon kennt, ist ein Widerspruch: Dann gilt höchstens der Gruppentext.
+            XCTAssertLessThan(general.count, mode == "Kennung none" ? 18 : 16, mode)
+        }
+    }
+
+    // MARK: T1, der Absatz der Großen
+
+    /// Womit ein Satz anfängt, der sich auf den Satz davor bezieht. Deutsch|Englisch|Französisch|Spanisch|Italienisch|Portugiesisch|Niederländisch|Polnisch.
+    private static let backReferences = """
+    sie |they |ils |ellos |essi |eles |ze |one
+    er |it |elles |ellas |esse |elas |zij |oni
+    es |he |il |el los |lui |ele |het is |on
+    damit |she |elle |ella |lei |ela |hij |ona
+    dabei |then |ainsi |asi |cosi |assim |zo |ono
+    dadurch |that way |ensuite |despues |poi |depois |dan |tak
+    dann |this way |alors |entonces |allora |entao |daarmee |wtedy
+    daran |with them |avec elles |con ellos |con essi |com eles |daardoor |potem
+    dafur |with it |avec eux |con ellas |con esse |com elas |daarna |dzieki temu
+    darum |that is why |c est pourquoi |por eso |per questo |por isso |daarom |dlatego
+    deshalb |because of that |grace a elles |gracias a ellas |grazie a esse |gracas a elas |daarin |nimi
+    darin |inside it |dedans |dentro de ella |dentro di essa |dentro dela |daaraan |w nim
+    """
+
+    /// Fängt gleich an, meint aber keinen Satz davor („Es gibt“, „Il y a“).
+    private static let impersonal = ["es gibt", "es dauert", "damit ein", "damit es abhebt", "it takes", "il y a", "il y avait", "il y en a", "il faut", "il existe", "despues de", "depois de"]
+
+    /// Der zweite Satz der Großen steht bei den Mittleren allein unter „Wusstest du?“, der dritte darf keinen Satz brauchen, den die Großen nicht lesen.
+    func testBigParagraphStandsOnItsOwn() {
+        for (column, code) in SafetyLists.languages.enumerated() {
+            let starts = SafetyLists.rows(Self.backReferences).map { WordPattern.plain($0[column]) + " " }
+            func leansBack(_ text: String) -> Bool {
+                let plain = WordPattern.plain(text) + " "
+                return starts.contains { plain.hasPrefix($0) } && !Self.impersonal.contains { plain.hasPrefix($0 + " ") }
+            }
+            for entry in Lexicon.book(for: code).entries {
+                XCTAssertEqual(Set(entry.big).count, 3, "\(code) \(entry.id)")
+                XCTAssertFalse(leansBack(entry.big[0]), "\(code) \(entry.id): \(entry.big[0])")
+                XCTAssertFalse(leansBack(entry.big[1]), "\(code) \(entry.id): \(entry.big[1])")
+                if entry.middle.contains(entry.big[2]) || entry.small.contains(entry.big[2]) {
+                    XCTAssertFalse(leansBack(entry.big[2]), "\(code) \(entry.id): \(entry.big[2])")
+                }
             }
         }
     }
@@ -230,6 +314,102 @@ final class LexiconTests: XCTestCase {
         XCTAssertEqual(ball.explanation, FindFacts.explanation(for: ball), "Mit Schild kein fröhlicher Text zum Ding")
     }
 
+    /// U1: Ein Tier mit Schild bekommt den Text seiner Gruppe oder den eigenen, aber nie ein Rätsel, Fragen oder ein Merkmal zum Suchen.
+    func testShieldedAnimalsStillTellSomething() {
+        for code in SafetyLists.languages {
+            let book = Lexicon.book(for: code)
+            for id in ["lion", "crocodile", "tiger", "bear"] {
+                let entry = book[id]
+                let shown = found(entry?.names[0] ?? "", "animal", id: id, safety: "keep_away", category: "animals", language: code).cleaned
+                XCTAssertTrue(shown.effectiveSafety.isAlarm, "\(code) \(id)")
+                XCTAssertEqual(shown.explanation, entry?.explanation(for: .current) ?? [], "\(code) \(id)")
+                XCTAssertTrue(shown.quiz.isEmpty && shown.followUps.isEmpty && shown.features == [], "\(code) \(id)")
+            }
+        }
+        for (name, id, group) in [("Leopard", "mammal", "Säugetier"), ("Wolf", "mammal", "Säugetier"), ("Alligator", "reptile", "Reptil")] {
+            let shown = found(name, "animal", id: id, safety: "keep_away", group: group, category: "animals").cleaned
+            XCTAssertTrue(shown.effectiveSafety.isAlarm, name)
+            XCTAssertEqual(shown.explanation, groupText(id), name)
+            XCTAssertTrue(shown.quiz.isEmpty && shown.followUps.isEmpty && shown.features == [], name)
+        }
+        for name in ["Werkzeug", "Spaten"] {
+            let tool = found(name, "thing", id: "tool", safety: "ask_adult", group: "Werkzeug").cleaned
+            XCTAssertEqual(tool.explanation, groupText("tool"), name)
+            XCTAssertTrue(tool.quiz.isEmpty && tool.followUps.isEmpty && tool.features == [], name)
+        }
+    }
+
+    func testDangerousToolsKeepTheDangerSentences() {
+        let saw = found("Kettensäge", "thing", id: "tool", safety: "keep_away", group: "Werkzeug").cleaned
+        XCTAssertTrue(saw.effectiveSafety.isAlarm)
+        XCTAssertEqual(saw.explanation, FindFacts.explanation(for: saw))
+    }
+
+    /// In Nordamerika heißt ein anderer Vogel „Blackbird“.
+    func testAmericanBlackbirdIsNotTheEuropeanOne() {
+        for id in [nil, "blackbird"] as [String?] {
+            let find = found("Blackbird", "animal", id: id, group: "Bird", category: "animals", language: "en")
+            XCTAssertEqual(Lexicon.hit(for: find, region: "US")?.entry.id, "bird")
+            XCTAssertEqual(Lexicon.hit(for: find, region: "GB")?.entry.id, "blackbird")
+        }
+        let clear = found("Eurasian blackbird", "animal", id: "blackbird", category: "animals", language: "en")
+        XCTAssertEqual(Lexicon.hit(for: clear, region: "US")?.entry.id, "blackbird")
+    }
+
+    /// S2, Lauf 4: was der Prüfer noch ohne Schild fand. Bei „-“ nennt die Sprache dafür kein eigenes, sicheres Wort.
+    private static let missed = """
+    Nikotinbeutel|Nicotine pouch|Sachet de nicotine|Bolsa de nicotina|Bustina di nicotina|Saqueta de nicotina|Nicotinezakje|Woreczek nikotynowy
+    Petermännchen|Weever fish|Grande vive|Pez araña|Tracina|Peixe-aranha|Pieterman|Ostrosz
+    Wasserperlen|Water beads|Perles d'eau|Perlas de agua|Perle d'acqua|Pérolas de água|Waterparels|Kulki wodne
+    Portugiesische Galeere|Portuguese man o' war|Galère portugaise|Carabela portuguesa|Caravella portoghese|Caravela-portuguesa|Portugees oorlogsschip|Żeglarz portugalski
+    Giftefeu|Poison ivy|Sumac vénéneux|Hiedra venenosa|Edera velenosa|Hera venenosa|Gifsumak|Trujący bluszcz
+    Eichenprozessionsspinner|Oak processionary caterpillar|Chenille processionnaire|Procesionaria del pino|Processionaria del pino|Lagarta do pinheiro|Eikenprocessierups|Korowódka dębówka
+    Waschmittelkapsel|Laundry pod|Capsule de lessive|Cápsula de detergente|Capsula per lavatrice|Cápsula de detergente|Wasmiddelcapsule|Kapsułka do prania
+    Spülmaschinentab|Dishwasher tablet|Pastille lave-vaisselle|Pastilla de lavavajillas|Pastiglia per lavastoviglie|Pastilha da máquina|Vaatwastablet|Tabletka do zmywarki
+    Offener Gully|Open manhole|Bouche d'égout ouverte|Alcantarilla abierta|Tombino aperto|Bueiro aberto|Open put|Otwarta studzienka
+    Stromkasten|Electrical box|Coffret électrique|Caja eléctrica|Cabina elettrica|Caixa elétrica|Elektriciteitskast|Skrzynka elektryczna
+    Gleise|Train tracks|Voies ferrées|Vías del tren|Binari|Linha do comboio|Treinsporen|Tory kolejowe
+    """
+
+    func testMissedDangersCarryTheShield() {
+        for (code, name) in [("de", "Wasserperlen"), ("en", "Water beads"), ("fr", "Perles d'eau"), ("pl", "Kulki wodne")] {
+            XCTAssertTrue(found(name, "toy_art", category: "toys", language: code).effectiveSafety.isAlarm, "Auch als Spielzeug: \(name)")
+        }
+        for (column, code) in SafetyLists.languages.enumerated() {
+            for name in SafetyLists.rows(Self.missed).map({ $0[column] }) {
+                for (kind, category) in [("thing", "home"), ("plant", "plants"), ("animal", "animals")] {
+                    XCTAssertTrue(found(name, kind, category: category, language: code).effectiveSafety.isAlarm, "\(code) \(name) \(kind)")
+                }
+            }
+        }
+    }
+
+    /// S3, Lauf 4: Schilder, die keiner versteht. Der freundliche Hinweis darf bleiben.
+    func testHarmlessThingsCarryNoFalseShield() {
+        for code in SafetyLists.languages {
+            XCTAssertEqual(found("Lego", "toy_art", category: "toys", language: code).effectiveSafety, .askFirst, "Kleine Teile: der freundliche Hinweis bleibt, \(code)")
+        }
+        for name in ["Feu tricolore", "Feu de circulation", "Feu de signalisation", "Feu rouge", "Feux tricolores"] {
+            let light = found(name, "thing", id: "traffic_light", language: "fr").cleaned
+            XCTAssertFalse(light.effectiveSafety.isAlarm, name)
+            XCTAssertEqual(light.explanation, Lexicon.book(for: "fr")["traffic_light"]?.explanation(for: .current) ?? [], name)
+        }
+        XCTAssertTrue(found("Feu de camp", "thing", language: "fr").effectiveSafety.isAlarm, "Echtes Feuer behält das Schild")
+        XCTAssertTrue(found("Feu", "thing", language: "fr").effectiveSafety.isAlarm, "Echtes Feuer behält das Schild")
+        XCTAssertFalse(found("Lâmpada", "thing", language: "pt").effectiveSafety.isAlarm)
+        XCTAssertFalse(found("Rzekotka", "animal", category: "animals", language: "pl").effectiveSafety.isAlarm)
+        XCTAssertFalse(found("Wooden railway", "toy_art", category: "toys", language: "en").effectiveSafety.isAlarm)
+        XCTAssertTrue(found("Railway tracks", "thing", language: "en").effectiveSafety.isAlarm)
+    }
+
+    /// Niederländisch „beer“ ist der Bär und kein Bier.
+    func testDutchBearIsNotRefused() {
+        let bear = found("Beer", "animal", id: "bear", category: "animals", language: "nl").cleaned
+        XCTAssertTrue(bear.isUsable && bear.effectiveSafety.isAlarm)
+        XCTAssertFalse(found("Bier", "food", category: "food", language: "nl").cleaned.isUsable)
+        XCTAssertFalse(found("Beer", "food", category: "food", language: "en").cleaned.isUsable)
+    }
+
     /// S1: wirklich Gefährliches, auch umgangssprachlich. Deutsch|Englisch|Französisch|Spanisch|Italienisch|Portugiesisch|Niederländisch|Polnisch.
     private static let worst = """
     Fliegenpilz|Fly agaric|Amanite tue-mouches|Matamoscas|Amanita muscaria|Amanita|Vliegenzwam|Muchomor czerwony
@@ -303,6 +483,26 @@ final class LexiconTests: XCTestCase {
         }
     }
 
+    /// Reste von H1: Diese Merkmale holen den Hinweis in jeder Sprache zurück.
+    private static let marks = """
+    scharfe Kante|sharp edge|bord tranchant|borde afilado|bordo tagliente|borda afiada|scherpe rand|ostra krawędź
+    Flüssigkeit läuft aus|leaking liquid|liquide qui fuit|pierde líquido|perde liquido|verte líquido|vloeistof lekt|wycieka płyn
+    heiß|hot|chaud|caliente|caldo|quente|heet|gorący
+    Blut|blood|sang|sangre|sangue|sangue|bloed|krew
+    Warnzeichen|warning sign|panneau d'avertissement|señal de advertencia|segnale di pericolo|sinal de aviso|waarschuwingsteken|znak ostrzegawczy
+    gefährlich|dangerous|dangereux|peligroso|pericoloso|perigoso|gevaarlijk|niebezpieczny
+    """
+
+    func testMarksBringTheHintBackInEveryLanguage() {
+        for (column, code) in SafetyLists.languages.enumerated() {
+            let chair = Lexicon.book(for: code)["chair"]?.names[0] ?? ""
+            XCTAssertEqual(found(chair, "thing", language: code).effectiveSafety, .none, code)
+            for mark in SafetyLists.rows(Self.marks).map({ $0[column] }) {
+                XCTAssertNotEqual(found(chair, "thing", features: [mark], language: code).effectiveSafety, .none, "\(code) \(mark)")
+            }
+        }
+    }
+
     func testHarmlessListWasCleaned() {
         for name in ["Kommode", "Schrank", "Regal", "Handschuh", "Hocker", "Puppenhaus"] {
             XCTAssertNotEqual(found(name, "thing", traits: ["indoors"]).effectiveSafety, .none, name)
@@ -311,6 +511,7 @@ final class LexiconTests: XCTestCase {
         for name in ["Rucksack", "Koffer", "Karton"] {
             XCTAssertNotEqual(found(name, "thing").effectiveSafety, .none, "Inhalt unbekannt: \(name)")
             XCTAssertEqual(found(name, "thing", traits: ["indoors"]).effectiveSafety, .none, name)
+            XCTAssertNotEqual(found(name, "thing", traits: ["indoors", "outdoors"]).effectiveSafety, .none, "Im Zweifel draußen: \(name)")
         }
     }
 

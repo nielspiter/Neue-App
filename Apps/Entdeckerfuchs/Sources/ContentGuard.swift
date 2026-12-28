@@ -127,9 +127,13 @@ enum ContentGuard {
         return rules(for: language).contains { $0.blocked.matches(plain) || $0.blockedNames.matches(plain) }
     }
 
+    private static let dutchBear = WordPattern("beer")
+
     /// „Wasserpistole“ und „Klebepistole“ sind keine Waffen.
     private static func harmlessRemoved(_ text: String, language: String) -> String {
-        let plain = WordPattern.plain(text)
+        var plain = WordPattern.plain(text)
+        // Niederländisch „beer“ ist der Bär; das Getränk heißt „bier“.
+        if language == "nl" { plain = dutchBear.removing(from: plain) }
         return HazardWords.tables[language]?.harmless.removing(from: plain) ?? plain
     }
 

@@ -81,3 +81,16 @@ test("kids: a new app gets no free texts, an old app still gets all of them", ()
     assert.ok((recipe.schema as any).required.includes(field), `older app versions still read ${field}`);
   }
 });
+
+test("kids: the privacy page says the same about what is sent in all eight languages", () => {
+  const page = readFileSync(new URL("../../docs/entdeckerfuchs/privacy.html", import.meta.url), "utf8");
+  const sections = page.split(/<div lang="/).map((part, index) => (index === 0 ? { code: "de", part } : { code: part.slice(0, 2), part }));
+  assert.deepEqual(sections.map((s) => s.code), ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]);
+  // The list of what goes out with the photo: the one that names the random device id.
+  const sent = sections.map(({ code, part }) => {
+    const lists = [...part.matchAll(/<ul>([\s\S]*?)<\/ul>/g)].map((match) => match[1]);
+    assert.ok(lists.length >= 2, code);
+    return { code, counts: lists.map((list) => list.match(/<li>/g)?.length ?? 0) };
+  });
+  for (const { code, counts } of sent) assert.deepEqual(counts, sent[0].counts, code);
+});
