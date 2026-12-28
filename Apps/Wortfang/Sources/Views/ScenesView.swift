@@ -230,7 +230,8 @@ struct SceneDetailView: View {
             }
         }
         .sheet(item: $editing) { word in
-            WordEditSheet(word: word, onSave: { store.update($0) }, onDelete: { store.deleteWord(word.id) })
+            WordEditSheet(word: word, kopien: store.kopien(von: word.id).count, onSave: { store.update($0) },
+                          onDelete: { store.deleteWord(word.id, ueberall: $0) })
         }
     }
 
@@ -256,7 +257,8 @@ struct SceneDetailView: View {
                     WordRow(word: word, onEdit: { editing = word })
                 }
                 .onDelete { offsets in
-                    for index in offsets { store.deleteWord(scene.words[index].id) }
+                    // Wischen in einem Foto meint dieses Foto; erst sammeln, denn das Löschen verschiebt die Stellen.
+                    for id in offsets.map({ scene.words[$0].id }) { store.deleteWord(id, ueberall: false) }
                 }
             } header: {
                 Text(TN("scene.words", scene.words.count)).schrift(.notizStark).foregroundStyle(Stil.tinte)

@@ -83,6 +83,17 @@ enum DemoDaten {
             ?? Bundle.main.url(forResource: "DemoFang", withExtension: "json")
     }
 
+    /// Beispiel statt einer echten Auswertung: nur in der Entwicklerfassung und nur auf Verlangen (`-shotScan YES`, Bildschirmfotos).
+    /// Sonst immer `nil`: Zu einem eigenen Foto darf nie ein fremdes Ergebnis erscheinen.
+    static func beispiel(defaults: UserDefaults = .standard) -> Data? {
+        #if DEBUG
+        guard defaults.bool(forKey: "shotScan") else { return nil }
+        return ergebnisURL.flatMap { try? Data(contentsOf: $0) }
+        #else
+        return nil
+        #endif
+    }
+
     static let minuten = 5
 
     private static func gelernt(_ word: WordCard, stufe: Int, tage: Int, now: Date, calendar: Calendar) -> WordCard {

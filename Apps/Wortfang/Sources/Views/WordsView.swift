@@ -141,7 +141,8 @@ struct WortListe: View {
             }
         }
         .sheet(item: $editing) { word in
-            WordEditSheet(word: word, onSave: { store.update($0) }, onDelete: { store.deleteWord(word.id) })
+            WordEditSheet(word: word, kopien: store.kopien(von: word.id).count, onSave: { store.update($0) },
+                          onDelete: { store.deleteWord(word.id, ueberall: $0) })
         }
         .fullScreenCover(item: $ueben) { word in
             RoundView(einzelWort: word, onClose: { ueben = nil })
@@ -323,11 +324,19 @@ extension WordCard {
 struct WordEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: WordCard
+    @State private var fragtNach = false
+    /// Stand beim Öffnen: Daran erkennt die Korrektur, was der Nutzer geändert hat.
+    private let vorher: WordCard
+    /// In so vielen Fotos steht dieses Wort.
+    let kopien: Int
     let onSave: (WordCard) -> Void
-    let onDelete: (() -> Void)?
+    /// `true`: in allen Fotos löschen.
+    let onDelete: ((Bool) -> Void)?
 
-    init(word: WordCard, onSave: @escaping (WordCard) -> Void, onDelete: (() -> Void)? = nil) {
+    init(word: WordCard, kopien: Int = 1, onSave: @escaping (WordCard) -> Void, onDelete: ((Bool) -> Void)? = nil) {
         _draft = State(initialValue: word)
+        vorher = word
+        self.kopien = kopien
         self.onSave = onSave
         self.onDelete = onDelete
     }
@@ -338,7 +347,8 @@ struct WordEditSheet: View {
                 WordFields(lemma: $draft.lemma, article: $draft.article, plural: $draft.plural, example: $draft.example,
                            exampleTranslation: $draft.exampleTranslation, translation: $draft.translation)
                 Section {
-                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: draft.language, gender: draft.gender)
+                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: draft.language,
+                                   gender: draft.berichtigt(aus: vorher).gender)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
@@ -350,12 +360,9 @@ struct WordEditSheet: View {
                         Text(T("edit.review.hint")).foregroundStyle(Stil.tinte)
                     }
                 }
-                if let onDelete {
+                if onDelete != nil {
                     Section {
-                        Button(T("edit.delete"), role: .destructive) {
-                            onDelete()
-                            dismiss()
-                        }
+                        Button(T("edit.delete"), role: .destructive) { fragtNach = true }
                     }
                 }
             }
@@ -363,13 +370,22 @@ struct WordEditSheet: View {
             .wortGrund()
             .navigationTitle(T("edit.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .confirmationDialog(T("word.delete.title", vorher.display.gesetzt), isPresented: $fragtNach, titleVisibility: .visible) {
+                if kopien > 1 {
+                    Button(TN("word.delete.all", kopien), role: .destructive) { loesche(ueberall: true) }
+                    Button(T("word.delete.here"), role: .destructive) { loesche(ueberall: false) }
+                } else {
+                    Button(T("edit.delete"), role: .destructive) { loesche(ueberall: true) }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        var word = draft
+                        var word = draft.berichtigt(aus: vorher)
                         // Vom Nutzer geprüft: darf in die Wiederholung und gilt als geprüft.
                         word.needsReview = false
                         word.confirmed = true
@@ -380,6 +396,13 @@ struct WordEditSheet: View {
                 }
             }
         }
+    }
+}
+
+extension WordEditSheet {
+    private func loesche(ueberall: Bool) {
+        onDelete?(ueberall)
+        dismiss()
     }
 }
 

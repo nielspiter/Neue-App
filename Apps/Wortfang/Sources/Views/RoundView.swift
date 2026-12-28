@@ -10,12 +10,45 @@ enum RundenModus {
 struct Antwort {
     let korrekt: Bool
     var falsch: Set<UUID> = []
+    /// Bei Paaren: nur dieses Wort ist schon beantwortet; `nil` = die ganze Aufgabe.
+    var nur: UUID? = nil
+}
+
+/// Was in einer Tagesrunde schon gewertet ist. Jede Antwort geht sofort in den Plan; nur die erste je Wort zählt.
+struct Rundenwertung {
+    private(set) var bewertet: Set<UUID> = []
+    private(set) var richtig = 0
+    /// Falsch beantwortete Wörter der Runde (je Wort einmal) für den freiwilligen Extra-Block.
+    private(set) var fehler: [WordCard] = []
+    /// Wörter, die seit dieser Runde sitzen.
+    private(set) var neuSitzend: [WordCard] = []
+
+    mutating func werte(_ aufgabe: Uebung, _ antwort: Antwort, store: WortSpeicher, now: Date = CoreClock.now) {
+        func aktuell(_ id: UUID) -> WordCard? { store.scene(containing: id)?.words.first { $0.id == id } }
+        for teil in RundenPlan.gewertet(aufgabe, korrekt: antwort.korrekt, falsch: antwort.falsch) where !bewertet.contains(teil.word.id) {
+            if let nur = antwort.nur, nur != teil.word.id { continue }
+            let sassVorher = aktuell(teil.word.id)?.sitzt ?? false
+            bewertet.insert(teil.word.id)
+            store.answer(teil.word.id, correct: teil.korrekt, now: now)
+            if teil.korrekt {
+                richtig += 1
+                if !sassVorher, let neu = aktuell(teil.word.id), neu.sitzt { neuSitzend.append(neu) }
+            } else {
+                fehler = RundenPlan.merkeFehler(fehler, teil.word)
+            }
+        }
+    }
+
+    /// Alle Wörter dieser Aufgabe sind gewertet.
+    func erledigt(_ aufgabe: Uebung) -> Bool {
+        RundenPlan.gewertet(aufgabe, korrekt: true).allSatisfy { bewertet.contains($0.word.id) }
+    }
 }
 
 /// Tagesrunde: Zähler mit einem Feld je Wort, das Foto mit dem leeren Schild am gesuchten Ding, vier Antworten.
 /// Antippen antwortet sofort; „Weiß ich nicht“ zählt wie daneben. Danach steht das Wort im Schild und die Rückmeldung darunter.
 /// Fehler: kein Abzug, der Zähler läuft nie rückwärts. Falsche Wörter fehlen morgen noch einmal und können nach der Runde
-/// freiwillig in einem Extra-Block geübt werden. Schließen geht jederzeit.
+/// freiwillig in einem Extra-Block geübt werden. Schließen geht jederzeit: Jede Antwort zählt sofort, der Rest der Runde bleibt für heute gemerkt.
 /// Mit `einzelWort`: nur dieses Wort üben („Jetzt üben“ unter „Wörter“), ohne Einfluss auf Plan und Serie.
 struct RoundView: View {
     @Environment(WortSpeicher.self) private var store
@@ -29,12 +62,9 @@ struct RoundView: View {
 
     @State private var aufgaben: [Uebung] = []
     @State private var index = 0
-    @State private var richtig = 0
-    @State private var bewertet: Set<UUID> = []
-    /// Falsch beantwortete Wörter der Runde (je Wort einmal) für den freiwilligen Extra-Block.
-    @State private var fehler: [WordCard] = []
-    /// Wörter, die seit dieser Runde sitzen.
-    @State private var neuSitzend: [WordCard] = []
+    @State private var wertung = Rundenwertung()
+    /// Die Tagesrunde ist gezählt (nur einmal, schon mit der letzten Antwort).
+    @State private var abgeschlossen = false
     @State private var extraModus = false
     @State private var extraGemacht = false
     @State private var fertig = false
@@ -47,9 +77,9 @@ struct RoundView: View {
         VStack(spacing: 0) {
             if fertig {
                 RundenAbschluss(
-                    szene: abschlussSzene, neuSitzend: neuSitzend, richtig: richtig, gesamt: bewertet.count,
+                    szene: abschlussSzene, neuSitzend: wertung.neuSitzend, richtig: wertung.richtig, gesamt: wertung.bewertet.count,
                     stand: store.stand(language: target, minuten: minuten), einzeln: einzelWort != nil,
-                    fehler: extraGemacht ? 0 : fehler.count, extraGemacht: extraGemacht,
+                    fehler: extraGemacht ? 0 : wertung.fehler.count, extraGemacht: extraGemacht,
                     onExtra: extraStarten, onClose: onClose
                 )
             } else {
@@ -76,15 +106,16 @@ struct RoundView: View {
         let bild = aufgabe.ziel.lage == nil ? nil : store.bild(word: aufgabe.ziel)
         switch aufgabe.art {
         case .satz:
-            SatzAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onDone: weiter)
+            SatzAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onAntwort: beantwortet, onDone: naechste)
         case .paare:
-            PaarAufgabe(aufgabe: aufgabe, onDone: weiter)
+            PaarAufgabe(aufgabe: aufgabe, onAntwort: beantwortet, onDone: naechste)
         case .tippen:
-            TippAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onDone: weiter)
+            TippAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, vorrat: store.words(language: aufgabe.ziel.language),
+                        onAntwort: beantwortet, onDone: naechste)
         case .sprechen:
-            SprechAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onDone: weiter, onOhneWertung: naechste, onSkip: ueberspringen)
+            SprechAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onAntwort: beantwortet, onDone: naechste, onSkip: ueberspringen)
         case .bedeutung, .hoeren:
-            WahlAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onDone: weiter)
+            WahlAufgabe(aufgabe: aufgabe, bild: bild, modus: modus, onAntwort: beantwortet, onDone: naechste)
         }
     }
 
@@ -123,14 +154,9 @@ struct RoundView: View {
 
     // MARK: Ablauf
 
-    /// Das Wort, wie es jetzt gespeichert ist.
-    private func aktuell(_ id: UUID) -> WordCard? {
-        store.scene(containing: id)?.words.first { $0.id == id }
-    }
-
     /// Szene für den Abschluss: Wo etwas neu sitzt, sonst die erste der Runde.
     private var abschlussSzene: SceneEntry? {
-        let wort = einzelWort ?? neuSitzend.first ?? aufgaben.first?.ziel
+        let wort = einzelWort ?? wertung.neuSitzend.first ?? aufgaben.first?.ziel
         return wort.flatMap { store.scene(containing: $0.id) }
     }
 
@@ -151,7 +177,9 @@ struct RoundView: View {
         let stand = store.stand(language: target, minuten: minuten, now: beginn)
         guard stand.genug else { return }
         var runde = stand.runde
-        if runde.isEmpty {
+        if !runde.isEmpty {
+            store.beginneRunde(runde.map(\.id), language: target, now: beginn)
+        } else {
             let vorrang = Reise.vorrang(scenes: szenen, datum: Reise.datum(), now: beginn)
             runde = RundenPlan.auswahl(words, now: beginn, vorrang: vorrang, freiwillig: freiwillig)
         }
@@ -173,8 +201,9 @@ struct RoundView: View {
         if let stelle = defaults.string(forKey: "shotIndex").flatMap({ Int($0) }), aufgaben.indices.contains(stelle) { index = stelle }
         guard let art = defaults.string(forKey: "shotTask") else { return }
         if art == "fertig" {
-            for (stelle, aufgabe) in aufgaben.enumerated() { werte(aufgabe, Antwort(korrekt: stelle != 2)) }
-            store.finishRound(now: beginn)
+            for (stelle, aufgabe) in aufgaben.enumerated() { wertung.werte(aufgabe, Antwort(korrekt: stelle != 2), store: store) }
+            store.finishRound(language: target, now: beginn)
+            abgeschlossen = true
             fertig = true
         } else if let stelle = aufgaben.firstIndex(where: { $0.art.rawValue == art }) {
             index = stelle
@@ -189,7 +218,7 @@ struct RoundView: View {
     private func extraStarten() {
         var rng = SystemRandomNumberGenerator()
         let words = store.words(language: target).filter(\.wiederholbar)
-        let block = RundenPlan.extraBlock(fehler: fehler, vorrat: words, rng: &rng)
+        let block = RundenPlan.extraBlock(fehler: wertung.fehler, vorrat: words, rng: &rng)
         guard !block.isEmpty else { return }
         aufgaben = block
         index = 0
@@ -197,26 +226,20 @@ struct RoundView: View {
         withAnimation(.easeInOut(duration: Motion.select)) { fertig = false }
     }
 
-    /// Antwort in den Plan übernehmen. Nur die erste Antwort je Wort zählt.
-    private func werte(_ aufgabe: Uebung, _ antwort: Antwort) {
-        for teil in RundenPlan.gewertet(aufgabe, korrekt: antwort.korrekt, falsch: antwort.falsch) where !bewertet.contains(teil.word.id) {
-            let sassVorher = aktuell(teil.word.id)?.sitzt ?? false
-            bewertet.insert(teil.word.id)
-            store.answer(teil.word.id, correct: teil.korrekt)
-            if teil.korrekt {
-                richtig += 1
-                if !sassVorher, let neu = aktuell(teil.word.id), neu.sitzt { neuSitzend.append(neu) }
-            } else {
-                fehler = RundenPlan.merkeFehler(fehler, teil.word)
-            }
-        }
+    /// Antwort sofort in den Plan übernehmen; mit der letzten ist die Runde gezählt, auch wenn man auf der Rückmeldung schließt.
+    private func beantwortet(_ antwort: Antwort) {
+        // Einzel-Übung und Extra-Block zählen nicht für den Plan.
+        guard modus == .tag, index < aufgaben.count else { return }
+        wertung.werte(aufgaben[index], antwort, store: store)
+        if index == aufgaben.count - 1 && wertung.erledigt(aufgaben[index]) { schliesseAb() }
     }
 
-    private func weiter(_ antwort: Antwort) {
-        guard index < aufgaben.count else { return }
-        // Einzel-Übung und Extra-Block zählen nicht für den Plan.
-        if modus == .tag { werte(aufgaben[index], antwort) }
-        naechste()
+    private func schliesseAb() {
+        guard !abgeschlossen else { return }
+        abgeschlossen = true
+        store.finishRound(language: target, now: beginn)
+        store.aktualisiere()
+        Erinnerung.planen(geuebtHeute: store.roundsToday() > 0)
     }
 
     /// Sprechen gerade nicht möglich: Aufgabe ohne Wertung überspringen; weitere Sprech-Aufgaben werden Hör-Aufgaben.
@@ -240,9 +263,7 @@ struct RoundView: View {
             extraModus = false
             extraGemacht = true
         } else if einzelWort == nil {
-            store.finishRound(now: beginn)
-            store.aktualisiere()
-            Erinnerung.planen(geuebtHeute: store.roundsToday() > 0)
+            schliesseAb()
             core.notePositiveMoment()
         }
         Haptics.success()
@@ -597,6 +618,8 @@ struct Rueckmeldung: View {
     var gewaehlt: WordCard?
     /// Das irrtümlich getippte Wort.
     var getippt = ""
+    /// Ein anderes gelerntes Wort mit derselben Bedeutung war getippt und zählt.
+    var auch: WordCard?
     /// Beim Satz steht statt des Worts der ganze Satz.
     var satz = false
     @AccessibilityFocusState private var fokus: Bool
@@ -624,6 +647,11 @@ struct Rueckmeldung: View {
             }
             .padding(.top, 6)
             if !korrekt { irrtum }
+            if korrekt, let auch {
+                Text(T("round.also", auch.display.gesetzt)).schrift(.notiz).foregroundStyle(Stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 if korrekt && !satz && !ziel.example.isEmpty { Text(ziel.example.gesetzt) }
                 Text(termin)
@@ -741,7 +769,10 @@ struct WahlAufgabe: View {
     let aufgabe: Uebung
     let bild: UIImage?
     let modus: RundenModus
-    let onDone: (Antwort) -> Void
+    /// Sofort beim Antworten: Wer danach schließt, verliert nichts.
+    let onAntwort: (Antwort) -> Void
+    /// „Weiter“
+    let onDone: () -> Void
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Environment(\.accessibilityVoiceOverEnabled) private var vorgelesen
@@ -756,10 +787,11 @@ struct WahlAufgabe: View {
     /// Wort, dessen Schild gerade in die Lücke fliegt.
     @State private var flug: UUID?
 
-    init(aufgabe: Uebung, bild: UIImage?, modus: RundenModus, onDone: @escaping (Antwort) -> Void) {
+    init(aufgabe: Uebung, bild: UIImage?, modus: RundenModus, onAntwort: @escaping (Antwort) -> Void, onDone: @escaping () -> Void) {
         self.aufgabe = aufgabe
         self.bild = bild
         self.modus = modus
+        self.onAntwort = onAntwort
         self.onDone = onDone
         var anfang = Stand.offen
         #if DEBUG
@@ -797,7 +829,7 @@ struct WahlAufgabe: View {
             if stand == .offen {
                 WeissNicht(modus: modus, zeigtKnopf: !knopfFest) { antworte(nil) }
             } else {
-                WeiterTaste { onDone(Antwort(korrekt: korrekt)) }
+                WeiterTaste(action: onDone)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -871,6 +903,7 @@ struct WahlAufgabe: View {
 
     private func antworte(_ id: UUID?) {
         guard stand == .offen, flug == nil else { return }
+        onAntwort(Antwort(korrekt: id == ziel.id))
         let still = ruhig || vorgelesen || schriftgroesse.isAccessibilitySize
         guard let id, bild != nil, !still else {
             zeige(id)
@@ -925,8 +958,15 @@ struct TippAufgabe: View {
     let aufgabe: Uebung
     let bild: UIImage?
     let modus: RundenModus
-    let onDone: (Antwort) -> Void
+    /// Alle Wörter der Lernsprache: Ein anderes mit derselben Übersetzung ist auch richtig.
+    let vorrat: [WordCard]
+    /// Sofort beim Antworten: Wer danach schließt, verliert nichts.
+    let onAntwort: (Antwort) -> Void
+    /// „Weiter“
+    let onDone: () -> Void
     @State private var eingabe = ""
+    @State private var auch: WordCard?
+    @State private var korrekt = false
     @State private var geprueft = false
     @FocusState private var fokus: Bool
     @Environment(\.dynamicTypeSize) private var schriftgroesse
@@ -939,14 +979,13 @@ struct TippAufgabe: View {
         return Schreibfeld(text: $eingabe, fokus: $fokus, onFertig: { if !leer { pruefe() } })
     }
 
-    private var korrekt: Bool { Eingabe.stimmt(eingabe, aufgabe.ziel) }
     private var leer: Bool { eingabe.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .leer,
                         schreibfeld: schreibfeld, schreibBreite: imSchild ? 200 : 0) {
             if geprueft {
-                Rueckmeldung(ziel: aufgabe.ziel, korrekt: korrekt, modus: modus, getippt: eingabe.trimmingCharacters(in: .whitespaces))
+                Rueckmeldung(ziel: aufgabe.ziel, korrekt: korrekt, modus: modus, getippt: eingabe.trimmingCharacters(in: .whitespaces), auch: auch)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     AufgabenFrage(frage: T("round.type.question", Lernsprache.name(aufgabe.ziel.language)), wort: aufgabe.ziel.translation)
@@ -957,7 +996,7 @@ struct TippAufgabe: View {
             }
         } fuss: {
             if geprueft {
-                WeiterTaste { onDone(Antwort(korrekt: korrekt)) }
+                WeiterTaste(action: onDone)
             } else {
                 VStack(spacing: 4) {
                     Button(T("round.check")) { pruefe() }.buttonStyle(WortTaste(aktiv: !leer)).disabled(leer)
@@ -987,7 +1026,12 @@ struct TippAufgabe: View {
     }
 
     private func pruefe() {
+        guard !geprueft else { return }
         fokus = false
+        let genau = Eingabe.stimmt(eingabe, aufgabe.ziel)
+        auch = genau ? nil : Eingabe.auchRichtig(eingabe, fuer: aufgabe.ziel, vorrat: vorrat)
+        korrekt = genau || auch != nil
+        onAntwort(Antwort(korrekt: korrekt))
         if korrekt { Haptics.success() } else { Haptics.warning() }
         withAnimation(.easeInOut(duration: Motion.select)) { geprueft = true }
         Aussprache.shared.sprich(aufgabe.ziel.display, sprache: aufgabe.ziel.language)
@@ -1001,9 +1045,10 @@ struct SprechAufgabe: View {
     let aufgabe: Uebung
     let bild: UIImage?
     let modus: RundenModus
-    let onDone: (Antwort) -> Void
-    /// Weiter, ohne dass das Wort zählt.
-    let onOhneWertung: () -> Void
+    /// Sofort beim Antworten: Wer danach schließt, verliert nichts.
+    let onAntwort: (Antwort) -> Void
+    /// „Weiter“
+    let onDone: () -> Void
     /// Sprechen gerade nicht möglich: auch die weiteren Sprech-Aufgaben der Runde ersetzen.
     let onSkip: () -> Void
     @StateObject private var ohr = Zuhoerer()
@@ -1032,7 +1077,7 @@ struct SprechAufgabe: View {
             }
         } fuss: {
             if geschafft {
-                WeiterTaste { onDone(Antwort(korrekt: true)) }
+                WeiterTaste(action: onDone)
             } else {
                 knoepfe
             }
@@ -1040,6 +1085,7 @@ struct SprechAufgabe: View {
         .onChange(of: ohr.erkannt) { _, text in
             guard !geschafft, Eingabe.gesagt(text, aufgabe.ziel) else { return }
             ohr.stopp()
+            onAntwort(Antwort(korrekt: true))
             Haptics.success()
             withAnimation(.easeInOut(duration: Motion.select)) { geschafft = true }
         }
@@ -1063,7 +1109,7 @@ struct SprechAufgabe: View {
                 }
                 .buttonStyle(WortTaste())
                 if versucht {
-                    Button(T("round.speak.unscored")) { onOhneWertung() }.buttonStyle(WortLinkTaste(rolle: .textStark))
+                    Button(T("round.speak.unscored")) { onDone() }.buttonStyle(WortLinkTaste(rolle: .textStark))
                 } else {
                     Button(T("round.speak.cant")) { onSkip() }.buttonStyle(WortLinkTaste(rolle: .textStark))
                 }
@@ -1108,7 +1154,10 @@ struct SatzAufgabe: View {
     let aufgabe: Uebung
     let bild: UIImage?
     let modus: RundenModus
-    let onDone: (Antwort) -> Void
+    /// Sofort beim Antworten: Wer danach schließt, verliert nichts.
+    let onAntwort: (Antwort) -> Void
+    /// „Weiter“
+    let onDone: () -> Void
     /// Indizes der gewählten Kacheln in Reihenfolge.
     @State private var gelegt: [Int] = []
     @State private var geprueft = false
@@ -1130,7 +1179,7 @@ struct SatzAufgabe: View {
             }
         } fuss: {
             if geprueft {
-                WeiterTaste { onDone(Antwort(korrekt: korrekt)) }
+                WeiterTaste(action: onDone)
             } else {
                 VStack(spacing: 4) {
                     Button(T("round.check")) { pruefe() }.buttonStyle(WortTaste(aktiv: voll)).disabled(!voll)
@@ -1166,6 +1215,8 @@ struct SatzAufgabe: View {
     }
 
     private func pruefe() {
+        guard !geprueft else { return }
+        onAntwort(Antwort(korrekt: korrekt))
         if korrekt { Haptics.success() } else { Haptics.warning() }
         withAnimation(.easeInOut(duration: Motion.select)) { geprueft = true }
         Aussprache.shared.sprich(aufgabe.ziel.example, sprache: aufgabe.ziel.language)
@@ -1187,7 +1238,10 @@ struct SatzAufgabe: View {
 /// Vier Paare zuordnen: links die Wörter, rechts die Übersetzungen. Jedes Wort zählt für sich.
 struct PaarAufgabe: View {
     let aufgabe: Uebung
-    let onDone: (Antwort) -> Void
+    /// Sofort beim Antworten: Wer danach schließt, verliert nichts.
+    let onAntwort: (Antwort) -> Void
+    /// „Weiter“
+    let onDone: () -> Void
     @State private var rechts: [WordCard] = []
     @State private var links: UUID?
     @State private var erledigt: Set<UUID> = []
@@ -1210,7 +1264,7 @@ struct PaarAufgabe: View {
                 }
             }
         } fuss: {
-            if fertig { WeiterTaste { onDone(Antwort(korrekt: falsch.isEmpty, falsch: falsch)) } }
+            if fertig { WeiterTaste(action: onDone) }
         }
         .onAppear { if rechts.isEmpty { rechts = aufgabe.optionen.shuffled() } }
     }
@@ -1249,9 +1303,11 @@ struct PaarAufgabe: View {
         if links == id {
             erledigt.insert(id)
             self.links = nil
+            onAntwort(Antwort(korrekt: !falsch.contains(id), falsch: falsch, nur: id))
             Haptics.tap()
         } else {
             falsch.insert(links)
+            onAntwort(Antwort(korrekt: false, falsch: falsch, nur: links))
             falschesPaar = id
             Haptics.warning()
             Task { @MainActor in

@@ -3,6 +3,15 @@ import Observation
 import UIKit
 import PhotoCore
 
+/// Eine angefangene Tagesrunde: welche Wörter heute noch offen sind.
+struct AngefangeneRunde: Codable, Equatable {
+    var tag: String
+    var sprache: String
+    var offen: [UUID]
+    /// Mindestens ein Wort ist beantwortet.
+    var begonnen: Bool
+}
+
 /// Alle Daten von Pictolex, nur auf dem iPhone: Szenen, Wörter, Lernstand und die Tage mit Runde (JSON-Datei im Ordner
 /// „Application Support“ der App), Fotos als JPEG daneben. Nichts davon wird übertragen.
 @Observable
@@ -11,6 +20,10 @@ final class WortSpeicher {
     /// Tage mit abgeschlossener Tagesrunde („2026-12-14“), je Runde ein Eintrag. Als Tag gespeichert, nicht als Zeitpunkt:
     /// sonst verschiebt eine Reise in eine andere Zeitzone die Serie.
     private(set) var rundenTage: [String] = []
+    /// Lernsprache je Eintrag in `rundenTage`; leer = unbekannt (Runden aus älteren Fassungen), zählt dann für jede Sprache.
+    private(set) var rundenSprachen: [String] = []
+    /// Angefangene Tagesrunden, höchstens eine je Lernsprache.
+    private(set) var angefangen: [AngefangeneRunde] = []
     /// Der heutige Tag; ändert er sich (Mitternacht, andere Zeitzone), zeichnen sich alle Ansichten neu, die `jetzt` lesen.
     private(set) var tag: String
     /// Letztes Sichern misslungen (z. B. Speicher voll): Die App sagt es, statt still Daten zu verlieren.
@@ -33,6 +46,9 @@ final class WortSpeicher {
         /// Ältere Fassung: Zeitpunkte statt Tage.
         var rounds: [Date]?
         var rundenTage: [String]?
+        /// Fehlt in älteren Dateien.
+        var rundenSprachen: [String]?
+        var angefangen: [AngefangeneRunde]?
     }
 
     /// `folder`: nur für Tests ein eigener Ordner.
@@ -225,16 +241,47 @@ final class WortSpeicher {
         save()
     }
 
-    /// Wort ändern (z. B. nach „bitte prüfen“).
+    /// Wort ändern (z. B. nach „bitte prüfen“). Steht dasselbe Wort in mehreren Fotos, gilt eine Korrektur für alle.
     func update(_ word: WordCard) {
         guard let (s, w) = stelle(word.id) else { return }
+        let vorher = scenes[s].words[w]
+        let andere = kopien(von: word.id).filter { $0 != word.id }
         scenes[s].words[w] = word
+        let gleich = vorher.lemma == word.lemma && vorher.article == word.article && vorher.plural == word.plural
+            && vorher.gender == word.gender && vorher.translation == word.translation
+        if !gleich {
+            for id in andere {
+                guard let (a, b) = stelle(id) else { continue }
+                let alt = scenes[a].words[b]
+                var neu = alt
+                neu.lemma = word.lemma
+                neu.article = word.article
+                neu.translation = word.translation
+                neu = neu.berichtigt(aus: alt)
+                neu.plural = word.plural
+                neu.gender = word.gender
+                if word.confirmed == true {
+                    neu.confirmed = true
+                    neu.needsReview = false
+                }
+                scenes[a].words[b] = neu
+            }
+        }
         save()
     }
 
-    func deleteWord(_ id: UUID) {
+    /// Dasselbe Wort in allen Fotos, das genannte mit dabei.
+    func kopien(von id: UUID) -> [UUID] {
+        guard let (s, w) = stelle(id) else { return [] }
+        let schluessel = Eingabe.schluessel(scenes[s].words[w])
+        return words(language: scenes[s].words[w].language).filter { Eingabe.schluessel($0) == schluessel }.map(\.id)
+    }
+
+    /// Wort löschen, auf Wunsch in allen Fotos: Sonst stünde die Kopie sofort wieder an derselben Stelle der Liste.
+    func deleteWord(_ id: UUID, ueberall: Bool) {
+        let weg = Set(ueberall ? kopien(von: id) : [id])
         for s in scenes.indices {
-            scenes[s].words.removeAll { $0.id == id }
+            scenes[s].words.removeAll { weg.contains($0.id) }
         }
         save()
     }
@@ -250,26 +297,49 @@ final class WortSpeicher {
                 scenes[a].words[b] = Self.uebernimm(neu, in: scenes[a].words[b])
             }
         }
+        for stelle in angefangen.indices where angefangen[stelle].offen.contains(id) {
+            angefangen[stelle].offen.removeAll { $0 == id }
+            angefangen[stelle].begonnen = true
+        }
         save()
+    }
+
+    /// Tagesrunde beginnt: Ihre Wörter werden gemerkt, damit nach einem Abbruch nur der Rest fehlt.
+    func beginneRunde(_ woerter: [UUID], language: String, now: Date = CoreClock.now, calendar: Calendar = .current) {
+        let begonnen = !offeneWoerter(language: language, now: now, calendar: calendar).isEmpty
+        angefangen.removeAll { $0.sprache == language }
+        angefangen.append(AngefangeneRunde(tag: Kalendertag.text(now, calendar: calendar), sprache: language, offen: woerter, begonnen: begonnen))
+        save()
+    }
+
+    /// Was in der heute abgebrochenen Runde noch offen ist. Leer, solange kein Wort beantwortet ist: Dann gilt die normale Auswahl.
+    func offeneWoerter(language: String, now: Date = CoreClock.now, calendar: Calendar = .current) -> [UUID] {
+        let heute = Kalendertag.text(now, calendar: calendar)
+        return angefangen.first { $0.sprache == language && $0.tag == heute && $0.begonnen }?.offen ?? []
     }
 
     /// Runde abgeschlossen. `now` ist der Beginn der Runde: Wer um 23:58 anfängt, hat für diesen Tag geübt.
-    func finishRound(now: Date = CoreClock.now, calendar: Calendar = .current) {
+    func finishRound(language: String = "", now: Date = CoreClock.now, calendar: Calendar = .current) {
         rundenTage.append(Kalendertag.text(now, calendar: calendar))
+        rundenSprachen.append(language)
+        angefangen.removeAll { $0.sprache == language }
         save()
     }
 
-    /// Runden an diesem Tag.
-    func roundsToday(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+    /// Runden an diesem Tag: mit `language` nur in dieser Lernsprache, sonst alle (Erinnerung). Die Serie zählt immer alle.
+    func roundsToday(language: String? = nil, now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
         let heute = Kalendertag.text(now, calendar: calendar)
-        return rundenTage.filter { $0 == heute }.count
+        return zip(rundenTage, rundenSprachen).filter { tag, sprache in
+            tag == heute && (language == nil || sprache.isEmpty || sprache == language)
+        }.count
     }
 
     /// Heute in Zahlen: dieselbe Rechnung für „Heute“, „Fotos“, „Wörter“, die Runde und ihren Abschluss.
     func stand(language: String, minuten: Int, now: Date? = nil) -> Tagesstand {
         let zeit = now ?? jetzt
-        return Tagesstand.berechne(szenen: sceneList(language: language), now: zeit, gemacht: roundsToday(now: zeit),
-                                   ziel: Tagesziel.runden(minuten: minuten), reise: Reise.datum())
+        return Tagesstand.berechne(szenen: sceneList(language: language), now: zeit, gemacht: roundsToday(language: language, now: zeit),
+                                   ziel: Tagesziel.runden(minuten: minuten), reise: Reise.datum(),
+                                   angefangen: offeneWoerter(language: language, now: zeit))
     }
 
     func streak(now: Date = CoreClock.now) -> Int {
@@ -280,6 +350,8 @@ final class WortSpeicher {
     func deleteAll() {
         scenes = []
         rundenTage = []
+        rundenSprachen = []
+        angefangen = []
         bilder.removeAllObjects()
         let inhalt = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for datei in inhalt { try? FileManager.default.removeItem(at: datei) }
@@ -294,6 +366,8 @@ final class WortSpeicher {
     /// Nur für Bildschirmfotos: Tage mit Runde nachtragen.
     func seedRounds(_ dates: [Date]) {
         rundenTage = dates.map { Kalendertag.text($0) }
+        rundenSprachen = rundenTage.map { _ in "" }
+        angefangen = []
         save()
     }
 
@@ -357,7 +431,19 @@ final class WortSpeicher {
         }
         scenes = stored.scenes
         rundenTage = stored.rundenTage ?? (stored.rounds ?? []).map { Kalendertag.text($0) }
+        if let sprachen = stored.rundenSprachen, sprachen.count == rundenTage.count {
+            rundenSprachen = sprachen
+        } else {
+            rundenSprachen = rundenTage.map { Self.geuebteSprache(am: $0, scenes) }
+        }
+        angefangen = stored.angefangen ?? []
         verankere()
+    }
+
+    /// Lernsprache einer Runde aus einer älteren Fassung: die einzige, in der an diesem Tag geübt wurde; sonst unbekannt.
+    private static func geuebteSprache(am tag: String, _ scenes: [SceneEntry]) -> String {
+        let sprachen = Set(scenes.flatMap(\.words).filter { $0.lastSeen.map { Kalendertag.text($0) } == tag }.map(\.language))
+        return sprachen.count == 1 ? sprachen.first ?? "" : ""
     }
 
     private func save() {
@@ -365,7 +451,8 @@ final class WortSpeicher {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         do {
-            let data = try encoder.encode(Ablage(scenes: scenes, rounds: nil, rundenTage: rundenTage))
+            let data = try encoder.encode(Ablage(scenes: scenes, rounds: nil, rundenTage: rundenTage, rundenSprachen: rundenSprachen,
+                                                       angefangen: angefangen.isEmpty ? nil : angefangen))
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             if speicherfehler { speicherfehler = false }

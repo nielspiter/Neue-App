@@ -119,6 +119,11 @@ enum Tagesziel {
 
     static func runden(minuten: Int) -> Int { min(max(minuten / minutenJeRunde, 1), 4) }
 
+    /// Ungefähre Dauer einer Runde: eine übliche (ab acht Wörtern) etwa 5 Minuten, eine kürzere entsprechend weniger.
+    static func dauer(woerter: Int) -> Int {
+        min(max((woerter * minutenJeRunde + RundenPlan.auffuellenBis - 1) / RundenPlan.auffuellenBis, 1), minutenJeRunde)
+    }
+
     /// Fertig für heute: Ziel erreicht oder nichts mehr zu tun.
     static func erreicht(gemacht: Int, ziel: Int, offen: Int) -> Bool {
         gemacht >= ziel || offen == 0
@@ -143,21 +148,28 @@ struct Tagesstand {
     let warten: Int
     /// So viele Wörter fehlen morgen (dieselbe Auswahl, einen Tag später).
     let morgen: Int
+    /// So viele schon geübte Wörter sind bis in sieben Tagen wieder dran, Überfälliges mitgezählt.
+    let woche: Int
 
     var zahl: Int { runde.count }
 
-    static func berechne(szenen: [SceneEntry], now: Date, gemacht: Int, ziel: Int, reise: Date? = nil,
+    /// `angefangen`: Wörter, die in der abgebrochenen Runde von heute noch offen sind. Sie gehen vor jeder neuen Auswahl:
+    /// Wer nach sieben von acht Wörtern schließt, dem fehlt noch eins und nicht wieder acht.
+    static func berechne(szenen: [SceneEntry], now: Date, gemacht: Int, ziel: Int, reise: Date? = nil, angefangen: [UUID] = [],
                          calendar: Calendar = .current) -> Tagesstand {
         let words = szenen.flatMap(\.words)
         let genug = words.filter(\.wiederholbar).count >= RundenPlan.mindestWoerter
         let vorrang = Reise.vorrang(scenes: szenen, datum: reise, now: now, calendar: calendar)
-        let auswahl = genug ? RundenPlan.auswahl(words, now: now, vorrang: vorrang) : []
+        let rest = angefangen.compactMap { id in words.first { $0.id == id && $0.wiederholbar } }
+        let auswahl = !genug ? [] : (rest.isEmpty ? RundenPlan.auswahl(words, now: now, vorrang: vorrang) : rest)
         let fertig = genug && Tagesziel.erreicht(gemacht: gemacht, ziel: ziel, offen: auswahl.count)
         let morgenFrueh = Wiederholung.tage(1, ab: now, calendar: calendar).addingTimeInterval(60)
         let morgen = genug ? RundenPlan.auswahl(words, now: morgenFrueh, vorrang: vorrang).count : 0
         let runde = fertig ? [] : auswahl
+        let inAchtTagen = Wiederholung.tage(8, ab: now, calendar: calendar)
+        let woche = genug ? RundenPlan.faellige(words, now: inAchtTagen.addingTimeInterval(-60)).count : 0
         return Tagesstand(runde: runde, fehlt: Set(runde.map(\.id)), genug: genug, fertig: fertig, gemacht: gemacht, ziel: ziel,
-                          warten: fertig ? RundenPlan.faellige(words, now: now).count : 0, morgen: morgen)
+                          warten: fertig ? RundenPlan.faellige(words, now: now).count : 0, morgen: morgen, woche: woche)
     }
 
     /// So viele Wörter fehlen heute in dieser Szene. Die Summe über alle Szenen ist `zahl`.
@@ -376,11 +388,38 @@ enum Eingabe {
         return nurWorte.split(separator: " ").joined(separator: " ")
     }
 
-    /// Getippt: Grundform oder Wort mit Artikel.
+    /// Getippt: Grundform oder Wort mit Artikel. Der Apostroph darf fehlen („luovo“).
     static func stimmt(_ eingabe: String, _ word: WordCard) -> Bool {
         let e = normal(eingabe)
         guard !e.isEmpty else { return false }
-        return e == normal(word.lemma) || e == normal(word.display)
+        return [word.lemma, word.display].contains { e == normal($0) || e == normal(ohneApostroph($0)) }
+    }
+
+    /// Ein anderes gelerntes Wort mit derselben Übersetzung ist auch richtig: Gefragt war nur nach der Bedeutung.
+    static func auchRichtig(_ eingabe: String, fuer ziel: WordCard, vorrat: [WordCard]) -> WordCard? {
+        let bedeutung = genau(ziel.translation)
+        guard !bedeutung.isEmpty else { return nil }
+        return vorrat.first {
+            $0.id != ziel.id && $0.language == ziel.language && $0.wiederholbar && genau($0.translation) == bedeutung && stimmt(eingabe, $0)
+        }
+    }
+
+    private static func ohneApostroph(_ text: String) -> String {
+        text.replacingOccurrences(of: "’", with: "").replacingOccurrences(of: "'", with: "")
+    }
+
+    /// Vergleich mit Akzenten: nur Groß/Klein, Leerzeichen und die Form des Apostrophs sind egal.
+    static func genau(_ text: String) -> String {
+        text.lowercased().replacingOccurrences(of: "’", with: "'").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// Übersetzung ohne ihren Artikel: „die Tasse“ und „Tasse“ meinen dasselbe.
+    private static func bedeutung(_ text: String) -> String {
+        let klein = genau(text)
+        if klein.hasPrefix("l'") { return String(klein.dropFirst(2)) }
+        let teile = klein.split(separator: " ", maxSplits: 1).map(String.init)
+        guard teile.count == 2, Artikelpruefung.erlaubt.values.contains(where: { $0.contains(teile[0]) }) else { return klein }
+        return teile[1]
     }
 
     /// Gesprochen: Die Grundform kommt im Erkannten als ganzes Wort vor. Ziffern zählen als Zahlwort
@@ -398,8 +437,11 @@ enum Eingabe {
         return (" " + worte.joined(separator: " ") + " ").contains(" " + lemma + " ")
     }
 
-    /// Dasselbe Wort (Artikel und Grundform) in zwei Szenen erkennt man an diesem Schlüssel.
-    static func schluessel(_ word: WordCard) -> String { word.language + "|" + normal(word.display) }
+    /// Dasselbe Wort in zwei Szenen erkennt man an diesem Schlüssel: Artikel, Grundform und Bedeutung, mit Akzenten.
+    /// „kat“ und „kąt“ sind zwei Wörter, ebenso „die Bank“ zum Sitzen und „die Bank“ für Geld. Nachsicht gibt es nur beim Tippen.
+    static func schluessel(_ word: WordCard) -> String {
+        [word.language, genau(word.display), bedeutung(word.translation)].joined(separator: "|")
+    }
 }
 
 /// Art einer Aufgabe in der Tagesrunde.

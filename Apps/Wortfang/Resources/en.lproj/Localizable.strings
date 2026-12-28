@@ -120,7 +120,7 @@
 "profile.reminder.time" = "Time";
 "profile.settings" = "Subscription, privacy and help";
 "datasheet.leaves" = "What is sent";
-"datasheet.leaves.body" = "Only when you take a photo: the downsized photo, the language you learn, your explanation language and your level go through our relay to an AI service (currently OpenAI). A random identifier is sent along that only limits the number of requests. We store none of it. The AI service may keep requests for a short time to detect misuse.";
+"datasheet.leaves.body" = "Only when you take a photo: the downsized photo, the language you learn, your explanation language, your level, the app language and the country set on your iPhone go through our relay to an AI service (currently OpenAI). A random identifier is sent along that only limits the number of requests. We store none of it. The AI service may keep requests for a short time to detect misuse.";
 "datasheet.stays" = "What stays here";
 "datasheet.stays.body" = "Your learning history stays on this iPhone: scenes, words, saved photos and streak. There is no account. If you back up your iPhone to iCloud or a computer, they are part of that backup too.";
 "datasheet.device" = "Pronunciation";
@@ -142,7 +142,7 @@
 "catch.edit.hint" = "Tap to change or delete.";
 "catch.save.count" = "Save %d words";
 "catch.scene" = "Photo name";
-"datasheet.short" = "Words, progress and streak stay only on this iPhone. Only the photo is sent briefly for analysis.";
+"datasheet.short" = "Words, progress and streak stay only on this iPhone. For the analysis, the photo and a few details such as languages, level and country are sent.";
 "hint.title" = "Cheat sheet";
 "hint.article" = "Article";
 "hint.plural" = "Plural";
@@ -187,7 +187,7 @@
 
 /* Bau Runde 2 (15.12.2026): Szenen 4-b, Wörter 5-b, Ich 6-a, Vertrag 7-a, Astra P0 */
 "catch.suggestions.note" = "Suggestions from the AI. Tap a label to check it.";
-"consent.note" = "For the analysis, a reduced photo and your language settings (learning language, explanation language, level) go to the service. Pictolex keeps none of it on a server. Your words and scenes stay on this iPhone.";
+"consent.note" = "For the analysis, a reduced photo and your language settings (learning language, explanation language, level, app language), your iPhone’s country and a random identifier go to the service. Pictolex keeps none of it on a server. Your words and scenes stay on this iPhone.";
 "contract.label" = "Pictolex Plus";
 "datasheet.withdraw" = "You can withdraw your consent to the analysis under “Subscription, privacy and help”. After that no photo is sent until you agree again.";
 "language.app.footer" = "Language of buttons and texts. Applies at once. Translations and explanations are set under “Explanation language”.";
@@ -374,3 +374,18 @@
 "catch.save.open" = "%d join your rounds only after your OK";
 "catch.save.open.one" = "%d joins your rounds only after your OK";
 "catch.save.open.few" = "%d join your rounds only after your OK";
+
+/* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
+"catch.article.note" = "Article, gender or plural don’t match. Is the word right?";
+"round.also" = "“%@” is also right.";
+"word.delete.title" = "Delete “%@”?";
+"word.delete.here" = "Delete in this photo only";
+"word.delete.all" = "Delete in all %d photos";
+"word.delete.all.one" = "Delete in all %d photos";
+"word.delete.all.few" = "Delete in all %d photos";
+"today.week" = "%d words come up in the next 7 days.";
+"today.week.one" = "%d word comes up in the next 7 days.";
+"today.week.few" = "%d words come up in the next 7 days.";
+"today.round.minutes" = "about %d minutes";
+"today.round.minutes.one" = "about %d minute";
+"today.round.minutes.few" = "about %d minutes";

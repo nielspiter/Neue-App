@@ -91,13 +91,20 @@ struct TodayView: View {
                 .foregroundStyle(Stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if stand.genug, !stand.fertig, stand.ziel > 1 {
-                Text(T("today.round.of", stand.gemacht + 1, stand.ziel)).schrift(.notiz).foregroundStyle(Stil.leise)
+            if stand.genug, !stand.fertig {
+                Text(rundenText(stand)).schrift(.notiz).foregroundStyle(Stil.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, Stil.rand)
         .padding(.top, 5)
         .padding(.bottom, 14)
+    }
+
+    /// „Runde 1 von 2 · etwa 5 Minuten“
+    private func rundenText(_ stand: Tagesstand) -> String {
+        let dauer = TN("today.round.minutes", Tagesziel.dauer(woerter: stand.zahl))
+        return stand.ziel > 1 ? T("today.round.of", stand.gemacht + 1, stand.ziel) + " · " + dauer : dauer
     }
 
     private func satz(_ stand: Tagesstand) -> String {
@@ -270,6 +277,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if stand.warten > 0 { Text(TN("today.waiting", stand.warten)).schrift(.text).foregroundStyle(Stil.tinte) }
                 if stand.morgen > 0 { Text(TN("today.tomorrow", stand.morgen)).schrift(.text).foregroundStyle(Stil.leise) }
+                if stand.woche > stand.morgen { Text(TN("today.week", stand.woche)).schrift(.text).foregroundStyle(Stil.leise) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

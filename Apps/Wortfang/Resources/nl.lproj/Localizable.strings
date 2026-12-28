@@ -120,7 +120,7 @@
 "profile.reminder.time" = "Tijd";
 "profile.settings" = "Abonnement, privacy en hulp";
 "datasheet.leaves" = "Wat wordt verstuurd";
-"datasheet.leaves.body" = "Alleen als je een foto maakt: de verkleinde foto, je leertaal, je uitlegtaal en je niveau gaan via onze doorgeefdienst naar een AI-dienst (nu OpenAI). Er gaat ook een willekeurige code mee die alleen het aantal verzoeken beperkt. Wij bewaren daar niets van. De AI-dienst kan verzoeken korte tijd bewaren om misbruik te herkennen.";
+"datasheet.leaves.body" = "Alleen als je een foto maakt: de verkleinde foto, je leertaal, je uitlegtaal, je niveau, de taal van de app en het land dat op je iPhone is ingesteld gaan via onze doorgeefdienst naar een AI-dienst (nu OpenAI). Er gaat ook een willekeurige code mee die alleen het aantal verzoeken beperkt. Wij bewaren daar niets van. De AI-dienst kan verzoeken korte tijd bewaren om misbruik te herkennen.";
 "datasheet.stays" = "Wat hier blijft";
 "datasheet.stays.body" = "Je leergeschiedenis blijft op deze iPhone: scènes, woorden, bewaarde foto's en reeks. Er is geen account. Maak je een reservekopie van je iPhone via iCloud of een computer, dan zitten ze daar ook in.";
 "datasheet.device" = "Uitspraak";
@@ -142,7 +142,7 @@
 "catch.edit.hint" = "Tik om te wijzigen of te verwijderen.";
 "catch.save.count" = "%d woorden opslaan";
 "catch.scene" = "Naam van de foto";
-"datasheet.short" = "Woorden, voortgang en reeks blijven alleen op deze iPhone. Alleen de foto gaat kort naar de analyse.";
+"datasheet.short" = "Woorden, voortgang en reeks blijven alleen op deze iPhone. Voor de analyse worden de foto en enkele gegevens zoals talen, niveau en land verstuurd.";
 "hint.title" = "Spiekbriefje";
 "hint.article" = "Lidwoord";
 "hint.plural" = "Meervoud";
@@ -187,7 +187,7 @@
 
 /* Bau Runde 2 (15.12.2026): Szenen 4-b, Wörter 5-b, Ich 6-a, Vertrag 7-a, Astra P0 */
 "catch.suggestions.note" = "Voorstellen van de AI. Tik op een label om het te controleren.";
-"consent.note" = "Voor de analyse gaan een verkleinde foto en je taalinstellingen (leertaal, uitlegtaal, niveau) naar de dienst. Pictolex bewaart daarvan niets op een server. Je woorden en scènes blijven op deze iPhone.";
+"consent.note" = "Voor de analyse gaan een verkleinde foto en je taalinstellingen (leertaal, uitlegtaal, niveau, taal van de app), het land van je iPhone en een willekeurige code naar de dienst. Pictolex bewaart daarvan niets op een server. Je woorden en scènes blijven op deze iPhone.";
 "contract.label" = "Pictolex Plus";
 "datasheet.withdraw" = "Je toestemming voor de analyse trek je in onder ‘Abonnement, privacy en hulp’. Daarna wordt er geen foto meer verstuurd tot je weer akkoord gaat.";
 "language.app.footer" = "Taal van knoppen en teksten. Geldt meteen. Vertalingen en uitleg stel je in onder ‘Uitlegtaal’.";
@@ -374,3 +374,18 @@
 "catch.save.open" = "%d komen pas na je akkoord in de ronde";
 "catch.save.open.one" = "%d komt pas na je akkoord in de ronde";
 "catch.save.open.few" = "%d komen pas na je akkoord in de ronde";
+
+/* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
+"catch.article.note" = "Lidwoord, geslacht of meervoud kloppen niet met elkaar. Is het woord juist?";
+"round.also" = "„%@” is ook goed.";
+"word.delete.title" = "„%@” verwijderen?";
+"word.delete.here" = "Alleen in deze foto verwijderen";
+"word.delete.all" = "In alle %d foto’s verwijderen";
+"word.delete.all.one" = "In alle %d foto’s verwijderen";
+"word.delete.all.few" = "In alle %d foto’s verwijderen";
+"today.week" = "In de komende 7 dagen komen %d woorden terug.";
+"today.week.one" = "In de komende 7 dagen komt %d woord terug.";
+"today.week.few" = "In de komende 7 dagen komen %d woorden terug.";
+"today.round.minutes" = "ongeveer %d minuten";
+"today.round.minutes.one" = "ongeveer %d minuut";
+"today.round.minutes.few" = "ongeveer %d minuten";

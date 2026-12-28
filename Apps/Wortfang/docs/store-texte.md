@@ -40,7 +40,7 @@ SPRACHEN
 Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch – als Lernsprache und als Sprache der App.
 
 DATENSCHUTZ
-Zur Auswertung gehen nur das Foto, das du aufnimmst (verkleinert), deine Lernsprache, deine Erklärsprache, dein Niveau und eine zufällige Kennung zur Begrenzung der Anfragen an unseren Vermittlungsdienst und von dort das Foto mit den Sprachangaben an einen KI-Dienst. Der Vermittlungsdienst speichert nichts. Deine Wörter, Szenen und dein Fortschritt liegen auf deinem iPhone (und in deiner iPhone-Sicherung, wenn du eine machst). Vor dem ersten Foto fragt Pictolex um deine Zustimmung.
+Zur Auswertung gehen nur das Foto, das du aufnimmst (verkleinert), deine Lernsprache, deine Erklärsprache, dein Niveau, die Sprache der App, das am iPhone eingestellte Land und eine zufällige Kennung zur Begrenzung der Anfragen an unseren Vermittlungsdienst und von dort das Foto mit den Sprachangaben an einen KI-Dienst. Der Vermittlungsdienst speichert nichts. Deine Wörter, Szenen und dein Fortschritt liegen auf deinem iPhone (und in deiner iPhone-Sicherung, wenn du eine machst). Vor dem ersten Foto fragt Pictolex um deine Zustimmung.
 
 KI-Hinweis: Die Wörter stammen von einer KI und können Fehler enthalten. Unsichere Wörter sind markiert.
 
@@ -82,7 +82,7 @@ LANGUAGES
 German, English, French, Spanish, Italian, Portuguese, Dutch and Polish – to learn and as the app language.
 
 PRIVACY
-For the analysis, only the photo you take (downsized), the language you learn, your explanation language, your level and a random identifier that limits the number of requests go to our relay service; from there the photo and language details go to an AI service. The relay stores nothing. Your words, scenes and progress are kept on your iPhone (and in your iPhone backup, if you make one). Pictolex asks for your consent before the first photo.
+For the analysis, only the photo you take (downsized), the language you learn, your explanation language, your level, the app language, the country set on your iPhone and a random identifier that limits the number of requests go to our relay service; from there the photo and language details go to an AI service. The relay stores nothing. Your words, scenes and progress are kept on your iPhone (and in your iPhone backup, if you make one). Pictolex asks for your consent before the first photo.
 
 AI notice: The words come from an AI and may contain mistakes. Uncertain words are marked.
 
@@ -124,7 +124,7 @@ LANGUES
 Allemand, anglais, français, espagnol, italien, portugais, néerlandais et polonais, à apprendre et comme langue de l'app.
 
 CONFIDENTIALITÉ
-Pour l’analyse, seuls la photo que tu prends (réduite), la langue apprise, ta langue d’explication, ton niveau et un identifiant aléatoire qui limite le nombre de requêtes sont envoyés à notre service relais ; de là, la photo et les langues vont à un service d’IA. Le relais ne conserve rien. Tes mots, scènes et progrès sont sur ton iPhone (et dans sa sauvegarde, si tu en fais une). Pictolex te demande ton accord avant la première photo.
+Pour l’analyse, seuls la photo que tu prends (réduite), la langue apprise, ta langue d’explication, ton niveau, la langue de l’app, le pays réglé sur ton iPhone et un identifiant aléatoire qui limite le nombre de requêtes sont envoyés à notre service relais ; de là, la photo et les langues vont à un service d’IA. Le relais ne conserve rien. Tes mots, scènes et progrès sont sur ton iPhone (et dans sa sauvegarde, si tu en fais une). Pictolex te demande ton accord avant la première photo.
 
 Avertissement IA : les mots proviennent d'une IA et peuvent contenir des erreurs. Les mots incertains sont signalés.
 
@@ -166,7 +166,7 @@ IDIOMAS
 Alemán, inglés, francés, español, italiano, portugués, neerlandés y polaco, para aprender y como idioma de la app.
 
 PRIVACIDAD
-Para el análisis solo se envían la foto que haces (reducida), el idioma que aprendes, tu idioma de explicación, tu nivel y un identificador aleatorio que limita el número de peticiones a nuestro servicio intermediario; de ahí, la foto y los idiomas pasan a un servicio de IA. El intermediario no guarda nada. Tus palabras, escenas y progreso están en tu iPhone (y en su copia de seguridad, si la haces). Pictolex te pide permiso antes de la primera foto.
+Para el análisis solo se envían la foto que haces (reducida), el idioma que aprendes, tu idioma de explicación, tu nivel, el idioma de la app, el país configurado en tu iPhone y un identificador aleatorio que limita el número de peticiones a nuestro servicio intermediario; de ahí, la foto y los idiomas pasan a un servicio de IA. El intermediario no guarda nada. Tus palabras, escenas y progreso están en tu iPhone (y en su copia de seguridad, si la haces). Pictolex te pide permiso antes de la primera foto.
 
 Aviso de IA: las palabras proceden de una IA y pueden contener errores. Las palabras dudosas están marcadas.
 
@@ -208,7 +208,7 @@ LINGUE
 Tedesco, inglese, francese, spagnolo, italiano, portoghese, olandese e polacco, da imparare e come lingua dell'app.
 
 PRIVACY
-Per l’analisi vengono inviati solo la foto che scatti (ridotta), la lingua che impari, la lingua delle spiegazioni, il tuo livello e un identificativo casuale che limita il numero di richieste al nostro servizio di inoltro; da lì la foto e le lingue vanno a un servizio di IA. Il servizio di inoltro non conserva nulla. Le tue parole, scene e progressi sono sul tuo iPhone (e nel suo backup, se lo fai). Pictolex chiede il tuo consenso prima della prima foto.
+Per l’analisi vengono inviati solo la foto che scatti (ridotta), la lingua che impari, la lingua delle spiegazioni, il tuo livello, la lingua dell’app, il Paese impostato sul tuo iPhone e un identificativo casuale che limita il numero di richieste al nostro servizio di inoltro; da lì la foto e le lingue vanno a un servizio di IA. Il servizio di inoltro non conserva nulla. Le tue parole, scene e progressi sono sul tuo iPhone (e nel suo backup, se lo fai). Pictolex chiede il tuo consenso prima della prima foto.
 
 Avviso IA: le parole provengono da un'IA e possono contenere errori. Le parole incerte sono segnalate.
 
@@ -250,7 +250,7 @@ LÍNGUAS
 Alemão, inglês, francês, espanhol, italiano, português, neerlandês e polaco, para aprender e como língua da app.
 
 PRIVACIDADE
-Para a análise são enviados apenas a fotografia que tiras (reduzida), a língua que aprendes, o idioma das explicações, o teu nível e um identificador aleatório que limita o número de pedidos para o nosso serviço intermediário; daí, a fotografia e as línguas seguem para um serviço de IA. O intermediário não guarda nada. As tuas palavras, cenas e progresso ficam no teu iPhone (e na cópia de segurança, se a fizeres). O Pictolex pede o teu consentimento antes da primeira fotografia.
+Para a análise são enviados apenas a fotografia que tiras (reduzida), a língua que aprendes, o idioma das explicações, o teu nível, o idioma da app, o país definido no teu iPhone e um identificador aleatório que limita o número de pedidos para o nosso serviço intermediário; daí, a fotografia e as línguas seguem para um serviço de IA. O intermediário não guarda nada. As tuas palavras, cenas e progresso ficam no teu iPhone (e na cópia de segurança, se a fizeres). O Pictolex pede o teu consentimento antes da primeira fotografia.
 
 Aviso de IA: as palavras vêm de uma IA e podem conter erros. As palavras incertas estão assinaladas.
 
@@ -292,7 +292,7 @@ TALEN
 Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands en Pools, om te leren en als taal van de app.
 
 PRIVACY
-Voor de analyse gaan alleen de foto die je maakt (verkleind), je leertaal, je uitlegtaal, je niveau en een willekeurige code die het aantal verzoeken beperkt naar onze doorgeefdienst; van daaruit gaan de foto en de talen naar een AI-dienst. De doorgeefdienst bewaart niets. Je woorden, scènes en voortgang staan op je iPhone (en in je reservekopie, als je die maakt). Pictolex vraagt je toestemming vóór de eerste foto.
+Voor de analyse gaan alleen de foto die je maakt (verkleind), je leertaal, je uitlegtaal, je niveau, de taal van de app, het land dat op je iPhone is ingesteld en een willekeurige code die het aantal verzoeken beperkt naar onze doorgeefdienst; van daaruit gaan de foto en de talen naar een AI-dienst. De doorgeefdienst bewaart niets. Je woorden, scènes en voortgang staan op je iPhone (en in je reservekopie, als je die maakt). Pictolex vraagt je toestemming vóór de eerste foto.
 
 AI-melding: de woorden komen van een AI en kunnen fouten bevatten. Onzekere woorden zijn gemarkeerd.
 
@@ -334,7 +334,7 @@ JĘZYKI
 Niemiecki, angielski, francuski, hiszpański, włoski, portugalski, niderlandzki i polski – do nauki i jako język aplikacji.
 
 PRYWATNOŚĆ
-Do analizy trafiają tylko zdjęcie, które robisz (pomniejszone), język nauki, język objaśnień, twój poziom i losowy identyfikator ograniczający liczbę zapytań – do naszej usługi pośredniczącej, a stamtąd zdjęcie i języki do usługi AI. Usługa pośrednicząca niczego nie zapisuje. Twoje słowa, sceny i postępy są na twoim iPhonie (i w jego kopii zapasowej, jeśli ją robisz). Przed pierwszym zdjęciem Pictolex prosi o twoją zgodę.
+Do analizy trafiają tylko zdjęcie, które robisz (pomniejszone), język nauki, język objaśnień, twój poziom, język aplikacji, kraj ustawiony na twoim iPhonie i losowy identyfikator ograniczający liczbę zapytań – do naszej usługi pośredniczącej, a stamtąd zdjęcie i języki do usługi AI. Usługa pośrednicząca niczego nie zapisuje. Twoje słowa, sceny i postępy są na twoim iPhonie (i w jego kopii zapasowej, jeśli ją robisz). Przed pierwszym zdjęciem Pictolex prosi o twoją zgodę.
 
 Informacja o AI: słowa pochodzą od AI i mogą zawierać błędy. Niepewne słowa są oznaczone.
 

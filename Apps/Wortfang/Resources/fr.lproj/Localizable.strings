@@ -120,7 +120,7 @@
 "profile.reminder.time" = "Heure";
 "profile.settings" = "Abonnement, confidentialité et aide";
 "datasheet.leaves" = "Ce qui est envoyé";
-"datasheet.leaves.body" = "Seulement quand tu prends une photo : la photo réduite, la langue apprise, ta langue d’explication et ton niveau passent par notre service relais vers un service d’IA (actuellement OpenAI). S’y ajoute un identifiant aléatoire qui limite seulement le nombre de requêtes. Nous n’en conservons rien. Le service d’IA peut garder les requêtes peu de temps pour détecter les abus.";
+"datasheet.leaves.body" = "Seulement quand tu prends une photo : la photo réduite, la langue apprise, ta langue d’explication, ton niveau, la langue de l’app et le pays réglé sur ton iPhone passent par notre service relais vers un service d’IA (actuellement OpenAI). S’y ajoute un identifiant aléatoire qui limite seulement le nombre de requêtes. Nous n’en conservons rien. Le service d’IA peut garder les requêtes peu de temps pour détecter les abus.";
 "datasheet.stays" = "Ce qui reste ici";
 "datasheet.stays.body" = "Ton historique d'apprentissage reste sur cet iPhone : scènes, mots, photos enregistrées et série. Il n'y a pas de compte. Si tu sauvegardes ton iPhone sur iCloud ou un ordinateur, ils font aussi partie de cette sauvegarde.";
 "datasheet.device" = "Prononciation";
@@ -142,7 +142,7 @@
 "catch.edit.hint" = "Touche pour modifier ou supprimer.";
 "catch.save.count" = "Enregistrer %d mots";
 "catch.scene" = "Nom de la photo";
-"datasheet.short" = "Les mots, la progression et la série restent sur cet iPhone. Seule la photo part brièvement pour l'analyse.";
+"datasheet.short" = "Les mots, la progression et la série restent sur cet iPhone. Pour l’analyse, la photo et quelques indications comme les langues, le niveau et le pays sont envoyées.";
 "hint.title" = "Antisèche";
 "hint.article" = "Article";
 "hint.plural" = "Pluriel";
@@ -187,7 +187,7 @@
 
 /* Bau Runde 2 (15.12.2026): Szenen 4-b, Wörter 5-b, Ich 6-a, Vertrag 7-a, Astra P0 */
 "catch.suggestions.note" = "Suggestions de l’IA. Touche une étiquette pour la vérifier.";
-"consent.note" = "Pour l’analyse, une photo réduite et tes réglages de langue (langue apprise, langue d’explication, niveau) sont envoyés au service. Pictolex n’en garde rien sur un serveur. Tes mots et tes scènes restent sur cet iPhone.";
+"consent.note" = "Pour l’analyse, une photo réduite et tes réglages de langue (langue apprise, langue d’explication, niveau, langue de l’app), le pays de ton iPhone et un identifiant aléatoire sont envoyés au service. Pictolex n’en garde rien sur un serveur. Tes mots et tes scènes restent sur cet iPhone.";
 "contract.label" = "Pictolex Plus";
 "datasheet.withdraw" = "Tu retires ton accord à l’analyse sous « Abonnement, confidentialité et aide ». Ensuite, aucune photo n’est envoyée tant que tu n’as pas de nouveau accepté.";
 "language.app.footer" = "Langue des boutons et des textes. S’applique tout de suite. Les traductions et explications se règlent sous « Langue d’explication ».";
@@ -374,3 +374,18 @@
 "catch.save.open" = "%d entreront dans tes sessions après ton accord";
 "catch.save.open.one" = "%d entrera dans tes sessions après ton accord";
 "catch.save.open.few" = "%d entreront dans tes sessions après ton accord";
+
+/* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
+"catch.article.note" = "L’article, le genre ou le pluriel ne vont pas ensemble. Le mot est-il juste ?";
+"round.also" = "« %@ » est juste aussi.";
+"word.delete.title" = "Supprimer « %@ » ?";
+"word.delete.here" = "Supprimer dans cette photo seulement";
+"word.delete.all" = "Supprimer dans les %d photos";
+"word.delete.all.one" = "Supprimer dans les %d photos";
+"word.delete.all.few" = "Supprimer dans les %d photos";
+"today.week" = "%d mots reviennent dans les 7 prochains jours.";
+"today.week.one" = "%d mot revient dans les 7 prochains jours.";
+"today.week.few" = "%d mots reviennent dans les 7 prochains jours.";
+"today.round.minutes" = "environ %d minutes";
+"today.round.minutes.one" = "environ %d minute";
+"today.round.minutes.few" = "environ %d minutes";

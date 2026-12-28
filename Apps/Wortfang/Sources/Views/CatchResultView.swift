@@ -98,6 +98,8 @@ struct CatchResultView: View {
             SeitenKopf(titel: TN("catch.caught", words.count), symbol: "xmark", ansage: T("common.close")) {
                 if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
+            // Ganz oben, bevor man das erste Wort liest: Das hier ist nicht das eigene Foto.
+            if isDemo { DemoPill().padding(.bottom, 6) }
             if gross {
                 // Größte Schrift: hier in einer Zeile, ganz unter dem gezeigten Wort; sonst bliebe für Foto und Frage kein Platz.
                 Text(unsicher > 0 ? TN("catch.ai.unsure", unsicher) : T("catch.ai.short")).schrift(.notiz).foregroundStyle(Stil.leise)
@@ -164,7 +166,7 @@ struct CatchResultView: View {
                 if vorschlag.hatAlternative {
                     zweiWoerter(vorschlag, jetzt: word)
                 } else if word.brauchtPruefung(sprache: sprache) {
-                    Text(word.note.isEmpty ? T("catch.unsure.note") : word.note).schrift(.notiz).foregroundStyle(Stil.leise)
+                    Text(pruefText(word)).schrift(.notiz).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("words.confirm")) {
                         Haptics.tick()
@@ -247,6 +249,12 @@ struct CatchResultView: View {
         if let index = words.firstIndex(where: { $0.id == word.id }) { words[index] = word }
     }
 
+    /// Warum nachgefragt wird: weil die KI unsicher ist oder weil ihre Angaben sich widersprechen.
+    private func pruefText(_ word: CaughtWord) -> String {
+        guard word.unsicher else { return T("catch.article.note") }
+        return word.note.isEmpty ? T("catch.unsure.note") : word.note
+    }
+
     private func kurz(_ word: CaughtWord) -> String? {
         Spickzettel.kurz(artikel: word.article, lemma: word.lemma, mehrzahl: word.plural, sprache: sprache, angabe: word.gender)
     }
@@ -260,8 +268,6 @@ struct CatchResultView: View {
                     Text(TN("scene.words", words.count)).schrift(.zwischen).foregroundStyle(Stil.tinte)
                         .accessibilityAddTraits(.isHeader)
                     Text(Lernsprache.name(sprache)).schrift(.notiz).foregroundStyle(Stil.leise)
-                    Spacer(minLength: 0)
-                    if isDemo { DemoPill() }
                 }
                 .padding(.bottom, 8)
                 ForEach(words) { word in
@@ -354,12 +360,15 @@ struct CatchResultView: View {
 struct CaughtEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: CaughtWord
+    /// Stand beim Öffnen: Daran erkennt die Korrektur, was der Nutzer geändert hat.
+    private let vorher: CaughtWord
     let language: String
     let onSave: (CaughtWord) -> Void
     let onDelete: () -> Void
 
     init(word: CaughtWord, language: String, onSave: @escaping (CaughtWord) -> Void, onDelete: @escaping () -> Void) {
         _draft = State(initialValue: word)
+        vorher = word
         self.language = language
         self.onSave = onSave
         self.onDelete = onDelete
@@ -371,7 +380,8 @@ struct CaughtEditSheet: View {
                 WordFields(lemma: $draft.lemma, article: $draft.article, plural: $draft.plural, example: $draft.example,
                            exampleTranslation: $draft.exampleTranslation, translation: $draft.translation)
                 Section {
-                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: language, gender: draft.gender)
+                    SpickzettelBox(article: draft.article, lemma: draft.lemma, plural: draft.plural, language: language,
+                                   gender: draft.berichtigt(aus: vorher, sprache: language).gender)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
@@ -392,7 +402,7 @@ struct CaughtEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        var word = draft
+                        var word = draft.berichtigt(aus: vorher, sprache: language)
                         // Vom Nutzer geprüft: gilt als geprüft und darf in die Wiederholung.
                         word.geprueft = true
                         word.note = ""

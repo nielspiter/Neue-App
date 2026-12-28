@@ -120,7 +120,7 @@
 "profile.reminder.time" = "Hora";
 "profile.settings" = "Subscrição, privacidade e ajuda";
 "datasheet.leaves" = "O que é enviado";
-"datasheet.leaves.body" = "Só quando tiras uma fotografia: a fotografia reduzida, a língua que aprendes, o idioma das explicações e o teu nível passam pelo nosso intermediário para um serviço de IA (atualmente OpenAI). Segue também um identificador aleatório que só limita o número de pedidos. Não guardamos nada disto. O serviço de IA pode conservar os pedidos por pouco tempo para detetar abusos.";
+"datasheet.leaves.body" = "Só quando tiras uma fotografia: a fotografia reduzida, a língua que aprendes, o idioma das explicações, o teu nível, o idioma da app e o país definido no teu iPhone passam pelo nosso intermediário para um serviço de IA (atualmente OpenAI). Segue também um identificador aleatório que só limita o número de pedidos. Não guardamos nada disto. O serviço de IA pode conservar os pedidos por pouco tempo para detetar abusos.";
 "datasheet.stays" = "O que fica aqui";
 "datasheet.stays.body" = "O teu histórico de aprendizagem fica neste iPhone: cenas, palavras, fotos guardadas e sequência. Não há conta. Se fizeres uma cópia do iPhone no iCloud ou num computador, também estão nessa cópia.";
 "datasheet.device" = "Pronúncia";
@@ -142,7 +142,7 @@
 "catch.edit.hint" = "Toca para alterar ou apagar.";
 "catch.save.count" = "Guardar %d palavras";
 "catch.scene" = "Nome da fotografia";
-"datasheet.short" = "As palavras, o progresso e a sequência ficam só neste iPhone. Só a foto é enviada por instantes para análise.";
+"datasheet.short" = "As palavras, o progresso e a sequência ficam só neste iPhone. Para a análise são enviados a fotografia e alguns dados como idiomas, nível e país.";
 "hint.title" = "Cábula";
 "hint.article" = "Artigo";
 "hint.plural" = "Plural";
@@ -187,7 +187,7 @@
 
 /* Bau Runde 2 (15.12.2026): Szenen 4-b, Wörter 5-b, Ich 6-a, Vertrag 7-a, Astra P0 */
 "catch.suggestions.note" = "Sugestões da IA. Toca numa etiqueta para a verificar.";
-"consent.note" = "Para a análise, uma fotografia reduzida e as tuas definições de idioma (idioma que aprendes, idioma das explicações, nível) vão para o serviço. O Pictolex não guarda nada disso num servidor. As tuas palavras e cenas ficam neste iPhone.";
+"consent.note" = "Para a análise, uma fotografia reduzida e as tuas definições de idioma (idioma que aprendes, idioma das explicações, nível, idioma da app), o país do teu iPhone e um identificador aleatório vão para o serviço. O Pictolex não guarda nada disso num servidor. As tuas palavras e cenas ficam neste iPhone.";
 "contract.label" = "Pictolex Plus";
 "datasheet.withdraw" = "Retiras o teu consentimento à análise em «Subscrição, privacidade e ajuda». Depois disso nenhuma fotografia é enviada até voltares a aceitar.";
 "language.app.footer" = "Idioma dos botões e textos. Aplica-se de imediato. As traduções e explicações definem-se em «Idioma das explicações».";
@@ -374,3 +374,18 @@
 "catch.save.open" = "%d só entram na ronda depois do teu OK";
 "catch.save.open.one" = "%d só entra na ronda depois do teu OK";
 "catch.save.open.few" = "%d só entram na ronda depois do teu OK";
+
+/* Prüfung, Löschen, Wochenvorschau, Dauer der Runde */
+"catch.article.note" = "O artigo, o género ou o plural não combinam. A palavra está certa?";
+"round.also" = "«%@» também está certo.";
+"word.delete.title" = "Apagar «%@»?";
+"word.delete.here" = "Apagar só nesta fotografia";
+"word.delete.all" = "Apagar nas %d fotografias";
+"word.delete.all.one" = "Apagar nas %d fotografias";
+"word.delete.all.few" = "Apagar nas %d fotografias";
+"today.week" = "Nos próximos 7 dias voltam %d palavras.";
+"today.week.one" = "Nos próximos 7 dias volta %d palavra.";
+"today.week.few" = "Nos próximos 7 dias voltam %d palavras.";
+"today.round.minutes" = "cerca de %d minutos";
+"today.round.minutes.one" = "cerca de %d minuto";
+"today.round.minutes.few" = "cerca de %d minutos";

@@ -34,6 +34,10 @@ Stufe 0 = noch unten, Stufe 1 bis 5 = wartet gerade 1, 3, 7, 14 oder 30 Tage. Au
 kostet eine Stufe und holt das Wort morgen. Termine und Runden sind Kalendertage (`dueDay`, `rundenTage`), keine Zeitpunkte: gleich in jeder Zeitzone.
 Eine Runde zählt für den Tag, an dem sie begann. Zeit am Tag = Zahl der Runden (je 5 Minuten).
 Eine Runde hat höchstens 12 Wörter und wird auf 8 aufgefüllt, soweit Wörter da sind; Paare gibt es ab 10. Gezählt werden Wörter, nicht Aufgaben.
+Jede Antwort zählt sofort, nicht erst bei „Weiter“ (`Rundenwertung`). Bricht jemand ab, fehlt heute nur der Rest (`AngefangeneRunde`, gilt für diesen Tag). Runden zählen je Lernsprache, Serie und Erinnerung gemeinsam.
+Dasselbe Wort heißt: gleicher Artikel, gleiche Schreibweise mit Akzenten, gleiche Übersetzung (`Eingabe.schluessel`). Beim Tippen bleibt Nachsicht; ein anderes gelerntes Wort mit derselben Übersetzung ist auch richtig.
+Artikel, Geschlecht und Mehrzahl der KI werden gegen sicheres Wissen geprüft (`Wortpruefung.swift`); bei Widerspruch „bitte prüfen“, nie still ändern. Eine Korrektur von Hand zieht Geschlecht, Mehrzahl und Satz mit und gilt in allen Fotos.
+Ohne Adresse des Netzdienstes gibt es kein Ergebnis, auch kein Beispiel. Das Beispiel erscheint nur in der Entwicklerfassung mit `-shotScan YES` und trägt oben die Marke.
 „Weiß ich nicht“ zählt wie eine falsche Antwort. Ab Stufe 3 (7 Tage Pause) sitzt ein Wort.
 
 ## Fotos vor dem Store

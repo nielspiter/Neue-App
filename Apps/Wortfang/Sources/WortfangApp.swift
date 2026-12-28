@@ -25,9 +25,8 @@ struct WortfangApp: App {
             UserDefaults.standard.set(UserDefaults.standard.object(forKey: "shotQuestion") != nil, forKey: SprachFrageView.storageKey)
         }
         AppSprache.anwenden()
-        // Beispiel-Ergebnis für den Demo-Modus (ohne Proxy-Adresse) und für Bildschirmfotos.
-        let demo = DemoDaten.ergebnisURL.flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        // Ohne Adresse des Netzdienstes meldet der Kern ehrlich, dass keine Auswertung möglich ist. Ein Beispiel gibt es nur für Bildschirmfotos.
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoDaten.beispiel()))
     }
 
     var body: some Scene {

@@ -293,9 +293,14 @@ struct CaughtWord: Codable, Identifiable, Hashable {
         return wort
     }
 
+    /// Artikel, Geschlecht und Mehrzahl widersprechen sich oder dem, was über das Wort feststeht.
+    func widerspricht(sprache: String) -> Bool {
+        !Artikelpruefung.stimmig(artikel: article, lemma: lemma, mehrzahl: plural, geschlecht: gender, uebersetzung: translation, sprache: sprache)
+    }
+
     /// Wie `unsicher`, dazu Wörter mit verdächtigem Artikel. Ergebnis-Seite und Speicher fragen dieselbe Regel.
     func brauchtPruefung(sprache: String) -> Bool {
-        unsicher || (!geprueft && !Artikelpruefung.passt(artikel: article, lemma: lemma, sprache: sprache))
+        unsicher || (!geprueft && widerspricht(sprache: sprache))
     }
 
     /// Als Lernwort speichern: unsichere Wörter (und solche mit verdächtigem Artikel) bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
