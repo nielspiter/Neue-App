@@ -6,7 +6,7 @@ Dreiergruppen. Eine Gruppe beginnt mit mehreren klar verschiedenen Bildideen je 
 
 | Gruppe | Apps | Stand |
 |--:|---|---|
-| 1 | Habgut, Etikami, Kalorama | Bildideen in Arbeit (28.12.) |
+| 1 | Habgut, Etikami, Kalorama | erste Entwürfe verworfen (28.12., Inhaber: „fürchterlich und billig“); erst Soll-Ist-Vergleich, dann neu |
 | 2 | Ketoblick, Menüwahl, TintaTempo | offen |
 | 3 | Farbsaison, Formwerk, Haarbild | offen |
 | 4 | Pfotencheck, Quedo, Trinota | offen |

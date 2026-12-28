@@ -4,6 +4,8 @@ Gelernt aus Liste 1 (`ELEMENTE_EIGENE.md`) und Liste 2 Teil A (`ELEMENTE_VORBILD
 
 **Achtung Eichung (28.12.2026):** Der Inhaber hält Calendula nur für mittelmäßig bis gut. Die eigenen Beispiele unten zeigen die Richtung, nicht die Spitze. Ein Muster nur übernehmen, wenn es noch deutlich weitergedacht wird.
 
+**Zweite Eichung (28.12.2026):** Regel 1 wurde bei Habgut falsch angewendet: Tapete, Comic-Stapel und Briefmarken nannte der Inhaber „fürchterlich und billig“. „Das Ding selbst“ heißt das echte Foto und die echten Daten des Nutzers, nicht eine gezeichnete Kulisse oder ein aufgesetztes Motiv.
+
 ## Sechs Regeln für alles
 
 1. **Das Ding selbst ist das Bild.** Straße, Fisch, Blüte, Briefzeile oder Taste trägt die Daten. Ein Schmuckbild neben den Daten zählt nicht.

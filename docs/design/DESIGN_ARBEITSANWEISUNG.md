@@ -36,6 +36,10 @@ Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem 
 | Estimaro | teilweise gut (Fotos der Fundstücke, Uhren) | Dieselbe Darstellung wiederholt sich zu oft |
 | Pictolex | gut | Echte Fotos machen viel aus |
 
+| Habgut-Entwürfe vom 28.12. (Tapetenmuster, bunter Comic-Stapel, Briefmarken) | „fürchterlich und billig“ | Laute Muster, dicke Comic-Striche, Plakatfarben, Bastel- und Retro-Kulissen und erzwungene Bildwelten sind falsch. Originell heißt nicht verkleidet. Die Prüfer hatten 7,5 bis 8,5 gegeben |
+
+**Folge für jeden Entwurf:** Ausgangspunkt ist der echte Aufbau und die Ruhe der besten Apps am Markt: klare Ordnung, viel Sorgfalt bei Abständen und Schrift, echte Fotos, zurückhaltende Farben, präzise Bewegung. Eigenart entsteht aus Inhalt und Bedienung, nicht aus einer Kulisse. Kein Entwurf geht an den Inhaber, bevor er neben echten Bildschirmfotos der Vorbilder bestanden hat.
+
 **Notenskala:** 9 bis 10 = genial, auf Augenhöhe mit den besten Apps der Welt. 7 bis 8 = gut. Calendula steht bei etwa 6,5 bis 7, Quedo bei höchstens 4,5. „Kein KI-Look“ ist die Mindestbedingung, nicht das Ziel.
 
 KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine einzelne nette Bildidee. Deshalb bekommt jeder Prüfer diese Eichung vorab, und eigene Bilder werden gemischt mit echten Bildern der Vorbilder bewertet, ohne Hinweis auf die Herkunft.
