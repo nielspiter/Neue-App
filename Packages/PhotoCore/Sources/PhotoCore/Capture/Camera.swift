@@ -2,6 +2,22 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
+/// Drehung eines Fotos beim Auslösen, in Grad.
+enum CaptureRotation {
+    /// - Parameters:
+    ///   - horizon: Winkel, bei dem der Horizont im Foto waagerecht steht (`RotationCoordinator`), `nil` = unbekannt.
+    ///   - usual: Winkel, mit dem die Kamera ohne Zutun aufnimmt.
+    ///   - keepsPortrait: Messung der Entfernung läuft mit; sie rechnet auf dem iPhone mit dem Hochformat.
+    /// - Returns: Auf dem iPad immer die Lage des Geräts. Auf dem iPhone nur, wenn es quer gehalten wird; aufrecht (und auf dem Kopf)
+    ///   bleibt die Aufnahme, wie sie war.
+    static func angle(horizon: CGFloat?, usual: CGFloat, isPad: Bool, keepsPortrait: Bool = false) -> CGFloat {
+        guard let horizon, horizon.isFinite else { return usual }
+        if isPad { return horizon }
+        let isSideways = abs(horizon.truncatingRemainder(dividingBy: 180)) < 1
+        return isSideways && !keepsPortrait ? horizon : usual
+    }
+}
+
 /// Steuert die Kamera (Vorschau und Foto). Läuft auf einer eigenen Warteschlange,
 /// damit die Oberfläche flüssig bleibt.
 final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate, @unchecked Sendable {
@@ -25,27 +41,29 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     /// Nur vor dem ersten `start()` von außen setzen.
     var wantsFront = false
 
-    // Drehung (nur iPad): Auf dem iPhone laufen die Apps im Hochformat, dort bleibt alles wie bisher. Auf dem iPad
-    // folgen Vorschau und Foto der Lage des Geräts, sonst stünden sie im Querformat seitlich.
+    // Drehung: Auf dem iPad folgen Vorschau und Foto der Lage des Geräts, sonst stünden sie im Querformat seitlich. Auf dem
+    // iPhone laufen die Apps im Hochformat, die Vorschau bleibt, wie sie ist; nur ein quer aufgenommenes Foto wird gedreht.
     private let followsRotation = UITraitCollection.current.userInterfaceIdiom == .pad
     private weak var previewLayer: AVCaptureVideoPreviewLayer?
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var rotationObservation: NSKeyValueObservation?
+    /// Winkel, mit dem die eingerichtete Kamera ohne Zutun aufnimmt (Kamera-Warteschlange).
+    private var usualAngle: CGFloat?
 
     /// Die Vorschau meldet ihre Ebene an (Hauptfaden), damit die Drehung zur Anzeige passt.
     func attach(previewLayer layer: AVCaptureVideoPreviewLayer) {
         previewLayer = layer
-        guard followsRotation else { return }
         queue.async { [weak self] in self?.updateRotation() }
     }
 
     /// Nach dem Einrichten und nach jedem Kamerawechsel aufrufen (Kamera-Warteschlange).
     private func updateRotation() {
-        guard followsRotation, let device else { return }
+        guard let device else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self, let layer = self.previewLayer else { return }
             let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: layer)
             self.rotation = coordinator
+            guard self.followsRotation else { return }
             self.rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]) { [weak layer] coordinator, _ in
                 let angle = coordinator.videoRotationAngleForHorizonLevelPreview
                 DispatchQueue.main.async {
@@ -134,6 +152,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 self.session.commitConfiguration()
                 self.device = device
                 self.configured = true
+                self.usualAngle = self.output.connection(with: .video)?.videoRotationAngle
                 self.updateRotation()
                 let front = device.position == .front
                 DispatchQueue.main.async { self.isFront = front }
@@ -163,6 +182,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             }
             self.updateDepthDelivery()
             self.session.commitConfiguration()
+            self.usualAngle = self.output.connection(with: .video)?.videoRotationAngle
             self.updateRotation()
             self.zoomAtGestureStart = 1
             self.wantsFront = self.device?.position == .front
@@ -233,10 +253,12 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             } else {
                 self.captureDepthSource = nil
             }
-            // iPad: Das Foto steht aufrecht, egal wie das Gerät gehalten wird.
-            if self.followsRotation, let angle = self.rotation?.videoRotationAngleForHorizonLevelCapture,
-               let connection = self.output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
-                connection.videoRotationAngle = angle
+            // Das Foto steht aufrecht, auch wenn das Gerät quer gehalten wird.
+            if let connection = self.output.connection(with: .video) {
+                let angle = CaptureRotation.angle(horizon: self.rotation?.videoRotationAngleForHorizonLevelCapture,
+                                                  usual: self.usualAngle ?? connection.videoRotationAngle, isPad: self.followsRotation,
+                                                  keepsPortrait: self.output.isDepthDataDeliveryEnabled)
+                if angle != connection.videoRotationAngle, connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
             }
             self.output.capturePhoto(with: settings, delegate: self)
         }
