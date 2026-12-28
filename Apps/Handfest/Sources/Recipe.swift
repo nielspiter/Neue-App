@@ -167,6 +167,19 @@ enum AppRecipe {
         ]
     }
 
+    /// Der Kern merkt sich die Nummer der Frage. Früher stand das Gewerk davor: Wer mitten im Fragebogen aktualisiert, rückt einmal
+    /// um eine Frage zurück, sonst fiele „Kleinunternehmer“ (§ 19) unbemerkt aus. Vor dem ersten Bild aufrufen.
+    static func keepQuestionAfterUpdate(_ defaults: UserDefaults = .standard) {
+        let done = "handfest.questions.withoutTrade"
+        guard !defaults.bool(forKey: done) else { return }
+        defaults.set(true, forKey: done)
+        let index = defaults.integer(forKey: questionIndexKey)
+        if index > 0 { defaults.set(index - 1, forKey: questionIndexKey) }
+    }
+
+    /// Hier legt der Kern ab, bei welcher Frage der Nutzer zuletzt war.
+    static let questionIndexKey = "core.onboarding.index"
+
     /// Antworten des Fragebogens in die Firmendaten übernehmen: Kleinunternehmer nur bei klarem Ja; wer nur für Firmen
     /// arbeitet, bekommt die XRechnung bei neuen Rechnungen gleich dazu (abschaltbar unter „Mehr“).
     @MainActor

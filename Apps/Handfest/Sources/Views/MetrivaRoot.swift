@@ -19,7 +19,7 @@ struct MetrivaRoot: View {
 
     private static var startsWithWelcome: Bool {
         let saved = UserDefaults.standard
-        return saved.integer(forKey: "core.onboarding.index") == 0 && saved.integer(forKey: "shotQuestion") == 0
+        return saved.integer(forKey: AppRecipe.questionIndexKey) == 0 && saved.integer(forKey: "shotQuestion") == 0
     }
 
     var body: some View {

@@ -249,4 +249,30 @@ final class SichernTests: XCTestCase {
             XCTAssertNotEqual(T("q.trade.\(trade)"), "q.trade.\(trade)")
         }
     }
+
+    /// Update mitten im Fragebogen: Früher Gewerk (0), Kleinunternehmer (1), Kunden (2). Niemand überspringt „Kleinunternehmer“.
+    func testUpdateInTheMiddleOfTheQuestionsSkipsNothing() throws {
+        let suite = "handfest.tests.fragen"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        for (before, question) in [(0, "smallBusiness"), (1, "smallBusiness"), (2, "clients")] {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(before, forKey: AppRecipe.questionIndexKey)
+            AppRecipe.keepQuestionAfterUpdate(defaults)
+            XCTAssertEqual(AppRecipe.questions[defaults.integer(forKey: AppRecipe.questionIndexKey)].id, question, "früher Frage \(before)")
+        }
+        // Danach zählt schon die neue Reihenfolge: Beim nächsten Start rückt nichts mehr.
+        defaults.set(1, forKey: AppRecipe.questionIndexKey)
+        AppRecipe.keepQuestionAfterUpdate(defaults)
+        XCTAssertEqual(defaults.integer(forKey: AppRecipe.questionIndexKey), 1)
+    }
+
+    /// Die Datenschutz-Seite nennt die Stelle, an der wirklich nach dem Gewerk gefragt wird.
+    func testPrivacyPageNamesWhereTheTradeIsAsked() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        let page = try String(contentsOf: root.appendingPathComponent("docs/handfest/privacy.html"), encoding: .utf8)
+        XCTAssertFalse(page.contains("Gewerk aus dem Fragebogen"))
+        XCTAssertTrue(page.contains("vor dem ersten Foto"))
+    }
 }

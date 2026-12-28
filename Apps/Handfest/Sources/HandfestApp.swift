@@ -26,6 +26,7 @@ struct HandfestApp: App {
 
     init() {
         ScreenshotSupport.seedAnswersIfRequested()
+        AppRecipe.keepQuestionAfterUpdate()
         SharedFiles.removeAll()  // geteilte Dateien vom letzten Mal
         _core = State(initialValue: AppRecipe.makeCore())
         CoreTexts.apply()
