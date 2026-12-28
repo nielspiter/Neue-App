@@ -370,5 +370,16 @@
  "poison.country": "País",
  "poison.country.none": "Outro país",
  "poison.call.a11y": "Ligar: %@",
- "water.own": "Se alterar aqui o intervalo, ele vale para todo o ano, também no verão."
+ "water.own": "Se alterar aqui o intervalo, ele vale para todo o ano, também no verão.",
+ "profile.places.footer": "Opcional. Ajuda na identificação e é enviado ao serviço de IA com as fotos.",
+ "add.title": "Adicionar sem identificar",
+ "add.intro": "Para plantas que já conhece. Nada é enviado e não se gasta nenhuma identificação gratuita.",
+ "add.name": "Nome da planta",
+ "add.name.hint": "p. ex. feto da casa de banho",
+ "add.water": "Rega",
+ "add.water.note": "O intervalo é escolhido por si. A Sepalio não sugere nada aqui porque a planta não foi identificada.",
+ "add.photo": "Tirar uma foto",
+ "add.photo.library": "Escolher em Fotografias",
+ "plant.unidentified": "Não identificada",
+ "plant.unidentified.body": "A app não sabe se esta planta é tóxica nem de que cuidados precisa."
 }

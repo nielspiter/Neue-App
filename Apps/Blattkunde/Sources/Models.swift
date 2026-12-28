@@ -329,6 +329,22 @@ final class Specimen {
         self.gardenSince = inGarden ? createdAt : nil
     }
 
+    /// Von Hand angelegt, ohne Bestimmung: nur eigenes Foto, eigener Name und eigener Gießabstand. Keine Pflege- und keine Giftangaben und
+    /// kein Beleg im Herbar (Nummer 0).
+    init(ownName: String, photo: Data?, waterEveryDays: Int, createdAt: Date = .now) {
+        self.number = 0
+        self.createdAt = createdAt
+        self.photo = photo
+        self.analysisData = nil
+        self.nickname = ownName.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.waterEveryDaysOverride = waterEveryDays > 0 ? waterEveryDays : -1
+        self.inGarden = true
+        self.gardenSince = createdAt
+    }
+
+    /// Gibt es eine Bestimmung? Ohne sie weiß die App nichts über Giftigkeit und Pflege und darf auch nichts darüber andeuten.
+    var isIdentified: Bool { analysisData != nil }
+
     /// So sieht die Pflanze jetzt aus: das neueste Foto, sonst das erste. Das Herbar behält immer das erste.
     var currentPhoto: Data? { latestPhoto ?? photo }
 
@@ -352,7 +368,7 @@ final class Specimen {
 
     var displayName: String {
         let own = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
-        return own.isEmpty ? (analysis?.commonName ?? "") : own
+        return own.isEmpty ? (analysis?.commonName ?? T("plant.generic")) : own
     }
 
     var waterEveryDays: Int {

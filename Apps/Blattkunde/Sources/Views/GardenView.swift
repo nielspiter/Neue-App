@@ -12,6 +12,7 @@ struct GardenView: View {
     /// Soll V2: nur Pflanzen zeigen, die für jemanden im Haushalt giftig oder unbekannt sind.
     @State private var onlyRisky = false
     @State private var showsLight = false
+    @State private var adds = false
     /// Mitteilungen in iOS verboten (Blattkunde-P4): ehrlicher Hinweis mit Weg in die Einstellungen.
     @AppStorage(Household.blockedKey) private var remindersBlocked = false
     /// Nur für Bildschirmfotos (`-shotNotifDenied YES`): Hinweis zeigen, ohne etwas zu speichern.
@@ -30,24 +31,27 @@ struct GardenView: View {
 
     private var isGarden: Bool { register == "garden" }
     private var garden: [Specimen] { desk.sorted(specimens, now: today) }
+    /// Nur Bestimmtes gehört ins Herbar; von Hand Angelegtes steht im Garten.
+    private var herbar: [Specimen] { specimens.filter(\.isIdentified) }
 
     /// Der Filter wirkt nur, solange jemand im Haushalt lebt, für den Gift-Hinweise zählen (sonst ist auch der Schalter weg).
     private var filters: Bool { householdRevision >= 0 && onlyRisky && Household.hasMembers }
 
     private var shown: [Specimen] {
-        let base = isGarden ? garden : specimens
+        let base = isGarden ? garden : herbar
         guard filters else { return base }
-        return base.filter { $0.analysis.map { Household.needsCaution($0.shownToxicity) } ?? false }
+        return base.filter { Household.needsCaution($0) }
     }
 
     private var emptyText: String {
-        if filters && !(isGarden ? garden : specimens).isEmpty { return T("garden.filter.empty") }
+        if filters && !(isGarden ? garden : herbar).isEmpty { return T("garden.filter.empty") }
         return isGarden ? T("garden.empty") : T("herbar.empty")
     }
 
     private var title: String {
         if isGarden { return garden.isEmpty ? T("garden.title") : WaterSummary.sentence(for: garden, now: today) }
-        return specimens.isEmpty ? T("garden.tab.herbar") : TN("herbar.count", specimens.count, specimens.count)
+        let count = herbar.count
+        return count == 0 ? T("garden.tab.herbar") : TN("herbar.count", count, count)
     }
 
     var body: some View {
@@ -83,10 +87,14 @@ struct GardenView: View {
                         PhotoWall(items: shown, height: typeSize.isAccessibilitySize ? 300 : 240) { herbarTile($0) }
                     }
                     if isGarden {
+                        Button { adds = true } label: { ArrowRow(title: T("add.title"), symbol: "plus") }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("garden.add")
+                            .padding(.horizontal, 20)
+                            .padding(.top, 8)
                         Button { showsLight = true } label: { ArrowRow(title: T("light.open"), symbol: "sun.max") }
                             .buttonStyle(.plain)
                             .padding(.horizontal, 20)
-                            .padding(.top, 8)
                     }
                 }
                 .padding(.bottom, 110)
@@ -96,6 +104,7 @@ struct GardenView: View {
             .herbSheet()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showsLight) { LightMeterView() }
+            .sheet(isPresented: $adds) { AddPlantView() }
             .navigationDestination(item: $shotSpecimen) { SpecimenDetailView(specimen: $0) }
             .onChange(of: specimens.count, initial: true) { _, _ in openShotDetail() }
             .onChange(of: scenePhase) { _, phase in
@@ -399,15 +408,14 @@ struct SpecimenDetailView: View {
                     ToxicBand(analysis)
                 }
                 VStack(alignment: .leading, spacing: 28) {
-                    if let analysis = specimen.analysis {
-                        if specimen.inGarden { waterButton }
-                        PhotoHistory(specimen: specimen, onAdd: { showsCamera = true }, onRemove: removePhoto)
-                        if specimen.inGarden { waterBlock }
-                        careBlock(analysis.shown.care)
-                        nameBlock
-                        if !specimen.careLog.isEmpty { historyBlock }
-                        facts(analysis)
-                    }
+                    if specimen.analysis == nil { UnidentifiedNote() }
+                    if specimen.inGarden { waterButton }
+                    PhotoHistory(specimen: specimen, onAdd: { showsCamera = true }, onRemove: removePhoto)
+                    if specimen.inGarden { waterBlock }
+                    if let analysis = specimen.analysis { careBlock(analysis.shown.care) }
+                    nameBlock
+                    if !specimen.careLog.isEmpty { historyBlock }
+                    if let analysis = specimen.analysis { facts(analysis) }
                     buttons
                 }
                 .padding(.horizontal, 20)
@@ -481,13 +489,16 @@ struct SpecimenDetailView: View {
                 }
                 .buttonStyle(OutlineButtonStyle())
             }
-            Button {
-                if !specimen.inGarden && specimen.waterEveryDays > 0 { asksWatered = true } else { moveToGarden(!specimen.inGarden) }
-            } label: {
-                Label(specimen.inGarden ? T("detail.remove.garden") : T("detail.add.garden"),
-                      systemImage: specimen.inGarden ? "minus" : "plus")
+            // Ohne Bestimmung steht die Pflanze nur im Garten: Herausnehmen hieße, sie zu verlieren. Dafür gibt es „Löschen“.
+            if specimen.isIdentified || !specimen.inGarden {
+                Button {
+                    if !specimen.inGarden && specimen.waterEveryDays > 0 { asksWatered = true } else { moveToGarden(!specimen.inGarden) }
+                } label: {
+                    Label(specimen.inGarden ? T("detail.remove.garden") : T("detail.add.garden"),
+                          systemImage: specimen.inGarden ? "minus" : "plus")
+                }
+                .buttonStyle(OutlineButtonStyle())
             }
-            .buttonStyle(OutlineButtonStyle())
             Button(role: .destructive) { confirmDelete = true } label: {
                 Text(T("detail.delete")).font(HerbFont.text(15)).frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -526,7 +537,7 @@ struct SpecimenDetailView: View {
     private var nameBlock: some View {
         Sheet {
             FieldLabel(T("detail.name"))
-            TextField(specimen.analysis?.commonName ?? "", text: $specimen.nickname)
+            TextField(specimen.analysis?.commonName ?? T("plant.generic"), text: $specimen.nickname)
                 .font(HerbFont.scaled(16))
                 .textInputAutocapitalization(.sentences)
                 .submitLabel(.done)
@@ -699,6 +710,8 @@ struct SpecimenDetailView: View {
 
     /// Etikett zum Teilen oder Drucken, immer hell und in normaler Schriftgröße (ganz auf dem Gerät gezeichnet).
     @MainActor private func renderLabel() {
+        // Das Etikett ist ein Herbarbeleg mit Nummer und Bestimmung.
+        guard specimen.isIdentified else { return }
         let label = SpecimenLabelCard(specimen: specimen)
             .frame(width: 360)
             .padding(16)

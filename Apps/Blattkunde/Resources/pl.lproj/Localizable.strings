@@ -1,3 +1,11 @@
+"add.intro" = "Dla roślin, które są już znane. Nic nie jest wysyłane i nie ubywa darmowych rozpoznań.";
+"add.name" = "Nazwa rośliny";
+"add.name.hint" = "np. paproć w łazience";
+"add.photo" = "Zrób zdjęcie";
+"add.photo.library" = "Wybierz ze Zdjęć";
+"add.title" = "Dodaj bez rozpoznawania";
+"add.water" = "Podlewanie";
+"add.water.note" = "Odstęp ustala się samodzielnie. Sepalio nic tu nie proponuje, bo roślina nie została rozpoznana.";
 "badge.doctor" = "Znów zdrowa";
 "badge.doctor.d" = "Przypadek u doktora zamknięty z sukcesem.";
 "badge.families5" = "Pięć rodzin";
@@ -215,6 +223,8 @@
 "paywall.then" = "z Premium bez limitu";
 "paywall.title" = "Rozpoznaj\nkażdą roślinę";
 "plant.generic" = "Twoja roślina";
+"plant.unidentified" = "Nierozpoznana";
+"plant.unidentified.body" = "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje.";
 "poison.animals" = "Zwierzęta";
 "poison.animals.body" = "Od razu zadzwonić do weterynarza, w nocy i w weekend do całodobowej kliniki weterynaryjnej.";
 "poison.bring" = "Mieć pod ręką roślinę lub jej zdjęcie.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d lekko trujące\nrośliny w ogrodzie";
 "profile.mild.one" = "%d lekko trująca\nroślina w ogrodzie";
 "profile.note" = "Rozpoznanie to szacunek i nie dotyczy grzybów. Ogród, zielnik i przypadki są zapisywane tylko na tym iPhonie. Na nowy iPhone trafią tylko z kopią zapasową tego iPhone'a.";
+"profile.places.footer" = "Opcjonalnie. Pomaga w rozpoznawaniu i jest wtedy wysyłane ze zdjęciami do usługi AI.";
 "profile.reminders" = "Przypominaj o podlewaniu i nawożeniu";
 "profile.reminders.footer" = "Najwyżej jedno powiadomienie dziennie, dla wszystkich roślin z ogrodu razem. Jeśli coś zostanie, aplikacja przypomni jeszcze przez dwa kolejne dni.";
 "profile.reminders.header" = "Przypomnienia";

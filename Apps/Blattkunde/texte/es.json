@@ -370,5 +370,16 @@
  "poison.country": "País",
  "poison.country.none": "Otro país",
  "poison.call.a11y": "Llamar: %@",
- "water.own": "Si cambia el intervalo aquí, valdrá todo el año, también en verano."
+ "water.own": "Si cambia el intervalo aquí, valdrá todo el año, también en verano.",
+ "profile.places.footer": "Opcional. Ayuda a identificar y se envía al servicio de IA junto con las fotos.",
+ "add.title": "Añadir sin identificar",
+ "add.intro": "Para plantas que ya conoce. No se envía nada ni se gasta ninguna identificación gratuita.",
+ "add.name": "Nombre de la planta",
+ "add.name.hint": "p. ej. helecho del baño",
+ "add.water": "Riego",
+ "add.water.note": "Usted elige el intervalo. Sepalio no propone nada aquí porque la planta no está identificada.",
+ "add.photo": "Hacer una foto",
+ "add.photo.library": "Elegir de Fotos",
+ "plant.unidentified": "Sin identificar",
+ "plant.unidentified.body": "La app no sabe si esta planta es tóxica ni qué cuidados necesita."
 }

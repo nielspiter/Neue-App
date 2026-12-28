@@ -29,8 +29,10 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
   quiet | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | filled | capsule, solid | grouped | default, semibold
   Einstieg (`SepalioRoot`), Fragen (`QuestionsPage`), Aufnahme (`PlantCapturePage`) und Bezahlseite (`SepalioPaywall`) sind eigene Seiten; Abstand zu `docs/VARIANTEN.md` nach dem Umbau neu zählen.
 - Sprachen: DE, EN, FR, ES, IT, PT, NL, PL; Sprachwahl im Profil (Texte-Quelle `texte/`, erzeugen mit `python3 Apps/Blattkunde/texte/build.py`).
-- Datenblatt: Fotos (max. 4, verkleinert), Sprache, Land, Standorte aus dem Fragebogen → Proxy → KI-Dienst; nichts gespeichert.
+- Datenblatt: Fotos (max. 4, verkleinert), Sprache, Land, Standorte (freiwillig, im Profil) → Proxy → KI-Dienst; nichts gespeichert.
   Haushalt (Kinder/Tiere), Garten, Herbar, Fälle nur auf dem Gerät.
+- Ohne Bestimmung anlegen (`AddPlantView`, Garten): eigenes Foto, Name, Gießabstand; kein Dienst, kein Gratis-Zähler, kein Herbarbeleg. Die App sagt
+  dazu nur „Nicht bestimmt“; im Filter und im Profil zählt sie als „unbekannt“, nie als harmlos (`Specimen.isIdentified`).
 - Besonderheiten: keine Pilze, nie Essbarkeit/Heilwirkung; unbekannte Gift-Werte gelten nie als ungiftig.
 
 Offen: iCloud-Abgleich (P11, zweiter Schritt), KI-Test mit echten Pflanzenfotos. Erledigt: Name Sepalio, Lichtmesser, Store-Texte 8 Sprachen,

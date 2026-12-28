@@ -1,3 +1,11 @@
+"add.intro" = "Para plantas que ya conoce. No se envía nada ni se gasta ninguna identificación gratuita.";
+"add.name" = "Nombre de la planta";
+"add.name.hint" = "p. ej. helecho del baño";
+"add.photo" = "Hacer una foto";
+"add.photo.library" = "Elegir de Fotos";
+"add.title" = "Añadir sin identificar";
+"add.water" = "Riego";
+"add.water.note" = "Usted elige el intervalo. Sepalio no propone nada aquí porque la planta no está identificada.";
 "badge.doctor" = "Curada";
 "badge.doctor.d" = "Un caso del doctor cerrado con éxito.";
 "badge.families5" = "Cinco familias";
@@ -215,6 +223,8 @@
 "paywall.then" = "con Premium, sin límite";
 "paywall.title" = "Identificar\ncada planta";
 "plant.generic" = "Su planta";
+"plant.unidentified" = "Sin identificar";
+"plant.unidentified.body" = "La app no sabe si esta planta es tóxica ni qué cuidados necesita.";
 "poison.animals" = "Animales";
 "poison.animals.body" = "Llame enseguida a su veterinario, o a urgencias veterinarias por la noche y el fin de semana.";
 "poison.bring" = "Tenga a mano la planta o una foto de ella.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d plantas algo\ntóxicas en el jardín";
 "profile.mild.one" = "%d planta algo\ntóxica en el jardín";
 "profile.note" = "La identificación es una estimación y no vale para setas. El jardín, el herbario y los casos se guardan solo en este iPhone. Solo pasan a un iPhone nuevo con una copia de seguridad de este.";
+"profile.places.footer" = "Opcional. Ayuda a identificar y se envía al servicio de IA junto con las fotos.";
 "profile.reminders" = "Recordarme regar y abonar";
 "profile.reminders.footer" = "Como máximo un aviso al día para todas las plantas del jardín. Si alguna queda pendiente, la app vuelve a preguntar los dos días siguientes.";
 "profile.reminders.header" = "Recordatorios";

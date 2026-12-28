@@ -512,6 +512,11 @@ enum Household {
             || (members.contains("cat") && tox.cats.isHarmful)
     }
 
+    /// Für den Filter im Garten: Eine Pflanze ohne Bestimmung zählt als unbekannt, nie als harmlos.
+    static func needsCaution(_ plant: Specimen, members: [String] = members) -> Bool {
+        needsCaution(plant.analysis?.shownToxicity ?? .unknown, members: members)
+    }
+
     /// Vorsicht für den Haushalt: giftig ODER unbekannt für jemanden, der im Haushalt lebt (Prüfung 22.12., Blattkunde-P1).
     /// „Unbekannt“ heißt nie „harmlos“ – darum zählt es für Filter und Hervorhebung mit.
     static func needsCaution(_ tox: Toxicity, members: [String] = members) -> Bool {

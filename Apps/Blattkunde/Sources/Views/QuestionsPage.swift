@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Die zwei Fragen am Anfang als eigene Seite: oben das Beispiel, das beim Haushalt sofort zeigt, für wen es giftig ist,
+/// Die Frage am Anfang als eigene Seite (mehrere gehen auch): oben das Beispiel, das beim Haushalt sofort zeigt, für wen es giftig ist,
 /// darunter vier große Flächen, jede ganz antippbar. Speichert wie der Fragebogen des Kerns (`OnboardingStore`, Stand nach jeder Frage).
 struct QuestionsPage: View {
     let questions: [OnboardingQuestion]
@@ -96,15 +96,18 @@ struct QuestionsPage: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                ForEach(questions.indices, id: \.self) { step in
-                    Capsule().fill(step <= index ? Herb.jade : Herb.line).frame(width: 28, height: 5)
+            // Bei einer einzigen Frage gibt es keinen Fortschritt zu zeigen.
+            if questions.count > 1 {
+                HStack(spacing: 5) {
+                    ForEach(questions.indices, id: \.self) { step in
+                        Capsule().fill(step <= index ? Herb.jade : Herb.line).frame(width: 28, height: 5)
+                    }
                 }
+                .padding(.bottom, 4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(coreText("onboarding.progress"))
+                .accessibilityValue("\(index + 1)/\(questions.count)")
             }
-            .padding(.bottom, 4)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(coreText("onboarding.progress"))
-            .accessibilityValue("\(index + 1)/\(questions.count)")
             PageTitle(question.title)
             if let subtitle = question.subtitle {
                 Text(subtitle).font(HerbFont.scaled(15)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)

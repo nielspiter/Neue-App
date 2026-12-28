@@ -190,7 +190,7 @@ enum AppRecipe {
         return config
     }
 
-    /// Was zur Auswertung mitgeht: nur, wo die Pflanze steht (Zimmer/Garten/Spaziergang). Der Haushalt bleibt auf dem Gerät;
+    /// Was zur Auswertung mitgeht: nur, wo die Pflanzen stehen, falls im Profil angegeben (Zimmer/Garten/Spaziergang). Der Haushalt bleibt auf dem Gerät;
     /// die Gift-Einstufung kommt immer für alle drei Gruppen zurück und wird hier hervorgehoben.
     static func context(answers: OnboardingAnswers) -> [String: String] {
         var context: [String: String] = [:]
@@ -207,7 +207,8 @@ enum AppRecipe {
         Badge(id: "doctor_closed", title: T("badge.doctor"), detail: T("badge.doctor.d"), systemImage: "stethoscope")
     ] }
 
-    /// Zwei Fragen nach der eigenen ersten Seite (`WelcomePage`), dann direkt die Kamera.
+    /// Eine Frage nach der eigenen ersten Seite (`WelcomePage`), dann direkt die Kamera. Wo die Pflanzen stehen, ist freiwillig und
+    /// steht im Profil (`places`): Es ist nur ein Hinweis für die Bestimmung.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -218,16 +219,12 @@ enum AppRecipe {
                     OnboardingOption("cat", title: T("q.household.cat"), systemImage: "cat"),
                     OnboardingOption("none", title: T("q.household.none"), systemImage: "person", isExclusive: true)
                 ])
-            ),
-            OnboardingQuestion(
-                id: "places", title: T("q.places.title"), subtitle: T("q.places.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("indoor", title: T("q.places.indoor"), systemImage: "house"),
-                    OnboardingOption("balcony", title: T("q.places.balcony"), systemImage: "sun.max"),
-                    OnboardingOption("garden", title: T("q.places.garden"), systemImage: "leaf"),
-                    OnboardingOption("walks", title: T("q.places.walks"), systemImage: "figure.walk")
-                ])
             )
         ]
+    }
+
+    /// Orte für das Profil, in fester Reihenfolge. Dieselben Kennungen wie früher im Einstieg: Alte Antworten gelten weiter.
+    static var places: [(id: String, title: String)] {
+        [("indoor", T("q.places.indoor")), ("balcony", T("q.places.balcony")), ("garden", T("q.places.garden")), ("walks", T("q.places.walks"))]
     }
 }

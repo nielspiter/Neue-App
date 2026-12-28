@@ -370,5 +370,16 @@
  "poison.country": "Land",
  "poison.country.none": "Ander land",
  "poison.call.a11y": "Bellen: %@",
- "water.own": "Als u de tussenpoos hier wijzigt, geldt die het hele jaar, ook in de zomer."
+ "water.own": "Als u de tussenpoos hier wijzigt, geldt die het hele jaar, ook in de zomer.",
+ "profile.places.footer": "Optioneel. Helpt bij het herkennen en gaat dan met de foto's naar de AI-dienst.",
+ "add.title": "Toevoegen zonder herkenning",
+ "add.intro": "Voor planten die u al kent. Er wordt niets verstuurd en er gaat geen gratis herkenning af.",
+ "add.name": "Naam van de plant",
+ "add.name.hint": "bijv. varen in de badkamer",
+ "add.water": "Water geven",
+ "add.water.note": "U kiest zelf de tussentijd. Sepalio stelt hier niets voor, omdat de plant niet is herkend.",
+ "add.photo": "Foto maken",
+ "add.photo.library": "Kies uit Foto's",
+ "plant.unidentified": "Niet herkend",
+ "plant.unidentified.body": "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft."
 }

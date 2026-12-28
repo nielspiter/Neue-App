@@ -370,5 +370,16 @@
  "poison.country": "Pays",
  "poison.country.none": "Autre pays",
  "poison.call.a11y": "Appeler : %@",
- "water.own": "Si vous modifiez l'intervalle ici, il vaut toute l'année, été compris."
+ "water.own": "Si vous modifiez l'intervalle ici, il vaut toute l'année, été compris.",
+ "profile.places.footer": "Facultatif. Aide à l'identification et est transmis au service d'IA avec les photos.",
+ "add.title": "Ajouter sans identifier",
+ "add.intro": "Pour les plantes que vous connaissez déjà. Rien n'est envoyé et aucune identification gratuite n'est utilisée.",
+ "add.name": "Nom de la plante",
+ "add.name.hint": "p. ex. fougère de la salle de bains",
+ "add.water": "Arrosage",
+ "add.water.note": "C'est vous qui choisissez l'intervalle. Sepalio ne propose rien ici, car la plante n'est pas identifiée.",
+ "add.photo": "Prendre une photo",
+ "add.photo.library": "Choisir dans Photos",
+ "plant.unidentified": "Non identifiée",
+ "plant.unidentified.body": "L'app ne sait pas si cette plante est toxique ni de quels soins elle a besoin."
 }

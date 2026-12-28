@@ -1,3 +1,11 @@
+"add.intro" = "Pour les plantes que vous connaissez déjà. Rien n'est envoyé et aucune identification gratuite n'est utilisée.";
+"add.name" = "Nom de la plante";
+"add.name.hint" = "p. ex. fougère de la salle de bains";
+"add.photo" = "Prendre une photo";
+"add.photo.library" = "Choisir dans Photos";
+"add.title" = "Ajouter sans identifier";
+"add.water" = "Arrosage";
+"add.water.note" = "C'est vous qui choisissez l'intervalle. Sepalio ne propose rien ici, car la plante n'est pas identifiée.";
 "badge.doctor" = "Guérie";
 "badge.doctor.d" = "Un cas du docteur clos avec succès.";
 "badge.families5" = "Cinq familles";
@@ -215,6 +223,8 @@
 "paywall.then" = "illimitées avec Premium";
 "paywall.title" = "Identifier\nchaque plante";
 "plant.generic" = "Votre plante";
+"plant.unidentified" = "Non identifiée";
+"plant.unidentified.body" = "L'app ne sait pas si cette plante est toxique ni de quels soins elle a besoin.";
 "poison.animals" = "Animaux";
 "poison.animals.body" = "Appelez tout de suite votre vétérinaire, ou les urgences vétérinaires la nuit et le week-end.";
 "poison.bring" = "Gardez la plante ou une photo à portée de main.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d plantes légèrement\ntoxiques au jardin";
 "profile.mild.one" = "%d plante légèrement\ntoxique au jardin";
 "profile.note" = "L'identification est une estimation et ne vaut pas pour les champignons. Le jardin, l'herbier et les cas sont enregistrés uniquement sur cet iPhone. Ils n'arrivent sur un nouvel iPhone qu'avec une sauvegarde de celui-ci.";
+"profile.places.footer" = "Facultatif. Aide à l'identification et est transmis au service d'IA avec les photos.";
 "profile.reminders" = "Rappels d'arrosage et d'engrais";
 "profile.reminders.footer" = "Une notification par jour au maximum, pour toutes les plantes du jardin. Si l'une est oubliée, l'app redemande les deux jours suivants.";
 "profile.reminders.header" = "Rappels";

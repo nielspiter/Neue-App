@@ -41,8 +41,10 @@ struct BlattkundeApp: App {
 @MainActor
 enum Achievements {
     static func evaluate(specimens: [Specimen], cases: [DoctorCase], badges: BadgeStore) {
-        badges.evaluate("first_specimen", when: !specimens.isEmpty)
-        badges.evaluate("herbar_10", when: specimens.count >= 10)
+        // Von Hand angelegte Pflanzen sind keine Bestimmung und kein Herbarbeleg.
+        let identified = specimens.filter(\.isIdentified)
+        badges.evaluate("first_specimen", when: !identified.isEmpty)
+        badges.evaluate("herbar_10", when: identified.count >= 10)
         let families = Set(specimens.compactMap { $0.analysis?.family }.filter { !$0.isEmpty })
         badges.evaluate("families_5", when: families.count >= 5)
         badges.evaluate("garden_5", when: specimens.filter(\.inGarden).count >= 5)

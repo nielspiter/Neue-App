@@ -1,3 +1,11 @@
+"add.intro" = "Voor planten die u al kent. Er wordt niets verstuurd en er gaat geen gratis herkenning af.";
+"add.name" = "Naam van de plant";
+"add.name.hint" = "bijv. varen in de badkamer";
+"add.photo" = "Foto maken";
+"add.photo.library" = "Kies uit Foto's";
+"add.title" = "Toevoegen zonder herkenning";
+"add.water" = "Water geven";
+"add.water.note" = "U kiest zelf de tussentijd. Sepalio stelt hier niets voor, omdat de plant niet is herkend.";
 "badge.doctor" = "Weer gezond";
 "badge.doctor.d" = "Een doktersgeval met succes gesloten.";
 "badge.families5" = "Vijf families";
@@ -215,6 +223,8 @@
 "paywall.then" = "met Premium onbeperkt";
 "paywall.title" = "Elke plant\nherkennen";
 "plant.generic" = "Uw plant";
+"plant.unidentified" = "Niet herkend";
+"plant.unidentified.body" = "De app weet niet of deze plant giftig is en welke verzorging ze nodig heeft.";
 "poison.animals" = "Dieren";
 "poison.animals.body" = "Bel meteen uw dierenarts, 's nachts en in het weekend de dierenspoedkliniek.";
 "poison.bring" = "Houd de plant of een foto ervan bij de hand.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d licht giftige\nplanten in de tuin";
 "profile.mild.one" = "%d licht giftige\nplant in de tuin";
 "profile.note" = "Een herkenning is een inschatting en geldt niet voor paddenstoelen. Tuin, herbarium en gevallen worden alleen op deze iPhone bewaard. Op een nieuwe iPhone komen ze alleen via een reservekopie van deze iPhone.";
+"profile.places.footer" = "Optioneel. Helpt bij het herkennen en gaat dan met de foto's naar de AI-dienst.";
 "profile.reminders" = "Herinneren aan water en voeding";
 "profile.reminders.footer" = "Hoogstens één melding per dag, voor alle planten in de tuin samen. Blijft er een liggen, dan vraagt de app het de twee dagen erna nog eens.";
 "profile.reminders.header" = "Herinneringen";

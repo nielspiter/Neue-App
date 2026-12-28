@@ -1,3 +1,11 @@
+"add.intro" = "For plants you already know. Nothing is sent, and no free identification is used.";
+"add.name" = "Plant name";
+"add.name.hint" = "e.g. bathroom fern";
+"add.photo" = "Take a photo";
+"add.photo.library" = "Choose from Photos";
+"add.title" = "Add without identifying";
+"add.water" = "Watering";
+"add.water.note" = "You choose the interval. Sepalio suggests nothing here because the plant has not been identified.";
 "badge.doctor" = "Healthy again";
 "badge.doctor.d" = "Closed a doctor case successfully.";
 "badge.families5" = "Five families";
@@ -215,6 +223,8 @@
 "paywall.then" = "unlimited with Premium";
 "paywall.title" = "Identify\nevery plant";
 "plant.generic" = "Your plant";
+"plant.unidentified" = "Not identified";
+"plant.unidentified.body" = "The app does not know whether this plant is toxic or what care it needs.";
 "poison.animals" = "Animals";
 "poison.animals.body" = "Call your vet right away, or the emergency vet at night and at weekends.";
 "poison.bring" = "Keep the plant or a photo of it at hand.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d mildly toxic\nplants in the garden";
 "profile.mild.one" = "%d mildly toxic\nplant in the garden";
 "profile.note" = "Identification is an estimate and does not cover mushrooms. Garden, herbarium and cases are stored only on this iPhone. They reach a new iPhone only through a backup of this one.";
+"profile.places.footer" = "Optional. Helps with identification and is sent to the AI service together with the photos.";
 "profile.reminders" = "Remind me to water and feed";
 "profile.reminders.footer" = "At most one notification a day, for all garden plants together. If one is left out, the app asks again on the next two days.";
 "profile.reminders.header" = "Reminders";

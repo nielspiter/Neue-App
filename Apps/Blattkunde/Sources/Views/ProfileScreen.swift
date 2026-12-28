@@ -13,6 +13,7 @@ struct ProfileScreen: View {
     @Query(sort: \Specimen.number) private var specimens: [Specimen]
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var household = Set(Household.members)
+    @State private var places = Set(OnboardingStore.load().list("places"))
     @AppStorage(Household.revisionKey) private var householdRevision = 0
     /// iOS verbietet Mitteilungen (Blattkunde-P4): Hinweis mit Weg in die Einstellungen statt still „aus“.
     @State private var notificationsBlocked = false
@@ -47,6 +48,21 @@ struct ProfileScreen: View {
                     if Household.hasMembers { Text(T("q.household.title")) }
                 } footer: {
                     Text(T("profile.household.footer"))
+                }
+                .listRowBackground(Herb.sheet)
+                Section {
+                    DisclosureGroup {
+                        ForEach(AppRecipe.places, id: \.id) { place in placeToggle(place.id, place.title) }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("q.places.title"))
+                            let chosen = AppRecipe.places.filter { places.contains($0.id) }.map { $0.title }
+                            if !chosen.isEmpty { Text(PlantLanguage.list(chosen)).font(HerbFont.scaled(15)).foregroundStyle(Herb.mute) }
+                        }
+                    }
+                    .tint(Herb.mute)
+                } footer: {
+                    Text(T("profile.places.footer"))
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
@@ -202,6 +218,19 @@ struct ProfileScreen: View {
                 }
             }
         }
+        .tint(Herb.jade)
+    }
+
+    private func placeToggle(_ id: String, _ title: String) -> some View {
+        Toggle(title, isOn: Binding(
+            get: { places.contains(id) },
+            set: { on in
+                if on { places.insert(id) } else { places.remove(id) }
+                var answers = OnboardingStore.load()
+                answers["places"] = places.isEmpty ? nil : places.sorted().joined(separator: ",")
+                OnboardingStore.save(answers)
+            }
+        ))
         .tint(Herb.jade)
     }
 

@@ -376,5 +376,16 @@
  "poison.country": "Kraj",
  "poison.country.none": "Inny kraj",
  "poison.call.a11y": "Zadzwoń: %@",
- "water.own": "Zmieniony tutaj odstęp obowiązuje przez cały rok, także latem."
+ "water.own": "Zmieniony tutaj odstęp obowiązuje przez cały rok, także latem.",
+ "profile.places.footer": "Opcjonalnie. Pomaga w rozpoznawaniu i jest wtedy wysyłane ze zdjęciami do usługi AI.",
+ "add.title": "Dodaj bez rozpoznawania",
+ "add.intro": "Dla roślin, które są już znane. Nic nie jest wysyłane i nie ubywa darmowych rozpoznań.",
+ "add.name": "Nazwa rośliny",
+ "add.name.hint": "np. paproć w łazience",
+ "add.water": "Podlewanie",
+ "add.water.note": "Odstęp ustala się samodzielnie. Sepalio nic tu nie proponuje, bo roślina nie została rozpoznana.",
+ "add.photo": "Zrób zdjęcie",
+ "add.photo.library": "Wybierz ze Zdjęć",
+ "plant.unidentified": "Nierozpoznana",
+ "plant.unidentified.body": "Aplikacja nie wie, czy ta roślina jest trująca ani jakiej pielęgnacji potrzebuje."
 }

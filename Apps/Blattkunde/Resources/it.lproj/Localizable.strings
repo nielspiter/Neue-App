@@ -1,3 +1,11 @@
+"add.intro" = "Per le piante che conosce già. Non viene inviato nulla e non si usa alcuna identificazione gratuita.";
+"add.name" = "Nome della pianta";
+"add.name.hint" = "ad es. felce in bagno";
+"add.photo" = "Scatta una foto";
+"add.photo.library" = "Scegli da Foto";
+"add.title" = "Aggiungi senza identificare";
+"add.water" = "Annaffiatura";
+"add.water.note" = "L'intervallo lo sceglie Lei. Sepalio qui non propone nulla, perché la pianta non è identificata.";
 "badge.doctor" = "Di nuovo sana";
 "badge.doctor.d" = "Un caso del dottore chiuso con successo.";
 "badge.families5" = "Cinque famiglie";
@@ -215,6 +223,8 @@
 "paywall.then" = "con Premium senza limiti";
 "paywall.title" = "Identificare\nogni pianta";
 "plant.generic" = "La Sua pianta";
+"plant.unidentified" = "Non identificata";
+"plant.unidentified.body" = "L'app non sa se questa pianta è tossica né di quali cure ha bisogno.";
 "poison.animals" = "Animali";
 "poison.animals.body" = "Chiami subito il veterinario, oppure il pronto soccorso veterinario di notte e nel fine settimana.";
 "poison.bring" = "Tenga a portata di mano la pianta o una sua foto.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d piante lievemente\ntossiche in giardino";
 "profile.mild.one" = "%d pianta lievemente\ntossica in giardino";
 "profile.note" = "L'identificazione è una stima e non vale per i funghi. Giardino, erbario e casi sono salvati solo su questo iPhone. Arrivano su un nuovo iPhone solo con un backup di questo.";
+"profile.places.footer" = "Facoltativo. Aiuta nell'identificazione e viene inviato al servizio di IA insieme alle foto.";
 "profile.reminders" = "Ricorda di annaffiare e concimare";
 "profile.reminders.footer" = "Al massimo una notifica al giorno per tutte le piante del giardino. Se una resta indietro, l'app lo ricorda nei due giorni successivi.";
 "profile.reminders.header" = "Promemoria";

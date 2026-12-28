@@ -1,3 +1,11 @@
+"add.intro" = "Für Pflanzen, die Sie schon kennen. Es wird nichts verschickt, und keine Gratis-Bestimmung geht verloren.";
+"add.name" = "Name der Pflanze";
+"add.name.hint" = "z. B. Farn im Bad";
+"add.photo" = "Foto aufnehmen";
+"add.photo.library" = "Aus Fotos wählen";
+"add.title" = "Ohne Bestimmung anlegen";
+"add.water" = "Gießen";
+"add.water.note" = "Den Abstand bestimmen Sie. Sepalio schlägt hier nichts vor, weil die Pflanze nicht bestimmt ist.";
 "badge.doctor" = "Wieder gesund";
 "badge.doctor.d" = "Einen Doktor-Fall erfolgreich geschlossen.";
 "badge.families5" = "Fünf Familien";
@@ -215,6 +223,8 @@
 "paywall.then" = "mit Premium unbegrenzt";
 "paywall.title" = "Jede Pflanze\nbestimmen";
 "plant.generic" = "Ihre Pflanze";
+"plant.unidentified" = "Nicht bestimmt";
+"plant.unidentified.body" = "Ob diese Pflanze giftig ist und welche Pflege sie braucht, weiß die App nicht.";
 "poison.animals" = "Tier";
 "poison.animals.body" = "Rufen Sie sofort Ihren Tierarzt an, nachts und am Wochenende den tierärztlichen Notdienst.";
 "poison.bring" = "Halten Sie die Pflanze oder ein Foto davon bereit.";
@@ -243,6 +253,7 @@
 "profile.mild.few" = "%d leicht giftige\nPflanzen im Garten";
 "profile.mild.one" = "%d leicht giftige\nPflanze im Garten";
 "profile.note" = "Bestimmung ist eine Einschätzung und gilt nicht für Pilze. Garten, Herbar und Fälle werden nur auf diesem iPhone gespeichert. Auf ein neues iPhone kommen sie nur mit einem Backup dieses iPhones.";
+"profile.places.footer" = "Freiwillig. Hilft bei der Bestimmung und geht dabei mit den Fotos an den KI-Dienst.";
 "profile.reminders" = "An Gießen und Düngen erinnern";
 "profile.reminders.footer" = "Höchstens eine Mitteilung am Tag, für alle Pflanzen im Garten zusammen. Bleibt eine liegen, fragt die App an den zwei Tagen danach noch einmal.";
 "profile.reminders.header" = "Erinnerungen";

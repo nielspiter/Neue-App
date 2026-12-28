@@ -8,7 +8,7 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: PlantLanguage.locale, arguments: args)
 }
 
-/// Einstieg: erste Seite → zwei Fragen → Kamera. Wie `CoreRoot` des Kerns, aber mit eigener erster Seite, eigenen Fragen (`QuestionsPage`) und eigener Bezahlseite.
+/// Einstieg: erste Seite → eine Frage → Kamera. Wie `CoreRoot` des Kerns, aber mit eigener erster Seite, eigenen Fragen (`QuestionsPage`) und eigener Bezahlseite.
 struct SepalioRoot: View {
     @Binding var tab: String
     /// Dieselbe Stufe wie im Kern: 0 Fragen, 2 App.

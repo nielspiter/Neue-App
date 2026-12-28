@@ -4,7 +4,6 @@ light
 # Zuerst die Leerzustände: Die Beispieldaten bleiben gespeichert, sobald ein Bild sie einmal angelegt hat.
 01-einstieg -shotStage 0
 01b-haushalt -shotStage 0 -shotHousehold YES
-01c-standorte -shotStage 0 -shotQuestion 1
 02a-start-leer -shotStage 2
 02b-garten-leer -shotStage 2 -startTab garden
 02c-herbar-leer -shotStage 2 -startTab garden -gardenRegister herbar

@@ -370,5 +370,16 @@
  "poison.country": "Paese",
  "poison.country.none": "Altro Paese",
  "poison.call.a11y": "Chiama: %@",
- "water.own": "Se cambia qui l'intervallo, vale tutto l'anno, anche in estate."
+ "water.own": "Se cambia qui l'intervallo, vale tutto l'anno, anche in estate.",
+ "profile.places.footer": "Facoltativo. Aiuta nell'identificazione e viene inviato al servizio di IA insieme alle foto.",
+ "add.title": "Aggiungi senza identificare",
+ "add.intro": "Per le piante che conosce già. Non viene inviato nulla e non si usa alcuna identificazione gratuita.",
+ "add.name": "Nome della pianta",
+ "add.name.hint": "ad es. felce in bagno",
+ "add.water": "Annaffiatura",
+ "add.water.note": "L'intervallo lo sceglie Lei. Sepalio qui non propone nulla, perché la pianta non è identificata.",
+ "add.photo": "Scatta una foto",
+ "add.photo.library": "Scegli da Foto",
+ "plant.unidentified": "Non identificata",
+ "plant.unidentified.body": "L'app non sa se questa pianta è tossica né di quali cure ha bisogno."
 }
