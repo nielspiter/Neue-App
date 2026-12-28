@@ -328,3 +328,5 @@
 "source.claimed" = "The AI gives this as its source: “%@”";
 "learn.source.photo" = "View photo %d";
 "result.terms.note" = "Explained by the AI, please check.";
+"scan.redact.ask" = "We recognised personal details under this bar. Remove it anyway? They will then be sent.";
+"scan.redact.remove" = "Remove bar";

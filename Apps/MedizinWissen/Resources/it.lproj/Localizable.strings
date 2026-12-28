@@ -328,3 +328,5 @@
 "source.claimed" = "L'IA indica come fonte: «%@»";
 "learn.source.photo" = "Guarda la foto %d";
 "result.terms.note" = "Spiegato dall'IA, da verificare.";
+"scan.redact.ask" = "Sotto questa barra abbiamo riconosciuto dati personali. Toglierla comunque? In tal caso verranno inviati.";
+"scan.redact.remove" = "Togli la barra";

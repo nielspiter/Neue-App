@@ -328,3 +328,5 @@
 "source.claimed" = "Die KI nennt als Beleg: „%@“";
 "learn.source.photo" = "Foto %d ansehen";
 "result.terms.note" = "Von der KI erklärt, bitte prüfen.";
+"scan.redact.ask" = "Unter diesem Balken haben wir persönliche Angaben erkannt. Trotzdem entfernen? Dann werden sie mitgeschickt.";
+"scan.redact.remove" = "Balken entfernen";

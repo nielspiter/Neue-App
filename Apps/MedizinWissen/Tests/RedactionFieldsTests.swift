@@ -73,4 +73,14 @@ final class RedactionFieldsTests: XCTestCase {
         XCTAssertNotEqual(T("scan.redact"), "scan.redact")
         XCTAssertEqual(AppRecipe.scanConfig().redaction?.searchedTopShare, 1)
     }
+
+    /// Vor dem Wegtippen eines Balkens über erkannten Angaben wird gefragt.
+    func testRemovingARecognisedBarAsks() throws {
+        let config = try XCTUnwrap(AppRecipe.scanConfig().redaction)
+        XCTAssertEqual(config.confirmRemoval?.question, T("scan.redact.ask"))
+        XCTAssertNotEqual(T("scan.redact.ask"), "scan.redact.ask")
+        XCTAssertNotEqual(T("scan.redact.remove"), "scan.redact.remove")
+        let bars = Redaction.rects(from: [("Patient: Erika Beispiel", CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.03))], config: config)
+        XCTAssertTrue(Redaction.asksBeforeRemoving(try XCTUnwrap(bars.first), recognised: bars, config: config))
+    }
 }

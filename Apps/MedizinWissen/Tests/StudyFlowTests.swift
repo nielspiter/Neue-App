@@ -220,6 +220,8 @@ final class StudyFlowTests: XCTestCase {
         let loaded = try XCTUnwrap(PendingResult.load(in: folder))
         XCTAssertEqual(loaded.result, pending)
         XCTAssertEqual(loaded.photos, [Data([1]), Data([2])])
+        let fresh = URL(fileURLWithPath: folder.path, isDirectory: true)
+        XCTAssertEqual(try fresh.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
         // Ein neues Ergebnis mit weniger Fotos behält kein altes.
         PendingResult.savePhotos([Data([3])], in: folder)
         XCTAssertEqual(PendingResult.load(in: folder)?.photos, [Data([3])])

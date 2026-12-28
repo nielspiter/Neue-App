@@ -328,3 +328,5 @@
 "source.claimed" = "AI podaje jako źródło: „%@”";
 "learn.source.photo" = "Zobacz zdjęcie %d";
 "result.terms.note" = "Wyjaśnienie od AI, sprawdź je.";
+"scan.redact.ask" = "Pod tym paskiem rozpoznaliśmy dane osobowe. Mimo to usunąć? Zostaną wtedy wysłane.";
+"scan.redact.remove" = "Usuń pasek";
