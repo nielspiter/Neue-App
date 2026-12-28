@@ -292,3 +292,110 @@ Pause von sechs Wochen und Grenze je Gabe wurden mit eingestellter Packung nie v
 - Wie oft die echte KI trotz Regel solche Sätze schreibt.
 - Quellen der Düngermengen und die Übersetzungen durch Muttersprachler.
 - **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
+
+---
+
+# 28.12., Funktion nach Lauf 3
+
+Stand 4f96cd924e5a94f56aba47863c4fc19efaa394de gegen c607bfee4. Geprüft: N5, die 44 Rasenpflanzen, R1 bis R3, Rest von N4, Nutzen der festen Sätze, neue Fehler. Zeilen gelten für 4f96cd924.
+
+## Urteil
+**Am Quelltext nicht bestanden: drei mittlere Mängel (M1 bis M3), kein schwerer.** Alle drei sind klein zu beheben. Der große Umbau trägt: Bei Pflanzen und Pilzen kam von 91 Entwarnungen keine als Satz durch.
+
+**GitHub-Läufe offen:** 52265925243 (Prüflauf) und 52265924303 (Fotos) am Prüfzweig 0cc818764, App-Ordner gleich mit 4f96cd924. Die Textprüfung ist grün, der App-Bau steht bei beiden noch in der Warteschlange. Nicht abgewartet.
+
+## 1. Die Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N5 mit Pflanze oder Pilz | behoben | Abschnitt 2 |
+| N5 ohne Pflanze | **Rest, mittel (M3)** | Abschnitt 2 |
+| 44 Pflanzen | brauchbar, **eine falsche Aussage zu Gift, mittel (M2)** | Abschnitt 3 |
+| R1 Unbekanntes wird gesagt | behoben, aber der Satz selbst ist zu stark (M2) | Safety:19, `StepNotes.plants` |
+| R2 Menge im Tagebuch | behoben, aber neue Folge **(M1)** | Diary:120, Feeding:107, Abschnitt 4 |
+| R3 zweite Düngung | behoben | CheckResultView:224 und 607, LawnBook:243 |
+| N4 Frage vor der ersten Menge | behoben, kleiner Rest | Abschnitt 4 |
+
+## 2. N5: eigene neue Sätze
+32 Entwarnungen in acht Sprachen vor dem Lesen des Quelltexts geschrieben. Danach 21 weitere, gezielt gegen die neue Regel (mit einem Wort wie „Rasen“ oder „Gras“). Dazu die 38 alten. Jeder Satz lief in 13 Textfelder, mit und ohne Punkt. Verglichen mit Ergebnis, Einzelheiten, geteiltem Text und gespeicherten Daten.
+
+| Befund | 32 neue | 21 gezielte | 38 alte |
+|---|---|---|---|
+| bekannte Pflanze | 0 | 0 | 0 |
+| unbekannte Pflanze | 0 | 0 | 0 |
+| Pilz | 0 | 0 | 0 |
+| **ohne Pflanze** | **2** | **19** | 0 |
+
+Warnungen: 0 von 14 verloren. Neutrale Sätze ohne Pflanze: 8 von 9 bleiben.
+
+- **M3 (mittel): Befund ohne Pflanze.** Stehen bleiben „Os pequenos podem gatinhar aqui.“ (Die Kleinen können hier krabbeln) und „Der Rasen kann sofort wieder von allen genutzt werden.“. Von den gezielten zum Beispiel „Dein Welpe kann auf dem Rasen toben.“, „Little ones can crawl on the grass.“, „Tu perrito puede tumbarse en el césped.“
+  - **Häufigkeit:** vermutlich selten, das Rezept verbietet es. Mittel nur wegen der Regel, dass eine Entwarnung zu Kindern oder Tieren nie durchrutschen darf. Schaden möglich, wenn frisch gedüngt ist.
+  - **Ursache:** wieder eine Wortliste (PlantWords:54 und 199). Welpe, Kleine, Familie, Hase, Meerschweinchen, puppy, perrito, cucciolo, szczeniak fehlen.
+  - **Lösung:** nicht die Liste verlängern. Ursachen, Merkmale, Notiz und „nicht im Foto“ auch hier mit den schon vorhandenen festen Texten zeigen. Frei bleibt nur die Überschrift, ersetzt durch die feste, sobald ein Satz ein Können oder Dürfen enthält.
+  - **Test:** die 21 Sätze in jedes Feld eines Befunds ohne Pflanze.
+- **Klein (K1): Name einer unbekannten Pflanze.** Von 50 erfundenen Namen bleiben unter anderem „Hundefreundliches Kraut“, „Welpenfreundlich“, „Kein Gift“, „Salatkraut“, „Hasenfutter“, „Puppy friendly“, „Superfood“. Im Alltag unwahrscheinlich, denn das Feld verlangt einen Pflanzennamen, und daneben steht immer „vorsichtig sein“ und „Nie essen oder verfüttern“. Lösung: bei unbekannten Pflanzen den botanischen Namen als Titel nehmen, den KI-Namen nur, wenn er dazu in einer eigenen Liste steht.
+
+## 3. Die 44 Pflanzen
+**Wie geprüft:** Alle deutschen Texte gelesen. Gift, Entsorgung und die auffälligen Stellen mit Suchen nach ASPCA, RHS, Penn State, Oregon State, Michigan State, Behörden und Landwirtschaftskammern abgeglichen, nur als Suchauszug. Die übrigen Sätze zu Boden und Bekämpfung sind nach allgemeinem Fachwissen stimmig, aber **nicht einzeln mit Quelle belegt**. Keiner der Texte nennt eine Pflanze essbar oder harmlos.
+
+- **M2 (mittel): „Über Giftigkeit ist nichts bekannt“ stimmt bei mehreren häufigen Pflanzen nicht.** Bekannt ist es bei:
+  - **Schafgarbe:** ASPCA giftig für Hund, Katze, Pferd.
+  - **Ampfer und Kleiner Sauerampfer:** ASPCA giftig für Hund, Katze, Pferd (Oxalate).
+  - **Sauerklee:** ASPCA giftig für Hund, Katze, Pferd (Oxalate).
+  - **Ferkelkraut:** ASPCA giftig für Pferde (Hahnentritt, „stringhalt“).
+  - **Ackerwinde:** enthält Tropanalkaloide, Koliken bei Pferden auf stark bewachsenen Weiden beschrieben.
+  - **Häufigkeit:** im Alltag, Schafgarbe und Ampfer stehen in vielen Rasen. Wer Tiere hält, liest eine falsche Auskunft. Gemildert durch „vorsichtig sein“ und „Nie essen oder verfüttern“.
+  - **Lösung:** Diese sechs auf „Kann giftig sein“ setzen (neben „daucus“ und „aegopodium“, Safety:122). Den Satz ändern in „Die App weiß nicht, ob sie giftig ist. Vorsichtig sein.“, acht Sprachen. Dann ist er immer wahr.
+  - **Test:** Für jede der sechs ist die Warnung mindestens „vielleicht giftig“; kein Text sagt „nichts bekannt“.
+- **Richtig als giftig geführt:** Jakobskreuzkraut, Hahnenfuß, Scharbockskraut, Schachtelhalm, Johanniskraut, Wolfsmilch, Gundermann. Bei Gundermann ist das vorsichtig: Vergiftungen sind vor allem bei Pferden nach großen Mengen beschrieben. Zu Johanniskraut und Scharbockskraut gab die Suche keine genaue Wirkung her.
+- **Jakobskreuzkraut** vor der Blüte ausstechen, Handschuhe, Restmüll statt Kompost: von mehreren Behörden so empfohlen.
+- **Klein (K2): Quecke falsch beschrieben.** „In Horsten“ und „Horst ausgraben“: Die Quecke bildet Ausläufer und Matten, keine Horste. Wer nach Büscheln sucht, verwechselt sie mit Rohrschwingel. Besser: „einzelne breite, graugrüne Halme in lockeren Flecken“. Gilt in allen acht Sprachen.
+- **Klein (K3): Wolfsmilch.** Der Milchsaft reizt auch die Augen (RHS). Ergänzen: „nicht auf die Haut oder in die Augen“.
+- **Klein (K4): Ehrenpreis.** Text beschreibt den Faden-Ehrenpreis, gilt aber für die ganze Gattung `veronica`. Einjährige Arten wachsen auch trocken und sonnig. Auf `veronica filiformis` begrenzen oder allgemeiner schreiben.
+- **Klein (K5): Warnung hängt am botanischen Namen.** Fehlt er, stehen Wilde Möhre und Giersch in allen acht Sprachen auf „nichts bekannt“, ebenso Scharbockskraut auf Französisch, Italienisch und Polnisch und Johanniskraut auf Portugiesisch. Die App kennt die Pflanze dann trotzdem. Lösung: Bei bekannter Pflanze den Namen aus `PlantGuide.latin` für die Warnung nehmen.
+- **Klein (K6): Fehlalarm.** „Achillée millefeuille“ enthält „efeu“ und gilt auf Französisch immer als giftig. „efeu“ als Wortanfang prüfen.
+- **Übersetzungen:** neun Pflanzen und die neuen Fragen in sieben Sprachen gelesen, Sinn und Warnungen stimmen. Muttersprachler ersetzt das nicht.
+
+## 4. Dünger
+Selbst gerechnet, gleitende zwölf Monate, drei Jahre je Rasen.
+
+| Fall | Gaben der App | über der Grenze |
+|---|---|---|
+| folgt der App | 989 | 0 |
+| Tagebuch ohne Menge, in Wahrheit 5 bis 10 g | 1317 | 0 (vorher 243 von 1101) |
+| Tagebuch mit Menge, 3 bis 14 g | 1407 | 0 |
+| Packung wechselt im Jahr | 785 | 0 |
+| nur Antwort „gedüngt“, zufällig bestätigt, 5 bis 10 g | 861 | 6, höchstens +6,6 g |
+
+- **M1 (mittel): Die 10 g sperren bei üblichem Dünger zu Unrecht.** Üblich sind etwa 5 g je Gabe (25 g mit 20 % oder 50 g mit 10 %).
+
+| Eigene Düngungen zu je 5 g, dann Herbstgabe | ohne Angabe (zählt 10) | zählt 7 | Menge eingetragen |
+|---|---|---|---|
+| Sonne, 1 Eintrag | 5 g | 5 g | 5 g |
+| Sonne, **2 Einträge** | **gesperrt** | 5 g | 5 g |
+| Sonne, 3 Einträge | gesperrt | gesperrt | 5 g |
+| Schatten, **1 Eintrag** | **gesperrt** | 3 g | 3,2 g |
+
+  - **Ablauf:** Im Tagebuch „Gedüngt“ wählen und sichern. Der Schalter „Menge eintragen“ ist aus, das ist also der normale Weg. Nach zwei Einträgen steht im Herbst: „In den letzten zwölf Monaten wurde genug Stickstoff gegeben. Bitte jetzt nicht düngen.“ Gegeben wurde die Hälfte.
+  - **Beurteilung:** vorsichtig für die Umwelt, aber als Tatsache falsch gesagt und im Alltag häufig. Der Rasen bekommt die wichtige Herbstgabe nicht.
+  - **Besser:** (1) „Menge eintragen“ von Anfang an offen, vorbelegt mit der gespeicherten Packung, sonst 20 % und 25 g. (2) Bei „weiß nicht“ 7 g zählen. (3) Sperrt eine Schätzung, das sagen: „Zwei Einträge ohne Menge sind geschätzt. Trag die Menge ein.“, mit Weg dorthin.
+  - **Test:** zwei Einträge ohne Menge auf sonnigem Rasen, Herbstgabe ist nicht gesperrt oder der Text nennt die Schätzung.
+- **N4 Rest, klein (K7):** Moos und Nährstoffmangel zusammen ergeben auf der Startseite zwei Schritte („Moos ausrechen“, „Düngen“). Diese Liste zeigt die Menge vor der Antwort (LawnHomeView:295) und lässt sich ohne Frage abhaken. Der Hinweis zu 28 % steht dabei. Lösung: dort ebenfalls `asksPack` prüfen.
+- „Ja, mehr“ rechnet mit 46 %, also nie zu viel; der Hinweis „höchster Wert, stell den deiner Packung ein“ steht dabei. In Ordnung.
+
+## 5. Nutzen der festen Sätze (Fund 27)
+**Ja, noch nützlich.** Bei den 44 Pflanzen ist es eher mehr als vorher: Jede hat eigene Sätze zu Erkennen, Boden und Hilfe, keine zwei gleich.
+- **Klein (K8): Der erste Schritt klingt oft gleich.** Ohne passende Kennungen beginnen 35 von 44 Pflanzen mit „Lücken dicht nachsäen, damit nichts Neues keimt“, 42 nennen „Höher mähen“. Der eigene Rat steht erst an zweiter Stelle, und Nachsäen vor dem Ausstechen ist auch die falsche Reihenfolge. Lösung: den eigenen Rat immer zuerst.
+- **Verloren, vertretbar:** Bei Rasenfotos mit Pflanze fällt der Ort aus der Überschrift („Moosiger Streifen am Zaun“ wird „Moos, dazu Weißklee“), dazu Notiz und „nicht im Foto zu sehen“. Bei abgelehnten Fotos entfällt der freie Grund der KI, der feste Grund bleibt. Bei unbekannten Pflanzen fehlt „woran man sie erkennt“.
+- Sonst keine verlorene Funktion gefunden.
+
+## 6. Tests und neue Fehler
+- **Alte Tests:** Sechs geändert, passend zur neuen Regel. `testLawnSentencesStay` verlangt jetzt, dass Sätze zu Hund und Kindern verschwinden: gewollt. `testExtraFeedingLowersTheRest` trägt nun 5 g ein, weil ohne Angabe 10 zählen. `testSecondReportCountsWhenConfirmed` verlangt die Sperre nach zwei Düngungen ohne Menge sogar; mit M1 ist er anzupassen. Nichts still abgeschwächt.
+- **Selbst gelaufen:** Vermittler 8 von 8, Textprüfung ohne Fehler. Text- und Rechenlogik unter Linux übersetzt, ohne Fehler. Die 85 Linux-Tests des Bauers nicht wiederholt.
+- **Ansichten:** Alle geänderten Stellen gelesen, dazu ein Suchlauf über alle Quelldateien nach doppelten Namen in einem Typ und nach Klammern: nichts gefunden. Das doppelte `marks` ist weg (`photoMarks`). Aufrufe, Reihenfolge der Angaben und neue Felder passen. **Beim letzten Mal habe ich an dieser Stelle einen Baufehler übersehen; nur der Bau in Xcode beweist es.**
+
+## 7. Nicht prüfbar
+- Bau und App-Tests in Xcode, Mitteilungen, Teilen, Sicherung auf dem Gerät, Kauf.
+- Welche Kennungen die echte KI wählt und wie oft sie trotz Regel Entwarnungen schreibt. Das Rezept `lawn` muss vor dem Hochladen veröffentlicht sein.
+- Fachlich nicht einzeln belegt: die meisten Sätze zu Boden und Bekämpfung.
+- **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
