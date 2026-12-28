@@ -130,3 +130,28 @@ Mit dem Rechenprogramm des Prüfers (400 Videos je Fall): Alle flachen Fälle 0 
 - „Runder Rücken“ und „Knie zu weit vor“ hat die App nicht als eigene Meldung. Solche Videos werden beurteilt, genannt werden nur die Winkel, die sie misst.
 - Grenzfälle der eigenen Reihe: Ein Ausfallschritt mit nur 135 Grad Kniebeugung senkt das Becken um genau 8 % und blieb in bis zu 3 von 20 Videos ohne Urteil. Ein Unterarmstütz, bei dem der Oberkörper mehr als 40 Grad aufgerichtet ist, gilt nicht als Liegen und bleibt ohne Urteil. Die Reihe prüft deshalb 130 Grad und 36 Grad.
 - Beim Kreuzheben ist das Knie jetzt ab 65 statt 85 Grad erlaubt. Wer sich zum iPhone mit so gebeugten Knien bückt, könnte mitgezählt werden; mit echten Videos prüfen.
+
+# Nachtrag Lauf 4 (28.12., Baufehler, K18, K19)
+
+## Stand
+- App-Zweig `claude/training-leitbild`: `b9a4cba0694dc3294eb77c6d553702d9137ed8bc` (vorher `f78222829`).
+- Prüfzweig `claude/pruef-haltungscheck4`: `77d212c6f3fba4e77d891c97791048d65e5adcae`, nur Prüflauf **52261160647**, bei der Übergabe ohne Ergebnis.
+- Fotolauf 52209647647 wartet weiter. Es hat sich nichts Sichtbares geändert.
+
+## Je Punkt
+| Nr. | Änderung | Test | Gegenprobe |
+|---|---|---|---|
+| Baufehler | Lauf 52209619365: Die Testdatei wurde nicht übersetzt, gemeldet war ein zu langer Ausdruck. Er und sechs weitere in den Tests sowie zwei in der App (`LogMath.bestSet`, `WorkoutSession.update`) sind in Schritte mit festen Typen zerlegt | Zeitmessung des Übersetzers unter Linux; `testBestSetIsTheHeaviestThenTheLongest` sichert die Reihenfolge | rot (bestSet) |
+| K19 | Beim Kreuzheben muss der Rumpf unten mindestens 12 Grad weiter geneigt sein als zu Beginn der Wiederholung | `testWalkingBentForwardIsNoDeadlift` | rot |
+| K18 | Beim Kreuzheben gehören nur Wiederholungen zusammen, deren Knie höchstens 25 Grad auseinanderliegen | `testCrouchesBeforeTheLiftAreNotJudged` | rot |
+
+- **Übersetzungszeit:** Vorher brauchten einzelne Ausdrücke bis 4 Sekunden. Über 0,1 Sekunden liegt jetzt nur noch die Übungsliste (0,25). Gemessen sind nur die Dateien ohne Oberfläche, mit Swift 6.0.3.
+- Linux: 73 Tests, 0 Fehler. Übersetzungen OK.
+- Rechenprogramm des Prüfers für K19: Gang mit 6 bis 20 Grad Neigung und 1, 2 oder 5 Hebungen überall 0 % falsch und 0 % nicht beurteilt (vorher bis 100 % falsch). Halbe, steife, tiefe und richtige Hebungen praktisch unverändert.
+
+## Entscheidung
+- K18 ist behoben, obwohl der Prüfer keine Änderung verlangte. Zwei Hocken und nur eine Hebung können jetzt „nicht sicher“ ergeben, weil dann zwei Hocken gegen Greifen und Ablegen stehen.
+
+## Offen
+- Ergebnis beider Läufe. Die Tests sind auf dem Mac noch nie gelaufen; kein Video ist echt.
+- Mehr Hocken als Hebungen (etwa drei Hocken, eine Hebung) können weiter als Übung gelten.
