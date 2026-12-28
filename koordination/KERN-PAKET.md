@@ -112,17 +112,19 @@ Beides sind keine Kern-Dateien. Für alle 54 Zweige gerechnet: kein Konflikt.
 
 # Paket 2, noch nicht übernehmen (28.12.2026)
 
-**Erst nach Paket 1, nach grünen Kern-Tests im Lauf 52284302332 und nach dem Ja des Prüfers.**
-Zweig `claude/pruef-kern-paket2`, Commit `e628bc3ed0dad2a0d96becc75608721b0d97d823`.
+**Erst nach Paket 1, nach grünen Kern-Tests und nach dem Ja des Prüfers.**
+Zweig `claude/pruef-kern-paket2`, Commit `f27b18a29db12d489512bad6a4943bf35d63361a`.
+Der Lauf 52284302332 prüft den Stand davor (`e628bc3ed0dad2a0d96becc75608721b0d97d823`). Die Nachbesserung am Ladebildschirm und am Abbrechen ist darin nicht enthalten und braucht noch einen Mac-Lauf.
 
 **Inhalt**
 - Preise, Zahlen und Datum in der Schreibweise der Texte. Betrag und Währung bleiben die von Apple.
 - Gespeicherte Antworten der KI enden mit neuer App-Fassung oder neuer Rezeptfassung. Bei Gesundheit und Sicherheit wird nichts gespeichert und immer neu gefragt.
-- Die Wartezeit der Auswertung steht auf dem Grund der App statt auf schwarz verwischtem Foto, Abbrechen geht sofort.
+- Die Wartezeit der Auswertung steht auf dem Grund der App statt auf schwarz verwischtem Foto, Abbrechen geht sofort. Bei großer Schrift scrollt der Inhalt, Abbrechen bleibt unten stehen.
+- Wer eine Neuauswertung oder Rückfrage abbricht, kommt zum alten Ergebnis zurück.
 
 ## Paket 2 übernehmen
 
-Paket 1 muss fertig übernommen und committet sein. 40 Apps haben schon die Sprachwahl im Kern, 14 nicht. Deshalb zwei Wege:
+Paket 1 muss fertig übernommen und committet sein. 40 Apps haben schon die Sprachwahl im Kern, 17 nicht. Deshalb zwei Wege:
 
 ```
 git fetch --no-tags origin claude/pruef-kern-paket2
@@ -132,31 +134,47 @@ grep -c 'static func apply(language' Packages/PhotoCore/Sources/PhotoCore/Config
 **Ausgabe 1, Weg A (40 Apps):**
 
 ```
-git diff --binary f007f6ccbf257b416d98a32bb54adf3f91162e78 e628bc3ed0dad2a0d96becc75608721b0d97d823 -- Packages/PhotoCore | git apply --3way --index
+git diff --binary f007f6ccbf257b416d98a32bb54adf3f91162e78 f27b18a29db12d489512bad6a4943bf35d63361a -- Packages/PhotoCore | git apply --3way --index
 ```
 
-**Ausgabe 0, Weg B:** Boerse, Hausakte, Hausrunde, Heimtunnel, Lichtprobe, Lichtung, Notenpult, Preiswacht, Schaltpult, SchlafTagebuch, Startbahn, Verabredet, Vorfahrt, Wortlaut
+**Ausgabe 0, Weg B:** Boerse, Hausakte, Hausrunde, Heimtunnel, Lichtprobe, Lichtung, Notenpult, Preiswacht, Schaltpult, SchlafTagebuch, Startbahn, Verabredet, Vorfahrt, Wortlaut, Wiederwert, Paketlotse, Monatsrest (17 Apps)
 
 ```
-git diff --binary e192a9dbcde3c51c50b347997dbdcf55f5aea83c 510dc6e2537954adb158fc8f61d2d501600c4d9d -- Packages/PhotoCore | git apply --3way --index
+git diff --binary e192a9dbcde3c51c50b347997dbdcf55f5aea83c 9c4166bf8b7a7a73f09da5245afaf18d6628f382 -- Packages/PhotoCore | git apply --3way --index
 ```
 
 Danach wie bei Paket 1: Konflikte anzeigen, nach Marken suchen, `python3 scripts/check_strings.py`, committen. Den falschen Weg erkennt man an Konflikten in `L10n.swift` und `AppConfig.swift`; dann mit `git reset --hard` zurück, aber nur, wenn der Stand davor committet war.
 
 ## Konflikte bei Paket 2
 
-Für alle 54 Zweige gerechnet: 40 ohne neuen Konflikt, 14 mit.
+Mit dem neuen Stand für 54 Zweige gerechnet: 39 ohne neuen Konflikt, 15 mit. Paketlotse und Monatsrest: Die Dateien aus Paket 2 sind dort unverändert, kein Konflikt zu erwarten. Wiederwert: siehe unten.
 
 - `PaywallView.swift`, eine Stelle beim Schild am Jahresabo: die Zeile der App behalten (`L("plan.cheaperPerMonth")`). Betrifft Astrologie, Autolupe, Bauchgefuehl, BibelGlaube, Blattkunde, Fundwert, Handfest, JagdKarte, Pendelplan, Pulsbuch, Restitu, Rezeptheft, Zeilenweise, Zyklus.
 - Blattkunde zusätzlich `ScanFlow.swift`: `ScreenBackdrop().ignoresSafeArea()` aus dem Paket nehmen und den Fall `capturePage` der App danach behalten.
+- Formwerk `ScanFlow.swift`, beim Abbrechen. Die eigene Kamera behalten und das alte Ergebnis trotzdem retten:
+
+```
+if usesOwnCamera, !(isReanalysis && kept != nil) { task?.cancel(); close() } else { cancelAnalysis() }
+```
+
+**Wiederwert** (gerechnet mit `claude/project-thread-e4wcma`, 45013bb4c), drei Dateien von Hand:
+
+- `AnalysisClient.swift`, drei Stellen: die eigenen Teil-Ergebnisse behalten und den neuen Schlüssel aus dem Paket übernehmen.
+- `StreamingAnalysis.swift`: **git meldet hier nichts.** Die Datei liest und schreibt den Speicher selbst. Dort denselben Schlüssel verwenden wie in `AnalysisClient.swift` (`ResultCache.key` mit `build` und `recipe`, `ResultCache.recipe(for:)`), nach jeder Antwort `ResultCache.noteRecipe` aufrufen und nur bei `reusesAnswers` lesen und schreiben. Sonst passen die Schlüssel nicht zusammen.
+- `ScanFlow.swift`: `partial` und `kept` beide behalten; beim Aufruf von `DiscoveryView` die Angaben `partial` und `partialContent` behalten und in `onCancel` nur `cancelAnalysis()` aufrufen.
+- `DiscoveryView.swift`: die Fassung des Pakets nehmen und die Anzeige der Teil-Ergebnisse in `moment` einsetzen. `showCancel` entfällt. Weiße Schrift in den Teil-Ergebnissen auf dem hellen Grund prüfen.
 
 ## Was jede App bei Paket 2 selbst ergänzt
 
 1. **Eigene Preise:** `product.displayPrice` in der App durch `product.textPrice` ersetzen, umgerechnete Beträge durch `Money.store(betrag, style: product.priceFormatStyle)`. Fast jede App hat 1 bis 6 solche Stellen.
 2. **Eigene Zahlen und Datum:** `.locale(TextLanguage.numbers)` und `datum.inTextLanguage()`. Eigene Lösungen wie in Astrologie und Zyklus dürfen bleiben.
 3. **Eigene Sprachwahl:** Mit `CoreText.apply(language:)` ist nichts zu tun. Lichtprobe, Notenpult, SchlafTagebuch und Vorfahrt wechseln die Sprache ohne diesen Aufruf und setzen `TextLanguage.chosen` beim Start und bei jedem Wechsel.
-4. **Gesundheit und Sicherheit:** Apps mit `showsMedicalDisclaimer` oder `showsEatingDisorderHelp` fragen von selbst immer neu. Andere Apps mit solchem Rat setzen in `AppConfig` `reusesAnswers: false`. Zu prüfen mindestens: Zutatenklar, Pfotencheck, Blattkunde, Fangbuch, JagdKarte, Autolupe, Handfest, Schaltpult, Rasenrat.
-5. **Datenschutzseite bei diesen Apps:** Der Satz „bis zu 14 Tage gespeichert“ aus Paket 1 stimmt dort nicht mehr. Nur weglassen, wenn die App Antworten auch selbst nicht aufhebt.
+4. **Gesundheit und Sicherheit:** Diese 13 Apps setzen in `AppConfig` `reusesAnswers: false`: Astrologie, Autolupe, Blattkunde, Briefklar, Entdeckerfuchs, Handfest, Leichtraum, Nachgefragt, Pfotencheck, Rasenrat, Restlos, Vorfahrt, Zutatenklar.
+   Von selbst aus, nichts zu tun: Bauchgefuehl, Formwerk, GainPlate, Gruenteller, Haarbild, Haltungscheck, Ketoblick, Laechelcheck, MedizinWissen, Menuewahl, Spurenfrei, Wandklar.
+5. **Texte bei diesen 25 Apps:** Der Satz „bis zu 14 Tage gespeichert“ aus Paket 1 stimmt dort nicht mehr. Nur weglassen, wenn die App Antworten auch selbst nicht aufhebt. Sicher zu ändern, in allen Sprachen:
+   - Datenschutzseite von **Nachgefragt** (Kopien „bis zu 14 Tage für gleiche Fragen“), **Menuewahl** (eigener Absatz „Damit dasselbe Foto dasselbe Ergebnis bringt“, auch in `APP.md`) und **Entdeckerfuchs** (dort auch `consent.local` und `parents.delete.message`: „gemerkte KI-Antworten“).
+   - Löschtexte von **Autolupe**, **Bauchgefuehl** und **Formwerk** (dort auch `detail.delete.d`): „zwischengespeicherte“ Antworten.
+   - Nach dem Update können alte gemerkte Antworten noch bis zu 14 Tage auf dem iPhone liegen; sie werden nicht mehr benutzt.
 6. **Folge für den Nutzer:** Dasselbe Foto noch einmal auszuwerten zählt in diesen Apps als neue Auswertung und kann etwas anders ausfallen. Texte prüfen, die das Gegenteil sagen.
-7. **Rezept:** Bei jeder inhaltlichen Änderung `version` im Rezept hochzählen, sonst merkt es keine App.
+7. **Rezept:** Bei jeder inhaltlichen Änderung `version` im Rezept hochzählen, sonst merkt es keine App. 14 Rezepte hatten gar keine; der Zweig `claude/pruef-rezept-fassungen` (`81002e33f84ca57216eb7b00bed269a44e94d9a7`, nur `proxy/`) gibt ihnen „1“. Er gilt erst, wenn der Dienst zentral veröffentlicht wird, und gehört nicht in die App-Zweige.
 8. **Fotos:** Die Wartezeit hell und dunkel ansehen, auch bei größter Schrift.
