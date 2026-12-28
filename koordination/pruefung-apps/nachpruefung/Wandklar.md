@@ -291,3 +291,41 @@ Grundlage: Code gelesen, Logik unter Linux übersetzt (77 vorhandene Tests, 0 Fe
 
 ### Lauf
 - 52199419259 (Prüfzweig `f08895a30ea23adf55361525c82061551f4b1838`, App-Code gleich, nur Lauf-Einstellungen anders), Stand 28.12., 01:11 UTC: Übersetzungen und Vermittler grün, „App bauen (Wandklar)“ wartet noch auf einen Rechner. **Bau und iPhone-Tests sind damit nicht belegt.**
+
+## 28.12., Nachbesserung W1–W5
+
+Geprüft: `824bd7b508b2184d3f2e89eb86eb0367f8e3f88e` gegen `0622c2d85fcbf6b150e45a3ce86ac0b9a195f549`, nur die Änderungen.
+Grundlage: Code gelesen, Logik unter Linux übersetzt (83 vorhandene Tests, 0 Fehler), eigene Fälle und 3.000 eigene Zufallsverläufe mit 42.000 Schritten. Sie bilden das Antippen im Ursachen-Check nach: 3.315 Rückfragen, davon 795 weggewischt, 1.676 Berichtigungen, 839 Zurücknahmen. Die Oberfläche ist nur gelesen.
+
+**Urteil: W1 bis W5 sind behoben. Kein schwerer oder mittlerer Mangel offen, drei kleine (X1 bis X3).**
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| W1 Antwort berichtigen | bestanden | 60/8/7 mit „Ja“ → Fachleute, „Meine Antwort war falsch“ → „selbst entfernen“, kein Datum „behoben“. 45/25/20 mit denselben Schritten → Fachleute bleiben |
+| W2 erstes Bild einer Prüfung | bestanden | Models `visitHolds` zählt `earlierInScan` mit; `testVisitSeesTheFirstPhotoOfACheck` |
+| W3 Angabe zurücknehmen | bestanden | Hinweise aus Fotos und Antworten kamen in den Zufallsverläufen immer zurück |
+| W4 „Läuft noch Wasser“ | bestanden | Nach „behoben“ weg, bei neuem Wasserschaden wieder da; `testNoTapAdviceAfterTheCauseIsFixed` |
+| W5 erste Fläche 0 | bestanden | 0, 300, 500, 900 → „größer“; `testAZeroAtTheStartDoesNotHideGrowth` |
+
+### Die Fragen dazu
+- **Verschwindet ein Foto-Hinweis oder ein anderer ernster Grund durch eine berichtigte Antwort?** Nein, in keinem Schritt. Auch ein zweites „Ja“ bleibt, bis es selbst berichtigt ist.
+- **Kommt die mildere Empfehlung zurück?** Ja. In den Verläufen mit eindeutigen Fotos blieb der Wasser-Hinweis nie zu Unrecht stehen, und ohne ernsten Grund gab es immer die Anleitung (6.303 Schritte).
+- **Ist die Frage verständlich?** Ja. „Warum änderst du diese Antwort?“ nennt beide Gründe und ihre Folgen. Der Text ist lang, die Unterscheidung aber klar.
+- **VoiceOver, nur gelesen:** Es ist die übliche Rückfrage von iOS mit Titel, Text und beschrifteten Knöpfen; die gewählte Antwort ist als ausgewählt gekennzeichnet. Am Gerät nicht geprüft.
+- **Wegwischen:** strenge Seite. Die alte Antwort und die Warnung bleiben, ebenso bei „Abbrechen“ im Ursachen-Check. Gilt auch in allen 795 nachgebildeten Fällen.
+
+### Kleine Mängel
+
+| Nr. | Schwere, Häufigkeit | Was | Lösung und Test |
+|---|---|---|---|
+| X1 | klein, sehr selten | Der Wasser-Hinweis verschwindet ohne Rückfrage, wenn er nur aus dem ersten Bild einer Prüfung mit Folgefoto stammt, dieses knapp unter der Schwelle liegt (50/20/15) und erst „Nein“ bei Wäsche und Fenstern ihn auslöst. Ändert man eine davon, steht „selbst entfernen“ da (6 von 42.000 Schritten). Kein Foto und kein „Ja“ zu Wasser geht dabei verloren | `pointToWater` in Models auch über `earlierInScan` rechnen lassen, wie es `RemovalDecision` tut. Test mit genau dieser Reihe |
+| X2 | klein, selten | „Ja“, „behoben“, später „Nein“, dann „Angabe zurücknehmen“: Fachleute stehen an, im Check steht aber „Nein“. Berichtigen geht nur, wenn man das „Nein“ noch einmal antippt; darauf weist nichts hin | Beim Zurücknehmen die alte Antwort wieder zeigen oder dort auf sie hinweisen |
+| X3 | klein, gelegentlich | Die Rückfrage nennt die Frage nicht, um die es geht, und „Meine Antwort war falsch“ an der Stelle öffnet alle neun Fragen, ohne die betroffene zu zeigen | Frage im Text nennen, betroffene Antwort kennzeichnen |
+
+### Tests
+- Kein alter Test entfernt. Im Zufallstest wird „ohne Wasser und Strom“ nur noch geprüft, solange nichts als behoben gilt. Das folgt aus W4 und ist berechtigt; den Fall danach prüft `testNoTapAdviceAfterTheCauseIsFixed`.
+- `check_strings.py`: „Übersetzungen OK“.
+
+### Lauf
+- 52201304168 (Prüfzweig `9bc95c2301e45ae72a12fab4678b6a4b0857fcb7`, App-Code gleich, nur Lauf-Einstellungen anders), Stand 28.12., 01:25 UTC: Übersetzungen und Vermittler grün, „App bauen (Wandklar)“ wartet noch auf einen Rechner. **Bau und iPhone-Tests sind damit nicht belegt.**
+- **Wartet auf Fotos:** Lauf 52201622694.
