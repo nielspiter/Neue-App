@@ -13,10 +13,23 @@ public struct RedactionConfig: Sendable {
     /// Erklärender Satz über dem Bild, `nil` = Standardtext des Kerns.
     public var hint: String?
 
-    public init(keywords: [String] = RedactionConfig.nameFields, searchedTopShare: Double = 0.35, hint: String? = nil) {
+    /// Rückfrage, bevor ein Balken über erkannten Angaben verschwindet. `nil` = sofort entfernen wie bisher.
+    public var confirmRemoval: Confirmation?
+
+    public struct Confirmation: Sendable {
+        public var question: String
+        public var button: String
+        public init(question: String, button: String) {
+            self.question = question
+            self.button = button
+        }
+    }
+
+    public init(keywords: [String] = RedactionConfig.nameFields, searchedTopShare: Double = 0.35, hint: String? = nil, confirmRemoval: Confirmation? = nil) {
         self.keywords = keywords
         self.searchedTopShare = searchedTopShare
         self.hint = hint
+        self.confirmRemoval = confirmRemoval
     }
 
     /// Kopfzeile eines Arbeitsblatts oder einer Klassenarbeit.
@@ -78,6 +91,11 @@ public enum Redaction {
         return line.range(of: word + "(?:\\s*[:_]|\\s*\\d|\\s+\\p{L}\\d)", options: .regularExpression) != nil
     }
 
+    /// Ob vor dem Entfernen eines Balkens gefragt wird: nur über erkannten Angaben und nur, wenn die App eine Rückfrage vorgibt.
+    static func asksBeforeRemoving(_ bar: CGRect, recognised: [CGRect], config: RedactionConfig) -> Bool {
+        config.confirmRemoval != nil && recognised.contains(bar)
+    }
+
     /// Rechtecke (Anteile, Ursprung oben links) deckend schwarz ins Bild zeichnen.
     public static func apply(_ rects: [CGRect], to image: UIImage) -> UIImage {
         guard !rects.isEmpty else { return image }
@@ -111,6 +129,8 @@ struct RedactionView: View {
     @State private var rects: [[CGRect]]
     @State private var page = 0
     @State private var draft: CGRect?
+    @State private var recognised: [Int: [CGRect]] = [:]
+    @State private var pendingRemoval: PendingRemoval?
     @State private var isSearching = true
     @State private var showsOutgoing = false
 
@@ -159,8 +179,7 @@ struct RedactionView: View {
             HStack(spacing: 10) {
                 if !rects[page].isEmpty {
                     Button(L("redact.undo")) {
-                        Haptics.tick()
-                        _ = rects[page].popLast()
+                        remove(rects[page].count - 1, from: page)
                     }
                     .buttonStyle(.secondary)
                 }
@@ -197,10 +216,21 @@ struct RedactionView: View {
             )
             .environment(\.theme, theme)
         }
+        .confirmationDialog(
+            config.confirmRemoval?.question ?? "",
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            titleVisibility: .visible, presenting: pendingRemoval
+        ) { pending in
+            // Mit dem übergebenen Wert arbeiten: Beim Schließen kann `pendingRemoval` schon vor dieser Aktion leer sein.
+            Button(config.confirmRemoval?.button ?? "", role: .destructive) {
+                if let bar = rects[pending.page].firstIndex(of: pending.rect) { rects[pending.page].remove(at: bar) }
+            }
+        }
         .task {
             for index in images.indices {
                 let found = await Redaction.suggestions(for: images[index], config: config)
                 if !found.isEmpty { rects[index] = found }
+                recognised[index] = found
             }
             isSearching = false
             #if DEBUG
@@ -208,6 +238,22 @@ struct RedactionView: View {
             if UserDefaults.standard.bool(forKey: "shotOutgoing") { showsOutgoing = true }
             #endif
         }
+    }
+
+    /// Über erkannten Angaben wird erst gefragt, wenn die App das eingeschaltet hat; selbst gezogene Balken gehen sofort weg.
+    private func remove(_ bar: Int, from index: Int) {
+        guard rects[index].indices.contains(bar) else { return }
+        if Redaction.asksBeforeRemoving(rects[index][bar], recognised: recognised[index] ?? [], config: config) {
+            pendingRemoval = PendingRemoval(page: index, rect: rects[index][bar])
+        } else {
+            Haptics.tick()
+            rects[index].remove(at: bar)
+        }
+    }
+
+    private struct PendingRemoval {
+        let page: Int
+        let rect: CGRect
     }
 
     /// Foto mit Balken. Ziehen legt einen neuen Balken an, Antippen entfernt einen vorhandenen.
@@ -224,10 +270,7 @@ struct RedactionView: View {
                         .fill(.black)
                         .frame(width: item.element.width * fitted.width, height: item.element.height * fitted.height)
                         .offset(x: item.element.minX * fitted.width, y: item.element.minY * fitted.height)
-                        .onTapGesture {
-                            Haptics.tick()
-                            rects[index].remove(at: item.offset)
-                        }
+                        .onTapGesture { remove(item.offset, from: index) }
                         .accessibilityLabel(L("redact.bar"))
                         .accessibilityHint(L("redact.bar.hint"))
                 }
