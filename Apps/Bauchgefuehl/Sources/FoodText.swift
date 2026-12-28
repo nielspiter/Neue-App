@@ -154,7 +154,7 @@ enum FoodText {
     private static let shopWay = "\(start)(\(packed)|\(counter))\(end)"
     /// Zusammengeschrieben: „Beutelsalat“, „Salattheke“.
     private static let shopSalad = "\(start)((beutel|tüten|fertig)salat|salat(beutel|tüte))\(end)"
-    private static let shopCounter = "\(start)((theken|büf+ett?|buf+ett?)salat|salat(theke|bar|buf+ett?|büf+ett?)|obst(theke|buf+ett?|büf+ett?))\(end)"
+    private static let shopCounter = "\(start)((theken|büf+ett?|buf+ett?)salat|snack[- ]?sala[td]|salat(theke|bar|buf+ett?|büf+ett?)|obst(theke|buf+ett?|büf+ett?))\(end)"
     private static let leaves = "salat|salad|sallad|insalat|ensalad|sałat|\(start)(sla|rucola|rocket|arugula|roquette|rúcula|rukola|laitue|mâche|lechuga|lattuga|alface|lettuce|roszponka)\(end)"
     private static let cutLeaves = "\(start)(geschnitten\\p{L}*|shredded|cut|sliced|chopped|coupée?s?|cortad[ao]s?|tagliat[aeo]|gesneden|(po)?krojon\\p{L}*)\(end)"
     private static let mixedSalad = "obst|frucht|frücht|fruit|fruta|frutta|owoc"
@@ -163,10 +163,14 @@ enum FoodText {
 
     private static let madeOfFruit = "saft|juice|\(start)(jus|zumo|succo|suco|sumo|sap|sok|gelato|helado|glace|lody|ijs)\(end)|smoothie|sorbet|eis\(end)|ice cream|marmelade|marmellata|mermelada|konfitüre|confiture|\(start)jam\(end)|dżem"
 
+    private static let shopFood = "\(leaves)|\(mixedSalad)|\(rawProduce)|\(cutFruit)"
+
     enum Shop { case bag, counter, fruit }
     /// Salat, Obst oder Rohkost „to go“, aus dem Beutel, vom Buffet, von der Theke oder vorgeschnitten: Die Verpackung ist hier die
     /// Gefahr (Listerien) und nie eine harmlose Beschreibung.
     static func shop(_ text: String) -> Shop? {
+        // Schnell vorab: ohne Salat, Obst oder Rohkost im Text gibt es nichts zu fragen.
+        guard has(text, shopFood) else { return nil }
         if has(text, shopSalad) { return .bag }
         guard has(text, shopWay) || has(text, shopCounter) else {
             // „Geschnittener Salat“, „shredded lettuce“: Wer hat geschnitten?

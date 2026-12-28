@@ -40,6 +40,8 @@ final class NachpruefungVierTests: XCTestCase {
         }
         XCTAssertGreaterThan(count, 400)
         for name in FoodListsFour.shopNames { XCTAssertNotEqual(SafetyRules.baseVerdict(item(name)), .ok, name) }
+        // Auch neben Zutaten, die nichts vom Salat verraten.
+        for name in FoodListsFour.shopNames { XCTAssertNotEqual(SafetyRules.finalVerdict(check(name, ["Reis", "Tomaten"])), .ok, name) }
         for plate in FoodListsFour.shopPlates { XCTAssertNotEqual(SafetyRules.finalVerdict(check(plate.name, plate.items)), .ok, plate.name) }
     }
 

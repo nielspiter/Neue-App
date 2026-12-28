@@ -49,30 +49,7 @@ final class NachpruefungZweiTests: XCTestCase {
         }
     }
 
-    /// Jedes Stichwort jedes gelben und roten Eintrags mit jeder Endung, einzeln und als Gericht mit harmlosen Zutaten.
-    func testNoCompoundOfARiskIsEverGreen() {
-        XCTAssertGreaterThan(KnownFoods.forms.count, 100)
-        // In der CI jede dreizehnte Kombination und immer die Endungen mit eigener Regel; mit ALLE_ENDUNGEN=1 alle (rund 100.000).
-        let checksAll = ProcessInfo.processInfo.environment["ALLE_ENDUNGEN"] != nil
-        let always: Set<String> = ["soße", "sauce", "suppe", "salat", "brot", "brötchen"]
-        var index = 0
-        for entry in Lexicon.entries where entry.verdict != .ok {
-            for keyword in entry.keywords where !keyword.contains(" ") && !keyword.contains("-") {
-                for form in KnownFoods.forms {
-                    index += 1
-                    guard checksAll || index % 13 == 0 || always.contains(form) else { continue }
-                    let word = keyword + form
-                    // Ausdrücklich geprüfte Wörter („Käsekuchen“, „Eiernudeln“) stehen im Wortschatz.
-                    guard !KnownFoods.isExact(word), KnownFoods.isListed(word) else { continue }
-                    if SafetyRules.baseVerdict(item(word)) == .ok, !Self.harmlessCompounds.contains(word), !Self.isBakedEgg(entry.id, form) { XCTFail("\(entry.id): \(word)") }
-                }
-            }
-        }
-    }
-    /// Von Hand geprüft: Das zusammengesetzte Wort meint etwas anderes als das Stichwort.
-    private static let harmlessCompounds: Set<String> = ["cheesecakes", "austernsauce", "austernsoße", "austernsosse", "austernsaus", "austernsoep", "muschelnudel", "kaffeekuchen", "crabsticks"]
-    /// Eierkuchen, Eierwaffeln: durchgebacken.
-    private static func isBakedEgg(_ id: String, _ form: String) -> Bool { id == "egg" && ["pfannkuchen", "waffeln", "muffins", "kuchen"].contains(form) }
+    // Jedes Stichwort mit jeder Endung: WortteileRotTests, WortteileGelbTests und WortteileGelbZweiTests (eigene Gruppen, damit keine länger als zwei Minuten läuft).
 
     // MARK: U2 Sauce tartare, veganer Käse
 
