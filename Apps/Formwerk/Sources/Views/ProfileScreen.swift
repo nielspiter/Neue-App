@@ -62,9 +62,11 @@ struct ProfileScreen: View {
             if let plan = planStore.plan {
                 row {
                     Toggle(T("profile.hide"), isOn: Binding(
-                        get: { plan.hideBodyFat },
+                        get: { plan.hidesNumbers },
                         set: { planStore.plan?.hideBodyFat = $0 }
                     ))
+                    // Bei Schwangerschaft und niedrigem Gewicht bleiben Zahlen immer aus.
+                    .disabled(plan.pausesAssessment)
                 }
             }
             row { Toggle(T("profile.lock"), isOn: Binding(get: { lock.isOn }, set: { on in
@@ -137,9 +139,7 @@ struct ProfileScreen: View {
                     Task { await refresh() }
                 }
             )) {
-                Text(T("q.rhythm.1")).tag(1)
-                Text(T("q.rhythm.2")).tag(2)
-                Text(T("q.rhythm.4")).tag(4)
+                ForEach(plan.rhythmChoices, id: \.self) { Text(T("q.rhythm.\($0)")).tag($0) }
             }
         } label: {
             line(T("profile.rhythm"), T("q.rhythm.\(plan.rhythmWeeks)"))
@@ -155,7 +155,7 @@ struct ProfileScreen: View {
                     Task { await TrainingReminder.reschedule(plan: planStore.plan, asks: false) }
                 }
             )) {
-                ForEach(1...7, id: \.self) { Text(T("me.times", $0)).tag($0) }
+                ForEach(plan.trainingChoices, id: \.self) { Text(T("me.times", $0)).tag($0) }
             }
         } label: {
             line(T("profile.training"), T("me.times", plan.trainingDays))
@@ -196,6 +196,17 @@ struct ProfileScreen: View {
                         LabeledContent(T("profile.goal")) { Text(plan.effectiveGoal.title).foregroundStyle(Ink.sub) }
                     }
                 }
+                if let plan = planStore.plan, plan.sex != .male {
+                    row {
+                        Toggle(T("profile.expecting"), isOn: Binding(
+                            get: { plan.isExpecting == true },
+                            set: { on in
+                                planStore.plan?.isExpecting = on
+                                Task { await refresh() }
+                            }
+                        ))
+                    }
+                }
                 row { Toggle(T("profile.rem.training"), isOn: $trainingReminder) }
                 if notAllowed { denied }
             }
@@ -203,6 +214,7 @@ struct ProfileScreen: View {
             .font(.body)
             .foregroundStyle(Ink.text)
             if !notAllowed { Text(reminderText).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
+            if let care = Care.needed(plan: planStore.plan, checkIns: checkIns) { CareNote(text: care.text) }
             Button(T("profile.redo")) { OnboardingStore.reset() }.buttonStyle(.formText)
         }
         .navigationTitle(T("me.goal"))
@@ -217,7 +229,7 @@ struct ProfileScreen: View {
         ) {
             Section {
                 LanguagePicker()
-                ShareLink(item: CheckInExport.make(checkIns: checkIns, measures: measures, hidesBodyFat: planStore.plan?.hideBodyFat ?? false),
+                ShareLink(item: CheckInExport.make(checkIns: checkIns, measures: measures, hidesBodyFat: planStore.plan?.hidesNumbers ?? false),
                           preview: SharePreview("Formwerk.csv")) {
                     Text(T("export.button"))
                 }
@@ -281,6 +293,7 @@ struct ProfileScreen: View {
         inBackup = false
         lock.reset()
         Reminders.cancel([CheckInReminder.id] + TrainingReminder.allIDs)
+        CheckInReminder.clearDelivered()
         // Auch die Merker der Bewegungen und der ersten Seite: Danach beginnt alles wie beim ersten Start.
         for key in [SelfTimer.key, WelcomeView.key, "formwerk.ghost", "formwerk.shown.home", "formwerk.shown.result"] { UserDefaults.standard.removeObject(forKey: key) }
         planStore.reset()

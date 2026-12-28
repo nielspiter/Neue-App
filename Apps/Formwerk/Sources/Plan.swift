@@ -19,8 +19,9 @@ struct BodyPlan: Codable, Equatable {
     var heightCm: Double
     var weightKg: Double
     var experience: String
-    var trainingDays: Int
-    var rhythmWeeks: Int
+    /// Im Fragebogen oder Profil gewählt; geplant wird mit `trainingDays` und `rhythmWeeks`.
+    private var chosenTrainingDays: Int
+    private var chosenRhythmWeeks: Int
     var focusWish: [String]
     var hideBodyFat: Bool
     /// Angabe "oft unzufrieden", "kämpfe damit" oder "möchte ich nicht sagen": behutsamer Ton und Hilfe-Hinweis.
@@ -28,12 +29,44 @@ struct BodyPlan: Codable, Equatable {
     var startDate: Date
     /// Fehlt in Plänen aus früheren Fassungen; dann zählt `age` ab dem Start des Plans.
     var birthYear: Int?
+    /// Schwanger oder vor Kurzem entbunden. Bleibt auf dem iPhone und wird nie gesendet. Fehlt in älteren Plänen.
+    var isExpecting: Bool?
+
+    /// Dieselben Namen wie in früheren Fassungen, damit alte Pläne lesbar bleiben.
+    private enum CodingKeys: String, CodingKey {
+        case goal, sex, age, heightCm, weightKg, experience, focusWish, hideBodyFat, wellbeingCaution, startDate, birthYear, isExpecting
+        case chosenTrainingDays = "trainingDays", chosenRhythmWeeks = "rhythmWeeks"
+    }
+
+    /// Höchstens so viele Einheiten und mindestens so viele Wochen Abstand, solange Formwerk nichts bewertet.
+    static let gentleTrainingDays = 4
+    static let gentleRhythmWeeks = 2
+
+    var trainingDays: Int {
+        get { pausesAssessment ? min(chosenTrainingDays, Self.gentleTrainingDays) : chosenTrainingDays }
+        set { chosenTrainingDays = newValue }
+    }
+
+    var rhythmWeeks: Int {
+        get { pausesAssessment ? max(chosenRhythmWeeks, Self.gentleRhythmWeeks) : chosenRhythmWeeks }
+        set { chosenRhythmWeeks = newValue }
+    }
+
+    /// Wählbar im Profil.
+    var trainingChoices: [Int] { Array(1...(pausesAssessment ? Self.gentleTrainingDays : 7)) }
+    var rhythmChoices: [Int] { pausesAssessment ? [2, 4] : [1, 2, 4] }
 
     /// Alter heute (nach Kalenderjahr), nicht das vom Tag des Fragebogens.
     func currentAge(now: Date = .now, calendar: Calendar = .current) -> Int {
         let thisYear = calendar.component(.year, from: now)
         if let birthYear { return max(18, thisYear - birthYear) }
         return age + max(0, thisYear - calendar.component(.year, from: startDate))
+    }
+
+    /// War jemand auf einem Foto von diesem Tag vielleicht noch nicht 18? Gerechnet wie beim Alterstor, im Zweifel strenger.
+    func mayBeMinor(on date: Date, calendar: Calendar = .current) -> Bool {
+        let born = birthYear ?? calendar.component(.year, from: startDate) - age
+        return calendar.component(.year, from: date) - born < Self.minimumYears
     }
 
     var bmi: Double {
@@ -44,9 +77,17 @@ struct BodyPlan: Codable, Equatable {
     /// Niedriger BMI: kein Abnehm-Ziel, Hinweis auf ärztliche Begleitung.
     var lowBMI: Bool { bmi > 0 && bmi < 18.5 }
 
-    /// Ziel, nach dem Formwerk wirklich plant: Bei niedrigem Gewicht, und wenn jemand mit seinem Körperbild kämpft und
-    /// Zahlen ausblendet, plant die App kein Abnehmen, auch wenn das im Fragebogen gewählt wurde.
+    /// Schwangerschaft, Zeit nach der Geburt und niedriges Gewicht: keine Schätzung, keine Zahlen, keine Veränderung.
+    var pausesAssessment: Bool { isExpecting == true || lowBMI }
+
+    /// Vom Nutzer ausgeblendet oder zum Schutz.
+    var hidesNumbers: Bool { hideBodyFat || pausesAssessment }
+
+    /// Ziel, nach dem Formwerk wirklich plant. Schwanger oder kurz nach der Geburt: immer „Fit bleiben“.
+    /// Bei niedrigem Gewicht, und wenn jemand mit seinem Körperbild kämpft und Zahlen ausblendet, plant die App kein Abnehmen,
+    /// auch wenn das im Fragebogen gewählt wurde.
     var effectiveGoal: Goal {
+        if isExpecting == true { return .health }
         guard goal == .recomp || goal == .defined else { return goal }
         return lowBMI || (hideBodyFat && wellbeingCaution) ? .health : goal
     }
@@ -130,21 +171,44 @@ struct BodyPlan: Codable, Equatable {
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
         let feel = answers["bodyFeel"] ?? "good"
         let rhythm = answers.int("rhythm") ?? 2
-        return BodyPlan(
+        var plan = BodyPlan(
             goal: goal,
             sex: sex,
             age: max(18, AgeGate.age(birthYear: year, now: now)),
             heightCm: answers.double("height") ?? 175,
             weightKg: answers.double("weight") ?? 75,
             experience: answers["experience"] ?? "beginner",
-            trainingDays: min(max(answers.int("trainingDays") ?? 3, 1), 7),
-            rhythmWeeks: [1, 2, 4].contains(rhythm) ? rhythm : 2,
+            chosenTrainingDays: min(max(answers.int("trainingDays") ?? 3, 1), 7),
+            chosenRhythmWeeks: [1, 2, 4].contains(rhythm) ? rhythm : 2,
             focusWish: answers.list("focusWish"),
             hideBodyFat: feel == "struggle" || answers["numbers"] == "hide",
             wellbeingCaution: feel != "good",
             startDate: now,
             birthYear: year
         )
+        plan.isExpecting = sex != .male && answers["expecting"] == "yes"
+        return plan
+    }
+}
+
+/// Schutz: eine Entscheidung für alle Seiten, damit der Hinweis nirgends fehlt.
+struct Care: Equatable {
+    let text: String
+    /// Zusätzlich keine Auswertung durch die KI (Schwangerschaft, nach der Geburt, niedriges Gewicht).
+    /// Zahlen und Veränderungen bleiben bei jedem Hinweis weg.
+    let pauses: Bool
+
+    /// - Parameter analysis: letzte Auswertung. Auffällig wenig Körperfett oder ein Hinweis der KI: Zahlen und Veränderungen bleiben weg.
+    static func needed(plan: BodyPlan?, analysis: PhysiqueAnalysis?) -> Care? {
+        guard let plan else { return analysis?.wellbeingFlag == true ? Care(text: T("care.home"), pauses: false) : nil }
+        if plan.isExpecting == true { return Care(text: T("care.expecting"), pauses: true) }
+        if plan.lowBMI { return Care(text: T("care.lowbmi"), pauses: true) }
+        if analysis?.wellbeingFlag == true || plan.needsCare(bodyFat: analysis?.bodyFat) { return Care(text: T("care.home"), pauses: false) }
+        return nil
+    }
+
+    static func needed(plan: BodyPlan?, checkIns: [CheckIn]) -> Care? {
+        needed(plan: plan, analysis: checkIns.filter { $0.analysisData != nil }.max { $0.date < $1.date }?.analysis)
     }
 }
 
@@ -180,9 +244,20 @@ final class PlanStore {
         didSet { save() }
     }
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: Self.key) {
+    /// Gewicht, Geburtsjahr und Körperbild liegen im geschützten Ordner des Verlaufs, nicht in den App-Einstellungen:
+    /// Die wären immer in der iPhone-Sicherung.
+    @ObservationIgnored private let file: URL
+    @ObservationIgnored private let defaults: UserDefaults
+
+    init(folder: URL = PhotoVault.storeFolder, defaults: UserDefaults = .standard) {
+        file = folder.appendingPathComponent("Plan.json")
+        self.defaults = defaults
+        if let data = try? Data(contentsOf: file) {
             plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
+        } else if let data = defaults.data(forKey: Self.key) {
+            // Frühere Fassungen: einmal umziehen.
+            plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
+            save()
         }
     }
 
@@ -197,10 +272,18 @@ final class PlanStore {
     }
 
     private func save() {
-        if let plan, let data = try? JSONEncoder().encode(plan) {
-            UserDefaults.standard.set(data, forKey: Self.key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: Self.key)
+        guard let plan, let data = try? JSONEncoder().encode(plan) else {
+            try? FileManager.default.removeItem(at: file)
+            defaults.removeObject(forKey: Self.key)
+            return
+        }
+        do {
+            try PhotoVault.prepare(file.deletingLastPathComponent(), protection: .completeUnlessOpen)
+            try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            defaults.removeObject(forKey: Self.key)
+        } catch {
+            // Voller Speicher: lieber in den Einstellungen als verloren.
+            defaults.set(data, forKey: Self.key)
         }
     }
 }
@@ -208,6 +291,9 @@ final class PlanStore {
 /// Erinnerung an den nächsten Check-in, passend zum gewählten Rhythmus (1, 2 oder 4 Wochen).
 /// Eine einzige Mitteilung am Termin um 9 Uhr; nach jedem Check-in wird sie neu gesetzt.
 enum CheckInReminder {
+    /// Schon zugestellte Mitteilungen aus der Mitteilungszentrale nehmen (nach „Alle Daten löschen“).
+    static func clearDelivered() { UNUserNotificationCenter.current().removeAllDeliveredNotifications() }
+
     static let id = "formwerk.checkin"
     static let storageKey = "formwerk.reminders.checkin"
 

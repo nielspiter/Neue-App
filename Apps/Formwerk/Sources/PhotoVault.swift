@@ -60,6 +60,7 @@ enum PhotoVault {
     /// Zwischendateien (Tabelle, Teilen-Bilder) und zwischengespeicherte KI-Antworten löschen.
     static func clearCaches() {
         try? FileManager.default.removeItem(at: answerCache)
+        tidyAnswerCache()
         URLCache.shared.removeAllCachedResponses()
         clearTemporaryFiles()
     }
@@ -68,7 +69,8 @@ enum PhotoVault {
     /// der Ordner gesperrt und aus der Sicherung genommen.
     static func tidyAnswerCache(now: Date = .now, in folder: URL = PhotoVault.answerCache) {
         let manager = FileManager.default
-        guard manager.fileExists(atPath: folder.path) else { return }
+        // Auch leer anlegen: So liegt schon die erste Antwort in einem gesperrten Ordner außerhalb der Sicherung.
+        try? prepare(folder, protection: .completeUnlessOpen, inBackup: false)
         let files = (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         for file in files {
             let written = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
@@ -78,7 +80,6 @@ enum PhotoVault {
                 try? manager.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: file.path)
             }
         }
-        try? prepare(folder, protection: .completeUnlessOpen, inBackup: false)
     }
 
     static func clearTemporaryFiles() {

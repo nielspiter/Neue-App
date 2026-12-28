@@ -203,7 +203,8 @@ Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle frühere
 
 **Geändert für den Sperrfehler „falscher Trend“:** Der letzte Check-in wird nicht mehr an die KI geschickt
 (`Recipe.swift`), die KI schreibt keinen „Veränderung seit letztem Mal“-Satz mehr (`proxy/src/recipes/physique.ts`).
-Verglichen wird nur auf dem iPhone, kleine Unterschiede (±1) gelten als „gleich“.
+Verglichen wird nur auf dem iPhone. Seit 28.12.2026: Muskelgruppen erst ab 2 Stufen, Körperfett erst, wenn sich die Spannen nicht mehr
+berühren, Schultern ab 4 % und Taille ab 5 %, jeweils von einem zweiten Foto in gleicher Kleidung bestätigt.
 
 **Anspruch (eng, prüfbar):** Erwachsene, die trainieren, sehen alle paar Wochen in Worten, welche Muskelgruppen
 aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Alternative: Fotoalbum mit Kalender-Erinnerung
@@ -236,7 +237,8 @@ aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Altern
 | --- | --- | --- | --- | --- |
 | Eiweiß 1,6 g je kg | Morton u. a., Br J Sports Med 2018; ISSN Position Stand 2017 | Erwachsene mit Krafttraining | 2018 | Prüfen 2027-11 |
 | Stufen 1–3 / 4–6 / 7–10 | Eigene Festlegung | App | 2026-11 | nach dem ersten Freigabetest |
-| Trend: ±1 gilt als gleich | Eigene Festlegung gegen Schwankung der KI | App | 2026-11 | nach Messung der Wiederholbarkeit |
+| Trend: bis ±1 Stufe gleich | Eigene Festlegung gegen Schwankung der KI | App | 2026-12 | nach Messung der Wiederholbarkeit |
+| Schultern 4 %, Taille 5 % (Neigung unbekannt: 6 %, 7 %), Neigung ±4° | Eigene Rechnung mit gezeichneter Figur (Drehung, Neigung, Abstand, Atmung, Stoff) | App | 2026-12 | nach Messung mit echten Fotos |
 
 ## 7. Verlauf der Runden
 

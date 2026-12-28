@@ -32,20 +32,20 @@ struct HomeView: View {
 
     /// Fokus aus dem letzten Check-in, sonst die Wünsche aus dem Fragebogen.
     private var focus: [FocusArea] {
+        if care?.pauses == true { return [] }
         if let areas = assessed?.analysis?.focus, !areas.isEmpty { return Array(areas.prefix(2)) }
         return (plan?.focusWish ?? []).prefix(2).map { FocusArea(region: $0, why: "", exercises: []) }
     }
 
+    private var care: Care? { Care.needed(plan: plan, checkIns: checkIns) }
     private var careText: String? {
-        guard let plan else { return nil }
-        if plan.lowBMI { return T("care.lowbmi") }
-        if let assessed, plan.needsCare(bodyFat: assessed.bodyFat) || (assessed.analysis?.wellbeingFlag ?? false) { return T("care.home") }
-        if plan.wellbeingCaution, checkIns.isEmpty { return T("care.onboarding") }
-        return nil
+        if let care { return care.text }
+        return plan?.wellbeingCaution == true && checkIns.isEmpty ? T("care.onboarding") : nil
     }
 
     var body: some View {
-        let story = LineStory(checkIns)
+        let found = LineStory(checkIns)
+        let story = care == nil ? found : found?.lineOnly
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -179,6 +179,10 @@ struct HomeView: View {
         let wider = shownChange(story.comparison?.shoulders)
         let narrower = shownChange(story.comparison?.waist)
         VStack(alignment: .leading, spacing: 10) {
+            if wider == nil, narrower == nil, isWaiting(story) {
+                // Das Foto zeigt etwas, aber noch kein zweites bestätigt es.
+                sinceLabel(T("measure.open"))
+            }
             if let wider {
                 changeLabel(wider, .shoulders)
                 if let since = sinceText(story) { sinceLabel(since) }
@@ -200,9 +204,13 @@ struct HomeView: View {
         }
     }
 
-    /// `nil` bei „gleich“ und bei „Zahlen ausblenden“.
+    private func isWaiting(_ story: LineStory) -> Bool {
+        plan?.hidesNumbers != true && story.comparison?.isOpen == true
+    }
+
+    /// `nil` bei „gleich“, bei „noch unsicher“ und bei „Zahlen ausblenden“.
     private func shownChange(_ change: OutlineComparison.Change?) -> OutlineComparison.Change? {
-        guard plan?.hideBodyFat != true, let change, !change.isSame else { return nil }
+        guard plan?.hidesNumbers != true, let change, !change.isSame else { return nil }
         return change
     }
 
@@ -237,6 +245,8 @@ struct HomeView: View {
                 if let since = sinceText(story) { sinceLabel(since) }
                 ExampleValuesNote()
             }
+        } else if isWaiting(story) {
+            sinceLabel(T("measure.open"))
         }
     }
 

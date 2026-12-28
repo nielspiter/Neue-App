@@ -18,7 +18,9 @@ struct CheckInResultView: View {
     let onDone: () -> Void
     let onRetake: () -> Void
     let onSaveOnly: () -> Void
-    /// Schon nach der Aufnahme berechnete Linie.
+    /// Tag des Fotos: heute oder das Aufnahmedatum aus der Mediathek. Verglichen wird nur mit älteren.
+    var date = Date.now
+    /// Schon nach der Aufnahme berechnete Linie, mit Neigung und Kleidung.
     var knownOutline: BodyOutline?
     var canReanalyze = false
     var reanalyze: ([String: String]) -> Void = { _ in }
@@ -27,8 +29,6 @@ struct CheckInResultView: View {
     @State private var outlineReady = false
     @State private var weightText = ""
     @State private var confirmDiscard = false
-    /// Nach dem Speichern steht der neue Eintrag selbst in der Liste; verglichen wird nur mit älteren.
-    @State private var openedAt = Date.now
     @State private var isSaving = false
     @State private var saved = false
     @State private var saveFailed = false
@@ -43,22 +43,29 @@ struct CheckInResultView: View {
     @State private var offerReminder = !CheckInReminder.isOn
 
     private var plan: BodyPlan? { planStore.plan }
-    private var hideNumbers: Bool { plan?.hideBodyFat ?? false }
+    private var hideNumbers: Bool { plan?.hidesNumbers == true || care != nil }
+    private var care: Care? { Care.needed(plan: plan, analysis: analysis) }
     /// Letzter Check-in mit Auswertung: Nur damit lässt sich eine Stufe vergleichen.
-    private var previous: CheckIn? { checkIns.first { $0.analysisData != nil && $0.date < openedAt } }
-    /// Erstes Foto mit brauchbarer Linie: Damit wird überall in der App verglichen.
-    private var start: CheckIn? { checkIns.last { $0.date < openedAt && $0.outline?.isCutOff == false } }
+    private var previous: CheckIn? { checkIns.first { $0.analysisData != nil && $0.date < date } }
+    /// Ältere Check-ins, ältester zuerst.
+    private var earlier: [CheckIn] { checkIns.reversed().filter { $0.date < date } }
+    private var series: PhotoSeries { PhotoSeries(photos: earlier.map(\.bodyPhoto) + [BodyPhoto(date: date, outline: outline)]) }
+    /// Startbild dieses Fotos: Damit wird überall in der App verglichen.
+    private var start: CheckIn? {
+        let earlier = self.earlier
+        return series.reference(for: earlier.count).map { earlier[$0] }
+    }
     private var story: LineStory? {
-        outline.map { line in LineStory(newest: line, first: start.map { (date: $0.date, outline: $0.outline) }) }
+        let series = self.series
+        let found = LineStory(series, at: series.photos.count - 1)
+        return care == nil ? found : found?.lineOnly
     }
     /// Eine Entwicklung nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
     private var isComparable: Bool { outlineReady && CheckInMath.areComparable(previous?.outline, outline) }
     private var weightIsWrong: Bool {
         !NumberInput.isEmpty(weightText) && NumberInput.value(weightText, in: NumberInput.weight) == nil
     }
-    private var needsCare: Bool {
-        analysis.wellbeingFlag || (plan?.needsCare(bodyFat: analysis.bodyFat) ?? false)
-    }
+    private var careText: String? { care.map { $0.pauses ? $0.text : T("care.result") } }
 
     var body: some View {
         Group {
@@ -106,13 +113,13 @@ struct CheckInResultView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
                 Text(issueTitle).font(.title2.weight(.semibold)).foregroundStyle(Ink.text)
-                Text(analysis.issue == "looks_underage" ? T("issue.looks_underage.d") : T("issue.generic.d"))
+                Text(issueText)
                     .font(.body).foregroundStyle(Ink.sub)
                 if !analysis.note.isEmpty {
                     Text(analysis.note).font(.subheadline).foregroundStyle(Ink.sub)
                 }
                 Text(T("result.notCounted")).font(.footnote).foregroundStyle(Ink.sub)
-                if analysis.issue != "looks_underage" {
+                if !["looks_underage", "pregnancy"].contains(analysis.issue) {
                     Button(T("result.retake"), action: onRetake).buttonStyle(.formMain).padding(.top, 8)
                 }
                 if canSaveWithoutAI {
@@ -129,8 +136,17 @@ struct CheckInResultView: View {
     /// Zu dunkel, falsche Haltung, weite Kleidung: Als Erinnerungsfoto taugt es trotzdem.
     private var canSaveWithoutAI: Bool { !["looks_underage", "no_person", "several_people"].contains(analysis.issue) }
 
+    private var issueText: String {
+        switch analysis.issue {
+        case "looks_underage": return T("issue.looks_underage.d")
+        case "pregnancy": return T("issue.pregnancy.d")
+        default: return T("issue.generic.d")
+        }
+    }
+
     private var issueTitle: String {
         switch analysis.issue {
+        case "pregnancy": return T("issue.pregnancy")
         case "no_person": return T("issue.no_person")
         case "several_people": return T("issue.several_people")
         case "looks_underage": return T("issue.looks_underage")
@@ -161,7 +177,7 @@ struct CheckInResultView: View {
             headline(story)
             photoTile.foldGap(16)
             if showsPhoto { photos.padding(.horizontal, -FormLayout.margin).foldGap(16) }
-            if needsCare { CareNote(text: T("care.result")).foldGap(12) }
+            if let careText { CareNote(text: careText).foldGap(12) }
             facts(story)
             if showsDetails { details }
             if !showsPhoto, let story { wholeFigure(story) }
@@ -177,7 +193,7 @@ struct CheckInResultView: View {
             hero(story, height: heroHeight(height))
             VStack(alignment: .leading, spacing: 0) {
                 // Der Hinweis auf Hilfe steht vor allen Werten.
-                if needsCare { CareNote(text: T("care.result")).padding(.vertical, 12) }
+                if let careText { CareNote(text: careText).padding(.vertical, 12) }
                 facts(story)
                 if showsDetails { details }
                 footnotes.padding(.top, 14)
@@ -244,7 +260,7 @@ struct CheckInResultView: View {
     private func shoulder(_ story: LineStory?) -> some View {
         let place = FigurePlace(height: 2480, axisX: -14, crownY: -330)
         if let story {
-            GrowingGap(id: "\(openedAt.timeIntervalSince1970)", storageKey: "formwerk.shown.result") { part in
+            GrowingGap(id: "\(date.timeIntervalSince1970)", storageKey: "formwerk.shown.result") { part in
                 GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: 3.4, oldWidth: 1.6, part: part)
             }
         } else if outlineReady {
@@ -268,7 +284,7 @@ struct CheckInResultView: View {
             if !outlineReady {
                 ProgressView()
             } else if let story {
-                if !hideNumbers, let change = story.comparison?.shoulders {
+                if !hideNumbers, let change = story.comparison?.shoulders, !change.isOpen {
                     BigFigure(change.amount, size: change.isSame ? 64 : 92, weight: .light)
                         .accessibilityLabel(T("measure.shoulders") + " " + change.phrase(.shoulders))
                 }
@@ -303,8 +319,9 @@ struct CheckInResultView: View {
 
     /// Nur die Schultern stehen als Überschrift da, nie Taille oder Körperfett.
     private func sentence(_ story: LineStory) -> String {
-        guard let comparison = story.comparison else { return T("result.line.first") }
+        guard let comparison = story.comparison else { return care == nil ? T("result.line.first") : T("result.line.new") }
         guard !hideNumbers, let change = comparison.shoulders else { return T("result.line.new") }
+        if change.isOpen { return T("measure.open") }
         if ScreenshotSupport.showsExamples { return change.exampleSentence() }
         if change.isSame { return T("result.shoulders.same") }
         return change.percent > 0 ? T("result.shoulders.wider") : T("result.shoulders.narrower")
@@ -377,10 +394,10 @@ struct CheckInResultView: View {
             fact(T("measure.waist"), waistText(waist))
             Hairline()
         }
-        if hideNumbers {
+        if hideNumbers, care == nil {
             // Ohne Körperfett-Zahl: Stärken in Worten statt einer Note für den Körper.
             fact(T("result.strengths.title"), Text(strongest.isEmpty ? T("result.strengths.none") : strongest).fontWeight(.semibold))
-        } else {
+        } else if !hideNumbers {
             fact(T("progress.metric.bf"), bodyFat(story))
         }
         Hairline()
@@ -479,7 +496,7 @@ struct CheckInResultView: View {
     }
 
     private var change: String? {
-        guard isComparable, let previous, previous.bfHigh > 0 else { return nil }
+        guard care == nil, isComparable, let previous, previous.bfHigh > 0 else { return nil }
         return T("result.since", previous.date.shortDay, BodyFatChange.text(before: previous.bodyFat, after: analysis.bodyFat))
     }
 
@@ -492,7 +509,7 @@ struct CheckInResultView: View {
             ForEach(analysis.visibleRegions) { rating in
                 Hairline()
                 RegionLine(region: rating.region, score: rating.score,
-                           previous: isComparable ? previous?.score(for: rating.region) : nil, comment: rating.comment)
+                           previous: isComparable && care == nil ? previous?.score(for: rating.region) : nil, comment: rating.comment)
             }
             Hairline()
             Text(T("result.regions.d")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 8)
@@ -507,7 +524,7 @@ struct CheckInResultView: View {
     private var focusBlock: some View {
         if !analysis.focus.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                FormHeading(needsCare ? T("result.focus.care") : T("result.focus"))
+                FormHeading(care != nil ? T("result.focus.care") : T("result.focus"))
                 ForEach(analysis.focus.prefix(3)) { FocusLine(focus: $0) }
             }
         }
@@ -523,12 +540,15 @@ struct CheckInResultView: View {
                             range: NumberInput.weight, text: $weightText)
             }
             if offerReminder, let plan {
-                Toggle(T("result.remind", CheckInReminder.date(plan: plan, last: .now).weekdayDay), isOn: $remindNext)
+                Toggle(T("result.remind", CheckInReminder.date(plan: plan, last: newestDate).weekdayDay), isOn: $remindNext)
             }
         }
         .foregroundStyle(Ink.text)
         .toggleStyle(.form)
     }
+
+    /// Ein altes Foto aus der Mediathek verschiebt den nächsten Termin nicht.
+    private var newestDate: Date { max(date, checkIns.first?.date ?? date) }
 
     private var lastWeight: Double { checkIns.first { $0.weightKg > 0 }?.weightKg ?? plan?.weightKg ?? 75 }
 
@@ -575,18 +595,18 @@ struct CheckInResultView: View {
         if outlineReady { line = outline } else { line = await OutlineVision.outline(from: images[0]) }
         let kilos = NumberInput.value(weightText, in: NumberInput.weight) ?? 0
         do {
-            try CheckInStore.add(images: images, outline: line, analysis: analysis, weightKg: kilos, in: context)
+            try CheckInStore.add(images: images, date: date, outline: line, analysis: analysis, weightKg: kilos, in: context)
         } catch {
             saveFailed = true
             return
         }
-        if kilos > 0 { planStore.plan?.weightKg = kilos }
+        if kilos > 0, Calendar.current.isDateInToday(date) { planStore.plan?.weightKg = kilos }
         Haptics.success()
         withAnimation { saved = true }
         if hadOne { core.notePositiveMoment() }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         // Nächster Termin ab heute; fragt nur nach der Erlaubnis, wenn der Nutzer die Erinnerung eingeschaltet hat.
-        if !(await CheckInReminder.reschedule(plan: planStore.plan, last: .now)) { remindNext = false }
+        if !(await CheckInReminder.reschedule(plan: planStore.plan, last: newestDate)) { remindNext = false }
         try? await Task.sleep(nanoseconds: 700_000_000)
         onDone()
     }

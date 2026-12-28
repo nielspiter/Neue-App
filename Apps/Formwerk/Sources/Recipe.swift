@@ -125,7 +125,7 @@ enum AppRecipe {
             context["weight_kg"] = plan.weightKg.oneDecimalPlain
             context["goal"] = plan.effectiveGoal.promptText
             context["experience"] = plan.experience
-            if plan.hideBodyFat { context["hide_body_fat"] = "yes" }
+            if plan.hidesNumbers { context["hide_body_fat"] = "yes" }
         }
         // Der letzte Check-in wird bewusst NICHT mitgeschickt (Messlatte 3.0, Datenblatt): ein alter Wert färbt die neue
         // Schätzung und kann einen Trend vortäuschen. Verglichen wird nur auf dem iPhone (CheckInMath, Trend).
@@ -164,6 +164,14 @@ enum AppRecipe {
                     OnboardingOption("other", title: T("q.sex.other"))
                 ])
             ),
+            OnboardingQuestion(
+                id: "expecting", title: T("q.expecting.title"), subtitle: T("q.expecting.sub"),
+                kind: .choice([
+                    OnboardingOption("no", title: T("q.expecting.no")),
+                    OnboardingOption("yes", title: T("q.expecting.yes"), subtitle: T("q.expecting.yes.sub"))
+                ]),
+                isVisible: { $0["sex"] != "male" }
+            ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "height", title: T("q.height.title"),
@@ -173,7 +181,7 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "weight", title: T("q.weight.title"), subtitle: T("q.weight.sub"),
-                kind: .number(unit: "kg", range: 40...200, step: 0.5, defaultValue: { answers in
+                kind: .number(unit: "kg", range: 30...200, step: 0.5, defaultValue: { answers in
                     answers["sex"] == "female" ? 63 : 78
                 })
             ),

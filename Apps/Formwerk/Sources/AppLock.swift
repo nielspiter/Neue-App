@@ -15,9 +15,14 @@ final class AppLock {
     @ObservationIgnored private var mayAskByItself = true
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let authenticate: @MainActor () async -> Bool
+    @ObservationIgnored private let hasPasscode: @MainActor () -> Bool
+    /// Der iPhone-Code wurde abgeschaltet: Entsperren geht erst wieder, wenn einer eingerichtet ist. Das steht dann auf dem Sperrbild.
+    private(set) var needsPasscode = false
 
-    init(defaults: UserDefaults = .standard, authenticate: @escaping @MainActor () async -> Bool = AppLock.askSystem) {
+    init(defaults: UserDefaults = .standard, authenticate: @escaping @MainActor () async -> Bool = AppLock.askSystem,
+         hasPasscode: @escaping @MainActor () -> Bool = AppLock.systemHasPasscode) {
         self.defaults = defaults
+        self.hasPasscode = hasPasscode
         self.authenticate = authenticate
         let on = defaults.bool(forKey: Self.key)
         isOn = on
@@ -44,7 +49,12 @@ final class AppLock {
         mayAskByItself = false
         isAsking = true
         defer { isAsking = false }
-        if await authenticate() { isLocked = false }
+        if await authenticate() {
+            isLocked = false
+            needsPasscode = false
+        } else {
+            needsPasscode = !hasPasscode()
+        }
     }
 
     /// Nach „Alle Daten löschen“.
@@ -52,6 +62,13 @@ final class AppLock {
         defaults.removeObject(forKey: Self.key)
         isOn = false
         isLocked = false
+        needsPasscode = false
+    }
+
+    static func systemHasPasscode() -> Bool {
+        var error: NSError?
+        // Nur „kein Code eingerichtet“ zählt; andere Gründe (z. B. gerade gesperrt) gehen von selbst vorbei.
+        return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) || error?.code != LAError.passcodeNotSet.rawValue
     }
 
     static func askSystem() async -> Bool {
@@ -87,6 +104,10 @@ struct PrivacyShield: ViewModifier {
             VStack(spacing: 20) {
                 Text("Formwerk").font(.title2.weight(.semibold)).foregroundStyle(Ink.text)
                 if lock.isLocked, scenePhase == .active {
+                    if lock.needsPasscode {
+                        Text(T("lock.noPasscode")).font(.body).foregroundStyle(Ink.text).multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Button(T("lock.open")) { Task { await lock.unlock() } }
                         .buttonStyle(.formMain)
                         .frame(maxWidth: 260)

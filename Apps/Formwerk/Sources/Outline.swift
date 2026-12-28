@@ -175,6 +175,8 @@ struct BodyOutline: Codable, Equatable {
     var armsAreFree: Bool
     /// Dieselbe Linie mit Ärmeln, nur für die Zeichnung direkt auf dem Foto. `nil` bei älteren Einträgen.
     var photoPoints: [CGPoint]? = nil
+    /// Neigung und Höhe der Kamera, Kleidung. `nil` bei älteren Einträgen.
+    var capture: CaptureInfo? = nil
 
     var bodyHeight: Double { bottom - top }
 
@@ -318,7 +320,7 @@ private extension ClosedRange where Bound == Double {
 
 /// Warum sich zwei Linien nicht sauber messen lassen.
 enum AlignmentIssue: String, CaseIterable {
-    case missing, cutOff, arms, tilt, distance, turned
+    case missing, cutOff, arms, tilt, distance, turned, clothes, angle
 
     var hint: String {
         switch self {
@@ -328,6 +330,8 @@ enum AlignmentIssue: String, CaseIterable {
         case .tilt: return T("align.tilt")
         case .distance: return T("align.distance")
         case .turned: return T("align.turned")
+        case .clothes: return T("align.clothes")
+        case .angle: return T("align.angle")
         }
     }
 }
@@ -345,22 +349,34 @@ extension AlignmentIssue {
 }
 
 /// Prüfung gleich nach der Aufnahme: Taugt das Foto zum Vergleichen, solange man noch vor der Kamera steht?
+/// Geprüft wird gegen dasselbe Startbild, das später Start, Ergebnis und Verlauf benutzen (`PhotoSeries`).
 struct ShotCheck: Equatable {
-    let issues: [AlignmentIssue]
-    /// `true`, wenn auch mit dem letzten Foto verglichen wurde.
-    let hasReference: Bool
+    private(set) var issues: [AlignmentIssue]
+    /// Datum des Startbilds, mit dem dieses Foto verglichen wird. `nil` = noch keines.
+    let reference: Date?
+    /// Es gibt schon Fotos, aber keines taugt zum Vergleichen: Dieses hier wird das Startbild.
+    let becomesStart: Bool
+    /// Kamera stand deutlich höher (über 0) oder tiefer als beim Startbild, in Körperhöhen. Ändert die Breite kaum, deshalb nur ein Hinweis.
+    let heightShift: Double
 
-    init(outline: BodyOutline?, last: BodyOutline?) {
+    var hasReference: Bool { reference != nil }
+
+    init(outline: BodyOutline?, date: Date = .now, earlier: [BodyPhoto]) {
         let own = AlignmentIssue.inSinglePhoto(outline)
-        // Ist schon das alte Foto nicht zu gebrauchen, liegt es nicht am neuen.
-        let lastIsUsable = AlignmentIssue.inSinglePhoto(last).isEmpty
-        if own.isEmpty, lastIsUsable {
-            issues = OutlineComparison(before: last, after: outline).issues
-            hasReference = true
-        } else {
-            issues = own
-            hasReference = false
-        }
+        let series = PhotoSeries(photos: earlier + [BodyPhoto(date: date, outline: outline)])
+        let found = own.isEmpty ? series.reference(for: earlier.count) ?? PhotoSeries(photos: earlier).target : nil
+        becomesStart = own.isEmpty && !earlier.isEmpty && found == nil
+        reference = found.map { earlier[$0].date }
+        let start = found.flatMap { earlier[$0].outline }
+        issues = start.map { OutlineComparison(before: $0, after: outline).issues } ?? own
+        if let old = start?.capture?.height, let new = outline?.capture?.height, abs(new - old) > 0.15 { heightShift = new - old } else { heightShift = 0 }
+    }
+
+    /// Für die Zeit, in der die Frage nach der Kleidung noch offen ist.
+    var withoutClothes: ShotCheck {
+        var copy = self
+        copy.issues = issues.filter { $0 != .clothes }
+        return copy
     }
 
     var isGood: Bool { issues.isEmpty }
@@ -419,26 +435,44 @@ enum LineMorph {
 /// Vergleich zweier Körperlinien. Eine Differenz gibt es nur, wenn beide Fotos gleich aufgenommen sind;
 /// sonst nennt `issues` den Grund und es wird nichts behauptet.
 struct OutlineComparison: Equatable {
-    /// Veränderung in Prozent der Breite, bezogen auf die Körperhöhe. Unter 2 % gilt als gleich (Genauigkeit der Maske).
+    /// Veränderung in Prozent der Breite, bezogen auf die Körperhöhe. Unter der Schwelle gilt sie als gleich.
     struct Change: Equatable {
         let percent: Int
+        /// Dieses Foto zeigt eine Veränderung, aber noch kein zweites. Dann steht keine Zahl da.
+        var isOpen = false
         var isSame: Bool { percent == 0 }
         var text: String {
-            if isSame { return T("measure.same") }
+            if isSame { return amount }
             return (percent > 0 ? "+" : "−") + amount
         }
         /// „3 %“ ohne Vorzeichen: überall, wo „breiter“ oder „schmaler“ daneben steht. Sonst stünde die Richtung doppelt da.
-        var amount: String { isSame ? T("measure.same") : "\(abs(percent))\u{00A0}%" }
+        var amount: String { isOpen ? T("measure.unsure") : isSame ? T("measure.same") : "\(abs(percent))\u{00A0}%" }
     }
 
-    static let tolerance = 2.0
+    /// Schwellen in Prozent. Darunter liegen Drehung, Atmung und Maskenrand bei unverändertem Körper (`EvidenceTests`).
+    static let shoulderTolerance = 4.0
+    static let waistTolerance = 5.0
+    /// Ohne gemessene Neigung (alte Fotos, Mediathek) kann das iPhone schief gestanden haben: Dann muss der Unterschied größer sein.
+    static let unknownAngleExtra = 2.0
+    /// So viel Grad darf die Kamera-Neigung zweier Fotos auseinanderliegen.
+    static let angleTolerance = 4.0
 
     let issues: [AlignmentIssue]
     let shoulders: Change?
     let waist: Change?
+    /// Gemessener Unterschied in Prozent vor jeder Schwelle, nur zur Bestätigung eines anderen Fotos (`PhotoSeries`). Wird nie gezeigt.
+    var shoulderShift: Double?
+    var waistShift: Double?
 
     var isComparable: Bool { issues.isEmpty }
 
+    init(issues: [AlignmentIssue], shoulders: Change?, waist: Change?) {
+        self.issues = issues
+        self.shoulders = shoulders
+        self.waist = waist
+    }
+
+    /// Ein einzelnes Fotopaar. Was die App zeigt, kommt aus `PhotoSeries`: Dort muss ein weiteres Foto es bestätigen.
     init(before: BodyOutline?, after: BodyOutline?) {
         guard let before, let after, before.bodyHeight > 0, after.bodyHeight > 0 else {
             issues = [.missing]
@@ -457,10 +491,17 @@ struct OutlineComparison: Equatable {
         let shoulderShift = Self.percent(before.shoulders, before, after.shoulders, after)
         // Schultern werden in Wochen nicht 8 % breiter: Dann steht der Körper gedreht zur Kamera.
         if found.isEmpty, let shoulderShift, abs(shoulderShift) > 7 { found.append(.turned) }
+        // Stoff und ein anders geneigtes iPhone ändern die Breite so stark wie Monate Training.
+        if before.capture?.outfit == nil || before.capture?.outfit != after.capture?.outfit { found.append(.clothes) }
+        if let old = before.capture?.pitch, let new = after.capture?.pitch, abs(old - new) > Self.angleTolerance { found.append(.angle) }
         issues = found
         if found.isEmpty {
-            shoulders = shoulderShift.map(Self.change)
-            waist = Self.percent(before.waist, before, after.waist, after).map(Self.change)
+            let extra = before.capture?.pitch == nil || after.capture?.pitch == nil ? Self.unknownAngleExtra : 0
+            let waistShift = Self.percent(before.waist, before, after.waist, after)
+            shoulders = shoulderShift.map { Self.change($0, Self.shoulderTolerance + extra) }
+            waist = waistShift.map { Self.change($0, Self.waistTolerance + extra) }
+            self.shoulderShift = shoulderShift
+            self.waistShift = waistShift
         } else {
             shoulders = nil
             waist = nil
@@ -472,7 +513,7 @@ struct OutlineComparison: Equatable {
         return ((new.width / b.bodyHeight) / (old.width / a.bodyHeight) - 1) * 100
     }
 
-    private static func change(_ value: Double) -> Change {
+    private static func change(_ value: Double, _ tolerance: Double) -> Change {
         Change(percent: abs(value) < tolerance ? 0 : Int(value.rounded()))
     }
 }

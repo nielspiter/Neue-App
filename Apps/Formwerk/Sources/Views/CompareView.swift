@@ -30,22 +30,25 @@ struct CompareView: View {
     @State private var shareImage: Image?
     @State private var showImport = false
 
-    /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: der erste und der neueste.
-    private var ends: (before: CheckIn, after: CheckIn)? {
+    /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: das neueste Foto und sein Startbild, wie auf Start und Verlauf.
+    private var ends: (before: Int, after: Int)? {
         guard checkIns.count >= 2 else { return nil }
-        let one = checkIns.firstIndex { $0.id == beforeID } ?? 0
-        let two = checkIns.firstIndex { $0.id == afterID } ?? checkIns.count - 1
-        guard one != two else { return (checkIns[0], checkIns[checkIns.count - 1]) }
-        return (checkIns[min(one, two)], checkIns[max(one, two)])
+        let last = checkIns.count - 1
+        let two = checkIns.firstIndex { $0.id == afterID } ?? last
+        let one = checkIns.firstIndex { $0.id == beforeID } ?? PhotoSeries(checkIns).reference(for: last) ?? 0
+        guard one != two else { return (0, last) }
+        return (min(one, two), max(one, two))
     }
-    private var hideNumbers: Bool { planStore.plan?.hideBodyFat ?? false }
+    private var care: Care? { Care.needed(plan: planStore.plan, checkIns: checkIns) }
+    private var hideNumbers: Bool { planStore.plan?.hidesNumbers == true || care != nil }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         GeometryReader { geo in
             FormPage(title: nil, fold: isLarge ? nil : geo.size.height) {
                 if let ends {
-                    comparison(ends.before, ends.after, height: geo.size.height)
+                    let measured = care == nil ? PhotoSeries(checkIns).comparison(from: ends.before, to: ends.after) : .hidden
+                    comparison(checkIns[ends.before], checkIns[ends.after], measured, height: geo.size.height)
                 } else {
                     empty
                 }
@@ -82,15 +85,15 @@ struct CompareView: View {
     // MARK: Vergleich
 
     @ViewBuilder
-    private func comparison(_ before: CheckIn, _ after: CheckIn, height: CGFloat) -> some View {
-        let measured = OutlineComparison(before: before.outline, after: after.outline)
+    private func comparison(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison, height: CGFloat) -> some View {
         let entries = lines(before, after)
         let hasTimeline = mode == .line && bothUsable(before, after) && entries.count >= 2
+        if let care { CareNote(text: care.text) }
         Picker(T("compare.mode"), selection: $mode) {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
-        .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
+        .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after, measured) }
         VStack(alignment: .leading, spacing: 8) {
             if hasTimeline {
                 LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers,
@@ -100,8 +103,8 @@ struct CompareView: View {
                 }
                 .id("\(before.id)\(after.id)")
             } else {
-                viewer(before, after, height: height)
-                if mode != .line, ScreenshotSupport.showsExamples { ExampleNote(isMeasured: !hideNumbers) }
+                viewer(before, after, measured, height: height)
+                if mode != .line, ScreenshotSupport.showsExamples { ExampleNote(hasNumbers: !hideNumbers) }
             }
             if mode == .line, ScreenshotSupport.showsExamples { ExampleValuesNote().frame(maxWidth: .infinity) }
             // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
@@ -109,7 +112,8 @@ struct CompareView: View {
             if mode == .line { notes(measured) }
         }
         if isLarge { shareButton }
-        changes(before, after, measured)
+        // Bei einem Schutzhinweis bewertet die App nichts: keine Entwicklung, keine Werte.
+        if care == nil { changes(before, after, measured) }
     }
 
     @ViewBuilder
@@ -189,7 +193,7 @@ struct CompareView: View {
     }
 
     @ViewBuilder
-    private func viewer(_ before: CheckIn, _ after: CheckIn, height: CGFloat) -> some View {
+    private func viewer(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison, height: CGFloat) -> some View {
         switch mode {
         case .line:
             // Mindestens eine Linie fehlt: Was da ist, steht grau da, denn es ist kein Vergleich.
@@ -204,18 +208,18 @@ struct CompareView: View {
             .frame(height: 300)
         case .slider:
             if isLarge {
-                slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
+                slider(before, after, measured).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
             } else {
                 // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
-                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 212 : 150), 300), 600))
+                slider(before, after, measured).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 212 : 150), 300), 600))
             }
         case .pair:
             HStack(spacing: 6) {
                 photo(before)
-                photo(after).overlay { photoLine(before, after) }.overlay { photoValues(before, after) }
+                photo(after).overlay { photoLine(before, after, measured) }.overlay { photoValues(before, after, measured) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)" + spokenValues(before, after))
+            .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)" + spokenValues(before, after, measured))
         }
     }
 
@@ -225,26 +229,29 @@ struct CompareView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    private func photoStory(_ before: CheckIn, _ after: CheckIn) -> LineStory? {
+    private func photoStory(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> LineStory? {
         guard bothUsable(before, after), let newest = after.photoLine else { return nil }
-        return LineStory(newest: newest.onPhoto, first: (date: before.date, outline: before.photoLine?.onPhoto))
+        // Die Beispielfotos haben eigene Linien; sonst gilt derselbe bestätigte Vergleich wie auf der ganzen Seite.
+        let isExample = ScreenshotSupport.showsExamples && care == nil
+        return LineStory(newest: newest.onPhoto, first: (date: before.date, outline: before.photoLine?.onPhoto),
+                         comparison: isExample ? OutlineComparison(before: before.photoLine, after: newest) : measured)
     }
 
     /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
-    private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if let story = photoStory(before, after) { AlignedLine(story: story) }
+    private func photoLine(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
+        if let story = photoStory(before, after, measured) { AlignedLine(story: story) }
     }
 
     /// Die Werte dazu, aus genau dieser Linie.
     @ViewBuilder
-    private func photoValues(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if !hideNumbers, let story = photoStory(before, after) { AlignedValues(story: story) }
+    private func photoValues(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
+        if !hideNumbers, let story = photoStory(before, after, measured) { AlignedValues(story: story) }
     }
 
     /// Dieselben Werte zum Vorlesen, mit Komma davor; leer, wenn nichts gemessen wurde.
-    private func spokenValues(_ before: CheckIn, _ after: CheckIn) -> String {
-        guard !hideNumbers, let comparison = photoStory(before, after)?.comparison else { return "" }
+    private func spokenValues(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> String {
+        guard !hideNumbers, let comparison = photoStory(before, after, measured)?.comparison else { return "" }
         var text = ""
         if let shoulders = comparison.shoulders, !shoulders.isSame { text += ", " + T("measure.shoulders") + " " + shoulders.phrase(.shoulders) }
         if let waist = comparison.waist, !waist.isSame { text += ", " + T("measure.waist") + " " + waist.phrase(.waist) }
@@ -266,12 +273,12 @@ struct CompareView: View {
             }
     }
 
-    private func slider(_ before: CheckIn, _ after: CheckIn) -> some View {
+    private func slider(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .leading) {
                 AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.photoLine)
-                    .overlay { photoLine(before, after) }
+                    .overlay { photoLine(before, after, measured) }
                 AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.photoLine)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
                 Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
@@ -281,7 +288,7 @@ struct CompareView: View {
                     }
                     // Unterhalb des Rumpfs, damit der Griff keinen Wert verdeckt.
                     .offset(x: width * split - 18, y: geo.size.height * 0.3)
-                photoValues(before, after)
+                photoValues(before, after, measured)
             }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
@@ -291,7 +298,7 @@ struct CompareView: View {
             })
         }
         .accessibilityElement()
-        .accessibilityLabel(T("compare.slider") + spokenValues(before, after))
+        .accessibilityLabel(T("compare.slider") + spokenValues(before, after, measured))
         .accessibilityValue("\(Int(split * 100)) %")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -314,6 +321,8 @@ struct CompareView: View {
                 Button(T("compare.toPair")) { mode = .pair }.buttonStyle(.formText)
             }
             .fixedSize(horizontal: false, vertical: true)
+        } else if measured.isOpen, !hideNumbers {
+            Text(T("measure.open")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -401,7 +410,7 @@ struct CompareView: View {
 
     // MARK: Teilen
 
-    private func renderShare(_ before: CheckIn, _ after: CheckIn) {
+    private func renderShare(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) {
         guard before.id != after.id else {
             shareImage = nil
             return
@@ -411,7 +420,7 @@ struct CompareView: View {
             beforeOutline: mode == .line ? before.outline : before.photoLine,
             afterOutline: mode == .line ? after.outline : after.photoLine,
             beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
-            showsLines: mode == .line
+            showsLines: mode == .line, comparison: measured
         )
         shareImage = ShareImage.render(card).map { Image(uiImage: $0) }
     }
@@ -668,15 +677,22 @@ struct CheckInDetailView: View {
     @State private var confirmDelete = false
     @State private var extras: [UIImage] = []
 
+    private var care: Care? { Care.needed(plan: planStore.plan, checkIns: all) }
+    private var hideNumbers: Bool { planStore.plan?.hidesNumbers == true || care != nil }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                if let care { CareNote(text: care.text) }
                 photos
                 if ScreenshotSupport.showsExamples { ExampleNote() }
-                if let analysis = checkIn.analysis { details(analysis) } else {
+                if care?.pauses == true {
+                    // Ältere Auswertungen bleiben gespeichert, werden in dieser Zeit aber nicht gezeigt.
+                    EmptyView()
+                } else if let analysis = checkIn.analysis { details(analysis) } else {
                     Text(T("compare.withoutAI.d")).font(.body).foregroundStyle(Ink.sub)
                 }
-                if checkIn.weightKg > 0, planStore.plan?.hideBodyFat != true {
+                if checkIn.weightKg > 0, !hideNumbers {
                     Text(T("detail.weight", checkIn.weightKg.oneDecimal)).font(.body).foregroundStyle(Ink.text)
                 }
                 Hairline()
@@ -719,7 +735,7 @@ struct CheckInDetailView: View {
 
     @ViewBuilder
     private func details(_ analysis: PhysiqueAnalysis) -> some View {
-        if planStore.plan?.hideBodyFat != true {
+        if !hideNumbers {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("result.bodyFat")).font(.subheadline).foregroundStyle(Ink.sub)
                 // Kein großer Wert über Körperfett: die Spanne steht in Textgröße.
@@ -763,9 +779,11 @@ struct CompareShareCard: View {
     let beforeDate: String
     let afterDate: String
     let showsLines: Bool
+    /// Derselbe bestätigte Vergleich wie auf der Seite.
+    let comparison: OutlineComparison
 
     private var story: LineStory? {
-        afterOutline.map { newest in LineStory(newest: newest, first: (date: .now, outline: beforeOutline)) }
+        afterOutline.map { newest in LineStory(newest: newest, first: (date: .now, outline: beforeOutline), comparison: comparison) }
     }
 
     var body: some View {

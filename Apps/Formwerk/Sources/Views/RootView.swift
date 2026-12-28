@@ -92,7 +92,7 @@ struct RootView: View {
             Text(T("early.body"))
         }
         .fullScreenCover(isPresented: $showScan) {
-            CheckInFlow(previous: checkIns.first, onClose: { showScan = false })
+            CheckInFlow(checkIns: checkIns.reversed(), onClose: { showScan = false })
         }
         .reviewPrompt(core: core, isBusy: showScan)
         // Öffnet den Ablauf für Bildschirmfotos (`-shotScan YES`, `-shotCameraPreview YES`).

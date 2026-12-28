@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreMotion
 import SwiftUI
 import UIKit
 import PhotoCore
@@ -28,6 +29,8 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
 
     @Published var status: Status = .starting
     @Published var isFront = false
+    /// Bildwinkel über die Höhe des Hochformat-Fotos in Grad (iOS nennt ihn für die lange Seite).
+    @Published var fieldOfView: Double?
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
@@ -88,7 +91,11 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
         session.addInput(input)
         if session.outputs.isEmpty, session.canAddOutput(output) { session.addOutput(output) }
         device = camera
-        DispatchQueue.main.async { [weak self] in self?.isFront = position == .front }
+        let angle = Double(camera.activeFormat.videoFieldOfView)
+        DispatchQueue.main.async { [weak self] in
+            self?.isFront = position == .front
+            self?.fieldOfView = angle
+        }
         return true
     }
 
@@ -132,6 +139,49 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
             self?.completion = nil
             DispatchQueue.main.async { done?(image) }
         }
+    }
+}
+
+/// Lagesensor: misst bei der Aufnahme, wie das iPhone geneigt ist. Der Wert bleibt auf dem iPhone, eine Erlaubnis braucht er nicht.
+/// Start, Stopp und jeder neue Wert laufen auf dem Haupt-Strang.
+final class TiltMeter: ObservableObject, @unchecked Sendable {
+    struct Reading: Equatable {
+        let x: Double, y: Double, z: Double
+        var roll: Double { TiltGuide.roll(gravityX: x, gravityY: y) }
+        func pitch(isFront: Bool) -> Double { TiltGuide.pitch(gravityZ: z, isFront: isFront) }
+    }
+
+    /// `nil` = kein Sensor oder noch kein Wert.
+    @Published private(set) var reading: Reading?
+    private let manager = CMMotionManager()
+
+    func start() {
+        guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
+        manager.deviceMotionUpdateInterval = 0.2
+        manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
+            guard let gravity = motion?.gravity else { return }
+            self?.reading = Reading(x: gravity.x, y: gravity.y, z: gravity.z)
+        }
+    }
+
+    func stop() {
+        manager.stopDeviceMotionUpdates()
+        reading = nil
+    }
+}
+
+/// Was die App vom Foto von vorn weiß: aus der eigenen Kamera Neigung und Bildwinkel, aus der Mediathek das Aufnahmedatum.
+struct FrontShot: Equatable {
+    var pitch: Double?
+    var fieldOfView: Double?
+    /// `nil` = Foto aus der Mediathek ohne Datum: Der Nutzer muss es nennen.
+    var taken: Date?
+
+    /// Angaben für die Körperlinie dieses Fotos.
+    func capture(outline: BodyOutline, outfit: String?) -> CaptureInfo {
+        var height: Double?
+        if let pitch, let fieldOfView { height = CaptureInfo.height(pitch: pitch, fieldOfView: fieldOfView, outline: outline) }
+        return CaptureInfo(pitch: pitch, height: height, outfit: outfit)
     }
 }
 

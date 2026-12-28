@@ -8,7 +8,8 @@ struct ImportPhotosView: View {
     struct Item: Identifiable {
         let id = UUID()
         let image: UIImage
-        var date: Date
+        /// `nil` = steht nicht im Foto und wurde noch nicht genannt.
+        var date: Date?
         /// Stand das Datum im Foto?
         let dateFromPhoto: Bool
     }
@@ -24,12 +25,22 @@ struct ImportPhotosView: View {
     @State private var items: [Item] = []
     @State private var isWorking = false
     @State private var failed = false
+    /// Auf allen diesen Fotos dieselbe Kleidung? `nil` = noch nicht beantwortet, dann ohne Vergleich.
+    @State private var sameClothes: Bool?
+
+    private var hasMinor: Bool { items.contains { isMinor($0) } }
+    private var canSave: Bool { !hasMinor && items.allSatisfy { $0.date != nil } }
+
+    private func isMinor(_ item: Item) -> Bool {
+        guard let date = item.date else { return false }
+        return planStore.plan?.mayBeMinor(on: date) == true
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(T("import.body")).font(.body).foregroundStyle(Ink.sub)
+                    Text(T("import.body") + " " + T("import.own")).font(.body).foregroundStyle(Ink.sub)
                     if items.isEmpty {
                         picker(T("import.pick")).buttonStyle(.formMain)
                     } else {
@@ -38,7 +49,18 @@ struct ImportPhotosView: View {
                             Hairline()
                         }
                         picker(T("import.more")).buttonStyle(.formText)
-                        Button(T("import.save")) { Task { await save() } }.buttonStyle(.formMain)
+                        if items.count > 1 {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(T("import.clothes")).font(.headline).foregroundStyle(Ink.text)
+                                Text(T("clothes.d")).font(.subheadline).foregroundStyle(Ink.sub)
+                                Picker(T("import.clothes"), selection: $sameClothes) {
+                                    Text(T("common.yes")).tag(Bool?.some(true))
+                                    Text(T("common.no")).tag(Bool?.some(false))
+                                }
+                                .pickerStyle(.segmented)
+                            }
+                        }
+                        Button(T("import.save")) { Task { await save() } }.buttonStyle(.formMain).disabled(!canSave)
                     }
                     if isWorking { ProgressView().frame(maxWidth: .infinity) }
                 }
@@ -98,10 +120,9 @@ struct ImportPhotosView: View {
 
     private func dateFields(_ item: Binding<Item>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            DatePicker(T("import.date"), selection: item.date, in: ...Date.now, displayedComponents: .date)
-                .labelsHidden()
-            Text(item.wrappedValue.dateFromPhoto ? T("import.date.found") : T("import.date.missing"))
-                .font(.footnote).foregroundStyle(Ink.sub)
+            DateChoice(date: item.date)
+            Text(isMinor(item.wrappedValue) ? T("import.minor") : item.wrappedValue.dateFromPhoto ? T("import.date.found") : T("import.date.missing"))
+                .font(.footnote).foregroundStyle(isMinor(item.wrappedValue) ? Ink.text : Ink.sub)
         }
     }
 
@@ -123,20 +144,24 @@ struct ImportPhotosView: View {
                 continue
             }
             let date = PhotoDate.taken(data)
-            items.append(Item(image: image, date: date ?? .now, dateFromPhoto: date != nil))
+            items.append(Item(image: image, date: date, dateFromPhoto: date != nil))
         }
-        items.sort { $0.date < $1.date }
+        items.sort { ($0.date ?? .distantFuture) < ($1.date ?? .distantFuture) }
     }
 
     private func save() async {
-        guard !isWorking else { return }
+        guard !isWorking, canSave else { return }
         isWorking = true
         defer { isWorking = false }
-        let newest = (items.map(\.date) + checkIns.map(\.date)).max()
+        let newest = (items.compactMap(\.date) + checkIns.map(\.date)).max()
+        let shared = OutfitOption.newID()
         for item in items {
-            let outline = await OutlineVision.outline(from: item.image)
+            guard let date = item.date else { continue }
+            var outline = await OutlineVision.outline(from: item.image)
+            // Neigung unbekannt; Kleidung nur, wenn der Nutzer sie genannt hat. Einzelne Fotos bekommen eine eigene Kennung.
+            outline?.capture = CaptureInfo(outfit: sameClothes == true ? shared : sameClothes == false ? OutfitOption.newID() : nil)
             do {
-                try CheckInStore.add(images: [item.image], date: item.date, outline: outline, analysis: nil, in: context)
+                try CheckInStore.add(images: [item.image], date: date, outline: outline, analysis: nil, in: context)
             } catch {
                 failed = true
                 return
@@ -148,6 +173,25 @@ struct ImportPhotosView: View {
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         await CheckInReminder.reschedule(plan: planStore.plan, last: newest, asks: false)
         dismiss()
+    }
+}
+
+/// Datum eines Fotos. Ist keines bekannt, steht dort ein Knopf statt „heute“: Ein altes Foto soll nie still das heutige Datum bekommen.
+struct DateChoice: View {
+    @Binding var date: Date?
+    @State private var draft = Date.now
+    @State private var isChoosing = false
+
+    var body: some View {
+        if let known = date {
+            DatePicker(T("import.date"), selection: Binding(get: { known }, set: { date = $0 }), in: ...Date.now, displayedComponents: .date)
+                .labelsHidden()
+        } else if isChoosing {
+            DatePicker(T("import.date"), selection: $draft, in: ...Date.now, displayedComponents: .date).labelsHidden()
+            Button(T("import.date.use")) { date = draft }.buttonStyle(.formText)
+        } else {
+            Button(T("import.date.set")) { isChoosing = true }.buttonStyle(.formText)
+        }
     }
 }
 

@@ -10,7 +10,10 @@ final class OutlineTests: XCTestCase {
     }
 
     private func outline(_ variation: ExampleBody.Variation = .init(), scale: Double = 0.86, center: Double = 0.5) throws -> BodyOutline {
-        try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: variation, scale: scale, center: center)))
+        var line = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: variation, scale: scale, center: center)))
+        // Wie mit der Kamera der App: gleiche Neigung, gleiche Kleidung.
+        line.capture = CaptureInfo(pitch: 0, outfit: "a")
+        return line
     }
 
     private func area(_ points: [CGPoint]) -> Double {
@@ -94,9 +97,9 @@ final class OutlineTests: XCTestCase {
     }
 
     func testKnownChangeIsMeasured() throws {
-        let comparison = OutlineComparison(before: try outline(.init(waist: 0.0055)), after: try outline(.init(shoulders: 0.004)))
+        let comparison = OutlineComparison(before: try outline(.init(waist: 0.0055)), after: try outline(.init(shoulders: 0.0078)))
         XCTAssertTrue(comparison.isComparable)
-        XCTAssertEqual(comparison.shoulders?.percent ?? 0, 3, accuracy: 1)
+        XCTAssertEqual(comparison.shoulders?.percent ?? 0, 4, accuracy: 1)
         XCTAssertEqual(comparison.waist?.percent ?? 0, -6, accuracy: 1)
         XCTAssertEqual(comparison.shoulders?.text.hasPrefix("+"), true)
         XCTAssertEqual(comparison.waist?.text.hasPrefix("−"), true)
@@ -173,7 +176,8 @@ final class OutlineTests: XCTestCase {
     // MARK: Der blaue Spalt
 
     private func makeStory(_ first: ExampleBody.Variation, _ newest: ExampleBody.Variation, scale: Double = 0.86) throws -> LineStory {
-        LineStory(newest: try outline(newest), first: (date: Date(timeIntervalSince1970: 0), outline: try outline(first, scale: scale)))
+        let old = try outline(first, scale: scale), new = try outline(newest)
+        return LineStory(newest: new, first: (date: Date(timeIntervalSince1970: 0), outline: old), comparison: OutlineComparison(before: old, after: new))
     }
 
     private func gap(_ story: LineStory) -> [[CGPoint]] {
@@ -181,7 +185,7 @@ final class OutlineTests: XCTestCase {
     }
 
     func testMeasuredChangeIsBlueOnBothSides() throws {
-        let story = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0045))
+        let story = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0078))
         XCTAssertEqual(story.sides, LineGap.Sides(shoulders: .wider, waist: .narrower))
         XCTAssertTrue(story.showsGap)
         // Schulter links und rechts, Taille links und rechts.
@@ -196,7 +200,7 @@ final class OutlineTests: XCTestCase {
     }
 
     func testWiderAndNarrowerHaveTheirOwnSign() throws {
-        let sides = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0045)).sides
+        let sides = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0078)).sides
         XCTAssertEqual(sides.only(.wider), LineGap.Sides(shoulders: .wider))
         XCTAssertEqual(sides.only(.narrower), LineGap.Sides(waist: .narrower))
         let change = OutlineComparison.Change(percent: -6)
@@ -233,16 +237,17 @@ final class OutlineTests: XCTestCase {
             CheckIn(date: Date(timeIntervalSince1970: day * 86_400), outline: line, analysis: nil)
         }
         let cut = try outline(scale: 1.1)
-        let list = [checkIn(0, cut), checkIn(1, try outline(.init(waist: 0.0055))), checkIn(15, nil), checkIn(43, try outline(.init(shoulders: 0.0045)))]
+        let list = [checkIn(0, cut), checkIn(1, try outline(.init(waist: 0.0055))), checkIn(15, nil),
+                    checkIn(29, try outline(.init(shoulders: 0.0075))), checkIn(43, try outline(.init(shoulders: 0.0078)))]
         let story = try XCTUnwrap(LineStory(list))
         // Das abgeschnittene erste Foto zählt nicht als Anfang.
         XCTAssertEqual(story.since, list[1].date)
         XCTAssertTrue(story.showsGap)
         XCTAssertNil(LineStory([checkIn(0, nil)]))
         let lines = HistoryLines(list).lines
-        XCTAssertEqual(lines.map(\.isStart), [false, true, false, false])
+        XCTAssertEqual(lines.map(\.isStart), [false, true, false, false, false])
         XCTAssertNil(lines[0].story)
-        XCTAssertEqual(HistoryLines(list).latest?.shoulders?.percent, 3)
+        XCTAssertEqual(HistoryLines(list).latest?.shoulders?.percent, 4)
     }
 
     // MARK: Kleidung
@@ -320,7 +325,9 @@ final class OutlineTests: XCTestCase {
     /// Unter einem weiten Ärmel liegt die Achsel tiefer. Der Spalt beginnt erst darunter und springt nie quer über den Arm.
     func testGapNeverCrossesTheArm() throws {
         let old = try rawShirtLine().withoutSleeves(), new = try rawShirtLine("beispiel-heute").withoutSleeves()
-        let story = LineStory(newest: new, first: (date: Date(timeIntervalSince1970: 0), outline: old))
+        // Die Beispielfotos unterscheiden sich um rund 3 % und gelten damit als gleich; hier zählt nur die Form des Spalts.
+        let change = OutlineComparison(issues: [], shoulders: .init(percent: 0), waist: .init(percent: -5))
+        let story = LineStory(newest: new, first: (date: Date(timeIntervalSince1970: 0), outline: old), comparison: change)
         XCTAssertEqual(story.sides, LineGap.Sides(waist: .narrower))
         let pieces = gap(story)
         XCTAssertEqual(pieces.count, 2)

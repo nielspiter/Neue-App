@@ -86,14 +86,16 @@ enum RegionLevel: Int, Comparable {
     }
 }
 
-/// Veränderung zwischen zwei Check-ins in Worten. Kleine Schwankungen gelten als „etwa gleich“,
-/// weil ein Foto keine feinen Unterschiede belegen kann.
+/// Veränderung zwischen zwei Check-ins in Worten. Eine Note Unterschied gilt als „etwa gleich“:
+/// So viel schwankt die Schätzung auch bei unverändertem Körper.
 enum Trend {
     case up, same, down
 
+    static let step = 2.0
+
     init(before: Double, after: Double) {
         let delta = after - before
-        if delta >= 1 { self = .up } else if delta <= -1 { self = .down } else { self = .same }
+        if delta >= Self.step { self = .up } else if delta <= -Self.step { self = .down } else { self = .same }
     }
 
     var title: String {
@@ -131,16 +133,12 @@ enum BodyFatChange {
         }
     }
 
-    /// -2 deutlich niedriger … 2 deutlich höher.
+    /// -2 deutlich niedriger … 2 deutlich höher. Solange sich die gezeigten Spannen überlappen oder berühren, 0: Der Wert kann gleich sein.
     static func step(before: BodyFatRange, after: BodyFatRange) -> Int {
-        let delta = after.mid - before.mid
-        switch delta {
-        case ..<(-4): return -2
-        case ..<(-1.5): return -1
-        case ...1.5: return 0
-        case ...4: return 1
-        default: return 2
-        }
+        let old = before.shown, new = after.shown
+        let gap = new.low > old.high ? new.low - old.high : new.high < old.low ? new.high - old.low : 0
+        guard gap != 0 else { return 0 }
+        return (gap > 0 ? 1 : -1) * (abs(gap) > 3 ? 2 : 1)
     }
 }
 
@@ -224,8 +222,20 @@ final class CheckIn {
 
     var outline: BodyOutline? {
         guard let outlineData else { return nil }
-        return try? JSONDecoder().decode(BodyOutline.self, from: outlineData)
+        return OutlineCache.shared.outline(outlineData)
     }
+
+    /// Kleidung nachtragen, wenn jemand bei einem späteren Foto „dasselbe wie an diesem Tag“ antwortet.
+    func setOutfit(_ outfit: String) {
+        guard var line = outline else { return }
+        var capture = line.capture ?? CaptureInfo()
+        capture.outfit = outfit
+        line.capture = capture
+        if let data = try? JSONEncoder().encode(line) { outlineData = data }
+    }
+
+    /// Für jeden Vergleich in der App (`PhotoSeries`).
+    var bodyPhoto: BodyPhoto { BodyPhoto(date: date, outline: outline) }
 
     var photoData: Data? { PhotoVault.load(photoFile) ?? photo }
 
@@ -282,6 +292,7 @@ enum CheckInStore {
         PhotoVault.remove(names)
         PhotoVault.clearCaches()
         PhotoCache.shared.clear()
+        OutlineCache.shared.clear()
     }
 
     static func deleteEverything(in context: ModelContext) {
@@ -293,6 +304,7 @@ enum CheckInStore {
         PhotoVault.removeAll()
         PhotoVault.clearCaches()
         PhotoCache.shared.clear()
+        OutlineCache.shared.clear()
     }
 
     /// Fotos aus früheren Fassungen in den geschützten Ordner umziehen und fehlende Körperlinien nachziehen.
@@ -334,6 +346,26 @@ final class PhotoCache: @unchecked Sendable {
     func clear() { images.removeAllObjects() }
 }
 
+/// Gelesene Körperlinien im Arbeitsspeicher: Der Vergleich sieht bei jedem Zeichnen alle Fotos durch.
+final class OutlineCache: @unchecked Sendable {
+    static let shared = OutlineCache()
+    private final class Entry {
+        let outline: BodyOutline?
+        init(_ outline: BodyOutline?) { self.outline = outline }
+    }
+    private let entries = NSCache<NSData, Entry>()
+
+    func outline(_ data: Data) -> BodyOutline? {
+        let key = data as NSData
+        if let known = entries.object(forKey: key) { return known.outline }
+        let outline = try? JSONDecoder().decode(BodyOutline.self, from: data)
+        entries.setObject(Entry(outline), forKey: key)
+        return outline
+    }
+
+    func clear() { entries.removeAllObjects() }
+}
+
 /// Von Hand eingetragenes Gewicht oder Taillenmaß (Maßband), ohne Foto.
 @Model
 final class BodyMeasure {
@@ -360,6 +392,16 @@ final class Workout {
         self.date = date
         self.focus = focus.joined(separator: ",")
     }
+}
+
+extension PhotoSeries {
+    /// - Parameter checkIns: ältester zuerst.
+    init(_ checkIns: [CheckIn]) { photos = checkIns.map(\.bodyPhoto) }
+}
+
+extension LineStory {
+    /// - Parameter checkIns: ältester zuerst. `nil`, wenn es noch keine brauchbare Linie gibt.
+    init?(_ checkIns: [CheckIn]) { self.init(PhotoSeries(checkIns)) }
 }
 
 extension Array where Element == Workout {

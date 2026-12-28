@@ -21,17 +21,21 @@
   `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
   Ärmelkanten und Stofffalten glättet `SleeveLine.swift` nur in der gezeichneten Linie; gemessen wird vorher an der Maske.
   Direkt auf dem Foto läuft die Linie um die Ärmel herum (`onPhoto`).
-- **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
-  oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
-- **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Er steht nur an Schulter
+- **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Kleidung, Haltung, Neigung, Abstand
+  oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 4 % (Schultern) und 5 % (Taille) gilt als gleich, bei
+  unbekannter Neigung unter 6 % und 7 %. Eine Veränderung steht erst da, wenn ein zweites Foto sie bestätigt, sonst „noch unsicher“
+  (`Evidence.swift`: `PhotoSeries`).
+- **Startbild:** das älteste Foto, das für sich taugt und zum neuen passt. Ein untaugliches erstes Foto sperrt nichts mehr.
+- **Kleidung:** kurze Frage nach der Aufnahme („Ja, wie am …“). Ohne Antwort oder bei anderer Kleidung kein Vergleich.
+- **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste Linie gegen ihr Startbild. Er steht nur an Schulter
   und Rumpfseite, nur in der gemessenen Richtung und nie bei „gleich“ oder ungleichen Aufnahmen. Bewegte Arme zählen nicht.
 - **Verlauf mit echten Abständen:** die Linie über die volle Breite, die Startlinie blass dahinter (`HistoryFigure`); jedes Foto auf seinem Datum, antippen zeigt seine Linie, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
   (`HistoryAxis`). Umschaltbar auf Taille, Körperfett, Muskeln, Gewicht und Maßband.
 - **Zeitleiste im Vergleich:** Am Punkt ziehen, und die Linie wandert von Foto zu Foto. Zwischenstände sind als gerechnet
   beschriftet, nach dem Loslassen rastet der Punkt am nächsten Foto ein (`LineMorph`, `LineTimeline`).
-- **Prüfung gleich nach der Aufnahme:** Passt das Foto zum letzten? Sonst steht der Grund da, solange das iPhone noch
+- **Prüfung gleich nach der Aufnahme:** Passt das Foto zum Startbild? Sonst steht der Grund da, solange das iPhone noch
   aufgebaut ist (`ShotCheck`, nur auf dem iPhone).
-- **Eigene Kamera:** die letzte Körperlinie hell im abgedunkelten Bild als Schablone (ausblendbar), Selbstauslöser 3 oder 10 Sekunden mit
+- **Eigene Kamera:** Der Lagesensor führt zur Neigung des Startbilds. Die Körperlinie des Startbilds steht hell im abgedunkelten Bild als Schablone (ausblendbar), Selbstauslöser 3 oder 10 Sekunden mit
   Lampen-Blinken.
 - **Ältere Fotos einlesen** mit dem Aufnahmedatum aus dem Bild, ohne KI und gratis.
 - Vergleich als Linie, mit Schieber oder zwei Fotos; Fotos werden automatisch auf gleiche Größe gebracht.
@@ -52,7 +56,10 @@
 - Listen zeigen die gezeichnete Linie statt des Körperfotos.
 - Keine Aussagen zur Körperhaltung (das macht Haltungscheck); das Feld `posture` der KI wird nicht angezeigt.
 - Fett-Ziele werden bei niedrigem BMI oder „belastet mich sehr“ zu „Fit bleiben“ (`effectiveGoal`), auch gegenüber der KI.
-- Kein Abnehm-Rat bei niedrigem BMI (< 18,5) oder sehr niedriger Schätzung; Hilfe-Karte statt Definitions-Tipps.
+- Schwangerschaft, Zeit nach der Geburt und niedriger BMI (< 18,5): keine Auswertung, keine Zahlen, kein Vergleich, Ziel „Fit bleiben“,
+  Fotos höchstens alle 2 Wochen geplant, höchstens 4 Trainings. Derselbe Hinweis auf allen Seiten (`Care`). Die Angabe wird nie gesendet.
+- Sehr niedrige Körperfett-Schätzung oder Hinweis der KI: Zahlen und Veränderungen bleiben überall weg, Hilfe-Karte statt Definitions-Tipps.
+- Fotos aus der Zeit vor dem 18. Geburtstag (nach Aufnahmedatum) nimmt die App nicht an.
 - Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 
 ## Braucht Inhaber
@@ -70,11 +77,11 @@ kommen von der gezeichneten Figur, und das steht unter dem Foto. Auch die Kamera
 
 ## Datenblatt: was das iPhone verlässt
 
-Stand 2026-12-22. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Auswerten“ wählt.
+Stand 2026-12-28. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Auswerten“ wählt.
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
-| Foto (1 bis 3) | neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
+| Foto (1 bis 3) | Kopf vorher auf dem iPhone schwarz verdeckt (`FaceCover.swift`; nicht gefunden = nichts gesendet), neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
 | App-Kennung, Sprache, Region | Sprache der Antwort | bei jeder Auswertung | wie oben |
 | Geräte-Kennung (X-Device-Id) | zufällig, ohne Personenbezug, nur für die Begrenzung der Anfragen | bei jeder Auswertung | nur Vermittler |
 | Geschlecht, Alter, Größe, Gewicht | Körperfett-Spanne | bei jeder Auswertung | wie oben |
@@ -82,8 +89,8 @@ Stand 2026-12-22. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Aus
 | „Zahlen ausblenden“ | Texte ohne Körperfett-Bezug | wenn eingestellt | wie oben |
 | Ergänzung des Nutzers (Freitext) | neue Einschätzung | nur wenn eingetragen | wie oben |
 
-Nie gesendet: Körperlinie und ihre Maße, Taille, Verlauf, frühere Ergebnisse, eingelesene und ohne KI gespeicherte Fotos,
-Antwort zum Körperbild, Name.
+Nie gesendet: Körperlinie und ihre Maße, Neigung, Höhe, Kleidung, Schwangerschaft oder Geburt, Taille, Verlauf, frühere Ergebnisse, eingelesene und ohne KI gespeicherte Fotos,
+Antwort zum Körperbild (nur ihre Folge: geändertes Ziel, „Zahlen ausblenden“), Name.
 
 ## Was auf dem iPhone liegt
 Fotos, Körperlinien, KI-Ergebnisse, Gewicht, Taille, Training, Plan mit Fragebogen-Antworten, Abzeichen, Einstellungen.

@@ -40,8 +40,10 @@ struct ProgressScreen: View {
     private var plan: BodyPlan? { planStore.plan }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// „Zahlen ausblenden“: kein Körperfett, kein Gewicht, kein Maß.
-    private var hidesNumbers: Bool { plan?.hideBodyFat ?? false }
-    private var metrics: [Metric] { hidesNumbers ? [.shoulders, .level] : Metric.allCases }
+    private var hidesNumbers: Bool { plan?.hidesNumbers == true || care != nil }
+    private var care: Care? { Care.needed(plan: plan, checkIns: checkIns) }
+    /// Bei einem Schutzhinweis nur die Linien: keine Stufen, keine Werte.
+    private var metrics: [Metric] { care != nil ? [.shoulders] : hidesNumbers ? [.shoulders, .level] : Metric.allCases }
     private var current: Metric {
         if let metric, metrics.contains(metric) { return metric }
         if checkIns.isEmpty, !hidesNumbers { return .weight }
@@ -49,10 +51,11 @@ struct ProgressScreen: View {
     }
 
     var body: some View {
-        let lines = HistoryLines(checkIns)
+        let lines = HistoryLines(checkIns, comparesNothing: care != nil)
         return NavigationStack {
             GeometryReader { geo in
                 FormPage(title: headline(lines), fold: checkIns.isEmpty && !isLarge ? geo.size.height : nil) {
+                    if let care { CareNote(text: care.text).foldGap(16) }
                     if checkIns.isEmpty, measures.isEmpty {
                         empty
                     } else {
@@ -83,6 +86,7 @@ struct ProgressScreen: View {
     private func headline(_ lines: HistoryLines) -> String {
         guard current == .shoulders, !hidesNumbers, let change = lines.latest?.shoulders else { return T("hist.title") }
         if ScreenshotSupport.showsExamples { return change.exampleSentence(numbered: true) }
+        if change.isOpen { return T("hist.title") }
         if change.isSame { return T("hist.shoulders.same") }
         return change.percent > 0 ? T("hist.shoulders.wider", change.percent) : T("hist.shoulders.narrower", -change.percent)
     }
@@ -164,6 +168,9 @@ struct ProgressScreen: View {
             .id("\(current.rawValue)\(region.rawValue)")
         }
         controls.foldGap(16)
+        if !hidesNumbers, current.part != nil, let picked = shownIndex(shown), lines.lines[picked].story?.comparison?.isOpen == true {
+            Text(T("measure.open")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
+        }
         if let caption, !shown.isEmpty {
             Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
         }
@@ -335,8 +342,8 @@ struct ProgressScreen: View {
             if isDone, let start = lines.lines.first(where: { $0.isStart })?.story { return .figure(start.newest) }
             return tape(checkIns.count, 1)
         case "compare_ready":
-            // Das zweite Foto, dessen Datum daneben steht, nicht das neueste: So sagen Bild, Datum und Zeitachse dasselbe.
-            if isDone, lines.lines.count > 1, let story = lines.lines[1].story { return .shoulder(story) }
+            // Das erste Foto mit Startbild, dessen Datum daneben steht, nicht das neueste: So sagen Bild, Datum und Zeitachse dasselbe.
+            if isDone, let story = firstCompared.flatMap({ lines.lines[$0].story }) { return .shoulder(story) }
             return tape(checkIns.count, 2)
         case "checkins_4": return tape(checkIns.count, 4)
         case "workouts_10": return tape(workouts.count, 10)
@@ -347,12 +354,18 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Erstes Foto, das sich mit einem älteren vergleichen lässt.
+    private var firstCompared: Int? {
+        let series = PhotoSeries(checkIns)
+        return checkIns.indices.first { series.reference(for: $0) != nil }
+    }
+
     /// Bei den Foto-Abzeichen zählt der Tag des Fotos, auch wenn es erst später eingelesen wurde.
     private func reachedDate(_ id: String) -> Date? {
         guard let unlocked = badges.unlocked[id] else { return nil }
         switch id {
         case "first_checkin": return checkIns.first?.date ?? unlocked
-        case "compare_ready": return checkIns.count > 1 ? checkIns[1].date : unlocked
+        case "compare_ready": return firstCompared.map { checkIns[$0].date } ?? unlocked
         default: return unlocked
         }
     }
@@ -477,26 +490,31 @@ struct BadgeSign: View {
     }
 }
 
-/// Alle Körperlinien im Vergleich zur ersten brauchbaren.
+/// Alle Körperlinien, jede im Vergleich zu ihrem Startbild (`PhotoSeries`).
 struct HistoryLines {
     struct Line {
         let date: Date
         /// `nil` = keine brauchbare Linie auf diesem Foto.
         let story: LineStory?
+        /// Startbild: taugt zum Vergleichen, und es gibt kein älteres, das dazu passt.
         let isStart: Bool
     }
 
     let lines: [Line]
 
     /// - Parameter checkIns: ältester zuerst.
-    init(_ checkIns: [CheckIn]) {
-        let outlines = checkIns.map { checkIn in checkIn.outline.flatMap { $0.isCutOff ? nil : $0 } }
-        let first = outlines.firstIndex { $0 != nil }
+    ///   - comparesNothing: Schutzhinweis, nur Linien ohne Vergleich.
+    init(_ checkIns: [CheckIn], comparesNothing: Bool = false) {
+        let series = PhotoSeries(checkIns)
+        let references = checkIns.indices.map { series.reference(for: $0) }
+        let first = series.photos.firstIndex { $0.isUsable }
         lines = checkIns.indices.map { index in
-            guard let outline = outlines[index] else { return Line(date: checkIns[index].date, story: nil, isStart: false) }
-            guard let first, first != index else { return Line(date: checkIns[index].date, story: LineStory(newest: outline, first: nil), isStart: true) }
-            let story = LineStory(newest: outline, first: (date: checkIns[first].date, outline: outlines[first]))
-            return Line(date: checkIns[index].date, story: story, isStart: false)
+            // Startbild ist das erste brauchbare Foto und jedes ohne älteres passendes, mit dem ein späteres verglichen wird.
+            let isStart = references[index] == nil && (index == first || references.contains(index))
+            guard !series.photos[index].isCutOff, let story = LineStory(series, at: index) else {
+                return Line(date: checkIns[index].date, story: nil, isStart: false)
+            }
+            return Line(date: checkIns[index].date, story: comparesNothing || isStart ? story.lineOnly : story, isStart: isStart)
         }
     }
 

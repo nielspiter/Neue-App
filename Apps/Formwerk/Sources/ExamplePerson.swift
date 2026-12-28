@@ -41,12 +41,10 @@ private enum ExampleFile {
 struct ExampleNote: View {
     /// Stehen Zahlen auf derselben Seite, sagt der Satz, dass sie nicht aus diesen Fotos stammen.
     var hasNumbers = true
-    /// Der Wert direkt auf dem Foto stammt aus dessen eigener Linie; nur die übrigen Zahlen sind Beispiele.
-    var isMeasured = false
 
     private var text: String {
         guard hasNumbers else { return T("example.person") }
-        return T("example.person") + " " + (isMeasured ? T("example.numbers.photo") : T("example.numbers"))
+        return T("example.person") + " " + T("example.numbers")
     }
 
     var body: some View {

@@ -16,7 +16,9 @@ final class RevisionTests: XCTestCase {
     }
 
     private func outline(_ variation: ExampleBody.Variation = .init(), scale: Double = 0.86) throws -> BodyOutline {
-        try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: variation, scale: scale)))
+        var line = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: variation, scale: scale)))
+        line.capture = CaptureInfo(pitch: 0, outfit: "a")
+        return line
     }
 
     // MARK: Plan
@@ -135,17 +137,24 @@ final class RevisionTests: XCTestCase {
     // MARK: Fotos vergleichen
 
     func testShotCheck() throws {
+        let now = try day(14)
+        func check(_ line: BodyOutline?, _ earlier: BodyOutline?...) -> ShotCheck {
+            ShotCheck(outline: line, date: now, earlier: earlier.map { BodyPhoto(date: start, outline: $0) })
+        }
         let last = try outline()
-        XCTAssertTrue(ShotCheck(outline: try outline(), last: nil).isGood)
-        XCTAssertFalse(ShotCheck(outline: try outline(), last: nil).hasReference)
-        let match = ShotCheck(outline: try outline(.init(waist: 0.003)), last: last)
+        XCTAssertTrue(check(try outline()).isGood)
+        XCTAssertFalse(check(try outline()).hasReference)
+        let match = check(try outline(.init(waist: 0.003)), last)
         XCTAssertTrue(match.isGood)
-        XCTAssertTrue(match.hasReference)
-        XCTAssertEqual(ShotCheck(outline: nil, last: last).hints, [T("check.missing")])
-        XCTAssertTrue(ShotCheck(outline: try outline(scale: 1.1), last: last).issues.contains(.cutOff))
-        XCTAssertTrue(ShotCheck(outline: try outline(scale: 0.6), last: last).issues.contains(.distance))
-        // Ein unbrauchbares altes Foto wird nicht dem neuen angelastet.
-        XCTAssertTrue(ShotCheck(outline: try outline(), last: try outline(scale: 1.1)).isGood)
+        XCTAssertEqual(match.reference, start)
+        XCTAssertEqual(check(nil, last).hints, [T("check.missing")])
+        XCTAssertTrue(check(try outline(scale: 1.1), last).issues.contains(.cutOff))
+        XCTAssertTrue(check(try outline(scale: 0.6), last).issues.contains(.distance))
+        // Ein unbrauchbares altes Foto wird nicht dem neuen angelastet: Das neue wird das Startbild.
+        let fresh = check(try outline(), try outline(scale: 1.1))
+        XCTAssertTrue(fresh.isGood)
+        XCTAssertTrue(fresh.becomesStart)
+        XCTAssertFalse(fresh.hasReference)
     }
 
     func testNoTrendFromUnequalPhotos() throws {

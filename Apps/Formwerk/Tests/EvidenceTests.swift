@@ -1,0 +1,243 @@
+import XCTest
+@testable import Formwerk
+
+/// Ab wann ein Foto eine Veränderung belegt (F1, F2, F5): Kleidung, Neigung, Höhe, Startbild, Bestätigung, Fehlalarme.
+final class EvidenceTests: XCTestCase {
+    private func line(_ variation: ExampleBody.Variation = .init(), scale: Double = 0.86, pitch: Double? = 0, outfit: String? = "a") throws -> BodyOutline {
+        var line = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: variation, scale: scale)))
+        line.capture = CaptureInfo(pitch: pitch, outfit: outfit)
+        return line
+    }
+
+    private func photo(_ day: Double, _ line: BodyOutline?) -> BodyPhoto {
+        BodyPhoto(date: Date(timeIntervalSince1970: day * 86_400), outline: line)
+    }
+
+    /// Dieselbe Linie mit anderen Breiten, in Prozent.
+    private func scaled(_ line: BodyOutline, shoulders: Double = 0, waist: Double = 0) -> BodyOutline {
+        func stretched(_ span: BodyOutline.Span?, _ percent: Double) -> BodyOutline.Span? {
+            span.map { old in
+                let extra = old.width * percent / 200
+                return BodyOutline.Span(left: old.left - extra, right: old.right + extra, y: old.y)
+            }
+        }
+        var copy = line
+        copy.shoulders = stretched(line.shoulders, shoulders)
+        copy.waist = stretched(line.waist, waist)
+        return copy
+    }
+
+    /// Arme liegen am Rumpf an: Taille nicht messbar.
+    private func armsAtTheBody() throws -> BodyOutline {
+        var line = try line()
+        line.armsAreFree = false
+        return line
+    }
+
+    // MARK: Kleidung und Neigung
+
+    func testOnlySameClothesAreCompared() throws {
+        let start = try line()
+        XCTAssertTrue(OutlineComparison(before: start, after: try line()).isComparable)
+        for outfit in ["b", nil] {
+            let comparison = OutlineComparison(before: start, after: try line(.init(waist: 0.0055), outfit: outfit))
+            XCTAssertEqual(comparison.issues, [.clothes])
+            XCTAssertNil(comparison.waist)
+        }
+        // Zwei Fotos ohne Antwort sind nicht „dieselbe Kleidung“.
+        XCTAssertEqual(OutlineComparison(before: try line(outfit: nil), after: try line(outfit: nil)).issues, [.clothes])
+        XCTAssertEqual(AlignmentIssue.clothes.hint, T("align.clothes"))
+    }
+
+    func testDifferentCameraAngleIsNotCompared() throws {
+        let start = try line()
+        XCTAssertEqual(OutlineComparison(before: start, after: try line(pitch: 5)).issues, [.angle])
+        XCTAssertEqual(OutlineComparison(before: start, after: try line(pitch: -5)).issues, [.angle])
+        XCTAssertTrue(OutlineComparison(before: start, after: try line(pitch: 3)).isComparable)
+        XCTAssertEqual(AlignmentIssue.angle.hint, T("align.angle"))
+    }
+
+    func testThresholds() throws {
+        let start = try line()
+        func change(_ after: BodyOutline) -> [Int?] {
+            let found = OutlineComparison(before: start, after: after)
+            return [found.shoulders?.percent, found.waist?.percent]
+        }
+        XCTAssertEqual(change(scaled(start, shoulders: 3.8, waist: -4.8)), [0, 0])
+        XCTAssertEqual(change(scaled(start, shoulders: 4.2, waist: -5.2)), [4, -5])
+        // Neigung unbekannt (Mediathek, ältere Fotos): Der Unterschied muss größer sein.
+        var unknown = scaled(start, shoulders: 5.6, waist: -6.6)
+        unknown.capture?.pitch = nil
+        XCTAssertEqual(change(unknown), [0, 0])
+        unknown = scaled(start, shoulders: 6.4, waist: -7.4)
+        unknown.capture?.pitch = nil
+        XCTAssertEqual(change(unknown), [6, -7])
+    }
+
+    // MARK: Bestätigung durch ein zweites Foto
+
+    func testChangeNeedsASecondPhoto() throws {
+        let start = try line(), narrow = scaled(start, waist: -7)
+        let first = PhotoSeries(photos: [photo(0, start), photo(14, start), photo(28, narrow)])
+        let open = first.comparison(from: 0, to: 2)
+        XCTAssertEqual(open.waist?.isOpen, true)
+        XCTAssertEqual(open.waist?.isSame, true)
+        XCTAssertEqual(open.waist?.text, T("measure.unsure"))
+        XCTAssertTrue(open.isOpen)
+        XCTAssertFalse(try XCTUnwrap(LineStory(first)).showsGap)
+
+        let second = PhotoSeries(photos: first.photos + [photo(42, scaled(start, waist: -6.8))])
+        XCTAssertEqual(second.comparison(from: 0, to: 3).waist?.percent, -7)
+        XCTAssertFalse(second.comparison(from: 0, to: 3).isOpen)
+        XCTAssertTrue(try XCTUnwrap(LineStory(second)).showsGap)
+        // Das nächste Foto bestätigt auch rückwirkend.
+        XCTAssertEqual(second.comparison(from: 0, to: 2).waist?.percent, -7)
+    }
+
+    func testOppositeOrTooEarlyPhotoConfirmsNothing() throws {
+        let start = try line()
+        let opposite = PhotoSeries(photos: [photo(0, start), photo(14, scaled(start, waist: 7)), photo(28, scaled(start, waist: -7))])
+        XCTAssertEqual(opposite.comparison(from: 0, to: 2).waist?.isOpen, true)
+        // Zwei Fotos vom selben Tag sind nur ein Beleg.
+        let sameDay = PhotoSeries(photos: [photo(0, start), photo(28, scaled(start, waist: -7)), photo(28.01, scaled(start, waist: -7))])
+        XCTAssertEqual(sameDay.comparison(from: 0, to: 2).waist?.isOpen, true)
+        let later = PhotoSeries(photos: [photo(0, start), photo(24, scaled(start, waist: -7)), photo(28, scaled(start, waist: -7))])
+        XCTAssertEqual(later.comparison(from: 0, to: 2).waist?.percent, -7)
+    }
+
+    /// Je 1 % von Foto zu Foto fällt zwischen zwei Terminen nie auf, gegen das Startbild schon.
+    func testSlowChangeIsFoundAgainstTheStart() throws {
+        let start = try line()
+        let series = PhotoSeries(photos: (0...8).map { photo(Double($0) * 14, scaled(start, waist: -Double($0))) })
+        XCTAssertEqual(OutlineComparison(before: series.photos[7].outline, after: series.photos[8].outline).waist?.percent, 0)
+        XCTAssertEqual(series.reference(for: 8), 0)
+        XCTAssertEqual(try XCTUnwrap(LineStory(series)).comparison?.waist?.percent, -8)
+    }
+
+    // MARK: Startbild
+
+    func testBadStartPhotoIsReplacedWithoutLosingHistory() throws {
+        let arms = try armsAtTheBody(), good = try line()
+        XCTAssertFalse(photo(0, arms).isUsable, "Arme am Körper: Das Foto taugt nicht als Startbild")
+        // Bisher blockierte dieses erste Foto jeden späteren Vergleich.
+        let series = PhotoSeries(photos: [photo(0, arms), photo(14, good), photo(28, good)])
+        XCTAssertNil(series.reference(for: 1))
+        XCTAssertEqual(series.reference(for: 2), 1)
+        XCTAssertEqual(series.photos.count, 3)
+        XCTAssertTrue(try XCTUnwrap(LineStory(series)).comparison?.isComparable == true)
+        let check = ShotCheck(outline: good, date: Date(timeIntervalSince1970: 14 * 86_400), earlier: [photo(0, arms)])
+        XCTAssertTrue(check.isGood)
+        XCTAssertTrue(check.becomesStart)
+    }
+
+    func testFirstPhotoIsCheckedStrictly() throws {
+        XCTAssertTrue(ShotCheck(outline: try line(), earlier: []).isGood)
+        XCTAssertEqual(ShotCheck(outline: try armsAtTheBody(), earlier: []).hints, [T("check.arms")])
+        XCTAssertEqual(ShotCheck(outline: try line(.init(lean: 8)), earlier: []).hints, [T("check.tilt")])
+        XCTAssertFalse(ShotCheck(outline: try line(scale: 1.1), earlier: []).isGood)
+        XCTAssertFalse(ShotCheck(outline: nil, earlier: []).isGood)
+    }
+
+    func testCheckComparesWithTheSamePhotoAsTheApp() throws {
+        let start = try line(), other = try line(outfit: "b")
+        let earlier = [photo(0, start), photo(14, other)]
+        let check = ShotCheck(outline: start, date: Date(timeIntervalSince1970: 28 * 86_400), earlier: earlier)
+        XCTAssertTrue(check.isGood)
+        XCTAssertEqual(check.reference, earlier[0].date, "gleiche Kleidung geht vor dem neueren Foto")
+        let changed = ShotCheck(outline: try line(outfit: "c"), date: Date(timeIntervalSince1970: 28 * 86_400), earlier: earlier)
+        XCTAssertEqual(changed.issues, [.clothes])
+        XCTAssertTrue(changed.withoutClothes.isGood)
+    }
+
+    // MARK: Höhe, Führung, Kleidungsfrage
+
+    func testCameraHeightFollowsTiltAndPicture() throws {
+        let body = try line()
+        let middle = try XCTUnwrap(CaptureInfo.height(pitch: 0, fieldOfView: 60, outline: body))
+        XCTAssertEqual(middle, 0.5, accuracy: 0.03)
+        // Mensch steht gleich im Bild, die Kamera blickt aber nach oben: Sie steht tiefer.
+        XCTAssertLessThan(try XCTUnwrap(CaptureInfo.height(pitch: 10, fieldOfView: 60, outline: body)), middle - 0.1)
+        XCTAssertGreaterThan(try XCTUnwrap(CaptureInfo.height(pitch: -10, fieldOfView: 60, outline: body)), middle + 0.1)
+        XCTAssertNil(CaptureInfo.height(pitch: 0, fieldOfView: 0, outline: body))
+        XCTAssertNil(CaptureInfo.height(pitch: 0, fieldOfView: 60, outline: try line(scale: 1.1)))
+        var low = body, high = body
+        low.capture?.height = 0.5
+        high.capture?.height = 0.8
+        XCTAssertEqual(ShotCheck(outline: high, earlier: [photo(0, low)]).heightShift, 0.3, accuracy: 0.001)
+        XCTAssertEqual(ShotCheck(outline: low, earlier: [photo(0, low)]).heightShift, 0)
+    }
+
+    func testTiltGuideLeadsToTheStartPhoto() {
+        XCTAssertEqual(TiltGuide.make(pitch: 1, roll: 0, target: 0), .good)
+        XCTAssertEqual(TiltGuide.make(pitch: 6, roll: 0, target: 0), .down)
+        XCTAssertEqual(TiltGuide.make(pitch: -6, roll: 0, target: 0), .up)
+        XCTAssertEqual(TiltGuide.make(pitch: 6, roll: 0, target: 6), .good)
+        XCTAssertEqual(TiltGuide.make(pitch: 0, roll: 9, target: 0), .level)
+        // Hochkant gerade: die Schwerkraft zieht zur Unterkante.
+        XCTAssertEqual(TiltGuide.roll(gravityX: 0, gravityY: -1), 0, accuracy: 0.001)
+        XCTAssertEqual(TiltGuide.pitch(gravityZ: 0, isFront: false), 0, accuracy: 0.001)
+        // Bildschirm schräg nach unten: Die Rückkamera blickt nach oben, die vordere nach unten.
+        XCTAssertEqual(TiltGuide.pitch(gravityZ: 0.5, isFront: false), 30, accuracy: 0.001)
+        XCTAssertEqual(TiltGuide.pitch(gravityZ: 0.5, isFront: true), -30, accuracy: 0.001)
+        XCTAssertEqual(Set([TiltGuide.up, .down, .level, .good].map(\.text)).count, 4)
+    }
+
+    func testClothesChoicesNameEachOutfitOnce() throws {
+        let photos = [photo(0, try line(outfit: nil)), photo(7, try line(outfit: "a")), photo(14, try line(outfit: "b")),
+                      photo(21, try line(outfit: "a")), photo(28, nil)]
+        XCTAssertEqual(OutfitOption.options(from: photos).map(\.outfit), ["a", "b", nil])
+        XCTAssertEqual(OutfitOption.options(from: photos).map(\.date), [photos[3].date, photos[2].date, photos[0].date])
+        XCTAssertTrue(OutfitOption.options(from: []).isEmpty)
+        XCTAssertNotEqual(OutfitOption.newID(), OutfitOption.newID())
+    }
+
+    /// Ältere Einträge ohne Neigung und Kleidung bleiben lesbar.
+    func testOldLinesStillOpen() throws {
+        let line = try line()
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(line)) as? [String: Any])
+        fields["capture"] = nil
+        let old = try JSONDecoder().decode(BodyOutline.self, from: JSONSerialization.data(withJSONObject: fields))
+        XCTAssertNil(old.capture)
+        XCTAssertEqual(old.points, line.points)
+    }
+
+    // MARK: Fehlalarme
+
+    private struct Dice: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state &+= 0x9E37_79B9_7F4A_7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return z ^ (z >> 31)
+        }
+        mutating func noise(_ size: Double) -> Double {
+            let a = Double.random(in: 1e-12..<1, using: &self), b = Double.random(in: 0..<1, using: &self)
+            return size * (-2 * log(a)).squareRoot() * cos(2 * Double.pi * b)
+        }
+    }
+
+    /// Anteil der 12-Wochen-Verläufe (7 Fotos), in denen das letzte Foto eine Veränderung meldet.
+    /// Streuung je Foto: Schultern 1,2 %, Taille 1,6 % (sorgfältige Aufnahme, gleiche enge Kleidung).
+    private func reported(waistAtEnd: Double, rounds: Int = 300) throws -> Double {
+        let body = try line()
+        var dice = Dice(state: 42), hits = 0
+        for _ in 0..<rounds {
+            let photos = (0..<7).map { index in
+                photo(Double(index) * 14, scaled(body, shoulders: dice.noise(1.2), waist: waistAtEnd * Double(index) / 6 + dice.noise(1.6)))
+            }
+            let found = PhotoSeries(photos: photos).comparison(from: 0, to: 6)
+            if found.shoulders?.isSame == false || found.waist?.isSame == false { hits += 1 }
+        }
+        return Double(hits) / Double(rounds)
+    }
+
+    func testFewFalseAlarmsWithoutAnyChange() throws {
+        XCTAssertLessThanOrEqual(try reported(waistAtEnd: 0), 0.05)
+    }
+
+    func testRealChangeIsFound() throws {
+        XCTAssertGreaterThanOrEqual(try reported(waistAtEnd: -12), 0.8)
+    }
+}

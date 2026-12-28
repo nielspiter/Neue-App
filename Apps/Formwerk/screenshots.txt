@@ -5,12 +5,15 @@ light
 01-einstieg -shotStage 0
 01b-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 01c-einstieg-pl -shotStage 0 -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-1a-koerperbild -shotStage 0 -shotQuestion 9
-1b-erstes-foto -shotStage 0 -shotQuestion 11
+1d-schwangerschaft -shotStage 0 -shotQuestion 2
+1a-koerperbild -shotStage 0 -shotQuestion 10
+1b-erstes-foto -shotStage 0 -shotQuestion 12
+1e-schwangerschaft-groesste-schrift -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 2a-start-leer -shotStage 2 -startTab home
 5a-verlauf-leer -shotStage 2 -startTab progress
 9a-vergleich-leer -shotStage 2 -startTab compare
 1c-plan -shotStage 1 -seedDemo YES
+1f-plan-groesste-schrift -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-start -shotStage 2 -seedDemo YES -startTab home
 2b-start-fr -shotStage 2 -seedDemo YES -startTab home -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 2c-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
@@ -34,21 +37,55 @@ light
 6c-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 6d-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+01d-einstieg-dunkel -shotStage 0
+1g-schwangerschaft-dunkel -shotStage 0 -shotQuestion 2
+1h-plan-dunkel -shotStage 1 -seedDemo YES
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 5e-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab progress
 9g-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab compare
 10e-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
 6e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+3f-kamera-dunkel -shotStage 2 -seedDemo YES -shotCameraPreview YES
+3g-foto-pruefung-dunkel -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotOutfit YES
+3h-zustimmung-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 light
 03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
 3b-kamera-pl -shotStage 2 -seedDemo YES -shotCameraPreview YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 3c-kamera-groesste-schrift -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3d-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
+3i-foto-pruefung-kleidung-beantwortet -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotOutfit YES
+3j-foto-pruefung-groesste-schrift -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3e-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3k-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4b-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 4c-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 4d-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 4e-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+light
+# Kleinstes iPhone: Der Prüfzweig wechselt für „klein-…“ das Gerät, sonst entstehen sie auf dem üblichen.
+klein-01-einstieg -shotStage 0
+klein-02-schwangerschaft -shotStage 0 -shotQuestion 2
+klein-03-plan -shotStage 1 -seedDemo YES
+klein-04-start -shotStage 2 -seedDemo YES -startTab home
+klein-05-verlauf -shotStage 2 -seedDemo YES -startTab progress
+klein-06-vergleich -shotStage 2 -seedDemo YES -startTab compare
+klein-07-ich -shotStage 2 -seedDemo YES -startTab profile
+klein-08-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+klein-09-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+klein-10-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
+klein-11-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+klein-12-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+klein-13-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+klein-14-schutz-start -shotStage 2 -seedDemo YES -startTab home -shotCare expecting
+# Zuletzt: Schutzhinweis bei Schwangerschaft und niedrigem Gewicht. Legt den Beispiel-Verlauf neu an.
+7a-schutz-schwanger-start -shotStage 2 -seedDemo YES -startTab home -shotCare expecting
+7b-schutz-schwanger-verlauf -shotStage 2 -seedDemo YES -startTab progress -shotCare expecting
+7c-schutz-schwanger-vergleich -shotStage 2 -seedDemo YES -startTab compare -shotCare expecting
+7d-schutz-schwanger-plan -shotStage 1 -seedDemo YES -shotCare expecting
+7e-schutz-schwanger-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotCare expecting
+7f-schutz-gewicht-start -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi
+7g-schutz-gewicht-verlauf -shotStage 2 -seedDemo YES -startTab progress -shotCare lowbmi
+7h-schutz-gewicht-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 light

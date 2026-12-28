@@ -17,7 +17,7 @@ enum LineGap {
             self.waist = waist
         }
 
-        /// Unter 2 % oder bei ungleichen Aufnahmen bleibt alles `.same`, also ohne Blau.
+        /// Unter der Schwelle, ohne Bestätigung oder bei ungleichen Aufnahmen bleibt alles `.same`, also ohne Blau.
         init(_ comparison: OutlineComparison) {
             func direction(_ change: OutlineComparison.Change?) -> Direction {
                 guard let change, !change.isSame else { return .same }
@@ -148,38 +148,58 @@ extension OutlineComparison.Change {
     }
 }
 
-/// Die neueste Körperlinie und der Abstand zum ersten Foto. Überall in der App dieselbe Rechnung.
+/// Eine Körperlinie und der Abstand zu ihrem Startbild. Überall in der App dieselbe Rechnung.
 struct LineStory {
     let newest: [CGPoint]
     /// Leer, wenn es nur ein Foto gibt oder die Aufnahmen nicht zusammenpassen.
     let first: [CGPoint]
     let since: Date?
-    /// `nil`, solange es nur ein Foto gibt.
+    /// `nil`, solange es nichts zu vergleichen gibt.
     let comparison: OutlineComparison?
     let sides: LineGap.Sides
 
-    init(newest: BodyOutline, first: (date: Date, outline: BodyOutline?)?) {
+    /// - Parameter comparison: Ergebnis aus `PhotoSeries`; ein einzelnes Paar belegt noch keine Veränderung.
+    init(newest: BodyOutline, first: (date: Date, outline: BodyOutline?)? = nil, comparison: OutlineComparison? = nil) {
         self.newest = newest.points.map(newest.inBody)
         since = first?.date
-        let measured = first.map { OutlineComparison(before: $0.outline, after: newest) }
-        comparison = measured
-        sides = measured.map(LineGap.Sides.init) ?? LineGap.Sides()
-        if let old = first?.outline, measured?.isComparable == true {
+        self.comparison = comparison
+        sides = comparison.map(LineGap.Sides.init) ?? LineGap.Sides()
+        if let old = first?.outline, comparison?.isComparable == true {
             self.first = old.points.map(old.inBody)
         } else {
             self.first = []
         }
     }
 
-    /// - Parameter checkIns: ältester zuerst. `nil`, wenn es noch keine brauchbare Linie gibt.
-    init?(_ checkIns: [CheckIn]) {
-        guard let last = checkIns.last(where: { $0.outline?.isCutOff == false }), let newest = last.outline else { return nil }
-        guard let start = checkIns.first(where: { $0.outline?.isCutOff == false }), start.id != last.id else {
-            self.init(newest: newest, first: nil)
+    /// Linie eines Fotos gegen sein Startbild. Passt keines, steht der Grund im Vergleich. `nil` ohne brauchbare Linie.
+    init?(_ series: PhotoSeries, at index: Int) {
+        guard series.photos.indices.contains(index), let outline = series.photos[index].outline else { return nil }
+        // Ohne passendes Startbild gegen das letzte brauchbare: So nennt die App einen Grund, an dem man etwas ändern kann.
+        let start = series.reference(for: index) ?? series.photos[..<index].lastIndex { $0.isUsable }
+        guard let start else {
+            self.init(newest: outline)
             return
         }
-        self.init(newest: newest, first: (date: start.date, outline: start.outline))
+        self.init(newest: outline, first: (date: series.photos[start].date, outline: series.photos[start].outline),
+                  comparison: series.comparison(from: start, to: index))
     }
+
+    /// Die neueste brauchbare Linie.
+    init?(_ series: PhotoSeries) {
+        guard let last = series.photos.lastIndex(where: { !$0.isCutOff }) else { return nil }
+        self.init(series, at: last)
+    }
+
+    private init(newest: [CGPoint]) {
+        self.newest = newest
+        first = []
+        since = nil
+        comparison = nil
+        sides = LineGap.Sides()
+    }
+
+    /// Nur die Linie, ohne Vergleich: wenn Formwerk zum Schutz nichts bewertet (`Care`).
+    var lineOnly: LineStory { LineStory(newest: newest) }
 
     var showsGap: Bool { !sides.isEmpty }
 }

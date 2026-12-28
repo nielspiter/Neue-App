@@ -136,5 +136,121 @@ final class PrivacyTests: XCTestCase {
         let plan = BodyPlan.make(from: OnboardingAnswers(values: ["bodyFeel": "often"]))
         XCTAssertEqual(Set(AppRecipe.analysisContext(plan: plan, previous: nil).keys),
                        ["photos", "sex", "age", "height_cm", "weight_kg", "goal", "experience"])
+        XCTAssertTrue(german.contains("verdecktem Kopf"))
+        // Die Angabe zu Schwangerschaft oder Geburt steht nie in der Anfrage.
+        let expecting = BodyPlan.make(from: OnboardingAnswers(values: ["sex": "female", "expecting": "yes", "goal": "muscle"]))
+        let context = AppRecipe.analysisContext(plan: expecting, previous: nil)
+        XCTAssertFalse("\(context)".lowercased().contains("expect"))
+        XCTAssertFalse("\(context)".lowercased().contains("pregnan"))
+    }
+
+    // MARK: Kopf verdecken
+
+    func testHeadIsCoveredFromTheLineAlone() throws {
+        let line = try XCTUnwrap(ExampleBody.template)
+        let area = try XCTUnwrap(FaceCover.areas(faces: [], outline: line).first)
+        XCTAssertLessThan(Double(area.minY), line.top)
+        XCTAssertEqual(Double(area.maxY), line.top + line.bodyHeight * FaceCover.share, accuracy: 0.001)
+        // Jeder Punkt der Linie am Kopf liegt in der Fläche.
+        for point in line.points where Double(point.y) < line.top + line.bodyHeight * 0.12 {
+            XCTAssertTrue(area.contains(CGPoint(x: point.x / CGFloat(line.aspect), y: point.y)))
+        }
+    }
+
+    func testFaceIsCoveredWithMargin() throws {
+        let face = CGRect(x: 0.4, y: 0.1, width: 0.2, height: 0.1)
+        let area = try XCTUnwrap(FaceCover.areas(faces: [face], outline: nil).first)
+        XCTAssertTrue(area.contains(face))
+        XCTAssertGreaterThan(area.width, face.width * 1.5)
+        // Am Bildrand bleibt die Fläche im Bild.
+        let edge = try XCTUnwrap(FaceCover.areas(faces: [CGRect(x: 0, y: 0, width: 0.2, height: 0.1)], outline: nil).first)
+        XCTAssertGreaterThanOrEqual(edge.minX, 0)
+        XCTAssertGreaterThanOrEqual(edge.minY, 0)
+    }
+
+    /// Ohne gefundenen Kopf geht nichts hinaus.
+    func testNothingIsSentWithoutAHead() async {
+        XCTAssertTrue(FaceCover.areas(faces: [], outline: nil).isEmpty)
+        let empty = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
+        }
+        let covered = await FaceCover.cover([empty])
+        XCTAssertNil(covered)
+    }
+
+    // MARK: Plan, Zwischenspeicher, Datenblatt
+
+    func testPlanLivesInTheProtectedFolder() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("plan-\(UUID().uuidString)", isDirectory: true)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "formwerk.plan.test"))
+        defaults.removePersistentDomain(forName: "formwerk.plan.test")
+        defer {
+            PhotoVault.removeAll(in: folder)
+            defaults.removePersistentDomain(forName: "formwerk.plan.test")
+        }
+        // Frühere Fassungen legten ihn in die Einstellungen: Er zieht einmal um.
+        let plan = BodyPlan.make(from: OnboardingAnswers(values: ["weight": "81"]), now: Date(timeIntervalSince1970: 1_800_000_000))
+        defaults.set(try JSONEncoder().encode(plan), forKey: "formwerk.plan")
+        XCTAssertEqual(PlanStore(folder: folder, defaults: defaults).plan, plan)
+        XCTAssertNil(defaults.data(forKey: "formwerk.plan"))
+        let file = folder.appendingPathComponent("Plan.json")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        let store = PlanStore(folder: folder, defaults: defaults)
+        XCTAssertEqual(store.plan, plan)
+        store.reset()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertNil(PlanStore(folder: folder, defaults: defaults).plan)
+    }
+
+    func testAnswerCacheIsOutsideOfBackupFromTheStart() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("answers-\(UUID().uuidString)", isDirectory: true)
+        defer { PhotoVault.removeAll(in: folder) }
+        PhotoVault.tidyAnswerCache(in: folder)
+        XCTAssertEqual(try URL(fileURLWithPath: folder.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+        PhotoVault.clearCaches()
+        XCTAssertEqual(try URL(fileURLWithPath: PhotoVault.answerCache.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
+    func testPrivacyManifestNamesTheDeviceID() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: Any])
+        let types = try XCTUnwrap(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let device = try XCTUnwrap(types.first { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+        XCTAssertEqual(device["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+    }
+
+    /// Ohne iPhone-Code lässt sich nicht entsperren: Das Sperrbild sagt dann, was zu tun ist.
+    func testLockExplainsAMissingPasscode() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "formwerk.lock.passcode"))
+        defaults.removePersistentDomain(forName: "formwerk.lock.passcode")
+        defer { defaults.removePersistentDomain(forName: "formwerk.lock.passcode") }
+        defaults.set(true, forKey: AppLock.key)
+        var works = false
+        let lock = AppLock(defaults: defaults, authenticate: { works }, hasPasscode: { works })
+        await lock.unlock()
+        XCTAssertTrue(lock.isLocked)
+        XCTAssertTrue(lock.needsPasscode)
+        works = true
+        await lock.unlock()
+        XCTAssertFalse(lock.isLocked)
+        XCTAssertFalse(lock.needsPasscode)
+    }
+
+    /// Der Löschtext nennt, was trotzdem bleibt (F11).
+    func testDeleteTextNamesWhatRemains() {
+        let german = LanguageBundles.shared.bundle(for: "de").localizedString(forKey: "kern.delete.message", value: nil, table: nil)
+        XCTAssertTrue(german.contains("Gratis-Auswertungen"))
+        XCTAssertTrue(german.contains("Geräte-Kennung"))
+    }
+
+    /// Kleidung nachtragen ändert weder Linie noch Maße.
+    func testOutfitCanBeAddedLater() throws {
+        let checkIn = CheckIn(outline: ExampleBody.template, analysis: nil)
+        checkIn.setOutfit("a")
+        XCTAssertEqual(checkIn.outline?.capture?.outfit, "a")
+        XCTAssertEqual(checkIn.outline?.points, ExampleBody.template?.points)
+        XCTAssertEqual(checkIn.outline?.waist, ExampleBody.template?.waist)
     }
 }

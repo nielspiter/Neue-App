@@ -109,16 +109,21 @@ final class FormwerkTests: XCTestCase {
     }
 
     func testSmallChangesCountAsSame() {
-        XCTAssertEqual(Trend(before: 6, after: 6.5), .same)
-        XCTAssertEqual(Trend(before: 6, after: 7), .up)
-        XCTAssertEqual(Trend(before: 6, after: 4.5), .down)
+        // Eine Stufe Unterschied ist Schwankung der Schätzung, keine Veränderung (F4).
+        for after in [4.5, 5, 6.5, 7, 7.5] { XCTAssertEqual(Trend(before: 6, after: after), .same) }
+        XCTAssertEqual(Trend(before: 6, after: 8), .up)
+        XCTAssertEqual(Trend(before: 6, after: 4), .down)
         let a = BodyFatRange(low: 16, high: 20)
         XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 15, high: 20)), T("bfchange.same"))
-        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 13, high: 17)), T("bfchange.lower"))
+        // Spannen, die sich überlappen oder berühren, können denselben Wert meinen (F3).
+        for low in 12...20 { XCTAssertEqual(BodyFatChange.step(before: a, after: BodyFatRange(low: Double(low), high: Double(low) + 4)), 0, "\(low)") }
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 13, high: 17)), T("bfchange.same"))
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 11, high: 15)), T("bfchange.lower"))
         // Innerhalb der Schwankung keine zwei Spannen mit Pfeil.
         XCTAssertEqual(BodyFatChange.spans(before: BodyFatRange(low: 17, high: 21), after: BodyFatRange(low: 16, high: 20)), T("bfchange.same"))
         XCTAssertTrue(BodyFatChange.spans(before: BodyFatRange(low: 21, high: 25), after: BodyFatRange(low: 16, high: 20)).contains("→"))
-        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 10, high: 14)), T("bfchange.muchLower"))
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 8, high: 12)), T("bfchange.muchLower"))
+        XCTAssertEqual(BodyFatChange.text(before: a, after: BodyFatRange(low: 21, high: 25)), T("bfchange.higher"))
     }
 
     func testReminderFollowsRhythm() {

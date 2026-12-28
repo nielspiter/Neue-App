@@ -26,14 +26,33 @@ enum ScreenshotSupport {
     /// Leerer Raum anstelle des Kamerabilds.
     static let room: UIImage = ExampleBody.room()
     /// Linien und Zahlen der Beispiel-Check-ins kommen von der gezeichneten Figur, nicht aus den Fotos der Beispielperson.
-    /// Kleine Veränderung, passend zum fast gleichen Fotopaar: Schultern +2 %, Taille −3 %. Unter 2 % nennt die App keine Zahl.
-    static let beginning = ExampleBody.Variation(waist: 0.0027)
-    static let today = ExampleBody.Variation(shoulders: 0.0043)
-    static let liveOutline: BodyOutline? = BodyOutline.trace(ExampleBody.mask(variation: today))
+    /// Gerade so viel, dass die App es nennt: Schultern +4 %, Taille −5 %.
+    static let beginning = ExampleBody.Variation(waist: 0.005)
+    static let today = ExampleBody.Variation(shoulders: 0.0078)
+    static let liveOutline: BodyOutline? = line(today)
+    /// Alle Beispielfotos: dieselbe Kleidung, iPhone gleich geneigt.
+    static let capture = CaptureInfo(pitch: 2, height: 0.55, outfit: "beispiel")
+
+    /// Linie der gezeichneten Figur, wie nach einer Aufnahme mit der Kamera der App.
+    static func line(_ variation: ExampleBody.Variation) -> BodyOutline? {
+        var outline = BodyOutline.trace(ExampleBody.mask(variation: variation))
+        outline?.capture = capture
+        return outline
+    }
+    /// `-shotOutfit YES`: Die Frage nach der Kleidung ist schon beantwortet.
+    static var answersOutfit: Bool { UserDefaults.standard.bool(forKey: "shotOutfit") }
+    /// `-shotCare expecting|lowbmi`: Beispiel-Verlauf mit Schutzhinweis.
+    static var care: String? { UserDefaults.standard.string(forKey: "shotCare") }
     /// Das „gerade gemachte“ Foto: die Beispielperson heute. Direkt auf dem Foto liegt ihre eigene Linie.
     static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
-    static let livePhotoLine: BodyOutline? = ExampleCheckIn.now.picture?.outline
-    private static let startPhotoLine: BodyOutline? = ExampleCheckIn.first.picture?.outline
+    static let livePhotoLine: BodyOutline? = photoLine(.now)
+    private static let startPhotoLine: BodyOutline? = photoLine(.first)
+
+    private static func photoLine(_ photo: ExampleCheckIn) -> BodyOutline? {
+        var outline = photo.picture?.outline
+        outline?.capture = capture
+        return outline
+    }
 
     /// Jahrespreis. In den Bildschirmfotos derselbe Beispielpreis wie auf der Bezahlseite, sonst immer der von Apple.
     @MainActor
@@ -80,7 +99,7 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v6 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v7 \(care ?? "") \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != 3 || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)
@@ -96,7 +115,14 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Fotos: Schultern erst gleich, dann +2 %, Taille −3 %. Das zweite ohne KI gespeichert. Gewicht nur am ersten Tag.
+        if care == "expecting" {
+            planStore.plan?.sex = .female
+            planStore.plan?.isExpecting = true
+        } else if care == "lowbmi" {
+            planStore.plan?.weightKg = 56
+        }
+        // Drei Fotos: Schultern +4 %, Taille −5 %. Das zweite, ohne KI gespeichert, zeigt schon dieselbe Richtung und bestätigt sie.
+        // Gewicht nur am ersten Tag.
         struct Step {
             let days: Int
             let photo: ExampleCheckIn
@@ -108,8 +134,8 @@ enum ScreenshotSupport {
         }
         let steps = [
             Step(days: -44, photo: .first, line: beginning, weight: 84.2, low: 17, high: 21, scores: [2.5, 6.5, 6, 3.5, 7.5]),
-            Step(days: -30, photo: .first, line: .init(shoulders: 0.001, waist: 0.0014), weight: 0),
-            Step(days: -2, photo: .now, line: today, weight: 0, low: 16, high: 20, scores: [3.5, 6.5, 6, 3.5, 7.5])
+            Step(days: -16, photo: .first, line: .init(shoulders: 0.0062, waist: 0.001), weight: 0),
+            Step(days: -2, photo: .now, line: today, weight: 0, low: 16, high: 20, scores: [4.5, 6.5, 6, 3.5, 7.5])
         ]
         for step in steps {
             let regions = zip(["shoulders", "chest", "arms", "core", "legs"], step.scores).map { RegionRating(region: $0, score: $1, comment: "") }
@@ -129,7 +155,7 @@ enum ScreenshotSupport {
             )
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             guard let picture = step.photo.picture else { continue }
-            let outline = BodyOutline.trace(ExampleBody.mask(variation: step.line))
+            let outline = line(step.line)
             try? CheckInStore.add(images: [picture.image], date: date, outline: outline, analysis: analysis,
                                   weightKg: step.weight, in: context)
         }

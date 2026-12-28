@@ -38,3 +38,16 @@ test("physique: nur Angaben aus dem Datenblatt, frühere Werte nie", () => {
   assert.ok(!text.includes("24-28"));
   assert.ok(!/previous/i.test(text));
 });
+
+test("physique: bei erkennbarer Schwangerschaft keine Schätzung (F6)", () => {
+  const p = (recipe.schema as { properties: Record<string, any> }).properties;
+  assert.ok(p.issue.enum.includes("pregnancy"));
+  assert.match(recipe.system("de"), /pregnant or to have given birth recently, set issue "pregnancy", usable=false/);
+  // Die eigene Angabe im Fragebogen bleibt auf dem iPhone: Selbst wenn sie käme, stünde sie nicht in der Anfrage.
+  assert.ok(!/pregnan|expecting/i.test(recipe.userText({ sex: "female", expecting: "yes", isExpecting: "yes" }, "de")));
+});
+
+test("physique: der Kopf ist vor dem Senden verdeckt, das ist kein Fehler (F8)", () => {
+  assert.match(recipe.system("de"), /covers the head with a black area on the device before sending/);
+  assert.match(recipe.system("de"), /judge by body proportions and build; when in doubt choose this/);
+});

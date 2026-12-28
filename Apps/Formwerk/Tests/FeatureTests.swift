@@ -143,16 +143,19 @@ final class FeatureTests: XCTestCase {
             XCTAssertEqual(picture.outline.points.count, BodyOutline.pointCount)
             XCTAssertTrue(AlignmentIssue.inSinglePhoto(picture.outline).isEmpty)
         }
-        let comparison = OutlineComparison(before: ExampleCheckIn.first.picture?.outline, after: ExampleCheckIn.now.picture?.outline)
+        let start = ScreenshotSupport.photoLine(on: Date.now.addingTimeInterval(-44 * 86_400))
+        let comparison = OutlineComparison(before: start, after: ScreenshotSupport.livePhotoLine)
         XCTAssertTrue(comparison.isComparable)
+        XCTAssertEqual(comparison.waistShift ?? 0, -3, accuracy: 0.6)
+        // 3 % liegen in der Schwankung zweier Fotos: Auch auf den Beispielfotos steht dann keine Zahl.
         XCTAssertEqual(comparison.shoulders?.percent, 0)
-        XCTAssertEqual(comparison.waist?.percent, -3)
+        XCTAssertEqual(comparison.waist?.percent, 0)
     }
 
     /// Die Linie im Verlauf und die auf dem Foto sind bei den Beispielen verschieden, beim Nutzer immer dieselbe.
     func testExamplePhotosCarryTheirOwnLine() throws {
-        XCTAssertEqual(ScreenshotSupport.photoLine(on: .now), ExampleCheckIn.now.picture?.outline)
-        XCTAssertEqual(ScreenshotSupport.photoLine(on: Date.now.addingTimeInterval(-44 * 86_400)), ExampleCheckIn.first.picture?.outline)
+        XCTAssertEqual(ScreenshotSupport.photoLine(on: .now)?.points, ExampleCheckIn.now.picture?.outline.points)
+        XCTAssertEqual(ScreenshotSupport.photoLine(on: Date.now.addingTimeInterval(-44 * 86_400))?.points, ExampleCheckIn.first.picture?.outline.points)
         XCTAssertNotEqual(ScreenshotSupport.liveOutline, ScreenshotSupport.livePhotoLine)
         let own = CheckIn(outline: ScreenshotSupport.liveOutline, analysis: nil)
         XCTAssertEqual(own.photoLine, own.outline)
@@ -160,16 +163,16 @@ final class FeatureTests: XCTestCase {
 
     /// Beispielzahlen bleiben klein und passen zum fast gleichen Fotopaar.
     func testExampleNumbersStaySmall() throws {
-        let old = try XCTUnwrap(BodyOutline.trace(ExampleBody.mask(variation: ScreenshotSupport.beginning)))
+        let old = try XCTUnwrap(ScreenshotSupport.line(ScreenshotSupport.beginning))
         let comparison = OutlineComparison(before: old, after: ScreenshotSupport.liveOutline)
-        XCTAssertEqual(comparison.shoulders?.percent, 2)
-        XCTAssertEqual(comparison.waist?.percent, -3)
+        XCTAssertEqual(comparison.shoulders?.percent, 4)
+        XCTAssertEqual(comparison.waist?.percent, -5)
         let sentence = try XCTUnwrap(comparison.shoulders?.exampleSentence())
         // Ein ganzer Satz, aber nie „deine“: Gemessen wurde nicht der Nutzer.
         XCTAssertEqual(sentence, T("example.shoulders.wider"))
         XCTAssertNotEqual(sentence, T("result.shoulders.wider"))
         XCTAssertTrue(sentence.hasSuffix("."))
-        XCTAssertTrue(try XCTUnwrap(comparison.shoulders?.exampleSentence(numbered: true)).contains("2"))
+        XCTAssertTrue(try XCTUnwrap(comparison.shoulders?.exampleSentence(numbered: true)).contains("4"))
     }
 
     func testFirstPageStandsOutsideOfTheQuestionnaire() {
@@ -177,5 +180,44 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(AppRecipe.questions.first?.id, "goal")
         XCTAssertEqual(AppRecipe.questions.count, Set(AppRecipe.questions.map(\.id)).count)
         XCTAssertEqual(ExampleBody.curve(.init(waist: 0.0055)).count, ExampleBody.curve(.init(shoulders: 0.0045)).count)
+    }
+
+    /// Auch sehr leichte Menschen können ihr Gewicht eintragen; sonst bliebe der Schutz bei niedrigem BMI stumm.
+    func testQuestionnaireAsksWhatProtects() throws {
+        let weight = try XCTUnwrap(AppRecipe.questions.first { $0.id == "weight" })
+        guard case .number(_, let range, _, _) = weight.kind else { return XCTFail("Gewicht ist eine Zahl") }
+        XCTAssertEqual(range.lowerBound, 30)
+        let expecting = try XCTUnwrap(AppRecipe.questions.first { $0.id == "expecting" })
+        XCTAssertTrue(expecting.isVisible(OnboardingAnswers(values: ["sex": "female"])))
+        XCTAssertTrue(expecting.isVisible(OnboardingAnswers(values: ["sex": "other"])))
+        XCTAssertFalse(expecting.isVisible(OnboardingAnswers(values: ["sex": "male"])))
+    }
+
+    /// Mit Schutzhinweis steht auf der Bezahlseite nie die eigene Veränderung.
+    func testPaywallShowsNoOwnChangeWithCare() {
+        let analysis = PhysiqueAnalysis(usable: true, issue: "none", bodyFat: BodyFatRange(low: 16, high: 20), confidence: "low", summary: "",
+                                        regions: [], strengths: [], focus: [], posture: "", changeVsPrevious: "", wellbeingFlag: false, note: "")
+        let checkIn = CheckIn(outline: ScreenshotSupport.liveOutline, analysis: analysis)
+        XCTAssertNotEqual(PaywallExample.make(checkIns: [checkIn], hidesNumbers: false).title, T("pay.drawn"))
+        XCTAssertEqual(PaywallExample.make(checkIns: [checkIn], hidesNumbers: true, care: Care(text: "", pauses: true)).title, T("pay.drawn"))
+    }
+
+    /// Bei einem Schutzhinweis zeigt der Verlauf nur Linien, keinen Spalt.
+    func testHistoryWithCareComparesNothing() throws {
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let old = try XCTUnwrap(ScreenshotSupport.line(ScreenshotSupport.beginning))
+        let list = [0.0, 14, 28].map { CheckIn(date: day.addingTimeInterval($0 * 86_400), outline: $0 == 0 ? old : ScreenshotSupport.liveOutline, analysis: nil) }
+        XCTAssertEqual(HistoryLines(list).lines.last?.story?.showsGap, true)
+        let hidden = HistoryLines(list, comparesNothing: true)
+        XCTAssertTrue(hidden.lines.allSatisfy { $0.story != nil && $0.story?.showsGap == false && $0.story?.comparison == nil })
+    }
+
+    /// Ein Foto aus der Mediathek ohne Datum bekommt nie still das heutige.
+    func testUnknownPhotoDateStaysUnknown() {
+        XCTAssertNil(FrontShot().taken)
+        XCTAssertNil(PhotoDate.taken(Data()))
+        let shot = FrontShot(pitch: nil, fieldOfView: 60, taken: nil)
+        XCTAssertNil(shot.capture(outline: ExampleBody.template!, outfit: "a").height)
+        XCTAssertEqual(FrontShot(pitch: 0, fieldOfView: 60).capture(outline: ExampleBody.template!, outfit: "a").height ?? 0, 0.5, accuracy: 0.05)
     }
 }

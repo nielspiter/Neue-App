@@ -78,7 +78,8 @@ struct FormPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        let example = PaywallExample.make(checkIns: checkIns, hidesNumbers: planStore.plan?.hideBodyFat ?? false)
+        let example = PaywallExample.make(checkIns: checkIns, hidesNumbers: planStore.plan?.hidesNumbers ?? false,
+                                         care: Care.needed(plan: planStore.plan, checkIns: checkIns))
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -492,8 +493,8 @@ struct PaywallExample {
     }
 
     @MainActor
-    static func make(checkIns: [CheckIn], hidesNumbers: Bool) -> PaywallExample {
-        if let last = checkIns.last(where: { $0.analysisData != nil }), let analysis = last.analysis,
+    static func make(checkIns: [CheckIn], hidesNumbers: Bool, care: Care? = nil) -> PaywallExample {
+        if care == nil, let last = checkIns.last(where: { $0.analysisData != nil }), let analysis = last.analysis,
            let story = LineStory(checkIns.filter { $0.date <= last.date }) {
             return PaywallExample(title: T("pay.example", last.date.dayWithYearIfOld()), first: story.first, newest: story.newest, sides: story.sides,
                                   labels: makeLabels(analysis, shoulders: hidesNumbers ? nil : story.comparison?.shoulders))

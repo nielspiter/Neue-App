@@ -2,6 +2,17 @@ import PhotosUI
 import SwiftUI
 import PhotoCore
 
+/// Frage nach der Kleidung gleich nach der Aufnahme: Stoff macht den Körper breiter, verglichen wird nur Gleiches.
+struct ClothesQuestion {
+    /// Leer = keine Frage (erstes Foto oder keine Linie).
+    let options: [OutfitOption]
+    let answer: String?
+    /// `nil` = andere Kleidung.
+    let onAnswer: (OutfitOption?) -> Void
+
+    var isOpen: Bool { !options.isEmpty && answer == nil }
+}
+
 /// Aufnahme eines Check-ins: die letzte Körperlinie hell im Kamerabild, Selbstauslöser, vorn, Seite, Rücken.
 /// Danach entscheidet der Nutzer: auswerten lassen oder ohne KI speichern.
 struct CheckInCamera: View {
@@ -10,16 +21,23 @@ struct CheckInCamera: View {
     @Environment(CoreServices.self) private var core
 
     @Binding var images: [UIImage]
-    /// Körperlinie des letzten Check-ins, als Schablone über dem Kamerabild. Nur für das Foto von vorn.
-    let lastOutline: BodyOutline?
+    @Binding var shot: FrontShot
+    /// Körperlinie des Startbilds, als Schablone über dem Kamerabild. Nur für das Foto von vorn.
+    let startOutline: BodyOutline?
     /// Prüfung des ersten Fotos; `nil`, solange sie läuft.
     let check: ShotCheck?
+    let clothes: ClothesQuestion
+    /// Das Aufnahmedatum liegt vor dem 18. Geburtstag: Dieses Foto nimmt die App nicht an.
+    let isMinorPhoto: Bool
+    /// Schwangerschaft, nach der Geburt, niedriges Gewicht: Foto speichern ja, Auswertung nein.
+    let careText: String?
     let isSaving: Bool
     let onAnalyze: () -> Void
     let onSaveOnly: () -> Void
     let onClose: () -> Void
 
     @StateObject private var camera = CameraController()
+    @StateObject private var tilt = TiltMeter()
     @AppStorage(SelfTimer.key) private var timerSeconds = SelfTimer.long.rawValue
     @AppStorage("formwerk.ghost") private var showsGhost = true
     @State private var isShooting = false
@@ -33,8 +51,15 @@ struct CheckInCamera: View {
     private var showsReview: Bool { !images.isEmpty && !isShooting }
     private var template: BodyOutline? {
         guard images.isEmpty else { return nil }
-        return ScreenshotSupport.showsCamera ? ScreenshotSupport.livePhotoLine?.onPhoto : lastOutline
+        return ScreenshotSupport.showsCamera ? ScreenshotSupport.livePhotoLine?.onPhoto : startOutline
     }
+    /// Nur beim Foto von vorn: Daran wird gemessen.
+    private var guide: TiltGuide? {
+        guard images.isEmpty, isLive else { return nil }
+        if ScreenshotSupport.showsCamera { return .good }
+        return tilt.reading.map { TiltGuide.make(pitch: $0.pitch(isFront: camera.isFront), roll: $0.roll, target: startOutline?.capture?.pitch) }
+    }
+    private var canSave: Bool { !isSaving && shot.taken != nil && !isMinorPhoto }
     private var isLive: Bool { camera.status == .ready || ScreenshotSupport.showsCamera }
 
     var body: some View {
@@ -55,6 +80,7 @@ struct CheckInCamera: View {
         .onDisappear {
             countdownTask?.cancel()
             camera.stop()
+            tilt.stop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
         .onChange(of: picked) { _, item in
@@ -74,6 +100,7 @@ struct CheckInCamera: View {
     private func startCamera() {
         guard !ScreenshotSupport.showsCamera else { return }
         camera.start()
+        tilt.start()
     }
 
     private var topBar: some View {
@@ -183,6 +210,22 @@ struct CheckInCamera: View {
                         .contentTransition(.numericText())
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let guide {
+                    HStack(spacing: 6) {
+                        Image(systemName: symbol(guide)).accessibilityHidden(true)
+                        Text(guide.text).lineLimit(2).multilineTextAlignment(.leading)
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(8)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .accessibilityElement(children: .combine)
+                }
+            }
             .overlay(alignment: .topTrailing) {
                 if template != nil, isLive, countdown == nil {
                     Button { showsGhost.toggle() } label: {
@@ -203,6 +246,15 @@ struct CheckInCamera: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 16)
+    }
+
+    private func symbol(_ guide: TiltGuide) -> String {
+        switch guide {
+        case .up: return "arrow.up"
+        case .down: return "arrow.down"
+        case .level: return "rotate.right"
+        case .good: return "checkmark"
+        }
     }
 
     @ViewBuilder
@@ -293,11 +345,14 @@ struct CheckInCamera: View {
                 if Task.isCancelled { return }
             }
             countdown = nil
+            let isFirst = images.isEmpty
+            let front = FrontShot(pitch: tilt.reading?.pitch(isFront: camera.isFront), fieldOfView: camera.fieldOfView, taken: .now)
             camera.capture { image in
                 guard let image else {
                     loadFailed = true
                     return
                 }
+                if isFirst { shot = front }
                 add(image)
             }
         }
@@ -307,6 +362,7 @@ struct CheckInCamera: View {
         images.append(image)
         isShooting = false
         camera.stop()
+        tilt.stop()
         Haptics.success()
     }
 
@@ -315,6 +371,8 @@ struct CheckInCamera: View {
             loadFailed = true
             return
         }
+        // Das Datum steht im Foto oder der Nutzer nennt es; „heute“ nimmt die App nie von selbst an.
+        if images.isEmpty { shot = FrontShot(taken: PhotoDate.taken(data)) }
         add(image)
     }
 
@@ -325,27 +383,34 @@ struct CheckInCamera: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(images.indices, id: \.self) { index in
-                        shot(index)
+                        picture(index)
                     }
                     if images.count < 3 { addShot }
                 }
                 if ScreenshotSupport.showsReview { ExampleNote(hasNumbers: false) }
+                dateQuestion
+                clothesQuestion
                 checkResult
-                Text(T("camera.private")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                Button(T("camera.analyze"), action: onAnalyze)
-                    .buttonStyle(.formMain)
-                    .disabled(isSaving)
-                if !core.purchases.hasAccess {
-                    Text(core.gate.canScan ? T("camera.free", core.gate.freeScansLeft) : T("camera.free.none"))
-                        .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                }
-                Hairline()
-                VStack(alignment: .leading, spacing: 4) {
-                    Button(T("camera.saveOnly"), action: onSaveOnly)
-                        .buttonStyle(.formText)
-                        .disabled(isSaving)
-                    Text(T("camera.saveOnly.d"))
-                        .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                if let careText {
+                    CareNote(text: careText)
+                    Button(T("camera.saveOnly"), action: onSaveOnly).buttonStyle(.formMain).disabled(!canSave)
+                } else {
+                    Text(T("camera.private")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    Button(T("camera.analyze"), action: onAnalyze)
+                        .buttonStyle(.formMain)
+                        .disabled(!canSave)
+                    if !core.purchases.hasAccess {
+                        Text(core.gate.canScan ? T("camera.free", core.gate.freeScansLeft) : T("camera.free.none"))
+                            .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Hairline()
+                    VStack(alignment: .leading, spacing: 4) {
+                        Button(T("camera.saveOnly"), action: onSaveOnly)
+                            .buttonStyle(.formText)
+                            .disabled(!canSave)
+                        Text(T("camera.saveOnly.d"))
+                            .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if check?.isGood != false {
                     Button(T("camera.again"), action: startOver).buttonStyle(.formQuiet)
@@ -358,16 +423,80 @@ struct CheckInCamera: View {
 
     private func startOver() {
         images = []
+        shot = FrontShot()
         startCamera()
+    }
+
+    /// Foto aus der Mediathek ohne Aufnahmedatum: Ohne Tag lässt es sich nicht einordnen.
+    @ViewBuilder
+    private var dateQuestion: some View {
+        if isMinorPhoto {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("import.minor")).font(.subheadline).foregroundStyle(Ink.text)
+                Button(T("camera.again"), action: startOver).buttonStyle(.formText)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else if shot.taken == nil {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("import.date.ask")).font(.headline).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                DateChoice(date: $shot.taken)
+            }
+        }
+    }
+
+    /// Kurze Frage mit höchstens vier Antworten; die gewählte ist gefüllt.
+    @ViewBuilder
+    private var clothesQuestion: some View {
+        if !clothes.options.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("clothes.title")).font(.headline).foregroundStyle(Ink.text)
+                Text(T("clothes.d")).font(.subheadline).foregroundStyle(Ink.sub)
+                ForEach(clothes.options) { option in
+                    choice(T("clothes.same", option.date.dayWithYearIfOld()), isOn: clothes.answer != nil && clothes.answer == option.outfit) {
+                        clothes.onAnswer(option)
+                    }
+                }
+                choice(T("clothes.other"), isOn: clothes.answer != nil && !clothes.options.contains { $0.outfit == clothes.answer }) {
+                    clothes.onAnswer(nil)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func choice(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Text(title).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if isOn { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+            .font(.body.weight(isOn ? .semibold : .regular))
+            .foregroundStyle(isOn ? Ink.onText : Ink.text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .background(isOn ? Ink.text : Ink.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// Gleich sagen, ob sich das Foto vergleichen lässt: Jetzt steht das iPhone noch.
     @ViewBuilder
     private var checkResult: some View {
-        if let check {
+        // Solange die Frage nach der Kleidung offen ist, wäre „passt“ zu früh.
+        if let check = check.map({ clothes.isOpen ? $0.withoutClothes : $0 }), !clothes.isOpen || !check.isGood {
             VStack(alignment: .leading, spacing: 4) {
                 if check.isGood {
-                    Text(check.hasReference ? T("check.match") : T("check.good")).font(.subheadline).foregroundStyle(Ink.text)
+                    Text(verdict(check)).font(.subheadline).foregroundStyle(Ink.text)
+                    if check.heightShift != 0 {
+                        Text(check.heightShift > 0 ? T("check.higher") : T("check.lower")).font(.subheadline).foregroundStyle(Ink.sub)
+                    }
+                } else if check.issues == [.clothes] {
+                    // Kein Fehler beim Fotografieren: Ein neues Foto ändert daran nichts.
+                    Text(T("align.clothes")).font(.subheadline).foregroundStyle(Ink.text)
                 } else {
                     Text(T("check.bad")).font(.headline).foregroundStyle(Ink.text)
                     ForEach(check.hints, id: \.self) { Text($0).font(.subheadline).foregroundStyle(Ink.sub) }
@@ -378,7 +507,12 @@ struct CheckInCamera: View {
         }
     }
 
-    private func shot(_ index: Int) -> some View {
+    private func verdict(_ check: ShotCheck) -> String {
+        if let day = check.reference { return T("check.match", day.dayWithYearIfOld()) }
+        return check.becomesStart ? T("check.newStart") : T("check.good")
+    }
+
+    private func picture(_ index: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Color.clear
                 .aspectRatio(3 / 4, contentMode: .fit)

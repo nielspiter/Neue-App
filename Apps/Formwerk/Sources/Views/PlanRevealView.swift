@@ -48,14 +48,17 @@ struct PlanRevealView: View {
                 Hairline()
                 fact(T("plan.focus"), focus(plan))
                 Hairline()
-                fact(T("plan.each"), T("plan.each.value"))
-                if plan.lowBMI || plan.wellbeingCaution {
-                    CareNote(text: plan.lowBMI ? T("care.lowbmi") : T("care.onboarding"))
+                // In dieser Zeit wertet Formwerk nichts aus: dann auch nichts versprechen.
+                fact(T("plan.each"), plan.pausesAssessment ? T("plan.each.pause") : T("plan.each.value"))
+                if let care = Care.needed(plan: plan, analysis: nil) {
+                    CareNote(text: care.text)
+                } else if plan.wellbeingCaution {
+                    CareNote(text: T("care.onboarding"))
                 } else if plan.effectiveGoal == .defined {
                     Text(T("plan.defined.note")).font(.footnote).foregroundStyle(Ink.sub)
                 }
                 // Ein Wert, der aus dem Gewicht kommt: weg, wenn jemand keine Zahlen sehen will.
-                if !plan.hideBodyFat {
+                if !plan.hidesNumbers {
                     Text(T("plan.protein", Int(plan.proteinLow), Int(plan.proteinHigh))).font(.footnote).foregroundStyle(Ink.sub)
                 }
             }
@@ -96,7 +99,7 @@ struct PlanRevealView: View {
             VStack(spacing: 8) {
                 Button(T("plan.cta"), action: onContinue).buttonStyle(.formMain)
                 // Preis vor dem ersten Foto nennen (Soll V1, Messlatte A2).
-                if !core.purchases.hasAccess {
+                if !core.purchases.hasAccess, planStore.plan?.pausesAssessment != true {
                     Text(priceLine)
                         .font(.caption)
                         .foregroundStyle(Ink.sub)
