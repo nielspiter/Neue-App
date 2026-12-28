@@ -183,7 +183,7 @@ Budget (Inhaber 22.12.): Zugang 1 behält 15 % seines Wochenkontingents übrig. 
 19. **Beispiele müssen zeigen, was die App wirklich rechnet** (Lächelcheck M3): Dort standen andere Stufen als gemessen, damit das Beispiel besser aussieht. In jeder App mit Beispielbildern oder Store-Bildern gegenprüfen; am besten ein Test, der gezeigte und gerechnete Werte vergleicht.
 20. **Wiederkehrende Erinnerung beim Neustart neu geplant** (Lächelcheck M2): Dann kommt sie zu oft oder nie. In allen Apps mit wöchentlicher Erinnerung prüfen (täglicher Start, 8 Wochen).
 21. **Baufehler, den die Schreibprüfung nicht sieht** (GainPlate B1): `a < b, c > (…)` in Aufrufen und Listen liest Swift als Typ-Klammer. Vergleiche dort einklammern. Rechen-Dateien unter Linux wirklich übersetzen, nicht nur mit `-parse` prüfen; das spart Stunden in der Warteschlange.
-22. **Test ohne Zustimmung scheitert** (Haarbild N7): Tests, die eine Anfrage an die KI auslösen, brauchen `AIConsent.give(for:)` im `setUp`, sonst bricht der Kern vorher ab. In allen Apps mit einem solchen Test nachsehen, bevor der Prüflauf wartet.
+22. **Test ohne Zustimmung scheitert** (Haarbild N7): Tests, die eine Anfrage an die KI auslösen, brauchen `AIConsent.give(for:)` im `setUp`, sonst bricht der Kern vorher ab. Das gilt nur, wenn der Test dem Client `consentService` mitgibt. Nachgesehen 28.12.: Von zwölf Apps mit solchen Tests nur Haarbild betroffen.
 
 ## Wenn die Designnoten stehen bleiben (24.12., erprobt an Paketlotse)
 Zwei Runden ohne bessere Note: nicht weiter im Programm flicken.
