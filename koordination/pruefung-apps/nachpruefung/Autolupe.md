@@ -64,3 +64,115 @@ c) Im Demo-Modus zeigt die Garage „Delle über dem Radlauf, 200–400 €“ b
 - Datenschutztexte sonst deckungsgleich mit Code: gesendete Angaben, 14 Tage Zwischenspeicher, `store: false` bei OpenAI, keine Protokollierung von Inhalten im Vermittler-Code, FIN/Preis/Ort nicht als eigene Felder gesendet.
 - Rückfrage beim Löschen passt bis auf die Gerätekennung. Keine privaten iOS-Felder, keine Erinnerungen der App selbst. Kamera-Text in 8 Sprachen vorhanden (EN gelesen).
 - **Am Gerät ungeprüft:** FIN-Scan, Teilen, Kamera-Verweigerung. **KI ungeprüft:** Befunde, Fundstelle, Warnleuchten. **Ohne Bild offen:** kein Netz, dunkel, große Schrift, lange Texte, Bezahlseite.
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext gelesen; Summen, Urteile, Datum, Fahrgestellnummer, Löschen, Neustart und PDF-Inhalt mit dem echten App-Code unter Linux nachgerechnet (Oberfläche, Fotos und Kern nur als Ersatz). Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter grüner Prüflauf bei GitHub | `f4181305464e304f0608038fd3bdd7e51c23d04f` (Lauf-Zweig, 22.12.) | Lauf 51105410477; Kern-Tests dort übersprungen |
+| Letzter Stand mit grünen Tests laut Commit-Text | `64ba7ff76` (26.12., 02:56 UTC) | „104 Tests grün“, kein Lauf dazu bei GitHub |
+| Heute geprüft | `02ac0cc43aa1185acf848bc95c4f87ac01b6b88f` (26.12., 13:59 UTC) | kein Prüflauf bei GitHub; seitdem 21 Dateien in App und Tests geändert; 107 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/Autolupe/Sources/` (`Model/` oder `Views/`).
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, keine Hauptfunktion verloren, die Rechnungen stimmen. Aber acht mittlere Mängel (R1 bis R8). Die ersten drei betreffen Sicherheitsaussagen.
+
+## 1. Alte Aufgaben N1 bis N8
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| N1 Datum | bestanden | Garage:57-95. 17 Schreibweisen nachgerechnet, auch 31.01., 29.02., „05032016“, „2016-03“; in Los Angeles, Berlin und Auckland gleich. Tests :728, :741 |
+| N2 Fahrgestellnummer | bestanden | Vin:145-149, 298-324. 14 Beispiele aus der Aufgabe (Golf7, e-Golf, VW Golf, Audi A3, S3, Jetta, Passat CC, Ateca, Cupra, DS, Abarth, Vauxhall, WVG): kein falscher Verdacht. Golf III ohne Erstzulassung: „1995 oder 2025“. BMW-Inserat zu VW-Nummer: „passt nicht“ |
+| N3 falscher Rundgang | bestanden | RootView:124, Garage:258-262. Tests :828, :843 |
+| N4 Warnleuchten | **teilweise** | App in Ordnung: „Geht bei laufendem Motor aus“, Station, Karte und Bericht gleich (Test :858); Profil sehr niedrig ist rot. Die neue KI-Anweisung ist aber nicht auf dem Sammelzweig (R8), und „Motor aus“ fehlt im Bericht (R1) |
+| N5 Vergleich | bestanden, Lücke R1 | Inspection:457-493. Werkstatt, Warnleuchte und Tacho-Widerspruch gewinnen nie. Tests :493, :517, :930 |
+| N6 Laufleistung | bestanden | 5.000 bis 17.000 km im Jahr, Worte neutral; Abweichung vom Inserat in App und Anweisung gleich. Test :947 |
+| N7 unklares Foto | bestanden | Garage:312-320, altes Ergebnis bleibt, kein Gratis-Versuch verbraucht. Tests :957, :977 |
+| N8 Sackgassen, Beispiel | bestanden | Garage:165 (verworfenes Auto erreichbar), VinView `askOwner` (berichtigen oder neues Auto), StationText:14, 37, 53 (Beispiel überall benannt). Tests :993, :1009, :1025. Zum Beispiel selbst siehe R5 |
+| Kleinere Funde | bestanden | Gerätekennung im Löschtext und Datenblatt; letzte Station überspringen führt weiter; verworfenes Auto ohne „fortsetzen“ |
+
+## 2. Funktionen und Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Rundgang, Bericht, Garage, Vergleich, Checklisten, FIN, Profil | da | keine Funktion verloren. Ein „bestes Auto“ gibt es nicht mehr, dafür zwei messbare Hinweise ohne Kaufempfehlung |
+| Summen | bestanden | 3.000 Zufallsfälle gegen eigene Rechnung: 0 Abweichungen. Rest K1, Doppelzählung R4 |
+| Preise | bestanden | immer Spanne, „von der KI geschätzt“, „Werkstätten in Deutschland“; ohne Betrag keine Zahl |
+| Reifen in Zahlen | bestanden | keine Millimeter aus dem Foto (Analysis:152-160, 185-200). 1/32 inch kommt nicht vor |
+| km und Meilen | bestanden | 2.000 Werte hin und zurück ohne Abweichung |
+| Löschen und Neustart | bestanden | Auto löschen entfernt seinen Bericht, Neustart zeigt denselben Stand, „Alles löschen“ leer |
+| PDF | bestanden bis auf R1, R3 | ohne Fotos, offene Stationen genannt, „kein Gutachten“ im Fuß |
+| Termine (HU, Reifenwechsel, Inspektion) | entfällt | gibt es nicht und wird nicht versprochen. „Hauptuntersuchung gültig“ ist ein Häkchen ohne Datum |
+| Unfallspuren | bestanden | nie „unfallfrei“; „in Ordnung“ nur im Satz „zeigen erst Probefahrt und Werkstatt“ |
+| Abgeschaltete Teile, leere Versprechen | keine gefunden | |
+| Texte in 8 Sprachen | bestanden | `check_strings.py` „Übersetzungen OK“ |
+| Tests der KI-Anweisung | bestanden | 15 von 15 zu autolupe |
+| Tests abgeschwächt? | nein | 70 Tests damals, 107 heute; der ersetzte Test zum „besten“ Auto hat zwei Nachfolger. Ein Test überspringt sich, wenn Dateirechte nicht greifen (:1097) |
+
+## 3. Neue Mängel
+
+### R1, mittel: „Auf den Fotos nichts aufgefallen“, obwohl Warnleuchten oder Profil nie zu sehen waren
+- **Häufigkeit:** oft. Viele fotografieren den Tacho bei ausgeschaltetem Motor oder die Reifen von der Seite.
+- **Ablauf A:** Innenraum bei ausgeschaltetem Motor. Die Station sagt richtig „nachsehen“ mit Tipp. Das Urteil im Bericht und die Überschrift im PDF heißen trotzdem „Auf den Fotos nichts aufgefallen“, der Tipp fehlt in beiden. Im Vergleich bekommt dieses Auto „Leichteste Funde“ vor einem voll geprüften Auto mit einem Kratzer (nachgerechnet).
+- **Ablauf B:** Reifenfoto zeigt nur die Felge, die Antwort nennt kein Profil. Station: „Hier fällt nichts auf.“, 12 Stellen ohne Fund, Urteil wie oben. Dass das Profil fehlt, steht im Bericht nirgends.
+- **Ursache:** `Rules.verdict` (Inspection:430-438) und `eligible` (:457-465) kennen `retakeTip` nicht; bei Reifen wird der Tipp verworfen (Garage:333); `state` (:271-277) prüft nicht, ob ein Profil erkannt wurde.
+- **Lösung:** Innenraum mit offenem Tipp und Reifen ohne erkanntes Profil gelten als „nachsehen“ und nicht als gesehen: Urteil „Noch zu wenig gesehen“, im Bericht und PDF ein Satz „Warnleuchten bei laufendem Motor nicht gesehen“ oder „Reifenprofil nicht zu erkennen“, kein Hinweis im Vergleich.
+- **Test:** voller Rundgang mit Tipp im Innenraum und einer ohne Profil: nie `.unremarkable`, nie hervorgehoben, Satz im PDF. `testInteriorPhotoWithEngineOffIsNotAllClear` prüft heute nur die Station.
+
+### R2, mittel: Rote Warnleuchte und kritische Bremse ohne „nicht fahren“
+- **Häufigkeit:** selten bis gelegentlich, dann gefährlich: Die Probefahrt kommt nach dem Rundgang.
+- **Ablauf:** Öldruck- und Bremsleuchte brennen bei laufendem Motor. Es steht da: „Erst klären, dann entscheiden“ und „Bleibt sie an, erst die Ursache klären“ (`result.warnings.hint`). Nichts sagt „Motor aus, nicht fahren“. Dasselbe bei „Bremsscheibe bis zur Grenze abgenutzt“: Urteil „Erst in die Werkstatt“, während die Checkliste „Kräftig bremsen“ empfiehlt. Gelbe und rote Leuchten sind gleich. Ein Tipp auf „Geht aus“ räumt zudem alle Leuchten zusammen weg (WarningLights, StationResultView:312-341).
+- **Lösung:** Die Auswertung nennt je Leuchte die Farbe. Bei Rot sowie bei Öldruck, Bremse, Kühlmittel: „Rote Leuchte: Motor abstellen, nicht fahren“ an Station, Bericht und PDF. Bei kritischem Fund an Bremse oder Reifen: „Keine Probefahrt, bevor das geprüft ist“. Ist die Farbe unbekannt, beides erklären. „Geht aus“ je Leuchte.
+- **Test:** Leuchte rot, Leuchte gelb, Farbe fehlt, Bremse kritisch; Satz in Station und PDF in 8 Sprachen.
+
+### R3, mittel: „Das Reifenprofil sieht ausreichend aus“ ist eine Entwarnung aus einem Foto
+- **Häufigkeit:** bei jedem Auto mit erkanntem Profil ab geschätzt 3,0 mm.
+- **Ablauf:** Geschätzt 3,2 mm: Der Bericht sagt „sieht ausreichend aus“ (`tread.fine`, Inspection:344-348), die Station „Hier fällt nichts auf.“. In der App steht darunter, wie man misst; im geteilten PDF fehlt das (ReportView:486). Eine Schätzung aus dem Foto kann leicht einen Millimeter danebenliegen.
+- **Winter:** Die App kennt nur 1,6 mm und 3 mm für Sommerreifen. Die eigene Quelle (`ZAHLEN.md`) nennt für Winterreifen 4 mm, die App nicht. In Österreich gilt ein Reifen unter 4 mm bei Winterverhältnissen rechtlich nicht als Winterreifen ([WKO](https://www.wko.at/transport/winterreifen-schneeketten-und-spikes-detailinformationen), [ÖAMTC](https://www.oeamtc.at/thema/reifen/winterreifenpflicht-in-oesterreich-74581857)). Vor dem Bau am Gesetzestext gegenprüfen.
+- **Lösung:** kein „ausreichend“: „Kein niedriges Profil zu erkennen. Bitte nachmessen.“, auch im PDF. In `tread.how` ergänzen: „Winterreifen: mindestens 4 mm empfohlen, in Österreich im Winter vorgeschrieben“, Quelle in `ZAHLEN.md`.
+- **Test:** kein Text der drei Stufen enthält „ausreichend“ oder „sufficient“; alle verlangen das Messen; PDF ebenso. `testTreadIsOnlyAnImpression` bleibt.
+
+### R4, mittel: Derselbe Schaden an zwei Stationen zählt doppelt
+- **Häufigkeit:** oft. Stoßfängerecke, Radlauf und Schweller sind von zwei Stationen aus zu sehen; die KI-Anweisung beschreibt genau diesen Fall („cracked bumper seen from the front right wing“).
+- **Ablauf:** Riss im Stoßfänger, 500–900 €, auf den Fotos von Station 1 und 2. Nachgerechnet: Spielraum **1.000–1.800 €**, „2 Funde“, bei 10.000 € Angebot „danach 8.200–9.000 €“ statt 9.100–9.500 €. Der Käufer verhandelt mit einer falschen Zahl, der Vergleich nennt womöglich das falsche Auto am günstigsten.
+- **Ursache:** `Rules.negotiation` (Inspection:381-398) addiert alles; `part` und `side` sind da, werden aber nur für die Zeichnung benutzt. Das eigene Beispiel vermeidet die Doppelzählung von Hand (DemoData, „Ihr Betrag steckt dort schon drin“).
+- Milderung: „Stimmt nicht“ nimmt einen Fund heraus, das muss man aber merken.
+- **Lösung:** Funde mit gleichem Bauteil, gleicher Seite und gleicher Art aus verschiedenen Stationen in der Summe nur einmal, mit dem höheren Betrag, und „auch an Station 2 zu sehen“. Fehlt Bauteil oder Seite, einen Hinweis zeigen statt still zu addieren.
+- **Test:** dieser Riss an Station 1 und 2: 500–900 €; Kratzer und Riss an verschiedenen Teilen: weiter die Summe.
+
+### R5, mittel: Ohne Adresse des KI-Dienstes zeigt die App Beispiele zum eigenen Foto
+- **Häufigkeit:** nur in einem Bau ohne Adresse, dann bei jedem Foto.
+- **Ablauf:** `AutolupeApp.services()` übergibt immer `demoResult` (AutolupeApp:21), also greift `AnalysisClient.isDemo`. Eigenes Foto vom Kotflügel: „Stoßfänger vorn rechts gerissen, 500–900 €“ mit Ring auf dem **eigenen** Bild. Eigenes Foto der Reifen: „Hier fällt nichts auf.“ und „Zu dieser Station gibt es kein Beispiel“. Der Bericht rechnet damit ein Urteil und einen Spielraum (nachgerechnet).
+- Gut: Es steht „Beispiel“ dabei, und kein Gratis-Versuch wird verbraucht (Test :429).
+- **Lösung:** `demoResult` nur bei Bildschirmfotos (`-shotScan`) übergeben, sonst `nil`; dann „Zurzeit nicht möglich, es wurde nichts verschickt“, die Station bleibt offen (wie Wohnidee).
+- **Test:** ohne Adresse und ohne Schalter: Fehler „nicht eingerichtet“, kein Fund, Zähler 0.
+
+### R6, mittel: Datenblatt sagt, Kennzeichen würden nicht übertragen, aber sie sind auf dem Foto
+- **Häufigkeit:** bei fast jedem Rundgang (Front und Heck), meist das Kennzeichen eines fremden Halters.
+- **Ablauf:** `docs/autolupe/privacy.html`: „Nicht übertragen werden Fahrgestellnummer, Preis, Ort und Kennzeichen-Angaben.“ Die Fotos gehen ungeschwärzt hinaus; `scanConfig` (Recipe) setzt kein Schwärzen. Ist die Nummer unten an der Scheibe lesbar, geht auch sie mit. Die Zustimmung sagt nur „werden nicht ausgewertet“, nicht „werden mitgeschickt“. Auch die englische Fassung nennt es nicht klar.
+- **Lösung, mindestens:** Text in Zustimmung und Datenblatt: „Kennzeichen und Personen auf dem Foto werden mitgeschickt. Die KI ist angewiesen, sie nicht auszuwerten. Deck sie ab, wenn du das nicht möchtest.“ Besser: Kennzeichen vor dem Senden auf dem iPhone überdecken (Baustein `Redaction` im Kern, Suche nach Kennzeichen fehlt dort noch).
+- **Test:** Text in 8 Sprachen; beim Überdecken ein Testbild mit Kennzeichen.
+
+### R7, mittel: Angabe C617.1 fehlt in `Resources/PrivacyInfo.xcprivacy`
+- Nutzer merken nichts, Apple kann das Hochladen ablehnen. Der Kern liest Dateizeiten (`AI/ResultCache.swift:40-41, 62-65`), in der Datei steht nur CA92.1.
+- **Lösung:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit C617.1 ergänzen. **Test:** Datei auf beide Gründe prüfen.
+
+### R8, mittel, vor dem Hochladen Pflicht: Neue KI-Anweisung ist nicht auf dem Sammelzweig
+- **Ablauf:** Der App-Zweig hat Fassung 5. Auf `claude/project-thread-hebc7k` (870de4ef400432dcd8a17221da86944d56ae6c23), von dort wird veröffentlicht, liegt Fassung 1. Diese meldet „lit“ statt „bei laufendem Motor“ (N4 kehrt zurück: gesunde Autos mit Airbag, ABS, Motor), verlangt Titel wie „only 3 mm“, kennt keine Fundstelle, kein Bauteil, keine Lackfarbe und keine Tacho-Toleranz. Welche Fassung gerade läuft, war nicht abrufbar.
+- **Lösung:** Rezept auf den Sammelzweig, veröffentlichen, mit `ki-dienst-pruefen.yml` prüfen. Am besten gleich mit R2 (Farbe der Leuchte).
+- **Test:** 15 Tests zu autolupe auch dort grün; Fassung im Dienst gleich der im App-Zweig.
+
+### Klein
+- **K1:** Die Hilfe sagt, mehr als 35 % des Angebotspreises nenne die App nie. Nach der Deckelung wird auf 50 € aufgerundet: 6.673 € ergibt 2.350 € statt höchstens 2.335 €. Bei gedeckelten Beträgen abrunden.
+- **K2:** Nach „Angabe ergänzen“ werden alle Funde der Station ersetzt (Garage:325); ein „Stimmt nicht“ geht verloren, der Betrag zählt wieder.
+- **K3:** Neuwagen: 2 Monate alt mit 3.000 km heißt „viel gefahren, Verschleiß einplanen“. Unter einem Jahr keine Aussage.
+- **K4:** Betrag immer in Euro, auch bei britischer oder polnischer Einstellung. Steht im Feld, stört nur dort.
+- **K5:** Datenblatt und Hilfe haben noch Platzhalter für Name, Anschrift und E-Mail (Inhaber).
+
+## 4. Nicht prüfbar
+- **Wartet auf Fotos:** alle Bildschirme des Standes `02ac0cc43`, dazu dunkel, große Schrift, lange Texte, Bezahlseite, kein Netz.
+- **Am Gerät:** Kamera, FIN-Scan, Teilen, Kamera verweigert, gesperrtes iPhone.
+- **KI ungeprüft:** ob sie Funde, Fundstelle, Bauteil, Leuchten und Motor aus richtig erkennt und wie oft sie doppelt meldet.
+- Kern-Tests liefen im letzten GitHub-Lauf nicht mit.
