@@ -453,6 +453,16 @@ final class RedactionTests: XCTestCase {
     /// Eigene Stichwörter der Brief-App, damit eine Änderung hier auch dort auffällt.
     private let briefFields = ["geburtsdatum", "geb.", "versichertennummer", "sozialversicherungsnummer", "rentenversicherungsnummer", "date of birth", "social security"]
 
+    func testRemovingARecognisedBarAsksOnlyWhenWanted() {
+        let found = CGRect(x: 0.1, y: 0.1, width: 0.9, height: 0.05)
+        let drawn = CGRect(x: 0.3, y: 0.5, width: 0.2, height: 0.05)
+        let asking = RedactionConfig(confirmRemoval: .init(question: "Entfernen?", button: "Ja"))
+        XCTAssertTrue(Redaction.asksBeforeRemoving(found, recognised: [found], config: asking))
+        XCTAssertFalse(Redaction.asksBeforeRemoving(drawn, recognised: [found], config: asking))
+        XCTAssertNil(RedactionConfig().confirmRemoval)
+        XCTAssertFalse(Redaction.asksBeforeRemoving(found, recognised: [found], config: RedactionConfig()))
+    }
+
     func testKeywordsMatchWholeWordsOnly() {
         XCTAssertEqual(covered(["Ergeb. der Blutgasanalyse", "Ergeb.: 12 Punkte", "DNA zu mRNA im Zellkern", "Patientenaufklärung vor dem Eingriff"], ["geb.", "mrn", "patient"]), [])
         XCTAssertEqual(covered(["Klassenarbeit Nr. 3", "Namen und Begriffe", "Classroom rules", "Der Datumsstempel"], RedactionConfig.nameFields), [])
