@@ -14,12 +14,15 @@ struct NotenpultApp: App {
     @AppStorage(Aussehen.key) private var appearance = 0
 
     init() {
+        AppSprache.applyToCore()
         let demo = Bundle.main.url(forResource: "DemoSheetMusic", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
+            // Vor dem Neuaufbau nach einem Sprachwechsel.
+            let _ = AppSprache.applyToCore()
             AppWurzel()
                 .environment(core)
                 .environment(store)

@@ -317,7 +317,7 @@
 "setup.skip" = "Saltar";
 "paywall.b.compare" = "Comparar gravações";
 "scan.privacy" = "Para a análise, as fotos vão para o serviço de IA com as suas indicações, o idioma, o país e um identificador aleatório. Nós não as guardamos; o serviço pode mantê-las por pouco tempo.";
-"profile.privacy" = "O NotaVolta guarda peças, progresso, gravações e diário apenas neste iPhone. As fotos que manda analisar vão para o serviço de IA com o instrumento, o nível, a sua frase, o idioma, o país e um identificador aleatório. Nós não as guardamos; o serviço pode mantê-las por pouco tempo.";
+"profile.privacy" = "O NotaVolta guarda peças, progresso, gravações e diário apenas neste iPhone. As fotos que manda analisar vão para o serviço de IA com o instrumento, o nível, a sua frase, o idioma, o país e um identificador aleatório. Nós não as guardamos; o serviço pode mantê-las por pouco tempo. Para que a mesma foto dê o mesmo resultado, as respostas do serviço de IA ficam até 14 dias no seu iPhone, incluindo o que dizem sobre os seus dados. Depois, a app apaga-as assim que a voltar a abrir. «Apagar todos os dados» e retirar o consentimento eliminam-nas de imediato. Estas respostas não entram na cópia de segurança do dispositivo.";
 "practice.next.up" = "segue a tempo %d";
 "practice.next.done" = "secção segura";
 "practice.next.same" = "fica em tempo %d";

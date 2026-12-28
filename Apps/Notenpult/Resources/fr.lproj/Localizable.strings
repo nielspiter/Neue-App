@@ -317,7 +317,7 @@
 "setup.skip" = "Passer";
 "paywall.b.compare" = "Comparer les enregistrements";
 "scan.privacy" = "Pour l’analyse, les photos sont envoyées au service d’IA avec vos indications, la langue, le pays et un identifiant aléatoire. Nous ne les conservons pas ; le service peut les garder brièvement.";
-"profile.privacy" = "NotaVolta n’enregistre morceaux, progression, enregistrements et journal que sur cet iPhone. Les photos à analyser sont envoyées au service d’IA avec l’instrument, le niveau, votre phrase, la langue, le pays et un identifiant aléatoire. Nous ne les conservons pas ; le service peut les garder brièvement.";
+"profile.privacy" = "NotaVolta n’enregistre morceaux, progression, enregistrements et journal que sur cet iPhone. Les photos à analyser sont envoyées au service d’IA avec l’instrument, le niveau, votre phrase, la langue, le pays et un identifiant aléatoire. Nous ne les conservons pas ; le service peut les garder brièvement. Pour que la même photo donne le même résultat, les réponses du service d’IA restent jusqu’à 14 jours sur votre iPhone, y compris ce qu’elles disent de vos indications. Ensuite, l’app les supprime dès que vous l’ouvrez de nouveau. « Supprimer toutes les données » et le retrait de votre accord les effacent immédiatement. Ces réponses ne sont pas incluses dans la sauvegarde de l’appareil.";
 "practice.next.up" = "puis tempo %d";
 "practice.next.done" = "section acquise";
 "practice.next.same" = "reste au tempo %d";

@@ -21,18 +21,18 @@ struct Tarif: Identifiable {
         var list: [Tarif] = []
         if let p = purchases.yearly {
             let cheaper = purchases.monthly.map { p.price / 12 < $0.price } ?? false
-            list.append(Tarif(id: p.id, title: T("pay.year"), price: p.displayPrice, period: T("pay.period.year"), trialDays: purchases.trialDays(for: p),
-                              perMonth: cheaper ? (p.price / 12).formatted(p.priceFormatStyle) : nil, product: p))
+            list.append(Tarif(id: p.id, title: T("pay.year"), price: p.textPrice, period: T("pay.period.year"), trialDays: purchases.trialDays(for: p),
+                              perMonth: cheaper ? Money.store(p.price / 12, style: p.priceFormatStyle) : nil, product: p))
         }
         if let p = purchases.monthly {
-            list.append(Tarif(id: p.id, title: T("pay.month"), price: p.displayPrice, period: T("pay.period.month"),
+            list.append(Tarif(id: p.id, title: T("pay.month"), price: p.textPrice, period: T("pay.period.month"),
                               trialDays: purchases.trialDays(for: p), product: p))
         }
         return list
     }
 
     static func samples(_ config: SubscriptionConfig) -> [Tarif] {
-        func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppSprache.locale)) }
+        func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppSprache.numbers)) }
         return [
             Tarif(id: config.yearlyID, title: T("pay.year"), price: money(config.sampleYearlyPrice), period: T("pay.period.year"),
                   trialDays: config.trialDays, perMonth: money(config.sampleYearlyPrice / 12), product: nil),

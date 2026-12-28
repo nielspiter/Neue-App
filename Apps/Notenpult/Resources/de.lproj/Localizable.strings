@@ -317,7 +317,7 @@
 "setup.skip" = "Überspringen";
 "paywall.b.compare" = "Aufnahmen vergleichen";
 "scan.privacy" = "Zur Auswertung gehen die Notenfotos an den KI-Dienst, dazu deine Angaben, Sprache, Land und eine zufällige Kennung. Wir speichern sie nicht; der Dienst kann sie kurz vorhalten.";
-"profile.privacy" = "Stücke, Übe-Stand, Aufnahmen und Tagebuch speichert NotaVolta nur auf diesem iPhone. Notenfotos, die du auswerten lässt, gehen an den KI-Dienst, dazu Instrument, Niveau, dein Satz, Sprache, Land und eine zufällige Kennung. Wir speichern sie nicht; der Dienst kann sie kurz vorhalten.";
+"profile.privacy" = "Stücke, Übe-Stand, Aufnahmen und Tagebuch speichert NotaVolta nur auf diesem iPhone. Notenfotos, die du auswerten lässt, gehen an den KI-Dienst, dazu Instrument, Niveau, dein Satz, Sprache, Land und eine zufällige Kennung. Wir speichern sie nicht; der Dienst kann sie kurz vorhalten. Damit dasselbe Foto dasselbe Ergebnis bringt, bleiben die Antworten des KI-Dienstes bis zu 14 Tage auf deinem iPhone, auch was darin über deine Angaben steht. Danach löscht die App sie, sobald du sie wieder öffnest. „Alle Daten löschen“ und das Zurücknehmen der Zustimmung entfernen sie sofort. In die Geräte-Sicherung kommen diese Antworten nicht.";
 "practice.next.up" = "weiter mit Tempo %d";
 "practice.next.done" = "Abschnitt sitzt";
 "practice.next.same" = "bleibt bei Tempo %d";

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 /// Gleicher Aufbau wie in Nachtbuch (`Apps/SchlafTagebuch/Sources/L10n.swift`, Zweig claude/schlaf-leitbild).
@@ -43,6 +44,12 @@ enum AppSprache {
         return Locale(identifier: device.region.map { "\(code)_\($0.identifier)" } ?? code)
     }
 
+    /// Komma, Punkt und Währungszeichen folgen der Sprache der Texte, nicht der Region des iPhones.
+    static var numbers: Locale { TextLanguage.numbers(language: code, device: .current) }
+
+    /// Preise und Datum des Kerns in der gewählten Sprache; beim Start und bei jedem Wechsel.
+    static func applyToCore() { TextLanguage.chosen = chosen.isEmpty ? nil : chosen }
+
     static var bundle: Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
@@ -68,7 +75,7 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.locale, arguments: args)
+    String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.numbers, arguments: args)
 }
 
 extension Date {

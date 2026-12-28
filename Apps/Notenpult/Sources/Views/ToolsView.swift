@@ -251,7 +251,7 @@ struct TunerPanel: View {
     }
 
     private func detail(_ reading: NoteReading) -> String {
-        T("tuner.cents", CentScale.signed(reading.cents), reading.frequency.formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale)))
+        T("tuner.cents", CentScale.signed(reading.cents), reading.frequency.formatted(.number.precision(.fractionLength(1)).locale(AppSprache.numbers)))
     }
 
     /// „A4. 4 Cent zu hoch, stimmt.“

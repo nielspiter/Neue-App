@@ -317,7 +317,7 @@
 "setup.skip" = "Skip";
 "paywall.b.compare" = "Compare recordings";
 "scan.privacy" = "For analysis, the photos go to the AI service with your details, language, country and a random ID. We don’t store them; the service may keep them briefly.";
-"profile.privacy" = "NotaVolta stores pieces, progress, recordings and diary only on this iPhone. Photos you have analysed go to the AI service with instrument, level, your sentence, language, country and a random ID. We don’t store them; the service may keep them briefly.";
+"profile.privacy" = "NotaVolta stores pieces, progress, recordings and diary only on this iPhone. Photos you have analysed go to the AI service with instrument, level, your sentence, language, country and a random ID. We don’t store them; the service may keep them briefly. So that the same photo gives the same result, the AI service’s answers stay on your iPhone for up to 14 days, including what they say about your details. After that, the app deletes them the next time you open it. “Delete all data” and withdrawing your consent remove them immediately. These answers are not included in the device backup.";
 "practice.next.up" = "on to tempo %d";
 "practice.next.done" = "section secure";
 "practice.next.same" = "stays at tempo %d";

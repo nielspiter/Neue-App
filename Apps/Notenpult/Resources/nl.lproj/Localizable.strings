@@ -317,7 +317,7 @@
 "setup.skip" = "Overslaan";
 "paywall.b.compare" = "Opnames vergelijken";
 "scan.privacy" = "Voor de analyse gaan de foto’s naar de AI-dienst, met je gegevens, taal, land en een willekeurig kenmerk. Wij bewaren ze niet; de dienst kan ze kort vasthouden.";
-"profile.privacy" = "NotaVolta bewaart stukken, voortgang, opnames en dagboek alleen op deze iPhone. Foto’s die je laat analyseren gaan naar de AI-dienst, met instrument, niveau, je zin, taal, land en een willekeurig kenmerk. Wij bewaren ze niet; de dienst kan ze kort vasthouden.";
+"profile.privacy" = "NotaVolta bewaart stukken, voortgang, opnames en dagboek alleen op deze iPhone. Foto’s die je laat analyseren gaan naar de AI-dienst, met instrument, niveau, je zin, taal, land en een willekeurig kenmerk. Wij bewaren ze niet; de dienst kan ze kort vasthouden. Zodat dezelfde foto hetzelfde resultaat geeft, blijven de antwoorden van de AI-dienst tot 14 dagen op je iPhone, ook wat daarin over jouw gegevens staat. Daarna verwijdert de app ze zodra je haar weer opent. ‘Alle gegevens verwijderen’ en het intrekken van je toestemming wissen ze meteen. Deze antwoorden komen niet in de reservekopie van het apparaat.";
 "practice.next.up" = "verder op tempo %d";
 "practice.next.done" = "deel zit";
 "practice.next.same" = "blijft op tempo %d";

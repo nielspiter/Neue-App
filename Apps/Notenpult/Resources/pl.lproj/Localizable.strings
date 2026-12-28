@@ -317,7 +317,7 @@
 "setup.skip" = "Pomiń";
 "paywall.b.compare" = "Porównywanie nagrań";
 "scan.privacy" = "Do analizy zdjęcia nut trafiają do usługi AI wraz z Twoimi danymi, językiem, krajem i losowym identyfikatorem. My ich nie przechowujemy; usługa może je krótko zatrzymać.";
-"profile.privacy" = "NotaVolta zapisuje utwory, postępy, nagrania i dziennik tylko na tym iPhonie. Zdjęcia do analizy trafiają do usługi AI wraz z instrumentem, poziomem, Twoim zdaniem, językiem, krajem i losowym identyfikatorem. My ich nie przechowujemy; usługa może je krótko zatrzymać.";
+"profile.privacy" = "NotaVolta zapisuje utwory, postępy, nagrania i dziennik tylko na tym iPhonie. Zdjęcia do analizy trafiają do usługi AI wraz z instrumentem, poziomem, Twoim zdaniem, językiem, krajem i losowym identyfikatorem. My ich nie przechowujemy; usługa może je krótko zatrzymać. Aby to samo zdjęcie dawało ten sam wynik, odpowiedzi usługi AI pozostają na twoim iPhonie do 14 dni, także to, co mówią o twoich danych. Potem aplikacja usuwa je, gdy tylko ponownie ją otworzysz. „Usuń wszystkie dane” i wycofanie zgody usuwają je od razu. Te odpowiedzi nie trafiają do kopii zapasowej urządzenia.";
 "practice.next.up" = "dalej w tempie %d";
 "practice.next.done" = "fragment gotowy";
 "practice.next.same" = "zostaje tempo %d";

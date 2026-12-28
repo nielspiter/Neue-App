@@ -317,7 +317,7 @@
 "setup.skip" = "Salta";
 "paywall.b.compare" = "Confrontare le registrazioni";
 "scan.privacy" = "Per l’analisi le foto vanno al servizio di IA con le tue indicazioni, lingua, Paese e un codice casuale. Noi non le salviamo; il servizio può conservarle per poco tempo.";
-"profile.privacy" = "NotaVolta salva brani, progressi, registrazioni e diario solo su questo iPhone. Le foto che fai analizzare vanno al servizio di IA con strumento, livello, la tua frase, lingua, Paese e un codice casuale. Noi non le salviamo; il servizio può conservarle per poco tempo.";
+"profile.privacy" = "NotaVolta salva brani, progressi, registrazioni e diario solo su questo iPhone. Le foto che fai analizzare vanno al servizio di IA con strumento, livello, la tua frase, lingua, Paese e un codice casuale. Noi non le salviamo; il servizio può conservarle per poco tempo. Perché la stessa foto dia lo stesso risultato, le risposte del servizio di IA restano fino a 14 giorni sul tuo iPhone, compreso ciò che dicono delle tue indicazioni. Poi l’app le elimina appena la riapri. «Elimina tutti i dati» e la revoca del consenso le rimuovono subito. Queste risposte non finiscono nel backup del dispositivo.";
 "practice.next.up" = "poi tempo %d";
 "practice.next.done" = "sezione sicura";
 "practice.next.same" = "resta a tempo %d";
