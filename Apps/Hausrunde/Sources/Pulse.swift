@@ -33,7 +33,8 @@ enum PulseLink {
 
     enum State: Equatable {
         case nothing
-        /// Übernommenes Training, aber iOS hat noch nicht nach dem Puls gefragt.
+        /// iOS hat noch nicht nach dem Puls gefragt, etwa weil „Apple Health“ schon vor dieser Fassung eingeschaltet war: Dann steht der Knopf da,
+        /// bei übernommenen Trainings wie bei eigenen Aufnahmen.
         case ask
         case pulse(Pulse)
     }
@@ -54,10 +55,7 @@ enum PulseLink {
     /// Dann kommen einfach keine Werte.
     static func read(_ place: Place?, isOn: Bool = HealthLink.isOn, source: PulseSource = HealthPulse()) async -> State {
         guard isOn, let place else { return .nothing }
-        if await source.mustAsk() {
-            if case .workout = place { return .ask }
-            return .nothing
-        }
+        if await source.mustAsk() { return .ask }
         guard let found = await source.values(of: place), let pulse = Pulse(average: found.average, highest: found.highest) else { return .nothing }
         return .pulse(pulse)
     }

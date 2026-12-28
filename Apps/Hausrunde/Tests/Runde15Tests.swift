@@ -51,10 +51,12 @@ final class Runde15Tests: XCTestCase {
         let off = Attrappe(werte: (average: 150, highest: 170))
         let silent = await PulseLink.read(place, isOn: false, source: off)
         XCTAssertEqual(silent, .nothing)
-        // iOS hat noch nie gefragt: nichts lesen. Nur beim Training der Uhr steht der Knopf da, der die Frage auslöst.
+        // iOS hat noch nie gefragt: nichts lesen. Der Knopf, der die Frage auslöst, steht bei der eigenen Aufnahme und beim Training der Uhr da.
         let open = Attrappe(offen: true, werte: (average: 150, highest: 170))
-        let quiet = await PulseLink.read(place, isOn: true, source: open)
-        XCTAssertEqual(quiet, .nothing)
+        let own = await PulseLink.read(place, isOn: true, source: open)
+        XCTAssertEqual(own, .ask, "Health war schon vor dem Update eingeschaltet")
+        let offOpen = await PulseLink.read(place, isOn: false, source: open)
+        XCTAssertEqual(offOpen, .nothing, "Health aus: keine Frage")
         let watch = Activity(start: day, sport: .run, distance: 5000, moving: 1800, source: .health)
         XCTAssertNil(PulseLink.place(of: watch))
         watch.healthID = UUID()
