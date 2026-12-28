@@ -112,7 +112,7 @@ struct ExamLanes: View {
                 .offset(x: Self.left * k)
             }
         }
-        .frame(height: Self.height + (lanes.isEmpty ? 0 : numbers), alignment: .top)
+        .frame(height: Self.height + (lanes.isEmpty ? 0 : Self.numbers), alignment: .top)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
