@@ -325,3 +325,18 @@ AB2 Fundstelle im Foto: Texterkennung jetzt auf 2048 px statt Original (PhotoSpo
 AB3 Sellerie „möglich“ auch: Hühnerfond, Rinderfond, Kalbsfond, Wildfond, Knochenbrühe, Rinderkraftbrühe/Kraftbrühe, Hühnersuppe, chicken bouillon, bone broth; fremdsprachig bouillon de poulet, brodo di pollo, caldo de pollo, kippenbouillon, rosół (Detector.swift:354; „fond“ mit Ausnahme Fischfond/fondant/Fondue).
 AB4 Zwei echte Sorten gleicher Marke+Name: ältere heißt „Ältere Rezeptur – neu geprüft“ → neutral „Gleicher Name, andere Zutaten – zuletzt am … geprüft“ (ShieldView.swift:511, ShelfView.swift:220).
 Empfehlung vor erstem Release: VersionedSchema + SchemaMigrationPlan (SpurenfreiApp.swift:30), Test notesReadForOnlyOnSave prüft nur Konstante.
+
+# Spurenfrei Design-Nachprüfung Lauf 14 (frischer Prüfer, Bilder 67f74c406 aus Stand d8a1e7152)
+Noten gesamt (vorher L11 7,5 · 7,5 · 8 · 8 · 7): 7,5 · 7,5 · 8 · 8 · 7. Nur App-eigene: 8 · 8 · 8,5 · 8 · 7. Sicherheit: graublau statt grün, „Keine Garantie“ in Überschrift; Verletzung nur O3 (grüne Kachel) und O1 (gekürzte Allergenliste).
+O1 SICHERHEIT Karte Vollbild: „Mandeln, Haselnüsse, Walnüsse, Cashews …“ einzeilig mit Auslassungspunkten → Beispiele nie kürzen, mehrzeilig, alle 10 Kartensprachen.
+O2 Sprachauswahl: „Français“ hart von „Alle 10“ überdeckt (Karte, Vollbild, dunkel) → scrollbare Reihe mit weichem Ausblenden, „Alle 10“ eigene Zeile oder fest links.
+O3 Produkte: Pesto-Kachel sattgrün trotz „Spuren: Nüsse“; Kachelfarben zufällig; Pad Thai Gabel statt Buchstabe; Urteils-Abzeichen ≈12 px → Kacheln neutral beige (nie Grün; Packungsfarbe nur gedämpft/entsättigt ohne Grünton) oder Packungsfoto; Urteil ≥ 20 px Zeichen oder farbige Kante; einheitlich Buchstabe.
+O4 Kein Treffer: dreimal „keine Garantie“ auf 480 px, drei Flächenfarben, „Für dich: Nicht für dich · 2 Treffer“ holprig/umbrochen, Lupe wirkt wie Suchfeld → eine Überschrift „Kein Treffer für Mia – keine Garantie“ + ein kurzer Hinweis; Querverweis „Ich: nicht geeignet (2 Treffer) ›“; Symbol ohne Lupe (neutral).
+O5 Kern-Bildschirme grau (Kern).
+O6 Fragebogen Stärke (Kern); App-Teil: Stufen-Symbole „! / !! / !!!“ roh → 1–3 gefüllte Punkte/Balken (eigene Symbole oder SF „circle.fill“-Reihen).
+O7 Legende vier Zeichen, Punkte meiden/Vorsicht nicht im Text; Chips uneinheitlich; Dunkel ohne rosa Fläche → Legende zwei Zeichen (Fläche = enthalten, gestrichelt = Spur), Farbe ohne eigene Punkte; dunkle Fläche hinter „enthalten“.
+O8 Zutaten: Grammatik „Haselnüsse zählt zu Schalenfrüchte (Nüsse)“ → „gehört zu den Schalenfrüchten“ (8 Sprachen prüfen); „Weitere Allergene im Produkt (3)“ außerhalb der Karte, letzte Zeile vom Fertig-Knopf abgeschnitten; Kopf beim Scrollen ohne Material → eigene Karte, Abstand/Ausblendung unten, Material-Kopf.
+O9 Stelle im Foto: roter 60-px-Block links im Ausschnitt; überflüssige Bildunterschrift; Foto unten abgeschnitten; drei Schließen-Formen → Ausschnitt zentriert ohne Füllblock, Unterschrift weg, Foto ganz, eine Schließen-Form.
+O10 Menüleiste weiß auf Beige (Kern TabShell); Prüfen 95 px leer → „Zuletzt geprüft“ (2 Produkte) zurück, Zackenkante oben+unten oder keine.
+O11 Schutzplan: Schritt 3 18 px über Knopf → ≥ 32 px; Kiwi fehlt in „Darauf achtet Spurenfrei“ → eigene Einträge zeigen oder Hinweis „Eigene Zutaten fügst du im Profil hinzu“.
+O12 Profil/Bezahlseite (Kern).
