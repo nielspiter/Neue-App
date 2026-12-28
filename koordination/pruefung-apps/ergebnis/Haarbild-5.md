@@ -8,7 +8,8 @@ Kern `Packages/PhotoCore` und Vermittler unverändert. Es bleibt bei drei Gratis
   - **Bau und Tests: Lauf 52281955581**, gestartet, Ergebnis offen.
   - **Voller Fotosatz: Lauf 52281955278**, gestartet, Ergebnis offen. Keine Fotos gesehen.
 - 52276268213 (Lauf 4, Bau und Tests) steht weiter in der Warteschlange, nicht angefasst. Fotosatz 52276265998 abgebrochen: Der App-Bau hatte nicht begonnen.
-- **Linux:** Logik-Tests mit dem echten Quelltext und einem kleinen XCTest-Ersatz, 0 Fehler, 20 Sekunden Rechenzeit ohne Optimierung. MUTATIONEN
+- **Linux:** Logik-Tests mit dem echten Quelltext und einem kleinen XCTest-Ersatz, 0 Fehler, 20 Sekunden Rechenzeit ohne Optimierung. 15 Änderungen einzeln
+  zurückgebaut, jedes Mal scheitert ein Test.
   `check_strings.py`: Übersetzungen OK (dazu die Warnung zu 10 Texten anderer Apps, nicht bearbeitet).
 - **Die Ansichten (SwiftUI) sind weiter nirgends übersetzt**, nur auf Schreibfehler geprüft. `DataSheetTests` lief noch nicht.
 
@@ -39,7 +40,7 @@ Worterkennung aus Lauf 3 (`5c66a9daa`, damals mit Rat) gegen jetzt: 73 Sätze un
 ## Offen
 - Ergebnis der drei Läufe. Besonders ansehen: die zwei neuen Motive, `heute-alte-frage`, `nachfragen-schalter`, `gross-nachfragen`.
 - Für die Frage bei unbrauchbarem Foto und auf „lieber noch einmal“ gibt es kein eigenes Motiv.
-- Checks aus der Fassung von Lauf 4 haben die Frage nicht gemerkt. Diese Fassung wurde nie veröffentlicht.
+- Checks aus der Fassung von Lauf 4 haben die Frage nicht gemerkt. Soweit mir bekannt, wurde sie nie veröffentlicht.
 - Die Antwort der KI auf eine Frage ist freier Text und kann die Notiz weiter aufgreifen.
 - Streuung der echten KI ungemessen. Die neuen Texte hat kein Muttersprachler gelesen.
 - Rezept `hair` (Fassung 2, dazu `c9bbd5ca4`) vor dem Hochladen veröffentlichen.
