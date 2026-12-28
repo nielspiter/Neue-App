@@ -450,3 +450,73 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 
 **Verlorene Funktionen:** keine.
 **Nicht prüfbar:** Bedienung der neuen Knöpfe, Fotos, echtes PDF.
+
+---
+
+# 28.12., Funktion nach Lauf 8
+
+**Geprüft:** App-Stand `830f5c8635ff127dedc4407519bb27ad18d6633f` gegen `ab5aa1fc697118cd6be24be32bd8f26226dbc0db`.
+
+**Urteil: am Quelltext bestanden.** Kein schwerer, kein mittlerer Mangel. Drei kleine (k20 bis k22). Offen bleibt der Lauf auf dem Mac: Die geänderten Ansichten hat noch niemand übersetzt.
+
+## 1. N6, N7, k19
+
+| Punkt | Ergebnis |
+|---|---|
+| N6 | behoben. 40, 8 und 17 km vergessen: „Alle Fahrten eingeordnet“, „1 Unterschied zum Tacho prüfen“, nie „lückenlos“, auch gut ein Jahr später. Kleinere siehe k21 |
+| N7 | behoben. 330 km gemessen: 8, 9 und 10 km mehr lassen sich bestätigen, 11 und 15 km nicht. Der Text behauptet bei 9 bis 11 km keine fehlende Fahrt mehr |
+| k19 | behoben. 120-mal 4 km bestätigt (480 von 12.360 km): Summe steht da, Prüfpunkt bleibt, kein „Alles im Buch“ |
+
+**Eigene Zufallsbücher:** 68 Bücher über je ein Jahr, 1.510 Bestätigungen, Standort misst 0 bis 3 % zu wenig, mit fehlendem Kennzeichen, Vertippern, späteren Änderungen, Löschen und Sicherung.
+- 435-mal „Alles im Buch“. Dazu 8.265 Monate und Jahre verglichen: Prüfliste immer leer, auch PDF-Text und Tabelle nannten nichts.
+- „Lückenlos“ stand nie neben einer beanstandeten Fahrt oder einer Bestätigung.
+- Keine Bestätigung überlebte eine Änderung an einer Fahrt ihres Abschnitts. Die gefahrenen Kilometer blieben gleich (dieser Vergleich nur in den letzten 12 Büchern).
+
+## 2. Grenze 1 km plus 3 %
+
+**Empfehlung: so lassen, kein Mangel.**
+
+- **Finanzverwaltung:** Die OFD Rheinland und Münster (Kurzinformation vom 18.02.2013) hält die Abweichung zwischen GPS-Strecke und Tacho für „grundsätzlich unbedenklich“. Der echte Tachostand soll halbjährlich oder jährlich festgehalten werden. Quelle: https://www.iww.de/wvv/quellenmaterial/id/92446
+- **Gericht:** Kleinere Mängel führen nicht zur Verwerfung, wenn die Angaben insgesamt plausibel sind (BFH, 10.04.2008, VI R 38/06). Quelle: https://lexetius.com/2008,1695
+- **Keine amtliche Prozentzahl gefunden.** 3 % ist eine eigene Annahme der App, keine Regel des Finanzamts.
+- **Grenze der Prüfung:** Beide Quellen kenne ich nur aus Suchauszügen, die Seiten waren von hier nicht erreichbar. Ob die Kurzinformation noch gilt, ist nicht geprüft.
+
+**Warum vertretbar:** Die Kilometer verschwinden nicht. Jeder Unterschied und die Summe stehen in PDF und Tabelle als „eigene Angabe“.
+
+**Genauer als im Bericht:** Nicht 255 km sind das Höchste. Wöchentlich 7 km (357 von 12.957 km) bleiben ebenfalls ohne Prüfpunkt.
+
+**Vor der Veröffentlichung:** beide Quellen und „3 % ist eigene Annahme“ in `ANNAHMEN.md` (A6) eintragen und der Steuerberatung vorlegen.
+
+## 3. Kleine Mängel
+
+**k20: Richtiger Tacho, schlechte Messung lässt sich nicht abschließen.**
+- **Warum klein:** Keine falsche Zahl. „Alle Fahrten eingeordnet“ stimmt weiter, und die App verlangt keine erfundene Fahrt. Den Tachostand zu verfälschen hilft nicht, dann entsteht eine Lücke (nachgerechnet).
+- **Häufigkeit:** ab 5 km und 20 % Abweichung, etwa bei langem Empfangsausfall. Wie oft, ist nicht belegt. Eine einzige Fahrt genügt, dann erscheint „Alles im Buch“ nie wieder. Deshalb als Nächstes beheben.
+- **Kleinste Lösung:** auf dieser Fahrt „Tacho stimmt, Messung war ungenau“ als eigene Angabe mit Datum. Beide Kilometerzahlen bleiben in PDF und Tabelle, „lückenlos“ heißt es nicht, jede Änderung an der Fahrt hebt sie auf.
+- **Test:** gemessen 14, Tacho 22 km: nach der Angabe „Alles im Buch, 1 Messabweichung geprüft“, nach einer Änderung wieder offen.
+
+**k21: Kleine vergessene Fahrten in einer Fahrt mit abgelesenem Ende bleiben still.** War schon vorher so.
+- **Ablauf, nachgerechnet:** 4 km vergessen, danach 12 km gemessen, Ende abgelesen: „Alles im Buch“, „lückenlos“. Ebenso 12 km vor einer Fahrt von 80 km. Auch die Prüfliste schweigt, weil sie bei einer Fahrt erst über 5 km und 20 % meldet.
+- **Lösung:** erst k20, danach die Grenze je Fahrt senken. Umgekehrt gäbe es mehr Meldungen, die niemand abschließen kann.
+- **Test:** 4 und 12 km wie oben: nicht „lückenlos“.
+
+**k22: Beruhigender Satz bei mehreren Lücken.** Ist im Bericht nur eine von mehreren Lücken klein, steht unter der ganzen Zeile „Vielleicht nur ein Messfehler, keine fehlende Fahrt.“, auch wenn daneben 40 km fehlen. Nur gelesen.
+- **Lösung:** in `ReportView.swift` `allSatisfy` statt `contains`.
+- **Test:** Lücken von 40 und 10 km: Satz fehlt.
+
+## 4. Anerkennung durch das Finanzamt
+
+Nichts gefunden, was die App nicht halten kann. Deutsche und englische Texte sowie Hilfe- und Datenschutzseite durchsucht, geänderte Texte in acht Sprachen gelesen. Überall gilt: „Das entscheidet das Finanzamt.“
+
+## 5. Neue Fehler, Tests, Muster
+
+| Prüfung | Ergebnis |
+|---|---|
+| Verlorene Funktionen | keine |
+| Alte Tests | keine Erwartung geändert, nur Kennzeichen ergänzt und neue Tests dazu |
+| Alle Tests unter Linux | 182 von 183 in Berlin, New York und Indien; rot nur `testPdfContainsData` (Ersatz ohne PDF) |
+| Typfehler-Muster, `@MainActor` | nichts gefunden, `-parse` ohne Fehler, „Übersetzungen OK“ |
+| Rechenzeit | Buchzustand für den Eingang mit 1.080 Fahrten und 1.080 bestätigten Unterschieden: 0,15 Sekunden unter Linux, optimiert |
+| Läufe 52277051888 und 52277051247 | App-Bau lief bei beiden noch, kein Ergebnis |
+
+**Nicht prüfbar:** Bedienung, Fotos, echtes PDF, Übersetzung der Ansichten auf dem Mac.

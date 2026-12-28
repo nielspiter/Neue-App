@@ -438,3 +438,51 @@ Zwei Fotos je Check helfen also auch, wenn die KI sich halb gemeinsam irrt, dann
 ## Nicht prüfbar
 - Läufe 52276268213 (Bau und Tests) und 52276265998 (Fotos) auf `cb0a91511e6c6086d342ed7335bec02442d49df2`: in der Warteschlange, App-Bau nicht begonnen. Ergebnis offen.
 - Die Ansichten sind weiter nirgends übersetzt. Ob die echte KI bei plötzlichem Ausfall immer einen Arzthinweis gibt, ihre Streuung, Sprachgefühl der neuen Texte.
+
+# 28.12., Funktion nach Lauf 5
+
+**Stand:** `075f9777babef6c1b47a07d875e88aea0abace3c` gegen `7648d6d6e919eb47ead903e5d5218ac4f7b436f5`.
+**Urteil: am Quelltext bestanden.** N10, K22 und K23 sind behoben. Neu sind drei kleine Punkte (K24 bis K26), keiner hält auf. Bau und Tests auf dem Mac stehen noch aus.
+
+## 1. N10: behoben
+Echter Quelltext, Schalter aus, kein Arzthinweis der KI. Wird der Satz erkannt, steht überall: „Geht es dir um Haarausfall? Plötzlicher oder starker Ausfall gehört bald in eine Hautarztpraxis, auch wenn auf dem Foto nichts zu sehen ist.“
+
+| Stelle | Rat da? | Wie geprüft |
+|---|---|---|
+| Beim Tippen, Ergebnis, unbrauchbares Foto, nach neuer Aufnahme | ja | Regel gerechnet, Ansicht gelesen |
+| „lieber noch einmal“ | ja | gelesen, dieselbe Regel |
+| Heute (neuester Check), Einzelansicht | ja, am Check gespeichert | Regel gerechnet, Ansicht gelesen |
+
+- **Keine Behauptung:** In keinem Satz entstand eine Angabe. PDF und geteilter Text enthalten die Frage nicht.
+- Rät die KI erst nach der Notiz, steht der feste Satz „Nach deiner Notiz empfiehlt die Auswertung …“ da, nicht der freie Grund der KI. Er bleibt auch nach „Trifft nicht zu“.
+- Bei „Person wirkt minderjährig“ erscheint kein Rat, wie schon vorher.
+
+**Nicht „jeder“, klein (K24):** Die Erkennung hängt an Wörtern. Von meinen 60 ernsten Sätzen erkennt sie wie in Lauf 4 56 (Lauf 3: 34), von den 21 schwierigen jetzt 13 (Lauf 4: 3, Lauf 3: 7). In einer dritten, absichtlich umschreibenden Liste fehlten 10 von 29. Es fehlen vor allem:
+- „Beim Duschen ist der Abfluss voll mit Haaren“, „Der Kamm ist voller Haare“, „Mein Kissen ist morgens voll Haar“, „Ganze Strähnen in der Bürste“, „Handvoll Haare nach dem Kämmen“, „My brush is full of hair“, „Huge amounts of hair in the shower“
+- „Ik ben enorm veel haar kwijt“, „Haare lichten sich rasend schnell“, „Ich bekomme eine Glatze“, „Alopecia“
+- „von heute auf morgen“ auf Französisch, Spanisch, Italienisch, Niederländisch: „du jour au lendemain“, „de un día para otro“, „da un giorno all’altro“, „van de ene op de andere dag“
+
+Klein, weil keiner dieser Sätze in Lauf 3 erkannt wurde, der Schalter beim Tippen immer sichtbar ist und die KI zusätzlich raten soll. Die Wendungen bei Gelegenheit aufnehmen.
+
+## 2. Nervt die Frage, und bleibt sie weg?
+- **40 eigene Alltagsnotizen in acht Sprachen** (gewaschen, Friseur, Licht, Mittel, Pflegefragen): nur **eine** löst die Frage aus, „Meine Haare fallen heute schön“. Das stört nicht.
+- **51 absichtlich heikle harmlose Sätze** (Verneinung, Besserung, andere Personen): 29 lösen sie aus (Lauf 4: 27). Beispiele: „Kein plötzlicher Haarausfall“, „Mein Vater hatte starken Haarausfall“. Es bleibt eine Frage ohne Behauptung. Vertretbar.
+- **„Trifft nicht zu“ hält:** Die Antwort steht am Check, eine Kopie nur aus den gespeicherten Feldern fragt nicht mehr. Auch eine harmlose weitere Notiz und eine neue Aufnahme holen die Frage nicht zurück.
+- Dauerhaft gilt das **je Check**. Wer bei jedem Check wieder „Haarausfall“ schreibt, wird jedes Mal gefragt. Das ist richtig, denn plötzlicher Ausfall kann neu sein.
+- **Klein (K25):** Ein Knopf schließt alle offenen Fragen zugleich. Bei „Haarausfall und Schmerzen“ lässt sich nicht nur eine verneinen.
+
+## 3. Geänderter Test
+`testOldNotesStayAsAQuestion`: **berechtigt, nicht abgeschwächt.** Früher löschte ein Versehen am Schalter die alte Frage und damit den Rat. Jetzt gilt: an = Angabe, wieder aus = Frage steht wieder da, „Trifft nicht zu“ = geschlossen. Nachgerechnet mit „pain,sudden“, „lossAsked“ und „pain,lossAsked“. Verwirrend ist das kaum, weil der Knopf direkt darunter steht.
+**Klein (K26):** Die Regel gilt nicht, wenn nur der Schalter benutzt und nichts von Ausfall geschrieben wurde. Schaltet man ihn dann auf „Heute“ versehentlich aus, verschwinden Rat und Schalter sofort. Später ist er auch in der Einzelansicht nicht mehr da. Nur wer dort selbst ausschaltet, sieht ihn bis zum Schließen weiter. Abhilfe: beim Ausschalten `lossAsked` setzen.
+
+## 4. K22, K23, neue Fehler, Typfehler
+- **K22 behoben.** Alle in Lauf 4 verlorenen Wendungen werden wieder erkannt, dazu „łysieję“, „careca“, „going bald“. Alt gegen neu fehlt in meinen 132 Sätzen nur „Alle Checks auf einmal nachgeholt“, und das ist gewollt. Schmerz und Narben: 11 von 11 wie vorher.
+- **K23 behoben**, siehe Punkt 2.
+- **Verlorene Funktionen:** keine gefunden. Kern und Vermittler sind unverändert, `C617.1` ist vorhanden.
+- **Typfehler:** beim Lesen keine gefunden, Muster `a < b, c > (…)` nicht vorhanden, `PraxisTests` trägt `@MainActor`. Die Logik samt `ScanMemory` übersetzt unter Linux (Swift 6.0.3, dafür ohne `@MainActor`). Die neuen Formen in den Ansichten (nachgestellter Block für `onDecline`, `let` im Aufbau, `if let latest, let hint`) habe ich ohne SwiftUI nachgestellt: in Ordnung.
+- `check_strings.py`: Übersetzungen OK.
+
+## Nicht prüfbar
+- Läufe 52281955581 (Bau und Tests) und 52281955278 (Fotos) auf `44156de90e10cc2d5712aff3d910152ef8e98e15` sowie 52276268213 (Lauf 4) auf `cb0a91511e6c6086d342ed7335bec02442d49df2`: Vorstufen grün, App-Bau in der Warteschlange. Ergebnis offen. Der Prüfzweig weicht nur bei Abläufen und Skripten vom App-Stand ab.
+- Die Ansichten sind weiter nirgends übersetzt. Die Tests habe ich gelesen, nicht ausgeführt; gerechnet habe ich mit eigenen Fällen.
+- Verhalten der echten KI, Sprachgefühl der neuen Texte. Für die Frage bei unbrauchbarem Foto und auf „lieber noch einmal“ gibt es kein Fotomotiv.
