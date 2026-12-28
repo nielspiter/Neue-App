@@ -34,21 +34,24 @@
           "likelihood": "likely",
           "seen": "O musgo só cresce à sombra da vedação; ao sol, mesmo ao lado, o relvado é denso.",
           "check": "Conta as horas de sol nesse sítio. Menos de quatro por dia é pouco para relva normal.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "solo compactado e húmido",
           "likelihood": "possible",
           "seen": "Entre a relva vê-se terra aberta e escura.",
           "check": "Espeta uma pá: se custar e a água ficar parada depois da chuva, o solo está compactado.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "solo ácido",
           "likelihood": "less_likely",
           "seen": "Não se vê na foto.",
           "check": "Um teste de solo do centro de jardinagem mostra o pH. Só depois aplicar cal.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -62,50 +65,15 @@
           "likelihood": "likely",
           "seen": "As falhas estão na mesma faixa de sombra que o musgo.",
           "check": "Compara com um sítio soalheiro: se lá a relva for densa, é da luz.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Trevo-branco",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "O trevo aparece muitas vezes quando falta azoto ao relvado.",
-      "solutions": [
-        {
-          "method": "care",
-          "step": "Cortar mais alto, a cerca de 4 a 5 cm, para a relva ficar mais densa"
-        },
-        {
-          "method": "natural",
-          "step": "Adubar; assim a relva abafa-o"
-        },
-        {
-          "method": "by_hand",
-          "step": "Rasgar os tufos maiores com o ancinho e ressemear a falha"
-        }
-      ]
-    },
-    {
-      "name": "Dente-de-leão",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "O dente-de-leão gosta de solos ricos e um pouco compactados.",
-      "solutions": [
-        {
-          "method": "by_hand",
-          "step": "Arrancar com a raiz toda"
-        },
-        {
-          "method": "care",
-          "step": "Cortar antes da floração para não se semear"
-        }
-      ]
-    }
+    { "name": "Trevo-branco", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Dente-de-leão", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": [
     "Só uma análise mostra se o solo é ácido."

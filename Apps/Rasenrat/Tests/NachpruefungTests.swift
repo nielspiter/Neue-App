@@ -179,7 +179,7 @@ final class NachpruefungTests: XCTestCase {
     }
 
     func testExtraFeedingLowersTheRest() {
-        let extra = [2, 5, 7].map { DiaryEntry(kind: .feed, date: day(2027, $0, 10), note: "") }
+        let extra = [2, 5, 7].map { DiaryEntry(kind: .feed, date: day(2027, $0, 10), note: "", nitrogen: 5) }
         let year = book(entries: extra, now: day(2027, 9, 20)).feed
         XCTAssertEqual(year.extra, 15)
         XCTAssertLessThanOrEqual(year.total, 20.0001)

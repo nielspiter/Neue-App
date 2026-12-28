@@ -47,6 +47,8 @@ struct StepView: View {
                         Text(block.text).font(.body.weight(.semibold)).foregroundStyle(Rasen.warn)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 14)
+                    } else if let slot = asks(task, book) {
+                        FeedQuestion(slot: slot).padding(.top, 14)
                     } else if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
                         amounts(task, plan, book).padding(.top, 14)
                     }
@@ -68,8 +70,13 @@ struct StepView: View {
         .rasenSubpage("")
     }
 
+    /// Vor der ersten Gabe: der Gehalt der Packung ist noch nicht bekannt.
+    private func asks(_ task: CareTask, _ book: LawnBook) -> FeedSlot? {
+        CareCalendar.isDone(task, marks: book.markKeys, year: year, month: month) ? nil : book.asksPack(task)
+    }
+
     @ViewBuilder private func picture(_ task: CareTask, _ book: LawnBook) -> some View {
-        if let plan = book.plan(task, wholeLawn: seedsWholeLawn), !plan.material.isWater {
+        if asks(task, book) == nil, let plan = book.plan(task, wholeLawn: seedsWholeLawn), !plan.material.isWater {
             SpreadView(material: plan.material, perSquareMeter: plan.perSquareMeter, height: 172)
                 .animation(.easeInOut(duration: 0.25), value: plan.perSquareMeter)
         } else if task.id == "first_mow" || task.id == "last_mow" {

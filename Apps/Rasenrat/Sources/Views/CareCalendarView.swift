@@ -341,14 +341,19 @@ struct MonthSteps: View {
 
     /// Hinweise am Schritt; gesperrtes Düngen braucht keine.
     private func notes(_ task: CareTask) -> [String] {
-        task.feedSlot != nil && book.plan(task, wholeLawn: seedsWholeLawn) == nil ? [] : book.notes(task)
+        task.feedSlot != nil && book.plan(task, wholeLawn: seedsWholeLawn) == nil ? [] : book.notes(task, showsAmount: !asksPack(task))
+    }
+
+    /// Vor der ersten Gabe steht hier keine Menge; die Schritt-Seite fragt erst nach dem Gehalt der Packung.
+    private func asksPack(_ task: CareTask) -> Bool {
+        book.asksPack(task) != nil && !CareCalendar.isDone(task, marks: book.markKeys, year: year, month: month)
     }
 
     /// Menge, wenn es eine gibt; dazu ob der Schritt zu diesem Rasen besonders passt.
     private func detail(_ task: CareTask) -> String {
         if month == book.month, year == book.year, let block = book.block(task) { return block.text }
         var parts: [String] = []
-        if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
+        if !asksPack(task), let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
             parts.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
         } else {
             parts.append(MonthSpan.text(task.months))
@@ -429,7 +434,9 @@ struct CalculatorView: View {
         let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         let slot = book.nextFeed
         note(T("feed.for", T("care.\(slot.rawValue)")), color: Rasen.mute)
-        if let dose = book.feed.dose(slot), dose.grams > 0 {
+        if let task = book.tasks.first(where: { $0.feedSlot == slot }), book.asksPack(task) != nil {
+            FeedQuestion(slot: slot).padding(.vertical, 12)
+        } else if let dose = book.feed.dose(slot), dose.grams > 0 {
             total(StepPlan(material: .fertilizer, spot: nil, area: area, perSquareMeter: dose.grams, dose: dose).result)
             if let task = book.tasks.first(where: { $0.feedSlot == slot }), let block = book.block(task) {
                 note(block.text, color: Rasen.warn).padding(.bottom, 8)

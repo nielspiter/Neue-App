@@ -34,21 +34,24 @@
           "likelihood": "likely",
           "seen": "El musgo crece solo a la sombra de la valla; al sol, justo al lado, el césped es denso.",
           "check": "Cuenta las horas de sol en ese sitio. Menos de cuatro al día es poco para un césped normal.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "suelo compactado y húmedo",
           "likelihood": "possible",
           "seen": "Entre la hierba se ve tierra abierta y oscura.",
           "check": "Clava una pala: si cuesta y el agua se encharca tras la lluvia, el suelo está compactado.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "suelo ácido",
           "likelihood": "less_likely",
           "seen": "No se puede ver en la foto.",
           "check": "Un test de suelo del centro de jardinería muestra el pH. Encala solo después.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -62,50 +65,15 @@
           "likelihood": "likely",
           "seen": "Los huecos están en la misma franja de sombra que el musgo.",
           "check": "Compara con un sitio soleado: si allí la hierba es densa, es por la luz.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Trébol blanco",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "El trébol suele aparecer cuando al césped le falta nitrógeno.",
-      "solutions": [
-        {
-          "method": "care",
-          "step": "Segar más alto, a unos 4 o 5 cm, para que la hierba se espese"
-        },
-        {
-          "method": "natural",
-          "step": "Abonar; así la hierba lo desplaza"
-        },
-        {
-          "method": "by_hand",
-          "step": "Romper las matas grandes con el rastrillo y resembrar el hueco"
-        }
-      ]
-    },
-    {
-      "name": "Diente de león",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "Al diente de león le gustan los suelos ricos y algo compactados.",
-      "solutions": [
-        {
-          "method": "by_hand",
-          "step": "Sacarlo con toda la raíz"
-        },
-        {
-          "method": "care",
-          "step": "Segar antes de que florezca para que no se siembre"
-        }
-      ]
-    }
+    { "name": "Trébol blanco", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Diente de león", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": [
     "Solo un análisis muestra si el suelo es ácido."

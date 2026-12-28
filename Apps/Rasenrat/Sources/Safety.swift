@@ -3,7 +3,7 @@ import Foundation
 /// Wie die App vor einer Pflanze warnt. „Harmlos“ oder „essbar“ gibt es bewusst nicht.
 enum PlantWarning: Equatable {
     case toxic, possible, fungus
-    /// Über Gift ist nichts bekannt; der Satz „Nie essen oder verfüttern“ steht trotzdem da.
+    /// Über Gift ist nichts bekannt. Auch das steht da, dazu immer „Nie essen oder verfüttern“.
     case unknown
 
     var text: String? {
@@ -11,7 +11,7 @@ enum PlantWarning: Equatable {
         case .toxic: return T("safety.toxic")
         case .possible: return T("safety.possible")
         case .fungus: return T("safety.fungus")
-        case .unknown: return nil
+        case .unknown: return T("safety.unknown")
         }
     }
 
@@ -112,7 +112,7 @@ enum PlantSafety {
         "dollar spot", "dollarspot", "dollarfleck", "fusarium", "fusario", "laetisaria", "sclerotinia", "microdochium", "rhizoctonia", "infektion", "infection"
     ]
 
-    private static func has(_ text: String, _ words: [String]) -> Bool { words.contains(where: text.contains) }
+    private static func has(_ text: String, _ words: [String]) -> Bool { PlantWords.has(text, words) }
 
     /// Rotspitzigkeit, Schneeschimmel und Rost sitzen am Halm; der Hinweis zu Pilzen im Gras passt dort nicht.
     static func isLawnDisease(_ text: String) -> Bool {
@@ -131,13 +131,16 @@ enum PlantSafety {
             "corro de bruja", "cerchio delle streghe", "anel de fada", "heksenkring", "czarcie kolo", "hutpilz"].contains($0) })
     }
 
+    private static let lookalikes = ["daucus", "aegopodium"]
+
     static func warning(name: String, botanical: String, toxic: String?) -> PlantWarning {
         let plain = PlantWords.plain(name), latin = PlantWords.plain(botanical)
         if isMushroom(name) || isMushroom(botanical) { return .fungus }
         if toxic == "yes" || toxicPlants.contains(where: { latin.contains(" " + $0.botanical) || plain.contains(" " + $0.botanical + " ") || has(plain, $0.names) }) {
             return .toxic
         }
-        return toxic == "possible" ? .possible : .unknown
+        // Leicht mit sehr giftigen Doldenblütlern zu verwechseln.
+        return toxic == "possible" || lookalikes.contains(where: { latin.contains(" \($0) ") }) ? .possible : .unknown
     }
 
     /// Eine Entwarnung („harmlos“, „essbar“, „keine Gefahr für Hunde“)? Die App selbst sagt so etwas nie.
@@ -155,22 +158,32 @@ extension Weed {
     /// Giftig, vielleicht giftig oder nicht sicher bestimmt: Der Hinweis gehört an den Handlungsschritt.
     var needsCare: Bool { warning != .unknown || confidence == "unsure" }
 
-    /// Freie Sätze zu Gift fallen weg, Warnungen darin heben `toxic` an; Pilze ohne Namen.
+    /// Kein freier Satz der KI bleibt übrig. Warnungen darin heben `toxic` an, Entwarnungen fallen weg; was der Nutzer liest, schreibt die
+    /// App (`look`, `soil`, `steps`). Pilze ohne Namen.
     var checked: Weed {
         var weed = self
-        var worst: PlantWords.Verdict?
-        func clean(_ text: String) -> String {
-            let result = PlantWords.cleaned(text, in: .plant)
-            worst = PlantWords.stronger(worst, result.warning)
-            return result.text
-        }
+        var worst: PlantWords.Verdict? = warning == .toxic ? .toxic : nil
+        for text in [indicator] + solutions.map(\.step) { worst = PlantWords.stronger(worst, PlantWords.cleaned(text, in: .plant).warning) }
         let title = PlantWords.cleanedName(name), latin = PlantWords.cleanedName(botanical)
-        worst = PlantWords.stronger(title.warning, latin.warning)
-        weed.botanical = latin.text
-        weed.name = title.text.isEmpty ? (latin.text.isEmpty ? T("mark.weeds") : latin.text) : title.text
-        weed.indicator = clean(indicator)
-        weed.solutions = solutions.map { WeedSolution(method: $0.method, step: clean($0.step)) }
+        worst = PlantWords.stronger(worst, PlantWords.stronger(title.warning, latin.warning))
         weed.toxic = PlantWords.raised(toxic, by: worst)
+        weed.botanical = PlantWords.isBotanical(latin.text) ? latin.text : ""
+        // Kennt die App die Pflanze, schreibt sie auch den Namen selbst. Sonst gilt nur ein kurzer Name, kein Satz.
+        let isLabel = PlantWords.isLabel(title.text, in: .plant)
+        if let known = PlantGuide.find(name: isLabel ? title.text : "", botanical: weed.botanical) {
+            weed.name = known.name
+        } else if isLabel {
+            weed.name = title.text
+        } else {
+            weed.name = weed.botanical.isEmpty ? T("mark.weeds") : weed.botanical
+        }
+        if (measures ?? []).isEmpty, !solutions.isEmpty { weed.measures = solutions.map { Measure.standard($0.kind).rawValue } }
+        weed.signs = signs?.filter { PlantSign(rawValue: $0) != nil }
+        weed.measures = weed.measures?.filter { Measure(rawValue: $0) != nil }
+        weed.indicator = ""
+        weed.solutions = []
+        if !["sure", "likely"].contains(confidence) { weed.confidence = "unsure" }
+        if !["single", "many"].contains(spread) { weed.spread = "some" }
         if warning == .fungus {
             weed.name = T("fungus.name")
             weed.botanical = ""
@@ -197,76 +210,144 @@ extension LawnAnalysis {
             || ((marks ?? []).contains { $0.kind == "fungus" } && !problems.contains(where: \.isLawnDisease))
     }
 
-    /// Kein freier Satz der KI zu Gift, Essbarkeit, Kindern oder Tieren; Warnungen daraus heben das Feld `toxic` an.
-    /// Pilze ohne Namen, denn ein Foto kann sie nicht bestimmen.
+    /// Fassung der Regeln unten; ältere gespeicherte Befunde werden neu aufgeräumt.
+    static let rules = 3
+
+    /// Alle freien Texte der KI außer denen zu einzelnen Pflanzen.
+    private var freeTexts: [String] {
+        [headline, note] + notFromPhoto + traits.all.map(\.trait.reason) + problems.flatMap { [$0.title] + $0.causes.flatMap { [$0.name, $0.seen, $0.check] } }
+    }
+
+    /// Was der Nutzer lesen darf. Ist eine Pflanze oder ein Pilz im Befund, schreibt die App jeden Satz selbst; die KI wählt nur Kennungen.
+    /// Sonst bleiben Sätze der KI über Gras und Boden stehen, aber keiner über Gift, Essbarkeit, Kinder oder Tiere.
+    /// Warnungen in weggelassenen Sätzen heben das Feld `toxic` an.
     var withoutAllClear: LawnAnalysis {
+        guard checkedBy != Self.rules else { return self }
         var copy = self
+        copy.checkedBy = Self.rules
         copy.weeds = weeds.map(\.checked)
+        if !["small", "quarter", "half", "most"].contains(shareAffected) { copy.shareAffected = "none" }
         var general: PlantWords.Verdict?
-        func clean(_ text: String) -> String {
-            let kept = Sentences.split(text).filter { sentence in
-                if PlantSafety.namesMushroom(sentence) { return false }
-                guard let verdict = PlantWords.verdict(sentence, in: .lawn) else { return true }
-                guard verdict != .clear, !PlantSafety.isMushroom(sentence) else { return false }
-                let plain = PlantWords.plain(sentence)
-                let named = copy.weeds.indices.filter { plain.contains(PlantWords.plain(copy.weeds[$0].name)) }
-                for index in named.isEmpty ? Array(copy.weeds.indices) : named {
-                    copy.weeds[index].toxic = PlantWords.raised(copy.weeds[index].toxic, by: verdict)
-                }
-                if copy.weeds.isEmpty { general = PlantWords.stronger(general, verdict) }
-                return false
+        for sentence in freeTexts.flatMap(Sentences.split) {
+            guard let verdict = PlantWords.verdict(sentence, in: .lawn), verdict != .clear, !PlantSafety.isMushroom(sentence) else { continue }
+            let plain = PlantWords.plain(sentence)
+            let named = copy.weeds.indices.filter { plain.contains(PlantWords.plain(copy.weeds[$0].name)) }
+            for index in named.isEmpty ? Array(copy.weeds.indices) : named {
+                copy.weeds[index].toxic = PlantWords.raised(copy.weeds[index].toxic, by: verdict)
             }
-            return kept.count == Sentences.split(text).count ? text : kept.joined(separator: " ")
+            if copy.weeds.isEmpty { general = PlantWords.stronger(general, verdict) }
         }
+        if general != nil { copy.mayBePoisonous = true }
+        let hasPlant = !weeds.isEmpty || isWeedPhoto || copy.mayBePoisonous == true || showsFungus || problems.contains { $0.kind == "weeds" }
+            || freeTexts.contains(where: PlantSafety.isMushroom)
+        return hasPlant ? copy.withFixedTexts : copy.withLawnTexts
+    }
+
+    /// Jeder Satz aus der App.
+    private var withFixedTexts: LawnAnalysis {
+        var copy = self
         copy.problems = problems.map { problem in
             var problem = problem
-            let title = clean(problem.title)
-            if (problem.kind == "fungus" && problem.isMushroom) || PlantSafety.namesMushroom(problem.title) {
-                problem.title = T("mark.fungus")
-            } else if title.isEmpty {
-                problem.title = T(problem.kind == "weeds" ? "mark.weeds" : "home.history.untitled")
-            } else {
-                problem.title = title
-            }
+            problem.title = problem.fixedTitle
+            var seen = Set<String>()
+            problem.causes = problem.causes.map(\.withFixedTexts).filter { seen.insert($0.name).inserted }
+            return problem
+        }
+        copy.note = ""
+        copy.notFromPhoto = []
+        copy.traits = traits.withReasons { key, trait in trait.fixedReason(key) }
+        copy.headline = copy.fixedHeadline
+        return copy
+    }
+
+    /// Sätze der KI nur über Gras und Boden; was wegfällt, ersetzt die App.
+    private var withLawnTexts: LawnAnalysis {
+        var copy = self
+        copy.problems = problems.map { problem in
+            var problem = problem
+            if !PlantWords.isLabel(problem.title, in: .lawn) { problem.title = problem.fixedTitle }
             problem.causes = problem.causes.map { cause in
+                let fixed = cause.withFixedTexts
                 var cause = cause
-                let name = clean(cause.name)
-                cause.name = name.isEmpty && !cause.name.isEmpty ? problem.title : name
-                cause.seen = clean(cause.seen)
-                cause.check = clean(cause.check)
+                if !cause.name.isEmpty, !PlantWords.isLabel(cause.name, in: .lawn) { cause.name = fixed.name }
+                cause.seen = PlantWords.lawnOnly(cause.seen)
+                if cause.seen.isEmpty { cause.seen = fixed.seen }
+                let check = PlantWords.lawnOnly(cause.check)
+                cause.check = check.isEmpty && !cause.check.isEmpty ? fixed.check : check
                 return cause
             }
             return problem
         }
-        copy.headline = clean(headline)
-        copy.note = clean(note)
-        copy.notFromPhoto = notFromPhoto.map(clean)
-        copy.traits.density.reason = clean(traits.density.reason)
-        copy.traits.color.reason = clean(traits.color.reason)
-        copy.traits.moss.reason = clean(traits.moss.reason)
-        copy.traits.weeds.reason = clean(traits.weeds.reason)
-        if copy.headline.isEmpty { copy.headline = copy.weeds.first?.name ?? copy.problems.first?.title ?? T("home.history.untitled") }
-        if general != nil { copy.mayBePoisonous = true }
+        copy.note = PlantWords.lawnOnly(note)
+        copy.notFromPhoto = notFromPhoto.map(PlantWords.lawnOnly)
+        copy.traits = traits.withReasons { key, trait in
+            let reason = PlantWords.lawnOnly(trait.reason)
+            return reason.isEmpty && !trait.reason.isEmpty ? trait.fixedReason(key) : reason
+        }
+        copy.headline = PlantWords.lawnOnly(headline)
+        if copy.headline.isEmpty { copy.headline = copy.fixedHeadline }
         return copy
+    }
+
+    /// Überschrift aus Problem und Namen: „Moos, dazu Weißklee, Löwenzahn“.
+    private var fixedHeadline: String {
+        var seen = Set<String>()
+        let names = weeds.map(\.name).filter { seen.insert($0.lowercased()).inserted }.prefix(2).joined(separator: ", ")
+        // Das Wort „Unkraut“ steht nur, wenn kein Name da ist.
+        let titles = isWeedPhoto ? "" : problems.filter { names.isEmpty || $0.kind != "weeds" }.prefix(2).map(\.title).joined(separator: ", ").capitalizedFirst
+        if names.isEmpty { return titles.isEmpty ? T(showsFungus ? "mark.fungus" : (isWeedPhoto ? "mark.weeds" : "home.history.untitled")) : titles }
+        return titles.isEmpty ? names.capitalizedFirst : T("finding.plants", titles, names)
+    }
+}
+
+extension LawnProblem {
+    var fixedTitle: String {
+        if isLawnDisease { return T("problem.disease") }
+        return isMushroom ? T("mark.fungus") : T("problem.\(problemKind.rawValue)")
+    }
+}
+
+extension Cause {
+    static let kinds: Set<String> = ["light", "compaction", "wet", "acid_soil", "nutrients", "drought", "heat", "mowing", "wear", "animals", "pests", "disease", "age", "other"]
+
+    /// Name, Merkmal und Probe aus der App; die KI wählt Art und Kennungen.
+    var withFixedTexts: Cause {
+        let known = kind.flatMap { Self.kinds.contains($0) ? $0 : nil } ?? "other"
+        var cause = self
+        cause.name = T("cause.\(known)")
+        cause.seen = (evidence ?? []).compactMap(Evidence.init(rawValue:)).prefix(2).map(\.text).joined(separator: " ")
+        cause.check = T("check.\(known)")
+        return cause
+    }
+}
+
+extension Trait {
+    func fixedReason(_ key: String) -> String { level == .notVisible ? "" : T("reason.\(key).\(level.rawValue)") }
+}
+
+extension LawnTraits {
+    func withReasons(_ reason: (String, Trait) -> String) -> LawnTraits {
+        LawnTraits(density: Trait(level: density.level, reason: reason("density", density)), color: Trait(level: color.level, reason: reason("color", color)),
+                   moss: Trait(level: moss.level, reason: reason("moss", moss)), weeds: Trait(level: weeds.level, reason: reason("weeds", weeds)))
     }
 }
 
 /// Was direkt am Handlungsschritt stehen muss. Eine Regel für Ergebnis, Anleitung, Startseite, Monatsliste, „Ich“, Mitteilung und geteilten Plan.
 enum StepNotes {
     /// Handschuhe, Kinder und Tiere: beim Ausstechen immer, sonst sobald eine giftige oder unsichere Pflanze gefunden ist. Mit Namen, wenn bekannt.
+    /// Weiß die App nichts über Giftigkeit, steht auch das da.
     static func plants(_ weeds: [Weed], digs: Bool) -> String? {
-        let risky = weeds.filter(\.needsCare)
-        guard digs || !risky.isEmpty else { return nil }
+        guard digs || !weeds.isEmpty else { return nil }
         let groups: [(key: String, fits: (Weed) -> Bool)] = [
             ("safety.found.toxic", { $0.warning == .toxic }), ("safety.found.possible", { [.possible, .fungus].contains($0.warning) }),
-            ("safety.found.unsure", { $0.warning == .unknown })
+            ("safety.found.unsure", { $0.warning == .unknown && $0.needsCare }), ("safety.found.unknown", { !$0.needsCare })
         ]
         let found = groups.compactMap { group -> String? in
             var seen = Set<String>()
-            let names = risky.filter(group.fits).map(\.name).filter { seen.insert($0.lowercased()).inserted }
+            let names = weeds.filter(group.fits).map(\.name).filter { seen.insert($0.lowercased()).inserted }
             return names.isEmpty ? nil : T(group.key, names.prefix(3).joined(separator: ", "))
         }
-        return (found + [T("safety.dig")]).joined(separator: " ")
+        return (found + (digs || weeds.contains(where: \.needsCare) ? [T("safety.dig")] : [])).joined(separator: " ")
     }
 
     /// Beim Dünger: womit gerechnet ist und wann Kinder und Tiere wieder auf den Rasen dürfen.

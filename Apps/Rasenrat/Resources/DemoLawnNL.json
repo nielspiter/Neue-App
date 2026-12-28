@@ -34,21 +34,24 @@
           "likelihood": "likely",
           "seen": "Het mos groeit alleen in de schaduw van het hek; in de zon ernaast is het gazon dicht.",
           "check": "Tel de zonuren op deze plek. Minder dan vier per dag is te weinig voor gewoon gras.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "verdichte, vochtige grond",
           "likelihood": "possible",
           "seen": "Tussen de sprieten ligt open, donkere aarde.",
           "check": "Steek er een spade in: gaat dat zwaar en blijft er na regen water staan, dan is de grond verdicht.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "zure grond",
           "likelihood": "less_likely",
           "seen": "Niet te zien op de foto.",
           "check": "Een bodemtest uit het tuincentrum toont de pH. Pas daarna kalken.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -62,50 +65,15 @@
           "likelihood": "likely",
           "seen": "De gaten liggen in dezelfde schaduwstrook als het mos.",
           "check": "Vergelijk met een zonnige plek: is het gras daar dicht, dan ligt het aan het licht.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Witte klaver",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "Klaver komt vaak als het gazon stikstof tekortkomt.",
-      "solutions": [
-        {
-          "method": "care",
-          "step": "Hoger maaien, ongeveer 4 tot 5 cm, zodat het gras dichter wordt"
-        },
-        {
-          "method": "natural",
-          "step": "Bemesten, dan verdringt het gras de klaver"
-        },
-        {
-          "method": "by_hand",
-          "step": "Grotere pollen met de hark openscheuren en het gat inzaaien"
-        }
-      ]
-    },
-    {
-      "name": "Paardenbloem",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "Paardenbloem houdt van voedselrijke, eerder verdichte grond.",
-      "solutions": [
-        {
-          "method": "by_hand",
-          "step": "Met de hele wortel uitsteken"
-        },
-        {
-          "method": "care",
-          "step": "Voor de bloei maaien, zodat ze zich niet uitzaait"
-        }
-      ]
-    }
+    { "name": "Witte klaver", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Paardenbloem", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": [
     "Alleen een bodemtest laat zien of de grond zuur is."

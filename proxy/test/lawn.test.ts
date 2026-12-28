@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { recipe } from "../src/recipes/lawn.ts";
 
 const CAUSE_KINDS = [
@@ -45,5 +46,30 @@ test("lawn: poison is reported only in the toxic field, never in free text", () 
     const prompt = recipe.system(language);
     assert.match(prompt, /write NOTHING about whether a plant or fungus is poisonous, edible, safe or dangerous/);
     assert.match(prompt, /The field toxic is the only place for it/);
+  }
+});
+
+test("lawn: plants and causes carry codes the app has fixed texts for, old fields stay for older apps", () => {
+  const props = (recipe.schema as any).properties;
+  const weed = props.weeds.items;
+  const cause = props.problems.items.properties.causes.items;
+  for (const field of ["indicator", "solutions", "toxic", "signs", "measures"]) assert.ok(weed.required.includes(field), field);
+  for (const field of ["name", "seen", "check", "kind", "evidence"]) assert.ok(cause.required.includes(field), field);
+  const texts = readFileSync(new URL("../../Apps/Rasenrat/Resources/de.lproj/Localizable.strings", import.meta.url), "utf8");
+  const lists: [string, string[]][] = [
+    ["sign", weed.properties.signs.items.enum],
+    ["measure", weed.properties.measures.items.enum],
+    ["seen", cause.properties.evidence.items.enum],
+    ["cause", cause.properties.kind.enum],
+    ["check", cause.properties.kind.enum],
+    ["problem", props.problems.items.properties.kind.enum.filter((kind: string) => kind !== "fungus")],
+  ];
+  for (const [group, codes] of lists) {
+    for (const code of codes) assert.ok(texts.includes(`"${group}.${code}" = "`), `${group}.${code}`);
+  }
+  const prompt = recipe.system("de");
+  for (const code of [...weed.properties.signs.items.enum, ...weed.properties.measures.items.enum, ...cause.properties.evidence.items.enum]) {
+    assert.ok(prompt.includes(`"${code}"`), code);
+    assert.doesNotMatch(code, /safe|harmless|edible/);
   }
 });

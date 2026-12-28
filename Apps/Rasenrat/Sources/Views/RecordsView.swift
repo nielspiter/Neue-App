@@ -54,7 +54,7 @@ struct FindingsView: View {
             ForEach(checks) { check in
                 if check.id != checks.first?.id { Hairline() }
                 NavigationLink(value: Route.check(check.id)) {
-                    PhotoRow(photo: check.photo, title: check.headline.isEmpty ? T("home.history.untitled") : check.headline,
+                    PhotoRow(photo: check.photo, title: check.title,
                              detail: [check.date.shortDay, check.spot].filter { !$0.isEmpty }.joined(separator: ", "))
                 }
                 .buttonStyle(.plain)
@@ -128,7 +128,7 @@ struct SpotDetailView: View {
                         VStack(spacing: 0) {
                             if check.id != all.last?.id { Hairline() }
                             NavigationLink(value: Route.check(check.id)) {
-                                PhotoRow(photo: check.photo, title: check.date.shortDay, detail: check.headline)
+                                PhotoRow(photo: check.photo, title: check.date.shortDay, detail: check.title)
                             }
                             .buttonStyle(.plain)
                         }

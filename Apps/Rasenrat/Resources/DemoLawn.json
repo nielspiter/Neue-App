@@ -22,21 +22,24 @@
           "likelihood": "likely",
           "seen": "Das Moos wächst nur im Schatten des Zauns, in der Sonne daneben ist der Rasen dicht.",
           "check": "Zähl die Sonnenstunden an der Stelle. Unter vier am Tag ist zu wenig für normalen Rasen.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "verdichteter, feuchter Boden",
           "likelihood": "possible",
           "seen": "Zwischen den Halmen liegt offene, dunkle Erde.",
           "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "saurer Boden",
           "likelihood": "less_likely",
           "seen": "Am Foto nicht zu erkennen.",
           "check": "Ein Bodentest aus dem Gartenmarkt zeigt den pH-Wert. Erst danach kalken.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -50,35 +53,15 @@
           "likelihood": "likely",
           "seen": "Die Lücken liegen im selben Schattenstreifen wie das Moos.",
           "check": "Vergleiche mit einer sonnigen Stelle: Ist das Gras dort dicht, liegt es am Licht.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Weißklee",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "Klee kommt oft, wenn dem Rasen Stickstoff fehlt.",
-      "solutions": [
-        { "method": "care", "step": "Höher mähen, etwa 4 bis 5 cm, damit das Gras dichter wird" },
-        { "method": "natural", "step": "Düngen, dann verdrängt ihn das Gras" },
-        { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und die Lücke nachsäen" }
-      ]
-    },
-    {
-      "name": "Löwenzahn",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "Löwenzahn mag nährstoffreiche, eher verdichtete Böden.",
-      "solutions": [
-        { "method": "by_hand", "step": "Mit der ganzen Wurzel ausstechen" },
-        { "method": "care", "step": "Vor der Blüte mähen, damit er sich nicht aussät" }
-      ]
-    }
+    { "name": "Weißklee", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Löwenzahn", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": ["Ob der Boden sauer ist, zeigt nur ein Bodentest."],
   "note": "",

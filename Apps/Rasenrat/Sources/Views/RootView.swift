@@ -67,7 +67,7 @@ struct RootView: View {
 
     private var reminderStamp: String {
         guard remindersOn else { return "" }
-        let found = checks.map { "\($0.id)\($0.spot)\($0.answerRaw)" } + marks.map(\.key) + entries.map { "\($0.id)" }
+        let found = checks.map { "\($0.id)\($0.spot)\($0.answerRaw)\($0.fedAgain)" } + marks.map(\.key) + entries.map { "\($0.id)" }
         return "\(stand) \(scenePhase == .background) \(Heute.year)-\(Heute.month) \(found.joined())"
     }
 

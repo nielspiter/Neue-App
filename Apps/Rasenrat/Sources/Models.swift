@@ -20,11 +20,13 @@ struct LawnAnalysis: Codable, Equatable {
     var marks: [PhotoMark]?
     /// Die KI hat in einem freien Satz vor Gift gewarnt, ohne eine Pflanze zu nennen. Setzt nur die App.
     var mayBePoisonous: Bool?
+    /// Fassung der Regeln, nach denen die App die Texte schon ersetzt hat (`withoutAllClear`).
+    var checkedBy: Int?
 
     enum CodingKeys: String, CodingKey {
         case isLawn = "is_lawn", view, photoQuality = "photo_quality", rejectReason = "reject_reason", headline, traits
         case shareAffected = "share_affected", problems, weeds, notFromPhoto = "not_from_photo", note, marks
-        case mayBePoisonous = "may_be_poisonous"
+        case mayBePoisonous = "may_be_poisonous", checkedBy = "app_checked"
     }
 
     /// Brauchbar = Rasen oder Unkraut erkannt. Sonst kostet das Foto keine Gratis-Auswertung.
@@ -34,7 +36,7 @@ struct LawnAnalysis: Codable, Equatable {
     var isWeedPhoto: Bool { view == "weed" }
 
     /// Aufgeräumt: höchstens drei Probleme mit je höchstens drei Ursachen (wahrscheinlichste zuerst),
-    /// höchstens vier Unkräuter, Lösungen biologisch zuerst, höchstens drei Fundstellen im Bild, jede Art einmal.
+    /// höchstens vier Unkräuter, höchstens drei Fundstellen im Bild, jede Art einmal.
     var cleaned: LawnAnalysis {
         let source = withoutAllClear
         var copy = source
@@ -52,11 +54,7 @@ struct LawnAnalysis: Codable, Equatable {
                 .map { $0.element })
             return problem
         }
-        copy.weeds = Array(source.weeds.prefix(4)).map { weed in
-            var weed = weed
-            weed.solutions = WeedMethod.ordered(weed.solutions.filter { !$0.step.isEmpty })
-            return weed
-        }
+        copy.weeds = Array(source.weeds.prefix(4))
         copy.notFromPhoto = Array(source.notFromPhoto.filter { !$0.isEmpty }.prefix(3))
         var seen = Set<PhotoMark.Kind>()
         copy.marks = marks.map { list in
@@ -142,6 +140,8 @@ struct Cause: Codable, Equatable, Hashable {
     var check: String
     /// Art der Ursache („light“, „compaction“ …). Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
     var kind: String?
+    /// Was im Foto dafür spricht, als Kennungen (`Evidence`). Freiwillig wie `kind`.
+    var evidence: [String]?
 
     var level: Likelihood { Likelihood(rawValue: likelihood) ?? .possible }
 }
@@ -157,10 +157,15 @@ struct Weed: Codable, Equatable, Hashable, Identifiable {
     var botanical: String
     var confidence: String
     var spread: String
+    /// Freier Satz der KI. Er wird nie gezeigt, nur nach Warnungen durchsucht und dann geleert.
     var indicator: String
+    /// Freie Schritte der KI, wie `indicator` nie gezeigt. Gezeigt wird `steps`.
     var solutions: [WeedSolution]
     /// „yes“, „possible“ oder „unknown“. Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
     var toxic: String?
+    /// Kennungen: was die Pflanze über den Boden sagt (`PlantSign`) und was hilft (`Measure`). Freiwillig wie `toxic`.
+    var signs: [String]?
+    var measures: [String]?
 }
 
 struct WeedSolution: Codable, Equatable, Hashable {
@@ -176,11 +181,11 @@ enum WeedMethod: String, CaseIterable {
 
     var order: Int { WeedMethod.allCases.firstIndex(of: self) ?? 0 }
 
-    static func ordered(_ solutions: [WeedSolution]) -> [WeedSolution] {
-        Array(solutions.enumerated()
+    static func ordered(_ steps: [WeedStep]) -> [WeedStep] {
+        Array(steps.enumerated()
             .sorted { lhs, rhs in
-                lhs.element.kind.order != rhs.element.kind.order
-                    ? lhs.element.kind.order < rhs.element.kind.order
+                lhs.element.method != rhs.element.method
+                    ? lhs.element.method.order < rhs.element.method.order
                     : lhs.offset < rhs.offset
             }
             .prefix(4)
@@ -281,8 +286,11 @@ final class LawnCheck {
     @Attribute(.externalStorage) var photo: Data?
     /// Antwort auf die Frage zu gelben oder braunen Stellen (`SpotAnswer`); leer = noch keine.
     var answerRaw: String = ""
+    /// Der Nutzer hat bestätigt, dass seit der vorigen Düngung noch einmal gedüngt wurde; zählt nur mit der Antwort „frisch gedüngt“.
+    var fedAgain: Bool = false
 
-    init(analysis: LawnAnalysis, mode: CheckMode, spot: String, photo: Data?) {
+    init(analysis given: LawnAnalysis, mode: CheckMode, spot: String, photo: Data?) {
+        let analysis = given.withoutAllClear
         self.modeRaw = mode.rawValue
         self.spot = spot
         self.headline = analysis.headline
@@ -294,8 +302,12 @@ final class LawnCheck {
     var answer: SpotAnswer? { SpotAnswer(rawValue: answerRaw) }
 
     var analysis: LawnAnalysis? {
-        analysisData.flatMap { try? JSONDecoder().decode(LawnAnalysis.self, from: $0) }
+        // Befunde aus älteren Fassungen werden beim Lesen nach den heutigen Regeln aufgeräumt.
+        analysisData.flatMap { try? JSONDecoder().decode(LawnAnalysis.self, from: $0) }?.withoutAllClear
     }
+
+    /// Überschrift für Listen, auch bei älteren Befunden ohne freien Satz zu einer Pflanze.
+    var title: String { analysis?.headline ?? T("home.history.untitled") }
 
     /// Zählt für den Verlauf der Merkmale (kein Unkraut-Foto).
     var countsForTraits: Bool { mode == .lawn && !(analysis?.isWeedPhoto ?? false) }

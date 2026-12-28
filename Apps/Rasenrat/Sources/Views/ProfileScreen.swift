@@ -74,7 +74,7 @@ struct ProfileScreen: View {
 
     /// Ändert sich mit jedem Befund, Haken, Eintrag, Stellennamen und jeder Antwort.
     private var contentStamp: [String] {
-        checks.map { "\($0.id)\($0.spot)\($0.answerRaw)" } + marks.map(\.key) + entries.map { "\($0.id)" }
+        checks.map { "\($0.id)\($0.spot)\($0.answerRaw)\($0.fedAgain)" } + marks.map(\.key) + entries.map { "\($0.id)" }
     }
 
     /// Die Fläche lässt sich auch auf der Schritt-Seite ändern.
@@ -217,9 +217,11 @@ struct ProfileScreen: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    static func demo() -> LawnAnalysis? {
-        guard let data = DemoPhoto.seedJSON else { return nil }
-        return (try? JSONDecoder().decode(LawnAnalysis.self, from: data))?.cleaned
+    static func demo() -> LawnAnalysis? { sample()?.cleaned }
+
+    /// Das Beispiel, wie die KI es liefert.
+    private static func sample() -> LawnAnalysis? {
+        DemoPhoto.seedJSON.flatMap { try? JSONDecoder().decode(LawnAnalysis.self, from: $0) }
     }
 
     /// Ersetzt alles Vorhandene durch die Beispieldaten; nur in Testfassungen.
@@ -228,7 +230,7 @@ enum ScreenshotSupport {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "seedEmpty") else { return }
         clear(context)
-        if defaults.bool(forKey: "seedDemo"), let demo = demo() { DemoYear.insert(demo, into: context) }
+        if defaults.bool(forKey: "seedDemo"), let demo = sample() { DemoYear.insert(demo, into: context) }
         try? context.save()
         Stand.bump()
         Achievements.evaluate(context: context, badges: badges)
@@ -271,6 +273,8 @@ enum DemoYear {
         let year = Heute.year
         // Das Beispieljahr läuft seit Januar.
         FirstUse.set(day(year, 1, 1))
+        // Der Gehalt der Herbst-Packung ist eingestellt, sonst fragt die App erst danach.
+        FeedPacks.answer(20, for: .autumn)
         add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
         // Derselbe Garten im April, fünf und zehn Wochen später.
         for (index, analysis) in course().enumerated() where index < courseDays.count {
@@ -301,7 +305,7 @@ enum DemoYear {
         // Das Unkraut kommt aus eigenen Fotos, nicht aus dem Rasenfoto.
         var analysis = analysis
         if mode == .lawn { analysis.weeds = [] }
-        let check = LawnCheck(analysis: analysis, mode: mode, spot: spot, photo: DemoPhoto.data(photo))
+        let check = LawnCheck(analysis: analysis.cleaned, mode: mode, spot: spot, photo: DemoPhoto.data(photo))
         check.date = date
         context.insert(check)
     }

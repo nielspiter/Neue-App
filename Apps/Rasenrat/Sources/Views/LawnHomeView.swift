@@ -189,12 +189,16 @@ struct LawnHomeView: View {
 
     private func singleStep(_ task: CareTask, _ book: LawnBook) -> some View {
         let words = StepWords.make(task, advice: book.advice(for: task, wholeLawn: seedsWholeLawn))
+        let asks = book.asksPack(task)
         return VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
-                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn), block: book.block(task), notes: book.notes(task))
+                nowText(task, words, asks == nil ? book.plan(task, wholeLawn: seedsWholeLawn) : nil, block: book.block(task),
+                        notes: book.notes(task, showsAmount: asks == nil))
             }
             .buttonStyle(.plain)
-            if book.block(task) == nil {
+            if let asks {
+                FeedQuestion(slot: asks)
+            } else if book.block(task) == nil {
                 Button { complete(task, book) } label: { Text(T("home.markDone")) }
                     .buttonStyle(PillStyle(kind: .soft, height: 48))
                     .accessibilityLabel(T("step.markDone", T(words.title)))
@@ -384,7 +388,7 @@ struct LawnHomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("home.later", T(task.titleKey))).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                     if let line = laterLine(task, book) { Text(line).font(.subheadline).foregroundStyle(Rasen.mute) }
-                    if book.block(task) == nil { StepNoteList(notes: book.notes(task)).padding(.top, 2) }
+                    if book.block(task) == nil { StepNoteList(notes: book.notes(task, showsAmount: book.asksPack(task) == nil)).padding(.top, 2) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -400,7 +404,7 @@ struct LawnHomeView: View {
     private func laterLine(_ task: CareTask, _ book: LawnBook) -> String? {
         if let block = book.block(task) { return block.text }
         if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { return T("home.until", MonthName.long(end)) }
-        guard let plan = book.plan(task, wholeLawn: seedsWholeLawn) else { return nil }
+        guard book.asksPack(task) == nil, let plan = book.plan(task, wholeLawn: seedsWholeLawn) else { return nil }
         return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
     }
 

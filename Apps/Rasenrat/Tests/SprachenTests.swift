@@ -36,6 +36,21 @@ final class SprachenTests: XCTestCase {
         }
     }
 
+    /// Jede Pflanze hat in jeder Sprache eigenes Wissen; keine zwei Texte sind gleich.
+    func testEveryPlantHasItsOwnTextsInEveryLanguage() throws {
+        for language in languages {
+            let texts = try table(language)
+            for part in ["", ".look", ".soil", ".help"] {
+                let all = try PlantGuide.all.map { try XCTUnwrap(texts["plant.\($0.id)\(part)"], "\(language) \($0.id)\(part)") }
+                XCTAssertEqual(Set(all).count, PlantGuide.all.count, "\(language) \(part)")
+            }
+            let codes = PlantSign.allCases.map { "sign.\($0.rawValue)" } + Measure.allCases.map { "measure.\($0.rawValue)" }
+                + Evidence.allCases.map { "seen.\($0.rawValue)" } + Cause.kinds.flatMap { ["cause.\($0)", "check.\($0)"] }
+                + ProblemKind.allCases.filter { $0 != .fungus }.map { "problem.\($0.rawValue)" }
+            for key in codes { XCTAssertNotNil(texts[key], "\(language) \(key)") }
+        }
+    }
+
     func testExamplesExistInEveryLanguage() throws {
         let german = try XCTUnwrap(decoded(LawnAnalysis.self, "DemoLawn"))
         for language in languages {

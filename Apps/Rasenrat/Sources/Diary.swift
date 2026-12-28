@@ -28,11 +28,14 @@ final class DiaryEntry {
     var date: Date = Date.now
     var kindRaw: String = DiaryKind.other.rawValue
     var note: String = ""
+    /// Beim Düngen: Stickstoff in g je m², aus Gehalt und Menge gerechnet; 0 = nicht angegeben.
+    var nitrogen: Double = 0
 
-    init(kind: DiaryKind, date: Date, note: String) {
+    init(kind: DiaryKind, date: Date, note: String, nitrogen: Double = 0) {
         self.kindRaw = kind.rawValue
         self.date = date
         self.note = note
+        self.nitrogen = kind == .feed ? max(nitrogen, 0) : 0
     }
 
     var kind: DiaryKind { DiaryKind(rawValue: kindRaw) ?? .other }
@@ -74,6 +77,11 @@ struct DiaryEntrySheet: View {
     @State private var kind: DiaryKind = .mow
     @State private var date: Date = Heute.now
     @State private var note: String = ""
+    @State private var knowsAmount = false
+    @State private var percent: Double = 20
+    @State private var grams: Double = 25
+
+    private var nitrogen: Double { kind == .feed && knowsAmount ? grams * percent / 100 : 0 }
 
     var body: some View {
         NavigationStack {
@@ -90,6 +98,7 @@ struct DiaryEntrySheet: View {
                 } footer: {
                     Text(T("diary.footer"))
                 }
+                if kind == .feed { amount }
             }
             .navigationTitle(T("diary.add"))
             .navigationBarTitleDisplayMode(.inline)
@@ -97,7 +106,7 @@ struct DiaryEntrySheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        context.insert(DiaryEntry(kind: kind, date: date, note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+                        context.insert(DiaryEntry(kind: kind, date: date, note: note.trimmingCharacters(in: .whitespacesAndNewlines), nitrogen: nitrogen))
                         try? context.save()
                         Haptics.success()
                         dismiss()
@@ -106,6 +115,21 @@ struct DiaryEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Gehalt und Menge zählen für die Jahresgrenze; ohne Angabe rechnet die App vorsichtig hoch.
+    private var amount: some View {
+        Section {
+            Toggle(T("diary.feed.knows"), isOn: $knowsAmount)
+                .accessibilityIdentifier("diary.feed.knows")
+            if knowsAmount {
+                Stepper(T("feed.percent", Int(percent)), value: $percent, in: Nitrogen.percentRange, step: 1)
+                Stepper(T("plan.per.grams", Int(grams)), value: $grams, in: 5...300, step: 5)
+            }
+        } footer: {
+            Text(knowsAmount ? T("feed.nitrogen", FeedSettings.number(nitrogen)).capitalizedFirst
+                 : T("diary.feed.unknown", FeedSettings.number(FeedEvent.unknown)))
+        }
     }
 }
 
@@ -160,6 +184,8 @@ struct Backup: Codable, Equatable {
         var photo: Data?
         /// Antwort auf die Frage zu gelben Stellen; fehlt in älteren Sicherungen.
         var answer: String?
+        /// Weitere Düngung bestätigt; fehlt in älteren Sicherungen.
+        var fedAgain: Bool?
     }
     struct Mark: Codable, Equatable {
         var key: String
@@ -172,6 +198,8 @@ struct Backup: Codable, Equatable {
         var date: Date
         var kind: String
         var note: String
+        /// Stickstoff einer Düngung; fehlt in älteren Sicherungen.
+        var nitrogen: Double?
     }
 
     var app = "rasenrat"
@@ -215,11 +243,11 @@ struct Backup: Codable, Equatable {
         backup.answers = OnboardingStore.load().values
         backup.checks = ((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map {
             Check(id: $0.id, date: $0.date, mode: $0.modeRaw, spot: $0.spot, headline: $0.headline,
-                  analysis: $0.analysisData, photo: $0.photo, answer: $0.answerRaw)
+                  analysis: $0.analysisData, photo: $0.photo, answer: $0.answerRaw, fedAgain: $0.fedAgain)
         }
         backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date, nitrogen: $0.nitrogen) }
         backup.entries = ((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map {
-            Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note)
+            Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note, nitrogen: $0.nitrogen)
         }
         backup.packValues = PackValue.all
         backup.spotAreas = SpotArea.all
@@ -258,11 +286,14 @@ struct Backup: Codable, Equatable {
         let haveMarks = Set(((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map(\.key))
         let haveEntries = Set(((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map(\.id))
         for item in checks where !haveChecks.contains(item.id) {
-            guard let data = item.analysis, let analysis = (try? JSONDecoder().decode(LawnAnalysis.self, from: data))?.withoutAllClear else { continue }
+            guard let data = item.analysis, var analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { continue }
+            // Eine Datei kann von überall kommen: immer neu aufräumen.
+            analysis.checkedBy = nil
             let check = LawnCheck(analysis: analysis, mode: CheckMode(rawValue: item.mode) ?? .lawn, spot: item.spot, photo: item.photo)
             check.id = item.id
             check.date = item.date
             check.answerRaw = item.answer ?? ""
+            check.fedAgain = item.fedAgain ?? false
             context.insert(check)
             counts.checks += 1
         }
@@ -271,7 +302,7 @@ struct Backup: Codable, Equatable {
             counts.marks += 1
         }
         for item in entries where !haveEntries.contains(item.id) {
-            let entry = DiaryEntry(kind: DiaryKind(rawValue: item.kind) ?? .other, date: item.date, note: item.note)
+            let entry = DiaryEntry(kind: DiaryKind(rawValue: item.kind) ?? .other, date: item.date, note: item.note, nitrogen: item.nitrogen ?? 0)
             entry.id = item.id
             context.insert(entry)
             counts.entries += 1

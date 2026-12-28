@@ -1,7 +1,7 @@
 import Foundation
 
 /// Liest, was die KI in freien Sätzen über Gift, Essbarkeit, Kinder und Tiere sagt. Kein solcher Satz erreicht den Nutzer:
-/// Dafür sprechen nur das Feld `toxic`, die eigene Liste und die festen Texte der App. Eine Warnung im Satz hebt `toxic` an,
+/// Zu Pflanzen und Pilzen zeigt die App gar keine freien Sätze, hier werden sie nur nach Warnungen durchsucht. Eine Warnung im Satz hebt `toxic` an,
 /// eine Entwarnung fällt ersatzlos weg. Im Zweifel gilt ein Satz als Warnung.
 /// Alle Muster: klein, ohne Akzente, Satzzeichen als Leerzeichen; ein Leerzeichen im Muster heißt Wortgrenze.
 enum PlantWords {
@@ -96,7 +96,20 @@ enum PlantWords {
         return " " + folded.split { !$0.isLetter && !$0.isNumber }.joined(separator: " ") + " "
     }
 
-    private static func has(_ text: String, _ words: [String]) -> Bool { words.contains(where: text.contains) }
+    /// Kommt eines der Wörter vor? Beide Seiten sind schon vereinfacht (`plain`), deshalb genügt der schnelle Vergleich der Bytes.
+    static func has(_ text: String, _ words: [String]) -> Bool {
+        var text = text
+        return text.withUTF8 { bytes in
+            guard let start = bytes.baseAddress else { return false }
+            return words.contains { word in
+                var word = word
+                return word.withUTF8 { part in
+                    guard let first = part.baseAddress, !part.isEmpty else { return false }
+                    return memmem(start, bytes.count, first, part.count) != nil
+                }
+            }
+        }
+    }
 
     /// `nil` = der Satz sagt nichts über Gift, Essen, Kinder oder Tiere und bleibt stehen.
     static func verdict(_ sentence: String, in place: Place) -> Verdict? {
@@ -159,6 +172,50 @@ enum PlantWords {
         guard let place = list.firstIndex(where: { has(" \($0) ", words) }) else { return false }
         if list[..<place].contains(where: ["weder", "neither"].contains) { return true }
         return list[max(place - 5, 0)..<place].contains(where: negations.contains)
+    }
+
+    // MARK: Was stehen bleiben darf
+
+    /// Wörter für Gras, Boden, Licht und Wasser in den acht Sprachen. Ein freier Satz bleibt nur stehen, wenn er davon handelt.
+    private static let lawn = [
+        "rasen", " gras", "halm", "boden", " erde ", "moos", "schatt", "licht", "sonne", "fleck", " stell", " luck", "filz", "wurzel", "wasser", "trocken",
+        "feucht", "larven", " kalk", "unkraut", " grun", "sattgrun",
+        "lawn", "grass", " blade", " soil", " moss", " shade", " sun", " patch", " spot", " gap", "thatch", " root", " water", " dry", " moist", " weed", " grub", " green", " lime ",
+        " gazon", " herbe", " brin", " sol ", " terre ", " mousse", " ombre", " soleil", " lumiere", " tache", " zone", " trou", " feutre", " racine", " eau ", " vert", " chaul",
+        " cesped", " hierba", " suelo", " tierra", " musgo", " sombra", " luz ", " mancha", " zona", " hueco", " raices", " raiz", " agua", " verde", " cal ",
+        " prato", " erba", " terreno", " terra ", " muschio", " luce", " macchi", " vuot", " radic", " acqua", " sole ", " calce ",
+        " relva", " solo ", " falha", " humid",
+        " grond", " bodem", " aarde", " mos ", " schaduw", " zon ", " vlek", " plek", " gat", " wortel", " groen", " onkruid", " vilt",
+        " traw", " zdzbl", " gleb", " ziemi", " mech ", " mchu ", " cien", " slon", " swiatl", " plam", " miejsc", " luk", " korzen", " wod", " zielon", " wapn"
+    ]
+
+    /// Nur Sätze über Gras und Boden; keiner über Gift, Essbarkeit, Pilzarten, Kinder, Tiere oder Menschen.
+    static func lawnOnly(_ text: String) -> String {
+        let all = Sentences.split(text)
+        let kept = all.filter { isAboutLawn(plain($0)) && isQuiet($0, in: .lawn) }
+        return kept.count == all.count ? text : kept.joined(separator: " ")
+    }
+
+    private static func isAboutLawn(_ text: String) -> Bool { has(text, lawn) }
+
+    private static func isQuiet(_ text: String, in place: Place) -> Bool {
+        verdict(text, in: place) == nil && !has(plain(text), creatures) && !PlantSafety.namesMushroom(text)
+    }
+
+    /// Ein Name statt eines Satzes: kurz, ohne Satzende. Im Zweifel nimmt die App ihren eigenen.
+    static func isLabel(_ text: String, in place: Place) -> Bool {
+        let words = plain(text).split(separator: " ").count
+        guard (1...5).contains(words), text.count <= 45, !text.contains(where: { ".!?\n".contains($0) }) else { return false }
+        guard isQuiet(text, in: place) else { return false }
+        return place == .plant ? text.split(separator: " ").count <= 3 : words <= 3 || isAboutLawn(plain(text))
+    }
+
+    /// „Stellaria media“, „Ranunculus spec.“, „Festuca rubra subsp. commutata“: zwei Wörter, mehr nur mit einem Kürzel.
+    static func isBotanical(_ text: String) -> Bool {
+        let words = text.split(separator: " ")
+        guard (1...5).contains(words.count), text.count <= 60, !text.contains(where: { "!?,;:\n".contains($0) }) else { return false }
+        guard words.count <= 2 || words.contains(where: { ["subsp.", "ssp.", "var.", "×", "x", "L.", "agg.", "f."].contains(String($0)) }) else { return false }
+        return verdict(text, in: .plant) == nil
     }
 
     // MARK: Aufräumen

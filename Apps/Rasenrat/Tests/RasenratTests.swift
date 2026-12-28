@@ -102,9 +102,9 @@ final class RasenratTests: XCTestCase {
 
     func testNatureFirstOrdering() throws {
         let cleaned = try demo().cleaned
-        XCTAssertEqual(cleaned.weeds[0].solutions.map(\.kind), [.natural, .byHand, .care])
-        let mixed = [WeedSolution(method: "care", step: "c"), WeedSolution(method: "by_hand", step: "b"), WeedSolution(method: "natural", step: "a")]
-        XCTAssertEqual(WeedMethod.ordered(mixed).map(\.kind), [.natural, .byHand, .care])
+        XCTAssertEqual(cleaned.weeds[0].steps.map(\.method), [.natural, .byHand, .care])
+        let mixed = [WeedStep(text: "c", method: .care), WeedStep(text: "b", method: .byHand), WeedStep(text: "a", method: .natural)]
+        XCTAssertEqual(WeedMethod.ordered(mixed).map(\.method), [.natural, .byHand, .care])
     }
 
     func testNotALawnIsNotUsable() throws {

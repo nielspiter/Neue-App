@@ -58,6 +58,13 @@ enum FeedPacks {
         UserDefaults.standard.set(values, forKey: key)
     }
 
+    /// Antwort auf die Frage vor der ersten Menge: höchstens so viel Prozent, Art und Menge bleiben.
+    static func answer(_ percent: Double, for slot: FeedSlot) {
+        var pack = pack(slot)
+        pack.percent = percent
+        save(pack, for: slot)
+    }
+
     /// Aus einer Sicherung: Vorhandenes bleibt.
     static func restore(_ values: [String: Double]) {
         UserDefaults.standard.set(all.merging(values) { own, _ in own }, forKey: key)
@@ -88,12 +95,16 @@ struct FeedEvent: Equatable {
     let date: Date
     /// Stickstoff in g je m²; 0 = nicht bekannt.
     var nitrogen: Double = 0
+    /// Ohne die App gedüngt (Tagebuch, Antwort auf die kurze Frage).
+    var isOwn = false
     /// Gabe des Kalenders in diesem Rasenjahr; `nil` = neben dem Kalender oder aus einem früheren Jahr.
     var slot: FeedSlot?
 
     /// So viel zählt sie mindestens: Wer düngt, folgt oft der Packung statt der App.
     static let least: Double = 5
-    var counted: Double { max(nitrogen, Self.least) }
+    /// Ohne App und ohne Angabe zur Menge: so viel wie die größte Gabe, die auf Packungen üblich ist (organisch).
+    static let unknown: Double = 10
+    var counted: Double { isOwn && nitrogen <= 0 ? Self.unknown : max(nitrogen, Self.least) }
 }
 
 /// Teilt den Stickstoff auf die Gaben auf. In keinen zwölf Monaten kommt mehr als die Grenze zusammen, alles schon Gedüngte zählt mit.

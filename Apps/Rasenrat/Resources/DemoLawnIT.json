@@ -34,21 +34,24 @@
           "likelihood": "likely",
           "seen": "Il muschio cresce solo all’ombra della recinzione; al sole, lì accanto, il prato è fitto.",
           "check": "Conta le ore di sole in quel punto. Meno di quattro al giorno sono poche per un prato normale.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "terreno compatto e umido",
           "likelihood": "possible",
           "seen": "Tra i fili d’erba si vede terra aperta e scura.",
           "check": "Infila una vanga: se entra a fatica e l’acqua ristagna dopo la pioggia, il terreno è compatto.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "terreno acido",
           "likelihood": "less_likely",
           "seen": "Non si vede dalla foto.",
           "check": "Un test del terreno da garden center mostra il pH. Solo dopo dare calce.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -62,50 +65,15 @@
           "likelihood": "likely",
           "seen": "I vuoti sono nella stessa striscia d’ombra del muschio.",
           "check": "Confronta con un punto soleggiato: se lì l’erba è fitta, dipende dalla luce.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Trifoglio bianco",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "Il trifoglio compare spesso quando al prato manca azoto.",
-      "solutions": [
-        {
-          "method": "care",
-          "step": "Tagliare più alto, circa 4 o 5 cm, così l’erba si infittisce"
-        },
-        {
-          "method": "natural",
-          "step": "Concimare, così l’erba lo soffoca"
-        },
-        {
-          "method": "by_hand",
-          "step": "Strappare i ciuffi grandi con il rastrello e riseminare il vuoto"
-        }
-      ]
-    },
-    {
-      "name": "Tarassaco",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "Il tarassaco ama i terreni ricchi e piuttosto compatti.",
-      "solutions": [
-        {
-          "method": "by_hand",
-          "step": "Estirpare con tutta la radice"
-        },
-        {
-          "method": "care",
-          "step": "Tagliare prima della fioritura perché non si semini"
-        }
-      ]
-    }
+    { "name": "Trifoglio bianco", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Tarassaco", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": [
     "Solo un test mostra se il terreno è acido."

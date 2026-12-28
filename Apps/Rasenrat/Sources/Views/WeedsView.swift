@@ -100,10 +100,10 @@ private struct WeedTile: View {
                 .font(.subheadline.weight(find.weed.warning == .unknown ? .regular : .semibold))
                 .foregroundStyle(find.weed.warning == .unknown ? Rasen.mute : Rasen.warn)
                 .wholeLine()
-            if let first = find.weed.solutions.first {
-                Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading).wholeLine()
-                if let note = StepNotes.plants([find.weed], digs: first.kind == .byHand) { StepNoteList(notes: [note]).wholeLine().padding(.top, 2) }
-                SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).wholeLine().padding(.top, 10)
+            if let first = find.weed.lead {
+                Text(first.text).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading).wholeLine()
+                if let note = StepNotes.plants([find.weed], digs: first.method == .byHand) { StepNoteList(notes: [note]).wholeLine().padding(.top, 2) }
+                SeasonBar(months: WeedSeason.months(for: first.method, tasks: tasks)).wholeLine().padding(.top, 10)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

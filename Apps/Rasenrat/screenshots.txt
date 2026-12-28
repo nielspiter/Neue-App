@@ -122,6 +122,8 @@ gift-g-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotDat
 gift-pl-start -shotStage 2 -seedDemo YES -shotToxic YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
 gift-fr-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
 duenger-start -shotStage 2 -seedEmpty YES -shotDate 2027-04-14
+duenger-schritt -shotStage 2 -seedEmpty YES -shotStep feed_spring -shotDate 2027-04-14
+duenger-g-schritt -shotStage 2 -seedEmpty YES -shotStep feed_spring -shotDate 2027-04-14 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 duenger-k-start -shotStage 2 -seedEmpty YES -shotSmall YES -shotDate 2027-04-14
 # s-<Sprache> = Start und Ergebnis in jeder weiteren Sprache; Französisch und Polnisch (lange Wörter) auch auf engen Seiten.
 s-en-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)

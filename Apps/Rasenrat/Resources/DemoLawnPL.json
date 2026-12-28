@@ -34,21 +34,24 @@
           "likelihood": "likely",
           "seen": "Mech rośnie tylko w cieniu płotu; obok, w słońcu, trawnik jest gęsty.",
           "check": "Policz godziny słońca w tym miejscu. Mniej niż cztery dziennie to za mało dla zwykłej trawy.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         },
         {
           "name": "ubita, wilgotna gleba",
           "likelihood": "possible",
           "seen": "Między źdźbłami widać odkrytą, ciemną ziemię.",
           "check": "Wbij szpadel: jeśli idzie ciężko, a po deszczu stoi woda, gleba jest ubita.",
-          "kind": "compaction"
+          "kind": "compaction",
+          "evidence": ["open_soil"]
         },
         {
           "name": "kwaśna gleba",
           "likelihood": "less_likely",
           "seen": "Nie widać tego na zdjęciu.",
           "check": "Test gleby ze sklepu ogrodniczego pokaże pH. Dopiero potem wapnować.",
-          "kind": "acid_soil"
+          "kind": "acid_soil",
+          "evidence": []
         }
       ]
     },
@@ -62,50 +65,15 @@
           "likelihood": "likely",
           "seen": "Luki leżą w tym samym pasie cienia co mech.",
           "check": "Porównaj ze słonecznym miejscem: jeśli trawa jest tam gęsta, chodzi o światło.",
-          "kind": "light"
+          "kind": "light",
+          "evidence": ["only_in_shade"]
         }
       ]
     }
   ],
   "weeds": [
-    {
-      "name": "Koniczyna biała",
-      "botanical": "Trifolium repens",
-      "confidence": "sure",
-      "spread": "some",
-      "indicator": "Koniczyna często pojawia się, gdy trawnikowi brakuje azotu.",
-      "solutions": [
-        {
-          "method": "care",
-          "step": "Kosić wyżej, na około 4 do 5 cm, by trawa się zagęściła"
-        },
-        {
-          "method": "natural",
-          "step": "Nawieźć, wtedy trawa ją wyprze"
-        },
-        {
-          "method": "by_hand",
-          "step": "Większe kępy rozerwać grabiami i dosiać lukę"
-        }
-      ]
-    },
-    {
-      "name": "Mniszek lekarski",
-      "botanical": "Taraxacum officinale",
-      "confidence": "likely",
-      "spread": "single",
-      "indicator": "Mniszek lubi żyzne, raczej ubite gleby.",
-      "solutions": [
-        {
-          "method": "by_hand",
-          "step": "Wykopać z całym korzeniem"
-        },
-        {
-          "method": "care",
-          "step": "Skosić przed kwitnieniem, by się nie rozsiał"
-        }
-      ]
-    }
+    { "name": "Koniczyna biała", "botanical": "Trifolium repens", "confidence": "sure", "spread": "some", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nitrogen_poor"], "measures": ["mow_higher", "feed"] },
+    { "name": "Mniszek lekarski", "botanical": "Taraxacum officinale", "confidence": "likely", "spread": "single", "indicator": "", "solutions": [], "toxic": "unknown", "signs": ["nutrient_rich", "compacted"], "measures": ["mow_higher"] }
   ],
   "not_from_photo": [
     "Tylko badanie pokaże, czy gleba jest kwaśna."

@@ -202,19 +202,19 @@ struct WeedInfo: View {
             if !weed.botanical.isEmpty { Text(weed.botanical).font(.subheadline).italic().foregroundStyle(Rasen.mute) }
             Text("\(T("confidence.\(weed.confidence)")), \(T("spread.\(weed.spread)"))").font(.subheadline).foregroundStyle(Rasen.mute)
             PlantNotes(warning: weed.warning).padding(.top, 10)
-            if !weed.indicator.isEmpty {
-                Text(weed.indicator).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
+            // Woran man sie erkennt und was sie über den Boden sagt: feste Texte der App.
+            if let look = weed.look { Text(look).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10) }
+            ForEach(weed.soil, id: \.self) { line in
+                Text(line).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
             }
             // Bei Giftigem steht das schon im Hinweis oben.
-            if weed.warning == .unknown, let note = StepNotes.plants([weed], digs: weed.solutions.contains { $0.kind == .byHand }) {
-                StepNoteList(notes: [note]).padding(.top, 10)
-            }
+            if weed.warning == .unknown { StepNoteList(notes: digNotes).padding(.top, 10) }
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(weed.solutions.enumerated()), id: \.offset) { index, solution in
+                ForEach(Array(weed.steps.enumerated()), id: \.offset) { index, step in
                     if index > 0 { Hairline() }
                     VStack(alignment: .leading, spacing: 0) {
-                        NumberedRow(number: index + 1, text: solution.step)
-                        Text(T("method.\(solution.kind.rawValue)")).font(.footnote).foregroundStyle(Rasen.mute)
+                        NumberedRow(number: index + 1, text: step.text)
+                        Text(T("method.\(step.method.rawValue)")).font(.footnote).foregroundStyle(Rasen.mute)
                             .padding(.leading, 26).padding(.bottom, 10)
                     }
                 }
@@ -224,6 +224,12 @@ struct WeedInfo: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Dass über Gift nichts bekannt ist, steht schon oben.
+    private var digNotes: [String] {
+        if weed.needsCare { return [StepNotes.plants([weed], digs: false)].compactMap { $0 } }
+        return weed.steps.contains { $0.method == .byHand } ? [T("safety.dig")] : []
     }
 }
 
@@ -276,6 +282,30 @@ struct SafetyNotes: View {
     }
 }
 
+/// Vor der ersten Menge, mit einem Tipp: ob mehr Stickstoff auf der Packung steht, als die App annimmt. Ohne Antwort keine Menge.
+struct FeedQuestion: View {
+    let slot: FeedSlot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("feed.ask")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { answer(Nitrogen.assumedPercent) } label: { Text(T("feed.ask.no")) }
+                .buttonStyle(PillStyle(kind: .soft, height: 48))
+                .accessibilityIdentifier("feed.ask.no")
+            Button { answer(Nitrogen.percentRange.upperBound) } label: { Text(T("feed.ask.yes")) }
+                .buttonStyle(PillStyle(kind: .soft, height: 48))
+                .accessibilityIdentifier("feed.ask.yes")
+        }
+    }
+
+    private func answer(_ percent: Double) {
+        Haptics.tick()
+        FeedPacks.answer(percent, for: slot)
+        Stand.bump()
+    }
+}
+
 /// Angaben von der Dünger-Packung: Stickstoff, Art und Menge je m². Mehr als die Grenze lässt sich nicht einstellen.
 struct FeedSettings: View {
     let dose: FeedDose
@@ -283,7 +313,7 @@ struct FeedSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            AmountStepper(value: T("feed.percent", Int(dose.percent)), hint: T(dose.isAssumed ? "feed.percent.assumed" : "feed.percent.own"),
+            AmountStepper(value: T("feed.percent", Int(dose.percent)), hint: T(percentHint),
                           label: T("feed.percent.label")) { up in changePercent(up) }
             Picker(T("feed.kind"), selection: Binding(get: { dose.isOrganic }, set: { setOrganic($0) })) {
                 Text(T("feed.kind.mineral")).tag(false)
@@ -296,6 +326,12 @@ struct FeedSettings: View {
                 .font(.footnote).foregroundStyle(Rasen.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Nach „Ja, mehr“ steht der höchste Wert da, bis der eigene eingestellt ist.
+    private var percentHint: String {
+        if dose.isAssumed { return "feed.percent.assumed" }
+        return dose.percent == Nitrogen.percentRange.upperBound ? "feed.percent.max" : "feed.percent.own"
     }
 
     static func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...1)).locale(AppLocale.current)) }

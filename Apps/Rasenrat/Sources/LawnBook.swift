@@ -37,6 +37,8 @@ struct LawnBook {
     /// Letztes Rasenfoto (kein Unkraut).
     let latest: LawnCheck?
     let feed: FeedYear
+    /// Tage aller Düngungen, auch der gemeldeten.
+    let feedDates: [Date]
     /// Letzte Düngung, die noch wirkt.
     let recentFeed: FeedBlock?
     /// Gefundene Pflanzen, die giftig, vielleicht giftig oder nicht sicher bestimmt sind.
@@ -66,9 +68,10 @@ struct LawnBook {
         // Düngungen: Haken, Tagebuch und die Antwort „frisch gedüngt“, auch auf älteren Fotos derselben Stelle.
         let plain = CareCalendar.tasks(profile: profile, problems: [], southern: southern)
         let marked = marks.compactMap { mark in FeedLog.date(of: mark, tasks: plain, calendar: calendar) }
-        let logged = entries.filter { $0.kind == .feed }.map(\.date)
-        let said = lawn.filter { $0.answer == .fed }.map(\.date)
-        let recent = FeedBlock.recent(marked + logged + said, now: now, calendar: calendar)
+        let logged = entries.filter { $0.kind == .feed }.map { FeedEvent(date: $0.date, nitrogen: $0.nitrogen, isOwn: true) }
+        let said = lawn.filter { $0.answer == .fed }.map { FeedReport(date: $0.date, isAgain: $0.fedAgain) }
+        feedDates = marked + logged.map(\.date) + said.map(\.date)
+        let recent = FeedBlock.recent(feedDates, now: now, calendar: calendar)
         recentFeed = recent
 
         // Der Befund wird mit dem Tagebuch gelesen: Nach einer frischen Düngung heißt gelb nicht „düngen“.
@@ -227,8 +230,19 @@ struct LawnBook {
         return StepPlan(material: .fertilizer, spot: nil, area: profile.area, perSquareMeter: dose.grams, dose: dose)
     }
 
+    /// Vor der Menge fragt die App nach dem Gehalt der Packung, solange er nur angenommen ist.
+    func asksPack(_ task: CareTask) -> FeedSlot? {
+        guard let slot = task.feedSlot, block(task) == nil, feedPlan(slot)?.dose?.isAssumed == true else { return nil }
+        return slot
+    }
+
     /// Beim Abhaken gemerkt: der Stickstoff, den die App gerade rät.
     func nitrogen(_ task: CareTask) -> Double { task.feedSlot.flatMap { feed.dose($0) }?.nitrogen ?? 0 }
+
+    /// Die letzte bekannte Düngung in den sechs Wochen vor diesem Tag. Dann fragt die App, ob noch einmal gedüngt wurde.
+    func feedingBefore(_ date: Date) -> Date? {
+        feedDates.filter { $0 < date - 43_200 && $0 > date - Double(Nitrogen.pauseDays) * 86_400 }.max()
+    }
 
     // MARK: Hinweise am Schritt
 
@@ -239,8 +253,8 @@ struct LawnBook {
     }
 
     /// Im Ergebnis: zum Schritt und zu jeder heiklen Pflanze auf dem Foto, auch wenn der Rat ein anderer ist oder fehlt.
-    func resultNotes(_ analysis: LawnAnalysis, task: CareTask?) -> [String] {
-        let step = task.map { notes($0, plants: analysis.weeds) } ?? []
+    func resultNotes(_ analysis: LawnAnalysis, task: CareTask?, showsAmount: Bool = true) -> [String] {
+        let step = task.map { notes($0, plants: analysis.weeds, showsAmount: showsAmount) } ?? []
         let digs = task.map { CareTask.textID($0.id) == "weeds_dig" } ?? false
         let found = digs ? nil : StepNotes.plants(analysis.weeds, digs: false)
         return [found].compactMap { $0 } + step + (analysis.mayBePoisonous == true ? [T("safety.possible")] : [])
@@ -290,6 +304,13 @@ enum DiaryWork {
     }
 }
 
+/// Die Antwort „in den letzten sechs Wochen gedüngt“ zu einem Foto.
+struct FeedReport: Equatable {
+    let date: Date
+    /// Vom Nutzer bestätigt: noch einmal gedüngt seit der vorigen Düngung.
+    var isAgain = false
+}
+
 /// Wann gedüngt wurde und was davon in dieses Rasenjahr fällt.
 enum FeedLog {
     /// Tag eines Düngehakens. Wer im September den April nachträgt, hat nicht im September gedüngt.
@@ -317,8 +338,8 @@ enum FeedLog {
     }
 
     /// Alle Düngungen. Ein Eintrag bis drei Tage neben einem Haken ist dieselbe; „in den letzten sechs Wochen gedüngt“ zählt nur,
-    /// wenn für diese Zeit sonst nichts notiert ist.
-    static func events(marks: [CareMark], logged: [Date], said: [Date], tasks: [CareTask], now: Date, southern: Bool, calendar: Calendar) -> [FeedEvent] {
+    /// wenn für diese Zeit sonst nichts notiert ist oder der Nutzer eine weitere Düngung bestätigt hat.
+    static func events(marks: [CareMark], logged: [FeedEvent], said: [FeedReport], tasks: [CareTask], now: Date, southern: Bool, calendar: Calendar) -> [FeedEvent] {
         let season = Dictionary(tasks.compactMap { task in
             task.feedSlot.map { (seasonKey(task, now: now, southern: southern, calendar: calendar), $0) }
         }, uniquingKeysWith: { first, _ in first })
@@ -329,14 +350,21 @@ enum FeedLog {
         }
         let marked = result.map(\.date)
         var used = Set(marks.map(\.key))
-        for date in logged.sorted() where !marked.contains(where: { abs($0.timeIntervalSince(date)) < 3 * 86_400 }) {
-            let key = DiaryWork.markKey(.feed, date: date, tasks: tasks, calendar: calendar)
+        for entry in logged.sorted(by: { $0.date < $1.date }) {
+            if let index = marked.firstIndex(where: { abs($0.timeIntervalSince(entry.date)) < 3 * 86_400 }) {
+                // Dieselbe Düngung: Die größere Menge gilt.
+                result[index].nitrogen = max(result[index].nitrogen, entry.nitrogen)
+                continue
+            }
+            let key = DiaryWork.markKey(.feed, date: entry.date, tasks: tasks, calendar: calendar)
             let isNew = key.map { used.insert($0).inserted } ?? false
-            result.append(FeedEvent(date: date, slot: isNew ? key.flatMap { season[$0] } : nil))
+            result.append(FeedEvent(date: entry.date, nitrogen: entry.nitrogen, isOwn: true, slot: isNew ? key.flatMap { season[$0] } : nil))
         }
         let before = Double(Nitrogen.pauseDays) * 86_400
-        for date in said.sorted() where !result.contains(where: { $0.date > date - before && $0.date < date + 3 * 86_400 }) {
-            result.append(FeedEvent(date: date))
+        for report in said.sorted(by: { $0.date < $1.date }) {
+            let start = report.isAgain ? 3 * 86_400 : before
+            guard !result.contains(where: { $0.date > report.date - start && $0.date < report.date + 3 * 86_400 }) else { continue }
+            result.append(FeedEvent(date: report.date, isOwn: true))
         }
         return result
     }

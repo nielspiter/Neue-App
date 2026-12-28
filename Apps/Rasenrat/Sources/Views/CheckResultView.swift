@@ -90,7 +90,7 @@ struct CheckResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isDemo && !DemoPhoto.isSeeded { DemoPill().padding(.bottom, 10) }
                     FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id,
-                                notice: HelpNow.notice(analysis, answer: answer, book: book), answer: answer, onAnswer: setAnswer,
+                                notice: HelpNow.notice(analysis, answer: answer, book: book), answer: answer, onAnswer: setAnswer, again: again,
                                 action: typeSize.isAccessibilitySize ? AnyView(mainButton(help)) : nil)
                     more.padding(.top, 24)
                 }
@@ -103,11 +103,11 @@ struct CheckResultView: View {
     }
 
     /// Fundstellen im Bild. Der eingebaute Beispiel-Befund gehört nicht zum Foto des Nutzers und zeigt dort keine.
-    private var marks: [PhotoMark] { isDemo && !DemoPhoto.isSeeded ? [] : analysis.marks ?? [] }
+    private var photoMarks: [PhotoMark] { isDemo && !DemoPhoto.isSeeded ? [] : analysis.marks ?? [] }
 
     private var photoHeight: CGFloat {
-        if typeSize.isAccessibilitySize { return marks.isEmpty ? 200 : 300 }
-        return marks.isEmpty ? 278 : 330
+        if typeSize.isAccessibilitySize { return photoMarks.isEmpty ? 200 : 300 }
+        return photoMarks.isEmpty ? 278 : 330
     }
 
     /// Das eigene Foto bis unter die Statusleiste, oben in den Seitengrund auslaufend, damit die Uhr lesbar bleibt.
@@ -115,13 +115,13 @@ struct CheckResultView: View {
         Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: photoHeight)
-            .overlay { MarkedPhoto(image: image, marks: marks, clearTop: 112, showsExample: isDemo) }
+            .overlay { MarkedPhoto(image: image, marks: photoMarks, clearTop: 112, showsExample: isDemo) }
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Rasen.bg.opacity(0.75), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 76)
             }
             .overlay(alignment: .bottomLeading) { if isDemo { ExampleTag().padding(.leading, 12) } }
             .clipped()
-            .accessibilityHidden(marks.isEmpty)
+            .accessibilityHidden(photoMarks.isEmpty)
     }
 
     @ViewBuilder private func mainButton(_ help: HelpNow?) -> some View {
@@ -202,7 +202,7 @@ struct CheckResultView: View {
         let key = "reject.\(analysis.rejectReason)"
         let text = T(key)
         if analysis.rejectReason != "none", text != key { return text }
-        return analysis.note.isEmpty ? T("result.none.body") : analysis.note
+        return T("result.none.body")
     }
 
     // MARK: Speichern
@@ -218,6 +218,15 @@ struct CheckResultView: View {
         answer = new
         saved?.answerRaw = new?.rawValue ?? ""
         try? context.save()
+    }
+
+    /// Schon eine Düngung kurz vorher bekannt: zählt diese extra?
+    private var again: FedAgain? {
+        guard answer == .fed, let saved, let since = book.feedingBefore(saved.date) else { return nil }
+        return FedAgain(since: since, isOn: Binding(get: { saved.fedAgain }, set: { new in
+            saved.fedAgain = new
+            try? context.save()
+        }))
     }
 
     private func save() {
@@ -266,18 +275,20 @@ struct HelpNow {
         let plan = StepPlan.allowsSpot(step.task) && !isWhole
             ? StepPlan.seeding(step.task, lawnArea: profile.area, parts: [LawnBook.seedPart(spot, share: analysis.shareAffected, lawn: profile.area)])
             : book.plan(step.task, wholeLawn: isWhole)
+        // Erst der Gehalt der Packung, dann die Menge; die Frage steht auf der Schritt-Seite.
+        let asks = book.asksPack(step.task) != nil
         let lines = advice.lines.map { line -> Line in
             switch line {
             case .prepare(let key): return Line(text: T(key), amount: "")
             case .step(let shade):
-                return Line(text: T(shade ? "advice.overseed.shade" : step.task.titleKey), amount: plan?.text ?? "",
+                return Line(text: T(shade ? "advice.overseed.shade" : step.task.titleKey), amount: asks ? "" : plan?.text ?? "",
                             condition: shade ? T("advice.sun.if") : (step.task.material == .water ? T("water.ban") : nil))
             }
         }
         let target = book.month + step.monthsAway
         // Die Sonnenstunden stehen schon als Bedingung beim Nachsäen.
         let note = advice.note == "advice.sun" ? nil : advice.note.map { T($0) }
-        return HelpNow(step: step, lines: lines, note: note, safety: book.resultNotes(analysis, task: step.task),
+        return HelpNow(step: step, lines: lines, note: note, safety: book.resultNotes(analysis, task: step.task, showsAmount: !asks),
                        month: (target - 1) % 12 + 1, year: target > 12 ? book.year + 1 : book.year)
     }
 
@@ -291,10 +302,17 @@ struct HelpNow {
     }
 }
 
+/// Nachfrage nach „in den letzten sechs Wochen gedüngt“: Ohne Bestätigung zählen beide Meldungen als eine Düngung.
+struct FedAgain {
+    let since: Date
+    let isOn: Binding<Bool>
+}
+
 /// Die eine kurze Frage zu gelben oder braunen Stellen; nach der Antwort eine Zeile zum Ändern.
 struct SpotQuestion: View {
     let answer: SpotAnswer?
     let onAnswer: (SpotAnswer?) -> Void
+    var again: FedAgain?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -302,6 +320,16 @@ struct SpotQuestion: View {
                 Hairline()
                 Button { onAnswer(nil) } label: { LinkRow(title: T("ask.answer"), value: T("ask.\(answer.rawValue)")) }.buttonStyle(.plain)
                 Hairline()
+                if let again {
+                    Toggle(isOn: again.isOn) {
+                        Text(T("ask.fedAgain", again.since.shortDay)).font(.body).foregroundStyle(Rasen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .tint(Rasen.halm)
+                    .padding(.vertical, 10)
+                    .accessibilityIdentifier("ask.fedAgain")
+                    Hairline()
+                }
             } else {
                 SectionTitle(T("ask.title"))
                 Text(T("ask.why")).font(.subheadline).foregroundStyle(Rasen.mute)
@@ -333,6 +361,7 @@ struct FindingBody: View {
     var notice: String?
     var answer: SpotAnswer?
     var onAnswer: (SpotAnswer?) -> Void = { _ in }
+    var again: FedAgain?
     /// Größte Schrift: der Hauptknopf gleich unter der Überschrift.
     var action: AnyView?
 
@@ -351,7 +380,7 @@ struct FindingBody: View {
                 if analysis.showsFungus { PlantNotes(warning: .fungus).padding(.top, 14) }
                 // Mit Rat steht der Hinweis direkt am Schritt, sonst hier.
                 if help == nil || !showsHelp { StepNoteList(notes: found).padding(.top, 14) }
-                if Diagnosis.canAsk(analysis) { SpotQuestion(answer: answer, onAnswer: onAnswer).padding(.top, answer == nil ? 24 : 14) }
+                if Diagnosis.canAsk(analysis) { SpotQuestion(answer: answer, onAnswer: onAnswer, again: again).padding(.top, answer == nil ? 24 : 14) }
                 if showsHelp { helpSection }
             }
         }
@@ -369,7 +398,6 @@ struct FindingBody: View {
         VStack(alignment: .leading, spacing: 28) {
             ForEach(analysis.weeds) { weed in WeedInfo(weed: weed, showsName: true) }
             if analysis.weeds.isEmpty { PlantNotes(warning: analysis.showsFungus ? .fungus : (analysis.mayBePoisonous == true ? .possible : .unknown)) }
-            if !analysis.note.isEmpty { Text(analysis.note).font(.subheadline).foregroundStyle(Rasen.mute) }
         }
         .padding(.top, 14)
     }
@@ -576,6 +604,14 @@ struct CheckDetailView: View {
         }
     }
 
+    private func again(_ book: LawnBook) -> FedAgain? {
+        guard check.answer == .fed, let since = book.feedingBefore(check.date) else { return nil }
+        return FedAgain(since: since, isOn: Binding(get: { check.fedAgain }, set: { new in
+            check.fedAgain = new
+            try? context.save()
+        }))
+    }
+
     @ViewBuilder private func content(_ analysis: LawnAnalysis) -> some View {
         let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
         let help = HelpNow.make(analysis, spot: check.spot, answer: check.answer, book: book, isFresh: book.isFresh(check))
@@ -583,7 +619,7 @@ struct CheckDetailView: View {
                     notice: HelpNow.notice(analysis, answer: check.answer, book: book), answer: check.answer, onAnswer: { new in
                         check.answerRaw = new?.rawValue ?? ""
                         try? context.save()
-                    })
+                    }, again: again(book))
         if check.countsForTraits, let help {
             NavigationLink(value: help.route) { Text(T("finding.how")) }.buttonStyle(PillStyle(kind: .soft))
         }
