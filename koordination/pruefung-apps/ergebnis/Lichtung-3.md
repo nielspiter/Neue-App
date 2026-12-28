@@ -99,3 +99,25 @@ App-Zweig `claude/speicher-leitbild`, Commit `516a163e3b9e8ee33a8c11714baf75b856
 - `ReadingCache.version` 8: Screenshots werden einmal neu gelesen.
 
 **Offen:** CI 52196592183 und beide Fotoläufe; Mitteilungsfrage (R2) am Gerät; Inhaber: Name, Anschrift, E-Mail.
+
+# Dritte Nachbesserung: roter Bedientest, 36-Minuten-Gruppe (28.12.)
+App-Zweig `claude/speicher-leitbild`, Commit `166bb0b00967302b2da95152ffe8465251bb585f`. Ersetzt `516a163e3`. **Für iOS noch nicht kompiliert.**
+Prüflauf CI **52221216394** (`claude/pruef-lichtung4`, `a411b492f`), läuft bei Übergabe. Keine neuen Fotos, sichtbar ist nichts anders. Der Lauf gibt zusätzlich die acht langsamsten Tests aus.
+
+**1. `marked.open` nicht antippbar**
+- Ursache, aus Protokoll und Aufbau geschlossen, noch nicht im Simulator bestätigt: Gefunden wurde der gleichnamige Knopf der verdeckten Startseite. Kein Übergang, drei Versuche über 16 Sekunden scheiterten gleich. Seit G1 bleiben besuchte Hauptseiten unsichtbar stehen; `accessibilityHidden` außen um einen `NavigationStack` erreicht dessen Inhalt offenbar nicht.
+- Sehende Nutzer konnten den sichtbaren Knopf antippen, VoiceOver hätte aber Knöpfe der verdeckten Seite vorgelesen. Darum in der App behoben: `Sources/Views/PageShown.swift` nimmt die ganze Navigation einer verdeckten Seite aus den Bedienhilfen (Start, Serien, Ich).
+- Tests: `testHiddenPageIsHiddenFromVoiceOver` (neu); der Bedientest verlangt zusätzlich genau einen `marked.open` und keinen Startknopf. Beide laufen nur auf dem Mac, eine Gegenprobe ohne die Änderung gibt es nicht.
+
+**2. 36 Minuten**
+- `testDrawnScreenshotsThroughTextRecognition` zeichnet 146 Bilder und liest jedes mit Apples Texterkennung; 2.161 s sind rund 15 s je Bild. Zugeordnet nach Aufbau, Einzelzeiten standen nicht im Protokoll.
+- Die Regel ist nicht die Ursache: unter Linux im Mittel 1 ms je Text, höchstens 9 ms; 100 Zeilen 120 ms, 400 Zeilen 645 ms.
+- Auf dem Mac jetzt sechs feste Bilder (erwartet rund 90 s, noch nicht gemessen): zwei abgelaufene, zwei klare Tickets, Hin- und Rückfahrt mit Preis, eines mit festem Startwert. **Weniger Abdeckung:** 140 Bilder gehen nicht mehr bei jedem Lauf durch die echte Texterkennung. Alle Sätze werden weiter als Text geprüft; voller Satz mit `TEST_RUNNER_LICHTUNG_ALLE_BILDER=1`.
+- Zufallslauf unter Linux (nachgestellte Lesefehler, nicht Apples Erkennung): 136.504 Texte aus 151 Gegenbeispielen, **9 verschiedene Texte falsch „sicher“**, aus zwei Mustern:
+  - Strich hinter dem Datum rutscht in die nächste Zeile („18.10.2026“, dann „–“): offenes Ende wird übersehen.
+  - „→ Wien nach Graz“ wird als „- Wien nach Graz“ gelesen.
+  - Beides **nicht behoben**, weil nicht im Auftrag. Gehört vor einer Freigabe entschieden, „sicher“ darf nie falsch sein.
+
+**Tests:** 209 im Quelltext, 183 unter Linux gerechnet, dieselben sechs rot durch den Nachbau. `check_strings.py`: OK.
+
+**Eigener Fehler:** Gegen 03:57 UTC habe ich mit `pkill -f "lauf.sh"` alle Prozesse dieses Namens beendet statt nur meine. Läufe anderer Helfer mit gleichnamigem Skript können abgebrochen sein.
