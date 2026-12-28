@@ -29,10 +29,11 @@ Vier Zeichen, überall gleich: volle Blüte (im Kalender Fläche hinter der Zahl
 - Mit Pille und bei überfälliger Periode keine fruchtbaren Tage.
 
 ## Regeln seit der Nachprüfung (28.12.2026)
-- Die App trägt keine Periodentage von selbst ein. Auf „Heute“ steht eine Frage; erst die Bestätigung trägt ein. Ist nur der Beginn eingetragen, gilt die Dauer als unbekannt („–“).
-- Ein Abstand von über 45 Tagen, der mindestens das 1,5-Fache der übrigen Zyklen misst, zählt nicht im Durchschnitt, bis die Person „Der Abstand stimmt“ antippt (`CycleMath.judge`).
-- Fruchtbare Tage: sieben Tage bei Zyklen, die um höchstens 2 Tage schwanken; sonst vom kürzesten bis zum längsten Zyklus. Immer „geschätzt“, nie „sichere Tage“.
-- Pille, Sex, Tests und Ausfluss sind keine Beschwerden und stehen nicht im PDF. Vorschau und PDF entstehen aus demselben Inhalt (`CycleReport.Content`). Die Sicherung (CSV) enthält alles und sagt das.
+- Die App trägt keine Periodentage von selbst ein. Auf „Heute“ steht eine Frage; erst die Bestätigung trägt ein. Ist nur der Beginn eingetragen, gilt die Dauer als unbekannt („–“). Eine Dauer steht nur dort, wo die Person sie eingetragen oder bestätigt hat: „Nein, sie war vorbei“ fragt nach dem letzten Tag („Weiß ich nicht“ geht auch), der Kalender und das Einlesen beenden nur geänderte Perioden, ein einzelner nachgetragener Tag bleibt „nur der Beginn“. Ändern lässt sich das am Tag im Kalender; ältere „1 Tag“ bleiben, bis die Person sie ändert.
+- „Periode fehlt“ ist nur eine Vermutung (`CycleMath.verdicts`): ein Abstand von über 45 Tagen, der mindestens das 1,5-Fache des mittleren der letzten sechs gezählten Zyklen und des letzten davon misst. Er zählt nicht im Durchschnitt, bis die Person „Der Abstand stimmt“ antippt oder sich ein langer Abstand wiederholt (zwei unter drei aufeinanderfolgenden, der längere unter dem 1,75-Fachen des kürzeren). Dann gelten beide als echt.
+- Der Rat zur Ärztin rechnet mit allen Längen außer nach positivem Test, auch mit den vermuteten; dann heißt er „Fehlt kein Eintrag, sprich mit deiner Frauenärztin“.
+- Fruchtbare Tage: sieben Tage bei Zyklen, die um höchstens 2 Tage schwanken; sonst vom kürzesten bis zum längsten Zyklus. Ohne zwei eigene Zyklen drei Tage früher und später, wie beim Beginn der Periode. Kann an einem Tag beides sein, zeigt der Kalender beide Zeichen übereinander. Immer „geschätzt“, nie „sichere Tage“.
+- Pille, Sex, Tests und Ausfluss sind keine Beschwerden und stehen nicht im PDF. Wohlbefinden (ruhig, glücklich, energiegeladen) hat dort eine eigene Spalte. Vorschau und PDF entstehen aus demselben Inhalt (`CycleReport.Content`). Die Sicherung (CSV) enthält alles und sagt das.
 - Sperre mit Face ID oder Code (`Lock.swift`, anfangs aus), Abdeckung beim Wechseln der Apps, voller Dateischutz der Datenbank.
 
 ## Eigener Nutzen (Apple 4.3)

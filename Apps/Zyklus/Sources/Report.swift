@@ -8,6 +8,7 @@ enum CycleReport {
         var start: Date
         var cycleLength: Int?
         var periodLength: Int
+        /// Häufigste Beschwerden, ohne Wohlbefinden.
         var topSymptoms: [Symptom]
         /// Erste Notiz im Zyklus (leer, wenn keine).
         var note: String = ""
@@ -18,6 +19,8 @@ enum CycleReport {
         var isConfirmed = false
         /// Dauer der Periode nicht bekannt.
         var isOnlyStart = false
+        /// Was an guten Tagen eingetragen war: ruhig, glücklich, energiegeladen.
+        var wellbeing: [Symptom] = []
 
         var judged: CycleVerdict { verdict ?? cycleLength.flatMap { CycleMath.verdicts([$0]).first } ?? .counts }
         /// Abgeschlossen und im Durchschnitt.
@@ -51,10 +54,11 @@ enum CycleReport {
                 for sym in l.symptoms where sym.isPattern { count[sym, default: 0] += 1 }
                 if note.isEmpty { note = l.note.trimmingCharacters(in: .whitespacesAndNewlines) }
             }
-            let top = count.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }.prefix(3).map(\.key)
-            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length, topSymptoms: top, note: note,
+            let sorted = count.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.rawValue < $1.key.rawValue }.map(\.key)
+            rows.append(Row(start: s.start, cycleLength: length, periodLength: s.length,
+                            topSymptoms: Array(sorted.filter { !$0.isWellbeing }.prefix(3)), note: note,
                             next: next, verdict: i < judged.count ? judged[i].verdict : nil, isConfirmed: s.isConfirmed,
-                            isOnlyStart: s.isOnlyStart))
+                            isOnlyStart: s.isOnlyStart, wellbeing: sorted.filter(\.isWellbeing)))
         }
         let newestFirst = Array(rows.reversed())
         return limit.map { Array(newestFirst.prefix($0)) } ?? newestFirst
@@ -99,6 +103,7 @@ enum CycleReport {
             /// „5“ oder „–“, wenn nur der Beginn eingetragen ist.
             var period: String
             var symptoms: String
+            var wellbeing: String
         }
 
         struct Pair: Equatable {
@@ -123,7 +128,8 @@ enum CycleReport {
         let lines = r.map { row -> Content.Line in
             let cycle: String = row.cycleLength.map { "\($0)" + (row.isCounted ? "" : " *") } ?? T("report.running")
             return Content.Line(start: fullDate(row.start), cycle: cycle, period: row.isOnlyStart ? "–" : "\(row.periodLength)",
-                                symptoms: row.topSymptoms.map(\.standaloneTitle).joined(separator: ", "))
+                                symptoms: row.topSymptoms.map(\.standaloneTitle).joined(separator: ", "),
+                                wellbeing: row.wellbeing.map(\.standaloneTitle).joined(separator: ", "))
         }
         var notes: [String] = []
         if figures.skipsSome { notes.append(T("report.skipped")) }
@@ -148,13 +154,14 @@ enum CycleReport {
             ReportTable.Column(T("report.col.start"), share: 1.2),
             ReportTable.Column(T("report.col.cycle"), share: 0.8, alignment: .right),
             ReportTable.Column(T("report.col.period"), share: 0.8, alignment: .right),
-            ReportTable.Column(T("report.col.symptoms"), share: 2.4)
+            ReportTable.Column(T("report.col.symptoms"), share: 1.7),
+            ReportTable.Column(T("report.col.wellbeing"), share: 1.3)
         ]
         var blocks: [ReportBlock] = [
             .keyValues(content.figures.map { ($0.label, $0.value) }),
             .spacer(8),
             .heading(T("report.cycles")),
-            .table(ReportTable(columns: columns, rows: content.lines.map { [$0.start, $0.cycle, $0.period, $0.symptoms] }))
+            .table(ReportTable(columns: columns, rows: content.lines.map { [$0.start, $0.cycle, $0.period, $0.symptoms, $0.wellbeing] }))
         ]
         for note in content.notes { blocks.append(.note(note)) }
         if !content.temperatures.isEmpty {

@@ -211,6 +211,9 @@ enum Symptom: String, CaseIterable, Identifiable, Sendable {
     /// Zählt in Mustern, im Verlauf und im Bericht. Pille, Sex, Tests und Ausfluss nie; „gut geschlafen“ ist keine Beschwerde.
     var isPattern: Bool { SymptomGroup.complaints.contains(group) && self != .sleptWell }
 
+    /// Wohlbefinden, keine Beschwerde: steht im Bericht für sich.
+    var isWellbeing: Bool { [.calm, .happy, .energetic].contains(self) }
+
     /// Paare, die sich ausschließen (nur eines davon gilt).
     var opposite: Symptom? {
         switch self {

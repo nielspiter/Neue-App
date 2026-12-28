@@ -43,6 +43,8 @@ struct JudgedCycle: Equatable, Sendable {
 struct CycleFacts: Equatable, Sendable {
     /// Erste Tage der Perioden, deren Ende genannt ist (`CycleMath.key`).
     var ended: Set<Int> = []
+    /// Beendete Perioden, von denen nur der Beginn bekannt ist: Sie sind vorbei, ihre Dauer hat niemand genannt.
+    var unknownLength: Set<Int> = []
     /// Bestätigte Abstände (`CycleMath.pairKey`).
     var confirmed: Set<String> = []
     var usualCycle = 28
@@ -189,6 +191,10 @@ enum CycleMath {
     /// Ab hier kann ein Abstand nach einem vergessenen Eintrag aussehen.
     static let gapThreshold = 45
     static let gapFactor = 1.5
+    /// Zwei lange Abstände unter drei aufeinanderfolgenden: Sie sind echt, außer der eine ist fast doppelt so lang
+    /// oder länger. Dann fehlt darin eher eine Periode.
+    static let repeatDistance = 2
+    static let repeatFactor = 1.75
 
     static var calendar: Calendar = makeCalendar()
 
@@ -276,7 +282,8 @@ enum CycleMath {
         for i in result.indices {
             let start = result[i].start
             let next = i + 1 < result.count ? result[i + 1].start : nil
-            result[i].isOnlyStart = result[i].length == 1 && !facts.ended.contains(key(start))
+            result[i].isOnlyStart = result[i].length == 1
+                && (!facts.ended.contains(key(start)) || facts.unknownLength.contains(key(start)))
             result[i].hasPositiveTest = positiveTests.contains { day in day >= start && next.map { day < $0 } ?? true }
             if let next { result[i].isConfirmed = facts.confirmed.contains(pairKey(start, next)) }
         }
@@ -303,23 +310,47 @@ enum CycleMath {
         }
     }
 
-    /// Ein Abstand sieht nach einem vergessenen Eintrag aus, wenn er über 45 Tage und mindestens anderthalbmal so lang ist
-    /// wie der mittlere der übrigen Zyklen (ohne andere: wie die Angabe aus dem Fragebogen), jedenfalls über 60 Tagen.
-    /// Wer wirklich lange Zyklen hat, behält sie so.
+    /// Vermutung, dass in einem Abstand ein Eintrag fehlt: über 45 Tage und mindestens anderthalbmal so lang wie der mittlere
+    /// der letzten sechs gezählten Zyklen davor und wie der letzte von ihnen (sie dürfen allmählich länger werden). Gibt es davor keinen, gelten die danach, sonst die Angabe aus dem Fragebogen.
+    /// Wiederholt sich ein langer Abstand, ist er echt und zählt: So bleiben Zyklen sichtbar, die dauerhaft länger werden.
     static func verdicts(_ lengths: [Int], usualCycle: Int = 28, excluded: Set<Int> = [], confirmed: Set<Int> = []) -> [CycleVerdict] {
-        lengths.indices.map { i in
-            if excluded.contains(i) { return .positiveTest }
-            if confirmed.contains(i) { return .counts }
+        let usable = lengths.indices.filter { !excluded.contains($0) && (lengths[$0] >= validCycle.lowerBound || confirmed.contains($0)) }
+        let real = confirmed.union(repeatedLong(lengths, usable))
+        var result: [CycleVerdict] = []
+        for i in lengths.indices {
             let length = lengths[i]
-            if length < validCycle.lowerBound { return .tooShort }
-            if length > validCycle.upperBound { return .looksMissing }
-            guard length > gapThreshold else { return .counts }
-            let others = lengths.indices
-                .filter { $0 != i && !excluded.contains($0) && (validCycle.contains(lengths[$0]) || confirmed.contains($0)) }
-                .map { lengths[$0] }.sorted()
-            let usual = others.isEmpty ? usualCycle : others[(others.count - 1) / 2]
-            return Double(length) >= gapFactor * Double(usual) ? .looksMissing : .counts
+            if excluded.contains(i) {
+                result.append(.positiveTest)
+            } else if confirmed.contains(i) {
+                result.append(.counts)
+            } else if length < validCycle.lowerBound {
+                result.append(.tooShort)
+            } else if length <= gapThreshold || real.contains(i) {
+                result.append(.counts)
+            } else {
+                var others = result.indices.filter { result[$0] == .counts }.suffix(maxCyclesForAverage).map { lengths[$0] }
+                if others.isEmpty {
+                    others = usable.filter { $0 > i && (lengths[$0] <= gapThreshold || real.contains($0)) }
+                        .prefix(maxCyclesForAverage).map { lengths[$0] }
+                }
+                let latest = others.last ?? usualCycle
+                others.sort()
+                let usual = others.isEmpty ? usualCycle : max(latest, others[(others.count - 1) / 2])
+                result.append(Double(length) >= gapFactor * Double(usual) ? .looksMissing : .counts)
+            }
         }
+        return result
+    }
+
+    /// Lange Abstände, in deren Nähe (`repeatDistance`) ein zweiter ähnlich langer liegt.
+    private static func repeatedLong(_ lengths: [Int], _ usable: [Int]) -> Set<Int> {
+        var result = Set<Int>()
+        for (a, i) in usable.enumerated() where lengths[i] > gapThreshold {
+            for j in usable.dropFirst(a + 1).prefix(repeatDistance) where lengths[j] > gapThreshold {
+                if Double(max(lengths[i], lengths[j])) < repeatFactor * Double(min(lengths[i], lengths[j])) { result.formUnion([i, j]) }
+            }
+        }
+        return result
     }
 
     /// Längen der abgeschlossenen Zyklen, die im Durchschnitt zählen, älteste zuerst.
@@ -404,11 +435,15 @@ enum CycleMath {
     }
 
     /// Fruchtbare Tage vor der Periode, die `ahead` Zyklen nach der nächsten erwartet wird: fünf Tage vor bis einen Tag nach
-    /// dem Eisprung. Schwanken die eigenen Zyklen, gilt das vom kürzesten bis zum längsten, mit jedem Zyklus voraus breiter.
+    /// dem Eisprung. Schwanken die eigenen Zyklen, gilt das vom kürzesten bis zum längsten, ohne zwei eigene Zyklen drei Tage
+    /// früher und später wie beim Beginn der Periode (`StartSpan`), mit jedem Zyklus voraus breiter.
     /// nil, wenn die Spanne für einen späteren Zyklus nichts mehr aussagt.
     static func fertileWindow(next: Date, cycle: Int, recent: [Int], ahead: Int = 0) -> ClosedRange<Date>? {
         var early = 0, late = 0
-        if recent.count >= 2, let lo = recent.min(), let hi = recent.max(), hi - lo > fertileTolerance {
+        if recent.count < 2 {
+            early = StartSpan.marginWithoutHistory * (ahead + 1)
+            late = early
+        } else if recent.count >= 2, let lo = recent.min(), let hi = recent.max(), hi - lo > fertileTolerance {
             early = max(0, cycle - lo) * (ahead + 1)
             late = max(0, hi - cycle) * (ahead + 1)
         }
@@ -418,7 +453,7 @@ enum CycleMath {
         return add(-fertileBefore - early, to: ovulation)...add(fertileAfter + late, to: ovulation)
     }
 
-    /// Breiter als die üblichen sieben Tage, weil die eigenen Zyklen schwanken.
+    /// Breiter als die üblichen sieben Tage: Die eigenen Zyklen schwanken, oder es gibt noch keine zwei.
     static func isWide(_ window: ClosedRange<Date>) -> Bool {
         days(from: window.lowerBound, to: window.upperBound) > fertileBefore + fertileAfter
     }

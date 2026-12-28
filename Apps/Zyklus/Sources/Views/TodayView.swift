@@ -15,6 +15,8 @@ struct TodayView: View {
     @State private var pickFirst = false
     @State private var showReason = false
     @State private var askLastDay = false
+    /// „Nein, sie war vorbei“ bei mehreren möglichen Tagen: fragen, welcher der letzte war.
+    @State private var askWhenOver = false
     /// Angetippter Tag der Pflanze, nil = heute.
     @State private var chosenDay: Int?
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
@@ -65,6 +67,16 @@ struct TodayView: View {
             if let last = spans.last {
                 Button(T("today.end.today")) { finish(last, on: today) }
                 Button(T("today.end.yesterday")) { finish(last, on: CycleMath.add(-1, to: today)) }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .confirmationDialog(T("today.end.ask"), isPresented: $askWhenOver, titleVisibility: .visible) {
+            let days = openDays(spans)
+            if let last = spans.last, !days.isEmpty {
+                ForEach(Diary.lastDayChoices(last, asked: days), id: \.self) { day in
+                    Button(day.longDay) { close(last, asked: days, lastDay: day) }
+                }
+                Button(T("plan.unknown")) { close(last, asked: days, lastDay: nil) }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
@@ -168,9 +180,7 @@ struct TodayView: View {
                         if store.noteChange() { Haptics.success() }
                     }
                     LinkButton(title: T("today.ask.no")) {
-                        Diary.endPeriod(startedOn: span.start)
-                        store.noteChange()
-                        Haptics.tap()
+                        if days.count == 1 { close(span, asked: days, lastDay: span.end) } else { askWhenOver = true }
                     }
                 }
             }
@@ -178,6 +188,11 @@ struct TodayView: View {
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 14)
         }
+    }
+
+    private func close(_ span: PeriodSpan, asked days: [Date], lastDay: Date?) {
+        Diary.closeOpenPeriod(span, asked: days, lastDay: lastDay, in: context)
+        if store.noteChange() { Haptics.tap() }
     }
 
     /// Während der Periode: dass die App morgen fragt oder dass heute der letzte Tag ist.
@@ -452,7 +467,7 @@ struct TodayView: View {
             lines.append(phase == .fertile && !store.showsFertile(logs) ? CyclePhase.follicular.detail : phase.detail)
         }
         if byPill { lines.append(T("fertile.pill")) }
-        if store.showsFertile(logs), let window = f.fertile, CycleMath.isWide(window) { lines.append(T("fertile.wide")) }
+        if store.showsFertile(logs), f.recentCycles.count >= 2, let window = f.fertile, CycleMath.isWide(window) { lines.append(T("fertile.wide")) }
         return lines
     }
 

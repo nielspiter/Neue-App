@@ -97,6 +97,9 @@ struct CalendarMark: Equatable, Sendable {
     enum Kind: Equatable, Sendable { case none, period(Flow?), likely, possible, fertile }
     var kind: Kind = .none
     var hasEntry = false
+    /// Der Tag ist geschätzt fruchtbar und nicht eingetragen, auch wenn zugleich die Periode beginnen könnte: Dann liegen
+    /// beide Zeichen übereinander.
+    var isFertile = false
 
     static func make(isPeriod: Bool, flow: Flow?, isLikely: Bool, isPossible: Bool, isFertile: Bool, hasEntry: Bool) -> CalendarMark {
         var mark = CalendarMark(kind: .none, hasEntry: hasEntry)
@@ -109,6 +112,7 @@ struct CalendarMark: Equatable, Sendable {
         } else if isFertile {
             mark.kind = .fertile
         }
+        if case .period = mark.kind {} else { mark.isFertile = isFertile }
         return mark
     }
 }

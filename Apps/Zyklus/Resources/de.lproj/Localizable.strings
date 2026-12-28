@@ -224,7 +224,7 @@
 "report.format.pdf" = "PDF für die Ärztin";
 "report.format.csv" = "Tabelle (CSV)";
 "report.preview" = "Vorschau · das wird geteilt";
-"report.preview.pdf" = "%d abgeschlossene Zyklen und der laufende mit Beginn, Länge, Periode und häufigsten Beschwerden, dazu Durchschnitts­werte und Basaltemperatur. Keine Notizen.";
+"report.preview.pdf" = "%d abgeschlossene Zyklen und der laufende mit Beginn, Länge, Periode, häufigsten Beschwerden und Wohlbefinden, dazu Durchschnitts­werte und Basaltemperatur. Keine Notizen.";
 "report.preview.csv" = "%d Tage mit allem, was du eingetragen hast: Periode, Blutung, Merkmale, auch Sex, Pille und Tests, dazu Temperatur und Notizen.";
 "report.preview.more" = "… und %d weitere Zyklen";
 "me.calc.cycles" = "berechnet aus %d Zyklen";
@@ -304,7 +304,7 @@
 "me.calc.cycles.one" = "berechnet aus 1 Zyklus";
 "me.calc.periods.one" = "berechnet aus 1 Periode";
 "report.preview.more.one" = "… und 1 weiterer Zyklus";
-"report.preview.pdf.one" = "1 abgeschlossener Zyklus und der laufende mit Beginn, Länge, Periode und häufigsten Beschwerden, dazu Durchschnitts­werte und Basaltemperatur. Keine Notizen.";
+"report.preview.pdf.one" = "1 abgeschlossener Zyklus und der laufende mit Beginn, Länge, Periode, häufigsten Beschwerden und Wohlbefinden, dazu Durchschnitts­werte und Basaltemperatur. Keine Notizen.";
 "report.preview.csv.one" = "1 Tag mit allem, was du eingetragen hast: Periode, Blutung, Merkmale, auch Sex, Pille und Tests, dazu Temperatur und Notizen.";
 "cal.add.change" = "Eintrag ändern";
 "cal.upcoming.anyDay" = "jeden Tag möglich";
@@ -332,7 +332,7 @@
 "rem.neutral.body" = "Ein Blick in deinen Kalender lohnt sich.";
 "rem.neutral.daily" = "Deine tägliche Erinnerung.";
 "report.page" = "Seite %1$d von %2$d";
-"report.preview.pdf.none" = "Der laufende Zyklus mit Beginn, Periode und häufigsten Beschwerden, dazu die Basaltemperatur. Keine Notizen.";
+"report.preview.pdf.none" = "Der laufende Zyklus mit Beginn, Periode, häufigsten Beschwerden und Wohlbefinden, dazu die Basaltemperatur. Keine Notizen.";
 "report.rangeDays" = "%1$d bis %2$d Tage";
 "report.skipped" = "* Zählt nicht im Durchschnitt, zum Beispiel weil vermutlich ein Eintrag fehlt.";
 "source.cycle" = "Weiblicher Zyklus: Länge und Phasen";
@@ -454,3 +454,10 @@
 "me.lock.none" = "Dein iPhone hat noch keinen Code. Lege ihn zuerst in den iPhone-Einstellungen fest.";
 "lock.open" = "Entsperren";
 "lock.reason" = "Damit nur du deine Einträge siehst.";
+"hist.length.note.unsure" = "Mehrere deiner Zyklen dauerten unter 21 oder über 35 Tage. Fehlt kein Eintrag, sprich mit deiner Frauenärztin.";
+"hist.oneDay" = "War eine Periode länger als 1 Tag? Tippe im Kalender auf ihren Tag: Dort kannst du Tage ergänzen oder die Dauer offen lassen.";
+"cal.length.one" = "1 Tag";
+"cal.length.unknown" = "nur der Beginn, Dauer nicht bekannt";
+"cal.length.isOne" = "Es war nur dieser Tag";
+"cal.length.isUnknown" = "Dauer weiß ich nicht";
+"report.col.wellbeing" = "Wohlbefinden";
