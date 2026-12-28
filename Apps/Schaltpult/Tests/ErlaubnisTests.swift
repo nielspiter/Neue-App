@@ -1407,6 +1407,13 @@ final class Runde14MasseTests: XCTestCase {
                 XCTAssertLessThanOrEqual(s.pad + (s.showsRow ? KeyboardStage.gap + reihe : 8), offen + 0.5, was)
                 XCTAssertLessThanOrEqual(s.pad, 240, was)
                 XCTAssertGreaterThanOrEqual(s.pad, h < 700 && w == 320 ? 140 : 200, was)
+                // Spulen steht auch bei offener Tastatur da, nimmt keiner anderen Taste den Platz und lässt die Wischfläche groß genug.
+                let spult = KeyboardStage(area: offen, row: reihe, typing: true, winds: true)
+                XCTAssertEqual(spult.showsRow, s.showsRow, was)
+                if w > 320 { XCTAssertTrue(spult.showsWinds, was) }
+                XCTAssertGreaterThanOrEqual(spult.pad, KeyboardStage.least, was)
+                XCTAssertLessThanOrEqual(spult.pad + (spult.showsWinds ? KeyboardStage.windRow : 0) + (s.showsRow ? KeyboardStage.gap + reihe : 8), offen + 0.5, was)
+                XCTAssertFalse(KeyboardStage(area: offen, row: reihe, typing: false, winds: true).showsWinds, "geschlossen stehen beide in der Tastenreihe")
             } }
         }
     }

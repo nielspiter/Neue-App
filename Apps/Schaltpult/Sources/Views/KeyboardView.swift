@@ -50,8 +50,9 @@ struct KeyboardView: View {
     /// Pfeile, Ton und Tastenreihe unten, über der iPhone-Tastatur bzw. am Rand des iPhones; was übrig ist, bleibt darüber frei.
     private func stage(_ area: CGSize) -> some View {
         let plan = keys, below = isTyping ? 8 : rowMiddle
-        let row = plan.height(middle: below), s = KeyboardStage(area: area.height, row: row, typing: isTyping)
+        let row = plan.height(middle: below), s = KeyboardStage(area: area.height, row: row, typing: isTyping, winds: canWind && store.pauseKey == nil)
         return VStack(spacing: 0) {
+            if s.showsWinds { winds.frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 24) }
             Spacer(minLength: 0)
             if s.pad > 0 { surfaces(CGSize(width: area.width - 32, height: s.pad)) }
             if s.showsRow { KeyboardKeys(plan: plan, middle: below).padding(.top, KeyboardStage.gap) } else { Color.clear.frame(height: 8) }
@@ -67,7 +68,7 @@ struct KeyboardView: View {
                        screen: Screen.size.width, large: size.isAccessibilitySize)
     }
 
-    /// Spulen: Ist die iPhone-Tastatur offen, reicht der Platz für eine zweite Reihe nicht; läuft eine App, stehen beide dann oben.
+    /// Spulen: Ist die iPhone-Tastatur offen, reicht der Platz für eine zweite Reihe nicht. Dann stehen beide oben.
     private var canWind: Bool { store.current?.brand.canWind == true }
 
     /// Die beiden Pfeile zum Spulen erklären sich ohne Wort; VoiceOver nennt sie ganz.
@@ -87,10 +88,14 @@ struct KeyboardView: View {
         HStack(spacing: 0) {
             info
             Spacer(minLength: 0)
-            if canWind && isTyping {
-                wind(.rewind, "backward", "key.rewind")
-                wind(.forward, "forward", "key.forward").padding(.trailing, -12)
-            }
+            if canWind && isTyping { winds }
+        }
+    }
+
+    private var winds: some View {
+        HStack(spacing: 0) {
+            wind(.rewind, "backward", "key.rewind")
+            wind(.forward, "forward", "key.forward").padding(.trailing, -12)
         }
     }
 
@@ -227,16 +232,24 @@ struct KeyboardStage {
     /// Höhe von Wischfläche und Ton-Säule; 0: kein Platz (lange Fehlermeldung).
     let pad: CGFloat
     let showsRow: Bool
+    /// Offene iPhone-Tastatur: Zurück- und Vorspulen über der Wischfläche, auch wenn Zapuno nicht weiß, ob etwas läuft. Nur auf
+    /// 320 pt breiten iPhones (SE und mini mit größerer Anzeige) fehlt dafür der Platz; dort kommen sie, sobald die Tastatur zu ist.
+    let showsWinds: Bool
+    /// 44 Taste und 10 Abstand.
+    static let windRow: CGFloat = 54
     static let gap: CGFloat = 12, least: CGFloat = 140, typing: CGFloat = 240, resting: CGFloat = 340
 
-    init(area: CGFloat, row: CGFloat, typing: Bool) {
+    init(area: CGFloat, row: CGFloat, typing: Bool, winds: Bool = false) {
         guard typing else {
+            showsWinds = false
             showsRow = true
             pad = max(160, min(Self.resting, area - row - Self.gap))
             return
         }
         showsRow = area >= 200 + Self.gap + row
-        let room = area - (showsRow ? Self.gap + row : 8)
+        let all = area - (showsRow ? Self.gap + row : 8)
+        showsWinds = winds && all - Self.windRow >= Self.least
+        let room = all - (showsWinds ? Self.windRow : 0)
         pad = room < Self.least ? 0 : min(Self.typing, room)
     }
 
