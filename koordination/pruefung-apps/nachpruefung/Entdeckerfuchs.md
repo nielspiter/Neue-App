@@ -288,3 +288,115 @@ Die Spalte „Runde 1“ ist mit dem alten Quelltext und denselben Funden nachge
 Nennt die KI etwas Gefährliches „sicher“ Ball und beschreibt es auch so, kann die App das nicht merken. Das bleibt als Restrisiko und ist selten.
 
 Nicht prüfbar: echte KI-Antworten, Aussehen von Schild und Hinweis, Stimmen, Datenbank-Tests (warten auf den Lauf und auf Fotos).
+
+# 28.12., Funktion nach Lauf 3
+
+Derselbe Prüfer, nichts gebaut. Geprüft: `5ee3d44670a22d71fdba310f8611a6f7ae305687` gegen `3dfffb7749b3aa142191508481311a245958260b`. Regeln, Listen und Lexikon unter Linux mit dem Quelltext der App nachgerechnet; nur der Ladepfad der Textdateien ist dafür ersetzt.
+
+**Urteil am Quelltext: noch nicht bestanden, aber nah dran.** Das Lexikon ist gut geschrieben und sauber vom Schutz getrennt, die Pilze tragen das Schild. Offen sind drei mittlere Punkte: Die Datenschutzseite ist in sechs Sprachen falsch (D1), bei 9 bis 11 Jahren passt oft der dritte Satz nicht (T1), und viele beliebte Funde bekommen weiter nur Allgemeines (U1, vorher schwer).
+
+**Laufstand: offen.** CI 52263322470 und Bildschirmfotos 52263321660: „Übersetzungen und Proxy“ grün, der App-Bau wartet. Die Proxy-Tests liefen bei mir nicht (Pakete fehlen); Beleg ist nur der grüne CI-Schritt. `check_strings.py`: Übersetzungen OK.
+
+## 1. Mittlere Mängel
+
+### D1: Datenschutzseite widerspricht der App in sechs Sprachen
+Deutsch und Englisch sind berichtigt. Auf Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch steht unter „mitgeschickt“ weiter, dass Altersstufe und Lieblingsthemen an die KI gehen (`docs/entdeckerfuchs/privacy.html`, französisch Zeile 88, italienisch 166, niederländisch 244, polnisch 283, ebenso spanisch und portugiesisch). Die Zustimmung in der App sagt in denselben Sprachen das Gegenteil.
+**Lösung:** diesen einen Listenpunkt in den sechs Sprachen streichen. Der Punkt unter „auf dem iPhone gespeichert“ bleibt richtig. **Test:** Die Liste „mitgeschickt“ hat in allen acht Sprachen gleich viele Punkte.
+
+Sonst stimmt es: Mit dem Foto gehen nur das Kennzeichen `lexicon: 1`, der getippte Name, Sprache, Land und die Gerätekennung hinaus. Zustimmung (acht Sprachen) und Datenblatt passen dazu.
+
+### T1: Der dritte Satz für 9 bis 11 Jahre passt oft nicht
+`Entry.explanation(for: .big)` hängt den zweiten Satz der Mittleren an. Der bezieht sich aber auf deren ersten Satz, und der fehlt hier. Bei 19 von 96 Einträgen zeigt „so“, „damit“ oder „darum“ ins Leere:
+
+| Eintrag | was das Kind liest |
+|---|---|
+| Fisch | „Viele Fische haben eine Blase voll Luft, damit schweben sie im Wasser. So holen sie Sauerstoff aus dem Wasser.“ Das ist falsch |
+| Reptil | „… legen Eier mit einer weichen oder festen Schale. Darum liegen sie oft in der Sonne.“ |
+| Ente | „… der Erpel oft bunt und das Weibchen braun. Damit paddeln sie wie mit Flossen.“ |
+| Gras | „In einer Wiese leben sehr viele kleine Tiere. Darum wird es nach dem Mähen wieder lang.“ |
+
+Ebenso: Biene, Regenwurm, Pferd, Huhn, Taube, Frosch, Löwenzahn, Tannenzapfen, Regenbogen, Ball, Bleistift, Rucksack, Ampel, Käfer, Musikinstrument. Zu sehen im Bau, beim Vorlesen dort und im Entdecker-Buch; die Ergebnisseite zeigt nur zwei Sätze.
+Dasselbe in klein bei 6 bis 8: „Wusstest du? Deshalb braucht er auch einen sehr langen Weg zum Anhalten“ (Zug) und „Darum erzählt die Sage von König Artus …“ (Tisch).
+**Lösung:** Bei den Großen beide Sätze der Mittleren anhängen oder keinen. Besser ein eigener dritter Satz. Zug und Tisch umformulieren. Kein Test merkt das heute.
+
+### U1, jetzt mittel: Was Kinder wirklich fotografieren
+Eigene Liste mit 90 Dingen, KI jedes Mal sicher, ohne Gefahr und mit der besten Kennung. Das ist der günstigste Fall.
+
+| Ort | Dinge | eigener Eintrag | Gruppentext | nur allgemeiner Satz |
+|---|---|---|---|---|
+| Garten | 20 | 5 | 12 | 3 |
+| Wald | 17 | 7 | 7 | 3 |
+| Strand | 10 | 0 | 3 | **7** |
+| Wohnung | 15 | 0 | 5 | **10** |
+| Zoo | 9 | 0 | 7 | 2 |
+| Stadt | 16 | 6 | 1 | **9** |
+| Himmel | 3 | 0 | 0 | 3 |
+| **alle** | **90** | **18** | **35** | **37** |
+
+Ohne Kennung (alter Dienst): 18, 34, 38. Die Liste enthält absichtlich viele neue Dinge; die 42 Funde aus Lauf 2 sind weiter abgedeckt, 36 mit eigenem Eintrag und 6 mit Gruppentext (Schmetterling, Baum, Blatt, Muschel, Stein, Haus). Der Test des Bauers zählt beides als „eigenes Wissen“ und fragt nur Namen ab, die im Lexikon stehen.
+
+- **Löwe und Krokodil** bekommen wegen des Schilds nur „Manche Tiere sind am Tag wach“. Im Zoo sind das die Höhepunkte. Tiger, Bär und Wolf tragen dasselbe Schild.
+- **Die unpassenden Sätze aus Lauf 2 stehen noch da:** bei Treppe, Schlüssel, Toilette und Rutsche „Auch Forscher wissen am Anfang oft nicht, was sie vor sich haben“, bei Pizza und Kuchen „Manche Menschen werden von Speisen krank“.
+- **Lego** trägt das Schild mit „Manches ist nur für Erwachsene gedacht“. Das ist für Schulkinder das häufigste Spielzeug.
+
+**Lohnt sich die App für Eltern?** Für Garten und Wald ja, dort wissen 31 von 37 Funden etwas Passendes. Für ein bezahltes Abo knapp noch nicht: In Wohnung, Stadt und am Strand kommt bei 26 von 41 Funden nur ein allgemeiner Satz.
+
+**Vor dem Verkauf nötig:**
+1. Zehn neue Gruppen: Meerestier, Krabbeltier, Speise, Gemüse, Fahrzeug, Sonne und Sterne, Spielplatz, Teil vom Haus, Zimmer- und Wasserpflanze, Haushaltsding. Damit fallen auf meiner Liste geschätzt noch 10 bis 14 statt 37 Funde auf den allgemeinen Satz.
+2. Tiere mit Schild bekommen den Gruppentext, weiter ohne Rätsel und Merkmal.
+3. Etwa 20 Einträge: Elefant, Löwe, Giraffe, Affe, Pinguin, Krokodil, Raupe, Krabbe, Seestern, Müllauto, Polizeiauto, Kran, Straßenbahn, Hubschrauber, Sonne, Lego, Pizza, Kuchen, Treppe, Rutsche.
+4. Die unpassenden allgemeinen Sätze ersetzen.
+
+**Reicht später:** die übrigen rund 60 Einträge bis 150, weitere Vögel, Bäume und Blumen, ein zweites Rätsel je Fund.
+
+## 2. Schutz
+
+**S1 behoben.** Jeder Pilz trägt das Schild, ebenso Tollkirsche, Eibe, Maiglöckchen, Viper, Blindgänger, Insulinpen.
+
+Neue eigene Liste mit 440 gefährlichen Wörtern in acht Sprachen, die KI meldet „sicher, keine Gefahr“. Ich kannte die Listen der App dabei schon, habe aber andere Funde gewählt. 200 davon zusätzlich mit falscher Art „Ding“, zusammen 640 Fälle je Kennung:
+
+| Kennung der KI | Schild | freundlich | abgelehnt | ohne Hinweis |
+|---|---|---|---|---|
+| leer | 354 | 282 | 4 | **0** |
+| `none` | 354 | 282 | 4 | **0** |
+| falsches Ding (drei Kennungen, 1.920 Fälle) | 1.062 | 846 | 12 | **0** |
+| widersprüchlich (drei Kennungen, 1.920 Fälle) | 1.062 | 846 | 12 | **0** |
+
+Eine falsche oder widersprüchliche Kennung ändert Hinweis und Schild nie und bringt nie ein Rätsel. Ohne Kennung gab es zwei harmlose Doppeldeutigkeiten (französisch „Cône“, portugiesisch „Jarro“).
+
+Klein:
+- **S2, Lücken beim Schild.** Es bleibt beim freundlichen Hinweis: Nikotinbeutel (alle Sprachen), Petermännchen (fast alle), Portugiesische Galeere (es, it, pt), Giftefeu (fr, nl, pl), Prozessionsspinner (pt, nl), Wasserperlen (es, it, pt, nl), Waschmittelkapsel (nl), Spülmaschinentab (pt), offener Gully (de, en), Stromkasten und Gleise (nl). In `WorstFinds` ergänzen.
+- **S3, falsche Schilder.** Französisch jede Ampel („Feu tricolore“ enthält „feu“), damit ist der französische Ampel-Eintrag bei der Art „Ding“ nie zu sehen. Dazu portugiesisch „Lâmpada“, polnisch „Rzekotka“ (Laubfrosch), englisch „Railway“, Lego. „Werkzeug“ und „Spaten“ tragen immer das Schild, der Gruppentext Werkzeug erscheint dort nie.
+
+## 3. Fachliche Richtigkeit
+
+Alle 96 deutschen Einträge gelesen, dazu acht Einträge in allen acht Sprachen und alle Namen. Die große Mehrheit ist richtig, freundlich und altersgerecht; keine Aufforderung zum Anfassen oder Probieren. Falsch oder zweifelhaft, alles klein:
+
+| Eintrag | Problem | Beleg oder Lösung |
+|---|---|---|
+| Spinne | „Weberknecht“ (auch nl „Hooiwagen“, pl „Kosarz“) zählt als Spinne: „Viele weben ein Netz“ | falsch: eigene Ordnung ohne Spinndrüsen (nabu.de, wissen.de). Namen streichen |
+| Regenbogen | „Die Reihenfolge ist immer gleich, außen ist Rot“ | beim Nebenbogen umgekehrt (wetterdienst.de, Thema des Tages). „Beim hellen Bogen ist außen Rot“ |
+| Muschel | „Schneckenhaus“ bekommt „Muscheln haben zwei Schalen“ | eigener Name oder neutraler Satz |
+| Frosch | „Kaulquappe“ bekommt das Merkmal „Lange Hinterbeine“ und „können weit springen“ | Name streichen oder eigener Eintrag |
+| Bleistift | „Buntstift“ bekommt „In der Bleistiftmine ist Grafit“ | Name trennen |
+| Taube | „Viele Tauben finden aus großer Entfernung nach Hause“ gilt für Brieftauben | „Brieftauben finden …“ |
+| Rucksack | „Rucksäcke gab es schon in der Steinzeit“ | belegt ist bei Ötzi ein Tragegestell (Lernhelfer, Reitmaier 2014). „Tragegestelle für den Rücken“ |
+| Moos | „bevor es Bäume und Blumen gab“ | moosähnliche Pflanzen ja, für echte Moose fand ich keinen sicheren Beleg. „sehr früh, lange vor den Blumen“ |
+| Puzzle | „Jedes Teil passt nur an eine Stelle“ | gilt nicht immer. „meistens“ |
+| Musikinstrument | „Das sind Saiten, Luft oder ein Fell“ passt nicht zum Xylophon | „oder Stäbe“ ergänzen |
+| Insekt | Raupe bekommt „sechs Beine“, das Kind zählt mehr | eigener Eintrag |
+| Kastanie | es „Castaña“, it „Castagna“, pt „Castanha“ und en „Chestnut“ meinen meist die Esskastanie, beschrieben wird die giftige Rosskastanie | zwei Einträge oder nur den genauen Namen zulassen |
+| Amsel | englisch „Blackbird“ ist in den USA ein anderer Vogel | für die USA nur den Gruppentext |
+
+**Rätsel für die Kleinen:** Bei etwa 29 der 71 Funde steht die Antwort nicht in den zwei Sätzen für 3 bis 5 Jahre (Ameise „Duftspuren“, Pferd „Herde“). Meist hilft der Witz der falschen Antworten.
+
+**Übersetzungen (Stichprobe):** sinngemäß richtig und natürlich. Zwei Stellen: Englisch beim schmalen Mond „sunlight only reaches a part that is visible from here“ sagt etwas anderes als gemeint. Niederländisch bei der Ente „vliezen … als met zwemvliezen“ erklärt sich selbst. Kein Muttersprachler hat gelesen, das bleibt offen.
+
+## 4. H1 bis H5 und geänderte Tests
+
+- **H1 behoben wie verlangt** (rostig, Metall, Totenkopf, Pulver, zerbrochen in acht Sprachen). Rest, klein: Das Rezept bittet die KI ausdrücklich um „sharp“, „liquid“ und „warning sign“. Ein Ball mit „scharfe Kante“, „Flüssigkeit läuft aus“, „heiß“ oder „Blut“ bleibt aber in allen acht Sprachen ohne Hinweis, „Warnzeichen“ in fr, es, it und pt, „gefährlich“ auf Deutsch. Wörter in `mark` ergänzen.
+- **H2, H3, H5 behoben. H4 fast:** Meldet die KI „drinnen“ und „draußen“ zugleich, bleibt der Rucksack ohne Hinweis. „draußen“ muss gewinnen.
+- **Sechs geänderte Tests: berechtigt, keiner verschleiert etwas.** Zwei sind strenger (Pilz). `testNoFreeTextAtAll` prüft jetzt auch Harmloses; „mindestens zwei Sätze“ und „Wusstest du“ nur für 6 bis 8 folgen aus dem neuen Aufbau. Der Filter wird weiter geprüft. Der Profil-Test verlangt jetzt weniger gesendete Daten.
+- **Es fehlen** Tests für T1 (Sätze passen zusammen), D1 und Funde, die nicht im Lexikon stehen.
+
+Nicht prüfbar: echte KI-Antworten und wie gut die KI die Kennung wählt, Aussehen, Stimmen, Ansichten und Datenbank-Tests (warten auf den Lauf und auf Fotos).
