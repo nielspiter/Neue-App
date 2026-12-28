@@ -224,3 +224,61 @@ Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fälle
 - Ergebnis von Lauf 52191883351, vor allem die Übersetzung der Ansichten.
 - Am Bild: Lücke mit Fahrten ohne Stand, Unterschied zum Tacho, Knopf zum Bestätigen. Kein Fotomotiv zeigt sie bisher.
 - PDF ansehen, Tabelle in Excel und Numbers öffnen, k5 auf echter Fahrt.
+
+# 28.12., Funktion nach Lauf 3
+
+**Stand:** `claude/fahrtenbuch-leitbild` 6768e5ca24e041f09e5e02572a34a5cad8e7bf8c gegen 7a202e3fd. Geprüft: N2, k6 bis k9 und neue Fehler darin, am Quelltext und mit Swift für Linux.
+**GitHub-Lauf 52202142180:** Übersetzungen und Proxy grün, „App bauen (Wegbuch)“ beim Schreiben noch ohne Ergebnis. Die Ansichten aus Lauf 2 und 3 sind also weiter nicht übersetzt.
+
+**Urteil: noch nicht bestanden, knapp.** N2 und k6 bis k9 sind behoben. Beim Prüfen der Toleranzen kam ein mittlerer Mangel heraus (N3), der schon vor Lauf 3 bestand und in Lauf 2 übersehen wurde.
+
+## 1. Die gemeldeten Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N2 Reihenfolge und Vorschlag | bestanden | älteste Fahrt zuerst, Vorschläge schließen an, gerechneter Beginn trägt den Vermerk |
+| N2 über viele Schritte | bestanden | 180 eigene Bücher, 2.534 Schritte, zwei Fahrzeuge, Löschen zwischendurch, Standort misst 0, 1 oder 2 Prozent zu wenig: die fehlenden Kilometer im Bericht wachsen bei keinem Schritt, Summe immer Tacho, am Ende nie mehr als 3 km über dem, was wirklich fehlt |
+| N2 mit Umbuchen | bestanden mit Rest | 60 weitere Bücher: Rest k10 |
+| k6 Eine Uhr | bestanden | je 108 Monatsberichte mit dem iPhone in Berlin, New York und Indien, Fahrten in Berlin, New York oder Indien: Kopf, App, PDF und Tabelle gleich, Monate und Jahre gleich dem Sollwert. Der Satz im PDF stimmt mit der Rechnung überein, 8 Sprachen |
+| k7, k8, k9 | bestanden | `calculatedStands`, `canMerge`, neuer Wortlaut; je Test |
+| Alte Tests | unverändert in der Aussage | nur der neue Pflichtwert `readings` |
+| Alle Tests unter Linux | 151 von 152 | Berlin, New York, Indien; rot nur `testPdfContainsData` (Ersatz ohne PDF). „Übersetzungen OK“ |
+
+## 2. Mittlerer Mangel
+
+**N3: Sind alle Stände ergänzt, wird aus der Messungenauigkeit eine Lücke, die es nicht gibt.**
+
+- **Häufigkeit:** Alltag mit Fahrterkennung und monatlichem Ablesen. Der Standort misst fast nie auf 1 km genau wie der Tacho.
+- **Ablauf, nachgerechnet:** 30 erkannte Fahrten zu 20 km, Tacho zeigt 611 km. Vorher: keine Lücke, „Unterschied zum Tacho +11 km“. Alle Stände wie verlangt
+  ergänzt: „11 km fehlen“, „Für diese Kilometer gibt es keine Fahrt im Buch“, Knopf „Lücke schließen“. Ein Jahr mit 15.600 km, zwölfmal abgelesen, 1,9 Prozent
+  zu wenig gemessen: vorher 0 Lücken und 296 km Unterschied, nachher 12 Lücken mit zusammen 300 km.
+- **Folge:** falsche Aussage im Bericht, und die App lädt dazu ein, eine Fahrt einzutragen, die es nie gab. Die Gesamtsumme stimmt.
+- **Ursache:** Die 2 Prozent in `StandSpan.tolerance` gelten nur für Fahrten ohne Stand (`inTrips`). Haben alle einen gerechneten Stand, bleibt 1 bis 1,5 km, und der Rest des ganzen Monats liegt am Ende.
+- **Lösung:** Schließt eine Lücke an eine Kette gerechneter Stände an, die 2 Prozent auf die Kilometer dieser Kette seit dem letzten abgelesenen Stand rechnen. Der Rest bleibt offen als „Unterschied zum Tacho“ stehen.
+- **Test:** 30 mal 20 km bei 611 km: vor und nach dem Ergänzen keine Lücke, Unterschied +11. Bei 640 km vorher und nachher 40 km Lücke.
+
+## 3. Die neuen Regeln des Bauers
+
+| Regel | Ergebnis |
+|---|---|
+| 0,5 km je gerechnetem Stand | Verdeckt nichts im Bericht: Jeder Rest ab 0,05 km steht als Zeile „Unterschied zum Tacho“ in PDF und Tabelle, die Summe im Kopf. Aber k11 |
+| Abgelesener Stand vor einem bis 1 km höheren gerechneten | in Ordnung. Der Tacho gilt, der Unterschied steht als eigene Zeile da |
+| Vorschlag zählt Fahrten ohne Stand mit | in Ordnung, der Beginn trägt „gerechnet“ |
+| Vorschlag endet spätestens am nächsten bekannten Stand | verdeckt einen Unterschied, siehe k12 |
+
+**Summieren sich die Toleranzen?** Ja, im Jahr spürbar, aber sichtbar. Bei täglichem Ablesen und gerechneten Endständen: 0,9 km am Tag nicht erfasst ergibt 324 km Unterschied im Jahr, 1,4 km ergibt 504 km, beide Male ohne Punkt in der Prüfliste. Ab 1,9 km am Tag meldet sie jede Lücke. Das ist ein gebauter Grenzfall; realistisch sind die rund 2 Prozent aus N3.
+
+## 4. Kleine Mängel
+
+| Nr. | Was | Lösung und Test |
+|---|---|---|
+| k10 | Umbuchen einer schon ergänzten Fahrt. (a) In ein Fahrzeug mit ergänzten Fahrten: 60 statt 40 km Lücke und „20 km doppelt erfasst: Fahrten überschneiden sich“, obwohl sie es zeitlich nicht tun. (b) Wurde im alten Fahrzeug vorher eine frühere Fahrt gelöscht, behält die Fahrt die Stände des alten Fahrzeugs: 84.980 km Lücke. Beides sofort sichtbar und selten, Verhalten nicht neu | `Rules.movedVehicle`: gerechnete Stände beim Umbuchen immer verwerfen und neu vorschlagen, nicht nur bei gleichem Startstand. Test: beide Fälle |
+| k11 | Die Prüfliste sagt „keine Angaben offen“, auch wenn sich viele kleine Unterschiede zu mehreren hundert Kilometern summieren | Einen Punkt zeigen, wenn die Summe im Zeitraum über 2 Prozent der Kilometer liegt. Test: 0,9 km am Tag über ein Jahr |
+| k12 | Gemessen 100 km, Tacho lässt 90 zu: vorher „Unterschied −10 km“ und Punkt in der Prüfliste, nach „Übernehmen“ (1.000 bis 1.090) ist der Hinweis überall weg, auch „gerechnet“ fehlt. `kmDeviation` meldet erst ab 5 km und 20 Prozent. Mögliche Ursache wäre eine Fahrt mit einem anderen Auto. Die Kilometer selbst folgen dem Tacho | Wird der Vorschlag um mehr als die Messungenauigkeit gekürzt, an der Fahrt vermerken: „gemessen 100 km, Tacho 90 km“, in App, PDF und Tabelle. Test: dieses Beispiel |
+
+**Verlorene Funktionen:** keine.
+
+## 5. Noch offen
+
+- Ergebnis von Lauf 52202142180 mit der Übersetzung der Ansichten, Fotos der Motive 29 bis 32.
+- PDF ansehen, Tabelle in Excel und Numbers öffnen, Fahrterkennung auf echter Fahrt.
