@@ -34,10 +34,14 @@ struct Messung: Equatable, Sendable {
 
 enum BefundArt: String, CaseIterable, Codable, Sendable {
     case horizont, dunkel, hell, gesichtImSchatten, zuBlau, zuWarm, unscharf
+    /// Nur zum Einstellen von Hand, nie ein Befund.
+    case kontrast, saettigung
 
     /// Farbstich ist Geschmack: wird nie ungefragt gerichtet.
     var istFarbe: Bool { self == .zuBlau || self == .zuWarm }
     var istLicht: Bool { self == .dunkel || self == .hell || self == .gesichtImSchatten }
+    /// Werte in Prozent statt in Stufen oder Grad.
+    var inProzent: Bool { istFarbe || self == .kontrast || self == .saettigung }
 }
 
 /// Ein Befund: was nicht stimmt, wie stark, und ob die App es reparieren kann.
@@ -81,15 +85,18 @@ enum BefundRegeln {
         case .dunkel, .hell, .gesichtImSchatten: return b.wert * 1.2
         case .zuBlau, .zuWarm: return 0.1 // Farbe ist Geschmack und steht deshalb immer unten.
         case .unscharf: return 0.5
+        case .kontrast, .saettigung: return 0
         }
     }
 
-    /// Was sich von Hand einstellen lässt: Helligkeit und Horizont immer, auch ohne Befund, dazu die gefundene Farbe.
+    /// Was sich von Hand einstellen lässt, auch ohne Befund: Helligkeit, Horizont, Kontrast, Sättigung und Wärme.
     /// Ein schiefer Horizont wird oft nicht erkannt (docs/messung.md); dann dreht der Nutzer selbst.
     static func einstellbar(_ befunde: [Befund]) -> [BefundArt] {
         var liste = befunde.filter(\.reparierbar).map(\.art)
         if !liste.contains(where: \.istLicht) { liste.append(.dunkel) }
         if !liste.contains(.horizont) { liste.append(.horizont) }
+        liste += [.kontrast, .saettigung]
+        if !liste.contains(where: \.istFarbe) { liste.append(.zuBlau) }
         return liste.sorted { reihe($0) < reihe($1) }
     }
 
@@ -104,8 +111,10 @@ enum BefundRegeln {
         case .dunkel, .hell: return 0
         case .gesichtImSchatten: return 1
         case .horizont: return 2
-        case .zuBlau, .zuWarm: return 3
-        case .unscharf: return 4
+        case .kontrast: return 3
+        case .saettigung: return 4
+        case .zuBlau, .zuWarm: return 5
+        case .unscharf: return 6
         }
     }
 
@@ -133,6 +142,14 @@ struct Korrektur: Equatable, Codable, Sendable {
     var schatten: Double = 0
     /// Ausgleich des Verhältnisses Blau/Rot in Prozent, positiv = wärmer.
     var waerme: Double = 0
+    /// Prozent, positiv = mehr. Schwarz bleibt Schwarz, Weiß bleibt Weiß.
+    var kontrast: Double = 0
+    /// Prozent, positiv = kräftiger, −100 = schwarzweiß.
+    var saettigung: Double = 0
+    /// Was nach dem Drehen vom Foto bleibt; nil = das ganze Foto.
+    var ausschnitt: Ausschnitt?
+
+    enum CodingKeys: String, CodingKey { case drehungGrad, belichtung, schatten, waerme, kontrast, saettigung, ausschnitt }
 
     /// Vorschlag zu den Befunden. `mitFarbe: false` lässt den Farbstich unangetastet
     /// („Alles richten“ ändert keinen Geschmack ungefragt; Farbe nur über den Probestreifen).
@@ -146,7 +163,7 @@ struct Korrektur: Equatable, Codable, Sendable {
             case .gesichtImSchatten: k.schatten = b.wert
             case .zuBlau: k.waerme = b.wert
             case .zuWarm: k.waerme = -b.wert
-            case .unscharf: break
+            case .unscharf, .kontrast, .saettigung: break
             }
         }
         return k
@@ -178,10 +195,15 @@ struct Korrektur: Equatable, Codable, Sendable {
         stufenWerte(art, vorschlag: v).map { Korrektur().mit(art, $0) }
     }
 
-    /// Ein ganzer Schritt: 1 Blende, 4 Grad, 12 Prozent Blau/Rot. Beim Drehen steht links, was nach links dreht (Plus).
+    /// Ein ganzer Schritt: 1 Blende, 4 Grad, 12 Prozent Blau/Rot, 20 Prozent Kontrast, 30 Prozent Sättigung. Beim Drehen steht links, was nach links dreht (Plus).
     static func einheit(_ art: BefundArt) -> Double {
-        if art == .horizont { return -4 }
-        return art.istFarbe ? 12 : 1
+        switch art {
+        case .horizont: return -4
+        case .zuBlau, .zuWarm: return 12
+        case .kontrast: return 20
+        case .saettigung: return 30
+        case .dunkel, .hell, .gesichtImSchatten, .unscharf: return 1
+        }
     }
 
     /// So weit reicht der Schieber: immer vom Original aus in beide Richtungen, damit sich auch ein falscher Vorschlag umkehren lässt.
@@ -191,6 +213,8 @@ struct Korrektur: Equatable, Codable, Sendable {
         switch art {
         case .horizont: ende = ReglerMass.winkelEnde(2 * abs(v))
         case .zuBlau, .zuWarm: ende = max(24, 2 * abs(v)).rounded(.up)
+        case .kontrast: ende = 50
+        case .saettigung: ende = 100
         case .dunkel, .hell, .gesichtImSchatten, .unscharf: ende = max(2, 2 * abs(v))
         }
         return begrenzt(art, -ende)...begrenzt(art, ende)
@@ -200,7 +224,7 @@ struct Korrektur: Equatable, Codable, Sendable {
     /// Beim Drehen liegt links immer, was nach links dreht (Plus). Licht in Zehntel-Stufen, Drehen in Zehntelgrad, Farbe in ganzen Prozent.
     static func regler(_ art: BefundArt, vorschlag v: Double) -> ReglerMass {
         let rechts = art == .horizont || v == 0 ? einheit(art) : v
-        return ReglerMass(bereich: reichweite(art, vorschlag: v), richtung: rechts < 0 ? -1 : 1, schritt: art.istFarbe ? 1 : 0.1,
+        return ReglerMass(bereich: reichweite(art, vorschlag: v), richtung: rechts < 0 ? -1 : 1, schritt: art.inProzent ? 1 : 0.1,
                           vorschlag: v, fang: art == .horizont ? 0.2 : 0)
     }
 
@@ -208,6 +232,8 @@ struct Korrektur: Equatable, Codable, Sendable {
         switch art {
         case .gesichtImSchatten: return min(3, max(0, wert))
         case .zuBlau, .zuWarm: return min(60, max(-40, wert))
+        case .kontrast: return min(50, max(-50, wert))
+        case .saettigung: return min(100, max(-100, wert))
         case .horizont, .dunkel, .hell, .unscharf: return wert
         }
     }
@@ -219,6 +245,8 @@ struct Korrektur: Equatable, Codable, Sendable {
         case .dunkel, .hell: return belichtung
         case .gesichtImSchatten: return schatten
         case .zuBlau, .zuWarm: return waerme
+        case .kontrast: return kontrast
+        case .saettigung: return saettigung
         case .unscharf: return 0
         }
     }
@@ -232,14 +260,38 @@ struct Korrektur: Equatable, Codable, Sendable {
         case .dunkel, .hell: k.belichtung = w
         case .gesichtImSchatten: k.schatten = w
         case .zuBlau, .zuWarm: k.waerme = w
+        case .kontrast: k.kontrast = w
+        case .saettigung: k.saettigung = w
         case .unscharf: break
         }
         return k
     }
 
-    /// Ein Teil der Korrektur (0 = Original, 1 = ganz), für die Streifen vom Fehler zum Ergebnis.
+    /// Ein Teil der Korrektur (0 = Original, 1 = ganz), für die Streifen vom Fehler zum Ergebnis. Ohne Zuschnitt: Alle fünf sind gleich groß.
     func anteil(_ t: Double) -> Korrektur {
-        Korrektur(drehungGrad: drehungGrad * t, belichtung: belichtung * t, schatten: schatten * t, waerme: waerme * t)
+        Korrektur(drehungGrad: drehungGrad * t, belichtung: belichtung * t, schatten: schatten * t, waerme: waerme * t,
+                  kontrast: kontrast * t, saettigung: saettigung * t)
+    }
+
+    /// Dieselbe Korrektur am ganzen Foto.
+    var ohneAusschnitt: Korrektur {
+        var k = self
+        k.ausschnitt = nil
+        return k
+    }
+}
+
+extension Korrektur {
+    /// Was es früher nicht gab, fehlt in alten Einträgen und heißt dort: nicht geändert.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(drehungGrad: try c.decodeIfPresent(Double.self, forKey: .drehungGrad) ?? 0,
+                  belichtung: try c.decodeIfPresent(Double.self, forKey: .belichtung) ?? 0,
+                  schatten: try c.decodeIfPresent(Double.self, forKey: .schatten) ?? 0,
+                  waerme: try c.decodeIfPresent(Double.self, forKey: .waerme) ?? 0,
+                  kontrast: try c.decodeIfPresent(Double.self, forKey: .kontrast) ?? 0,
+                  saettigung: try c.decodeIfPresent(Double.self, forKey: .saettigung) ?? 0,
+                  ausschnitt: try c.decodeIfPresent(Ausschnitt.self, forKey: .ausschnitt))
     }
 }
 
@@ -328,6 +380,7 @@ struct Labor: @unchecked Sendable {
         return f.outputImage?.cropped(to: bild.extent) ?? bild
     }
 
+    /// Richtet ein Bild. Ohne Zuschnitt bleibt seine Größe gleich.
     func anwenden(_ k: Korrektur, auf bild: CIImage) -> CIImage {
         var out = bild
         if k.drehungGrad != 0 { out = gedreht(out, grad: k.drehungGrad) }
@@ -343,7 +396,44 @@ struct Labor: @unchecked Sendable {
             f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
             out = f.outputImage ?? out
         }
-        return out.cropped(to: bild.extent)
+        if k.kontrast != 0 { out = kontrastiert(out, k.kontrast) }
+        if k.saettigung != 0 { out = gesaettigt(out, k.saettigung) }
+        return beschnitten(out.cropped(to: bild.extent), k.ausschnitt)
+    }
+
+    /// Schneidet auf den Ausschnitt zu, auf ganze Bildpunkte: Es wird nichts neu gerechnet.
+    func beschnitten(_ bild: CIImage, _ a: Ausschnitt?) -> CIImage {
+        guard let a else { return bild }
+        let r = a.punkte(in: bild.extent)
+        return bild.cropped(to: r).transformed(by: CGAffineTransform(translationX: -r.minX, y: -r.minY))
+    }
+
+    /// Ausgangswert je Helligkeit für `prozent` Kontrast: Unter der Mitte wird es dunkler, darüber heller (bei Minus umgekehrt).
+    /// Schwarz und Weiß bleiben stehen, darum läuft nichts aus; beim Senken werden Tiefen höchstens viermal heller (sonst käme nur Rauschen).
+    static func kontrastFaktor(_ hell: Double, _ prozent: Double) -> Double {
+        let mitte = 0.46, g = pow(2, prozent / 50)
+        let v = min(1, max(0.002, Double(Raster.bildwert(Float(hell)))))
+        let neu = v < mitte ? mitte * pow(v / mitte, g) : 1 - (1 - mitte) * pow((1 - v) / (1 - mitte), g)
+        return min(4, Double(Raster.linear(Float(neu))) / Double(Raster.linear(Float(v))))
+    }
+
+    private func kontrastiert(_ bild: CIImage, _ prozent: Double) -> CIImage {
+        var hell = helligkeitsBild(bild, CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0))
+        if prozent > 0 { hell = mitStaerkstemKanal(hell, bild) }
+        let groesster = (0..<256).map { Self.kontrastFaktor(Double(Raster.linear(Float($0) / 255)), prozent) }.max() ?? 1
+        return verstaerkt(bild, nach: hell, hoechstens: max(0, log2(groesster))) { Self.kontrastFaktor($0, prozent) }
+    }
+
+    /// Entfernt oder verstärkt den Abstand jeder Farbe zu ihrem Grau. Grau bleibt Grau, die Helligkeit bleibt gleich.
+    private func gesaettigt(_ bild: CIImage, _ prozent: Double) -> CIImage {
+        let s = 1 + prozent / 100, r = 0.2126 * (1 - s), g = 0.7152 * (1 - s), b = 0.0722 * (1 - s)
+        let f = CIFilter.colorMatrix()
+        f.inputImage = bild
+        f.rVector = CIVector(x: r + s, y: g, z: b, w: 0)
+        f.gVector = CIVector(x: r, y: g + s, z: b, w: 0)
+        f.bVector = CIVector(x: r, y: g, z: b + s, w: 0)
+        f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        return f.outputImage ?? bild
     }
 
     /// Ausgangswert je Helligkeit für `stufen` Blenden. Heller: verdoppelt je Stufe, oberhalb von 0,8 weich auslaufend.

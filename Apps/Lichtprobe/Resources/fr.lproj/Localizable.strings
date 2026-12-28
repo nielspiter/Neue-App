@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Personne";
 "punkt.hell" = "Luminosité";
 "punkt.horizont" = "Horizon";
-"punkt.zuBlau" = "Couleur";
-"punkt.zuWarm" = "Couleur";
+"punkt.zuBlau" = "Chaleur";
+"punkt.zuWarm" = "Chaleur";
 
 "satz.dunkel" = "Trop sombre";
 "satz.dunkel.horizont" = "Trop sombre et penchée";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ IL";
 "wert.stufen" = "%@ IL";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Contraste";
+"befund.saettigung" = "Saturation";
+"handlung.kontrast" = "Changer le contraste";
+"handlung.saettigung" = "Changer la saturation";
+"punkt.kontrast" = "Contraste";
+"punkt.saettigung" = "Saturation";
+"frage.kontrast" = "Combien de contraste ?";
+"frage.saettigung" = "Quelle intensité pour les couleurs ?";
+"regler.mehr" = "de plus";
+"regler.weniger" = "de moins";
+"streifen.etwas.mehr" = "un peu plus";
+"streifen.etwas.weniger" = "un peu moins";
+"streifen.noch.mehr" = "encore plus";
+"streifen.noch.weniger" = "encore moins";
+"streifen.viel.mehr" = "beaucoup plus";
+"streifen.viel.weniger" = "beaucoup moins";
+"jetzt.zugeschnitten" = "Recadré";
+"zuschnitt.knopf" = "Recadrer";
+"zuschnitt.name" = "Zone de recadrage";
+"zuschnitt.mass" = "recadré";
+"zuschnitt.frei" = "Libre";
+"zuschnitt.frage" = "Que faut-il garder ?";
+"zuschnitt.hinweis" = "Tire sur les coins ou déplace le cadre.";

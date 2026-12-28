@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Person";
 "punkt.hell" = "Brightness";
 "punkt.horizont" = "Horizon";
-"punkt.zuBlau" = "Colour";
-"punkt.zuWarm" = "Colour";
+"punkt.zuBlau" = "Warmth";
+"punkt.zuWarm" = "Warmth";
 
 "satz.dunkel" = "Too dark";
 "satz.dunkel.horizont" = "Too dark and tilted";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ stop";
 "wert.stufen" = "%@ stops";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Contrast";
+"befund.saettigung" = "Saturation";
+"handlung.kontrast" = "Change contrast";
+"handlung.saettigung" = "Change saturation";
+"punkt.kontrast" = "Contrast";
+"punkt.saettigung" = "Saturation";
+"frage.kontrast" = "How much contrast?";
+"frage.saettigung" = "How strong should the colours be?";
+"regler.mehr" = "more";
+"regler.weniger" = "less";
+"streifen.etwas.mehr" = "a bit more";
+"streifen.etwas.weniger" = "a bit less";
+"streifen.noch.mehr" = "even more";
+"streifen.noch.weniger" = "even less";
+"streifen.viel.mehr" = "much more";
+"streifen.viel.weniger" = "much less";
+"jetzt.zugeschnitten" = "Cropped";
+"zuschnitt.knopf" = "Crop";
+"zuschnitt.name" = "Crop area";
+"zuschnitt.mass" = "cropped";
+"zuschnitt.frei" = "Free";
+"zuschnitt.frage" = "What should stay?";
+"zuschnitt.hinweis" = "Drag the corners or move the frame.";

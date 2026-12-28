@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Osoba";
 "punkt.hell" = "Jasność";
 "punkt.horizont" = "Horyzont";
-"punkt.zuBlau" = "Kolor";
-"punkt.zuWarm" = "Kolor";
+"punkt.zuBlau" = "Ciepło";
+"punkt.zuWarm" = "Ciepło";
 
 "satz.dunkel" = "Za ciemne";
 "satz.dunkel.horizont" = "Za ciemne i krzywe";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ EV";
 "wert.stufen" = "%@ EV";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Kontrast";
+"befund.saettigung" = "Nasycenie";
+"handlung.kontrast" = "Zmień kontrast";
+"handlung.saettigung" = "Zmień nasycenie";
+"punkt.kontrast" = "Kontrast";
+"punkt.saettigung" = "Nasycenie";
+"frage.kontrast" = "Ile kontrastu?";
+"frage.saettigung" = "Jak mocne mają być kolory?";
+"regler.mehr" = "więcej";
+"regler.weniger" = "mniej";
+"streifen.etwas.mehr" = "trochę więcej";
+"streifen.etwas.weniger" = "trochę mniej";
+"streifen.noch.mehr" = "jeszcze więcej";
+"streifen.noch.weniger" = "jeszcze mniej";
+"streifen.viel.mehr" = "dużo więcej";
+"streifen.viel.weniger" = "dużo mniej";
+"jetzt.zugeschnitten" = "Przycięte";
+"zuschnitt.knopf" = "Przytnij";
+"zuschnitt.name" = "Obszar kadru";
+"zuschnitt.mass" = "przycięte";
+"zuschnitt.frei" = "Dowolnie";
+"zuschnitt.frage" = "Co ma zostać?";
+"zuschnitt.hinweis" = "Przeciągnij rogi albo przesuń ramkę.";

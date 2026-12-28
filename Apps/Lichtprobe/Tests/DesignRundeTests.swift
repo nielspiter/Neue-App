@@ -139,7 +139,7 @@ final class DesignRundeTests: XCTestCase {
 
     /// Was bei den Streifen rechts liegt, liegt auch am Regler rechts.
     func testReglerLiegtSoHerumWieDieStreifen() {
-        let faelle: [(BefundArt, Double)] = [(.dunkel, 1.5), (.dunkel, 0), (.hell, -2), (.zuBlau, 20), (.zuWarm, -20), (.gesichtImSchatten, 1), (.horizont, 0)]
+        let faelle: [(BefundArt, Double)] = [(.dunkel, 1.5), (.dunkel, 0), (.hell, -2), (.zuBlau, 20), (.zuWarm, -20), (.gesichtImSchatten, 1), (.horizont, 0), (.zuBlau, 0), (.kontrast, 0), (.saettigung, 0)]
         for (art, v) in faelle {
             let mass = Korrektur.regler(art, vorschlag: v), werte = Korrektur.stufenWerte(art, vorschlag: v)
             let stellen = werte.map(mass.anteil)
@@ -165,7 +165,7 @@ final class DesignRundeTests: XCTestCase {
     /// Der Wert steht in Worten da, die Enden sagen, wohin es geht.
     func testReglerSagtRichtungInJederSprache() {
         inAllenSprachen { sprache in
-            let paare = [("regler.dunkler", "regler.heller"), ("regler.kuehler", "regler.waermer")]
+            let paare = [("regler.dunkler", "regler.heller"), ("regler.kuehler", "regler.waermer"), ("regler.weniger", "regler.mehr")]
             for (a, b) in paare {
                 XCTAssertNotEqual(T(a), a, sprache)
                 XCTAssertNotEqual(T(a), T(b), sprache)

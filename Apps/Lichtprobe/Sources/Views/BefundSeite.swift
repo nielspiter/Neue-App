@@ -16,6 +16,7 @@ struct BefundSeite: View {
     @State private var still = false
     @State private var zeigeOriginal = false
     @State private var streifen: BefundArt?
+    @State private var schneidet = false
     @State private var teilen: TeilenZiel?
     /// Die Fassung, die gerade geteilt wird.
     @State private var geteilt: Korrektur?
@@ -37,10 +38,15 @@ struct BefundSeite: View {
             if let art = streifen, let vorschau = pruefung.vorschau {
                 StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: BefundRegeln.einstellbar(pruefung.befunde),
                               mitGesicht: pruefung.messung?.gesicht != nil,
-                              korrektur: fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe),
+                              korrektur: jetzige,
                               art: art, abbrechen: { streifen = nil }) { k in
                     streifen = nil
                     stufe = 2
+                    richten(k)
+                }
+            } else if schneidet, let vorschau = pruefung.vorschau {
+                ZuschnittSeite(vorschau: vorschau, korrektur: jetzige, abbrechen: { schneidet = false }) { k in
+                    schneidet = false
                     richten(k)
                 }
             } else {
@@ -62,6 +68,9 @@ struct BefundSeite: View {
             bildschirmfotoSchalter()
         }
     }
+
+    /// Womit Einstellen und Zuschneiden beginnen: nach dem Richten mit dem Ergebnis, vorher mit dem, was gerade zu sehen ist.
+    private var jetzige: Korrektur { fertig ? pruefung.korrektur : Korrektur.gewaehlt(pruefung.befunde, stufe: stufe) }
 
     // MARK: Stufen unter dem Befund
 
@@ -90,7 +99,7 @@ struct BefundSeite: View {
     }
 
     private var seite: some View {
-        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), oberRand: oberRand,
+        FotoSeite(bild: (pruefung.gerichtet ?? pruefung.vorschauBild)?.size ?? CGSize(width: 3, height: 4), oberRand: oberRand,
                   zurueck: zurueck, markeOben: markeOben, horizont: gezeigterHorizont) { platz in
             foto(unterUhr: platz.randlos)
         } inhalt: {
@@ -112,7 +121,9 @@ struct BefundSeite: View {
     private var vergleicht: Bool { !fertig && pruefung.vorschlagBild != nil }
 
     /// Nur, wenn er ein Befund ist.
-    private var gezeigterHorizont: Horizont? { arten.contains(.horizont) ? pruefung.messung?.horizont : nil }
+    private var gezeigterHorizont: Horizont? {
+        arten.contains(.horizont) && (!fertig || pruefung.korrektur.ausschnitt == nil) ? pruefung.messung?.horizont : nil
+    }
 
     @ViewBuilder
     private func foto(unterUhr: Bool) -> some View {
@@ -217,7 +228,7 @@ struct BefundSeite: View {
         } else {
             VStack(spacing: 6) {
                 NebenKnopf(titel: T("befund.anderes"), farbe: Farbe.akzent, aktion: onWaehlen)
-                Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) }
+                vonHand
             }
         }
     }
@@ -280,9 +291,20 @@ struct BefundSeite: View {
                 }
                 teilenKnopf
             }
-            Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) }
+            vonHand
         }
     }
+
+    /// Von Hand: einstellen und zuschneiden.
+    private var vonHand: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 28) { einstellen; zuschneiden }.fixedSize(horizontal: true, vertical: false)
+            VStack(spacing: 0) { einstellen; zuschneiden }
+        }
+    }
+
+    private var einstellen: some View { Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) } }
+    private var zuschneiden: some View { Verweis(titel: T("zuschnitt.knopf")) { schneidet = true } }
 
     /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
     private var teilenKnopf: some View {
@@ -334,7 +356,7 @@ struct BefundSeite: View {
         }
     }
 
-    /// Nur für Bildschirmfotos (`-seedDemo YES`): `-openStreifen YES`, `-openStreifenArt horizont` oder `-shotRichten YES`.
+    /// Nur für Bildschirmfotos (`-seedDemo YES`): `-openStreifen YES`, `-openStreifenArt horizont`, `-openZuschnitt YES` oder `-shotRichten YES`.
     private func bildschirmfotoSchalter() {
         let d = UserDefaults.standard
         guard d.bool(forKey: "seedDemo"), !fertig else { return }
@@ -342,6 +364,8 @@ struct BefundSeite: View {
             streifen = BefundRegeln.zuerst(pruefung.befunde)
         } else if let art = d.string(forKey: "openStreifenArt").flatMap(BefundArt.init(rawValue:)) {
             streifen = art
+        } else if d.bool(forKey: "openZuschnitt") {
+            schneidet = true
         } else if d.bool(forKey: "shotRichten") {
             allesRichten()
         } else {
@@ -430,6 +454,7 @@ struct BefundZeile: View {
         case .horizont: HorizontZeichen()
         case .zuBlau, .zuWarm: Image(systemName: "thermometer.medium").font(.system(size: 19)).foregroundStyle(Farbe.akzent)
         case .unscharf: Image(systemName: "camera").font(.system(size: 18)).foregroundStyle(Farbe.akzent)
+        case .kontrast, .saettigung: EmptyView() // nie ein Befund
         }
     }
 }

@@ -226,8 +226,7 @@ enum Bildwerk {
     static func datei(_ k: Korrektur, original: CIImage, quelle: Data?, mitOrt: Bool = true) -> Datei? {
         let wunschraum = original.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput && !CGColorSpaceUsesITUR_2100TF($0) ? $0 : nil }
         guard let farbraum = wunschraum ?? CGColorSpace(name: CGColorSpace.displayP3),
-              let roh = labor.context.createCGImage(labor.anwenden(k, auf: original), from: original.extent.integral,
-                                                    format: .RGBA8, colorSpace: farbraum) else { return nil }
+              let roh = voll(labor.anwenden(k, auf: original), farbraum) else { return nil }
         let cg = ohneAlpha(roh)
         let bildquelle = quelle.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
         var alt = bildquelle.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] } ?? [:]
@@ -236,7 +235,7 @@ enum Bildwerk {
             alt[kCGImagePropertyGPSDictionary as String] = nil
             alt[kCGImagePropertyIPTCDictionary as String] = nil
         }
-        let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad) }
+        let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad, ausschnitt: k.ausschnitt) }
         let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height, mitHDR: hdr != nil)
         let typ = bildquelle.flatMap { CGImageSourceGetType($0) as String? }.flatMap { UTType($0) }
         var ziele: [UTType] = [.jpeg]
@@ -259,6 +258,11 @@ enum Bildwerk {
             return fertig(puffer as Data, ziel)
         }
         return nil
+    }
+
+    /// Das gerichtete Bild in voller Größe; nach dem Zuschneiden ist es kleiner als das Original.
+    private static func voll(_ bild: CIImage, _ farbraum: CGColorSpace) -> CGImage? {
+        labor.context.createCGImage(bild, from: bild.extent.integral, format: .RGBA8, colorSpace: farbraum)
     }
 
     // MARK: HDR und was beim Sichern verloren geht
@@ -310,13 +314,13 @@ enum Bildwerk {
             : labor.context.jpegRepresentation(of: normal, colorSpace: farbraum, options: optionen)
     }
 
-    /// Weg 1: das Zusatzbild, wie das Foto ausgerichtet und um `grad` gedreht; nil = keines, das sich erhalten lässt.
-    static func hdrBild(_ quelle: Data, grad: Double) -> [CFString: Any]? {
+    /// Weg 1: das Zusatzbild, wie das Foto ausgerichtet, um `grad` gedreht und zugeschnitten; nil = keines, das sich erhalten lässt.
+    static func hdrBild(_ quelle: Data, grad: Double, ausschnitt: Ausschnitt? = nil) -> [CFString: Any]? {
         guard let src = CGImageSourceCreateWithData(quelle as CFData, nil), let info = apfelKarte(src),
               let karte = CIImage(data: quelle, options: [.auxiliaryHDRGainMap: true, .applyOrientationProperty: true, .colorSpace: NSNull()])
         else { return nil }
-        let fertig = grad == 0 ? karte : labor.gedreht(karte, grad: grad)
-        let e = karte.extent.integral, w = Int(e.width), h = Int(e.height)
+        let fertig = labor.beschnitten(grad == 0 ? karte : labor.gedreht(karte, grad: grad), ausschnitt)
+        let e = fertig.extent.integral, w = Int(e.width), h = Int(e.height)
         guard w > 0, h > 0 else { return nil }
         let zeile = (w + 63) / 64 * 64
         var px = [UInt8](repeating: 0, count: zeile * h)
@@ -795,7 +799,8 @@ final class Pruefung {
         guard let vorschau else { return nil }
         let (vor, nach) = await Task.detached(priority: .utility) {
             let klein = Bildwerk.verkleinert(vorschau, kante: 1200)
-            return (Bildwerk.jpeg(klein, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
+            // Zugeschnitten zeigt auch das Vorher diesen Ausschnitt: Sonst lägen beide im Archiv nicht aufeinander.
+            return (Bildwerk.jpeg(Bildwerk.labor.beschnitten(klein, k.ausschnitt), qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
         }.value
         guard let vor, let nach else { return nil }
         return Abzug(vorher: vor, nachher: nach, punkte: punkte, korrektur: k)

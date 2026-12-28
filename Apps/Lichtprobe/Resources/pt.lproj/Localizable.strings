@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Pessoa";
 "punkt.hell" = "Brilho";
 "punkt.horizont" = "Horizonte";
-"punkt.zuBlau" = "Cor";
-"punkt.zuWarm" = "Cor";
+"punkt.zuBlau" = "Temperatura";
+"punkt.zuWarm" = "Temperatura";
 
 "satz.dunkel" = "Demasiado escura";
 "satz.dunkel.horizont" = "Demasiado escura e torta";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ passo";
 "wert.stufen" = "%@ passos";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Contraste";
+"befund.saettigung" = "Saturação";
+"handlung.kontrast" = "Mudar o contraste";
+"handlung.saettigung" = "Mudar a saturação";
+"punkt.kontrast" = "Contraste";
+"punkt.saettigung" = "Saturação";
+"frage.kontrast" = "Quanto contraste?";
+"frage.saettigung" = "Que intensidade para as cores?";
+"regler.mehr" = "mais";
+"regler.weniger" = "menos";
+"streifen.etwas.mehr" = "um pouco mais";
+"streifen.etwas.weniger" = "um pouco menos";
+"streifen.noch.mehr" = "ainda mais";
+"streifen.noch.weniger" = "ainda menos";
+"streifen.viel.mehr" = "muito mais";
+"streifen.viel.weniger" = "muito menos";
+"jetzt.zugeschnitten" = "Recortada";
+"zuschnitt.knopf" = "Recortar";
+"zuschnitt.name" = "Área de recorte";
+"zuschnitt.mass" = "recortada";
+"zuschnitt.frei" = "Livre";
+"zuschnitt.frage" = "O que deve ficar?";
+"zuschnitt.hinweis" = "Arrasta os cantos ou move a moldura.";

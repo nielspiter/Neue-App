@@ -2,7 +2,7 @@
 # Nummern 01 bis 16 entsprechen den Entwurfsbildern, ab 20 stehen Sonderfälle. Alle Befunde sind auf dem Foto wirklich gemessen;
 # künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md. Leere Zustände zuerst.
 # Weitere Schalter: -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler, -shotLaedt (Foto kommt nicht an), -shotPrueft (Foto wird gemessen), -shotGesichert, -shotEinmalkauf,
-# -shotSerieFrage (jeweils YES), -shotSerieLaeuft pruefen|sichern, -shotStufe 3, -shotFein 2.5 (m2.5 = minus), -shotVerbraucht 5.
+# -shotSerieFrage (jeweils YES), -shotSerieLaeuft pruefen|sichern, -shotStufe 3, -openZuschnitt YES mit -shotForm quadrat|hoch45|hoch916, -shotFein 2.5 (m2.5 = minus), -shotVerbraucht 5.
 light
 07-archiv-leer -shotStage 2 -startTab archiv
 01-start -shotStage 2
@@ -41,6 +41,9 @@ light
 25b-horizont-schieber-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt horizont -shotFein 2.5 -shotScan YES
 26-feiner-gegenrichtung-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotFein m1 -shotScan YES
 26b-streifen-ganzes-foto-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotStufe 3 -shotScan YES
+26c-zuschneiden-ergebnis -shotStage 2 -seedDemo YES -openZuschnitt YES -shotForm hoch45 -shotScan YES
+26d-kontrast-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt kontrast -shotScan YES
+26e-saettigung-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt saettigung -app.language fr -shotScan YES
 27-gesichert-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotGesichert YES -shotScan YES
 28-archiv-offen-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotArchivOffen YES -shotScan YES
 29-profil-unten -shotStage 2 -startTab profil -shotProfilUnten YES

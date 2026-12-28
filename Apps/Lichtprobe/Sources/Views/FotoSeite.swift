@@ -17,8 +17,8 @@ struct FotoPlatz: Equatable {
 /// Wie groß ein Foto auf einer Seite steht und wo es darin liegt. Reine Rechnung, damit sie getestet werden kann.
 enum FotoMass {
     /// `drehen`: ganzes Foto über der Winkelskala. `streifenGross`: Streifen zum Auswählen bei sehr großer Schrift.
-    /// `stapel`: ein Querformat zweimal untereinander (Archiv).
-    enum Seitenart { case normal, serie, gross, start, startGross, drehen, streifenGross, stapel }
+    /// `stapel`: ein Querformat zweimal untereinander (Archiv). `zuschnitt`: Der Rahmen braucht rundum Platz für den Finger.
+    enum Seitenart { case normal, serie, gross, start, startGross, drehen, streifenGross, stapel, zuschnitt }
 
     /// Kleine iPhones: Hier gibt das Foto nach, nie der Text.
     static func niedrig(_ ganz: CGFloat) -> Bool { ganz < 700 }
@@ -34,7 +34,7 @@ enum FotoMass {
         case .start, .drehen: grenze = niedrig(ganz) ? 340 : ganz * 0.615
         case .normal, .stapel: grenze = ganz * 0.615
         case .streifenGross: grenze = ganz * 0.446
-        case .serie: grenze = ganz * 0.66
+        case .serie, .zuschnitt: grenze = ganz * 0.66
         case .gross: grenze = ganz * 0.4
         case .startGross: grenze = ganz * 0.387
         }
@@ -45,8 +45,9 @@ enum FotoMass {
         if art == .stapel { return FotoPlatz(flaeche: CGSize(width: breite, height: 2 * hoehe + 2), oben: 0) }
         // Unter Uhr und Knopf muss genug Foto übrig bleiben. In der Serie steht oben die Zählung.
         let voll: CGFloat = art == .gross ? grenze : art == .streifenGross || art == .drehen ? grenze * 1.025 : ganz * 0.63
+        let eingerueckt = art == .serie || art == .zuschnitt
         let verdeckt = horizont.map { VergleichFoto.amKnopf($0, CGRect(x: 0, y: 0, width: breite, height: hoehe)) } ?? false
-        if art != .serie, !verdeckt, hoehe >= uhr + 150, hoehe <= voll {
+        if !eingerueckt, !verdeckt, hoehe >= uhr + 150, hoehe <= voll {
             return FotoPlatz(flaeche: CGSize(width: breite, height: hoehe), oben: 0)
         }
         if kopf {
@@ -54,10 +55,10 @@ enum FotoMass {
             return FotoPlatz(flaeche: form, oben: uhr + 56)
         }
         // In der Serie steht das Foto eingerückt am Textrand, wie die Kacheln, aus denen es kommt.
-        let darunter = eingepasst(bild, in: CGSize(width: art == .serie ? breite - 40 : breite, height: max(80, grenze - uhr - 60))).size
+        let darunter = eingepasst(bild, in: CGSize(width: eingerueckt ? breite - 40 : breite, height: max(80, grenze - uhr - 60))).size
         let daneben = eingepasst(bild, in: CGSize(width: max(80, breite - 136), height: max(80, grenze - uhr - 2))).size
         // Daneben beginnt das Foto höher; dafür darf es ein wenig schmaler sein.
-        if art != .serie, !verdeckt, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
+        if !eingerueckt, !verdeckt, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
         return FotoPlatz(flaeche: darunter, oben: uhr + 60)
     }
 
@@ -265,7 +266,7 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     }
 
     private var wirklicheArt: FotoMass.Seitenart {
-        guard gross else { return art }
+        guard gross, art != .zuschnitt else { return art }
         guard schrumpft else { return .streifenGross }
         return art == .start ? .startGross : .gross
     }

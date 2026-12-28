@@ -78,6 +78,60 @@ struct Beitext: View {
     }
 }
 
+/// Umschalter: eines von wenigen Wörtern ist gewählt. Bei sehr großer Schrift untereinander; passen die Wörter nicht nebeneinander, rollen sie.
+struct Umschalter<Wert: Hashable>: View {
+    let werte: [Wert]
+    let gewaehlt: Wert
+    let name: (Wert) -> String
+    let waehle: (Wert) -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        Group {
+            if schrift.isAccessibilitySize {
+                VStack(spacing: 0) { ForEach(werte, id: \.self) { feld($0, breit: true) } }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) { ForEach(werte, id: \.self) { feld($0, breit: true) } }
+                    rollend
+                }
+            }
+        }
+        .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private var rollend: some View {
+        ScrollViewReader { leser in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) { ForEach(werte, id: \.self) { feld($0, breit: false).id($0) } }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .onAppear { leser.scrollTo(gewaehlt, anchor: .center) }
+            .onChange(of: gewaehlt) { _, neu in withAnimation { leser.scrollTo(neu, anchor: .center) } }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func feld(_ w: Wert, breit: Bool) -> some View {
+        let an = w == gewaehlt
+        return Button { waehle(w) } label: {
+            Text(name(w))
+                .schrift(an ? .nebenStark : .neben)
+                .foregroundStyle(an ? Farbe.tinte : Farbe.leise)
+                .lineLimit(1)
+                .padding(.horizontal, breit ? 4 : 11)
+                .frame(maxWidth: breit ? .infinity : nil, minHeight: 38)
+                .background {
+                    if an { Capsule().fill(Farbe.grund).shadow(color: .black.opacity(0.14), radius: 2, y: 1) }
+                }
+                .padding(3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(an ? .isSelected : [])
+    }
+}
+
 /// Kleine Beschriftung im Foto, weiß auf dunkel. Im schmalen Streifen kleiner und dichter.
 struct FotoMarke: View {
     let text: String

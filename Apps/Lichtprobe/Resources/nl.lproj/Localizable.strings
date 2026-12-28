@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Persoon";
 "punkt.hell" = "Helderheid";
 "punkt.horizont" = "Horizon";
-"punkt.zuBlau" = "Kleur";
-"punkt.zuWarm" = "Kleur";
+"punkt.zuBlau" = "Warmte";
+"punkt.zuWarm" = "Warmte";
 
 "satz.dunkel" = "Te donker";
 "satz.dunkel.horizont" = "Te donker en scheef";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ stop";
 "wert.stufen" = "%@ stops";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Contrast";
+"befund.saettigung" = "Verzadiging";
+"handlung.kontrast" = "Contrast aanpassen";
+"handlung.saettigung" = "Verzadiging aanpassen";
+"punkt.kontrast" = "Contrast";
+"punkt.saettigung" = "Verzadiging";
+"frage.kontrast" = "Hoeveel contrast?";
+"frage.saettigung" = "Hoe krachtig mogen de kleuren zijn?";
+"regler.mehr" = "meer";
+"regler.weniger" = "minder";
+"streifen.etwas.mehr" = "iets meer";
+"streifen.etwas.weniger" = "iets minder";
+"streifen.noch.mehr" = "nog meer";
+"streifen.noch.weniger" = "nog minder";
+"streifen.viel.mehr" = "veel meer";
+"streifen.viel.weniger" = "veel minder";
+"jetzt.zugeschnitten" = "Bijgesneden";
+"zuschnitt.knopf" = "Bijsnijden";
+"zuschnitt.name" = "Uitsnede";
+"zuschnitt.mass" = "bijgesneden";
+"zuschnitt.frei" = "Vrij";
+"zuschnitt.frage" = "Wat moet blijven?";
+"zuschnitt.hinweis" = "Sleep aan de hoeken of verplaats het kader.";

@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Person";
 "punkt.hell" = "Helligkeit";
 "punkt.horizont" = "Horizont";
-"punkt.zuBlau" = "Farbe";
-"punkt.zuWarm" = "Farbe";
+"punkt.zuBlau" = "Wärme";
+"punkt.zuWarm" = "Wärme";
 
 "satz.dunkel" = "Zu dunkel";
 "satz.dunkel.horizont" = "Zu dunkel und schief";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ Stufe";
 "wert.stufen" = "%@ Stufen";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Kontrast";
+"befund.saettigung" = "Sättigung";
+"handlung.kontrast" = "Kontrast ändern";
+"handlung.saettigung" = "Sättigung ändern";
+"punkt.kontrast" = "Kontrast";
+"punkt.saettigung" = "Sättigung";
+"frage.kontrast" = "Wie viel Kontrast soll es sein?";
+"frage.saettigung" = "Wie kräftig sollen die Farben sein?";
+"regler.mehr" = "mehr";
+"regler.weniger" = "weniger";
+"streifen.etwas.mehr" = "etwas mehr";
+"streifen.etwas.weniger" = "etwas weniger";
+"streifen.noch.mehr" = "noch mehr";
+"streifen.noch.weniger" = "noch weniger";
+"streifen.viel.mehr" = "viel mehr";
+"streifen.viel.weniger" = "viel weniger";
+"jetzt.zugeschnitten" = "Zugeschnitten";
+"zuschnitt.knopf" = "Zuschneiden";
+"zuschnitt.name" = "Ausschnitt";
+"zuschnitt.mass" = "zugeschnitten";
+"zuschnitt.frei" = "Frei";
+"zuschnitt.frage" = "Was soll bleiben?";
+"zuschnitt.hinweis" = "Zieh an den Ecken oder verschiebe den Rahmen.";

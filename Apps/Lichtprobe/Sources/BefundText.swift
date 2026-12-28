@@ -40,6 +40,7 @@ enum BefundText {
             if licht == .hell, !gerade, befunde.contains(where: \.ausgebrannt) { return T("jetzt.ausgebrannt") }
             return T(gerade ? "jetzt.\(licht.rawValue).horizont" : "jetzt.\(licht.rawValue)")
         }
+        if k.ohneAusschnitt == Korrektur() { return T("jetzt.zugeschnitten") }
         if gerade { return T("jetzt.horizont") }
         return T(erledigt.contains { $0.art.istFarbe } ? "jetzt.farbe" : "jetzt.anders")
     }
@@ -62,7 +63,7 @@ enum BefundText {
         case .horizont: return T("wert.grad", abs(b.wert).oneDecimal)
         case .dunkel, .hell, .gesichtImSchatten: return blenden(b.wert)
         case .zuBlau, .zuWarm: return T("wert.ansehen")
-        case .unscharf: return ""
+        case .unscharf, .kontrast, .saettigung: return ""
         }
     }
 
@@ -77,12 +78,15 @@ enum BefundText {
 
     /// Alles, was eine Korrektur ändert, mit seinem Maß: „+2 Stufen · 2,5°“; nil = nichts geändert.
     static func mass(_ k: Korrektur) -> String? {
-        let teile = [BefundArt.dunkel, .gesichtImSchatten, .horizont, .zuBlau].compactMap { art -> String? in
+        var teile = [BefundArt.dunkel, .gesichtImSchatten, .horizont, .zuBlau, .kontrast, .saettigung].compactMap { art -> String? in
             let wert = k.wert(art)
             guard wert != 0 else { return nil }
             if art == .horizont || art.istFarbe { return zahl(wert, art) }
+            // Mehrere Prozentwerte: Hier muss dabeistehen, wovon.
+            if art.inProzent { return T("punkt.\(art.rawValue)") + "\u{00A0}" + zahl(wert, art) }
             return stufen(wert, zeichen: wert < 0 ? "−" : "+")
         }
+        if k.ausschnitt != nil { teile.append(T("zuschnitt.mass")) }
         return teile.isEmpty ? nil : teile.joined(separator: "\u{00A0}· ")
     }
 
@@ -96,12 +100,15 @@ enum BefundText {
     static func einstellung(_ wert: Double, _ art: BefundArt) -> String {
         if abs(wert) < 0.05 { return T("streifen.original") }
         if art == .horizont { return gedreht(wert) }
-        return (art.istFarbe ? abs(wert).whole + "\u{00A0}%" : stufen(wert)) + " " + richtung(wert, art)
+        return (art.inProzent ? abs(wert).whole + "\u{00A0}%" : stufen(wert)) + " " + richtung(wert, art)
     }
 
-    /// „heller“ oder „dunkler“, „wärmer“ oder „kühler“.
-    static func richtung(_ wert: Double, _ art: BefundArt) -> String {
-        art.istFarbe ? T(wert > 0 ? "regler.waermer" : "regler.kuehler") : T(wert > 0 ? "regler.heller" : "regler.dunkler")
+    /// „heller“ oder „dunkler“, „wärmer“ oder „kühler“, bei Kontrast und Sättigung „mehr“ oder „weniger“.
+    static func richtung(_ wert: Double, _ art: BefundArt) -> String { T("regler.\(richtungsWort(wert > 0, art))") }
+
+    private static func richtungsWort(_ mehr: Bool, _ art: BefundArt) -> String {
+        if art.istFarbe { return mehr ? "waermer" : "kuehler" }
+        return art.inProzent ? (mehr ? "mehr" : "weniger") : (mehr ? "heller" : "dunkler")
     }
 
     /// Was an den beiden Enden des Schiebers steht. Wo er beim Original beginnt (Schatten), steht das da.
@@ -123,7 +130,7 @@ enum BefundText {
         case .gesichtImSchatten: return k.schatten > 0
         case .zuBlau: return k.waerme > 0
         case .zuWarm: return k.waerme < 0
-        case .unscharf: return false
+        case .unscharf, .kontrast, .saettigung: return false
         }
     }
 
@@ -136,9 +143,7 @@ enum BefundText {
         let wert = Korrektur.stufenWerte(art, vorschlag: v)[i]
         if art == .horizont { return v == 0 ? gedreht(wert) : zahl(wert, art) }
         if i == 2 { return T("streifen.mitte") }
-        let mehr = wert > 0
-        let richtung = art.istFarbe ? (mehr ? "waermer" : "kuehler") : (mehr ? "heller" : "dunkler")
-        return T("streifen.\(staerke(i, ohneVorschlag: v == 0)).\(richtung)")
+        return T("streifen.\(staerke(i, ohneVorschlag: v == 0)).\(richtungsWort(wert > 0, art))")
     }
 
     /// Ohne Vorschlag liegt das Original in der Mitte, dann steht das Kräftige an beiden Enden.
@@ -151,7 +156,7 @@ enum BefundText {
     static func zahl(_ wert: Double, _ art: BefundArt) -> String {
         let betrag = abs(wert), zeichen = wert < 0 ? "−" : "+"
         if art == .horizont { return T("wert.grad", betrag.oneDecimal) }
-        if art.istFarbe { return zeichen + betrag.whole + "\u{00A0}%" }
+        if art.inProzent { return zeichen + betrag.whole + "\u{00A0}%" }
         return zeichen + betrag.stufe
     }
 

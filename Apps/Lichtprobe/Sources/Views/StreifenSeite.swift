@@ -114,28 +114,7 @@ struct StreifenSeite: View {
 
     /// Oben neben dem Zurück-Knopf und genauso hoch; bei sehr großer Schrift untereinander unter dem Foto.
     private var umschalter: some View {
-        let anordnung = gross ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        return anordnung {
-            ForEach(punkte, id: \.self) { p in
-                let an = p == art
-                Button { wechsle(p) } label: {
-                    Text(T("punkt.\(p.rawValue)"))
-                        .schrift(an ? .nebenStark : .neben)
-                        .foregroundStyle(an ? Farbe.tinte : Farbe.leise)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, minHeight: 38)
-                        .background {
-                            if an { Capsule().fill(Farbe.grund).shadow(color: .black.opacity(0.14), radius: 2, y: 1) }
-                        }
-                        .padding(3)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(an ? .isSelected : [])
-            }
-        }
-        .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        Umschalter(werte: punkte, gewaehlt: art, name: { T("punkt.\($0.rawValue)") }, waehle: wechsle)
     }
 
     private func wechsle(_ neu: BefundArt) {

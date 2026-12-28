@@ -138,8 +138,8 @@
 "punkt.gesichtImSchatten" = "Persona";
 "punkt.hell" = "Luminosità";
 "punkt.horizont" = "Orizzonte";
-"punkt.zuBlau" = "Colore";
-"punkt.zuWarm" = "Colore";
+"punkt.zuBlau" = "Calore";
+"punkt.zuWarm" = "Calore";
 
 "satz.dunkel" = "Troppo scura";
 "satz.dunkel.horizont" = "Troppo scura e storta";
@@ -310,3 +310,27 @@
 "wert.grad" = "%@°";
 "wert.stufe" = "%@ stop";
 "wert.stufen" = "%@ stop";
+/* Von Hand: Kontrast, Sättigung, Zuschneiden */
+"befund.kontrast" = "Contrasto";
+"befund.saettigung" = "Saturazione";
+"handlung.kontrast" = "Cambia il contrasto";
+"handlung.saettigung" = "Cambia la saturazione";
+"punkt.kontrast" = "Contrasto";
+"punkt.saettigung" = "Saturazione";
+"frage.kontrast" = "Quanto contrasto?";
+"frage.saettigung" = "Quanto intensi i colori?";
+"regler.mehr" = "in più";
+"regler.weniger" = "in meno";
+"streifen.etwas.mehr" = "un po’ di più";
+"streifen.etwas.weniger" = "un po’ di meno";
+"streifen.noch.mehr" = "ancora di più";
+"streifen.noch.weniger" = "ancora di meno";
+"streifen.viel.mehr" = "molto di più";
+"streifen.viel.weniger" = "molto di meno";
+"jetzt.zugeschnitten" = "Ritagliata";
+"zuschnitt.knopf" = "Ritaglia";
+"zuschnitt.name" = "Area di ritaglio";
+"zuschnitt.mass" = "ritagliata";
+"zuschnitt.frei" = "Libero";
+"zuschnitt.frage" = "Cosa deve restare?";
+"zuschnitt.hinweis" = "Trascina gli angoli o sposta il riquadro.";
