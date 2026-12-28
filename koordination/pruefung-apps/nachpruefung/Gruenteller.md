@@ -130,3 +130,58 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 - Wartet auf Fotos: Ergebnis ohne KI-Adresse, Woche nach Wochendosis, Hinweis bei Schwangerschaft, Algen-Warnung.
 
 **Reihenfolge für die nächste Runde:** G1, G2, G11 (Wochenbilanz), G3 bis G6 (Gesundheit), G7 bis G9 (Datenschutz und Beispiel), dann G10.
+
+## 28.12., Funktion nach Lauf 1
+
+Stand `810a826334d369db7a19b20f656f01be89b59463`, verglichen mit `7cb645442`. Nur Funktion. Unabhängig geprüft: Quelltext gelesen, Rechenteile unter Linux übersetzt und nachgerechnet, Vermittler-Tests ausgeführt. Der Bericht des Bauers galt nur als Behauptung.
+
+**Urteil: nicht bestanden, knapp.** G1 bis G11 und K1 bis K9 sind behoben. Dabei ist ein neuer mittlerer Fehler entstanden (N1, eine Zeile). Schwere Mängel: keine.
+
+### Neuer Mangel, mittel
+
+- **N1 Jod-Tablette und Algen: „gut“ neben „unklar“.** `Views/PlateResultView.swift:156-161` nimmt jedes gedeckte Feld, das nicht „viel“ ist, also auch das neue „unklar“.
+  - Ablauf: morgens Jod-Tablette abhaken, mittags Sushi fotografieren. Das Jod-Feld heißt „unklar“, die Algen-Warnung steht da, direkt darüber steht aber „Jod: „gut“ durch deine Ergänzung, nicht durch das Essen“.
+  - Häufigkeit: jeder Teller mit Algen (oder ab 500 µg Jod) an einem Tag mit Jod-Tablette. Gerade dann ist zu viel Jod möglich, und G6 verlangt, dass nie „gut“ dasteht.
+  - Lösung: „unklar“ in `supplementNote` ausnehmen. Test: Algen plus abgehakte Jod-Tablette ergibt keinen Satz zu Jod; die Auswahl dafür in eine prüfbare Funktion ziehen, die Ansicht selbst deckt heute kein Test ab.
+
+### Mängel aus der ersten Prüfung
+
+| Nr. | Ergebnis | Beleg |
+| --- | --- | --- |
+| G1 Wochendosis | behoben | `SupplementCover`; Sonntag 21 Uhr genommen, Montag bis Mittwoch B12 1,00 |
+| G2 Tag nur mit Haken | behoben | 5000 Zufallstagebücher mit Haken, Wochendosis und Algen in vier Zeitzonen gegen eigene Rechnung: 0 Abweichungen |
+| G3 Schwangerschaft, Stillzeit | behoben | schwanger Eisen 27, Jod 220, B12 4,5; stillend 16, 230, 5,5; alte Antwort „Ja“ höherer Wert; gespeicherte Ziele 15 → 27, eigene Zahl 20 bleibt |
+| G4 Eisen | behoben | Frauen 16, ab 51 Jahren 14, Männer 11; gleich meinen früheren Quellen |
+| G5 B12 aus Foto | behoben | 3,8 µg im Foto zählt 0 bis zur Bestätigung, danach „viel“; bestätigter Drink und angetipptes Glas zählen einmal; alte Foto-Teller zählen 0 |
+| G6 Jod, Algen, Eisen | behoben bis auf N1 | Woche mit Algen und Tablette „unklar“; 360 µg plus Tablette „unklar“; 41 mg Eisen mit Hinweis; Algen nie als Idee |
+| G7 ohne KI-Adresse | behoben | `Recipe.demoResult` gibt im Store-Bau immer nichts zurück; der Kern meldet „nicht möglich“ und „nicht gezählt“ |
+| G8 Lücken und Ergänzungen | behoben | `scanConfig()` ohne Zusammenhang, Zustimmung nennt Sprache, Land, Kennung, Beschreibung |
+| G9 Datenschutz-Datei | behoben | C617.1, Foto, Beschreibung, Geräte-Kennung |
+| G10 acht Sprachen | behoben | je 527 Texte, keiner fehlt, Platzhalter gleich; alle 1220 Wörter der Listen finden ihr Lebensmittel |
+| G11 Mitternacht | behoben im Quelltext | `DayClock`, dazu Auffrischen beim Zurückholen; am Gerät offen |
+| K1 bis K9 | behoben | ALA/DHA getrennt; Butter, Käse, Honig werden erfragt; „Preiselbeeren“ kein Reis; „ohne Brot“ kein Brot; Sojajoghurt B12 0; Zeit und Menge änderbar; Nachtragen sechs Tage; Tabellen gleich; Unterlagen in Stichproben passend |
+| K10 | offen | Inhaber (Name, Anschrift) |
+
+### Neue kleine Punkte
+
+- **N2** „Hafermilch mit Calcium und B12“, „Sojadrink mit Calcium“, „soy milk with B12“, „oat milk with calcium“ werden als Drink ohne Zusätze gerechnet, ohne Hinweis. Zählt zu wenig, nie zu viel. Lösung: Zusatz neben jedem Drink lesen oder unter „Nicht gefunden“ nennen (`FoodLexicon.swift`).
+- **N3** „grüner Bohnen“ (gebeugt) zählt als Kidneybohnen, „grüne Bohnen“ nicht.
+- **N4** Umschalten auf „B12 als Wochen-Dosis“ macht frühere Tages-Haken rückwirkend zu Sieben-Tage-Dosen (Haken von vor sechs Tagen gilt plötzlich heute). Kommt selten vor, höchstens sechs Tage lang. Lösung: Art der Dosis beim Haken mitspeichern.
+- **N5** Eine Wochendosis vom Sonntag heißt in der Woche danach „von dir abgehakt, 1-mal diese Woche“ (`Components.swift:119-124`).
+- **N6** Montag genommen, am nächsten Sonntag wieder: Der Haken steht noch, Tippen löscht die Montags-Dosis, statt die neue einzutragen (`WeekView.swift:215-222`). War vorher schon ähnlich. Lösung: bei der Wochendosis „neu genommen“ anbieten.
+
+### Weitere Prüfpunkte
+
+- **Geänderte Tests: bestanden.** Eisen 16, Wochendosis nur vorwärts, Hafermilch und Datenblatt schrieben wirklich die Mängel fest; beim Datenblatt ist die Regel strenger geworden. Kein Test ersatzlos entfernt, im Quelltext jetzt 81 statt 51.
+- **Essstörung: bestanden.** Hilfe, ab 16, kein Kalorienziel unverändert; neue Hinweise ohne Schuldzuweisung.
+- **Texte zur Gesundheit: bestanden** in acht Sprachen gelesen (Algen, Jod, Eisen, Schwangerschaft, DHA); kein Muttersprachler.
+- **Neue Ansichten auf Typfehler gelesen:** nichts gefunden. Lexikon, Wörter, Nährwert-Rechnung und Tabelle lassen sich unter Linux übersetzen.
+- **Vermittler-Tests:** 168 bestanden, 0 Fehler (alle Rezepte, auch vegan). `check_strings.py` endet mit 1, aber nur wegen `Apps/Restitu` und Datenschutz-Sätzen anderer Apps.
+- **Verlorene Funktionen:** keine. Die Antwort „Ja“ zu Schwangerschaft ist jetzt in zwei Antworten geteilt.
+
+### Offen, kein Mangel
+
+- Läufe CI 52214272243 und Fotolauf 52214288049: offen, nicht abgewartet. Die Tests der App habe ich nicht selbst ausgeführt.
+- Fachperson: Protein 1,0 g je kg (Grundwert 0,8) und stillend 1,2; Eisen für 16- bis 18-Jährige; Grenze 51 Jahre; 40-mg-Hinweis (EFSA 15 bis 17 Jahre: 35). Originale von DGE und EFSA weiter nicht erreicht.
+- Am Gerät: Tageswechsel, Mitteilungen, Kauf, echte KI-Antworten.
+- Wartet auf Fotos: Wochendosis, Schwangerschaft, Algen, ohne KI-Adresse.

@@ -125,3 +125,97 @@ Pfade ohne Ordner liegen unter `Apps/Briefklar/Sources/` oder `Sources/Views/`.
 - Lesequalität der KI an echten Briefen, Kamera, Texterkennung, Mitteilungen und Kalender am Gerät. `letter.test.ts` startet hier nicht (Pakete des Vermittlers nicht installiert).
 - Der heutige Stand ist weder gebaut noch getestet; vor der Freigabe ist ein voller Lauf Pflicht. Kauf-Test fehlt (gilt für fast alle Apps).
 - **Wartet auf Fotos:** Ergebnis mit Betrugswarnung ohne Datum, „Keine Frist“, Ankunftstag, Schwärzen, Antwort als Brief mit Hinweis.
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: `57d026f2faad40a5a2941ff5049112a2f1de899b` gegen `23295c134`. Quelltext gelesen, Rechenteile mit dem echten App-Code unter Linux nachgerechnet. Der Bericht des Bauers (`ergebnis/Briefklar-1.md`) galt nur als Behauptung.
+
+**Laufstand: offen.** Prüflauf 52212930072 und Fotolauf 52212938770 (Prüfzweig `653fd7d18`, App-Code gleich) warten auf einen Mac. „Übersetzungen und Proxy“ ist grün. Bau, Tests und Fotos sind damit **nicht belegt**.
+
+**Urteil: noch nicht bestanden, aber knapp.** N1 bis N8 sind in der Sache behoben, K1 bis K13 bis auf Reste auch. Es bleiben **zwei mittlere Mängel**: N9 ist durch Lauf 1 deutlich schwerer geworden, N10 bestand schon vorher und wurde erst jetzt gefunden.
+
+## 1. Mittlere Mängel
+
+### N9, mittel (neu durch Lauf 1): Eine falsch gelesene Ziffer der Kontonummer macht aus einem echten Bescheid einen „verdächtigen Brief“
+- **Ablauf:** Echter Widerspruchsbescheid vom Jobcenter, Klage nötig, eine Ziffer der IBAN falsch gelesen. Nachgerechnet: Titel „Brief prüfen“, Ansage „erst prüfen“, kein KI-Entwurf. Die Mitteilung am Tag vor der Frist heißt „Der Brief von Jobcenter Köln wirkt auffällig. Prüfe ihn, bevor du etwas zahlst.“ statt „Morgen ist die Frist: Widerspruchsbescheid“. Der Hinweis „Das geht nur beim Gericht“, der Hinweis bei einer Kündigung, die Schritte und „Wenn du nichts tust“ verschwinden. Das Datum bleibt sichtbar.
+- **Nicht aufzuheben:** Auch wenn der Nutzer die Nummer mit „Stimmt“ bestätigt, bleibt der Verdacht (nachgerechnet).
+- **Häufigkeit:** Alltag. Eine IBAN steht auf fast jedem Zahlungsbescheid, 22 Zeichen, oft klein gedruckt.
+- **Schaden:** Die Erinnerung nennt die Frist nicht mehr; Dringendes wirkt wie ein Werbe- oder Betrugsbrief.
+- **Ursache:** `ScamCheck.signs` (Checks.swift) zählt „Vielleicht falsch gelesen“ als Betrugszeichen. Früher hing daran wenig, seit N4 hängt `isSuspicious` an Titel, Mitteilung, Schritten, `RemedyBlock` und `TerminationBlock`.
+- **Lösung:** Ungültige IBAN ist nur ein Hinweis bei der Nummer („bitte vergleichen“, nicht kopierbar), kein Betrugszeichen. Verdacht nur bei Zeichen der KI oder Auslandskonto einer Behörde. Und auch beim Verdacht nennt die Mitteilung die Frist: „Morgen endet eine Frist aus diesem Brief. Er wirkt auffällig, prüfe ihn zuerst.“ Gericht- und Kündigungshinweis immer zeigen.
+- **Test:** Klage-Bescheid mit falscher Prüfziffer: `isSuspicious == false`, Titel bleibt, `RemedyBlock` da, Nummer nicht kopierbar. Verdächtiger Brief mit Frist: Mitteilung enthält das Wort Frist.
+
+### N10, mittel (bestand schon): Österreich, hinterlegter Brief, Frist ab dem Abholtag ist zu spät
+- **Ablauf:** RSa- oder RSb-Brief, niemand zu Hause, gelber Zettel, Abholung bei der Post Tage später. Die App fragt „Wann kam der Brief an?“, der Nutzer tippt den Abholtag. Danach gilt die Frist als sicher. Rechtlich zählt meist der **erste Tag, an dem der Brief zur Abholung bereitlag** (§ 17 Abs. 3 ZustG). Die Frist liegt so viele Tage zu spät, wie der Brief bei der Post lag, bis etwa zwei Wochen.
+- **Häufigkeit:** Hinterlegung ist in Österreich bei Bescheiden mit Rückschein üblich.
+- **Ursache:** ReceiptPage `hint` gibt für alles außer Deutschland nur den allgemeinen Text.
+- **Lösung:** In Österreich bei „Zustellung“, Gericht und Polizei ein eigener Text in acht Sprachen: „Lag der Brief bei der Post? Dann zählt meist der erste Abholtag. Er steht auf dem gelben Zettel. Wähle diesen Tag, nicht den Tag, an dem du ihn geholt hast.“
+- **Test:** `hint` bei AT und „Zustellung“ liefert diesen Text, bei CH und DE nicht.
+
+## 2. K7 im Einzelnen: 1 Tag bei „Zustellung“ in Österreich
+
+- **Richtung: vorsichtig.** Eigene Rechnung: Kam der Brief wirklich am 1., 2. oder 3. Tag, lag die geschätzte Frist in 0 von 1.830 Fällen zu spät. Die alte Regel (3 Tage) lag bei Ankunft am 1. Tag meist zu spät. Einzige Ausnahme bleibt Übergabe am selben Tag (dann 1 Tag, sehr selten).
+- **Beleg:** § 26 ZustG (ohne Rückschein) gilt ab dem 3. **Werktag** nach Übergabe an die Post; mit Rückschein zählt der wirkliche Tag, frühestens also der nächste. 1 Tag ist demnach **keine gesetzliche Annahme**, sondern eine bewusst frühe Schätzung. Bei normaler Post kann sie einige Tage zu früh sein. Das ist richtig so. Nur über die Websuche gelesen, die Gesetzesseiten sind hier gesperrt: [§ 26 ZustG](https://www.ris.bka.gv.at/eli/bgbl/1982/200/P26/NOR40096041), [§ 17 ZustG](https://www.ris.bka.gv.at/eli/bgbl/1982/200/P17/NOR40096031).
+- **Sichtbar geschätzt: ja.** „geschätzt“ am Datum, Zeile „Wann kam der Brief an? Die Frist ist geschätzt, bis du den Tag prüfst“, auf der Kalenderseite „Der Tag hier ist ein Vorschlag“.
+- **Rest (klein):** Steht „Zustellung“ nicht im gefundenen Satz („binnen vier Wochen“), bleiben 3 Tage. Bei einem Einschreiben, das am 1. oder 2. Tag kam, ist das bis 2 Tage zu spät, als geschätzt gekennzeichnet. Lösung: in Österreich immer 1 Tag.
+
+## 3. Eigene Zufallsfristen
+
+20.000 neue Fälle (andere Startzahl, Jahre 2026 bis 2031, dritte Osterformel, gut ein Drittel an Randtagen: Monatsende, 28. Februar, Weihnachten, Ostern). Mit Zustellung, Bekanntgabe, „ab Rechnungsdatum“, Terminen, bekannter Ankunft, fehlendem und zukünftigem Briefdatum: **0 Abweichungen**, auch bei „geschätzt“ und „kein Tag“. In Deutschland liegt die 4-Tage-Regel bei früherer Ankunft später als der echte Tag; das ist bei Behörden richtig (es zählt der 4. Tag).
+
+## 4. 40 eigene Briefe
+
+Vor dem Lesen des neuen Codes geschrieben: Sätze auf Deutsch, Französisch, Italienisch, Englisch, aus DE, AT und CH. Geprüft ist nur, was die App aus den Angaben der KI macht, nicht das Lesen der KI selbst.
+
+| Gruppe | Ergebnis |
+|---|---|
+| Klage, Berufung (6) | nie eine Widerspruch-Vorlage, Gericht richtig genannt, Hilfe „Anwalt“ |
+| Vorlageantrag, Rechtsvorschlag | richtiges Wort, keine Vorlage |
+| Einspruch, Widerspruch, Beschwerde, Einsprache beim Amt oder Gericht | richtiges Wort, Vorlage da. Zwei echte Behördensätze, die auch „Klage“ erwähnen, verlieren die Vorlage (L1) |
+| Mahnbescheid, „opposition“, „reclamo“ | Weg bleibt offen, Lücke in der Vorlage, Hinweis „Welcher Weg gilt, stand nicht im Satz“ |
+| Kündigung vom Arbeitgeber (6) | 5 mit „Kündigung: jetzt prüfen“; „Beendigung des Arbeitsverhältnisses“ nur, wenn die KI selbst „Kündigung“ schreibt (L2) |
+| Kündigung vom Vermieter (2) | „keine Frist gefunden“, auch bei fristloser Kündigung (L3) |
+| Betrug (3) | nie Zahlung als Rat, „Forderung nachweisen lassen“ zuerst |
+| Inkasso, Stromsperre, Vollstreckung | dringend, mit Datum; Raten mit Hinweis |
+| Fehlende Seite (2) | Hinweis der KI jetzt auf der Hauptseite |
+| Harmlos (1) | bleibt ruhig |
+
+**Dringendes als harmlos?** Mit Fristsatz nie. Ohne Fristsatz bei L2 und L3 zu leise, der Text darunter warnt aber („Manche Fristen stehen nur im Gesetz“). Falsch eingeordnet wird Dringendes bei N9.
+
+## 5. Punkte einzeln
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Klage | behoben | Remedy.swift, 40 Briefe; Reste L1, L4, L5 |
+| N2 Ohne Briefdatum | behoben | kein Tag, keine Erinnerung, Ankunftstag wird erfragt; Zufallsfälle |
+| N3 Bau ohne KI-Adresse | behoben | RootView `UnavailablePage` vor Kamera, Zustimmung und Zähler; Beispiel nur mit Foto-Schaltern |
+| N4 Betrug | behoben | LetterPage, `Spoken`, Mitteilung; Preis dafür ist N9 |
+| N5 Unsichere Werte | behoben | Lücke bis „Stimmt“, fälliger Betrag oder Lücke, auch im KI-Entwurf |
+| N6 Raten | behoben | Hinweis, Vorbehalt, Nachweis-Vorlage zuerst |
+| N7 Kündigung | behoben | fester Hinweis je Land, „Keine Frist gefunden“ in acht Sprachen; Reste L2, L3 |
+| N8 Schwärzen | weitgehend behoben | alle früher gemeldeten Schreibweisen überdeckt; Rest L6 |
+| K1, K3 bis K6, K8 bis K13 | behoben | Code und Texte gelesen, K3 bis K6 nachgerechnet; K9 ohne Test |
+| K2 | behoben | Briefdatum bleibt „geschätzt“ bis zur Bestätigung |
+| K7 | behoben, siehe Abschnitt 2 | |
+| K14 | offen | braucht den Inhaber |
+
+**Tests:** Kein alter Test geändert oder entfernt, zwei neue Dateien. Die neuen Tests prüfen echte Aussagen. Es fehlen N9, N10 und K9. **Neue Ansichten:** gelesen, keine Typfehler gefunden; das ersetzt keinen Bau. **Sprachen:** alle acht, je 443 Texte, neue Texte in allen acht gelesen, kein Bedeutungsfehler. **Keine Bauaufgabe.**
+
+## 6. Kleine Mängel
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| L1 | Nennt der Satz „Einspruch“ und nebenbei „Klage“ (üblich in Steuerbescheiden), gibt es keine Vorlage und keinen Entwurf. Vorsichtig, aber unnötig | Wort bei „ist der … gegeben“ oder „kann … erhoben werden“ zuerst nehmen |
+| L2 | „Beendigung des Arbeitsverhältnisses“ ohne das Wort Kündigung wird nicht erkannt | „beend“ mit „arbeitsverhältnis“ ergänzen, dazu „rozwiąz“, „disdett“, „résili“ |
+| L3 | Kündigung vom Vermieter heißt in der Liste „keine Frist gefunden“ | „Kündigung: jetzt prüfen“ auch dort, mit eigenem Text zu Mieterberatung |
+| L4 | „beim Verwaltungsgericht angefochten“, „Klageerhebung“, „Antrag auf gerichtliche Entscheidung“: Vorlage ans Amt steht vorn, nur mit Lücke und Hinweis | Steht ein Gericht im Satz und kein Wort für das Amt: wie Klage behandeln |
+| L5 | Bei Klage-Briefen öffnet „Als Brief schreiben“ zuerst „Fristverlängerung“ (mit fettem Hinweis, dass das meist nicht geht) | dort „Unterlagen“ zuerst, Verlängerung weglassen |
+| L6 | Offen bleiben „Versicherungs-Nummer“, „Versicherten-Nummer“, „SV Nummer“, „KV Nr.“, „Nr. AHV“, „N° AVS“, „né le“, „nato il“ | ergänzen |
+| L7 | „Datum stimmt“ bei einer weiteren Frist speichert nur, plant die Mitteilung nicht neu; sie sagt weiter „voraussichtlich“ (LetterPartPages:72, 85) | `onSave` wie bei der Hauptfrist |
+| L8 | Vordatierter Bescheid (Datum ein paar Tage voraus) gilt als „nicht lesbar“, obwohl er lesbar ist | Text „liegt in der Zukunft oder war nicht lesbar“ |
+
+## 7. Nicht prüfbar
+
+- KI-Lesung mit dem neuen Rezept `letter` Fassung 3 (noch nicht veröffentlicht), Kamera, Mitteilungen und Vorlesen am Gerät.
+- Rechtstexte zu N1, N6, N7, K7, K10 und N10: vor dem Start von einer rechtskundigen Person lesen lassen.
+- **Wartet auf Fotos:** Klage, Betrug, Kündigung, ohne Briefdatum, „Zurzeit nicht möglich“, Vorlage mit Lücken, große Schrift.
