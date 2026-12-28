@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Z nazwami oraz cztery kolory, których lepiej unikać.";
 "plan.step.3" = "Sprawdzanie ubrań";
 "plan.step.3.d" = "Zrób zdjęcie, a iPhone porówna kolor z Twoją paletą.";
-"plan.continue" = "Dalej";
+"plan.continue" = "Przejdź do pierwszego selfie";
 "privacy.selfie" = "Selfie i odpowiedzi trafiają do usługi AI tylko na czas analizy. Nie zapisujemy ich; usługa może krótko przechowywać zapytania. Wynik zostaje na iPhonie.";
 "privacy.long" = "Do usługi AI %@ trafiają tylko selfie, opcjonalne zdjęcie nadgarstka, odpowiedzi, język, kraj i losowy identyfikator przeciw nadużyciom. Zdjęcia ubrań i zdjęcie do chust nie są wysyłane. Na iPhonie są wyniki, historia, zapisane rzeczy i, jeśli chcesz, jedno zdjęcie do chust. Twoje ostatnie selfie pozostaje tylko w pamięci operacyjnej do zamknięcia aplikacji, aby można było przymierzać na nim chusty.";
 "privacy.link" = "Prywatność";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Twarzą do okna, bez ostrego słońca";
 "scan.face.tip.2" = "Bez makijażu i filtrów, włosy z dala od twarzy";
 "scan.face.tip.3" = "iPhone na wysokości oczu, na długość ręki";
+"scan.face.tip.4" = "Także nadgarstek? Najpierw włącz „Więcej zdjęć” w prawym górnym rogu";
 "scan.face.step.1" = "Sprawdzanie światła…";
 "scan.face.step.2" = "Porównywanie skóry, oczu i włosów…";
 "scan.face.step.3" = "Dobieranie typu…";
@@ -567,6 +568,9 @@
 "other.title" = "Selfie innej osoby?";
 "other.sub" = "Tylko podgląd: twoje dane nie są wysyłane i nic nie liczy się do twojego typu. Tylko za zgodą i od 16 lat. Zużywa też darmowe selfie.";
 "other.start" = "Otwórz aparat dla innej osoby";
+"scan.other" = "Dla innej osoby";
+"scan.other.on" = "Dla innej osoby: tak";
+"scan.other.tip" = "Tylko za zgodą, od 16 lat. Nie liczy się do twojego typu, zużywa też darmowe selfie";
 "other.seen" = "Tylko podgląd";
 "other.seen.sub" = "Ten wynik nie jest zapisywany. Twój typ, historia i zdjęcie pozostają bez zmian.";
 "other.remove" = "To nie ja";

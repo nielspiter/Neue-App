@@ -54,7 +54,7 @@
 "plan.step.2.d" = "With names, plus four colours to rather avoid.";
 "plan.step.3" = "Check clothes";
 "plan.step.3.d" = "Take a photo of an item and your iPhone compares its colour with your palette.";
-"plan.continue" = "Continue";
+"plan.continue" = "Go to my first selfie";
 "privacy.selfie" = "Your selfie and your answers go to the AI service for the analysis only. We do not store them; the service may keep requests briefly. Your result stays on your iPhone.";
 "privacy.long" = "Only your selfie, the optional wrist photo, your answers, language, country and a random identifier against misuse go to the AI service %@. Clothing photos and the drape photo are not sent. Your iPhone holds results, history, saved items and, if you want, one drape photo. Your latest selfie stays only in the phone’s working memory until you quit the app, so you can see drapes on it.";
 "privacy.link" = "Privacy";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Face the window, no direct sun";
 "scan.face.tip.2" = "No make-up or filters, hair off your face";
 "scan.face.tip.3" = "iPhone at eye level, an arm’s length away";
+"scan.face.tip.4" = "Adding your wrist? First turn on “More photos” at the top right";
 "scan.face.step.1" = "Checking the light …";
 "scan.face.step.2" = "Comparing skin, eyes and hair …";
 "scan.face.step.3" = "Matching your colour type …";
@@ -567,6 +568,9 @@
 "other.title" = "Selfie of someone else?";
 "other.sub" = "View only: your details are not sent and nothing counts towards your type. Only with consent and from age 16. Also uses a free selfie.";
 "other.start" = "Open the camera for someone else";
+"scan.other" = "For someone else";
+"scan.other.on" = "For someone else: on";
+"scan.other.tip" = "Only with consent, from age 16. Doesn’t count towards your type, also uses a free selfie";
 "other.seen" = "Viewed only";
 "other.seen.sub" = "This result is not saved. Your type, history and photo stay as they are.";
 "other.remove" = "This is not me";

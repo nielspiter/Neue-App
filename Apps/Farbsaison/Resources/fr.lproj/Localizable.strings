@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Avec leur nom, plus quatre couleurs à éviter.";
 "plan.step.3" = "Vérifier vos vêtements";
 "plan.step.3.d" = "Photographiez un vêtement, l’iPhone compare sa couleur à votre palette.";
-"plan.continue" = "Continuer";
+"plan.continue" = "Passer au premier selfie";
 "privacy.selfie" = "Votre selfie et vos réponses sont envoyés au service d’IA uniquement pour l’analyse. Nous ne les conservons pas ; le service peut garder les requêtes brièvement. Votre résultat reste sur l’iPhone.";
 "privacy.long" = "Seuls votre selfie, la photo facultative du poignet, vos réponses, la langue, le pays et un identifiant aléatoire contre les abus vont au service d’IA %@. Les photos de vêtements et la photo pour les tissus ne sont pas transmises. L’iPhone contient résultats, historique, articles gardés et, si vous le souhaitez, une photo pour les tissus. Votre dernier selfie reste uniquement dans la mémoire vive jusqu’à ce que vous quittiez l’app, pour y essayer des tissus.";
 "privacy.link" = "Confidentialité";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Face à la fenêtre, sans soleil direct";
 "scan.face.tip.2" = "Sans maquillage ni filtre, cheveux dégagés";
 "scan.face.tip.3" = "iPhone à hauteur des yeux, à bout de bras";
+"scan.face.tip.4" = "Le poignet aussi ? Activez d’abord « Autres photos » en haut à droite";
 "scan.face.step.1" = "Vérification de la lumière…";
 "scan.face.step.2" = "Comparaison de la peau, des yeux et des cheveux…";
 "scan.face.step.3" = "Recherche de votre type…";
@@ -567,6 +568,9 @@
 "other.title" = "Le selfie de quelqu’un d’autre ?";
 "other.sub" = "Seulement voir : vos données ne sont pas envoyées et rien ne compte pour votre type. Uniquement avec accord et dès 16 ans. Utilise aussi un selfie gratuit.";
 "other.start" = "Ouvrir la caméra pour quelqu’un d’autre";
+"scan.other" = "Pour quelqu’un d’autre";
+"scan.other.on" = "Pour quelqu’un d’autre : oui";
+"scan.other.tip" = "Uniquement avec accord, dès 16 ans. Ne compte pas pour votre type, utilise aussi un selfie gratuit";
 "other.seen" = "Seulement consulté";
 "other.seen.sub" = "Ce résultat n’est pas enregistré. Votre type, votre historique et votre photo restent inchangés.";
 "other.remove" = "Ce n’est pas moi";

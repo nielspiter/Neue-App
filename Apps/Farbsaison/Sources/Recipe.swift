@@ -86,17 +86,29 @@ enum AppRecipe {
 
     /// Selfie: Farbtyp bestimmen. Die Angaben werden erst beim Auswerten gelesen, damit Berichtigungen sofort gelten.
     /// `forOther`: Das Selfie zeigt jemand anderen, deshalb gehen die eigenen Angaben nicht mit.
-    static func faceScan(forOther: Bool = false) -> ScanFlowConfig {
-        ScanFlowConfig(
+    /// `onToggleOther`: Knopf „Für jemand anderen“ in der Kamera, für den Weg ohne Licht-Blatt.
+    static func faceScan(forOther: Bool = false, onToggleOther: (() -> Void)? = nil) -> ScanFlowConfig {
+        // Immer gleich viele Tipps: Die Kamera zählt sie beim Öffnen und blättert weiter, auch wenn der Knopf umgelegt wird.
+        let tips = [T("scan.face.tip.1"), T("scan.face.tip.4"), T("scan.face.tip.2"), T("scan.face.tip.3")]
+        let other = onToggleOther.map {
+            AlternateEntry(title: T(forOther ? "scan.other.on" : "scan.other"), systemImage: forOther ? "checkmark" : "person", action: $0)
+        }
+        return ScanFlowConfig(
             title: T("scan.face.title"),
-            tips: [T("scan.face.tip.1"), T("scan.face.tip.2"), T("scan.face.tip.3")],
+            // Für jemand anderen steht statt der Tipps fest da, dass es ein Einverständnis braucht und nichts zählt.
+            tips: forOther ? tips.map { _ in T("scan.other.tip") } : tips,
             analyzingSteps: [T("scan.face.step.1"), T("scan.face.step.2"), T("scan.face.step.3")],
             extraShots: [ExtraShot(title: T("scan.face.extra"), hint: T("scan.face.extra.hint"))],
             startsWithFrontCamera: true,
+            // Ein Selfie genügt: Die Auswertung startet sofort, das Handgelenk kommt über „Weitere Fotos“ dazu (Tipp 4).
+            // Ein misslungenes Selfie kostet nichts: dunkel oder unscharf fällt auf dem iPhone auf, unbrauchbare Ergebnisse zählen nicht.
+            autoAnalyzeAfterFirstShot: true,
+            alternateEntries: other.map { [$0] } ?? [],
             context: {
                 scanContext(forOther: forOther)
             },
-            capturePrivacyLine: T("scan.privacy")
+            capturePrivacyLine: T("scan.privacy"),
+            onPhotoIssue: { _ in LightHint.showAgain() }
         )
     }
 

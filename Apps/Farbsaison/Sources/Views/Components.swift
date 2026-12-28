@@ -55,6 +55,22 @@ struct TextBlock: View {
     }
 }
 
+/// Merkt sich, ob der Licht-Check schon zu sehen war: Er kommt vor dem ersten Selfie und wieder nach einem abgelehnten Foto.
+/// Dazwischen geht es direkt in die Kamera, dort stehen die Kurzhinweise.
+enum LightHint {
+    static let key = "farbsaison.lightSeen"
+
+    static func isDue(_ defaults: UserDefaults = .standard) -> Bool { !defaults.bool(forKey: key) }
+    static func markSeen(_ defaults: UserDefaults = .standard) { defaults.set(true, forKey: key) }
+    static func showAgain(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
+
+    /// Nach einer Auswertung: War das Selfie unbrauchbar, kommt der Licht-Check vor dem nächsten wieder. Gibt zurück, ob es zählt.
+    static func counts(_ analysis: ColorAnalysis, _ defaults: UserDefaults = .standard) -> Bool {
+        if !analysis.isUsable { showAgain(defaults) }
+        return analysis.isUsable
+    }
+}
+
 /// Licht-Check vor dem Selfie: vier kurze Punkte, ein Knopf.
 struct LightCheckSheet: View {
     @Environment(\.dismiss) private var dismiss

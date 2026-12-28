@@ -306,7 +306,7 @@ struct RestoreNotice: Identifiable, Equatable {
 @MainActor
 enum LocalData {
     static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey,
-                       SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey]
+                       SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey, LightHint.key]
 
     static func deleteAll(context: ModelContext) {
         SelfieMemory.shared.forget()

@@ -61,7 +61,7 @@ direkt neben dem eigenen Gesicht vergleichen kann.
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Lichtprüfung vor dem Selfie: Tageslicht am Fenster, kein Filter, kein Blitz, möglichst ohne Make-up | Karte vor der Kamera; Testfotos (Kunstlicht gelb, starker Filter, Gegenlicht) werden mit Tipp abgelehnt | teilweise (1): Licht-Check-Karte vor jeder Kamera; KI meldet schwieriges Licht, App lehnt mit Tipp ab und zählt es nicht. Test mit echten Fallen-Fotos steht aus |
+| P1 | Lichtprüfung vor dem Selfie: Tageslicht am Fenster, kein Filter, kein Blitz, möglichst ohne Make-up | Karte vor der Kamera; Testfotos (Kunstlicht gelb, starker Filter, Gegenlicht) werden mit Tipp abgelehnt | teilweise (1): Licht-Check-Karte vor dem ersten Selfie und nach einem abgelehnten Foto, danach Kurzhinweise in der Kamera (28.12.2026); KI meldet schwieriges Licht, App lehnt mit Tipp ab und zählt es nicht. Test mit echten Fallen-Fotos steht aus |
 | P2 | Ergebnis mit Begründung: Hautunterton, Kontrast, Haar- und Augenfarbe, je mit „weil …“ | Ergebnis zeigt die drei Merkmale einzeln, nicht nur den Typ-Namen | erfüllt (2): Unterton, Kontrast, Tiefe, Leuchtkraft als Skala, dazu Haut, Augen, Haar je mit Satz |
 | P3 | Gleiches Foto ergibt gleichen Typ | Testfotos zweimal auswerten: gleicher Typ, gleiche Palette | erfüllt (2): Fingerabdruck des Fotos; dasselbe Foto zeigt das gespeicherte Ergebnis und zählt nicht doppelt |
 | P4 | Palette zum Mitnehmen: gespeichert, ohne Netz aufrufbar, als Bild teilbar, frei auch ohne Abo | Flugmodus: Palette öffnet; Teilen-Knopf erzeugt ein Bild | erfüllt (2): Palette liegt fest in der App, ohne Netz, Farbpass als Bild teilbar, ohne Abo |

@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Con su nombre, y cuatro colores que conviene evitar.";
 "plan.step.3" = "Comprobar ropa";
 "plan.step.3.d" = "Haz una foto de la prenda y el iPhone compara el color con tu paleta.";
-"plan.continue" = "Continuar";
+"plan.continue" = "Ir a mi primer selfie";
 "privacy.selfie" = "Tu selfie y tus respuestas van al servicio de IA solo para el análisis. No los guardamos; el servicio puede conservar las solicitudes brevemente. Tu resultado se queda en el iPhone.";
 "privacy.long" = "Al servicio de IA %@ solo van tu selfie, la foto opcional de la muñeca, tus respuestas, el idioma, el país y un identificador aleatorio contra abusos. Las fotos de ropa y la foto para las telas no se envían. En el iPhone hay resultados, historial, prendas guardadas y, si quieres, una foto para las telas. Tu último selfie permanece solo en la memoria temporal hasta que cierras la app, para que puedas probar telas en él.";
 "privacy.link" = "Privacidad";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "De cara a la ventana, sin sol directo";
 "scan.face.tip.2" = "Sin maquillaje ni filtros, pelo apartado";
 "scan.face.tip.3" = "iPhone a la altura de los ojos, a un brazo";
+"scan.face.tip.4" = "¿También la muñeca? Antes activa «Más fotos» arriba a la derecha";
 "scan.face.step.1" = "Comprobando la luz…";
 "scan.face.step.2" = "Comparando piel, ojos y pelo…";
 "scan.face.step.3" = "Asignando tu tipo de color…";
@@ -567,6 +568,9 @@
 "other.title" = "¿El selfie de otra persona?";
 "other.sub" = "Solo ver: tus datos no se envían y nada cuenta para tu tipo. Solo con consentimiento y desde los 16 años. También gasta un selfie gratis.";
 "other.start" = "Abrir la cámara para otra persona";
+"scan.other" = "Para otra persona";
+"scan.other.on" = "Para otra persona: sí";
+"scan.other.tip" = "Solo con consentimiento, desde los 16. No cuenta para tu tipo, también gasta un selfie gratis";
 "other.seen" = "Solo visto";
 "other.seen.sub" = "Este resultado no se guarda. Tu tipo, tu historial y tu foto siguen como estaban.";
 "other.remove" = "No soy yo";

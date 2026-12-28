@@ -23,7 +23,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Mindestalter | 16 (Geburtsjahr im Fragebogen) |
 
 ## Eigener Nutzen
-- **Licht-Check vor jedem Selfie.** Bei schwierigem Licht rät die App nicht, sondern lehnt ab; das Foto zählt nicht.
+- **Licht-Check vor dem ersten Selfie** und wieder nach einem abgelehnten Foto; sonst direkt die Kamera mit Kurzhinweisen und dem Knopf „Für jemand anderen“. Nach einem Selfie startet die Auswertung sofort, das Handgelenk kommt über „Weitere Fotos“ dazu. Bei schwierigem Licht rät die App nicht, sondern lehnt ab; das Foto zählt nicht.
 - **Typ mit Sicherheitsstufe und Nachbartyp:** „hoch“ gibt es erst ab zwei Tagen mit demselben Typ und nur,
   wenn höchstens ein Viertel der Tage dagegen spricht (`SelfieTally`). Zeigt sich ein anderer Typ klar häufiger, bietet die App den Wechsel an. Merkmale und Begründung sind als „Einschätzung der KI, keine Messung“ gekennzeichnet.
 - **Verlässlich:** Dasselbe Foto ergibt dasselbe Ergebnis und zählt nie doppelt, auch nicht nach berichtigten Angaben.

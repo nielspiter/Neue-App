@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Met naam, plus vier kleuren die je beter mijdt.";
 "plan.step.3" = "Kleding checken";
 "plan.step.3.d" = "Maak een foto en je iPhone vergelijkt de kleur met je palet.";
-"plan.continue" = "Verder";
+"plan.continue" = "Naar mijn eerste selfie";
 "privacy.selfie" = "Je selfie en je antwoorden gaan alleen voor de analyse naar de AI-dienst. Wij bewaren ze niet; de dienst kan verzoeken kort bewaren. Je resultaat blijft op je iPhone.";
 "privacy.long" = "Naar de AI-dienst %@ gaan alleen je selfie, de optionele polsfoto, je antwoorden, taal, land en een willekeurig kenmerk tegen misbruik. Kledingfoto’s en de doekenfoto worden niet verstuurd. Op je iPhone staan resultaten, geschiedenis, bewaarde items en, als je wilt, één doekenfoto. Je laatste selfie blijft alleen in het werkgeheugen tot je de app afsluit, zodat je er doeken bij kunt bekijken.";
 "privacy.link" = "Privacy";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Gezicht naar het raam, geen directe zon";
 "scan.face.tip.2" = "Zonder make-up of filter, haar uit je gezicht";
 "scan.face.tip.3" = "iPhone op ooghoogte, een armlengte weg";
+"scan.face.tip.4" = "Ook je pols? Zet eerst rechtsboven ‘Meer foto's’ aan";
 "scan.face.step.1" = "Licht wordt gecheckt …";
 "scan.face.step.2" = "Huid, ogen en haar worden vergeleken …";
 "scan.face.step.3" = "Kleurtype wordt bepaald …";
@@ -567,6 +568,9 @@
 "other.title" = "Selfie van iemand anders?";
 "other.sub" = "Alleen bekijken: je gegevens gaan niet mee en niets telt voor jouw type. Alleen met toestemming en vanaf 16 jaar. Kost ook een gratis selfie.";
 "other.start" = "Camera openen voor iemand anders";
+"scan.other" = "Voor iemand anders";
+"scan.other.on" = "Voor iemand anders: aan";
+"scan.other.tip" = "Alleen met toestemming, vanaf 16. Telt niet voor jouw type, kost ook een gratis selfie";
 "other.seen" = "Alleen bekeken";
 "other.seen.sub" = "Dit resultaat wordt niet opgeslagen. Je type, je geschiedenis en je foto blijven zoals ze zijn.";
 "other.remove" = "Dit ben ik niet";

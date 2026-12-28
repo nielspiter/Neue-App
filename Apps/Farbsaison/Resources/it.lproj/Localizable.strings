@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Con il nome, più quattro colori da evitare.";
 "plan.step.3" = "Controllare i vestiti";
 "plan.step.3.d" = "Fotografa il capo e l’iPhone confronta il colore con la tua palette.";
-"plan.continue" = "Continua";
+"plan.continue" = "Vai al primo selfie";
 "privacy.selfie" = "Il selfie e le tue risposte vanno al servizio di IA solo per l’analisi. Noi non li salviamo; il servizio può conservare le richieste per breve tempo. Il risultato resta sull’iPhone.";
 "privacy.long" = "Al servizio di IA %@ vanno solo il selfie, la foto facoltativa del polso, le tue risposte, la lingua, il Paese e un identificativo casuale contro gli abusi. Le foto dei vestiti e la foto per i drappi non vengono inviate. Sull’iPhone ci sono risultati, cronologia, capi salvati e, se vuoi, una foto per i drappi. Il tuo ultimo selfie resta solo nella memoria temporanea finché non chiudi l’app, così puoi provarci i drappi.";
 "privacy.link" = "Privacy";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Viso verso la finestra, senza sole diretto";
 "scan.face.tip.2" = "Senza trucco né filtri, capelli indietro";
 "scan.face.tip.3" = "iPhone all’altezza degli occhi, a un braccio";
+"scan.face.tip.4" = "Anche il polso? Prima attiva “Altre foto” in alto a destra";
 "scan.face.step.1" = "Controllo della luce…";
 "scan.face.step.2" = "Confronto di pelle, occhi e capelli…";
 "scan.face.step.3" = "Ricerca del tuo tipo…";
@@ -567,6 +568,9 @@
 "other.title" = "Il selfie di un’altra persona?";
 "other.sub" = "Solo visione: i tuoi dati non vengono inviati e nulla conta per il tuo tipo. Solo con il consenso e dai 16 anni. Usa anche un selfie gratis.";
 "other.start" = "Apri la fotocamera per un’altra persona";
+"scan.other" = "Per un’altra persona";
+"scan.other.on" = "Per un’altra persona: sì";
+"scan.other.tip" = "Solo con il consenso, dai 16 anni. Non conta per il tuo tipo, usa anche un selfie gratis";
 "other.seen" = "Solo visualizzato";
 "other.seen.sub" = "Questo risultato non viene salvato. Il tuo tipo, la cronologia e la foto restano come sono.";
 "other.remove" = "Non sono io";

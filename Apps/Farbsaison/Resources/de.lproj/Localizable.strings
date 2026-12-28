@@ -54,7 +54,7 @@
 "plan.step.2.d" = "Mit Namen, dazu vier Farben, die du eher meidest.";
 "plan.step.3" = "Kleidung prüfen";
 "plan.step.3.d" = "Foto vom Teil, und das iPhone vergleicht die Farbe mit deiner Palette.";
-"plan.continue" = "Weiter";
+"plan.continue" = "Zum ersten Selfie";
 "privacy.selfie" = "Dein Selfie und deine Angaben gehen nur zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der Dienst kann Anfragen kurz vorhalten. Dein Ergebnis bleibt auf dem iPhone.";
 "privacy.long" = "Zum KI-Dienst %@ gehen nur dein Selfie, das freiwillige Handgelenk-Foto, deine Angaben, Sprache, Land und eine zufällige Kennung gegen Missbrauch. Kleidungsfotos und das Tücher-Foto werden nicht übertragen. Auf dem iPhone liegen Ergebnisse, Verlauf, gemerkte Teile und, wenn du es willst, ein Tücher-Foto. Dein letztes Selfie bleibt nur im Arbeitsspeicher, bis du die App beendest, damit du Tücher daran ansehen kannst.";
 "privacy.link" = "Datenschutz";
@@ -65,6 +65,7 @@
 "scan.face.tip.1" = "Gesicht zum Fenster, keine direkte Sonne";
 "scan.face.tip.2" = "Ohne Make-up und Filter, Haare aus dem Gesicht";
 "scan.face.tip.3" = "iPhone auf Augenhöhe, eine Armlänge entfernt";
+"scan.face.tip.4" = "Handgelenk dazu? Vorher oben rechts „Weitere Fotos“ einschalten";
 "scan.face.step.1" = "Licht wird geprüft …";
 "scan.face.step.2" = "Haut, Augen und Haar werden verglichen …";
 "scan.face.step.3" = "Farbtyp wird zugeordnet …";
@@ -567,6 +568,9 @@
 "other.title" = "Selfie von jemand anderem?";
 "other.sub" = "Nur ansehen: Deine Angaben gehen nicht mit, und nichts zählt zu deinem Typ. Nur mit Einverständnis und ab 16 Jahren. Kostet auch ein Gratis-Selfie.";
 "other.start" = "Für jemand anderen zur Kamera";
+"scan.other" = "Für jemand anderen";
+"scan.other.on" = "Für jemand anderen: an";
+"scan.other.tip" = "Nur mit Einverständnis, ab 16. Zählt nicht zu deinem Typ, kostet auch ein Gratis-Selfie";
 "other.seen" = "Nur angesehen";
 "other.seen.sub" = "Dieses Ergebnis wird nicht gespeichert. Dein Typ, dein Verlauf und dein Foto bleiben, wie sie sind.";
 "other.remove" = "Das bin nicht ich";

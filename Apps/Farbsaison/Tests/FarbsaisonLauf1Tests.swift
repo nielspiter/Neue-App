@@ -425,6 +425,83 @@ final class FarbsaisonLauf1Tests: XCTestCase {
         XCTAssertEqual(new.photo, Data([9]))
     }
 
+    // MARK: Funktion FM1 bis FM3 (28.12.)
+
+    /// Ein Selfie startet die Auswertung; das Handgelenk bleibt möglich, und ein Tipp nennt den Knopf der Kamera dafür.
+    func testOneSelfieStartsTheAnalysisAndTheWristStaysPossible() {
+        let config = AppRecipe.faceScan()
+        XCTAssertTrue(config.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(config.extraShots.count, 1)
+        XCTAssertTrue(config.checksPhotoQuality)
+        XCTAssertFalse(config.isFreeOfCharge)
+        // So heißt der Knopf im Kern (`capture.moreShots`).
+        let button = ["de": "Weitere Fotos", "en": "More photos", "fr": "Autres photos", "es": "Más fotos", "it": "Altre foto",
+                      "pt": "Mais fotografias", "nl": "Meer foto's", "pl": "Więcej zdjęć"]
+        inEveryLanguage { language in
+            XCTAssertTrue(AppRecipe.faceScan().tips.contains(T("scan.face.tip.4")), language)
+            XCTAssertTrue(T("scan.face.tip.4").contains(button[language] ?? "fehlt"), language)
+        }
+    }
+
+    /// Der Licht-Check kommt vor dem ersten Selfie und wieder nach einem abgelehnten Foto, sonst nicht.
+    func testLightCheckOnlyFirstAndAfterARejectedPhoto() throws {
+        let name = "farbsaison.test.light"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertTrue(LightHint.isDue(defaults), "erstes Selfie")
+        LightHint.markSeen(defaults)
+        XCTAssertFalse(LightHint.isDue(defaults), "zweites Selfie: direkt in die Kamera")
+        XCTAssertTrue(LightHint.counts(analysis(.softAutumn), defaults))
+        XCTAssertFalse(LightHint.isDue(defaults), "brauchbares Selfie ändert nichts")
+        var dark = analysis(.softAutumn)
+        dark.lighting = "poor"
+        XCTAssertFalse(LightHint.counts(dark, defaults), "zählt weiter nicht")
+        XCTAssertTrue(LightHint.isDue(defaults), "nach Ablehnung wieder")
+        LightHint.markSeen(defaults)
+        var nobody = analysis(.softAutumn)
+        nobody.faceFound = false
+        XCTAssertFalse(LightHint.counts(nobody, defaults))
+        XCTAssertTrue(LightHint.isDue(defaults))
+        XCTAssertTrue(LocalData.keys.contains(LightHint.key), "Alle Daten löschen vergisst es auch")
+        XCTAssertNotNil(AppRecipe.faceScan().onPhotoIssue, "zu dunkel oder unscharf auf dem iPhone")
+    }
+
+    /// „Für jemand anderen“ ist auch ohne Licht-Blatt ein Antippen entfernt, und das Einverständnis steht dann in der Kamera.
+    func testSomeoneElseCanBeChosenInTheCamera() {
+        var toggled = 0
+        let own = AppRecipe.faceScan(forOther: false) { toggled += 1 }
+        XCTAssertEqual(own.alternateEntries.map(\.title), [T("scan.other")])
+        own.alternateEntries.first?.action()
+        XCTAssertEqual(toggled, 1)
+        let other = AppRecipe.faceScan(forOther: true) { toggled += 1 }
+        XCTAssertEqual(other.alternateEntries.map(\.title), [T("scan.other.on")])
+        XCTAssertEqual(Set(other.tips), [T("scan.other.tip")])
+        XCTAssertEqual(other.tips.count, own.tips.count, "sonst greift die laufende Kamera ins Leere")
+        XCTAssertNil(other.context()["hints"], "eigene Angaben gehen nicht mit")
+        inEveryLanguage { language in XCTAssertTrue(T("scan.other.tip").contains("16"), language) }
+    }
+
+    /// „Zum ersten Selfie“ auf der Plan-Seite geht denselben Weg wie jeder Selfie-Knopf: erst Dienst, dann Zähler, dann Licht.
+    func testPlanLeadsToTheFirstSelfieThroughAllChecks() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views/RootView.swift")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        func part(from start: String, to end: String) throws -> Substring {
+            let found = try XCTUnwrap(text.range(of: start), start)
+            let rest = text[found.upperBound...]
+            return rest[..<(rest.range(of: end)?.lowerBound ?? rest.endIndex)]
+        }
+        XCTAssertTrue(try part(from: "PlanView(answers: answers) {", to: "default:").contains("core.wantsImmediateScan = true"))
+        XCTAssertTrue(try part(from: "onChange(of: core.wantsImmediateScan", to: "private var scanFlow").contains("startScan()"))
+        let start = try part(from: "private func startScan() {", to: "extension SeasonType")
+        let service = try XCTUnwrap(start.range(of: "isConfigured")).lowerBound
+        let gate = try XCTUnwrap(start.range(of: "canScan")).lowerBound
+        let light = try XCTUnwrap(start.range(of: "LightHint.isDue()")).lowerBound
+        let camera = try XCTUnwrap(start.range(of: "showScan = true")).lowerBound
+        XCTAssertTrue(service < gate && gate < light && light < camera)
+        inEveryLanguage { language in XCTAssertTrue(T("plan.continue").lowercased().contains("selfie"), language) }
+    }
+
     func testDarkPhotoHintFitsASelfie() {
         inEveryLanguage { language in
             XCTAssertEqual(AppRecipe.coreTexts["quality.dark.title"], T("dark.title"), language)

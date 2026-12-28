@@ -14,6 +14,7 @@ light
 07-typ-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 09-ich -shotStage 2 -seedDemo YES -startTab profile
 3-vor-dem-selfie -shotStage 2 -seedDemo YES -shotLight YES
+3-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 5-anprobe -shotStage 2 -seedDemo YES -startTab drape
 5-tuecher-test -shotStage 2 -seedDemo YES -shotTest intro

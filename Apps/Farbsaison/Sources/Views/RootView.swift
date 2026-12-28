@@ -35,7 +35,11 @@ struct SeasonRoot: View {
             case 2:
                 RootView(tab: $tab)
             case 1:
-                PlanView(answers: answers) { withAnimation { stage = 2 } }
+                PlanView(answers: answers) {
+                    // Der Knopf führt gleich zum ersten Selfie: `RootView` prüft Dienst und Licht wie bei jedem Selfie-Knopf.
+                    core.wantsImmediateScan = true
+                    withAnimation { stage = 2 }
+                }
             default:
                 if showsWelcome {
                     WelcomeView { withAnimation { welcomed = true } }
@@ -61,6 +65,7 @@ struct SeasonRoot: View {
                 answers = OnboardingStore.load()
                 welcomed = false
                 UserDefaults.standard.removeObject(forKey: SeasonQuestions.indexKey)
+                LightHint.showAgain()
                 tab = .type
             }
         }
@@ -167,6 +172,7 @@ struct RootView: View {
         }) {
             LightCheckSheet { forOther in
                 isForOther = forOther
+                LightHint.markSeen()
                 scanAfterLightCheck = true
                 showLightCheck = false
             }
@@ -196,15 +202,20 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            isForOther = false
-            showScan = true
+            // Bildschirmfotos (`-shotScan`, `-shotCameraPreview`) öffnen den Ablauf ohne Licht-Blatt.
+            if ScreenshotSupport.isShot {
+                isForOther = false
+                showScan = true
+            } else {
+                startScan()
+            }
         }
     }
 
     private var scanFlow: some View {
         ScanFlowView<ColorAnalysis, ReadingResultView>(
-            config: AppRecipe.faceScan(forOther: isForOther),
-            countsAsScan: { $0.isUsable },
+            config: AppRecipe.faceScan(forOther: isForOther) { isForOther.toggle() },
+            countsAsScan: { LightHint.counts($0) },
             onClose: { showScan = false }
         ) { scan in
             ReadingResultView(
@@ -246,14 +257,24 @@ struct RootView: View {
         DrapePhoto.store(photo, readings: readings, context: context)
     }
 
-    /// Vor jedem Selfie der Licht-Check; sind die Gratis-Auswertungen verbraucht, vorher die Bezahlseite.
+    /// Vor dem ersten Selfie und nach einem abgelehnten Foto der Licht-Check, sonst direkt die Kamera;
+    /// sind die Gratis-Auswertungen verbraucht, vorher die Bezahlseite.
     private func startScan() {
         // Ohne eingerichteten Dienst weder Kamera noch Bezahlseite.
         guard core.config.proxy.isConfigured else {
             showsNoService = true
             return
         }
-        if core.gate.canScan { showLightCheck = true } else { core.isPaywallPresented = true }
+        guard core.gate.canScan else {
+            core.isPaywallPresented = true
+            return
+        }
+        if LightHint.isDue() {
+            showLightCheck = true
+        } else {
+            isForOther = false
+            showScan = true
+        }
     }
 }
 
