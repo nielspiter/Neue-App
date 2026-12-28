@@ -9,6 +9,8 @@ enum ReceiptReader {
         var amount: Double?
         /// Händler, meist in der ersten Zeile des Belegs.
         var merchant: String?
+        /// Währung des Betrags. Habgut rechnet in Euro; anderes wird nie still zu Euro.
+        var currency: ReceiptCurrency = .euro
         var isEmpty: Bool { date == nil && amount == nil && merchant == nil }
     }
 
@@ -20,8 +22,15 @@ enum ReceiptReader {
         var height: Double
     }
 
-    static func read(_ image: UIImage) async -> Suggestion {
-        guard let cg = image.cgImage else { return Suggestion() }
+    /// Alle Seiten zusammen: Bei langen Rechnungen steht die Summe erst auf der letzten.
+    static func read(_ pages: [UIImage]) async -> Suggestion {
+        var lines: [String] = []
+        for page in pages { lines += await text(page) }
+        return parse(lines: lines)
+    }
+
+    private static func text(_ image: UIImage) async -> [String] {
+        guard let cg = image.cgImage else { return [] }
         let orientation = cgOrientation(image.imageOrientation)
         let pieces: [Piece] = await Task.detached(priority: .userInitiated) {
             let request = VNRecognizeTextRequest()
@@ -39,7 +48,7 @@ enum ReceiptReader {
                 return Piece(text: text, x: Double(box.minX), midY: Double(box.midY), height: Double(box.height))
             }
         }.value
-        return parse(lines: rows(pieces))
+        return rows(pieces)
     }
 
     private static func cgOrientation(_ orientation: UIImage.Orientation) -> CGImagePropertyOrientation {
@@ -70,8 +79,14 @@ enum ReceiptReader {
     }
 
     /// Reine Textauswertung, getrennt testbar.
-    static func parse(lines: [String], now: Date = .now) -> Suggestion {
-        Suggestion(date: date(in: lines, now: now), amount: amount(in: lines), merchant: merchant(in: lines))
+    static func parse(lines: [String], now: Date = .now, region: String? = Locale.current.region?.identifier) -> Suggestion {
+        var out = Suggestion(date: date(in: lines, now: now), merchant: merchant(in: lines))
+        // Stehen in der Summenzeile zwei Währungen, ist nicht sicher, welche Zahl zu welcher gehört: dann lieber kein Betrag.
+        if let total = total(in: lines), let currency = ReceiptCurrency.of(total: total.line, all: lines, region: region) {
+            out.amount = total.value
+            out.currency = currency
+        }
+        return out
     }
 
     /// Händler: die erste der oberen Zeilen, die nach einem Namen aussieht (Buchstaben, kaum Ziffern, kein Belegwort).
@@ -123,7 +138,10 @@ enum ReceiptReader {
 
     /// Betrag: die Endsumme, sonst der größte Betrag mit zwei Stellen hinter dem Komma.
     /// Gegeben, Rückgeld, Zwischensumme und Steuer sind nie der Kaufpreis.
-    static func amount(in lines: [String]) -> Double? {
+    static func amount(in lines: [String]) -> Double? { total(in: lines)?.value }
+
+    /// Der Betrag und die Zeile, in der er steht.
+    static func total(in lines: [String]) -> (value: Double, line: String)? {
         let never = ["gegeben", "rückgeld", "zurück", "wechselgeld", "zwischensumme", "netto", "mwst", "ust", "steuer", "rabatt", "erspar",
                      "change", "cash", "subtotal", "sub-total", "sub total", "vat", "tax", "discount", "tendered",
                      "sous-total", "tva", "rendu", "remise", "subtotal", "iva", "cambio", "entregado", "descuento",
@@ -144,19 +162,108 @@ enum ReceiptReader {
         for group in [strong, weak] {
             // Die letzte passende Zeile steht unten auf dem Beleg und ist die Endsumme.
             for line in usable.reversed() where group.contains(where: { words(line).contains($0) }) {
-                if let value = amounts(in: line).max(), value > 0 { return value }
+                if let value = amounts(in: line).max(), value > 0 { return (value, line) }
             }
         }
-        return usable.flatMap { amounts(in: $0) }.filter { $0 > 0 && $0 < 100_000 }.max()
+        var best: (value: Double, line: String)?
+        for line in usable {
+            for value in amounts(in: line) where value > 0 && value < 100_000 && value > (best?.value ?? 0) { best = (value, line) }
+        }
+        return best
     }
 
-    /// Alle Beträge einer Zeile: "1.299,00", "1,299.00", "1 299,00" oder "649.99".
+    static let amountPattern = #"(?<![\d.,])(\d{1,3}(?:[.,\s'’\u00A0\u202F]\d{3})+|\d+)[.,](\d{2})(?![\d.,]*\d)"#
+
+    /// Alle Beträge einer Zeile: "1.299,00", "1,299.00", "1 299,00", "1'299.00" oder "649.99".
     static func amounts(in line: String) -> [Double] {
-        let pattern = #"(?<![\d.,])(\d{1,3}(?:[.,\s'\u00A0\u202F]\d{3})+|\d+)[.,](\d{2})(?![\d.,]*\d)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        guard let regex = try? NSRegularExpression(pattern: amountPattern) else { return [] }
         return regex.matches(in: line, range: NSRange(line.startIndex..., in: line)).compactMap { match in
             guard let whole = Range(match.range(at: 1), in: line), let cents = Range(match.range(at: 2), in: line) else { return nil }
             return Double("\(line[whole].filter(\.isNumber)).\(line[cents])")
         }
     }
+}
+
+extension Item {
+    /// Übernimmt, was der Nutzer vom Beleg bestätigt hat. Der Belegbetrag gilt für alle Stücke zusammen.
+    /// Ein Betrag in fremder Währung bleibt in dieser Währung stehen; ein ungeklärter wird nicht übernommen.
+    func take(_ found: ReceiptReader.Suggestion) {
+        if let day = found.date { setPurchaseDate(ItemEditView.noon(day)) }
+        if let amount = found.amount, amount > 0 {
+            switch found.currency {
+            case .euro:
+                purchasePrice = amount / Double(count)
+                priceFromReceipt = true
+                foreignPrice = nil
+                foreignCurrency = nil
+            case .foreign(let mark):
+                foreignPrice = amount
+                foreignCurrency = mark
+            case .unknown:
+                break
+            }
+        }
+        if let merchant = found.merchant, !note.localizedCaseInsensitiveContains(merchant) {
+            let line = T("edit.merchant.note", merchant)
+            note = note.isEmpty ? line : "\(line)\n\(note)"
+        }
+    }
+}
+
+/// Währung eines Belegs, so wie sie dort steht.
+enum ReceiptCurrency: Equatable {
+    case euro
+    /// Zeichen oder Kürzel vom Beleg, z. B. „zł“ oder „CHF“.
+    case foreign(String)
+    /// Auf dem Beleg steht keine, und das iPhone gehört nicht in ein Euro-Land: nachfragen.
+    case unknown
+
+    /// Länder und Gebiete, in denen mit Euro bezahlt wird.
+    static let euroRegions: Set<String> = [
+        "AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PT", "SI", "SK",
+        "AD", "MC", "ME", "SM", "VA", "XK", "BL", "GF", "GP", "MF", "MQ", "PM", "RE", "YT"
+    ]
+
+    /// Zuerst zählt die Zeile mit der Summe, dann der ganze Beleg, dann das Land. nil: zwei Währungen in der Summenzeile.
+    static func of(total: String, all lines: [String], region: String?) -> ReceiptCurrency? {
+        let here = marks(in: total, isTotal: true)
+        if here.count > 1 { return nil }
+        if let only = here.first { return make(only) }
+        let everywhere = lines.reduce(into: Set<String>()) { $0.formUnion(marks(in: $1, isTotal: false)) }
+        if everywhere.count > 1 { return .unknown }
+        if let only = everywhere.first { return make(only) }
+        return region.map(euroRegions.contains) == true ? .euro : .unknown
+    }
+
+    private static func make(_ mark: String) -> ReceiptCurrency { mark == "€" ? .euro : .foreign(mark) }
+
+    /// Kürzel, die nie ein Wort sind.
+    private static let codes = ["PLN": "zł", "CHF": "CHF", "USD": "USD", "GBP": "GBP", "CZK": "CZK", "SEK": "SEK", "NOK": "NOK", "DKK": "DKK",
+                                "HUF": "HUF", "RON": "RON", "BGN": "BGN", "UAH": "UAH", "RSD": "RSD", "ISK": "ISK", "CAD": "CAD", "AUD": "AUD",
+                                "JPY": "JPY", "CNY": "CNY"]
+    private static let signs = ["zł": "zł", "£": "£", "$": "$", "₺": "₺", "¥": "¥", "₴": "₴", "₹": "₹"]
+    /// Kurze Wörter, die nur direkt neben einem Betrag eine Währung sind.
+    private static let besideAmount = ["zl": "zł", "kr": "kr", "kč": "Kč", "kc": "Kč", "ft": "Ft", "lei": "lei", "tl": "TL", "try": "TL", "лв": "лв"]
+
+    /// - Parameter isTotal: Nur in der Summenzeile heißt „Fr.“ Franken; sonst ist es eher ein Freitag.
+    static func marks(in line: String, isTotal: Bool) -> Set<String> {
+        var found: Set<String> = []
+        if line.contains("€") || has(#"(?i)(?<!\p{L})(eur|euro)(?!\p{L})"#, line) { found.insert("€") }
+        for (code, mark) in codes where has("(?<!\\p{L})\(code)(?!\\p{L})", line) { found.insert(mark) }
+        for (sign, mark) in signs where line.lowercased().contains(sign) { found.insert(mark) }
+        var words = besideAmount
+        if isTotal {
+            words["fr"] = "CHF"
+            words["sfr"] = "CHF"
+        }
+        let amount = ReceiptReader.amountPattern
+        for (word, mark) in words {
+            let before = "(?i)(?<!\\p{L})\(word)\\.?\\s*\(amount)"
+            let after = "(?i)\(amount)\\s*\(word)(?!\\p{L})"
+            if has(before, line) || has(after, line) { found.insert(mark) }
+        }
+        return found
+    }
+
+    private static func has(_ pattern: String, _ text: String) -> Bool { text.range(of: pattern, options: .regularExpression) != nil }
 }

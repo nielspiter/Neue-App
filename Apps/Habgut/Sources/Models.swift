@@ -17,6 +17,8 @@ struct InventoryAnalysis: Codable, Equatable {
         case missedHint = "missed_hint", confidence, note
     }
 
+    /// Nur eine Sache fotografiert, kein Raum.
+    var isSingle: Bool { scene == "single_item" }
     /// Brauchbar heißt: Hausrat zu sehen und mindestens ein Gegenstand erkannt.
     var isUsable: Bool { isHousehold && !items.isEmpty }
     var room: RoomKind { RoomKind(rawValue: roomGuess) ?? .other }
@@ -36,14 +38,18 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var reason: String
     var valuable: Bool
     var serialHint: String
-    /// Mitte des Gegenstands im ersten Foto, 0 bis 1000 von links und von oben; fehlt oder ist negativ, wenn unklar.
+    /// Mitte des Gegenstands im Foto `spotPhoto`, 0 bis 1000 von links und von oben; fehlt oder ist negativ, wenn unklar.
     var spotX: Int? = nil
     var spotY: Int? = nil
+    /// Nummer des Fotos (1 = erstes), in dem die Stelle liegt; 0 = nirgends sicher. Fehlt in älteren Antworten: dann das erste.
+    var spotPhoto: Int? = nil
+    /// Nummer des Fotos, das nur Typenschild oder Etikett dieser Sache zeigt; 0 oder nil = keines.
+    var labelPhoto: Int? = nil
     /// Welche Form das Stück im Modell der Wohnung hat (SHAPES im Proxy); ältere Antworten haben das Feld nicht.
     var shape: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case spotX = "spot_x", spotY = "spot_y", shape
+        case spotX = "spot_x", spotY = "spot_y", spotPhoto = "spot_photo", labelPhoto = "label_photo", shape
         case name, category, brandModel = "brand_model", quantity, condition
         case newValueLow = "new_value_low", newValueHigh = "new_value_high", confidence, reason, valuable
         case serialHint = "serial_hint"
@@ -137,8 +143,9 @@ final class Room {
     var sortedItems: [Item] { items.sorted { $0.totalRange.high > $1.totalRange.high } }
     var totals: Totals { Totals(items: items) }
     /// Raumfotos in Aufnahme-Reihenfolge.
-    var overviewPhotos: [Data] {
-        photos.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.compactMap(\.data)
+    var overviewPhotos: [Data] { orderedPhotos.compactMap(\.data) }
+    var orderedPhotos: [RoomPhoto] {
+        photos.filter { $0.data != nil }.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
     }
 }
 
@@ -177,9 +184,17 @@ final class Item {
     var ownNewValue: Double?
     /// Kaufpreis je Stück (laut Beleg oder Erinnerung).
     var purchasePrice: Double?
+    /// Der Kaufpreis wurde vom Beleg übernommen; nur dann heißt er im PDF „laut Beleg“.
+    var priceFromReceipt: Bool = false
+    /// Kaufpreis in anderer Währung für alle Stücke zusammen, so wie er auf dem Beleg steht. Zählt in keine Summe.
+    var foreignPrice: Double?
+    /// Währung dazu, wie auf dem Beleg: „zł“, „CHF“.
+    var foreignCurrency: String?
     var purchaseDate: Date?
     /// Garantie oder Gewährleistung bis (eigene Angabe).
     var warrantyUntil: Date?
+    /// Das Ende ist nur vorgeschlagen (Kauf plus zwei Jahre) und zieht mit dem Kaufdatum mit, bis der Nutzer es selbst ändert.
+    var warrantySuggested: Bool = false
     /// Vom Nutzer gesagt: Den Beleg gibt es nicht mehr. Dann fragt Habgut nicht weiter danach.
     var receiptUnavailable: Bool = false
     var note: String = ""
@@ -189,6 +204,8 @@ final class Item {
     var spotX: Int?
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var receipt: Data?
+    /// Weitere Seiten einer PDF-Rechnung (`ReceiptPages`); nil bei einem Foto.
+    @Attribute(.externalStorage) var receiptMore: Data?
     var createdAt: Date = Date()
     var room: Room?
     /// Weitere Fotos (Rückseite, Typenschild, Schaden), wie in guten Inventar-Apps.
@@ -213,7 +230,8 @@ final class Item {
         aiValuable = detected.valuable
         serialHint = detected.serialHint
         shapeRaw = detected.shape.flatMap(Furniture.init(rawValue:))?.rawValue
-        spotX = detected.spotX.flatMap { (0...1000).contains($0) ? $0 : nil }
+        // Nur vom ersten Foto: Auf dem Foto der anderen Raumseite ist links etwas anderes.
+        spotX = PhotoFiling.spot(of: detected, photos: 4) == 0 ? detected.spotX : nil
         self.photo = photo
     }
 
@@ -253,8 +271,47 @@ extension Item {
         extraPhotos.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.compactMap(\.data)
     }
 
+    /// Beleg mit allen Seiten.
+    var receiptPages: [Data] { (receipt.map { [$0] } ?? []) + ReceiptPages.decode(receiptMore) }
+    /// Beleg aus einer PDF-Rechnung: steht im Anhang so groß, dass man ihn lesen kann.
+    var isReceiptDocument: Bool { receiptMore != nil }
+
+    /// Neuer Beleg. Was vom alten übernommen war, gilt nicht mehr als „laut Beleg“.
+    func setReceipt(_ pages: [Data], isDocument: Bool = false) {
+        receipt = pages.first
+        receiptMore = isDocument && !pages.isEmpty ? ReceiptPages.encode(Array(pages.dropFirst())) : nil
+        priceFromReceipt = false
+        foreignPrice = nil
+        foreignCurrency = nil
+        if receipt != nil { receiptUnavailable = false }
+    }
+
+    /// Kaufpreis in der Währung des Belegs, z. B. „1.299,00 zł“; nil, wenn er in Euro oder gar nicht bekannt ist.
+    var foreignPriceText: String? {
+        guard let price = foreignPrice, price > 0, let currency = foreignCurrency, !currency.isEmpty else { return nil }
+        return "\(Amount.exact(price)) \(currency)"
+    }
+
+    /// Kaufdatum setzen; eine nur vorgeschlagene Garantie zieht mit.
+    func setPurchaseDate(_ date: Date?) {
+        purchaseDate = date
+        guard warrantySuggested, warrantyUntil != nil, let date else { return }
+        warrantyUntil = Self.suggestedWarranty(from: date)
+    }
+
+    /// Zwei Jahre ab Kauf ist die gesetzliche Gewährleistung in der EU und die häufigste Frist; der Nutzer prüft sie.
+    static func suggestedWarranty(from date: Date) -> Date {
+        ItemEditView.noon(Calendar.current.date(byAdding: .year, value: 2, to: date) ?? date)
+    }
+
     /// Alle Fotos, Hauptfoto zuerst.
     var allPhotos: [Data] { (photo.map { [$0] } ?? []) + morePhotos }
+}
+
+/// Mehrere Seiten in einem Feld.
+enum ReceiptPages {
+    static func encode(_ pages: [Data]) -> Data? { try? PropertyListEncoder().encode(pages) }
+    static func decode(_ data: Data?) -> [Data] { data.flatMap { try? PropertyListDecoder().decode([Data].self, from: $0) } ?? [] }
 }
 
 /// Ist der Eintrag noch da? Nach dem Löschen darf keine Ansicht mehr Felder lesen.

@@ -321,6 +321,7 @@ die später der Familien-Baustein ersetzt.
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
+| 8 | 2026-12-28 | offen | Nachprüfung „Funktion nach Umbau“, N1 bis N8 und K1 bis K8: Das offene Blatt hängt an der Kennung der Sache, Beträge gelten erst nach der Eingabe; Frage bei möglichen Doppelten; Teilmengen im Schadensfall; Belege aus Kamera, Mediathek und PDF; fremde Währung nie als Euro; Sicherung geht vor, wenn viel Neues ungesichert ist; Einlesen einer Sicherung schon beim Einstieg. Tests in `Tests/NachpruefungTests.swift` |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |

@@ -31,11 +31,16 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   Aktenzeichen, PDF (bei Einbruch mit Liste für die Polizei). Schritte nach
   [Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/geld-versicherungen/weitere-versicherungen/wohnungseinbruch-wann-zahlt-die-hausratversicherung-20254) und
   [Finanztip](https://www.finanztip.de/hausratversicherung/schadensfall/); keine pauschale Frist.
-- **Nummern auf dem Foto:** Jede gefundene Sache hat eine Nummer auf dem Raumfoto und bekommt daraus ihren eigenen
-  Bildausschnitt; das ganze Raumfoto bleibt beim Raum.
+- **Nummern auf dem Foto:** Jede gefundene Sache hat eine Nummer auf dem Foto, auf dem sie steht, und bekommt daraus ihren eigenen
+  Bildausschnitt; alle Raumfotos bleiben beim Raum, ein Foto vom Typenschild kommt zu seiner Sache.
+- **Nichts doppelt:** Steht etwas vielleicht schon in der Liste, zeigt Habgut beide nebeneinander und fragt „Ist das dieselbe Sache?“.
+- **Belege** aus Kamera, Mediathek oder als PDF (bis 5 Seiten). Beträge in fremder Währung bleiben in dieser Währung stehen,
+  werden nicht umgerechnet und zählen in keiner Summe; ist die Währung unklar, fragt Habgut nach.
+- **Teilmengen im Schadensfall:** „2 von 4 Stühlen“, gleich in App, PDF und Liste für die Polizei.
 - **Export und Sicherung immer frei:** Inventarliste als PDF nach Räumen mit Summen, Tabelle (CSV für Excel),
   Sicherungsdatei mit allem (Format versioniert und getestet), auf einem zweiten Gerät vollständig einlesbar, ohne Doppelte, Berichtigungen kommen mit.
-- **Ein nächster Schritt** auf der Übersicht: nächster Raum → Belege der teuersten Stücke → Sicherung → Summe.
+- **Ein nächster Schritt** auf der Übersicht: nächster Raum → Belege der teuersten Stücke → Sicherung → Summe. Ist viel Neues
+  ungesichert (10 Sachen, ein neuer Raum) oder die Sicherung bei Änderungen älter als 7 Tage, geht die Sicherung vor.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.
 
 **Abgrenzung:** Hausakte ordnet Papiere und Fristen (ohne Hausrat, ohne KI-Fund). Fundwert fragt nach Alter und
@@ -45,8 +50,10 @@ es heute neu, und was davon ist betroffen, wenn etwas passiert?
 ## Sicherheit und Ehrlichkeit
 - KI-Werte heißen überall „geschätzt“, nie „Versicherungswert“ oder „Gutachten“. Satz im PDF: „Schätzung aus einem
   Foto, kein Nachweis. Als Beleg zählen Foto, Rechnung und Kaufdatum.“
+- Ohne eingerichteten Dienst sagt die App, dass die Auswertung nicht möglich ist, und bietet das Eintragen von Hand an; das
+  Beispiel-Ergebnis gibt es nur für Bildschirmfotos.
 - Die Gesamtsumme bleibt eine Spanne, solange geschätzte Werte darin sind.
-- Raumfotos gehen zur Auswertung an den KI-Dienst (Satz auf Begrüßung und Plan). Belegfotos werden nie übertragen.
+- Raumfotos gehen zur Auswertung an den KI-Dienst (Satz auf Begrüßung und Plan). Belege werden nie übertragen.
   Die KI ist angewiesen, Personen und Unterlagen nicht auszuwerten; Tipp vor dem Foto.
 - Versicherungs-Check als Hinweis mit Quelle, nie als Urteil.
 
@@ -64,10 +71,11 @@ Vermittler (Cloudflare Worker) und von dort an den KI-Dienst (OpenAI):
 | `region`, Sprache | immer (Kern) | Land und Sprache des iPhones |
 | Gerätekennung | immer (Kern) | zufällige Kennung zur Begrenzung der Anfragen, nicht gespeichert |
 
-**Zurück kommt** je Sache auch ihre Stelle im ersten Foto (`spot_x`, `spot_y`, 0 bis 1000) und ihre Form im Modell der
+**Zurück kommt** je Sache auch ihre Stelle im Foto (`spot_photo`, `spot_x`, `spot_y`, 0 bis 1000), ein mögliches
+Foto vom Typenschild (`label_photo`) und ihre Form im Modell der
 Wohnung (`shape`, z. B. `sofa`). `shape` ist nur für das Bild; fehlt es, nimmt die App die übliche Form nach Art und Raum.
 
-**Nie übertragen:** Belegfotos, Schadensakte, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Versicherungssumme,
+**Nie übertragen:** Belege (Foto und PDF), Schadensakte, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Versicherungssumme,
 Sicherungsdateien. PDFs, Tabellen und Sicherungen gehen nur dorthin, wohin der Nutzer sie selbst teilt.
 Urteilsfärbende Angaben: keine (die frühere Frage nach der Ausstattungsklasse wurde entfernt).
 Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdaten): deshalb A17 höchstens teilweise.

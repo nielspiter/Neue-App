@@ -23,6 +23,9 @@ struct RootView: View {
     @State private var showClaim = false
     /// Raum, dessen Sachen gerade übernommen wurden: Darüber liegt die Seite „Raum erfasst“.
     @State private var finished: Room?
+    /// Nach einer gescheiterten Auswertung von Hand weiter: Das Blatt öffnet erst, wenn die Kamera zu ist.
+    @State private var byHand = false
+    @State private var handRoom: Room?
     /// Jede neue Aufnahme bekommt einen eigenen Ablauf, auch ohne das Fenster zu schließen.
     @State private var run = 0
 
@@ -43,6 +46,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             scanRoom = nil
             finished = nil
+            if byHand {
+                byHand = false
+                addByHand()
+            }
         }) { scanCover }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -105,6 +112,11 @@ struct RootView: View {
         ScanFlowView<InventoryAnalysis, RoomResultView>(
             config: AppRecipe.scanConfig(room: scanRoom),
             countsAsScan: { $0.isUsable },
+            fallback: ScanFallback(title: T("roomdetail.manual")) { _ in
+                handRoom = scanRoom
+                byHand = true
+                showScan = false
+            },
             onClose: { showScan = false }
         ) { scan in
             RoomResultView(
@@ -115,6 +127,18 @@ struct RootView: View {
                 }
             )
         }
+    }
+
+    /// Leere Sache im gewählten Raum, sonst im ersten; bleibt sie leer, verschwindet sie wieder (`ItemEditView.store`).
+    private func addByHand() {
+        let rooms = RoomSetup.all(context)
+        let room = handRoom.flatMap { $0.isGone ? nil : $0 } ?? RoomSetup.firstEmpty(rooms) ?? rooms.first
+        handRoom = nil
+        guard let room else { return }
+        let new = Item(name: "", category: .other)
+        context.insert(new)
+        new.room = room
+        item = new
     }
 
     private func start() {
@@ -222,14 +246,19 @@ enum ScreenshotSupport {
             context.insert(overview)
             overview.room = living
         }
-        for (index, detected) in demo.items.enumerated() {
+        // Das Beispiel-Ergebnis zeigt dieselben Sachen: Für sein Bild ist das Wohnzimmer noch leer, mit `-shotTwin YES` steht das Sofa schon da.
+        let defaults = UserDefaults.standard
+        let listed = !defaults.bool(forKey: "shotScan") ? demo.items.count : (defaults.bool(forKey: "shotTwin") ? 1 : 0)
+        for (index, detected) in demo.items.prefix(listed).enumerated() {
             let item = Item(detected: detected, photo: picture(detected))
             if index == 0 {
+                item.priceFromReceipt = true
                 item.purchasePrice = 1_290
                 item.purchaseDate = monthsAgo(30)
                 item.receipt = DemoArt.receipt(seed: 1)
             }
             if index == 1 {
+                item.priceFromReceipt = true
                 item.purchasePrice = 849
                 item.purchaseDate = monthsAgo(14)
                 item.serial = "SN-55X-0042"

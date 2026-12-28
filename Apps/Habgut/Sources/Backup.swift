@@ -27,6 +27,8 @@ struct BackupFile: Codable, Equatable {
         var items: [ItemRecord]
         /// Raumfotos; ältere Sicherungen haben das Feld nicht.
         var photos: [Data]? = nil
+        /// Aufnahmezeit je Raumfoto; ältere Sicherungen haben das Feld nicht.
+        var photoDates: [Date]? = nil
     }
 
     struct ItemRecord: Codable, Equatable {
@@ -61,6 +63,13 @@ struct BackupFile: Codable, Equatable {
         /// Form und Lage im Modell der Wohnung; ältere Sicherungen haben beides nicht.
         var shape: String? = nil
         var spotX: Int? = nil
+        /// Alles ab hier ist später dazugekommen und fehlt, wenn es nicht zutrifft.
+        var priceFromReceipt: Bool? = nil
+        var foreignPrice: Double? = nil
+        var foreignCurrency: String? = nil
+        var warrantySuggested: Bool? = nil
+        /// Weitere Seiten einer PDF-Rechnung; auch leer vorhanden, wenn sie nur eine Seite hat.
+        var receiptMore: [Data]? = nil
     }
 
     enum Failure: Error { case unreadable, newerVersion }
@@ -72,7 +81,8 @@ struct BackupFile: Codable, Equatable {
                 RoomRecord(
                     id: room.id, kind: room.kindRaw, name: room.name, createdAt: room.createdAt, lastScanAt: room.lastScanAt,
                     items: room.items.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { ItemRecord($0) },
-                    photos: room.photos.isEmpty ? nil : room.overviewPhotos
+                    photos: room.photos.isEmpty ? nil : room.overviewPhotos,
+                    photoDates: room.photos.isEmpty ? nil : room.orderedPhotos.map(\.createdAt)
                 )
             },
             claim: claim
@@ -97,6 +107,17 @@ struct BackupFile: Codable, Equatable {
         return file
     }
 
+    /// Vom Nutzer gewählte Datei.
+    static func open(_ url: URL) throws -> BackupFile {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        return try decode(Data(contentsOf: url))
+    }
+
+    static func message(for error: Error) -> String {
+        (error as? Failure) == .newerVersion ? T("export.restore.newer") : T("export.restore.failed")
+    }
+
     /// Datei zum Teilen. Als gesichert gilt die Liste erst, wenn das Teilen wirklich abgeschlossen ist (`noteSaved`).
     static func write(rooms: [Room]) -> URL? {
         let file = make(rooms: rooms, livingArea: Household.area, insuredSum: Household.insured, claim: ClaimBook.load())
@@ -114,25 +135,37 @@ struct BackupFile: Codable, Equatable {
     static let lastBackupKey = "habgut.lastBackup"
     static var lastBackup: Date? { UserDefaults.standard.object(forKey: lastBackupKey) as? Date }
 
-    /// Was das Einlesen ändern würde, ohne etwas zu ändern.
-    func preview(existing: [Room]) -> (added: Int, updated: Int) {
+    /// Was das Einlesen ändern würde, ohne etwas zu ändern. `other`: Räume, Raumfotos, Versicherungssumme oder Schadensakte weichen ab.
+    func preview(existing: [Room], insured: Double = Household.insured, claim current: ClaimDraft? = ClaimBook.load())
+        -> (added: Int, updated: Int, other: Bool) {
         let known = Dictionary(existing.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var added = 0
         var updated = 0
-        for entry in rooms.flatMap(\.items) {
-            if let found = known[entry.id] {
-                if !entry.matches(found) { updated += 1 }
-            } else {
-                added += 1
+        for record in rooms {
+            for entry in record.items {
+                if let found = known[entry.id] {
+                    if !entry.matches(found) || found.room?.id != record.id { updated += 1 }
+                } else {
+                    added += 1
+                }
             }
         }
-        return (added, updated)
+        let knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let roomsDiffer = rooms.contains { record in
+            guard let room = knownRooms[record.id] else { return false }
+            return room.name != record.name || room.kindRaw != record.kind || record.hasOtherPhotos(than: room)
+        }
+        let sumDiffers = insuredSum > 0 && insured > 0 && insuredSum != insured
+        let claimDiffers = claim != nil && current != nil && claim != current
+        return (added, updated, roomsDiffer || sumDiffers || claimDiffers)
     }
 
     /// Liest eine Sicherung ein, z. B. auf einem zweiten iPhone. Neue Einträge werden angelegt. Einträge mit gleicher
-    /// Kennung bekommen den Stand der Sicherung, wenn `overwriting` gesetzt ist; sonst bleibt der Stand auf dem iPhone.
+    /// Kennung bekommen den Stand der Sicherung, wenn `overwriting` gesetzt ist, ebenso Räume, Raumfotos und Versicherungssumme;
+    /// sonst bleibt der Stand auf dem iPhone. Was in der Datei fehlt, wird nie gelöscht. `saved` ist falsch, wenn das iPhone
+    /// nicht speichern konnte (z. B. kein Platz): Dann ist alles wie vorher.
     @discardableResult
-    func restore(into context: ModelContext, existing: [Room], overwriting: Bool = true) -> (added: Int, updated: Int) {
+    func restore(into context: ModelContext, existing: [Room], overwriting: Bool = true) -> (added: Int, updated: Int, saved: Bool) {
         var added = 0
         var updated = 0
         var knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -153,6 +186,7 @@ struct BackupFile: Codable, Equatable {
                 room = emptyRooms.remove(at: index)
                 room.id = record.id
                 room.name = record.name
+                room.createdAt = record.createdAt
                 room.lastScanAt = record.lastScanAt
                 knownRooms[record.id] = room
             } else {
@@ -164,17 +198,22 @@ struct BackupFile: Codable, Equatable {
                 context.insert(room)
                 knownRooms[record.id] = room
             }
-            if room.photos.isEmpty {
+            if room.photos.isEmpty || (overwriting && record.hasOtherPhotos(than: room)) {
+                for old in room.photos { context.delete(old) }
+                room.photos = []
                 for (index, data) in (record.photos ?? []).enumerated() {
                     let photo = RoomPhoto(data: data)
-                    photo.createdAt = record.createdAt.addingTimeInterval(Double(index + 1))
+                    let dates = record.photoDates ?? []
+                    // Die Datei kennt nur ganze Sekunden; der kleine Zusatz hält die Reihenfolge.
+                    photo.createdAt = dates.indices.contains(index) ? dates[index].addingTimeInterval(Double(index) / 1_000)
+                        : record.createdAt.addingTimeInterval(Double(index + 1))
                     context.insert(photo)
                     photo.room = room
                 }
             }
             for entry in record.items {
                 if let found = knownItems[entry.id] {
-                    guard overwriting, !entry.matches(found) else { continue }
+                    guard overwriting, !entry.matches(found) || found.room !== room else { continue }
                     updated += 1
                     entry.apply(to: found)
                     found.room = room
@@ -188,10 +227,23 @@ struct BackupFile: Codable, Equatable {
                 }
             }
         }
-        if Household.area <= 0, livingArea > 0 { Household.area = livingArea }
-        if Household.insured <= 0, insuredSum > 0 { Household.insured = insuredSum }
-        try? context.save()
-        return (added, updated)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            return (0, 0, false)
+        }
+        if overwriting || Household.area <= 0, livingArea > 0 { Household.area = livingArea }
+        if overwriting || Household.insured <= 0, insuredSum > 0 { Household.insured = insuredSum }
+        return (added, updated, true)
+    }
+}
+
+extension BackupFile.RoomRecord {
+    /// Hat die Sicherung andere Raumfotos als das iPhone? Ohne Fotos in der Datei bleibt es bei denen auf dem iPhone.
+    func hasOtherPhotos(than room: Room) -> Bool {
+        guard let photos, !photos.isEmpty else { return false }
+        return photos != room.overviewPhotos
     }
 }
 
@@ -207,7 +259,11 @@ extension BackupFile.ItemRecord {
             morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt,
             quantityConfirmed: item.quantityConfirmed ? nil : false,
             receiptUnavailable: item.receiptUnavailable ? true : nil,
-            shape: item.shapeRaw, spotX: item.spotX
+            shape: item.shapeRaw, spotX: item.spotX,
+            priceFromReceipt: item.priceFromReceipt ? true : nil,
+            foreignPrice: item.foreignPrice, foreignCurrency: item.foreignCurrency,
+            warrantySuggested: item.warrantySuggested ? true : nil,
+            receiptMore: item.receiptMore.map(ReceiptPages.decode)
         )
     }
 
@@ -236,6 +292,11 @@ extension BackupFile.ItemRecord {
         item.note = note
         item.photo = photo
         item.receipt = receipt
+        item.receiptMore = receiptMore.flatMap(ReceiptPages.encode)
+        item.priceFromReceipt = priceFromReceipt ?? false
+        item.foreignPrice = foreignPrice
+        item.foreignCurrency = foreignCurrency
+        item.warrantySuggested = warrantySuggested ?? false
         item.createdAt = createdAt
         let wanted = morePhotos ?? []
         if item.morePhotos != wanted {
@@ -279,13 +340,17 @@ enum AutoBackup {
     /// Beim Verlassen der App. Die Datei entsteht nebenbei, damit das Wechseln nicht ruckelt; iOS gibt dafür kurz Zeit.
     @MainActor
     static func write(context: ModelContext) {
-        guard let url, let rooms = try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)])) else { return }
+        guard let url else { return }
+        let exists = FileManager.default.fileExists(atPath: url.path)
+        guard isDue(last: last, change: ChangeLog.last, exists: exists), let rooms = try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)])) else { return }
         guard rooms.contains(where: { !$0.items.isEmpty }) else {
             // Liste ist leer (z. B. alles gelöscht): keine alte Kopie zurücklassen.
             remove()
             return
         }
         let file = BackupFile.make(rooms: rooms, livingArea: Household.area, insuredSum: Household.insured, claim: ClaimBook.load())
+        // Stand von jetzt: Was sich ändert, während die Datei entsteht, zählt beim nächsten Mal.
+        let started = Date.now
         let task = UIApplication.shared.beginBackgroundTask(withName: "habgut.autobackup")
         Task.detached(priority: .utility) {
             var saved = false
@@ -293,10 +358,16 @@ enum AutoBackup {
                 saved = (try? data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])) != nil
             }
             await MainActor.run { [saved] in
-                if saved { UserDefaults.standard.set(Date.now, forKey: lastKey) }
+                if saved { UserDefaults.standard.set(started, forKey: lastKey) }
                 if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
             }
         }
+    }
+
+    /// Nur nach einer Änderung, sonst höchstens einmal am Tag: Bei 1.500 Fotos wäre jedes Verlassen der App spürbar.
+    static func isDue(last: Date?, change: Date?, exists: Bool, now: Date = .now) -> Bool {
+        guard exists, let last else { return true }
+        return (change ?? .distantPast) > last || now.timeIntervalSince(last) > 86_400
     }
 
     static func remove() {

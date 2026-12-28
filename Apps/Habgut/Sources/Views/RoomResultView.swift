@@ -18,7 +18,10 @@ struct RoomResultView: View {
     let onRetake: () -> Void
     let onDone: (Room?) -> Void
 
-    @State private var selected: Set<Int> = []
+    @State private var pick: ResultPick
+    /// Ausschnitte für den Vergleich mit einer Sache, die es vielleicht schon gibt.
+    @State private var cutouts: [Int: Data] = [:]
+    @State private var shownPhoto = 0
     @State private var choice: RoomChoice = .new(.other)
     @State private var expanded: Int?
     @State private var prepared = false
@@ -27,6 +30,18 @@ struct RoomResultView: View {
     @State private var leaving: Leave?
 
     enum Leave { case close, retake }
+
+    init(images: [UIImage], analysis: InventoryAnalysis, isDemo: Bool, target: Room?, onRetake: @escaping () -> Void,
+         onDone: @escaping (Room?) -> Void) {
+        self.images = images
+        self.analysis = analysis
+        self.isDemo = isDemo
+        self.target = target
+        self.onRetake = onRetake
+        self.onDone = onDone
+        // Nur „sicher erkannt“ ist vorab angehakt; alles andere hakt der Nutzer einzeln ab (Messlatte Nr. 37).
+        _pick = State(initialValue: ResultPick(analysis.items))
+    }
 
     /// Vorschlag mit der Anzahl, die der Nutzer gesehen und ggf. berichtigt hat.
     private func item(_ index: Int) -> DetectedItem {
@@ -48,6 +63,7 @@ struct RoomResultView: View {
         }
         .background(Tone.page.ignoresSafeArea())
         .onAppear(perform: prepare)
+        .onChange(of: choice) { _, _ in compare() }
         // Das Foto ist schon ausgewertet: Schließen ohne Übernehmen darf es nicht wortlos wegwerfen.
         .confirmationDialog(T("result.leave.title"), isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
                             titleVisibility: .visible, presenting: leaving) { way in
@@ -117,12 +133,14 @@ struct RoomResultView: View {
     }
 
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var allSelected: Bool { selected.count == analysis.items.count }
+    private var selected: Set<Int> { pick.selected }
+    /// Alles war schon in der Liste: Das neue Foto des Raums lässt sich trotzdem behalten.
+    private var keepsPhotoOnly: Bool { selected.isEmpty && !pick.same.isEmpty }
 
     private var saveButton: some View {
-        Button(ResultSelection.saveTitle(selected: selected.count, of: analysis.items.count), action: save)
+        Button(keepsPhotoOnly ? T("result.save.photo") : ResultSelection.saveTitle(selected: selected.count, of: analysis.items.count), action: save)
             .buttonStyle(MainButton())
-            .disabled(selected.isEmpty)
+            .disabled(selected.isEmpty && !keepsPhotoOnly)
             .accessibilityIdentifier("result.save")
     }
 
@@ -140,10 +158,11 @@ struct RoomResultView: View {
     }
 
     private var allButton: some View {
-        Button(allSelected ? T("result.none") : T("result.all", analysis.items.count)) {
+        Button(pick.hasAll ? T("result.none") : T("result.all", pick.free.count)) {
             Haptics.tick()
-            selected = allSelected ? [] : Set(analysis.items.indices)
+            pick.toggleAll()
         }
+        .disabled(pick.free.isEmpty)
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(Tone.line)
         .frame(minWidth: 44, minHeight: 44, alignment: big ? .leading : .trailing)
@@ -167,7 +186,21 @@ struct RoomResultView: View {
 
     /// Foto über die ganze Breite; die Nummern sitzen auf den Gegenständen.
     @ViewBuilder private func photo(dots: Bool) -> some View {
-        if let image = images.first {
+        if images.count > 1 {
+            // Alle Fotos zum Wischen, jede Nummer auf dem Foto, auf dem die Sache steht.
+            TabView(selection: $shownPhoto) {
+                ForEach(images.indices, id: \.self) { index in onePhoto(index, dots: dots).tag(index) }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .aspectRatio(1.7, contentMode: .fit)
+        } else {
+            onePhoto(0, dots: dots)
+        }
+    }
+
+    @ViewBuilder private func onePhoto(_ number: Int, dots: Bool) -> some View {
+        if images.indices.contains(number) {
+            let image = images[number]
             GeometryReader { proxy in
                 ZStack(alignment: .topLeading) {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -176,7 +209,7 @@ struct RoomResultView: View {
                         .accessibilityLabel(T("result.photo.a11y"))
                     if dots {
                         ForEach(analysis.items.indices, id: \.self) { index in
-                            if let point = spot(index, image: image.size, area: proxy.size) {
+                            if let point = spot(index, photo: number, image: image.size, area: proxy.size) {
                                 Button { toggle(index) } label: {
                                     NumberMark(number: index + 1, isOn: selected.contains(index), onPhoto: true)
                                         .frame(width: 44, height: 44)
@@ -194,9 +227,9 @@ struct RoomResultView: View {
         }
     }
 
-    private func spot(_ index: Int, image: CGSize, area: CGSize) -> CGPoint? {
+    private func spot(_ index: Int, photo: Int, image: CGSize, area: CGSize) -> CGPoint? {
         let entry = analysis.items[index]
-        guard let x = entry.spotX, let y = entry.spotY,
+        guard PhotoFiling.spot(of: entry, photos: images.count) == photo, let x = entry.spotX, let y = entry.spotY,
               let point = Photo.place(spotX: x, spotY: y, image: image, in: area) else { return nil }
         // Am Rand bleibt die Nummer ganz im Bild.
         return CGPoint(x: min(max(point.x, 20), area.width - 20), y: min(max(point.y, 20), area.height - 20))
@@ -261,6 +294,7 @@ struct RoomResultView: View {
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
                 .accessibilityIdentifier("result.item.\(index + 1)")
             }
+            if let twin = pick.twins[index] { question(index, entry, twin) }
             if expanded == index { details(index, entry) }
         }
     }
@@ -309,20 +343,103 @@ struct RoomResultView: View {
         .padding(.bottom, 14)
     }
 
-    private func toggle(_ index: Int) {
+    // MARK: Vielleicht schon in der Liste
+
+    /// Beide nebeneinander, dann die Frage. Bis zur Antwort kommt der Vorschlag nicht in die Liste.
+    private func question(_ index: Int, _ entry: DetectedItem, _ twin: Twin) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        return VStack(alignment: .leading, spacing: 10) {
+            if pick.isOpen(index) {
+                Text(T("twin.ask")).font(.callout.weight(.semibold)).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
+                layout {
+                    switch twin {
+                    case .listed(let id):
+                        if let item = roomItems.first(where: { $0.id == id }) {
+                            side(T("twin.listed"), photo: item.photo, piece: Furniture.of(item), name: item.titleWithCount(item.displayName), value: item.valueLine)
+                        }
+                    case .suggested(let first):
+                        let other = self.item(first)
+                        side(T("twin.above", "\(first + 1)"), photo: cutouts[first], piece: other.piece, name: title(other, first), value: value(other))
+                    }
+                    side(T("twin.photo", "\(index + 1)"), photo: cutouts[index], piece: entry.piece, name: title(entry, index), value: value(entry))
+                }
+                let answers = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 28))
+                answers {
+                    answerButton(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
+                    answerButton(index, isSame: false).accessibilityIdentifier("twin.extra.\(index + 1)")
+                }
+            } else {
+                let isSame = pick.same.contains(index)
+                Text(isSame ? T("twin.same.done") : T("twin.extra.done")).font(.subheadline).foregroundStyle(Tone.mute)
+                Button(isSame ? T("twin.extra") : T("twin.same")) { answer(index, isSame: !isSame) }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line).frame(minHeight: 44)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, big ? 0 : 44)
+        .padding(.top, 4)
+        .padding(.bottom, 12)
+    }
+
+    private func side(_ head: String, photo: Data?, piece: Furniture, name: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(head).font(.footnote).foregroundStyle(Tone.mute)
+            ItemThumb(data: photo, piece: piece, color: PieceColor.of(name, kind: piece), size: 96)
+            Text(name).font(.subheadline).foregroundStyle(Tone.ink)
+            Text(value).font(.footnote).foregroundStyle(Tone.mute)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func answerButton(_ index: Int, isSame: Bool) -> some View {
+        Button(isSame ? T("twin.same") : T("twin.extra")) { answer(index, isSame: isSame) }
+            .font(.callout.weight(.semibold)).foregroundStyle(Tone.line)
+            .frame(minHeight: 44)
+    }
+
+    private func answer(_ index: Int, isSame: Bool) {
         Haptics.tick()
-        if selected.contains(index) { selected.remove(index) } else { selected.insert(index) }
+        withAnimation(.easeOut(duration: 0.2)) { pick.answer(index, isSame: isSame) }
+    }
+
+    private var roomItems: [Item] {
+        guard case .existing(let id) = choice else { return [] }
+        return rooms.first { $0.id == id }?.items.sorted { $0.createdAt < $1.createdAt } ?? []
+    }
+
+    private func compare() {
+        pick.setTwins(ResultPick.findTwins(analysis.items, listed: roomItems.map { ($0.id, $0.traits) }, photos: images.count))
+        for (index, twin) in pick.twins {
+            if cutouts[index] == nil { cutouts[index] = picture(analysis.items[index]) }
+            if case .suggested(let first) = twin, cutouts[first] == nil { cutouts[first] = picture(analysis.items[first]) }
+        }
+    }
+
+    /// Ausschnitt aus dem Foto, auf dem die Sache wirklich ist. Ohne sicheren Ort kein Bild: Das ganze Zimmer wäre kein Foto der Sache.
+    private func picture(_ entry: DetectedItem) -> Data? {
+        if let photo = PhotoFiling.spot(of: entry, photos: images.count), let x = entry.spotX, let y = entry.spotY,
+           let cut = Photo.crop(images[photo], spotX: x, spotY: y, share: entry.photoShare, wide: true) {
+            return cut
+        }
+        return analysis.isSingle ? images.first.flatMap { Photo.small($0) } : nil
+    }
+
+    private func toggle(_ index: Int) {
+        if pick.toggle(index) { Haptics.tick() } else { Haptics.warning() }
     }
 
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        // Nur „sicher erkannt“ ist vorab angehakt; alles andere hakt der Nutzer einzeln ab (Messlatte Nr. 37).
-        selected = ResultSelection.initial(analysis.items)
         choice = RoomChoice.suggested(rooms: rooms, target: target, guess: analysis.room)
+        compare()
     }
 
     private func save() {
+        // Ein Beispiel ist nie das Ergebnis des eigenen Fotos und kommt nie in die Liste.
+        guard !isDemo else { return onDone(nil) }
         let destination: Room
         switch choice {
         case .existing(let id):
@@ -330,21 +447,27 @@ struct RoomResultView: View {
         case .new(let kind):
             destination = RoomSetup.add(kind, to: rooms, context: context)
         }
-        let whole = images.first.flatMap { Photo.small($0) }
-        for index in analysis.items.indices where selected.contains(index) {
+        let chosen = analysis.items.indices.filter { selected.contains($0) }
+        for index in chosen {
             let entry = item(index)
-            var picture = whole
-            if let image = images.first, let x = entry.spotX, let y = entry.spotY, (0...1000).contains(x), (0...1000).contains(y) {
-                picture = Photo.crop(image, spotX: x, spotY: y, share: entry.photoShare, wide: true) ?? whole
-            }
-            let new = Item(detected: entry, photo: picture)
+            let new = Item(detected: entry, photo: picture(entry))
             // Angesehene oder berichtigte Anzahl gilt als bestätigt.
             if counts[index] != nil { new.quantityConfirmed = true }
             context.insert(new)
             new.room = destination
+            // Das Foto vom Typenschild gehört zu seiner Sache.
+            if let label = PhotoFiling.label(of: entry, photos: images.count), let data = Photo.small(images[label], maxSide: 1_400) {
+                let extra = ItemPhoto(data: data)
+                context.insert(extra)
+                extra.item = new
+            }
         }
-        if let whole {
-            let overview = RoomPhoto(data: whole)
+        let now = Date.now
+        for (order, index) in PhotoFiling.room(chosen: chosen.map { analysis.items[$0] }, photos: images.count).enumerated() {
+            guard let data = Photo.small(images[index]) else { continue }
+            let overview = RoomPhoto(data: data)
+            // Ein Hauch Abstand hält die Reihenfolge der Aufnahme.
+            overview.createdAt = now.addingTimeInterval(Double(order) / 1_000)
             context.insert(overview)
             overview.room = destination
         }

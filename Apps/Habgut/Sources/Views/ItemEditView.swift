@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Alle Angaben, die ein Versicherer sehen will. Oben Foto und Name, dann Wert, Beleg und der Rest. Jedes Feld ist frei änderbar.
@@ -12,16 +13,22 @@ struct ItemEditView: View {
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @Bindable var item: Item
 
-    @State private var photoPick: PhotosPickerItem?
-    @State private var receiptPick: PhotosPickerItem?
-    @State private var morePicks: [PhotosPickerItem] = []
+    /// Wofür gerade ein Bild gesucht wird.
+    private enum Target { case main, more, receipt }
+    private enum Field { case own, price }
+
+    @State private var target = Target.main
+    @State private var picks: [PhotosPickerItem] = []
+    @State private var showLibrary = false
+    @State private var showCamera = false
+    @State private var showFiles = false
+    @State private var fileNote: String?
     @State private var date = Date.now
     @State private var hasDate = false
     @State private var warranty = Date.now
     @State private var hasWarranty = false
-    @State private var price = ""
-    @State private var ownValue = ""
-    @FocusState private var typingOwn: Bool
+    @State private var amounts = AmountDraft()
+    @FocusState private var typing: Field?
     @State private var showReceipt = false
     @State private var loaded = false
     @State private var deleted = false
@@ -44,6 +51,18 @@ struct ItemEditView: View {
     }
 
     private var form: some View {
+        ScrollViewReader { reader in
+            fields.onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotReceipt euro`, `foreign` oder `ask` zeigt einen gelesenen Beleg.
+                guard let kind = UserDefaults.standard.string(forKey: "shotReceipt") else { return }
+                suggestion = ReceiptReader.Suggestion(date: .now, amount: 1_299, merchant: "Media Markt",
+                                                      currency: kind == "foreign" ? .foreign("zł") : (kind == "ask" ? .unknown : .euro))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { reader.scrollTo("receipt", anchor: .top) }
+            }
+        }
+    }
+
+    private var fields: some View {
         Form {
             Group {
                 photoSection
@@ -64,7 +83,18 @@ struct ItemEditView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(T("common.done")) { dismiss() }.accessibilityIdentifier("item.done")
+                Button(T("common.done")) {
+                    save()
+                    dismiss()
+                }
+                .accessibilityIdentifier("item.done")
+            }
+            // Die Zifferntastatur hat keine eigene Taste zum Beenden.
+            ToolbarItemGroup(placement: .keyboard) {
+                if typing != nil {
+                    Spacer()
+                    Button(T("common.done")) { typing = nil }.accessibilityIdentifier("item.amount.done")
+                }
             }
         }
         .sheet(isPresented: $showReceipt) { receiptSheet }
@@ -76,13 +106,18 @@ struct ItemEditView: View {
         }
         .onAppear(perform: fillFields)
         .onDisappear(perform: store)
-        .onChange(of: photoPick) { _, pick in
-            Task { if let data = await Self.load(pick), !item.isGone { item.photo = data } }
+        .photosPicker(isPresented: $showLibrary, selection: $picks, maxSelectionCount: target == .more ? 6 : 1, matching: .images)
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { openFile($0) }
+        .fullScreenCover(isPresented: $showCamera) {
+            OnePhotoCamera { image in if let data = Photo.small(image, maxSide: 1_400) { use([data]) } }
         }
-        .onChange(of: morePicks) { _, picks in addPhotos(picks) }
-        .onChange(of: receiptPick) { _, pick in readReceipt(pick) }
-        .onChange(of: price) { _, text in if loaded { item.purchasePrice = Amount.parse(text) } }
-        .onChange(of: ownValue) { _, text in if loaded { item.ownNewValue = Amount.parse(text) } }
+        .alert(fileNote ?? "", isPresented: Binding(get: { fileNote != nil }, set: { if !$0 { fileNote = nil } })) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
+        .onChange(of: picks) { _, new in loadPicks(new) }
+        // Ein Betrag gilt, sobald das Feld verlassen ist, nicht bei jeder Ziffer.
+        .onChange(of: typing) { old, _ in if old != nil { commitAmounts() } }
+        .onChange(of: phase) { _, new in if new != .active { save() } }
         .task(id: phase) { await readPermission() }
     }
 
@@ -96,7 +131,7 @@ struct ItemEditView: View {
                 .formRow()
                 .listRowSeparator(.hidden)
             // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
-            if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images).ruledRow() }
+            if item.photo == nil { sourceMenu(T("edit.photo.add"), .main).ruledRow() }
         } header: {
             // Im Kopf der Gruppe, nicht als Zeile: Eine Zeile bekäme die runden Ecken der Gruppe.
             if let data = item.photo, let image = UIImage(data: data) {
@@ -127,12 +162,22 @@ struct ItemEditView: View {
     private var morePhotosSection: some View {
         Section {
             Group {
-                if item.photo != nil { PhotosPicker(T("edit.photo.change"), selection: $photoPick, matching: .images) }
+                if item.photo != nil { sourceMenu(T("edit.photo.change"), .main) }
                 if !item.extraPhotos.isEmpty { extraPhotos }
-                PhotosPicker(T("edit.photos.more"), selection: $morePicks, maxSelectionCount: 6, matching: .images)
+                sourceMenu(T("edit.photos.more"), .more)
             }
             .ruledRow()
         }
+    }
+
+    private func sourceMenu(_ title: String, _ wanted: Target) -> some View {
+        PhotoSourceMenu(title: title, onFile: wanted == .receipt ? { showFiles = true } : nil,
+                        onCamera: { open(wanted) { showCamera = true } }, onLibrary: { open(wanted) { showLibrary = true } })
+    }
+
+    private func open(_ wanted: Target, _ show: () -> Void) {
+        target = wanted
+        show()
     }
 
     // MARK: Platz in der Wohnung
@@ -232,11 +277,11 @@ struct ItemEditView: View {
 
     /// Solange nichts eingetragen ist, sagt die Zeile, was man hier tun kann, statt „0 €“ zu behaupten.
     private var ownField: some View {
-        let isAsking = ownValue.isEmpty && !typingOwn
+        let isAsking = amounts.own.isEmpty && typing != .own
         let title = isAsking ? T("edit.own.enter") : T("edit.own")
-        return euroField(title, text: $ownValue, isAsking: isAsking, focus: $typingOwn)
+        return euroField(title, text: $amounts.own, field: .own, isAsking: isAsking)
             .contentShape(Rectangle())
-            .onTapGesture { typingOwn = true }
+            .onTapGesture { typing = .own }
             .accessibilityIdentifier("item.own")
     }
 
@@ -261,26 +306,40 @@ struct ItemEditView: View {
                         }
                     }
                 }
-                if let suggestion { reading(suggestion) }
+                if let suggestion { reading(suggestion).id("receipt") }
                 if nothingRead { Text(T("edit.receipt.read.nothing")).font(.subheadline).foregroundStyle(Tone.mute) }
-                PhotosPicker(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), selection: $receiptPick, matching: .images)
+                sourceMenu(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), .receipt)
+                    .accessibilityIdentifier("item.receipt.add")
                 if item.receipt == nil {
                     Toggle(T("edit.receipt.gone"), isOn: $item.receiptUnavailable)
                 } else {
                     Button(T("edit.receipt.remove"), role: .destructive) {
-                        item.receipt = nil
+                        item.setReceipt([])
                         suggestion = nil
+                        nothingRead = false
                     }
                 }
-                euroField(T("edit.price"), text: $price).accessibilityIdentifier("item.price")
+                euroField(T("edit.price"), text: $amounts.price, field: .price).accessibilityIdentifier("item.price")
+                if let foreign = item.foreignPriceText {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("edit.foreign", foreign)).foregroundStyle(Tone.ink)
+                        Text(T("edit.foreign.d")).font(.footnote).foregroundStyle(Tone.mute)
+                        Button(T("edit.foreign.remove")) {
+                            item.foreignPrice = nil
+                            item.foreignCurrency = nil
+                        }
+                        .buttonStyle(.borderless).frame(minHeight: 44)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
                 Toggle(T("edit.date.known"), isOn: Binding(get: { hasDate }, set: { on in
                     hasDate = on
-                    item.purchaseDate = on ? Self.noon(date) : nil
+                    setPurchaseDate(on ? Self.noon(date) : nil)
                 }))
                 if hasDate {
                     DatePicker(T("edit.date"), selection: Binding(get: { date }, set: { new in
                         date = new
-                        item.purchaseDate = Self.noon(new)
+                        setPurchaseDate(Self.noon(new))
                     }), in: ...Date.now, displayedComponents: .date)
                 }
             }
@@ -298,11 +357,13 @@ struct ItemEditView: View {
             Text(T("edit.receipt.read")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
             if let merchant = found.merchant { Text(merchant) }
             if let day = found.date { Text(day.longText) }
-            if let amount = found.amount { Text(Euro.exact(amount)) }
+            if let amount = found.amount { currencyLines(amount, found.currency) }
             Text(T("edit.receipt.read.check")).font(.footnote).foregroundStyle(Tone.mute)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 24) {
                 Button(T("edit.receipt.read.apply")) { apply(found) }.fontWeight(.semibold)
+                    // Erst klären, ob es Euro sind.
+                    .disabled(found.amount != nil && found.currency == .unknown)
                 Button(T("edit.receipt.read.ignore")) { suggestion = nil }
             }
             .buttonStyle(.borderless)
@@ -313,12 +374,35 @@ struct ItemEditView: View {
         .padding(.vertical, 4)
     }
 
+    /// Der Betrag so, wie er auf dem Beleg steht. Ist die Währung nicht zu sehen, fragt Habgut, statt Euro anzunehmen.
+    @ViewBuilder private func currencyLines(_ amount: Double, _ currency: ReceiptCurrency) -> some View {
+        switch currency {
+        case .euro:
+            Text(Euro.exact(amount))
+        case .foreign(let mark):
+            Text(verbatim: "\(Amount.exact(amount)) \(mark)")
+            Text(T("edit.receipt.foreign")).fixedSize(horizontal: false, vertical: true)
+        case .unknown:
+            Text(Amount.exact(amount))
+            Text(T("edit.receipt.currency.ask")).fontWeight(.semibold).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 24) {
+                Button(T("edit.receipt.currency.yes")) { suggestion?.currency = .euro }
+                Button(T("edit.receipt.currency.no")) { suggestion?.amount = nil }
+            }
+            .buttonStyle(.borderless)
+            .frame(minHeight: 44)
+        }
+    }
+
     @ViewBuilder private var receiptSheet: some View {
         NavigationStack {
             ScrollView {
-                if let data = item.receipt, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFit().padding(24)
+                VStack(spacing: 16) {
+                    ForEach(Array(item.receiptPages.enumerated()), id: \.offset) { _, data in
+                        if let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFit() }
+                    }
                 }
+                .padding(24)
             }
             .background(Tone.page.ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showReceipt = false } } }
@@ -359,6 +443,7 @@ struct ItemEditView: View {
                     DatePicker(T("edit.warranty"), selection: Binding(get: { warranty }, set: { new in
                         warranty = new
                         item.warrantyUntil = Self.noon(new)
+                        item.warrantySuggested = false
                     }), displayedComponents: .date)
                     Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.ink : Tone.mute)
                         .fixedSize(horizontal: false, vertical: true)
@@ -382,11 +467,12 @@ struct ItemEditView: View {
         hasWarranty = on
         guard on else {
             item.warrantyUntil = nil
+            item.warrantySuggested = false
             return
         }
         if item.warrantyUntil == nil {
-            // Zwei Jahre ab Kauf ist die gesetzliche Gewährleistung in der EU und die häufigste Frist; der Nutzer prüft sie.
-            warranty = Calendar.current.date(byAdding: .year, value: 2, to: item.purchaseDate ?? .now) ?? .now
+            warranty = Item.suggestedWarranty(from: item.purchaseDate ?? .now)
+            item.warrantySuggested = true
         }
         item.warrantyUntil = Self.noon(warranty)
         // Nur hier, nach dem eigenen Fingertipp, fragt iOS nach Mitteilungen.
@@ -396,12 +482,19 @@ struct ItemEditView: View {
         }
     }
 
+    /// Eine nur vorgeschlagene Garantie zieht mit dem Kaufdatum mit.
+    private func setPurchaseDate(_ new: Date?) {
+        item.setPurchaseDate(new)
+        if let until = item.warrantyUntil { warranty = until }
+    }
+
     // MARK: Rest
 
     private var moreSection: some View {
         Section {
             Group {
                 Button(T("edit.pdf")) {
+                    commitAmounts()
                     let section = Export.Section(title: item.room?.name ?? "", items: [item])
                     if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
                 }
@@ -427,11 +520,10 @@ struct ItemEditView: View {
             .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 4, trailing: 20))
     }
 
-    @ViewBuilder private func euroField(_ title: String, text: Binding<String>, isAsking: Bool = false,
-                                        focus: FocusState<Bool>.Binding? = nil) -> some View {
+    @ViewBuilder private func euroField(_ title: String, text: Binding<String>, field target: Field, isAsking: Bool = false) -> some View {
         let field = HStack(spacing: 6) {
             TextField(isAsking ? "" : "0", text: text)
-                .modifier(OptionalFocus(focus: focus))
+                .focused($typing, equals: target)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                 .accessibilityLabel(title)
@@ -483,63 +575,94 @@ struct ItemEditView: View {
             hasWarranty = true
             warranty = value
         }
-        price = item.purchasePrice.map(Amount.format) ?? ""
-        ownValue = item.ownNewValue.map(Amount.format) ?? ""
-        // Erst nach dem Füllen zählen Änderungen als Eingabe des Nutzers.
-        DispatchQueue.main.async { loaded = true }
+        amounts.fill(from: item)
+        loaded = true
     }
 
-    private func addPhotos(_ picks: [PhotosPickerItem]) {
-        guard !picks.isEmpty else { return }
+    /// Getippte Beträge gelten jetzt.
+    private func commitAmounts() {
+        guard loaded, !deleted, !item.isGone else { return }
+        amounts.commit(to: item)
+    }
+
+    private func loadPicks(_ new: [PhotosPickerItem]) {
+        guard !new.isEmpty else { return }
+        let wanted = target
         Task {
+            var pages: [Data] = []
+            for pick in new { if let data = await Self.load(pick) { pages.append(data) } }
+            picks = []
+            target = wanted
+            use(pages)
+        }
+    }
+
+    /// Bilder aus Kamera oder Mediathek an ihren Platz.
+    private func use(_ pictures: [Data]) {
+        guard let first = pictures.first, !item.isGone else { return }
+        switch target {
+        case .main:
+            item.photo = first
+        case .more:
             // Weitere Fotos (Rückseite, Typenschild, Schaden): nur für die Liste, keine KI.
-            for (index, pick) in picks.enumerated() {
-                guard let data = await Self.load(pick), !item.isGone else { continue }
+            for (index, data) in pictures.enumerated() {
                 let extra = ItemPhoto(data: data)
                 extra.createdAt = Date.now.addingTimeInterval(Double(index) / 1_000)
                 context.insert(extra)
                 extra.item = item
             }
             try? context.save()
-            morePicks = []
+        case .receipt:
+            readReceipt([first], isDocument: false)
         }
     }
 
-    private func readReceipt(_ pick: PhotosPickerItem?) {
+    private func openFile(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let file = try ReceiptFile.load(Data(contentsOf: url))
+            guard !item.isGone else { return }
+            if file.isCut { fileNote = T("receipt.file.cut", "\(file.pages.count)", "\(file.pageCount)") }
+            readReceipt(file.pages, isDocument: file.isDocument)
+        } catch ReceiptFile.Failure.locked {
+            fileNote = T("receipt.file.locked")
+        } catch {
+            fileNote = T("receipt.file.failed")
+        }
+    }
+
+    private func readReceipt(_ pages: [Data], isDocument: Bool) {
+        item.setReceipt(pages, isDocument: isDocument)
+        suggestion = nil
+        nothingRead = false
         Task {
-            guard let data = await Self.load(pick), !item.isGone else { return }
-            item.receipt = data
-            item.receiptUnavailable = false
-            suggestion = nil
-            nothingRead = false
             // Datum und Betrag vom Beleg lesen, nur auf dem iPhone; der Nutzer entscheidet.
-            if let image = UIImage(data: data) {
-                let found = await ReceiptReader.read(image)
-                suggestion = found.isEmpty ? nil : found
-                nothingRead = found.isEmpty
-            }
+            let found = await ReceiptReader.read(pages.compactMap { UIImage(data: $0) })
+            // Inzwischen ersetzt oder entfernt: Dann gehört das Gelesene zu nichts mehr.
+            guard !item.isGone, item.receipt == pages.first else { return }
+            suggestion = found.isEmpty ? nil : found
+            nothingRead = found.isEmpty
         }
     }
 
     private func apply(_ found: ReceiptReader.Suggestion) {
-        if let value = found.date {
-            date = value
+        // Erst übernehmen, was gerade getippt ist, dann den Beleg; sonst überschriebe das Feld ihn beim Verlassen.
+        commitAmounts()
+        item.take(found)
+        amounts.fill(from: item)
+        if let day = item.purchaseDate {
+            date = day
             hasDate = true
-            item.purchaseDate = Self.noon(value)
         }
-        if let value = found.amount {
-            // Der Belegbetrag gilt für alle Stücke zusammen; je Stück wird geteilt.
-            price = Amount.format((value / Double(item.count)).rounded(toPlaces: 2))
-        }
-        if let merchant = found.merchant, !item.note.localizedCaseInsensitiveContains(merchant) {
-            let line = T("edit.merchant.note", merchant)
-            item.note = item.note.isEmpty ? line : "\(line)\n\(item.note)"
-        }
+        if let until = item.warrantyUntil { warranty = until }
         suggestion = nil
     }
 
     /// Gleiches Stück noch einmal (z. B. zweiter Stuhl): alles außer Seriennummer und Beleg.
     private func duplicate() {
+        commitAmounts()
         let copy = Item(name: item.name, category: item.category)
         copy.brandModel = item.brandModel
         copy.quantity = item.quantity
@@ -583,14 +706,25 @@ struct ItemEditView: View {
 
     private func store() {
         guard !deleted, !item.isGone else { return }
+        save()
+        // Nur von Kamera oder Auswahl verdeckt: Der noch leere Eintrag wartet auf sein Foto.
+        if showCamera || showLibrary || showFiles || showReceipt { return }
         // Ein leerer Eintrag, der nie ausgefüllt wurde, wird nicht gespeichert.
         if item.isBlank {
             context.delete(item)
-        } else if let before, before != BackupFile.ItemRecord(item) {
-            ChangeLog.note()
+            try? context.save()
         }
-        try? context.save()
         RoomSetup.refreshReminders(context)
+    }
+
+    /// Eingaben übernehmen und sichern: beim Schließen, beim Blättern und wenn die App in den Hintergrund geht.
+    private func save() {
+        guard loaded, !deleted, !item.isGone else { return }
+        commitAmounts()
+        let now = BackupFile.ItemRecord(item)
+        if let before, before != now, !item.isBlank { ChangeLog.note() }
+        before = now
+        try? context.save()
     }
 
     static func load(_ pick: PhotosPickerItem?) async -> Data? {
@@ -609,48 +743,28 @@ extension Item {
     }
 }
 
-/// Hängt ein Feld an eine Eingabemarke, wenn es eine gibt.
-private struct OptionalFocus: ViewModifier {
-    let focus: FocusState<Bool>.Binding?
-
-    func body(content: Content) -> some View {
-        if let focus { content.focused(focus) } else { content }
-    }
-}
-
-/// Gegenstand-Seite mit Blättern zum vorigen und nächsten Eintrag.
+/// Gegenstand-Seite mit Blättern zum vorigen und nächsten Eintrag (`ItemWalk`).
 struct ItemPager: View {
-    let items: [Item]
-    @State private var index: Int
+    @State private var walk: ItemWalk
 
-    init(items: [Item], start: Item) {
-        let list = items.contains(start) ? items : [start]
-        self.items = list
-        _index = State(initialValue: list.firstIndex(of: start) ?? 0)
-    }
-
-    private func step(_ delta: Int) {
-        var next = index + delta
-        while items.indices.contains(next), items[next].isGone { next += delta }
-        if items.indices.contains(next) { index = next }
-    }
+    init(items: [Item], start: Item) { _walk = State(initialValue: ItemWalk(items: items, start: start)) }
 
     var body: some View {
         NavigationStack {
-            if items.indices.contains(index), !items[index].isGone {
-                ItemEditView(item: items[index])
-                    .id(items[index].id)
+            if let item = walk.current {
+                ItemEditView(item: item)
+                    .id(item.id)
                     .toolbar {
-                        if items.count > 1 {
+                        if walk.items.count > 1 {
                             ToolbarItemGroup(placement: .bottomBar) {
-                                Button { step(-1) } label: { Image(systemName: "chevron.up") }
-                                    .disabled(index == 0)
+                                Button { walk.step(-1) } label: { Image(systemName: "chevron.up") }
+                                    .disabled(!walk.canStep(-1))
                                     .accessibilityLabel(T("pager.previous"))
                                 Spacer()
-                                Text(T("pager.position", "\(index + 1)", "\(items.count)")).font(.footnote).foregroundStyle(Tone.mute)
+                                Text(T("pager.position", "\(walk.position)", "\(walk.items.count)")).font(.footnote).foregroundStyle(Tone.mute)
                                 Spacer()
-                                Button { step(1) } label: { Image(systemName: "chevron.down") }
-                                    .disabled(index >= items.count - 1)
+                                Button { walk.step(1) } label: { Image(systemName: "chevron.down") }
+                                    .disabled(!walk.canStep(1))
                                     .accessibilityLabel(T("pager.next"))
                             }
                         }

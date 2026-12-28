@@ -106,6 +106,7 @@ enum RoomSetup {
         if let last = rooms.map(\.createdAt).max(), last >= room.createdAt { room.createdAt = last.addingTimeInterval(1) }
         context.insert(room)
         try? context.save()
+        ChangeLog.note()
         return room
     }
 

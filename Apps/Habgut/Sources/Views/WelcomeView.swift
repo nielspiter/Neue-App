@@ -1,10 +1,18 @@
 import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Erste Seite der App: ein Wohnzimmer, in dem der Fernseher fehlt, und die Frage, um die es geht. Liegt vor den Fragen des Kerns.
 struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.modelContext) private var context
+    @Environment(ClaimBook.self) private var claim
     let onNext: () -> Void
+    /// Sicherung vom alten iPhone eingelesen: Räume und Liste sind schon da, die Fragen entfallen.
+    let onRestored: () -> Void
+    @State private var importing = false
+    @State private var message: String?
 
     nonisolated static let seenKey = "habgut.welcomeSeen"
     /// Nur vor der ersten Frage und nur, solange der Einstieg nicht gesehen wurde.
@@ -47,6 +55,33 @@ struct WelcomeView: View {
         }
         .bottomAction(isShown: !big) { start }
         .background(Tone.page.ignoresSafeArea())
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
+    }
+
+    private func read(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        do {
+            let file = try BackupFile.open(url)
+            guard Self.restore(file, context: context, claim: claim) else {
+                message = T("restore.unsaved")
+                return
+            }
+            onRestored()
+        } catch {
+            message = BackupFile.message(for: error)
+        }
+    }
+
+    /// Nur Neues: Liegt auf diesem iPhone schon etwas, wird es nicht überschrieben.
+    static func restore(_ file: BackupFile, context: ModelContext, claim: ClaimBook, defaults: UserDefaults = .standard) -> Bool {
+        guard file.restore(into: context, existing: RoomSetup.all(context), overwriting: false).saved else { return false }
+        if claim.draft == nil, let saved = file.claim { claim.set(saved) }
+        defaults.set(true, forKey: RoomSetup.createdKey)
+        ChangeLog.note()
+        return true
     }
 
     private var start: some View {
@@ -56,6 +91,14 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(T("welcome.start"), action: onNext).buttonStyle(MainButton())
                 .accessibilityIdentifier("welcome.start")
+            Button { importing = true } label: {
+                Text(T("welcome.restore")).font(.body.weight(.semibold)).foregroundStyle(Tone.line)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            .accessibilityIdentifier("welcome.restore")
         }
     }
 

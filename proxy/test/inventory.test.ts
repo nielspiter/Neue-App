@@ -22,14 +22,17 @@ test("inventory: schema lists the rooms and categories the app knows", () => {
   assert.match(recipe.system("de"), /Never list people/);
 });
 
-test("inventory: every item carries its place in the first photo", () => {
+test("inventory: every item says in which photo it is and where", () => {
   const item = (recipe.schema as any).properties.items.items;
-  for (const key of ["spot_x", "spot_y"]) {
+  for (const key of ["spot_photo", "spot_x", "spot_y", "label_photo"]) {
     assert.equal(item.properties[key].type, "integer");
     assert.ok(item.required.includes(key));
   }
-  assert.match(recipe.system("de"), /FIRST photo, as whole numbers from 0 to 1000/);
+  assert.match(recipe.system("de"), /Use the FIRST photo whenever/);
+  assert.match(recipe.system("de"), /as whole numbers from 0 to 1000/);
   assert.match(recipe.system("de"), /Both -1/);
+  assert.match(recipe.system("de"), /number of the photo that spot_x and spot_y refer to/);
+  assert.match(recipe.system("de"), /close-up of the type plate or label of exactly this item, otherwise 0/);
 });
 
 test("inventory: every item names a picture for the model of the home", () => {
@@ -39,4 +42,8 @@ test("inventory: every item names a picture for the model of the home", () => {
   const prompt = recipe.system("de");
   for (const shape of SHAPES) assert.ok(prompt.includes(`"${shape}"`), shape);
   assert.match(prompt, /never force a wrong one/);
+});
+
+test("inventory: the same item in several photos is listed once", () => {
+  assert.match(recipe.system("de"), /appears in several photos is ONE entry, never one per photo/);
 });

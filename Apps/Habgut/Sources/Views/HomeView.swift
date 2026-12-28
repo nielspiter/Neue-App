@@ -119,7 +119,8 @@ struct HomeView: View {
                 LineRow(title: T("next.receipt", item.displayName), detail: T("next.receipt.d")) { onItem(item) }
             }
         case .backup:
-            LineRow(title: T("next.backup"), detail: T("next.backup.d")) {
+            let unsaved = BackupNeed(rooms: rooms, lastBackup: lastBackup, lastChange: ChangeLog.last)
+            LineRow(title: T("next.backup"), detail: unsaved.detail) {
                 if let url = BackupFile.write(rooms: rooms) { shared = SharedFile(url: url) } else { notice = T("export.failed") }
             }
             .accessibilityIdentifier("home.backup")
@@ -205,6 +206,7 @@ struct RoomsEditor: View {
             room.createdAt = times[index].addingTimeInterval(Double(index) * 0.001)
         }
         try? context.save()
+        ChangeLog.note()
     }
 }
 

@@ -36,7 +36,7 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Damit du Räume und Sachen für deine Inventarliste fotografieren kannst."
+        NSCameraUsageDescription: "Damit du Räume, Sachen und Belege für deine Inventarliste fotografieren kannst."
         NSFaceIDUsageDescription: "Damit nur du deine Inventarliste öffnen kannst."
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true

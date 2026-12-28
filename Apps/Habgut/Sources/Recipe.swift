@@ -70,7 +70,14 @@ enum AppRecipe {
     @MainActor
     static func services() -> CoreServices {
         CoreText.apply(language: AppLang.current, overrides: KernTexts.own())
-        return CoreServices(config: config, paywall: paywall, demoResult: DemoInventory.data())
+        return CoreServices(config: config, paywall: paywall, demoResult: sampleResult())
+    }
+
+    /// Beispiel-Ergebnis nur für automatische Bildschirmfotos (`-shotScan YES`). Sonst gibt es keins: Ist der Dienst nicht eingerichtet,
+    /// sagt die App das, statt eine fremde Liste als Ergebnis des eigenen Fotos zu zeigen. `-shotNoService YES` fotografiert diese Meldung.
+    static func sampleResult(_ defaults: UserDefaults = .standard) -> Data? {
+        guard defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "shotNoService") else { return nil }
+        return DemoInventory.data()
     }
 
     /// Beispiel für die Bezahlseite: Anzahl und Neuwert aus der mitgelieferten Beispiel-Auswertung, also nie frei erfunden.
@@ -91,10 +98,22 @@ enum AppRecipe {
         )
     }
 
+    /// Was in diesem Raum schon erfasst ist: kurze Namen, die wertvollsten zuerst. Nur ganze Namen, der Dienst nimmt höchstens 280 Zeichen.
+    static func knownItems(_ items: [Item]) -> String {
+        var names: [String] = []
+        for item in items where !item.name.trimmingCharacters(in: .whitespaces).isEmpty {
+            let name = item.shortName
+            guard names.count < 20, !names.contains(name) else { continue }
+            if (names + [name]).joined(separator: ", ").utf16.count > 280 { continue }
+            names.append(name)
+        }
+        return names.joined(separator: ", ")
+    }
+
     /// - Parameter room: Raum, für den fotografiert wird, sonst nil (die KI schlägt einen vor).
     static func scanConfig(room: Room?) -> ScanFlowConfig {
         let roomName = room?.kind.aiName
-        let known = room.map { $0.sortedItems.prefix(20).map(\.name).joined(separator: ", ") } ?? ""
+        let known = knownItems(room?.sortedItems ?? [])
         return ScanFlowConfig(
             title: room?.name ?? T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -107,7 +126,7 @@ enum AppRecipe {
             context: {
                 var values: [String: String] = [:]
                 if let roomName { values["room"] = roomName }
-                if !known.isEmpty { values["known_items"] = String(known.prefix(280)) }
+                if !known.isEmpty { values["known_items"] = known }
                 return values
             },
             capturePrivacyLine: T("scan.privacy")

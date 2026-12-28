@@ -29,6 +29,8 @@ struct ClaimDraft: Codable, Equatable {
     var cause: Cause?
     /// Kennung des Eintrags (Text) → was damit passiert ist.
     var affected: [String: Damage] = [:]
+    /// Kennung → wie viele Stücke betroffen sind, wenn es nicht alle sind („2 von 4 Stühlen“). Ältere Akten haben das Feld nicht: alle.
+    var counts: [String: Int]? = nil
     var policeReference = ""
     var claimNumber = ""
     var done: Set<Step> = []
@@ -47,6 +49,30 @@ struct ClaimDraft: Codable, Equatable {
     func damage(of id: UUID) -> Damage? { affected[id.uuidString] }
     var selectedIDs: Set<UUID> { Set(affected.keys.compactMap(UUID.init(uuidString:))) }
 
+    /// Betroffene Anzahl einer Sache.
+    func portion(of item: Item) -> Portion {
+        guard let count = counts?[item.id.uuidString], count < item.count else { return Portion(item) }
+        return Portion(item, count: count)
+    }
+
+    /// Nur ein Teil ist betroffen; die volle Anzahl braucht keinen Eintrag und zieht mit, wenn die Liste berichtigt wird.
+    mutating func setCount(_ count: Int, of item: Item) {
+        let key = item.id.uuidString
+        guard affected[key] != nil else { return }
+        var all = counts ?? [:]
+        all[key] = count < item.count ? max(count, 1) : nil
+        counts = all.isEmpty ? nil : all
+    }
+
+    /// Was nicht mehr markiert ist, hat auch keine Anzahl.
+    private mutating func dropCounts() {
+        let left = (counts ?? [:]).filter { affected[$0.key] != nil }
+        counts = left.isEmpty ? nil : left
+    }
+
+    /// Betroffene Einträge mit ihrer Anzahl; Summe, PDF und Liste für die Polizei rechnen damit.
+    func portions(in rooms: [Room]) -> [Portion] { items(in: rooms).map { portion(of: $0) } }
+
     /// Betroffene Einträge, die es noch gibt (Gelöschtes zählt nicht mehr mit).
     func items(in rooms: [Room]) -> [Item] {
         rooms.flatMap(\.items).filter { affected[$0.id.uuidString] != nil }
@@ -63,6 +89,7 @@ struct ClaimDraft: Codable, Equatable {
     mutating func toggle(_ id: UUID) {
         let key = id.uuidString
         if affected[key] == nil { affected[key] = cause?.usualDamage ?? .damaged } else { affected[key] = nil }
+        dropCounts()
     }
 
     /// Ganzer Raum: ist schon etwas markiert, wird alles frei; sonst sind alle Stücke betroffen.
@@ -72,6 +99,7 @@ struct ClaimDraft: Codable, Equatable {
         } else {
             for item in items { affected[item.id.uuidString] = nil }
         }
+        dropCounts()
     }
 
     /// Schalter „Ganzer Raum“: Schon Markiertes behält seine Angabe.
@@ -80,6 +108,7 @@ struct ClaimDraft: Codable, Equatable {
             let key = item.id.uuidString
             if isOn { affected[key] = affected[key] ?? cause?.usualDamage ?? .damaged } else { affected[key] = nil }
         }
+        dropCounts()
     }
 
     /// Der erste offene Schritt und seine Nummer; nil, wenn alles erledigt ist.
@@ -95,7 +124,11 @@ struct ClaimDraft: Codable, Equatable {
         if room.items.isEmpty { return T("claim.notlisted") }
         let hit = room.items.filter { affected[$0.id.uuidString] != nil }
         guard let first = hit.first else { return PlanRoom.valueText(room) }
-        if hit.count == 1 { return T(isGone ? "claim.gone.one" : "claim.hit.one", first.shortName) }
+        if hit.count == 1 {
+            let part = portion(of: first)
+            let name = part.isPart ? part.title(first.shortName) : first.shortName
+            return T(isGone ? "claim.gone.one" : "claim.hit.one", name)
+        }
         return T(isGone ? "claim.gone.count" : "claim.hit.count", "\(hit.count)", "\(room.items.count)")
     }
 
@@ -120,7 +153,10 @@ final class ClaimBook {
     init() { draft = Self.load() }
 
     func set(_ new: ClaimDraft?) {
-        draft = new?.isEmpty == true ? nil : new
+        let next = new?.isEmpty == true ? nil : new
+        // Die Akte gehört zur Sicherung: Eine Änderung zählt wie eine an der Liste.
+        if next != draft { ChangeLog.note() }
+        draft = next
         Self.store(new)
     }
 

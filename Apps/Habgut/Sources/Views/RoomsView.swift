@@ -26,7 +26,8 @@ struct RoomsView: View {
         let found = results
         let nothingYet = rooms.allSatisfy { $0.items.isEmpty }
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            // Zeilen entstehen erst, wenn sie ins Bild kommen: Bei 1.500 Sachen lägen sonst 1.500 Fotos auf einmal im Speicher.
+            LazyVStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 12) {
                     title(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
                     if !nothingYet {
@@ -45,9 +46,12 @@ struct RoomsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 24)
                 } else {
+                    let byRoom = Dictionary(grouping: found) { $0.room?.id }
                     ForEach(rooms) { room in
-                        let mine = found.filter { $0.room?.id == room.id }
-                        if !mine.isEmpty { group(room, mine) }
+                        if let mine = byRoom[room.id] {
+                            groupHead(room, mine)
+                            ForEach(mine) { item in row(item) }
+                        }
                     }
                     let loose = found.filter { $0.room == nil }
                     ForEach(loose) { item in row(item) }
@@ -131,26 +135,23 @@ struct RoomsView: View {
     }
 
     /// Raum mit seiner Summe; bei Suche und Filter die Summe der Treffer.
-    private func group(_ room: Room, _ items: [Item]) -> some View {
+    private func groupHead(_ room: Room, _ items: [Item]) -> some View {
         let totals = Totals(items: items)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { onOpen(room) } label: {
-                layout {
-                    Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    if !totals.all.isZero {
-                        Text(totals.sumText).font(.subheadline).foregroundStyle(Tone.mute)
-                    }
+        return Button { onOpen(room) } label: {
+            layout {
+                Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if !totals.all.isZero {
+                    Text(totals.sumText).font(.subheadline).foregroundStyle(Tone.mute)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(PressDim())
-            ForEach(items) { item in row(item) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(PressDim())
         .padding(.top, 16)
     }
 
@@ -322,7 +323,7 @@ struct RoomDetailView: View {
             HStack(spacing: 8) {
                 ForEach(room.photos.sorted { $0.createdAt < $1.createdAt }) { entry in
                     Button { photo = entry } label: {
-                        if let data = entry.data, let image = UIImage(data: data) {
+                        if let data = entry.data, let image = Thumbs.image(data) {
                             Image(uiImage: image).resizable().scaledToFill()
                                 .frame(width: 128, height: 88)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -402,6 +403,7 @@ struct RoomPhotoSheet: View {
                         removing = true
                         context.delete(photo)
                         try? context.save()
+                        ChangeLog.note()
                         dismiss()
                     }
                 }

@@ -96,6 +96,13 @@ struct ClaimView: View {
                 if let shape = item.shape, gone.contains(shape) { draft.toggle(item.id) }
             }
             draft.done = [.police, .cards]
+            // `-shotClaimRoom YES`: ein Raum, darin von mehreren gleichen Stücken nur ein Teil.
+            if UserDefaults.standard.bool(forKey: "shotClaimRoom"),
+               let many = rooms.flatMap(\.items).filter({ $0.count > 1 }).min(by: { $0.count < $1.count }) {
+                draft.toggle(many.id)
+                draft.setCount(1, of: many)
+                openRoom = many.room
+            }
         }
         DispatchQueue.main.async { loaded = true }
     }
@@ -177,7 +184,7 @@ struct ClaimView: View {
     }
 
     @ViewBuilder private func summary(_ reader: ScrollViewProxy) -> some View {
-        let totals = Totals(items: draft.items(in: rooms))
+        let totals = Totals(portions: draft.portions(in: rooms))
         VStack(alignment: .leading, spacing: 0) {
             if totals.itemCount > 0 {
                 sum(totals).padding(.top, 12)
@@ -285,6 +292,7 @@ struct ClaimRoomSheet: View {
                         .accessibilityIdentifier("claim.room.all")
                     ForEach(room.sortedItems) { item in
                         let damage = draft.damage(of: item.id)
+                        let part = draft.portion(of: item)
                         VStack(alignment: .leading, spacing: 0) {
                             Rule()
                             Button {
@@ -295,7 +303,8 @@ struct ClaimRoomSheet: View {
                                     CheckCircle(isOn: damage != nil)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.titleWithCount(item.displayName)).font(.body).foregroundStyle(Tone.ink)
-                                        Text(item.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
+                                        // Bei „2 von 4“ steht hier der Wert der zwei; so rechnet auch die Summe.
+                                        Text(part.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
                                     }
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -320,6 +329,14 @@ struct ClaimRoomSheet: View {
                                 }
                                 .padding(.leading, 40)
                                 .padding(.top, -8)
+                                if item.count > 1 {
+                                    Stepper(T("claim.part", "\(part.count)", "\(item.count)"),
+                                            value: Binding(get: { draft.portion(of: item).count }, set: { draft.setCount($0, of: item) }), in: 1...item.count)
+                                        .font(.subheadline).foregroundStyle(Tone.ink)
+                                        .padding(.leading, 40)
+                                        .padding(.bottom, 12)
+                                        .accessibilityIdentifier("claim.part")
+                                }
                             }
                         }
                     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import ImageIO
 import PDFKit
 import PhotoCore
 
@@ -277,6 +278,31 @@ struct PartTitle: View {
     }
 }
 
+/// Kleine Fassungen der Fotos für Listen: einmal verkleinert statt bei jedem Zeichnen das ganze Foto entpackt.
+enum Thumbs {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 300
+        return cache
+    }()
+
+    /// Längste Seite in Bildpunkten; reicht für 96 Punkte Höhe auch bei quer geschnittenen Bildern.
+    static let maxPixel = 480
+
+    static func image(_ data: Data) -> UIImage? {
+        // Länge und Prüfsumme des Endes unterscheiden Fotos sicher genug; die ganze Datei zu lesen, kostete bei jeder Zeile Zeit.
+        let key = "\(data.count)-\(ZipArchive.crc32(Data(data.suffix(2_048))))" as NSString
+        if let known = cache.object(forKey: key) { return known }
+        let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                       kCGImageSourceThumbnailMaxPixelSize: maxPixel] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let small = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return UIImage(data: data) }
+        let image = UIImage(cgImage: small)
+        cache.setObject(image, forKey: key)
+        return image
+    }
+}
+
 /// Foto eines Stücks; ohne Foto sein Bild aus dem Modell der Wohnung.
 struct ItemThumb: View {
     let data: Data?
@@ -286,7 +312,7 @@ struct ItemThumb: View {
 
     var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
+            if let data, let image = Thumbs.image(data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Tone.soft.overlay {

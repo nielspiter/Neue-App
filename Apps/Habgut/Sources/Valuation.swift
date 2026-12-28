@@ -147,22 +147,15 @@ extension Item {
     }
 
     var count: Int { max(quantity, 1) }
+    /// Alle Stücke dieser Sache; im Schadensfall zählt stattdessen `ClaimDraft.portion`.
+    var whole: Portion { Portion(self) }
 
     /// Heutiger Wert für alle Stücke zusammen.
-    var totalRange: ValueRange {
-        let unit = unitRange
-        return ValueRange(low: unit.low * Double(count), high: unit.high * Double(count))
-    }
-
-    /// Die Spanne, wie sie in der Zeile steht: Geschätztes gerundet, Genaues genau. Summen addieren genau diese Werte,
-    /// damit jede Raumsumme zu den Zeilen darunter passt.
-    var shownRange: ValueRange { isValueApproximate ? totalRange.rounded : totalRange }
-
+    var totalRange: ValueRange { whole.totalRange }
+    /// Wie er in der Zeile steht (`Portion.shownRange`).
+    var shownRange: ValueRange { whole.shownRange }
     /// Kaufpreis für alle Stücke zusammen, getrennt vom heutigen Wert; nil, wenn unbekannt.
-    var purchaseTotal: Double? {
-        guard let price = purchasePrice, price > 0 else { return nil }
-        return price * Double(count)
-    }
+    var purchaseTotal: Double? { whole.purchaseTotal }
 
     var hasReceipt: Bool { receipt != nil }
 
@@ -175,14 +168,11 @@ extension Item {
     /// Anzahl aus dem Foto gezählt und noch nicht bestätigt, z. B. „etwa 60 Bücher“ (Messlatte Nr. 38).
     var isCountEstimated: Bool { !quantityConfirmed && count > 1 }
     /// Summe dieses Eintrags ist eine Schätzung (KI-Wert oder geschätzte Anzahl).
-    var isValueApproximate: Bool { valueSource == .estimated || isCountEstimated }
+    var isValueApproximate: Bool { whole.isValueApproximate }
     /// Wert des Eintrags zum Anzeigen: genau bei eigener Angabe oder Kaufpreis, sonst gerundet mit „etwa“.
-    var valueText: String { totalRange.isZero ? "–" : totalRange.text(approximate: isValueApproximate) }
+    var valueText: String { whole.valueText }
     /// "Sofa", "2 × Regal" oder "etwa 60 × Bücher".
-    func titleWithCount(_ name: String) -> String {
-        if isCountEstimated { return T("qty.about", "\(count)", name) }
-        return count > 1 ? "\(count) × \(name)" : name
-    }
+    func titleWithCount(_ name: String) -> String { whole.title(name) }
     /// Hier sollte der Nutzer noch einmal hinschauen: kein Wert, unsichere Schätzung, gezählte Menge oder kein Name.
     var needsCheck: Bool {
         CheckStatus.isNeeded(name: name, hasValue: valueSource != .none, isUnsure: isUnsureEstimate, isCountOpen: isCountEstimated)
@@ -194,14 +184,7 @@ extension Item {
     /// Name für Listen, auch wenn noch keiner eingetragen ist.
     var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? T("item.unnamed") : name }
     /// Wert mit Herkunft in Worten: "geschätzt 900 bis 1.400 €", "1.199 €", "Kaufpreis 80 €", "noch ohne Wert".
-    var valueLine: String {
-        switch valueSource {
-        case .own where !isCountEstimated: return valueText
-        case .own, .estimated: return T("value.estimated", totalRange.headline(approximate: true))
-        case .purchase: return T("value.purchase", totalRange.headline(approximate: isCountEstimated))
-        case .none: return T("value.none")
-        }
-    }
+    var valueLine: String { whole.valueLine }
     /// KI-Schätzung, bei der die KI selbst unsicher war (oder keine Angabe machte).
     var isUnsureEstimate: Bool { valueSource == .estimated && (aiLevel ?? .low) == .low }
     /// Bezeichnung der Wertquelle für Listen, PDF und Tabelle; eine unsichere Schätzung heißt überall so.
@@ -218,9 +201,69 @@ extension Item {
         var missing: [String] = []
         if photo == nil { missing.append(T("missing.photo")) }
         if purchaseDate == nil { missing.append(T("missing.date")) }
-        if (purchasePrice ?? 0) <= 0 { missing.append(T("missing.price")) }
+        if (purchasePrice ?? 0) <= 0, foreignPriceText == nil { missing.append(T("missing.price")) }
         if receipt == nil, !receiptUnavailable, unitRange.high >= Valuables.receiptWorthFrom { missing.append(T("missing.receipt")) }
         return missing
+    }
+}
+
+/// Eine Sache mit der Anzahl, um die es gerade geht: in der Liste alle Stücke, in der Schadensakte nur die betroffenen.
+/// Alle Werte, Titel und Summen kommen von hier, damit App, PDF und Liste für die Polizei nie verschieden zählen.
+struct Portion {
+    let item: Item
+    let count: Int
+    /// Anzahl nur aus dem Foto gezählt; eine im Schadensfall genannte Anzahl ist nie geschätzt.
+    let isCountEstimated: Bool
+    /// Nur ein Teil der Stücke aus der Liste.
+    var isPart: Bool { count < item.count }
+
+    init(_ item: Item) {
+        self.item = item
+        count = item.count
+        isCountEstimated = item.isCountEstimated
+    }
+
+    /// Vom Nutzer genannte Anzahl, höchstens so viele, wie in der Liste stehen.
+    init(_ item: Item, count: Int) {
+        self.item = item
+        self.count = min(max(count, 1), item.count)
+        isCountEstimated = false
+    }
+
+    var isValueApproximate: Bool { item.valueSource == .estimated || isCountEstimated }
+
+    var totalRange: ValueRange {
+        let unit = item.unitRange
+        return ValueRange(low: unit.low * Double(count), high: unit.high * Double(count))
+    }
+
+    /// Die Spanne, wie sie in der Zeile steht: Geschätztes gerundet, Genaues genau. Summen addieren genau diese Werte,
+    /// damit jede Raumsumme zu den Zeilen darunter passt.
+    var shownRange: ValueRange { isValueApproximate ? totalRange.rounded : totalRange }
+
+    var purchaseTotal: Double? {
+        guard let price = item.purchasePrice, price > 0 else { return nil }
+        return price * Double(count)
+    }
+
+    var valueText: String { totalRange.isZero ? "–" : totalRange.text(approximate: isValueApproximate) }
+
+    var valueLine: String {
+        switch item.valueSource {
+        case .own where !isCountEstimated: return valueText
+        case .own, .estimated: return T("value.estimated", totalRange.headline(approximate: true))
+        case .purchase: return T("value.purchase", totalRange.headline(approximate: isCountEstimated))
+        case .none: return T("value.none")
+        }
+    }
+
+    func title(_ name: String) -> String {
+        if isCountEstimated { return T("qty.about", "\(count)", name) }
+        return count > 1 ? "\(count) × \(name)" : name
+    }
+
+    var needsCheck: Bool {
+        CheckStatus.isNeeded(name: item.name, hasValue: item.valueSource != .none, isUnsure: item.isUnsureEstimate, isCountOpen: isCountEstimated)
     }
 }
 
@@ -272,14 +315,17 @@ struct Totals: Equatable {
 
     init() {}
 
-    init(items: [Item]) {
-        for item in items {
-            let range = item.shownRange
+    init(items: [Item]) { self.init(portions: items.map(Portion.init)) }
+
+    init(portions: [Portion]) {
+        for portion in portions {
+            let item = portion.item
+            let range = portion.shownRange
             all = all + range
             itemCount += 1
-            pieceCount += item.count
+            pieceCount += portion.count
             if item.hasReceipt { receiptCount += 1 }
-            if let paid = item.purchaseTotal {
+            if let paid = portion.purchaseTotal {
                 purchaseSum += paid
                 purchaseCount += 1
             }
@@ -294,8 +340,8 @@ struct Totals: Equatable {
             }
             if item.isValuable { valuables = valuables + range }
             if item.isValuableByHintOnly { valuableHints += 1 }
-            if item.isCountEstimated { countEstimated += 1 }
-            if item.needsCheck { checkCount += 1 }
+            if portion.isCountEstimated { countEstimated += 1 }
+            if portion.needsCheck { checkCount += 1 }
         }
     }
 
@@ -346,6 +392,17 @@ struct SumComparison: Equatable {
     var valuablesShare: Double { insuredSum > 0 ? totals.valuables.high / insuredSum : 0 }
 }
 
+/// Ein Betrag, der gerade getippt wird. Er gilt erst, wenn die Eingabe fertig ist: Sonst stünde nach der „1“ von „1250“
+/// schon 1 € in Liste und Summe, und die Sache rutschte in der Sortierung weg.
+enum AmountEntry {
+    static func text(_ value: Double?) -> String { value.map(Amount.format) ?? "" }
+
+    /// Neuer Wert nach dem Tippen. Unveränderter Text lässt den gespeicherten Wert genau, wie er war.
+    static func finish(_ typed: String, old: Double?) -> Double? {
+        typed == text(old) ? old : Amount.parse(typed)
+    }
+}
+
 /// Beträge eintippen und anzeigen.
 enum Amount {
     /// Liest "1.299,50", "1,299.50", "45 000", "1'299" oder "12.5" als Zahl, egal in welcher Schreibweise.
@@ -371,14 +428,12 @@ enum Amount {
     /// Ganze Zahl mit Tausendertrennung der Sprache, z. B. "45.000" (wird von parse wieder gelesen).
     static func grouped(_ value: Double) -> String { Euro.number(value) }
 
+    /// Mit Tausendertrennung und immer zwei Stellen, ohne Währung, z. B. "1.299,00".
+    static func exact(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(2)).locale(AppLang.locale))
+    }
+
     static func format(_ value: Double) -> String {
         value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(AppLang.locale))
-    }
-}
-
-extension Double {
-    func rounded(toPlaces places: Int) -> Double {
-        let factor = pow(10, Double(places))
-        return (self * factor).rounded() / factor
     }
 }

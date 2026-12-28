@@ -27,7 +27,11 @@ struct HabgutApp: App {
         WindowGroup {
             LockedRoot(lock: lock) {
                 if WelcomeView.isDue(stage: stage, seen: welcomeSeen) {
-                    WelcomeView { withAnimation(.easeInOut(duration: 0.25)) { welcomeSeen = true } }
+                    WelcomeView(onNext: { withAnimation(.easeInOut(duration: 0.25)) { welcomeSeen = true } }, onRestored: {
+                        welcomeSeen = true
+                        // Fragen und Grundriss überspringen: Beides steht schon in der Sicherung.
+                        stage = 2
+                    })
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

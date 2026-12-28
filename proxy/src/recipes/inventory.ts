@@ -21,7 +21,8 @@ export const SHAPES = [
  * Habgut: Raum oder Gegenstand fotografieren → Liste der sichtbaren Gegenstände mit heutigem Neuwert als Spanne.
  * Die App rechnet Summen, Versicherungs-Check und Wertsachen-Grenze selbst und kennzeichnet jeden KI-Wert als
  * Schätzung. Ein eigener Wert des Nutzers ersetzt die Schätzung; Kaufpreis und Beleg bleiben als Nachweis daneben stehen.
- * spot_x/spot_y: Mitte des Gegenstands im ersten Foto (0 bis 1000 von links/oben), -1 wenn dort nicht zu sehen.
+ * spot_photo, spot_x/spot_y: in welchem Foto (ab 1) und wo dort die Mitte des Gegenstands liegt (0 bis 1000 von links/oben); 0 und -1, wenn unklar.
+ * label_photo: Foto, das nur Typenschild oder Etikett dieser Sache zeigt; die App legt es zu der Sache statt zum Raum.
  * Daraus setzt die App Nummern auf das Foto und schneidet je Eintrag ein kleines Bild aus.
  * shape: Form, mit der das Stück im Modell der Wohnung steht. Nur für das Bild; die App kommt auch ohne aus.
  */
@@ -44,8 +45,10 @@ export const recipe: AnalysisRecipe = {
       reason: str,
       valuable: bool,
       serial_hint: str,
+      spot_photo: int,
       spot_x: int,
       spot_y: int,
+      label_photo: int,
       shape: oneOf(...SHAPES),
     })),
     missed_hint: str,
@@ -61,7 +64,7 @@ What to return:
 - is_household: false if the photos show no household contents (e.g. a person only, a landscape, a screenshot, a car from outside). Then return items as an empty list, scene "other", room_guess "other", and explain briefly in note.
 - scene: "room" for a room or part of a room, "single_item" for one object or a label close-up.
 - room_guess: the most likely room. Use "other" if unclear.
-- items: every clearly visible movable item worth listing, the most valuable first, at most 25. Group identical small things into one entry with quantity (e.g. "Dining chairs", quantity 4; "Books, paperback", quantity about the count you can see). Never list people, pets, papers, letters, documents, photos of people or anything shown on screens; do not read or repeat any text from documents. Skip fixed parts of the building (walls, built-in radiators, windows, doors, floors, fitted bathroom fixtures), plants, food and trash. Fitted kitchens: list as one entry "Fitted kitchen" only if clearly visible, with a broad range.
+- items: every clearly visible movable item worth listing, the most valuable first, at most 25. The photos usually show the same room from different sides: an item that appears in several photos is ONE entry, never one per photo. Group identical small things into one entry with quantity (e.g. "Dining chairs", quantity 4; "Books, paperback", quantity about the count you can see). Never list people, pets, papers, letters, documents, photos of people or anything shown on screens; do not read or repeat any text from documents. Skip fixed parts of the building (walls, built-in radiators, windows, doors, floors, fitted bathroom fixtures), plants, food and trash. Fitted kitchens: list as one entry "Fitted kitchen" only if clearly visible, with a broad range.
   - name: short and plain in the user's language, e.g. "Sofa, 3-seater, grey fabric", "LED TV about 55 inches".
   - brand_model: ONLY what you can actually read or recognise without doubt (logo, type plate, unmistakable design). Otherwise an empty string. Never guess a brand.
   - quantity: 1 or more.
@@ -71,7 +74,9 @@ What to return:
   - reason: one short sentence why this range (size, material, visible brand, typical price class). No made-up sources, no "based on recent sales".
   - valuable: true for jewellery, watches, precious metals, art, antiques, collections (stamps, coins), furs, silver cutlery. Never for furniture, electronics or appliances, however expensive. These count as "Wertsachen" with a lower insurance limit.
   - serial_hint: where the owner can find the serial or model number on this kind of item (e.g. "Type plate on the back of the TV, bottom right"), or an empty string for items without one.
-  - spot_x / spot_y: where the centre of the item is in the FIRST photo, as whole numbers from 0 to 1000 (x from the left edge, y from the top edge). For several identical pieces use the centre of the clearest one. Both -1 if the item is not visible in the first photo or you are not sure where it is.
+  - spot_photo: the number of the photo that spot_x and spot_y refer to: 1 for the first photo, 2 for the second and so on. Use the FIRST photo whenever the item is clearly visible there, otherwise the photo that shows it best. 0 if you are not sure where it is.
+  - spot_x / spot_y: where the centre of the item is in that photo, as whole numbers from 0 to 1000 (x from the left edge, y from the top edge). For several identical pieces use the centre of the clearest one. Both -1 if spot_photo is 0. Never give a spot in a close-up of a type plate or label.
+  - label_photo: the number of the photo that is a close-up of the type plate or label of exactly this item, otherwise 0. Use 0 as well if you cannot tell which item the label belongs to.
   - shape: which simple picture stands for the item in a drawn model of the home. Pick the closest one: "sofa", "armchair" (also single chairs), "table" (coffee or side table), "dining_table", "shelf", "tv" (also monitors), "lamp", "rug", "bed", "wardrobe", "desk", "laptop" (also tablets), "dresser" (also sideboards), "stove" (also fitted kitchens and fridges), "washer" (also dryers and dishwashers), "jewelry" (also watches), "books". If none fits, use "other"; never force a wrong one.
 - missed_hint: one sentence on what is probably there but not visible and worth adding by hand (e.g. "Contents of the closed wardrobe: clothing is often the largest item in a bedroom"). Empty string if nothing.
 - confidence: overall confidence for the whole photo.

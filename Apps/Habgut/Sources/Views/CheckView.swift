@@ -45,7 +45,11 @@ struct CheckView: View {
             .sheet(isPresented: $showClaim) { NavigationStack { ClaimView() } }
             .alert(T("check.insured.field"), isPresented: $editSum) {
                 TextField("45.000", text: $sumText).keyboardType(.numberPad)
-                Button(T("common.save")) { insured = Amount.parse(sumText) ?? 0 }
+                Button(T("common.save")) {
+                    insured = Amount.parse(sumText) ?? 0
+                    // Die Summe gehört zur Sicherung.
+                    ChangeLog.note()
+                }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("check.insured.help"))
@@ -235,7 +239,8 @@ struct FilesView: View {
             Button(T("restore.all"), role: .destructive) { apply(file, overwriting: true) }
         } message: { file in
             let change = file.preview(existing: rooms)
-            Text(T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText))
+            let text = T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText)
+            Text(change.other ? "\(text) \(T("restore.other"))" : text)
         }
     }
 
@@ -261,26 +266,27 @@ struct FilesView: View {
 
     private func read(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else { return }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {
-            let file = try BackupFile.decode(Data(contentsOf: url))
+            let file = try BackupFile.open(url)
             // Nur nachfragen, wenn etwas auf dem iPhone überschrieben würde.
-            if file.preview(existing: rooms).updated > 0 {
+            let change = file.preview(existing: rooms)
+            if change.updated > 0 || change.other {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { incoming = file }
             } else {
                 apply(file, overwriting: false)
             }
-        } catch BackupFile.Failure.newerVersion {
-            message = T("export.restore.newer")
         } catch {
-            message = T("export.restore.failed")
+            message = BackupFile.message(for: error)
         }
     }
 
     private func apply(_ file: BackupFile, overwriting: Bool) {
         let done = file.restore(into: context, existing: rooms, overwriting: overwriting)
-        if claim.draft == nil, let saved = file.claim { claim.set(saved) }
+        guard done.saved else {
+            message = T("restore.unsaved")
+            return
+        }
+        if overwriting || claim.draft == nil, let saved = file.claim { claim.set(saved) }
         ChangeLog.note()
         RoomSetup.refreshReminders(context)
         message = T("export.restored", "\(done.added)", "\(done.updated)")
