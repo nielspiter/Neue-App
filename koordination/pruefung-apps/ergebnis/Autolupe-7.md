@@ -68,3 +68,29 @@
 - **Vor dem Hochladen Pflicht (R8):** jetzt Fassung 9 auf den Sammelzweig bringen, veröffentlichen, mit `ki-dienst-pruefen.yml` prüfen.
 - Neue Texte in acht Sprachen nicht gegengelesen, Sicherheitshinweise fachlich nicht geprüft.
 - Wie zuverlässig die KI Farbe, Name und Kennung liest, ist nicht gemessen.
+
+---
+
+# Nachtrag 28.12.2026: K1 bis K6
+
+**Stand:** Zweig `claude/fahrzeugcheck-leitbild`, Commit `4110bdc545828d7b63ca98887da9e4b23f9d7f4d` (vorher `630850c68582e1b9ca86035d2752d2c70a4fdb99`). Mit `[skip ci]`, **kein neuer GitHub-Lauf**; die drei wartenden Läufe sind nicht angefasst und enthalten diesen Nachtrag nicht. Oberfläche weiter nirgends übersetzt; am Code der Ansichten wurde hier nichts geändert.
+
+**Linux (nur Logik und Texte):** vollständiger Lauf mit 146 Tests, 0 Fehler. `check_strings.py` und `store/pruefen.py` ohne Fehler. KI-Anweisung unverändert (Fassung 9).
+
+| Nr. | Änderung | Test |
+|---|---|---|
+| K1 | Eine Verneinung (acht Sprachen) schließt den Rat „laden“ immer aus. Derselbe Fehler steckte in „Nicht tanken“ und „Do not open hood“ (dort: „kein Mangel“); mit behoben. „Hochvoltbatterie nicht laden“ ist jetzt Stopp. „Akku nicht laden“ bleibt klären, mit dem allgemeinen Satz. | `testNegationNeverBecomesAdvice` |
+| K2 | Fernlichtassistent, Leuchtweite, Kurvenlicht: „Das kann teuer werden. Vor dem Kauf in der Werkstatt prüfen lassen.“ Vorglühlampe gehört zum Vorglühen und ist in Rot jetzt Handbuch-Frage wie die Vorglühanlage. | `testLightControlsAndGlowPlugAreNoBulb` |
+| K3 | Vorangestellt: „Ist ein Reifen platt: nicht fahren.“ | `testTyreAndGlowSentencesNameTheDanger` |
+| K4 | Eigener Satz: „Geht sie nicht aus oder blinkt sie, liegt meist ein Defekt vor. Vor dem Kauf in der Werkstatt den Fehlerspeicher auslesen lassen.“ Quelle: [ADAC](https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/benzin-und-diesel/diesel-vorgluehen), vom Prüfer genannt, von mir nicht selbst gelesen. | beide Tests oben |
+| K5 | Die vier Namen des Prüfers, „Ladezustand“ und „High voltage battery“ = laden, nur in Gelb. „Battery voltage low“ und „Batteria scarica“ bleiben Stopp. | `testMoreNamesForALowDriveBattery` |
+| K6 | Alle elf genannten Wörter, dazu „Sedile riscaldato“ und „Podgrzewanie fotela“. „Gas“ allein entwarnt nicht (könnte die Gasanlage sein), nur „Gas low“. | `testMissingDoorBeltAndTankWords` |
+
+**Gegenprobe:** 9 Änderungen (K1, K2, K4, K5, K6) einzeln zurückgebaut, jede ließ ihren Test scheitern. K3 ist nur Text; der alte Satz enthält das Geprüfte nicht.
+
+**Alt gegen neu (Fund 40):** 7.071 Namen (1.071 feste, 6.000 zufällig aus den Wortlisten mit und ohne Gefahrenwort) mal 5 Farben mal 20 (ohne und mit jeder Kennung) = 707.100 Fälle.
+- **Milder: 111 Namen**, alle durchgesehen. Sie gehören zu Tür, Haube, Gurt, Kraftstoff und Sitzheizung (K6) oder leerem E-Auto in Gelb (K5). Kein Name mit Bremse, Öl, Kühlmittel, Rauch, Feuer, Leck, Lenkung oder Airbag darunter.
+- **Strenger: 78 Namen**, durch Verneinung (K1) und Vorglühlampe (K2).
+- Tabelle des Prüfers unverändert: 238 gleich, 31 strenger, 0 milder.
+
+**Offen:** Der Stopp-Text sagt „Rote Warnleuchte“ auch bei Gelb (Nebenbemerkung zu K5); nicht im Auftrag, nicht geändert. Neue Texte nicht gegengelesen.

@@ -1,6 +1,6 @@
 # Kern-Paket 2 (28.12.2026)
 
-Zweig `claude/pruef-kern-paket2`, Stand **f27b18a29db12d489512bad6a4943bf35d63361a** (Nachbesserung unten; davor e628bc3ed0dad2a0d96becc75608721b0d97d823), auf Paket 1 (e192a9dbcde3c51c50b347997dbdcf55f5aea83c, unverändert). Übernahme: `koordination/KERN-PAKET.md`, Abschnitt „Paket 2, noch nicht übernehmen“.
+Zweig `claude/pruef-kern-paket2`, Stand **bda5146f55669a6ecdfd61f722ff583dfd7c9eaa** (Nachbesserung unten; davor e628bc3ed0dad2a0d96becc75608721b0d97d823), auf Paket 1 (e192a9dbcde3c51c50b347997dbdcf55f5aea83c, unverändert). Übernahme: `koordination/KERN-PAKET.md`, Abschnitt „Paket 2, noch nicht übernehmen“.
 
 **Offen:** Kern-Tests im Lauf **52284302332** (wartet, prüft nur den Stand e628bc3ed), ein Mac-Lauf für die Nachbesserung und deren Prüfung. Oberfläche und Zusammenbau sind noch nie übersetzt worden, unter Linux ist nur die Schreibweise geprüft.
 
@@ -58,3 +58,7 @@ Zweig `claude/pruef-kern-paket2`, Stand **f27b18a29db12d489512bad6a4943bf35d6336
 - **Noch ohne Fassung, nicht beauftragt:** allergy, declutter, exercise, hair, keto, letter, listing, menu, mold, outfit, petfood, pethealth, physique, pregnancy, repairquote, sheetmusic, smile, vegan, zeilenweise.
 - **Geprüft:** Alle Kern-Dateien beider Stände unter Linux ohne Schreibfehler, Tests zu Preisen und Zwischenspeicher 0 rot. Die beiden neuen Oberflächen-Tests sind noch nie gelaufen, die Oberfläche nie übersetzt.
 - **Übernahme neu gerechnet:** neuer Konflikt nur bei Formwerk (`ScanFlow.swift`) und Wiederwert (`ScanFlow.swift`, `DiscoveryView.swift`); die Lösung steht in der Anleitung.
+
+### Mac-Lauf des Koordinators auf f27b18a29
+Übersetzt, 174 Tests, einer rot: `testBackgroundFollowsTheAppearance` in Hell (Wert 0.0). Im Code zeichnet die Ansicht den Grund der App; der alte Test prüfte die Deckkraft nicht, Durchsichtigkeit galt als dunkel. Die genaue Ursache ist nicht nachgemessen.
+Neu in 483e6476fef8f77ed321b77dcfe7ddfeb1c2c0be (Weg B) und bda5146f55669a6ecdfd61f722ff583dfd7c9eaa (Weg A), nur Tests: Messung im echten Fenster vor Magenta, Deckkraft Pflicht, Gegenproben für schwarzen, weißen und fehlenden Grund sowie verschobene und fehlende Taste. Auf dem Mac noch nicht gelaufen.

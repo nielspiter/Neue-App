@@ -113,7 +113,7 @@ Beides sind keine Kern-Dateien. Für alle 54 Zweige gerechnet: kein Konflikt.
 # Paket 2, noch nicht übernehmen (28.12.2026)
 
 **Erst nach Paket 1, nach grünen Kern-Tests und nach dem Ja des Prüfers.**
-Zweig `claude/pruef-kern-paket2`, Commit `f27b18a29db12d489512bad6a4943bf35d63361a`.
+Zweig `claude/pruef-kern-paket2`, Commit `bda5146f55669a6ecdfd61f722ff583dfd7c9eaa`.
 Der Lauf 52284302332 prüft den Stand davor (`e628bc3ed0dad2a0d96becc75608721b0d97d823`). Die Nachbesserung am Ladebildschirm und am Abbrechen ist darin nicht enthalten und braucht noch einen Mac-Lauf.
 
 **Inhalt**
@@ -134,13 +134,13 @@ grep -c 'static func apply(language' Packages/PhotoCore/Sources/PhotoCore/Config
 **Ausgabe 1, Weg A (40 Apps):**
 
 ```
-git diff --binary f007f6ccbf257b416d98a32bb54adf3f91162e78 f27b18a29db12d489512bad6a4943bf35d63361a -- Packages/PhotoCore | git apply --3way --index
+git diff --binary f007f6ccbf257b416d98a32bb54adf3f91162e78 bda5146f55669a6ecdfd61f722ff583dfd7c9eaa -- Packages/PhotoCore | git apply --3way --index
 ```
 
 **Ausgabe 0, Weg B:** Boerse, Hausakte, Hausrunde, Heimtunnel, Lichtprobe, Lichtung, Notenpult, Preiswacht, Schaltpult, SchlafTagebuch, Startbahn, Verabredet, Vorfahrt, Wortlaut, Wiederwert, Paketlotse, Monatsrest (17 Apps)
 
 ```
-git diff --binary e192a9dbcde3c51c50b347997dbdcf55f5aea83c 9c4166bf8b7a7a73f09da5245afaf18d6628f382 -- Packages/PhotoCore | git apply --3way --index
+git diff --binary e192a9dbcde3c51c50b347997dbdcf55f5aea83c 483e6476fef8f77ed321b77dcfe7ddfeb1c2c0be -- Packages/PhotoCore | git apply --3way --index
 ```
 
 Danach wie bei Paket 1: Konflikte anzeigen, nach Marken suchen, `python3 scripts/check_strings.py`, committen. Den falschen Weg erkennt man an Konflikten in `L10n.swift` und `AppConfig.swift`; dann mit `git reset --hard` zurück, aber nur, wenn der Stand davor committet war.
