@@ -175,3 +175,84 @@ Mac: Bau und 176 Tests. iPhone: Kameraabbruch und gesperrte Kamera, Texterkennun
 ## 6. Für alle Apps
 
 Wer Zahlen liest: „8/10 minuti“ (Spanne, kein Bruch) und „1 taza y media“ in die Tests. Wer Rezeptdaten von Webseiten liest: Personenzahl als Liste aus Zahl und Text.
+
+---
+
+# 28.12., Funktion nach Lauf 2
+
+Frischer Blick auf den Umbau, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft: R1 bis R4, K1 bis K12, neue Fehler.
+**Stand:** `claude/rezepte-leitbild`, Commit `728a185c0f34a6343257e66831233ec122ffabea`, verglichen mit `0453f18dc`.
+
+**Urteil: Funktion am Quelltext bestanden.** 0 schwer, 0 mittel, 11 kleine Restpunkte. R1 bis R4 sind behoben. Die Freigabe hängt noch am Mac: **Lauf 52202368454 wartete um 01:32 UTC weiter auf einen Mac.** Ob die Ansichten übersetzen und die 193 Tests grün sind, ist offen. Der Prüfzweig `b6f834025` enthält denselben App- und Kern-Stand.
+
+## 1. Erste Messung mit neuen Zeilen
+
+Geschrieben, bevor Bericht, Muster und Tests angesehen wurden. Zeilen sind selbst verfasst, nicht aus echten Rezepten abgeschrieben.
+
+| Liste | Ergebnis |
+|---|---|
+| 104 schwierige Zutaten, 8 Sprachen („einhalb“, Schrägstrich, Grad und Minuten im Namen) | **1 Zahl still falsch** („7/8 fette di pancetta“ → 0,875). 3 Zeilen gelten ohne Menge als sicher („kilo y medio de mejillones“, „litr i pół rosołu“, „tweeënhalve eetlepel suiker“). 3 sind mehrdeutig und werden als Bruch gelesen („3/4 Karotten“, „2/3 Zehen“, „3/4 foglie“). 25 werden nachgefragt, meist Schrägstrich-Mengen |
+| 30 Temperaturen, Gasstufen, Zeiten zwischen den Zutaten | 30 von 30 richtig: nicht umgerechnet, nicht als Zutat |
+| 57 Zeitangaben | 46 richtig, 11 anders als erwartet, alle zu kurz außer einer konstruierten Zeile („Gas Stufe 3 1/2 Stunde“ → 3½ Stunden). Siehe L1, L2 |
+| 28 Portionsangaben von Webseiten | keine falsch; 2 unnötig als unbekannt gefragt („für 4“, Zahl als eigenes Datenfeld) |
+| Einkauf: 16 neue Gruppen und alle Gruppen vom letzten Mal | nichts Falsches mehr zusammengezählt; Allergie-Zusätze bleiben immer getrennt |
+
+Die 85 + 136 Zeiten und rund 420 Zutaten vom letzten Mal nochmals gerechnet: keine Zeile schlechter als vorher.
+
+**Fragt die App zu oft?** Nein. 125 gewöhnliche, saubere Zeilen in acht Sprachen: **2 Rückfragen (1,6 %)**, beide sinnvoll (Dose ohne Größe). Auffällig bleibt nur, dass jede Zeile mit „nach Geschmack“, „q.b.“, „to taste“ oder „etwas“ gefragt wird (10 von 10, auch früher schon so). In italienischen Rezepten sind das oft zwei bis drei Fragen je Rezept, siehe L6.
+
+## 2. R1 bis R4 und die kleinen Punkte
+
+| Punkt | Ergebnis |
+|---|---|
+| R1 „y media“ nach der Einheit | **behoben**, auch × 2 („2 tazas y media“ → 5 Tassen); bei unbekanntem Gefäß („1 vaso y medio“) Rückfrage |
+| R2 Schrägstrich | **behoben**: „8/10 minuti“ 8 Min., „15/20 Min.“ 15 Min.; „4/5 cucchiai“, „5/6 pomodorini“ werden nachgefragt |
+| R3 Personenzahl | **behoben**: `["1","1 Springform"]`, `["24","24 mini muffins"]` unbekannt mit Originalangabe, `["4","4 people"]` = 4 |
+| R4 Temperatur als Zutat | **behoben** in allen acht Sprachen; im Text wird daraus ein Schritt, bei Webseiten bleibt die Zeile wörtlich stehen und wird nicht gekauft |
+| K1, K2, K3, K5, K6, K8, K9, K10, K11, K12 | behoben. Der Satz zur Sicherung sagt in allen acht Sprachen, dass Fotos, Kochbücher und Plan fehlen und nichts zurückgespielt wird |
+| K4 Zeiten | die genannten behoben, Rest L1 |
+| K7 alte Rezepte | behoben durch Hinweis, siehe L7 |
+
+## 3. Kleine Restpunkte
+
+| Nr. | Punkt |
+|---|---|
+| L1 | Halbe hinter der Einheit bei Minuten und in Sonderformen: „2 minuti e mezzo“, „10 minutes et demie“, „dez minutos e meio“ ohne die halbe Minute; „Zwei Stunden und eine halbe“ → 2 Std.; „1 hora e 45“ → 1 Std.; „one-and-a-half hours“ mit Bindestrichen → 30 Min. Der Knopf nennt die Dauer vor dem Start |
+| L2 | „2/3 ore“, „2/3 heures“ (meist „zwei bis drei Stunden“) → 40 Min. Folgt der Empfehlung der letzten Nachprüfung; besser: vor Stunden in der Mehrzahl („ore“, „heures“) als Spanne lesen, „2/3 d'heure“ und „2/3 Stunde“ als Bruch |
+| L3 | **Neu:** „1 kg 405 Mehl“ → 1,405 kg, „1 l 100 % Apfelsaft“ (mit Leerzeichen vor %) → 1,1 l „% Apfelsaft“, beides sicher. „405er“, „100%“ und „3,5 %“ sind richtig. Nur anhängen, wenn danach „de“, „di“, „d'“ oder g/ml folgt |
+| L4 | **Neu:** Eine Zutat, die mit einer Zeit beginnt („2 Std. eingeweichte Cashews“), gilt als Zeitangabe. Sie bleibt sichtbar, fehlt aber auf der Einkaufsliste, ohne Hinweis |
+| L5 | „kilo y medio de …“, „litr i pół …“, „tweeënhalve …“ und „7/8 fette“ siehe oben. „mezzo chilo“, „półtora litra“, „półtora kilograma“: Zahl richtig, Einheit bleibt im Namen |
+| L6 | „Sale q.b.“, „Salz nach Geschmack“: Rückfrage „Welche Menge?“ ist überflüssig, wenn die Zeile keine Ziffer enthält |
+| L7 | „Diese Portionenzahl war vielleicht nur geschätzt“ erscheint auch bei richtigen alten Rezepten für 1 oder 2 Personen. Vorsichtig formuliert, verschwindet nach einmal „Bearbeiten“ und „Sichern“, ändert nichts, betrifft nur Rezepte aus älteren Ständen |
+| L8 | „1 EL Honig“ + „evtl. 1 EL Honig“ → „ca. 2 EL Honig“; das „evtl.“ geht verloren |
+| L9 | „1 cucharada y media cebolla“ (ein Löffel und eine halbe Zwiebel) → 1,5 EL Zwiebel; „1 cup and half an onion“ ebenso. Seltene Schreibweise |
+| L10 | „5–10′ anbraten“ nimmt den oberen Wert (10 Min.), sonst gilt der untere |
+| L11 | „300 g circa di ricotta“ behält „circa di“ im Namen; „Contains nuts“ ohne Doppelpunkt gilt als Zutat |
+
+## 4. Geänderte Erwartungen
+
+**Zehn eigene des Bauers:** Neun sind berechtigt, eine ist unschädlich.
+
+| Änderung | Urteil |
+|---|---|
+| Sieben Mengen mit Schrägstrich: Rückfrage statt Spanne | berechtigt. „5/6 cup“ kann ein Bruch sein; nachfragen ist sicherer. Nicht verschwiegen |
+| „2 c. flour“ bleibt wörtlich | berechtigt. „c.“ heißt je nach Sprache Tasse oder Löffel; Zahl und Umrechnung stimmen, nur zählt es nicht mit „cup“ zusammen |
+| „1/2 minuto“ = 30 Sekunden | berechtigt, echter Bruch |
+| „3 min. gereifte Bananen“ gestrichen | als Zeile künstlich, die Streichung verdeckt aber eine echte, seltene Lücke (L4) |
+
+**Acht in `ZeilenTests.swift`:** alle berechtigt, keine Abschwächung.
+
+| Zeile | Neu | Urteil |
+|---|---|---|
+| „1 Msp. Muskat“ | Msp. statt Prise | richtig, das Wort des Rezepts bleibt |
+| „le zeste d'un citron“ | 1 | richtig |
+| „Farina 00 250 g“ | 250 g | richtig; dazu folgerichtig aus der Liste „unsicher“ entfernt |
+| „un etto di prosciutto“ | 100 g | richtig |
+| „evtl. 2 EL Zucker“, „eventuell 1 Chili“ | gelesen | richtig, „evtl.“ bleibt im Rezept sichtbar (Einkauf L8) |
+| „12/15 Minuten“ | Timer 12 Min. | richtig, gleiche Form wie „8/10 minuti“ |
+
+Kein Test entfernt: 139 + 37 alte, 17 neue.
+
+## 5. Nicht prüfbar
+
+Mac: Bau und Tests (Lauf wartet). Fotos: keine vom neuen Stand; Lauf 52199400648 zeigt noch Lauf 1. iPhone: Kamera, Texterkennung, Teilen-Blatt, Timer bei gesperrtem Bildschirm. In den geänderten Ansichten beim Lesen kein Übersetzungsfehler gefunden. `check_strings.py`: „Übersetzungen OK“.
