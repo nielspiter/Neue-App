@@ -181,3 +181,35 @@ Bau und alle 115 Tests mit Xcode, Kamera, Käufe, Erinnerung, Löschen bei zuvor
 **Vor dem Hochladen:** KI-Adresse gesetzt (der Ablauf warnt nur), Rezept Fassung 2 veröffentlicht, Platzhalter in Datenschutz- und Hilfeseite ausgefüllt.
 
 **Nächster Schritt:** CI 52193501918 abwarten, P1 beheben, P2 bis P5 mitnehmen.
+
+---
+
+# 28.12., Nachbesserung Lauf 1
+
+Stand `e2d5dcf09` gegen `d09797e21`, gleicher Prüfer wie beim Abschnitt davor. Nur die Änderungen.
+
+**Urteil: Funktion am Quelltext bestanden, Vorbehalt Xcode.** P1 ist behoben, kein schwerer oder mittlerer Mangel mehr. Bau und Tests fehlen: CI 52197125068 (Prüfstand `1d8ac4ee3`, App gleich) wartete bei Abgabe noch auf einen Mac, der ältere Lauf 52193501918 wurde abgebrochen. Erst ein grüner Lauf macht das Urteil endgültig.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Menge auf der Liste | bestanden, nachgerechnet | In 8 Sprachen je vier Fälle: ohne Schritt mit „Ja“, eigener Schritt vorher, eigener Schritt danach, „Nur hier merken“. Die Menge steht genau dann in der Liste, wenn sie soll, auch ohne Preis („Preis offen“). Der Satz auf der Seite richtet sich danach (Farbziel `promise`) |
+| P1 Zufallsfolgen | bestanden | 3.000 Folgen, rund 120.000 Schritte mit Farbe, Preis, Kaufen, Zurücknehmen, Löschen, Probe entfernen: Budget und Listen widersprechen sich nie, Farbe nie doppelt. Eine seltene Abweichung zur eigenen Rechnung: R4 |
+| P2 „ohne Bohren“ | bestanden | hohe Möbel behalten den Hinweis |
+| P3 flache Möbel, Vorhänge, TV | gemeldete Fälle bestanden | Teppich, Pouf, Lowboard ohne Hinweis; „Nuove tende“, „TV an die Wand“ mit Hinweis; siehe R1 |
+| P4 eigene Notiz | bestanden am Quelltext | Frage mit altem und neuem Text, eigener Text bleibt |
+| P5 „Stimmt so“ | bestanden am Quelltext | nur bei reiner Annahme |
+
+**Gelesen:** Oberfläche, Speicherteile und neue Tests, kein Typ- oder Übersetzungsfehler gefunden. `check_strings.py` OK, 444 Texte mit gleichen Platzhaltern in 8 Sprachen. Vorhandene Tests unverändert; die neuen Tests des Bauers habe ich gelesen, nicht ausgeführt.
+
+## Einordnung: „bis zu … über dem Budget“ bei fehlendem Farbpreis
+Ja, der Satz ist dann falsch, aber **klein**. Nachgerechnet: Budget 500 €, Schritte 400–600 €, Farbe ohne Preis: „bis zu 100 € über dem Budget“, mit Farbe kann es mehr sein. Nötig sind drei Dinge zugleich: eine Spanne, die das Budget kreuzt, ein Farbschritt und kein Preis dafür. Der Fehler beträgt nur den Farbpreis, die App sagt schon, dass es über das Budget gehen kann, und die Einkaufsliste nennt den fehlenden Preis. In den übrigen gerechneten Fällen stimmt der Text. Lösung: bei fehlendem Preis „kann über dem Budget liegen, Farbpreis fehlt noch“.
+
+## Mängel, alle klein
+- **R1, neu, zuerst beheben:** Hängende flache Möbel verlieren den Bohrhinweis. „Schwebendes Lowboard, an der Wand montieren“, „Lowboard an die Wand hängen“, „Floating TV unit“ und „Meuble TV suspendu“ haben jetzt gar keinen Hinweis, vorher hatten sie einen. Gelegentlich, und hier wird wirklich gebohrt; die App behauptet aber nichts Falsches. Lösung: „schwebend, hängend, an der Wand, floating, wall-mounted, suspendu …“ in Name und Beschreibung setzt den Bohrhinweis auch bei flachen Möbeln.
+- **R2, neu:** „Yellow cabinet“ gilt als „low cabinet“ und verliert Kipp- und Bohrhinweis. Ebenso „Tv-kast hoog“. Nur ganze Wörter vergleichen.
+- **R3:** Satz „bis zu … über dem Budget“, siehe oben.
+- **R4, sehr selten:** Farbschritt ohne Preis gekauft, danach Farbprobe entfernt, danach Preis eingetragen: Der Schritt gilt wieder als „noch zu kaufen“ (StepForm, `bought` nur bei Dingen mit Preis).
+
+**Strom:** kein Hinweis weggefallen; Wand- und Deckenlampe behalten ihn auch bei „ohne Bohren“.
+
+**Wartet auf Fotos:** Frage beim Sichern der Farbe, „Preis offen“ in der Liste, „Stimmt so“, Frage zur eigenen Notiz.
