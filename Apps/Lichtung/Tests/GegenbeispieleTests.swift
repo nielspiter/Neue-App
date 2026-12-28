@@ -167,7 +167,8 @@ final class GegenbeispieleTests: XCTestCase {
                      "KW 45/27", "EXP 12 27", "24 Monate Garantie, Kauf 03.05.2025", "Gutschein, 3 Jahre gültig", "Gutschein\nein Jahr gültig ab Kauf 03.05.2025",
                      "2 year warranty", "garantie 2 ans", "garantía de 3 años", "garanzia 24 mesi", "garantia de 2 anos", "2 jaar garantie", "gwarancja 24 miesiące",
                      // Kürzel, Jahreszeiten, Haltbarkeit (Nachprüfung 28.12.2026, S3)
-                     "Garantie 24 Mon.", "2 J. Garantie", "expires in 24 months", "läuft in 3 Jahren ab", "bis Mitte 27", "bis Herbst 27", "bis Anfang 28", "MHD 03 28", "Vignette 27"]
+                     "Garantie 24 Mon.", "2 J. Garantie", "expires in 24 months", "läuft in 3 Jahren ab", "bis Mitte 27", "bis Herbst 27", "bis Anfang 28", "MHD 03 28", "Vignette 27",
+                     "Garantie: 24 Mon", "24 Mon Garantie", "jusqu’à mi-27", "été 27", "do końca 27", "do lata 27", "do połowy 27", "zima 27", "bis Sommer 27 €10 Rabatt"]
         for text in texts {
             var r = LibraryReport()
             let item = LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
@@ -179,12 +180,29 @@ final class GegenbeispieleTests: XCTestCase {
         }
         // Gegenprobe: ohne Datum oder mit einem vergangenen bleibt es ein alter Screenshot.
         for text in ["Rezept Linsensuppe", "Arzttermin 12.03.2026", "Highscore 98 Punkte", "Pizza 9.50 €", "Summe 12.80", "Treffen 9.35 Uhr", "iOS 17.40", "Bus 10:45",
-                     "Nov 27, 2025", "gültig bis 09/25", "gültig 01/24-09/25", "bis Ende 25", "Garantie abgelehnt", "Urlaub 3 Jahre her", "KW 45", "Mo. 24. Mon.", "Mitte 25", "MHD 03 25", "Vignette 25"] {
+                     "Nov 27, 2025", "gültig bis 09/25", "gültig 01/24-09/25", "bis Ende 25", "Garantie abgelehnt", "Urlaub 3 Jahre her", "KW 45", "Mo. 24. Mon.", "Mitte 25", "MHD 03 25", "Vignette 25",
+                     // Zahl ohne Jahr nach einem Wort aus der Liste, „seit“ und Wochentage (Nachprüfung 28.12.2026, R1)
+                     "Zimmer 28", "Hotel Post Zimmer 42", "Zimt 50 g", "Winter 35 €", "Sommer 30 Grad", "Fall 40% off", "Anfang 45 Minuten", "Sommer 45", "Herbst 40", "Mi 28. Mai", "Mi 30. April",
+                     "Läuft seit 3 Jahren", "valid Sun 18 Mon 19", "summer 30 degrees", "early 30s", "il a été 28", "verano 35 €", "lente 35 mm", "inizio 30 min", "verão 30 graus",
+                     "zomer 30 graden", "połączenie 30", "konieczne 30", "lata 30"] {
             var r = LibraryReport()
             r.items = [LibItem(id: "s", bytes: 1, date: old, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)]
             r.readings = ["s": ScreenshotReading(finding: ExpiryParser.evaluate(text: text, captured: old), latest: ExpiryParser.furthestDay(in: text, captured: old))]
             r.placeScreenshots(now: now)
             XCTAssertEqual(r.oldScreenshots.count, 1, text)
+        }
+    }
+
+    /// „Mi“ ist Mittwoch und keine Jahresmitte: Beide Karten sind vorbei (Nachprüfung 28.12.2026, R1).
+    func testWednesdayTicketIsExpired() {
+        let taken = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 20))!
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22))!
+        for text in ["Bordkarte\nLH 123\nFRA MUC\nMi 28. Oktober 2026", "Bordkarte\nLH 123\nFRA MUC\nDo 29. Oktober 2026"] {
+            var r = LibraryReport()
+            r.items = [LibItem(id: "s", bytes: 1, date: taken, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)]
+            r.readings = ["s": ScreenshotReading(finding: ExpiryParser.evaluate(text: text, captured: taken), latest: ExpiryParser.furthestDay(in: text, captured: taken))]
+            r.placeScreenshots(now: now)
+            XCTAssertEqual(r.expired.count, 1, text)
         }
     }
 

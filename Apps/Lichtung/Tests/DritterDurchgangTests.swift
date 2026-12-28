@@ -29,7 +29,7 @@ final class DritterDurchgangTests: XCTestCase {
     }
 
     private func store(_ library: FakeLibrary, _ report: LibraryReport) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {})
+        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
         s.report = report
         return s
     }
@@ -164,7 +164,7 @@ final class DritterDurchgangTests: XCTestCase {
     func testResetDuringScanStartsANewOne() async throws {
         let fresh = try report(["neu"])
         let gate = Gate()
-        let store = LibraryStore(demo: false, library: FakeLibrary(["neu"]), defaults: defaults, cancelReminder: {}, scanner: {
+        let store = LibraryStore(demo: false, library: FakeLibrary(["neu"]), defaults: defaults, cancelReminder: {}, folder: ownFolder, scanner: {
             // Nur die erste Durchsicht wartet, bis „Alle Daten löschen“ dazwischenkam.
             if await gate.enter() == 1 { await gate.wait() }
             return fresh

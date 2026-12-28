@@ -23,7 +23,7 @@ final class VierterDurchgangTests: XCTestCase {
     }
 
     private func store(_ library: FakeLibrary, _ report: LibraryReport) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {})
+        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
         s.report = report
         return s
     }

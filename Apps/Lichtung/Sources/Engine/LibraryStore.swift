@@ -69,9 +69,12 @@ final class LibraryStore {
     @ObservationIgnored private let cancelReminder: () -> Void
     /// Ersatz für die echte Durchsicht in den Tests.
     @ObservationIgnored private let scanner: (() async -> LibraryReport)?
+    /// Wohin Gelesenes und die letzte Durchsicht gespeichert werden; nil = Zwischenspeicher der App.
+    @ObservationIgnored private let folder: URL?
 
     init(demo: Bool = DemoLibrary.isOn, library: PhotoLibraryServing = SystemPhotoLibrary(), defaults: UserDefaults = .standard,
-         cancelReminder: @escaping () -> Void = LibraryStore.removeReminder, scanner: (() async -> LibraryReport)? = nil) {
+         cancelReminder: @escaping () -> Void = LibraryStore.removeReminder, folder: URL? = nil, scanner: (() async -> LibraryReport)? = nil) {
+        self.folder = folder
         self.scanner = scanner
         isDemo = demo
         self.library = library
@@ -375,8 +378,9 @@ final class LibraryStore {
         guard hasAccess else { return }
         if report == nil {
             // Die letzte Durchsicht sofort zeigen und im Hintergrund erneuern.
+            let folder = folder
             if !Self.ignoresChanges, !isScanning,
-               let saved = await Task.detached(priority: .userInitiated, operation: { ReportArchive.load() }).value, report == nil {
+               let saved = await Task.detached(priority: .userInitiated, operation: { ReportArchive.load(in: folder) }).value, report == nil {
                 install(saved)
                 await sync()
             }
@@ -434,7 +438,7 @@ final class LibraryStore {
         guard started == epoch else {
             // Inzwischen „Alle Daten löschen“: Das alte Ergebnis verwerfen und gleich neu beginnen, sonst bliebe der Start bei
             // „sieht deine Mediathek durch“ stehen (Nachprüfung 22.12.2026, Fehler 4.6).
-            FileCache.clear()
+            FileCache.clear(in: folder)
             isScanning = false
             await scan()
             return
@@ -454,15 +458,15 @@ final class LibraryStore {
     /// Speichert im Hintergrund. Kam „Alle Daten löschen“ dazwischen, wird gleich wieder aufgeräumt.
     private func remember(_ report: LibraryReport, readings: Bool = false) {
         guard scanner == nil else { return }
-        let started = epoch
+        let started = epoch, folder = folder
         Task { [weak self] in
             await Task.detached(priority: .utility) {
-                if readings { ReadingCache.save(report.readings) }
-                ReportArchive.save(report)
+                if readings { ReadingCache.save(report.readings, in: folder) }
+                ReportArchive.save(report, in: folder)
             }.value
             guard let self, started != self.epoch else { return }
-            ReadingCache.clear()
-            ReportArchive.clear()
+            ReadingCache.clear(in: folder)
+            ReportArchive.clear(in: folder)
         }
     }
 
@@ -497,7 +501,7 @@ final class LibraryStore {
         if started == epoch, var current = base {
             current.take(fresh, tried: next, now: .now)
             install(current)
-            ReadingCache.save(current.readings)
+            ReadingCache.save(current.readings, in: folder)
         }
         isReading = false
     }
@@ -778,9 +782,9 @@ final class LibraryStore {
             defaults.removeObject(forKey: key)
         }
         if isDemo { return }
-        ReadingCache.clear()
-        FileCache.clear()
-        ReportArchive.clear()
+        ReadingCache.clear(in: folder)
+        FileCache.clear(in: folder)
+        ReportArchive.clear(in: folder)
         // Auch das gerade Angezeigte (erkannte Titelzeilen) vergessen; beim nächsten Öffnen wird neu durchgesehen.
         install(nil)
     }

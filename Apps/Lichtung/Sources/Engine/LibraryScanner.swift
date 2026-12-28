@@ -265,15 +265,20 @@ final class LibraryScanner {
 /// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
 enum ReadingCache {
     /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
-    static let version = 7
+    static let version = 8
+    /// Dateien früherer Fassungen
+    static var old: [String] { ["gelesen-v1.json", "gelesen-v2.json"] + (3..<version).map { "gelesen-v\($0).plist" } }
 
-    static var url: URL? { CacheFile.url("gelesen-v\(version).plist") }
-    static func load(from file: URL? = nil) -> [String: ScreenshotReading] { CacheFile.load([String: ScreenshotReading].self, from: file ?? url) ?? [:] }
-    static func save(_ readings: [String: ScreenshotReading], to file: URL? = nil) { CacheFile.save(readings, to: file ?? url) }
+    static func url(in folder: URL? = nil) -> URL? { CacheFile.url("gelesen-v\(version).plist", in: folder) }
+    static func load(from file: URL? = nil, in folder: URL? = nil) -> [String: ScreenshotReading] {
+        CacheFile.load([String: ScreenshotReading].self, from: file ?? url(in: folder)) ?? [:]
+    }
+    static func save(_ readings: [String: ScreenshotReading], to file: URL? = nil, in folder: URL? = nil) {
+        CacheFile.save(readings, to: file ?? url(in: folder))
+    }
 
-    static func clear() {
-        CacheFile.remove(url)
-        // Reste früherer Fassungen
-        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist", "gelesen-v4.plist", "gelesen-v5.plist", "gelesen-v6.plist"] { CacheFile.remove(CacheFile.url(old)) }
+    static func clear(in folder: URL? = nil) {
+        CacheFile.remove(url(in: folder))
+        for name in old { CacheFile.remove(CacheFile.url(name, in: folder)) }
     }
 }

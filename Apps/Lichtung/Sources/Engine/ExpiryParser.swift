@@ -443,13 +443,24 @@ enum ExpiryParser {
     private static let monthRange = compile(#"(?<!\d)(?:0?[1-9]|1[0-2])[./]\d{2}[^\S\n]?[-–—][^\S\n]?(0?[1-9]|1[0-2])[./](\d{2})(?!\d)"#)
     /// „EXP 12 27“: Monat und Jahr nur mit Leerraum getrennt, darum nur hinter einem Wort für die Gültigkeit (F3).
     private static let spacedMonthYear = compile(#"(?<!\p{L})(?:exp\p{L}*|mhd|best before|thru|until|gültig bis|bis|hasta|até|fino al|jusqu'au|tot|do)\.?[^\S\n]*:?\s*(0?[1-9]|1[0-2])[^\S\n]+(\d{2})(?![\d:]|[.,/-]\d|[^\S\n]*(?:uhr|h|am|pm|€|\$|£|%)(?!\p{L}))"#)
-    /// „Ende 27“, „Mitte 27“, „Herbst 27“, „Q3 27“, „KW 45/27“, „Vignette 27“ (F3, S3): Es zählt das Jahresende.
-    private static let partOfYear = compile(#"(?<!\p{L})(?:(?:jahres)?ende|mitte|anfang|frühling|frühjahr|sommer|herbst|winter|mid|early|late|spring|summer|autumn|fall|début|mi|printemps|été|automne|hiver|mediados|principios|primavera|verano|otoño|invierno|metà|inizio|estate|autunno|inverno|meados|início|verão|outono|begin|lente|zomer|herfst|poł\p{L}+|począt\p{L}+|wiosn\p{L}+|lat[aoe]|jesie\p{L}+|zim\p{L}+|vignette|end(?: of)?|fin(?:ales)?|fine|final|fim|eind(?:e)?|koni\p{L}+|q[1-4]|[1-4]\.?[^\S\n]?quartal|(?:kw|cw|wk|week|woche|sem\p{L}*|settimana|tydz\p{L}*)\.?[^\S\n]*\d{1,2})[^\S\n]*(?:del?[^\S\n]+)?[/.-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,/-]\d)"#)
+    /// „Ende 27“, „Q3 27“, „KW 45/27“ (F3): Es zählt das Jahresende.
+    private static let partOfYear = compile(#"(?<!\p{L})(?:(?:jahres)?ende|end(?: of)?|fin(?:ales)?|fine|final|fim|eind(?:e)?|koniec|końc(?:a|u|em)|q[1-4]|[1-4]\.?[^\S\n]?quartal|(?:kw|cw|wk|week|woche|sem\p{L}*|settimana|tydz\p{L}*)\.?[^\S\n]*\d{1,2})[^\S\n]*(?:del?[^\S\n]+)?[/.-]?[^\S\n]*['‘´`]?(\d{2})(?![\d:]|[.,/-]\d)"#)
+    /// „Mitte 27“, „Herbst 27“, „Vignette 27“ (S3): Nach diesen Wörtern steht oft auch eine andere Zahl. Darum zählt sie nur ohne Einheit
+    /// („Winter 35 €“, „Sommer 30 Grad“) und höchstens zehn Jahre voraus. „Mi“ ist Mittwoch, „été“ nach „a“ kein Sommer, „lata 30“ sind Jahre (R1).
+    private static let seasonWords = #"mitte|anfang|frühling|frühjahr|sommer|herbst|winter|vignette|mid|early|late|spring|summer|autumn|fall|"#
+        + #"début|mi(?=-\d{2}(?!\.))|printemps|(?<!(?:a|ai|as|ont|avait|avez|avons)\s)été|automne|hiver|"#
+        + #"mediados|principios|primavera|verano|otoño|invierno|metà|inizio|estate|autunno|inverno|meados|início|verão|outono|begin|lente|zomer|herfst|"#
+        + #"połow[aęyąo]|połowie|począt(?:ek|ku|kiem)|wiosn[aęyąo]|wiośnie|lato|latem|(?:do|końca|koniec|połowy|początku)\s+lata|jesie(?:ń|ni|nią)|zim[aęyąo]|zimie"#
+    private static let unitAfter = #"[^\S\n]*(?:[€$£%°](?!\d)|(?:euros?|eur|usd|gbp|chf|pln|zł|grad|degrees?|degrés?|grados?|gradi|graus?|graden|stopni\p{L}*|"#
+        + #"minut\p{L}*|min|mins|sekund\p{L}*|sek|sec|stunden?|std|hours?|heures?|horas?|ore|uur|uhr|gramm?|gram\p{L}*|kg|ml|cl|cm|mm|km|g|l|m)(?!\p{L}))"#
+    private static let season = compile(#"(?<!\p{L})(?:"# + seasonWords + #")[^\S\n]*(?:del?[^\S\n]+)?[/.-]?[^\S\n]*['‘´`]?(\d{2})(?![\p{L}\d:]|[.,/-]\d|"# + unitAfter + ")")
     /// „24 Monate Garantie“, „3 Jahre gültig“ (F3): Der Beginn kann im Bild fehlen, darum lässt sich das Ende nicht ausrechnen.
     private static let promise = regex(["garantie*", "gewährleistung*", "warranty", "guarantee*", "garantía", "garantia", "garanzia", "gwarancj*",
                                         "gültig*", "einlösbar*", "valid*", "valable*", "válid*", "geldig*", "ważn*",
                                         "läuft", "expires*", "expire dans", "caduca*", "scade*", "expira*", "verloopt*", "wygasa*"])
-    private static let duration = compile(#"(?<![\p{L}\d])(?:\d{1,3}|eine?[nmrs]?|zwei|drei|vier|fünf|zehn|one|two|three|four|five|ten|une?|deux|trois|quatre|cinq|dix|una?o?|dos|tres|cuatro|cinco|diez|due|tre|quattro|cinque|dieci|uma?|dois|três|quatro|dez|[eé][eé]n|twee|drie|vijf|tien|jeden|dwa|trzy|pięć)[^\S\n-]*-?[^\S\n]*(?:monat\p{L}*|jahr\p{L}*|mon\.?|j\.|months?|years?|mths?\.?|yrs?\.?|mois|ans?|années?|mes(?:es)?|años?|mes[ei]|ann[oi]|mês|anos?|maand(?:en)?|jaar|jaren|miesi\p{L}+|rok|roku|lata?)(?!\p{L})"#)
+    private static let duration = compile(#"(?<![\p{L}\d])(?<!(?:seit|since|depuis|hace|sinds)\s)(?:\d{1,3}|eine?[nmrs]?|zwei|drei|vier|fünf|zehn|one|two|three|four|five|ten|une?|deux|trois|quatre|cinq|dix|una?o?|dos|tres|cuatro|cinco|diez|due|tre|quattro|cinque|dieci|uma?|dois|três|quatro|dez|[eé][eé]n|twee|drie|vijf|tien|jeden|dwa|trzy|pięć)[^\S\n-]*-?[^\S\n]*(?:monat\p{L}*|jahr\p{L}*|mon\.|j\.|months?|years?|mths?\.?|yrs?\.?|mois|ans?|années?|mes(?:es)?|años?|mes[ei]|ann[oi]|mês|anos?|maand(?:en)?|jaar|jaren|miesi\p{L}+|rok|roku|lata?)(?!\p{L})"#)
+    /// „24 Mon Garantie“, „Garantie: 24 Mon“; sonst ist „Mon“ ohne Punkt auch der englische Montag („valid Sun 18 Mon 19“, R1).
+    private static let shortMonths = compile(#"(?<!\p{L})(?:garantie|gewährleistung)\p{L}*[^\S\n]*:?[^\S\n]*\d{1,3}[^\S\n]*mon(?!\p{L})|(?<!\d)\d{1,3}[^\S\n]*mon[^\S\n]+(?:garantie|gewährleistung)"#)
     /// „09.35 Uhr“, „9.35 am“
     private static let clockAfter = compile(#"^[^\S\n]*(?:uhr|h|am|pm|uur)(?!\p{L})"#)
     private static let untilAnywhere = compile(#"(?<!\p{L})(?:bis|until|till|through|thru|exp|jusqu'au|hasta|fino al|até|tot|do)(?!\p{L})"#)
@@ -507,8 +518,10 @@ enum ExpiryParser {
         for m in monthRange.matches(in: low, range: whole) { add(month: number(m, 1), year: 2000 + number(m, 2)) }
         for m in spacedMonthYear.matches(in: low, range: whole) where free(m.range) { add(month: number(m, 1), year: 2000 + number(m, 2)) }
         for m in partOfYear.matches(in: low, range: whole) { add(year: 2000 + number(m, 1)) }
+        // Nach „Sommer“ oder „Anfang“ höchstens zehn Jahre voraus.
+        for m in season.matches(in: low, range: whole) where 2000 + number(m, 1) <= limit - 20 { add(year: 2000 + number(m, 1)) }
         // Garantie oder Gültigkeit über Monate oder Jahre: nie vorschlagen, auch wenn der genannte Tag (Kauf, Ausgabe) vorbei ist.
-        if hit(promise, low), hit(duration, low) { add(year: limit) }
+        if (hit(promise, low) && hit(duration, low)) || hit(shortMonths, low) { add(year: limit) }
         return days.max()
     }
 

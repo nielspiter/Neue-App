@@ -353,8 +353,9 @@ final class SystemPhotoSource: PhotoSource {
 
 /// Kleine Dateien im Ordner für Zwischenspeicher: von iOS verschlüsselt, nicht im Backup, bei „Alle Daten löschen“ entfernt.
 enum CacheFile {
-    static func url(_ name: String) -> URL? {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent(name)
+    /// `folder` nil = Zwischenspeicher der App. Die Tests geben jedem Test einen eigenen Ordner.
+    static func url(_ name: String, in folder: URL? = nil) -> URL? {
+        (folder ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first)?.appendingPathComponent(name)
     }
 
     static func load<T: Decodable>(_ type: T.Type, from url: URL?) -> T? {
@@ -383,38 +384,41 @@ enum FileCache {
         var print: UInt64?
     }
 
-    static var url: URL? { CacheFile.url("dateien-v1.plist") }
-    static func load() -> [String: Entry] { CacheFile.load([String: Entry].self, from: url) ?? [:] }
-    static func save(_ entries: [String: Entry]) { CacheFile.save(entries, to: url) }
-    static func clear() { CacheFile.remove(url) }
+    static func url(in folder: URL? = nil) -> URL? { CacheFile.url("dateien-v1.plist", in: folder) }
+    static func load(in folder: URL? = nil) -> [String: Entry] { CacheFile.load([String: Entry].self, from: url(in: folder)) ?? [:] }
+    static func save(_ entries: [String: Entry], in folder: URL? = nil) { CacheFile.save(entries, to: url(in: folder)) }
+    static func clear(in folder: URL? = nil) { CacheFile.remove(url(in: folder)) }
 }
 
 /// Die letzte Durchsicht. Beim nächsten Start ist sie sofort da, erneuert wird im Hintergrund (Nachprüfung 22.12.2026, Fehler 17).
 enum ReportArchive {
     /// Bei jeder Änderung am Aufbau des Berichts oder an den Regeln für Vorschläge erhöhen.
     static let version = 2
-    /// Dateien früherer Fassungen
-    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist", "durchsicht-v2-4.plist", "durchsicht-v2-5.plist"]
+    /// Dateien aller früheren Fassungen, berechnet statt aufgezählt, damit keine fehlt (Nachprüfung 28.12.2026, R3).
+    static var old: [String] {
+        (1...version).flatMap { v in (1...ReadingCache.version).map { name(v, $0) } }.filter { $0 != name(version, ReadingCache.version) }
+    }
 
-    static var url: URL? { CacheFile.url("durchsicht-v\(version)-\(ReadingCache.version).plist") }
+    private static func name(_ version: Int, _ reading: Int) -> String { "durchsicht-v\(version)-\(reading).plist" }
+    static func url(in folder: URL? = nil) -> URL? { CacheFile.url(name(version, ReadingCache.version), in: folder) }
 
-    static func load(from file: URL? = nil, now: Date = .now, calendar: Calendar = .current) -> LibraryReport? {
-        guard var report = CacheFile.load(LibraryReport.self, from: file ?? url) else { return nil }
+    static func load(from file: URL? = nil, in folder: URL? = nil, now: Date = .now, calendar: Calendar = .current) -> LibraryReport? {
+        guard var report = CacheFile.load(LibraryReport.self, from: file ?? url(in: folder)) else { return nil }
         // Seither kann etwas abgelaufen sein, und der Durchgang meint den richtigen Monat.
         report.placeScreenshots(now: now, calendar: calendar)
         report.passMonth = PassMonth.preset(now: now, calendar: calendar)
         return report
     }
 
-    static func save(_ report: LibraryReport, to file: URL? = nil) {
-        CacheFile.save(report, to: file ?? url)
-        removeOld()
+    static func save(_ report: LibraryReport, to file: URL? = nil, in folder: URL? = nil) {
+        CacheFile.save(report, to: file ?? url(in: folder))
+        removeOld(in: folder)
     }
 
-    static func clear() {
-        CacheFile.remove(url)
-        removeOld()
+    static func clear(in folder: URL? = nil) {
+        CacheFile.remove(url(in: folder))
+        removeOld(in: folder)
     }
 
-    private static func removeOld() { for name in old { CacheFile.remove(CacheFile.url(name)) } }
+    private static func removeOld(in folder: URL?) { for name in old { CacheFile.remove(CacheFile.url(name, in: folder)) } }
 }

@@ -25,7 +25,7 @@ final class SechsterDurchgangTests: XCTestCase {
     }
 
     private func store(_ library: FakeLibrary, _ ids: [String], series: [PhotoSeries] = [], copies: [DuplicateGroup] = []) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {})
+        let s = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
         var r = LibraryReport()
         r.items = ids.map { item($0) }
         r.series = series

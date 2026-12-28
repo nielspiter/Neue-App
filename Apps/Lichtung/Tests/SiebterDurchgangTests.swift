@@ -26,7 +26,7 @@ final class SiebterDurchgangTests: XCTestCase {
     }
 
     private func store(_ report: LibraryReport) -> LibraryStore {
-        let s = LibraryStore(demo: false, library: FakeLibrary(report.items.map(\.id)), defaults: defaults, cancelReminder: {})
+        let s = LibraryStore(demo: false, library: FakeLibrary(report.items.map(\.id)), defaults: defaults, cancelReminder: {}, folder: ownFolder)
         s.report = report
         return s
     }
