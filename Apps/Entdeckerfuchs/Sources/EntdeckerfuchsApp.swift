@@ -27,7 +27,7 @@ struct EntdeckerfuchsApp: App {
     private static func makeCore() -> CoreServices {
         // Kern-Texte, Datum und die Sprache der KI-Antworten folgen sofort der Wahl in der App.
         CoreText.apply(language: AppLang.effective)
-        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.result())
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.forShots)
         // Die Bezahlseite des Kerns bleibt immer zu: Diese App zeigt ihre eigene, nur hinter der Elternsperre.
         core.isPaywallPresented = false
         // Bildschirmfotos: `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion` gleich die Fragen.

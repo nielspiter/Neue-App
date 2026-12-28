@@ -17,13 +17,30 @@ struct DiscoverFlow: View {
 
     enum Phase {
         case intro
+        /// Ohne eingerichtete KI gibt es kein Ergebnis und auch kein Beispiel: Nichts wird gesendet, gespeichert oder gezählt.
+        case unavailable
         case camera
         case cameraDenied
         case person
         case notChecked
         case thinking(UIImage)
         case result(UIImage, FindAnalysis)
-        case failed(UIImage, AnalysisError)
+        case failed(Attempt, AnalysisError)
+    }
+
+    /// Ein Versuch mit allem, was dazugehört. „Noch einmal“ schickt genau denselben, auch mit dem Hinweis der Familie.
+    struct Attempt {
+        let image: UIImage
+        /// Hinweis nach „Das stimmt nicht“; dann zählt es nicht als neue Entdeckung.
+        var hint: String?
+
+        var isNewDiscovery: Bool { hint == nil }
+
+        func context(for profile: FamilyProfile) -> [String: String] {
+            var context = profile.context
+            if let hint { context["description"] = String(hint.prefix(60)) }
+            return context
+        }
     }
 
     /// So oft darf die Familie dasselbe Foto mit einem Hinweis noch einmal anschauen lassen.
@@ -68,6 +85,10 @@ struct DiscoverFlow: View {
         switch phase {
         case .intro:
             intro
+        case .unavailable:
+            MessagePage(title: T("unavailable.title"), message: T("unavailable.body"), mood: .calm, top: { EmptyView() }, extra: { EmptyView() }, buttons: {
+                Button(T("common.close")) { onClose(false) }.buttonStyle(FoxButtonStyle())
+            })
         case .camera:
             CameraPicker { image in
                 if let image { check(image) } else { phase = .intro }
@@ -98,8 +119,8 @@ struct DiscoverFlow: View {
                 onReask: reaskAction(for: image),
                 onDone: { saved in onClose(saved) }
             )
-        case .failed(let image, let error):
-            FailedView(error: error, retry: { send(image) }, keep: keepAction(for: image, error: error),
+        case .failed(let attempt, let error):
+            FailedView(error: error, retry: { send(attempt) }, keep: keepAction(for: attempt.image, error: error),
                        retake: { phase = .intro }, close: { onClose(false) })
         }
     }
@@ -161,11 +182,17 @@ struct DiscoverFlow: View {
         guard case .intro = phase else { return }
         if let shot = ShotArgs.string("shotCamera") {
             if shot == "denied" { phase = .cameraDenied }
+            if shot == "unavailable" { phase = .unavailable }
+            if shot == "person" { phase = .person }
+            if shot == "notchecked" { phase = .notChecked }
+            if shot == "offline", let photo = DemoData.photo("demo-kaefer") { phase = .failed(Attempt(image: photo), .offline) }
         } else if ShotArgs.flag("shotThinking") {
             // Bildschirmfoto: beim Hinschauen stehen bleiben, nichts wird gesendet.
             if let photo = DemoData.photo("demo-kaefer") { phase = .thinking(photo) }
         } else if isScreenshot {
-            if let photo = DemoData.photo("demo-kaefer") { send(photo) }
+            if let photo = DemoData.photo("demo-kaefer") { send(Attempt(image: photo)) }
+        } else if !core.analysis.proxy.isConfigured {
+            phase = .unavailable
         } else if let waiting, let data = try? Data(contentsOf: waiting), let image = UIImage(data: data) {
             check(image, from: waiting)
         } else if seenIntro, hasCamera, AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
@@ -201,7 +228,7 @@ struct DiscoverFlow: View {
             guard !Task.isCancelled else { return }
             switch verdict {
             case .clear:
-                send(image)
+                send(Attempt(image: image))
             case .person:
                 Haptics.warning()
                 forgetWaiting()
@@ -214,8 +241,8 @@ struct DiscoverFlow: View {
         }
     }
 
-    /// - Parameter hint: Hinweis der Familie nach „Das stimmt nicht“; dann zählt es nicht als neue Entdeckung.
-    private func send(_ image: UIImage, hint: String? = nil) {
+    private func send(_ attempt: Attempt) {
+        let image = attempt.image
         // Der Kern sendet nur mit gespeicherter Zustimmung. Die Eltern-Erlaubnis liegt im selben Speicher;
         // hier wird nur die Anzeige des Kerns angeglichen (und im Bildschirmfoto-Lauf erteilt).
         if !core.hasAIConsent && (ParentConsent.isGiven || isScreenshot) { core.giveAIConsent() }
@@ -228,22 +255,22 @@ struct DiscoverFlow: View {
         task = Task { @MainActor in
             let started = Date()
             guard let jpeg = ImagePrep.uploadJPEG(image) else {
-                phase = .failed(image, .unreadable)
+                phase = .failed(attempt, .unreadable)
                 return
             }
             do {
-                var context = profile.context
-                if let hint { context["description"] = String(hint.prefix(60)) }
-                let answer = try await core.analysis.analyzeDetailed(FindAnalysis.self, imagesJPEG: [jpeg], context: context)
+                let answer = try await core.analysis.analyzeDetailed(FindAnalysis.self, imagesJPEG: [jpeg], context: attempt.context(for: profile))
                 var raw = answer.output
                 raw.language = AppLang.answerLanguage
+                // Bildschirmfoto: dieselbe Antwort, aber nur geraten.
+                if ShotArgs.flag("shotGuess") { raw.confidence = Certainty.guess.rawValue }
                 let analysis = raw.cleaned
                 let wait = isScreenshot ? 0 : 1.6 - Date().timeIntervalSince(started)
                 if wait > 0 { try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
                 try Task.checkCancellation()
                 if analysis.isUsable {
                     // Dasselbe Foto noch einmal (Antwort lag schon auf dem iPhone) kostet keine Entdeckung.
-                    if !core.purchases.hasAccess, hint == nil, !answer.fromCache { DailyAllowance.record() }
+                    if !core.purchases.hasAccess, attempt.isNewDiscovery, !answer.fromCache { DailyAllowance.record() }
                     Haptics.success()
                 }
                 forgetWaiting()
@@ -252,10 +279,10 @@ struct DiscoverFlow: View {
                 return
             } catch let error as AnalysisError {
                 guard !Task.isCancelled else { return }
-                phase = .failed(image, error)
+                phase = .failed(attempt, error)
             } catch {
                 guard !Task.isCancelled else { return }
-                phase = .failed(image, .server(retryable: true))
+                phase = .failed(attempt, .server(retryable: true))
             }
         }
     }
@@ -264,7 +291,7 @@ struct DiscoverFlow: View {
         guard reasks < Self.maxReasks else { return nil }
         return { hint in
             reasks += 1
-            send(image, hint: hint)
+            send(Attempt(image: image, hint: hint))
         }
     }
 

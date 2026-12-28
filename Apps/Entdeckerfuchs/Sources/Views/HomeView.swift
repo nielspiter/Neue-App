@@ -25,7 +25,8 @@ struct HomeView: View {
 
     var body: some View {
         let solution = self.solution
-        let speech = solution == nil ? mission.title : T("home.mission.done")
+        // Erste Zeile groß, die zweite (immer mit einem Erwachsenen, nur anschauen) klein darunter.
+        let speech = solution == nil ? mission.spoken : [T("home.mission.done")]
         GeometryReader { proxy in
             if typeSize.isAccessibilitySize {
                 bigPage(speech, solution, size: proxy.size)
@@ -40,23 +41,24 @@ struct HomeView: View {
         .onDisappear { reader.stop() }
     }
 
-    private func page(_ speech: String, _ solution: Find?, size: CGSize) -> some View {
+    private func page(_ speech: [String], _ solution: Find?, size: CGSize) -> some View {
         // Kopfzeile, Aufgabe, „Vorlesen“ und Knöpfe haben feste Plätze, der Bau bekommt den Rest.
-        let rest = size.height - 312 - (waiting.isEmpty ? 0 : 64)
+        let rest = size.height - (speech.count > 1 ? 342 : 312) - (waiting.isEmpty ? 0 : 64)
         let k = min(1.15, max(0.55, rest / BurrowScene.height))
         return VStack(spacing: 0) {
             PageHeader(onParents: onParents)
             VStack(alignment: .leading, spacing: 14) {
-                Text(speech)
+                Text(speech[0])
                     .font(.system(size: taskSize, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.foxInk)
                     .lineLimit(3)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .accessibilityAddTraits(.isHeader)
-                ReadCapsule(reader: reader, parts: [.init(speech)])
+                if speech.count > 1 { rule(speech[1]) }
+                ReadCapsule(reader: reader, parts: speech.map { .init($0) })
             }
-            .frame(height: 158)
+            .frame(height: speech.count > 1 ? 188 : 158)
             .padding(.horizontal, 20)
             .zIndex(1)
             Spacer(minLength: 0)
@@ -71,17 +73,17 @@ struct HomeView: View {
     }
 
     /// Sehr große Schrift: Alles rollt, nur der Knopf bleibt stehen.
-    private func bigPage(_ speech: String, _ solution: Find?, size: CGSize) -> some View {
-        // Kopfzeile, Aufgabe (höchstens drei Zeilen), „Vorlesen“ und Knopf brauchen zusammen 474 Punkt. Der Bau bekommt den Rest:
+    private func bigPage(_ speech: [String], _ solution: Find?, size: CGSize) -> some View {
+        // Kopfzeile, Aufgabe (höchstens drei Zeilen), „Vorlesen“ und Knopf brauchen zusammen 474 Punkt, der Schutzsatz 60. Der Bau bekommt den Rest:
         // So stehen auch Füße und Schwanz des Fuchses über dem Knopf.
-        let rest = size.height - 474 - (waiting.isEmpty ? 0 : 72)
+        let rest = size.height - (speech.count > 1 ? 534 : 474) - (waiting.isEmpty ? 0 : 72)
         let k = min(0.7, max(0.45, rest / BurrowScene.height))
         return VStack(spacing: 0) {
             PageHeader(onParents: onParents)
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text(speech)
+                        Text(speech[0])
                             .font(.fox(.largeTitle, .heavy))
                             .foregroundStyle(Color.foxInk)
                             .lineLimit(3)
@@ -89,7 +91,8 @@ struct HomeView: View {
                             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                        ReadCapsule(reader: reader, parts: [.init(speech)])
+                        if speech.count > 1 { rule(speech[1]) }
+                        ReadCapsule(reader: reader, parts: speech.map { .init($0) })
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
@@ -106,6 +109,17 @@ struct HomeView: View {
             EarthFooter(spacing: 8) { buttons }
         }
         .background(Color.burrowSky)
+    }
+
+    /// Der Satz unter jeder Aufgabe.
+    private func rule(_ text: String) -> some View {
+        Text(text)
+            .font(.fox(.footnote, .bold))
+            .foregroundStyle(Color.foxInk)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var buttons: some View {
@@ -183,7 +197,7 @@ struct BurrowScene: View {
                 ForEach(finds) { find in
                     FindSticker(find: find, size: bigFinds ? min(72, 120 * k) : 66 * k, standing: true, tall: findHeight)
                         .accessibilityElement()
-                        .accessibilityLabel(find.name)
+                        .accessibilityLabel(find.shownName)
                 }
             }
             .padding(.bottom, DenFloor.height)
@@ -198,7 +212,7 @@ struct BurrowScene: View {
         let x = width * 0.2
         return FindSticker(find: find, size: 84 * k, standing: true)
             .accessibilityElement()
-            .accessibilityLabel(find.name)
+            .accessibilityLabel(find.shownName)
             .offset(x: x - 42 * k, y: hill.height(at: x, width: width) - 78 * k)
     }
 }

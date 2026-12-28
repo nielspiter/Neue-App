@@ -11,14 +11,15 @@ struct ParentGateView: View {
     var speaks = true
 
     /// Nach so vielen falschen Antworten schließt sich die Sperre.
-    static let maxTries = 3
+    static let maxTries = ParentGatePause.tries
 
     @State private var reader = ReadAloud()
     @State private var paused = ParentGatePause.isActive()
 
     @State private var task = ParentGateTask.random()
     @State private var input = ""
-    @State private var misses = 0
+    /// Gespeichert: Schließen und neu öffnen gibt keine frischen Versuche.
+    @State private var misses = ParentGatePause.misses()
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -121,24 +122,41 @@ struct ParentGateView: View {
     private func check() {
         if task.isCorrect(input) {
             Haptics.success()
+            ParentGatePause.clearMisses()
             onPass()
             return
         }
         Haptics.warning()
-        misses += 1
+        misses = ParentGatePause.miss()
         input = ""
         task = ParentGateTask.random()
-        if misses >= Self.maxTries {
-            ParentGatePause.start()
-            onCancel()
-        }
+        if ParentGatePause.isActive() { onCancel() }
     }
 }
 
 /// Nach drei falschen Antworten ist die Sperre eine Minute zu: Durchprobieren lohnt sich nicht.
 enum ParentGatePause {
     static let seconds: TimeInterval = 60
+    static let tries = 3
     private static let key = "kids.gatePauseStart"
+
+    private static let missKey = "kids.gateMisses"
+
+    static func misses(defaults: UserDefaults = .standard) -> Int { defaults.integer(forKey: missKey) }
+    static func clearMisses(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: missKey) }
+
+    /// Zählt eine falsche Antwort. Die dritte schließt die Sperre für eine Minute, danach wird neu gezählt.
+    @discardableResult
+    static func miss(now: Date = .now, defaults: UserDefaults = .standard) -> Int {
+        let count = misses(defaults: defaults) + 1
+        if count >= tries {
+            start(now: now, defaults: defaults)
+            clearMisses(defaults: defaults)
+        } else {
+            defaults.set(count, forKey: missKey)
+        }
+        return count
+    }
 
     static func start(now: Date = .now, defaults: UserDefaults = .standard) { defaults.set(now.timeIntervalSince1970, forKey: key) }
 
@@ -148,7 +166,10 @@ enum ParentGatePause {
         return passed >= 0 && passed < seconds
     }
 
-    static func clear(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
+    static func clear(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+        clearMisses(defaults: defaults)
+    }
 }
 
 /// Aufgabe "Was ist dreizehn mal sieben?" mit Zahlwörtern, Antwort als Ziffern (für Grundschulkinder zu schwer).

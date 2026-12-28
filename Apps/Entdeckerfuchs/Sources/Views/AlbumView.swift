@@ -12,9 +12,10 @@ struct AlbumView: View {
     enum Mode: String, CaseIterable { case stickers, timeline, badges }
     @State private var mode = ShotArgs.string("albumMode").flatMap(Mode.init) ?? .stickers
     @State private var today = Date()
+    @State private var path: [Find] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             BurrowPage(header: {
                 VStack(spacing: 0) {
                     PageHeader(title: T("album.title"), onParents: onParents)
@@ -32,6 +33,10 @@ struct AlbumView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Find.self) { find in
                 FindDetailView(find: find).toolbar(.visible, for: .navigationBar).navigationBarTitleDisplayMode(.inline)
+            }
+            // Bildschirmfotos: `-shotFind 0` öffnet den neuesten Fund.
+            .onChange(of: finds.count, initial: true) { _, _ in
+                if let index = ShotArgs.string("shotFind").flatMap({ Int($0) }), finds.indices.contains(index), path.isEmpty { path = [finds[index]] }
             }
         }
         .followsTheDay($today)
@@ -104,7 +109,7 @@ struct AlbumView: View {
         HStack(spacing: 16) {
             FindSticker(find: find, size: 68, standing: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
+                Text(find.shownName).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
                 Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
             }
             Spacer(minLength: 0)
@@ -332,12 +337,12 @@ struct Room: View {
         VStack(spacing: 10) {
             FindSticker(find: find, size: perRow == 1 ? 112 : 104, standing: true, tall: stage)
                 .frame(height: stage, alignment: .bottom)
-            Text(find.name)
+            Text(find.shownName)
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxInk)
                 .multilineTextAlignment(.center)
                 // Ein einzelnes Wort bricht nie mittendrin um, es wird kleiner.
-                .lineLimit(find.name.contains(" ") ? 2 : 1)
+                .lineLimit(find.shownName.contains(" ") ? 2 : 1)
                 .minimumScaleFactor(0.65)
         }
         .frame(maxWidth: .infinity)
@@ -355,7 +360,7 @@ struct Room: View {
                     NavigationLink(value: find) {
                         HStack(spacing: 12) {
                             FindSticker(find: find, size: 96, standing: true)
-                            Text(find.name)
+                            Text(find.shownName)
                                 .font(.fox(.title3, .bold))
                                 .foregroundStyle(Color.foxInk)
                                 .multilineTextAlignment(.leading)
@@ -410,6 +415,10 @@ struct MonthTask: View {
                 .font(.fox(.title3, .heavy))
                 .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
+            Text(T("task.adult"))
+                .font(.fox(.footnote, .semibold))
+                .foregroundStyle(Color.foxQuiet)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 ForEach(0..<month.target, id: \.self) { index in
                     Image(systemName: index < done ? "checkmark.circle.fill" : "circle")
@@ -420,7 +429,7 @@ struct MonthTask: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(month.title + ". " + T("home.month.progress", done, month.target))
+        .accessibilityLabel(month.title + ". " + T("task.adult") + " " + T("home.month.progress", done, month.target))
     }
 }
 

@@ -234,7 +234,7 @@ struct ParentsView: View {
                         FindSticker(find: find, size: 54, standing: true)
                             .frame(maxWidth: .infinity)
                             .accessibilityElement()
-                            .accessibilityLabel(find.name)
+                            .accessibilityLabel(find.shownName)
                     }
                 }
                 .padding(.vertical, 12)
@@ -290,6 +290,7 @@ struct ParentsView: View {
                 row(T("parents.age"), value: profile.ageBand.title, symbol: "chevron.right")
             }
             .buttonStyle(.plain)
+            small(T("parents.age.note"))
             line
             toggle(T("parents.autoread"), isOn: $profile.autoRead)
             line
@@ -369,7 +370,7 @@ struct ParentsView: View {
     private var book: ExplorerBook {
         ExplorerBook(title: T("book.title"), entries: finds.reversed().map { find in
             let analysis = find.analysis
-            return BookEntry(name: find.name, date: find.date, category: find.category.title,
+            return BookEntry(name: find.shownName, date: find.date, category: find.category.title,
                              explanation: analysis?.explanation ?? [], funFact: analysis?.funFact ?? "", photo: find.photo)
         })
     }
@@ -468,7 +469,7 @@ struct ParentsView: View {
     private var versionNote: some View {
         VStack(spacing: 4) {
             Text(T("parents.version", Self.version))
-            if core.analysis.isDemo { Text(T("parents.demo")) }
+            if !core.analysis.proxy.isConfigured { Text(T("parents.demo")) }
             if core.purchases.developerUnlock { Text(T("parents.testAccess")) }
         }
         .font(.fox(.footnote))

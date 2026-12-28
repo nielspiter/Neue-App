@@ -13,6 +13,7 @@ struct FindDetailView: View {
     @State private var picks: [Int: Int] = [:]
     @State private var stuck = false
     @State private var showDeleteGate = false
+    @State private var showWrong = false
     let find: Find
     var isNew = false
     var onDone: (() -> Void)?
@@ -49,9 +50,18 @@ struct FindDetailView: View {
             }
         }
         .onDisappear { reader.stop() }
+        .sheet(isPresented: $showWrong) {
+            if let analysis = find.analysis {
+                WrongNameSheet(analysis: analysis, canReask: false, renameNote: "result.wrong.noteDen", onRename: { name in
+                    reader.stop()
+                    find.rename(to: name)
+                    try? context.save()
+                })
+            }
+        }
         .fullScreenCover(isPresented: $showDeleteGate) {
             ParentGated(reason: T("gate.reason.delete"), onCancel: { showDeleteGate = false }) {
-                DeleteFindView(name: find.name, onDelete: {
+                DeleteFindView(name: find.shownName, onDelete: {
                     showDeleteGate = false
                     remove()
                 }, onCancel: { showDeleteGate = false })
@@ -66,7 +76,10 @@ struct FindDetailView: View {
                 // Frisch heimgetragen endet die Kammer über den Knöpfen, der Rest liegt in der nächsten darunter.
                 FoldRooms(seed: 8, fold: fold, spacing: isNew ? 20 : 28, top: isNew ? 30 : 36) {
                     head
-                    if let analysis = find.analysis { details(analysis) }
+                    if let analysis = find.analysis?.cleaned {
+                        details(analysis)
+                        honesty
+                    }
                     if !isNew {
                         Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
                     }
@@ -98,7 +111,7 @@ struct FindDetailView: View {
 
     private var head: some View {
         VStack(spacing: 6) {
-            Text(find.name)
+            Text(find.shownName)
                 .font(.fox(.largeTitle, .heavy))
                 .foregroundStyle(Color.foxInk)
                 .lineLimit(2)
@@ -110,6 +123,27 @@ struct FindDetailView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+    }
+
+    /// Wie auf der Ergebnis-Seite: wie sicher der Name ist, der KI-Hinweis und „Das stimmt nicht“.
+    private var honesty: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(find.certaintyText)
+                .font(.fox(.footnote, .semibold))
+                .foregroundStyle(Color.foxQuiet)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { showWrong = true } label: {
+                Text(T("result.wrong"))
+                    .font(.fox(.footnote, .bold))
+                    .underline()
+                    .foregroundStyle(Color.foxQuiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var subtitle: String {
@@ -138,6 +172,9 @@ struct FindDetailView: View {
                 ReadCapsule(reader: reader, parts: readParts(analysis))
             }
             .foregroundStyle(Color.foxInk)
+        } else {
+            // Ohne Erklärung (nur umbenannt oder unbekannt): Name und Schutzsatz gibt es trotzdem zum Hören.
+            ReadCapsule(reader: reader, parts: readParts(analysis))
         }
         if !analysis.funFact.isEmpty {
             section(T("result.fact"), read: [.init(analysis.funFact, language: language)]) {
@@ -156,7 +193,7 @@ struct FindDetailView: View {
         if !analysis.followUps.isEmpty {
             section(T("followup.title")) { FollowUpBlock(followUps: analysis.followUps, language: language, reader: reader) }
         }
-        if !analysis.quiz.isEmpty {
+        if !analysis.quiz.isEmpty, !find.isGuess {
             section(T("result.quiz")) {
                 VStack(alignment: .leading, spacing: 28) {
                     ForEach(Array(analysis.quiz.enumerated()), id: \.offset) { index, item in
@@ -165,18 +202,22 @@ struct FindDetailView: View {
                 }
             }
         }
-        if !analysis.mission.isEmpty {
-            section(T("result.mission"), read: [.init(analysis.mission, language: language)]) {
-                Text(analysis.mission).font(.fox(.title3)).fixedSize(horizontal: false, vertical: true)
+        // Die Aufgabe kommt aus der festen Liste der App, nie von der KI.
+        let task = FindTask.pick(for: analysis)
+        section(T("result.mission"), read: task.spoken.map { .init($0) }) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(task.title).font(.fox(.title3)).fixedSize(horizontal: false, vertical: true)
+                Text(T("task.adult")).font(.fox(.footnote, .semibold)).foregroundStyle(Color.foxQuiet)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private func readParts(_ analysis: FindAnalysis) -> [ReadAloud.Part] {
-        let texts = [analysis.name] + analysis.explanation
-        var parts = texts.map { ReadAloud.Part($0, language: analysis.textLanguage) }
+        // Der Schutzsatz kommt gleich nach dem Namen: Wer nicht zu Ende hört, hat ihn trotzdem gehört.
+        var parts = find.isGuess ? [ReadAloud.Part(find.shownName)] : [ReadAloud.Part(analysis.name, language: analysis.textLanguage)]
         if let note = analysis.safetyText { parts.append(ReadAloud.Part(note)) }
-        return parts
+        return parts + analysis.explanation.map { ReadAloud.Part($0, language: analysis.textLanguage) }
     }
 
     /// Überschrift, auf Wunsch mit Lautsprecher, darunter der Inhalt. Bewusst ohne Kasten.

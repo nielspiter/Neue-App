@@ -11,12 +11,14 @@ struct QuizQuestion: Codable, Hashable {
     var options: [String]
     var correct: Int
 
-    /// Nur Fragen mit 2 bis 4 Antworten und gültiger richtiger Antwort.
+    /// Nur Fragen mit 2 bis 4 verschiedenen Antworten, von denen genau eine stimmt: „Käfer“ neben „Marienkäfer“ zählt nicht.
     var isValid: Bool {
         !question.trimmingCharacters(in: .whitespaces).isEmpty
             && (2...4).contains(options.count)
             && options.indices.contains(correct)
             && options.allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            && Set(options.map(WordPattern.plain)).count == options.count
+            && !options.indices.contains { $0 != correct && NameOverlap.isSame(options[$0], options[correct]) }
     }
 }
 
@@ -49,6 +51,17 @@ struct FindAnalysis: Codable, Hashable {
     var features: [String]?
     /// Sprache, in der der Fuchs geantwortet hat (setzt die App). So liest das iPhone alte Funde mit der richtigen Stimme vor.
     var language: String?
+    /// Oberbegriff („Käfer“ zu „Marienkäfer“), damit das Quiz nie beide anbietet. Optional, ältere Antworten haben ihn nicht.
+    var group: String?
+    /// Woher der Name kommt, wenn nicht vom Fuchs (setzt die App).
+    var origin: NameOrigin?
+
+    enum NameOrigin: String, Codable {
+        /// Die Familie hat den Namen eingetippt.
+        case family
+        /// Das Merkmal passte nicht: Was es ist, weiß niemand.
+        case unknown
+    }
 
     var textLanguage: String { language ?? AppLang.effective }
     var followUps: [FollowUp] { questions ?? [] }
@@ -56,7 +69,7 @@ struct FindAnalysis: Codable, Hashable {
     enum CodingKeys: String, CodingKey {
         case subjectKind = "subject_kind", name, displayName = "display_name", category, confidence
         case lookCloser = "look_closer", alternative, explanation, funFact = "fun_fact", traits, safety
-        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal, questions, features, language
+        case safetyNote = "safety_note", quiz, mission, parentTip = "parent_tip", refusal, questions, features, language, group, origin
     }
 
     /// Menschen, unklare und ungeeignete Fotos werden nie erklärt und kosten keine Gratis-Entdeckung.
@@ -71,9 +84,14 @@ struct FindAnalysis: Codable, Hashable {
     var kind: FindCategory { FindCategory(rawValue: category) ?? .home }
     var certainty: Certainty { Certainty(rawValue: confidence) ?? .guess }
 
-    /// Sicherheitsstufe nach den festen Regeln der App (kann die KI nur verschärfen, nie lockern).
+    /// Sicherheitsstufe nach den festen Regeln und der Warnliste der App (kann die KI nur verschärfen, nie lockern).
+    /// Auch die zweite Vermutung zählt: Könnte es ein Fliegenpilz sein, gilt die Warnung schon.
     var effectiveSafety: SafetyLevel {
-        SafetyRules.effective(kind: subjectKind, category: kind, proposed: SafetyLevel(rawValue: safety) ?? .none, traits: Set(traits))
+        let rules = SafetyRules.effective(kind: subjectKind, category: kind, proposed: SafetyLevel(rawValue: safety) ?? .askFirst,
+                                          traits: Set(traits), certainty: certainty)
+        let words = HazardWords.level(names: [name, displayName, alternative], marks: features ?? [],
+                                      isToy: subjectKind == "toy_art" || kind == .toys, language: textLanguage)
+        return max(rules, words)
     }
 
     /// Etwas Lebendiges oder Gewachsenes: Dann gilt immer der feste Schutzsatz der App, nie der Satz der KI.
@@ -110,6 +128,21 @@ struct FindAnalysis: Codable, Hashable {
         copy.lookCloser = ""
         copy.alternative = ""
         copy.language = AppLang.effective
+        copy.group = nil
+        copy.origin = .family
+        return copy
+    }
+
+    /// Gleicher Name = gleiches Ding? Nur, wenn der Name sicher genug und genau genug ist: Zwei „Käfer“ oder zwei Vermutungen
+    /// sind nicht dasselbe Tier.
+    var isSameThingByName: Bool {
+        origin != .unknown && (origin == .family || certainty != .guess) && !HazardWords.isGeneral(name, language: textLanguage)
+    }
+
+    /// Das Merkmal passte nicht: Der erste Name und alles, was dazu gehörte, fällt weg. Kammer, Farbe und Schutz bleiben.
+    var asUnknown: FindAnalysis {
+        var copy = renamed(to: T("find.unknown"))
+        copy.origin = .unknown
         return copy
     }
 
@@ -130,6 +163,10 @@ struct FindAnalysis: Codable, Hashable {
         copy.traits = Array(Set(copy.traits.filter { Trait(rawValue: $0) != nil })).sorted()
         if ["fungus", "plant"].contains(copy.subjectKind), copy.certainty == .sure { copy.confidence = Certainty.fairlySure.rawValue }
         if copy.certainty == .sure { copy.lookCloser = ""; copy.alternative = "" }
+        // Rätsel zu etwas nur Geratenem würden die Vermutung zur Tatsache machen.
+        if copy.certainty == .guess { copy.quiz = [] }
+        // Aufgaben kommen nur aus der festen Liste der App (`FindTask`).
+        copy.mission = ""
         if copy.isRefused {
             copy.explanation = []
             copy.quiz = []
@@ -218,15 +255,18 @@ enum FindCategory: String, CaseIterable, Identifiable {
 }
 
 enum SafetyLevel: String, CaseIterable, Comparable {
-    case none, askAdult = "ask_adult", dontTouch = "dont_touch", dontEat = "dont_eat", keepAway = "keep_away"
+    /// `askFirst` vergibt nur die App: für Geratenes und Unbekanntes.
+    case none, askAdult = "ask_adult", dontTouch = "dont_touch", dontEat = "dont_eat", askFirst = "ask_first", keepAway = "keep_away"
 
     private var rank: Int {
         switch self {
         case .none: return 0
         case .askAdult: return 1
-        case .dontEat: return 2
-        case .dontTouch: return 3
-        case .keepAway: return 4
+        case .dontTouch: return 2
+        // Strenger als „nicht anfassen“, denn der Satz sagt beides: „Nicht anfassen und nicht essen“.
+        case .dontEat: return 3
+        case .askFirst: return 4
+        case .keepAway: return 5
         }
     }
     static func < (a: SafetyLevel, b: SafetyLevel) -> Bool { a.rank < b.rank }
@@ -236,7 +276,7 @@ enum SafetyLevel: String, CaseIterable, Comparable {
     var symbol: String {
         switch self {
         case .none: return "checkmark"
-        case .askAdult: return "figure.and.child.holdinghands"
+        case .askAdult, .askFirst: return "figure.and.child.holdinghands"
         case .dontTouch: return "hand.raised.fill"
         case .dontEat: return "mouth.fill"
         case .keepAway: return "exclamationmark.triangle.fill"
@@ -246,23 +286,29 @@ enum SafetyLevel: String, CaseIterable, Comparable {
 
 /// Feste Sicherheitsregeln, unabhängig von der KI. Bei Natur gilt immer: nur anschauen. Im Zweifel die strengere Stufe.
 enum SafetyRules {
-    static func effective(kind: String, category: FindCategory, proposed: SafetyLevel, traits: Set<String> = []) -> SafetyLevel {
+    static func effective(kind: String, category: FindCategory, proposed: SafetyLevel, traits: Set<String> = [],
+                          certainty: Certainty = .sure) -> SafetyLevel {
         var level = proposed
+        let isAnimal = kind == "animal" || category == .animals
+        // Geraten heißt unbekannt: erst fragen, nicht anfassen, nicht essen.
+        if certainty == .guess { level = max(level, .askFirst) }
+        // Essen, das der Fuchs nicht sicher erkennt, könnte auch etwas anderes sein.
+        if kind == "food" || category == .food || traits.contains("edible_food"), certainty != .sure { level = max(level, .askFirst) }
         switch kind {
-        case "fungus":
-            level = max(level, .dontTouch)
-        case "plant":
+        case "fungus", "plant":
             level = max(level, .dontEat)
         case "animal":
             level = max(level, .dontTouch)
+        case "vehicle":
+            level = max(level, .askAdult)
         default:
             break
         }
         if category == .plants { level = max(level, .dontEat) }
-        if category == .animals { level = max(level, .dontTouch) }
+        if isAnimal { level = max(level, .dontTouch) }
         // Beeren, Nüsse oder Früchte im Freien nennt die KI manchmal „Essen“: draußen Gewachsenes ist nie „alles gut“.
-        if traits.contains("grows") || (category == .food && traits.contains("outdoors")) { level = max(level, .dontEat) }
-        if traits.contains("alive"), kind != "plant", category != .plants { level = max(level, .dontTouch) }
+        if !isAnimal, traits.contains("grows") || (category == .food && traits.contains("outdoors")) { level = max(level, .dontEat) }
+        if traits.contains("alive") { level = max(level, .dontTouch) }
         return level
     }
 
@@ -293,6 +339,11 @@ enum AgeBand: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var word: String { self == .small ? "small" : self == .middle ? "middle" : "big" }
     var title: String { T("age.\(word)") }
+
+    /// Die Altersstufe, die die Eltern gewählt haben (Bildschirmfotos: `-shotAge 3-5`).
+    static var current: AgeBand {
+        ShotArgs.string("shotAge").flatMap(AgeBand.init) ?? FamilyProfile(answers: OnboardingStore.load()).ageBand
+    }
     var symbol: String {
         switch self {
         case .small: return "teddybear"
@@ -405,7 +456,7 @@ final class Find {
         name = analysis.name
         displayName = analysis.displayName
         categoryRaw = analysis.kind.rawValue
-        confidenceRaw = analysis.certainty.rawValue
+        confidenceRaw = analysis.origin?.rawValue ?? analysis.certainty.rawValue
         traitsRaw = analysis.traits.joined(separator: ",")
         analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
@@ -418,65 +469,41 @@ final class Find {
     func update(from analysis: FindAnalysis) {
         displayName = analysis.displayName
         categoryRaw = analysis.kind.rawValue
-        confidenceRaw = analysis.certainty.rawValue
+        confidenceRaw = analysis.origin?.rawValue ?? analysis.certainty.rawValue
         traitsRaw = analysis.traits.joined(separator: ",")
         analysisData = try? JSONEncoder().encode(analysis)
+    }
+
+    /// Nur geraten oder ganz unbekannt: Das bleibt es auch im Bau.
+    var isGuess: Bool { confidenceRaw == Certainty.guess.rawValue || isUnknown }
+    var isUnknown: Bool { confidenceRaw == FindAnalysis.NameOrigin.unknown.rawValue }
+    /// Name, wie er überall im Bau steht: „Vielleicht: Käfer“, wenn der Fuchs nur geraten hat.
+    var shownName: String { isGuess && !isUnknown ? T("find.maybe", name) : name }
+
+    /// Eine Zeile Ehrlichkeit unter jedem Fund im Bau.
+    var certaintyText: String {
+        switch confidenceRaw {
+        case FindAnalysis.NameOrigin.family.rawValue: return T("detail.byFamily")
+        case FindAnalysis.NameOrigin.unknown.rawValue: return T("detail.unknown")
+        default: return (Certainty(rawValue: confidenceRaw) ?? .guess).title + ". " + T("result.ai")
+        }
+    }
+
+    /// Die Familie weiß es besser, auch noch Tage später.
+    func rename(to newName: String) {
+        guard let old = analysis else {
+            name = newName
+            confidenceRaw = FindAnalysis.NameOrigin.family.rawValue
+            return
+        }
+        name = newName
+        update(from: old.renamed(to: newName))
     }
 
     /// Bestimmt den festen Winkel des Stickers.
     var stickerSeed: Int { Int(firstDate.timeIntervalSince1970.rounded()) &+ name.unicodeScalars.reduce(0) { $0 &+ Int($1.value) } }
     var category: FindCategory { FindCategory(rawValue: categoryRaw) ?? .home }
     var traits: Set<String> { Set(traitsRaw.split(separator: ",").map(String.init)) }
-}
-
-// MARK: - Entdecker-Aufgaben (auf dem Gerät, ohne KI geprüft)
-
-struct Mission: Identifiable, Hashable {
-    let id: String
-    /// Eines dieser Merkmale (oder die Kategorie) reicht.
-    let traits: [String]
-    let category: FindCategory?
-    let symbol: String
-
-    var title: String { T("mission.\(id)") }
-
-    func isMet(by find: Find) -> Bool {
-        if let category, find.category == category { return true }
-        return !find.traits.isDisjoint(with: traits)
-    }
-
-    static let all: [Mission] = [
-        Mission(id: "red", traits: ["red"], category: nil, symbol: "circle.fill"),
-        Mission(id: "round", traits: ["round"], category: nil, symbol: "circle.circle"),
-        Mission(id: "wheels", traits: ["has_wheels"], category: .vehicles, symbol: "bicycle"),
-        Mission(id: "alive", traits: ["alive"], category: .animals, symbol: "ladybug.fill"),
-        Mission(id: "soft", traits: ["soft"], category: nil, symbol: "cloud.fill"),
-        Mission(id: "green", traits: ["green", "grows"], category: .plants, symbol: "leaf.fill"),
-        Mission(id: "metal", traits: ["made_of_metal", "shiny"], category: nil, symbol: "wrench.adjustable.fill"),
-        Mission(id: "wood", traits: ["made_of_wood"], category: nil, symbol: "tree.fill"),
-        Mission(id: "sound", traits: ["makes_sound"], category: nil, symbol: "speaker.wave.2.fill"),
-        Mission(id: "tiny", traits: ["tiny"], category: nil, symbol: "magnifyingglass"),
-        Mission(id: "stone", traits: ["made_of_stone"], category: .nature, symbol: "mountain.2.fill"),
-        Mission(id: "electric", traits: ["uses_electricity"], category: .tech, symbol: "bolt.fill"),
-        Mission(id: "yellow", traits: ["yellow"], category: nil, symbol: "sun.max.fill"),
-        Mission(id: "flies", traits: ["flies"], category: nil, symbol: "bird.fill")
-    ]
-
-    /// Jeden Tag eine andere Aufgabe, für alle gleich vorhersehbar (kein Zufall, kein Druck).
-    static func ofTheDay(_ date: Date = .now, calendar: Calendar = .current) -> Mission {
-        let day = calendar.ordinality(of: .day, in: .era, for: date) ?? 0
-        return all[day % all.count]
-    }
-
-    /// Die Aufgabe für die Startseite (Bildschirmfotos: `-shotMission tiny` zeigt eine bestimmte).
-    static func today(_ date: Date = .now) -> Mission {
-        ShotArgs.string("shotMission").flatMap { id in all.first { $0.id == id } } ?? ofTheDay(date)
-    }
-
-    /// Wurde die Aufgabe heute schon erfüllt?
-    static func isDone(_ mission: Mission, finds: [Find], on date: Date = .now, calendar: Calendar = .current) -> Bool {
-        finds.contains { calendar.isDate($0.date, inSameDayAs: date) && mission.isMet(by: $0) }
-    }
 }
 
 // MARK: - Farben im Quiz
@@ -538,6 +565,8 @@ struct AlbumQuizItem: Identifiable, Hashable {
     let correct: Int
     /// Fund, zu dem die Frage gehört (für das Bild).
     let findName: String
+    /// Stelle des Funds in der Liste, aus der das Quiz entstand (zwei Funde dürfen gleich heißen).
+    var findIndex = 0
     /// Sprache von Frage und Antworten (fürs Vorlesen).
     let language: String
 }
@@ -551,6 +580,39 @@ struct QuizSource {
     var traits: Set<String> = []
     var language: String = AppLang.effective
     var category: FindCategory?
+    var group: String?
+    /// Nur geraten oder unbekannt: Nach dem Namen wird nie gefragt, und er steht auch nicht zur Wahl.
+    var isGuess = false
+}
+
+/// Passen zwei Namen auf dasselbe Ding?
+enum NameOverlap {
+    /// Gleich, oder der eine steckt als letztes Wort im anderen („Käfer“ in „Marienkäfer“, „chien“ in „chien de berger“).
+    static func isSame(_ a: String, _ b: String) -> Bool {
+        let x = WordPattern.plain(a), y = WordPattern.plain(b)
+        if x == y { return true }
+        let (short, long) = x.count <= y.count ? (x, y) : (y, x)
+        let words = long.split(separator: " ")
+        let parts = short.split(separator: " ")
+        return short.count >= 3 && !parts.isEmpty && parts.allSatisfy { part in words.contains { $0.hasSuffix(part) } }
+    }
+
+    /// Darf `other` als falsche Antwort neben `right` stehen?
+    static func excludes(_ other: QuizSource, from right: QuizSource) -> Bool {
+        if isSame(other.name, right.name) { return true }
+        if let group = right.group, !group.isEmpty, isSame(group, other.name) { return true }
+        if let group = other.group, !group.isEmpty, isSame(group, right.name) { return true }
+        // Kennt die App den Oberbegriff nicht, hilft die Kammer: Neben „Eiche“ steht nie „Baum“, neben „Hund“ nie „Dackel“.
+        guard let theme = right.category, theme == other.category else { return false }
+        return HazardWords.isGeneral(right.name, language: right.language) || HazardWords.isGeneral(other.name, language: other.language)
+            || isTwin(right.name, other.name)
+    }
+
+    /// Zwei übliche Namen für dasselbe.
+    private static let twins: [Set<String>] = [["pusteblume", "lowenzahn"], ["katze", "kater"], ["hase", "kaninchen"], ["handy", "smartphone"],
+                                               ["sofa", "couch"], ["bagger", "baggerlader"], ["dmuchawiec", "mniszek"], ["soffione", "tarassaco"],
+                                               ["paardenbloem", "pluizenbol"], ["dandelion", "dandelion clock"], ["hare", "rabbit"]]
+    private static func isTwin(_ a: String, _ b: String) -> Bool { twins.contains([WordPattern.plain(a), WordPattern.plain(b)]) }
 }
 
 enum AlbumQuiz {
@@ -564,27 +626,17 @@ enum AlbumQuiz {
     static func build(from finds: [QuizSource], count: Int = 5, seed: UInt64) -> [AlbumQuizItem] {
         var rng = SeededRandom(seed: seed)
         var items: [AlbumQuizItem] = []
-        let names = Array(Set(finds.map(\.name).filter { !$0.isEmpty })).sorted()
         for (index, find) in finds.enumerated() {
-            for (qIndex, q) in find.quiz.enumerated() where q.isValid {
+            for (qIndex, q) in find.quiz.enumerated() where q.isValid && !find.isGuess {
                 items.append(AlbumQuizItem(id: "q\(index)-\(qIndex)", kind: .knowledge, question: q.question, options: q.options,
-                                           correct: q.correct, findName: find.name, language: find.language))
+                                           correct: q.correct, findName: find.name, findIndex: index, language: find.language))
             }
             guard find.hasPicture else { continue }
-            let others = names.filter { $0 != find.name }
-            if others.count >= 2, !find.name.isEmpty {
-                var wrong = others
-                wrong.shuffle(using: &rng)
-                // Erst Verwandtes aus derselben Kammer: Eine Taschenuhr neben einem Fisch wäre zu leicht.
-                let near = Set(finds.filter { $0.category != nil && $0.category == find.category }.map(\.name))
-                wrong = wrong.filter { near.contains($0) } + wrong.filter { !near.contains($0) }
-                var options = [find.name] + wrong.prefix(2)
-                options.shuffle(using: &rng)
-                let correct = options.firstIndex(of: find.name) ?? 0
+            if let options = nameOptions(for: find, among: finds, rng: &rng) {
                 items.append(AlbumQuizItem(id: "p\(index)", kind: .name, question: T("quiz.whatIsThis"), options: options,
-                                           correct: correct, findName: find.name, language: AppLang.effective))
+                                           correct: options.firstIndex(of: find.name) ?? 0, findName: find.name, findIndex: index, language: AppLang.effective))
             }
-            if let item = colorItem(for: find, id: "c\(index)", rng: &rng) { items.append(item) }
+            if let item = colorItem(for: find, index: index, rng: &rng) { items.append(item) }
         }
         items.shuffle(using: &rng)
         #if DEBUG
@@ -594,8 +646,27 @@ enum AlbumQuiz {
         return Array(items.prefix(count))
     }
 
+    /// Drei Namen, von denen genau einer zum Bild passt. `nil`, wenn der Bau dafür nicht genug hergibt.
+    private static func nameOptions(for find: QuizSource, among finds: [QuizSource], rng: inout SeededRandom) -> [String]? {
+        guard !find.name.isEmpty, !find.isGuess else { return nil }
+        var seen = Set<String>()
+        var wrong = finds.filter { !$0.name.isEmpty && !$0.isGuess && !NameOverlap.excludes($0, from: find) }
+            .sorted { $0.name < $1.name }.filter { seen.insert($0.name).inserted }
+        wrong.shuffle(using: &rng)
+        // Erst Verwandtes aus derselben Kammer: Eine Taschenuhr neben einem Fisch wäre zu leicht.
+        func isNear(_ other: QuizSource) -> Bool { other.category != nil && other.category == find.category }
+        var options = [find.name]
+        for other in wrong.filter(isNear) + wrong.filter({ !isNear($0) }) where options.count < 3 {
+            // Auch die falschen Antworten sind untereinander verschieden.
+            if options.dropFirst().allSatisfy({ !NameOverlap.isSame($0, other.name) }) { options.append(other.name) }
+        }
+        guard options.count == 3 else { return nil }
+        options.shuffle(using: &rng)
+        return options
+    }
+
     /// Farbfrage, nur wenn der Fund genau eine der vier erkannten Farben hat (sonst wären zwei Antworten richtig).
-    private static func colorItem(for find: QuizSource, id: String, rng: inout SeededRandom) -> AlbumQuizItem? {
+    private static func colorItem(for find: QuizSource, index: Int, rng: inout SeededRandom) -> AlbumQuizItem? {
         let visible = [KidColor.red, .yellow, .green, .blue].filter { find.traits.contains($0.rawValue) }
         guard visible.count == 1, let right = visible.first else { return nil }
         // Nah verwandte Farben nie nebeneinander: Rot und Orange könnte auch ein Erwachsener verwechseln.
@@ -604,8 +675,8 @@ enum AlbumQuiz {
         var options = [right] + wrong.prefix(2)
         options.shuffle(using: &rng)
         let language = AppLang.effective
-        return AlbumQuizItem(id: id, kind: .color, question: T("quiz.color"), options: options.map { $0.title(in: language) },
-                             correct: options.firstIndex(of: right) ?? 0, findName: find.name, language: language)
+        return AlbumQuizItem(id: "c\(index)", kind: .color, question: T("quiz.color"), options: options.map { $0.title(in: language) },
+                             correct: options.firstIndex(of: right) ?? 0, findName: find.name, findIndex: index, language: language)
     }
 }
 
@@ -631,7 +702,7 @@ struct WeekReport: Equatable {
 
     /// - Parameter quiz: Antworten je Tag (`QuizLog.load()`), damit wirklich die Woche zählt und nicht der Fund.
     static func make(finds: [Find], quiz: [String: QuizLog.Day]? = nil, missions: Set<String> = [], now: Date = .now,
-                     calendar: Calendar = .current) -> WeekReport {
+                     band: AgeBand = .current, calendar: Calendar = .current) -> WeekReport {
         let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
         let week = finds.filter { $0.date >= start && $0.date <= now }
         let cats = FindCategory.allCases.filter { cat in week.contains { $0.category == cat } }
@@ -646,7 +717,7 @@ struct WeekReport: Equatable {
                 correct += log.correct
             }
             let logged = missions.contains(DailyAllowance.dayStamp(day, calendar: calendar))
-            if logged || Mission.isDone(Mission.ofTheDay(day, calendar: calendar), finds: week, on: day, calendar: calendar) { days += 1 }
+            if logged || Mission.isDone(Mission.ofTheDay(day, band: band, calendar: calendar), finds: week, on: day, calendar: calendar) { days += 1 }
         }
         return WeekReport(finds: week.count, categories: cats, quizRate: asked > 0 ? Double(correct) / Double(asked) : nil, missionsDone: days)
     }
@@ -693,107 +764,4 @@ enum MissionLog {
     }
 
     static func clear(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
-}
-
-// MARK: - Prüfung der KI-Texte auf dem Gerät (zweite Sicherung neben der KI-Anleitung)
-
-enum ContentGuard {
-    /// Wörter je Sprache, bei denen die ganze Antwort durch eine freundliche Ablehnung ersetzt wird. Je Sprache getrennt,
-    /// weil dasselbe Wort harmlos sein kann (niederländisch „beer“ = Bär). Bewusst kurz: „Blut“ (Mücke) oder „töten“
-    /// (Spinne) kommen in Tier-Erklärungen harmlos vor.
-    static let blockedWords: [String: [String]] = [
-        "de": ["sex", "nackt", "porno", "droge", "drogen", "kokain", "alkohol", "bier", "bierflasche", "schnaps", "wodka",
-               "zigarette", "zigaretten", "mord", "gewehr", "pistole"],
-        "en": ["sex", "nude", "porn", "drugs", "cocaine", "alcohol", "beer", "vodka", "whisky", "cigarette", "cigarettes", "rifle", "handgun"],
-        "fr": ["sexe", "porno", "drogue", "drogues", "cocaïne", "alcool", "bière", "vodka", "cigarette", "cigarettes", "meurtre", "fusil", "pistolet"],
-        "es": ["sexo", "porno", "droga", "drogas", "cocaína", "alcohol", "cerveza", "vodka", "cigarrillo", "cigarrillos", "asesinato", "rifle", "pistola"],
-        "it": ["sesso", "porno", "droga", "droghe", "cocaina", "alcol", "birra", "vodka", "sigaretta", "sigarette", "omicidio", "fucile", "pistola"],
-        "pt": ["sexo", "porno", "pornografia", "droga", "drogas", "cocaína", "álcool", "cerveja", "vodca", "cigarro", "cigarros", "assassinato", "espingarda", "pistola"],
-        "nl": ["seks", "porno", "drugs", "cocaïne", "alcohol", "bier", "wodka", "sigaret", "sigaretten", "moord", "geweer", "pistool"],
-        "pl": ["seks", "porno", "narkotyki", "narkotyk", "kokaina", "alkohol", "alkoholu", "piwo", "piwa", "wódka", "wódki", "papieros",
-               "papierosy", "papierosów", "morderstwo", "karabin", "pistolet"]
-    ]
-    /// Aussagen, die Sicherheit vortäuschen. Solche Sätze werden entfernt (nie „essbar“).
-    static let falseSafetyWords: [String: [String]] = [
-        "de": ["essbar", "essbare", "essbaren", "kann man essen", "darf man essen", "ungefährlich", "harmlos", "ungiftig", "nicht giftig", "darfst du anfassen", "kannst du anfassen"],
-        "en": ["edible", "can eat it", "can be eaten", "safe to eat", "safe to touch", "harmless", "not poisonous", "non-toxic", "not dangerous"],
-        "fr": ["comestible", "comestibles", "peut se manger", "peut le manger", "peut la manger", "inoffensif", "inoffensive", "sans danger", "pas dangereux", "pas toxique", "non toxique"],
-        "es": ["comestible", "comestibles", "se puede comer", "se pueden comer", "inofensivo", "inofensiva", "no es peligroso", "no es peligrosa", "no es venenoso", "no es venenosa"],
-        "it": ["commestibile", "commestibili", "si può mangiare", "si possono mangiare", "innocuo", "innocua", "non è pericoloso", "non è pericolosa", "non è velenoso", "non è velenosa"],
-        "pt": ["comestível", "comestíveis", "pode-se comer", "pode comer", "podes comer", "inofensivo", "inofensiva", "não é perigoso", "não é perigosa", "não é venenoso", "não é venenosa"],
-        "nl": ["eetbaar", "eetbare", "kun je eten", "mag je eten", "ongevaarlijk", "onschadelijk", "niet gevaarlijk", "niet giftig"],
-        "pl": ["jadalny", "jadalna", "jadalne", "można zjeść", "można jeść", "niegroźny", "niegroźna", "niegroźne", "nieszkodliwy", "nieszkodliwa",
-               "niejadowity", "nietrujący", "nietrująca", "nie jest trujący", "nie jest trująca", "nie jest groźny", "nie jest groźna"]
-    ]
-
-    /// Die deutsche Liste (für Tests).
-    static var blocked: [String] { blockedList(for: "de") }
-    static func blockedList(for language: String) -> [String] { blockedWords[language] ?? blockedWords["en"] ?? [] }
-    static func falseSafetyList(for language: String) -> [String] { falseSafetyWords[language] ?? falseSafetyWords["en"] ?? [] }
-
-    static func contains(_ text: String, any words: [String]) -> Bool {
-        let lower = text.lowercased()
-        return words.contains { word in
-            if word.contains(" ") { return lower.contains(word) }
-            return lower.range(of: "\\b\(NSRegularExpression.escapedPattern(for: word))\\b", options: .regularExpression) != nil
-        }
-    }
-
-    static func apply(_ analysis: FindAnalysis) -> FindAnalysis {
-        var a = analysis
-        let language = analysis.textLanguage
-        let blockedHere = blockedList(for: language)
-        let falseHere = falseSafetyList(for: language)
-        let all = [a.name, a.displayName, a.funFact, a.mission, a.parentTip, a.lookCloser, a.alternative, a.safetyNote]
-            + a.explanation + a.quiz.flatMap { [$0.question] + $0.options }
-            + a.followUps.flatMap { [$0.question, $0.answer] } + (a.features ?? [])
-        if all.contains(where: { contains($0, any: blockedHere) }) {
-            a = a.renamed(to: "")
-            a.subjectKind = "unsuitable"
-            a.traits = []
-            a.refusal = T("guard.refusal")
-            return a
-        }
-        func lies(_ text: String) -> Bool { contains(text, any: falseHere) }
-        a.explanation = a.explanation.filter { !lies($0) }
-        a.features = (a.features ?? []).filter { !lies($0) }
-        if lies(a.funFact) { a.funFact = "" }
-        if lies(a.safetyNote) { a.safetyNote = "" }
-        if lies(a.mission) { a.mission = "" }
-        if lies(a.parentTip) { a.parentTip = "" }
-        a.quiz = a.quiz.filter { q in !([q.question] + q.options).contains(where: lies) }
-        a.questions = a.followUps.filter { !lies($0.question) && !lies($0.answer) }
-        return a
-    }
-}
-
-// MARK: - Monats-Aufgabe (ohne Zeitdruck: was nicht klappt, verfällt still)
-
-struct MonthChallenge: Identifiable, Equatable {
-    let id: String
-    /// `nil` = verschiedene Themen zählen.
-    let category: FindCategory?
-    let target: Int
-
-    var title: String { T("month.\(id)", target) }
-
-    static let all: [MonthChallenge] = [
-        MonthChallenge(id: "pages", category: nil, target: 4),
-        MonthChallenge(id: "animals", category: .animals, target: 5),
-        MonthChallenge(id: "plants", category: .plants, target: 5),
-        MonthChallenge(id: "vehicles", category: .vehicles, target: 4),
-        MonthChallenge(id: "home", category: .home, target: 5),
-        MonthChallenge(id: "nature", category: .nature, target: 4)
-    ]
-
-    static func ofTheMonth(_ date: Date = .now, calendar: Calendar = .current) -> MonthChallenge {
-        let c = calendar.dateComponents([.year, .month], from: date)
-        return all[((c.year ?? 0) * 12 + (c.month ?? 0)) % all.count]
-    }
-
-    func progress(finds: [Find], now: Date = .now, calendar: Calendar = .current) -> Int {
-        let month = finds.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }
-        if let category { return min(target, month.filter { $0.category == category }.count) }
-        return min(target, Set(month.map(\.category)).count)
-    }
 }

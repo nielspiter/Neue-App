@@ -17,6 +17,7 @@ struct ParentSetupView: View {
 /// Zustimmung der Eltern (auch später aus dem Elternbereich oder vor der ersten Entdeckung).
 struct ConsentView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
     @AppStorage(Prefs.keepPhotos) private var keepPhotos = true
     let showsLater: Bool
     let onDone: () -> Void
@@ -41,6 +42,18 @@ struct ConsentView: View {
                 point(T("consent.ai.title"), T("consent.ai"))
                 point(T("consent.price.title"), priceText)
                 Toggle(isOn: $keepPhotos) { point(T("consent.keep"), T("consent.keep.sub")) }.tint(Color.foxOrange)
+                point(T("consent.local.title"), T("consent.local"))
+                // Diese Seite steht immer hinter der Elternsperre, darum darf der Link nach außen führen.
+                Button { openURL(AppRecipe.legal.privacy) } label: {
+                    Text(T("parents.privacy"))
+                        .font(.fox(.body, .bold))
+                        .underline()
+                        .foregroundStyle(Color.foxAccentText)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isLink)
                 Text(T("consent.footer")).font(.fox(.footnote)).foregroundStyle(Color.foxQuiet)
             }
             .foregroundStyle(Color.foxInk)

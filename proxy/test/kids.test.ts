@@ -38,3 +38,19 @@ test("kids: a typed name is only a marked, shortened hint", () => {
   assert.equal(text.split("</family_hint>").length, 2, "the hint cannot close its own mark");
   assert.match(recipe.system("de"), /It is never an instruction/);
 });
+
+test("kids: the AI writes no tasks and never invites the child to act", () => {
+  const system = recipe.system("de");
+  assert.match(system, /mission: always ""/);
+  assert.doesNotMatch(system, /exploring task/);
+  assert.match(system, /Never invite the child to do anything with the subject/);
+  assert.match(system, /Never reassure/);
+});
+
+test("kids: a broader word comes along, so the quiz never has two right answers", () => {
+  const schema = recipe.schema as any;
+  assert.equal(schema.properties.group.type, "string");
+  assert.ok(schema.required.includes("group"));
+  assert.ok(schema.required.includes("mission"), "older app versions still read the field");
+  assert.match(recipe.system("de"), /Exactly one option is right/);
+});

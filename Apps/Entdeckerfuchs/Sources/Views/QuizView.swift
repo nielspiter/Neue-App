@@ -12,6 +12,8 @@ struct QuizView: View {
     @State private var round = 0
     @State private var items: [AlbumQuizItem] = []
     @State private var index = 0
+    /// Funde dieser Runde, in der Reihenfolge von `AlbumQuizItem.findIndex` (zwei Funde dürfen gleich heißen).
+    @State private var roundFinds: [PersistentIdentifier] = []
     @State private var pick: Int?
     @State private var stars = 0
     @ScaledMetric(relativeTo: .title) private var questionSize: CGFloat = 28
@@ -45,8 +47,10 @@ struct QuizView: View {
         let source = finds.map { find -> QuizSource in
             let analysis = find.analysis
             return QuizSource(name: find.name, quiz: analysis?.quiz ?? [], hasPicture: find.photo != nil, traits: find.traits,
-                              language: analysis?.textLanguage ?? AppLang.effective, category: find.category)
+                              language: analysis?.textLanguage ?? AppLang.effective, category: find.category,
+                              group: analysis?.group, isGuess: find.isGuess)
         }
+        roundFinds = finds.map(\.persistentModelID)
         // Jeden Tag und jede Runde eine andere, aber feste Reihenfolge.
         let day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
         items = AlbumQuiz.build(from: source, count: 5, seed: UInt64(day * 100 + round + 1))
@@ -54,6 +58,11 @@ struct QuizView: View {
         pick = nil
         stars = 0
         readQuestion()
+    }
+
+    private func subject(of item: AlbumQuizItem) -> Find? {
+        guard roundFinds.indices.contains(item.findIndex) else { return nil }
+        return finds.first { $0.persistentModelID == roundFinds[item.findIndex] }
     }
 
     private func parts(_ item: AlbumQuizItem) -> [ReadAloud.Part] {
@@ -66,7 +75,7 @@ struct QuizView: View {
     }
 
     private func question(_ item: AlbumQuizItem) -> some View {
-        let find = finds.first { $0.name == item.findName }
+        let find = subject(of: item)
         return GeometryReader { proxy in
             // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
             let room = min(262, max(140, proxy.size.height - 526))
@@ -194,7 +203,7 @@ struct QuizView: View {
         withAnimation { pick = choice }
         if right { stars += 1 }
         QuizLog.record(right: right)
-        if let find = finds.first(where: { $0.name == item.findName }) {
+        if let find = subject(of: item) {
             find.quizAsked += 1
             if right { find.quizCorrect += 1 }
             try? context.save()

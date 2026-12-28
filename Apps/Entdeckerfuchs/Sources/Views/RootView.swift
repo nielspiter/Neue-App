@@ -120,7 +120,10 @@ struct RootView: View {
 
     /// Entdecken: erst Zustimmung der Eltern, dann Tageskontingent, dann der Ablauf.
     private func discover(_ waiting: URL?) {
-        if !ParentConsent.isGiven {
+        if !core.analysis.proxy.isConfigured, !ShotArgs.flag("seedDemo") {
+            // Ohne KI auch keine Zustimmung einholen: Der Ablauf sagt gleich, dass es gerade nicht geht.
+            cover = .discover(nil)
+        } else if !ParentConsent.isGiven {
             cover = .consent(waiting)
         } else if !core.purchases.hasAccess && DailyAllowance.left() == 0 {
             cover = .sleeping

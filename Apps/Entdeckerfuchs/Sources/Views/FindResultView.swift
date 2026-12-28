@@ -36,7 +36,7 @@ struct FindResultView: View {
         if !analysis.isUsable {
             RefusalView(
                 title: refusalTitle,
-                message: analysis.refusal.isEmpty ? T("unclear.body") : analysis.refusal,
+                message: Self.refusalText(for: analysis),
                 mainTitle: T("refusal.again"), main: onAgain,
                 secondTitle: T("common.close"), second: { onDone(false) }
             )
@@ -44,6 +44,15 @@ struct FindResultView: View {
             FindDetailView(find: savedFind, isNew: true, onDone: { onDone(true) }, onAgain: onAgain)
         } else {
             result
+        }
+    }
+
+    /// Eine Ablehnung spricht nur die App. Ein KI-Tipp wie „Geh näher ran“ wäre bei einer Wespe der falsche.
+    static func refusalText(for analysis: FindAnalysis) -> String {
+        switch analysis.subjectKind {
+        case "person": return T("person.body")
+        case "unsuitable": return T("guard.refusal")
+        default: return T("unclear.body")
         }
     }
 
@@ -294,7 +303,8 @@ struct FindResultView: View {
 
     // MARK: Speichern
 
-    private func save() { store(analysis) }
+    /// Passte das Merkmal nicht, wandert die Vermutung nicht als Name in den Bau.
+    private func save() { store(lookAnswer == false ? analysis.asUnknown : analysis) }
 
     /// Nur der Name ist neu: Texte zum alten Namen fallen weg (siehe `FindAnalysis.renamed`).
     private func rename(to name: String) { store(analysis.renamed(to: name)) }
@@ -320,9 +330,9 @@ struct FindResultView: View {
     @MainActor
     static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now) -> Find {
         let name = analysis.name
-        let known = (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.name == name }))) ?? []
+        let known: [Find] = analysis.isSameThingByName ? (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.name == name }))) ?? [] : []
         let find: Find
-        if let first = known.first {
+        if let first = known.first(where: { !$0.isGuess }) {
             find = first
             find.timesFound += 1
             find.date = now
@@ -359,7 +369,9 @@ struct WrongNameSheet: View {
     @Environment(\.dismiss) private var dismiss
     let analysis: FindAnalysis
     let canReask: Bool
-    let onReask: (String) -> Void
+    /// Hinweis unter den Knöpfen, wenn der Fuchs nicht noch einmal gefragt werden kann.
+    var renameNote = "result.wrong.noteNoReask"
+    var onReask: (String) -> Void = { _ in }
     let onRename: (String) -> Void
     @State private var name = ""
     @State private var showGate = false
@@ -373,7 +385,7 @@ struct WrongNameSheet: View {
     private var clean: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
     /// Nur Namen, die auch der Fuchs sagen dürfte.
     private var isAllowed: Bool {
-        !clean.isEmpty && !ContentGuard.contains(clean, any: ContentGuard.blockedList(for: AppLang.effective))
+        !clean.isEmpty && ContentGuard.allowsName(clean, language: AppLang.effective)
     }
 
     var body: some View {
@@ -412,7 +424,7 @@ struct WrongNameSheet: View {
                         .buttonStyle(FoxButtonStyle(height: 56))
                         .disabled(!isAllowed)
                 }
-                Text(T(canReask ? "result.wrong.note" : "result.wrong.noteNoReask"))
+                Text(T(canReask ? "result.wrong.note" : renameNote))
                     .font(.fox(.footnote))
                     .foregroundStyle(Color.foxQuiet)
             }

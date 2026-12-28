@@ -3,9 +3,12 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Beispiel-Fund (Marienkäfer) in der gewählten Sprache: für Bildschirmfotos und solange kein Vermittler eingerichtet ist.
-/// Das Ergebnis trägt dann sichtbar den Hinweis „Beispiel“.
+/// Beispiel-Fund (Marienkäfer) in der gewählten Sprache: nur für Bildschirmfotos und Tests.
+/// Ohne eingerichteten Vermittler zeigt die App nie ein Beispiel als eigenes Ergebnis, sondern sagt, dass es gerade nicht geht.
 enum DemoData {
+    /// Beispiel für den Kern: nur im Bildschirmfoto-Lauf (die Schalter gibt es nur in Test-Fassungen).
+    static var forShots: Data? { ShotArgs.flag("shotScan") || ShotArgs.flag("seedDemo") ? result() : nil }
+
     static func result(for language: String = AppLang.effective) -> Data? {
         let name = language == "de" ? "DemoFind" : "DemoFind-\(language)"
         let url = Bundle.main.url(forResource: name, withExtension: "json") ?? Bundle.main.url(forResource: "DemoFind", withExtension: "json")
@@ -68,6 +71,7 @@ enum ScreenshotSupport {
             analysis.traits = sample.traits
             analysis.subjectKind = sample.kind == .animals ? "animal" : sample.kind == .plants ? "plant" : "thing"
             analysis.confidence = Certainty.fairlySure.rawValue
+            analysis.origin = nil
             insert(analysis, sticker: sample.id, daysAgo: sample.daysAgo)
         }
         // `-shotBefore YES`: Der Käfer von heute fehlt noch, die Aufgabe ist offen.

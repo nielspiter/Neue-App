@@ -39,7 +39,7 @@ final class EntdeckerfuchsTests: XCTestCase {
     }
 
     func testNatureIsNeverSafeToTouchOrEat() {
-        XCTAssertEqual(SafetyRules.effective(kind: "fungus", category: .plants, proposed: .none), .dontTouch)
+        XCTAssertEqual(SafetyRules.effective(kind: "fungus", category: .plants, proposed: .none), .dontEat, "Pilz: nicht anfassen und nicht essen")
         XCTAssertEqual(SafetyRules.effective(kind: "plant", category: .plants, proposed: .none), .dontEat)
         XCTAssertEqual(SafetyRules.effective(kind: "animal", category: .animals, proposed: .none), .dontTouch)
         XCTAssertEqual(SafetyRules.effective(kind: "thing", category: .home, proposed: .keepAway), .keepAway)
@@ -369,6 +369,8 @@ final class EntdeckerfuchsTests: XCTestCase {
         for level in SafetyLevel.allCases where level != .none { needed.formUnion(["safety.\(level.rawValue)", "safety.\(level.rawValue).note"]) }
         needed.formUnion(Mission.all.map { "mission.\($0.id)" })
         needed.formUnion(MonthChallenge.all.map { "month.\($0.id)" })
+        needed.formUnion(FindTask.allIDs.map { "task.\($0)" })
+        needed.formUnion(["task.adult", "guard.sentence", "find.unknown", "find.maybe", "result.wrong.noteDen", "unavailable.title", "unavailable.body"])
         needed.formUnion(KidColor.allCases.map { "color.\($0.rawValue)" })
         needed.formUnion((0..<ExplorerRank.steps.count).map { "rank.\($0)" })
         needed.formUnion((Array(3...8) + Array(12...19)).map { "num.\($0)" })
@@ -458,7 +460,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertTrue(renamed.followUps.isEmpty)
         XCTAssertTrue(renamed.funFact.isEmpty)
         XCTAssertEqual(renamed.certainty, .guess)
-        XCTAssertEqual(renamed.effectiveSafety, .dontTouch)
+        XCTAssertEqual(renamed.effectiveSafety, .askFirst, "Umbenannt heißt unbekannt: strenger als „nicht anfassen“")
     }
 
     // MARK: Bau und Quiz
