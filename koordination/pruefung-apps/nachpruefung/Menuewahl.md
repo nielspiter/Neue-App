@@ -122,3 +122,98 @@ Nur Deutsch und Englisch, Vorgabe acht. **Es fehlen Französisch, Spanisch, Ital
 - **Wartet auf Fotos:** Warnzeile über Teller und Knopf mit langer Allergieliste und größter Schrift; Bestellkarte mit langem Satz; „Alle Gerichte“; Vorlesen in der Sprache der Karte.
 
 **Reihenfolge für den Bau:** N1, N2 und N7 zusammen (eine Wortliste), dann N3 und N5 (Anweisung, danach K8), N4, N6 mit N8, B1, zuletzt K1 bis K7.
+
+# 28.12., Funktion nach Lauf 1
+
+Stand `08c351a89c1ac7560dfe44047cd81c61516c58f2`, verglichen mit `c52ab73cf`. Unabhängig geprüft: Code gelesen, Models und Wortliste unter Linux übersetzt und nachgerechnet, Proxy-Tests selbst ausgeführt. Der Bericht des Bauers galt als Behauptung.
+
+**Urteil: nicht bestanden. 0 schwer, 2 mittel (M1, M2), 6 klein.** N1 bis N8 sind für eingestellte Allergien, vegetarisch und vegan behoben. Beide mittleren Punkte sind Lücken desselben Themas: Die App lobt ohne jeden Hinweis.
+
+## 1. Eigene Messung der Wortliste
+
+Listen vor dem Öffnen der Wortliste geschrieben: 100 Gerichte, dazu 12 mit Milch, damit alle 14 Allergene vorkommen (Milch und Weichtiere laufen in der App unter „Ohne Laktose“ und „Kein Fisch, keine Meeresfrüchte“). Gemessen wurde der schlechteste Fall: Die KI meldet nichts und nennt das Gericht passend.
+
+| Liste | Erkannt |
+|---|---|
+| 112 Gerichte gesamt | 101 (90 %) |
+| davon Zutat im Namen genannt | 51 von 52 |
+| davon klassisches Rezept, Zutat nicht genannt | 50 von 56 |
+| davon Zweifelsfälle (Sachertorte, Vermicelles, Printen-Eis, Dom Rodrigo) | 0 von 4 |
+| nur die 100 der Vorgabe | 90 von 100 |
+| vegetarisch, vegan, Schwein | 34 von 42 |
+| 52 harmlose Gerichte, Fehlalarme | 6 |
+| Kürzel A bis R mit Legende, gegen jede Allergie | 0 Fehler |
+| 108 Legendenwörter in acht Sprachen | 102 |
+
+- **Nicht erkannt:** Bún thịt nướng (Erdnuss), Ribollita, Panzanella (Gluten), Zupa rakowa (Krebs), Frankfurter Grüne Soße, Uitsmijter (Ei), Aligot (Milch); bei Ernährung Fabada, Stamppot met spek, Pierogi ze skwarkami, Cassoulet, Eton Mess, Stegt flæsk, Cochinillo. Rucola mit Parmesan ist eine bewusste Entscheidung des Bauers.
+- **Fehlalarme:** Pommes noisette, Nussbraten vom Kalb, Maisbrot, Buttersalat, „Senfreie Rouladen“ (Schreibweise mit einem f), Krabbeltier-Kindereis. Der Bauer meldet 0 von 116; mehrere meiner Namen sind absichtlich heikel.
+
+**Was sieht man bei einem unbekannten Gericht?** (nachgerechnet mit „Zyxwv Spezial“)
+
+| Angabe | Anzeige | Ergebnis |
+|---|---|---|
+| Feste Allergie | „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“, noch einmal über dem Knopf, dazu Frage in der Sprache der Karte | richtig |
+| Eigene Allergie (Kiwi) | dieselbe Warnung, Frage auf der Bestellkarte | richtig |
+| Vegetarisch, vegan | Lob, darunter „Brühe, Gelatine, Schmalz … Bitte fragen“, dazu Frage auf der Karte | richtig |
+| **Kein Schwein** | nur „Passt super“, kein Hinweis, keine Frage | **M2** |
+| **Allergie nur in der Notiz** | nur „Passt super“, die Frage der KI wird verworfen | **M1** |
+
+Schwangerschaft und halal bietet die App nicht an.
+
+## 2. Alte Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Gerät prüft selbst | bestanden | Messung oben; Vorschlag und „Alle Gerichte“ urteilen bei allen Namen gleich |
+| N2 Warnung in „Alle Gerichte“ | bestanden | GerichtZeile `AllDishesView`, Unpassendes unter „Lieber nicht“, auch im Verlauf |
+| N3 Kürzel | bestanden, Rest K-c | ohne Legende „nicht erklärt, bitte fragen“, nie geraten; „ACG“ und „A1“ stimmen |
+| N4 Beispiel als eigenes Ergebnis | bestanden | ohne Dienst „Zurzeit nicht möglich“ (RootView, `ScanService.canScan`) |
+| N5 Notiz erreicht die KI | bestanden im Versand, Rest M1 | ein einziger Weg (`ScanFlow.analysisContext`) für erstes Foto, Wiederholung und Neuauswertung; `menu.ts` schreibt sie in die Anfrage |
+| N6 Zustimmung | bestanden | nennt in acht Sprachen Allergien, Notiz, Hunger, bewertete Gerichte; wer früher zustimmte, wird einmal neu gefragt; Datenschutzseite stimmt |
+| N7 Gelatine, Brühe, Schmalz | bestanden | `animal_derived` in Anweisung und Wortliste, Hinweis und Frage |
+| N8 Angaben für Apple | bestanden | Gesundheit, eigene Texte, Gerätekennung, C617.1 vorhanden |
+| K1 Satz nennt nur einen Teil | bestanden | nur Fisch genannt: Nüsse werden nachgefragt; feste Sätze in acht Sprachen |
+| K2 Zählen und doppelter Besuch | bestanden, Rest K-a | siehe 4 |
+| K3 bis K6 | bestanden | K5 nur gelesen |
+| K7 andere Allergien | bestanden | Kiwi geht mit, Warnung und Frage erscheinen |
+| K8 Anweisung auf hebc7k | **offen** | Fassung 2 muss vor der Test-App dorthin |
+| B1 acht Sprachen | bestanden | je 290 Texte, keiner fehlt, Platzhalter gleich, acht Beispielkarten lesbar. Allergiewörter gelesen und stimmig, kein Muttersprachler |
+
+## 3. Mittlere Mängel
+
+### M1, mittel: Allergie in der Notiz führt zu Lob ohne Warnung
+- **Ablauf:** Im Profil ist keine Allergie eingestellt. Vor dem Foto schreibt man „Meine Tochter hat eine Nussallergie“. Die neue Anweisung verlangt von der KI, das wie eine Allergie zu behandeln und die Frage ans Personal zu schreiben (`menu.ts`, `userText`). Die App wirft diese Frage weg, weil im Profil keine Allergie steht (Models 844 bis 849), zeigt oben nur „Passt super“ und prüft am Gerät nichts.
+- **Häufigkeit:** gelegentlich, vor allem beim Bestellen für Kind oder Gast. Nur die allgemeine graue Zeile am Seitenende sagt „Bei Allergien bitte immer nachfragen“.
+- **Lösung:** Nennt `allergy_question_names` etwas oder ist die Frage nicht leer, gilt „fragen“ auch ohne Eintrag im Profil: Warnzeile oben und am Knopf, Frage auf der Karte, genannte Kennungen in die Prüfung am Gerät.
+- **Test:** Profil leer, Frage und Kennung `tree_nuts` von der KI: Frage steht auf der Karte, Warnzeile erscheint, „Pesto“ fliegt aus den Vorschlägen.
+
+### M2, mittel: „Kein Schwein“ ohne jeden Hinweis
+- **Ablauf:** „Kein Schwein“ gewählt, Gericht unbekannt: nur „Passt super“, keine Nachfrage auf der Bestellkarte. `mustAsk` und `diet` kennen Schwein nicht (GerichtZeile `Nachfragehinweise`, MenuResultView `header`). Die Wortliste übersieht bei Schwein Cassoulet, Fabada, Cochinillo asado, Pepperoni Pizza, Grünkohl mit Pinkel und Gyoza. Dann hängt alles an der KI.
+- **Häufigkeit:** im Alltag häufig möglich. Speck, Schmalz und Gelatine stehen oft nicht auf der Karte. Gleiche Lücke wie früher N7 bei vegetarisch.
+- **Lösung:** Hinweis „Speck, Schmalz und Gelatine stehen oft nicht auf der Karte. Bitte fragen.“ und feste Frage in acht Sprachen wie bei vegetarisch; die Gerichte oben ergänzen.
+- **Test:** Schwein und unbekanntes Gericht: Hinweis und Frage vorhanden; die sechs Gerichte werden aussortiert.
+
+## 4. Kleine Punkte
+
+- **K-a, Ersetzen des Besuchs (gelesen, kein Test):** Der alte Besuch wird erst gelöscht, wenn das neue Ergebnis brauchbar ist, und nur ohne Wahl. Misslingt das neue Foto, bleibt er. Doppeltes Löschen habe ich gesucht und nicht gefunden. Rest: Hat man das Restaurant umbenannt und die KI liest wieder einen Namen, geht der eigene Name verloren, obwohl der Kommentar „der Name bleibt“ sagt (MenuResultView 352 bis 356). War schon ein Gericht gewählt, bleiben zwei Besuche. Lösung: eigenen Namen merken und übernehmen; Test mit vier Fällen (umbenannt, gewählt, unbrauchbar, zweimal neu).
+- **K-b, „free range“ löscht die Zutat davor:** „Walnuts & free-range chicken salad“ und „Smoked salmon, free range scrambled eggs“ werden nicht erkannt, weil „free“ das Wort davor streicht (Allergenpruefung `ohneVerneintes`). Auf englischen Karten häufig, die Warnung „erst fragen“ bleibt. Lösung: „free range“ vorher herausnehmen.
+- **K-c, Wörter fehlen:** „Amendoins“ (Erdnüsse, portugiesische Mehrzahl; die App benutzt das Wort selbst), „Moluscos“, „Lácteos“, „Dairy“, „Hühnerei“. In einer Legende gilt das Kürzel dann als erklärt, es warnt also auch die Kürzelzeile nicht. Die allgemeine Warnung bleibt. Test: jedes Allergiewort der App in jeder Sprache muss die Wortliste treffen.
+- **K-d:** „Veggie Pad Thai“ bei Fischallergie: „veggie“ schaltet die Suche nach Fisch ab, Fischsauce ist trotzdem üblich. Bei Allergien sollte „vegetarisch“ im Namen nichts abschalten.
+- **K-e:** Fehlalarme aus Abschnitt 1 (Pommes noisette, Nussbraten, Maisbrot, Buttersalat) auf die Ausnahmeliste.
+- **K-f:** Übersehene Gerichte aus Abschnitt 1 ergänzen.
+
+## 5. Tests und neue Fehler
+
+- **Geänderter alter Test:** einer (`testRestrictionsRemoveClashingDishesOnDevice`). Das Beispielgericht wurde getauscht, weil Hackfleischsoße jetzt richtig erkannt wird; eine Prüfung kam dazu. Keine Abschwächung.
+- **Eigene Rechnung:** 20.000 Tagesfälle, 4.000 Bilanzfälle mit „Etwas anderes gegessen“ und Zurücknehmen, 20.000 Kalorienfälle: 0 Fehler.
+- **Proxy:** Tests zu `menu` 9 von 9.
+- **Verlorene Funktionen:** keine.
+
+## 6. Nicht prüfbar
+
+- **Laufstand offen:** Beim Nachsehen war 52215050005 noch nicht fertig (App-Bau wartet; „Übersetzungen und Proxy“ rot; laut `check_strings` fehlen Übersetzungen bei Restitu, nicht bei Menüwahl). 52215066742 (Fotos) wartet. Nicht abgewartet.
+- **KI ungeprüft:** ob sie Kürzel, Legende, Beschreibung und genannte Allergien richtig liefert. Die Wortliste sieht nur, was die KI abliest.
+- **Wartet auf Fotos:** lange Warnzeilen, Bestellkarte mit drei Fragen, größte Schrift, acht Sprachen.
+- **Wartet auf den Inhaber:** Name und Anschrift auf der Datenschutzseite.
+
+**Reihenfolge für den Bau:** M1 und M2 zusammen, dann K-b und K-c, danach K-a mit Test, zuletzt K-d bis K-f. K8 vor der Test-App.

@@ -67,3 +67,23 @@ Tests in `Tests/NachpruefungTests.swift`, wenn nicht anders genannt.
 - Ergebnis von 52202368454 und Fotos des neuen Stands.
 - Der Hinweis aus K7 kann auch bei älteren Rezepten erscheinen, deren 1 oder 2 Portionen stimmten.
 - „5 min 30“ ohne Einheit dahinter wird als 5 Minuten gelesen.
+
+## Nachtrag: roter Test aus Prüflauf 52202368454
+**Ergebnis dort:** baut, 192 von 193 Tests grün. Rot: `testFewerNeedlessQuestions`, „evtl. 2 tbsp Honig“ statt „evtl. 2 EL Honig“.
+
+**Ursache: echter Fehler der App, kein Testfehler.** Einheiten kamen aus der Sprache der App. Ein deutsches Rezept wurde auf einem englischen iPhone halb englisch. Betroffen waren alle Einheiten mit eigenem Wort je Sprache (Löffel, Tasse, Prise, Zehe, Dose …), „je 400 g“, „Liter“ beim Kochen und die Mehrzahl von Zutaten (2 Zwiebeln). Die Antwort „je 400 g“ auf eine Rückfrage wurde sogar in der App-Sprache in das Rezept geschrieben.
+
+**Änderung:** Die Sprache wird auf dem Gerät aus den Wörtern aller Zutaten eines Rezepts erkannt (`Logic/RezeptSprache.swift`) und gilt in Rezept, Kochen, Einkauf, Teilen und Rückfrage. Ohne Hinweis im Text gilt weiter die Sprache der App. Gespeicherte Rezepte bleiben unverändert.
+
+**Dabei gefunden und behoben:** Löffel hatten keine Mehrzahl: „2 cucchiaio“, „2 łyżka“, „2 cda“ heißen jetzt „2 cucchiai“, „2 łyżki“, „2 cdas“.
+
+**Tests:** Der rote Test ist unverändert. Neu ist `RezeptSpracheTests`: Rezepte in acht Sprachen, jeweils mit allen acht App-Sprachen. Zwei alte Tests erwarteten „je 400 g“ in der App-Sprache und verlangen jetzt bei deutschen Zeilen fest „je 400 g“ (`RezeptheftTests` Zeile 455, `ZeilenTests` Zeile 804).
+Linux: 100 alte und 58 neuere Rechenproben mit App-Sprache Deutsch und Englisch ohne Fehler. Die geänderten Ansichten sind noch nicht übersetzt.
+
+**Stand:** Commit `dd5c66aa5c82a70f365262873bb7a94a8ec13681` auf `claude/rezepte-leitbild`
+**Prüflauf:** 52216422720 auf `claude/pruef-rezeptheft3` (Commit `f7cbda3d5df7387d285395e1046a88113d1e9cc3`), gestartet, nicht abgewartet.
+**Fotos:** 52199400648 läuft weiter (Stand Lauf 1). Auf den polnischen Bildern kann noch „2 łyżka“ stehen.
+
+**Offen:**
+- Polnisch hat für fünf und mehr eine weitere Form („5 łyżek“, „5 szklanek“); die App zeigt „5 łyżki“, „5 szklanki“. Bei Einheiten schon vorher so.
+- Einzelne Zeilen ohne eindeutiges Wort (z. B. „1 lata“, spanisch oder portugiesisch) können der falschen der beiden Sprachen zugeordnet werden.
