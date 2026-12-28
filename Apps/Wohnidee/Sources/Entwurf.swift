@@ -72,9 +72,9 @@ final class VorschlagEntwurf {
     }
 
     /// „Sichern“: Farbprobe dazu, ab jetzt ein gewöhnlicher Raum. `nil`, wenn das Speichern nicht ging; dann bleibt die Seite offen.
-    func finish(paint: PaintDraft?, preview: UIImage?, in context: ModelContext) -> SavedRoom? {
+    func finish(paint: PaintDraft?, preview: UIImage?, adds: Bool = false, in context: ModelContext) -> SavedRoom? {
         guard let room else { return nil }
-        if let paint { room.applyPaint(paint, preview: preview.flatMap { PhotoData.jpeg($0) }) }
+        if let paint { room.applyPaint(paint, preview: preview.flatMap { PhotoData.jpeg($0) }, adds: adds) }
         guard Speicher.sichern(context) else { return nil }
         self.room = nil
         return room

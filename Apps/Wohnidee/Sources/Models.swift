@@ -47,16 +47,22 @@ struct InteriorProposal: Codable, Equatable {
         var note: String?
         /// Wo im Foto der Schritt passiert. Von der KI geschätzt oder vom Nutzer gesetzt; fehlt in älteren Räumen.
         var spot: PhotoSpot?
+        /// Farbton und Menge aus der Farbprobe, falls sie an diesem Schritt stehen.
+        var paint: Farbmenge?
         enum CodingKeys: String, CodingKey {
-            case title, kind, detail, diy, minutes, paid, bought, note, spot
+            case title, kind, detail, diy, minutes, paid, bought, note, spot, paint
             case priceMin = "price_min", priceMax = "price_max"
         }
         /// Preisspanne in der richtigen Reihenfolge, auch wenn die Antwort sie vertauscht oder Minuswerte liefert.
         var low: Int { max(0, min(priceMin, priceMax)) }
         var high: Int { max(0, max(priceMin, priceMax)) }
-        var priceText: String { InteriorProposal.rangeText(low, high) }
+        var priceText: String { isUnpriced ? T("price.open") : InteriorProposal.rangeText(low, high) }
+        /// Preis mit dem Wort „geschätzt“, oder dass er noch offen ist.
+        var estimateText: String { isUnpriced ? priceText : T("step.estimated", priceText) }
+        /// Farbe mit bekannter Menge, für die noch kein Preis eingetragen ist.
+        var isUnpriced: Bool { high == 0 && paint?.hasLitres ?? false }
         /// Kostet etwas oder hat etwas gekostet, gehört also auf die Einkaufsliste.
-        var isPurchase: Bool { high > 0 || (paid ?? 0) > 0 }
+        var isPurchase: Bool { high > 0 || (paid ?? 0) > 0 || isUnpriced }
         /// Wer einen bezahlten Betrag eingetragen hat, hat gekauft, auch wenn der Haken dazu fehlt (ältere Räume).
         var isBought: Bool { (bought ?? false) || paid != nil }
         /// „selbst machbar, ca. 60 Min.“; mit Komma, weil ein Trennpunkt beim Umbruch am Zeilenanfang stünde.
@@ -332,20 +338,6 @@ extension SavedRoom {
         list[index].bought = true
         if let amount { list[index].paid = amount }
         return list
-    }
-
-    /// Farbprobe übernehmen. Farbname, Farbcode und Liter landen als Notiz beim Schritt „Streichen“ und damit auf der Einkaufsliste.
-    /// Eine eigene Notiz des Nutzers bleibt stehen.
-    func applyPaint(_ draft: PaintDraft?, preview: Data?) {
-        let old = paint?.stepNote
-        paint = draft
-        previewPhoto = preview
-        editedAt = Date()
-        guard let index = proposal?.changes.firstIndex(where: { $0.kind == "paint" }), var step = proposal?.changes[index] else { return }
-        let note = step.note ?? ""
-        guard note.isEmpty || note == old else { return }
-        step.note = draft?.stepNote
-        replaceStep(at: index, with: step)
     }
 
     /// Neues Foto vom Stand der Arbeit. Die Farbprobe lag auf dem alten Foto und entfällt; Farbton und Liter bleiben am Schritt stehen.

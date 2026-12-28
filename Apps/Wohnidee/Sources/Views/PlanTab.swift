@@ -170,6 +170,7 @@ struct PlanTab: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("shop.sum")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                     Text(ShoppingList.estimate(open)).font(Grundriss.bigFigure).tracking(-1.6).lineLimit(1).minimumScaleFactor(0.5)
+                    if let openLine = ShoppingList.unpricedLine(open) { Text(openLine).font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink) }
                     Text(T("shop.estimates")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }

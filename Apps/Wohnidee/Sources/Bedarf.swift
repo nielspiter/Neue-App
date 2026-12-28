@@ -25,6 +25,11 @@ struct Bedarf: Equatable {
         }
     }
 
+    /// Die angenommene Wand stimmt genau so: ab jetzt eine eigene Angabe.
+    mutating func confirm() { isAssumed = false }
+    /// Nur bei einer reinen Annahme. Eine früher gesicherte Menge wird nicht mit einem Tippen gegen eine angenommene getauscht.
+    var canConfirm: Bool { isAssumed && saved == nil }
+
     /// Aus einer älteren Fassung: Menge gesichert, aber ohne die Maße dazu. Sie bleibt, bis der Nutzer neu rechnet.
     var keepsOldAmount: Bool { isAssumed && saved != nil }
     var shownLitres: Double { keepsOldAmount ? saved ?? need.litres : need.litres }

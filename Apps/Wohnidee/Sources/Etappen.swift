@@ -180,6 +180,8 @@ struct BudgetStand: Equatable {
     /// Erledigt oder gekauft, aber ohne bezahlten Betrag: Dafür zählt weiter die Schätzung.
     var unknownLow: Int
     var unknownHigh: Int
+    /// Farbe ohne eingetragenen Preis: Sie kostet noch etwas, das in keiner Summe steckt.
+    var unpriced = 0
     /// 0 = frei.
     var budget: Int
 
@@ -190,6 +192,7 @@ struct BudgetStand: Equatable {
         unknownLow = 0
         unknownHigh = 0
         for (index, change) in changes.enumerated() {
+            if change.isUnpriced, change.paid == nil { unpriced += 1 }
             switch change.stand(isDone: done.contains(index)) {
             case .bezahlt:
                 paid += max(0, change.paid ?? 0)
@@ -222,9 +225,11 @@ struct BudgetStand: Equatable {
     var plannedLine: String? { openText.map { $0 + " " + T("money.planned") } }
     var isOver: Bool { overText != nil }
 
-    /// „mind. 180 €“, solange ein Preis nur geschätzt ist, sonst der genaue Betrag.
+    /// „mind. 180 €“, solange ein Preis nur geschätzt ist, „bis zu 180 €“, solange einer fehlt, sonst der genaue Betrag.
     var leftText: String? {
         guard let left, left > 0 else { return nil }
+        // Ein Preis fehlt noch: „mindestens“ wäre dann falsch.
+        if unpriced > 0 { return T("money.upTo", (budget - paid - openLow - unknownLow).euro) }
         return openHigh + unknownHigh > openLow + unknownLow ? T("money.atLeast", left.euro) : left.euro
     }
     /// Betrag über dem Budget: „120 €“; bei einer Spanne „bis zu …“ oder „mind. …“.
@@ -232,7 +237,7 @@ struct BudgetStand: Equatable {
         guard budget > 0, left == nil else { return nil }
         let high = paid + openHigh + unknownHigh - budget
         let low = paid + openLow + unknownLow - budget
-        if high == low { return high.euro }
+        if high == low { return unpriced > 0 ? T("money.atLeast", high.euro) : high.euro }
         return low > 0 ? T("money.atLeast", low.euro) : T("money.upTo", high.euro)
     }
 

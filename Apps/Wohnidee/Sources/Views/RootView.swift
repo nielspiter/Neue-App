@@ -135,10 +135,10 @@ struct RootView: View {
                 result.close()
             },
             onCorrect: result.canReanalyze && !result.isDemo ? result.reanalyze : nil,
-            onSave: { paint, preview in
+            onSave: { paint, preview, adds in
                 if entwurf.room == nil { _ = entwurf.keep(result.output, request: request, in: context) }
                 entwurf.add(photo: result.image, in: context)
-                guard let room = entwurf.finish(paint: paint, preview: preview, in: context) else { return false }
+                guard let room = entwurf.finish(paint: paint, preview: preview, adds: adds, in: context) else { return false }
                 result.close()
                 open(room)
                 return true
@@ -198,13 +198,15 @@ struct RootView: View {
     /// Beispielräume an, `-seedDone YES` einen fertigen Raum, `-seedEmpty YES` keinen; alle drei löschen vorher, was da ist, damit
     /// jedes Foto denselben Stand zeigt. `-shotOpen raum` öffnet den Raum (`farbe`, `stellprobe`, `schritt`, `erledigt` zusätzlich
     /// das jeweilige Blatt, siehe `RoomDetailView`), `-shotStart ansehen|bezahlt` ein Blatt der Startseite (`IdeasView`),
-    /// `-shotPick YES` die Auswahl vor der Kamera.
+    /// `-shotPick YES` die Auswahl vor der Kamera. `-seedPaint YES` legt einen Raum von Hand ohne Streich-Schritt an: mit `-shotOpen farbliste`
+    /// fragt die Farbprobe nach der Einkaufsliste, mit `-shotOpen bedarf` ist die Menge nur angenommen, ohne beides steht sie auf der Liste.
     private func prepareScreenshotRun() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab"), ["ideas", "rooms", "plan", "profile"].contains(start) { tab = start }
         let shot = defaults.string(forKey: "shotOpen") ?? ""
         if defaults.bool(forKey: "seedEmpty") { Seed.replace(with: [], in: context) }
         if defaults.bool(forKey: "seedDone") { Seed.replace(with: Seed.finished(), in: context) }
+        if defaults.bool(forKey: "seedPaint") { Seed.replace(with: Seed.ownWall(shot: shot), in: context) }
         if defaults.bool(forKey: "seedDemo") {
             Seed.replace(with: Seed.demo(showsColourTest: shot == "farbe"), in: context)
             // Zum Beispiel gehört ein genutzter Gratisvorschlag.

@@ -242,7 +242,7 @@ struct IdeasView: View {
         if let proposal = DemoProposal.proposal {
             ProposalView(photo: Beispielraum.image(after: 0) ?? UIImage(), proposal: proposal, isDemo: true,
                          request: ScanRequest(style: .japandi, budget: BeispielZimmer.budget),
-                         onRetake: {}, onClose: { showsExample = false }, onSave: { _, _ in false },
+                         onRetake: {}, onClose: { showsExample = false }, onSave: { _, _, _ in false },
                          onFirstPhoto: {
                              wantsPhoto = true
                              showsExample = false

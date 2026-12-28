@@ -318,8 +318,9 @@ struct RoomDetailView: View {
 
     @ViewBuilder private var paintView: some View {
         if let photo = (room.currentPhoto ?? room.photo).flatMap({ ImagePrep.downsampled(data: $0, maxSide: 2048) }) {
-            PaintView(photo: photo, palette: room.proposal?.palette ?? [], layout: room.layout, draft: room.paint) { draft, image in
-                room.applyPaint(draft, preview: image.flatMap { PhotoData.jpeg($0) })
+            PaintView(photo: photo, palette: room.proposal?.palette ?? [], layout: room.layout, draft: room.paint,
+                      changes: room.proposal?.changes ?? [], done: room.done) { draft, image, adds in
+                room.applyPaint(draft, preview: image.flatMap { PhotoData.jpeg($0) }, adds: adds)
                 saveChanges()
             }
         }
@@ -407,7 +408,7 @@ struct RoomDetailView: View {
         // Erst den Seitenwechsel zu Ende laufen lassen, sonst verschluckt iOS das Blatt.
         try? await Task.sleep(for: .milliseconds(800))
         switch shot {
-        case "farbe": paints = true
+        case "farbe", "farbliste", "bedarf": paints = true
         case "erledigt": showsDone = true
         case "stellprobe": plans = true
         case "schritt": editing = StepTarget(room: room, index: 0)

@@ -146,7 +146,7 @@ struct SchrittBlatt: View {
 
     private func price(_ change: InteriorProposal.Change) -> String {
         if let paid = change.paid { return T("step.paid.v", paid.euro) }
-        return change.isPurchase ? T("step.estimated", change.priceText) : change.priceText
+        return change.isPurchase ? change.estimateText : change.priceText
     }
 
     /// Die App öffnet selbst keinen Shop: Die Wörter gehen nur in die Zwischenablage.
@@ -234,7 +234,7 @@ struct BezahltBlatt: View {
                     VStack(alignment: .leading, spacing: 8) {
                         GrundrissTitle(title: T("paid.title"), font: Grundriss.name)
                         if let change {
-                            Text(T("paid.d", change.title, change.priceText)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                            Text(change.isUnpriced ? change.title + ", " + change.priceText : T("paid.d", change.title, change.priceText)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         HStack(spacing: 8) {

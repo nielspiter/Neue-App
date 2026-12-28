@@ -90,16 +90,28 @@ enum ShoppingList {
                 lastRoom = entry.room.id
             }
             let note = entry.change.note ?? ""
-            let price = entry.change.paid.map { T("step.paid.v", $0.euro) } ?? T("step.estimated", entry.change.priceText)
+            let price = entry.change.paid.map { T("step.paid.v", $0.euro) } ?? entry.change.estimateText
             lines.append("• \(entry.change.title) (\(price))" + (note.isEmpty ? "" : " – \(note)"))
         }
         let estimated = entries.filter { $0.change.paid == nil }
-        if !estimated.isEmpty { lines += ["", T("shop.text.sum", estimate(estimated))] }
+        if estimated.contains(where: { !$0.change.isUnpriced }) { lines += ["", T("shop.text.sum", estimate(estimated))] }
+        if let openLine = unpricedLine(estimated) { lines.append(openLine) }
         return lines.joined(separator: "\n")
+    }
+
+    /// „Dazu ohne Preis: 1“, damit die Summe nicht vollständig wirkt; `nil`, wenn alle Preise da sind.
+    static func unpricedLine(_ entries: [ShoppingEntry]) -> String? {
+        let count = entries.filter(\.change.isUnpriced).count
+        return count > 0 && count < entries.count ? T("shop.unpriced", count) : nil
     }
 
     /// Geschätzte Summe der Zeilen.
     static func estimate(_ entries: [ShoppingEntry]) -> String {
+        if !entries.isEmpty, entries.allSatisfy(\.change.isUnpriced) { return T("price.open") }
+        return sum(entries)
+    }
+
+    private static func sum(_ entries: [ShoppingEntry]) -> String {
         InteriorProposal.rangeText(entries.reduce(0) { $0 + $1.change.low }, entries.reduce(0) { $0 + $1.change.high })
     }
 }

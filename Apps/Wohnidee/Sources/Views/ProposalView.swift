@@ -20,12 +20,14 @@ struct ProposalView: View {
     /// Dieselben Fotos mit einer Korrektur neu auswerten; `nil`, wenn das nicht mehr geht.
     var onCorrect: (([String: String]) -> Void)?
     /// Sichern mit Farbprobe; `false`, wenn das Speichern nicht ging. Dann bleibt die Seite offen.
-    let onSave: (PaintDraft?, UIImage?) -> Bool
+    /// Farbprobe, ihr Bild und ob ihre Menge als eigener Schritt auf die Einkaufsliste soll.
+    let onSave: (PaintDraft?, UIImage?, Bool) -> Bool
     /// Nur im Beispiel vor dem ersten Foto: Der Hauptknopf führt zur Kamera statt zum Sichern, und das Zimmer ändert sich mit jedem Schritt.
     var onFirstPhoto: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paint: PaintDraft?
     @State private var preview: UIImage?
+    @State private var addsPaint = false
     @State private var paints = false
     @State private var triedColour = false
     @State private var corrects = false
@@ -99,8 +101,9 @@ struct ProposalView: View {
                 if proposal.changes.indices.contains(shot - 1) { selected = shot - 1 }
             }
             .fullScreenCover(isPresented: $paints) {
-                PaintView(photo: photo, palette: proposal.palette, layout: nil, draft: paint) { draft, image in
+                PaintView(photo: photo, palette: proposal.palette, layout: nil, draft: paint, changes: proposal.changes, isAgreed: addsPaint) { draft, image, adds in
                     paint = draft
+                    addsPaint = adds
                     preview = image
                 }
             }
@@ -322,7 +325,7 @@ struct ProposalView: View {
 
     private func save() {
         guard !saved else { return }
-        saved = onSave(paint, preview)
+        saved = onSave(paint, preview, addsPaint)
     }
 }
 

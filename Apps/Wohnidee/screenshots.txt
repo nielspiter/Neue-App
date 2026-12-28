@@ -27,6 +27,10 @@ light
 17-moebel-stellen -shotStage 2 -seedDemo YES -shotOpen stellprobe
 18-fahrplan -shotStage 2 -seedDemo YES -startTab plan
 19-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
+# Raum von Hand ohne Schritt zum Streichen: Annahme bestätigen, Frage nach der Einkaufsliste, Farbe ohne Preis auf der Liste
+42-farbbedarf-angenommen -shotStage 2 -seedPaint YES -shotOpen bedarf
+43-farbe-auf-einkaufsliste -shotStage 2 -seedPaint YES -shotOpen farbliste
+44-einkauf-farbe-ohne-preis -shotStage 2 -seedPaint YES -startTab plan -shotPlan einkauf
 20-profil -shotStage 2 -seedDemo YES -startTab profile
 # Engste Seiten in langen Sprachen
 21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wohnidee.language fr
@@ -39,6 +43,7 @@ light
 25-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-vorhaben-groesste-schrift -shotStage 2 -seedEmpty YES -shotPick YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 27-vorschlag-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+45-farbe-auf-einkaufsliste-groesste-schrift -shotStage 2 -seedPaint YES -shotOpen farbliste -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 28-farbe-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen farbe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 29-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-fahrplan-groesste-schrift -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

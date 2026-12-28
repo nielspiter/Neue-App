@@ -8,7 +8,13 @@ struct PaintView: View {
     let palette: [InteriorProposal.Swatch]
     let layout: RoomPlan?
     /// Fertige Probe; beides `nil`, wenn der Nutzer sie entfernt hat. Ohne Bild: Farbton und Menge ohne angetippte Wand.
-    let onSave: (PaintDraft?, UIImage?) -> Void
+    /// Als Drittes: ob die Menge als Schritt oder in eine eigene Notiz übernommen werden soll.
+    let onSave: (PaintDraft?, UIImage?, Bool) -> Void
+    /// Schritte des Raums und was davon erledigt ist: Daran hängt, wo die Menge landet.
+    private let changes: [InteriorProposal.Change]
+    private let done: Set<Int>
+    /// Im offenen Vorschlag schon bejaht, dann nicht noch einmal fragen.
+    private let isAgreed: Bool
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: PaintDraft
@@ -23,17 +29,22 @@ struct PaintView: View {
     @State private var showsNeed = false
     @State private var bedarf: Bedarf
     @State private var asksDiscard = false
+    @State private var question: Farbfrage?
     /// Stand beim Öffnen; `before` fehlt, wenn es noch keine Farbprobe gab.
     private let start: PaintDraft
     private let before: PaintDraft?
     private let startBedarf: Bedarf
 
     init(photo: UIImage, palette: [InteriorProposal.Swatch], layout: RoomPlan?, draft: PaintDraft?,
-         onSave: @escaping (PaintDraft?, UIImage?) -> Void) {
+         changes: [InteriorProposal.Change], done: Set<Int> = [], isAgreed: Bool = false,
+         onSave: @escaping (PaintDraft?, UIImage?, Bool) -> Void) {
         self.photo = photo
         self.palette = palette
         self.layout = layout
         self.onSave = onSave
+        self.changes = changes
+        self.done = done
+        self.isAgreed = isAgreed
         let colors = PaintColor.choices(palette)
         let first = colors.first { WallPaint.rgb($0.hex) != nil } ?? PaintColor(hex: "#9DAA8F", name: "")
         before = draft
@@ -57,6 +68,7 @@ struct PaintView: View {
                 colours
                 VStack(alignment: .leading, spacing: 0) {
                     paintNeed
+                    if bedarf.canConfirm { PasstKnopf(bedarf: $bedarf) }
                     Hairline()
                     range
                     tools.padding(.top, 14)
@@ -74,7 +86,9 @@ struct PaintView: View {
         }
         .grundrissScreen()
         .task(id: draft) { await render() }
-        .sheet(isPresented: $showsNeed) { BedarfBlatt(bedarf: $bedarf) }
+        .sheet(isPresented: $showsNeed) { BedarfBlatt(bedarf: $bedarf, promise: Farbziel.promise(changes: changes, done: done, before: before, draft: draft, need: need)) }
+        .modifier(FarbNachfrage(question: $question) { finish(adds: $0) })
+        .onAppear(perform: openForShot)
         .ungesichert(hasChanges, asks: $asksDiscard) { dismiss() }
     }
 
@@ -327,10 +341,74 @@ struct PaintView: View {
         isWorking = false
     }
 
+    private var result: PaintDraft? { PaintDraft.toSave(draft, start: start, before: before, bedarf: bedarf) }
+
     private func save() {
-        let result = PaintDraft.toSave(draft, start: start, before: before, bedarf: bedarf)
-        onSave(result, result?.points.contains { !$0.keeps } ?? false ? rendered : nil)
+        let asked = Farbziel.question(changes: changes, done: done, before: before, draft: result)
+        if let asked, !isAgreed { question = asked } else { finish(adds: asked != nil) }
+    }
+
+    private func finish(adds: Bool) {
+        let result = result
+        onSave(result, result?.points.contains { !$0.keeps } ?? false ? rendered : nil, adds)
         dismiss()
+    }
+
+    /// Nur für Bildschirmfotos (`-shotOpen farbliste|bedarf`).
+    private func openForShot() {
+        switch UserDefaults.standard.string(forKey: "shotOpen") {
+        case "farbliste":
+            Task { @MainActor in
+                // Erst die Farbe im Foto zeigen, dann fragen.
+                try? await Task.sleep(for: .seconds(3))
+                save()
+            }
+        case "bedarf": showsNeed = true
+        default: break
+        }
+    }
+}
+
+/// Fragt vor dem Sichern, wenn die Menge sonst nicht auf der Einkaufsliste landen würde.
+private struct FarbNachfrage: ViewModifier {
+    @Binding var question: Farbfrage?
+    let onAnswer: (Bool) -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(
+            title, isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }), presenting: question
+        ) { asked in
+            switch asked {
+            case .newStep:
+                Button(T("paint.add.yes")) { onAnswer(true) }
+                Button(T("paint.add.no")) { onAnswer(false) }
+            case .note:
+                Button(T("paint.note.yes")) { onAnswer(true) }
+                Button(T("paint.note.no")) { onAnswer(false) }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { asked in
+            switch asked {
+            case .newStep(let amount): Text(T("paint.add.d", T("paint.step"), amount))
+            case .note(let own, let result): Text(T("paint.note.now", own) + "\n" + T("paint.note.after", result))
+            }
+        }
+    }
+
+    private var title: String {
+        if case .note = question { return T("paint.note.q") }
+        return T("paint.add.q")
+    }
+}
+
+/// Die angenommene Wand mit einem Tippen bestätigen.
+private struct PasstKnopf: View {
+    @Binding var bedarf: Bedarf
+
+    var body: some View {
+        Button(T("need.confirm")) { bedarf.confirm() }
+            .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+            .accessibilityIdentifier("need.confirm")
     }
 }
 
@@ -358,6 +436,7 @@ private struct LiterZahl: View {
 /// Rechnung zum Farbbedarf.
 private struct BedarfBlatt: View {
     @Binding var bedarf: Bedarf
+    let promise: Farbziel.Versprechen
     @Environment(\.dismiss) private var dismiss
 
     private var need: PaintNeed { bedarf.need }
@@ -375,6 +454,7 @@ private struct BedarfBlatt: View {
                     if let state {
                         Text(state).font(Grundriss.note).foregroundStyle(Grundriss.ink).fixedSize(horizontal: false, vertical: true)
                     }
+                    if bedarf.canConfirm { PasstKnopf(bedarf: $bedarf) }
                     VStack(spacing: 0) {
                         row(T("need.walls"), metres(need.wallLength), $bedarf.need.wallLength, in: 50...6000, step: 25)
                         row(T("need.height"), metres(need.height), $bedarf.need.height, in: 150...500, step: 5)
@@ -396,7 +476,13 @@ private struct BedarfBlatt: View {
     /// Nur angenommen, von früher behalten oder kleiner als gesichert: Das steht dabei.
     private var state: String? {
         if bedarf.keepsOldAmount { return T("need.kept") }
-        if bedarf.isAssumed { return T("need.assumed.d") }
+        if bedarf.isAssumed {
+            switch promise {
+            case .list: return T("need.assumed.d")
+            case .offer: return T("need.assumed.offer")
+            case .step(let title): return T("need.assumed.step", title)
+            }
+        }
         guard bedarf.isSmaller, let saved = bedarf.saved else { return nil }
         return T("need.kept.v", T("unit.litres", saved.short))
     }

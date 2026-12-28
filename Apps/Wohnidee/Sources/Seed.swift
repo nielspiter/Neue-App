@@ -43,6 +43,20 @@ enum Seed {
         return [living, bedroom]
     }
 
+    /// Von Hand angelegtes Wohnzimmer ohne Schritt zum Streichen: vor, während und nach dem Weg auf die Einkaufsliste.
+    static func ownWall(shot: String) -> [SavedRoom] {
+        let room = SavedRoom.manual(name: T("demo.room.1"), kind: "living", budget: 500, photo: photo("DemoBefore"))
+        let sage = DemoProposal.proposal?.palette.first { $0.hex == "#9DAA8F" }
+        var draft = PaintDraft(hex: "#9DAA8F", name: sage?.name ?? "")
+        draft.points = [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]
+        if shot != "bedarf" {
+            draft.need = PaintNeed(wallLength: 1400, height: 250)
+            draft.litres = draft.need?.litres
+        }
+        room.applyPaint(draft, preview: nil, adds: shot.isEmpty)
+        return [room]
+    }
+
     /// Fertiges Wohnzimmer: Vorher und Nachher zeigen dasselbe Zimmer im selben Ausschnitt, alle fünf Schritte sind erledigt und bezahlt.
     static func finished() -> [SavedRoom] {
         guard let room = livingRoom(done: []) else { return [] }

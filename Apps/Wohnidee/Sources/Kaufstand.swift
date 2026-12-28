@@ -66,6 +66,7 @@ extension SavedRoom {
     func saveStep(_ change: InteriorProposal.Change, at index: Int?) {
         guard let index else {
             addStep(change)
+            attachPaint(at: stepCount - 1)
             return
         }
         guard let before = step(at: index) else { return }
@@ -74,6 +75,7 @@ extension SavedRoom {
             if before.isPurchase { reopen(index) } else { change.bought = true }
         }
         replaceStep(at: index, with: change)
+        attachPaint(at: index)
     }
 }
 
