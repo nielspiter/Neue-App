@@ -125,6 +125,18 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+extension Trip {
+    /// Feste Reihenfolge, auch bei gleicher Zeit und gleichem Tachostand: Sonst tauschen zwei Fahrten nach Rückgängig oder
+    /// einer Sicherung die Plätze. Zuletzt entscheidet die Kennung.
+    static func inOrder(_ a: Trip, _ b: Trip) -> Bool {
+        (a.startTime, a.odoStart ?? -1, a.odoEnd ?? -1, a.endTime, a.id.uuidString)
+            < (b.startTime, b.odoStart ?? -1, b.odoEnd ?? -1, b.endTime, b.id.uuidString)
+    }
+
+    /// Dasselbe, nach dem Ende der Fahrt.
+    static func endsInOrder(_ a: Trip, _ b: Trip) -> Bool { a.endTime == b.endTime ? inOrder(a, b) : a.endTime < b.endTime }
+}
+
 /// Eigene Angabe zu einer Fahrt, deren Tacho deutlich von der Messung abweicht: Der Tacho stimmt. Sie rechnet nichts um.
 struct MeasureCheck: Codable, Equatable, Sendable {
     var time: Double
@@ -434,7 +446,7 @@ enum Rules {
 
     /// Offene Fahrten, älteste Frist zuerst.
     static func inbox(_ trips: [Trip]) -> [Trip] {
-        trips.filter(\.isOpen).sorted { $0.endTime < $1.endTime }
+        trips.filter(\.isOpen).sorted(by: Trip.endsInOrder)
     }
 
     /// Fehlende Pflichtangaben je Zweck (A1, A2).
@@ -536,7 +548,8 @@ enum Rules {
         stretches.sort { a, b in
             if a.part != b.part { return a.part < b.part }
             if a.isReset != b.isReset { return a.isReset }
-            return (a.from, a.startTime) < (b.from, b.startTime)
+            return (a.from, a.startTime, a.to, a.endTime, a.beforeID?.uuidString ?? "")
+                < (b.from, b.startTime, b.to, b.endTime, b.beforeID?.uuidString ?? "")
         }
         var result: [StandSpan] = []
         var doubled: [StandSpan] = []
@@ -587,7 +600,7 @@ enum Rules {
                 if next.to > reached.to || (next.to == reached.to && reached.afterID == nil) { reached = next }
             }
         }
-        for trip in mine.sorted(by: { $0.startTime < $1.startTime }) where trip.odoStart == nil || trip.odoEnd == nil {
+        for trip in mine.sorted(by: Trip.inOrder) where trip.odoStart == nil || trip.odoEnd == nil {
             let middle: Double = (trip.startTime + trip.endTime) / 2
             if let known = stretches.first(where: { $0.isTrip && $0.startTime <= middle && middle <= $0.endTime }) {
                 // Während einer Fahrt mit Tachoständen erkannt: Diese Kilometer zeigt der Tacho dort schon.
@@ -738,7 +751,7 @@ enum Rules {
 
     /// Alle Zweifel an einzelnen Fahrten (`kmDoubt`), älteste Fahrt zuerst, mit dem Zeitpunkt einer gültigen Bestätigung.
     static func kmDoubts(_ trips: [Trip], readings: [OdometerReading], vehicleID: String) -> [TripDoubt] {
-        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted(by: Trip.inOrder)
         return mine.compactMap { trip in
             guard let found = kmDoubt(trip, trips: mine, readings: readings) else { return nil }
             return TripDoubt(trip: trip, odo: found.odo, measured: found.measured, isPoint: found.isPoint,
@@ -844,7 +857,7 @@ enum Rules {
 
     /// Fahrten desselben Fahrzeugs, die sich zeitlich um mehr als eine Minute überschneiden: Eine davon ist doppelt oder falsch.
     static func overlapping(_ trips: [Trip], vehicleID: String) -> Set<UUID> {
-        let sorted = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        let sorted = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted(by: Trip.inOrder)
         var result = Set<UUID>()
         guard var longest = sorted.first else { return result }
         for next in sorted.dropFirst() {
@@ -903,7 +916,7 @@ enum Rules {
         let earlier: [Trip] = trips.filter {
             !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && $0.endTime <= trip.startTime && $0.startTime >= read
         }
-        for past in earlier.sorted(by: { $0.startTime > $1.startTime }) {
+        for past in earlier.sorted(by: { Trip.inOrder($1, $0) }) {
             if past.odoEnd != nil && !past.endIsEstimated { break }
             sum += past.distance
             if past.odoStart != nil && !past.startIsEstimated { break }
@@ -917,7 +930,7 @@ enum Rules {
         let stands = readings.filter { $0.vehicleID == vehicleID && !($0.deleted ?? false) }
         let sorted = trips
             .filter { !$0.deleted && $0.vehicleID == vehicleID && ($0.odoStart != nil || $0.odoEnd != nil) }
-            .sorted { $0.startTime < $1.startTime }
+            .sorted(by: Trip.inOrder)
         var resets: [Mark] = Self.resets(allMarks(trips, readings: readings, vehicleID: vehicleID))
         var highest: Double?
         var result = Set<UUID>()
@@ -968,7 +981,7 @@ enum Rules {
     /// ohne offene Fahrt der letzte bekannte Stand.
     static func sortedUpTo(open: [Trip], trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double? {
         let mine = open.filter { $0.vehicleID == vehicleID }
-        if let first = mine.min(by: { $0.startTime < $1.startTime }) {
+        if let first = mine.min(by: Trip.inOrder) {
             if let stand = first.odoStart ?? odoBefore(first, trips: trips, readings: readings) { return stand }
         }
         return suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID)
@@ -1117,7 +1130,7 @@ enum Rules {
             seen.insert(k)
             result.append(v)
         }
-        let recent = history.filter { !$0.deleted && $0.purpose == .business }.sorted { $0.endTime > $1.endTime }
+        let recent = history.filter { !$0.deleted && $0.purpose == .business }.sorted { Trip.endsInOrder($1, $0) }
         for trip in recent where result.count < 3 { add(trip.reason) }
         for key in reasonPresets { add(localize(key)) }
         return result
@@ -1272,7 +1285,7 @@ enum Rules {
         let next = trips
             .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID
                 && $0.startTime >= trip.endTime && $0.startTime - trip.endTime <= mergeMaxGap }
-            .min(by: { $0.startTime < $1.startTime })
+            .min(by: Trip.inOrder)
         return next.flatMap { canMerge(trip, with: $0, readings: readings) ? $0 : nil }
     }
 
@@ -1565,7 +1578,7 @@ extension Rules {
 
     /// Fahrt, deren Stände in einer Lücke als Nächstes fehlen: die älteste. So schließt jeder Vorschlag an den davor an.
     static func nextToComplete(_ gap: OdometerGap, trips: [Trip]) -> Trip? {
-        trips.filter { !$0.deleted && gap.tripIDs.contains($0.id) }.min { $0.startTime < $1.startTime }
+        trips.filter { !$0.deleted && gap.tripIDs.contains($0.id) }.min(by: Trip.inOrder)
     }
 
     /// Fahrt nach einem Fahrzeugwechsel: Kam der Startstand aus dem Buch des alten Fahrzeugs oder war er gerechnet, gilt jetzt der des
@@ -1629,7 +1642,7 @@ extension Rules {
         let before: [Trip] = trips.filter { $0.id != inserted }
         var result: [Trip] = []
         for trip in before.filter({ !$0.deleted && $0.vehicleID == vehicleID && $0.startTime >= time && $0.startTime < read })
-            .sorted(by: { $0.startTime < $1.startTime }) {
+            .sorted(by: Trip.inOrder) {
             let calculated: [Double] = calculatedStands(of: trip, readings: readings, trips: trips)
             let endIsRead: Bool = trip.odoEnd.map { !calculated.contains($0) && !trip.endIsCutEstimate } ?? false
             if let start = trip.odoStart {

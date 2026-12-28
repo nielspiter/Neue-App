@@ -117,7 +117,7 @@ final class LogbookStore {
 
     var trips: [Trip] {
         items.values.compactMap(\.trip)
-            .sorted { $0.startTime > $1.startTime }
+            .sorted { Trip.inOrder($1, $0) }
     }
 
     /// Fahrten für das Band: Eingetragene, die noch zurückgenommen werden können, haben schon ihre Farbe.
@@ -143,7 +143,7 @@ final class LogbookStore {
         let waiting = Set(pending.trips.map(\.id))
         return trips
             .filter { !$0.deleted && $0.purpose != nil && !waiting.contains($0.id) && !Rules.missing($0).isEmpty }
-            .sorted { $0.endTime < $1.endTime }
+            .sorted(by: Trip.endsInOrder)
     }
 
     /// Offene Fahrten im Eingang; gerade eingeordnete (noch rückgängig zu machende) zählen nicht mehr dazu.

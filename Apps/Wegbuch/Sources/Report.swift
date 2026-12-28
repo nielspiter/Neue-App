@@ -32,7 +32,7 @@ enum ReportBuilder {
     /// Fahrten im Zeitraum für ein Fahrzeug, älteste zuerst (gelöschte bleiben als Zeile sichtbar).
     static func trips(_ all: [Trip], vehicleID: String, period: Period) -> [Trip] {
         all.filter { $0.vehicleID == vehicleID && period.interval.holds($0.localStart) }
-            .sorted { $0.startTime < $1.startTime }
+            .sorted(by: Trip.inOrder)
     }
 
     /// Lücken, die im Zeitraum enden: auch die zwischen der letzten Fahrt des Vormonats und der ersten dieses Monats.
