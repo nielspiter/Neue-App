@@ -284,3 +284,17 @@ AC6 Gluten: Zuckerstreusel, Schokostreusel, „bunte Streusel“, „Mit Schokos
 AA4-Rest „Puten-Schnitzel“, „Hähnchen-Schnitzel“, „Schnitzel (natur)“ → frei. AA6-Rest „Soja-Pudding“, „Kokos-Pudding“, „Mandelmilch-Pudding“, „Pudding mit Hafermilch“ → frei (mit Bindestrich/„mit <Pflanzenmilch>“).
 M12-Rest AmountStep: „2-3 Tomaten“ + → „3-3“ (Bindestrich nach Zahl ausschließen); „1 Schale“ → „2 Schale“ (Einheit nicht beugen: Knopf nur bei Einheiten ohne Plural-Problem oder Zahl+Einheit getrennt).
 Nur durch Hinweis gedeckt (ohne animal_products): Nürnberger, Thüringer, Knacker, Debrecziner, Schaschlik, Saltimbocca, Ossobuco, Köttbullar, Falscher Hase, Zunge, Nieren, Talg, Schäufele, Presskopf → ergänzen.
+
+# Restlos Design-Nachprüfung Lauf 13 (frischer Prüfer, Bilder 5d3517ac3 aus Stand 09ea5b2ec, mit Leistenstreifen aus Lauf 12)
+Noten gesamt (vorher L11 7,5 · 8 · 7 · 8 · 6,5): 8 · 8 · 7,5 · 8,5 · 6,5. Nur App-eigene Bildschirme: 8,5 · 8,5 · 8,5 · 8,5 · 6,5.
+Kern-Befund Handwerk: Inhalt wird am Leistenstreifen bzw. über dem Knopf HART abgeschnitten (3-start, 8-start-dunkel, 3c-start-leer, 4-rezept, 9-ergebnis, 5-fortschritt) – wirkt wie Darstellungsfehler. Sauber: 4-einkaufsliste, 4-rezepte.
+N1 Start: „Hat Zeit“-Karten bei y≈727 waagerecht gekappt, 30 px leerer Grund darüber → weicher Verlauf ≈ 40 px über Knopf/Streifen statt harter Kante (Inhalt blendet aus), oder Abschnitt so legen, dass ganze Karten über dem Knopf enden.
+N2 Gerettet: Abzeichen-Namen (y≈800) unter der Leiste unsichtbar, drittes Abzeichen angeschnitten → Abzeichen höher (vor Wochenblock) oder Raster; Namen ganz lesbar.
+N3 Rezept: „5 Schritte“ auf 45 px gekappt → erste Schritte sichtbar mit Verlauf, oder Abschnitt sauber nach Abstand.
+N4 Ergebnis: zweite Karte mitten durch Meta-Zeile geschnitten → Verlauf statt harter Kante.
+N5 Bezahlseite größte Schrift (Kern).
+N6 Sortierung in „Morgen und übermorgen“ hell/dunkel verschieden (instabil) → zweite Sortierung nach Name.
+N7 Start-Kopf 260 px (zweizeilige Überschrift + Unterzeile + Beispieldaten + Datum) → Überschrift eine Zeile („Heute weg: Reis, Spinat“); Knopf „Daraus etwas kochen“ mit Kamera-Symbol mehrdeutig → Topf/Funken-Symbol.
+N8–N11 Kern (Profil-Rand/Fertig-Kapsel, Fragebogen, Bezahlseite, Zustimmung).
+N12 Bearbeiten: −/+ kaum unterscheidbar (≈1,5:1), aktive Taste in Textfarbe; „Verbrauchen bis 28.12.2026“ + „Heute“ doppelt → „Heute“ mit kleinem Datum; unten Abstand ≈ 34 px.
+Dunkel: „noch X Tage“ grau auf Dunkelbraun ≈ 4,5:1 Grenze → etwas heller.
