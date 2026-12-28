@@ -121,3 +121,88 @@ Verlorene Funktionen: keine. Tests: Nur `testFreeSlotsAlwaysFillTheRow` ist weg,
 - Stimmen in acht Sprachen, Käufe, Mitteilungen, Sperre nach dem Wechsel in den Hintergrund
 - Bau, Tests und Bildschirmfotos des heutigen Stands: kein Lauf vorhanden
 - Offen beim Inhaber: Rechtsfrage zu Fotos von Kindern an einen KI-Dienst (APP.md:61)
+
+# 28.12., Funktion nach Lauf 1
+
+Derselbe Prüfer, nichts gebaut. Nur Funktion. Geprüft: `01e43259eb165d32f4c8bf8893f823e62b876ede` gegen `a98edd95291cbc61b3d9b7f8c7ba9d3bbbed32f2`. Warnliste, Satz-Sperre, Aufgaben und Quiz unter Linux mit dem Quelltext der App nachgerechnet, Ansichten nur gelesen. Die ersten 134 gefährlichen und 80 harmlosen Wörter habe ich geschrieben, bevor ich die Listen der App geöffnet habe. Die weiteren Wörter und die Sätze entstanden danach, ohne Abgleich; sie zeigen Lücken und sind kein Durchschnitt.
+
+**Laufstand: offen.** Prüflauf 52217192691 und Fotolauf 52217191115 (Prüfzweig `cc02078e3`) standen beim Nachsehen noch in der Warteschlange. Beim Lesen der neuen Ansichten fand ich keinen Typfehler; übersetzt habe ich sie nicht.
+
+**Urteil: noch nicht bestanden.** Nichts Schweres: Keine Aufgabe verlangt Anfassen, Sammeln oder Probieren. Sechs der acht mittleren Mängel sind behoben. N1 und N2 sind nur zum Teil behoben, aus demselben Grund: Die App kennt Gefährliches nur über Wortlisten. Was nicht darin steht, gilt als harmlos.
+
+## 1. Stand der Mängel
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 | **zum Teil**, Rest R1 (mittel) | bekannte Wörter, Geratenes und Umbenanntes gewarnt; Unbekanntes nicht |
+| N2 | **zum Teil**, Rest R2 (mittel) | Aufgaben der KI sind ganz weg; freie Sätze rutschen durch |
+| N3 | behoben | Tasks:33-79; 3 bis 5 Jahre ohne Räder, Strom, Metall, Kleines, Tiere; „Zusammen mit einem Erwachsenen. Nur anschauen.“ steht dabei und wird vorgelesen |
+| N4 | behoben | „Vielleicht: …“, „Unbekannter Fund“, „Das stimmt nicht“ auch im Bau; nach „Nein“ `asUnknown`; Geratenes nie im Namens-Quiz |
+| N5 | behoben | RootView:123, DiscoverFlow:194, `DemoData.forShots` nur mit Test-Schalter |
+| N6 | behoben | 38.862 Fragen aus 8.000 zufälligen Bauen, mit und ohne Oberbegriff der KI: 0 mit zwei passenden Antworten, 0 falsch markiert |
+| N7 | behoben | C617.1 und Geräte-Kennung stehen in `PrivacyInfo.xcprivacy` |
+| N8 | behoben | Zusatz in acht Sprachen und auf der Datenschutzseite |
+| K1, K2, K3, K5, K7, K8 | behoben | `Attempt` merkt den Hinweis; Fehlversuche gespeichert; Geratenes bleibt getrennt; vier verneinte Warnsätze bleiben stehen; Datenschutzseite in acht Sprachen; „ein Bau für die ganze Familie“ |
+| K4 | behoben | Pilz: „Nicht anfassen und nicht essen“; Schutzsatz gleich nach dem Namen |
+| K6 | behoben | doppelte Antworten ungültig, Ablehnung spricht nur die App |
+
+**Zwei geänderte alte Tests:** beide zu Recht und strenger. Der Pilz sagt jetzt beides, der umbenannte Fund verlangt „erst fragen“. Kein Test entfernt.
+
+**Acht Sprachen:** `check_strings.py` ohne Fehler. Alle neuen Texte gelesen, keiner fehlt, keiner sagt etwas anderes. Proxy-Tests `kids`: 6 von 6.
+
+## 2. Was übrig ist
+
+### R1, mittel (Rest von N1): Unbekanntes gilt als harmlos
+- **Antwort auf die Kernfrage: nein.** Ein unbekanntes Wort bekommt „Erst einen Erwachsenen fragen“ nur, wenn die KI selbst „geraten“ meldet. Bei „ziemlich sicher“ oder „sicher“ kommt keine Warnung, nicht einmal bei „Blubb“, „Gegenstand“ oder „Unbekannt“.
+- **Nachgerechnet**, die KI meldet immer „keine Gefahr“:
+
+| Eigene Liste | ohne Warnung |
+|---|---|
+| 134 gefährliche Dinge, Art und Sicherheit wie von der KI zu erwarten, zum Teil falsch benannt | 16 |
+| dieselben 134, alle als „Ding, ziemlich sicher“ | 25 |
+| 42 weitere deutsche Wörter, absichtlich seltener | 29 |
+| 194 Wörter in den sieben anderen Sprachen (am schwächsten Englisch: 21 von 36) | 70 |
+| 80 harmlose Dinge: Warnung ohne Grund | 3 (Vase, Spiegel, Murmel; vertretbar) |
+
+- **Beispiele ohne Warnung:** Insulinpen, eine Patronenhülse, die die KI nur „Hülse“ nennt, Blindgänger, Quecksilber, Mausefalle, Eisenhut, Stechpalme, Riesenbärenklau, Bienenstock, Lampenöl, Trockenmittel, Zigarettenstummel, Klippe, Steinbruch, Elektrozaun. Englisch: hypodermic, death cap, landmine, drain unblocker, mousetrap. Einzelne Wörter meiner Liste sind Ansichtssache (Hut, Pflaster, Bernstein), die Mehrzahl nicht. Meldet die KI „Pflanze“ oder „Pilz“, greift die feste Regel; bei Dingen gibt es keine.
+- **Spielzeug-Lücke:** Hält die KI eine echte Schlange „ziemlich sicher“ für eine Spielzeugschlange, erscheint nichts, denn für Spielzeug sind Tiere, Wasser und Fahrzeuge ausgenommen (HazardWords, `skipsToys`).
+- **Häufigkeit:** selten, die KI muss die Gefahr übersehen. Der Fehler trifft dann ein Kind.
+- **Lösung:** umdrehen. Eine Liste sicher harmloser Dinge je Sprache (Ball, Stuhl, Löffel, Buch …). Nur was darauf steht und „sicher“ erkannt ist, bleibt ohne Warnung. Alles andere bekommt „Erst einen Erwachsenen fragen“. Die Gefahrenliste bleibt und verschärft nur noch. Spielzeug, das ein gefährliches Tier oder eine Waffe nennt und nicht „sicher“ ist: ebenfalls erst fragen.
+- **Test:** erfundene Wörter und alle Beispiele oben in acht Sprachen mit „sicher“ und „ziemlich sicher“; nie `none`.
+
+### R2, mittel (Rest von N2): Freie Sätze der KI rutschen durch
+- **Nachgerechnet** mit 75 erfundenen Sätzen an Tieren und Pflanzen, also dort, wo eine Warnung steht: 36 bleiben stehen.
+- **Aufforderungen:** „Kitzle sie doch mal am Bauch“, „Schau unter dem Stein nach“, „Tickle its tummy“, „Have a sniff of the flower“, „Llévalo a casa“, „Portalo a casa“, „Leva-o para casa“, „Zabierz go do domu“, „Ramène-le à la maison“ (alle: nimm es mit nach Hause).
+- **Verlockung oder Entwarnung:** „Die Beeren sind süß und saftig“ (in allen acht Sprachen), „Aus dem Pilz macht Oma Suppe“, „Vor ihr muss niemand Angst haben“, „Man schluckt sie mit Wasser“.
+- **Gegenfragen beim Pilz:** „Schmeckt sie süß?“, „Riecht er nach Anis?“, „Wird er blau, wenn man ihn drückt?“ bleiben. Ebenso Rätsel wie „Wie schmeckt er?“, Merkmale wie „riecht süß“ und der Eltern-Tipp „Sammelt zusammen welche“.
+- **Bei Unbekanntem doppelt:** „Eisenhut“ als Ding zeigt keine Warnung und dazu „Kitzle sie doch mal“.
+- **Häufigkeit:** selten, die Anweisung an die KI verbietet das jetzt ausdrücklich. Eine Wortliste holt freie Sprache aber nie ein.
+- **Reicht es, freie Texte bei Gefahrgruppen ganz wegzulassen? Ja, unter zwei Bedingungen.** Erstens muss R1 gelöst sein, sonst fehlt genau bei Unbekanntem beides. Zweitens muss es alle Wege treffen: Erklärung, „Wusstest du“, Merkmale, Gegenfrage, Rätsel, Fragen und Antworten, Eltern-Tipp.
+- **Lösung:** Bei jeder Stufe außer „keine“ zeigt die App nur Name, Schutzsatz und einen festen, geprüften Satz je Art. Weil das bei Marienkäfer und Löwenzahn viel wegnimmt: für häufige Tiere und Pflanzen feste, geprüfte Texte je Sprache in der App, und den freien Text der KI nur im Elternbereich.
+- **Test:** Fund mit Warnung und einem Kunstwort in jedem Textfeld: Das Kunstwort steht nirgends in Ansicht und Vorlese-Teilen.
+
+## 3. Feste Aufgaben gelesen
+
+23 Tagesaufgaben, 7 Monatsaufgaben und 24 Aufgaben je Fund, in acht Sprachen. Keine führt ans Wasser, auf die Straße oder in die Höhe, keine verlangt Anfassen, Kosten oder Sammeln. Für ein vierjähriges Kind allein sind die Aufgaben je Fund ungefährlich: malen, erzählen, leise nachspielen. Ab „erst fragen“ kommen nur noch malen und erzählen. Die Tagesaufgaben für 3 bis 5 lassen es drinnen suchen; allein könnte es dabei an die rote Putzmittelflasche geraten, darum ist der Satz zum Erwachsenen dort nötig und auch da.
+
+Klein: „Rate, woraus das gemacht ist“ (6 bis 8) kann bei Messer und bei übersehenen Dingen wie der Mausefalle erscheinen und lädt zum Befühlen ein. Besser schon ab „mit einem Erwachsenen“ nur malen und erzählen.
+
+## 4. Datenschutz für Kinder
+
+- **Foto mit Gesicht:** unverändert gut. Die Prüfung läuft vor jedem Senden auf dem iPhone, im Zweifel wird nicht gesendet; auch wartende Fotos laufen durch.
+- **Elternbereich, Kauf, Löschen, Zustimmung:** alle hinter der Elternsperre (RootView:82-98, ParentSetupView:11, FindDetailView:63).
+- **Links nach außen:** nur in Elternbereich, Bezahlseite und Zustimmung, alle hinter der Sperre. Das Kind sieht keinen.
+- **Im Bau umbenennen** geht ohne Sperre. Der Name bleibt auf dem iPhone, die Warnung bleibt bestehen: in Ordnung.
+
+## 5. Neue kleine Fehler
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| R3 | Der feste Ersatzsatz verliert im Bau seine erste Hälfte: Aus „Mehr weiß ich darüber nicht sicher. Frag einen Erwachsenen.“ wird „Frag einen Erwachsenen.“ Die Sperre läuft beim Öffnen ein zweites Mal und streicht den eigenen Satz („ich“ gilt als Anrede). Betrifft Deutsch, Französisch, Niederländisch | eigenen Satz ausnehmen. Test: zweimal säubern ergibt dasselbe, acht Sprachen |
+| R4 | Whiskeyflasche, Hanfpflanze und Joint werden erklärt statt abgelehnt | Wörter ergänzen; mit R1 kommt mindestens „erst fragen“ |
+| R5 | Ball, Hund oder Auto gelten als allgemeine Namen: Jedes neue Foto desselben Balls wird ein eigener Eintrag, „wiedergefunden“ zählt nicht mehr (`isSameThingByName`) | bei Spielzeug und Möbeln zusammenlegen, bei Tieren und Pflanzen nicht. Test: zweimal „Ball“ ergibt einen Eintrag |
+| R6 | Das Entdecker-Buch druckt die gespeicherten Texte ohne die neue Sperre (ParentsView:370-375). Trifft nur Funde aus älteren Test-Fassungen | auch dort `cleaned` nutzen |
+
+Beispiel-Funde in acht Sprachen kommen ungekürzt durch die Sperre. Von 20 harmlosen Sätzen über Tiere und Pflanzen fiel einer weg („Kannst du die Fühler sehen?“).
+
+Nicht prüfbar: echte KI-Antworten, Menschen-Erkennung, Stimmen, Käufe, Aussehen der neuen Seiten (wartet auf Fotos).
