@@ -97,9 +97,7 @@
 "crisis.title" = "U hoeft hier niet alleen mee te blijven.";
 "demo.call.answer" = "Het ging alleen over een afspraak. Niemand vroeg u om geld of gegevens.";
 "demo.call.question" = "De huisartsenpraktijk belde en verzette mijn afspraak naar donderdag.";
-"demo.call.reason" = "Praktijken verzetten afspraken vaak per telefoon.";
 "demo.call.title" = "Telefoontje van de huisarts";
-"demo.call.todo" = "Wilt u het zeker weten, bel dan terug op het nummer dat u al kent.";
 "demo.person" = "Dochter Anna";
 "demo.q.answer" = "Meestal is de verkeerde ingang gekozen. Dat verandert u met de afstandsbediening.";
 "demo.q.more" = "‘Geen signaal’ betekent: de tv staat aan, maar van het gekozen apparaat komt niets binnen. De ontvanger moet ook aan staan.";
@@ -147,9 +145,12 @@
 "mic.intro.title" = "Mag Klarilo luisteren?";
 "mic.intro.why.text" = "Zodat u uw vraag kunt uitspreken in plaats van te typen. De microfoon staat alleen aan nadat u op ‘Spreken’ hebt getikt.";
 "mic.intro.why.title" = "Waarvoor?";
+"need.call" = "In nood? Bel %@";
+"need.local" = "In nood? Bel het plaatselijke alarmnummer.";
 "net.answer.caution" = "Hier zit iets in dat typisch is voor oplichting.";
 "net.answer.harmless" = "Klarilo vond geen bekende tekens van oplichting. Nieuwe trucs herkent het niet altijd.";
 "net.answer.unclear" = "Hier zit iets in dat oplichters ook gebruiken. Het kan ook echt zijn.";
+"net.approve" = "U moet iets goedkeuren in de app van uw bank. Misschien betaalt u daarmee zelf.";
 "net.call" = "U moet een nummer bellen dat in het bericht staat.";
 "net.gift" = "Er moet betaald worden met cadeaukaarten.";
 "net.link" = "Een link gaat naar een pagina die Klarilo niet kent.";
@@ -165,7 +166,7 @@
 "net.title.caution" = "Ga hier niet op in";
 "net.title.harmless" = "Klarilo zag geen waarschuwingstekens";
 "net.title.unclear" = "Vraag het eerst na";
-"net.todo.ask" = "Voelt er iets vreemd? Vraag het aan iemand die u vertrouwt.";
+"net.todo.bank" = "Gaat het om uw bank? Bel het nummer op uw pas.";
 "net.todo.keep" = "Antwoord niet en verwijder niets.";
 "net.todo.trusted" = "Praat eerst met iemand die u vertrouwt.";
 "note.gone" = "Dit antwoord is verwijderd.";
@@ -296,7 +297,7 @@
 "scam.callTrusted" = "%@ bellen";
 "scam.camera" = "Foto van het bericht maken";
 "scam.check" = "Bericht controleren";
-"scam.fixed" = "Betaal niets, tik nergens op. Bel bij twijfel uw bank via het nummer op uw pas.";
+"scam.fixed" = "Betaal niets en tik nergens op tot u het zelf hebt nagevraagd.";
 "scam.howto.text" = "Open het bericht. Druk daarna kort tegelijk op de zijknop rechts en de knop ‘volume omhoog’ links. Heeft uw iPhone voorop een ronde knop, druk dan die samen met de zijknop in.";
 "scam.howto.title" = "Hoe maak ik een schermafbeelding?";
 "scam.never" = "Uw bank en de politie vragen nooit om uw pincode, codes of wachtwoord.";
@@ -327,8 +328,8 @@
 "source.message" = "Bericht";
 "stamp.caution" = "Pas op";
 "stamp.caution.sub" = "Dit lijkt op oplichting.";
-"stamp.harmless" = "Niets verdachts gevonden";
-"stamp.harmless.sub" = "Dat is geen garantie. Vraag het na als u twijfelt.";
+"stamp.harmless" = "Geen duidelijk teken gevonden";
+"stamp.harmless.sub" = "Het kan toch oplichting zijn.";
 "stamp.unclear" = "Onduidelijk";
 "stamp.unclear.sub" = "Dat is niet zeker te zeggen. Vraag het liever na.";
 "tab.ask" = "Vragen";

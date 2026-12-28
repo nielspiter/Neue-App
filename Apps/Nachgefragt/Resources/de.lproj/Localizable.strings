@@ -97,9 +97,7 @@
 "crisis.title" = "Sie müssen damit nicht allein bleiben.";
 "demo.call.answer" = "Es ging nur um einen Termin. Niemand wollte Geld oder Daten von Ihnen.";
 "demo.call.question" = "Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben.";
-"demo.call.reason" = "Eine Praxis verschiebt Termine oft per Telefon.";
 "demo.call.title" = "Anruf der Arztpraxis";
-"demo.call.todo" = "Wenn Sie sichergehen wollen, rufen Sie unter der Nummer zurück, die Sie schon kennen.";
 "demo.person" = "Tochter Anna";
 "demo.q.answer" = "Meist ist nur der falsche Eingang gewählt. Das lässt sich mit der Fernbedienung ändern.";
 "demo.q.more" = "„Kein Signal“ heißt: Der Fernseher ist an, aber vom gewählten Gerät kommt nichts an. Der Empfänger muss auch eingeschaltet sein.";
@@ -147,9 +145,12 @@
 "mic.intro.title" = "Darf Klarilo zuhören?";
 "mic.intro.why.text" = "Damit Sie Ihre Frage sprechen können, statt zu tippen. Das Mikrofon ist nur an, solange Sie auf „Sprechen“ getippt haben.";
 "mic.intro.why.title" = "Wozu?";
+"need.call" = "In Not? %@ anrufen";
+"need.local" = "In Not? Wählen Sie die Nummer des örtlichen Notrufs.";
 "net.answer.caution" = "Darin steckt etwas, das typisch für Betrug ist.";
 "net.answer.harmless" = "Klarilo hat keine bekannten Merkmale von Betrug gefunden. Neue Maschen erkennt es nicht immer.";
 "net.answer.unclear" = "Darin steckt etwas, das auch Betrüger benutzen. Es kann auch echt sein.";
+"net.approve" = "Sie sollen etwas in der Bank-App freigeben. Damit zahlen Sie womöglich selbst.";
 "net.call" = "Sie sollen eine Nummer anrufen, die in der Nachricht steht.";
 "net.gift" = "Bezahlt werden soll mit Geschenk- oder Guthabenkarten.";
 "net.link" = "Ein Link führt auf eine Seite, die Klarilo nicht kennt.";
@@ -165,7 +166,7 @@
 "net.title.caution" = "Bitte nicht darauf eingehen";
 "net.title.harmless" = "Klarilo hat keine Warnzeichen erkannt";
 "net.title.unclear" = "Bitte erst nachfragen";
-"net.todo.ask" = "Kommt Ihnen etwas komisch vor? Dann fragen Sie jemanden, dem Sie vertrauen.";
+"net.todo.bank" = "Geht es um Ihre Bank? Rufen Sie dort an, unter der Nummer auf Ihrer Karte.";
 "net.todo.keep" = "Antworten Sie nicht und löschen Sie nichts.";
 "net.todo.trusted" = "Sprechen Sie zuerst mit jemandem, dem Sie vertrauen.";
 "note.gone" = "Diese Antwort wurde gelöscht.";
@@ -296,7 +297,7 @@
 "scam.callTrusted" = "%@ anrufen";
 "scam.camera" = "Nachricht abfotografieren";
 "scam.check" = "Nachricht prüfen";
-"scam.fixed" = "Nichts zahlen, nichts antippen. Im Zweifel rufen Sie Ihre Bank unter der Nummer auf Ihrer Karte an.";
+"scam.fixed" = "Nichts zahlen und nichts antippen, bis Sie selbst nachgefragt haben.";
 "scam.howto.text" = "Öffnen Sie die Nachricht. Drücken Sie dann kurz gleichzeitig die Seitentaste rechts und die Taste „Lauter“ links. Hat Ihr iPhone vorne eine runde Taste, drücken Sie diese zusammen mit der Seitentaste.";
 "scam.howto.title" = "Wie mache ich ein Bildschirmfoto?";
 "scam.never" = "Ihre Bank und die Polizei fragen nie nach PIN, TAN oder Passwort.";
@@ -327,8 +328,8 @@
 "source.message" = "Nachricht";
 "stamp.caution" = "Vorsicht";
 "stamp.caution.sub" = "Das sieht nach Betrug aus.";
-"stamp.harmless" = "Nichts Auffälliges gefunden";
-"stamp.harmless.sub" = "Das ist keine Garantie. Im Zweifel fragen Sie nach.";
+"stamp.harmless" = "Kein klares Zeichen gefunden";
+"stamp.harmless.sub" = "Es kann trotzdem Betrug sein.";
 "stamp.unclear" = "Unklar";
 "stamp.unclear.sub" = "Das lässt sich nicht sicher sagen. Fragen Sie lieber nach.";
 "tab.ask" = "Fragen";

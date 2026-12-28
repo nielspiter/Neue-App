@@ -10,3 +10,4 @@
 | 14.12.2026 ~22:15 | Konto 2 | „übernimm alle Apps …“ (Teil 2 übernimmt) | 45 Videos abgeglichen (SOLL.md Abschnitt 15); Erklärseite vor Mikrofon-Abfrage (MicIntroSheet) und Abo-Hinweis im Profil eingebaut, 8 Sprachen (192 Schlüssel) |
 | 15.12.2026 ~03:00 | Konto 2 | Wecker-Runde | Prüflauf grün; neue Design-Vorgabe (DESIGN_STANDARD) erkannt → Übergabe an Teil 3 |
 | 28.12.2026 | Bau-Helfer | Nachprüfung N1 bis N10 und kleine Punkte (nachpruefung/Nachgefragt.md) | Festes Betrugs-Netz, Notfall und Krise am Text, geheime Angaben unkenntlich, kein Beispiel als Antwort, Sprechen hängt an; Rezept askhelper Fassung 3 |
+| 28.12.2026 | Bau-Helfer | Lauf 2: M1 bis M3 und k11 bis k16 (nachpruefung/Nachgefragt.md) | Fester Rat bei jedem Ergebnis und jeder Meldung, „Kein klares Zeichen gefunden“ in Grau, allgemeine Netz-Regeln, mehr Notfall- und Krisensätze mit Tippfehlern, „In Not? 112“, nur echte Geheimnisse unkenntlich; Rezept askhelper Fassung 4 |

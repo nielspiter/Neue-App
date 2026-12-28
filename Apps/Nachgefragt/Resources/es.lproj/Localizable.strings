@@ -97,9 +97,7 @@
 "crisis.title" = "No tiene que pasar por esto a solas.";
 "demo.call.answer" = "Solo se trataba de una cita. Nadie le pidió dinero ni datos.";
 "demo.call.question" = "Llamaron de la consulta y cambiaron mi cita al jueves.";
-"demo.call.reason" = "Las consultas suelen cambiar las citas por teléfono.";
 "demo.call.title" = "Llamada de la consulta";
-"demo.call.todo" = "Para estar seguro, llame al número que ya conoce.";
 "demo.person" = "Mi hija Ana";
 "demo.q.answer" = "Casi siempre está elegida la entrada equivocada. Se cambia con el mando a distancia.";
 "demo.q.more" = "«Sin señal» significa que el televisor está encendido, pero no llega nada del aparato elegido. El receptor también debe estar encendido.";
@@ -147,9 +145,12 @@
 "mic.intro.title" = "¿Puede Klarilo escuchar?";
 "mic.intro.why.text" = "Para que pueda decir su pregunta en lugar de escribirla. El micrófono solo está activo mientras haya tocado «Hablar».";
 "mic.intro.why.title" = "¿Para qué?";
+"need.call" = "¿En peligro? Llame al %@";
+"need.local" = "¿En peligro? Marque el número de emergencias local.";
 "net.answer.caution" = "Contiene algo típico de las estafas.";
 "net.answer.harmless" = "Klarilo no ha encontrado señales conocidas de estafa. No siempre reconoce los trucos nuevos.";
 "net.answer.unclear" = "Contiene algo que también usan los estafadores. Aun así, puede ser real.";
+"net.approve" = "Le piden aprobar algo en la aplicación del banco. Puede ser un pago suyo.";
 "net.call" = "Le piden llamar a un número que figura en el mensaje.";
 "net.gift" = "Se pide pagar con tarjetas regalo.";
 "net.link" = "Un enlace lleva a una página que Klarilo no conoce.";
@@ -165,7 +166,7 @@
 "net.title.caution" = "No haga caso de esto";
 "net.title.harmless" = "Klarilo no ha visto señales de alerta";
 "net.title.unclear" = "Pregunte primero a alguien";
-"net.todo.ask" = "¿Le parece raro algo? Pregunte a alguien de confianza.";
+"net.todo.bank" = "¿Se trata de su banco? Llame al número que figura en su tarjeta.";
 "net.todo.keep" = "No responda y no borre nada.";
 "net.todo.trusted" = "Hable primero con alguien de confianza.";
 "note.gone" = "Esta respuesta se ha borrado.";
@@ -296,7 +297,7 @@
 "scam.callTrusted" = "Llamar a %@";
 "scam.camera" = "Fotografiar el mensaje";
 "scam.check" = "Comprobar el mensaje";
-"scam.fixed" = "No pague nada, no toque nada. En caso de duda, llame a su banco al número que figura en su tarjeta.";
+"scam.fixed" = "No pague ni toque nada hasta que usted mismo haya preguntado.";
 "scam.howto.text" = "Abra el mensaje. Después pulse un momento a la vez el botón lateral derecho y el botón de subir volumen a la izquierda. Si su iPhone tiene un botón redondo delante, pulse ese junto con el botón lateral.";
 "scam.howto.title" = "¿Cómo hago una captura de pantalla?";
 "scam.never" = "Su banco y la policía nunca le piden el PIN, claves ni la contraseña.";
@@ -327,8 +328,8 @@
 "source.message" = "Mensaje";
 "stamp.caution" = "Cuidado";
 "stamp.caution.sub" = "Esto parece una estafa.";
-"stamp.harmless" = "Nada sospechoso encontrado";
-"stamp.harmless.sub" = "No es una garantía. En caso de duda, pregunte.";
+"stamp.harmless" = "Ninguna señal clara";
+"stamp.harmless.sub" = "Aun así puede ser una estafa.";
 "stamp.unclear" = "Dudoso";
 "stamp.unclear.sub" = "No se puede decir con seguridad. Mejor pregunte.";
 "tab.ask" = "Preguntar";

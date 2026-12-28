@@ -169,7 +169,7 @@ struct HelperNote: Codable, Equatable, Sendable {
     }
 
     /// Was vorgelesen wird: genau das, was auf der Seite steht, in derselben Reihenfolge.
-    /// Beim Betrugs-Check zuerst das Urteil, „Nichts zahlen, nichts antippen“ und der wichtigste Rat, dann die Gründe, am Ende die weiteren Ratschläge.
+    /// Beim Betrugs-Check zuerst das Urteil, „Nichts zahlen und nichts antippen …“ und der wichtigste Rat, dann die Gründe, am Ende die weiteren Ratschläge.
     func spokenParts(mode: AskMode) -> [SpokenPart] {
         var parts: [SpokenPart] = []
         if mode == .scam {
@@ -178,7 +178,7 @@ struct HelperNote: Codable, Equatable, Sendable {
         if isEmergency { parts.append(SpokenPart(id: "emergency", text: T("emergency.title"))) }
         if topic == .crisis { parts.append(SpokenPart(id: "crisis", text: T("crisis.title"))) }
         parts.append(SpokenPart(id: "title", text: title))
-        if mode == .scam, verdict.isSuspicious { parts.append(SpokenPart(id: "fixed", text: T("scam.fixed"))) }
+        if mode == .scam { parts.append(SpokenPart(id: "fixed", text: T("scam.fixed"))) }
         if mode == .scam, let first = shownToDo.first { parts.append(SpokenPart(id: "todo.0", text: first)) }
         for (index, sentence) in answerSentences.enumerated() { parts.append(SpokenPart(id: "answer.\(index)", text: sentence)) }
         if mode == .question { parts.append(SpokenPart(id: "careful", text: shownAskWhom)) }
@@ -232,8 +232,7 @@ struct HelperNote: Codable, Equatable, Sendable {
         asked = SecretFilter.redacted(asked)
         if !asked.isEmpty { lines.append("„\(asked)“") }
         lines.append("")
-        if mode == .scam { lines.append(ScamWords.title(verdict) + ": " + ScamWords.subtitle(verdict)) }
-        if mode == .scam, verdict.isSuspicious { lines.append(T("scam.fixed")) }
+        if mode == .scam { lines += [ScamWords.title(verdict) + ": " + ScamWords.subtitle(verdict), T("scam.fixed")] }
         lines.append(title)
         if !shortAnswer.isEmpty { lines.append(shortAnswer) }
         for (index, step) in cleanSteps.enumerated() { lines.append("\(index + 1). \(step)") }

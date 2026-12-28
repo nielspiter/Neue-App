@@ -7,7 +7,7 @@ Entscheidungsweg: `koordination/entscheidungen/kichat.md` (Zweig `claude/project
 - **Frage sprechen, Foto zeigen oder schreiben** – ein großer runder Knopf „Sprechen“, ohne Konto, ohne Anmeldung.
 - **Antwort als Zettel:** kurze Überschrift in eigenen Worten, höchstens fünf Sätze, nummerierte Schritte; wird automatisch vorgelesen
   (abschaltbar, Tempo einstellbar). Knöpfe „Nochmal einfacher“ und „Ausführlicher“.
-- **Betrugs-Check:** verdächtige SMS, Mail oder Anruf zeigen → „Vorsicht“, „Unklar“ oder „Nichts Auffälliges gefunden“, mit drei Gründen und was jetzt zu tun ist.
+- **Betrugs-Check:** verdächtige SMS, Mail oder Anruf zeigen → „Vorsicht“, „Unklar“ oder „Kein klares Zeichen gefunden“, bei Verdacht mit bis zu drei Gründen und was jetzt zu tun ist.
 - **Vertrauensperson:** eine Antwort mit einem Tipp an Tochter oder Sohn schicken („Frag lieber nochmal nach“).
 - **Meine Zettel:** alle früheren Antworten auf dem iPhone, mit Suche (auch per Sprechen) und Filter „Nur Prüfungen“; „Alles löschen“.
 - **Ehrliche Grenzen:** „kann sich irren“ ist sichtbar; bei Gesundheit, Geld und Recht nennt die App, wen man fragen kann, statt selbst Rat zu geben.

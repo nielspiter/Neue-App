@@ -97,9 +97,7 @@
 "crisis.title" = "You do not have to face this alone.";
 "demo.call.answer" = "It was only about an appointment. Nobody asked you for money or details.";
 "demo.call.question" = "The doctor’s office called and moved my appointment to Thursday.";
-"demo.call.reason" = "Doctors’ offices often move appointments by phone.";
 "demo.call.title" = "Call from the doctor’s office";
-"demo.call.todo" = "To be sure, call back on the number you already know.";
 "demo.person" = "Anna (daughter)";
 "demo.q.answer" = "Usually the wrong input is selected. You can change that with the remote control.";
 "demo.q.more" = "“No signal” means the TV is on, but nothing is coming from the chosen device. The receiver box has to be switched on too.";
@@ -147,9 +145,12 @@
 "mic.intro.title" = "May Klarilo listen?";
 "mic.intro.why.text" = "So you can speak your question instead of typing. The microphone is only on while you have tapped “Speak”.";
 "mic.intro.why.title" = "What for?";
+"need.call" = "In danger? Call %@";
+"need.local" = "In danger? Dial your local emergency number.";
 "net.answer.caution" = "It contains something typical of scams.";
 "net.answer.harmless" = "Klarilo found no known signs of a scam. It does not always recognise new tricks.";
 "net.answer.unclear" = "It contains something scammers also use. It may still be real.";
+"net.approve" = "You are asked to approve something in your banking app. That may be a payment you make.";
 "net.call" = "You are to call a number given in the message.";
 "net.gift" = "Payment is to be made with gift cards.";
 "net.link" = "A link leads to a page Klarilo does not know.";
@@ -165,7 +166,7 @@
 "net.title.caution" = "Please do not respond to it";
 "net.title.harmless" = "Klarilo found no warning signs";
 "net.title.unclear" = "Please ask someone first";
-"net.todo.ask" = "Does something feel odd? Then ask someone you trust.";
+"net.todo.bank" = "Is it about your bank? Call them on the number printed on your card.";
 "net.todo.keep" = "Do not reply and do not delete anything.";
 "net.todo.trusted" = "First talk to someone you trust.";
 "note.gone" = "This answer was deleted.";
@@ -296,7 +297,7 @@
 "scam.callTrusted" = "Call %@";
 "scam.camera" = "Take a photo of it";
 "scam.check" = "Check the message";
-"scam.fixed" = "Pay nothing, tap nothing. If in doubt, call your bank on the number printed on your card.";
+"scam.fixed" = "Pay nothing and tap nothing until you have checked for yourself by asking.";
 "scam.howto.text" = "Open the message. Then briefly press the side button on the right and the volume up button on the left at the same time. If your iPhone has a round button on the front, press that together with the side button.";
 "scam.howto.title" = "How do I take a screenshot?";
 "scam.never" = "Your bank and the police never ask for your PIN, codes or password.";
@@ -327,8 +328,8 @@
 "source.message" = "Message";
 "stamp.caution" = "Caution";
 "stamp.caution.sub" = "This looks like a scam.";
-"stamp.harmless" = "Nothing suspicious found";
-"stamp.harmless.sub" = "This is no guarantee. If in doubt, ask someone.";
+"stamp.harmless" = "No clear sign found";
+"stamp.harmless.sub" = "It may still be a scam.";
 "stamp.unclear" = "Unclear";
 "stamp.unclear.sub" = "This cannot be said for sure. Better ask someone.";
 "tab.ask" = "Ask";

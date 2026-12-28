@@ -55,6 +55,10 @@ final class Asker {
     private(set) var isWorking = false
     /// Verständlicher Fehlertext der letzten Frage.
     var errorMessage: String? = nil
+    /// Es kam keine Antwort: zu welcher Art Frage. Dann steht unter der Meldung „In Not? 112“, bei „Betrug?“ auch der feste Rat.
+    private(set) var unanswered: AskMode? = nil
+    /// Die Bezahlseite hat sich nach dieser Art Frage geöffnet (nicht aus dem Profil).
+    private(set) var paywallAfter: AskMode? = nil
     /// Zustimmungs-Seite zeigen (vor der ersten Frage).
     var showsConsent = false
     /// Die Frage klang nach einer seelischen Krise: Krisentelefon zeigen.
@@ -113,7 +117,7 @@ final class Asker {
         let waiting = pending
         pending = nil
         if let waiting, answerLocally(waiting, core: core, store: store) { return }
-        errorMessage = T("consent.declined")
+        fail(T("consent.declined"), waiting?.request.mode ?? .question)
     }
 
     /// „Abbrechen“ beim Warten: Text und Fotos bleiben stehen, gezählt wird nichts.
@@ -132,6 +136,7 @@ final class Asker {
     /// Hinweise gehören zu der Seite, auf der sie entstanden sind.
     func clearNotices() {
         errorMessage = nil
+        unanswered = nil
         showsCrisisHelp = false
         showsEmergencyHelp = false
         waitsForWish = false
@@ -145,6 +150,17 @@ final class Asker {
     }
 
     func dayChanged() { dayMark += 1 }
+
+    func paywallClosed() { paywallAfter = nil }
+
+    /// Die Notruf-Zeile unter einer Meldung; steht der Notruf schon groß da, entfällt sie.
+    var showsNeedLine: Bool { unanswered != nil && !showsEmergencyHelp && !showsCrisisHelp }
+
+    /// Keine Antwort: Meldung zeigen. Eine neue Fassung einer vorhandenen Antwort zählt ebenso.
+    private func fail(_ message: String, _ mode: AskMode) {
+        errorMessage = message
+        unanswered = mode
+    }
 
     /// „Alle Antworten löschen“: laufende Frage abbrechen, sonst käme ihre Antwort danach noch an, und die letzten Fragen vergessen.
     func forgetAnswers() {
@@ -174,7 +190,7 @@ final class Asker {
         clearNotices()
         (showsEmergencyHelp, showsCrisisHelp) = Self.alerts(in: request.text, mode: request.mode)
         guard !request.isTooLong else {
-            errorMessage = T("error.tooLong", AskRequest.maxLength)
+            fail(T("error.tooLong", AskRequest.maxLength), request.mode)
             return
         }
         guard job.finding == nil, !request.images.isEmpty else {
@@ -214,7 +230,7 @@ final class Asker {
         let job = routed(unrouted)
         let needsPeople = showsCrisisHelp || showsEmergencyHelp
         guard core.analysis.proxy.isConfigured else {
-            if !answerLocally(job, core: core, store: store) { errorMessage = T("core.error.notConfigured") }
+            if !answerLocally(job, core: core, store: store) { fail(T("core.error.notConfigured"), job.request.mode) }
             return
         }
         guard core.hasAIConsent else {
@@ -225,9 +241,10 @@ final class Asker {
         guard needsPeople || allowance.canAsk(premium: premium) else {
             if answerLocally(job, core: core, store: store) { return }
             if premium {
-                errorMessage = T("limit.premium", DailyAllowance.premiumPerDay)
+                fail(T("limit.premium", DailyAllowance.premiumPerDay), job.request.mode)
             } else {
-                errorMessage = T("limit.free", DailyAllowance.freePerDay)
+                fail(T("limit.free", DailyAllowance.freePerDay), job.request.mode)
+                paywallAfter = job.request.mode
                 core.isPaywallPresented = true
             }
             return
@@ -245,7 +262,7 @@ final class Asker {
                 if (error as? AnalysisError) == .consentMissing {
                     askForConsent(job, needsPeople: needsPeople)
                 } else if !answerLocally(job, core: core, store: store) {
-                    errorMessage = (error as? LocalizedError)?.errorDescription ?? T("error.generic")
+                    fail((error as? LocalizedError)?.errorDescription ?? T("error.generic"), job.request.mode)
                 }
             }
             if !Task.isCancelled { isWorking = false }
@@ -274,7 +291,7 @@ final class Asker {
         guard raw.isUsable else {
             // Sonst käme beim nächsten Versuch dieselbe leere Antwort aus dem Zwischenspeicher.
             AnswerCopies.clear()
-            if !answerLocally(job, core: core, store: store) { errorMessage = T("error.empty") }
+            if !answerLocally(job, core: core, store: store) { fail(T("error.empty"), job.request.mode) }
             return
         }
         var note = raw

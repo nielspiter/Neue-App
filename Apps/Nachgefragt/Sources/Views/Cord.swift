@@ -559,7 +559,7 @@ struct HookPicture: View {
     }
 }
 
-/// Die geprüfte Nachricht. Vorsicht: Sie hängt am Haken. Unklar: Darüber ein Knoten in Bernstein. Nichts Auffälliges: Die Schnur läuft vorbei.
+/// Die geprüfte Nachricht. Vorsicht: Sie hängt am Haken. Unklar: Darüber ein Knoten in Bernstein. Kein klares Zeichen: Die Schnur läuft grau vorbei.
 struct HookedCard: View {
     let verdict: ScamVerdict
     let caption: String
@@ -655,9 +655,9 @@ struct HookedCard: View {
 
     private var passingCord: some View {
         Canvas { context, size in
-            CordInk.vertical(x: size.width / 2, from: 9, to: size.height - 9, width: 9, tone: .green, in: context)
-            CordInk.wrap(at: CGPoint(x: size.width / 2, y: 10), angle: .degrees(-90), width: 9, tone: .green, in: context)
-            CordInk.wrap(at: CGPoint(x: size.width / 2, y: size.height - 10), angle: .degrees(90), width: 9, tone: .green, in: context)
+            CordInk.vertical(x: size.width / 2, from: 9, to: size.height - 9, width: 9, tone: .gray, in: context)
+            CordInk.wrap(at: CGPoint(x: size.width / 2, y: 10), angle: .degrees(-90), width: 9, tone: .gray, in: context)
+            CordInk.wrap(at: CGPoint(x: size.width / 2, y: size.height - 10), angle: .degrees(90), width: 9, tone: .gray, in: context)
         }
         .frame(width: 20)
         // Beginnt neben „Zurück“: Weiter oben liefe die Schnur durch die Batterieanzeige.
@@ -694,7 +694,7 @@ struct CordColumn: View {
     }
 }
 
-/// Zeichen an der Schnur vor einer Zeile: Perle für eine Frage, Haken für „Vorsicht“, bernsteinfarbene Perle für „Unklar“.
+/// Zeichen an der Schnur vor einer Zeile: Perle für eine Frage, Haken für „Vorsicht“, bernsteinfarbene Perle für „Unklar“, graue ohne Fund.
 struct CordMark: View {
     let zettel: Zettel
     private var isHook: Bool { zettel.mode == .scam && zettel.note.verdict == .caution }
@@ -715,7 +715,7 @@ struct CordMark: View {
     private var fill: BeadFill {
         guard zettel.mode == .scam else { return .green }
         switch zettel.note.verdict {
-        case .likelyHarmless: return .green
+        case .likelyHarmless: return .light
         case .caution, .unclear, .none: return .amber
         }
     }

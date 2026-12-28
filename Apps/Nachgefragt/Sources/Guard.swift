@@ -20,14 +20,20 @@ extension HelperNote {
         copy.scam.reasons = scam.reasons.filter { !ScamNet.isAssurance($0) }
         // Hat der Vermittlungs-Dienst das Urteil verschärft, fehlen die Gründe der KI.
         if copy.scam.reasons.isEmpty { copy.scam.reasons = finding.reasonKeys.map { T("net.\($0)") } }
-        copy.scam.whatToDo = scam.whatToDo.filter { !ScamNet.isAssurance($0) }
+        // „Nichts zahlen und nichts antippen“ steht schon fest da, der Rat der KI sagt es nicht noch einmal.
+        copy.scam.whatToDo = scam.whatToDo.filter { !ScamNet.isAssurance($0) && !ScamNet.repeatsFixedAdvice($0) }
         copy.steps = steps.filter { !ScamNet.isAssurance($0) }
         copy.more = ScamNet.withoutAssurances(more)
         copy.unsure = ScamNet.withoutAssurances(unsure)
         if ScamNet.isAssurance(title) { copy.title = T("net.title.\(verdict.textKey)") }
         if verdict == .likelyHarmless {
+            // Ohne Fund spricht nur die App: Jeder Satz der KI klänge hier wie eine Entwarnung.
+            copy.title = T("net.title.harmless")
             copy.shortAnswer = T("net.answer.harmless")
-            copy.scam.whatToDo = [T("net.todo.ask")]
+            copy.steps = []
+            copy.more = ""
+            copy.scam.reasons = []
+            copy.scam.whatToDo = []
         } else {
             let answer = ScamNet.withoutAssurances(shortAnswer)
             copy.shortAnswer = answer.isEmpty ? T("net.answer.\(verdict.textKey)") : answer
@@ -42,7 +48,7 @@ extension HelperNote {
             mode: AskMode.scam.rawValue, title: T("net.title.\(key)"), shortAnswer: T("net.answer.\(key)"), unsure: T("net.localOnly"),
             scam: ScamPart(
                 verdict: finding.verdict.rawValue, reasons: finding.reasonKeys.map { T("net.\($0)") },
-                whatToDo: [T("net.todo.trusted"), T("net.todo.keep")]
+                whatToDo: [T("net.todo.trusted"), T("net.todo.bank"), T("net.todo.keep")]
             )
         )
         note.isLocal = true
@@ -71,7 +77,7 @@ extension ScamVerdict {
         }
     }
 
-    /// „Nichts zahlen, nichts antippen“ steht bei jedem Verdacht fest da.
+    /// Verdacht oder kein klares Zeichen. „Nichts zahlen und nichts antippen …“ steht bei beidem da.
     var isSuspicious: Bool { self != .likelyHarmless }
 }
 

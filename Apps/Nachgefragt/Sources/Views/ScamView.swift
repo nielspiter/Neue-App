@@ -62,7 +62,7 @@ struct ScamView: View {
             if !isLarge { advice.padding(.top, 18) }
             VStack(alignment: .leading, spacing: 14) {
                 AlertBoxes(text: draft, mode: .scam) { check(isWished: true) }
-                if let message = asker.errorMessage { NoticeLine(text: message) }
+                NoAnswerNotice()
                 SpeechStatusView(speech: speech)
                 if asker.isWorking {
                     WorkingBlock { asker.cancel() }.padding(.top, 12)

@@ -45,6 +45,8 @@ struct AskView: View {
             || ScreenshotSupport.showsCrisis || ScreenshotSupport.showsEmergency
     }
 
+    private var hasMessage: Bool { asker.errorMessage != nil || ScreenshotSupport.noAnswer != nil }
+
     // MARK: Seite
 
     private func page(_ photos: Binding<[UIImage]>, height: CGFloat) -> some View {
@@ -76,17 +78,17 @@ struct AskView: View {
     private var notices: some View {
         VStack(alignment: .leading, spacing: 12) {
             AlertBoxes(text: draft, mode: .question) { send(isWished: true) }
-            if let message = asker.errorMessage { NoticeLine(text: message) }
+            NoAnswerNotice()
             SpeechStatusView(speech: speech)
         }
-        .padding(.top, showsAlert || asker.errorMessage != nil || speech.needsNotice ? Look.gap : 0)
+        .padding(.top, showsAlert || hasMessage || speech.needsNotice ? Look.gap : 0)
     }
 
     // MARK: Fragezeichen mit Sprech-Knopf
 
     /// Das Fragezeichen nimmt, was neben Überschrift und Knöpfen frei ist; auf kleinen iPhones wird es kleiner.
     private func markScale(height: CGFloat) -> CGFloat {
-        if showsAlert || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
+        if showsAlert || hasMessage || speech.needsNotice { return 0.42 }
         let others: CGFloat = isLarge ? 526 : 416
         // 416 rechnet mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
         let extra = isLarge ? 0 : max(0, headHeight - 100)

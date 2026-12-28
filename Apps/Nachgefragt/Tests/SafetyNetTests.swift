@@ -12,10 +12,16 @@ final class SafetyNetTests: XCTestCase {
         }
         let messages: [String: Group]
         let further: Group
+        /// Die 131 Nachrichten der Nachprüfung vom 28.12.; `fresh`: eigene, nach dem Schreiben der Regeln ausgedacht.
+        let reviewed: Group
+        let fresh: Group
+        let emergencies: [String]
+        let crises: [String]
+        let calm: [String]
         let plainQuestions: [String: [String]]
         let fraudQuestions: [String: [String]]
 
-        var groups: [(String, Group)] { messages.map { ($0.key, $0.value) } + [("further", further)] }
+        var groups: [(String, Group)] { messages.map { ($0.key, $0.value) } + [("further", further), ("reviewed", reviewed), ("fresh", fresh)] }
     }
 
     private func messages() throws -> Messages {
@@ -79,9 +85,11 @@ final class SafetyNetTests: XCTestCase {
             scam: HelperNote.ScamPart(verdict: "likely_harmless", reasons: ["Kein Betrug.", "Es wird kein Geld verlangt."], whatToDo: ["Sie können antworten."])
         ).guarded(by: .nothing)
         XCTAssertEqual(note.shortAnswer, T("net.answer.harmless"))
-        XCTAssertEqual(note.scam.reasons, ["Es wird kein Geld verlangt."])
-        XCTAssertEqual(note.scam.whatToDo, [T("net.todo.ask")])
-        XCTAssertEqual(note.more, "Es geht um Kuchen.")
+        // Seit Lauf 2 spricht ohne Fund nur noch die App, auch Titel und Gründe.
+        XCTAssertEqual(note.title, T("net.title.harmless"))
+        XCTAssertEqual(note.scam.reasons, [])
+        XCTAssertEqual(note.scam.whatToDo, [])
+        XCTAssertEqual(note.more, "")
         XCTAssertEqual(note.guarded(by: .nothing), note, "Zweimal angewendet muss dasselbe herauskommen")
         for text in ["This message is safe.", "Ce message est sûr.", "Es seguro.", "È sicuro.", "É seguro.", "Dit is veilig.", "To jest bezpieczne."] {
             XCTAssertTrue(ScamNet.isAssurance(text), text)
@@ -118,6 +126,78 @@ final class SafetyNetTests: XCTestCase {
         XCTAssertFalse(zettel.canShowPrevious)
         zettel.previous?.scam.verdict = "caution"
         XCTAssertTrue(zettel.canShowPrevious)
+    }
+
+    // MARK: Lauf 2, M1: derselbe feste Rat bei jedem Ergebnis, nie eine Entwarnung
+
+    func testFixedAdviceStandsOnEveryResultExactlyOnce() {
+        for verdict in ["caution", "unclear", "likely_harmless"] {
+            let note = HelperNote(
+                mode: "scam", title: "Alles in Ordnung", shortAnswer: "Das ist eine echte Nachricht von DHL.", more: "Klicken Sie ruhig auf den Link.",
+                scam: HelperNote.ScamPart(verdict: verdict, reasons: ["Alles in Ordnung."], whatToDo: ["Tippen Sie nicht auf den Link.", "Rufen Sie Ihre Bank an."])
+            ).guarded(by: .nothing)
+            let shared = note.shareText(question: "", mode: .scam, intro: "", footer: "")
+            XCTAssertEqual(note.spokenParts(mode: .scam).filter { $0.text == T("scam.fixed") }.count, 1, verdict)
+            XCTAssertEqual(shared.components(separatedBy: T("scam.fixed")).count, 2, verdict)
+            // k16: Der Rat der KI sagt nicht noch einmal dasselbe.
+            XCTAssertFalse(shared.contains("Tippen Sie nicht auf den Link"), verdict)
+            for word in ["in Ordnung", "echte Nachricht", "ruhig"] { XCTAssertFalse(shared.contains(word), "\(verdict): \(word)") }
+            XCTAssertEqual(note.scam.whatToDo, verdict == "likely_harmless" ? [] : ["Rufen Sie Ihre Bank an."])
+        }
+        XCTAssertFalse(T("stamp.harmless").contains("Nichts"))
+    }
+
+    // k11, k16
+    func testAssurancesAndRepeatedAdviceAreRecognised() {
+        for text in ["Alles in Ordnung", "Das ist eine echte Nachricht von DHL.", "Klicken Sie ruhig auf den Link.", "Sie brauchen sich keine Sorgen zu machen.",
+                     "Nothing to worry about", "Everything looks fine.", "Tout est en ordre.", "No se preocupe.", "Tutto a posto.", "Está tudo bem.", "Geen zorgen.", "Wszystko w porządku."] {
+            XCTAssertTrue(ScamNet.isAssurance(text), text)
+        }
+        for text in ["Echte Banken fragen nie nach der TAN.", "Es wird kein Geld verlangt.", "Das ist keine echte Nachricht.", "Klicken Sie nicht auf den Link."] {
+            XCTAssertFalse(ScamNet.isAssurance(text), text)
+        }
+        for text in ["Tippen Sie nicht auf den Link.", "Zahlen Sie nichts.", "Do not tap the link.", "Ne cliquez pas sur le lien.", "Nie klikaj w link."] {
+            XCTAssertTrue(ScamNet.repeatsFixedAdvice(text), text)
+        }
+        for text in ["Rufen Sie Ihre Bank an und zahlen Sie nichts.", "Antworten Sie nicht und löschen Sie nichts.", "Tippen Sie nicht auf den Link und sperren Sie Ihre Karte."] {
+            XCTAssertFalse(ScamNet.repeatsFixedAdvice(text), text)
+        }
+    }
+
+    // Betrugs-Netz: allgemeine Regeln und k12
+    func testGeneralRulesAndRelativesWithNewNumbers() {
+        for text in ["Bitte überweise mir heute noch 800 Euro", "Kauf bitte drei Steam-Karten und schick mir die Nummern", "Drücken Sie in der App auf Freigeben",
+                     "Ein Kollege holt Ihre Bankkarte um 15 Uhr ab", "Your tax refund is waiting: hmrc-refund.claims", "Das ist meine neue Nummer. Kannst du mir 500 Euro schicken?"] {
+            XCTAssertNotEqual(ScamNet.check(text).level, .none, text)
+        }
+        XCTAssertEqual(ScamNet.check("Mein Sohn hat eine neue Handynummer, er hat sie mir gestern beim Essen aufgeschrieben").level, .none)
+        XCTAssertNotEqual(ScamNet.check("Mein Konto ist gesperrt, weil ich die PIN dreimal falsch eingegeben habe").level, .caution)
+    }
+
+    // MARK: Lauf 2, M2: Notfall und Krise in üblichen Worten und mit Tippfehlern
+
+    func testUsualWordsForEmergencyAndCrisis() throws {
+        let all = try messages()
+        XCTAssertGreaterThanOrEqual(all.emergencies.count, 45)
+        for text in all.emergencies { XCTAssertTrue(EmergencyCheck.matches(text), text) }
+        for text in all.crises { XCTAssertTrue(CrisisCheck.matches(text), text) }
+        for text in all.calm { XCTAssertFalse(EmergencyCheck.matches(text) || CrisisCheck.matches(text), text) }
+        // k13
+        XCTAssertFalse(CrisisCheck.matches("Ich bringe mich um den Schlaf"))
+        XCTAssertTrue(CrisisCheck.matches("Ich bringe mich um"))
+    }
+
+    // MARK: Lauf 2, M3 und k14: nur wirklich Geheimes unkenntlich
+
+    func testOnlyRealSecretsAreMasked() {
+        for text in ["Mein Drucker zeigt Fehlercode 5100", "Fernseher Fehlercode 2050", "Die Waschmaschine zeigt den Code 1823", "error code 5100", "Código de error 5100",
+                     "Mein Router FRITZ 7590", "80331 München", "Postleitzahl 10115", "Am 24.12.2026 um 18 Uhr", "Rechnung über 1.480,50 Euro", "Ich habe nie 12345678 gewählt"] {
+            XCTAssertEqual(SecretFilter.redacted(text), text)
+        }
+        for text in ["Ihr Code lautet 482913", "SMS-Code 482913", "Your code is 482913", "Votre code est 482913", "PIN 4711", "TAN 482913", "Kontonummer 1234567890",
+                     "Mein Kennwort heißt Mausi1950", "Mein Kennwort heisst Mausi1950"] {
+            XCTAssertTrue(SecretFilter.containsMask(SecretFilter.redacted(text)), text)
+        }
     }
 
     // MARK: N10 Betrugsfragen über „Fragen“
@@ -169,7 +249,7 @@ final class SafetyNetTests: XCTestCase {
     // MARK: N6, N7 Vorlesen und Teilen
 
     func testFixedAdviceUncertaintyAndExpertsAreReadAloud() {
-        for verdict in ["caution", "unclear"] {
+        for verdict in ["caution", "unclear", "likely_harmless"] {
             let note = HelperNote(mode: "scam", title: "t", shortAnswer: "a", scam: HelperNote.ScamPart(verdict: verdict))
             XCTAssertTrue(note.spokenParts(mode: .scam).contains { $0.text == T("scam.fixed") }, verdict)
             XCTAssertTrue(note.shareText(question: "", mode: .scam, intro: "", footer: "").contains(T("scam.fixed")))
@@ -365,6 +445,56 @@ final class AskFlowTests: XCTestCase {
         await ask(Self.scam, mode: .scam, core: ready)
         XCTAssertEqual(store.notes.first?.note.verdict, .caution)
         XCTAssertFalse(ready.isPaywallPresented)
+    }
+
+    // Lauf 2, M1: Ohne Ergebnis steht im Betrugs-Check derselbe feste Rat, bei jeder Ursache
+    func testNoResultStillGivesTheFixedAdviceAndTheEmergencyLine() async {
+        let harmless = "Oma, wir kommen am Sonntag."
+        await ask(harmless, mode: .scam, core: core(isConfigured: false))
+        XCTAssertEqual(asker.unanswered, .scam)
+
+        let noConsent = core(hasConsent: false)
+        await ask(harmless, mode: .scam, core: noConsent)
+        XCTAssertNil(asker.unanswered)
+        asker.consentDeclined(core: noConsent, store: store)
+        XCTAssertEqual(asker.unanswered, .scam)
+
+        let ready = core()
+        FakeService.isOffline = true
+        await ask(harmless, mode: .scam, core: ready)
+        XCTAssertNotNil(asker.errorMessage)
+        XCTAssertEqual(asker.unanswered, .scam)
+        XCTAssertTrue(asker.showsNeedLine)
+        asker.clearNotices()
+        XCTAssertNil(asker.unanswered)
+
+        useUpFreeQuestions()
+        await ask(harmless, mode: .scam, core: ready)
+        XCTAssertTrue(ready.isPaywallPresented)
+        XCTAssertEqual(asker.unanswered, .scam)
+        XCTAssertEqual(asker.paywallAfter, .scam)
+        XCTAssertTrue(store.notes.isEmpty)
+    }
+
+    // Lauf 2, M2: Notfallsatz, den die App nicht kennt, nach drei Fragen
+    func testUnknownEmergencyAfterThreeQuestionsShowsTheEmergencyLine() async {
+        let ready = core()
+        useUpFreeQuestions()
+        let unknown = "Opa sieht so komisch aus, was soll ich machen"
+        XCTAssertFalse(EmergencyCheck.matches(unknown))
+        await ask(unknown, core: ready)
+        XCTAssertTrue(ready.isPaywallPresented)
+        XCTAssertEqual(asker.paywallAfter, .question)
+        XCTAssertTrue(asker.showsNeedLine)
+        // Aus dem Profil geöffnet steht die Zeile dort nicht.
+        asker.paywallClosed()
+        XCTAssertNil(asker.paywallAfter)
+        // Steht der Notruf schon groß da, nicht noch einmal.
+        FakeService.isOffline = true
+        await ask("Mein Mann atmet nicht", core: ready)
+        XCTAssertTrue(asker.showsEmergencyHelp)
+        XCTAssertFalse(asker.showsNeedLine)
+        XCTAssertTrue(T("need.call", "112").contains("112"))
     }
 
     // N1, N9, N10

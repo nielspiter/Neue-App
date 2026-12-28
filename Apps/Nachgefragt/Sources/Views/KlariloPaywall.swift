@@ -8,6 +8,8 @@ struct KlariloPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Die Seite kam statt einer Antwort: Dann stehen der Notruf und bei „Betrug?“ der feste Rat vor allem Kaufen.
+    let after: AskMode?
     let onClose: () -> Void
 
     struct Offer: Identifiable, Equatable {
@@ -45,7 +47,8 @@ struct KlariloPaywall: View {
     @State private var notice: Notice?
     @State private var promise: Reminders.Promise = .none
 
-    init(onClose: @escaping () -> Void) {
+    init(after: AskMode? = nil, onClose: @escaping () -> Void) {
+        self.after = after
         self.onClose = onClose
     }
 
@@ -93,6 +96,13 @@ struct KlariloPaywall: View {
         PageScroll { _ in
             VStack(alignment: .leading, spacing: 0) {
                 head
+                if let after {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if after == .scam { FixedAdvice() }
+                        NeedLine()
+                    }
+                    .padding(.top, 14)
+                }
                 if isLarge {
                     // Größte Schriften: Preise zuerst; Preis und Kaufknopf stehen fest unten.
                     plans.padding(.top, 14)

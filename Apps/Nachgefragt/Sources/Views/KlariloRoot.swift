@@ -26,8 +26,8 @@ struct KlariloRoot: View {
         .background(Look.paper.ignoresSafeArea())
         .tint(Look.accent)
         .environment(\.theme, AppRecipe.theme)
-        .fullScreenCover(isPresented: $core.isPaywallPresented) {
-            KlariloPaywall { core.isPaywallPresented = false }.keepsTextSize()
+        .fullScreenCover(isPresented: $core.isPaywallPresented, onDismiss: { asker.paywallClosed() }) {
+            KlariloPaywall(after: asker.paywallAfter ?? ScreenshotSupport.paywallAfter) { core.isPaywallPresented = false }.keepsTextSize()
         }
     }
 

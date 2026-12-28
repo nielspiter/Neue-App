@@ -46,6 +46,8 @@ enum ScamNet {
         let assure: [String]
         let assureUnless: [String]
         let assureAlways: [String]
+        let repeats: [String]
+        let repeatsUnless: [String]
     }
 
     private struct Signal {
@@ -61,8 +63,8 @@ enum ScamNet {
 
     /// Das Wichtigste zuerst: Geheimes, Fremde am Computer, Geld, dann Druck und Links.
     static let reasonOrder = [
-        "secret", "code", "personal", "remote", "gift", "number", "shock", "pickup", "safe", "withdraw", "tech", "support", "url", "link", "parcelFee",
-        "lend", "prize", "invest", "job", "advance", "door", "dating", "urgentPay", "refund", "lock", "threat", "robot", "blackmail", "secrecy", "notMe",
+        "secret", "code", "askCode", "approve", "personal", "remote", "gift", "giftBuy", "number", "numberMe", "shock", "pickup", "fetch", "safe", "withdraw", "tech", "support", "url", "link", "parcelFee",
+        "lend", "demand", "prize", "won", "stranger", "invest", "job", "advance", "door", "dating", "urgentPay", "refund", "lock", "threat", "robot", "blackmail", "orElse", "secrecy", "hush", "notMe",
         "urgent", "police", "amount", "pay", "call"
     ]
 
@@ -132,18 +134,35 @@ enum ScamNet {
         return PlainText.sentencesWithMarks(text).filter { !isAssurance($0) }.joined(separator: " ")
     }
 
+    private static let repeats = compile(rules.repeats)
+    private static let repeatsUnless = compile(rules.repeatsUnless)
+
+    /// Rat der KI, der nur „Nichts zahlen und nichts antippen“ wiederholt. Sagt er auch, was zu tun ist (anrufen, sperren), bleibt er.
+    static func repeatsFixedAdvice(_ text: String) -> Bool {
+        let plain = PlainText.oneLine(PlainText.plain(text))
+        return hits(repeats, plain) && !hits(repeatsUnless, plain)
+    }
+
     // MARK: Adressen
+
+    /// Beliebige Endung („hmrc-refund.claims“, „bank.example/login“): klein geschrieben und mit Bindestrich, Ziffer oder Pfad,
+    /// sonst wäre jeder fehlende Leerschritt nach einem Punkt eine Adresse. Dateien und E-Mail-Adressen zählen nicht.
+    private static let otherLink = compile([
+        #"(?<![\p{L}\p{N}@._/-])(?=[\p{L}\p{N}.-]*[-\d]|[\p{L}.]+/[^\s])[\p{L}\p{N}-]*\p{L}[\p{L}\p{N}-]*(?:\.[\p{L}\p{N}-]+)*\.(?!(?:pdf|jpe?g|png|heic|docx?|xlsx?|txt|mp[34]|zip|uhr|std|min|nr|str)\b)[a-z]{2,24}(?![\p{L}\p{N}@-])(?:/[^\s<>"“”„]*)?"#
+    ])[0]
 
     private static let linkPattern = compile([
         #"(?:https?://|www\.)[^\s<>"“”„]+|(?<![\p{L}\p{N}@._-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|net|org|info|biz|de|at|ch|eu|uk|fr|es|it|pt|nl|be|pl|br|us|ie|ly|me|io|co|cc|ru|cn|top|xyz|online|site|shop|club|live|app|link|click|vip|icu|support|help|page|dev|store|tk|ml|ga|cf|gq|to|gl|gd|am|id|in)(?![\p{L}\p{N}@-])(?:/[^\s<>"“”„]*)?"#
     ])[0]
 
+    private static func matches(_ pattern: NSRegularExpression, _ text: String) -> [String] {
+        pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text).map { String(text[$0]) } }
+    }
+
     /// Gibt es eine Adresse, und ist mindestens eine davon keine bekannte echte?
     static func links(in text: String) -> (any: Bool, foreign: Bool) {
         let lower = text.lowercased()
-        let found = linkPattern.matches(in: lower, range: NSRange(lower.startIndex..., in: lower)).compactMap { match in
-            Range(match.range, in: lower).map { String(lower[$0]) }
-        }
+        let found = matches(linkPattern, lower) + matches(otherLink, text).map { $0.lowercased() }
         let foreign = found.contains { link in
             let host = host(of: link)
             return !rules.official.contains { host == $0 || host.hasSuffix("." + $0) }
@@ -233,13 +252,16 @@ enum SecretFilter {
 
     /// Bezeichnung, wenige Zeichen, dann der Wert (erste Klammer).
     private static let labelled: [NSRegularExpression] = [
-        // PIN, TAN, Code, Prüfnummer: Ziffern
-        regex(#"\b(?:pins?|(?:push|sms|photo|chip|m)?-?tans?|\w*codes?|geheimzahl|geheimnummer|cvv2?|cvc2?|c[oó]digo|codice|kod\w{0,2}|pincode|clave|prüfnummer|kartenprüfnummer)\b[^\d.!?\n]{0,24}?(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent))"#),
+        // PIN, TAN, Geheimzahl, Prüfnummer: Ziffern
+        regex(#"\b(?:pins?|pin-?(?:code|nummer)|(?:push|sms|photo|chip|m)?-?tans?|geheimzahl|geheimnummer|cvv2?|cvc2?|pincode|(?:karten)?prüfnummer|kod pin|codice pin|código pin|code pin)\b[^\d.!?\n]{0,24}?(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent|grad|cm|mm|kg|watt|volt))"#),
+        // Codes nur, wenn es um Anmeldung, Bank oder Bestätigung geht. Fehlercode, QR-Code und der Code am Gerät bleiben stehen.
+        regex(#"\b(?:(?:sms|bestätigungs|sicherheits|freigabe|aktivierungs|registrierungs|verifizierungs|zugangs|einmal|anmelde|login|bank(?:ing)?|entsperr|geheim)-?(?:codes?|kennwort|passwort)|(?:verification|confirmation|security|access|login|one-time|activation|bank|sms|secret) (?:code|passcode)|passcode|otp|code (?:de (?:confirmation|sécurité|vérification|validation)|secret|confidentiel|reçu)|(?:código|clave) (?:de (?:confirmación|seguridad|verificación|acceso|confirmação|segurança|verificação)|secret[ao]|sms)|codice (?:di (?:conferma|sicurezza|verifica|accesso)|segreto|sms|otp)|(?:bevestigings|beveiligings|verificatie|inlog|sms-?)codes?|kod (?:sms|weryfikacyjny|bezpieczeństwa|autoryzacyjny|potwierdzający))\b[^\d.!?\n]{0,24}?(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent|grad|cm|mm|kg|watt|volt))"#),
+        regex(#"\b(?:(?:ihr|dein|mein|ihren|your|my|votre|mon|ton|su|tu|mi|suo|tuo|mio|seu|teu|meu|uw|je|mijn|twój|mój|pana|pani) (?:código |codice )?(?:codes?|clave|código|codice|kod))\b(?! (?:für|am|vom|von|on the|for the|of the|del|della|do|de la|van) )\s*(?:für \w+ |for \w+ )?(?:lautet|ist|is|est|es|è|é|to|:|=)\s*(\d(?:[ -]?\d){2,7})(?![\d]|[.:/,]\d| ?(?:€|euro|uhr|zł|£|\$|%|prozent|grad|cm|mm|kg|watt|volt))"#),
         // Passwort: Wort nach „ist“ oder „:“, das wie ein Passwort aussieht
-        regex(#"\b(?:pass?w[oö]rt|passwords?|passcode|kennwort|mot de passe|contraseña|palavra-?passe|senha|wachtwoord|hasło|password)\b[^\n.!?:=]{0,16}?(?:[:=]|\b(?:ist|lautet|is|est|es|è|é|jest|to)\b)\s*["„“»«']?((?=\S*[\d!?#$%&*+@_])[^\s"“”„«»']{4,40})"#),
+        regex(#"\b(?:pass?w[oö]rt|passwords?|passcode|kennwort|mot de passe|contraseña|palavra-?passe|senha|wachtwoord|hasło|losungswort|geheimwort|kodewort)\b[^\n.!?:=]{0,16}?(?:[:=]|\b(?:ist|lautet|war|hei(?:ß|ss)t|is|was|est|es|è|é|jest|to)\b)\s*["„“»«']?((?=\S*[\d!?#$%&*+@_])[^\s"“”„«»']{4,40})"#),
         regex(#"\b(?:pass?w[oö]rt|passwords?|kennwort|mot de passe|contraseña|palavra-?passe|senha|wachtwoord|hasło)\s*[:=]\s*["„“»«']?([^\s"“”„«»'•]{4,40})"#),
         // Ausweis, Versicherung, Steuer, Konto: Nummern mit Bezeichnung
-        regex(#"\b(?:(?:personal)?ausweis\w*|reisepass\w*|pass-?nummer|passport|id[- ]?card|identity card|national insurance|social security|ssn|medicare|nhs number|\w*versicherungsnummer|versichertennummer|steuer-?(?:id|nummer|identifikationsnummer)|kontonummer|kontonr\.?|account number|carte d'identit[ée]|passeport|s[ée]curit[ée] sociale|dni|nie|nif|pasaporte|seguridad social|codice fiscale|carta d'identit[àa]|passaporto|cart[ãa]o de cidad[ãa]o|passaporte|bsn|burgerservicenummer|paspoort\w*|rijbewijs\w*|pesel|dow[oó]d\w*|paszport\w*|iban)\b[^\d\n!?]{0,20}?((?=[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d)[A-Z0-9-]{5,24}|\d(?:[ /-]?\d){5,16})(?![\d])"#),
+        regex(#"\b(?:(?:personal)?ausweis\w*|reisepass\w*|pass-?nummer|passport|id[- ]?card|identity card|national insurance|social security|ssn|medicare|nhs number|\w*versicherungsnummer|versichertennummer|steuer-?(?:id|nummer|identifikationsnummer)|kontonummer|kontonr\.?|account number|carte d'identit[ée]|passeport|s[ée]curit[ée] sociale|(?-i:DNI|NIE|NIF)|pasaporte|seguridad social|codice fiscale|carta d'identit[àa]|passaporto|cart[ãa]o de cidad[ãa]o|passaporte|bsn|burgerservicenummer|paspoort\w*|rijbewijs\w*|pesel|dow[oó]d\w*|paszport\w*|iban)\b[^\d\n!?]{0,20}?((?=[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d[A-Z0-9-]*\d)[A-Z0-9-]{5,24}|\d(?:[ /-]?\d){5,16})(?![\d])"#),
         // US-Sozialversicherung ohne Bezeichnung
         regex(#"(?<![\d-])(\d{3}-\d{2}-\d{4})(?![\d-])"#)
     ]

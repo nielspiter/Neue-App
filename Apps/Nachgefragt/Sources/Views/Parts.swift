@@ -290,6 +290,47 @@ struct EmergencyBox: View {
     }
 }
 
+/// Der feste Rat des Betrugs-Checks: bei jedem Ergebnis und bei jeder Meldung ohne Ergebnis derselbe Satz.
+struct FixedAdvice: View {
+    var body: some View {
+        Text(T("scam.fixed"))
+            .font(Look.lead.weight(.semibold))
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// „In Not? 112 anrufen“: steht überall, wo auf eine Frage keine Antwort kam. Die App erkennt nicht jeden Notfall am Text.
+struct NeedLine: View {
+    var body: some View {
+        if let number = EmergencyNumber.current {
+            CallButton(title: T("need.call", number), url: EmergencyNumber.dialURL(number), kind: .outlined, showsPhone: true)
+        } else {
+            Text(T("need.local"))
+                .font(Look.bodyStrong)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Meldung der letzten Frage. Kam keine Antwort, stehen der feste Rat (nur „Betrug?“) und die Notruf-Zeile dabei.
+struct NoAnswerNotice: View {
+    /// Auf einem Ergebnis steht der feste Rat schon.
+    var showsAdvice = true
+    @Environment(Asker.self) private var asker
+
+    var body: some View {
+        if let message = asker.errorMessage ?? ScreenshotSupport.noAnswer.flatMap({ _ in ScreenshotSupport.offlineMessage }) {
+            VStack(alignment: .leading, spacing: 12) {
+                NoticeLine(text: message)
+                if showsAdvice, (asker.unanswered ?? ScreenshotSupport.noAnswer) == .scam { FixedAdvice() }
+                if asker.showsNeedLine || ScreenshotSupport.noAnswer != nil { NeedLine() }
+            }
+        }
+    }
+}
+
 /// Knopf mit der Notrufnummer, sonst der Satz „örtlicher Notruf“ ohne Knopf.
 struct EmergencyCall: View {
     let kind: WordButtonStyle.Kind

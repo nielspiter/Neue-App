@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { recipe, helperLanguage, emergencyNumber, checkText, isAssurance } from "../src/recipes/askhelper.ts";
+import { recipe, helperLanguage, emergencyNumber, checkText, isAssurance, repeatsFixedAdvice } from "../src/recipes/askhelper.ts";
 import { cleanContext } from "../src/index.ts";
 import { recipes } from "../src/recipes/registry.generated.ts";
 
@@ -76,7 +76,7 @@ test("askhelper: Nachschritt hält Modus und Urteil zusammen", () => {
 });
 
 const corpus = JSON.parse(readFileSync(new URL("../../Apps/Nachgefragt/Tests/nachrichten.json", import.meta.url), "utf8"));
-const groups: [string, { scam: string[]; harmless: string[] }][] = [...Object.entries<any>(corpus.messages), ["further", corpus.further]];
+const groups: [string, { scam: string[]; harmless: string[] }][] = [...Object.entries<any>(corpus.messages), ["further", corpus.further], ["reviewed", corpus.reviewed], ["fresh", corpus.fresh]];
 
 test("askhelper: festes Netz übersieht keinen Betrug der Sammlung, höchstens 2 % Fehlalarm", () => {
   assert.ok(corpus.messages.de.scam.length >= 60 && corpus.messages.en.scam.length >= 60);
@@ -101,7 +101,7 @@ test("askhelper: Das strengere Urteil gewinnt, auch wenn die KI „harmlos“ sa
 
 test("askhelper: „sicher“ kommt bei einer Prüfung nie durch", () => {
   const result = recipe.finalize!({ title: "Einladung", short_answer: "Das ist eine Einladung. Sie ist sicher.", steps: [], more: "",
-    scam: { verdict: "likely_harmless", reasons: ["Die Nachricht ist echt.", "Es wird kein Geld verlangt."], what_to_do: ["Sie können den Link antippen."] } }, { mode: "scam", description: "Bis Sonntag!" }) as any;
+    scam: { verdict: "unclear", reasons: ["Die Nachricht ist echt.", "Es wird kein Geld verlangt."], what_to_do: ["Sie können den Link antippen."] } }, { mode: "scam", description: "Bis Sonntag!" }) as any;
   assert.equal(result.short_answer, "Das ist eine Einladung.");
   assert.deepEqual(result.scam.reasons, ["Es wird kein Geld verlangt."]);
   assert.deepEqual(result.scam.what_to_do, []);
@@ -127,4 +127,23 @@ test("askhelper: ohne bekannte Notrufnummer wird keine genannt, geheime Angaben 
 
 test("askhelper: Netz in App und Rezept stammt aus derselben Quelle und ist aktuell", () => {
   execFileSync("python3", [fileURLToPath(new URL("../../Apps/Nachgefragt/netz/erzeugen.py", import.meta.url)), "--pruefen"], { stdio: "pipe" });
+});
+
+// Lauf 2: k11, k16 und M1
+test("askhelper: ohne Fund kein Satz der KI, bei Verdacht keine Wiederholung des festen Rats", () => {
+  const said = (verdict: string) => ({ title: "SMS", short_answer: "Es geht um ein Paket.", steps: ["x"], more: "Mehr.",
+    scam: { verdict, reasons: ["Alles in Ordnung", "Der Absender ist unbekannt."], what_to_do: ["Tippen Sie nicht auf den Link.", "Rufen Sie Ihre Bank an."] } });
+  const calm = recipe.finalize!(said("likely_harmless"), { mode: "scam", description: "Bis Sonntag!" }) as any;
+  assert.deepEqual(calm.scam, { verdict: "likely_harmless", reasons: [], what_to_do: [] });
+  assert.equal(calm.more, "");
+  const strict = recipe.finalize!(said("caution"), { mode: "scam", description: "Bis Sonntag!" }) as any;
+  assert.deepEqual(strict.scam, { verdict: "caution", reasons: ["Der Absender ist unbekannt."], what_to_do: ["Rufen Sie Ihre Bank an."] });
+  for (const s of ["Das ist eine echte Nachricht von DHL", "Klicken Sie ruhig auf den Link", "Sie brauchen sich keine Sorgen zu machen", "Nothing to worry about"]) assert.ok(isAssurance(s), s);
+  assert.ok(!repeatsFixedAdvice("Rufen Sie Ihre Bank an und zahlen Sie nichts."));
+});
+
+test("askhelper: neue Nummer des Kindes allein ist kein Alarm, falsch getippte PIN höchstens unklar", () => {
+  assert.equal(checkText("Mein Sohn hat eine neue Handynummer, er hat sie mir gestern beim Essen aufgeschrieben").verdict, "none");
+  assert.notEqual(checkText("Mein Konto ist gesperrt, weil ich die PIN dreimal falsch eingegeben habe").verdict, "caution");
+  assert.notEqual(checkText("Your tax refund is waiting: hmrc-refund.claims").verdict, "none");
 });

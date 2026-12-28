@@ -35,7 +35,8 @@ def rules():
     data = {
         "official": R.OFFICIAL, "signals": signals, "caution": R.CAUTION, "unclear": R.UNCLEAR, "reasons": R.REASONS,
         "assure": [expand(p) for p in R.ASSURE], "assureUnless": [expand(p) for p in R.ASSURE_UNLESS],
-        "assureAlways": [expand(p) for p in R.ASSURE_ALWAYS],
+        "assureAlways": [expand(p) for p in R.ASSURE_ALWAYS], "repeats": [expand(p) for p in R.REPEATS],
+        "repeatsUnless": [expand(p) for p in R.REPEATS_UNLESS],
     }
     names = set(signals) | {"link", "url"}
     for combo in R.CAUTION + R.UNCLEAR:

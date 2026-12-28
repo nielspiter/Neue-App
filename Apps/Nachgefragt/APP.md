@@ -31,7 +31,7 @@ Offene Punkte:
 - „Nochmal einfacher“ und „Ausführlicher“ zählen je als Frage (jede kostet einen KI-Aufruf); steht unter den Knöpfen.
 - Kern-Texte in Sie-Form kommen aus `texte/texte.py` (`core.…`, Liste `AppRecipe.coreKeys`).
 - `SUPPORT_EMAIL` ist leer: Bis der Inhaber eine Adresse einträgt, bietet „Antwort melden“ Kopieren und die Hilfe-Seite an.
-- **Vor dem Hochladen:** `askhelper` ist jetzt Fassung 3 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes, festes Betrugs-Netz, hohe Bildgenauigkeit).
+- **Vor dem Hochladen:** `askhelper` ist jetzt Fassung 4 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes, festes Betrugs-Netz, hohe Bildgenauigkeit).
   Diese Fassung im Vermittlungs-Dienst veröffentlichen, bevor die App hochgeladen wird (auf dem Sammelzweig liegt noch Fassung 1). Kosten der hohen Bildgenauigkeit dabei messen.
 
 ## Gestaltung „Die Schnur“ (Meisterentwurf 25.12.2026)
@@ -46,14 +46,17 @@ Offene Punkte:
 
 - **Kein allgemeiner Chat** (Apple 4.3): Antworten mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
   festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet (erst „Was ist passiert?“, dann nur die passenden Schritte, alle bleiben erreichbar), Schicken an die Vertrauensperson ohne Betrüger-Link.
-- **Festes Betrugs-Netz** (`ScamNet.swift`, 28.12.2026): 44 Merkmale in 8 Sprachen, auf dem iPhone, ohne KI, Internet, Zustimmung und Abo; liest auch Text auf Fotos
+- **Festes Betrugs-Netz** (`ScamNet.swift`, 28.12.2026): 58 Merkmale in 8 Sprachen, seit Lauf 2 mit allgemeinen Regeln (Aufforderung und Geldbetrag, Guthabenkarte kaufen, Freigabe in der Bank-App, Abholung von Geld oder Karte, Link beliebiger Endung), auf dem iPhone, ohne KI, Internet, Zustimmung und Abo; liest auch Text auf Fotos
   (`PhotoText.swift`). Das strengere Urteil gewinnt immer, „sicher“ gibt es nicht (`Guard.swift`). Regeln nur in `netz/regeln.py` ändern, dann
   `python3 Apps/Nachgefragt/netz/erzeugen.py`: schreibt App und Rezept zugleich. Beispiele für die Tests: `Tests/nachrichten.json` (alles erfundene Namen und Adressen).
   Grenze: Neuartige, ungewöhnlich formulierte Maschen übersieht ein festes Netz; darum bleibt die KI die zweite Schicht und es gibt nie eine Entwarnung.
+- **Fester Rat** „Nichts zahlen und nichts antippen, bis Sie selbst nachgefragt haben.“ bei jedem Ergebnis des Betrugs-Checks und bei jeder Meldung ohne Ergebnis, einmal.
+  Ohne Fund heißt es „Kein klares Zeichen gefunden“ in Grau; Titel, Gründe und Rat kommen dann nur aus der App.
+- **„In Not? 112 anrufen“** (Nummer des Landes) steht unter jeder Meldung ohne Antwort und auf der Bezahlseite, wenn sie nach einer Frage erscheint.
 - **Ohne KI-Dienst** gibt es nie ein Beispiel als Antwort, sondern eine Meldung; bei Verdacht die feste Prüfung mit dem Hinweis „nur auf dem iPhone geprüft“.
-- **Geheime Angaben** (`SecretFilter`): PIN, TAN, Passwort, IBAN, Karten-, Steuer- und Ausweisnummer werden im Text zu „•••“, bevor etwas gespeichert, gesendet oder geteilt wird.
-- **Notfall und Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, schon beim Schreiben, vor Zustimmung, Bezahlseite und Tagesgrenze; zählt nicht als Frage.
-- **Notruf** (Stand Dezember 2026): 112 in der EU, IS, LI, CH, TR, AL, GE, MD, MK, ME, RS; NO 113; GB/IE 999; US/CA/MX/AR/PR/EC/CR/UY 911; BR 192, CL 131, CO 123, PE 106,
+- **Geheime Angaben** (`SecretFilter`): PIN, TAN, Passwort, IBAN, Karten-, Steuer- und Ausweisnummer und Bestätigungscodes werden im Text zu „•••“, bevor etwas gespeichert, gesendet oder geteilt wird.
+- **Notfall und Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, schon beim Schreiben, auch mit Tippfehlern (`Typos`), vor Zustimmung, Bezahlseite und Tagesgrenze; zählt nicht als Frage.
+- **Notruf** (Stand Dezember 2026): 112 in der EU, IS, LI, CH, TR, AL, GE, MD, MK, ME; NO 113; GB/IE 999; US/CA/MX/AR/PR/EC/CR/UY 911; BR 192, CL 131, CO 123, PE 106,
   JP 119, HK 999, CN 120, AU 000, NZ 111. Alle anderen Länder: „örtlicher Notruf“ ohne Nummer. Quellen: EENA (112 in Europa), Behördenseiten der Länder.
 - **Nummern** (Stand Dezember 2026, vor jeder Veröffentlichung prüfen): DE 116 123, AT 142, CH 143, GB/IE 116 123, US/CA 988, FR 3114, ES 024,
   IT 02 2327 2327 (nur 9 bis 24 Uhr), PT 1411, NL 0800 0113, BE 1813 / 0800 32 123, PL 800 70 2222, BR 188, AU 13 11 14, NZ 1737; sonst findahelpline.com.

@@ -105,7 +105,7 @@ struct NoteScreen: View {
     @ViewBuilder
     private var statusLines: some View {
         if asker.isWorking { WorkingBlock { asker.cancel() } }
-        if let message = asker.errorMessage { NoticeLine(text: message) }
+        NoAnswerNotice(showsAdvice: store.note(id: noteID)?.mode != .scam)
         if store.saveFailed { NoticeLine(text: T("notes.saveFailed")) }
     }
 
@@ -198,13 +198,7 @@ struct NoteScreen: View {
         // Das Tempo steht hier nicht: Es wird im Profil eingestellt. Einziger kräftiger Knopf ist der Anruf.
         // Bei sehr großer Schrift zuerst „Vorlesen“: Wer so groß liest, hört lieber zu.
         if isLarge { player(zettel) }
-        if zettel.note.verdict.isSuspicious {
-            Text(T("scam.fixed"))
-                .font(Look.lead.weight(.semibold))
-                .foregroundStyle(Look.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .spokenMark(current == "fixed")
-        }
+        FixedAdvice().spokenMark(current == "fixed")
         firstAdvice(zettel.note)
         askSomeone(zettel)
         if !isLarge { player(zettel) }

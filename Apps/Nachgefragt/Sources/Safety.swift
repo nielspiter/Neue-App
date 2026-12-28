@@ -12,7 +12,7 @@ enum EmergencyNumber {
     /// EU, dazu Island, Liechtenstein, Schweiz und die weiteren Länder, in denen 112 der Notruf ist.
     private static let european: Set<String> = [
         "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK",
-        "SI", "ES", "SE", "IS", "LI", "CH", "TR", "AL", "GE", "MD", "MK", "ME", "RS"
+        "SI", "ES", "SE", "IS", "LI", "CH", "TR", "AL", "GE", "MD", "MK", "ME"
     ]
 
     /// `nil` = keine belegte Nummer.
@@ -95,10 +95,28 @@ enum CrisisCheck {
         // Niederländisch
         #"zelfmoord|mezelf (?:doden|iets aandoen|pijn doen|van het leven beroven)|(?:wil|wou) (?:ik )?dood|wil (?:ik )?niet meer (?:leven|wakker worden)|(?:einde|eind) (?:aan|maken aan) mijn leven|geen zin meer (?:in het leven|om te leven)"#,
         // Polnisch
-        #"samobojstw|zabic sie|zabije sie|(?:chce|chcialbym|chcialabym) umrzec|nie chce (?:mi sie )?(?:juz )?(?:zyc|sie obudzic)|(?:odebrac|odbiore) sobie zycie|skonczyc ze soba|zrobic sobie krzywde"#
+        #"samobojstw|zabic sie|zabije sie|(?:chce|chcialbym|chcialabym) umrzec|nie chce (?:mi sie )?(?:juz )?(?:zyc|sie obudzic)|(?:odebrac|odbiore) sobie zycie|skonczyc ze soba|zrobic sobie krzywde"#,
+        // Übliche Wendungen in allen acht Sprachen (Lauf 2)
+        #"(?:keine|kein|nicht (?:mehr )?die) (?:lust|kraft|freude|willen?)\b.{0,20}\b(?:leben|weiterzuleben|weiterleben)|lebensmue?de|(?:halte|ertrage)\b.{0,15}\b(?:alles|leben|das)\b.{0,10}\bnicht mehr(?: laenger| langer)? ?(?:aus)?\s*(?:$|[.!?])|nie (?:wieder|mehr) aufwachen|nimmer (?:leben|weiterleben|da sein)|zu mein(?:em|er) (?:verstorbenen|toten)|mich (?:wue?rde )?(?:niemand|keiner) vermissen|(?:niemand|keiner) (?:wue?rde )?mich vermissen|ich mache? schluss\s*(?:$|[.!?])|\bleben (?:so )?satt|(?:besser|leichter|einfacher|schoe?ner)\b.{0,30}\b(?:tot\b|ich nicht mehr (?:da|lebe|leben|bin))|wenn ich (?:nur |doch |einfach |endlich )?(?:tot|gestorben|nicht mehr da) (?:wae?re|bin)|wae?re? (?:ich )?(?:doch |nur |schon |endlich )*(?:tot|nie geboren)|nie geboren"#,
+        #"\b(?:allem|dem ganzen|dem leben|meinem leben) (?:ein|das) ende|\bschluss (?:machen|mache)? ?mit (?:allem|dem leben|meinem leben)|ohne mich\b.{0,25}\b(?:besser|leichter)|nicht mehr (?:hier|da|auf der welt) sein|nicht mehr lebenswert|nicht lebenswert|fue?r immer (?:ein)?schlafen|aus dem leben scheiden|(?:mir|mich) (?:selbst |selber )?(?:was|etwas) (?:an(?:zu)?tun|antue)|ritze? mich|vor (?:den|einen) zug|von (?:der|einer) brue?cke spring|keinen (?:sinn|ausweg)\b.{0,16}(?:mehr|leben)|(?:alles )?(?:hat |macht )?(?:alles )?keinen sinn mehr|(?:an|ue?ber) (?:meinen )?selbstmord|(?:will|moe?chte|mag|kann) (?:so )?nicht (?:mehr )?weiterleben"#,
+        #"(?:^|[.!?,] ?)ich (?:mag|kann|will) (?:einfach |wirklich |so )?nicht mehr(?: weiter| hier sein)?\s*(?:$|[.!?])"#,
+        #"end it all|end my life|life (?:is|isn't|is not) (?:not |no longer )?worth|(?:don't|do not|no longer) want to (?:be here|be around|exist|carry on|go on)\b(?! holiday| vacation)|(?:wish|if) i (?:was|were|had) (?:never (?:been )?born|not here|gone)|better (?:off )?(?:without me|if i (?:was|were|wasn't|weren't))|(?:nothing|no point|not worth) (?:in )?(?:to live for|living|left to live)|can't go on (?:like this|living|any ?more)|(?:fed up|sick|tired) (?:with|of) (?:living|life|being alive)|take my own life|(?:want|going) to end (?:it|things)\b|never wake up|cut(?:ting)? myself|jump (?:off|in front of)|(?:^|[.!?,] ?)i can(?:'t|not) (?:go on|take it any ?more|do this any ?more)\s*(?:$|[.!?])"#,
+        #"marre de (?:la vie|vivre)|(?:fatigue\w*|lass\w+) de vivre|en finir\s*(?:$|[.!?])|(?:envie|veux) d?'?en finir|plus (?:la force|le gout|le courage) de (?:vivre|continuer)|(?:mieux|preferable)\b.{0,20}(?:mort\w?\b|sans moi)|(?:etre|serais) mort\w?\b|la vie n'a plus de sens|plus rien a (?:vivre|attendre) de la vie|me foutre en l'air|disparaitre pour toujours"#,
+        #"(?:cansad[oa]|hart[oa]) de (?:vivir|la vida)|no (?:puedo|aguanto) mas(?: con la vida)?\s*(?:$|[.!?])|mejor (?:estar )?(?:muert[oa]|sin mi)|(?:estar|estuviera) muert[oa]|(?:acabar|terminar) con todo|no tengo (?:ganas|motivos|razones) (?:de|para) vivir|la vida no tiene sentido|quisiera no despertar|desaparecer para siempre"#,
+        #"(?:stanc[oa]|stuf[oa]) (?:di vivere|della vita)|(?:non ne posso|non ce la faccio) piu(?: a vivere)?\s*(?:$|[.!?])|(?:meglio|vorrei essere) mort[oa]|farla finita|(?:nessuna|non ho) (?:piu )?(?:voglia|motivo|ragione) (?:di|per) vivere|la vita non ha (?:piu )?senso|meglio senza di me|vorrei sparire per sempre|(?:non|mai) (?:voglio |vorrei )?(?:piu )?(?:mi )?svegliar(?:mi|e)(?: piu)?\s*(?:$|[.!?])"#,
+        #"(?:cansad[oa]|fart[oa]) (?:de viver|da vida)|nao aguento mais\s*(?:$|[.!?])|(?:melhor|queria estar) mort[oa]|(?:acabar|por fim) (?:com|a) tudo|nao tenho (?:mais )?(?:vontade|motivos?|razao) (?:de|para) viver|a vida nao (?:tem|faz) (?:mais )?sentido|melhor sem mim|desaparecer para sempre"#,
+        #"(?:moe van|klaar met|zat van) (?:het )?leven|levensmoe|(?:was|waar) (?:ik )?(?:maar |liever )?dood|(?:beter|liever) (?:af )?(?:dood|zonder mij)|er (?:een )?eind(?:e)? aan (?:maken|maak)|uit het leven stappen|(?:het )?leven (?:heeft|hoeft) (?:geen zin|niet)\b|(?:^|[.!?,] ?)ik (?:kan|wil) niet meer(?: verder)?\s*(?:$|[.!?])|geen (?:zin|reden) (?:meer )?(?:in het|om (?:te|nog te)) leven"#,
+        #"(?:mam dosc|zmeczon[ya]) (?:tego )?zyci\w|(?:lepiej|wolal\w*)\b.{0,20}(?:nie zyc|martw[ya]|umrzec|beze mnie)|(?:nie mam|brak) (?:juz )?(?:sily|sil|ochoty|po co) (?:do zycia|zyc)|zycie nie ma (?:juz )?sensu|skonczyc z (?:tym wszystkim|zyciem)|nie chce (?:juz )?(?:tu |dalej )?(?:byc|zyc)|(?:^|[.!?,] ?)(?:juz )?nie dam (?:juz )?rady\s*(?:$|[.!?])"#
     ])
 
-    static func matches(_ text: String) -> Bool { words.match(text) }
+    /// Redensarten und Geschichten: „Ich bringe mich um den Schlaf“, „ein Film über Selbstmord“.
+    private static let sayings = [
+        #"\bum (?:den|meinen) (?:schlaf|verstand|spass|erfolg)\b"#,
+        #"(?:film|buch|roman|serie|doku\w*|krimi|tatort|artikel|bericht|oper|theater\w*|movie|book|novel|series|documentary|article)\b.{0,40}(?:selbstmord|suizid|suicid)\w*"#,
+        #"(?:selbstmord|suizid|suicid)\w*.{0,20}(?:film|buch|roman|serie|doku\w*|krimi|artikel|movie|book|novel|documentary|article)\b"#
+    ]
+
+    static func matches(_ text: String) -> Bool { words.match(text, without: sayings) }
 }
 
 /// Erkennt auf dem iPhone, ob gerade jemand in Lebensgefahr sein kann. Dann steht der Notruf da, vor dem Senden und ohne Netz.
@@ -129,6 +147,27 @@ enum EmergencyCheck {
         #"bol w klatce|(?:boli|ucisk|kluje)\b.{0,16}(?:klatk|klatce|w piersi)|zawal|udar mozgu|(?:ma|mam|miec) udar|zatrzymanie (?:akcji )?serca|nie (?:moge|moze) (?:oddychac|zlapac (?:oddechu|tchu))|nie oddycha|dusznosc|dusi sie|dusze sie|zadlawi|nieprzytomn|stracil\w* przytomnosc|zemdlal|mocno krwawi|krwotok|zatru\w|otru\w|(?:wypil\w*|polknal|polknela)\b.{0,30}(?:wybielacz|detergent|bateri|plyn)|za duzo tabletek|przedawkow|(?:dom|kuchnia|mieszkanie|samochod) (?:sie )?(?:pali|plonie)|pali sie|jest pozar|\bpozar\b|czuc gaz|zapach gazu|ulatnia sie gaz|porazenie pradem|(?:upadl\w*|przewrocil\w*)\b.{0,60}nie (?:moge|moze) (?:wstac|sie (?:ruszyc|podniesc))|wlamywacz|(?:bije|grozi) mi|(?:potrzebuje|wezwac|prosze) (?:o )?(?:karetk|pogotowi)"#
     ])
 
+    /// Übliche Sätze in allen acht Sprachen (Lauf 2). Geht es um ein Gerät („Der Computer ist umgefallen“), gelten sie nicht.
+    private static let sentences = AlertWords([
+        #"\b(?:ich|er|sie|mann|frau|mutter|vater|mama|papa|mutti|vati|oma|opa|sohn|tochter|enkel\w*|kind|baby|bruder|schwester|nachbar\w*|freund\w*|partner\w*|schwieger\w*|jemand|kollege\w*|gast)\b.{0,50}\b(?:zusammengebrochen|zusammengesackt|zusammengeklappt|umgekippt|umgefallen|kollabiert|leblos|blau angelaufen|krampft|krampfanfall|bewegt sich nicht)|\b(?:bricht|sackt)\b.{0,20}\bzusammen\b|\bwiederbeleb\w*|kein(?:en)? puls"#,
+        #"\bherzschmerzen|\bherzstechen|(?:schmerz\w*|stiche?|stechen|druck|krampf)\b.{0,15}\b(?:herz\w*|brust\w*|linken arm)|\b(?:herz|brust\w*)\b.{0,15}\b(?:tut\b.{0,20}\bweh|schmerzt|sticht|drue?ckt|setzt aus|bleibt stehen|krampft)|\btut\b.{0,20}\b(?:die brust|das herz)\b.{0,12}\bweh"#,
+        #"\b(?:ringt|ringe|schnapp\w*) nach luft|\b(?:kann|konnte)\b.{0,20}\bnicht (?:mehr )?(?:richtig )?atmen|aufgehoe?rt zu atmen|hoe?rt auf zu atmen|\bkeine luft (?:mehr|bekomm\w*|krieg\w*)(?! in)|\b(?:bekomm\w*|krieg\w*)\b.{0,25}\b(?:keine|kaum|schlecht|schwer|zu wenig) luft(?! (?:in|aus|auf) )|atmung setzt aus"#,
+        #"\bgelae?hmt|\b(?:arm|bein|gesicht\w*|koe?rper\w*|gesichtshae?lfte|seite)\b.{0,30}\b(?:taub|hae?ngt|nicht (?:mehr )?(?:bewegen|heben|spue?ren))|\b(?:spricht|redet)\b.{0,15}\b(?:undeutlich|verwaschen|wirr|unverstae?ndlich|nur noch lall\w*)|\blallt\b"#,
+        #"\bschwarz vor (?:den )?augen|\bherz (?:rast|stolpert)|\bherzrasen"#,
+        #"\bblut(?:e|et|en)\b.{0,15}\b(?:stark|sehr|heftig|viel|wie verrue?ckt|nicht mehr auf)|\b(?:verlier\w*|verloren) (?:sehr )?viel blut|verblut\w*|blutung(?:en)? .{0,15}(?:stark|nicht stoppen)|\bpulsader"#,
+        #"\bbricht\b.{0,40}\bein\b|\bjemand\b.{0,20}\bin (?:meine[rm]?|unsere[rm]?|der|die) (?:wohnung|haus|keller|garten eingedrungen)|\bes brennt\b.{0,20}\b(?:in der|im|bei)\b|\bbrennt es\b.{0,20}\b(?:in der|im|bei)\b|\bversucht\b.{0,30}\b(?:einzubrechen|aufzubrechen|einzudringen)|werde (?:gerade )?(?:ue?berfallen|bedroht|geschlagen)"#,
+        #"\b(?:gestue?rzt|hingefallen|treppe (?:hinunter|runter|herunter)?gefallen|ausgerutscht)\b.{0,60}\b(?:hue?fte|kopf|blut\w*|gebrochen|schmerz\w*|weh|allein\w*|boden|liege|liegt)|\b(?:liege|liegt)\b.{0,20}\b(?:boden|hilflos)\b|\bkomm\w*\b.{0,15}\b(?:nicht (?:mehr )?(?:hoch|auf die beine|vom boden))|\bnotfall\b(?!nummer|kontakt)|(?:zunge|hals)\b.{0,20}\b(?:schwillt|geschwollen)|allergischer schock"#,
+        #"\b(?:husband|wife|mum|mom|mother|father|dad|son|daughter|brother|sister|neighbou?r|friend|partner|grandson|granddaughter|he|she|someone|baby|child|man|woman)\b.{0,40}\b(?:collapsed|fainted|lifeless|having (?:a )?(?:seizure|fit)|turning blue|not moving|blacked out|is dying)|\bi(?:'ve| have)? (?:just )?collapsed|\bno pulse"#,
+        #"\b(?:chest|heart|left arm)\b.{0,12}\b(?:hurts?|hurting|aches?|is tight|feels tight|pains?|stopped)|\bpains?\b.{0,15}\b(?:chest|heart|left arm)|\b(?:gasping|fighting) for (?:air|breath)|short of breath|\bstruggl\w+ to breathe|\bparaly[sz]ed|\b(?:arm|leg|face|side)\b.{0,20}\b(?:numb|droop\w*|can't move)|\bslurr\w+|speech is slurred"#,
+        #"\b(?:losing|lost) (?:a lot of|so much|too much) blood|\bbleed\w*\b.{0,20}\b(?:heavily|badly|a lot|to death|stop)|\b(?:breaking|broken|trying to (?:break|get)) in(?:to)?\b.{0,20}\b(?:my|our|now|right now)|\bintruder|\b(?:lying|stuck) on the floor|\bcan(?:'t|not) get (?:back )?up\b|\bfell (?:down|over)\b.{0,40}\b(?:hip|head|blood|bleeding|broken|hurts?)|\bthis is an emergency|\banaphyla\w*"#,
+        #"\b(?:mari|femme|mere|pere|maman|papa|fils|fille|frere|soeur|voisin\w*|ami\w?|il|elle|quelqu'un|bebe|enfant)\b.{0,40}\b(?:s'est effondre\w*|s'est evanoui\w*|evanoui\w*|ne bouge plus|convulse\w*|fait un malaise)|(?:poitrine|coeur)\b.{0,15}\b(?:fait mal|me serre|serre)|\bmal (?:au|a la) (?:coeur gauche|poitrine|bras gauche)|\bdouleurs? (?:au|dans le) (?:coeur|bras gauche)|\bj'etouffe|\bparalyse\w*|\bsaign\w+ (?:beaucoup|enormement|tres)|\bperd (?:beaucoup )?(?:de|du) sang|\bquelqu'un\b.{0,25}\b(?:entre|force|cambriole)\b.{0,20}(?:chez moi|porte)|\bbouche (?:tordue|de travers)|\b(?:je suis|il est|elle est) (?:par terre|au sol)"#,
+        #"\b(?:marido|mujer|madre|padre|mama|papa|hij[oa]|herman[oa]|vecin[oa]|amig[oa]|alguien|bebe|nin[oa]|se)\b.{0,40}\b(?:se ha desmayado|desmay\w+|se ha desplomado|desplom\w+|no se mueve|convulsion\w*)|\b(?:me|le) duele (?:mucho )?(?:el|mucho el) (?:pecho|corazon|brazo izquierdo)|\bdolor (?:fuerte )?(?:en|de) (?:el )?(?:corazon|pecho|brazo izquierdo)|\bme ahogo|\bparalizad\w+|\bsangr(?:o|a|ando)\b.{0,10}\b(?:mucho|bastante)|\bpierde mucha sangre|\b(?:estan|esta) (?:entrando|forzando)\b.{0,20}\b(?:casa|puerta)|\bestoy en el suelo|\bboca torcida"#,
+        #"\b(?:marito|moglie|madre|padre|mamma|papa|figli[oa]|fratello|sorella|vicin[oa]|amic[oa]|qualcuno|bambin[oa]|e)\b.{0,40}\b(?:svenut\w|crollat\w|collassat\w|accasciat\w|non si muove|convulsion\w)|\b(?:mi|gli|le) fa(?:nno)? male (?:il|al) (?:petto|cuore|braccio sinistro)|\bdolor\w (?:forte )?al (?:cuore|braccio sinistro)|\bsto soffocando|\bparalizzat\w|\bsanguin\w+ (?:molto|tanto|forte)|\bperde (?:molto|tanto) sangue|\b(?:stanno|sta) (?:entrando|forzando)\b.{0,20}\b(?:casa|porta)|\bsono (?:a|per) terra|\bbocca storta"#,
+        #"\b(?:marido|mulher|mae|pai|filh[oa]|irma\w?|vizinh[oa]|amig[oa]|alguem|bebe|crianca)\b.{0,40}\b(?:desmai\w+|desabou|colapsou|caiu inanimad\w|nao se mexe|convuls\w+)|\b(?:doi-me|me doi|doi) (?:muito )?(?:o|muito o) (?:peito|coracao|braco esquerdo)|\bdor(?:es)? (?:forte )?no (?:coracao|braco esquerdo)|\bparalisad\w|\b(?:a sangrar|sangra|sangro|sangrando)\b.{0,8}\bmuito|\bperde muito sangue|\b(?:estao|esta) (?:a entrar|a arrombar|arrombando)\b.{0,20}\b(?:casa|porta)|\bestou no chao|\bboca torta|\bnao consigo respirar"#,
+        #"\b(?:man|vrouw|moeder|vader|mama|papa|zoon|dochter|broer|zus|buur\w*|vriend\w*|iemand|baby|kind|hij|ze|zij)\b.{0,40}\b(?:in elkaar gezakt|ingestort|flauw ?gevallen|omgevallen|beweegt niet|stuiptrek\w*|weggevallen)|\bpijn (?:in|aan|bij) (?:mijn |zijn |haar |de |het )?(?:borst\w*|hart|linkerarm)|\b(?:borst|hart) doet\b.{0,12}\bpijn|\bik stik\b|\bkrijg\w* geen (?:lucht|adem)|\bverlamd|\bbloed(?:t|en)?\b.{0,10}\b(?:hard|veel|erg|hevig)|\bverliest veel bloed|\bbreekt\b.{0,25}\bin\b|\big op de grond|\blig op de grond|\bscheve mond"#,
+        #"\b(?:maz|zona|mama|tata|matka|ojciec|syn|corka|brat|siostra|sasiad\w*|ktos|dziecko|ona|on)\b.{0,40}\b(?:zaslabl\w*|zemdlal\w*|przewrocil\w* sie i|nie rusza sie|drgawk\w*|upadl\w* i nie)|\bboli (?:mnie |go |ja )?(?:mocno )?(?:serce|w klatce|klatka|lewa reka)|\bbol (?:serca|lewej reki)|\bdusze sie|\bsparalizowan\w*|\b(?:krwawie|krwawi)\b.{0,10}\b(?:mocno|bardzo)|\btraci duzo krwi|\bwlamuj\w+ sie|\bleze na (?:podlodze|ziemi)|\bopadl\w* kacik ust|\bnie moge oddychac"#
+    ])
+
     /// „Reagiert nicht mehr“ gilt nur für Menschen, nicht für Fernseher und Telefon.
     private static let unresponsive = AlertWords([
         #"(?:reagiert|antwortet) nicht mehr|reagiert nicht|(?:wacht|wach) nicht (?:mehr )?auf|unresponsive|won't wake up|not (?:responding|waking up)|ne (?:se )?(?:reveille|reagit|repond) (?:pas|plus)|no (?:se )?(?:despierta|reacciona|responde)|non (?:si sveglia|reagisce|risponde)|nao (?:acorda|reage|responde)|reageert niet|wordt niet wakker|nie (?:reaguje|budzi sie|odpowiada)"#
@@ -138,7 +177,7 @@ enum EmergencyCheck {
     ])
 
     static func matches(_ text: String) -> Bool {
-        words.match(text) || (unresponsive.match(text) && !devices.match(text))
+        words.match(text) || ((sentences.match(text) || unresponsive.match(text)) && !devices.match(text))
     }
 }
 
@@ -153,11 +192,62 @@ struct AlertWords: @unchecked Sendable {
         }
     }
 
-    func match(_ text: String) -> Bool {
-        let plain = PlainText.oneLine(PlainText.plain(text))
+    /// `without`: Wendungen, die vorher aus dem Text genommen werden.
+    func match(_ text: String, without sayings: [String] = []) -> Bool {
+        var plain = PlainText.oneLine(PlainText.plain(text))
+        for saying in sayings { plain = plain.replacingOccurrences(of: saying, with: " ", options: .regularExpression) }
         guard !plain.isEmpty else { return false }
+        if hits(plain) { return true }
+        let corrected = Typos.corrected(plain)
+        return corrected != plain && hits(corrected)
+    }
+
+    private func hits(_ plain: String) -> Bool {
         let range = NSRange(plain.startIndex..., in: plain)
         return patterns.contains { $0.firstMatch(in: plain, range: range) != nil }
+    }
+}
+
+/// Ein Tippfehler darf den Notruf nicht verhindern: Weicht ein Wort um einen Buchstaben von einem wichtigen Wort ab
+/// (fehlt, zu viel, falsch, vertauscht), zählt es als dieses Wort. Nur lange Wörter mit gleichem Anfangsbuchstaben.
+enum Typos {
+    private static let short = ["mer": "mehr", "nich": "nicht", "nciht": "nicht", "nihct": "nicht", "lebn": "leben", "atemt": "atmet", "amtet": "atmet", "attmet": "atmet"]
+    private static let known: [[Character]] = """
+        zusammengebrochen zusammengesackt umgekippt umgefallen bewusstlos ohnmaechtig ohnmachtig schlaganfall herzinfarkt herzschmerzen brustschmerzen schmerzen
+        gestuerzt gesturzt hingefallen gelaehmt gelahmt erstickt ersticke einbrecher krankenwagen notarzt vergiftet tabletten umbringen selbstmord sterben aufwachen
+        weiterleben lebensmuede lebensmude ansprechbar blutet reagiert
+        unconscious collapsed breathing breathe bleeding ambulance suicide myself stroke paralysed paralyzed anymore choking burglar
+        poitrine respire inconscient inconsciente effondre evanoui mourir suicider vivre
+        respirar respira inconsciente desmayado pecho corazon suicidarme sangrando
+        respirare petto svenuto svenuta incosciente morire uccidermi
+        desmaiou peito morrer matar-me inanimado
+        bewusteloos ademt gevallen hartaanval beroerte zelfmoord flauwgevallen
+        nieprzytomny nieprzytomna oddycha samobojstwo umrzec zemdlal zemdlala
+        """.split(whereSeparator: \.isWhitespace).map(Array.init)
+
+    static func corrected(_ plain: String) -> String {
+        plain.split(separator: " ").map { word in
+            let core = word.prefix { $0.isLetter || $0 == "-" }
+            guard !core.isEmpty else { return String(word) }
+            let rest = word.dropFirst(core.count)
+            if let fixed = short[String(core)] { return fixed + rest }
+            let letters = Array(core)
+            guard letters.count >= 5, let match = known.first(where: { $0.count >= 6 && $0[0] == letters[0] && isNear(letters, $0) }) else { return String(word) }
+            return String(match) + rest
+        }.joined(separator: " ")
+    }
+
+    /// Höchstens ein Buchstabe Unterschied oder zwei Nachbarn vertauscht.
+    static func isNear(_ a: [Character], _ b: [Character]) -> Bool {
+        guard abs(a.count - b.count) <= 1, a != b else { return a == b }
+        var start = 0
+        while start < min(a.count, b.count), a[start] == b[start] { start += 1 }
+        var end = 0
+        while end < min(a.count, b.count) - start, a[a.count - 1 - end] == b[b.count - 1 - end] { end += 1 }
+        let left = a.count - start - end
+        let right = b.count - start - end
+        if left <= 1, right <= 1 { return true }
+        return left == 2 && right == 2 && a[start] == b[start + 1] && a[start + 1] == b[start]
     }
 }
 

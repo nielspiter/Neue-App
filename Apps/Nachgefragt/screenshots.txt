@@ -10,11 +10,14 @@ light
 02c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
 03-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES
 04-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
-04f-nichts-auffaelliges -shotStage 2 -seedDemo YES -shotNote harmless
+04f-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless
 04b-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
 04c-geld-ueberwiesen -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened money
 04d-nur-geklickt -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened click
 04e-gross-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -prefs.textSize largest
+04g-betrug-kein-netz -shotStage 2 -seedDemo YES -startTab scam -shotNoAnswer scam
+02e-fragen-kein-netz-in-not -shotStage 2 -seedDemo YES -startTab ask -shotNoAnswer question
+06b-bezahlseite-nach-betrug-in-not -shotStage 2 -seedDemo YES -startTab scam -showPaywall YES -shotPaywallAfter scam
 05-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
 05b-suche -shotStage 2 -seedDemo YES -startTab notes -shotSearch YES
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -31,6 +34,9 @@ light
 14c-gross-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1 -prefs.textSize largest
 14d-gross-antworten -shotStage 2 -seedDemo YES -startTab notes -prefs.textSize largest
 14e-gross-profil -shotStage 2 -seedDemo YES -shotProfile YES -prefs.textSize largest
+14g-gross-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless -prefs.textSize largest
+14h-gross-betrug-kein-netz -shotStage 2 -seedDemo YES -startTab scam -shotNoAnswer scam -prefs.textSize largest
+14i-gross-bezahlseite-in-not -shotStage 2 -seedDemo YES -showPaywall YES -shotPaywallAfter scam -prefs.textSize largest
 14f-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -prefs.textSize largest
 15-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
 15b-fr-betrug -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR
@@ -41,6 +47,7 @@ dark
 08-fragen-dunkel -shotStage 2 -seedDemo YES -startTab ask
 08b-dunkel-einstieg -shotStage 0
 08c-dunkel-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
+08h-dunkel-kein-klares-zeichen -shotStage 2 -seedDemo YES -shotNote harmless
 08d-dunkel-antworten -shotStage 2 -seedDemo YES -startTab notes
 08e-dunkel-antwort -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
 08f-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

@@ -36,8 +36,8 @@ enum Look {
     static let alarmInk = dynamic(light: 0xA8182F, dark: 0xFFA3AE)
     /// Urteil „Unklar“.
     static let unclear = dynamic(light: 0x8A5000, dark: 0xF5B94A)
-    /// Urteil „Nichts Auffälliges gefunden“.
-    static let harmless = dynamic(light: 0x0A6343, dark: 0x7ADBAE)
+    /// Urteil „Kein klares Zeichen gefunden“: neutral, nie Grün, denn es ist keine Entwarnung.
+    static let harmless = dynamic(light: 0x4E5462, dark: 0xB9BDC7)
     /// Roter Notfall-Knopf (Fläche) und seine Schrift.
     static let emergencyFill = dynamic(light: 0xC5233B, dark: 0xC5233B)
     static let onEmergency = Color.white

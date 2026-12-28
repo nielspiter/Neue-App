@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import UIKit
 import PhotoCore
 @testable import Nachgefragt
@@ -312,6 +313,17 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(Look.border, 1)
     }
 
+    /// Ohne Fund steht das Urteil in Grau, nicht im Grün der App: Es ist keine Entwarnung.
+    func testNoFindingIsNeutralNotGreen() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(ScamVerdict.likelyHarmless.color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            XCTAssertLessThan(green, blue, "Kein Grünton")
+            XCTAssertLessThan(blue - red, 0.12)
+        }
+    }
+
     // MARK: Sicherheit: Notruf, Krise, Links, Meldung
 
     func testEmergencyNumberFollowsTheCountry() {
@@ -324,6 +336,8 @@ final class NachgefragtTests: XCTestCase {
         // Nicht belegt: keine Nummer erfinden, sondern „örtlicher Notruf“.
         XCTAssertNil(EmergencyNumber.number(region: "IN"))
         XCTAssertNil(EmergencyNumber.number(region: nil))
+        // k15: In Serbien ist 112 nicht der Notruf für den Rettungsdienst.
+        XCTAssertNil(EmergencyNumber.number(region: "RS"))
     }
 
     func testCrisisLines() {

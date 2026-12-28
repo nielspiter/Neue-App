@@ -86,7 +86,7 @@ enum ScreenshotSupport {
     static var seedsDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
     /// `-shotNote question|scam`: die neueste Beispiel-Antwort dieser Art öffnen.
     static var openNote: AskMode? { UserDefaults.standard.string(forKey: "shotNote").flatMap(AskMode.init(rawValue:)) }
-    /// `-shotNote harmless`: das neueste Beispiel mit dem Urteil „Nichts Auffälliges gefunden“ öffnen.
+    /// `-shotNote harmless`: das neueste Beispiel mit dem Urteil „Kein klares Zeichen gefunden“ öffnen.
     static var opensHarmless: Bool { UserDefaults.standard.string(forKey: "shotNote") == "harmless" }
     /// `-shotProfile YES`: Profil öffnen.
     static var opensProfile: Bool { UserDefaults.standard.bool(forKey: "shotProfile") }
@@ -100,6 +100,11 @@ enum ScreenshotSupport {
     static var aftermath: Aftermath? { UserDefaults.standard.string(forKey: "shotHappened").flatMap(Aftermath.init(rawValue:)) }
     /// `-shotWays YES`: auf „Betrug?“ die Wege hinter „Anders zeigen“ offen.
     static var showsWays: Bool { UserDefaults.standard.bool(forKey: "shotWays") }
+    /// `-shotNoAnswer question|scam`: Meldung „Keine Internetverbindung“ mit allem, was dazu gehört.
+    static var noAnswer: AskMode? { UserDefaults.standard.string(forKey: "shotNoAnswer").flatMap(AskMode.init(rawValue:)) }
+    static var offlineMessage: String? { AnalysisError.offline.errorDescription }
+    /// `-shotPaywallAfter question|scam`: Bezahlseite, wie sie nach einer Frage erscheint (mit `-showPaywall YES`).
+    static var paywallAfter: AskMode? { UserDefaults.standard.string(forKey: "shotPaywallAfter").flatMap(AskMode.init(rawValue:)) }
     static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
     /// `-shotEmergency YES`: Notruf auf „Fragen“ zeigen.
     static var showsEmergency: Bool { UserDefaults.standard.bool(forKey: "shotEmergency") }
@@ -153,7 +158,7 @@ enum ScreenshotSupport {
         )
         let call = HelperNote(
             mode: "scam", title: T("demo.call.title"), shortAnswer: T("demo.call.answer"),
-            scam: HelperNote.ScamPart(verdict: "likely_harmless", reasons: [T("demo.call.reason")], whatToDo: [T("demo.call.todo")])
+            scam: HelperNote.ScamPart(verdict: "likely_harmless")
         )
         let order = HelperNote(title: T("demo.q3.title"), shortAnswer: T("demo.q3.answer"))
         return [
