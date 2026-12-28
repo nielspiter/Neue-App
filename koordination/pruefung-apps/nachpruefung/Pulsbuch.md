@@ -120,7 +120,7 @@ Vor dem Einreichen offen und schon bekannt: Name, Anschrift und E-Mail fehlen au
 
 # 28.12., Funktion nach Lauf 1
 
-Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81` gegen `2f975d312`. Quelltext und alle Änderungen gelesen, Rechenteile unter Linux mit dem Original-Code und eigenen Zufallsreihen nachgerechnet. Pfade wie oben. PRUEFLAUF_ZEILE
+Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81` gegen `2f975d312`. Quelltext und alle Änderungen gelesen, Rechenteile unter Linux mit dem Original-Code und eigenen Zufallsreihen nachgerechnet. Pfade wie oben. GitHub-Lauf 52193125384: Der Bau der App lief bei Abschluss dieser Prüfung noch, es gibt also noch kein Ergebnis von Xcode.
 
 **Urteil: noch nicht bestanden, wegen eines Satzes (N4, mittel).** N1 bis N3 sind behoben, K1 bis K9 und K11 ebenso. K10 ist umgesetzt, aber mit einem falschen Satz. Dazu sechs kleine Punkte. Keine Funktion verloren, kein Übersetzungsfehler beim Lesen gefunden.
 
@@ -134,7 +134,7 @@ Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81
 | N2 Notruf je Land | **behoben, keine falsche Nummer** | EU (27 Länder) 112, CH 144, GB 999, US/CA/MX 911, BR 192, AU 000, NZ 111 stimmen mit den gefundenen Quellen überein, siehe Abschnitt 4. Land fehlt oder ist unbekannt („001“, „419“, nur „de“): „örtlicher Notruf“. Abweichendes Land bei gleicher Sprache (`en_US@rg=dezzzz`) ergibt richtig 112. Rest R2 |
 | N3 Datenschutz-Datei | **behoben** | C617.1 steht in `PrivacyInfo.xcprivacy`, Test vorhanden |
 | Warnhinweis (K1 bis K3) | bestanden | 37.500 Zufallsschritte mit zwei Personen (hohe und normale Werte, Schließen, Löschen, Neustart): keine Abweichung. Mehrere hohe Werte: der neueste steht da, Schließen gilt für alle dieser Person. Nach dem Schließen öffnet ein neuer hoher Wert ihn wieder. Kein „Im Ziel“ auf Heute, solange er offen ist |
-| Alles löschen (K4) | bestanden | ReadingStore:70-90 |
+| Alles löschen (K4) | bestanden | ReadingStore:68-86 |
 | Apple Health (K5, K6) | bestanden, Rest R3 | 4.000 Zufallsreihen (gleiche Messungen, von Hand und aus Health, mehrfaches Einlesen, Löschen, Ändern): nichts verloren, nichts doppelt, nichts kommt wieder. Puls nur noch zu neuen Messungen |
 | Reise, Zeitumstellung (K7) | bestanden | 315.360 Zeitpunkte, 36 Zonenpaare: 16 Abweichungen, alle bei Uhrzeiten, die es hier wegen der Umstellung nicht gibt |
 | Prozent, Leitlinien-Satz, Papiere (K8, K9, K11) | bestanden | `Insights.percent`, `guide.threshold`, STORE.md |
@@ -143,7 +143,7 @@ Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81
 ## 2. Neuer Mangel
 
 ### N4, mittel: Der Satz zur Schwangerschaft nennt Praxisgrenzen für Messungen zu Hause und nennt sie „niedriger“
-- **Stelle:** `guide.pregnancy`, alle 8 Sprachen, direkt unter `guide.threshold` (Components:156-159).
+- **Stelle:** `guide.pregnancy`, alle 8 Sprachen, direkt unter `guide.threshold` (Components:153-156).
 - **Ablauf:** Die Anleitung sagt zuerst: zu Hause gilt ein Mittel ab 135/85 als erhöht. Der nächste Satz: „In der Schwangerschaft gelten niedrigere Grenzen: … ab 140/90 … Arztpraxis“. 140/90 ist höher als 135/85. Wer schwanger ist und zu Hause 137/87 misst, liest daraus, dass alles in Ordnung ist.
 - **Quelle:** Suchauszüge zur angegebenen Leitlinie (AWMF 015-018) nennen auch in der Schwangerschaft 135/85 für Messungen zu Hause und 140/90 für die Praxis. Ein britisches Klinikblatt nennt als Ziel zu Hause unter 135/85. Es gibt Studien, die für beide Orte dieselben Grenzen annehmen. Falsch ist „niedriger“ in jedem Fall. 160/110 als Grenze für die Klinik ist durch Auszüge belegt.
 - **Häufigkeit:** Schwangere mit Blutdruckfrage messen oft täglich zu Hause; betroffen ist, wer die Anleitung liest. Es ist derselbe Fehler wie N1, Praxis und Zuhause vertauscht.
@@ -160,7 +160,7 @@ Frischer Prüfer, nichts gebaut. Stand `0bb9491260d632f891fd30d1fdaa338841c45f81
 | R3 | Legen zwei Apps dieselbe Messung in Apple Health ab, wird nur eine übernommen. Löscht man sie, kommt beim nächsten Öffnen die Kopie (nachgerechnet); erst das zweite Löschen hält. Rundet eine App die Zeit auf Minuten, stehen beide da (nachgerechnet) | beim Löschen auch Kennungen gleicher Werte im selben Augenblick merken. Test: Original und Kopie, löschen, neu einlesen: nichts |
 | R4 | Wer vom Arzt ausdrücklich ein höheres Ziel für zu Hause hat, bekommt keinen Vergleich und den Rat, danach zu fragen. Die britische Leitlinie nennt ab 80 Jahren unter 145/85 zu Hause (NICE NG136). Der Text sagt immerhin „meist“ | im Text ergänzen: „Hat Ihr Arzt es so für zu Hause genannt, gilt es.“ Vor dem Verkauf in GB entscheiden |
 | R5 | Nach 182/84, 110/70, 110/70 und geschlossenem Hinweis steht auf Heute kein Urteil, die Wochenzeile zählt den Morgen aber als „Im Ziel“ (nachgerechnet: 1 von 1). Der Verlauf ebenso, auch bei offenem Hinweis. Sehr selten | Tageszeit mit sehr hohem Wert nicht als „im Ziel“ zählen. Test mit dieser Reihe |
-| R6 | Unter „Mein Ziel“ steht bei einem Ziel über 135/85 und nur einer Person eine leere Textzeile (MeView:182) | nur zeigen, wenn Text da ist |
+| R6 | Unter „Mein Ziel“ steht bei einem Ziel über 135/85 und nur einer Person eine leere Textzeile (MeView:181) | nur zeigen, wenn Text da ist |
 
 ## 4. Tests und Belege
 

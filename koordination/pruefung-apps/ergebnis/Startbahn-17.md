@@ -1,6 +1,6 @@
 # Startbahn (Avinota) – Bau Runde 17, 27.12.
-Zweig `claude/flugtracker-leitbild`: Programmstand `6f7595e9c` (vorher `3d287cbf9`). Kern unverändert, Aussehen nicht umgebaut, keine neuen Texte, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/`.
-**Noch kein Mac-Lauf** (wie verlangt erst auf Zeichen): Alles hier ist unter Linux mit den echten Regeldateien gerechnet. Übersetzt für iPhone und die Flugseite (X6, Zeile) sind damit nicht belegt.
+Zweig `claude/flugtracker-leitbild`: Programmstand `6f7595e9c52c580997b424263a65b567208dc925` (vorher `3d287cbf9`). Kern unverändert, Aussehen nicht umgebaut, keine neuen Texte, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/`.
+**Prüflauf gestartet, Ergebnis steht aus** (siehe Läufe): Alles hier ist unter Linux mit den echten Regeldateien gerechnet. Übersetzt für iPhone und die Flugseite (X6, Zeile) sind damit nicht belegt.
 
 **Ursache:** Wann eine Reise endet und die nächste beginnt, stand an fünf Stellen verschieden oder gar nicht. Führen Hin- und Rückweg innerhalb eines Tages über denselben Ort, oder steht morgen dieselbe Reise da, nahm jede Stelle etwas anderes an.
 
@@ -53,11 +53,13 @@ Der Prüfbericht nennt für seine 5.375 Reisen 68 und 103, meine Kopie zählt am
 - **Tempo:** Zugriffe auf gespeicherte Flüge bei Start und Logbuch gleich, bei „Rechte“ höchstens 2 % mehr.
 
 ## Läufe
-- Kein neuer Lauf für diesen Stand; wartet auf Ihr Zeichen.
-- @@FOTOLAUF@@
+Prüfzweig `claude/pruef-startbahn17`, `4e6f45eb7` = `6f7595e9c` plus vier Lauf-Dateien (`.github`, `scripts`); App-Ordner und Kern gleich.
+- **CI 52194586572** (Bau und Tests): gestartet 28.12., Ergebnis steht aus.
+- **Fotolauf 52194585496** (voller Satz, ein Mac): gestartet 28.12., Ergebnis steht aus.
+- Fotolauf 52169958691 (alter Stand `3d287cbf9`): nicht abgebrochen, er fotografiert seit 23:30 UTC; Bilder noch nicht eingesammelt oder angesehen.
 
 ## Offen
-- Neuer Prüflauf (Bau, Tests, Fotos) für `6f7595e9c`.
+- Ergebnis der beiden Läufe; danach Fotos auf den App-Zweig einsammeln und alle ansehen (besonders 104–108).
 - Klagenfurt statt Graz und ähnlich kurze Strecken (siehe oben).
 - Die App fragt nach einer Bahnfahrt häufiger als vorher (98 statt 30 von 16.205 Modellreisen, obwohl man flog). Das ist gewollt: lieber fragen als behaupten.
 - Nahe Flughäfen und Fahrzeiten sind Schätzungen; sie wirken nie auf Beträge.

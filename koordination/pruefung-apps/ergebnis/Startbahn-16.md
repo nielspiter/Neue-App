@@ -1,5 +1,5 @@
 # Startbahn (Avinota) – Bau Runde 16, 27.12.
-Zweig `claude/flugtracker-leitbild`: Programmstand `3d287cbf9`, Fotosatz `@@FOTO@@`. Vorher `bd1b4786b` (Programm `58648305b`). Kern unverändert, Aussehen nicht umgebaut, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/`.
+Zweig `claude/flugtracker-leitbild`: Programmstand `3d287cbf9`, Fotosatz noch nicht eingesammelt. Vorher `bd1b4786b` (Programm `58648305b`). Kern unverändert, Aussehen nicht umgebaut, Beispieldaten und Eingabe von Hand unverändert benannt. Pfade ab `Apps/Startbahn/`.
 
 **Ursache:** Seit Runde 15 gab es zwar eine gemeinsame Regel, sie kannte aber nur einzelne Fälle: Ersatz auf derselben Strecke oder über Umsteigeorte, jeweils von einem Flug aus gesehen. Wo etwas anderes geschah (andere Reise auf derselben Strecke, Zug dazwischen, zweiter Teil fällt aus, Ersatz zu spät), griff kein Fall oder der falsche.
 
@@ -50,7 +50,7 @@ Der erste Lauf (52149561187) hing im Zufallstest über eine Stunde, unter Linux 
 ## Läufe
 - Lauf 52149561187: abgebrochen, der Zufallstest hing (siehe oben).
 - Lauf 52163255593 (Wegwerf-Zweig, Programmstand `3d287cbf9`): grün, 204 Tests, 0 Fehler.
-- Fotolauf 52169958691 (derselbe Stand): @@FOTOLAUF@@
+- Fotolauf 52169958691 (derselbe Stand): läuft noch, Bilder nicht eingesammelt; Runde 17 hat einen eigenen Fotolauf (52194585496)
 
 ## Offen
 - **Nahe Flughäfen sind eine Schätzung** nach Entfernung (Bahn oder Bus bis 800 km, Flughäfen einer Stadt bis 100 km). Sie wirkt nur auf Start, Plätze, Erinnerungen und Logbuch, nie auf Beträge.
