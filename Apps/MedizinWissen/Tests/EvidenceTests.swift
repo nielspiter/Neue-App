@@ -61,6 +61,27 @@ final class EvidenceTests: XCTestCase {
         XCTAssertEqual(quote.sourceQuote, page[0].text)
     }
 
+    /// Vier von fünf Wörtern stimmen, das entscheidende nicht.
+    func testWrongWordInTheQuoteIsFlagged() {
+        let page = [line("Kalium ist bei Addison erhöht")]
+        let wrong = analysis([card("Wie ist das Kalium bei Addison?", "Erniedrigt", quote: "Kalium ist bei Addison erniedrigt")]).located(in: [page]).cards[0]
+        XCTAssertTrue(wrong.needsCheck)
+        XCTAssertEqual(wrong.sourceQuote, page[0].text)
+        let right = analysis([card("Wie ist das Kalium bei Addison?", "Erhöht", quote: page[0].text)]).located(in: [page]).cards[0]
+        XCTAssertFalse(right.needsCheck)
+        XCTAssertEqual(Evidence.missingWords("Metformin ist nicht kontraindiziert", in: "Metformin ist kontraindiziert"), ["nicht"])
+        XCTAssertEqual(Evidence.missingWords("Schilddrüsenhormone hemmen TSH", in: "Schilddrüsen- hormone hemmen TSH"), [])
+    }
+
+    func testSpelledNumbersAndFormulasAreEqual() {
+        XCTAssertTrue(Evidence.isBacked("3 Lappen", by: "Die rechte Lunge hat drei Lappen"))
+        XCTAssertTrue(Evidence.isBacked("drei Lappen", by: "rechts 3 Lappen"))
+        XCTAssertFalse(Evidence.isBacked("2 Lappen", by: "Die rechte Lunge hat drei Lappen"))
+        XCTAssertTrue(Evidence.isBacked("CO₂ steigt", by: "CO, steigt"))
+        XCTAssertTrue(Evidence.isBacked("SpO2 über 94 %", by: "SpO₂ über 94 %"))
+        XCTAssertFalse(Evidence.isBacked("Vitamin B6", by: "Vitamin B12"))
+    }
+
     func testCorrectCardHasNoWarning() {
         let page = [line("HbA1c ab 6,5 %: Mittel aus 8 bis 12 Wochen"), line("Höchstens 8 000 Schritte und 1.500 ml", y: 0.3)]
         let good = analysis([
