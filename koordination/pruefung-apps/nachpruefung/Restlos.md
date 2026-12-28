@@ -298,3 +298,26 @@ N7 Start-Kopf 260 px (zweizeilige Überschrift + Unterzeile + Beispieldaten + Da
 N8–N11 Kern (Profil-Rand/Fertig-Kapsel, Fragebogen, Bezahlseite, Zustimmung).
 N12 Bearbeiten: −/+ kaum unterscheidbar (≈1,5:1), aktive Taste in Textfarbe; „Verbrauchen bis 28.12.2026“ + „Heute“ doppelt → „Heute“ mit kleinem Datum; unten Abstand ≈ 34 px.
 Dunkel: „noch X Tage“ grau auf Dunkelbraun ≈ 4,5:1 Grenze → etwas heller.
+
+## Lauf 14 Design (28.12. abends, frischer Prüfer, Bilder dabcdbd10 aus Stand 43cc429a3, Mac grün 210 Tests)
+Gesamt (16 Bilder): 1 Klarheit 8,0 · 2 Ästhetik 7,5 · 3 Handwerk 7,0 · 4 Eigenständigkeit 7,5 · 5 Durchgängigkeit 6,5 → Ø 7,3
+Nur App-eigen (10 Bilder, ohne Fragebogen×2, Zustimmung, Profil, Bezahlseite×2): 8,5 · 8,0 · 7,5 · 8,5 · 8,0 → Ø 8,1
+P1 (Kern) 1-fragebogen, 1-fragebogen-auswahl, 3b-zustimmung, 7-bezahlseite: reines Weiß + Systemschrift statt Creme + Serifen-Titel der App; Bruch beim Wechsel 2-plan → 3-start und zurück. Vorschlag: Theme-Hintergrund/Titelschrift aus Rezept an Kern-Flächen durchreichen.
+P2 (Kern) 1-fragebogen y≈96: Fortschrittsbalken beginnt bei x≈75 ohne Zurück-Pfeil (leerer Platz links), Seite 2 mit Pfeil; y≈580–780 leer. Vorschlag: Balken volle Breite wenn kein Zurück, Inhalt vertikal mitteln oder Bild größer.
+P3 (Kern) 1-fragebogen-auswahl y≈345–470: 3 Kacheln im 2er-Raster, „Vegan“ verwaist, y≈470–900 leer. Vorschlag: 3 volle Zeilen-Kacheln oder 3er-Reihe.
+P4 (Kern) bezahlseite-groesste-schrift y≈70–115: X-Glyphe wächst über ihren runden Grund hinaus (Kreis zu Quadrat gekappt); Tarifkarte bei y≈780 vom Knopf geschnitten, Preis 14,99 € erst nach Scrollen; Knopftext skaliert nicht mit. Vorschlag: X-Größe deckeln (@ScaledMetric max), Preis in Kartenkopf, Knopfschrift dynamisch.
+P5 (Kern) 7-bezahlseite y≈353: Abzeichen „Günstiger pro Monat“ ohne Zahl. Vorschlag: „1,25 €/Monat“ zeigen (14,99/12), ehrlich und konkret; Links y≈720–835 enger zusammen (Abstand ≈56 px → 36).
+P6 3-start y≈650–735: Nur im Hellmodus liegt ein Creme-Verlauf über „Hat Zeit“ – Eier-/Haferflocken-Symbol und „noch 21 Tage“ wirken ausgewaschen (Kontrast grob 2,5:1), im Dunkelmodus (8-start-dunkel) nicht. Vorschlag: Verlauf erst unterhalb des letzten sichtbaren Elements beginnen oder Liste so kürzen, dass sie über dem Verlauf endet.
+P7 5-fortschritt y≈780–810: Kennzahlen-Beschriftung „Reste-Gerichte diese …“ / „Tag in Folge gekocht“ halb unter dem Verlauf über der Leiste, unlesbar; y≈590 rechts nur eine verirrte „5“ des 4. Abzeichens. Vorschlag: Kennzahlen-Zeile über die Wochenleiste ziehen oder Karte kürzer; 4. Abzeichen mindestens halb zeigen.
+P8 3-start y≈84/125/242: dreifach „2 Sachen“ (Titel „Heute weg: 2 Sachen“, Abschnitt „Heute … 2 Sachen“) und „4 gerettet“-Pille doppelt zur Gerettet-Leiste; Glas-Symbol in der Pille liest sich wie Akku/Flasche. Vorschlag: Zähler im Abschnitt „Heute“ streichen, Pillen-Symbol = Blatt wie Leiste/„Rettet 3“.
+P9 3-start y≈275–355: Heute-Karten mit großem rosa Feld, Symbol klein (≈50 px in 150 px), Dringlichkeit nur über „seit gestern da“. Vorschlag: Symbol größer, Unterzeile „heute verbrauchen“ in Akzentrot.
+P10 3c-start-leer y≈125/428: Titel „Kühlschrank leer“ klingt wie Befund statt „noch nichts fotografiert“; „3 gratis“ steht rechts neben „Etwas hinzufügen“ und wirkt wie Teil davon. Vorschlag: Titel „Noch nichts drin“/„Los geht’s“, „3 Fotos gratis“ unter den Hauptknopf.
+P11 2-plan vs 3c-start-leer: gleiche Kühlschrank-Grafik und identische „So geht es weiter“-Karte zweimal hintereinander. Vorschlag: auf 3c Karte durch Mini-Beispiel (2 Fächer-Vorschau) ersetzen.
+P12 9-ergebnis y≈362: „KI-Schätzung“ hellgrau (≈#9A9A9A auf Creme, ≈2,7:1) – Sicherheits-Hinweis zu schwach; Grafik ist Illustration, nicht das eigene Foto → kann wie fest erkannte Wahrheit wirken. Vorschlag: Hinweis in Sekundärtext-Farbe ≥4,5:1, kleines Foto-Vorschaubild neben „5 Zutaten erkannt“.
+P13 9-ergebnis y≈338–362: „Ändern“ (ohne Symbol) und „Neues Foto machen“ (mit Symbol) rechts gestapelt, uneinheitlich. Vorschlag: beide mit Symbol oder „Ändern“ als Stift-Knopf an die Etiketten.
+P14 4-einkaufsliste y≈307/371: Zutaten „für Ofentomaten mit Feta“, das auf 4-rezepte als „Gekocht“ markiert ist – widersprüchliche Beispieldaten; y≈480–800 leer. Vorschlag: Beispiel auf offenes Rezept umstellen, Hinweiskarte tiefer/größer als Leerraumfüller.
+P15 4-rezept y≈693/720–790: „4 von 4 Zutaten da“ + Abzeichen „Alles da“ in Liste doppelt; Schritt-Karte grau ausgeblendet unter Knopf (gewollt, aber „1“ und Text ≈2:1). Vorschlag: nur eine Angabe; Schrittkarte erst ganz zeigen oder klar abschneiden.
+P16 4-vorrat-bearbeiten y≈624: „1 Schale“ ohne Pfeil/Stepper – nicht erkennbar änderbar. Vorschlag: Stepper oder Chevron; abgedunkelter Hintergrund (y≈60–430) kaum gedimmt, Blatt hebt sich wenig ab → Dimmung ≈30 %.
+P17 3b-zustimmung y≈162 (Kern): Schild-mit-Haken-Symbol kann wie Prüfsiegel/Garantie wirken. Vorschlag: neutrales Foto-/Pfeil-Symbol (Daten gehen raus).
+P18 Stärken (bestätigt): 8-start-dunkel sauber, keine Kanten-/Abschneidefehler an Leiste; 5-fortschritt Glas + „≈ 6 € · Schätzung“ ehrlich; 7-bezahlseite Abbuchungsdatum und Kündigung klar.
+Für 9+ fehlt: Kern-Flächen (Fragebogen, Zustimmung, Bezahlseite) in Creme/Serife der App, Verläufe ohne ausgewaschenen Inhalt (P6/P7), doppelte Zähler raus, KI-Schätzung kontrastreich mit eigenem Foto, stimmige Beispieldaten.
