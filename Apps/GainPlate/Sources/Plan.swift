@@ -82,6 +82,13 @@ struct GainPlan: Codable, Equatable {
     /// Fokus innerhalb der Phase Halten (Paket Körperumbau, 4.12.2026): „recomp“ = Körperumbau, `nil` = einfach halten.
     /// Rechnet immer wie Halten (`RecompGoal`); fehlt bei älteren Plänen und Sicherungen.
     var goalFocus: String? = nil
+    /// Eiweißziel nach den Angaben im Fragebogen, ohne die höhere Stufe des Körperumbaus: der vorsichtige Wert, wenn bei der
+    /// Gesundheitsfrage etwas zutrifft (`HealthProtein`). `nil` bei älteren Plänen.
+    var proteinFormula: Double? = nil
+    /// Die zwei Eiweiß-Stufen beim Körperumbau: ohne und mit Erhöhung. Beide bleiben gemerkt, damit eine geänderte
+    /// Gesundheits-Angabe zurückführt und die höhere Stufe wieder angeboten werden kann.
+    var proteinBeforeRaise: Double? = nil
+    var proteinRaised: Double? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -239,11 +246,13 @@ struct GainPlan: Codable, Equatable {
         // Körperumbau: Eiweiß je kg auf der vorhandenen höheren Stufe nur ohne Schutzfall, mit „Nichts davon“ bei der
         // Gesundheitsfrage und unter BMI 30 (`RecompGoal.raisesProtein`); sonst wie Halten. kcal und Fett wie beim Halten.
         // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
-        let recompProtein: Bool = recomp && goal == .maintain
-            && RecompGoal.raisesProtein(weightKg: weight, heightCm: height, protected: bmi < 17.5 || ed,
-                                        healthAnswer: answers["loseHealth"])
-        let perKg: Double = recompProtein ? max(effect.proteinPerKg, RecompGoal.proteinPerKg) : effect.proteinPerKg
-        let protein = (proteinKg * perKg).rounded()
+        func raises(_ healthAnswer: String?) -> Bool {
+            recomp && goal == .maintain
+                && RecompGoal.raisesProtein(weightKg: weight, heightCm: height, protected: bmi < 17.5 || ed, healthAnswer: healthAnswer)
+        }
+        let unraised: Double = (proteinKg * effect.proteinPerKg).rounded()
+        let raised: Double = (proteinKg * max(effect.proteinPerKg, RecompGoal.proteinPerKg)).rounded()
+        let protein: Double = raises(answers["loseHealth"]) ? raised : unraised
         // 28 % Fett = `P8Questionnaire.defaultFatShare` (Quelle dort, Messlatte Nr. 38: EFSA 2010 20–35 %,
         // doi:10.2903/j.efsa.2010.1461; DGE 2011 Richtwert 30 %; genauer Wert eigene Festlegung).
         let fat = (kcal * 0.28 / 9).rounded()
@@ -257,6 +266,12 @@ struct GainPlan: Codable, Equatable {
             appetite: answers["appetite"]
         )
         plan.trainingExperience = experience?.rawValue
+        plan.proteinFormula = unraised
+        // Beide Werte auch dann merken, wenn die höhere Stufe jetzt nicht gilt: Nach „Nichts davon“ wird sie angeboten.
+        if raises(LoseHealthCheck.none), raised > unraised {
+            plan.proteinBeforeRaise = unraised
+            plan.proteinRaised = raised
+        }
         switch goal {
         case .maintain:
             plan.currentPhase = .maintain

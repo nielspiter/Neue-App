@@ -90,7 +90,8 @@ struct PlanRevealView: View {
     /// stattdessen, woher das Eiweiß kommt.
     private func planNoteKey(_ plan: GainPlan) -> String? {
         if RecompGoal.isActive(plan) && plan.style == .guided {
-            return RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.answer())
+            // „Höhere Stufe“ nur, wenn sie auch gilt: Nach einer geänderten Angabe ist sie zunächst nur angeboten.
+            return RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.answer()) && HealthProtein.offeredRaise(plan) == nil
                 ? "recomp.protein" : "recomp.protein.kept"
         }
         return TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal)

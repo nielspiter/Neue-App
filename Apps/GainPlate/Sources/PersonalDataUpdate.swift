@@ -155,6 +155,7 @@ enum PersonalDataUpdate {
         plan.proteinTarget = made.proteinTarget
         plan.carbsTarget = made.carbsTarget
         plan.fatTarget = made.fatTarget
+        HealthProtein.copyMarks(from: made, to: &plan)
     }
 
     // MARK: Ablage
@@ -164,9 +165,9 @@ enum PersonalDataUpdate {
     @MainActor
     static func save(_ input: Input, planStore: PlanStore, currentKg: Double?) -> Result {
         guard let plan = planStore.plan else {
-            return Result(plan: nil, answers: OnboardingStore.load(), notice: nil, rejection: nil)
+            return Result(plan: nil, answers: HealthAnswer.answers(), notice: nil, rejection: nil)
         }
-        let result: Result = apply(input, plan: plan, answers: OnboardingStore.load(), currentKg: currentKg)
+        let result: Result = apply(input, plan: plan, answers: HealthAnswer.answers(), currentKg: currentKg)
         guard let next = result.plan else { return result }
         OnboardingStore.save(result.answers)
         planStore.plan = next

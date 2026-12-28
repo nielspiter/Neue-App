@@ -67,7 +67,8 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
 
     /// Wie viel langsamer ist dieser Rechner als der übliche? Nie unter 1. Gemessen mit Arbeit, die nur hier im Test steht
     /// (Datum jedes Eintrags lesen und mit einem Tag vergleichen): Wird die App langsamer, wächst die Grenze nicht mit.
-    private func slowness(_ meals: [Meal]) -> Double {
+    /// `allowsFaster` nur für die Gegenprobe (T3): Auf einem schnelleren Rechner ist auch die gebremste App schneller.
+    private func slowness(_ meals: [Meal], allowsFaster: Bool = false) -> Double {
         var sink = 0
         let ms = medianMs {
             for meal in meals where calendar.isDate(meal.date, inSameDayAs: now) { sink += 1 }
@@ -75,7 +76,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         XCTAssertEqual(sink, 6 * entriesPerDay)
         print("GP-0071 Vergleichsarbeit: \(ms) ms (üblich höchstens \(referenceMs))")
         Self.results["Vergleichsarbeit"] = ms
-        return max(ms / referenceMs, 1)
+        return allowsFaster ? ms / referenceMs : max(ms / referenceMs, 1)
     }
 
     func testTestDataShape() {
@@ -131,7 +132,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
     func testRealSlowdownExceedsTheLimit() {
         let meals = makeMeals()
         let week = fullWeek
-        let factor: Double = slowness(meals)
+        let factor: Double = slowness(meals, allowsFaster: true)
         var sink = 0.0
         func day() { sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal }
         func strip() {

@@ -6063,3 +6063,13 @@
 "gp410.health.row" = "Gravidez, amamentação, doença";
 "gp410.health.none" = "A tua resposta: nada disto";
 "gp410.health.open" = "Ainda sem resposta";
+
+/* Entscheidung 28.12.: Eiweißziel nach geänderter Gesundheits-Angabe */
+"gp411.protein.lowered" = "O teu objetivo de proteína é agora mais prudente; confirma com o teu médico ou com um nutricionista a quantidade certa para ti.";
+"gp411.protein.ok" = "Percebi";
+"gp411.protein.ask" = "O teu próprio objetivo de proteína está acima do nosso valor prudente. Queres usar o valor prudente? Confirma com o teu médico ou com um nutricionista a quantidade certa para ti.";
+"gp411.protein.ask.yes" = "Usar o valor prudente";
+"gp411.protein.ask.no" = "Manter o meu objetivo";
+"gp411.protein.offer" = "Para a recomposição corporal, o Kalorama costuma contar com mais proteína. Queres aumentar o teu objetivo?";
+"gp411.protein.offer.yes" = "Sim, aumentar";
+"gp411.protein.offer.no" = "Não, deixar assim";

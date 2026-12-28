@@ -6062,3 +6062,13 @@
 "gp410.health.row" = "Pregnancy, breastfeeding, illness";
 "gp410.health.none" = "Your answer: none of this";
 "gp410.health.open" = "Not answered yet";
+
+/* Entscheidung 28.12.: Eiweißziel nach geänderter Gesundheits-Angabe */
+"gp411.protein.lowered" = "Your protein target is now set more cautiously; it is best to check with your doctor or a dietitian how much is right for you.";
+"gp411.protein.ok" = "Got it";
+"gp411.protein.ask" = "Your own protein target is above our cautious value. Would you like to use the cautious value? It is best to check with your doctor or a dietitian how much is right for you.";
+"gp411.protein.ask.yes" = "Use the cautious value";
+"gp411.protein.ask.no" = "Keep my target";
+"gp411.protein.offer" = "For body recomposition, Kalorama otherwise uses more protein. Would you like to raise your target?";
+"gp411.protein.offer.yes" = "Yes, raise it";
+"gp411.protein.offer.no" = "No, leave it";

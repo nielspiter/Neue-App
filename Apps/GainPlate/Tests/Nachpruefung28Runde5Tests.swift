@@ -82,7 +82,7 @@ final class Nachpruefung28Runde5Tests: XCTestCase {
     func testNoteIsVisibleForEveryAnswer() {
         func height(_ answer: String?, inList: Bool) -> CGFloat {
             set(answer)
-            return UIHostingController(rootView: HealthNote(inList: inList)).sizeThatFits(in: CGSize(width: 340, height: 4000)).height
+            return UIHostingController(rootView: HealthNote(inList: inList).environment(PlanStore())).sizeThatFits(in: CGSize(width: 340, height: 4000)).height
         }
         for inList in [false, true] {
             let open = height(nil, inList: inList)

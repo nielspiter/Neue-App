@@ -152,6 +152,7 @@ enum Z2Recalculate {
             plan.proteinTarget = made.proteinTarget
             plan.carbsTarget = made.carbsTarget
             plan.fatTarget = made.fatTarget
+            HealthProtein.copyMarks(from: made, to: &plan)
         }
         return plan
     }

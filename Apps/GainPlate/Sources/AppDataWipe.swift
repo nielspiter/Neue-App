@@ -38,7 +38,7 @@ enum AppDataWipe {
             HelpTips.healthOfferKey, GoalHistory.storageKey, WeeklyCheckSettings.storageKey,
             ExpenditureSettings.storageKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
         // Tagesnotizen (Welle 3); Gesundheits-Abfrage vor dem Abnehmen (3.12.2026); Schutz-Meldung (P9); Hinweise.
-        keys += [DayNotes.storageKey, LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
+        keys += [DayNotes.storageKey, LoseHealthCheck.storageKey, HealthProtein.pendingKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
         keys += [SafetyNotice.storageKey, SafetyNotice.belowCurrentShownKey]
         keys += HelpTips.resettableKeys
         // P1: Eintragen und Stückgewichte; Tagebuch-Darstellung (beide Hälften); Schutz-Schalter.

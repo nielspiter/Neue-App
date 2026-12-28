@@ -32,7 +32,7 @@ struct Z2RecalculateView: View {
     }
     private var preview: Z2Recalculate.Preview? {
         guard let input, let plan = planStore.plan else { return nil }
-        return Z2Recalculate.preview(input, plan: plan, answers: OnboardingStore.load(), protection: protection,
+        return Z2Recalculate.preview(input, plan: plan, answers: HealthAnswer.answers(), protection: protection,
                                      custom: ownOffsets ? offsets : Z2TargetRange.customOffsets(for: input.goal))
     }
     private func hardLower(_ preview: Z2Recalculate.Preview) -> Double {
@@ -83,7 +83,7 @@ struct Z2RecalculateView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard input == nil, let plan = planStore.plan else { return }
-            var start: Z2Recalculate.Input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(),
+            var start: Z2Recalculate.Input = Z2Recalculate.current(plan: plan, answers: HealthAnswer.answers(),
                                                                    latestKg: Z2TargetRange.effectiveKg(plan: plan,
                                                                                                        latest: Z2TargetRange.weighing(weights.first)))
             // GP-0346b: Rad steht immer auf einem erlaubten Jahr; ein zu junges gespeichertes Jahr wird gemeldet.

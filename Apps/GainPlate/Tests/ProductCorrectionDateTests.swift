@@ -69,6 +69,14 @@ final class ProductCorrectionDateTests: XCTestCase {
         XCTAssertEqual(own.barcode, "4006381333931")
         XCTAssertEqual(own.kcal100, 70)
         XCTAssertTrue([changed, Date(timeIntervalSinceReferenceDate: 0)].contains(own.changedAt), "\(own.changedAt)")
+        // T4: Die Übernahme geschieht einmal; jeder weitere Start zeigt denselben Eintrag mit demselben Datum.
+        let takenOver: Date = own.changedAt
+        for start in 1...3 {
+            let again = try open().fetch(FetchDescriptor<ProductCorrection>())
+            XCTAssertEqual(again.map(\.barcode), ["4006381333931"], "Start \(start)")
+            XCTAssertEqual(again.map(\.kcal100), [70], "Start \(start)")
+            XCTAssertEqual(again.map(\.changedAt), [takenOver], "Start \(start)")
+        }
     }
 
     /// Eine Sicherung von früher nennt das Feld `updated`.

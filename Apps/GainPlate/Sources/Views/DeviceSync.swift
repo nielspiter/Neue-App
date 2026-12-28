@@ -54,6 +54,10 @@ struct DeviceSync: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: calm, initial: true) { _, calm in GainWidget.writeCalm(calm, to: GainWidget.store) }
+            // Bisher schrieb nur die alte „Heute“-Seite die Tageswerte; in der neuen Oberfläche blieb das Tages-Widget ohne Ziel.
+            .onChange(of: GainWidgetPlan(meals: meals, plan: planStore.plan), initial: true) { _, values in
+                values?.write(to: GainWidget.store)
+            }
             .onChange(of: week, initial: true) { _, days in GainWidget.writeWeek(days, to: GainWidget.store) }
             // Für Siri „Wie steht mein Tag?“ ohne Zahlen: „Du hast heute drei Mahlzeiten eingetragen.“
             .onChange(of: todayMealCount, initial: true) { _, count in

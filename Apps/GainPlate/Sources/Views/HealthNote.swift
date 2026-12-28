@@ -6,6 +6,7 @@ import PhotoCore
 /// „Nichts davon“ und „nie geantwortet“ zeigen eine kurze Zeile ohne Warnung: Wer später schwanger wird oder erkrankt, kann es
 /// hier angeben. In jedem Fall öffnet ein Tipp dieselbe Frage wie im Fragebogen.
 struct HealthNote: View {
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(LoseHealthCheck.storageKey) private var answer = ""
     /// In einer Liste steht der Hinweis schon in einem Abschnitt und braucht keine eigene Karte.
     var inList = false
@@ -17,17 +18,19 @@ struct HealthNote: View {
             if inList { content } else { SurfaceOrCard(padding: GPSpace.outer) { content } }
         }
         .confirmationDialog(T("all1.q.health.title"), isPresented: $asking, titleVisibility: .visible) {
-            Button(T("all1.q.health.none")) { answer = LoseHealthCheck.none }
-            Button(T("all1.q.health.applies")) { answer = LoseHealthCheck.applies }
+            Button(T("all1.q.health.none")) { HealthProtein.answer(LoseHealthCheck.none, planStore: planStore) }
+            Button(T("all1.q.health.applies")) { HealthProtein.answer(LoseHealthCheck.applies, planStore: planStore) }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(T("all1.q.health.sub"))
         }
     }
 
-    @ViewBuilder
     private var content: some View {
-        if answer == LoseHealthCheck.applies { note } else { row }
+        VStack(alignment: .leading, spacing: 0) {
+            if answer == LoseHealthCheck.applies { note } else { row }
+            HealthProteinNotice()
+        }
     }
 
     private var note: some View {
@@ -38,6 +41,7 @@ struct HealthNote: View {
             // Nach dem Ende einer Schwangerschaft muss die Angabe änderbar sein.
             Button(T("gp409.health.change")) { asking = true }
                 .font(.system(.subheadline).weight(.semibold))
+                .buttonStyle(.borderless)
                 .frame(minHeight: 44)
         }
         .font(.system(.subheadline))
