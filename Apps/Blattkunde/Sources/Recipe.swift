@@ -44,6 +44,17 @@ enum AppRecipe {
         )
     )
 
+    /// Beispiel-Antwort, NUR für automatische Bildschirmfotos (`-shotScan YES`). Ohne Adresse des Auswertungsdienstes bekommt ein eigenes
+    /// Foto eine ehrliche Meldung, nie die Pflanze aus dem Beispiel; dann zählt auch keine Gratis-Auswertung.
+    /// Ein Beispiel für beide Abläufe (Bestimmen und Doktor): die Datei enthält die Felder beider Antworten. Je Sprache eine Datei;
+    /// `DemoPlant.json` ist Deutsch und springt ein, falls eine fehlt.
+    static func demoResult(defaults: UserDefaults = .standard) -> Data? {
+        guard defaults.bool(forKey: "shotScan") else { return nil }
+        let file = Bundle.main.url(forResource: "DemoPlant-\(PlantLanguage.effective)", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoPlant", withExtension: "json")
+        return file.flatMap { try? Data(contentsOf: $0) }
+    }
+
     static var config: AppConfig { AppConfig(
         id: appID,
         displayName: displayName,
@@ -102,6 +113,7 @@ enum AppRecipe {
             "capture.denied": T("core.capture.denied"),
             "capture.unavailable": T("core.capture.unavailable"),
             "capture.loadFailed": T("core.capture.loadFailed"),
+            "error.notConfigured": T("core.error.notConfigured"),
             "error.offline": T("core.error.offline"),
             "error.rateLimited": T("core.error.rateLimited"),
             "error.server": T("core.error.server"),

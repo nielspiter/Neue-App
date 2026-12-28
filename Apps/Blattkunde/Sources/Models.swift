@@ -54,7 +54,8 @@ struct Care: Codable, Equatable {
     var fertilize: String
     /// Düngeabstand in Tagen (0 = nicht düngen / unbekannt), Prüfung 22.12. Blattkunde-P7.
     var fertilizeEveryDays: Int = 0
-    /// Lichtbedarf 0–4 (wie der Lichtmesser: 0 dunkel … 4 volle Sonne), -1 = unbekannt. Blattkunde-P8.
+    /// Lichtbedarf 0–4, dieselbe Skala wie der Lichtmesser (`LightMath.level`) und die Anweisung an die KI: 0 dunkel, 1 Schatten,
+    /// 2 hell ohne direkte Sonne, 3 etwas direkte Sonne, 4 volle Sonne; -1 = unbekannt.
     var lightLevel: Int = -1
 
     enum CodingKeys: String, CodingKey {
@@ -178,20 +179,28 @@ struct PlantID: Codable, Equatable {
     /// Unter „sicher“ bittet die App immer um ein weiteres Foto (Soll V1), auch wenn die KI keinen Teil nennt.
     var asksForMorePhotos: Bool { confidence != "high" }
 
-    /// Gift-Angabe, wie die App sie zeigt: „ungiftig“ steht nur bei sicherer Bestimmung. Sonst könnte ein giftiger Doppelgänger
-    /// als harmlos gelten; dann heißt es „unbekannt“. Warnungen bleiben immer stehen.
+    /// Gift-Angabe, wie die App sie zeigt: „ungiftig“ steht nur bei sicherer Bestimmung und ohne Widerspruch zwischen Stufen, Satz und
+    /// Quelle. Sonst könnte ein giftiger Doppelgänger als harmlos gelten; dann heißt es „unbekannt“, und auch der Satz und die Quelle
+    /// der KI geben keine Entwarnung. Warnungen bleiben immer stehen.
     var shownToxicity: Toxicity {
-        guard confidence != "high" else { return toxicity }
-        func careful(_ level: ToxicLevel) -> ToxicLevel { level == .safe ? .unknown : level }
         var shown = toxicity
-        shown.humans = careful(toxicity.humans)
-        shown.dogs = careful(toxicity.dogs)
-        shown.cats = careful(toxicity.cats)
+        if hidesReassurance {
+            func careful(_ level: ToxicLevel) -> ToxicLevel { level == .safe ? .unknown : level }
+            shown.humans = careful(toxicity.humans)
+            shown.dogs = careful(toxicity.dogs)
+            shown.cats = careful(toxicity.cats)
+        }
+        let rule: PlantText.Rule = hidesReassurance ? .hidesReassurance : .always
+        shown.note = PlantText.shown(toxicity.note, rule)
+        shown.source = PlantText.shown(toxicity.source, rule)
         return shown
     }
 
     /// Wurde ein „ungiftig“ zurückgehalten? Dann erklärt das Ergebnis, warum.
-    var withholdsSafe: Bool { shownToxicity != toxicity }
+    var withholdsSafe: Bool {
+        let shown = shownToxicity
+        return shown.humans != toxicity.humans || shown.dogs != toxicity.dogs || shown.cats != toxicity.cats
+    }
 }
 
 struct Cause: Codable, Equatable, Hashable {
@@ -358,10 +367,20 @@ final class Specimen {
     /// Winterpause gilt nur für den Vorschlag der App; wer selbst einen Abstand wählt, bestimmt auch über den Winter.
     var pausesFeedingInWinter: Bool { fertilizeEveryDaysOverride == 0 }
 
+    /// Auch der Gießabstand der App gilt nur für den Sommer; ein selbst gewählter gilt das ganze Jahr.
+    var watersLessInWinter: Bool { waterEveryDaysOverride == 0 }
+
+    /// Beim ersten Sichern angegeben, wann zuletzt gegossen wurde: Der Plan zählt ab diesem Tag, nicht ab heute.
+    func begin(lastWatered date: Date) {
+        lastWatered = date
+        gardenSince = date
+        careLog = [CareEvent(kind: .water, date: date)]
+    }
+
     /// Ab wann der Gießabstand zählt: letztes Gießen. War die Pflanze danach lange nicht im Garten, zählt der Tag der Rückkehr.
     var waterAnchor: Date {
         guard let lastWatered else { return gardenSince ?? createdAt }
-        if let gardenSince, let due = Watering.nextDue(lastWatered: lastWatered, everyDays: waterEveryDays), due < gardenSince {
+        if let gardenSince, let due = Watering.wateringDue(anchor: lastWatered, everyDays: waterEveryDays, seasonal: watersLessInWinter), due < gardenSince {
             return gardenSince
         }
         return lastWatered

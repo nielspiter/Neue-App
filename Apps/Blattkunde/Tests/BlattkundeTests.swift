@@ -676,25 +676,26 @@ final class BlattkundeTests: XCTestCase {
     @MainActor
     func testAddingToGardenIsNotWatering() throws {
         let analysis = try JSONDecoder().decode(PlantID.self, from: demoData())
-        let start = Date.now
+        // Fester Sommertag: Im Winter rechnet die App mit größeren Abständen (testWateringIntervalInWinter).
+        let start = Calendar.current.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 10))!
         let specimen = Specimen(number: 1, analysis: analysis, photo: nil, inGarden: true, createdAt: start)
         XCTAssertNil(specimen.lastWatered)
         XCTAssertTrue(specimen.careLog.isEmpty)
-        XCTAssertEqual(Watering.daysUntilDue(specimen, now: start), 7)
+        XCTAssertEqual(Watering.daysUntilDue(specimen, now: start, region: "AT"), 7)
         XCTAssertFalse(Watering.wateredToday(specimen, now: start), "Nichts gegossen, also nicht „gegossen“")
         // Lange nur im Herbar, dann wieder im Garten: nicht „seit 90 Tagen fällig“.
         Watering.markWatered(specimen, at: start)
         specimen.setInGarden(false)
         let later = Calendar.current.date(byAdding: .day, value: 90, to: start)!
         specimen.setInGarden(true, at: later)
-        XCTAssertEqual(Watering.daysUntilDue(specimen, now: later), 7)
+        XCTAssertEqual(Watering.daysUntilDue(specimen, now: later, region: "AT"), 7)
         // Kurz herausgenommen: Der letzte Gießtag zählt weiter.
         let other = Specimen(number: 2, analysis: analysis, photo: nil, inGarden: true, createdAt: start)
         Watering.markWatered(other, at: start)
         other.setInGarden(false)
         let soon = Calendar.current.date(byAdding: .day, value: 2, to: start)!
         other.setInGarden(true, at: soon)
-        XCTAssertEqual(Watering.daysUntilDue(other, now: soon), 5)
+        XCTAssertEqual(Watering.daysUntilDue(other, now: soon, region: "AT"), 5)
     }
 
     /// Gieß- und Düngeabstand lassen sich ganz abschalten, obwohl die KI einen vorschlägt.
@@ -786,7 +787,7 @@ final class BlattkundeTests: XCTestCase {
         let name = "BlattkundeTests.erase"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey]
+        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.wantedKey, Household.revisionKey]
         for key in keys { defaults.set(1, forKey: key) }
         Household.eraseSettings(defaults: defaults)
         for key in keys { XCTAssertNil(defaults.object(forKey: key), key) }

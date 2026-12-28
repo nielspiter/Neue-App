@@ -103,13 +103,7 @@ struct RootView: View {
                 config: plantConfig,
                 presetImages: plantRound.images,
                 countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    if output.isFungus { return ScanRejection(title: T("reject.fungus.title"), tip: T("reject.fungus.tip")) }
-                    if !output.isUsable {
-                        return ScanRejection(title: T("reject.none.title"), tip: output.tip.isEmpty ? T("reject.none.tip") : output.tip)
-                    }
-                    return nil
-                },
+                rejection: { $0.rejection },
                 onClose: {
                     if plantRound.isExtra && !plantRound.finished { plantRound.showsKept = true } else { showScan = false }
                 }
@@ -182,9 +176,7 @@ struct RootView: View {
                 config: doctorConfig,
                 presetImages: doctorRound.images,
                 countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("reject.none.title"), tip: output.tip.isEmpty ? T("reject.none.tip") : output.tip)
-                },
+                rejection: { $0.rejection },
                 onClose: {
                     if doctorRound.isExtra && !doctorRound.finished { doctorRound.showsKept = true } else { showDoctor = false }
                 }
@@ -247,7 +239,7 @@ struct RootView: View {
     /// Neuer Tag, Zeitumstellung oder Rückkehr in die App: Seiten neu zeichnen und Erinnerungen aus dem heutigen Stand planen.
     private func refreshDay() {
         today = .now
-        Task { await Watering.scheduleAll(context: context) }
+        Task { await Watering.refresh(context: context) }
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab garden`).
@@ -321,6 +313,8 @@ enum DemoGarden {
                 kind: "houseplant"
             )
             let specimen = Specimen(number: number, analysis: analysis, photo: photo("garden-\(index)"), inGarden: true, createdAt: day(-30 + index))
+            // Eigener Abstand: So zeigen die Bildschirmfotos im Winter dasselbe wie im Sommer.
+            specimen.waterEveryDaysOverride = every
             // Verschiedene Stände: Der Farn (3) ist heute fällig, Basilikum morgen, Zitronenbaum in drei, Fensterblatt in sechs Tagen.
             // Frühere Gießtage stehen im Verlauf.
             let lastOffsets = [-1, -1, -1, -3]
@@ -370,5 +364,20 @@ enum DemoGarden {
         addCase(5, plant: T("demo.case3.plant"), key: "demo.case3", photo: "doctor-2", createdAt: day(-34), recheckDays: 14,
                 spot: DamageSpot(x: 0.36, y: 0.385, r: 0.1)).closedAt = day(-2)
         try? context.save()
+    }
+}
+
+// Abgelehnte Fotos zählen nie als Auswertung (Soll X2/X3).
+extension PlantID {
+    var rejection: ScanRejection? {
+        if isFungus { return ScanRejection(title: T("reject.fungus.title"), tip: T("reject.fungus.tip")) }
+        guard !isUsable else { return nil }
+        return ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
+    }
+}
+
+extension Diagnosis {
+    var rejection: ScanRejection? {
+        isUsable ? nil : ScanRejection(title: T("reject.none.title"), tip: shown.tip.isEmpty ? T("reject.none.tip") : shown.tip)
     }
 }

@@ -1,7 +1,6 @@
 import Foundation
 import PhotoCore
 import SwiftData
-import UserNotifications
 
 /// Gieß-Plan und Haushalt (Kinder, Hund, Katze): reine Rechenlogik, getestet in BlattkundeTests.
 enum Watering {
@@ -14,8 +13,103 @@ enum Watering {
 
     /// Tage bis zum nächsten Gießen (0 = heute, negativ = überfällig).
     static func daysUntilDue(lastWatered: Date?, everyDays: Int, now: Date = .now, calendar: Calendar = .current) -> Int? {
-        guard let due = nextDue(lastWatered: lastWatered, everyDays: everyDays, calendar: calendar) else { return nil }
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: due).day
+        daysUntil(nextDue(lastWatered: lastWatered, everyDays: everyDays, calendar: calendar), now: now, calendar: calendar)
+    }
+
+    private static func daysUntil(_ due: Date?, now: Date, calendar: Calendar) -> Int? {
+        due.flatMap { calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: $0).day }
+    }
+
+    // MARK: Winter
+
+    /// Der Vorschlag der KI ist ein Sommerwert. Im Winter wachsen die meisten Pflanzen kaum und brauchen seltener Wasser (RHS, Iowa State
+    /// und Illinois Extension); einen festen Abstand nennt keine dieser Stellen, alle raten zur Fingerprobe. Darum nur ein vorsichtiger
+    /// Aufschlag von der Hälfte, als Anhaltspunkt gekennzeichnet: aus 7 Tagen werden 11.
+    static func interval(everyDays: Int, seasonal: Bool, now: Date = .now, region: String = AppLanguage.region,
+                         calendar: Calendar = .current) -> Int {
+        guard everyDays > 0 else { return 0 }
+        return seasonal && isWinter(now, region: region, calendar: calendar) ? (3 * everyDays + 1) / 2 : everyDays
+    }
+
+    /// Der ehrliche Satz neben jedem Gießabstand: Anhaltspunkt, erst die Erde prüfen; im Winter, warum der Abstand länger ist.
+    static func checkText(seasonal: Bool, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> String {
+        T(seasonal && isWinter(now, region: region, calendar: calendar) ? "water.check.winter" : "water.check")
+    }
+
+    static func interval(for specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> Int {
+        interval(everyDays: specimen.waterEveryDays, seasonal: specimen.watersLessInWinter, now: now, region: region, calendar: calendar)
+    }
+
+    /// Nächster Gießtag mit Jahreszeit. Jeder Wintertag zählt nur zwei Drittel eines Sommertags. So verschiebt sich der Termin über den
+    /// 1. November und den 1. März hinweg Tag für Tag, statt an diesem Tag auf „seit … fällig“ zu springen.
+    static func wateringDue(anchor: Date?, everyDays: Int, seasonal: Bool, region: String = AppLanguage.region,
+                            calendar: Calendar = .current) -> Date? {
+        guard seasonal else { return nextDue(lastWatered: anchor, everyDays: everyDays, calendar: calendar) }
+        guard everyDays > 0, let anchor else { return nil }
+        let start = calendar.startOfDay(for: anchor)
+        var missing = 3 * everyDays
+        var offset = 0
+        while missing > 0 {
+            let day = calendar.date(byAdding: .day, value: offset, to: start) ?? start
+            missing -= isWinter(day, region: region, calendar: calendar) ? 2 : 3
+            offset += 1
+        }
+        return calendar.date(byAdding: .day, value: offset, to: start)
+    }
+
+    static func nextDue(for specimen: Specimen, region: String = AppLanguage.region, calendar: Calendar = .current) -> Date? {
+        wateringDue(anchor: specimen.waterAnchor, everyDays: specimen.waterEveryDays, seasonal: specimen.watersLessInWinter,
+                    region: region, calendar: calendar)
+    }
+
+    // MARK: Wochenstreifen
+
+    /// Ein Tag im Wochenstreifen: gegossen (Punkt), Gießen fällig (Tropfen), Düngen fällig (Blatt).
+    struct DayMark: Equatable {
+        var watered = false
+        var waterDue = false
+        var fertilizeDue = false
+    }
+
+    /// Fällige Tage dieser Woche ab heute: der nächste Termin (überfällig = heute), dann immer der darauf folgende.
+    private static func dueDays(first: Date?, in days: [Date], now: Date, calendar: Calendar, next: (Date) -> Date?) -> Set<Date> {
+        guard let first, let end = days.last else { return [] }
+        var day = max(calendar.startOfDay(for: first), calendar.startOfDay(for: now))
+        var result = Set<Date>()
+        while day <= end {
+            result.insert(day)
+            guard let following = next(day), following > day else { break }
+            day = following
+        }
+        return result
+    }
+
+    /// Montag bis Sonntag: „gegossen“ nur an echten Gießtagen bis heute (Verlauf), „fällig“ nur ab heute, Düngetag nur bei Pflanzen mit
+    /// Düngebedarf und nicht in der Winterpause.
+    static func weekMarks(waterAnchor: Date?, everyDays: Int, seasonal: Bool = false, wateredDates: [Date] = [],
+                          fertilizeAnchor: Date?, fertilizeEveryDays: Int, winterPause: Bool = false,
+                          now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> [DayMark] {
+        let days = weekDays(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let watered = Set(wateredDates.map { calendar.startOfDay(for: $0) })
+        func water(_ anchor: Date?) -> Date? {
+            wateringDue(anchor: anchor, everyDays: everyDays, seasonal: seasonal, region: region, calendar: calendar)
+        }
+        func feed(_ anchor: Date?, _ now: Date) -> Date? {
+            anchor.flatMap { fertilizeDue(anchor: $0, everyDays: fertilizeEveryDays, winterPause: winterPause, now: now, region: region, calendar: calendar) }
+        }
+        let waterDue = dueDays(first: water(waterAnchor), in: days, now: now, calendar: calendar) { water($0) }
+        let feedDue = dueDays(first: feed(fertilizeAnchor, now), in: days, now: now, calendar: calendar) { feed($0, $0) }
+        return days.map { day in
+            DayMark(watered: day <= today && watered.contains(day), waterDue: waterDue.contains(day), fertilizeDue: feedDue.contains(day))
+        }
+    }
+
+    static func weekMarks(for specimen: Specimen, now: Date = .now) -> [DayMark] {
+        weekMarks(waterAnchor: specimen.waterAnchor, everyDays: specimen.waterEveryDays, seasonal: specimen.watersLessInWinter,
+                  wateredDates: specimen.careLog.filter { $0.kind == .water }.map(\.date),
+                  fertilizeAnchor: specimen.fertilizeAnchor, fertilizeEveryDays: specimen.fertilizeEveryDays,
+                  winterPause: specimen.pausesFeedingInWinter, now: now)
     }
 
     /// Wasserstand auf dem Foto (0 = ganz grau, 1 = ganz farbig). EINE Regel für alle Seiten: Es zählt nur, wie viele Tage bis zum
@@ -68,7 +162,7 @@ enum Watering {
     }
 
     /// Länder der Südhalbkugel, in denen der Winter von Mai bis August dauert.
-    static let southernRegions: Set<String> = ["AR", "AU", "BO", "BW", "CL", "LS", "MZ", "NA", "NZ", "PY", "SZ", "UY", "ZA", "ZW"]
+    static let southernRegions: Set<String> = ["AR", "AU", "BO", "BR", "BW", "CL", "LS", "MZ", "NA", "NZ", "PY", "SZ", "UY", "ZA", "ZW"]
 
     /// Ruhezeit der meisten Pflanzen: November bis Februar, auf der Südhalbkugel Mai bis August. Dann schlägt die App kein Düngen vor
     /// (RHS: düngen von März bis Oktober, im Winter höchstens einmal im Monat).
@@ -114,12 +208,11 @@ enum Watering {
 
     /// Text für die Spalte „Gießen“ einer Pflanze; ohne Abstand „kein Gießplan“.
     static func dueLabel(for specimen: Specimen, now: Date = .now) -> String {
-        guard specimen.waterEveryDays > 0 else { return T("water.noplan") }
-        return dueLabel(lastWatered: specimen.waterAnchor, everyDays: specimen.waterEveryDays, now: now)
+        nextDue(for: specimen).map { dayLabel($0, now: now) } ?? T("water.noplan")
     }
 
-    static func daysUntilDue(_ specimen: Specimen, now: Date = .now) -> Int? {
-        daysUntilDue(lastWatered: specimen.waterAnchor, everyDays: specimen.waterEveryDays, now: now)
+    static func daysUntilDue(_ specimen: Specimen, now: Date = .now, region: String = AppLanguage.region, calendar: Calendar = .current) -> Int? {
+        daysUntil(nextDue(for: specimen, region: region, calendar: calendar), now: now, calendar: calendar)
     }
 
     /// Montag bis Sonntag der laufenden Woche (Tagesbeginn).
@@ -215,6 +308,8 @@ enum Watering {
         var fertilizeAnchor: Date
         var fertilizeEveryDays: Int
         var winterPause = false
+        /// Vorschlag der App: im Winter seltener gießen.
+        var watersLessInWinter = false
     }
 
     /// Eine geplante Mitteilung (Kennung, Zeitpunkt, Text).
@@ -232,7 +327,9 @@ enum Watering {
         var again: [Date: [String]] = [:]
         var feed: [Date: [String]] = [:]
         for plant in plants {
-            let dates = reminderDates(lastWatered: plant.waterAnchor, everyDays: plant.waterEveryDays, hour: hour, now: now, calendar: calendar)
+            let next = wateringDue(anchor: plant.waterAnchor, everyDays: plant.waterEveryDays, seasonal: plant.watersLessInWinter,
+                                   region: region, calendar: calendar)
+            let dates = next.map { reminderDates(lastWatered: nil, everyDays: 0, hour: hour, now: now, calendar: calendar, due: $0) } ?? []
             for (index, date) in dates.enumerated() {
                 if index == 0 { water[date, default: []].append(plant.name) } else { again[date, default: []].append(plant.name) }
             }
@@ -273,41 +370,64 @@ enum Watering {
     @MainActor private static var planning = 0
 
     @MainActor
-    static func cancelAllReminders(cases: [DoctorCase] = []) {
+    static func cancelAllReminders(cases: [DoctorCase] = [], center: ReminderCenter = SystemReminders()) {
         planning += 1
-        let ids = reminderIDs + cases.map { DoctorCase.reminderID($0.number) }
-        Reminders.cancel(ids)
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
+        center.remove(reminderIDs + cases.map { DoctorCase.reminderID($0.number) })
     }
 
     /// Alle Gieß- und Düngeerinnerungen aus dem Bestand neu planen (lokale Mitteilungen, nichts verlässt das Gerät).
     @MainActor
-    static func scheduleAll(context: ModelContext) async {
-        cancelAllReminders()
+    static func scheduleAll(context: ModelContext, center: ReminderCenter = SystemReminders(), defaults: UserDefaults = .standard) async {
+        cancelAllReminders(center: center)
         let mine = planning
-        let defaults = UserDefaults.standard
         guard defaults.bool(forKey: Household.remindersKey) else { return }
         let hour = defaults.object(forKey: Household.reminderHourKey) as? Int ?? 8
         let plants = ((try? context.fetch(FetchDescriptor<Specimen>())) ?? []).filter(\.inGarden).map { plant in
             ReminderPlant(name: plant.displayName, waterAnchor: plant.waterAnchor, waterEveryDays: plant.waterEveryDays,
                           fertilizeAnchor: plant.fertilizeAnchor, fertilizeEveryDays: plant.fertilizeEveryDays,
-                          winterPause: plant.pausesFeedingInWinter)
+                          winterPause: plant.pausesFeedingInWinter, watersLessInWinter: plant.watersLessInWinter)
         }
         for reminder in plannedReminders(plants, hour: hour) {
             guard mine == planning else { return }
-            await Reminders.scheduleOnce(id: reminder.id, at: reminder.date, title: AppRecipe.displayName, body: reminder.body)
+            await center.add(id: reminder.id, at: reminder.date, body: reminder.body)
         }
     }
 
-    /// Nachkontrolle eines Falls neu vormerken (18 Uhr am Kontrolltag); geschlossen oder schon vorbei: keine.
+    /// Bei jedem Öffnen der App: mit der Erlaubnis von iOS abgleichen, dann Gießen, Düngen und offene Nachkontrollen neu planen. So kommt
+    /// auch alles nach, was angelegt wurde, solange Mitteilungen verboten waren.
     @MainActor
-    static func scheduleRecheck(_ item: DoctorCase) async {
-        let id = DoctorCase.reminderID(item.number)
-        Reminders.cancel([id])
+    static func refresh(context: ModelContext, center: ReminderCenter = SystemReminders(), defaults: UserDefaults = .standard) async {
+        let promise = await center.promise()
+        ReminderAccess.sync(promise: promise, defaults: defaults)
+        await scheduleAll(context: context, center: center, defaults: defaults)
+        guard promise == .sure else { return }
+        let rechecks = ((try? context.fetch(FetchDescriptor<DoctorCase>())) ?? []).compactMap { plannedRecheck(for: $0) }
+        for recheck in rechecks {
+            center.remove([recheck.id])
+            await center.add(id: recheck.id, at: recheck.date, body: recheck.body)
+        }
+    }
+
+    /// Mitteilung zur Nachkontrolle: 18 Uhr am Kontrolltag; Fall geschlossen oder Termin schon vorbei: keine.
+    static func plannedRecheck(for item: DoctorCase, now: Date = .now, calendar: Calendar = .current) -> PlannedReminder? {
         guard item.isOpen, let day = item.recheckAt,
-              let date = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: day) else { return }
-        let name = item.diagnosis?.shownName ?? T("plant.generic")
-        await Reminders.scheduleOnce(id: id, at: date, title: AppRecipe.displayName, body: T("rem.recheck", name))
+              let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
+        return PlannedReminder(id: DoctorCase.reminderID(item.number), date: date,
+                               body: T("rem.recheck", item.diagnosis?.shownName ?? T("plant.generic")))
+    }
+
+    /// Nachkontrolle eines Falls neu vormerken.
+    @MainActor
+    static func scheduleRecheck(_ item: DoctorCase, center: ReminderCenter = SystemReminders()) async {
+        cancelRecheck(number: item.number, center: center)
+        guard let planned = plannedRecheck(for: item) else { return }
+        await center.add(id: planned.id, at: planned.date, body: planned.body)
+    }
+
+    /// Nachkontrolle absagen, auch wenn die Mitteilung schon auf dem Sperrbildschirm liegt.
+    @MainActor
+    static func cancelRecheck(number: Int, center: ReminderCenter = SystemReminders()) {
+        center.remove([DoctorCase.reminderID(number)])
     }
 
     /// Was beim Speichern in den Garten mit den Mitteilungen passiert (Blattkunde-P4):
@@ -324,14 +444,11 @@ enum Watering {
     /// Beim Garten-Speichern: Mitteilungen erfragen und die Erinnerungen einschalten (vorher waren sie ab Werk aus).
     /// Abgelehnt oder in iOS verboten → Hinweis mit Knopf „Einstellungen öffnen“ (Garten und Profil).
     @MainActor
-    static func offerRemindersIfNeeded() async {
-        let defaults = UserDefaults.standard
+    static func offerRemindersIfNeeded(center: ReminderCenter = SystemReminders(), defaults: UserDefaults = .standard) async {
         let choice = defaults.object(forKey: Household.remindersKey) as? Bool
-        let step = gardenSaveStep(choice: choice, promise: await ReminderAccess.promise())
+        let step = gardenSaveStep(choice: choice, promise: await center.promise())
         if step.ask {
-            let granted = await Reminders.requestPermission()
-            defaults.set(granted, forKey: Household.remindersKey)
-            defaults.set(!granted, forKey: Household.blockedKey)
+            ReminderAccess.store(granted: await center.requestPermission(), defaults: defaults)
         } else if step.showsHint {
             defaults.set(true, forKey: Household.blockedKey)
         }
@@ -344,12 +461,25 @@ enum Household {
     static let reminderHourKey = "pflanzen.reminderHour"
     /// Mitteilungen in iOS verboten: Garten zeigt einen Hinweis mit Weg in die Einstellungen, bis er geschlossen wird.
     static let blockedKey = "pflanzen.reminders.blocked"
+    /// Erinnerungen gewünscht, aber von iOS verboten: Sobald iOS sie erlaubt, schaltet die App sie ein und plant alles nach.
+    static let wantedKey = "pflanzen.reminders.wanted"
     /// Zählt jede Änderung des Haushalts mit, damit offene Seiten ihre Gift-Hinweise sofort neu zeichnen.
     static let revisionKey = "pflanzen.household.revision"
 
     /// Alle eigenen Einstellungen löschen („Alle Daten löschen“). Die Sprache bleibt: Sie ist keine Angabe über den Haushalt.
     static func eraseSettings(defaults: UserDefaults = .standard) {
-        for key in [remindersKey, reminderHourKey, blockedKey, revisionKey] { defaults.removeObject(forKey: key) }
+        for key in [remindersKey, reminderHourKey, blockedKey, wantedKey, revisionKey] { defaults.removeObject(forKey: key) }
+    }
+
+    /// „Alle Daten löschen“: Pflanzen, Fälle, Einstellungen der App und alle Mitteilungen, geplante wie schon angezeigte (Blattkunde-P5).
+    @MainActor
+    static func eraseAll(context: ModelContext, cases: [DoctorCase], center: ReminderCenter = SystemReminders(),
+                         defaults: UserDefaults = .standard) {
+        Watering.cancelAllReminders(cases: cases, center: center)
+        eraseSettings(defaults: defaults)
+        try? context.deleteEach(Specimen.self)
+        try? context.deleteEach(DoctorCase.self)
+        try? context.save()
     }
 
     /// Lebt jemand im Haushalt, für den Gift-Hinweise zählen?

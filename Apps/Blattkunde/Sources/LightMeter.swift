@@ -12,7 +12,8 @@ enum LightMath {
         return max(0, 2.5 * pow(2, ev100))
     }
 
-    /// Stufe für Pflanzen: 0 dunkel, 1 Schatten, 2 Halbschatten, 3 hell indirekt, 4 Sonne.
+    /// Stufe für Pflanzen, dieselbe Skala wie `light_level` der KI: 0 dunkel, 1 Schatten, 2 hell ohne direkte Sonne,
+    /// 3 etwas direkte Sonne, 4 volle Sonne.
     static func level(lux: Double) -> Int {
         switch lux {
         case ..<300: return 0

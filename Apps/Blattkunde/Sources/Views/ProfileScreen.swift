@@ -18,6 +18,8 @@ struct ProfileScreen: View {
     @State private var notificationsBlocked = false
     /// Hinweis mit „×“ geschlossen; erscheint wieder, wenn man Erinnerungen erneut einschaltet und iOS sie verbietet.
     @State private var hintDismissed = false
+    /// Nur für Bildschirmfotos (`-shotPoison YES`): öffnet die Nummern bei Vergiftung.
+    @State private var shotPoison = UserDefaults.standard.bool(forKey: "shotPoison")
     @Environment(\.scenePhase) private var scenePhase
     /// Linker Rand der Listenzeilen, gemessen am Titel (je nach iPhone 16 oder 20): Fotos und Hinweis halten denselben.
     @State private var edge: CGFloat = 20
@@ -48,21 +50,9 @@ struct ProfileScreen: View {
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
-                    Toggle(T("profile.reminders"), isOn: $reminders)
+                    // Nur ein Tipp des Nutzers kommt hier an; schaltet iOS die Mitteilungen ab, bleibt der Wunsch gemerkt.
+                    Toggle(T("profile.reminders"), isOn: Binding(get: { reminders }, set: { toggleReminders($0) }))
                         .tint(Herb.jade)
-                        .onChange(of: reminders) { _, on in
-                            Task {
-                                // Einschalten fragt jedes Mal neu; verbietet iOS es, steht ein ehrlicher Hinweis darunter.
-                                if on {
-                                    let granted = await Reminders.requestPermission()
-                                    let step = ReminderAccess.afterToggle(granted: granted)
-                                    reminders = step.remindersOn
-                                    notificationsBlocked = step.showsHint
-                                    if step.showsHint { hintDismissed = false }
-                                }
-                                await rescheduleAll()
-                            }
-                        }
                     if notificationsBlocked && !hintDismissed {
                         NotificationsBlockedHint(onDismiss: { hintDismissed = true })
                             .listRowInsets(EdgeInsets(top: 8, leading: edge, bottom: 8, trailing: edge))
@@ -102,6 +92,7 @@ struct ProfileScreen: View {
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
+                    PoisonHelpRow()
                     Text(T("profile.note"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -116,6 +107,7 @@ struct ProfileScreen: View {
             .contentMargins(.bottom, 110, for: .scrollContent)
             .toolbar(.hidden, for: .navigationBar)
             .task { await checkNotifications() }
+            .sheet(isPresented: $shotPoison) { PoisonHelpView() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await checkNotifications() } }
             }
@@ -157,12 +149,28 @@ struct ProfileScreen: View {
                    inset: inset)
     }
 
+    /// Einschalten fragt jedes Mal neu; verbietet iOS es, steht ein ehrlicher Hinweis darunter.
+    private func toggleReminders(_ on: Bool) {
+        guard on else {
+            ReminderAccess.switchOff()
+            Task { await rescheduleAll() }
+            return
+        }
+        reminders = true
+        Task {
+            let step = ReminderAccess.afterToggle(granted: await Reminders.requestPermission())
+            ReminderAccess.store(granted: step.remindersOn)
+            notificationsBlocked = step.showsHint
+            if step.showsHint { hintDismissed = false }
+            await rescheduleAll()
+        }
+    }
+
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.
     @MainActor private func checkNotifications() async {
-        let blocked = ReminderAccess.showsHint(promise: await ReminderAccess.promise())
-        notificationsBlocked = blocked
-        if blocked && reminders { reminders = false }
-        if !blocked { UserDefaults.standard.set(false, forKey: Household.blockedKey) }
+        let promise = await ReminderAccess.promise()
+        notificationsBlocked = ReminderAccess.showsHint(promise: promise)
+        if ReminderAccess.sync(promise: promise) { await rescheduleAll() }
     }
 
     /// Welche Gartenpflanzen für dieses Mitglied giftig oder unbekannt sind; nichts davon, dann keine Zeile.
@@ -202,32 +210,10 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        // Auch alle Mitteilungen (geplante und schon angezeigte) und die Einstellungen der App (Blattkunde-P5).
-        Watering.cancelAllReminders(cases: cases)
-        Household.eraseSettings()
-        try? context.deleteEach(Specimen.self)
-        try? context.deleteEach(DoctorCase.self)
-        try? context.save()
+        Household.eraseAll(context: context, cases: cases)
         badges.reset()
     }
-}
 
-/// Mitteilungs-Erlaubnis (Blattkunde-P4), getestet in BlattkundeTests.
-enum ReminderAccess {
-    /// Nach dem Einschalten im Profil: erlaubt → an; verboten → aus und Hinweis mit Weg in die Einstellungen.
-    static func afterToggle(granted: Bool) -> (remindersOn: Bool, showsHint: Bool) { (granted, !granted) }
-
-    /// Hinweis zeigen, solange iOS Mitteilungen verbietet.
-    static func showsHint(promise: Reminders.Promise) -> Bool { promise == .none }
-
-    /// Nur für Bildschirmfotos (`-shotNotifDenied YES`): tut so, als hätte iOS Mitteilungen verboten (Blattkunde-P4).
-    static var simulatesDenied: Bool { UserDefaults.standard.bool(forKey: "shotNotifDenied") }
-
-    /// Was iOS für Mitteilungen erlaubt; beim Bildschirmfoto-Startargument „verboten“.
-    static func promise() async -> Reminders.Promise {
-        if simulatesDenied { return .none }
-        return await Reminders.promise()
-    }
 }
 
 /// Abzeichen als Zeilen: Zeichen, Name, Erklärung; noch nicht verdiente blass mit Schloss.

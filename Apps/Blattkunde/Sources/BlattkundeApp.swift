@@ -14,12 +14,7 @@ struct BlattkundeApp: App {
     /// Dienste des Kerns mit allen Texten in der gewählten Sprache (Blattkunde-P6).
     @MainActor private static func services() -> CoreServices {
         CoreText.apply(language: PlantLanguage.effective, overrides: AppRecipe.coreTexts)
-        // Ein Beispiel für beide Abläufe (Bestimmen und Doktor): die Datei enthält die Felder beider Antworten.
-        // Je Sprache eine Datei; `DemoPlant.json` ist Deutsch und springt ein, falls eine fehlt.
-        let file = Bundle.main.url(forResource: "DemoPlant-\(PlantLanguage.effective)", withExtension: "json")
-            ?? Bundle.main.url(forResource: "DemoPlant", withExtension: "json")
-        let demo = file.flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult())
     }
 
     var body: some Scene {

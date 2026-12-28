@@ -1,5 +1,14 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
+## Stand 28.12.2026 – Mängel M1–M6, K1–K9 der Nachprüfung (Bauer Lauf 1)
+- `PlantText.swift`: feste Prüfung der KI-Sätze in allen acht Sprachen (nie „essbar“/Heilwirkung; „ungiftig“ nur bei sicherer, stimmiger Bestimmung).
+  Seiten zeigen immer `PlantID.shown` / `Diagnosis.shown`, gespeichert bleibt die Antwort der KI.
+- `ReminderCenter.swift`: Mitteilungszentrale austauschbar (Tests mit Ersatz), Wunsch `pflanzen.reminders.wanted`; `Watering.refresh` plant bei jedem Öffnen alles nach.
+- Winter: Vorschlag der KI = Sommerwert, im Winter anderthalbfach (eigene vorsichtige Annahme, keine amtliche Zahl); eigener Abstand bleibt.
+- `PoisonHelp.swift`: Nummern je Land mit Fundstelle, Stand im Feld `checkedOn`. Vor jeder Veröffentlichung nachschlagen und das Datum nachziehen.
+- Beispiel-Antwort nur noch mit `-shotScan YES`; ohne Adresse des Dienstes kommt eine ehrliche Meldung.
+- Wochenstreifen `WeekStrip.swift` wieder im Garten, unter der Fotowand. Neue Bilder: z2c, z5, z5b, gross-woche, gross-vergiftung, dunkel-woche.
+
 ## Stand 24.12.2026 – Abschlussprüfung (nicht gebaut, keine Fotos: kein Mac in der Arbeitsumgebung)
 - Lauf-3-Rest: D13 (Mitteilung zum Gratis-Test ehrlich), P2, P6, D3, D9, D10 über den neuen Kern (Einzelheiten APP.md). D15 bis D17 waren schon erledigt.
 - Neu gefunden und behoben: „ungiftig“ nur bei sicherer Bestimmung; „In meinen Garten“ trägt kein Gießen mehr ein; eine Sammel-Mitteilung am Tag

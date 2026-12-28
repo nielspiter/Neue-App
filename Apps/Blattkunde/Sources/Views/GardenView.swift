@@ -74,6 +74,11 @@ struct GardenView: View {
                         emptyState
                     } else if isGarden {
                         gardenWall
+                        if shown.contains(where: { $0.waterEveryDays > 0 || $0.fertilizeEveryDays > 0 }) {
+                            WeekStrip(plants: shown, today: today)
+                                .padding(.horizontal, 20)
+                                .padding(.top, 24)
+                        }
                     } else {
                         PhotoWall(items: shown, height: typeSize.isAccessibilitySize ? 300 : 240) { herbarTile($0) }
                     }
@@ -86,6 +91,8 @@ struct GardenView: View {
                 }
                 .padding(.bottom, 110)
             }
+            // Nur für Bildschirmfotos (`-shotGardenEnd YES`): beginnt unten, beim Wochenstreifen.
+            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotGardenEnd") ? .bottom : nil)
             .herbSheet()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showsLight) { LightMeterView() }
@@ -343,7 +350,7 @@ enum WaterSummary {
         let today = calendar.startOfDay(for: now)
         // Jede Pflanze zählt nur an ihrem nächsten Gießtag; überfällige zählen für heute.
         let dueDays: [Date] = plants.compactMap { plant in
-            guard let due = Watering.nextDue(lastWatered: plant.waterAnchor, everyDays: plant.waterEveryDays) else { return nil }
+            guard let due = Watering.nextDue(for: plant) else { return nil }
             return max(calendar.startOfDay(for: due), today)
         }
         for day in Watering.weekDays(now: now) where day >= today {
@@ -388,14 +395,14 @@ struct SpecimenDetailView: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if let analysis = specimen.analysis {
-                    ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
+                    ToxicBand(analysis)
                 }
                 VStack(alignment: .leading, spacing: 28) {
                     if let analysis = specimen.analysis {
                         if specimen.inGarden { waterButton }
                         PhotoHistory(specimen: specimen, onAdd: { showsCamera = true }, onRemove: removePhoto)
                         if specimen.inGarden { waterBlock }
-                        careBlock(analysis.care)
+                        careBlock(analysis.shown.care)
                         nameBlock
                         if !specimen.careLog.isEmpty { historyBlock }
                         facts(analysis)
@@ -611,20 +618,29 @@ struct SpecimenDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Neuer Abstand plant die Erinnerung sofort neu (Blattkunde-P4).
             // 0 = kein Gießplan (z. B. draußen im Beet); gespeichert als -1, damit der Vorschlag der KI nicht zurückkommt.
-            Stepper(value: Binding(get: { specimen.waterEveryDays }, set: { specimen.waterEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
-                    in: 0...60) {
+            // Gezeigt wird der Abstand, der heute gilt (im Winter länger); wer ihn ändert, bestimmt ihn fürs ganze Jahr.
+            let interval = Watering.interval(for: specimen, now: today)
+            Stepper(value: Binding(get: { interval }, set: { specimen.waterEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
+                    in: 0...90) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(specimen.waterEveryDays > 0 ? TN("care.every", specimen.waterEveryDays, specimen.waterEveryDays) : T("water.noplan"))
+                    Text(interval > 0 ? TN("care.every", interval, interval) : T("water.noplan"))
                         .font(HerbFont.scaled(17)).foregroundStyle(Herb.ink)
-                    if specimen.waterEveryDays > 0 {
+                    if interval > 0 {
                         Text(T("detail.water.next", Watering.dueLabel(for: specimen, now: today)))
                             .font(HerbFont.scaled(15)).foregroundStyle(Herb.mute)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 12)
-            HairLine()
+            .padding(.top, 12)
+            if interval > 0 {
+                Text(Watering.checkText(seasonal: specimen.watersLessInWinter, now: today))
+                    .font(HerbFont.scaled(15))
+                    .foregroundStyle(Herb.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
+            HairLine().padding(.top, 12)
             // Eigener Abstand in Wochen-Schritten; 0 = kein Dünger. Ohne Düngebedarf nie „fällig“ (Blattkunde-P7).
             Stepper(value: Binding(get: { specimen.fertilizeEveryDays }, set: { specimen.fertilizeEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
                     in: 0...126, step: 7) {

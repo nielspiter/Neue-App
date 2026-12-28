@@ -78,7 +78,7 @@ struct CurrentCase: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let diagnosis = doctorCase.diagnosis {
+            if let diagnosis = doctorCase.diagnosis?.shown {
                 CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
                     .frame(height: typeSize.isAccessibilitySize ? 340 : 380)
                 CaseTitle(diagnosis: diagnosis, headline: doctorCase.headline).padding(.horizontal, 20).padding(.top, 16)
@@ -112,7 +112,7 @@ struct QuickFix: View {
 extension DoctorCase {
     /// Überschrift des Falls: anfangs das Problem; mit Kontrollfoto, was sich verändert hat, sonst von wann das neue Foto ist.
     var headline: String {
-        guard let latest = followUps.last else { return diagnosis?.problem ?? "" }
+        guard let latest = followUps.last else { return diagnosis?.shown.problem ?? "" }
         if let note = latest.note, !note.isEmpty { return note }
         return T("doc.progress.photo", latest.date.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
     }
@@ -257,10 +257,11 @@ struct CaseSheet: View {
             if showsQuickFix, !diagnosis.quickFix.isEmpty {
                 QuickFix(text: diagnosis.quickFix)
             }
-            if !diagnosis.steps.isEmpty {
+            if diagnosis.steps.contains(where: { !$0.isEmpty }) {
                 VStack(alignment: .leading, spacing: 2) {
                     SectionTitle(T("doc.steps"))
-                    ForEach(Array(diagnosis.steps.enumerated()), id: \.offset) { index, step in
+                    // Leer = von der Prüfung zurückgehalten; die Nummern der abgehakten Schritte bleiben gleich.
+                    ForEach(Array(diagnosis.steps.enumerated()).filter { !$0.element.isEmpty }, id: \.offset) { index, step in
                         let done = doneSteps.contains(index)
                         Button {
                             if done { doneSteps.remove(index) } else { doneSteps.insert(index) }
@@ -333,7 +334,10 @@ struct CaseSheet: View {
 /// Ergebnis der Diagnose direkt nach den Fotos.
 struct DiagnosisResultView: View {
     let image: UIImage
-    let diagnosis: Diagnosis
+    /// Schon geprüft (`Diagnosis.shown`).
+    private let diagnosis: Diagnosis
+    /// Die Antwort der KI, wie sie gespeichert wird.
+    private let raw: Diagnosis
     let isDemo: Bool
     /// Hinweis ganz oben, z. B. wenn ein ergänztes Foto kein neues Ergebnis gebracht hat.
     var note: String?
@@ -343,6 +347,19 @@ struct DiagnosisResultView: View {
     /// Das Ergebnis ist auf dem Bildschirm.
     var onShown: () -> Void = {}
     let onDone: (Bool) -> Void
+
+    init(image: UIImage, diagnosis: Diagnosis, isDemo: Bool, note: String? = nil, onAddPhoto: ((UIImage) -> Void)?,
+         onRetake: @escaping () -> Void, onShown: @escaping () -> Void = {}, onDone: @escaping (Bool) -> Void) {
+        self.image = image
+        self.raw = diagnosis
+        self.diagnosis = diagnosis.shown
+        self.isDemo = isDemo
+        self.note = note
+        self.onAddPhoto = onAddPhoto
+        self.onRetake = onRetake
+        self.onShown = onShown
+        self.onDone = onDone
+    }
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -358,6 +375,7 @@ struct DiagnosisResultView: View {
     @State private var addedPhoto: UIImage?
     /// Vergebene Fallnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Fall an.
     @State private var savedNumber: Int?
+    @State private var saveFailed = false
 
     private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: cases.map(\.number)) }
 
@@ -379,10 +397,13 @@ struct DiagnosisResultView: View {
                 recheckBlock
                 if isLarge { saveButton }
                 retakeBlock
-                Text(T("doc.disclaimer"))
-                    .font(HerbFont.scaled(15))
-                    .foregroundStyle(Herb.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("doc.disclaimer"))
+                        .font(HerbFont.scaled(15))
+                        .foregroundStyle(Herb.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                    PoisonHelpRow()
+                }
             }
             .padding(20)
             // Der weiche Rand über dem festen Knopf deckt sonst die letzte Zeile halb zu.
@@ -398,6 +419,9 @@ struct DiagnosisResultView: View {
             }
         }
         .onAppear(perform: onShown)
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(coreText("common.ok")) {}
+        } message: { Text(T("save.failed.body")) }
         .fullScreenCover(isPresented: $showsCamera, onDismiss: {
             guard let photo = addedPhoto else { return }
             addedPhoto = nil
@@ -458,13 +482,15 @@ struct DiagnosisResultView: View {
     }
 
     private func save() {
-        guard savedNumber == nil else { return }
+        guard savedNumber == nil, Keep.canSave(isDemo: isDemo) else { return }
         let number = nextNumber
-        savedNumber = number
-        let item = DoctorCase(number: number, diagnosis: diagnosis, photo: PhotoStore.jpeg(image))
+        let item = DoctorCase(number: number, diagnosis: raw, photo: PhotoStore.jpeg(image))
         item.doneSteps = doneSteps
-        context.insert(item)
-        try? context.save()
+        guard Keep.insert(item, context: context) else {
+            saveFailed = true
+            return
+        }
+        savedNumber = number
         Achievements.evaluate(specimens: specimens, cases: cases + [item], badges: badges)
         Task {
             if await Reminders.requestPermission() { await Watering.scheduleRecheck(item) }
@@ -491,21 +517,21 @@ struct CaseDetailView: View {
 
     var body: some View {
         PhotoPage(headerHeight: 340) { _ in
-            if let diagnosis = doctorCase.diagnosis {
+            if let diagnosis = doctorCase.diagnosis?.shown {
                 CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
             } else {
                 Herb.card
             }
         } content: {
             VStack(alignment: .leading, spacing: 20) {
-                if let diagnosis = doctorCase.diagnosis {
+                if let diagnosis = doctorCase.diagnosis?.shown {
                     CaseTitle(diagnosis: diagnosis, headline: doctorCase.headline,
                               before: doctorCase.followUps.isEmpty ? nil : diagnosis.problem)
                     if !diagnosis.quickFix.isEmpty { QuickFix(text: diagnosis.quickFix) }
                 }
                 // Die eine Handlung steht vor den Ursachen, damit sie ohne Rollen ganz über der Menüleiste liegt.
                 if doctorCase.isOpen { followUpAction }
-                if let diagnosis = doctorCase.diagnosis {
+                if let diagnosis = doctorCase.diagnosis?.shown {
                     CaseSheet(diagnosis: diagnosis,
                               doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }),
                               showsQuickFix: false)
@@ -627,7 +653,7 @@ struct CaseDetailView: View {
 
     /// Erst die Seite schließen, dann löschen: Auf der Seite darf kein gelöschter Fall mehr stehen.
     private func delete() {
-        Reminders.cancel([DoctorCase.reminderID(doctorCase.number)])
+        Watering.cancelRecheck(number: doctorCase.number)
         let store = context
         let item = doctorCase
         dismiss()

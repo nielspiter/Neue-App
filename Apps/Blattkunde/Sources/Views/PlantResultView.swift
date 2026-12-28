@@ -7,7 +7,10 @@ import PhotoCore
 /// Bestimmung unsicher ist, erst das fehlende Foto.
 struct PlantResultView: View {
     let image: UIImage
-    let analysis: PlantID
+    /// Schon geprüft (`PlantID.shown`): Kein Satz der KI verspricht hier Essbarkeit oder gibt bei Unsicherheit Entwarnung.
+    private let analysis: PlantID
+    /// Die Antwort der KI, wie sie gespeichert wird.
+    private let raw: PlantID
     let isDemo: Bool
     /// Hinweis ganz oben, z. B. wenn ein ergänztes Foto kein neues Ergebnis gebracht hat.
     var note: String?
@@ -19,6 +22,19 @@ struct PlantResultView: View {
     /// Wo der Beleg jetzt liegt, „garden“ oder „herbar“ (nil = nur schließen).
     let onDone: (String?) -> Void
 
+    init(image: UIImage, analysis: PlantID, isDemo: Bool, note: String? = nil, onAddPhoto: ((UIImage) -> Void)?,
+         onRetake: @escaping () -> Void, onShown: @escaping () -> Void = {}, onDone: @escaping (String?) -> Void) {
+        self.image = image
+        self.raw = analysis
+        self.analysis = analysis.shown
+        self.isDemo = isDemo
+        self.note = note
+        self.onAddPhoto = onAddPhoto
+        self.onRetake = onRetake
+        self.onShown = onShown
+        self.onDone = onDone
+    }
+
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -29,6 +45,8 @@ struct PlantResultView: View {
     /// Vergebene Belegnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Beleg an.
     @State private var savedNumber: Int?
     @State private var isScrolled = false
+    @State private var asksWatered = false
+    @State private var saveFailed = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -39,12 +57,12 @@ struct PlantResultView: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: isLarge ? 316 : 404, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 290) { top in
+            PhotoPage(headerHeight: isLarge ? 316 : 356, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 340) { top in
                 photo(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
                     FirstBlock {
-                        ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
+                        ToxicBand(raw)
                         VStack(alignment: .leading, spacing: 20) {
                             if let note { quiet(note) }
                             if analysis.asksForMorePhotos { morePhoto }
@@ -73,6 +91,16 @@ struct PlantResultView: View {
             }
         }
         .onAppear(perform: onShown)
+        .confirmationDialog(T("watered.ask"), isPresented: $asksWatered, titleVisibility: .visible) {
+            Button(T("watered.ask.today")) { save(inGarden: true, wateredDaysAgo: 0) }
+            Button(T("watered.ask.yesterday")) { save(inGarden: true, wateredDaysAgo: 1) }
+            Button(T("watered.ask.days")) { save(inGarden: true, wateredDaysAgo: 3) }
+            Button(T("watered.ask.week")) { save(inGarden: true, wateredDaysAgo: 7) }
+            Button(T("watered.ask.skip")) { save(inGarden: true) }
+        }
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(coreText("common.ok")) {}
+        } message: { Text(T("save.failed.body")) }
         .fullScreenCover(isPresented: $showsCamera, onDismiss: {
             // Erst nach dem Schließen der Kamera weiter: Die neue Auswertung ersetzt diese Seite.
             guard let photo = addedPhoto else { return }
@@ -163,6 +191,9 @@ struct PlantResultView: View {
         }
     }
 
+    /// Der Abstand, der jetzt gilt: Die KI nennt einen Sommerwert, im Winter rechnet die App ihn um.
+    private var interval: Int { Watering.interval(everyDays: raw.care.waterEveryDays, seasonal: true) }
+
     private func careLink(_ reader: ScrollViewProxy) -> some View {
         Button {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { reader.scrollTo(Self.careID, anchor: .top) }
@@ -171,8 +202,8 @@ struct PlantResultView: View {
                 HairLine()
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        if analysis.care.waterEveryDays > 0 {
-                            Text(TN("result.water", analysis.care.waterEveryDays, analysis.care.waterEveryDays))
+                        if interval > 0 {
+                            Text(TN("result.water", interval, interval))
                                 .font(HerbFont.scaled(20, weight: .semibold)).foregroundStyle(Herb.ink)
                         }
                         Text(analysis.lookalikes.isEmpty ? T("result.more.care") : T("result.more"))
@@ -199,6 +230,7 @@ struct PlantResultView: View {
                 recognised
                 SectionTitle(T("care.sheet"))
                 careLine(T("care.water"), analysis.care.water)
+                if interval > 0 { quiet(Watering.checkText(seasonal: true)) }
                 careLine(T("care.light"), analysis.care.light)
                 careLine(T("care.soil"), analysis.care.soil)
                 careLine(T("care.temperature"), analysis.care.temperature)
@@ -210,6 +242,8 @@ struct PlantResultView: View {
                 if !analysis.family.isEmpty { quiet(T("result.family", analysis.family)) }
                 if !analysis.toxicity.source.isEmpty { quiet(T("tox.source", analysis.toxicity.source)) }
                 quiet(T("result.disclaimer"))
+                // Sonst steht dieselbe Zeile schon im Giftfeld.
+                if analysis.toxicity.worst == .safe { PoisonHelpRow() }
             }
         }
         .padding(.top, 8)
@@ -222,7 +256,7 @@ struct PlantResultView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.commonName).font(HerbFont.scaled(17, weight: .semibold))
                     if !item.botanicalName.isEmpty { Text(item.botanicalName).font(HerbFont.botanical(15)).foregroundStyle(Herb.mute) }
-                    Text(item.difference).font(HerbFont.scaled(17))
+                    if !item.difference.isEmpty { Text(item.difference).font(HerbFont.scaled(17)) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(Herb.ink)
@@ -249,11 +283,11 @@ struct PlantResultView: View {
                     Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
                 }
                 .buttonStyle(BlockButtonStyle())
-                Button { save(inGarden: true) } label: { Text(T("result.garden")) }
+                Button(action: addToGarden) { Text(T("result.garden")) }
                     .buttonStyle(OutlineButtonStyle())
                     .padding(.top, 6)
             } else {
-                Button { save(inGarden: true) } label: { Text(T("result.garden")) }
+                Button(action: addToGarden) { Text(T("result.garden")) }
                     .buttonStyle(BlockButtonStyle())
             }
             Button { save(inGarden: false) } label: {
@@ -267,13 +301,23 @@ struct PlantResultView: View {
         }
     }
 
-    private func save(inGarden: Bool) {
+    /// Erst fragen, wann zuletzt gegossen wurde: Sonst begänne der Plan heute, obwohl die Pflanze vielleicht seit einer Woche trocken steht.
+    private func addToGarden() {
         guard savedNumber == nil else { return }
+        if raw.care.waterEveryDays > 0 { asksWatered = true } else { save(inGarden: true) }
+    }
+
+    /// `daysAgo` = vor so vielen Tagen gegossen; `nil` = nicht angegeben, der Plan zählt ab heute.
+    private func save(inGarden: Bool, wateredDaysAgo daysAgo: Int? = nil) {
+        guard savedNumber == nil, Keep.canSave(isDemo: isDemo) else { return }
         let number = nextNumber
+        let specimen = Specimen(number: number, analysis: raw, photo: PhotoStore.jpeg(image), inGarden: inGarden)
+        if let daysAgo, let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) { specimen.begin(lastWatered: day) }
+        guard Keep.insert(specimen, context: context) else {
+            saveFailed = true
+            return
+        }
         savedNumber = number
-        let specimen = Specimen(number: number, analysis: analysis, photo: PhotoStore.jpeg(image), inGarden: inGarden)
-        context.insert(specimen)
-        try? context.save()
         Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
         core.notePositiveMoment()
         Task {

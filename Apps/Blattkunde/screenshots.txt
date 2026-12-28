@@ -24,8 +24,11 @@ light
 z1-gegossen -shotStage 2 -seedDemo YES -shotWatered YES
 z2-garten -shotStage 2 -seedDemo YES -startTab garden
 z2b-garten-mitteilungen-verboten -shotStage 2 -seedDemo YES -startTab garden -shotNotifDenied YES
+z2c-woche -shotStage 2 -seedDemo YES -startTab garden -shotGardenEnd YES
 z3-profil -shotStage 2 -seedDemo YES -startTab profile
 z3b-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
+z5-vergiftung -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (de) -AppleLocale de_DE
+z5b-vergiftung-nl -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -AppleLanguages (nl) -AppleLocale nl_NL
 d1-doktor -shotStage 2 -seedDemo YES -startTab doctor
 d2-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
 d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -qaPhoto doctor-0
@@ -41,6 +44,8 @@ gross-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar 
 gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -qaPhoto doctor-0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-doktor -shotStage 2 -seedDemo YES -startTab doctor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-woche -shotStage 2 -seedDemo YES -startTab garden -shotGardenEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-vergiftung -shotStage 2 -seedDemo YES -startTab profile -shotPoison YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Fremdsprachen auf den engsten Seiten: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.
 pl-einstieg -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
@@ -56,6 +61,7 @@ dark
 08-start-dunkel -shotStage 2 -seedDemo YES
 dunkel-einstieg -shotStage 0
 dunkel-garten -shotStage 2 -seedDemo YES -startTab garden
+dunkel-woche -shotStage 2 -seedDemo YES -startTab garden -shotGardenEnd YES
 dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
 dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dunkel-profil -shotStage 2 -seedDemo YES -startTab profile

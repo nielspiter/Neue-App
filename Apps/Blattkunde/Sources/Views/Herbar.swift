@@ -356,11 +356,17 @@ struct ToxicShield: View {
 /// Darunter, was passiert und was zu tun ist.
 struct ToxicBand: View {
     let toxicity: Toxicity
-    /// Bestimmung noch unsicher: „ungiftig“ wurde zurückgehalten (`PlantID.shownToxicity`), der Satz sagt warum.
-    var withholdsSafe = false
+    /// Warum „ungiftig“ zurückgehalten wurde (Bestimmung unsicher oder Angaben widersprüchlich); `nil` = nichts zurückgehalten.
+    let withheld: String?
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Nur über die geprüfte Angabe (`shownToxicity`), nie direkt mit der Antwort der KI.
+    init(_ analysis: PlantID) {
+        toxicity = analysis.shownToxicity
+        withheld = analysis.withholdsSafe ? T(analysis.confidence == "high" ? "tox.conflict" : "tox.unsure") : nil
+    }
 
     private struct Group: Identifiable {
         let id: String
@@ -396,15 +402,16 @@ struct ToxicBand: View {
                 if hasUnknownAtHome, let line = Household.householdLine(toxicity) {
                     Text(line).foregroundStyle(Herb.warn)
                 }
-                if withholdsSafe {
-                    Text(T("tox.unsure")).foregroundStyle(Herb.mute)
+                if let withheld {
+                    Text(withheld).foregroundStyle(Herb.mute)
                 }
+                if detail != nil { PoisonHelpRow() }
             }
             .font(HerbFont.scaled(17))
             .modifier(WholeWords(always: true))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.top, detail == nil && !hasUnknownAtHome && !withholdsSafe ? 0 : 14)
+            .padding(.top, detail == nil && !hasUnknownAtHome && withheld == nil ? 0 : 14)
         }
         .id(householdRevision)
     }
