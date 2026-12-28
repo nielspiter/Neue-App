@@ -20,7 +20,7 @@ enum Z2EntryDay {
     /// Nachprüfung 28.12. (N2): Entwurf eines Foto-Ergebnisses. Es zählt der Zeitpunkt der Aufnahme (Tag, Mahlzeit, Uhrzeit),
     /// nicht der des Öffnens; ohne Aufnahmezeit (Ergebnis direkt nach dem Foto) wie bisher jetzt. Nie in der Zukunft.
     /// `fromLibrary` (K13): Mediathek-Foto ohne gewählten Tag: Die Zeit ist unbekannt, die App fragt vor dem Eintragen.
-    static func photoDraft(day: Date?, slotID: String?, captured: Date?, fromLibrary: Bool = false, now: Date = .now,
+    static func photoDraft(day: Date?, slotID: String?, fromLibrary: Bool = false, captured: Date?, now: Date = .now,
                            slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> BookingDraft {
         guard let captured else {
             let fresh = BookingDraft(day: day, slotID: slotID, now: now, slots: slots, calendar: calendar)

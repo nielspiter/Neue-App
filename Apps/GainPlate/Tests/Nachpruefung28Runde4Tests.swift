@@ -141,7 +141,7 @@ final class Nachpruefung28Runde4Tests: XCTestCase {
     func testLibraryPhotoAsksUntilTheTimeIsChosen() {
         let slots = MealSlots.standard
         func draft(day: Date? = nil, captured: Date? = nil, library: Bool = true) -> BookingDraft {
-            Z2EntryDay.photoDraft(day: day, slotID: nil, captured: captured, fromLibrary: library, now: now, slots: slots)
+            Z2EntryDay.photoDraft(day: day, slotID: nil, fromLibrary: library, captured: captured, now: now, slots: slots)
         }
         XCTAssertTrue(draft().asksWhen)
         XCTAssertTrue(draft(captured: now.addingTimeInterval(-60)).asksWhen)
