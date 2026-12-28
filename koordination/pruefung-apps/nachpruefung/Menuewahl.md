@@ -453,3 +453,57 @@ Bedingung für alle drei: **Kern-Tests einmal grün**, sie sind noch nie gelaufe
 - Echte Antworten der KI und Muttersprachler fehlen weiter.
 
 **Reihenfolge:** L-2-Rest, dann Kern-Tests abwarten und Kern übernehmen, danach K-3, K-2, K-1.
+
+# 28.12., Funktion nach Lauf 5
+
+Stand `5684c0323` gegen `b7666d18b`. Unter Linux mit eigenen, vorher geschriebenen Listen nachgerechnet, dazu gelesen. Ansichten nur gelesen, kein Mac-Bau, keine echte Antwort der KI.
+
+**Urteil: am Quelltext nicht bestanden. 0 schwer, 1 mittel (N-1), 4 klein.** L-2-Rest ist bei den üblichen Legenden behoben, K-2 und K-3 sind deutlich besser. K-1 lässt neue Allergie-Notizen still durch.
+
+## 1. Erste Messung mit neuen Listen in acht Sprachen
+
+| Liste | Ergebnis |
+|---|---|
+| 37 Namen, die nicht „laut Karte“ heißen dürfen | **3 zu Unrecht** |
+| 18 Legenden, die nicht „laut Karte“ heißen dürfen | **1 zu Unrecht** („veganizable“) |
+| 19 wirklich vegane oder vegetarische Namen | 1 fragt unnötig, 1 fällt weg |
+| 16 Legenden, die wirklich vegan meinen | 3 fragen unnötig |
+| 23 Namen, die vegan nur anbieten (Teil der 37) | 8 „vegan möglich“, 8 „erst fragen“, 4 weg, 3 zu Unrecht „laut Karte“ |
+| 50 Notizen mit Allergie oder Unverträglichkeit (Ironie, Tippfehler, gemischte Sprachen) | **0 still**, 35 fragen nur, 15 sortieren aus |
+| 26 harmlose Wünsche | 8 fragen unnötig |
+| 12 Notizen „keine Allergien“, „vertrage ich gut“ | 9 still, 2 fragen, 1 sortiert falsch aus |
+
+Danach habe ich gezielt nach Lücken in K-1 gesucht (54 Notizen): **12 bleiben still.** Das ist kein Alltagswert, zeigt aber das Muster von N-1. Meine Listen aus Lauf 4: „laut Karte“ zu Unrecht 0 von 30 (vorher 2), Namen „vegan erhältlich“ ohne Satzzeichen 1 von 32 (vorher 27), Legenden 0 (vorher 12).
+
+## 2. Mittlerer Mangel
+
+### N-1, mittel: Notiz mit Unverträglichkeit geht still durch
+- **Ablauf:** „Ich möchte laktosearm essen“, „Quiero deslactosado“, „Ich möchte käselos essen“, „Vorrei senzaglutine“, „Ich möchte Milchersatz“: Die App hält das für Lust auf Milch, Käse oder Gluten. Sie fragt nicht und sortiert nichts aus. Ebenso „Ich liebe Fisch 🤢“ und „Ich mag Käse 🚫“. In Lauf 4 fragte sie bei allen fünf Sätzen und beim nachgerechneten Fisch-Beispiel noch.
+- **Älter, dieselbe Folge:** „Ik wil notenvrij eten“, „visvrij“ und „Mam ochotę na bezmleczne“ waren schon in Lauf 4 still. Nachgerechnet: Mit „notenvrij“ steht beim Walnusskuchen „Passt super“, ohne jede Frage.
+- **Ursache:** Ein Wort gilt als Lebensmittel, sobald eines darin steckt (`istZutat`, benutzt in `istNurWunsch`). Was sonst im Wort steht, zählt nicht. Bei „notenvrij“ wird „frei“ erkannt, die Zutat aber nicht, und die Notiz gilt trotzdem als harmlos.
+- **Häufigkeit:** „notenvrij“, „laktosearm“, „bezmleczne“ und „deslactosado“ sind übliche Wörter. Meldet die KI die Unverträglichkeit, wird gefragt. Es müssen also beide irren, aber genau dafür liest das iPhone die Notiz selbst.
+- **Lösung:** Als Wunsch zählt nur ein Wort, das ganz aus einer festen Liste stammt (Fisch, Käse, Garnelen …), nicht ein Wort, in dem es steckt. Jedes „-frei, -vrij, -los, -arm, -ersatz, bez-, des-, senza-“ und jedes Bildzeichen führt zu „erst fragen“. Ein Wort mit „frei“ ohne erkannte Zutat ist nie harmlos.
+- **Test:** die Beispiele oben müssen fragen, „Heute Lust auf Fisch“ und „Ik hou van kaas“ bleiben still.
+
+## 3. Kleine Mängel
+
+- **N-2, „laut Karte vegan“ bei seltenen Angebotswörtern:** „veganizable“ und „veganisierbar“ (auch in Klammern und als Legende), „Burger végan sur commande“, „Gnocchi vegani a scelta“, „Żurek do wyboru wegański“, „Pizza se hace vegana“ (diese nur ohne Satzzeichen). Klein, weil selten; in der Legende zählt sonst nur der reine Wortlaut. Lösung: nur die echten Formen von „vegan“ zulassen, nicht jeden Wortanfang; „commande, scelta, wyboru, hace, fa“ ergänzen. Test: diese Beispiele.
+- **N-3, Bestellkarte bei Allergie und veganer Fassung:** Erst steht „Enthält dieses Gericht Nüsse?“, danach die Bitte um die vegane Fassung. Veganer Ersatz ist oft aus Cashew, Mandel oder Soja. Das Personal kann die Allergiefrage für das normale Gericht beantworten. Lösung: zuerst die vegane Fassung nennen, dann fragen „Enthält diese Fassung …?“. Test: vegan und Nussallergie, Reihenfolge und Wortlaut in acht Sprachen.
+- **N-4, wirklich Veganes verliert:** Die übliche englische Legende „suitable for vegans“ sowie „für Veganer geeignet“ und „vegane Speisen“ führen jetzt zu „erst fragen“; in Lauf 4 zählten sie. „Veganes Gulasch mit Semmelknödeln“ fällt ganz weg, das war schon vorher so. Lösung: „suitable, for, geeignet, für, Speisen“ in die reinen Angaben. Test: diese drei Legenden.
+- **N-5, zu Unrecht ausgesiebt:** „Kein Problem mit Milch“, „Fischallergie habe ich nicht“, „Käse bringt mich nicht um“, „Nüsse vertrage ich gut“ und „Quiero queso que no pica“ (nicht scharf) sortieren die Zutat aus. Die drei davon, die ich mit Lauf 4 verglichen habe (Milch, Fischallergie, „no pica“), taten das schon dort. Ungefährlich, kostet aber Auswahl. Lösung: Verneinung hinter der Zutat lesen, „pica“ streichen. Test: diese fünf.
+
+## 4. Die Fragen im Einzelnen
+
+- **K-1, heikle Sätze:** „Fisch bitte nicht, sonst Notaufnahme“, „Ich liebe Fisch, aber er liebt mich nicht“, „Love cheese, cheese hates me“ und „Ich mag kien Fisch“ fragen alle. Still wird es nur nach dem Muster von N-1. Meldet die KI „ja“ oder „unsicher“, wird immer gefragt.
+- **K-2:** „Keine Allergien“ in acht Sprachen und „Ich habe keine Nussallergie“ bleiben still. „Meine Freundin hat eine Nussallergie, ich nicht“ sortiert Nüsse aus. Das ist gewollt, die Notiz gilt auch für andere am Tisch. Falsche Treffer: N-5.
+- **K-3:** Pizza mit Milch-Kürzel und „V = vegan erhältlich“ bleibt für Veganer mit „laut Karte vegan möglich, bestell es so“. Bei Milchallergie fliegt sie heraus, auch wenn jemand zusätzlich vegan isst. „Vegetarisch möglich“ reicht für Veganer nicht.
+- **Bestellkarte:** Die Bitte um die vegane Fassung steht in der Sprache des Lokals und endet mit „Geht das?“. Allergie, Kiwi und unklare Notiz stehen weiter als eigene Frage dabei. Auf dem Schirm geht „erst fragen“ vor. Offen ist nur N-3.
+
+## 5. Nutzen, Tests, Offenes
+
+- **Nutzen (Nr. 27):** unverändert gut: von 48 Gerichten bleiben vegan 20, vegetarisch 28, ohne Schwein 46, glutenfrei 31, laktosefrei 36, Nüsse 48. Dazu kommen Gerichte, die die Karte vegan anbietet. Bei Wünschen fragt die App seltener (meine Liste aus Lauf 4: 9 statt 17 von 18).
+- **Verlorene Funktionen:** keine, bis auf die Legenden in N-4. Keine alte Testzeile entfernt oder abgeschwächt.
+- **Typfehler-Muster** `a < b, c > (…)`: nichts gefunden. Schreibprüfung der geänderten Dateien ohne Fehler, Übersetzungen OK, Proxy 12 von 12 (Menü und Sprachen).
+- **Läufe nur angesehen:** 52263970737 Texte und Proxy grün, App-Bau wartet, Kern-Tests übersprungen (kein Kern geändert). 52263969046 Fotos warten.
+
+**Reihenfolge:** N-1, dann N-2 und N-3, danach N-4 und N-5.
