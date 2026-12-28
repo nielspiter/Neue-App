@@ -48,6 +48,15 @@
 "help.beat.detail" = "Línea de ayuda británica para trastornos alimentarios.";
 "help.anadus.detail" = "Ayuda gratuita para trastornos alimentarios en EE. UU.";
 "help.988.detail" = "Línea de crisis de EE. UU., las 24 horas.";
+"help.at.detail" = "Asesoramiento gratuito y anónimo sobre trastornos alimentarios en Austria.";
+"help.aes.detail" = "Organización especializada en trastornos alimentarios en Suiza, también para familiares.";
+"help.143.detail" = "Disponible las 24 horas, anónimo y confidencial.";
+"help.fr.detail" = "Asesoramiento telefónico sobre trastornos alimentarios en Francia, en francés.";
+"help.it.detail" = "Asesoramiento gratuito y anónimo sobre trastornos alimentarios en Italia, en italiano.";
+"help.pl.detail" = "Ayuda gratuita y anónima para adultos en crisis emocional en Polonia, en polaco.";
+"help.pt.detail" = "Atención psicológica en Portugal, en portugués. Pulsa 4 tras el mensaje.";
+"help.ie.detail" = "Línea de ayuda para trastornos alimentarios en Irlanda, también para familiares.";
+"help.directory.detail" = "Directorio de líneas de ayuda gratuitas, ordenadas por país.";
 "help.website" = "Sitio web";
 "help.emergency" = "En caso de emergencia, llama enseguida al 112.";
 "disclaimer.medical" = "Todos los valores son estimaciones y no constituyen asesoramiento médico. Para cuestiones de salud, consulta a un médico.";

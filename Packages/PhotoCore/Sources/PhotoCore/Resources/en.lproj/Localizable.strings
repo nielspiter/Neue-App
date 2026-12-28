@@ -48,6 +48,15 @@
 "help.beat.detail" = "UK eating disorder helpline.";
 "help.anadus.detail" = "Free eating disorder support in the US.";
 "help.988.detail" = "US crisis line, 24/7.";
+"help.at.detail" = "Free, anonymous advice on eating disorders in Austria.";
+"help.aes.detail" = "Specialist organisation for eating disorders in Switzerland, also for relatives.";
+"help.143.detail" = "Available around the clock, anonymous and confidential.";
+"help.fr.detail" = "Phone advice on eating disorders in France, in French.";
+"help.it.detail" = "Free, anonymous advice on eating disorders in Italy, in Italian.";
+"help.pl.detail" = "Free, anonymous support for adults in emotional crisis in Poland, in Polish.";
+"help.pt.detail" = "Psychological counselling in Portugal, in Portuguese. Press 4 after the announcement.";
+"help.ie.detail" = "Eating disorder helpline in Ireland, also for families.";
+"help.directory.detail" = "Directory of free helplines, sorted by country.";
 "help.website" = "Website";
 "help.emergency" = "In an emergency, call your local emergency number right away.";
 "disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";

@@ -48,6 +48,15 @@
 "help.beat.detail" = "Linha de apoio do Reino Unido para perturbações alimentares.";
 "help.anadus.detail" = "Ajuda gratuita para perturbações alimentares nos EUA.";
 "help.988.detail" = "Linha de crise nos EUA, 24 horas por dia.";
+"help.at.detail" = "Aconselhamento gratuito e anónimo sobre perturbações alimentares na Áustria.";
+"help.aes.detail" = "Organização especializada em perturbações alimentares na Suíça, também para familiares.";
+"help.143.detail" = "Disponível 24 horas por dia, anónimo e confidencial.";
+"help.fr.detail" = "Aconselhamento telefónico sobre perturbações alimentares em França, em francês.";
+"help.it.detail" = "Aconselhamento gratuito e anónimo sobre perturbações alimentares em Itália, em italiano.";
+"help.pl.detail" = "Ajuda gratuita e anónima para adultos em crise emocional na Polónia, em polaco.";
+"help.pt.detail" = "Aconselhamento psicológico em Portugal. Depois da mensagem, escolhe a opção 4.";
+"help.ie.detail" = "Linha de apoio para perturbações alimentares na Irlanda, também para familiares.";
+"help.directory.detail" = "Diretório de linhas de apoio gratuitas, ordenadas por país.";
 "help.website" = "Website";
 "help.emergency" = "Em caso de emergência, ligue de imediato para o 112.";
 "disclaimer.medical" = "Todos os valores são estimativas e não constituem aconselhamento médico. Em caso de questões de saúde, consulte um médico.";
