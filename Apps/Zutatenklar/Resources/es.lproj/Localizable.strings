@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta no puede analizar fotos en este momento. No se ha enviado nada ni se ha contado ninguna revisión. El historial y el léxico siguen funcionando.";
 "q.pick.some" = "Elige al menos una";
 "q.pick.one" = "Elige una opción";
+"result.seal.button" = "Fotografiar el sello";
+"scan.seal.tip" = "Primero la lista de ingredientes, después el sello.";

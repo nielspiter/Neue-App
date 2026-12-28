@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta cannot analyse photos right now. Nothing was sent and no check was counted. History and the lexicon still work.";
 "q.pick.some" = "Choose at least one";
 "q.pick.one" = "Choose an option";
+"result.seal.button" = "Photograph the seal";
+"scan.seal.tip" = "First the ingredient list, then the seal.";

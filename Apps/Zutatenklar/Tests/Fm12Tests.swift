@@ -20,4 +20,21 @@ final class Fm12Tests: XCTestCase {
         PlanView.startFirstCheck(core) { wantedWhenContinuing = core.wantsImmediateScan }
         XCTAssertTrue(wantedWhenContinuing, "Der Wunsch steht schon, wenn die Hauptseite erscheint")
     }
+
+    func testSealPhotoIsOfferedWithTheRestAndKeepsTheList() {
+        var reading = LabelReading.empty
+        reading.readable = .partial
+        XCTAssertTrue(RestPhoto.offersSeal(reading))
+        reading.seals = [Seal(label: "V-Label", kind: .vegan)]
+        XCTAssertFalse(RestPhoto.offersSeal(reading), "Siegel schon gesehen")
+        reading.seals = []
+        reading.readable = .full
+        XCTAssertFalse(RestPhoto.offersSeal(reading), "nur dort, wo auch „Rest fotografieren“ steht")
+
+        let scan = AppRecipe.scanConfig(rest: true, seal: true)
+        XCTAssertFalse(scan.autoAnalyzeAfterFirstShot, "nach der Liste folgt gleich das Siegel")
+        XCTAssertEqual(scan.extraShots.map(\.title), [T("scan.extra.seal")])
+        XCTAssertEqual(scan.tips.first, T("scan.seal.tip"))
+        XCTAssertTrue(scan.isFreeOfCharge)
+    }
 }

@@ -377,3 +377,5 @@
 "scan.off.d" = "Listinta ne peut pas analyser de photos en ce moment. Rien n’a été envoyé et aucune vérification n’a été comptée. L’historique et le lexique restent disponibles.";
 "q.pick.some" = "Choisis-en au moins un";
 "q.pick.one" = "Choisis une option";
+"result.seal.button" = "Photographier le label";
+"scan.seal.tip" = "D’abord la liste des ingrédients, puis le label.";

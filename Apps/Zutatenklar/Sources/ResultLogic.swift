@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Rechenlogik rund ums Ergebnis, ohne Oberfläche und getestet: Restfotos, Spuren-Zeile, Antworten des Herstellers, eigene Angaben.
 
@@ -7,6 +8,9 @@ enum RestPhoto {
     /// Was nach „Neu fotografieren“ oder „Nächstes Produkt“ gilt: War das Restfoto unbrauchbar, wird weiter der Rest derselben Packung
     /// gesucht. Sonst entstünde aus dem Ende allein eine eigene Prüfung, die „nichts Fragliches“ sagen kann.
     static func pending<Item>(_ rest: Item?, after reading: LabelReading) -> Item? { reading.isUsable ? nil : rest }
+
+    /// „Siegel fotografieren“ steht dort, wo „Rest fotografieren“ steht, solange noch kein Siegel gesehen wurde.
+    static func offersSeal(_ reading: LabelReading) -> Bool { reading.readable != .full && reading.seals.isEmpty }
 
     /// So viele Fotos vom Rest sind je Prüfung frei. Danach zählt jedes weitere wie eine neue Prüfung (Nachprüfung K1).
     static let freePerCheck = 5
@@ -103,5 +107,17 @@ enum OverrideCarry {
             }
         }
         return row[b.count]
+    }
+}
+
+/// Weg zum Siegelfoto einer angefangenen Prüfung; `nil`, wo es keine Kamera gibt.
+private struct PhotographSealKey: EnvironmentKey {
+    static let defaultValue: ((Check) -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var photographSeal: ((Check) -> Void)? {
+        get { self[PhotographSealKey.self] }
+        set { self[PhotographSealKey.self] = newValue }
     }
 }

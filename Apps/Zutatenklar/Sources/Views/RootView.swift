@@ -14,6 +14,8 @@ struct RootView: View {
     @State private var lexiconQuery = ""
     /// Angefangene Prüfung, deren Rest als Nächstes fotografiert wird.
     @State private var restOf: Check?
+    /// Der angefangenen Prüfung fehlt noch das Siegel: erst Liste, dann Siegel.
+    @State private var wantsSeal = false
     /// Sprache gewechselt (Profil → Sprache): Menüleiste und alle Reiter neu zeichnen, der gewählte Reiter bleibt.
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
@@ -79,6 +81,7 @@ struct RootView: View {
                 ScanUnavailableView { showScan = false }
             }
         }
+        .environment(\.photographSeal, { photographSeal($0) })
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -89,7 +92,7 @@ struct RootView: View {
 
     private var scanFlow: some View {
         ScanFlowView<LabelReading, ScanResultScreen>(
-            config: AppRecipe.scanConfig(rest: restOf != nil, of: restOf?.reading),
+            config: AppRecipe.scanConfig(rest: restOf != nil, of: restOf?.reading, seal: restOf != nil && wantsSeal),
             countsAsScan: { $0.cleaned.isUsable },
             onClose: {
                 showScan = false
@@ -105,11 +108,17 @@ struct RootView: View {
                     scan.retake()
                 },
                 onRest: { check in
+                    wantsSeal = false
                     restOf = check
                     scan.retake()
                 },
                 onDone: { scan.close() }
             )
+            .environment(\.photographSeal, { check in
+                wantsSeal = true
+                restOf = check
+                scan.retake()
+            })
         }
     }
 
@@ -117,10 +126,18 @@ struct RootView: View {
 
     private func startScan() {
         restOf = nil
+        wantsSeal = false
+        showScan = true
+    }
+
+    private func photographSeal(_ check: Check) {
+        wantsSeal = true
+        restOf = check
         showScan = true
     }
 
     private func photographRest(_ check: Check) {
+        wantsSeal = false
         restOf = check
         showScan = true
     }
