@@ -16,41 +16,41 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 
 | Punkt | Ergebnis | Beleg |
 |---|---|---|
-| Wochenbilanz gegen eigene Zweitrechnung: 3000 Zufallstagebücher, vier Zeitzonen, dazu 6000 Änderungen (nachtragen, ändern, löschen) | bestanden, 0 Abweichungen; nur Mahlzeiten ohne Haken | Nutrition:299-370 |
+| Wochenbilanz gegen eigene Zweitrechnung: 3000 Zufallstagebücher, vier Zeitzonen, dazu 6000 Änderungen (nachtragen, ändern, löschen) | bestanden, 0 Abweichungen; nur Mahlzeiten ohne Haken | Nutrition:273-332 |
 | Haken für Ergänzungen in der Wochenbilanz | **nicht bestanden** | G1, G2 |
-| Unbestätigte Mahlzeit zählt nicht | bestanden, gespeichert wird erst mit „Zur Woche hinzufügen“ | PlateResultView:436-456 |
+| Unbestätigte Mahlzeit zählt nicht | bestanden, gespeichert wird erst mit „Zur Woche hinzufügen“ | PlateResultView:435-455 |
 | Heute zählt ab zwei Mahlzeiten, erster Tag sofort | bestanden | vier Tests |
 | Tagesziele nach DGE | Jod 150, B12 4, Calcium 1000 und 1200 unter 19, Protein stimmen; Eisen veraltet, Schwangerschaft fehlt | G3, G4 |
 | B12 nie „gut“ ohne Anreicherung oder Präparat | **nicht bestanden** | G5 |
 | Jod aus Algen | KI darf Algen nicht vorschlagen (bestanden); Warnung beim Essen von Algen fehlt | G6 |
 | Omega-3 | Pflanzenfett und EPA/DHA in einem Feld | K1 |
 | Eisen ohne falsche Sicherheit | bestanden: Spanne, „geschätzt“, Vitamin-C-Hinweis, „zeigen nur Blutwerte“; Zielwert siehe G4 | Nutrition:37-53 |
-| Mengen vom Foto als Schätzung | bestanden: Spannen, Jod und B12 immer „unsicher“ | Nutrition:596-621, zwei Tests |
+| Mengen vom Foto als Schätzung | bestanden: Spannen, Jod und B12 immer „unsicher“ | Nutrition:430-452, zwei Tests |
 | Vegan-Urteil | „Sieht vegan aus“, „Bitte prüfen“, „Enthält vermutlich Tierisches“, dazu „Zutatenliste bringt Gewissheit“; Honig und Gelatine in der KI-Anweisung | vegan.ts; Reste K2, K3 |
 | Keine Diagnose | bestanden, Hinweis auf Woche, Ergebnis, Verlauf, Ich, Export | `disclaimer` |
-| Kinder und Essstörung | bestanden: ab 16, gesperrt ohne Umweg; Kalorien nur auf Wunsch, kein Kalorienziel; Hilfe-Adressen in den Einstellungen | PlateQuestions:484-505, Recipe:59-61 |
+| Kinder und Essstörung | bestanden: ab 16, gesperrt ohne Umweg; Kalorien nur auf Wunsch, kein Kalorienziel; Hilfe-Adressen in den Einstellungen | PlateQuestions:445-461, Recipe:55 |
 | Bau ohne KI-Adresse | **nicht bestanden** | G7 |
 | Was das iPhone verlässt | Datenblatt in APP.md vollständig, Test fängt Anfragen ab; Datenschutzseite widerspricht sich | G8 |
 | `PrivacyInfo.xcprivacy` | **nicht bestanden** | G9 |
-| Sprachen | nur Deutsch und Englisch, beide vollständig (`check_strings.py` ohne Fehler; Rückgabewert 1 nicht dieser App zugeordnet) | G10 |
+| Sprachen | nur Deutsch und Englisch, beide vollständig (`check_strings.py`: kein Fehler zu Grünteller; der Lauf endet mit Fehler nur wegen Restitu) | G10 |
 | Erinnerung vor Ende des Gratis-Tests | bestanden, zwei Tage vorher | PlatePaywall:409, 458 |
-| Alles löschen | bestanden: Teller, Haken, Liste, Ziele, Abzeichen, Erinnerungen | ProfileScreen:350-366 |
+| Alles löschen | bestanden: Teller, Haken, Liste, Ziele, Abzeichen, Erinnerungen | ProfileScreen:351-368 |
 
 **Verglichen mit alt:** Foto, Eintragen ohne Foto, Zutat streichen, Menge, Ideen, Einkauf, Ergänzungen, Erinnerungen, Export, Abzeichen und Blutwerte-Schritt sind noch da. Weg sind nur die Zeile „im Schnitt fehlt … pro Tag“ und die Zahl der Teller auf der Woche (beides ohne Folgen). **Tests:** alle 23 alten vorhanden; einzige geänderte Erwartung ist der Name der ersten Zutat, weil das Beispiel gewechselt hat.
 
 ## 2. Mittlere Mängel
 
 ### G1: B12-Wochendosis vom Sonntag zählt ab Montag nicht mehr (alt)
-- **Häufigkeit:** jede Woche bei allen, die der Erinnerung der App folgen. Sie kommt sonntags um 9 Uhr (ProfileScreen:319), die Woche beginnt in Deutschland am Montag.
+- **Häufigkeit:** jede Woche bei allen, die der Erinnerung der App folgen. Sie kommt sonntags um 9 Uhr (ProfileScreen:324), die Woche beginnt in Deutschland am Montag.
 - **Ablauf, nachgerechnet:** Dosis Sonntag, 10.1.; Montag bis Donnerstag volle Tage: B12 = 0,00, „noch Platz“. Die App schlägt dann ein B12-Präparat für die Einkaufsliste vor. Der Haken deckt stattdessen rückwirkend die Woche davor.
-- **Ursache:** Dosis gilt je Kalenderwoche (Nutrition:352-353, Components:154-156, WeekView:213-220).
+- **Ursache:** Dosis gilt je Kalenderwoche (Nutrition:317, Components:146-147, WeekView:204-205).
 - **Lösung:** Eine Wochendosis deckt den Tag und die sechs Tage danach, an allen drei Stellen.
 - **Test:** Dosis Sonntag, Mahlzeiten Montag bis Samstag: B12 „gut“; am achten Tag offen; Tage vor der ersten Dosis nicht gedeckt.
 
 ### G2: Ein Tag nur mit B12-Haken zählt als Tag ohne Essen (alt)
 - **Häufigkeit:** oft; wer täglich B12 abhakt, aber nicht jeden Tag das Essen einträgt.
 - **Ablauf, nachgerechnet:** Montag bis Donnerstag B12 abgehakt, volle Tage nur Montag und Mittwoch: Protein, Eisen, Calcium, Jod und Omega-3 fallen von 1,00 „gut“ auf 0,67 „etwas“. Darunter steht „Schnitt aus 3 erfassten Tagen“. Wer mehr abhakt, bekommt also falsche Lücken.
-- **Ursache:** Nutrition:322 legt Mahlzeit-Tage und Haken-Tage zusammen.
+- **Ursache:** Nutrition:292 legt Mahlzeit-Tage und Haken-Tage zusammen.
 - **Lösung:** Für Nährstoffe aus Essen nur Tage mit Mahlzeit; Haken-Tage nur für den Nährstoff der Ergänzung.
 - **Test:** dieselbe Woche mit und ohne Haken: fünf Nährstoffe gleich, B12 verschieden.
 
@@ -61,7 +61,7 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 - **Test:** `make` mit `pregnant=yes` liefert höhere Ziele, oder kein Feld wird „gut“ und der Satz steht auf der Woche.
 
 ### G4: Eisen-Richtwerte für Frauen sind veraltet (alt)
-- **Heute im Code:** 15 mg, ab 51 Jahren 11 mg (Nutrition:179-183). Die App nennt DGE, ÖGE und SGE als Grundlage, „Stand Nov 2026“ laut SOLL.
+- **Heute im Code:** 15 mg, ab 51 Jahren 11 mg (Nutrition:177). Die App nennt DGE, ÖGE und SGE als Grundlage, „Stand Nov 2026“ laut SOLL.
 - **DGE/ÖGE seit 2024 laut Ärzteblatt und gesundheit.gv.at:** 16 mg mit Regelblutung, 14 mg nach den Wechseljahren, Männer 11 mg. „Gut“ ab 90 % heißt bei Frauen ab 51 heute 9,9 mg, also 71 % von 14 mg. EFSA nennt nach den Wechseljahren 11 mg (aus Fachwissen, nicht nachgeschlagen).
 - **Einschränkung:** Die DGE-Seite war aus dieser Umgebung nicht erreichbar. Vor dem Ändern am Original nachsehen.
 - **Lösung:** Werte anpassen, Altersgrenze als Näherung benennen. „Divers oder keine Angabe“ (13 mg) auf den höheren Wert setzen.
@@ -81,12 +81,12 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 
 ### G7: Bau ohne KI-Adresse zeigt das Beispiel als Ergebnis des eigenen Fotos (alt)
 - **Ablauf:** Eigenes Foto, nach 2,6 Sekunden „Bowl mit Falafel“ mit „Sieht vegan aus“. „Beispiel-Ergebnis (Demo)“ steht erst unter Teller und Ergänzungen (PlateResultView:136), „Zur Woche hinzufügen“ speichert es als eigene Mahlzeit, und ein Gratis-Foto ist verbraucht (ScanFlow:685).
-- **Wie es dazu kommt:** GruentellerApp:12-13 gibt das Beispiel immer mit, `testflight.yml` warnt bei fehlender Adresse nur.
+- **Wie es dazu kommt:** GruentellerApp:13-14 gibt das Beispiel immer mit, `testflight.yml` warnt bei fehlender Adresse nur.
 - **Lösung:** Beispiel nur bei Bildschirmfotos (`shotScan`, Testfassung) mitgeben. Sonst „Zurzeit nicht möglich, es wurde nichts verschickt“.
 - **Test:** ohne Adresse: Fehlermeldung, Zähler unverändert, nichts gespeichert.
 
 ### G8: Datenschutzseite sagt über Ergänzungen das Gegenteil (alt)
-- **Ort:** `docs/gruenteller/privacy.html`. Unter „Was mitgeschickt wird“ stehen knappe Nährstoffe und Ergänzungen, unter „Gesundheit“: Angaben zu Ergänzungen „bleiben deshalb ausschließlich auf deinem Gerät“. Verschickt werden sie bei jedem Foto (Recipe:84-88).
+- **Ort:** `docs/gruenteller/privacy.html`. Unter „Was mitgeschickt wird“ stehen knappe Nährstoffe und Ergänzungen, unter „Gesundheit“: Angaben zu Ergänzungen „bleiben deshalb ausschließlich auf deinem Gerät“. Verschickt werden sie bei jedem Foto (Recipe:76-77).
 - Auch die Zustimmung nennt sie nicht: „Gesendet wird dein Foto“, unter „Mehr dazu“ nur „deine Angaben zum Foto“. Der Kern hat dafür `consentNote`, `PlateConsent` nutzt es nicht.
 - **Lösung:** Satz berichtigen, beide Angaben in der Zustimmung sichtbar nennen. Noch besser: gar nicht senden und die Ideen auf dem Gerät sortieren.
 - **Test:** Zustimmungstext nennt jedes Feld aus `allowedContext`.
@@ -103,7 +103,7 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 
 ### G11: Am nächsten Morgen kann der Haken von gestern noch stehen (alt, am Gerät zu bestätigen)
 - **Ablauf:** App abends offen gelassen, morgens zurückgeholt. Nirgends in der App wird beim Zurückkommen oder Tageswechsel neu gezeichnet (kein `scenePhase`, kein Tageswechsel-Signal). „B12 heute genommen“ und „Heute“ können vom Vortag stehen bleiben, bis sich etwas ändert.
-- **Folge:** Jemand hält die Tablette für genommen. Auch die Essens-Erinnerung wird beim Zurückkommen nicht neu geplant (WeekView:73), obwohl der Kommentar in QuickFoods „bei jedem Öffnen“ sagt.
+- **Folge:** Jemand hält die Tablette für genommen. Auch die Essens-Erinnerung wird beim Zurückkommen nicht neu geplant (WeekView:74), obwohl der Kommentar in QuickFoods „bei jedem Öffnen“ sagt.
 - **Lösung:** Tag als Zustand halten, bei `active` und Tageswechsel erneuern; Erinnerung daran hängen.
 - **Test:** Uhr über Mitternacht stellen: Haken leer, „Heute“ leer, Erinnerung für den neuen Tag.
 
@@ -112,7 +112,7 @@ Pfade ohne Ordner liegen unter `Apps/Gruenteller/Sources/` oder `Sources/Views/`
 | Nr. | Mangel | Lösung |
 |---|---|---|
 | K1 | „Leinöl, Walnüsse und Algenöl decken den Bedarf“ (`nut.omega3.why`). Leinöl liefert ALA, der Körper macht daraus nur wenig EPA und DHA; die DGE führt diese bei veganer Ernährung als kritisch. Umgekehrt füllt eine Algenöl-Kapsel das ganze ALA-Ziel. Ziele 1,1 und 1,6 g sind US-Werte, nicht DGE (0,5 % der Energie; aus Fachwissen) | Satz trennen: Leinöl und Walnüsse für ALA, Algenöl für EPA und DHA; Quelle richtig nennen; in Schwangerschaft und Stillzeit DHA ansprechen |
-| K2 | „Ohne Foto“ speichert alles als „vegan“: „Brot mit Butter und Käse“ und „Naturjoghurt mit Honig“ (wird zu Sojajoghurt mit 0,6 µg B12) stehen im Export als „Sieht vegan aus“ (QuickEntryView:247) | Tierische Wörter erkennen und nachfragen, sonst „selbst eingetragen“ statt Vegan-Urteil |
+| K2 | „Ohne Foto“ speichert alles als „vegan“: „Brot mit Butter und Käse“ und „Naturjoghurt mit Honig“ (wird zu Sojajoghurt mit 0,6 µg B12) stehen im Export als „Sieht vegan aus“ (QuickEntryView:250) | Tierische Wörter erkennen und nachfragen, sonst „selbst eingetragen“ statt Vegan-Urteil |
 | K3 | KI-Anweisung ohne E-Nummern (E120, E441, E901, E904), Molke, Laktose; keine Frage nach Allergien, Ideen nennen Nüsse, Soja und Sesam ohne Hinweis | Anweisung ergänzen; Satz „Allergien prüft die App nicht“ |
 | K4 | Satz-Erkennung trifft Wortteile: „Preiselbeeren“ wird 200 g Reis, „Mandelmilch“ 30 g Mandeln, „Kaffeebohnen“ 200 g Bohnen, „ohne Brot“ Brot; Hafermilch zählt wie Sojadrink 6,6 g Protein. Unbekanntes (Champignons) wird nicht genannt. Man sieht die Treffer und kann sie löschen | Ganze Wörter vergleichen, Haferdrink und Mandeldrink eigen, „Nicht gefunden: …“ zeigen |
 | K5 | Sojajoghurt „mit Calcium“ bringt 0,6 µg B12, ohne dass es dort steht | „mit Calcium und B12“ oder B12 auf 0 |
