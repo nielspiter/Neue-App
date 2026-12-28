@@ -48,6 +48,15 @@
 "help.beat.detail" = "UK-Hilfetelefon für Essstörungen.";
 "help.anadus.detail" = "Kostenlose Hilfe bei Essstörungen in den USA.";
 "help.988.detail" = "Krisentelefon in den USA, rund um die Uhr.";
+"help.at.detail" = "Kostenlose, anonyme Beratung zu Essstörungen in Österreich.";
+"help.aes.detail" = "Fachstelle für Essstörungen in der Schweiz, auch für Angehörige.";
+"help.143.detail" = "Rund um die Uhr erreichbar, anonym und vertraulich.";
+"help.fr.detail" = "Telefonische Beratung zu Essstörungen in Frankreich, auf Französisch.";
+"help.it.detail" = "Kostenlose, anonyme Beratung zu Essstörungen in Italien, auf Italienisch.";
+"help.pl.detail" = "Kostenlose, anonyme Hilfe für Erwachsene in seelischen Krisen in Polen, auf Polnisch.";
+"help.pt.detail" = "Psychologische Beratung in Portugal, auf Portugiesisch. Nach der Ansage Taste 4.";
+"help.ie.detail" = "Hilfetelefon für Essstörungen in Irland, auch für Angehörige.";
+"help.directory.detail" = "Verzeichnis kostenloser Hilfetelefone, nach Ländern geordnet.";
 "help.website" = "Website";
 "help.emergency" = "In einem Notfall wähle sofort 112.";
 "disclaimer.medical" = "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wende dich an eine Ärztin oder einen Arzt.";

@@ -48,6 +48,15 @@
 "help.beat.detail" = "Britse hulplijn voor eetstoornissen.";
 "help.anadus.detail" = "Gratis hulp bij eetstoornissen in de VS.";
 "help.988.detail" = "Crisislijn in de VS, dag en nacht bereikbaar.";
+"help.at.detail" = "Gratis, anoniem advies over eetstoornissen in Oostenrijk.";
+"help.aes.detail" = "Gespecialiseerde organisatie voor eetstoornissen in Zwitserland, ook voor naasten.";
+"help.143.detail" = "Dag en nacht bereikbaar, anoniem en vertrouwelijk.";
+"help.fr.detail" = "Telefonisch advies over eetstoornissen in Frankrijk, in het Frans.";
+"help.it.detail" = "Gratis, anoniem advies over eetstoornissen in Italië, in het Italiaans.";
+"help.pl.detail" = "Gratis en anonieme hulp voor volwassenen in een psychische crisis in Polen, in het Pools.";
+"help.pt.detail" = "Psychologische hulp in Portugal, in het Portugees. Kies 4 na de melding.";
+"help.ie.detail" = "Hulplijn voor eetstoornissen in Ierland, ook voor naasten.";
+"help.directory.detail" = "Overzicht van gratis hulplijnen, geordend per land.";
 "help.website" = "Website";
 "help.emergency" = "Bel in een noodgeval meteen 112.";
 "disclaimer.medical" = "Alle waarden zijn schattingen en geen medisch advies. Heb je vragen over je gezondheid, neem dan contact op met een arts.";
