@@ -162,6 +162,10 @@
 "next.saved.title" = "Saved";
 "next.saved.detail" = "Next comparison photo: %@.";
 "next.saved.dated" = "Saved under the day it was taken: %@.";
+"photoday.title" = "When was this photo taken?";
+"photoday.detail" = "We couldn't read the date it was taken. With the right day, the photo sits in the right place in your history.";
+"photoday.today" = "It's from today";
+"photoday.use" = "Taken on %@";
 "result.dated.between" = "You already have newer photos than this one. After saving, the history shows the comparison across all of them.";
 "correct.title" = "Add details";
 "correct.light" = "Light in the photo";

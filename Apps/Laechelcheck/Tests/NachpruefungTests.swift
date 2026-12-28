@@ -219,6 +219,42 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertNil(PhotoDay.taken(in: try XCTUnwrap(image.jpegData(compressionQuality: 1)), now: now, calendar: berlin), "ohne Datum gilt heute")
     }
 
+    /// Unbekannt ist nicht heute: ohne Datum, ohne Kamera-Erlaubnis und nach „Neues Foto“ fragt die App.
+    @MainActor
+    func testUnknownPhotoDayIsNeverToday() throws {
+        let photoDay = PhotoDay()
+        XCTAssertEqual(photoDay.origin, .unknown, "Seite des Kerns ohne Kamera: Der Tag ist nicht bekannt")
+        photoDay.shoot()
+        XCTAssertEqual(photoDay.origin, .today)
+        let old = Date.now.addingTimeInterval(-700 * 86_400)
+        photoDay.set(old)
+        XCTAssertEqual(photoDay.origin, .day(old))
+        photoDay.reset()
+        XCTAssertEqual(photoDay.origin, .unknown)
+        photoDay.set(.now)
+        XCTAssertEqual(photoDay.origin, .today)
+        // Ein Mediathekfoto von heute wird erkannt, statt nachzufragen.
+        XCTAssertNotNil(PhotoDay.taken(at: "2026:12:20 08:00:00", now: day(20, 12, 15), calendar: berlin))
+        // Der Knopf nennt den Tag, den man bestätigt.
+        XCTAssertEqual(PhotoDayPage.answer(.now), T("photoday.today"))
+        XCTAssertEqual(PhotoDayPage.answer(old), T("photoday.use", old.formatted(date: .long, time: .omitted)))
+    }
+
+    func testDatesOfEarlierYearsNameTheYear() {
+        let now = day(20, 12), thisYear = day(14, 3), before = thisYear.addingTimeInterval(-730 * 86_400)
+        for text in [Day.short(before, now: now), Day.long(before, now: now)] { XCTAssertTrue(text.contains("2024"), text) }
+        for text in [Day.short(thisYear, now: now), Day.long(thisYear, now: now)] { XCTAssertFalse(text.contains("2026"), text) }
+    }
+
+    /// Beim Geburtsjahr ist die Zahl der Fragen für Erwachsene schon dieselbe wie danach.
+    func testBirthYearPageIsNotTheLastForAdults() {
+        func visible(_ answers: OnboardingAnswers) -> [String] { AppRecipe.questions.filter { $0.isVisible(answers) }.map(\.id) }
+        XCTAssertEqual(visible(OnboardingAnswers(values: ["goal": "care"])), ["goal", "habits", "birthYear", "whitening"])
+        XCTAssertEqual(visible(answer(birthYear: 1992, ["goal": "care"])), ["goal", "habits", "birthYear", "whitening"])
+        let year = Calendar.current.component(.year, from: .now)
+        XCTAssertEqual(visible(answer(birthYear: year - 17, ["goal": "care"])), ["goal", "habits", "birthYear"])
+    }
+
     @MainActor
     func testOldPhotoIsSavedUnderItsDay() throws {
         let context = try makeContext()

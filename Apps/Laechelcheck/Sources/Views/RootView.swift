@@ -54,7 +54,7 @@ struct RootView: View {
 
     private var scanFlow: some View {
         let last = TrendSet.comparable(checks).first
-        return ScanFlowView<SmileAnalysis, ShadeResultView>(
+        return ScanFlowView<SmileAnalysis, DatedResult>(
             config: AppRecipe.scanConfig(isFollowUp: last != nil),
             countsAsScan: { $0.isUsable },
             rejection: { analysis in
@@ -62,7 +62,7 @@ struct RootView: View {
             },
             onClose: { showScan = false }
         ) { scan in
-            ShadeResultView(scan: scan, libraryDay: photoDay.day, onDone: { isSaved in
+            DatedResult(scan: scan, photoDay: photoDay, onDone: { isSaved in
                 scan.close()
                 if isSaved {
                     historyPath = []

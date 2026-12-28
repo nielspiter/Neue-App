@@ -53,6 +53,7 @@ light
 15b-unter-18-aufhellung -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile -startPage whitening
 15c-unter-18-ich -shotStage 2 -seedDemo YES -seedMinor YES -startTab profile
 15d-zahnarzt-geschaetzt -shotStage 2 -seedDemo YES -seedEstimate YES -startTab profile -startPage dentist
+15h-fototag -shotStage 2 -seedDemo YES -shotScan YES -shotAskDay YES
 15e-takt -shotStage 2 -seedDemo YES -startTab profile -startPage rhythm
 15f-ergaenzen -shotStage 2 -seedDemo YES -shotScan YES -shotCorrect YES
 15g-geburtsjahr -shotStage 0 -shotQuestion 2

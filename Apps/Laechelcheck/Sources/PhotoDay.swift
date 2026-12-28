@@ -4,30 +4,46 @@ import Observation
 import PhotosUI
 import SwiftUI
 
-/// Aufnahmetag eines Fotos aus der Mediathek, damit alte Lächel-Fotos an der richtigen Stelle im Verlauf liegen.
-/// Gelesen wird auf dem iPhone aus der Bilddatei; der Tag wird nicht mitgeschickt.
+/// Aufnahmetag des Fotos, damit alte Lächel-Fotos an der richtigen Stelle im Verlauf liegen. Bei einem Foto aus der Mediathek
+/// wird er auf dem iPhone aus der Bilddatei gelesen und nicht mitgeschickt. Ist er nicht bekannt, fragt `PhotoDayPage`:
+/// etwa ohne Datum in der Datei oder ohne Kamera-Erlaubnis, denn dann zeigt der Kern seine eigene Seite und gibt nur das Bild weiter.
 @MainActor
 @Observable
 final class PhotoDay {
-    /// `nil` = Foto von heute, aus der Kamera oder ohne Datum in der Datei.
-    private(set) var day: Date?
+    enum Origin: Equatable {
+        case unknown, today
+        case day(Date)
+    }
+
+    private(set) var origin: Origin = .unknown
     @ObservationIgnored private var reading: Task<Void, Never>?
 
     func reset() {
         reading?.cancel()
         reading = nil
-        day = nil
+        origin = .unknown
+    }
+
+    /// Gerade mit der Kamera aufgenommen.
+    func shoot() {
+        reset()
+        origin = .today
+    }
+
+    func set(_ date: Date, calendar: Calendar = .current) {
+        origin = calendar.isDateInToday(date) ? .today : .day(date)
     }
 
     func read(_ item: PhotosPickerItem) {
         reset()
         reading = Task {
-            guard let data = try? await item.loadTransferable(type: Data.self), !Task.isCancelled else { return }
-            day = Self.taken(in: data)
+            guard let data = try? await item.loadTransferable(type: Data.self), !Task.isCancelled,
+                  let date = Self.taken(in: data) else { return }
+            set(date)
         }
     }
 
-    /// Aufnahmezeitpunkt aus der Bilddatei. `nil` ohne Datum, bei einem Foto von heute und bei einer falsch gestellten Kamera-Uhr.
+    /// Aufnahmezeitpunkt aus der Bilddatei. `nil` ohne Datum und bei einer falsch gestellten Kamera-Uhr.
     nonisolated static func taken(in data: Data, now: Date = .now, calendar: Calendar = .current) -> Date? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
@@ -43,8 +59,14 @@ final class PhotoDay {
         format.calendar = Calendar(identifier: .gregorian)
         format.timeZone = calendar.timeZone
         format.dateFormat = "yyyy:MM:dd HH:mm:ss"
-        guard let date = format.date(from: text), let oldest = calendar.date(byAdding: .year, value: -20, to: now),
-              date > oldest, date < calendar.startOfDay(for: now) else { return nil }
+        guard let date = format.date(from: text), let oldest = Self.oldest(now: now, calendar: calendar),
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)),
+              date > oldest, date < tomorrow else { return nil }
         return date
+    }
+
+    /// Älter ist kein Handyfoto, eher eine falsch gestellte Uhr.
+    nonisolated static func oldest(now: Date = .now, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .year, value: -20, to: now)
     }
 }

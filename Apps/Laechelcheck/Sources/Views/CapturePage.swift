@@ -31,6 +31,8 @@ struct CapturePage: View {
         }
         .foregroundStyle(Smile.ink)
         .background(Smile.page.ignoresSafeArea())
+        // Neue Aufnahme, auch nach „Neues Foto“: Der Tag des vorigen Fotos gilt nicht mehr.
+        .onAppear { photoDay.reset() }
         .onChange(of: context.libraryItem.wrappedValue) { _, item in
             if let item { photoDay.read(item) }
         }
@@ -224,7 +226,7 @@ struct CapturePage: View {
             .accessibilityLabel(T("capture.library"))
             Spacer()
             Button {
-                photoDay.reset()
+                photoDay.shoot()
                 context.shoot()
             } label: {
                 Image(systemName: "camera")

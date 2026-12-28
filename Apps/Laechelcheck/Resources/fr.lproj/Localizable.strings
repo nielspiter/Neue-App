@@ -162,6 +162,10 @@
 "next.saved.title" = "Enregistrée";
 "next.saved.detail" = "Prochaine photo de comparaison : %@.";
 "next.saved.dated" = "Enregistrée à la date de prise de vue : %@.";
+"photoday.title" = "Quand cette photo a-t-elle été prise ?";
+"photoday.detail" = "Nous n’avons pas pu lire la date de prise de vue. Avec le bon jour, la photo est à la bonne place dans l’historique.";
+"photoday.today" = "Elle est d’aujourd’hui";
+"photoday.use" = "Prise le %@";
 "result.dated.between" = "Tu as déjà des photos plus récentes que celle-ci. Après l’enregistrement, l’historique les compare toutes.";
 "correct.title" = "Compléter";
 "correct.light" = "Lumière de la photo";

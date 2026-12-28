@@ -43,10 +43,20 @@ extension StainKind {
 
 /// Datum, wie es überall in der App steht.
 enum Day {
-    /// „14. Nov.“
-    static func short(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated)) }
-    /// „14. November“
-    static func long(_ date: Date) -> String { date.formatted(.dateTime.day().month(.wide)) }
+    /// „14. Nov.“, in einem früheren Jahr „14. Nov. 2024“
+    static func short(_ date: Date, now: Date = .now) -> String {
+        let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        return date.formatted(isEarlierYear(date, now: now) ? day.year() : day)
+    }
+    /// „14. November“, in einem früheren Jahr „14. November 2024“
+    static func long(_ date: Date, now: Date = .now) -> String {
+        let day = Date.FormatStyle.dateTime.day().month(.wide)
+        return date.formatted(isEarlierYear(date, now: now) ? day.year() : day)
+    }
+    /// Ohne Jahr sähe ein Foto von vor zwei Jahren aus wie eines von diesem.
+    private static func isEarlierYear(_ date: Date, now: Date) -> Bool {
+        Calendar.current.component(.year, from: date) < Calendar.current.component(.year, from: now)
+    }
     /// „Samstag, 12. Dezember“
     static func full(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide).day().month(.wide)) }
 }

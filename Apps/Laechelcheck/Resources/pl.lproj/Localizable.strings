@@ -162,6 +162,10 @@
 "next.saved.title" = "Zapisano";
 "next.saved.detail" = "Następne zdjęcie porównawcze: %@.";
 "next.saved.dated" = "Zapisano pod dniem wykonania: %@.";
+"photoday.title" = "Kiedy zrobiono to zdjęcie?";
+"photoday.detail" = "Nie udało się odczytać daty zdjęcia. Z właściwym dniem zdjęcie trafi we właściwe miejsce w historii.";
+"photoday.today" = "Jest z dzisiaj";
+"photoday.use" = "Zrobione %@";
 "result.dated.between" = "Masz już nowsze zdjęcia niż to. Po zapisaniu historia porówna wszystkie.";
 "correct.title" = "Uzupełnij";
 "correct.light" = "Światło na zdjęciu";

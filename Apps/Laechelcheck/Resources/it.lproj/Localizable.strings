@@ -162,6 +162,10 @@
 "next.saved.title" = "Salvata";
 "next.saved.detail" = "Prossima foto di confronto: %@.";
 "next.saved.dated" = "Salvata con la data dello scatto: %@.";
+"photoday.title" = "Quando è stata scattata questa foto?";
+"photoday.detail" = "Non siamo riusciti a leggere la data dello scatto. Con il giorno giusto, la foto sta al posto giusto nella cronologia.";
+"photoday.today" = "È di oggi";
+"photoday.use" = "Scattata il %@";
 "result.dated.between" = "Hai già foto più recenti di questa. Dopo il salvataggio, la cronologia le confronta tutte.";
 "correct.title" = "Aggiungi dettagli";
 "correct.light" = "Luce della foto";

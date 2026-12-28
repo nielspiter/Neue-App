@@ -162,6 +162,10 @@
 "next.saved.title" = "Gesichert";
 "next.saved.detail" = "Nächstes Vergleichsfoto: %@.";
 "next.saved.dated" = "Gesichert unter dem Aufnahmetag: %@.";
+"photoday.title" = "Wann ist das Foto entstanden?";
+"photoday.detail" = "Den Aufnahmetag konnten wir nicht lesen. Mit dem richtigen Tag steht das Foto an der richtigen Stelle im Verlauf.";
+"photoday.today" = "Es ist von heute";
+"photoday.use" = "Aufgenommen am %@";
 "result.dated.between" = "Es gibt schon neuere Fotos als dieses. Den Vergleich über alle siehst du nach dem Sichern im Verlauf.";
 "correct.title" = "Etwas ergänzen";
 "correct.light" = "Licht beim Foto";

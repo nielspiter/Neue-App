@@ -154,7 +154,8 @@ enum AppRecipe {
                     OnboardingOption("dentist_home", title: T("whitening.dentist_home"), systemImage: WhiteningMethod.dentistHome.symbol),
                     OnboardingOption("in_office", title: T("whitening.in_office"), systemImage: WhiteningMethod.inOffice.symbol)
                 ]),
-                isVisible: { Adult.isAdult($0) }
+                // Vor dem Geburtsjahr zählt sie mit: Sonst hieße der Knopf dort „Plan ansehen“ und spränge nach der Wahl auf „Weiter“.
+                isVisible: { $0.int("birthYear") == nil || Adult.isAdult($0) }
             )
         ]
     }

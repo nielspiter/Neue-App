@@ -162,6 +162,10 @@
 "next.saved.title" = "Bewaard";
 "next.saved.detail" = "Volgende vergelijkingsfoto: %@.";
 "next.saved.dated" = "Bewaard op de dag van de opname: %@.";
+"photoday.title" = "Wanneer is deze foto gemaakt?";
+"photoday.detail" = "We konden de opnamedatum niet lezen. Met de juiste dag staat de foto op de juiste plek in het verloop.";
+"photoday.today" = "Hij is van vandaag";
+"photoday.use" = "Gemaakt op %@";
 "result.dated.between" = "Je hebt al nieuwere foto’s dan deze. Na het bewaren vergelijkt het verloop ze allemaal.";
 "correct.title" = "Aanvullen";
 "correct.light" = "Licht bij de foto";

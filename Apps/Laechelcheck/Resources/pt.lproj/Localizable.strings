@@ -162,6 +162,10 @@
 "next.saved.title" = "Guardada";
 "next.saved.detail" = "Próxima foto de comparação: %@.";
 "next.saved.dated" = "Guardada com a data em que foi tirada: %@.";
+"photoday.title" = "Quando foi tirada esta foto?";
+"photoday.detail" = "Não conseguimos ler a data em que foi tirada. Com o dia certo, a foto fica no lugar certo do histórico.";
+"photoday.today" = "É de hoje";
+"photoday.use" = "Tirada em %@";
 "result.dated.between" = "Já tens fotos mais recentes do que esta. Depois de guardar, o histórico compara todas.";
 "correct.title" = "Acrescentar";
 "correct.light" = "Luz na foto";
