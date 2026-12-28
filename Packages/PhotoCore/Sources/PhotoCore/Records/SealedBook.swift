@@ -145,23 +145,68 @@ public struct SealedChain: Codable, Equatable, Sendable {
     }
 }
 
+/// Warum ein Buch gerade nicht geschrieben werden kann.
+public enum SealedBookError: Error, Equatable, Sendable {
+    /// Die Datei ist da, lässt sich aber nicht lesen (iPhone seit dem Einschalten noch nicht entsperrt).
+    case locked
+}
+
 /// Speichert ein unveränderliches Buch lokal (Ordner „Application Support",
 /// nie auf einem Server). Hängt nur an, wenn die gespeicherte Kette unverändert ist.
 @MainActor
 public final class SealedBook {
-    public private(set) var chain: SealedChain
-    private let url: URL
+    /// Zustand der Datei beim letzten Lesen.
+    public enum FileState: Equatable, Sendable {
+        case ready
+        /// Datei vorhanden, aber gerade nicht lesbar. Es wird nichts geschrieben, bis `reload()` gelingt.
+        case locked
+        /// Datei war unlesbar beschädigt. Sie wurde unter anderem Namen aufgehoben, das Buch beginnt leer.
+        case damaged
+    }
 
-    /// - Parameter name: Dateiname ohne Endung, z. B. „fahrten".
-    public init(name: String, directory: URL? = nil) {
+    public private(set) var chain = SealedChain()
+    public private(set) var fileState: FileState = .ready
+    private let url: URL
+    private let protection: Data.WritingOptions
+
+    /// - Parameters:
+    ///   - name: Dateiname ohne Endung, z. B. „fahrten".
+    ///   - protection: Dateischutz. Standard wie bisher: nur bei entsperrtem iPhone lesbar. Apps, die im Hintergrund
+    ///     schreiben (z. B. Fahrterkennung), nehmen `.completeFileProtectionUntilFirstUserAuthentication`.
+    public init(name: String, directory: URL? = nil, protection: Data.WritingOptions = .completeFileProtection) {
         let base = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("SealedBooks", isDirectory: true)
         url = base.appendingPathComponent(name).appendingPathExtension("json")
-        if let data = try? Data(contentsOf: url), let stored = try? JSONDecoder().decode(SealedChain.self, from: data) {
-            chain = stored
-        } else {
+        self.protection = protection
+        reload()
+    }
+
+    /// Liest die Datei neu (z. B. nach dem Entsperren). `true`, wenn das Buch danach benutzbar ist.
+    @discardableResult
+    public func reload() -> Bool {
+        guard FileManager.default.fileExists(atPath: url.path) else {
             chain = SealedChain()
+            fileState = .ready
+            return true
         }
+        guard let data = try? Data(contentsOf: url) else {
+            fileState = .locked
+            return false
+        }
+        if let stored = try? JSONDecoder().decode(SealedChain.self, from: data) {
+            chain = stored
+            fileState = .ready
+            return true
+        }
+        // Beschädigt: nie überschreiben, sondern aufheben.
+        let aside = url.deletingPathExtension().appendingPathExtension("beschaedigt-\(Int(Date().timeIntervalSince1970)).json")
+        guard (try? FileManager.default.moveItem(at: url, to: aside)) != nil else {
+            fileState = .locked
+            return false
+        }
+        chain = SealedChain()
+        fileState = .damaged
+        return true
     }
 
     /// Ergebnis von „Kette prüfen": `nil` = unverändert.
@@ -171,6 +216,7 @@ public final class SealedBook {
 
     @discardableResult
     public func append<T: Encodable>(_ value: T, at date: Date = Date()) throws -> SealedEntry {
+        try requireReadable()
         var next = chain
         let entry = try next.append(Self.encode(value), at: date)
         try save(next)
@@ -179,10 +225,19 @@ public final class SealedBook {
 
     @discardableResult
     public func correct<T: Encodable>(_ index: Int, with value: T, reason: String, at date: Date = Date()) throws -> SealedEntry {
+        try requireReadable()
         var next = chain
         let entry = try next.correct(index, with: Self.encode(value), reason: reason, at: date)
         try save(next)
         return entry
+    }
+
+    /// Setzt eine Kette aus einer Datensicherung ein. Nur mit unveränderter Kette; ersetzt den bisherigen Inhalt.
+    public func restore(_ restored: SealedChain) throws {
+        try requireReadable()
+        if let problem = restored.verify() { throw problem }
+        try save(restored)
+        fileState = .ready
     }
 
     /// Gültiger Stand je Eintrag, entschlüsselt in den Typ der App.
@@ -190,10 +245,16 @@ public final class SealedBook {
         chain.current().compactMapValues { try? JSONDecoder().decode(T.self, from: $0) }
     }
 
+    /// Solange die Datei nicht gelesen werden konnte, darf nichts geschrieben werden: Das würde das Buch ersetzen.
+    private func requireReadable() throws {
+        guard fileState == .locked else { return }
+        if !reload() { throw SealedBookError.locked }
+    }
+
     private func save(_ next: SealedChain) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let data = try JSONEncoder().encode(next)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: [.atomic, protection])
         chain = next
     }
 
