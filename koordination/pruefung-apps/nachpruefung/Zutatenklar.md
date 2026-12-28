@@ -192,3 +192,74 @@ Geänderte Tests: Die neue Erwartung bei `testRestIsAppendedWithoutLosingAnythin
 - Echte Lesung durch die KI, besonders ob sie Anfang, Ende und Überlappung ehrlich meldet, Fußnoten mitliest und Zutaten auslässt.
 - Religiöse Einordnung und Übersetzungen der Tabelle: Gegenlesen steht aus.
 - **Vor dem Hochladen:** Das geänderte Halal-Rezept im Proxy zuerst veröffentlichen.
+
+## 28.12., Funktion nach Lauf 2
+Frischer Prüfer, nichts gebaut, kein Mac-Lauf gestartet. Geprüft: `4e0f08b2d8551b17f4f689adc398fdb829db9506` gegen `a99991ae96d837de63e57997acb20d91990d7ec0`. Pfade ohne Zusatz: `Apps/Zutatenklar/Sources`.
+
+**Urteil: nicht bestanden, aber knapp.** Kein schwerer Mangel. M1, M3 und M4 sind im Kern behoben. Offen sind zwei Namen mit falscher Entwarnung (R1 neu, R2 alt) und ein Test, der auf dem Mac sicher scheitert (T1). Alle drei sind kleine Änderungen.
+
+| Beleg | Stand |
+|---|---|
+| GitHub-Lauf 52193739183 (Bau, Tests) und 52194825065 (Fotos) | warten beide noch auf den Mac |
+| Tests unter Linux (Regeln, Tabelle, Logik) | 227, 0 Fehler; 23 Tests und 6 Testdateien brauchen den Mac |
+| Eigene Listen, nicht die des Bauers | 69, davon 63 in acht Sprachen und 6 gemischte, jede für alle vier Profile, mit Tippfehlern, Zeilenumbrüchen und ausgelassenen Zutaten |
+| Eigene Einzelnamen | rund 1.360, jeweils alle vier Profile; die meisten auch mit dem alten Stand verglichen |
+| `scripts/check_strings.py`, C617.1 | fehlerfrei, vorhanden |
+
+Gerechnet ist ohne Herkunftsangabe der KI, Strenge „normal“.
+
+### 1. Mängel
+**R1, mittel, neu durch Lauf 2: „peperoni“ gilt für alle vier Profile als „passt“.** Häufigkeit: Tiefkühlpizza und Snacks, vor allem Spanisch und Niederländisch.
+- Italienisch und deutsch ist es Gemüse. Auf spanischen und niederländischen Packungen ist „peperoni“ oft die Schweinesalami (Sprachwissen, nicht an echten Packungen belegt). Liste „harina de trigo, tomate, aceite, peperoni, sal“: „nichts Fragliches“, auch halal und koscher. Vorher war der Name offen.
+- Milderung: Steht das Fleisch in der Klammer dahinter, stimmt das Gesamturteil. Meldet die KI „Schwein“, wird es „passt nicht“. „pepperoni“ mit zwei p ist offen.
+- Ursache: `tools/alltag.py`, italienische Liste, gilt in jeder Sprache.
+- Lösung: „peperoni“ offen lassen; „peperoni rossi“, „Peperoncini“ und Ähnliches bleiben.
+- Test: „peperoni“ in keinem Profil „passt“. Der Name muss dafür aus `Everyday.json` heraus.
+
+**R2, mittel, bestand schon vorher: spanisch „anís“ gilt für halal als „passt“, ohne jeden Hinweis.** Häufigkeit: spanisches Gebäck (Rosquillas, Roscos).
+- „anís“ heißt Gewürz und Schnaps. Die gefundenen Rezepte nehmen teils Anislikör oder „anís seco“, teils Samen; Etiketten fand ich nicht. Liste „harina de trigo, azúcar, aceite de girasol, anís, sal“: „nichts Fragliches“.
+- Nur wenn die KI selbst Alkohol meldet, stimmt es.
+- Lösung: „anís“ (auch ohne Akzent, wenn die Packung spanisch ist) für halal „fraglich“ mit Frage „Gewürz oder Likör?“. „semillas de anís“, „anís en grano“ und deutsch „Anis“ bleiben „passt“.
+- Test: „anís“ halal offen, vegan „passt“; „semillas de anís“ überall „passt“.
+
+**T1, mittel für den Ablauf, kein Schaden für Nutzer: Ein alter Test scheitert auf dem Mac sicher.**
+- `Tests/NachpruefungTests.swift:69` sucht `T("scan.rest.free")` ohne Zahl. Der Text hat jetzt einen Platzhalter `%d`, die Kamera zeigt „höchstens 5 Fotos“. Beides ist nie gleich.
+- Unter Linux fiel es nicht auf, weil der Test dort ausgelassen wird. Der wartende Lauf 52193739183 wird deshalb rot werden, auch wenn der Bau gelingt.
+- Lösung: `T("scan.rest.free", RestPhoto.freePerCheck)`.
+
+**Klein**
+- k1: Ein vages Wort wird verschluckt, wenn in derselben Zeile etwas Bekanntes steht: „Weizenmehl, Fett“, „farina, grassi“, „Öl (Fett)“, „Hack, Zwiebeln, Salz“, „Filet mit Pfeffer“, „Proteinpulver Vanille“ ergeben „passt“. Allein sind sie offen. Tritt auf, wenn die KI eine Klammer nicht aufteilt oder jemand mehrere Zutaten in eine Zeile tippt. Teils alt, für „farina, grassi“, „bloem, vet, zout“ und „Öl (Fett)“ neu. Lösung: „Fett“, „Hack“, „Filet“, „Haut“, „Protein“, „Eiweiß“ und „Emulgator“ halten einen Abschnitt offen, wenn sie dort allein stehen, bei Hack und Filet auch daneben.
+- k2: Kurze verlesene Wörter mit Ziffer meldet der Abgleich nicht: „M1lch“, „Spe0k“, „jam6n“, „R1nd“ nur im Volltext ergeben keine Lücke. Die Ziffer zerteilt das Wort in Stücke unter vier Buchstaben (`LabelText.find`, `own`). Zählt nur, wenn die KI sie zugleich auslässt. Lösung: an Ziffern nicht trennen.
+- k3: Zwei Reste von M1. Streicht jemand eine Zeile, deren Name harmlos klingt, die KI aber Alkohol oder Rind gemeldet hat („anís“ mit Alkohol), wird aus „passt nicht“ ein „passt“ ohne Vermerk, weil `TextEdit.apply` nur den Namen prüft. Streicht jemand ein unbekanntes Wort aus einer langen Klammer, gilt das als Lesefehler, ebenfalls ohne Vermerk. Lösung: Vermerk immer, wenn die alte Zeile nicht „passt“ war.
+- k4: Nach „Steht doch drauf“ fehlen Alkohol- und Herkunftsangabe der KI; die Zutat wird neu nach dem Namen beurteilt.
+- k5: Fehlt im Spanischen das Komma, zählt „vegetales“ (Gemüse) als „pflanzlich“: „jamón vegetales“ gilt als pflanzlich. Lösung: nur „vegetal“ gelten lassen.
+- k6: „curry paste“, „red curry paste“ (oft mit Garnelenpaste) und „crema de champiñones“ (oft mit Sahne) gelten als vegan. Schon vorher so. Besser offen.
+- k7: „Lab-Austauschstoff“ mit Bindestrich gilt als tierisches Lab, „Labaustauschstoff“ als mikrobiell.
+
+### 2. Die drei Namen, nach denen gefragt war
+| Name | Bewertung für halal |
+|---|---|
+| Labaustauschstoff | **„passt“ ist vertretbar.** Die Käseverordnung führt Labaustauschstoffe getrennt von Lab-Pepsin-Zubereitungen (mit Schweinepepsin); ein Fachlexikon beschreibt sie als Enzyme aus Mikroorganismen. Quelle: Suchauszüge, der Verordnungstext selbst war gesperrt. Wer sichergehen will, ergänzt den Hinweis „meist mikrobiell“. |
+| aceto balsamico | **„passt“ mit Hinweis ist vertretbar.** Die Tabelle führt es als strittig, streng wird es „fraglich“. Die meisten gefundenen Rechtsgutachten erlauben es, eine Minderheit nicht. Koscher bleibt richtig offen. |
+| anís | **„passt“ ist falsch**, siehe R2. Hier muss die App nachfragen. |
+
+### 3. Offene Punkte der letzten Nachprüfung
+| Nr. | Stand |
+|---|---|
+| M1 | behoben bis auf k3: Der Ablauf des letzten Prüfers bleibt offen; Zurückgenommenes steht am Ergebnis und in den drei Textfassungen, übersteht weitere Berichtigungen und Restfotos und lässt sich umkehren. Für Start, Verlauf, Liste und Bildkarte nur im Quelltext geprüft |
+| M2 | behoben bis auf R1; außer Essig (koscher offen) keine weitere unpassende Grundzutat gefunden |
+| M3 | behoben; Tierisches vor, in und hinter Hinweisen wird gemeldet |
+| M4 | behoben; „pflanzlich“ verschluckt keine echte Warnung bei gemischten Fetten, Verneinung, Lab, Milch mit Pflanzenfett; Rest k5 |
+| K1 | behoben, aber T1 |
+| K2 bis K5 | behoben (K4 bis auf k2; K5 nur im Quelltext geprüft) |
+
+Von 446 Namen für Fleisch, Fisch, Milch, Ei, Honig, Insekten und Alkohol wurde keiner fälschlich entwarnt. Acht harmlose Listen ergaben in allen vier Profilen „nichts Fragliches“.
+
+### 4. Oberfläche und Tests
+- Auf Typ- und Übersetzungsfehler gelesen (`page`, `scanFlow`, `ScanUnavailableView`, neue Knöpfe, `scanConfig`): kein Fehler gefunden. Neue Texte in acht Sprachen vorhanden, Platzhalter passen.
+- Geänderte Tests: `testAllOtherPlantFoodsAreCleared` ist strenger als vorher; „Blutplasma“ ist durch eine strengere Prüfung ersetzt. Nichts abgeschwächt. Verlorene Funktionen: keine.
+
+### 5. Nicht prüfbar
+- Bau mit Xcode, Tests für Oberfläche und Speicher, Fotos, echte Lesung durch die KI.
+- Wortlaut der Verordnungen und echte Etiketten (Seiten gesperrt); religiöses und sprachliches Gegenlesen steht aus.
+- **Vor dem Hochladen:** Das Halal-Rezept im Proxy zuerst veröffentlichen.
