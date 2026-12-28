@@ -471,3 +471,53 @@ Der Rest bei falschen Antworten auf **beide** Titelfragen bleibt klein, wie in R
 
 ## 6. Nicht prüfbar
 Mac-Bau, App-Tests und Fotos, damit auch das Aussehen von „Prüf selbst“. Echte Antworten der KI. Fachliche Abnahme (Punkte 14 bis 18). Offen wie bisher: Rezept vor der App veröffentlichen, NP8, K9. Im Rechenteil kein Übersetzungsfehler, Muster `a < b, c > (…)` kommt nicht vor, `check_strings.py` in Ordnung. Keine Funktion verloren.
+
+
+---
+
+# Nachprüfung 28.12.2026, Funktion nach Runde 5
+
+Stand `467a6142588d974d89c12dbea10d4bdf4a611e7f` gegen `721cf81a46d8931ad0e23442dcbf270a0bcdea70`, nur der Unterschied. Alte und neue Regeln aus dem Quelltext gelöst, unter Linux übersetzt, 9.374 Fälle verglichen (eigene Namen, frühere Listen, 5.000 Zufallsfälle), dazu 45 gezielte Salat- und Obstnamen mit je drei Zutatenlisten. Annahme: Die KI meldet immer „ok“. Die 4.237 Zeilen des Bauers habe ich nicht nachgezählt.
+
+**Bestanden: NEIN.** Ein mittlerer Mangel (U9), entstanden durch K26.
+
+## 1. U9 (mittel): abgepackter Mischsalat wird „Passt“ ohne Frage
+Bei mir sind 301 Fälle milder, 29 strenger. 28 sind neu „Passt“, davon 25 durch K26.
+
+| Name | alt | neu |
+|---|---|---|
+| „Feldsalat mit Kernen aus dem Beutel“, „Rucola mit Pinienkernen aus der Tüte“ | Lieber nicht | **Passt, keine Frage** |
+| „Blattsalat mit Croutons **in der** Packung“, „Eisbergsalat mit Croutons aus der Packung“ | Lieber nicht | **Passt, keine Frage** |
+| „Salade verte aux noix en sachet“, „Lechuga con nueces de bolsa“, „Rucola con semi in busta“, „Rucola met pitten uit de zak“, „Sałata z orzechami z torebki“ | Lieber nicht | **Passt, keine Frage** |
+| „Salat mit Croutons aus der Packung“, „Green salad with croutons in a bag“, „Salada verde com nozes de pacote“ allein | Lieber nicht | Frage, richtig |
+| dieselben drei als Gericht, Zutaten Kopfsalat und Croutons | Lieber nicht | **Passt, keine Frage** |
+
+- **Ursache:** `FoodText.withoutPackedTopping` (FoodText.swift:196, Muster Zeile 191) streicht das Packungswort. `shop` (171) und `KnownFoods` (20) sehen es nicht mehr. Blattsalat mit Namen passt ohne Frage; die Frage zu „Salat“ entfällt, sobald eine Salatsorte in der Liste steht.
+- **Schaden, Häufigkeit:** Fertig gemischter Beutelsalat ist wegen Listerien „Lieber nicht“, die eigene Tabelle sagt das (`lex.baggedsalad.d`). Solche Mischungen mit Kernen oder Croutons gibt es in jedem Supermarkt. Grün ohne Frage nur, wenn die KI den Namen so schreibt und selbst nicht warnt.
+- **Lösung:** Nicht zurück auf Rot. Steht das Packungswort bei Croutons, Kernen oder Nüssen und kommt Salat vor, **immer fragen**, auch wenn die Salatsorte in der Liste steht: „Ist nur die Zugabe abgepackt und der Salat frisch gewaschen?“ Ja passt, Nein lieber nicht. „**in** der Packung“, „in a bag“, „en bolsa“, „in busta“ meinen das Ganze und sollten rot bleiben.
+- **Test:** die Namen oben, allein und als Gericht mit [Kopfsalat, Croutons]: nie „Passt“ ohne Antwort. `testPackedCroutonsDoNotMakeTheSaladABaggedSalad` prüft nur „nicht rot“, deshalb blieb es unbemerkt. Punkt 19 in `tabelle-fachperson.md` anpassen.
+
+## 2. Einzelne Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K22 | behoben | „niçoise“, „lyonnaise“ mit Kopfsalat, Tomaten, Oliven: Titelfragen statt „Passt“ |
+| K23 | behoben, mit neuer Lücke K28 | „Obstteller“ und selbst gemachter Obstsalat fragen, Ja passt, Nein lieber nicht; auch „vom Buffet“ und „aus dem Kühlregal“ fragen, „mit Rum“ bleibt rot. „Hausgemachter Obstsalat“ und „Macedónia caseira“ bleiben „Nicht sicher“, ungefährlich |
+| K24 | behoben | acht Sprachen gelesen, sinngleich, mit Sprossen |
+| K25 | behoben (gelesen) | Pregnancy.swift `shownQuestions`, `selfCheckItem`; FoodResultView `itemRow` |
+| K26 | **nicht bestanden** | U9 |
+| K27 | behoben | „Tosta mista“ fragt nach dem Käse, „Fiambre“ nach dem Schinken, beide nie „Passt“ ohne Antwort. Presunto, Jamón serrano, Paté, Boquerones bleiben rot; Räucherlachs, Chouriço, Ei, Huhn fragen; „Fiambre ibérico“ bleibt „Nicht sicher“ |
+| FM1 | bestanden (gelesen) | Recipe.swift:132. Zweites Foto über „Weitere Fotos“. Foto-Prüfung und Start laufen über denselben Weg wie vorher (`begin`, `proceed`, `start`), die Zustimmung prüft weiter `AnalysisClient` |
+| Kern-Paket 1 | vollständig | alle 28 Dateien zeilenweise verglichen |
+| Kern-Paket 2 | vollständig | alle 19 Dateien; einzige Abweichung ist das Jahresschild, so vorgesehen in KERN-PAKET.md |
+| Texte | wahr | Die App hat `showsMedicalDisclaimer: true`, also `reusesAnswers` aus: Es wird nichts gespeichert, alte Reste löscht der Start (CoreServices.swift:42). Löschtext in acht Sprachen und Datenschutzseite sagen nichts anderes. Kein `displayPrice` mehr in der App |
+
+## 3. Kleine Punkte
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K28 | Neu durch K23: „Fruitschaal“ und „Fruitbord“ (nl) sind jetzt „Passt“ ohne Frage, vorher „Nicht sicher“ oder Frage. `fruitPlate` (FoodText.swift:205) macht den Namen bekannt, die Tabelle fragt aber nicht nach. Schon vorher so: „Fruchtteller“, „Fruchtplatte“, „Fruit plate“, „Assiette de fruits“, „Piatto di frutta“ | alle wie „Obstteller“ fragen lassen, zusammen mit U9 |
+| K29 | `Apps/Bauchgefuehl/qa/pruefe_seiten.py` (18, 20) verlangt noch „80 Ergebnisse“ und „14 Tage“ und schlägt jetzt viermal fehl. Die Seite ist richtig, die Prüfung veraltet | Wörter streichen |
+
+## 4. Nicht prüfbar
+Mac-Bau, App-Tests, Fotos, echte KI-Antworten. `check_strings.py`: Übersetzungen OK. Offen wie bisher: NP8, K9, Rezept vor der App veröffentlichen, fachliche Abnahme.
