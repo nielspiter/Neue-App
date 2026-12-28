@@ -152,7 +152,7 @@ struct HairQuestions: View {
         .padding(.horizontal, Ink.margin)
     }
 
-    /// Bild rechts neben einer Antwort, nur wo es sie erklärt: Stellen am Kopf, Dauer oder Haarform.
+    /// Bild rechts neben einer Antwort, nur wo es sie erklärt: Stellen am Kopf oder Dauer.
     @ViewBuilder private func picture(_ question: String, _ option: String) -> some View {
         switch question {
         case "concern":
@@ -164,8 +164,6 @@ struct HairQuestions: View {
             }
         case "sex": PatternStrips(lit: Self.pattern(option))
         case "onset": if let length = Self.onsetLength[option] { SinceStrips(length: length) }
-        case "hairType": StrandShape(kind: option).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
-                .frame(width: 72, height: 30).accessibilityHidden(true)
         default: EmptyView()
         }
     }
@@ -320,7 +318,7 @@ struct HairQuestions: View {
 }
 
 /// Eine Antwort als Zeile, rechts auf Wunsch ein Bild.
-private struct AnswerRow<Picture: View>: View {
+struct AnswerRow<Picture: View>: View {
     let option: OnboardingOption
     let isOn: Bool
     /// Etwas engere Zeilen, damit sechs Antworten in ein Bild passen.
@@ -391,34 +389,6 @@ private struct SinceStrips: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// Drei Strähnen in der Form der Antwort: glatt, wellig, lockig oder kraus.
-private struct StrandShape: Shape {
-    let kind: String
-
-    private var form: (height: CGFloat, waves: CGFloat) {
-        switch kind {
-        case "wavy": return (0.10, 1.5)
-        case "curly": return (0.16, 4)
-        case "coily": return (0.13, 9)
-        default: return (0, 0)
-        }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let form = self.form
-        for strand in 0..<3 {
-            let y = rect.minY + rect.height * (0.18 + 0.32 * CGFloat(strand))
-            for step in 0...120 {
-                let part = CGFloat(step) / 120
-                let point = CGPoint(x: rect.minX + rect.width * part, y: y + rect.height * form.height * sin(part * form.waves * 2 * .pi))
-                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            }
-        }
-        return path
     }
 }
 

@@ -427,6 +427,8 @@ extension HairMath {
     /// Unter „lichter“ oder „noch unsicher“ steht bei einer laufenden Behandlung der Rat, nichts eigenmächtig zu beenden.
     static func showsTreatmentNote(_ verdict: Verdict, treatments: [Treatment], plan: HairPlan?) -> Bool {
         guard verdict == .thinner || verdict == .pending else { return false }
-        return treatments.contains(where: \.isActive) || plan?.currentCare.contains("doctor") == true
+        if treatments.contains(where: \.isActive) || plan?.currentCare.contains("doctor") == true { return true }
+        // Nach einer Behandlung wurde noch nicht gefragt: im Zweifel steht der Rat da. Er beginnt mit „Wenn du gerade etwas behandelst“.
+        return treatments.isEmpty && plan?.currentCare.isEmpty == true
     }
 }

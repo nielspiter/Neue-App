@@ -8,9 +8,6 @@ light
 frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
 frage-2 -shotStage 0 -haarbild.welcomed YES -shotQuestion 1
 frage-4 -shotStage 0 -haarbild.welcomed YES -shotQuestion 3
-frage-5 -shotStage 0 -haarbild.welcomed YES -shotQuestion 4
-frage-6 -shotStage 0 -haarbild.welcomed YES -shotQuestion 5
-frage-7 -shotStage 0 -haarbild.welcomed YES -shotQuestion 6
 gross-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 pl-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -app.language pl
 heute-leer -shotStage 2 -seedEmpty YES -startTab today

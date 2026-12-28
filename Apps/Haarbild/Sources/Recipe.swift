@@ -160,8 +160,9 @@ enum AppRecipe {
             context["age"] = String(plan.age)
             context["concern"] = plan.concernPrompt
             context["onset"] = plan.onsetPrompt(now: now)
-            context["hair_type"] = plan.hairType
-            context["washes_per_week"] = String(plan.washesPerWeek)
+            // Nur was wirklich angegeben ist: Eine Vorgabe wäre für die Auswertung eine falsche Angabe.
+            if !plan.hairType.isEmpty { context["hair_type"] = plan.hairType }
+            if plan.washesAnswered { context["washes_per_week"] = String(plan.washesPerWeek) }
         }
         // Nur ob es einen früheren Check gibt, nicht dessen Werte und keine Behandlungen:
         // Beides könnte das Urteil färben (Messlatte 3.0, Datenblatt). Die Veränderung rechnet das iPhone selbst aus.
@@ -180,6 +181,8 @@ enum AppRecipe {
         Badge(id: "half_year", title: T("badge.half_year"), detail: T("badge.half_year.d"), systemImage: "flag.checkered")
     ] }
 
+    /// Nur was das erste Ergebnis oder den Rat zur Praxis ändert. Haartyp, Wäschen und bisherige Pflege steuern die Routine
+    /// und stehen auf der Pflege-Seite (`CarePage`).
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -211,29 +214,26 @@ enum AppRecipe {
                     OnboardingOption("unsure", title: T("q.onset.unsure"))
                 ]),
                 isVisible: { $0["concern"] != "care" }
-            ),
-            OnboardingQuestion(
-                id: "hairType", title: T("q.type.title"),
-                kind: .choice([
-                    OnboardingOption("straight", title: T("q.type.straight")),
-                    OnboardingOption("wavy", title: T("q.type.wavy")),
-                    OnboardingOption("curly", title: T("q.type.curly")),
-                    OnboardingOption("coily", title: T("q.type.coily"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "washes", title: T("q.washes.title"), subtitle: T("q.washes.sub"),
-                kind: .number(unit: T("q.washes.unit"), range: 1...7, step: 1, defaultValue: { _ in 3 })
-            ),
-            OnboardingQuestion(
-                id: "care", title: T("q.care.title"), subtitle: T("q.care.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("shampoo", title: T("q.care.shampoo")),
-                    OnboardingOption("massage", title: T("q.care.massage")),
-                    OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub")),
-                    OnboardingOption("nothing", title: T("q.care.nothing"), isExclusive: true)
-                ])
             )
+        ]
+    }
+
+    /// Antworten auf der Pflege-Seite.
+    static var hairTypes: [OnboardingOption] {
+        [
+            OnboardingOption("straight", title: T("q.type.straight")),
+            OnboardingOption("wavy", title: T("q.type.wavy")),
+            OnboardingOption("curly", title: T("q.type.curly")),
+            OnboardingOption("coily", title: T("q.type.coily"))
+        ]
+    }
+
+    static var currentCare: [OnboardingOption] {
+        [
+            OnboardingOption("shampoo", title: T("q.care.shampoo")),
+            OnboardingOption("massage", title: T("q.care.massage")),
+            OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub")),
+            OnboardingOption("nothing", title: T("q.care.nothing"), isExclusive: true)
         ]
     }
 }

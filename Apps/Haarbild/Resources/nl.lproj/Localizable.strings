@@ -57,8 +57,8 @@
 "care.massage.why" = "Veel mensen vinden het prettig. Dat haar ervan groeit, is niet bewezen.";
 "care.wash" = "Mild wassen";
 "care.wash.d" = "Lauw wassen, shampoo alleen op de hoofdhuid, goed uitspoelen.";
-"care.wash.why" = "Het plan volgt hoe vaak je wast: ongeveer %d keer per week.";
-"care.wash.why.one" = "Het plan volgt hoe vaak je wast: ongeveer %d keer per week.";
+"care.wash.why" = "Het plan gaat uit van ongeveer %d wasbeurten per week. Je kunt dit wijzigen onder ‘Ik’, ‘Verzorging’.";
+"care.wash.why.one" = "Het plan gaat uit van ongeveer %d wasbeurt per week. Je kunt dit wijzigen onder ‘Ik’, ‘Verzorging’.";
 "care.moisture" = "Vocht voor krullen";
 "care.moisture.d" = "Lichte verzorging in de lengtes, niet op de hoofdhuid.";
 "care.moisture.why" = "Krullend haar droogt sneller uit en breekt makkelijker.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Daar past je verzorging zich op aan.";
 "q.washes.unit" = "× per week";
 "q.care.title" = "Wat doe je al?";
-"q.care.sub" = "Haarbild bouwt daarop voort.";
 "q.care.shampoo" = "Speciale shampoo";
 "q.care.massage" = "Hoofdhuidmassage";
 "q.care.doctor" = "Behandeling van een arts";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d stappen";
 "profile.care.steps.one" = "%d stap";
 "profile.data" = "Gegevens en privacy";
+"care.hair" = "Je haar";
+"care.open" = "Nog niet ingevuld";

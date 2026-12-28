@@ -458,6 +458,10 @@ final class BestaetigungTests: XCTestCase {
         XCTAssertTrue(HairMath.showsTreatmentNote(.pending, treatments: [], plan: plan(["care": "doctor"])))
         XCTAssertFalse(HairMath.showsTreatmentNote(.thinner, treatments: [ended], plan: plan()))
         XCTAssertFalse(HairMath.showsTreatmentNote(.unchanged, treatments: [running], plan: nil))
+        // Noch nicht gefragt: im Zweifel mit Rat. Ausdrücklich „noch nichts“: ohne.
+        XCTAssertTrue(HairMath.showsTreatmentNote(.thinner, treatments: [], plan: plan()))
+        XCTAssertFalse(HairMath.showsTreatmentNote(.unchanged, treatments: [], plan: plan()))
+        XCTAssertFalse(HairMath.showsTreatmentNote(.thinner, treatments: [], plan: plan(["care": "nothing"])))
         withExtendedLifetime(container) {}
     }
 }

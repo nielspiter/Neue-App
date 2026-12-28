@@ -244,7 +244,7 @@ vollständig umsetzt, sonst teilweise.
 | A16 | erfüllt | PDF-Bericht für den Hautarzt, frei ohne Abo; Termine, Trend-Schwelle, Behandlungs-Zeiträume auf dem Gerät |
 | A17 | erfüllt | Satz vor der Kamera und im Fragebogen; Export als PDF frei |
 | A21 ⛔ | offen | Fehlt im Kern |
-| A18 | erfüllt | 7 Fragen, jede wirkt (Skala, Arzt-Hinweis, Routine, Kontext) |
+| A18 | erfüllt | 4 Fragen, jede wirkt (Skala, Alter, Arzt-Hinweis, Zonen-Fokus); Haartyp, Wäschen und laufende Behandlung freiwillig auf der Pflege-Seite. Ohne Angabe zur Behandlung steht der Rat, nichts eigenmächtig zu beenden, immer da |
 | A19 ⛔ | teilweise | Stufe 1 nicht gelaufen |
 | A20 ⛔ | teilweise | Eigene Variante, eigene Ansichten (Kopfkarte, Kalenderblatt, Überblenden), 18+, keine Note für den Menschen; Vergleich mit Schwester-Apps am Foto steht aus |
 

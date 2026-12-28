@@ -57,8 +57,8 @@
 "care.massage.why" = "Viele finden das angenehm. Dass dadurch Haare wachsen, ist nicht belegt.";
 "care.wash" = "Mild waschen";
 "care.wash.d" = "Lauwarm waschen, Shampoo nur auf die Kopfhaut, gründlich ausspülen.";
-"care.wash.why" = "Der Plan richtet sich danach, dass du etwa %d-mal pro Woche wäschst.";
-"care.wash.why.one" = "Der Plan richtet sich danach, dass du etwa %d-mal pro Woche wäschst.";
+"care.wash.why" = "Der Plan rechnet mit etwa %d Wäschen pro Woche. Ändern kannst du das unter „Ich“, „Pflege“.";
+"care.wash.why.one" = "Der Plan rechnet mit etwa %d Wäsche pro Woche. Ändern kannst du das unter „Ich“, „Pflege“.";
 "care.moisture" = "Feuchtigkeit für Locken";
 "care.moisture.d" = "Leichte Pflege in die Längen, die Kopfhaut frei lassen.";
 "care.moisture.why" = "Lockiges Haar trocknet schneller aus und bricht leichter.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Daran richtet sich deine Pflege aus.";
 "q.washes.unit" = "× pro Woche";
 "q.care.title" = "Was machst du schon?";
-"q.care.sub" = "Haarbild baut darauf auf.";
 "q.care.shampoo" = "Spezielles Shampoo";
 "q.care.massage" = "Kopfhaut-Massage";
 "q.care.doctor" = "Ärztliche Behandlung";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d Schritte";
 "profile.care.steps.one" = "%d Schritt";
 "profile.data" = "Daten und Datenschutz";
+"care.hair" = "Dein Haar";
+"care.open" = "Noch offen";

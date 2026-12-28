@@ -57,8 +57,8 @@
 "care.massage.why" = "Muita gente acha agradável. Não está provado que faça crescer o cabelo.";
 "care.wash" = "Lavar com suavidade";
 "care.wash.d" = "Água morna, champô só no couro cabeludo, enxaguar bem.";
-"care.wash.why" = "O plano segue o teu ritmo de lavagem: cerca de %d vezes por semana.";
-"care.wash.why.one" = "O plano segue o teu ritmo de lavagem: cerca de %d vez por semana.";
+"care.wash.why" = "O plano conta com cerca de %d lavagens por semana. Podes mudar isso em «Eu», «Cuidados».";
+"care.wash.why.one" = "O plano conta com cerca de %d lavagem por semana. Podes mudar isso em «Eu», «Cuidados».";
 "care.moisture" = "Hidratação para caracóis";
 "care.moisture.d" = "Um condicionador leve nos comprimentos, não no couro cabeludo.";
 "care.moisture.why" = "O cabelo encaracolado seca mais depressa e parte com mais facilidade.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "O teu plano de cuidados segue isto.";
 "q.washes.unit" = "× por semana";
 "q.care.title" = "O que já fazes?";
-"q.care.sub" = "O Haarbild parte daí.";
 "q.care.shampoo" = "Champô especial";
 "q.care.massage" = "Massagem do couro cabeludo";
 "q.care.doctor" = "Tratamento médico";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d passos";
 "profile.care.steps.one" = "%d passo";
 "profile.data" = "Dados e privacidade";
+"care.hair" = "O teu cabelo";
+"care.open" = "Ainda por indicar";

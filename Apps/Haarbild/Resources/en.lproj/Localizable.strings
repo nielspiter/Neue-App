@@ -57,8 +57,8 @@
 "care.massage.why" = "Many people find it pleasant. It is not proven to grow hair.";
 "care.wash" = "Wash gently";
 "care.wash.d" = "Wash lukewarm, shampoo on the scalp only, rinse well.";
-"care.wash.why" = "The plan follows how often you wash: about %d times a week.";
-"care.wash.why.one" = "The plan follows how often you wash: about %d time a week.";
+"care.wash.why" = "The plan assumes about %d washes a week. You can change this under “Me”, “Care”.";
+"care.wash.why.one" = "The plan assumes about %d wash a week. You can change this under “Me”, “Care”.";
 "care.moisture" = "Moisture for curls";
 "care.moisture.d" = "A light conditioner through the lengths, not on the scalp.";
 "care.moisture.why" = "Curly hair dries out faster and breaks more easily.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Your care plan follows this.";
 "q.washes.unit" = "× a week";
 "q.care.title" = "What do you already do?";
-"q.care.sub" = "Haarbild builds on this.";
 "q.care.shampoo" = "Special shampoo";
 "q.care.massage" = "Scalp massage";
 "q.care.doctor" = "Treatment from a doctor";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d steps";
 "profile.care.steps.one" = "%d step";
 "profile.data" = "Data and privacy";
+"care.hair" = "Your hair";
+"care.open" = "Not set yet";

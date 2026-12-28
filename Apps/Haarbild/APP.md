@@ -63,7 +63,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
 - **Vergleich:** drei Bereiche mal drei Checks, auf Wunsch zwei beliebige Checks im Großen mit Naht oder nebeneinander, darunter alle
   Checks, die Termine des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
-- **Pflege zum Abhaken** aus dem Fragebogen und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
+- **Pflege zum Abhaken** aus den eigenen Angaben (Haartyp, Wäschen, bisherige Pflege auf der Pflege-Seite) und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
 
 ## Abstand zu den Geschwistern (Apple 4.3)
 - **Stilfaden** bewertet Kleidung und baut einen Kleiderschrank, **Farbsaison** bestimmt einmal den Farbtyp und zeigt Paletten.
@@ -81,7 +81,7 @@ Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenA
 | 1 bis 3 Fotos (Ansatz, Oberkopf, Wirbel), verkleinert, ohne Ort und Kameradaten | Kamera | Auswertung |
 | `sex`, `age` | Fragebogen | Skala (Norwood/Ludwig), 18+-Prüfung |
 | `concern`, `onset` | Fragebogen | Zonen-Fokus, Hautarzt-Hinweis bei plötzlichem Ausfall |
-| `hair_type`, `washes_per_week` | Fragebogen | Pflege-Vorschläge mit Grund |
+| `hair_type`, `washes_per_week` | Pflege-Seite, nur wenn dort angegeben | Pflege-Vorschläge mit Grund |
 | `has_previous` (nur „yes“) | Gerät | Vergleichbarkeit der Aufnahme beurteilen |
 | `photos` (fester Satz zur Reihenfolge) | App | Zuordnung der Fotos |
 | `services` (Name des KI-Dienstes, dem zugestimmt wurde) | Kern | Der Vermittler sendet nur an diesen Dienst |

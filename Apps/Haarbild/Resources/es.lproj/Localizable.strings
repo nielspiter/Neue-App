@@ -57,8 +57,8 @@
 "care.massage.why" = "A muchas personas les resulta agradable. No está demostrado que haga crecer el pelo.";
 "care.wash" = "Lavado suave";
 "care.wash.d" = "Agua tibia, champú solo en el cuero cabelludo, aclarar bien.";
-"care.wash.why" = "El plan sigue tu ritmo de lavado: unas %d veces por semana.";
-"care.wash.why.one" = "El plan sigue tu ritmo de lavado: %d vez por semana.";
+"care.wash.why" = "El plan cuenta con unos %d lavados por semana. Puedes cambiarlo en «Yo», «Cuidados».";
+"care.wash.why.one" = "El plan cuenta con %d lavado por semana. Puedes cambiarlo en «Yo», «Cuidados».";
 "care.moisture" = "Hidratación para rizos";
 "care.moisture.d" = "Un acondicionador ligero en los largos, no en el cuero cabelludo.";
 "care.moisture.why" = "El pelo rizado se seca antes y se rompe con más facilidad.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Tu plan de cuidados se adapta a esto.";
 "q.washes.unit" = "× por semana";
 "q.care.title" = "¿Qué haces ya?";
-"q.care.sub" = "Haarbild parte de ahí.";
 "q.care.shampoo" = "Champú especial";
 "q.care.massage" = "Masaje del cuero cabelludo";
 "q.care.doctor" = "Tratamiento médico";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d pasos";
 "profile.care.steps.one" = "%d paso";
 "profile.data" = "Datos y privacidad";
+"care.hair" = "Tu pelo";
+"care.open" = "Sin indicar";

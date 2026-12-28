@@ -38,14 +38,19 @@ struct HairPlan: Codable, Equatable {
     var concern: String
     var onset: Onset
     var family: String
+    /// Leer = noch nicht angegeben.
     var hairType: String
     var washesPerWeek: Int
     var rhythmWeeks: Int
+    /// Leer = noch nicht angegeben („Noch nichts“ ist eine eigene Antwort).
     var currentCare: [String]
     var routine: [CareItem]
     var startDate: Date
     /// Wann „plötzlich“ angegeben wurde. `nil` bei allen anderen Antworten.
     var onsetDate: Date?
+    /// `false` = `washesPerWeek` ist nur die Vorgabe. Fehlt in älteren Plänen: Dort wurde immer gefragt.
+    var hasWashes: Bool?
+    var washesAnswered: Bool { hasWashes ?? true }
 
     /// Bereich, den „Heute“ zeigt: der aus der Sorge im Fragebogen, sonst der Ansatz.
     var focusZone: HairZone {
@@ -110,6 +115,14 @@ struct HairPlan: Codable, Equatable {
         var plan = self
         plan.startDate = old.startDate
         plan.rhythmWeeks = old.rhythmWeeks
+        // Der Fragebogen fragt nicht nach Haar und Pflege: Was auf der Pflege-Seite steht, gilt weiter.
+        if plan.hairType.isEmpty { plan.hairType = old.hairType }
+        if !plan.washesAnswered {
+            plan.washesPerWeek = old.washesPerWeek
+            plan.hasWashes = old.hasWashes
+        }
+        if plan.currentCare.isEmpty { plan.currentCare = old.currentCare }
+        plan.routine = plan.base
         let room = max(Self.maxRoutine - plan.routine.count, 0)
         plan.routine += old.routine.filter(\.fromCheck).prefix(room)
         return plan
@@ -137,6 +150,21 @@ struct HairPlan: Codable, Equatable {
         var plan = self
         plan.startDate = first
         return plan
+    }
+
+    /// Grund-Routine nach dem Stand aller Antworten.
+    var base: [CareItem] {
+        Self.baseRoutine(hairType: hairType, washes: washesPerWeek, concern: concern, currentCare: currentCare, sex: sex)
+    }
+
+    /// Antwort auf der Pflege-Seite: Die Grund-Routine richtet sich neu aus. Vorschläge aus Checks bleiben, selbst gelöschte Schritte bleiben weg.
+    mutating func answer(_ change: (inout HairPlan) -> Void) {
+        let present = Set(routine.map(\.id))
+        let deleted = Set(base.map(\.id)).subtracting(present)
+        let fromChecks = routine.filter(\.fromCheck)
+        change(&self)
+        let steps = base.filter { !deleted.contains($0.id) }
+        routine = steps + fromChecks.prefix(max(Self.maxRoutine - steps.count, 0))
     }
 
     /// Wie oft eine Empfehlung der KI pro Woche gemeint ist.
@@ -192,7 +220,7 @@ struct HairPlan: Codable, Equatable {
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 30
         let washes = min(max(answers.int("washes") ?? 3, 1), 7)
         let rhythm = answers.int("rhythm") ?? 4
-        let hairType = answers["hairType"] ?? "straight"
+        let hairType = answers["hairType"] ?? ""
         let concern = answers["concern"] ?? "general"
         let care = answers.list("care")
         return HairPlan(
@@ -207,7 +235,8 @@ struct HairPlan: Codable, Equatable {
             currentCare: care,
             routine: baseRoutine(hairType: hairType, washes: washes, concern: concern, currentCare: care, sex: sex),
             startDate: now,
-            onsetDate: answers["onset"] == Onset.sudden.rawValue ? now : nil
+            onsetDate: answers["onset"] == Onset.sudden.rawValue ? now : nil,
+            hasWashes: answers.int("washes") != nil
         )
     }
 }

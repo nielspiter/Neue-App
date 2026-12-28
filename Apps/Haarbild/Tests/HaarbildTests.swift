@@ -92,6 +92,52 @@ final class HaarbildTests: XCTestCase {
         XCTAssertEqual(p.checkDates.count, 7)
     }
 
+    /// Vor dem ersten Ergebnis stehen nur noch vier Fragen; Haar und Pflege haben Vorgaben.
+    func testQuestionnaireAsksOnlyWhatChangesTheFirstResult() {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["concern", "sex", "birthYear", "onset"])
+        let p = plan(["concern": "temples", "sex": "male"])
+        XCTAssertEqual(p.routine.map(\.id), ["massage", "wash", "heat"])
+        // Eine Vorgabe geht nie als Angabe zur Auswertung.
+        let context = AppRecipe.analysisContext(plan: p, previous: nil)
+        XCTAssertNil(context["hair_type"])
+        XCTAssertNil(context["washes_per_week"])
+    }
+
+    /// Antworten auf der Pflege-Seite ändern die Routine; Gelöschtes bleibt weg, Vorschläge aus Checks bleiben.
+    func testCarePageAnswersChangeTheRoutine() {
+        var p = plan(["concern": "temples", "sex": "male"])
+        p.routine.removeAll { $0.id == "massage" }
+        p.adopt([CareSuggestion(title: "Neu", detail: "", reason: "", frequency: "weekly")])
+        p.answer { $0.hairType = "curly" }
+        p.answer { plan in
+            plan.washesPerWeek = 2
+            plan.hasWashes = true
+        }
+        p.answer { $0.currentCare = ["doctor"] }
+        XCTAssertEqual(p.routine.map(\.id), ["wash", "moisture", "heat", "doctor", "ai.neu"])
+        XCTAssertEqual(p.routine.first?.timesPerWeek, 2)
+        let context = AppRecipe.analysisContext(plan: p, previous: nil)
+        XCTAssertEqual(context["hair_type"], "curly")
+        XCTAssertEqual(context["washes_per_week"], "2")
+        // Fragebogen wiederholt: Die Angaben bleiben.
+        let again = plan(["concern": "crown", "sex": "male"]).keeping(p)
+        XCTAssertEqual(again.hairType, "curly")
+        XCTAssertEqual(again.washesPerWeek, 2)
+        XCTAssertTrue(again.washesAnswered)
+        XCTAssertEqual(again.currentCare, ["doctor"])
+        XCTAssertTrue(again.routine.contains { $0.id == "doctor" })
+    }
+
+    /// Plan einer früheren Fassung: kein neues Feld, alle Antworten zählen weiter.
+    func testOldPlanStillLoadsAndCountsAsAnswered() throws {
+        let old = plan(["hairType": "wavy", "washes": "4", "care": "massage"])
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
+        fields["hasWashes"] = nil
+        let loaded = try JSONDecoder().decode(HairPlan.self, from: JSONSerialization.data(withJSONObject: fields))
+        XCTAssertTrue(loaded.washesAnswered)
+        XCTAssertEqual(AppRecipe.analysisContext(plan: loaded, previous: nil)["washes_per_week"], "4")
+    }
+
     func testAdoptReplacesOldSuggestions() throws {
         var p = plan(["sex": "male", "washes": "3"])
         let baseCount = p.routine.count

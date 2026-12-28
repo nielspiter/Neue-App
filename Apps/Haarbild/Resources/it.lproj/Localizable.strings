@@ -57,8 +57,8 @@
 "care.massage.why" = "Molti lo trovano piacevole. Non è dimostrato che faccia crescere i capelli.";
 "care.wash" = "Lavaggio delicato";
 "care.wash.d" = "Acqua tiepida, shampoo solo sul cuoio capelluto, risciacqua bene.";
-"care.wash.why" = "Il piano segue il tuo ritmo di lavaggio: circa %d volte a settimana.";
-"care.wash.why.one" = "Il piano segue il tuo ritmo di lavaggio: circa %d volta a settimana.";
+"care.wash.why" = "Il piano calcola circa %d lavaggi a settimana. Puoi cambiarlo in «Io», «Cura».";
+"care.wash.why.one" = "Il piano calcola circa %d lavaggio a settimana. Puoi cambiarlo in «Io», «Cura».";
 "care.moisture" = "Idratazione per i ricci";
 "care.moisture.d" = "Un balsamo leggero sulle lunghezze, non sul cuoio capelluto.";
 "care.moisture.why" = "I capelli ricci si seccano prima e si spezzano più facilmente.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Il piano di cura ne tiene conto.";
 "q.washes.unit" = "× a settimana";
 "q.care.title" = "Cosa fai già?";
-"q.care.sub" = "Haarbild parte da qui.";
 "q.care.shampoo" = "Shampoo specifico";
 "q.care.massage" = "Massaggio del cuoio capelluto";
 "q.care.doctor" = "Terapia medica";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d passaggi";
 "profile.care.steps.one" = "%d passaggio";
 "profile.data" = "Dati e privacy";
+"care.hair" = "I tuoi capelli";
+"care.open" = "Non ancora indicato";

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Pflege: was zwischen den Fotos abgehakt wurde, die Schritte der Routine und der eigene Stand.
+/// Pflege: was zwischen den Fotos abgehakt wurde, die Schritte der Routine, die Angaben dazu und der eigene Stand.
 struct CarePage: View {
     @Environment(PlanStore.self) private var planStore
     @Query private var logs: [CareLog]
@@ -27,13 +27,18 @@ struct CarePage: View {
                     }
                     .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
                     Button(T("profile.routine.reset")) {
-                        planStore.plan?.routine = HairPlan.baseRoutine(hairType: plan.hairType, washes: plan.washesPerWeek,
-                                                                      concern: plan.concern, currentCare: plan.currentCare, sex: plan.sex)
+                        planStore.plan?.routine = plan.base
                     }
                     .fontWeight(.medium)
                     .listRowInsets(Self.rowInsets)
                 } footer: {
                     Text(T("profile.routine.footer")).font(.footnote).foregroundStyle(Ink.muted)
+                }
+                .listRowBackground(Ink.page)
+                Section {
+                    HairAnswers(plan: plan) { change in planStore.plan?.answer(change) }
+                        .listRowInsets(Self.rowInsets)
+                        .listRowSeparator(.hidden)
                 }
                 .listRowBackground(Ink.page)
             }
@@ -50,6 +55,67 @@ struct CarePage: View {
         .navigationTitle(T("profile.care"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/// Angaben, nach denen sich die Routine richtet: Haartyp, Wäschen, bisherige Pflege. Freiwillig und jederzeit änderbar.
+private struct HairAnswers: View {
+    let plan: HairPlan
+    let onChange: ((inout HairPlan) -> Void) -> Void
+
+    private var hairType: String { AppRecipe.hairTypes.first { $0.id == plan.hairType }?.title ?? T("care.open") }
+
+    private func washes(_ count: Int) -> String { "\(count) " + T("q.washes.unit") }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("care.hair")).sectionTitle()
+            Text(T("q.washes.sub")).font(.subheadline).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
+            Menu {
+                Picker(T("q.type.title"), selection: Binding(get: { plan.hairType }, set: { new in onChange { $0.hairType = new } })) {
+                    ForEach(AppRecipe.hairTypes) { Text($0.title).tag($0.id) }
+                }
+            } label: {
+                LinkRow(title: T("q.type.title"), value: hairType, symbol: "chevron.up.chevron.down")
+            }
+            .accessibilityIdentifier("care.hairType")
+            Menu {
+                Picker(T("q.washes.title"), selection: Binding(get: { plan.washesAnswered ? plan.washesPerWeek : 0 }, set: { new in
+                    onChange { plan in
+                        plan.washesPerWeek = new
+                        plan.hasWashes = true
+                    }
+                })) {
+                    ForEach(1...7, id: \.self) { Text(washes($0)).tag($0) }
+                }
+            } label: {
+                LinkRow(title: T("q.washes.title"), value: plan.washesAnswered ? washes(plan.washesPerWeek) : T("care.open"),
+                        symbol: "chevron.up.chevron.down")
+            }
+            .accessibilityIdentifier("care.washes")
+            Hairline()
+            Text(T("q.care.title")).font(.body).foregroundStyle(Ink.text).padding(.vertical, 14)
+            ForEach(AppRecipe.currentCare) { option in
+                let isOn = plan.currentCare.contains(option.id)
+                Button { toggle(option) } label: {
+                    AnswerRow(option: option, isOn: isOn, isTight: true) { EmptyView() }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .accessibilityIdentifier("care.now.\(option.id)")
+            }
+            Hairline()
+        }
+        .padding(.top, 12)
+    }
+
+    private func toggle(_ option: OnboardingOption) {
+        Haptics.tick()
+        let chosen = HairQuestions.toggled(option, in: AppRecipe.currentCare, chosen: plan.currentCare)
+        onChange { $0.currentCare = OnboardingAnswers(values: ["care": chosen ?? ""]).list("care") }
     }
 }
 

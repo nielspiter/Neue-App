@@ -57,8 +57,8 @@
 "care.massage.why" = "Beaucoup trouvent cela agréable. Il n’est pas prouvé que cela fasse pousser les cheveux.";
 "care.wash" = "Lavage doux";
 "care.wash.d" = "Eau tiède, shampooing seulement sur le cuir chevelu, bien rincer.";
-"care.wash.why" = "Le plan suit ton rythme de lavage : environ %d fois par semaine.";
-"care.wash.why.one" = "Le plan suit ton rythme de lavage : environ %d fois par semaine.";
+"care.wash.why" = "Le plan compte environ %d lavages par semaine. Tu peux le modifier sous « Moi », « Soins ».";
+"care.wash.why.one" = "Le plan compte environ %d lavage par semaine. Tu peux le modifier sous « Moi », « Soins ».";
 "care.moisture" = "Hydratation des boucles";
 "care.moisture.d" = "Un soin léger sur les longueurs, pas sur le cuir chevelu.";
 "care.moisture.why" = "Les cheveux bouclés sèchent plus vite et cassent plus facilement.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Ton plan de soins en tient compte.";
 "q.washes.unit" = "× par semaine";
 "q.care.title" = "Que fais-tu déjà ?";
-"q.care.sub" = "Haarbild part de là.";
 "q.care.shampoo" = "Shampooing spécial";
 "q.care.massage" = "Massage du cuir chevelu";
 "q.care.doctor" = "Traitement médical";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "%d étapes";
 "profile.care.steps.one" = "%d étape";
 "profile.data" = "Données et confidentialité";
+"care.hair" = "Tes cheveux";
+"care.open" = "Pas encore indiqué";

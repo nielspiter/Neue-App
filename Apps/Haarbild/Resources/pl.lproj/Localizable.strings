@@ -57,8 +57,8 @@
 "care.massage.why" = "Wielu osobom sprawia to przyjemność. Nie ma dowodu, że włosy od tego rosną.";
 "care.wash" = "Łagodne mycie";
 "care.wash.d" = "Myj letnią wodą, szampon tylko na skórę głowy, dokładnie spłucz.";
-"care.wash.why" = "Plan odpowiada temu, jak często myjesz włosy: około %d razy w tygodniu.";
-"care.wash.why.one" = "Plan odpowiada temu, jak często myjesz włosy: około %d raz w tygodniu.";
+"care.wash.why" = "Plan zakłada mycie włosów około %d razy w tygodniu. Zmienisz to w „Ja”, „Pielęgnacja”.";
+"care.wash.why.one" = "Plan zakłada mycie włosów około %d raz w tygodniu. Zmienisz to w „Ja”, „Pielęgnacja”.";
 "care.moisture" = "Nawilżanie loków";
 "care.moisture.d" = "Lekka odżywka na długości, nie na skórę głowy.";
 "care.moisture.why" = "Kręcone włosy szybciej wysychają i łatwiej się łamią.";
@@ -122,7 +122,6 @@
 "q.washes.sub" = "Do tego dopasuje się twoja pielęgnacja.";
 "q.washes.unit" = "× w tygodniu";
 "q.care.title" = "Co już robisz?";
-"q.care.sub" = "Haarbild będzie z tego korzystać.";
 "q.care.shampoo" = "Specjalny szampon";
 "q.care.massage" = "Masaż skóry głowy";
 "q.care.doctor" = "Leczenie u lekarza";
@@ -493,3 +492,5 @@
 "profile.care.steps" = "kroki: %d";
 "profile.care.steps.one" = "kroki: %d";
 "profile.data" = "Dane i prywatność";
+"care.hair" = "Twoje włosy";
+"care.open" = "Jeszcze nie podano";
