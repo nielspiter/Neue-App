@@ -7,7 +7,8 @@ import XCTest
 final class DiscoveryViewTests: XCTestCase {
     private struct Pixel { let red, green, blue: CGFloat }
 
-    private func render(_ scheme: ColorScheme) throws -> (Int, Int) -> Pixel {
+    private func render(_ scheme: ColorScheme, style: LayoutVariants.Discovery = .calm, steps: [String] = ["A", "B"],
+                        type: DynamicTypeSize = .large, screen: CGFloat = 844) throws -> (Int, Int) -> Pixel {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let photo = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400), format: format).image { context in
@@ -15,12 +16,13 @@ final class DiscoveryViewTests: XCTestCase {
             context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
         }
         var theme = Theme.default
-        theme.layout.discovery = .calm
+        theme.layout.discovery = style
         theme.backdrop = .plain
-        let view = DiscoveryView(image: photo, steps: ["A", "B"], onCancel: {})
-            .frame(width: 390, height: 844)
+        let view = DiscoveryView(image: photo, steps: steps, onCancel: {})
+            .frame(width: 390, height: screen)
             .environment(\.theme, theme)
             .environment(\.colorScheme, scheme)
+            .environment(\.dynamicTypeSize, type)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
         let image = try XCTUnwrap(renderer.cgImage)
@@ -42,6 +44,25 @@ final class DiscoveryViewTests: XCTestCase {
             let day = light(8, y), night = dark(8, y)
             XCTAssertGreaterThan(min(day.red, day.green, day.blue), 0.9, "hell bei \(y)")
             XCTAssertLessThan(max(night.red, night.green, night.blue), 0.15, "dunkel bei \(y)")
+        }
+    }
+
+    /// Größte Schrift, kleines iPhone, lange Schritte: Abbrechen steht an derselben Stelle wie bei kurzem Inhalt.
+    func testCancelStaysInPlaceWithTheLargestType() throws {
+        let long = (1...6).map { "Schritt \($0): Das Foto wird sehr genau angesehen" }
+        for style in [LayoutVariants.Discovery.beam, .rings, .checklist, .calm] {
+            let short = try render(.light, style: style, steps: ["A"], type: .accessibility5, screen: 667)
+            let full = try render(.light, style: style, steps: long, type: .accessibility5, screen: 667)
+            var differing = 0, dark = 0
+            for y in 625..<667 {
+                for x in 0..<390 {
+                    let a = short(x, y), b = full(x, y)
+                    if abs(a.red - b.red) + abs(a.green - b.green) + abs(a.blue - b.blue) > 0.1 { differing += 1 }
+                    if b.red < 0.4 { dark += 1 }
+                }
+            }
+            XCTAssertEqual(differing, 0, "\(style)")
+            XCTAssertGreaterThan(dark, 0, "\(style): die Schrift der Taste fehlt")
         }
     }
 
