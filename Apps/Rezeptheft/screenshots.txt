@@ -7,7 +7,6 @@ light
 # Leer (zuerst: Danach füllt -seedDemo die App)
 01-einstieg -shotStage 0 -seedEmpty YES -shotWelcome YES
 00-fragebogen -shotStage 0 -seedEmpty YES -shotWelcome NO
-00-bereit -shotStage 1 -seedEmpty YES
 00-leer -shotStage 2 -seedEmpty YES
 00-leer-kochbuecher -shotStage 2 -seedEmpty YES -startTab cookbooks
 00-leer-einkauf -shotStage 2 -seedEmpty YES -startTab shopping

@@ -62,7 +62,8 @@ struct RezeptheftApp: App {
                         questions: AppRecipe.questions,
                         finishTitle: T("q.finish"),
                         onAnswers: { answers in AppRecipe.apply(answers) },
-                        plan: { _, next in ReadyView(onContinue: next) },
+                        // Keine Zwischenseite mehr. Wer beim Aktualisieren gerade dort stand, kommt gleich in die App.
+                        plan: { _, next in Color.clear.onAppear(perform: next) },
                         main: { RootView() }
                     )
                 }

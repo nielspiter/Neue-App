@@ -76,17 +76,6 @@
 /* Vragenlijst */
 "q.welcome.title" = "Van een link maak je je recept";
 "q.welcome.sub" = "Plan er je week mee. CookTab telt de boodschappenlijst op.";
-"q.household.title" = "Voor hoeveel personen kook je meestal?";
-"q.household.1" = "Voor mezelf";
-"q.household.2" = "Met z’n tweeën";
-"q.household.4" = "3–4 personen";
-"q.household.6" = "5 of meer";
-"q.source.title" = "Waar komen je recepten meestal vandaan?";
-"q.source.sub" = "We laten je de snelste manier zien om ze te bewaren.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Websites en blogs";
-"q.source.books" = "Kookboeken";
-"q.source.head" = "Uit mijn hoofd";
 "q.units.title" = "Welke maten wil je gebruiken?";
 "q.units.metric" = "Gram en milliliter";
 "q.units.us" = "Cups en ounces (VS)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Bewaar";
 "common.servings" = "%d porties";
-"ready.title" = "Alles staat klaar";
-"ready.sub" = "CookTab rekent elk recept dat je plant om naar je huishouden. Je hebt geen account nodig.";
-"ready.fast.title" = "De snelste manier";
-"ready.fast.text" = "Tik in Safari op Deel → Kopieer. Tik dan hier op plus → Plak link.";
-"ready.continue" = "Ga door";
 "home.today.none" = "Vandaag plannen";
 "home.empty.title" = "Bewaar je eerste recept";
 "home.empty.text" = "Plak een link, plak tekst of schrijf het zelf. Plan daarna je week en krijg je boodschappenlijst.";
@@ -135,7 +119,7 @@
 "add.manual" = "Zelf schrijven";
 "add.manual.sub" = "Gratis";
 "add.remaining" = "Nog %d van %d imports vrij deze week. Zelf schrijven telt niet mee.";
-"add.fast" = "Het snelst: tik in Safari, Instagram of TikTok op Deel → Kopieer link en daarna hier op “Plak link”. Wordt het recept alleen in de video verteld, typ het dan over.";
+"add.fast" = "Het snelst: tik in Safari, Instagram of TikTok op Deel → CookTab en open daarna CookTab. Wordt het recept alleen in de video verteld, typ het dan over.";
 "add.reading" = "Recept wordt gelezen…";
 "review.title" = "Controleer";
 "review.edit" = "Wijzig recept";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Deze pagina geeft de inhoud niet vrij. Kopieer het recept daar en gebruik “Plak tekst”.";
-"ready.fast.social" = "Tik in het bericht op Deel → Kopieer link. Daarna hier plus → Plak link. Dit werkt als het recept in het bericht staat.";
-"ready.fast.books" = "Sla de pagina open en tik hier op plus → Foto van een kookboekpagina. Dat hoort bij CookTab Plus. Zonder abonnement schrijf je het recept zelf op.";
-"ready.fast.head" = "Tik op plus → Zelf schrijven. Dat is altijd gratis.";
 "common.discard.title" = "Wijzigingen weggooien?";
 "common.discard" = "Gooi weg";
 "common.keepEditing" = "Verder bewerken";

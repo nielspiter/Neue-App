@@ -76,17 +76,6 @@
 /* Cuestionario */
 "q.welcome.title" = "Un enlace se convierte en tu receta";
 "q.welcome.sub" = "Planifica con ella la semana. CookTab calcula la lista de la compra.";
-"q.household.title" = "¿Para cuántas personas cocinas normalmente?";
-"q.household.1" = "Para mí";
-"q.household.2" = "Para dos";
-"q.household.4" = "3–4 personas";
-"q.household.6" = "5 o más";
-"q.source.title" = "¿De dónde sacas tus recetas normalmente?";
-"q.source.sub" = "Te enseñamos la forma más rápida de guardarlas.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Webs y blogs";
-"q.source.books" = "Libros de cocina";
-"q.source.head" = "De memoria";
 "q.units.title" = "¿Qué medidas prefieres?";
 "q.units.metric" = "Gramos y mililitros";
 "q.units.us" = "Tazas y onzas (EE. UU.)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Guardar";
 "common.servings" = "%d raciones";
-"ready.title" = "Todo listo";
-"ready.sub" = "CookTab adapta a tu hogar cada receta que planificas. No necesitas una cuenta.";
-"ready.fast.title" = "La forma más rápida";
-"ready.fast.text" = "En Safari, toca Compartir → Copiar. Luego, aquí, toca más → Pegar enlace.";
-"ready.continue" = "Continuar";
 "home.today.none" = "Planificar hoy";
 "home.empty.title" = "Guarda tu primera receta";
 "home.empty.text" = "Pega un enlace, pega un texto o escríbela tú. Después planifica la semana y obtén la lista de la compra.";
@@ -135,7 +119,7 @@
 "add.manual" = "Escribir a mano";
 "add.manual.sub" = "Gratis";
 "add.remaining" = "Te quedan %d de %d importaciones esta semana. Escribir a mano no cuenta.";
-"add.fast" = "Lo más rápido: en Safari, Instagram o TikTok, toca Compartir → Copiar enlace y luego, aquí, “Pegar enlace”. Si la receta solo se dice en el vídeo, escríbela tú.";
+"add.fast" = "Lo más rápido: en Safari, Instagram o TikTok, toca Compartir → CookTab y luego abre CookTab. Si la receta solo se dice en el vídeo, escríbela tú.";
 "add.reading" = "Leyendo la receta…";
 "review.title" = "Revisar";
 "review.edit" = "Editar receta";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Esta página no comparte su contenido. Copia allí la receta y usa “Pegar texto”.";
-"ready.fast.social" = "En la publicación, toca Compartir → Copiar enlace. Luego, aquí, más → Pegar enlace. Funciona si la receta está escrita en la publicación.";
-"ready.fast.books" = "Abre la página y aquí toca más → Foto de un libro de cocina. Es parte de CookTab Plus. Sin suscripción, escribe la receta a mano.";
-"ready.fast.head" = "Toca más → Escribir a mano. Siempre es gratis.";
 "common.discard.title" = "¿Descartar los cambios?";
 "common.discard" = "Descartar";
 "common.keepEditing" = "Seguir editando";

@@ -46,6 +46,8 @@ enum AppLanguage {
         if current == "de" { texts.merge(formalGerman) { _, own in own } }
         if current == "fr" { texts.merge(roundApostrophes("fr")) { own, _ in own } }
         CoreText.apply(language: current, overrides: texts)
+        // Das Teilen-Blatt läuft als eigenes Programm und kennt die Sprachwahl nur über die App-Gruppe.
+        SharedInbox().language = current
     }
 
     /// Texte des Kerns mit geradem Apostroph (l'essai), hier mit dem runden der App (l’essai). Der Kern bleibt, wie er ist.

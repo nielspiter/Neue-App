@@ -1,0 +1,8 @@
+/* Teilen-Menü */
+"share.saved.title" = "Für CookTab gemerkt";
+"share.saved.text" = "Öffnen Sie CookTab, dann wird das Rezept gelesen.";
+"share.empty.title" = "Kein Link und kein Text dabei";
+"share.empty.text" = "Teilen Sie die Seite oder den Beitrag als Link.";
+"share.failed.title" = "Nicht gemerkt";
+"share.failed.text" = "Kopieren Sie den Link und fügen Sie ihn in CookTab ein.";
+"share.close" = "Schließen";

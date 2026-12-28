@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Hauptbereich: eigene Menüleiste (Start · Kochbücher · Plan · Einkauf, rechts „+ Rezept“), Einstellungen oben rechts auf Start.
@@ -47,7 +48,13 @@ struct RootView: View {
         .environment(nav)
         .screenBg()
         .tint(Palette.ink)
-        .sheet(isPresented: $nav.showAdd) {
+        .sheet(isPresented: $nav.showAdd, onDismiss: {
+            // Ungelesenes (kein Netz) kommt erst beim nächsten Öffnen der App wieder, nicht sofort.
+            let waits = addFlow.sharedWaits
+            addFlow.sheetClosed()
+            // Später: Vorher kann noch die Bezahlseite aufgehen (`presentPaywall`, Angebot nach dem ersten Rezept).
+            if !waits { takeShared(after: 1.8) }
+        }) {
             AddRecipeSheet(flow: addFlow)
                 .environment(nav)
                 .environment(core)
@@ -63,13 +70,43 @@ struct RootView: View {
         }
         .fullScreenCover(item: $shot) { ShotView(screen: $0).environment(nav).environment(core) }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { nav.refreshDay() }
+            if phase == .active {
+                nav.refreshDay()
+                takeShared()
+            }
+        }
+        .onChange(of: nav.showPlus) { _, open in
+            if !open { takeShared(after: 0.8) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
             nav.refreshDay()
         }
         .reviewPrompt(core: core, isBusy: nav.showAdd || nav.showPlus)
         .onAppear(perform: seedForScreenshots)
+        .onAppear { takeShared(after: 0.6) }
+    }
+
+    /// Link oder Text aus dem Teilen-Menü abholen und das Plus-Blatt damit öffnen. Kochen, ein offenes Fenster oder ein
+    /// ungespeicherter Entwurf werden nicht unterbrochen; dann kommt der Eintrag beim nächsten Mal dran.
+    private func takeShared(after delay: Double = 0) {
+        Task { @MainActor in
+            if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+            guard !SharedInbox().items.isEmpty else { return }
+            // Direkt nach dem Start hat iOS das Abo noch nicht gemeldet.
+            if !core.purchases.hasAccess && ImportAllowance.remaining() == 0 { try? await Task.sleep(nanoseconds: 1_500_000_000) }
+            let canImport = core.purchases.hasAccess || ImportAllowance.remaining() > 0
+            guard !nav.showPlus, nav.cookTarget == nil, nav.sharedItem == nil, !addFlow.busy, addFlow.screen != .review,
+                  nav.showAdd || !Self.isCovered, let item = SharedInbox().next(canImport: canImport),
+                  item.id != addFlow.sharedID else { return }
+            nav.sharedItem = item
+            nav.showAdd = true
+        }
+    }
+
+    /// Liegt schon ein Blatt oder Vollbild über der App (Kochmodus, Profil, Einplanen)? Ein zweites zeigt iOS nicht.
+    @MainActor private static var isCovered: Bool {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        return windows.first(where: \.isKeyWindow)?.rootViewController?.presentedViewController != nil
     }
 
     private func recipe(_ id: UUID) -> SavedRecipe? {

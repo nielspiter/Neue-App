@@ -76,17 +76,6 @@
 /* Ankieta */
 "q.welcome.title" = "Z linku powstaje przepis";
 "q.welcome.sub" = "Zaplanuj z nim tydzień. CookTab podliczy listę zakupów.";
-"q.household.title" = "Dla ilu osób zwykle gotujesz?";
-"q.household.1" = "Dla siebie";
-"q.household.2" = "Dla dwóch osób";
-"q.household.4" = "3–4 osoby";
-"q.household.6" = "5 lub więcej";
-"q.source.title" = "Skąd zwykle pochodzą Twoje przepisy?";
-"q.source.sub" = "Pokażemy Ci najszybszy sposób na ich zapisywanie.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Strony i blogi";
-"q.source.books" = "Książki kucharskie";
-"q.source.head" = "Z pamięci";
 "q.units.title" = "Jakie miary wolisz?";
 "q.units.metric" = "Gramy i mililitry";
 "q.units.us" = "Szklanki i uncje (USA)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Zapisz";
 "common.servings" = "Porcje: %d";
-"ready.title" = "Wszystko gotowe";
-"ready.sub" = "CookTab przelicza każdy zaplanowany przepis na Twój dom. Konto nie jest potrzebne.";
-"ready.fast.title" = "Najszybszy sposób";
-"ready.fast.text" = "W Safari stuknij Udostępnij → Kopiuj. Potem tutaj stuknij plus → Wklej link.";
-"ready.continue" = "Dalej";
 "home.today.none" = "Zaplanuj dziś";
 "home.empty.title" = "Zapisz swój pierwszy przepis";
 "home.empty.text" = "Wklej link, wklej tekst lub wpisz przepis ręcznie. Potem zaplanuj tydzień i odbierz gotową listę zakupów.";
@@ -135,7 +119,7 @@
 "add.manual" = "Wpisz ręcznie";
 "add.manual.sub" = "Za darmo";
 "add.remaining" = "Wolne importy w tym tygodniu: %d z %d. Ręczne wpisywanie się nie liczy.";
-"add.fast" = "Najszybciej: w Safari, Instagramie lub TikToku stuknij Udostępnij → Kopiuj link, a potem tutaj „Wklej link”. Jeśli przepis pada tylko w filmie, wpisz go ręcznie.";
+"add.fast" = "Najszybciej: w Safari, Instagramie lub TikToku stuknij Udostępnij → CookTab, a potem otwórz CookTab. Jeśli przepis pada tylko w filmie, wpisz go ręcznie.";
 "add.reading" = "Odczytywanie przepisu…";
 "review.title" = "Sprawdź";
 "review.edit" = "Edytuj przepis";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Ta strona nie udostępnia treści. Skopiuj tam przepis i użyj opcji „Wklej tekst”.";
-"ready.fast.social" = "W poście stuknij Udostępnij → Kopiuj link. Potem tutaj plus → Wklej link. To działa, gdy przepis jest opisany w poście.";
-"ready.fast.books" = "Otwórz stronę, potem tutaj plus → Zdjęcie strony z książki. To część CookTab Plus. Bez subskrypcji wpisz przepis ręcznie.";
-"ready.fast.head" = "Stuknij plus → Wpisz ręcznie. To zawsze jest bezpłatne.";
 "common.discard.title" = "Odrzucić zmiany?";
 "common.discard" = "Odrzuć";
 "common.keepEditing" = "Edytuj dalej";

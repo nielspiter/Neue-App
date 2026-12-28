@@ -28,7 +28,7 @@ enum AppRecipe {
                 onboardingProgress: .segments,
                 onboardingOptions: .tiles,
                 onboardingCentered: true,
-                entry: .planThenMain,
+                entry: .straightToScan, // ohne Zwischenseite direkt in die App; eine Kamera öffnet diese App dabei nicht
                 paywall: .calm,
                 discovery: .rings,
                 captureFrame: .rounded,
@@ -78,27 +78,10 @@ enum AppRecipe {
         )
     }
 
-    /// Vor den Fragen steht die eigene Seite `WillkommenView`.
+    /// Vor der Frage steht die eigene Seite `WillkommenView`. Gefragt wird nur, was schon das erste Rezept ändert (Maße).
+    /// Der Haushalt beginnt mit 2 Personen und steht im Profil.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "household", title: T("q.household.title"),
-                kind: .choice([
-                    OnboardingOption("1", title: T("q.household.1")),
-                    OnboardingOption("2", title: T("q.household.2")),
-                    OnboardingOption("4", title: T("q.household.4")),
-                    OnboardingOption("6", title: T("q.household.6"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "source", title: T("q.source.title"), subtitle: T("q.source.sub"),
-                kind: .choice([
-                    OnboardingOption("social", title: T("q.source.social")),
-                    OnboardingOption("web", title: T("q.source.web")),
-                    OnboardingOption("books", title: T("q.source.books")),
-                    OnboardingOption("head", title: T("q.source.head"))
-                ])
-            ),
             OnboardingQuestion(
                 id: "units", title: T("q.units.title"),
                 kind: .choice([
@@ -109,12 +92,11 @@ enum AppRecipe {
         ]
     }
 
-    /// Antworten aus dem Fragebogen übernehmen (Haushalt → Portionen im Plan, Einheiten).
+    /// Antworten aus dem Fragebogen übernehmen (Einheiten; den Haushalt aus früheren Fassungen ebenso).
     static func apply(_ answers: OnboardingAnswers) {
         let d = UserDefaults.standard
         if let h = answers["household"].flatMap(Int.init) { d.set(h, forKey: Prefs.householdKey) }
         if let u = answers["units"] { d.set(u, forKey: Prefs.unitsKey) }
-        if let s = answers["source"] { d.set(s, forKey: Prefs.sourceKey) }
     }
 }
 
@@ -122,14 +104,12 @@ enum AppRecipe {
 enum Prefs {
     static let householdKey = "pref.household"
     static let unitsKey = "pref.units"
+    /// Frage früherer Fassungen; nur noch zum Löschen.
     static let sourceKey = "pref.source"
     static let mealsKey = "pref.meals"
 
     static var household: Int { max(1, UserDefaults.standard.object(forKey: householdKey) as? Int ?? 2) }
     static var units: UnitSystem { UnitSystem(rawValue: UserDefaults.standard.string(forKey: unitsKey) ?? "") ?? .metric }
-
-    /// Woher die Rezepte meistens kommen (Fragebogen): bestimmt den Weg auf der Bereit-Seite.
-    static var source: String { UserDefaults.standard.string(forKey: sourceKey) ?? "" }
 
     /// Mahlzeiten, die beim Einplanen zur Wahl stehen (Standard: Frühstück, Mittag, Abend).
     static var meals: [Meal] {

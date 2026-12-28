@@ -1,0 +1,8 @@
+/* Teilen-Menü */
+"share.saved.title" = "Bewaard voor CookTab";
+"share.saved.text" = "Open CookTab, dan wordt het recept gelezen.";
+"share.empty.title" = "Geen link en geen tekst gevonden";
+"share.empty.text" = "Deel de pagina of het bericht als link.";
+"share.failed.title" = "Niet bewaard";
+"share.failed.text" = "Kopieer de link en plak hem in CookTab.";
+"share.close" = "Sluit";

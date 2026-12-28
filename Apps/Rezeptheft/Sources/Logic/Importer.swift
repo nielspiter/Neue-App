@@ -16,6 +16,20 @@ enum Importer {
             .first { $0.scheme == "https" || $0.scheme == "http" }.map(secure)
     }
 
+    /// Was aus dem Teilen-Menü kam: als Link holen oder als Text lesen.
+    enum Shared: Equatable { case link(String), text(String) }
+
+    /// Ein übergebener Link geht vor. Sonst zählt ein vollständig mitgeschicktes Rezept, dann ein Link im Text
+    /// (TikTok und Instagram schicken oft „Schau mal … https://…“), zuletzt der Text selbst.
+    static func shared(_ item: SharedItem) -> Shared {
+        if let link = item.link { return .link(firstURL(in: link)?.absoluteString ?? link) }
+        let text = item.text ?? ""
+        let draft = RecipeReader.parseText(text)
+        if !draft.ingredients.isEmpty, !draft.steps.isEmpty { return .text(text) }
+        if let url = firstURL(in: text) { return .link(url.absoluteString) }
+        return .text(text)
+    }
+
     /// Dieselbe Seite? Ohne „www.“, Schrägstrich am Ende und Anhänge zur Verfolgung; Video-Kennungen (`v=`) und Seiten-Nummern zählen.
     static func samePage(_ a: String, _ b: String) -> Bool {
         guard let first = pageKey(a), let second = pageKey(b) else { return false }

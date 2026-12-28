@@ -8,11 +8,18 @@ Arbeitszweig `claude/rezepte-leitbild` (von `claude/project-thread-hebc7k`). Com
 ändern; Kern nicht ändern; kein Wochenabo. Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 
+## Stand 28.12.2026 (Funktion F1–F4, Zweig `claude/funktion-rezeptheft`, noch nicht übersetzt)
+- FM1 Teilen-Erweiterung `RezeptheftShare`: legt Link oder Text in die App-Gruppe (`Shared/SharedInbox.swift`), die App liest beim nächsten Öffnen
+  auf dem Weg des eingefügten Links (`AddRecipeSheet.readShared`), gleiche Gratis-Grenze.
+- Vor dem nächsten TestFlight bei Apple nötig: Kennung `com.nielspiter.rezeptheft.share`, App-Gruppe `group.com.nielspiter.rezeptheft` an beiden Kennungen
+  (`scripts/asc_faehigkeiten.json` nennt sie noch nicht).
+- FM2 Einstieg: eine Frage (Maße), keine Zwischenseite (`ReadyView` entfällt).
+
 ## Stand 24.12.2026 (Durchsicht vor dem Einreichen, noch nicht gebaut)
 - Funktionen und Gestaltung an `entwuerfe/v3` und `LEITBILD.md` geprüft und nachgebessert: Zutaten lesen, Einkauf mit Rest-Mengen, Tageswechsel und Zeitzonen
   (`DayKey`), mehrere Timer mit Mitteilung (`Logic/CookTimers.swift`), Zutaten je Schritt (`Logic/StepIngredients.swift`), vollständiges Löschen (`AppReset`),
   neutraler Teller, Rückfragen vor dem Verwerfen, größte Schrift, Einzahl (`TN`). Fotos: `screenshots.txt`.
-- Fassung 2: Teilen-Erweiterung, Widget. Rezepte, die nur im Video gesprochen werden, liest die App nicht (Texte sagen das).
+- Fassung 2: Widget (Teilen-Erweiterung siehe 28.12.). Rezepte, die nur im Video gesprochen werden, liest die App nicht (Texte sagen das).
 
 ## Stand
 - 14.12.: `LEITBILD.md` (ReciMe; Recherche nur über Websuche, Apple- und ReciMe-Seiten hier gesperrt). Video-Auftrag mit 7 Links

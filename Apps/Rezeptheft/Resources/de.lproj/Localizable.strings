@@ -76,17 +76,6 @@
 /* Fragebogen */
 "q.welcome.title" = "Aus einem Link wird Ihr Rezept";
 "q.welcome.sub" = "Planen Sie damit die Woche. CookTab rechnet die Einkaufsliste zusammen.";
-"q.household.title" = "Für wie viele Personen kochen Sie meistens?";
-"q.household.1" = "Für mich";
-"q.household.2" = "Zu zweit";
-"q.household.4" = "3–4 Personen";
-"q.household.6" = "5 oder mehr";
-"q.source.title" = "Woher kommen Ihre Rezepte meistens?";
-"q.source.sub" = "Wir zeigen Ihnen den schnellsten Weg zum Speichern.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Webseiten und Blogs";
-"q.source.books" = "Kochbücher";
-"q.source.head" = "Aus dem Kopf";
 "q.units.title" = "Welche Maße möchten Sie?";
 "q.units.metric" = "Gramm und Milliliter";
 "q.units.us" = "Tassen und Unzen (US)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d Min";
 "common.save" = "Speichern";
 "common.servings" = "%d Portionen";
-"ready.title" = "Alles bereit";
-"ready.sub" = "Was Sie einplanen, rechnet CookTab auf Ihren Haushalt um. Ein Konto brauchen Sie nicht.";
-"ready.fast.title" = "Der schnellste Weg";
-"ready.fast.text" = "In Safari auf Teilen → Kopieren. Dann hier auf Plus → Link einfügen.";
-"ready.continue" = "Weiter";
 "home.today.none" = "Für heute planen";
 "home.empty.title" = "Speichern Sie Ihr erstes Rezept";
 "home.empty.text" = "Link einfügen, Text einfügen oder selbst schreiben. Danach planen Sie die Woche und bekommen die Einkaufsliste.";
@@ -135,7 +119,7 @@
 "add.manual" = "Von Hand schreiben";
 "add.manual.sub" = "Gratis";
 "add.remaining" = "Noch %d von %d Importen diese Woche frei. Von Hand schreiben zählt nicht.";
-"add.fast" = "Am schnellsten: In Safari, Instagram oder TikTok auf Teilen → Link kopieren, dann hier „Link einfügen“. Spricht jemand das Rezept nur im Video, tippen Sie es bitte ab.";
+"add.fast" = "Am schnellsten: In Safari, Instagram oder TikTok auf Teilen → CookTab tippen und CookTab öffnen. Spricht jemand das Rezept nur im Video, tippen Sie es bitte ab.";
 "add.reading" = "Rezept wird gelesen …";
 "review.title" = "Prüfen";
 "review.edit" = "Rezept bearbeiten";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Diese Seite gibt ihren Inhalt nicht frei. Kopieren Sie das Rezept dort und nehmen Sie „Text einfügen“.";
-"ready.fast.social" = "Im Beitrag auf Teilen → Link kopieren. Dann hier auf Plus → Link einfügen. Das klappt, wenn das Rezept als Text beim Beitrag steht.";
-"ready.fast.books" = "Seite aufschlagen, hier auf Plus → Foto einer Kochbuch-Seite. Das gehört zu CookTab Plus. Ohne Abo schreiben Sie das Rezept von Hand.";
-"ready.fast.head" = "Hier auf Plus → Von Hand schreiben. Das ist immer frei.";
 "common.discard.title" = "Änderungen verwerfen?";
 "common.discard" = "Verwerfen";
 "common.keepEditing" = "Weiter bearbeiten";

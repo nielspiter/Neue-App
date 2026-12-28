@@ -59,7 +59,7 @@ Menüleiste wie beim Leitbild: **Start · Kochbücher · [+] · Plan · Einkauf*
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
 | --- | --- | --- | --- | --- |
-| P1 | Teilen-Menü → Rezeptheft speichert Link aus Browser/Instagram/TikTok/YouTube (Teilen-Erweiterung; Link wird beim nächsten Öffnen gelesen) | Teilen eines Links legt ein Rezept an, ≤ 3 Tipps | offen | F1 |
+| P1 | Teilen-Menü → Rezeptheft speichert Link aus Browser/Instagram/TikTok/YouTube (Teilen-Erweiterung; Link wird beim nächsten Öffnen gelesen) | Teilen eines Links legt ein Rezept an, ≤ 3 Tipps | gebaut 28.12.2026 (`ShareExtension`, `Shared`), nicht übersetzt, am Gerät ungeprüft | F1 |
 | P2 | Plus-Knopf: Link einfügen, Text einfügen, Foto/Kochbuch-Seite, Bildschirmfoto, von Hand | 5 Wege im Plus-Blatt | offen | F2–F6 |
 | P3 | Rezept lesen: schema.org-Recipe aus der Webseite; sonst Text der Seite; Zutaten zerlegen | Test mit festen HTML-Beispielen | offen | F1/F2 |
 | P4 | Rezeptseite: Bild, Titel, Quelle, Portionen ±, metrisch/US, Zutaten, Schritte, Notiz | Portionen verdoppeln verdoppelt Mengen | offen | F10 |
@@ -69,7 +69,7 @@ Menüleiste wie beim Leitbild: **Start · Kochbücher · [+] · Plan · Einkauf*
 | P8 | Einkaufsliste aus dem Plan, nach Gang oder nach Rezept, abhaken, eigene Einträge, mehrere Zeilen einfügen, folgt Planänderungen | Plan ändern ändert Liste | offen | F9 |
 | P9 | Rezept teilen (als Text) | Teilen-Blatt mit Rezepttext | offen | F14 |
 | P10 | Profil: Sprache (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL, sofort wirksam), Einheiten, Abo, Datenschutz | Sprache wechselt ohne Neustart | offen | SOLL.md 04:40 |
-| P11 | Einstieg: kurzer Fragebogen (höchstens 5 Fragen: Haushaltsgröße, Mahlzeiten, Ernährungsweise, wo Rezepte herkommen, Einheiten), dann App; Bezahlseite erst nach dem 1. gespeicherten Rezept bzw. beim 6. Import der Woche | Kein Bezahlfenster vor dem ersten Rezept | offen | F17 (bewusst kürzer) |
+| P11 | Einstieg: eine Frage (Einheiten; Haushalt mit Vorgabe 2 im Profil, 28.12.2026), dann App; Bezahlseite erst nach dem 1. gespeicherten Rezept bzw. beim 6. Import der Woche | Kein Bezahlfenster vor dem ersten Rezept | offen | F17 (bewusst kürzer) |
 
 ## 6. Vorsprung (sichtbar besser)
 

@@ -76,17 +76,6 @@
 /* Onboarding */
 "q.welcome.title" = "One link becomes your recipe";
 "q.welcome.sub" = "Use it to plan your week. CookTab adds up the shopping list.";
-"q.household.title" = "How many people do you usually cook for?";
-"q.household.1" = "Just me";
-"q.household.2" = "Two of us";
-"q.household.4" = "3–4 people";
-"q.household.6" = "5 or more";
-"q.source.title" = "Where do your recipes usually come from?";
-"q.source.sub" = "We'll show you the quickest way to save them.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Websites and blogs";
-"q.source.books" = "Cookbooks";
-"q.source.head" = "From memory";
 "q.units.title" = "Which measurements do you prefer?";
 "q.units.metric" = "Grams and millilitres";
 "q.units.us" = "Cups and ounces (US)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Save";
 "common.servings" = "%d servings";
-"ready.title" = "All set";
-"ready.sub" = "CookTab scales every recipe you plan to your household. You don’t need an account.";
-"ready.fast.title" = "The fastest way";
-"ready.fast.text" = "In Safari tap Share → Copy. Then here tap plus → Paste link.";
-"ready.continue" = "Continue";
 "home.today.none" = "Plan today";
 "home.empty.title" = "Save your first recipe";
 "home.empty.text" = "Paste a link, paste text or write it yourself. Then plan your week and get your shopping list.";
@@ -135,7 +119,7 @@
 "add.manual" = "Write by hand";
 "add.manual.sub" = "Free";
 "add.remaining" = "%d of %d imports left this week. Writing by hand doesn’t count.";
-"add.fast" = "Fastest: in Safari, Instagram or TikTok tap Share → Copy link, then “Paste link” here. If the recipe is only spoken in the video, please type it in.";
+"add.fast" = "Fastest: in Safari, Instagram or TikTok tap Share → CookTab, then open CookTab. If the recipe is only spoken in the video, please type it in.";
 "add.reading" = "Reading the recipe …";
 "review.title" = "Review";
 "review.edit" = "Edit recipe";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "This page doesn’t share its content. Copy the recipe there and use “Paste text”.";
-"ready.fast.social" = "In the post tap Share → Copy link. Then here tap plus → Paste link. This works when the recipe is written in the post.";
-"ready.fast.books" = "Open the page, then here plus → Photo of a cookbook page. This is part of CookTab Plus. Without a subscription, write the recipe by hand.";
-"ready.fast.head" = "Tap plus → Write by hand. That’s always free.";
 "common.discard.title" = "Discard changes?";
 "common.discard" = "Discard";
 "common.keepEditing" = "Keep editing";

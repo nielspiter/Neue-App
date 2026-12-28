@@ -47,6 +47,9 @@ final class AppNav {
     /// Tipp auf den Link-Karte der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
     var pasteLinkOnOpen = false
 
+    /// Link oder Text aus dem Teilen-Menü: Das Plus-Blatt holt ihn beim Öffnen ab und liest ihn.
+    var sharedItem: SharedItem?
+
     /// Bezahlseite `PlusView` offen (eigene Seite statt der des Kerns).
     var showPlus = false
 
@@ -87,6 +90,23 @@ final class AddFlow {
     var duplicateTitle: String?
     /// Kennung des Entwurfs: wird beim Speichern zur Kennung des Rezepts (gleiche Zeichnung beim Prüfen und danach).
     var draftID = UUID()
+    /// Aus dem Teilen-Menü: Dieser Eintrag liegt noch in der Ablage, bis er gespeichert, verworfen oder gelesen ist.
+    var sharedID: UUID?
+    /// Noch nicht gelesen (kein Netz, kein freier Import): Der Eintrag bleibt liegen, auch wenn das Blatt zugeht.
+    var sharedWaits = false
+
+    /// Gelesen, gespeichert oder verworfen: Der Eintrag kommt aus der Ablage. Ungelesenes bleibt liegen.
+    func finishShared(_ inbox: SharedInbox = SharedInbox()) {
+        if let id = sharedID, !sharedWaits { inbox.remove(id) }
+        sharedID = nil
+        sharedWaits = false
+    }
+
+    /// Blatt geschlossen: Ein offener Entwurf in der Prüfansicht bleibt zur Sicherheit auch in der Ablage.
+    func sheetClosed(_ inbox: SharedInbox = SharedInbox()) {
+        guard screen != .review, !busy else { return }
+        finishShared(inbox)
+    }
 
     func reset() {
         draftID = UUID()

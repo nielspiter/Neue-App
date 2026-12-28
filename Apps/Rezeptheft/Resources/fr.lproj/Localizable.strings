@@ -76,17 +76,6 @@
 /* Questionnaire */
 "q.welcome.title" = "Un lien devient votre recette";
 "q.welcome.sub" = "Planifiez votre semaine avec. CookTab calcule la liste de courses.";
-"q.household.title" = "Pour combien de personnes cuisinez-vous le plus souvent ?";
-"q.household.1" = "Pour moi";
-"q.household.2" = "À deux";
-"q.household.4" = "3–4 personnes";
-"q.household.6" = "5 ou plus";
-"q.source.title" = "D’où viennent vos recettes le plus souvent ?";
-"q.source.sub" = "Nous vous montrons le moyen le plus rapide de les enregistrer.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Sites web et blogs";
-"q.source.books" = "Livres de cuisine";
-"q.source.head" = "De mémoire";
 "q.units.title" = "Quelles mesures préférez-vous ?";
 "q.units.metric" = "Grammes et millilitres";
 "q.units.us" = "Tasses et onces (US)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Enregistrer";
 "common.servings" = "%d portions";
-"ready.title" = "Tout est prêt";
-"ready.sub" = "CookTab adapte chaque recette planifiée à votre foyer. Aucun compte n’est nécessaire.";
-"ready.fast.title" = "Le plus rapide";
-"ready.fast.text" = "Dans Safari, touchez Partager → Copier. Puis ici, touchez plus → Coller un lien.";
-"ready.continue" = "Continuer";
 "home.today.none" = "Planifier aujourd’hui";
 "home.empty.title" = "Enregistrez votre première recette";
 "home.empty.text" = "Collez un lien, collez du texte ou écrivez-la vous-même. Ensuite, planifiez la semaine et obtenez la liste de courses.";
@@ -135,7 +119,7 @@
 "add.manual" = "Écrire à la main";
 "add.manual.sub" = "Gratuit";
 "add.remaining" = "Encore %d imports sur %d cette semaine. Écrire à la main ne compte pas.";
-"add.fast" = "Le plus rapide : dans Safari, Instagram ou TikTok, touchez Partager → Copier le lien, puis ici « Coller un lien ». Si la recette est seulement dite dans la vidéo, saisissez-la vous-même.";
+"add.fast" = "Le plus rapide : dans Safari, Instagram ou TikTok, touchez Partager → CookTab, puis ouvrez CookTab. Si la recette est seulement dite dans la vidéo, saisissez-la vous-même.";
 "add.reading" = "Lecture de la recette…";
 "review.title" = "Vérifier";
 "review.edit" = "Modifier la recette";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Cette page ne partage pas son contenu. Copiez-y la recette, puis choisissez « Coller du texte ».";
-"ready.fast.social" = "Dans la publication, touchez Partager → Copier le lien. Puis ici, plus → Coller un lien. Cela marche si la recette est écrite dans la publication.";
-"ready.fast.books" = "Ouvrez la page, puis ici plus → Photo d’une page de livre. Cela fait partie de CookTab Plus. Sans abonnement, écrivez la recette à la main.";
-"ready.fast.head" = "Touchez plus → Écrire à la main. C’est toujours gratuit.";
 "common.discard.title" = "Abandonner les modifications ?";
 "common.discard" = "Abandonner";
 "common.keepEditing" = "Continuer";

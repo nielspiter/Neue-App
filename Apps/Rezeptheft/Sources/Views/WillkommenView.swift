@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Erste Seite: ein Link, daraus die Zutaten in ihrer echten Menge. Danach kommen die drei Fragen des Kerns.
+/// Erste Seite: ein Link, daraus die Zutaten in ihrer echten Menge. Danach kommt eine Frage des Kerns.
 struct WillkommenView: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize

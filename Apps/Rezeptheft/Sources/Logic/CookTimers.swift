@@ -228,7 +228,9 @@ enum AppReset {
     /// Zählt die Löschungen; ein neuer Wert baut die Oberfläche frisch auf (keine alten Antworten im Fragebogen).
     static let generationKey = "app.generation"
 
-    static func clearDefaults(_ defaults: UserDefaults = .standard) {
+    static func clearDefaults(_ defaults: UserDefaults = .standard, inbox: SharedInbox = SharedInbox()) {
         keys.forEach { defaults.removeObject(forKey: $0) }
+        // Geteilte Links, die noch auf das Einlesen warten.
+        inbox.clear()
     }
 }

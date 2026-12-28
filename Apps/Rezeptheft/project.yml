@@ -24,8 +24,16 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      # Teilen-Menü (Safari, Instagram, TikTok, YouTube → CookTab).
+      - target: RezeptheftShare
+    # App-Gruppe: Übergabe vom Teilen-Menü an die App (Shared/SharedInbox.swift), nur auf dem iPhone.
+    entitlements:
+      path: Config/Rezeptheft.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.rezeptheft]
     info:
       path: Generated/Info.plist
       properties:
@@ -46,6 +54,40 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Teilen-Erweiterung: legt den Link oder Text nur in die App-Gruppe. Kein Netz, kein PhotoCore; gelesen wird in der App.
+  RezeptheftShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShareExtension
+      - Shared
+    entitlements:
+      path: Config/RezeptheftShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.rezeptheft]
+    info:
+      path: Generated/Share-Info.plist
+      properties:
+        CFBundleDisplayName: "CookTab"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.rezeptheft.share
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   RezeptheftTests:
     type: bundle.unit-test
     platform: iOS

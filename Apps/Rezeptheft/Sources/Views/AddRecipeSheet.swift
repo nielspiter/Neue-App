@@ -72,7 +72,9 @@ struct AddRecipeSheet: View {
                 nav.pasteLinkOnOpen = false
                 if flow.screen != .review && !flow.busy { readClipboardAndImport() }
             }
+            readShared()
         }
+        .onChange(of: nav.sharedItem?.id) { _, _ in readShared() }
     }
 
     // MARK: Wege
@@ -472,6 +474,38 @@ struct AddRecipeSheet: View {
         Task { await importLink() }
     }
 
+    /// Aus dem Teilen-Menü: denselben Weg gehen wie ein eingefügter Link oder Text, mit derselben Gratis-Grenze.
+    private func readShared() {
+        guard let item = nav.sharedItem else { return }
+        nav.sharedItem = nil
+        // Läuft hier schon etwas anderes, bleibt der Eintrag liegen und kommt danach dran.
+        guard !flow.busy, flow.screen != .review, !showScanner, !showPicker else { return }
+        flow.finishShared()
+        flow.sharedID = item.id
+        flow.sharedWaits = true
+        flow.error = nil
+        flow.partial = nil
+        let shared = Importer.shared(item)
+        switch shared {
+        case .link(let link):
+            flow.linkText = link
+            flow.screen = .link
+        case .text(let text):
+            flow.pasteText = text
+            flow.screen = .text
+        }
+        guard core.purchases.hasAccess || ImportAllowance.remaining() > 0 else {
+            // Nicht ungefragt die Bezahlseite öffnen: Der Link steht im Feld, der Eintrag wartet auf den nächsten freien Import.
+            SharedInbox().markShown(item.id)
+            flow.error = Self.freeUntilText(0)
+            return
+        }
+        switch shared {
+        case .link: Task { await importLink() }
+        case .text: importText()
+        }
+    }
+
     /// Das Gelesene eines gescheiterten Imports in die Prüfansicht übernehmen.
     private func reviewPartial() {
         guard var draft = flow.partial, !flow.busy else { return }
@@ -552,6 +586,7 @@ struct AddRecipeSheet: View {
         if draft.ingredients.isEmpty && draft.steps.isEmpty {
             flow.error = T("add.text.empty")
             flow.partial = nil
+            flow.sharedWaits = false
             return
         }
         handle(.success(draft))
@@ -595,17 +630,21 @@ struct AddRecipeSheet: View {
             flow.error = nil
             flow.partial = nil
             flow.countsAsImport = true
+            flow.sharedWaits = false
             flow.duplicateTitle = duplicate(of: draft)
             flow.screen = .review
             Haptics.success()
         case .failure(let failure):
             flow.error = Importer.message(failure)
             flow.partial = partial
+            // Ohne Netz bleibt ein geteilter Link für das nächste Öffnen liegen; sonst ist er gelesen.
+            flow.sharedWaits = flow.sharedID != nil && failure == .network
             Haptics.warning()
         }
     }
 
     private func cancelDraft() {
+        flow.finishShared()
         flow.reset()
     }
 
@@ -630,6 +669,7 @@ struct AddRecipeSheet: View {
         if flow.countsAsImport { ImportAllowance.record() }
         core.notePositiveMoment()
         Haptics.success()
+        flow.finishShared()
         flow.reset()
         nav.showAdd = false
         offerPlusOnceAfterFirstRecipe(wasFirst: wasFirst)

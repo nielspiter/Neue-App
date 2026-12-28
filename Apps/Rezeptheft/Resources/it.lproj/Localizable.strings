@@ -76,17 +76,6 @@
 /* Questionario */
 "q.welcome.title" = "Da un link nasce la tua ricetta";
 "q.welcome.sub" = "Usala per pianificare la settimana. CookTab calcola la lista della spesa.";
-"q.household.title" = "Per quante persone cucini di solito?";
-"q.household.1" = "Per me";
-"q.household.2" = "In due";
-"q.household.4" = "3–4 persone";
-"q.household.6" = "5 o più";
-"q.source.title" = "Da dove arrivano di solito le tue ricette?";
-"q.source.sub" = "Ti mostriamo il modo più veloce per salvarle.";
-"q.source.social" = "Instagram, TikTok, YouTube";
-"q.source.web" = "Siti web e blog";
-"q.source.books" = "Ricettari";
-"q.source.head" = "A memoria";
 "q.units.title" = "Quali misure preferisci?";
 "q.units.metric" = "Grammi e millilitri";
 "q.units.us" = "Tazze e once (USA)";
@@ -109,11 +98,6 @@
 "common.minutes" = "%d min";
 "common.save" = "Salva";
 "common.servings" = "%d porzioni";
-"ready.title" = "Tutto pronto";
-"ready.sub" = "CookTab adatta alla tua famiglia ogni ricetta pianificata. Non serve un account.";
-"ready.fast.title" = "Il modo più veloce";
-"ready.fast.text" = "In Safari tocca Condividi → Copia. Poi qui tocca più → Incolla link.";
-"ready.continue" = "Continua";
 "home.today.none" = "Pianifica oggi";
 "home.empty.title" = "Salva la tua prima ricetta";
 "home.empty.text" = "Incolla un link, incolla un testo o scrivila tu. Poi pianifica la settimana e ottieni la lista della spesa.";
@@ -135,7 +119,7 @@
 "add.manual" = "Scrivi a mano";
 "add.manual.sub" = "Gratis";
 "add.remaining" = "Ancora %d importazioni su %d questa settimana. Scrivere a mano non conta.";
-"add.fast" = "Più veloce: in Safari, Instagram o TikTok tocca Condividi → Copia link, poi qui “Incolla link”. Se la ricetta è solo detta nel video, scrivila tu.";
+"add.fast" = "Più veloce: in Safari, Instagram o TikTok tocca Condividi → CookTab, poi apri CookTab. Se la ricetta è solo detta nel video, scrivila tu.";
 "add.reading" = "Lettura della ricetta…";
 "review.title" = "Controlla";
 "review.edit" = "Modifica ricetta";
@@ -388,9 +372,6 @@
 
 /* Durchsicht 24.12.2026: Einzahl (Endung .one, siehe TN), Rückfragen, Timer, Kauf-Hinweise */
 "import.error.blocked" = "Questa pagina non condivide il suo contenuto. Copia lì la ricetta e usa “Incolla testo”.";
-"ready.fast.social" = "Nel post tocca Condividi → Copia link. Poi qui più → Incolla link. Funziona se la ricetta è scritta nel post.";
-"ready.fast.books" = "Apri la pagina, poi qui più → Foto di un ricettario. Fa parte di CookTab Plus. Senza abbonamento scrivi la ricetta a mano.";
-"ready.fast.head" = "Tocca più → Scrivi a mano. È sempre gratis.";
 "common.discard.title" = "Eliminare le modifiche?";
 "common.discard" = "Elimina";
 "common.keepEditing" = "Continua a modificare";
