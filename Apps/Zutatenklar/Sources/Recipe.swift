@@ -102,11 +102,11 @@ enum AppRecipe {
             isFreeOfCharge: rest && RestPhoto.isFree(started),
             // Zutatenlisten sind oft unter 2 mm klein gedruckt.
             sendsFineDetail: true,
-            // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
-            context: { [:] },
             // Funktionsmessung 28.12. (FM1): nach der Zutatenliste gleich auswerten. Rest- und Siegelfoto bleiben
             // freiwillig über „Weitere Fotos“.
-            autoAnalyzeAfterFirstShot: !seal
+            autoAnalyzeAfterFirstShot: !seal,
+            // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
+            context: { [:] }
         )
     }
 

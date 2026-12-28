@@ -91,14 +91,14 @@ struct RootView: View {
     }
 
     private var scanFlow: some View {
-        ScanFlowView<LabelReading, ScanResultScreen>(
+        ScanFlowView(
             config: AppRecipe.scanConfig(rest: restOf != nil, of: restOf?.reading, seal: restOf != nil && wantsSeal),
             countsAsScan: { $0.cleaned.isUsable },
             onClose: {
                 showScan = false
                 restOf = nil
             }
-        ) { scan in
+        ) { (scan: ScanResult<LabelReading>) in
             let reading = scan.isDemo ? scan.output.cleaned : scan.output.cleaned.fromPhotos(scan.images.count)
             ScanResultScreen(
                 image: scan.image, reading: reading, isDemo: scan.isDemo,
