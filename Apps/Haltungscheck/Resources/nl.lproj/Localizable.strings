@@ -652,7 +652,7 @@
 /* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
 "picker.sub.video" = "Kies de oefening. Film haar daarna van opzij; je iPhone analyseert de video zelf.";
 "picker.primary.video" = "Video opnemen of kiezen";
-"setup.3.video" = "Film een of twee volledige herhalingen. Het beslissende moment zoekt de iPhone zelf.";
+"setup.3.video" = "Film minstens twee volledige herhalingen, of bij vasthouden een paar seconden. De eerste 20 seconden worden geanalyseerd.";
 "setup.timer.video" = "Alleen? Video met zelfontspanner: 10 seconden om klaar te gaan staan, dan 12 seconden opname.";
 "liftpage.tech.d.video" = "Een korte video van opzij. Je iPhone schat de gewrichtshoeken over de hele beweging en telt de herhalingen.";
 "paywall.headline.diary" = "Zoveel routines als je wilt";
@@ -926,3 +926,5 @@
 "weight.missing.msg" = "Zonder gewicht telt de set als 0. Stel het in, dan geldt het ook voor de volgende sets.";
 "weight.missing.set" = "Gewicht instellen";
 "weight.missing.log" = "Zonder gewicht noteren";
+"video.fail.pushup" = "Push-ups werken hier alleen met gestrekte benen en je handen op de vloer.";
+"pain.again" = "Hiervan hangt af of Setfolio je meer gewicht voorstelt.";

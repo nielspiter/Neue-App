@@ -396,8 +396,11 @@ final class WorkoutSession {
     }
 
     /// Ob vor dem Haken einmal nach dem Gewicht gefragt wird: Übung mit Gewicht, aber keins eingestellt. Je Übung nur beim ersten Mal.
-    func asksForWeight(_ set: LoggedSet, in entry: UUID, lift: Lift) -> Bool {
+    /// `previous`: Sätze vom letzten Mal. Ging eine Übung mit Hantel (Ausfallschritt, Bulgarische Kniebeuge) da schon ohne Gewicht,
+    /// ist das die gemerkte Antwort, und es wird nicht wieder gefragt.
+    func asksForWeight(_ set: LoggedSet, in entry: UUID, lift: Lift, previous: [LoggedSet] = []) -> Bool {
         guard !set.done, lift.measure == .weightReps, (set.kg ?? 0) <= 0 else { return false }
+        if lift.equipment.isOptional, !previous.isEmpty, previous.allSatisfy({ ($0.kg ?? 0) <= 0 }) { return false }
         return weightAsked.insert(entry).inserted
     }
 

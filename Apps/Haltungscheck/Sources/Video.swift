@@ -214,17 +214,29 @@ enum MotionRules {
         return Part(samples: piece, shown: shown, angles: angles, reps: reps, start: start, findings: findings)
     }
 
-    /// Nimmt Werte heraus, die nur in einem einzigen Bild weit neben beiden Nachbarn liegen, während die Nachbarn sich einig sind.
+    /// Nimmt Werte heraus, die nur in einem einzigen Bild weit neben beiden Nachbarn liegen. Verglichen wird mit den nächsten Bildern, in
+    /// denen das Gelenk erkannt ist. Ein echter Umkehrpunkt bleibt: Dort bewegt sich der Winkel davor hin und danach wieder weg.
     static func withoutGlitches(_ samples: [FrameSample]) -> [FrameSample] {
-        samples.indices.map { index in
-            guard index > 0, index < samples.count - 1 else { return samples[index] }
-            let sample = samples[index]
-            let angles = sample.angles.filter { joint, value in
-                guard let before = samples[index - 1].angles[joint], let after = samples[index + 1].angles[joint] else { return true }
-                let isAlone = min(abs(value - before), abs(value - after)) > 40 && (value - before) * (value - after) > 0
-                return !(isAlone && abs(before - after) < 20)
+        var wrong: [Int: Set<Joint>] = [:]
+        for joint in Joint.allCases {
+            let values = samples.enumerated().compactMap { index, sample in sample.angles[joint].map { (index: index, degrees: $0) } }
+            guard values.count >= 3 else { continue }
+            for place in 1..<(values.count - 1) {
+                let value = values[place].degrees
+                let before = values[place - 1].degrees - value, after = values[place + 1].degrees - value
+                let distance = min(abs(before), abs(after))
+                guard before * after > 0, distance > 15 else { continue }
+                // Entfernt sich der Winkel auf beiden Seiten weiter, ist es eine schnelle Wiederholung.
+                let earlier = place >= 2 ? values[place - 2].degrees - value : before * 2
+                let later = place + 2 < values.count ? values[place + 2].degrees - value : after * 2
+                let sign: Double = before > 0 ? 1 : -1
+                let isTurn = (earlier - before) * sign > 5 && (later - after) * sign > 5
+                if !isTurn || (distance > 40 && abs(before - after) < 20) { wrong[values[place].index, default: []].insert(joint) }
             }
-            return angles.count == sample.angles.count ? sample : FrameSample(time: sample.time, pose: sample.pose, angles: angles)
+        }
+        return samples.enumerated().map { index, sample in
+            guard let joints = wrong[index] else { return sample }
+            return FrameSample(time: sample.time, pose: sample.pose, angles: sample.angles.filter { !joints.contains($0.key) })
         }
     }
 
@@ -291,7 +303,7 @@ enum MotionRules {
             // Beide Enden müssen zurück in die Ausgangsstellung reichen.
             guard isRest(before.value * sign, exercise), isRest(after.value * sign, exercise) else { return nil }
             let fall = before.value - bottom.value, rise = after.value - bottom.value
-            guard min(fall, rise) >= 0.6 * max(fall, rise), isInPose(samples[bottom.index], exercise) else { return nil }
+            guard min(fall, rise) >= 0.6 * max(fall, rise), isInPose(steady(samples, at: bottom.index), exercise) else { return nil }
             let inside = values.filter { $0.index >= before.index && $0.index <= after.index }
             // Ein einziges Bild unten ist noch keine klare Wiederholung.
             guard inside.filter({ $0.value <= bottom.value + 0.5 * min(fall, rise) }).count >= 2 else { return nil }
@@ -311,12 +323,27 @@ enum MotionRules {
         }
     }
 
-    /// Passt die Haltung im entscheidenden Moment zur Übung? Gehen beugt zwar die Knie, aber nicht die Hüfte; beim Bücken nach dem
+    /// Das Bild mit Winkeln, die über die Nachbarbilder geglättet sind (mittlerer Wert), damit ein ungenauer Punkt nichts entscheidet.
+    private static func steady(_ samples: [FrameSample], at index: Int) -> FrameSample {
+        let near = samples[max(index - 1, 0)...min(index + 1, samples.count - 1)]
+        let angles = Joint.allCases.reduce(into: [Joint: Double]()) { result, joint in
+            let sorted = near.compactMap { $0.angles[joint] }.sorted()
+            if !sorted.isEmpty { result[joint] = sorted[sorted.count / 2] }
+        }
+        return FrameSample(time: samples[index].time, pose: samples[index].pose, angles: angles)
+    }
+
+    /// Passt die Haltung im entscheidenden Moment zur Übung? Gehen beugt die Knie und die Hüfte nur wenig; beim Bücken nach dem
     /// iPhone sind beim Kreuzheben die Knie viel zu tief; hängende Arme sind kein Drücken.
+    /// Ausfallschritt: Ist das hintere Bein näher an der Kamera, bleibt seine Hüfte fast gestreckt, dafür ist das Knie tief gebeugt.
     private static func isInPose(_ sample: FrameSample, _ exercise: Exercise) -> Bool {
         switch exercise {
-        case .squat, .lunge: return (sample.angles[.hip] ?? 0) <= 145 && (sample.angles[.trunkLean] ?? 0) <= 75
-        case .deadlift: return (sample.angles[.knee] ?? 180) >= 85
+        case .squat, .lunge:
+            let hip = sample.angles[.hip] ?? 180, knee = sample.angles[.knee] ?? 180
+            // Beugt sich das Knie wenig, muss sich die Hüfte etwa gleich weit mitbeugen; im Schritt bleibt sie deutlich gestreckter.
+            let isBent = exercise == .lunge && knee <= 110 || hip <= (knee <= 110 ? 145 : min(145, knee + 15))
+            return isBent && (sample.angles[.trunkLean] ?? 0) <= 75
+        case .deadlift: return (sample.angles[.knee] ?? 180) >= 85 && (sample.angles[.hip] ?? 180) <= 130
         case .overheadPress: return (sample.angles[.shoulder] ?? 180) >= 110
         case .pushup, .plank: return isLying(sample)
         }

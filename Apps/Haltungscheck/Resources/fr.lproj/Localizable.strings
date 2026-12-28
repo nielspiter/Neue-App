@@ -652,7 +652,7 @@
 /* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
 "picker.sub.video" = "Choisis l’exercice. Ensuite, filme-le de profil ; ton iPhone analyse la vidéo lui-même.";
 "picker.primary.video" = "Filmer ou choisir une vidéo";
-"setup.3.video" = "Filme une ou deux répétitions complètes. L’iPhone trouve lui-même le moment décisif.";
+"setup.3.video" = "Filme au moins deux répétitions complètes ou, pour un maintien, quelques secondes. Les 20 premières secondes sont analysées.";
 "setup.timer.video" = "Seul·e ? Vidéo avec retardateur : 10 secondes pour te placer, puis 12 secondes d’enregistrement.";
 "liftpage.tech.d.video" = "Une courte vidéo de profil. Ton iPhone estime les angles des articulations sur tout le mouvement et compte les répétitions.";
 "paywall.headline.diary" = "Autant de routines que tu veux";
@@ -926,3 +926,5 @@
 "weight.missing.msg" = "Sans poids, la série compte pour 0. Règle-le et il vaudra aussi pour les séries suivantes.";
 "weight.missing.set" = "Régler le poids";
 "weight.missing.log" = "Enregistrer sans poids";
+"video.fail.pushup" = "Les pompes ne sont évaluées qu’avec les jambes tendues et les mains au sol.";
+"pain.again" = "Setfolio s’en sert pour savoir s’il te suggère plus de poids.";

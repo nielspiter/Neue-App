@@ -10,6 +10,11 @@ enum Measure: String, Codable {
     case time
 }
 
+extension Equipment {
+    /// Geräte, die man bei vielen Übungen auch weglassen kann. Langhantel, Maschine und Kabelzug haben immer ein Gewicht.
+    var isOptional: Bool { [.dumbbell, .kettlebell, .bodyweight, .other].contains(self) }
+}
+
 /// Eine Übung aus der Bibliothek (`ExerciseLibrary`, Konto 1) oder eine eigene Übung, so wie das Tagebuch sie braucht.
 struct Lift: Identifiable, Equatable, Hashable {
     let id: String

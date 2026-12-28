@@ -652,7 +652,7 @@
 /* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
 "picker.sub.video" = "Elige el ejercicio. Luego grábalo de perfil; tu iPhone analiza el vídeo por sí mismo.";
 "picker.primary.video" = "Grabar o elegir un vídeo";
-"setup.3.video" = "Graba una o dos repeticiones completas. El iPhone encuentra solo el momento clave.";
+"setup.3.video" = "Graba al menos dos repeticiones completas o, si mantienes la posición, unos segundos. Se analizan los primeros 20 segundos.";
 "setup.timer.video" = "¿Estás solo? Vídeo con temporizador: 10 segundos para colocarte y luego 12 segundos de grabación.";
 "liftpage.tech.d.video" = "Un vídeo corto de perfil. Tu iPhone estima los ángulos de las articulaciones durante todo el movimiento y cuenta las repeticiones.";
 "paywall.headline.diary" = "Todas las rutinas que quieras";
@@ -926,3 +926,5 @@
 "weight.missing.msg" = "Sin peso, la serie cuenta como 0. Indícalo y valdrá también para las siguientes series.";
 "weight.missing.set" = "Indicar peso";
 "weight.missing.log" = "Anotar sin peso";
+"video.fail.pushup" = "Las flexiones solo se valoran con las piernas estiradas y las manos en el suelo.";
+"pain.again" = "De esto depende que Setfolio te sugiera más peso.";

@@ -652,7 +652,7 @@
 /* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
 "picker.sub.video" = "Scegli l’esercizio. Poi filmalo di lato; il tuo iPhone analizza il video da solo.";
 "picker.primary.video" = "Registra o scegli un video";
-"setup.3.video" = "Filma una o due ripetizioni complete. Il momento decisivo lo trova l’iPhone da solo.";
+"setup.3.video" = "Filma almeno due ripetizioni complete o, nelle tenute, qualche secondo. Vengono analizzati i primi 20 secondi.";
 "setup.timer.video" = "Da solo? Video con autoscatto: 10 secondi per prepararti, poi 12 secondi di registrazione.";
 "liftpage.tech.d.video" = "Un breve video di lato. Il tuo iPhone stima gli angoli delle articolazioni durante tutto il movimento e conta le ripetizioni.";
 "paywall.headline.diary" = "Tutte le schede che vuoi";
@@ -926,3 +926,5 @@
 "weight.missing.msg" = "Senza peso la serie vale 0. Impostalo e varrà anche per le serie successive.";
 "weight.missing.set" = "Imposta peso";
 "weight.missing.log" = "Registra senza peso";
+"video.fail.pushup" = "I piegamenti vengono valutati solo con le gambe tese e le mani a terra.";
+"pain.again" = "Da questo dipende se Setfolio ti propone più peso.";

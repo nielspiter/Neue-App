@@ -22,6 +22,8 @@ struct TrainingScreen: View {
     let onTechnique: () -> Void
 
     @State private var showsRoutines = false
+    /// Training, das nach der Frage nach Schmerzen beginnt.
+    @State private var afterPain: PendingStart?
 
     var body: some View {
         NavigationStack {
@@ -39,6 +41,7 @@ struct TrainingScreen: View {
             .sheet(isPresented: $showsRoutines) {
                 RoutinesSheet(onTechnique: onTechnique)
             }
+            .modifier(PainQuestion(pending: $afterPain, onStart: start))
         }
     }
 
@@ -159,11 +162,15 @@ struct TrainingScreen: View {
     private func startButton(_ next: NextUp) -> some View {
         Button(typeSize.isAccessibilitySize ? T("routine.start") : T("train.start")) {
             Haptics.tap()
-            NextUp.start(title: next.routine.name, routineID: next.routine.id, items: next.routine.items, session: session,
-                         workouts: workouts, custom: custom)
+            let begin = PendingStart(title: next.routine.name, routineID: next.routine.id, items: next.routine.items)
+            if planStore.plan?.asksAboutPain() == true { afterPain = begin } else { start(begin) }
         }
         .buttonStyle(MainButtonStyle())
         .accessibilityLabel(T("next.start.a11y", next.routine.name))
+    }
+
+    private func start(_ begin: PendingStart) {
+        NextUp.start(title: begin.title, routineID: begin.routineID, items: begin.items, session: session, workouts: workouts, custom: custom)
     }
 
     /// Beide Wege gleich breit in einer Zeile, bündig mit den Kanten des Knopfs; bei größter Schrift untereinander.
@@ -337,12 +344,15 @@ struct RoutinesSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(WorkoutSession.self) private var session
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \Routine.created) private var routines: [Routine]
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
 
     let onTechnique: () -> Void
 
+    /// Training, das nach der Frage nach Schmerzen beginnt.
+    @State private var afterPain: PendingStart?
     @State private var editing: RoutineDraft?
     @State private var starter: StarterPlan?
     @State private var limitAlert = false
@@ -401,13 +411,14 @@ struct RoutinesSheet: View {
             } message: {
                 Text(T("routine.delete.msg"))
             }
+            .modifier(PainQuestion(pending: $afterPain, onStart: start))
             .sheet(item: $editing) { draft in
                 RoutineEditor(draft: draft)
             }
             .sheet(item: $starter) { plan in
                 StarterPlanSheet(plan: plan, onStart: {
                     starter = nil
-                    start(title: plan.title, routineID: nil, items: plan.items)
+                    start(title: plan.title, routineID: nil, items: plan.items, afterSheet: true)
                 }, onCopy: {
                     starter = nil
                     if canAddRoutine {
@@ -482,9 +493,21 @@ struct RoutinesSheet: View {
         }
     }
 
-    private func start(title: String, routineID: UUID?, items: [RoutineItem]) {
+    /// `afterSheet`: Das Blatt des Plans schließt sich gerade; die Frage kann erst danach erscheinen.
+    private func start(title: String, routineID: UUID?, items: [RoutineItem], afterSheet: Bool = false) {
         Haptics.tap()
-        later { NextUp.start(title: title, routineID: routineID, items: items, session: session, workouts: workouts, custom: custom) }
+        let begin = PendingStart(title: title, routineID: routineID, items: items)
+        guard planStore.plan?.asksAboutPain() == true else { return start(begin) }
+        Task { @MainActor in
+            if afterSheet { try? await Task.sleep(nanoseconds: 600_000_000) }
+            afterPain = begin
+        }
+    }
+
+    private func start(_ begin: PendingStart) {
+        later {
+            NextUp.start(title: begin.title, routineID: begin.routineID, items: begin.items, session: session, workouts: workouts, custom: custom)
+        }
     }
 
     /// Tipp auf die Zeile startet; die drei Punkte bearbeiten oder löschen.
@@ -680,5 +703,36 @@ struct RoutineEditor: View {
         }
         try? context.save()
         dismiss()
+    }
+}
+
+/// Training, das gleich beginnt.
+struct PendingStart {
+    let title: String
+    let routineID: UUID?
+    let items: [RoutineItem]
+}
+
+/// Fragt vor dem Training wieder nach Schmerzen, wenn die letzte Antwort zwei Wochen alt ist (`TechniquePlan.asksAboutPain`).
+struct PainQuestion: ViewModifier {
+    @Environment(PlanStore.self) private var planStore
+    @Binding var pending: PendingStart?
+    let onStart: (PendingStart) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(T("q.pain.title"), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
+                                   titleVisibility: .visible, presenting: pending) { begin in
+            Button(T("q.pain.no")) { answer(false, then: begin) }
+            Button(T("q.pain.sometimes")) { answer(true, then: begin) }
+            Button(T("q.pain.yes")) { answer(true, then: begin) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(T("pain.again"))
+        }
+    }
+
+    private func answer(_ hurts: Bool, then begin: PendingStart) {
+        planStore.plan?.answerPain(hurts)
+        onStart(begin)
     }
 }

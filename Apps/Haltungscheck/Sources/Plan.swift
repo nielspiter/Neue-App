@@ -15,10 +15,29 @@ struct TechniquePlan: Codable, Equatable {
     var sessionsPerWeek: Int
     /// Angabe "Schmerzen bei Bewegung": deutlicher Hinweis, erst ärztlich abklären.
     var painCaution: Bool
+    /// Wann zuletzt nach Schmerzen gefragt wurde; `nil` bei Plänen aus älteren Fassungen, dann zählt `startDate`.
+    var painAsked: Date?
     var startDate: Date
 
     var blockEnd: Date {
         Calendar.current.date(byAdding: .weekOfYear, value: Self.blockWeeks, to: startDate) ?? startDate
+    }
+
+    /// Nach so vielen Tagen wird bei angegebenen Schmerzen noch einmal gefragt. Vorsichtig gewählt, ohne eigene Quelle.
+    static let painAgainDays = 14
+
+    /// Angegebene Schmerzen bremsen die Vorschläge, bis eine neue Antwort „Nein“ sagt. Damit sie nicht für immer gelten, wird
+    /// vor einem Training wieder gefragt.
+    func asksAboutPain(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard painCaution else { return false }
+        let last = calendar.startOfDay(for: painAsked ?? startDate)
+        return (calendar.dateComponents([.day], from: last, to: calendar.startOfDay(for: now)).day ?? 0) >= Self.painAgainDays
+    }
+
+    /// Neue Antwort auf „Hast du Schmerzen bei Bewegung?“.
+    mutating func answerPain(_ hurts: Bool, now: Date = .now) {
+        painCaution = hurts
+        painAsked = now
     }
 
     /// Wöchentliches Ziel an geübten Korrekturen: je Trainingstag eine.
@@ -38,6 +57,7 @@ struct TechniquePlan: Codable, Equatable {
             exercises: picked.isEmpty ? fallback : picked,
             sessionsPerWeek: min(max(answers.int("sessions") ?? 3, 1), 7),
             painCaution: (answers["pain"] ?? "no") != "no",
+            painAsked: now,
             startDate: now
         )
     }

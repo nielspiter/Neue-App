@@ -92,7 +92,7 @@ struct VideoReportView: View {
                     Text(Self.failTitle(failure))
                         .font(Brand.heading(.title2))
                         .foregroundStyle(Brand.ink)
-                    Text(Self.failText(failure))
+                    Text(Self.failText(failure, exercise: exercise))
                         .font(Brand.font(.body))
                         .foregroundStyle(Brand.muted)
                     Spacer(minLength: 24)
@@ -121,9 +121,11 @@ struct VideoReportView: View {
     }
 
     /// Bei zu wenig klaren Wiederholungen zusätzlich, was dafür nötig ist und welcher Teil des Videos zählt.
-    static func failText(_ failure: VideoAnalyzer.Failure) -> String {
+    static func failText(_ failure: VideoAnalyzer.Failure, exercise: Exercise) -> String {
         guard failure == .unclear else { return T("video.fail.tip") }
-        return [T("video.fail.unclear.d"), T("video.fail.tip"), T("video.first20")].joined(separator: " ")
+        // Auf den Knien oder mit den Händen auf einer Bank passen die Zielwinkel nicht; das muss dastehen, sonst hilft auch das nächste Video nicht.
+        let limits = exercise == .pushup ? [T("video.fail.pushup")] : []
+        return ([T("video.fail.unclear.d")] + limits + [T("video.fail.tip"), T("video.first20")]).joined(separator: " ")
     }
 
     private func retake() {

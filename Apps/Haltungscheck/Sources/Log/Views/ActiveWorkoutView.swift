@@ -532,7 +532,7 @@ struct ActiveWorkoutView: View {
 
     private func doneButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
         Button(doneTitle(step)) {
-            if session.asksForWeight(step.ready, in: entry.id, lift: step.lift) {
+            if session.asksForWeight(step.ready, in: entry.id, lift: step.lift, previous: previousSets(entry.liftID)) {
                 withoutWeight = PendingSet(set: step.ready, entry: entry.id)
             } else {
                 complete(step.ready, in: entry.id)
@@ -1030,7 +1030,7 @@ struct SetTableSheet: View {
                       onChange: { session.update($0, in: entry.id) },
                       onToggle: {
                           focused = false
-                          if session.asksForWeight(ready, in: entry.id, lift: lift) {
+                          if session.asksForWeight(ready, in: entry.id, lift: lift, previous: previous) {
                               withoutWeight = PendingSet(set: ready, entry: entry.id)
                               return
                           }
@@ -1272,7 +1272,14 @@ struct NumberCell: View {
     }
 
     static func parse(_ text: String) -> Double? {
-        let clean = text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        var typed = text.trimmingCharacters(in: .whitespaces)
+        // „1.050“ auf Deutsch und „1,050“ auf Englisch sind tausendfünfzig: das Zeichen, das hier kein Komma ist, vor genau drei Ziffern.
+        let thousands: Character = AppLanguage.locale.decimalSeparator == "." ? "," : "."
+        let parts = typed.split(separator: thousands, omittingEmptySubsequences: false)
+        if parts.count == 2, parts[0].count == 1, parts[0] != "0", parts[1].prefix(while: \.isNumber).count == 3 {
+            typed = parts.joined()
+        }
+        let clean = typed.replacingOccurrences(of: ",", with: ".")
         guard !clean.isEmpty, let number = Double(clean), number >= 0, number < 10_000 else { return nil }
         return number
     }

@@ -652,7 +652,7 @@
 /* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
 "picker.sub.video" = "Wybierz ćwiczenie. Potem nagraj je z boku; iPhone sam przeanalizuje film.";
 "picker.primary.video" = "Nagraj lub wybierz film";
-"setup.3.video" = "Nagraj jedno lub dwa pełne powtórzenia. Kluczowy moment iPhone znajdzie sam.";
+"setup.3.video" = "Nagraj co najmniej dwa pełne powtórzenia, a przy utrzymywaniu pozycji kilka sekund. Analizowane jest pierwsze 20 sekund.";
 "setup.timer.video" = "Sam? Film z samowyzwalaczem: 10 sekund na ustawienie się, potem 12 sekund nagrania.";
 "liftpage.tech.d.video" = "Krótki film z boku. Twój iPhone szacuje kąty w stawach w trakcie całego ruchu i liczy powtórzenia.";
 "paywall.headline.diary" = "Tyle rutyn, ile chcesz";
@@ -926,3 +926,5 @@
 "weight.missing.msg" = "Bez ciężaru seria liczy się jako 0. Ustaw go, a będzie obowiązywać też w kolejnych seriach.";
 "weight.missing.set" = "Ustaw ciężar";
 "weight.missing.log" = "Zapisz bez ciężaru";
+"video.fail.pushup" = "Pompki da się tu ocenić tylko z wyprostowanymi nogami i dłońmi na podłodze.";
+"pain.again" = "Od tego zależy, czy Setfolio zaproponuje większy ciężar.";
