@@ -31,6 +31,10 @@ struct DocumentView: View {
     @State private var blockHeight: CGFloat = 0
 
     private var doc: Doc? { store.docs.first { $0.id == docID } }
+    /// Hier wird gerade etwas eingegeben, geteilt oder gefragt.
+    private var isBusy: Bool {
+        editing != nil || renaming || editPages || shared != nil || confirmDelete || showPrevious || shareFailed || restoreFailed || cardFailed
+    }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -47,6 +51,7 @@ struct DocumentView: View {
             }
         }
         .background(Palette.paper.ignoresSafeArea())
+        .holdsIncoming(when: isBusy)
         .deadlineEditor($editing)
         .sheet(isPresented: $showPDF) {
             if let doc { OriginalView(title: doc.title, url: store.pdfURL(for: doc)).dynamicTypeSize(...Typo.largest) }

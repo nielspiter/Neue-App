@@ -421,3 +421,4 @@
 "pages.previous.delete" = "Eliminar definitivamente";
 "doc.oneSheet" = "Ambas caras en una hoja A4";
 "doc.oneSheet.failed" = "No se reconoce claramente una tarjeta en estas páginas. Escanee solo la tarjeta, por delante y por detrás, sin borde.";
+"incoming.waiting" = "Hay un archivo compartido en espera. Se abrirá en cuanto cierre esto.";

@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import UIKit
 import PDFKit
 @testable import Hausakte
@@ -216,10 +217,40 @@ final class PageEditTests: XCTestCase {
     func testIncomingFileWaitsForOpenEdits() {
         let nav = AppNav()
         nav.openDoc = Doc(title: "Offen", kind: .lease, folder: .home, pageCount: 1, pageTexts: [])
-        nav.isEditingPages = true
+        nav.hold(UUID(), true)
         nav.receive(URL(fileURLWithPath: "/tmp/a.pdf"))
         XCTAssertNotNil(nav.openDoc)
         XCTAssertEqual(nav.incoming.count, 1)
+    }
+
+    /// Frist, Kontakte, Export: Jedes offene Blatt hält die Datei zurück, bis auch das letzte zu ist. Verloren geht weder sie noch die Eingabe.
+    func testIncomingFileWaitsForEverySheet() {
+        let nav = AppNav(), deadline = UUID(), contacts = UUID()
+        XCTAssertTrue(nav.hasRoom)
+        nav.hold(deadline, true)
+        nav.hold(contacts, true)
+        nav.receive(URL(fileURLWithPath: "/tmp/a.pdf"))
+        nav.hold(deadline, false)
+        XCTAssertFalse(nav.hasRoom, "kein Laufzettel über einem offenen Blatt")
+        nav.hold(contacts, false)
+        XCTAssertTrue(nav.hasRoom)
+        XCTAssertEqual(nav.incoming.count, 1, "wartet noch")
+        XCTAssertNotEqual(T("incoming.waiting"), "incoming.waiting")
+    }
+
+    /// Ein Blatt meldet sich selbst an und wieder ab.
+    func testOpenSheetHoldsIncomingByItself() async throws {
+        let nav = AppNav()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Text("Frist").holdsIncoming().environment(nav))
+        window.isHidden = false
+        for _ in 0..<50 where nav.holds.isEmpty { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertFalse(nav.hasRoom)
+        window.rootViewController = UIViewController()
+        for _ in 0..<50 where !nav.holds.isEmpty { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertTrue(nav.hasRoom)
+        window.isHidden = true
     }
 
     // MARK: Ausweis auf einem Blatt

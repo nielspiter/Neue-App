@@ -415,6 +415,7 @@ private struct DeadlineEditing: ViewModifier {
                 store.update(current)
                 if new?.remind == true { Task { await nav.askForReminders(store: store) } }
             }
+            .holdsIncoming()
         }
     }
 }

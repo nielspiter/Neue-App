@@ -136,14 +136,21 @@ final class AppNav {
 
     /// Dateien aus „Teilen“ oder „Öffnen mit“, die noch auf das Ablegen warten (`RootView` nimmt eine nach der anderen).
     var incoming: [URL] = []
-    /// „Seiten bearbeiten“ ist offen: Eine ankommende Datei darf die Änderungen dort nicht wegwerfen.
-    var isEditingPages = false
+    /// Offene Blätter, Eingaben und Rückfragen (`holdsIncoming`): Eine ankommende Datei darf nichts davon wegwerfen und wartet.
+    private(set) var holds: Set<UUID> = []
 
-    /// Eine Datei aus einer anderen App. Ein offenes Papier macht Platz für die Ablegen-Seite.
+    func hold(_ id: UUID, _ isOn: Bool) {
+        if isOn { holds.insert(id) } else { holds.remove(id) }
+    }
+
+    /// Weder ein Papier noch ein anderes Blatt ist offen: Platz für den Laufzettel.
+    var hasRoom: Bool { openDoc == nil && holds.isEmpty }
+
+    /// Eine Datei aus einer anderen App. Ein Papier, das nur angesehen wird, macht Platz für die Ablegen-Seite.
     func receive(_ url: URL) {
         guard url.isFileURL, !incoming.contains(url) else { return }
         incoming.append(url)
-        if !isEditingPages { openDoc = nil }
+        if holds.isEmpty { openDoc = nil }
     }
 
     /// „Scannen“ an der Lücke in einer Mappe.

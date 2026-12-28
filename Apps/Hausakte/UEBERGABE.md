@@ -2,6 +2,10 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
+## Stand 28.12.2026 (Nachprüfung Funktion)
+- Neue Blätter und Rückfragen brauchen `.holdsIncoming()` (Inhalt eines Blatts, mit Hinweis) oder `.holdsIncoming(when:)` (Alarm, Blatt von iOS).
+  Sonst schließt eine geteilte Datei sie, oder der Laufzettel kann nicht erscheinen.
+
 ## Stand 27.12.2026 (Nachprüfung N1–N4) – ZUERST LESEN
 - Zugestellte Mitteilungen räumt `ReminderPlanner.run` nach jeder Änderung auf (`isOutdated`: Papier weg, Frist erledigt, entfernt oder geändert, anderer Titel).
   Geplant wird in der App selbst (`SystemReminderCenter.schedule`), weil der Kern kein Merkmal zur Frist mitgeben und Zugestelltes nicht entfernen kann.

@@ -421,3 +421,4 @@
 "pages.previous.delete" = "Apagar definitivamente";
 "doc.oneSheet" = "Frente e verso numa folha A4";
 "doc.oneSheet.failed" = "Não se reconhece claramente um cartão nestas páginas. Digitalize só o cartão, frente e verso, sem margem.";
+"incoming.waiting" = "Há um ficheiro partilhado à espera. Abre assim que fechar aqui.";

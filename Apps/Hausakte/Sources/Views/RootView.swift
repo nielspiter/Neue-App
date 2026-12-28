@@ -101,6 +101,7 @@ struct RootView: View {
             .onChange(of: core.isPaywallPresented) { _, isOpen in if !isOpen { paywallClosed() } }
             .onChange(of: nav.incoming) { _, files in if !files.isEmpty { offerPending() } }
             .onChange(of: guardian.isLocked) { _, isLocked in if !isLocked, !nav.incoming.isEmpty { offerPending() } }
+            .onChange(of: nav.holds.isEmpty) { _, isEmpty in if isEmpty { offerAfterPicking() } }
             .onChange(of: showPicker) { _, isOpen in if !isOpen { offerAfterPicking() } }
             .onChange(of: showFiles) { _, isOpen in if !isOpen { offerAfterPicking() } }
     }
@@ -127,6 +128,7 @@ struct RootView: View {
                 FilingFlow(pages: pages, expected: expected, folderHint: hint, onOrdered: { intake.secure($0, id: pages.id, store: store) },
                            onNext: { scanNext = true; closeFiling() },
                            onRescan: { intake.replacing = pages.id; scanAgain = true; scanned = nil }, onClose: closeFiling)
+                .showsWaitingFile()
                 .environment(store)
                 .environment(core)
                 .environment(nav)
@@ -135,6 +137,7 @@ struct RootView: View {
             }
             .sheet(item: $nav.openDoc, onDismiss: offerPending) { doc in
                 DocumentView(docID: doc.id)
+                    .showsWaitingFile()
                     .environment(store)
                     .environment(nav)
                     .dynamicTypeSize(...Typo.largest)
@@ -165,7 +168,7 @@ struct RootView: View {
         offerPending()
     }
 
-    /// Foto- oder Dateiauswahl zu. Die Auswahl selbst kann einen Moment später kommen.
+    /// Auswahl oder ein anderes Blatt zu. Die Auswahl selbst kann einen Moment später kommen, ein Blatt braucht ihn zum Schließen.
     private func offerAfterPicking() {
         Task {
             try? await Task.sleep(for: .milliseconds(600))
@@ -175,7 +178,7 @@ struct RootView: View {
 
     /// Nichts anderes ist offen.
     private var isFree: Bool {
-        scanned == nil && lost == nil && notice == nil && nav.openDoc == nil && !isLoadingPhotos && !scanNext && !scanAgain
+        scanned == nil && lost == nil && notice == nil && nav.hasRoom && !isLoadingPhotos && !scanNext && !scanAgain
             && !showCamera && !showPicker && !showFiles && !core.isPaywallPresented && !core.wantsImmediateScan
     }
 
@@ -482,6 +485,48 @@ struct RootView: View {
     private func replan() {
         Task { await ReminderPlanner.refresh(store: store) }
     }
+}
+
+/// Solange diese Ansicht offen ist (und `isOn` gilt), wartet eine geteilte Datei: Nichts Angefangenes geht verloren.
+private struct IncomingHold: ViewModifier {
+    let isOn: Bool
+    @Environment(AppNav.self) private var nav: AppNav?
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { nav?.hold(id, isOn) }
+            .onChange(of: isOn) { _, new in nav?.hold(id, new) }
+            .onDisappear { nav?.hold(id, false) }
+    }
+}
+
+/// „Eine geteilte Datei wartet“ am oberen Rand eines offenen Blatts, damit niemand glaubt, sie sei nicht angekommen.
+private struct WaitingFile: ViewModifier {
+    @Environment(AppNav.self) private var nav: AppNav?
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .top, spacing: 0) {
+            if nav?.incoming.isEmpty == false {
+                VStack(spacing: 0) {
+                    Text(T("incoming.waiting")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20).padding(.vertical, 10)
+                    Hairline()
+                }
+                .background(Palette.card.ignoresSafeArea(edges: .top))
+            }
+        }
+    }
+}
+
+extension View {
+    /// Für den Inhalt eines Blatts: hält geteilte Dateien zurück und sagt, dass sie warten.
+    func holdsIncoming() -> some View { modifier(IncomingHold(isOn: true)).showsWaitingFile() }
+    /// Für Rückfragen und Blätter von iOS, in denen kein eigener Hinweis stehen kann.
+    func holdsIncoming(when isOn: Bool) -> some View { modifier(IncomingHold(isOn: isOn)) }
+    func showsWaitingFile() -> some View { modifier(WaitingFile()) }
 }
 
 /// Hinweise zu Kamera, Einlesen und Speichern an einer Stelle.

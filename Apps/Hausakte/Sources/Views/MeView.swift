@@ -361,6 +361,7 @@ struct HouseholdPage: View {
                 } label: { MeRow(title: T("me.addPerson")) }
             }
         }
+        .holdsIncoming(when: addingPerson)
         .alert(T("me.addPerson"), isPresented: $addingPerson) {
             TextField(T("me.personName"), text: $newPerson)
             Button(T("common.save")) { store.addPerson(newPerson) }
@@ -428,6 +429,7 @@ struct DataPage: View {
             .padding(.top, 20)
         }
         .sheet(item: $exported, onDismiss: ArchiveExport.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
+        .holdsIncoming(when: exported != nil || exportFailed || deleteFailed || confirmDelete)
         .alert(T("me.export.failed"), isPresented: $exportFailed) { Button(T("common.close"), role: .cancel) {} }
         .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.close"), role: .cancel) {} }
         .alert(T("me.delete.title"), isPresented: $confirmDelete) {
@@ -497,6 +499,7 @@ struct HelpPage: View {
             version.padding(.top, 20)
         }
         .manageSubscriptionsSheet(isPresented: $showManage)
+        .holdsIncoming(when: showManage || restored != nil)
         .alert(restored?.title ?? "", isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } }),
                presenting: restored) { _ in
             Button(T("common.close"), role: .cancel) {}

@@ -421,3 +421,4 @@
 "pages.previous.delete" = "Endgültig löschen";
 "doc.oneSheet" = "Beide Seiten auf einem A4-Blatt";
 "doc.oneSheet.failed" = "Auf den Seiten ist keine Karte klar zu erkennen. Scannen Sie nur die Karte, vorne und hinten, ohne Rand.";
+"incoming.waiting" = "Eine geteilte Datei wartet. Sie öffnet sich, sobald Sie hier schließen.";

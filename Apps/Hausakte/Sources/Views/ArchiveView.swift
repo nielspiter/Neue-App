@@ -95,6 +95,7 @@ struct ArchiveView: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 24)
+        .holdsIncoming(when: confirmRebuild)
         .alert(T("store.rebuild"), isPresented: $confirmRebuild) {
             Button(T("store.rebuild")) {
                 do {

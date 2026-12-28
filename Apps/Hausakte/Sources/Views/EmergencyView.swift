@@ -83,14 +83,16 @@ struct EmergencyView: View {
         .bottomButton(isPinned: !isLarge) { bottom.padding(.bottom, 12) }
         .background(Palette.paper.ignoresSafeArea())
         .sheet(item: $shared, onDismiss: EmergencyBinder.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
-        .sheet(isPresented: $editContacts) { ContactsEditor().dynamicTypeSize(...Typo.largest) }
+        .sheet(isPresented: $editContacts) { ContactsEditor().holdsIncoming().dynamicTypeSize(...Typo.largest) }
         .sheet(isPresented: $showMissing, onDismiss: scanChosen) {
             MissingPapers(folders: folders) { kind in
                 scanNext = kind
                 showMissing = false
             }
+            .holdsIncoming()
             .dynamicTypeSize(...Typo.largest)
         }
+        .holdsIncoming(when: shared != nil || failed)
         .alert(T("emergency.failed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
     }
 

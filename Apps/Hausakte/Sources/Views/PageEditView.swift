@@ -46,8 +46,7 @@ struct PageEditView: View {
         .background(Palette.paper.ignoresSafeArea())
         .interactiveDismissDisabled()
         .task { await load() }
-        .onAppear { nav.isEditingPages = true }
-        .onDisappear { nav.isEditingPages = false }
+        .holdsIncoming()
         .fullScreenCover(isPresented: $showCamera) {
             DocumentCamera { result in
                 showCamera = false
