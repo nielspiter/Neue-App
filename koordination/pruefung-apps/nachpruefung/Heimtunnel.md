@@ -1069,3 +1069,49 @@ Bestanden. Die sechs neuen Texte und der geänderte Satz sind in allen acht Spra
 ## Nur am Gerät prüfbar
 - Alles aus Lauf 12: iOS beim Überschreiben, Wechseln und Löschen mit stehendem Tunnel; ob der Grund nach falschem Kennwort an einer echten FRITZ!Box ankommt; Notbremse beim ersten Versuch; Mitteilung; VoiceOver.
 - Neu: ob iOS beim Ablösen eines bloßen Versuchs (N4) sauber endet und danach das neue Zuhause verbindet; ob iOS beim Wiederherstellen den alten Beginn nennt (N1).
+
+# Heimtunnel (Homevia) – Lauf 14, 28.12., Funktion
+**Urteil: am Quelltext NICHT BESTANDEN**, wegen eines mittleren Mangels (P1). Er ist **alt**, nicht von Lauf 14, und mir in Runde 13 entgangen: Mit Auto-Schutz kann die App „Dein Verkehr läuft über Hof“ sagen, während der Tunnel zu „Eltern“ führt. Der Auftrag selbst ist erfüllt: O1 bis O4 sind behoben, bei O1 mit einer Nebenwirkung (P2). Schwer 0, mittel 1, klein 2.
+
+**Berichtigung zu Runde 13:** Der Satz „In keinem gefundenen Fall …“ galt nur für die damals geprüften Abläufe. Den Ablauf von P1 zeigt der Nachbau auch am Stand 4f9d77ecf.
+
+**Stand:** `claude/vpn-leitbild` dd5a29d99ccdfe4eb00682f7fe074a85b5bf2ac3 gegen 4f9d77ecfe349cac3504e9e6c3402f5cfb5168d1. Pfade ab `Apps/Heimtunnel/`. Geprüft an Quelltext, Tests und eigenem Nachbau (echter `TunnelController` und `TunnelBedienung` unter Linux; das iOS-Modell ist meine Annahme). Keine Design-Noten.
+**CI 52266789753 und Fotos 52267037203:** beide standen bei Abschluss noch in der Warteschlange. Der Stand ist also **noch nie auf dem Mac gebaut oder getestet**. Im Quelltext stehen 258 Tests (vorher 251). `check_strings.py`: Übersetzungen OK.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| O1 Fehler beim falschen Zuhause | bestanden, Nebenwirkung P2 | `TunnelController.swift` `gewaehlt`, `fehlerMelden(_:von:)`; `testFehlerEinesLaufendenVersuchsBleibtBeiSeinemZuhause` |
+| O2 „Zugang prüfen“ zur Adresse | bestanden | `EinrichtenAnsicht.swift` `pruefSeite`; `testZugangPruefenOeffnetDieSeiteMitDemFehler` |
+| O3 Später angenommener Zugang | bestanden | `abgleichen` verbindet neu; `testNachgeschriebenerZugangGiltAuchFuerDenStehendenTunnel`. Nachbau mit iOS-VPN und WireGuard: führt zur neuen Adresse |
+| O4 Löschen abgelehnt | bestanden, Sonderfall unter P1 | `ersetzen`; `testAbgelehntesLoeschenLaesstNichtDasAlteStehen`. Nachbau: vier Paare aus iOS-VPN und WireGuard |
+
+## O3 und O4: die drei Fragen
+- **Zum falschen Zuhause?** Nein. O3 beginnt nur neu, wenn Tunnel und eingerichtetes Zuhause dasselbe sind. Nach O4 führt der Tunnel immer zum nächsten Zuhause. Nur der Name kann dabei fehlen (P1).
+- **Notbremse still aus?** In allen gezielten O3- und O4-Abläufen nein: bei iOS und in der App danach an. Antwortet die neue Adresse nicht, steht „Internet angehalten“ da. Während des Neubeginns ist der Tunnel kurz weg; ohne Notbremse läuft das Internet so lange direkt, wie beim Ändern selbst.
+- **Schutz angezeigt, obwohl keiner besteht?** Nein. Lehnt iOS Löschen und Schreiben ab, steht der alte Tunnel wirklich noch; die App sagt „verbunden“ ohne Namen und zeigt den Fehler.
+- **Offen geblieben:** In 2 von 1.215 zufälligen Lagen (beide im selben Ablauf, nach dem Löschen des einzigen Zuhauses und „Trennen“) wichen App und Modell bei der Notbremse voneinander ab. Acht gezielte Versuche und ein zweiter Zufallslauf mit der Lösung zu P1 zeigten es nicht. Die Ursache kenne ich nicht, es kann am Modell liegen.
+
+## Mängel
+- **P1 Falsches Zuhause nach dem Wechsel von WireGuard zum iOS-VPN (mittel, alt; im Nachbau an beiden Ständen gezeigt)** · `TunnelController.swift:295` in `uebernehmenJetzt`. Ablauf (Plus, Auto-Schutz an): „Hof“ (WireGuard) antwortet nicht. Unter „Zuhause“ „Eltern“ (FRITZ!Box-IPSec oder IKEv2) wählen. iOS bekommt „Eltern“ und verbindet von selbst, oft bevor die App fertig nachgelesen hat. Bis dahin gilt noch „Hof“ als eingerichtet, und der neue Tunnel bekommt diesen Namen.
+  - **Folge:** „Verbunden“, „Dein Verkehr läuft über Hof“, in Wahrheit „Eltern“. Der Name bleibt auch nach einem Neustart der App, bis der Tunnel endet. War „Hof“ ein voller Tunnel, behauptet die App für „Eltern“ mehr, als belegt ist.
+  - **Häufigkeit:** 11 von 12 Versuchen im Nachbau, je nach Zeitabstand. Wie oft die Reihenfolge am iPhone so fällt, ist offen. Mittel, weil man gerade dann ein anderes Zuhause wählt, wenn eines nicht antwortet. Wer selbst auf „Nach Hause tunneln“ tippt, ist nicht betroffen, ebenso alle anderen Paare.
+  - **Verwandt:** Nach abgelehntem Löschen von „Hof“ (O4) steht aus demselben Grund „verbunden“ ohne Namen da.
+  - **Lösung:** im Zweig für das iOS-VPN `eingerichteteID = home.id` gleich nach `speichernRoh()` setzen. Im Nachbau ausprobiert: in allen 24 Kombinationen und 1.232 zufälligen Lagen kein falsches Ziel mehr.
+  - **Test:** WireGuard-Attrappe „Hof“ eingerichtet und aus; iOS-Attrappe, die beim Sichern mit Auto-Schutz sofort `.connecting` und `.connected` meldet und erst danach das Laden beendet; „Eltern“ wählen: `laufendeID` ist „Eltern“. Die heutige Attrappe startet nie von selbst, darum fiel es nicht auf.
+- **P2 „Der Tunnel startet gleich von selbst“, obwohl er immer wieder scheitert (klein, neu durch O1; im Nachbau gezeigt)** · `TunnelController.swift` `abgewaehltID`, `Bedienung.swift` `zielWaehlen`. Ablauf (Plus, Auto-Schutz): Während „Verbindet …“ zu „Wien“ „Eltern“ wählen, „Wien“ antwortet nicht. iOS behält „Wien“ und versucht es weiter, die App verschweigt jeden Fehler. Dauerhaft stehen „startet gleich von selbst“ und „Nicht warten, jetzt verbinden“ da. Wird „Eltern“ danach gelöscht, verschweigt sie die Fehler von „Wien“ sogar bei „Wien“, bis jemand tippt. Klein: Schutz wird nicht behauptet, der Hinweis „Der Auto-Schutz führt noch zu Wien“ steht da, mit Notbremse steht „Internet angehalten“, und ein Tipp behebt es. · Lösung: Scheitert der Versuch zum abgewählten Zuhause, iOS das gewählte geben wie in `zielWaehlen`; beim Löschen `gewaehlt` für das neue Ziel aufrufen. · Test: Auto-Schutz an, Versuch zu „Wien“, „Hof“ wählen, Versuch scheitert: bei iOS steht „Hof“.
+- **P3 „Trennen“ während des Neubeginns wirkt nicht (klein, sehr selten; O3 öffnet den alten Weg auch beim Öffnen der App)** · `neuVerbinden` besteht aus zwei Vorgängen. Wer nach einem nachgeschriebenen Zugang in den Sekunden des Neubeginns „Trennen“ tippt, ist danach wieder verbunden, mit pausiertem Auto-Schutz. Die App zeigt beides richtig an. · Lösung: Beenden und Starten in einem Vorgang; wurde dazwischen getrennt, nicht starten. · Test: `abgleichen` und gleich danach `trennen`: Zustand aus.
+
+## Die zwei geänderten Tests
+- **`Runde11Tests`, lange Namen: berechtigt.** Die Auslassung in der Mitte ist abgeschafft, die alte Erwartung wäre falsch. Der neue Test prüft mehr: fünf Namen, 31 Breiten, höchstens zwei Zeilen, kein Bruch im Wort. Folge der Entscheidung: Zwei sehr lange WLAN-Namen, die sich nur am Ende unterscheiden, sehen gekürzt gleich aus.
+- **`Runde14Tests`, abgelehntes Löschen: berechtigt.** O4 verlangt das Gegenteil, der neue Test prüft Zuhause, Pause, Ende und „kein Start“. Eine Kleinigkeit fehlt: Lehnt iOS alles ab, prüft er nur noch den Fehler, nicht mehr, dass die Pause bleibt.
+
+## Texte
+- **Sicherheitsaussagen:** keine neue ist stärker als die Wirklichkeit. „Bank und E-Mail noch nicht öffnen“ steht nur nach einem Fehler und nur, wo vorher „erst öffnen, wenn der Tunnel steht“ galt. Einzige falsche Erwartung: „startet gleich von selbst“ in P2.
+- **Acht Sprachen:** alle vier neuen Texte und der gekürzte Satz sind überall da, der alte Hinweis ist überall entfernt.
+
+## Verlorene Funktionen und Typfehler
+- Verloren: keine. Bei größter Schrift fehlt der Erklärsatz zur Bescheid-Frage sichtbar, VoiceOver liest ihn weiter.
+- Typfehler: beim Lesen keine gefunden. Die Dateien ohne Oberfläche und `Bedienung.swift` (bis zu den Ansichten) übersetzen unter Linux mit Ersatz für Apples Bausteine. Die Ansichten, besonders das neue `NamenReihe(…) { … }`, prüft erst die CI.
+
+## Offen
+- Ergebnis von CI und Fotos. Am Gerät: Reihenfolge bei P1, dazu alles aus Runde 13.
