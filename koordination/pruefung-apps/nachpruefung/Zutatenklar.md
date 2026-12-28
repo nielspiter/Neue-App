@@ -263,3 +263,38 @@ Von 446 Namen für Fleisch, Fisch, Milch, Ei, Honig, Insekten und Alkohol wurde 
 - Bau mit Xcode, Tests für Oberfläche und Speicher, Fotos, echte Lesung durch die KI.
 - Wortlaut der Verordnungen und echte Etiketten (Seiten gesperrt); religiöses und sprachliches Gegenlesen steht aus.
 - **Vor dem Hochladen:** Das Halal-Rezept im Proxy zuerst veröffentlichen.
+
+## 28.12., Nachbesserung Lauf 2
+Derselbe Prüfer, nur die Änderungen. Geprüft: `ddd6a89cc3ad301b1f2bb0e93b796f7390378716` gegen `4e0f08b2d8551b17f4f689adc398fdb829db9506`.
+
+**Urteil: bestanden, vorbehaltlich des Mac-Laufs.** R1, R2 und T1 sind behoben. Es bleiben nur kleine Reste, keiner schwer oder mittel.
+
+Belege: 43 neue Listen, 24 Streich-Abläufe und 245 Einzelabfragen mit und ohne Sprachangabe, normal und streng. 241 Tests unter Linux ohne Fehler, Übersetzungen in Ordnung. **Lauf 52197377614:** beim Nachsehen (28.12., 00:51 UTC) noch nicht fertig, „Übersetzungen und Proxy“ grün, „App bauen“ wartet auf einen Mac.
+
+### Gefragte Wörter
+| Wort | Ergebnis |
+|---|---|
+| peperoni | **sicher.** Allein in jeder Sprache offen, auch ohne oder mit unbekannter Sprachangabe, gemischt, großgeschrieben, verlesen und nur im Volltext. Meldet die KI Schwein: „passt nicht“ |
+| Eindeutige Formen ohne Sprachangabe | **vertretbar.** „peperoni rossi“ und „rote Peperoni“ sind italienisch und deutsch und meinen Gemüse; die niederländische Form „rode peperoni“ bleibt offen. „rote Peperoni-Salami“ und „frische Peperoni Salami“ passen nie |
+| anís, anice | **richtig.** Für halal offen mit Frage, sonst „passt“. „anice“ ist für koscher, vegetarisch und vegan jetzt frei: vertretbar, streng bleibt koscher offen. Samen und Sternanis passen. Rest r1 |
+| panela | **richtig**, offen in jeder Form (Rohrzucker oder Käse), auch nur im Volltext |
+| Korn | allein und mit Prozent offen, Reste r2 und r3 |
+| Balsamico, streng | halal „fraglich“ mit Frage, normal „passt“ mit Hinweis |
+
+### Je Punkt
+| Nr. | Stand |
+|---|---|
+| R1, R2, T1 | behoben; T1 im Quelltext, der Lauf auf dem Mac steht aus |
+| k1 | teilweise: mit Komma behoben, siehe r3 |
+| k2 | behoben für Wörter ab vier Zeichen; „h4m“ und „k1p“ werden weiter nicht gemeldet |
+| k3 | behoben bis auf r4 |
+| k4 | behoben: „Steht doch drauf“ stellte in allen Abläufen mit Vermerk das alte Ergebnis samt Alkohol und Herkunft wieder her |
+| k5, k6, k7 | behoben; „crema de cacao“ gilt weiter als vegan |
+
+### Reste, alle klein
+- **r1:** „anis“ ohne Akzent passt für halal, wenn die Sprache fehlt, unbekannt ist oder eine andere genannt wird: „harina de trigo, azúcar, anis, sal“ ohne Sprachangabe, oder ein deutsch-spanisches Etikett mit Angabe „de“. Die KI muss die Sprache immer nennen, darum selten. Lösung: „anis“ nur bei erkannter Sprache de, fr, nl, en oder pl freigeben, und nicht, wenn spanische oder portugiesische Wörter im Volltext stehen.
+- **r2:** Stehen „Hack“, „Filet“, „Korn“, „Emulgator“, „curry paste“, „Speisefett“ oder „Fett 10 %“ nur im Volltext, warnt die App nicht und sagt „nichts Fragliches“. „Fett“ und „Protein“ ohne Prozent meldet sie jetzt. Schon vorher so; zählt nur, wenn die KI das Wort auslässt. Lösung: im Abgleich alles melden, was als einzelne Zutat offen wäre.
+- **r3:** In einem Stück ohne Komma wird Vages weiter verschluckt: „Zucker und Fett“, „Kartoffeln in Fett gebraten“, „harina con grasa“, „Korn und Zucker“. Ebenso „Mehl, Fett 10 %“ (die Prozentzahl hebt die Prüfung auf) und „Zucker, Speisefett“.
+- **r4:** Der Vermerk fehlt, wenn das gestrichene Wort in einer anderen Zeile noch vorkommt: „Lab“ gestrichen, „mikrobielles Lab“ bleibt, aus „passt nicht“ wird für Vegetarier „passt“ ohne Vermerk. Ebenso „Fett“ neben „pflanzliches Fett“ und „anís“ neben „semillas de anís“. Ursache: der Vergleich in `TextEdit.apply`, letzte Zeile. Lösung: nur weglassen, wenn die verbliebene Zeile mindestens so streng beurteilt wird.
+
+Keine Tests abgeschwächt: „peperoni“ ist in `Everyday.json` durch „peperoni rossi“ ersetzt, das ist richtig. Oberfläche unverändert, geändert ist dort nur die Rechenlogik der Text-Berichtigung.
