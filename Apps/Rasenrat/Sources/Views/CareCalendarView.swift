@@ -72,7 +72,7 @@ struct CareCalendarView: View {
                 monthBlock(picked, state, book).padding(.top, 22)
                 links.padding(.top, 14)
                 calculator.padding(.top, 30)
-                ReminderToggle(tasks: book.tasks, done: book.markKeys).wholeLine().padding(.top, 22)
+                ReminderToggle(book: book).wholeLine().padding(.top, 22)
                 notes.wholeLine().padding(.top, 14)
             }
             .padding(.horizontal, Rasen.margin)
@@ -122,9 +122,7 @@ struct CareCalendarView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            ShareLink(item: PlanText.make(tasks: book.tasks, profile: book.profile, year: book.year) { task in
-                task.feedSlot.map { book.feedPlan($0) } ?? book.plan(task, wholeLawn: seedsWholeLawn)
-            }) {
+            ShareLink(item: book.sharedPlan(wholeLawn: seedsWholeLawn)) {
                 RoundIcon(symbol: "square.and.arrow.up")
             }
             .buttonStyle(.plain)
@@ -308,7 +306,7 @@ struct MonthSteps: View {
         let done = step.isDone
         return HStack(spacing: 8) {
             Button {
-                CareMarks.set(step, done: !done, month: month, year: year, marks: book.marks, context: context, badges: badges)
+                CareMarks.set(step, done: !done, month: month, year: year, book: book, context: context, badges: badges)
             } label: {
                 Image(systemName: done ? "checkmark" : "circle")
                     .font(.title3.weight(done ? .semibold : .regular))
@@ -326,6 +324,7 @@ struct MonthSteps: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T(step.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                         if step.prep == nil { Text(step.byDiary ? T("step.byDiary") : detail(task)).font(.subheadline).foregroundStyle(Rasen.mute) }
+                        if step.prep == nil, !done { StepNoteList(notes: notes(task)).padding(.top, 2) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -338,6 +337,11 @@ struct MonthSteps: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// Hinweise am Schritt; gesperrtes Düngen braucht keine.
+    private func notes(_ task: CareTask) -> [String] {
+        task.feedSlot != nil && book.plan(task, wholeLawn: seedsWholeLawn) == nil ? [] : book.notes(task)
     }
 
     /// Menge, wenn es eine gibt; dazu ob der Schritt zu diesem Rasen besonders passt.
@@ -457,13 +461,17 @@ struct CalculatorView: View {
 
 /// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo). Jede Gabe steht genau einmal mit Menge da.
 enum PlanText {
-    static func make(tasks: [CareTask], profile: LawnProfile, year: Int, plan: (CareTask) -> StepPlan?) -> String {
+    static func make(tasks: [CareTask], profile: LawnProfile, year: Int, notes: (CareTask) -> [String] = { _ in [] },
+                     plan: (CareTask) -> StepPlan?) -> String {
         var lines = [T("share.title", String(year)), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
         for month in 1...12 {
             let monthTasks = CareCalendar.tasks(in: month, of: tasks)
             guard !monthTasks.isEmpty else { continue }
             lines.append(MonthName.long(month).uppercased())
-            for task in monthTasks { lines.append("• " + T(task.titleKey) + suffix(task, month: month, plan: plan)) }
+            for task in monthTasks {
+                lines.append("• " + T(task.titleKey) + suffix(task, month: month, plan: plan))
+                lines += notes(task).map { "  " + $0 }
+            }
             lines.append("")
         }
         if tasks.contains(where: { $0.material == .water }) { lines += [T("water.ban"), ""] }

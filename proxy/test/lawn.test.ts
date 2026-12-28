@@ -39,3 +39,11 @@ test("lawn: poisonous plants carry a warning field without an all-clear", () => 
 test("lawn: yellow grass is not fed blindly", () => {
   assert.match(recipe.system("en"), /NEVER suggest feeding dry, drought-stressed or recently fed grass/);
 });
+
+test("lawn: poison is reported only in the toxic field, never in free text", () => {
+  for (const language of ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]) {
+    const prompt = recipe.system(language);
+    assert.match(prompt, /write NOTHING about whether a plant or fungus is poisonous, edible, safe or dangerous/);
+    assert.match(prompt, /The field toxic is the only place for it/);
+  }
+});

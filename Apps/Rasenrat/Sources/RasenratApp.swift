@@ -76,11 +76,16 @@ enum CareReminders {
         let date: Date
         let titleKey: String
         let bodyKey: String
+        /// Hinweise am Schritt (`StepNotes`), wie überall sonst.
+        var notes: [String] = []
+
+        var body: String { ([T(bodyKey)] + notes).joined(separator: " ") }
     }
 
     /// Je Zeitfenster die nächsten zwei Termine, erledigte ausgelassen. Neu geplant wird bei jedem Start und jeder Änderung,
     /// so hören die Erinnerungen nicht nach einem Jahr auf. iOS nimmt höchstens 64 Mitteilungen an.
-    static func plan(_ tasks: [CareTask], done: Set<String>, after now: Date, calendar: Calendar = .current) -> [Planned] {
+    static func plan(_ tasks: [CareTask], done: Set<String>, after now: Date, calendar: Calendar = .current,
+                     notes: (CareTask) -> [String]) -> [Planned] {
         var result: [Planned] = []
         for task in tasks where !task.isFindingOnly {
             for (window, first) in CareCalendar.reminderDates(for: task, after: now, calendar: calendar).enumerated() {
@@ -89,7 +94,8 @@ enum CareReminders {
                     let day = calendar.dateComponents([.year, .month], from: date)
                     guard let year = day.year, let month = day.month,
                           !CareCalendar.isDone(task, marks: done, year: year, month: month) else { continue }
-                    result.append(Planned(id: id(task.id, window: window, turn: turn), date: date, titleKey: task.titleKey, bodyKey: task.detailKey))
+                    result.append(Planned(id: id(task.id, window: window, turn: turn), date: date, titleKey: task.titleKey, bodyKey: task.detailKey,
+                                          notes: notes(task)))
                 }
             }
         }
@@ -104,15 +110,15 @@ enum CareReminders {
     }
 
     /// Schalter eingeschaltet: um Erlaubnis fragen und planen. `false` = Mitteilungen sind nicht erlaubt.
-    static func turnOn(_ tasks: [CareTask], done: Set<String>) async -> Bool {
+    static func turnOn(_ items: [Planned]) async -> Bool {
         guard !isShot else { return true }
         guard await Reminders.requestPermission() else { return false }
-        await submit(tasks, done: done)
+        await submit(items)
         return true
     }
 
     /// Beim Start und nach jeder Änderung an Plan, Haken oder Angaben. Fragt nie nach der Erlaubnis; ist sie weg, steht der Schalter auf aus.
-    static func refresh(_ tasks: [CareTask], done: Set<String>) async {
+    static func refresh(_ items: [Planned]) async {
         guard isOn, !isShot else { return }
         switch await Reminders.promise() {
         case .sure: break
@@ -123,14 +129,14 @@ enum CareReminders {
             cancelAll()
             return
         }
-        await submit(tasks, done: done)
+        await submit(items)
     }
 
-    private static func submit(_ tasks: [CareTask], done: Set<String>) async {
+    private static func submit(_ items: [Planned]) async {
         cancelAll()
-        for item in plan(tasks, done: done, after: Heute.now) {
+        for item in items {
             guard !Task.isCancelled, isOn else { return }
-            await Reminders.scheduleOnce(id: item.id, at: item.date, title: T(item.titleKey), body: T(item.bodyKey))
+            await Reminders.scheduleOnce(id: item.id, at: item.date, title: T(item.titleKey), body: item.body)
         }
     }
 

@@ -108,6 +108,21 @@ k-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotSmall YES -shotDa
 k-einstieg -shotStage 0 -shotSmall YES -shotDate 2027-09-11
 k-fragebogen -shotStage 0 -shotQuestion 2 -shotSmall YES -shotDate 2027-09-11
 k-rasenplan -shotStage 1 -shotSmall YES -shotDate 2027-09-11
+# gift- = giftige Pflanze im Rasen: Handschuhe, Kinder und Tiere an jedem Ort; dazu Startseite im April mit angenommenem Gehalt.
+gift-start -shotStage 2 -seedDemo YES -shotToxic YES -shotDate 2027-09-11
+gift-k-start -shotStage 2 -seedDemo YES -shotToxic YES -shotSmall YES -shotDate 2027-09-11
+gift-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotDate 2027-09-11
+gift-k-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotSmall YES -shotDate 2027-09-11
+gift-schritt -shotStage 2 -seedDemo YES -shotToxic YES -shotStep weeds_dig_now -shotDate 2027-09-11
+gift-k-schritt -shotStage 2 -seedDemo YES -shotToxic YES -shotStep weeds_dig_now -shotSmall YES -shotDate 2027-09-11
+gift-monat -shotStage 2 -seedDemo YES -shotToxic YES -startTab calendar -shotLane 9 -shotDate 2027-09-11
+gift-k-monat -shotStage 2 -seedDemo YES -shotToxic YES -startTab calendar -shotLane 9 -shotSmall YES -shotDate 2027-09-11
+gift-g-start -shotStage 2 -seedDemo YES -shotToxic YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gift-g-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gift-pl-start -shotStage 2 -seedDemo YES -shotToxic YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (pl)
+gift-fr-ergebnis -shotStage 2 -seedDemo YES -shotToxic YES -shotScan YES -shotSmall YES -shotDate 2027-09-11 -AppleLanguages (fr)
+duenger-start -shotStage 2 -seedEmpty YES -shotDate 2027-04-14
+duenger-k-start -shotStage 2 -seedEmpty YES -shotSmall YES -shotDate 2027-04-14
 # s-<Sprache> = Start und Ergebnis in jeder weiteren Sprache; Französisch und Polnisch (lange Wörter) auch auf engen Seiten.
 s-en-start -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)
 s-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -AppleLanguages (en)

@@ -206,9 +206,26 @@ enum DemoPhoto {
         // `-shotNoService YES`: die ehrliche Meldung ohne Adresse des KI-Dienstes.
         if defaults.bool(forKey: "shotNoService") { return nil }
         return defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "shotScan")
-            ? (defaults.bool(forKey: "shotAsk") ? askJSON : resultJSON) : nil
+            ? (defaults.bool(forKey: "shotAsk") ? askJSON : seedJSON) : nil
         #else
         return nil
+        #endif
+    }
+
+    /// Beispiel für die Bilder; `-shotToxic YES`: Unkraut mit einer giftigen Pflanze, für die Hinweise am Schritt.
+    static var seedJSON: Data? {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "shotToxic"), let data = resultJSON,
+              var demo = try? JSONDecoder().decode(LawnAnalysis.self, from: data), !demo.weeds.isEmpty else { return resultJSON }
+        demo.headline = T("mark.weeds")
+        demo.problems = [LawnProblem(kind: "weeds", severity: "medium", title: T("mark.weeds"), causes: [])]
+        demo.weeds[0].name = "Ranunculus repens"
+        demo.weeds[0].botanical = "Ranunculus repens"
+        demo.weeds[0].toxic = "yes"
+        demo.marks = nil
+        return try? JSONEncoder().encode(demo)
+        #else
+        return resultJSON
         #endif
     }
 

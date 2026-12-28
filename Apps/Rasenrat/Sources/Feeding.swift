@@ -73,42 +73,94 @@ struct FeedDose: Equatable {
     /// Der Gehalt ist angenommen, nicht eingestellt.
     let isAssumed: Bool
     let isOrganic: Bool
-    /// Dünger je m²; 0 = die Jahresgrenze ist erreicht.
+    /// Dünger je m²; 0 = die Grenze für zwölf Monate ist erreicht.
     let grams: Double
     let maxGrams: Double
+    /// Stickstoff in den zwölf Monaten bis zu dieser Gabe, diese mitgezählt.
+    var yearTotal: Double = 0
 
     /// Reiner Stickstoff je m².
     var nitrogen: Double { grams * percent / 100 }
 }
 
-/// Teilt den Stickstoff eines Jahres auf die Gaben auf. Zusammen mit allem, was schon gedüngt ist, nie über der Jahresgrenze.
+/// Eine Düngung, die stattgefunden hat.
+struct FeedEvent: Equatable {
+    let date: Date
+    /// Stickstoff in g je m²; 0 = nicht bekannt.
+    var nitrogen: Double = 0
+    /// Gabe des Kalenders in diesem Rasenjahr; `nil` = neben dem Kalender oder aus einem früheren Jahr.
+    var slot: FeedSlot?
+
+    /// So viel zählt sie mindestens: Wer düngt, folgt oft der Packung statt der App.
+    static let least: Double = 5
+    var counted: Double { max(nitrogen, Self.least) }
+}
+
+/// Teilt den Stickstoff auf die Gaben auf. In keinen zwölf Monaten kommt mehr als die Grenze zusammen, alles schon Gedüngte zählt mit.
 struct FeedYear: Equatable {
     let limit: Double
-    /// Stickstoff aus Düngungen neben dem Kalender (je 5 g N/m² angenommen).
+    /// Stickstoff aus Düngungen neben dem Kalender, die in den zwölf Monaten vor der nächsten Gabe liegen.
     let extra: Double
     let doses: [FeedDose]
 
-    var total: Double { extra + doses.map(\.nitrogen).reduce(0, +) }
+    /// Höchste Summe in zwölf Monaten.
+    var total: Double { doses.map(\.yearTotal).max() ?? extra }
     func dose(_ slot: FeedSlot) -> FeedDose? { doses.first { $0.slot == slot } }
 
+    /// Zwölf Monate, einen Tag vorsichtiger.
+    static let window: TimeInterval = 366 * 86_400
+
+    /// Alles im selben Jahr.
     /// - Parameters:
     ///   - done: schon erledigte Gaben; sie zählen zuerst.
-    ///   - extras: Zahl der weiteren Düngungen in diesem Jahr laut Tagebuch.
+    ///   - extras: Zahl der weiteren Düngungen.
     static func make(limit: Double, packs: [FeedSlot: FeedPack], done: Set<FeedSlot> = [], extras: Int = 0) -> FeedYear {
-        let extra = Double(max(extras, 0)) * 5
-        var left = max(limit - extra, 0)
-        let order = FeedSlot.allCases.filter(done.contains) + FeedSlot.allCases.filter { !done.contains($0) }
-        let doses = order.map { slot -> FeedDose in
-            let pack = packs[slot] ?? FeedPack()
-            let percent = pack.percent ?? Nitrogen.assumedPercent
-            let top = Nitrogen.grams(min(Nitrogen.perDose(organic: pack.isOrganic), left), percent: percent)
-            let wanted = pack.grams ?? Nitrogen.grams(Nitrogen.standard(limit), percent: percent)
-            let grams = top < Nitrogen.smallestGrams ? 0 : min(max(wanted.rounded(.down), Nitrogen.smallestGrams), top)
-            left = max(left - grams * percent / 100, 0)
-            return FeedDose(slot: slot, percent: percent, isAssumed: pack.percent == nil, isOrganic: pack.isOrganic,
-                            grams: grams, maxGrams: top < Nitrogen.smallestGrams ? 0 : top)
+        let day = Date(timeIntervalSince1970: 0)
+        let events = (0..<max(extras, 0)).map { _ in FeedEvent(date: day) } + FeedSlot.allCases.filter(done.contains).map { FeedEvent(date: day, slot: $0) }
+        return make(limit: limit, packs: packs, events: events, due: [:], now: day)
+    }
+
+    /// - Parameters:
+    ///   - events: alles, was gedüngt wurde.
+    ///   - due: wann eine offene Gabe an der Reihe ist; ohne Angabe ist ihr Fenster vorbei: Sie bekommt nur, was die anderen übrig lassen.
+    static func make(limit: Double, packs: [FeedSlot: FeedPack], events: [FeedEvent], due: [FeedSlot: Date], now: Date) -> FeedYear {
+        var given: [(date: Date, nitrogen: Double)] = events.filter { $0.slot == nil }.map { ($0.date, $0.counted) }
+        func sum(until date: Date) -> Double { given.filter { $0.date > date - window }.map(\.nitrogen).reduce(0, +) }
+
+        var doses: [FeedDose] = []
+        // Erledigt: Die gemerkte Menge bleibt, wie sie war. Ohne gemerkte Menge steht da, was höchstens gepasst hätte.
+        for slot in FeedSlot.allCases {
+            guard let event = events.first(where: { $0.slot == slot }) else { continue }
+            let before = sum(until: event.date)
+            let wish = wanted(packs[slot] ?? FeedPack(), slot: slot, limit: limit, left: max(limit - before, 0))
+            let known = event.nitrogen > 0 ? Nitrogen.grams(event.nitrogen, percent: wish.percent) : wish.grams
+            let counted = max(event.counted, known * wish.percent / 100)
+            given.append((event.date, counted))
+            doses.append(FeedDose(slot: slot, percent: wish.percent, isAssumed: wish.isAssumed, isOrganic: wish.isOrganic,
+                                  grams: known, maxGrams: max(wish.maxGrams, known), yearTotal: before + counted))
+        }
+        let open = FeedSlot.allCases.enumerated().filter { item in !doses.contains { $0.slot == item.element } }
+            .map { (slot: $0.element, date: max(due[$0.element] ?? now, now), order: $0.offset + (due[$0.element] == nil ? 10 : 0)) }
+            .sorted { ($0.order / 10, $0.date, $0.order) < ($1.order / 10, $1.date, $1.order) }
+        let extra = events.filter { $0.slot == nil && $0.date > (open.first?.date ?? now) - window }.map(\.counted).reduce(0, +)
+        for item in open {
+            let before = sum(until: item.date)
+            var dose = wanted(packs[item.slot] ?? FeedPack(), slot: item.slot, limit: limit, left: max(limit - before, 0))
+            dose.yearTotal = before + dose.nitrogen
+            given.append((item.date, dose.nitrogen))
+            doses.append(dose)
         }
         return FeedYear(limit: limit, extra: extra, doses: doses)
+    }
+
+    /// Gewünschte oder übliche Menge, höchstens so viel, wie noch übrig ist.
+    private static func wanted(_ pack: FeedPack, slot: FeedSlot, limit: Double, left: Double) -> FeedDose {
+        let percent = pack.percent ?? Nitrogen.assumedPercent
+        let top = Nitrogen.grams(min(Nitrogen.perDose(organic: pack.isOrganic), left), percent: percent)
+        let wish = pack.grams ?? Nitrogen.grams(Nitrogen.standard(limit), percent: percent)
+        let grams = top < Nitrogen.smallestGrams ? 0 : min(max(wish.rounded(.down), Nitrogen.smallestGrams), top)
+        return FeedDose(slot: slot, percent: percent, isAssumed: pack.percent == nil, isOrganic: pack.isOrganic,
+                        grams: grams, maxGrams: top < Nitrogen.smallestGrams ? 0 : top)
     }
 }
 
@@ -117,7 +169,7 @@ enum FeedBlock: Equatable {
     /// Der Rasen ist trocken; Dünger würde ihn verbrennen.
     case dry
     case recent(last: Date, until: Date)
-    /// Für dieses Jahr ist genug Stickstoff gegeben.
+    /// In den letzten zwölf Monaten ist genug Stickstoff gegeben.
     case yearLimit
 
     var text: String {

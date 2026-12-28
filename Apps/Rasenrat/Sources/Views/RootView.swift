@@ -55,7 +55,7 @@ struct RootView: View {
         .task(id: reminderStamp) {
             guard remindersOn, scenePhase != .background else { return }
             let book = LawnBook(checks: checks, marks: marks, entries: entries, stand: stand)
-            await CareReminders.refresh(book.tasks, done: book.markKeys)
+            await CareReminders.refresh(book.reminders())
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

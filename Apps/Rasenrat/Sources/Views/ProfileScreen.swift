@@ -25,7 +25,7 @@ struct ProfileScreen: View {
                 Section {
                     lawn.listRowSeparator(.hidden)
                     pickers
-                    ReminderToggle(tasks: book.tasks, done: book.markKeys)
+                    ReminderToggle(book: book)
                 }
                 backupSection
                 badgeSection
@@ -98,6 +98,9 @@ struct ProfileScreen: View {
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
+            if let task = book.tasks.first(where: { $0.feedSlot == book.nextFeed }), book.feedPlan(book.nextFeed) != nil {
+                StepNoteList(notes: book.notes(task)).padding(.top, 8)
+            }
         }
         .padding(.top, 4)
     }
@@ -215,7 +218,7 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
     static func demo() -> LawnAnalysis? {
-        guard let data = DemoPhoto.resultJSON else { return nil }
+        guard let data = DemoPhoto.seedJSON else { return nil }
         return (try? JSONDecoder().decode(LawnAnalysis.self, from: data))?.cleaned
     }
 

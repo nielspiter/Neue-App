@@ -191,7 +191,7 @@ struct LawnHomeView: View {
         let words = StepWords.make(task, advice: book.advice(for: task, wholeLawn: seedsWholeLawn))
         return VStack(alignment: .leading, spacing: 16) {
             NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
-                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn), block: book.block(task))
+                nowText(task, words, book.plan(task, wholeLawn: seedsWholeLawn), block: book.block(task), notes: book.notes(task))
             }
             .buttonStyle(.plain)
             if book.block(task) == nil {
@@ -202,7 +202,7 @@ struct LawnHomeView: View {
         }
     }
 
-    private func nowText(_ task: CareTask, _ words: StepWords, _ plan: StepPlan?, block: FeedBlock?) -> some View {
+    private func nowText(_ task: CareTask, _ words: StepWords, _ plan: StepPlan?, block: FeedBlock?, notes: [String]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 6) {
                 Text(T(block == nil ? words.title : task.titleKey)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
@@ -217,6 +217,7 @@ struct LawnHomeView: View {
                     .padding(.top, 4)
             } else if let plan {
                 amount(plan)
+                StepNoteList(notes: notes).padding(.top, 4)
                 if plan.material.isWater {
                     Text(T("water.ban.short")).font(.subheadline).foregroundStyle(Rasen.mute)
                         .fixedSize(horizontal: false, vertical: true)
@@ -225,6 +226,7 @@ struct LawnHomeView: View {
                 Text(Sentences.split(T(task.detailKey)).first ?? "").font(.subheadline).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
+                StepNoteList(notes: notes).padding(.top, 4)
             }
         }
         .multilineTextAlignment(.leading)
@@ -287,6 +289,7 @@ struct LawnHomeView: View {
             // Dieselbe Bedingung wie im Befund, sonst sät man umsonst nach.
             if step.titleKey == "advice.overseed.shade", !step.isDone { sunHint }
             if step.prep == nil, let plan = book.plan(step.task, wholeLawn: seedsWholeLawn) { stepAmount(plan) }
+            if step.prep == nil, !step.isDone { StepNoteList(notes: book.notes(step.task)).padding(.top, 2) }
         }
     }
 
@@ -381,6 +384,7 @@ struct LawnHomeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("home.later", T(task.titleKey))).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                     if let line = laterLine(task, book) { Text(line).font(.subheadline).foregroundStyle(Rasen.mute) }
+                    if book.block(task) == nil { StepNoteList(notes: book.notes(task)).padding(.top, 2) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -401,11 +405,11 @@ struct LawnHomeView: View {
     }
 
     private func complete(_ task: CareTask, _ book: LawnBook) {
-        CareMarks.set(task, done: true, month: book.month, year: book.year, marks: marks, context: context, badges: badges)
+        CareMarks.set(task, done: true, month: book.month, year: book.year, book: book, context: context, badges: badges)
     }
 
     private func toggle(_ step: WorkStep, _ book: LawnBook) {
-        CareMarks.set(step, done: !step.isDone, month: book.month, year: book.year, marks: marks, context: context, badges: badges)
+        CareMarks.set(step, done: !step.isDone, month: book.month, year: book.year, book: book, context: context, badges: badges)
     }
 }
 
@@ -439,14 +443,14 @@ private struct NowTopKey: PreferenceKey {
 @MainActor
 enum CareMarks {
     /// Vorarbeit oder Kalender-Schritt abhaken.
-    static func set(_ step: WorkStep, done: Bool, month: Int, year: Int, marks: [CareMark], context: ModelContext, badges: BadgeStore) {
+    static func set(_ step: WorkStep, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) {
         guard let prep = step.prep else {
-            set(step.task, done: done, month: month, year: year, marks: marks, context: context, badges: badges)
+            set(step.task, done: done, month: month, year: year, book: book, context: context, badges: badges)
             return
         }
         // Ein Haken von vor dem letzten Foto zählt nicht mehr und wird durch den neuen ersetzt.
         let key = PrepWork.markKey(prep, for: step.task, year: year, month: month)
-        for mark in marks where mark.key == key { context.delete(mark) }
+        for mark in book.marks where mark.key == key { context.delete(mark) }
         if done {
             context.insert(CareMark(key: key, date: Heute.now))
             Haptics.success()
@@ -455,11 +459,11 @@ enum CareMarks {
         Achievements.evaluate(context: context, badges: badges)
     }
 
-    static func set(_ task: CareTask, done: Bool, month: Int, year: Int, marks: [CareMark], context: ModelContext, badges: BadgeStore) {
+    static func set(_ task: CareTask, done: Bool, month: Int, year: Int, book: LawnBook, context: ModelContext, badges: BadgeStore) {
         let key = CareCalendar.markKey(task, year: year, month: month)
-        let known = marks.filter { $0.key == key }
+        let known = book.marks.filter { $0.key == key }
         if done, known.isEmpty {
-            context.insert(CareMark(key: key, date: Heute.now))
+            context.insert(CareMark(key: key, date: Heute.now, nitrogen: book.nitrogen(task)))
             Haptics.success()
         } else if !done {
             for mark in known { context.delete(mark) }

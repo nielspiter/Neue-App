@@ -39,6 +39,8 @@ struct LawnBook {
     let feed: FeedYear
     /// Letzte Düngung, die noch wirkt.
     let recentFeed: FeedBlock?
+    /// Gefundene Pflanzen, die giftig, vielleicht giftig oder nicht sicher bestimmt sind.
+    let plants: [Weed]
 
     /// So lange zählt ein Befund für den Plan.
     static let findingDays = 365
@@ -61,11 +63,11 @@ struct LawnBook {
         var seen = Set<String>()
         let current = lawn.filter { now.timeIntervalSince($0.date) < Double(Self.findingDays) * 86_400 && seen.insert($0.spot.lowercased()).inserted }
 
-        // Düngungen: Haken, Tagebuch und die Antwort „frisch gedüngt“.
+        // Düngungen: Haken, Tagebuch und die Antwort „frisch gedüngt“, auch auf älteren Fotos derselben Stelle.
         let plain = CareCalendar.tasks(profile: profile, problems: [], southern: southern)
         let marked = marks.compactMap { mark in FeedLog.date(of: mark, tasks: plain, calendar: calendar) }
         let logged = entries.filter { $0.kind == .feed }.map(\.date)
-        let said = current.filter { $0.answer == .fed }.map(\.date)
+        let said = lawn.filter { $0.answer == .fed }.map(\.date)
         let recent = FeedBlock.recent(marked + logged + said, now: now, calendar: calendar)
         recentFeed = recent
 
@@ -94,11 +96,24 @@ struct LawnBook {
         let steps = read.compactMap(\.step)
         step = steps.first { $0.monthsAway == 0 && !CareCalendar.isDone($0.task, marks: keys, year: year, month: month) } ?? steps.first
 
-        // Stickstoff dieses Jahres.
+        // Stickstoff: alles, was in den zwölf Monaten vor einer Gabe gedüngt wurde oder geplant ist.
         let slots = tasks.filter { $0.feedSlot != nil }
-        let done = Set(slots.filter { keys.contains(FeedLog.seasonKey($0, now: now, southern: southern, calendar: calendar)) }.compactMap(\.feedSlot))
-        let extras = FeedLog.extras(logged: logged, marked: marked, tasks: slots, own: own, now: now, southern: southern, calendar: calendar)
-        feed = FeedYear.make(limit: Nitrogen.perYear(profile.use, sun: profile.sun), packs: FeedPacks.packs, done: done, extras: extras)
+        let events = FeedLog.events(marks: marks, logged: logged, said: said, tasks: slots, now: now, southern: southern, calendar: calendar)
+        var due: [FeedSlot: Date] = [:]
+        for task in slots {
+            guard let slot = task.feedSlot else { continue }
+            if task.months.contains(month) {
+                due[slot] = now
+            } else if let start = calendar.date(from: DateComponents(year: year, month: month, day: 1, hour: 12)),
+                      let next = calendar.date(byAdding: .month, value: CareCalendar.monthsUntil(task, from: month), to: start),
+                      FeedLog.season(next, southern: southern, calendar: calendar) == FeedLog.season(now, southern: southern, calendar: calendar) {
+                due[slot] = next
+            }
+        }
+        feed = FeedYear.make(limit: Nitrogen.perYear(profile.use, sun: profile.sun), packs: FeedPacks.packs, events: events, due: due, now: now)
+        // Giftige und unsichere Pflanzen aus allen Befunden des letzten Jahres, auch aus Fotos eines einzelnen Unkrauts.
+        plants = checks.filter { now.timeIntervalSince($0.date) < Double(Self.findingDays) * 86_400 }.sorted { $0.date > $1.date }
+            .flatMap { $0.analysis?.weeds ?? [] }.filter(\.needsCare)
     }
 
     /// Höchstens sechs Wochen alt: Trockenheit und Schnitt gelten noch.
@@ -212,6 +227,39 @@ struct LawnBook {
         return StepPlan(material: .fertilizer, spot: nil, area: profile.area, perSquareMeter: dose.grams, dose: dose)
     }
 
+    /// Beim Abhaken gemerkt: der Stickstoff, den die App gerade rät.
+    func nitrogen(_ task: CareTask) -> Double { task.feedSlot.flatMap { feed.dose($0) }?.nitrogen ?? 0 }
+
+    // MARK: Hinweise am Schritt
+
+    /// Steht überall dort, wo die App diesen Schritt rät: Anleitung, Startseite, Monatsliste, „Ich“, Mitteilung, geteilter Plan.
+    func notes(_ task: CareTask, plants extra: [Weed] = [], showsAmount: Bool = true) -> [String] {
+        if CareTask.textID(task.id) == "weeds_dig" { return [StepNotes.plants(extra + plants, digs: true)].compactMap { $0 } }
+        return task.feedSlot.map { StepNotes.feed(feed.dose($0), showsAmount: showsAmount) } ?? []
+    }
+
+    /// Im Ergebnis: zum Schritt und zu jeder heiklen Pflanze auf dem Foto, auch wenn der Rat ein anderer ist oder fehlt.
+    func resultNotes(_ analysis: LawnAnalysis, task: CareTask?) -> [String] {
+        let step = task.map { notes($0, plants: analysis.weeds) } ?? []
+        let digs = task.map { CareTask.textID($0.id) == "weeds_dig" } ?? false
+        let found = digs ? nil : StepNotes.plants(analysis.weeds, digs: false)
+        return [found].compactMap { $0 } + step + (analysis.mayBePoisonous == true ? [T("safety.possible")] : [])
+    }
+
+    /// Der Jahresplan zum Teilen, mit denselben Hinweisen.
+    func sharedPlan(wholeLawn: Bool) -> String {
+        PlanText.make(tasks: tasks, profile: profile, year: year, notes: { task in
+            guard let slot = task.feedSlot, feedPlan(slot) == nil else { return notes(task) }
+            return [FeedBlock.yearLimit.text]
+        }, plan: { task in task.feedSlot.map { feedPlan($0) } ?? plan(task, wholeLawn: wholeLawn) })
+    }
+
+    /// Mitteilungen; ans Düngen erinnert die App nicht, solange die Grenze erreicht ist.
+    func reminders(calendar: Calendar = .current) -> [CareReminders.Planned] {
+        CareReminders.plan(tasks.filter { task in task.feedSlot.map { feedPlan($0) != nil } ?? true }, done: markKeys, after: now, calendar: calendar,
+                           notes: { notes($0, showsAmount: false) })
+    }
+
     /// Die Gabe, die jetzt oder als Nächstes dran ist.
     var nextFeed: FeedSlot {
         let slots = tasks.filter { $0.feedSlot != nil }
@@ -268,16 +316,28 @@ enum FeedLog {
         return CareCalendar.markKey(task, year: southern && month < 7 ? start + 1 : start, month: month)
     }
 
-    /// Düngungen neben den Gaben des Kalenders. Ein Eintrag bis drei Tage neben einem Haken ist dieselbe Düngung.
-    static func extras(logged: [Date], marked: [Date], tasks: [CareTask], own: Set<String>, now: Date, southern: Bool, calendar: Calendar) -> Int {
-        let this = season(now, southern: southern, calendar: calendar)
-        var used = own
-        var count = 0
-        for date in logged.sorted() where season(date, southern: southern, calendar: calendar) == this {
-            if marked.contains(where: { abs($0.timeIntervalSince(date)) < 3 * 86_400 }) { continue }
-            if let key = DiaryWork.markKey(.feed, date: date, tasks: tasks, calendar: calendar), used.insert(key).inserted { continue }
-            count += 1
+    /// Alle Düngungen. Ein Eintrag bis drei Tage neben einem Haken ist dieselbe; „in den letzten sechs Wochen gedüngt“ zählt nur,
+    /// wenn für diese Zeit sonst nichts notiert ist.
+    static func events(marks: [CareMark], logged: [Date], said: [Date], tasks: [CareTask], now: Date, southern: Bool, calendar: Calendar) -> [FeedEvent] {
+        let season = Dictionary(tasks.compactMap { task in
+            task.feedSlot.map { (seasonKey(task, now: now, southern: southern, calendar: calendar), $0) }
+        }, uniquingKeysWith: { first, _ in first })
+        var result = marks.compactMap { mark -> FeedEvent? in
+            guard FeedSlot(rawValue: CareMark.taskID(of: mark.key)) != nil else { return nil }
+            // Eine Gabe, die nach geänderten Angaben nicht mehr im Plan steht, ist trotzdem gedüngt.
+            return FeedEvent(date: date(of: mark, tasks: tasks, calendar: calendar) ?? mark.date, nitrogen: mark.nitrogen, slot: season[mark.key])
         }
-        return count
+        let marked = result.map(\.date)
+        var used = Set(marks.map(\.key))
+        for date in logged.sorted() where !marked.contains(where: { abs($0.timeIntervalSince(date)) < 3 * 86_400 }) {
+            let key = DiaryWork.markKey(.feed, date: date, tasks: tasks, calendar: calendar)
+            let isNew = key.map { used.insert($0).inserted } ?? false
+            result.append(FeedEvent(date: date, slot: isNew ? key.flatMap { season[$0] } : nil))
+        }
+        let before = Double(Nitrogen.pauseDays) * 86_400
+        for date in said.sorted() where !result.contains(where: { $0.date > date - before && $0.date < date + 3 * 86_400 }) {
+            result.append(FeedEvent(date: date))
+        }
+        return result
     }
 }

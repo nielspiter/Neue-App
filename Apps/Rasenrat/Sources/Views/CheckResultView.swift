@@ -246,6 +246,8 @@ struct HelpNow {
     let step: MainStep
     let lines: [Line]
     let note: String?
+    /// Handschuhe, Kinder, Tiere und der angenommene Gehalt: direkt am Schritt.
+    let safety: [String]
     /// Monat und Jahr des Schritts.
     let month: Int
     let year: Int
@@ -275,7 +277,7 @@ struct HelpNow {
         let target = book.month + step.monthsAway
         // Die Sonnenstunden stehen schon als Bedingung beim Nachsäen.
         let note = advice.note == "advice.sun" ? nil : advice.note.map { T($0) }
-        return HelpNow(step: step, lines: lines, note: note,
+        return HelpNow(step: step, lines: lines, note: note, safety: book.resultNotes(analysis, task: step.task),
                        month: (target - 1) % 12 + 1, year: target > 12 ? book.year + 1 : book.year)
     }
 
@@ -347,17 +349,26 @@ struct FindingBody: View {
                 cause
                 detailsRow
                 if analysis.showsFungus { PlantNotes(warning: .fungus).padding(.top, 14) }
+                // Mit Rat steht der Hinweis direkt am Schritt, sonst hier.
+                if help == nil || !showsHelp { StepNoteList(notes: found).padding(.top, 14) }
                 if Diagnosis.canAsk(analysis) { SpotQuestion(answer: answer, onAnswer: onAnswer).padding(.top, answer == nil ? 24 : 14) }
-                if answer != nil || !Diagnosis.canAsk(analysis) || notice != nil { helpSection }
+                if showsHelp { helpSection }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var showsHelp: Bool { answer != nil || !Diagnosis.canAsk(analysis) || notice != nil }
+
+    /// Heikle Pflanzen auf diesem Foto, auch ohne Rat zum Ausstechen.
+    private var found: [String] {
+        [StepNotes.plants(analysis.weeds, digs: false), analysis.mayBePoisonous == true ? T("safety.possible") : nil].compactMap { $0 }
+    }
+
     private var weeds: some View {
         VStack(alignment: .leading, spacing: 28) {
             ForEach(analysis.weeds) { weed in WeedInfo(weed: weed, showsName: true) }
-            if analysis.weeds.isEmpty { PlantNotes(warning: analysis.showsFungus ? .fungus : .unknown) }
+            if analysis.weeds.isEmpty { PlantNotes(warning: analysis.showsFungus ? .fungus : (analysis.mayBePoisonous == true ? .possible : .unknown)) }
             if !analysis.note.isEmpty { Text(analysis.note).font(.subheadline).foregroundStyle(Rasen.mute) }
         }
         .padding(.top, 14)
@@ -408,6 +419,7 @@ struct FindingBody: View {
                     NumberedRow(number: index + 1, text: line.text, value: line.amount)
                     if let condition = line.condition { mute(condition).padding(.leading, 26).padding(.top, -10).padding(.bottom, 8) }
                 }
+                StepNoteList(notes: help.safety).padding(.top, 4)
                 if let note = help.note { mute(note).padding(.top, 8) }
             } else if let notice {
                 SectionTitle(T("finding.now"))

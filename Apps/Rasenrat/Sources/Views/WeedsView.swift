@@ -102,6 +102,7 @@ private struct WeedTile: View {
                 .wholeLine()
             if let first = find.weed.solutions.first {
                 Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading).wholeLine()
+                if let note = StepNotes.plants([find.weed], digs: first.kind == .byHand) { StepNoteList(notes: [note]).wholeLine().padding(.top, 2) }
                 SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).wholeLine().padding(.top, 10)
             }
         }

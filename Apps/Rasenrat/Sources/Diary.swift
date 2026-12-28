@@ -164,6 +164,8 @@ struct Backup: Codable, Equatable {
     struct Mark: Codable, Equatable {
         var key: String
         var date: Date
+        /// Gemerkter Stickstoff einer Düngung; fehlt in älteren Sicherungen.
+        var nitrogen: Double?
     }
     struct Entry: Codable, Equatable {
         var id: UUID
@@ -215,7 +217,7 @@ struct Backup: Codable, Equatable {
             Check(id: $0.id, date: $0.date, mode: $0.modeRaw, spot: $0.spot, headline: $0.headline,
                   analysis: $0.analysisData, photo: $0.photo, answer: $0.answerRaw)
         }
-        backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date) }
+        backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date, nitrogen: $0.nitrogen) }
         backup.entries = ((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map {
             Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note)
         }
@@ -256,17 +258,16 @@ struct Backup: Codable, Equatable {
         let haveMarks = Set(((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map(\.key))
         let haveEntries = Set(((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map(\.id))
         for item in checks where !haveChecks.contains(item.id) {
-            guard let data = item.analysis, let analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { continue }
+            guard let data = item.analysis, let analysis = (try? JSONDecoder().decode(LawnAnalysis.self, from: data))?.withoutAllClear else { continue }
             let check = LawnCheck(analysis: analysis, mode: CheckMode(rawValue: item.mode) ?? .lawn, spot: item.spot, photo: item.photo)
             check.id = item.id
             check.date = item.date
-            check.headline = item.headline
             check.answerRaw = item.answer ?? ""
             context.insert(check)
             counts.checks += 1
         }
         for item in marks where !haveMarks.contains(item.key) {
-            context.insert(CareMark(key: item.key, date: item.date))
+            context.insert(CareMark(key: item.key, date: item.date, nitrogen: item.nitrogen ?? 0))
             counts.marks += 1
         }
         for item in entries where !haveEntries.contains(item.id) {
@@ -310,9 +311,11 @@ enum FindingText {
             lines.append(T("share.finding.weeds") + " " + analysis.weeds.map { weed in
                 [weed.name, T("confidence.\(weed.confidence)"), weed.warning.short].compactMap { $0 }.joined(separator: ", ")
             }.joined(separator: "; "))
+            if let note = StepNotes.plants(analysis.weeds, digs: false) { lines.append(note) }
             lines.append(T("safety.never"))
         }
         if analysis.showsFungus { lines.append(T("safety.fungus")) }
+        if analysis.mayBePoisonous == true { lines.append(T("safety.possible")) }
         lines.append("")
         lines.append(T("share.finding.footer"))
         return lines.joined(separator: "\n")

@@ -205,6 +205,10 @@ struct WeedInfo: View {
             if !weed.indicator.isEmpty {
                 Text(weed.indicator).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
             }
+            // Bei Giftigem steht das schon im Hinweis oben.
+            if weed.warning == .unknown, let note = StepNotes.plants([weed], digs: weed.solutions.contains { $0.kind == .byHand }) {
+                StepNoteList(notes: [note]).padding(.top, 10)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(weed.solutions.enumerated()), id: \.offset) { index, solution in
                     if index > 0 { Hairline() }
@@ -239,6 +243,24 @@ struct PlantNotes: View {
     }
 }
 
+/// Hinweise direkt am Schritt (`StepNotes`), überall gleich.
+struct StepNoteList: View {
+    let notes: [String]
+
+    var body: some View {
+        if !notes.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(notes, id: \.self) { Text($0) }
+            }
+            .font(.subheadline)
+            .foregroundStyle(Rasen.warn)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("step.notes")
+        }
+    }
+}
+
 /// Nach Dünger und Kalk: Kinder und Tiere fernhalten; dazu Eisensulfat im Moosvernichter-Dünger.
 struct SafetyNotes: View {
     let iron: Bool
@@ -270,7 +292,7 @@ struct FeedSettings: View {
             .pickerStyle(.segmented)
             AmountStepper(value: T("plan.per.grams", Int(dose.grams)), hint: T("feed.nitrogen", Self.number(dose.nitrogen)),
                           label: T("calc.per")) { up in changeGrams(up) }
-            Text(T("feed.year", Self.number(year.total), Self.number(year.limit)))
+            Text(T("feed.year", Self.number(dose.yearTotal), Self.number(year.limit)))
                 .font(.footnote).foregroundStyle(Rasen.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -482,8 +504,7 @@ struct SectionTitle: View {
 
 /// Erinnern am Monatsanfang, im Kalender und auf „Ich“.
 struct ReminderToggle: View {
-    let tasks: [CareTask]
-    let done: Set<String>
+    let book: LawnBook
     @AppStorage(CareReminders.storageKey) private var isOn = false
     /// Mitteilungen sind in den iPhone-Einstellungen ausgeschaltet.
     @State private var isDenied = false
@@ -516,7 +537,7 @@ struct ReminderToggle: View {
             guard on else { return CareReminders.cancelAll() }
             isDenied = false
             Task {
-                let allowed = await CareReminders.turnOn(tasks, done: done)
+                let allowed = await CareReminders.turnOn(book.reminders())
                 if !allowed {
                     isOn = false
                     isDenied = true

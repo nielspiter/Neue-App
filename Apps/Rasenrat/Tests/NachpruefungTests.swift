@@ -277,7 +277,7 @@ final class NachpruefungTests: XCTestCase {
         let tasks = CareCalendar.tasks(profile: profile(["use": "ornamental", "sun": "shady", "worries": "moss,bare"]),
                                        problems: ["moss", "grubs", "compaction"], southern: false)
         let now = day(2027, 4, 10)
-        let plan = CareReminders.plan(tasks, done: ["feed_summer-2027"], after: now, calendar: calendar)
+        let plan = CareReminders.plan(tasks, done: ["feed_summer-2027"], after: now, calendar: calendar) { _ in [] }
         XCTAssertLessThanOrEqual(plan.count, 60)
         XCTAssertEqual(Set(plan.map(\.id)).count, plan.count)
         let summer = plan.filter { $0.titleKey == "care.feed_summer" }.map { calendar.component(.year, from: $0.date) }

@@ -18,10 +18,13 @@ struct LawnAnalysis: Codable, Equatable {
     var note: String
     /// Fundstellen im ersten Foto. Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
     var marks: [PhotoMark]?
+    /// Die KI hat in einem freien Satz vor Gift gewarnt, ohne eine Pflanze zu nennen. Setzt nur die App.
+    var mayBePoisonous: Bool?
 
     enum CodingKeys: String, CodingKey {
         case isLawn = "is_lawn", view, photoQuality = "photo_quality", rejectReason = "reject_reason", headline, traits
         case shareAffected = "share_affected", problems, weeds, notFromPhoto = "not_from_photo", note, marks
+        case mayBePoisonous = "may_be_poisonous"
     }
 
     /// Brauchbar = Rasen oder Unkraut erkannt. Sonst kostet das Foto keine Gratis-Auswertung.
@@ -303,10 +306,14 @@ final class LawnCheck {
 final class CareMark {
     var key: String = ""
     var date: Date = Date.now
+    /// Beim Düngen: Stickstoff dieser Gabe in g je m², wie ihn die App beim Abhaken geraten hat; 0 = nicht bekannt.
+    /// Bleibt fest, auch wenn sich Packung, Fläche oder Tagebuch später ändern.
+    var nitrogen: Double = 0
 
-    init(key: String, date: Date) {
+    init(key: String, date: Date, nitrogen: Double = 0) {
         self.key = key
         self.date = date
+        self.nitrogen = nitrogen
     }
 
     /// „feed_spring-2026“; ab dem zweiten Zeitfenster im Jahr „overseed-w1-2026“.

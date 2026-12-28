@@ -51,6 +51,8 @@ struct StepView: View {
                         amounts(task, plan, book).padding(.top, 14)
                     }
                     if isLarge { doneButton(task, book, isDone).padding(.top, 20) }
+                    // Beim Dünger stehen Gehalt und Hinweise ausführlich da.
+                    if task.feedSlot == nil { StepNoteList(notes: book.notes(task)).padding(.top, 14) }
                     steps(task, book).padding(.top, 14)
                     if task.id == "soil_test" { limeNote.padding(.top, 12) }
                     if task.feedSlot != nil || task.id == "soil_test" { SafetyNotes(iron: task.feedSlot != nil).padding(.top, 12) }
@@ -218,7 +220,7 @@ struct StepView: View {
                 .accessibilityIdentifier("step.done")
         } else {
             Button {
-                CareMarks.set(task, done: !isDone, month: month, year: year, marks: marks, context: context, badges: badges)
+                CareMarks.set(task, done: !isDone, month: month, year: year, book: book, context: context, badges: badges)
                 if !isDone { dismiss() }
             } label: { Text(isDone ? T("step.undo") : T("step.markDone", T(task.titleKey))) }
                 .buttonStyle(PillStyle(kind: isDone ? .soft : .ink))
