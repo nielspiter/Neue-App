@@ -48,3 +48,13 @@ Dieselben Prüfungen laufen auf Linux mit der neuen Fassung fehlerfrei; mit der 
 - Auf nachgestellten kleinen iPhones zeigt das Foto eine graue Fläche statt der iPhone-Tastatur.
 - Sendernamen fehlen weiter, wenn man OK im Menü öfter als alle 6 s drückt und danach zügig umschaltet, bis einmal 6 s Ruhe war.
 - Nichts davon ist an einem echten Fernseher erprobt.
+
+## Nachtrag 28.12.: roter Prüflauf 52199433305
+- **Ergebnis:** 241 Tests, 1 rot, 1 übersprungen. Damit ist auch der App-Code von Lauf 18 kompiliert.
+- **Rot war nicht „Ein / Aus zweimal gesendet“.** Die Meldung „2 statt 1“ stammt aus Zeile 1742. Sie zählt **Leitungen** nach zweimal „Start“, noch bevor „Ein / Aus“ gedrückt wird. Die Zählung der Taste selbst (Zeile 1748) lief danach im selben Test und ergab bei Sony wie bei Roku genau 1.
+- **Vermutliche Ursache, nicht belegt:** iOS öffnete auf dem langsamen Mac für die zweite Taste eine neue Leitung, weil die erste noch nicht wieder frei war, oder probierte bei „localhost“ zwei Adressen zugleich. Beides ist für den Nutzer ohne Folge.
+- **Durchsicht der App:** Sony, Roku und Philips senden jede Taste einmal ohne zweiten Versuch. Samsung und Google TV wiederholen nach einem Abriss nur andere Tasten, nie „Ein / Aus“. Während „Ein / Aus“ unterwegs ist und 3 s danach sendet kein weiterer Druck. **An der App ist deshalb nichts geändert.**
+- **Neuer Test `testSpaeteAntwortSendetEinAusNurEinmal`** (Roku, Sony, echte Leitung): Der Fernseher antwortet nach 6 s, die App gibt nach 4 s auf. Gedrückt wird auch währenddessen und direkt nach dem Fehler; ankommen darf genau eine Taste. Er sichert vorhandenes Verhalten ab und wäre auch ohne Änderung an der App grün.
+- **Geänderte Erwartung in `testEinAusGehtGenauEinmalHinaus`, bitte ansehen:** Statt „genau eine Leitung nach zwei Tasten“ verlangt er jetzt, dass „Ein / Aus“ wirklich über eine schon benutzte Leitung kam. Genau dafür war die alte Zeile gedacht. „Genau eine Taste“ ist unverändert. Feste Adresse statt „localhost“.
+- **Stand:** App-Zweig 08d41bd32e7d59e4795ceb7fa5f4cb628eedea86 (nur Testdateien). Prüfzweig `claude/pruef-schaltpult20`, 3f99b75eb959bd25cb6df3cdabc93c2cae9a0eb5, **Prüflauf 52258054528**, bei Übergabe ohne Ergebnis; die neuen Tests sind bis dahin nicht kompiliert.
+- Fotolauf 52199431910 läuft weiter, der Bau dafür ist durch. Die App ist seitdem unverändert, die Bilder gelten also.

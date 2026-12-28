@@ -43,3 +43,14 @@ Bei der Übergabe lief der Bau noch und die Fotos warteten. Es gibt also noch **
 - Der Kern hat an der Kamera einen eigenen Mediathek-Knopf, der die Aufnahmezeit verliert. Dort fragt die App immer. Mit dem neuen Weg gibt es zwei Zugänge; sauberer wäre, der Kern gäbe die Aufnahmezeit weiter.
 - Dass ein Foto von diesem Kern-Knopf kommt, erkennt die App an Größe und Ausrichtung. Das gehört auf einem iPhone geprüft.
 - Auf dem iPhone zu prüfen: Auswahl aus der Mediathek mit und ohne Ort, Wetter beim Sichern, Sicherung mit 1000 echten Fotos (Speicher, Dauer).
+
+## Nachtrag 28.12., nach dem roten Lauf 52203475989 (207 von 210 Tests grün)
+**Neuer Stand:** `claude/fangbuch-leitbild`, Commit `55aa9918697629e3f91af7ce1055cf9c157211e8`. **Prüfzweig:** `claude/pruef-fangbuch4`, nur Bau und Tests: [52258053887](https://github.com/nielspiter/Neue-App/actions/runs/52258053887), bei der Übergabe noch ohne Ergebnis. Der Fotolauf 52203740105 (Stand `7e319920a…`) läuft weiter; an den Fotomotiven ändert sich nichts.
+
+- **„Pike“ statt „Dorsch“ und „pike“ statt „other“: ein echter Fehler der App, von mir in Runde 3 eingebaut.** Nicht schuld waren Testreihenfolge und Sprache. Kannte die App Kennung und Namen nicht, nahm sie den lateinischen Namen. Beide Tests lassen aus der Beispielantwort „Esox lucius“ stehen, und so wurde aus dem Dorsch ein Hecht mit dessen Schonzeit. Die echte KI könnte ebenso widersprüchlich antworten.
+- **Behoben in `FishNames` und `CatchAnalysis.cleaned`:** Ohne bekannte Kennung entscheidet allein der Name, sonst bleibt der Fisch „andere“ mit seinem eigenen Namen. Widersprechen sich Kennung, Name und lateinischer Name, gilt die Art als unsicher („niedrig“), und der andere Name steht beim Bestätigen dabei. Beide alten Tests blieben unverändert. Neu: `testAnUnknownFishNeverBecomesAKnownOne`.
+- **Kein Fisch erkannt:** Die App zeigt dann keine Karte mit Art, sondern „nichts gefunden“; Sichern geht nicht. Das war auch in Runde 3 so.
+- **Restfall:** Bei Kennung „Hecht“ und Name „Dorsch“ steht oben weiter „Hecht“, aber unsicher, mit „Art bestätigen“ und „Dorsch“ in der Liste der Verwechslungen.
+- **Polnisch:** Der Text „u góry“ (oben) ist richtig, mein Test suchte die falsche Wortform. Nur das gesuchte Wort im Test ist berichtigt.
+- **Zusätzlich laut ergänzten Regeln:** zufällige Geräte-Kennung in `PrivacyInfo.xcprivacy`, `APP.md` und `STORE.md` genannt, mit Test. Sie muss auch in den Datenschutz-Angaben von App Store Connect stehen.
+- Unter Linux wirklich gebaut und ausgeführt: Zuordnung, Aufräumen der Antwort und Regeln mit elf Fällen, darunter die drei oben. Die Tests selbst liefen dort nicht.
