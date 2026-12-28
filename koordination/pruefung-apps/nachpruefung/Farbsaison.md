@@ -80,3 +80,89 @@ Pfade ohne Ordner liegen unter `Apps/Farbsaison/Sources/` oder `Sources/Views/`.
 **Wartet auf Fotos:** abweichendes Selfie, Vergleich zweier Farben am eigenen Foto, sehr dunkle Haut mit dunklem Tuch, Bezahlseite nach zwei Tagen.
 
 **Nicht prüfbar:** Güte und Gleichmaß der KI (Hauttöne, Kunstlicht, Schminke, Brille), Vision am echten Gesicht, Kamera, Käufe, Bau unter Xcode.
+
+## 28.12., Funktion nach Lauf 1
+
+Geprüft: Stand `5b4589f9e750bc0cf538877512ca427b742cb1c1` gegen `6fd835b55fc955400d9636ba2bb5bfb624156865`. Der Bericht des Bauers wurde als Behauptung behandelt.
+
+**Urteil: M1 bis M4 sind behoben, K1 bis K7 behoben, K8 nur im Hinweistext. Kein neuer schwerer oder mittlerer Mangel, sechs neue kleine.**
+Das gilt für Code-Lesen und Nachrechnen. Gebaut und auf einem Gerät gesehen wurde dieser Stand hier nicht.
+
+### So wurde geprüft
+
+- Alle Änderungen gelesen (28 Dateien). Der Kern ist unverändert.
+- Die echte Rechenlogik (`Models`, `SelfieTally`, `SelfieLog`, mit nachgebautem einfachem Speicher) unter Linux übersetzt und ausgeführt.
+- 20.000 zufällige Verläufe mit 229.388 geprüften Zuständen: neue Selfies am selben und an anderen Tagen, Löschen, Berichtigen, „Das bin nicht ich“, Wahl von Hand, Wechsel-Angebot annehmen. **Kein Regelbruch.** Geprüft wurde: Typ wechselt nie still; „hoch“ nur mit mindestens zwei Tagen und höchstens einem Viertel dagegen; „noch ein Tag“ hält immer; Vergleichstyp ist nie der eigene Typ; „Das bin nicht ich“ stellt Typ und Stand wieder her.
+- Übersetzungsprüfung OK. Proxy-Test 5 von 5.
+
+### Mittlere Mängel aus der ersten Runde
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 Typ und Begründung passen nicht zusammen | bestanden | `ReadingResultView.swift`: Name, Farben, Begründung und Nachbar kommen aus demselben Selfie (`type` = `result.type`), der gültige Typ steht darüber. Typ, Farben und Anprobe nutzen alle `ColorInsights.companion`. |
+| M2 „hoch“ trotz Widerspruch | bestanden | `SelfieTally.swift`, `Models.swift` (`certainty`). A,S,A,S,A,S: „An 3 von 6 Tagen erkannt · Sicherheit gering“. 3 gegen 5 Tage: „gering“ und Wechsel-Angebot. |
+| M3 Beispiel als eigenes Ergebnis | bestanden | `RootView.swift` (`scanResult` nur bei Bildschirmfotos, `startScan` sagt es vorher), zweite Sperre in `save()`. |
+| M4 Datenschutz-Datei | bestanden | `PrivacyInfo.xcprivacy`: C617.1, Kennung und eigene Angaben eingetragen, Datei lesbar. |
+
+### M2 mit eigenen Folgen
+
+| Folge | Anzeige | Urteil |
+|---|---|---|
+| A, S | 1 von 2 Tagen, gering, „nicht einig“ | verständlich |
+| A, S, S | 1 von 3, gering, Angebot S (2 von 3) | verständlich |
+| A, A, S oder A, S, A | an 2 Tagen bestätigt, ein Tag fehlt | richtig |
+| A, A, A, S | an 3 Tagen bestätigt, hoch | richtig, genau ein Viertel dagegen |
+| fünfmal A an einem Tag | noch nicht bestätigt | richtig |
+| A, dann dreimal S an einem Tag | 1 von 2, gering, kein Angebot | richtig |
+| A und S an jedem von 3 Tagen | „An 3 Tagen bestätigt · mittel“ | Widerspruch nicht genannt (N3) |
+| S, S, dann im Tücher-Test A gewählt | „Selbst gewählt“, sofort Angebot zurück zu S | siehe N1 |
+
+**Pendelt das Angebot?** Kaum. Nach einem Wechsel braucht es mehr Gegentage als vorher (nach A,S,S und Wechsel zu S erst nach zwei weiteren A-Tagen, danach noch mehr). Durchgerechnet über 20 Selfie-Tage, wenn man jedes Angebot annimmt:
+
+| Anteil der Tage mit dem häufigeren Typ | kein Wechsel | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 50 % (reiner Zufall) | 49 % | 35 % | 13 % | 2 % |
+| 70 % | 62 % | 28 % | 8 % | 1 % |
+| 80 % | 76 % | 18 % | 4 % | 0 % |
+
+**Zeitzonen:** Nach einer Fernreise können zwei Selfie-Tage zu einem verschmelzen (Beispiel Tokio: aus 3 Tagen werden 2). Die Zahl kann sich dadurch leicht ändern, der Typ nicht. Selten, ohne Schaden, kein Mangel.
+
+### Kleine Mängel aus der ersten Runde
+
+| Nr. | Ergebnis | Bemerkung |
+|---|---|---|
+| K1 zweite Person | bestanden | „Für jemand anderen“: Angaben gehen nicht mit, nichts wird gespeichert. „Das bin nicht ich“ geprüft, Randfälle N2 und N4. |
+| K2 Hauttiefe, Brille, Linsen, mehrere Gesichter | bestanden im Text | Regeln stehen in `colortype.ts`, „Für jeden Hautton“ ist weg. Wirkung mit echter KI nicht geprüft; sie gilt erst, wenn der Dienst neu veröffentlicht ist. |
+| K3 spanische Testfrage | bestanden | fragt nicht mehr nach hellerer Haut |
+| K4 Land und Kennung | bestanden | in Profil, Zustimmung und Löschtext, alle acht Sprachen; auch in der Datenschutzseite |
+| K5 Schmuck | bestanden | überall der feste Rat der Jahreszeit |
+| K6 Berichtigen | bestanden | gewählter Typ bleibt, der Eintrag zählt nicht doppelt |
+| K7 „Selfie behalten“ | bestanden | wirkt erst beim Schließen, auch beim Berichtigen |
+| K8 dunkle Haut vor dunkler Wand | teilweise | Der Hinweis ist jetzt passend und erlaubt „trotzdem“. Die Messung selbst liegt im Kern und ist unverändert. |
+
+### Neue Mängel (alle klein)
+
+| Nr. | Ablauf und Folge | Häufigkeit | Lösung und Test |
+|---|---|---|---|
+| N1 | Die eigene Entscheidung beendet das Thema nicht. Wer im Tücher-Test einen Typ übernimmt, sieht sofort „Deine Selfies zeigen öfter einen anderen Typ“, ohne „so lassen“. Bei Gleichstand rät die App weiter zum Tücher-Test, auch wenn er gerade gemacht wurde (`TypeView.swift` `offer`, `nextStep`). Die Aussagen stimmen, wirken aber wie ein Widerspruch. | ab und zu, bei Nutzern des Tücher-Tests | Knopf „Bei A bleiben“; danach erst nach einem neuen Selfie-Tag wieder anbieten, ebenso nach einem Tücher-Test. Test: S,S, Wahl A: kein Angebot, bis ein neuer Tag dazukommt. |
+| N2 | Erstes Selfie, auf der Ergebnisseite die Erinnerung einschalten, dann „Das bin nicht ich“: Der Eintrag ist weg, die Erinnerung ans Bestätigen bleibt (`removeFromMine` ruft `ConfirmReminder.cancel` nicht auf; `HistoryView.delete` tut es). | selten | Erinnerung löschen, wenn kein Eintrag bleibt. Test dazu. |
+| N3 | Zeigt jeder Tag beide Typen, steht „An 3 Tagen bestätigt · Sicherheit mittel“ ohne Hinweis auf den Widerspruch. | selten | Solche Tage bei `isContested` mitzählen. Test: 3 Tage je A und S. |
+| N4 | „Das bin nicht ich“ sagt „wieder wie vorher“. Das stimmt nicht ganz bei einem schon bekannten Foto (der alte Eintrag geht mit weg) und wenn man vorher „Selfie behalten“ und dann „Berichtigen“ gewählt hatte (das alte Tücher-Foto ist ersetzt). | sehr selten | Bei bekanntem Foto den Knopf weglassen oder anderen Satz zeigen; Foto erst nach dem Berichtigen übernehmen. |
+| N5 | Weicht das Selfie ab, zeigt die Seite die Farben von S. Der Hauptknopf „Palette ansehen“ öffnet aber die Palette des gültigen Typs A. | öfter, ohne Schaden (oben steht „Dein Typ bleibt A“) | Knopf dann „Meine Palette ansehen“ oder „Fertig“. |
+| N6 | Ohne eingerichteten Dienst öffnet sich direkt nach der Begrüßung noch die Kamera; die Meldung kommt erst nach dem Foto (`wantsImmediateScan` umgeht die Prüfung in `startScan`). Nichts wird gesendet oder gezählt. | nur in Fassungen ohne Dienst | dieselbe Prüfung auch dort |
+
+### Tests, Ansichten, Sprachen
+
+- **Alte Tests:** unverändert, nichts abgeschwächt. Neu ist nur `FarbsaisonLauf1Tests.swift`. Die Erwartungen stimmen mit meinen eigenen Rechnungen überein.
+- **Ohne Test:** die Meldung beim Antippen von „Selfie“ ohne Dienst sowie N1 bis N6.
+- **Neue Ansichten:** beim Lesen kein Typfehler gefunden; die im Test benutzten Kern-Aufrufe gibt es mit passenden Namen. Das ersetzt keinen Bau.
+- **Acht Sprachen:** alle neuen Texte vorhanden, Platzhalter richtig, Sinn stimmt überein. Nicht von Muttersprachlern gelesen.
+
+**Verlorene Funktionen:** keine.
+
+### Offen und nicht prüfbar
+
+- **GitHub-Läufe: Stand offen.** Auftragsgemäß nicht abgefragt.
+- Bau mit Xcode, echter Speicher und die neuen Tests als echte Testläufe: hier nicht möglich.
+- Ergebnisse der KI bei dunkler Haut, Brille, gefärbtem Haar und mehreren Gesichtern: nur mit echten Fotos prüfbar.
+- **Wartet auf Fotos:** abweichendes Ergebnis (auch groß, dunkel, polnisch), Mehrheits-Angebot, Vergleich am eigenen Foto, dunkle Haut mit dunklem Tuch, ohne Dienst, Blatt vor dem Selfie in großer Schrift, kleinste Schrift.
