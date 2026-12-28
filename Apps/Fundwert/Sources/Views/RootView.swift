@@ -183,7 +183,7 @@ struct RootView: View {
     }
 
     private func fundScan(marke: Bool) -> some View {
-        ScanFlowView<AntiqueAnalysis, FindResultView>(
+        ScanFlowView(
             config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: marke, withMark: mitMarke, modes: modes),
             countsAsScan: { output in
                 // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
@@ -192,7 +192,7 @@ struct RootView: View {
                 return usable
             },
             onClose: { showScan = false }
-        ) { scan in
+        ) { (scan: ScanResult<AntiqueAnalysis>) in
             let stand = scan.isDemo && askingPrice > 0 ? ScreenshotSupport.standbeispiel : nil
             FindResultView(
                 images: stand.map { [$0.image] } ?? scan.images, analysis: stand?.analysis ?? ScreenshotSupport.mitKlaerung(Valuation.stabilized(scan.output), isDemo: scan.isDemo),
@@ -213,7 +213,7 @@ struct RootView: View {
     }
 
     private var moebelScan: some View {
-        ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
+        ScanFlowView(
             config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts, modes: modes),
             countsAsScan: { output in
                 let usable = output.isUsable && !core.analysis.isDemo
@@ -221,7 +221,7 @@ struct RootView: View {
                 return usable
             },
             onClose: { showScan = false }
-        ) { scan in
+        ) { (scan: ScanResult<FurnitureAppraisal>) in
             AppraisalResultView(
                 images: scan.images, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                 onRetake: scan.retake,
