@@ -117,3 +117,100 @@ Pfade ohne Ordner liegen unter `Apps/Haarbild/Sources/` oder `Sources/Views/`. E
 - Streuung und Trefferquote der echten KI, vor allem Doppelfotos, nasses und trockenes Haar, vor und nach dem Schneiden, Locken, graues und sehr dunkles Haar, dunkle Haut. Kein KI-Aufruf gemacht.
 - Kamera, Mitteilungen, Widget und PDF auf dem iPhone; ob der heutige Stand übersetzt und alle 66 Tests bestehen (kein Lauf).
 - **Wartet auf Fotos:** Lesbarkeit der Hinweise zu „teilweise vergleichbar“ und zur Praxis, lange Texte in allen acht Sprachen, große Schrift, Vergleichsnaht, Widget.
+
+# 28.12., Funktion nach Lauf 1
+
+Derselbe unabhängige Prüfer, nichts gebaut. Geprüft wurde `789b9c5b0f72b477f13ebc5857f3fcdc1a7f94d9` gegen `a4577f34b60a96f170e47d3a9c09cd02f2082b10`. Alle Änderungen gelesen, Rechenteile aus dem echten Quelltext unter Linux übersetzt, eigene Zufallsreihen gerechnet. Kein iPhone, kein KI-Aufruf.
+
+**Prüfläufe: offen.** Bau und Tests 52216362567 wartet, Fotosatz 52216371813 läuft (beide auf dem Prüfzweig, `6ee2cd6b7`). Nicht abgewartet. Die Ansichten sind damit noch nirgends übersetzt.
+
+**Urteil: noch nicht bestanden.** N1 bis N4 sind im Kern behoben. Es bleiben zwei mittlere Mängel in der App (N5, N6) und ein Test, der nach dem Quelltext scheitern muss (N7).
+
+## 1. Alte Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| N1 Falschmeldungen | **behoben**, mit Einschränkung | eigene Reihen unten; ein Ausreißer meldet nichts, „teilweise“ und „niedrig“ bestätigen nichts, Grund steht auf Heute, im Verlauf, in Vergleich, Einzelansicht und PDF |
+| N2 Startbild | **behoben** | Feld `capture` im Rezept auch beim ersten Foto; nasses Startbild wird nicht Bezug. Rest K10 |
+| N3 langsamer Rückgang | **behoben** für den gemeldeten Fall | 8,7,7,6,6,5,5 ergibt am siebten Check „Ansatz etwas lichter“, Stufe dicht → licht, kein Abzeichen am Ende. 9 → 3 meldet ab dem fünften. Rest N6 |
+| N4 Datenschutz-Datei | **behoben** | C617.1, Geräte-Kennung, Gesundheit, sonstige Inhalte stehen darin, ohne Verfolgen |
+| K1 gekürzter Text | behoben | Grenze je Feld, beide Felder passen zusammen in 280 Zeichen |
+| K2 Beschwerden | überwiegend behoben | Hinweis sofort beim Tippen; Lücken in K11 |
+| K3 Nachfrage ohne Netz | im Quelltext behoben | „Voriges Ergebnis zeigen“; Knopf ohne Test |
+| K4 Stufe | behoben | immer zwei Stufen, nur mit Ansatz höchstens Norwood 3 |
+| K5 Erinnerungen | behoben | siehe unten |
+| K6 Termine | behoben, Rest K12 | jedes Mal 4 Tage zu spät überspringt keinen Platz mehr |
+| K7 Datenblatt | behoben bis auf Name und Anschrift (Inhaber) | `services` und Geräte-Kennung genannt, Löschen räumt den Zwischenspeicher am richtigen Ort |
+| K8 Alter | behoben in der App | Nachfrage im Jahr des 18. Geburtstags |
+| K9 Behandlung | behoben | „Beende es nicht wegen dieser Fotos. Frag vorher in der Praxis nach.“ |
+
+## 2. Eigene Zufallsreihen zu N1
+
+Sieben Checks im Abstand von vier Wochen, drei Bereiche, ganze Zahlen von 1 bis 10. Je Wert 6.000 Reihen, für 3 gegen 3 mit Vorstufe 3.000. „Falsch“ heißt: mindestens einmal „lichter“ oder „dichter“ bei unverändertem Haar. „Erkannt“ heißt: mindestens einmal „lichter“ im Halbjahr. Die Streuung ist angenommen (je Bereich / gemeinsames Licht).
+
+**Heutige Regel der App**
+
+| Streuung | Falsch | Ansatz fällt um 3 ab Check 4 | langsam 8 → 5, nur Ansatz | Ansatz fällt um 2 ab Check 4 |
+|---|---|---|---|---|
+| 0,4 / 0,3 | 0,1 % | 98 % | 54 % | 57 % |
+| 0,6 / 0,4 | 1,6 % | 93 % | 56 % | 53 % |
+| 0,75 / 0,5 | 8,3 % | 88 % | 58 % | 52 % |
+| 0,9 / 0,6 | **20,9 %** | 86 % | 60 % | 55 % |
+| 0,6 / 0,4, dazu 10 % Ausreißer um 3 Punkte | **20,0 %** | 86 % | 59 % | 55 % |
+| dasselbe, dazu fehlende Bereiche und unsichere Fotos | 15,4 % | 77 % | 46 % | 45 % |
+
+Die Zahlen des Bauers stimmen. „Unter 10 %“ gilt aber nur bis zur Streuung 0,75 / 0,5 und ohne Ausreißer. Das gehört in APP.md dazu.
+
+**Vergleich der Regeln (falsch / minus 3 erkannt / langsam erkannt)**
+
+| Regel | 0,6 / 0,4 | 0,75 / 0,5 | mit Ausreißern |
+|---|---|---|---|
+| Heute | 1,6 / 93 / 56 % | 8,3 / 88 / 58 % | 20 / 86 / 59 % |
+| Erste zwei gegen letzte zwei, ab 2 Punkten | 16,6 / 99 / – | 39,9 / 98 / 84 % | 49 / 95 / 82 % |
+| Erste zwei gegen letzte zwei, ab 2,5 | 3,2 / 94 / 66 % | 12,6 / 92 / 66 % | 28 / 90 / 67 % |
+| Erste zwei gegen letzte zwei, ab 3 | 0,3 / 81 / 41 % | 2,9 / 79 / 45 % | – |
+| **Ab Check 4 zwei gegen zwei ab 3, ab Check 6 drei gegen drei ab 2** | 1,6 / 98 / 64 % | 7,7 / 96 / 64 % | 20 / 93 / 64 % |
+
+**Empfehlung:** Zwei gegen zwei allein ist hier nicht klar besser als heute: Es erkennt mehr, meldet aber auch mehr falsch. Besser ist die letzte Zeile: gleich wenige Falschmeldungen, dafür wird minus 3 zu 96 statt 88 % und minus 2 zu 67 statt 53 % erkannt (0,75 / 0,5). Über 13 Checks steigt der langsame Rückgang von 83 auf 90 %. Nachteil: Ein sehr großer Sprung kann frühestens am vierten statt am dritten Check gemeldet werden. Das ist eine Verbesserung, kein Mangel. Endgültig erst nach echten Doppelfotos festlegen.
+
+## 3. Neue Mängel
+
+### N5, mittel: „Vergleich beginnt neu“ kann einen echten Rückgang dauerhaft verbergen (durch Lauf 1 entstanden)
+- **Häufigkeit:** Wer alle vier bis acht Wochen den Ansatz färbt oder sich regelmäßig den Kopf rasiert, beantwortet „Seit dem letzten Mal? Gefärbt / Rasiert“ jedes Mal ehrlich mit Ja. „Ab hier neu vergleichen“ ist dann voreingestellt.
+- **Ablauf, nachgerechnet:** Ansatz fällt über sieben Checks von 9 auf 3, jedes Mal „Gefärbt“: siebenmal „Dein neues Startbild“, nie „lichter“. Auch bei jedem zweiten oder dritten Check kommt nie eine Meldung. Der Vergleich von erstem und letztem Foto gibt kein Urteil. Nur die Stufe wandert still von „dicht“ zu „sehr licht“. Schaltet man den Neustart ab, zählt der Check gar nicht.
+- **Ursache:** HairTrend `states` leert bei jedem `startsNew` die ganze Reihe. Gefragt wird, ob etwas geschah, nicht ob das Haar anders aussieht als auf dem letzten Foto. Nur bei „Deutlich anders geschnitten“ ist das richtig gelöst.
+- **Lösung:** Fragen nach dem Unterschied zum letzten Foto: „Andere Haarfarbe als auf dem letzten Foto“, „Viel kürzer oder länger als auf dem letzten Foto“. Wer immer gleich färbt oder rasiert, sagt dann Nein. Dazu ab dem zweiten Neustart in Folge offen sagen: „So kann Haarbild keine Veränderung erkennen“ und das erste Startbild mit seiner Stufe daneben zeigen, mit dem Satz, dass Schnitt oder Farbe den Unterschied mitverursachen können.
+- **Test:** 9 → 3 mit Neustart bei jedem Check zeigt den Hinweis und das erste Startbild.
+
+### N6, mittel: Die App sagt nicht, dass langsamer Rückgang oft erst spät auffällt
+- **Häufigkeit:** Langsamer Verlust ist der Hauptgrund, die App zu nutzen.
+- **Ablauf, nachgerechnet:** Ansatz fällt im Halbjahr von 8 auf 5 (0,6 / 0,4). Am vierten Check steht zu 69 % „Noch kein sicherer Unterschied“ und zu 29 % „Kein Unterschied erkennbar“. Am siebten sind es noch 42 % „Noch kein sicherer Unterschied“. „Lichter“ kommt meist erst am sechsten oder siebten Check. Das Abzeichen „Gleich geblieben“ war zwischendurch in 58 % der Reihen erreicht.
+- **Falsche Aussage:** Darunter steht jedes Mal „Der nächste Check zeigt mehr.“ Oft stimmt das mehrmals hintereinander nicht. Auch bei unverändertem Haar steht dieser Satz bei 46 % der Checks. Kein Text in der App nennt die Grenze.
+- **Lösung:** „Ein langsamer Rückgang zeigt sich oft erst nach einem halben Jahr oder später. Machst du dir Sorgen, warte nicht auf die App, sondern frag in einer Hautarztpraxis.“ Der Satz gehört unter „Noch kein sicherer Unterschied“ und unter „Kein Unterschied erkennbar“ in den ersten sechs Checks. Abzeichen frühestens nach sechs sicheren Checks.
+- **Test:** beide Urteile tragen den Satz in allen acht Sprachen; kein Abzeichen vor dem sechsten Check.
+
+### N7, mittel für den Prüflauf: `testHairCheckSendsOnlyTheDataSheetFields` muss scheitern
+- **Ursache:** Der Test nutzt jetzt den zugestimmten Dienst (DataSheetTests:54), erteilt aber nirgends die Zustimmung. Der Kern bricht vorher ab (`AnalysisClient.swift:129`, `consentMissing`), `try?` verschluckt den Fehler, und es gibt keine abgefangene Anfrage: „keine Anfrage abgefangen“. Nur auf einem Simulator mit alter Zustimmung wäre er grün. Der Bauer schreibt selbst, dass dieser Test noch nicht lief.
+- **Lösung:** in `setUp` `AIConsent.give(for: .openAI)`, in `tearDown` `withdraw()`. Dazu ein zweiter Test: ohne Zustimmung geht nichts hinaus.
+- Die App selbst ist nicht betroffen.
+
+### Kleine Mängel
+- **K10 Dauerhaft unsichere Fotos.** Stuft die KI jemanden immer als „niedrige Sicherheit“ ein, gibt es nie ein Startbild. Es steht dann bei jedem Check „Noch kein sicherer Unterschied. Der nächste Check zeigt mehr.“ (nachgerechnet). Lösung: nach dem zweiten Mal sagen, dass ein Vergleich mit diesen Fotos nicht gelingt. Nebenbei: Ein zu unsicheres Startbild zeigt über „Ergebnis trotzdem ansehen“ das volle Ergebnis, ohne einen Gratis-Check zu verbrauchen, beliebig oft.
+- **K11 Wörter für Beschwerden.** Nicht erkannt werden „kahler Fleck“, „kahle Flecken“, „rundes Loch im Haar“, „rote Stellen“, „Haarausfall auf einmal“, „es nässt“; ebenso rote Flecken auf Englisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch. „Es juckt nicht“ löst den Hinweis fälschlich aus (harmlos). Milderung: Der Text geht an die KI, und das Rezept verlangt den Praxis-Hinweis bei runden Stellen und plötzlichem Ausfall; der Pflichthinweis steht ohnehin da.
+- **K12 Zwei Wochen auf die Stunde genau.** Letzter Check abends um 18 Uhr, nächster Termin genau 14 Tage später: Die Erinnerung kommt um 10 Uhr, also nach 13,67 Tagen. Der Check gilt dann noch als Gegenprobe und bestätigt nichts. Betrifft nur stark verspätete Checks. Lösung: Kalendertage zählen.
+- **K13 Drei Gratis-Checks.** In dieser Zeit ist eine Meldung fast nie möglich (nur bei einem Sprung um 4 Punkte). SOLL.md:265 verspricht noch „nach drei Checks“ ein ehrlicheres Bild. Satz anpassen; Zahl der Gratis-Checks entscheidet der Inhaber.
+
+## 4. Besondere Fragen
+
+| Frage | Ergebnis |
+|---|---|
+| Zeigen Beispiele und Store-Bilder, was die App rechnet? | **Ja.** Beispielreihe 6 / 6 / 5,5 ergibt „Kein Unterschied erkennbar“, `z1-etwas-lichter` mit 9,5 / 5,5 / 5,5 ergibt „Ansatz etwas lichter“; beide durch die echte Rechnung geführt. Beispielbilder sind gekennzeichnet |
+| Erinnerung bei täglichem Neustart | **Pünktlich und je einmal.** 50 Tage nachgestellt, täglich geöffnet um 8:03, 10:03 oder 23:03: Check-Erinnerung an Tag 28, 31, 35, 42, Pflege höchstens einmal am Abend, nichts doppelt |
+| Heilversprechen | keine gefunden, auch nicht in den neuen Texten |
+| Ärztlicher Rat bei plötzlichem Ausfall oder kahlen Stellen | da: Fragebogen, Rezept, Pflichthinweis, eingetippter Text; Lücken K11 |
+| Acht Sprachen | `check_strings.py` in Ordnung; neue Texte in allen acht gelesen, keine Sinnfehler |
+| Neue Ansichten auf Typfehler | gelesen, Aufrufe in den Kern verglichen (`ScanFallback`, `PendingScan.restored`, `resuming`): kein Fehler gefunden. Das ersetzt keinen Bau |
+
+**Geänderte alte Tests:** `testChartNeverContradictsResult`, `testShownLevelFollowsTheSingleZone` und `testStoryNamesTheChangeAndTheCheckBefore` erwarten jetzt eine Bestätigung. Das ist richtig, nicht abgeschwächt. Kein Test entfernt, 24 neue. `DataSheetTests` siehe N7. Vermittler: `hair.test.ts` und `correction.test.ts` 7 von 7 grün.
+
+**Nicht prüfbar:** Streuung der echten KI, Kamera, Mitteilungen und PDF am Gerät, Ergebnis beider Läufe. **Wartet auf Fotos:** Fragen vor der Kamera, Startbild wiederholen, Praxis-Hinweis, große Schrift, kleines iPhone. **Vor dem Hochladen:** Rezept `hair` Fassung 2 veröffentlichen.

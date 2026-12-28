@@ -250,7 +250,7 @@ Geprüft: `890fcb84ab2989e508443d3114a3db315292db3a` gegen `24227ff5141266c2c4cb
 |---|---|---|
 | K12 | Tagessumme zählt fehlendes Eiweiß als 0, ohne es zu sagen | siehe K4 unten |
 | K13 | Foto aus der Mediathek gilt als „jetzt“ aufgenommen. Ein Bild von gestern steht unter heute, ohne Rückfrage. War schon vorher so; das vorbereitete Angebot `offeredDay` wird nirgends gesetzt | Aufnahmedatum lesen und den Tag anbieten |
-| K14 | Kleine Portionen, feste Wassermenge: „700 ml Wasser“ beim Linseneintopf steht auch bei halber Portion da. Betrifft sechs nicht-leichte Rezepte, dazu 10 g Öl in einem Schritt | Menge mitrechnen oder „mit Wasser bedecken“ |
+| K14 | Kleine Portionen, feste Wassermenge: „700 ml Wasser“ beim Linseneintopf steht auch bei halber Portion da. Betrifft vier Gerichte im Plan (Linseneintopf, Kartoffelsuppe, Linsencurry, Kokos-Milchreis), dazu 10 g Öl in einem fünften | Menge mitrechnen oder „mit Wasser bedecken“ |
 | K15 | Der Plan trifft jetzt die Kalorien, liefert bei kleinem Ziel aber wenig Eiweiß: 82 g bei 1.740 kcal, 71 g ohne Fleisch und Fisch. Bei 60 kg sind 1,8 g je kg 108 g | leichte, eiweißreiche Gerichte zulassen oder den Abstand nennen |
 | K16 | Gesundheitsangaben in STORE.md falsch, siehe Abschnitt 3 | angleichen |
 
