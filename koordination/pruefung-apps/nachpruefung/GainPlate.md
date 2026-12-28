@@ -438,3 +438,62 @@ Geprüft: `ac7c68f8e9fa4b0b25451eb01df4daafa34b93e0` gegen `246ff658ec916685492e
 **Prüflauf 52263935546** (Prüfzweig `88f158c83`): Übersetzungen erfolgreich, der App-Bau wartet noch auf einen Rechner. Kein Ergebnis zu den Tests.
 **Offen:** Prüflauf, Aussehen der neuen Hinweise (wartet auf Fotos).
 **Nicht prüfbar:** Bau und Tests auf iOS, Widget und Uhr am echten Gerät, Übersetzungen durch Muttersprachler.
+
+# 28.12., Nachtrag 2 zu Runde 5 (N8, N9, eigene Ziele)
+
+Geprüft: `e73ead15d200fe10cec4a4f6fec0bc669f902064` gegen `ac7c68f8e9fa4b0b25451eb01df4daafa34b93e0`. Änderungen an Quelltext und Tests gelesen, Rechen-Dateien unter Linux übersetzt und mit eigenen Abläufen nachgerechnet.
+
+**Urteil: am Quelltext nicht bestanden.** N8 und N9 sind im Kern behoben. Die neue Regel schaltet aber einen Schutz ab: Ein zu niedriges eigenes Kalorienziel bleibt im geführten Programm ohne Anhebung und ohne Hinweis stehen (N10).
+
+## 1. Mängel
+
+### N10, schwer: Zu niedriges eigenes Kalorienziel wird nicht mehr angehoben
+- **Ursache:** `lifted` und `synced` lassen eigene Kalorien jetzt aus (`Z2TargetRange.swift:480` und `493`). Der Kommentar verweist auf `EffectProtection.handAdjusted`. Diese Regel gilt aber nur im manuellen und kooperativen Programm (`P9Protection.swift`, `setsKcalByHand`: geführt = nein). Die vier Zielkarten gibt es nur im geführten Programm.
+- **Fall 1, ohne Schutzfall:** Jemand trägt auf der Ziel-Seite 1500 kcal ein. Vorher hob „Heute“ das Ziel mit Meldung in den Bereich, jetzt passiert nichts:
+
+| Person, Halten | Untergrenze der App | Verbrauch | vorher | jetzt |
+|---|---|---|---|---|
+| Frau, 65 kg | 1630 | 2040 | 1840 | 1500 |
+| Mann, 80 kg | 2100 | 2630 | 2430 | 1500 |
+| Mann, 95 kg | 2320 | 2900 | 2700 | 1500 |
+
+- **Fall 2, Schutzfall:** Eigenes Ziel 1500 kcal. Im erneuten Fragebogen gibt die Person eine Essstörung an (65 kg), oder sie hat Untergewicht (48 kg). Gerechnet werden 2040 oder 1780 kcal; vorher galt dieser Wert. Jetzt bleiben 1500. Die Seite sagt nur „Es gibt einen neuen Vorschlag. Möchtest du dein eigenes Ziel behalten?“, nicht dass das Ziel unter dem Bedarf liegt. „Behalten“ schaltet die Frage für diese Rechnung ab.
+- **Häufigkeit:** im Alltag gut möglich. Abnehmen ist ausgeschaltet, also liegt es nahe, die Kalorien von Hand zu senken. Auch ein übernommener Wochen-Abgleich zählt als eigenes Ziel und wird nicht mehr nachgezogen.
+- **Was noch greift:** Die Bremse nach 14 Tagen, wenn das Gewicht schnell fällt, aber nie im Schutzfall.
+- **Lösung:** Eigene Kalorien auch im geführten Programm auf die vorhandene Grenze (`lowestHandKcal`) anheben, im Schutzfall auf den Verbrauch, mit der vorhandenen Meldung. Ein eigenes Ziel über dieser Grenze bleibt. Der Bericht und `APP.md` beschreiben das schon so, der Code tut es nicht.
+- **Test:** geführt, 1500 kcal, die drei Personen oben, dazu Untergewicht und Essstörung: angehoben und gemeldet. Eigenes Ziel knapp über der Grenze: unverändert.
+
+### N11, mittel: „Trifft zu“ und zu hohes Eiweiß, ohne dass die App den Grund nennt
+- **Fall 1, Fragebogen noch einmal:** Eigenes Ziel 160 g, 65 kg, dann „trifft zu“ im Fragebogen. Es bleiben 160 g, vorher wurden es 117 g. Auf dem Plan steht nur die allgemeine Frage „eigenes Ziel 160 g, Vorschlag 117 g“. Dass es um die Erkrankung geht und wen man fragen soll, fehlt bei der Frage. Auf „Heute“ steht nichts. Über „Angabe ändern“ kommt dagegen die richtige Gesundheitsfrage.
+- **Fall 2, alter Plan:** Körperumbau, Startgewicht 65 kg, später mit 75 kg neu gerechnet: 150 g. „Trifft zu“ wurde schon in einer früheren Fassung angegeben. Nach dem Start bleiben 150 g, ohne Frage und ohne Hinweis.
+- **Folge der Regel „jede Abweichung ist selbst gesetzt“:** Alte Pläne, die mit einem anderen als dem Startgewicht neu gerechnet wurden, gelten bei Kalorien, Eiweiß und Fett als eigen, obwohl niemand etwas gesetzt hat. „Neu berechnen“ stellt das nicht mehr von selbst richtig. Wer erst jetzt „trifft zu“ angibt, wird immerhin gefragt.
+- **Häufigkeit:** selten. Bei Nierenerkrankung ist ein Schaden möglich.
+- **Lösung:** Nach Fragebogen, Start mit altem Plan und Sicherung prüfen: „trifft zu“ und Eiweiß über dem vorsichtigen Wert, noch nicht mit „behalten“ beantwortet. Dann die vorhandene Gesundheitsfrage (`gp411.protein.ask`) stellen. Bei alten Plänen das Gewicht der letzten Rechnung beachten oder die höhere Stufe als g je kg erkennen.
+- **Test:** beide Fälle; am Ende steht die Gesundheitsfrage.
+
+### Kleine Mängel
+
+| Nr. | Befund | Lösung |
+|---|---|---|
+| N12 | Wer einen Eiweiß-Vorschlag übernimmt, verschiebt auch selbst gesetzte Kohlenhydrate, ohne Ansage. Beispiel: Eiweiß 60 → 117 g, Kohlenhydrate 237 → 180 g. Bei Diabetes ist das wichtig, und Diabetes gehört zu „trifft zu“ | Satz in der Frage: „Deine Kohlenhydrate ändern sich dabei von 237 auf 180 g.“ |
+| N13 | Nach einer offenen Frage und danach „trifft zu“ stehen zwei Fragen zum Eiweiß auf derselben Seite, beide mit 117 g. „Behalten“ in der unteren beantwortet die obere nicht | bei offener Gesundheitsfrage die allgemeine Eiweiß-Frage ausblenden |
+| N9, Rest | Alte Pläne, Rückweg auf „Nichts davon“: 136 von 5.103 Fällen bieten eine zu niedrige Stufe an (50 kg, „eher mehr“: 100 statt 110 g). Vorsichtige Seite | bei Gelegenheit |
+
+## 2. Geprüfte Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N8, eigene Ziele bleiben | bestanden | 3.000 eigene Zufallsabläufe, 19.692 Schritte mit Kalorien, Eiweiß, Fett und Kohlenhydraten, Angaben ändern, neu berechnen, Fragebogen, Sicherungen, Neustart. Drei Abweichungen, alle in einem Sonderfall: Es wurde genau die schon gerechnete Zahl eingetippt, das ist keine Änderung |
+| Summe der Nährwerte | bestanden | geht in allen Schritten auf |
+| „Trifft zu“ bleibt | bestanden | 0 Verluste |
+| Ohne geänderte Angaben | bestanden | keine neue Rechnung, eigener Satz |
+| N9 | bestanden bis auf den Rest oben | 5.103 alte Pläne: 0 fälschlich als eigen erkannt, 0 falsche Werte bei „trifft zu“ (Pläne, die mit dem Startgewicht gerechnet sind) |
+| Zwei geänderte alte Tests | berechtigt | `testOlderPlanWithoutMarksIsLoweredToo` geht jetzt den Weg der App und verlangt dieselben Werte. `Z2Gp0345StartTests` sucht nur die neue Zeile, die Reihenfolge wird weiter geprüft |
+| Lücke der neuen Tests | | Der Zufallstest nutzt nur eigene Kalorien ab 2400 kcal und prüft keine Schutzregel. Darum fiel N10 nicht auf |
+| Verlorene Funktionen | eine | die Anhebung eines zu niedrigen Tagesziels (N10) |
+| Übersetzbarkeit | nichts gefunden | Muster `a < b, c > (…)` kommt nicht vor; Rechen-Dateien übersetzen unter Linux. Ansichten nur gelesen |
+| Texte | bestanden | `check_strings.py`: Übersetzungen OK |
+
+**Läufe:** 52271892023 (Übersetzungen erfolgreich) und 52271897500 (Fotos) warten beide auf einen Rechner für den App-Bau. Kein Testergebnis.
+**Offen:** beide Läufe, Aussehen der neuen Fragen (wartet auf Fotos).
+**Nicht prüfbar:** Bau und Tests auf iOS, Ansichten am Gerät, Übersetzungen durch Muttersprachler.
