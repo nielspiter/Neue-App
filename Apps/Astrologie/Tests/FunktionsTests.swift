@@ -346,25 +346,23 @@ final class FunktionsTests: XCTestCase {
 
     // MARK: P8 Startseite und Sprache
 
-    func testEveryAnswerOpensItsPage() throws {
-        let question = try XCTUnwrap(AppRecipe.questions.first { $0.id == "use" })
-        guard case .choice(let options) = question.kind else { return XCTFail("eine Antwort, damit sie eindeutig wirkt") }
-        XCTAssertEqual(options.map(\.id), StartPage.options)
+    /// Ohne Frage im Einstieg beginnt die App auf „Heute“; die Wahl im Profil und die Antwort aus älteren Fassungen gelten weiter.
+    func testStartPageIsTodayUntilChosenInTheProfile() {
         XCTAssertEqual(StartPage.current(defaults: defaults), "today")
-        for option in options {
-            StartPage.save(answer: option.id, defaults: defaults)
-            XCTAssertEqual(StartPage.current(defaults: defaults), option.id)
+        for page in StartPage.options {
+            defaults.set(page, forKey: StartPage.key)
+            XCTAssertEqual(StartPage.current(defaults: defaults), page)
         }
-        StartPage.save(answer: "unbekannt", defaults: defaults)
-        XCTAssertEqual(StartPage.current(defaults: defaults), options.last?.id)
+        defaults.set("unbekannt", forKey: StartPage.key)
+        XCTAssertEqual(StartPage.current(defaults: defaults), "today")
     }
 
-    /// Nicht nur gemerkt: Die Menüleiste steht nach dem Einstieg wirklich auf der gewählten Seite.
-    func testTheAnswerOpensThePageInTheRealTabBar() throws {
+    /// Nicht nur gemerkt: Die Menüleiste steht beim Öffnen wirklich auf der gewählten Seite.
+    func testTheStartPageOpensInTheRealTabBar() throws {
         defer { UserDefaults.standard.removeObject(forKey: StartPage.key) }
         let badges = BadgeStore(badges: AppRecipe.badges), core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         for (index, page) in ["today", "chart", "diary", "sky"].enumerated() {
-            StartPage.save(answer: page)
+            UserDefaults.standard.set(page, forKey: StartPage.key)
             let root = RootContainer().environment(core).environment(badges).environment(\.theme, AppRecipe.theme).modelContainer(container)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
             window.rootViewController = UIHostingController(rootView: root)

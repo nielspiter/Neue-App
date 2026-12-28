@@ -8,10 +8,8 @@ struct AspektaApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     /// Gewählte Sprache: Wechsel zeichnet die App-Bildschirme sofort neu.
     @AppStorage(AspektaLanguage.key) private var language = ""
-    /// Stufe des Einstiegs im Kern (0 = Fragebogen).
+    /// Stufe des Einstiegs im Kern (0 = Begrüßung, 1 = Geburtsdaten, 2 = App).
     @AppStorage("core.stage") private var stage = 0
-    /// Für das Bildschirmfoto der Frage überspringt `-shotWelcomed YES` die Begrüßung.
-    @State private var isWelcomed = UserDefaults.standard.bool(forKey: "shotWelcomed")
 
     init() {
         // Reste einer früheren Weitergabe gehören nicht aufs Gerät.
@@ -27,31 +25,19 @@ struct AspektaApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if WelcomeView.isShown(stage: stage, isDone: isWelcomed) {
-                    WelcomeView { withAnimation(.easeInOut) { isWelcomed = true } }.transition(.opacity)
-                } else if stage == 0 {
-                    // Eigene Seite statt der Kern-Liste: vier kleine Zeichnungen aus der App.
-                    StartQuestionView { answer in
-                        StartPage.save(answer: answer)
-                        var answers = OnboardingStore.load()
-                        answers["use"] = answer
-                        OnboardingStore.save(answers)
-                        withAnimation(.easeInOut) { stage = 1 }
-                    }
-                    .transition(.opacity)
+                if WelcomeView.isShown(stage: stage) {
+                    WelcomeView { withAnimation(.easeInOut) { stage = WelcomeView.nextStage } }.transition(.opacity)
                 } else {
                     CoreRoot(
-                        questions: AppRecipe.questions,
-                        finishTitle: T("q.finish"),
-                        onAnswers: { StartPage.save(answer: $0["use"]) },
+                        // Kein Fragebogen: Vor dem ersten Horoskop wird nur gefragt, was die Rechnung braucht.
+                        questions: [],
+                        onAnswers: { _ in },
                         // Plan-Seite des Kerns = Geburtsdaten eingeben (bleiben auf dem Gerät).
                         plan: { _, next in BirthSetupView(onDone: next) },
                         main: { RootContainer() }
                     )
                 }
             }
-            // „Alle Daten löschen“ und „Begrüßung noch einmal zeigen“ fangen wieder ganz vorn an.
-            .onChange(of: stage) { _, now in if now == 0 { isWelcomed = false } }
             // Neue Sprache: allgemeine Seiten, Bezahlseite und Abzeichen sprechen sie sofort. Der Kaufstand bleibt, wie er ist.
             .onChange(of: language) { _, _ in
                 CoreText.apply(language: AspektaLanguage.effective, overrides: AppRecipe.coreTexts)

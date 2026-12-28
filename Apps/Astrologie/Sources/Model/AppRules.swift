@@ -15,14 +15,10 @@ enum AgeRule {
     }
 }
 
-/// Startseite der App: Antwort im Einstieg, später im Profil änderbar.
+/// Startseite der App: „Heute“, im Profil änderbar.
 enum StartPage {
     static let key = "aspekta.startPage"
     static let options = ["today", "chart", "diary", "sky"]
-    static func save(answer: String?, defaults: UserDefaults = .standard) {
-        guard let answer, options.contains(answer) else { return }
-        defaults.set(answer, forKey: key)
-    }
     static func current(defaults: UserDefaults = .standard) -> String {
         let saved = defaults.string(forKey: key) ?? "today"
         return options.contains(saved) ? saved : "today"

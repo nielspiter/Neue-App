@@ -136,25 +136,9 @@ enum AppRecipe {
         Badge(id: "compare_1", title: T("badge.compare"), detail: T("badge.compare.d"), systemImage: "person.2"),
         Badge(id: "sky_1", title: T("badge.sky"), detail: T("badge.sky.d"), systemImage: "camera")
     ] }
-
-    /// Eine Frage nach der Begrüßung (`WelcomeView`); danach folgt die Geburtsdaten-Seite (Plan-Seite des Kerns).
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "use", title: T("q.use.title"), subtitle: T("q.use.sub"),
-                // Kennungen = `StartPage.options`: Die Antwort bestimmt, womit die App startet.
-                kind: .choice([
-                    OnboardingOption("today", title: T("q.use.today"), systemImage: TabSymbol.today),
-                    OnboardingOption("chart", title: T("q.use.chart"), systemImage: TabSymbol.chart),
-                    OnboardingOption("diary", title: T("q.use.diary"), systemImage: TabSymbol.diary),
-                    OnboardingOption("sky", title: T("q.use.sky"), systemImage: TabSymbol.sky)
-                ])
-            )
-        ]
-    }
 }
 
-/// Zeichen der fünf Bereiche, in Menüleiste und Einstieg dieselben.
+/// Zeichen der fünf Bereiche.
 enum TabSymbol {
     static let today = "sun.horizon"
     /// Rad mit Mitte. Ein halb gefüllter Kreis kehrte im Dunkeln scheinbar seine Hälften um.

@@ -9,6 +9,7 @@
 09-himmel-leer -shotStage 2 -startTab sky -shotNow 1797963240
 02-heute -shotStage 2 -seedDemo YES -shotNow 1797963240
 02-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotTransits YES -shotBottom YES
+02-heute-ausblick -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotOutlook YES -shotBottom YES
 02-rechnung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
 03-tag-eintragen -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
 03-tag-eintragen-tastatur -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -shotKeyboard YES
@@ -66,6 +67,5 @@ dark
 11-profil-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES
 light
 # Einstieg zuletzt: nach einem Foto mit -shotStage 0 endeten auf demselben Mac alle späteren Fotos auf dem Startbildschirm (18.12.2026).
-01-frage -shotStage 0 -shotWelcomed YES -shotNow 1797963240
 01-einstieg -shotStage 0 -shotNow 1797963240
 01-einstieg-groesste -shotStage 0 -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

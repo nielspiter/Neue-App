@@ -16,6 +16,8 @@ struct TodayView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showAllHints = false
     @State private var showTransits = UserDefaults.standard.bool(forKey: "shotTransits")
+    /// Vorschau auf die nächsten Tage; aufgeklappt für Bildschirmfotos mit `-shotOutlook YES`.
+    @State private var showOutlook = UserDefaults.standard.bool(forKey: "shotOutlook")
     @State private var proof: ProofItem?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -99,7 +101,8 @@ struct TodayView: View {
             if big, reading.lead == nil { moreTips }
             if !big { entryButtons.padding(.top, 6) }
             DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
-            transits(reading, natal: natal).padding(.top, 16)
+            outlook(natal: natal, now: now).padding(.top, 16)
+            transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
             // Für welchen Ort der Horizont im Bild gilt, solange es nicht der eigene Standort ist.
             if let note = place?.note {
@@ -198,6 +201,52 @@ struct TodayView: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
+    }
+
+    // MARK: Ausblick
+
+    /// Morgen und die sechs Tage danach: je Tag der Tagessatz und der Winkel, aus dem er kommt.
+    private func outlook(natal: [Planet: EclipticPosition], now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            Button {
+                withAnimation(ease) { showOutlook.toggle() }
+            } label: {
+                HStack {
+                    Text(T("outlook.title")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    RowArrow(systemImage: showOutlook ? "chevron.up" : "chevron.down")
+                }
+                .frame(minHeight: 54)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showOutlook {
+                Hairline()
+                ForEach(Array(Outlook.readings(natal: natal, from: now).enumerated()), id: \.offset) { index, reading in
+                    outlookRow(reading, isTomorrow: index == 0)
+                    Hairline()
+                }
+                Text(T("outlook.note")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
+            }
+        }
+    }
+
+    private func outlookRow(_ reading: DailyReading, isTomorrow: Bool) -> some View {
+        let day = DateText.day(reading.reference)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(isTomorrow ? T("outlook.tomorrow", day) : day.firstUpper).font(InkFont.small()).foregroundStyle(Ink.mute)
+            Text(T(reading.headlineKey)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+            Text(TransitText.because(reading)).font(InkFont.small()).foregroundStyle(Ink.mute)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Tiefer schauen

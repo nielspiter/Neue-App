@@ -116,6 +116,20 @@ struct DailyReading: Equatable {
     ]
 }
 
+/// Ausblick auf morgen und die Tage danach. Dieselbe Rechnung wie „Heute“, nur mit dem Datum des jeweiligen Tages: Der Satz für morgen ist
+/// deshalb genau der, den die App morgen zeigt.
+enum Outlook {
+    static let days = 7
+
+    static func readings(natal: [Body: EclipticPosition], from now: Date, calendar: Calendar = .current) -> [DailyReading] {
+        // Ab Mittag gezählt: So trifft auch am Tag der Zeitumstellung jeder Schritt genau den nächsten Kalendertag.
+        let noon = DailyReading.noon(of: now, calendar: calendar)
+        return (1...days).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: noon).map { DailyReading(natal: natal, date: $0, calendar: calendar) }
+        }
+    }
+}
+
 extension TransitHit {
     /// Stabiler Schlüssel, z. B. "moon.square.sun" (für das Tagebuch).
     var key: String { "\(transiting.rawValue).\(kind).\(natal.rawValue)" }

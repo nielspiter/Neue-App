@@ -458,9 +458,51 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertEqual(try text("29.99", "GBP", "en_GB", "£29.99"), "£29.99")
     }
 
-    func testWelcomeComesOnlyBeforeTheFirstQuestion() {
-        XCTAssertTrue(WelcomeView.isShown(stage: 0, isDone: false))
-        XCTAssertFalse(WelcomeView.isShown(stage: 0, isDone: true))
-        XCTAssertFalse(WelcomeView.isShown(stage: 2, isDone: false))
+    /// Ein Antippen führt von der Begrüßung zu den Geburtsdaten, dazwischen steht keine Frage.
+    func testWelcomeLeadsStraightToTheBirthDetails() {
+        XCTAssertTrue(WelcomeView.isShown(stage: 0))
+        XCTAssertFalse(WelcomeView.isShown(stage: WelcomeView.nextStage))
+        XCTAssertFalse(WelcomeView.isShown(stage: 2))
+        XCTAssertEqual(WelcomeView.nextStage, 1, "Plan-Seite des Kerns = Geburtsdaten")
+    }
+
+    /// Die Begrüßung nennt Gratis-Auswertungen und Preis; ohne Antwort von Apple nennt sie keinen Betrag.
+    func testWelcomeShowsThePriceBeforeFirstUse() throws {
+        inEveryLanguage { language in
+            let unknown = WelcomeView.priceText(free: 3, plan: nil)
+            XCTAssertTrue(unknown.contains("3") && unknown.contains("Aspekta Plus"), language)
+            XCTAssertFalse(unknown.contains("€") || unknown.contains("%"), language)
+        }
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        let yearly = try XCTUnwrap(AspektaPlan.samples(AppRecipe.config.subscriptions).first)
+        let text = WelcomeView.priceText(free: 3, plan: yearly)
+        XCTAssertTrue(text.contains("34,99\u{00A0}€") && text.contains("7 Tage gratis"), text)
+    }
+
+    /// Antippen eines Gestirns nennt Zeichen und Haus; ohne Geburtszeit steht kein Haussatz da.
+    func testMeaningNamesTheHouseOnlyWithABirthTime() throws {
+        var unknown = BirthData.demo
+        unknown.timeKnown = false
+        inEveryLanguage { language in
+            let houses = (1...12).map { T("house.\($0)") }
+            XCTAssertEqual(Set(houses).count, 12, language)
+            for (index, text) in houses.enumerated() { XCTAssertTrue(text.contains("\(index + 1)"), "\(language): \(text)") }
+            for system in [Ephemeris.HouseSystem.placidus, .wholeSign] {
+                let chart = NatalChart(birth: .demo, system: system)
+                for body in DailyReading.bodies + [.node] {
+                    guard let longitude = chart.positions[body]?.longitude, let house = chart.house(of: longitude) else {
+                        XCTFail("\(body) ohne Haus")
+                        continue
+                    }
+                    let text = TransitText.meaning(chart, body)
+                    XCTAssertTrue(text.hasPrefix(T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body)))), text)
+                    XCTAssertTrue(text.hasSuffix(houses[house - 1]), text)
+                }
+            }
+            let chart = NatalChart(birth: unknown)
+            for body in DailyReading.bodies {
+                XCTAssertEqual(TransitText.meaning(chart, body), T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body))), language)
+            }
+        }
     }
 }

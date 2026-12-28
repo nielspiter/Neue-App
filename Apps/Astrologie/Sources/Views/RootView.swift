@@ -7,7 +7,7 @@ struct RootContainer: View {
     @AppStorage(AspektaLanguage.key) private var language = ""
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Beginnt auf der im Einstieg gewählten Seite. Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
+    /// Beginnt auf „Heute“ oder der im Profil gewählten Seite. Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
     @State private var tab = StartPage.current()
 
     var body: some View {

@@ -10,7 +10,7 @@ Heute · Horoskop · Tagebuch · Himmel · Profil (normale Leiste ohne Mittelkno
 ## Aufbau-Variante (docs/VARIANTEN.md, Welle 3)
 | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, eigene Frageseite `StartQuestionView` (vier kleine Zeichnungen, Preis steht dabei), dann planThenMain (Plan-Seite = Geburtsdaten) | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
+| classic (ohne Kamera-Knopf) | keiner (keine Frage) | rows | links | eigene Begrüßung `WelcomeView` (Preis steht dabei), dann planThenMain (Plan-Seite = Geburtsdaten); Startseite „Heute“, im Profil änderbar | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
 Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥ 8 Punkte.
 
 ## Gestaltung: „Der Winkel“ (25.12.2026)

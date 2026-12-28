@@ -4,6 +4,13 @@ import Foundation
 enum TransitText {
     static func body(_ b: Body) -> String { T("body.\(b.rawValue)") }
     static func sign(_ s: Sign) -> String { T(s.key) }
+
+    /// Deutung einer Geburtsstelle: erst das Zeichen, dann das Haus. Ohne Geburtszeit gibt es keine Häuser und deshalb keinen Haussatz.
+    static func meaning(_ chart: NatalChart, _ body: Body) -> String {
+        let inSign = T("meaning.\(body.rawValue)", signs(chart.signs(of: body)))
+        guard let longitude = chart.positions[body]?.longitude, let house = chart.house(of: longitude) else { return inSign }
+        return inSign + " " + T("house.\(house)")
+    }
     static func sign(of longitude: Double) -> Sign { Sign(longitude: longitude) }
 
     /// „Der Mond steht günstig zu deinem Geburts-Saturn.“

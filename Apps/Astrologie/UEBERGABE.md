@@ -1,5 +1,9 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
+## Stand 28.12.2026, Funktion FM1–FM3
+- „Morgen und die nächsten Tage“ auf „Heute“ (`Outlook`), Deutung je Gestirn mit Haus (`TransitText.meaning`), keine Frage mehr im Einstieg (Preis auf der Begrüßung).
+  Neues Startargument: `-shotOutlook YES`; `-shotWelcomed` entfällt.
+
 ## Stand 28.12.2026, zweite Runde (k1–k6)
 - Krisentelefon je Land (`CrisisLine.swift`, Quellen in `APP.md`, vor Veröffentlichung nachsehen), Hilfe-Zeile fest über dem Knopf (`EntryBar`) und im gesicherten Eintrag,
   Hinweis zum Sommer 1945, Geräte-Kennung in der Datenschutz-Datei. Neues Startargument: `-shotKeyboard YES`.

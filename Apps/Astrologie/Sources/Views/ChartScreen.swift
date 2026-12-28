@@ -73,7 +73,7 @@ struct ChartScreen: View {
     private func meaning(_ chart: NatalChart) -> some View {
         let body = selected ?? .sun
         return VStack(spacing: 4) {
-            Text(T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body))))
+            Text(TransitText.meaning(chart, body))
                 .font(InkFont.text(17)).foregroundStyle(Ink.ink)
             if selected == nil { Text(T("chart.wheel.hint")).font(InkFont.small()).foregroundStyle(Ink.mute) }
         }
@@ -102,7 +102,7 @@ struct ChartScreen: View {
                 ForEach(DailyReading.bodies + [.node], id: \.self) { body in
                     if let longitude = chart.positions[body]?.longitude {
                         row(TransitText.body(body), value: value(chart, body, longitude), house: chart.house(of: longitude),
-                            detail: selected == body ? T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body))) : nil,
+                            detail: selected == body ? TransitText.meaning(chart, body) : nil,
                             glyph: body) { selected = selected == body ? nil : body }
                     }
                 }
@@ -170,9 +170,9 @@ struct BigThree: View {
     var body: some View {
         VStack(spacing: 0) {
             row("sun", title: T("chart.in", T("body.sun"), TransitText.signs(chart.signs(of: .sun))), note: T("chart.pillar.sun"),
-                text: T("meaning.sun", TransitText.signs(chart.signs(of: .sun)))) { AstroGlyph(planet: .sun, size: 20) }
+                text: TransitText.meaning(chart, .sun)) { AstroGlyph(planet: .sun, size: 20) }
             row("moon", title: T("chart.in", T("body.moon"), TransitText.signs(chart.signs(of: .moon))), note: T("chart.pillar.moon"),
-                text: T("meaning.moon", TransitText.signs(chart.signs(of: .moon)))) { AstroGlyph(planet: .moon, size: 20) }
+                text: TransitText.meaning(chart, .moon)) { AstroGlyph(planet: .moon, size: 20) }
             if let longitude = chart.ascendant {
                 let edge = AscendantEdge(birth: birth)
                 row("asc", title: T("chart.in", T("chart.asc"), TransitText.sign(Sign(longitude: longitude))),

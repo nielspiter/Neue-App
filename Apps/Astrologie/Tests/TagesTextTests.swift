@@ -118,6 +118,20 @@ final class TagesTextTests: XCTestCase {
         }
     }
 
+    /// Ausblick: Der Text für morgen (und jeden weiteren Tag) ist derselbe, den die App an diesem Tag zeigt, auch über die Zeitumstellung.
+    func testOutlookShowsExactlyWhatTheAppShowsOnThatDay() {
+        for i in stride(from: 0, to: 120, by: 5) {
+            let n = natal(i % 7)
+            let evening = vienna.date(from: DateComponents(year: 2027, month: 1, day: 1 + i, hour: 23, minute: 40))!
+            let outlook = Outlook.readings(natal: n, from: evening, calendar: vienna)
+            XCTAssertEqual(outlook.count, 7)
+            for (index, reading) in outlook.enumerated() {
+                let morning = vienna.date(from: DateComponents(year: 2027, month: 1, day: 2 + i + index, hour: 7))!
+                XCTAssertEqual(reading, DailyReading(natal: n, date: morning, calendar: vienna))
+            }
+        }
+    }
+
     func testTransitWindowContainsNowAndEndsOutsideOrb() {
         let n = natal(4), date = Date(timeIntervalSince1970: 1_798_000_000)
         let hits = Transits.today(natal: n, at: date, limit: 6)
