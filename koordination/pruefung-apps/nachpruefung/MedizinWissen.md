@@ -131,3 +131,68 @@ Keine gegenüber `38bdd2594` gefunden.
 ## 5. Nicht prüfbar
 Übersetzen des Stands und die 59 Tests, Trefferquote der Texterkennung auf echten, schiefen und handschriftlichen Seiten, Güte der KI-Karten, veröffentlichte KI-Anweisung, Käufe, Mitteilungen, Löschen in SwiftData am Gerät.
 **Wartet auf Fotos:** Lernkarte und Fallfrage vor und nach dem Aufdecken in größter Schrift, hell und dunkel; Schwärzen einer klinischen Seite; Ergebnis mit „bitte prüfen“; Runde mit mehreren Stellen auf einer Seite.
+
+# 28.12., Funktion nach Lauf 1
+Stand `514e5c1a890ba1d60c79b9da20ea0da16d73ab8e` gegen `c6dc4be75f26ff5cb1b8dbd7c3536d0e8c9e226d`. Eigener Arbeitsbaum, inzwischen entfernt. Gelesen, unter Linux nachgerechnet (Attrappen statt SwiftData), nicht mit Xcode gebaut.
+
+**Urteil: Funktion der App bestanden, kein schwerer und kein mittlerer Mangel in der App.** Offen bleiben die Rückfrage vor dem Entfernen eines Balkens (kommt aus dem Kern, hier nicht gezählt) und N6 als Bedingung vor dem Hochladen.
+**Kern-Commit `d582369ad`: so nicht in Rotstift übernehmen (mittel, siehe R1).** Für Briefklar nur kleine Lücken.
+
+## 1. Mängel aus der ersten Prüfung
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Schwärzung | behoben bis auf Kleines (M1, M2) und die Rückfrage | eigene Zeilen, Abschnitt 2 |
+| N2 Beleg | behoben, Rest klein (M3) | `Evidence.swift:8-21`, `Places.swift` `locate`: erfundenes Zitat, 7,5 statt 6,5 %, Foto 3 von 1 werden „bitte prüfen“; kein Treffer heißt „Auf deinem Foto nicht gefunden“; Begriffe tragen „Von der KI erklärt, bitte prüfen“ |
+| N3 Runde | behoben | `Deck.resting`, nachgerechnet: drei nicht fällige Stellen, erste „Nochmal“: grau 2, 2, 1, 0; auch im Quellenblatt und in VoiceOver |
+| N4 Karte ändern | behoben | `CardFields.write`: Stelle wird gelöscht und neu gesucht, alte Begründung fällt weg |
+| N5 ohne KI-Adresse | behoben | `AppRecipe.demoResult` ist im Verkaufsbau immer `nil`; `AnalysisClient.swift:111` wirft vor dem Senden, `ScanFlow.swift:678` (Zähler) wird nicht erreicht. Meldung stimmt |
+| N6 KI-Anweisung | **offen** (vom Bauer so gemeldet) | Sammelzweig `870de4ef400432dcd8a17221da86944d56ae6c23` hat Version 1, die App braucht Version 2 |
+| N7 C617.1 | behoben | `PrivacyInfo.xcprivacy`, Datei eingelesen: CA92.1 und C617.1 |
+| K1, K5, K13 Texte | behoben | 8 Sprachen; Datenschutzseite nennt Ausbildungsrichtung und Sprache |
+| K2 Aufzählung | behoben | „Fieber, Husten, Atemnot“ ganz verdeckt, auch über zwei Zeilen; englisches Beispiel ebenso |
+| K3, K4 Hinweis, Fotonummer | behoben | nachgerechnet: Hinweis bleibt, Foto 3 wird 0 |
+| K6 Lerntag | behoben | 23:59, 1:00, beide Zeitumstellungen, New York, Tokio, Auckland: fällig ab 4 Uhr am richtigen Kalendertag; „Nochmal“ auf die Minute |
+| K7 Lernplan | behoben | Beginn 14.12., Prüfung 23.03.: „Stoff sammeln“ endet immer am 13.02. |
+| K8, K9, K10, K11, K14 | behoben | gelesen: `AnkiExport.notes`, `StudyStore.delete` (Ordner stimmt mit `ResultCache.directory` überein), überall Fragen gezählt, `ownKeys`, `LearnView.press` |
+| K12 Neustart | behoben, neuer kleiner Fehler (M4) | Ablage nachgerechnet, Wiederöffnen nur gelesen |
+
+## 2. N1 mit eigenen Zeilen (vor Ansicht von Muster und Tests geschrieben)
+| Satz | vorher | jetzt |
+|---|---|---|
+| 107 Skriptzeilen, 8 Sprachen: schwarz | 31 | 18 |
+| 73 Patientenköpfe, 8 Sprachen: offen | 48 | 4 |
+
+Die Skriptzeilen sind absichtlich nah an Feldwörtern gewählt; die Quote gilt nicht für ein übliches Skript.
+Das Ziel „nichts Wichtiges schwarz, nichts offen“ ist also nicht ganz erreicht; der Bauer meldet mit seinen Zeilen 0 und 0.
+
+**Name mit Datum ohne Feldwort: klein.** Vor dem Senden sieht der Mensch das ganze Foto mit allen Balken und den Satz „Bitte keine echten Patientenunterlagen. Erkannte Angaben sind überdeckt, prüfe den Rest selbst“. Balken lassen sich ziehen, „So geht es hinaus“ zeigt genau das gesendete Bild. Dazu kommen Zustimmung, Kamera-Tipp und Datenschutzseite. Die App verspricht nirgends Vollständigkeit.
+
+## 3. Kern-Commit `d582369ad`, alt gegen neu
+Frage: Wird ein Name, der bisher geschwärzt wurde, jetzt nicht mehr geschwärzt? **Ja.**
+
+**R1 mittel, Rotstift (Stand `b048eff028d8029b7c593eab640aa8211eb1d86e`, eigene Wortliste):** Mehrzahl und zusammengesetzte Feldwörter fallen heraus.
+- Jetzt offen: „Namen: Lena, Max“, „Vornamen: …“, „Names: …“, „Students: …“, „Apellidos: García“, „Alumnos: …“, „Alunos: …“, „Élèves : …“, „Prénoms : …“, „Leerlingen: …“; ohne Doppelpunkt „Familienname Beispiel“, „Schülername Lena“, „Surname Smith“, „Voornaam Daan“, „Achternaam Jansen“; auch das Feldwort allein („Apellidos“, „Achternaam“, „Schülername“), wenn der Name handschriftlich daneben steht und als eigene Zeile erkannt wird.
+- Häufigkeit: Gruppenarbeit und gedruckte Namensfelder sind Alltag. Folge: Kindernamen gehen hinaus, wenn man die Vorschau nur durchwinkt.
+- Der Rotstift-Test `Lauf6Tests.swift:238` merkt es nicht: Er sucht selbst mit `contains` statt über `Redaction.rects`.
+- Lösung: Feldwort am Zeilenanfang auch als Wortende gelten lassen (`^\p{L}*wort(?!\p{L})`) und die Mehrzahlformen in `nameFields` und in Rotstifts Liste aufnehmen. Test: die Zeilen oben über `Redaction.rects`, alt schwarz = neu schwarz. Danach die Skriptzeilen von MedizinWissen erneut laufen lassen.
+- Gewollt frei geworden: „Klassenarbeit Nr. 2“, „Klassenlehrer: …“, „Klassenstufe 7“. Steht der Name in derselben Zeile („Klassenarbeit Lena Beispiel 7b“), bleibt er jetzt auch lesbar.
+
+**R2 klein, Briefklar (Stand `23295c1341d6656c698e01a908e08c0b9c82eb80`):** Kein Name betroffen. Offen werden Nummern: „Krankenversichertennummer (KVNR) A123…“, „… lautet A123…“, „… – A123…“, „Versichertennummern: …“, „Rentenversicherungsnummern 12“. Lösung: „krankenversichertennummer“ und Mehrzahl in die Liste, oder die Regel aus R1. In `letterFields` zusätzlich „Accountinhaber Erika Beispiel“, „Kundennummern 4711“, „Umsatzsteuernummer DE…“.
+
+## 4. Kleine Mängel in der App
+- **M1** Lernzeilen mit Feldwort und Doppelpunkt werden schwarz: „Patient: a 45-year-old man with chest pain“ (ebenso fr, es, it, pt, nl, pl), „Name: Diabetes mellitus Typ 1“, „Generic name: atorvastatin; brand name: Lipitor“, „Der Patient: Rechte und Pflichten“, dazu „Rudolf Virchow, geb. 1821“. Sichtbar und durch Antippen umkehrbar, sonst fehlen Karten zur Zeile. Lösung: „drug name“, „generic name“, „brand name“ ausnehmen; Feld nur am Zeilenanfang; nach „Patient:“ keine Schwärzung bei Artikel, Alter oder Kleinschreibung. „geb.“ mit bloßer Jahreszahl nicht.
+- **M2** Offen bleiben „Geb.dat.: 12-03-1950“ (war vorher schwarz), „NHS No: …“, „Nº historia clínica: …“, „Anschrift: …“. Ohne Doppelpunkt sind „Patient Müller, Hans“, „Patientin Erika Beispiel“, „Patientendaten: …“, „Versichertennummer (KVNR): A123“, „Fallnummer/Station 4711“, „MRN-1234“ jetzt offen, früher schwarz. Klein aus denselben Gründen wie in Abschnitt 2. Lösung: Formen ergänzen; „patient“/„patientin“ am Zeilenanfang vor „Nachname, Vorname“ oder vor Alter/Datum zählen lassen.
+- **M3** Belegprüfung vergleicht nur Zahlen. Skript „Kalium ist bei Addison erhöht“, Zitat und Antwort der KI „erniedrigt“: kein „bitte prüfen“, und das Quellenblatt zeigt den falschen Satz in Anführungszeichen (vier von fünf Wörtern reichen als Treffer). Das Foto daneben zeigt das Richtige. Selten, weil die KI wörtlich zitieren soll. Lösung: fehlt ein Inhaltswort des Zitats auf dem Foto, Wortlaut des Fotos zeigen und markieren. Umgekehrt markiert die App unnötig bei „3 Lappen“ gegen „drei Lappen“ und bei falsch gelesenem „CO₂“.
+- **M4 neu** Prüfung abbrechen: `ExamView.swift` setzt `isFinished = true` vor dem Schließen, deshalb erscheint beim Herunterfahren kurz die Auswertung mit den Lösungen. Nur gelesen. Lösung: eigenes Kennzeichen „verworfen“ statt `isFinished`. Test: Kennzeichen, danach wird kein Stand mehr abgelegt.
+
+## 5. Datenbank, Tests, Übersetzen
+- **Alte Datenbank:** neue Felder `evidenceChecked` und `dueZone` haben Vorgaben, keine Umbenennung, keine neue Klasse, kein entferntes Feld. Nach Lesart ohne Verlust; mit einer echten alten Datei nicht geprüft, ein Test fehlt. Alte Karten ohne Zeitzone behalten ihren Termin. Schon als geprüft bestätigte alte Karten können einmal wieder „bitte prüfen“ tragen (vom Bauer genannt).
+- **Tests:** drei neue Dateien, kein alter Test geändert oder entfernt. Es fehlen: alte Datenbank, ganzer Ablauf ohne KI-Adresse, Abbruch der Prüfung, Schwärzung mit den Listen von Rotstift und Briefklar.
+- **Übersetzen:** `swiftc -parse` für alle Quellen und Tests ohne Fehler; Rechenteile unter Linux übersetzt. In den geänderten Ansichten beim Lesen kein Typfehler gefunden. `check_strings.py`: „Übersetzungen OK“. KI-Rezept unverändert gegenüber der ersten Prüfung.
+
+## 6. Verlorene Funktionen
+Keine gefunden.
+
+## 7. Nicht prüfbar
+Xcode-Bau und Testlauf, Texterkennung auf echten Seiten (die Schwärzung liest nur Deutsch und Englisch, andere Sprachen können Akzente verlieren), Wiederöffnen nach Beenden durch iOS, Umstellung einer echten alten Datenbank, veröffentlichte KI-Anweisung.
+**Wartet auf Fotos:** Schwärzen mit neuem Hinweis in größter Schrift, Karte „Auf deinem Foto nicht gefunden“, Runde mit grauen Streifen, Fallfrage ohne Begründung.
