@@ -314,7 +314,14 @@
 "reading.chosen" = "Scelto: %@";
 "reading.open" = "Margino non può inserirlo o valutarlo con certezza. La risposta sul foglio è giusta?";
 "remark.right" = "Letto così, confermato a mano come giusto.";
-"remark.wrong" = "Letto così, ma sul foglio non è giusto.";
+"remark.wrong" = "Letto così, segnato a mano come sbagliato.";
+"open.doubt.sameValue" = "Le due scritture hanno lo stesso valore, ma l'IA non l'ha segnata come giusta. Guarda che cosa era richiesto, per favore.";
+"form.reduced" = "Il valore è giusto, ma andava semplificato.";
+"form.decimal" = "Il valore è giusto, ma era richiesto un numero decimale.";
+"form.mixed" = "Il valore è giusto, ma era richiesto un numero misto.";
+"form.fraction" = "Il valore è giusto, ma era richiesta una frazione.";
+"form.unit" = "Il valore è giusto, ma l'unità richiesta era %@.";
+"child.way.doubt" = "L'app può sbagliare. Se hai dubbi, chiedi.";
 "remark.solution" = "La soluzione dell'IA (%@) non torna con il calcolo. Per favore rifai il calcolo.";
 "task.decide.partly" = "In parte (%@)";
 "source.open" = "Vedi il foglio";

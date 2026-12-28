@@ -172,6 +172,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case computed
         /// Antwort und Lösung sind gleich, trotzdem nicht als richtig gewertet (nicht nachgerechnet).
         case same
+        /// Gleicher Wert, nur anders geschrieben („6/8“ und „3/4“), trotzdem nicht als richtig gewertet.
+        case sameValue
         /// Antwort und Lösung sind verschieden, trotzdem als richtig gewertet (nicht nachgerechnet).
         case differs
         /// Die Aufgabe lässt sich verschieden lesen, und die Antwort oder Lösung passt nicht zur üblichen Lesart („6 : 1/2 = 3“).
@@ -295,7 +297,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case none = ""
         /// Als richtig bestätigt, obwohl etwas anderes gelesen wurde.
         case right
-        /// Gelesen wurde das Richtige, auf dem Blatt stimmt es nicht.
+        /// Von Hand als falsch gewertet, obwohl das Richtige gelesen wurde.
         case wrong
     }
 
@@ -308,6 +310,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var remarks: [String] {
         guard !excluded else { return [] }
         var list = chosenReading.isEmpty ? [] : [T("reading.chosen", chosenReading)]
+        // Nie zugleich „von Hand als falsch“: Der Wert stimmt ja, nur die verlangte Form fehlt.
+        if !needsCheck, verdict != .correct, let form = RequiredForm.missing(in: self) { return list + [form.note] }
         if !needsCheck && remark != .none { list.append(T("remark.\(remark.rawValue)")) }
         return list
     }

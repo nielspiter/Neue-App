@@ -149,7 +149,7 @@ extension TaskResult {
     var partlyTitle: String { T("task.decide.partly", pointsText(pointsAwarded, pointsMax)) }
 }
 
-/// Vermerke zur gelesenen Antwort („So gelesen, auf dem Blatt stimmt es nicht.“), klein unter der Antwort.
+/// Vermerke zur gelesenen Antwort („So gelesen, von Hand als falsch gewertet.“), klein unter der Antwort.
 struct RemarkLines: View {
     let task: TaskResult
 

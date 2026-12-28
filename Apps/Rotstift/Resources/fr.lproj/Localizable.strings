@@ -314,7 +314,14 @@
 "reading.chosen" = "Choisi : %@";
 "reading.open" = "Margino ne peut pas l'insérer ou l'évaluer avec certitude. La réponse sur la feuille est-elle juste ?";
 "remark.right" = "Lu ainsi, confirmé comme juste à la main.";
-"remark.wrong" = "Lu ainsi, mais sur la feuille ce n'est pas juste.";
+"remark.wrong" = "Lu ainsi, compté comme faux à la main.";
+"open.doubt.sameValue" = "Les deux écritures ont la même valeur, mais l'IA ne l'a pas comptée comme juste. Vérifiez ce qui était demandé, s'il vous plaît.";
+"form.reduced" = "La valeur est juste, mais il fallait simplifier.";
+"form.decimal" = "La valeur est juste, mais il fallait un nombre décimal.";
+"form.mixed" = "La valeur est juste, mais il fallait un nombre mixte.";
+"form.fraction" = "La valeur est juste, mais il fallait une fraction.";
+"form.unit" = "La valeur est juste, mais l'unité demandée était %@.";
+"child.way.doubt" = "L'appli peut se tromper. En cas de doute, demande à quelqu'un.";
 "remark.solution" = "La solution de l'IA (%@) ne correspond pas au calcul. Merci de refaire le calcul.";
 "task.decide.partly" = "En partie (%@)";
 "source.open" = "Voir la feuille";

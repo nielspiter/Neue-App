@@ -314,7 +314,14 @@
 "reading.chosen" = "Wybrano: %@";
 "reading.open" = "Margino nie może tego pewnie wstawić ani ocenić. Czy odpowiedź na kartce jest poprawna?";
 "remark.right" = "Tak odczytano, ręcznie potwierdzono jako poprawne.";
-"remark.wrong" = "Tak odczytano, ale na kartce to się nie zgadza.";
+"remark.wrong" = "Tak odczytano, ręcznie oznaczono jako błędne.";
+"open.doubt.sameValue" = "Oba zapisy mają tę samą wartość, a mimo to AI nie uznała odpowiedzi za poprawną. Sprawdź proszę, o co pytano.";
+"form.reduced" = "Wartość się zgadza, ale trzeba było skrócić.";
+"form.decimal" = "Wartość się zgadza, ale pytano o ułamek dziesiętny.";
+"form.mixed" = "Wartość się zgadza, ale pytano o liczbę mieszaną.";
+"form.fraction" = "Wartość się zgadza, ale pytano o ułamek zwykły.";
+"form.unit" = "Wartość się zgadza, ale pytano o jednostkę %@.";
+"child.way.doubt" = "Aplikacja może się mylić. Jeśli masz wątpliwości, zapytaj.";
 "remark.solution" = "Rozwiązanie AI (%@) nie pasuje do działania. Przelicz to proszę samodzielnie.";
 "task.decide.partly" = "Częściowo (%@)";
 "source.open" = "Zobacz kartkę";

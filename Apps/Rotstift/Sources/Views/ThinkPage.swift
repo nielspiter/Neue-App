@@ -229,6 +229,7 @@ struct ThinkPage: View {
                         VStack(alignment: .leading, spacing: 6) {
                             BlockTitle(T("child.way"))
                             WayPicture(question: task.question, text: wayText)
+                            Text(T("child.way.doubt")).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 6)
                         }
                         .accessibilityElement(children: .combine)
                     }
