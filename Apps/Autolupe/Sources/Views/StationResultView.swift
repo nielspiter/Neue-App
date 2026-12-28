@@ -48,7 +48,7 @@ struct StationResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 photos
                 VStack(alignment: .leading, spacing: 0) {
-                    if station == .interior, !output.isInconclusive { HandbrakeQuestion(inspectionID: inspectionID).padding(.bottom, 16) }
+                    if station == .interior, !output.isInconclusive { LampQuestions(inspectionID: inspectionID).padding(.bottom, 16) }
                     if !stops.isEmpty { StopNotice(stops: stops).padding(.bottom, 16) }
                     if let finding = selected {
                         detail(finding)
@@ -329,8 +329,8 @@ struct WarningLights: View {
         let active = inspection?.warningLights ?? []
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(Set(inspection?.record(.interior).warningLights ?? [])).sorted(), id: \.self) { name in
-                // Zur Bremsleuchte steht oben die Frage mit eigenen Antworten.
-                if let inspection, !inspection.handbrakeQuestions.contains(name) {
+                // Wozu die App fragt, das steht oben mit eigenen Antworten.
+                if let inspection, !inspection.handbrakeQuestions.contains(name), !inspection.manualQuestions.contains(name) {
                     row(name, isOn: active.contains(name), inspection)
                 }
             }
@@ -342,6 +342,9 @@ struct WarningLights: View {
             if isOn {
                 if inspection.isStopLight(name) {
                     Label(T("issue.lights", name), systemImage: "exclamationmark.octagon.fill").lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                } else if inspection.isOpening(name) {
+                    Text(T("lamp.open", name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    Text(T(inspection.lampHint(name))).lupe(.body).foregroundStyle(Lupe.mute)
                 } else {
                     IssueLine(text: T("issue.lights", name))
                     Text(T(inspection.lampHint(name))).lupe(.body).foregroundStyle(Lupe.mute)

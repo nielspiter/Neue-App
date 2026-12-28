@@ -80,6 +80,8 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     var warningLights: [String]
     /// Farbe je Leuchte in derselben Reihenfolge; leer bei älteren Fassungen der KI-Anweisung.
     var warningLightColors: [String]
+    /// Kennung je Leuchte (`LampKind`), ebenso.
+    var warningLightKinds: [String]
     var retakeTip: String
     var answer: String
     /// Lackfarbe („blue“, „unknown“ …).
@@ -95,6 +97,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         case odometerKm = "odometer_km"
         case warningLights = "warning_lights"
         case warningLightColors = "warning_light_colors"
+        case warningLightKinds = "warning_light_kinds"
         case retakeTip = "retake_tip"
         case answer
         case paintColor = "paint_color"
@@ -102,7 +105,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
 
     init(isVehicle: Bool = true, summary: String = "", findings: [Item] = [], treadVisible: Bool = false,
          treadFrontMm: Double = 0, treadRearMm: Double = 0, odometerVisible: Bool = false, odometerKm: Double = 0,
-         warningLights: [String] = [], warningLightColors: [String] = [], retakeTip: String = "", answer: String = "",
+         warningLights: [String] = [], warningLightColors: [String] = [], warningLightKinds: [String] = [], retakeTip: String = "", answer: String = "",
          paintColor: String = "") {
         self.isVehicle = isVehicle
         self.summary = summary
@@ -114,6 +117,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         self.odometerKm = odometerKm
         self.warningLights = warningLights
         self.warningLightColors = warningLightColors
+        self.warningLightKinds = warningLightKinds
         self.retakeTip = retakeTip
         self.answer = answer
         self.paintColor = paintColor
@@ -131,6 +135,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         odometerKm = (try? c.decode(Double.self, forKey: .odometerKm)) ?? 0
         warningLights = (try? c.decode([String].self, forKey: .warningLights)) ?? []
         warningLightColors = (try? c.decode([String].self, forKey: .warningLightColors)) ?? []
+        warningLightKinds = (try? c.decode([String].self, forKey: .warningLightKinds)) ?? []
         retakeTip = (try? c.decode(String.self, forKey: .retakeTip)) ?? ""
         answer = (try? c.decode(String.self, forKey: .answer)) ?? ""
         paintColor = (try? c.decode(String.self, forKey: .paintColor)) ?? ""
@@ -140,6 +145,13 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     var lightColors: [String: String] {
         guard warningLightColors.count == warningLights.count else { return [:] }
         return Dictionary(zip(warningLights, warningLightColors).filter { ["red", "yellow"].contains($1) }) { $0 == "red" ? $0 : $1 }
+    }
+
+    /// Kennungen je Leuchte. Doppelt genannt mit zwei Kennungen gilt keine: Dann entscheidet der Name.
+    var lightKinds: [String: String] {
+        guard warningLightKinds.count == warningLights.count else { return [:] }
+        let pairs = zip(warningLights, warningLightKinds).filter { LampKind(rawValue: $1) != nil }
+        return Dictionary(grouping: pairs) { $0.0 }.compactMapValues { list in Set(list.map(\.1)).count == 1 ? list[0].1 : nil }
     }
 
     /// Profiltiefe nur, wenn sichtbar und plausibel (0–12 mm).

@@ -499,22 +499,33 @@ struct StopNotice: View {
     }
 }
 
-/// Frage vor dem Urteil: Im Stand leuchtet die Bremsleuchte bei jedem Auto mit angezogener Handbremse.
-struct HandbrakeQuestion: View {
+/// Fragen vor dem Urteil: Im Stand leuchtet die Bremsleuchte bei jedem Auto mit angezogener Handbremse, und eine unbekannte rote Leuchte klärt
+/// nur das Handbuch.
+struct LampQuestions: View {
     @Environment(GarageStore.self) private var store
     let inspectionID: UUID
 
     var body: some View {
-        let names = store.inspection(inspectionID)?.handbrakeQuestions ?? []
-        if !names.isEmpty {
+        if let inspection = store.inspection(inspectionID), inspection.asksAboutLights {
             VStack(alignment: .leading, spacing: 14) {
-                ForEach(names, id: \.self) { row($0) }
+                ForEach(inspection.handbrakeQuestions, id: \.self) { handbrake($0) }
+                ForEach(inspection.manualQuestions, id: \.self) { manual($0) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func row(_ name: String) -> some View {
+    private func manual(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            IssueLine(text: T("lamp.look", name))
+            Text(T("lamp.look.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+            answer(T("lamp.look.yes")) { store.confirmLight(name, in: inspectionID) }
+            answer(T("lamp.look.no")) { store.calmLight(name, in: inspectionID) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func handbrake(_ name: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("issue.lights", name)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
             Text(T("lamp.ask")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)

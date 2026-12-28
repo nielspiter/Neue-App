@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Profil arrière mesuré par vous.";
 "tread.uncheck" = "Finalement pas mesuré";
 "scan.extra.rear" = "Encore une photo : pneus arrière";
+"lamp.look" = "À clarifier d'abord : %@. Arrêtez-vous et cherchez ce voyant dans le manuel avant de repartir.";
+"lamp.look.ask" = "Que dit le manuel ?";
+"lamp.look.yes" = "Ne pas continuer à rouler";
+"lamp.look.no" = "Rouler reste autorisé";
+"lamp.open" = "Encore ouvert : %@";
+"lamp.open.hint" = "Ce n'est pas un défaut. Fermez et vérifiez à nouveau si le voyant s'éteint.";
+"lamp.close" = "Fermé, voyant éteint";

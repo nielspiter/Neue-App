@@ -8,6 +8,8 @@ enum WarningLamp {
         case check
         /// Farbe nicht bekannt: beide Fälle erklären.
         case unknown
+        /// Rot ohne bekannten Namen, oder Name und Kennung widersprechen sich: anhalten, im Handbuch nachsehen, dann antworten.
+        case look
         /// Handbremse: erst fragen, ob die Leuchte beim Lösen ausgeht. Im Stand brennt sie bei jedem gesunden Auto.
         case ask
         /// Rot (Öldruck, Bremse, Kühlmittel, Batterie/Ladung) oder ausdrücklich rot.
@@ -15,17 +17,6 @@ enum WarningLamp {
     }
 
     static func level(_ name: String) -> Level { parts(name).map(single).max { $0.rawValue < $1.rawValue } ?? .unknown }
-
-    /// Stufe mit der Farbe, die die KI gesehen hat (ab Fassung 6 der KI-Anweisung; ohne sie gilt der Name allein). Rot hebt an, Gelb klärt nur
-    /// Unbekanntes: Eine falsch gelesene Farbe darf eine Gefahr nie kleiner machen.
-    static func level(_ name: String, color: String?) -> Level {
-        let level = level(name)
-        switch color {
-        case "red": return level == .ask || matches(cleaned(name), harmlessRed) ? level : .stop
-        case "yellow": return level == .unknown ? .check : level
-        default: return level
-        }
-    }
 
     /// Geht es um die Bremse selbst (nicht um ABS oder einen Assistenten)?
     static func isBrake(_ name: String) -> Bool {
@@ -47,18 +38,21 @@ enum WarningLamp {
         return serious.contains(handbrakePart) || !serious.contains { matches($0, fluid) || matches($0, oil) || matches($0, #"remolie|bremsoel"#) }
     }
 
-    /// Meldet `new` dieselbe Warnung wie die rote Leuchte `old` („Öldruck“, „Öldruckwarnleuchte“)? Nur dann ersetzt sie die alte. Eine harmlosere mit
-    /// ähnlichem Namen („Ölwechsel fällig“) tut das nie, auch keine, die sich mit der Handbremse erklären lässt, wenn das für die alte nicht gilt.
-    static func replaces(_ old: String, with new: String, isStop: Bool = false) -> Bool {
-        let a = cleaned(old), b = cleaned(new)
-        if a == b { return true }
-        // Rot nur durch die gesehene Farbe: Dann muss auch der neue Name für sich ein Stopp sein.
-        let needed = isStop && level(old) != .ask ? .stop : level(old)
-        guard level(new).rawValue >= needed.rawValue, isLitByHandbrake(old) || !isLitByHandbrake(new) else { return false }
-        let topics = [oil, brake, coolant, battery].filter { matches(a, $0) }
-        // Jedes Thema der alten Leuchte muss die neue nennen: „Bremse, Öldruck“ ist mehr als „Bremse“.
-        return !topics.isEmpty && topics.allSatisfy { matches(b, $0) }
+    /// Themen, an denen dieselbe Warnung unter anderem Namen zu erkennen ist.
+    fileprivate static func topics(_ name: String) -> Set<Topic> {
+        let text = cleaned(name)
+        return Set([(oil, Topic.oil), (brake, .brake), (coolant, .coolant), (battery, .battery)].filter { matches(text, $0.0) }.map(\.1))
     }
+
+    fileprivate enum Topic { case oil, brake, coolant, battery }
+
+    /// Tür, Haube oder Klappe: einfach schließen.
+    static func isOpening(_ name: String) -> Bool { !parts(name).isEmpty && parts(name).allSatisfy { matches($0, opening) && single($0) == .check } }
+
+    /// Auch rot harmlos: Airbag, Gurt, Tür, Schlüssel, Birne, Service, Wegfahrsperre, Abstandswarnung.
+    fileprivate static func isHarmlessRed(_ name: String) -> Bool { matches(cleaned(name), harmlessRed) }
+
+    fileprivate static func isSameName(_ a: String, _ b: String) -> Bool { cleaned(a) == cleaned(b) }
 
     /// Erinnerung statt Störung: Ölwechsel, Service.
     static func isService(_ name: String) -> Bool { matches(cleaned(name), service) && level(name) == .check }
@@ -91,7 +85,9 @@ enum WarningLamp {
     }
 
     private static func single(_ text: String) -> Level {
-        if matches(text, beltOrDoor) { return .check }
+        let isSerious = [oil, brake, coolant, battery].contains { matches(text, $0) }
+        // „Mala presión de aceite“ ist keine offene „mala“.
+        if matches(text, belt) || (matches(text, opening) && !isSerious) { return .check }
         if text == handbrakePart { return .ask }
         if matches(text, red) { return .stop }
         if matches(text, yellow) || matches(text, wear) || matches(text, assistants) || matches(text, key) || matches(text, bulb) { return .check }
@@ -99,8 +95,8 @@ enum WarningLamp {
         if matches(text, oil), matches(text, service) || matches(text, oilLevel), !matches(text, pressure), !matches(text, brake),
            !matches(text, #"temperat"#) { return .check }
         if matches(text, otherTemperature) { return .check }
-        if [oil, brake, coolant, battery].contains(where: { matches(text, $0) }) { return .stop }
-        return matches(text, known) ? .check : .unknown
+        if isSerious { return .stop }
+        return matches(text, known) || matches(text, guards) ? .check : .unknown
     }
 
     private static func folded(_ name: String) -> String {
@@ -124,20 +120,122 @@ enum WarningLamp {
     private static let assistants = #"\babs\b|anti-?\s?(?:blo[ck]|lock)|notbrems|bremsassist|brake assist|emergency brak|freinage d.?urgence|frenad[ao] de emergencia|frenata di? ?.?emergenza|travagem de emerg|noodrem|hamowania awar"#
     /// Belagverschleiß ist eine Service-Meldung; ein ernster Fund an der Bremse stoppt trotzdem (`Inspection.driveStops`).
     private static let handbrake = #"(?:hand|feststell|park)brems|(?:parking|park|hand) ?brak|\bepb\b|electronic parking|frein\w* (?:a main|a mano|de stationnement|de parking)|\bfren\w* (?:de mano|a mano|de estacionamiento|di stazionamento|manuale)|(?:travao|freio) (?:de mao|de estacionamento)|(?:hand|parkeer)rem|hamul\w* (?:reczn|postoj)"#
-    private static let bulb = #"bremslicht|brems\w*birne|remlicht|\bbulb|gluhlampe|gluhbirne|ampoule|bombilla|lampadina|lampada (?:fundida|queimada)|gloeilamp|zarowk|brake lights? (?:out|fault|defect|blown)"#
+    private static let bulb = #"bremslicht|brems\w*birne|remlicht|\bbulb|gluhlampe|gluhbirne|bremsleuchte\w* (?:\w+ ){0,2}(?:ausgefallen|defekt|kaputt)|ampoule|bombilla|lampadina|lampada (?:fundida|queimada)|gloeilamp|zarowk|brake lights? (?:out|fault|defect|blown)"#
         + #"|\b(?:luz|luces|luc[ei]|lampada|swiatl\w*) (?:\w+ ){0,3}(?:fundid|guast|queimad|fulminat|bruciat|przepal|spalon|defect|averiad|avariad|uszkodz)"#
     private static let service = #"wechsel|service|wartung|inspektion|\bchange|vidange|cambio|\btroca|mudanca|ververs|wymian|fallig|\bdue\b|entretien|mantenimiento|manutenzion|manutenc|tagliando|revision|revisao|onderhoud|przeglad|serwis"#
     private static let fluid = #"flussig|fluid|liquid|vloei|plyn"#
     /// Bei vielen Autos immer rot, ohne dass man deshalb anhalten müsste.
-    private static let harmlessRed = #"airbag|\bsrs\b|"# + [beltOrDoor, key, bulb, service].joined(separator: "|")
+    private static let harmlessRed = #"airbag|\bsrs\b|"# + [belt, opening, key, bulb, service, guards].joined(separator: "|")
     private static let oilLevel = #"stand|level|niveau|nivel|livello|peil|poziom"#
     private static let pressure = #"druck|pressure|press[aeio]|presion|cisnien"#
     /// Temperaturen, die nichts über die Kühlung des Motors sagen: draußen und im Abgas.
     private static let otherTemperature = #"(?=.*temperat)(?:.*(?:au(?:ss|ß)en|abgas|exhaust|outside|ambient|exterieur|echappement|exterior|escape|esterna|scarico|externa|buiten|uitlaat|zewnetrz|spalin))"#
-    private static let wear = #"belag|\bpads?\b|plaquette|pastiglie|pastilla|pastilha|blokken|klock"#
-    private static let beltOrDoor = #"gurt|seat ?belt|ceinture|cintur|gordel|\bpas(?:y|ow)?\b|\btur(?:en)?\b|\bdoors?\b|\bportes?\b|puerta|\bport[ae]\b|portiera|deur|drzwi"#
+    private static let wear = #"belag|\bpads?\b|plaquette|pastiglie|pastilla|pastilha|blokken|klock|lining|garniture|\bforros?\b|remvoering|okladzin|bremsscheib|brake dis[ck]|verschliss|verschleiss|verschleiß|\bworn\b"#
+    private static let belt = #"gurt|seat ?belt|ceinture|cintur|gordel|\bpas(?:y|ow)?\b"#
+    /// Türen, Haube, Kofferraum, Heckklappe. Nicht die Drosselklappe: „Klappe“ zählt nur allein oder am Heck.
+    private static let opening = #"\btur(?:en)?\b|\bdoors?\b|\bportes?\b|puerta|\bport[ae]\b|portiera|deur|drzwi"#
+        + #"|\bhaube|motorhaube|kofferraum|heckklappe|\bklappe|\bbonnet|\bhood\b|\bboot\b|\btrunk|tailgate|liftgate|\bcoffre|\bcapot|\bhayon|maletero|\bcapo\b"#
+        + #"|\bporton|cofano|bagagliaio|portellone|\bmala aberta|^mala$|bagageira|kofferbak|motorkap|achterklep|\bmask[aiy]\b|bagaznik|\bklap[ay]\b"#
+    /// Wegfahrsperre und Abstandswarnung.
+    private static let guards = #"wegfahrsperr|immobili[sz]|imobiliz|inmoviliz|anti-?demarrage|startonderbrek|startblokk|abstandswarn|distance (?:warn|alert)"#
+        + #"|(?:alerte|avertissement) (?:de )?distance|(?:aviso|alerta|avviso|allarme) (?:de |di )?distan|afstandswaarsch|odleglosc"#
     private static let key = #"schlussel|\bkey|\bcle\b|llave|chiave|chave|sleutel|klucz"#
     private static let known = #"airbag|\bsrs\b|\bes[pc]\b|\bdsc\b|traction|traktion|traccion|trazione|tracao|motor|engine|moteur|silnik|\bmil\b|reifendruck|tpms|rdks|ty?i?re pressure|pneu|bandenspanning|opon|partikel|\bdpf\b|\bfap\b|vorgluh|glow|adblue|service|wartung|vidange|entretien|mantenimiento|manutenzion|manutenc|tagliando|onderhoud|przeglad|serwis|inspektion|tank|fuel|kraftstoff|startautomatik"#
+}
+
+/// Feste Kennung einer Leuchte aus der KI-Anweisung (ab Fassung 6). „unknown“ und Unbekanntes haben keine.
+enum LampKind: String, Sendable, CaseIterable {
+    case oilPressure = "oil_pressure"
+    case brake
+    case parkingBrake = "parking_brake"
+    case brakePads = "brake_pads"
+    case coolant, battery, engine, airbag
+    /// Tür, Haube oder Klappe offen.
+    case door
+    case brakeLightBulb = "brake_light_bulb"
+    case service
+    case tirePressure = "tire_pressure"
+    case immobilizer
+    case distance = "distance_warning"
+    /// Keine davon. Das ist keine Entwarnung: Es gilt der Name.
+    case other
+
+    /// `nil`: keine Aussage.
+    fileprivate var level: WarningLamp.Level? {
+        switch self {
+        case .oilPressure, .brake, .coolant, .battery: return .stop
+        case .parkingBrake: return .ask
+        case .other: return nil
+        default: return .check
+        }
+    }
+
+    fileprivate var isHarmlessRed: Bool { [.airbag, .door, .brakeLightBulb, .service, .immobilizer, .distance].contains(self) }
+
+    fileprivate var topic: WarningLamp.Topic? {
+        switch self {
+        case .oilPressure: return .oil
+        case .brake, .parkingBrake: return .brake
+        case .coolant: return .coolant
+        case .battery: return .battery
+        default: return nil
+        }
+    }
+}
+
+/// Eine Leuchte mit allem, was bekannt ist: Name, gesehene Farbe, Kennung. Aus Name und Kennung gilt die vorsichtigere Seite; sagt nur eine
+/// „Gefahr“, fragt die App nach, statt sofort zu stoppen. Ohne Kennung (ältere Antworten) entscheiden Name und Farbe.
+struct LampSign: Hashable, Sendable {
+    let name: String
+    var color: String?
+    var kind: LampKind?
+
+    var level: WarningLamp.Level {
+        let word = WarningLamp.level(name), said = kind?.level
+        // Beide Seiten nennen die Bremse, eine davon nur die Handbremse: Die Frage zur Handbremse klärt es.
+        if word == .ask { return said == .stop && kind != .brake ? .look : .ask }
+        if said == .ask {
+            if word != .stop { return .ask }
+            return WarningLamp.isLitByHandbrake(name) ? .ask : .look
+        }
+        if word == .stop || said == .stop {
+            // Ein unbekannter Name oder eine fehlende Kennung widerspricht nicht.
+            let isDisputed = word == .stop ? said == .check : word == .check
+            return isDisputed && !isAlarmingRed ? .look : .stop
+        }
+        if isAlarmingRed { return kind == nil && word == .check ? .stop : .look }
+        return word == .unknown ? said ?? .unknown : word
+    }
+
+    /// Rot, das etwas sagt: nicht bei Leuchten, die immer rot sind.
+    private var isAlarmingRed: Bool { color == "red" && kind?.isHarmlessRed != true && !(WarningLamp.level(name) == .check && WarningLamp.isHarmlessRed(name)) }
+
+    /// Kann sie nur wegen der Handbremse brennen? Dann fragt die App danach.
+    var isLitByHandbrake: Bool {
+        switch level {
+        case .ask: return true
+        case .stop: return WarningLamp.isLitByHandbrake(name) || (kind == .brake && WarningLamp.level(name) == .unknown)
+        default: return false
+        }
+    }
+
+    /// Tür, Haube oder Klappe offen: kein Mangel.
+    var isOpening: Bool {
+        guard level == .check else { return false }
+        return WarningLamp.isOpening(name) ? kind == nil || kind == .other || kind == .door : kind == .door && WarningLamp.level(name) == .unknown
+    }
+
+    /// Meldet `new` dieselbe Warnung? Nur dann ersetzt sie diese hier. Eine harmlosere mit ähnlichem Namen („Ölwechsel fällig“ nach „Öldruck“) tut
+    /// das nie, auch keine, die sich mit der Handbremse erklären lässt, wenn das für diese nicht gilt. `isConfirmed`: laut Nutzer ein Stopp.
+    func isReplaced(by new: LampSign, isConfirmed: Bool = false) -> Bool {
+        if WarningLamp.isSameName(name, new.name) { return true }
+        let needed: WarningLamp.Level = isConfirmed && !isLitByHandbrake ? .stop : level
+        guard new.level.rawValue >= needed.rawValue, isLitByHandbrake || !new.isLitByHandbrake else { return false }
+        // Jedes Thema muss wieder vorkommen: „Bremse, Öldruck“ ist mehr als „Bremse“.
+        return !topics.isEmpty && topics.isSubset(of: new.topics)
+    }
+
+    private var topics: Set<WarningLamp.Topic> { WarningLamp.topics(name).union(kind?.topic.map { [$0] } ?? []) }
 }
 
 /// Grund, nicht (weiter) zu fahren. Steht vor allem anderen an Station, Garage, Bericht, Checkliste und PDF.
@@ -211,36 +309,61 @@ extension Inspection {
 
     private func isConfirmed(_ light: String) -> Bool { (record(.interior).confirmedLights ?? []).contains(light) }
 
-    /// Stufe einer Leuchte samt der gesehenen Farbe.
-    func lampLevel(_ light: String) -> WarningLamp.Level { WarningLamp.level(light, color: record(.interior).lightColors?[light]) }
+    /// Die Leuchte mit Farbe und Kennung.
+    func sign(_ light: String) -> LampSign {
+        let record = record(.interior)
+        return LampSign(name: light, color: record.lightColors?[light], kind: record.lightKinds?[light].flatMap(LampKind.init(rawValue:)))
+    }
+
+    /// Stufe einer Leuchte; „laut Handbuch weiterfahren“ macht aus einer offenen Frage eine gewöhnliche Leuchte.
+    func lampLevel(_ light: String) -> WarningLamp.Level {
+        let level = sign(light).level
+        return level == .look && record(.interior).calmLights?.contains(light) == true ? .check : level
+    }
+
+    func isOpening(_ light: String) -> Bool { !isStopLight(light) && sign(light).isOpening }
+
+    /// Leuchten, die etwas zu klären geben. Eine offene Tür oder Haube gehört nicht dazu.
+    var openLights: [String] { warningLights.filter { !isOpening($0) } }
 
     /// Texte zur Leuchte. Antworten, die zu ihr passen: Eine Erinnerung an den Service geht nicht mit dem Motorstart aus.
     func lampHint(_ light: String) -> String {
+        if isOpening(light) { return "lamp.open.hint" }
         if WarningLamp.isOilLevel(light) { return "lamp.oil.hint" }
-        if WarningLamp.isService(light) { return "lamp.service.hint" }
+        if isService(light) { return "lamp.service.hint" }
         return lampLevel(light) == .unknown ? "result.warnings.unknown" : "result.warnings.hint"
     }
 
     func lampAction(_ light: String, isOn: Bool) -> String {
         guard isOn else { return "result.warnings.on" }
-        if WarningLamp.isLitByHandbrake(light) { return "lamp.ask.no" }
+        if sign(light).isLitByHandbrake { return "lamp.ask.no" }
+        if isOpening(light) { return "lamp.close" }
         return isReminder(light) ? "lamp.settle" : "result.warnings.off"
     }
 
     func lampDone(_ light: String) -> String {
-        if WarningLamp.isLitByHandbrake(light) { return "lamp.released" }
-        return isReminder(light) ? "lamp.settled" : "result.warnings.cleared"
+        if sign(light).isLitByHandbrake { return "lamp.released" }
+        return isReminder(light) || isOpening(light) ? "lamp.settled" : "result.warnings.cleared"
     }
 
-    private func isReminder(_ light: String) -> Bool { !isStopLight(light) && (WarningLamp.isService(light) || WarningLamp.isOilLevel(light)) }
+    private func isService(_ light: String) -> Bool {
+        WarningLamp.isService(light) || (sign(light).kind == .service && WarningLamp.level(light) == .unknown)
+    }
 
-    /// Rote Leuchte, oder Handbremsleuchte, die auch bei gelöster Handbremse brennt.
+    private func isReminder(_ light: String) -> Bool { !isStopLight(light) && (isService(light) || WarningLamp.isOilLevel(light)) }
+
+    /// Rote Leuchte, oder eine, die laut Nutzer ein Stopp ist (brennt bei gelöster Handbremse, steht so im Handbuch).
     func isStopLight(_ light: String) -> Bool { lampLevel(light) == .stop || isConfirmed(light) }
 
-    private func asksHandbrake(_ light: String) -> Bool { WarningLamp.isLitByHandbrake(light) && !isConfirmed(light) }
+    private func asksHandbrake(_ light: String) -> Bool { sign(light).isLitByHandbrake && !isConfirmed(light) }
 
     /// Leuchten, zu denen die App vor dem Urteil fragt: „Leuchtet das auch bei gelöster Handbremse?“
     var handbrakeQuestions: [String] { record(.interior).done ? warningLights.filter(asksHandbrake) : [] }
+
+    /// Leuchten, die der Nutzer im Handbuch nachsehen soll.
+    var manualQuestions: [String] { record(.interior).done ? warningLights.filter { lampLevel($0) == .look && !isConfirmed($0) } : [] }
+
+    var asksAboutLights: Bool { !handbrakeQuestions.isEmpty || !manualQuestions.isEmpty }
 
     var driveStops: [DriveStop] { StationID.allCases.flatMap { driveStops(at: $0) } }
 

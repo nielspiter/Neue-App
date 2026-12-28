@@ -276,6 +276,7 @@ final class GarageStore {
                 $0.warningLightsCleared = cleared
                 $0.clearedLights = nil
                 $0.confirmedLights = nil
+                $0.calmLights = nil
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
                 inspection.findings[i].dismissed = cleared
@@ -293,6 +294,7 @@ final class GarageStore {
             inspection.update(.interior) {
                 $0.clearedLights = off.sorted()
                 $0.confirmedLights = $0.confirmedLights?.filter { $0 != name }
+                $0.calmLights = $0.calmLights?.filter { $0 != name }
                 $0.warningLightsCleared = isAllOff
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
@@ -301,10 +303,16 @@ final class GarageStore {
         }
     }
 
-    /// „Ja, leuchtet auch bei gelöster Handbremse“: Jetzt gilt der Stopp.
+    /// „Ja, leuchtet auch bei gelöster Handbremse“ oder „Handbuch: nicht weiterfahren“: Jetzt gilt der Stopp.
     func confirmLight(_ name: String, in inspectionID: UUID) {
         setWarningLight(name, cleared: false, in: inspectionID)
         change(inspectionID) { $0.update(.interior) { $0.confirmedLights = Set($0.confirmedLights ?? []).union([name]).sorted() } }
+    }
+
+    /// „Handbuch: Weiterfahren erlaubt“: Die Leuchte bleibt stehen, ist aber kein möglicher Stopp mehr.
+    func calmLight(_ name: String, in inspectionID: UUID) {
+        setWarningLight(name, cleared: false, in: inspectionID)
+        change(inspectionID) { $0.update(.interior) { $0.calmLights = Set($0.calmLights ?? []).union([name]).sorted() } }
     }
 
     /// Der Nutzer hat eine Achse nachgemessen (oder nimmt das zurück).
@@ -381,20 +389,21 @@ final class GarageStore {
             inspection.findings.append(contentsOf: merged.findings)
             let active = inspection.warningLights
             // Eine rote Leuchte bleibt, bis der Nutzer antwortet; nur derselbe Hinweis unter anderem Namen ersetzt sie.
-            let stops = station == .interior && last != nil ? active.filter(inspection.isStopLight) : []
+            let stops = station == .interior && last != nil ? active.filter { inspection.isStopLight($0) || inspection.lampLevel($0) == .look } : []
             let confirmed = Set(last?.confirmedLights ?? []).intersection(stops)
-            var colors = analysis.lightColors
+            var colors = analysis.lightColors, kinds = analysis.lightKinds
+            func sign(_ light: String) -> LampSign { LampSign(name: light, color: colors[light], kind: kinds[light].flatMap(LampKind.init(rawValue:))) }
             var kept: [String] = [], stillConfirmed: Set<String> = []
             for light in stops {
-                let twins = analysis.warningLights.filter { WarningLamp.replaces(light, with: $0, isStop: true) }
-                let color = last?.lightColors?[light]
-                if twins.isEmpty {
-                    kept.append(light)
-                    if colors[light] == nil { colors[light] = color }
-                } else if color == "red" {
-                    for twin in twins { colors[twin] = "red" }
+                let old = inspection.sign(light), isConfirmed = confirmed.contains(light)
+                let twins = analysis.warningLights.filter { old.isReplaced(by: sign($0), isConfirmed: isConfirmed) }
+                if twins.isEmpty { kept.append(light) }
+                // Was beim ersten Foto ernster aussah, bleibt so.
+                for name in twins.isEmpty ? [light] : twins where twins.isEmpty || sign(name).level.rawValue < old.level.rawValue {
+                    colors[name] = old.color
+                    kinds[name] = old.kind?.rawValue
                 }
-                if confirmed.contains(light) { stillConfirmed.formUnion(twins.isEmpty ? [light] : twins.filter(WarningLamp.isLitByHandbrake)) }
+                if isConfirmed { stillConfirmed.formUnion(twins.isEmpty ? [light] : twins.filter { sign($0).isLitByHandbrake || sign($0).level == .look }) }
             }
             let lights = analysis.warningLights + kept
             inspection.update(station) { record in
@@ -417,6 +426,9 @@ final class GarageStore {
                 record.confirmedLights = stillConfirmed.isEmpty ? nil : stillConfirmed.sorted()
                 record.warningLights = lights
                 record.lightColors = colors.isEmpty ? nil : colors
+                record.lightKinds = kinds.isEmpty ? nil : kinds
+                // Im Handbuch steht nach dem nächsten Foto noch dasselbe.
+                record.calmLights = record.calmLights?.filter(lights.contains)
                 record.analyzedAt = now
                 record.isDemo = isDemo
             }
@@ -451,7 +463,7 @@ final class GarageStore {
                 return x == y
             }
             // Ein Stopp verschwindet nur hinter demselben Stopp.
-            if a.kind == "warning_light", b.kind == "warning_light" { return WarningLamp.replaces(b.title, with: a.title) }
+            if a.kind == "warning_light", b.kind == "warning_light" { return LampSign(name: b.title).isReplaced(by: LampSign(name: a.title)) }
             if b.severity == .critical, WarningLamp.isBrakeDefect(b) != WarningLamp.isBrakeDefect(a) { return false }
             return a.kind == b.kind && (a.title == b.title || (agree(a.part, b.part) && agree(a.side, b.side)))
         }

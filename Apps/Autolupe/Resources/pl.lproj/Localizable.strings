@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Bieżnik z tyłu zmierzony przez ciebie.";
 "tread.uncheck" = "Jednak niezmierzone";
 "scan.extra.rear" = "Jeszcze jedno: tylne opony";
+"lamp.look" = "Najpierw wyjaśnij: %@. Zatrzymaj się i sprawdź kontrolkę w instrukcji, zanim pojedziesz dalej.";
+"lamp.look.ask" = "Co mówi instrukcja?";
+"lamp.look.yes" = "Nie jechać dalej";
+"lamp.look.no" = "Można jechać dalej";
+"lamp.open" = "Jeszcze otwarte: %@";
+"lamp.open.hint" = "To nie usterka. Zamknij i sprawdź ponownie, czy kontrolka gaśnie.";
+"lamp.close" = "Zamknięte, kontrolka zgasła";

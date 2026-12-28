@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Profiel achter door jou gemeten.";
 "tread.uncheck" = "Toch niet gemeten";
 "scan.extra.rear" = "Nog een foto: achterbanden";
+"lamp.look" = "Eerst uitzoeken: %@. Stop en zoek het lampje op in de handleiding voordat je verder rijdt.";
+"lamp.look.ask" = "Wat zegt de handleiding?";
+"lamp.look.yes" = "Niet verder rijden";
+"lamp.look.no" = "Verder rijden mag";
+"lamp.open" = "Nog open: %@";
+"lamp.open.hint" = "Geen gebrek. Sluit het en kijk nog eens of het lampje uitgaat.";
+"lamp.close" = "Gesloten, lampje is uit";

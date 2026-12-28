@@ -102,7 +102,7 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.hasSample, !sums.hasRange { SampleTag().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 6) }
             // Erst fragen, dann urteilen.
-            if !inspection.handbrakeQuestions.isEmpty { HandbrakeQuestion(inspectionID: inspection.id).padding(.bottom, 14) }
+            if inspection.asksAboutLights { LampQuestions(inspectionID: inspection.id).padding(.bottom, 14) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
             if !inspection.driveStops.isEmpty { StopNotice(stops: inspection.driveStops).padding(.top, 14) }
             if isLarge {
@@ -500,7 +500,7 @@ enum ReportExport {
         if sums.hasRange, let after = sums.afterText { facts.append((T("report.realistic"), after)) }
         // Ein Foto ist keine Messung: nur der Eindruck, nie ein Wert.
         if let tread = inspection.tread { facts.append((T("report.tread"), T(tread.key))) }
-        if !inspection.warningLights.isEmpty { facts.append((T("result.warnings"), inspection.warningLights.joined(separator: ", "))) }
+        if !inspection.openLights.isEmpty { facts.append((T("result.warnings"), inspection.openLights.joined(separator: ", "))) }
         blocks.append(.keyValues(facts))
         let rows: [[String]] = inspection.counted.map { f in
             [f.station.title, line(f), f.confidence.title,

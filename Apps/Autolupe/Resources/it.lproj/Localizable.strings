@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Battistrada posteriore misurato da te.";
 "tread.uncheck" = "In realtà non misurato";
 "scan.extra.rear" = "Un'altra foto: gomme posteriori";
+"lamp.look" = "Prima chiarisci: %@. Fermati e cerca la spia nel manuale prima di ripartire.";
+"lamp.look.ask" = "Cosa dice il manuale?";
+"lamp.look.yes" = "Non proseguire";
+"lamp.look.no" = "Si può proseguire";
+"lamp.open" = "Ancora aperto: %@";
+"lamp.open.hint" = "Non è un difetto. Chiudi e controlla di nuovo se la spia si spegne.";
+"lamp.close" = "Chiuso, spia spenta";

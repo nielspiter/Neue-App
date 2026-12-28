@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Rear tyre tread measured by you.";
 "tread.uncheck" = "Not measured after all";
 "scan.extra.rear" = "One more photo: rear tyres";
+"lamp.look" = "Find out first: %@. Stop and look the light up in the manual before you drive on.";
+"lamp.look.ask" = "What does the manual say?";
+"lamp.look.yes" = "Do not drive on";
+"lamp.look.no" = "Driving on is allowed";
+"lamp.open" = "Still open: %@";
+"lamp.open.hint" = "Not a defect. Close it and check again whether the light goes out.";
+"lamp.close" = "Closed, light is off";

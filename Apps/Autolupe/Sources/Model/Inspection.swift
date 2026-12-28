@@ -181,6 +181,10 @@ struct StationRecord: Codable, Hashable, Sendable {
     var warningLights: [String] = []
     /// Farbe je Leuchte („red“, „yellow“), soweit die KI sie erkannt hat.
     var lightColors: [String: String]?
+    /// Kennung je Leuchte (`LampKind`), soweit die KI eine nennt.
+    var lightKinds: [String: String]?
+    /// Leuchten, mit denen man laut Handbuch weiterfahren darf (Antwort des Nutzers).
+    var calmLights: [String]?
     var analyzedAt: Date?
     /// Beispiel-Ergebnis (Auswertung nicht eingerichtet): sichtbar markiert, zählt in keinem Vergleich.
     var isDemo = false
@@ -191,7 +195,7 @@ struct StationRecord: Codable, Hashable, Sendable {
     var warningLightsCleared: Bool?
     /// Einzelne Leuchten, die ausgingen. Freiwillig, damit ältere Berichte lesbar bleiben.
     var clearedLights: [String]?
-    /// Leuchten, die laut Nutzer auch bei gelöster Handbremse brennen.
+    /// Leuchten, die laut Nutzer ein Stopp sind: Sie brennen auch bei gelöster Handbremse, oder das Handbuch sagt es.
     var confirmedLights: [String]?
     /// Vom Nutzer nachgemessen, Profil reicht. Gilt vor der Schätzung aus dem Foto.
     var treadFrontChecked: Bool?
@@ -204,6 +208,8 @@ enum StationIssue: Hashable, Sendable {
     case stopLights([String])
     /// Handbremse: erst lösen, dann urteilen.
     case handbrakeLights([String])
+    /// Rot ohne bekannten Namen oder widersprüchlich: anhalten und im Handbuch nachsehen.
+    case manualLights([String])
     /// Leuchten, deren Farbe sich aus dem Namen nicht ergibt: beide Fälle erklären.
     case unknownLights([String])
     /// Gelbe Leuchten: vor dem Kauf klären.
@@ -215,7 +221,7 @@ enum StationIssue: Hashable, Sendable {
     /// Warnleuchten haben einen eigenen Baustein mit „geht aus“.
     var isWarningLight: Bool {
         switch self {
-        case .stopLights, .handbrakeLights, .unknownLights, .warningLights: return true
+        case .stopLights, .handbrakeLights, .manualLights, .unknownLights, .warningLights: return true
         case .lowTread, .odometer: return false
         }
     }
@@ -230,6 +236,7 @@ enum StationIssue: Hashable, Sendable {
         switch self {
         case .stopLights(let names): return DriveStop.light(names.joined(separator: ", ")).text
         case .handbrakeLights(let names): return T("lamp.handbrake", names.joined(separator: ", "))
+        case .manualLights(let names): return T("lamp.look", names.joined(separator: ", "))
         case .unknownLights(let names): return T("issue.lights", names.joined(separator: ", ")) + ". " + T("result.warnings.unknown")
         case .warningLights(let names): return T("issue.lights", names.joined(separator: ", "))
         case .lowTread: return T("issue.tread")
@@ -313,10 +320,11 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         case .interior:
             var list: [StationIssue] = []
             if !isFound("warning_light") {
-                func named(_ level: WarningLamp.Level) -> [String] { warningLights.filter { !isStopLight($0) && lampLevel($0) == level } }
+                func named(_ level: WarningLamp.Level) -> [String] { openLights.filter { !isStopLight($0) && lampLevel($0) == level } }
                 let stops = warningLights.filter(isStopLight)
                 if !stops.isEmpty { list.append(.stopLights(stops)) }
                 if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask))) }
+                if !named(.look).isEmpty { list.append(.manualLights(named(.look))) }
                 if !named(.unknown).isEmpty { list.append(.unknownLights(named(.unknown))) }
                 if !named(.check).isEmpty { list.append(.warningLights(named(.check))) }
             }
@@ -477,11 +485,11 @@ enum Rules {
         if inspection.driveStops.contains(where: \.forbidsDriving) { return .doNotDrive }
         // Eine Leuchte, die kein Stopp ist (Handbremse, Service), wird geklärt, auch wenn die KI sie als ernst meldet.
         let critical = counted.filter { $0.severity == .critical && $0.kind != "warning_light" }
-        let lamps = counted.contains { $0.kind == "warning_light" }
+        let lamps = counted.contains { $0.kind == "warning_light" && !WarningLamp.isOpening($0.title) }
         if critical.contains(where: { $0.confidence != .low }) { return .workshopFirst }
         // Deutlich verschlissene Bremsen sieht sich erst eine Werkstatt an.
         if counted.contains(where: { $0.kind == "brake" && $0.isFlag }) { return .workshopFirst }
-        if !critical.isEmpty || lamps || !inspection.warningLights.isEmpty { return .clarifyFirst }
+        if !critical.isEmpty || lamps || !inspection.openLights.isEmpty { return .clarifyFirst }
         if odometerConflict(read: inspection.odometer, listed: listedKm ?? inspection.listedKm) { return .clarifyFirst }
         // Ein klarer Fund entscheidet auch bei Lücken, aber erst, wenn genug Stationen fertig sind.
         let hasClearFinding = isTreadIllegal(inspection) || counted.contains(where: \.isFlag)

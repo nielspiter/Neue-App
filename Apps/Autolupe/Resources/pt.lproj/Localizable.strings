@@ -501,3 +501,10 @@
 "tread.rear.checked" = "Piso de trás medido por si.";
 "tread.uncheck" = "Afinal não medido";
 "scan.extra.rear" = "Mais uma foto: pneus de trás";
+"lamp.look" = "Esclareça primeiro: %@. Pare e procure a luz no manual antes de continuar.";
+"lamp.look.ask" = "O que diz o manual?";
+"lamp.look.yes" = "Não continuar a conduzir";
+"lamp.look.no" = "Pode continuar a conduzir";
+"lamp.open" = "Ainda aberto: %@";
+"lamp.open.hint" = "Não é um defeito. Feche e veja de novo se a luz apaga.";
+"lamp.close" = "Fechado, luz apagada";
