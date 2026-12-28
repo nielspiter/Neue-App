@@ -18,27 +18,23 @@ struct DiscoveryView: View {
             // Grund der App, hell oder dunkel wie überall. Das Foto steht scharf darauf, nicht verwischt dahinter.
             ScreenBackdrop().ignoresSafeArea()
 
-            VStack(spacing: 30) {
-                Spacer()
-                switch theme.layout.discovery {
-                case .beam:
-                    beamFrame
-                    stepText
-                case .rings:
-                    ringFrame
-                    stepText
-                case .checklist:
-                    checklist
-                case .calm:
-                    calm
+            VStack(spacing: 12) {
+                // Passt der Inhalt nicht (große Schrift, kleines iPhone), scrollt nur er. Abbrechen bleibt darunter stehen.
+                ViewThatFits(in: .vertical) {
+                    moment
+                    ScrollView { moment.padding(.vertical, 20) }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 Button(L("discovery.cancel"), action: onCancel)
                     .font(theme.font(.subheadline, weight: .medium))
                     .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .padding(.horizontal, 18)
                     .frame(minHeight: 44)
                     .background(Color.primary.opacity(0.07), in: Capsule())
+                    .contentShape(Capsule())
+                    .layoutPriority(1)
                     .padding(.bottom, 12)
             }
             .padding(.horizontal, 28)
@@ -60,12 +56,31 @@ struct DiscoveryView: View {
         }
     }
 
+    private var moment: some View {
+        VStack(spacing: 30) {
+            switch theme.layout.discovery {
+            case .beam:
+                beamFrame
+                stepText
+            case .rings:
+                ringFrame
+                stepText
+            case .checklist:
+                checklist
+            case .calm:
+                calm
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private var stepText: some View {
         VStack(spacing: 14) {
             Text(steps.isEmpty ? "" : steps[min(stepIndex, steps.count - 1)])
                 .font(theme.font(.title3, weight: .semibold))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .id(stepIndex)
                 .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             HStack(spacing: 8) {
@@ -77,7 +92,7 @@ struct DiscoveryView: View {
             }
             .animation(.spring, value: stepIndex)
         }
-        .frame(height: 90)
+        .frame(minHeight: 90)
     }
 
     // MARK: Ruhig
