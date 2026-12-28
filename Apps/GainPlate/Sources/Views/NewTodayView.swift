@@ -34,6 +34,7 @@ struct NewTodayView: View {
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
     @State private var planTarget: PlanEditorRoute?
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(P8Start.basicsSeenKey) private var basicsSeen = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     @AppStorage(NewSurfacePrefs.kcalShowsEatenKey) private var showsEatenBig = false
@@ -175,6 +176,12 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 TargetNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // FM1: Grundlagen erst nach der ersten Mahlzeit.
+                // Nicht auf Bildschirmfotos (`-shotStage`), die zeigen die gewohnte Seite.
+                if !P8Start.screenshotRun, P8Start.offersBasicsLater(on: Z2Start.isOn(), basicsSeen: basicsSeen, hasMeal: !visibleMeals.isEmpty) {
+                    BasicsAfterMealRow()
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if showsNumbers, Z2Balance.isOn() {
                     // GP-0291 (Soll-Video 9.12.): Kalorien-Bilanz statt Ring; Wasser und weitere Nährwerte nur, wenn der
                     // Schalter `Z2Balance.hidesExtras` aus ist (dann als Wisch-Seiten wie bisher).

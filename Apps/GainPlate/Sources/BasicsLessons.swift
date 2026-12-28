@@ -20,16 +20,21 @@ enum P8Start {
     /// - `screenshotRun`: Bildschirmfotos mit `-shotStage` zeigen wie bisher gleich den Plan (Bild 2-plan),
     ///   außer `shot` verlangt eine der neuen Seiten (`-shotP8 lessons|health`).
     static func step(basicsSeen: Bool, healthAsked: Bool, healthOffered: Bool,
-                     screenshotRun: Bool = false, shot: String? = nil) -> Step {
+                     screenshotRun: Bool = false, shot: String? = nil, basicsLater: Bool = false) -> Step {
         switch shot {
         case "lessons": return .basics
         case "health": return .health
         default: break
         }
         if screenshotRun { return .plan }
-        if !basicsSeen { return .basics }
+        if !basicsSeen, !basicsLater { return .basics }
         if !healthAsked, healthOffered { return .health }
         return .plan
+    }
+
+    /// FM1: Die Grundlagen stehen nicht mehr vor dem ersten Ergebnis. Nach der ersten Mahlzeit bietet „Heute“ sie einmal an.
+    static func offersBasicsLater(on: Bool, basicsSeen: Bool, hasMeal: Bool) -> Bool {
+        Z2StartTrim.hides(stage2: on) && !basicsSeen && hasMeal
     }
 
     /// Angebot nur, wenn Health da ist, noch nichts eingeschaltet ist und kein Schutzfall gilt (wie `HealthOfferCard`).

@@ -20,15 +20,11 @@ enum Z2StartUsers {
 
     /// Seiten des Einstiegs in Stufe 2 am Stand von GP-0202 (Willkommen bis „Verbrannte Kalorien“, ohne die von
     /// `Z2StartTrim` ausgeblendeten). Höher nur mit einem Paket, das den Nutzen der neuen Seite belegt.
-    static let ceiling = 17
+    static let ceiling = 15
 
     static let users: [String: User] = [
         "welcome": User(kind: .info, file: "Recipe.swift", needle: "\"welcome\"", purpose: "Beispiel-Ergebnis vorab"),
-        Z2StartExtras.languageID: User(kind: .answer, file: "Z2StartExtras.swift", needle: "languageID",
-                                       purpose: "App-Sprache"),
         "goal": User(kind: .answer, file: "Plan.swift", needle: "\"goal\"", purpose: "Plan: Ziel"),
-        NewQuestionnaire.motivationID: User(kind: .info, file: "NewQuestionnaire.swift", needle: "motivationPage",
-                                            purpose: "Mut-Seite ohne Antwort"),
         "sex": User(kind: .answer, file: "Plan.swift", needle: "\"sex\"", purpose: "Plan: Grundumsatz"),
         "birthYear": User(kind: .answer, file: "Plan.swift", needle: "\"birthYear\"", purpose: "Plan: Grundumsatz"),
         "height": User(kind: .answer, file: "Plan.swift", needle: "\"height\"", purpose: "Plan: Grundumsatz"),

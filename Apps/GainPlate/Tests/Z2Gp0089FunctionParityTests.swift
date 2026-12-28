@@ -540,7 +540,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         [
             NewRoute(action: .startPages,
                      stage1: "Fragebogen der neuen Oberfläche: Mut-Seite, andere Apps, Hindernisse, Apple Health (GP-0114)",
-                     stage2: "gleich; dieselben Seiten in Stufe 2 (NewQuestionnaire)",
+                     stage2: "Apple Health in Stufe 2 (NewQuestionnaire); Mut-Seite, andere Apps, Hindernisse ausgeblendet (FM1, GP-0196)",
                      screen: OnboardingFlow.self, check: Self.checkStartPages),
             NewRoute(action: .startLanguageSource,
                      stage1: "Fragebogen ohne die Seiten „Sprache“ und „Woher kennst du uns?“",
@@ -622,7 +622,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             if !ids.contains(id) { p.append("Einstieg: Seite \(id) fehlt in der neuen Oberfläche") }
             // GP-0196: „Andere Apps“ und „Hindernisse“ entfallen in Stufe 2 (E4, ohne Wirkung); die Regel bleibt prüfbar.
             if id == NewQuestionnaire.motivationID,
-               Recipe.questionsNewSurface.first(where: { $0.id == id })?.isVisible(answers) != true {
+               !NewQuestionnaire.motivationPage(trimmed: { false }).isVisible(answers) {
                 p.append("Einstieg: Seite \(id) nicht sichtbar")
             }
             if old.contains(id) { p.append("Einstieg: Seite \(id) ändert die alte Oberfläche") }

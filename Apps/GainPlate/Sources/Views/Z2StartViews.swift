@@ -100,7 +100,7 @@ struct Z2StartSteps<Content: View>: View {
                     paceMark = Z2StartPace.planMark(updated)
                 }
             }
-        } else if Z2StartReminders.shows(on: on, asked: remindersAsked, plan: plan) {
+        } else if Z2StartReminders.inFirstStart(on: on, asked: remindersAsked, plan: plan) {
             Z2StartRemindersView {
                 Z2Motion.change { remindersAsked = true }
             }
