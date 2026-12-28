@@ -124,3 +124,26 @@ Prüflauf 52285948792, Ergebnis offen. 52271892023 und Fotolauf 52271897500 (Sta
 **Geprüft:** Rechen-Dateien unter Linux übersetzt, mit einfachem Ersatz für XCTest und Nebenteile. Rechen-Tests aus `Nachpruefung28EiweissTests` samt Zufallsabläufen: 7923 Prüfungen, 0 Fehler. Vier bestehende Test-Dateien (Angaben ändern, Neu berechnen, Schutzregeln, Sollbereich), ohne 8 dort nicht übersetzbare Tests: 38 ohne Fehler, 28 einzelne Fehler in den übrigen. Der Stand ac7c68f8e liefert in derselben Probe genau dieselben Fehler. Übersetzungen OK, Syntax ohne Fehler.
 **Geänderte alte Tests:** `testOlderPlanKeepsOwnTargets` nutzt 2700 statt 2300 kcal, weil 2300 unter der Schutzgrenze liegt. `testRandomWaysNeverChangeOwnTargetsSilently` ist durch den strengeren Zufallstest ersetzt.
 **Nicht geprüft:** Bau auf iOS, Ansichten und ihr Aussehen, Text- und Quellen-Tests als Lauf, übrige Tests der App, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
+
+# Nachtrag: Vorschläge der App und der Schutz (N14 bis N16)
+
+App-Zweig: `b62b402d05505444565527d4c26e612abb9cb38b`. Kein neuer Lauf. 52285948792 (Stand davor) bleibt stehen und enthält diese Änderungen nicht.
+
+| Punkt | Lösung | Test |
+|---|---|---|
+| N14, Wochen-Abgleich | Vorschlag nie unter `EffectProtection.lowestHandTarget` (auf 10 aufgerundet). Liegt das Ziel schon dort, bleibt es mit dem vorhandenen Satz | `testWeeklyCheckStopsAtTheLimitOfTheProtection`, `testWeeklyCheckNeverOffersWhatTheProtectionRaises` |
+| N14, andere Stellen | Derselbe Fehler steckte in „Ziel und Tempo“, im Phasenwechsel (Verbrauch aus der Waage weit unter der Formel), beim Zurücksetzen der Tage und in offenen Vorschlägen im kooperativen Programm. Alle gehen jetzt durch `TargetPriority.offered` oder `withSafeSuggestion` | `testEveryOfferStaysAfterTaking` |
+| N14, ohne Befund | Eiweiß- und Kohlenhydrat-Vorschläge ändern die Kalorien nicht. Eigene Eingaben hebt weiter der Schutz mit Meldung an | `testOfferNeverHidesTheNoticeForOwnKcal` |
+| N15 | „Dein eigenes Eiweißziel“ nur geführt und wenn eingetragen oder behalten, sonst neuer neutraler Satz `gp414.protein.ask` in acht Sprachen | `testHealthQuestionSaysOwnOnlyWhenEntered` |
+| N16 | Im eigenen Programm zählt der behaltene Wert je kg | `testKeptProteinIsNotAskedAgainForANewWeight` |
+
+**Alt gegen neu** (a937ffa0b, 20.000 Zufallsfälle, je Abgleich und Tempo): Der Schutz änderte einen Vorschlag gleich nach dem Übernehmen vorher in 372 Fällen (Abgleich) und 38 (Tempo), jetzt in 0. Alle 410 Unterschiede liegen genau in diesen Fällen, das neue Ziel ist nie niedriger.
+
+**Eigene Entscheidungen**
+- Der Schutz der eigenen Kalorien rechnet jetzt mit dem neueren Gewicht: Trend der Waage oder letzte Neu-Berechnung. Vorher galt immer die Waage, darum konnte er ein frisch berechnetes Ziel sofort ändern. Die Prüfungen zu BMI und Zielgewicht bleiben beim Trend.
+- Im eigenen Programm steht immer der neutrale Satz, auch wenn jemand dort einen Tag selbst gesetzt hat. Die App merkt sich das nicht je Tag.
+
+**Offen:** Steht ein übernommenes Ziel genau an der Grenze und steigt das Gewicht später weiter, steigt auch die Grenze. Dann hebt der Schutz um etwa 10 kcal an, mit dem Satz „Dein selbst gesetztes Tagesziel …“. Das ist die Regel aus N10, nicht mehr der Vorschlag selbst.
+
+**Geprüft:** Linux-Probe mit Ersatzteilen: 32 Tests, 66.032 Prüfungen, 0 Fehler, samt Zufallsabläufen mit dem Schritt „Abgleich übernehmen“. Gegenprobe ohne die Änderungen: sechs dieser Tests scheitern. Bestehende Tests aus acht Dateien, soweit dort übersetzbar: 749 Prüfungen, 62 Fehler, im Stand a937ffa0b genau dieselben. Übersetzungen OK, Syntax ohne Fehler.
+**Nicht geprüft:** Bau auf iOS, Ansichten, Text- und Quellen-Tests als Lauf, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.

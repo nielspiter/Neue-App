@@ -414,3 +414,60 @@ Der Bauer nennt die Folge selbst: Kürzt der alte KI-Dienst glatt an einer Zutat
 
 ## 7. Nicht prüfbar
 Echte Antworten der KI, beide Läufe, App-Tests und Ansichten auf dem iPhone. Rezept mit 1.500 Zeichen unveröffentlicht. Fachliche Abnahme der Tabelle (Punkte 9 bis 12). Offen wie bisher: NP8, K9. **Wartet auf Fotos** wie in Runde 2.
+
+# 28.12., Funktion nach Runde 4
+
+Gleicher Nachprüfer, nichts gebaut, keine Läufe gestartet. Stand `721cf81a46d8931ad0e23442dcbf270a0bcdea70` gegen `7beaaba93d23b9503bcee2040a11036b568080b3`. Listen **vor** dem Lesen von Bericht und Änderungen geschrieben, keine Überschneidung mit meiner Liste aus Runde 3. Beide Stände aus dem Original-Quelltext unter Linux übersetzt und gerechnet. Ungünstiger Fall: **Die KI meldet nur „ok“ und keinen Alkohol.** Der Mac-Bau läuft getrennt.
+
+**Urteil: am Quelltext bestanden, JA.** Kein schwerer und kein mittlerer Mangel. U7 und U8 sind behoben. Fünf kleine Punkte. Ansichten nur gelesen, der Bau entscheidet noch.
+
+## 1. Frische Liste: 322 heikle Namen in acht Sprachen
+
+| | Runde 3 | Runde 4 |
+|---|---|---|
+| Rot | 156 | 162 |
+| gelb mit Frage, danach „Passt“ möglich | 30 | 38 |
+| „Nicht sicher“ | 131 | 119 |
+| kein Urteil | 3 | 3 |
+| **„Passt“ ohne Frage** | 2 | **0** |
+| dieselben als Titel neben Reis und Tomaten, „Passt“ ohne Frage | 2 | **0** |
+
+Dazu 45 Gerichte, bei denen die KI den heiklen Teil verschweigt (Zabaione, Kakao vom Hof, Bagel Lox): 4 „Passt“ ohne Frage. Panna cotta und Profiteroles sind richtig, Salade niçoise und Salade lyonnaise siehe K22.
+
+## 2. Alt gegen neu (Fund 40)
+Eigener Vergleich mit 14.325 Fällen, davon 9.000 zufällig als Teller, Getränk und Etikett:
+- **Neu „Passt“ ohne Frage: 32 Fälle.** Alle kommen von hart gekochtem Ei, Seelachsfilet, Muskateller-Trauben und „Salat Mimosa“ auf einem Etikett. Sachlich richtig. Der Bauer nennt den Mimosa-Salat bei seinen 54 nicht; auf einer Packung ist er vertretbar (Eiersalat mit fertiger Mayonnaise).
+- **Von Rot auf Gelb: 31 Fälle**, alle durch Muskateller-Trauben oder Mimosa-Salat, keiner heikel. Den Fenchel, die 32 Fälle des Bauers, habe ich gezielt geprüft: Fencheltee, Fenchel mit Honig, Zitrone oder Keks und jedes Getränk bleiben rot. Gelb wird er nur neben einer Mahlzeit, nie „Passt“.
+- **Alkohol bleibt rot:** Moscatel, Vino moscatel, „Uvas al moscatel“, „Muskateller-Trauben in Likör“, Moscato d'Asti, Mimosa als Getränk.
+- Strenger geworden sind nur heikle Namen und Ladenware, dazu „Obstteller“ (K23).
+
+## 3. Fragen (Fund 27)
+- **Titelfragen:** kurz und verständlich, in acht Sprachen gelesen, sinngleich. „Passt“ nur bei Ja und dann Nein; alle vier Antwort-Paare nachgerechnet. Schwäche K24.
+- **Nicht zu viele Fragen:** 50 neue harmlose Teller, 48 ohne Frage. Einer bekommt die Titelfragen (Bauernfrühstück), einer die nach dem Fleisch. 46 „Passt“, 1 nach Antwort, 3 „Nicht sicher“ (6 %).
+- **Salat aus genannten Zutaten** (Kopfsalat, Gurken, Karotten) bleibt ohne Frage „Passt“.
+- **U8:** Tiramisu, Zabaione, Sabayon, Trifle, Zuppa inglese und Schwarzwälder fragen nach Ei **und** Alkohol.
+
+## 4. Geänderte Tests: nicht abgeschwächt
+Es sind fünf Dateien, nicht vier.
+
+| Datei | Befund |
+|---|---|
+| `BegleitungTests`, `VorpruefungTests` | strenger: Ei allein genügt nicht mehr |
+| `NachpruefungZweiTests` | Titel braucht beide Antworten, strenger. Der Endungs-Test ist umgezogen: Rot, Gelb gerade, Gelb ungerade ergeben zusammen genau dieselbe Auswahl und dieselben Ausnahmen |
+| `NachpruefungDreiTests` | prüft „Passt“ nach **beiden** Titelantworten, gleichwertig |
+| `NachpruefungTests` | Ausnahme für Vitamin A und Folsäure als Zutat einer Packung. Lockerer im Wortlaut, sachlich richtig seit U3 |
+
+## 5. Kleine Punkte
+
+| ID | Mangel | Lösung |
+|---|---|---|
+| K22 | „Salade niçoise“ mit Kopfsalat, Tomaten, Oliven ist „Passt“, ohne Thunfisch zu erwähnen; „Salade lyonnaise“ ohne das weiche Ei. Schon in Runde 3 so. Nur wenn die KI Thunfisch oder Ei übersieht | „niçoise“ und „lyonnaise“ nicht mehr als harmlose Beschreibung (KnownFoods:537), dann kommen die Titelfragen |
+| K23 | „Obstteller“ und „Selbst gemachter Obstsalat“ fragen „selbst frisch geschnitten?“, bleiben nach dem Ja aber „Nicht sicher“. Die Frage ist dort nutzlos | „Teller“ und „selbst gemacht“ bei Obst als bekannt werten |
+| K24 | „Ist etwas Rohes dabei?“: Bei Tomate oder Radieschen ist das ehrliche Ja, also nie „Passt“. Betrifft nur unbekannte Namen, ungefährlich | „Rohes Ei, Fleisch, Fisch, Rohmilch, Leber oder Alkohol dabei?“ |
+| K25 | Bei unbekanntem Namen stehen beide Titelfragen und „Prüf selbst: roh? Rohmilch? Leber? Alkohol?“ zugleich da, dreimal fast dasselbe. Nach Nein auf die erste Frage bleibt die zweite in der Zeile stehen, obwohl sie nichts mehr ändert (gelesen, FoodResultView `itemRow`) | Hinweis erst zeigen, wenn keine Frage offen ist; zweite Frage nach Nein ausblenden |
+| K26 | „Salat mit Croutons aus der Packung“ ist rot wie Beutelsalat, weil Ladenwort und Salat im ganzen Namen statt im selben Teil gesucht werden | Regel je Teil anwenden |
+
+Der Rest bei falschen Antworten auf **beide** Titelfragen bleibt klein, wie in Runde 3 begründet. Koffein, Sprossen und Quecksilber nennt die zweite Frage nicht; dafür stehen eigene Einträge.
+
+## 6. Nicht prüfbar
+Mac-Bau, App-Tests und Fotos, damit auch das Aussehen von „Prüf selbst“. Echte Antworten der KI. Fachliche Abnahme (Punkte 14 bis 18). Offen wie bisher: Rezept vor der App veröffentlichen, NP8, K9. Im Rechenteil kein Übersetzungsfehler, Muster `a < b, c > (…)` kommt nicht vor, `check_strings.py` in Ordnung. Keine Funktion verloren.
