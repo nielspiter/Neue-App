@@ -201,3 +201,61 @@ Frischer Prüfer, nichts gebaut. Geprüft: `a4a53b37c` (Zweig `claude/zyklus-lei
 - Bau, 14 der 122 Tests (Oberfläche, Kern, echte Datenbank, darunter `testOpeningTheAppLogsNothing`): erst mit dem GitHub-Lauf.
 - Nur am Gerät: Face ID, Abdeckung in der App-Übersicht, Dateischutz bei gesperrtem iPhone, Zustellung der Mitteilungen, voller Speicher.
 - Wartet auf Fotos: Frage nach offenen Tagen, breites Fenster, Verlauf mit Lücke, Seite nach einer Schwangerschaft, Berichtsvorschau, Sperre.
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüft: `cb213bc59` (Zweig `claude/zyklus-leitbild`) gegen `a4a53b37c`, nur die Änderungen.
+
+**Urteil: noch nicht bestanden, ein mittlerer Mangel (M3, Rest von M2).** M1 und K11 bis K15 sind behoben. Kein schwerer Mangel, keine Funktion verloren.
+
+## Belege
+- **Xcode:** kein Ergebnis. GitHub-Lauf 52193076950 (`858744374`; gegenüber dem geprüften Stand nur Fotolauf-Datei und App-Liste anders): Übersetzungen und Proxy grün, „App bauen (Zyklus)“ wartet.
+- **Linux** (Datenbank durch einfache Liste ersetzt): 124 Tests, 0 Fehler. Dazu eigene Rechnungen: 28 feste Reihen, 6.000 zufällige Zyklusreihen, 15.000 mit vergessenen Perioden, 150 zufällige Tagebücher mit je 25 Schritten, 72.000 Fälle für die fruchtbaren Tage.
+- **Geänderte Ansichten** auf Übersetzungsfehler gelesen: nichts gefunden. Das ersetzt keinen Bau.
+- `check_strings.py`: Übersetzungen OK (8 Sprachen). C617.1 vorhanden. Kein neuer Netzaufruf.
+
+## Gemeldete Punkte
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M1 | behoben, Rest K16 | Jede Länge steht im Verlauf und im Bericht, ungezählte mit Sternchen. 4.102 Reihen mit mindestens zwei auffälligen unter den letzten sechs Zyklen: 0 ohne Rat zur Ärztin |
+| M2 | Abläufe A, B, C behoben, **Rest M3** | Tagebücher: 0 falsche Tage, 0-mal „1 Tag“ ohne Angabe, 0 verwaiste Vermerke, keine Frage nach gegebener Antwort. Alte „1 Tag“ bleiben mit Hinweis und lassen sich am Tag im Kalender ändern |
+| K11 | behoben | PlanView:25, wartet auf Foto |
+| K12 | behoben | Nächster Eisprung im Zeitraum ohne eigene Zyklen: 100 % (28 ±1), 76 % (30 ±3,5), 51 % (32 ±6); zuvor 93, 59, 43 % |
+| K13 | behoben | Blaue Fläche hinter der Ziffer, Umriss darüber, beides vorgelesen (CalendarView:198, 246); wartet auf Foto |
+| K14 | behoben im Bericht, Rest K17 | eigene Spalte „Wohlbefinden“ |
+| K15 | behoben | Test und Tagebücher |
+
+**Vier geänderte alte Tests:** Die neuen Erwartungen sind richtig, keiner ist abgeschwächt. Ohne zwei eigene Zyklen ist der Beginn der Periode um drei Tage unsicher, also auch der Eisprung davor. Nachgerechnet: Zyklus 30 ab 1.12., Eisprung 17.12., Zeitraum 9. bis 21.12.; im nächsten Zyklus sechs Tage je Seite (1. bis 19.1.). Die Erinnerung am 7.12. ist der erste Tag davon. Der breitere Zeitraum nennt keine Tage als sicher.
+
+**Vorschau gleich PDF:** ja, beide aus `CycleReport.Content`, auch die neue Spalte. Die Vorschau zeigt höchstens zwölf Zeilen und nennt den Rest.
+
+**Fotofälle:** erscheinen nie im normalen Betrieb. `DemoData.isRequested` ist in der veröffentlichten Fassung fest „nein“ (Diary:487), sonst nur mit Startargument; die neuen Aufrufe (`report`, `reason`) stehen zusätzlich in `#if DEBUG`.
+
+## Mängel
+
+### M3, mittel: Ab zwei eingetragenen Tagen gilt eine unbekannte Dauer als bekannt (Rest von M2)
+- **Ablauf A:** Am 1. „Periode hat heute begonnen“, am 2. „Ja, eintragen“, App erst am 5. wieder geöffnet. Frage nach 3. bis 5.: „Nein, sie war vorbei“, letzter Tag: „Weiß ich nicht“. Bericht: Periode „2“, Durchschnitt 2,0 Tage.
+- **Ablauf B:** Dasselbe, aber die Frage bleibt bis zur nächsten Periode unbeantwortet. Bericht: „2“. Nach vier Perioden von 5 Tagen fällt der Durchschnitt auf 4,4.
+- **Ablauf C:** Passiert B gleich bei der ersten Periode, gilt 2 als übliche Dauer. In den folgenden Monaten fragt die App ab dem 3. Tag nicht mehr nach (nachgerechnet: fünf Monate mit je „2“).
+- **Folge:** falsche Dauer im Verlauf und im Arztbericht, ohne Hinweis, obwohl die Person „Weiß ich nicht“ gesagt hat. Widerspricht `APP.md` und der Hilfeseite („Wissen Sie ihn nicht, bleibt die Dauer offen“).
+- **Häufigkeit:** immer, wenn die Person nach dem zweiten Tag ein paar Tage nicht in die App sieht und danach nicht oder mit „Weiß ich nicht“ antwortet.
+- **Ursache:** „Dauer unbekannt“ gibt es nur bei genau einem Tag (CycleMath:285); `closeOpenPeriod` setzt ab zwei Tagen „bekannt“ (Diary:194); `suggestedDays` rechnet damit weiter (Diary:168).
+- **Lösung:** „Dauer unbekannt“ auch für mehrere Tage: nach „Weiß ich nicht“ und wenn die Frage beim Beginn der nächsten Periode noch offen war. Im Bericht „mind. 2“ oder „–“, nicht im Durchschnitt und nicht in der üblichen Dauer. Im Kalender oder im Eintrag vollständig eingetragene Perioden bleiben bekannt.
+- **Test:** Beginn am 1., Ja am 2., „Weiß ich nicht“ am 5.: keine „2“ als Dauer, Durchschnitt „–“. Dasselbe unbeantwortet, nächste Periode beginnt: gleiches Ergebnis, und am 5. Tag fragt die App wieder.
+
+### Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| K16 | Zwei einzeln vergessene Perioden kurz hintereinander (28, 28, 28, 56, 56) zählen als echt: Durchschnitt 39. Dann fehlen am Stiel „Periode nachtragen“ und „Der Abstand stimmt“, und im PDF steht kein Sternchen | Knopf „Periode nachtragen“ und einen kurzen Satz auch bei unbestätigten gezählten Zyklen über 45 Tagen; im PDF ein Hinweis „nicht bestätigt“ |
+| K17 | Die Musterseite „Was vor der Periode wiederkehrt“ zählt weiter „ruhig“ und „glücklich“; bei Gleichstand steht „ruhig“ sogar groß vor „Heißhunger“ (Reihenfolge nach Kennung, Estimates:177) | Beschwerden zuerst, Wohlbefinden darunter oder weglassen |
+
+**Zu 56 und 56:** vertretbar, von echten langen Zyklen nicht zu unterscheiden. Vergisst jemand jede zehnte Periode, trifft es etwa 10 von 100 Nutzerinnen, bei jeder zwanzigsten etwa 3. Der Schaden ist gering: Der nächste Beginn lag in rund 80 bis 88 % der betroffenen Fälle in der genannten Spanne, der Eisprung praktisch immer im Zeitraum (der dann aber fünf Wochen breit ist). Die Erklärung „Fehlt kein Eintrag, sprich mit deiner Frauenärztin“ ist verständlich, sagt aber nicht, wie sich ein Eintrag nachtragen lässt. Sind die langen Abstände bis auf einen aus den letzten sechs gefallen, steht nur noch der allgemeine Satz zu schwankenden Zyklen.
+
+**Zu K17:** kein mittlerer Mangel. Titel und Zahlen der Seite stimmen; ungenau ist nur der Store-Text, der „Beschwerden rund um die Periode“ verspricht.
+
+## Nicht prüfbar
+- Bau und die Tests, die unter Linux nicht laufen (Oberfläche, Kern, echte Datenbank): erst mit dem GitHub-Lauf.
+- Wartet auf Fotos: Satz beim Erststart, beide Zeichen übereinander, fünf Spalten im PDF bei langen Wörtern, Frage nach dem letzten Tag, Berichtsvorschau.
+- Übersetzungen in sechs Sprachen nicht von Muttersprachlern gelesen.
