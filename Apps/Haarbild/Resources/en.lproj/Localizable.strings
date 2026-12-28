@@ -164,9 +164,10 @@
 "welcome.a11y" = "Example made with AI: two pictures of a crown, earlier on the left, today on the right. The hair continues across the seam.";
 "seam.hint" = "Drag to compare";
 "seam.a11y" = "Seam between old and new photo: %@";
+"doctor.no" = "Does not apply";
 "symptom.loss" = "Hair is falling out suddenly or heavily";
 "loss.sub" = "Optional, only if it applies to you right now. It then appears with this check and in the report for your doctor.";
-"loss.ask" = "Is this about hair loss? If this line applies to you right now, switch it on.";
+"loss.ask" = "Is this about hair loss? Sudden or heavy loss should soon be seen by a dermatologist, even if the photo shows nothing.";
 "doctor.loss" = "You stated that your hair is falling out suddenly or heavily. Have a dermatologist look at it soon, even if the photo shows nothing.";
 "doctor.question" = "A quick question";
 "doctor.afterNote" = "After your note, the analysis suggests an appointment with a dermatologist.";

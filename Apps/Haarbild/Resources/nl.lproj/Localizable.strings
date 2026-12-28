@@ -164,9 +164,10 @@
 "welcome.a11y" = "Voorbeeld gemaakt met AI: twee beelden van een kruin, links eerder, rechts vandaag. Het haar loopt door over de naad.";
 "seam.hint" = "Sleep om te vergelijken";
 "seam.a11y" = "Naad tussen oude en nieuwe foto: %@";
+"doctor.no" = "Geldt niet voor mij";
 "symptom.loss" = "Haar valt plotseling of sterk uit";
 "loss.sub" = "Vrijwillig, alleen als het nu voor jou geldt. Het staat dan bij deze check en in het rapport voor de arts.";
-"loss.ask" = "Gaat het om haaruitval? Als deze zin nu voor jou geldt, zet hem dan aan.";
+"loss.ask" = "Gaat het om haaruitval? Laat plotselinge of sterke uitval snel door een huidarts bekijken, ook als er op de foto niets te zien is.";
 "doctor.loss" = "Je hebt aangegeven dat je haar plotseling of sterk uitvalt. Laat er snel een huidarts naar kijken, ook als er op de foto niets te zien is.";
 "doctor.question" = "Even gevraagd";
 "doctor.afterNote" = "Na je notitie raadt de analyse een afspraak bij een huidarts aan.";

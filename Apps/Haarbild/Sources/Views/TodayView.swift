@@ -284,8 +284,12 @@ struct TodayView: View {
     }
 
     @ViewBuilder private var doctorNote: some View {
-        if let hint = latest.flatMap({ DoctorHint($0) }) {
-            DoctorNote(hint: hint)
+        if let latest, let hint = DoctorHint(latest) {
+            DoctorSection(hint: hint, loss: Binding(get: { latest.hasLoss }, set: { latest.hasLoss = $0; try? context.save() }),
+                          showsSwitch: latest.showsLossSwitch) {
+                latest.declineQuestions()
+                try? context.save()
+            }
         } else if let text = plan?.onsetNote(now: now) {
             DoctorNote(text: text)
         }

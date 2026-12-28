@@ -46,8 +46,10 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Rat zur Hautarztpraxis bei „lichter“:** Ist weniger Haar bestätigt, steht an Ergebnis, Heute, Vergleich, Einzelansicht und bei zwei Checks im Großen
   immer der Satz, die Ursache in einer Hautarztpraxis klären zu lassen (`StoryNotes.advice`), unabhängig von der KI.
 - **Starker oder plötzlicher Ausfall wird angetippt, nie aus Text gelesen:** Ein freiwilliger Schalter beim Nachfragen. Nur er löst den Hinweis und die Zeile
-  „Selbst angegeben“ im PDF aus (`HairCheck.hasLoss`, eine Stelle). Klingt eine Notiz nach Ausfall oder rät die KI erst seit der Notiz zur Praxis, macht die App
-  nur auf den Schalter aufmerksam. Andere Beschwerden aus dem Text und Hinweise aus älteren Checks stehen als Frage da.
+  „Selbst angegeben“ im PDF aus (`HairCheck.hasLoss`, eine Stelle). Klingt eine Notiz nach Ausfall oder rät die KI erst seit der Notiz zur Praxis, fragt die
+  App danach und nennt dabei immer den allgemeinen Rat (`loss.ask`). Die offene Frage wird am Check gemerkt (`Symptom.lossAsked`) und steht am Ergebnis, auch bei
+  unbrauchbarem Foto, auf „Heute“ und in der Einzelansicht, nie im PDF oder im geteilten Text. Andere Beschwerden aus dem Text und Hinweise aus älteren Checks
+  stehen ebenso als Frage da. „Trifft nicht zu“ schließt die Fragen (`HairCheck.declined`); die Notiz bleibt. Wird der Schalter wieder ausgeschaltet, kommt die Frage zurück.
 - **Offen gesagt:** Unter „Kein Unterschied“ (erste sechs Checks) und „Noch kein sicherer Unterschied“ steht, dass ein langsamer Rückgang oft erst
   nach einem halben Jahr oder später sichtbar wird und man bei Sorgen nicht auf die App warten soll. Bei „nicht sicher“ steht, was das
   heißt und was das nächste Foto besser macht. Die Planseite vor dem ersten Check und die Bezahlseite vor dem Kauf sagen, dass ein sicherer

@@ -105,7 +105,7 @@ struct AskSheet: View {
 
     private var symptoms: [Symptom] {
         let typed = Symptom.found(in: question) + Symptom.found(in: fact)
-        return Symptom.allCases.filter(typed.contains)
+        return Symptom.allCases.filter(typed.contains) + (asksLoss ? [.lossAsked] : []) + (hasLoss ? [.loss] : [])
     }
 
     private var asksLoss: Bool { Symptom.mentionsLoss(question) || Symptom.mentionsLoss(fact) }
@@ -124,9 +124,8 @@ struct AskSheet: View {
         }) {
             InkField(label: T("ask.question"), placeholder: T("ask.question.p"), text: $question, limit: Self.limit)
             InkField(label: T("ask.fact"), placeholder: T("ask.fact.p"), text: $fact, limit: Self.limit)
-            LossSwitch(isOn: $hasLoss, asks: asksLoss)
-            // Sofort, ohne auf eine Antwort zu warten.
-            if let hint = DoctorHint(nil, symptoms: hasLoss ? symptoms + [.loss] : symptoms) { DoctorNote(hint: hint) }
+            // Der Rat zur Praxis steht sofort da, ohne auf eine Antwort zu warten.
+            DoctorSection(hint: DoctorHint(nil, symptoms: symptoms), loss: $hasLoss, showsSwitch: true)
             Text(T("ask.foot")).font(.subheadline).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
         }
         .presentationDetents([.large])
@@ -137,12 +136,9 @@ struct AskSheet: View {
 /// „Haare fallen plötzlich oder stark aus“: freiwillig, und die einzige Art, das anzugeben. Aus getipptem Text wird es nie abgeleitet.
 struct LossSwitch: View {
     @Binding var isOn: Bool
-    /// Der Text klingt danach: aufmerksam machen, ohne etwas zu behaupten.
-    var asks = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if asks, !isOn { Text(T("loss.ask")).font(.body.weight(.medium)).foregroundStyle(Ink.text) }
             Toggle(T("symptom.loss"), isOn: $isOn)
                 .font(.body).foregroundStyle(Ink.text)
                 .tint(Ink.toggle)
@@ -151,5 +147,26 @@ struct LossSwitch: View {
             Text(T("loss.sub")).font(.subheadline).foregroundStyle(Ink.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Hinweis oder Frage zur Hautarztpraxis, dazu die Antworten: der Schalter und „Trifft nicht zu“.
+struct DoctorSection: View {
+    let hint: DoctorHint?
+    @Binding var loss: Bool
+    let showsSwitch: Bool
+    /// Fehlt beim Tippen: Dort ist noch nichts gefragt.
+    var onDecline: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let hint { DoctorNote(hint: hint) }
+            if showsSwitch { LossSwitch(isOn: $loss) }
+            if let onDecline, hint?.question != nil {
+                Button(T("doctor.no"), action: onDecline)
+                    .buttonStyle(InkTextButton())
+                    .accessibilityIdentifier("doctor.no")
+            }
+        }
     }
 }

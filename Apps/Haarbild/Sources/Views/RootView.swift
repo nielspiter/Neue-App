@@ -12,8 +12,8 @@ struct ScanMemory {
     var symptoms: [Symptom] = []
     /// Der Schalter „Haare fallen plötzlich oder stark aus“.
     var hasLoss = false
-    /// Der Text klingt nach Haarausfall: auf den Schalter aufmerksam machen.
-    var soundsLikeLoss = false
+    /// Mit „Trifft nicht zu“ beantwortet. Kommt dasselbe in einer neuen Notiz wieder vor, fragt die App noch einmal.
+    var declined: [Symptom] = []
     /// Das Ergebnis, zu dem zuletzt etwas geschrieben wurde.
     var noted: HairAnalysis?
     /// Zuletzt gezeigtes Ergebnis mit seinen Fotos. Scheitert eine Nachfrage, ist es wieder da.
@@ -41,14 +41,21 @@ struct ScanMemory {
 
     /// Auf den Schalter aufmerksam machen: Der Text klingt nach Ausfall, oder die KI rät erst seit der Notiz zur Praxis.
     func asksLoss(_ shown: HairAnalysis) -> Bool {
-        soundsLikeLoss || (shown.seeDoctor && noted.map { !$0.seeDoctor } == true)
+        symptoms.contains(.lossAsked) || (shown.seeDoctor && noted.map { !$0.seeDoctor } == true)
     }
+
+    /// Alles, was zu diesem Ergebnis gehört und mit ihm gespeichert wird: erkannt, offen gefragt, angetippt.
+    func stated(_ shown: HairAnalysis) -> [Symptom] {
+        symptoms.filter { $0 != .lossAsked } + (asksLoss(shown) ? [.lossAsked] : []) + (hasLoss ? [.loss] : [])
+    }
+
+    mutating func decline(_ shown: HairAnalysis) { declined = Symptom.declining(stated(shown), already: declined) }
 
     /// - Parameter current: das Ergebnis, zu dem gefragt wird.
     mutating func ask(_ additions: [String: String], about current: HairAnalysis) {
-        let typed = additions.values.flatMap { Symptom.found(in: $0) }
+        let typed = additions.values.flatMap { Symptom.found(in: $0) + (Symptom.mentionsLoss($0) ? [.lossAsked] : []) }
+        declined.removeAll(where: typed.contains)
         symptoms = Symptom.allCases.filter { symptoms.contains($0) || typed.contains($0) }
-        if additions.values.contains(where: Symptom.mentionsLoss) { soundsLikeLoss = true }
         noted = current
         base = AskSheet.isOnlyQuestion(additions) ? current : nil
     }
@@ -96,7 +103,7 @@ struct RootView: View {
 
     var body: some View {
         // Hier gelesen, damit der Kamera-Ablauf unten immer den neuesten Stand bekommt.
-        let _ = (memory.changes.count, memory.symptoms.count, memory.hasLoss, memory.soundsLikeLoss, memory.shown == nil, memory.base == nil, scanID, restored == nil)
+        let _ = (memory.changes.count, memory.symptoms.count, memory.hasLoss, memory.declined.count, memory.shown == nil, memory.base == nil, scanID, restored == nil)
         VStack(spacing: 0) {
             ZStack {
                 ForEach(Area.allCases) { item in
@@ -139,8 +146,8 @@ struct RootView: View {
             ) { scan in
                 let analysis = ScreenshotSupport.shotAnalysis(memory.output(scan.output))
                 HairResultView(images: scan.images, analysis: analysis, isDemo: scan.isDemo,
-                               changes: ScreenshotSupport.resultCase == "newStart" ? [.cut] : memory.changes, symptoms: memory.symptoms,
-                               loss: $memory.hasLoss, asksLoss: memory.asksLoss(analysis),
+                               changes: ScreenshotSupport.resultCase == "newStart" ? [.cut] : memory.changes, symptoms: memory.stated(analysis),
+                               declined: memory.declined, loss: $memory.hasLoss, onDecline: { memory.decline(analysis) },
                                weakBefore: memory.weakShots, isAccepted: memory.isAccepted,
                                onAccept: { if memory.accept(), !scan.isDemo { core.gate.recordSuccessfulScan() } },
                                canAsk: scan.canReanalyze,

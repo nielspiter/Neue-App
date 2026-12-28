@@ -213,12 +213,106 @@ final class PraxisTests: XCTestCase {
             let shown = rated([7, 7, 7])
             memory.ask([T("ask.fact"): text], about: shown)
             XCTAssertFalse(memory.hasLoss, text)
-            XCTAssertNil(DoctorHint(memory.output(shown), symptoms: memory.symptoms), text)
+            let hint = DoctorHint(memory.output(shown), symptoms: memory.stated(shown))
+            XCTAssertEqual(hint?.facts ?? [], [], text)
+            XCTAssertNil(hint?.shared, text)
+            XCTAssertEqual(hint?.text, Symptom.mentionsLoss(text) ? T("loss.ask") : nil, "höchstens die Frage mit dem allgemeinen Rat: " + text)
             let check = checks(hairline([7]), in: context)[0]
-            check.symptoms = Symptom.raw(memory.symptoms)
+            check.symptoms = Symptom.raw(memory.stated(shown))
+            XCTAssertFalse(check.hasLoss, text)
             XCTAssertNil(HairReportPage.stated(check), text)
         }
         withExtendedLifetime(container) {}
+    }
+
+    /// N10: Schalter aus, kein Arzthinweis der KI. Der Rat steht trotzdem da: am Ergebnis, bei unbrauchbarem Foto, nach neuer Aufnahme und am
+    /// gespeicherten Check (Heute, Einzelansicht), in acht Sprachen. Nicht im PDF und nicht im geteilten Text.
+    func testSeriousTextAlwaysBringsTheAdvice() throws {
+        let (container, context) = try store()
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for (language, text) in losses + sudden {
+            UserDefaults.standard.set(language, forKey: AppLang.key)
+            let advice = T("loss.ask")
+            XCTAssertTrue(advice.lowercased().contains(language == "nl" ? "huidarts" : language == "de" ? "hautarztpraxis" : "dermat"), language)
+            var memory = ScanMemory(), broken = rated([7, 7, 7])
+            broken.usable = false
+            let shown = rated([7, 7, 7])
+            memory.ask([T("ask.fact"): text], about: shown)
+            for result in [shown, broken] {
+                let output = memory.output(result)
+                XCTAssertFalse(output.seeDoctor)
+                let hint = try XCTUnwrap(DoctorHint(output, symptoms: memory.stated(output), declined: memory.declined), text)
+                XCTAssertEqual(hint.title, T("doctor.question"), text)
+                XCTAssertTrue(hint.text.contains(advice), text)
+            }
+            memory.retake()
+            XCTAssertTrue(memory.stated(shown).contains(.lossAsked), text)
+            let check = checks(hairline([7]), in: context)[0]
+            check.symptoms = Symptom.raw(memory.stated(shown))
+            let kept = try XCTUnwrap(DoctorHint(check), text)
+            XCTAssertTrue(kept.text.contains(advice), text)
+            XCTAssertNil(kept.shared, text)
+            XCTAssertTrue(check.showsLossSwitch, text)
+            XCTAssertNil(HairReportPage.stated(check), text)
+        }
+        withExtendedLifetime(container) {}
+    }
+
+    /// K22: „von heute auf morgen“ und Ähnliches, ohne ein Wort für Ausfall.
+    private let sudden: [(String, String)] = [
+        ("de", "Von heute auf morgen ist der Ansatz dünner"), ("de", "Über Nacht viel weniger Haar"), ("de", "Auf einmal viel weniger Haar"),
+        ("de", "Auf einmal viel weniger Haar, siehe Foto"), ("de", "Auf dem Foto auf einmal weniger Haar"), ("it", "All’improvviso meno capelli"),
+        ("en", "Overnight my hairline got thinner"), ("en", "My hair got thin all at once"), ("en", "I am going bald"),
+        ("fr", "Tout à coup, moins de cheveux"), ("es", "De golpe tengo menos pelo"), ("it", "Di colpo ho meno capelli"),
+        ("pt", "De um dia para o outro tenho menos cabelo"), ("pt", "Estou a ficar careca"), ("nl", "Opeens veel minder haar"),
+        ("pl", "Z dnia na dzień mam mniej włosów"), ("pl", "Raptownie mniej włosów"), ("pl", "Łysieję")
+    ]
+
+    func testSuddenChangesAreRecognized() {
+        for (_, text) in sudden { XCTAssertTrue(Symptom.mentionsLoss(text), text) }
+    }
+
+    /// K23: „Trifft nicht zu“ schließt jede offene Frage. Die Notiz bleibt gespeichert, Angetipptes und der Hinweis der KI bleiben stehen.
+    func testDoesNotApplyClosesTheQuestion() throws {
+        let (container, context) = try store()
+        for raw in ["lossAsked", "pain,sudden", "itch,lossAsked", "patchy"] {
+            let check = checks(hairline([7]), in: context)[0]
+            check.symptoms = raw
+            XCTAssertNotNil(DoctorHint(check), raw)
+            check.declineQuestions()
+            XCTAssertNil(DoctorHint(check), raw)
+            XCTAssertFalse(check.showsLossSwitch, raw)
+            XCTAssertEqual(check.symptoms, raw, "die Notiz bleibt")
+        }
+        // Bei eingeschaltetem Schalter ist nur nach Schmerzen gefragt. Wieder ausgeschaltet, kommt die Frage nach Ausfall zurück.
+        let check = checks(hairline([7]), in: context)[0]
+        check.symptoms = "pain,loss,lossAsked"
+        check.declineQuestions()
+        XCTAssertEqual(DoctorHint(check)?.text, T("doctor.loss"))
+        XCTAssertNotNil(HairReportPage.stated(check))
+        check.hasLoss = false
+        XCTAssertEqual(DoctorHint(check)?.text, T("loss.ask"))
+        check.declineQuestions()
+        XCTAssertNil(DoctorHint(check))
+        withExtendedLifetime(container) {}
+    }
+
+    func testDoesNotApplyAtTheResult() {
+        var memory = ScanMemory(), seen = rated([7, 7, 7])
+        let shown = rated([7, 7, 7])
+        memory.ask([T("ask.fact"): "Haarausfall und Schmerzen"], about: shown)
+        XCTAssertEqual(Set(memory.stated(shown)), [.pain, .lossAsked])
+        memory.decline(shown)
+        XCTAssertNil(DoctorHint(shown, symptoms: memory.stated(shown), declined: memory.declined))
+        XCTAssertEqual(Set(memory.stated(shown)), [.pain, .lossAsked], "die Notiz bleibt")
+        seen.seeDoctor = true
+        seen.doctorReason = "Runde Stelle am Wirbel."
+        XCTAssertEqual(DoctorHint(seen, symptoms: memory.stated(seen), declined: memory.declined)?.text, seen.doctorReason)
+        memory.ask([T("ask.fact"): "frisch gewaschen"], about: shown)
+        XCTAssertNil(DoctorHint(shown, symptoms: memory.stated(shown), declined: memory.declined), "schon beantwortet")
+        memory.ask([T("ask.fact"): "Jetzt fallen viele Haare aus"], about: shown)
+        XCTAssertEqual(DoctorHint(shown, symptoms: memory.stated(shown), declined: memory.declined)?.text, T("loss.ask"), "neu geschrieben, neu gefragt")
     }
 
     /// Klingt es nach Ausfall, macht die App auf den Schalter aufmerksam. Nach einer gewöhnlichen Notiz nicht.
@@ -276,7 +370,8 @@ final class PraxisTests: XCTestCase {
         withExtendedLifetime(container) {}
     }
 
-    /// Früher aus dem Text gespeichert: bleibt als Frage, wird nicht zur Angabe und nicht gelöscht. Wer den Schalter bedient, hat geantwortet.
+    /// Früher aus dem Text gespeichert: bleibt als Frage, wird nicht zur Angabe und nicht gelöscht. Ein Versehen am Schalter löscht sie nicht,
+    /// „Trifft nicht zu“ schließt sie.
     func testOldNotesStayAsAQuestion() throws {
         let (container, context) = try store()
         let old = checks(hairline([7]), in: context)[0]
@@ -290,9 +385,13 @@ final class PraxisTests: XCTestCase {
         XCTAssertNil(HairReportPage.stated(old))
         XCTAssertEqual(old.symptoms, "pain,sudden", "nichts still umgedeutet")
         old.hasLoss = true
-        XCTAssertEqual(old.symptoms, "pain,loss")
+        XCTAssertEqual(DoctorHint(old)?.facts, [T("doctor.loss")])
+        XCTAssertFalse(try XCTUnwrap(DoctorHint(old)).text.contains(T("symptom.sudden")), "beantwortet")
         old.hasLoss = false
-        XCTAssertEqual(old.symptoms, "pain")
+        XCTAssertEqual(old.symptoms, "pain,sudden")
+        XCTAssertEqual(DoctorHint(old)?.text, hint.text, "die Frage steht wieder da")
+        old.declineQuestions()
+        XCTAssertNil(DoctorHint(old))
         withExtendedLifetime(container) {}
     }
 

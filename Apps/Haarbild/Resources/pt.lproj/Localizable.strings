@@ -164,9 +164,10 @@
 "welcome.a11y" = "Exemplo criado com IA: duas imagens de uma coroa, antes à esquerda, hoje à direita. O cabelo continua para lá da costura.";
 "seam.hint" = "Arrasta para comparar";
 "seam.a11y" = "Costura entre a foto antiga e a nova: %@";
+"doctor.no" = "Não é o meu caso";
 "symptom.loss" = "Queda de cabelo súbita ou forte";
 "loss.sub" = "Opcional, só se te estiver a acontecer agora. Aparece depois neste registo e no relatório para o médico.";
-"loss.ask" = "É sobre queda de cabelo? Se esta frase se aplica a ti neste momento, ativa-a.";
+"loss.ask" = "É sobre queda de cabelo? Uma queda súbita ou forte deve ser vista em breve por um dermatologista, mesmo que a foto não mostre nada.";
 "doctor.loss" = "Indicaste uma queda de cabelo súbita ou forte. Mostra isso depressa a um dermatologista, mesmo que a foto não mostre nada.";
 "doctor.question" = "Uma pergunta rápida";
 "doctor.afterNote" = "Depois da tua nota, a análise aconselha uma consulta num dermatologista.";

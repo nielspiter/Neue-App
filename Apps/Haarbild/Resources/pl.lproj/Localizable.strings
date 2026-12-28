@@ -164,9 +164,10 @@
 "welcome.a11y" = "Przykład stworzony przez AI: dwa obrazy wiru, po lewej wcześniej, po prawej dziś. Włosy biegną dalej za szwem.";
 "seam.hint" = "Przeciągnij, aby porównać";
 "seam.a11y" = "Szew między starym a nowym zdjęciem: %@";
+"doctor.no" = "Nie dotyczy mnie";
 "symptom.loss" = "Włosy wypadają nagle lub mocno";
 "loss.sub" = "Dobrowolnie, tylko jeśli teraz cię to dotyczy. Pojawi się wtedy przy tej kontroli i w raporcie dla lekarza.";
-"loss.ask" = "Chodzi o wypadanie włosów? Jeśli to zdanie teraz cię dotyczy, włącz je.";
+"loss.ask" = "Chodzi o wypadanie włosów? Nagłe lub silne wypadanie powinien szybko obejrzeć dermatolog, nawet jeśli na zdjęciu nic nie widać.";
 "doctor.loss" = "Zaznaczono, że włosy wypadają nagle lub mocno. Pokaż to szybko dermatologowi, nawet jeśli na zdjęciu nic nie widać.";
 "doctor.question" = "Krótkie pytanie";
 "doctor.afterNote" = "Po twojej notatce analiza zaleca wizytę u dermatologa.";

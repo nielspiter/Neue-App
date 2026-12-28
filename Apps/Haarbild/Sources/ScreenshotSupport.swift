@@ -170,8 +170,8 @@ enum ScreenshotSupport {
                 DemoArt.hair(zone: zone, step: thinner ? max(index - 1, 0) : index, steady: !thinner && !restarts).jpegData(compressionQuality: 0.8)
             }
             let check = HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis)
-            // Angetippter Ausfall (`-seedSymptom YES`) oder eine Frage aus einem älteren Check (`-seedSymptom old`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
-            if index == steps.count - 1, let seed = shotValue("seedSymptom") { check.symptoms = Symptom.raw(seed == "old" ? [.pain, .sudden] : [.loss]) }
+            // Angetippter Ausfall (`-seedSymptom YES`) oder eine Frage aus einem älteren Check (`-seedSymptom old`) oder eine offene Frage nach Ausfall (`-seedSymptom asked`): der Hinweis auf die Praxis auf „Heute“ und in der Einzelansicht.
+            if index == steps.count - 1, let seed = shotValue("seedSymptom") { check.symptoms = Symptom.raw(seed == "old" ? [.pain, .sudden] : seed == "asked" ? [.lossAsked] : [.loss]) }
             if restarts, index > 0 {
                 check.changes = HairChange.coloured.rawValue
                 check.role = HairCheck.Role.newStart.rawValue

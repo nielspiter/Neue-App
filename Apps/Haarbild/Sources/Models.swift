@@ -284,6 +284,8 @@ final class HairCheck {
     var role: String = ""
     /// Beschwerden: angetippt (`Symptom.loss`) oder im getippten Text erkannt und nur als Frage gezeigt, nur als Art (`Symptom`, mit Komma getrennt), nie der Text selbst.
     var symptoms: String = ""
+    /// Fragen dazu, die mit „Trifft nicht zu“ beantwortet sind (`Symptom`, mit Komma getrennt). `symptoms` bleibt dabei stehen.
+    var declined: String = ""
 
     enum Role: String { case newStart, noStart }
 
@@ -361,14 +363,24 @@ final class HairCheck {
 
     var typedSymptoms: [Symptom] { Symptom.list(symptoms) }
 
-    /// Der Schalter „Haare fallen plötzlich oder stark aus“, die einzige Stelle für diese Angabe. Wer ihn bedient, hat auch die Frage
-    /// aus einem älteren Check beantwortet.
+    var declinedSymptoms: [Symptom] { Symptom.list(declined) }
+
+    /// „Trifft nicht zu“: Die offenen Fragen verschwinden, was erkannt wurde, bleibt gespeichert.
+    func declineQuestions() { declined = Symptom.raw(Symptom.declining(typedSymptoms, already: declinedSymptoms)) }
+
+    /// Der Schalter „Haare fallen plötzlich oder stark aus“, die einzige Stelle für diese Angabe. Ausschalten nimmt nur die Angabe zurück;
+    /// eine offene Frage steht dann wieder da, bis jemand „Trifft nicht zu“ wählt.
     var hasLoss: Bool {
         get { typedSymptoms.contains(.loss) }
         set {
-            let others = typedSymptoms.filter { $0 != .loss && $0 != .sudden }
+            let others = typedSymptoms.filter { $0 != .loss }
             symptoms = Symptom.raw(newValue ? others + [.loss] : others)
         }
+    }
+
+    /// Der Schalter gehört neben die Frage nach Haarausfall und neben die Angabe selbst.
+    var showsLossSwitch: Bool {
+        hasLoss || typedSymptoms.contains { ($0 == .lossAsked || $0 == .sudden) && !declinedSymptoms.contains($0) }
     }
 
     var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }

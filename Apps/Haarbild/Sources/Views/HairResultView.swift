@@ -17,12 +17,13 @@ struct HairResultView: View {
     let isDemo: Bool
     /// Vor der Kamera angegeben: geschnitten, gefärbt oder rasiert.
     var changes: [HairChange] = []
-    /// Beschwerden, die im getippten Text vorkamen: Die App fragt danach.
+    /// Im Text erkannt, offen gefragt oder angetippt.
     var symptoms: [Symptom] = []
+    /// Mit „Trifft nicht zu“ beantwortet.
+    var declined: [Symptom] = []
     /// Der Schalter „Haare fallen plötzlich oder stark aus“.
     var loss: Binding<Bool> = .constant(false)
-    /// Auf den Schalter aufmerksam machen.
-    var asksLoss = false
+    var onDecline: () -> Void = {}
     /// So viele zu unsichere Fotos gab es in diesem Durchgang schon.
     var weakBefore = 0
     /// „Ergebnis trotzdem ansehen“ wurde für diese Fotos schon gewählt; nach einer Nachfrage gilt das weiter.
@@ -73,9 +74,16 @@ struct HairResultView: View {
         !saved && !keepsWithoutStart && isTooWeak
     }
 
-    private var stated: [Symptom] { loss.wrappedValue ? symptoms + [.loss] : symptoms }
-    private var doctorHint: DoctorHint? { DoctorHint(analysis, symptoms: stated) }
-    private var showsLoss: Bool { asksLoss || loss.wrappedValue }
+    private var doctorHint: DoctorHint? { DoctorHint(analysis, symptoms: symptoms, declined: declined) }
+    private var showsLoss: Bool { loss.wrappedValue || (symptoms.contains(.lossAsked) && !declined.contains(.lossAsked)) }
+
+    @ViewBuilder private func doctorSection(top: CGFloat) -> some View {
+        if doctorHint != nil || showsLoss {
+            DoctorSection(hint: doctorHint, loss: loss, showsSwitch: showsLoss, onDecline: onDecline)
+                .disabled(saved)
+                .padding(.top, top)
+        }
+    }
 
     /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die Beispielbilder aller Bereiche zeigen, passend zur Auswertung.
     private var shownImages: [UIImage] {
@@ -130,9 +138,8 @@ struct HairResultView: View {
                     Text(T("result.notCounted")).font(.subheadline).foregroundStyle(Ink.muted)
                     // Der Hinweis auf die Praxis hängt nicht davon ab, ob das Foto gelungen ist.
                     if analysis.issue != "looks_underage" {
-                        if let hint = doctorHint {
-                            DoctorNote(hint: hint).padding(.top, 8)
-                        } else if let text = planStore.plan?.onsetNote() {
+                        doctorSection(top: 8)
+                        if doctorHint == nil, let text = planStore.plan?.onsetNote() {
                             DoctorNote(text: text).padding(.top, 8)
                         }
                     }
@@ -178,7 +185,7 @@ struct HairResultView: View {
                         Text(T("weak.again")).font(.body).foregroundStyle(Ink.text)
                     }
                     if !core.purchases.hasAccess { Text(T("start.free")).font(.subheadline).foregroundStyle(Ink.muted) }
-                    if let hint = doctorHint { DoctorNote(hint: hint).padding(.top, 8) }
+                    doctorSection(top: 8)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,8 +343,7 @@ struct HairResultView: View {
                 .disabled(saved)
                 .accessibilityIdentifier("result.restart")
         }
-        if let hint = doctorHint { DoctorNote(hint: hint).padding(.top, 20) }
-        if showsLoss { LossSwitch(isOn: loss, asks: asksLoss).disabled(saved).padding(.top, 20) }
+        doctorSection(top: 20)
         if let answer = analysis.answer, !answer.isEmpty { answerBlock(answer).padding(.top, 20) }
     }
 
@@ -524,7 +530,8 @@ struct HairResultView: View {
             if restarts { check.role = HairCheck.Role.newStart.rawValue }
         }
         if keepsWithoutStart { check.role = HairCheck.Role.noStart.rawValue }
-        check.symptoms = Symptom.raw(stated)
+        check.symptoms = Symptom.raw(symptoms)
+        check.declined = Symptom.raw(declined)
         let hadOne = !checks.isEmpty
         let isFirstStart = check.countsForTrend && !checks.contains(where: \.countsForTrend)
         savedCheck = check

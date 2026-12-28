@@ -4,8 +4,9 @@ import Foundation
 /// Eine Angabe ist nur, was jemand angetippt hat (`loss`). Aus getipptem Text entsteht nie eine Angabe, nur eine Frage: Wörter allein
 /// unterscheiden nicht, ob etwas besser geworden ist, jemand anderen betrifft oder längst vorbei ist. Erkannt wird auf dem iPhone.
 enum Symptom: String, CaseIterable, Codable {
-    /// `sudden` steht nur in älteren Checks, dort aus dem Text erkannt; es wird nie als Angabe gezeigt. `loss` ist der Schalter.
-    case pain, itch, scar, wound, redness, sudden, patchy, loss
+    /// `sudden` steht nur in älteren Checks, dort aus dem Text erkannt; es wird nie als Angabe gezeigt. `loss` ist der Schalter,
+    /// `lossAsked` die offene Frage danach: Ein Text klang nach Ausfall, beantwortet ist nichts.
+    case pain, itch, scar, wound, redness, sudden, patchy, loss, lossAsked
 
     var title: String { T("symptom.\(rawValue)") }
 
@@ -17,10 +18,22 @@ enum Symptom: String, CaseIterable, Codable {
 
     static func raw(_ list: [Symptom]) -> String { allCases.filter(list.contains).map(\.rawValue).joined(separator: ",") }
 
-    /// Frage zu dem, was im Text vorkam, `nil` ohne.
+    /// Offene Fragen, `nil` ohne. Die Frage nach Haarausfall enthält immer den allgemeinen Rat zur Hautarztpraxis: Der darf nicht davon
+    /// abhängen, ob jemand den Schalter antippt oder die KI etwas sagt. Ist der Schalter an, ist sie beantwortet.
     static func question(_ list: [Symptom]) -> String? {
-        let open = list.filter { $0 != .loss }
-        return open.isEmpty ? nil : T("doctor.typed", open.map(\.title).joined(separator: ", "))
+        let isStated = list.contains(.loss), asksLoss = list.contains(.lossAsked) && !isStated
+        var lines = asksLoss ? [T("loss.ask")] : []
+        let open = list.filter { $0 != .loss && $0 != .lossAsked && !($0 == .sudden && (isStated || asksLoss)) }
+        if !open.isEmpty { lines.append(T("doctor.typed", open.map(\.title).joined(separator: ", "))) }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
+    }
+
+    /// „Trifft nicht zu“ gilt nur für das, was gerade gefragt wird. Bei eingeschaltetem Schalter ist die Frage nach Haarausfall nicht zu sehen;
+    /// schaltet jemand ihn wieder aus, muss sie wiederkommen.
+    static func declining(_ list: [Symptom], already: [Symptom]) -> [Symptom] {
+        let isStated = list.contains(.loss)
+        let asked = list.filter { $0 != .loss && !(isStated && ($0 == .lossAsked || $0 == .sudden)) }
+        return allCases.filter { asked.contains($0) || already.contains($0) }
     }
 
     // MARK: Erkennen
@@ -72,13 +85,19 @@ enum Symptom: String, CaseIterable, Codable {
         "caida", "=cae", "=caen", "cayendo", "=cayo", "pierd", "perdi", "mechones", "punado", "repentin", "de repente", "cadut", "cadono", "cadendo", "perdo", "perdendo",
         "perdit", "ciocche", "manciat", "improvvis", "queda", "=cai", "=caem", "=cair", "caindo", "caiu", "perder", "perco", "tufos", "subit", "uitval",
         "haaruitval", "haarverlies", "=valt", "=vallen", "verlies", "verliez", "verloor", "=plukken", "plotseling", "=kaal", "wypad", "=trac", "=trace", "strac", "utrat",
-        "=garsc", "garsci", "nagle", "=lysie"
+        "=garsc", "garsci", "nagle", "=lysie", "lysiej", "uber nacht", "von heute auf morgen", "overnight", "going bald", "tout a coup", "dun coup", "brusque",
+        "de golpe", "di colpo", "allimprovvis", "calvo", "careca", "de um dia para o outro", "opeens", "=ineens", "z dnia na dzien", "raptown", "naglym"
     ]
+    /// Kann auch „gleichzeitig“ heißen: Geht es im selben Satzteil um Fotos oder Checks, zählt es nur mit einem Wort für weniger Haar.
+    private static let atOnce = ["auf einmal", "all at once", "de uma vez", "in een keer"]
+    private static let photoWords = ["foto", "photo", "bild", "aufnahm", "picture", "imag", "immag", "afbeeld", "zdjec", "check"]
+    private static let lessWords = ["weniger", "dunn", "licht", "bald", "thin", "less", "moins", "menos", "meno", "minder", "dun", "mniej"]
 
     static func mentionsLoss(_ text: String) -> Bool {
         // Ein Komma trennt hier nichts: „Haare gehen, seit März, aus“.
-        let words = parts(text).flatMap { $0 }
-        return words.indices.contains { index in lossWords.contains { matches($0, words, at: index) } }
+        let clauses = parts(text)
+        func has(_ patterns: [String], _ words: [String]) -> Bool { words.indices.contains { index in patterns.contains { matches($0, words, at: index) } } }
+        return has(lossWords, clauses.flatMap { $0 }) || clauses.contains { has(atOnce, $0) && (!has(photoWords, $0) || has(lessWords, $0)) }
     }
 
     private static let negations: Set<String> = [
@@ -156,8 +175,9 @@ struct DoctorHint {
     /// Nur im Text erkannt: Das fragt die App, sie behauptet es nicht.
     let question: String?
 
-    init?(_ analysis: HairAnalysis?, symptoms: [Symptom]) {
-        question = Symptom.question(symptoms)
+    /// - Parameter declined: Fragen, die mit „Trifft nicht zu“ beantwortet sind. Angetipptes und Hinweise der KI bleiben davon unberührt.
+    init?(_ analysis: HairAnalysis?, symptoms: [Symptom], declined: [Symptom] = []) {
+        question = Symptom.question(symptoms.filter { $0 == .loss || !declined.contains($0) })
         if symptoms.contains(.loss) { facts.append(T("doctor.loss")) }
         if let analysis {
             if analysis.seeDoctor {
@@ -169,7 +189,7 @@ struct DoctorHint {
         if facts.isEmpty, question == nil { return nil }
     }
 
-    init?(_ check: HairCheck) { self.init(check.analysis, symptoms: check.typedSymptoms) }
+    init?(_ check: HairCheck) { self.init(check.analysis, symptoms: check.typedSymptoms, declined: check.declinedSymptoms) }
 
     var title: String { facts.isEmpty ? T("doctor.question") : T("doctor.title") }
     var text: String { (facts + [question].compactMap { $0 }).joined(separator: " ") }

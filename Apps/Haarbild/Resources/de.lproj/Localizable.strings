@@ -164,9 +164,10 @@
 "welcome.a11y" = "Beispiel, mit KI erzeugt: zwei Bilder eines Haarwirbels, links früher, rechts heute. Die Haare laufen über die Naht weiter.";
 "seam.hint" = "Zum Vergleichen ziehen";
 "seam.a11y" = "Naht zwischen altem und neuem Foto: %@";
+"doctor.no" = "Trifft nicht zu";
 "symptom.loss" = "Haare fallen plötzlich oder stark aus";
 "loss.sub" = "Freiwillig, nur wenn es gerade auf dich zutrifft. Es steht dann bei diesem Check und im Bericht für die Praxis.";
-"loss.ask" = "Geht es dir um Haarausfall? Wenn dieser Satz gerade auf dich zutrifft, schalte ihn ein.";
+"loss.ask" = "Geht es dir um Haarausfall? Plötzlicher oder starker Ausfall gehört bald in eine Hautarztpraxis, auch wenn auf dem Foto nichts zu sehen ist.";
 "doctor.loss" = "Du hast angegeben: Deine Haare fallen plötzlich oder stark aus. Lass das bald in einer Hautarztpraxis ansehen, auch wenn auf dem Foto nichts zu sehen ist.";
 "doctor.question" = "Kurz nachgefragt";
 "doctor.afterNote" = "Nach deiner Notiz empfiehlt die Auswertung einen Termin in einer Hautarztpraxis.";

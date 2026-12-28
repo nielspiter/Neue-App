@@ -164,9 +164,10 @@
 "welcome.a11y" = "Exemple créé par IA : deux images d’un vertex, avant à gauche, aujourd’hui à droite. Les cheveux se prolongent au-delà de la couture.";
 "seam.hint" = "Glisse pour comparer";
 "seam.a11y" = "Couture entre l’ancienne et la nouvelle photo : %@";
+"doctor.no" = "Ce n’est pas mon cas";
 "symptom.loss" = "Chute de cheveux soudaine ou forte";
 "loss.sub" = "Facultatif, seulement si c’est ton cas en ce moment. Cela figure alors dans ce bilan et dans le rapport pour le médecin.";
-"loss.ask" = "Tu parles de chute de cheveux ? Si cette phrase est vraie pour toi en ce moment, active-la.";
+"loss.ask" = "Tu parles de chute de cheveux ? Une chute soudaine ou forte doit être vue rapidement par un dermatologue, même si la photo ne montre rien.";
 "doctor.loss" = "Tu as indiqué une chute de cheveux soudaine ou forte. Montre-le vite à un dermatologue, même si la photo ne montre rien.";
 "doctor.question" = "Une petite question";
 "doctor.afterNote" = "Après ta note, l’analyse conseille un rendez-vous chez un dermatologue.";

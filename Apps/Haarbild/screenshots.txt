@@ -40,6 +40,8 @@ verlauf-deutlich-lichter -shotStage 2 -seedDemo YES -seedThinner YES -startTab t
 ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
 heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
 heute-alte-frage -shotStage 2 -seedDemo YES -startTab today -seedSymptom old
+heute-offene-frage -shotStage 2 -seedDemo YES -startTab today -seedSymptom asked
+einzelner-check-offene-frage -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom asked
 einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
 einzelner-check-arzthinweis -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedSymptom YES
 einzelner-check-geschnitten -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedCut YES

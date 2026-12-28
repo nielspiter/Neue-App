@@ -131,12 +131,15 @@ struct CheckDetailView: View {
         }
         StoryNotes(story: story, weakReason: check.weakReason,
                    showsTreatment: HairMath.showsTreatmentNote(story.verdict, treatments: treatments, plan: planStore.plan))
-        if let hint = DoctorHint(check) { DoctorNote(hint: hint).padding(.top, 20) }
-        // Ein Versehen lässt sich zurücknehmen, eine alte Frage beantworten.
-        if showsLoss || check.hasLoss || check.typedSymptoms.contains(.sudden) {
-            LossSwitch(isOn: Binding(get: { check.hasLoss }, set: { check.hasLoss = $0; try? context.save() }))
-                .padding(.top, 20)
-                .onAppear { showsLoss = true }
+        // Ein Versehen lässt sich zurücknehmen, eine offene Frage beantworten.
+        let hint = DoctorHint(check)
+        if hint != nil || showsLoss {
+            DoctorSection(hint: hint, loss: Binding(get: { check.hasLoss }, set: { check.hasLoss = $0; showsLoss = true; try? context.save() }),
+                          showsSwitch: showsLoss || check.showsLossSwitch) {
+                check.declineQuestions()
+                try? context.save()
+            }
+            .padding(.top, 20)
         }
     }
 

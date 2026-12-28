@@ -164,9 +164,10 @@
 "welcome.a11y" = "Esempio creato con l’IA: due immagini di un vertice, prima a sinistra, oggi a destra. I capelli proseguono oltre la cucitura.";
 "seam.hint" = "Trascina per confrontare";
 "seam.a11y" = "Cucitura tra la foto vecchia e la nuova: %@";
+"doctor.no" = "Non è il mio caso";
 "symptom.loss" = "Caduta dei capelli improvvisa o forte";
 "loss.sub" = "Facoltativo, solo se ti sta succedendo ora. Compare poi in questo controllo e nel rapporto per il medico.";
-"loss.ask" = "Si tratta di caduta dei capelli? Se questa frase vale per te adesso, attivala.";
+"loss.ask" = "Si tratta di caduta dei capelli? Una caduta improvvisa o forte va fatta vedere presto a un dermatologo, anche se nella foto non si vede nulla.";
 "doctor.loss" = "Hai indicato una caduta dei capelli improvvisa o forte. Fatti vedere presto da un dermatologo, anche se nella foto non si vede nulla.";
 "doctor.question" = "Una breve domanda";
 "doctor.afterNote" = "Dopo la tua nota, l’analisi consiglia un appuntamento da un dermatologo.";

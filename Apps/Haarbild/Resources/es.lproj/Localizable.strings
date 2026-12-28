@@ -164,9 +164,10 @@
 "welcome.a11y" = "Ejemplo creado con IA: dos imágenes de una coronilla, antes a la izquierda, hoy a la derecha. El pelo continúa al otro lado de la costura.";
 "seam.hint" = "Arrastra para comparar";
 "seam.a11y" = "Costura entre la foto antigua y la nueva: %@";
+"doctor.no" = "No es mi caso";
 "symptom.loss" = "Caída del pelo repentina o fuerte";
 "loss.sub" = "Opcional, solo si te pasa ahora mismo. Entonces aparece en esta revisión y en el informe para el médico.";
-"loss.ask" = "¿Se trata de caída del pelo? Si esta frase es cierta para ti ahora, actívala.";
+"loss.ask" = "¿Se trata de caída del pelo? Una caída repentina o fuerte debe verla pronto un dermatólogo, aunque en la foto no se vea nada.";
 "doctor.loss" = "Has indicado una caída del pelo repentina o fuerte. Que lo vea pronto un dermatólogo, aunque en la foto no se vea nada.";
 "doctor.question" = "Una pregunta rápida";
 "doctor.afterNote" = "Tras tu nota, el análisis aconseja una cita con un dermatólogo.";
