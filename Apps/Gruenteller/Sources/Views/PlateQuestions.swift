@@ -116,7 +116,7 @@ struct PlateQuestions: View {
         self.onFinish = onFinish
         let saved = OnboardingStore.load()
         let defaults = UserDefaults.standard
-        // Nur für Bildschirmfotos: `-shotQuestion 5` beginnt bei der sechsten Frage.
+        // Nur für Bildschirmfotos: `-shotQuestion 4` beginnt bei der fünften Frage.
         let shot = defaults.integer(forKey: "shotQuestion")
         let isShot = defaults.object(forKey: "shotQuestion") != nil
         let start = isShot ? shot : defaults.integer(forKey: Self.indexKey)

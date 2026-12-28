@@ -2,6 +2,51 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Am Foto-Ergebnis eine nicht erkannte Zutat aus der Tabelle wählen. Rechnet auf dem Gerät und kostet keine Auswertung.
+struct AddFoodView: View {
+    @Environment(\.dismiss) private var dismiss
+    let added: [AddedFood]
+    let extras: Set<PlateExtra>
+    let onAdd: (QuickFood) -> Void
+
+    @State private var query = ""
+
+    private var results: [QuickFood] { AddedFood.offers(query, added: added, extras: extras) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField(T("quick.search.ph"), text: $query)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    ForEach(results) { food in
+                        Button {
+                            Haptics.tap()
+                            onAdd(food)
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 12) {
+                                RowText(title: food.title, detail: food.portion)
+                                Spacer(minLength: 8)
+                                Image(systemName: "plus").foregroundStyle(Gruen.ink).accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                    }
+                } footer: {
+                    Text(results.isEmpty ? T("result.item.add.none", query) : T("quick.source"))
+                }
+                .listRowBackground(Gruen.row)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .background(Gruen.ground.ignoresSafeArea())
+            .closingHeader(T("result.item.add"), top: 20) { dismiss() }
+        }
+    }
+}
+
 /// Mahlzeit ohne Foto eintragen: in einem Satz beschreiben oder in der Tabelle suchen.
 /// Rechnet nur mit der Tabelle auf dem Gerät, schickt nichts weg und kostet keine Auswertung.
 struct QuickEntryView: View {

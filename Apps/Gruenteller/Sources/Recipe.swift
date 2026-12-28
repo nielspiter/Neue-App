@@ -145,15 +145,6 @@ enum AppRecipe {
                 isVisible: { $0["sex"] != "male" }
             ),
             OnboardingQuestion(
-                id: "since", title: T("q.since.title"),
-                kind: .choice([
-                    OnboardingOption("transition", title: T("q.since.transition"), subtitle: T("q.since.transition.sub"), systemImage: "arrow.right.circle.fill"),
-                    OnboardingOption("new", title: T("q.since.new"), subtitle: T("q.since.new.sub"), systemImage: "sparkle"),
-                    OnboardingOption("years", title: T("q.since.years"), subtitle: T("q.since.years.sub"), systemImage: "leaf.fill"),
-                    OnboardingOption("long", title: T("q.since.long"), subtitle: T("q.since.long.sub"), systemImage: "tree.fill")
-                ])
-            ),
-            OnboardingQuestion(
                 id: "supplements", title: T("q.supp.title"), subtitle: T("q.supp.sub"),
                 kind: .multiChoice([
                     OnboardingOption("b12", title: T("sup.b12"), subtitle: T("q.supp.b12.sub"), systemImage: "pills.fill"),
@@ -178,10 +169,6 @@ enum AppRecipe {
                     OnboardingOption("linseed", title: T("q.habits.linseed"), subtitle: T("q.habits.linseed.sub"), systemImage: "drop.fill"),
                     OnboardingOption("none", title: T("q.habits.none"), systemImage: "xmark.circle")
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "chart.pie", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }

@@ -36,7 +36,7 @@ final class GruentellerTests: XCTestCase {
         let year = Calendar.current.component(.year, from: .now) - 30
         let targets = NutrientTargets.make(from: OnboardingAnswers(values: [
             "sex": "female", "birthYear": String(year), "weight": "60", "activity": "high",
-            "supplements": "b12,algae", "b12Rhythm": "weekly", "since": "new"
+            "supplements": "b12,algae", "b12Rhythm": "weekly"
         ]))
         XCTAssertEqual(targets.daily.protein, 72)
         XCTAssertEqual(targets.daily.iron, 16, "DGE und ÖGE seit 2024")
@@ -44,7 +44,6 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(targets.daily.b12, 4)
         XCTAssertEqual(targets.supplements, [.b12, .algae])
         XCTAssertTrue(targets.b12Weekly)
-        XCTAssertTrue(targets.newToVegan)
         XCTAssertFalse(targets.pregnancyCaution)
     }
 
@@ -153,6 +152,70 @@ final class GruentellerTests: XCTestCase {
         let without = PlateMath.total(analysis: analysis, removing: [lentils.id])
         XCTAssertEqual(without.iron, analysis.total.iron - lentils.amounts.iron, accuracy: 0.1)
         XCTAssertEqual(without.protein, analysis.total.protein - lentils.amounts.protein, accuracy: 0.1)
+    }
+
+    /// Eine nicht erkannte Zutat aus der Tabelle: Die Stufen steigen sofort, unabhängig vom Mengen-Regler, und sie zählt als Pflanze.
+    func testAddingAMissedIngredientRecalculates() throws {
+        let lentils = try XCTUnwrap(QuickFoods.food("lentils"))
+        let rice = PlateItem(name: "Reis", grams: 180, amounts: NutrientAmounts(kcal: 230, protein: 3, iron: 0.3))
+        let analysis = PlateAnalysis(isFood: true, mealName: "Reis", veganStatus: "vegan", veganFlags: [], items: [rice], total: rice.amounts,
+                                     confidence: "high", swaps: [], absorptionTip: "", note: "")
+        func counted(_ added: [AddedFood], portion: Double = 1) -> NutrientAmounts {
+            PlateMath.counted(analysis: analysis, removing: [], portion: portion, extras: [], b12Confirmed: false, added: added)
+        }
+        XCTAssertEqual(counted([]), rice.amounts)
+        let one = counted([AddedFood(food: lentils)])
+        XCTAssertEqual(one.iron, 0.3 + lentils.amounts.iron, accuracy: 0.001)
+        XCTAssertEqual(one.protein, 3 + lentils.amounts.protein, accuracy: 0.001)
+        XCTAssertEqual(counted([AddedFood(food: lentils, portions: 0.5)], portion: 2).iron, 0.6 + lentils.amounts.iron / 2, accuracy: 0.001)
+
+        let added = [AddedFood(food: lentils)]
+        let before = NutrientInsight.make(total: counted([]), items: [rice], portion: 1, extras: [], confidence: "high", targets: .fallback)
+        let after = NutrientInsight.make(total: one, items: [rice], portion: 1, extras: [], confidence: "high", targets: .fallback, added: added)
+        XCTAssertEqual(before.first { $0.nutrient == .iron }?.level, .little)
+        XCTAssertEqual(after.first { $0.nutrient == .iron }?.level, .much)
+        XCTAssertEqual(after.first { $0.nutrient == .iron }?.sources, [lentils.title])
+        XCTAssertEqual(PlantVariety.count(names: [[rice.name] + AddedFood.plants(added)]), 2)
+        // Das Feld zeigt die ergänzte Zutat, nicht das Foto, auf dem sie nicht erkannt wurde.
+        XCTAssertEqual(PlateFill.plate(UUID(), insights: after, extras: AddedFood.total(added))[.iron]?.source, .own)
+    }
+
+    /// Jodsalz, angereicherter Drink und Leinöl gibt es schon als Haken: nie doppelt. Algen machen Jod unklar.
+    func testAddedIngredientsNeverCountTwice() throws {
+        XCTAssertEqual(PlateExtra.same(as: "iodsalt"), .iodisedSalt)
+        XCTAssertEqual(PlateExtra.same(as: "calciumdrink"), .fortifiedDrink)
+        XCTAssertEqual(PlateExtra.same(as: "linseedoil"), .linseedOil)
+        let lentils = try XCTUnwrap(QuickFoods.food("lentils"))
+        let ids = AddedFood.offers("", added: [AddedFood(food: lentils)], extras: [.iodisedSalt]).map(\.id)
+        XCTAssertFalse(ids.contains("lentils"))
+        XCTAssertFalse(ids.contains("iodsalt"))
+        XCTAssertTrue(ids.contains("linseedoil"))
+        XCTAssertEqual(AddedFood.offers("Linsen", added: [], extras: [], language: "de").map(\.id), ["lentils"])
+        let analysis = PlateAnalysis(isFood: true, mealName: "Reis", veganStatus: "vegan", veganFlags: [], items: [], total: .zero,
+                                     confidence: "high", swaps: [], absorptionTip: "", note: "")
+        let seaweed = try XCTUnwrap(QuickFoods.food("seaweed"))
+        XCTAssertFalse(PlateMath.hasSeaweed(analysis))
+        XCTAssertTrue(PlateMath.hasSeaweed(analysis, added: [AddedFood(food: seaweed)]))
+        XCTAssertTrue(AddedFood.plants([AddedFood(food: seaweed)]).isEmpty)
+    }
+
+    /// Jede Frage ändert das Ergebnis; die letzte trägt den Preishinweis und braucht deshalb eine Fußleiste (keine Einzelauswahl).
+    func testQuestionnaireOnlyAsksWhatChangesTheResult() throws {
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["sex", "birthYear", "weight", "pregnant", "supplements", "b12Rhythm", "habits"])
+        for question in AppRecipe.questions {
+            if case .info = question.kind { XCTFail("Seite ohne Frage: \(question.id)") }
+        }
+        let last = try XCTUnwrap(AppRecipe.questions.last)
+        guard case .multiChoice = last.kind else { return XCTFail("Ohne Fußleiste fehlt der Preis") }
+    }
+
+    /// Ziele aus früheren Fassungen (mit der gestrichenen Angabe „seit wann vegan“) laden weiter.
+    func testOldTargetsWithDroppedFieldStillLoad() throws {
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(NutrientTargets.fallback)) as? [String: Any])
+        object["newToVegan"] = true
+        let loaded = try JSONDecoder().decode(NutrientTargets.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(loaded.daily, NutrientTargets.fallback.daily)
+        XCTAssertEqual(loaded.revision, NutrientTargets.currentRevision)
     }
 
     func testInsightsAreHonestAboutIodineAndMixedDishes() throws {

@@ -90,7 +90,7 @@ je Woche, unkompliziert).
 | Mahlzeit in Worten beschreiben | Foodnoms | gebaut: ein Satz, Abgleich mit der Tabelle auf dem Gerät |
 | Lebensmittel suchen, deutsch | Foodnoms, MyNutriTracker | gebaut: Suche über 38 Lebensmittel mit Portion |
 | Schnell nachtragen, Lieblingsessen | Foodnoms | gebaut: „Schon mal gegessen“ mit einem Tipp, auch nachträglich mit Uhrzeit |
-| Erkannte Zutaten berichtigen | Foodnoms | teilweise: streichen und Portion ja, Zutat ergänzen mit neuer Auswertung fehlt (Kern-Wunsch) |
+| Erkannte Zutaten berichtigen | Foodnoms | ja (28.12.2026): streichen, Portion ändern, fehlende Zutat aus der Tabelle ergänzen; rechnet auf dem Gerät, ohne neue Auswertung |
 | Kritische Nährstoffe bei vegan zuerst | GapPlate | gebaut: sechs Nährstoffe; Vitamin D bewusst als Hinweis, nicht als Licht |
 | Lücke zeigen und sagen, was sie füllt | GapPlate | gebaut, besser: mit Menge und Quelle, dazu Einkaufsliste |
 | Pflanzen-Vielfalt je Woche | Plant Power | gebaut: „14 von 30 Pflanzen“, zählt nur hoch |
@@ -204,7 +204,7 @@ Suchbild, kein Beweis. Deutsche Store-Daten fehlen ganz.
 | P2 | Wochen-Sicht mit klarem „fehlt noch“ je Nährstoff | Wochen-Bildschirm zeigt je Nährstoff den Stand und was noch offen ist, ohne dass man rechnen muss | **erfüllt.** Woche: sechs Lichter mit „gut / etwas / wenig erfasst“ und „im Schnitt fehlt ca. … pro Tag“ (`Views/Components.swift` `NutrientLight`) |
 | P3 | Nahrungsergänzung eintragen (B12, Jod, Omega-3 aus Algenöl und so weiter), einmal einstellen, zählt automatisch mit | Rundgang: Tablette eintragen, Wochen-Sicht ändert sich sofort; die Rechnung macht das Gerät | **erfüllt.** B12 (täglich oder wöchentlich), Jod-Tablette, Algenöl im Fragebogen und Profil; Abhaken auf dem Start, Ampel rechnet sofort (Test `testSupplementsCoverTheirNutrient`) |
 | P4 | Angereicherte Produkte und Unsichtbares berücksichtigen: Pflanzendrink mit Calcium/B12, Jodsalz, Art des Öls | Nachfrage nach dem Foto oder Etikett-Foto; Antwort ändert das Ergebnis sichtbar | **erfüllt.** Nach dem Foto „Was das Foto nicht sieht“: Jodsalz, Drink mit Calcium/B12, Leinöl; Fragebogen „Was nutzt du in der Küche?“ wählt Jodsalz vor; Beschreibungsfeld vor der Analyse |
-| P5 | Erkannte Zutaten und Mengen berichtigen und neu auswerten | Rundgang: Zutat streichen oder ergänzen, Portion ändern, Ergebnis rechnet neu | **teilweise.** Falsche Zutat mit Minus streichen, Portion ändern, Ergebnis rechnet auf dem Gerät neu (`PlateMath`). Eine fehlende Zutat ergänzen geht nur über das Beschreibungsfeld und ein neues Foto |
+| P5 | Erkannte Zutaten und Mengen berichtigen und neu auswerten | Rundgang: Zutat streichen oder ergänzen, Portion ändern, Ergebnis rechnet neu | **teilweise.** Falsche Zutat mit Minus streichen, Portion ändern, Ergebnis rechnet auf dem Gerät neu (`PlateMath`). Seit 28.12.2026: fehlende Zutat aus der Tabelle ergänzen (Test `testAddingAMissedIngredientRecalculates`, auf dem Mac ungeprüft) |
 | P6 | Schnelles Nachtragen ohne Foto (gleiche Mahlzeit noch einmal, Lieblingsessen) | Eine Mahlzeit lässt sich mit höchstens zwei Tipps wiederholen | **erfüllt.** Verlauf → Teller → „Heute nochmal gegessen“ (zwei Tipps, kein Foto, keine Gratis-Analyse verbraucht) |
 | P7 | Hinweis im Ergebnis und in der Wochen-Sicht: Schätzung aus erkannten Zutaten, keine Diagnose, Blutwerte klärt die Arztpraxis | Der Satz steht an beiden Stellen, nicht nur im Profil | **erfüllt.** Hinweis mit „Schätzung, keine Diagnose, Blutwerte klärt die Arztpraxis“ unten im Ergebnis und in der Wochen-Sicht |
 

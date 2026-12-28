@@ -25,14 +25,14 @@ enum ScreenshotSupport {
     nonisolated private static var demoAnswers: OnboardingAnswers {
         let stand = UserDefaults.standard.string(forKey: "seedStand")
         return OnboardingAnswers(values: [
-            "since": "years", "sex": "female", "birthYear": "1997", "weight": "62",
+            "sex": "female", "birthYear": "1997", "weight": "62",
             "activity": "medium", "pregnant": stand == "schwanger" ? "pregnant" : "no", "supplements": stand == "algenjod" ? "b12,iodine" : "b12",
             "b12Rhythm": stand == "wochendosis" ? "weekly" : "daily",
             "habits": "none", "shopDay": "7"
         ])
     }
 
-    /// Eine Frage mitten im Fragebogen (`-shotQuestion 5 -seedDemo YES`) zeigt die Antworten der Beispielperson,
+    /// Eine Frage mitten im Fragebogen (`-shotQuestion 4 -seedDemo YES`) zeigt die Antworten der Beispielperson,
     /// ohne `-seedDemo` beginnt er leer, auch wenn ein früherer Start Antworten gespeichert hat.
     nonisolated static func seedAnswersIfRequested() {
         #if DEBUG

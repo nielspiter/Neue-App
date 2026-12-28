@@ -97,6 +97,40 @@ enum QuickFoods {
     }
 }
 
+/// Zutat, die der Nutzer am Foto-Ergebnis selbst ergänzt hat, mit der Zahl der Portionen aus der Tabelle.
+struct AddedFood: Identifiable, Equatable, Sendable {
+    var food: QuickFood
+    var portions: Double = 1
+
+    var id: String { food.id }
+    var amounts: NutrientAmounts { food.amounts.scaled(portions) }
+
+    static func total(_ added: [AddedFood]) -> NutrientAmounts { added.reduce(NutrientAmounts.zero) { $0 + $1.amounts } }
+
+    /// Für die Pflanzen-Vielfalt der Woche (Wasser und Algen nicht).
+    static func plants(_ added: [AddedFood]) -> [String] { added.filter { $0.food.isPlant }.map { $0.food.title } }
+
+    /// Treffer der Tabelle, die noch nicht auf dem Teller sind, auch nicht als angetippte Ergänzung.
+    static func offers(_ query: String, added: [AddedFood], extras: Set<PlateExtra>, language: String = FoodWords.appLanguage) -> [QuickFood] {
+        QuickFoods.search(query, language: language).filter { food in
+            if let extra = PlateExtra.same(as: food.id) { return !extras.contains(extra) }
+            return !added.contains { $0.id == food.id }
+        }
+    }
+}
+
+extension PlateExtra {
+    /// Dieselbe Zutat steht am Ergebnis schon als Haken bereit („Was das Foto nicht sieht“).
+    static func same(as foodID: String) -> PlateExtra? {
+        switch foodID {
+        case "iodsalt": return .iodisedSalt
+        case "calciumdrink": return .fortifiedDrink
+        case "linseedoil": return .linseedOil
+        default: return nil
+        }
+    }
+}
+
 /// Tageszeit einer Mahlzeit, für die Erinnerung „heute fehlt noch …“.
 enum Meal: String, CaseIterable, Sendable {
     case breakfast, lunch, dinner

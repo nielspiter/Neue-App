@@ -311,7 +311,6 @@ struct NutrientTargets: Codable, Equatable, Sendable {
     /// B12 als Wochen-Dosis (eine Tablette pro Woche deckt die ganze Woche).
     var b12Weekly: Bool
     var weightKg: Double
-    var newToVegan: Bool
     var pregnancyCaution: Bool
     var createdAt: Date
     /// Gewohnheiten aus dem Fragebogen ("iodsalt", "drink", "linseed"); optional, damit ältere Daten lesbar bleiben.
@@ -378,7 +377,6 @@ struct NutrientTargets: Codable, Equatable, Sendable {
             supplements: supplements,
             b12Weekly: answers["b12Rhythm"] == "weekly",
             weightKg: weight,
-            newToVegan: answers["since"] == "new" || answers["since"] == "transition",
             pregnancyCaution: stage != nil,
             createdAt: now,
             habits: answers.list("habits").filter { $0 != "none" },
@@ -672,15 +670,16 @@ enum PlateMath {
 
     /// Was wirklich zählt. B12 aus dem Foto zählt erst, wenn der Nutzer es auf der Packung bestätigt hat; Jod aus Algen zählt nie.
     static func counted(analysis: PlateAnalysis, removing removed: Set<String>, portion: Double, extras: Set<PlateExtra>,
-                        b12Confirmed: Bool) -> NutrientAmounts {
+                        b12Confirmed: Bool, added: [AddedFood] = []) -> NutrientAmounts {
         var photo = total(analysis: analysis, removing: removed).scaled(portion)
         if !b12Confirmed { photo.b12 = 0 }
         if hasSeaweed(analysis, removing: removed) { photo.iodine = 0 }
-        let added = PlateExtra.total(extras)
-        var out = photo + added
+        let ticked = PlateExtra.total(extras)
+        var out = photo + ticked
         // Der bestätigte Drink im Foto und „Ein Glas Pflanzendrink“ sind meist dasselbe Glas.
-        if extras.contains(.fortifiedDrink) { out.b12 = max(photo.b12, added.b12) }
-        return out
+        if extras.contains(.fortifiedDrink) { out.b12 = max(photo.b12, ticked.b12) }
+        // Ergänztes hat eigene Portionen und wächst nicht mit dem Regler für das Fotografierte.
+        return out + AddedFood.total(added)
     }
 
     /// Die Auswertung vermutet B12 auf dem Teller: Dann fragt die App nach der Packung.
@@ -688,7 +687,9 @@ enum PlateMath {
         total(analysis: analysis, removing: removed).b12 > 0
     }
 
-    static func hasSeaweed(_ analysis: PlateAnalysis, removing removed: Set<String> = [], language: String = FoodWords.appLanguage) -> Bool {
+    static func hasSeaweed(_ analysis: PlateAnalysis, removing removed: Set<String> = [], added: [AddedFood] = [],
+                           language: String = FoodWords.appLanguage) -> Bool {
+        if added.contains(where: { $0.id == "seaweed" }) { return true }
         let kept = analysis.items.filter { !removed.contains($0.id) }
         if kept.contains(where: { $0.seaweed ?? FoodWords.hasSeaweed($0.name, language: language) }) { return true }
         // Nennt nur der Name des Gerichts Algen („Sushi“), gilt das, solange keine Zutat dafür abgewählt ist.
@@ -768,14 +769,17 @@ struct NutrientInsight: Equatable, Sendable {
     /// - Parameters:
     ///   - items: erkannte Zutaten (bereits ohne abgewählte), noch ohne Portionsfaktor.
     ///   - extras: angetippte Ergänzungen; machen die betroffenen Nährstoffe sicherer.
+    ///   - added: selbst ergänzte Zutaten aus der Tabelle, in `total` schon enthalten.
     static func make(
         total: NutrientAmounts, items: [PlateItem], portion: Double, extras: Set<PlateExtra>,
-        confidence: String, targets: NutrientTargets, b12Confirmed: Bool = false, seaweed: Bool = false
+        confidence: String, targets: NutrientTargets, b12Confirmed: Bool = false, seaweed: Bool = false,
+        added: [AddedFood] = []
     ) -> [NutrientInsight] {
         var base = Certainty.from(confidence)
         // Gemischte Gerichte (Eintopf, Bowl, Curry) sind schwerer zu schätzen als Einzelzutaten (Messlatte B1.2).
         if items.count >= 4 { base = base.lowered }
         let extraTotal = PlateExtra.total(extras)
+        let addedB12 = AddedFood.total(added).b12 > 0
         return Nutrient.allCases.map { nutrient in
             let amount = total[nutrient]
             let ratio = amount / max(targets.daily[nutrient], 0.0001)
@@ -783,11 +787,12 @@ struct NutrientInsight: Equatable, Sendable {
             let fromExtras = extraTotal[nutrient]
             if nutrient == .iodine || nutrient == .b12 {
                 // Jodsalz und B12 sieht man auf keinem Foto; sicherer nur, wenn der Nutzer es angetippt hat.
-                certainty = fromExtras > 0 || (nutrient == .b12 && b12Confirmed) ? .medium : .low
+                certainty = fromExtras > 0 || (nutrient == .b12 && (b12Confirmed || addedB12)) ? .medium : .low
             }
             let isUnclear = nutrient == .iodine && SafetyLimit.isIodineUnclear(amount, seaweed: seaweed)
-            let contributors = items
-                .map { ($0.name, $0.amounts[nutrient] * portion) }
+            let shares: [(String, Double)] = items.map { ($0.name, $0.amounts[nutrient] * portion) }
+                + added.map { ($0.food.title, $0.amounts[nutrient]) }
+            let contributors = shares
                 .filter { $0.1 > 0 && amount > 0 && $0.1 >= amount * 0.15 }
                 .sorted { $0.1 > $1.1 }
                 .prefix(2)

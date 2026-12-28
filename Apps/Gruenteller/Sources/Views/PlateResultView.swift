@@ -40,6 +40,9 @@ struct PlateResultView: View {
     @State private var lastExtra: PlateExtra?
     /// Zutaten, die der Nutzer als „nicht auf dem Teller“ markiert hat (die KI hat sich geirrt).
     @State private var removedItems: Set<String> = []
+    /// Was das Foto nicht erkannt hat: selbst aus der Tabelle ergänzt, mit der Zahl der Portionen.
+    @State private var added: [AddedFood] = []
+    @State private var showAdd = false
     @State private var showNumbers = false
     /// Der Nutzer hat B12 auf der Packung gesehen. Vorher zählt B12 aus dem Foto nicht.
     @State private var b12Confirmed = false
@@ -49,9 +52,10 @@ struct PlateResultView: View {
     /// Was heute außer diesem Teller gilt; nach dem Sichern zählt er selbst nicht doppelt.
     private var day: DayCover { WeekPlate.day(AppClock.now, without: savedID, plates: plates, logs: logs, targets: targets) }
     private var scaled: NutrientAmounts {
-        PlateMath.counted(analysis: analysis, removing: removedItems, portion: portion, extras: extras, b12Confirmed: b12Confirmed)
+        PlateMath.counted(analysis: analysis, removing: removedItems, portion: portion, extras: extras, b12Confirmed: b12Confirmed,
+                          added: added)
     }
-    private var seaweed: Bool { PlateMath.hasSeaweed(analysis, removing: removedItems) }
+    private var seaweed: Bool { PlateMath.hasSeaweed(analysis, removing: removedItems, added: added) }
     private var asksForB12: Bool { PlateMath.asksForB12(analysis: analysis, removing: removedItems) }
     private var swaps: [Swap] { PlateIdeas.sorted(analysis.swaps, gaps: gaps, supplements: targets.supplements) }
     private var insights: [NutrientInsight] {
@@ -59,7 +63,7 @@ struct PlateResultView: View {
             total: scaled,
             items: analysis.items.filter { !removedItems.contains($0.id) },
             portion: portion, extras: extras, confidence: analysis.confidence, targets: targets,
-            b12Confirmed: b12Confirmed, seaweed: seaweed
+            b12Confirmed: b12Confirmed, seaweed: seaweed, added: added
         ))
     }
 
@@ -69,6 +73,9 @@ struct PlateResultView: View {
         }
         .background(Gruen.page.ignoresSafeArea())
         .onAppear(perform: start)
+        .sheet(isPresented: $showAdd) {
+            AddFoodView(added: added, extras: extras) { food in add(food) }
+        }
     }
 
     private func start() {
@@ -130,7 +137,7 @@ struct PlateResultView: View {
         let insights = self.insights
         let day = self.day
         let covered = day.covered
-        let fields = PlateFill.plate(plateID, insights: insights, extras: PlateExtra.total(extras), covered: covered)
+        let fields = PlateFill.plate(plateID, insights: insights, extras: PlateExtra.total(extras) + AddedFood.total(added), covered: covered)
         let words = fields.mapValues(\.word)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -164,7 +171,7 @@ struct PlateResultView: View {
             if covered.contains(nutrient) {
                 out[nutrient] = FieldMotif.supplement(for: nutrient)
             } else {
-                out[nutrient] = FieldMotif.top(nutrient, in: extras)
+                out[nutrient] = FieldMotif.top(nutrient, in: extras) ?? FieldMotif.top(nutrient, in: added.map { ($0.food, $0.portions) })
             }
         }
         return out
@@ -378,6 +385,60 @@ struct PlateResultView: View {
     }
 
     private var itemsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            recognisedItems
+            ForEach(added) { item in
+                addedRow(item)
+                Rule()
+            }
+            Button(T("result.item.add")) { showAdd = true }
+                .buttonStyle(PillButtonStyle())
+                .padding(.top, 10)
+        }
+    }
+
+    /// Ergänzte Zutat: Portionen ändern oder wieder herausnehmen.
+    private func addedRow(_ item: AddedFood) -> some View {
+        let food = item.food
+        let portions = Binding<Double>(
+            get: { added.first { $0.id == food.id }?.portions ?? item.portions },
+            set: { value in
+                guard let index = added.firstIndex(where: { $0.id == food.id }) else { return }
+                added[index].portions = value
+            }
+        )
+        return HStack(spacing: 8) {
+            Stepper(value: portions, in: 0.5...4, step: 0.5) {
+                RowText(title: food.title,
+                        detail: T("quick.portions", item.portions.formatted(.number.precision(.fractionLength(0...1))), food.portion))
+            }
+            Button {
+                Haptics.tick()
+                withAnimation(reduceMotion ? nil : .snappy) { added.removeAll { $0.id == food.id } }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Gruen.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("result.item.remove") + ": " + food.title)
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// Jodsalz, angereicherter Drink und Leinöl stehen schon oben zum Antippen: Dort wird der Haken gesetzt, damit nichts doppelt zählt.
+    private func add(_ food: QuickFood) {
+        if let extra = PlateExtra.same(as: food.id) {
+            extras.insert(extra)
+            lastExtra = extra
+        } else if !added.contains(where: { $0.id == food.id }) {
+            added.append(AddedFood(food: food))
+        }
+    }
+
+    private var recognisedItems: some View {
         DisclosureGroup(isExpanded: $showItems) {
             VStack(alignment: .leading, spacing: 0) {
                 SmallPrint(T("result.items.hint")).padding(.vertical, 8)
@@ -460,7 +521,7 @@ struct PlateResultView: View {
             veganStatus: analysis.veganStatus,
             photo: ImagePrep.thumbnailJPEG(round ?? image),
             swaps: swaps,
-            plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name),
+            plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name) + AddedFood.plants(added),
             b12Confirmed: amounts.b12 > 0,
             seaweed: seaweed
         )

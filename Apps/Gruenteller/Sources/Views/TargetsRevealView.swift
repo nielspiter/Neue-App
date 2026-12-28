@@ -28,7 +28,6 @@ struct TargetsRevealView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     note(T(targets.supplements.contains(.b12) ? "plan.b12.ok" : "plan.b12.missing"), strong: !targets.supplements.contains(.b12))
                     if targets.stage != nil { note(T("plan.pregnant") + " " + T("care.dha"), strong: true) }
-                    if targets.newToVegan { note(T("plan.newVegan")) }
                 }
                 .padding(.top, 20)
                 VStack(spacing: 0) {
