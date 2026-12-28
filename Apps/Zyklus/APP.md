@@ -34,6 +34,9 @@ Vier Zeichen, überall gleich: volle Blüte (im Kalender Fläche hinter der Zahl
 - Der Rat zur Ärztin rechnet mit allen Längen außer nach positivem Test, auch mit den vermuteten; dann heißt er „Fehlt kein Eintrag, sprich mit deiner Frauenärztin“.
 - Fruchtbare Tage: sieben Tage bei Zyklen, die um höchstens 2 Tage schwanken; sonst vom kürzesten bis zum längsten Zyklus. Ohne zwei eigene Zyklen drei Tage früher und später, wie beim Beginn der Periode. Kann an einem Tag beides sein, zeigt der Kalender beide Zeichen übereinander. Immer „geschätzt“, nie „sichere Tage“.
 - Pille, Sex, Tests und Ausfluss sind keine Beschwerden und stehen nicht im PDF. Wohlbefinden (ruhig, glücklich, energiegeladen) hat dort eine eigene Spalte und auf der Musterseite einen eigenen Abschnitt. Vorschau und PDF entstehen aus demselben Inhalt (`CycleReport.Content`). Die Sicherung (CSV) enthält alles und sagt das.
+- Wer die Tage einzeln und verspätet einträgt, wird bis zu sieben Tage nach dem letzten nach dem Ende gefragt; eingetragen wird auch dann nichts von selbst.
+- Unter dem Bild im Verlauf steht höchstens ein Hinweis (`HistoryText.hint`), der Rat zur Ärztin darin höchstens einmal. Die Spalte „Beschwerden“ der Tabelle enthält weder Notizen noch Wohlbefinden.
+- Fruchtbare Tage beim Kinderwunsch: ab zehn Tagen keine Ziffern in der blauen Fläche, nur Anfang und Ende mit Monat.
 - Sperre mit Face ID oder Code (`Lock.swift`, anfangs aus), Abdeckung beim Wechseln der Apps, voller Dateischutz der Datenbank.
 
 ## Eigener Nutzen (Apple 4.3)

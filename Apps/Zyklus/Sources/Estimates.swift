@@ -47,7 +47,7 @@ struct BedScale: Equatable, Sendable {
     let tallest: CGFloat
 
     static let usual: CGFloat = 7.6
-    static let maxHeight: CGFloat = 250
+    static let maxHeight: CGFloat = 230
 
     init(_ lengths: [Int]) {
         let longest = CGFloat(max(1, lengths.max() ?? 1))

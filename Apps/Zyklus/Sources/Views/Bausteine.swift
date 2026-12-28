@@ -52,6 +52,17 @@ extension View {
         }
     }
 
+    /// Deckende Kopfleiste eines Blatts mit Haarlinie darunter: Rollender Inhalt scheint nicht durch den Titel.
+    func coversTitleBar() -> some View {
+        overlay(alignment: .top) {
+            Hairline()
+                .background(Palette.bg, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+        }
+        .toolbarBackground(Palette.bg, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+    }
+
     /// Meldet die Höhe der Ansicht.
     func readsHeight(_ report: @escaping (CGFloat) -> Void) -> some View {
         background {
@@ -252,9 +263,10 @@ struct BigNumber: View {
 // MARK: Knöpfe
 
 /// Knöpfe am Seitenende: `main` als Pille in Koralle (einer je Seite, 50 hoch), `second` nur als Schrift in Koralle (44),
-/// `idle` grau, solange es noch nichts zu tun gibt.
+/// `idle` grau, solange es noch nichts zu tun gibt, `soft` graue Fläche mit Schrift in Tinte (44) für zwei gleichwertige
+/// Antworten nebeneinander.
 struct PillStyle: ButtonStyle {
-    enum Kind { case main, second, idle }
+    enum Kind { case main, second, idle, soft }
     var kind: Kind = .main
 
     func makeBody(configuration: Configuration) -> some View {
@@ -276,7 +288,7 @@ private struct PillBody<Label: View>: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(foreground)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, kind == .soft ? 10 : 20)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(background, in: shape)
@@ -300,6 +312,7 @@ private struct PillBody<Label: View>: View {
         case .main: return Palette.onAction
         case .second: return Palette.coralText
         case .idle: return Palette.mute
+        case .soft: return Palette.ink
         }
     }
 
@@ -308,8 +321,26 @@ private struct PillBody<Label: View>: View {
         switch kind {
         case .main: return Palette.action
         case .second: return Color.clear
-        case .idle: return Palette.soft
+        case .idle, .soft: return Palette.soft
         }
+    }
+}
+
+/// Zwei gleich breite Antworten nebeneinander, bei sehr großer Schrift untereinander.
+struct AnswerPair: View {
+    let first: String
+    let second: String
+    let onFirst: () -> Void
+    let onSecond: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            Button(action: onFirst) { Text(first) }
+            Button(action: onSecond) { Text(second) }
+        }
+        .buttonStyle(PillStyle(kind: .soft))
     }
 }
 

@@ -139,6 +139,26 @@ enum DayRange {
     }
 }
 
+/// Die Frage auf „Heute“, ob die Periode noch andauerte: „Hattest du am 27. und 28. Dez. noch deine Periode?“
+enum OpenQuestion {
+    static func text(_ days: [Date], today: Date) -> String {
+        guard let first = days.first, let last = days.last else { return "" }
+        if days == [CycleMath.day(today)] { return T("today.ask.today") }
+        let end = NoBreak.all(last.dayMonth)
+        if days.count == 1 { return T("today.ask.one", end) }
+        return T(days.count == 2 ? "today.ask.two" : "today.ask.days", NoBreak.all(short(first, before: last)), end)
+    }
+
+    /// Erster Tag ohne Monat, wenn der zweite ihn nennt: „27.“, „27“, „1er“. Englisch nennt den Monat zuerst und behält ihn.
+    static func short(_ day: Date, before last: Date) -> String {
+        let language = AppLanguageChoice.locale.language.languageCode?.identifier
+        guard language != "en", CycleMath.calendar.isDate(day, equalTo: last, toGranularity: .month) else { return day.dayMonth }
+        let number = CycleMath.calendar.component(.day, from: day)
+        if language == "fr", number == 1 { return "1er" }
+        return language == "de" ? "\(number)." : "\(number)"
+    }
+}
+
 /// Geschützte Leerzeichen (U+00A0) für Wortgruppen, die nie getrennt werden sollen (Blindtest v19, Niederländisch:
 /// „Menstruatie over 6 dagen · ca. / 25 dec“ und „Duur gemiddeld 5 / dagen“). Gilt in allen Sprachen, beim
 /// Zusammensetzen der Texte, damit die Übersetzungen selbst normale Leerzeichen behalten.

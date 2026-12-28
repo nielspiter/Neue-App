@@ -67,6 +67,6 @@ G-berichtsvorschau -shotStage 2 -seedDemo YES -seedCase gap -startTab history -s
 44-berichtsvorschau-gemischt -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen report -shotScroll end
 45-verlauf-lang -shotStage 2 -seedDemo YES -seedCase mixed -startTab history
 46-muster-wohlbefinden -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage patterns
-47-tabelle -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage table -shotScroll end
+47-tabelle -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotPage table
 L-fr-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage fr
 L-nl-bericht-pdf -shotStage 2 -seedDemo YES -seedCase mixed -startTab history -shotOpen pdf -appLanguage nl

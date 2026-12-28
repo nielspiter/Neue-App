@@ -104,7 +104,7 @@ struct PlantView: View {
                 .growsUp(growth, height: layout.height)
             Canvas { context, _ in PlantDrawing(layout: layout, selected: selected).tops(context) }
                 .opensLast(growth, zooms: true)
-            PlantLabels(layout: layout, width: width, showsStart: showsStart(layout))
+            PlantLabels(layout: layout, width: width, showsStart: showsStart(layout), entryY: entry.map { entryY($0, layout) })
                 .opensLast(growth)
         }
         .frame(width: width, height: layout.height, alignment: .topLeading)
@@ -231,7 +231,7 @@ private struct PlantDrawing {
     private func fertile(_ c: GraphicsContext) {
         guard let band = layout.fertileBand else { return }
         c.fertileBand(x: x, from: band.top, to: band.bottom,
-                      width: model.isFertileFocus ? PlantLayout.focusBandWidth : PlantLayout.bandWidth)
+                      width: layout.fertileWidth)
         guard model.isFertileFocus else { return }
         for day in model.fertilePassed where layout.hasNumber(day) { number(day, layout.y(day), Palette.ink, c) }
         for day in model.fertileAhead where layout.hasNumber(day) { number(day, layout.aheadY(day), Palette.ink, c) }
@@ -307,6 +307,8 @@ private struct PlantLabels: View {
     let layout: PlantLayout
     let width: CGFloat
     let showsStart: Bool
+    /// Höhe des letzten Eintrags links am Stiel.
+    let entryY: CGFloat?
 
     private var model: PlantModel { layout.model }
 
@@ -342,8 +344,14 @@ private struct PlantLabels: View {
     /// Bis zum rechten Rand der Seite, nicht des iPhones.
     private var rightWidth: CGFloat { width - rightX - Metrics.gutter }
 
-    /// Kinderwunsch: Die nächste Periode steht klein ganz oben, als Spanne in Worten.
+    /// Kinderwunsch: Die nächste Periode steht klein ganz oben, als Spanne in Worten; links neben der blauen Fläche stehen
+    /// ihr erster und ihr letzter Tag mit Monat.
     @ViewBuilder private var focusLabels: some View {
+        let right = layout.x - layout.fertileWidth / 2 - 10
+        ForEach(layout.fertileEnds(entryY: entryY), id: \.day) { end in
+            let date = Text(NoBreak.all(model.date(end.day).dayMonth)).font(Typo.label).foregroundColor(Palette.fertileText)
+            place(date, x: right, y: end.y, width: right - Metrics.gutter, anchor: .trailing)
+        }
         if let top = layout.tops.first {
             place(ink(PlantText.span(model)), x: rightX, y: top.center.y - 9, width: rightWidth, anchor: .leading)
             place(mute(T("cal.upcoming.start")), x: rightX, y: top.center.y + 10, width: rightWidth, anchor: .leading)
@@ -434,7 +442,8 @@ private struct PlantLabels: View {
     /// Was das Blau heißt, die Tage dazu und der Hinweis, vor und nach dem Fenster gleich.
     @ViewBuilder private var fertile: some View {
         if let middle = focusY ?? aheadMiddle {
-            fertileLines(from: middle - 19, hasDates: true)
+            let hasDates = !model.isFertileFocus || layout.fertileEnds(entryY: entryY).isEmpty
+            fertileLines(from: middle - (hasDates ? 19 : 10), hasDates: hasDates)
         } else if let spot = fertilePlace {
             fertileLines(from: spot.y, hasDates: spot.hasDates)
         }

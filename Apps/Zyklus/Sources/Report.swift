@@ -31,6 +31,8 @@ enum CycleReport {
         var isUnconfirmedLong: Bool { isCounted && !isConfirmed && (cycleLength ?? 0) > CycleMath.gapThreshold }
         /// „28“, „56 *“ (zählt nicht) oder „56 **“ (zählt, nicht bestätigt); nil beim laufenden Zyklus.
         var cycleText: String? { cycleLength.map { "\($0)" + (!isCounted ? " *" : isUnconfirmedLong ? " **" : "") } }
+        /// Die zwei häufigsten Beschwerden für die Tabelle im Verlauf, „–“ ohne.
+        var symptomText: String { topSymptoms.isEmpty ? "–" : topSymptoms.prefix(2).map(\.standaloneTitle).joined(separator: ", ") }
         /// „5“, „5 °“ (Ende nicht sicher) oder „–“ (nicht bekannt).
         var periodText: String { isLengthUnknown ? "–" : "\(periodLength)" + (isOldEnd ? " °" : "") }
     }
@@ -91,6 +93,18 @@ enum CycleReport {
         return Figures(cycles: counted, periods: periods, completed: done.count, skipsSome: counted.count < done.count)
     }
 
+    /// Zeile „Ø“ der Tabelle im Verlauf. `period` nil: Keine Dauer ist bekannt; der Durchschnitt der Zyklen steht trotzdem da.
+    struct Sum: Equatable {
+        var cycle: Int
+        var period: Int?
+    }
+
+    static func sum(_ rows: [Row]) -> Sum? {
+        let figures = Self.figures(rows)
+        guard let cycles = CycleSummary.make(completed: figures.cycles) else { return nil }
+        return Sum(cycle: cycles.average, period: CycleSummary.make(completed: figures.periods)?.average)
+    }
+
     /// Zahl mit einer Nachkommastelle, „–“ ohne Werte.
     private static func averageText(_ values: [Int]) -> String {
         guard !values.isEmpty else { return "–" }
@@ -112,6 +126,11 @@ enum CycleReport {
             var period: String
             var symptoms: String
             var wellbeing: String
+
+            /// Vorschau, erste Zeile rechts: „Zyklus 57 * · Periode 5“.
+            var lengths: String { T("report.col.cycle") + " " + cycle + NoBreak.dot + T("report.col.period") + " " + period }
+            /// Vorschau, zweite Zeile: was notiert war, ohne Trennstellen.
+            var noted: String { CycleReport.plain([symptoms, wellbeing].filter { !$0.isEmpty }.joined(separator: ", ")) }
         }
 
         struct Pair: Equatable {
@@ -231,7 +250,7 @@ enum CycleReport {
     }
 
     /// Ohne die unsichtbaren Trennstellen der langen Wörter.
-    private static func plain(_ s: String) -> String {
+    static func plain(_ s: String) -> String {
         String(String.UnicodeScalarView(s.unicodeScalars.filter { $0 != "\u{00AD}" }))
     }
 

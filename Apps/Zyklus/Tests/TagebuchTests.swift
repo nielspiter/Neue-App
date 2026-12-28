@@ -12,6 +12,7 @@ final class TagebuchTests: XCTestCase {
 
     override func setUp() async throws {
         endedBefore = UserDefaults.standard.stringArray(forKey: "endedPeriods")
+        UserDefaults.standard.removeObject(forKey: "askEndPeriods")
         UserDefaults.standard.removeObject(forKey: "endedPeriods")
         undoBefore = UserDefaults.standard.data(forKey: "startUndo")
         UserDefaults.standard.removeObject(forKey: "startUndo")

@@ -14,9 +14,8 @@ struct TodayView: View {
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @State private var pickFirst = false
     @State private var showReason = false
-    @State private var askLastDay = false
-    /// „Nein, sie war vorbei“ bei mehreren möglichen Tagen: fragen, welcher der letzte war.
-    @State private var askWhenOver = false
+    /// Blatt „Was war der letzte Tag?“, nach „Nein“ oder nach „Periode beendet“.
+    @State private var endQuestion: EndQuestion?
     /// Angetippter Tag der Pflanze, nil = heute.
     @State private var chosenDay: Int?
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
@@ -58,29 +57,21 @@ struct TodayView: View {
             // Bildschirmfotos: die Erklärung hinter dem Info-Zeichen.
             if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "reason" { showReason = true }
             // Die Frage nach dem letzten Tag.
-            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "lastDay" { askWhenOver = true }
+            if DemoData.isRequested, UserDefaults.standard.string(forKey: "shotOpen") == "lastDay" { askWhenOver(spans) }
             #endif
         }
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker() }
         .sheet(isPresented: $showReason) {
             ReasonSheet(lines: reasonLines(forecast), missing: forecast.missing)
         }
-        .confirmationDialog(T("today.end.ask"), isPresented: $askLastDay, titleVisibility: .visible) {
-            if let last = spans.last {
-                Button(T("today.end.today")) { finish(last, on: today) }
-                Button(T("today.end.yesterday")) { finish(last, on: CycleMath.add(-1, to: today)) }
-            }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
-        .confirmationDialog(T("today.end.ask"), isPresented: $askWhenOver, titleVisibility: .visible) {
-            let days = openDays(spans)
-            if let last = spans.last, !days.isEmpty {
-                ForEach(Diary.lastDayChoices(last, asked: days), id: \.self) { day in
-                    Button(day.longDay) { close(last, asked: days, lastDay: day) }
+        .sheet(item: $endQuestion) { question in
+            LastDaySheet(question: question) { day in
+                if question.asked.isEmpty {
+                    if let day { finish(question.span, on: day) }
+                } else {
+                    close(question.span, asked: question.asked, lastDay: day)
                 }
-                Button(T("plan.unknown")) { close(last, asked: days, lastDay: nil) }
             }
-            Button(T("common.cancel"), role: .cancel) {}
         }
     }
 
@@ -168,28 +159,30 @@ struct TodayView: View {
     /// Frage statt Annahme: Eingetragen wird nur, was die Person bestätigt.
     @ViewBuilder private func openQuestion(_ spans: [PeriodSpan]) -> some View {
         let days = openDays(spans)
-        if let first = days.first, let last = days.last, let span = spans.last {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                                                      : AnyLayout(HStackLayout(spacing: 16))
-            VStack(alignment: .leading, spacing: 0) {
-                Text(days == [today] ? T("today.ask.today") : T("today.ask.days", NoBreak.all(DayRange.text(first...last))))
+        if !days.isEmpty, let span = spans.last {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(OpenQuestion.text(days, today: today))
                     .font(Typo.bodyStrong)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                layout {
-                    LinkButton(title: T("today.ask.yes")) {
-                        Diary.confirm(days, in: context)
-                        if store.noteChange() { Haptics.success() }
-                    }
-                    LinkButton(title: T("today.ask.no")) {
-                        if days.count == 1 { close(span, asked: days, lastDay: span.end) } else { askWhenOver = true }
-                    }
+                AnswerPair(first: T("today.ask.yes"), second: T("today.ask.no")) {
+                    Diary.confirm(days, in: context)
+                    if store.noteChange() { Haptics.success() }
+                } onSecond: {
+                    if days.count == 1 { close(span, asked: days, lastDay: span.end) } else { askWhenOver(spans) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 14)
         }
+    }
+
+    /// „Nein“ bei mehreren möglichen Tagen: fragen, welcher der letzte war.
+    private func askWhenOver(_ spans: [PeriodSpan]) {
+        let days = openDays(spans)
+        guard let last = spans.last, !days.isEmpty else { return }
+        endQuestion = EndQuestion(span: last, asked: days, days: Diary.lastDayChoices(last, asked: days))
     }
 
     private func close(_ span: PeriodSpan, asked days: [Date], lastDay: Date?) {
@@ -411,7 +404,9 @@ struct TodayView: View {
 
     /// Mit eingetragener Blutung von heute ist heute der letzte Tag, sonst fragt die App.
     private func endTapped(_ last: PeriodSpan) {
-        if logs.first(where: { $0.day == today })?.flow != nil { finish(last, on: today) } else { askLastDay = true }
+        if logs.first(where: { $0.day == today })?.flow != nil { finish(last, on: today) } else {
+            endQuestion = EndQuestion(span: last, asked: [], days: [today, CycleMath.add(-1, to: today)])
+        }
     }
 
     private func finish(_ span: PeriodSpan, on day: Date) {
@@ -484,6 +479,58 @@ struct TodayView: View {
         if lengths.count < 3 { reason += " " + T("today.reason.few") }
         if hi - lo > 7 { reason += " " + T("today.reason.irregular") }
         return reason
+    }
+}
+
+/// Frage nach dem letzten Tag der Periode. Die Tage stehen fest, solange das Blatt offen ist.
+struct EndQuestion: Identifiable {
+    let span: PeriodSpan
+    /// Tage, nach denen „Heute“ gerade gefragt hat; leer nach „Periode beendet“.
+    let asked: [Date]
+    let days: [Date]
+    var id: Date { span.start }
+}
+
+/// Blatt von unten: „Was war der letzte Tag?“, je Tag eine Zeile. nil = weiß ich nicht.
+private struct LastDaySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CycleStore.self) private var store
+    let question: EndQuestion
+    let pick: (Date?) -> Void
+    @State private var height: CGFloat = 280
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(T("today.end.ask")).padding(.top, 28).padding(.bottom, 12)
+                ForEach(question.days, id: \.self) { day in row(name(day), day) }
+                if !question.asked.isEmpty { row(T("plan.unknown"), nil) }
+            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.bottom, 12)
+            .readsHeight { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Palette.bg)
+        .limitsLargestType()
+    }
+
+    private func name(_ day: Date) -> String {
+        guard question.asked.isEmpty else { return day.longDay }
+        return day == store.today ? T("today.end.today") : T("today.end.yesterday")
+    }
+
+    private func row(_ title: String, _ day: Date?) -> some View {
+        Button {
+            pick(day)
+            dismiss()
+        } label: {
+            RowLabel(title: title, chevron: false)
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -52,7 +52,7 @@ struct HistoryView: View {
             FootPage {
                 if hasCycle {
                     summary(rows)
-                    bed(bars, average: CycleBar.mean(CycleReport.countedLengths(rows)))
+                    bed(bars, rows)
                 } else {
                     example(running: bars.first)
                 }
@@ -96,25 +96,19 @@ struct HistoryView: View {
 
     @ViewBuilder private func summary(_ rows: [CycleReport.Row]) -> some View {
         let lengths = CycleReport.countedLengths(rows)
-        let advice = HistoryText.advice(rows)
         if let s = CycleSummary.make(completed: lengths) {
             VStack(alignment: .leading, spacing: 0) {
                 NoteText(s.count == 1 ? T("hist.head.label.one") : T("hist.head.label"), font: Typo.body)
                 BigNumber(TodayHead.range(s.shortest, s.longest), unit: T("unit.days"), size: 60)
                     .accessibilityLabel(s.shortest == s.longest ? T("hist.days", s.longest) : T("report.rangeDays", s.shortest, s.longest))
                 NoteText(HistoryText.detail(s, running: runningDays(rows)), font: Typo.body)
-                if let note = HistoryText.note(s) { NoteText(note).padding(.top, 8) }
-                ForEach(advice, id: \.self) { NoteText($0).padding(.top, 8) }
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.top, 8)
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                AppTitle(T("tab.history"))
-                ForEach(advice, id: \.self) { NoteText($0) }
-            }
-            .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 8)
+            AppTitle(T("tab.history"))
+                .padding(.horizontal, Metrics.gutter)
+                .padding(.top, 8)
         }
     }
 
@@ -125,35 +119,44 @@ struct HistoryView: View {
 
     // MARK: Beet
 
-    @ViewBuilder private func bed(_ bars: [CycleBar], average: Double?) -> some View {
-        BedView(bars: bars, average: average, chosen: $chosen)
+    /// Unter dem Bild steht genau ein Absatz: der angetippte Zyklus, sonst der Hinweis, sonst was die Zahlen heißen.
+    @ViewBuilder private func bed(_ bars: [CycleBar], _ rows: [CycleReport.Row]) -> some View {
+        BedView(bars: bars, average: CycleBar.mean(CycleReport.countedLengths(rows)), chosen: $chosen)
             .padding(.top, 10)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 10) {
             if let bar = bars.first(where: { $0.start == chosen }) {
-                Text(HistoryText.bar(bar)).font(Typo.note).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                hintText(HistoryText.bar(bar))
+                if let gap = HistoryText.openGaps(bars, chosen: chosen).first { answers(gap) }
                 if bar.isConfirmed, let next = bar.next {
                     LinkButton(title: T("hist.gap.undo")) { store.confirmCycle(from: bar.start, to: next, false) }
                 }
+            } else if let hint = HistoryText.hint(rows, bars: bars) {
+                hintText(hint.text)
+                if let gap = hint.gap { answers(gap) }
             } else {
                 NoteText(T("hist.caption"), font: Typo.note)
             }
-            ForEach(HistoryText.openGaps(bars, chosen: chosen)) { bar in gap(bar) }
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 6)
-        .padding(.bottom, 14)
+        .padding(.bottom, 18)
     }
 
-    /// Vielleicht fehlt hier eine Periode: sagen, ob der Abstand zählt, und beide Auswege anbieten.
-    @ViewBuilder private func gap(_ bar: CycleBar) -> some View {
-        if chosen == nil { NoteText(NoBreak.all(bar.start.dayMonth) + ": " + T(bar.isGap ? "hist.gap" : "hist.gap.counted"), font: Typo.note).padding(.top, 6) }
-        LinkButton(title: T("hist.gap.add")) {
-            store.calendarMonth = CycleMath.add(bar.length / 2, to: bar.start)
-            store.tab = "calendar"
-        }
+    private func hintText(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.label)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Vielleicht fehlt hier eine Periode: im Kalender nachtragen (er öffnet sich dort zum Ändern) oder sagen, dass es stimmt.
+    @ViewBuilder private func answers(_ bar: CycleBar) -> some View {
         if let next = bar.next {
-            LinkButton(title: T("hist.gap.right")) {
+            AnswerPair(first: T("hist.hint.add"), second: T("hist.hint.right")) {
+                store.calendarMonth = CycleMath.add(bar.length / 2, to: bar.start)
+                store.tab = "calendar"
+            } onSecond: {
                 store.confirmCycle(from: bar.start, to: next)
                 Haptics.success()
             }
@@ -252,6 +255,31 @@ enum HistoryText {
         return bars.filter { $0.isGap || long.contains($0.start) }
     }
 
+    /// „Ø 40“ an der Linie im Bild, gerundet wie im Kopf der Seite.
+    static func averageLabel(_ average: Double) -> String { "Ø\u{00A0}\(Int(average.rounded()))" }
+
+    /// Der eine Hinweis unter dem Bild. `gap`: der Zyklus, um den es geht, mit „Nachtragen“ und „Stimmt so“.
+    struct Hint: Equatable {
+        var text: String
+        var gap: CycleBar?
+    }
+
+    /// Fehlt vielleicht eine Periode, fragt der Hinweis danach (der jüngste Zyklus zuerst, nach der Antwort der nächste) und
+    /// nennt den Rat zur Ärztin genau einmal. Sonst steht hier, was zu den Zyklen zu sagen ist; nil, wenn nichts auffällt.
+    static func hint(_ rows: [CycleReport.Row], bars: [CycleBar]) -> Hint? {
+        let advice = self.advice(rows)
+        if let gap = openGaps(bars, chosen: nil).max(by: { $0.start < $1.start }) {
+            var parts = [T(gap.isGap ? "hist.hint.gap" : "hist.hint.long", NoBreak.all(gap.start.dayMonth), gap.length)]
+            let lengths = rows.filter { $0.judged != .positiveTest }.compactMap(\.cycleLength)
+            if lengths.filter({ $0 < 21 || $0 > 35 }).count >= 2 { parts.append(T("hist.hint.doctor")) }
+            parts += advice.filter { $0 == T("hist.bleeding.note") }
+            return Hint(text: parts.joined(separator: " "), gap: gap)
+        }
+        let note = CycleSummary.make(completed: CycleReport.countedLengths(rows)).flatMap { self.note($0) }
+        let parts = [note].compactMap { $0 } + advice
+        return parts.isEmpty ? nil : Hint(text: parts.joined(separator: " "))
+    }
+
     static func bar(_ bar: CycleBar) -> String {
         if bar.isRunning {
             return bar.isLengthUnknown ? T("hist.bar.start.running", bar.start.dayMonth, bar.length)
@@ -288,6 +316,10 @@ struct BedView: View {
     @Binding private var chosen: Date?
     private static let head: CGFloat = 46
     private static let foot: CGFloat = 32
+    /// Rechts neben den Stielen steht der Durchschnitt an seiner Linie; so trifft er nie eine Zahl.
+    private static let averageRoom: CGFloat = 40
+
+    private var room: CGFloat { average == nil ? 0 : Self.averageRoom }
 
     init(bars: [CycleBar], average: Double?, chosen: Binding<Date?>) {
         stems = bars.enumerated().map { index, bar in
@@ -319,6 +351,7 @@ struct BedView: View {
                 ForEach(stems) { stem in column(stem) }
             }
             .padding(.horizontal, Metrics.gutter)
+            .padding(.trailing, room)
         }
         .frame(height: height)
         // Bis zu sieben Spalten nebeneinander: Größere Zahlen stehen in der Tabelle.
@@ -343,13 +376,15 @@ struct BedView: View {
 
     private func draw(_ c: GraphicsContext, _ size: CGSize, _ scale: BedScale) {
         let base = size.height - Self.foot
-        let column = (size.width - 2 * Metrics.gutter) / CGFloat(max(1, stems.count))
+        let column = (size.width - 2 * Metrics.gutter - room) / CGFloat(max(1, stems.count))
         if let average {
             var line = Path()
             let y = base - scale.height(average)
             line.move(to: CGPoint(x: Metrics.gutter, y: y))
-            line.addLine(to: CGPoint(x: size.width - Metrics.gutter, y: y))
+            line.addLine(to: CGPoint(x: size.width - Metrics.gutter - room + 2, y: y))
             c.stroke(line, with: .color(Palette.stem), style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [1, 6]))
+            c.draw(Text(verbatim: HistoryText.averageLabel(average)).font(Typo.note).foregroundColor(Palette.mute),
+                   at: CGPoint(x: size.width - Metrics.gutter, y: y), anchor: .trailing)
         }
         for stem in stems {
             let x = Metrics.gutter + column * (CGFloat(stem.id) + 0.5)
@@ -365,10 +400,15 @@ struct BedView: View {
                         seed: stem.bar.map { BloomShape.seed($0.start) } ?? stem.id)
             }
             let isStrong = stem.isRunning || isChosen
-            let number = Text(verbatim: "\(stem.days)")
+            let number = c.resolve(Text(verbatim: "\(stem.days)")
                 .font(isStrong ? Typo.section : .system(.title3, design: .default, weight: .regular))
-                .foregroundColor(stem.isExample ? Palette.mute : Palette.ink)
-            c.draw(number, at: CGPoint(x: x, y: y - (stem.isRunning ? 25 : radius + 17)), anchor: .center)
+                .foregroundColor(stem.isExample ? Palette.mute : Palette.ink))
+            let place = CGPoint(x: x, y: y - (stem.isRunning ? 25 : radius + 17))
+            // Die Linie des Durchschnitts bleibt von der Zahl weg.
+            let box = number.measure(in: CGSize(width: 200, height: 60))
+            c.fill(Path(CGRect(x: place.x - box.width / 2 - 4, y: place.y - box.height / 2, width: box.width + 8, height: box.height)),
+                   with: .color(Palette.bg))
+            c.draw(number, at: place, anchor: .center)
             let label = c.resolve(Text(stem.label).font(Typo.note).foregroundColor(isChosen ? Palette.ink : Palette.mute))
             let width = label.measure(in: CGSize(width: 200, height: 40)).width
             // Lange Beispielwörter in schmalen Spalten: kleiner statt ineinander.
@@ -581,15 +621,15 @@ struct PatternPicture: View {
 
 // MARK: Tabelle
 
-/// Zyklen als Tabelle (neueste oben): Beginn, Zyklus, Periode, Notiz; Summenzeile „Ø“ aus den abgeschlossenen Zyklen.
+/// Zyklen als Tabelle (neueste oben): Beginn, Zyklus, Periode, Beschwerden; Summenzeile „Ø“ aus den abgeschlossenen Zyklen.
 /// Bei großer Schrift steht jede Zeile auf zwei Zeilen (ohne Spaltenkopf), damit nichts abgeschnitten wird.
 struct HistoryLedger: View {
     let rows: [CycleReport.Row]
     let today: Date
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var startColumn: CGFloat = 72
-    @ScaledMetric(relativeTo: .body) private var cycleColumn: CGFloat = 76
-    @ScaledMetric(relativeTo: .body) private var periodColumn: CGFloat = 52
+    @ScaledMetric(relativeTo: .body) private var startColumn: CGFloat = 66
+    @ScaledMetric(relativeTo: .body) private var cycleColumn: CGFloat = 80
+    @ScaledMetric(relativeTo: .body) private var periodColumn: CGFloat = 66
 
     private var stacked: Bool { typeSize >= .xxLarge }
 
@@ -608,8 +648,8 @@ struct HistoryLedger: View {
                 .overlay(alignment: .bottom) { if index < rows.count - 1 || sumLine != nil { Hairline() } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(row.isLengthUnknown
-                    ? T("hist.row.a11y.start", row.start.dayMonth, cycleText(row), noteText(row))
-                    : T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, noteText(row)))
+                    ? T("hist.row.a11y.start", row.start.dayMonth, cycleText(row), row.symptomText)
+                    : T("hist.row.a11y", row.start.dayMonth, cycleText(row), row.periodLength, row.symptomText))
             }
             if let sum = sumLine {
                 sumRow(sum)
@@ -625,7 +665,7 @@ struct HistoryLedger: View {
             headerText(T("report.col.start")).frame(width: startColumn, alignment: .leading)
             headerText(T("report.col.cycle")).frame(width: cycleColumn, alignment: .leading)
             headerText(T("report.col.period")).frame(width: periodColumn, alignment: .leading)
-            headerText(T("entry.note")).frame(maxWidth: .infinity, alignment: .leading)
+            headerText(T("hist.col.symptoms")).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.bottom, 10)
         .accessibilityHidden(true)
@@ -655,7 +695,7 @@ struct HistoryLedger: View {
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
                 .frame(width: periodColumn, alignment: .leading)
-            Text(noteText(row))
+            Text(row.symptomText)
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -669,7 +709,7 @@ struct HistoryLedger: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("report.col.period") + " " + periodText(row) + NoBreak.dot + noteText(row))
+            Text(T("report.col.period") + " " + periodText(row) + NoBreak.dot + row.symptomText)
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -677,14 +717,9 @@ struct HistoryLedger: View {
     }
 
     /// Ø Zyklus und Ø Periode der abgeschlossenen Zyklen.
-    private var sumLine: (cycle: Int, period: Int)? {
-        let figures = CycleReport.figures(rows)
-        guard let summary = CycleSummary.make(completed: figures.cycles), !figures.periods.isEmpty else { return nil }
-        let avgPeriod = Int((Double(figures.periods.reduce(0, +)) / Double(figures.periods.count)).rounded())
-        return (summary.average, avgPeriod)
-    }
+    private var sumLine: CycleReport.Sum? { CycleReport.sum(rows) }
 
-    private func sumRow(_ sum: (cycle: Int, period: Int)) -> some View {
+    private func sumRow(_ sum: CycleReport.Sum) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(verbatim: "Ø")
                 .font(Typo.bodyStrong)
@@ -695,7 +730,7 @@ struct HistoryLedger: View {
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
                 .frame(width: stacked ? nil : cycleColumn, alignment: .leading)
-            Text("\(sum.period)")
+            Text(sum.period.map { "\($0)" } ?? "–")
                 .font(Typo.bodyStrong)
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
@@ -704,7 +739,7 @@ struct HistoryLedger: View {
         }
         .padding(.top, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("hist.sum.a11y", sum.cycle, sum.period))
+        .accessibilityLabel(sum.period.map { T("hist.sum.a11y", sum.cycle, $0) } ?? T("hist.sum.a11y.start", sum.cycle))
     }
 
     private func periodText(_ row: CycleReport.Row) -> String { row.periodText }
@@ -713,13 +748,6 @@ struct HistoryLedger: View {
     private func cycleText(_ row: CycleReport.Row) -> String {
         if let text = row.cycleText { return text }
         return T("hist.running.days", CycleMath.days(from: row.start, to: today) + 1)
-    }
-
-    /// Erste Notiz im Zyklus, sonst die häufigsten Merkmale, sonst „–“.
-    private func noteText(_ row: CycleReport.Row) -> String {
-        if !row.note.isEmpty { return row.note }
-        let top = (row.topSymptoms + row.wellbeing).prefix(2).map(\.standaloneTitle)
-        return top.isEmpty ? "–" : top.joined(separator: ", ")
     }
 }
 
@@ -758,14 +786,15 @@ struct ReportSheet: View {
                     }
                 }
                 .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 8)
+                .padding(.top, 20)
             } foot: {
                 shareButton
             }
+            .coversTitleBar()
             .navigationTitle(T("hist.report"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) { SheetTitle(text: T("hist.report")) }
+                ToolbarItem(placement: .principal) { SheetTitle(text: T("hist.report")).padding(.leading, 4) }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
             .sheet(item: $shared, onDismiss: { SharedFile.removeAll() }) { file in
@@ -811,24 +840,24 @@ struct ReportSheet: View {
 
     private var preview: some View {
         let content = self.content
-        let running = content.lines.isEmpty ? 0 : 1
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("report.preview"))
-            NoteText(previewSummary(csv: csv, days: rangeValues.count, cycles: content.lines.count - running))
+            NoteText(csv ? csvSummary(rangeValues.count) : T("report.preview.noNotes"))
                 .padding(.vertical, 10)
             if !csv {
                 ForEach(content.figures, id: \.label) { pair in
-                    RuledRow(pair.label) { Text(pair.value) }
+                    PreviewRow(title: pair.label, value: pair.value)
                 }
+                SectionTitle(T("report.cycles")).padding(.top, 22).padding(.bottom, 10)
                 ForEach(Array(content.lines.prefix(Self.previewLines).enumerated()), id: \.offset) { _, line in
-                    RuledRow(line.start) { Text(lineText(line)) }
+                    PreviewRow(title: line.start, value: line.lengths, detail: line.noted, isStrong: true)
                 }
                 more(content.lines.count, "report.preview.more", "report.preview.more.one")
                 ForEach(content.notes, id: \.self) { NoteText($0, font: Typo.note).padding(.vertical, 8).ruled() }
                 if !content.temperatures.isEmpty {
                     SectionTitle(T("report.temps")).padding(.top, 18).padding(.bottom, 10)
                     ForEach(content.temperatures.prefix(Self.previewLines), id: \.label) { pair in
-                        RuledRow(pair.label) { Text(pair.value) }
+                        PreviewRow(title: pair.label, value: pair.value)
                     }
                     more(content.temperatures.count, "report.preview.moreDays", "report.preview.moreDays.one")
                 }
@@ -848,20 +877,9 @@ struct ReportSheet: View {
         }
     }
 
-    /// Satz über dem Vorschau-Inhalt, mit Einzahl für genau einen Tag oder Zyklus (Prüfung Zugang 2: „1 Zyklen“).
-    private func previewSummary(csv: Bool, days: Int, cycles: Int) -> String {
-        if csv { return days == 1 ? T("report.preview.csv.one") : T("report.preview.csv", days) }
-        if cycles == 0 { return T("report.preview.pdf.none") }
-        return cycles == 1 ? T("report.preview.pdf.one") : T("report.preview.pdf", cycles)
-    }
-
-    /// „Zyklus 28 · Periode 5 · Häufigste Beschwerden: Krämpfe, müde · Wohlbefinden: ruhig“, in den Worten der Tabelle.
-    private func lineText(_ line: CycleReport.Content.Line) -> String {
-        var text = T("report.col.cycle") + " " + line.cycle + NoBreak.dot + T("report.col.period") + " " + line.period
-        for (title, value) in [("report.col.symptoms", line.symptoms), ("report.col.wellbeing", line.wellbeing)] where !value.isEmpty {
-            text += NoBreak.dot + T(title) + ": " + value
-        }
-        return text
+    /// Was die Tabelle enthält, mit Einzahl für genau einen Tag.
+    private func csvSummary(_ days: Int) -> String {
+        days == 1 ? T("report.preview.csv.one") : T("report.preview.csv", days)
     }
 
     // MARK: Teilen
@@ -879,6 +897,46 @@ struct ReportSheet: View {
         }
         .buttonStyle(PillStyle())
     }
+}
+
+/// Zeile der Vorschau: links der Name, rechts der Wert, darunter über die volle Breite, was notiert war. Passt beides nicht
+/// nebeneinander, steht der Wert unter dem Namen. Kein Wort wird getrennt.
+private struct PreviewRow: View {
+    let title: String
+    let value: String
+    var detail = ""
+    var isStrong = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    name.lineLimit(1)
+                    Spacer(minLength: 0)
+                    figure.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    figure
+                }
+            }
+            if !detail.isEmpty { Text(detail).font(Typo.label).foregroundStyle(Palette.mute) }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .ruled()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(CycleReport.plain(title))
+            .font(isStrong ? Typo.bodyStrong : Typo.label)
+            .foregroundStyle(isStrong ? Palette.ink : Palette.mute)
+    }
+
+    private var figure: some View { Text(value).font(Typo.body).foregroundStyle(Palette.ink) }
 }
 
 #if DEBUG

@@ -163,7 +163,8 @@ enum Diary {
     /// was die Person bestätigt (`continueOpenPeriod`). Leer, wenn ihr Ende genannt ist.
     static func suggestedDays(_ logs: [DayLog], today: Date, usualPeriod: Int) -> [Date] {
         let spans = periodSpans(logs)
-        guard let last = spans.last, last.start <= CycleMath.day(today), !endedFlag(last.start) else { return [] }
+        guard let last = spans.last, last.start <= CycleMath.day(today),
+              !endedFlag(last.start) || asksEnd(last, today: today) else { return [] }
         // Sobald es eigene Perioden gibt, zählt ihre Dauer statt der Angabe aus dem Fragebogen.
         let own = spans.dropLast().filter { !$0.isLengthUnknown }.suffix(CycleMath.maxCyclesForAverage).map(\.length)
         let usual = own.isEmpty ? usualPeriod : Int((Double(own.reduce(0, +)) / Double(own.count)).rounded())
@@ -183,7 +184,9 @@ enum Diary {
     static func confirm(_ days: [Date], in context: ModelContext) {
         guard !days.isEmpty else { return }
         for d in days { ensureLog(for: d, in: context).isPeriod = true }
-        commit(context)
+        guard commit(context) else { return }
+        // Nach dem Ende wurde noch gefragt: Mit dem „Ja“ ist es wieder offen.
+        if let span = periodSpans(all(context)).last, asksEndMark(span.start) { reopenPeriod(startedOn: span.start) }
     }
 
     /// „Nein, sie war vorbei“: die Tage, die als letzter in Frage kommen, vom letzten eingetragenen bis zum vorletzten der Frage.
@@ -259,7 +262,7 @@ enum Diary {
 
     /// Ende einer Periode, nil solange sie offen ist. Ihre Tage ändern sich nicht.
     static func setEnd(_ end: PeriodEnd?, startedOn start: Date) {
-        for (name, isIn) in [(endedKey, end != nil), (sureKey, end == .known), (unknownKey, end == .unknown)] {
+        for (name, isIn) in [(endedKey, end != nil), (sureKey, end == .known), (unknownKey, end == .unknown), (askKey, false)] {
             change(name) { if isIn { $0.insert(key(start)) } else { $0.remove(key(start)) } }
         }
     }
@@ -296,6 +299,7 @@ enum Diary {
     private static let endedKey = "endedPeriods"
     private static let unknownKey = "unknownLengthPeriods"
     private static let sureKey = "knownEndPeriods"
+    private static let askKey = "askEndPeriods"
     private static let undoKey = "startUndo"
 
     /// Ist ein Tag nach dem Speichern ein Periodentag? Blutung (außer Schmierblutung) ja; „keine Blutung“,
@@ -346,7 +350,7 @@ enum Diary {
         guard commit(context) else { return .failed }
         let logs = all(context)
         let after = periodSpans(logs)
-        if wasPeriod != isPeriod { moveEnds(from: before, to: after, today: today) }
+        if wasPeriod != isPeriod { moveEnds(from: before, to: after, today: today, isSingleDay: true) }
         let hasTest = draft.symptoms.contains(.testPositive)
         if pausesForecast(added: hasTest && !hadTest, day: day, today: today, lastPeriodStart: after.last?.start) { return .pauses }
         let stillTested = after.last?.hasPositiveTest ?? logs.contains { $0.symptoms.contains(.testPositive) }
@@ -357,7 +361,9 @@ enum Diary {
     /// Ende-Vermerke nach geänderten Periodentagen (Eintrag, Kalender, Einlesen). Der Vermerk hängt am ersten Tag; verschiebt
     /// der sich, zieht er mit. Perioden, an denen sich nichts geändert hat, bleiben unberührt. Eine nachgetragene, die nicht
     /// bis gestern reicht, ist vorbei. Bekannt ist ein neues Ende nur, wenn die Person es genannt hat (`isEndStated`).
-    private static func moveEnds(from before: [PeriodSpan], to after: [PeriodSpan], today: Date, isEndStated: Bool = false) {
+    /// `isSingleDay`: Ein Tag kam im Eintrag dazu. Nach dem Ende der jüngsten Periode fragt dann „Heute“.
+    private static func moveEnds(from before: [PeriodSpan], to after: [PeriodSpan], today: Date, isEndStated: Bool = false,
+                                 isSingleDay: Bool = false) {
         let today = CycleMath.day(today), yesterday = CycleMath.add(-1, to: today)
         let ends = Dictionary(before.map { ($0.start, end(of: $0.start)) }, uniquingKeysWith: { a, _ in a })
         for span in before where !after.contains(where: { $0.start == span.start }) { reopenPeriod(startedOn: span.start) }
@@ -376,8 +382,21 @@ enum Diary {
                 let isShorter = last.map { $0.end > span.end } ?? false
                 let isOver = isEndStated || state != nil || isShorter || (old.isEmpty && span.end < yesterday)
                 setEnd(isOver ? (isEndStated ? .known : .unknown) : nil, startedOn: span.start)
+                if isSingleDay, isOver, !isShorter, span.start == after.last?.start { change(askKey) { $0.insert(key(span.start)) } }
             }
         }
+    }
+
+    /// So viele Tage nach dem letzten fragt „Heute“ nach dem Ende einer einzeln nachgetragenen Periode.
+    static let askedDays = 7
+
+    /// Einzeln nachgetragen: Eingetragen wird nichts weiter, aber „Heute“ fragt noch nach dem Ende. Jede Antwort löscht den Vermerk.
+    private static func asksEnd(_ span: PeriodSpan, today: Date) -> Bool {
+        asksEndMark(span.start) && CycleMath.days(from: span.end, to: today) <= askedDays
+    }
+
+    private static func asksEndMark(_ start: Date) -> Bool {
+        (UserDefaults.standard.stringArray(forKey: askKey) ?? []).contains(key(start))
     }
 
     static func endedFlag(_ start: Date) -> Bool {
@@ -458,7 +477,7 @@ enum Diary {
     static func deleteAll(in context: ModelContext) {
         for log in all(context) { context.delete(log) }
         guard commit(context) else { return }
-        for name in [endedKey, unknownKey, sureKey] { UserDefaults.standard.removeObject(forKey: name) }
+        for name in [endedKey, unknownKey, sureKey, askKey] { UserDefaults.standard.removeObject(forKey: name) }
         remember(nil)
     }
 }
