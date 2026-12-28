@@ -31,6 +31,10 @@ public struct HelpResource: Identifiable, Sendable {
 /// - PL: 116 123 gov.pl (Erwachsene in seelischer Krise); PT: 808 24 24 24, Taste 4 portugal.gov.pt, rtp.pt
 /// - GB: 0808 801 0677 nhs.uk; IE: 01 210 7906 bodywhys.ie; US: 1 888 375 7767 anad.org, womenshealth.gov; 988 samhsa.gov
 /// - ES, NL: keine landesweite Nummer sicher belegt, deshalb wie alle übrigen Länder nur findahelpline.com, bewusst ohne Nummer
+/// - Kostenlos und rund um die Uhr: 142 dsp.at, vaticannews.va; 0800 1110111 betanet.de; 106/107 brussels.be; 116 123 gov.pl.
+///   143 kostet laut ch.ch 20 bis 70 Rappen je Anruf. Bei FR, IE, PT ist „kostenlos“ nicht belegt und steht deshalb nicht da.
+/// - Zeiten: 0221 892031 bundesgesundheitsministerium.de; 0800 20 11 20 saferinternet.at; 09 69 325 900 cespharm.fr, findahelpline.com.
+///   Bodywhys, Beat und ANAD: Quellen nennen verschiedene Uhrzeiten, deshalb nur der Verweis auf die Website.
 public enum HelpResources {
     public static func eatingDisorder(regionCode: String? = Locale.current.region?.identifier) -> [HelpResource] {
         switch regionCode?.uppercased() {
@@ -110,6 +114,38 @@ public enum HelpResources {
     }
 }
 
+/// Notrufnummer nach der Region des iPhones, nicht nach der Sprache der App.
+/// Quellen, nur Suchauszüge vom 28.12.2026: europa.eu und eena.org (112 in der EU, Island, Norwegen, Liechtenstein, Schweiz),
+/// ch.ch und bs.ch (144), gov.uk (999 und 112), 112.ie (112 und 999), fcc.gov und alberta.ca (911 in den USA und Kanada).
+public enum EmergencyNumbers {
+    private static let only112: Set<String> = [
+        "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IT", "LT", "LU", "LV", "MT", "NL",
+        "PL", "PT", "RO", "SE", "SI", "SK", "IS", "LI", "NO"
+    ]
+
+    /// Leer, wenn für das Land nichts belegt ist: Dann nennt der Satz keine Nummer.
+    public static func numbers(regionCode: String? = Locale.current.region?.identifier) -> [String] {
+        switch regionCode?.uppercased() {
+        case "US", "CA": return ["911"]
+        case "GB": return ["999", "112"]
+        case "IE": return ["112", "999"]
+        case "CH": return ["144", "112"]
+        case let region?: return only112.contains(region) ? ["112"] : []
+        case nil: return []
+        }
+    }
+
+    /// Fertiger Satz in der Sprache der App.
+    public static func sentence(regionCode: String? = Locale.current.region?.identifier) -> String {
+        let numbers = Self.numbers(regionCode: regionCode)
+        switch numbers.count {
+        case 0: return L("help.emergency")
+        case 1: return L("help.emergency.one", numbers[0])
+        default: return L("help.emergency.two", numbers[0], numbers[1])
+        }
+    }
+}
+
 /// Liste der Hilfe-Adressen mit Anruf- und Web-Knopf.
 public struct HelpResourcesView: View {
     @Environment(\.theme) private var theme
@@ -153,7 +189,7 @@ public struct HelpResourcesView: View {
                 }
             }
             Section {
-                Text(L("help.emergency")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(EmergencyNumbers.sentence()).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
         }
         .navigationTitle(L("help.title"))
