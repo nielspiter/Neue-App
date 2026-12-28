@@ -169,7 +169,7 @@ struct Auszugsposten: Equatable {
 extension Verbuchung {
     /// Was das Depot über ein Papier des Auszugs schon weiß.
     enum Auszugslage: Equatable {
-        /// Noch nichts erfasst.
+        /// Noch nichts erfasst, oder alles Erfasste war vor diesem Tag schon verkauft: Der Auszug ändert an keinem Ergebnis etwas.
         case neu
         /// Die Belege ergeben an diesem Tag dieselbe Stückzahl: Übernommen wird nur der Kurs, der Kaufpreis bleibt bekannt.
         case gleich
@@ -182,9 +182,11 @@ extension Verbuchung {
     nonisolated static func lage(isin: String, stueck: Double, tag: Date, buchungen: [BuchungsDaten], calendar: Calendar = .current) -> Auszugslage {
         let eigene = buchungen.filter { $0.isin.uppercased() == isin.uppercased() && $0.art.bewegtStuecke }
         if eigene.contains(where: { $0.art == .bestand && calendar.isDate($0.datum, inSameDayAs: tag) }) { return .erfasst }
-        guard Rechner.position(aus: eigene, isin: isin, name: "", art: .aktie) != nil else { return .neu }
-        let bisDahin = eigene.filter { calendar.startOfDay(for: $0.datum) <= calendar.startOfDay(for: tag) }
+        let grenze = calendar.startOfDay(for: tag)
+        let bisDahin = eigene.filter { calendar.startOfDay(for: $0.datum) <= grenze }
         let bestand = Rechner.position(aus: bisDahin, isin: isin, name: "", art: .aktie)?.stueck ?? 0
+        // Ob das Papier heute verkauft ist, zählt nicht: Ein abweichender Bestand vor dem Verkauf nähme dessen Ergebnis aus Gewinn und Freibetrag.
+        if bestand <= Rechner.stueckGleich, eigene.allSatisfy({ calendar.startOfDay(for: $0.datum) < grenze }) { return .neu }
         return abs(bestand - stueck) <= Rechner.stueckGleich ? .gleich : .anders(bestand)
     }
 

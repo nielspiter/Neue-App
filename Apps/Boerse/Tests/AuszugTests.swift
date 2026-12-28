@@ -158,6 +158,28 @@ final class AuszugTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(try positionen().first).einstand, 8000, accuracy: 0.01, "der Kaufpreis bleibt")
     }
 
+    /// Älterer Auszug zu einem Papier, das inzwischen ganz verkauft ist: Weicht er ab, warnt die Zeile und ist nicht vorausgewählt; das Ergebnis
+    /// des Verkaufs bleibt.
+    func testOlderStatementNeverRemovesASaleSilently() throws {
+        buche(.kauf, tag(2, 1), 80, 100)
+        buche(.verkauf, tag(12, 10), 80, 120)
+        let gewinn = Rechner.realisierteGewinne(try daten(), jahr: 2026)
+        XCTAssertGreaterThan(gewinn, 0)
+        let e = AuszugBlatt.Eintrag(.init(isin: isin, name: "Vanguard", stueck: 85, kurs: 110))
+        let anders = Verbuchung.lage(isin: isin, stueck: 85, tag: tag(11, 30), buchungen: try daten())
+        XCTAssertEqual(anders, .anders(80))
+        XCTAssertFalse(e.dabei(anders))
+        // Vor dem ersten Beleg oder am Tag des Verkaufs passt der Auszug auch nicht zu den Belegen.
+        XCTAssertEqual(Verbuchung.lage(isin: isin, stueck: 85, tag: tag(1, 15), buchungen: try daten()), .anders(0))
+        XCTAssertEqual(Verbuchung.lage(isin: isin, stueck: 80, tag: tag(12, 10), buchungen: try daten()), .anders(0))
+        // Gleiche Stückzahl: dabei, und das Ergebnis bleibt. Nach dem Verkauf wieder im Depot: neu, und auch dann bleibt es.
+        XCTAssertEqual(Verbuchung.lage(isin: isin, stueck: 80, tag: tag(11, 30), buchungen: try daten()), .gleich)
+        XCTAssertEqual(Verbuchung.lage(isin: isin, stueck: 85, tag: tag(12, 20), buchungen: try daten()), .neu)
+        buche(.bestand, tag(11, 30), 80, 110)
+        buche(.bestand, tag(12, 20), 85, 110)
+        XCTAssertEqual(Rechner.realisierteGewinne(try daten(), jahr: 2026), gewinn, accuracy: 0.001)
+    }
+
     func testStatementEntryKeepsItsKindWhenCorrected() throws {
         buche(.bestand, tag(11, 30), 85, 110)
         let b = try XCTUnwrap(try buchungen().first)
@@ -195,6 +217,7 @@ final class AuszugTests: XCTestCase {
         XCTAssertNil(Vorschlag.index("MSCI World Utilities").branche)
         XCTAssertEqual(Vorschlag.index("iShares Core S&P 500 UCITS ETF").land, "US")
         XCTAssertNil(Vorschlag.index("Global Dividend Fund").land)
+        XCTAssertEqual(Vorschlag.index("MSCI Emerging Markets IMI").branche, Branche.breit.rawValue)
         XCTAssertTrue(Vorschlag.fonds.keys.allSatisfy(DokumentLeser.istGueltigeISIN))
     }
 }

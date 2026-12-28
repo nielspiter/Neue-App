@@ -84,7 +84,7 @@ enum Vorschlag {
         "IE00B0M62Q58": ("iShares", "MSCI World"),
         "IE00B6R52259": ("iShares", "MSCI ACWI"),
         "IE00B5BMR087": ("iShares", "S&P 500"),
-        "IE00BKM4GZ66": ("iShares", "MSCI Emerging Markets"),
+        "IE00BKM4GZ66": ("iShares", "MSCI Emerging Markets IMI"),
         "IE00B53SZB19": ("iShares", "Nasdaq 100"),
         "DE0005933931": ("iShares", "DAX"),
         "DE0002635307": ("iShares", "STOXX Europe 600"),
