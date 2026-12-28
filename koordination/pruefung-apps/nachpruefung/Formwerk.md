@@ -115,3 +115,106 @@ Stand `fb783bd700153d29669609e53922efa31ec271be` (Zweig `claude/pruefung-formwer
 - Wiederholbarkeit der KI-Schätzung (F3, F4), mit eingerichteter KI-Adresse.
 - Dateischutz, Sperre, App-Übersicht und Löschen am Gerät; Mitteilungen über einen Zeitzonenwechsel.
 - Kauf und Wiederherstellen, iPhone quer gehalten, alle Ansichten (warten auf Fotos).
+
+# 28.12., Funktion nach Lauf 1
+
+Stand `407fdd48a1d5aa16f1a56c6033c81ca282f7af66` gegen `fb783bd70`. Alle Änderungen gelesen, Rechenteil unter Linux mit eigenen Zufallsreihen nachgerechnet (60 Verläufe je Reihe, eigene Körper, Drehung, Neigung, Abstand, Atmung, Maskenrand; angenommene Schwankungen, keine echten Menschen).
+
+**Urteil: Funktion noch nicht bestanden. Ein schwerer Mangel (N1), drei mittlere (N2 bis N4), acht kleine (N5 bis N12).** Die Fehlmeldungen sind behoben, der Schutz ist viel besser. N1 bis N4 sind durch den Umbau neu entstanden und jeweils mit wenigen Zeilen lösbar.
+
+## 1. F1 bis F19
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| F1 Kleidung | bestanden, Folge N4 | `OutlineComparison`: ungleiche oder unbekannte Kleidung ergibt keine Zahl |
+| F2 Schwelle, Neigung, Bestätigung | bestanden | Zahlen in Abschnitt 3. Vorzeichen der Neigung für vordere und hintere Kamera nachgerechnet, richtig |
+| F3 Körperfett | bestanden, Rest N8 | nur ohne Überlappung oder Berührung der Spannen |
+| F4 Muskeln | bestanden | erst ab 2 Stufen, auch beim Abzeichen |
+| F5 Startbild | bestanden | ältestes taugliches und passendes Foto, überall dieselbe Rechnung |
+| F6 Schwangerschaft | bestanden, Rest N9 und N10 | Frage, Profil-Schalter, keine Auswertung, keine Zahlen, nie gesendet |
+| F7 Untergewicht | bestanden, Lücke N3 | `Care` auf Start, Plan, Kamera, Ergebnis, Vergleich, Verlauf, Einzelansicht, Profil; höchstens 4 Trainings, mindestens 2 Wochen |
+| F8 Kopf verdecken | **nicht bestanden** | N1 |
+| F9 Geräte-Kennung | bestanden | in `PrivacyInfo.xcprivacy`, C617.1 weiter da |
+| F10 Sicherung, Mitteilungen, Plan | teilweise | Ordner von Anfang an ausgenommen, zugestellte Mitteilungen weg; der Umzug des Plans erzeugt N3 |
+| F11 Löschtext | bestanden | nennt Gratis-Zähler und Kennung |
+| F12 Fotos unter 18 | teilweise | erstes Foto und Einlesen geprüft, Zusatzfotos nicht (N5). „Zurück“ nach der Altersfrage liegt im Kern, offen |
+| F13 Datum | bestanden | aus dem Foto, sonst muss es genannt werden |
+| F14, F15, F16, F17, F18, F19 | bestanden | Texte, 30 kg, Sperrbild, Verzeichnis je Land, „nur eigene Fotos“, „gerade zur Kamera“ |
+
+Acht Sprachen: je 469 Texte, nichts fehlt, Platzhalter gleich, `check_strings.py` OK. Die neuen Texte in allen Sprachen stichprobenhaft gelesen, richtig.
+
+## 2. Neue Mängel
+
+### N1, schwer: Kopf wird bei angeschnittenen Fotos nur zum Teil verdeckt und trotzdem gesendet
+- **Ablauf:** `FaceCover.head(of:)` verdeckt die obersten 13,5 % der **sichtbaren** Höhe. Das stimmt nur, wenn der ganze Körper im Bild ist. Ob das Foto angeschnitten ist (`isCutOff`), fragt der Code nicht. Findet die Gesichts-Erkennung nichts, etwa weil im Spiegelbild das iPhone vor dem Gesicht ist, bei seitlichem Foto oder quer liegendem Bild, gilt der Rest als Kopf.
+- **Nachgerechnet (nur über die Linie):** Bild bis zum Knie 80 % des Kopfes verdeckt, bis zum Oberschenkel 66 %, bis zur Hüfte **53 %**. Ganzer Körper 100 %.
+- **Folge:** Zustimmung, Datenblatt und Datenschutzseite versprechen „Findet es ihn nicht, wird nichts gesendet“. Das halbe Gesicht geht hinaus. Auswerten lässt sich auch ein als schlecht gemeldetes Foto.
+- **Häufigkeit:** selten bis mittel. Wird das Gesicht erkannt, ist es verdeckt. Schwer wegen der Zusage und der Art der Fotos.
+- **Ebenso:** Eine zweite Person im Bild wird nur verdeckt, wenn ihr Gesicht erkannt wird. Ein fremdes Gesicht (Plakat, zweite Person) genügt außerdem als „Kopf gefunden“, wenn die eigene Linie fehlt.
+- **Lösung:** Die Linie nur nutzen, wenn `isCutOff` falsch ist. Sonst muss ein Gesicht erkannt sein, das oben am größten Körper liegt; wenn nicht, nichts senden. Anteil auf 16 % erhöhen: Bei 13,5 % bleibt bei vollem Haar das Kinn frei.
+- **Test:** Masken bis Knie, Oberschenkel und Hüfte ohne Gesicht ergeben `nil`; Gesicht ohne Linie abseits des Körpers ergibt `nil`.
+
+**Übrige Wege geprüft, in Ordnung:** erstes Foto, Seite, Rücken, Mediathek, „Angaben ergänzen und neu einschätzen“ (nimmt die verdeckten Kopien), neues Foto. Verglichen wird nur auf dem iPhone. Eine nachträgliche Auswertung gespeicherter Fotos gibt es nicht. Die verdeckten Kopien liegen nur im Arbeitsspeicher, der Zwischenspeicher enthält nur Text. Das unverdeckte Foto liegt nur im geschützten Ordner und kommt nur mit dem Schalter in die Sicherung.
+
+### N2, mittel: Knopf zum Eintragen von Gewicht und Taille trägt den falschen Text
+- **Ablauf:** Der Textname `measure.open` gehörte zum Knopf „Gewicht oder Taille eintragen“ und wurde für den neuen Hinweis wiederverwendet. Der Knopf im Verlauf (`ProgressScreen.swift:97`) heißt jetzt in allen acht Sprachen „Noch unsicher. Erst das nächste passende Foto zeigt, ob sich etwas verändert hat.“
+- **Häufigkeit:** immer, für jeden, der Zahlen sieht, auch ohne ein einziges Foto. Niemand findet das Eintragen mehr. **Damit geht praktisch eine Funktion verloren.**
+- **Lösung:** eigener Name für den Hinweis, alter Text zurück. **Test:** Knopftext ist nicht der Hinweistext, in allen Sprachen.
+
+### N3, mittel: Nach dem Wiederherstellen aus der Sicherung fehlt der Plan und damit der ganze Schutz
+- **Ablauf:** Der Plan liegt jetzt in einem Ordner, der ab Werk nicht gesichert wird. Der Merker „Fragebogen fertig“ und die Antworten liegen weiter in den Einstellungen und werden gesichert. Auf dem neuen iPhone startet die App ohne Fragebogen und ohne Plan (`PlanStore.init`, `CoreRoot`). Vorher kam der Plan mit.
+- **Folge:** Schwangerschaft, niedriges Gewicht, „Zahlen ausblenden“ und Geburtsjahr sind unbekannt: Zahlen, Vergleich und Auswertung erscheinen wieder, ohne Hinweis. Betroffen sind gerade die Menschen, die geschützt werden sollen.
+- **Häufigkeit:** bei jedem Wechsel des iPhones über die Sicherung.
+- **Lösung:** Fehlt der Plan und ist der Fragebogen fertig, den Plan aus den gespeicherten Antworten neu bilden, sonst den Fragebogen zeigen. Änderungen im Profil (schwanger, Zahlen ausblenden) in die Antworten zurückschreiben. **Test:** Einstellungen mit Antworten, leerer Ordner, Plan ist da und `isExpecting` stimmt.
+
+### N4, mittel: Alte Fotos einlesen ergibt nie einen Vergleich mit dem ersten eigenen Foto
+- **Ablauf:** Die App wirbt weiter: „Ein Foto ist da. Mit einem älteren kannst du sofort vergleichen.“ Ein einzeln eingelesenes Foto bekommt aber keine Frage nach der Kleidung, mehrere bekommen eine eigene Kennung, die nie die des vorhandenen Fotos ist. Nachgerechnet: immer „Andere Kleidung oder nicht bekannt“. Die Antwort lässt sich nirgends nachholen oder ändern; die Kamera bietet nur die drei neuesten Kleidungen an.
+- **Folge:** Der echte Verlauf aus alten Fotos bleibt dauerhaft ohne Zahl und ohne Linien übereinander. Fotos nebeneinander gehen weiter. Dasselbe gilt, wer einmal falsch antwortet.
+- **Lösung:** beim Einlesen dieselbe Frage wie in der Kamera („Ja, wie am …“), Kleidung in der Einzelansicht änderbar. Bis dahin den Satz ändern in „nebeneinander ansehen“. **Test:** ein Foto da, älteres eingelesen und „wie am …“ gewählt, Vergleich ohne `clothes`.
+
+### Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| N5 | Seiten- und Rückenfoto aus der Mediathek werden nicht auf das Alter geprüft und können an die KI gehen (`CheckInCamera.load`, nur beim ersten Foto). Beim Einlesen lässt sich ein im Foto stehendes Datum ändern und so die Grenze umgehen. | Datum jedes Fotos prüfen; ein Datum aus dem Foto gilt für die Altersprüfung immer. |
+| N6 | Ohne Gesicht erkennt die KI Minderjährige schlechter. „Im Zweifel ablehnen“ kann zugleich zierliche Erwachsene treffen. | Vor der Freigabe an Testbildern messen. |
+| N7 | Schultern über 7 % Unterschied gelten als gedreht. Dann wandert das Startbild: Echte +12 % in einem Jahr erscheinen als „+7 %“, bei −10 % Schultern und −18 % Taille steht −7 und −13 %. Nicht verborgen, das Datum steht dabei, aber zu klein. | Zeigen drei Fotos nacheinander denselben Unterschied, ist es keine Drehung. |
+| N8 | Körperfett bei ±2 Punkten Schwankung: 11,3 % Fehlmeldung (bestätigt), bei ±2,5 20 %. **Einstufung klein:** Die wahre Schwankung ist nicht gemessen, es steht immer die Spanne dabei. Über viele Fotos summiert es sich aber. | Wie bei den Schultern ein zweites Foto bestätigen lassen; Schwankung mit verdecktem Kopf messen, bei über ±1,8 Pflicht. |
+| N9 | „Die Antwort bleibt auf deinem iPhone“ (Schwangerschaft): Sie liegt in den Einstellungen und damit in der iPhone-Sicherung, auch iCloud. Die Datenschutzseite sagt es, die Frage nicht. | Satz: „wird nie an uns oder die KI gesendet“. |
+| N10 | Fragebogen noch einmal durchgehen: Die alte Antwort „nicht schwanger“ ist vorgewählt und überschreibt den Schalter aus dem Profil. | mit N3 gelöst (zurückschreiben). |
+| N11 | Erinnerung bei überfälligem Foto: Wer die App täglich vor 9 Uhr öffnet, verschiebt sie jedes Mal auf morgen und bekommt sie nie (`CheckInReminder.date`). In der App steht der Termin. Bestand schon vorher. | nächstes 9 Uhr nehmen, also heute, wenn es noch nicht vorbei ist. Test mit 8 und 10 Uhr. |
+| N12 | Wie grob gemessen wird, steht erst im Vergleich und Verlauf, nicht vor dem Kauf. Der Vergleich selbst ist gratis, und die Gratis-Auswertung zeigt vorher „Genauer geht es per Foto nicht“. Deshalb klein. | Ein Satz auf Plan oder Bezahlseite: „Kleine Veränderungen unter 4 bis 5 % nennt Formwerk nicht.“ |
+
+## 3. Reihen über Zeit
+
+| Reihe, Körper unverändert | letztes Foto falsch | irgendwann falsch |
+|---|---|---|
+| sorgfältig, 12 Wochen | 0 % | 0 % |
+| sorgfältig, ein Jahr (27 Fotos) | 0 % | 2 % |
+| locker, 12 Wochen | 0 % | 5 % |
+| locker, ein Jahr | 5 % | **43 %** |
+
+| Echte Veränderung | sorgfältig | locker |
+|---|---|---|
+| Taille 6 % in 12 Wochen | 48 % genannt | 18 % |
+| Taille 10 % in 12 Wochen | 92 % | 48 % |
+| Schultern 5 % in 12 Wochen | 50 % | 13 % |
+| Schultern 10 % in einem Jahr | 92 % | 67 % |
+
+Die Angaben des Bauers stimmen in der Größenordnung. Locker über ein Jahr ist ein Randwert: Jede einzelne Meldung verschwindet mit dem nächsten Foto, der letzte Stand ist zu 95 % richtig. Nichts zu tun, bis an echten Fotos gemessen ist. Muskeln: 10 / 20 % der Noten um eins daneben, dazu selten um zwei: 7 / 17 % mindestens eine falsche Entwicklung (vorher 64 / 87 %).
+
+**Kann etwas den Verlauf dauerhaft verbergen?** Ja, bei eingelesenen Fotos und falscher Antwort zur Kleidung (N4). Die Schulter-Grenze verkleinert nur (N7). Ein Schutzhinweis blendet gewollt alles aus, bis eine neue Auswertung unauffällig ist.
+
+## 4. Schutz, Beispiele, Tests
+
+- Unter 18: Fragebogen, erstes Foto und Einlesen geprüft; Lücke N5. Essstörung: unverändert gut. Sinkendes Körperfett wird nirgends gelobt, kein Abzeichen dafür; unter der Schutzgrenze bleiben alle Zahlen weg. Kein Urteil über Aussehen in den neuen Texten und in der Anweisung an die KI.
+- Beispiele: +4 % und −5 % werden von der App selbst gerechnet und sind durch Tests festgehalten; auf den Beispielfotos steht jetzt „gleich“, wie gemessen.
+- Tests: keiner entfernt, keine Aussage abgeschwächt. Die Erwartungen aus F3 und F4 sind zu Recht umgedreht. `testFewFalseAlarmsWithoutAnyChange` streut nur die Breiten, nicht Drehung und Neigung; für einen Test reicht das.
+- Kein Test löst eine KI-Anfrage aus, eine Zustimmung im `setUp` ist deshalb nicht nötig (ABLAUF Nr. 22).
+- Alle geänderten Ansichten auf Typfehler gelesen: keiner gefunden, auch nicht das Muster aus Nr. 21. Der Rechenteil übersetzt unter Linux.
+- 11 von 11 Proxy-Tests für Formwerk und Ergänzungen selbst laufen lassen, grün. Das neue Rezept muss vor der App veröffentlicht sein.
+
+## 5. Offen
+
+- **Läufe 52217581926 (Prüflauf) und 52217581882 (Fotos) auf dem Prüfzweig: Stand nicht abgewartet. Ob die App baut und die Tests grün sind, ist offen.**
+- Gesichts-Erkennung und Kopf verdecken an echten Fotos (Spiegel, Seite, Rücken), Neigungs-Führung, Wiederherstellen aus der Sicherung, alle Ansichten (warten auf iPhone und Fotos).

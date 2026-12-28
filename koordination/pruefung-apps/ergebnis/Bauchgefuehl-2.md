@@ -30,7 +30,7 @@ Abgebrochen (eigene, überholt, App-Bau nie begonnen): 52207372805, 52207372246,
 |---|---|---|
 | 104 harmlose, vor der Änderung geschrieben | 51 „Nicht sicher“ (49 %) | 0 |
 | 101 heikle | 6 falsch „Passt“ | 0 |
-| 70 Teller | 51 „Nicht sicher“ | 0 (53 „Passt“, 17 mit Frage)* |
+| 70 Teller | 51 „Nicht sicher“ | 0 (53 „Passt“, 17 mit Frage) |
 | 16 Etiketten | 1 „Passt“ | 16 „Passt“ |
 | Gegenprobe 103 harmlose | 34 (33 %) | 12 (12 %) beim ersten Messen, nach Ergänzung 1 |
 | Gegenprobe 89 heikle | 8 falsch „Passt“ | 2 beim ersten Messen, behoben: 0 |
@@ -39,7 +39,6 @@ Abgebrochen (eigene, überholt, App-Bau nie begonnen): 52207372805, 52207372246,
 | **Dritte Liste, 50 heikle** | 0 falsch „Passt“ | **0** |
 
 Aussagekräftig ist die dritte Liste: knapp über den gewünschten 5 von 100, bei nur 50 Wörtern. Die ersten beiden kennt die Tabelle inzwischen.
-*Brathähnchen war beim letzten Messen noch unsicher und wurde danach ergänzt; der Test dazu läuft, die Tabelle wurde nicht neu ausgezählt.
 
 ## Entscheidungen
 
