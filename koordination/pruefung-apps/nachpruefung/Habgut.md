@@ -176,3 +176,47 @@ Die Rechenteile der App liefen dabei echt, SwiftData, Ansichten und Bilder waren
 - **iPhone:** N1 mit echter Tastatur und Wischen, Kamera und PDF aus Dateien, 300 Fotos im Speicher, Wiederherstellen auf einem zweiten Gerät, volles Gerät beim Speichern.
 - **KI:** ob Fotonummer und Typenschild stimmen.
 - **Wartet auf Fotos:** Frage nach derselben Sache, Beleg in fremder Währung, Teilmenge im Schadensfall, Meldung ohne KI-Adresse, Einstieg mit Sicherung.
+
+# 28.12., Funktion nach Lauf 2
+
+Geprüft: `2734b476e85dcb97b3c86b8465c19a7d3b2c5b27` gegen `8aa1c84552776e912090765fd3bf5b5f1f3d2444`, nur N9, K10 bis K14, Reste von N3 und K3, geänderte Tests, neue Fehler. Rechenteile unter Linux mit eigenen Zufallsabläufen, Ansichten nur gelesen.
+
+**Urteil: Funktion am Quelltext bestanden.** Schwer 0, mittel 0, klein 3 (K15 bis K17). Keine Funktion ging verloren. Bau und Tests in Xcode sind **offen**.
+
+## 1. Mängel aus Lauf 1
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N9, K3 Belegpreis | bestanden | 120.000 zufällige Schritte (Anzahl, Beleg übernehmen, ersetzen, entfernen, Preis tippen, Blatt neu öffnen, Sicherung, Duplizieren): 0 Fehler bei Gesamtbetrag, Summe, Tabelle und Herkunft |
+| Cent-Reste | bestanden | Der ganze Belegbetrag bleibt auf den Cent gleich, auch 100 € für drei. Teil und Rest weichen zusammen höchstens einen Cent ab; die App zeigt sie nie nebeneinander. Summe und Angaben im PDF nutzen denselben gerundeten Teil |
+| Teilmenge im Schadensfall | bestanden | Der Teil ist nie größer als das Ganze; das PDF nennt den ganzen Belegbetrag dazu |
+| Beleg ersetzen, entfernen | bestanden | Der Preis bleibt, heißt aber „eigene Angabe“, bis ein neuer Betrag übernommen ist |
+| Duplizieren | bestanden | Belegbetrag und Beleg gehen nicht mit, ein eigener Preis schon; der Hinweis sagt es |
+| Alte Sicherungen | bestanden | Ohne Belegbetrag, auch mit dem früheren Feld: Der Gesamtpreis bleibt, die Herkunft wird vorsichtig „eigene Angabe, Beleg vorhanden“. Ob der Betrag vom Beleg kam, ist dort nicht sicher zu erkennen; „laut Beleg“ kommt mit erneutem Übernehmen zurück |
+| Alte Daten auf dem iPhone | am Quelltext bestanden | Das neue Feld ist freiwillig und startet leer, Folgen wie bei alten Sicherungen. Das Update selbst ist nur auf einem Gerät prüfbar |
+| K10, N3 Namen | bestanden, Rest K16 | Laptop/Notebook, Kommode/Sideboard, Stehlampe/Stehleuchte, Kaffeevollautomat/Kaffeemaschine werden erkannt |
+| Nur als Frage? | ja | Der Namensvergleich wird nur für die Frage „Ist das dieselbe Sache?“ benutzt (RoomResultView:413). „Dieselbe“ ändert Anzahl und Preis der vorhandenen Sache nicht; nichts wird still zusammengelegt |
+| K11 Rückfrage | bestanden, Rest K17 | Zahl der wegfallenden Fotos steht da |
+| K12 Umräumen | bestanden | ItemState vergleicht den Raum mit |
+| K13 Umrechnung | bestanden | „Total 95.00“ und „Betrag in EUR 102.50“: Die App fragt |
+| K14 ohne Cent | bestanden, Rest K15 | 4.000 Beträge in 7 Währungen: keiner verpasst, keiner falsch |
+
+## 2. Neue Mängel
+
+| Nr. | Schwere | Ablauf | Lösung und Test |
+|---|---|---|---|
+| K15 | klein | Durch K14 neu: Liest das iPhone eine Lücke in den Betrag, kommt ein falscher Vorschlag: „Summe 45, 90 €“ wird 90 €, „Summe € 45, 90“ wird 45 €. „SUMME EUR 3 Artikel“ wird 3 €, auch wenn darunter „Karte EUR 45,90“ steht. Der Nutzer sieht den Betrag vor dem Übernehmen | Zahl ohne Cent nicht nehmen, wenn davor oder dahinter noch „Ziffer, Komma, Lücke“ steht oder ein Wort wie „Artikel“ folgt. Test mit diesen drei Zeilen |
+| K16 | klein | Durch K10 neu: Gartenbank/Bank, Schlafcouch/Couch, Mountainbike/Bike werden dem Namen nach nicht mehr erkannt, weil nur eines der beiden Wörter ersetzt wird. Beim Sofa hilft meist noch die Form | zuerst die Wörter wie bisher vergleichen, danach die ersetzten. Test mit den drei Paaren |
+| K17 | klein, sehr selten | Raum ohne Sachen, aber mit Foto, auf dem iPhone; die Sicherung hat denselben Raumtyp mit anderer Kennung. Die Rückfrage zählt 0 verlorene Fotos, beim Ersetzen ist das Foto trotzdem weg (nachgerechnet) | in `restore` ein Foto eines solchen Raums behalten oder mitzählen |
+
+## 3. Tests und Texte
+
+- Drei Tests aus Lauf 1 setzen den Preis jetzt über den Belegbetrag. Ihre Aussagen sind gleich streng, der Test zur Teilmenge verlangt sogar mehr. `HabgutTests.swift`, KI-Anweisung und Kern sind unverändert.
+- Neue Tests decken N9 und K10 bis K14 ab; es fehlen K15 bis K17 und weiter „Speichern gescheitert“.
+- `check_strings.py`: „Übersetzungen OK“. Geänderte Ansichten auf Typfehler gelesen: nichts gefunden.
+
+## 4. Nicht prüfbar
+
+- **Offen:** Prüflauf 52215104857 und Fotosatz 52215122045 laut Bauer gestartet, von mir nicht abgewartet. Bis dahin ist nicht belegt, dass App und Tests in Xcode übersetzen.
+- **iPhone:** Update mit vorhandener Liste, echte Tastatur beim Ändern der Anzahl, Texterkennung an echten Belegen; sonst wie nach Lauf 1.
+- **Wartet auf Fotos:** Beleg für mehrere Stück, Rückfrage vor dem Einlesen, dazu die Bilder aus Lauf 1.
