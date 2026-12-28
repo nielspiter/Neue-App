@@ -14,6 +14,7 @@ const TYPES = [
  */
 export const recipe: AnalysisRecipe = {
   id: "colortype",
+  version: "1",
   schemaName: "color_type",
   schema: obj({
     face_found: bool,

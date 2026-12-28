@@ -10,6 +10,7 @@ const METALS = ["gold", "silver", "platinum", "copper", "nickel", "base_alloy", 
  */
 export const recipe: AnalysisRecipe = {
   id: "coins",
+  version: "1",
   schemaName: "coin_value",
   schema: obj({
     is_coin: bool,

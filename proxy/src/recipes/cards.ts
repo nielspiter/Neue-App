@@ -8,6 +8,7 @@ const GRADES = ["mint", "near_mint", "excellent", "good", "light_played", "playe
 /** Sammelkarten-Wert: welche Karte, welcher Zustand, was sie wert ist, ob sich eine Bewertung (Grading) lohnt. */
 export const recipe: AnalysisRecipe = {
   id: "cards",
+  version: "1",
   schemaName: "card_value",
   schema: obj({
     is_trading_card: bool,

@@ -10,6 +10,7 @@ const CHECKS = ["maker_mark", "signature", "hallmark", "label", "construction", 
 /** Antiquitäten und Kunst: was ist es, aus welcher Zeit, welche Merkmale prüfen, grobe Wertspanne, Gutachter ja/nein. */
 export const recipe: AnalysisRecipe = {
   id: "antique",
+  version: "1",
   schemaName: "antique_appraisal",
   schema: obj({
     is_antique_or_art: bool,

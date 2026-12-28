@@ -3,6 +3,7 @@ import { arr, bool, int, languageName, num, obj, oneOf, str, type AnalysisRecipe
 /** Reste-Koch: Kühlschrank oder Zutaten fotografieren, passende Rezepte bekommen. */
 export const recipe: AnalysisRecipe = {
   id: "fridge",
+  version: "1",
   schemaName: "fridge_recipes",
   schema: obj({
     is_food_scene: bool,

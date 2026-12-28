@@ -11,6 +11,7 @@ export const CLUE_PLACES = ["overall", "label", "joints", "underside", "hardware
 /** Möbelwert: Möbel bestimmen (Hersteller, Epoche, Original oder Nachbau), Wert je Zustand, Restaurieren lohnt? */
 export const recipe: AnalysisRecipe = {
   id: "furniture",
+  version: "1",
   schemaName: "furniture_appraisal",
   schema: obj({
     is_furniture: bool,

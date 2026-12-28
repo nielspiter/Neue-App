@@ -29,6 +29,7 @@ export const SEAL_KINDS = ["halal", "kosher", "vegan", "vegetarian", "other"] as
 
 export const recipe: AnalysisRecipe = {
   id: "halal",
+  version: "1",
   schemaName: "ingredient_origin",
   schema: obj({
     is_ingredient_list: bool,

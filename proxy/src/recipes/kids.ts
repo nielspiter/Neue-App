@@ -11,6 +11,7 @@ export const KIDS_TRAITS = [
  *  bekommt eine kindgerechte Erklärung, ein kleines Quiz und eine Entdecker-Aufgabe. Keine Menschen. */
 export const recipe: AnalysisRecipe = {
   id: "kids",
+  version: "1",
   schemaName: "kids_discovery",
   schema: obj({
     subject_kind: oneOf("thing", "animal", "plant", "fungus", "rock", "food", "vehicle", "building", "sky", "toy_art", "person", "unclear", "unsuitable"),

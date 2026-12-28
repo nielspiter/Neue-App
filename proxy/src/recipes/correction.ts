@@ -7,6 +7,7 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
  */
 export const recipe: AnalysisRecipe = {
   id: "correction",
+  version: "1",
   // Stärkeres Modell nur, wenn OPENAI_MODEL_STRONG gesetzt ist; leer = Standard-Modell (heute). `detail: "high"` ist
   // bewusst aus: Entscheidung des Inhabers 29.11., bis zur Veröffentlichung keine Mehrkosten. Vor dem Einreichen mit Zahlen neu.
   model: "strong",

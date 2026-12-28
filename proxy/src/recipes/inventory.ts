@@ -18,6 +18,7 @@ export const CATEGORIES = [
  */
 export const recipe: AnalysisRecipe = {
   id: "inventory",
+  version: "1",
   schemaName: "household_inventory",
   schema: obj({
     is_household: bool,

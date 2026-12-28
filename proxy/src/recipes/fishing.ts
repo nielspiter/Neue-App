@@ -11,6 +11,7 @@ const speciesId = oneOf(...SPECIES_IDS);
  */
 export const recipe: AnalysisRecipe = {
   id: "fishing",
+  version: "1",
   schemaName: "fishing_catch",
   schema: obj({
     is_fish: bool,

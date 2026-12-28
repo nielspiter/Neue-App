@@ -28,6 +28,7 @@ const trait = obj({ level: LEVEL, reason: str });
  */
 export const recipe: AnalysisRecipe = {
   id: "lawn",
+  version: "1",
   schemaName: "lawn_check",
   schema: obj({
     is_lawn: bool,
