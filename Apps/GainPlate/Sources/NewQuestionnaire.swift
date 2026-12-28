@@ -56,12 +56,14 @@ enum NewQuestionnaire {
     /// Nach „Verbinden“ im Fragebogen startet die Health-Seite die Abfrage selbst (kein zweites Tippen auf „Verbinden“).
     static func connectsHealthRightAway(_ answers: OnboardingAnswers) -> Bool { answers[healthID] == HealthChoice.connect }
 
-    static var motivationPage: OnboardingQuestion {
+    /// FM1: in Stufe 2 ausgeblendet (`Z2StartTrim`), die Seite hat keine Antwort und ändert nichts.
+    static func motivationPage(trimmed: @escaping () -> Bool = { Z2StartTrim.hidesNow() }) -> OnboardingQuestion {
         OnboardingQuestion(
             id: motivationID, title: T("nq114.motivation.title"), subtitle: T("nq114.motivation.sub"),
             kind: .info(systemImage: "hand.thumbsup", bullets: [
                 T("nq114.motivation.b1"), T("nq114.motivation.b2"), T("nq114.motivation.b3"), T("nq114.motivation.b4")
-            ])
+            ]),
+            isVisible: { _ in !trimmed() }
         )
     }
 
@@ -201,13 +203,13 @@ enum NewQuestionnaire {
         return [
             // GP-0345 (K3): zweites Willkommen in Stufe 2 ausgeblendet (`Z2StartWelcome`), S-START zeigt Beispiel und Datenschutz schon.
             Z2StartWelcome.page(Recipe.questions[0]),
-            // GP-0120 (Anfang): Seite „Sprache“ direkt nach dem Willkommen, nur Stufe 2 (`Z2StartExtras`).
-            Z2StartExtras.languagePage(),
+            // GP-0120 (Anfang): Seite „Sprache“ direkt nach dem Willkommen, nur Stufe 2 (`Z2StartExtras`); FM1: ausgeblendet.
+            Z2StartExtras.languagePage(active: { Z2StartExtras.isActive() && !Z2StartTrim.hidesNow() }),
             // GP-0120 (Ende)
             OnboardingQuestion(id: "goal", title: T("q.goal.title"), kind: .choice(goalOptions)),
             // GP-0114: Mut-Seite nach dem Ziel. Ohne Zahlen, ohne Versprechen, ohne Gewicht und Ziel: Die Essstörungs-Frage
             // kommt erst am Ende, die Seite muss darum auch im Schutzfall passen.
-            motivationPage,
+            motivationPage(),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([

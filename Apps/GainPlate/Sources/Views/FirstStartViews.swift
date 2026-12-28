@@ -28,7 +28,7 @@ struct FirstStartGate<Content: View>: View {
                 withAnimation(.easeInOut) { chosen = true }
             })
             .transition(.opacity)
-        } else if Z2StartName.shows(on: Z2Start.isOn(), stage: stage, chosen: chosen, asked: nameAsked,
+        } else if Z2StartName.inFirstStart(on: Z2Start.isOn(), stage: stage, chosen: chosen, asked: nameAsked,
                                     onboardingIndex: index, screenshotRun: shotRun) {
             Z2StartNameView(onDone: {
                 Z2Motion.change { nameAsked = true }

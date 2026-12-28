@@ -24,7 +24,8 @@ struct P8StartSteps<Content: View>: View {
     var body: some View {
         let offered: Bool = healthOffered ?? offeredNow
         let step: P8Start.Step = P8Start.step(basicsSeen: basicsSeen, healthAsked: healthAsked, healthOffered: offered,
-                                              screenshotRun: P8Start.screenshotRun, shot: P8Start.shot)
+                                              screenshotRun: P8Start.screenshotRun, shot: P8Start.shot,
+                                              basicsLater: Z2StartTrim.hides(stage2: Z2Start.isOn()))
         Group {
             switch step {
             case .basics:
@@ -43,6 +44,69 @@ struct P8StartSteps<Content: View>: View {
         }
         .onAppear {
             if healthOffered == nil { healthOffered = offeredNow }
+        }
+    }
+}
+
+// MARK: - Grundlagen nach der ersten Mahlzeit
+
+/// Zeile auf „Heute“: öffnet die Grundlagen einmal nach der ersten Mahlzeit; „Schließen“ nimmt sie weg.
+/// Sie bleiben unter „Hilfe und Kontakt“ erreichbar.
+struct BasicsAfterMealRow: View {
+    @AppStorage(P8Start.basicsSeenKey) private var basicsSeen = false
+    @State private var showsBasics = false
+
+    var body: some View {
+        HStack(spacing: SurfaceStyle.current.spacing.m) {
+            Button {
+                showsBasics = true
+            } label: {
+                Label(T("p8.basics.title"), systemImage: "book")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            Button(T("common.close")) { basicsSeen = true }
+                .font(.footnote.weight(.semibold))
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .surfaceCard()
+        .sheet(isPresented: $showsBasics, onDismiss: { basicsSeen = true }) {
+            NavigationStack {
+                BasicsLessonsView(mode: .start, onDone: { showsBasics = false })
+            }
+        }
+    }
+}
+
+/// Zeile auf „Heute“ nach der ersten Mahlzeit, auch ohne Foto: öffnet die Seite „Erinnerungen“; „Schließen“ nimmt sie weg.
+struct RemindersAfterMealRow: View {
+    @AppStorage(Z2StartReminders.askedKey) private var asked = false
+    @State private var showsPage = false
+
+    var body: some View {
+        HStack(spacing: SurfaceStyle.current.spacing.m) {
+            Button {
+                showsPage = true
+            } label: {
+                Label(T("z2s.rem.title"), systemImage: "bell.badge")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            Button(T("common.close")) { asked = true }
+                .font(.footnote.weight(.semibold))
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .surfaceCard()
+        .sheet(isPresented: $showsPage) {
+            Z2StartRemindersView(onDone: {
+                showsPage = false
+                asked = true
+            })
         }
     }
 }
