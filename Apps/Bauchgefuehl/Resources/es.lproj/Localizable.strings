@@ -1019,6 +1019,9 @@
 "lex.salad" = "Ensalada (sin especificar)";
 "lex.salad.d" = "Va bien si está recién lavada y solo lleva verduras. Mejor no de bolsa ni de bufé.";
 "lexq.salad" = "¿Está recién lavada y es solo de verduras?";
+"lex.packedtopping" = "Ensalada con picatostes, semillas o nueces de paquete";
+"lex.packedtopping.d" = "Va bien si solo el añadido viene de paquete y la ensalada está recién lavada. Ya mezclada de bolsa, mejor no.";
+"lexq.packedtopping" = "¿Solo el añadido es de paquete y la ensalada está recién lavada?";
 "lexq.chicken" = "¿Está bien hecho por dentro, ya nada rosado?";
 "result.cut" = "La lista es demasiado larga y solo he revisado el principio. Lee el resto tú misma. Otra foto no lo cambia. Esta comprobación no cuenta como gratuita.";
 "act.part" = "No se ha revisado todo";

@@ -74,19 +74,61 @@ final class FunktionMessungTests: XCTestCase {
         XCTAssertEqual(SafetyRules.shownQuestions(title, answers: [keys[0]: true]).count, 2)
     }
 
-    // MARK: K26
+    // MARK: K26, U9
 
-    func testPackedCroutonsDoNotMakeTheSaladABaggedSalad() {
-        for name in ["Salat mit Croutons aus der Packung", "Salat mit abgepackten Croutons", "Salad with croutons from a bag", "Salat mit Kernen aus der Tüte"] {
-            XCTAssertNotEqual(SafetyRules.baseVerdict(item(name)), .avoid, name)
-            XCTAssertFalse(SafetyRules.questions(item(name)).map(\.entryID).contains("baggedsalad"), name)
+    /// Kommt nur die Zugabe aus der Packung oder der ganze Salat? Das Urteil muss „fragen“ sein, nicht nur „nicht rot“ und nie „Passt“.
+    func testPackedToppingsOnSaladAlwaysAsk() throws {
+        let names = ["Feldsalat mit Kernen aus dem Beutel", "Rucola mit Pinienkernen aus der Tüte", "Eisbergsalat mit Croutons aus der Packung", "Salat mit Croutons aus der Packung", "Salat mit abgepackten Croutons",
+                     "Kopfsalat mit Walnüssen aus der Packung", "Rocket with seeds from a bag", "Salad with croutons from a bag", "Green salad with bagged croutons", "Salade verte aux noix du sachet", "Laitue aux croûtons d'un sachet",
+                     "Lechuga con nueces de bolsa", "Ensalada con picatostes de bolsa", "Rucola con semi dalla busta", "Lattuga con noci da busta", "Alface com nozes de pacote", "Salada verde com nozes de pacote",
+                     "Rucola met pitten uit de zak", "Veldsla met noten uit een zak", "Sałata z orzechami z torebki", "Rukola z pestkami z paczki",
+                     "Babyspinat mit Kernen aus dem Beutel", "Radicchio mit Nüssen aus der Packung", "Spinat mit Croutons in der Packung"]
+        for name in names {
+            for dish in [check(name, [name]), check(name, ["Kopfsalat", "Croutons"]), check("Teller", [name, "Reis"])] {
+                XCTAssertEqual(SafetyRules.finalVerdict(dish), .caution, name)
+                let all = questions(dish)
+                let topping = try XCTUnwrap(all.first { $0.entryID == "packedtopping" }, name)
+                let good = Dictionary(uniqueKeysWithValues: all.map { ($0.key, true) })
+                XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: good), .ok, name)
+                XCTAssertEqual(SafetyRules.finalVerdict(dish, answers: good.merging([topping.key: false]) { $1 }), .avoid, name)
+                XCTAssertNotEqual(SafetyRules.finalVerdict(dish, answers: good.filter { $0.key != topping.key }), .ok, name)
+            }
         }
-        for name in ["Salat aus der Packung mit Croutons", "Salat mit Croutons, aus der Packung", "Beutelsalat mit Croutons aus der Packung", "Salat aus dem Beutel", "Nusssalat aus der Packung"] {
-            XCTAssertNotNil(FoodText.shop(name), name)
+    }
+
+    func testTheWholeSaladInABagStaysRed() {
+        for name in ["Blattsalat mit Croutons in der Packung", "Feldsalat mit Kernen im Beutel", "Green salad with croutons in a bag", "Salade verte aux noix en sachet", "Lechuga con nueces en bolsa", "Rucola con semi in busta",
+                     "Alface com nozes em pacote", "Veldsla met pitten in een zak", "Babyspinat mit Croutons in der Packung", "Radicchio mit Nüssen in der Packung", "Sałata z orzechami w torebce", "Salat aus der Packung mit Croutons", "Salat mit Croutons, aus der Packung",
+                     "Beutelsalat mit Croutons aus der Packung", "Salat aus dem Beutel", "Nusssalat aus der Packung"] {
+            XCTAssertEqual(SafetyRules.finalVerdict(check(name, [name])), .avoid, name)
+            XCTAssertEqual(SafetyRules.finalVerdict(check(name, ["Kopfsalat", "Croutons"])), .avoid, name)
         }
-        for name in ["Salat aus der Packung mit Croutons", "Beutelsalat mit Croutons aus der Packung"] {
-            XCTAssertEqual(SafetyRules.baseVerdict(item(name)), .avoid, name)
+        // Ohne Salat gilt die Packung weiter für das Ganze, die Zugabe allein ist harmlos.
+        for name in ["Melone mit Nüssen aus dem Beutel", "Karotten mit Kernen aus dem Beutel", "Obstsalat mit Nüssen aus der Packung"] { XCTAssertNotEqual(SafetyRules.baseVerdict(item(name)), .ok, name) }
+        XCTAssertEqual(SafetyRules.baseVerdict(item("Croutons aus der Packung")), .ok)
+    }
+
+    func testTheToppingQuestionExistsInEveryLanguage() throws {
+        for code in AppLanguage.supported {
+            for key in ["lex.packedtopping", "lex.packedtopping.d", "lexq.packedtopping"] {
+                let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+                let value = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertNotEqual(value, key, code)
+            }
         }
+    }
+
+    // MARK: K28
+
+    func testAFruitPlateAlwaysAsksWhoCutIt() {
+        for name in ["Fruitschaal", "Fruitbord", "Fruchtteller", "Fruchtplatte", "Obstplatte", "Obstschale", "Fruit plate", "Fruit bowl", "Plate of fruit", "Assiette de fruits", "Coupe de fruits", "Plato de fruta", "Fuente de frutas",
+                     "Piatto di frutta", "Vassoio di frutta", "Prato de fruta", "Taça de fruta", "Fruitschotel", "Früchte-Bowl", "Schale Obst", "Teller mit Obst", "Plato con fruta", "Talerz owoców", "Patera owocowa", "Obstteller mit Bananen", "Fruit plate with yogurt"] {
+            for dish in [check(name, [name]), check(name, ["Melone", "Trauben"])] {
+                XCTAssertEqual(SafetyRules.finalVerdict(dish), .caution, name)
+                XCTAssertTrue(questions(dish).contains { $0.entryID == "cutfruit" }, name)
+            }
+        }
+        XCTAssertFalse(FoodText.isFruitPlate("Assiette de fruits de mer"))
     }
 
     // MARK: K27

@@ -1019,6 +1019,9 @@
 "lex.salad" = "Sałatka (bez szczegółów)";
 "lex.salad.d" = "W porządku, jeśli jest świeżo umyta i zawiera same warzywa. Lepiej nie z torebki ani z baru.";
 "lexq.salad" = "Czy jest świeżo umyta i z samych warzyw?";
+"lex.packedtopping" = "Sałatka z paczkowanymi grzankami, pestkami lub orzechami";
+"lex.packedtopping.d" = "W porządku, jeśli tylko dodatek jest z paczki, a sałata jest świeżo umyta. Gotowa mieszanka z torebki lepiej nie.";
+"lexq.packedtopping" = "Czy tylko dodatek jest z paczki, a sałata jest świeżo umyta?";
 "lexq.chicken" = "Czy w środku jest całkiem wypieczone, już nie różowe?";
 "result.cut" = "Lista jest za długa, sprawdzono tylko początek. Resztę przeczytaj proszę samodzielnie. Nowe zdjęcie tego nie zmieni. To sprawdzenie nie liczy się jako darmowe.";
 "act.part" = "Nie wszystko sprawdzone";

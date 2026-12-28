@@ -409,6 +409,8 @@ enum SafetyRules {
         let own = Set(concerns(analysis.dishName).map(\.id))
         var out: Set<String> = Set(["egg", "cheese", "cutfruit"]).subtracting(own).union(["mayo", "dressing"])
         let preserved = "konserve|aus der dose|in der dose|(?<!\\p{L})(canned|tinned|sterilis|steriliz)|en conserve|en boîte|en lata|enlatad|in scatola|em lata|in blik|w puszce|konserwa"
+        // Eine Obstplatte aus dem Kühlregal ist fertig geschnitten.
+        if ([analysis.dishName, analysis.labelText] + analysis.items.map(\.name)).contains(where: FoodText.isFruitPlate) { out.remove("cutfruit") }
         if FoodText.has("\(analysis.dishName) \(analysis.labelText)", preserved) { out.formUnion(["meat", "chicken", "fish"]) }
         return out
     }

@@ -92,6 +92,7 @@ enum LexiconWords {
                       "infusão de funcho", "chá de funcho", "chá de erva-doce", "venkelthee", "herbata z kopru", "herbata koperkowa"],
         "poppy": ["gâteau au pavot", "gâteau aux graines de pavot", "pastel de amapola", "tarta de amapola", "torta ai semi di papavero",
                   "strudel di papavero", "bolo de sementes de papoila", "maanzaadcake", "makowiec", "ciasto z makiem"],
+        "packedtopping": ["salade aux croûtons du sachet", "ensalada con picatostes de bolsa", "insalata con crostini dalla busta", "salada com croutons de pacote", "salade met croutons uit een zak", "sałatka z grzankami z torebki"],
         "baggedsalad": ["salade en sachet", "ensalada en bolsa", "insalata in busta", "salada embalada", "salada de pacote", "voorverpakte salade",
                         "sałata w torebce", "mix sałat"],
         "sprouts": ["graines germées", "germes de soja", "pousses de soja", "luzerne", "germes", "brotes", "germinados", "brotos", "kiemen", "tauge", "taugé", "germogli", "rebentos", "kiemgroente", "kiełki"],

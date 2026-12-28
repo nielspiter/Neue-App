@@ -1019,6 +1019,9 @@
 "lex.salad" = "Salad (not specified)";
 "lex.salad.d" = "Fine if it is freshly washed and contains only vegetables. Not from a bag or a salad bar.";
 "lexq.salad" = "Is it freshly washed and only vegetables?";
+"lex.packedtopping" = "Salad with packaged croutons, seeds or nuts";
+"lex.packedtopping.d" = "Fine if only the topping comes from a packet and the salad is freshly washed. Better not ready-mixed from a bag.";
+"lexq.packedtopping" = "Is only the topping packaged and the salad freshly washed?";
 "lexq.chicken" = "Is it cooked all the way through, no longer pink?";
 "result.cut" = "The list is too long, so I only checked the beginning. Please read the rest yourself. A new photo won't change that. This check does not count as a free check.";
 "act.part" = "Not everything checked";

@@ -1019,6 +1019,9 @@
 "lex.salad" = "Salada (não especificada)";
 "lex.salad.d" = "Está bem se for lavada na hora e só tiver legumes. Melhor não de pacote nem de bufete.";
 "lexq.salad" = "Foi lavada na hora e é só de legumes?";
+"lex.packedtopping" = "Salada com croutons, sementes ou nozes embalados";
+"lex.packedtopping.d" = "Está bem se só o extra vier de pacote e a salada for lavada na hora. Já misturada de pacote, melhor não.";
+"lexq.packedtopping" = "Só o extra é embalado e a salada foi lavada na hora?";
 "lexq.chicken" = "Está bem cozinhado por dentro, já nada rosado?";
 "result.cut" = "A lista é demasiado longa, só verifiquei o início. Lê o resto, por favor. Outra foto não muda nada. Esta verificação não conta como gratuita.";
 "act.part" = "Nem tudo verificado";

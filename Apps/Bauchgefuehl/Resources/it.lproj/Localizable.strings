@@ -1019,6 +1019,9 @@
 "lex.salad" = "Insalata (non specificata)";
 "lex.salad.d" = "Va bene se appena lavata e solo di verdure. Meglio non in busta né dal buffet.";
 "lexq.salad" = "È appena lavata e solo di verdure?";
+"lex.packedtopping" = "Insalata con crostini, semi o noci confezionati";
+"lex.packedtopping.d" = "Va bene se solo l'aggiunta è confezionata e l'insalata è appena lavata. Già pronta in busta, meglio di no.";
+"lexq.packedtopping" = "È confezionata solo l'aggiunta e l'insalata è appena lavata?";
 "lexq.chicken" = "È ben cotto anche all'interno, non più rosato?";
 "result.cut" = "L'elenco è troppo lungo, ho controllato solo l'inizio. Leggi tu il resto. Un'altra foto non cambia nulla. Questo controllo non conta tra quelli gratuiti.";
 "act.part" = "Non tutto controllato";

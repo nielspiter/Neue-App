@@ -140,6 +140,8 @@ enum Lexicon {
         // Obst, Gemüse, Sonstiges
         LexiconEntry("baggedsalad", .avoid, .plants, ["abgepackter salat", "salatmischung", "bagged salad", "pre-cut salad"]),
         LexiconEntry("salad", .caution, .plants, ["salat", "salad"], yes: .ok, no: .avoid),
+        // Stichwörter nur für die Suche: Alle Sorten („Feldsalat mit Kernen aus dem Beutel“) erkennt `FoodText.asksAboutTopping`.
+        LexiconEntry("packedtopping", .caution, .plants, ["salat mit abgepackten croutons", "salat mit abgepackten kernen", "salad with bagged croutons"], yes: .ok, no: .avoid),
         LexiconEntry("sprouts", .caution, .plants, ["sprossen", "keimlinge", "sprouts", "alfalfa"], yes: .ok, no: .avoid),
         LexiconEntry("frozenberries", .caution, .plants, ["tiefkühlbeeren", "tk-beeren", "frozen berries"], yes: .ok, no: .avoid),
         LexiconEntry("fruit", .ok, .plants, ["obst", "gemüse", "fruit", "vegetables", "ingwer", "ginger"]),
@@ -238,7 +240,7 @@ enum Lexicon {
             if entry.id == "fenneltea", isFennelTea(parts, in: whole) { return true }
             // „Salat to go“, „Obst vom Buffet“, „Insalata in busta“
             if entry.id == shop { return true }
-            if entry.id == "cutfruit", FoodText.isCutFruit(whole) { return true }
+            if entry.id == "cutfruit", FoodText.isCutFruit(whole) || FoodText.isFruitPlate(whole) { return true }
             // Stichwörter, die über ein Bindewort gehen („poke mit lachs“).
             return entry.keywords.contains { keyword in
                 keyword.contains(" ") && whole.contains(keyword) && !parts.contains { $0.contains(keyword) }
@@ -248,10 +250,12 @@ enum Lexicon {
 
     /// Eintrag, der nach fertig gekauftem Salat oder Obst fragt. Feinkostsalate haben ihre eigene Frage.
     static func shopEntry(_ text: String) -> String? {
-        guard let shop = FoodText.shop(text) else { return nil }
+        let shop = FoodText.shop(text)
+        guard shop != nil || FoodText.asksAboutTopping(text) else { return nil }
         if shop == .fruit { return "cutfruit" }
         let part = text.lowercased()
         if entries.contains(where: { $0.id == "delisalad" && hit($0, part: part, in: part) }) { return "delisalad" }
+        guard let shop else { return "packedtopping" }
         return shop == .bag ? "baggedsalad" : "salad"
     }
 
@@ -370,7 +374,7 @@ enum LexiconRisks {
         "vegancheese": ["listeria", "salmonella"], "mayo": ["raw_egg", "salmonella"], "dressing": ["raw_egg", "salmonella"], "salad": ["listeria", "toxoplasma", "salmonella"], "goatcheese": ["listeria"],
         "softice": ["listeria", "salmonella"], "salami": ["toxoplasma", "listeria", "salmonella"], "doener": ["toxoplasma", "salmonella"],
         "smokedsalmon": ["listeria"], "hotsmoked": ["listeria"], "tiramisu": ["raw_egg", "salmonella"], "boozy": ["alcohol"], "friedegg": ["raw_egg", "salmonella"], "hollandaise": ["raw_egg", "salmonella"],
-        "sprouts": ["listeria", "salmonella"], "frozenberries": ["listeria", "salmonella"], "delisalad": ["listeria"], "cutfruit": ["listeria", "salmonella"],
+        "sprouts": ["listeria", "salmonella"], "frozenberries": ["listeria", "salmonella"], "delisalad": ["listeria"], "packedtopping": ["listeria", "toxoplasma"], "cutfruit": ["listeria", "salmonella"],
         "sausage": ["listeria", "salmonella"], "leberkaese": ["listeria", "salmonella"], "bacon": ["toxoplasma", "listeria", "salmonella"],
         "shrimp": ["listeria", "salmonella"], "mussels": ["listeria", "salmonella"], "alcfreebeer": ["alcohol"], "alcfreewine": ["alcohol"]
     ]

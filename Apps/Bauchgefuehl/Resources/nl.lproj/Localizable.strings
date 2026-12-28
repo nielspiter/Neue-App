@@ -1019,6 +1019,9 @@
 "lex.salad" = "Salade (niet nader genoemd)";
 "lex.salad.d" = "Past als hij vers gewassen is en er alleen groente in zit. Liever niet uit een zak of van een saladebar.";
 "lexq.salad" = "Is hij vers gewassen en alleen van groente?";
+"lex.packedtopping" = "Salade met voorverpakte croutons, zaden of noten";
+"lex.packedtopping.d" = "Past als alleen de topping uit een zakje komt en de salade vers gewassen is. Kant-en-klaar gemengd uit een zak liever niet.";
+"lexq.packedtopping" = "Is alleen de topping voorverpakt en de salade vers gewassen?";
 "lexq.chicken" = "Is het van binnen helemaal gaar, niet meer roze?";
 "result.cut" = "De lijst is te lang, ik heb alleen het begin gecontroleerd. Lees de rest zelf. Een nieuwe foto verandert dat niet. Deze controle telt niet als gratis controle.";
 "act.part" = "Niet alles gecontroleerd";
