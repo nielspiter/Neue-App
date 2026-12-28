@@ -270,3 +270,17 @@ M6 Plan/Start leer: beiges Rechteck mit einer Linie wirkt wie nicht geladenes Bi
 M7–M10 Kern (Bezahlseite größte Schrift, Weiß/SF auf Kern-Bildschirmen, Auswahl 2er-Raster, Fortschrittsbalken); M10 App-Teil: Datenschutz-Satz Seite 1 auf eine Zeile kürzen, aber ehrlich („Bleibt auf dem iPhone · gesendet: Fotos + Kochangaben“).
 M11 Schließen-Position uneinheitlich (Ergebnis rechts, Kern links) → App-Ergebnis X links wie Kern; „KI-Schätzung aus dem Foto“ Waise → „KI-Schätzung“.
 M12 Start „Hat Zeit“-Pillen-Symbole 16 px blass → ≥ 24 pt volle Farbe; Bearbeiten „1 Schale“ ohne Beschriftung → „Menge“ + Plus/Minus.
+
+# Restlos Nachprüfung Lauf 11/12 · Funktion (frischer Prüfer, Stand 1e94299ed, CI grün 194 Tests)
+Bestanden: P1, P4–P6, P8, AA1–AA3, AA5, AA7, AA8 (Code), K14-Rest, X6-Rest; Code: M1–M6, M10, M11. Teilweise: P2, AA4, AA6, M12. Steuerung: P3 (Proxy). Inhaber: P7 (Preis), PORTFOLIO „ruht“.
+Prüfer-Urteil: einreichbar, sobald P3, P7, PORTFOLIO erledigt; AC1 (einziger stiller Entwarnungs-Weg) vorher beheben. DemoTimeline berührt keine Nutzerdaten (nur -seedDemo, leerer Speicher).
+Nachbau py30: 263/263 gleich.
+AC1 Start-Empfehlung und Rezeptkarte zeigen nur warnings(...).first (HomeView.swift:26, RecipeDetailView.swift:646; Reihenfolge FoodWords.swift:966-970) → beide „eingeschränkt“ zu einem Satz zusammenfassen; Allergie-Treffer vor Ernährungs-Konflikt; Test mit Ernährung + Allergie + beiden Feldern fehlend.
+AC2 Dinkelmilchreis verliert Laktose/vegan (middleKeys „dinkel“); Mandel-/Kokospudding frei; Mandel-/Kokos-Milchreis frei → milchreis als strictKey; Mandel-/Kokospudding nur mit Merkmal vegan frei.
+AC3 Tatar: „Rote-Bete-Tatar“, „Avocado-Tatar“, „Tomaten-Tatar“, „Tatar von der Tomate“, Schritt „Das Tatar mit Kapern …“ → Pflanze vor Bindestrich/„von der <Pflanze>“ hebt auf; tatar in ingredientOnly.
+AC4 „panieren“ im Schritt → panier, panade in ingredientOnly.
+AC5 „gehackte <X>“ (Schalotte, Peperoni, Jalapeños, Zucchini, Brokkoli, Fenchel, Rucola, Kohl, Äpfel, Birnen, Erdbeeren, Pflaumen, Cranberrys, Kuvertüre, Kokosflocken, Haferflocken) → umkehren: „gehackte“ nur Fleisch, wenn kein Lebensmittel-Wort folgt (Abgleich mit FoodArt/Vorrats-Wörtern oder Liste).
+AC6 Gluten: Zuckerstreusel, Schokostreusel, „bunte Streusel“, „Mit Schokostreuseln bestreuen.“, Reispapier-Frühlingsrollen, „Sahne zum Tortenschmuck“, Berliner Currywurst; vegetarisch: Kebabgewürz, Zucchini-/Kohlrabi-Geschnetzeltes, Gemüseaufschnitt, Wiener Zwiebelrostbraten (Fleisch ok) / Grießnockerl.
+AA4-Rest „Puten-Schnitzel“, „Hähnchen-Schnitzel“, „Schnitzel (natur)“ → frei. AA6-Rest „Soja-Pudding“, „Kokos-Pudding“, „Mandelmilch-Pudding“, „Pudding mit Hafermilch“ → frei (mit Bindestrich/„mit <Pflanzenmilch>“).
+M12-Rest AmountStep: „2-3 Tomaten“ + → „3-3“ (Bindestrich nach Zahl ausschließen); „1 Schale“ → „2 Schale“ (Einheit nicht beugen: Knopf nur bei Einheiten ohne Plural-Problem oder Zahl+Einheit getrennt).
+Nur durch Hinweis gedeckt (ohne animal_products): Nürnberger, Thüringer, Knacker, Debrecziner, Schaschlik, Saltimbocca, Ossobuco, Köttbullar, Falscher Hase, Zunge, Nieren, Talg, Schäufele, Presskopf → ergänzen.
