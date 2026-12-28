@@ -1,5 +1,35 @@
 # Rotstift (Margino), Lauf 2, 28.12.2026
 
+## Nachtrag: Q1 bis Q6 (gilt vor allem, was weiter unten steht)
+
+**Stand:** App-Zweig `claude/hausaufgaben-leitbild` `b048eff028d8029b7c593eab640aa8211eb1d86e`. Prüfzweig `claude/pruef-rotstift2` `e61b1086e9f031db0a6a1fd56132aeb13c7521ae`. **Neuer Prüflauf: 52199022692.** Beim Schreiben ohne Ergebnis. Der **vorige Lauf 52196750967** ist durch: Stand `a00be14d3` (ohne Q1 bis Q6) baut, 167 Tests, 0 Fehler, es gab nichts zu beheben. Fotolauf 52196008042 nicht angefasst, läuft noch; er zeigt den Stand vor Q1 bis Q6, also ohne die neuen Sätze.
+
+**Noch kein Nachweis, dass dieser Stand baut und die Tests grün sind.** Geprüft: Texte in 8 Sprachen OK, Schreibprüfung aller Dateien ohne Fehler, Tests unter Linux mit teils nachgebauter Umgebung 5867 Prüfungen, 0 Fehler (ohne P3, Q6 und Oberfläche). Beispielblätter unverändert.
+
+| Punkt | Änderung | Test (`Nachpruefung2Tests`) |
+|---|---|---|
+| Q1 | Neu `FormCheck.swift`: erkennt gekürzt, Dezimalzahl, gemischte Zahl, Bruch und Einheit in 8 Sprachen. Stimmt der Wert und fehlt nur die Form, bleibt das Urteil der KI, darunter „Der Wert stimmt, gefragt war gekürzt.“ (Ergebnis, Mappe, PDF, Kind). Ohne verlangte Form: Rückfrage „Beide Schreibweisen haben denselben Wert …“ | `testMissingFormKeepsTheVerdictAndSaysWhy`, `testSameValueInAnotherWritingAsksNeutrally` |
+| Q2 | Zu bleiben: gerundet (0,67 zu 2/3, 67 % zu 66,7 %), Länge, Gewicht und Inhalt bis 2,5 % Abstand, „Nenne eine …“ | `testRoundedMeasuredAndExampleAnswersAreLeftAlone` |
+| Q3 | „So gelesen, von Hand als falsch gewertet.“ | `testSameValueInAnotherWritingAsksNeutrally` |
+| Q4 | „10 : 3 = 3“, Uhrzeit mit Punkt, über Mitternacht, Nummer „3:“ vor der Aufgabe | `testClockWithPointWholeRoundingAndNumbersAreLeftAlone` |
+| Q5 | Unsichere Ziffer in einer Zahl wählbar, wenn sie nur einmal vorkommt | `testSingleDigitInsideANumberCanBeChosen` |
+| Q6 | Unter dem Lösungsweg des Kindes: „Die App kann sich irren. Frag im Zweifel nach.“ | `testWayNamesThatTheAppCanBeWrong` prüft nur, dass der Satz in allen Sprachen da ist, nicht die Anzeige |
+
+**Geänderte Zahlen (277 Aufgaben), Preis von Q2 und Q4:**
+- Falscher Haken bemerkt: **270** statt 275. Neu unbemerkt sind 5 gröber gerundete Antworten: „5 : 6 = 0,8“, „10 : 6 = 1,7“, „2 : 3 = 0,7“, „1 : 3 = 0,3“, „11 : 12 = 0,9“. Die Erwartung in `testWrongTicksAreNoticed` ist deshalb um genau diese 5 Aufgaben **gelockert**.
+- Macht die KI in Antwort und Lösung denselben Fehler: **240** statt 248 bemerkt. Die 8 sind auf Ganze gerundete Teilungen wie „50 : 6 = 8“. War dort ein Rest gefragt, merkt die App das nicht.
+- Unverändert: richtiges Urteil unnötig offen 0, falsches Kreuz bemerkt 277, falsche Lösung mit Kreuz 251, die 80 Bruchaufgaben alle bemerkt.
+
+**Entscheidungen und Grenzen:**
+- Bei verlangter Form bleibt das Urteil der KI, wie es ist; die App macht aus „falsch“ nicht selbst „teilweise“.
+- Der Satz aus Q6 steht bei jedem Lösungsweg, nicht nur bei nicht nachgerechneten Aufgaben.
+- Sagt die KI „richtig“, obwohl die Form fehlt, merkt die App es nicht.
+- „3: 7 · 8“ kann Nummer oder Teilung sein. Deshalb wird dort nur geprüft, wenn Antwort und Lösung sich widersprechen.
+- Nicht gemacht (vom Prüfer als „leicht nachzurüsten“ genannt): „24:6“ ohne „=“, „£“ und „$“ vor der Zahl, „por“, „²“.
+- Die 7 neuen Texte und der geänderte aus Q3 sind in den Fremdsprachen nicht gegengelesen.
+
+Ab hier der Bericht zum Stand davor (`a00be14d3`).
+
 **Stand:** App-Zweig `claude/hausaufgaben-leitbild` `a00be14d372f15f1d06b854711fa7af896c5b583`. Prüfzweig `claude/pruef-rotstift1` `1bd6ed013dc12d934311f98d4f35fb179adcaebe` (Unterschied zur App nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`).
 
 **Läufe:** Prüflauf **52196750967** auf diesem Stand. Voller Fotosatz **52196008042** (27 Bilder, neu `25-text-kind`), auftragsgemäß nicht angefasst: Er läuft noch auf dem Stand davor (`84dd64922`), danach änderten sich nur Rechenprüfung und ein Hinweistext. Beide beim Schreiben ohne Ergebnis. Abgebrochen, jeweils vor Beginn des App-Baus: 52195976704, 52193451971, 52193450477 (der normale Abbruch griff nicht, deshalb erzwungen).
