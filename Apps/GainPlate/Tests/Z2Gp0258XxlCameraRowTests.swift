@@ -10,7 +10,7 @@ final class Z2Gp0258XxlCameraRowTests: XCTestCase {
         XCTAssertEqual(Z2MiddleCamera.entries(visible: NewEntryChoice.allCases) { _ in }.count, 2)
         // Rund um den Teller steht nur ein Weg mit Wort im Bild; er gehört zum ersten Eintrag.
         XCTAssertEqual(Z2MiddleCamera.rowChoices(visible: NewEntryChoice.allCases).first, .barcode)
-        XCTAssertEqual(Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40).captureStyle, .framed(circle: true))
+        XCTAssertEqual(Recipe.scanConfig().captureStyle, .framed(circle: true))
     }
 
     func testWaysStayReachableInThePlusSheet() {

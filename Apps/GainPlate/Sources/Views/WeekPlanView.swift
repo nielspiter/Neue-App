@@ -204,6 +204,13 @@ struct WeekPlanView: View {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // K15: Bleibt das Eiweiß deutlich unter dem eigenen Ziel, steht der Abstand da.
+                if let goal = planStore.plan?.proteinTarget(on: day.date), let gap = day.proteinGap(target: goal) {
+                    Text(T("gp409.week.protein", day.protein.whole, goal.whole, gap.whole))
+                        .font(.footnote)
+                        .foregroundStyle(Color.surfaceSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         missingSlotsCard

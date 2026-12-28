@@ -213,6 +213,12 @@ struct WeekPlan: Equatable {
         var fat: Double { dishes.reduce(0) { $0 + $1.fat } * factor }
         /// Nachprüfung 28.12. (N3): Der Tag liegt mehr als 10 % neben dem Ziel; die Ansicht sagt es dann ehrlich.
         var missesTarget: Bool { WeekPlan.misses(target: target, kcal: kcal) }
+        /// Nachprüfung 28.12. (K15): So viel Eiweiß fehlt dem Tag zum eigenen Ziel, wenn es mehr als 10 % sind; sonst nil.
+        /// Kleine Tagesziele verkleinern alle Gerichte, das Eiweißziel je kg bleibt aber gleich.
+        func proteinGap(target: Double) -> Double? {
+            guard target > 0, protein < target * (1 - WeekPlan.maxDeviation) else { return nil }
+            return target - protein
+        }
     }
 
     struct ShoppingItem: Identifiable, Equatable {

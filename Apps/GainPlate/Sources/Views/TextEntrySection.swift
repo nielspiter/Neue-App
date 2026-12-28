@@ -9,10 +9,8 @@ struct TextEntrySection: View {
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Environment(BookingDraft.self) private var booking: BookingDraft?
-    let remainingKcal: Double
-    let remainingProtein: Double
     /// Gericht aus Link (Entscheidung des Inhabers 2.12.2026): statt einer Beschreibung ein Link zu einem Rezept oder
-    /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`), keine Tageswerte; der Vermittler öffnet sie nicht.
+    /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`); der Vermittler öffnet sie nicht.
     var link: Bool = false
     /// Wege ohne KI (von Hand, Strichcode, Suche): nach einem Fehler, bei der Tagesgrenze und ohne Zugang.
     var onWay: ((NoEstimateWay) -> Void)? = nil
@@ -229,7 +227,7 @@ struct TextEntrySection: View {
             context = RecipeLink.analysisContext()
         } else {
             message = trimmed
-            context = Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
+            context = Recipe.analysisContext(isText: true)
         }
         do {
             let r = try await core.analysis.analyze(MealAnalysis.self, text: message, context: context)

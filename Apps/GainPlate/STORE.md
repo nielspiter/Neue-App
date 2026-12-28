@@ -164,7 +164,8 @@ können. Weil der KI-Dienst Anfragen kurz vorhalten kann, geben wir Foto und Tex
 | Datentyp in App Store Connect | Angeben? | Zweck | Mit der Person verknüpft | Tracking |
 | --- | --- | --- | --- | --- |
 | Benutzerinhalte → Fotos oder Videos | ja (Essensfoto, Speisekarte, Packung, Rezept zur Auswertung) | App-Funktionalität | nein | nein |
-| Benutzerinhalte → Andere Benutzerinhalte | ja (Beschreibung statt Foto, Anmerkung zum Foto, Link zu einem Gericht, Suchbegriff bei Open Food Facts) | App-Funktionalität | nein | nein |
+| Benutzerinhalte → Andere Benutzerinhalte | ja (Beschreibung statt Foto, Anmerkung zum Foto, Link zu einem Gericht) | App-Funktionalität | nein | nein |
+| Suchverlauf | ja (Suchbegriff oder Strichcode-Nummer, geht direkt an Open Food Facts) | App-Funktionalität | nein | nein |
 | Gesundheit und Fitness | **nein**: Apple Health liest und schreibt nur auf dem iPhone; Gewicht, Körpermaße, Körperfett, Zyklus-Tage und Fortschrittsfotos verlassen das iPhone nie | – | – | – |
 | Kennungen → Geräte-ID | ja (zufällige Kennung nur für die Begrenzung auf 30 Anfragen pro Minute, wird nicht gespeichert; wie in `PrivacyInfo.xcprivacy`) | App-Funktionalität | nein | nein |
 | Käufe | nein: Abos laufen ganz über Apple, wir sehen keine Kaufdaten | – | – | – |

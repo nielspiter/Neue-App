@@ -226,7 +226,7 @@ Auslöser. Danach ist der App-Teil klein (Mitte → Kamera, Reihe aus `Z2PlusShe
 
 Was das iPhone verlässt, nur nach der Zustimmung und nur beim Auswerten: Foto (ab Werk 1, höchstens 4, ohne Ort und
 Kameradaten, höchstens 1280 Pixel), Sprache und Region, fester App-Schlüssel, zufällige Geräte-Kennung für die Begrenzung,
-auf Wunsch Beschreibung oder Ergänzung als Text, heute noch offene kcal und Eiweiß (gerundet), mit eingeschaltetem
+auf Wunsch Beschreibung oder Ergänzung als Text, mit eingeschaltetem
 Tiefensensor (Test) die Bildgröße als kurzer Text, die Foto-Art. Empfänger: Vermittler (speichert nichts), dann OpenAI.
 Suche und Strichcode: Suchbegriff oder Nummer und Land als Filter an Open Food Facts. Nichts davon geht ohne Zutun hinaus.
 Nicht gesendet: Gewicht, Körpermaße, Körperfett, Alter, Ziel, Tagebuch, Werte aus Apple Health.

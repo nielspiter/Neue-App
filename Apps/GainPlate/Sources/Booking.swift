@@ -168,6 +168,9 @@ final class BookingDraft {
     var offeredDay: Date?
     /// Nachprüfung 28.12. (N2): Uhrzeit im Kopf mit nennen (das Foto ist nicht von eben).
     var showsTime = false
+    /// Nachprüfung 28.12. (K13): Foto aus der Mediathek, Zeitpunkt unbekannt: vor dem Eintragen fragen. Wer Tag, Mahlzeit oder
+    /// Uhrzeit selbst wählt, hat die Frage beantwortet.
+    var asksWhen = false
 
     init(day: Date? = nil, slotID: String? = nil, time: Date? = nil, mode: BookingMode = .log, planItemID: UUID? = nil,
          planDay: Date? = nil, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) {
@@ -214,6 +217,7 @@ final class BookingDraft {
         guard !isFixed, BookingDraft.allows(day: newDay, mode: mode, now: now, calendar: calendar) else { return false }
         day = calendar.startOfDay(for: newDay)
         offeredDay = nil
+        asksWhen = false
         retime(now: now, slots: slots, calendar: calendar)
         return true
     }
@@ -221,6 +225,7 @@ final class BookingDraft {
     func setSlot(_ id: String, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) {
         guard !isFixed, MealSlots.slot(id: id, in: slots) != nil else { return }
         slotID = id
+        asksWhen = false
         retime(now: now, slots: slots, calendar: calendar)
     }
 
@@ -230,6 +235,7 @@ final class BookingDraft {
         if mode == .log && combined > now { combined = now }
         time = combined
         timeChosen = true
+        asksWhen = false
     }
 
     private func retime(now: Date, slots: [MealSlotDef], calendar: Calendar) {

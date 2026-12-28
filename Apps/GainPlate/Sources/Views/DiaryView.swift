@@ -900,6 +900,7 @@ struct DiaryView: View {
                 } else {
                     Text(T("diary.protein", totals.protein.whole, plan.proteinTarget(on: meals.first?.date ?? .now).whole))
                 }
+                if let note = meals.missingNote { Text(note) }
             }
             .font(GPText.caption.font)
             .foregroundStyle(Color.surfaceSecondary)

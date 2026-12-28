@@ -146,8 +146,6 @@ struct QuickAddView: View {
 
     private var dayMeals: [Meal] { meals.on(draft.day) }
     private var target: Double { planStore.plan?.kcalTarget(on: draft.day) ?? 2500 }
-    private var remainingKcal: Double { target - dayMeals.totals.kcal }
-    private var remainingProtein: Double { (planStore.plan?.proteinTarget(on: draft.day) ?? 120) - dayMeals.totals.protein }
 
     var body: some View {
         NavigationStack {
@@ -369,8 +367,7 @@ struct QuickAddView: View {
         case .search:
             LogSearchTab(date: date, focusOnStart: start == .search) { meal, close in insert(meal, close: close) }
         case .ai:
-            LogAITab(date: date, remainingKcal: remainingKcal, remainingProtein: remainingProtein,
-                     showsModes: !isPicking, onPhoto: startPhoto,
+            LogAITab(date: date, showsModes: !isPicking, onPhoto: startPhoto,
                      onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) },
                      onWay: { way in showWay(way) }) { meal in insert(meal, close: true) }
         case .quick:
@@ -1058,8 +1055,6 @@ struct LogScanTab: View {
 struct LogAITab: View {
     @Environment(\.theme) private var theme
     let date: Date
-    let remainingKcal: Double
-    let remainingProtein: Double
     /// Weitere Foto-Arten (48, 49); beim Planen aus.
     let showsModes: Bool
     let onPhoto: () -> Void
@@ -1090,12 +1085,11 @@ struct LogAITab: View {
             if showsModes {
                 PhotoModeSection(date: date, onBook: onBook, onWay: onWay)
             }
-            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, onWay: onWay) { analysis, text in
+            TextEntrySection(onWay: onWay) { analysis, text in
                 addEstimate(analysis, text: text)
             }
             // Gericht aus Link (Entscheidung 2.12.2026): eine Portion, geschätzt aus dem Namen des Links, mit „ca.“.
-            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, link: true,
-                             onWay: onWay) { analysis, text in
+            TextEntrySection(link: true, onWay: onWay) { analysis, text in
                 addEstimate(analysis, text: text)
             }
         }

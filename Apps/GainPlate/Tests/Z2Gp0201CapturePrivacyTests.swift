@@ -21,7 +21,7 @@ final class Z2Gp0201CapturePrivacyTests: XCTestCase {
     }
 
     func testEveryScanConfigCarriesTheOwnLine() {
-        XCTAssertEqual(Recipe.scanConfig(remainingKcal: 500, remainingProtein: 40, measuresDepth: false).capturePrivacyLine,
+        XCTAssertEqual(Recipe.scanConfig(measuresDepth: false).capturePrivacyLine,
                        Z2CapturePrivacy.line(fineDetail: false))
         for mode in PhotoMode.allCases {
             let config = Recipe.scanConfig(mode: mode)

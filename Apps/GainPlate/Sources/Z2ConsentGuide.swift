@@ -17,7 +17,7 @@ enum Z2ConsentGuide {
     }
 
     static func sections(service: String = serviceName) -> [ConsentGuide.Section] {
-        let sent: [String] = [T("gp375.consent.out.photo"), T("gp375.consent.out.text"), T("gp375.consent.out.open"),
+        let sent: [String] = [T("gp375.consent.out.photo"), T("gp375.consent.out.text"),
                               T("gp375.consent.out.note"), T("gp375.consent.out.kind"), T("gp375.consent.out.locale"),
                               T("gp375.consent.out.ids")]
         return [

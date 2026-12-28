@@ -57,7 +57,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["remaining_kcal", "remaining_protein", "description", "input", "user_correction",
+    private let allowedContext: Set<String> = ["description", "input", "user_correction",
                                                "scan_kind"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
@@ -80,19 +80,19 @@ final class DataSheetTests: XCTestCase {
 
     func testPhotoAnalysisSendsOnlyTheDataSheetFields() async throws {
         let image = Data((0..<64).map { _ in UInt8.random(in: 0...255) })
-        var context = Recipe.analysisContext(remainingKcal: 1340.6, remainingProtein: 52.2)
+        var context = Recipe.analysisContext()
         context["description"] = "mit Butter gebraten \(UUID().uuidString)"
         _ = try? await client().analyze(MealAnalysis.self, imageJPEG: image, context: context)
         let sent = try checkAnalysisRequest(expectImages: 1)
-        XCTAssertEqual(sent["remaining_kcal"], "1340", "gerundet")
-        XCTAssertEqual(sent["remaining_protein"], "52")
+        XCTAssertEqual(Set(sent.keys), ["description"], "keine offenen Tageswerte (K16)")
         XCTAssertNil(sent["input"])
     }
 
     func testTextEstimateSendsNoPhotoAndOnlyTheDataSheetFields() async throws {
-        let context = Recipe.analysisContext(remainingKcal: 900, remainingProtein: 40, isText: true)
+        let context = Recipe.analysisContext(isText: true)
         _ = try? await client().analyze(MealAnalysis.self, text: "2 Scheiben Brot mit Käse \(UUID().uuidString)", context: context)
         let sent = try checkAnalysisRequest(expectImages: 0)
+        XCTAssertEqual(Set(sent.keys), ["description", "input"], "keine offenen Tageswerte (K16)")
         XCTAssertEqual(sent["input"], "text")
         XCTAssertEqual(sent["description"]?.hasPrefix("2 Scheiben Brot"), true)
     }
@@ -100,8 +100,8 @@ final class DataSheetTests: XCTestCase {
     func testAnalysisContextCarriesNoBodyData() {
         // Gewicht, Alter, Größe, Ziel und Tagebuch haben im Zusammenhang keinen Platz (Datenblatt: „Nicht gesendet“).
         for isText in [false, true] {
-            let keys = Set(Recipe.analysisContext(remainingKcal: 500, remainingProtein: 20, isText: isText).keys)
-            XCTAssertTrue(keys.isSubset(of: ["remaining_kcal", "remaining_protein", "input"]))
+            let keys = Set(Recipe.analysisContext(isText: isText).keys)
+            XCTAssertTrue(keys.isSubset(of: ["input"]))
         }
     }
 

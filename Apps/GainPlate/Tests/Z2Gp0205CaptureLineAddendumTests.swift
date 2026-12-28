@@ -31,7 +31,7 @@ final class Z2Gp0205CaptureLineAddendumTests: XCTestCase {
     }
 
     func testEveryCameraUsesTheComposedLine() {
-        let plate = Recipe.scanConfig(remainingKcal: 500, remainingProtein: 40, measuresDepth: false).capturePrivacyLine ?? ""
+        let plate = Recipe.scanConfig(measuresDepth: false).capturePrivacyLine ?? ""
         XCTAssertTrue(plate.hasPrefix(GainPrivacy.sentence))
         XCTAssertTrue(plate.contains("nicht zum Training") || plate.contains("training"))
         for mode in PhotoMode.allCases {

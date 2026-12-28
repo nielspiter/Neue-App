@@ -145,7 +145,10 @@ struct GainPlan: Codable, Equatable {
         let floor: Double = (raw * KcalFloor.standard.factor / 10).rounded() * 10
         let lowest: Double = max(floor, LoseRules.absoluteFloor(sex), ProgramRules.kcalRange.lowerBound)
         let usual: Double = isMaintaining ? 1.05 : 1.15
-        guard need > 0, need < lowest, kcalTarget > (need * usual).rounded(.up) + 5 else { return nil }
+        let most: Double = (need * usual).rounded(.up) + 5
+        // Jeder Vergleich für sich: „a < b, c > (…)“ in einer Zeile liest Swift als Typ-Klammer (Baufehler B1).
+        guard need > 0 else { return nil }
+        guard (need < lowest) && (kcalTarget > most) else { return nil }
         return need
     }
 

@@ -1205,7 +1205,7 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(a.sizeAnchor, "Gabel neben dem Teller")
         let old = #"{"is_food":true,"meal_name":"Toast","items":[],"total":{"kcal":200,"protein_g":5,"carbs_g":30,"fat_g":5},"confidence":"high","gain_tip":"","note":""}"#
         XCTAssertNil(try JSONDecoder().decode(MealAnalysis.self, from: Data(old.utf8)).sizeAnchor)
-        let tips = Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40).tips
+        let tips = Recipe.scanConfig().tips
         XCTAssertEqual(tips, [T("gp376.scan.tip")])
         XCTAssertNotEqual(T("gp376.scan.tip"), "gp376.scan.tip")
     }

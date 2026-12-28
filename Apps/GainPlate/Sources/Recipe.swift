@@ -155,8 +155,7 @@ enum Recipe {
 
     /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht
     /// zusätzlich nur der kurze Größen-Text `scene_size` mit, die Tiefenkarte bleibt auf dem iPhone.
-    static func scanConfig(remainingKcal: Double, remainingProtein: Double,
-                           measuresDepth: Bool = DepthSetting.isEnabled() || DepthTestLog.isRecording()) -> ScanFlowConfig {
+    static func scanConfig(measuresDepth: Bool = DepthSetting.isEnabled() || DepthTestLog.isRecording()) -> ScanFlowConfig {
         let depthContext: (DepthReading) -> [String: String] = { (reading: DepthReading) -> [String: String] in
             measuresDepth ? DepthSetting.context(for: reading) : [:]
         }
@@ -173,7 +172,7 @@ enum Recipe {
                 : [],
             measuresDepth: measuresDepth,
             depthContext: depthContext,
-            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) },
+            context: { analysisContext() },
             // GP-0201: eigener Datenschutz-Satz auf dem Kamera-Bildschirm, wörtlich nach dem Datenblatt.
             capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: false),
             captureStyle: .framed(circle: true),
@@ -184,13 +183,10 @@ enum Recipe {
 
     /// Alles, was GainPlate selbst zur Auswertung mitschickt (Datenblatt in APP.md). Beim Text kommt `input = text` dazu,
     /// den Text selbst setzt der Kern als `description`. Gewicht, Alter, Ziel und Tagebuch gehören bewusst nicht hierher.
-    static func analysisContext(remainingKcal: Double, remainingProtein: Double, isText: Bool = false) -> [String: String] {
-        var context = [
-            "remaining_kcal": String(Int(max(remainingKcal, 0))),
-            "remaining_protein": String(Int(max(remainingProtein, 0)))
-        ]
-        if isText { context["input"] = "text" }
-        return context
+    /// Seit 28.12.2026 (K16) gehen auch die heute noch offenen kcal und das offene Eiweiß nicht mehr mit: Sie standen nur
+    /// im Tipp-Teil der Anweisung. Was dir heute noch fehlt, rechnet das iPhone selbst und zeigt es neben dem Ergebnis.
+    static func analysisContext(isText: Bool = false) -> [String: String] {
+        isText ? ["input": "text"] : [:]
     }
 
     static let badges: [Badge] = [

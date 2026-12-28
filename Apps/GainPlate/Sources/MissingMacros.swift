@@ -29,6 +29,17 @@ enum MissingMacros {
         return T("gp408.na.note", names.joined(separator: ", "))
     }
 
+    /// Nachprüfung 28.12. (K12): Summe eines Tages mit fehlenden Werten, z. B. „Eiweiß: 2 Einträge ohne Angabe“. Der fehlende Wert
+    /// zählt 0, also ist die Summe eher zu klein. Nichts, wenn alles da ist.
+    static func dayNote(_ entries: [Set<SurfaceMacro>]) -> String? {
+        let parts: [String] = SurfaceMacro.allCases.compactMap { macro in
+            let count: Int = entries.filter { $0.contains(macro) }.count
+            if count == 0 { return nil }
+            return count == 1 ? T("gp409.day.missing.one", name(macro)) : T("gp409.day.missing.many", name(macro), count)
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     static func name(_ macro: SurfaceMacro) -> String {
         switch macro {
         case .protein: return T("macro.protein")
@@ -60,6 +71,11 @@ extension FoodProduct {
             ? T("food.per100ml", Int(kcal100), Int(protein100.rounded()))
             : T("food.per100", Int(kcal100), Int(protein100.rounded()))
     }
+}
+
+extension Array where Element == Meal {
+    /// K12: Hinweis unter der Summe dieser Einträge.
+    var missingNote: String? { MissingMacros.dayNote(map(\.missingMacros)) }
 }
 
 extension Meal {

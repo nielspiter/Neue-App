@@ -145,8 +145,8 @@ final class Z2Gp0120StartExtrasTests: XCTestCase {
     func testNoRequestToTheProxyCarriesTheAnswers() {
         // Alles, was die App neben Foto oder Text an den Vermittler gibt (Datenblatt in APP.md).
         var contexts: [[String: String]] = [
-            Recipe.analysisContext(remainingKcal: 900, remainingProtein: 60),
-            Recipe.analysisContext(remainingKcal: 900, remainingProtein: 60, isText: true),
+            Recipe.analysisContext(),
+            Recipe.analysisContext(isText: true),
             OwnFoodPhoto.analysisContext(),
             RecipeLink.analysisContext(),
             LeftoverPhoto.context

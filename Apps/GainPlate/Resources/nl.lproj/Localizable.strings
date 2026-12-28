@@ -329,7 +329,7 @@
 "text.error" = "Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.";
 "text.notFood" = "We konden geen eten of drinken herkennen. Probeer bijvoorbeeld ‘een kom pasta met pesto’.";
 "text.check" = "Deze schatting is alleen op je tekst gebaseerd en is minder nauwkeurig dan met een foto. Vermeld de hoeveelheden voor een betere schatting.";
-"text.footer" = "Voor de schatting versturen we je tekst en de afgeronde waarden die je vandaag nog nodig hebt. We versturen geen foto. Dit telt mee als een fotoanalyse.";
+"text.footer" = "Voor de schatting versturen we alleen je tekst, geen foto. Dit telt mee als een fotoanalyse.";
 "paywall.b.text" = "Onbeperkt je eten beschrijven in plaats van fotograferen";
 "paywall.b.range" = "Bij elke schatting krijg je een indicatie, één vervolgvraag en de mogelijkheid om de schatting aan te passen";
 "paywall.free" = "Altijd gratis zonder abonnement: je dagboek, handmatig invoeren, zoeken, barcodes en etiketten scannen, eigen waarden invoeren, je gewicht bijhouden, je geschiedenis, doelen, herinneringen, exporteren, back-ups maken en gegevens verwijderen. De weekcheck laat je nog steeds zien of je gewichtsverloop bij je plan past. Een voorstel voor een nieuw dagdoel hoort bij Premium, maar je kunt je dagdoel altijd zelf aanpassen. Schatten met een foto of tekst kan tijdens de proefperiode en met Premium. Na de proefperiode of afloop van je abonnement kun je alles wat je hebt toegevoegd blijven bekijken. Onder de knop zie je het bedrag en de datum van de eerste afschrijving.";
@@ -456,7 +456,7 @@
 "rem.ask" = "Wil je dat Kalorama je bij de lunch en het avondeten eraan herinnert je maaltijd in te voeren?";
 "rem.ask.yes" = "Ja, herinner me eraan";
 "rem.ask.no" = "Nee, bedankt";
-"text.consent.short" = "Je dagboek blijft op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Voor de schatting sturen we je maaltijdfoto of tekst samen met de afgeronde waarden die je die dag nog over hebt via onze server naar OpenAI.";
+"text.consent.short" = "Je dagboek blijft op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Voor de schatting sturen we je maaltijdfoto of tekst via onze server naar OpenAI.";
 "text.consent.more" = "Meer informatie";
 /* Fortschrittsfotos */
 "photos.title" = "Voortgangsfoto’s";
@@ -1069,7 +1069,7 @@
 "step.avocadotoast.4" = "Smeer de avocado op het brood en leg de eieren erop.";
 "step.lentilstew.1" = "Schil de aardappelen en wortels en snijd ze in kleine blokjes.";
 "step.lentilstew.2" = "Verhit de olie in een pan en bak de groenten 2–3 minuten zachtjes aan.";
-"step.lentilstew.3" = "Spoel de linzen af, voeg ze toe en giet er ongeveer 700 ml water of bouillon bij.";
+"step.lentilstew.3" = "Spoel de linzen af, voeg ze toe en giet er zoveel water of bouillon bij dat alles ruim twee vingers onderstaat.";
 "step.lentilstew.4" = "Laat ongeveer 20 minuten zachtjes koken tot de linzen en aardappelen zacht zijn. Breng dan op smaak.";
 "step.lentilstew.5" = "Serveer met brood.";
 "step.cheesespaetzle.1" = "Kook de spätzle in water met zout volgens de aanwijzingen op de verpakking en giet af.";
@@ -1134,7 +1134,7 @@
 "step.pbtoast.2" = "Smeer de pindakaas op het brood.";
 "step.pbtoast.3" = "Leg de plakjes banaan erop en sprenkel de honing erover.";
 "step.potatosoup.1" = "Schil de aardappelen en wortels en snijd ze in blokjes.";
-"step.potatosoup.2" = "Breng ze in een pan met ongeveer 600 ml bouillon aan de kook en kook ze in 15–20 minuten zacht.";
+"step.potatosoup.2" = "Breng ze in een pan met net genoeg bouillon om ze te bedekken aan de kook en kook ze in 15–20 minuten zacht.";
 "step.potatosoup.3" = "Stamp of pureer ongeveer de helft zodat de soep smeuïg wordt.";
 "step.potatosoup.4" = "Roer de room erdoor en breng op smaak met zout, peper en marjolein.";
 "step.potatosoup.5" = "Snijd de worstjes in plakjes en laat ze 5 minuten opwarmen in de hete soep.";
@@ -3569,7 +3569,7 @@
 "dish.lentilcurry" = "Curry van rode linzen met rijst";
 "step.lentilcurry.1" = "Kook de rijst volgens de aanwijzingen op de verpakking.";
 "step.lentilcurry.2" = "Verhit de olie in een pan en bak 1 theelepel kerriepoeder kort aan.";
-"step.lentilcurry.3" = "Spoel de rode linzen af, voeg ze toe met de kokosmelk en 300 ml water en laat 12 minuten zachtjes koken.";
+"step.lentilcurry.3" = "Spoel de rode linzen af, voeg ze toe met de kokosmelk en net genoeg water om ze te bedekken en laat 12 minuten zachtjes koken.";
 "step.lentilcurry.4" = "Roer de spinazie erdoor, breng op smaak met zout en serveer met de rijst.";
 "dish.tofuricebowl" = "Rijstbowl met gebakken tofu";
 "step.tofuricebowl.1" = "Kook de rijst volgens de aanwijzingen op de verpakking.";
@@ -3584,7 +3584,7 @@
 "dish.peanutrice" = "Rijst met pindasaus, tofu en paprika";
 "step.peanutrice.1" = "Kook de rijst volgens de aanwijzingen op de verpakking.";
 "step.peanutrice.2" = "Snijd de tofu en paprika in blokjes en bak ze 6 minuten in de olie.";
-"step.peanutrice.3" = "Roer de pindakaas glad met 4 eetlepels heet water en wat sojasaus.";
+"step.peanutrice.3" = "Roer de pindakaas glad met een scheutje heet water en wat sojasaus.";
 "step.peanutrice.4" = "Meng alles met de rijst.";
 "dish.chickpeapotato" = "Gebakken aardappelen met kikkererwten en spinazie";
 "step.chickpeapotato.1" = "Snijd de aardappelen in blokjes en kook ze 15 minuten.";
@@ -3597,7 +3597,7 @@
 "step.tofucurry.3" = "Voeg de kokosmelk en 1 theelepel currypasta toe en laat 8 minuten zachtjes pruttelen.";
 "step.tofucurry.4" = "Serveer met de rijst.";
 "dish.lentilshepherd" = "Ovenschotel met linzen en aardappelen";
-"step.lentilshepherd.1" = "Kook de aardappelen en stamp ze tot puree met 10 g olie en wat kookwater.";
+"step.lentilshepherd.1" = "Kook de aardappelen en stamp ze tot puree met de helft van de olie en wat kookwater.";
 "step.lentilshepherd.2" = "Kook de linzen met de wortelblokjes in 20 minuten zacht in water. Voeg de doperwten op het laatst toe.";
 "step.lentilshepherd.3" = "Doe de linzen en groenten in een ovenschaal, strijk de puree erover en besprenkel met de rest van de olie.";
 "step.lentilshepherd.4" = "Bak in ongeveer 15 minuten goudbruin op 200 °C.";
@@ -5135,7 +5135,7 @@
 "ns.help3.bmi.body" = "Je BMI geeft aan hoe je laatst gemeten gewicht zich verhoudt tot je lengte. Op ‘Wat je BMI zegt’ zie je je BMI en de gebruikelijke bereiken voor volwassenen. Je BMI zegt niets over je spiermassa of over hoe je lichaamsvet is verdeeld. Het is geen diagnose. Heb je vragen over je gewicht of gezondheid? Bespreek ze met je arts.";
 "ns.help3.photoPrivacy.title" = "Foto’s en privacy";
 "ns.help3.photoPrivacy.where" = "Voortgang: voortgangsfoto’s; Foto: een maaltijd schatten";
-"ns.help3.photoPrivacy.body" = "Kalorama bewaart een verkleinde kopie van elke voortgangsfoto in de map van de app op deze iPhone en stuurt die niet op voor analyse. Kalorama geeft die kopieën alleen door als je ‘Deel’ kiest of een reservekopie maakt. Als je iPhone een reservekopie maakt via iCloud of je computer, gaan de foto’s net als andere appgegevens mee. Een maaltijdfoto wordt alleen verstuurd als je toestemming hebt gegeven voor schattingen en er een start. Via onze tussenserver krijgt de AI-dienst je foto (maximaal 1280 pixels, zonder locatie- of cameragegevens) of je tekst, samen met de afgeronde waarden die nog over zijn voor die dag, alles wat je zelf toevoegt, je taal en regio, een vaste app-sleutel en een willekeurige apparaat-ID. Kalorama stuurt je gewicht, leeftijd of doel niet zelf mee. Je iPhone bewaart het resultaat maximaal 14 dagen, zodat dezelfde foto niet opnieuw wordt verstuurd. Eén voortgangsfoto verwijder je met ‘Verwijder foto’. Met ‘Wis alle gegevens’ in ‘Profiel’ verwijder je ze allemaal. Gedeelde foto’s, reservekopieën en het origineel in de Foto’s-app blijven staan.";
+"ns.help3.photoPrivacy.body" = "Kalorama bewaart een verkleinde kopie van elke voortgangsfoto in de map van de app op deze iPhone en stuurt die niet op voor analyse. Kalorama geeft die kopieën alleen door als je ‘Deel’ kiest of een reservekopie maakt. Als je iPhone een reservekopie maakt via iCloud of je computer, gaan de foto’s net als andere appgegevens mee. Een maaltijdfoto wordt alleen verstuurd als je toestemming hebt gegeven voor schattingen en er een start. Via onze tussenserver krijgt de AI-dienst je foto (maximaal 1280 pixels, zonder locatie- of cameragegevens) of je tekst, samen met alles wat je zelf toevoegt, je taal en regio, een vaste app-sleutel en een willekeurige apparaat-ID. Kalorama stuurt je gewicht, leeftijd of doel niet zelf mee. Je iPhone bewaart het resultaat maximaal 14 dagen, zodat dezelfde foto niet opnieuw wordt verstuurd. Eén voortgangsfoto verwijder je met ‘Verwijder foto’. Met ‘Wis alle gegevens’ in ‘Profiel’ verwijder je ze allemaal. Gedeelde foto’s, reservekopieën en het origineel in de Foto’s-app blijven staan.";
 "ns.help3.mealScore.title" = "Hoe wordt de gezondheidsscore berekend?";
 "ns.help3.mealScore.where" = "Resultaat na de foto; ‘Vandaag’ › tik op een item › ‘Zo werkt de score’";
 "ns.help3.mealScore.body" = "De gezondheidsscore is een getal van 1 tot 10 per maaltijd. Het is een grove indicatie, geen oordeel. De score begint bij 5 en hangt af van het aandeel van eiwitten en vet in het totale aantal calorieën, en waar bekend ook van de hoeveelheid vezels, suikers en verzadigd vet. De portiegrootte telt niet mee: minder eten levert geen hogere score op. Bij een schatting op basis van een foto kent de app alleen de eiwitten, koolhydraten en het vet. De score is dan nog minder precies en vervangt geen medisch advies.";
@@ -5289,7 +5289,7 @@
 "z2.profile.head.summary" = "Dagdoel ca. %1$@ kcal · %2$@ g eiwit";
 "z2.profile.head.spoken" = "Dagdoel: ongeveer %1$@ kilocalorieën en %2$@ gram eiwit";
 "gp26.dataCard.title" = "Je gegevens";
-"gp26.dataCard.body" = "Je dagboek staat op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Bij een foto van je bord versturen we dan ook hoeveel kcal en eiwit je die dag nog over hebt, afgerond. Als je online naar een product zoekt of een barcode scant, gaat je zoekterm of barcodenummer naar Open Food Facts.";
+"gp26.dataCard.body" = "Je dagboek staat op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Als je online naar een product zoekt of een barcode scant, gaat je zoekterm of barcodenummer naar Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meestal tussen %1$@ en %2$@ kcal";
 "z2.range.origin" = "geschat op basis van je foto";
@@ -5936,13 +5936,13 @@
 "gp375.fat.unknown" = "Weet ik niet";
 "gp375.shot.chicken" = "Kip met aardappelen en sperziebonen";
 "gp375.camera.barcode" = "Barcode";
-"gp375.camera.short" = "Je foto en wat je vandaag nog nodig hebt, gaan via onze tussenserver naar %@.";
+"gp375.camera.short" = "Je foto gaat via onze tussenserver naar %@.";
 "gp375.camera.short.fine" = "Voor de analyse gaat de foto via onze tussenserver naar %@.";
 "gp375.privacy.title" = "Privacy";
 "gp375.privacy.d" = "Wat er voor analyse wordt verstuurd, en je toestemming.";
 "gp375.consent.exact" = "Heel precies";
 "gp375.consent.send.t" = "Je maaltijdfoto gaat naar %@";
-"gp375.consent.send.d" = "Of je tekst, altijd via onze tussenserver. Plus, afgerond, hoeveel kcal en gram eiwit je vandaag nog nodig hebt.";
+"gp375.consent.send.d" = "Of je tekst, altijd via onze tussenserver.";
 "gp375.consent.not.t" = "Dit gaat niet mee";
 "gp375.consent.not.d" = "Gewicht, leeftijd en doel. Locatie en cameragegevens halen we eerst uit de foto.";
 "gp375.consent.keep.t" = "Wij slaan er niets van op";
@@ -5952,7 +5952,6 @@
 "gp375.consent.out.h" = "Wat er wordt verstuurd";
 "gp375.consent.out.photo" = "Je maaltijdfoto, verkleind tot maximaal 1280 pixels; bij een menukaart, verpakking of recept maximaal 2048, zodat kleine letters leesbaar blijven. Locatie en cameragegevens zijn eruit gehaald. Tot 4 foto’s als je er meer maakt.";
 "gp375.consent.out.text" = "In plaats van een foto je tekst: maximaal 200 tekens, bij recepten 600. Bij een gerecht via een link alleen het adres en een korte titel.";
-"gp375.consent.out.open" = "Bij een bord of beschreven maaltijd: hoeveel kcal en gram eiwit je vandaag nog nodig hebt, afgerond op hele getallen.";
 "gp375.consent.out.note" = "Wat je er zelf bij schrijft: een beschrijving of correctie.";
 "gp375.consent.out.kind" = "Het soort analyse, bijvoorbeeld menukaart.";
 "gp375.consent.out.locale" = "Taal en regio zoals ingesteld op je iPhone, niet je locatie.";
@@ -6035,7 +6034,7 @@
 "exclude.soy" = "Geen soja";
 "tag.soy" = "Soja";
 "dish.coconutrice" = "Rijstepap met kokosmelk en bessen";
-"step.coconutrice.1" = "Breng de dessertrijst met de kokosmelk en 300 ml water aan de kook.";
+"step.coconutrice.1" = "Breng de dessertrijst met de kokosmelk en drie keer zoveel water als rijst (in kopjes gemeten) aan de kook.";
 "step.coconutrice.2" = "Laat de rijst al roerend 25 minuten op laag vuur garen.";
 "step.coconutrice.3" = "Serveer met bessen en jam.";
 
@@ -6047,3 +6046,16 @@
 "gp408.na.short" = "n.b.";
 "gp408.na.long" = "niet vermeld";
 "gp408.na.note" = "Niet vermeld bij dit product: %@. Dit telt niet mee.";
+
+/* Nachprüfung 28.12.2026, Runde 4 */
+"gp409.weekly.healthHeld" = "Je doel blijft %1$@ kcal. Je hebt zwangerschap, borstvoeding, diabetes of een aandoening aangegeven. Daarom stelt Kalorama geen lager doel voor. Bespreek je gewicht met je arts.";
+"gp409.health.check" = "Daarom verlaagt de weekcheck je dagdoel niet.";
+"gp409.health.diabetes" = "Bij diabetes: de koolhydraten zijn geschat en niet geschikt om insuline te berekenen. Stem insuline en maaltijden af met je arts.";
+"gp409.health.change" = "Antwoord wijzigen";
+"gp409.health.change.d" = "Het gaat om zwangerschap, borstvoeding, diabetes of een aandoening.";
+"gp409.day.missing.one" = "%@: 1 invoer zonder waarde";
+"gp409.day.missing.many" = "%1$@: %2$d keer geen waarde";
+"gp409.week.protein" = "Eiwit: ongeveer %1$@ g, je doel is %2$@ g. Er ontbreekt ongeveer %3$@ g. Wissel een gerecht of eet er iets eiwitrijks bij.";
+"gp409.photo.when" = "Wanneer heb je dit gegeten?";
+"gp409.photo.when.d" = "De foto komt uit je fotobibliotheek. Kalorama weet niet wanneer die is gemaakt.";
+"gp409.photo.other" = "Ander moment kiezen";

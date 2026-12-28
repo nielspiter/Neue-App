@@ -22,7 +22,10 @@ final class Z2Gp0375MeisterTests: XCTestCase {
             func text(_ key: String) -> String { words["gp375.consent." + key] ?? "" }
             for number in ["1280", "2048", "4"] { XCTAssertTrue(text("out.photo").contains(number), "\(language) \(number)") }
             for number in ["200", "600"] { XCTAssertTrue(text("out.text").contains(number), "\(language) \(number)") }
-            for key in ["out.open", "send.d"] { XCTAssertTrue(text(key).contains("kcal"), "\(language) \(key)") }
+            // K16: Offene kcal und offenes Eiweiß gehen nicht mehr mit, also nennt sie auch kein Text.
+            XCTAssertNil(words["gp375.consent.out.open"], language)
+            XCTAssertFalse(text("send.d").isEmpty, language)
+            XCTAssertFalse(text("send.d").contains("kcal"), language)
             for key in ["send.t", "keep.d", "who.relay", "who.train"] { XCTAssertTrue(text(key).contains("%@"), "\(language) \(key)") }
             for key in ["out.note", "out.kind", "out.locale", "out.ids", "why.only", "why.diary", "depth", "off", "search", "not.d"] {
                 XCTAssertFalse(text(key).isEmpty, "\(language) \(key)")
@@ -33,7 +36,7 @@ final class Z2Gp0375MeisterTests: XCTestCase {
     func testGuideShowsEverythingOnceAndNamesTheService() {
         let sections = Z2ConsentGuide.sections(service: "OpenAI")
         XCTAssertEqual(sections.count, 6)
-        XCTAssertEqual(sections.first?.items.count, 7, "sieben Arten von Angaben gehen hinaus")
+        XCTAssertEqual(sections.first?.items.count, 6, "sechs Arten von Angaben gehen hinaus")
         let all: String = Z2ConsentGuide.plainText(service: "OpenAI")
         XCTAssertTrue(all.contains("OpenAI"))
         XCTAssertFalse(all.contains("gp375."), "kein roher Schlüssel")
@@ -42,7 +45,7 @@ final class Z2Gp0375MeisterTests: XCTestCase {
         XCTAssertTrue(Z2ConsentGuide.points(service: "OpenAI")[0].title.contains("OpenAI"))
     }
 
-    /// Die Kurzfassung an der Kamera nennt den Dienst; Tageswerte nur dort, wo sie wirklich mitgehen (Teller).
+    /// Die Kurzfassung an der Kamera nennt den Dienst; Tageswerte gehen nirgends mit (K16).
     func testShortCameraSentenceMatchesWhatIsSent() throws {
         for language in AppLanguage.supported {
             let words = try table(language)
@@ -52,7 +55,7 @@ final class Z2Gp0375MeisterTests: XCTestCase {
             XCTAssertNotEqual(plate, fine, language)
         }
         XCTAssertTrue(Z2CapturePrivacy.short(fineDetail: false, service: "OpenAI").contains("OpenAI"))
-        let plate = Recipe.scanConfig(remainingKcal: 500, remainingProtein: 20)
+        let plate = Recipe.scanConfig()
         XCTAssertEqual(plate.capturePrivacyShort, Z2CapturePrivacy.short(fineDetail: false))
         XCTAssertNotNil(plate.capturePrivacyLine, "der volle Satz steht hinter „Mehr“")
         XCTAssertNotNil(plate.consentGuide)

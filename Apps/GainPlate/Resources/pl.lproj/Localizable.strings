@@ -329,7 +329,7 @@
 "text.error" = "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.";
 "text.notFood" = "Nie udało się rozpoznać żadnego jedzenia ani napoju. Spróbuj wpisać np. „miska makaronu z pesto”.";
 "text.check" = "Szacunek na podstawie samego opisu jest mniej dokładny niż ze zdjęcia. Podaj ilości, żeby poprawić wynik.";
-"text.footer" = "Do oszacowania wysyłamy twój opis i zaokrąglone wartości brakujące do dziennego celu. Bez zdjęcia. Liczy się tak samo jak analiza zdjęcia.";
+"text.footer" = "Do oszacowania wysyłamy tylko twój opis, bez zdjęcia. Liczy się tak samo jak analiza zdjęcia.";
 "paywall.b.text" = "Opisy zamiast zdjęć bez limitu";
 "paywall.b.range" = "Przy każdym szacunku: przybliżona wartość, jedno dodatkowe pytanie i możliwość poprawki";
 "paywall.free" = "Zawsze za darmo, bez subskrypcji: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, odczyt etykiet, własne wartości, pomiary wagi, historia, cele, przypomnienia, eksport, kopia zapasowa i usuwanie danych. Cotygodniowa kontrola nadal pokazuje, czy zmiany wagi są zgodne z planem. Podpowiedź nowego celu dziennego jest częścią Premium, ale możesz samodzielnie zmienić swój cel w każdej chwili. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium. Po zakończeniu okresu próbnego lub subskrypcji nadal możesz przeglądać wszystkie wpisy. Kwotę i datę pierwszej płatności znajdziesz pod przyciskiem.";
@@ -456,7 +456,7 @@
 "rem.ask" = "Czy Kalorama ma Ci przypominać w porze obiadu i kolacji o zapisywaniu posiłków?";
 "rem.ask.yes" = "Tak, przypominaj";
 "rem.ask.no" = "Nie, dziękuję";
-"text.consent.short" = "Twój dziennik jest zapisany na tym urządzeniu (iPhone). Zdjęcia i opisy jedzenia (talerz, menu, opakowanie, przepis) wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Aby obliczyć szacunek, wysyłamy do OpenAI przez nasz serwer pośredniczący zdjęcie posiłku lub Twój opis oraz zaokrąglone wartości pozostałe do dziennych celów.";
+"text.consent.short" = "Twój dziennik jest zapisany na tym urządzeniu (iPhone). Zdjęcia i opisy jedzenia (talerz, menu, opakowanie, przepis) wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Aby obliczyć szacunek, wysyłamy do OpenAI przez nasz serwer pośredniczący zdjęcie posiłku lub Twój opis.";
 "text.consent.more" = "Więcej informacji";
 /* Fortschrittsfotos */
 "photos.title" = "Zdjęcia postępów";
@@ -1069,7 +1069,7 @@
 "step.avocadotoast.4" = "Posmaruj chleb awokado i ułóż na wierzchu jajka.";
 "step.lentilstew.1" = "Obierz ziemniaki i marchewki, a następnie pokrój je w drobną kostkę.";
 "step.lentilstew.2" = "Rozgrzej olej w garnku i podsmaż warzywa przez 2–3 minuty.";
-"step.lentilstew.3" = "Opłucz soczewicę, dodaj ją do garnka i wlej około 700 ml wody lub bulionu.";
+"step.lentilstew.3" = "Opłucz soczewicę, dodaj ją do garnka i wlej tyle wody lub bulionu, aby przykryć wszystko na około dwa palce.";
 "step.lentilstew.4" = "Gotuj na małym ogniu przez około 20 minut, aż soczewica i ziemniaki zmiękną. Następnie dopraw.";
 "step.lentilstew.5" = "Podaj z chlebem.";
 "step.cheesespaetzle.1" = "Ugotuj szpecle w osolonej wodzie zgodnie z instrukcją na opakowaniu i odcedź.";
@@ -1134,7 +1134,7 @@
 "step.pbtoast.2" = "Posmaruj chleb masłem orzechowym.";
 "step.pbtoast.3" = "Ułóż na wierzchu plasterki banana i polej miodem.";
 "step.potatosoup.1" = "Obierz ziemniaki i marchewki i pokrój je w kostkę.";
-"step.potatosoup.2" = "Zalej warzywa w garnku około 600 ml bulionu. Zagotuj i gotuj przez 15–20 minut, aż zmiękną.";
+"step.potatosoup.2" = "Zalej warzywa w garnku bulionem tak, aby były ledwo przykryte. Zagotuj i gotuj przez 15–20 minut, aż zmiękną.";
 "step.potatosoup.3" = "Rozgnieć lub zmiksuj około połowy warzyw, żeby zupa była kremowa.";
 "step.potatosoup.4" = "Dodaj śmietankę, wymieszaj i dopraw solą, pieprzem i majerankiem.";
 "step.potatosoup.5" = "Pokrój kiełbaski w plasterki i wrzuć do gorącej zupy na 5 minut, żeby się podgrzały.";
@@ -3569,7 +3569,7 @@
 "dish.lentilcurry" = "Curry z czerwonej soczewicy z ryżem";
 "step.lentilcurry.1" = "Ugotuj ryż zgodnie z instrukcją na opakowaniu.";
 "step.lentilcurry.2" = "Rozgrzej olej w garnku i krótko podsmaż 1 łyżeczkę przyprawy curry.";
-"step.lentilcurry.3" = "Opłucz czerwoną soczewicę, dodaj ją razem z mleczkiem kokosowym i 300 ml wody, a następnie gotuj na małym ogniu przez 12 minut.";
+"step.lentilcurry.3" = "Opłucz czerwoną soczewicę, dodaj ją razem z mleczkiem kokosowym i taką ilością wody, aby ledwo ją przykryć, a następnie gotuj na małym ogniu przez 12 minut.";
 "step.lentilcurry.4" = "Dodaj szpinak, wymieszaj, dopraw solą i podaj z ryżem.";
 "dish.tofuricebowl" = "Miska ryżu ze smażonym tofu";
 "step.tofuricebowl.1" = "Ugotuj ryż zgodnie z instrukcją na opakowaniu.";
@@ -3584,7 +3584,7 @@
 "dish.peanutrice" = "Ryż z tofu, papryką i sosem orzechowym";
 "step.peanutrice.1" = "Ugotuj ryż zgodnie z instrukcją na opakowaniu.";
 "step.peanutrice.2" = "Pokrój tofu i paprykę w kostkę i smaż na oleju przez 6 minut.";
-"step.peanutrice.3" = "Wymieszaj masło orzechowe z 4 łyżkami gorącej wody i odrobiną sosu sojowego na gładki sos.";
+"step.peanutrice.3" = "Wymieszaj masło orzechowe z odrobiną gorącej wody i odrobiną sosu sojowego na gładki sos.";
 "step.peanutrice.4" = "Wymieszaj wszystko z ryżem.";
 "dish.chickpeapotato" = "Ciecierzyca, ziemniaki i szpinak z patelni";
 "step.chickpeapotato.1" = "Pokrój ziemniaki w kostkę i gotuj przez 15 minut.";
@@ -3597,7 +3597,7 @@
 "step.tofucurry.3" = "Dodaj mleczko kokosowe i 1 łyżeczkę pasty curry. Gotuj na małym ogniu przez 8 minut.";
 "step.tofucurry.4" = "Podaj z ryżem.";
 "dish.lentilshepherd" = "Zapiekanka z soczewicy i ziemniaków";
-"step.lentilshepherd.1" = "Ugotuj ziemniaki i utłucz je z 10 g oleju i odrobiną wody z gotowania.";
+"step.lentilshepherd.1" = "Ugotuj ziemniaki i utłucz je z połową oleju i odrobiną wody z gotowania.";
 "step.lentilshepherd.2" = "Gotuj soczewicę z marchewką pokrojoną w kostkę w wodzie przez 20 minut, aż zmiękną. Pod koniec dodaj groszek.";
 "step.lentilshepherd.3" = "Przełóż soczewicę z warzywami do naczynia żaroodpornego, rozprowadź na wierzchu purée i skrop resztą oleju.";
 "step.lentilshepherd.4" = "Piecz w 200 °C przez około 15 minut, aż wierzch się zarumieni.";
@@ -5135,7 +5135,7 @@
 "ns.help3.bmi.body" = "BMI określa stosunek masy ciała do kwadratu wzrostu. Kalorama oblicza je na podstawie ostatniego pomiaru masy ciała. Na stronie „Co mówi BMI” zobaczysz swój wynik i typowe zakresy dla dorosłych. BMI nie mówi nic o ilości mięśni ani o rozmieszczeniu tkanki tłuszczowej i nie jest diagnozą. Jeśli masz pytania o swoją masę ciała lub zdrowie, porozmawiaj z lekarzem.";
 "ns.help3.photoPrivacy.title" = "Zdjęcia i prywatność";
 "ns.help3.photoPrivacy.where" = "Postępy: zdjęcia postępów; Zdjęcie: oszacuj wartości posiłku";
-"ns.help3.photoPrivacy.body" = "Kalorama przechowuje pomniejszoną kopię każdego zdjęcia postępów w folderze aplikacji na tym iPhonie i nie wysyła jej do analizy. Aplikacja przekazuje te kopie tylko wtedy, gdy wybierzesz „Udostępnij” lub zaczniesz tworzyć kopię zapasową. Jeśli na iPhonie masz włączone tworzenie kopii zapasowej w iCloud lub na komputerze, zdjęcia trafiają do niej tak jak inne dane aplikacji. Zdjęcie posiłku jest wysyłane tylko wtedy, gdy wyrazisz zgodę na szacowanie i uruchomisz analizę. Do usługi AI przez naszego pośrednika trafia zdjęcie (maksymalnie 1280 pikseli, bez danych o lokalizacji i aparacie) lub Twój opis, a także zaokrąglone wartości pozostałe do realizacji celów dziennych, informacje dopisane przez Ciebie, język i region, stały klucz aplikacji oraz losowy identyfikator urządzenia. Kalorama nie dołącza automatycznie Twojej masy ciała, wieku ani celu. Twój iPhone przechowuje wynik do 14 dni, żeby nie wysyłać tego samego zdjęcia ponownie. Pojedyncze zdjęcie postępów usuniesz przyciskiem „Usuń zdjęcie”, a wszystkie naraz opcją „Usuń wszystkie dane” w profilu. Udostępnione zdjęcia, pliki kopii zapasowych i oryginał w aplikacji Zdjęcia pozostaną bez zmian.";
+"ns.help3.photoPrivacy.body" = "Kalorama przechowuje pomniejszoną kopię każdego zdjęcia postępów w folderze aplikacji na tym iPhonie i nie wysyła jej do analizy. Aplikacja przekazuje te kopie tylko wtedy, gdy wybierzesz „Udostępnij” lub zaczniesz tworzyć kopię zapasową. Jeśli na iPhonie masz włączone tworzenie kopii zapasowej w iCloud lub na komputerze, zdjęcia trafiają do niej tak jak inne dane aplikacji. Zdjęcie posiłku jest wysyłane tylko wtedy, gdy wyrazisz zgodę na szacowanie i uruchomisz analizę. Do usługi AI przez naszego pośrednika trafia zdjęcie (maksymalnie 1280 pikseli, bez danych o lokalizacji i aparacie) lub Twój opis, a także informacje dopisane przez Ciebie, język i region, stały klucz aplikacji oraz losowy identyfikator urządzenia. Kalorama nie dołącza automatycznie Twojej masy ciała, wieku ani celu. Twój iPhone przechowuje wynik do 14 dni, żeby nie wysyłać tego samego zdjęcia ponownie. Pojedyncze zdjęcie postępów usuniesz przyciskiem „Usuń zdjęcie”, a wszystkie naraz opcją „Usuń wszystkie dane” w profilu. Udostępnione zdjęcia, pliki kopii zapasowych i oryginał w aplikacji Zdjęcia pozostaną bez zmian.";
 "ns.help3.mealScore.title" = "Jak obliczamy ocenę zdrowotną posiłku?";
 "ns.help3.mealScore.where" = "Wynik po zrobieniu zdjęcia; „Dzisiaj” › Stuknij wpis › „Jak obliczamy ocenę”";
 "ns.help3.mealScore.body" = "Ocena zdrowotna posiłku to liczba od 1 do 10. To tylko orientacyjna wskazówka, nie werdykt. Punktem wyjścia jest 5. Wynik zależy od tego, jaka część kalorii pochodzi z białka i tłuszczu, a jeśli są dane, również od zawartości błonnika, cukrów i kwasów tłuszczowych nasyconych. Wielkość porcji nie ma znaczenia: mniejsza porcja nie poprawi oceny. Przy szacowaniu ze zdjęcia aplikacja zna tylko zawartość białka, węglowodanów i tłuszczu, więc ocena jest jeszcze bardziej orientacyjna. Nie zastępuje porady lekarskiej.";
@@ -5289,7 +5289,7 @@
 "z2.profile.head.summary" = "Cel dzienny: ok. %1$@ kcal · %2$@ g białka";
 "z2.profile.head.spoken" = "Cel dzienny: około %1$@ kilokalorii i %2$@ gramów białka";
 "gp26.dataCard.title" = "Twoje dane";
-"gp26.dataCard.body" = "Twój dziennik jest przechowywany na tym iPhonie. Zdjęcia i opisy jedzenia (talerza, menu, opakowania lub przepisu), a przy zdjęciu talerza także zaokrąglone wartości pozostałe do dziennego celu (kcal i białko), wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Gdy szukasz produktu online lub skanujesz kod kreskowy, wyszukiwana fraza lub numer kodu trafia do Open Food Facts.";
+"gp26.dataCard.body" = "Twój dziennik jest przechowywany na tym iPhonie. Zdjęcia i opisy jedzenia (talerza, menu, opakowania lub przepisu) wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Gdy szukasz produktu online lub skanujesz kod kreskowy, wyszukiwana fraza lub numer kodu trafia do Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Zwykle od %1$@ do %2$@ kcal";
 "z2.range.origin" = "szacunek na podstawie Twojego zdjęcia";
@@ -5936,13 +5936,13 @@
 "gp375.fat.unknown" = "Nie wiem";
 "gp375.shot.chicken" = "Kurczak z ziemniakami i fasolką";
 "gp375.camera.barcode" = "Kod kreskowy";
-"gp375.camera.short" = "Twoje zdjęcie i to, czego ci dziś jeszcze brakuje, wysyłamy przez nasz serwer pośredniczący do %@.";
+"gp375.camera.short" = "Twoje zdjęcie wysyłamy przez nasz serwer pośredniczący do %@.";
 "gp375.camera.short.fine" = "Do analizy wysyłamy zdjęcie przez nasz serwer pośredniczący do %@.";
 "gp375.privacy.title" = "Prywatność";
 "gp375.privacy.d" = "Co wysyłamy do analizy i twoja zgoda.";
 "gp375.consent.exact" = "Dokładnie";
 "gp375.consent.send.t" = "Zdjęcie posiłku trafia do %@";
-"gp375.consent.send.d" = "Albo twój tekst, zawsze przez nasz serwer pośredniczący. Do tego w zaokrągleniu, ile kcal i gramów białka brakuje ci dziś.";
+"gp375.consent.send.d" = "Albo twój tekst, zawsze przez nasz serwer pośredniczący.";
 "gp375.consent.not.t" = "Tego nie wysyłamy";
 "gp375.consent.not.d" = "Waga, wiek i cel. Lokalizację i dane aparatu usuwamy wcześniej ze zdjęcia.";
 "gp375.consent.keep.t" = "Niczego z tego nie zapisujemy";
@@ -5952,7 +5952,6 @@
 "gp375.consent.out.h" = "Co wysyłamy";
 "gp375.consent.out.photo" = "Zdjęcie posiłku zmniejszone do maks. 1280 pikseli; przy menu, opakowaniu i przepisie maks. 2048, by drobny druk był czytelny. Lokalizacja i dane aparatu są z niego usunięte. Do 4 zdjęć, jeśli zrobisz ich więcej.";
 "gp375.consent.out.text" = "Zamiast zdjęcia twój tekst: maks. 200 znaków, przy przepisach 600. Przy daniu z linku tylko adres i krótki tytuł.";
-"gp375.consent.out.open" = "Przy talerzu i opisanym posiłku: ile kcal i gramów białka brakuje ci dziś, w zaokrągleniu do liczb całkowitych.";
 "gp375.consent.out.note" = "To, co dopiszesz dobrowolnie: opis lub poprawka.";
 "gp375.consent.out.kind" = "Rodzaj analizy, na przykład menu.";
 "gp375.consent.out.locale" = "Język i region ustawione na iPhonie, nie twoja lokalizacja.";
@@ -6035,7 +6034,7 @@
 "exclude.soy" = "Bez soi";
 "tag.soy" = "Soja";
 "dish.coconutrice" = "Ryż na mleczku kokosowym z owocami jagodowymi";
-"step.coconutrice.1" = "Zagotuj ryż z mleczkiem kokosowym i 300 ml wody.";
+"step.coconutrice.1" = "Zagotuj ryż z mleczkiem kokosowym i trzy razy większą objętością wody niż ryżu.";
 "step.coconutrice.2" = "Gotuj na małym ogniu przez 25 minut, mieszając, aż ryż napęcznieje.";
 "step.coconutrice.3" = "Podaj z owocami jagodowymi i dżemem.";
 
@@ -6047,3 +6046,16 @@
 "gp408.na.short" = "b. d.";
 "gp408.na.long" = "brak danych";
 "gp408.na.note" = "Brak danych dla tego produktu: %@. Nie jest to liczone.";
+
+/* Nachprüfung 28.12.2026, Runde 4 */
+"gp409.weekly.healthHeld" = "Twój cel nadal wynosi %1$@ kcal. Zaznaczono ciążę, karmienie piersią, cukrzycę lub chorobę, dlatego Kalorama nie proponuje niższego celu. Porozmawiaj o swojej wadze z lekarzem.";
+"gp409.health.check" = "Dlatego cotygodniowa kontrola nie obniża dziennego celu.";
+"gp409.health.diabetes" = "Przy cukrzycy: węglowodany są szacowane i nie nadają się do obliczania insuliny. Insulinę i posiłki ustal z lekarzem.";
+"gp409.health.change" = "Zmień odpowiedź";
+"gp409.health.change.d" = "Chodzi o ciążę, karmienie piersią, cukrzycę lub chorobę.";
+"gp409.day.missing.one" = "%@: 1 wpis bez danych";
+"gp409.day.missing.many" = "%1$@: wpisy bez danych: %2$d";
+"gp409.week.protein" = "Białko: około %1$@ g, a twój cel to %2$@ g. Brakuje około %3$@ g. Wymień danie lub dodaj coś bogatego w białko.";
+"gp409.photo.when" = "Kiedy to było jedzone?";
+"gp409.photo.when.d" = "Zdjęcie pochodzi z biblioteki zdjęć. Kalorama nie wie, kiedy je zrobiono.";
+"gp409.photo.other" = "Wybierz inny czas";

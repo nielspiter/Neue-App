@@ -329,7 +329,7 @@
 "text.error" = "Algo ha fallado. Comprueba tu conexión y vuelve a intentarlo.";
 "text.notFood" = "No hemos encontrado ningún alimento ni bebida. Prueba con algo como «un bol de pasta con pesto».";
 "text.check" = "La estimación se basa solo en tu texto y es menos precisa que con una foto. Indicar las cantidades ayuda.";
-"text.footer" = "Para hacer la estimación se envían tu texto y las kcal y los gramos de proteína que te faltan hoy, redondeados. No se envía ninguna foto. Cuenta como un análisis de foto.";
+"text.footer" = "Para hacer la estimación solo se envía tu texto, sin ninguna foto. Cuenta como un análisis de foto.";
 "paywall.b.text" = "Describe tus comidas por escrito, sin fotos ni límites";
 "paywall.b.range" = "Cada estimación incluye una cifra aproximada, una pregunta para afinarla y la opción de corregirla";
 "paywall.free" = "Siempre gratis y sin suscripción: diario, registro manual, búsqueda, código de barras, etiqueta, valores propios, peso, historial, objetivos, recordatorios, exportación, copia de seguridad y borrado de datos. La revisión semanal sigue mostrándote si tu peso evoluciona según el plan. La sugerencia de un nuevo objetivo diario es de Premium, pero puedes cambiarlo tú en cualquier momento. Las estimaciones por foto o texto están incluidas en la prueba y en Premium. Al acabar la prueba o la suscripción, podrás seguir consultando todo lo que hayas registrado. Debajo del botón verás el primer cobro y su fecha.";
@@ -456,7 +456,7 @@
 "rem.ask" = "¿Quieres que Kalorama te recuerde a la hora de comer y de cenar que registres tus comidas?";
 "rem.ask.yes" = "Sí, recuérdamelo";
 "rem.ask.no" = "No, gracias";
-"text.consent.short" = "Tu diario se guarda en este iPhone. Las fotos y descripciones de lo que comes (plato, carta, envase o receta) solo se envían para analizarlas si eliges esa opción y has dado tu consentimiento. Para hacer la estimación, enviamos a OpenAI, a través de nuestro servidor intermediario, la foto de la comida o tu texto, junto con los valores redondeados de lo que te queda para alcanzar tus objetivos del día.";
+"text.consent.short" = "Tu diario se guarda en este iPhone. Las fotos y descripciones de lo que comes (plato, carta, envase o receta) solo se envían para analizarlas si eliges esa opción y has dado tu consentimiento. Para hacer la estimación, enviamos a OpenAI, a través de nuestro servidor intermediario, la foto de la comida o tu texto.";
 "text.consent.more" = "Más detalles";
 /* Fortschrittsfotos */
 "photos.title" = "Fotos de progreso";
@@ -1069,7 +1069,7 @@
 "step.avocadotoast.4" = "Unta el aguacate en el pan y pon los huevos encima.";
 "step.lentilstew.1" = "Pela las patatas y las zanahorias y córtalas en dados pequeños.";
 "step.lentilstew.2" = "Calienta el aceite en una olla y sofríe las verduras 2–3 minutos.";
-"step.lentilstew.3" = "Enjuaga las lentejas, échalas a la olla y vierte unos 700 ml de agua o caldo.";
+"step.lentilstew.3" = "Enjuaga las lentejas, échalas a la olla y vierte agua o caldo hasta cubrirlo todo unos dos dedos por encima.";
 "step.lentilstew.4" = "Cuece a fuego lento unos 20 minutos, hasta que las lentejas y las patatas estén tiernas. Luego, condimenta al gusto.";
 "step.lentilstew.5" = "Sirve con pan.";
 "step.cheesespaetzle.1" = "Cuece los spätzle en agua con sal siguiendo las indicaciones del envase y escúrrelos.";
@@ -1134,7 +1134,7 @@
 "step.pbtoast.2" = "Unta la crema de cacahuete en el pan.";
 "step.pbtoast.3" = "Pon las rodajas de plátano encima y añade un hilo de miel.";
 "step.potatosoup.1" = "Pela las patatas y las zanahorias y córtalas en dados.";
-"step.potatosoup.2" = "Ponlas en una olla con unos 600 ml de caldo, lleva a ebullición y cuece 15–20 minutos, hasta que estén tiernas.";
+"step.potatosoup.2" = "Ponlas en una olla con el caldo justo para cubrirlas, lleva a ebullición y cuece 15–20 minutos, hasta que estén tiernas.";
 "step.potatosoup.3" = "Aplasta o tritura más o menos la mitad de las verduras para que la sopa quede cremosa.";
 "step.potatosoup.4" = "Incorpora la nata y condimenta con sal, pimienta y mejorana.";
 "step.potatosoup.5" = "Corta las salchichas en rodajas y deja que se calienten en la sopa durante 5 minutos.";
@@ -3569,7 +3569,7 @@
 "dish.lentilcurry" = "Curry de lentejas rojas con arroz";
 "step.lentilcurry.1" = "Cuece el arroz siguiendo las instrucciones del envase.";
 "step.lentilcurry.2" = "Calienta el aceite en una olla y tuesta brevemente 1 cucharadita de curry en polvo.";
-"step.lentilcurry.3" = "Enjuaga las lentejas rojas, añádelas con la leche de coco y 300 ml de agua y cuécelas a fuego lento durante 12 minutos.";
+"step.lentilcurry.3" = "Enjuaga las lentejas rojas, añádelas con la leche de coco y el agua justa para cubrirlas y cuécelas a fuego lento durante 12 minutos.";
 "step.lentilcurry.4" = "Incorpora las espinacas, añade sal y sirve con el arroz.";
 "dish.tofuricebowl" = "Bol de arroz con tofu frito";
 "step.tofuricebowl.1" = "Cuece el arroz siguiendo las instrucciones del envase.";
@@ -3584,7 +3584,7 @@
 "dish.peanutrice" = "Arroz con salsa de cacahuete, tofu y pimiento";
 "step.peanutrice.1" = "Cuece el arroz siguiendo las instrucciones del envase.";
 "step.peanutrice.2" = "Corta el tofu y el pimiento en dados y fríelos en el aceite durante 6 minutos.";
-"step.peanutrice.3" = "Mezcla la crema de cacahuete con 4 cucharadas de agua caliente y un poco de salsa de soja hasta obtener una salsa sin grumos.";
+"step.peanutrice.3" = "Mezcla la crema de cacahuete con un chorrito de agua caliente y un poco de salsa de soja hasta obtener una salsa sin grumos.";
 "step.peanutrice.4" = "Mézclalo todo con el arroz.";
 "dish.chickpeapotato" = "Salteado de garbanzos y patatas con espinacas";
 "step.chickpeapotato.1" = "Corta las patatas en dados y cuécelas durante 15 minutos.";
@@ -3597,7 +3597,7 @@
 "step.tofucurry.3" = "Añade la leche de coco y 1 cucharadita de pasta de curry y deja cocer a fuego lento 8 minutos.";
 "step.tofucurry.4" = "Sirve con el arroz.";
 "dish.lentilshepherd" = "Pastel de lentejas y patata";
-"step.lentilshepherd.1" = "Cuece las patatas y aplástalas con 10 g de aceite y un poco de agua de cocción hasta hacer un puré.";
+"step.lentilshepherd.1" = "Cuece las patatas y aplástalas con la mitad del aceite y un poco de agua de cocción hasta hacer un puré.";
 "step.lentilshepherd.2" = "Cuece las lentejas en agua con la zanahoria en dados durante 20 minutos, hasta que estén tiernas. Añade los guisantes al final.";
 "step.lentilshepherd.3" = "Pon las lentejas en una fuente de horno, reparte el puré por encima y riega con el resto del aceite.";
 "step.lentilshepherd.4" = "Hornea a 200 °C unos 15 minutos, hasta que se dore.";
@@ -5135,7 +5135,7 @@
 "ns.help3.bmi.body" = "El IMC relaciona el último peso que has registrado con tu altura. En «Qué indica el IMC» puedes ver tu valor y los intervalos habituales para adultos. No indica cuánta masa muscular tienes ni cómo se distribuye tu grasa corporal, y no es un diagnóstico. Si tienes dudas sobre tu peso o tu salud, consulta con tu médico.";
 "ns.help3.photoPrivacy.title" = "Fotos y privacidad";
 "ns.help3.photoPrivacy.where" = "Progreso: fotos de seguimiento; Foto: estimar los valores de una comida";
-"ns.help3.photoPrivacy.body" = "Kalorama guarda una copia reducida de cada foto de seguimiento en la carpeta de la app de este iPhone y no la envía para analizarla. Solo la comparte si usas «Compartir» o haces una copia de seguridad. Si tienes activadas las copias de seguridad del iPhone en iCloud o en el ordenador, estas fotos se incluyen como los demás datos de la app. Solo se envía una foto de comida si has aceptado las estimaciones e inicias una. A través de nuestro intermediario, se envía al servicio de IA la foto (de hasta 1280 píxeles, sin datos de ubicación ni de la cámara) o tu texto, junto con los valores redondeados que te quedan del objetivo diario, lo que tú añadas, el idioma y la región, una clave fija de la app y un identificador aleatorio del dispositivo. Kalorama no adjunta por su cuenta tu peso, tu edad ni tu objetivo. El iPhone guarda el resultado hasta 14 días para no volver a enviar la misma foto. Puedes eliminar una foto de seguimiento con «Eliminar foto» o todas con «Eliminar todos los datos» en Perfil. No se eliminan las imágenes compartidas, los archivos de copia de seguridad ni la foto original de la app Fotos.";
+"ns.help3.photoPrivacy.body" = "Kalorama guarda una copia reducida de cada foto de seguimiento en la carpeta de la app de este iPhone y no la envía para analizarla. Solo la comparte si usas «Compartir» o haces una copia de seguridad. Si tienes activadas las copias de seguridad del iPhone en iCloud o en el ordenador, estas fotos se incluyen como los demás datos de la app. Solo se envía una foto de comida si has aceptado las estimaciones e inicias una. A través de nuestro intermediario, se envía al servicio de IA la foto (de hasta 1280 píxeles, sin datos de ubicación ni de la cámara) o tu texto, junto con lo que tú añadas, el idioma y la región, una clave fija de la app y un identificador aleatorio del dispositivo. Kalorama no adjunta por su cuenta tu peso, tu edad ni tu objetivo. El iPhone guarda el resultado hasta 14 días para no volver a enviar la misma foto. Puedes eliminar una foto de seguimiento con «Eliminar foto» o todas con «Eliminar todos los datos» en Perfil. No se eliminan las imágenes compartidas, los archivos de copia de seguridad ni la foto original de la app Fotos.";
 "ns.help3.mealScore.title" = "¿Cómo se calcula la puntuación de salud?";
 "ns.help3.mealScore.where" = "Resultado de la foto; «Hoy» › toca un registro › «Cómo se calcula la puntuación»";
 "ns.help3.mealScore.body" = "La puntuación de salud va del 1 al 10 para cada comida. Es solo una referencia aproximada, no un juicio. Parte de 5 y depende de la proporción de calorías que aportan las proteínas y las grasas y, si se conocen, de la fibra, los azúcares y las grasas saturadas. La cantidad no influye: comer menos no mejora la puntuación. En las estimaciones por foto, la app solo conoce las proteínas, los hidratos de carbono y las grasas, así que la puntuación es aún más orientativa. No sustituye al consejo médico.";
@@ -5289,7 +5289,7 @@
 "z2.profile.head.summary" = "Objetivo diario: aprox. %1$@ kcal · %2$@ g de proteínas";
 "z2.profile.head.spoken" = "Objetivo diario: unas %1$@ kilocalorías y %2$@ gramos de proteínas";
 "gp26.dataCard.title" = "Tus datos";
-"gp26.dataCard.body" = "Tu diario se guarda en este iPhone. Las fotos y descripciones de tu comida (plato, carta, envase o receta) y, si se trata de un plato, los valores redondeados de las kcal y proteínas que te quedan para el día solo se envían para analizarlos si tú lo eliges y has dado tu consentimiento. Cuando buscas un alimento en línea o escaneas un código de barras, el término de búsqueda o el número del código se envía a Open Food Facts.";
+"gp26.dataCard.body" = "Tu diario se guarda en este iPhone. Las fotos y descripciones de tu comida (plato, carta, envase o receta) solo se envían para analizarlas si tú lo eliges y has dado tu consentimiento. Cuando buscas un alimento en línea o escaneas un código de barras, el término de búsqueda o el número del código se envía a Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Normalmente entre %1$@ y %2$@ kcal";
 "z2.range.origin" = "estimado a partir de tu foto";
@@ -5936,13 +5936,13 @@
 "gp375.fat.unknown" = "No lo sé";
 "gp375.shot.chicken" = "Pollo con patatas y judías verdes";
 "gp375.camera.barcode" = "Código";
-"gp375.camera.short" = "Tu foto y lo que te falta hoy pasan por nuestro servidor intermediario a %@.";
+"gp375.camera.short" = "Tu foto pasa por nuestro servidor intermediario a %@.";
 "gp375.camera.short.fine" = "Para el análisis, la foto pasa por nuestro servidor intermediario a %@.";
 "gp375.privacy.title" = "Privacidad";
 "gp375.privacy.d" = "Qué se envía para el análisis y tu consentimiento.";
 "gp375.consent.exact" = "En detalle";
 "gp375.consent.send.t" = "La foto de tu comida se envía a %@";
-"gp375.consent.send.d" = "O tu texto, siempre a través de nuestro servidor intermediario. Además, redondeadas, las kcal y los gramos de proteína que te faltan hoy.";
+"gp375.consent.send.d" = "O tu texto, siempre a través de nuestro servidor intermediario.";
 "gp375.consent.not.t" = "Esto no se envía";
 "gp375.consent.not.d" = "Peso, edad y objetivo. Antes quitamos de la foto la ubicación y los datos de la cámara.";
 "gp375.consent.keep.t" = "No guardamos nada de esto";
@@ -5952,7 +5952,6 @@
 "gp375.consent.out.h" = "Qué se envía";
 "gp375.consent.out.photo" = "La foto de tu comida, reducida a un máximo de 1280 píxeles; en cartas, envases y recetas, 2048 como máximo, para que la letra pequeña se lea. Sin ubicación ni datos de la cámara. Hasta 4 fotos si haces varias.";
 "gp375.consent.out.text" = "En lugar de una foto, tu texto: 200 caracteres como máximo, 600 en recetas. Si el plato viene de un enlace, solo la dirección y un título corto.";
-"gp375.consent.out.open" = "Con un plato o una comida descrita: cuántas kcal y gramos de proteína te faltan hoy, redondeados a números enteros.";
 "gp375.consent.out.note" = "Lo que añadas por tu cuenta: una descripción o una corrección.";
 "gp375.consent.out.kind" = "El tipo de análisis, por ejemplo, carta.";
 "gp375.consent.out.locale" = "El idioma y la región configurados en el iPhone, no tu ubicación.";
@@ -6035,7 +6034,7 @@
 "exclude.soy" = "Sin soja";
 "tag.soy" = "Soja";
 "dish.coconutrice" = "Arroz con leche de coco y frutos rojos";
-"step.coconutrice.1" = "Lleva a ebullición el arroz con la leche de coco y 300 ml de agua.";
+"step.coconutrice.1" = "Lleva a ebullición el arroz con la leche de coco y el triple de agua que de arroz (en volumen).";
 "step.coconutrice.2" = "Cuécelo a fuego lento durante 25 minutos, sin dejar de remover.";
 "step.coconutrice.3" = "Sírvelo con frutos rojos y mermelada.";
 
@@ -6047,3 +6046,16 @@
 "gp408.na.short" = "s. d.";
 "gp408.na.long" = "sin datos";
 "gp408.na.note" = "Sin datos para este producto: %@. No se cuenta.";
+
+/* Nachprüfung 28.12.2026, Runde 4 */
+"gp409.weekly.healthHeld" = "Tu objetivo sigue en %1$@ kcal. Has indicado embarazo, lactancia, diabetes u otra enfermedad, así que Kalorama no propone un objetivo más bajo. Habla de tu peso con tu médico.";
+"gp409.health.check" = "Por eso la revisión semanal no baja tu objetivo diario.";
+"gp409.health.diabetes" = "Si tienes diabetes: los hidratos de carbono son estimados y no sirven para calcular la insulina. Acuerda la insulina y las comidas con tu médico.";
+"gp409.health.change" = "Cambiar respuesta";
+"gp409.health.change.d" = "Se refiere a embarazo, lactancia, diabetes u otra enfermedad.";
+"gp409.day.missing.one" = "%@: 1 entrada sin datos";
+"gp409.day.missing.many" = "%1$@: %2$d entradas sin datos";
+"gp409.week.protein" = "Proteínas: unos %1$@ g y tu objetivo es de %2$@ g. Faltan unos %3$@ g. Cambia un plato o añade algo rico en proteínas.";
+"gp409.photo.when" = "¿Cuándo has comido esto?";
+"gp409.photo.when.d" = "La foto es de tu fototeca. Kalorama no sabe cuándo se hizo.";
+"gp409.photo.other" = "Elegir otro momento";

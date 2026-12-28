@@ -180,15 +180,8 @@ struct PlanRevealView: View {
                 }
 
                 // Nachprüfung 28.12. (K3): Schwangerschaft, Stillzeit, Diabetes …: bei jedem Ziel vorher ärztlich klären.
-                if LoseHealthCheck.flagged() {
-                    SurfaceOrCard(padding: GPSpace.outer) {
-                        Label(T("gp408.plan.health"), systemImage: "stethoscope")
-                            .font(.system(.subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .id("health")
-                }
+                // N5: derselbe Hinweis (`HealthNote`, Text `gp408.plan.health`) wie später auf den Ziel-Seiten.
+                if LoseHealthCheck.flagged() { HealthNote().id("health") }
 
                 // GP-0133 (Nr. 30): Mikronährstoffe zum Aufklappen, nicht im Schutzfall und nicht zahlenarm.
                 if Z2PlanMicros.shows(plan: plan, on: Z2Start.isOn()) {

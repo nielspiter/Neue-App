@@ -58,6 +58,7 @@ struct Z2GoalRangeView: View {
                 if Z2TargetRange.reminderDue(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first)) {
                     note(T("gp305.reminder"), symbol: "arrow.clockwise")
                 }
+                HealthNote()
                 goalPicker
                 if let range {
                     needCard(range)

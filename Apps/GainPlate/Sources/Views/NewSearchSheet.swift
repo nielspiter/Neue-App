@@ -186,7 +186,7 @@ struct NewSearchSheet: View {
             PortionConfirmSheet(draft: item) { meal in queue(meal) }
         }
         .sheet(isPresented: $showDescribe, onDismiss: flushQueued) {
-            NewDescribeSheet(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
+            NewDescribeSheet { analysis, text in
                 queue(describedMeal(analysis, text: text))
             }
         }
@@ -1031,18 +1031,6 @@ struct NewSearchSheet: View {
 
     // MARK: Beschreiben
 
-    private var remainingKcal: Double {
-        let today: Date = Z2EntryDay.draft(day: day).day
-        let target: Double = planStore.plan?.kcalTarget(on: today) ?? 2500
-        return target - meals.on(today).totals.kcal
-    }
-
-    private var remainingProtein: Double {
-        let today: Date = Z2EntryDay.draft(day: day).day
-        let target: Double = planStore.plan?.proteinTarget(on: today) ?? 120
-        return target - meals.on(today).totals.protein
-    }
-
     /// Text-Schätzung als Eintrag mit Spanne (angezeigt eine Zahl mit „ca.“), wie im Blatt „Hinzufügen“.
     private func describedMeal(_ analysis: MealAnalysis, text: String) -> Meal {
         let t = analysis.total
@@ -1114,14 +1102,12 @@ struct NewSearchSheet: View {
 /// Das Blatt schließt sich nach der Schätzung; gebucht wird danach vom Suchen-Blatt.
 private struct NewDescribeSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let remainingKcal: Double
-    let remainingProtein: Double
     let onEstimate: (MealAnalysis, String) -> Void
 
     var body: some View {
         NavigationStack {
             Form {
-                TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
+                TextEntrySection { analysis, text in
                     onEstimate(analysis, text)
                     dismiss()
                 }

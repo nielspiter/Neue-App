@@ -8,7 +8,6 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
     /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
@@ -67,8 +66,6 @@ struct RootView: View {
         latest.fetchLimit = 1
         return (try? context.fetch(latest))?.first?.kg ?? planStore.plan?.startWeight ?? 70
     }
-
-    private var todayTotals: Nutrients { meals.on(.now).totals }
 
     /// Kleines „Premium“ unter dem Foto-Knopf: ohne Test und Premium, nie im Schutzfall.
     private var showsPremiumMark: Bool {
@@ -416,10 +413,7 @@ struct RootView: View {
     /// Foto-Ablauf mit Entwurf (G-16): Jede Auswertung, die der Kern beginnt, merkt sich die Uhrzeit. Der Kern ruft
     /// `context` direkt vor dem Senden auf, auch bei „Erneut versuchen“ und „neu auswerten“.
     private var rescuingConfig: ScanFlowConfig {
-        var config = Recipe.scanConfig(
-            remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
-            remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
-        )
+        var config = Recipe.scanConfig()
         // GP-0245: Wege ohne Foto direkt an der Kamera (nur Stufe 2; GP-0375: neben dem Auslöser und hinter „Mehr“).
         if Z2MiddleCamera.isOn() {
             config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices) { choice in

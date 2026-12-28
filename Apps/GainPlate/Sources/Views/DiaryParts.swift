@@ -196,6 +196,12 @@ struct DiaryDayStrip: View {
                 value(T("macro.fat"), eaten: fatShown, target: plan?.fatTarget(on: selectedDay), total: totals.fat)
                 value(T("macro.carbsShort"), eaten: carbsShown, target: plan?.carbsTarget(on: selectedDay), total: totals.carbs)
             }
+            if let note = eaten.missingNote {
+                Text(note)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(Color.surfaceSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let line = restLine(eaten: eaten) {
                 Text(line)
                     .font(GPText.caption.font)

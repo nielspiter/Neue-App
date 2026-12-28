@@ -12,6 +12,8 @@ struct NewTodaySummary: Equatable {
     var mealCount: Int
     /// Halten, Körperumbau, Definieren, Abnehmen: das Ziel ist ein Budget, kein Soll zum Auffüllen („übrig“).
     var isBudget: Bool
+    /// K12: fehlende Nährwerte in den Einträgen des Tages („Eiweiß: 1 Eintrag ohne Angabe“), sonst nil.
+    var missingNote: String? = nil
 
     /// `extraKcal`: GP-0116, verbrannte Kalorien aus Apple Health zum Kalorienziel (schon begrenzt, `Z2Activity.goalBonus`).
     /// `kcalTarget`: GP-0350, Tagesziel eines vergangenen Tages, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
@@ -40,7 +42,7 @@ struct NewTodaySummary: Equatable {
                                                        high: span.high, step: 1)
         let budget: Bool = (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)
         return NewTodaySummary(eaten: totals, targets: targets, left: left, hasEstimates: estimates,
-                               mealCount: dayMeals.count, isBudget: budget)
+                               mealCount: dayMeals.count, isBudget: budget, missingNote: dayMeals.missingNote)
     }
 
     /// Gegessen eines Nährwerts (Eiweiß, Kohlenhydrate, Fett).

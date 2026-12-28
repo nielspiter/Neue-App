@@ -63,6 +63,9 @@ struct WeeklyCheck: Equatable {
     /// Ergebnis ist `.keep`. Dann zeigt die App statt „Passt“ einen ruhigen Satz je Ziel (`keepKey`). Nie im Schutzfall
     /// (dort ist das Ergebnis `.protected`).
     var heldAtLimit: Bool = false
+    /// Nachprüfung 28.12. (N5): Bei „trifft zu“ (Schwangerschaft, Stillzeit, Diabetes, Erkrankung) senkt der Abgleich nie.
+    /// Hier hätte er gesenkt; das Ziel bleibt (`.keep`) und die App nennt den Grund.
+    var heldForHealth: Bool = false
 
     var suggestsChange: Bool { kind == .raise || kind == .lower }
 
@@ -94,6 +97,7 @@ struct WeeklyCheck: Equatable {
                          incompleteDays: Set<String> = [], settings: WeeklyCheckSettings = WeeklyCheckSettings(),
                          anticipates: Bool = ExpenditureSettings.load().anticipatesGoal,
                          rangeOn: Bool = Z2TargetRange.isOn(),
+                         healthFlag: Bool = LoseHealthCheck.flagged(),
                          now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -124,6 +128,12 @@ struct WeeklyCheck: Equatable {
         if delta < 0, plan.edCaution { delta = 0 }
         // Definieren (Punkt 9): der Abstand ist fest gedeckelt; der Abgleich schlägt dort nie „weniger“ vor (kein Druck).
         if delta < 0, plan.isDefining { delta = 0 }
+        // Nachprüfung 28.12. (N5): Schwangerschaft, Stillzeit, Diabetes oder Erkrankung: nie weniger, bei keinem Ziel.
+        var heldForHealth = false
+        if healthFlag && (delta < 0) {
+            delta = 0
+            heldForHealth = true
+        }
         // Abnehmen zu schnell (Auflage 2): nie weniger, sondern mindestens so viel mehr, dass das Tempo zum Plan passt.
         // Paket P9 (G-A9): dieselbe Bremse für jedes Ziel nach Wirkung (Plan will nicht zunehmen, Gewicht fällt);
         // beim Abnehmen ab 1 %, sonst ab 0,5 % des Körpergewichts je Woche (`EffectProtection.brakes`).
@@ -152,6 +162,11 @@ struct WeeklyCheck: Equatable {
         // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
         if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: rangeKg, protection: false) {
             target = Z2TargetRange.clampedTarget(target, in: range, braking: braking)
+        }
+        // N5: auch eine Grenze des Sollbereichs darf das Ziel hier nicht nach unten ziehen.
+        if healthFlag && (target < plan.kcalTarget) {
+            target = plan.kcalTarget
+            heldForHealth = true
         }
         delta = target - plan.kcalTarget
         let safetyRaise: Double = braking && Protection.allowsGoalSuggestion(plan: plan) ? max(delta - anticipated, 0) : 0
@@ -203,12 +218,14 @@ struct WeeklyCheck: Equatable {
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
                            weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed,
                            anticipatedKcal: shownAnticipation, fastLoss: fastLoss, safetyRaiseKcal: safetyRaise,
-                           fallingBrake: fallingBrake, heldAtLimit: loweringHeld && kind == .keep)
+                           fallingBrake: fallingBrake, heldAtLimit: loweringHeld && kind == .keep,
+                           heldForHealth: heldForHealth && kind == .keep)
     }
 
     /// GP-0347 (Paket-D-Wortlaut): Satz für das Ergebnis `.keep`. An der Grenze aus Paket D statt „Passt“ je Ziel ein
     /// eigener Satz ohne Wertung (Zunehmen: nie unter den Tagesbedarf; Halten und Körperumbau: höchstens 200 kcal darunter).
     func keepKey(goal: Z2TargetRange.Goal) -> String {
+        if kind == .keep && heldForHealth { return "gp409.weekly.healthHeld" }
         guard kind == .keep, heldAtLimit else { return "weekly.keep" }
         switch goal {
         case .gain: return "gp344.weekly.heldGain"

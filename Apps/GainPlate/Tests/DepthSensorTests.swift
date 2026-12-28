@@ -59,10 +59,10 @@ final class DepthSensorTests: XCTestCase {
     }
 
     func testPlateConfigFollowsTheSwitch() {
-        let off: ScanFlowConfig = Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40, measuresDepth: false)
+        let off: ScanFlowConfig = Recipe.scanConfig(measuresDepth: false)
         XCTAssertFalse(off.measuresDepth)
         XCTAssertEqual(off.depthContext(reading(meters: 0.4)), [:])
-        let on: ScanFlowConfig = Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40, measuresDepth: true)
+        let on: ScanFlowConfig = Recipe.scanConfig(measuresDepth: true)
         XCTAssertTrue(on.measuresDepth)
         XCTAssertEqual(Array(on.depthContext(reading(meters: 0.4)).keys), ["scene_size"])
         // Die übrigen Foto-Arten messen nie.

@@ -145,12 +145,12 @@ final class Z2Gp0093HelpArticlesTests: XCTestCase {
     func testPhotoArticleMentionsConsentAndWhatLeaves() throws {
         let de = try table("de")
         let body = try XCTUnwrap(de[Z2Help.key(.photoPrivacy, "body")])
-        for part in ["zugestimmt", "1280 Pixel", "ohne Ort und Kameradaten", "gerundete offene Tageswerte",
+        for part in ["zugestimmt", "1280 Pixel", "ohne Ort und Kameradaten", "Angaben, die du selbst dazuschreibst",
                      "Geräte-Kennung", "Vermittler", "14 Tage", "nicht zur Auswertung gesendet"] {
             XCTAssertTrue(body.contains(part), part)
         }
-        // Keine Pauschalsätze (MESSLATTE A17).
-        for word in ["niemand", "bleibt auf dem iPhone", "vollständig privat"] {
+        // Keine Pauschalsätze (MESSLATTE A17), keine Tageswerte (K16).
+        for word in ["Tageswerte", "niemand", "bleibt auf dem iPhone", "vollständig privat"] {
             XCTAssertFalse(body.contains(word), word)
         }
     }
@@ -163,12 +163,9 @@ final class Z2Gp0093HelpArticlesTests: XCTestCase {
         XCTAssertLessThanOrEqual(max(small.size.width * small.scale, small.size.height * small.scale), 1280)
     }
 
-    /// „gerundete offene Tageswerte“, nur diese Felder von GainPlate selbst (Gewicht, Alter, Ziel nicht).
-    func testAnalysisContextHasOnlyRoundedOpenValues() {
-        let context = Recipe.analysisContext(remainingKcal: 812.7, remainingProtein: 41.9)
-        XCTAssertEqual(context, ["remaining_kcal": "812", "remaining_protein": "41"])
-        XCTAssertEqual(Recipe.analysisContext(remainingKcal: -50, remainingProtein: -3)["remaining_kcal"], "0")
-        XCTAssertEqual(Set(Recipe.analysisContext(remainingKcal: 1, remainingProtein: 1, isText: true).keys),
-                       ["remaining_kcal", "remaining_protein", "input"])
+    /// K16: GainPlate legt dem Foto selbst nichts bei, dem Text nur seine Art (kein Gewicht, Alter, Ziel, keine Tageswerte).
+    func testAnalysisContextCarriesNoDayValues() {
+        XCTAssertEqual(Recipe.analysisContext(), [:])
+        XCTAssertEqual(Recipe.analysisContext(isText: true), ["input": "text"])
     }
 }

@@ -21,9 +21,9 @@ enum Z2CapturePrivacy {
     /// der Dienst kann Anfragen kurz vorhalten).
     static let consentDetailKey = "kern.consent.who.detail"
 
-    /// GP-0375: Kurzfassung unter dem Auslöser. Sie nennt, was hinausgeht (beim Teller auch die Tageswerte), den Vermittler und den
+    /// GP-0375: Kurzfassung unter dem Auslöser. Sie nennt, was hinausgeht, den Vermittler und den
     /// Dienst; der volle Satz (`line`) und alle Einzelheiten (`Z2ConsentGuide`) stehen hinter „Mehr“ und vor der ersten
-    /// Zustimmung. Speisekarte, Packungen, Rezept und eigenes Lebensmittel senden keine Tageswerte.
+    /// Zustimmung.
     static let shortPlateKey = "gp375.camera.short"
     static let shortFineKey = "gp375.camera.short.fine"
 

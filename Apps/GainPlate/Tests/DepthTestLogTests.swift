@@ -57,7 +57,7 @@ final class DepthTestLogTests: XCTestCase {
     }
 
     func testExtraEstimatesAreFreshAndOnlyWithDepthCarrySceneSize() {
-        let base = ["scene_size": "alt", "remaining_kcal": "500"]
+        let base = ["scene_size": "alt", "description": "mit Butter"]
         let d2 = DepthTestLog.context(base: base, withDepth: true, depthText: "neu", repetition: 2)
         XCTAssertEqual(d2["scene_size"], "neu")
         XCTAssertEqual(d2["test_run"], "d2")

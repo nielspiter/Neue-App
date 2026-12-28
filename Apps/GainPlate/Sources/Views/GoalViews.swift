@@ -119,6 +119,7 @@ struct GoalEditorView: View {
                     // Sperre (B5): nur lesen, mit Grund und „Sperre ansehen“.
                     if locked { Card(padding: GPSpace.outer) { GoalLockNotice() } }
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
+                    HealthNote()
                     if !NewSurfaceWording.showsGoalAndPace(plan: plan) {
                         // Neue Oberfläche, Halten oder Körperumbau: kein Zielgewicht, kein Tempo (Prüfliste P16).
                         Card(padding: GPSpace.outer) {

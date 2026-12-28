@@ -328,7 +328,7 @@
 "text.error" = "Das hat gerade nicht geklappt. Prüf die Verbindung und versuch es noch einmal.";
 "text.notFood" = "Darin konnten wir kein Essen oder Getränk erkennen. Schreib zum Beispiel „Schüssel Nudeln mit Pesto“.";
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
-"text.footer" = "Zur Schätzung gehen dein Text und gerundete offene Tageswerte hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
+"text.footer" = "Zur Schätzung geht nur dein Text hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
 "paywall.b.range" = "Bei jeder Schätzung eine Circa-Zahl, eine Rückfrage und Korrektur";
 "paywall.free" = "Ohne Abo bleiben für immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Der Wochen-Abgleich zeigt dir weiterhin, wie Waage und Plan zusammenpassen; der Vorschlag für ein neues Tagesziel gehört zu Premium, dein Tagesziel änderst du jederzeit selbst. Schätzungen per Foto oder Text gibt es im Test und mit Premium. Nach dem Test oder Abo-Ende bleibt alles Eingetragene lesbar; die erste Abbuchung steht mit Datum unter dem Knopf.";
@@ -455,7 +455,7 @@
 "rem.ask" = "Soll Kalorama dich mittags und abends ans Eintragen erinnern?";
 "rem.ask.yes" = "Ja, erinnern";
 "rem.ask.no" = "Nein, danke";
-"text.consent.short" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Zur Schätzung gehen das Essensfoto oder dein Text und gerundete offene Tageswerte über unseren Vermittler an OpenAI.";
+"text.consent.short" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Zur Schätzung geht das Essensfoto oder dein Text über unseren Vermittler an OpenAI.";
 "text.consent.more" = "Mehr dazu";
 /* Fortschrittsfotos */
 "photos.title" = "Fortschrittsfotos";
@@ -1068,7 +1068,7 @@
 "step.avocadotoast.4" = "Avocado auf das Brot streichen und die Eier darauflegen.";
 "step.lentilstew.1" = "Kartoffeln und Möhren schälen und klein würfeln.";
 "step.lentilstew.2" = "Öl in einem Topf erhitzen und das Gemüse 2–3 Minuten andünsten.";
-"step.lentilstew.3" = "Linsen abspülen, dazugeben und mit etwa 700 ml Wasser oder Brühe aufgießen.";
+"step.lentilstew.3" = "Linsen abspülen, dazugeben und so viel Wasser oder Brühe aufgießen, dass alles gut zwei Fingerbreit bedeckt ist.";
 "step.lentilstew.4" = "Etwa 20 Minuten köcheln lassen, bis Linsen und Kartoffeln weich sind, dann würzen.";
 "step.lentilstew.5" = "Mit Brot servieren.";
 "step.cheesespaetzle.1" = "Spätzle nach Packungsangabe in Salzwasser kochen und abgießen.";
@@ -1133,7 +1133,7 @@
 "step.pbtoast.2" = "Erdnussbutter daraufstreichen.";
 "step.pbtoast.3" = "Banane in Scheiben darauflegen und mit Honig beträufeln.";
 "step.potatosoup.1" = "Kartoffeln und Möhren schälen und würfeln.";
-"step.potatosoup.2" = "In einem Topf mit etwa 600 ml Brühe aufkochen und 15–20 Minuten weich kochen.";
+"step.potatosoup.2" = "In einem Topf knapp mit Brühe bedecken, aufkochen und 15–20 Minuten weich kochen.";
 "step.potatosoup.3" = "Etwa die Hälfte grob zerstampfen oder pürieren, damit die Suppe sämig wird.";
 "step.potatosoup.4" = "Sahne einrühren und mit Salz, Pfeffer und Majoran würzen.";
 "step.potatosoup.5" = "Würstchen in Scheiben schneiden und 5 Minuten in der heißen Suppe ziehen lassen.";
@@ -3568,7 +3568,7 @@
 "dish.lentilcurry" = "Rotes Linsen-Curry mit Reis";
 "step.lentilcurry.1" = "Reis nach Packung kochen.";
 "step.lentilcurry.2" = "Öl im Topf erhitzen und 1 Teelöffel Currypulver kurz anrösten.";
-"step.lentilcurry.3" = "Rote Linsen abspülen, mit der Kokosmilch und 300 ml Wasser dazugeben und 12 Minuten köcheln.";
+"step.lentilcurry.3" = "Rote Linsen abspülen, mit der Kokosmilch dazugeben, mit Wasser knapp bedecken und 12 Minuten köcheln.";
 "step.lentilcurry.4" = "Spinat unterrühren, salzen und mit dem Reis servieren.";
 "dish.tofuricebowl" = "Reis-Schüssel mit gebratenem Tofu";
 "step.tofuricebowl.1" = "Reis nach Packung kochen.";
@@ -3583,7 +3583,7 @@
 "dish.peanutrice" = "Erdnuss-Reis mit Tofu und Paprika";
 "step.peanutrice.1" = "Reis nach Packung kochen.";
 "step.peanutrice.2" = "Tofu und Paprika würfeln und im Öl 6 Minuten braten.";
-"step.peanutrice.3" = "Erdnussbutter mit 4 Esslöffeln heißem Wasser und etwas Sojasoße glatt rühren.";
+"step.peanutrice.3" = "Erdnussbutter mit einem Schuss heißem Wasser und etwas Sojasoße glatt rühren.";
 "step.peanutrice.4" = "Alles mit dem Reis mischen.";
 "dish.chickpeapotato" = "Kichererbsen-Kartoffel-Pfanne mit Spinat";
 "step.chickpeapotato.1" = "Kartoffeln in Würfel schneiden und 15 Minuten kochen.";
@@ -3596,7 +3596,7 @@
 "step.tofucurry.3" = "Kokosmilch und 1 Teelöffel Currypaste dazugeben und 8 Minuten köcheln.";
 "step.tofucurry.4" = "Mit dem Reis servieren.";
 "dish.lentilshepherd" = "Linsen-Kartoffel-Auflauf";
-"step.lentilshepherd.1" = "Kartoffeln kochen und mit 10 g Öl und etwas Kochwasser zu Brei stampfen.";
+"step.lentilshepherd.1" = "Kartoffeln kochen und mit der Hälfte des Öls und etwas Kochwasser zu Brei stampfen.";
 "step.lentilshepherd.2" = "Linsen mit Möhren-Würfeln in Wasser 20 Minuten weich kochen, Erbsen am Ende dazugeben.";
 "step.lentilshepherd.3" = "Linsen-Gemüse in eine Form geben, den Kartoffelbrei daraufstreichen und mit dem übrigen Öl beträufeln.";
 "step.lentilshepherd.4" = "Bei 200 °C etwa 15 Minuten goldbraun backen.";
@@ -5134,7 +5134,7 @@
 "ns.help3.bmi.body" = "Der BMI setzt dein letztes Gewicht ins Verhältnis zu deiner Größe. Die Seite „Was der BMI sagt“ zeigt deinen Wert und die üblichen Bereiche für Erwachsene. Er sagt nichts über Muskeln oder darüber, wie das Körperfett verteilt ist, und er ist keine Diagnose. Bei Fragen zu deinem Gewicht oder deiner Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "ns.help3.photoPrivacy.title" = "Fotos und Datenschutz";
 "ns.help3.photoPrivacy.where" = "Fortschritt: Fortschrittsfotos; Foto: Essen schätzen";
-"ns.help3.photoPrivacy.body" = "Fortschrittsfotos liegen als verkleinerte Kopie im App-Ordner auf diesem iPhone und werden nicht zur Auswertung gesendet; Kalorama gibt sie nur weiter, wenn du „Teilen“ oder eine Sicherung auslöst, und ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie darin wie andere App-Daten enthalten. Ein Essensfoto geht nur hinaus, wenn du der Schätzung zugestimmt hast und eine startest: das Foto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text, dazu gerundete offene Tageswerte, Angaben, die du selbst dazuschreibst, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung, über unseren Vermittler an den KI-Dienst. Gewicht, Alter und Ziel schickt Kalorama nicht selbst mit, und das Ergebnis merkt sich dein iPhone bis zu 14 Tage, damit dasselbe Foto nicht noch einmal gesendet wird. Ein Fortschrittsfoto löschst du mit „Foto löschen“, alle mit „Alle Daten löschen“ im Profil; geteilte Bilder, Sicherungsdateien und das Original in der Fotos-App bleiben bestehen.";
+"ns.help3.photoPrivacy.body" = "Fortschrittsfotos liegen als verkleinerte Kopie im App-Ordner auf diesem iPhone und werden nicht zur Auswertung gesendet; Kalorama gibt sie nur weiter, wenn du „Teilen“ oder eine Sicherung auslöst, und ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie darin wie andere App-Daten enthalten. Ein Essensfoto geht nur hinaus, wenn du der Schätzung zugestimmt hast und eine startest: das Foto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text, dazu Angaben, die du selbst dazuschreibst, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung, über unseren Vermittler an den KI-Dienst. Gewicht, Alter und Ziel schickt Kalorama nicht selbst mit, und das Ergebnis merkt sich dein iPhone bis zu 14 Tage, damit dasselbe Foto nicht noch einmal gesendet wird. Ein Fortschrittsfoto löschst du mit „Foto löschen“, alle mit „Alle Daten löschen“ im Profil; geteilte Bilder, Sicherungsdateien und das Original in der Fotos-App bleiben bestehen.";
 "ns.help3.mealScore.title" = "Wie entsteht der Gesundheitswert?";
 "ns.help3.mealScore.where" = "Ergebnis nach dem Foto; „Heute“ › Eintrag antippen › „So entsteht der Wert“";
 "ns.help3.mealScore.body" = "Der Gesundheitswert ist eine Zahl von 1 bis 10 je Mahlzeit und nur eine grobe Orientierung, kein Urteil. Er beginnt bei 5 und richtet sich nach dem Anteil von Eiweiß und Fett an den Kalorien, wenn bekannt auch nach Ballaststoffen, Zucker und gesättigten Fetten. Die Menge zählt nicht: Weniger essen macht den Wert nicht besser. Bei Foto-Schätzungen kennt die App nur Eiweiß, Kohlenhydrate und Fett, darum ist der Wert dort noch gröber; eine ärztliche Beratung ersetzt er nicht.";
@@ -5288,7 +5288,7 @@
 "z2.profile.head.summary" = "Tagesziel ca. %1$@ kcal · %2$@ g Eiweiß";
 "z2.profile.head.spoken" = "Tagesziel etwa %1$@ Kilokalorien und %2$@ Gramm Eiweiß";
 "gp26.dataCard.title" = "Deine Daten";
-"gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) und beim Teller gerundete offene Tageswerte (kcal und Eiweiß) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
+"gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
 "z2.range.origin" = "geschätzt aus deinem Foto";
@@ -5936,13 +5936,13 @@
 "gp375.fat.unknown" = "Weiß nicht";
 "gp375.shot.chicken" = "Hähnchen mit Kartoffeln und Bohnen";
 "gp375.camera.barcode" = "Strichcode";
-"gp375.camera.short" = "Dein Foto und dein Restbedarf für heute gehen über unseren Vermittler an %@.";
+"gp375.camera.short" = "Dein Foto geht über unseren Vermittler an %@.";
 "gp375.camera.short.fine" = "Das Foto geht zur Auswertung über unseren Vermittler an %@.";
 "gp375.privacy.title" = "Datenschutz";
 "gp375.privacy.d" = "Was zur Auswertung hinausgeht, und deine Zustimmung.";
 "gp375.consent.exact" = "Ganz genau";
 "gp375.consent.send.t" = "Dein Essensfoto geht an %@";
-"gp375.consent.send.d" = "Oder dein Text, immer über unseren Vermittler. Dazu gerundet, was dir heute an kcal und Gramm Eiweiß fehlt.";
+"gp375.consent.send.d" = "Oder dein Text, immer über unseren Vermittler.";
 "gp375.consent.not.t" = "Das geht nicht mit";
 "gp375.consent.not.d" = "Gewicht, Alter und Ziel. Ort und Kameradaten entfernen wir vorher aus dem Foto.";
 "gp375.consent.keep.t" = "Wir speichern nichts davon";
@@ -5952,7 +5952,6 @@
 "gp375.consent.out.h" = "Was hinausgeht";
 "gp375.consent.out.photo" = "Dein Essensfoto, neu gerechnet auf höchstens 1280 Pixel; bei Speisekarte, Packung und Rezept höchstens 2048, damit kleine Schrift lesbar bleibt. Ort und Kameradaten sind daraus entfernt. Bis zu 4 Fotos, wenn du mehrere machst.";
 "gp375.consent.out.text" = "Statt eines Fotos dein Text: höchstens 200 Zeichen, bei Rezepten 600. Beim Gericht aus Link nur die Adresse und ein kurzer Titel.";
-"gp375.consent.out.open" = "Beim Teller und beim beschriebenen Essen: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet.";
 "gp375.consent.out.note" = "Was du freiwillig dazuschreibst: Beschreibung oder Berichtigung.";
 "gp375.consent.out.kind" = "Die Art der Auswertung, zum Beispiel Speisekarte.";
 "gp375.consent.out.locale" = "Sprache und Region, wie sie auf dem iPhone eingestellt sind, nicht dein Standort.";
@@ -6035,7 +6034,7 @@
 "exclude.soy" = "Kein Soja";
 "tag.soy" = "Soja";
 "dish.coconutrice" = "Milchreis mit Kokosmilch und Beeren";
-"step.coconutrice.1" = "Milchreis mit der Kokosmilch und 300 ml Wasser aufkochen.";
+"step.coconutrice.1" = "Milchreis mit der Kokosmilch und dreimal so viel Wasser wie Reis (in Tassen gemessen) aufkochen.";
 "step.coconutrice.2" = "Bei kleiner Hitze 25 Minuten unter Rühren quellen lassen.";
 "step.coconutrice.3" = "Mit Beeren und Marmelade servieren.";
 
@@ -6047,3 +6046,16 @@
 "gp408.na.short" = "k. A.";
 "gp408.na.long" = "keine Angabe";
 "gp408.na.note" = "Ohne Angabe bei diesem Produkt: %@. Das zählt nicht mit.";
+
+/* Nachprüfung 28.12.2026, Runde 4 */
+"gp409.weekly.healthHeld" = "Dein Ziel bleibt bei %1$@ kcal. Du hast Schwangerschaft, Stillzeit, Diabetes oder eine Erkrankung angegeben. Deshalb schlägt Kalorama kein niedrigeres Ziel vor. Sprich mit deiner Ärztin oder deinem Arzt über dein Gewicht.";
+"gp409.health.check" = "Der Wochen-Abgleich senkt dein Tagesziel deshalb nicht.";
+"gp409.health.diabetes" = "Bei Diabetes: Die Kohlenhydrate sind geschätzt und taugen nicht, um Insulin zu berechnen. Stimme Insulin und Mahlzeiten mit deiner Ärztin oder deinem Arzt ab.";
+"gp409.health.change" = "Angabe ändern";
+"gp409.health.change.d" = "Gemeint sind Schwangerschaft, Stillzeit, Diabetes oder eine Erkrankung.";
+"gp409.day.missing.one" = "%@: 1 Eintrag ohne Angabe";
+"gp409.day.missing.many" = "%1$@: %2$d Einträge ohne Angabe";
+"gp409.week.protein" = "Eiweiß: etwa %1$@ g, dein Ziel sind %2$@ g. Es fehlen etwa %3$@ g. Tausche ein Gericht oder iss etwas Eiweißreiches dazu.";
+"gp409.photo.when" = "Wann hast du das gegessen?";
+"gp409.photo.when.d" = "Das Foto kommt aus deiner Mediathek. Kalorama weiß nicht, wann es aufgenommen wurde.";
+"gp409.photo.other" = "Andere Zeit wählen";

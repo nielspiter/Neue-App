@@ -24,6 +24,9 @@ struct MealResultView: View {
     /// „Teller aufwerten“ erst nach der Wahl im Menü „…“ (Zugaben sind kein Muss).
     @State private var showBoost = ScreenshotSupport.showsBoost
     @State private var conflict: BookingConflict?
+    /// K13: Mediathek-Foto, Zeitpunkt unbekannt: erst fragen, dann buchen oder zum Teller legen.
+    @State private var askWhen: LibraryPhotoNext?
+    @State private var choosesWhen = false
     @State private var adjustSum: SheetDay?
     /// Gebuchte Einträge (für „Heute ansehen“).
     @State private var savedIDs: [UUID] = []
@@ -33,7 +36,8 @@ struct MealResultView: View {
     init(scan: ScanResult<MealAnalysis>) {
         self.scan = scan
         _draft = State(initialValue: Z2EntryDay.photoDraft(day: PhotoTarget.day, slotID: PhotoTarget.slotID,
-                                                             captured: PhotoTarget.captured))
+                                                             captured: PhotoTarget.captured,
+                                                             fromLibrary: LibraryPhoto.asks(scan.images)))
         // GP-0206 (Belegfoto 4 „Ergebnis korrigieren“): Nur im Fotolauf mit `-shotCorrect YES` (Kern-Schalter) gleich das
         // Korrektur-Blatt „Mahlzeit ergänzen“ (neu auswerten) öffnen. Ohne das Startargument immer zu.
         _showCorrection = State(initialValue: Z2BelegShots.opensCorrection(scan.opensCorrectionForShot))
@@ -252,6 +256,22 @@ struct MealResultView: View {
         }
         .sheet(item: $adjustSum) { target in
             DaySummarySheet(day: target.day)
+        }
+        .libraryPhotoQuestion($askWhen, target: whenText, onKeep: { next in
+            draft.asksWhen = false
+            // Erst wenn die Frage zu ist: Der Konfliktfall kann gleich die nächste Rückfrage zeigen.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                switch next {
+                case .book: save()
+                case .plate: addToPlate()
+                }
+            }
+        }, onChoose: { choosesWhen = true })
+        .sheet(isPresented: $choosesWhen, onDismiss: {
+            draft.asksWhen = false
+            draft.showsTime = true
+        }) {
+            BookingTargetSheet(draft: draft)
         }
         .bookingConflictDialog($conflict, onBook: { resolution in
             book(resolution: resolution)
@@ -1831,12 +1851,22 @@ struct MealResultView: View {
     /// „Ins Tagebuch eintragen“: Konfliktfall am Zieltag zuerst klären (V2), sonst gleich buchen.
     private func save() {
         guard !saved else { return }
+        if draft.asksWhen {
+            askWhen = .book
+            return
+        }
         let kind = DayConflict.check(dayMeals: meals.on(draft.day))
         if kind != .none {
             conflict = BookingConflict(kind: kind, day: draft.day)
             return
         }
         book(resolution: .none)
+    }
+
+    /// Vorgeschlagener Zeitpunkt: „Heute · Mittagessen, 12:40“.
+    private var whenText: String {
+        T("astra2.res.receipt.target", BookingDraft.dayText(draft.day),
+          MealSlots.title(forID: draft.slotID, in: MealSlots.load())) + ", " + draft.time.formatted(date: .omitted, time: .shortened)
     }
 
     private func book(resolution: Booking.Resolution) {
@@ -1886,6 +1916,10 @@ struct MealResultView: View {
     /// „Zum Teller“: Ergebnis auf den gemeinsamen Teller legen (bucht nicht) und das Blatt „Eintragen“ mit dem
     /// offenen Teller zeigen. Der Entwurf gilt als verbraucht, damit kein Rettungsweg eine zweite Buchung macht.
     private func addToPlate() {
+        if !saved && draft.asksWhen {
+            askWhen = .plate
+            return
+        }
         guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
         let plate = PlateDraft.shared
         for meal in makeMeals() {

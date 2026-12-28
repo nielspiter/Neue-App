@@ -35,7 +35,7 @@ final class Z2Gp0250DataSheetConsentTests: XCTestCase {
     func testWithConsentTheRequestNamesOnlyTheConsentedService() async throws {
         AIConsent.give(for: .openAI)
         let image = Data((0..<64).map { _ in UInt8.random(in: 0...255) })
-        let context = Recipe.analysisContext(remainingKcal: 900, remainingProtein: 40)
+        let context = Recipe.analysisContext()
         _ = try? await client(service: .openAI).analyze(MealAnalysis.self, imageJPEG: image, context: context)
         let recorded = try XCTUnwrap(Recorder.requests.first)
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: recorded.body) as? [String: Any])

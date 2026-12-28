@@ -197,10 +197,13 @@ struct Z2MacroInfoCard: View {
     /// Drei schmale Spalten ohne Etikett; bei Bedienungshilfen-Schriftgrößen drei Zeilen untereinander. „Nur zur Orientierung“ steht
     /// in der Tagesübersicht und wird vorgelesen.
     private var brief: some View {
-        Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
-            ForEach(style.macroOrder, id: \.self) { macro in
-                column(macro)
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    column(macro)
+                }
             }
+            missingLine
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
@@ -216,6 +219,7 @@ struct Z2MacroInfoCard: View {
                     column(macro)
                 }
             }
+            missingLine
             Text(T("gp300.macros.note"))
                 .font(.caption)
                 .foregroundColor(style.secondaryText.color)
@@ -227,6 +231,18 @@ struct Z2MacroInfoCard: View {
         .accessibilityLabel(spoken)
     }
 
+    /// K12: Fehlt in einem Eintrag ein Nährwert, steht es unter der Summe (sie ist dann eher zu klein).
+    @ViewBuilder
+    private var missingLine: some View {
+        if let note = summary.missingNote {
+            Text(note)
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// Vorgelesen mit dem Wort „Richtwert“ (sichtbar steht nur „82 / 140 g“ mit dem Etikett „Nur zur Orientierung“).
     private var spoken: String {
         let parts: [String] = style.macroOrder.map { macro in
@@ -235,7 +251,8 @@ struct Z2MacroInfoCard: View {
                 ?? T("gp291.grams", eaten)
             return title(macro) + " " + value
         }
-        return ([T("gp300.macros.title"), T("gp300.macros.note")] + parts).joined(separator: ", ")
+        let missing: [String] = summary.missingNote.map { [$0] } ?? []
+        return ([T("gp300.macros.title"), T("gp300.macros.note")] + parts + missing).joined(separator: ", ")
     }
 
     private func title(_ macro: SurfaceMacro) -> String {
