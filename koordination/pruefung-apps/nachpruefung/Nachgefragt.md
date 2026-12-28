@@ -120,3 +120,73 @@ Pfade ohne Ordner liegen unter `Apps/Nachgefragt/Sources/` oder `Sources/Views/`
 - Nur auf dem iPhone: Spracherkennung je Sprache, Neubeginn nach Pausen, Anruf während der Aufnahme, Stimmen, Kauf.
 - Krisennummern: nur Italien, Portugal und Polen im Netz nachgesehen; übrige aus APP.md nicht bestätigt.
 - Wartet auf Fotos: größte Schrift auf Fragen, Betrug?, Antwort, Hilfeblatt und Zuhören; Notfall- und Krisen-Kasten; Einstieg; Bezahlseite.
+
+## 28.12., Funktion nach Lauf 1
+
+Stand `79e3723d5db97285ded894ff95e0338803eacedf` gegen `449e6f85b814c175a0cca5637070f7c51c4a50fd`. **Urteil: nicht bestanden** (kein schwerer Mangel im App-Code mehr, drei mittlere; N3 bleibt Pflicht vor dem Hochladen).
+Geprüft mit Swift für Linux: Netz, Notfall/Krise, Schwärzung, Sprech-Sammler und feste Regeln aus dem Quelltext (Kern-Texte, Link-Erkennung beim Teilen und Satztrennung ersetzt). Ablauf in `Asker` und Ansichten nur gelesen.
+
+### Messung des Betrugs-Netzes mit eigenen Nachrichten (vor dem Blick in seine Muster geschrieben, ohne KI)
+| | Betrug | übersehen | harmlos | Fehlalarm |
+|---|---|---|---|---|
+| Deutsch | 28 | 10 | 28 | 2 |
+| Englisch | 24 | 6 | 18 | 0 |
+| FR, ES, IT, PT, NL, PL | 18 | 3 | 15 | 0 |
+| zusammen | 70 | **19 (27 %)** | 61 | 2 (3 %) |
+
+App und Rezept kommen auf dieselben Zahlen. Übersehen wurden auch bekannte Maschen: neue Nummer mit „schreib mir auf diese Nummer … Rechnung helfen“, „in der App auf Freigeben drücken“, Google-Play-Karten, Gewinn gegen Versandkosten, „schick mir 800 Euro“, Karte wird abgeholt (NL), Code an die Bank (PT), HMRC mit der Endung `.claims`.
+Allgemeine Regeln, die fehlen: Aufforderung + Geldbetrag; Guthabenkarte + „kaufe/schick“; „Freigeben/bestätigen“ + Bank; Geld/Karte + „holt ab“ in allen Sprachen; Adresse mit beliebiger Endung statt fester Endungsliste; Drohung + „zahlen“. Ausgeschrieben gehört das als „Unklar“, nicht als „Vorsicht“.
+
+### Mängel
+**M1, mittel: Finden Netz und KI nichts, fehlt „Nichts zahlen, erst selbst nachfragen“.**
+- Gerechnet, vorgelesen wird: „Nichts Auffälliges gefunden. Das ist keine Garantie. Im Zweifel fragen Sie nach.“ und „Kommt Ihnen etwas komisch vor? Dann fragen Sie jemanden …“. Das steht groß in Grün. Der feste Rat `scam.fixed` kommt nur bei „Vorsicht“ und „Unklar“ (`isSuspicious`, NoteScreen:201, Models `spokenParts`, `shareText`). Wem nichts komisch vorkommt, dem hilft der Satz nicht; genau diese Person wird betrogen.
+- Ohne KI (kein Netz, keine Zustimmung, Gratis-Fragen verbraucht) und ohne Fund kommt nur die Fehlermeldung oder die Bezahlseite, ebenfalls ohne diesen Rat. Das trifft nach der Messung etwa jede vierte Betrugsnachricht.
+- Häufigkeit: selten mit KI, regelmäßig ohne KI. Folge: Geldverlust.
+- **Lösung:** ein kurzer fester Satz bei jedem Ergebnis und bei jeder Meldung ohne Antwort auf „Betrug?“: „Geht es um Geld, Codes oder einen Link? Nichts zahlen, nichts antippen, erst selbst nachfragen.“ Ersetzt dort `net.todo.ask`, kommt nicht dazu. Grün durch eine neutrale Farbe ersetzen.
+- **Test:** `spokenParts` und `shareText` bei `likely_harmless` enthalten den Satz; Ablauf ohne Verbindung mit unverdächtigem Text zeigt ihn.
+
+**M2, mittel: Geläufige Notfall- und Krisensätze werden nicht erkannt.**
+- Eigene Sätze: Notfall 21 von 27 erkannt, Krise 11 von 21; zweite Runde Notfall 7 von 15, Krise 8 von 16.
+- Ohne Tippfehler verfehlt: „Meine Frau ist zusammengebrochen“, „Mein Mann hat starke Herzschmerzen“, „Ich blute sehr stark am Bein“, „Jemand bricht gerade bei mir ein“, „My wife collapsed“, „My chest hurts“, „Me duele el pecho“; „Ich habe keine Lust mehr zu leben“, „Es wäre besser, wenn ich tot wäre“, „Ich mag nicht mehr“, „I want to end it all“, „I don't want to be here anymore“, „J'en ai marre de vivre“. Auch Tippfehler („umgekipt“, „umbrigen“, „nicht mer leben“).
+- Mit KI fängt sie das meist auf. Ohne Verbindung, ohne Zustimmung oder nach drei Fragen erscheint die Bezahlseite oder eine Fehlermeldung ohne Notruf.
+- **Lösung:** Sätze ergänzen; ein Buchstabe Abweichung bei langen Wörtern erlauben; dazu unabhängig von Wörtern: bei jeder Meldung ohne Antwort in „Fragen“ eine kleine Zeile „In Not? 112 anrufen“, und Bezahlseite nach verbrauchten Fragen nicht von selbst öffnen.
+- **Test:** obige Sätze; Ablauf nach drei Fragen mit unbekanntem Notfallsatz zeigt die Notruf-Zeile.
+
+**M3, mittel, neu durch Lauf 1: Fehlercodes werden als geheim unkenntlich gemacht.**
+- „Mein Drucker zeigt Fehlercode 5100“ wird zu „Fehlercode •••“, ebenso „Fernseher Fehlercode 2050“, „Die Waschmaschine zeigt den Code 1823“, „error code 5100“. Die KI kann nicht antworten, die Frage zählt trotzdem, und die App behauptet, es seien geheime Angaben. Geräte-Hilfe ist Kernnutzen.
+- Ursache: `\w*codes?` im ersten Muster von `SecretFilter.labelled`.
+- **Lösung:** Fehler-, Error-, QR-, Post-, PLZ-Code und Codes am Gerät ausnehmen; nur Code mit Bank, SMS, Bestätigung, Anmeldung oder „lautet/ist Ihr“ schwärzen.
+- **Test:** diese vier Sätze bleiben unverändert, „Ihr Code lautet 482913“ wird geschwärzt.
+
+**Klein**
+| Nr. | Befund | Lösung |
+|---|---|---|
+| k11 | Zusagen der KI bleiben in Gründen, „mehr“ und Titel stehen: „Alles in Ordnung“, „Das ist eine echte Nachricht von DHL“, „Klicken Sie ruhig auf den Link“, „Sie brauchen sich keine Sorgen zu machen“, „Nothing to worry about“ | Muster ergänzen; bei „Nichts Auffälliges“ Titel und Gründe fest aus der App |
+| k12 | Fehlalarm: „Mein Sohn hat eine neue Handynummer, er hat sie mir gestern beim Essen aufgeschrieben“ und „Mein Konto ist gesperrt, weil ich die PIN dreimal falsch eingegeben habe“ → „Vorsicht“ | höchstens „Unklar“ |
+| k13 | Falscher Krisenkasten bei „Ich bringe mich um den Schlaf“ und einem Film über Selbstmord; Notruf bei „Wie erkenne ich einen Schlaganfall?“ | hinnehmbar; „um den Schlaf“ ausnehmen |
+| k14 | „Mein Kennwort heisst Mausi1950“ bleibt lesbar („heißt“ fehlt) | ergänzen |
+| k15 | Serbien 112: Quellen uneins, Rettung ist überall 194. Peru 106 (SAMU) stimmt, gilt aber nur für den Rettungsdienst | RS auf 194 oder „örtlicher Notruf“ |
+| k16 | Bei „Vorsicht“ sagen fester Satz und erster KI-Rat oft dasselbe („nichts antippen“ / „Nicht auf den Link tippen“) | ersten Rat weglassen, wenn er den festen Satz wiederholt |
+
+### Punkte aus der ersten Prüfung
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 | teilweise | strengeres Urteil gewinnt, KI-Zusage in der Antwort wird ersetzt; Rest M1, k11 |
+| N2 | teilweise | Notruf vor Zustimmung, Netz, Zähler (gelesen); Rest M2. „Ich sterbe vor Lachen/Hunger“, „Handy ist tot“ kein Fehlalarm |
+| N3 | offen | Fassung 3 vor dem Hochladen veröffentlichen, sagt auch der Bauer |
+| N4 | bestanden (gelesen) | `demoResult` entfernt, ehrliche Meldung |
+| N5, k4 | bestanden | alle drei früheren Sätze und fünf weitere Folgen vollständig; Anhängen gelesen |
+| N6 | teilweise | bei „Vorsicht“/„Unklar“ fest da; Rest M1 |
+| N7 | bestanden | Rat zu Fachleuten und Unsicherheit in `spokenParts` |
+| N8 | bestanden für erkannte Sätze | bleibt auch bei KI „none“; Rest M2 |
+| N9 | bestanden mit M3 | PIN, TAN, IBAN, Konto geschwärzt; Telefonnummer, Betrag, Rechnungsnummer bleiben |
+| N10 | bestanden | 29 von 30 Alltagsfragen bleiben Fragen, Betrugsfragen werden geprüft (gelesen) |
+| k1–k3, k5–k10 | bestanden (k3 teilweise, siehe M2; k7 Anschrift und E-Mail weiter Platzhalter) | gelesen, k9 im Rezept |
+
+Drei geänderte Test-Erwartungen: alle richtig, keine abgeschwächt (Notruf ohne Land, Vorlese-Folge, Frage mit „caution“ wird Prüfung). `testNetFindsEveryKnownScam` prüft nur Nachrichten, an denen das Netz nachgebessert wurde; er belegt keine Erkennung neuer.
+Nachgerechnet: Proxy 107 von 107, `check_strings.py` „Übersetzungen OK“. Notrufnummern im Netz nachgesehen: Peru, Uruguay, Ecuador, Albanien passen, Serbien k15.
+Warnungen hintereinander: höchstens ein Notfall- und ein Krisenkasten, beim Betrugs-Check ein fester Satz; nicht zu viel, außer k16.
+
+**Verlorene Funktionen:** keine.
+
+**Nicht prüfbar:** Ob die App mit Xcode baut (Lauf 52198005003 wartete noch auf einen Mac; Übersetzungen und Proxy darin grün); in den Ansichten beim Lesen keinen Typfehler gefunden. Ablauf-Tests, Texterkennung auf Fotos, Güte der KI, echte Sprechpausen. Wartet auf Fotos: Lauf 52198005014.
