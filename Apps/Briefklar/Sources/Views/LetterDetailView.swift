@@ -7,6 +7,7 @@ struct LetterDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(\.today) private var today
     @Bindable var item: LetterCase
     @Binding var path: [Stop]
 
@@ -36,6 +37,7 @@ struct LetterDetailView: View {
         .task {
             guard !loaded, !isGone else { return }
             images = item.pages.compactMap { UIImage(data: $0) }
+            arrange()
             loaded = true
         }
         .onDisappear {
@@ -65,8 +67,12 @@ struct LetterDetailView: View {
                            onOpen: { path.append($0) }, onFinish: close)
             }
         }
-        .task(id: "\(item.modelContext == nil ? "" : item.reminderKey)|\(path.count)") {
+        // Steht eine andere Frist vorn, gehört auch ein anderer Ausschnitt aus dem Foto dazu.
+        .id(analysis.deadline.kind + analysis.deadline.quote)
+        .task(id: "\(item.modelContext == nil ? "" : item.reminderKey)|\(path.count)|\(Letters.dayString(today))") {
             guard !isGone, !isDoomed else { return }
+            // Nur solange keine Unterseite offen ist: Sie zählt die weiteren Fristen.
+            if path.count <= 1 { arrange() }
             let state = await ReminderPlan.sync(item)
             if !Task.isCancelled { reminder = state }
         }
@@ -82,6 +88,11 @@ struct LetterDetailView: View {
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive, action: delete)
         }
+    }
+
+    /// Die Frist nach vorn, um die es heute geht: Eine verstrichene verdrängt nie eine kommende.
+    private func arrange() {
+        if item.arrange(now: today) { try? context.save() }
     }
 
     private var notes: some View {
@@ -212,6 +223,54 @@ struct DeadlineEditor: View {
                 // Ohne Frist bleibt der Schalter aus: „Sichern“ darf kein Datum erfinden.
                 hasDeadline = item.deadline != nil
                 date = item.deadline ?? .now
+            }
+        }
+    }
+}
+
+/// Datum, das oben auf dem Brief steht. Damit gilt wieder das sichere Datum statt der eigenen Angabe zum Ankunftstag.
+struct LetterDateEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Bindable var item: LetterCase
+    let onSave: () -> Void
+
+    @State private var date = Date.now
+    /// Vorher ist nichts gewählt: Der Kalender steht nur auf einem Tag, den niemand angetippt hat.
+    @State private var isPicked = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker(T("letterdate.title"), selection: Binding(get: { date }, set: { date = $0; isPicked = true }),
+                               in: ...item.createdAt, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .tint(Palette.ink)
+                        .environment(\.locale, AppLang.locale)
+                } header: {
+                    Text(T("letterdate.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).textCase(nil)
+                } footer: {
+                    Text(T("letterdate.body"))
+                }
+            }
+            .navigationTitle(T("letterdate.move"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("editor.save")) {
+                        item.setLetterDate(Letters.noon(date))
+                        onSave()
+                        dismiss()
+                    }
+                    .disabled(!isPicked)
+                }
+            }
+            .onAppear {
+                date = item.ownLetterDate ?? item.createdAt
+                isPicked = item.ownLetterDate != nil
             }
         }
     }

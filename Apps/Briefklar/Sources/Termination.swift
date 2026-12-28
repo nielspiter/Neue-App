@@ -7,7 +7,8 @@ import Foundation
 /// gerichtliche Aufkündigung (§ 33 MRG). CH: Anfechtung in 30 Tagen (Art. 273 OR).
 /// Bewusst kein gerechnetes Datum: Ob und ab wann die Frist läuft, hängt vom Einzelfall ab.
 enum Termination {
-    enum Kind: Equatable { case job, home }
+    /// `open`: Ob Arbeit oder Wohnung, weiß die App nicht.
+    enum Kind: Equatable { case job, home, open }
 
     // MARK: Erkennen: ganze Wörter und ihr Zusammenhang, acht Sprachen
 
@@ -100,6 +101,7 @@ enum Termination {
     private static let leases = #"mietverhältnis|mietvertrag|tenancy|\blease\b|rental (?:contract|agreement)|\bbail\b|contrat de location|contratto d(?:i |')affitto|locazione|contrato de alquiler|arrendamiento|arrendamento|huurovereenkomst|huurcontract|\bde huur\b|umow\p{L}+ najmu|\bnajem|\bnajmu"#
     private static let homes = #"wohnung\b|\bflat\b|apartment|\bhome\b|\bproperty\b|logement|appartement|appartamento|alloggio|vivienda|\bpiso\b|habitação|\bcasa\b|apartamento|woning|mieszkani|\blokal"#
     private static let leaves = #"\bräum(?:en|ung|e|t)?\b|geräumt|\bausziehen|auszuziehen|verlassen|herausgeben|herauszugeben|move out|vacate|\bleave\b|quitter|\bdevez partir\b|libérer|expuls|lasciare|liberare|sfratt|rilasci|desaloj|abandonar|\bdejar|desahuci|desocup|\bsair\b|deixar|despej|verlaten|ontruim|opuści|opuszcz|opróżn|eksmis|wyprowadz"#
+    private static let jobWords = Pattern(jobs), leaseWords = Pattern(leases)
     private static let jobEnds = pair(ends, jobs), leaseEnds = pair(ends, leases), homeLeft = pair(leaves, homes)
     /// Nur ein Nebenraum oder nur für kurze Zeit.
     private static let sideRoom = Pattern(
@@ -134,51 +136,102 @@ enum Termination {
 
     /// Wie `asks`, auch nach der Antwort: Die Frage bleibt stehen, damit man sich umentscheiden kann.
     static func unsure(_ analysis: LetterAnalysis) -> Kind? {
-        guard let kind = side(analysis), !certain(analysis, kind) else { return nil }
-        // Die KI liest den ganzen Brief und meldet auch Umschreibungen, die keine Wortliste kennt. Ihre Meldung führt nur zur Frage, ein „nein“ entwarnt nie.
-        if isReported(analysis) { return kind }
+        let known = side(analysis)
+        if let known, certain(analysis, known) { return nil }
+        // Die KI liest den ganzen Brief und meldet auch Umschreibungen, die keine Wortliste kennt. Ihre Meldung führt immer zur Frage,
+        // bei jedem Thema und Absender; ein „nein“ entwarnt nie.
+        if isReported(analysis) { return known ?? topicKind(analysis) ?? .open }
+        if let known { return sounds(analysis, known) ? known : nil }
+        // Thema Arbeit oder Wohnen bei Anwalt, Bank oder Amt: Auch eine klare Kündigung wird hier nur gefragt, nicht behauptet.
+        if let kind = topicKind(analysis) { return certain(analysis, kind) || sounds(analysis, kind) ? kind : nil }
+        guard isOpenSender(analysis) else { return nil }
+        // Firma oder „sonstige“ ohne passendes Thema: nur wenn Arbeit oder Wohnung im Text vorkommt.
+        return ([(Kind.job, jobWords), (Kind.home, leaseWords)] as [(Kind, Pattern)]).first { kind, words in
+            sentences(analysis).contains(where: words.hits) && certain(analysis, kind)
+        }?.0
+    }
+
+    /// Klingt nach einer Kündigung, sagt es aber nicht.
+    private static func sounds(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool {
         let sentences = sentences(analysis)
-        guard !sentences.contains(where: ownOrGone.hits) else { return nil }
+        guard !sentences.contains(where: ownOrGone.hits) else { return false }
         let words = kind == .job ? askJob : askHome
-        let hit = sentences.contains { sentence in
+        return sentences.contains { sentence in
             guard words.hits(sentence), !threat.hits(sentence), !goesOn.hits(sentence), kind == .home ? !shortTime.hits(sentence) : !breakEnds.hits(sentence) else { return false }
             return !isAboutOthers(sentence) && (kind == .job || !sideRoom.hits(sentence) || wholeHome.hits(sentence))
         }
-        return hit ? kind : nil
     }
 
     private static func isAboutOthers(_ sentence: String) -> Bool { otherContract.hits(sentence) || (otherThing.hits(sentence) && !reader.hits(sentence)) }
 
     /// Sicher erkannt, oder der Nutzer hat bestätigt, dass ihm gekündigt wird.
     static func kind(of analysis: LetterAnalysis) -> Kind? {
-        guard let kind = side(analysis) else { return nil }
-        if certain(analysis, kind) { return kind }
-        return analysis.toldTermination == true ? kind : nil
+        if let kind = side(analysis), certain(analysis, kind) { return kind }
+        guard analysis.toldTermination == true else { return nil }
+        return analysis.toldKind ?? side(analysis) ?? topicKind(analysis) ?? .open
     }
 
     /// Was die Seite anbietet, solange die App nicht selbst sicher ist.
     enum Offer: Equatable {
-        /// „Geht es um eine Kündigung?“ mit Ja und Nein.
+        /// Klingt danach oder die KI meldet es: die Frage mit der Erklärung, warum die App fragt.
         case question(Kind)
-        /// Nichts klingt danach: nur ein Satz zum Antippen, falls es doch eine ist. Keine Wortliste kennt jede Umschreibung.
-        case link
+        /// Nichts klingt danach, aber der Absender könnte kündigen: dieselbe Frage mit Grund. Keine Wortliste kennt jede Umschreibung.
+        case notice(Kind)
+        /// Sicher etwas anderes, zum Beispiel eine Lohnabrechnung: nur ein Satz zum Antippen.
+        case link(Kind)
+
+        var kind: Kind {
+            switch self {
+            case .question(let kind), .notice(let kind), .link(let kind): return kind
+            }
+        }
     }
 
     static func offer(_ analysis: LetterAnalysis) -> Offer? {
-        guard let kind = side(analysis), !certain(analysis, kind) else { return nil }
-        return analysis.toldTermination == true || unsure(analysis) != nil ? .question(kind) : .link
+        if let kind = side(analysis), certain(analysis, kind) { return nil }
+        if let kind = unsure(analysis) { return .question(kind) }
+        if analysis.toldTermination == true { return .question(side(analysis) ?? topicKind(analysis) ?? .open) }
+        guard let kind = side(analysis) ?? topicKind(analysis) ?? (isOpenSender(analysis) ? .open : nil) else { return nil }
+        return isHarmless(analysis, kind) ? .link(kind) : .notice(kind)
     }
 
     private static func isReported(_ analysis: LetterAnalysis) -> Bool { ["possible", "yes"].contains(analysis.terminationRaw ?? "") }
 
+    /// Firma, „sonstige“ und alles, was die App nicht als feste Stelle kennt.
+    private static func isOpenSender(_ analysis: LetterAnalysis) -> Bool { !knownSenders.contains(analysis.sender.kind) }
+    private static let knownSenders: Set<String> = ScamCheck.officialKinds.union(["insurer", "bank", "debt_collector", "utility", "school", "landlord", "employer"])
+
+    /// Arbeit oder Wohnung, wenn Absender oder Thema es sicher sagen: Hier darf die App eine Kündigung auch selbst erkennen.
     private static func side(_ analysis: LetterAnalysis) -> Kind? {
-        let sender = analysis.sender.kind, topic = analysis.help.topic
-        // Meldet die KI eine Kündigung, zählt das Thema auch bei Anwalt, Inkasso oder Amt als Absender.
-        let isOpenSender = ["other", "court"].contains(sender) || isReported(analysis)
-        if sender == "employer" || (topic == "labour" && isOpenSender) { return .job }
-        if sender == "landlord" || (topic == "tenancy" && isOpenSender) { return .home }
-        return nil
+        let sender = analysis.sender.kind
+        if sender == "employer" { return .job }
+        if sender == "landlord" { return .home }
+        return isOpenSender(analysis) || sender == "court" ? topicKind(analysis) : nil
     }
+
+    /// Das Thema zählt bei jedem Absender, auch bei Anwalt, Inkasso oder Amt. Dort führt es aber nur zur Frage.
+    private static func topicKind(_ analysis: LetterAnalysis) -> Kind? {
+        analysis.help.topic == "labour" ? .job : analysis.help.topic == "tenancy" ? .home : nil
+    }
+
+    /// Fest erkannte harmlose Briefe. Geprüft wird nur, wenn nichts nach Kündigung klingt und die KI keine meldet.
+    private static func isHarmless(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool {
+        let texts = sentences(analysis)
+        if texts.contains(where: ownOrGone.hits) || texts.contains(where: harmless.hits) { return true }
+        // Rechnung oder Termin von einer Firma. Bei Arbeitgeber und Vermieter genügt das nicht.
+        return kind == .open && (["pay", "appear"].contains(analysis.deadline.kind) || analysis.letterType == "bill")
+    }
+
+    private static let harmless = Pattern(
+        // Lohn, Urlaub, Feiern, Bescheinigungen
+        #"\b(?:lohn|gehalts|entgelt|verdienst|bezüge)\p{L}*(?:abrechnung|zettel|bescheinigung|erhöhung)\p{L}*|\bpay ?slip|\bpay (?:statement|rise|raise)|\bbulletin de (?:paie|salaire)|\bnómina\b|\bbusta paga|\brecibo de vencimento|\bloonstrook|\bsalarisstrook|\bpasek (?:płac|wypłat)"#,
+        #"\burlaub\p{L}*\b.{0,40}\bgenehmigt|\bbetriebs(?:versammlung|feier|ausflug|ferien)|\b(?:sommer|weihnachts|firmen)\p{L}*(?:fest|feier)\b|\bholiday (?:request )?(?:is |has been )?approved|\b(?:christmas|summer) party|\bfête (?:de noël|d[’']été)|\bfiesta de (?:navidad|verano)|\bfesta (?:di natale|aziendale|de natal)|\bkerstfeest|\bimpreza firmowa"#,
+        // Miete, Nebenkosten, Arbeiten am Haus
+        #"\bmieterhöhung|\bmiete\b.{0,30}\b(?:steigt|erhöh\p{L}*)|\b(?:neben|betriebs|heiz)kosten\p{L}*|\bmodernisierung\p{L}*|\brent increase|\brent (?:will )?(?:go|goes|going) up|\bservice charges?\b|\b(?:hausse|augmentation) d[eu] loyer|\bloyer augmente|\bdécompte des? charges"#,
+        #"\bsubida del alquiler|\baumento (?:del affitto|dell['’]affitto|da renda|del canone)|\bspese condominiali|\bhuurverhoging|\bservicekosten|\bpodwyżk\p{L}* czynszu|\brozliczenie (?:mediów|kosztów)"#,
+        #"\b(?:handwerker|monteur|schornsteinfeger)\p{L}* (?:kommt|kommen)|\bschornsteinfeger|\bkaution\b.{0,30}\bzurück|\b(?:gehalt|lohn)\b.{0,30}\bsteigt|\bzähler(?:ablesung|wechsel|tausch|stand)\p{L}*|\bablesung\b|\btreppenhausreinigung|\bhausordnung"#,
+        // Werbung, Spenden, Einladungen
+        #"\bwerbung\b|\bwirbt\b|\bnewsletter\b|\brabatt|\bspende(?:n|nquittung)?\b|\beinladung zu[rm]?\b|\badvertis\p{L}+|\bdiscount\b|\bpublicité\b|\bpublicidad\b|\bpubblicità\b|\breclame\b|\breklama\b|\bdonation\b"#)
 
     private static func sentences(_ analysis: LetterAnalysis) -> [String] {
         let parts = [analysis.subject, analysis.inOneSentence, analysis.summary, analysis.deadline.quote] + analysis.keyPoints
@@ -207,12 +260,34 @@ enum Termination {
 
     static func applies(to analysis: LetterAnalysis) -> Bool { kind(of: analysis) != nil }
 
-    static func title(_ kind: Kind = .job) -> String { kind == .job ? T("termination.title") : T("termination.home.title") }
+    static func title(_ kind: Kind = .job) -> String {
+        T(kind == .job ? "termination.title" : kind == .home ? "termination.home.title" : "termination.open.title")
+    }
 
-    static func question(_ kind: Kind) -> String { T(kind == .job ? "termination.ask.job" : "termination.ask.home") }
+    static func question(_ kind: Kind) -> String {
+        T(kind == .job ? "termination.ask.job" : kind == .home ? "termination.ask.home" : "termination.ask.open")
+    }
+
+    /// „Ist das eine Kündigung? Dann zählen oft nur drei Wochen.“ Der Grund, warum sich das Antworten lohnt, je Land und Art.
+    /// Arbeit: DE drei Wochen (§ 4 KSchG), AT ein bis zwei Wochen (§ 105 ArbVG), CH vor dem Ende der Kündigungsfrist (Art. 336b OR).
+    /// Wohnung: AT vier Wochen (§ 33 MRG), CH 30 Tage (Art. 273 OR), DE verschieden, deshalb allgemein.
+    static func reason(country: String, kind: Kind) -> String {
+        let reason: String
+        switch (kind, country) {
+        case (.job, "AT"): reason = T("termination.reason.weeks12")
+        case (.job, "CH"): reason = T("termination.reason.notice")
+        case (.home, "AT"): reason = T("termination.reason.weeks4")
+        case (.home, "CH"): reason = T("termination.reason.days30")
+        case (.home, _): reason = T("termination.reason.short")
+        case (.open, "AT"), (.open, "CH"): reason = T("termination.reason.few")
+        case (.job, _), (.open, _): reason = T("termination.reason.weeks3")
+        }
+        return T("termination.ask.title") + " " + reason
+    }
 
     static func text(country: String, kind: Kind = .job) -> String {
         switch (kind, country) {
+        case (.open, _): return T("termination.open")
         case (.job, "AT"): return T("termination.AT")
         case (.job, "CH"): return T("termination.CH")
         case (.job, _): return T("termination.DE")

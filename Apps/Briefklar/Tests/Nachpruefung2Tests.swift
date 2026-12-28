@@ -120,10 +120,10 @@ final class Nachpruefung2Tests: XCTestCase {
                 let demands = ![.court, .objection, .undated].contains(what)
                 let hides = demands && (doubt == .two || [.voucher, .link].contains(doubt) && what != .appear) || doubt == .weak && what == .pay
                 XCTAssertEqual(item.hidesDemand(analysis.deadline.kind), hides, name)
-                if headline.when != nil { XCTAssertEqual(headline.what == Headline.sentence(T("action.check")), hides, name) }
+                if headline.when != nil { XCTAssertEqual([T("action.check"), T("action.check.link")].map(Headline.sentence).contains(headline.what), hides, name) }
                 let move = NextMove.pick(for: item, analysis, asksReminder: true)
                 if what == .undated {
-                    XCTAssertEqual(move, .askArrival, name)
+                    XCTAssertEqual(move, .askLetterDate, name)
                 } else if !hides {
                     XCTAssertEqual(move, calmMove, name)
                 } else {

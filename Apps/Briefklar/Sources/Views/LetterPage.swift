@@ -39,6 +39,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @ViewBuilder let foot: Foot
 
     @State private var showPages = false
+    @State private var editsLetterDate = false
     @State private var cutout: LetterCutout?
     @State private var searched = false
     @State private var pageHeight: CGFloat = 0
@@ -91,6 +92,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .fullScreenCover(isPresented: $showPages) {
             PagesViewer(pages: images) { showPages = false }
         }
+        .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { try? context.save() } }
     }
 
     // MARK: Ansage
@@ -154,14 +156,14 @@ struct LetterPage<Extra: View, Foot: View>: View {
                     .font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
             }
             if day != nil {
-                Text(item.hidesDemand(analysis.deadline.kind) ? T("action.check").sentenceStart : actionText)
+                Text(item.hidesDemand(analysis.deadline.kind) ? item.checkText.sentenceStart : actionText)
                     .font(.post(fixed: min(actionSize, 42))).foregroundStyle(Palette.ink)
                 if !item.isClosed {
                     if isSafeDayOver, let day {
                         ForEach(Letters.safeLines(date: day, stated: plan.stated, letterDate: nil, now: today), id: \.self) { WarningText($0) }
                         arrivalRow.padding(.top, 10)
                     } else {
-                        Text(Letters.countdownText(daysLeft, isAppointment: isAppointment, isSafe: isSafe).sentenceStart)
+                        Text(countdown.sentenceStart)
                             .font(.post(size: 17, strong: daysLeft < 0)).foregroundStyle(Palette.ink)
                         // Bei Warnzeichen heißt es „erst prüfen“, nicht „handle bis“.
                         if isSafe, !item.hidesDemand(analysis.deadline.kind), let day {
@@ -169,13 +171,15 @@ struct LetterPage<Extra: View, Foot: View>: View {
                                 Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                             }
                         }
+                        if isOwnWord { Text(T("own.body")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) }
                     }
                 }
             } else {
                 Text(item.noDayText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
                 if !analysis.inOneSentence.isEmpty, !isDoubtful {
-                    Text(analysis.inOneSentence).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
-                        .readingDirection(of: analysis.inOneSentence)
+                    let sentence = LinkTask.safe(analysis.inOneSentence, in: analysis)
+                    Text(sentence).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                        .readingDirection(of: sentence)
                         .padding(.top, 14)
                 }
             }
@@ -196,6 +200,13 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 14)
+    }
+
+    /// Nur der angegebene Ankunftstag trägt das Datum: Das steht auch nach „Datum stimmt“ dabei.
+    private var isOwnWord: Bool { plan.isOwnWord && !item.deadlineManual }
+    private var countdown: String {
+        let left = Letters.countdownText(daysLeft, isAppointment: isAppointment, isSafe: isSafe)
+        return isOwnWord ? T("own.short", left) : left
     }
 
     private var daysLeft: Int { day.map { Letters.daysLeft(until: $0, now: today) } ?? 0 }
@@ -276,6 +287,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @ViewBuilder
     private var estimateRow: some View {
         if !isSafeDayOver { arrivalRow }
+        if isOwnWord { PostRow(title: T("letterdate.move"), detail: T("letterdate.row"), strong: true) { editsLetterDate = true } }
         if item.deadlineIsOpen {
             PostRow(title: T("row.unsure"), detail: T("row.unsure.sub"), strong: true) { onOpen(.part(.deadline)) }
         }
@@ -299,6 +311,11 @@ struct LetterPage<Extra: View, Foot: View>: View {
             line = T(isSame ? "row.objection.same" : "row.objection", Remedy.label(for: other), by)
         } else {
             line = by.sentenceStart
+        }
+        // Verstrichen, aber noch sichtbar: Vorn steht dann die Frist, die noch kommt.
+        let days = Letters.daysLeft(until: date, now: today)
+        if days < 0, !item.isClosed {
+            return "\(line), \(Letters.countdownText(days, isAppointment: other.kind == "appear", isSafe: plan.isSafe && !plan.isEstimated))"
         }
         // Gleicher Tag wie oben: Dass er geschätzt ist, sagt schon die erste Zeile.
         let isSaidAbove = isSame && item.deadlineIsOpen && !item.isClosed
@@ -381,6 +398,7 @@ struct MainButton: View {
 
     @State private var showCalendar = false
     @State private var editDeadline = false
+    @State private var editsLetterDate = false
 
     private var move: NextMove { NextMove.pick(for: item, analysis, asksReminder: offersReminder && reminder == .ask) }
     /// Bis klar ist, ob schon erinnert wird, steht keine Beschriftung da, die gleich wieder wechselt.
@@ -394,6 +412,7 @@ struct MainButton: View {
             .sheet(isPresented: $editDeadline) {
                 DeadlineEditor(item: item) { try? context.save() }
             }
+            .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item) { try? context.save() } }
             .sheet(isPresented: $showCalendar) { LetterCalendar(item: item, analysis: analysis) { showCalendar = false } }
     }
 
@@ -409,6 +428,7 @@ struct MainButton: View {
         case .reply: onOpen(.part(.reply))
         case .addDeadline: editDeadline = true
         case .askArrival: onOpen(.part(.receipt))
+        case .askLetterDate: editsLetterDate = true
         case .finish: onFinish()
         }
     }
@@ -421,13 +441,13 @@ struct LetterCalendar: View {
     let onClose: () -> Void
 
     private var title: String {
-        if item.deadlineIsOpen { return T("calendar.title.open", item.title) }
+        if item.deadlineIsOpen || item.dueDates.first?.isOwnWord == true { return T("calendar.title.open", item.title) }
         return analysis.deadline.kind == "appear" ? T("calendar.title.appear", item.title) : T("calendar.title", item.title)
     }
 
     var body: some View {
         if let date = item.deadline {
-            CalendarSheet(title: title, date: date, time: item.mainTime, notes: item.hidesDemand(analysis.deadline.kind) ? T("scam.advice") : analysis.deadline.description, onClose: onClose)
+            CalendarSheet(title: title, date: date, time: item.mainTime, notes: item.hidesDemand(analysis.deadline.kind) ? T("scam.advice") : LinkTask.safe(analysis.deadline.description, in: analysis), onClose: onClose)
                 .ignoresSafeArea()
         }
     }
@@ -577,31 +597,57 @@ struct RemedyChoice: View {
     }
 }
 
-/// Klingt nach einer Kündigung, sagt es aber nicht klar: Der Nutzer liest am Brief nach. Bei „Ja“ kommt der feste Hinweis mit den kurzen Fristen.
+/// Könnte eine Kündigung sein: Die Frage steht groß da, mit dem Grund, warum sie zählt. Bei „Ja“ kommt der feste Hinweis mit den kurzen Fristen.
+/// Bei sicher harmlosen Briefen bleibt nur ein Satz zum Antippen.
 struct TerminationQuestion: View {
     @Environment(\.modelContext) private var context
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
 
     var body: some View {
-        if !item.isClosed, Termination.offer(analysis) == .link {
-            Button(T("termination.report")) {
-                item.answer(isTermination: true)
-                try? context.save()
+        if !item.isClosed, let offer = Termination.offer(analysis) {
+            let reason = Termination.reason(country: item.rulesCountry, kind: offer.kind)
+            if isSmall(offer) {
+                Button(T("termination.report", reason)) { answer(offer.kind == .job ? "job" : offer.kind == .home ? "home" : "yes") }
+                    .buttonStyle(.textLink)
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(reason).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                    if case .question(let kind) = offer {
+                        Text(Termination.question(kind)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                    }
+                    ChoiceRows(options: options(offer.kind), selection: Binding(get: { selected(offer.kind) }, set: { answer($0) }))
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.textLink)
-        } else if !item.isClosed, case .question(let kind)? = Termination.offer(analysis) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("termination.ask.title")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
-                Text(Termination.question(kind)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
-                ChoiceRows(options: [Choice(id: "yes", title: T("termination.ask.yes")), Choice(id: "no", title: T("termination.ask.no"))],
-                           selection: Binding(get: { analysis.toldTermination.map { $0 ? "yes" : "no" } ?? "" }, set: {
-                    item.answer(isTermination: $0 == "yes")
-                    try? context.save()
-                }))
-            }
-            .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Wirkt der Brief verdächtig, steht die Warnung vorn, nicht die Frage ohne Anlass.
+    private func isSmall(_ offer: Termination.Offer) -> Bool {
+        switch offer {
+        case .question: return false
+        case .notice: return item.isSuspicious && analysis.toldTermination == nil
+        case .link: return analysis.toldTermination == nil
+        }
+    }
+
+    /// Weiß die App nicht, ob es um Arbeit oder Wohnung geht, fragt sie das gleich mit: Davon hängt ab, was dann gilt.
+    private func options(_ kind: Termination.Kind) -> [Choice] {
+        let yes = kind == .open ? [Choice(id: "job", title: T("termination.ask.yes.job")), Choice(id: "home", title: T("termination.ask.yes.home"))]
+            : [Choice(id: "yes", title: T("termination.ask.yes"))]
+        return yes + [Choice(id: "no", title: T("termination.ask.no"))]
+    }
+
+    private func selected(_ kind: Termination.Kind) -> String {
+        guard let told = analysis.toldTermination else { return "" }
+        guard told else { return "no" }
+        return kind != .open ? "yes" : analysis.toldKind == .job ? "job" : analysis.toldKind == .home ? "home" : ""
+    }
+
+    private func answer(_ id: String) {
+        item.answerTermination(id)
+        try? context.save()
     }
 }
 

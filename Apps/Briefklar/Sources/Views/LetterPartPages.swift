@@ -75,7 +75,7 @@ struct LetterPartView: View {
         let deadline = analysis.otherDeadlines[index]
         return SubPage(title: deadline.kind == "objection" ? T("row.disagree") : Letters.deadlineKindLabel(deadline.kind).sentenceStart, onBack: onBack) {
             if item.hidesDemand(deadline.kind) { ScamBlock(item: item, analysis: analysis) }
-            OtherDeadline(deadline: deadline, letterDate: analysis.letterDay(now: item.createdAt), plan: item.rule(for: deadline, in: analysis), hidesDemand: item.hidesDemand(deadline.kind), isFound: isFound(index + 1), hasPhoto: hasPhoto)
+            OtherDeadline(deadline: deadline, about: LinkTask.safe(deadline.description, in: analysis), letterDate: analysis.letterDay(now: item.createdAt), plan: item.rule(for: deadline, in: analysis), hidesDemand: item.hidesDemand(deadline.kind), isFound: isFound(index + 1), hasPhoto: hasPhoto)
             if item.receivedAt == nil, item.receiptDeadline(in: analysis) != nil, item.rule(for: deadline, in: analysis).asksForReceipt {
                 let needsDay = item.rule(for: deadline, in: analysis).needsDay
                 PostRow(title: T("receipt.title"), detail: needsDay ? T("row.receipt.needed") : T("row.receipt.optional"), strong: needsDay) { onOpen(.part(.receipt)) }.padding(.top, 20)
@@ -147,7 +147,7 @@ struct WordsPage: View {
                     .padding(.top, 20)
                 }
                 if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 20) }
-                if Termination.offer(analysis) != .link { TerminationQuestion(item: item, analysis: analysis).padding(.top, 20) }
+                TerminationQuestion(item: item, analysis: analysis).padding(.top, 20)
                 if !item.steps.isEmpty {
                     // Auch die Schritte können zum Zahlen auffordern: Sie stehen noch einmal klar unter „Das behauptet der Brief“.
                     if isDoubtful { ClaimHeading().padding(.top, 24) }
@@ -232,18 +232,30 @@ enum Spoken {
     static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String, checked: Set<String> = [], isDoubtful: Bool, due: String = "") -> String {
         let signs = ScamCheck.warnings(for: analysis, country: country, checked: checked)
         let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
-        let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" }
-            ?? Termination.asks(analysis).map { "\(T("termination.ask.title")) \(Termination.question($0))" } ?? ""
+        let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" } ?? question(analysis, country: country)
         let points = detailed ? analysis.keyPoints : []
         let parts: [String]
         // Schon ein einziges Zeichen steht vor allem anderen.
         let warning = signs.isEmpty ? [] : [Headline.sentence(T("scam.title"))] + signs.map(Headline.sentence) + [T("scam.advice")]
+        // Amt mit Link oder Code: der sichere Weg vor dem, was der Brief verlangt.
+        let link = LinkTask.isOfficial(analysis) ? signs.isEmpty ? T("scam.officialLink") : T("scam.openYourself") : ""
         if isDoubtful {
-            parts = warning + [due, notice, T("scam.claim") + ":", analysis.summary, ignored] + points
+            parts = warning + [link, due, notice, T("scam.claim") + ":", analysis.summary, ignored] + points
         } else {
-            parts = warning + [analysis.inOneSentence, notice, analysis.summary, ignored] + points
+            parts = warning + [link, LinkTask.isNamed(analysis.inOneSentence) && !link.isEmpty ? "" : analysis.inOneSentence, notice, analysis.summary, ignored] + points
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// Dieselbe Frage mit Grund wie auf der Seite, solange sie offen ist.
+    private static func question(_ analysis: LetterAnalysis, country: String) -> String {
+        guard analysis.toldTermination == nil, let offer = Termination.offer(analysis) else { return "" }
+        let reason = Termination.reason(country: country, kind: offer.kind)
+        switch offer {
+        case .question(let kind): return "\(reason) \(Termination.question(kind))"
+        case .notice: return reason
+        case .link: return ""
+        }
     }
 }
 
@@ -269,6 +281,7 @@ struct DeadlinePage: View {
     @Environment(\.today) private var today
     @State private var showCalendar = false
     @State private var editDeadline = false
+    @State private var editsLetterDate = false
 
     private var plan: DeadlineRules.Plan { item.rule(for: analysis.deadline, in: analysis) }
 
@@ -291,6 +304,7 @@ struct DeadlinePage: View {
             actions
         }
         .sheet(isPresented: $editDeadline) { DeadlineEditor(item: item, onSave: onSave) }
+        .sheet(isPresented: $editsLetterDate) { LetterDateEditor(item: item, onSave: onSave) }
         .sheet(isPresented: $showCalendar) { LetterCalendar(item: item, analysis: analysis) { showCalendar = false } }
     }
 
@@ -302,7 +316,7 @@ struct DeadlinePage: View {
             } else {
                 if plan.dateDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs")) }
                 if plan.periodDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs.period")) }
-                if let date = item.deadline, plan.isSafe, !item.deadlineIsOpen, !item.isClosed, !item.hidesDemand(deadline.kind) {
+                if let date = item.deadline, plan.isSafe, !item.deadlineIsOpen, !item.isClosed, !item.hidesDemand(analysis.deadline.kind) {
                     ForEach(Letters.safeLines(date: date, stated: plan.stated, letterDate: analysis.letterDay(now: item.createdAt), now: today), id: \.self) {
                         Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                     }
@@ -310,6 +324,7 @@ struct DeadlinePage: View {
                 if item.deadlineIsOpen, !plan.dateDiffers, !plan.periodDiffers { WarningText(T("deadline.other.check")) }
                 if !plan.calculation.isEmpty { note(plan.calculation) }
                 if !plan.statedCalculation.isEmpty { note(plan.statedCalculation) }
+                if plan.isOwnWord { WarningText(T("own.body")) }
                 if !plan.calculation.isEmpty && analysis.deadline.basis != "fixed_date" { note(T("deadline.rule", DeadlineRules.asOf)) }
                 if analysis.deadline.basis != "fixed_date" && QuotePeriod.countsWorkdays(analysis.deadline.quote) { note(T("deadline.workdays")) }
             }
@@ -328,6 +343,9 @@ struct DeadlinePage: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isSaved, !item.dueDates.isEmpty { ReminderRow(item: item) }
                 if item.receiptDeadline(in: analysis) != nil { PostRow(title: T("receipt.title")) { onOpen(.part(.receipt)) } }
+                if !item.deadlineManual, plan.isOwnWord || plan.needsDay || item.ownLetterDate != nil {
+                    PostRow(title: T("letterdate.move"), detail: item.ownLetterDate.map { T("letter.dated", $0.dayMonthYear).sentenceStart } ?? T("letterdate.row")) { editsLetterDate = true }
+                }
                 if item.deadline != nil { PostRow(title: T("deadline.calendar")) { showCalendar = true } }
                 if item.deadlineIsOpen {
                     PostRow(title: T("deadline.confirm"), strong: true) {
@@ -347,6 +365,8 @@ struct DeadlinePage: View {
 struct OtherDeadline: View {
     @Environment(\.today) private var today
     let deadline: LetterAnalysis.Deadline
+    /// Was bis dahin zu tun ist, ohne Link als Aufgabe.
+    let about: String
     var letterDate: Date?
     let plan: DeadlineRules.Plan
     /// Warnzeichen: nicht wiederholen, was der Brief verlangt.
@@ -370,9 +390,11 @@ struct OtherDeadline: View {
                 Text(T("hero.unclear")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink)
                 Text(plan.missingQuote ? T("deadline.notFound.body") : plan.needsDay ? LetterCase.needsDayText(plan) : T("deadline.noPeriod.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
             }
-            if !deadline.description.isEmpty, !hidesDemand {
-                Text(deadline.description).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: deadline.description)
+            if !about.isEmpty, !hidesDemand {
+                Text(about).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: about)
             }
+            if plan.isManual { Text(T("deadline.manual")).font(.post(size: 17)).foregroundStyle(Palette.ink) }
+            if plan.isOwnWord { Text(T("own.body")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) }
             QuoteText(quote: deadline.quote, isFound: isFound, hasPhoto: hasPhoto)
             if !plan.calculation.isEmpty { Text(plan.calculation).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
             if plan.periodDiffers { WarningText(T("deadline.differs.period")) }

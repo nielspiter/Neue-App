@@ -36,6 +36,8 @@ struct LetterAnalysis: Codable, Equatable {
     var terminationRaw: String?
     /// Antwort auf „Geht es um eine Kündigung?“. Steht nicht in der Antwort der KI, `LetterCase.analysis` setzt sie ein.
     var toldTermination: Bool?
+    /// Arbeit oder Wohnung, wenn der Nutzer das dazu gesagt hat.
+    var toldKind: Termination.Kind?
     /// Alle Fristen, die wichtigste zuerst.
     var allDeadlines: [Deadline] { [deadline] + otherDeadlines }
 
@@ -145,29 +147,37 @@ struct LetterAnalysis: Codable, Equatable {
     /// Brauchbar heißt: Ein Brief wurde erkannt und erklärt.
     var isUsable: Bool { isLetter && !summary.isEmpty }
 
-    /// Ordnet die Fristen: zuerst die nächste kommende, dann vergangene, dann unklare. So geht keine frühere Frist unter,
+    /// Ordnet die Fristen beim Speichern wie später auf Start, Liste und Hauptknopf (`order`). So geht keine frühere Frist unter,
     /// und eine genannte, aber unklare Frist wird nicht als „keine Frist“ gezeigt.
     func earliestDeadlineFirst(receivedAt: Date?, country: String, now: Date = .now) -> LetterAnalysis {
         guard !otherDeadlines.isEmpty else { return self }
-        func rank(_ deadline: Deadline) -> (Int, Date) {
-            let plan = DeadlineRules.plan(for: deadline, letterDate: dateOfLetter, senderKind: sender.kind,
-                                          receivedAt: receivedAt, country: country, now: now)
-            if let date = plan.date {
-                let due = DueDate(kind: deadline.kind, date: date, isOpen: plan.isEstimated, isSafe: plan.isSafe, stated: plan.stated)
-                return (due.isPast(now: now) ? 1 : 0, date)
-            }
-            return (plan.missingQuote || plan.noPeriod || plan.needsDay ? 2 : 3, .distantFuture)
-        }
-        let ranked = allDeadlines.enumerated().map { (index: $0.offset, deadline: $0.element, rank: rank($0.element)) }
-        let sorted = ranked.sorted { a, b in
-            if a.rank.0 != b.rank.0 { return a.rank.0 < b.rank.0 }
-            if a.rank.1 != b.rank.1 { return a.rank.1 < b.rank.1 }
-            return a.index < b.index
-        }.map { $0.deadline }
+        let all = allDeadlines
+        let order = Self.order(all.map { deadline in
+            (deadline.kind, DeadlineRules.plan(for: deadline, letterDate: dateOfLetter, senderKind: sender.kind, receivedAt: receivedAt, country: country, now: now))
+        }, now: now)
         var result = self
-        result.deadline = sorted[0]
-        result.otherDeadlinesRaw = Array(sorted.dropFirst()).filter { $0.kind != "none" }
+        result.deadline = all[order[0]]
+        result.otherDeadlinesRaw = order.dropFirst().map { all[$0] }.filter { $0.kind != "none" }
         return result
+    }
+
+    /// Welche Frist vorn steht: von heute an die nächste, dann die zuletzt verstrichene, dann eine Zahlung ohne lesbaren Tag,
+    /// dann ein verstrichenes Rechtsmittel (freiwillig, deshalb nie vor etwas Offenem), dann andere unklare.
+    static func order(_ rows: [(kind: String, plan: DeadlineRules.Plan)], now: Date) -> [Int] {
+        func rank(_ row: (kind: String, plan: DeadlineRules.Plan)) -> (Int, TimeInterval) {
+            guard let date = row.plan.date else {
+                let isUnclear = row.plan.missingQuote || row.plan.noPeriod || row.plan.needsDay
+                return (isUnclear ? row.kind == "pay" ? 2 : 4 : 5, 0)
+            }
+            if Letters.daysLeft(until: date, now: now) >= 0 { return (0, date.timeIntervalSince1970) }
+            return (row.kind == "objection" ? 3 : 1, -date.timeIntervalSince1970)
+        }
+        let ranks = rows.map(rank)
+        return rows.indices.sorted { a, b in
+            if ranks[a].0 != ranks[b].0 { return ranks[a].0 < ranks[b].0 }
+            if ranks[a].1 != ranks[b].1 { return ranks[a].1 < ranks[b].1 }
+            return a < b
+        }
     }
 
     var urgencyLevel: Urgency { Urgency(rawValue: urgency) ?? .medium }
@@ -240,13 +250,17 @@ struct DueDate: Equatable {
     var isSafe: Bool = false
     /// Ende nach der Angabe des Nutzers.
     var stated: Date?
+    /// Nur der angegebene Ankunftstag trägt dieses Datum, das Briefdatum fehlt. Das steht auch nach „Datum stimmt“ dabei.
+    var isOwnWord: Bool = false
+    /// Platz in `LetterAnalysis.allDeadlines`.
+    var index = 0
 
     var isAppointment: Bool { kind == "appear" }
 
     /// So lange nach dem sicheren Tag kann ein Brief gewöhnlich noch rechtzeitig sein (später Zustellversuch, Abholung).
     static let graceDays = 21
 
-    /// Wirklich vorbei? Nach dem sicheren Tag noch nicht: Bis dahin bleibt die Frist vorn und heißt „heute klären“.
+    /// Wirklich vorbei? Nach dem sicheren Tag noch nicht: Bis dahin heißt die Frist „heute klären“. Vor Kommendem steht sie trotzdem nie.
     func isPast(now: Date) -> Bool {
         let days = Letters.daysLeft(until: date, now: now)
         guard days < 0, isSafe else { return days < 0 }
@@ -291,8 +305,7 @@ final class LetterCase {
     /// Unsicher gelesene Werte, die der Nutzer am Brief bestätigt hat.
     var checkedData: Data?
 
-    init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil, country: String = Letters.country) {
-        let now = Date()
+    init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil, country: String = Letters.country, now: Date = .now) {
         self.createdAt = now
         self.sender = analysis.sender.name
         self.senderKind = analysis.sender.kind
@@ -314,7 +327,15 @@ final class LetterCase {
 
     var analysis: LetterAnalysis? {
         guard var result = decoded(LetterAnalysis.self, analysisData) else { return nil }
-        if let told = checkedValues.first(where: { $0.hasPrefix(Self.terminationKey) }) { result.toldTermination = told.hasSuffix("yes") }
+        if let told = checkedValues.first(where: { $0.hasPrefix(Self.terminationKey) })?.dropFirst(Self.terminationKey.count) {
+            result.toldTermination = told != "no"
+            result.toldKind = told == "job" ? .job : told == "home" ? .home : nil
+        }
+        // Vom Nutzer am Brief abgelesen: zählt vor dem, was die KI gelesen hat, und auch unter einem Balken.
+        if let day = ownLetterDate {
+            result.letterDate = Letters.dayString(day)
+            result.coveredRaw = result.coveredRaw?.filter { $0 != "letter_date" }
+        }
         let answers = checkedValues.filter { $0.hasPrefix(Self.remedyKey) }
         guard !answers.isEmpty else { return result }
         func answered(_ deadline: LetterAnalysis.Deadline) -> LetterAnalysis.Deadline {
@@ -332,7 +353,28 @@ final class LetterCase {
 
     /// „Geht es um eine Kündigung?“ Der Nutzer hat am Brief nachgelesen.
     func answer(isTermination: Bool) {
-        checkedValues = checkedValues.filter { !$0.hasPrefix(Self.terminationKey) }.union([Self.terminationKey + (isTermination ? "yes" : "no")])
+        answerTermination(isTermination ? "yes" : "no")
+    }
+
+    /// „Ja, meine Arbeit“ (job), „Ja, meine Wohnung“ (home), „Ja“ (yes) oder „Nein“ (no).
+    func answerTermination(_ answer: String) {
+        checkedValues = checkedValues.filter { !$0.hasPrefix(Self.terminationKey) }.union([Self.terminationKey + answer])
+    }
+
+    private static let letterDateKey = "letterdate:"
+
+    /// Datum, das der Nutzer oben auf dem Brief gelesen hat.
+    var ownLetterDate: Date? {
+        checkedValues.first { $0.hasPrefix(Self.letterDateKey) }.flatMap { Letters.parseDay(String($0.dropFirst(Self.letterDateKey.count))) }
+    }
+
+    /// Mit dem Briefdatum rechnet die App wieder den sicheren Tag, statt sich auf den Ankunftstag zu verlassen.
+    func setLetterDate(_ day: Date) {
+        checkedValues = checkedValues.filter { !$0.hasPrefix(Self.letterDateKey) }.union([Self.letterDateKey + Letters.dayString(day)])
+        guard !deadlineManual, let analysis else { return }
+        let plan = rule(for: analysis.deadline, in: analysis)
+        deadline = plan.date
+        deadlineConfirmed = !plan.isEstimated
     }
 
     private static let remedyKey = "remedy:"
@@ -362,7 +404,11 @@ final class LetterCase {
         set { checkedData = try? JSONEncoder().encode(newValue) }
     }
 
-    var steps: [LetterAnalysis.Step] { analysis?.steps ?? [] }
+    /// Die Schritte der KI. Einen Link oder Code nennt die App nie als Aufgabe.
+    var steps: [LetterAnalysis.Step] {
+        guard let analysis else { return [] }
+        return analysis.steps.map { LinkTask.safe($0, in: analysis) }
+    }
 
     var isClosed: Bool { closedAt != nil }
 
@@ -379,7 +425,60 @@ final class LetterCase {
             plan.dateDiffers = false
             plan.periodDiffers = false
         }
+        // Zählt die Frist ab dem Briefdatum und hat der Nutzer es selbst abgelesen, ist nichts mehr geschätzt.
+        if ownLetterDate != nil, plan.date != nil, !plan.asksForReceipt, deadline.basis != "fixed_date", !plan.periodDiffers { plan.isEstimated = false }
+        // Selbst eingetragen, als diese Frist noch vorn stand.
+        let own = Self.ownKey(deadline)
+        if let value = checkedValues.first(where: { $0.hasPrefix(own) }), let date = Letters.parseDay(String(value.dropFirst(own.count))) {
+            plan = DeadlineRules.Plan(date: date, isEstimated: false, calculation: "", asksForReceipt: false, isManual: true)
+        }
         return plan
+    }
+
+    private static func ownKey(_ deadline: LetterAnalysis.Deadline) -> String { "own:\(deadline.kind):\(deadline.quote):" }
+
+    /// Rechnungen aller Fristen in der Reihenfolge von `allDeadlines`; für die erste gilt, was auf der Seite steht.
+    private func rows(_ analysis: LetterAnalysis) -> [(kind: String, plan: DeadlineRules.Plan)] {
+        analysis.allDeadlines.enumerated().map { index, item in
+            var plan = rule(for: item, in: analysis)
+            if index == 0, deadline != nil || deadlineManual { plan = DeadlineRules.Plan(date: deadline, isEstimated: !deadlineConfirmed, calculation: "", asksForReceipt: false) }
+            return (item.kind, plan)
+        }
+    }
+
+    /// Die Frist, um die es jetzt geht: für Start, Liste und Hauptknopf dieselbe.
+    func leadIndex(now: Date) -> Int {
+        guard let analysis, !analysis.otherDeadlines.isEmpty else { return 0 }
+        return LetterAnalysis.order(rows(analysis), now: now).first ?? 0
+    }
+
+    /// Stellt die Frist nach vorn, um die es jetzt geht, damit Brief, Hauptknopf, Kalender und Start dieselbe nennen.
+    /// Die bisherige bleibt als Zeile im Brief, mit allem, was der Nutzer dazu bestätigt oder eingetragen hat.
+    @discardableResult
+    func arrange(now: Date = .now) -> Bool {
+        guard !isClosed, !(deadlineManual && deadline == nil), let analysis, var stored = decoded(LetterAnalysis.self, analysisData) else { return false }
+        let lead = leadIndex(now: now)
+        guard lead > 0 else { return false }
+        var all = stored.allDeadlines
+        let old = all[0], next = all.remove(at: lead)
+        all.insert(next, at: 0)
+        let plan = rule(for: analysis.allDeadlines[lead], in: analysis)
+        if let deadline, deadlineManual || deadlineConfirmed {
+            checkedValues.insert(deadlineManual ? Self.ownKey(old) + Letters.dayString(deadline) : Self.dateKey(old, deadline))
+        }
+        if var found = spots, found.count == all.count {
+            let spot = found.remove(at: lead)
+            found.insert(spot, at: 0)
+            spots = found
+        }
+        stored.deadline = next
+        stored.otherDeadlinesRaw = Array(all.dropFirst())
+        analysisData = try? JSONEncoder().encode(stored)
+        deadline = plan.date
+        deadlineConfirmed = !plan.isEstimated
+        deadlineManual = plan.isManual
+        checkedValues = checkedValues.filter { !$0.hasPrefix(Self.ownKey(next)) }
+        return true
     }
 
     private static func dateKey(_ deadline: LetterAnalysis.Deadline, _ date: Date) -> String {
@@ -404,7 +503,7 @@ final class LetterCase {
     }
 
     /// Ändert sich dieser Text, müssen die Mitteilungen neu geplant werden.
-    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") + (isDoubtful ? "?" : hasWarning ? "!" : "") }
+    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)\($0.isOwnWord ? "o" : "")" }.joined() + (isClosed ? "x" : "") + (isDoubtful ? "?" : hasWarning ? "!" : "") }
 
     /// Uhrzeit des Haupttermins. Hat der Nutzer den Tag selbst gesetzt, gilt die Uhrzeit aus dem Brief nicht mehr sicher.
     var mainTime: ClockTime? { deadlineManual ? nil : analysis?.deadline.time }
@@ -417,20 +516,29 @@ final class LetterCase {
             let plan = rule(for: analysis.deadline, in: analysis)
             result.append(DueDate(kind: analysis.deadline.kind, date: deadline, isOpen: !deadlineConfirmed,
                                   time: deadlineManual ? nil : analysis.deadline.time, quote: analysis.deadline.quote,
-                                  isSafe: plan.isSafe && !deadlineManual, stated: deadlineManual ? nil : plan.stated))
+                                  isSafe: plan.isSafe && !deadlineManual, stated: deadlineManual ? nil : plan.stated,
+                                  isOwnWord: plan.isOwnWord && !deadlineManual))
         }
-        for other in analysis.otherDeadlines {
+        for (index, other) in analysis.otherDeadlines.enumerated() {
             let plan = rule(for: other, in: analysis)
             if let date = plan.date { result.append(DueDate(kind: other.kind, date: date, isOpen: plan.isEstimated, time: other.time, quote: other.quote,
-                                                                 isSafe: plan.isSafe, stated: plan.stated)) }
+                                                                 isSafe: plan.isSafe, stated: plan.stated, isOwnWord: plan.isOwnWord, index: index + 1)) }
         }
         return result
     }
 
-    /// Die nächste Frist, die noch nicht vorbei ist; sind alle vorbei, die letzte.
+    /// Die nächste Frist von heute an; sind alle vorbei, die zuletzt verstrichene (`LetterAnalysis.order`).
+    /// `nil`, wenn vorn eine Zahlung ohne lesbaren Tag steht.
     func nextDue(now: Date = .now) -> DueDate? {
-        let sorted = dueDates.sorted { $0.date < $1.date }
-        return sorted.first { !$0.isPast(now: now) } ?? sorted.last
+        let lead = leadIndex(now: now)
+        return dueDates.first { $0.index == lead }
+    }
+
+    /// Vorn steht eine Frist, die der Brief nennt, die App aber nicht rechnen kann, obwohl es andere mit Tag gibt.
+    func unclearLead(now: Date) -> LetterAnalysis.Deadline? {
+        guard let analysis else { return nil }
+        let lead = leadIndex(now: now)
+        return lead > 0 && !dueDates.contains { $0.index == lead } ? analysis.allDeadlines[lead] : nil
     }
 
     func add(question: String, answer: String) {
@@ -546,8 +654,17 @@ final class LetterCase {
     var isTermination: Bool { analysis.map(Termination.applies) ?? false }
     /// Vielleicht eine Kündigung: Die App fragt, statt zu schweigen oder zu behaupten.
     var asksTermination: Bool { analysis.map { Termination.asks($0) != nil } ?? false }
+    /// „Kündigung? Bitte prüfen“ steht in der Liste, bis der Nutzer geantwortet hat. Wirkt der Brief verdächtig, geht die Warnung vor.
+    var wantsTerminationCheck: Bool {
+        guard !isClosed, let analysis, analysis.toldTermination == nil else { return false }
+        switch Termination.offer(analysis) {
+        case .question: return true
+        case .notice: return !isSuspicious
+        case .link, nil: return false
+        }
+    }
     /// Kein Tag, aber trotzdem ansehen: unklare Frist oder (vielleicht) Kündigung.
-    var needsLook: Bool { isUnclear || (deadline == nil && (isTermination || asksTermination)) }
+    var needsLook: Bool { isUnclear || (deadline == nil && (isTermination || wantsTerminationCheck)) }
     /// Warum hier kein Tag steht.
     var noDayText: String {
         switch mainDeadline {
@@ -564,8 +681,8 @@ final class LetterCase {
 
     /// Was statt eines Tages in Start und Liste steht.
     var noDayShort: String {
-        if let kind = analysis.flatMap(Termination.kind) { return kind == .job ? T("termination.short") : T("termination.home.short") }
-        if asksTermination { return T("termination.ask.short") }
+        if let kind = analysis.flatMap(Termination.kind) { return kind == .home ? T("termination.home.short") : T("termination.short") }
+        if wantsTerminationCheck, asksTermination || !isUnclear { return T("termination.ask.short") }
         return isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")
     }
 
@@ -577,13 +694,20 @@ final class LetterCase {
     /// Titel für Listen, Mitteilungen und Kalender, z. B. "Steuerbescheid 2025". Bei Warnzeichen neutral:
     /// Der Betreff könnte selbst die Zahlungsaufforderung sein.
     var title: String {
-        if hidesTitle { return T("title.check") }
+        if hidesTitle || namesLink { return T("title.check") }
         return subject.isEmpty ? sender : subject
     }
 
+    /// Der Betreff verlangt den Link oder Code: nie als Überschrift wiederholen.
+    private var namesLink: Bool { analysis.map { LinkTask.isNamed(subject) && LinkTask.isUsed(in: $0) } ?? false }
+    /// Brief vom Amt mit Link oder Code: überall „Seite selbst öffnen, nicht über den Code“.
+    var opensYourself: Bool { analysis.map(LinkTask.isOfficial) ?? false }
+    /// Statt der Forderung bei Warnzeichen.
+    var checkText: String { T(opensYourself ? "action.check.link" : "action.check") }
+
     /// Name des Briefs in der Mitteilung: bei Warnzeichen der Absender statt des Betreffs.
     var reminderTitle: String {
-        guard hidesTitle else { return title }
+        guard hidesTitle || namesLink else { return title }
         return sender.isEmpty ? T("notify.letter") : T("notify.letter.sender", sender)
     }
 }

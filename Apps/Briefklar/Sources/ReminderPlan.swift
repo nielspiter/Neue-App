@@ -14,6 +14,8 @@ struct ReminderFire: Equatable {
     var isAppointment: Bool = false
     /// Ab dem Briefdatum gerechnet: „Handle heute, dann bist du rechtzeitig“ statt „Heute ist die Frist“.
     var isSafe: Bool = false
+    /// Nur der angegebene Ankunftstag trägt das Datum: Das sagt auch die Mitteilung.
+    var isOwnWord: Bool = false
 }
 
 /// Was über die Erinnerung eines Briefs wirklich gilt. Steht so auf der Seite, nie nur „an“.
@@ -48,6 +50,7 @@ enum ReminderPlan {
                 if days[same].kind != due.kind { days[same].kind = "other" }
                 days[same].time = days[same].time ?? due.time
                 days[same].isSafe = days[same].isSafe && due.isSafe
+                days[same].isOwnWord = days[same].isOwnWord && due.isOwnWord
             } else {
                 days.append(due)
             }
@@ -59,7 +62,7 @@ enum ReminderPlan {
                 guard let day = calendar.date(byAdding: .day, value: -offset, to: due.date),
                       let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), date > now else { continue }
                 result.append(ReminderFire(id: identifier(id, index, offset), date: date, daysBefore: offset, isOpen: due.isOpen,
-                                           isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen))
+                                           isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen, isOwnWord: due.isOwnWord))
             }
         }
         return result.sorted { $0.date < $1.date }
@@ -76,8 +79,15 @@ enum ReminderPlan {
     }
 
     /// - Parameter hasWarning: Der Brief hat Warnzeichen. Sie stehen zuerst, die Frist folgt in derselben Mitteilung.
-    static func text(_ fire: ReminderFire, title: String, hasWarning: Bool = false) -> String {
+    /// - Parameter opensYourself: Amt mit Link oder Code: Der sichere Weg steht am Ende dabei.
+    static func text(_ fire: ReminderFire, title: String, hasWarning: Bool = false, opensYourself: Bool = false) -> String {
+        if opensYourself { return text(fire, title: title, hasWarning: hasWarning) + " " + T("action.openYourself") + "." }
         if hasWarning { return T("notify.check") + " " + text(fire, title: title) }
+        if fire.isOwnWord {
+            var plain = fire
+            plain.isOwnWord = false
+            return text(plain, title: title) + " " + T("own.notify")
+        }
         if fire.isAppointment, !fire.isOpen {
             switch fire.daysBefore {
             case 0: return T("notify.day.appear", title)
@@ -122,7 +132,7 @@ enum ReminderPlan {
         if !item.isClosed { item.recalculate() }
         // Werte vor dem ersten Warten lesen: Der Brief kann währenddessen gelöscht werden.
         let id = item.id, title = item.reminderTitle, wanted = item.remindersOn, closed = item.isClosed
-        let hasWarning = item.hasWarning
+        let hasWarning = item.hasWarning, opensYourself = item.opensYourself
         let dueDates = closed ? [] : item.dueDates
         let fires = ReminderPlan.fires(id: id, dueDates: dueDates)
         let permission = await Reminders.promise()
@@ -130,7 +140,7 @@ enum ReminderPlan {
         var planned: [Date] = []
         if wanted, permission == .sure {
             for fire in fires {
-                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire), body: text(fire, title: title, hasWarning: hasWarning))
+                await Reminders.scheduleOnce(id: fire.id, at: fire.date, title: heading(fire), body: text(fire, title: title, hasWarning: hasWarning, opensYourself: opensYourself))
             }
             // Während des Planens gelöscht oder erledigt: nichts stehen lassen.
             if item.modelContext == nil || item.isClosed {

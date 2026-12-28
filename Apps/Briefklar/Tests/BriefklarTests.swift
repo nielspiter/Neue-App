@@ -224,7 +224,8 @@ final class BriefklarTests: XCTestCase {
         XCTAssertNil(plan.date)
         XCTAssertTrue(plan.missingQuote)
         // Die klare Einspruchsfrist rückt nach vorn, die Zahlung bleibt als unklare Frist sichtbar, ohne Zahl.
-        let item = LetterCase(analysis: analysis, pages: [])
+        // Fester Tag: Ist der Einspruch vorbei, steht seit N15 die offene Zahlung vorn.
+        let item = LetterCase(analysis: analysis, pages: [], now: day("2026-11-24"))
         XCTAssertEqual(item.analysis?.deadline.kind, "objection")
         XCTAssertEqual(item.dueDates.map(\.kind), ["objection"])
         XCTAssertEqual(item.analysis?.otherDeadlines.map(\.kind), ["pay"])

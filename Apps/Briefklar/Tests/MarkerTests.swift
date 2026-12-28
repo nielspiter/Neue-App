@@ -87,10 +87,14 @@ final class MarkerTests: XCTestCase {
     }
 
     func testEstimatedDeadlineSaysSo() throws {
-        let item = LetterCase(analysis: try demo(), pages: [])
-        XCTAssertTrue(item.deadlineIsOpen)
-        XCTAssertTrue(Headline(item, now: item.createdAt).note.hasSuffix(T("deadline.estimated.short", "")))
+        // Mit Briefdatum ist das Datum sicher. Geschätzt ist es nur, wenn allein der Ankunftstag es trägt.
         var analysis = try demo()
+        XCTAssertFalse(LetterCase(analysis: analysis, pages: []).deadlineIsOpen)
+        analysis.letterDate = ""
+        analysis.otherDeadlinesRaw = nil
+        let item = LetterCase(analysis: analysis, pages: [], receivedAt: day(11, 24))
+        XCTAssertTrue(item.deadlineIsOpen)
+        XCTAssertTrue(Headline(item, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
         analysis.deadline.kind = "none"
         analysis.deadline.basis = "none"
         analysis.otherDeadlinesRaw = nil

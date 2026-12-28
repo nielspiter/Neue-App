@@ -33,7 +33,7 @@ test("letter: Rechtsmittel bleiben, was im Brief steht, und Klagen werden nie vo
   for (const word of ["Klage", "Berufung", "Revision", "Vorlageantrag", "Rechtsvorschlag", "Rekurs"]) assert.match(system, new RegExp(word));
   assert.match(system, /Never replace one remedy with another/);
   assert.match(system, /never draft it: needed false/);
-  assert.equal(recipe.version, "6");
+  assert.equal(recipe.version, "7");
 });
 
 test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit Beratung", () => {
@@ -88,4 +88,13 @@ test("letter: Ankündigung ist keine Kündigung, Zahl-QR kein Zeichen, schon Erh
   assert.match(system, /announcement \(German "Ankündigung"[^)]*\)[^.]*is NOT a termination/);
   assert.match(system, /payment QR code on an ordinary bill \(GiroCode, Swiss QR bill\)[^;]*is NOT a sign/);
   assert.match(system, /not an earlier sentence about a remedy that was already filed/);
+});
+
+test("letter: ein Link ist nie die Aufgabe und wird immer beim Namen genannt", () => {
+  const system = recipe.system("de");
+  assert.match(system, /Never make opening a link or scanning a code the task/);
+  assert.match(system, /Never write "open the link" or "scan the QR code" as a step, in subject or in in_one_sentence/);
+  assert.match(system, /If the printed web address is not the real page of the sender, always say so/);
+  assert.match(system, /each of these sentences contains the literal word "link" or "QR code"/);
+  assert.match(system, /list every link or QR code that asks to sign in/);
 });

@@ -99,6 +99,10 @@ enum DeadlineRules {
         var stated: Date?
         /// Rechnung zu `stated`.
         var statedCalculation: String = ""
+        /// Kein Briefdatum: Nur der Ankunftstag, den der Nutzer angegeben hat, trägt das Datum. Es kann der Fundtag sein.
+        var isOwnWord: Bool = false
+        /// Vom Nutzer selbst eingetragen.
+        var isManual: Bool = false
     }
 
     /// Plan für die wichtigste Frist des Briefs.
@@ -167,7 +171,7 @@ enum DeadlineRules {
                 }
                 // Nur die Angabe des Nutzers trägt das Datum. Es kann der Fundtag sein, deshalb bleibt es offen, bis er es bestätigt.
                 return Plan(date: end.date, isEstimated: true, calculation: text(T("calc.received"), day, period, end),
-                            asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend)
+                            asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend, isOwnWord: true)
             }
             // Vor dem Briefdatum kann nichts zugestellt sein: Ab hier gerechnet liegt das Ende nie zu spät.
             if let (end, period, differs) = checkedEnd(letterDate) {

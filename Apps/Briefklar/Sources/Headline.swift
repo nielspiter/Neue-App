@@ -13,7 +13,15 @@ struct Headline: Equatable {
 
     init(_ item: LetterCase, now: Date, short: Bool = false) {
         guard let due = item.nextDue(now: now) else {
-            what = Self.sentence(item.title.sentenceStart)
+            if let lead = item.unclearLead(now: now), let analysis = item.analysis {
+                // Eine Zahlung ohne lesbaren Tag geht vor ein verstrichenes Rechtsmittel.
+                what = Self.sentence((item.hidesDemand(lead.kind) ? item.checkText : Letters.actionText(lead, in: analysis)).sentenceStart)
+                note = item.sender.isEmpty ? T("deadline.unclear.short").sentenceStart : "\(item.sender), \(T("deadline.unclear.short"))"
+                return
+            }
+            // Amt mit Link oder Code: nie „QR-Code scannen“, sondern der sichere Weg. Eine Kündigung behält ihren Namen.
+            let text = !item.opensYourself || item.isTermination ? item.title : item.hidesTitle ? item.checkText : T("action.openYourself")
+            what = Self.sentence(text.sentenceStart)
             note = item.sender.isEmpty ? item.noDayShort.sentenceStart : "\(item.sender), \(item.noDayShort)"
             return
         }
@@ -22,16 +30,16 @@ struct Headline: Equatable {
         what = Self.sentence(Self.what(due, item))
         let days = Letters.daysLeft(until: due.date, now: now)
         let left = Letters.countdownText(days, isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen)
-        let status = due.isOpen ? T("deadline.estimated.short", left) : left
+        let status = due.isOpen ? T("deadline.estimated.short", left) : due.isOwnWord ? T("own.short", left) : left
         note = item.sender.isEmpty ? status.sentenceStart : "\(item.sender), \(status)"
     }
 
     /// Was zu tun ist. Bei Warnzeichen steht hier nie „zahlen“, sondern „erst prüfen“; ein Rechtsmittel bleibt genannt.
     private static func what(_ due: DueDate, _ item: LetterCase) -> String {
         guard let analysis = item.analysis else { return item.title }
-        if item.hidesDemand(due.kind) { return T("action.check") }
+        if item.hidesDemand(due.kind) { return item.checkText }
         // Die Handlung gehört zu genau der Frist, die gezeigt wird.
-        let deadline = analysis.allDeadlines.first { $0.kind == due.kind && $0.quote == due.quote } ?? analysis.deadline
+        let deadline = analysis.allDeadlines.indices.contains(due.index) ? analysis.allDeadlines[due.index] : analysis.deadline
         return Letters.actionText(deadline, in: analysis)
     }
 
@@ -66,18 +74,20 @@ enum NextMove: Equatable {
     case calendar
     case reply
     case addDeadline
-    /// Ohne Briefdatum: zuerst der Tag, an dem der Brief ankam.
+    /// Der sichere Tag ist vorbei: Es zählt, wann der Brief ankam.
     case askArrival
+    /// Briefdatum nicht lesbar: zuerst danach fragen, dann gilt wieder das sichere Datum. Der Ankunftstag ist nur der zweite Weg.
+    case askLetterDate
     case finish
 
     /// - Parameters:
     ///   - kind: Art der wichtigsten Frist.
     ///   - asksReminder: Der Nutzer wurde noch nicht nach Mitteilungen gefragt und eine Erinnerung ist noch möglich.
     static func pick(kind: String, hasDate: Bool, isUnclear: Bool, asksReminder: Bool, needsReply: Bool, hasPaymentData: Bool,
-                     isSuspicious: Bool, needsArrival: Bool = false) -> NextMove {
+                     isSuspicious: Bool, needsLetterDate: Bool = false) -> NextMove {
         // Wirkt der Brief verdächtig, lenkt kein Knopf zum Zahlen oder Antworten.
         if isSuspicious { return .finish }
-        if isUnclear { return needsArrival ? .askArrival : .addDeadline }
+        if isUnclear { return needsLetterDate ? .askLetterDate : .addDeadline }
         if hasDate, asksReminder {
             switch kind {
             case "pay": return .remindPayment
@@ -95,15 +105,19 @@ enum NextMove: Equatable {
         }
     }
 
+    /// Gilt immer für dieselbe Frist wie Start und Liste (`LetterCase.leadIndex`).
     static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool, now: Date = .now) -> NextMove {
-        // Auch bei Warnzeichen zuerst der Ankunftstag: Sonst bleibt die Frist unbekannt.
-        let needsArrival = item.mainDeadline == .needsDay && item.rule(for: analysis.deadline, in: analysis).asksForReceipt
-        if needsArrival { return .askArrival }
-        // Der sichere Tag ist vorbei: Der Weg zur Klärung ist der Ankunftstag.
-        if item.receivedAt == nil, item.isSafeDayOver(now: now), !item.hidesDemand(analysis.deadline.kind) { return .askArrival }
-        return pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
+        let due = item.nextDue(now: now), index = item.leadIndex(now: now)
+        let lead = analysis.allDeadlines.indices.contains(index) ? analysis.allDeadlines[index] : analysis.deadline
+        let hides = item.hidesDemand(lead.kind)
+        let needsLetterDate = due == nil && !(item.deadlineManual && index == 0) && item.rule(for: lead, in: analysis).needsDay
+        // Auch bei Warnzeichen zuerst das Briefdatum: Sonst bleibt die Frist unbekannt.
+        if needsLetterDate { return .askLetterDate }
+        // Der sichere Tag ist vorbei und nichts Kommendes steht an: Der Weg zur Klärung ist der Ankunftstag.
+        if item.receivedAt == nil, !item.isClosed, let due, due.isSafeDayOver(now: now), !hides { return .askArrival }
+        return pick(kind: lead.kind, hasDate: due != nil, isUnclear: due == nil && (item.isUnclear || item.unclearLead(now: now) != nil), asksReminder: asksReminder,
              needsReply: ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) != nil, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
-             isSuspicious: item.hidesDemand(analysis.deadline.kind))
+             isSuspicious: hides)
     }
 
     /// Beschriftung; bei `finish` entscheidet die Seite („Fertig“ oder „Brief ist erledigt“).
@@ -117,6 +131,7 @@ enum NextMove: Equatable {
         case .reply: return T("move.reply")
         case .addDeadline: return T("deadline.add")
         case .askArrival: return T("move.arrival")
+        case .askLetterDate: return T("letterdate.move")
         case .finish: return T("result.done")
         }
     }

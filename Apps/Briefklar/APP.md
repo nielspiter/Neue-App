@@ -44,6 +44,8 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - **Hauptdatum:** Beginnt die Frist mit Zustellung oder Bekanntgabe, rechnet die App ab dem Briefdatum selbst (`Plan.isSafe`). Vorher kann nichts zugestellt sein,
   das Ende liegt also nie zu spät, meist einige Tage zu früh. „Wann kam der Brief an?“ ist freiwillig, kein Tag ist vorausgewählt; die Angabe ergibt nur
   die zweite Zeile „Nach deiner Angabe läuft die Frist bis …“ und verschiebt weder Datum noch Mitteilungen.
+- Hat ein Brief mehrere Fristen, steht auf Start, Liste, Brief und Hauptknopf immer die nächste kommende, der Tag selbst eingeschlossen (`LetterAnalysis.order`).
+  Ist alles vorbei, geht eine verstrichene Pflicht (zum Beispiel eine Zahlung) einem verstrichenen Rechtsmittel vor. Verstrichenes bleibt unter „Weitere Fristen“ mit seinem Stand sichtbar.
 - Ist der sichere Tag vorbei, heißt es nie „zu spät“: Der Brief bleibt 21 Tage vorn (oder bis zum angegebenen Ende), der Hauptknopf führt zum Ankunftstag.
 - Die folgenden Zustellregeln entscheiden nur noch, ob die Seite nach der Post fragt, und erklären die zweite Zeile.
 - DE, Post vom Amt: Bekanntgabe am 4. Tag nach Aufgabe (§ 41 Abs. 2 VwVfG, § 37 Abs. 2 SGB X, § 122 AO). Fällt dieser Tag auf ein
@@ -56,7 +58,8 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   DE, nur förmliche Zustellung: Tag, an dem die Mitteilung kam (§ 181 ZPO). CH: Abholtag, höchstens der siebte Tag nach dem ersten Versuch
   (Art. 138 Abs. 3 ZPO). „Ich weiß den Tag nicht“: Es bleibt beim sicheren Datum.
 - DE, Behörde, „nach Bekanntgabe“: Die Frage nach der Post kommt nur, wenn ein späterer Tag als der Vorschlag angetippt wird (gelber Umschlag).
-- Ohne lesbares Briefdatum (oder mit einem Datum in der Zukunft) nennt die App keinen Tag und plant keine Erinnerung, bis der Ankunftstag angetippt ist. Das Datum danach bleibt „geschätzt“, bis der Nutzer es bestätigt.
+- Ohne lesbares Briefdatum (oder mit einem Datum in der Zukunft) nennt die App keinen Tag und plant keine Erinnerung, bis ein Tag eingetragen ist. Zuerst fragt sie nach dem Datum auf dem Brief: Damit gilt wieder das sichere Datum. Nur wer es nicht lesen kann, gibt den Ankunftstag an;
+  dieses Datum heißt dann überall „nach deiner Angabe“, auch in Mitteilung und Liste und auch nach „Datum stimmt“.
 - „ab Rechnungsdatum“, „ab Datum dieses Schreibens“: zählt ab dem Briefdatum und bleibt geschätzt, bis der Nutzer das Datum bestätigt.
 - Rechtsmittel heißen immer wie im Brief (`Remedy.swift`). Klage, Berufung, Revision: keine Vorlage, sondern wohin, bis wann, wer hilft.
 - „Sie haben Widerspruch erhoben“ öffnet keinen Weg. Ist nicht eindeutig, welcher Weg gilt, fragt die App „Welcher Weg gilt?“ (`RemedyChoice`) und bietet bis zur Antwort keine Vorlage und keinen Entwurf an.
@@ -66,7 +69,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Kündigung vom Vermieter: eigener fester Hinweis. DE § 574b BGB, AT § 33 MRG, CH Art. 273 OR. Beide Kündigungen erkennt die App in acht Sprachen
   auch ohne das Wort („Das Mietverhältnis endet“, „Räumen Sie die Wohnung“). Ankündigung, Kündigungsrecht, Drohung, Bestätigung, eigene Kündigung und Kautionsabrechnung zählen nicht (`Termination.swift`, Liste in `Tests/Kuendigungsliste.swift`). Auch dies vor dem Start rechtlich lesen lassen.
 - Umschriebene Kündigungen („Dein letzter Arbeitstag ist …“) kennt keine Wortliste vollständig. Klingt der Text danach oder meldet die KI es (`termination`), fragt die App
-  „Geht es um eine Kündigung?“. Sonst steht bei jedem Brief von Arbeitgeber oder Vermieter der Satz „Ist das eine Kündigung? Hier antippen“.
+  „Ist das eine Kündigung?“ mit dem Grund je Land („Dann zählen oft nur drei Wochen“). Eine Meldung der KI führt immer zur Frage, bei jedem Absender und Thema.
+  Auch ohne jeden Hinweis steht die Frage bei Arbeitgeber, Vermieter, Firma und „sonstige“, und in der Liste „Kündigung? Bitte prüfen“, bis sie beantwortet ist.
+  Ausgenommen sind nur fest erkannte harmlose Briefe (Lohnabrechnung, Mieterhöhung, Nebenkosten, Werbung, Rechnung einer Firma): Dort bleibt ein Satz zum Antippen.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -75,7 +80,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Die KI empfiehlt bei ernsten Fällen (Gericht, Kündigung, Vollstreckung, hohe Beträge) ausdrücklich Beratung oder
   einen Anwalt; die App zeigt dann passende Stellen.
 - Betrugsverdacht ab zwei unabhängigen Zeichen; Link oder QR-Code, Gutschein, Krypto, die Frage nach PIN, Passwort oder Kartendaten,
-  Rückruf unter Druck und falsche Vorladung genügen allein. Bei Amt oder Krankenkasse ist ein bloßer Link zum Formular nur ein ruhiger Hinweis: Seite selbst öffnen. Bei einer Zahlungsforderung genügt jedes Zeichen für „erst prüfen“.
+  Rückruf unter Druck und eine Vorladung mit Forderung nach Daten, Geld oder Anruf genügen allein. Eine bloße Vorladung ist nur ein Hinweis.
+  Link oder QR-Code in einem Brief vom Amt: Die App sagt immer „Seite selbst öffnen, nicht über den Code“, nie „Link öffnen“. Ruhig bleiben nur Formular, Fragebogen und Hochladen;
+  Anmelden, Ausweis, Daten bestätigen, „läuft ab“, Erstattung und eine falsche Seite warnen (`LinkTask`). Bei einer Zahlungsforderung genügt jedes Zeichen für „erst prüfen“.
   Eine falsch gelesene IBAN und ein Auslandskonto einer Firma sind nur Hinweise. Vorlesen und Mitteilung nennen jedes Warnzeichen zuerst.
   Verdacht verdrängt nie Frist, Gericht, Kündigung, Schritte oder Entwurf; „Stimmt, der Brief ist echt“ hebt ihn auf, „Rückgängig“ holt ihn zurück.
 - Bei Verdacht steht, was der Brief verlangt, nur unter „Das behauptet der Brief“, nie als eigene Aussage der App.

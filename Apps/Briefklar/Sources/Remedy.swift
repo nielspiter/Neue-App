@@ -292,7 +292,7 @@ extension LetterAnalysis {
         var result = help
         if let kind = Termination.kind(of: self) {
             result.level = "lawyer"
-            result.topic = kind == .job ? "labour" : "tenancy"
+            result.topic = kind == .job ? "labour" : kind == .home ? "tenancy" : result.topic
         } else if Remedy.find(for: self).map({ !$0.hasTemplate }) ?? false {
             result.level = "lawyer"
         }

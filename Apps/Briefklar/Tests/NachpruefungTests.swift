@@ -147,7 +147,7 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(item.dueDates.isEmpty, "keine Erinnerung ohne Tag")
         XCTAssertNil(Headline(item, now: .now).when)
         XCTAssertTrue(item.noDayText.contains("vermutlich früher"))
-        XCTAssertEqual(NextMove.pick(for: item, analysis, asksReminder: true), .askArrival)
+        XCTAssertEqual(NextMove.pick(for: item, analysis, asksReminder: true), .askLetterDate, "K25: zuerst das Briefdatum")
         XCTAssertNotNil(item.receiptDeadline(in: analysis))
 
         item.confirmReceipt(try day("2026-11-24"))

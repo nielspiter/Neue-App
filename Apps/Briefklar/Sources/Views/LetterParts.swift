@@ -335,6 +335,7 @@ struct LetterRow: View {
                     if item.title != item.sender {
                         Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                     }
+                    if asksHere { Text(T("termination.ask.short")).font(.post(.subheadline, strong: true)).foregroundStyle(Palette.ink) }
                     if let line = statusLine { Text(line).font(.post(.subheadline, strong: isOverdue)).foregroundStyle(isOverdue ? Palette.ink : Palette.soft) }
                 }
                 .lineLimit(isLarge ? 3 : 2)
@@ -365,13 +366,18 @@ struct LetterRow: View {
             } else {
                 date.underMarked(seed: seed)
             }
-            if due.isOpen { Text(T("list.estimated")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft) }
+            if due.isOpen || due.isOwnWord {
+                Text(T(due.isOpen ? "list.estimated" : "list.own")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft)
+            }
         } else {
             Text(item.noDayShort)
                 .font(.post(fixed: min(tagSize, 34) - 1, strong: item.needsLook)).foregroundStyle(item.needsLook ? Palette.ink : Palette.soft)
                 .lineLimit(2).minimumScaleFactor(0.8)
         }
     }
+
+    /// „Kündigung? Bitte prüfen“ steht in der Liste, bis der Nutzer geantwortet hat; ohne Frist schon in der linken Spalte.
+    private var asksHere: Bool { item.wantsTerminationCheck && !(due == nil && item.noDayShort == T("termination.ask.short")) }
 
     private var isOverdue: Bool { due.map { Letters.daysLeft(until: $0.date, now: today) < 0 } ?? false }
 

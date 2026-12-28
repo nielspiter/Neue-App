@@ -35,19 +35,24 @@ enum Letters {
         return calendar.dateComponents([.day], from: from, to: to).day ?? 0
     }
 
-    /// Offene Briefe: zuerst nach der nächsten Frist, dann unklare Fristen, dann nach Dringlichkeit und Eingang.
+    /// Offene Briefe: zuerst die nächste Frist von heute an, dann verstrichene (die letzte zuerst), dann unklare Fristen, dann Rechtsmittel
+    /// nach dem sicheren Tag, dann nach Dringlichkeit und Eingang. Ein endgültig verstrichenes Rechtsmittel steht am Schluss.
     static func sortedOpen(_ cases: [LetterCase], now: Date = .now) -> [LetterCase] {
-        let rows = cases.filter { !$0.isClosed }.map { (item: $0, due: $0.nextDue(now: now)?.date, unclear: $0.needsLook) }
+        func group(_ item: LetterCase, _ due: DueDate?) -> Int {
+            guard let due else { return item.needsLook || item.unclearLead(now: now) != nil ? 2 : 4 }
+            if daysLeft(until: due.date, now: now) >= 0 { return 0 }
+            guard due.kind == "objection" else { return 1 }
+            return due.isPast(now: now) ? 5 : 3
+        }
+        let rows = cases.filter { !$0.isClosed }.map { item in
+            let due = item.nextDue(now: now)
+            return (item: item, due: due?.date, group: group(item, due))
+        }
         return rows.sorted { a, b in
-            switch (a.due, b.due) {
-            case let (x?, y?): return x < y
-            case (.some, nil): return true
-            case (nil, .some): return false
-            case (nil, nil):
-                if a.unclear != b.unclear { return a.unclear }
-                if a.item.urgency != b.item.urgency { return a.item.urgency > b.item.urgency }
-                return a.item.createdAt > b.item.createdAt
-            }
+            if a.group != b.group { return a.group < b.group }
+            if let x = a.due, let y = b.due, x != y { return a.group == 0 ? x < y : x > y }
+            if a.item.urgency != b.item.urgency { return a.item.urgency > b.item.urgency }
+            return a.item.createdAt > b.item.createdAt
         }.map { $0.item }
     }
 
@@ -110,7 +115,9 @@ enum Letters {
     /// Was bis zur Frist zu tun ist, in wenigen Wörtern. Zahlen aus der Auswertung nur, wenn sie auch bei den Beträgen
     /// oder im zitierten Satz stehen, sonst der allgemeine Text zur Art der Frist.
     static func actionText(_ deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> String {
-        let action = deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let safe = LinkTask.action(deadline, in: analysis) { return safe }
+        // Einen Link oder Code nennt die Überschrift nie, auch nicht bei Firma oder Bank.
+        let action = LinkTask.isNamed(deadline.action) ? "" : deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
         // Beim Rechtsmittel zählt das Wort aus dem Brief: „Klage“ heißt nie „Einspruch einlegen“.
         if deadline.kind == "objection", let remedy = Remedy.find(for: deadline),
            !remedy.hasTemplate || Remedy.words(in: action).contains(where: { $0 != remedy.word }) || action.isEmpty {

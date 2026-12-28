@@ -258,7 +258,7 @@ enum ScreenshotSupport {
     }
     /// `-shotWriter YES`: „Als Brief schreiben“ gleich öffnen.
     static var opensWriter: Bool { UserDefaults.standard.bool(forKey: "shotWriter") }
-    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear|over|stated|french|pin|maybe|covered`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
+    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear|over|stated|french|pin|maybe|covered|office|overpay|notice`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
     static var sample: String {
         #if DEBUG
         return UserDefaults.standard.string(forKey: "shotSample") ?? ""
@@ -302,6 +302,32 @@ enum ScreenshotSupport {
             letter.otherDeadlinesRaw = nil
             return letter
         }
+        if name == "overpay" {
+            // Der Einspruch ist sicher vorbei, die Nachzahlung kommt noch.
+            let sent = Calendar.current.date(byAdding: .day, value: -36, to: .now) ?? .now, until = Calendar.current.date(byAdding: .day, value: 6, to: .now) ?? .now
+            letter.letterDate = Letters.dayString(sent)
+            letter.deadline.kind = "objection"
+            letter.deadline.basis = "after_receipt"
+            letter.deadline.periodAmount = 1
+            letter.deadline.periodUnit = "months"
+            letter.deadline.quote = "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch eingelegt werden."
+            letter.deadline.action = "Einspruch einlegen"
+            letter.deadline.description = "Einspruch einlegen, wenn du nicht einverstanden bist."
+            letter.amounts = [.init(label: "Nachzahlung", value: 412, currency: "EUR", uncertain: false)]
+            letter.inOneSentenceRaw = "Du musst 412 € Steuern nachzahlen."
+            letter.summary = "Das Finanzamt hat deine Steuer berechnet. Du musst 412 € nachzahlen."
+            var pay = letter.deadline
+            pay.kind = "pay"
+            pay.basis = "fixed_date"
+            pay.date = Letters.dayString(until)
+            pay.periodAmount = 0
+            pay.periodUnit = "none"
+            pay.quote = "Bitte zahlen Sie 412,00 € bis zum \(printed(6))."
+            pay.action = "412 € zahlen"
+            pay.description = "412 € an das Finanzamt zahlen."
+            letter.otherDeadlinesRaw = [pay]
+            return letter
+        }
         if name == "unclear" {
             letter.sender = .init(name: "Jobcenter Musterstadt", kind: "job_center")
             letter.subject = "Bescheid"
@@ -317,7 +343,7 @@ enum ScreenshotSupport {
             letter.reply = .init(needed: false, subject: "", body: "")
             return letter
         }
-        guard ["french", "pin", "maybe", "qrcode", "court", "misread", "scam", "termination", "landlord"].contains(name) else { return demo }
+        guard ["office", "notice", "french", "pin", "maybe", "qrcode", "court", "misread", "scam", "termination", "landlord"].contains(name) else { return demo }
         letter.otherDeadlinesRaw = nil
         letter.amounts = []
         letter.references = []
@@ -394,6 +420,35 @@ enum ScreenshotSupport {
             letter.deadline.quote = ""
             letter.deadline.action = ""
             letter.deadline.description = ""
+        case "notice":
+            letter.sender = .init(name: "Muster GmbH", kind: "employer")
+            letter.letterType = "other"
+            letter.subject = "Schreiben der Personalabteilung"
+            letter.inOneSentenceRaw = "Dein Arbeitgeber lädt dich zu einem Gespräch ein."
+            letter.summary = "Dein Arbeitgeber möchte mit dir über die nächsten Monate sprechen."
+            letter.deadline.kind = "none"
+            letter.deadline.basis = "none"
+            letter.deadline.quote = ""
+            letter.deadline.action = ""
+            letter.deadline.description = ""
+        case "office":
+            let until = Calendar.current.date(byAdding: .day, value: 12, to: .now) ?? .now
+            letter.sender = .init(name: "Krankenkasse Muster", kind: "health_insurance")
+            letter.letterType = "request"
+            letter.subject = "Fragebogen Familienversicherung"
+            letter.inOneSentenceRaw = "Die Krankenkasse braucht einen Fragebogen von dir."
+            letter.summary = "Die Krankenkasse prüft, ob dein Kind weiter mitversichert ist. Dafür braucht sie einen Fragebogen."
+            letter.steps = [.init(title: "QR-Code scannen", detail: "Fragebogen ausfüllen"), .init(title: "Bestätigung aufheben", detail: "Kopie zu deinen Unterlagen legen.")]
+            letter.deadline.kind = "submit_documents"
+            letter.deadline.basis = "fixed_date"
+            letter.deadline.date = Letters.dayString(until)
+            letter.deadline.periodAmount = 0
+            letter.deadline.periodUnit = "none"
+            letter.deadline.isEstimated = false
+            letter.deadline.action = "Fragebogen über den QR-Code ausfüllen"
+            letter.deadline.description = "Fragebogen über den QR-Code ausfüllen."
+            letter.deadline.quote = "Bitte füllen Sie den Fragebogen bis zum \(printed(12)) aus."
+            letter.scamSignsRaw = ["Ein QR-Code führt zu einem Fragebogen."]
         case "qrcode":
             letter.sender = .init(name: "Musterbank", kind: "bank")
             letter.letterType = "request"

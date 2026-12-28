@@ -66,6 +66,15 @@ light
 23-kuendigung-fragen -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES
 23-kuendigung-fragen-briefe -shotStage 2 -seedDemo YES -shotSample maybe -startTab letters
 24-verdeckt -shotStage 2 -seedDemo YES -shotSample covered -shotOpen YES
+32-amt-link -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES
+32-amt-link-start -shotStage 2 -seedDemo YES -shotSample office
+32-amt-link-worte -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES -shotPart words
+33-einspruch-vorbei -shotStage 2 -seedDemo YES -shotSample overpay -shotOpen YES
+33-einspruch-vorbei-start -shotStage 2 -seedDemo YES -shotSample overpay
+33-einspruch-vorbei-briefe -shotStage 2 -seedDemo YES -shotSample overpay -startTab letters
+33-einspruch-vorbei-weitere -shotStage 2 -seedDemo YES -shotSample overpay -shotOpen YES -shotPart other
+23-kuendigung-grund -shotStage 2 -seedDemo YES -shotSample notice -shotOpen YES
+23-kuendigung-grund-briefe -shotStage 2 -seedDemo YES -shotSample notice -startTab letters
 25-dienst-fehlt -shotStage 2 -shotUnavailable YES
 30-start-kleine-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 30-brief-kleine-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
@@ -85,7 +94,13 @@ light
 31-ohne-briefdatum-gross -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-sicher-vorbei-gross -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-kuendigung-fragen-gross -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-amt-link-gross -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-kuendigung-grund-gross -shotStage 2 -seedDemo YES -shotSample notice -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-einspruch-vorbei-gross -shotStage 2 -seedDemo YES -shotSample overpay -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+18-amt-link-dunkel -shotStage 2 -seedDemo YES -shotSample office -shotOpen YES
+18-kuendigung-grund-dunkel -shotStage 2 -seedDemo YES -shotSample notice -shotOpen YES
+18-einspruch-vorbei-dunkel -shotStage 2 -seedDemo YES -shotSample overpay -shotOpen YES
 18-sicher-vorbei-dunkel -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES
 18-kuendigung-fragen-dunkel -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home

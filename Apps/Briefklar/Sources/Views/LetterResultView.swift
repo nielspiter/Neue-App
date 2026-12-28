@@ -97,6 +97,8 @@ struct LetterResultView: View {
 
     private func checkReminder(_ item: LetterCase) async {
         guard isSaved else { return }
+        // Eine neue Angabe kann die Reihenfolge ändern. Nur solange keine Unterseite offen ist: Sie zählt die weiteren Fristen.
+        if path.isEmpty, item.arrange() { try? context.save() }
         let state = await ReminderPlan.sync(item)
         if !Task.isCancelled { reminder = state }
     }
