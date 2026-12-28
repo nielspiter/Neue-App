@@ -1,6 +1,6 @@
 # Schwächen der Marktführer und unsere Vorteile (Teil des Soll-Konzepts, bindend)
 
-Auftrag des Inhabers, 28.12.2026. 59 Apps, 321 Vorteile: 53 vorhanden, 160 ausbauen, 108 neu. Quelle: `../leitstand/vorteile.json`, erzeugt mit `../werkzeuge/wettbewerb/bau.py`; nicht von Hand ändern.
+Auftrag des Inhabers, 28.12.2026. 59 Apps, 321 Vorteile: 52 vorhanden, 161 ausbauen, 108 neu. Quelle: `../leitstand/vorteile.json`, erzeugt mit `../werkzeuge/wettbewerb/bau.py`; nicht von Hand ändern.
 
 **Regel:** Reine Verbesserungen und einfache Zusatzfunktionen mit klarem Mehrwert umsetzen. Was überfrachtet, verwirrt, den Stil bricht oder extrem viel Aufwand kostet, weglassen. Platz 2 und 3 sind Anregung, keine Vorlage zum Kopieren.
 
@@ -2206,9 +2206,9 @@ Nachteile:
 
 Platz 2: MyFitnessPal · Platz 3: Yazio
 
-**Wo wir stehen:** Foto, Berichtigen, Spanne mit Fett-Rückfrage, Strichcode, Tagesziel, Gewicht und Erinnerungen gehen ohne Konto. Kürzerer Einstieg (gemessen 26 Antipper) ist nicht gebaut, das erste Ergebnis ohne Bezahlen geht nur halb, und ein zu niedriges eigenes Ziel wird laut Stand nicht angehoben (Gesundheitsrisiko).
+**Wo wir stehen:** Foto, Berichtigen, Strichcode, Tagesziel, Gewicht und Erinnerungen gehen ohne Konto. Heute gebaut und am Programmtext geprüft: kürzerer Einstieg (15 statt 26 Antipper) und Schutz vor zu niedrigem Kalorienziel; der Test auf dem Mac steht noch aus. Das erste Ergebnis ohne Bezahlen geht nur halb.
 
-**Warum wir:** Wenn der Zielschutz repariert ist: Kalorama sagt ehrlich, wie unsicher eine Schätzung ist, und drängt nicht zum Abnehmen.
+**Warum wir:** Kalorama zeigt nach dem Foto eine klare Zahl und drängt nicht zum Abnehmen.
 
 Bewertung der Top 3 (App Store, mehr Stimmen aus DE oder US): Cal AI 4,8 bei 381276 Stimmen, MyFitnessPal 4,7 bei 2408621 Stimmen, Yazio 4,6 bei 454150 Stimmen
 
@@ -2269,7 +2269,7 @@ Nachteile:
 
 | Nachteil | bei | Das machen wir | Unsere Stärke | Vorteil Nr. |
 |---|---|---|---|---|
-| Schätzt Essen und Menge oft falsch. | Cal AI, Yazio | Foto-Ergebnis mit Spanne, Rückfrage zu Öl und Fett, Antwort rechnet sofort neu. | Ehrliche Schätzung, sofort korrigierbar. | 1 |
+| Schätzt Essen und Menge oft falsch. | Cal AI, Yazio | Immer eine klare Zahl, ohne Spanne und ohne Rückfrage. Wer möchte, ändert Menge oder Zutaten mit einem Antippen. | Eine klare Zahl, sofort da. | 1 |
 | Gefährlich niedriger Kalorienrat (Einzelstimme). | Cal AI | Jedes berechnete oder selbst gesetzte Ziel unter der Schutzgrenze anheben und in einem Satz begründen. | Nie ein ungesundes Ziel. | 2 |
 | Nach Start der Probezeit sofort oder unerwartet abgebucht. | Cal AI | Nach dem ersten Teller Jahresabo mit Preis, Abbuchungstag und Schließen; Probezeit ohne versteckte Schalter. | Man weiß, wann abgebucht wird. | 3 |
 | Einträge verschwinden oder springen auf eine Portion zurück. | Cal AI | Berichtigte Zutaten und Mengen lokal speichern; „Zuletzt gegessen“ holt genau diese zurück. | Einmal berichtigt, immer richtig. | 4 |
@@ -2288,7 +2288,7 @@ Nachteile:
 
 **Unsere Vorteile**
 
-1. **Schätzung mit Spanne und Rückfrage** [vorhanden, klein] Foto-Ergebnis zeigt Spanne und fragt nach Öl und Fett; Antwort rechnet sofort neu. Antwort auf: Falsche Zahlen, die sicher aussehen. Abnahme: Bei Testtellern mit verstecktem Fett erscheint die Rückfrage, Zahl ändert sich ohne neues Foto.
+1. **Eine klare Zahl beim Foto** [ausbauen, klein] Immer eine klare Zahl, ohne Spanne und ohne Rückfrage. Wer möchte, ändert Menge oder Zutaten mit einem Antippen. Antwort auf: Cal AI, Yazio: Essen und Menge oft falsch geschätzt. Abnahme: Nach dem Foto steht genau eine Kalorienzahl; keine Spanne, keine Rückfrage. Menge oder Zutat ändern rechnet sofort neu.
 2. **Ziel nie gefährlich niedrig** [ausbauen, klein] Liegt ein selbst gesetztes oder berechnetes Ziel unter der Schutzgrenze, wird es angehoben und in einem Satz begründet. Antwort auf: Gefährlicher Kalorienrat; eigener Zielschutz hebt nicht an. Abnahme: Automatische Tests über Extremwerte: kein Ziel unter der festgelegten Grenze, auch nach Wochenanpassung.
 3. **Angebot direkt nach dem ersten Teller** [ausbauen, mittel, FM1] Kurzer persönlicher Einstieg, ein Foto mit Ergebnis, dann Jahresabo mit diesem Teller, Preis, Abbuchungstag, Schließen. Weitere Fotos gratis nur knapp. Antwort auf: Überraschende Abbuchungen und Zugang, der nicht erkannt wird. Abnahme: Genau das erste Ergebnis ist frei; Angebot folgt sofort; Schließen sichtbar; Betrag groß, nicht der Wochenpreis.
 4. **Korrektur wird gemerkt** [ausbauen, klein] Beim Wiederholen unter „Zuletzt gegessen“ kommen exakt die berichtigten Zutaten und Mengen, lokal gespeichert. Antwort auf: Portionen springen beim Marktführer zurück. Abnahme: Mahlzeit ändern, App beenden, wiederholen: alle Werte identisch.
@@ -2305,6 +2305,7 @@ Nachteile:
 - Familienkonto und Freunde: Braucht Konto und Server; beim Marktführer selbst fehleranfällig.
 - Figuren, Abzeichen und Lob-Fenster: Bei Platz 3 als nervig beklagt, widerspricht Schutz statt Abnehmdruck.
 - Riesige Datenbank mit Nutzereinträgen: Extremer Pflegeaufwand und bei Platz 2 unübersichtlich.
+- Spanne und Rückfrage zu Öl und Fett beim Foto: Vom Inhaber am 28.12. abgelehnt, wirkt unsicher.
 
 ## Ketoblick gegen Carb Manager
 

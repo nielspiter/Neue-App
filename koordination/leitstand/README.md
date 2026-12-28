@@ -23,6 +23,7 @@ Kacheln, Bilder und Liste stehen vom besten zum schwächsten Design. Die Seite s
 4. `python3 koordination/leitstand/bilder.py <Zielordner>` (erstes Mal in einem Zugang: `--alles`).
 5. Kurz im Browser prüfen (390 und 1200 Punkte breit, keine Fehler).
 6. Mit `publish_files` hochladen: beim ersten Mal ohne `slug` (neue private Seite), danach mit `declare_capabilities` einmalig `{"db":{"rules":[{"path":"antworten","read":"owner","write":"owner"}]}}` setzen und den Link in `../UEBERGABE_ZUGAENGE.md` eintragen, sonst mit `slug` und der aktuellen `base_version` und nur den ausgegebenen Dateien. Die Sammlung `antworten` nie löschen.
+7. **Meinungen zu den Vorschlägen (Inhaber, 28.12.):** Dokumente `vs-<app>-<Zeile>` und `vs-<app>-app` in `antworten` mit `urteil` (passt, anders, nicht), `text`, `vorschlag`. Zu Beginn jeder Runde lesen; Zeilen in `soll` nie umsortieren, nur anhängen. „anders“: Vorschlag ändern, seinen Wortlaut als `inhaber` {datum, zu, text} in die Zeile; ein geänderter Text fragt von selbst neu. „nicht“: nicht bauen, nach `weglassen`. Ohne Antwort weiterarbeiten wie bisher, aber eine Ablehnung geht immer vor. Gilt nur für die genannte App.
 7. Antworten des Inhabers aus `antworten` in `../WUENSCHE_INHABER.md` übertragen (Privates nach Drive).
 8. Diesen Ordner mit `[skip ci]` hochladen. Neues Aussehen einer App immer als Fotos nach `docs/screenshots/<Ordner>-…` auf ihrem Zweig, dann erscheint es von selbst.
 

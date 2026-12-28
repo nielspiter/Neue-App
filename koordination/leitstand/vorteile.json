@@ -8080,14 +8080,14 @@
 ],
 "vorteile": [
 {
-"titel": "Schätzung mit Spanne und Rückfrage",
+"titel": "Eine klare Zahl beim Foto",
 "krit": "Ergebnis",
-"gegen": "Falsche Zahlen, die sicher aussehen",
-"was": "Foto-Ergebnis zeigt Spanne und fragt nach Öl und Fett; Antwort rechnet sofort neu.",
+"gegen": "Cal AI, Yazio: Essen und Menge oft falsch geschätzt",
+"was": "Immer eine klare Zahl, ohne Spanne und ohne Rückfrage. Wer möchte, ändert Menge oder Zutaten mit einem Antippen.",
 "anregung": "eigene Lösung",
-"stand": "vorhanden",
+"stand": "ausbauen",
 "aufwand": "klein",
-"abnahme": "Bei Testtellern mit verstecktem Fett erscheint die Rückfrage, Zahl ändert sich ohne neues Foto.",
+"abnahme": "Nach dem Foto steht genau eine Kalorienzahl; keine Spanne, keine Rückfrage. Menge oder Zutat ändern rechnet sofort neu.",
 "fm": "",
 "ja_noetig": false,
 "umsatz": "gewinn"
@@ -8183,9 +8183,13 @@
 {
 "was": "Riesige Datenbank mit Nutzereinträgen",
 "warum": "Extremer Pflegeaufwand und bei Platz 2 unübersichtlich."
+},
+{
+"was": "Spanne und Rückfrage zu Öl und Fett beim Foto",
+"warum": "Vom Inhaber am 28.12. abgelehnt, wirkt unsicher."
 }
 ],
-"satz": "Wenn der Zielschutz repariert ist: Kalorama sagt ehrlich, wie unsicher eine Schätzung ist, und drängt nicht zum Abnehmen.",
+"satz": "Kalorama zeigt nach dem Foto eine klare Zahl und drängt nicht zum Abnehmen.",
 "was": "Ernährung per Foto",
 "fuehrer": "Cal AI",
 "top3": [
@@ -8216,7 +8220,7 @@
 "https://www.mynetdiary.com/diet-app-scorecard-may-2026.html",
 "https://unstar.app/blog/calorie-tracking-apps-ranked-1-star-reviews-2026"
 ],
-"stand": "Foto, Berichtigen, Spanne mit Fett-Rückfrage, Strichcode, Tagesziel, Gewicht und Erinnerungen gehen ohne Konto. Kürzerer Einstieg (gemessen 26 Antipper) ist nicht gebaut, das erste Ergebnis ohne Bezahlen geht nur halb, und ein zu niedriges eigenes Ziel wird laut Stand nicht angehoben (Gesundheitsrisiko).",
+"stand": "Foto, Berichtigen, Strichcode, Tagesziel, Gewicht und Erinnerungen gehen ohne Konto. Heute gebaut und am Programmtext geprüft: kürzerer Einstieg (15 statt 26 Antipper) und Schutz vor zu niedrigem Kalorienziel; der Test auf dem Mac steht noch aus. Das erste Ergebnis ohne Bezahlen geht nur halb.",
 "kern": "Cal AI trägt Essen per Foto ein, ohne langes Suchen.",
 "m_plus": [
 {
@@ -8325,9 +8329,14 @@
 "P3"
 ],
 "nachteil": "Schätzt Essen und Menge oft falsch.",
-"antwort": "Foto-Ergebnis mit Spanne, Rückfrage zu Öl und Fett, Antwort rechnet sofort neu.",
-"staerke": "Ehrliche Schätzung, sofort korrigierbar.",
-"v": 0
+"antwort": "Immer eine klare Zahl, ohne Spanne und ohne Rückfrage. Wer möchte, ändert Menge oder Zutaten mit einem Antippen.",
+"staerke": "Eine klare Zahl, sofort da.",
+"v": 0,
+"inhaber": {
+"datum": "28.12.2026",
+"zu": "Ergebnis mit Spanne und Rückfrage zu Öl und Fett",
+"text": "Das will ich so nicht. Das gibt dann ein unsicheres Ergebnis und das wirkt unseriös bzw. unsicher."
+}
 },
 {
 "aus": [
