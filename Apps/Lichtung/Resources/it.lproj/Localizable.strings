@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Salva e tieni l’originale";
 "shrink.discard" = "Scarta";
 "shrink.saving" = "Salvataggio e controllo";
-"shrink.saving.body" = "Durata, audio, data e luogo vengono confrontati con l’originale.";
+"shrink.saving.body" = "Immagine, durata, audio, data, luogo e album vengono confrontati con l’originale.";
 "shrink.failed" = "Non ridotto";
 "shrink.failed.notHere" = "Il video è solo su iCloud. Aprilo prima nell’app Foto, così iOS lo scarica su questo iPhone.";
 "shrink.failed.special" = "L’app non riduce slow motion, video Cinema e video spaziali, perché perderebbero la loro particolarità.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "Non è stato possibile salvare la nuova versione in Foto. Il tuo originale è invariato.";
 "shrink.unchecked.title" = "L’originale resta";
 "shrink.failed.unchecked" = "La nuova versione è in Foto, ma non è stato possibile verificare che corrisponda all’originale. Quindi non si elimina nulla. Guardala nell’app Foto.";
+"shrink.loss.limited" = "Data e luogo restano. Si perdono i dettagli oltre 1080p, la didascalia, il cuore dei preferiti e la presenza negli album: con accesso limitato l’app non vede i tuoi album.";
+"shrink.loss.albums" = "Questi album non accettano la nuova versione: %@.";
+"shrink.loss.edited" = "Hai modificato questo video. Viene conservato come lo vedi in Foto. Con l’originale si perde anche la ripresa non modificata.";
+"shrink.failed.changed" = "Nel frattempo l’originale è stato modificato in Foto. Resta, e non è stato salvato nulla. Riducilo di nuovo.";
+"shrink.both.title" = "Ci sono entrambe le versioni";
+"shrink.both.body" = "L’originale non è stato eliminato. In Foto ora ci sono l’originale e la nuova versione; insieme occupano più spazio di prima.";
+"shrink.both.keep" = "Tieni entrambe";
+"shrink.both.remove" = "Rimuovi la nuova versione";

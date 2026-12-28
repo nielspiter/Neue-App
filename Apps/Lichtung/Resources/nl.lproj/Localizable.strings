@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Bewaar en houd origineel";
 "shrink.discard" = "Weggooien";
 "shrink.saving" = "Bewaren en controleren";
-"shrink.saving.body" = "Lengte, geluid, datum en plaats worden met het origineel vergeleken.";
+"shrink.saving.body" = "Beeld, lengte, geluid, datum, plaats en albums worden met het origineel vergeleken.";
 "shrink.failed" = "Niet verkleind";
 "shrink.failed.notHere" = "De video staat alleen in iCloud. Open hem eerst in de app Foto’s, dan laadt iOS hem op deze iPhone.";
 "shrink.failed.special" = "De app verkleint geen slowmotion-, film- of ruimtelijke video’s, omdat het bijzondere eraan verloren gaat.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "De nieuwe versie kon niet in Foto’s worden bewaard. Je origineel is ongewijzigd.";
 "shrink.unchecked.title" = "Origineel blijft";
 "shrink.failed.unchecked" = "De nieuwe versie staat in Foto’s, maar komt niet aantoonbaar overeen met het origineel. Daarom wordt er niets verwijderd. Bekijk haar in de app Foto’s.";
+"shrink.loss.limited" = "Opnamedatum en plaats blijven. Details boven 1080p, het bijschrift, het favorietenhartje en de plek in albums gaan verloren: met beperkte toegang ziet de app je albums niet.";
+"shrink.loss.albums" = "Deze albums kunnen de nieuwe versie niet opnemen: %@.";
+"shrink.loss.edited" = "Je hebt deze video bewerkt. Hij blijft zoals je hem in Foto’s ziet. Met het origineel gaat ook de onbewerkte opname verloren.";
+"shrink.failed.changed" = "Het origineel is intussen in Foto’s gewijzigd. Het blijft, en er is niets bewaard. Verklein het opnieuw.";
+"shrink.both.title" = "Beide versies zijn er";
+"shrink.both.body" = "Het origineel is niet verwijderd. In Foto’s staan nu het origineel en de nieuwe versie; samen nemen ze meer ruimte in dan eerst.";
+"shrink.both.keep" = "Beide houden";
+"shrink.both.remove" = "Nieuwe versie verwijderen";

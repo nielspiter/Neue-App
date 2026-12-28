@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Enregistrer, garder l’original";
 "shrink.discard" = "Abandonner";
 "shrink.saving" = "Enregistrement et vérification";
-"shrink.saving.body" = "Durée, son, date et lieu sont comparés à l’original.";
+"shrink.saving.body" = "Image, durée, son, date, lieu et albums sont comparés à l’original.";
 "shrink.failed" = "Vidéo non réduite";
 "shrink.failed.notHere" = "La vidéo est seulement dans iCloud. Ouvre-la d’abord dans l’app Photos, iOS la chargera alors sur cet iPhone.";
 "shrink.failed.special" = "L’app ne réduit pas les ralentis, les vidéos Cinématique ni les vidéos spatiales, car leur particularité serait perdue.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "La nouvelle version n’a pas pu être enregistrée dans Photos. Ton original est inchangé.";
 "shrink.unchecked.title" = "L’original reste";
 "shrink.failed.unchecked" = "La nouvelle version est dans Photos, mais rien ne prouve qu’elle corresponde à l’original. Rien n’est donc supprimé. Regarde-la dans l’app Photos.";
+"shrink.loss.limited" = "La date et le lieu restent. Sont perdus les détails au-delà de 1080p, la légende, le cœur des favoris et le classement dans les albums : avec un accès limité, l’app ne voit pas tes albums.";
+"shrink.loss.albums" = "Ces albums ne peuvent pas recevoir la nouvelle version : %@.";
+"shrink.loss.edited" = "Tu as modifié cette vidéo. Elle est gardée telle que tu la vois dans Photos. La prise non modifiée disparaît avec l’original.";
+"shrink.failed.changed" = "L’original a été modifié dans Photos entre-temps. Il reste, et rien n’a été enregistré. Réduis-le de nouveau.";
+"shrink.both.title" = "Les deux versions sont là";
+"shrink.both.body" = "L’original n’a pas été supprimé. Photos contient maintenant l’original et la nouvelle version ; ensemble, ils prennent plus de place qu’avant.";
+"shrink.both.keep" = "Garder les deux";
+"shrink.both.remove" = "Retirer la nouvelle version";

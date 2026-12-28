@@ -223,6 +223,12 @@ struct LichtSheets: ViewModifier {
                          title: T("delete.failed.title"), message: T("delete.failed.body"))
             .saldoDialog(Binding(get: { active && store.libraryChanged }, set: { store.libraryChanged = $0 }),
                          title: T("delete.changed.title"), message: T("delete.changed.body"))
+            .sheet(item: Binding(get: { active ? store.bothKept : nil }, set: { store.bothKept = $0 })) { both in
+                SaldoDialog(title: T("shrink.both.title"), message: T("shrink.both.body"), choices: [
+                    DialogChoice(title: T("shrink.both.keep"), kind: .filled),
+                    DialogChoice(title: T("shrink.both.remove"), kind: .danger) { remove(both) }
+                ])
+            }
             .sheet(item: Binding(get: { active ? store.wipe : nil }, set: { store.wipe = $0 })) { warning in
                 SaldoDialog(title: T("wipe.title"), message: T("wipe.body", warning.keep.count),
                             pictures: warning.items.filter { warning.keep.contains($0.id) }, choices: [
@@ -231,6 +237,14 @@ struct LichtSheets: ViewModifier {
                                 DialogChoice(title: T("action.cancel"), kind: .soft) {}
                             ])
             }
+    }
+
+    private func remove(_ both: BothKept) {
+        Task {
+            // Erst das Blatt schließen, dann fragt iOS nach.
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            _ = await store.removeCopy(both)
+        }
     }
 
     private func answer(_ warning: WipeWarning, keepOne: Bool) {

@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Sichern, Original behalten";
 "shrink.discard" = "Verwerfen";
 "shrink.saving" = "Wird gesichert und geprüft";
-"shrink.saving.body" = "Länge, Ton, Datum und Ort werden mit dem Original verglichen.";
+"shrink.saving.body" = "Bild, Länge, Ton, Datum, Ort und Alben werden mit dem Original verglichen.";
 "shrink.failed" = "Nicht verkleinert";
 "shrink.failed.notHere" = "Das Video liegt nur in iCloud. Öffne es zuerst in der Fotos-App, dann lädt iOS es auf dieses iPhone.";
 "shrink.failed.special" = "Zeitlupen, Kino-Videos und räumliche Videos verkleinert die App nicht, weil ihre Besonderheit verloren ginge.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "Die neue Fassung ließ sich nicht in Fotos sichern. Dein Original ist unverändert.";
 "shrink.unchecked.title" = "Original bleibt";
 "shrink.failed.unchecked" = "Die neue Fassung ist in Fotos gesichert, stimmt aber nicht nachweisbar mit dem Original überein. Darum wird nichts gelöscht. Sieh sie dir in der Fotos-App an.";
+"shrink.loss.limited" = "Aufnahmedatum und Ort bleiben. Verloren gehen Details über 1080p, Bildunterschrift, Favoriten-Herz und die Zuordnung zu Alben: Mit begrenztem Zugriff sieht die App deine Alben nicht.";
+"shrink.loss.albums" = "Diese Alben nehmen die neue Fassung nicht auf: %@.";
+"shrink.loss.edited" = "Du hast dieses Video bearbeitet. Übernommen wird es so, wie du es in Fotos siehst. Mit dem Original geht auch die unbearbeitete Aufnahme verloren.";
+"shrink.failed.changed" = "Das Original wurde inzwischen in Fotos geändert. Es bleibt, und gesichert wurde nichts. Verkleinere es noch einmal.";
+"shrink.both.title" = "Beide Fassungen sind da";
+"shrink.both.body" = "Das Original wurde nicht gelöscht. In Fotos liegen jetzt Original und neue Fassung, zusammen brauchen sie mehr Platz als vorher.";
+"shrink.both.keep" = "Beide behalten";
+"shrink.both.remove" = "Neue Fassung entfernen";

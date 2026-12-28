@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Guardar e manter o original";
 "shrink.discard" = "Descartar";
 "shrink.saving" = "A guardar e verificar";
-"shrink.saving.body" = "Duração, som, data e local são comparados com o original.";
+"shrink.saving.body" = "Imagem, duração, som, data, local e álbuns são comparados com o original.";
 "shrink.failed" = "Não reduzido";
 "shrink.failed.notHere" = "O vídeo só está no iCloud. Abre-o primeiro na app Fotografias e o iOS descarrega-o para este iPhone.";
 "shrink.failed.special" = "A app não reduz câmara lenta, vídeos Cinemáticos nem vídeos espaciais, porque perderiam o que os torna especiais.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "Não foi possível guardar a nova versão em Fotografias. O teu original está inalterado.";
 "shrink.unchecked.title" = "O original fica";
 "shrink.failed.unchecked" = "A nova versão está em Fotografias, mas não foi possível confirmar que corresponde ao original. Por isso nada é apagado. Vê-a na app Fotografias.";
+"shrink.loss.limited" = "A data e o local ficam. Perdem-se os detalhes acima de 1080p, a legenda, o coração de favorito e o lugar nos álbuns: com acesso limitado, a app não vê os teus álbuns.";
+"shrink.loss.albums" = "Estes álbuns não aceitam a nova versão: %@.";
+"shrink.loss.edited" = "Editaste este vídeo. Fica tal como o vês em Fotografias. Com o original perde-se também a gravação sem edição.";
+"shrink.failed.changed" = "Entretanto, o original foi alterado em Fotografias. Fica, e nada foi guardado. Reduz-o de novo.";
+"shrink.both.title" = "As duas versões estão lá";
+"shrink.both.body" = "O original não foi apagado. Em Fotografias estão agora o original e a nova versão; juntos ocupam mais espaço do que antes.";
+"shrink.both.keep" = "Manter as duas";
+"shrink.both.remove" = "Remover a nova versão";

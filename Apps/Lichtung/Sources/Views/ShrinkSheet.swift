@@ -4,14 +4,17 @@ import UIKit
 
 /// Ein großes Video verkleinern: beginnt sofort, zeigt dann beide Größen und fragt. Bis zum Ja ist in der Mediathek nichts passiert.
 struct ShrinkSheet: View {
-    /// Ja zum Löschen des Originals, und die neue Fassung ist gesichert und geprüft.
-    let onReplace: (LibItem) -> Void
+    /// Ja zum Löschen des Originals, und die neue Fassung (ihre Kennung) ist gesichert und geprüft.
+    let onReplace: (LibItem, String) -> Void
+    /// Die gesicherte Fassung ließ sich nicht belegen: wieder entfernen.
+    let onRemoveCopy: (String) -> Void
     @State private var job: ShrinkJob
     @State private var height: CGFloat = 300
     @Environment(\.dismiss) private var dismiss
 
-    init(video: LibItem, onReplace: @escaping (LibItem) -> Void) {
+    init(video: LibItem, onReplace: @escaping (LibItem, String) -> Void, onRemoveCopy: @escaping (String) -> Void) {
         self.onReplace = onReplace
+        self.onRemoveCopy = onRemoveCopy
         _job = State(initialValue: ShrinkJob(video: video))
     }
 
@@ -78,7 +81,7 @@ struct ShrinkSheet: View {
                 LineRow(title: T("shrink.after"), value: Fmt.bytes(bytes), strongTitle: true, strongValue: true)
             }
             .padding(.top, 14)
-            Hint(T("shrink.loss")).padding(.top, 8)
+            ForEach(Self.losses(job.original), id: \.self) { Hint($0).padding(.top, 8) }
             VStack(spacing: 10) {
                 button(T("shrink.replace"), .danger, "shrink.replace") { save(replacing: true) }
                 button(T("shrink.keepBoth"), .soft, "shrink.keepBoth") { save(replacing: false) }
@@ -87,9 +90,26 @@ struct ShrinkSheet: View {
             .padding(.top, 24)
         case .saving, .saved:
             ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.vertical, 28)
-        case .failed:
-            button(T("action.ok"), .filled, "shrink.ok") { dismiss() }.padding(.top, 24)
+        case .failed(let reason):
+            VStack(spacing: 10) {
+                button(T("action.ok"), .filled, "shrink.ok") { dismiss() }
+                if reason == .unchecked, let copy = job.savedID {
+                    button(T("shrink.both.remove"), .danger, "shrink.remove") {
+                        dismiss()
+                        onRemoveCopy(copy)
+                    }
+                }
+            }
+            .padding(.top, 24)
         }
+    }
+
+    /// Was mit dem Original verloren ginge, vor dem Ja. nil = Beispieldaten.
+    static func losses(_ original: StoredVideo?) -> [String] {
+        var lines = [T(original?.seesAlbums == false ? "shrink.loss.limited" : "shrink.loss")]
+        if let names = original?.closedAlbums, !names.isEmpty { lines.append(T("shrink.loss.albums", names.joined(separator: ", "))) }
+        if original?.isEdited == true { lines.append(T("shrink.loss.edited")) }
+        return lines
     }
 
     private func button(_ title: String, _ kind: LButtonStyle.Kind, _ id: String, action: @escaping () -> Void) -> some View {
@@ -101,9 +121,9 @@ struct ShrinkSheet: View {
     private func save(replacing: Bool) {
         Task {
             // Scheitert etwas, bleibt das Blatt offen und sagt es; das Original wird dann nie zum Löschen gegeben.
-            guard let original = await job.save() else { return }
+            guard let original = await job.save(), let copy = job.savedID else { return }
             dismiss()
-            if replacing { onReplace(original) }
+            if replacing { onReplace(original, copy) }
         }
     }
 }

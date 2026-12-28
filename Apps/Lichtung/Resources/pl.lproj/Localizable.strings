@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Zapisz i zachowaj oryginał";
 "shrink.discard" = "Odrzuć";
 "shrink.saving" = "Zapisywanie i sprawdzanie";
-"shrink.saving.body" = "Długość, dźwięk, data i miejsce są porównywane z oryginałem.";
+"shrink.saving.body" = "Obraz, długość, dźwięk, data, miejsce i albumy są porównywane z oryginałem.";
 "shrink.failed" = "Nie zmniejszono";
 "shrink.failed.notHere" = "Film jest tylko w iCloud. Otwórz go najpierw w aplikacji Zdjęcia, a iOS pobierze go na tego iPhone’a.";
 "shrink.failed.special" = "Aplikacja nie zmniejsza filmów w zwolnionym tempie, filmowych ani przestrzennych, bo straciłyby to, co w nich wyjątkowe.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "Nie udało się zapisać nowej wersji w Zdjęciach. Oryginał jest bez zmian.";
 "shrink.unchecked.title" = "Oryginał zostaje";
 "shrink.failed.unchecked" = "Nowa wersja jest w Zdjęciach, ale nie udało się potwierdzić, że zgadza się z oryginałem. Dlatego nic nie zostanie usunięte. Obejrzyj ją w aplikacji Zdjęcia.";
+"shrink.loss.limited" = "Data i miejsce zostają. Przepadają szczegóły powyżej 1080p, podpis, serduszko ulubionych i miejsce w albumach: przy ograniczonym dostępie aplikacja nie widzi twoich albumów.";
+"shrink.loss.albums" = "Te albumy nie przyjmą nowej wersji: %@.";
+"shrink.loss.edited" = "To wideo było edytowane. Zostanie takie, jak widzisz je w Zdjęciach. Razem z oryginałem przepadnie też nagranie sprzed edycji.";
+"shrink.failed.changed" = "Oryginał został w międzyczasie zmieniony w Zdjęciach. Zostaje, a nic nie zapisano. Zmniejsz go jeszcze raz.";
+"shrink.both.title" = "Są obie wersje";
+"shrink.both.body" = "Oryginał nie został usunięty. W Zdjęciach są teraz oryginał i nowa wersja; razem zajmują więcej miejsca niż wcześniej.";
+"shrink.both.keep" = "Zachowaj obie";
+"shrink.both.remove" = "Usuń nową wersję";

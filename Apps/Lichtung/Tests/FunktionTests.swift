@@ -155,6 +155,9 @@ final class VerkleinernTests: XCTestCase {
         var wrongPlace = false
         var wrongDate = false
         var damaged: AVAsset?
+        /// Passiert, sobald die neue Fassung gesichert ist.
+        var onSave: ((FakeVault) -> Void)?
+        var savedAlbums: [String: String]?
         let shelf: URL
         private(set) var saves = 0
 
@@ -172,13 +175,14 @@ final class VerkleinernTests: XCTestCase {
             if let failure { throw failure }
             saves += 1
             try FileManager.default.copyItem(at: file, to: shelf)
+            onSave?(self)
             return "neu"
         }
 
         func saved(_ id: String) async -> StoredVideo? {
             guard let source else { return nil }
             return StoredVideo(asset: damaged ?? AVURLAsset(url: shelf), date: wrongDate ? .now : source.date,
-                               place: wrongPlace ? nil : source.place)
+                               place: wrongPlace ? nil : source.place, albums: savedAlbums ?? source.albums)
         }
     }
 
@@ -227,8 +231,8 @@ final class VerkleinernTests: XCTestCase {
         return url
     }
 
-    /// Dasselbe Video mit Ton darunter.
-    private func withSound(_ film: URL) async throws -> AVAsset {
+    /// Zwei Sekunden Ton.
+    private func makeSound() throws -> URL {
         let sound = ownFolder.appendingPathComponent("ton-\(UUID().uuidString).caf")
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1))
         do {
@@ -239,6 +243,12 @@ final class VerkleinernTests: XCTestCase {
             for i in 0..<88_200 { samples[0][i] = sinf(Float(i) * 0.0627) * 0.4 }
             try file.write(from: buffer)
         }
+        return sound
+    }
+
+    /// Dasselbe Video mit Ton darunter.
+    private func withSound(_ film: URL) async throws -> AVAsset {
+        let sound = try makeSound()
         let both = AVMutableComposition()
         for (url, kind) in [(film, AVMediaType.video), (sound, .audio)] {
             let asset = AVURLAsset(url: url)
@@ -312,15 +322,17 @@ final class VerkleinernTests: XCTestCase {
     /// Stimmt an der gesicherten Fassung etwas nicht, wird das Original nicht zum Löschen freigegeben.
     func testOriginalStaysWhenTheSavedVersionIsNotProven() async throws {
         let film = try await makeFilm(seconds: 1)
-        let source = StoredVideo(asset: AVURLAsset(url: film), date: taken, place: place)
+        let source = StoredVideo(asset: AVURLAsset(url: film), date: taken, place: place, albums: ["a": "Urlaub"])
         let before = try bytes(film)
         let broken = ownFolder.appendingPathComponent("kaputt.mov")
         try Data([1, 2, 3]).write(to: broken)
         let changes: [(FakeVault) -> Void] = [
             { $0.wrongPlace = true }, { $0.wrongDate = true }, { $0.damaged = AVURLAsset(url: broken) }, { $0.failure = CocoaError(.fileWriteUnknown) },
             { $0.failure = CocoaError(.fileWriteOutOfSpace) },
+            // Nicht im Album gelandet; Original bearbeitet, während gesichert wurde.
+            { $0.savedAlbums = [:] }, { $0.onSave = { $0.source?.changed = .now } },
         ]
-        let wanted: [ShrinkFailure] = [.unchecked, .unchecked, .unchecked, .notSaved, .noSpace]
+        let wanted: [ShrinkFailure] = [.unchecked, .unchecked, .unchecked, .notSaved, .noSpace, .unchecked, .unchecked]
         for (change, failure) in zip(changes, wanted) {
             try? FileManager.default.removeItem(at: shelf)
             let vault = FakeVault(source, shelf: shelf)
@@ -331,6 +343,7 @@ final class VerkleinernTests: XCTestCase {
             let original = await job.save()
             XCTAssertNil(original, failure.rawValue)
             XCTAssertEqual(job.phase, .failed(failure))
+            XCTAssertEqual(job.savedID, failure == .unchecked ? "neu" : nil, "Nur was in Fotos liegt, lässt sich wieder entfernen")
             XCTAssertFalse(hasLeftovers)
             XCTAssertTrue(FileManager.default.fileExists(atPath: film.path), "Das Original ist unberührt")
         }
@@ -377,16 +390,199 @@ final class VerkleinernTests: XCTestCase {
         XCTAssertEqual(try bytes(film), before)
     }
 
+    /// Angaben eines 60-Sekunden-Videos in 4K, einzeln veränderbar.
+    private func facts(_ change: (inout VideoFacts) -> Void = { _ in }) -> VideoFacts {
+        let gray = (0..<256).map { UInt8($0 % 16 * 8 + 60) }
+        var facts = VideoFacts(seconds: 60, pictureStart: 0, pictureEnd: 60, lastPicture: 59.96, longSide: 3840, shortSide: 2160, audioSeconds: 60,
+                               looks: VideoFacts.times(from: 0, to: 60).map { VideoLook(time: $0, gray: gray) }, isReadable: true)
+        change(&facts)
+        return facts
+    }
+
     func testLengthAndSoundMustMatch() {
-        let original = VideoFacts(seconds: 60, audioSeconds: 60, isReadable: true)
-        XCTAssertTrue(VideoFacts(seconds: 60.04, audioSeconds: 59.9, isReadable: true).keeps(original))
-        XCTAssertFalse(VideoFacts(seconds: 58, audioSeconds: 58, isReadable: true).keeps(original), "zu kurz")
-        XCTAssertFalse(VideoFacts(seconds: 60, audioSeconds: nil, isReadable: true).keeps(original), "ohne Ton")
-        XCTAssertFalse(VideoFacts(seconds: 60, audioSeconds: 20, isReadable: true).keeps(original), "Ton bricht ab")
-        XCTAssertFalse(VideoFacts(seconds: 60, audioSeconds: 60, isReadable: false).keeps(original), "nicht lesbar")
-        XCTAssertTrue(VideoFacts(seconds: 60, audioSeconds: nil, isReadable: true).keeps(VideoFacts(seconds: 60, audioSeconds: nil, isReadable: true)))
+        let original = facts()
+        XCTAssertTrue(facts { $0.seconds = 60.04; $0.audioSeconds = 59.9 }.keeps(original))
+        XCTAssertFalse(facts { $0.seconds = 58; $0.audioSeconds = 58 }.keeps(original), "zu kurz")
+        XCTAssertFalse(facts { $0.audioSeconds = nil }.keeps(original), "ohne Ton")
+        XCTAssertFalse(facts { $0.audioSeconds = 20 }.keeps(original), "Ton bricht ab")
+        XCTAssertFalse(facts { $0.isReadable = false }.keeps(original), "nicht lesbar")
+        XCTAssertTrue(facts { $0.audioSeconds = nil }.keeps(facts { $0.audioSeconds = nil }))
         XCTAssertLessThan(VideoShrinker.neededSpace(seconds: 60, original: 10_000_000_000), 1_000_000_000)
         XCTAssertEqual(VideoShrinker.neededSpace(seconds: 60, original: 50_000_000), 250_000_000)
+    }
+
+    /// Länge und Ton stimmen, das Bild nicht: Das Original bleibt.
+    func testPictureMustLastUntilTheEnd() {
+        let original = facts()
+        XCTAssertTrue(facts { $0.longSide = 1920; $0.shortSide = 1080 }.keeps(original))
+        XCTAssertFalse(facts { $0.pictureEnd = 57 }.keeps(original), "Bildspur endet nach 95 %")
+        XCTAssertFalse(facts { $0.pictureStart = 3 }.keeps(original), "Bild beginnt zu spät")
+        XCTAssertFalse(facts { $0.lastPicture = 57 }.keeps(original), "Spur lang genug, aber das letzte Bild steht still")
+        XCTAssertFalse(facts { $0.looks[3].time = 1 }.keeps(original), "mittendrin eingefroren")
+        XCTAssertFalse(facts { $0.looks[2].gray = [UInt8](repeating: 0, count: 256) }.keeps(original), "mittendrin schwarz")
+        XCTAssertFalse(facts { $0.looks.removeLast() }.keeps(original), "ein Bild fehlt")
+        XCTAssertFalse(facts { $0.looks = [] }.keeps(facts { $0.looks = [] }), "nichts angesehen")
+        XCTAssertFalse(facts { $0.longSide = 854; $0.shortSide = 480 }.keeps(original), "unter 1080p")
+        XCTAssertTrue(facts { $0.longSide = 854; $0.shortSide = 480 }.keeps(facts { $0.longSide = 854; $0.shortSide = 480 }))
+        XCTAssertFalse(facts().keeps(facts { $0.isReadable = false }), "Original nicht lesbar: kein Vergleich, kein Löschen")
+        // Dunkle Aufnahme: Schwarz liegt nah daran und reicht trotzdem nicht.
+        let night = (0..<256).map { UInt8($0 % 16 * 3) }
+        let dark = facts { for i in $0.looks.indices { $0.looks[i].gray = night } }
+        XCTAssertTrue(dark.keeps(dark))
+        XCTAssertFalse(facts { for i in $0.looks.indices { $0.looks[i].gray = [UInt8](repeating: 0, count: 256) } }.keeps(dark))
+        // Das letzte angesehene Bild liegt auch bei einer Stunde kurz vor dem Ende.
+        let hour = VideoFacts.times(from: 0, to: 3600)
+        XCTAssertEqual(hour.count, 20)
+        XCTAssertEqual(hour.last ?? 0, 3599.4, accuracy: 0.01)
+        XCTAssertEqual(VideoFacts.times(from: 0, to: 0.3).last, 0)
+    }
+
+    /// Echte Dateien: Der Ton läuft vier Sekunden, das Bild nur zwei. Die Gesamtlänge ist dieselbe wie beim ganzen Video.
+    func testRealFileWithShortPictureTrackIsRefused() async throws {
+        let whole = AVMutableComposition(), cut = AVMutableComposition()
+        let film = AVURLAsset(url: try await makeFilm(seconds: 4))
+        let noise = AVURLAsset(url: try makeSound())
+        let sounds = try await noise.loadTracks(withMediaType: .audio), films = try await film.loadTracks(withMediaType: .video)
+        let sound = try XCTUnwrap(sounds.first), picture = try XCTUnwrap(films.first)
+        let two = CMTime(value: 2, timescale: 1)
+        for (target, seconds) in [(whole, 4), (cut, 2)] {
+            let pictures = try XCTUnwrap(target.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid))
+            try pictures.insertTimeRange(CMTimeRange(start: .zero, duration: CMTime(value: CMTimeValue(seconds), timescale: 1)), of: picture, at: .zero)
+            let tones = try XCTUnwrap(target.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid))
+            for start in [CMTime.zero, two] { try tones.insertTimeRange(CMTimeRange(start: .zero, duration: two), of: sound, at: start) }
+        }
+        let first = await VideoFacts.read(whole)
+        let original = try XCTUnwrap(first)
+        XCTAssertTrue(original.isReadable)
+        XCTAssertGreaterThan(original.lastPicture, 3.5)
+        let second = await VideoFacts.read(cut, like: original)
+        let short = try XCTUnwrap(second)
+        XCTAssertEqual(short.seconds, original.seconds, accuracy: 0.1)
+        XCTAssertFalse(short.keeps(original))
+        XCTAssertTrue(original.keeps(original))
+    }
+
+    /// Während das Ergebnis wartet, wird das Original bearbeitet oder liegt nur noch in iCloud: Es wird nichts gesichert und nichts freigegeben.
+    func testOriginalChangedWhileWaitingStays() async throws {
+        let film = try await makeFilm(seconds: 1)
+        let source = StoredVideo(asset: AVURLAsset(url: film), date: taken, place: place, changed: taken)
+        let edits: [((FakeVault) -> Void, ShrinkFailure)] = [({ $0.source?.changed = .now }, .changed), ({ $0.source = nil }, .notHere)]
+        for (edit, failure) in edits {
+            let vault = FakeVault(source, shelf: shelf)
+            let job = makeJob(vault, bytes: try bytes(film))
+            job.start()
+            await job.finished()
+            edit(vault)
+            let original = await job.save()
+            XCTAssertNil(original)
+            XCTAssertEqual(job.phase, .failed(failure))
+            XCTAssertEqual(vault.saves, 0)
+            XCTAssertNil(job.savedID)
+        }
+    }
+
+    /// Auf dem iPhone liegt nur eine kleine Fassung eines 4K-Videos: Aus ihr wird kein Ersatz.
+    func testSmallLocalVersionIsNotTheOriginal() async throws {
+        let film = try await makeFilm(seconds: 1)
+        let vault = FakeVault(StoredVideo(asset: AVURLAsset(url: film), date: taken, place: place), shelf: shelf)
+        var video = item(try bytes(film))
+        video = LibItem(id: video.id, bytes: video.bytes, date: taken, isVideo: true, duration: 1, pixelWidth: 7680, pixelHeight: 4320)
+        let job = ShrinkJob(video: video, vault: vault, folder: temp, freeSpace: { 50_000_000_000 })
+        job.start()
+        await job.finished()
+        XCTAssertEqual(job.phase, .failed(.notHere))
+    }
+
+    /// Vor dem Ja steht da, was in diesem Fall noch verloren geht.
+    func testLossesAreNamed() {
+        let asset = AVMutableComposition()
+        XCTAssertEqual(ShrinkSheet.losses(nil), [T("shrink.loss")])
+        XCTAssertEqual(ShrinkSheet.losses(StoredVideo(asset: asset, date: nil, place: nil)), [T("shrink.loss")])
+        let edited = StoredVideo(asset: asset, date: nil, place: nil, isEdited: true, closedAlbums: ["Vom Mac", "Oma"])
+        XCTAssertEqual(ShrinkSheet.losses(edited), [T("shrink.loss"), T("shrink.loss.albums", "Vom Mac, Oma"), T("shrink.loss.edited")])
+        XCTAssertEqual(ShrinkSheet.losses(StoredVideo(asset: asset, date: nil, place: nil, seesAlbums: false)), [T("shrink.loss.limited")])
+        for key in ["shrink.loss.limited", "shrink.loss.albums", "shrink.loss.edited", "shrink.both.title", "shrink.both.body", "shrink.both.keep",
+                    "shrink.both.remove"] { XCTAssertNotEqual(T(key), key) }
+    }
+
+    private func makeStore(_ library: FakeLibrary, _ suite: String) throws -> LibraryStore {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let store = LibraryStore(demo: false, library: library, defaults: defaults, cancelReminder: {}, folder: ownFolder)
+        var report = LibraryReport()
+        report.videos = [item(900_000_000)]
+        report.items = report.videos
+        store.report = report
+        return store
+    }
+
+    /// Gratis-Grenze erreicht: Das Grenz-Blatt kommt vor dem Verkleinern, und nichts bleibt zum späteren Löschen gemerkt.
+    func testFreeLimitIsCheckedBeforeShrinking() async throws {
+        let library = FakeLibrary(["v", "neu"])
+        let store = try makeStore(library, "lichtung.tests.verkleinern.grenze")
+        XCTAssertTrue(store.mayReplace(premium: false))
+        XCTAssertFalse(store.limitReached)
+        store.allowance.used = FreeAllowance.limit
+        XCTAssertFalse(store.mayReplace(premium: false))
+        XCTAssertTrue(store.limitReached)
+        XCTAssertTrue(store.mayReplace(premium: true))
+        store.limitReached = false
+        // Endet das Abo währenddessen: kein Löschen, kein Vormerken, sondern „beide sind da“.
+        let ok = await store.replace(item(900_000_000), with: "neu", premium: false)
+        XCTAssertFalse(ok)
+        XCTAssertNil(store.pending)
+        XCTAssertFalse(store.limitReached)
+        XCTAssertEqual(store.bothKept, BothKept(original: "v", copy: "neu"))
+        XCTAssertTrue(library.deleteCalls.isEmpty)
+    }
+
+    /// „Nicht erlauben“: Die App sagt, dass beide da sind, und entfernt auf Wunsch nur die neue Fassung, ohne sie zu zählen.
+    func testRefusingKeepsBothAndTheCopyCanGo() async throws {
+        let library = FakeLibrary(["v", "neu"])
+        let store = try makeStore(library, "lichtung.tests.verkleinern.beide")
+        library.failure = NSError(domain: PHPhotosErrorDomain, code: PHPhotosError.Code.userCancelled.rawValue)
+        let refused = await store.replace(item(900_000_000), with: "neu", premium: false)
+        XCTAssertFalse(refused)
+        let both = try XCTUnwrap(store.bothKept)
+        XCTAssertFalse(store.deleteFailed)
+        XCTAssertEqual(library.photos.count, 2)
+
+        library.failure = nil
+        let removed = await store.removeCopy(both)
+        XCTAssertTrue(removed)
+        XCTAssertNil(store.bothKept)
+        XCTAssertEqual(Set(library.photos.keys), ["v"], "Das Original bleibt")
+        XCTAssertEqual(store.freeLeft, FreeAllowance.limit)
+        XCTAssertEqual(store.ledger.totalFreed, 0)
+        XCTAssertEqual(store.report?.videos.map(\.id), ["v"])
+    }
+
+    /// Nie verschwindet die letzte Fassung: weder das Original ohne die neue noch die neue ohne das Original.
+    func testTheLastVersionIsNeverDeleted() async throws {
+        let onlyOriginal = FakeLibrary(["v"])
+        let store = try makeStore(onlyOriginal, "lichtung.tests.verkleinern.letzte")
+        let replaced = await store.replace(item(900_000_000), with: "neu", premium: false)
+        XCTAssertFalse(replaced)
+        XCTAssertTrue(onlyOriginal.deleteCalls.isEmpty, "Die neue Fassung ist weg, das Original bleibt")
+        XCTAssertNil(store.bothKept)
+        XCTAssertTrue(store.libraryChanged)
+        let itself = await store.replace(item(900_000_000), with: "v", premium: false)
+        XCTAssertFalse(itself)
+        XCTAssertTrue(onlyOriginal.deleteCalls.isEmpty)
+
+        let onlyCopy = FakeLibrary(["neu"])
+        let other = try makeStore(onlyCopy, "lichtung.tests.verkleinern.letzte2")
+        let removed = await other.removeCopy(BothKept(original: "v", copy: "neu"))
+        XCTAssertFalse(removed)
+        XCTAssertTrue(onlyCopy.deleteCalls.isEmpty)
+        XCTAssertTrue(other.libraryChanged)
+
+        let good = FakeLibrary(["v", "neu"])
+        let third = try makeStore(good, "lichtung.tests.verkleinern.letzte3")
+        let ok = await third.replace(item(900_000_000), with: "neu", premium: false)
+        XCTAssertTrue(ok)
+        XCTAssertEqual(Set(good.photos.keys), ["neu"])
+        XCTAssertNil(third.bothKept)
     }
 
     /// Das Original geht den einen Löschweg: iOS fragt, Gratis-Zähler und Bilanz zählen, ein „Nicht erlauben“ lässt alles stehen.

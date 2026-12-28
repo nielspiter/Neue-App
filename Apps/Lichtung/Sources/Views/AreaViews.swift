@@ -40,7 +40,9 @@ struct VideosView: View {
             }
         }
         .mediaViewer($viewing)
-        .sheet(item: $shrinking) { video in ShrinkSheet(video: video) { replace($0) } }
+        .sheet(item: $shrinking) { video in
+            ShrinkSheet(video: video, onReplace: { replace($0, with: $1) }, onRemoveCopy: { removeCopy($0, of: video) })
+        }
         .onAppear {
             if ScreenshotSupport.picks { selected = Set(videos.prefix(2).map(\.id)) }
             if ScreenshotSupport.opens("shrink") { shrinking = videos.first }
@@ -52,7 +54,7 @@ struct VideosView: View {
             DeleteFoot(items: chosen, busy: busy) { delete(chosen) }
             // Geschätzt heißt: Das Video liegt nur in iCloud, hier gibt es nichts zu verkleinern.
             if chosen.count == 1, let one = chosen.first, !one.isEstimate {
-                TextLink(title: T("videos.shrink")) { shrinking = one }
+                TextLink(title: T("videos.shrink")) { if store.mayReplace(premium: core.purchases.hasAccess) { shrinking = one } }
                     .disabled(busy)
                     .accessibilityIdentifier("videos.shrink")
             }
@@ -69,11 +71,26 @@ struct VideosView: View {
     }
 
     /// Die kleinere Fassung ist gesichert und geprüft, und das Ja zum Löschen des Originals ist gegeben.
-    private func replace(_ original: LibItem) {
+    private func replace(_ original: LibItem, with copy: String) {
+        busy = true
         Task {
             // Erst das Blatt schließen, dann fragt iOS nach.
             try? await Task.sleep(nanoseconds: 700_000_000)
-            delete([original])
+            if await store.replace(original, with: copy, premium: core.purchases.hasAccess) {
+                selected = []
+                core.notePositiveMoment()
+            }
+            busy = false
+        }
+    }
+
+    /// Die gesicherte Fassung ließ sich nicht belegen und soll wieder weg. Das Original bleibt.
+    private func removeCopy(_ copy: String, of video: LibItem) {
+        busy = true
+        Task {
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            _ = await store.removeCopy(BothKept(original: video.id, copy: copy))
+            busy = false
         }
     }
 

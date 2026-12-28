@@ -54,6 +54,8 @@ final class LibraryStore {
     var libraryChanged = false
     /// Von einem Motiv bliebe kein Bild: erst fragen.
     var wipe: WipeWarning?
+    /// Verkleinert, aber das Original wurde nicht gelöscht: Beide Fassungen liegen in Fotos, und die App sagt es.
+    var bothKept: BothKept?
     private(set) var isDeleting = false
     @ObservationIgnored private let library: PhotoLibraryServing
     @ObservationIgnored private let defaults: UserDefaults
@@ -566,12 +568,16 @@ final class LibraryStore {
 
     /// Löscht nach iOS-Rückfrage. Prüft vorher die Gratis-Grenze und ob der Vorschlag noch stimmt. Danach „Gelöscht“.
     /// Gezählt wird nur, was wirklich gelöscht wurde. `allowWipe` = Die Person hat ausdrücklich zugestimmt, dass von einem Motiv nichts bleibt.
-    func delete(_ items: [LibItem], area: AreaKind?, premium: Bool, allowWipe: Bool = false) async -> Bool {
+    /// `replacement` = Kennung der kleineren Fassung, die an die Stelle tritt: Ist sie nicht mehr da, wird nichts gelöscht. Was dann zu sagen
+    /// ist, sagt `replace`.
+    func delete(_ items: [LibItem], area: AreaKind?, premium: Bool, allowWipe: Bool = false, replacement: String? = nil) async -> Bool {
         var seen = Set<String>()
         let unique = items.filter { seen.insert($0.id).inserted }.map(sized)
         guard !unique.isEmpty, !isDeleting else { return false }
         let now = isDemo ? DemoLibrary.today : Date.now
         guard allowance.allows(unique.count, premium: premium, now: now) else {
+            // Ein Ersatz wird nie vorgemerkt: Später wäre nicht mehr geprüft, ob es die neue Fassung noch gibt.
+            if replacement != nil { return false }
             pending = PendingDeletion(items: unique, area: area, allowWipe: allowWipe)
             limitReached = true
             return false
@@ -583,8 +589,13 @@ final class LibraryStore {
         var missing = Set<String>()
         if !isDemo {
             let library = self.library
-            let check = DeletionGuard.idsToCheck(unique.map(\.id), in: before, choices: choices)
+            let check = DeletionGuard.idsToCheck(unique.map(\.id), in: before, choices: choices) + (replacement.map { [$0] } ?? [])
             let status = await Task.detached(priority: .userInitiated) { library.status(of: check) }.value
+            if let replacement, status[replacement] == nil || unique.contains(where: { $0.id == replacement }) {
+                isDeleting = false
+                await sync()
+                return false
+            }
             let ids: [String]
             switch DeletionGuard.check(unique.map(\.id), area: area, report: before, choices: choices, library: status, allowWipe: allowWipe) {
             case .allowed(let present):
@@ -601,7 +612,7 @@ final class LibraryStore {
                 return false
             case .changed:
                 isDeleting = false
-                libraryChanged = true
+                libraryChanged = replacement == nil
                 needsScan = true
                 await sync()
                 Task { await refresh() }
@@ -613,13 +624,13 @@ final class LibraryStore {
             } catch {
                 isDeleting = false
                 // „Nicht erlauben“ in der iOS-Rückfrage ist kein Fehler; alles andere sagen wir.
-                if !DeletionGuard.isUserCancel(error) { deleteFailed = true }
+                if replacement == nil, !DeletionGuard.isUserCancel(error) { deleteFailed = true }
                 await sync()
                 return false
             }
             guard !gone.isEmpty else {
                 isDeleting = false
-                deleteFailed = true
+                deleteFailed = replacement == nil
                 await sync()
                 return false
             }
@@ -650,6 +661,60 @@ final class LibraryStore {
                                       areas: Self.areas(for: deleted, before: before, after: report), kept: kept,
                                       remaining: report?.proposed ?? ByteSum(), isEstimate: estimated)
         return true
+    }
+
+    // MARK: Verkleinertes Video
+
+    /// Vor dem Verkleinern: Darf das Original danach überhaupt gelöscht werden? Sonst kommt gleich das Grenz-Blatt, nicht erst, wenn schon
+    /// eine zweite Fassung in Fotos liegt.
+    func mayReplace(premium: Bool) -> Bool {
+        if allowance.allows(1, premium: premium, now: isDemo ? DemoLibrary.today : Date.now) { return true }
+        pending = nil
+        limitReached = true
+        return false
+    }
+
+    /// Löscht das Original nach der iOS-Rückfrage, wenn es die geprüfte neue Fassung (`copy`) noch gibt. Bleibt das Original, aus welchem
+    /// Grund auch immer, sagt die App, dass beide da sind.
+    func replace(_ original: LibItem, with copy: String, premium: Bool) async -> Bool {
+        if await delete([original], area: .videos, premium: premium, replacement: copy) { return true }
+        if await isThere([original.id, copy]) {
+            bothKept = BothKept(original: original.id, copy: copy)
+        } else {
+            libraryChanged = true
+        }
+        return false
+    }
+
+    /// „Neue Fassung entfernen“: löscht nur sie und nur, solange es das Original noch gibt. Sie war nie ein Fund der App, darum zählt sie weder
+    /// für die Gratis-Grenze noch in der Bilanz.
+    func removeCopy(_ both: BothKept) async -> Bool {
+        bothKept = nil
+        guard !isDemo, !isDeleting, both.copy != both.original else { return false }
+        isDeleting = true
+        guard await isThere([both.original, both.copy]) else {
+            isDeleting = false
+            libraryChanged = true
+            await sync()
+            return false
+        }
+        var isGone = false
+        do {
+            isGone = try await library.delete([both.copy]).contains(both.copy)
+            if !isGone { deleteFailed = true }
+        } catch {
+            if !DeletionGuard.isUserCancel(error) { deleteFailed = true }
+        }
+        isDeleting = false
+        await sync()
+        return isGone
+    }
+
+    private func isThere(_ ids: [String]) async -> Bool {
+        if isDemo { return true }
+        let library = self.library
+        let status = await Task.detached(priority: .userInitiated) { library.status(of: ids) }.value
+        return ids.allSatisfy { status[$0] != nil }
     }
 
     /// Von dem, was an der Gratis-Grenze hängen blieb, so viele löschen, wie diesen Monat noch gratis sind.
@@ -777,6 +842,7 @@ final class LibraryStore {
         measured = [:]
         pending = nil
         wipe = nil
+        bothKept = nil
         lastDeletion = nil
         chosenMonth = nil
         tab = "start"
@@ -801,6 +867,13 @@ protocol ReminderCenter {
 }
 
 extension UNUserNotificationCenter: ReminderCenter {}
+
+/// Original und verkleinerte Fassung eines Videos, die beide in Fotos liegen (Kennungen).
+struct BothKept: Equatable, Identifiable {
+    let original: String
+    let copy: String
+    var id: String { copy }
+}
 
 /// Löschwunsch, der größer war als die Gratis-Grenze.
 struct PendingDeletion: Equatable {

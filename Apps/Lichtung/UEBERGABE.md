@@ -5,7 +5,11 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 
 ## Stand 28.12.2026 (Funktion FM1, FM2; ohne Mac geschrieben, CI und Gerät stehen aus)
 - **Große Videos verkleinern** (`Engine/VideoShrinker.swift`, `Views/ShrinkSheet.swift`): `ShrinkJob.save()` ist die einzige Stelle, die ein Original zum
-  Löschen freigibt, und erst nach geprüfter Sicherung (lesbar, Länge, Ton, Datum, Ort). Gelöscht wird weiter nur über `LibraryStore.delete`.
+  Löschen freigibt, und erst nach geprüfter Sicherung (`VideoFacts.keeps`: Bildspur bis zum Ende wirklich entschlüsselt, Bilder über die ganze Länge verglichen,
+  Auflösung, Länge, Ton, Datum, Ort, Alben) und nur, wenn das Original seither nicht geändert wurde. `LibraryStore.replace` sieht direkt vor der
+  iOS-Rückfrage nach, ob es die neue Fassung noch gibt; bleibt das Original, sagt die App, dass beide da sind (`bothKept`). `removeCopy` löscht
+  die neue Fassung nur, solange es das Original gibt. Gratis-Grenze: `mayReplace` vor dem Verkleinern. Gelöscht wird weiter nur über
+  `LibraryStore.delete`. Am Gerät ungeprüft: lange, HDR- und Hochformat-Videos (im Zweifel „nicht verkleinert“, das Original bleibt).
   Die Bilanz zählt nur den Unterschied. Zeitlupe, Kino-Modus, räumliche und nur in iCloud liegende Videos bleiben außen vor.
 - **Bereich „Unscharf“** (`AreaKind.blurry`, `Engine/BlurCheck.swift`): zählt nicht zur großen Zahl, nie vorgewählt. Schwelle 0,34 an 1.323 Bildern
   nachgerechnet; nicht höher setzen, das nächste scharfe Bild lag bei 0,41. Höchstens 20 Sekunden je Durchsicht, Ergebnis je Bild gemerkt.

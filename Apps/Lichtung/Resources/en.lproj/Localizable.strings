@@ -346,7 +346,7 @@
 "shrink.keepBoth" = "Save, keep original";
 "shrink.discard" = "Discard";
 "shrink.saving" = "Saving and checking";
-"shrink.saving.body" = "Length, sound, date and place are compared with the original.";
+"shrink.saving.body" = "Picture, length, sound, date, place and albums are compared with the original.";
 "shrink.failed" = "Not made smaller";
 "shrink.failed.notHere" = "The video is only in iCloud. Open it in the Photos app first, then iOS downloads it to this iPhone.";
 "shrink.failed.special" = "The app does not shrink slow motion, Cinematic or spatial videos, because what makes them special would be lost.";
@@ -356,3 +356,11 @@
 "shrink.failed.notSaved" = "The new version could not be saved to Photos. Your original is unchanged.";
 "shrink.unchecked.title" = "The original stays";
 "shrink.failed.unchecked" = "The new version is saved to Photos, but could not be shown to match the original. So nothing is deleted. Take a look at it in the Photos app.";
+"shrink.loss.limited" = "Capture date and place stay. Lost are details above 1080p, the caption, the favorite heart and its place in albums: with limited access the app cannot see your albums.";
+"shrink.loss.albums" = "These albums cannot take the new version: %@.";
+"shrink.loss.edited" = "You edited this video. It is kept the way you see it in Photos. The unedited recording is lost along with the original.";
+"shrink.failed.changed" = "The original was changed in Photos in the meantime. It stays, and nothing was saved. Shrink it again.";
+"shrink.both.title" = "Both versions are there";
+"shrink.both.body" = "The original was not deleted. Photos now holds the original and the new version; together they take more space than before.";
+"shrink.both.keep" = "Keep both";
+"shrink.both.remove" = "Remove new version";
