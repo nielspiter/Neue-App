@@ -98,3 +98,96 @@ Keiner der Tests deckt N1 bis N4 ab. `EntwurfTests:62` prüft bei „Alles“ nu
 - Ob der heutige Stand baut und die Tests grün sind: kein Lauf zu `0bbd62894`.
 - Echte Videos (Erkennung, Häufigkeit von N3), Filmen von vorn, Sperrbildschirm-Anzeige, Ton und Mitteilung zum Pausen-Ende, Neuzeichnen nach Mitternacht (K2), Einlesen einer Sicherung über die echte Dateiauswahl, Kauf.
 - Aussehen: wartet auf Fotos.
+
+# 28.12., Funktion nach Lauf 1
+
+Geprüft: `d92ca6825` gegen `0bbd62894`. Der Bericht des Bauers (`ergebnis/Haltungscheck-1.md`) galt als Behauptung. Der Rechenteil wurde unter Linux mit eigenen Zufallsverläufen übersetzt und ausgeführt. Die Körperpunkte sind aus einem einfachen Körpermodell gerechnet, mit Zittern, fehlenden und falschen Punkten; je Fall 200 bis 300 Videos. Echte Videos waren nicht dabei.
+
+**Urteil: noch nicht bestanden.** N1, N2, N4, N5 und K1 bis K9 sind behoben. N3 ist für die beiden gemeldeten Abläufe behoben, bringt aber zwei neue mittlere Mängel mit (N6, N7). Beide brauchen nur je eine Bedingung in `Video.swift`, `isInPose`.
+
+## 1. Die gemeldeten Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1, K9 „Alles“ und gleiche Wochen | bestanden | 2240 Tagebücher, 8 Zeitzonen (auch Lord Howe, Beirut, Havanna), alle 7 Wochenanfänge, bis fast 10 Jahre: Summe, Wochenziel, Tage, Serie und Muskelzahl gegen eine eigene Tag-für-Tag-Rechnung, 0 Abweichungen |
+| N2 Gewicht gilt weiter | bestanden | 4000 zufällige Trainings: nie ein erledigter oder früherer Satz still geändert. Ziffer für Ziffer getippt (7, 72, 72,5): alle drei Sätze 72,5 |
+| N3 Aufstehen, Weg zum iPhone | gemeldete Abläufe bestanden, sonst N6 und N7 | siehe Abschnitt 2 |
+| N4 mehr Gewicht nur als Vorschlag | bestanden | 21 Tage: Vorschlag 105 kg; 22, 30 und 120 Tage: keiner. RPE 8,5: Vorschlag; ab 9: keiner. „Sehr schwer“: keiner. Startseite und Training rechnen beide mit `TodayAdvice` |
+| N5 C617.1 | bestanden | `PrivacyInfo.xcprivacy:18` und `:26`, beide Gründe |
+| K1 große Zahlen | bestanden | 6400 Werte in 8 Sprachen; alles unter 10.000 kommt gleich zurück, darüber gilt die alte Eingabegrenze |
+| K2 Mitternacht | im Code bestanden | `DayWatch`, von Verlauf, „Ich“, Statistik und Start gelesen (`RootView:202`). Ein morgens stehen gebliebener Zeitpunkt zählt Trainings vom Abend richtig mit. Am Gerät offen |
+| K3, K4 | bestanden | nichts Vorbelegtes zählt mit; 9044 Übungspaare getauscht, Ziel nur bei gleicher Art übernommen |
+| K5, K7 | bestanden | Texte in 8 Sprachen gelesen, `check_strings.py` in Ordnung |
+| K6 Bild und Wert | bestanden | 3000 Liegestütz-Verläufe, Bild und Wert passen immer zusammen, unter drei Bildern keine Meldung |
+| K8 25 kg | bestanden | 20 bis 300 kg in 2,5er-Schritten gehen genau auf |
+
+## 2. N3: sagt die App jetzt zu oft „Nicht sicher zu beurteilen“?
+
+Meist nein. Anteil „nicht sicher“ bei fünf ordentlichen Wiederholungen:
+
+| Fall | nicht sicher |
+|---|---|
+| Fünf Übungen, 3 Sekunden je Wiederholung | 0 % |
+| sehr schnell (1 bis 2 Sekunden, 10 Wiederholungen) | 0 % |
+| schlechte Erkennung | 0 bis 6 % |
+| flache Kniebeuge (110 bis 140 Grad) | 0 %, richtig als zu wenig tief gemeldet |
+| nur zwei Wiederholungen (Kreuzheben siehe N6) | 2 bis 8 % |
+| langsam, 6 Sekunden, drei Wiederholungen (Kreuzheben 21 %) | 4 bis 11 % |
+| sehr langsam, 8 Sekunden, 4 Sekunden Aufstellen (Kreuzheben 80 %) | 37 bis 51 %; oft passen nur zwei in die 20 Sekunden. Das steht so da |
+| eine einzige Wiederholung | praktisch immer, so gewollt |
+| Unterarmstütz mit Hinlegen und Aufstehen | 0 %, kein falsches Durchhängen; echtes Durchhängen über 3 Sekunden wird erkannt |
+| **Ausfallschritt, hinteres Bein zur Kamera** | **98 %, siehe N7** |
+
+**Zwei Personen im Bild** (die Erkennung springt zwischen beiden): Steht die andere Person nur da, bleibt das Urteil bei Kniebeuge und Unterarmstütz bis 30 % der Bilder richtig, höchstens 4 % falsche Abweichungen. Bewegt sie sich mit (geht oder beugt selbst) und erscheint in 30 % der Bilder am Stück, sind 16 bis 21 % der Urteile falsch. Selten, deshalb klein. Alt nahm die App ebenso die zuerst erkannte Person.
+
+### N6, mittel: Kreuzheben, Schritte zur Stange zählen als Wiederholungen (neu durch Lauf 1)
+- **Ablauf:** Video starten, zur Stange gehen, einmal oder zweimal schwer heben, weggehen. Beim Gehen beugt sich die Hüfte um etwa 30 Grad. Das reicht als „Wiederholung“. Sind es mehr Schritte als Hebungen, beurteilt die App das Gehen: Hüfte etwa 146 statt 66 Grad, „Hüfte weiter beugen“, dazu ein Standbild im Gehen.
+- **Nachgerechnet:** eine Hebung, 2 Sekunden hin und 3 Sekunden weg: 48 % nicht sicher, vom Rest 61 % falsch. Eine Hebung nach 4,5 Sekunden seitlichem Gehen: fast immer falsch. Zwei Hebungen nach 6 Sekunden: 40 % nicht sicher, vom Rest 55 % falsch. Ab drei Hebungen und kurzem Weg richtig. Wer schräg zur Kamera geht, ist seltener betroffen. Der alte Stand fand in allen diesen Fällen den richtigen Punkt (etwa 64 Grad).
+- **Häufigkeit:** Schwere Einzel- und Doppelhebungen werden besonders gern gefilmt. Ausmaß bei echten Videos offen.
+- **Ursache:** `isInPose` verlangt beim Kreuzheben nur Knie ab 85 Grad, keine gebeugte Hüfte. Bei Kniebeuge und Ausfallschritt gibt es diese Grenze (145).
+- **Lösung:** beim Kreuzheben zusätzlich Hüfte höchstens 130 Grad. Nachgerechnet: alle Fälle oben richtig, höchstens 4 % nicht sicher.
+- **Test:** 4,5 Sekunden Gang (Hüfte 146 bis 177 Grad) und danach eine Hebung vom Boden mit Bücken und Ablegen: Hüfte unter 80 Grad; nur Gang: nicht sicher.
+
+### N7, mittel: Ausfallschritt mit dem hinteren Bein zur Kamera wird nie beurteilt (neu durch Lauf 1)
+- **Ablauf:** Acht saubere Ausfallschritte im Stand, das hintere Bein ist der Kamera näher. Ergebnis: „Dafür waren zu wenige klare Wiederholungen zu sehen.“ Das stimmt nicht, und kein Tipp nennt das Bein als Grund. Noch mal aufnehmen hilft nicht.
+- **Häufigkeit:** Kein Hinweis sagt, welches Bein zur Kamera soll, also etwa jedes zweite Video ohne Beinwechsel. Mit Beinwechsel klappt es. Alt kam ein Ergebnis (Knie etwa 85 Grad, im Ziel).
+- **Ursache:** Beim hinteren Bein bleibt die Hüfte fast gestreckt (etwa 171 Grad). `isInPose` verlangt höchstens 145.
+- **Lösung:** beim Ausfallschritt genügt Hüfte bis 145 **oder** Knie bis 110 Grad. Nachgerechnet: 0 % nicht sicher, Knie 90 Grad; reines Gehen wird dadurch nicht häufiger gewertet.
+- **Test:** acht Wiederholungen, Knie 90, Hüfte 171: beurteilt, mindestens zwei Wiederholungen.
+
+## 3. N2: ist die Frage nach dem Gewicht sinnvoll?
+
+Ja. Klimmzug, Unterarmstütz, Liegestütz, Dips, Beinheben und Laufen werden nie gefragt. Gefragt wird einmal je Übung und Training. Lästig wird es nur bei Übungen, die als Hantelübung geführt sind, aber oft ohne Hantel gemacht werden (K10).
+
+## 4. N4: sind die Schwellen vorsichtig genug?
+
+Ja, und als Vorschlag erkennbar: „Vorschlag: 105 kg“ auf der Startseite, ein Knopf „105 kg probieren“ im Training, auf der Stange liegt das alte Gewicht. Drei Wochen hat eine Quelle im Code; die Fundstelle wurde hier nicht nachgeschlagen. RPE ab 9 und „sehr schwer“ sind eigene, vorsichtige Werte und im Code so benannt. Einwand nur bei Schmerzen (K11).
+
+## 5. Neue kleine Punkte
+
+- **K10:** Ausfallschritte (stehend, gehend, rückwärts) und Bulgarische Kniebeuge ohne Hantel: Die Frage kommt in jedem Training wieder. Nicht fragen, wenn das letzte Mal auch ohne Gewicht war.
+- **K11:** Schon „Manchmal ein Ziehen“ im Fragebogen schaltet die Vorschläge für alle Übungen auf Dauer ab (`Plan.swift:40`), mit dem Satz „Du hast Schmerzen angegeben, heute nicht steigern“, auch Monate später. Ändern lässt es sich nur über „Fragebogen neu ausfüllen“, darauf weist nichts hin. Sicher, aber die App verspricht gratis Gewichtsvorschläge. Der Vorschlag kam aus der letzten Nachprüfung. Besser: nur bei „Ja“, sonst Vorschlag mit Hinweis, und sagen, wo man es ändert.
+- **K12:** Liegestütze auf den Knien und mit den Händen auf einer Bank heißen immer „zu wenige klare Wiederholungen“. Nicht urteilen ist richtig, der Grund passt nicht. Satz ergänzen: „Liegestütz nur mit gestreckten Beinen am Boden.“
+- **K13:** Dass es zwei ganze Wiederholungen und die ersten 20 Sekunden braucht, erfährt man erst nach dem Fehlschlag. Vor der Aufnahme sagen.
+- **K14:** Kniebeuge oder Ausfallschritt gewählt, im Video 8 Sekunden nur seitliches Gehen: in etwa 3 von 10 Fällen kommt trotzdem ein Urteil. Selten.
+- **K15:** Wer in ein Gewichtsfeld selbst „1.050“ mit Punkt tippt, bekommt 1,05. War schon vorher so.
+
+## 6. Angepasste alte Prüfungen
+
+| Prüfung | Urteil |
+|---|---|
+| `testPlatesPerSide` | berechtigt, 25er-Scheibe, gleich streng |
+| `testOldPlatesStayAndOnlyTheGainIsOrange` | berechtigt, nur andere Scheiben; „nur der Zuwachs ist orange“ bleibt geprüft |
+| `testDemoPlansAreCompleteAndPlankHolds` | berechtigt, folgt aus N4: letztes Gewicht und Vorschlag einzeln geprüft |
+| `testSaggingPlankFoundAnywhereInVideo` | berechtigt, ein einzelnes Bild ist ein Messfehler; drei Bilder am Stück werden weiter gefunden, dazu die Gegenprobe |
+| „100 Tage = 15 Wochen“ | berechtigt. Vergleicht jetzt mit derselben Rechnung und sagt für sich wenig; „98 Tage = 15“ und die neuen Summenprüfungen fangen das auf |
+
+`testHonestVideoTextsInAllLanguages` ist wieder strenger. Keine alte Prüfung entfernt, 23 neue in `NachpruefungTests.swift` (der Bericht nennt 21).
+
+Zwei Lücken: Der Gang im Test beugt die Hüfte gar nicht (fest 165 Grad) und gilt nur für die Kniebeuge, deshalb fiel N6 nicht auf. Ausfallschritt und Kreuzheben kommen in `VideoPartTests` nicht vor.
+
+## 7. Bau und Ansichten
+
+Alle geänderten Ansichten auf Typ- und Übersetzungsfehler gelesen: keiner gefunden, keine Reste entfernter Namen. Keine verlorene Funktion, nichts Neues verlässt das Gerät. Lauf 52204353583 (`a911f6c8`, App-Ordner gleich wie `d92ca6825`): Übersetzungen und Proxy grün, der Bau der App wartete beim letzten Nachsehen noch auf einen Rechner. **Ob die App baut und die Tests grün sind, ist damit offen.**
+
+Nicht prüfbar: echte Videos, Mitternacht am Gerät, Aussehen (wartet auf Fotos).
