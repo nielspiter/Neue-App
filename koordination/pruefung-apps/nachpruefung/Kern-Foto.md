@@ -81,3 +81,31 @@ Gemessen, acht Sprachen, Datum neben „Anschrift“, Block mit Name, Straße, O
 ## Offen
 - Ergebnis von Lauf 52271569919. Rotstift und Briefklar baut er nicht; M1 zeigt sich dort also nicht.
 - Am iPhone: Mediathek-Foto mit und ohne Zeitzone, Bildschirmfoto, Schwärzung an echten schiefen Blättern.
+
+## Kern-Paket 1 (28.12.2026)
+
+Geprüft: `claude/pruef-kern-paket1`, e192a9dbcde3c51c50b347997dbdcf55f5aea83c gegen 870de4ef400432dcd8a17221da86944d56ae6c23.
+
+**Übernehmen: JA, sobald die Kern-Tests im Lauf 52277748630 grün sind.** Sie liefen bei Abgabe noch, ebenso die Bauten GainPlate und Wiederwert. Kein schwerer, kein mittlerer Mangel im Kern. Auf Linux lassen sich die Kern-Oberfläche (SwiftUI) und die App-Bauten nicht übersetzen; dort ist nur gelesen und die Schreibweise geprüft.
+
+**1. Inhalt.** 13 von 14 Commits sind zeichengleich mit den geprüften (Vergleich über patch-id). a513771eb fehlt zu Recht, es ist derselbe Inhalt wie 3632b5fb7. Abweichend ist nur dab72d723 → cb425b081 durch die Konflikte in `ScanFlow.swift` und `PendingScan.swift`. Gelesen: Notiz und Aufnahmezeit werden beide angelegt, übergeben und beim Wiederaufnehmen zurückgeholt; beide haben Vorgabewerte, alte Aufrufe und alte gespeicherte Antworten bleiben gültig. Außerhalb von `Packages/PhotoCore` ändert das Paket nichts; der Ordner ist auf d90a38913 (Lauf) und e192a9dbc derselbe.
+
+**2. d90a38913.**
+- Name neben Datum: Die Regel verdeckt nur zusätzlich, sie öffnet nichts. 960 Zufallsseiten (8 Sprachen, Kern- und Schulwörter) gegen 91811470e: keine Person neu offen, kein harmloser Text neu verdeckt. Die 14 Tests zur Schwärzung laufen auf Linux ohne Fehler.
+- Gezielte Fälle: Nachname, Doppelname, Großschreibung, ß/ss neben dem Datum sind jetzt zu. Briefdaten mit dem eigenen Ort bleiben lesbar, wenn die Postleitzahl in derselben Zeile steht.
+- K1 klein: Steht der Ort ohne Zahl in einer verdeckten Zeile („Wohnort: Graz“, „Schule: Volksschule Graz“, „Leeds“ über der Postleitzahl), wird „Graz, 14.12.2026“ mit verdeckt. Richtung ist sicher, der Balken lässt sich wegtippen.
+- K2 klein: Offen bleibt der Name neben dem Datum, wenn die Namenszeile eine Zahl enthält („Patient: Probst, Erika, geb. 4.2.1951“), bei ü/ue, ł/l, Lesefehlern und Namen, die nicht im Block stehen. Selten, schon vor diesem Commit so.
+- Zukunft: Eine echte Zeit geht verloren, wenn die Kamera-Uhr vorgeht (etwa noch Sommerzeit, Foto jünger als eine Stunde), ein Foto ohne Zeitzone weiter östlich entstand und gleich eingelesen wird, oder das iPhone nachgeht. Folge ist nur „keine Angabe“; das Foto ist dann meist ganz frisch. Nicht schlimm. iPhone-Fotos nennen ihre Zeitzone. Falsche Zeiten in der Vergangenheit erkennt die Regel nicht, deshalb bleibt es ein änderbarer Vorschlag.
+
+**3. Zwischenspeicher und Schwärzung.** Der Schlüssel enthält die Bilddaten, wie sie gesendet werden, also mit den Balken. Ein anders geschwärztes Bild hat einen anderen Schlüssel; eine alte Antwort dazu wird nicht gezeigt.
+- K3 klein: Die Rezeptfassung steckt nicht im Schlüssel. Nach einer Änderung am Rezept kommt für dasselbe Bild bis zu 14 Tage die alte Antwort.
+- K4 klein: Einträge mit einem Datum in der Zukunft (iPhone-Uhr war vorgestellt) laufen erst 14 Tage nach diesem Datum ab.
+
+**4. Anleitung.** Durchgespielt mit Ketoblick (ohne Konflikt), Menüwahl, Briefklar und GainPlate, bis zum Lösen auch Grünteller und Zeilenweise. Nach dem Lösen in den ersten vier: keine Marken, Swift-Schreibweise und `check_strings.py` in Ordnung. Nachgerechnet für die 48 Zweige aus der App-Liste in ABLAUF.md: 41 ohne Konflikt, 7 mit; dazu Menüwahl und Grünteller auf ihren neuen Zweigen. Das sind genau die neun Apps der Anleitung. Menüwahls `ScanFlow.swift` darf wirklich nicht ersetzt werden (eigene Bezahlseite). Der Falle-Befehl findet in GainPlate genau die zwei stehen gebliebenen Aufrufe. Die Anpassung des Briefklar-Tests stimmt.
+
+In der Anleitung berichtigt: normale Meldungen von git, `git add` nach dem Lösen, genaue Lösung für GainPlate, Menüwahl und Zeilenweise, leerer cherry-pick (`--skip`, trat bei Ketoblick auf). Damit reicht sie ohne Rückfrage.
+
+**5. Fehlte, jetzt in der Anleitung.**
+- Fertiger Datenschutzsatz in acht Sprachen (aus Menüwahl, ohne Besuche), dazu die Bedingung, dass die App über den Kern löscht. `AIConsent.withdraw()` allein leert den Speicher nicht.
+- Vorlage für den Balken-Absatz im KI-Rezept, `version` hochzählen, zentral veröffentlichen vor dem Hochladen. MedizinWissen und Autolupe haben noch keinen solchen Absatz.
+- `PrivacyInfo.xcprivacy`: Geräte-Kennung und Datei-Zeitstempel.
