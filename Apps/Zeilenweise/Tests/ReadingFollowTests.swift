@@ -135,6 +135,21 @@ final class ReadingFollowTests: XCTestCase {
         XCTAssertEqual(desk.saved, "1-23", "Mit VoiceOver wird die Zeile losgelassen, Weiterblättern zählt")
     }
 
+    /// Losgelassen, aber noch nicht weitergeblättert: Wächst darüber etwas, rückt die Seite nach, und das ist kein Lesen.
+    func testMovingAfterGrowthIsNotReading() {
+        var desk = Desk(pages: 1, lines: 40, saved: "1-20")
+        desk.hold("1-20")
+        // Zwei Drittel der Zeile sind schon oben hinaus: Eine falsche Meldung nennt 1-21 und fällt auf.
+        desk.offset += 40
+        desk.follow = { var follow = ReadingFollow(); _ = follow.update(desk.snapshot); follow.free(at: desk.offset); return follow }()
+        for index in (0..<19).reversed() {
+            desk.grow(index, to: 110)
+            XCTAssertEqual(desk.saved, "1-20", "Zeile \(index) ist gewachsen, oben steht 1-21")
+        }
+        desk.scroll(to: "1-25")
+        XCTAssertEqual(desk.saved, "1-25")
+    }
+
     /// Jede Zeile, jede Richtung: Gemerkt wird die oberste, die noch mindestens zur Hälfte zu sehen ist.
     func testEveryScrollPositionNamesTheTopLine() {
         var desk = Desk(pages: 2, lines: 20, saved: "1-1")
