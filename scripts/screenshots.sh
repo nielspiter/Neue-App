@@ -45,6 +45,11 @@ if [ -z "$APP_PATH" ]; then
 fi
 export XCRUN_FRIST=900
 xcrun simctl bootstatus "$SIM" -b >/dev/null
+for bereich in com.apple.keyboard.preferences com.apple.Preferences com.apple.InputModePreferences -g; do
+  for k in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction KeyboardDidShowProductivityTutorial DidShowOneHandedKeyboardIntroduction; do
+    xcrun simctl spawn "$SIM" defaults write "$bereich" "$k" -bool true || true
+  done
+done
 xcrun simctl install "$SIM" "$APP_PATH"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
