@@ -120,7 +120,7 @@ public enum HelpResources {
 public enum EmergencyNumbers {
     private static let only112: Set<String> = [
         "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IT", "LT", "LU", "LV", "MT", "NL",
-        "PL", "PT", "RO", "SE", "SI", "SK", "IS", "LI", "NO"
+        "PL", "PT", "RO", "SE", "SI", "SK", "IS", "LI"
     ]
 
     /// Leer, wenn für das Land nichts belegt ist: Dann nennt der Satz keine Nummer.
@@ -130,6 +130,8 @@ public enum EmergencyNumbers {
         case "GB": return ["999", "112"]
         case "IE": return ["112", "999"]
         case "CH": return ["144", "112"]
+        // 112 ist dort die Polizei, der Rettungsdienst hat 113.
+        case "NO": return ["113", "112"]
         case let region?: return only112.contains(region) ? ["112"] : []
         case nil: return []
         }

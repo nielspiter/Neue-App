@@ -51,11 +51,12 @@ final class HelpResourcesTests: XCTestCase {
     }
 
     func testEmergencyNumberFollowsTheRegion() {
-        let expected = ["US": ["911"], "CA": ["911"], "GB": ["999", "112"], "IE": ["112", "999"], "CH": ["144", "112"]]
+        let expected = ["US": ["911"], "CA": ["911"], "GB": ["999", "112"], "IE": ["112", "999"], "CH": ["144", "112"],
+                        "NO": ["113", "112"]]
         for (region, numbers) in expected { XCTAssertEqual(EmergencyNumbers.numbers(regionCode: region), numbers, region) }
         XCTAssertEqual(EmergencyNumbers.numbers(regionCode: "us"), ["911"])
         let only112 = ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IS", "IT", "LI", "LT", "LU",
-                       "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"]
+                       "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"]
         for region in only112 { XCTAssertEqual(EmergencyNumbers.numbers(regionCode: region), ["112"], region) }
         // Alle übrigen Regionen: keine Nummer raten.
         let known = Set(only112).union(expected.keys)
@@ -69,7 +70,7 @@ final class HelpResourcesTests: XCTestCase {
         inEveryLanguage { language in
             let american = EmergencyNumbers.sentence(regionCode: "US")
             XCTAssertTrue(american.contains("911") && !american.contains("112"), "\(language): \(american)")
-            for (region, first, second) in [("GB", "999", "112"), ("CH", "144", "112"), ("IE", "112", "999")] {
+            for (region, first, second) in [("GB", "999", "112"), ("CH", "144", "112"), ("NO", "113", "112"), ("IE", "112", "999")] {
                 let text = EmergencyNumbers.sentence(regionCode: region)
                 XCTAssertTrue(text.contains(first) && text.contains(second), "\(language): \(text)")
             }
