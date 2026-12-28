@@ -67,7 +67,13 @@ enum AppRecipe {
 
     /// Eigene Wortlaute für Kern-Seiten, immer in der gewählten Sprache.
     static var coreTexts: [String: String] {
-        ["consent.what.title": T("consent.what.title"), "consent.what.lead": T("consent.what.lead")]
+        [
+            "consent.what.title": T("consent.what.title"), "consent.what.lead": T("consent.what.lead"),
+            // Ohne eingerichteten Dienst: klar sagen, was los ist und dass nichts gesendet, gespeichert oder gezählt wurde.
+            "error.notConfigured": T("service.missing"),
+            // Dunkle Haut vor dunkler Wand kann als „zu dunkel“ gelten; der allgemeine Tipp zum Blitz passt nicht zum Selfie.
+            "quality.dark.title": T("dark.title"), "quality.dark.tip": T("dark.tip")
+        ]
     }
 
     /// Inhalt für den Kern; gezeigt wird die eigene Bezahlseite `SeasonPaywall`.
@@ -79,7 +85,8 @@ enum AppRecipe {
     )
 
     /// Selfie: Farbtyp bestimmen. Die Angaben werden erst beim Auswerten gelesen, damit Berichtigungen sofort gelten.
-    static func faceScan() -> ScanFlowConfig {
+    /// `forOther`: Das Selfie zeigt jemand anderen, deshalb gehen die eigenen Angaben nicht mit.
+    static func faceScan(forOther: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.face.title"),
             tips: [T("scan.face.tip.1"), T("scan.face.tip.2"), T("scan.face.tip.3")],
@@ -87,13 +94,17 @@ enum AppRecipe {
             extraShots: [ExtraShot(title: T("scan.face.extra"), hint: T("scan.face.extra.hint"))],
             startsWithFrontCamera: true,
             context: {
-                var context = ["shots": "selfie, then optional inner wrist", "answer_language": SeasonLanguage.effective]
-                let hints = SelfHints(answers: OnboardingStore.load())
-                if hints.hasAny { context["hints"] = hints.promptValue }
-                return context
+                scanContext(forOther: forOther)
             },
             capturePrivacyLine: T("scan.privacy")
         )
+    }
+
+    static func scanContext(forOther: Bool) -> [String: String] {
+        var context = ["shots": "selfie, then optional inner wrist", "answer_language": SeasonLanguage.effective]
+        let hints = SelfHints(answers: OnboardingStore.load())
+        if hints.hasAny, !forOther { context["hints"] = hints.promptValue }
+        return context
     }
 
     static let badges: [Badge] = [

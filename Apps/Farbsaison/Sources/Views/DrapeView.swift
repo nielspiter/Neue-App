@@ -14,18 +14,13 @@ struct DrapeScreen: View {
         if let reading = readings.first {
             let kept = readings.lazy.compactMap(\.photo).first
             let selfie = SelfieMemory.shared.data
-            DrapeView(type: reading.type, neighbour: neighbour(of: reading.type), photoData: kept ?? selfie,
+            DrapeView(type: reading.type, neighbour: ColorInsights.companion(readings)?.type, photoData: kept ?? selfie,
                       isUnsaved: kept == nil && selfie != nil, onTest: onTest) { image in
                 DrapePhoto.store(image, readings: readings, context: context)
             }
         } else {
             StartScreen(title: T("drape.empty.title"), text: T("drape.empty.body"), onScan: onScan, onTest: onTest)
         }
-    }
-
-    private func neighbour(of type: SeasonType) -> SeasonType? {
-        let other = ColorInsights.latestAnalysis(readings)?.runnerUpType
-        return other == type ? nil : other
     }
 }
 
@@ -40,6 +35,9 @@ final class SelfieMemory {
     func remember(_ image: UIImage) {
         data = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
     }
+
+    /// Nach „Das bin nicht ich“: wieder das Selfie davor.
+    func restore(_ old: Data?) { data = old }
 
     func forget() { data = nil }
 }
@@ -167,6 +165,13 @@ struct DrapeView: View {
             face = found
             searched = true
         }
+        if ScreenshotSupport.comparesCloths { showForScreenshot() }
+    }
+
+    /// Nur für Bildschirmfotos: eigenes Foto, links eine dunkle, rechts eine kräftige Farbe.
+    private func showForScreenshot() {
+        pinned = type.palette.min { ColorMath.luminance($0.hex) < ColorMath.luminance($1.hex) }
+        selected = defaultColor
     }
 
     // MARK: Foto und Tuch

@@ -15,15 +15,22 @@ struct ReadingResultView: View {
     let image: UIImage
     let analysis: ColorAnalysis
     let isDemo: Bool
+    /// Das Selfie zeigt jemand anderen: nur ansehen, nichts speichern.
+    let isForOther: Bool
     let canReanalyse: Bool
     let onReanalyse: () -> Void
     let onRetake: () -> Void
     /// Schließen, optional mit Reiter, der danach offen sein soll.
     let onDone: (SeasonTab?) -> Void
 
-    @State private var reading: TypeReading?
-    /// Typ vor diesem Selfie (für das Festschreiben).
-    @State private var previousType: SeasonType?
+    @State private var entry: SelfieLog.Entry?
+    /// „Das bin nicht ich“ angetippt: Der Eintrag ist wieder weg.
+    @State private var isRemoved = false
+    /// Selfie im Arbeitsspeicher vor diesem.
+    @State private var earlierSelfie: Data?
+    /// Stand des Schalters beim Öffnen.
+    @State private var wasKept = false
+    @State private var isFinished = false
     /// Dasselbe Foto mit denselben Angaben wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
@@ -35,8 +42,19 @@ struct ReadingResultView: View {
     @AppStorage(FavoriteColors.key) private var favorites = ""
 
     private var result: ColorAnalysis { stored ?? analysis }
-    private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
-    private var isSame: Bool { stored != nil }
+    private var reading: TypeReading? { entry?.reading }
+    /// Die ganze Seite zeigt den Typ dieses Selfies: Name, Farben, Begründung, Merkmale und Nachbar gehören zusammen.
+    private var type: SeasonType { result.type ?? .softSummer }
+    /// Der Eintrag mit dem gültigen Typ; er kann vom Typ dieses Selfies abweichen.
+    private var valid: TypeReading? { reading.map { ColorInsights.validEntry($0, in: readings) } }
+    /// Dein Typ, wenn dieses Selfie einen anderen zeigt.
+    private var keptType: SeasonType? {
+        guard let valid, valid.type != type else { return nil }
+        return valid.type
+    }
+    private var isSame: Bool { stored != nil && !isRemoved }
+    /// Zählt nicht zum eigenen Typ.
+    private var isDetached: Bool { isForOther || isRemoved }
 
     var body: some View {
         Group {
@@ -50,7 +68,7 @@ struct ReadingResultView: View {
         }
         .inkGround()
         .overlay(alignment: .topTrailing) {
-            CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14)
+            CloseButton(tint: Color(hex: 0x16161A), disc: .white) { finish(nil) }.padding(.top, 8).padding(.trailing, 14)
         }
         .onAppear(perform: save)
         .task {
@@ -60,7 +78,10 @@ struct ReadingResultView: View {
         }
         .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
         .sheet(isPresented: $showCorrection) {
-            HintCorrectionSheet(onReanalyse: onReanalyse)
+            HintCorrectionSheet {
+                settle()
+                onReanalyse()
+            }
         }
     }
 
@@ -81,6 +102,41 @@ struct ReadingResultView: View {
         }
     }
 
+    // MARK: Schließen
+
+    /// Erst jetzt wirkt das Selfie nach außen: Tücher-Foto, Abzeichen, Erinnerung. Vorher lässt es sich folgenlos herausnehmen.
+    private func settle() {
+        guard !isFinished else { return }
+        isFinished = true
+        guard let reading else { return }
+        if keepPhoto != wasKept {
+            SelfieLog.keep(keepPhoto, wasKept: wasKept, photo: photoData, on: reading, readings: readings, context: context)
+        }
+        let all = (try? context.fetch(FetchDescriptor<TypeReading>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        if let current = all.first?.type, ColorInsights.confirmations(all, for: current) >= 2 { ConfirmReminder.cancel() }
+        Achievements.evaluate(readings: all, badges: badges)
+    }
+
+    private func finish(_ next: SeasonTab?) {
+        settle()
+        onDone(next)
+    }
+
+    /// „Das bin nicht ich“: alles wie vor diesem Selfie.
+    private func removeFromMine() {
+        guard let entry else { return }
+        let all = readings
+        self.entry = nil
+        isRemoved = true
+        keepPhoto = false
+        SelfieLog.remove(entry, selfie: photoData, readings: all, context: context)
+        // Ein schon bekanntes Foto kann selbst das „frühere“ sein: dann lieber keines als das falsche.
+        SelfieMemory.shared.restore(entry.isNew ? earlierSelfie : nil)
+        Haptics.tick()
+    }
+
+    private var photoData: Data? { ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85) }
+
     private var content: some View {
         GeometryReader { proxy in page(size: proxy.size) }
     }
@@ -97,7 +153,7 @@ struct ReadingResultView: View {
                 }
                 traits
                 if let other = result.runnerUpType { neighbour(other) }
-                keepPhotoToggle
+                if !isDetached { mine }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("honest.note")).quietText(13)
                     Text(T("privacy.selfie")).quietText(13)
@@ -112,7 +168,7 @@ struct ReadingResultView: View {
         .scrollDisabled(isSliding)
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar(showsLine: false) { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
+            BottomBar(showsLine: false) { Button(isDetached ? T("common.close") : T("reading.done")) { finish(isDetached ? nil : .palette) }.buttonStyle(InkButtonStyle()) }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
     }
@@ -121,7 +177,7 @@ struct ReadingResultView: View {
     /// Oben steht nur der erste Satz, ungekürzt; der ganze Text folgt dann unter „Was dafür spricht“.
     private var lead: String { ColorInsights.firstSentence(reason) }
 
-    private var needsOneMoreDay: Bool { ColorInsights.needsOneMoreDay(readings) }
+    private var needsOneMoreDay: Bool { !isDetached && keptType == nil && ColorInsights.needsOneMoreDay(readings) }
 
     private func top(size: CGSize) -> some View {
         // Bei sehr großer Schrift stehen Bild, Name und Begründung über dem Knopf (100 Punkte), alles Weitere beginnt darunter.
@@ -130,12 +186,19 @@ struct ReadingResultView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 stage(CGSize(width: size.width, height: stageHeight(size))).edgeToEdge()
+                if let keptType {
+                    // Zuerst, was gilt. Alles darunter gehört zu diesem Selfie.
+                    Text(T("differs.lead", keptType.title)).bodyText(weight: .medium)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.top, 16)
+                }
                 Text(type.title)
                     // Eine Zeile, damit darunter Begründung und Stand ganz stehen; lange Namen werden kleiner.
                     .heroText(44)
                     .lineLimit(isLarge ? 2 : 1)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 20)
+                    .padding(.top, keptType == nil ? 20 : 4)
                 if isLarge { Text(lead).bodyText().dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 14) }
             }
             .frame(minHeight: isLarge ? firstPage : 0, alignment: .top)
@@ -143,7 +206,11 @@ struct ReadingResultView: View {
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
             if !isLarge { Text(lead).bodyText().padding(.top, 14) }
             Text(type.facePair.text).bodyText().padding(.top, 12)
-            status.padding(.top, 8)
+            if let keptType {
+                switching(from: keptType).padding(.top, 8)
+            } else if !isDetached {
+                status.padding(.top, 8)
+            }
         }
         // Im ersten Bild endet alles vor dem Knopf; die zwölf Farben beginnen darunter, statt angeschnitten hervorzuschauen.
         .frame(minHeight: isLarge ? 0 : firstPage, alignment: .top)
@@ -154,11 +221,32 @@ struct ReadingResultView: View {
         Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings)).bodyText(Ink.quiet)
     }
 
+    /// Dieses Selfie zeigt einen anderen Typ: wechseln oder beide am eigenen Gesicht vergleichen. Nie von selbst.
+    private func switching(from kept: SeasonType) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let majority = ColorInsights.majority(readings), majority.type == type {
+                Text(majority.text).bodyText().padding(.bottom, 4)
+            }
+            Button(T("reading.take.new", type.title)) { choose(type) }.linkText()
+            Button(T("neighbour.compare")) { finish(.drape) }.linkText()
+        }
+    }
+
+    private func choose(_ new: SeasonType) {
+        guard let valid else { return }
+        valid.choose(new)
+        try? context.save()
+        Haptics.tick()
+    }
+
     // MARK: Ein Gesicht mit passender und unpassender Farbe
 
     /// Bei sehr großer Schrift kürzer, damit Name und Begründung noch über den Knopf passen.
     private func stageHeight(_ size: CGSize) -> CGFloat {
-        typeSize.isAccessibilitySize ? min(330, max(230, size.height * 0.42)) : min(400, max(240, size.height - 340))
+        // Weicht das Selfie ab, brauchen ein Satz und zwei Knöpfe mehr Platz.
+        let isShort = keptType != nil
+        if typeSize.isAccessibilitySize { return min(isShort ? 250 : 330, max(isShort ? 180 : 230, size.height * (isShort ? 0.3 : 0.42))) }
+        return min(400, max(isShort ? 170 : 240, size.height - (isShort ? 470 : 340)))
     }
 
     /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielbild.
@@ -187,27 +275,21 @@ struct ReadingResultView: View {
 
     @ViewBuilder
     private var stability: some View {
-        if isSame {
+        if isDetached {
+            TextBlock(title: T("other.seen"), text: isRemoved ? T("other.removed.sub") : T("other.seen.sub"))
+        } else if isSame {
             TextBlock(title: T("reading.same"), text: T("reading.same.sub"))
-        } else if let previousType, let detected = result.type {
-            if detected == previousType {
-                let count = ColorInsights.confirmations(readings, for: type)
-                // Ab zwei Tagen steht der Stand schon oben.
-                if count < 2 {
-                    TextBlock(title: T("reading.sameday"), text: T("reading.sameday.sub"))
-                }
-            } else {
-                let usingNew = reading?.chosenRaw.isEmpty ?? false
+        } else if let kept = keptType {
+            TextBlock(title: T("reading.differs", type.title), text: T("reading.differs.sub", kept.title))
+        } else if let previous = entry?.previous {
+            if previous != type {
                 VStack(alignment: .leading, spacing: 4) {
-                    TextBlock(title: T("reading.differs", detected.title), text: T("reading.differs.sub", previousType.title))
-                    Button(usingNew ? T("reading.keep.old", previousType.title) : T("reading.take.new", detected.title)) {
-                        guard let reading else { return }
-                        reading.chosenRaw = usingNew ? previousType.rawValue : ""
-                        try? context.save()
-                        Haptics.tick()
-                    }
-                    .linkText()
+                    Text(T("reading.now", type.title)).bodyText(weight: .medium)
+                    Button(T("reading.keep.old", previous.title)) { choose(previous) }.linkText()
                 }
+            } else if ColorInsights.confirmations(readings, for: type) < 2 {
+                // Ab zwei Tagen steht der Stand schon oben.
+                TextBlock(title: T("reading.sameday"), text: T("reading.sameday.sub"))
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
@@ -235,7 +317,7 @@ struct ReadingResultView: View {
             TraitScale(title: T("trait.chroma"), left: T("trait.soft"), right: T("trait.bright"),
                        position: ColorInsights.scale(result.chroma), value: T("chroma.\(result.chroma)"))
             ForEach(notes) { TextBlock(title: $0.title, text: $0.text) }
-            if canReanalyse && !isSame {
+            if canReanalyse && !isSame && !isDetached {
                 Button(T("correct.button")) { showCorrection = true }.linkText()
             }
         }
@@ -253,7 +335,7 @@ struct ReadingResultView: View {
             Note(title: T("reading.eyes"), text: result.eyes),
             Note(title: T("reading.hair"), text: result.hair),
             Note(title: T("reading.contrast"), text: result.contrastNote),
-            Note(title: T("reading.metal"), text: T("metal.\(result.metal)"))
+            Note(title: T("reading.metal"), text: type.metal)
         ]
         return all.filter { !$0.text.isEmpty }.map { Note(title: $0.title, text: SeasonType.localized($0.text)) }
     }
@@ -263,7 +345,21 @@ struct ReadingResultView: View {
             Text(T("reading.neighbour", other.title)).sectionText()
             Text(T("line.certainty", (Certainty(rawValue: result.runnerUpConfidence) ?? .low).title)).quietText()
             if !result.runnerUpDifference.isEmpty { Text(SeasonType.localized(result.runnerUpDifference)).bodyText(Ink.quiet) }
-            Button(T("neighbour.compare")) { onDone(.drape) }.linkText()
+            // Nur wenn die Anprobe wirklich diese beiden Typen zeigt.
+            if !isDetached, keptType == nil, ColorInsights.companion(readings)?.type == other {
+                Button(T("neighbour.compare")) { finish(.drape) }.linkText()
+            }
+        }
+    }
+
+    /// Was nur für das eigene Selfie gilt: Foto behalten oder den Eintrag wieder herausnehmen.
+    private var mine: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            keepPhotoToggle
+            VStack(alignment: .leading, spacing: 0) {
+                Button(T("other.remove"), action: removeFromMine).linkText()
+                Text(T("other.remove.sub")).quietText(14)
+            }
         }
     }
 
@@ -275,55 +371,23 @@ struct ReadingResultView: View {
             }
         }
         .tint(Ink.quiet)
-        .onChange(of: keepPhoto) { _, keep in
-            guard let reading else { return }
-            if keep {
-                readings.forEach { $0.photo = nil }
-                reading.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
-            } else {
-                reading.photo = nil
-            }
-            try? context.save()
-        }
     }
 
     // MARK: Speichern (nur das Ergebnis; das Foto nur auf Wunsch)
 
     private func save() {
-        guard reading == nil, stored == nil else { return }
+        // Ein Beispiel ist nie das eigene Ergebnis; gespeichert wird es nur für Bildschirmfotos.
+        guard entry == nil, !isDetached, !isDemo || ScreenshotSupport.isShot else { return }
+        earlierSelfie = SelfieMemory.shared.data
         if analysis.isUsable && !isDemo { SelfieMemory.shared.remember(image) }
-        let picture = ColorInsights.fingerprint(image)
         let hash = ColorInsights.fingerprint(image, hints: SelfHints(answers: OnboardingStore.load()).promptValue)
-        if let known = ColorInsights.sameImage(hash, in: readings), let old = known.analysis {
-            // Gleiches Foto, gleiche Angaben, gleiches Ergebnis: nichts neu speichern.
-            stored = old
-            reading = known
-            keepPhoto = known.photo != nil
-            return
-        }
-        guard analysis.isUsable, let detected = analysis.type else { return }
-        if let known = ColorInsights.samePicture(picture, in: readings) {
-            // Dasselbe Foto mit berichtigten Angaben: ersetzt den alten Eintrag und zählt nicht doppelt.
-            let previous = readings.first { $0 !== known && $0.date < known.date }?.type
-            known.replace(with: analysis, photoHash: hash, previous: previous)
-            previousType = previous
-            reading = known
-            keepPhoto = known.photo != nil
-        } else {
-            let previous = readings.first?.type
-            previousType = previous
-            let new = TypeReading(analysis: analysis, photoHash: hash, imageHash: picture)
-            if let locked = ColorInsights.lockedChoice(previous: previous, detected: detected) {
-                new.chosenRaw = locked.rawValue
-            }
-            context.insert(new)
-            reading = new
-        }
-        try? context.save()
-        Haptics.success()
-        let all = (try? context.fetch(FetchDescriptor<TypeReading>())) ?? []
-        if ColorInsights.confirmations(all, for: type) >= 2 { ConfirmReminder.cancel() }
-        Achievements.evaluate(context: context, badges: badges)
+        guard let new = SelfieLog.record(analysis, photoHash: hash, imageHash: ColorInsights.fingerprint(image),
+                                         readings: readings, context: context) else { return }
+        entry = new
+        stored = new.stored
+        wasKept = new.reading.photo != nil
+        keepPhoto = wasKept
+        if new.stored == nil { Haptics.success() }
     }
 }
 

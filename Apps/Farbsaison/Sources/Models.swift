@@ -57,6 +57,19 @@ struct ColorAnalysis: Codable, Equatable {
     }
 }
 
+extension ColorAnalysis {
+    /// Nur für Bildschirmfotos: ein Selfie, das vom Beispiel-Typ abweicht, mit eigener Begründung.
+    static var differingExample: ColorAnalysis {
+        ColorAnalysis(
+            faceFound: true, lighting: "good", lightingIssue: "", subtype: "soft_summer", confidence: "medium",
+            runnerUp: "soft_autumn", runnerUpConfidence: "medium", runnerUpDifference: T("demo.cool.difference"),
+            undertone: "cool", depth: "medium", chroma: "soft", contrast: "medium",
+            skin: T("demo.cool.skin"), eyes: T("demo.eyes"), hair: T("demo.cool.hair"), contrastNote: T("demo.contrast"),
+            metal: "silver", why: T("demo.cool.why"), tip: ""
+        )
+    }
+}
+
 /// Sicherheitsstufe in Worten.
 enum Certainty: String, Comparable {
     case low, medium, high
@@ -238,6 +251,16 @@ final class TypeReading {
     var type: SeasonType { SeasonType(rawValue: chosenRaw) ?? detected }
     var isManual: Bool { analysisData == nil }
     var differs: Bool { !isManual && type != detected }
+
+    /// Der Nutzer legt den gültigen Typ fest. Was erkannt wurde, bleibt bei Selfies stehen.
+    func choose(_ type: SeasonType) {
+        if isManual {
+            detectedRaw = type.rawValue
+            chosenRaw = type.rawValue
+        } else {
+            chosenRaw = type.rawValue == detectedRaw ? "" : type.rawValue
+        }
+    }
 }
 
 /// Ein geprüftes und gemerktes Teil: gemessene Farbe und kleines Vorschaubild, nur auf dem iPhone.
@@ -268,16 +291,69 @@ enum ColorInsights {
     /// Wie viele Selfies den Typ bestätigen: Es zählen nur verschiedene Fotos von verschiedenen Tagen, auf denen
     /// derselbe Typ erkannt wurde. Zwei Fotos in einer Minute haben dasselbe Licht und bestätigen nichts.
     static func confirmations(_ readings: [TypeReading], for type: SeasonType, calendar: Calendar = .current) -> Int {
-        var days = Set<Date>()
-        var pictures = Set<String>()
-        for reading in readings.sorted(by: { $0.date < $1.date }) where !reading.isManual && reading.detectedRaw == type.rawValue {
-            let day = calendar.startOfDay(for: reading.date)
-            let key = reading.pictureKey
-            guard !days.contains(day), key.isEmpty || !pictures.contains(key) else { continue }
-            days.insert(day)
-            pictures.insert(key)
+        tally(readings, calendar: calendar).count(type)
+    }
+
+    /// Alle Selfies nach Tagen gezählt, auch die mit einem anderen Typ. Selbst gewählte Einträge zählen nicht.
+    static func tally(_ readings: [TypeReading], calendar: Calendar = .current) -> SelfieTally {
+        SelfieTally(readings.filter { !$0.isManual }.sorted { $0.date < $1.date }.map {
+            SelfieTally.Shot(day: calendar.startOfDay(for: $0.date), picture: $0.pictureKey, type: $0.detected)
+        })
+    }
+
+    /// Der Eintrag, dessen Typ gilt, während `reading` angesehen wird: immer der neueste. Bei einem alten, wiedererkannten
+    /// Foto ist das ein anderer.
+    static func validEntry(_ reading: TypeReading, in readings: [TypeReading]) -> TypeReading {
+        guard let first = readings.first, first !== reading, first.date > reading.date else { return reading }
+        return first
+    }
+
+    /// Typ zum Vergleichen, immer passend zum gültigen Typ: Zeigte das neueste Selfie einen anderen Typ, ist es dieser;
+    /// sonst der Nachbar aus der neuesten Auswertung, die den gültigen Typ zeigt.
+    struct Companion: Equatable {
+        let type: SeasonType
+        /// Was den Unterschied zum gültigen Typ macht; leer, wenn die KI diese beiden nicht verglichen hat.
+        let difference: String
+        /// `true`: Das neueste Selfie zeigte diesen Typ.
+        let isRecent: Bool
+        var title: String { isRecent ? T("neighbour.recent", type.title) : T("reading.neighbour", type.title) }
+    }
+
+    static func companion(_ readings: [TypeReading]) -> Companion? {
+        guard let current = readings.first?.type else { return nil }
+        let analyses = readings.compactMap(\.analysis)
+        if let newest = analyses.first, let shown = newest.type, shown != current {
+            return Companion(type: shown, difference: newest.runnerUpType == current ? newest.runnerUpDifference : "", isRecent: true)
         }
-        return days.count
+        guard let fitting = analyses.first(where: { $0.type == current }), let other = fitting.runnerUpType else { return nil }
+        return Companion(type: other, difference: fitting.runnerUpDifference, isRecent: false)
+    }
+
+    /// Ein anderer Typ zeigte sich klar häufiger als der gültige: den Wechsel anbieten, nie selbst wechseln.
+    struct Majority: Equatable {
+        let type: SeasonType
+        let days: Int
+        let total: Int
+        var text: String { T("majority.text", type.title, days, total) }
+    }
+
+    static func majority(_ readings: [TypeReading]) -> Majority? {
+        guard let current = readings.first?.type else { return nil }
+        let days = tally(readings)
+        guard let other = days.majority(over: current) else { return nil }
+        return Majority(type: other, days: days.count(other), total: days.total)
+    }
+
+    /// Selfies von verschiedenen Tagen widersprechen dem gültigen Typ zu oft für „bestätigt“.
+    static func isContested(_ readings: [TypeReading]) -> Bool {
+        guard let current = readings.first?.type else { return false }
+        return tally(readings).isContested(current, ai: aiConfidence(readings))
+    }
+
+    /// Einschätzung der KI aus dem neuesten Selfie, das den gültigen Typ zeigt.
+    private static func aiConfidence(_ readings: [TypeReading]) -> String {
+        guard let current = readings.first?.type else { return "low" }
+        return readings.first { !$0.isManual && $0.detected == current }?.analysis?.confidence ?? "low"
     }
 
     /// Vor dem Löschen eines Eintrags: Der gültige Typ und das Tücher-Foto gehen nicht still verloren, sondern
@@ -303,9 +379,13 @@ enum ColorInsights {
         return confirmations(readings, for: current.type) == 0
     }
 
-    /// Sicherheit: "hoch" erst, wenn mindestens zwei Selfies den Typ bestätigen (Messlatte A12).
-    static func certainty(ai: String, confirmations: Int) -> Certainty {
+    /// Sicherheit aus Zustimmung und Widerspruch, in Tagen. „hoch“ erst, wenn mindestens zwei Selfies den Typ bestätigen
+    /// (Messlatte A12) und höchstens ein Viertel der Tage dagegen spricht. Mindestens die Hälfte dagegen: „gering“.
+    /// `mixed`: Tage mit diesem und einem anderen Typ; sie bestätigen und widersprechen zugleich.
+    static func certainty(ai: String, confirmations: Int, against: Int = 0, mixed: Int = 0) -> Certainty {
         let base = Certainty(rawValue: ai) ?? .low
+        if against > 0, against >= confirmations { return .low }
+        if (against + mixed) * 3 > confirmations { return confirmations >= 2 ? .medium : min(base, .medium) }
         if confirmations >= 3 { return .high }
         if confirmations >= 2 { return max(base, .medium) }
         return min(base, .medium)
@@ -335,11 +415,10 @@ enum ColorInsights {
     /// Sicherheit des gültigen Typs aus dem ganzen Verlauf (neueste Lesung zuerst).
     static func currentCertainty(_ readings: [TypeReading]) -> Certainty? {
         guard let current = readings.first?.type else { return nil }
-        let ai = readings.first { !$0.isManual && $0.detected == current }?.analysis?.confidence ?? "low"
-        return certainty(ai: ai, confirmations: confirmations(readings, for: current))
+        return tally(readings).certainty(current, ai: aiConfidence(readings))
     }
 
-    /// Letzte KI-Auswertung (für Nachbartyp und Merkmale).
+    /// Letzte KI-Auswertung, auch wenn sie einen anderen Typ zeigt. Für den Vergleichstyp: `companion`.
     static func latestAnalysis(_ readings: [TypeReading]) -> ColorAnalysis? {
         readings.lazy.compactMap(\.analysis).first
     }
@@ -351,14 +430,15 @@ enum ColorInsights {
         if isOnlyChosen(readings) { return T("status.manual") }
         let count = confirmations(readings, for: current.type)
         let level = currentCertainty(readings) ?? .low
+        if isContested(readings) { return T("status.mixed", count, tally(readings).total, level.title) }
         if needsOneMoreDay(readings) { return T("line.confirmed", count) + ". " + T("reading.next.sure") }
         return count >= 2 ? T("status.confirmed", count, level.title) : T("status.open", level.title)
     }
 
-    /// Bestätigt, aber die Sicherheit ist noch nicht hoch: Der dritte passende Tag macht sie hoch (`certainty`).
+    /// Bestätigt, aber die Sicherheit ist noch nicht hoch: Genau ein weiterer passender Tag macht sie hoch (`certainty`).
     static func needsOneMoreDay(_ readings: [TypeReading]) -> Bool {
-        guard let current = readings.first else { return false }
-        return confirmations(readings, for: current.type) == 2 && (currentCertainty(readings) ?? .low) < .high
+        guard let current = readings.first?.type else { return false }
+        return tally(readings).needsOneMoreDay(current, ai: aiConfidence(readings))
     }
 
     /// Der erste Satz eines Textes, nie mitten im Satz gekürzt. Sehr kurze Anfänge („z. B.“) gelten nicht als Satz.
@@ -376,6 +456,7 @@ enum ColorInsights {
         guard let current = readings.first else { return T("status.none") }
         if isOnlyChosen(readings) { return T("palette.manual") }
         let count = confirmations(readings, for: current.type)
+        if isContested(readings) { return T("line.mixed", count, tally(readings).total) }
         return count >= 2 ? T("line.confirmed", count) : T("line.open")
     }
 
@@ -406,7 +487,8 @@ enum ColorInsights {
     }
 
     /// Nächster Schritt (Messlatte A14).
-    static func nextStep(confirmations: Int, hasPhoto: Bool) -> NextStep {
+    static func nextStep(confirmations: Int, hasPhoto: Bool, isContested: Bool = false) -> NextStep {
+        if isContested { return .settle }
         if confirmations < 2 { return .confirm }
         if !hasPhoto { return .drape }
         return .colors
@@ -414,7 +496,7 @@ enum ColorInsights {
 }
 
 enum NextStep: String {
-    case confirm, drape, colors
+    case confirm, settle, drape, colors
     var title: String { T("next.\(rawValue)") }
     var detail: String { T("next.\(rawValue).d") }
 }

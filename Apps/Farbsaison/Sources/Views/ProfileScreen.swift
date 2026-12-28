@@ -195,7 +195,7 @@ struct ProfileScreen: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text("Farbsaison \(number) (\(build))")
             Text(T("honest.note"))
-            if core.analysis.isDemo { Text(coreText("settings.demoMode")) }
+            if !core.config.proxy.isConfigured { Text(T("service.text")) }
         }
         .quietText(13)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -229,12 +229,7 @@ struct ProfileScreen: View {
         Binding(
             get: { reading.type },
             set: { type in
-                if reading.isManual {
-                    reading.detectedRaw = type.rawValue
-                    reading.chosenRaw = type.rawValue
-                } else {
-                    reading.chosenRaw = type.rawValue == reading.detectedRaw ? "" : type.rawValue
-                }
+                reading.choose(type)
                 try? context.save()
             }
         )

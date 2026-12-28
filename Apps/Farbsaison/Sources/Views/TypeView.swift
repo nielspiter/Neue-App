@@ -67,10 +67,12 @@ struct TypeView: View {
                 header(reading, size: size)
                     .frame(minHeight: typeSize.isAccessibilitySize ? 0 : size.height - 76, alignment: .top)
                 Text(reading.type.short).bodyText()
-                nextStep(reading.type)
-                if let analysis = ColorInsights.latestAnalysis(readings), let other = analysis.runnerUpType, other != reading.type {
-                    neighbour(other, difference: analysis.runnerUpDifference)
+                if let majority = ColorInsights.majority(readings) {
+                    offer(majority, instead: reading)
+                } else {
+                    nextStep(reading.type)
                 }
+                if let other = ColorInsights.companion(readings) { neighbour(other) }
                 Text(T("honest.note")).quietText(13)
             }
             .padding(.horizontal, Ink.margin)
@@ -135,7 +137,8 @@ struct TypeView: View {
     @ViewBuilder
     private func nextStep(_ type: SeasonType) -> some View {
         let confirmations = ColorInsights.confirmations(readings, for: type)
-        let step = ColorInsights.nextStep(confirmations: confirmations, hasPhoto: readings.contains { $0.photo != nil })
+        let step = ColorInsights.nextStep(confirmations: confirmations, hasPhoto: readings.contains { $0.photo != nil },
+                                          isContested: ColorInsights.isContested(readings))
         VStack(alignment: .leading, spacing: 6) {
             Text(step.title).sectionText()
             Text(step.detail).bodyText(Ink.quiet)
@@ -144,6 +147,9 @@ struct TypeView: View {
                 Button(T("next.confirm.go"), action: onScan).linkText()
                 Button(T("test.entry"), action: onTest).linkText()
                 ReminderRow()
+            case .settle:
+                Button(T("next.confirm.go"), action: onScan).linkText()
+                Button(T("test.entry"), action: onTest).linkText()
             case .drape:
                 Button(T("next.drape.go")) { onShow(.drape) }.linkText()
             case .colors:
@@ -152,10 +158,27 @@ struct TypeView: View {
         }
     }
 
-    private func neighbour(_ other: SeasonType, difference: String) -> some View {
+    /// Ein anderer Typ zeigte sich klar häufiger. Gewechselt wird nur mit diesem Knopf.
+    private func offer(_ majority: ColorInsights.Majority, instead reading: TypeReading) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("reading.neighbour", other.title)).sectionText()
-            if !difference.isEmpty { Text(SeasonType.localized(difference)).bodyText(Ink.quiet) }
+            Text(T("majority.title")).sectionText()
+            Text(majority.text + " " + T("reading.stays", reading.type.title)).bodyText(Ink.quiet)
+            Button(T("reading.take.new", majority.type.title)) {
+                reading.choose(majority.type)
+                try? context.save()
+                Achievements.evaluate(context: context, badges: badges)
+                Haptics.tick()
+            }
+            .linkText()
+            Button(T("next.confirm.go"), action: onScan).linkText()
+            Button(T("test.entry"), action: onTest).linkText()
+        }
+    }
+
+    private func neighbour(_ other: ColorInsights.Companion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(other.title).sectionText()
+            if !other.difference.isEmpty { Text(SeasonType.localized(other.difference)).bodyText(Ink.quiet) }
             Button(T("neighbour.compare")) { onShow(.drape) }.linkText()
         }
     }

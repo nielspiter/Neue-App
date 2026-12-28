@@ -42,9 +42,7 @@ struct PaletteView: View {
                     Text(type.season.rules).bodyText(Ink.quiet)
                 }
                 checkedItems(type)
-                if let other = ColorInsights.latestAnalysis(readings)?.runnerUpType, other != type {
-                    compare(type, other)
-                }
+                if let other = ColorInsights.companion(readings) { compare(type, other) }
                 style(type)
             }
             .padding(.horizontal, Ink.margin)
@@ -203,11 +201,11 @@ struct PaletteView: View {
         }
     }
 
-    private func compare(_ type: SeasonType, _ other: SeasonType) -> some View {
+    private func compare(_ type: SeasonType, _ other: ColorInsights.Companion) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("reading.neighbour", other.title)).sectionText()
+            Text(other.title).sectionText()
             HStack(alignment: .top, spacing: 16) {
-                ForEach([type, other]) { item in
+                ForEach([type, other.type]) { item in
                     VStack(spacing: 6) {
                         StripRail(colors: item.railOrder, height: 110, showsNames: false)
                         Text(item.title).quietText(14).multilineTextAlignment(.center)
@@ -215,8 +213,8 @@ struct PaletteView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            if let difference = ColorInsights.latestAnalysis(readings)?.runnerUpDifference, !difference.isEmpty {
-                Text(SeasonType.localized(difference)).bodyText(Ink.quiet)
+            if !other.difference.isEmpty {
+                Text(SeasonType.localized(other.difference)).bodyText(Ink.quiet)
             }
         }
     }
@@ -225,7 +223,7 @@ struct PaletteView: View {
     private func style(_ type: SeasonType) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(T("palette.style")).sectionText()
-            TextBlock(title: T("reading.metal"), text: T("season.\(type.season.rawValue).metal"))
+            TextBlock(title: T("reading.metal"), text: type.metal)
             TextBlock(title: T("palette.makeup"), text: T("season.\(type.season.rawValue).makeup"))
             TextBlock(title: T("palette.hair"), text: T("season.\(type.season.rawValue).hair"))
         }

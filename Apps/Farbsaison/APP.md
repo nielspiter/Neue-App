@@ -24,10 +24,14 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 
 ## Eigener Nutzen
 - **Licht-Check vor jedem Selfie.** Bei schwierigem Licht rät die App nicht, sondern lehnt ab; das Foto zählt nicht.
-- **Typ mit Sicherheitsstufe und Nachbartyp:** „hoch“ gibt es erst, wenn Selfies von zwei verschiedenen Tagen
-  übereinstimmen. Merkmale und Begründung sind als „Einschätzung der KI, keine Messung“ gekennzeichnet.
+- **Typ mit Sicherheitsstufe und Nachbartyp:** „hoch“ gibt es erst ab zwei Tagen mit demselben Typ und nur,
+  wenn höchstens ein Viertel der Tage dagegen spricht (`SelfieTally`). Zeigt sich ein anderer Typ klar häufiger, bietet die App den Wechsel an. Merkmale und Begründung sind als „Einschätzung der KI, keine Messung“ gekennzeichnet.
 - **Verlässlich:** Dasselbe Foto ergibt dasselbe Ergebnis und zählt nie doppelt, auch nicht nach berichtigten Angaben.
-  Ein abweichendes Selfie ändert den Typ nicht von selbst.
+  Ein abweichendes Selfie ändert den Typ nicht von selbst: Die App sagt „Dein Typ bleibt …“ und zeigt Begründung, Farben und
+  Merkmale des Typs, den dieses Foto zeigt.
+- **Selfie von jemand anderem:** vor dem Selfie „Für jemand anderen“ (eigene Angaben gehen nicht mit, nichts wird gespeichert)
+  oder danach „Das bin nicht ich“ (Typ, Zähler und Foto wie vorher, `SelfieLog`).
+- **Ohne eingerichteten Dienst** sagt die App das; kein Beispiel wird als eigenes Ergebnis gezeigt, gespeichert oder gezählt.
 - **Berichtigen:** „Haar oder Augen stimmen nicht?“ wertet dasselbe Selfie neu aus, ohne ein Gratis-Selfie zu verbrauchen.
 - **Anprobe:** Das eigene Foto groß, das Tuch sitzt unter dem Kinn (Vision, nur auf dem iPhone). Eigene Farben,
   Nachbartyp und Meide-Farben; zwei Farben nebeneinander; gemerkte Farben stehen vorn. Das Foto wird nie übertragen.
@@ -63,8 +67,8 @@ nichts) → KI-Dienst (derzeit OpenAI).
 | `locale`, `region` | Sprache und Land des iPhones | je Auswertung | nein, nur Sprache der Antwort |
 | `context.shots` | fester Text „selfie, then optional inner wrist“ | je Auswertung | nein |
 | `context.answer_language` | in der App gewählte Sprache (Kürzel) | je Auswertung | nein, nur Sprache der Antwort |
-| `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern, berichtigte Augenfarbe (nur wenn angegeben) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
-| Kopfzeile `X-Device-Id` | zufällige Kennung ohne Personenbezug, nur gegen Missbrauch | je Auswertung | nein |
+| `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern, berichtigte Augenfarbe (nur wenn angegeben, nie bei „Für jemand anderen“) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
+| Kopfzeile `X-Device-Id` | zufällige Kennung ohne Personenbezug, nur gegen Missbrauch; bleibt nach „Alle Daten löschen“ im Schlüsselbund | je Auswertung | nein |
 
 Nicht übertragen: Geburtsjahr, Verlauf, gewählter Typ, Antworten und Ergebnis des Tücher-Tests, Fotos für die Tücher, Fotos von Kleidung, gemerkte Teile und Farben.
 Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, keine Fotos in Fehlerprotokollen) steht aus.
@@ -79,12 +83,14 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 - **Zwei eigene Kleiderfotos** in Sand und Moos: Der Mantel ist jetzt ein KI-Bild, der Pullover steht zweimal.
 
 ## Offene Punkte
-- KI-Rezept `colortype.ts` ist geändert und muss veröffentlicht werden.
+- KI-Rezept `colortype.ts` ist geändert (dunkle Haut, Brille, gefärbtes Haar, Schminke, mehrere Gesichter) und muss vor dem Hochladen veröffentlicht werden.
+- Güte der KI über alle Hauttöne ist nicht gemessen; „Für jeden Hautton“ steht deshalb nirgends mehr.
 - Das Abo bringt nur unbegrenzte Selfies; alles andere ist frei. Ob das zum Bezahlen reicht, entscheidet der Inhaber.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/farbsaison/privacy.html`, Support-Adresse in `support.html` (Niels).
 
 ## Wünsche an den Kern
+- „Zu dunkel“ misst die Mitte des Fotos statt das Gesicht: Sehr dunkle Haut vor dunkler Wand wird gemeldet. Hier nur der Text angepasst.
 - ~~Zustimmung vor dem ersten Foto (A21)~~: kommt seit Kern-Runde 1 aus dem Kern.
 - ~~Frontkamera~~: vorhanden, Farbsaison startet mit `startsWithFrontCamera: true`.
 - `languageName` in `proxy/src/recipes/types.ts` kennt nl und pl nicht (hier im eigenen Rezept gelöst).

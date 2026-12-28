@@ -8,8 +8,7 @@ struct FarbsaisonApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = try? JSONEncoder().encode(ColorAnalysis.example)
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: ScreenshotSupport.scanResult))
         // Nach dem Kern: Er setzt beim Start seine eigenen Texte in der Sprache des iPhones.
         SeasonLanguage.applyToCore()
         Face.applyToNavigationBar()
@@ -37,8 +36,8 @@ enum Achievements {
         let current = readings.first?.type
         let confirmations = current.map { ColorInsights.confirmations(readings, for: $0) } ?? 0
         badges.evaluate("first_reading", when: readings.contains { !$0.isManual })
-        badges.evaluate("confirmed", when: confirmations >= 2)
-        badges.evaluate("steady", when: confirmations >= 3)
+        badges.evaluate("confirmed", when: confirmations >= 2 && !ColorInsights.isContested(readings))
+        badges.evaluate("steady", when: confirmations >= 3 && !ColorInsights.isContested(readings))
         badges.evaluate("drape", when: defaults.bool(forKey: drapeKey))
         badges.evaluate("neighbour", when: defaults.bool(forKey: neighbourKey))
         badges.evaluate("shared", when: defaults.bool(forKey: sharedKey))

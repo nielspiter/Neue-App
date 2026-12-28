@@ -58,7 +58,8 @@ struct TextBlock: View {
 /// Licht-Check vor dem Selfie: vier kurze Punkte, ein Knopf.
 struct LightCheckSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let onStart: () -> Void
+    /// `true`: Das Selfie zeigt jemand anderen und wird nur angesehen.
+    let onStart: (Bool) -> Void
 
     var body: some View {
         ScrollView {
@@ -68,6 +69,10 @@ struct LightCheckSheet: View {
                 ForEach(1...4, id: \.self) { index in
                     TextBlock(title: T("light.\(index)"), text: T("light.\(index).d"))
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    TextBlock(title: T("other.title"), text: T("other.sub"))
+                    Button(T("other.start")) { onStart(true) }.linkText()
+                }
                 Text(T("privacy.selfie")).quietText(13)
             }
             .padding(.horizontal, Ink.margin)
@@ -76,7 +81,7 @@ struct LightCheckSheet: View {
         .inkGround()
         .overlay(alignment: .topTrailing) { CloseButton(disc: Ink.second) { dismiss() }.padding(.top, 12).padding(.trailing, Ink.margin) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar { Button(T("light.start"), action: onStart).buttonStyle(InkButtonStyle()) }
+            BottomBar { Button(T("light.start")) { onStart(false) }.buttonStyle(InkButtonStyle()) }
         }
     }
 }

@@ -59,6 +59,9 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Fester Schmuck-Rat der Jahreszeit, überall derselbe. Die Einschätzung der KI könnte ihm widersprechen und wird nicht gezeigt.
+    var metal: String { T("season.\(season.rawValue).metal") }
+
     /// Englischer Fachname, wie ihn die KI manchmal trotz anderer Sprache schreibt („Soft Summer“).
     var englishName: String { rawValue.split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
 

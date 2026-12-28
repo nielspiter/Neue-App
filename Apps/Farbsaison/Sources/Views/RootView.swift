@@ -132,9 +132,12 @@ struct RootView: View {
     @State private var showScan = false
     @State private var showLightCheck = false
     @State private var scanAfterLightCheck = false
+    /// Das nächste Selfie zeigt jemand anderen: nur ansehen, nichts speichern.
+    @State private var isForOther = false
     @State private var showCheck = false
     @State private var showTest = false
     @State private var paywallAfterScan = false
+    @State private var showsNoService = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -162,7 +165,8 @@ struct RootView: View {
             // Kamera erst öffnen, wenn das Blatt ganz zu ist.
             if scanAfterLightCheck { scanAfterLightCheck = false; showScan = true }
         }) {
-            LightCheckSheet {
+            LightCheckSheet { forOther in
+                isForOther = forOther
                 scanAfterLightCheck = true
                 showLightCheck = false
             }
@@ -185,23 +189,27 @@ struct RootView: View {
         }) {
             scanFlow
         }
+        .alert(T("service.title"), isPresented: $showsNoService) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: { Text(T("service.text")) }
         .reviewPrompt(core: core, isBusy: showScan || showTest)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            isForOther = false
             showScan = true
         }
     }
 
     private var scanFlow: some View {
         ScanFlowView<ColorAnalysis, ReadingResultView>(
-            config: AppRecipe.faceScan(),
+            config: AppRecipe.faceScan(forOther: isForOther),
             countsAsScan: { $0.isUsable },
             onClose: { showScan = false }
         ) { scan in
             ReadingResultView(
                 image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                canReanalyse: scan.canReanalyze,
+                isForOther: isForOther, canReanalyse: scan.canReanalyze,
                 onReanalyse: { scan.reanalyze([:]) },
                 onRetake: {
                     if core.gate.canScan {
@@ -240,6 +248,11 @@ struct RootView: View {
 
     /// Vor jedem Selfie der Licht-Check; sind die Gratis-Auswertungen verbraucht, vorher die Bezahlseite.
     private func startScan() {
+        // Ohne eingerichteten Dienst weder Kamera noch Bezahlseite.
+        guard core.config.proxy.isConfigured else {
+            showsNoService = true
+            return
+        }
         if core.gate.canScan { showLightCheck = true } else { core.isPaywallPresented = true }
     }
 }
@@ -342,6 +355,17 @@ enum ScreenshotSupport {
     static var opensTest: Bool { UserDefaults.standard.string(forKey: "shotTest") != nil }
     static var isShot: Bool { UserDefaults.standard.string(forKey: "shotStage") != nil }
 
+    /// Beispiel-Ergebnis nur für automatische Bildschirmfotos des Ergebnisses. Sonst `nil`: Ohne eingerichteten Dienst sagt die
+    /// App das, statt das Beispiel als eigenen Farbtyp auszugeben; gespeichert und gezählt wird dann nichts.
+    static var scanResult: Data? {
+        let defaults = UserDefaults.standard
+        guard isShot, defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "shotNoService") else { return nil }
+        return try? JSONEncoder().encode(defaults.bool(forKey: "shotDiffers") ? ColorAnalysis.differingExample : .example)
+    }
+
+    /// Anprobe mit zwei Farben am eigenen Foto (`-shotCompare YES`).
+    static var comparesCloths: Bool { isShot && UserDefaults.standard.bool(forKey: "shotCompare") }
+
     /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines Strickpullovers (QUELLEN.md).
     static var checkPhoto: UIImage? {
         guard UserDefaults.standard.string(forKey: "shotCheck") == "photo" else { return nil }
@@ -377,13 +401,24 @@ enum ScreenshotSupport {
 
     /// Zwei Tage bestätigen den Typ, einer dazwischen wich ab und änderte nichts: überall „An 2 Tagen bestätigt“.
     private static func seedReadings(_ context: ModelContext) {
-        let samples: [(type: String, light: String, back: Int)] = [("soft_autumn", "good", 6), ("soft_summer", "ok", 2), ("soft_autumn", "good", 0)]
+        var samples: [(type: String, light: String, back: Int)] = [("soft_autumn", "good", 6), ("soft_summer", "ok", 2), ("soft_autumn", "good", 0)]
+        // `-shotMajority YES`: Ein anderer Typ zeigte sich an mehr Tagen.
+        if UserDefaults.standard.bool(forKey: "shotMajority") {
+            samples = [("soft_autumn", "good", 9), ("soft_summer", "good", 6), ("soft_summer", "ok", 4), ("soft_summer", "good", 2)]
+        }
+        // `-shotType <Typ>`: alle Tage zeigen diesen Typ.
+        if let type = UserDefaults.standard.string(forKey: "shotType"), SeasonType(rawValue: type) != nil {
+            samples = [(type, "good", 3), (type, "good", 0)]
+        }
         var previous: SeasonType?
         for (index, sample) in samples.enumerated() {
             var analysis = ColorAnalysis.example
             analysis.subtype = sample.type
             analysis.lighting = sample.light
-            if sample.type == "soft_summer" { analysis.runnerUp = "soft_autumn" }
+            if sample.type == "soft_summer" {
+                analysis = .differingExample
+                analysis.lighting = sample.light
+            }
             let reading = TypeReading(analysis: analysis, photoHash: "seed-\(index)", imageHash: "seed-\(index)")
             reading.date = day(sample.back)
             if let locked = ColorInsights.lockedChoice(previous: previous, detected: reading.detected) {
@@ -391,6 +426,10 @@ enum ScreenshotSupport {
             }
             previous = reading.type
             context.insert(reading)
+            // `-shotPhoto <Bild>`: ein Beispielmensch steht für das eigene Foto.
+            if index == samples.count - 1, let name = UserDefaults.standard.string(forKey: "shotPhoto") {
+                reading.photo = UIImage(named: name)?.jpegData(compressionQuality: 0.9)
+            }
         }
     }
 

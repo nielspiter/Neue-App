@@ -36,6 +36,23 @@ light
 9-farben-fr -shotStage 2 -seedDemo YES -startTab palette -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 9-typ-fr -shotStage 2 -seedDemo YES -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 9-pruefen-fr -shotStage 2 -seedDemo YES -shotCheck photo -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+# Nachprüfung vom 28.12.: abweichendes Selfie, Mehrheit, Vergleich am eigenen Foto, dunkle Haut, ohne Dienst; „klein“ = kleinste Schrift.
+4-ergebnis-abweichend -shotStage 2 -seedDemo YES -shotScan YES -shotDiffers YES
+4-ergebnis-abweichend-mehrheit -shotStage 2 -seedDemo YES -shotScan YES -shotDiffers YES -shotMajority YES
+4-typ-mehrheit -shotStage 2 -seedDemo YES -shotMajority YES
+5-vergleich-eigenes-foto -shotStage 2 -seedDemo YES -startTab drape -shotPhoto person-1 -shotCompare YES
+5-dunkle-haut-dunkles-tuch -shotStage 2 -seedDemo YES -shotType deep_winter -startTab drape -shotPhoto person-2 -shotCompare YES
+6-bezahlseite-nach-zwei-tagen -shotStage 2 -seedDemo YES -showPaywall YES
+4-ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES
+9-ergebnis-abweichend-gross -shotStage 2 -seedDemo YES -shotScan YES -shotDiffers YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-ergebnis-abweichend-pl -shotStage 2 -seedDemo YES -shotScan YES -shotDiffers YES -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+9-typ-mehrheit-gross -shotStage 2 -seedDemo YES -shotMajority YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-vor-dem-selfie-gross -shotStage 2 -seedDemo YES -shotLight YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-typ-klein -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+9-farben-klein -shotStage 2 -seedDemo YES -startTab palette -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+9-anprobe-klein -shotStage 2 -seedDemo YES -startTab drape -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+9-ich-klein -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+9-ergebnis-klein -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 dark
 1-fragebogen-haar-dunkel -shotStage 0 -shotQuestion 1
 08-typ-dunkel -shotStage 2 -seedDemo YES
@@ -45,3 +62,10 @@ dark
 9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 9-anprobe-dunkel -shotStage 2 -seedDemo YES -startTab drape
 9-tuecher-test-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotTest result
+9-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+9-ergebnis-abweichend-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotDiffers YES
+9-typ-mehrheit-dunkel -shotStage 2 -seedDemo YES -shotMajority YES
+9-vergleich-eigenes-foto-dunkel -shotStage 2 -seedDemo YES -startTab drape -shotPhoto person-1 -shotCompare YES
+9-dunkle-haut-dunkles-tuch-dunkel -shotStage 2 -seedDemo YES -shotType deep_winter -startTab drape -shotPhoto person-2 -shotCompare YES
+9-vor-dem-selfie-dunkel -shotStage 2 -seedDemo YES -shotLight YES
+9-ohne-dienst-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES
