@@ -165,3 +165,63 @@ Lösung: `NSPrivacyAccessedAPICategoryFileTimestamp` mit `C617.1` ergänzen. Tes
 - Ob für den Store-Bau eine KI-Adresse hinterlegt ist (N1).
 
 **Wartet auf Fotos:** echtes Foto eines Fischs neben einem Maßband; Lage der Striche an Maul und Schwanzende auf echten Fotos.
+
+---
+
+# 28.12., Funktion nach Lauf 3
+
+Derselbe Prüfer wie im Abschnitt davor, nichts gebaut. Nur Funktion. Geprüft: `7e319920a4901918359b99b159f92fb705dcdbf2` gegen `5c9afb76f01f59c86f9d760682136a753d152bbe`.
+
+**Urteil: Funktion am Quelltext bestanden, vorbehaltlich des Mac-Laufs.** N1 bis N6 sind behoben, kein neuer schwerer oder mittlerer Mangel, acht kleine. Bau und Tests 52203475989 und Fotos 52203740105 standen beim letzten Nachsehen noch in der Warteschlange: **es gibt dort noch kein Testergebnis.** Der Prüfzweig (8026bd419d126d4e1c0985c8775ff78e86b69bdb) ändert nur Ablaufdateien und die App-Liste, nicht die App.
+
+Eigene Probe: Regeln, Artliste, Namen und Auswertungen aus dem neuen Stand unter Linux übersetzt. Alles mit Oberfläche wurde nur gelesen; dabei fiel kein Typ- oder Übersetzungsfehler auf.
+
+## 1. Gemeldete Mängel
+
+| Punkt | Ergebnis | Beleg |
+| --- | --- | --- |
+| N1 Beispiel | behoben | Ohne Startargument kein Beispiel (`Recipe.swift`, `demoForThisRun`), im Store-Bau immer aus. Der Kern meldet dann „nicht eingerichtet“, der Text ist ersetzt. `FairCap.noteResult` gibt beim Beispiel falsch zurück, Sichern ist gesperrt (`canSave`) |
+| N2 Artnamen | behoben | 304 eigene Namen in acht Sprachen, vor dem Blick in die Liste geschrieben. **Falsch zugeordnet: 0.** Ein Treffer wich von meiner Vorgabe ab, „Kaulbarsch“, und die App hat recht. Nicht zugeordnet: 5 („Lote de rivière“, „Troć jeziorowa“, „Palia“, „Carpe prussienne“, „Cacho plateado“). Sie zählen nur, wenn die KI keine Kennung nennt; dann gibt es keine Regel, also keine falsche. „Forelle“, „Trout“, „Saibling“, „Salmo trutta“ bleiben richtig offen. Rekorde vergleichen jetzt den gespeicherten Namen |
+| N3 unsichere Art | behoben | 4.520.100 Fälle ohne bestätigte Art (19 Gebiete, alle Arten, jeder dritte Tag eines Jahres, fünf Sicherheiten, fünf Längen, mit und ohne genannte Verwechslungsart): 0-mal Grün, 0-mal Haken oder „Entnommen“. Ein Verbot der erkannten Art geht nie verloren. Zur Liste siehe Abschnitt 2 |
+| N4 Mediathek | behoben | siehe Abschnitt 3 |
+| N5 Gewicht | behoben | Kein Versprechen mehr in Store-Texten, App-Texten (acht Sprachen, damit auch Bezahlseite und Einstieg), Hinweisen für Apple und Datenschutzseite |
+| N6 C617.1 | behoben | in `PrivacyInfo.xcprivacy`, mit Test |
+| K1 Rundung | behoben | 49,8 bleibt „49,8 cm“, 49,999 wird „49,99“ |
+| K2 bis K4 | behoben | Ein Abschnitt je Gewässer; Gleichstand nennt beide oder keinen; Text sagt „oben“ in acht Sprachen |
+| K5 Nachmessen leer | behoben | `measureStart`; Knopf bleibt ohne Zahl gesperrt |
+| K6 Sicherung | Test vorhanden | 1000 Fänge mit kleinen Bilddaten; am Gerät offen |
+
+**Geänderter Test 31,4:** richtig, nicht abgeschwächt. Vorher verlangte er 31,5 für gemessene 31,4 cm, also genau den Fehler K1. `testFailureAndDemoDoNotCount` ist schärfer geworden. Kein Test entfernt.
+**Rückschritt:** Die Proben aus dem Abschnitt davor laufen wieder ohne Fehler (1.081.860 Schonzeit-Fälle, 330 Maß-Fälle, 2.000 Zufallsverläufe).
+
+## 2. Feste Verwechslungsliste
+Die üblichen Paare aus Fischerprüfung und Bestimmungsheften sind da: Döbel/Aland/Hasel, Karausche/Giebel/Karpfen, Nase/Zährte, Brachse/Güster/Zährte, Rapfen/Ukelei/Döbel, Rotauge/Rotfeder, Forellen/Lachs, Barsch/Zander. Kein Paar ist unsinnig.
+
+**Es fehlt Huchen bei Bach- und Regenbogenforelle** (K1 unten). Arten außerhalb der App-Liste (Frauennerfling, Perlfisch, Strömer, Schneider, Steinbeißer) kann die App nicht nennen (K2 unten).
+
+Quellen: [Ratgeber Catchhub, Huchen](https://catchhub.app/angel-guide/fischarten/huchen/) (junger Huchen und Bachforelle), [Bayerische Prüfungsfragen](https://www.lfl.bayern.de/mam/cms07/ifi/dateien/fragenkatalog_2023-endversion.pdf) (Huchen und Regenbogenforelle), [Fischlexikon des Landesfischereiverbands Bayern](https://www.lfvbayern.de/fischlexikon) (Frauennerfling, Nerfling, Rotauge), [Blinker-Heft Friedfische](https://www.blinker.de/content/uploads/2016/03/Blinker_Booklet-Friedfische-sicher-bestimmen.pdf). Nur über die Zusammenfassung der Suche gelesen, nicht im Volltext.
+
+## 3. Mediathek ohne Antwort
+Neuer Weg: Zeit und grober Ort kommen aus der Datei. Mit fehlender, unlesbarer, künftiger oder unmöglicher Zeit fragt die App (zehn Fälle nachgerechnet). Knopf der Kamera im Kern: Bilder sind dort höchstens 2048 Punkte groß und aufgerichtet, deshalb wird er erkannt und die App fragt. Kamerafotos sind größer oder gedreht. Das Frageblatt lässt sich nicht wegwischen, „Diese Zeit nehmen“ ist gesperrt, bis jemand die Zeit anfasst. Wetter und Standort von jetzt kommen nur bei Kamera oder „Gerade eben, hier“. **Auf dem vorgesehenen Weg gelangt also nie still „heute“ in den Fang.** Eine zweite Sicherung dahinter fehlt (K3 unten).
+
+## 4. Kleine Mängel
+
+| Nr. | Mangel | Lösung und Test |
+| --- | --- | --- |
+| K1 | Bachforelle in Bayern, 10. Mai: kein Hinweis auf den Huchen (Schonzeit 15.2. bis 30.6. in der App-Tabelle). Er fehlt in beiden Listen. Auch bei der Seeforelle, wo er steht, bleibt er stumm, weil seine Schonzeit nur für bestimmte Gewässer gilt und solche Fälle herausfallen. „Art bestätigen“ kommt trotzdem, „Entnommen“ nie von selbst, darum klein | Huchen bei beiden Forellen ergänzen; Verwechslungsarten mit Gewässer-Schonzeit als Hinweis zeigen. Test: Bachforelle „low“, Bayern, 10.5. nennt den Huchen |
+| K2 | Geschützte Arten außerhalb der Liste werden nie als Verwechslung genannt | Satz im Blatt zur Art: „Die App kennt nicht alle geschützten Arten“ |
+| K3 | Startwert des Zeitpunkts ist „jetzt, Kamera“, und `save()` prüft nicht, ob die Frage noch offen ist. Erscheint das Blatt einmal nicht, würden heute und das jetzige Wetter gespeichert | Sichern sperren, solange `asksWhen` gilt; Startwert ohne Zeit. Test: Mediathek ohne Zeit, Sichern gesperrt |
+| K4 | „Ohne Foto eintragen“: Wird gesichert, während ein Foto noch aus der iCloud lädt, fehlt das Foto, und Zeit und Wetter von jetzt gelten | Sichern sperren, bis das Foto da ist |
+| K5 | „Foto aus der Mediathek“ zeigt beim Laden nichts an; bei Bildern aus der iCloud wirkt die App untätig | Ladezeichen |
+| K6 | Bei Sicherheit „mittel“ oder „niedrig“ steht über jeder Bach- und Regenbogenforelle in Baden-Württemberg, Hessen, Niedersachsen und NRW das ganze Jahr „Ganzjährig geschont“, wegen Lachs oder Meerforelle. Der Grund steht darunter, eine Bestätigung löst es. Ohne Bestätigung bleibt der Vermerk bei einem entnommenen Fisch in der Fangliste | Überschrift „Art bestätigen“, die geschonte Art als deutlicher Hinweis |
+| K7 | Fünf gebräuchliche Namen fehlen (siehe N2) | ergänzen |
+| K8 | Der Absatz zu Fotos aus der Mediathek steht auf der Datenschutzseite nur auf Deutsch und Englisch; die sechs anderen Sprachen haben ihn nicht | übersetzen; es wird nichts gesendet, darum klein |
+
+**Sprachen:** `scripts/check_strings.py`: „Übersetzungen OK“; die neuen Texte habe ich in allen acht Sprachen gelesen, sie sagen dasselbe.
+
+## 5. Nicht prüfbar
+- Bau und alle Tests (Lauf wartet noch); Verhalten auf dem iPhone: Frageblatt nach dem Foto-Fenster, Ort aus der Datei, Wetter, Sicherung mit 1000 echten Fotos.
+- Wie oft die KI „mittel“ meldet (K6) und ob der laufende Dienst Maul und Schwanzende schon liefert.
+- Tabellen gegen den amtlichen Text (P15). **Inhaber: ja.**
+
+**Wartet auf Fotos:** voller Satz 52203740105.
