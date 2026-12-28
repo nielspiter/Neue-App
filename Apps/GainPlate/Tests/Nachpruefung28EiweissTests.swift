@@ -784,6 +784,38 @@ final class Nachpruefung28EiweissTests: XCTestCase {
         XCTAssertEqual(TargetPriority.weightKg(plan: low, weights: [(date: day.addingTimeInterval(60), kg: 80)], defaults: defaults), 80)
     }
 
+    /// N18: Der Wechsel zu „manuell“ macht ältere Tageswerte gültig. Der Schutz ändert sie danach nicht mehr.
+    func testStyleChangeWithOlderDaysStaysAfterTaking() {
+        for old in [ProgramStyle.guided, .cooperative] {
+            var plan = direct(person("male", 80, 180))
+            plan.setStyle(.manual, now: start)
+            plan.updateDay(weekday: 2) { $0.kcal = 1500 }
+            plan.setStyle(old, now: start)
+            var next = plan
+            next.setStyle(.manual, now: start)
+            XCTAssertEqual(next.dayTargets, plan.dayTargets)
+            XCTAssertNotNil(TargetPriority.protected(next, currentKg: 80))
+            let offered = TargetPriority.offered(next, from: plan, currentKg: 80)
+            XCTAssertNil(TargetPriority.protected(offered, currentKg: 80), "\(old)")
+        }
+    }
+
+    /// N17: Abgleich übernommen, danach 1 kg schwerer: Die Grenze steigt mit, und die Meldung passt auch zu einem Wert der App.
+    func testLaterRaiseAfterWeeklyCheckHasANotice() throws {
+        let a = person("female", 60, 165)
+        let store = makeStore(a)
+        for _ in 0..<4 {
+            let plan = try XCTUnwrap(store.plan)
+            store.plan = try week(plan, kg: 60, perWeek: 0.5).applied(to: plan)
+        }
+        let taken = try XCTUnwrap(store.plan?.kcalTarget)
+        TargetPriority.protect(planStore: store, currentKg: 60)
+        XCTAssertNil(SafetyNotice.current())
+        TargetPriority.protect(planStore: store, currentKg: 61)
+        XCTAssertGreaterThan(try XCTUnwrap(store.plan?.kcalTarget), taken)
+        XCTAssertEqual(SafetyNotice.current(), .handLeeway)
+    }
+
     // MARK: N15 und N16 Gesundheitsfrage zum Eiweiß
 
     func testHealthQuestionSaysOwnOnlyWhenEntered() {
@@ -1095,6 +1127,23 @@ final class Nachpruefung28EiweissTests: XCTestCase {
                 let text = String(format: bundle.localizedString(forKey: key, value: "", table: nil), "237 g", "180 g")
                 XCTAssertTrue(text.contains("237 g") && text.contains("180 g"), "\(key) \(language)")
                 XCTAssertFalse(bundle.localizedString(forKey: key + ".calm", value: "", table: nil).isEmpty, "\(key) \(language)")
+            }
+        }
+    }
+
+    /// N17: Der Wert kann von der App stammen, und angehoben wird bei Bedarf wieder: kein „selbst gesetzt“, kein „einmal“.
+    func testRaiseNoticesFitOwnAndSuggestedTargets() throws {
+        let wrong: [String: [String]] = ["de": ["selbst", "einmal"], "en": ["yourself", "once"], "fr": ["tu as fixé", "une fois"],
+                                         "es": ["elegiste", "puntual"], "it": ["hai impostato", "questa volta"],
+                                         "pt": ["definiste", "pontual"], "nl": ["zelf", "eenmalig"], "pl": ["przez ciebie", "jednorazowo"]]
+        let reasons: [SafetyNotice.Reason] = [.handLeeway, .handProtected, .handEnded, .handNotAllowed, .handHealth, .handCapped]
+        for language in languages {
+            let path = try XCTUnwrap(Bundle(for: PlanStore.self).path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            for reason in reasons {
+                let text = bundle.localizedString(forKey: SafetyNotice.textKey(reason), value: "", table: nil)
+                XCTAssertFalse(text.isEmpty, "\(reason) \(language)")
+                for word in wrong[language] ?? [""] { XCTAssertFalse(text.lowercased().contains(word), "\(reason) \(language) \(word)") }
             }
         }
     }

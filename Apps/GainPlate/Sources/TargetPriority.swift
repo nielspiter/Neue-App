@@ -61,8 +61,8 @@ enum TargetPriority {
     /// Plan `next`, den die App statt `plan` anbietet: Was sie daran neu setzt, liegt gleich in den Grenzen des Schutzes.
     /// Unveränderte eigene Kalorien bleiben, wie sie sind; dort hebt der Schutz mit Meldung an.
     static func offered(_ next: GainPlan, from plan: GainPlan, currentKg: Double) -> GainPlan {
-        let sets: Bool = next.style == .manual ? next.dayTargets != plan.dayTargets
-            : (next.kcalTarget != plan.kcalTarget || next.style != plan.style)
+        let sets: Bool = next.style != plan.style
+            || (next.style == .manual ? next.dayTargets != plan.dayTargets : next.kcalTarget != plan.kcalTarget)
         guard sets, var p = protected(next, currentKg: currentKg)?.plan else { return next }
         // Vor der Wahl schon mit beiden Zahlen angesagt.
         p.movedCarbs = next.movedCarbs
