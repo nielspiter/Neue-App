@@ -82,8 +82,9 @@ enum SureRule {
     private static let ticket = compile(words(ticketMarkers))
     private static let known = compile(words(boardingMarkers + ticketMarkers + dayLabels + labels + places))
     private static let namedDay = compile(words(dayLabels) + #"[\s:·,-]*(?:"# + words(weekdays.flatMap { $0 }) + #"[\s,.:]*)?(?:(?:am|on|le|el|il|op|dnia)\s+)?$"#)
-    /// Dahinter geht es weiter: „18.10.2026 – …“ ist ein Zeitraum mit offenem Ende. Eine Uhrzeit darf folgen.
-    private static let openEnd = compile(#"^[^\S\n]*(?:[–—-]|\.\.|…|→|\+)(?!\s*\d{1,2}:\d{2})"#)
+    /// Dahinter geht es weiter: „18.10.2026 – …“ ist ein Zeitraum mit offenem Ende, auch wenn die Texterkennung den Strich in die nächste
+    /// Zeile setzt. Eine Uhrzeit darf folgen.
+    private static let openEnd = compile(#"^\s*(?:[–—-]|\.\.|…|→|\+)(?!\s*\d{1,2}:\d{2})"#)
 
     private static let flight = compile(#"(?<![\p{L}\p{N}])"# + codes(airlines) + #"[^\S\n]?(?!20[2-9]\d)\d{1,4}(?![\p{L}\p{N}])"#, anyCase: false)
     private static let train = compile(#"(?<![\p{L}\p{N}.,:/])"# + codes(trains) + #"[^\S\n]?\d{1,5}(?![\p{L}\p{N}])"#, anyCase: false)
@@ -107,9 +108,13 @@ enum SureRule {
         // Platz ohne Beschriftung: 14A
         compile(#"(?<![\p{L}\p{N}.,:/])\d{1,2}[A-K](?![\p{L}\p{N}])"#, anyCase: false),
     ]
-    /// Was nach dem Streichen nicht übrig bleiben darf: alles außer Leerraum und Satzzeichen ohne Aussage. Umgekehrt gefragt, denn eine
+    /// Ein Strich zwischen Tag und Uhrzeit oder zwischen zwei Uhrzeiten in derselben Zeile ist verstanden.
+    private static let dashBeforeTime = compile(#"^[^\S\n]*[–—-](?=[^\S\n]*\d{1,2}:\d{2})"#)
+    private static let dashBetweenTimes = compile(#"(?<=:[0-5]\d)(?:[^\S\n]?uhr)?[^\S\n]*[–—-](?=[^\S\n]*\d{1,2}:\d{2})"#)
+    /// Was nach dem Streichen nicht übrig bleiben darf: alles außer Leerraum und Satzzeichen ohne Aussage. Auch ein Strich zählt: Er kann
+    /// ein falsch gelesener Pfeil oder ein offenes Ende sein (Zufallslauf 28.12.2026). Umgekehrt gefragt, denn eine
     /// Liste verdächtiger Zeichen hätte Lücken („⟺“, „⇵“, „🔄“; Nachprüfung 27.12.2026, F2).
-    private static let leftover = compile(#"[^\s.,:;|()/·•'"„“”–—-]"#)
+    private static let leftover = compile(#"[^\s.,:;|()/·•'"„“”]"#)
 
     // MARK: Strecke
 
@@ -175,9 +180,9 @@ enum SureRule {
         return between.firstMatch(in: words, range: NSRange(location: 0, length: link.length)) == nil ? nil : link
     }
 
-    /// Der Pfeil zwischen den Orten ist verstanden. An anderer Stelle bleibt er stehen und gilt als unverstanden.
+    /// Pfeil und Strich zwischen den Orten sind verstanden. An anderer Stelle bleiben sie stehen und gelten als unverstanden.
     private static func blankArrow(in rest: NSMutableString, _ link: NSRange) {
-        for arrow in ["→", ">"] { rest.replaceOccurrences(of: arrow, with: " ", options: [], range: link) }
+        for arrow in ["→", ">", "-", "–", "—"] { rest.replaceOccurrences(of: arrow, with: " ", options: [], range: link) }
     }
 
     // MARK: Entscheidung
@@ -224,12 +229,15 @@ enum SureRule {
             blank(found.range)
             let end = found.range.location + found.range.length
             let before = ns.substring(to: found.range.location), after = ns.substring(from: end)
+            if let m = dashBeforeTime.firstMatch(in: after, range: NSRange(location: 0, length: ns.length - end)) {
+                blank(NSRange(location: end + m.range.location, length: m.range.length))
+            }
             if let m = dayBefore.firstMatch(in: before, range: NSRange(location: 0, length: found.range.location)) { blank(m.range) }
             if let m = dayAfter.firstMatch(in: after, range: NSRange(location: 0, length: ns.length - end)) {
                 blank(NSRange(location: end + m.range.location, length: m.range.length))
             }
         }
-        let steps = [flight, train, seat] + values + [known]
+        let steps = [dashBetweenTimes, flight, train, seat] + values + [known]
         blankArrow(in: rest, link)
         for step in steps {
             for match in step.matches(in: rest as String, range: whole) { blank(match.range) }
