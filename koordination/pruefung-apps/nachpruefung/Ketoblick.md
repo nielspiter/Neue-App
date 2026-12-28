@@ -170,3 +170,62 @@ Keine. Budget und Stufe sind in Schwangerschaft und Stillzeit bewusst ausgeblend
 - Rezept Fassung 3 vor der App veröffentlichen.
 - Nicht prüfbar: Bau, Oberfläche, Speicher, Kauf, echte Lesung durch die KI. Gesundheitstexte fachlich gegenlesen lassen.
 - **Wartet auf Fotos:** „Noch unklar“ (Soße, Menge, Etikett), Etikett nicht lesbar, Plan mit allen Hinweisen, Tagebuch ohne Grenze, Selbst eintragen je 100 g, große Schrift, lange Texte in FR, NL und PL.
+
+## 28.12., Funktion nach Lauf 2
+
+Stand `d8cc7003d804c4ed55652c83338b1632ecfb9c67` gegen `33f0c32d8`. Unabhängige Nachprüfung, nur die Änderungen.
+
+**Urteil:** K10 bis K14 und die Textpunkte KK1 bis KK4 sind am Quelltext behoben. **Ein mittlerer Punkt bleibt offen (M1):** die strenge Grenze bei SGLT2-Hemmern und Insulin. Er war nicht Auftrag von Lauf 2 und stand bisher nur als Empfehlung unter K11; auf Nachfrage jetzt eigens eingestuft.
+**Laufstand offen:** 52218611137 („Übersetzungen und Proxy“ grün, „Kern-Tests“ und „App bauen“ in der Warteschlange), Fotos 52218680323 warten. Oberfläche und Kern-Tests sind noch nirgends für iOS übersetzt.
+
+### 1. Kern-Commit `e8c1ea99c` (Notruf nach Region): übernehmen ja
+Zusammen mit `b2a1e7da4`, in dieser Reihenfolge. Keine falsche Nummer gefunden.
+
+| Region | App zeigt | Unabhängig bestätigt (nur Suchauszug, nicht angerufen) |
+|---|---|---|
+| US | 911 | Intrado |
+| CA | 911 | CRTC (Aufsicht), Rogers. In Teilen von Nunavut gibt es 911 nicht |
+| GB | 999 oder 112 | dublin.ie, EENA (112 im Vereinigten Königreich) |
+| IE | 112 oder 999 | gov.ie |
+| CH | 144 oder 112 | Kantonspolizei Thurgau, TCS (144); ch.ch (112, geht an die Polizei) |
+| EU-Länder, IS, LI | 112 | EU-Kommission, Regierungen der Niederlande und Lettlands. Als Gruppe bestätigt, nicht jedes Land einzeln |
+| NO | 112 | erreichbar, ist dort aber die Polizei; der Rettungsdienst hat **113** (Gemeinde Halden, Norsk Luftambulanse) |
+| 988 (US) | Krisentelefon, rund um die Uhr | SAMHSA, NAMI, Bundesstaaten Massachusetts und North Carolina: Anruf, Text, Chat, kostenlos |
+
+- **Ohne Eintrag oder ohne Region:** Satz ohne Nummer („Notrufnummer des Landes, in dem du gerade bist“), nie eine geratene. Der Kern-Test geht dafür alle ISO-Regionen durch.
+- Region statt Sprache; der Satz wird bei jedem Zeichnen neu gebildet. Platzhalter in allen acht Sprachen richtig. Keine App verwendet den alten Text-Schlüssel selbst.
+- **KK5 (klein):** Norwegen „113 oder 112“, wie bei der Schweiz. Eine Zeile, kein Hindernis.
+
+### 2. K10 bis K14
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| K10 | behoben | 2,6 g bei 23 g Maltit und USA 5 g bei 12 g Ballaststoffen: „Bitte prüfen“, kein Eintrag, zählt nicht. „0 g gelesen“ mit unerklärten Kalorien fragt nach |
+| K11 | wie beauftragt behoben | kein Defizit, keine Serien und Abzeichen bei „Ja“ und „weiß nicht“; auch kein Lob. Rest: M1 |
+| K12 | behoben | Zahl der Portionen, auch 0,5, gilt für Eiweiß und Fett |
+| K13 | behoben | alle genannten Wörter fallen weg (selbst nachgerechnet); „Gyros“ fehlt noch bei vegetarisch |
+| K14 | behoben | ohne Bestandteile oder alles abgewählt: keine Angabe, nicht eintragbar |
+
+**Selbst gerechnet:** `LogicTests` 30 von 30; 14.000 Tage aus 400 Zufallstagebüchern 0 Abweichungen; 30.000 zufällige KI-Antworten 0 Abweichungen, 1.213 sichere Urteile, keines mit offenem Punkt. `check_strings.py` ohne Fehler.
+
+**Fragt K10 bei echten 0 g zu oft? Nein.** Gerechnet mit üblichen Nährwerten und gerundeten Portionen: Öl (auch mit 91 g Fett je 100 g), Butter, Hähnchen, Steak, Hackfleisch, Lachs, Thunfisch, Garnelen, Eier, Speck, Salami, Käse, Gelatine, Brühe, Essig, Wasser, Cola zero und schwarzer Kaffee fragen nie.
+- **K15 (klein):** Schnaps (Wodka, Gin, Whisky ab 20 ml) und trockener Wein mit gelesenen 0 g fragen immer, weil Alkohol Kalorien hat. Ein Tipp auf „Ja, stimmt“ genügt; ein Etikett mit Nährwerten ist dort selten.
+- **Was die Nachfrage nicht fängt:** kleine Mengen, wenn der Kohlenhydrat-Wert fehlt (15 g Ketchup, 100 g Joghurt, 30 g Mandeln, 100 g Frischkäse). In diesen Proben höchstens 6 g. Schokolade, Brot, Bier, Cola, 200 ml Milch werden gefragt. Schwelle vertretbar.
+- **K16 (klein):** US-Etiketten sind auf ganze Gramm gerundet. Bei Riegeln mit fast nur Ballaststoffen, Erythrit und Allulose kann die Summe 1 g darüber liegen: in 20.000 erfundenen Riegeln mit 0 bis 4 g Rest knapp 1 % fälschlich „Bitte prüfen“. Von Hand geht es dann auch nicht: „Sichern“ bleibt ohne Erklärung grau. Lösung: bei „USA“ 2 g Spielraum je Portion, und im Blatt den Grund nennen.
+
+**Ersetzte Test-Erwartung:** `testNoAdviceToEatLessWithACaution` verlangte Serien bei Medikamenten. Das Entfernen ist richtig, weil K11 das Gegenteil festlegt; `testRiskyMedicationSwitchesOffDeficitAndRewards` prüft es für beide Fragen und beide Antworten. Nichts abgeschwächt.
+**Typfehler:** beim Lesen keine gefunden. **Verlorene Funktionen:** Wer nur Blutdruckmittel nimmt, verliert Defizit und Abzeichen; bewusst und in der App erklärt.
+
+### 3. M1 (mittel) · Strengste Grenze bei SGLT2-Hemmern und Insulin
+**Ablauf:** Größe 20 g wählen, dann bei „-gliflozin“ oder Diabetes „Ja“. Die App warnt „Kein Keto ohne deine Arztpraxis“, setzt aber 20 g als Tagesgrenze, lässt im Profil 15 g zu, sagt „Das passt rein“ und schlägt Tausche mit weniger Kohlenhydraten vor. Betrifft diese Nutzer täglich.
+**Warum mittel:** Die Warnung ist klar, die Rechnung daneben leitet zum Gegenteil an. Bei SGLT2-Hemmern raten Autoren von Fallberichten, Keto ganz zu meiden; belegt sind Fälle von Ketoazidose, keine kontrollierten Studien ([PMC7924151](https://pmc.ncbi.nlm.nih.gov/articles/PMC7924151)). Bei Insulin droht Unterzuckerung, wenn die Dosis nicht angepasst wird ([Cleveland Clinic](https://consultqd.clevelandclinic.org/ketogenic-diets-in-the-management-of-type-1-diabetes-safe-or-safety-concern/)). Quellen nur als Suchauszug gelesen.
+**Antwort: Nein, nicht ohne Weiteres wählbar lassen.** Vorsichtige Lösung bis zur fachlichen Entscheidung:
+1. **SGLT2-Hemmer, „Ja“ oder „weiß nicht“:** wie in der Schwangerschaft keine Grenze, kein Urteil, keine Tausche, nur Tagebuch. Die Technik dafür gibt es (`KetoPlan.limit`). Der Hinweistext muss dazu passen.
+2. **Insulin:** eigene Frage (Insulin oder Tabletten, die Unterzuckerung auslösen können), getrennt vom Blutdruck. Bei „Ja“ oder „weiß nicht“ ebenfalls Tagebuch ohne Grenze. Eine Grenze erst, wenn die Person den mit der Praxis vereinbarten Wert selbst einträgt; die App schlägt keinen vor.
+3. **Nur Blutdruckmittel:** Grenze darf bleiben, Hinweis bleibt; Defizit und Abzeichen könnten zurückkommen.
+Test: SGLT2 „Ja“ und „weiß nicht“ mit Stufe „streng“ ergeben keine Grenze und nie „Das passt rein“, auch nach erneutem Fragebogen und mit eigenem Budget 15 g.
+Die Fachperson entscheidet endgültig, auch ob ein selbst eingetragener Praxis-Wert erlaubt ist. Vor der Einreichung klären.
+
+### 4. Offen
+- Mac-Läufe und Fotos (siehe oben), Kern-Tests auf iOS, echte Lesung durch die KI, fachliches Gegenlesen der Gesundheitssätze.
+- Rezept Fassung 3 vor der App veröffentlichen.
+- **Wartet auf Fotos:** `21-etikett-widerspruch`, `41-widerspruch-dunkel`, `25-verlauf-hinweise`, dazu die Liste aus Lauf 1.
