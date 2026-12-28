@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Retour";
 
 "archiv.beispiel" = "Exemple";
-"archiv.klein" = "Les archives gardent une petite version (1200 pixels).";
 "archiv.leer" = "Rien dans les archives";
 "archiv.leer.text" = "Quand tu enregistres ou partages une photo corrigée, tu la vois ici avant et après. Les séries n’y figurent pas.";
 "archiv.loeschen" = "Supprimer";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Encore %d photos gratuites cette semaine";
 "start.satz" = "Gradino trouve ce qui cloche sur ta photo.";
 
+"regler.dunkler" = "plus sombre";
+"regler.heller" = "plus claire";
+"regler.kuehler" = "plus froide";
+"regler.waermer" = "plus chaude";
+
+"streifen.alle" = "Afficher les cinq";
+"streifen.behalten" = "Garder l’original";
 "streifen.eigene" = "Ton réglage";
 "streifen.links" = "gauche";
 "streifen.rechts" = "droite";

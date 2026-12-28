@@ -17,6 +17,8 @@ struct BefundSeite: View {
     @State private var zeigeOriginal = false
     @State private var streifen: BefundArt?
     @State private var teilen: TeilenZiel?
+    /// Die Fassung, die gerade geteilt wird.
+    @State private var geteilt: Korrektur?
     @State private var bereitetVor = false
     @State private var rechnet = false
     @State private var meldung: String?
@@ -246,8 +248,8 @@ struct BefundSeite: View {
 
     /// Nach dem Teilen. Gesichert wird in `sichern()` eingetragen.
     private func insArchiv() {
-        let zeit = pruefung.zeit
-        Task { @MainActor in pruefung.eintragen(await pruefung.archivEintrag(), zeit: zeit, in: context) }
+        let zeit = pruefung.zeit, k = geteilt
+        Task { @MainActor in pruefung.eintragen(await pruefung.archivEintrag(k), zeit: zeit, in: context) }
     }
 
     // MARK: Ergebnis
@@ -287,6 +289,7 @@ struct BefundSeite: View {
         Button {
             bereitetVor = true
             meldung = nil
+            geteilt = pruefung.korrektur
             Task { @MainActor in
                 if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("teilen.fehler") }
                 bereitetVor = false
@@ -318,14 +321,11 @@ struct BefundSeite: View {
         Task { @MainActor in
             defer { rechnet = false }
             let zeit = pruefung.zeit
-            let eintrag = await pruefung.archivEintrag()
-            guard let datei = await pruefung.datei() else { meldung = T("ergebnis.fehler"); return }
-            let ausgang = await Bildwerk.inFotosSichern(datei)
-            if ausgang == .gesichert { pruefung.eintragen(eintrag, zeit: zeit, in: context) }
-            guard pruefung.zeit == zeit else { return }
+            let ausgang = await pruefung.sichern(in: context)
+            // Inzwischen zurückgegangen oder ein anderes Foto geöffnet: Dort gehört die Meldung nicht hin.
+            guard pruefung.zeit == zeit, fertig else { return }
             switch ausgang {
             case .gesichert:
-                pruefung.gesichert = true
                 Haptics.success()
                 core.notePositiveMoment()
             case .keinRecht: meldung = T("ergebnis.keinRecht")

@@ -31,7 +31,7 @@ struct StartSeite: View {
                 .accessibilityElement()
                 .accessibilityLabel(T("start.bild", BefundText.satz(fehler)))
         } inhalt: {
-            Satz(T("start.satz")).padding(.top, 4)
+            Satz(T("start.satz")).padding(.top, 2)
         } fuss: {
             VStack(spacing: 0) {
                 HauptKnopf(titel: T("scan.button"), aktion: pruefen)

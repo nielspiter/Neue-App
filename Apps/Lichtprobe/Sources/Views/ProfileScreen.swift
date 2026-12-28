@@ -77,7 +77,7 @@ struct ProfileScreen: View {
                     zeile("profil.abo.verwalten") { showManage = true }
                 }
             } else {
-                let rest = WochenKontingent(defaults: .standard).uebrig()
+                let rest = GratisStand.gemeinsam.uebrig
                 stand(rest, TZahl("profil.rest", rest), T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
                 zeile("profil.voll.ansehen", Farbe.akzent) { core.isPaywallPresented = true }
             }

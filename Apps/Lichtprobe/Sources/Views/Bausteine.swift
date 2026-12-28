@@ -36,14 +36,27 @@ extension SeitenKopf where Rechts == EmptyView {
     }
 }
 
+private struct NiedrigSchluessel: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Kleines iPhone (Bildschirm unter 700 Punkte hoch): Fotos und Sätze werden kleiner, damit nichts Wichtiges unter dem Knopf liegt.
+    var niedrig: Bool {
+        get { self[NiedrigSchluessel.self] }
+        set { self[NiedrigSchluessel.self] = newValue }
+    }
+}
+
 /// Großer Satz einer Seite.
 struct Satz: View {
     let text: String
+    @Environment(\.niedrig) private var niedrig
     init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .schrift(.befund)
+            .schrift(niedrig ? .befundKlein : .befund)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

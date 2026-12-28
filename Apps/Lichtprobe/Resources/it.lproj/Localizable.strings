@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Indietro";
 
 "archiv.beispiel" = "Esempio";
-"archiv.klein" = "L’archivio conserva una versione piccola (1200 pixel).";
 "archiv.leer" = "Ancora niente in archivio";
 "archiv.leer.text" = "Quando salvi o condividi una foto corretta, la vedi qui prima e dopo. Le serie non vengono archiviate.";
 "archiv.loeschen" = "Elimina";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Ancora %d foto gratis questa settimana";
 "start.satz" = "Gradino trova cosa non va nella foto.";
 
+"regler.dunkler" = "più scura";
+"regler.heller" = "più chiara";
+"regler.kuehler" = "più fredda";
+"regler.waermer" = "più calda";
+
+"streifen.alle" = "Mostra tutte e cinque";
+"streifen.behalten" = "Mantieni l’originale";
 "streifen.eigene" = "Regolazione tua";
 "streifen.links" = "sinistra";
 "streifen.rechts" = "destra";

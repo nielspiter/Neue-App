@@ -25,9 +25,10 @@ enum BefundText {
         T(BefundRegeln.nichtBeurteilt(m).isEmpty ? "satz.gut" : "satz.gut.offen")
     }
 
-    /// Überschrift im Archiv: wie der Satz, nur der Horizont allein kürzer.
-    static func archivTitel(_ arten: [BefundArt]) -> String {
-        licht(arten) == nil && arten.contains(.horizont) ? titel(.horizont) : satz(arten)
+    /// Überschrift im Archiv: wie der Satz, nur der Horizont allein kürzer. Ohne Befund, aber von Hand geändert: nicht „Alles gut“.
+    static func archivTitel(_ arten: [BefundArt], korrektur: Korrektur? = nil) -> String {
+        if arten.isEmpty, let korrektur, korrektur != Korrektur() { return T("jetzt.anders") }
+        return licht(arten) == nil && arten.contains(.horizont) ? titel(.horizont) : satz(arten)
     }
 
     /// Was nach dem Richten wirklich anders ist. Was gelassen wurde, wird nicht behauptet.
@@ -80,12 +81,36 @@ enum BefundText {
             let wert = k.wert(art)
             guard wert != 0 else { return nil }
             if art == .horizont || art.istFarbe { return zahl(wert, art) }
-            // Mit dem Schieber gibt es Zehntel, die kein Viertel sind.
-            let viertel = abs(wert * 4 - (wert * 4).rounded()) < 0.001
-            let text = viertel ? zahl(wert, art) : (wert < 0 ? "−" : "+") + abs(wert).oneDecimal
-            return T(abs(wert) <= 1 ? "wert.stufe" : "wert.stufen", text)
+            return stufen(wert, zeichen: wert < 0 ? "−" : "+")
         }
         return teile.isEmpty ? nil : teile.joined(separator: "\u{00A0}· ")
+    }
+
+    /// „+1½ Stufen“, „0,3 Stufe“. Mit dem Schieber gibt es Zehntel, die kein Viertel sind.
+    private static func stufen(_ wert: Double, zeichen: String = "") -> String {
+        let betrag = abs(wert), viertel = abs(betrag * 4 - (betrag * 4).rounded()) < 0.001
+        return T(betrag <= 1 ? "wert.stufe" : "wert.stufen", zeichen + (viertel ? betrag.stufe : betrag.oneDecimal))
+    }
+
+    /// Was eingestellt ist, in Worten: „1 Stufe dunkler“, „12 % wärmer“, „2,5° links“; bei null „Original“.
+    static func einstellung(_ wert: Double, _ art: BefundArt) -> String {
+        if abs(wert) < 0.05 { return T("streifen.original") }
+        if art == .horizont { return gedreht(wert) }
+        return (art.istFarbe ? abs(wert).whole + "\u{00A0}%" : stufen(wert)) + " " + richtung(wert, art)
+    }
+
+    /// „heller“ oder „dunkler“, „wärmer“ oder „kühler“.
+    static func richtung(_ wert: Double, _ art: BefundArt) -> String {
+        art.istFarbe ? T(wert > 0 ? "regler.waermer" : "regler.kuehler") : T(wert > 0 ? "regler.heller" : "regler.dunkler")
+    }
+
+    /// Was an den beiden Enden des Schiebers steht. Wo er beim Original beginnt (Schatten), steht das da.
+    static func enden(_ mass: ReglerMass, _ art: BefundArt) -> (links: String, rechts: String) {
+        func ende(_ stelle: Double) -> String {
+            let wert = mass.wert(an: stelle)
+            return wert == 0 ? T("streifen.original") : richtung(wert, art)
+        }
+        return (links: ende(0), rechts: ende(1))
     }
 
     /// Hat die Korrektur diesen Punkt in die richtige Richtung verändert?
@@ -160,6 +185,11 @@ enum BefundText {
     }
 
     // MARK: Tage
+
+    /// „4,3° · 27. Dezember 2026, 9:13“: unter dem Titel eines Archiv-Eintrags.
+    static func archivZeile(_ k: Korrektur?, _ datum: Date) -> String {
+        [k.flatMap(mass), datum.local(date: .long, time: .shortened)].compactMap { $0 }.joined(separator: "\u{00A0}· ")
+    }
 
     /// „Heute, 14:05“: im Archiv, wo mehrere Fotos am selben Tag liegen.
     static func tagUndUhrzeit(_ datum: Date, heute: Date = .now) -> String {

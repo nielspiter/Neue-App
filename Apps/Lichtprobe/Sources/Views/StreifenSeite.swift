@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Eine Sache selbst einstellen: fünf Streifen vom Original bis zum Doppelten des Vorschlags. Ganze Seite, ein Hauptknopf unten.
+/// Eine Sache selbst einstellen: fünf Streifen vom Original bis zum Doppelten des Vorschlags, auf Wunsch feiner mit einem Regler.
+/// Beim Horizont steht das ganze Foto da und dreht mit, darunter die Winkelskala. Ganze Seite, ein Hauptknopf unten.
 /// Jede Fassung ändert nur diese eine Sache; übernommen werden alle zusammen.
 struct StreifenSeite: View {
     let vorschau: CIImage
@@ -22,6 +23,8 @@ struct StreifenSeite: View {
     @State private var fein = false
     @State private var feinWert: Double
     @State private var eigene: UIImage?
+    /// Das ganze Foto zum Drehen.
+    @State private var ganzes: UIImage?
     @State private var oberRand = FotoMass.OberRand.dunkel
     @Environment(\.dynamicTypeSize) private var schrift
 
@@ -53,35 +56,58 @@ struct StreifenSeite: View {
     private var gross: Bool { schrift.isAccessibilitySize }
     private var vorschlag: Double { Self.vorschlag(art, befunde) }
     private var werte: [Double] { Korrektur.stufenWerte(art, vorschlag: vorschlag) }
+    private var mass: ReglerMass { Korrektur.regler(art, vorschlag: vorschlag) }
+    private var dreht: Bool { art == .horizont }
 
     var body: some View {
         FotoSeite(bild: vorschau.extent.size, oberRand: oberRand, zurueck: abbrechen,
-                  kopfRechts: punkte.count > 1 && !gross ? AnyView(umschalter) : nil, schrumpft: false,
-                  zeileUnterFoto: AnyView(StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag).padding(.top, 9))) { platz in
-            StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag,
-                         linienAb: platz.linienAb)
+                  kopfRechts: punkte.count > 1 && !gross ? AnyView(umschalter) : nil, art: dreht ? .drehen : .normal, schrumpft: dreht,
+                  zeileUnterFoto: dreht || fein ? nil : AnyView(StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag).padding(.top, 9))) { platz in
+            if dreht {
+                if let ganzes { DrehFoto(bild: ganzes, grad: feinWert, groesse: platz.flaeche) } else { Farbe.flaeche }
+            } else {
+                StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag,
+                             linienAb: platz.linienAb)
+            }
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if punkte.count > 1 && gross { umschalter.padding(.top, 10) }
-                Satz(T("frage.\(art.rawValue)")).padding(.top, 16)
-                Beitext(hinweis).padding(.top, 4)
-                feinEinstellen.padding(.top, 8)
+                // Steht nichts unter dem Foto, bringt die Seite ihren Abstand schon mit.
+                Satz(T("frage.\(art.rawValue)")).padding(.top, dreht || fein ? (gross ? 8 : 0) : 16)
+                if dreht {
+                    WinkelSkala(mass: mass, wert: feinWert) { schieben($0) }
+                        .padding(.top, 10)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(T("punkt.horizont"))
+                        .accessibilityValue(BefundText.einstellung(feinWert, art))
+                        .accessibilityAdjustableAction { schieben(mass.weiter(feinWert, rechts: $0 == .increment)) }
+                } else {
+                    if !fein { Beitext(hinweis).padding(.top, 4) }
+                    feinEinstellen.padding(.top, 8)
+                }
             }
         } fuss: {
-            HauptKnopf(titel: T("streifen.uebernehmen"), aktiv: bilder.count == 5) { fertig(korrektur) }
+            // Alles auf Original: Der Knopf verspricht keine Änderung.
+            if korrektur == Korrektur() {
+                NebenKnopf(titel: T("streifen.behalten")) { fertig(korrektur) }
+            } else {
+                HauptKnopf(titel: T("streifen.uebernehmen"), aktiv: dreht ? ganzes != nil : bilder.count == 5) { fertig(korrektur) }
+            }
         }
         .task(id: art) { await fassungenRechnen() }
         .task(id: feinWert) { await eigeneRechnen() }
         .onChange(of: gewaehlt) { _, neu in
-            guard let neu, neu < werte.count else { return }
+            guard !dreht, let neu, neu < werte.count else { return }
             korrektur = korrektur.mit(art, werte[neu])
             feinWert = werte[neu]
         }
+        // Ein Tipp auf das Foto zeigt wieder alle fünf Streifen: Dann ist auch der Regler zu Ende.
+        .onChange(of: gefuellt) { _, neu in if !neu { fein = false } }
     }
 
     private var hinweis: String {
         let text = T(gefuellt || gewaehlt == nil ? "streifen.zurueck" : "streifen.tippen")
-        return mitGesicht && art != .horizont ? text + " " + T("streifen.haut") : text
+        return mitGesicht ? text + " " + T("streifen.haut") : text
     }
 
     // MARK: Umschalter
@@ -118,6 +144,7 @@ struct StreifenSeite: View {
         bilder = []
         eigene = nil
         gefuellt = false
+        fein = false
         art = neu
         let wert = korrektur.wert(neu)
         gewaehlt = Self.stelle(wert, neu, Self.vorschlag(neu, befunde))
@@ -126,50 +153,33 @@ struct StreifenSeite: View {
 
     // MARK: Schieber
 
-    /// „Feiner einstellen“ macht an derselben Stelle dem Schieber Platz.
+    /// „Feiner einstellen“ macht an derselben Stelle dem Regler Platz. Dann steht das ganze Foto in dieser Fassung da.
     @ViewBuilder
     private var feinEinstellen: some View {
         if fein {
-            HStack(spacing: 14) {
-                Slider(value: Binding(get: { feinWert * richtung }, set: { schieben($0 * richtung) }), in: grenzen, step: schritt)
-                    .tint(Farbe.akzent)
-                    .accessibilityLabel(T("streifen.feiner"))
-                    .accessibilityValue(art == .horizont ? BefundText.gedreht(feinWert) : BefundText.zahl(feinWert, art))
-                Text(zahlImSchieber)
-                    .schrift(.wert)
-                    .monospacedDigit()
-                    .foregroundStyle(Farbe.tinte)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(minWidth: 58, alignment: .trailing)
-                    .accessibilityHidden(true)
+            VStack(spacing: 4) {
+                NullRegler(mass: mass, art: art, wert: feinWert) { schieben($0) }
+                Verweis(titel: T("streifen.alle")) { alleZeigen() }
             }
-            .frame(minHeight: 44)
         } else {
-            Verweis(titel: T("streifen.feiner")) { fein = true }
+            Verweis(titel: T("streifen.feiner")) {
+                fein = true
+                gefuellt = true
+            }
         }
     }
 
-    /// Beim Drehen liegt links, was nach links dreht (Plus); sonst links dunkler und kühler, rechts heller und wärmer.
-    private var richtung: Double { art == .horizont ? -1 : 1 }
-
-    /// Das Original liegt in der Mitte, damit es in beide Richtungen geht (nur Schatten beginnen links).
-    private var grenzen: ClosedRange<Double> {
-        let r = Korrektur.reichweite(art, vorschlag: vorschlag)
-        return richtung < 0 ? -r.upperBound ... -r.lowerBound : r
+    /// Zurück zu den fünf Streifen. Gewählt ist dann der nächstliegende: Was markiert ist, gilt auch.
+    private func alleZeigen() {
+        if gewaehlt == nil { gewaehlt = ReglerMass.naechster(feinWert, werte) }
+        gefuellt = false
+        fein = false
     }
 
-    /// Licht in Zehntel-Stufen, Drehen in Zehntelgrad, Farbe in ganzen Prozent.
-    private var schritt: Double { art.istFarbe ? 1 : 0.1 }
-
-    private var zahlImSchieber: String {
-        if art.istFarbe || art == .horizont { return BefundText.zahl(feinWert, art) }
-        return (feinWert < 0 ? "−" : "+") + abs(feinWert).oneDecimal
-    }
-
-    private func schieben(_ neu: Double) {
-        // Der Schieber zählt in Zehnteln vom Rand aus: Die Mitte soll genau 0 sein, sonst gälte das Original als geändert.
-        let wert = (neu * 10).rounded() / 10
+    private func schieben(_ wert: Double) {
+        guard wert != feinWert else { return }
+        // Beim Original ist es zu spüren.
+        if wert == 0 { Haptics.tick() }
         feinWert = wert
         korrektur = korrektur.mit(art, wert)
         gewaehlt = Self.stelle(wert, art, vorschlag)
@@ -179,6 +189,7 @@ struct StreifenSeite: View {
     // MARK: Rechnen
 
     private func fassungenRechnen() async {
+        if dreht { return await drehenVorbereiten() }
         let stufen = Korrektur.probestreifen(art, vorschlag: vorschlag), bild = vorschau
         let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(stufen, von: bild, kante: 1200) }.value
         guard !Task.isCancelled else { return }
@@ -189,8 +200,7 @@ struct StreifenSeite: View {
             gewaehlt = nr
             gefuellt = true
         }
-        // `-shotFein 3` oder `-shotFein m3` (minus): Schieber offen, auf diesem Wert.
-        if let wert = UserDefaults.standard.string(forKey: "shotFein").flatMap({ Double($0.replacingOccurrences(of: "m", with: "-")) }) {
+        if let wert = Self.shotFein {
             fein = true
             schieben(wert)
             try? await Task.sleep(for: .seconds(1.5))
@@ -198,9 +208,29 @@ struct StreifenSeite: View {
         Bildwerk.fotoBereit()
     }
 
+    /// Nur für Bildschirmfotos: `-shotFein 3` oder `-shotFein m3` (minus) öffnet den Regler auf diesem Wert bzw. dreht so weit.
+    private static var shotFein: Double? {
+        UserDefaults.standard.string(forKey: "shotFein").flatMap { Double($0.replacingOccurrences(of: "m", with: "-")) }
+    }
+
+    /// Zum Drehen genügt ein Bild; gedreht wird es beim Zeichnen.
+    private func drehenVorbereiten() async {
+        if ganzes == nil {
+            let bild = vorschau
+            ganzes = await Task.detached(priority: .userInitiated) { Bildwerk.ui(Bildwerk.verkleinert(bild, kante: 1200)) }.value
+        }
+        guard !Task.isCancelled else { return }
+        oberRand = FotoMass.oberRand([ganzes])
+        if let wert = Self.shotFein {
+            schieben(wert)
+            try? await Task.sleep(for: .seconds(1))
+        }
+        Bildwerk.fotoBereit()
+    }
+
     /// Zwischenstufe aus dem Schieber. Läuft beim Schieben neu an, darum mit kurzer Wartezeit.
     private func eigeneRechnen() async {
-        guard gewaehlt == nil else { return }
+        guard !dreht, gewaehlt == nil else { return }
         try? await Task.sleep(for: .milliseconds(40))
         guard !Task.isCancelled else { return }
         let k = Korrektur().mit(art, feinWert), bild = vorschau

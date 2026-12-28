@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Terug";
 
 "archiv.beispiel" = "Voorbeeld";
-"archiv.klein" = "Het archief bewaart een kleine versie (1200 pixels).";
 "archiv.leer" = "Nog niets in het archief";
 "archiv.leer.text" = "Bewaar of deel je een verbeterde foto, dan zie je hem hier voor en na. Reeksen komen niet in het archief.";
 "archiv.loeschen" = "Wissen";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Deze week nog %d foto’s gratis";
 "start.satz" = "Gradino vindt wat er niet klopt aan je foto.";
 
+"regler.dunkler" = "donkerder";
+"regler.heller" = "lichter";
+"regler.kuehler" = "koeler";
+"regler.waermer" = "warmer";
+
+"streifen.alle" = "Alle vijf tonen";
+"streifen.behalten" = "Origineel behouden";
 "streifen.eigene" = "Eigen instelling";
 "streifen.links" = "links";
 "streifen.rechts" = "rechts";

@@ -1,9 +1,8 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Zeile „klein“: ab dort das kleinste iPhone.
 # Nummern 01 bis 16 entsprechen den Entwurfsbildern, ab 20 stehen Sonderfälle. Alle Befunde sind auf dem Foto wirklich gemessen;
 # künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md. Leere Zustände zuerst.
-# Weitere Schalter: -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler, -shotLaedt, -shotGesichert, -shotEinmalkauf,
+# Weitere Schalter: -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler, -shotLaedt (Foto kommt nicht an), -shotPrueft (Foto wird gemessen), -shotGesichert, -shotEinmalkauf,
 # -shotSerieFrage (jeweils YES), -shotSerieLaeuft pruefen|sichern, -shotStufe 3, -shotFein 2.5 (m2.5 = minus), -shotVerbraucht 5.
-# Zu -shotVerbraucht immer auch -lichtprobe.wochenZahl setzen: Der Start liest den Rest schon vor dem Schalter und zeigt sonst den vorigen Stand.
 light
 07-archiv-leer -shotStage 2 -startTab archiv
 01-start -shotStage 2
@@ -30,10 +29,11 @@ light
 18c-bezahlseite-nach-sprachwechsel -shotStage 2 -showPaywall YES -shotSprache fr
 18b-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl
 19-erster-start -shotStage 0
-20-laedt-abbrechen -shotStage 2 -shotLaedt YES
+20-prueft -shotStage 2 -shotPrueft YES
+20b-laedt-aus-icloud -shotStage 2 -shotLaedt YES
 21-ladefehler -shotStage 2 -shotLadefehler YES
-22-start-letztes-gratis -shotStage 2 -shotVerbraucht 4 -lichtprobe.wochenZahl 4
-22b-start-woche-verbraucht -shotStage 2 -shotVerbraucht 5 -lichtprobe.wochenZahl 5
+22-start-letztes-gratis -shotStage 2 -shotVerbraucht 4
+22b-start-woche-verbraucht -shotStage 2 -shotVerbraucht 5
 23-zu-hell-ergebnis -shotStage 2 -seedDemo YES -beispielFoto hell -shotScan YES
 24-farbe-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -shotScan YES
 24b-farbe-streifen-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -openStreifen YES -shotScan YES
@@ -55,7 +55,7 @@ light
 33b-gross-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
 33c-gross-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
 33d-gross-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
-33e-gross-laedt -shotStage 2 -shotLaedt YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+33e-gross-prueft -shotStage 2 -shotPrueft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 34-archiv-leer-fr -shotStage 2 -startTab archiv -app.language fr
 34b-horizont-von-hand-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt horizont -app.language fr -shotScan YES
 34c-serie-sichert-fr-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotSerieLaeuft sichern -app.language fr -shotScan YES
@@ -66,7 +66,7 @@ dark
 12-start-dunkel-ergebnis -shotStage 2 -seedArchiv YES -shotScan YES
 13-befund-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 13b-serie-dunkel-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES
-36-dunkel-laedt -shotStage 2 -shotLaedt YES
+36-dunkel-prueft -shotStage 2 -shotPrueft YES
 36b-dunkel-horizont-von-hand-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt horizont -shotFein 2.5 -shotScan YES
 36c-dunkel-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
 36d-dunkel-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
@@ -75,7 +75,9 @@ dark
 light
 klein
 40-klein-start -shotStage 2
-41-klein-laedt -shotStage 2 -shotLaedt YES
+40b-klein-start-fr -shotStage 2 -app.language fr
+40c-klein-start-pl -shotStage 2 -app.language pl
+41-klein-prueft -shotStage 2 -shotPrueft YES
 42-klein-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 43-klein-horizont-von-hand-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -openStreifenArt horizont -shotFein 2.5 -shotScan YES
 44-klein-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
@@ -84,3 +86,5 @@ klein
 47-klein-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
 48-klein-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES
 49-klein-bezahlseite -shotStage 2 -showPaywall YES
+49b-klein-bezahlseite-fr -shotStage 2 -showPaywall YES -app.language fr
+49c-klein-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl

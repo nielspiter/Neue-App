@@ -102,6 +102,8 @@ struct VollSeite: View {
     @State private var kante: CGFloat = 0.5
     /// Braucht die Uhr einen Schatten, weil das Foto dahinter hell ist?
     @State private var schatten = false
+    /// Kleines iPhone: weniger Foto, Hinweis zum Beispiel im Foto statt darunter.
+    @State private var niedrig = false
     private static let beispiel = Bildwerk.fertigesPaar("markt")
 
     private var kaeufe: Purchases { core.purchases }
@@ -122,13 +124,13 @@ struct VollSeite: View {
                         // Bei sehr großer Schrift steht statt des großen Fotos ein kleines Paar unter dem Titel (`kleinesPaar`).
                         if !gross {
                             grossesPaar(oben: oben)
-                                .frame(height: min(ganz * 0.36, geo.size.width * 0.75))
+                                .frame(height: Self.fotoHoehe(ganz: ganz, breite: geo.size.width))
                                 .background { UnterkanteMesser(unterkante: $unterkante) }
                         }
                         inhalt
                             .background { UnterkanteMesser(unterkante: $ende) }
                             .padding(.horizontal, 20)
-                            .padding(.top, gross ? oben + 2 : eigenes == nil ? 8 : 16)
+                            .padding(.top, gross ? oben + 2 : FotoMass.niedrig(ganz) ? 12 : eigenes == nil ? 8 : 16)
                             .padding(.bottom, gross ? 24 : 12)
                     }
                 }
@@ -154,6 +156,8 @@ struct VollSeite: View {
                 .padding(.top, 2)
             }
             .uhr(uhrImFoto ? .hell : .eigen)
+            .environment(\.niedrig, FotoMass.niedrig(ganz))
+            .onChange(of: ganz, initial: true) { _, neu in niedrig = FotoMass.niedrig(neu) }
         }
         .grund()
         .accessibilityAction(.escape) { schliessen() }
@@ -166,17 +170,23 @@ struct VollSeite: View {
 
     private var paar: Bildwerk.Paar? { eigenes ?? Self.beispiel }
 
+    /// Auf kleinen iPhones gibt das Foto nach: Alle drei Preise stehen über dem Knopf.
+    nonisolated static func fotoHoehe(ganz: CGFloat, breite: CGFloat) -> CGFloat {
+        FotoMass.niedrig(ganz) ? 140 : min(ganz * 0.36, breite * 0.75)
+    }
+
     /// Ein Foto über die ganze Breite, Linie zum Ziehen in der Mitte. Ein Beispiel ist im Foto als Beispiel benannt.
     @ViewBuilder
     private func grossesPaar(oben: CGFloat) -> some View {
         if let paar {
             VergleichFoto(original: paar.vorher, vorschlag: paar.nachher, kante: $kante,
                           marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")), fuellt: true, nurGriff: true)
-                .overlay(alignment: .top) { if schatten { UhrVerlauf() } }
+                .overlay(alignment: .top) { if schatten { UhrVerlauf(uhr: oben) } }
                 .onAppear { schatten = FotoMass.oberRand([paar.vorher, paar.nachher]) != .dunkel }
                 .overlay(alignment: .topLeading) {
                     if eigenes == nil {
-                        FotoMarke(text: T("archiv.beispiel")).padding(.leading, 12).padding(.top, oben + 10).allowsHitTesting(false)
+                        FotoMarke(text: T(niedrig ? "beispiele.hinweis" : "archiv.beispiel"))
+                            .padding(.leading, 12).padding(.trailing, 72).padding(.top, oben + 10).allowsHitTesting(false)
                     }
                 }
         } else {
@@ -187,7 +197,7 @@ struct VollSeite: View {
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Direkt am Foto, nicht erst im Kleingedruckten.
-            if !gross, eigenes == nil { BeispielZeile().padding(.bottom, 14) }
+            if !gross, !niedrig, eigenes == nil { BeispielZeile().padding(.bottom, 14) }
             titel
                 .foregroundStyle(Farbe.tinte)
                 .accessibilityAddTraits(.isHeader)
@@ -239,6 +249,8 @@ struct VollSeite: View {
                 satz.font(.system(size: 34, weight: .semibold)).lineLimit(1)
                 normal
             }
+        } else if niedrig {
+            satz.schrift(.befundKlein).lineLimit(1).minimumScaleFactor(0.7)
         } else {
             normal
         }
@@ -372,6 +384,7 @@ struct PreisZeile: View {
     let tarif: Tarif
     let an: Bool
     let aktion: () -> Void
+    @Environment(\.niedrig) private var niedrig
     @Environment(\.dynamicTypeSize) private var schrift
 
     private var gross: Bool { schrift.isAccessibilitySize }
@@ -392,7 +405,7 @@ struct PreisZeile: View {
                 }
             }
             .padding(.vertical, gross ? 6 : 8)
-            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: niedrig ? 56 : 62, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

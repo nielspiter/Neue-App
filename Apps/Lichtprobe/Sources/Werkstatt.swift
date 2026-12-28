@@ -73,6 +73,101 @@ struct WochenKontingent {
     }
 }
 
+/// Der Rest der Woche für alle Seiten (Start, Profil, Fotoauswahl). Die Seiten beobachten ihn: Zählt eine, stimmen sofort alle.
+@MainActor
+@Observable
+final class GratisStand {
+    static let gemeinsam = GratisStand(WochenKontingent(defaults: .standard))
+
+    @ObservationIgnored private let kontingent: WochenKontingent
+    /// Die Zahl selbst steht nur in den Einstellungen; hier steht, dass sie sich geändert haben kann.
+    private var takt = 0
+
+    init(_ kontingent: WochenKontingent) { self.kontingent = kontingent }
+
+    var uebrig: Int { rest() }
+
+    func rest(_ jetzt: Date = .now) -> Int {
+        _ = takt
+        return kontingent.uebrig(jetzt)
+    }
+
+    func zaehle() {
+        kontingent.zaehle()
+        takt += 1
+    }
+
+    /// Nur für Bildschirmfotos: ein fester Stand.
+    func setze(verbraucht n: Int) {
+        kontingent.setze(verbraucht: n)
+        takt += 1
+    }
+
+    /// Neuer Tag oder zurück in der App: Am Montag gibt es wieder alle.
+    func auffrischen() { takt += 1 }
+}
+
+/// Bittet iOS um etwas Zeit, damit begonnenes Sichern zu Ende läuft, wenn die App in den Hintergrund geht.
+@MainActor
+final class Restzeit {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(_ name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated { self?.ende() }
+        }
+    }
+
+    func ende() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+
+/// Ein offenes, noch nicht gesichertes Foto samt Einstellung. Liegt nur auf dem Gerät, solange die App im Hintergrund ist:
+/// Beendet iOS sie dort, geht es beim nächsten Öffnen an derselben Stelle weiter. Danach wird die Ablage gelöscht.
+struct Ablage {
+    struct Stand: Codable, Equatable {
+        var korrektur: Korrektur
+        /// Stand schon das Ergebnis da (sonst der Befund)?
+        var gerichtet: Bool
+        var istLive: Bool
+    }
+
+    static let standard = Ablage(ordner: URL.applicationSupportDirectory.appendingPathComponent("OffenesFoto", isDirectory: true))
+
+    let ordner: URL
+    private var foto: URL { ordner.appendingPathComponent("foto") }
+    private var stand: URL { ordner.appendingPathComponent("stand.json") }
+
+    init(ordner: URL) { self.ordner = ordner }
+
+    func legen(_ daten: Data, _ neu: Stand) {
+        leeren()
+        do {
+            try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+            var ziel = ordner, werte = URLResourceValues()
+            werte.isExcludedFromBackup = true
+            try ziel.setResourceValues(werte)
+            try daten.write(to: foto, options: .atomic)
+            // Zuletzt: Ohne diese Datei gilt die Ablage als leer.
+            try JSONEncoder().encode(neu).write(to: stand, options: .atomic)
+        } catch {
+            leeren()
+        }
+    }
+
+    /// Holt das Foto heraus und löscht die Ablage: Ein Foto, das die App zum Absturz bringt, kommt nicht wieder.
+    func nehmen() -> (daten: Data, stand: Stand)? {
+        defer { leeren() }
+        guard let s = try? JSONDecoder().decode(Stand.self, from: Data(contentsOf: stand)), let daten = try? Data(contentsOf: foto) else { return nil }
+        return (daten: daten, stand: s)
+    }
+
+    func leeren() { try? FileManager.default.removeItem(at: ordner) }
+}
+
 /// Lädt, misst, richtet und sichert Bilder. Alles auf dem Gerät.
 enum Bildwerk {
     static let labor = Labor()
@@ -498,6 +593,8 @@ final class Pruefung {
     var istBeispiel = false
     /// Was die gesicherte Kopie nicht mehr kann (Live, HDR, …).
     var verluste: [Bildwerk.Verlust] = []
+    /// Wohin die Kopie geht. Nur in Tests anders.
+    @ObservationIgnored var ablegen: @MainActor (Bildwerk.Datei) async -> Bildwerk.Sicherung = { await Bildwerk.inFotosSichern($0) }
     private var lauf = 0
     private var fertigeDatei: (korrektur: Korrektur, datei: Bildwerk.Datei)?
 
@@ -608,6 +705,46 @@ final class Pruefung {
         gerichtet = await Task.detached(priority: .userInitiated) { Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: vorschau)) }.value
     }
 
+    /// Sichert die Fassung, die jetzt zu sehen ist, als Kopie in Fotos und trägt sie ins Archiv ein.
+    /// Geht jemand währenddessen zurück oder ändert etwas, gilt trotzdem die Fassung vom Tippen, und „Gesichert“ steht nur da, wenn sie noch zu sehen ist.
+    func sichern(in context: ModelContext) async -> Bildwerk.Sicherung {
+        let k = korrektur, zeit = self.zeit
+        let restzeit = Restzeit("Sichern")
+        defer { restzeit.ende() }
+        // Alles für den Eintrag jetzt festhalten: Beide Fassungen kommen aus demselben Foto, auch wenn inzwischen ein anderes offen ist.
+        let klein = istBeispiel || k == Korrektur() ? nil : vorschau, punkte = befunde.map(\.art.rawValue)
+        guard let fertig = await datei(k) else { return .fehler }
+        let eintrag = await Self.abzug(k, von: klein, punkte: punkte)
+        let ausgang = await ablegen(fertig)
+        guard ausgang == .gesichert else { return ausgang }
+        eintragen(eintrag, zeit: zeit, in: context)
+        if self.zeit == zeit, gerichtet != nil, korrektur == k {
+            gesichert = true
+            // Lief das Sichern im Hintergrund zu Ende, soll das Foto beim nächsten Start nicht noch einmal ungesichert dastehen.
+            Ablage.standard.leeren()
+        }
+        return ausgang
+    }
+
+    // MARK: Weitermachen, wo die App beendet wurde
+
+    /// Beim Verlassen der App: das offene Foto ablegen, wenn daran etwas verloren ginge.
+    func merken(in ablage: Ablage = .standard) {
+        guard hatFoto, !istBeispiel, !gesichert, let quelle else { return ablage.leeren() }
+        ablage.legen(quelle, Ablage.Stand(korrektur: korrektur, gerichtet: gerichtet != nil, istLive: verluste.contains(.live)))
+    }
+
+    /// Beim Start: das abgelegte Foto wieder öffnen. Es zählt nicht noch einmal.
+    func weitermachen(_ daten: Data, _ stand: Ablage.Stand) async {
+        guard await laden(istLive: stand.istLive, { daten }) else {
+            ladefehler = false
+            return
+        }
+        guard stand.gerichtet else { return }
+        uebernehmen(stand.korrektur)
+        await richten()
+    }
+
     /// Volle Auflösung zum Teilen, ohne Aufnahmeort. Die Datei liegt nur bis zum Ende des Teilens im Zwischenspeicher.
     func teilDatei() async -> URL? {
         guard let original else { return nil }
@@ -618,12 +755,12 @@ final class Pruefung {
     }
 
     /// Volle Auflösung für „In Fotos sichern“ (einmal gerechnet, dann gemerkt).
-    func datei() async -> Bildwerk.Datei? {
+    func datei(_ fassung: Korrektur? = nil) async -> Bildwerk.Datei? {
         guard let original else { return nil }
-        let k = korrektur, quelle = self.quelle
+        let k = fassung ?? korrektur, quelle = self.quelle
         if let fertigeDatei, fertigeDatei.korrektur == k { return fertigeDatei.datei }
         let neu = await Task.detached(priority: .userInitiated) { Bildwerk.datei(k, original: original, quelle: quelle) }.value
-        if let neu, korrektur == k, self.original === original { fertigeDatei = (korrektur: k, datei: neu) }
+        if let neu, self.original === original { fertigeDatei = (korrektur: k, datei: neu) }
         return neu
     }
 
@@ -645,20 +782,22 @@ final class Pruefung {
     }
 
     /// Eintrag für das Archiv. Das Beispiel und Unverändertes bekommen keinen.
-    func archivEintrag() async -> Abzug? {
-        guard !istBeispiel, korrektur != Korrektur() else { return nil }
-        return await abzug()
+    func archivEintrag(_ fassung: Korrektur? = nil) async -> Abzug? {
+        let k = fassung ?? korrektur
+        guard !istBeispiel, k != Korrektur() else { return nil }
+        return await Self.abzug(k, von: vorschau, punkte: befunde.map(\.art.rawValue))
     }
 
     /// Kleiner Archiv-Eintrag (1200 px, zum Ansehen und Vergleichen).
-    func abzug() async -> Abzug? {
+    func abzug() async -> Abzug? { await Self.abzug(korrektur, von: vorschau, punkte: befunde.map(\.art.rawValue)) }
+
+    private static func abzug(_ k: Korrektur, von vorschau: CIImage?, punkte: [String]) async -> Abzug? {
         guard let vorschau else { return nil }
-        let k = korrektur
         let (vor, nach) = await Task.detached(priority: .utility) {
             let klein = Bildwerk.verkleinert(vorschau, kante: 1200)
             return (Bildwerk.jpeg(klein, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
         }.value
         guard let vor, let nach else { return nil }
-        return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k)
+        return Abzug(vorher: vor, nachher: nach, punkte: punkte, korrektur: k)
     }
 }

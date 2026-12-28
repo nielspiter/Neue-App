@@ -36,12 +36,14 @@ enum Farbe {
 /// Schriftstufen in SF Pro. Jede wächst mit der eingestellten Größe bis zu ihrem Höchstwert, damit auch bei der größten Schrift
 /// kein Wort zerbricht und der Hauptknopf auf dem ersten Bild bleibt.
 enum Schrift {
-    case reiter, befund, abschnitt, text, textStark, neben, nebenStark, fein, feinStark, marke, wort, streifenMarke, wert, preis, knopf
+    case reiter, befund, befundKlein, winkel, abschnitt, text, textStark, neben, nebenStark, fein, feinStark, marke, wort, streifenMarke, wert, preis, knopf
 
     var groesse: CGFloat {
         switch self {
         case .reiter: return 34
         case .befund: return 30
+        case .befundKlein: return 28
+        case .winkel: return 22
         case .abschnitt, .wert: return 20
         case .text, .textStark, .knopf: return 17
         case .neben, .nebenStark, .marke, .wort: return 15
@@ -53,7 +55,8 @@ enum Schrift {
 
     var hoechstens: CGFloat {
         switch self {
-        case .reiter, .befund: return 44
+        case .reiter, .befund, .befundKlein: return 44
+        case .winkel: return 38
         case .abschnitt, .text, .textStark: return 36
         case .wert: return 38
         case .preis: return 40
@@ -66,7 +69,7 @@ enum Schrift {
 
     var gewicht: Font.Weight {
         switch self {
-        case .reiter, .befund, .abschnitt, .textStark, .nebenStark, .marke, .streifenMarke, .knopf: return .semibold
+        case .reiter, .befund, .befundKlein, .winkel, .abschnitt, .textStark, .nebenStark, .marke, .streifenMarke, .knopf: return .semibold
         case .feinStark: return .medium
         case .text, .neben, .fein, .wort: return .regular
         case .wert, .preis: return .light
@@ -76,7 +79,8 @@ enum Schrift {
     var stil: Font.TextStyle {
         switch self {
         case .reiter: return .largeTitle
-        case .befund: return .title
+        case .befund, .befundKlein: return .title
+        case .winkel: return .title2
         case .abschnitt, .wert, .preis: return .title3
         case .text, .textStark, .knopf: return .body
         case .neben, .nebenStark, .marke, .wort: return .subheadline

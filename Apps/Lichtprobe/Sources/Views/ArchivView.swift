@@ -170,7 +170,7 @@ struct ArchivZeile: View {
     nonisolated static func klein(_ bild: CGSize) -> CGSize { FotoMass.eingepasst(bild, in: feld).size }
 
     private func titel(_ stufe: Schrift) -> some View {
-        Text(BefundText.archivTitel(abzug.arten)).schrift(stufe).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+        Text(BefundText.archivTitel(abzug.arten, korrektur: abzug.korrektur)).schrift(stufe).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Was an diesem Foto wirklich geändert wurde: „+2 Stufen · 2,5°“.
@@ -199,7 +199,8 @@ struct ArchivZeile: View {
     }
 }
 
-/// Ein Archiv-Eintrag groß: Die Linie ziehen vergleicht davor und danach. Teilen und Löschen unten.
+/// Ein Archiv-Eintrag groß. Hochformat: Die Linie ziehen vergleicht davor und danach. Querformat: beide Fotos ganz untereinander, wenn sie passen.
+/// Teilen und Löschen unten.
 struct ArchivAnsicht: View {
     let abzug: Abzug
     let schliessen: () -> Void
@@ -213,8 +214,23 @@ struct ArchivAnsicht: View {
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), oberRand: FotoMass.oberRand([vorher, nachher]), zurueck: schliessen) { platz in
-            if let vorher, let nachher {
+        GeometryReader { geo in
+            let ganz = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
+            let gross = schrift.isAccessibilitySize
+            seite(zweimal: !gross && vorher.map { FotoMass.passtZweimal($0.size, breite: geo.size.width, ganz: ganz) } ?? false)
+        }
+        .grund()
+    }
+
+    private func seite(zweimal: Bool) -> some View {
+        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), oberRand: FotoMass.oberRand(zweimal ? [vorher] : [vorher, nachher]),
+                  zurueck: schliessen, art: zweimal ? .stapel : .normal) { platz in
+            if let vorher, let nachher, zweimal {
+                VStack(spacing: 2) {
+                    ganzes(vorher, "ergebnis.vorher")
+                    ganzes(nachher, "ergebnis.nachher")
+                }
+            } else if let vorher, let nachher {
                 VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, unterUhr: platz.randlos,
                               marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")))
             } else {
@@ -225,11 +241,10 @@ struct ArchivAnsicht: View {
                 if schrift.isAccessibilitySize {
                     WortPaar(links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")).padding(.top, -8).padding(.bottom, 10)
                 }
-                Satz(BefundText.archivTitel(abzug.arten))
-                // Wie in der Liste: was an diesem Foto wirklich geändert wurde.
-                if let mass = abzug.korrektur.flatMap(BefundText.mass) { Beitext(mass).padding(.top, 6) }
-                Text(abzug.datum.local(date: .long, time: .shortened) + "\n" + T("archiv.klein")).schrift(.neben).foregroundStyle(Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                Satz(BefundText.archivTitel(abzug.arten, korrektur: abzug.korrektur))
+                // Wie in der Liste: was an diesem Foto wirklich geändert wurde, und wann.
+                Text(BefundText.archivZeile(abzug.korrektur, abzug.datum)).schrift(.neben).monospacedDigit().foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 if fehler { Beitext(T("teilen.fehler")).padding(.top, 10) }
             }
         } fuss: {
@@ -257,5 +272,12 @@ struct ArchivAnsicht: View {
         } message: {
             Text(T("archiv.loeschen.text"))
         }
+    }
+
+    private func ganzes(_ bild: UIImage, _ wort: String) -> some View {
+        Image(uiImage: bild).resizable()
+            .overlay(alignment: .bottomLeading) { FotoMarke(text: T(wort)).padding(12) }
+            .accessibilityElement()
+            .accessibilityLabel(T(wort))
     }
 }

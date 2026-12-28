@@ -82,6 +82,8 @@ struct WochenStreifen: View {
 /// Während geprüft wird: Das Foto steht schon da und wird Streifen für Streifen hell. Mit „Bewegung reduzieren“ stehen nur die Linien.
 struct StreifenLauf: View {
     var linienAb: CGFloat = 58
+    /// So dunkel sind die Streifen, die noch nicht dran waren.
+    var dunkel = 0.45
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
@@ -89,7 +91,7 @@ struct StreifenLauf: View {
             let takt = Int(zeit.date.timeIntervalSinceReferenceDate / 0.28) % 6
             HStack(spacing: 0) {
                 ForEach(0..<5, id: \.self) { i in
-                    Color.black.opacity(ruhig || i < takt ? 0 : 0.45)
+                    Color.black.opacity(ruhig || i < takt ? 0 : dunkel)
                 }
             }
             .animation(ruhig ? nil : .easeOut(duration: 0.2), value: takt)
@@ -234,7 +236,7 @@ struct StreifenWahl: View {
     }
 }
 
-/// Unter den Streifen: Original, Vorschlag und dazwischen Wörter („etwas heller“). Zahlen stehen erst beim Schieber, nur Winkel bleiben Zahlen.
+/// Unter den Streifen: Original, Vorschlag und dazwischen Wörter („etwas heller“). Zahlen stehen erst beim Regler.
 struct StreifenWorte: View {
     let gewaehlt: Int?
     let art: BefundArt
@@ -244,17 +246,9 @@ struct StreifenWorte: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(0..<5, id: \.self) { i in
                 VStack(spacing: 0) {
-                    if art == .horizont {
-                        // Von Hand gedreht steht unter dem Winkel die Richtung.
-                        ForEach(Array(zeilen(i).enumerated()), id: \.offset) { nr, zeile in
-                            Text(zeile).schrift(nr == 0 ? (i == gewaehlt ? .nebenStark : .neben) : (i == gewaehlt ? .feinStark : .fein))
-                        }
-                        if i == 2 && vorschlag != 0 { Text(T("streifen.mitte")).schrift(i == gewaehlt ? .feinStark : .fein) }
-                    } else {
-                        // Zwei Zeilen, getrennt am letzten Leerzeichen: So bricht kein Wort mittendrin.
-                        ForEach(Array(zeilen(i).enumerated()), id: \.offset) { _, zeile in
-                            Text(zeile).schrift(i == gewaehlt ? .feinStark : .fein)
-                        }
+                    // Zwei Zeilen, getrennt am letzten Leerzeichen: So bricht kein Wort mittendrin.
+                    ForEach(Array(zeilen(i).enumerated()), id: \.offset) { _, zeile in
+                        Text(zeile).schrift(i == gewaehlt ? .feinStark : .fein)
                     }
                 }
                 .foregroundStyle(i == gewaehlt ? Farbe.akzent : Farbe.leise)
@@ -270,8 +264,7 @@ struct StreifenWorte: View {
 
     private func zeilen(_ i: Int) -> [String] {
         let text = BefundText.streifen(i, art: art, vorschlag: vorschlag)
-        // Beim Winkel steht die Zahl oben, darunter die Richtung („2,0°“, „links“).
-        guard let luecke = art == .horizont ? text.firstIndex(of: " ") : text.lastIndex(of: " ") else { return [text] }
+        guard let luecke = text.lastIndex(of: " ") else { return [text] }
         return [String(text[..<luecke]), String(text[text.index(after: luecke)...])]
     }
 }

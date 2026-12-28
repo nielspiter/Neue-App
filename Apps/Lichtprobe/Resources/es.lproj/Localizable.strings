@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Atrás";
 
 "archiv.beispiel" = "Ejemplo";
-"archiv.klein" = "El archivo guarda una versión pequeña (1200 píxeles).";
 "archiv.leer" = "Aún no hay nada en el archivo";
 "archiv.leer.text" = "Cuando guardes o compartas una foto corregida, la verás aquí antes y después. Las series no se archivan.";
 "archiv.loeschen" = "Borrar";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Te quedan %d fotos gratis esta semana";
 "start.satz" = "Gradino encuentra qué falla en tu foto.";
 
+"regler.dunkler" = "más oscura";
+"regler.heller" = "más clara";
+"regler.kuehler" = "más fría";
+"regler.waermer" = "más cálida";
+
+"streifen.alle" = "Mostrar las cinco";
+"streifen.behalten" = "Conservar el original";
 "streifen.eigene" = "Ajuste propio";
 "streifen.links" = "izquierda";
 "streifen.rechts" = "derecha";

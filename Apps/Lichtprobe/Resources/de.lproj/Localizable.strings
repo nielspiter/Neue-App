@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Zurück";
 
 "archiv.beispiel" = "Beispiel";
-"archiv.klein" = "Im Archiv liegt eine kleine Fassung (1200 Pixel).";
 "archiv.leer" = "Noch nichts im Archiv";
 "archiv.leer.text" = "Sicherst oder teilst du ein gerichtetes Foto, siehst du es hier davor und danach. Serien kommen nicht ins Archiv.";
 "archiv.loeschen" = "Löschen";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Diese Woche noch %d Fotos gratis";
 "start.satz" = "Gradino findet, was am Foto nicht stimmt.";
 
+"regler.dunkler" = "dunkler";
+"regler.heller" = "heller";
+"regler.kuehler" = "kühler";
+"regler.waermer" = "wärmer";
+
+"streifen.alle" = "Alle fünf zeigen";
+"streifen.behalten" = "Original behalten";
 "streifen.eigene" = "Eigene Einstellung";
 "streifen.links" = "links";
 "streifen.rechts" = "rechts";

@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Voltar";
 
 "archiv.beispiel" = "Exemplo";
-"archiv.klein" = "O arquivo guarda uma versão pequena (1200 píxeis).";
 "archiv.leer" = "Ainda nada no arquivo";
 "archiv.leer.text" = "Quando guardares ou partilhares uma foto corrigida, vês aqui o antes e o depois. As séries não vão para o arquivo.";
 "archiv.loeschen" = "Apagar";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "Ainda tens %d fotos grátis esta semana";
 "start.satz" = "A Gradino descobre o que falha na foto.";
 
+"regler.dunkler" = "mais escura";
+"regler.heller" = "mais clara";
+"regler.kuehler" = "mais fria";
+"regler.waermer" = "mais quente";
+
+"streifen.alle" = "Mostrar as cinco";
+"streifen.behalten" = "Manter o original";
 "streifen.eigene" = "Ajuste teu";
 "streifen.links" = "esquerda";
 "streifen.rechts" = "direita";

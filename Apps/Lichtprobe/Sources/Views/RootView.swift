@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Combine
 import PhotosUI
 import PhotoCore
 import UniformTypeIdentifiers
@@ -17,7 +18,8 @@ struct RootView: View {
     @State private var letztes: PhotosPickerItem?
     @State private var gestartet = false
 
-    private var kontingent: WochenKontingent { WochenKontingent(defaults: .standard) }
+    private var kontingent: GratisStand { .gemeinsam }
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         TabView(selection: $tab) {
@@ -50,11 +52,18 @@ struct RootView: View {
             Text(T("lade.fehler.text"))
         }
         .onAppear(perform: vorbereiten)
+        .onChange(of: phase) { _, neu in
+            if neu == .active { kontingent.auffrischen() }
+            // Bildschirmfotos beginnen immer ohne offenes Foto.
+            guard gestartet, UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
+            if neu == .background { pruefung.merken() } else if neu == .active { Ablage.standard.leeren() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in kontingent.auffrischen() }
     }
 
     /// Öffnet die Fotoauswahl; ohne Voll und ohne Wochen-Rest erscheint die Bezahlseite.
     private func fotoWaehlen() {
-        guard core.purchases.hasAccess || kontingent.uebrig() > 0 else {
+        guard core.purchases.hasAccess || kontingent.uebrig > 0 else {
             core.isPaywallPresented = true
             return
         }
@@ -88,6 +97,14 @@ struct RootView: View {
             Task { await pruefung.laden { throw URLError(.notConnectedToInternet) } }
             return
         }
+        #if DEBUG
+        if defaults.bool(forKey: "shotPrueft") {
+            // Das Foto ist da und wird gemessen, ohne dass die Messung fertig wird.
+            pruefung.inArbeit = Bildwerk.ui(Bildwerk.verkleinert(Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto), kante: 1400))
+            pruefung.arbeitet = true
+            return
+        }
+        #endif
         if defaults.bool(forKey: "shotLaedt") {
             // Ein Foto, das nicht ankommt.
             Task {
@@ -97,6 +114,12 @@ struct RootView: View {
                 }
             }
             return
+        }
+        // iOS hat die App mitten in einem ungesicherten Foto beendet: Es liegt wieder da, ohne noch einmal zu zählen.
+        if defaults.object(forKey: "shotStage") == nil, !core.wantsImmediateScan, !pruefung.hatFoto, !pruefung.arbeitet,
+           let abgelegt = Ablage.standard.nehmen() {
+            tab = "licht"
+            Task { await pruefung.weitermachen(abgelegt.daten, abgelegt.stand) }
         }
         if core.wantsImmediateScan {
             core.wantsImmediateScan = false

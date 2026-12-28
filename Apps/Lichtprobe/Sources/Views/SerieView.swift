@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import CoreImage
+import ImageIO
 import PhotoCore
 import UniformTypeIdentifiers
 
@@ -97,6 +98,16 @@ final class Serie {
     @ObservationIgnored var ablegen: @MainActor (Bildwerk.Datei) async -> Bildwerk.Sicherung = { await Bildwerk.inFotosSichern($0) }
     /// Wann die Serie geprüft wurde.
     var datum = Date.now
+    /// Die Fotos dieses Laufs, für das Raster während der Arbeit; nil = noch nicht da.
+    private(set) var felder: [UIImage?] = []
+    /// Kleine Bilder der wartenden Fotos holen, damit sie schon im Raster stehen. In Tests aus.
+    @ObservationIgnored var vorab: (@MainActor (PhotosPickerItem) async -> UIImage?)?
+    @ObservationIgnored private var nichtGeladen = 0
+    /// „Farbe mitrichten“ rechnet die Vorschläge gerade um. Bis dahin wird nicht gesichert.
+    private(set) var rechnetUm = false
+    @ObservationIgnored private var umrechnung: Task<Void, Never>?
+    /// Mit welchem Stand von „Farbe mitrichten“ die Vorschläge gerechnet sind.
+    @ObservationIgnored private var farbeDerBilder = false
 
     var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
 
@@ -120,6 +131,7 @@ final class Serie {
     func beispiele() async {
         guard bilder.isEmpty else { return }
         datum = .now
+        farbeDerBilder = false
         bilder = await Task.detached(priority: .userInitiated) {
             let liste: [(name: String, licht: Double)] = [
                 ("katze-verwackelt", 0), ("hell", 0), ("fruehstueck-verwackelt", 0),
@@ -144,9 +156,13 @@ final class Serie {
         gesamt = items.count
         fortschritt = 0
         meldung = nil
-        var nichtGeladen = 0
-        let farbe = mitFarbe
-        for item in items {
+        nichtGeladen = 0
+        felder = Array(repeating: nil, count: items.count)
+        let farbe = mitFarbe, restzeit = Restzeit("Serie prüfen")
+        defer { restzeit.ende() }
+        farbeDerBilder = farbe
+        if vorab != nil { Task { await vorabLaden(items, dieser) } }
+        for (i, item) in items.enumerated() {
             fortschritt += 1
             let geholt = try? await holen(item)
             guard dieser == lauf else { return false }
@@ -155,16 +171,59 @@ final class Serie {
                 Bildwerk.bild(aus: daten).flatMap { SerienBild.pruefen($0, item: item, mitFarbe: farbe, quelle: daten) }
             }.value
             guard dieser == lauf else { return false }
-            if let neu { bilder.append(neu) } else { nichtGeladen += 1 }
+            if let neu {
+                bilder.append(neu)
+                felder[i] = neu.nachher
+            } else {
+                nichtGeladen += 1
+            }
         }
         arbeitet = false
-        // Vor dem Sichern sagen, was fehlt und was die Kopien nicht mehr können.
-        let live = bilder.filter { $0.verluste.contains(.live) }.count, hdr = bilder.filter { $0.verluste.contains(.hdr) }.count
-        let saetze = [nichtGeladen > 0 ? T("serie.nichtGeladen", nichtGeladen) : nil, live > 0 ? T("serie.live", live) : nil,
-                      hdr > 0 ? T("serie.hdr", hdr) : nil].compactMap { $0 }
-        meldung = saetze.isEmpty ? nil : saetze.joined(separator: " ")
+        meldung = hinweise.isEmpty ? nil : hinweise.joined(separator: " ")
         return !bilder.isEmpty
     }
+
+    /// Vor dem Sichern sagen, was fehlt und was die Kopien nicht mehr können, auch wenn das Prüfen abgebrochen wurde.
+    private var hinweise: [String] {
+        let live = bilder.filter { $0.verluste.contains(.live) }.count, hdr = bilder.filter { $0.verluste.contains(.hdr) }.count
+        return [nichtGeladen > 0 ? T("serie.nichtGeladen", nichtGeladen) : nil, live > 0 ? T("serie.live", live) : nil,
+                      hdr > 0 ? T("serie.hdr", hdr) : nil].compactMap { $0 }
+    }
+
+    /// Ein Foto nach dem anderen, neben dem Prüfen her. Was schon geprüft ist, behält sein Bild.
+    private func vorabLaden(_ items: [PhotosPickerItem], _ dieser: Int) async {
+        guard let vorab else { return }
+        for (i, item) in items.enumerated() where i >= fortschritt - 1 {
+            guard dieser == lauf, arbeitet else { return }
+            let klein = await vorab(item)
+            guard dieser == lauf, arbeitet else { return }
+            if felder[i] == nil { felder[i] = klein }
+        }
+    }
+
+    /// Kleines Bild eines gewählten Fotos, gelesen ohne das ganze Foto auszupacken.
+    static func kleinesBild(_ item: PhotosPickerItem) async -> UIImage? {
+        guard let daten = try? await item.loadTransferable(type: Data.self) else { return nil }
+        return await Task.detached(priority: .utility) { () -> UIImage? in
+            let wunsch: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                                           kCGImageSourceThumbnailMaxPixelSize: 480]
+            guard let quelle = CGImageSourceCreateWithData(daten as CFData, nil),
+                  let bild = CGImageSourceCreateThumbnailAtIndex(quelle, 0, wunsch as CFDictionary) else { return nil }
+            return UIImage(cgImage: bild)
+        }.value
+    }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: mitten in der Arbeit, beim dritten Foto.
+    func zeigeArbeit(sichern: Bool) {
+        let liste = sichern ? zuSichern : bilder
+        sichert = sichern
+        felder = liste.map(\.nachher)
+        gesamt = liste.count
+        fortschritt = 3
+        arbeitet = true
+    }
+    #endif
 
     /// Hört nach dem Foto auf, das gerade dran ist. Schon Geprüftes und schon Gesichertes bleibt; was noch lädt, wird verworfen.
     func abbrechen() {
@@ -176,7 +235,7 @@ final class Serie {
     private func abgebrochen() {
         arbeitet = false
         let fertig = sichert ? bilder.filter { $0.lage == .gesichert }.count : bilder.count
-        meldung = sichert ? T("serie.sichern.abgebrochen", fertig) : T("serie.abgebrochen", fertig, gesamt)
+        meldung = sichert ? T("serie.sichern.abgebrochen", fertig) : ([T("serie.abgebrochen", fertig, gesamt)] + hinweise).joined(separator: " ")
         sichert = false
     }
 
@@ -184,7 +243,21 @@ final class Serie {
     /// sonst entstünde beim nächsten Sichern eine zweite Kopie.
     func farbeUmstellen() async {
         guard !bilder.isEmpty, !arbeitet else { return }
+        if umrechnung == nil {
+            rechnetUm = true
+            umrechnung = Task {
+                // Wurde inzwischen wieder umgeschaltet, gilt der letzte Stand.
+                repeat { await umrechnen() } while mitFarbe != farbeDerBilder
+                umrechnung = nil
+                rechnetUm = false
+            }
+        }
+        await umrechnung?.value
+    }
+
+    private func umrechnen() async {
         let alt = bilder, farbe = mitFarbe
+        farbeDerBilder = farbe
         let neu = await Task.detached(priority: .userInitiated) {
             alt.map { bild in
                 let k = Korrektur.vorschlag(fuer: bild.befunde, mitFarbe: farbe)
@@ -205,13 +278,18 @@ final class Serie {
 
     /// Volle Auflösung je Foto neu laden, richten, als Kopie in Fotos sichern. Sagt genau, was nicht geklappt hat.
     func sichern() async {
-        let liste = zuSichern
+        // Gesichert wird, was zu sehen ist: Erst muss „Farbe mitrichten“ fertig gerechnet sein.
+        if rechnetUm || mitFarbe != farbeDerBilder { await farbeUmstellen() }
+        guard !arbeitet else { return }
+        let liste = zuSichern, restzeit = Restzeit("Serie sichern")
+        defer { restzeit.ende() }
         lauf += 1
         let dieser = lauf
         arbeitet = true
         sichert = true
         meldung = nil
         gesamt = liste.count
+        felder = liste.map(\.nachher)
         fortschritt = 0
         var gut = 0, schlecht = 0
         for bild in liste {
@@ -288,6 +366,7 @@ struct SerieView: View {
         .onChange(of: auswahl) { _, neu in
             guard !neu.isEmpty else { return }
             auswahl = []
+            serie.vorab = Serie.kleinesBild
             Task { if await serie.verarbeiten(neu) { core.notePositiveMoment() } }
         }
         .onChange(of: serie.mitFarbe) { _, _ in Task { await serie.farbeUmstellen() } }
@@ -305,10 +384,9 @@ struct SerieView: View {
         }
         // `-shotSerieLaeuft pruefen` oder `sichern`: mitten in der Arbeit. `-shotSerieFrage YES`: Rückfrage vor einer neuen Serie.
         if let art = d.string(forKey: "shotSerieLaeuft") {
-            serie.sichert = art == "sichern"
-            serie.gesamt = serie.sichert ? serie.zuSichern.count : serie.bilder.count
-            serie.fortschritt = 3
-            serie.arbeitet = true
+            #if DEBUG
+            serie.zeigeArbeit(sichern: art == "sichern")
+            #endif
         }
         if d.bool(forKey: "shotSerieFrage") {
             fragt = true
@@ -324,7 +402,9 @@ struct SerieView: View {
 
     private var uebersicht: some View {
         Group {
-            if voll && (serie.arbeitet || !serie.bilder.isEmpty) {
+            if voll && serie.arbeitet {
+                laeuft
+            } else if voll && !serie.bilder.isEmpty {
                 ergebnisse
             } else {
                 // Das Bild nimmt den freien Raum; passt nicht alles, rollt die Seite.
@@ -336,15 +416,15 @@ struct SerieView: View {
             }
         }
         .deckendeUhr()
-        .fuss(unten: 16, ende: ende) { fussKnopf } // Luft zur Menüleiste
+        .fuss(unten: 16, ende: serie.arbeitet ? 0 : ende) { fussKnopf } // Luft zur Menüleiste
         .grund()
     }
 
     private var ergebnisse: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) { if !serie.arbeitet { menue } }
-                if serie.arbeitet { laeuft } else { gruppen }
+                SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) { menue }
+                gruppen
             }
             .background { UnterkanteMesser(unterkante: $ende) }
             .padding(.horizontal, 20)
@@ -381,12 +461,9 @@ struct SerieView: View {
         if !voll {
             HauptKnopf(titel: T("serie.vollAnsehen")) { core.isPaywallPresented = true }
         } else if serie.arbeitet {
-            VStack(spacing: 6) {
-                ProgressView(value: Double(serie.fortschritt), total: Double(max(1, serie.gesamt))).tint(Farbe.akzent).frame(height: 24)
-                Verweis(titel: T("allgemein.abbrechen")) { serie.abbrechen() }
-            }
+            Verweis(titel: T("allgemein.abbrechen")) { serie.abbrechen() }
         } else if !serie.zuSichern.isEmpty {
-            HauptKnopf(titel: TZahl("serie.sichern", serie.zuSichern.count)) { Task { await serie.sichern() } }
+            HauptKnopf(titel: TZahl("serie.sichern", serie.zuSichern.count), aktiv: !serie.rechnetUm) { Task { await serie.sichern() } }
         } else if !gruppe(.ansehen).isEmpty {
             HauptKnopf(titel: T("serie.ansehen")) { oeffnen(gruppe(.ansehen)) }
         } else {
@@ -395,7 +472,11 @@ struct SerieView: View {
     }
 
     private var laeuft: some View {
-        BalkenLauf().frame(maxWidth: .infinity, minHeight: 380)
+        VStack(alignment: .leading, spacing: 16) {
+            SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile)
+            SerienLauf(felder: serie.felder, fortschritt: serie.fortschritt)
+        }
+        .padding(.horizontal, 20)
     }
 
     // MARK: Vor der Auswahl
@@ -574,6 +655,70 @@ struct SerienRaster: View {
                 }
             }
         }
+    }
+}
+
+/// Während eine Serie geprüft oder gesichert wird: ihre Fotos als Raster. Fertige stehen voll da, wartende blass, das aktuelle hat eine Unterkante;
+/// darunter der Balken. Passt das Raster nicht auf die Seite, läuft es mit.
+struct SerienLauf: View {
+    let felder: [UIImage?]
+    let fortschritt: Int
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    private static let fuge: CGFloat = 3
+
+    var body: some View {
+        GeometryReader { geo in
+            let spalten = SerienFelder.spalten(felder.count), zeilen = (felder.count + spalten - 1) / spalten
+            let breite = max(1, (geo.size.width - Self.fuge * CGFloat(spalten - 1)) / CGFloat(spalten))
+            let hoehe = breite * 4 / 3, ganz = CGFloat(zeilen) * (hoehe + Self.fuge) - Self.fuge
+            VStack(spacing: 14) {
+                ScrollViewReader { rolle in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: Self.fuge) {
+                            ForEach(0..<zeilen, id: \.self) { zeile in
+                                HStack(spacing: Self.fuge) {
+                                    ForEach(0..<spalten, id: \.self) { spalte in
+                                        feld(zeile * spalten + spalte).frame(width: breite, height: hoehe).clipped()
+                                    }
+                                }
+                                .id(zeile)
+                            }
+                        }
+                    }
+                    .scrollDisabled(ganz <= geo.size.height - 18)
+                    .frame(height: max(1, min(ganz, geo.size.height - 18)))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .onChange(of: fortschritt) { _, neu in
+                        withAnimation(ruhig ? nil : .easeInOut(duration: 0.3)) { rolle.scrollTo(max(0, neu - 1) / spalten, anchor: .center) }
+                    }
+                }
+                balken
+            }
+        }
+        .animation(ruhig ? nil : .easeOut(duration: 0.25), value: fortschritt)
+        .accessibilityHidden(true) // Die Zeile unter dem Titel sagt schon „Prüfe 3 von 12“.
+    }
+
+    @ViewBuilder
+    private func feld(_ i: Int) -> some View {
+        if i < felder.count {
+            let stand = SerienFelder.stand(i, fortschritt: fortschritt)
+            Farbe.flaeche
+                .overlay {
+                    if let bild = felder[i] { Image(uiImage: bild).resizable().scaledToFill().opacity(stand == .fertig ? 1 : 0.35) }
+                }
+                .overlay(alignment: .bottom) { if stand == .dran { Rectangle().fill(Farbe.akzent).frame(height: 4) } }
+        } else {
+            Color.clear
+        }
+    }
+
+    private var balken: some View {
+        GeometryReader { g in
+            Capsule().fill(Farbe.feld)
+            Capsule().fill(Farbe.akzent).frame(width: g.size.width * CGFloat(fortschritt) / CGFloat(max(1, felder.count)))
+        }
+        .frame(height: 4)
     }
 }
 

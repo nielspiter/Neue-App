@@ -189,11 +189,19 @@ struct Korrektur: Equatable, Codable, Sendable {
     static func reichweite(_ art: BefundArt, vorschlag v: Double) -> ClosedRange<Double> {
         let ende: Double
         switch art {
-        case .horizont: ende = max(BefundRegeln.horizontBisGrad, 2 * abs(v))
+        case .horizont: ende = ReglerMass.winkelEnde(2 * abs(v))
         case .zuBlau, .zuWarm: ende = max(24, 2 * abs(v)).rounded(.up)
         case .dunkel, .hell, .gesichtImSchatten, .unscharf: ende = max(2, 2 * abs(v))
         }
         return begrenzt(art, -ende)...begrenzt(art, ende)
+    }
+
+    /// Schieber und Winkelskala dazu, so herum wie die fünf Streifen: Was dort rechts liegt, liegt auch hier rechts.
+    /// Beim Drehen liegt links immer, was nach links dreht (Plus). Licht in Zehntel-Stufen, Drehen in Zehntelgrad, Farbe in ganzen Prozent.
+    static func regler(_ art: BefundArt, vorschlag v: Double) -> ReglerMass {
+        let rechts = art == .horizont || v == 0 ? einheit(art) : v
+        return ReglerMass(bereich: reichweite(art, vorschlag: v), richtung: rechts < 0 ? -1 : 1, schritt: art.istFarbe ? 1 : 0.1,
+                          vorschlag: v, fang: art == .horizont ? 0.2 : 0)
     }
 
     static func begrenzt(_ art: BefundArt, _ wert: Double) -> Double {

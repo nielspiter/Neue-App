@@ -5,7 +5,6 @@
 "allgemein.zurueck" = "Back";
 
 "archiv.beispiel" = "Sample";
-"archiv.klein" = "The archive keeps a small version (1200 pixels).";
 "archiv.leer" = "Nothing in the archive yet";
 "archiv.leer.text" = "When you save or share a fixed photo, you’ll see it here, before and after. Series don’t go into the archive.";
 "archiv.loeschen" = "Delete";
@@ -231,6 +230,13 @@
 "start.rest.wenige" = "%d free photos left this week";
 "start.satz" = "Gradino finds what’s wrong with a photo.";
 
+"regler.dunkler" = "darker";
+"regler.heller" = "brighter";
+"regler.kuehler" = "cooler";
+"regler.waermer" = "warmer";
+
+"streifen.alle" = "Show all five";
+"streifen.behalten" = "Keep the original";
 "streifen.eigene" = "Your own setting";
 "streifen.links" = "left";
 "streifen.rechts" = "right";
