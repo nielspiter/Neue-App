@@ -13,7 +13,7 @@ Die Läufe 52212204951 und 52212204100 (`claude/pruef-handfest2`) wurden abgebro
 | R2 | Übersicht: „nach Zahltag“ bei Eingang und Skonto. CSV: Spalte „Rechnungsdatum“ und ein Satz, warum die Summen abweichen können. Acht Sprachen | `testOverviewAndCSVSayWhichDateCounts` (prüft Deutsch) |
 
 - **Berichtigter Test:** `testAfterTheTermMarkPaidTakesTheFullAmount` hielt das alte Verhalten fest (nach der Frist immer voller Betrag). Er heißt jetzt `testAfterTheTermTheAppStillAsks` und verlangt die Rückfrage.
-- **Geprüft unter Linux:** 134 Tests, 0 Fehler. 20 000 Zufallsrechnungen samt den neuen Auswahlen in Python nachgespielt: 0 Abweichungen. 5 081 Belege: 0 Abweichungen bei den Beträgen; Ergebnis nach den amtlichen Regeln: REGELN. Gegenprobe: 6 Änderungen zu M1 und R1 einzeln verfälscht, jedes Mal scheitert ein Test; für R2 nicht gemacht.
+- **Geprüft unter Linux:** 134 Tests, 0 Fehler. 20 000 Zufallsrechnungen samt den neuen Auswahlen in Python nachgespielt: 0 Abweichungen. 5 081 Belege: 0 Abweichungen bei den Beträgen; nach den amtlichen Regeln 0 ungültig. Gegenprobe: 6 Änderungen zu M1 und R1 einzeln verfälscht, jedes Mal scheitert ein Test; für R2 nicht gemacht.
 - **Nicht geprüft:** Das Zahlungsblatt, die Nummernfrage und die Datumsfelder sind nur gelesen und auf Schreibweise geprüft. Neu im Fotosatz: `27-skonto-frage` und `28-uebersicht`; die Nummernfrage hat kein Foto.
 - **Rest zu R1:** Endet eine Nummer ohne Jahr zufällig auf die Jahreszahl (etwa „A-12-26“ als 26. Beleg), hält die App die 26 weiter für das Jahr und macht mit „A-13-26“ weiter. Die Nummer bleibt einmalig.
 
