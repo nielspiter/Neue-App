@@ -13,7 +13,7 @@ struct IdeasView: View {
     /// Nach dem Bearbeiten eines Schritts.
     let onChange: () -> Void
     /// Neues Foto vom Stand der Arbeit.
-    let onProgressPhoto: (SavedRoom, Data) -> Void
+    let onProgressPhoto: (SavedRoom, Data, Bool) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var newPhoto: SavedRoom?
@@ -21,6 +21,7 @@ struct IdeasView: View {
     @State private var picked: Int?
     @State private var viewing: StepTarget?
     @State private var paying: StepTarget?
+    @State private var question: KaufFrage?
     /// Erster Start: der ganze Beispiel-Vorschlag, und ob es danach zur Kamera geht.
     @State private var showsExample = false
     @State private var wantsPhoto = false
@@ -56,11 +57,15 @@ struct IdeasView: View {
             .grundrissScreen()
         }
         .sheet(item: $newPhoto) { room in
-            StandFotoSheet(room: room) { data in onProgressPhoto(room, data) }
+            StandFotoSheet(room: room) { data, keepsSpots in onProgressPhoto(room, data, keepsSpots) }
         }
         .sheet(item: $viewing) { target in SchrittBlatt(target: target, onChange: onChange) }
         .sheet(item: $paying) { target in
             BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
+        }
+        .kaufRueckfrage($question) {
+            onChange()
+            picked = nil
         }
         .fullScreenCover(isPresented: $showsExample, onDismiss: startAfterExample) { example }
         .task { await openForShot() }
@@ -151,7 +156,7 @@ struct IdeasView: View {
     private func action(_ room: SavedRoom, _ focus: Int?) -> some View {
         if let focus {
             if room.done.contains(focus) {
-                Button(T("plan.undo")) { toggle(room, focus) }.buttonStyle(.grundrissQuiet)
+                Button(T("plan.undo")) { reopen(room, focus) }.buttonStyle(.grundrissQuiet)
             } else {
                 Button(isLarge ? T("plan.tick") : T("plan.done")) { check(room, focus) }
                     .buttonStyle(.grundrissDone)
@@ -166,6 +171,11 @@ struct IdeasView: View {
     /// Kostet der Schritt etwas und fehlt der Preis, fragt die App erst danach.
     private func check(_ room: SavedRoom, _ index: Int) {
         if room.asksForPrice(index) { paying = StepTarget(room: room, index: index) } else { toggle(room, index) }
+    }
+
+    /// Bei etwas Gekauftem fragen, ob der Kauf bestehen bleibt.
+    private func reopen(_ room: SavedRoom, _ index: Int) {
+        if room.asksBeforeReopening(index) { question = KaufFrage(room: room, index: index, isReopening: true) } else { toggle(room, index) }
     }
 
     private func toggle(_ room: SavedRoom, _ index: Int) {
@@ -232,7 +242,7 @@ struct IdeasView: View {
         if let proposal = DemoProposal.proposal {
             ProposalView(photo: Beispielraum.image(after: 0) ?? UIImage(), proposal: proposal, isDemo: true,
                          request: ScanRequest(style: .japandi, budget: BeispielZimmer.budget),
-                         onRetake: {}, onClose: { showsExample = false }, onSave: { _ in },
+                         onRetake: {}, onClose: { showsExample = false }, onSave: { _, _ in false },
                          onFirstPhoto: {
                              wantsPhoto = true
                              showsExample = false
@@ -328,8 +338,13 @@ struct FotoPille: View {
 /// Kleines Blatt: Foto vom heutigen Stand, das alte Foto liegt in der Kamera durchscheinend darüber.
 struct StandFotoSheet: View {
     let room: SavedRoom
-    let onPhoto: (Data) -> Void
+    /// Foto und ob die Nummern der Schritte darauf stehen bleiben.
+    let onPhoto: (Data, Bool) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// Aufgenommen, aber noch offen, ob es denselben Ausschnitt zeigt.
+    @State private var taken: Data?
+
+    private var hasSpots: Bool { room.proposal?.changes.contains { $0.spot?.isVisible ?? false } ?? false }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -337,11 +352,14 @@ struct StandFotoSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     GrundrissTitle(title: T("photo.progress"), font: Grundriss.page)
-                    Text(T("photo.progress.d")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                    PhotoButtons(ghost: room.workImage) { data in
-                        onPhoto(data)
-                        dismiss()
+                    if let taken {
+                        question(taken)
+                    } else {
+                        Text(T("photo.progress.d")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        PhotoButtons(ghost: room.workImage) { data in
+                            if hasSpots { taken = data } else { finish(data, keepsSpots: true) }
+                        }
                     }
                 }
                 .padding(Grundriss.gutter)
@@ -349,6 +367,35 @@ struct StandFotoSheet: View {
             }
         }
         .grundrissScreen()
-        .presentationDetents([.medium, .large])
+        .presentationDetents(taken == nil ? [.medium, .large] : [.large])
+        .interactiveDismissDisabled(taken != nil)
+    }
+
+    /// Die Nummern hängen an Stellen im Foto: Bei anderem Ausschnitt säßen sie falsch.
+    private func question(_ data: Data) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let image = PhotoCache.image(data, key: "\(room.id)-taken") {
+                Color.clear.frame(height: 220).frame(maxWidth: .infinity)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+                    .accessibilityLabel(T("photo.progress"))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("spot.keep.q")).font(Grundriss.heading).accessibilityAddTraits(.isHeader)
+                Text(T("spot.keep.d")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Button(T("spot.keep.yes")) { finish(data, keepsSpots: true) }
+                .buttonStyle(.grundriss)
+                .accessibilityIdentifier("spot.keep.yes")
+            Button(T("spot.keep.no")) { finish(data, keepsSpots: false) }
+                .buttonStyle(.grundrissQuiet)
+                .accessibilityIdentifier("spot.keep.no")
+        }
+    }
+
+    private func finish(_ data: Data, keepsSpots: Bool) {
+        onPhoto(data, keepsSpots)
+        dismiss()
     }
 }

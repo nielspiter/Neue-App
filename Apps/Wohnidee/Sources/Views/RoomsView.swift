@@ -104,6 +104,7 @@ struct RoomDetailView: View {
     @State private var editing: StepTarget?
     @State private var viewing: StepTarget?
     @State private var paying: StepTarget?
+    @State private var question: KaufFrage?
     @State private var shared: SharedImage?
     @State private var showsDone = false
     @State private var newPhoto = false
@@ -178,10 +179,11 @@ struct RoomDetailView: View {
         .sheet(item: $paying) { target in
             BezahltBlatt(target: target) { if let index = target.index { toggle(index) } }
         }
+        .kaufRueckfrage($question, onChange: saveChanges)
         .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
         .sheet(isPresented: $newPhoto) {
-            StandFotoSheet(room: room) { data in
-                room.updateProgress(photo: data)
+            StandFotoSheet(room: room) { data, keepsSpots in
+                room.updateProgress(photo: data, keepsSpots: keepsSpots)
                 saveChanges()
             }
         }
@@ -308,6 +310,7 @@ struct RoomDetailView: View {
     private func row(_ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isFirst: Bool = false) -> some View {
         VStack(spacing: 0) {
             StepRow(change: change, number: index + 1, isDone: isDone, isNow: isFirst, showsDetail: isFirst,
+                    safety: Sicherheit.hints(for: change, isFacade: room.tool == .exterior),
                     onToggle: { check(index) }, onOpen: { viewing = StepTarget(room: room, index: index) })
             Hairline()
         }
@@ -376,7 +379,13 @@ struct RoomDetailView: View {
 
     /// Kostet der Schritt etwas und fehlt der Preis, fragt die App erst danach.
     private func check(_ index: Int) {
-        if !room.done.contains(index), room.asksForPrice(index) { paying = StepTarget(room: room, index: index) } else { toggle(index) }
+        if !room.done.contains(index), room.asksForPrice(index) {
+            paying = StepTarget(room: room, index: index)
+        } else if room.asksBeforeReopening(index) {
+            question = KaufFrage(room: room, index: index, isReopening: true)
+        } else {
+            toggle(index)
+        }
     }
 
     private func toggle(_ index: Int) {
@@ -388,7 +397,7 @@ struct RoomDetailView: View {
     }
 
     private func saveChanges() {
-        try? context.save()
+        Speicher.sichern(context)
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
 

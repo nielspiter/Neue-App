@@ -18,6 +18,8 @@ struct PaintDraft: Codable, Equatable, Sendable {
     var tolerance: Double = WallPaint.defaultTolerance
     /// Ausgerechneter Bedarf; nur gesetzt, wenn der Nutzer seine Wände wirklich angegeben hat.
     var litres: Double?
+    /// Eigene Angaben zu den Wänden, damit sie beim nächsten Öffnen wieder dastehen. Fehlt in älteren Räumen.
+    var need: PaintNeed?
 
     /// Merkzettel für den Einkauf, z. B. „Salbei · #9DAA8F · 6,5 l“.
     var stepNote: String {
@@ -1467,7 +1469,7 @@ struct WallField: Sendable {
 }
 
 /// Farbbedarf: Wandfläche minus Fenster und Türen, mal Anstriche, geteilt durch die Reichweite vom Eimer.
-struct PaintNeed: Equatable, Sendable {
+struct PaintNeed: Codable, Equatable, Sendable {
     /// Länge aller Wände, die gestrichen werden, in cm.
     var wallLength: Int
     /// Raumhöhe in cm.

@@ -31,7 +31,9 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @Query(sort: \SavedRoom.createdAt, order: .reverse) private var rooms: [SavedRoom]
+    @Query(sort: \SavedRoom.createdAt, order: .reverse) private var allRooms: [SavedRoom]
+    /// Der Vorschlag, der gerade offen ist: schon gesichert, aber noch nicht bestätigt.
+    @State private var entwurf = VorschlagEntwurf()
     @State private var tab = "ideas"
     @State private var choosing: ChooseRequest?
     /// Gewählt, aber die Auswahl ist noch nicht ganz geschlossen.
@@ -40,14 +42,20 @@ struct RootView: View {
     @State private var openRoom: SavedRoom?
     @State private var addsManualRoom = false
 
+    /// Alle Räume ohne den gerade offenen Vorschlag.
+    private var rooms: [SavedRoom] {
+        guard let open = entwurf.room else { return allRooms }
+        return allRooms.filter { $0.id != open.id }
+    }
+
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "ideas", title: T("tab.ideas"), systemImage: "house") {
                     IdeasView(rooms: rooms, onNew: chooseNew, onManual: { addsManualRoom = true }, onOpen: open, onToggle: toggle, onChange: saveChanges,
-                              onProgressPhoto: { room, data in
-                                  room.updateProgress(photo: data)
-                                  try? context.save()
+                              onProgressPhoto: { room, data, keepsSpots in
+                                  room.updateProgress(photo: data, keepsSpots: keepsSpots)
+                                  Speicher.sichern(context)
                               })
                 },
                 ShellTab(id: "rooms", title: T("tab.rooms"), systemImage: "square.grid.2x2") {
@@ -77,17 +85,18 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $addsManualRoom) {
-            ManualRoomSheet { room in
+            ManualRoomSheet(takenNames: rooms.map(\.name)) { room in
                 context.insert(room)
-                try? context.save()
+                Speicher.sichern(context)
                 open(room)
             }
         }
-        .fullScreenCover(item: $scan) { request in
+        .fullScreenCover(item: $scan, onDismiss: { entwurf.release() }) { request in
             ScanFlowView<InteriorProposal, AnyView>(
                 config: AppRecipe.scanConfig(request),
                 presetImages: request.photo.map { [$0] } ?? [],
-                countsAsScan: { $0.isUsable },
+                // Erst sichern, dann zählen: Ein Vorschlag, der nicht gesichert werden konnte, verbraucht nichts.
+                countsAsScan: { $0.isUsable && (Self.isScreenshotRun || entwurf.keep($0, request: request, in: context)) },
                 onClose: { scan = nil }
             ) { result in
                 AnyView(resultView(result, request).environment(\.theme, AppRecipe.theme))
@@ -116,14 +125,26 @@ struct RootView: View {
             showsExampleGoal: result.isDemo,
             photoIsExample: Self.storePhoto(result.isDemo) != nil,
             request: request,
-            onRetake: result.retake,
-            onClose: result.close,
+            onRetake: {
+                // Ein unbrauchbares neues Ergebnis nimmt dem Nutzer den Vorschlag davor nicht weg.
+                if result.output.isUsable { entwurf.discard(in: context) } else { entwurf.release() }
+                result.retake()
+            },
+            onClose: {
+                entwurf.discard(in: context)
+                result.close()
+            },
             onCorrect: result.canReanalyze && !result.isDemo ? result.reanalyze : nil,
-            onSave: { room in
+            onSave: { paint, preview in
+                if entwurf.room == nil { _ = entwurf.keep(result.output, request: request, in: context) }
+                entwurf.add(photo: result.image, in: context)
+                guard let room = entwurf.finish(paint: paint, preview: preview, in: context) else { return false }
                 result.close()
                 open(room)
+                return true
             }
         )
+        .onAppear { if !Self.isScreenshotRun { entwurf.add(photo: result.image, in: context) } }
     }
 
     // MARK: Wege
@@ -143,7 +164,7 @@ struct RootView: View {
     }
 
     private func saveChanges() {
-        try? context.save()
+        Speicher.sichern(context)
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
 
@@ -158,17 +179,17 @@ struct RootView: View {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
             context.delete(room)
-            try? context.save()
+            Speicher.sichern(context)
         }
     }
 
     private func deleteAll() {
         openRoom = nil
-        for room in rooms { context.delete(room) }
-        try? context.save()
-        badges.reset()
-        UserDefaults.standard.removeObject(forKey: EinstiegView.storageKey)
-        AppLanguage.select("")
+        Task { @MainActor in
+            // Wie beim einzelnen Raum: erst schließen, dann löschen.
+            try? await Task.sleep(for: .milliseconds(600))
+            AllesLoeschen.run(context: context, badges: badges, core: core)
+        }
     }
 
     // MARK: Bildschirmfotos

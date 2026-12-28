@@ -19,6 +19,7 @@ struct PlanTab: View {
     @State private var paying: StepTarget?
     /// Sache aus der Einkaufsliste, die nach dem Preis als gekauft gilt.
     @State private var buying: StepTarget?
+    @State private var question: KaufFrage?
     @State private var showsBought = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -63,6 +64,7 @@ struct PlanTab: View {
             BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
         }
         .sheet(item: $buying) { target in BezahltBlatt(target: target, ticksStep: false, onDone: saveChanges) }
+        .kaufRueckfrage($question, onChange: saveChanges)
     }
 
     private var empty: some View {
@@ -168,6 +170,8 @@ struct PlanTab: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("shop.sum")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                     Text(ShoppingList.estimate(open)).font(Grundriss.bigFigure).tracking(-1.6).lineLimit(1).minimumScaleFactor(0.5)
+                    Text(T("shop.estimates")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
@@ -219,21 +223,29 @@ struct PlanTab: View {
 
     // MARK: Ändern
 
-    /// Beim Kaufen einmal nach dem Preis fragen; zurücknehmen geht ohne Frage, ein eingetragener Preis bleibt stehen.
+    /// Beim Kaufen einmal nach dem Preis fragen; beim Zurücknehmen nur, wenn dabei ein eingetragener Betrag verloren geht.
     private func toggleBought(_ entry: ShoppingEntry, isBought: Bool) {
         if !isBought, entry.room.asksForPrice(entry.index) {
             buying = StepTarget(room: entry.room, index: entry.index)
             return
         }
-        var change = entry.change
-        change.bought = !isBought
-        entry.room.replaceStep(at: entry.index, with: change)
+        if isBought {
+            if entry.room.asksBeforeUnbuying(entry.index) {
+                question = KaufFrage(room: entry.room, index: entry.index, isReopening: false)
+                return
+            }
+            entry.room.takeBack(at: entry.index)
+        } else {
+            entry.room.recordPrice(nil, at: entry.index)
+        }
         saveChanges()
     }
 
     private func check(_ room: SavedRoom, _ index: Int) {
         if !room.done.contains(index), room.asksForPrice(index) {
             paying = StepTarget(room: room, index: index)
+        } else if room.asksBeforeReopening(index) {
+            question = KaufFrage(room: room, index: index, isReopening: true)
         } else {
             toggle(room, index)
         }
@@ -247,7 +259,7 @@ struct PlanTab: View {
     }
 
     private func saveChanges() {
-        try? context.save()
+        Speicher.sichern(context)
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
 }

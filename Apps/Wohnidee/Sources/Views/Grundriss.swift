@@ -381,6 +381,8 @@ struct StufenZeile: View {
     /// Wert zwischen den Knöpfen statt unter dem Namen.
     var isCompact = false
     let onChange: (Int) -> Void
+    /// Antippen des Werts öffnet die genaue Eingabe.
+    var onEnter: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -390,7 +392,19 @@ struct StufenZeile: View {
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(Grundriss.small).foregroundStyle(Grundriss.mute)
-                    Text(value).font(Grundriss.strong)
+                    if let onEnter {
+                        Button(action: onEnter) {
+                            HStack(spacing: 6) {
+                                Text(value).font(Grundriss.strong)
+                                Image(systemName: "pencil").font(.system(size: 13, weight: .semibold)).foregroundStyle(Grundriss.mute)
+                            }
+                            .frame(minHeight: 28)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Text(value).font(Grundriss.strong)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -413,6 +427,7 @@ struct StufenZeile: View {
             @unknown default: break
             }
         }
+        .accessibilityActions { if let onEnter { Button(T("layout.enter"), action: onEnter) } }
     }
 }
 
@@ -525,7 +540,7 @@ struct EingabeFeld: View {
     let title: String
     @Binding var text: String
     var placeholder = ""
-    /// Betrag in ganzen Euro.
+    /// Betrag in Euro; Cent werden beim Übernehmen gerundet.
     var isAmount = false
     var identifier = ""
 
@@ -535,7 +550,7 @@ struct EingabeFeld: View {
                 .accessibilityHidden(true)
             HStack(spacing: 6) {
                 TextField(placeholder, text: $text, axis: isAmount ? .horizontal : .vertical)
-                    .keyboardType(isAmount ? .numberPad : .default)
+                    .keyboardType(isAmount ? .decimalPad : .default)
                     .font(Grundriss.strong)
                     .accessibilityLabel(title)
                     .accessibilityIdentifier(identifier)

@@ -19,10 +19,10 @@ struct ProposalView: View {
     let onClose: () -> Void
     /// Dieselben Fotos mit einer Korrektur neu auswerten; `nil`, wenn das nicht mehr geht.
     var onCorrect: (([String: String]) -> Void)?
-    let onSave: (SavedRoom) -> Void
+    /// Sichern mit Farbprobe; `false`, wenn das Speichern nicht ging. Dann bleibt die Seite offen.
+    let onSave: (PaintDraft?, UIImage?) -> Bool
     /// Nur im Beispiel vor dem ersten Foto: Der Hauptknopf führt zur Kamera statt zum Sichern, und das Zimmer ändert sich mit jedem Schritt.
     var onFirstPhoto: (() -> Void)?
-    @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paint: PaintDraft?
     @State private var preview: UIImage?
@@ -34,7 +34,7 @@ struct ProposalView: View {
     @State private var selected: Int?
     /// Was die Breite der Felder bedeutet, steht nur beim ersten Vorschlag da.
     @State private var explainsStrip = !UserDefaults.standard.bool(forKey: ProposalView.stripKey)
-    private static let stripKey = "wohnidee.strip"
+    static let stripKey = "wohnidee.strip"
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var isExample: Bool { onFirstPhoto != nil }
@@ -230,7 +230,8 @@ struct ProposalView: View {
             Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
                 .buttonStyle(.grundrissQuiet)
                 .accessibilityIdentifier("result.paint")
-            Button(T("result.retake"), action: onRetake).buttonStyle(.grundrissLink)
+            // Ein neues Foto ersetzt diesen Vorschlag: erst fragen, wie beim Schließen.
+            Button(T("result.retake")) { confirmsLeave = true }.buttonStyle(.grundrissLink)
         }
     }
 
@@ -240,6 +241,7 @@ struct ProposalView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(request.budget > 0 ? T("strip.sum", proposal.totalText, request.budget.euro) : T("strip.sum.free", proposal.totalText))
                     .font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
+                if let line = proposal.budgetLine(request.budget) { Text(line).font(Grundriss.note).foregroundStyle(Grundriss.ink) }
                 if explainsStrip { Text(T("strip.explain")).font(Grundriss.small).foregroundStyle(Grundriss.mute) }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -282,7 +284,8 @@ struct ProposalView: View {
             ForEach(proposal.changes.indices, id: \.self) { index in
                 Button { select(index) } label: {
                     VorschlagZeile(change: proposal.changes[index], number: index + 1, isOpen: selected == index,
-                                   isDone: shownDone.contains(index), piece: piece(index))
+                                   isDone: shownDone.contains(index),
+                                   safety: Sicherheit.hints(for: proposal.changes[index], isFacade: request.tool == .exterior), piece: piece(index))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == index ? .isSelected : [])
@@ -319,15 +322,7 @@ struct ProposalView: View {
 
     private func save() {
         guard !saved else { return }
-        saved = true
-        let room = SavedRoom(name: RoomKind.title(proposal.room.kind), tool: request.tool, style: request.style, budget: request.budget,
-                             photo: PhotoData.jpeg(photo), proposal: proposal)
-        room.isExample = isDemo
-        if let paint { room.applyPaint(paint, preview: preview.flatMap { PhotoData.jpeg($0) }) }
-        room.layoutData = request.layoutData
-        context.insert(room)
-        try? context.save()
-        onSave(room)
+        saved = onSave(paint, preview)
     }
 }
 
@@ -338,6 +333,7 @@ private struct VorschlagZeile: View {
     let isOpen: Bool
     /// Im Beispielbild schon zu sehen.
     var isDone = false
+    var safety: [Sicherheit] = []
     /// Beispiel für das gesuchte Stück, neben der Beschreibung.
     var piece: Musterstueck?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -368,6 +364,7 @@ private struct VorschlagZeile: View {
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
                 .padding(.leading, typeSize.isAccessibilitySize ? 0 : 38)
+                SicherheitsZeilen(hints: safety).padding(.leading, typeSize.isAccessibilitySize ? 0 : 38).padding(.top, 2)
             }
         }
         .multilineTextAlignment(.leading)
@@ -434,6 +431,8 @@ struct StepRow: View {
     /// Der nächste Schritt: Nummer schwarz.
     var isNow = false
     var showsDetail = false
+    /// Steht nur mit der Beschreibung da.
+    var safety: [Sicherheit] = []
     /// Foto des Raums: Ein kleiner Ausschnitt zeigt, wo der Schritt passiert, die Nummer liegt darauf.
     var photo: UIImage?
     let onToggle: () -> Void
@@ -509,6 +508,7 @@ struct StepRow: View {
                 if let note = change.note, !note.isEmpty {
                     Text(note).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
+                if showsDetail { SicherheitsZeilen(hints: safety).padding(.top, 4) }
             }
             .minimumScaleFactor(0.8)
             .multilineTextAlignment(.leading)
@@ -616,6 +616,7 @@ struct FarbStreifen: View {
     let palette: [InteriorProposal.Swatch]
     let shareText: String
     @State private var selected: Int?
+    @State private var isCopied = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Große Schrift braucht ganze Zeilen, sonst brechen Farbnamen mitten im Wort um.
@@ -626,6 +627,19 @@ struct FarbStreifen: View {
             HStack(alignment: .center) {
                 Abschnitt(T("result.palette"))
                 Spacer(minLength: 8)
+                Button {
+                    UIPasteboard.general.string = shareText
+                    Haptics.success()
+                    isCopied = true
+                } label: {
+                    Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+                        .foregroundStyle(Grundriss.ink)
+                        .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
+                        .background(Circle().fill(Grundriss.card))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isCopied ? T("step.copied") : T("result.palette.copy"))
+                .accessibilityIdentifier("palette.copy")
                 ShareLink(item: shareText) {
                     Image(systemName: "square.and.arrow.up")
                         .foregroundStyle(Grundriss.ink)

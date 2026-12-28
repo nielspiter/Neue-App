@@ -7,7 +7,7 @@ struct PaintView: View {
     let photo: UIImage
     let palette: [InteriorProposal.Swatch]
     let layout: RoomPlan?
-    /// Fertige Probe; beides `nil`, wenn der Nutzer sie entfernt hat.
+    /// Fertige Probe; beides `nil`, wenn der Nutzer sie entfernt hat. Ohne Bild: Farbton und Menge ohne angetippte Wand.
     let onSave: (PaintDraft?, UIImage?) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -21,9 +21,12 @@ struct PaintView: View {
     @State private var isWorking = false
     @State private var field: WallField?
     @State private var showsNeed = false
-    @State private var need: PaintNeed
-    /// Erst nach einer eigenen Eingabe (oder mit gestelltem Raum) stimmt der Bedarf für dieses Zimmer.
-    private let startNeed: PaintNeed
+    @State private var bedarf: Bedarf
+    @State private var asksDiscard = false
+    /// Stand beim Öffnen; `before` fehlt, wenn es noch keine Farbprobe gab.
+    private let start: PaintDraft
+    private let before: PaintDraft?
+    private let startBedarf: Bedarf
 
     init(photo: UIImage, palette: [InteriorProposal.Swatch], layout: RoomPlan?, draft: PaintDraft?,
          onSave: @escaping (PaintDraft?, UIImage?) -> Void) {
@@ -33,12 +36,15 @@ struct PaintView: View {
         self.onSave = onSave
         let colors = PaintColor.choices(palette)
         let first = colors.first { WallPaint.rgb($0.hex) != nil } ?? PaintColor(hex: "#9DAA8F", name: "")
-        _draft = State(initialValue: draft ?? PaintDraft(hex: first.hex, name: first.name))
-        // Im Foto wird meist eine Wand gefärbt: Los geht es mit einer Wand in Raumbreite.
-        let start = PaintNeed(wallLength: layout?.width ?? 400, height: layout?.height ?? 250)
-        startNeed = start
-        _need = State(initialValue: start)
+        before = draft
+        start = draft ?? PaintDraft(hex: first.hex, name: first.name)
+        startBedarf = Bedarf(draft: draft, layout: layout)
+        _draft = State(initialValue: start)
+        _bedarf = State(initialValue: startBedarf)
     }
+
+    private var hasChanges: Bool { draft != start || bedarf != startBedarf }
+    private var need: PaintNeed { bedarf.need }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -68,7 +74,8 @@ struct PaintView: View {
         }
         .grundrissScreen()
         .task(id: draft) { await render() }
-        .sheet(isPresented: $showsNeed) { BedarfBlatt(need: $need) }
+        .sheet(isPresented: $showsNeed) { BedarfBlatt(bedarf: $bedarf) }
+        .ungesichert(hasChanges, asks: $asksDiscard) { dismiss() }
     }
 
     // MARK: Foto
@@ -123,7 +130,7 @@ struct PaintView: View {
 
     private var controls: some View {
         HStack {
-            RundKnopf(symbol: "xmark", label: T("common.cancel"), isOnPhoto: true) { dismiss() }
+            RundKnopf(symbol: "xmark", label: T("common.cancel"), isOnPhoto: true) { if hasChanges { asksDiscard = true } else { dismiss() } }
             Spacer(minLength: 0)
             RundKnopf(symbol: "arrow.uturn.backward", label: T("paint.undo"), isEnabled: !draft.points.isEmpty, isOnPhoto: true) {
                 draft.points.removeLast()
@@ -198,10 +205,10 @@ struct PaintView: View {
     private var paintNeed: some View {
         Button { showsNeed = true } label: {
             AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
-                LiterZahl(litres: need.litres)
+                LiterZahl(litres: bedarf.shownLitres)
                 if !isLarge { Spacer(minLength: 0) }
                 HStack(spacing: 10) {
-                    Text(need.coats == 1 ? T("need.for.one", need.area.short) : T("need.for", need.area.short, need.coats))
+                    Text(needText)
                         .font(Grundriss.note).foregroundStyle(Grundriss.mute)
                         .multilineTextAlignment(isLarge ? .leading : .trailing)
                         .fixedSize(horizontal: false, vertical: true)
@@ -215,6 +222,13 @@ struct PaintView: View {
         .accessibilityHint(T("need.title"))
         .accessibilityIdentifier("need.toggle")
         .padding(.bottom, 8)
+    }
+
+    /// Wofür die Zahl gilt; solange nichts eingestellt ist, steht „Angenommen“ davor.
+    private var needText: String {
+        if bedarf.keepsOldAmount { return T("need.kept") }
+        if bedarf.isAssumed { return T("need.assumed", metres(need.wallLength), metres(need.height)) }
+        return need.coats == 1 ? T("need.for.one", need.area.short) : T("need.for", need.area.short, need.coats)
     }
 
     // MARK: Fläche
@@ -314,15 +328,15 @@ struct PaintView: View {
     }
 
     private func save() {
-        if draft.points.contains(where: { !$0.keeps }), let rendered {
-            var result = draft
-            result.litres = layout != nil || need != startNeed ? need.litres : draft.litres
-            onSave(result, rendered)
-        } else {
-            onSave(nil, nil)
-        }
+        let result = PaintDraft.toSave(draft, start: start, before: before, bedarf: bedarf)
+        onSave(result, result?.points.contains { !$0.keeps } ?? false ? rendered : nil)
         dismiss()
     }
+}
+
+/// „3,92 m“ in der Schreibweise der gewählten Sprache.
+private func metres(_ cm: Int) -> String {
+    T("unit.m", (Double(cm) / 100).formatted(.number.precision(.fractionLength(2)).locale(AppLanguage.locale)))
 }
 
 /// „3,5 Liter“, die Zahl groß.
@@ -343,8 +357,10 @@ private struct LiterZahl: View {
 
 /// Rechnung zum Farbbedarf.
 private struct BedarfBlatt: View {
-    @Binding var need: PaintNeed
+    @Binding var bedarf: Bedarf
     @Environment(\.dismiss) private var dismiss
+
+    private var need: PaintNeed { bedarf.need }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -355,13 +371,16 @@ private struct BedarfBlatt: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GrundrissTitle(title: T("need.title"), font: Grundriss.page)
-                    LiterZahl(litres: need.litres)
+                    LiterZahl(litres: bedarf.shownLitres)
+                    if let state {
+                        Text(state).font(Grundriss.note).foregroundStyle(Grundriss.ink).fixedSize(horizontal: false, vertical: true)
+                    }
                     VStack(spacing: 0) {
-                        row(T("need.walls"), metres(need.wallLength), $need.wallLength, in: 50...6000, step: 25)
-                        row(T("need.height"), metres(need.height), $need.height, in: 150...500, step: 5)
-                        row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), $need.halfOpenings, in: 0...80, step: 1)
-                        row(T("need.coats"), "\(need.coats)", $need.coats, in: 1...4, step: 1)
-                        row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), $need.coverage, in: 3...14, step: 1)
+                        row(T("need.walls"), metres(need.wallLength), $bedarf.need.wallLength, in: 50...6000, step: 25)
+                        row(T("need.height"), metres(need.height), $bedarf.need.height, in: 150...500, step: 5)
+                        row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), $bedarf.need.halfOpenings, in: 0...80, step: 1)
+                        row(T("need.coats"), "\(need.coats)", $bedarf.need.coats, in: 1...4, step: 1)
+                        row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), $bedarf.need.coverage, in: 3...14, step: 1)
                         Hairline()
                     }
                     Text(T("need.note")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
@@ -374,8 +393,12 @@ private struct BedarfBlatt: View {
         .grundrissScreen()
     }
 
-    private func metres(_ cm: Int) -> String {
-        T("unit.m", (Double(cm) / 100).formatted(.number.precision(.fractionLength(2)).locale(AppLanguage.locale)))
+    /// Nur angenommen, von früher behalten oder kleiner als gesichert: Das steht dabei.
+    private var state: String? {
+        if bedarf.keepsOldAmount { return T("need.kept") }
+        if bedarf.isAssumed { return T("need.assumed.d") }
+        guard bedarf.isSmaller, let saved = bedarf.saved else { return nil }
+        return T("need.kept.v", T("unit.litres", saved.short))
     }
 
     private func row(_ title: String, _ text: String, _ value: Binding<Int>, in range: ClosedRange<Int>, step: Int) -> some View {

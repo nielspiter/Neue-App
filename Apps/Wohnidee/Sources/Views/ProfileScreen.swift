@@ -49,7 +49,6 @@ struct ProfileScreen: View {
         .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button(coreText("settings.delete.confirm"), role: .destructive) {
                 onDeleteAll()
-                core.resetOnboarding()
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { Text(coreText("settings.delete.message")) }
@@ -225,6 +224,7 @@ struct ProfileScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 fact(T("profile.leaves.photo"), T("profile.leaves.photo.v"))
                 fact(T("profile.leaves.input"), T("profile.leaves.input.v"))
+                fact(T("profile.leaves.tech"), T("profile.leaves.tech.v"))
                 fact(T("profile.leaves.rooms"), T("profile.leaves.rooms.v"))
             }
             Text(T("profile.ai.body")).font(Grundriss.note).foregroundStyle(Grundriss.mute)

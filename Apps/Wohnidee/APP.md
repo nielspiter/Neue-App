@@ -37,7 +37,8 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 
 ## Datenblatt
 Raumfoto(s), bei „Stil aus einem Foto“ das Vorbild-Bild, Vorhaben, Raumart, Stil, Budget, Wohnsituation (Miete), Gegenstand bei „Ein Teil ändern“,
-Wunsch, Korrekturen, Sprache und Land gehen beim Anfordern eines Vorschlags an den Proxy und von dort an die KI. Wir speichern davon nichts.
+Wunsch, Korrekturen, Sprache und Land gehen beim Anfordern eines Vorschlags an den Proxy und von dort an die KI. Eine zufällige Gerätekennung geht nur an den Proxy (Begrenzung je Minute). Wir speichern davon nichts;
+der KI-Dienst kann Anfragen kurz vorhalten.
 Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Liste im Code: `AppRecipe.scanContext`, Test `testOnlyListedValuesAreSent`.
 
 ## Eigene Bilder

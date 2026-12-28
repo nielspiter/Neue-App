@@ -9,7 +9,7 @@ enum Seed {
     static func replace(with rooms: [SavedRoom], in context: ModelContext) {
         for old in (try? context.fetch(FetchDescriptor<SavedRoom>())) ?? [] { context.delete(old) }
         for room in rooms { context.insert(room) }
-        try? context.save()
+        Speicher.sichern(context)
     }
 
     /// Wohnzimmer in Arbeit und ein von Hand angelegtes Schlafzimmer.
@@ -18,6 +18,7 @@ enum Seed {
         let sage = living.proposal?.palette.first { $0.hex == "#9DAA8F" }
         var draft = PaintDraft(hex: "#9DAA8F", name: sage?.name ?? "")
         draft.litres = 3.5
+        draft.need = PaintNeed(wallLength: 470, height: 250)
         if showsColourTest {
             // Drei Tipps auf die Wand; die Farbe rechnet die Seite selbst, wie beim Nutzer.
             draft.points = [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]

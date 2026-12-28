@@ -18,7 +18,7 @@ struct WohnideeApp: App {
             UserDefaults.standard.set(UserDefaults.standard.bool(forKey: "shotIntro"), forKey: EinstiegView.storageKey)
         }
         AppLanguage.applyToCore()
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoProposal.data))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoProposal.scanResult))
     }
 
     var body: some Scene {

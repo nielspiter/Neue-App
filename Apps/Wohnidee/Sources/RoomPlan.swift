@@ -66,7 +66,7 @@ struct PlanItem: Codable, Equatable, Identifiable, Sendable {
 struct RoomPlan: Codable, Equatable, Sendable {
     static let sideRange = 100...1200
     static let heightRange = 200...400
-    static let itemRange = 10...400
+    static let itemRange = 10...600
 
     var width = 400
     var length = 450

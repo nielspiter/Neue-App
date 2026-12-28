@@ -7,6 +7,13 @@ Regeln: kein Konkurrent und keine fremde Marke in Text oder Stichwörtern (Richt
 nie pauschal „alles bleibt auf dem iPhone“ (das Foto geht kurz an den KI-Dienst); Preise heißen „grobe Richtwerte“; nur beschreiben, was die App wirklich kann
 (Fassung 1 ohne Bild der Umgestaltung). Die Gegenlese der Fremdsprachen durch ein zweites Modell steht für die Store-Texte noch aus.
 
+## Datenschutz-Angaben in App Store Connect (müssen zu `Resources/PrivacyInfo.xcprivacy` passen)
+
+- Fotos oder Videos: App-Funktion, nicht mit der Person verknüpft, kein Tracking (Raumfoto und Vorbild-Bild zur Auswertung).
+- Andere Nutzerinhalte: App-Funktion, nicht verknüpft, kein Tracking (Wunsch, Korrekturen, Gegenstand bei „Ein Teil ändern“).
+- Geräte-ID: App-Funktion, nicht verknüpft, kein Tracking (zufällig erzeugte Kennung, begrenzt Anfragen pro Minute).
+- Gemeldete Systemzugriffe: UserDefaults CA92.1, Zeitstempel eigener Dateien C617.1 (Alter gespeicherter Ergebnisse).
+
 ## DE
 
 - Name (25): Etapio: Einrichten mit KI
@@ -33,7 +40,7 @@ Weitere Werkzeuge: Haus außen, Garten & Balkon, Farbe & Boden, ein einzelnes Te
 
 Ohne Abo und ohne Übertragung, direkt auf dem iPhone: Tippen Sie im Foto auf die Wand und sehen Sie sie in einer neuen Farbe, samt Farbbedarf in Litern. Stellen Sie Möbel im Maßstab und lesen Sie die Abstände ab. Führen Sie eigene Schritte, eine Einkaufsliste und Ihre Ausgaben.
 
-Ehrlich: Die ersten drei Vorschläge sind gratis. Danach Jahres- oder Monatsabo, kein Wochenabo, jederzeit kündbar. Räume, Fahrplan und Fotos bleiben nur auf Ihrem iPhone gespeichert; zur Auswertung geht das Foto (gegebenenfalls mit Vorbild-Bild) kurz an einen KI-Dienst. Wir speichern es nicht.
+Ehrlich: Die ersten drei Vorschläge sind gratis. Danach Jahres- oder Monatsabo, kein Wochenabo, jederzeit kündbar. Räume, Fahrplan und Fotos bleiben auf Ihrem iPhone gespeichert (und in Ihrer iCloud-Sicherung, falls Sie eine nutzen); zur Auswertung geht das Foto (gegebenenfalls mit Vorbild-Bild) kurz an einen KI-Dienst. Wir speichern es nicht.
 
 Preise sind grobe Richtwerte. In 8 Sprachen, wählbar im Profil.
 
@@ -63,7 +70,7 @@ More tools: house exterior, garden & balcony, colour & flooring, swap a single i
 
 No subscription and nothing sent, right on the iPhone: tap the wall in your photo and see it in a new colour, with the litres of paint you need. Arrange furniture to scale and read off the gaps. Keep your own steps, a shopping list and your spending.
 
-Honest: your first three proposals are free. After that, a yearly or monthly subscription, no weekly subscription, cancel any time. Rooms, plans and photos are stored only on your iPhone; for the analysis the photo (plus any inspiration picture) is briefly sent to an AI service. We do not store it.
+Honest: your first three proposals are free. After that, a yearly or monthly subscription, no weekly subscription, cancel any time. Rooms, plans and photos are stored on your iPhone (and in your iCloud backup, if you use one); for the analysis the photo (plus any inspiration picture) is briefly sent to an AI service. We do not store it.
 
 Prices are rough estimates. Available in 8 languages, selectable in your profile.
 
@@ -93,7 +100,7 @@ Autres outils : façade, jardin & balcon, couleurs & sols, modifier un seul él�
 
 Sans abonnement et sans envoi, directement sur l’iPhone : touchez le mur sur votre photo et voyez-le dans une nouvelle couleur, avec les litres de peinture nécessaires. Placez les meubles à l’échelle et lisez les distances. Notez vos étapes, vos achats et vos dépenses.
 
-En toute transparence : les trois premières propositions sont gratuites. Ensuite, abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Vos pièces, plans et photos sont enregistrés uniquement sur votre iPhone ; pour l’analyse, la photo (et l’éventuelle image d’inspiration) est brièvement envoyée à un service d’IA. Nous ne la conservons pas.
+En toute transparence : les trois premières propositions sont gratuites. Ensuite, abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Vos pièces, plans et photos sont enregistrés sur votre iPhone (et dans votre sauvegarde iCloud, si vous en utilisez une) ; pour l’analyse, la photo (et l’éventuelle image d’inspiration) est brièvement envoyée à un service d’IA. Nous ne la conservons pas.
 
 Les prix sont indicatifs. Disponible en 8 langues, au choix dans le profil.
 
@@ -123,7 +130,7 @@ Más herramientas: fachada, jardín y balcón, color y suelo, cambiar un solo el
 
 Sin suscripción y sin enviar nada, en el propio iPhone: toca la pared en tu foto y mírala en otro color, con los litros de pintura que necesitas. Coloca muebles a escala y lee las distancias. Lleva tus pasos, la lista de compras y los gastos.
 
-Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin suscripción semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan solo en tu iPhone; para el análisis, la foto (y, si la hay, la imagen de inspiración) se envía brevemente a un servicio de IA. Nosotros no la guardamos.
+Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin suscripción semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan en tu iPhone (y en tu copia de iCloud, si la usas); para el análisis, la foto (y, si la hay, la imagen de inspiración) se envía brevemente a un servicio de IA. Nosotros no la guardamos.
 
 Los precios son orientativos. Disponible en 8 idiomas, que puedes elegir en el perfil.
 
@@ -153,7 +160,7 @@ Altri strumenti: facciata, giardino e balcone, colori e pavimenti, sostituire un
 
 Senza abbonamento e senza inviare nulla, direttamente sull’iPhone: tocca la parete nella foto e guardala in un nuovo colore, con i litri di pittura necessari. Disponi i mobili in scala e leggi le distanze. Tieni i tuoi passi, la lista degli acquisti e le spese.
 
-In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun abbonamento settimanale, disdicibile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto (ed eventualmente l’immagine di ispirazione) viene inviata brevemente a un servizio di IA. Noi non la conserviamo.
+In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun abbonamento settimanale, disdicibile in qualsiasi momento. Stanze, piani e foto sono salvati sul tuo iPhone (e nel tuo backup iCloud, se lo usi); per l’analisi la foto (ed eventualmente l’immagine di ispirazione) viene inviata brevemente a un servizio di IA. Noi non la conserviamo.
 
 I prezzi sono indicativi. Disponibile in 8 lingue, selezionabili nel profilo.
 
@@ -183,7 +190,7 @@ Mais ferramentas: fachada, jardim e varanda, cor e pavimento, alterar um só ele
 
 Sem subscrição e sem enviar nada, no próprio iPhone: toque na parede na foto e veja-a noutra cor, com os litros de tinta necessários. Disponha móveis à escala e leia as distâncias. Registe os seus passos, a lista de compras e as despesas.
 
-Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem subscrição semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto (e, se for o caso, a imagem de inspiração) é enviada brevemente a um serviço de IA. Nós não a guardamos.
+Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem subscrição semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados no seu iPhone (e na sua cópia de segurança do iCloud, se a usar); para a análise, a foto (e, se for o caso, a imagem de inspiração) é enviada brevemente a um serviço de IA. Nós não a guardamos.
 
 Os preços são indicativos. Disponível em 8 idiomas, à escolha no perfil.
 
@@ -213,7 +220,7 @@ Meer functies: gevel, tuin & balkon, kleur & vloer, één onderdeel aanpassen.
 
 Zonder abonnement en zonder iets te versturen, op de iPhone zelf: tik in uw foto op de muur en zie die in een nieuwe kleur, met het aantal liters verf. Plaats meubels op schaal en lees de afstanden af. Houd eigen stappen, een boodschappenlijst en uw uitgaven bij.
 
-Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden alleen op uw iPhone bewaard; voor de analyse gaat de foto (eventueel met voorbeeldafbeelding) kort naar een AI-dienst. Wij bewaren die niet.
+Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden op uw iPhone bewaard (en in uw iCloud-reservekopie, als u die gebruikt); voor de analyse gaat de foto (eventueel met voorbeeldafbeelding) kort naar een AI-dienst. Wij bewaren die niet.
 
 Prijzen zijn globale indicaties. Beschikbaar in 8 talen, te kiezen in het profiel.
 
@@ -243,6 +250,6 @@ Więcej narzędzi: elewacja, ogród i balkon, kolory i podłogi, zmiana jednego 
 
 Bez subskrypcji i bez wysyłania danych, na samym iPhonie: dotknij ściany na zdjęciu i zobacz ją w nowym kolorze wraz z liczbą litrów farby. Ustaw meble w skali i odczytaj odległości. Prowadź własne kroki, listę zakupów i wydatki.
 
-Uczciwie: pierwsze trzy propozycje są bezpłatne. Potem subskrypcja roczna lub miesięczna, bez planu tygodniowego, z możliwością rezygnacji w każdej chwili. Pokoje, plany i zdjęcia są zapisane tylko na Twoim iPhonie; do analizy zdjęcie (ewentualnie razem ze zdjęciem inspiracji) jest na chwilę wysyłane do usługi AI. My go nie przechowujemy.
+Uczciwie: pierwsze trzy propozycje są bezpłatne. Potem subskrypcja roczna lub miesięczna, bez planu tygodniowego, z możliwością rezygnacji w każdej chwili. Pokoje, plany i zdjęcia są zapisane na Twoim iPhonie (i w kopii zapasowej iCloud, jeśli jej używasz); do analizy zdjęcie (ewentualnie razem ze zdjęciem inspiracji) jest na chwilę wysyłane do usługi AI. My go nie przechowujemy.
 
 Ceny są orientacyjne. Dostępna w 8 językach, do wyboru w profilu.

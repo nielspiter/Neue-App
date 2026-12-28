@@ -184,16 +184,19 @@ struct BudgetStand: Equatable {
     var budget: Int
 
     init(changes: [InteriorProposal.Change], done: Set<Int>, budget: Int) {
-        paid = changes.reduce(0) { $0 + max(0, $1.paid ?? 0) }
+        paid = 0
         openLow = 0
         openHigh = 0
         unknownLow = 0
         unknownHigh = 0
-        for (index, change) in changes.enumerated() where change.paid == nil {
-            if change.isBought || done.contains(index) {
+        for (index, change) in changes.enumerated() {
+            switch change.stand(isDone: done.contains(index)) {
+            case .bezahlt:
+                paid += max(0, change.paid ?? 0)
+            case .gekauft:
                 unknownLow += change.low
                 unknownHigh += change.high
-            } else {
+            case .offen:
                 openLow += change.low
                 openHigh += change.high
             }

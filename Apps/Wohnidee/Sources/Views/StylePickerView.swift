@@ -31,7 +31,8 @@ struct StylePickerView: View {
         _budget = State(initialValue: room.flatMap { Budget(rawValue: $0.budget) } ?? .b800)
     }
 
-    private var photo: UIImage? { room?.photoImage }
+    /// Der heutige Stand, nicht das erste Foto: Der neue Vorschlag soll zu dem Zimmer passen, wie es jetzt ist.
+    private var photo: UIImage? { room?.workImage }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -98,7 +99,7 @@ struct StylePickerView: View {
 
     private func start() {
         // Für die Auswertung und den neuen Raum das Foto in voller gespeicherter Größe, nicht das kleine Vorschaubild.
-        let full = room?.photo.flatMap { ImagePrep.downsampled(data: $0, maxSide: 2048) }
+        let full = (room?.currentPhoto ?? room?.photo).flatMap { ImagePrep.downsampled(data: $0, maxSide: 2048) }
         onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget.rawValue, swapItem: swapItem,
                             styleFromPhoto: fromPhoto, kind: kind, wish: wish, photo: full, layoutData: room?.layoutData))
     }

@@ -55,7 +55,7 @@ struct ShoppingPart: Identifiable {
 enum ShoppingList {
     /// Noch zu kaufen: nicht als gekauft markiert und nicht erledigt.
     static func open(_ rooms: [SavedRoom]) -> [ShoppingEntry] {
-        entries(rooms) { room, index, change in !change.isBought && !room.done.contains(index) }
+        entries(rooms) { room, index, change in change.stand(isDone: room.done.contains(index)) == .offen }
     }
 
     static func bought(_ rooms: [SavedRoom]) -> [ShoppingEntry] {
@@ -90,8 +90,11 @@ enum ShoppingList {
                 lastRoom = entry.room.id
             }
             let note = entry.change.note ?? ""
-            lines.append("• \(entry.change.title) (\(entry.change.priceText))" + (note.isEmpty ? "" : " – \(note)"))
+            let price = entry.change.paid.map { T("step.paid.v", $0.euro) } ?? T("step.estimated", entry.change.priceText)
+            lines.append("• \(entry.change.title) (\(price))" + (note.isEmpty ? "" : " – \(note)"))
         }
+        let estimated = entries.filter { $0.change.paid == nil }
+        if !estimated.isEmpty { lines += ["", T("shop.text.sum", estimate(estimated))] }
         return lines.joined(separator: "\n")
     }
 

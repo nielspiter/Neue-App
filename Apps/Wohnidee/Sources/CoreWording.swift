@@ -11,7 +11,12 @@ enum CoreWording {
             "settings.cancel.help": T("core.cancel"),
             "onboarding.price": T("core.price"),
             "onboarding.price.trial": T("core.price.trial"),
-            "onboarding.price.free": T("core.price.free")
+            "onboarding.price.free": T("core.price.free"),
+            // Was wirklich verschickt wird und was beim Löschen bleibt, steht in jeder Sprache genau da.
+            "consent.what.title": T("core.consent.what"),
+            "consent.details.text": T("core.consent.details"),
+            "settings.delete.message": T("core.delete"),
+            "error.notConfigured": T("core.notConfigured")
         ]
         if language == "de" { texts.merge(formal) { _, own in own } }
         return texts
@@ -32,7 +37,6 @@ enum CoreWording {
         "paywall.trialNote": "Wir erinnern Sie an Tag %d per Mitteilung, bevor der Gratis-Test endet.",
         "paywall.trialNote.ask": "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet.",
         "trial.notification": "Ihr Gratis-Test endet bald. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, Ihr Name, Abonnements.",
-        "settings.delete.message": "Räume, Fortschritt und Einstellungen werden von diesem iPhone gelöscht. Ihr Abo bleibt bestehen.",
         "settings.cancel.helpFree": "Sie haben gerade kein Abo, es wird nichts abgebucht. Abos schließen und kündigen Sie immer direkt bei Apple: iPhone-Einstellungen, Ihr Name, Abonnements.",
         "settings.consent.none": "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto werden Sie gefragt.",
         "correction.footer": "Tragen Sie ein, was Sie besser wissen. Danach wird dasselbe Foto mit Ihren Angaben neu ausgewertet. Das kostet keine weitere Auswertung.",
@@ -43,10 +47,8 @@ enum CoreWording {
         "consent.control.detail": "Sie können Ihre Zustimmung jederzeit im Profil zurücknehmen.",
         "consent.fine": "Ohne Ihre Zustimmung wird kein Foto übertragen.",
         "consent.keep.detail": "Wir speichern Ihr Foto nicht. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.",
-        "consent.what.title": "Gesendet wird Ihr Foto",
         "consent.who.lead": "Wir speichern Ihr Foto nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.",
         "consent.stays.title": "Auf Ihrem iPhone bleiben Ergebnisse und Verlauf",
-        "consent.stays.lead": "Ohne Konto. Ihre Zustimmung nehmen Sie jederzeit im Profil zurück.",
-        "consent.details.text": "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel Ihre Angaben zum Foto. Die Übertragung dient allein der Auswertung; nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz."
+        "consent.stays.lead": "Ohne Konto. Ihre Zustimmung nehmen Sie jederzeit im Profil zurück."
     ]
 }

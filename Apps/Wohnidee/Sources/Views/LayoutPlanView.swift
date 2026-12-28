@@ -12,6 +12,9 @@ struct LayoutPlanView: View {
     /// Mitte des Möbels beim Beginn des Ziehens.
     @State private var dragStart: CGPoint?
     @State private var confirmsDiscard = false
+    /// Maß, das gerade genau eingegeben wird.
+    @State private var entry: MassEingabe?
+    @State private var entryText = ""
     private let original: RoomPlan
 
     init(plan: RoomPlan?, onSave: @escaping (RoomPlan) -> Void) {
@@ -53,6 +56,13 @@ struct LayoutPlanView: View {
         .confirmationDialog(T("layout.discard.q"), isPresented: $confirmsDiscard, titleVisibility: .visible) {
             Button(T("layout.discard"), role: .destructive) { dismiss() }
             Button(T("common.cancel"), role: .cancel) {}
+        }
+        .alert(entry?.title ?? "", isPresented: Binding(get: { entry != nil }, set: { if !$0 { entry = nil } }), presenting: entry) { field in
+            TextField(T("layout.enter"), text: $entryText).keyboardType(.decimalPad)
+            Button(T("common.save")) { if let value = Eingabe.centimetres(entryText, in: field.range) { field.set(value) } }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { field in
+            Text(T("layout.enter.d", field.range.lowerBound, field.range.upperBound))
         }
         .grundrissScreen()
     }
@@ -332,9 +342,12 @@ struct LayoutPlanView: View {
     }
 
     private func sizeRow(_ title: String, _ value: Int, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
-        StufenZeile(title: title, value: T("unit.cm", value), canLower: value > range.lowerBound, canRaise: value < range.upperBound) { sign in
-            set(min(max(value + sign * 5, range.lowerBound), range.upperBound))
-        }
+        StufenZeile(title: title, value: T("unit.cm", value), canLower: value > range.lowerBound, canRaise: value < range.upperBound,
+                    onChange: { sign in set(min(max(value + sign * 5, range.lowerBound), range.upperBound)) },
+                    onEnter: {
+                        entryText = String(value)
+                        entry = MassEingabe(title: title, range: range, set: set)
+                    })
     }
 
     private var addMenu: some View {
@@ -351,6 +364,13 @@ struct LayoutPlanView: View {
         }
         .accessibilityIdentifier("layout.add")
     }
+}
+
+/// Genaue Eingabe eines Maßes, etwa 392 cm statt in Schritten zu 5.
+private struct MassEingabe {
+    let title: String
+    let range: ClosedRange<Int>
+    let set: (Int) -> Void
 }
 
 /// Eine Maßlinie mit Endstrichen und Zahl. Maße in cm.

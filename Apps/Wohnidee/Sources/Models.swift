@@ -55,12 +55,15 @@ struct InteriorProposal: Codable, Equatable {
         var low: Int { max(0, min(priceMin, priceMax)) }
         var high: Int { max(0, max(priceMin, priceMax)) }
         var priceText: String { InteriorProposal.rangeText(low, high) }
-        /// Kostet etwas, gehört also auf die Einkaufsliste.
-        var isPurchase: Bool { high > 0 }
-        var isBought: Bool { bought ?? false }
+        /// Kostet etwas oder hat etwas gekostet, gehört also auf die Einkaufsliste.
+        var isPurchase: Bool { high > 0 || (paid ?? 0) > 0 }
+        /// Wer einen bezahlten Betrag eingetragen hat, hat gekauft, auch wenn der Haken dazu fehlt (ältere Räume).
+        var isBought: Bool { (bought ?? false) || paid != nil }
         /// „selbst machbar, ca. 60 Min.“; mit Komma, weil ein Trennpunkt beim Umbruch am Zeilenanfang stünde.
         var facts: String {
-            var parts = [diy ? T("result.diy") : T("result.pro")]
+            // Eine Lampe mit festem Anschluss ist nie „selbst machbar“; die KI kennt den Unterschied nicht sicher.
+            let alone = kind == "light" ? T("result.diy.plug") : T("result.diy")
+            var parts = [diy ? alone : T("result.pro")]
             if minutes > 0 { parts.append(T("result.minutes", minutes).replacingOccurrences(of: " ", with: "\u{00A0}")) }
             return parts.joined(separator: ", ")
         }
@@ -137,6 +140,10 @@ extension InteriorProposal {
 
 /// Beispiel-Vorschlag in der Sprache der App (`qa/demo_gen.py`), für Vorschau ohne Auswertung und Bildschirmfotos.
 enum DemoProposal {
+    /// Antwort des Dienstes nur für automatische Bildschirmfotos (`-shotScan YES`). Sonst `nil`: Ohne erreichbaren Dienst sagt die App,
+    /// dass es gerade nicht geht, und zeigt nie ein Beispiel als Vorschlag zum eigenen Foto.
+    static var scanResult: Data? { UserDefaults.standard.bool(forKey: "shotScan") ? data : nil }
+
     static var data: Data? {
         let url = Bundle.main.url(forResource: "DemoProposal-\(AppLanguage.current)", withExtension: "json")
             ?? Bundle.main.url(forResource: "DemoProposal", withExtension: "json")
@@ -192,7 +199,7 @@ enum Budget: Int, CaseIterable, Identifiable {
     var title: String { self == .open ? T("budget.open") : rawValue.euro }
 }
 
-/// Ein Raum mit Foto, Vorschlag und Fahrplan. Alles nur auf diesem iPhone.
+/// Ein Raum mit Foto, Vorschlag und Fahrplan, gespeichert auf diesem iPhone.
 @Model
 final class SavedRoom {
     var id: UUID = UUID()
@@ -217,7 +224,7 @@ final class SavedRoom {
     var paintData: Data?
     /// Stellprobe: Maße des Raums und Möbel als Grundriss.
     var layoutData: Data?
-    /// Aus einem Beispiel-Ergebnis entstanden (Auswertung nicht eingerichtet): wird als Beispiel beschriftet.
+    /// Aus einem Beispiel-Ergebnis entstanden (nur in älteren Fassungen möglich): wird als Beispiel beschriftet.
     var isExample: Bool = false
 
     init(name: String, tool: Tool, style: Style?, budget: Int, photo: Data?, proposal: InteriorProposal) {
@@ -306,13 +313,13 @@ extension SavedRoom {
 
     /// Vor dem Abhaken nach dem bezahlten Preis fragen: nur bei Schritten, die etwas kosten und noch keinen haben.
     func asksForPrice(_ index: Int) -> Bool {
-        guard let changes = proposal?.changes, changes.indices.contains(index) else { return false }
-        return changes[index].isPurchase && changes[index].paid == nil
+        guard let change = step(at: index) else { return false }
+        return change.isPurchase && change.paid == nil
     }
 
     /// Bezahlten Preis festhalten; ohne Angabe bleibt es bei der Schätzung. Gekauft ist die Sache in beiden Fällen.
     func recordPrice(_ amount: Int?, at index: Int) {
-        guard var change = proposal.flatMap({ $0.changes.indices.contains(index) ? $0.changes[index] : nil }) else { return }
+        guard var change = step(at: index) else { return }
         change.bought = true
         if let amount { change.paid = amount }
         replaceStep(at: index, with: change)
@@ -342,7 +349,12 @@ extension SavedRoom {
     }
 
     /// Neues Foto vom Stand der Arbeit. Die Farbprobe lag auf dem alten Foto und entfällt; Farbton und Liter bleiben am Schritt stehen.
-    func updateProgress(photo data: Data) {
+    /// `keepsSpots`: Das Foto zeigt denselben Ausschnitt, die Nummern sitzen also weiter richtig.
+    func updateProgress(photo data: Data, keepsSpots: Bool = true) {
+        if !keepsSpots, var value = proposal {
+            for index in value.changes.indices { value.changes[index].spot = nil }
+            proposal = value
+        }
         currentPhoto = data
         previewPhoto = nil
         if var draft = paint {

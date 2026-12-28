@@ -83,8 +83,11 @@ Raumtyp wird erkannt (kein Tipp nötig). Ziel: 4 Tipps (Leitbild geschätzt 5–
 
 | Was verlässt das iPhone | Wann | An wen |
 |---|---|---|
-| Raumfoto (bis 4 Fotos), gewählter Stil, Raumtyp, Budget, Sprache | beim Tipp auf „Vorschlag machen“ | Proxy (Cloudflare) → KI-Anbieter; nichts wird gespeichert |
-Alles andere (Räume, Ergebnisse, Fahrplan, Fotos) bleibt nur auf dem iPhone.
+| Raumfoto (bis 4 Fotos, auch Vorbild-Bild), Vorhaben, Raumart, Stil, Budget, Miete, Gegenstand, Wunsch, Korrekturen | beim Anfordern eines Vorschlags | Proxy (Cloudflare) → KI-Anbieter; wir speichern nichts, der KI-Anbieter kann Anfragen kurz vorhalten |
+| Sprache, Land | ebenso | wie oben |
+| zufällige Gerätekennung | ebenso | nur Proxy, begrenzt Anfragen pro Minute |
+
+Alles andere (Räume, Ergebnisse, Fahrplan, Fotos) bleibt auf dem iPhone und in dessen iCloud-Sicherung, falls der Nutzer eine hat.
 
 ## 9. Aufbau-Variante (docs/VARIANTEN.md)
 

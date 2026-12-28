@@ -124,6 +124,7 @@ struct SchrittBlatt: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            SicherheitsZeilen(hints: Sicherheit.hints(for: change, isFacade: target.room.tool == .exterior))
             if change.isPurchase { search(change.title) }
             VStack(alignment: .leading, spacing: 8) {
                 Abschnitt(T("step.own"))
@@ -201,11 +202,14 @@ struct BezahltBlatt: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var amount = ""
+    @State private var asksDiscard = false
 
     private var change: InteriorProposal.Change? {
         guard let index = target.index, let changes = target.room.proposal?.changes, changes.indices.contains(index) else { return nil }
         return changes[index]
     }
+
+    private var hasAmount: Bool { StepEditor.amount(amount) != nil }
 
     private var showsBudget: Bool { target.room.budget > 0 && change != nil }
 
@@ -224,7 +228,7 @@ struct BezahltBlatt: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Kopfleiste(leading: .init(title: T("common.cancel")) { dismiss() }).padding(.top, 16)
+            Kopfleiste(leading: .init(title: T("common.cancel")) { if hasAmount { asksDiscard = true } else { dismiss() } }).padding(.top, 16)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -235,7 +239,7 @@ struct BezahltBlatt: View {
                         }
                         HStack(spacing: 8) {
                             TextField("", text: $amount)
-                                .keyboardType(.numberPad)
+                                .keyboardType(.decimalPad)
                                 .accessibilityLabel(T("paid.title"))
                                 .accessibilityIdentifier("paid.amount")
                             Text("€").foregroundStyle(Grundriss.mute).accessibilityHidden(true)
@@ -268,6 +272,7 @@ struct BezahltBlatt: View {
             .accessibilityIdentifier("paid.done")
         }
         .grundrissScreen()
+        .ungesichert(hasAmount, asks: $asksDiscard) { dismiss() }
         .presentationDetents(detents)
         .onAppear { if UserDefaults.standard.string(forKey: "shotStart") == "bezahlt" { amount = "240" } }
     }

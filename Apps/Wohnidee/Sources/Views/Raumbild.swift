@@ -23,6 +23,9 @@ enum PhotoCache {
         cache.setObject(image, forKey: name, cost: Int(pixels) * 4)
         return image
     }
+
+    /// Nach „Alle Daten löschen“ soll auch hier kein Foto mehr liegen.
+    static func clear() { cache.removeAllObjects() }
 }
 
 @MainActor
