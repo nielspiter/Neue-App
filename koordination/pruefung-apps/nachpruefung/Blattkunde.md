@@ -221,3 +221,116 @@ Die wichtigsten fehlenden, nach Wirkung:
 - Die Quellen zu M3 und M4 (RHS, Illinois, RIVM, NPIS, HSE, BfR) lagen nur als Auszüge der Websuche vor, die Seiten selbst waren gesperrt. Vor dem Einbau an der Quelle nachlesen, besonders den Weg für die Bevölkerung in den Niederlanden.
 - Güte echter Bestimmungen, Gift-Einstufungen und Gießabstände.
 - Wartet auf Fotos: Gift-Felder bei größter Schrift, Ergebnis bei „unsicher“, Hinweis „Mitteilungen ausgeschaltet“, Startkacheln, Fotos im Verlauf, Doktor mit neuem Foto.
+
+# 28.12., Funktion nach Lauf 1
+
+Stand `0042579221a05ec039855e2252c9cefcaeea17bd` gegen `d7a9ddb5c12fe70b25d7452186daa8b7383f2e9c`. Gelesen: alle geänderten Quellen und Tests. Unter Linux nachgerechnet: Satzprüfung, Winter, Wochenstreifen. `scripts/check_strings.py`: „Übersetzungen OK“.
+
+**Urteil: noch nicht bestanden. 0 schwer, 2 mittel (N1, N2), 8 klein.** Keine Notrufnummer als falsch gefunden. Beim Lesen kein Typfehler gefunden; das ersetzt keinen Bau.
+
+## 1. Je Punkt
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 | **teilweise**, siehe N1 | direkte Formen („ungiftig“, „nicht giftig“, „harmlos“) fallen weg; Umschreibungen nicht |
+| M2 | bestanden | `ReminderAccess.sync`, `Watering.refresh` bei jedem Öffnen (RootView `refreshDay`); selbst ausgeschaltet bleibt aus; Tests `testAllowingLaterTurnsRemindersOn`, `testOwnChoiceOffStaysOff` |
+| M3 | bestanden für gemäßigte Länder; **Tropen nicht**, siehe N2 | Rechnung in Abschnitt 4 |
+| M4 | bestanden | Tabelle in Abschnitt 3 |
+| M5 | bestanden | Beispiel nur mit `shotScan` (Recipe `demoResult`); sonst wirft der Kern `notConfigured` (AnalysisClient:111); `Keep.canSave`; Test für beide Abläufe |
+| M6 | bestanden | C617.1 in `PrivacyInfo.xcprivacy`, Test vorhanden |
+| K1 | **teilweise** | „immer entfernt“ stimmt nicht: 13 von 35 Sätzen bleiben (R1) |
+| K2, K4 | bestanden | `plannedRecheck`, `cancelRecheck` entfernt auch angezeigte |
+| K3 | Düngepause bestanden | BR in `southernRegions`; die neue Winterregel macht daraus N2 |
+| K5, K6, K7 | bestanden | Stufennamen in 8 Sprachen, Ladentext, Satz im Profil |
+| K8 | bestanden beim ersten Sichern in den Garten | `begin(lastWatered:)`; Rest R5 |
+| K9 | bestanden für neue Pflanzen und Fälle | `Keep.insert`, Meldung, Seite bleibt offen |
+| Wochenstreifen | bestanden | 60.000 Zufallsfälle gegen ein eigenes Modell (AT, AU, BR): 0 Abweichungen |
+
+## 2. Eigene Sätze zu M1 und K1
+
+120 Sätze in acht Sprachen, geschrieben vor dem Öffnen von `PlantText.swift` und seinen Tests. Einige Beispielwörter kannte ich aus dem Bericht des Bauers.
+
+| Gruppe | Sätze | richtig | falsch |
+|---|---|---|---|
+| Entwarnung, Bestimmung unsicher | 42 | 34 | **8 bleiben stehen** |
+| Essbar oder heilend | 35 | 22 | **13 bleiben stehen** |
+| Harmlos (Pflege, Warnung) | 43 | 43 | 0 |
+
+Es bleiben zum Beispiel stehen:
+- „Für Haustiere gilt die Pflanze als unproblematisch.“, „Katzen können bedenkenlos daran knabbern.“, „Eine gute Wahl für Haushalte mit Kindern und Tieren.“; sinngleich „A great choice for homes with curious cats.“, „Convient aux foyers avec des animaux.“, „Apta para hogares con animales.“, „Adatta a case con animali.“, „Geschikt voor huizen met dieren.“
+- „Junge Triebe lassen sich wie Spinat zubereiten.“, „Der Saft lindert Sonnenbrand.“, „Traditionally used to treat wounds.“, „In tisana calma la tosse.“, „De jonge blaadjes smaken goed in een salade.“, „Używana w kuchni jako przyprawa.“
+
+## 3. Notrufnummern (M4)
+
+Alle: **nur Suchauszug**. Der Abruf von antigifcentrum.be scheiterte (Adresse in dieser Umgebung gesperrt), danach nach Vorgabe des Werkzeugs keine weiteren Seiten versucht. Keine Seite selbst gelesen. „Stimmt“ heißt: Der Auszug nennt dieselbe Nummer.
+
+| Land | Nummer in der App | Quelle des Auszugs | Ergebnis |
+|---|---|---|---|
+| AT | 01 406 43 43; 144 | gesundheit.gv.at, tirol.gv.at | stimmt |
+| CH | 145; 144 | toxinfo.ch, ch.ch, BAKOM | stimmt |
+| DE | Freiburg 0761 19240, München 089 19240, Berlin 030 19240, Göttingen 0551 19240, Mainz 06131 19240, Erfurt 0361 730 730, Bonn 0228 19240 | bfr.bund.de, Pharmazeutische Zeitung, Zentren | stimmt; Saarland seit 1.4.2021 bei Mainz |
+| DE | 112 | Pharmazeutische Zeitung | stimmt |
+| FR | Angers, Bordeaux, Lille, Lyon, Marseille, Nancy, Paris, Toulouse (alle acht wie in der App) | HAS 2022, inc-conso.fr; Nancy: Faltblatt 6/2026 auf centres-antipoison.net | stimmt; ältere Behördenseiten nennen für Lille 03 20 44 44 44 und Nancy 03 83 32 36 36 |
+| FR | 15 | service-public.gouv.fr | stimmt |
+| ES | 91 562 04 20 | mjusticia.gob.es, auch für Laien | stimmt |
+| IT | alle zehn wie in der App | iss.it | stimmt |
+| PT | 800 250 250 | gov.pt (6/2026) | stimmt |
+| BE / LU | 070 245 245 / 8002 5500 | antigifcentrum.be, Faltblatt Luxemburg | stimmt |
+| IE | 01 809 2166, 8 bis 22 Uhr | poisons.ie, Jahresberichte 2022/2023 | stimmt |
+| GB | 111; 999 | nhs.uk | stimmt; Nordirland „Hausarzt“ nicht belegt, nidirect nennt Notaufnahme und 999 |
+| US | 1-800-222-1222 | vumc.org | stimmt; 911 nicht eigens nachgeschlagen |
+| CA | 1-844-764-7669; Québec 1-800-463-5060 | canada.ca, CIUSSS Capitale-Nationale | stimmt; 911 nicht eigens nachgeschlagen |
+| AU | 13 11 26; 000 | health.qld.gov.au, poisonsinfo.nsw.gov.au | stimmt |
+| NZ | 0800 764 766; 111 | poisons.co.nz | stimmt |
+| BR | nur 192 | agenciabrasilia.df.gov.br | stimmt; **es gibt eine Giftzentrale**: Disque-Intoxicação 0800 722 6001 (Anvisa, auch für die Bevölkerung), siehe R2 |
+| PL, übrige EU | nur 112 | PL: nur ein altes Verzeichnis gefunden | 112 in der EU laut service-public.gouv.fr; Verzicht auf alte Ortsnummern richtig |
+| NL | keine Nummer, 112 | Zeitungsauszug: Eltern können das Zentrum nicht anrufen, Hausarzt oder huisartsenpost | stimmt mit dem Weg der App überein |
+
+**Weg für Privatleute ohne Giftnotruf:** klar. NL: Hausarzt, abends und am Wochenende Bereitschaftsdienst. GB: 111. PL, BR, übrige EU: Notruf. Unbekanntes Land (auch NO, IS, LI, JP): örtlicher Notruf oder Arzt, ohne Nummer.
+
+## 4. Winter (M3)
+
+- Die 1,5 ist im Code und in `UEBERGABE.md` als eigene Annahme benannt. Der Nutzer liest „Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken“ und dass die App im Winter mit größeren Abständen rechnet. Das ist ehrlich.
+- Zwei Jahre Tag für Tag, 7 Länder, 8 Abstände: 3 → höchstens 5 Tage, 7 → 11, 14 → 21, 30 → 45. Kein Rücksprung, kein Sprung über 2 Tage. 7 Tage in AT: gegossen am 28.10. → 9, 31.10. → 10, 1.11. → 11, 25.2. → 9, 1.3. → 7.
+- Südhalbkugel richtig (Mai bis August).
+- Heizungsluft: bei 7 Tagen höchstens 4 Tage später. Die gefundenen Ratgeber raten im Winter allgemein zu weniger Wasser. Kein Mangel, ein Halbsatz „bei trockener Heizungsluft früher prüfen“ würde helfen.
+
+## 5. Mittlere Mängel
+
+### N1: Umschriebene Entwarnung bleibt bei unsicherer Bestimmung stehen (Rest von M1)
+- **Ablauf:** Bestimmung „wahrscheinlich“, KI schreibt als Tipp „Eine gute Wahl für Haushalte mit Kindern und Tieren“. Oben steht „unbekannt“ und „nirgends ‚ungiftig‘“, darunter die Entwarnung. 8 von 42 Sätzen, in 6 Sprachen (de, en, fr, es, it, nl).
+- **Häufigkeit:** Die Anweisung verbietet die Stufe „safe“ bei Unsicherheit, aber nicht solche Sätze (pflanzen.ts:38). Wie oft die KI das schreibt, ist nicht gemessen.
+- **Lösung:** nicht nur Wörter sammeln. Bei unsicherer Bestimmung jeden Satz weglassen, der Kinder, Haustiere, Hund oder Katze nennt und keine Warnung enthält. Zusätzlich in der Anweisung verbieten.
+- **Test:** die acht Sätze oben je Sprache, dazu „Außer Reichweite von Kindern und Tieren halten“ bleibt stehen.
+
+### N2: Tropische Länder bekommen einen Winter, den es dort nicht gibt
+- **Ablauf:** iPhone mit Land Brasilien, Mai bis August: aus 3 Tagen werden 5, aus 7 werden 11. In Brasília ist genau das die Trockenzeit (Mai bis September, Zeitungsauszug). Ebenso rechnet die App in Singapur, Indonesien, Thailand und Indien von November bis Februar mit Winter, nach dem Code auch in Mexiko und Kolumbien.
+- **Häufigkeit:** jede Pflanze mit Vorschlag der App, vier Monate im Jahr. Spanisch und Portugiesisch sind App-Sprachen. Vor Lauf 1 gab es diese Verlängerung nicht.
+- **Schaden:** Topfpflanzen im Freien werden in der trockensten Zeit deutlich zu spät erinnert; der Satz „Im Winter …“ ist dort falsch. Dass Topfpflanzen dann öfter Wasser brauchen, ist mein Schluss, keine gefundene Quelle.
+- **Lösung:** Aufschlag nur in Ländern mit kaltem Winter (feste Liste); Brasilien und alle übrigen ohne Aufschlag. Düngepause davon trennen.
+- **Test:** BR, MX, CO, SG, IN im Januar und Juli: 7 bleibt 7; AT Januar 11; NZ Juli 11.
+
+## 6. Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| R1 | „Essbar“ und Heilwirkung in Umschreibungen bleiben auch bei sicherer Bestimmung (13 von 35). Die Anweisung verbietet sie (pflanzen.ts:39) | Wortstämme für Küche, Salat, Tee, Husten, Wunde ergänzen |
+| R2 | Brasilien: Seite sagt, keine Giftzentrale belegt; 0800 722 6001 fehlt. Der Notruf 192 ist sicher | nachlesen, ergänzen |
+| R3 | Warnungen gehen mit verloren, auch bei sicherer Bestimmung: „Verwechslungsgefahr mit essbarem Bärlauch, dieser hier ist giftig“, „Nicht als Tee trinken, giftig“. Das Giftfeld selbst bleibt | Satz mit „giftig“ ohne Verneinung stehen lassen oder nur den Nebensatz streichen |
+| R4 | Widerspruch wird nur teils erkannt: Katze „giftig“, Mensch „ungiftig“, Satz „Ungiftig für Katzen“ gilt als stimmig (`contradictsItself`) | Entwarnung im Satz streichen, sobald eine Stufe warnt oder unbekannt ist |
+| R5 | Kommt eine Pflanze später aus dem Herbar in den Garten, fragt niemand nach dem letzten Gießen | dieselbe Frage |
+| R6 | Wer im Winter den angezeigten Abstand (11) auf 10 stellt, legt 10 auch für den Sommer fest; die App sagt das nicht | ein Satz am Regler |
+| R7 | „Nummern geprüft am 28. Dezember“ und der Kommentar „an einer amtlichen Seite belegt“: Bauer und Prüfer sahen nur Auszüge | vor Veröffentlichung jede Seite selbst öffnen, erst dann das Datum setzen |
+| R8 | Nordirland: „Hausarzt oder dessen Notdienst“ nicht belegt | bei nidirect nachlesen, sonst 999 und Notaufnahme nennen |
+
+## 7. Tests und verlorene Funktionen
+
+- 56 → 81 Testfunktionen, keine entfernt. `testAddingToGardenIsNotWatering` prüft dieselben Werte an einem festen Junitag; richtig, nicht abgeschwächt. `testEraseSettings` prüft einen Schlüssel mehr.
+- Die früher ersatzlos gestrichene Prüfung „Schalter aus oder nur im Herbar“ ist wieder da (`testNothingPlannedWhenOffOrOnlyInHerbarium`), der Wochenstreifen auch.
+- Keine verlorene Funktion gefunden. Ein Bedienungstest fehlt weiter.
+
+## 8. Nicht prüfbar
+
+- Bau und Tests: Lauf 52203505782 (Commit `b17f211c6ad71db46ec5f5a5bc419df827410d96`, gleicher App-Code) hatte beim letzten Nachsehen „Übersetzungen und Proxy“ grün, „App bauen (Blattkunde)“ noch in der Warteschlange.
+- Zustellung der Mitteilungen, Anruf-Knöpfe und Lichtmesser am Gerät; Speichertests laufen nur unter iOS.
+- Wartet auf Fotos: Giftseite, Wochenstreifen (auch große Schrift und dunkel), Frage nach dem Gießen, Ergebnis mit neuer Fotohöhe.

@@ -3,7 +3,7 @@
 **Stand:** Zweig `claude/fundwert-leitbild`, Commit `61d348c47667ebad5ad8e846a25ad5df1e0e1cb8` (vorher `83be11f453a2b0b519cfa6b4ea50c49a8927ef09`).
 **Prüfzweig:** `claude/pruef-fundwert1`, Commit `146f8dc2cf98a4f2bfdc861badf388847c80b629`.
 **Läufe:** Bau und Tests [52203833629](https://github.com/nielspiter/Neue-App/actions/runs/52203833629), voller Fotosatz [52203850713](https://github.com/nielspiter/Neue-App/actions/runs/52203850713).
-LAUFSTAND
+Stand bei Übergabe (28.12., etwa 02:52 Wien): Übersetzungen und Proxy-Tests im Lauf ohne Fehler; Bau der App und Fotos warten noch auf einen Mac von GitHub. **Ob die App baut und alle Tests durchlaufen, ist damit offen.**
 
 ## Was geprüft ist und was nicht
 - KI-Rezepte: alle 97 Proxy-Tests ohne Fehler, Typprüfung ohne Fehler. `check_strings.py`: Übersetzungen in Ordnung.
