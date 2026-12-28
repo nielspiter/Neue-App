@@ -90,6 +90,16 @@ enum Termination {
     private static let otherContract = Pattern(#"\b(?:kabel|strom|gas|internet|wartungs|versicherungs|liefer)\p{L}*(?:vertrag|anbieter|anschluss|versorg)\p{L}*|\bkolleg\p{L}*.{0,30}\b(?:gekündigt|entlassen)\b"#,
         #"\bnachbar\p{L}*.{0,60}\b(?:zieh\p{L}*|ausziehen|gekündigt)|vertrag (?:für|über) (?:den|die|das|einen|deinen|ihren) (?:stellplatz|parkplatz|garage|tiefgarage)"#)
 
+    /// „Unser Mitarbeiter hat gekündigt“: jemand anderes geht. „Unser Mitarbeiter hat dir gekündigt“ zählt nicht.
+    private static let colleague = Pattern(
+        #"\b(?:unser|ein|der|die)\p{L}* (?:\p{L}+ )?(?:mitarbeiter|kolleg|angestellte|sachbearbeiter|ansprechpartner|berater)\p{L}*\b.{0,30}\b(?:hat|haben) (?:(?!dir|ihnen|dich|deine|ihre)\p{L}+ )?gekündigt\b"#,
+        #"\bour (?:\p{L}+ )?(?:employee|colleague|adviser|staff member)\b.{0,20}\b(?:resigned|quit|left)\b|\bnotre (?:collabora|collègue|employé|conseill)\p{L}*.{0,20}\bdémissionné|\bnuestr[oa] (?:emplead|compañer|colaborador)\p{L}*.{0,20}\b(?:renunciado|dimitido)\b"#,
+        #"\bnostr[oa] (?:collabora|collega|dipendente)\p{L}*.{0,20}\bdimess|\bnoss[oa] (?:colaborador|colega|funcionári)\p{L}*.{0,20}\bdemiti|\bonze (?:medewerker|collega)\p{L}*.{0,20}\bontslag genomen\b|\bnas(?:z|za) (?:pracowni|koleg|koleżank)\p{L}*.{0,20}\bwypowiedzenie\b"#)
+    /// Weitere Verträge. Sie verhindern nur, dass das bloße Wort „Kündigung“ fragt; eine Meldung der KI fragt trotzdem.
+    private static let namedDeal = Pattern(#"wartung|leasing|konto\b|darlehen|bauspar|depot|garage|stellplatz|lizenz|software|\btarif|liefer|versorg|hosting|streaming|\bkurs|\bkita\b|betreuung|pflege|reinigung|dienstleist|bahncard|\baccount\b|\bloan\b|\blicen[cs]e|\bcourse\b|\bcompte\b|abonnement|\bprêt\b|\bassurance|\bcuenta\b|suscripci|\bseguro\b|\bpréstamo|\bconto\b|abbonament|assicura|\bprestito|\bconta\b|assinatura|\brekening\b|\blening|verzekering|\bkont[ao]\b|abonament|ubezpiecz|\bkredyt|\btelefon"#)
+    /// Betreff „Kündigung“, „Bestätigung der Kündigung“: sagt nicht, welcher Vertrag.
+    private static let bareWord = Pattern(#"^\s*(?:(?:die|ihre|deine|bestätigung(?: der| ihrer| deiner)?) )?(?:\p{L}+)?kündigung(?:sbestätigung|sschreiben)?\s*\p{P}?\s*$"#)
+
     private static let ends = #"\bbeend\p{L}*|\bendet\b|\benden\b|zu ende|\baufgelöst|\bauflös|\bends?\b|\bending\b|\bended\b|\bterminat|\brupture|\brompu|\brésili|\bmet(?:s|tons|tent)? fin\b|\bmettre fin\b|\bpren(?:d|dra) fin\b|\bcess|\brisol|\brecess|\bfinisce|\bfinita\b|\brescin|\brescis|\bextin|\btermina|\bfinaliz|\bpone(?:mos|n)? fin\b|\bdenúnci|\bdenunci|\bbeëindig|\beindig|\bontbind|\bontbond|\bzeg(?:t|gen)\b|\brozwiąz|\bzakończ|\bustaj|\bwygas"#
     private static let past = Pattern(#"\bendete\b|\bended\b|\ba pris fin\b|\best terminé\b|\bterminó\b|\bterminato\b|\bterminou\b|\beindigde\b|\bgeëindigd\b|\bzakończył\p{L}*|\bseit\b.{0,40}\bbeendet\b"#)
     /// Abrechnung nach dem Ende: Kaution, Zeugnis, Guthaben.
@@ -159,9 +169,19 @@ enum Termination {
         if let kind = topicKind(analysis) { return certain(analysis, kind) || sounds(analysis, kind) ? kind : nil }
         guard isOpenSender(analysis) else { return nil }
         // Firma, Praxis, Verein ohne passendes Thema: nur wenn Arbeit oder Wohnung im Text vorkommt und es nach Kündigung klingt.
-        return ([(Kind.job, jobWords), (Kind.home, leaseWords)] as [(Kind, Pattern)]).first { kind, words in
-            sentences(analysis).contains(where: words.hits) && (certain(analysis, kind) || sounds(analysis, kind))
+        let named = ([(Kind.job, jobWords), (Kind.home, leaseWords)] as [(Kind, Pattern)]).first { kind, words in
+            sentences(analysis).contains { words.hits($0) } && (certain(analysis, kind) || sounds(analysis, kind))
         }?.0
+        return named ?? (saysTermination(analysis) ? .open : nil)
+    }
+
+    /// „Hiermit sprechen wir die fristlose Kündigung aus“, Betreff „Kündigung“: das Wort steht da, und kein anderer Vertrag ist genannt.
+    private static func saysTermination(_ analysis: LetterAnalysis) -> Bool {
+        let texts = sentences(analysis), isOther = { (text: String) in namedDeal.hits(text) || otherDeal.hits(text) }
+        guard !texts.contains(where: ownOrGone.hits) else { return false }
+        // „Kündigung“ im Betreff meint den Vertrag, dessen Kündigung der Text nennt. Ein Konto für den Restlohn ist kein solcher Vertrag.
+        let isAnswered = texts.contains { cancels.hits($0) && isOther($0) }
+        return certain(texts.filter { !isOther($0) && !(isAnswered && bareWord.hits($0)) }, .job)
     }
 
     /// „Wir bestätigen die Kündigung deines Handyvertrags“: ein anderer Vertrag, und nirgends geht es um Arbeit oder Wohnung.
@@ -170,7 +190,7 @@ enum Termination {
         guard isOpenSender(analysis), topicKind(analysis) == nil else { return false }
         let texts = sentences(analysis)
         return texts.contains { otherDeal.hits($0) && cancels.hits($0) } && !texts.contains { jobWords.hits($0) || leaseWords.hits($0) }
-            && texts.allSatisfy { !cancels.hits($0) || otherDeal.hits($0) }
+            && texts.allSatisfy { !cancels.hits($0) || otherDeal.hits($0) || bareWord.hits($0) }
     }
 
     /// Klingt nach einer Kündigung, sagt es aber nicht.
@@ -266,11 +286,11 @@ enum Termination {
         // Satz für Satz; „31. Januar“ und „z. B.“ trennen nicht.
         return parts.flatMap {
             $0.lowercased().replacingOccurrences(of: #"(?<=\p{L}{3})[.!?;:]\s+|\n"#, with: "\u{1}", options: .regularExpression).components(separatedBy: "\u{1}")
-        }.map(lookalikes.removed)
+        }.map(lookalikes.removed).map(colleague.removed)
     }
 
-    private static func certain(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool {
-        let sentences = sentences(analysis)
+    private static func certain(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool { certain(sentences(analysis), kind) }
+    private static func certain(_ sentences: [String], _ kind: Kind) -> Bool {
         let isOwn = sentences.contains(where: ownOrGone.hits), isSettled = sentences.contains(where: settled.hits)
         for sentence in sentences where !ownOrGone.hits(sentence) && !isAboutOthers(sentence) {
             // „Wir kündigen fristlos und klagen sonst auf Räumung“: Die Drohung steht erst hinter der Kündigung.

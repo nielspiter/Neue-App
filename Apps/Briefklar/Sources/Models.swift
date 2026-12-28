@@ -699,7 +699,7 @@ final class LetterCase {
     }
 
     /// Der Betreff verlangt den Link oder Code: nie als Überschrift wiederholen.
-    private var namesLink: Bool { LinkTask.isNamed(subject) }
+    private var namesLink: Bool { LinkTask.isNamedInSubject(subject) }
     /// Brief vom Amt mit Link oder Code: überall „Seite selbst öffnen, nicht über den Code“.
     var opensYourself: Bool { analysis.map(LinkTask.isOfficial) ?? false }
     /// Statt der Forderung bei Warnzeichen.

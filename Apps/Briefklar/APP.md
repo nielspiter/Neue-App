@@ -72,7 +72,8 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   „Ist das eine Kündigung?“ mit dem Grund je Land („Dann zählen oft nur drei Wochen“). Eine Meldung der KI führt immer zur Frage, bei jedem Absender und Thema.
   Groß und in der Liste („Kündigung? Bitte prüfen“) steht sie nur mit passendem Wort oder Meldung der KI, bis sie beantwortet ist. Bei Arbeitgeber und Vermieter ohne jedes
   Anzeichen steht sie kleiner und nur im Brief; ist jeder Satz fest als harmlos erkannt (Lohnabrechnung, Mieterhöhung, Nebenkosten), bleibt ein Satz zum Antippen.
-  Firma und „sonstige“ fragen nur mit einem Wort zu Arbeit oder Wohnung oder mit Meldung der KI. Die Kündigung eines anderen Vertrags (Handy, Strom, Fitness) fragt nie.
+  Firma und „sonstige“ fragen nur mit einem Wort zu Arbeit oder Wohnung, mit dem Wort „Kündigung“ ohne anderen Vertrag oder mit Meldung der KI.
+  Die Kündigung eines anderen Vertrags (Handy, Strom, Fitness) fragt nie, „Unser Mitarbeiter hat gekündigt“ nur mit Meldung der KI.
 - Das iPhone liest den Zeitraum selbst im zitierten Satz. Weicht er von der KI ab, gilt das frühere Ende, und die Frist bleibt offen.
 
 ## Rechtliche Grenze
@@ -84,7 +85,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
   Rückruf unter Druck, Drohung mit Verhaftung (außer vom Gericht), „sieht gefälscht aus“ und jede Vorladung genügen allein. Ruhig bleiben nur zwei feste Sätze:
   die bloße Vorladung und die Sperrung der Karte. Jedes weitere Wort darin warnt (`says(only:)`).
   Link oder QR-Code in einem Brief vom Amt: Die App sagt immer „Seite selbst öffnen, nicht über den Code“, nie „Link öffnen“. Bei einer Zahlung bleibt „35 € zahlen“ ohne den Weg
-  über Link oder Code, dazu: Empfänger und Kontonummer auf der selbst geöffneten Seite prüfen. Ruhig bleiben nur Formular, Fragebogen, Hochladen und wenige feste Sätze
+  über Link oder Code; E-Mail-Adressen und Namen wie „shop.de“ sind kein Link, erst mit aufrufen, öffnen, anmelden, eingeben oder „unter … zahlen“ im selben Satz (.top, .xyz immer). Dazu: Empfänger und Kontonummer auf der selbst geöffneten Seite prüfen. Ruhig bleiben nur Formular, Fragebogen, Hochladen und wenige feste Sätze
   (Terminbuchung, Führerscheinumtausch, Rentenversicherung; Zählerstand beim Versorger, Kundenportal bei der Versicherung);
   Anmelden, Ausweis, Daten bestätigen, „läuft ab“, Erstattung und eine falsche Seite warnen (`LinkTask`). Bei einer Zahlungsforderung genügt jedes Zeichen für „erst prüfen“.
   Eine falsch gelesene IBAN und ein Auslandskonto einer Firma sind nur Hinweise. Vorlesen und Mitteilung nennen jedes Warnzeichen zuerst.

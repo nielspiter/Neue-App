@@ -105,7 +105,7 @@ final class Nachpruefung6Tests: XCTestCase {
 
     /// N18 und Rest von K24: groß und in der Liste nur mit passendem Wort oder Meldung der KI.
     func testTableOfTerminations() throws {
-        for line in Prueftafel.kuendigung + Prueftafel.frischeKuendigung {
+        for line in Prueftafel.kuendigung + Prueftafel.frischeKuendigung + Prueftafel.kuendigungWort {
             let p = line.components(separatedBy: "|")
             for (reported, wanted) in [(false, p[3]), (true, p[4])] {
                 var analysis = try letter(p[0], "none", action: "", text: p[2], topic: p[1])
@@ -123,6 +123,69 @@ final class Nachpruefung6Tests: XCTestCase {
                 XCTAssertEqual([T("termination.ask.short"), T("termination.short"), T("termination.home.short")].contains(item.noDayShort), wanted == "groß", line)
                 XCTAssertEqual(item.needsLook, wanted == "groß", line)
             }
+        }
+    }
+
+    /// N20: E-Mail-Adressen, Firmennamen mit .de oder .com und bloß genannte Webadressen sind kein Link.
+    func testAddressesAndCompanyNamesStayAsWritten() throws {
+        let now = try XCTUnwrap(Letters.parseDay("2026-12-28"))
+        for line in Prueftafel.adressen + Prueftafel.adressenSprachen {
+            let p = line.components(separatedBy: "|")
+            var analysis = try letter(p[0], p[1], action: p[2], text: p[3])
+            analysis.subject = p[4]
+            analysis.steps = p[2].isEmpty ? [] : [.init(title: p[2], detail: p[3])]
+            let item = LetterCase(analysis: analysis, pages: [], country: "DE", now: now)
+            if p[1] != "none" {
+                XCTAssertEqual(Headline(item, now: now).what, Headline.sentence(p.count > 5 ? p[5] : p[2]), line)
+                XCTAssertEqual(item.steps.first?.title, p[2], line)
+                XCTAssertEqual(item.steps.first?.detail, p[3], line)
+            }
+            XCTAssertEqual(item.title, p[4], line)
+            XCTAssertEqual(LinkTask.safe(p[3], in: analysis), p[3], line)
+            XCTAssertEqual(level(item, analysis), "still", line)
+        }
+    }
+
+    /// N20, Rest von N19: Aufrufen, öffnen, anmelden, „unter … zahlen“ und der Weg über den Code bleiben ersetzt.
+    func testRealLinksAreStillReplaced() throws {
+        let now = try XCTUnwrap(Letters.parseDay("2026-12-28"))
+        for line in Prueftafel.wege {
+            let p = line.components(separatedBy: "|")
+            let analysis = try letter(p[0], p[1], action: p[2], text: "Es fehlen 35 €.")
+            let item = LetterCase(analysis: analysis, pages: [], country: "DE", now: now)
+            XCTAssertEqual(Headline(item, now: now).what, p[3], line)
+            XCTAssertTrue(level(item, analysis) != "still", line)
+        }
+        // Verdächtige Endungen zählen überall, auch in der E-Mail-Adresse.
+        for text in ["Schreib an post@amt-zahlung.top.", "Mehr steht auf amt-zahlung.xyz."] { XCTAssertTrue(LinkTask.isNamed(text), text) }
+        // Im Betreff zählen nur Link, Code, Klick und eine verdächtige Endung.
+        for (subject, isKept) in [("Neues auf stadt.de öffnen", true), ("Zahlen auf www.amt.top", false), ("Link zum Formular", false), ("QR-Code zur Prüfung", false), ("Bitte hier klicken", false)] {
+            var analysis = try letter("company", "none", action: "", text: "Mitteilung.")
+            analysis.subject = subject
+            XCTAssertEqual(LetterCase(analysis: analysis, pages: [], country: "DE", now: now).title, isKept ? subject : T("title.check"), subject)
+        }
+    }
+
+    /// Rest von N17: Haftbefehl, „ziet er vals uit“, „spedire la carta“, „odesłanie karty“.
+    func testRemainingFraudSignsHideTheDemand() throws {
+        for line in Prueftafel.warnt {
+            let p = line.components(separatedBy: "|")
+            let analysis = try letter(p[0], "respond", action: "antworten", text: "Du sollst antworten.", signs: [p[1]])
+            let item = LetterCase(analysis: analysis, pages: [], country: "DE")
+            XCTAssertEqual(level(item, analysis), "ALARM", line)
+            XCTAssertTrue(item.hidesDemand("respond"), line)
+        }
+    }
+
+    /// Betreff „Kündigung“ fragt; nennt der Text einen anderen Vertrag, fragt er nicht.
+    func testSubjectTermination() throws {
+        for (text, asks) in [("Mitteilung zum 31. März.", true), ("Wir bestätigen die Kündigung deines Handyvertrags.", false), ("Dein Stromvertrag endet am 31. März.", false)] {
+            var analysis = try letter("company", "none", action: "", text: text)
+            analysis.subject = "Kündigung"
+            XCTAssertEqual(Termination.offer(analysis), asks ? .question(.open) : nil, text)
+            // Andere Verträge fragen auch mit Meldung der KI nicht.
+            analysis.terminationRaw = "possible"
+            XCTAssertEqual(Termination.offer(analysis), asks ? .question(.open) : nil, text)
         }
     }
 }
