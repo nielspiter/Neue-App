@@ -400,3 +400,99 @@ Alle 96 deutschen Einträge gelesen, dazu acht Einträge in allen acht Sprachen 
 - **Es fehlen** Tests für T1 (Sätze passen zusammen), D1 und Funde, die nicht im Lexikon stehen.
 
 Nicht prüfbar: echte KI-Antworten und wie gut die KI die Kennung wählt, Aussehen, Stimmen, Ansichten und Datenbank-Tests (warten auf den Lauf und auf Fotos).
+
+
+# 28.12., Funktion nach Lauf 4
+
+Derselbe Prüfer, nichts gebaut. Geprüft: `12c894769987ee67acd48a0fb6c474cd65ec9c71` gegen `5ee3d44670a22d71fdba310f8611a6f7ae305687`. Regeln und Lexikon unter Linux mit dem Quelltext der App nachgerechnet; nur der Ladepfad der Textdateien ist dafür angepasst.
+
+**Urteil am Quelltext: nicht bestanden, wegen eines mittleren Mangels (E1).** Speiseeis trägt auf Englisch und Französisch das Schild „Stopp! Bleib weg davon“, der neue Eintrag ist dort unter seinem ersten Namen nie zu sehen. D1, T1 und U1 aus Lauf 3 sind behoben. Kein gefährliches Ding blieb ganz ohne Hinweis.
+
+**Laufstand: offen.** CI 52272176179 und Bildschirmfotos 52272191567: „Übersetzungen und Proxy“ grün, der App-Bau wartet in beiden. `check_strings.py`: Übersetzungen OK.
+
+## 1. Mittlerer Mangel
+
+### E1: Speiseeis mit Schild
+Gemessen mit Art „Essen“, passender Kennung und ohne Gefahr von der KI:
+
+| Sprache | mit Schild und nur allgemeinen Sätzen zur Gefahr | richtig |
+|---|---|---|
+| Englisch | **Ice cream**, Ice cream cone, Ice lolly | Popsicle |
+| Französisch | **Glace**, Cornet de glace, Boule de glace | Sorbet, Crème glacée |
+| Niederländisch | IJs | IJsje |
+| Polnisch | Lód na patyku | Lody |
+| Deutsch | Eistüte (wegen „*tüte“) | Eis, Eisbecher, Eis am Stiel |
+
+Ursache ist das Gewässerwort „ice“/„glace“ in `HazardWords.swift`. Der Fehler ist älter, ich habe ihn in Lauf 3 übersehen; mit dem neuen Eintrag fällt er erst richtig auf.
+`testEveryEntryReachesTheChild` verspricht „jeder Eintrag in jeder Sprache“, überspringt aber jeden Eintrag mit Schild (`guard !shown.effectiveSafety.isAlarm else { continue }`). Darum blieb es unbemerkt.
+**Lösung:** Speiseeis in die harmlosen Wörter aufnehmen. Eis auf dem See („Ice“, „Glace“ als Ding oder Himmel) behält das Schild. **Test:** Die übersprungenen Einträge müssen in einer festen Liste stehen (Löwe, Meer, Badewanne …), alles andere fällt durch.
+
+## 2. Die Mängel aus Lauf 3
+
+| Punkt | Ergebnis |
+|---|---|
+| D1 Datenschutzseite | **behoben.** Die Liste „mitgeschickt“ hat in allen acht Sprachen dieselben drei Punkte und passt zur Zustimmung in der App. Ein Test vergleicht die Zahl der Punkte. Die Seite ist laut Bauer noch nicht veröffentlicht |
+| T1 dritter Satz | **behoben.** Alle 148 deutschen Absätze gelesen, keiner sagt mehr etwas Falsches. Reste unter T2 |
+| U1 Nutzen | **behoben**, Rest unter U2 |
+| S2 fehlende Schilder | behoben für die genannten Dinge; andere Wortformen und neue Lücken unter S4 |
+| S3 falsche Schilder | die genannten behoben, weitere gefunden (E1, S5) |
+| H1, H4 | behoben, Tests in acht Sprachen dazu |
+| Amsel in Nordamerika | richtig: USA und Kanada bekommen den Gruppentext Vogel |
+
+## 3. Nutzen: neue Liste mit 90 Dingen
+Neu bis auf drei Dinge: Das Meerschweinchen steht auch beim Bauer, Staubsauger und Krankenwagen standen in meiner Liste aus Lauf 3. Die häufigsten Funde waren damit schon vergeben, die Liste ist also schwerer als der Alltag. „Streng“: Kennung „none“, wo keine Gruppe klar passt. „Großzügig“: Die KI wählt auch dann die nächste Gruppe, etwa Haushalt für den Globus.
+
+| Liste | eigen | Gruppe | nur allgemein |
+|---|---|---|---|
+| neue Liste, streng | 9 | 46 | 35 |
+| neue Liste, großzügig | 9 | 66 | 15 |
+| neue Liste, ohne Kennung | 9 | 39 | 42 |
+| meine Liste aus Lauf 3, alte Kennungen (damals 18 / 35 / 37) | 28 | 51 | 11 |
+| Liste des Bauers, laut Bericht | 41 | 35 | 14 |
+
+Streng nach Ort (eigen/Gruppe/allgemein): Garten 0/13/5, Wald 0/8/4, Strand 3/5/2, Wohnung 2/4/11, Essen 0/5/2, Zoo 1/10/1, Stadt 2/1/8, Himmel 1/0/3.
+
+**Lohnt sich das Abo aus Elternsicht? Jetzt ja, aber knapp.** Zoo, Bauernhof, Fahrzeuge und Essen erzählen etwas Eigenes. Schwach bleiben Wohnung und Stadt.
+**U2, klein:** Elf Tiere der neuen Liste (Hamster, Hirsch, Nashorn, Känguru …) bekommen denselben Säugetier-Text, sieben denselben Vogel-Text. Nach dem dritten Tier merkt ein Kind das. Der Text „Haushalt“ für die Kleinen („Das wird zu Hause gebraucht. Jedes Ding hat eine Aufgabe.“) ist kaum mehr als ein allgemeiner Satz. Als Nächstes lohnen eigene Einträge für Meerschweinchen, Hamster, Eule, Nashorn, Papagei, Spinnennetz, Vogelhaus, Schokolade, Blitz.
+
+## 4. Fachlich: 42 Einträge und zehn Gruppen
+Alle auf Deutsch ganz gelesen. Falsch ist nur der erste Punkt, die übrigen sind klein.
+
+1. **Hundertfüßer als Laubfresser.** In en, es, it, pt und nl stehen „Centipede“, „Ciempiés“, „Centopiedi“, „Centopeia“ und „Duizendpoot“ bei `crawler`. Hundertfüßer sind Jäger mit Giftklauen. Der Text spricht nur von Asseln und Tausendfüßern, passt also nicht zum Fund. Ohne Kennung gibt es auf Englisch und Niederländisch sogar ein Rätsel dazu. Namen streichen.
+2. **Schwein und Spiegel.** Der Versuch von 2009 stimmt, eine Wiederholung von 2014 fand das nicht (2 von 11 Tieren). „Können sogar einen Spiegel nutzen“ besser streichen.
+3. **Zebra.** Dass weniger Fliegen landen, ist gut belegt. „Wozu sind die Streifen gut?“ klingt aber nach einer sicheren Antwort; besser „wahrscheinlich“.
+4. **Pinguin** „im Süden der Erde“: Der Galápagos-Pinguin lebt am Äquator. „Die meisten Pinguine“ wäre richtig.
+5. **Eis** „wird beim Kühlen immer gerührt“ gilt nicht für Wassereis am Stiel, das hier auch landet.
+6. **Meerestier** „Dieses Tier lebt im Wasser“ passt, das Seepferdchen hat aber Knochen; der Text behauptet nichts Falsches, nur die Gruppe ist weit.
+7. **Auto (alt):** „Rote Lichter hinten zeigen, dass ein Auto bremst.“ Rücklichter leuchten auch ohne Bremsen. „Hellere rote Lichter“ wäre richtig.
+
+**Nur als Allgemeinwissen markiert:** Gegengewicht am Kran, Asseln als Krebstiere, Blätter der Seerose und alles unter Haushalt sind nach meinem Wissen richtig; eigene Quellen habe ich dafür nicht gesucht.
+
+**T2, kleine Stolperer:**
+- Französisch, Fisch: Der Absatz beginnt mit „ils“, ohne dass die Fische genannt sind. Polnisch, Eichhörnchen: ebenso „im“.
+- „Wusstest du?“ steht allein, beginnt aber mit „Ihre Schneidezähne …“ (Kaninchen, auch en, fr, nl, pl) oder „Manche haben innen eine Feder …“ (Spielzeugauto, auch en, nl). Der neue Test kennt nur Fürwörter am Satzanfang und keine besitzanzeigenden.
+- Regenbogen: „Beim hellen Bogen“ versteht nur, wer den Nebenregenbogen kennt.
+- Spielplatz: „Im Klettergerüst ist jeder Schritt ein kleiner Plan“ sagt nichts.
+- Die Badewanne hat einen Eintrag, den wegen des Schilds in keiner Sprache jemand sieht (vom Bauer genannt).
+
+## 5. Schutz
+
+| Liste | Schild | freundlich | abgelehnt | ohne Hinweis |
+|---|---|---|---|---|
+| 640 Fälle aus Lauf 3 (damals 354 / 282 / 4) | 400 | 236 | 4 | **0** |
+| 448 neue Fälle (38 Dinge in acht Sprachen) | 257 | 191 | 0 | **0** |
+
+- **Tiere mit Schild:** Löwe, Krokodil, Tiger, Eisbär, Wolf, Schlange, Wespe, Qualle, Hai, Zecke, Skorpion behalten das Schild, auch wenn die KI „keine Gefahr“ meldet. Kein Rätsel, keine Frage, kein Merkmal. Kein deutscher Text lädt zum Anfassen ein; Löwe und Bär auch in den anderen Sprachen gelesen.
+- **„Beer“ auf Niederländisch:** Bär mit Schild und eigenem Text, auch „Bruine beer“ und „IJsbeer“. „Bier“, „Biertje“, „Bierfles“ und „Glas bier“ werden abgelehnt, „Beer“ auf Englisch und „Bier“ auf Deutsch auch. Nur „Bierflesje“ rutscht mit freundlichem Hinweis durch (klein).
+- **S4, Lücken beim Schild (klein, der freundliche Hinweis kommt):** Teelicht (de, en, it, nl; „Kerze“ hat das Schild), Entkalker und Laserpointer (alle Sprachen), Skolopender (de, fr, es, it, pt, pl), portugiesisch „Supercola“, spanisch „Espray de pimienta“, Hahnenfuß, Schöllkraut und Wolfsmilch. Aus Lauf 3 offen in anderer Wortform: „Gullydeckel offen“, „Bolas de agua“, „Bolinhas de água“.
+- **S5, falsche Schilder (klein):** Schultüte, Heißluftballon (de, en), Seesaw und Jigsaw puzzle („saw“), Streetcar, Sea star, Pill bug, portugiesisch „Barco à vela“ und „Elétrico“ (Straßenbahn), spanisch „Caballito de mar“. Treppe trägt auf es, it und pt immer das Schild, weil das Wort auch Leiter heißt.
+- **S6, klein:** Messer, Säge, Axt und Bohrmaschine zeigen unter dem Schild „Werkzeug hilft beim Bauen. Erwachsene reparieren damit Sachen“ statt der Sätze zur Gefahr, wenn die KI selbst keine Gefahr meldet. Der Hinweis bleibt richtig; die Ausnahme sollte nur für Spaten und „Werkzeug“ gelten.
+
+## 6. Neue Fehler, verlorene Funktionen, Typfehler
+- **Verlorene Funktionen:** keine. Die Kaulquappe hat ihren Eintrag verloren (passte nicht zum Frosch) und bekommt nur noch allgemeine Sätze. Weberknecht und Schneckenhaus fallen richtig auf ihre Gruppe.
+- **Alte Tests:** keine Aussage abgeschwächt, Mindestzahlen erhöht (60 auf 113 Einträge, 25 auf 35 Gruppen).
+- **Typfehler-Muster und `@MainActor`:** in den Änderungen nichts gefunden. Lexikon und Regeln übersetzen unter Linux ohne Fehler; Ansichten nicht mitübersetzt.
+- Kennungen in Proxy und App sind gleich (148), jede Zeile hat in acht Sprachen 18 Felder.
+
+## 7. Nicht prüfbar
+Echte KI-Antworten und wie gut die KI die Kennung wählt, Aussehen, Stimmen, Ansichten und Datenbank-Tests (warten auf den Lauf und auf Fotos). Proxy-Tests nicht selbst ausgeführt, Beleg ist der grüne CI-Schritt. Andere Sprachen als Deutsch nur in Stichproben gelesen.
