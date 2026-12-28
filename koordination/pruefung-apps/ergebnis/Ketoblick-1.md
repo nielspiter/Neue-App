@@ -5,8 +5,9 @@
 
 ## Prüflauf
 - **GitHub:** Prüfzweig `claude/pruef-ketoblick1`, Commit `cadc86d501d2d7461de4b51b26ce04fc7c052245`, App-Stand wie oben, macos-26-intel, nur Ketoblick.
-  - **Bau, App-Tests und Kern-Tests: Lauf 52215766315.** Angelaufen, Ergebnis offen.
-  - **Voller Fotosatz: Lauf 52215765886.** Angelaufen, Fotos nicht da und nicht angesehen.
+  - **Bau, App-Tests und Kern-Tests: Lauf 52216022399.** „Übersetzungen und Proxy“ grün, Kern-Tests und App-Bau warten auf einen Mac.
+  - Lauf 52215766315 abgebrochen (Bau hatte nicht begonnen): Er hätte die Kern-Tests übersprungen. Auf App-Zweigen laufen sie nur bei einem von Hand gestarteten Lauf; das betrifft auch GainPlate, Grünteller und Menüwahl.
+  - **Voller Fotosatz: Lauf 52215765886.** Wartet auf einen Mac, Fotos nicht da und nicht angesehen.
   - Nur im Prüfzweig ist der Ordner `Apps/Restitu` entfernt: Er hat keine Texte, deshalb endet `check_strings.py` sonst mit Fehler. **Auf dem App-Zweig bleibt „Übersetzungen und Proxy“ darum rot, bis Restitu Texte hat.**
 - **Linux, nur Logik:** 26 Logik-Tests, 0 Fehler. 400 Zufallstagebücher, 14.000 Tage, 0 Fehler (Tagessumme und Serie).
 - **Proxy:** alle 173 Tests und die Typprüfung der Rezepte ohne Fehler (nach der letzten Typkorrektur nur die 12 Keto-Tests und die Typprüfung wiederholt).

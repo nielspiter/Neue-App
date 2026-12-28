@@ -318,3 +318,4 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - **Pfotencheck:** Vor dem Verkauf eine Tierärztin oder einen Tierarzt über Warnzeichen, Giftliste und Dringlichkeit schauen lassen.
 - **Sepalio (Blattkunde):** Vor dem Verkauf jede Giftnotruf-Nummer einmal auf der Seite der jeweiligen Stelle bestätigen (macht Claude, sobald die Seiten erreichbar sind).
 - **Name, Anschrift und E-Mail des Anbieters** fehlen weiter auf den Hilfe- und Datenschutzseiten vieler Apps (einmal für alle).
+- **Hilfe-Nummern (Krisen- und Essstörungs-Telefone) vor der Einreichung anrufen oder auf den Originalseiten nachsehen:** Die Seiten waren hier gesperrt, alle Nummern stammen aus Suchauszügen. Liste in `ergebnis/Ketoblick-1.md`.
