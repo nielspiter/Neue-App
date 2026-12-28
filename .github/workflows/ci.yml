@@ -122,6 +122,7 @@ jobs:
           LOG="$RUNNER_TEMP/test-${{ matrix.app }}.log"
           { grep -E "Executed [0-9]+ tests?|\*\* TEST (SUCCEEDED|FAILED)" "$LOG" || echo "keine Executed-Zeile"
             echo "bestandene Testfaelle: $(grep -cE "Test [Cc]ase .* passed" "$LOG" || true)"
+            echo "Langsamste:"; grep -oE "'[^']+' (passed|failed) \([0-9.]+" "$LOG" | sort -t'(' -k2 -rn | head -n 8
             echo "rote Testfaelle: $(grep -cE "Test [Cc]ase .* failed" "$LOG" || true)"; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Rote Tests mit Namen
         if: failure()
