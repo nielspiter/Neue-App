@@ -16,9 +16,11 @@ final class Z2ErrorStatesTests: XCTestCase {
 
     func testPhotoErrorsMapToOfflineOrFailed() {
         XCTAssertEqual(Z2ErrorStates.kind(for: AnalysisError.offline), .offline)
-        let others: [AnalysisError] = [.notConfigured, .server(retryable: true), .server(retryable: false),
+        let others: [AnalysisError] = [.server(retryable: true), .server(retryable: false),
                                        .paused, .consentMissing]
         for error in others { XCTAssertEqual(Z2ErrorStates.kind(for: error), .photoFailed, "\(error)") }
+        // Nachprüfung 28.12. (N1): ohne KI-Adresse ein eigener, ehrlicher Fall statt „nochmal versuchen“.
+        XCTAssertEqual(Z2ErrorStates.kind(for: AnalysisError.notConfigured), .notConfigured)
     }
 
     /// GP-0103 (D273): Foto unklar und Tagesgrenze sind eigene Fälle mit eigener Karte.
@@ -65,7 +67,7 @@ final class Z2ErrorStatesTests: XCTestCase {
     func testEveryKindOffersAClearNextStep() {
         for kind in Z2ErrorKind.allCases {
             let steps = Z2ErrorStates.photoSteps(kind)
-            if kind == .dailyLimit {
+            if kind == .dailyLimit || kind == .notConfigured {
                 XCTAssertTrue(steps.contains(.search) && steps.contains(.byHand), "ohne KI weiter")
                 continue
             }

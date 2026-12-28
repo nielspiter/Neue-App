@@ -75,7 +75,10 @@ final class FavoriteMeal {
     var proteinCompact: String {
         let origin = Meal.Origin(rawValue: source)
         let isEstimate = (origin == .photo || origin == .text) && !confirmed
-        guard isEstimate else { return "\(protein.whole) g" }
+        guard isEstimate else {
+            let missing = MissingMacros.ofEntry(items: items, protein: protein, carbs: carbs, fat: fat)
+            return missing.contains(.protein) ? T("gp408.na.short") : "\(protein.whole) g"
+        }
         let span = proteinHigh > 0 && proteinHigh >= proteinLow
             ? (low: proteinLow, high: proteinHigh)
             : MealEstimate.proteinRange(protein: protein, confidence: Confidence(confidence), mixedDish: false)

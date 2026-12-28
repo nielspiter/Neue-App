@@ -141,12 +141,12 @@ final class RecompGoalTests: XCTestCase {
         let edHold = GainPlan.make(from: answers("maintain", ed: "yes"), now: start)
         let ed = GainPlan.make(from: answers(RecompGoal.raw, ed: "yes", health: LoseHealthCheck.none), now: start)
         XCTAssertEqual(ed.proteinTarget, edHold.proteinTarget)
-        // Die Gesundheitsfrage steht im Fragebogen auch beim Körperumbau.
+        // Die Gesundheitsfrage steht im Fragebogen bei jedem Ziel (Nachprüfung 28.12., K3; vorher nur beim Körperumbau).
         let question: OnboardingQuestion? = Recipe.questions.first { $0.id == "loseHealth" }
         XCTAssertNotNil(question)
         XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": RecompGoal.raw])), true)
-        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "maintain"])), false)
-        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "both"])), false)
+        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "maintain"])), true)
+        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "both"])), true)
     }
 
     func testAppStartRaisesProteinOnlyUnderAllConditions() {

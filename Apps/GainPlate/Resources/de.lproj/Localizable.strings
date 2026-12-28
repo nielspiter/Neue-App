@@ -336,7 +336,7 @@
 "week.title" = "Ernährung";
 "week.tab.plan" = "Mein Plan";
 "week.tab.shopping" = "Einkauf";
-"week.intro" = "Wähle oben einen Tag. Die Portionen passen zu deinem Tagesziel; heute kannst du ein Gericht mit einem Tipp eintragen.";
+"week.intro" = "Wähle oben einen Tag. Die Portionen richten sich nach deinem Tagesziel; heute kannst du ein Gericht mit einem Tipp eintragen.";
 "week.log" = "Heute eintragen";
 "week.source" = "feste Kalorama-Liste, Nährwerte aus den Zutaten nach USDA FoodData Central, Portionen auf dein Tagesziel umgerechnet";
 "week.shopping.intro" = "Alles für die ganze Woche, Mengen zusammengerechnet. Abhaken bleibt auf diesem iPhone.";
@@ -447,8 +447,8 @@
 "frequent.info" = "Wie „Oft gegessen“ entsteht";
 "diary.missingSpan" = "Bis zum Ziel fehlen noch %1$@ bis %2$@ kcal.";
 "diary.eaten" = "Gegessen: etwa %1$@ bis %2$@ kcal (gezählt %3$@).";
-"week.factor.smaller" = "Portionen etwas kleiner, damit der Tag nah an deinem Ziel von %@ kcal liegt";
-"week.factor.bigger" = "Portionen etwas größer, damit der Tag nah an deinem Ziel von %@ kcal liegt";
+"week.factor.smaller" = "Portionen verkleinert, damit der Tag nah an deinem Ziel von %@ kcal liegt";
+"week.factor.bigger" = "Portionen vergrößert, damit der Tag nah an deinem Ziel von %@ kcal liegt";
 "week.dishValues" = "%1$@ kcal · %2$@ g Eiweiß";
 "week.ingredients.hint" = "Zeigt die Zutaten mit Mengen";
 "week.swap" = "Anderes Gericht";
@@ -933,7 +933,7 @@
 "recipe.logged" = "Eingetragen";
 "recipe.open.hint" = "Öffnet das Rezept mit Zutaten und Zubereitung";
 "recipe.portionGoal" = "Portion für dein Ziel";
-"recipe.portionPlan" = "Portion aus deinem Plan, passend zum Tagesziel";
+"recipe.portionPlan" = "Portion aus deinem Plan, gerechnet für dein Tagesziel";
 "recipe.show" = "Rezept ansehen";
 "recipe.spices" = "Dazu nach Geschmack Salz, Pfeffer und Gewürze.";
 "recipe.steps" = "Zubereitung";
@@ -3475,7 +3475,7 @@
 "rem6.pause.week" = "Eine Woche pausieren";
 "rem6.resume" = "Wieder erinnern";
 "rem6.paused" = "Erinnerungen pausiert bis %@.";
-"rem6.pause.footer" = "In der Pause kommt keine Erinnerung. Deine Uhrzeiten bleiben gespeichert und gelten danach wieder, sobald du die App öffnest.";
+"rem6.pause.footer" = "In der Pause kommt keine Erinnerung. Deine Uhrzeiten bleiben gespeichert und gelten danach wieder.";
 "app6.question" = "Wie ging diese Mahlzeit?";
 "app6.none" = "Keine Angabe";
 "app6.easy" = "Ging leicht";
@@ -4531,7 +4531,7 @@
 "np13.row.legal" = "Rechtliches";
 "np13.row.legal.d" = "Datenschutz, Bedingungen und woher die Zahlen kommen.";
 "np13.row.deleteAll" = "Alle Daten löschen";
-"np13.row.deleteAll.d" = "Entfernt alles, was auf diesem Gerät gespeichert ist.";
+"np13.row.deleteAll.d" = "Entfernt deine Einträge, Fotos und deinen Plan von diesem Gerät.";
 "np13.legal.privacy" = "Datenschutzerklärung";
 "np13.legal.terms" = "Nutzungsbedingungen";
 "np13.legal.sources" = "Quellen und Methoden";
@@ -4542,7 +4542,7 @@
 "np13.delete.confirmTitle" = "Alle Daten löschen?";
 "np13.delete.confirm" = "Alles löschen";
 "np13.delete.cancel" = "Abbrechen";
-"np13.delete.message" = "Alle Einträge, Gewichte, Fotos, geplanten Mahlzeiten, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
+"np13.delete.message" = "Alle Einträge, Gewichte, Fotos, geplanten Mahlzeiten, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen. Es bleiben: Werte in Apple Health, gespeicherte Sicherungen und die Zähler für Foto-Schätzungen.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Training eintragen";
@@ -4589,7 +4589,7 @@
 "np11.again" = "Anderen Code scannen";
 "np11.retry" = "Noch einmal versuchen";
 "np11.hand" = "Von Hand anlegen";
-"np11.source.package" = "Nährwerte laut Packung, Quelle Open Food Facts. Auf die gewählte Menge umgerechnet.";
+"np11.source.package" = "Nährwerte laut Packung, Quelle Open Food Facts (ODbL). Auf die gewählte Menge umgerechnet.";
 "np11.source.corrected" = "Von dir berichtigte Werte, auf diesem iPhone und in deiner Sicherung.";
 "np11.source.own" = "Deine eigenen Werte, auf die gewählte Menge umgerechnet.";
 "np11.unknown.title" = "Diesen Code kennen wir noch nicht";
@@ -6023,3 +6023,27 @@
 "gp386.details.oil" = "Nährwerte, Öl, Zutaten";
 "gp386.details.oil.plain" = "Öl, Zutaten";
 "gp383.below" = "Menge und Zutaten";
+
+/* Nachpruefung 28.12. (N1): keine KI-Adresse */
+"s2.err.notConfigured.title" = "Die KI-Auswertung ist noch nicht verfügbar";
+"s2.err.notConfigured.body" = "Diese Fassung der App kann noch keine Fotos oder Texte schätzen. Es wurde nichts verschickt, gezählt oder eingetragen. Suchen, Strichcode und Eintragen von Hand gehen.";
+"rest6.notConfigured" = "Die KI-Auswertung ist in dieser Fassung noch nicht verfügbar. Den Anteil kannst du oben selbst wählen.";
+
+/* Nachpruefung 28.12. (N3, K5): Wochenplan trifft das Ziel, Ausschluss Soja */
+"week.missesTarget" = "Dieser Tag kommt auf etwa %1$@ kcal, dein Ziel sind %2$@ kcal. Mit diesen Gerichten geht es nicht näher heran. Tausche ein Gericht, um das zu ändern.";
+"recipe.missesGoal" = "Passt nicht ganz: Für diese Mahlzeit wären es etwa %@ kcal.";
+"exclude.soy" = "Kein Soja";
+"tag.soy" = "Soja";
+"dish.coconutrice" = "Milchreis mit Kokosmilch und Beeren";
+"step.coconutrice.1" = "Milchreis mit der Kokosmilch und 300 ml Wasser aufkochen.";
+"step.coconutrice.2" = "Bei kleiner Hitze 25 Minuten unter Rühren quellen lassen.";
+"step.coconutrice.3" = "Mit Beeren und Marmelade servieren.";
+
+/* Nachpruefung 28.12. (K3, K6): Hinweise auf der Plan-Seite */
+"gp408.plan.health" = "Kalorama rechnet nicht für Schwangerschaft, Stillzeit, Diabetes oder eine Erkrankung. Kläre dieses Tagesziel vorher mit deiner Ärztin oder deinem Arzt.";
+"gp408.plan.floor" = "Dein gerechneter Bedarf liegt bei etwa %1$@ kcal. Zu deinem Schutz geht Kalorama nicht so tief; deshalb ist dein Tagesziel von %2$@ kcal höher als üblich.";
+
+/* Nachpruefung 28.12. (K4): fehlender Naehrwert */
+"gp408.na.short" = "k. A.";
+"gp408.na.long" = "keine Angabe";
+"gp408.na.note" = "Ohne Angabe bei diesem Produkt: %@. Das zählt nicht mit.";

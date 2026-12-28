@@ -76,6 +76,7 @@ enum PlanText {
         case "tofuscramble": return T("dish.tofuscramble")
         case "soyyoghurtbowl": return T("dish.soyyoghurtbowl")
         case "ricepuddingsoy": return T("dish.ricepuddingsoy")
+        case "coconutrice": return T("dish.coconutrice")
         case "lentilcurry": return T("dish.lentilcurry")
         case "tofuricebowl": return T("dish.tofuricebowl")
         case "beanchili": return T("dish.beanchili")

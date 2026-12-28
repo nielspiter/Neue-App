@@ -337,7 +337,7 @@
 "week.title" = "Alimentazione";
 "week.tab.plan" = "Il mio piano";
 "week.tab.shopping" = "Spesa";
-"week.intro" = "Scegli un giorno qui sopra. Le porzioni sono calibrate sul tuo obiettivo giornaliero. Per oggi puoi registrare un piatto con un tocco.";
+"week.intro" = "Scegli un giorno qui sopra. Le porzioni sono calcolate in base al tuo obiettivo giornaliero. Per oggi puoi registrare un piatto con un tocco.";
 "week.log" = "Registra per oggi";
 "week.source" = "elenco fisso di Kalorama, valori nutrizionali calcolati dagli ingredienti secondo USDA FoodData Central e porzioni adattate al tuo obiettivo giornaliero";
 "week.shopping.intro" = "Tutto il necessario per la settimana, con le quantità totali. Le spunte restano su questo iPhone.";
@@ -448,8 +448,8 @@
 "frequent.info" = "Come funziona «Mangi spesso»";
 "diary.missingSpan" = "Ti mancano ancora da %1$@ a %2$@ kcal per raggiungere l’obiettivo.";
 "diary.eaten" = "Hai assunto da %1$@ a %2$@ kcal circa (conteggio: %3$@).";
-"week.factor.smaller" = "Porzioni un po’ più piccole per avvicinarti all’obiettivo di %@ kcal al giorno";
-"week.factor.bigger" = "Porzioni un po’ più abbondanti per avvicinarti all’obiettivo di %@ kcal al giorno";
+"week.factor.smaller" = "Porzioni più piccole per avvicinarti all’obiettivo di %@ kcal al giorno";
+"week.factor.bigger" = "Porzioni più abbondanti per avvicinarti all’obiettivo di %@ kcal al giorno";
 "week.dishValues" = "%1$@ kcal · %2$@ g di proteine";
 "week.ingredients.hint" = "Mostra gli ingredienti e le quantità";
 "week.swap" = "Altro piatto";
@@ -934,7 +934,7 @@
 "recipe.logged" = "Registrato";
 "recipe.open.hint" = "Apre la ricetta con ingredienti e preparazione";
 "recipe.portionGoal" = "Porzione per il tuo obiettivo";
-"recipe.portionPlan" = "Porzione del tuo piano, adattata al tuo obiettivo giornaliero";
+"recipe.portionPlan" = "Porzione del tuo piano, calcolata per il tuo obiettivo giornaliero";
 "recipe.show" = "Vedi ricetta";
 "recipe.spices" = "Aggiungi sale, pepe e spezie a piacere.";
 "recipe.steps" = "Preparazione";
@@ -3476,7 +3476,7 @@
 "rem6.pause.week" = "Metti in pausa per una settimana";
 "rem6.resume" = "Riattiva i promemoria";
 "rem6.paused" = "Promemoria in pausa fino a %@.";
-"rem6.pause.footer" = "Durante la pausa non ricevi promemoria. I tuoi orari restano salvati e tornano validi appena riapri l’app.";
+"rem6.pause.footer" = "Durante la pausa non ricevi promemoria. I tuoi orari restano salvati e poi tornano validi.";
 "app6.question" = "Com’è andato questo pasto?";
 "app6.none" = "Nessuna risposta";
 "app6.easy" = "È stato facile";
@@ -4532,7 +4532,7 @@
 "np13.row.legal" = "Informazioni legali";
 "np13.row.legal.d" = "Privacy, condizioni d’uso e origine dei valori.";
 "np13.row.deleteAll" = "Elimina tutti i dati";
-"np13.row.deleteAll.d" = "Elimina tutto ciò che è salvato su questo dispositivo.";
+"np13.row.deleteAll.d" = "Elimina registrazioni, foto e piano da questo dispositivo.";
 "np13.legal.privacy" = "Informativa sulla privacy";
 "np13.legal.terms" = "Condizioni d’uso";
 "np13.legal.sources" = "Fonti e metodi";
@@ -4543,7 +4543,7 @@
 "np13.delete.confirmTitle" = "Eliminare tutti i dati?";
 "np13.delete.confirm" = "Elimina tutto";
 "np13.delete.cancel" = "Annulla";
-"np13.delete.message" = "Tutte le registrazioni, i pesi, le foto, i pasti pianificati, il tuo piano e le impostazioni verranno eliminati da questo dispositivo. Non potrai annullare l’operazione.";
+"np13.delete.message" = "Tutte le registrazioni, i pesi, le foto, i pasti pianificati, il tuo piano e le impostazioni verranno eliminati da questo dispositivo. Non potrai annullare l’operazione. Restano: i valori in Apple Salute, i backup salvati e i contatori delle stime da foto.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Registra un allenamento";
@@ -4590,7 +4590,7 @@
 "np11.again" = "Scansiona un altro codice";
 "np11.retry" = "Riprova";
 "np11.hand" = "Inserisci a mano";
-"np11.source.package" = "Valori nutrizionali riportati sulla confezione, da Open Food Facts. Sono ricalcolati per la quantità che hai scelto.";
+"np11.source.package" = "Valori nutrizionali riportati sulla confezione, da Open Food Facts (ODbL). Sono ricalcolati per la quantità che hai scelto.";
 "np11.source.corrected" = "I valori che hai corretto sono salvati su questo iPhone e nel tuo backup.";
 "np11.source.own" = "I tuoi valori, ricalcolati per la quantità che hai scelto.";
 "np11.unknown.title" = "Non riconosciamo ancora questo codice";
@@ -6023,3 +6023,27 @@
 "gp386.details.oil" = "Nutrienti, olio, ingredienti";
 "gp386.details.oil.plain" = "Olio, ingredienti";
 "gp383.below" = "Quantità e ingredienti";
+
+/* Nachpruefung 28.12. (N1): keine KI-Adresse */
+"s2.err.notConfigured.title" = "L’analisi con IA non è ancora disponibile";
+"s2.err.notConfigured.body" = "Questa versione dell’app non può ancora stimare foto o testi. Nulla è stato inviato, conteggiato o registrato. Puoi cercare, usare il codice a barre e registrare a mano.";
+"rest6.notConfigured" = "L’analisi con IA non è ancora disponibile in questa versione. Puoi scegliere tu la porzione qui sopra.";
+
+/* Nachpruefung 28.12. (N3, K5): Wochenplan trifft das Ziel, Ausschluss Soja */
+"week.missesTarget" = "Questa giornata arriva a circa %1$@ kcal, il tuo obiettivo è %2$@ kcal. Con questi piatti non ci si può avvicinare di più. Cambia un piatto per modificarlo.";
+"recipe.missesGoal" = "Non è del tutto adatto: per questo pasto servirebbero circa %@ kcal.";
+"exclude.soy" = "Niente soia";
+"tag.soy" = "Soia";
+"dish.coconutrice" = "Budino di riso con latte di cocco e frutti di bosco";
+"step.coconutrice.1" = "Porta a bollore il riso con il latte di cocco e 300 ml di acqua.";
+"step.coconutrice.2" = "Cuoci a fuoco basso per 25 minuti, mescolando, finché il riso non si gonfia.";
+"step.coconutrice.3" = "Servi con i frutti di bosco e la confettura.";
+
+/* Nachpruefung 28.12. (K3, K6): Hinweise auf der Plan-Seite */
+"gp408.plan.health" = "Kalorama non tiene conto di gravidanza, allattamento, diabete o malattie. Prima verifica questo obiettivo giornaliero con il tuo medico.";
+"gp408.plan.floor" = "Il tuo fabbisogno calcolato è di circa %1$@ kcal. Per la tua sicurezza Kalorama non scende così in basso: per questo il tuo obiettivo di %2$@ kcal è più alto del solito.";
+
+/* Nachpruefung 28.12. (K4): fehlender Naehrwert */
+"gp408.na.short" = "n. d.";
+"gp408.na.long" = "non indicato";
+"gp408.na.note" = "Non indicato per questo prodotto: %@. Non viene conteggiato.";

@@ -61,7 +61,7 @@ enum EatenShare: String, CaseIterable, Identifiable {
             // Weitere Nährwerte der Zutat gehen anteilig mit (G-30).
             MealItem(name: item.name, grams: item.grams * factor, kcal: item.kcal * factor,
                      protein: item.protein * factor, carbs: item.carbs * factor, fat: item.fat * factor,
-                     micros: item.micros.map { NutrientStorage.scale($0, factor) })
+                     micros: item.micros.map { NutrientStorage.scale($0, factor) }, missing: item.missing)
         }
     }
 }

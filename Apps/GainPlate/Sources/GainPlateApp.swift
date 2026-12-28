@@ -23,7 +23,9 @@ struct GainPlateApp: App {
     @UIApplicationDelegateAdaptor(GainPlateAppDelegate.self) private var appDelegate
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Nachprüfung 28.12. (N1): das Beispiel-Ergebnis nur für automatische Bildschirmfotos und Bedien-Tests.
+        let demo: Data? = DemoAnswer.isAllowed()
+            ? Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) } : nil
         // GP-0374: Beispiel-Ergebnis in der gewählten Sprache (die Datei ist deutsch).
         let store = PlanStore()
         _planStore = State(initialValue: store)

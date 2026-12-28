@@ -337,7 +337,7 @@
 "week.title" = "Voeding";
 "week.tab.plan" = "Mijn plan";
 "week.tab.shopping" = "Boodschappen";
-"week.intro" = "Kies hierboven een dag. De porties zijn afgestemd op je dagdoel. Voor vandaag voeg je met één tik een gerecht toe.";
+"week.intro" = "Kies hierboven een dag. De porties worden berekend op basis van je dagdoel. Voor vandaag voeg je met één tik een gerecht toe.";
 "week.log" = "Toevoegen aan vandaag";
 "week.source" = "vaste lijst van Kalorama, voedingswaarden per ingrediënt uit USDA FoodData Central, porties afgestemd op je dagdoel";
 "week.shopping.intro" = "Alles voor de hele week, met de hoeveelheden bij elkaar opgeteld. Je vinkjes blijven op deze iPhone.";
@@ -448,8 +448,8 @@
 "frequent.info" = "Zo werkt ‘Vaak gegeten’";
 "diary.missingSpan" = "Nog %1$@ tot %2$@ kcal tot je doel.";
 "diary.eaten" = "Gegeten: ongeveer %1$@ tot %2$@ kcal (meegeteld: %3$@).";
-"week.factor.smaller" = "Iets kleinere porties om dichter bij je dagdoel van %@ kcal uit te komen";
-"week.factor.bigger" = "Iets grotere porties om dichter bij je dagdoel van %@ kcal uit te komen";
+"week.factor.smaller" = "Kleinere porties om dichter bij je dagdoel van %@ kcal uit te komen";
+"week.factor.bigger" = "Grotere porties om dichter bij je dagdoel van %@ kcal uit te komen";
 "week.dishValues" = "%1$@ kcal · %2$@ g eiwit";
 "week.ingredients.hint" = "Toont de ingrediënten en hoeveelheden";
 "week.swap" = "Ander gerecht";
@@ -934,7 +934,7 @@
 "recipe.logged" = "Gelogd";
 "recipe.open.hint" = "Opent het recept met ingrediënten en bereidingsstappen";
 "recipe.portionGoal" = "Portie afgestemd op je doel";
-"recipe.portionPlan" = "Portie uit je plan, afgestemd op je dagdoel";
+"recipe.portionPlan" = "Portie uit je plan, berekend voor je dagdoel";
 "recipe.show" = "Bekijk recept";
 "recipe.spices" = "Voeg naar smaak zout, peper en specerijen toe.";
 "recipe.steps" = "Bereiding";
@@ -3476,7 +3476,7 @@
 "rem6.pause.week" = "Een week pauzeren";
 "rem6.resume" = "Herinner me weer";
 "rem6.paused" = "Herinneringen gepauzeerd tot %@.";
-"rem6.pause.footer" = "Tijdens de pauze krijg je geen herinneringen. Je tijden blijven bewaard en worden na de pauze weer actief zodra je de app opent.";
+"rem6.pause.footer" = "Tijdens de pauze krijg je geen herinneringen. Je tijden blijven bewaard en gelden daarna weer.";
 "app6.question" = "Hoe ging deze maaltijd?";
 "app6.none" = "Geen antwoord";
 "app6.easy" = "Ging makkelijk";
@@ -4532,7 +4532,7 @@
 "np13.row.legal" = "Juridisch";
 "np13.row.legal.d" = "Privacy, voorwaarden en hoe de cijfers tot stand komen.";
 "np13.row.deleteAll" = "Alle gegevens wissen";
-"np13.row.deleteAll.d" = "Wist alles wat op dit apparaat is opgeslagen.";
+"np13.row.deleteAll.d" = "Wist je registraties, foto’s en plan van dit apparaat.";
 "np13.legal.privacy" = "Privacyverklaring";
 "np13.legal.terms" = "Gebruiksvoorwaarden";
 "np13.legal.sources" = "Bronnen en methoden";
@@ -4543,7 +4543,7 @@
 "np13.delete.confirmTitle" = "Alle gegevens wissen?";
 "np13.delete.confirm" = "Alles wissen";
 "np13.delete.cancel" = "Annuleren";
-"np13.delete.message" = "Alles wat je hebt ingevuld, je gewicht, foto’s, geplande maaltijden, je plan en je instellingen worden van dit apparaat gewist. Dit kun je niet ongedaan maken.";
+"np13.delete.message" = "Alles wat je hebt ingevuld, je gewicht, foto’s, geplande maaltijden, je plan en je instellingen worden van dit apparaat gewist. Dit kun je niet ongedaan maken. Wat blijft: waarden in Apple Gezondheid, bewaarde reservekopieën en de tellers voor fotoschattingen.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Training toevoegen";
@@ -4590,7 +4590,7 @@
 "np11.again" = "Andere code scannen";
 "np11.retry" = "Opnieuw proberen";
 "np11.hand" = "Zelf invoeren";
-"np11.source.package" = "Voedingswaarden van de verpakking, via Open Food Facts. Omgerekend naar de hoeveelheid die je hebt gekozen.";
+"np11.source.package" = "Voedingswaarden van de verpakking, via Open Food Facts (ODbL). Omgerekend naar de hoeveelheid die je hebt gekozen.";
 "np11.source.corrected" = "De waarden die je hebt aangepast, worden bewaard op deze iPhone en in je back-up.";
 "np11.source.own" = "Je eigen waarden, omgerekend naar de hoeveelheid die je hebt gekozen.";
 "np11.unknown.title" = "Deze code kennen we nog niet";
@@ -6023,3 +6023,27 @@
 "gp386.details.oil" = "Voedingswaarden, olie, ingrediënten";
 "gp386.details.oil.plain" = "Olie, ingrediënten";
 "gp383.below" = "Hoeveelheid en ingrediënten";
+
+/* Nachpruefung 28.12. (N1): keine KI-Adresse */
+"s2.err.notConfigured.title" = "De AI-analyse is nog niet beschikbaar";
+"s2.err.notConfigured.body" = "Deze versie van de app kan nog geen foto’s of teksten schatten. Er is niets verstuurd, geteld of ingevoerd. Zoeken, streepjescode en handmatig invoeren werken wel.";
+"rest6.notConfigured" = "De AI-analyse is in deze versie nog niet beschikbaar. Geef hierboven zelf aan hoeveel je hebt gegeten.";
+
+/* Nachpruefung 28.12. (N3, K5): Wochenplan trifft das Ziel, Ausschluss Soja */
+"week.missesTarget" = "Deze dag komt uit op ongeveer %1$@ kcal, je doel is %2$@ kcal. Met deze gerechten lukt het niet dichterbij. Wissel een gerecht om dat te veranderen.";
+"recipe.missesGoal" = "Past niet helemaal: deze maaltijd zou ongeveer %@ kcal zijn.";
+"exclude.soy" = "Geen soja";
+"tag.soy" = "Soja";
+"dish.coconutrice" = "Rijstepap met kokosmelk en bessen";
+"step.coconutrice.1" = "Breng de dessertrijst met de kokosmelk en 300 ml water aan de kook.";
+"step.coconutrice.2" = "Laat de rijst al roerend 25 minuten op laag vuur garen.";
+"step.coconutrice.3" = "Serveer met bessen en jam.";
+
+/* Nachpruefung 28.12. (K3, K6): Hinweise auf der Plan-Seite */
+"gp408.plan.health" = "Kalorama houdt geen rekening met zwangerschap, borstvoeding, diabetes of een aandoening. Bespreek dit dagdoel eerst met je arts.";
+"gp408.plan.floor" = "Je berekende behoefte is ongeveer %1$@ kcal. Voor je veiligheid gaat Kalorama niet zo laag; daarom is je dagdoel van %2$@ kcal hoger dan gebruikelijk.";
+
+/* Nachpruefung 28.12. (K4): fehlender Naehrwert */
+"gp408.na.short" = "n.b.";
+"gp408.na.long" = "niet vermeld";
+"gp408.na.note" = "Niet vermeld bij dit product: %@. Dit telt niet mee.";

@@ -37,6 +37,26 @@ final class Z2Da0027A11yTests: XCTestCase {
         }
     }
 
+    /// Schutzfall: Die vorgelesene Überschrift „Gegessen“ nennt keine Kalorien (Prüfung aus GP-0034, mit der Gestaltung vom
+    /// 25.12. weggefallen, seit der Nachprüfung vom 28.12. wieder da; jetzt über dieselbe Regel wie die Ansicht).
+    func testGroupHeaderSpokenTexts() throws {
+        for lang in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let title = try spoken("gp374.list.eaten", lang)
+            XCTAssertFalse(title.isEmpty, lang)
+            XCTAssertFalse(title.lowercased().contains("kcal"), "Schutzfall ohne Zahl: \(lang)")
+            XCTAssertNil(title.rangeOfCharacter(from: .decimalDigits), "Schutzfall ohne Zahl: \(lang)")
+        }
+        XCTAssertNil(Z2EatenHeader.sumText(kcal: 1_850, estimate: false, gate: GateState(protection: true)))
+        XCTAssertNil(Z2EatenHeader.sumText(kcal: 1_850, estimate: true, gate: GateState(protection: true)))
+        XCTAssertNil(Z2EatenHeader.sumText(kcal: 1_850, estimate: false, gate: GateState(fewNumbersChosen: true)))
+        let open = try XCTUnwrap(Z2EatenHeader.sumText(kcal: 520, estimate: false, gate: GateState()))
+        XCTAssertTrue(open.contains("520") && open.contains("kcal"))
+        // Die Ansicht benutzt genau diese Regel und fasst Titel und Summe zu einem Satz zusammen.
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/Views/NewTodayView.swift")
+        XCTAssertTrue(try String(contentsOf: file, encoding: .utf8).contains("Z2EatenHeader.sumText("))
+    }
+
     /// „Mehr Nährwerte“ (GP-0039) und Tagesübersicht (GP-0050).
     func testTodayCardAndDaySheetTexts() throws {
         for lang in ["de", "en"] {

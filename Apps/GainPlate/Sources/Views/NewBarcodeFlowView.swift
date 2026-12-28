@@ -353,7 +353,8 @@ struct NewBarcodeFlowView: View {
                         NewMealSummaryHeader(kcal: shown.kcal, protein: shown.protein, carbs: shown.carbs, fat: shown.fat,
                                              isEstimate: false,
                                              kcalDelta: Z2BarcodeResult.kcalDelta(grams: effective, values: shown,
-                                                                                   baseValues: amount(of: source, grams: baseGrams(of: source))))
+                                                                                   baseValues: amount(of: source, grams: baseGrams(of: source))),
+                                             missing: missing(in: source))
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                             Text(shown.kcal.whole)
@@ -365,7 +366,13 @@ struct NewBarcodeFlowView: View {
                                 .font(.headline)
                                 .foregroundColor(style.secondaryText.color)
                         }
-                        macroTiles(shown)
+                        macroTiles(shown, missing: missing(in: source))
+                        if let note = MissingMacros.note(missing(in: source)) {
+                            Text(note)
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     // GP-0057 (D227): im Schutzfall ohne die zusätzlichen Spalten „Je 100 g“ und „Deine Menge“.
                     if NewBarcodeLogic.showsCompareColumns(stage2: isStage2, gate: GateState.current(plan: planStore.plan)) {
@@ -392,13 +399,13 @@ struct NewBarcodeFlowView: View {
         }
     }
 
-    private func macroTiles(_ shown: NewBarcodeLogic.Amount) -> some View {
+    private func macroTiles(_ shown: NewBarcodeLogic.Amount, missing: Set<SurfaceMacro>) -> some View {
         // GP-0053 (D223): nur Stufe 2 und nur bei den größten Schriftstufen untereinander; sonst unverändert.
         let stacked: Bool = isStage2 && typeSize.isAccessibilitySize
         let tiles = ForEach(style.macroOrder, id: \.self) { macro in
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
-                Text(T("np11.macroG", macroValue(macro, shown)))
+                Text(MissingMacros.text(macro, in: missing, else: T("np11.macroG", macroValue(macro, shown))))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .lineLimit(stacked ? nil : 1)
@@ -435,13 +442,14 @@ struct NewBarcodeFlowView: View {
     private func compareColumns(_ source: Source, shown: NewBarcodeLogic.Amount) -> some View {
         let symbol: String = unitSymbol(of: source)
         let per100: NewBarcodeLogic.Amount = amount(of: source, grams: 100)
+        let absent: Set<SurfaceMacro> = missing(in: source)
         let mine: String = effectiveGrams.map { amountText(of: source, grams: $0) } ?? "–"
         func column(_ title: String, _ value: NewBarcodeLogic.Amount) -> some View {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(title).font(.caption.weight(.semibold)).foregroundColor(style.secondaryText.color)
                 Text("\(value.kcal.whole) \(T("np11.kcalUnit"))").font(.subheadline.weight(.semibold)).monospacedDigit()
                 ForEach(style.macroOrder, id: \.self) { macro in
-                    Text("\(macroName(macro)) \(T("np11.macroG", macroValue(macro, value)))")
+                    Text("\(macroName(macro)) \(MissingMacros.text(macro, in: absent, else: T("np11.macroG", macroValue(macro, value))))")
                         .font(.caption).monospacedDigit()
                 }
             }
@@ -624,6 +632,14 @@ struct NewBarcodeFlowView: View {
         switch source {
         case .product: return ""
         case .own(let food): return food.servingName
+        }
+    }
+
+    /// K4: Nährwerte, die die Packung nicht nennt. Eigene Lebensmittel haben immer eigene Zahlen.
+    private func missing(in source: Source) -> Set<SurfaceMacro> {
+        switch source {
+        case .product(let product): return product.missing
+        case .own: return []
         }
     }
 

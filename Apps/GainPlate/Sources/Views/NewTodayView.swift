@@ -1221,8 +1221,13 @@ struct NewTodayView: View {
         let direct: Bool = summary != nil && onBookPending != nil
             && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
             && store.target(for: pending.id) == nil
+            // N2: nach einer Reise zählt der Kalendertag der Aufnahme.
+            && store.captured(pending.id).map { Calendar.current.isDateInToday($0) } ?? true
+        // N2: Foto nicht von eben: Tag, Mahlzeit und Uhrzeit der Aufnahme stehen vor dem Eintragen auf der Karte.
+        let target: PendingStore.Target? = store.target(for: pending.id)
+        let entryNote: String? = Z2EntryDay.photoNote(day: target?.day, slotID: target?.slotID, captured: store.captured(pending.id))
         return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
-                          hint: hint,
+                          hint: hint, entryNote: entryNote,
                           onOpen: { onOpenPending?(pending) },
                           onBook: direct ? { onBookPending?(pending) } : nil,
                           onRetry: { store.retry(pending.id) },
@@ -1230,6 +1235,7 @@ struct NewTodayView: View {
     }
 
     private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil, hint: String? = nil,
+                            entryNote: String? = nil,
                             onOpen: @escaping () -> Void, onBook: (() -> Void)? = nil, onRetry: @escaping () -> Void,
                             onRemove: @escaping () -> Void) -> some View {
         // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
@@ -1284,6 +1290,12 @@ struct NewTodayView: View {
                     if let summary {
                         Text(summary)
                             .font(.footnote)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let entryNote {
+                        Text(entryNote)
+                            .font(.footnote.weight(.semibold))
                             .foregroundColor(style.primaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1651,8 +1663,8 @@ struct NewTodayView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
         } trailing: {
-            if rowsShowNumbers {
-                Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(todayMeals.totals.kcal, estimate: todayMeals.hasEstimates)))
+            if let sum = Z2EatenHeader.sumText(kcal: todayMeals.totals.kcal, estimate: todayMeals.hasEstimates, gate: gate) {
+                Text(sum)
                     .font(.body)
                     .monospacedDigit()
                     .foregroundColor(style.secondaryText.color)

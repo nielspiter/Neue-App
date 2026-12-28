@@ -54,6 +54,9 @@ final class Meal {
     /// D245 (D55): Werte vor der ersten Änderung im Mahlzeit-Detail (Stufe 2), als JSON (`MealOriginValues`), nur lokal
     /// am Eintrag. Nil = nie geändert. Optional mit Standardwert, damit vorhandene Daten weiter laden (leichte Migration).
     var originValuesData: Data? = nil
+    /// Nachprüfung 28.12. (K9): Zeitzone, in der `date` gilt (`TimeZone.identifier`). Nach einer Reise setzt `MealZones` die
+    /// Uhrzeit um, damit Kalendertag und Uhrzeit bleiben. Leer = älterer Eintrag, wird beim nächsten Öffnen gestempelt.
+    var zoneID: String = ""
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
          origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
@@ -71,6 +74,7 @@ final class Meal {
         self.confidence = confidence
         self.photo = photo
         self.itemsData = try? JSONEncoder().encode(items)
+        self.zoneID = TimeZone.current.identifier
     }
 
     var items: [MealItem] {
@@ -139,7 +143,8 @@ extension Meal {
 
     /// „ca. 50 g“ bei einer Schätzung, sonst „52 g“ (für Einzelansicht und Teilen).
     var proteinText: String {
-        ApproxDisplay.gramsText(protein, estimate: proteinIsEstimate)
+        if missingMacros.contains(.protein) { return T("gp408.na.short") }
+        return ApproxDisplay.gramsText(protein, estimate: proteinIsEstimate)
     }
 
     /// Sicherheit des geschätzten Eiweißes: die gespeicherte eigene Stufe, nie höher als die der Kalorien; ohne
@@ -344,10 +349,12 @@ struct MealItem: Codable, Equatable, Identifiable {
     var household: String? = nil
     /// Weitere Nährwerte dieser Zutat für ihre Menge (nur aus der Datenbank); fehlt bei KI-Antworten und eigenen Zahlen.
     var micros: [String: Double]? = nil
+    /// Nachprüfung 28.12. (K4): Nährwerte ohne Angabe (`SurfaceMacro.rawValue`); nil = alle bekannt.
+    var missing: [String]? = nil
 
     enum CodingKeys: String, CodingKey {
         case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g", household = "household_measure"
-        case micros
+        case micros, missing
     }
 }
 

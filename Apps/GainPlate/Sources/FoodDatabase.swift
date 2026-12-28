@@ -31,6 +31,10 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     var nutriScore: String? = nil
     /// D46: Kennzeichen laut Open Food Facts (z. B. „en:vegan“), nur zum Ordnen der Treffer.
     var labels: [String] = []
+    /// Nachprüfung 28.12. (K4): Nährwerte, die die Datenbank oder das Etikett nicht nennt. Der Zahlenwert ist dann 0.
+    var missing: Set<SurfaceMacro> = []
+    /// Dasselbe vor einer eigenen Berichtigung (`databaseValues`).
+    var databaseMissing: Set<SurfaceMacro> = []
 
     /// Werte „von dir berichtigt“ (nur auf diesem iPhone gespeichert).
     var isUserCorrected: Bool { databaseValues != nil }
@@ -70,7 +74,8 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
         let a = self.amount(grams: amount)
         let extra = micros(amount: amount)
         return MealItem(name: displayName, grams: amount, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat,
-                        micros: extra.isEmpty ? nil : extra)
+                        micros: extra.isEmpty ? nil : extra,
+                        missing: missing.isEmpty ? nil : missing.map(\.rawValue).sorted())
     }
 
     /// Tagebuch-Eintrag für die gegessene Menge: Name mit Menge und Einheit, gebuchte Werte = Menge / 100 × Wert je 100.
@@ -214,7 +219,8 @@ enum OpenFoodFacts {
             unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
             extras: extraNutrients(n),
             nutriScore: nutriScore(p["nutriscore_grade"]),
-            labels: (p["labels_tags"] as? [String]) ?? []
+            labels: (p["labels_tags"] as? [String]) ?? [],
+            missing: MissingMacros.from(protein: num("proteins_100g"), carbs: num("carbohydrates_100g"), fat: num("fat_100g"))
         )
     }
 

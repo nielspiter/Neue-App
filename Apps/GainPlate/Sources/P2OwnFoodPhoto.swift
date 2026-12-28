@@ -116,7 +116,7 @@ struct OwnFoodPhotoSection: View {
         switch PremiumGate.estimateStart(core) {
         case .premiumNeeded:
             showPremium = true
-        case .dailyCapReached:
+        case .dailyCapReached, .notConfigured:
             showCap = true
         case .allowed:
             showScan = true

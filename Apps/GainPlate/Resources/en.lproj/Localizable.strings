@@ -336,7 +336,7 @@
 "week.title" = "Nutrition";
 "week.tab.plan" = "My plan";
 "week.tab.shopping" = "Shopping";
-"week.intro" = "Pick a day above. Portions fit your daily goal; today you can log a dish with one tap.";
+"week.intro" = "Pick a day above. Portions are calculated from your daily goal; today you can log a dish with one tap.";
 "week.log" = "Log today";
 "week.source" = "fixed Kalorama list, nutrition values from the ingredients per USDA FoodData Central, portions scaled to your daily goal";
 "week.shopping.intro" = "Everything for the whole week, amounts added up. Ticks stay on this iPhone.";
@@ -447,8 +447,8 @@
 "frequent.info" = "How “Often eaten” works";
 "diary.missingSpan" = "Still %1$@ to %2$@ kcal to your goal.";
 "diary.eaten" = "Eaten: about %1$@ to %2$@ kcal (counted %3$@).";
-"week.factor.smaller" = "Slightly smaller portions so the day lands close to your %@ kcal goal";
-"week.factor.bigger" = "Slightly bigger portions so the day lands close to your %@ kcal goal";
+"week.factor.smaller" = "Smaller portions so the day lands close to your %@ kcal goal";
+"week.factor.bigger" = "Bigger portions so the day lands close to your %@ kcal goal";
 "week.dishValues" = "%1$@ kcal · %2$@ g protein";
 "week.ingredients.hint" = "Shows the ingredients with amounts";
 "week.swap" = "Other dish";
@@ -933,7 +933,7 @@
 "recipe.logged" = "Logged";
 "recipe.open.hint" = "Opens the recipe with ingredients and steps";
 "recipe.portionGoal" = "Portion for your goal";
-"recipe.portionPlan" = "Portion from your plan, fitted to your daily goal";
+"recipe.portionPlan" = "Portion from your plan, calculated for your daily goal";
 "recipe.show" = "View recipe";
 "recipe.spices" = "Add salt, pepper and spices to taste.";
 "recipe.steps" = "Preparation";
@@ -3475,7 +3475,7 @@
 "rem6.pause.week" = "Pause for a week";
 "rem6.resume" = "Remind me again";
 "rem6.paused" = "Reminders paused until %@.";
-"rem6.pause.footer" = "No reminders arrive during the pause. Your times stay saved and apply again once you open the app.";
+"rem6.pause.footer" = "No reminders arrive during the pause. Your times stay saved and apply again afterwards.";
 "app6.question" = "How did this meal go?";
 "app6.none" = "No answer";
 "app6.easy" = "Went easily";
@@ -4531,7 +4531,7 @@
 "np13.row.legal" = "Legal";
 "np13.row.legal.d" = "Privacy, terms and where the numbers come from.";
 "np13.row.deleteAll" = "Delete all data";
-"np13.row.deleteAll.d" = "Removes everything stored on this device.";
+"np13.row.deleteAll.d" = "Removes your entries, photos and plan from this device.";
 "np13.legal.privacy" = "Privacy policy";
 "np13.legal.terms" = "Terms of use";
 "np13.legal.sources" = "Sources and methods";
@@ -4542,7 +4542,7 @@
 "np13.delete.confirmTitle" = "Delete all data?";
 "np13.delete.confirm" = "Delete everything";
 "np13.delete.cancel" = "Cancel";
-"np13.delete.message" = "All entries, weights, photos, planned meals, your plan and your settings will be removed from this device. This can't be undone.";
+"np13.delete.message" = "All entries, weights, photos, planned meals, your plan and your settings will be removed from this device. This can't be undone. What stays: values in Apple Health, saved backups and the counters for photo estimates.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Log a workout";
@@ -4589,7 +4589,7 @@
 "np11.again" = "Scan another code";
 "np11.retry" = "Try again";
 "np11.hand" = "Enter manually";
-"np11.source.package" = "Nutrition facts from the package, via Open Food Facts. Scaled to the amount you chose.";
+"np11.source.package" = "Nutrition facts from the package, via Open Food Facts (ODbL). Scaled to the amount you chose.";
 "np11.source.corrected" = "Values you corrected, kept on this iPhone and in your backup.";
 "np11.source.own" = "Your own values, scaled to the amount you chose.";
 "np11.unknown.title" = "We don't know this code yet";
@@ -6022,3 +6022,27 @@
 "gp386.details.oil" = "Nutrition, oil, ingredients";
 "gp386.details.oil.plain" = "Oil, ingredients";
 "gp383.below" = "Amount and ingredients";
+
+/* Nachpruefung 28.12. (N1): keine KI-Adresse */
+"s2.err.notConfigured.title" = "AI analysis is not available yet";
+"s2.err.notConfigured.body" = "This version of the app cannot estimate photos or text yet. Nothing was sent, counted or logged. Search, barcode and logging by hand work.";
+"rest6.notConfigured" = "AI analysis is not available in this version yet. You can pick the share above yourself.";
+
+/* Nachpruefung 28.12. (N3, K5): Wochenplan trifft das Ziel, Ausschluss Soja */
+"week.missesTarget" = "This day comes to about %1$@ kcal, your goal is %2$@ kcal. These dishes can’t get any closer. Swap a dish to change that.";
+"recipe.missesGoal" = "Not a full match: this meal would be about %@ kcal.";
+"exclude.soy" = "No soy";
+"tag.soy" = "Soy";
+"dish.coconutrice" = "Rice pudding with coconut milk and berries";
+"step.coconutrice.1" = "Bring the pudding rice to a boil with the coconut milk and 300 ml water.";
+"step.coconutrice.2" = "Let it swell over low heat for 25 minutes, stirring.";
+"step.coconutrice.3" = "Serve with berries and jam.";
+
+/* Nachpruefung 28.12. (K3, K6): Hinweise auf der Plan-Seite */
+"gp408.plan.health" = "Kalorama does not calculate for pregnancy, breastfeeding, diabetes or a medical condition. Check this daily target with your doctor first.";
+"gp408.plan.floor" = "Your calculated need is about %1$@ kcal. To keep you safe, Kalorama does not go that low, so your daily target of %2$@ kcal is higher than usual.";
+
+/* Nachpruefung 28.12. (K4): fehlender Naehrwert */
+"gp408.na.short" = "n/a";
+"gp408.na.long" = "not stated";
+"gp408.na.note" = "Not stated for this product: %@. It is not counted.";

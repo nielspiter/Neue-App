@@ -14,12 +14,17 @@ struct NewMealSummaryHeader: View {
     let isEstimate: Bool
     /// D56: Änderung gegenüber der Ausgangsmenge („−38“), nur im Mengen-Blatt.
     var kcalDelta: Double? = nil
+    /// Nachprüfung 28.12. (K4): Nährwerte ohne Angabe („keine Angabe“ statt „0 g“).
+    var missing: Set<SurfaceMacro> = []
 
     init(meal: Meal) {
-        self.init(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, isEstimate: meal.isEstimate)
+        self.init(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, isEstimate: meal.isEstimate,
+                  missing: meal.missingMacros)
     }
 
-    init(kcal: Double, protein: Double, carbs: Double, fat: Double, isEstimate: Bool, kcalDelta: Double? = nil) {
+    init(kcal: Double, protein: Double, carbs: Double, fat: Double, isEstimate: Bool, kcalDelta: Double? = nil,
+         missing: Set<SurfaceMacro> = []) {
+        self.missing = missing
         self.kcalDelta = kcalDelta
         self.kcal = kcal
         self.protein = protein
@@ -68,6 +73,12 @@ struct NewMealSummaryHeader: View {
             } else {
                 HStack(spacing: style.spacing.s) { parts }
             }
+            if let note = MissingMacros.note(missing) {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -83,8 +94,9 @@ struct NewMealSummaryHeader: View {
                 Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                 Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(stacked ? nil : 1)
             }
-            Text(isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g")
-                .font(.headline).monospacedDigit()
+            Text(MissingMacros.text(macro, in: missing,
+                                    else: isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g"))
+                .font(missing.contains(macro) ? .subheadline : .headline).monospacedDigit()
                 .foregroundColor(style.primaryText.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -60,15 +60,15 @@ Weitergabe an Datenhändler; `privacy.html` „Keine Werbung, kein Tracking“).
 | Nutzerinhalte › **Andere Nutzerinhalte** | Beschreibung statt Foto (≤ 200 Zeichen), Beschreibung zum Foto, Ergänzung „Stimmt was nicht?“, Rezepttext (≤ 600), Link zu einem Gericht (≤ 300) | ja, nur wenn der Nutzer etwas eingibt und auswertet (APP.md, fünf Zeilen) | wie oben | **angeben** (vorsichtig, F16) |
 | Gesundheit und Fitness › **Fitness** (oder „Gesundheit“) | heute noch offene kcal und Eiweiß, gerundet, nur für den Tipp beim Teller-Foto | ja, bei jeder Teller-Auswertung (APP.md Zeile „Heute noch offene kcal und Eiweiß“) | wie oben | **angeben**, Kategorie rechtlich klären (F16). Alternative ohne Angabe: die zwei Werte nicht mehr senden, das wäre eine Produktentscheidung |
 | Suchverlauf | Suchbegriff oder Strichcode-Nummer, Land als Filter | ja, direkt an Open Food Facts; ab 2 Zeichen nach 0,45 s Pause von selbst (APP.md, Zeile „Suchbegriff“; `NewSearchSheet.swift`) | bei Open Food Facts unbekannt (deren Server-Protokolle) | **angeben** (vorsichtig, F16) |
-| Kennungen › **Geräte-ID** | zufällige Kennung `X-Device-Id` aus dem Schlüsselbund | ja, an den Vermittler, nur für das Limit von 30 Anfragen je Minute | nein: nicht gespeichert, nicht protokolliert; Cloudflare-Zähler etwa 1 Minute (APP.md) | **nicht angeben**: Zählung in Echtzeit. Hinweis: die Kennung bleibt im Schlüsselbund, auch nach Löschen der App (APP.md, 8.12.) |
+| Kennungen › **Geräte-ID** | zufällige Kennung `X-Device-Id` aus dem Schlüsselbund | ja, an den Vermittler, nur für das Limit von 30 Anfragen je Minute | nein: nicht gespeichert, nicht protokolliert; Cloudflare-Zähler etwa 1 Minute (APP.md) | **angeben** (seit 28.12. auch in `PrivacyInfo.xcprivacy`, beides muss gleich sein). Hinweis: die Kennung bleibt im Schlüsselbund, auch nach Löschen der App (APP.md, 8.12.) |
 | Standort › Ungefährer Standort | IP-Adresse sehen Vermittler und Open Food Facts technisch; Region `DE` nimmt nur der Vermittler an | technisch ja | Vermittler: nein; Open Food Facts: unbekannt | **nicht angeben**: keine Standortbestimmung durch die App. Rechtlich mitprüfen (F16) |
 | Käufe › Kaufverlauf | Abos | nur über Apple, wir erhalten keine Zahlungsdaten (`privacy.html` „Käufe“) | – | **nicht angeben** (Apple verarbeitet) |
 | Diagnose (Absturzdaten, Leistung) | – | GainPlate enthält keine Analyse- oder Absturz-Werkzeuge (`privacy.html`) | – | **nicht angeben**. Apples eigene Absturzberichte zählen nicht |
 | Gesundheit (Apple Health), Körperwerte, Gewicht, Zyklus | Lesen/Schreiben in Health, SwiftData | nein, nur auf dem iPhone (APP.md „Bleibt auf dem Gerät“) | – | **nicht angeben** |
 | Kontaktinfos, Finanzinfos, Kontakte, Browserverlauf, Sensible Infos | – | nein | – | **nicht angeben** |
 
-Kurz: **„Erfasste Daten“ = Fotos oder Videos, Andere Nutzerinhalte, Fitness (oder Gesundheit), Suchverlauf.** Alle für
-App-Funktionalität, nicht verknüpft, kein Tracking. Ob die vier „erfasst“ sind oder nach Apples Ausnahme für Daten in
+Kurz: **„Erfasste Daten“ = Fotos oder Videos, Andere Nutzerinhalte, Fitness (oder Gesundheit), Suchverlauf, Geräte-ID.** Alle für
+App-Funktionalität, nicht verknüpft, kein Tracking. Ob die fünf „erfasst“ sind oder nach Apples Ausnahme für Daten in
 Echtzeit entfallen, ist F16.
 
 ### 2.3 Vor dem Eintragen prüfen

@@ -131,6 +131,24 @@ struct GainPlan: Codable, Equatable {
         }
     }
 
+    /// Gewicht, mit dem Eiweiß je kg gerechnet wird: beim Abnehmen höchstens bei BMI 25, sonst höchstens bei BMI 30.
+    static func proteinReferenceKg(weight: Double, heightCm: Double, losing: Bool = false) -> Double {
+        min(weight, (losing ? 25 : RecompGoal.raiseBelowBMI) * pow(heightCm / 100, 2))
+    }
+
+    /// Nachprüfung 28.12. (K6): Hebt eine Untergrenze das Tagesziel über die üblichen 5 bis 15 % Plus (Halten: 5 %)? Dann der
+    /// gerechnete Bedarf, damit die Plan-Seite den Grund nennt. Sonst `nil`.
+    func needBelowLowestTarget() -> Double? {
+        guard !isLosing else { return nil }
+        let raw: Double = GainPlan.bmr(sex: sex, weight: startWeight, heightCm: heightCm, age: age)
+        let need: Double = raw * activityFactor
+        let floor: Double = (raw * KcalFloor.standard.factor / 10).rounded() * 10
+        let lowest: Double = max(floor, LoseRules.absoluteFloor(sex), ProgramRules.kcalRange.lowerBound)
+        let usual: Double = isMaintaining ? 1.05 : 1.15
+        guard need > 0, need < lowest, kcalTarget > (need * usual).rounded(.up) + 5 else { return nil }
+        return need
+    }
+
     /// `rangeSurplus` (GP-0312, hängt an `gp.targetRangeOn`): beim Zunehmen liegt das Tagesziel in der Mitte des
     /// Sollbereichs (`Z2TargetRange.planSurplus`), damit Plan und Bereich aus derselben Quelle kommen. Ohne Schalter
     /// ändert sich keine Zahl.
@@ -212,7 +230,9 @@ struct GainPlan: Codable, Equatable {
                                                    protection: bmi < EffectProtection.protectionBelowBMI || ed, rangeOn: rangeSurplus)
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
-        let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
+        // Nachprüfung 28.12. (K7): sonst höchstens bis zum Gewicht bei BMI 30 (`RecompGoal.raiseBelowBMI`, Quelle dort): Die
+        // Quellen nennen g je kg für Menschen mit üblichem Gewicht; 142 kg ergaben vorher 257 g am Tag.
+        let proteinKg: Double = Self.proteinReferenceKg(weight: weight, heightCm: height, losing: goal == .lose)
         // Körperumbau: Eiweiß je kg auf der vorhandenen höheren Stufe nur ohne Schutzfall, mit „Nichts davon“ bei der
         // Gesundheitsfrage und unter BMI 30 (`RecompGoal.raisesProtein`); sonst wie Halten. kcal und Fett wie beim Halten.
         // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).

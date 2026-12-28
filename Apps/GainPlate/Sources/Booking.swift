@@ -166,6 +166,8 @@ final class BookingDraft {
     private(set) var timeChosen: Bool
     /// Anderer Aufnahmetag (Mediathek): nur angeboten, nie still gesetzt.
     var offeredDay: Date?
+    /// Nachprüfung 28.12. (N2): Uhrzeit im Kopf mit nennen (das Foto ist nicht von eben).
+    var showsTime = false
 
     init(day: Date? = nil, slotID: String? = nil, time: Date? = nil, mode: BookingMode = .log, planItemID: UUID? = nil,
          planDay: Date? = nil, now: Date = .now, slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) {
@@ -255,9 +257,12 @@ final class BookingDraft {
         return day.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
     }
 
+    /// „, 19:30“, wenn das Foto nicht von eben ist; sonst leer.
+    var timeSuffix: String { showsTime ? ", " + time.formatted(date: .omitted, time: .shortened) : "" }
+
     /// Kopf „Für: Heute · Mittag“.
     func headerText(now: Date = .now, slots: [MealSlotDef] = MealSlots.load()) -> String {
-        T("book4.for", BookingDraft.dayText(day, now: now), MealSlots.title(forID: slotID, in: slots))
+        T("book4.for", BookingDraft.dayText(day, now: now), MealSlots.title(forID: slotID, in: slots)) + timeSuffix
     }
 }
 
@@ -996,8 +1001,11 @@ extension Plate {
 enum PhotoTarget {
     static var day: Date?
     static var slotID: String?
+    /// Nachprüfung 28.12. (N2): Zeitpunkt der Aufnahme, wenn das Ergebnis aus einer Karte geöffnet wird; sonst gilt jetzt.
+    static var captured: Date?
 
-    static func set(day: Date?, slotID: String?) {
+    static func set(day: Date?, slotID: String?, captured: Date? = nil) {
+        self.captured = captured
         self.day = day
         self.slotID = slotID
     }
@@ -1007,6 +1015,7 @@ enum PhotoTarget {
         let out: (day: Date?, slotID: String?) = (day, slotID)
         day = nil
         slotID = nil
+        captured = nil
         return out
     }
 }

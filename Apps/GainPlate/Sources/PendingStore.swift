@@ -17,6 +17,8 @@ struct PendingStore {
         var output: MealAnalysis
         var imageCount: Int
         var target: Target? = nil
+        /// Nachprüfung 28.12. (N2): Zeitzone der Aufnahme; fehlt bei älteren Sicherungen.
+        var zone: String? = nil
     }
 
     struct Loaded {
@@ -37,7 +39,7 @@ struct PendingStore {
     private func entryFolder(_ id: UUID) -> URL { folder.appendingPathComponent(id.uuidString, isDirectory: true) }
 
     @discardableResult
-    func save(id: UUID, started: Date, output: MealAnalysis, jpegs: [Data], target: Target? = nil) -> Bool {
+    func save(id: UUID, started: Date, output: MealAnalysis, jpegs: [Data], target: Target? = nil, zone: String? = nil) -> Bool {
         let dir = entryFolder(id)
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -48,7 +50,8 @@ struct PendingStore {
             for (index, jpeg) in jpegs.enumerated() {
                 try jpeg.write(to: dir.appendingPathComponent("\(index).jpg"), options: [.atomic, .completeFileProtection])
             }
-            let meta = Saved(id: id, started: started, output: output, imageCount: jpegs.count, target: target)
+            let meta = Saved(id: id, started: started, output: output, imageCount: jpegs.count, target: target,
+                             zone: zone)
             try JSONEncoder().encode(meta).write(to: dir.appendingPathComponent("meta.json"),
                                                   options: [.atomic, .completeFileProtection])
             return true

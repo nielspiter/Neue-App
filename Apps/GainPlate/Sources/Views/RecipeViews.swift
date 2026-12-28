@@ -144,6 +144,12 @@ struct RecipeListSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(T("gp371.recipe.line", (dish.kcal * factor(dish)).whole, dish.minutes))
                         .font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
+                    if filter.fitsMe, let target = kcalTarget, let wanted = RecipeFilter.missedShare(for: dish, kcalTarget: target) {
+                        Text(T("recipe.missesGoal", wanted.whole))
+                            .font(.caption).foregroundStyle(Color.surfaceSecondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -192,6 +198,12 @@ struct RecipeDetailView: View {
                             .font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                         PlanMacroRow(kcal: dish.kcal * route.factor, protein: dish.protein * route.factor,
                                      carbs: dish.carbs * route.factor, fat: dish.fat * route.factor)
+                        if route.forGoal, let target = planStore.plan?.kcalTarget,
+                           let wanted = RecipeFilter.missedShare(for: dish, kcalTarget: target) {
+                            Text(T("recipe.missesGoal", wanted.whole))
+                                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 SurfaceOrCard(padding: GPSpace.outer) {

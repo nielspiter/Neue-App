@@ -311,7 +311,7 @@ Neu ab Werk (Stufe 2 von Video 10):
   Quelle der Gerichte: die Wochenplan-Gerichte (`PlanDish.all` 76, `PlanDish.leanMore` 32, zusammen 108). Jede Zutat wird
   über die FDC-Nummer genau einem Eintrag in `Resources/BasicFoods.json` zugeordnet; Werte nur aus BasicFoods (USDA
   FoodData Central, SR Legacy 2018-04), Mengen aus dem Rezept der App, eine Portion = das ganze Rezept, Menge beim
-  Eintragen änderbar (Portions-Bestätigung wie bei eigenen Gerichten). Alle 108 Gerichte drin, keines weggelassen (seit dem
+  Eintragen änderbar (Portions-Bestätigung wie bei eigenen Gerichten). Alle 109 Gerichte drin, keines weggelassen (seit dem
   USDA-Lauf 48668235115 mit den 10 fehlenden Grundlebensmitteln; fehlt künftig eine Zutat, bleibt das Gericht weg, keine
   Schätzung). Ein Hinweis einmal unter der Liste: „Mengen: unser Rezept, Werte: USDA.“ Leichtere
   Gerichte stehen ohne Kennzeichnung wie alle anderen in der Liste (kein Angebot zum Abnehmen). Ohne Netz, kein Suchwort
@@ -327,7 +327,7 @@ Neu ab Werk (Stufe 2 von Video 10):
 Erledigt (F18, USDA-Lauf 48668235115): die 10 fehlenden Grundlebensmittel (`beans` → `kidneybeanscanned`, `cocoa` →
 `cocoa`, `nuts` → `mixednuts`, `peas` → `peasfrozen`, `pesto` → `pesto`, `puddingrice` → `puddingrice`, `quark` →
 `cottagecheesedry`, `spaetzle` → `eggnoodlesdry`, `turkey` → `turkeybreastraw`, `wraps` → `flourtortilla`, jeweils dieselbe
-FDC-Nummer wie in `Ingredients.json`) stehen in `BasicFoods.json` (475 Einträge); alle 108 Gerichte sind in `Dishes.json`.
+FDC-Nummer wie in `Ingredients.json`) stehen in `BasicFoods.json` (475 Einträge); alle 109 Gerichte sind in `Dishes.json`.
 
 Neu ab Werk (Stufe 3 von Video 10):
 - Fortschritt (H25–H29), nur Testversion (neue Oberfläche, Stufe 2): 1) „Dein Ziel“: groß, was noch fehlt („Noch … kg
@@ -636,3 +636,20 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Dunkel:** Die Kante herausgezogener Stücke ist blaugrau statt fast weiß. **Fotoknopf:** neun Punkt Luft zum Text darüber.
 - **Zustimmung:** dunkelblaue Schrift, gerollter Text läuft oben weich aus (`z2ConsentLook`).
 - **Beispielbilder:** `demo-scan.jpg` und `demo-teller.jpg` neu, mit sauberem Rand der Schale.
+
+## Nachprüfung 28.12.2026: N1 bis N3, K1 bis K11
+
+- **KI-Adresse fehlt (N1):** ehrliche Meldung auf allen Wegen (Foto, Text, Gericht, Reste, Entscheidung), nichts wird eingetragen oder
+  gezählt. Das Beispiel gibt es nur für Bildschirmfotos (`DemoAnswer.isAllowed`).
+- **Aufnahmezeit (N2, K9):** Die Karte merkt sich Zeitpunkt und Zeitzone der Aufnahme; „Eintrag für: …“ steht auf der Karte und ist änderbar.
+  Einträge merken sich ihre Zeitzone (`Meal.zoneID`) und behalten nach einer Reise Kalendertag und Uhrzeit (`MealZones`). Wiegungen,
+  Körpermaße und Wasser noch nicht.
+- **Wochenplan und „Passt zu mir“ (N3):** Portionen von 0,25 bis 2, Abweichung höchstens 10 %, sonst wird es gesagt. Ausschluss Soja (K5).
+- **Fragebogen (K3):** Schwangerschaft, Stillzeit, Diabetes und Erkrankungen werden bei jedem Ziel gefragt. „Trifft zu“ gibt auf dem Plan den
+  Hinweis, das Tagesziel vorher ärztlich zu klären.
+- **Fehlender Nährwert (K4):** „keine Angabe“ in Suche, Strichcode, Etikett und Eintrag, nie „0 g“ (`MissingMacros`). Tagessumme und Tabelle
+  rechnen ihn weiter mit 0.
+- **Plan (K6, K7):** Hebt die Untergrenze das Ziel über das Übliche, nennt die Plan-Seite den Grund. Eiweiß rechnet höchstens mit dem
+  Gewicht bei BMI 30.
+- **Datenschutz (K1, K2):** Geräte-Kennung in `PrivacyInfo.xcprivacy`, Store-Angaben und Datenschutzseite; „Löschen“ sagt, was bleibt
+  (Schlüsselbund, Apple Health, Sicherungen).

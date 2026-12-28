@@ -93,6 +93,17 @@ enum EstimateStart: Equatable {
     case premiumNeeded
     /// Premium, aber die faire Tagesgrenze ist erreicht: neutraler Satz, kein Kaufhinweis.
     case dailyCapReached
+    /// Nachprüfung 28.12. (N1): In diesem Stand ist keine Adresse der KI-Auswertung hinterlegt. Ehrlicher Satz und die Wege
+    /// ohne KI; nichts wird geschätzt, gezählt oder verkauft.
+    case notConfigured
+}
+
+/// Beispiel-Ergebnis (`DemoMeal.json`): nur für automatische Bildschirmfotos und Bedien-Tests (`-shotStage`). Sonst sähe ein
+/// Stand ohne KI-Adresse bei jedem Foto wie eine echte Auswertung aus und ließe sich eintragen (Nachprüfung 28.12., N1).
+enum DemoAnswer {
+    static func isAllowed(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: "shotStage") != nil
+    }
 }
 
 /// Die eine Stelle, die über Premium entscheidet. Liest den Zugang aus dem Kern (`Purchases`), ändert ihn nie.
@@ -146,10 +157,16 @@ enum PremiumGate {
         core.purchases.hasAccess || premiumForShots
     }
 
+    /// Kann die Auswertung antworten? Nur mit hinterlegter Adresse oder (Bildschirmfotos) mit dem Beispiel.
+    static func canAnswer(_ analysis: AnalysisClient) -> Bool {
+        analysis.proxy.isConfigured || analysis.demoResult != nil
+    }
+
     /// Start einer Schätzung mit dem Zähler dieses iPhones.
     @MainActor
     static func estimateStart(_ core: CoreServices, quota: EstimateQuota = .standard, now: Date = .now) -> EstimateStart {
-        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now), inTrial: TrialStatus.isInTrial)
+        guard canAnswer(core.analysis) else { return .notConfigured }
+        return estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now), inTrial: TrialStatus.isInTrial)
     }
 
     /// Grenze, die heute für dieses iPhone gilt.

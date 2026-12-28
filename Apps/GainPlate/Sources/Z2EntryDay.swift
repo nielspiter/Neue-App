@@ -17,6 +17,32 @@ enum Z2EntryDay {
                      calendar: calendar)
     }
 
+    /// Nachprüfung 28.12. (N2): Entwurf eines Foto-Ergebnisses. Es zählt der Zeitpunkt der Aufnahme (Tag, Mahlzeit, Uhrzeit),
+    /// nicht der des Öffnens; ohne Aufnahmezeit (Ergebnis direkt nach dem Foto) wie bisher jetzt. Nie in der Zukunft.
+    static func photoDraft(day: Date?, slotID: String?, captured: Date?, now: Date = .now,
+                           slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> BookingDraft {
+        guard let captured else { return BookingDraft(day: day, slotID: slotID, now: now, slots: slots, calendar: calendar) }
+        let slot: String = slotID ?? MealSlots.slot(for: captured, in: slots, calendar: calendar).id
+        let draft = BookingDraft(day: day, slotID: slot, now: min(captured, now), slots: slots, calendar: calendar)
+        draft.showsTime = isEarlier(captured: captured, now: now) || day != nil
+        return draft
+    }
+
+    /// Ab dieser Zeit seit dem Foto nennt die Karte Tag, Mahlzeit und Uhrzeit vor dem Eintragen.
+    static let earlierAfter: TimeInterval = 10 * 60
+
+    static func isEarlier(captured: Date, now: Date = .now) -> Bool { abs(now.timeIntervalSince(captured)) >= earlierAfter }
+
+    /// Zeile auf der fertigen Karte: „Eintrag für: Gestern · Abendessen, 19:30“; bei einem Foto von eben keine.
+    static func photoNote(day: Date?, slotID: String?, captured: Date?, now: Date = .now,
+                          slots: [MealSlotDef] = MealSlots.load(), calendar: Calendar = .current) -> String? {
+        let draft = photoDraft(day: day, slotID: slotID, captured: captured, now: now, slots: slots, calendar: calendar)
+        guard draft.showsTime else { return nil }
+        let target: String = T("astra2.res.receipt.target", BookingDraft.dayText(draft.day, now: now, calendar: calendar),
+                               MealSlots.title(forID: draft.slotID, in: slots))
+        return T("gp371.entry.day", target + draft.timeSuffix)
+    }
+
     /// „Eintrag für: Gestern“; für heute kein Hinweis.
     static func note(day: Date?, now: Date = .now, calendar: Calendar = .current) -> String? {
         guard let day = target(chosen: day, now: now, calendar: calendar) else { return nil }

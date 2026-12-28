@@ -58,7 +58,7 @@ final class Z2Gp0355bDishValuesTests: XCTestCase {
         XCTAssertEqual(dishes.source, basics.source, "dieselbe Quelle wie die Grundlebensmittel")
         XCTAssertEqual(dishes.basis, "BasicFoods.json")
         let byID = Dictionary(basics.foods.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        XCTAssertEqual(dishes.dishes.count, 108)
+        XCTAssertEqual(dishes.dishes.count, 109)
         for dish in dishes.dishes {
             XCTAssertFalse(dish.ingredients.isEmpty, dish.id)
             var kcal = 0.0, protein = 0.0, carbs = 0.0, fat = 0.0, grams = 0.0
@@ -88,7 +88,7 @@ final class Z2Gp0355bDishValuesTests: XCTestCase {
         let basicFdc = Dictionary(basics.foods.map { ($0.id, $0.fdcId) }, uniquingKeysWith: { first, _ in first })
         let ingredientFdc = Dictionary(ingredients.ingredients.map { ($0.id, $0.fdcId) }, uniquingKeysWith: { first, _ in first })
         let plan: [PlanDish] = PlanDish.all  // enthält `leanMore` schon (WeekPlan.swift: `] + leanMore`)
-        XCTAssertEqual(plan.count, 108)
+        XCTAssertEqual(plan.count, 109)
         let included = Set(dishes.dishes.map(\.id))
         let omitted = Set(dishes.omitted.map(\.id))
         XCTAssertTrue(included.isDisjoint(with: omitted))
@@ -111,7 +111,7 @@ final class Z2Gp0355bDishValuesTests: XCTestCase {
                 XCTAssertFalse(usable.contains(fdc), "\(id) gibt es doch in BasicFoods")
             }
         }
-        // GP-0355 USDA-Lauf: die 10 fehlenden Grundlebensmittel sind da, alle 108 Gerichte drin, keines weggelassen.
+        // GP-0355 USDA-Lauf: die 10 fehlenden Grundlebensmittel sind da, alle 109 Gerichte drin, keines weggelassen.
         XCTAssertEqual(missing, [])
         XCTAssertTrue(dishes.omitted.isEmpty)
         XCTAssertEqual(included, Set(plan.map(\.id)))
@@ -130,7 +130,7 @@ final class Z2Gp0355bDishValuesTests: XCTestCase {
     func testAppDecoderReadsTheSameFile() throws {
         let data = try Data(contentsOf: root.appendingPathComponent("Resources/Dishes.json"))
         let decoded = Z2Dishes.decode(data)
-        XCTAssertEqual(decoded.count, 108)
+        XCTAssertEqual(decoded.count, 109)
         XCTAssertEqual(Set(decoded.map(\.id)).count, decoded.count, "jede Kennung einmal")
         XCTAssertTrue(decoded.allSatisfy { $0.kcal > 0 && !$0.de.isEmpty && !$0.en.isEmpty })
         XCTAssertEqual(Z2Dishes.decode(Data("{}".utf8)), [], "kaputte Datei: keine Gerichte statt geschätzter")

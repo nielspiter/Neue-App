@@ -5,7 +5,7 @@ import Foundation
 /// vorgeschlagen. Eintragen bleibt frei (was gegessen wurde, darf immer ins Tagebuch).
 /// Gespeichert nur auf dem iPhone (`UserDefaults`), getrennt vom Plan, damit ein neuer Fragebogen die Auswahl nicht löscht.
 enum FoodExclusion: String, CaseIterable, Identifiable, Hashable {
-    case meat, fish, dairy, gluten, nuts, eggs
+    case meat, fish, dairy, gluten, nuts, eggs, soy
 
     var id: String { rawValue }
     var title: String { T("exclude.\(rawValue)") }
@@ -21,6 +21,7 @@ enum FoodExclusion: String, CaseIterable, Identifiable, Hashable {
         case .gluten: return DishTag.ingredients[.gluten] ?? []
         case .nuts: return DishTag.ingredients[.nuts] ?? []
         case .eggs: return DishTag.ingredients[.eggs] ?? []
+        case .soy: return DishTag.ingredients[.soy] ?? []
         }
     }
 

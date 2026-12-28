@@ -65,7 +65,7 @@
 3k-rezepte -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2
 3l-rezept -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
 3m-plan-tag -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -weekDay 2
-1b-alter -shotStage 0 -shotQuestion 3
+1b-alter -shotStage 0 -shotQuestion 4
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 9b-verlauf-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
@@ -307,7 +307,7 @@ privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 4
 privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 7
 privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 8
 privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 13
-privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 13
+privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 14
 privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
 privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
@@ -456,7 +456,7 @@ privat-gp0152-wiegungen-leer-s2-hell -shotStage 2 -seedDemo YES -newSurface YES 
 privat-gp0152-plan-s1-hell -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 NO
 privat-gp0152-plan-s2-hell -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-gp0152-willkommen-s2-hell -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
-privat-gp0152-frage-verbrannt-s2-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 17
+privat-gp0152-frage-verbrannt-s2-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 18
 privat-gp0152-schutz-heute-aktivitaet-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-gp0152-schutz-training-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -shotNewTraining YES
 privat-gp0152-schutz-gewichtsverlauf-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -startTab progress
@@ -482,7 +482,7 @@ privat-gp0152-wiegungen-leer-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YE
 privat-gp0152-plan-s1-dunkel -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 NO
 privat-gp0152-plan-s2-dunkel -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-gp0152-willkommen-s2-dunkel -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
-privat-gp0152-frage-verbrannt-s2-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 17
+privat-gp0152-frage-verbrannt-s2-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 18
 light
 
 # GP-0056 (D226) Fehlerzustände in Stufe 2: kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt. Vorher = Stufe 1, nachher = Stufe 2.
@@ -763,13 +763,13 @@ light
 privat-gp0114-mut-hell -shotStage 0 -newSurface YES -shotQuestion 2
 privat-gp0114-apps-hell -shotStage 0 -newSurface YES -shotQuestion 9
 privat-gp0114-hindernisse-hell -shotStage 0 -newSurface YES -shotQuestion 10
-privat-gp0114-health-hell -shotStage 0 -newSurface YES -shotQuestion 14
+privat-gp0114-health-hell -shotStage 0 -newSurface YES -shotQuestion 15
 privat-gp0114-hindernisse-xxxl -shotStage 0 -newSurface YES -shotQuestion 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 privat-gp0114-mut-dunkel -shotStage 0 -newSurface YES -shotQuestion 2
 privat-gp0114-apps-dunkel -shotStage 0 -newSurface YES -shotQuestion 9
 privat-gp0114-hindernisse-dunkel -shotStage 0 -newSurface YES -shotQuestion 10
-privat-gp0114-health-dunkel -shotStage 0 -newSurface YES -shotQuestion 14
+privat-gp0114-health-dunkel -shotStage 0 -newSurface YES -shotQuestion 15
 light
 # GP-0120 Seiten „Sprache“ und „Woher“ im Fragebogen der neuen Oberfläche, nur Stufe 2 (-surfaceStage2 YES), je hell und dunkel,
 # „Woher“ auch mit größter Schrift. Nummern mit Stufe 2 ohne gewähltes Ziel: 1 Sprache, 10 Woher.

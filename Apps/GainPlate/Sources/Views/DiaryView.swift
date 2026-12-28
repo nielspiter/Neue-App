@@ -999,7 +999,8 @@ struct MealDetailView: View {
                             // GP-0131 (Nr. 74): Plakette mit der Änderung seit dem Öffnen.
                             NewMealSummaryHeader(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
                                                  isEstimate: meal.isEstimate,
-                                                 kcalDelta: Z2EntryAmount.kcalDelta(now: meal.kcal, atOpen: kcalAtOpen))
+                                                 kcalDelta: Z2EntryAmount.kcalDelta(now: meal.kcal, atOpen: kcalAtOpen),
+                                                 missing: meal.missingMacros)
                         } else {
                             NewMealSummaryHeader(meal: meal)
                         }

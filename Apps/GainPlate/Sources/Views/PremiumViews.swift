@@ -241,6 +241,7 @@ struct PremiumExplainSheet: View {
 
 /// Faire Tagesgrenze erreicht: neutral, kein Zähler, kein Kaufhinweis.
 struct DailyCapSheet: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     var onManual: (() -> Void)? = nil
@@ -250,20 +251,20 @@ struct DailyCapSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: "moon.stars")
+                Image(systemName: Z2ErrorStates.symbol(missingService ? .notConfigured : .dailyLimit))
                     .font(.largeTitle)
                     .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 // GP-0103 (D273): in Stufe 2 Karte mit Überschrift und einem ehrlichen Satz (`Z2ErrorStates`), sonst wie bisher.
-                if Z2ErrorStates.isOn() {
+                if missingService || Z2ErrorStates.isOn() {
                     // GP-0143 (D297): Stufe 2 als Karte mit Schatten, Sätze unverändert.
                     VStack(alignment: .leading, spacing: SurfaceStyle.current.spacing.s) {
-                        Text(T(Z2ErrorStates.titleKey(.dailyLimit)))
+                        Text(T(missingService ? Z2ErrorStates.titleKey(.notConfigured) : Z2ErrorStates.titleKey(.dailyLimit)))
                             .font(GPText.section.font)
                             .foregroundColor(SurfaceStyle.current.primaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T(Z2ErrorStates.bodyKey(.dailyLimit)))
+                        Text(T(missingService ? Z2ErrorStates.bodyKey(.notConfigured) : Z2ErrorStates.bodyKey(.dailyLimit)))
                             .font(GPText.body.font)
                             .foregroundColor(SurfaceStyle.current.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
@@ -305,6 +306,9 @@ struct DailyCapSheet: View {
         // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
         .gpFormSheet()
     }
+
+    /// Nachprüfung 28.12. (N1): Dasselbe Blatt nennt den wahren Grund, wenn gar keine Auswertung hinterlegt ist.
+    private var missingService: Bool { !PremiumGate.canAnswer(core.analysis) }
 
     private var detents: Set<PresentationDetent> {
         if onWay == nil { return [.medium] }

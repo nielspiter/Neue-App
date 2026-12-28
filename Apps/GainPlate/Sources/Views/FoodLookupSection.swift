@@ -90,9 +90,7 @@ struct FoodLookupSection: View {
                             }
                         }
                         Spacer()
-                        Text(product.unit == .milliliters
-                             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
-                             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
+                        Text(product.per100Text)
                             .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                             .multilineTextAlignment(.trailing)
                     }
@@ -256,7 +254,8 @@ struct PortionSheet: View {
                     Section {
                         let head = NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
                                                         fat: amount.fat, isEstimate: false,
-                                                        kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
+                                                        kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal,
+                                                        missing: product.missing)
                         if stage2Amounts {
                             // GP-0098 (D268, Stufe 2): zweite wischbare Karte Ballaststoffe/Zucker/Natrium.
                             Z2FoodDetailHeader(head: head, micros: product.micros(amount: grams ?? 0), grams: grams,
@@ -424,7 +423,7 @@ struct PortionSheet: View {
         if Z2AmountFirst.canAdd(grams) {
             Section {
                 Z2FoodDetailHeader(head: NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
-                                                              fat: amount.fat, isEstimate: false),
+                                                              fat: amount.fat, isEstimate: false, missing: product.missing),
                                    micros: product.micros(amount: grams ?? 0), grams: grams,
                                    showsTargets: ProtectionGate.showsNumbers(.nutrients, GateState.current(plan: planStore?.plan)))
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
@@ -494,14 +493,11 @@ struct PortionSheet: View {
         let fromLabel = product.isFromLabel
         return Section {
             row(T("macro.kcal"), "\(Int(amount.kcal)) kcal", sub: false)
-            row(T("macro.protein"), "\(Int(amount.protein)) g", sub: false)
-            if !fromLabel || product.carbs100 > 0 {
-                row(T("macro.carbs"), "\(Int(amount.carbs)) g", sub: false)
-            }
+            // K4: Fehlt ein Wert, steht „keine Angabe“ da, nie „0 g“.
+            row(T("macro.protein"), MissingMacros.text(.protein, in: product.missing, else: "\(Int(amount.protein)) g"), sub: false)
+            row(T("macro.carbs"), MissingMacros.text(.carbs, in: product.missing, else: "\(Int(amount.carbs)) g"), sub: false)
             ForEach(product.nutrients(in: .carbs)) { n in row(n.label, n.text(amount: g), sub: true) }
-            if !fromLabel || product.fat100 > 0 {
-                row(T("macro.fat"), "\(Int(amount.fat)) g", sub: false)
-            }
+            row(T("macro.fat"), MissingMacros.text(.fat, in: product.missing, else: "\(Int(amount.fat)) g"), sub: false)
             ForEach(product.nutrients(in: .fat)) { n in row(n.label, n.text(amount: g), sub: true) }
             ForEach(product.nutrients(in: .other)) { n in row(n.label, n.text(amount: g), sub: false) }
         } header: {
@@ -703,6 +699,7 @@ extension FoodProduct {
     static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
         FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
                     protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: v.servingGrams,
-                    extras: LabelReader.extras(v))
+                    extras: LabelReader.extras(v),
+                    missing: MissingMacros.from(protein: v.protein, carbs: v.carbs, fat: v.fat))
     }
 }

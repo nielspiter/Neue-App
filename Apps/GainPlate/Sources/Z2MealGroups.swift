@@ -1,5 +1,14 @@
 import Foundation
 
+/// Überschrift „Gegessen“ auf „Heute“ (GP-0374): Die Tagessumme daneben wird mit vorgelesen. Im Schutzfall und bei „wenige
+/// Zahlen“ gibt es sie nicht, auch nicht für die Sprachausgabe (Nachprüfung 28.12., `Z2Da0027A11yTests`).
+enum Z2EatenHeader {
+    static func sumText(kcal: Double, estimate: Bool, gate: GateState) -> String? {
+        guard EntryNumbers.inRows(gate) else { return nil }
+        return T("nt3.row.kcal", ApproxDisplay.kcalNumber(kcal, estimate: estimate))
+    }
+}
+
 /// GP-0125 (D287): „Heute“ in Stufe 2 zeigt alle vier Mahlzeiten (Frühstück, Mittag, Abend, Zwischendurch) als ruhige
 /// Kopfzeilen; eine leere Mahlzeit hat nur ein kleines Plus, das „Eintragen“ mit vorgewähltem Platz öffnet. Rein rechnend,
 /// ohne Oberfläche. Die Gruppierung selbst bleibt `TodayTimeGroups` (GP-0034); hier nur die leeren Gruppen dazu.

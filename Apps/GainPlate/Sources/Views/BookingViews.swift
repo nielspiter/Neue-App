@@ -63,7 +63,7 @@ struct BookingHeader: View {
         let slot: String = MealSlots.title(forID: draft.slotID, in: slots)
         let style: SurfaceStyle = SurfaceStyle.current
         return HStack(spacing: 6) {
-            Text(Calendar.current.isDateInToday(draft.day) ? slot : BookingDraft.dayText(draft.day) + ", " + slot)
+            Text(Calendar.current.isDateInToday(draft.day) ? slot + draft.timeSuffix : BookingDraft.dayText(draft.day) + ", " + slot + draft.timeSuffix)
                 .font(.body.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

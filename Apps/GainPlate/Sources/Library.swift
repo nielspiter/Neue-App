@@ -172,7 +172,7 @@ extension MealItem {
         let f = max(factor, 0)
         // Weitere Nährwerte gehen anteilig mit (G-30): sonst verlöre eine halbe Portion ihre Vitamine.
         return MealItem(name: name, grams: grams * f, kcal: kcal * f, protein: protein * f, carbs: carbs * f, fat: fat * f,
-                        household: nil, micros: micros.map { NutrientStorage.scale($0, f) })
+                        household: nil, micros: micros.map { NutrientStorage.scale($0, f) }, missing: missing)
     }
 
     /// Dieselbe Zutat mit neuer Grammzahl; Werte gehen anteilig mit. Ohne alte Grammzahl unverändert.

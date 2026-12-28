@@ -134,7 +134,7 @@ struct PhotoModeSection: View {
         switch PremiumGate.estimateStart(core) {
         case .premiumNeeded:
             premiumInfo = item.premiumFeature
-        case .dailyCapReached:
+        case .dailyCapReached, .notConfigured:
             showCap = true
         case .allowed:
             mode = item
@@ -390,7 +390,7 @@ struct RecipeImportView: View {
         case .premiumNeeded:
             showPremium = true
             return false
-        case .dailyCapReached:
+        case .dailyCapReached, .notConfigured:
             showCap = true
             return false
         case .allowed:

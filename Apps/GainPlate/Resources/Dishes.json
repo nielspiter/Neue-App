@@ -1561,6 +1561,35 @@
    "fat": 7.2
   },
   {
+   "id": "coconutrice",
+   "slot": "breakfast",
+   "de": "Milchreis mit Kokosmilch und Beeren",
+   "en": "Rice pudding with coconut milk and berries",
+   "ingredients": [
+    {
+     "id": "puddingrice",
+     "grams": 90.0
+    },
+    {
+     "id": "coconutmilk",
+     "grams": 100.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "jam",
+     "grams": 30.0
+    }
+   ],
+   "grams": 320.0,
+   "kcal": 634.6,
+   "protein": 8.7,
+   "carbs": 102.5,
+   "fat": 22.1
+  },
+  {
    "id": "lentilcurry",
    "slot": "lunch",
    "de": "Rotes Linsen-Curry mit Reis",

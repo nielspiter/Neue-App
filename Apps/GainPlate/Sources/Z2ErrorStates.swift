@@ -16,6 +16,8 @@ enum Z2ErrorKind: String, CaseIterable, Equatable {
     case photoUnclear
     /// GP-0103 (D273): Die faire Tagesgrenze der Schätzungen ist erreicht (Foto-Auswertung gesperrt, Suche und Hand gehen).
     case dailyLimit
+    /// Nachprüfung 28.12. (N1): keine Adresse der KI-Auswertung hinterlegt; nichts wurde verschickt oder gezählt.
+    case notConfigured
 }
 
 /// Nächster Schritt als Taste. Der erste der Liste ist der betonte.
@@ -98,6 +100,7 @@ enum Z2ErrorStates {
         case .offline: return .offline
         case .unreadable: return .photoUnclear
         case .rateLimited: return .dailyLimit
+        case .notConfigured: return .notConfigured
         default: return .photoFailed
         }
     }
@@ -126,6 +129,7 @@ enum Z2ErrorStates {
         case .barcodeUnknown: return "barcode.viewfinder"
         case .photoUnclear: return "camera.metering.unknown"
         case .dailyLimit: return "moon.stars"
+        case .notConfigured: return "icloud.slash"
         }
     }
 
@@ -147,7 +151,7 @@ enum Z2ErrorStates {
     /// Tagesgrenze: nochmal bringt nichts, also Suche und von Hand. Unklares Foto: nochmal, sonst von Hand.
     static func photoSteps(_ kind: Z2ErrorKind) -> [Z2ErrorStep] {
         switch kind {
-        case .dailyLimit: return [.search, .byHand]
+        case .dailyLimit, .notConfigured: return [.search, .byHand]
         case .photoUnclear: return [.retry, .byHand]
         default: return [.retry, .enterOtherWay]
         }

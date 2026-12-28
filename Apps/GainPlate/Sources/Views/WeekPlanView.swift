@@ -183,7 +183,10 @@ struct WeekPlanView: View {
                         }
                         // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
                         Group {
-                            if day.factor < 1 {
+                            // N3: verfehlt der Tag das Ziel um mehr als 10 %, steht das da statt „nah an deinem Ziel“.
+                            if day.missesTarget {
+                                Text(T("week.missesTarget", day.kcal.whole, day.target.whole))
+                            } else if day.factor < 1 {
                                 Text(T("week.factor.smaller", day.target.whole))
                             } else if day.factor > 1 {
                                 Text(T("week.factor.bigger", day.target.whole))

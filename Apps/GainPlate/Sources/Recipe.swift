@@ -252,7 +252,9 @@ enum Recipe {
                     OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
                     OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
                 ]),
-                isVisible: { answers in answers["goal"] == "lose" || answers["goal"] == RecompGoal.raw }
+                // Nachprüfung 28.12. (K3): bei jedem Ziel; auch Aufbauen und Halten betrifft Schwangere und
+                // Menschen mit Diabetes.
+                isVisible: { _ in true }
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),

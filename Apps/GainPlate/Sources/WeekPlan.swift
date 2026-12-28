@@ -141,6 +141,10 @@ struct PlanDish: Identifiable, Hashable {
             .init(id: "soydrink", grams: 250), .init(id: "milletflakes", grams: 60), .init(id: "berries", grams: 100), .init(id: "nuts", grams: 30), .init(id: "raisins", grams: 30)], easy: true),
         PlanDish(id: "ricepuddingsoy", slot: .breakfast, kcal: 570, protein: 18, carbs: 106, fat: 7, ingredients: [
             .init(id: "puddingrice", grams: 90), .init(id: "soydrink", grams: 400), .init(id: "berries", grams: 100), .init(id: "jam", grams: 30)], easy: true),
+        // Nachprüfung 28.12. (K5): Frühstück ohne Fleisch, Fisch, Milch, Ei, Gluten, Nüsse und Soja, damit der Platz bei allen
+        // Ausschlüssen belegt bleibt.
+        PlanDish(id: "coconutrice", slot: .breakfast, kcal: 635, protein: 9, carbs: 102, fat: 22, ingredients: [
+            .init(id: "puddingrice", grams: 90), .init(id: "coconutmilk", grams: 100), .init(id: "berries", grams: 100), .init(id: "jam", grams: 30)], easy: true),
         PlanDish(id: "lentilcurry", slot: .lunch, kcal: 1025, protein: 37, carbs: 150, fat: 34, ingredients: [
             .init(id: "lentils", grams: 100), .init(id: "coconutmilk", grams: 100), .init(id: "rice", grams: 100), .init(id: "spinach", grams: 100), .init(id: "oil", grams: 10)], easy: true),
         PlanDish(id: "tofuricebowl", slot: .lunch, kcal: 930, protein: 48, carbs: 115, fat: 34, ingredients: [
@@ -199,7 +203,7 @@ struct WeekPlan: Equatable {
     struct Day: Equatable {
         let date: Date
         let dishes: [PlanDish]
-        /// Portionsfaktor für den Tag (0,75 bis 1,5 in Zehntel-Schritten), damit der Tag zum Ziel passt.
+        /// Portionsfaktor für den Tag (`WeekPlan.portionRange`), damit der Tag zum Ziel passt.
         let factor: Double
         /// Tagesziel (an Trainingstagen höher).
         var target: Double = 0
@@ -207,6 +211,8 @@ struct WeekPlan: Equatable {
         var protein: Double { dishes.reduce(0) { $0 + $1.protein } * factor }
         var carbs: Double { dishes.reduce(0) { $0 + $1.carbs } * factor }
         var fat: Double { dishes.reduce(0) { $0 + $1.fat } * factor }
+        /// Nachprüfung 28.12. (N3): Der Tag liegt mehr als 10 % neben dem Ziel; die Ansicht sagt es dann ehrlich.
+        var missesTarget: Bool { WeekPlan.misses(target: target, kcal: kcal) }
     }
 
     struct ShoppingItem: Identifiable, Equatable {
@@ -311,10 +317,22 @@ struct WeekPlan: Equatable {
         return Day(date: date, dishes: list, factor: min(max(target / base(), 0.75), maxLoseFactor), target: target)
     }
 
+    /// Nachprüfung 28.12. (N3): Portionen von einem Viertel bis zum Doppelten. Vorher 0,75 bis 1,5: Damit lag der Plan bei
+    /// Zielen unter etwa 2.400 kcal bis zu 100 % über dem Tagesziel.
+    static let portionRange: ClosedRange<Double> = 0.25...2.0
+    /// So weit darf ein Tag oder eine Portion neben dem Ziel liegen, ohne dass die App es dazusagt.
+    static let maxDeviation = 0.10
+
+    static func misses(target: Double, kcal: Double) -> Bool {
+        target > 0 && abs(kcal - target) > target * maxDeviation
+    }
+
+    /// Portionsfaktor zum Ziel. Kleine Faktoren feiner gerundet, damit das Runden allein nie über 10 % ausmacht.
     static func factor(target: Double, base: Double) -> Double {
         guard base > 0, target > 0 else { return 1 }
-        let raw = min(max(target / base, 0.75), 1.5)
-        return (raw * 10).rounded() / 10
+        let raw: Double = min(max(target / base, portionRange.lowerBound), portionRange.upperBound)
+        let steps: Double = raw >= 0.8 ? 10 : (raw >= 0.5 ? 20 : 100)
+        return (raw * steps).rounded() / steps
     }
 
     /// Einkaufsliste für die ganzen 7 Tage: Mengen addiert, auf 50 g aufgerundet, größte zuerst.
@@ -334,7 +352,7 @@ struct WeekPlan: Equatable {
 
 /// Hinweise je Gericht, aus den Zutaten abgeleitet (keine Allergie-Garantie, nur übliche Zutaten).
 enum DishTag: String, CaseIterable {
-    case vegetarian, lactose, gluten, nuts, eggs, fish
+    case vegetarian, lactose, gluten, nuts, eggs, fish, soy
 
     var title: String { T("tag.\(rawValue)") }
 
@@ -344,7 +362,8 @@ enum DishTag: String, CaseIterable {
         .gluten: ["oats", "bread", "pasta", "wraps", "semolina", "flour", "spaetzle", "fishfingers", "rolls", "gnocchi"],
         .nuts: ["nuts", "peanutbutter", "pesto"],
         .eggs: ["eggs", "spaetzle"],
-        .fish: ["salmon", "tuna", "fishfingers", "cod"]
+        .fish: ["salmon", "tuna", "fishfingers", "cod"],
+        .soy: ["tofu", "soydrink", "soyyoghurt"]
     ]
     static let meat: Set<String> = ["chicken", "beef", "ham", "sausages", "turkey"]
     static let meatAndFish: Set<String> = meat.union(ingredients[.fish] ?? [])
@@ -361,7 +380,7 @@ extension PlanDish {
         "shake", "cheesebread", "ricepudding", "cocoashake", "tunabread",
         "muesli", "rolljam", "hamegg", "frenchtoast", "pbtoast", "potatosoup", "friedrice", "meatballs", "pastabake",
         "omelette", "pizzabread", "gnocchitomato", "ricepan", "bananabutter", "hamroll", "berryquark", "eggwrap",
-        "milletbowl", "ricepuddingsoy", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes",
+        "milletbowl", "ricepuddingsoy", "coconutrice", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes",
         "leanskyr", "leaneggtoast", "leanlentilsoup", "leanquark", "leansoyoat"
     ]
 
@@ -372,7 +391,7 @@ extension PlanDish {
     var tags: [DishTag] {
         let ids = Set(ingredients.map(\.id))
         var result: [DishTag] = ids.isDisjoint(with: DishTag.meatAndFish) ? [.vegetarian] : []
-        for tag in [DishTag.fish, .lactose, .gluten, .eggs, .nuts] where !ids.isDisjoint(with: DishTag.ingredients[tag] ?? []) {
+        for tag in [DishTag.fish, .lactose, .gluten, .eggs, .nuts, .soy] where !ids.isDisjoint(with: DishTag.ingredients[tag] ?? []) {
             result.append(tag)
         }
         return result
@@ -388,7 +407,7 @@ extension PlanDish {
         "muesli": 3, "rolljam": 3, "hamegg": 10, "frenchtoast": 15, "pbtoast": 3, "potatosoup": 30, "friedrice": 20,
         "pestochicken": 15, "meatballs": 30, "pastabake": 30, "omelette": 10, "pizzabread": 15, "chickenwrap": 20,
         "gnocchitomato": 25, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8,
-        "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2,
+        "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "coconutrice": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2,
         "leanskyr": 3, "leaneggtoast": 10, "leantofutoast": 15, "leanchickenrice": 25, "leantunasalad": 20,
         "leanlentilsoup": 30, "leansalmon": 35, "leanchickenpan": 25, "leanchickpea": 25, "leanquark": 3, "leanwrap": 10,
         "leansoyoat": 3
@@ -465,7 +484,7 @@ extension PlanDish {
         "muesli": 3, "rolljam": 3, "hamegg": 4, "frenchtoast": 4, "pbtoast": 3, "potatosoup": 5, "friedrice": 4,
         "pestochicken": 4, "meatballs": 5, "pastabake": 4, "omelette": 4, "pizzabread": 4, "chickenwrap": 4,
         "gnocchitomato": 4, "ricepan": 4, "bananabutter": 3, "trailmix": 3, "hamroll": 3, "berryquark": 3, "eggwrap": 4,
-        "milletbowl": 4, "tofuscramble": 4, "soyyoghurtbowl": 3, "ricepuddingsoy": 3, "lentilcurry": 4, "tofuricebowl": 4, "beanchili": 4, "peanutrice": 4, "chickpeapotato": 4, "tofucurry": 4, "lentilshepherd": 4, "beanavocadorice": 3, "soyshake": 3, "hummusveg": 3, "berrysoyyoghurt": 3, "bananaricecakes": 3,
+        "milletbowl": 4, "tofuscramble": 4, "soyyoghurtbowl": 3, "ricepuddingsoy": 3, "coconutrice": 3, "lentilcurry": 4, "tofuricebowl": 4, "beanchili": 4, "peanutrice": 4, "chickpeapotato": 4, "tofucurry": 4, "lentilshepherd": 4, "beanavocadorice": 3, "soyshake": 3, "hummusveg": 3, "berrysoyyoghurt": 3, "bananaricecakes": 3,
         "leanskyr": 3, "leaneggtoast": 3, "leantofutoast": 3, "leanchickenrice": 4, "leantunasalad": 3,
         "leanlentilsoup": 4, "leansalmon": 4, "leanchickenpan": 4, "leanchickpea": 4, "leanquark": 3, "leanwrap": 3,
         "leansoyoat": 3
@@ -488,7 +507,7 @@ struct RecipeFilter: Equatable {
     var fitsMe = false
 
     /// Hinweise, die man ausschließen kann (Vegetarisch ist ein eigener Filter).
-    static let excludable: [DishTag] = [.lactose, .gluten, .nuts, .eggs, .fish]
+    static let excludable: [DishTag] = [.lactose, .gluten, .nuts, .eggs, .fish, .soy]
     /// Auswahl für die Zeit.
     static let minuteSteps: [Int] = [15, 30]
 
@@ -513,7 +532,13 @@ struct RecipeFilter: Equatable {
         }
     }
 
-    /// Portionsfaktor „für dein Ziel“: gleiche Regel wie im Plan (0,75 bis 1,5, auf Zehntel gerundet).
+    /// Trifft auch die angepasste Portion den Anteil dieser Mahlzeit nicht (mehr als 10 % daneben)? Dann diesen Anteil nennen.
+    static func missedShare(for dish: PlanDish, kcalTarget: Double) -> Double? {
+        let wanted: Double = kcalTarget * share(dish.slot)
+        return WeekPlan.misses(target: wanted, kcal: dish.kcal * goalFactor(for: dish, kcalTarget: kcalTarget)) ? wanted : nil
+    }
+
+    /// Portionsfaktor „für dein Ziel“: gleiche Regel wie im Plan (`WeekPlan.factor`).
     static func goalFactor(for dish: PlanDish, kcalTarget: Double) -> Double {
         WeekPlan.factor(target: kcalTarget * share(dish.slot), base: dish.kcal)
     }

@@ -40,6 +40,7 @@ struct LeftoverPhotoSection: View {
                 case .allowed: showCamera = true
                 case .premiumNeeded: note = T("rest6.premium")
                 case .dailyCapReached: note = T("rest6.cap")
+                case .notConfigured: note = T("rest6.notConfigured")
                 }
             } label: {
                 HStack {

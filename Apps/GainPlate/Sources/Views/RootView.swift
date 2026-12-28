@@ -86,12 +86,14 @@ struct RootView: View {
                                          guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
                                          Z2CardBook.noteResumed(started: pending.started)
                                          aimPhoto(at: pendingMeals.target(for: pending.id))
+                                         PhotoTarget.captured = pendingMeals.captured(pending.id)
                                          resumeScan = pending
                                      },
                                      // GP-0266: Auftrag nur setzen, wenn die Ergebnis-Seite wirklich aufgeht (sonst bliebe er hängen).
                                      onBookPending: { pending in
                                          guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
                                          aimPhoto(at: pendingMeals.target(for: pending.id))
+                                         PhotoTarget.captured = pendingMeals.captured(pending.id)
                                          Z2CardBook.requestBooking()
                                          Z2CardBook.noteResumed(started: pending.started)
                                          resumeScan = pending
@@ -356,6 +358,7 @@ struct RootView: View {
         .p9SafetyAdjust()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
+        .mealZoneAdjust()
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase != .inactive, HealthSettings.anyOn else { return }
             Task { await HealthSync.run(context: context) }
@@ -363,6 +366,7 @@ struct RootView: View {
         // Paket P4: Übertrag nicht gegessener kcal für heute (nur wenn eingeschaltet; `Rollover.swift`).
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
+            MealZones.adoptAll(context: context)
             Rollover.refresh(context: context, plan: planStore.plan)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -564,7 +568,7 @@ struct RootView: View {
         case .premiumNeeded:
             premiumInfo = .photoEstimate
             return
-        case .dailyCapReached:
+        case .dailyCapReached, .notConfigured:
             showDailyCap = true
             return
         case .allowed:

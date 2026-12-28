@@ -1,12 +1,12 @@
-> **App-Name noch offen:** `{APPNAME}` ist ein Platzhalter. Vor dem Einfügen in App Store Connect überall durch den endgültigen Namen ersetzen (höchstens 30 Zeichen).
+> **App-Name: Kalorama** (seit 28.12.2026 überall eingesetzt; vorher stand hier ein Platzhalter). GainPlate ist nur der Ordnername.
 
-# {APPNAME} (Arbeitsname GainPlate): Store-Angaben für alle Ziele (Entwurf, Stand 3.12.2026)
+# Kalorama (Arbeitsname GainPlate): Store-Angaben (Entwurf, Stand 3.12.2026, Ziele, Preise und Name angeglichen 28.12.2026)
 
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Die App ist seit 3.12.2026 ein Kalorienzähler
-mit Foto-KI für vier Ziele: **aufbauen**, **halten**, **Körperumbau** und **abnehmen**.
+mit Foto-KI für drei Ziele: **aufbauen**, **halten** und **Körperumbau**. Abnehmen ist aus und nicht wählbar.
 
 **Entscheidung des Inhabers 4.12.2026:** Start ohne Rechtsprüfung und ohne „Abnehmen“ als Werbewort. Abnehmen ist in der
-App als Ziel wählbar (mit allen Schutzregeln, `LoseRules`), aber Store-Texte, Bildschirmfotos, Bezahlseite und Werbung
+App ausgeschaltet (`LoseRules.released = false`, nicht wählbar); Store-Texte, Bildschirmfotos, Bezahlseite und Werbung
 versprechen kein Abnehmen und machen keine Gesundheitsaussagen. Darum:
 
 - **Standard-Eintrag** (Abschnitte „Deutsch“ und „English“): beschreibt Aufbauen und Halten. Gilt für den Start.
@@ -27,7 +27,7 @@ Beschreibung 4000 Zeichen. Die Zahlen in Klammern sind nachgezählt (Zeichen; be
 
 ## Deutsch
 
-**Name (höchstens 30):** {APPNAME}
+**Name (höchstens 30):** Kalorama
 
 **Untertitel (26):** Kalorienzähler mit Foto-KI
 
@@ -35,7 +35,7 @@ Beschreibung 4000 Zeichen. Die Zahlen in Klammern sind nachgezählt (Zeichen; be
 
 **Beschreibung (3472):**
 
-{APPNAME} ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Du fotografierst dein Essen, {APPNAME} schätzt die Nährwerte, und du siehst, wo du heute stehst. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
+Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Du fotografierst dein Essen, Kalorama schätzt die Nährwerte, und du siehst, wo du heute stehst. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
 
 DEIN ZIEL
 • Aufbauen: ein Tagesziel mit kleinem Überschuss aus wenigen Fragen, mit der Formel dahinter. Trainingstage bekommen auf Wunsch einen Zuschlag obendrauf. Nach einer Foto-Schätzung schlägt „Teller aufwerten“ zwei passende Zugaben mit festen Werten vor, etwa einen Löffel Olivenöl zur Pasta.
@@ -43,8 +43,8 @@ DEIN ZIEL
 • Körperumbau: ein Tagesziel wie beim Halten, Eiweiß und Maße stehen vorne. Keine Zusage, dass sich dein Körper verändert.
 
 ESSEN EINTRAGEN
-• Foto: {APPNAME} schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine Circa-Zahl, zum Beispiel „ca. 650 kcal“. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
-• Ist etwas auf dem Foto schwer zu sehen, etwa Öl, Soße oder die Tellergröße, fragt {APPNAME} eine Sache nach, statt eine Zahl vorzutäuschen.
+• Foto: Kalorama schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine Circa-Zahl, zum Beispiel „ca. 650 kcal“. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
+• Ist etwas auf dem Foto schwer zu sehen, etwa Öl, Soße oder die Tellergröße, fragt Kalorama eine Sache nach, statt eine Zahl vorzutäuschen.
 • Ohne Foto: Strichcode scannen, Lebensmittel suchen, Nährwert-Etikett lesen, eine eigene Zahl eintragen oder eigene Gerichte aus Zutaten anlegen.
 • Beschreiben statt fotografieren, auch per Sprache. Speisekarte oder Rezept fotografieren und nur übernehmen, was du bestätigst.
 • „Oft gegessen“ trägt Wiederholtes mit einem Tipp ein.
@@ -65,14 +65,14 @@ GRATIS UND PREMIUM
 
 GUT ZU WISSEN
 • Kein Konto. Dein Tagebuch wird auf deinem iPhone geführt. Fotos und Beschreibungen deines Essens werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gewicht, Körpermaße, Fortschrittsfotos und Werte aus Apple Health werden nie zur Auswertung gesendet.
-• Werte aus Foto oder Beschreibung sind immer eine Schätzung mit „ca.“. Packung, Etikett und eigene Zahlen rechnet {APPNAME} aus den angegebenen Nährwerten.
-• Nur für Erwachsene. {APPNAME} ersetzt keine ärztliche Beratung. Bei Untergewicht, einer Essstörung oder einer Erkrankung bitte mit Ärztin oder Arzt planen.
+• Werte aus Foto oder Beschreibung sind immer eine Schätzung mit „ca.“. Packung, Etikett und eigene Zahlen rechnet Kalorama aus den angegebenen Nährwerten.
+• Nur für Erwachsene. Kalorama ersetzt keine ärztliche Beratung. Bei Untergewicht, einer Essstörung oder einer Erkrankung bitte mit Ärztin oder Arzt planen.
 
 **Stichwörter (96 Bytes):** kalorien,eiweiß,makros,zunehmen,muskelaufbau,gewicht halten,ernährung,tagebuch,strichcode,bulk
 
 ## English
 
-**Name (max. 30):** {APPNAME}
+**Name (max. 30):** Kalorama
 
 **Subtitle (29):** Calorie counter with photo AI
 
@@ -80,7 +80,7 @@ GUT ZU WISSEN
 
 **Description (3268):**
 
-{APPNAME} is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. Snap your food, {APPNAME} estimates the nutrition values, and you see where you stand today. No account: your diary is kept on your iPhone.
+Kalorama is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. Snap your food, Kalorama estimates the nutrition values, and you see where you stand today. No account: your diary is kept on your iPhone.
 
 YOUR GOAL
 • Build up: a daily goal with a small surplus from a few questions, with the formula behind it. Training days can get an extra on top. After a photo estimate, "Upgrade this plate" suggests two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
@@ -88,8 +88,8 @@ YOUR GOAL
 • Body recomposition: a daily goal like maintaining, with protein and measurements up front. No promise that your body changes.
 
 LOG YOUR FOOD
-• Photo: {APPNAME} estimates calories, protein, carbs and fat and shows an approximate number, for example "approx. 650 kcal". It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
-• If something is hard to see on the photo, such as oil, sauce or the plate size, {APPNAME} asks one thing instead of pretending to know.
+• Photo: Kalorama estimates calories, protein, carbs and fat and shows an approximate number, for example "approx. 650 kcal". It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
+• If something is hard to see on the photo, such as oil, sauce or the plate size, Kalorama asks one thing instead of pretending to know.
 • No photo needed: scan a barcode, search foods, read a nutrition label, enter your own number or build your own dishes from ingredients.
 • Describe instead of snapping, also by voice. Snap a menu or a recipe and keep only what you confirm.
 • "Eaten often" logs repeats with one tap.
@@ -111,7 +111,7 @@ FREE AND PREMIUM
 GOOD TO KNOW
 • No account. Your diary is kept on your iPhone. Photos and descriptions of your food are only sent for analysis if you choose that and have agreed. We do not store them or use them for training. The AI service may keep requests for a short time. Weight, measurements, progress photos and Apple Health values are never sent for analysis.
 • Values from a photo or a description are always an estimate marked "approx.". Packages, labels and your own numbers are calculated from the stated nutrition values.
-• Adults only. {APPNAME} is not medical advice. If you are underweight, have an eating disorder or an illness, please plan with a doctor.
+• Adults only. Kalorama is not medical advice. If you are underweight, have an eating disorder or an illness, please plan with a doctor.
 
 **Keywords (92 bytes):** calories,protein,macros,gain weight,muscle,maintain weight,nutrition,food diary,barcode,bulk
 
@@ -119,8 +119,8 @@ GOOD TO KNOW
 
 **GESPERRT – NICHT EINREICHEN: Abnehmen wird zum Start nicht beworben. Nur nach ausdrücklichem Ja des Inhabers zur Werbung (nicht nur zur Funktion) verwenden.**
 
-**Zum Start nicht verwenden:** Abnehmen ist in der App wählbar, wird aber nicht beworben. Nur falls der Inhaber später
-Abnehmen bewerben will, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
+**Zum Start nicht verwenden:** Abnehmen ist in der App aus (`LoseRules.released = false`). Nur falls der Inhaber es später
+freigibt und bewerben will, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
 Name und Untertitel bleiben gleich. Die Bildschirmfotos wechseln auf den Satz „Abnehmen“ (siehe unten).
 Die Zahlen in den Texten stammen aus `LoseRules` und den Texten `all1.lose.limits` und `all1.q.goal.lose.sub`; ändert
 sich dort etwas, muss es hier mit.
@@ -129,10 +129,10 @@ sich dort etwas, muss es hier mit.
 
 **Werbetext (145, ersetzt den Standard):** Essen fotografieren, eine Circa-Zahl sehen und mit einem Tipp berichtigen. Zum Aufbauen, Halten oder langsamen Abnehmen, mit festen Untergrenzen.
 
-**Erster Satz der Beschreibung (ersetzt den Standard):** {APPNAME} ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen, ihr Gewicht halten oder langsam abnehmen wollen.
+**Erster Satz der Beschreibung (ersetzt den Standard):** Kalorama ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen, ihr Gewicht halten oder langsam abnehmen wollen.
 
 **Zusätzlicher Punkt unter DEIN ZIEL (nach „Halten“ einfügen):**
-• Abnehmen: langsam und mit Untergrenze. Das Tempo im Plan ist begrenzt (höchstens etwa 0,5 kg pro Woche, unter BMI 22 höchstens 0,25 kg); das ist eine Grenze, keine Zusage. Das Kalorienziel bleibt über deiner Untergrenze (mindestens 1.200 kcal, Männer 1.500 kcal), das Zielgewicht über BMI 18,5. Nicht unter BMI 20, ab 65, in Schwangerschaft, Stillzeit oder bei einigen Erkrankungen; dann bietet {APPNAME} Halten an. Am Ziel endet es von selbst. Kein Lob fürs Wenig-Essen.
+• Abnehmen: langsam und mit Untergrenze. Das Tempo im Plan ist begrenzt (höchstens etwa 0,5 kg pro Woche, unter BMI 22 höchstens 0,25 kg); das ist eine Grenze, keine Zusage. Das Kalorienziel bleibt über deiner Untergrenze (mindestens 1.200 kcal, Männer 1.500 kcal), das Zielgewicht über BMI 18,5. Nicht unter BMI 20, ab 65, in Schwangerschaft, Stillzeit oder bei einigen Erkrankungen; dann bietet Kalorama Halten an. Am Ziel endet es von selbst. Kein Lob fürs Wenig-Essen.
 
 **Zusätzlicher Satz unter GUT ZU WISSEN (an den letzten Punkt anhängen):** Das gilt auch fürs Abnehmen.
 
@@ -144,10 +144,10 @@ Länge der ganzen Beschreibung mit diesen Bausteinen: 3993 Zeichen (Grenze 4000)
 
 **Promotional text (140, replaces the default):** Snap your food, see an approximate number and correct it with one tap. To build up, maintain or lose weight slowly, with fixed lower limits.
 
-**First sentence of the description (replaces the default):** {APPNAME} is a calorie counter for adults who want to build muscle, gain weight, keep their weight steady or lose weight slowly.
+**First sentence of the description (replaces the default):** Kalorama is a calorie counter for adults who want to build muscle, gain weight, keep their weight steady or lose weight slowly.
 
 **Extra point under YOUR GOAL (insert after "Maintain"):**
-• Lose weight: slowly and with a lower limit. The pace in your plan is capped (at most about 0.5 kg a week, below BMI 22 at most 0.25 kg); this is a limit, not a promise. Your calorie goal stays above your lower limit (at least 1,200 kcal, men 1,500 kcal), your target weight above BMI 18.5. Not below BMI 20, from age 65, in pregnancy, while breastfeeding or with some illnesses; {APPNAME} then offers to maintain. It ends on its own at your target. No praise for eating little.
+• Lose weight: slowly and with a lower limit. The pace in your plan is capped (at most about 0.5 kg a week, below BMI 22 at most 0.25 kg); this is a limit, not a promise. Your calorie goal stays above your lower limit (at least 1,200 kcal, men 1,500 kcal), your target weight above BMI 18.5. Not below BMI 20, from age 65, in pregnancy, while breastfeeding or with some illnesses; Kalorama then offers to maintain. It ends on its own at your target. No praise for eating little.
 
 **Extra sentence under GOOD TO KNOW (add to the last point):** This also applies to losing weight.
 
@@ -166,7 +166,7 @@ können. Weil der KI-Dienst Anfragen kurz vorhalten kann, geben wir Foto und Tex
 | Benutzerinhalte → Fotos oder Videos | ja (Essensfoto, Speisekarte, Packung, Rezept zur Auswertung) | App-Funktionalität | nein | nein |
 | Benutzerinhalte → Andere Benutzerinhalte | ja (Beschreibung statt Foto, Anmerkung zum Foto, Link zu einem Gericht, Suchbegriff bei Open Food Facts) | App-Funktionalität | nein | nein |
 | Gesundheit und Fitness | **nein**: Apple Health liest und schreibt nur auf dem iPhone; Gewicht, Körpermaße, Körperfett, Zyklus-Tage und Fortschrittsfotos verlassen das iPhone nie | – | – | – |
-| Kennungen → Geräte-ID | nein: zufällige Kennung nur für die Begrenzung auf 30 Anfragen pro Minute, wird nicht gespeichert | – | – | – |
+| Kennungen → Geräte-ID | ja (zufällige Kennung nur für die Begrenzung auf 30 Anfragen pro Minute, wird nicht gespeichert; wie in `PrivacyInfo.xcprivacy`) | App-Funktionalität | nein | nein |
 | Käufe | nein: Abos laufen ganz über Apple, wir sehen keine Kaufdaten | – | – | – |
 | Alles andere (Kontakt, Standort, Nutzungsdaten, Diagnose) | nein | – | – | – |
 
@@ -183,7 +183,7 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
   Untergewicht, Essstörung oder Vorerkrankungen auf Ärztin oder Arzt, zeigt Hilfe-Adressen und erstellt einen PDF-Bericht
   fürs Arztgespräch. Sie stellt keine Diagnose und behandelt nichts. Antwort: ______
 - [ ] **Gesundheits- oder Wellness-Themen** (Frage im neuen Fragebogen, falls angezeigt): Kalorien zählen, Körpergewicht,
-  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten, Abnehmen mit Untergrenzen. Antwort: ______
+  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten (Abnehmen ist aus). Antwort: ______
 - [ ] **Von Nutzern erstellte Inhalte, Nachrichten, Chat:** keine. Kein Konto, kein Austausch zwischen Nutzern; Teilen nur
   über das Teilen-Menü des iPhones. Antwort: ______
 - [ ] **Werbung:** keine. Antwort: ______
@@ -200,8 +200,8 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 
 - [ ] **Hinweis-Satz in der Beschreibung** (steht schon unter GUT ZU WISSEN, bitte so lassen oder von der Rechtsprüfung
   ersetzen lassen):
-  - DE: „Nur für Erwachsene. {APPNAME} ersetzt keine ärztliche Beratung. Bei Untergewicht, einer Essstörung oder einer Erkrankung bitte mit Ärztin oder Arzt planen.“
-  - EN: "Adults only. {APPNAME} is not medical advice. If you are underweight, have an eating disorder or an illness, please plan with a doctor."
+  - DE: „Nur für Erwachsene. Kalorama ersetzt keine ärztliche Beratung. Bei Untergewicht, einer Essstörung oder einer Erkrankung bitte mit Ärztin oder Arzt planen.“
+  - EN: "Adults only. Kalorama is not medical advice. If you are underweight, have an eating disorder or an illness, please plan with a doctor."
   - Mit Abnehmen zusätzlich der Satz aus der Variante (DE und EN).
 - [ ] **Apple Health ist im Text genannt** (Apple verlangt, dass eine App mit HealthKit das in der Beschreibung klar sagt,
   Richtlinie 2.5.1): steht unter PLANEN UND DRANBLEIBEN, mit Lesen und Schreiben.
@@ -210,14 +210,14 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 - [ ] **Keine Mess-Versprechen** (Richtlinie 1.4.1): Der Text nennt Foto-Werte nur als Schätzung mit „ca.“. Prüfen, ob die
   Rechtsprüfung zusätzlich „kein Medizinprodukt“ im Text haben möchte (heute nicht drin).
 - [ ] **Kategorie:** Vorschlag „Gesundheit und Fitness“ als Hauptkategorie, „Essen und Trinken“ als zweite. Entscheidung: ______
-- [ ] **Variante Abnehmen:** zum Start nicht verwenden (4.12.). Abnehmen ist in der App wählbar; die Altersfreigabe und die
-  Gesundheits-Fragen in App Store Connect trotzdem so beantworten, als wäre Abnehmen drin (Apple prüft die App, nicht nur den Text).
+- [ ] **Variante Abnehmen:** zum Start nicht verwenden (4.12.). Abnehmen ist in der App nicht wählbar. Die Altersfreigabe und die
+  Gesundheits-Fragen in App Store Connect nach dem beantworten, was die App zeigt: Kalorienziele, Gewicht, Essverhalten.
 
 ## Hinweise für Apples Prüfer (App Review Information → Notes)
 
 Englisch, weil die Prüfer meist Englisch lesen. Standard (ohne Abnehmen):
 
-> {APPNAME} is a calorie counter for adults who want to build up or keep their weight. No account or login is needed.
+> Kalorama is a calorie counter for adults who want to build up or keep their weight. No account or login is needed.
 > To try the main feature: answer the short questionnaire, then tap the camera button in the tab bar. Photo and text
 > estimates are part of Premium with a 14-day free trial (free in the sandbox). You can also log food without a photo
 > (barcode, food search, nutrition label, own numbers, own dishes); this is free forever.
@@ -249,7 +249,7 @@ Der Prüfer vergleicht diese Liste vor dem Einreichen mit den hochgeladenen Bild
   Zielwahl aufnehmen, bis dahin Platz leer lassen. Keine anderen Bilder ohne Rücksprache.
 
 **Ausgeschlossen:**
-- `1-fragebogen`: zeigt Abnehmen als Auswahl.
+- `1-fragebogen`: ältere Aufnahmen vor dem 4.12. zeigen Abnehmen als Auswahl; nur neue verwenden.
 - Jede Datei mit `24` am Anfang des Namens (`24a-abnehmen-…` bis `24n-abnehmen-…` und die Dateien `24a-methodenleiste-…`
   bis `24k-plan-schutz-kopf`: Abnehmen- und Schutz-Fälle, nur für Prüfer und Tests).
 - Jedes mit `-seedLose lose` oder `-shotLoseOffer YES` aufgenommene Bild. In `screenshots.txt` tragen `-shotLoseOffer YES`
@@ -316,7 +316,7 @@ Fehlt: Fragebogen mit „Abnehmen“ ausgewählt und die Gesundheitsfrage davor 
 
 ## Prüfliste Abo am iPhone (TestFlight, ohne echtes Geld)
 
-Abos: `gainplate.premium.yearly` 30,99 € und `gainplate.premium.monthly` 5,99 €, beide mit 14 Tagen gratis (in App Store Connect angelegt,
+Abos: `gainplate.premium.yearly` 29,99 € und `gainplate.premium.monthly` 8,99 €, beide mit 14 Tagen gratis (in App Store Connect angelegt,
 Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende der Gratiszeit ist nach Minuten zu sehen.
 
 1. Ohne Abo auf den Foto-Knopf tippen: Statt der Kamera erscheint die Erklärung mit Beispiel und „Premium ansehen“. Auf der Bezahlseite prüfen: beide Preise, „14 Tage gratis“, Abbuchungstag, Schließen und Wiederherstellen sichtbar. Unter Plan › App und Daten › „Premium und Gutschein“ öffnet „Gutschein einlösen“ das Apple-Blatt (Codes erst nach dem Start im App Store).
@@ -328,12 +328,10 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 
 ## Offen vor dem Einreichen (nicht in diesem Text lösbar)
 
-- App-Name festlegen, `{APPNAME}` überall ersetzen, Länge prüfen (höchstens 30). Der Name im iPhone (`CFBundleDisplayName`
-  in `project.yml`) und in den App-Texten heißt heute noch „GainPlate“.
+- App-Name: Kalorama, in der App und in diesem Text eingesetzt. Offen ist nur noch die Markenprüfung (siehe `UEBERGABE.md`).
 - Store-Bildschirmfotos: Reihenfolge bestätigen, fehlende Bilder für „Halten“ aufnehmen, nach der Namenswahl alle neu.
 - Datenschutzseite veröffentlichen mit Name und Anschrift des Inhabers und dem heutigen Stand zu Apple Health.
-- „Kurz definieren“ ist in der App schon da (begrenzte Zeit leicht unter dem Erhalt, nie im Schutzfall) und steht bewusst
-  nicht im Store-Text (wie Abnehmen: in der App, nicht beworben).
+- „Kurz definieren“ hängt am selben Schalter wie Abnehmen und ist aus; es steht deshalb nicht im Store-Text.
 - Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
 - **Sperre (GP-0371):** Vor jeder Einreichung `python3 Apps/GainPlate/tools/einreichung_pruefen.py` laufen lassen. Das
   Skript bricht ab, solange der Testmodus an ist oder auf der Datenschutzseite Platzhalter stehen. Die folgende Zeile ist

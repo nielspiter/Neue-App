@@ -66,6 +66,16 @@ enum ProductCorrections {
         out.unit = product.unit
         out.extras = product.extras
         out.databaseValues = original
+        // K4: Was die Datenbank nicht nennt, fehlt weiter, solange der Nutzer keinen eigenen Wert einträgt.
+        let before: Set<SurfaceMacro> = product.isUserCorrected ? product.databaseMissing : product.missing
+        out.databaseMissing = before
+        out.missing = before.filter { macro in
+            switch macro {
+            case .protein: return values.protein == 0
+            case .carbs: return values.carbs == 0
+            case .fat: return values.fat == 0
+            }
+        }
         return out
     }
 
@@ -82,6 +92,7 @@ enum ProductCorrections {
                               protein100: db[1], carbs100: db[2], fat100: db[3], servingGrams: product.servingGrams)
         out.unit = product.unit
         out.extras = product.extras
+        out.missing = product.databaseMissing
         return out
     }
 

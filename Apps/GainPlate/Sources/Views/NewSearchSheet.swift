@@ -906,9 +906,7 @@ struct NewSearchSheet: View {
     }
 
     private func stage1ProductRow(_ product: FoodProduct) -> some View {
-        let detail: String = product.unit == .milliliters
-            ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
-            : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded()))
+        let detail: String = product.per100Text
         let subtitle: String = product.brand.isEmpty ? detail : "\(product.brand) · \(detail)"
         let meal: Meal = savedCandidate(product)
         return foodRow(title: product.name, detail: subtitle, isSaved: isSaved(name: meal.name),

@@ -207,7 +207,7 @@ struct TextEntrySection: View {
         case .premiumNeeded:
             showPremium = true
             return
-        case .dailyCapReached:
+        case .dailyCapReached, .notConfigured:
             showCap = true
             return
         case .allowed:

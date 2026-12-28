@@ -40,7 +40,7 @@ enum Z2StartUsers {
                                       purpose: "Plan: Tempo"),
         NewQuestionnaire.dietID: User(kind: .answer, file: "NewSearchSheet.swift", needle: "dietID",
                                       purpose: "Suche: Ernährungsform"),
-        "loseHealth": User(kind: .answer, file: "Plan.swift", needle: "\"loseHealth\"", purpose: "Plan: Körperumbau"),
+        "loseHealth": User(kind: .answer, file: "Plan.swift", needle: "\"loseHealth\"", purpose: "Plan: Eiweiß beim Körperumbau, Hinweis bei jedem Ziel"),
         "edHistory": User(kind: .answer, file: "Plan.swift", needle: "\"edHistory\"", purpose: "Schutzfall"),
         NewQuestionnaire.healthID: User(kind: .answer, file: "NewQuestionnaire.swift", needle: "answers[healthID]",
                                         purpose: "Apple Health gleich verbinden"),

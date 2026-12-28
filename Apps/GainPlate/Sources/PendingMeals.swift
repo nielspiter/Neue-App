@@ -18,6 +18,8 @@ final class PendingMeals {
     /// GP-0371 (P12): Tag und Platz, für die das Foto gemacht wurde; ohne Eintrag gilt heute. Je Karte, damit ein Foto für
     /// gestern nie eine andere Karte verschiebt. Übersteht mit dem Ergebnis einen Neustart (`PendingStore`).
     private(set) var targets: [UUID: PendingStore.Target] = [:]
+    /// Nachprüfung 28.12. (N2): Zeitzone, in der das Foto gemacht wurde. Der Zeitpunkt der Aufnahme bleibt an der Karte.
+    private(set) var zones: [UUID: String] = [:]
     @ObservationIgnored private let store: PendingStore
     @ObservationIgnored private var restored = false
 
@@ -25,14 +27,26 @@ final class PendingMeals {
         self.store = store
     }
 
-    func add(_ scan: PendingScan<MealAnalysis>, target: PendingStore.Target? = nil) {
+    func add(_ scan: PendingScan<MealAnalysis>, target: PendingStore.Target? = nil, zone: TimeZone = .current) {
         guard !scans.contains(where: { $0.id == scan.id }) else { return }
         targets[scan.id] = target
+        zones[scan.id] = zone.identifier
         scans.append(scan)
         keepWhenDone(scan)
     }
 
-    func target(for id: UUID) -> PendingStore.Target? { targets[id] }
+    /// Zieltag und Platz; nach einer Reise derselbe Kalendertag in der jetzigen Zeitzone.
+    func target(for id: UUID) -> PendingStore.Target? {
+        guard var target = targets[id] else { return nil }
+        target.day = WallClock.move(target.day, from: zones[id])
+        return target
+    }
+
+    /// Nachprüfung 28.12. (N2): Zeitpunkt der Aufnahme als Uhrzeit an der Wand, nicht der Zeitpunkt des Öffnens.
+    func captured(_ id: UUID, zone: TimeZone = .current) -> Date? {
+        guard let scan = scans.first(where: { $0.id == id }) else { return nil }
+        return WallClock.move(scan.started, from: zones[id], to: zone)
+    }
 
     /// Nach einem Fehler noch einmal; ein dann fertiges Ergebnis wird ebenfalls gesichert.
     func retry(_ id: UUID) {
@@ -46,6 +60,7 @@ final class PendingMeals {
         scans.first(where: { $0.id == id })?.cancel()
         scans.removeAll { $0.id == id }
         targets[id] = nil
+        zones[id] = nil
         store.remove(id)
     }
 
@@ -54,6 +69,7 @@ final class PendingMeals {
         scans.forEach { $0.cancel() }
         scans = []
         targets = [:]
+        zones = [:]
         expiredCount = 0
         store.removeAll()
     }
@@ -68,6 +84,7 @@ final class PendingMeals {
             let images: [UIImage] = entry.jpegs.compactMap { UIImage(data: $0) }
             guard !images.isEmpty else { store.remove(entry.saved.id); continue }
             targets[entry.saved.id] = entry.saved.target
+            zones[entry.saved.id] = entry.saved.zone
             scans.append(PendingScan<MealAnalysis>.restored(id: entry.saved.id, images: images,
                                                              started: entry.saved.started, output: entry.saved.output))
         }
@@ -80,7 +97,8 @@ final class PendingMeals {
             guard let self, self.scans.contains(where: { $0.id == scan.id }) else { return }
             guard case .done(let output) = scan.state, output.isFood else { return }
             let jpegs: [Data] = scan.images.compactMap { $0.jpegData(compressionQuality: 0.8) }
-            store.save(id: scan.id, started: scan.started, output: output, jpegs: jpegs, target: self.targets[scan.id])
+            store.save(id: scan.id, started: scan.started, output: output, jpegs: jpegs, target: self.targets[scan.id],
+                       zone: self.zones[scan.id])
         }
     }
 

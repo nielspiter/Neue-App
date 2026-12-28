@@ -336,8 +336,8 @@ final class GainPlanTests: XCTestCase {
         let oats = plan.shopping.first { $0.id == "oats" }!.grams
         XCTAssertGreaterThanOrEqual(oats, oatsNeeded)
         XCTAssertLessThan(oats - oatsNeeded, 50)
-        XCTAssertEqual(WeekPlan.factor(target: 5000, base: 2000), 1.5)
-        XCTAssertEqual(WeekPlan.factor(target: 1000, base: 2000), 0.8) // 0,75 → auf Zehntel gerundet
+        XCTAssertEqual(WeekPlan.factor(target: 5000, base: 2000), 2.0)
+        XCTAssertEqual(WeekPlan.factor(target: 1000, base: 2000), 0.5) // Nachprüfung 28.12. (N3): trifft das Ziel statt bei 0,75 zu enden
         XCTAssertEqual(WeekPlan.factor(target: 2960, base: 3350), 0.9)
     }
 
@@ -1087,8 +1087,8 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(RecipeFilter(fitsMe: true).apply().count, PlanDish.all.count)
         let chicken = PlanDish.all.first { $0.id == "chickenrice" }!  // 765 kcal (USDA), Mittag 30 %
         XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 2450), 1.0)
-        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 5000), 1.5)
-        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 1000), 0.8)
+        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 5000), 2.0)
+        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 1000), 0.39)
     }
 
     func testPlanSetupShapesTheWeekButNeverEmptiesIt() {

@@ -292,7 +292,8 @@ enum NewQuestionnaire {
                     OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
                     OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
                 ]),
-                isVisible: { answers in answers["goal"] == RecompGoal.raw }
+                // Nachprüfung 28.12. (K3): bei jedem Ziel; „trifft zu“ gibt auf dem Plan den Hinweis `gp408.plan.health`.
+                isVisible: { _ in true }
             ),
             OnboardingQuestion(
                 id: "edHistory", title: T("q.ed.title"), subtitle: T("q.ed.sub"),

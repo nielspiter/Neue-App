@@ -41,11 +41,10 @@ enum P8Questionnaire {
     static let enduranceFatShare = 0.25
     static let proteinStepPerKg = 0.2
 
-    /// Gewicht, auf das sich „g je kg“ im Plan bezieht (wie `GainPlan.make`: beim Abnehmen höchstens bis BMI 25).
+    /// Gewicht, auf das sich „g je kg“ im Plan bezieht (wie `GainPlan.make`: beim Abnehmen höchstens bis BMI 25, sonst bis BMI 30).
     static func proteinReferenceKg(_ plan: GainPlan) -> Double {
         let weight: Double = max(plan.startWeight, 1)
-        guard plan.goal == .lose else { return weight }
-        return max(min(weight, 25 * pow(plan.heightCm / 100, 2)), 1)
+        return max(GainPlan.proteinReferenceKg(weight: weight, heightCm: plan.heightCm, losing: plan.goal == .lose), 1)
     }
 
     /// Plan aus dem Fragebogen mit den beiden neuen Antworten. Ohne Antworten unverändert.

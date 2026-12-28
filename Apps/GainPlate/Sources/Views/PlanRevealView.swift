@@ -146,6 +146,13 @@ struct PlanRevealView: View {
                         }
                         SourceNote(.calculated, source: T(NewSurface.isOn ? NewSurfaceWording.planSourceKey(plan: plan) : "plan.source"))
                             .padding(.top, 4)
+                        // Nachprüfung 28.12. (K6): sagen, warum das Ziel bei kleinem Bedarf höher liegt als üblich.
+                        if let need = plan.needBelowLowestTarget() {
+                            Text(T("gp408.plan.floor", need.whole, plan.kcalTarget.whole))
+                                .font(.footnote)
+                                .foregroundStyle(Color.surfaceSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         // Trainingserfahrung (Nr. 7): sagen, was die Antwort am Plan geändert hat.
                         // Körperumbau: Eiweiß kommt von der höheren Stufe, nicht aus der Erfahrung; das steht dann da.
                         if let noteKey = planNoteKey(plan) {
@@ -170,6 +177,17 @@ struct PlanRevealView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                }
+
+                // Nachprüfung 28.12. (K3): Schwangerschaft, Stillzeit, Diabetes …: bei jedem Ziel vorher ärztlich klären.
+                if LoseHealthCheck.flagged() {
+                    SurfaceOrCard(padding: GPSpace.outer) {
+                        Label(T("gp408.plan.health"), systemImage: "stethoscope")
+                            .font(.system(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .id("health")
                 }
 
                 // GP-0133 (Nr. 30): Mikronährstoffe zum Aufklappen, nicht im Schutzfall und nicht zahlenarm.

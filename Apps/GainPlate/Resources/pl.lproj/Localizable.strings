@@ -337,7 +337,7 @@
 "week.title" = "Odżywianie";
 "week.tab.plan" = "Mój plan";
 "week.tab.shopping" = "Zakupy";
-"week.intro" = "Wybierz dzień powyżej. Porcje są dopasowane do twojego celu dziennego. Dzisiejsze danie możesz dodać jednym stuknięciem.";
+"week.intro" = "Wybierz dzień powyżej. Porcje są obliczane według twojego celu dziennego. Dzisiejsze danie możesz dodać jednym stuknięciem.";
 "week.log" = "Dodaj na dziś";
 "week.source" = "stała lista Kalorama, wartości odżywcze składników według USDA FoodData Central, porcje przeliczone na twój cel dzienny";
 "week.shopping.intro" = "Wszystko na cały tydzień, z podsumowanymi ilościami. Zaznaczenia zostają na tym iPhonie.";
@@ -448,8 +448,8 @@
 "frequent.info" = "Jak działa lista „Często jedzone”";
 "diary.missingSpan" = "Do celu brakuje jeszcze od %1$@ do %2$@ kcal.";
 "diary.eaten" = "Zjedzone: od ok. %1$@ do %2$@ kcal (wliczono %3$@).";
-"week.factor.smaller" = "Nieco mniejsze porcje, żeby dzienna suma była bliżej celu: %@ kcal";
-"week.factor.bigger" = "Nieco większe porcje, żeby dzienna suma była bliżej celu: %@ kcal";
+"week.factor.smaller" = "Mniejsze porcje, żeby dzienna suma była bliżej celu: %@ kcal";
+"week.factor.bigger" = "Większe porcje, żeby dzienna suma była bliżej celu: %@ kcal";
 "week.dishValues" = "%1$@ kcal · %2$@ g białka";
 "week.ingredients.hint" = "Pokazuje składniki i ich ilości";
 "week.swap" = "Inne danie";
@@ -934,7 +934,7 @@
 "recipe.logged" = "Zapisano";
 "recipe.open.hint" = "Otwiera przepis z listą składników i sposobem przygotowania";
 "recipe.portionGoal" = "Porcja dopasowana do celu";
-"recipe.portionPlan" = "Porcja z Twojego planu, dopasowana do dziennego celu";
+"recipe.portionPlan" = "Porcja z Twojego planu, obliczona dla dziennego celu";
 "recipe.show" = "Zobacz przepis";
 "recipe.spices" = "Dodaj sól, pieprz i przyprawy do smaku.";
 "recipe.steps" = "Przygotowanie";
@@ -3476,7 +3476,7 @@
 "rem6.pause.week" = "Wstrzymaj na tydzień";
 "rem6.resume" = "Wznów przypomnienia";
 "rem6.paused" = "Przypomnienia wstrzymane do %@.";
-"rem6.pause.footer" = "W trakcie przerwy nie dostaniesz przypomnień. Zapisane godziny się nie zmienią. Po przerwie przypomnienia wrócą, gdy otworzysz aplikację.";
+"rem6.pause.footer" = "W trakcie przerwy nie dostaniesz przypomnień. Zapisane godziny się nie zmienią i potem znów będą obowiązywać.";
 "app6.question" = "Jak poszło z tym posiłkiem?";
 "app6.none" = "Bez odpowiedzi";
 "app6.easy" = "Poszło łatwo";
@@ -4532,7 +4532,7 @@
 "np13.row.legal" = "Informacje prawne";
 "np13.row.legal.d" = "Prywatność, regulamin i źródła danych.";
 "np13.row.deleteAll" = "Usuń wszystkie dane";
-"np13.row.deleteAll.d" = "Usuwa wszystkie dane zapisane na tym urządzeniu.";
+"np13.row.deleteAll.d" = "Usuwa Twoje wpisy, zdjęcia i plan z tego urządzenia.";
 "np13.legal.privacy" = "Polityka prywatności";
 "np13.legal.terms" = "Warunki korzystania";
 "np13.legal.sources" = "Źródła i metody";
@@ -4543,7 +4543,7 @@
 "np13.delete.confirmTitle" = "Usunąć wszystkie dane?";
 "np13.delete.confirm" = "Usuń wszystko";
 "np13.delete.cancel" = "Anuluj";
-"np13.delete.message" = "Wszystkie wpisy, pomiary wagi, zdjęcia, zaplanowane posiłki, Twój plan i ustawienia zostaną usunięte z tego urządzenia. Nie da się tego cofnąć.";
+"np13.delete.message" = "Wszystkie wpisy, pomiary wagi, zdjęcia, zaplanowane posiłki, Twój plan i ustawienia zostaną usunięte z tego urządzenia. Nie da się tego cofnąć. Pozostają: wartości w Apple Zdrowie, zapisane kopie zapasowe i liczniki szacunków ze zdjęć.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Dodaj trening";
@@ -4590,7 +4590,7 @@
 "np11.again" = "Zeskanuj inny kod";
 "np11.retry" = "Spróbuj ponownie";
 "np11.hand" = "Wpisz ręcznie";
-"np11.source.package" = "Wartości odżywcze z opakowania pochodzą z bazy Open Food Facts. Przeliczono je na wybraną ilość.";
+"np11.source.package" = "Wartości odżywcze z opakowania pochodzą z bazy Open Food Facts (ODbL). Przeliczono je na wybraną ilość.";
 "np11.source.corrected" = "Wartości po Twoich poprawkach, zapisane na tym iPhonie i w kopii zapasowej.";
 "np11.source.own" = "Twoje wartości przeliczone na wybraną ilość.";
 "np11.unknown.title" = "Nie znamy jeszcze tego kodu";
@@ -6023,3 +6023,27 @@
 "gp386.details.oil" = "Wartości odżywcze, olej, składniki";
 "gp386.details.oil.plain" = "Olej, składniki";
 "gp383.below" = "Ilość i składniki";
+
+/* Nachpruefung 28.12. (N1): keine KI-Adresse */
+"s2.err.notConfigured.title" = "Analiza AI nie jest jeszcze dostępna";
+"s2.err.notConfigured.body" = "Ta wersja aplikacji nie potrafi jeszcze szacować zdjęć ani tekstów. Nic nie zostało wysłane, policzone ani zapisane. Działają wyszukiwanie, kod kreskowy i ręczne dodawanie.";
+"rest6.notConfigured" = "Analiza AI nie jest jeszcze dostępna w tej wersji. Zjedzoną część porcji możesz ustawić ręcznie powyżej.";
+
+/* Nachpruefung 28.12. (N3, K5): Wochenplan trifft das Ziel, Ausschluss Soja */
+"week.missesTarget" = "Ten dzień daje około %1$@ kcal, a twój cel to %2$@ kcal. Z tymi daniami nie da się podejść bliżej. Wymień danie, żeby to zmienić.";
+"recipe.missesGoal" = "Nie do końca pasuje: ten posiłek powinien mieć około %@ kcal.";
+"exclude.soy" = "Bez soi";
+"tag.soy" = "Soja";
+"dish.coconutrice" = "Ryż na mleczku kokosowym z owocami jagodowymi";
+"step.coconutrice.1" = "Zagotuj ryż z mleczkiem kokosowym i 300 ml wody.";
+"step.coconutrice.2" = "Gotuj na małym ogniu przez 25 minut, mieszając, aż ryż napęcznieje.";
+"step.coconutrice.3" = "Podaj z owocami jagodowymi i dżemem.";
+
+/* Nachpruefung 28.12. (K3, K6): Hinweise auf der Plan-Seite */
+"gp408.plan.health" = "Kalorama nie uwzględnia ciąży, karmienia piersią, cukrzycy ani chorób. Najpierw omów ten cel dzienny z lekarzem.";
+"gp408.plan.floor" = "Twoje obliczone zapotrzebowanie to około %1$@ kcal. Dla twojego bezpieczeństwa Kalorama nie schodzi tak nisko, dlatego cel dzienny %2$@ kcal jest wyższy niż zwykle.";
+
+/* Nachpruefung 28.12. (K4): fehlender Naehrwert */
+"gp408.na.short" = "b. d.";
+"gp408.na.long" = "brak danych";
+"gp408.na.note" = "Brak danych dla tego produktu: %@. Nie jest to liczone.";
