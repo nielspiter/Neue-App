@@ -80,6 +80,8 @@ struct GoalModeView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Gesundheits-Abfrage vor dem Abnehmen (Auflage 5), einmalig.
     @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
+    /// „Angabe ändern“ beim Abnehmen zeigt die Frage noch einmal; die alte Angabe gilt, bis eine neue da ist (N7).
+    @State private var asksHealthAgain = false
     /// Gewählte Dauer für Definieren (Wochen).
     @State private var defineWeeks: Int = DefineRules.defaultWeeks
 
@@ -240,6 +242,7 @@ struct GoalModeView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("recomp.fact")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                HealthProteinNotice()
                 if active {
                     Text(T("recomp.end.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -263,8 +266,8 @@ struct GoalModeView: View {
                         Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack {
-                            Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
-                            Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                            Button(T("all1.q.health.none")) { HealthProtein.answer(LoseHealthCheck.none, planStore: planStore) }
+                            Button(T("all1.q.health.applies")) { HealthProtein.answer(LoseHealthCheck.applies, planStore: planStore) }
                         }
                         .buttonStyle(.bordered)
                         .tint(Color.primary)
@@ -348,10 +351,10 @@ struct GoalModeView: View {
                 Text(T("all1.lose.title")).font(theme.font(.headline, weight: .semibold))
                 Text(T("all1.lose.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if loseHealth == LoseHealthCheck.applies {
+                if (loseHealth == LoseHealthCheck.applies) && !asksHealthAgain {
                     Text(T("all1.lose.health.flagged")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(T("all1.lose.health.change")) { loseHealth = "" }
+                    Button(T("all1.lose.health.change")) { asksHealthAgain = true }
                         .font(.footnote)
                         .buttonStyle(.borderless)
                         .tint(Color.primary)
@@ -362,8 +365,14 @@ struct GoalModeView: View {
                     Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {
-                        Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
-                        Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                        Button(T("all1.q.health.none")) {
+                            HealthProtein.answer(LoseHealthCheck.none, planStore: planStore)
+                            asksHealthAgain = false
+                        }
+                        Button(T("all1.q.health.applies")) {
+                            HealthProtein.answer(LoseHealthCheck.applies, planStore: planStore)
+                            asksHealthAgain = false
+                        }
                     }
                     .buttonStyle(.bordered)
                     .tint(Color.primary)

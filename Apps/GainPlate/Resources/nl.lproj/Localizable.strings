@@ -6063,3 +6063,13 @@
 "gp410.health.row" = "Zwangerschap, borstvoeding, ziekte";
 "gp410.health.none" = "Je antwoord: niets hiervan";
 "gp410.health.open" = "Nog niet ingevuld";
+
+/* Entscheidung 28.12.: Eiweißziel nach geänderter Gesundheits-Angabe */
+"gp411.protein.lowered" = "Je eiwitdoel is nu voorzichtiger ingesteld; overleg met je huisarts of een diëtist welke hoeveelheid bij je past.";
+"gp411.protein.ok" = "Begrepen";
+"gp411.protein.ask" = "Je eigen eiwitdoel ligt boven onze voorzichtige waarde. Wil je de voorzichtige waarde gebruiken? Overleg met je huisarts of een diëtist welke hoeveelheid bij je past.";
+"gp411.protein.ask.yes" = "Voorzichtige waarde gebruiken";
+"gp411.protein.ask.no" = "Mijn doel houden";
+"gp411.protein.offer" = "Voor lichaamsrecompositie rekent Kalorama normaal met meer eiwit. Wil je je doel verhogen?";
+"gp411.protein.offer.yes" = "Ja, verhogen";
+"gp411.protein.offer.no" = "Nee, zo laten";

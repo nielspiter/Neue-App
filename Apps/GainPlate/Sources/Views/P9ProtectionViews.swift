@@ -23,6 +23,7 @@ struct P9SafetyAdjust: ViewModifier {
             String(plan?.heightCm ?? 0),
             Protection(plan: plan).isActive ? "1" : "0",
             String(plan?.kcalTarget ?? 0),
+            String(plan?.proteinTarget ?? 0),
             // Von Hand gesetzte kcal je Wochentag: jede Änderung im manuellen Programm wird sofort geprüft.
             String(plan.map { EffectProtection.handKcal($0).reduce(0, +) } ?? 0),
             // Antwort auf die Gesundheitsfrage (erst nach Freigabe des Abnehmens wichtig, `EffectProtection.handLeeway`).
@@ -31,6 +32,14 @@ struct P9SafetyAdjust: ViewModifier {
         let key: String = parts.joined(separator: "|")
         return content.task(id: key) {
             guard let plan = planStore.plan else { return }
+            // „Trifft zu“ und noch die höhere Eiweiß-Stufe (z. B. aus einer früheren Fassung): vorsichtigen Wert setzen.
+            if loseHealth == LoseHealthCheck.applies {
+                let change: HealthProtein.Change = HealthProtein.change(plan, to: loseHealth)
+                if change.plan != plan {
+                    HealthProtein.apply(change, planStore: planStore)
+                    return
+                }
+            }
             let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
             let trend: Double? = WeightTrend.smooth(list).last?.kg
             // G-A12: Zielgewicht nach jeder Änderung prüfen.

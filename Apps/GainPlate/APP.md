@@ -668,6 +668,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 
 - **Gesundheitsangabe (N6):** Die Angabe steht bei jeder Antwort auf dem Plan und den Ziel-Seiten (`HealthNote`): bei „trifft zu“ der ganze
   Hinweis, sonst eine kurze Zeile. Ein Tipp öffnet dieselbe Frage wie im Fragebogen; der Wochen-Abgleich rechnet sofort damit.
+- **Eiweiß nach der Angabe:** Wer später „trifft zu“ angibt, bekommt das Eiweißziel ohne die höhere Stufe des Körperumbaus (`HealthProtein`).
+  Ein eigenes höheres Ziel ändert die App nur nach Rückfrage; nach „Nichts davon“ bietet sie die höhere Stufe an.
+- **Eine Gesundheits-Angabe (N7):** `HealthAnswer` schreibt den App-Schlüssel und die Antworten des Fragebogens immer zusammen. Widersprechen
+  sie sich (alter Stand, Sicherung), gilt „trifft zu“.
+- **Tages-Widget:** `DeviceSync` schreibt Tageswerte und Ziele; vorher tat das nur die alte „Heute“-Seite.
 - **Text und Link (K17):** Unter dem Textfeld steht, dass auch Sprache, Region und eine zufällige Geräte-Kennung hinausgehen.
 - **Bedien-Test (K18):** `UITests/FotoZeitfrageUITests.swift` mit `-qaAsksWhen YES`: Frage, andere Zeit, Eintrag am Vortag.
 - **Berichtigte Produkte:** `ProductCorrection.changedAt` hieß `updated`; der Name kollidiert vermutlich mit Core Data. Gespeicherte Daten und

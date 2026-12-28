@@ -39,6 +39,8 @@ struct GainPlateApp: App {
         Z2TargetRange.seedFactoryOn()
         ScreenshotSupport.seedOnboardingGoalIfRequested()
         ScreenshotSupport.seedPendingIfRequested()
+        // N7: Stände aus früheren Fassungen, in denen sich beide Orte der Gesundheits-Angabe widersprechen.
+        HealthAnswer.reconcile(planStore: store)
     }
 
     var body: some Scene {
@@ -47,8 +49,11 @@ struct GainPlateApp: App {
             FirstStartGate {
             CoreRoot(
                 questions: Recipe.activeQuestions,
-                onAnswers: { answers in
-                    LoseHealthCheck.save(answers["loseHealth"])
+                onAnswers: { result in
+                    // N7: Angabe an beiden Orten; ohne Antwort bleibt die bisherige.
+                    let answers: OnboardingAnswers = HealthAnswer.adopt(result)
+                    // Neuer Plan: Eine offene Frage zum alten Eiweißziel gilt nicht mehr.
+                    UserDefaults.standard.removeObject(forKey: HealthProtein.pendingKey)
                     // GP-0114: Antwort „Apple Health verbinden“ aus dem Fragebogen steuert das vorhandene Angebot danach.
                     NewQuestionnaire.applyHealthChoice(answers)
                     // GP-0116: „Ja“ bei „Verbrannte Kalorien zum Tagesziel?“ schaltet das Lesen der aktiven Energie ein.

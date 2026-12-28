@@ -86,8 +86,15 @@ enum RecompGoal {
             : plan
         guard p.isMaintaining else { return plan }
         p.goalFocus = raw
-        if p.style == .guided, GoalModes.adjustsKcal(p), raisesProtein(plan: p, healthAnswer: healthAnswer) {
-            p.proteinTarget = protein(current: p.proteinTarget, weightKg: p.referenceWeightKg)
+        guard p.style == .guided, GoalModes.adjustsKcal(p) else { return p }
+        let raised: Double = protein(current: p.proteinTarget, weightKg: p.referenceWeightKg)
+        // Beide Werte merken, auch wenn die höhere Stufe wegen der Gesundheits-Angabe nicht gilt (`HealthProtein`).
+        if raisesProtein(plan: p, healthAnswer: LoseHealthCheck.none), raised > p.proteinTarget {
+            p.proteinBeforeRaise = p.proteinTarget
+            p.proteinRaised = raised
+        }
+        if raisesProtein(plan: p, healthAnswer: healthAnswer) {
+            p.proteinTarget = raised
             p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: p)
         }
         return p

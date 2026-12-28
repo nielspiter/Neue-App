@@ -177,7 +177,7 @@ struct NewPersonalDataView: View {
         wishes = stored.list(NewQuestionnaire.wishesID)
         guard !loaded, let plan = planStore.plan else { return }
         loaded = true
-        let now: PersonalDataUpdate.Input = PersonalDataUpdate.current(plan: plan, answers: OnboardingStore.load())
+        let now: PersonalDataUpdate.Input = PersonalDataUpdate.current(plan: plan, answers: HealthAnswer.answers())
         sex = now.sex
         birthYear = PersonalDataUpdate.clampedBirthYear(now.birthYear)
         if PersonalDataUpdate.isTooYoung(now.birthYear) { message = T("pd1.underAge") }

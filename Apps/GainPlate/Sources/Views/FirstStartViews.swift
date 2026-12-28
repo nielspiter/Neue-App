@@ -445,6 +445,8 @@ struct BackupImportFlow: View {
     private func restore() {
         guard let payload else { return }
         let preview: BackupPreview = BackupPreview.make(payload, current: gate)
+        // N7: Das Einlesen ersetzt auch die Gesundheits-Angabe; „trifft zu“ von diesem iPhone bleibt.
+        let healthBefore: String? = HealthAnswer.current()
         do {
             try BackupArchive.restore(payload, into: context)
         } catch {
@@ -457,6 +459,7 @@ struct BackupImportFlow: View {
         let newest = FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\WeightEntry.date, order: .reverse)])
         let latestKg: Double? = (try? context.fetch(newest))?.first?.kg
         planStore.reloadFromStorage(currentKg: latestKg)
+        HealthAnswer.reconcile(planStore: planStore, earlier: healthBefore)
         // Willkommen ist erledigt; mit Plan geht es direkt in die App (Heute), sonst weiter mit dem Fragebogen.
         UserDefaults.standard.set(true, forKey: FirstStart.chosenKey)
         if planStore.plan != nil {

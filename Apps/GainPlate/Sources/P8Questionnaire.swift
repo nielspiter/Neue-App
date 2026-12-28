@@ -41,6 +41,11 @@ enum P8Questionnaire {
     static let enduranceFatShare = 0.25
     static let proteinStepPerKg = 0.2
 
+    /// Eiweiß in g, um die Vorliebe (g je kg) verschoben, in den Grenzen des Programms.
+    static func shiftedProtein(_ protein: Double, delta: Double, referenceKg: Double) -> Double {
+        (ProgramRules.clampProtein(protein / referenceKg + delta) * referenceKg).rounded()
+    }
+
     /// Gewicht, auf das sich „g je kg“ im Plan bezieht (wie `GainPlan.make`: beim Abnehmen höchstens bis BMI 25, sonst bis BMI 30).
     static func proteinReferenceKg(_ plan: GainPlan) -> Double {
         let weight: Double = max(plan.startWeight, 1)
@@ -60,8 +65,11 @@ enum P8Questionnaire {
         }
         if delta != 0 {
             let reference: Double = proteinReferenceKg(p)
-            let perKg: Double = ProgramRules.clampProtein(p.proteinTarget / reference + delta)
-            p.proteinTarget = (perKg * reference).rounded()
+            func shifted(_ protein: Double) -> Double { shiftedProtein(protein, delta: delta, referenceKg: reference) }
+            p.proteinTarget = shifted(p.proteinTarget)
+            p.proteinFormula = p.proteinFormula.map(shifted)
+            p.proteinBeforeRaise = p.proteinBeforeRaise.map(shifted)
+            p.proteinRaised = p.proteinRaised.map(shifted)
         }
         p.carbsTarget = max(((p.kcalTarget - p.proteinTarget * 4 - p.fatTarget * 9) / 4).rounded(), 0)
         return p

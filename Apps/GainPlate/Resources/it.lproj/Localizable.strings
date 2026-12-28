@@ -6063,3 +6063,13 @@
 "gp410.health.row" = "Gravidanza, allattamento, malattia";
 "gp410.health.none" = "La tua risposta: niente di tutto questo";
 "gp410.health.open" = "Non ancora indicato";
+
+/* Entscheidung 28.12.: Eiweißziel nach geänderter Gesundheits-Angabe */
+"gp411.protein.lowered" = "Il tuo obiettivo di proteine ora è più prudente; chiedi al tuo medico o a un dietista quale quantità è adatta a te.";
+"gp411.protein.ok" = "Ho capito";
+"gp411.protein.ask" = "Il tuo obiettivo personale di proteine supera il nostro valore prudente. Vuoi usare il valore prudente? Chiedi al tuo medico o a un dietista quale quantità è adatta a te.";
+"gp411.protein.ask.yes" = "Usa il valore prudente";
+"gp411.protein.ask.no" = "Mantieni il mio obiettivo";
+"gp411.protein.offer" = "Per la ricomposizione corporea Kalorama prevede di solito più proteine. Vuoi aumentare il tuo obiettivo?";
+"gp411.protein.offer.yes" = "Sì, aumenta";
+"gp411.protein.offer.no" = "No, lascia così";

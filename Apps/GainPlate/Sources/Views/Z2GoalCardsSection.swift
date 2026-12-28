@@ -41,6 +41,11 @@ struct Z2GoalCardsSection: View {
             .disabled(plan.isGoalLocked || !Z2GoalCards.hasChanges(draft: draft, plan: plan))
             .listRowBackground(Color.clear)
         }
+        // Eine geänderte Gesundheits-Angabe setzt das Eiweißziel: Ein offener Entwurf darf den alten Wert nicht zurückschreiben.
+        .onChange(of: plan.proteinTarget) { _, _ in
+            draft = nil
+            texts = [:]
+        }
     }
 
     private func card(_ field: NutritionGoalField) -> some View {

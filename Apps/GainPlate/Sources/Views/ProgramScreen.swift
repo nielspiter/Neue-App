@@ -387,8 +387,8 @@ struct ProgramScreen: View {
                 Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
-                    Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                    Button(T("all1.q.health.none")) { HealthProtein.answer(LoseHealthCheck.none, planStore: planStore) }
+                    Button(T("all1.q.health.applies")) { HealthProtein.answer(LoseHealthCheck.applies, planStore: planStore) }
                 }
                 .buttonStyle(.bordered)
                 .tint(Color.primary)
