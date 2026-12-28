@@ -149,7 +149,7 @@ enum RecipeText {
         out.append(T("detail.ingredients"))
         for line in recipe.ingredientRows {
             if line.isHeading {
-                out.append(line.name)
+                out.append(line.name.hasSuffix(":") ? line.name : line.name + ":")
                 continue
             }
             out.append("• " + IngredientFormat.full(IngredientFormat.display(line, factor: factor, units: units)))

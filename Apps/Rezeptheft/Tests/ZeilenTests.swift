@@ -937,7 +937,7 @@ final class TimerStelleTests: XCTestCase {
     }
 
     func testNotificationNamesTheStep() {
-        let timer = item(UUID(), StepTime(text: "10 Minuten", seconds: 600), step: 2, spot: 0)
+        let timer = item(UUID(), StepTime(seconds: 600, text: "10 Minuten"), step: 2, spot: 0)
         XCTAssertTrue(CookTimers.title(timer).contains(T("cook.timer.step", 3)))
         XCTAssertTrue(CookTimers.title(timer).contains("10 Minuten"))
     }
