@@ -12,6 +12,9 @@ Claude-Seiten sind privat und nur im eigenen Konto zu öffnen. Deshalb hat jeder
 - `bilder.py` – holt den neuesten Fotosatz je App und baut die Seite.
 - `weitere.json` – die übrigen Softwareprojekte. **Nicht hier ablegen** (Repo ist öffentlich): Inhalt steht in Drive „Zentrale/05 Weitere Softwareprojekte“, Format `[{"name":"…","stand":"…","bilder":"Link oder leer"}]`.
 
+## Reihenfolge (Wunsch des Inhabers, 28.12.2026)
+Kacheln, Bilder und Liste stehen vom besten zum schwächsten Design. Die Seite sortiert selbst nach `note`: Durchschnitt der fünf Noten, dann schwächste Einzelnote, dann Name; ohne Note zuletzt. Darum bei jeder neuen Zeile „Design blind, Mitte“ in ABLAUF.md sofort `note` und `na` nachziehen. Nicht nach Nummer umsortieren.
+
 ## Erneuern (täglich, und nach jeder größeren Design-Änderung)
 1. `git fetch origin '+refs/heads/claude/*:refs/remotes/origin/claude/*'`, diesen Zweig auschecken.
 2. Seit dem letzten Commit in diesem Ordner geänderte Zeilen in `../pruefung-apps/ABLAUF.md` lesen und **nur diese Apps** in `daten.json` nachziehen. In `vorlage.html` Stand-Zeile, Überschrift, Zeitplan und Zahlen anpassen. Nur Belegtes; Schätzungen als Schätzung. Sie-Form, einfach, keine Fachwörter.
