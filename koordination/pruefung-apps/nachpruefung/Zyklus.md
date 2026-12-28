@@ -259,3 +259,59 @@ Geprüft: `cb213bc59` (Zweig `claude/zyklus-leitbild`) gegen `a4a53b37c`, nur di
 - Bau und die Tests, die unter Linux nicht laufen (Oberfläche, Kern, echte Datenbank): erst mit dem GitHub-Lauf.
 - Wartet auf Fotos: Satz beim Erststart, beide Zeichen übereinander, fünf Spalten im PDF bei langen Wörtern, Frage nach dem letzten Tag, Berichtsvorschau.
 - Übersetzungen in sechs Sprachen nicht von Muttersprachlern gelesen.
+
+# 28.12., Nachbesserung Lauf 2
+
+Geprüft: `6b8a059a1` gegen `cb213bc59`, nur M3, K16, K17 und neue Fehler darin.
+
+**Urteil: Funktion am Quelltext bestanden.** M3, K16 und K17 sind behoben. Kein schwerer oder mittlerer Mangel, zwei neue kleine (K18, K19). Es fehlen Bau und Tests mit Xcode.
+
+## Belege
+- **Xcode:** kein Ergebnis. GitHub-Lauf 52197324789 (`e5438b1a9`): Übersetzungen und Proxy grün, „App bauen (Zyklus)“ wartet.
+- **Linux:** 135 Tests, 0 Fehler. Dazu 150 eigene Zufalls-Tagebücher mit je 25 Schritten, jedes gesichert und wieder eingelesen, und zehn Nutzungsarten über je zwölf Perioden.
+- Geänderte Ansichten auf Übersetzungsfehler gelesen: nichts gefunden. `check_strings.py`: Übersetzungen OK (8 Sprachen).
+
+## Gemeldete Punkte
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| M3 | behoben | Abläufe A, B, C: Dauer „–“, Durchschnitt „–“, und am 5. Tag fragt die App in jedem Monat wieder nach drei Tagen. Zufalls-Tagebücher: 0 erfundene Dauern, 0 falsche Tage |
+| K16 | behoben | „56 **“ mit Erklärung in Bericht und Tabelle; „Periode nachtragen“ und „Der Abstand stimmt“ stehen auch bei mitgezählten langen Zyklen |
+| K17 | behoben | Beschwerden zuerst, Wohlbefinden als eigener Abschnitt |
+
+## Ist die strengere Regel zu streng?
+Nein. Wer täglich einträgt, muss je Periode einmal etwas zum Ende sagen, sonst steht „–“. Gerechnet mit zwölf Perioden zu je 5 Tagen:
+
+| Verhalten | Dauer im Bericht | Fragen je Periode |
+|---|---|---|
+| Trägt täglich ein, sagt am 6. Tag „Nein, sie war vorbei“ | 12-mal 5, Durchschnitt 5,0 | 1 |
+| Trägt täglich ein, tippt „Periode beendet“ oder am 6. Tag „keine Blutung“ | 12-mal 5 | 0 |
+| Beantwortet nur die Frage auf „Heute“ | 12-mal 5 | 5, eine je Tag |
+| Trägt jeden Tag einen Tag später ein und antwortet | 12-mal 5 | 1 |
+| Trägt täglich ein und beantwortet die Frage nie | 12-mal „–“ | 1, bleibt stehen (rund 23 Tage) |
+| Trägt täglich ein und öffnet die App erst zur nächsten Periode | 12-mal „–“ | 0 |
+| Trägt zwei oder mehr Tage später einzeln ein | 12-mal „–“ | **0, siehe K18** |
+
+- „–“ ist ehrlich und unter der Tabelle erklärt. Die Dauer lässt sich später mit einem Tipp am Tag im Kalender nennen.
+- Zu oft gefragt wird niemand: höchstens eine Frage am Tag, neu ist nur die eine Frage nach der üblichen Dauer.
+
+## Alte Daten und Sicherung
+- Alte Enden ohne Zusatz bleiben und stehen als „5 °“ mit Hinweis, auch nach Sichern und Einlesen.
+- Neue Sicherung: 150 von 150 Tagebüchern danach mit gleichem Bericht, zweimal einlesen ändert nichts.
+- Alte Sicherung: alle Zeilen gelesen, kein Tag verloren, Dauern „–“ (außer bei „keine Blutung“ am Folgetag).
+
+## Geänderte Erwartungen in drei Tests
+Alle drei berechtigt, nichts abgeschwächt.
+- `testSuggestionUsesTheOwnLength`: gleiche Erwartung, das Ende wird jetzt genannt.
+- `testOldOneDayCanBeChanged`: „1 °“ statt „1“, weil niemand das Ende genannt hat.
+- `testImportWithoutEndsKeepsTheLengthUnknown`: „–“ statt „3“, folgt aus der neuen Regel; ein Gegenstück prüft die Sicherung mit bekannten Enden.
+
+## Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| K18 | Wer die Tage einzeln zwei oder mehr Tage später im Eintrag nachträgt, wird nie nach dem Ende gefragt: Die Periode gilt sofort als vorbei mit unbekannter Dauer (`moveEnds` in Diary). Ebenso wird aus bekannten 4 Tagen „–“, wenn später ein 5. Tag nachgetragen wird. Keine falsche Angabe, aber sorgfältige Nutzerinnen sehen nur „–“ | Die jüngste Periode offen lassen, dann fragt „Heute“ nach dem Folgetag; oder nach dem Speichern „War das der letzte Tag?“ |
+| K19 | Sind alle Dauern unbekannt, verschwindet in der Tabelle die ganze Zeile „Ø“, auch der Durchschnitt der Zyklen (`sumLine` in HistoryView). War schon so, kommt mit der strengeren Regel öfter vor. Im Kopf des Verlaufs und im PDF steht er weiter | Zeile zeigen, bei der Periode „–“ |
+
+## Nicht prüfbar
+Bau und Oberflächentests (Lauf wartet noch); Fotos der neuen Rückfrage im Kalender, der Zeichen „**“ und „°“ und des Abschnitts „Wohlbefinden“.
