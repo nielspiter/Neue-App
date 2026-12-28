@@ -12,3 +12,9 @@ Unterschied 6043e61d9 → 7b174f2d1.
    Ablauf: Frau ist bei „Ergänzungen“ (Nummer 5), Update, weiter bei „Gewohnheiten“ → Ergänzungen bleiben leer, die App meldet B12-Lücken trotz Tablette. Wer beim B12-Rhythmus war, bekommt „täglich“ statt „wöchentlich“. Alter, Gewicht und Schwangerschaft sind nicht betroffen.
 
 Nur am Quelltext geprüft: Swift wurde nicht übersetzt, Tests und App liefen nicht.
+
+
+## Nachkontrolle der Korrektur (a9fd73ced): bestanden (0 schwer / 0 mittel / 0 klein)
+- Mittel 1 behoben: „Zahlen zeigen“ zählt ergänzte Zutaten mit (`PlateMath.ownAmount`), für Calcium, Omega-3, Jod und B12. Hefeflocken nennen jetzt 1,5 µg, Drink und Joghurt zusammen die gezählte Menge; der Text sagt „angehakt oder ergänzt“.
+- Klein 2 behoben: Alte Fragenummern werden umgerechnet, neue tragen ein Merkzeichen; keine Frage fällt aus (für Frau und Mann über alle alten Nummern getestet).
+- Texte in 8 Sprachen richtig. Nur am Quelltext geprüft, nichts übersetzt oder ausgeführt.

@@ -12,3 +12,9 @@ Unterschied d6fccaf13 → d52f1c23a.
 4. **klein**: Geburtsjahr-Seite ist ohne gewähltes Jahr die letzte sichtbare: Knopf „Plan ansehen“, Preis und „3 von 3“ springen nach Wahl eines Erwachsenen-Jahres auf „Weiter“ und „3 von 4“.
 
 Nur am Quelltext geprüft: Swift wurde nicht übersetzt, Tests und App liefen nicht.
+
+
+## Nachkontrolle der Korrektur (2b8776b26): bestanden (0 schwer / 0 mittel / 0 klein)
+- Mittel 1 behoben: Ohne Kamera-Erlaubnis ist der Aufnahmetag „unbekannt“, die App fragt danach (`Sources/Views/PhotoDayPage.swift`) und sichert erst mit einer Antwort. Der Tag eines früheren Fotos bleibt nicht hängen: Er wird bei jedem Start der Aufnahme und auf der eigenen Kamera-Seite zurückgesetzt, und das Ergebnis hat keinen Weg „Neues Foto“ daran vorbei.
+- Klein 2 behoben: Tage aus früheren Jahren nennen das Jahr. Klein 3 behoben: Fotos ohne Datum lösen dieselbe Frage aus. Klein 4 behoben: Die Zahl der Fragen springt für Erwachsene nicht mehr.
+- Tests prüfen die Wirkung, Texte in 8 Sprachen richtig. Nur am Quelltext geprüft, nichts übersetzt oder ausgeführt.

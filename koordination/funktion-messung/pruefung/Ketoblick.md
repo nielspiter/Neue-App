@@ -13,3 +13,12 @@ Geprüft nur am Quelltext (auch die Tests nur gelesen); nichts übersetzt oder a
 
 ## Klein
 1. **Schwangerschafts-„Ja“ wird in einem seltenen Fall verworfen** (KetoPlan.swift:161). Ablauf: alter Fragebogen, „Männlich“ schon gespeichert, Update vor dem Ende; die Frage geht jetzt an alle (Recipe.swift:166-171), die Person antwortet „Ja“ → `pregnant` = false, normale Tagesgrenze statt nur Tagebuch. Bei neuem Ausfüllen tritt es nicht auf (Antworten werden gelöscht). Betrifft eine Schutzregel, darum trotz Seltenheit beheben.
+
+
+## Nachkontrolle der Korrektur (fb9339ea4): bestanden (0 schwer / 0 mittel / 0 klein)
+- Mittel 1 behoben: „Bei Übelkeit, Erbrechen oder schnellem Atmen hol ärztliche Hilfe“ steht im Plan und an den Tagen 1 bis 3 unter „Etappen“ bei jedem Ziel und jeder Gruppe mit Tagesgrenze (`FirstDays` in `Sources/KetoPlan.swift`), auch ohne Körperangaben und auch bei Niere, Blutdruck, Essstörung, Untergewicht und Insulin mit vereinbarter Grenze.
+- Ohne Tagesgrenze (Schwangerschaft/Stillzeit, SGLT2-Hemmer, offene Medikamentenfragen, Insulin ohne Praxiswert) fehlt der Satz mit Absicht, denn dort gibt es kein Keto; die eigenen Schutz-Hinweise bleiben.
+- „Viel trinken“ fehlt richtig bei Niere, Blutdruck und Essstörung. „Müdigkeit ist häufig“ steht nur, wenn Untergewicht ausgeschlossen ist. Der Rat bei niedrigem Gewicht steht jetzt für jedes Ziel, solange Größe oder Gewicht fehlen.
+- Klein 1 behoben: Ein „Ja“ zur Schwangerschaft gilt immer, auch bei gespeichertem „Männlich“.
+- Neue Tests gehen alle Ziele, Stufen und Schutzantworten durch; geänderte Erwartungen sind strenger, nicht schwächer. Texte in 8 Sprachen gleich im Sinn.
+- Nur am Quelltext geprüft, nichts übersetzt oder ausgeführt.
