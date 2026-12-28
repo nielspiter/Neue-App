@@ -96,3 +96,127 @@ Nachprüfer: frischer Unter-Agent, hat nicht gebaut. Geprüft: Quelltext (Diff b
 - **D16 Handlung statt Status:** „Als gegossen markieren“ o. ä. (8 Sprachen), danach kurz „Gegossen ✓“. Abnahme: Knopftext ist eine Handlung.
 - **D17 Feine Umbrüche:** U+00A0 in „Nr. 0001“ (q.welcome.l1.d) und „3 cm“ (DemoPlant.json), Begrüßungszeile kürzen. Abnahme: keine Zahl allein in einer Zeile.
 - Nebenbefunde: 9-start-haarlinie/-kuehlbogen byte-gleich prüfen; im Demo-Fall „Ihr Foto“ weglassen; Profil-Hinweis „Mitteilungen verboten“ mit Schließen-Knopf; Kern-Wünsche freeNote halb verdeckt und Silbentrennung „tes-“ in APP.md ergänzen.
+
+# 28.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Quelltext gelesen; Gießplan, Mitteilungsplan und Gift-Anzeige unter Linux mit eigenen Zufallsverläufen nachgerechnet. Kein iPhone, kein Mac, keine echte KI-Antwort.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Letzter Stand mit grünem Prüflauf bei GitHub | `8531e697d1722e0d3d76c066accfb75a1394b23e` (22.12.) | Lauf 50996837445 grün, 26 Tests im Quelltext |
+| Letzter Stand mit grünen Tests laut Commit-Text | `7c3d2f583ffa3e5e01e7536b04c5145034f742f8` (26.12., 01:52 UTC) | „51 Tests grün“, dazu kein Lauf bei GitHub |
+| Geprüft | `d7a9ddb5c12fe70b25d7452186daa8b7383f2e9c` (26.12., 15:35 UTC) | fünf Commits später, drei davon ausdrücklich „ungetestet“; **kein Prüflauf**; 56 Tests im Quelltext |
+
+Pfade ohne Ordner liegen unter `Apps/Blattkunde/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel. Der Gießplan rechnet richtig, Löschen räumt die Gieß-Erinnerungen mit weg, die Gift-Felder zeigen bei unsicherer Bestimmung nie „ungiftig“. Es bleiben sechs mittlere Mängel (M1 bis M6), zwei davon bei der Giftigkeit.
+
+## 1. Geprüfte Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Gift-Felder bei unsicherer Bestimmung nie „ungiftig“, Warnungen bleiben | bestanden | Models:183-191; benutzt in Ergebnis, Detail, Herbar, Etikett, Filter und Profil; `testUncertainPlantIsNeverShownAsSafe`; 5.000 Zufallsfälle ohne Fehler |
+| Erklärender Satz unter den Gift-Feldern | **nicht bestanden** | M1 |
+| Unlesbarer oder fehlender Gift-Wert | bestanden, wird „unbekannt“ | Models:9-12, 37-44; `testUnknownToxicityNeverSafe` |
+| „unbekannt“ zählt für Haushalt, Filter und Profil als Vorsicht | bestanden | Garden:373-378, 457-470; zwei Tests |
+| Giftnotruf je Land richtig und erreichbar | **nicht bestanden** | M4 |
+| Nie zum Essen freigeben, keine Pilze | bestanden, soweit prüfbar | Anweisung an die KI (pflanzen.ts), `result.disclaimer` in 8 Sprachen, Pilze abgewiesen (RootView:106-112). Die App selbst filtert Texte der KI nicht: K1 |
+| Doppelgänger mit Unterschied | bestanden | PlantResultView:218-231 |
+| Unsicherheit sichtbar, gezielte Foto-Bitte | bestanden | PlantResultView:104, 156-164; Hauptknopf ist dann das fehlende Foto |
+| „Foto ergänzen“ behält Fotos, zählt nicht, erstes Ergebnis bleibt bei Fehlschlag | bestanden | RootView:97-141; `testAddPhotoRules` |
+| Gießtag nach Gießen, Rücknahme, Garten raus und rein, neuem Abstand | bestanden | 3.000 Verläufe mit je 40 Schritten gegen ein eigenes Tagebuch |
+| Mitteilungen: richtige Stunde, höchstens eine am Tag, nie in der Vergangenheit, höchstens 40, eindeutige Kennungen, erster Termin stimmt | bestanden | 6.000 zufällige Gärten in Wien, New York, Sydney, Kathmandu. Mit dem ersten Punkt zusammen 521.692 Prüfungen, 0 Fehler |
+| Zeitzone und Sommerzeit | bestanden | Der Kern plant nach Ortszeit ohne feste Zone (`Reminders.onceComponents`), „8 Uhr“ bleibt am Reiseziel 8 Uhr; `testReminderKeepsHourAcrossClockChange` |
+| Winterpause beim Düngen, Südhalbkugel | bestanden | Garden:75-98; `testFeedingPausesInWinter`; Rest K3 |
+| Jahreszeit beim Gießen | **nicht bestanden** | M3 |
+| Abstand, Name, Uhrzeit ändern plant neu | bestanden | GardenView:412, 535-538, 614; ProfileScreen:78 |
+| Pflanze löschen oder aus dem Garten nehmen entfernt ihre Erinnerungen | bestanden am Quelltext | GardenView:476-502: Der ganze Plan wird aus dem Restbestand neu gebaut. Kein Test (T2) |
+| Doktor-Fall löschen oder schließen entfernt die Nachkontrolle | bestanden | DoctorViews:595-639; Rest K4 |
+| Alle Daten löschen | bestanden am Quelltext | ProfileScreen:206-215, dazu Kern `resetOnboarding` (Haushalt, gespeicherte Ergebnisse, Zustimmung). Der Rückruf an das laufende Abo bleibt mit Absicht |
+| Über Mitternacht offen | bestanden | RootView:58-62, 248-251 |
+| Mitteilungen erst verboten, dann erlaubt | **nicht bestanden** | M2 |
+| Hinweis vor Ende des Gratis-Tests | bestanden | zwei Tage vorher, SepalioPaywall:312-315, 415-417; `testTrialNotificationIsHonest` |
+| Bau ohne KI-Adresse | **nicht bestanden** | M5 |
+| C617.1 | **nicht bestanden** | M6 |
+| Was das Gerät verlässt | bestanden | Fotos, Sprache, Land, Standort der Pflanzen (Zimmer, Balkon …), Zufallskennung: alles in `docs/pflanzen/privacy.html`. Haushalt wird nicht gesendet (Recipe:183-188). Name und Adresse des Verantwortlichen sind dort noch Platzhalter |
+| 8 Sprachen | bestanden | `scripts/check_strings.py`: „Übersetzungen OK“ |
+| Sicherung | keine eigene vorhanden | K7 |
+
+## 2. Funktionen vorher (`8531e697d`) und heute
+
+Weg ist der Wochenstreifen im Garten (gegossen, fällig, düngen für jeden Tag). Dafür stehen der nächste Tag auf jedem Foto, ein Satz über dem Garten und der Verlauf je Pflanze. Der nächste Düngetag steht nur noch auf der Seite der Pflanze. Klein, aber der Ladentext verspricht weiter den „Gießplan der Woche“ (K6). Verschoben: Lichtmesser vom Start in den Garten. Alles andere ist da; neu sind Rückgängig, Winterpause, Fotos im Verlauf, mehrere Kontrollfotos, Fall wieder öffnen.
+
+## 3. Mittlere Mängel
+
+### M1: Der Satz unter den Gift-Feldern kann „ungiftig“ sagen, obwohl die Bestimmung unsicher ist
+- **Ablauf:** Grünlilie, Bestimmung „wahrscheinlich“. Die KI liefert dreimal „safe“ und als Satz „Laut ASPCA ungiftig für Hunde und Katzen“. Die Felder zeigen richtig „unbekannt“. Darunter steht der Satz der KI unverändert, und gleich danach „Darum steht hier nirgends ‚ungiftig‘“.
+- **Ursache:** `shownToxicity` ändert nur die drei Stufen, nicht `note` (Models:183-191). `ToxicBand.detail` zeigt `note`, sobald eine Stufe nicht „ungiftig“ ist (Herbar:443-449). Nachgerechnet: Der Satz kommt durch.
+- **Häufigkeit:** Die Anweisung verbietet der KI „safe“ bei Unsicherheit. Genau für den Fall, dass sie sich nicht daran hält, gibt es den Schutz, und der hat hier ein Loch. Wie oft es vorkommt, ist ohne echte Antworten offen. Folge: falsche Entwarnung für Kind oder Tier.
+- **Lösung:** Wurde ein „ungiftig“ zurückgehalten und ist keine Stufe giftig, `note` weglassen. Ist eine Stufe giftig, den Satz nur zeigen, wenn er keine Entwarnung enthält, oder die KI den Satz je Gruppe liefern lassen.
+- **Test:** `testUncertainPlantHidesReassuringNote`: „medium“, dreimal „safe“, Satz mit „ungiftig“ → gezeigter Satz leer.
+
+### M2: Mitteilungen nachträglich erlaubt, trotzdem kommt nie eine Gieß-Erinnerung
+- **Ablauf:** Erste Pflanze in den Garten, Frage von iOS abgelehnt. Der Hinweis sagt: „Gieß-Erinnerungen kommen erst, wenn Sie sie in den Einstellungen erlauben“, Knopf „Einstellungen öffnen“. Man erlaubt sie und kommt zurück: Der Hinweis verschwindet, es sieht erledigt aus. Geplant wird nichts.
+- **Ursache:** Beim Ablehnen wird der eigene Schalter auf „aus“ gesetzt (Garden:332-334). Die Rückkehr löscht nur den Hinweis (GardenView:94-98; ProfileScreen:180-185), `scheduleAll` bricht wegen „aus“ ab (Garden:289). Auch weitere Pflanzen fragen nicht mehr, weil „aus“ als eigene Wahl gilt (Garden:320). Ebenso, wenn jemand Mitteilungen in iOS abschaltet, das Profil öffnet und sie später wieder erlaubt.
+- **Häufigkeit:** jeder, der erst ablehnt und dann dem Hinweis folgt. Folge: falsche Zusage, vertrocknete Pflanzen.
+- **Lösung:** „von iOS verboten“ getrennt von „selbst ausgeschaltet“ merken. Bei der Rückkehr mit Erlaubnis einschalten und neu planen, auch offene Nachkontrollen.
+- **Test:** `testAllowingLaterTurnsRemindersOn`: abgelehnt, dann erlaubt → an und geplant; selbst ausgeschaltet → bleibt aus.
+
+### M3: Der Gießabstand gilt im Winter wie im Sommer
+- **Ablauf:** Im Januar eine Monstera bestimmen, in den Garten nehmen. „Alle 7 Tage gießen“, jede Woche „braucht heute Wasser“, danach „wartet noch auf Wasser“.
+- **Ursache:** Die KI soll ausdrücklich den Abstand „in summer“ nennen (pflanzen.ts, Regel `care`). Die App übernimmt ihn das ganze Jahr (Models:350-352) und sagt nicht, dass es ein Sommerwert ist. Beim Düngen gibt es eine Winterpause, beim Gießen nichts.
+- **Beleg:** Die RHS rät, Zimmerpflanzen im Winter viel sparsamer zu gießen und nach Feuchte statt nach festem Plan ([RHS, Januar](https://www.rhs.org.uk/advice/in-month/january/greenhouse%2C-conservatory-and-houseplants), [RHS, kränkelnde Zimmerpflanze](https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant)). Laut [University of Illinois Extension](https://extension.illinois.edu/blogs/garden-scoop/2019-11-23-how-overwinter-house-plants) sterben im Winter mehr Zimmerpflanzen an zu viel als an zu wenig Wasser.
+- **Häufigkeit:** jede Zimmerpflanze mit Vorschlag der App, November bis Februar, also ab dem ersten Tag.
+- **Lösung:** eigener Winterabstand von der KI, für ältere Antworten ein vorsichtiger Aufschlag; ein selbst gewählter Abstand gilt unverändert. In der Mitteilung „Erde prüfen“ statt „braucht Wasser“. Südhalbkugel wie beim Düngen.
+- **Test:** `testWateringIntervalInWinter`: Januar in AT länger als Juli, in AU umgekehrt, eigener Abstand unverändert, Wechsel am 1. November und 1. März ohne „seit … fällig“.
+
+### M4: Giftnotruf ohne Nummer, für die Niederlande und Großbritannien der falsche Weg
+- **Ablauf:** Das Kind hat ein Blatt gegessen. Die App sagt „Im Zweifel Giftnotruf oder Tierarzt“ (`tox.band.help`, `result.disclaimer`, `doc.disclaimer`, `profile.note`). Keine Nummer, nichts zum Antippen, kein Hinweis auf 112 bei Atemnot oder Bewusstlosigkeit.
+- **Falsch je Land:** Niederländisch steht „Bel … een vergiftigingencentrum“. Das Zentrum in den Niederlanden ist telefonisch für Fachleute da ([RIVM](https://www.rivm.nl/vergiftigingen)); für Belgien stimmt der Satz. Englisch steht „call poison control“. In Großbritannien berät der Dienst Fachleute ([NPIS](https://npis.org/about.html)), die Bevölkerung ruft 111 an ([HSE](https://www.hse.gov.uk/chemical-classification/classification/poison-centres.htm)).
+- **Häufigkeit:** Der Satz steht bei jeder nicht ganz ungiftigen Pflanze. Gebraucht wird er selten, dann zählt jede Minute. Für „mittel“ spricht, dass Giftigkeit das Hauptversprechen der App ist und der Rat in zwei Ländern nicht weiterhilft.
+- **Lösung:** Liste je Land (nicht je Sprache) mit Knopf zum Anrufen, für Mensch und Tier getrennt, dazu die Notrufnummer bei Lebensgefahr. Fehlt das Land: allgemeiner Satz ohne Nummer. Anhaltspunkte: Österreich 01 406 43 43, Schweiz 145, Deutschland je Region ([Liste des BfR](https://www.bfr.bund.de/deutsches-produktregister-de-pro/giftinformationszentren-in-deutschland/)). Jede Nummer vor dem Einbau an der amtlichen Quelle prüfen; hier nur über die Websuche gesehen.
+- **Test:** `testPoisonHelpPerCountry`: AT, CH, DE, FR, ES, IT, PT, NL, BE, PL, GB, IE, US mit Weg; NL und GB nennen nicht das Zentrum für Fachleute; unbekanntes Land ohne Nummer.
+
+### M5: Ohne KI-Adresse erscheint auf dem eigenen Foto das Fensterblatt
+- **Ablauf:** Im Bau fehlt die Adresse des Auswertungsdienstes. Man fotografiert eine Lilie und bekommt „Fensterblatt“, „sehr wahrscheinlich“, mit dessen Giftangaben. Die Marke „Beispiel“ steht klein auf dem Foto. Sichern geht; in Garten und Herbar fehlt die Marke ganz. Eine der drei Gratis-Prüfungen ist weg. Der Doktor zeigt ebenso eine fremde Krankheit.
+- **Ursache:** BlattkundeApp:26, Kern `AnalysisClient.analyzeDetailed`, ScanFlow:679-680 zählt ohne Blick auf das Beispiel.
+- **Häufigkeit:** nur in einem Bau ohne Adresse, dann bei jedem Foto.
+- **Lösung:** eigenes Foto ohne Adresse → „Zurzeit nicht möglich, es wurde nichts verschickt“, nichts zählen, nichts sichern. Beispiel nur für die Bildschirmfotos.
+- **Test:** `testNoDemoForOwnPhoto` für beide Abläufe: Fehler statt Ergebnis, Zähler unverändert.
+
+### M6: Pflichtangabe C617.1 fehlt
+- `Resources/PrivacyInfo.xcprivacy` nennt nur CA92.1. Der Kern liest Dateizeiten (ResultCache:40-41, 62-65). Nutzer merken nichts, Apple kann das Hochladen ablehnen.
+- **Lösung:** Zeitstempel-Gruppe mit C617.1 ergänzen, wie in GainPlate. **Test:** Datei auf beide Angaben prüfen.
+
+## 4. Kleine Mängel
+
+| Nr. | Mangel | Lösung |
+|---|---|---|
+| K1 | Die App prüft Texte der KI nicht auf „essbar“ oder Heilwirkung; der Schutz steht nur in der Anweisung. Naheliegend bei Basilikum im Feld „Tipp“ | im Vermittlungsdienst solche Sätze verwerfen, Test je Sprache |
+| K2 | Nachkontrolle eines Falls wird nur beim Anlegen und Ändern geplant, nicht beim Öffnen der App. Erlaubt man Mitteilungen später, kommt sie nicht | mit M2 zusammen lösen |
+| K3 | Brasilien fehlt in der Liste der Südhalbkugel (Garden:71): Düngepause dort im Sommer | ergänzen oder für BR keine Pause |
+| K4 | Fall gelöscht: eine schon angezeigte Mitteilung bleibt in der Mitteilungszentrale (DoctorViews:630) | auch angezeigte entfernen, wie in `cancelAllReminders` |
+| K5 | Lichtbedarf 3 heißt bei der KI „some direct sun“, in der App „Hell, ohne direkte Sonne“ | eine gemeinsame Skala |
+| K6 | Ladentext verspricht „nummerierte Merkmale“ und „Gießplan der Woche“; beides gibt es so nicht mehr (STORE.md:14, 19 und Übersetzungen) | Text in 8 Sprachen anpassen |
+| K7 | Keine Sicherung oder Ausgabe von Garten und Herbar; nirgends steht, dass beim Handywechsel nur die iPhone-Sicherung hilft. Versprochen wird keine Sicherung | ein Satz im Profil, später Ausgabe als Datei |
+| K8 | Neue Pflanze: Der Plan beginnt am Tag der Aufnahme, ohne zu fragen, wann zuletzt gegossen wurde | „Zuletzt gegossen?“ beim ersten Sichern, überspringbar |
+| K9 | Schlägt das Speichern fehl (Speicher voll), merkt es niemand (`try? context.save()`, PlantResultView:276, DoctorViews:467) | Meldung zeigen, Seite offen lassen |
+
+## 5. Tests
+
+Zwei Tests des letzten grünen Standes sind weg. `testWeekMarksSeparateWateredDueAndFertilize` gehörte zum entfernten Wochenstreifen. `testPlannedRemindersCountAndIDs` wurde durch `testRemindersAreGroupedPerDay` ersetzt; **ohne Ersatz** blieb die Prüfung „Schalter aus oder nur im Herbar: nichts geplant“. Sonst wurde nichts abgeschwächt, 32 Tests kamen dazu.
+
+Die wichtigsten fehlenden, nach Wirkung:
+1. **T1:** M1 bis M5 wie oben.
+2. **T2:** Garten mit drei Pflanzen planen, eine löschen, eine herausnehmen, Schalter aus: Name und Termine der betroffenen Pflanze sind aus den vorgemerkten Mitteilungen weg. Dazu die Mitteilungen über eine Ersatz-Zentrale einspeisen.
+3. **T3:** „Alle Daten löschen“: Pflanzen, Fälle, Einstellungen, geplante und angezeigte Mitteilungen leer.
+4. **T4:** Speichern in eine echte Datei, neu öffnen, alles noch da; dazu ein Bestand aus dem Stand vom 22.12. (bisher nur Arbeitsspeicher).
+5. **T5:** Gratis-Zähler in dieser App: Pilz, Fehler und „Foto ergänzen“ zählen nicht.
+6. **T6:** Fall anlegen, schließen, wieder öffnen, löschen: Nachkontrolle jeweils richtig geplant.
+7. Ein Bedienungstest: Pflanze sichern, gießen, zurücknehmen, löschen. Es gibt keinen einzigen.
+
+## 6. Nicht prüfbar
+
+- Übersetzen und Tests auf diesem Stand (kein Lauf), Zustellung der Mitteilungen, Lichtmesser am Gerät.
+- Güte echter Bestimmungen, Gift-Einstufungen und Gießabstände.
+- Wartet auf Fotos: Gift-Felder bei größter Schrift, Ergebnis bei „unsicher“, Hinweis „Mitteilungen ausgeschaltet“, Startkacheln, Fotos im Verlauf, Doktor mit neuem Foto.

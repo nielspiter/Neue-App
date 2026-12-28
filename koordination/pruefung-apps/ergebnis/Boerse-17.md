@@ -2,7 +2,7 @@
 
 **Stand:** Zweig `claude/boerse-leitbild`, Commit `644f5d14b83d3423620a9bffb8ccb15439de07f6` (enthält auch Runde 16).
 **Prüfzweig:** `claude/pruef-boerse17`, Commit `659b621091c2d92648e5d5d9ec7f3d72b7f6dd54` (nur Prüfrechner, Zeitgrenze und App-Liste geändert).
-**Läufe:** CI 52200299741, Fotos FOTOLAUF. Beim Schreiben liefen beide noch; Ergebnis und Bilder sind nicht angesehen.
+**Läufe:** CI 52200299741, Fotos 52200484060. Beim Schreiben warteten beide auf einen Rechner; Ergebnis und Bilder sind nicht angesehen.
 Die Oberfläche übersetzt nur GitHub. Hier geprüft: Syntax aller Dateien, die Tests für Leser und Prüfseite, Übersetzungen, 2.882 fremde Musterbelege.
 
 ## Aufgaben
@@ -20,6 +20,9 @@ Die Oberfläche übersetzt nur GitHub. Hier geprüft: Syntax aller Dateien, die 
 | N2 | „1 STK = NOM 100,000“ wird übergangen, 45 gelesen. | testUnitDefinitionIsNotAPieceCount |
 | N3 | Ausgeführte Stücke vor der Order (1.560 statt 2.600); mehrere Buchungen auf einem Blatt: Stückzahl leer. | testExecutedPiecesCountNotTheOrder, testSeveralBookingsLeaveThePieceCountEmpty |
 | N4 | Ursache: Unter „Wechselkurs … fehlt“ wurde aus der Auftragsnummer eine 1 gelesen. Ein Kurs in der nächsten Zeile braucht jetzt Nachkommastellen. Ergebnis 0,9569. | testOrderNumberIsNotAnExchangeRate |
+
+Die fünf Tests zu N1 bis N4 scheitern nachweislich am alten Stand (hier ausgeführt). Bei E1 bis E8 ist das nicht einzeln ausgeführt: Sie rufen
+meist Funktionen auf, die es vorher nicht gab. Tests mit Oberfläche oder Datenspeicher laufen erst auf GitHub.
 
 ## E8: Kann ein Kunde kurz eine leere Seite sehen?
 Nach dem Quelltext nein. Die Begrüßung wird ohne Bedingung gezeichnet, das Depot zeigt entweder Positionen oder die Ansicht „leer“. Die einzige
@@ -47,5 +50,5 @@ Neu: gerollte Seiten bei größter Schrift (Position, Auswertung, Prüfseite, Po
 11-ein-beleg-groesste-schrift. Die Dollar-Warnung bei größter Schrift zeigt jetzt den Anfang, nicht das Ende der Seite.
 
 ## Offen
-- Falsche Stückzahl ohne Frage bleibt bei Anleihen (ingdiba/Kauf12, 17, 18, 20, Nennwert statt Stück) und fünf Kontoauszügen von sbroker (nur Deutschland zählt neun, Schweiz nur die fünf).
+- Falsche Stückzahl ohne Frage bleibt bei vier Anleihen mit Einstellung Deutschland (ingdiba/Kauf12, 17, 18, 20: Nennwert statt Stück) und bei fünf Kontoauszügen von sbroker (beide Länder).
 - Die Farben ab der sechsten Position sind weiter ein gemeinsames Grau.
