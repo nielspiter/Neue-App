@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// Beispielskripte als Fotos: ein Diabetes-Skript zum Ausprobieren, dazu drei weitere Seiten für Bezahlseite und Bildschirmfotos.
 /// Deutsch oder Englisch. Quellen aller Fachangaben: APP.md, Abschnitt „Beispielskripte“.
@@ -58,6 +58,19 @@ enum SampleDeck {
     /// Das Foto der Skriptseite, damit auch im Beispiel jede Karte ihre Stelle zeigt.
     static func pageJPEG(_ name: String = "diabetes", language: String = AppSprache.code) -> Data? {
         Bundle.main.url(forResource: "Sample-\(name)-\(language == "de" ? "DE" : "EN")", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Die Beispielseiten als PDF, nur für Bildschirmfotos und Tests.
+    static func pdfPages() -> PdfPages? {
+        let images = names.compactMap { pageJPEG($0).flatMap { UIImage(data: $0) } }
+        guard !images.isEmpty else { return nil }
+        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
+            for image in images {
+                context.beginPage(withBounds: CGRect(origin: .zero, size: image.size), pageInfo: [:])
+                image.draw(in: CGRect(origin: .zero, size: image.size))
+            }
+        }
+        return try? PdfPages(data: data)
     }
 
     /// Handgezeichnetes Nephron für die Bezahlseite; reine Bildfläche ohne Karten.

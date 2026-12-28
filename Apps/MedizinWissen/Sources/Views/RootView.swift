@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Menü „Lernen · Üben · Foto · Skripte · Ich“, der Foto-Knopf genau in der Mitte.
@@ -9,6 +10,12 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "learn"
     @State private var showScan = false
+    /// PDF aus „Dateien“: erst die Datei, dann die Seiten, dann derselbe Ablauf wie nach einem Foto.
+    @State private var wantsPDF = false
+    @State private var showFiles = false
+    @State private var pdf: PdfScript?
+    @State private var pdfImages: [UIImage] = []
+    @State private var pdfError: String?
     /// Nach einem Neustart: Prüfung und Ergebnis, die noch offen waren.
     @State private var resumed: Resumed?
 
@@ -52,12 +59,36 @@ struct RootView: View {
             try? context.save()
             syncReminder()
             resume()
+            #if DEBUG
+            // Bildschirmfoto der Seitenauswahl (`-shotPdf YES`).
+            if UserDefaults.standard.bool(forKey: "shotPdf"), pdf == nil, let pages = SampleDeck.pdfPages() { pdf = PdfScript(pages: pages) }
+            #endif
         }
         .fullScreenCover(item: $resumed) { item in resumedPage(item) }
         .onChange(of: scenePhase) { _, phase in if phase != .active { syncReminder() } }
-        .fullScreenCover(isPresented: $showScan) {
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf]) { open($0) }
+        .sheet(item: $pdf, onDismiss: { if !pdfImages.isEmpty { showScan = true } }) { script in
+            PdfPagesView(pages: script.pages, onDone: { images in
+                pdfImages = images
+                pdf = nil
+            }, onCancel: { pdf = nil })
+        }
+        .alert(pdfError ?? "", isPresented: Binding(get: { pdfError != nil }, set: { if !$0 { pdfError = nil } })) {
+            Button(T("common.close"), role: .cancel) { pdfError = nil }
+        }
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            pdfImages = []
+            if wantsPDF {
+                wantsPDF = false
+                showFiles = true
+            }
+        }) { [pdfImages] in
             ScanFlowView<StudyAnalysis, AnyView>(
-                config: AppRecipe.scanConfig(),
+                config: AppRecipe.scanConfig(fromPDF: !pdfImages.isEmpty, onPDF: {
+                    wantsPDF = true
+                    showScan = false
+                }),
+                presetImages: pdfImages,
                 countsAsScan: { $0.isUsable },
                 rejection: { analysis in
                     analysis.refusalKey.map { ScanRejection(title: T("refusal.title"), tip: T($0)) }
@@ -79,6 +110,20 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             showScan = true
+        }
+    }
+
+    /// Gewählte Datei öffnen; danach das Blatt mit den Seiten, sobald die Dateiauswahl zu ist.
+    private func open(_ choice: Result<URL, Error>) {
+        guard case .success(let url) = choice else { return }
+        Task { @MainActor in
+            do {
+                let pages = try await PdfPages.open(url)
+                afterDismissal { pdf = PdfScript(pages: pages) }
+            } catch {
+                let isLocked = (error as? PdfPages.Failure) == .locked
+                afterDismissal { pdfError = T(isLocked ? "pdf.error.locked" : "pdf.error.open") }
+            }
         }
     }
 

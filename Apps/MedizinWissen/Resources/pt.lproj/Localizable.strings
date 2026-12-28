@@ -250,7 +250,7 @@
 "sample.a11y" = "Exemplo: página de apostila sobre diabetes, as respostas estão cobertas com tiras verdes";
 "sample.label" = "Exemplo: página de uma apostila fictícia, em inglês";
 "scan.button" = "Fotografar apostila";
-"scan.consent" = "Fotografe só material que você tem permissão para usar, nunca nomes ou dados de pacientes.";
+"scan.consent" = "Fotografe só material que você tem permissão para usar, nunca nomes ou dados de pacientes. As páginas de PDF escolhidas também são enviadas como imagem ao serviço de IA.";
 "scan.describe" = "Opcional: tema ou prova (ex.: «Residência, rim»)";
 "scan.extra.hint" = "Opcional: mais páginas, mais cartões";
 "scan.extra.page2" = "Agora a página 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Foto %d da sua apostila";
 "source.title" = "Fonte";
 "start.decks" = "Suas apostilas";
-"start.empty.body" = "Fotografe uma página. O TintaTempo cobre as respostas e propõe casos clínicos.";
+"start.empty.body" = "Fotografe uma página ou escolha um PDF na câmera. O TintaTempo cobre as respostas e propõe casos clínicos.";
 "start.empty.button" = "Fotografar a primeira página";
 "start.empty.title" = "Sua apostila faz as perguntas.";
 "start.exam.in" = "Prova em %d dias.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Explicado pela IA, confira.";
 "scan.redact.ask" = "Reconhecemos dados pessoais sob esta barra. Remover mesmo assim? Eles serão enviados.";
 "scan.redact.remove" = "Remover a barra";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Escolher um PDF em Arquivos";
+"pdf.title" = "Escolher páginas";
+"pdf.hint" = "Até %d páginas por vez. Elas são analisadas como imagens; antes você confere os dados cobertos. O PDF em si não é enviado.";
+"pdf.pick" = "Toque em uma página";
+"pdf.go" = "Usar %d páginas";
+"pdf.go.one" = "Usar %d página";
+"pdf.page" = "Página %d";
+"pdf.error.open" = "Não é possível ler este PDF.";
+"pdf.error.locked" = "Este PDF está protegido por senha. Salve-o sem senha e tente de novo.";

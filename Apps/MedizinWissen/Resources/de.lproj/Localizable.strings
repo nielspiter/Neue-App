@@ -250,7 +250,7 @@
 "sample.a11y" = "Beispiel: Skriptseite über Diabetes, die Antworten sind mit grünen Streifen verdeckt";
 "sample.label" = "Beispiel: Seite aus einem erfundenen Skript";
 "scan.button" = "Skript fotografieren";
-"scan.consent" = "Fotografiere nur Unterlagen, die du dafür verwenden darfst, und keine Namen oder Daten von Patientinnen und Patienten.";
+"scan.consent" = "Fotografiere nur Unterlagen, die du dafür verwenden darfst, und keine Namen oder Daten von Patientinnen und Patienten. Auch gewählte PDF-Seiten gehen als Bild an den KI-Dienst.";
 "scan.describe" = "Optional: Thema oder Prüfung (z. B. „Physikum, Niere“)";
 "scan.extra.hint" = "Optional: mehr Seiten, mehr Karten";
 "scan.extra.page2" = "Jetzt Seite 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Foto %d deines Skripts";
 "source.title" = "Quelle";
 "start.decks" = "Deine Skripte";
-"start.empty.body" = "Fotografiere eine Seite. TintaTempo verdeckt darauf die Antworten und stellt dir Fallfragen dazu.";
+"start.empty.body" = "Fotografiere eine Seite oder wähle in der Kamera ein PDF. TintaTempo verdeckt darauf die Antworten und stellt dir Fallfragen dazu.";
 "start.empty.button" = "Erste Seite fotografieren";
 "start.empty.title" = "Dein Skript fragt dich ab.";
 "start.exam.in" = "Prüfung in %d Tagen.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Von der KI erklärt, bitte prüfen.";
 "scan.redact.ask" = "Unter diesem Balken haben wir persönliche Angaben erkannt. Trotzdem entfernen? Dann werden sie mitgeschickt.";
 "scan.redact.remove" = "Balken entfernen";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "PDF aus „Dateien“ wählen";
+"pdf.title" = "Seiten wählen";
+"pdf.hint" = "Bis zu %d Seiten je Durchgang. Sie gehen als Bilder zur Auswertung, vorher prüfst du die überdeckten Angaben. Das PDF selbst wird nicht verschickt.";
+"pdf.pick" = "Seite antippen";
+"pdf.go" = "%d Seiten übernehmen";
+"pdf.go.one" = "%d Seite übernehmen";
+"pdf.page" = "Seite %d";
+"pdf.error.open" = "Dieses PDF lässt sich nicht lesen.";
+"pdf.error.locked" = "Dieses PDF ist mit einem Kennwort geschützt. Sichere es ohne Kennwort und versuche es noch einmal.";

@@ -250,7 +250,7 @@
 "sample.a11y" = "Sample: page of notes on diabetes, the answers are covered with green strips";
 "sample.label" = "Sample: a page from made-up notes";
 "scan.button" = "Photograph notes";
-"scan.consent" = "Only photograph material you are allowed to use for this, and never names or data of patients.";
+"scan.consent" = "Only photograph material you are allowed to use for this, and never names or data of patients. PDF pages you choose are also sent to the AI service as images.";
 "scan.describe" = "Optional: topic or exam (e.g. “USMLE, kidney”)";
 "scan.extra.hint" = "Optional: more pages, more cards";
 "scan.extra.page2" = "Now page 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Photo %d of your notes";
 "source.title" = "Source";
 "start.decks" = "Your notes";
-"start.empty.body" = "Photograph a page. TintaTempo covers the answers on it and asks you case questions about it.";
+"start.empty.body" = "Photograph a page or choose a PDF in the camera view. TintaTempo covers the answers on it and asks you case questions about it.";
 "start.empty.button" = "Photograph the first page";
 "start.empty.title" = "Your notes quiz you.";
 "start.exam.in" = "Exam in %d days.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Explained by the AI, please check.";
 "scan.redact.ask" = "We recognised personal details under this bar. Remove it anyway? They will then be sent.";
 "scan.redact.remove" = "Remove bar";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Choose a PDF from Files";
+"pdf.title" = "Choose pages";
+"pdf.hint" = "Up to %d pages at a time. They are analysed as images; you check the covered details first. The PDF itself is not sent.";
+"pdf.pick" = "Tap a page";
+"pdf.go" = "Use %d pages";
+"pdf.go.one" = "Use %d page";
+"pdf.page" = "Page %d";
+"pdf.error.open" = "This PDF cannot be read.";
+"pdf.error.locked" = "This PDF is password-protected. Save it without a password and try again.";

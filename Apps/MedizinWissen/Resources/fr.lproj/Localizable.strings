@@ -250,7 +250,7 @@
 "sample.a11y" = "Exemple : page de cours sur le diabète, les réponses sont masquées par des bandes vertes";
 "sample.label" = "Exemple : page d'un cours fictif, en anglais";
 "scan.button" = "Photographier un cours";
-"scan.consent" = "Photographiez uniquement des documents que vous avez le droit d'utiliser, jamais de noms ni de données de patients.";
+"scan.consent" = "Photographiez uniquement des documents que vous avez le droit d'utiliser, jamais de noms ni de données de patients. Les pages PDF choisies sont aussi envoyées au service d'IA sous forme d'images.";
 "scan.describe" = "Facultatif : thème ou examen (p. ex. « EDN, rein »)";
 "scan.extra.hint" = "Facultatif : plus de pages, plus de fiches";
 "scan.extra.page2" = "Maintenant la page 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Photo %d de votre cours";
 "source.title" = "Source";
 "start.decks" = "Vos cours";
-"start.empty.body" = "Photographiez une page. TintaTempo y masque les réponses et vous pose des cas cliniques.";
+"start.empty.body" = "Photographiez une page ou choisissez un PDF depuis l'appareil photo. TintaTempo y masque les réponses et vous pose des cas cliniques.";
 "start.empty.button" = "Photographier la première page";
 "start.empty.title" = "Votre cours vous interroge.";
 "start.exam.in" = "Examen dans %d jours.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Expliqué par l'IA, à vérifier.";
 "scan.redact.ask" = "Nous avons reconnu des données personnelles sous cette barre. La retirer quand même ? Elles seront alors envoyées.";
 "scan.redact.remove" = "Retirer la barre";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Choisir un PDF dans Fichiers";
+"pdf.title" = "Choisir les pages";
+"pdf.hint" = "Jusqu'à %d pages à la fois. Elles sont analysées sous forme d'images ; vous vérifiez d'abord les données masquées. Le PDF lui-même n'est pas envoyé.";
+"pdf.pick" = "Touchez une page";
+"pdf.go" = "Utiliser %d pages";
+"pdf.go.one" = "Utiliser %d page";
+"pdf.page" = "Page %d";
+"pdf.error.open" = "Ce PDF est illisible.";
+"pdf.error.locked" = "Ce PDF est protégé par un mot de passe. Enregistrez-le sans mot de passe et réessayez.";

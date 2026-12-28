@@ -250,7 +250,7 @@
 "sample.a11y" = "Przykład: strona skryptu o cukrzycy, odpowiedzi są zakryte zielonymi paskami";
 "sample.label" = "Przykład: strona z wymyślonego skryptu, po angielsku";
 "scan.button" = "Sfotografuj skrypt";
-"scan.consent" = "Fotografuj tylko materiały, których wolno Ci do tego użyć, nigdy nazwiska ani dane pacjentów.";
+"scan.consent" = "Fotografuj tylko materiały, których wolno Ci do tego użyć, nigdy nazwiska ani dane pacjentów. Wybrane strony PDF także trafiają jako obrazy do usługi AI.";
 "scan.describe" = "Opcjonalnie: temat lub egzamin (np. „LEK, nerka”)";
 "scan.extra.hint" = "Opcjonalnie: więcej stron, więcej fiszek";
 "scan.extra.page2" = "Teraz strona 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Zdjęcie %d Twojego skryptu";
 "source.title" = "Źródło";
 "start.decks" = "Twoje skrypty";
-"start.empty.body" = "Sfotografuj stronę. TintaTempo zakryje na niej odpowiedzi i zada pytania o przypadki kliniczne.";
+"start.empty.body" = "Sfotografuj stronę lub wybierz PDF w widoku aparatu. TintaTempo zakryje na niej odpowiedzi i zada pytania o przypadki kliniczne.";
 "start.empty.button" = "Sfotografuj pierwszą stronę";
 "start.empty.title" = "Twój skrypt Cię odpytuje.";
 "start.exam.in" = "Dni do egzaminu: %d.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Wyjaśnienie od AI, sprawdź je.";
 "scan.redact.ask" = "Pod tym paskiem rozpoznaliśmy dane osobowe. Mimo to usunąć? Zostaną wtedy wysłane.";
 "scan.redact.remove" = "Usuń pasek";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Wybierz PDF z aplikacji Pliki";
+"pdf.title" = "Wybierz strony";
+"pdf.hint" = "Maksymalnie stron naraz: %d. Są analizowane jako obrazy; najpierw sprawdzasz zasłonięte dane. Sam plik PDF nie jest wysyłany.";
+"pdf.pick" = "Stuknij stronę";
+"pdf.go" = "Użyj stron: %d";
+"pdf.go.one" = "Użyj stron: %d";
+"pdf.page" = "Strona %d";
+"pdf.error.open" = "Nie można odczytać tego pliku PDF.";
+"pdf.error.locked" = "Ten plik PDF jest chroniony hasłem. Zapisz go bez hasła i spróbuj ponownie.";

@@ -250,7 +250,7 @@
 "sample.a11y" = "Voorbeeld: dictaatpagina over diabetes, de antwoorden zijn met groene strips afgeplakt";
 "sample.label" = "Voorbeeld: pagina uit een verzonnen dictaat, in het Engels";
 "scan.button" = "Dictaat fotograferen";
-"scan.consent" = "Fotografeer alleen materiaal dat je hiervoor mag gebruiken, en nooit namen of gegevens van patiënten.";
+"scan.consent" = "Fotografeer alleen materiaal dat je hiervoor mag gebruiken, en nooit namen of gegevens van patiënten. Ook gekozen pdf-pagina's gaan als afbeelding naar de AI-dienst.";
 "scan.describe" = "Optioneel: onderwerp of tentamen (bijv. „nier”)";
 "scan.extra.hint" = "Optioneel: meer pagina's, meer kaarten";
 "scan.extra.page2" = "Nu pagina 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Foto %d van je dictaat";
 "source.title" = "Bron";
 "start.decks" = "Je dictaten";
-"start.empty.body" = "Fotografeer een pagina. TintaTempo plakt de antwoorden af en stelt je casusvragen.";
+"start.empty.body" = "Fotografeer een pagina of kies in de camera een pdf. TintaTempo plakt de antwoorden af en stelt je casusvragen.";
 "start.empty.button" = "Eerste pagina fotograferen";
 "start.empty.title" = "Je dictaat overhoort je.";
 "start.exam.in" = "Tentamen over %d dagen.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Uitgelegd door de AI, controleer dit.";
 "scan.redact.ask" = "Onder deze balk hebben we persoonlijke gegevens herkend. Toch weghalen? Dan worden ze meegestuurd.";
 "scan.redact.remove" = "Balk weghalen";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Pdf kiezen uit Bestanden";
+"pdf.title" = "Pagina’s kiezen";
+"pdf.hint" = "Tot %d pagina's per keer. Ze worden als afbeelding geanalyseerd; eerst controleer je de afgedekte gegevens. De pdf zelf wordt niet verstuurd.";
+"pdf.pick" = "Tik op een pagina";
+"pdf.go" = "%d pagina's gebruiken";
+"pdf.go.one" = "%d pagina gebruiken";
+"pdf.page" = "Pagina %d";
+"pdf.error.open" = "Deze pdf kan niet worden gelezen.";
+"pdf.error.locked" = "Deze pdf is beveiligd met een wachtwoord. Bewaar hem zonder wachtwoord en probeer het opnieuw.";

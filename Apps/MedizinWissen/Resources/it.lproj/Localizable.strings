@@ -250,7 +250,7 @@
 "sample.a11y" = "Esempio: pagina di appunti sul diabete, le risposte sono coperte da strisce verdi";
 "sample.label" = "Esempio: pagina di appunti inventati, in inglese";
 "scan.button" = "Fotografa appunti";
-"scan.consent" = "Fotografa solo materiale che puoi usare per questo, mai nomi o dati di pazienti.";
+"scan.consent" = "Fotografa solo materiale che puoi usare per questo, mai nomi o dati di pazienti. Anche le pagine PDF scelte vengono inviate come immagini al servizio di IA.";
 "scan.describe" = "Facoltativo: argomento o esame (es. «Fisiologia, rene»)";
 "scan.extra.hint" = "Facoltativo: più pagine, più flashcard";
 "scan.extra.page2" = "Ora la pagina 2";
@@ -269,7 +269,7 @@
 "source.photo.a11y" = "Foto %d dei tuoi appunti";
 "source.title" = "Fonte";
 "start.decks" = "I tuoi appunti";
-"start.empty.body" = "Fotografa una pagina. TintaTempo copre le risposte e ti propone casi clinici.";
+"start.empty.body" = "Fotografa una pagina o scegli un PDF dalla fotocamera. TintaTempo copre le risposte e ti propone casi clinici.";
 "start.empty.button" = "Fotografa la prima pagina";
 "start.empty.title" = "I tuoi appunti ti interrogano.";
 "start.exam.in" = "Esame tra %d giorni.";
@@ -330,3 +330,14 @@
 "result.terms.note" = "Spiegato dall'IA, da verificare.";
 "scan.redact.ask" = "Sotto questa barra abbiamo riconosciuto dati personali. Toglierla comunque? In tal caso verranno inviati.";
 "scan.redact.remove" = "Togli la barra";
+
+/* PDF aus „Dateien“ */
+"scan.pdf" = "Scegli un PDF da File";
+"pdf.title" = "Scegli le pagine";
+"pdf.hint" = "Fino a %d pagine alla volta. Vengono analizzate come immagini; prima controlli i dati coperti. Il PDF in sé non viene inviato.";
+"pdf.pick" = "Tocca una pagina";
+"pdf.go" = "Usa %d pagine";
+"pdf.go.one" = "Usa %d pagina";
+"pdf.page" = "Pagina %d";
+"pdf.error.open" = "Questo PDF non si può leggere.";
+"pdf.error.locked" = "Questo PDF è protetto da password. Salvalo senza password e riprova.";

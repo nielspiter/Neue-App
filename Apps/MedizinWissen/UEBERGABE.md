@@ -3,6 +3,10 @@
 Stand 18.12.2026 ~11:00 Wien · **Konto 1 ist `besitzer`.** Kein Wecker (verboten), keine send_message/send_later/ArtifactData/Workflow/create_trigger/add_repo.
 Zweig: claude/medizinwissen-leitbild (hebc7k am 18.12. eingemischt). Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
 
+## Stand 28.12. (Funktion F1–F4, Zweig `claude/funktion-medizinwissen`, noch nicht übersetzt)
+- FM1 PDF aus „Dateien“: Zeile in der Kamera (`alternateEntry`) → Dateiauswahl → bis zu 4 Seiten (`PdfPagesView`, `PdfPages`) → als `presetImages` in denselben
+  `ScanFlowView` (Zustimmung, Schwärzen, Auswertung, Gratis-Zähler unverändert). Bild: `-shotPdf YES`.
+
 ## Stand 18.12. (Konto 1)
 - Erledigt: eigene Aufbau-Variante (Recipe.swift), Blindtest Runde 3 eingebaut (`InkButtonStyle`/`.ink` in Palette.swift, Gezielt üben als Textlink),
   screenshots.txt (+ `-shotLearn YES` in StartView), docs/medizinwissen/privacy.html + support.html, marke/APPSTORE_TEXTE.md (8 Sprachen + Datenblatt),

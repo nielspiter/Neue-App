@@ -9,6 +9,7 @@ light
 04-karte-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES
 05-neue-seite -shotStage 2 -seedDemo YES -shotScan YES
 06-skripte -shotStage 2 -seedDemo YES -startTab decks
+06b-pdf-seiten -shotStage 2 -seedDemo YES -shotPdf YES
 07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10a-fallfrage-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotStrike YES
 10b-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong

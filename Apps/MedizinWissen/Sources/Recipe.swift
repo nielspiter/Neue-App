@@ -103,7 +103,9 @@ enum AppRecipe {
         #endif
     }
 
-    static func scanConfig() -> ScanFlowConfig {
+    /// `fromPDF`: gewählte PDF-Seiten statt Kamera. Zustimmung, Schwärzen und Auswertung sind dieselben; nur die Prüfung auf Unschärfe entfällt,
+    /// weil eine gezeichnete Seite mit freier Mitte sonst als unscharfes Foto gälte. `onPDF` zeigt in der Kamera den Weg zu den Dateien.
+    static func scanConfig(fromPDF: Bool = false, onPDF: (() -> Void)? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -114,10 +116,12 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.page4"), hint: T("scan.extra.hint"))
             ],
+            checksPhotoQuality: !fromPDF,
             // Vor dem ersten Foto sagen, nicht erst in der Kamera.
             consentNote: T("scan.consent"),
             // Skripte haben kleine Schrift: schärfer hochladen (2048 px).
             sendsFineDetail: true,
+            alternateEntry: onPDF.map { AlternateEntry(title: T("scan.pdf"), action: $0) },
             // Patientendaten sollen gar nicht erst übertragen werden: ausgefüllte Felder werden geschwärzt, Lernstoff bleibt lesbar.
             redaction: RedactionConfig(
                 keywords: PatientFields.keywords, searchedTopShare: 1, hint: T("scan.redact"),
