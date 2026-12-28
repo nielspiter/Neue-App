@@ -81,7 +81,7 @@ enum Schutzlage: String, CaseIterable {
         guard notbremse, !nurHeimnetz else { return false }
         switch zustand {
         case .verbindet: return [.bereit, .startetGleich, .versucht, .nochAn].contains(auto)
-        case .aus: return auto == .startetGleich || auto == .versucht
+        case .aus: return [.startetGleich, .versucht, .zuAnderem].contains(auto)
         case .verbunden, .trennt, .nichtEingerichtet: return false
         }
     }

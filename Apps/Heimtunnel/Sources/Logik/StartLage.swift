@@ -140,7 +140,7 @@ struct StartLage {
         guard notbremse, !nurHeimnetz else { return false }
         switch auto {
         case .aus, .pausiert, .nichtEingerichtet: return false
-        case .nochAn, .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit: return true
+        case .nochAn, .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit, .zuAnderem: return true
         }
     }
 
@@ -150,7 +150,7 @@ struct StartLage {
         case .aus, .nochAn: return nil
         case .pausiert: return "profile.auto.paused"
         case .nichtEingerichtet: return "profile.auto.missing"
-        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit: break
+        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit, .zuAnderem: break
         }
         if ausnahme != nil { return "profile.auto.rests" }
         if nurHeimnetz { return "profile.auto.homeonly" }
@@ -166,7 +166,7 @@ struct StartLage {
         case .aus, .nochAn: return "profile.killswitch.needsauto"
         case .pausiert: return bremseGewaehlt ? "profile.killswitch.paused" : "profile.killswitch.one"
         case .nichtEingerichtet: return bremseGewaehlt ? "profile.killswitch.missing" : "profile.killswitch.one"
-        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit:
+        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit, .zuAnderem:
             return bremseGewaehlt && !notbremse && !schreibt ? "profile.killswitch.missing" : "profile.killswitch.one"
         }
     }

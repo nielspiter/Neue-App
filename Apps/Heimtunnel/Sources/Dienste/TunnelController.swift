@@ -75,6 +75,13 @@ final class TunnelController: ObservableObject {
     private var wartetAufVersuch = false
     /// Der laufende Tunnel wird beendet: Was danach beginnt, führt zum eingerichteten Zuhause.
     private var zielAblegen = false
+    /// Gerade geht ein anderes Zuhause auf demselben Platz an iOS: Wohin ein Tunnel führt, der jetzt beginnt, ist nicht belegt. Er bleibt ohne Namen,
+    /// bis es feststeht.
+    private var zielUngewiss = false
+    /// Das Zuhause, das die Einrichtung bei iOS belegt.
+    private var belegteID: UUID? { zielUngewiss ? nil : eingerichteteID }
+    /// Zählt jedes „Trennen“ gleich beim Tipp: Ein Neubeginn, der davor begann, startet dann nicht mehr.
+    private(set) var trennStand = 0
     /// Zählt, wie oft ein Fehler vergessen wurde: Eine Antwort von iOS auf einen Versuch davor zählt dann nicht mehr.
     private var fehlerStand = 0
     /// Wohin der laufende oder letzte Versuch führt: Sein Fehler gehört diesem Zuhause.
@@ -145,8 +152,10 @@ final class TunnelController: ObservableObject {
     /// Was bei iOS wirklich steht.
     private func standLesen() async throws {
         // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
-        manager = try await aktivesWireGuard() ?? eigenesVPN
-        try await ladenRoh()
+        // Erst fertig lesen, dann gelten lassen: Sonst bekäme ein Tunnel der neuen Einrichtung noch den Namen der alten.
+        let neuer = try await aktivesWireGuard() ?? eigenesVPN
+        try await neuer.vonIOSLaden()
+        manager = neuer
         geladen = true
         veraltet = false
         let vorher = eingerichteteID
@@ -203,8 +212,11 @@ final class TunnelController: ObservableObject {
     /// bleiben unberührt. Nimmt iOS es an und liest es trotzdem anders zurück, lässt die App es dabei: sonst schriebe sie bei jedem Öffnen.
     func abgleichen(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen) async {
         guard !demoVerbunden, !beispiel else { return }
-        // Der laufende Tunnel führt noch zur alten Adresse: Er beginnt neu, wie nach dem Ändern selbst.
-        if await nacheinander({ await self.abgleichenJetzt(home, e) }) { await neuVerbinden(autoSchutz: e, pauseBleibt: true) }
+        let stand = trennStand
+        await nacheinander { () -> Void in
+            // Der laufende Tunnel führt noch zur alten Adresse: Er beginnt neu, wie nach dem Ändern selbst.
+            if await self.abgleichenJetzt(home, e) { await self.neuVerbindenJetzt(e, pauseBleibt: true, seit: stand) }
+        }
     }
 
     /// Wahr, wenn ein neuer Zugang bei iOS ankam, während der Tunnel dorthin noch mit dem alten läuft.
@@ -269,30 +281,40 @@ final class TunnelController: ObservableObject {
     private func uebernehmenJetzt(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool {
         fehlerKey = nil
         schreibt = true
-        defer { schreibt = false }
+        defer {
+            schreibt = false
+            zielUngewiss = false
+        }
         let bremseVorher = notbremseAktiv, vorigeID = eingerichteteID, voriger = manager
         do {
             if home.art == .wireGuard {
                 // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
                 manager = try await wireGuard.einrichten(home, autoSchutz: autoSchutz, pausiert: pausiert)
             } else {
-                manager = eigenesVPN
-                try await ladenRoh()
+                // Mit Auto-Schutz verbindet iOS gleich nach dem Speichern. Bis hier fertig gelesen ist, gilt weiter die bisherige Einrichtung; teilen
+                // sich beide den einen Platz des iOS-eigenen VPN, bekommt ein neuer Tunnel so lange keinen Namen.
+                let platz = eigenesVPN
+                try await platz.vonIOSLaden()
                 guard let p = protokoll(fuer: home) else { return false }
                 TunnelVerkehr.aus(autoSchutz, nurHeimnetz: home.nurHeimnetz == true).anwenden(auf: p)
-                manager.protocolConfiguration = p
-                manager.localizedDescription = KonfigName.text(fuer: home)
-                manager.isEnabled = true
+                platz.protocolConfiguration = p
+                platz.localizedDescription = KonfigName.text(fuer: home)
+                platz.isEnabled = true
                 let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
-                manager.onDemandRules = regeln
-                manager.isOnDemandEnabled = !regeln.isEmpty && !pausiert
-                try await speichernRoh()
+                platz.onDemandRules = regeln
+                platz.isOnDemandEnabled = !regeln.isEmpty && !pausiert
+                zielUngewiss = platz === manager && vorigeID != home.id
+                try await platz.anIOSGeben()
                 // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
-                try await ladenRoh()
+                try await platz.vonIOSLaden()
+                manager = platz
             }
             geladen = true
             veraltet = false
             eingerichteteID = home.id
+            zielUngewiss = false
+            // Eine andere Einrichtung: Ihr Tunnel ist ein neuer, auch wenn die App das Ende des vorigen nicht gesehen hat.
+            if vorigeID != home.id, voriger !== manager { zielAblegen = true }
             zugangMerken(nil)
             // Ein Tunnel zum vorigen Zuhause endet hier: Sonst liefe er weiter, während bei iOS schon das neue steht.
             if vorigeID != nil, vorigeID != home.id { await aufgeben(voriger) }
@@ -386,7 +408,10 @@ final class TunnelController: ObservableObject {
             bremseMerken(vorher: bremseVorher)
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
             manager = eigenesVPN
+            veraltet = false
             zugangMerken(nil)
+            // Was gelöscht ist, darf auch im Speicher nicht stehen bleiben: Das nächste Schreiben gäbe es iOS sonst zurück.
+            try? await ladenRoh()
             statusUebernehmen()
             // Auch was iOS zum beendeten Versuch noch nachreicht, gehört zu dem gelöschten Zuhause.
             fehlerVergessen()
@@ -467,12 +492,16 @@ final class TunnelController: ObservableObject {
 
     /// Trennen von Hand. Ein eingeschalteter Auto-Schutz würde sofort neu verbinden – deshalb pausiert er bis zum
     /// nächsten „Nach Hause tunneln“. „Pausiert“ sagt die App erst, wenn iOS es angenommen hat.
-    func trennen() async { await nacheinander { await self.trennenJetzt() } }
+    func trennen() async {
+        trennStand += 1
+        await nacheinander { await self.trennenJetzt() }
+    }
 
     private func trennenJetzt() async {
         fehlerKey = nil
         if veraltet { try? await standLesen() }
-        if manager.isOnDemandEnabled || veraltet {
+        // Ist kein Zuhause eingerichtet, gibt es nichts zu pausieren: Schreiben legte ein gelöschtes wieder an, samt Notbremse.
+        if eingerichteteID != nil || veraltet, manager.isOnDemandEnabled || veraltet {
             autoSetzen(false)
             do {
                 try await speichernRoh()
@@ -487,10 +516,18 @@ final class TunnelController: ObservableObject {
     }
 
     /// „Jetzt neu verbinden“, während der Tunnel hängt: beenden und gleich von vorn beginnen. Der Auto-Schutz bleibt dabei an.
-    func neuVerbinden(autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool = false) async {
+    /// Ein Vorgang: Wer währenddessen „Trennen“ tippt, bleibt getrennt. `seit`: `trennStand`, als der ganze Handgriff begann (sonst jetzt).
+    func neuVerbinden(autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool = false, seit: Int? = nil) async {
+        let stand = seit ?? trennStand
+        await nacheinander { await self.neuVerbindenJetzt(autoSchutz, pauseBleibt: pauseBleibt, seit: stand) }
+    }
+
+    private func neuVerbindenJetzt(_ autoSchutz: AutoSchutzEinstellungen?, pauseBleibt: Bool, seit stand: Int) async {
+        guard trennStand == stand else { return }
         fehlerKey = nil
-        await laufendenBeenden()
-        await verbinden(autoSchutz: autoSchutz, pauseBleibt: pauseBleibt)
+        await aufgeben(manager)
+        guard trennStand == stand else { return }
+        await verbindenJetzt(autoSchutz, pauseBleibt: pauseBleibt)
     }
 
     // MARK: Pause mit Zeitwahl
@@ -825,7 +862,7 @@ final class TunnelController: ObservableObject {
         // Aufbau und Abriss gehören zum selben Tunnel, auch wenn bei iOS inzwischen etwas anderes steht.
         let derselbe = (vorher == .verbunden || vorher == .verbindet) && !zielAblegen
         if neu == .verbindet {
-            if !derselbe || laufendeID == nil { laufendeID = unterbrochen ? zielDesStehenden(iosSeit) : eingerichteteID }
+            if !derselbe || laufendeID == nil { laufendeID = unterbrochen ? zielDesStehenden(iosSeit) : belegteID }
             zielAblegen = false
             versuchID = laufendeID
         } else if neu == .aus || neu == .nichtEingerichtet {
@@ -838,9 +875,9 @@ final class TunnelController: ObservableObject {
             Ausfallmeldung.vergessen()
             let seit = iosSeit ?? verbundenSeit ?? Date()
             verbundenSeit = seit
-            let ziel = derselbe && vorher == .verbindet ? laufendeID ?? eingerichteteID : eingerichteteID
+            let ziel = derselbe && vorher == .verbindet ? laufendeID ?? belegteID : belegteID
             let meldung = uhr.verbunden(seit: seit, zuhauseID: ziel)
-            uhr.zuhauseErgaenzen(eingerichteteID)
+            uhr.zuhauseErgaenzen(belegteID)
             uhr.sichern()
             // Die Uhr überlebt auch einen Neustart der App: Steht dieser Tunnel schon länger, weiß sie, wohin er führt.
             laufendeID = uhr.offen?.zuhauseID
@@ -865,9 +902,9 @@ final class TunnelController: ObservableObject {
     /// Die App sieht einen Tunnel zum ersten Mal, während iOS ihn wiederherstellt. Die Uhr weiß nur dann, wohin er führt, wenn sie denselben
     /// Beginn kennt; sonst gehörte ihr Eintrag zu einem früheren. Nennt iOS keinen Beginn und beide sind sich uneins, nennt die App keinen Namen.
     private func zielDesStehenden(_ iosSeit: Date?) -> UUID? {
-        guard let offen = uhr.offen, let gemerkt = offen.zuhauseID else { return eingerichteteID }
-        guard let iosSeit else { return gemerkt == eingerichteteID ? gemerkt : nil }
-        return offen.begann(iosSeit) ? gemerkt : eingerichteteID
+        guard let offen = uhr.offen, let gemerkt = offen.zuhauseID else { return belegteID }
+        guard let iosSeit else { return gemerkt == belegteID ? gemerkt : nil }
+        return offen.begann(iosSeit) ? gemerkt : belegteID
     }
 
     func beginnErgaenzen(wlan: String?, vonHand: Bool?) {
