@@ -73,3 +73,29 @@ Der zweite Prüfzweig war nötig, weil ein neuer Fotolauf auf demselben Zweig de
 - S4 steht unter Hilfe und nicht im „i“ des Starts: Dort gilt aus E6 höchstens drei Sätze plus Stand. Die Serienliste bleibt unberührt.
 - In den Beispieldaten bleibt bei vier der fünf leeren Bereiche eine Reihe mit vier Bildern, bei „Abgelaufen“ zwei. Für das Foto 06c sind die Bilder des geleerten Bereichs auch aus der Mediathek der Beispiele genommen, sonst stünde dort die abgelaufene Bordkarte.
 - Der Satz „Deine neuesten Bilder bleiben“ ist unverändert, auch wenn neue Bilder ausgelassen sind.
+
+# Zweite Nachbesserung: wackliger Test, R1–R3 (28.12.)
+App-Zweig `claude/speicher-leitbild`, Commit `516a163e3b9e8ee33a8c11714baf75b856e07e89`. Ersetzt den Stand `872417c3d`. **Für iOS noch nicht kompiliert.**
+
+| Lauf | Stand bei Übergabe |
+|---|---|
+| CI 52194056041 (alter Stand) | App-Bau hatte noch nicht begonnen, abgebrochen |
+| CI 52196592183 (`bf3ae223e`, neuer Stand, `claude/pruef-lichtung3`) | angefordert |
+| Fotos 52192178693 und 52194058242 | nicht angefasst, beide warten auf einen Mac |
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| T1 | `LibraryStore` bekommt einen Ordner für alles, was er speichert; die App nutzt weiter ihren Zwischenspeicher. Jeder Test, der einen echten Speicher anlegt, gibt seinen eigenen Ordner mit (`Tests/TestOrdner.swift`). Keine Prüfung entfernt, keine Wartezeit, nichts übersprungen; dazu prüft der Test jetzt vorher, dass die Dateien wirklich da sind | **60-mal hintereinander der ganze Satz: 0-mal rot** (vorher 12 von 20 beim Prüfer) |
+| R1 | „mi“ nur noch als „mi-27“; Zimmer, Zimt, „połączenie“, „konieczne“, „lata 30“ (Jahre) und „il a été 28“ sind kein Datum; nicht vor Währung, Prozent, Grad, Zeit, Gewicht, Länge; höchstens zehn Jahre voraus; „Mon“ ohne Punkt nur direkt bei Garantie; „seit 3 Jahren“ (de, en, fr, es, nl) ist keine Zusage | alle Beispiele des Prüfers und 13 weitere aus anderen Sprachen in der Gegenprobe von `testFutureDateIsNeverAnOldScreenshot`, neun künftige Daten zusätzlich geschützt; `testWednesdayTicketIsExpired` |
+| R2 | eigener Baustein `ReminderSwitch`: keine Prüfung während des Einschaltens, nach Erfolg steht der Schalter auf „ein“, eine verspätete Prüfung schaltet nichts aus | `testSwitchStaysOnWhileTheReminderIsBeingPlanned`, `testLateCheckDoesNotUndoSwitchingOn` |
+| R3 | Namen aller früheren Dateien werden berechnet statt aufgezählt, damit keine mehr fehlt | `testFilesOfEveryEarlierVersionAreRemoved` |
+
+**Tests:** 208 im Quelltext, 183 unter Linux gerechnet, dieselben sechs rot durch den Nachbau. `check_strings.py`: OK.
+**Gegenprobe:** R1 (Mittwoch, Einheiten, zehn Jahre, „seit“), R2 und R3 werden ohne die Änderung rot. Für T1 gibt es keinen eigenen Test, der Beleg ist die Wiederholung.
+
+**Entscheidungen**
+- Die Eingrenzung gilt für die Wörter aus S3. Ende, Quartal und Kalenderwoche aus F3 bleiben so weit gefasst wie bisher, nur das polnische „koni…“ ist auf „koniec/końca“ begrenzt.
+- „do“ und „tot“ (bis) bleiben, obwohl „Do“ auch Donnerstag heißt: „do 12 27“ ist im Polnischen ein echtes Datum. Folge: „Do 12 28“ ohne Punkt wird weiter verschont.
+- `ReadingCache.version` 8: Screenshots werden einmal neu gelesen.
+
+**Offen:** CI 52196592183 und beide Fotoläufe; Mitteilungsfrage (R2) am Gerät; Inhaber: Name, Anschrift, E-Mail.
