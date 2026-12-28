@@ -31,6 +31,11 @@ struct CaseDetailView: View {
                 }
                 if file.kind == .proceeding {
                     RegistrationBody(file: file, paying: $paying)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Hairline()
+                        ReceiptsRow(file: file)
+                        Hairline()
+                    }
                 } else {
                     overview
                     nextStep
@@ -79,11 +84,14 @@ struct CaseDetailView: View {
         }
         .confirmationDialog(T("case.delete.q", file.listTitle), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("case.delete"), role: .destructive) {
+                ReceiptStore.shared.removeAll(of: file.uuid)
                 context.delete(file)
                 try? context.save()
                 dismiss()
             }
             Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            if !ReceiptStore.shared.list(file.uuid).isEmpty { Text(T("receipts.deleted")) }
         }
     }
 
@@ -236,6 +244,8 @@ struct CaseDetailView: View {
             Button { editingDetails = true } label: { LinkRow(title: T("details.title")) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("editDetails")
+            Hairline()
+            ReceiptsRow(file: file)
             Hairline()
             if let limit = file.limit(), file.stage != .paid, !file.hasNoClaim {
                 NavigationLink { LimitPage(limit: limit) } label: { LimitPage.row(limit, now: today) }
@@ -585,6 +595,7 @@ struct RegistrationBody: View {
                     AnswerRow.Choice(title: RegistrationFields.actionTitle(a), id: "action." + a.rawValue) { perform(a) }
                 })
             }
+            if file.stage == .draft, let p = proceeding, p.state(now: today) == .soon { WatchToggle(proceeding: p) }
             if file.isOpen { fieldsBlock }
             if proceeding == nil, !file.proceedingID.isEmpty {
                 Text(T("reg.unknown")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -594,6 +605,7 @@ struct RegistrationBody: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .sheet(item: $dating) { a in StepDateSheet(file: file, action: a) }
+        .onAppear { catalog.markSeen(file.proceedingID) }
     }
 
     private func perform(_ a: CaseAction) {

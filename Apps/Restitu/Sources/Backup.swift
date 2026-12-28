@@ -53,6 +53,8 @@ struct CaseRecord: Codable, Equatable {
     var oldLetters: String?
     var letterWasShared: Bool?
     var reminderWasShared: Bool?
+    /// Angehängte Fotos und PDF, erst seit dem 28.12.2026.
+    var receipts: [ReceiptRecord]?
 
     init(_ c: CaseFile) {
         uuid = c.uuid; createdAt = c.createdAt; kind = c.kindRaw; stage = c.stageRaw
@@ -107,11 +109,17 @@ struct BackupDocument: FileDocument {
 
     let data: Data
 
-    init(cases: [CaseFile]) {
+    /// `receipts`: Belege je Akte (`ReceiptStore.records`).
+    init(cases: [CaseFile], receipts: [UUID: [ReceiptRecord]] = [:]) {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        data = (try? encoder.encode(Form(cases: cases.map(CaseRecord.init)))) ?? Data()
+        let records = cases.map { file -> CaseRecord in
+            var record = CaseRecord(file)
+            record.receipts = receipts[file.uuid].flatMap { $0.isEmpty ? nil : $0 }
+            return record
+        }
+        data = (try? encoder.encode(Form(cases: records))) ?? Data()
     }
 
     init(configuration: ReadConfiguration) throws {

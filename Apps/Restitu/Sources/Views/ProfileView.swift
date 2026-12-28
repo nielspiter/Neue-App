@@ -236,7 +236,8 @@ struct ProfileView: View {
             Hairline()
             if !cases.isEmpty {
                 Button {
-                    backup = BackupDocument(cases: cases)
+                    let receipts = cases.map { ($0.uuid, ReceiptStore.shared.records($0.uuid)) }
+                    backup = BackupDocument(cases: cases, receipts: Dictionary(receipts, uniquingKeysWith: { first, _ in first }))
                     exporting = true
                 } label: { LinkRow(title: T("backup.export")) }
                     .buttonStyle(.plain)
@@ -260,13 +261,15 @@ struct ProfileView: View {
         }
     }
 
-    /// Alles weg: Akten, geplante und gezeigte Mitteilungen, eigene Einstellungen (Sprache, Aussehen, Erinnerungen, Auswahl vom Start).
+    /// Alles weg: Akten, geplante und gezeigte Mitteilungen, Belege, vorgemerkte Klagen, eigene Einstellungen (Sprache, Aussehen, Erinnerungen, Auswahl vom Start).
     private func deleteAll() {
         deleting = true
         ReminderPlanner.cancelAll()
         for file in cases { context.delete(file) }
         try? context.save()
+        ReceiptStore.shared.removeAll()
         Prefs.reset()
+        CatalogStore.shared.forget()
         // Zurück zur Begrüßung.
         core.resetOnboarding()
     }
@@ -278,9 +281,13 @@ struct ProfileView: View {
         guard let data = try? Data(contentsOf: url), let records = BackupDocument.read(data) else { return T("backup.unreadable") }
         let known = Set(cases.map(\.uuid))
         let fresh = records.filter { !known.contains($0.uuid) }
-        fresh.forEach { context.insert($0.makeCase()) }
+        var lost = 0
+        for record in fresh {
+            context.insert(record.makeCase())
+            lost += ReceiptStore.shared.restore(record.receipts ?? [], to: record.uuid)
+        }
         try? context.save()
-        return T("backup.imported", fresh.count)
+        return T("backup.imported", fresh.count) + (lost > 0 ? " " + T("receipts.lost", lost) : "")
     }
 }
 
@@ -323,7 +330,7 @@ struct DataSheetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("me.local")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                     .padding(.bottom, 18)
-                ForEach(["ds.cases", "ds.pass", "ds.letters", "ds.reminders", "ds.catalog", "ds.purchase"], id: \.self) { key in
+                ForEach(["ds.cases", "ds.receipts", "ds.pass", "ds.letters", "ds.reminders", "ds.catalog", "ds.purchase"], id: \.self) { key in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T(key)).font(Typo.text(16, .medium, .body)).foregroundStyle(Palette.ink)
                         Text(T(key + ".where")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)

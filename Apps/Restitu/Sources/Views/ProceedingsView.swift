@@ -95,6 +95,7 @@ struct ProceedingsView: View {
             Text(p.shortAffected).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
+            badge(p).padding(.top, 2)
             if !p.verified { unverified.padding(.top, 2) }
             Group {
                 if ClaimBand.fits(p, now: today) { ClaimBand(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
@@ -161,6 +162,15 @@ struct ProceedingsView: View {
         Text(T("proc.unverified.title")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
     }
 
+    /// Seit dem Nachladen dazugekommen oder, bei vorgemerkten Klagen, inzwischen offen; bis man den Eintrag öffnet.
+    @ViewBuilder private func badge(_ p: Proceeding) -> some View {
+        let opened = store.memory.hasOpened(p.id) && p.state(now: today) == .open
+        if opened || store.memory.isNew(p.id, now: .now) {
+            Text(T(opened ? "proc.nowOpen" : "proc.new")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                .accessibilityIdentifier("claimBadge")
+        }
+    }
+
     /// Name und kurz, wer betroffen sein kann. Steht der letzte Tag fest, auch dieser; und nur am betreffenden Eintrag, dass
     /// er noch nicht geprüft ist.
     private func row(_ p: Proceeding) -> some View {
@@ -173,6 +183,7 @@ struct ProceedingsView: View {
                     Text(ProceedingLine.deadline(p, now: today)).font(Typo.text(15, ends ? .semibold : .regular, .subheadline))
                         .foregroundStyle(ends ? Palette.accent : Palette.ink)
                 }
+                badge(p)
                 if !p.verified { unverified }
             }
             .multilineTextAlignment(.leading)
@@ -250,6 +261,7 @@ struct ProceedingDetail: View {
                     labeled(T("proc.court"), court + (proceeding.caseNumber.map { " · " + T("proc.casenumber", $0) } ?? ""))
                 }
                 labeled(T("proc.reg"), registrationText)
+                if state == .soon { WatchToggle(proceeding: proceeding) }
                 labeled(T("proc.type"), T("proc.kindof.\(proceeding.procedureKind.rawValue)"))
                 if state != .closed, proceeding.registrationUntil == nil { labeled(T("proc.deadline"), T("proc.deadline.rule")) }
                 if let next = nextText { labeled(T("proc.next"), next) }
@@ -272,6 +284,7 @@ struct ProceedingDetail: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
+        .onAppear { store.markSeen(proceeding.id) }
         .fixedFooter(shown: state != .closed && !big) { prepareButton }
         .fixedHeader { SheetHeader(title: proceeding.localTitle(), font: Typo.lead(.semibold), lines: 3) { dismiss() } }
     }
@@ -323,6 +336,59 @@ struct ProceedingDetail: View {
         dismiss()
         nav.tab = .files
         nav.openCase = c
+    }
+}
+
+/// Freiwillig bei Klagen mit „Anmeldung bald“: vormerken. Darunter steht nur dann ein Tag, wenn die Erinnerung wirklich geplant ist.
+@MainActor
+struct WatchToggle: View {
+    let proceeding: Proceeding
+    @Query private var cases: [CaseFile]
+    @State private var store = CatalogStore.shared
+    @State private var day: Date?
+    @State private var isBlocked = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var isOn: Bool { store.memory.isWatched(proceeding.id) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Toggle(isOn: Binding(get: { isOn }, set: { change($0) })) {
+                Text(T("watch.title")).font(Typo.text(16)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(LineSwitchStyle())
+            .accessibilityIdentifier("watchToggle")
+            Text(note).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("watchNote")
+        }
+        .task { await check() }
+        // Zurück aus den iOS-Einstellungen: Mitteilungen können jetzt erlaubt sein.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await check() } } }
+    }
+
+    private var note: String {
+        guard isOn else { return T("watch.note") }
+        if isBlocked { return T("watch.blocked") }
+        return day.map { T("watch.on", $0.longDay) } ?? T("watch.note")
+    }
+
+    private func change(_ on: Bool) {
+        store.setWatched(proceeding.id, on)
+        let list = cases
+        Task {
+            if on, SentFlow.remindersOn, await Reminders.promise() == .ifAllowed { await Reminders.requestPermission() }
+            await ReminderPlanner.refresh(cases: list)
+            await check()
+        }
+    }
+
+    private func check() async {
+        let isAllowed = await Reminders.isAuthorized() && SentFlow.remindersOn
+        isBlocked = isOn && !isAllowed
+        let plan = ReminderPlanner.watchPlans([proceeding], memory: store.memory, cases: cases).first
+        day = isAllowed ? plan.map(\.date).flatMap { $0 > .now ? $0 : nil } : nil
     }
 }
 

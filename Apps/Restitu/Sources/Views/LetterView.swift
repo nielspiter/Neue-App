@@ -35,12 +35,23 @@ struct LetterView: View {
     @State private var dating: CaseAction?
     /// Als gesendet bestätigt: Dann schließt sich der Brief.
     @State private var confirmed = false
+    @State private var receiptStore = ReceiptStore.shared
+    /// Belege der Akte gehen mit, solange man sie nicht abwählt.
+    @State private var withReceipts = true
 
     private var gaps: [LetterBuilder.Gap] { mode.isSent ? [] : LetterBuilder.gaps(file) }
     private var step: CaseAction { mode.isReminder ? .markReminded : .markSent }
 
     private var parts: LetterBuilder.Parts? {
         mode.isSent ? LetterBuilder.sentParts(file, reminder: mode.isReminder) : LetterBuilder.parts(file, reminder: mode.isReminder, now: today)
+    }
+
+    private var receipts: [URL] { mode.isSent ? [] : receiptStore.list(file.uuid) }
+
+    private var shareItems: [Any] {
+        var items: [Any] = [text]
+        if withReceipts { items += receipts.map { $0 as Any } }
+        return items
     }
 
     private var text: String {
@@ -86,7 +97,7 @@ struct LetterView: View {
         .sheet(isPresented: $editing) { DetailsSheet(file: file) }
         .sheet(item: $dating, onDismiss: closeWhenDone) { a in StepDateSheet(file: file, action: a) { confirmed = true } }
         .sheet(isPresented: $sharing, onDismiss: { if askAfterShare { askAfterShare = false; asking = true } }) {
-            ShareSheet(text: text) { completed in
+            ShareSheet(items: shareItems) { completed in
                 if completed { handOver() }
                 askAfterShare = completed && !mode.isSent
                 sharing = false
@@ -182,6 +193,14 @@ struct LetterView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("letter.hint") + " " + T("letter.channel")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                if !receipts.isEmpty {
+                    Toggle(isOn: $withReceipts) {
+                        Text(TPlural("letter.receipts", count: receipts.count, receipts.count)).font(Typo.text(16)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .toggleStyle(LineSwitchStyle())
+                    .accessibilityIdentifier("letterReceipts")
+                }
                 MainButton(title: T("letter.share")) { sharing = true }
                     .accessibilityIdentifier("shareLetter")
                 copyLink.padding(.top, -6).padding(.bottom, -10)
@@ -260,11 +279,12 @@ struct LetterPage: View {
 
 /// Das Teilen-Blatt von iOS. Anders als `ShareLink` meldet es, ob wirklich geteilt oder abgebrochen wurde.
 private struct ShareSheet: UIViewControllerRepresentable {
-    let text: String
+    /// Der Brief und, wenn gewählt, die Belege der Akte als Dateien.
+    let items: [Any]
     let onDone: (Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
         controller.completionWithItemsHandler = { _, completed, _, _ in onDone(completed) }
         return controller
     }

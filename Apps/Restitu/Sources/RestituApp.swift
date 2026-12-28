@@ -56,7 +56,7 @@ enum Prefs {
 
     /// Eigene Einstellungen auf den Anfang („Alle Daten löschen“).
     static func reset(_ defaults: UserDefaults = .standard) {
-        for key in [focusKey, remindersKey, appearanceKey, AppLang.key] { defaults.removeObject(forKey: key) }
+        for key in [focusKey, remindersKey, appearanceKey, AppLang.key, ClaimMemory.key] { defaults.removeObject(forKey: key) }
     }
 }
 
@@ -99,7 +99,8 @@ enum ReminderPlanner {
     static func refresh(cases: [CaseFile]) async {
         run += 1
         let mine = run
-        let wanted = plans(cases: cases, deadlines: CatalogStore.shared.registrationDeadlines)
+        let catalog = CatalogStore.shared
+        let wanted = plans(cases: cases, deadlines: catalog.registrationDeadlines) + watchPlans(catalog.proceedings, memory: catalog.memory, cases: cases)
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         guard mine == run else { return }
@@ -174,13 +175,34 @@ enum ReminderPlanner {
         let body: String
     }
 
+    private static func time(_ day: Date, hour: Int, offset: Int, _ calendar: Calendar) -> Date {
+        let d = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: day)) ?? day
+        return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
+    }
+
+    /// So lange nach dem letzten Abruf erinnert die App daran, wieder nachzusehen.
+    static let watchDays = 28
+
+    /// Vorgemerkte Klagen (freiwillig): am Morgen, nachdem die Liste die Anmeldung als offen nannte. Bis dahin vier Wochen nach dem
+    /// letzten Abruf der Hinweis, „Sammelklagen“ zu öffnen, denn von allein lädt die App nichts. Wer schon angemeldet ist, braucht beides nicht.
+    static func watchPlans(_ list: [Proceeding], memory: ClaimMemory, cases: [CaseFile], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
+        list.compactMap { p -> Plan? in
+            guard let watch = memory.watched[p.id], !cases.contains(where: { $0.proceedingID == p.id && $0.stage != .draft }) else { return nil }
+            switch p.state(now: now) {
+            case .open:
+                guard let opened = watch.openedAt else { return nil }
+                return Plan(id: prefix + "open." + p.id, date: time(opened, hour: 9, offset: 1, calendar), title: p.localTitle(), body: T("watch.open.body"))
+            case .soon, .unknown:
+                return Plan(id: prefix + "look." + p.id, date: time(watch.checkedAt, hour: 9, offset: watchDays, calendar), title: p.localTitle(), body: T("watch.look.body"))
+            case .closed: return nil
+            }
+        }
+    }
+
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar): am Morgen nach Fristende, sobald die Schlichtung offen steht,
     /// vor der Verjährung und 7 Tage und 1 Tag vor dem letzten Anmeldetag einer vorbereiteten Klage-Akte.
     static func plans(cases: [CaseFile], calendar: Calendar = .current, deadlines: [String: String] = [:]) -> [Plan] {
-        func at(_ day: Date, hour: Int, offset: Int = 0) -> Date {
-            let d = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: day)) ?? day
-            return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
-        }
+        func at(_ day: Date, hour: Int, offset: Int = 0) -> Date { time(day, hour: hour, offset: offset, calendar) }
         var out: [Plan] = []
         // Nach einer Absage läuft die Verjährung beim Flug weiter: Diese Erinnerung bleibt, bis die Akte erledigt oder gelöscht ist.
         for c in cases where c.isOpen || (c.kind == .flight && c.stage == .rejected) {

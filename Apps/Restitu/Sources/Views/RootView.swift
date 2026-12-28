@@ -55,6 +55,8 @@ struct RootView: View {
         .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)\($0.changedAt?.description ?? "")\($0.letterIsOutdated)\($0.hasNoClaim)" }) { _, _ in replan() }
         // Neue Liste: Anmeldefristen vorbereiteter Klagen können sich geändert haben.
         .onChange(of: catalog.updated) { _, _ in replan() }
+        // Vorgemerkt, abgewählt, gelesen oder inzwischen offen.
+        .onChange(of: catalog.memory) { _, _ in replan() }
         // Klagen-Akten haben eine Frist aus der Liste: Darum die Liste einmal je Start nachladen, wenn es solche Akten gibt.
         .task { if cases.contains(where: { $0.kind == .proceeding && $0.isOpen }) { await catalog.refreshIfNeeded() } }
     }
@@ -121,7 +123,10 @@ struct RootView: View {
 
     private func start() {
         // Akten älterer Fassungen: Verbandsklagen ohne Zahlfrist (Nachprüfung Lauf 2, Befund 1).
-        let stored = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+        let found = try? context.fetch(FetchDescriptor<CaseFile>())
+        // Nur wenn die Akten lesbar waren: Belege ohne Akte aufräumen.
+        if let found { ReceiptStore.shared.sweep(keep: Set(found.map(\.uuid))) }
+        let stored = found ?? []
         if stored.map({ $0.migrateLegacyProceeding() }).contains(true) { try? context.save() }
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }

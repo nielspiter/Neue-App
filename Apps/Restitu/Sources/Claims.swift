@@ -700,14 +700,20 @@ final class CatalogStore {
     private(set) var updated: Date?
     private(set) var isLoading = false
     private var didRefresh = false
+    /// Neue und vorgemerkte Klagen (nur auf dem iPhone).
+    private(set) var memory: ClaimMemory
     private let cacheURL: URL?
+    private let defaults: UserDefaults
     private let download: () async -> Data?
 
-    init(bundle: Bundle = .main, cacheURL: URL? = CatalogStore.defaultCacheURL, download: @escaping () async -> Data? = CatalogStore.fetch) {
+    init(bundle: Bundle = .main, cacheURL: URL? = CatalogStore.defaultCacheURL, defaults: UserDefaults = .standard,
+         now: Date = .now, download: @escaping () async -> Data? = CatalogStore.fetch) {
         self.cacheURL = cacheURL
+        self.defaults = defaults
         self.download = download
+        memory = ClaimMemory.load(defaults)
         let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap(ProceedingCatalog.snapshot)
-        if let best = ProceedingCatalog.newer(ProceedingCatalog.loadSnapshot(bundle: bundle), cached) { apply(best) }
+        if let best = ProceedingCatalog.newer(ProceedingCatalog.loadSnapshot(bundle: bundle), cached) { apply(best, now: now) }
     }
 
     nonisolated static var defaultCacheURL: URL? {
@@ -725,9 +731,31 @@ final class CatalogStore {
     }
 
     /// Einmal je App-Start nachladen. Ohne Netz gilt der Versuch nicht: Beim nächsten Öffnen lädt die App noch einmal.
-    func refreshIfNeeded() async {
-        guard !didRefresh, !isLoading else { return }
-        didRefresh = await refresh()
+    /// Liegt der letzte Abruf für eine vorgemerkte Klage länger zurück, auch in einer noch laufenden App.
+    func refreshIfNeeded(now: Date = .now) async {
+        let isDue = memory.watched.values.contains { now.timeIntervalSince($0.checkedAt) > 86_400 }
+        guard !didRefresh || isDue, !isLoading else { return }
+        didRefresh = await refresh(now: now)
+    }
+
+    // MARK: Neu und vorgemerkt
+
+    private func remember(_ change: (inout ClaimMemory) -> Void) {
+        var next = memory
+        change(&next)
+        guard next != memory else { return }
+        memory = next
+        if let data = try? JSONEncoder().encode(next) { defaults.set(data, forKey: ClaimMemory.key) }
+    }
+
+    func setWatched(_ id: String, _ on: Bool, now: Date = .now) { remember { $0.setWatched(id, on, now: now) } }
+
+    func markSeen(_ id: String) { remember { $0.seen(id) } }
+
+    /// „Alle Daten löschen“: nichts mehr vorgemerkt, nichts mehr neu.
+    func forget() {
+        defaults.removeObject(forKey: ClaimMemory.key)
+        memory = ClaimMemory(known: Set(proceedings.map(\.id)))
     }
 
     /// Die öffentliche Datei (kein Konto, keine Kennung, keine Cookies); nil ohne brauchbare Antwort.
@@ -747,13 +775,17 @@ final class CatalogStore {
 
     /// Lädt die Liste; nur ein neuerer Stand ersetzt den alten. Gibt zurück, ob eine lesbare Liste kam.
     @discardableResult
-    func refresh() async -> Bool {
+    func refresh(now: Date = .now) async -> Bool {
         isLoading = true
         defer { isLoading = false }
         guard let data = await download(), let fresh = ProceedingCatalog.snapshot(data) else { return false }
         let current = ProceedingSnapshot(updated: updated, proceedings: proceedings)
-        guard ProceedingCatalog.newer(current, fresh) == fresh, fresh != current else { return true }
-        apply(fresh)
+        guard ProceedingCatalog.newer(current, fresh) == fresh, fresh != current else {
+            remember { $0.checked(now) }
+            return true
+        }
+        apply(fresh, now: now)
+        remember { $0.checked(now) }
         if let cacheURL {
             try? FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: cacheURL, options: .atomic)
@@ -761,9 +793,10 @@ final class CatalogStore {
         return true
     }
 
-    private func apply(_ snapshot: ProceedingSnapshot) {
+    private func apply(_ snapshot: ProceedingSnapshot, now: Date) {
         proceedings = snapshot.proceedings
         updated = snapshot.updated
+        remember { $0.take(snapshot.proceedings, now: now) }
     }
 }
 
