@@ -6,7 +6,7 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Le
 Übersicht der 58 wichtigsten Schilder. Datenblatt: `SOLL.md` Abschnitt 11.
 
 ## Wo steht was
-- Fragen: `tools/fragen.py` (253 selbst geschriebene Fragen, DE + EN, `SCENES` = gezeichnete Kreuzungen). Kein amtlicher Katalog (Lizenz offen).
+- Fragen: `tools/fragen.py` (266 selbst geschriebene Fragen, DE + EN, `SCENES` = gezeichnete Kreuzungen). Kein amtlicher Katalog (Lizenz offen).
 - Nachlesen: `tools/themen.py` (je Thema eine Seite, jeder Punkt mit Fundstelle, DE + EN).
 - Schilder-Übersicht: `tools/schilder.py`, gezeichnet in `Sources/Views/SignView.swift`. Texte: `tools/texte.py` (8 Sprachen).
 - `kern.*`-Texte ersetzen Texte des Kerns (Einmalkauf statt Abo, Anrede „Sie“) und bringen den Kern in die gewählte App-Sprache (`KernTexts`).

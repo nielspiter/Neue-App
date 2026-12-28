@@ -34,7 +34,7 @@ final class VorfahrtTests: XCTestCase {
 
     func testQuestionFilesValid() {
         let de = bank("de"), en = bank("en")
-        XCTAssertGreaterThanOrEqual(de.count, 250)
+        XCTAssertGreaterThanOrEqual(de.count, 266)
         XCTAssertEqual(QuestionBank.problems(de), [])
         XCTAssertEqual(QuestionBank.problems(en), [])
         // Beide Sprachen gleich aufgebaut: gleiche Kennungen, gleiche richtige Antworten.
@@ -47,6 +47,21 @@ final class VorfahrtTests: XCTestCase {
         }
         // Jedes Thema kommt vor.
         XCTAssertEqual(Set(de.map(\.topic)), Set(Topic.allCases))
+        // Untergrenze je Thema, damit keines wieder dünner wird. Ziel sind 40 je Thema (UEBERGABE.md).
+        for t in Topic.allCases { XCTAssertGreaterThanOrEqual(de.filter { $0.topic == t }.count, 24, t.rawValue) }
+    }
+
+    /// Keine Frage gibt es zweimal, und jede neue Frage nennt in beiden Sprachen ihre Fundstelle.
+    func testQuestionsAreUniqueAndNewOnesNameTheirSource() {
+        let firstNew: [Character: Int] = ["g": 37, "s": 29, "v": 53, "p": 36, "u": 20, "b": 34, "t": 29, "e": 23]
+        for lang in ["de", "en"] {
+            let list = bank(lang)
+            let keys = list.map { q in ([q.text, q.sign ?? "", q.scene?.rawValue ?? ""] + q.answers.map(\.text)).joined(separator: "|") }
+            XCTAssertEqual(Set(keys).count, list.count, lang)
+            let new = list.filter { q in q.id.first.flatMap { firstNew[$0] }.map { (Int(q.id.dropFirst()) ?? 0) >= $0 } ?? false }
+            XCTAssertGreaterThanOrEqual(new.count, 13)
+            for q in new { XCTAssertTrue(q.explanation.contains("§"), "\(lang) \(q.id)") }
+        }
     }
 
     /// Jedes Thema hat eine Seite zum Nachlesen, in beiden Sprachen gleich aufgebaut; jeder Punkt nennt seine Fundstelle.
@@ -677,7 +692,7 @@ final class VorfahrtTests: XCTestCase {
         let store = LearningStore(bank: bank("de"), url: nil)
         store.practiceLimit = FreeLimits.legQuestions
         store.seedDemo(now: noon)
-        XCTAssertEqual(store.counts, [.shaky: 9, .new: 118, .almost: 84, .solid: 42])
+        XCTAssertEqual(store.counts, [.shaky: 9, .new: 131, .almost: 84, .solid: 42])
         XCTAssertEqual(store.counts(topic: .priority)[.shaky], 3)
         XCTAssertEqual(store.mostShaky, .priority)
         XCTAssertEqual(store.data.exams.map(\.errorPoints), [19, 14, 9])

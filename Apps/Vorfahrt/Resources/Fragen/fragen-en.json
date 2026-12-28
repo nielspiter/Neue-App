@@ -5744,5 +5744,274 @@
   ],
   "explanation": "You wait for both: blue comes from your right (StVO § 8), grey comes towards you while you turn left (StVO § 9 para. 3). Grey goes first, because for blue, grey comes from the right.",
   "scene": "rightAndOncoming"
+ },
+ {
+  "id": "u20",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "You carry empty metal canisters in your trailer and they bang together loudly as you drive. What applies?",
+  "answers": [
+   {
+    "text": "I secure them so that avoidable noise does not occur",
+    "correct": true,
+    "why": "Securing a load also means nothing rattles needlessly."
+   },
+   {
+    "text": "Noise is allowed as long as nothing falls off",
+    "correct": false,
+    "why": "Falling loads and avoidable noise are both prohibited."
+   },
+   {
+    "text": "I only have to mind the noise at night",
+    "correct": false,
+    "why": "The rule applies at any time of day."
+   }
+  ],
+  "explanation": "A load must not shift, fall off or make avoidable noise (StVO § 22 para. 1)."
+ },
+ {
+  "id": "u21",
+  "topic": "environment",
+  "basis": "G",
+  "points": 4,
+  "text": "Your car was on a building site and drops thick lumps of clay on the road. What must you do?",
+  "answers": [
+   {
+    "text": "Remove the dirt without delay",
+    "correct": true,
+    "why": "Whoever causes the hazard must remove it promptly."
+   },
+   {
+    "text": "Mark the spot sufficiently until then",
+    "correct": true,
+    "why": "This warns others until the road is clean again."
+   },
+   {
+    "text": "Nothing, the next rain will wash the road clean",
+    "correct": false,
+    "why": "Until then others can start to skid."
+   }
+  ],
+  "explanation": "Anyone who soils the road so that traffic can be endangered or hindered must remove it without delay and mark it until then (StVO § 32 para. 1)."
+ },
+ {
+  "id": "u22",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "At the start of a low-emission zone, the additional panel shows only the green sticker. Your car has a yellow one. What applies?",
+  "answers": [
+   {
+    "text": "I may not drive into the zone",
+    "correct": true,
+    "why": "The zone is open only to the sticker shown."
+   },
+   {
+    "text": "I may enter, any sticker will do",
+    "correct": false,
+    "why": "Only the colour on the additional panel counts."
+   },
+   {
+    "text": "I may enter if I drive slowly",
+    "correct": false,
+    "why": "Speed does not change the ban."
+   }
+  ],
+  "explanation": "The additional panel exempts only vehicles with the stickers shown (StVO § 41 para. 1, Annex 2, sign 270.1)."
+ },
+ {
+  "id": "u23",
+  "topic": "environment",
+  "basis": "B",
+  "points": 3,
+  "text": "You are to deliver furniture for payment at midday on a Sunday, using a goods vehicle of up to 3.5 t with a trailer. What applies?",
+  "answers": [
+   {
+    "text": "With a trailer, the Sunday driving ban applies to the goods vehicle",
+    "correct": true,
+    "why": "With a trailer, the weight of the goods vehicle does not matter."
+   },
+   {
+    "text": "The ban only concerns goods vehicles over 7.5 t",
+    "correct": false,
+    "why": "That is true only without a trailer."
+   },
+   {
+    "text": "On Sundays the ban ends at 10 pm",
+    "correct": true,
+    "why": "It applies on Sundays and public holidays from midnight to 10 pm."
+   }
+  ],
+  "explanation": "On Sundays and public holidays, goods vehicles over 7.5 t and goods vehicles with trailers may not carry goods commercially or for payment from midnight to 10 pm. Some goods are exempt, furniture is not (StVO § 30 para. 3)."
+ },
+ {
+  "id": "u24",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "A round prohibition sign shows an orange vehicle above waves (sign 269). Up to how many litres of load hazardous to water may you still carry there?",
+  "answers": [],
+  "explanation": "With more than 20 l of load hazardous to water the road is closed, also to cars (StVO § 41 para. 1, Annex 2, sign 269).",
+  "number": 20,
+  "unit": "litres"
+ },
+ {
+  "id": "e23",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "From which blood alcohol level does the licensing authority always require a medical-psychological assessment, even after riding a bicycle?",
+  "answers": [],
+  "explanation": "From 1.6 per mille the assessment is mandatory. The rule refers to a vehicle, so a bicycle counts too (FeV § 13 sentence 1 no. 2).",
+  "number": 1.6,
+  "unit": "per mille"
+ },
+ {
+  "id": "e24",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "What visual acuity must you reach at least in each eye in the eye test for class B, with or without glasses?",
+  "answers": [],
+  "explanation": "You pass the eye test with at least 0.7 in both eyes. A vision aid is allowed (FeV § 12 para. 2, Annex 6).",
+  "number": 0.7,
+  "unit": "visual acuity"
+ },
+ {
+  "id": "e25",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "You do not reach the required value in the eye test for your licence. What happens next?",
+  "answers": [
+   {
+    "text": "I may repeat the test with (better) glasses or lenses",
+    "correct": true,
+    "why": "This is expressly provided for."
+   },
+   {
+    "text": "If that is still not enough, I need an examination by an eye doctor",
+    "correct": true,
+    "why": "There it is checked more closely whether you can drive."
+   },
+   {
+    "text": "I get the licence anyway if I drive well",
+    "correct": false,
+    "why": "Without proven eyesight there is no licence."
+   }
+  ],
+  "explanation": "First repeat it with a vision aid, otherwise the eye doctor’s examination decides (FeV § 12 para. 2 to 5)."
+ },
+ {
+  "id": "e26",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "At how many points in the driver fitness register is your licence withdrawn?",
+  "answers": [],
+  "explanation": "With 8 points you are considered unfit and the licence is withdrawn. Before that, there is a reminder at 4 or 5 points and a warning at 6 or 7 (StVG § 4 para. 5).",
+  "number": 8,
+  "unit": "points"
+ },
+ {
+  "id": "e27",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "You have 3 points and voluntarily attend a driver fitness seminar. What does it do?",
+  "answers": [
+   {
+    "text": "One point is deducted",
+    "correct": true,
+    "why": "This works with a total of 1 to 5 points."
+   },
+   {
+    "text": "All points are deleted",
+    "correct": false,
+    "why": "Only a single point is deducted."
+   },
+   {
+    "text": "This is possible only once within 5 years",
+    "correct": true,
+    "why": "Another seminar helps again only after 5 years."
+   }
+  ],
+  "explanation": "With 1 to 5 points, a voluntary seminar takes off one point, at most once in 5 years (StVG § 4 para. 7)."
+ },
+ {
+  "id": "e28",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "A doctor finds that you have measurable, conspicuous daytime sleepiness. What applies?",
+  "answers": [
+   {
+    "text": "For now I may not drive",
+    "correct": true,
+    "why": "With this sleepiness you are not considered fit."
+   },
+   {
+    "text": "After successful treatment I can be fit again",
+    "correct": true,
+    "why": "For that, the sleepiness must no longer be measurable."
+   },
+   {
+    "text": "With enough coffee I may keep driving",
+    "correct": false,
+    "why": "Coffee does not remove the cause."
+   }
+  ],
+  "explanation": "Measurable conspicuous daytime sleepiness rules out fitness; after treatment and with medical checks it can return (FeV Annex 4 no. 11.2 on § 11)."
+ },
+ {
+  "id": "e29",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Your right arm is in plaster and you cannot hold the steering wheel safely. What applies?",
+  "answers": [
+   {
+    "text": "I do not drive as long as I cannot control the car safely",
+    "correct": true,
+    "why": "Only this rules out putting others at risk."
+   },
+   {
+    "text": "Short, familiar trips are allowed",
+    "correct": false,
+    "why": "There too you must be able to swerve suddenly."
+   },
+   {
+    "text": "I may drive slowly with hazard lights on",
+    "correct": false,
+    "why": "Flashing lights do not replace safe steering."
+   }
+  ],
+  "explanation": "Anyone who cannot move safely in traffic because of a physical impairment may only take part if precautions ensure that nobody is put at risk (FeV § 2 para. 1)."
+ },
+ {
+  "id": "e30",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "You had an epileptic seizure. What applies to driving?",
+  "answers": [
+   {
+    "text": "I only drive again once a doctor has established that there is no longer a significant risk",
+    "correct": true,
+    "why": "Another seizure at the wheel would be life-threatening."
+   },
+   {
+    "text": "I may drive as soon as I feel well again",
+    "correct": false,
+    "why": "How you feel says nothing about the risk of another seizure."
+   },
+   {
+    "text": "I may drive if someone sits next to me",
+    "correct": false,
+    "why": "A passenger cannot control the car safely during a seizure."
+   }
+  ],
+  "explanation": "With epilepsy, a person is fit to drive only in exceptional cases, when there is no longer a significant risk of further seizures (FeV Annex 4 no. 6.6 on § 11)."
  }
 ]

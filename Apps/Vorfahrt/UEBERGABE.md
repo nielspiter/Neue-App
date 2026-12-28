@@ -7,6 +7,13 @@ Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: t
 - FM3 gebaut: je Thema eine Seite zum Nachlesen (47 Punkte, jeder mit Paragraf). Quelle `tools/themen.py`. Aus jeder Frage nach dem Prüfen
   mit einem Antippen („Thema nachlesen“), dazu unter „Themen“ → „Kurz nachlesen“. Vor dem Prüfen bewusst nicht: Sonst stünde die Antwort schon da
   und die Prüfungsreife wäre zu gut.
+- FM2 begonnen, nicht fertig: 13 neue eigene Fragen in den zwei dünnsten Themen (Umweltschutz 19 → 24, Eignung 22 → 30), jede mit Paragraf in der
+  Erklärung; zusammen 266. Ziel 40 je Thema, es fehlen noch: Umweltschutz 16, Technik 12, Verkehrszeichen 11, Eignung 10, Betrieb 7,
+  Gefahrenlehre 5, Vorfahrt 5. Verhalten hat 52. Neue Fragen ab den Nummern in `NEU_AB` (tools/fragen.py) brauchen eine Fundstelle.
+- Für Umweltschutz gibt die StVO wenig her; für 40 Fragen braucht es auch StVZO, 35. BImSchV, Altöl- und Altfahrzeugrecht mit Beleg.
+- Ältere Fragen mit gleichem Fragesatz und Schild, aber anderen Antworten: s02/s23 (Zeichen 267) und s03/s24 (Zeichen 250). Zusammenlegen oder umformulieren.
+- Rechtsstand prüfen: Das StVG wurde am 12.05.2026 geändert (in Kraft ab 01.07.2026, Teile zum digitalen Führerschein ab 14.10.2026). Betroffen sein
+  können Fragen und Seiten zum Mitführen des Führerscheins (b01, b15, Seite „Betrieb der Fahrzeuge“) sowie zu StVG §§ 4, 24a, 24c.
 - FM1 (amtlicher Katalog) braucht den Inhaber.
 - Offen: Der Volltext auf gesetze-im-internet.de war in der Sitzung gesperrt. Fundstellen sind nur teilweise über Suchauszüge belegt;
   vor der Veröffentlichung einmal gegen den amtlichen Text lesen, zuerst StVO §§ 15a, 17, 20, 39 Abs. 5, 40 Abs. 2 und 3.

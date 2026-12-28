@@ -5744,5 +5744,274 @@
   ],
   "explanation": "Sie warten auf beide: Blau kommt für Sie von rechts (StVO § 8), Grau kommt Ihnen beim Linksabbiegen entgegen (StVO § 9 Abs. 3). Grau fährt zuerst, denn für Blau kommt Grau von rechts.",
   "scene": "rightAndOncoming"
+ },
+ {
+  "id": "u20",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie transportieren leere Metallkanister im Anhänger, sie schlagen beim Fahren laut aneinander. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich sichere sie so, dass vermeidbarer Lärm ausbleibt",
+    "correct": true,
+    "why": "Zur Ladungssicherung gehört auch, dass nichts unnötig klappert."
+   },
+   {
+    "text": "Lärm ist erlaubt, solange nichts herunterfällt",
+    "correct": false,
+    "why": "Herabfallen und vermeidbarer Lärm sind beide verboten."
+   },
+   {
+    "text": "Nur nachts muss ich auf den Lärm achten",
+    "correct": false,
+    "why": "Die Regel gilt zu jeder Uhrzeit."
+   }
+  ],
+  "explanation": "Ladung darf nicht verrutschen, nicht herabfallen und keinen vermeidbaren Lärm erzeugen (StVO § 22 Abs. 1)."
+ },
+ {
+  "id": "u21",
+  "topic": "environment",
+  "basis": "G",
+  "points": 4,
+  "text": "Ihr Auto war auf einer Baustelle und verliert auf der Straße dicke Lehmklumpen. Was müssen Sie tun?",
+  "answers": [
+   {
+    "text": "Den Schmutz unverzüglich beseitigen",
+    "correct": true,
+    "why": "Wer die Gefahr verursacht, muss sie ohne Verzögerung beseitigen."
+   },
+   {
+    "text": "Die Stelle bis dahin ausreichend kenntlich machen",
+    "correct": true,
+    "why": "So werden andere gewarnt, bis die Straße wieder sauber ist."
+   },
+   {
+    "text": "Nichts, der nächste Regen spült die Straße frei",
+    "correct": false,
+    "why": "Bis dahin können andere ins Rutschen kommen."
+   }
+  ],
+  "explanation": "Wer die Straße so beschmutzt, dass der Verkehr gefährdet oder erschwert werden kann, muss das unverzüglich beseitigen und bis dahin kenntlich machen (StVO § 32 Abs. 1)."
+ },
+ {
+  "id": "u22",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Vor einer Umweltzone zeigt das Zusatzzeichen nur die grüne Plakette. An Ihrem Auto klebt eine gelbe. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf nicht in die Zone fahren",
+    "correct": true,
+    "why": "Frei ist die Zone nur für die abgebildete Plakette."
+   },
+   {
+    "text": "Ich darf hinein, irgendeine Plakette genügt",
+    "correct": false,
+    "why": "Es zählt nur die Farbe, die auf dem Zusatzzeichen steht."
+   },
+   {
+    "text": "Ich darf hinein, wenn ich langsam fahre",
+    "correct": false,
+    "why": "Das Tempo ändert nichts am Verbot."
+   }
+  ],
+  "explanation": "Das Zusatzzeichen nimmt nur Fahrzeuge mit den abgebildeten Plaketten vom Verbot aus (StVO § 41 Abs. 1, Anlage 2, Zeichen 270.1)."
+ },
+ {
+  "id": "u23",
+  "topic": "environment",
+  "basis": "B",
+  "points": 3,
+  "text": "Sie sollen am Sonntagmittag gegen Bezahlung Möbel mit einem Lkw bis 3,5 t und Anhänger liefern. Was gilt?",
+  "answers": [
+   {
+    "text": "Mit Anhänger gilt für den Lkw das Sonntagsfahrverbot",
+    "correct": true,
+    "why": "Mit Anhänger kommt es nicht auf das Gewicht des Lkw an."
+   },
+   {
+    "text": "Das Verbot betrifft nur Lkw über 7,5 t",
+    "correct": false,
+    "why": "Das stimmt nur ohne Anhänger."
+   },
+   {
+    "text": "Das Verbot endet sonntags um 22 Uhr",
+    "correct": true,
+    "why": "Es gilt an Sonn- und Feiertagen von 0 bis 22 Uhr."
+   }
+  ],
+  "explanation": "An Sonn- und Feiertagen dürfen Lkw über 7,5 t und Lkw mit Anhänger von 0 bis 22 Uhr keine Güter geschäftsmäßig oder gegen Entgelt befördern. Für einzelne Güter gibt es Ausnahmen, für Möbel nicht (StVO § 30 Abs. 3)."
+ },
+ {
+  "id": "u24",
+  "topic": "environment",
+  "basis": "G",
+  "points": 3,
+  "text": "Ein rundes Verbotsschild zeigt ein orangefarbenes Fahrzeug über Wellen (Zeichen 269). Bis zu wie vielen Litern wassergefährdender Ladung dürfen Sie dort noch fahren?",
+  "answers": [],
+  "explanation": "Mit mehr als 20 l wassergefährdender Ladung ist die Straße gesperrt, auch für Pkw (StVO § 41 Abs. 1, Anlage 2, Zeichen 269).",
+  "number": 20,
+  "unit": "Liter"
+ },
+ {
+  "id": "e23",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Ab welchem Promillewert verlangt die Führerscheinstelle immer ein medizinisch-psychologisches Gutachten, auch nach einer Fahrt mit dem Fahrrad?",
+  "answers": [],
+  "explanation": "Ab 1,6 Promille ist das Gutachten Pflicht. Die Regel spricht von einem Fahrzeug, also zählt auch das Fahrrad (FeV § 13 Satz 1 Nr. 2).",
+  "number": 1.6,
+  "unit": "Promille"
+ },
+ {
+  "id": "e24",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "Welche Sehschärfe müssen Sie beim Sehtest für Klasse B auf jedem Auge mindestens erreichen, mit oder ohne Brille?",
+  "answers": [],
+  "explanation": "Der Sehtest ist mit mindestens 0,7 auf beiden Augen bestanden. Eine Sehhilfe ist erlaubt (FeV § 12 Abs. 2, Anlage 6).",
+  "number": 0.7,
+  "unit": "Sehschärfe"
+ },
+ {
+  "id": "e25",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "Sie schaffen beim Sehtest für den Führerschein den geforderten Wert nicht. Wie geht es weiter?",
+  "answers": [
+   {
+    "text": "Ich darf den Test mit einer (besseren) Sehhilfe wiederholen",
+    "correct": true,
+    "why": "Das ist ausdrücklich vorgesehen."
+   },
+   {
+    "text": "Reicht es auch dann nicht, muss ich zur augenärztlichen Untersuchung",
+    "correct": true,
+    "why": "Dort wird genauer geprüft, ob Sie fahren können."
+   },
+   {
+    "text": "Ich bekomme den Führerschein trotzdem, wenn ich gut fahre",
+    "correct": false,
+    "why": "Ohne nachgewiesenes Sehvermögen gibt es keinen Führerschein."
+   }
+  ],
+  "explanation": "Erst mit Sehhilfe wiederholen, sonst entscheidet die augenärztliche Untersuchung (FeV § 12 Abs. 2 bis 5)."
+ },
+ {
+  "id": "e26",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Bei wie vielen Punkten im Fahreignungsregister wird Ihnen die Fahrerlaubnis entzogen?",
+  "answers": [],
+  "explanation": "Mit 8 Punkten gelten Sie als ungeeignet, die Fahrerlaubnis wird entzogen. Vorher gibt es bei 4 oder 5 Punkten eine Ermahnung und bei 6 oder 7 eine Verwarnung (StVG § 4 Abs. 5).",
+  "number": 8,
+  "unit": "Punkte"
+ },
+ {
+  "id": "e27",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 2,
+  "text": "Sie haben 3 Punkte und besuchen freiwillig ein Fahreignungsseminar. Was bringt das?",
+  "answers": [
+   {
+    "text": "Ein Punkt wird abgezogen",
+    "correct": true,
+    "why": "Das geht bei einem Stand von 1 bis 5 Punkten."
+   },
+   {
+    "text": "Alle Punkte werden gelöscht",
+    "correct": false,
+    "why": "Es wird nur ein einziger Punkt abgezogen."
+   },
+   {
+    "text": "Das geht nur einmal innerhalb von 5 Jahren",
+    "correct": true,
+    "why": "Erst nach 5 Jahren hilft ein weiteres Seminar wieder."
+   }
+  ],
+  "explanation": "Bei 1 bis 5 Punkten bringt ein freiwilliges Seminar einen Punkt Abzug, höchstens einmal in 5 Jahren (StVG § 4 Abs. 7)."
+ },
+ {
+  "id": "e28",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Ein Arzt stellt bei Ihnen eine messbare, auffällige Tagesschläfrigkeit fest. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf vorerst nicht fahren",
+    "correct": true,
+    "why": "Mit dieser Schläfrigkeit gelten Sie nicht als geeignet."
+   },
+   {
+    "text": "Nach erfolgreicher Behandlung kann ich wieder geeignet sein",
+    "correct": true,
+    "why": "Dafür darf die Schläfrigkeit nicht mehr messbar sein."
+   },
+   {
+    "text": "Mit genug Kaffee darf ich weiterfahren",
+    "correct": false,
+    "why": "Kaffee behebt die Ursache nicht."
+   }
+  ],
+  "explanation": "Messbare auffällige Tagesschläfrigkeit schließt die Eignung aus, nach Behandlung und mit ärztlicher Kontrolle kann sie zurückkehren (FeV Anlage 4 Nr. 11.2 zu § 11)."
+ },
+ {
+  "id": "e29",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 4,
+  "text": "Ihr rechter Arm ist eingegipst, Sie können das Lenkrad nicht sicher halten. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich fahre nicht, solange ich das Auto nicht sicher beherrsche",
+    "correct": true,
+    "why": "Nur so ist ausgeschlossen, dass Sie andere gefährden."
+   },
+   {
+    "text": "Kurze, bekannte Strecken sind erlaubt",
+    "correct": false,
+    "why": "Auch dort müssen Sie plötzlich ausweichen können."
+   },
+   {
+    "text": "Mit Warnblinklicht darf ich langsam fahren",
+    "correct": false,
+    "why": "Das Blinklicht ersetzt keine sichere Lenkung."
+   }
+  ],
+  "explanation": "Wer sich wegen einer körperlichen Beeinträchtigung nicht sicher im Verkehr bewegen kann, darf nur teilnehmen, wenn vorgesorgt ist, dass niemand gefährdet wird (FeV § 2 Abs. 1)."
+ },
+ {
+  "id": "e30",
+  "topic": "fitness",
+  "basis": "G",
+  "points": 3,
+  "text": "Sie hatten einen epileptischen Anfall. Was gilt für das Autofahren?",
+  "answers": [
+   {
+    "text": "Ich fahre erst wieder, wenn ärztlich geklärt ist, dass kein wesentliches Risiko mehr besteht",
+    "correct": true,
+    "why": "Ein neuer Anfall am Steuer wäre lebensgefährlich."
+   },
+   {
+    "text": "Ich darf fahren, sobald ich mich wieder gut fühle",
+    "correct": false,
+    "why": "Das Gefühl sagt nichts über das Risiko eines neuen Anfalls."
+   },
+   {
+    "text": "Ich darf fahren, wenn jemand neben mir sitzt",
+    "correct": false,
+    "why": "Ein Beifahrer kann das Auto bei einem Anfall nicht sicher führen."
+   }
+  ],
+  "explanation": "Mit Epilepsie ist man nur ausnahmsweise geeignet, wenn kein wesentliches Risiko neuer Anfälle mehr besteht (FeV Anlage 4 Nr. 6.6 zu § 11)."
  }
 ]
