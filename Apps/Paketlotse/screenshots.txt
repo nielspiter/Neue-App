@@ -5,6 +5,7 @@
 03-start-drei-heute -shotStage 2 -seedDemo YES -demo heute3
 04-start-problem -shotStage 2 -seedDemo YES -demo problem
 05-start-leer -shotStage 2
+05b-start-nummer-kopiert -shotStage 2 -seedDemo YES -shotPaste 1Z999AA10123456784
 06-abholen-eine -shotStage 2 -seedDemo YES -startTab pickup
 07-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
 08-abholen-drei -shotStage 2 -seedDemo YES -startTab pickup -demo drei

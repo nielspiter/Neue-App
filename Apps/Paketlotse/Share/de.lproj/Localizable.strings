@@ -1,0 +1,10 @@
+"share.none" = "In diesem Text steht keine Sendungsnummer. Markiere die Zeile mit der Nummer und teile sie noch einmal.";
+"share.full" = "In Pakuno sind schon alle 5 Gratis-Plätze belegt. Sobald ein Paket angekommen ist, wird wieder einer frei. Mit Plus gibt es keine Grenze.";
+"share.error" = "Das hat nicht geklappt. Kopiere die Nummer und füge sie in Pakuno ein.";
+"share.saved" = "Gespeichert. Die Sendung steht in der Liste, sobald du Pakuno öffnest.";
+"share.close" = "Schließen";
+"share.which" = "Welcher Dienst?";
+"share.other" = "Anderer Dienst";
+"share.save" = "Speichern";
+"share.cancel" = "Abbrechen";
+"carrier.other" = "Weltweit (17TRACK)";

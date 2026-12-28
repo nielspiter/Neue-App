@@ -301,3 +301,4 @@
 "returns.estimated" = "geschat na 14 dagen";
 "returns.refund.amount" = "%@ zou er moeten zijn";
 "returns.refund.due.row" = "Het geld zou er moeten zijn (geschat)";
+"sheet.local.5" = "Een gedeeld nummer wacht op deze iPhone tot je Pakuno opent. De rest van de tekst wordt niet bewaard.";

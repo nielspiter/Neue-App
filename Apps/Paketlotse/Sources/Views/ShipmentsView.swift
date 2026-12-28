@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Startseite „Sendungen“: ein Kopf, darunter die Liste mit dem Wann links, am Ende der Weg zum Archiv.
@@ -15,7 +16,18 @@ struct ShipmentsView: View {
     /// „Ich hab’s abgeholt“ getippt: Das Band reißt, der Karton geht auf, dann erst gilt es.
     @State private var abriss = Abriss()
 
+    /// Liegt Text in der Zwischenablage? Nur nachsehen, gelesen wird erst beim Tippen auf „Einfügen“ (keine Rückfrage von iOS).
+    @State private var kannEinfuegen = ShipmentsView.textDa
+    @Environment(\.scenePhase) private var phase
+
     private var gross: Bool { stufe.isAccessibilitySize }
+
+    /// Bildschirmfotos zeigen den Knopf nur mit `-shotPaste`, gleich was vom vorigen Foto noch kopiert ist.
+    private static var textDa: Bool {
+        let werte = UserDefaults.standard
+        guard werte.object(forKey: "shotStage") == nil else { return werte.object(forKey: "shotPaste") != nil }
+        return UIPasteboard.general.hasStrings
+    }
 
     var body: some View {
         @Bindable var nav = nav
@@ -23,6 +35,8 @@ struct ShipmentsView: View {
             seite.navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
         }
         .onChange(of: shipments.count, initial: true) { _, _ in oeffneFuerFoto() }
+        .onChange(of: phase) { _, neu in if neu == .active { kannEinfuegen = ShipmentsView.textDa } }
+        .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in kannEinfuegen = ShipmentsView.textDa }
     }
 
     private var seite: some View {
@@ -45,8 +59,15 @@ struct ShipmentsView: View {
     private var kopfzeile: some View {
         HStack(spacing: 12) {
             // Bei sehr großer Schrift zählt der Satz darunter.
-            if !gross { Text(nav.heute.fullDay).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1) }
+            // Neben „Einfügen“ ist nur für das kurze Datum Platz.
+            if !gross { Text(kannEinfuegen ? nav.heute.shortDay : nav.heute.fullDay).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1) }
             Spacer(minLength: 0)
+            // Nummer kopiert: ein Tipp, und sie steht mit ihrem Dienst zum Speichern da.
+            if kannEinfuegen {
+                PasteBar { nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess, text: $0) }
+                    .fixedSize()
+                    .accessibilityIdentifier("startPaste")
+            }
             Button { nav.path.append(.ich) } label: {
                 Image(systemName: "person").font(.system(size: 21, weight: .regular)).foregroundStyle(Palette.text)
                     .frame(width: 44, height: 44, alignment: .trailing)

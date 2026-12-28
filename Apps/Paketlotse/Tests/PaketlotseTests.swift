@@ -2,6 +2,7 @@ import XCTest
 import SwiftData
 import SwiftUI
 import UIKit
+import PhotoCoreShared
 @testable import Paketlotse
 
 final class CarrierTests: XCTestCase {
@@ -1507,7 +1508,7 @@ final class RundeNeunTests: XCTestCase {
             if let name = art["NSPrivacyAccessedAPIType"] as? String { gruende[name] = art["NSPrivacyAccessedAPITypeReasons"] as? [String] }
         }
         XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
-        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1", "1C8F.1"])
     }
 
     // MARK: T2
@@ -2589,5 +2590,99 @@ final class RundeZwoelfTests: XCTestCase {
         let alt = day(-4), neu = day(-1), eigener = Ledger.noon(day(20))
         XCTAssertEqual(Ledger.refundBy(bisher: Ledger.defaultRefundBy(sentAt: alt), alterVersand: alt, neuerVersand: neu), Ledger.defaultRefundBy(sentAt: neu))
         XCTAssertEqual(Ledger.refundBy(bisher: eigener, alterVersand: alt, neuerVersand: neu), eigener)
+    }
+}
+
+/// „Teilen“ aus Mail und Safari, „Einfügen“ auf dem Start (28.12.2026).
+@MainActor
+final class TeilenTests: XCTestCase {
+    private var gruppe = ""
+    private var store: SharedSnapshot { SharedSnapshot(appGroup: gruppe) }
+
+    override func setUp() async throws { gruppe = "test.teilen.\(UUID().uuidString)" }
+
+    override func tearDown() async throws { UserDefaults.standard.removePersistentDomain(forName: gruppe) }
+
+    private func speicher() throws -> ModelContainer {
+        try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func offene(_ context: ModelContext) throws -> [Shipment] {
+        try context.fetch(FetchDescriptor<Shipment>()).filter(\.isOpen)
+    }
+
+    /// Markierte Zeile aus der Versandmail: Danach steht die Sendung mit erkanntem Dienst in der Liste, genau einmal.
+    func testSharedMailLineBecomesAShipment() throws {
+        let zeile = "Dein Paket ist unterwegs, Sendungsnummer 1Z 999 AA1 01 2345 6784."
+        let nummer = try XCTUnwrap(Carriers.extractNumber(from: zeile))
+        XCTAssertTrue(Carriers.isCertain(nummer))
+        let dienst = try XCTUnwrap(Carriers.detect(nummer).first)
+        Eingang.ablegen(GeteilteNummer(number: nummer, carrierID: dienst.id), store)
+        Eingang.ablegen(GeteilteNummer(number: nummer, carrierID: dienst.id), store)
+        XCTAssertEqual(Eingang.lesen(store).count, 1, "zweimal geteilt, einmal da")
+
+        let container = try speicher()
+        XCTAssertEqual(Ledger.uebernimmGeteiltes(in: container.mainContext, plus: false, store: store).map(\.carrierID), ["ups"])
+        XCTAssertEqual(try offene(container.mainContext).map(\.number), ["1Z999AA10123456784"])
+        XCTAssertTrue(Eingang.lesen(store).isEmpty)
+
+        Eingang.ablegen(GeteilteNummer(number: nummer, carrierID: dienst.id), store)
+        XCTAssertTrue(Ledger.uebernimmGeteiltes(in: container.mainContext, plus: false, store: store).isEmpty, "steht schon in der Liste")
+        XCTAssertTrue(Eingang.lesen(store).isEmpty)
+        XCTAssertEqual(try offene(container.mainContext).count, 1)
+    }
+
+    /// Link zur Verfolgungsseite: Die Nummer steckt in der Adresse.
+    func testSharedLinkContainsTheNumber() {
+        XCTAssertEqual(Carriers.extractNumber(from: Carriers.dhl.trackingURL(for: "00340434161234567890")?.absoluteString ?? ""), "00340434161234567890")
+        XCTAssertNil(Carriers.extractNumber(from: "https://www.beispielshop.de/konto/bestellungen"))
+    }
+
+    /// Fünf Gratis-Plätze gelten auch für Geteiltes; was nicht hineinpasst, geht nicht verloren.
+    func testSharingRespectsTheFreeLimit() throws {
+        let container = try speicher(), context = container.mainContext
+        for i in 0..<4 { context.insert(Shipment(number: "JJD00039000778656123\(i)", carrierID: "dhl")) }
+        Eingang.melden(frei: Ledger.freiePlaetze(offen: 4, plus: false), sprache: "fr", store)
+        XCTAssertEqual(Eingang.sprache(store), "fr")
+        XCTAssertTrue(Eingang.hatPlatz(store))
+        Eingang.ablegen(GeteilteNummer(number: "1Z999AA10123456784", carrierID: "ups"), store)
+        XCTAssertFalse(Eingang.hatPlatz(store), "der letzte Platz ist vergeben")
+        Eingang.ablegen(GeteilteNummer(number: "TBA123456789012", carrierID: "amazon"), store)
+
+        XCTAssertEqual(Ledger.uebernimmGeteiltes(in: context, plus: false, store: store).count, 1)
+        XCTAssertEqual(try offene(context).count, Ledger.freeOpenShipments)
+        XCTAssertEqual(Eingang.lesen(store).map(\.carrierID), ["amazon"])
+        XCTAssertEqual(Ledger.uebernimmGeteiltes(in: context, plus: true, store: store).count, 1)
+
+        Eingang.melden(frei: Ledger.freiePlaetze(offen: 6, plus: true), sprache: "", store)
+        XCTAssertTrue(Eingang.hatPlatz(store), "mit Plus ohne Grenze")
+    }
+
+    /// „Alle Daten löschen“ leert auch die Ablage zwischen „Teilen“ und App.
+    func testDeletingClearsTheInbox() {
+        Eingang.ablegen(GeteilteNummer(number: "1Z999AA10123456784", carrierID: "ups"), store)
+        Eingang.melden(frei: 0, sprache: "pl", store)
+        Eingang.leeren(store)
+        XCTAssertTrue(Eingang.lesen(store).isEmpty)
+        XCTAssertTrue(Eingang.hatPlatz(store))
+        XCTAssertEqual(Eingang.sprache(store), "")
+    }
+
+    /// „Einfügen“ auf dem Start öffnet das Blatt mit dem Text: danach fehlt nur noch „Speichern“ (zwei Tipps statt drei).
+    func testPastingOnTheStartPageOpensTheFilledForm() {
+        let nav = AppNav()
+        defer { Kasse.shared.offen = false }
+        nav.anlegen(shipments: [], returns: [], plus: false, text: "1Z999AA10123456784")
+        XCTAssertEqual(nav.blatt, .sendung)
+        XCTAssertEqual(nav.nimmEingesetztes(), "1Z999AA10123456784")
+        XCTAssertNil(nav.nimmEingesetztes(), "nur einmal")
+        nav.anlegen(shipments: [], returns: [], plus: false, text: "x")
+        nav.anlegen(shipments: [], returns: [], plus: false)
+        XCTAssertNil(nav.nimmEingesetztes(), "das Plus öffnet leer")
+        let voll = (0..<5).map { Shipment(number: "JJD00039000778656123\($0)", carrierID: "dhl") }
+        nav.blatt = nil
+        nav.anlegen(shipments: voll, returns: [], plus: false, text: "1Z999AA10123456784")
+        XCTAssertNil(nav.blatt)
+        XCTAssertNil(nav.nimmEingesetztes())
     }
 }

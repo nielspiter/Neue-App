@@ -24,8 +24,17 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      # Kleine Ablage für „Teilen“ (App-Gruppe): nur Nummer und Dienst, bis die App sie übernimmt.
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - target: PaketlotseShare
+    entitlements:
+      path: Config/Paketlotse.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.paketlotse]
     info:
       path: Generated/Info.plist
       properties:
@@ -48,6 +57,43 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # „Teilen“ aus Mail, Shop oder Safari: erkennt die Nummer auf dem iPhone, kein Netz.
+  PaketlotseShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Share
+      - Shared
+      - Sources/Carriers.swift
+    dependencies:
+      - package: PhotoCore
+        product: PhotoCoreShared
+    entitlements:
+      path: Config/PaketlotseShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.paketlotse]
+    info:
+      path: Generated/Share-Info.plist
+      properties:
+        CFBundleDisplayName: Pakuno
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.paketlotse.share
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   PaketlotseTests:
     type: bundle.unit-test
     platform: iOS

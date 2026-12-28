@@ -1,0 +1,10 @@
+"share.none" = "Ce texte ne contient pas de numéro de suivi. Sélectionne la ligne avec le numéro et partage-la de nouveau.";
+"share.full" = "Les 5 places gratuites de Pakuno sont déjà prises. Une place se libère dès qu’un colis est arrivé. Avec Plus, il n’y a pas de limite.";
+"share.error" = "Cela n’a pas fonctionné. Copie le numéro et colle-le dans Pakuno.";
+"share.saved" = "Enregistré. L’envoi sera dans ta liste dès que tu ouvriras Pakuno.";
+"share.close" = "Fermer";
+"share.which" = "Quel transporteur ?";
+"share.other" = "Autre transporteur";
+"share.save" = "Enregistrer";
+"share.cancel" = "Annuler";
+"carrier.other" = "Monde entier (17TRACK)";

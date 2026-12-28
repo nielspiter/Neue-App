@@ -1,0 +1,10 @@
+"share.none" = "In questo testo non c’è un numero di spedizione. Seleziona la riga con il numero e condividila di nuovo.";
+"share.full" = "I 5 posti gratuiti di Pakuno sono già occupati. Se ne libera uno appena arriva un pacco. Con Plus non c’è limite.";
+"share.error" = "Non ha funzionato. Copia il numero e incollalo in Pakuno.";
+"share.saved" = "Salvato. La spedizione sarà nella lista quando apri Pakuno.";
+"share.close" = "Chiudi";
+"share.which" = "Quale corriere?";
+"share.other" = "Altro corriere";
+"share.save" = "Salva";
+"share.cancel" = "Annulla";
+"carrier.other" = "In tutto il mondo (17TRACK)";

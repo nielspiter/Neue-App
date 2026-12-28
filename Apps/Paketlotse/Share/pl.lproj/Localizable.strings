@@ -1,0 +1,10 @@
+"share.none" = "W tym tekście nie ma numeru przesyłki. Zaznacz wiersz z numerem i udostępnij go ponownie.";
+"share.full" = "Wszystkie 5 darmowych miejsc w Pakuno jest zajętych. Miejsce zwolni się, gdy paczka dotrze. W wersji Plus nie ma limitu.";
+"share.error" = "Nie udało się. Skopiuj numer i wklej go w Pakuno.";
+"share.saved" = "Zapisano. Przesyłka będzie na liście, gdy otworzysz Pakuno.";
+"share.close" = "Zamknij";
+"share.which" = "Który przewoźnik?";
+"share.other" = "Inny przewoźnik";
+"share.save" = "Zapisz";
+"share.cancel" = "Anuluj";
+"carrier.other" = "Cały świat (17TRACK)";

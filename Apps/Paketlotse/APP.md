@@ -28,3 +28,8 @@ Inhaber-Ja 14.12.2026), sobald ein Abfrage-Schlüssel da ist (`koordination/ents
 
 ## Wünsche an den Kern
 - `TabShell` mit frei belegbarem Mittelknopf (heute eigene Leiste in `Views/RootView.swift`, weil der Kern-Knopf die Foto-Auswertung startet).
+
+## Teilen und Einfügen (28.12.2026)
+- „Teilen“ (Ziel `PaketlotseShare`): markierter Text oder Link aus Mail, Shop, Safari. Nummer und Dienst erkennt `Carriers` auf dem iPhone; bei mehreren Diensten wählt der Nutzer. Ablage `Eingang` in der App-Gruppe `group.com.nielspiter.paketlotse`, die App übernimmt beim Öffnen (`Ledger.uebernimmGeteiltes`). Die Gratis-Grenze gilt auch hier.
+- „Einfügen“ steht auf dem Start neben dem Datum, sobald Text in der Zwischenablage liegt; gelesen wird erst beim Tippen.
+- Vor dem nächsten TestFlight-Upload bei Apple freischalten: App-ID `com.nielspiter.paketlotse.share` und App Groups für beide IDs (`scripts/asc_faehigkeiten.json`).

@@ -142,11 +142,21 @@ final class AppNav {
     }
 
     /// Plus: auf „Retouren“ eine Retoure, sonst eine Sendung. Sind die Gratis-Plätze voll, die Bezahlseite.
-    func anlegen(shipments: [Shipment], returns: [ReturnCase], plus: Bool) {
+    /// `text`: auf dem Start aus der Zwischenablage eingesetzt, das Blatt übernimmt ihn gleich.
+    func anlegen(shipments: [Shipment], returns: [ReturnCase], plus: Bool, text: String? = nil) {
         let frei = tab == .returns
             ? Ledger.canAddReturn(openCount: returns.filter { $0.phase != .done }.count, hasAccess: plus)
             : Ledger.canAdd(openCount: shipments.filter(\.isOpen).count, hasAccess: plus)
+        eingesetzt = frei && tab != .returns ? text : nil
         if frei { blatt = tab == .returns ? .retoure : .sendung } else { Kasse.shared.offen = true }
+    }
+
+    @ObservationIgnored private var eingesetzt: String?
+
+    /// Der eingesetzte Text, genau einmal.
+    func nimmEingesetztes() -> String? {
+        defer { eingesetzt = nil }
+        return eingesetzt
     }
 
     /// „Nichts abzuholen“ und nichts unterwegs: Was jetzt angelegt wird, soll gleich eine Abholung werden.

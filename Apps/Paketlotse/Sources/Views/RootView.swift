@@ -13,6 +13,7 @@ struct RootView: View {
     @Query private var returns: [ReturnCase]
     @State private var nav = AppNav()
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @Environment(\.scenePhase) private var phase
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -35,6 +36,10 @@ struct RootView: View {
         .reviewPrompt(core: core, isBusy: nav.blatt != nil)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { openAdd() } }
+        .onChange(of: phase) { _, neu in if neu == .active { geteiltes() } }
+        // Wieder ein Platz frei oder Plus: Liegengebliebenes rückt nach, und „Teilen“ kennt die freien Plätze.
+        .onChange(of: shipments.filter(\.isOpen).count) { _, _ in geteiltes() }
+        .onChange(of: core.purchases.hasAccess) { _, _ in geteiltes() }
         // Verglichen werden die Erinnerungen selbst: Was sie ändert (Termin, Frist, Code, Name, Betrag), plant neu.
         .onChange(of: ReminderPlanner.plans(shipments: shipments, returns: returns)) { _, _ in replan() }
     }
@@ -48,8 +53,21 @@ struct RootView: View {
     private func start() {
         Ledger.dropAssumedDeadlines(in: context)
         fotoStart(UserDefaults.standard)
+        geteiltes()
         if core.wantsImmediateScan { openAdd() }
         replan()
+    }
+
+    /// Über „Teilen“ abgelegte Nummern übernehmen und zurückmelden, wie viel noch hineinpasst. Bildschirmfotos bleiben davon unberührt.
+    private func geteiltes() {
+        guard UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
+        let plus = core.purchases.hasAccess
+        if !Ledger.uebernimmGeteiltes(in: context, plus: plus).isEmpty, nav.blatt == nil {
+            nav.tab = .shipments
+            nav.path = []
+        }
+        let offen = ((try? context.fetch(FetchDescriptor<Shipment>())) ?? []).filter(\.isOpen).count
+        Eingang.melden(frei: Ledger.freiePlaetze(offen: offen, plus: plus), sprache: AppLang.choice)
     }
 
     /// Startargumente der CI für Bildschirmfotos (`Apps/Paketlotse/screenshots.txt`). Ohne sie passiert hier nichts.

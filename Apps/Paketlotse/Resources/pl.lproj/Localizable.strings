@@ -301,3 +301,4 @@
 "returns.estimated" = "szacunek: po 14 dniach";
 "returns.refund.amount" = "%@ powinno już być";
 "returns.refund.due.row" = "Pieniądze powinny już być (szacunek)";
+"sheet.local.5" = "Udostępniony numer czeka na tym iPhonie, aż otworzysz Pakuno. Reszta tekstu nie jest zapisywana.";

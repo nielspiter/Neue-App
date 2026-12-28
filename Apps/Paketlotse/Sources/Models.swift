@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCoreShared
 
 /// Stand einer Sendung. Er kommt nur vom Paketdienst oder vom Nutzer (Fingertipp), nie geraten (SOLL.md 3).
 enum ShipmentStatus: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -207,6 +208,37 @@ extension Ledger {
         for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
         try? context.save()
     }
+
+    /// Aus Mail, Shop oder Safari geteilte Nummern in die Liste übernehmen. Was schon offen in der Liste steht, kommt nicht doppelt;
+    /// was über die Gratis-Plätze hinausgeht, bleibt liegen, bis wieder einer frei ist. Gibt die neuen Sendungen zurück.
+    @MainActor
+    @discardableResult
+    static func uebernimmGeteiltes(in context: ModelContext, plus: Bool, store: SharedSnapshot = Eingang.store) -> [Shipment] {
+        let wartend = Eingang.lesen(store)
+        guard !wartend.isEmpty, let alle = try? context.fetch(FetchDescriptor<Shipment>()) else { return [] }
+        var offen = alle.filter(\.isOpen), neue: [Shipment] = [], erledigt: Set<UUID> = []
+        for eintrag in wartend {
+            if offen.contains(where: { $0.number == Carriers.normalize(eintrag.number) }) {
+                erledigt.insert(eintrag.id)
+            } else if canAdd(openCount: offen.count, hasAccess: plus) {
+                let s = Shipment(number: eintrag.number, carrierID: eintrag.carrierID, createdAt: eintrag.date)
+                context.insert(s)
+                offen.append(s)
+                neue.append(s)
+                erledigt.insert(eintrag.id)
+            }
+        }
+        do { try context.save() } catch {
+            // Nicht gesichert: Die Nummern bleiben in der Ablage.
+            neue.forEach { context.delete($0) }
+            return []
+        }
+        if !erledigt.isEmpty { Eingang.entfernen(erledigt, store) }
+        return neue
+    }
+
+    /// Freie Gratis-Plätze für „Teilen“; `nil` mit Plus.
+    static func freiePlaetze(offen: Int, plus: Bool) -> Int? { plus ? nil : max(0, freeOpenShipments - offen) }
 
     /// Frühere Fassungen setzten ungefragt „in sieben Tagen“ als Abholfrist, im selben Augenblick wie „Liegt zur Abholung“.
     /// Genau diese angenommenen Fristen werden einmal entfernt; von Hand eingetragene Tage bleiben stehen.

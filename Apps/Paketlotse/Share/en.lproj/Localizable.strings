@@ -1,0 +1,10 @@
+"share.none" = "There is no tracking number in this text. Select the line with the number and share it again.";
+"share.full" = "All 5 free slots in Pakuno are taken. One opens up as soon as a parcel has arrived. With Plus there is no limit.";
+"share.error" = "That didn’t work. Copy the number and paste it into Pakuno.";
+"share.saved" = "Saved. The shipment will be in your list when you open Pakuno.";
+"share.close" = "Close";
+"share.which" = "Which carrier?";
+"share.other" = "Other carrier";
+"share.save" = "Save";
+"share.cancel" = "Cancel";
+"carrier.other" = "Worldwide (17TRACK)";

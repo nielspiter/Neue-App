@@ -81,9 +81,10 @@ struct AddShipmentView: View {
         }
         .background(Palette.grund.ignoresSafeArea())
         .task {
-            // Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
-            camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .missing
-            if Foto.keineErlaubnis { camera = .denied }
+            // Auf dem Start eingesetzt: Die Nummer steht schon da, nach der Kamera fragt die App erst, wenn das Feld geleert wird.
+            let text = nav.nimmEingesetztes()
+            if let text { take(text, .einsetzen) }
+            if text.map({ Carriers.fieldText(from: $0).isEmpty }) ?? true { await frageKamera() }
             if let n = Foto.nummer { take(n, .einsetzen) }
             if let d = Foto.dienst {
                 // Eine neue Nummer setzt die Wahl zurück, darum erst danach wählen.
@@ -93,8 +94,15 @@ struct AddShipmentView: View {
             // Ohne Scanner gleich tippen lassen, sonst bliebe die halbe Seite leer.
             if camera == .missing, clean.isEmpty, !Foto.kamera { feld = .nummer }
         }
+        .onChange(of: clean.isEmpty) { _, leer in if leer, camera == .unknown { Task { await frageKamera() } } }
         .onChange(of: phase) { _, now in if now == .active { canPaste = UIPasteboard.general.hasStrings } }
         .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in canPaste = UIPasteboard.general.hasStrings }
+    }
+
+    /// Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
+    private func frageKamera() async {
+        camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .missing
+        if Foto.keineErlaubnis { camera = .denied }
     }
 
     // MARK: Noch keine Nummer

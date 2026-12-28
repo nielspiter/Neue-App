@@ -301,3 +301,4 @@
 "returns.estimated" = "geschätzt nach 14 Tagen";
 "returns.refund.amount" = "%@ sollten da sein";
 "returns.refund.due.row" = "Geld sollte da sein (geschätzt)";
+"sheet.local.5" = "Eine geteilte Nummer wartet auf diesem iPhone, bis du Pakuno öffnest. Der übrige Text wird nicht gespeichert.";

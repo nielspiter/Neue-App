@@ -1,0 +1,10 @@
+"share.none" = "En este texto no hay ningún número de seguimiento. Selecciona la línea con el número y compártela de nuevo.";
+"share.full" = "Las 5 plazas gratuitas de Pakuno ya están ocupadas. En cuanto llegue un paquete, quedará una libre. Con Plus no hay límite.";
+"share.error" = "No ha funcionado. Copia el número y pégalo en Pakuno.";
+"share.saved" = "Guardado. El envío estará en tu lista cuando abras Pakuno.";
+"share.close" = "Cerrar";
+"share.which" = "¿Qué empresa?";
+"share.other" = "Otra empresa";
+"share.save" = "Guardar";
+"share.cancel" = "Cancelar";
+"carrier.other" = "Todo el mundo (17TRACK)";
