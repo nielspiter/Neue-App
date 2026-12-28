@@ -1051,7 +1051,10 @@ final class VorfahrtTests: XCTestCase {
     @MainActor func testEstimateNeedsEnoughQuestions() throws {
         let store = LearningStore(bank: bank("de"), url: nil)
         XCTAssertNil(ExamHomeView.statement(store).facts)
-        XCTAssertEqual(store.estimateNeeds, 127)
+        // Die Hälfte aller Fragen, aufgerundet; wächst mit der Fragensammlung.
+        let half = Int((Double(store.bank.count) / 2).rounded(.up))
+        XCTAssertEqual(store.estimateNeeds, half)
+        XCTAssertGreaterThanOrEqual(half, 127, "Die Sammlung wird nur größer")
         // 105 Fragen in 14 Tagen ohne Fehler, dazu eine bestandene Prüfung: früher „94 bis 100 %“.
         for q in store.bank.prefix(105) { store.record(q, correct: true, now: noon) }
         var draft = ExamDraft(kind: .first, questions: Array(store.bank.prefix(30)), start: noon)
@@ -1064,15 +1067,17 @@ final class VorfahrtTests: XCTestCase {
             let early = ExamHomeView.statement(store)
             XCTAssertFalse((early.main + (early.facts ?? "")).contains("%"), lang)
             XCTAssertTrue(try XCTUnwrap(early.facts).contains("105"), lang)
-            XCTAssertTrue(early.main.contains("127"), lang)
+            XCTAssertTrue(early.main.contains("\(half)"), lang)
         }
-        for q in store.bank.dropFirst(105).prefix(22) { store.record(q, correct: false, now: noon) }
+        for q in store.bank.dropFirst(105).prefix(half - 106) { store.record(q, correct: false, now: noon) }
+        XCTAssertFalse(store.hasEstimate, "eine Frage zu wenig")
+        store.record(store.bank[half - 1], correct: false, now: noon)
         XCTAssertTrue(store.hasEstimate)
         inEveryLanguage { lang in
             let s = ExamHomeView.statement(store)
             XCTAssertTrue(s.main.contains("%"), lang)
             XCTAssertEqual(s.caveat, T("today.estimateNote"), lang)
-            XCTAssertTrue((s.facts ?? "").contains("127") && (s.facts ?? "").contains("22"), lang)
+            XCTAssertTrue((s.facts ?? "").contains("\(half)") && (s.facts ?? "").contains("\(half - 105)"), lang)
         }
     }
 
