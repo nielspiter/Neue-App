@@ -512,8 +512,10 @@
 "review.servings.keep" = "Weet ik niet";
 "detail.check" = "Controleer: hoeveelheid niet zeker gelezen";
 "detail.servings.unknown" = "Aantal porties onbekend. Hoeveelheden zoals in het origineel.";
+"detail.servings.add" = "Vul het aan onder “Wijzig”.";
+"detail.servings.guessed" = "Dit aantal porties was misschien een schatting. Controleer het onder “Wijzig” en bewaar het.";
 "add.photo.failed" = "De camera is gestopt, er is niets gelezen. Probeer het opnieuw.";
 "add.photo.denied" = "CookTab mag de camera niet gebruiken. Sta het toe in de instellingen van de iPhone.";
 "add.photo.settings" = "Instellingen openen";
 "profile.export" = "Alle recepten bewaren";
-"profile.export.sub" = "Als tekstbestand, leesbaar in elke app";
+"profile.export.sub" = "Als tekstbestand, zonder foto’s, kookboeken en planning. Om te bewaren, niet om terug te zetten.";

@@ -24,7 +24,7 @@ enum StepIngredients {
     static func find(_ lines: [IngredientLine], in step: String) -> [IngredientLine] {
         let polish = WordForms.isPolish(lines.map(\.raw).joined(separator: " ") + " " + step)
         let text = tokens(step).map { Token($0, polish: polish) }
-        let nouns = lines.map { line in line.isHeading ? [] : Self.nouns(line.name.isEmpty ? line.raw : line.name).map { Noun($0, polish: polish) } }
+        let nouns = lines.map { line in !line.isFood ? [] : Self.nouns(line.name.isEmpty ? line.raw : line.name).map { Noun($0, polish: polish) } }
         let hits = nouns.map { list in list.map { noun in text.map { noun.match($0) } } }
         var owners = text.indices.map { owner(of: $0, hits: hits, text: text) }
         for index in text.indices where owners[index].count > 1 && isTwin(text[index].forms.word) {

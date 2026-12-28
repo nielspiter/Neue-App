@@ -184,7 +184,7 @@ struct ReviewRecipeView: View {
     /// Zeichnung beim Öffnen einmal festlegen: Tippen am Titel lässt sie nicht springen, und sie wird mitgespeichert.
     private func fixDish() {
         guard draft.dishMotif.isEmpty else { return }
-        draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.parsedIngredients.filter { !$0.isHeading }.map(\.raw)).motif.rawValue
+        draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.parsedIngredients.filter(\.isFood).map(\.raw)).motif.rawValue
     }
 
     /// Kopf: Titel links, rechts das Bild (oder Foto); darunter „Von wem?“, Portionen und Dauer.
@@ -472,7 +472,7 @@ struct ReviewRecipeView: View {
     private func ingredientRow(_ line: IngredientLine) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ZutatZeile(line: line)
-            if line.quantity == nil, !line.isHeading {
+            if line.quantity == nil, line.isFood {
                 Text(line.needsCheck ? T("detail.check") : T("review.noAmount"))
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)

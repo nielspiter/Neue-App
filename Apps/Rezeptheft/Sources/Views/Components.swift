@@ -195,10 +195,20 @@ enum RecipeBackup {
 
     /// Schreibt die Datei zum Teilen („CookTab 2027-01-15.txt“) in den Zwischenspeicher der App.
     static func file(_ recipes: [SavedRecipe], now: Date = CoreClock.now) throws -> URL {
+        // Frühere Dateien liegen sonst weiter im Zwischenspeicher.
+        removeFiles()
         let day = DayKey.string(now)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("CookTab \(day).txt")
         try Data(text(recipes).utf8).write(to: url, options: .atomic)
         return url
+    }
+
+    /// Räumt die Dateien zum Teilen aus dem Zwischenspeicher („Alle Daten löschen“).
+    static func removeFiles() {
+        let folder = FileManager.default.temporaryDirectory
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasPrefix("CookTab ") && name.hasSuffix(".txt") {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+        }
     }
 }
 

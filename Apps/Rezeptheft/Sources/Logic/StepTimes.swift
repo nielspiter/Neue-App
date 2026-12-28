@@ -31,6 +31,8 @@ enum StepTimes {
         "kwartier": 900, "kwadrans": 900, "kwadranse": 900
     ]
 
+    private static let everyWords: Set<String> = ["co", "każdą", "cada", "ogni"]
+
     private static let units: [String: Int] = {
         var map: [String: Int] = [:]
         for word in minuteWords { map[word] = 60 }
@@ -59,7 +61,9 @@ enum StepTimes {
                 || ((previous == "," || previous == "." || previous == ":") && index > 1 && chars[index - 2].isNumber)
             guard !blocked, chars[index].isLetter || NumberReader.isNumeric(chars[index]) else { index += 1; continue }
             let rest = plain[plain.index(plain.startIndex, offsetBy: index)...]
-            if let hit = duration(rest, at: index, total: chars.count) {
+            // „co godzinę“, „jede Stunde“ sagen, wie oft, nicht wie lange.
+            let before = String(chars[..<index]).split(separator: " ").last.map { $0.lowercased() } ?? ""
+            if !everyWords.contains(before), let hit = duration(rest, at: index, total: chars.count) {
                 found.append(hit)
                 index = hit.end
             } else if NumberReader.isNumeric(chars[index]), let (amount, after) = NumberReader.amount(rest, words: false), !amount.sure {
@@ -72,8 +76,9 @@ enum StepTimes {
         var item = 0
         while item < found.count {
             var hit = found[item]
-            // „1 Std. 30 Min.“ → eine Angabe (90 Minuten).
-            if item + 1 < found.count, hit.unit == 3600, found[item + 1].unit == 60, found[item + 1].seconds < 3600, found[item + 1].start - hit.end <= 6 {
+            // „1 Std. 30 Min.“ → eine Angabe (90 Minuten), ebenso „3 Minuten 30 Sekunden“.
+            if item + 1 < found.count, hit.unit > 1, found[item + 1].unit == hit.unit / 60, found[item + 1].seconds < Double(hit.unit),
+               found[item + 1].start - hit.end <= 6 {
                 let gap = String(chars[hit.end..<found[item + 1].start]).trimmingCharacters(in: .whitespaces).lowercased()
                 if joinWords.contains(gap) {
                     hit.seconds += found[item + 1].seconds
@@ -97,8 +102,24 @@ enum StepTimes {
         func hit(_ seconds: Double, _ rest: Substring, _ unit: Int) -> Hit { (start, total - rest.count, seconds, unit) }
         if let compound = compound(s) { return hit(compound.seconds, compound.rest, 60) }
         if let clock = clockTime(s) { return hit(clock.seconds, clock.rest, clock.unit) }
-        guard let (amount, after) = NumberReader.amount(s), amount.sure else { return nil }
+        if let bare = bareHour(s) { return hit(bare.seconds, bare.rest, 3600) }
+        if let prime = primeMinutes(s) { return hit(prime.seconds, prime.rest, 60) }
+        // „8/10 minuti“ sind acht bis zehn, „2/3 min“ zwei bis drei; vor Stunden bleiben ½, ⅔ und ¾ Brüche.
+        if let range = NumberReader.slashRange(s), let unit = readUnit(range.rest) {
+            let isFraction = NumberReader.amount(s, words: false)?.amount.sure ?? false
+            if !isFraction || (unit.factor < 3600 && !(range.lower == 1 && [2, 4].contains(range.upper))) {
+                return hit(range.lower * Double(unit.factor), unit.rest, unit.factor)
+            }
+        }
+        guard let (read, first) = NumberReader.amount(s), read.sure else { return nil }
         let isWord = !(s.first.map(NumberReader.isNumeric) ?? false)
+        // „eine knappe Stunde“, „eine gute halbe Stunde“, „une bonne heure“
+        var after = first
+        var amount = read
+        if isWord, amount.lower == nil, amount.value == 1, let note = NumberReader.word(first), roughWords.contains(note.text) {
+            after = note.rest
+            if let half = NumberReader.single(after), half.value < 1 { (amount.value, after) = (half.value, half.rest) }
+        }
         // „drei Viertelstunden“, „een kwartier“
         if let compound = compound(after) { return hit((amount.lower ?? amount.value) * compound.seconds, compound.rest, 60) }
         var rest = after
@@ -122,20 +143,63 @@ enum StepTimes {
                 // „1 heure et demie“, „una hora y media“
                 return hit(seconds + half.value * 3600, half.rest, 3600)
             }
-            // „1h30“, „1 h 30“
+            // „une heure un quart“, „une heure trois quarts“
+            if let part = NumberReader.threeQuarters(rest) ?? quarterAfterHour(rest) { return hit(seconds + part.value * 3600, part.rest, 3600) }
+            // „1h30“, „1 h 30“, „1 Stunde 30“
             let next = rest.drop(while: { $0 == " " })
             let digits = next.prefix(while: NumberReader.isDigit)
-            if digits.count == 2, let minutes = Double(digits), minutes < 60, ["h", "hr"].contains(unit.word) {
+            if digits.count == 2, let minutes = Double(digits), minutes < 60 {
                 let tail = next.dropFirst(2)
                 let follows = tail.drop(while: { $0 == " " })
                 let isOther = tail.first.map { $0.isLetter || $0.isNumber || ",.–-/:".contains($0) && tail.dropFirst().first?.isNumber == true } ?? false
-                if !isOther, !(follows.first.map { "°%".contains($0) } ?? false), readUnit(tail) == nil {
+                // „1 Stunde 30 Kekse“: Nach einem ausgeschriebenen Wort nur am Ende oder vor einem Bindewort.
+                let closes = ["h", "hr"].contains(unit.word) || follows.first.map { !$0.isLetter } ?? true
+                    || NumberReader.word(follows).map { afterMinutes.contains($0.text) } ?? false
+                if closes, !isOther, !(follows.first.map { "°%".contains($0) } ?? false), readUnit(tail) == nil {
                     seconds += minutes * 60
                     return hit(seconds, tail, 3600)
                 }
             }
         }
         return hit(seconds, rest, unit.factor)
+    }
+
+    /// „knappe“, „gute“ … zwischen „eine“ und „Stunde“.
+    private static let roughWords: Set<String> = [
+        "knappe", "knappen", "gute", "guten", "ganze", "volle", "weitere", "good", "full", "whole", "bonne", "petite", "buona", "buen", "buena", "boa", "goed", "goede", "dobrą", "dobra"
+    ]
+    private static let afterMinutes: Set<String> = [
+        "bei", "backen", "kochen", "garen", "ruhen", "im", "in", "at", "à", "au", "a", "de", "en", "al", "nel", "no", "na", "w", "op", "lang", "und", "and", "et", "y", "e", "i"
+    ]
+
+    /// „une heure un quart“ (ohne „et“). „une heure quarante“ bleibt eine Stunde.
+    private static func quarterAfterHour(_ s: Substring) -> (value: Double, rest: Substring)? {
+        guard let one = NumberReader.word(s), one.text == "un", let part = NumberReader.word(one.rest), ["quart", "quarto", "cuarto"].contains(part.text) else { return nil }
+        return (0.25, part.rest)
+    }
+
+    /// Eine Stunde ohne Zahl: „hora y media“, „ora e mezza“ und das polnische „przez godzinę“.
+    private static func bareHour(_ s: Substring) -> (seconds: Double, rest: Substring)? {
+        guard let hour = NumberReader.word(s), units[hour.text] == 3600, hour.text.count > 2 else { return nil }
+        if let more = NumberReader.andHalf(hour.rest) { return (3600 + more.value * 3600, more.rest) }
+        return hour.text == "godzinę" ? (3600, hour.rest) : nil
+    }
+
+    /// „20'“ sind zwanzig Minuten, „20''“ und „20'er“ nicht.
+    private static func primeMinutes(_ s: Substring) -> (seconds: Double, rest: Substring)? {
+        let head = s.prefix(while: NumberReader.isDigit)
+        guard (1...3).contains(head.count), let value = Double(head), value > 0, value <= 240 else { return nil }
+        let mark = s.dropFirst(head.count)
+        guard let sign = mark.first, "'’′".contains(sign) else { return nil }
+        let rest = mark.dropFirst()
+        if let next = rest.first, next.isLetter || next.isNumber || "'’′\"”x×".contains(next) { return nil }
+        return (value * 60, rest)
+    }
+
+    /// Steht hier eine Einheit für Minuten oder Stunden? („60 Min.“, nicht „10-Minuten-Reis“)
+    static func startsWithUnit(_ s: Substring) -> Bool {
+        guard s.drop(while: { $0 == " " }).first != "-", let unit = readUnit(s), unit.factor > 1 else { return false }
+        return unit.rest.first != "-"
     }
 
     private static func compound(_ s: Substring) -> (seconds: Double, rest: Substring)? {

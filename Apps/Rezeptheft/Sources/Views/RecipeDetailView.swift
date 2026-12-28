@@ -282,10 +282,10 @@ struct RecipeDetailView: View {
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: 0) {
             Adaptive(spacing: 8) {
-                Text(recipe.servingsKnown ? T("detail.amountFor") : T("detail.servings.unknown"))
+                Text(recipe.servingsKnown ? T("detail.amountFor") : T("detail.servings.unknown") + " " + T("detail.servings.add"))
                     .font(Typo.body())
                     .foregroundStyle(Palette.sub)
-                    .lineLimit(recipe.servingsKnown ? 1 : 4)
+                    .lineLimit(recipe.servingsKnown ? 1 : 6)
                     .minimumScaleFactor(0.7)
                 if !typeSize.isAccessibilitySize, recipe.servingsKnown { Spacer(minLength: 4) }
                 if recipe.servingsKnown { servingsControl }
@@ -293,6 +293,13 @@ struct RecipeDetailView: View {
             .frame(minHeight: 48)
             // Untereinander brauchen die Knöpfe Luft zur Linie.
             .padding(.vertical, large ? 12 : 0)
+            if recipe.servingsMaybeGuessed {
+                Text(T("detail.servings.guessed"))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+            }
             if lines.isEmpty {
                 Hairline()
                 Text(T("detail.ingredients.none"))

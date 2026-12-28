@@ -56,6 +56,7 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
         ("xícaras de chá", .cup), ("xícara de chá", .cup), ("xícaras (chá)", .cup), ("xícara (chá)", .cup),
         ("cuillères à soupe", .tbsp), ("cuillères à café", .tsp), ("cuillère à soupe", .tbsp), ("cuillère à café", .tsp),
         ("cuillerées à soupe", .tbsp), ("cuillerées à café", .tsp), ("cuillerée à soupe", .tbsp), ("cuillerée à café", .tsp),
+        ("cuill. à soupe", .tbsp), ("cuill. à café", .tsp), ("cuill à soupe", .tbsp), ("cuill à café", .tsp), ("cuill. à s.", .tbsp), ("cuill. à c.", .tsp),
         ("cuil. à soupe", .tbsp), ("cuil. à café", .tsp), ("cuil à soupe", .tbsp), ("cuil à café", .tsp),
         ("c. à soupe", .tbsp), ("c. à café", .tsp), ("c à soupe", .tbsp), ("c à café", .tsp),
         ("c. à s.", .tbsp), ("c. à c.", .tsp), ("c.à.s.", .tbsp), ("c.à.c.", .tsp), ("c.à.s", .tbsp), ("c.à.c", .tsp),
@@ -70,6 +71,7 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     /// Maße, die es als eigene Einheit nicht gibt, mit Umrechnung („10 dag“ → 100 g, „1 Pfund“ → 500 g).
     static let converted: [String: (unit: MeasureUnit, factor: Double)] = [
         "dag": (.g, 10), "deka": (.g, 10), "dkg": (.g, 10), "pfund": (.g, 500), "viertelpfund": (.g, 125),
+        "pfd": (.g, 500), "pond": (.g, 500), "etto": (.g, 100), "etti": (.g, 100), "hg": (.g, 100),
         "achtelliter": (.ml, 125), "viertelliter": (.ml, 250), "dreiviertelliter": (.ml, 750),
         "quart": (.cup, 4), "quarts": (.cup, 4), "qt": (.cup, 4), "pint": (.cup, 2), "pints": (.cup, 2), "pt": (.cup, 2)
     ]
@@ -88,13 +90,13 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
         add(.l, ["l", "liter", "litre", "litres", "liters", "litro", "litros", "litri", "litr", "litry", "litrów", "ltr"])
         add(.cl, ["cl"])
         add(.dl, ["dl"])
-        add(.tsp, ["tl", "teelöffel", "tsp", "teaspoon", "teaspoons", "cc", "càc", "cdta", "cucchiaino", "cucchiaini", "theelepel", "tl.", "łyżeczka", "łyżeczki", "cdtas", "cucharadita", "cucharaditas", "theelepels", "theel", "theel.", "łyżeczek", "teel", "teelöffeln"])
-        add(.tbsp, ["el", "essl", "esslöffel", "esslöffeln", "tbsp", "tbs", "tablespoon", "tablespoons", "cs", "càs", "cda", "cucchiaio", "cucchiai", "eetlepel", "eetlepels", "łyżka", "łyżki", "colher", "colheres", "cdas", "cucharada", "cucharadas", "łyżek", "eetl", "eetl."])
-        add(.cup, ["cup", "cups", "tasse", "tassen", "taza", "tazas", "tazza", "kopje", "szklanka", "szklanki", "chávena", "tasses", "tazze", "kopjes", "szklanek", "chávenas", "xícara", "xícaras"])
+        add(.tsp, ["tl", "teelöffel", "tsp", "teaspoon", "teaspoons", "cc", "càc", "cdta", "cucchiaino", "cucchiaini", "theelepel", "tl.", "łyżeczka", "łyżeczki", "cdtas", "cucharadita", "cucharaditas", "theelepels", "theel", "theel.", "łyżeczek", "łyżecz", "teel", "teelöffeln"])
+        add(.tbsp, ["el", "essl", "esslöffel", "esslöffeln", "tbsp", "tbs", "tablespoon", "tablespoons", "cs", "càs", "cda", "cucchiaio", "cucchiai", "eetlepel", "eetlepels", "łyżka", "łyżki", "colher", "colheres", "cdas", "cucharada", "cucharadas", "łyżek", "łyż", "eetl", "eetl.", "eßl", "eßlöffel", "eßlöffeln", "tblsp", "tbls"])
+        add(.cup, ["cup", "cups", "tasse", "tassen", "taza", "tazas", "tazza", "kopje", "szklanka", "szklanki", "chávena", "tasses", "tazze", "kopjes", "szklanek", "chávenas", "xícara", "xícaras", "tas", "szkl"])
         add(.oz, ["oz", "ounce", "ounces"])
         add(.lb, ["lb", "lbs", "pound", "pounds"])
         add(.floz, ["fl oz", "floz"])
-        add(.pinch, ["prise", "prisen", "pinch", "pinches", "pincée", "pizca", "pizzico", "snufje", "szczypta", "pincées", "pizcas", "pizzichi", "snufjes", "szczypty", "szczypt", "pitada", "pitadas", "msp"])
+        add(.pinch, ["prise", "prisen", "pinch", "pinches", "pincée", "pizca", "pizzico", "snufje", "szczypta", "pincées", "pizcas", "pizzichi", "snufjes", "szczypty", "szczypt", "pitada", "pitadas", "pr"])
         add(.clove, ["zehe", "zehen", "clove", "cloves", "gousse", "gousses", "diente", "dientes", "spicchio", "spicchi", "teen", "teentjes", "ząbek", "ząbki", "dente", "dentes", "teentje", "tenen", "ząbków"])
         add(.can, ["dose", "dosen", "can", "cans", "tin", "tins", "boîte", "lata", "latas", "scatola", "blik", "puszka", "boîtes", "scatole", "blikken", "blikje", "blikjes", "puszki", "puszek", "bote", "botes"])
         add(.bunch, ["bund", "bunch", "bunches", "botte", "manojo", "mazzo", "bos", "pęczek", "bottes", "bouquet", "manojos", "mazzi", "mazzetto", "bosje", "bosjes", "pęczki", "pęczków", "maço", "maços"])
@@ -142,8 +144,12 @@ struct IngredientLine: Equatable, Sendable {
     var localCup = false
     /// Zwischenüberschrift („Für den Teig:“), keine Zutat.
     var isHeading = false
+    /// Temperatur, Backzeit oder Allergiehinweis zwischen den Zutaten: bleibt wörtlich stehen, wird nie umgerechnet und nie eingekauft.
+    var isNote = false
+    /// Etwas, das man abmisst und einkauft.
+    var isFood: Bool { !isHeading && !isNote }
     /// Unsicher, obwohl eine Zahl dasteht: „bitte prüfen“.
-    var needsCheck: Bool { !confident && NumberReader.hasNumber(raw) }
+    var needsCheck: Bool { !confident && !isNote && NumberReader.hasNumber(raw) }
 
     /// Menge für eine andere Portionenzahl.
     func scaled(by factor: Double) -> IngredientLine {
@@ -206,7 +212,13 @@ enum IngredientParser {
             line.isHeading = true
             return line
         }
-        if !startsVague(text) {
+        if isHeatOrTime(text) || isAllergyNote(text) {
+            line.isNote = true
+            return line
+        }
+        // „l EL Senf“ vom Foto: Ob das eine Eins war, weiß nur, wer das Bild sieht.
+        if let first = text.first, "lIO|".contains(first), text.dropFirst().first == " ", peekUnit(text.dropFirst(2)) != nil { return line }
+        if !startsVague(text) || maybe(Substring(text)) != nil {
             if let found = leading(Substring(text)) ?? juice(text) ?? trailing(text) {
                 if found.line.quantity != nil {
                     line = found.line
@@ -239,6 +251,67 @@ enum IngredientParser {
         return leading(Substring(NumberReader.normalized(text)), words: false)?.line.unit == nil
     }
 
+    // MARK: Temperatur, Zeit, Allergiehinweis
+
+    private static let heatMarks: Set<String> = ["gasstufe", "gasherd", "gas", "mark", "gasmark", "regulo", "thermostat", "th", "termostato", "stufe", "gasstand"]
+    private static let degreeWords: Set<String> = [
+        "grad", "degree", "degrees", "deg", "degré", "degrés", "grado", "grados", "gradi", "grau", "graus", "graden", "graad", "stopni", "stopnie", "celsius", "fahrenheit"
+    ]
+    /// Dürfen vor der Temperatur stehen, ohne dass es eine Zutat wird.
+    private static let heatLeads: Set<String> = [
+        "bei", "ofen", "backofen", "den", "im", "in", "auf", "umluft", "heißluft", "ober", "unterhitze", "hitze", "vorheizen", "backen", "temperatur", "ca", "etwa",
+        "at", "oven", "fan", "bake", "preheat", "to", "the", "temperature", "about", "four", "chaleur", "tournante", "à", "au", "préchauffer", "température", "environ",
+        "horno", "a", "con", "aire", "temperatura", "unos", "forno", "statico", "ventilato", "circa", "em", "op", "hetelucht", "temperatuur", "ongeveer",
+        "piekarnik", "w", "termoobieg", "około", "do"
+    ]
+
+    /// „180 °C 60 Min.“, „350°F“, „Gasstufe 4“, „45 Min. bei 180 °C“: Die erste Zahl ist eine Temperatur, Gasstufe oder Zeit.
+    static func isHeatOrTime(_ line: String) -> Bool {
+        var rest = Substring(NumberReader.normalized(cleanLine(line)))
+        var marked = false
+        while let word = NumberReader.word(rest), heatLeads.contains(word.text) || heatMarks.contains(word.text) {
+            // „a 180 °C“, aber „eine Stunde“ und „an hour“ sind schon die Zahl.
+            if NumberReader.amount(rest).map({ StepTimes.startsWithUnit($0.rest) }) ?? false { return true }
+            marked = heatMarks.contains(word.text)
+            rest = word.rest.drop(while: { " .,:/-–".contains($0) })
+        }
+        guard let found = NumberReader.amount(rest) else { return false }
+        if marked, rest.first.map(NumberReader.isNumeric) ?? false { return true }
+        // „20/25 min“
+        let after = NumberReader.slashRange(rest)?.rest ?? found.rest
+        if StepTimes.startsWithUnit(after) { return true }
+        let next = after.drop(while: { $0 == " " })
+        if let sign = next.first, "°º˚℃℉".contains(sign) { return true }
+        guard after.first != "-", let word = NumberReader.word(next) else { return false }
+        if degreeWords.contains(word.text) { return true }
+        // „375 F for 40 minutes“; „2 C sugar“ sind Tassen.
+        return found.amount.value >= 90 && (next.hasPrefix("C") || next.hasPrefix("F")) && word.text.count == 1 && word.rest.first != "-"
+    }
+
+    private static let allergyHeads: Set<String> = [
+        "allergiehinweis", "allergikerhinweis", "allergiehinweise", "allergene", "allergen", "allergens", "allergy", "allergènes", "allergène", "allergeni", "alérgenos", "alérgeno",
+        "alergénios", "alergênicos", "allergenen", "alergeny", "alergen", "enthält", "contains", "contient", "contiene", "contém", "bevat", "zawiera"
+    ]
+    private static let traces = [
+        "kann spuren", "may contain", "peut contenir", "puede contener", "può contenere", "pode conter", "kan sporen", "może zawierać"
+    ]
+
+    /// „Allergiehinweis: enthält Nüsse und Ei“, „Contains: gluten, egg, milk“, „Kann Spuren von Nüssen enthalten“.
+    static func isAllergyNote(_ line: String) -> Bool {
+        let lower = line.lowercased()
+        if traces.contains(where: { lower.hasPrefix($0) }) { return true }
+        guard let first = NumberReader.word(Substring(lower)), allergyHeads.contains(first.text) else { return false }
+        return lower.contains(":")
+    }
+
+    /// „evtl. 1 EL Honig“: vielleicht, aber die Menge ist klar.
+    private static func maybe(_ s: Substring) -> (word: String, rest: Substring)? {
+        let (word, rest) = firstWord(s)
+        guard let word, ["evtl", "eventuell", "optional"].contains(word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,:"))),
+              rest.drop(while: { $0 == " " }).first.map(NumberReader.isNumeric) ?? false else { return nil }
+        return (word.trimmingCharacters(in: CharacterSet(charactersIn: ",:")), rest)
+    }
+
     /// Nur eine Menge ohne Zutat („250 g“), z. B. aus der Mengenspalte eines Kochbuchs.
     static func amountOnly(_ line: String) -> (unit: MeasureUnit?, quantity: Double)? {
         guard let found = leading(Substring(NumberReader.normalized(cleanLine(line))), words: false), let quantity = found.line.quantity,
@@ -258,9 +331,9 @@ enum IngredientParser {
     private static func leading(_ s: Substring, words: Bool = true) -> Found? {
         var line = empty()
         var start = s.drop(while: { $0 == " " })
-        if let about = approximate(start) {
+        if let about = maybe(start) ?? approximate(start) {
             line.approx = about.word
-            start = about.rest
+            start = about.rest.drop(while: { $0 == " " })
         }
         guard let (amount, after) = NumberReader.amount(start, words: words, grouping: { isThousand($0, spaced: $1) }) else {
             // „Viertelliter Milch“
@@ -281,9 +354,17 @@ enum IngredientParser {
             guard "xX×".contains(next), rest.dropFirst().first.map({ $0 == " " || $0.isNumber }) ?? false else { return (empty(), after) }
         }
         if let dozen = NumberReader.word(rest), dozens.contains(dozen.text) {
-            line.quantity = amount.value * 12
+            // „una docena y media de huevos“
+            let more = NumberReader.andHalf(dozen.rest)
+            line.quantity = (amount.value + (more?.value ?? 0)) * 12
             line.lower = amount.lower.map { $0 * 12 }
-            return (line, dropConnector(dozen.rest))
+            if more != nil, amount.lower != nil { return (empty(), after) }
+            return (line, dropConnector(more?.rest ?? dozen.rest))
+        }
+        // „1 Msp. Zimt“: Eine Messerspitze ist keine Prise und bleibt so stehen.
+        if let tip = NumberReader.word(rest), ["msp", "messerspitze", "messerspitzen"].contains(tip.text) {
+            line.afterUnit = tip.text == "msp" ? "Msp." : tip.text.capitalized
+            return (line, dropConnector(tip.rest.first == "." ? tip.rest.dropFirst() : tip.rest))
         }
 
         if let times = afterTimes(rest), let each = measure(times) {
@@ -343,6 +424,11 @@ enum IngredientParser {
             line.afterUnit = note.word
             rest = note.rest
         }
+        if found.unit.kind == .count, let more = half(after: found, line, rest) {
+            guard let quantity = more.quantity else { return (empty(), after) }
+            line.quantity = quantity
+            rest = more.rest
+        }
         if found.unit.kind == .count {
             // „2 Dosen à 400 g Tomaten“, „1 Dose (400 g) Tomaten“
             if let inner = parenthesis(rest), let each = wholeMeasure(inner.text) {
@@ -360,6 +446,10 @@ enum IngredientParser {
                 line.quantity = more.quantity
                 line.unit = more.unit
                 rest = more.rest
+            } else if let more = half(after: found, line, rest) {
+                guard let quantity = more.quantity else { return (empty(), after) }
+                line.quantity = quantity
+                rest = more.rest
             }
             if let inner = parenthesis(rest), let other = wholeMeasure(inner.text) {
                 line.also = other
@@ -369,7 +459,40 @@ enum IngredientParser {
                 rest = other.rest
             }
         }
+        // Bleibt „y tres“, „und …“ oder eine nackte Zahl vor dem Namen stehen, fehlt ein Teil der Menge.
+        if startsLikeAmount(rest, afterMeasure: found.unit.kind != .count) { return (empty(), after) }
         return (line, dropConnector(rest))
+    }
+
+    /// „2 tazas y media“, „1 kg e mezzo“, „1 Tasse und eine halbe“, „1 kg 500 (de farine)“: der Rest der Menge hinter der Einheit.
+    /// `quantity == nil`: Da steht noch ein Teil, aber er ist nicht eindeutig.
+    private static func half(after found: UnitFound, _ line: IngredientLine, _ s: Substring) -> (quantity: Double?, rest: Substring)? {
+        guard let quantity = line.quantity else { return nil }
+        if let more = NumberReader.andHalf(s, afterUnit: found.unit.kind != .count) {
+            var rest = more.rest
+            if let again = readUnit(&rest) {
+                // „1 cup and 1/2 cup“; „1 Tasse und ½ EL“ sind zwei Mengen.
+                guard again.unit == found.unit, again.factor == found.factor else { return (nil, s) }
+            } else {
+                rest = more.rest
+            }
+            return (line.lower == nil ? quantity + more.value * found.factor : nil, rest)
+        }
+        let tail = s.drop(while: { $0 == " " }).prefix(while: NumberReader.isDigit)
+        if found.unit == .kg || found.unit == .l, found.factor == 1, line.lower == nil, quantity == quantity.rounded(), tail.count == 3, let small = Double(tail) {
+            let rest = s[tail.endIndex...]
+            if rest.first == " ", peekUnit(rest) == nil { return (quantity + small / 1000, rest) }
+        }
+        return nil
+    }
+
+    private static func startsLikeAmount(_ s: Substring, afterMeasure: Bool) -> Bool {
+        let t = s.drop(while: { $0 == " " })
+        if let word = NumberReader.word(t), ["und", "and", "et", "y", "e", "en", "i", "&"].contains(word.text), word.rest.first == " " { return true }
+        let digits = t.prefix(while: NumberReader.isDigit)
+        guard afterMeasure, !digits.isEmpty else { return false }
+        let next = t.dropFirst(digits.count)
+        return next.first == " " && next.drop(while: { $0 == " " }).first != "%"
     }
 
     private static let dozens: Set<String> = ["dutzend", "dozen", "douzaine", "docena", "dozzina", "dúzia", "dozijn", "tuzin"]
@@ -382,9 +505,14 @@ enum IngredientParser {
     ]
     private static let links: Set<String> = ["von", "vom", "of", "de", "di", "van", "z", "ze", "d", "aus", "from", "da"]
 
+    private static let articles: Set<String> = ["le", "la", "les", "l", "el", "il", "lo", "o", "a", "os", "as", "the", "der", "die", "den", "het", "de"]
+
     /// „Saft von 2 Zitronen“, „Saft einer halben Zitrone“, „juice of 1 lemon“, „Sok z ½ cytryny“.
     private static func juice(_ text: String) -> Found? {
-        guard let first = NumberReader.word(Substring(text)), juiceWords.contains(first.text) else { return nil }
+        guard var first = NumberReader.word(Substring(text)) else { return nil }
+        // „le jus d’un citron“, „den Saft von 1 Zitrone“
+        if articles.contains(first.text), let next = NumberReader.word(first.rest.first.map { "'’".contains($0) } ?? false ? first.rest.dropFirst() : first.rest) { first = next }
+        guard juiceWords.contains(first.text) else { return nil }
         var rest = first.rest
         while let next = rest.first {
             guard next == " " || next == "'" || next == "’" else {
@@ -411,7 +539,13 @@ enum IngredientParser {
 
     /// Menge am Ende oder in der Mitte: „Spaghetti 320 g“, „Uova 4“, „Mehl: 500 g“, „Tomaten (400 g)“, „Blätter von 3 Zweigen Minze“.
     private static func trailing(_ text: String) -> Found? {
-        guard let first = text.firstIndex(where: NumberReader.isNumeric), first > text.startIndex else { return nil }
+        guard var first = text.firstIndex(where: NumberReader.isNumeric), first > text.startIndex else { return nil }
+        // „Farina 00 250 g“, „Mehl Type 405 500 g“: Die erste Zahl nennt die Sorte, die zweite die Menge.
+        let sort = text[first...].prefix(while: NumberReader.isDigit)
+        let sortWord = text[..<first].split(whereSeparator: { " .:".contains($0) }).last.map { $0.lowercased() } ?? ""
+        let behind = text[sort.endIndex...].drop(while: { $0 == " " || $0 == "," })
+        if sort == "00" || typeWords.contains(sortWord), text[sort.endIndex...].first.map({ $0 == " " || $0 == "," }) ?? false,
+           behind.first.map(NumberReader.isNumeric) ?? false, let found = measure(behind), tidy(found.rest).isEmpty { first = behind.startIndex }
         let previous = text[text.index(before: first)]
         guard " (:-–—~".contains(previous) else { return (empty(), "") }
         var before = String(text[..<first]).trimmingCharacters(in: .whitespaces)
@@ -471,7 +605,7 @@ enum IngredientParser {
             let words = line.name.split(separator: " ")
             for index in words.indices.dropFirst() {
                 let tail = line.name[words[index].startIndex...]
-                guard let each = afterEach(tail) ?? (words[index - 1].hasSuffix(",") ? tail : nil), let found = measure(each), tidy(found.rest).isEmpty else { continue }
+                guard let each = afterEach(tail) ?? (words[index - 1].hasSuffix(",") || line.quantity == 1 ? tail : nil), let found = measure(each), tidy(found.rest).isEmpty else { continue }
                 size = found.size
                 head = String(line.name[..<words[index].startIndex])
                 break
@@ -493,6 +627,8 @@ enum IngredientParser {
             let ch = name[index]
             if ch == "(" { depth += 1 }
             if ch == ")" { depth -= 1 }
+            // „1 vaso y medio de agua“, „500 g Tomaten und eine halbe Zwiebel“; „half and half“ ist ein Name.
+            if ch == " ", depth <= 0, !name[..<index].lowercased().hasSuffix("half"), NumberReader.andHalf(name[index...], afterUnit: true) != nil { return true }
             guard depth <= 0, NumberReader.isNumeric(ch) else { index = name.index(after: index); continue }
             let before = name[..<index]
             guard let found = NumberReader.amount(name[index...], words: false, grouping: { isThousand($0, spaced: $1) }) else { return true }
@@ -505,6 +641,9 @@ enum IngredientParser {
             let word = NumberReader.word(found.rest)?.text ?? ""
             if ["cm", "mm", "min", "minuten", "minutes"].contains(word) { continue }
             let hasUnit = peekUnit(found.rest) != nil
+            // „2 Dosen Kichererbsen à 240 g Abtropfgewicht“
+            if line.unit?.kind == .count, eachWords.contains(previous), let size = measure(name[before.endIndex...]), let note = NumberReader.word(size.rest),
+               drainedWords.contains(note.text), !size.rest.contains(where: NumberReader.isNumeric) { return false }
             if hasUnit, line.unit == nil, eachWords.contains(previous) || isApproximate(previous) { continue }
             if !hasUnit, found.amount.value >= 100 || found.amount.value == 0 || found.rest.first == "-" || (found.rest.first?.isLetter ?? false) { continue }
             return true
@@ -557,6 +696,11 @@ enum IngredientParser {
         let rest = tidy(found.rest).lowercased()
         return rest.isEmpty || ["each", "chacune", "chacun", "cada", "cada una", "cada uno", "cad.", "cadauno", "ciascuna", "ciascuno", "elk", "per stuk", "każda"].contains(rest) ? found.size : nil
     }
+
+    private static let drainedWords: Set<String> = [
+        "abtropfgewicht", "abgetropft", "füllgewicht", "drained", "égoutté", "égouttés", "égouttées", "net", "escurrido", "escurridos", "peso", "sgocciolato", "sgocciolati",
+        "escorrido", "escorridos", "uitgelekt", "uitlekgewicht", "odsączone", "odsączonej"
+    ]
 
     private static let eachWords: Set<String> = ["à", "a", "á", "je", "da", "de", "van", "po", "of", "je ca", "jeweils", "di", "cada", "elk", "each"]
 
@@ -647,6 +791,16 @@ enum IngredientParser {
     private static func readUnit(_ s: inout Substring, of quantity: Double? = nil) -> UnitFound? {
         let trimmed = s.drop(while: { $0 == " " })
         let lower = trimmed.lowercased()
+        // „250 gMehl“: Leerzeichen fehlt.
+        if trimmed.startIndex == s.startIndex || quantity != nil {
+            for (short, unit) in [("kg", MeasureUnit.kg), ("ml", .ml), ("g", .g), ("l", .l)] where trimmed.hasPrefix(short) {
+                let name = trimmed.dropFirst(short.count)
+                if name.first?.isUppercase ?? false, name.prefix(while: \.isLetter).count > 2, name.dropFirst().first?.isLowercase ?? false {
+                    s = name
+                    return (unit, 1, false, false)
+                }
+            }
+        }
         if let match = MeasureUnit.phrases.first(where: { lower.hasPrefix($0.0 + " ") || lower == $0.0 }) {
             s = trimmed.dropFirst(match.0.count)
             return (match.1, 1, match.1 == .cup, false)
@@ -667,6 +821,13 @@ enum IngredientParser {
         let token = word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
         // „1 gr. Zwiebel“ ist eine große Zwiebel, kein Gramm.
         if token == "gr", word.hasSuffix("."), let q = quantity, q <= 4 { return nil }
+        // Amerikanische Kürzel: „1 T“ Esslöffel, „1 t“ Teelöffel, „2 C“ Tassen; „1 P. Vanillezucker“ ist ein Päckchen. „2 c.“ heißt je nach
+        // Sprache Tasse oder Löffel und bleibt wörtlich stehen.
+        let short: [Substring: MeasureUnit] = ["T": .tbsp, "t": .tsp, "C": .cup, "P.": .pack]
+        if let u = short[word], after.first == " " {
+            s = after
+            return (u, 1, false, false)
+        }
         if let u = MeasureUnit.words[token] {
             s = after
             return (u, 1, u == .cup && !MeasureUnit.measuredCups.contains(token), false)
@@ -789,7 +950,8 @@ enum IngredientParser {
     static func matters(_ addition: String, for base: String) -> Bool {
         let words = Self.words(addition)
         guard let first = words.first, words.contains(where: { $0.count > 2 || $0.contains(where: \.isNumber) }) else { return false }
-        if usage.contains(first) { return false }
+        // „für Allergiker glutenfrei“, „nach Wunsch laktosefrei“: Das ist immer eine andere Ware.
+        if usage.contains(first) { return words.contains { word in otherGoods.contains { word.hasPrefix($0) } } }
         if words.contains(where: { $0.contains(where: \.isNumber) }) {
             // Sorte und Fettgehalt zählen, Gewichte je Stück nicht.
             return words.contains { $0.contains("%") || ["type", "typ", "tipo", "typu", "prozent", "percent"].contains($0) }
@@ -800,6 +962,11 @@ enum IngredientParser {
             return fillers.contains(word) || preparations.contains { word.hasPrefix($0) }
         }
     }
+
+    private static let otherGoods = [
+        "gluten", "glúten", "laktos", "lactos", "vegan", "vegetar", "végan", "végét", "zuckerfrei", "sugar-free", "dairy-free", "egg-free", "nut-free", "ohne", "without", "sans", "senza", "zonder",
+        "bezgluten", "bezlaktoz", "suikervrij", "wegań"
+    ]
 
     /// Beginnt der Zusatz so, sagt er nur, wofür oder wann („für die Form“, „plus mehr“, „or more“).
     private static let usage: Set<String> = [
@@ -972,6 +1139,13 @@ enum ShoppingMerger {
 
     /// „3 Knoblauchzehen“ → 3 Zehen Knoblauch, damit gleiche Zutaten zusammenfinden.
     static func normalized(_ line: IngredientLine) -> IngredientLine {
+        // „1 Msp.“ steht im Rezept wörtlich; auf dem Einkaufszettel reicht „1 Prise“.
+        if line.unit == nil, line.afterUnit?.lowercased().hasPrefix("m") ?? false, line.quantity != nil {
+            var out = line
+            out.unit = .pinch
+            out.afterUnit = nil
+            return out
+        }
         guard line.unit == nil, line.quantity != nil, let name = IngredientParser.garlicCloves[IngredientParser.baseKey(for: line.name)] else { return line }
         var out = line
         out.unit = .clove

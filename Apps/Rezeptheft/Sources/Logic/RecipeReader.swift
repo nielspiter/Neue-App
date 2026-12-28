@@ -25,7 +25,7 @@ struct RecipeDraft: Equatable, Sendable {
     var doubtful: Set<String> = []
 
     var parsedIngredients: [IngredientLine] { ingredients.map(IngredientParser.parse) }
-    var uncertainCount: Int { parsedIngredients.filter { !$0.confident }.count }
+    var uncertainCount: Int { parsedIngredients.filter { !$0.confident && $0.isFood }.count }
     var isUsable: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && (!ingredients.isEmpty || !steps.isEmpty) }
 }
 
@@ -192,10 +192,12 @@ enum RecipeReader {
         d.steps = instructions(r["recipeInstructions"]).map { plainLine($0) }
             .filter { !$0.isEmpty }
         let yields = strings(r["recipeYield"] ?? r["yield"]) + [string(r["recipeYield"] ?? r["yield"])].compactMap { $0 }
-        let yield = yields.compactMap { servings($0) }.first
+        // „["1", "1 Springform"]“: Steht eine Angabe mit Wörtern da, entscheidet nur sie; die nackte Zahl sagt nicht, was sie zählt.
+        let worded = yields.filter { $0.contains(where: \.isLetter) }
+        let yield = (worded.isEmpty ? yields : worded).compactMap { servings($0) }.first
         d.servings = yield ?? 2
         d.servingsKnown = yield != nil
-        if yield == nil { d.yieldText = yields.map { plainLine($0) }.first { !$0.isEmpty } }
+        if yield == nil { d.yieldText = (worded.isEmpty ? yields : worded).map { plainLine($0) }.first { !$0.isEmpty } }
         d.minutes = minutes(string(r["totalTime"])) ?? sumMinutes(string(r["prepTime"]), string(r["cookTime"]))
         d.imageURL = image(r["image"])
         return d
@@ -553,6 +555,11 @@ enum RecipeReader {
                 d.title = shortTitle(line)
                 if line.count <= 90 { continue } // sonst steht im Titel nur der Anfang: ganze Zeile unten behalten
             }
+            // „180 °C 60 Min.“ zwischen den Zutaten ist eine Angabe zum Backen: bleibt als Schritt stehen.
+            if section != .steps, IngredientParser.isHeatOrTime(line) {
+                addStep(line)
+                continue
+            }
             let isHead = line.count < 40 && (line.hasSuffix(":") || isSubhead(line))
             switch section {
             case .ingredients, .none:
@@ -606,7 +613,8 @@ enum RecipeReader {
         let fillers: Set<String> = ["für", "ca", "etwa", "about", "circa", "environ", "approx", "around", "ongeveer", "około", "unos", "unas", "cerca", "de", "di", "for", "pour", "para", "per", "voor"]
         guard words.count <= 8, let first = words.first, starts.contains(first), !line.hasSuffix(".") else { return false }
         let rest = words.dropFirst().drop(while: { fillers.contains($0) })
-        guard let number = rest.first, Int(number) != nil, rest.count > 1, servingsHint(line.lowercased()) == nil else { return false }
+        guard let number = rest.first, NumberReader.integer(number) != nil, rest.count > 1, servingsHint(line.lowercased()) == nil,
+              !IngredientParser.isHeatOrTime(line), StepTimes.find(in: line).isEmpty else { return false }
         let unit = rest.dropFirst().first.flatMap { MeasureUnit.words[$0] }
         return unit == nil || unit == .piece
     }

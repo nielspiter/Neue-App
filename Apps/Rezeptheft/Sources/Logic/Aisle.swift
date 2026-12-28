@@ -123,10 +123,12 @@ enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
 
     static func classify(_ name: String, defaults: UserDefaults = .standard) -> Aisle {
         if let chosen = own(name, defaults: defaults) { return chosen }
-        let whole = " " + name.lowercased() + " "
+        // „Kartoffeln, mehligkochend“ und „floury potatoes“ sind kein Mehl.
+        let name = mealyWords.reduce(name.lowercased()) { $0.replacingOccurrences(of: $1, with: "") }
+        let whole = " " + name + " "
         // „cebolla, picada fina“ ist die Zwiebel und kein Hackfleisch: Was nach dem Komma steht, zählt nur, wenn es sagt, dass die
         // Zutat aus Dose oder Tiefkühlfach kommt, oder wenn davor nichts Bekanntes steht.
-        let beforeComma: String = name.lowercased().components(separatedBy: ",").first ?? ""
+        let beforeComma: String = name.components(separatedBy: ",").first ?? ""
         let head = " " + beforeComma.trimmingCharacters(in: .whitespaces) + " "
         for aisle in [Aisle.frozen, .pantry] where fits(whole, aisle) { return aisle }
         if freshPeppers.contains(where: { head.contains($0) }) { return .produce }
@@ -135,6 +137,8 @@ enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
         }
         return .other
     }
+
+    private static let mealyWords = ["mehligkochend", "mehlig", "floury", "farineuses", "farineuse", "farinhentas", "harinosas"]
 
     /// Mit Einheit: „1 TL Paprika“ ist das Pulver aus dem Gewürzregal, „1 rote Paprika“ das Gemüse.
     static func classify(_ line: IngredientLine) -> Aisle {

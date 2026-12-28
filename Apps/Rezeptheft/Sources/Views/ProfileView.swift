@@ -435,6 +435,7 @@ struct ProfileView: View {
         CookTimers.shared.stopAll()
         AppReset.clearDefaults()
         URLCache.shared.removeAllCachedResponses()
+        RecipeBackup.removeFiles()
         Haptics.success()
         core.resetOnboarding()
         generation += 1

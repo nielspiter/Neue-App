@@ -27,6 +27,8 @@ final class SavedRecipe {
     var person: String = ""
     /// Stand die Portionenzahl im Original? Neues Feld mit Standardwert; sonst rechnet der Plan nicht um.
     var servingsKnown: Bool = true
+    /// Wurde beim Speichern festgehalten, ob die Portionenzahl im Original stand? Rezepte von früher: nein (neues Feld mit Standardwert).
+    var servingsChecked: Bool = false
 
     /// `id`: Kennung aus dem Entwurf (damit die Zeichnung beim Prüfen und nach dem Speichern dieselbe ist).
     init(draft: RecipeDraft, cookbookIDs: [UUID] = [], now: Date = .now, id: UUID? = nil) {
@@ -37,6 +39,7 @@ final class SavedRecipe {
         origin = draft.origin
         servings = max(1, draft.servings)
         servingsKnown = draft.servingsKnown
+        servingsChecked = true
         minutes = draft.minutes
         ingredients = draft.ingredients
         steps = draft.steps
@@ -47,8 +50,12 @@ final class SavedRecipe {
         createdAt = now
     }
 
-    /// Zutaten ohne Zwischenüberschriften (zum Rechnen, Einkaufen und Zuordnen).
-    var parsedIngredients: [IngredientLine] { ingredientRows.filter { !$0.isHeading } }
+    /// Älteres, eingelesenes Rezept mit 1 oder 2 Portionen: Die Zahl war damals oft nur eine Annahme. Die App ändert nichts, sie weist
+    /// darauf hin, bis das Rezept einmal unter „Bearbeiten“ gesichert wurde.
+    var servingsMaybeGuessed: Bool { !servingsChecked && servingsKnown && servings <= 2 && origin != "manual" }
+
+    /// Zutaten ohne Zwischenüberschriften, Temperaturen und Allergiehinweise (zum Rechnen, Einkaufen und Zuordnen).
+    var parsedIngredients: [IngredientLine] { ingredientRows.filter(\.isFood) }
 
     /// Alle Zeilen wie im Rezept, mit Zwischenüberschriften („Für den Teig“), Stelle für Stelle wie `ingredients`.
     var ingredientRows: [IngredientLine] { ingredients.map(IngredientParser.parse) }
@@ -66,6 +73,7 @@ final class SavedRecipe {
         title = d.title.trimmingCharacters(in: .whitespacesAndNewlines)
         servings = max(1, d.servings)
         servingsKnown = d.servingsKnown
+        servingsChecked = true
         minutes = d.minutes
         ingredients = d.ingredients.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         steps = d.steps.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -335,7 +343,7 @@ enum ShoppingBuilder {
             let skipped = Set(extra.skipped)
             for text in recipe.ingredients where !skipped.contains(text) {
                 let line = IngredientParser.parse(text)
-                guard !line.isHeading, !staples.contains(line.key) else { continue }
+                guard line.isFood, !staples.contains(line.key) else { continue }
                 items.append(.init(line: line.scaled(by: factor), recipe: recipe.title))
             }
         }

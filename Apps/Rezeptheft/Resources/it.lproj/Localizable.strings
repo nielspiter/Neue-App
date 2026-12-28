@@ -512,8 +512,10 @@
 "review.servings.keep" = "Non lo so";
 "detail.check" = "Da controllare: quantità non letta con certezza";
 "detail.servings.unknown" = "Porzioni sconosciute. Quantità come nell’originale.";
+"detail.servings.add" = "Può aggiungerle in «Modifica».";
+"detail.servings.guessed" = "Questo numero di porzioni era forse una stima. Lo controlli in «Modifica» e salvi.";
 "add.photo.failed" = "La fotocamera si è interrotta e non è stato letto nulla. Riprovi.";
 "add.photo.denied" = "CookTab non può usare la fotocamera. Lo consenta nelle impostazioni dell’iPhone.";
 "add.photo.settings" = "Apri impostazioni";
 "profile.export" = "Salva tutte le ricette";
-"profile.export.sub" = "Come file di testo, leggibile ovunque";
+"profile.export.sub" = "Come file di testo, senza foto, ricettari né piano. Da conservare, non per il ripristino.";

@@ -11,6 +11,8 @@ final class ZeilenTests: XCTestCase {
         1.500 g Kartoffeln | 1500 | g | Kartoffeln
         0,75 l Gemüsebrühe | 0.75 | l | Gemüsebrühe
         1/2 TL Salz | 0.5 | tsp | Salz
+        evtl. 2 EL Zucker | 2 | tbsp | Zucker
+        eventuell 1 Chili | 1 | - | Chili
         1 1/2 EL Honig | 1.5 | tbsp | Honig
         1½ TL Backpulver | 1.5 | tsp | Backpulver
         ¾ Tasse Reis | 0.75 | cup | Reis
@@ -52,7 +54,7 @@ final class ZeilenTests: XCTestCase {
         2 gestr. TL Backpulver | 2 | tsp | Backpulver
         3 Essl. Essig | 3 | tbsp | Essig
         1 Teel. Senf | 1 | tsp | Senf
-        1 Msp. Muskat | 1 | pinch | Muskat
+        1 Msp. Muskat | 1 | - | Muskat
         1 Pck. Vanillezucker | 1 | pack | Vanillezucker
         1 Dose Tomaten | 1 | can | Tomaten
         1 Dose/n Kidneybohnen | 1 | can | Kidneybohnen
@@ -139,7 +141,7 @@ final class ZeilenTests: XCTestCase {
         1 sachet de levure chimique | 1 | pack | levure chimique
         jus d’un citron | 1 | - | citron
         jus de 2 citrons | 2 | - | citrons
-        le zeste d’un citron | - | - | le zeste d’un citron
+        le zeste d’un citron | 1 | - | citron
         œufs : 3 | 3 | - | œufs
         farine 250 g | 250 | g | farine
         deux oignons | 2 | - | oignons
@@ -176,7 +178,7 @@ final class ZeilenTests: XCTestCase {
         320 g di spaghetti | 320 | g | spaghetti
         Spaghetti 320 g | 320 | g | Spaghetti
         Uova 4 | 4 | - | Uova
-        Farina 00 250 g | - | - | Farina 00 250 g
+        Farina 00 250 g | 250 | g | Farina 00
         Farina: 250 g | 250 | g | Farina
         Burro 100 g | 100 | g | Burro
         Guanciale 150 g | 150 | g | Guanciale
@@ -197,7 +199,7 @@ final class ZeilenTests: XCTestCase {
         succo di mezzo limone | 0.5 | - | limone
         1 barattolo di ceci (400 g) | 1 | jar | ceci
         3-4 foglie di basilico | 3-4 | - | foglie di basilico
-        un etto di prosciutto | 1 | - | etto di prosciutto
+        un etto di prosciutto | 100 | g | prosciutto
         1 mazzetto di prezzemolo | 1 | bunch | prezzemolo
         1/2 bicchiere di vino bianco | 0.5 | - | bicchiere di vino bianco
         200 g de açúcar | 200 | g | açúcar
@@ -322,8 +324,6 @@ final class ZeilenTests: XCTestCase {
         ein wenig Zucker
         ein bisschen Öl
         Pfeffer nach Geschmack
-        evtl. 2 EL Zucker
-        eventuell 1 Chili
         2 cups flour + 1 tbsp for dusting
         1 tbsp butter or 2 tbsp oil
         2 tbsp sugar and 1 tsp salt
@@ -398,7 +398,12 @@ final class ZeilenTests: XCTestCase {
         3 uova e 2 tuorli
         200 g di zucchero + 2 cucchiai per la teglia
         Farina 00
-        Farina 00 250 g
+        4/5 cucchiai di olio
+        6/8 pomodorini
+        2 tazas y tres de harina
+        1 vaso y medio de agua
+        1 Dose und eine halbe Zwiebel
+        8/10 olive nere
         Farina tipo 1
         Latte 3 % intero
         sale q.b.
@@ -633,7 +638,7 @@ final class ZeilenTests: XCTestCase {
     }
 
     func testNoTimerWithoutADuration() {
-        for text in ["Bei 200 Grad backen.", "a second bowl", "une seconde fois", "12/15 Minuten", "2 Eier", "um 12:30 h servieren", "7/8 von 9", "Den Herd auf Stufe 2 stellen"] {
+        for text in ["Bei 200 Grad backen.", "a second bowl", "une seconde fois", "2 Eier", "um 12:30 h servieren", "7/8 von 9", "Den Herd auf Stufe 2 stellen"] {
             XCTAssertEqual(StepTimes.find(in: text), [], text)
         }
     }

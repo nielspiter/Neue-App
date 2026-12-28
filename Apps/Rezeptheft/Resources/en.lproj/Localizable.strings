@@ -512,8 +512,10 @@
 "review.servings.keep" = "I don’t know";
 "detail.check" = "Please check: amount not read reliably";
 "detail.servings.unknown" = "Servings unknown. Amounts as in the original.";
+"detail.servings.add" = "You can add them under “Edit”.";
+"detail.servings.guessed" = "This number of servings may have been a guess. Please check it under “Edit” and save.";
 "add.photo.failed" = "The camera stopped and nothing was read. Please try again.";
 "add.photo.denied" = "CookTab isn’t allowed to use the camera. Allow it in the iPhone settings.";
 "add.photo.settings" = "Open Settings";
 "profile.export" = "Back up all recipes";
-"profile.export.sub" = "As a text file any app can read";
+"profile.export.sub" = "As a text file without photos, cookbooks or plan. To keep, not to restore from.";

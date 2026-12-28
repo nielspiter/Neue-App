@@ -75,8 +75,8 @@ struct AddToShoppingSheet: View {
         var out: [Row] = []
         for (index, text) in recipe.ingredients.enumerated() {
             let line = IngredientParser.parse(text)
-            // „Für den Teig:“ ist nichts zum Kaufen.
-            if line.isHeading { continue }
+            // „Für den Teig:“, „180 °C 60 Min.“ und Allergiehinweise sind nichts zum Kaufen.
+            if !line.isFood { continue }
             out.append(Row(id: index, line: line.scaled(by: f), staple: keys.contains(line.key)))
         }
         return out

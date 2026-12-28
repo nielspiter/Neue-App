@@ -34,7 +34,7 @@ struct ReviewQuestion: Equatable, Sendable {
     /// Rückfrage zu einer Zeile, oder nil, wenn die Zeile klar ist.
     /// `doubtful`: Die Texterkennung war sich bei dieser Zeile nicht sicher.
     static func make(for line: IngredientLine, doubtful: Bool = false) -> ReviewQuestion? {
-        if line.isHeading { return nil }
+        if !line.isFood { return nil }
         if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], line.size == nil, !hasSize(line.name),
            !(unit == .pack && isSmallSachet(line.name)) {
             let options = list.map { grams -> Option in

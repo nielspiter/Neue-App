@@ -159,6 +159,12 @@ enum NumberReader {
             else if let link = word(after), ["y", "e", "et"].contains(link.text) { after = link.rest }
             if let unit = word(after), let small = Self.whole[unit.text], small < 10, !ones.contains(unit.text) { return (value + small, unit.rest) }
         }
+        // „three-quarters of an hour“
+        if first.rest.first == "-", let part = word(first.rest.dropFirst()), isWordEnd(part.rest) {
+            for (set, whole) in [(quarters, 4.0), (thirds, 3.0), (eighths, 8.0)] where set.contains(part.text) && value < whole {
+                return (value / whole, skipOf(part.rest))
+            }
+        }
         guard isWordEnd(first.rest) else { return nil }
         if let part = word(first.rest) {
             if value == 1, halves.contains(part.text) { return afterHalf(part.text, part.rest).map { (0.5, $0) } }
@@ -201,6 +207,26 @@ enum NumberReader {
         return rest
     }
 
+    /// Brüche, die in Rezepten wirklich als Bruch gemeint sind (½, ⅓, ⅔, ¼, ¾, ⅛ …).
+    private static func isCookingFraction(_ num: Double, _ den: Double) -> Bool {
+        switch den {
+        case 2, 5, 6, 16: return num == 1
+        case 3, 4: return num == 1 || num == den - 1
+        case 8: return [1, 3, 5, 7].contains(num)
+        default: return false
+        }
+    }
+
+    /// „8/10“, „2/3“ als Spanne gelesen (für Minuten: „8/10 minuti“ sind acht bis zehn). nil = keine zwei ganzen Zahlen mit Schrägstrich.
+    static func slashRange(_ s: Substring) -> (lower: Double, upper: Double, rest: Substring)? {
+        let above = digits(s)
+        guard !above.isEmpty, s[above.endIndex...].first == "/" else { return nil }
+        let below = digits(s[above.endIndex...].dropFirst())
+        let rest = s[below.endIndex...]
+        guard !below.isEmpty, let low = Double(above), let high = Double(below), low > 0, high > low, rest.first != "/" else { return nil }
+        return (low, high, rest)
+    }
+
     private static func fromDigits(_ s: Substring, _ grouping: Grouping) -> (value: Double, rest: Substring, sure: Bool)? {
         if let rest = misread(s) {
             let plain = s[..<rest.startIndex].map { "Oo".contains($0) ? "0" : ("Il|".contains($0) ? "1" : ($0 == "," ? "." : $0)) }
@@ -217,7 +243,8 @@ enum NumberReader {
             let below = digits(rest.dropFirst())
             let after = s[below.endIndex...]
             let den = Double(below) ?? 0
-            guard [2, 3, 4, 5, 6, 8, 10, 16].contains(den), value > 0, value < den, after.first != "/" else { return (value, after, false) }
+            // „4/5 cucchiai“, „8/10 Tomaten“ meinen meist „4 bis 5“: kein Bruch, sondern nachfragen.
+            guard isCookingFraction(value, den), after.first != "/" else { return (value, after, false) }
             return (value / den, after, true)
         }
         var isWhole = true
@@ -269,22 +296,34 @@ enum NumberReader {
         let above = digits(s)
         guard !above.isEmpty, s[above.endIndex...].first == "/" else { return nil }
         let below = digits(s[above.endIndex...].dropFirst())
-        guard let num = Double(above), let den = Double(below), [2, 3, 4, 5, 6, 8, 16].contains(den), num > 0, num < den else { return nil }
+        guard let num = Double(above), let den = Double(below), isCookingFraction(num, den) else { return nil }
         return (num / den, s[below.endIndex...])
     }
 
     /// „und ein halb“, „and a half“, „et demie“, „y media“, „e mezza“, „e meia“, „en een half“, „i pół“, „und 1/2“, „et quart“.
-    static func andHalf(_ s: Substring) -> (value: Double, rest: Substring)? {
+    /// `afterUnit`: hinter einer Einheit („1 Tasse und eine halbe Milch“) ist „und eine halbe“ immer ein Teil der Menge.
+    static func andHalf(_ s: Substring, afterUnit: Bool = false) -> (value: Double, rest: Substring)? {
         guard s.first == " " || s.first == nil, let link = word(s), ands.contains(link.text) else { return nil }
         if let part = properFraction(link.rest.drop(while: { $0 == " " })) { return part }
         guard var next = word(link.rest) else { return nil }
+        // „and three quarters“, „e tre quarti“, „et trois quarts“
+        if let part = threeQuarters(link.rest) { return part }
         let hasOne = ones.contains(next.text)
         if hasOne, let after = word(next.rest) { next = after }
         guard isWordEnd(next.rest) else { return nil }
         // „und eine halbe Zwiebel“ ist eine zweite Zutat; auf Deutsch nur „und ein halb“.
-        if halves.contains(next.text), next.text == "halb" || !next.text.hasPrefix("halb") { return (0.5, next.rest) }
+        if halves.contains(next.text), afterUnit || next.text == "halb" || !next.text.hasPrefix("halb") { return (0.5, next.rest) }
         if ["quart", "cuarto", "quarto", "quarter", "kwart"].contains(next.text) { return (0.25, next.rest) }
         return nil
+    }
+
+    /// „three quarters“, „tre quarti“, „trois quarts“, „dreiviertel“ am Anfang.
+    static func threeQuarters(_ s: Substring) -> (value: Double, rest: Substring)? {
+        guard let three = word(s), isWordEnd(three.rest) || three.rest.first == "-" else { return nil }
+        if mixed[three.text] == 0.75 { return (0.75, three.rest) }
+        guard whole[three.text] == 3, let part = word(three.rest.first == "-" ? three.rest.dropFirst() : three.rest), quarters.contains(part.text),
+              isWordEnd(part.rest) else { return nil }
+        return (0.75, part.rest)
     }
 
     // MARK: Zahl und Spanne
