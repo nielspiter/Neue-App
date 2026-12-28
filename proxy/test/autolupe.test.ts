@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS, PARTS, SIDES, LAMP_COLORS } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -171,4 +171,25 @@ test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
   assert.match(system, /never state millimetres in any text/);
   assert.match(system, /low tread/);
   assert.doesNotMatch(system, /only 3 mm/);
+});
+
+test("autolupe: version 6 asks for name and color of each warning light, seen and not guessed", () => {
+  assert.equal(recipe.version, "6");
+  const lamp = (recipe.schema as any).properties.warning_lights.items;
+  assert.deepEqual(lamp.properties.color.enum, [...LAMP_COLORS]);
+  assert.deepEqual([...lamp.required].sort(), ["color", "name"]);
+  const system = recipe.system("de");
+  assert.match(system, /Never infer the color from the meaning/);
+  assert.match(system, /never join two lights in one name/);
+});
+
+test("autolupe: the app gets names and colors as two lists of the same length, older apps still get names", () => {
+  const lights = (warning_lights: unknown) => {
+    const out = finalize({ is_vehicle: true, findings: [], warning_lights }) as any;
+    return [out.warning_lights, out.warning_light_colors];
+  };
+  assert.deepEqual(lights([{ name: " Lenkung ", color: "red" }, { name: "Airbag", color: "yellow" }, { name: "ABS", color: "pink" }, { name: "Motor" }]),
+    [["Lenkung", "Airbag", "ABS", "Motor"], ["red", "yellow", "unknown", "unknown"]]);
+  assert.deepEqual(lights([{ name: "", color: "red" }, null, 7, "Airbag"]), [["Airbag"], ["unknown"]]);
+  assert.deepEqual(lights(undefined), [[], []]);
 });

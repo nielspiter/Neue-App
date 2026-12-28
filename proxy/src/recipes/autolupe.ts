@@ -28,6 +28,9 @@ export const PARTS = [
 /** Seite am Auto, vom Fahrersitz aus. */
 export const SIDES = ["left", "right", "center", "unknown"] as const;
 
+/** Farbe einer Warnleuchte, wie sie auf dem Foto leuchtet; "unknown" = nicht sicher zu erkennen. */
+export const LAMP_COLORS = ["red", "yellow", "unknown"] as const;
+
 /** Höchster Abschlag je Befund in Euro (größere Schäden: Werkstatt, nicht Rabatt). */
 export const MAX_DISCOUNT = 5000;
 
@@ -61,7 +64,7 @@ function mileageLine(listed: string): string {
 export const recipe: AnalysisRecipe = {
   id: "autolupe",
   schemaName: "used_car_station_check",
-  version: "5",
+  version: "6",
   schema: obj({
     is_vehicle: bool,
     summary: str,
@@ -87,7 +90,7 @@ export const recipe: AnalysisRecipe = {
     tread_rear_mm: num,
     odometer_visible: bool,
     odometer_km: num,
-    warning_lights: arr(str),
+    warning_lights: arr(obj({ name: str, color: oneOf(...LAMP_COLORS) })),
     retake_tip: str,
     answer: str,
   }),
@@ -122,7 +125,7 @@ What to return:
 - paint_color: the main body colour of the car if the photos clearly show its painted body, otherwise "unknown". Choose the closest value; do not guess from wheels, interior or reflections.
 - tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: rough estimate in mm for the axle(s) you can see, otherwise 0. The app uses these two numbers only to sort into "low" or "fine" and never shows them.
 - odometer_visible: true only if the odometer reading is clearly readable. odometer_km: the reading in km (convert miles to km), otherwise 0.
-- warning_lights: names of warning lights that stay lit in the instrument cluster while the ENGINE IS RUNNING (e.g. "engine", "airbag", "ABS"), otherwise empty. With only the ignition on, every healthy car lights airbag, ABS, engine, battery and oil as a self-test. If the rev counter shows 0, or battery or oil pressure lights are lit together with several others, the engine is off: return an empty list, do not add a finding for them, and use retake_tip to ask for a photo of the dashboard with the engine running. Report lit warning lights only here, never additionally as a finding.
+- warning_lights: one entry per warning light that stays lit in the instrument cluster while the ENGINE IS RUNNING (name e.g. "engine", "airbag", "ABS"), otherwise empty. One light is one entry; never join two lights in one name. color: "red" or "yellow" (also orange or amber) exactly as the light is lit in the photo, "unknown" if glare, blur or the display do not show it clearly. Never infer the color from the meaning of the light. Green, blue and white indicators (e.g. high beam, turn signal) are not warning lights. With only the ignition on, every healthy car lights airbag, ABS, engine, battery and oil as a self-test. If the rev counter shows 0, or battery or oil pressure lights are lit together with several others, the engine is off: return an empty list, do not add a finding for them, and use retake_tip to ask for a photo of the dashboard with the engine running. Report lit warning lights only here, never additionally as a finding.
 - retake_tip: one short tip for a better photo, only if the photos are too dark, too blurred or show the wrong area, so that you cannot judge this station. If you can judge it, return "". The only other use: interior photos taken with the engine off (see warning_lights). Never use it for optional extra photos.
 - answer: only if the user asks a follow-up question, otherwise "".
 
@@ -204,6 +207,14 @@ export function finalize(raw: unknown): unknown {
   // Farbe nur aus der Liste; ohne Auto keine.
   const isKnownPaint = (PAINT_COLORS as readonly string[]).includes(result.paint_color as string);
   if (!isKnownPaint || result.is_vehicle === false) result.paint_color = "unknown";
+  // Die KI nennt Name und Farbe zusammen; die App bekommt zwei gleich lange Listen. Ältere Apps lesen nur die Namen.
+  const lamps = (Array.isArray(result.warning_lights) ? result.warning_lights : []).map((lamp: unknown) => {
+    const { name, color } = (typeof lamp === "string" ? { name: lamp } : lamp ?? {}) as { name?: unknown; color?: unknown };
+    const known = (LAMP_COLORS as readonly unknown[]).includes(color);
+    return { name: typeof name === "string" ? name.trim() : "", color: known ? (color as string) : "unknown" };
+  }).filter((lamp) => lamp.name !== "");
+  result.warning_lights = lamps.map((lamp) => lamp.name);
+  result.warning_light_colors = lamps.map((lamp) => lamp.color);
   // Profiltiefe und Kilometer nur, wenn sichtbar und plausibel.
   const treadOk = (mm: unknown) => typeof mm === "number" && mm > 0 && mm <= 12;
   if (!result.tread_visible || !(treadOk(result.tread_front_mm) || treadOk(result.tread_rear_mm))) {

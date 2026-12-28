@@ -496,6 +496,216 @@ final class PruefungTests: XCTestCase {
         XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
     }
 
+    // MARK: M1 bis M5 Stufe, Frage und Ergebnis nach jeder Antwort
+
+    /// Zweite Liste des Prüfers vom 28.12.2026.
+    private let dangerousMore = [
+            "Bremsdruck zu niedrig", "Bremskraftverstärker defekt", "Bremskreis ausgefallen", "Handbremse und Bremsflüssigkeit",
+            "Bremse (Handbremse gelöst)", "Motoröl: Druck zu gering, Motor abstellen", "Kühlmittelverlust", "Generator lädt nicht", "Brake failure",
+            "Low brake fluid / parking brake", "Low oil pressure - stop engine", "Engine temperature too high", "Not charging", "Défaut de freinage",
+            "Niveau de liquide de frein bas", "Pression d'huile moteur insuffisante", "Fallo de frenos", "Nivel de líquido de frenos bajo",
+            "Avaria impianto freni", "Pressione olio motore bassa", "Falha nos travões", "Nível do óleo dos travões", "Storing remsysteem",
+            "Remvloeistofniveau te laag", "Awaria hamulców", "Niski poziom płynu hamulcowego"
+    ]
+    private let harmlessMore = [
+            "Elektrische Parkbremse aktiv", "Parkbremse (P)", "Handbrake", "Electric park brake on", "EPB", "Frein à main serré",
+            "Freno de estacionamiento", "Freno di stazionamento inserito", "Travão de estacionamento", "Parkeerrem", "Hamulec ręczny",
+            "Ölservice in 1.200 km", "Service: Öl wechseln", "Entretien huile", "Cambio de aceite", "Cambio olio", "Mudança de óleo",
+            "Olie verversen", "Wymiana oleju", "Fernlicht", "Nebelschlussleuchte", "Kurvenlicht", "Müdigkeitswarnung", "Low washer fluid"
+    ]
+    /// Belag und Bremslicht in acht Sprachen: gelb und nie eine Frage zur Handbremse.
+    private let wornOrBulb = [
+            "Bremsbelag", "Bremsbelagverschleiß vorn", "Brake pads worn", "Plaquettes de frein usées", "Pastillas de freno gastadas",
+            "Pastiglie freni usurate", "Pastilhas de travão gastas", "Remblokken versleten", "Zużyte klocki hamulcowe", "Bremslicht vorn defekt",
+            "Brake light out", "Feu stop défectueux", "Ampoule de feu stop", "Luz de freno fundida", "Bombilla de freno", "Luce freno guasta",
+            "Lampadina stop", "Luz de travão fundida", "Remlicht defect", "Żarówka światła hamowania", "Światło stop"
+    ]
+    /// Bremsflüssigkeit, auch als „Bremsöl“, und Namen mit einer zweiten roten Leuchte: Stopp ohne Frage.
+    private let fluidOrSecondLamp = [
+            "Bremsölstand", "Brake oil level", "Niveau d'huile de frein", "Nivel de aceite de frenos", "Livello olio freni",
+            "Nível do óleo dos travões", "Nível do óleo de freio", "Remoliepeil", "Poziom oleju hamulcowego", "Bremsflüssigkeitsstand",
+            "Brake fluid level", "Niveau de liquide de frein", "Nivel del líquido de frenos", "Livello liquido freni",
+            "Nível do líquido dos travões", "Remvloeistofpeil", "Poziom płynu hamulcowego", "Handbremse, Öldruck", "Bremse, Batterie",
+            "Handbremse oder Öldruck"
+    ]
+    private let engineOil = [
+            "Motorölstand", "Engine oil level", "Niveau d'huile moteur", "Nivel de aceite", "Livello olio motore", "Nível do óleo do motor",
+            "Oliepeil", "Poziom oleju", "Mantenimiento aceite", "Manutenzione olio", "Manutenção do óleo", "Olie onderhoud", "Przegląd oleju"
+    ]
+    /// Allgemeine Bremsleuchte in acht Sprachen, allein und mit beiden Gründen: Stopp mit Frage.
+    private let plainBrake = [
+            "Bremse", "Brake", "Frein", "Freno", "Freni", "Travão", "Rem", "Hamulec", "Bremse (Handbremse oder Bremsflüssigkeit)",
+            "Brake (parking brake or brake fluid)", "Frein (frein à main ou liquide de frein)", "Freno (freno de mano o líquido de frenos)",
+            "Freno (freno a mano o liquido freni)", "Travão (travão de mão ou líquido dos travões)", "Rem (handrem of remvloeistof)",
+            "Hamulec (hamulec ręczny lub płyn hamulcowy)"
+    ]
+    /// Namen aus den Listen des Prüfers, zu denen die App fragt: erst Stopp bis zur Antwort, dann nur Handbremse.
+    private let askedStops = [
+            "Bremssystem", "Bremswarnleuchte", "Bremsanlage (rot)", "Brake system", "Brake warning light", "Système de freinage",
+            "Sistema de frenos", "Impianto frenante", "Sistema de travagem", "Travões", "Remsysteem", "Układ hamulcowy", "Bremsdruck zu niedrig",
+            "Bremskraftverstärker defekt", "Bremskreis ausgefallen", "Handbremse und Bremsflüssigkeit", "Bremse (Handbremse gelöst)",
+            "Brake failure", "Low brake fluid / parking brake", "Défaut de freinage", "Fallo de frenos", "Avaria impianto freni",
+            "Falha nos travões", "Storing remsysteem", "Awaria hamulców"
+    ]
+    private let askedHandbrake = [
+            "Handbremse", "Feststellbremse angezogen", "Parking brake", "Frein de stationnement", "Freno de mano", "Freno a mano", "Travão de mão",
+            "Handrem", "Hamulec postojowy", "Elektrische Parkbremse aktiv", "Parkbremse (P)", "Handbrake", "Electric park brake on", "EPB",
+            "Frein à main serré", "Freno de estacionamiento", "Freno di stazionamento inserito", "Travão de estacionamento", "Parkeerrem",
+            "Hamulec ręczny"
+    ]
+
+    @MainActor
+    func testEveryLampNameFromLevelToLastAnswer() throws {
+        let stops = dangerous + dangerousMore + fluidOrSecondLamp + plainBrake
+        let calm = harmless + harmlessMore + wornOrBulb + engineOil
+        let asked = Set(askedStops + askedHandbrake + plainBrake)
+        XCTAssertTrue(asked.isSubset(of: stops + calm))
+        XCTAssertTrue(asked.isDisjoint(with: wornOrBulb + fluidOrSecondLamp + engineOil))
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+        func current() throws -> Inspection { try XCTUnwrap(store.inspection(id)) }
+        for name in Set(stops + calm).sorted() {
+            let isStop = stops.contains(name), asks = asked.contains(name)
+            store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000), station: .interior, images: [], to: id, isDemo: false, countsAnalysis: false, now: now)
+            store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, warningLights: [name]), station: .interior, images: [], to: id, isDemo: false,
+                        countsAnalysis: false, now: now)
+            var seen = try current()
+            XCTAssertEqual(seen.record(.interior).warningLights, [name])
+            // Stufe
+            XCTAssertEqual(seen.isStopLight(name), isStop, "Stufe: \(name)")
+            XCTAssertEqual(WarningLamp.level(name) == .ask, askedHandbrake.contains(name), "Handbremse: \(name)")
+            XCTAssertEqual(Rules.verdict(seen), isStop ? .doNotDrive : .clarifyFirst, "Urteil: \(name)")
+            // Frage
+            XCTAssertEqual(seen.handbrakeQuestions, asks ? [name] : [], "Frage: \(name)")
+            XCTAssertEqual(seen.driveStops, isStop ? [asks ? .brakeLight(name) : .light(name)] : [], "Hinweis: \(name)")
+            XCTAssertEqual(seen.lampAction(name, isOn: true) == "lamp.ask.no", asks, "Antwort: \(name)")
+            if isStop, !asks { XCTAssertEqual(seen.lampAction(name, isOn: true), "result.warnings.off", name) }
+            // Antwort „geht aus“ (beim Lösen, bei laufendem Motor) oder „ist geklärt“
+            store.setWarningLight(name, cleared: true, in: id)
+            seen = try current()
+            XCTAssertTrue(seen.driveStops.isEmpty && seen.handbrakeQuestions.isEmpty && seen.warningLights.isEmpty, "geht aus: \(name)")
+            XCTAssertEqual(Rules.verdict(seen), .tooEarly, "geht aus: \(name)")
+            XCTAssertEqual(seen.lampDone(name) == "lamp.released", asks, name)
+            // „Leuchtet doch weiter“ stellt den Anfang wieder her.
+            store.setWarningLight(name, cleared: false, in: id)
+            XCTAssertEqual(try current().isStopLight(name), isStop, name)
+            XCTAssertEqual(try current().handbrakeQuestions, asks ? [name] : [], name)
+            // „Ja, leuchtet weiter“ gibt es nur mit Frage und macht immer den Stopp.
+            if asks {
+                store.confirmLight(name, in: id)
+                seen = try current()
+                XCTAssertEqual(seen.driveStops, [.light(name)], "leuchtet weiter: \(name)")
+                XCTAssertEqual(Rules.verdict(seen), .doNotDrive, name)
+                XCTAssertTrue(seen.handbrakeQuestions.isEmpty, name)
+            }
+            store.setWarningLight(name, cleared: true, in: id)
+        }
+    }
+
+    /// Ein Stopp verschwindet nur durch eine Antwort, nie durch eine ähnlich benannte Leuchte.
+    @MainActor
+    func testStopIsNeverReplacedByASimilarLamp() {
+        for (first, second) in [("Öldruck", "Ölwechsel fällig"), ("Bremsflüssigkeit", "Bremsbelagverschleiß"), ("Bremsflüssigkeit", "Handbremse"),
+                                ("Batterie", "Schlüsselbatterie"), ("Bremsflüssigkeit", "Bremse"), ("Bremse", "Handbremse"), ("Bremse, Öldruck", "Bremse"),
+                                ("Öldruck", "Ölstand niedrig")] {
+            let (store, id) = interior([first])
+            store.apply(StationAnalysis(warningLights: [second]), station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+            XCTAssertEqual(store.inspection(id)?.isStopLight(first), true, first)
+            XCTAssertEqual(store.inspection(id)?.warningLights.contains(first), true, "\(first), dann \(second)")
+            store.setWarningLight(second, cleared: true, in: id)
+            XCTAssertEqual(store.inspection(id).map { Rules.verdict($0) }, .doNotDrive, "\(first): Antwort zu \(second)")
+            store.setWarningLight(first, cleared: true, in: id)
+            XCTAssertEqual(store.inspection(id)?.driveStops, [], first)
+        }
+        // „Ja, leuchtet weiter“ gilt auch, wenn die KI dieselbe Leuchte danach anders nennt.
+        let (store, id) = interior(["Handbremse"])
+        store.confirmLight("Handbremse", in: id)
+        store.apply(StationAnalysis(warningLights: ["Parkbremse"]), station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Parkbremse")])
+        XCTAssertEqual(store.inspection(id)?.handbrakeQuestions, [])
+    }
+
+    /// Dasselbe, wenn die KI den Stopp als Fund meldet statt als Leuchte.
+    @MainActor
+    func testStopFromAFindingIsNeverReplaced() throws {
+        func answer(_ title: String, _ kind: String, _ severity: String) -> StationAnalysis {
+            StationAnalysis(findings: [.init(location: title, kind: kind, severity: severity, confidence: "high", reason: "", sellerQuestion: "",
+                                             discountLow: 0, discountHigh: 0)])
+        }
+        for (first, second) in [(answer("Öldruck", "warning_light", "major"), answer("Airbag", "warning_light", "critical")),
+                                (answer("Bremsleitung undicht", "leak", "critical"), answer("Ölverlust", "leak", "critical"))] {
+            let store = freshStore()
+            let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+            for step in [first, second] {
+                store.apply(step, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+            }
+            let seen = try XCTUnwrap(store.inspection(id))
+            XCTAssertEqual(Rules.verdict(seen), .doNotDrive, first.findings[0].location)
+            let stop = try XCTUnwrap(seen.findings.first { $0.title == first.findings[0].location })
+            store.setDismissed(stop.id, in: id, true)
+            XCTAssertEqual(store.inspection(id)?.driveStops, [], "„Stimmt nicht“ gilt")
+        }
+        // „ABS“ in der Liste steht nicht für den Fund „ABS und Bremse“.
+        var both = with([found(.interior, "ABS und Bremse", kind: "warning_light", .major)])
+        both.update(.interior) { $0.warningLights = ["ABS"] }
+        XCTAssertEqual(both.driveStops, [.light("ABS und Bremse")])
+    }
+
+    // MARK: Farbe der Leuchte (KI-Anweisung ab Fassung 6)
+
+    func testColorRaisesButNeverLowersADanger() {
+        for name in ["Lenkung", "Unbekannt", "Motorkontrollleuchte", "Ölstand niedrig", "Reifendruck"] {
+            XCTAssertEqual(WarningLamp.level(name, color: "red"), .stop, name)
+            XCTAssertNotEqual(WarningLamp.level(name, color: "yellow"), .stop, name)
+        }
+        XCTAssertEqual(WarningLamp.level("Lenkung", color: "yellow"), .check)
+        for name in ["Airbag", "Gurt", "Tür offen", "Schlüsselbatterie", "Service fällig", "Bremslicht defekt"] {
+            XCTAssertEqual(WarningLamp.level(name, color: "red"), .check, name)
+        }
+        for name in dangerous + dangerousMore + plainBrake { XCTAssertEqual(WarningLamp.level(name, color: "yellow"), .stop, name) }
+        for name in askedHandbrake { for color in ["red", "yellow", "unknown"] { XCTAssertEqual(WarningLamp.level(name, color: color), .ask, name) } }
+        for name in dangerous + harmless + dangerousMore + harmlessMore {
+            for color in [nil, "unknown", "pink"] { XCTAssertEqual(WarningLamp.level(name, color: color), WarningLamp.level(name), "ohne Farbe wie bisher: \(name)") }
+        }
+    }
+
+    @MainActor
+    func testColorComesFromTheAnswerAndSurvives() throws {
+        func answer(_ json: String) throws -> StationAnalysis { try JSONDecoder().decode(StationAnalysis.self, from: Data(json.utf8)) }
+        XCTAssertEqual(try answer(#"{"warning_lights": ["Lenkung"]}"#).lightColors, [:], "ältere Fassung")
+        XCTAssertEqual(try answer(#"{"warning_lights": ["Lenkung", "ABS"], "warning_light_colors": ["red"]}"#).lightColors, [:], "Zahl passt nicht")
+        let red = try answer(#"{"warning_lights": ["Lenkung", "ABS"], "warning_light_colors": ["red", "unknown"]}"#)
+        XCTAssertEqual(red.lightColors, ["Lenkung": "red"])
+        for next in [StationAnalysis(), StationAnalysis(warningLights: ["Lenkung"]), StationAnalysis(warningLights: ["Lenkung"], warningLightColors: ["yellow"])] {
+            let store = freshStore()
+            let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+            for step in [red, next] {
+                store.apply(step, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+            }
+            XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Lenkung")])
+            store.setWarningLight("Lenkung", cleared: true, in: id)
+            XCTAssertEqual(store.inspection(id)?.driveStops, [])
+        }
+        // Rot nur durch die Farbe: Auch das ersetzt keine harmlosere Leuchte.
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: now).id
+        for step in [StationAnalysis(warningLights: ["Ölstand"], warningLightColors: ["red"]), StationAnalysis(warningLights: ["Ölwechsel fällig"])] {
+            store.apply(step, station: .interior, images: [picture()], to: id, isDemo: false, countsAnalysis: false, now: now)
+        }
+        XCTAssertEqual(store.inspection(id)?.driveStops, [.light("Ölstand")])
+    }
+
+    // MARK: M4 Verhandeln erst nach genug Stationen
+
+    func testNegotiatingNeedsEnoughStations() {
+        for count in 1...12 {
+            var inspection = with([found(.front, "Riss", kind: "crack", .major, "high", 500, 900)])
+            for station in StationID.allCases.dropFirst(count) { inspection.update(station) { $0 = StationRecord(station: station) } }
+            XCTAssertEqual(inspection.doneCount, count)
+            XCTAssertEqual(Rules.verdict(inspection), count >= Rules.conclusiveStations ? .withDiscount : .tooEarly, "\(count) Stationen")
+        }
+    }
+
     // MARK: L2 Reifen in mehreren Fotos
 
     private func picture() -> UIImage {
@@ -523,7 +733,7 @@ final class PruefungTests: XCTestCase {
             XCTAssertEqual(seen.issues(at: .tires), [.lowTread])
             XCTAssertTrue(seen.gaps(at: .tires).isEmpty)
             XCTAssertEqual(seen.record(.tires).photos.count, order.count, "beide Achsen behalten ihr Foto")
-            XCTAssertEqual(Rules.verdict(seen), .withDiscount, "klarer Fund: kein „zu wenig gesehen“")
+            XCTAssertEqual(Rules.verdict(seen), .tooEarly, "erst eine Station fertig")
             store.setTreadChecked(front: true, true, in: id)
             let measured = try XCTUnwrap(store.inspection(id))
             XCTAssertTrue(measured.issues(at: .tires).isEmpty)

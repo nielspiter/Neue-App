@@ -179,6 +179,8 @@ struct StationRecord: Codable, Hashable, Sendable {
     /// Abgelesener Kilometerstand (nur Station Innenraum).
     var odometerKm: Double?
     var warningLights: [String] = []
+    /// Farbe je Leuchte („red“, „yellow“), soweit die KI sie erkannt hat.
+    var lightColors: [String: String]?
     var analyzedAt: Date?
     /// Beispiel-Ergebnis (Auswertung nicht eingerichtet): sichtbar markiert, zählt in keinem Vergleich.
     var isDemo = false
@@ -311,7 +313,7 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         case .interior:
             var list: [StationIssue] = []
             if !isFound("warning_light") {
-                func named(_ level: WarningLamp.Level) -> [String] { warningLights.filter { !isStopLight($0) && WarningLamp.level($0) == level } }
+                func named(_ level: WarningLamp.Level) -> [String] { warningLights.filter { !isStopLight($0) && lampLevel($0) == level } }
                 let stops = warningLights.filter(isStopLight)
                 if !stops.isEmpty { list.append(.stopLights(stops)) }
                 if !named(.ask).isEmpty { list.append(.handbrakeLights(named(.ask))) }
@@ -481,8 +483,9 @@ enum Rules {
         if counted.contains(where: { $0.kind == "brake" && $0.isFlag }) { return .workshopFirst }
         if !critical.isEmpty || lamps || !inspection.warningLights.isEmpty { return .clarifyFirst }
         if odometerConflict(read: inspection.odometer, listed: listedKm ?? inspection.listedKm) { return .clarifyFirst }
-        // Ein klarer Fund entscheidet auch bei Lücken; „zu wenig gesehen“ heißt es nur ohne einen.
-        if isTreadIllegal(inspection) || counted.contains(where: \.isFlag) { return .withDiscount }
+        // Ein klarer Fund entscheidet auch bei Lücken, aber erst, wenn genug Stationen fertig sind.
+        let hasClearFinding = isTreadIllegal(inspection) || counted.contains(where: \.isFlag)
+        if hasClearFinding, inspection.doneCount >= conclusiveStations { return .withDiscount }
         if !inspection.isConclusive { return .tooEarly }
         return counted.isEmpty ? .unremarkable : .withDiscount
     }

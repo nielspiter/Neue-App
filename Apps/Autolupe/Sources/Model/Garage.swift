@@ -296,7 +296,7 @@ final class GarageStore {
                 $0.warningLightsCleared = isAllOff
             }
             for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
-                if inspection.findings[i].title.localizedCaseInsensitiveContains(name) { inspection.findings[i].dismissed = cleared }
+                if WarningLamp.isNamed(name, in: inspection.findings[i]) { inspection.findings[i].dismissed = cleared }
             }
         }
     }
@@ -380,8 +380,22 @@ final class GarageStore {
             unused = old.filter { !photos.contains($0) }
             inspection.findings.append(contentsOf: merged.findings)
             let active = inspection.warningLights
-            let kept = station == .interior && last != nil
-                ? active.filter { light in inspection.isStopLight(light) && !analysis.warningLights.contains { WarningLamp.isSame($0, light) } } : []
+            // Eine rote Leuchte bleibt, bis der Nutzer antwortet; nur derselbe Hinweis unter anderem Namen ersetzt sie.
+            let stops = station == .interior && last != nil ? active.filter(inspection.isStopLight) : []
+            let confirmed = Set(last?.confirmedLights ?? []).intersection(stops)
+            var colors = analysis.lightColors
+            var kept: [String] = [], stillConfirmed: Set<String> = []
+            for light in stops {
+                let twins = analysis.warningLights.filter { WarningLamp.replaces(light, with: $0, isStop: true) }
+                let color = last?.lightColors?[light]
+                if twins.isEmpty {
+                    kept.append(light)
+                    if colors[light] == nil { colors[light] = color }
+                } else if color == "red" {
+                    for twin in twins { colors[twin] = "red" }
+                }
+                if confirmed.contains(light) { stillConfirmed.formUnion(twins.isEmpty ? [light] : twins.filter(WarningLamp.isLitByHandbrake)) }
+            }
             let lights = analysis.warningLights + kept
             inspection.update(station) { record in
                 record.done = !unclear
@@ -400,8 +414,9 @@ final class GarageStore {
                     record.warningLightsCleared = nil
                     record.clearedLights = nil
                 }
-                record.confirmedLights = record.confirmedLights?.filter(lights.contains)
+                record.confirmedLights = stillConfirmed.isEmpty ? nil : stillConfirmed.sorted()
                 record.warningLights = lights
+                record.lightColors = colors.isEmpty ? nil : colors
                 record.analyzedAt = now
                 record.isDemo = isDemo
             }
@@ -435,6 +450,9 @@ final class GarageStore {
                 guard let x, let y, !vague.contains(x), !vague.contains(y) else { return true }
                 return x == y
             }
+            // Ein Stopp verschwindet nur hinter demselben Stopp.
+            if a.kind == "warning_light", b.kind == "warning_light" { return WarningLamp.replaces(b.title, with: a.title) }
+            if b.severity == .critical, WarningLamp.isBrakeDefect(b) != WarningLamp.isBrakeDefect(a) { return false }
             return a.kind == b.kind && (a.title == b.title || (agree(a.part, b.part) && agree(a.side, b.side)))
         }
         let sees = (front: sawFront || found.contains { CarPart.of($0) == .frontWheel }, rear: sawRear || found.contains { CarPart.of($0) == .rearWheel })
@@ -451,7 +469,8 @@ final class GarageStore {
         var result = found
         var kept: [Finding] = []
         for finding in earlier where !finding.dismissed {
-            let isDanger = finding.severity == .critical || (isWheel(finding) && finding.isFlag)
+            let isRedLamp = finding.kind == "warning_light" && WarningLamp.level(finding.title) == .stop
+            let isDanger = finding.severity == .critical || isRedLamp || (isWheel(finding) && finding.isFlag)
             guard isDanger || isUnseenAxle(finding) else { continue }
             let twins = result.filter { isMatch($0, finding) }
             if twins.contains(where: { $0.severity.rank >= finding.severity.rank }) { continue }

@@ -62,8 +62,10 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   Gefüllte Fläche mit Achteck und Überschrift; gelb ist eine Zeile mit Dreieck.
 - **Handbremse, Service, Ölstand (28.12.):** kein „Nicht weiterfahren“. Zur Handbremse und zur allgemeinen Bremsleuchte fragt die App vor dem Urteil, ob sie
   auch bei gelöster Handbremse leuchtet; erst „Ja“ macht die Handbremse zum Stopp. „Bremse“ ohne Zusatz bleibt bis zur Antwort Stopp, Öldruck immer.
+  Gefragt wird nie bei Belag, Bremslicht, Service oder reiner Bremsflüssigkeit. Die KI liefert ab Fassung 6 die Farbe mit: Rot hebt eine Leuchte an, Gelb macht
+  nie eine Gefahr kleiner. Ohne Farbe entscheidet der Name.
 - **Weiteres Foto (28.12.):** löscht keine gesehene Gefahr. Reifen je Achse zusammengeführt, je Achse gilt der niedrigste Wert (`GarageStore.merged`);
-  heraus geht es nur durch „nachgemessen“, „Stimmt nicht“ oder „ging aus“. Ein klarer Fund ergibt auch bei Lücken ein Urteil, im Vergleich aber keinen Vorteil.
+  heraus geht es nur durch „nachgemessen“, „Stimmt nicht“ oder „ging aus“. Ein klarer Fund ergibt ab 9 fertigen Stationen auch bei Lücken ein Urteil, im Vergleich aber keinen Vorteil.
 - **Derselbe Schaden (28.12.):** `Damage` legt gleiche Funde zweier Stationen zusammen (höherer Betrag); im Zweifel, auch bei zwei Bauteilen einer Ecke, fragt die App und zählt bis zur Antwort einmal.
 - **Kennzeichen (28.12.):** Vorschau zum Schwärzen vor dem Senden an Außenstationen und Kofferraum (im Profil abschaltbar). Keine automatische Erkennung.
 - **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.
