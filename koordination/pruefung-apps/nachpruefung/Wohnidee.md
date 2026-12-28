@@ -127,3 +127,57 @@ Die Angabe „nur 5 Tests“ ist veraltet: 5 waren es in `f81ff23b4`, heute sind
 - **Wartet auf Fotos:** Vorschlag, Farbe testen, Möbel stellen, Fahrplan und Einkauf, Bezahlseite, fertiger Raum.
 
 **Reihenfolge:** N1, N2, N3, N4, N5, N6, dann ein Prüflauf für den neuen Stand.
+
+---
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Prüfer, nichts gebaut. Stand `d09797e21` (Zweig `claude/einrichten-leitbild`) gegen `c22d7d7b8`. Nur Funktion, keine Design-Noten.
+
+**Urteil: nicht bestanden, nur wegen P1 (mittel, neu).** N1 bis N6 sind am Quelltext im gemeldeten Ablauf behoben. Offen bleibt der Beleg durch Xcode.
+
+**Prüflauf:** CI 52193501918 und Fotos 52193500966 auf `claude/pruef-wohnidee1` (App-Stand gleich, nur zwei Ablaufdateien anders). Übersetzungen und Proxy grün, der App-Bau wartete bei Abgabe noch auf einen Mac. **Es gibt also noch keinen Bau und keinen Testlauf zu diesem Stand.**
+
+**Selbst ausgeführt (Linux):** Rechenteile (Budget, Einkaufsliste, Farbbedarf, Beträge, Maße, Hinweise) aus diesem Stand übersetzt und mit eigenen Fällen gerechnet; `check_strings.py` OK; 429 Texte in 8 Sprachen mit gleichen Platzhaltern. Oberfläche und Speicherteile nur gelesen: kein Typ- oder Übersetzungsfehler gefunden. Das ersetzt den Bau nicht.
+
+## N1 bis N6
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 kein Beispiel als eigener Vorschlag | bestanden am Quelltext | WohnideeApp:21 übergibt `DemoProposal.scanResult` (Models:145), ohne Bildschirmfoto-Start `nil`. Kern AnalysisClient:111 meldet dann „nicht eingerichtet“, vor Zählung und Versand. Einziger anderer Weg zum Beispiel ist die gekennzeichnete Beispielseite (IdeasView:243), sie sichert nichts |
+| N1 Meldung | bestanden | „Zurzeit nicht möglich. Es wurde nichts verschickt.“ in 8 Sprachen |
+| N2 Menge nach Wiederöffnen | bestanden, nachgerechnet | 14 m Wand: 10 l, neu geöffnet 10 l, auf 1 Anstrich geändert 5 l, die kleinere Menge wird benannt |
+| N2 Annahme | bestanden, aber siehe P1 | „Angenommen: eine Wand …“, wird nicht als eigene Menge gesichert |
+| N3 ein Stand je Posten | bestanden, nachgerechnet | 1.500 Zufallsfolgen mit 60.000 Schritten (anlegen, löschen, abhaken, kaufen, zurücknehmen, wieder öffnen, bearbeiten) gegen eine eigene Rechnung: keine Abweichung bei bezahlt, offen, Rest, Haken und beiden Listen; nie ein Posten in beiden Listen |
+| N4 Hinweise | bestanden, kleine Lücken P2, P3 | Lampe, Regal, Schrank, Spiegel, Vorhang, Streichen, Fassade richtig; Sofa, Stuhl, Nachttisch ohne Hinweis |
+| N5 C617.1 | bestanden | Datei gelesen, gültig, CA92.1 und C617.1 |
+| N6 nichts verloren, nichts doppelt | bestanden am Quelltext | Kern ScanFlow:677 fragt die App vor dem Zählen, dort wird gesichert (RootView:99). Korrektur ersetzt denselben Raum; unbrauchbares neues Ergebnis löscht den alten Vorschlag nicht (RootView:130); Abbruch während der Auswertung zählt nicht |
+| Beträge | bestanden, nachgerechnet | 49,90 → 50; 1.299,00, 1'299.00, 1’299.00 und 1 299,00 (auch mit schmalem Leerzeichen) → 1299; Rundung steht am Feld |
+| Alte Daten | bestanden | Keine neuen Felder in `SavedRoom`; `need` darf fehlen, alte Liter bleiben; alter Betrag ohne Haken gilt als bezahlt |
+| K1 bis K10, zwei Verluste | umgesetzt | K11 (Platzhalter) und K12 (Rezeptfassung) bleiben Auflagen vor dem Hochladen |
+
+**Tests:** 115 im Quelltext (79 alt, 36 neu). Die alte Testdatei ist unverändert, nichts abgeschwächt oder entfernt.
+
+## Mängel
+
+### P1, mittel, neu: Die App verspricht die Farbmenge auf der Einkaufsliste, oft kommt sie dort nie an
+- **Häufigkeit:** Alltag. Betrifft jeden Raum ohne KI-Schritt der Art „Streichen“: alle von Hand angelegten Räume, auch mit eigenem Schritt „Wand streichen“ (eigene Schritte bekommen immer die Art „decor“, StepEditor:50), und jeden Vorschlag, der kein Streichen enthält.
+- **Ablauf:** Raum von Hand anlegen, Foto dazu, „Farbe testen“, Bedarf öffnen. Dort steht „Stellen Sie Ihre Wände ein, dann kommt die Menge auf die Einkaufsliste.“ 14 m einstellen, sichern. In der Einkaufsliste steht weder Farbton noch Menge, und es kommt kein Hinweis. Nachgerechnet: 10 l gesichert, Liste ohne Farbe.
+- **Folge:** Falsche Aussage; die Farbe fehlt beim Einkauf.
+- **Ursache:** `applyPaint` (Models:344) bricht ohne Schritt der Art „paint“ still ab. Das war schon vorher so, neu ist das Versprechen (`need.assumed.d`, PaintView, in allen 8 Sprachen).
+- **Lösung:** Fehlt der Schritt, beim Sichern anbieten: „Schritt ‚Wand streichen‘ mit 10 l anlegen?“. Der Schritt muss auch ohne Preis in der Einkaufsliste stehen. Eigene Schritte, deren Name Streichen nennt, als „paint“ behandeln. Kleinste Lösung: Satz nur zeigen, wenn es einen offenen Streich-Schritt mit Preis gibt, sonst „dann merkt sich die App die Menge“.
+- **Test:** Raum ohne Streich-Schritt, eigene Wände einstellen, sichern: Menge steht in der Liste, oder der Satz erscheint nicht.
+
+### Klein
+- **P2** „Klebehaken, hält ohne Bohren“ bekommt den Hinweis „Vor dem Bohren Leitungen suchen“: Die Suche findet „bohr“ auch in „ohne Bohren“ (Sicherheit:29). Bei Mietern naheliegend, aber harmlos. Verneinung ausnehmen.
+- **P3** Unpassend oder fehlend: Teppich, Pouf und Lowboard der Art „Möbel“ sowie „Nouveau lit“ bekommen „Hohe Möbel gegen Kippen sichern“; „Nuove tende“ und „TV an die Wand“ bekommen keinen Bohrhinweis. „lit “ und „tende “ werden nur mit Leerzeichen dahinter erkannt.
+- **P4** Ergänzt jemand die Farbnotiz am Schritt („… 6,5 l, Baumarkt“), erreicht eine spätere neue Menge die Liste nicht mehr, ohne Hinweis (Models:346). Alt, seit N2 naheliegender.
+- **P5** Ist die eigene Wand zufällig genau so groß wie angenommen, muss man einen Wert ändern und zurückstellen, damit die Menge gilt. Knopf „Stimmt so“ genügt.
+
+## Nicht prüfbar
+Bau und alle 115 Tests mit Xcode, Kamera, Käufe, Erinnerung, Löschen bei zuvor geöffnetem Raum, Meldung bei vollem Speicher, echte KI-Antworten.
+**Wartet auf Fotos:** Bedarf mit „Angenommen“, Hinweise am Schritt, Rückfragen beim Zurücknehmen, Frage nach dem Ausschnitt, Maßeingabe (für die Rückfragen gibt es laut Bauer keine Motive).
+
+**Vor dem Hochladen:** KI-Adresse gesetzt (der Ablauf warnt nur), Rezept Fassung 2 veröffentlicht, Platzhalter in Datenschutz- und Hilfeseite ausgefüllt.
+
+**Nächster Schritt:** CI 52193501918 abwarten, P1 beheben, P2 bis P5 mitnehmen.
