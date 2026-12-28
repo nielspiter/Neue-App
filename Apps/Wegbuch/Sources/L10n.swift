@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachen der ersten Fassung (Inhaber 14.12.2026: DE, EN, FR, ES, IT, PT, NL, PL).
 enum WegLanguage {
@@ -32,16 +33,23 @@ enum WegLanguage {
         return bundle
     }
 
+    /// Sprache, in der die App gerade ihre Texte zeigt (nicht nur die des iPhones).
+    static var shown: String { current.isEmpty ? (Bundle.main.preferredLocalizations.first ?? "en") : current }
+
+    /// Datum und Uhrzeit. „Wie das iPhone“ bei einer Sprache, die die App nicht kennt: in der Sprache der Texte, Region bleibt.
     static var locale: Locale {
-        current.isEmpty ? .current : Locale(identifier: current)
+        current.isEmpty ? TextLanguage.dates(language: shown, device: .current) : Locale(identifier: current)
     }
+
+    /// Komma, Punkt und Währungszeichen folgen der Sprache der Texte, wie im Kern.
+    static var numbers: Locale { TextLanguage.numbers(language: shown, device: .current) }
 }
 
 /// Texte, die von einer Anzahl abhängen: „1 Fahrt“, „3 Fahrten“. Schlüssel mit Endung `.one` für genau 1.
 func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
     let template = count == 1 ? T(key + ".one") : T(key)
     let values: [CVarArg] = [count] + args
-    return String(format: template, locale: WegLanguage.locale, arguments: values)
+    return String(format: template, locale: WegLanguage.numbers, arguments: values)
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
@@ -50,16 +58,16 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: WegLanguage.locale, arguments: args)
+    String(format: T(key), locale: WegLanguage.numbers, arguments: args)
 }
 
 extension Double {
     /// Kilometer mit einer Nachkommastelle, z. B. "23,4".
-    var km: String { formatted(.number.precision(.fractionLength(1)).locale(WegLanguage.locale)) }
+    var km: String { formatted(.number.precision(.fractionLength(1)).locale(WegLanguage.numbers)) }
     /// Ganzer Tachostand mit Tausenderpunkt, z. B. "84.512".
-    var odo: String { formatted(.number.precision(.fractionLength(0)).locale(WegLanguage.locale)) }
+    var odo: String { formatted(.number.precision(.fractionLength(0)).locale(WegLanguage.numbers)) }
     /// Kilometer knapp: ganze Zahl, Nachkommastelle nur wenn nötig, z. B. "62" oder "23,4".
-    var kmShort: String { formatted(.number.precision(.fractionLength(0...1)).locale(WegLanguage.locale)) }
+    var kmShort: String { formatted(.number.precision(.fractionLength(0...1)).locale(WegLanguage.numbers)) }
 }
 
 extension String {

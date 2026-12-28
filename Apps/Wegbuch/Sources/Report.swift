@@ -327,8 +327,7 @@ enum ReportBuilder {
 
         /// Sprache, in der die App gerade ihre Texte zeigt (nicht nur die des iPhones).
         static var current: TableStyle {
-            let shown: String = WegLanguage.current.isEmpty ? (Bundle.main.preferredLocalizations.first ?? "en") : WegLanguage.current
-            return style(for: shown)
+            return style(for: WegLanguage.shown)
         }
 
         func number(_ value: Double) -> String { String(format: "%.1f", value).replacingOccurrences(of: ".", with: decimal) }

@@ -40,12 +40,12 @@ struct PlusPlan: Identifiable {
         var result: [PlusPlan] = []
         if let yearly = purchases.yearly {
             let monthly: Decimal = yearly.price / 12
-            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice.keptTogether,
-                                   perMonth: monthly.formatted(yearly.priceFormatStyle).keptTogether,
+            result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.textPrice.keptTogether,
+                                   perMonth: Money.store(monthly, style: yearly.priceFormatStyle).keptTogether,
                                    trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice.keptTogether, perMonth: nil,
+            result.append(PlusPlan(id: monthly.id, isYearly: false, price: monthly.textPrice.keptTogether, perMonth: nil,
                                    trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
@@ -53,7 +53,7 @@ struct PlusPlan: Identifiable {
 
     private static func samples(_ config: SubscriptionConfig) -> [PlusPlan] {
         func money(_ amount: Double) -> String {
-            amount.formatted(.currency(code: "EUR").locale(WegLanguage.locale)).keptTogether
+            amount.formatted(.currency(code: "EUR").locale(WegLanguage.numbers)).keptTogether
         }
         return [
             PlusPlan(id: "yearly", isYearly: true, price: money(config.sampleYearlyPrice),
