@@ -29,3 +29,14 @@ light
 24-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 25-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 26-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+27-fahrt-beenden -shotStage 2 -seedDemo YES -shotOpen stop -shotOdo 84346
+28-pflichtangaben -shotStage 2 -seedDemo YES -startTab more -shotOpen rules
+29-luecke-mit-fahrten -shotStage 2 -seedDemo YES -startTab trips -shotOpen stands
+30-staende-ergaenzen -shotStage 2 -seedDemo YES -startTab trips -shotOpen standsForm
+31-stand-bestaetigen -shotStage 2 -seedDemo YES -startTab trips -shotOpen confirm
+32-unterschied-bericht -shotStage 2 -seedDemo YES -startTab report -shotOpen stands
+33-unterschied-eingang -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen difference
+34-unterschied-im-bericht -shotStage 2 -seedDemo YES -shotAllDone YES -startTab report -shotOpen difference
+35-unterschied-liste -shotStage 2 -seedDemo YES -shotAllDone YES -startTab report -shotOpen differences
+36-unterschied-fahrten -shotStage 2 -seedDemo YES -shotAllDone YES -startTab trips -shotOpen difference
+37-ohne-ablesen -shotStage 2 -seedDemo YES -shotAllDone YES -shotOpen unread
