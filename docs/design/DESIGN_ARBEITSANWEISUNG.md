@@ -17,6 +17,14 @@ Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem 
 
 **Geben und Fordern:** Die App liefert früh viel, verlangt vom Nutzer aber auch etwas (Antworten, Fotos, Zeit), hält die Spannung und führt dann zur Bezahlseite. Dieser Bogen wird bei jeder App ausdrücklich geplant, ohne falsche Dringlichkeit und ohne erfundene Angaben.
 
+**Schwächen der Marktführer werden unsere Vorteile (Inhaber, 28.12.2026, gilt für jedes Softwareprojekt):** Die Kernfunktion des Marktführers zu beherrschen ist nur die Grundlage. Je Projekt werden außerdem
+1. die Nachteile des Marktführers über alle Kriterien klar und mit Beleg benannt (Ergebnis, schnell am Ziel, Verwirrung, Funktionen, Design, Wiederkommen, Bezahlseite, Vertrauen),
+2. Platz 2 und 3 geprüft: Was machen sie klar besser? Anregung, keine Kopie; oft gibt es eine vierte, bessere Lösung,
+3. daraus drei bis fünf eigene Vorteile festgelegt, jeder so genau, dass er baubar und messbar ist.
+
+*Umsetzen:* jede reine Verbesserung für den Nutzer und jede einfache Zusatzfunktion mit klarem Mehrwert. *Weglassen und aufschreiben, warum:* was auch schaden kann (überfrachtet, verwirrt, bricht Konzept oder einheitlichen Stil), was kaum Mehrwert bringt oder extrem viel Aufwand kostet. Kein Wettlauf um die Zahl der Funktionen, keine Mischung von Stilen mehrerer Wettbewerber.
+Ergebnis und Vorgehen: `koordination/design-elemente/VORTEILE.md`, Werkzeug: `koordination/werkzeuge/wettbewerb/`.
+
 ## 1. Was der Inhaber unter Top-Design versteht
 
 - **Hochwertig.** Es sieht nach sorgfältiger Handarbeit aus, auf dem Niveau eines Designerpreises. Billig geht nicht.
@@ -50,6 +58,7 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 
 1. **Vorbilder festlegen und ihren Erfolg erklären.** Je Vorbild die Erfolgsfaktoren in und außerhalb der App, im Vergleich mit einem schwächeren Wettbewerber. Marktführer der Nische, dazu mindestens zwei Apps mit herausragendem Design, auch aus fremden Branchen.
 2. **Vorbilder im Detail ansehen.** Echte Bildschirmfotos (App Store) für das Aussehen, Videos (YouTube) für Bewegung, Bedienung und Rückmeldung. Eigene Nachbauten zählen nicht als Beleg. Jede Beobachtung mit Quelle.
+   Dazu Schwächen des Marktführers und Stärken von Platz 2 und 3 mit echten Nutzerbewertungen belegen (Abschnitt 0).
 3. **Elemente einzeln bewerten**, 1 bis 10, sortiert nach Zweck: Schaltflächen, Zahlen, Diagramme, Listen, Eingabe, Fotos, Navigation, Einstieg, Bezahlseite, Zustände, Symbole, Schrift, Farben, Bewegung. Zu jedem Element: warum stark oder schwach.
 4. **Mit der Sollbeschreibung abgleichen** (`koordination/design-elemente/SOLL_ELEMENTE.md`). Neue Erkenntnisse dort ergänzen.
 5. **Varianten entwerfen.** Für jedes wichtige Element mehrere deutlich verschiedene Fassungen. Eine Fassung unter Anspruchsniveau kommt nicht in den Vorrat.

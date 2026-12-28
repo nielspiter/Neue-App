@@ -14,3 +14,6 @@ Abgabe: je App eine Zeile: Commit, gebaute IDs, ausgelassene IDs mit Grund, Anti
 
 ## Arbeiten mit wenig Platz auf dem Mac
 Das Testskript stoppt unter 12 GB frei (28.12., 14:03 Wien erreicht). Kein fremdes Löschen; ist nichts frei, über GitHub testen (Commit ohne „[skip ci]“).
+
+## Eigene Vorteile mitbauen (ab 28.12.2026)
+Neben den FM-Aufgaben die Vorteile der App aus `koordination/leitstand/vorteile.json` (lesbar: `design-elemente/VORTEILE.md`) bauen: `stand` „ausbauen“ und „neu“, zuerst „klein“. Vorher am heutigen Programm prüfen, was schon da ist. `ja_noetig` nicht bauen. Nichts aus „weglassen“ bauen. Danach `stand` auf „vorhanden“ setzen und `werkzeuge/wettbewerb/bau.py` ausführen.

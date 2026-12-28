@@ -1,4 +1,4 @@
-# Soll-Kriterien: Woran jede App gemessen wird (Fassung 1, 28.12.2026)
+# Soll-Kriterien: Woran jede App gemessen wird (Fassung 2, 28.12.2026)
 
 Auftrag des Inhabers, 28.12.2026: Aus der Analyse der Branchenführer entsteht eine Tabelle, was sich wie stark auswirkt. Daraus folgt je App ein Soll. Dann wird der jetzige Stand jeder App dagegen geprüft und angepasst. „Es soll Spaß machen, aber ich komme auch zu dem, was ich eigentlich haben will.“
 
@@ -12,7 +12,7 @@ Auftrag des Inhabers, 28.12.2026: Aus der Analyse der Branchenführer entsteht e
 | 2 | **Schnell am Ziel** | Wie lange bis zum ersten Nutzen? | Weg und Tipps nicht länger als beim Vorbild | Tipps zählen, Zeit messen |
 | 3 | **Klarer nächster Schritt** | Weiß ich auf jeder Seite, was ich tun soll? | Genau eine erkennbare Hauptaktion je Seite, mit klarem Verb | Blick von 5 Sekunden: Prüfer nennt Zweck und Hauptaktion |
 | 4 | **Keine Verwirrung** | Muss ich raten, suchen oder zurück? | Keine Sackgasse, keine widersprüchliche Angabe, kein unerklärtes Zeichen | Jede Seite und jeder Fehlerfall durchgeklickt |
-| 5 | **Richtige Funktionen** | Fehlt etwas Wichtiges, stört etwas Unnötiges? | Alle Kernfunktionen des Vorbilds plus ein eigener Vorteil; Überflüssiges fehlt | Abgleich mit der Funktionsliste des Vorbilds |
+| 5 | **Richtige Funktionen** | Fehlt etwas Wichtiges, stört etwas Unnötiges? | Alle Kernfunktionen des Vorbilds plus mehrere eigene Vorteile aus seinen Schwächen (`VORTEILE.md`); Überflüssiges fehlt | Abgleich mit der Funktionsliste des Vorbilds |
 | 6 | **Funktionen gut umgesetzt** | Arbeitet jede Funktion zuverlässig? | Kein toter Knopf, Daten bleiben erhalten, Fehler werden aufgefangen | Quelltext, Tests und Bedienung am neuesten Bau |
 | 7 | **Spaß** | Gibt es Momente, die Freude machen? | Sofortige Reaktion auf jede Handlung, ein kleiner besonderer Moment im Kernablauf, nie im Weg | Bildschirmvideo |
 | 8 | **Design** | Hochwertig, eigen, kein KI-Look? | Mindestens 9 von 10, siehe `SOLL_ELEMENTE.md` | Blindvergleich mit echten Bildern der Vorbilder |
@@ -59,6 +59,8 @@ Abgeleitet aus `ERFOLGSFAKTOREN.md`. Schätzung von Claude nach den vier Analyse
 - **Immer am neuesten Bau** messen und das Datum dazuschreiben.
 - **Vergleich mit dem Vorbild:** je Kriterium besser, gleich oder schlechter.
 - **Fertig** ist eine App bei mindestens 9 im Design, 9 gesamt und allen Mindestwerten.
+
+- **Eigene Vorteile zählen zum Soll:** Jede App braucht drei bis fünf klare Vorteile gegenüber dem Marktführer, davon mindestens zwei gebaut und geprüft, bevor sie fertig ist. Sie stehen mit Abnahme in `VORTEILE.md`.
 
 ## 4. Ablauf je App
 

@@ -24,8 +24,9 @@ Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive �
 2. Diese Datei.
 3. `pruefung-apps/ABLAUF.md`: Stand der Prüfrunden je App (richtig, stabil, Design).
 4. `FUNKTION_STAND.md`: Stand des Funktionsumbaus je App samt nächstem Schritt; Kriterien in `FUNKTION_MESSWERTE.md`, Aufträge und Testskript in `werkzeuge/funktion/`.
-5. `FUNKTION_ENTSCHEIDUNGEN.md` und `FUER_NIELS_AM_ENDE.md`: was ein Ja des Inhabers braucht. Ohne Ja nicht tun, nicht warten, weiterarbeiten.
-6. Design: `docs/design/DESIGN_ARBEITSANWEISUNG.md` und `design-elemente/SOLL_IST.md`.
+5. `design-elemente/VORTEILE.md`: Schwächen des Marktführers, Platz 2 und 3, drei bis fünf eigene Vorteile je App mit Abnahme. **Nächster Bauschritt nach den offenen Mac-Tests:** je App zuerst die Vorteile mit Aufwand „klein“, dann „mittel“.
+6. `FUNKTION_ENTSCHEIDUNGEN.md` und `FUER_NIELS_AM_ENDE.md`: was ein Ja des Inhabers braucht. Ohne Ja nicht tun, nicht warten, weiterarbeiten.
+7. Design: `docs/design/DESIGN_ARBEITSANWEISUNG.md` und `design-elemente/SOLL_IST.md`.
 
 ## Leitstand (eine Seite für alles, gleich in beiden Zugängen)
 

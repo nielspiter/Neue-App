@@ -47,6 +47,6 @@ apps = [x for x in json.load(open(HIER + '/daten.json')) if x['k'] == 'app']
 with ThreadPoolExecutor(8) as ex: neu = [x for x in ex.map(app, apps) if x]
 for n, name, w in neu: ANS[n] = w; print('neu:', name, w[1], 'Bilder,', w[0])
 json.dump(ANS, open(HIER + '/ansichten.json', 'w'))
-for q, z in (('vorlage.html', 'index.html'), ('daten.json', 'daten.json'), ('ansichten.json', 'ansichten.json')): shutil.copy(f'{HIER}/{q}', f'{ZIEL}/{z}')
+for q, z in (('vorlage.html', 'index.html'), ('daten.json', 'daten.json'), ('ansichten.json', 'ansichten.json'), ('vorteile.json', 'vorteile.json')): shutil.copy(f'{HIER}/{q}', f'{ZIEL}/{z}')
 if not os.path.exists(ZIEL + '/weitere.json'): print('FEHLT: weitere.json (Inhalt aus Drive „05 Weitere Softwareprojekte“, siehe README)')
 print('Hochladen:', *sorted(os.path.relpath(os.path.join(p, f), ZIEL) for p, _, fs in os.walk(ZIEL) for f in fs))

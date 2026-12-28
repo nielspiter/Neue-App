@@ -8,6 +8,7 @@ Claude-Seiten sind privat und nur im eigenen Konto zu öffnen. Deshalb hat jeder
 ## Dateien
 - `vorlage.html` – die Seite (Texte, Zeitplan, Aussehen). Änderungen nur hier, nie nur in der fertigen Seite.
 - `daten.json` – Stand je App: `st` (fertig, pruef, rot, wartet, aktiv), `lage` Kurzsatz, `er` erreicht, `fo` Funktion offen, `de` Design, `note`+`na` Noten und Herkunft (b = drei blinde Prüfer, e = einer, v = vor dem Umbau), `te` Tests, `ph` Fotos, `zt` geschätzt fertig, `w` fünf Schritte (Funktion, Tests, Fotos, Design, Testversion).
+- `vorteile.json` – Schwächen der Marktführer, Platz 2 und 3, eigene Vorteile, Weggelassenes je App; Quelle für `../design-elemente/VORTEILE.md`. Beide baut `../werkzeuge/wettbewerb/bau.py`. Ist ein Vorteil gebaut und geprüft: `stand` auf „vorhanden“ setzen.
 - `ansichten.json` – Titelbild je App (macht `bilder.py`).
 - `bilder.py` – holt den neuesten Fotosatz je App und baut die Seite.
 - `weitere.json` – die übrigen Softwareprojekte. **Nicht hier ablegen** (Repo ist öffentlich): Inhalt steht in Drive „Zentrale/05 Weitere Softwareprojekte“, Format `[{"name":"…","stand":"…","bilder":"Link oder leer"}]`.
