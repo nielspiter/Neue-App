@@ -5,7 +5,8 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 
 ## Funktion FM3 (28.12.2026)
 - „Bei anderen Shops suchen“ in den Angaben einer Wache (`Sources/Nachbarsuche.swift`): öffnet Google im Browser, ohne Partner-Kennung.
-  Innerhalb einer Stunde geteilte Seiten kommen als weiterer Shop zu dieser Wache; „Anderes Produkt“ macht es rückgängig.
+  Alle innerhalb einer Stunde geteilten Seiten kommen als weitere Shops zu dieser Wache, auch nacheinander (`Nachbarsuche.nimm`);
+  „Anderes Produkt“ macht es rückgängig und beendet die Suche.
 - FM1 und FM2 (Preisdatenquelle, Verlauf) brauchen den Inhaber.
 
 ## Stand

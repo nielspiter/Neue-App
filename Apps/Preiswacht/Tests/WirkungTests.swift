@@ -311,6 +311,42 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(w.links.count, 1)
     }
 
+    /// FM3: Shop B teilen, LimitBell öffnen, Shop C teilen: Beide gehören zur gesuchten Wache, bei voller Gratis-Liste.
+    func testEveryPageSharedWithinTheHourJoinsTheWatch() async throws {
+        let c = try container()
+        let context = c.mainContext
+        let suite = "test.suche.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let f = fetcher(["https://a.example/p": page("200.00"), "https://b.example/x": page("190.00"), "https://c.example/y": page("180.00")])
+        for i in 1...2 { context.insert(Watch(title: "Andere \(i)", shop: "", price: 10, source: .manual)) }
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web, targetPrice: 160)
+        context.insert(w)
+        try context.save()
+        let now = Date()
+        let ohne = await Nachbarsuche.nimm(["https://b.example/x"], context: context, fetcher: f, now: now, defaults: store)
+        XCTAssertNil(ohne, "ohne Suche keine Zuordnung")
+        Nachbarsuche.merke(w.uuid, now: now, defaults: store)
+        let ersterFund = await Nachbarsuche.nimm(["https://b.example/x"], context: context, fetcher: f, now: now.addingTimeInterval(60), defaults: store)
+        let erster = try XCTUnwrap(ersterFund)
+        XCTAssertEqual(erster.links, ["https://b.example/x"])
+        let zweiterFund = await Nachbarsuche.nimm(["https://c.example/y"], context: context, fetcher: f, now: now.addingTimeInterval(600), defaults: store)
+        let zweiter = try XCTUnwrap(zweiterFund)
+        XCTAssertEqual(zweiter.links, ["https://c.example/y"])
+        XCTAssertEqual(w.links.count, 3)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Watch>()), 3)
+        let nochmal = await Nachbarsuche.nimm(["https://c.example/y"], context: context, fetcher: f, now: now.addingTimeInterval(700), defaults: store)
+        XCTAssertEqual(nochmal?.links, [], "schon bekannt: weder doppelt noch eine eigene Wache")
+        let zuSpaet = await Nachbarsuche.nimm(["https://d.example/z"], context: context, fetcher: f, now: now.addingTimeInterval(3700), defaults: store)
+        XCTAssertNil(zuSpaet)
+        // „Anderes Produkt“ beim zweiten Fund nimmt nur diesen weg; beim ersten geht der zweite nicht verloren.
+        XCTAssertEqual(zweiter.trenne(), ["https://c.example/y"])
+        XCTAssertEqual(w.links.count, 2)
+        XCTAssertTrue(w.addLink("https://c.example/y"))
+        XCTAssertEqual(erster.trenne(), ["https://b.example/x", "https://c.example/y"])
+        XCTAssertEqual(w.links.map(\.urlString), erster.vorher.links.map(\.urlString))
+    }
+
     /// FM3: Der Such-Link trägt nur den Produktnamen, und die Suche gilt eine Stunde.
     func testSearchLinkCarriesOnlyTheNameAndExpires() throws {
         let w = Watch(title: " Leuchte A+ & Co ", shop: "a.example", price: 80, source: .manual)

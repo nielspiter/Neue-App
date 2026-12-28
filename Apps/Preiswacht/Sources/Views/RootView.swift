@@ -159,11 +159,8 @@ struct RootView: View {
         guard !new.isEmpty || !waiting.isEmpty else { return }
         UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
         if !new.isEmpty { nav.tab = .watch }
-        if !new.isEmpty, let gesucht = gesuchteWache() {
-            Nachbarsuche.vergiss()
-            let vorher = gesucht.jetzigerStand
-            let hinzu = await WatchService.adoptFound(new, for: gesucht, context: context)
-            if !hinzu.isEmpty { fund = Fund(watch: gesucht, name: gesucht.name, vorher: vorher, links: hinzu) }
+        if !new.isEmpty, let neuer = await Nachbarsuche.nimm(new, context: context) {
+            if !neuer.links.isEmpty { fund = neuer }
             await alsEigeneWachen(waiting, neu: [])
         } else {
             await alsEigeneWachen(waiting + new, neu: new)
@@ -180,20 +177,12 @@ struct RootView: View {
         if left.contains(where: { neu.contains($0) }) { Kasse.shared.offen = true }
     }
 
-    /// Die Wache, für die der Nutzer zuletzt gesucht hat, solange es sie noch gibt.
-    private func gesuchteWache() -> Watch? {
-        guard let id = Nachbarsuche.ziel() else { return nil }
-        let alle = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
-        return alle.first { $0.uuid == id && !$0.archived && !$0.isPurchased }
-    }
-
-    /// Die geteilte Seite war doch ein anderes Produkt: Die Wache wird wie vorher, der Link bekommt eine eigene.
+    /// Die geteilte Seite war doch ein anderes Produkt: Die Wache wird wie vorher, der Link bekommt eine eigene. Damit endet auch die Suche.
     private func trenne(_ f: Fund) async {
-        if f.watch.modelContext != nil, !f.watch.isDeleted {
-            f.watch.zurueck(auf: f.vorher)
-            try? context.save()
-        }
-        await alsEigeneWachen(f.links, neu: f.links)
+        Nachbarsuche.vergiss()
+        let links = f.trenne()
+        try? context.save()
+        await alsEigeneWachen(links, neu: links)
     }
 }
 

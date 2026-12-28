@@ -117,7 +117,9 @@ final class PreiswachtTests: XCTestCase {
         XCTAssertEqual(PriceRules.shippingValue("0"), 0)
         XCTAssertEqual(PriceRules.shippingValue("0,00"), 0)
         XCTAssertNil(PriceRules.shippingValue(""))
-        XCTAssertNil(PriceRules.shippingValue("frei"))
+        // Seit Runde 16 heißt „frei“ ausdrücklich kostenlos; mit einer Bedingung bleibt es offen.
+        XCTAssertEqual(PriceRules.shippingValue("frei"), 0)
+        XCTAssertNil(PriceRules.shippingValue("frei ab 50 €"))
         XCTAssertEqual(PriceRules.target(from: 200, percentOff: 0.05), 190)
         XCTAssertEqual(PriceRules.target(from: 199.99, percentOff: 0.10), 179.99, accuracy: 0.001)
         XCTAssertEqual(PriceRules.target(from: 80, percentOff: 0.15), 68)
