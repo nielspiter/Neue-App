@@ -315,3 +315,13 @@ Z5 Suppengemüse, Hühnerbrühe, Fleischbrühe, Mirepoix → Sellerie „möglic
 Z6 readFor wird bei Personenwechsel überschrieben (CheckResultView.swift:112-117) → nur beim Sichern setzen.
 Z7 Zwei Sorten mit gleichem KI-Namen: nur neueste erinnert (Models.swift:726-741) → Erinnerung je Zeile, wenn Zutaten < 50 % gleich.
 Daten: readForID/readForName lieber String? (Umstellung alter Datenbank sicherer, wie formatVersion: Int?).
+
+# Spurenfrei Nachprüfung Lauf 13 · Funktion (frischer Prüfer, Stand 52841d18c, CI grün 200 Tests)
+Bestanden: P1, P2, P5–P7, Z1, Z3, Z4, Z5 (genannte Wörter), Z6, Daten, Sicherheit. Teilweise: Z2, Z7. Inhaber: P3, P4 (Proxy), P8 (Name).
+Prüfer-Urteil: aus Funktions-Sicht einreichbar, sobald Inhaber-/Steuerungspunkte erledigt (P3, P4, P8, Fach-Gegenlesen, Messlauf, Freigabe Messlatte 3.1 Nr. 11). AB1, AB2 vorher beheben (nicht blockierend).
+Nachbau py29: 7148 Proben, 0 verloren.
+AB1 „Erneut prüfen“ bleibt nach Rezepturänderung (< 50 % gleich, neue Zeile) für immer bei der alten Zeile (Models.swift:717, :733; Test :3822-3825) → bei recheckedLater Fälligkeit nach neuester Prüfung gleicher Marke+Name.
+AB2 Fundstelle im Foto: Texterkennung jetzt auf 2048 px statt Original (PhotoSpotView.swift:109, :239) → Kleingedrucktes (≈ 7–9 px x-Höhe) schlechter gefunden → find auf Originalbild (abseits Hauptthread), nur Anzeige 2048 px; Koordinaten sind Anteile.
+AB3 Sellerie „möglich“ auch: Hühnerfond, Rinderfond, Kalbsfond, Wildfond, Knochenbrühe, Rinderkraftbrühe/Kraftbrühe, Hühnersuppe, chicken bouillon, bone broth; fremdsprachig bouillon de poulet, brodo di pollo, caldo de pollo, kippenbouillon, rosół (Detector.swift:354; „fond“ mit Ausnahme Fischfond/fondant/Fondue).
+AB4 Zwei echte Sorten gleicher Marke+Name: ältere heißt „Ältere Rezeptur – neu geprüft“ → neutral „Gleicher Name, andere Zutaten – zuletzt am … geprüft“ (ShieldView.swift:511, ShelfView.swift:220).
+Empfehlung vor erstem Release: VersionedSchema + SchemaMigrationPlan (SpurenfreiApp.swift:30), Test notesReadForOnlyOnSave prüft nur Konstante.
