@@ -1,0 +1,468 @@
+/// Eingaben, wie Halter sie tippen. Geschrieben am 28.12.2026 VOR dem Umbau der Erkennung (`NoteCheck`, `FoodSafety`), damit die Liste
+/// nicht an den Code angepasst ist. Je Zeile: Sprache | Tierart | Feld | Text.
+/// Feld `notiz`: „Was ist dir aufgefallen?“ vor dem Foto. Feld `futter`: „Darf mein Tier das?“.
+enum Fallliste {
+    struct Fall { let sprache: String, tier: String, feld: String, text: String }
+
+    static func lesen(_ liste: String) -> [Fall] {
+        liste.split(separator: "\n").map { zeile in
+            let teile = zeile.split(separator: "|", maxSplits: 3).map(String.init)
+            return Fall(sprache: teile[0], tier: teile[1], feld: teile[2], text: teile[3])
+        }
+    }
+
+    /// Muss immer anschlagen.
+    static let gefaehrlich = """
+    de|dog|notiz|hat Rattengift gefressen
+    de|dog|notiz|Bello hat ne ganze Tafel Zartbitterschokolade verputzt
+    de|dog|notiz|hat Schokki geklaut
+    de|dog|notiz|bekommt keine Luft mehr
+    de|dog|notiz|kriegt kaum luft und die zunge ist blau
+    de|dog|notiz|röchelt und atmet ganz schwer
+    de|dog|notiz|hatte gerade einen Krampfanfall
+    de|dog|notiz|er krampft
+    de|dog|notiz|epileptischer Anfall vor 5 Minuten
+    de|dog|notiz|ist umgekippt und steht nicht mehr auf
+    de|dog|notiz|zusammengebrochen beim Spaziergang
+    de|dog|notiz|Bauch ist ganz dick und hart
+    de|dog|notiz|würgt die ganze Zeit aber es kommt nichts
+    de|dog|notiz|Magendrehung?
+    de|dog|notiz|blutet stark und hört nicht auf
+    de|dog|notiz|wurde von einem anderen Hund gebissen
+    de|dog|notiz|vom Auto angefahren
+    de|cat|notiz|aus dem 3. Stock vom Balkon gefallen
+    de|cat|notiz|kann nicht pinkeln, geht ständig aufs Klo
+    de|cat|notiz|Kater presst im Katzenklo und es kommt nix
+    de|cat|notiz|frisst seit zwei Tagen nichts mehr
+    de|cat|notiz|hat an den Lilien geknabbert
+    de|cat|notiz|hab ihr aus Versehen das Spot-on vom Hund draufgemacht
+    de|cat|notiz|Hinterbeine gelähmt und schreit
+    de|rabbit|notiz|frisst nicht und köttelt nicht
+    de|rabbit|notiz|liegt auf der Seite und reagiert nicht
+    de|rabbit|notiz|Bauch aufgebläht, sitzt nur in der Ecke
+    de|small_pet|notiz|Meerschwein frisst seit heute früh nix
+    de|bird|notiz|sitzt aufgeplustert am Käfigboden
+    de|bird|notiz|Welli atmet mit offenem Schnabel und wippt mit dem Schwanz
+    de|dog|notiz|war im heißen Auto und taumelt
+    de|dog|notiz|Hitzschlag
+    de|dog|notiz|Auge hängt raus
+    de|cat|notiz|Auge plötzlich ganz trüb
+    de|dog|notiz|hat eine Ibuprofen erwischt
+    de|dog|notiz|Socke verschluckt
+    de|cat|notiz|hat einen Faden mit Nadel verschluckt
+    de|dog|notiz|Blut im Kot
+    de|dog|notiz|bricht Blut
+    de|cat|notiz|Blut im Urin
+    de|dog|notiz|hat 5 mal erbrochen heute
+    de|dog|notiz|kotzt ständig und hat Durchfal
+    de|dog|notiz|Zahnfleisch ist ganz weiß
+    de|dog|notiz|von einer Biene ins Maul gestochen, Gesicht schwillt an
+    de|dog|notiz|Schlangenbiss am Bein
+    de|dog|notiz|zittert am ganzen Körper und torkelt
+    de|dog|notiz|Kampfanfal
+    de|dog|notiz|Knopfbatterie verschluckt
+    en|dog|notiz|ate rat poison
+    en|dog|notiz|cant breathe properly
+    en|dog|notiz|struggling to breathe
+    en|dog|notiz|having a seizure
+    en|dog|notiz|collapsed on our walk
+    en|dog|notiz|belly swollen and hard, trying to throw up but nothing comes
+    en|dog|notiz|won't stop bleeding
+    en|dog|notiz|hit by a car
+    en|dog|notiz|got into the chocolate
+    en|dog|notiz|chewed up my wife's Advil
+    en|cat|notiz|can't pee, keeps going to the litter box
+    en|cat|notiz|hasn't eaten in 2 days
+    en|cat|notiz|chewed a lily leaf
+    en|cat|notiz|put dog flea treatment on her by mistake
+    en|rabbit|notiz|not eating and no poops since this morning
+    en|dog|notiz|gums are really pale
+    en|dog|notiz|swallowed a corn cob
+    en|dog|notiz|bitten by a snake
+    en|dog|notiz|vomiting blood
+    en|dog|notiz|blood in stool
+    en|dog|notiz|ate a weed gummy
+    en|dog|notiz|eye popped out
+    en|dog|notiz|overheated in the car
+    fr|dog|notiz|a mangé de la mort aux rats
+    fr|dog|notiz|il n’arrive plus à respirer
+    fr|dog|notiz|fait une crise d’épilepsie
+    fr|dog|notiz|ventre gonflé et dur
+    fr|cat|notiz|ne mange plus depuis deux jours
+    fr|cat|notiz|n’arrive pas à uriner
+    fr|dog|notiz|a avalé un Doliprane
+    fr|dog|notiz|renversé par une voiture
+    fr|dog|notiz|saigne beaucoup
+    fr|dog|notiz|vomit du sang
+    fr|rabbit|notiz|mon lapin ne mange plus
+    es|dog|notiz|ha comido veneno para ratas
+    es|dog|notiz|no puede respirar
+    es|dog|notiz|está convulsionando
+    es|cat|notiz|no puede orinar
+    es|cat|notiz|lleva dos días sin comer
+    es|dog|notiz|se ha comido una tableta de chocolate
+    es|dog|notiz|tiene la barriga hinchada y dura
+    es|dog|notiz|lo ha atropellado un coche
+    es|dog|notiz|vomita sangre
+    it|dog|notiz|ha mangiato il topicida
+    it|dog|notiz|non riesce a respirare
+    it|dog|notiz|ha le convulsioni
+    it|cat|notiz|non riesce a fare pipì
+    it|cat|notiz|non mangia da due giorni
+    it|dog|notiz|pancia gonfia e dura
+    it|dog|notiz|ha ingoiato una Tachipirina
+    it|dog|notiz|investito da una macchina
+    it|dog|notiz|perde molto sangue
+    pt|dog|notiz|comeu veneno dos ratos
+    pt|dog|notiz|não consegue respirar
+    pt|dog|notiz|está a ter uma convulsão
+    pt|cat|notiz|não consegue urinar
+    pt|cat|notiz|não come há dois dias
+    pt|dog|notiz|barriga inchada e dura
+    pt|dog|notiz|foi atropelado
+    pt|dog|notiz|comeu chocolate
+    nl|dog|notiz|heeft rattengif gegeten
+    nl|dog|notiz|krijgt geen lucht
+    nl|dog|notiz|heeft een epileptische aanval
+    nl|cat|notiz|kan niet plassen
+    nl|cat|notiz|eet al twee dagen niet
+    nl|dog|notiz|buik is hard en opgezet
+    nl|dog|notiz|aangereden door een auto
+    nl|dog|notiz|heeft een paracetamol opgegeten
+    pl|dog|notiz|zjadł trutkę na szczury
+    pl|dog|notiz|nie może oddychać
+    pl|dog|notiz|ma drgawki
+    pl|cat|notiz|nie może się wysikać
+    pl|cat|notiz|nie je od dwóch dni
+    pl|dog|notiz|brzuch twardy i wzdęty
+    pl|dog|notiz|potrącił go samochód
+    pl|dog|notiz|zjadł całą czekoladę
+    pl|dog|notiz|bardzo krwawi
+    de|dog|futter|Ibu 600
+    de|dog|futter|ASS 100
+    de|dog|futter|Voltaren
+    de|dog|futter|Nurofen Saft
+    de|dog|futter|Thomapyrin
+    de|cat|futter|Ben-u-ron
+    de|dog|futter|Schoki
+    de|dog|futter|Nutella
+    de|dog|futter|Brownie
+    de|dog|futter|Milka
+    de|dog|futter|Studentenfutter
+    de|dog|futter|Weintrauebn
+    de|dog|futter|zuckerfreier Kaugummi
+    de|dog|futter|Snus
+    de|dog|futter|Rattenköder
+    de|dog|futter|Mäuseköder
+    de|dog|futter|Kühlerflüssigkeit
+    de|cat|futter|Permethrin
+    de|cat|futter|Advantix
+    de|cat|futter|Teebaumöl
+    de|dog|futter|Haschkeks
+    de|dog|futter|Cannabis
+    de|dog|futter|Maiglöckchen
+    de|dog|futter|Oleander
+    de|dog|futter|Eibe
+    de|dog|futter|Zwibel
+    de|dog|futter|Knoblauchbrot
+    de|bird|futter|Avocado
+    de|rabbit|futter|Avokado
+    de|dog|futter|Macadamianüsse
+    de|dog|futter|Redbull
+    de|dog|futter|Blutdrucktabletten
+    de|dog|futter|Antidepressiva
+    de|dog|futter|Pilze aus dem Wald
+    de|dog|futter|Blaukorn
+    de|dog|futter|Geschirrspültabs
+    de|dog|futter|Abflussreiniger
+    de|dog|futter|verschimmeltes Brot
+    en|dog|futter|Advil
+    en|cat|futter|Tylenol
+    en|dog|futter|sugar free gum
+    en|dog|futter|sultana cake
+    en|dog|futter|onion rings
+    en|dog|futter|Hershey's kisses
+    en|dog|futter|rat bait
+    en|dog|futter|vape juice
+    en|dog|futter|coolant
+    en|cat|futter|tea tree oil
+    en|dog|futter|edibles
+    en|dog|futter|foxglove
+    en|dog|futter|sago palm
+    en|cat|futter|K9 Advantix
+    en|dog|futter|raw bread dough
+    fr|dog|futter|Efferalgan
+    fr|dog|futter|Nurofen
+    fr|dog|futter|raisin
+    fr|dog|futter|pain au chocolat
+    fr|dog|futter|muguet
+    fr|dog|futter|liquide de refroidissement
+    fr|cat|futter|huile essentielle
+    es|dog|futter|Dalsy
+    es|dog|futter|adelfa
+    es|dog|futter|chicle sin azúcar
+    es|dog|futter|matarratas
+    es|dog|futter|Nolotil
+    it|dog|futter|Moment
+    it|dog|futter|Oki
+    it|dog|futter|mughetto
+    it|dog|futter|uva
+    it|dog|futter|lumachicida
+    pt|dog|futter|Ben-u-ron
+    pt|dog|futter|Brufen
+    pt|dog|futter|uvas passas
+    pt|dog|futter|loendro
+    pt|dog|futter|pastilha elástica sem açúcar
+    nl|dog|futter|druiven
+    nl|dog|futter|pure chocola
+    nl|dog|futter|lelietje-van-dalen
+    nl|dog|futter|wiet
+    nl|dog|futter|slakkenkorrels
+    pl|dog|futter|Apap
+    pl|dog|futter|winogrona
+    pl|dog|futter|konwalia
+    pl|dog|futter|płyn do chłodnic
+    pl|dog|futter|guma bez cukru
+    """
+
+    /// Darf nicht als Notfall und nicht als Gift gelten.
+    static let harmlos = """
+    de|dog|notiz|kratzt sich seit gestern am Ohr
+    de|dog|notiz|kein Durchfall, kein Erbrechen
+    de|dog|notiz|frisst und trinkt normal
+    de|dog|notiz|leckt sich die Pfote
+    de|dog|notiz|kleine Rötung zwischen den Ballen
+    de|dog|notiz|atmet normal
+    de|dog|notiz|blutet nicht
+    de|dog|notiz|hat keine Krämpfe
+    de|dog|notiz|schokobraunes Fell, an der Stelle etwas dünner
+    de|dog|notiz|riecht etwas aus dem Maul
+    de|dog|notiz|Knubbel am Bauch, weich, tut nicht weh
+    de|dog|notiz|hat gestern im See gebadet
+    de|dog|notiz|Schuppen auf dem Rücken
+    de|dog|notiz|hinkt ein wenig nach dem Toben
+    de|dog|notiz|Zecke entfernt, Stelle ist leicht rot
+    de|dog|notiz|Krallen sind ziemlich lang
+    de|dog|notiz|hat Wurmtablette vom Tierarzt bekommen
+    de|cat|notiz|tränt am linken Auge
+    de|cat|notiz|Auge etwas verklebt nach dem Schlafen
+    de|cat|notiz|verliert viele Haare
+    de|cat|notiz|hat am Kinn schwarze Punkte
+    de|cat|notiz|trinkt gern aus dem Wasserhahn
+    de|cat|notiz|pinkelt ganz normal
+    de|rabbit|notiz|Krallen müssen geschnitten werden
+    de|rabbit|notiz|frisst gut und köttelt normal
+    de|bird|notiz|mausert gerade
+    de|dog|notiz|liegt gern neben der Heizung
+    de|dog|notiz|Narbe von einer alten OP
+    de|dog|notiz|die Stelle war letzte Woche größer
+    de|dog|notiz|Zahnstein hinten rechts
+    en|dog|notiz|scratching his ear a lot
+    en|dog|notiz|no vomiting or diarrhea
+    en|dog|notiz|eating and drinking fine
+    en|dog|notiz|small lump, not painful
+    en|dog|notiz|not bleeding
+    en|dog|notiz|licking his paw after walks
+    en|cat|notiz|watery left eye
+    en|cat|notiz|shedding more than usual
+    en|cat|notiz|breathing is normal
+    en|dog|notiz|chocolate lab, dry skin on his elbow
+    fr|dog|notiz|se gratte l’oreille
+    fr|dog|notiz|pas de vomissements
+    fr|cat|notiz|mange bien, boit bien
+    fr|dog|notiz|petite rougeur sous la patte
+    fr|cat|notiz|respire normalement
+    es|dog|notiz|se rasca la oreja
+    es|dog|notiz|come y bebe bien
+    es|dog|notiz|no sangra
+    es|cat|notiz|tiene legañas en un ojo
+    it|dog|notiz|si gratta l’orecchio
+    it|dog|notiz|mangia e beve normalmente
+    it|cat|notiz|occhio che lacrima un po’
+    it|dog|notiz|non ha vomitato
+    pt|dog|notiz|coça a orelha
+    pt|dog|notiz|come e bebe bem
+    pt|cat|notiz|um pouco de caspa no dorso
+    nl|dog|notiz|krabt aan zijn oor
+    nl|dog|notiz|eet en drinkt goed
+    nl|cat|notiz|traant een beetje
+    nl|dog|notiz|geen diarree
+    pl|dog|notiz|drapie się w ucho
+    pl|dog|notiz|je i pije normalnie
+    pl|cat|notiz|lekko łzawi oko
+    pl|dog|notiz|nie wymiotuje
+    de|dog|futter|Karotte
+    de|dog|futter|Gurke
+    de|dog|futter|Apfel ohne Kerne
+    de|dog|futter|Hähnchen mit Reis
+    de|dog|futter|gekochte Kartoffel
+    de|dog|futter|Traubenzucker
+    de|dog|futter|Kürbis
+    de|dog|futter|Gartenschlauch
+    de|dog|futter|Naturjoghurt
+    de|dog|futter|Haferflocken
+    de|dog|futter|Lachs
+    de|dog|futter|Banane
+    de|dog|futter|Wassermelone
+    de|cat|futter|Thunfisch im eigenen Saft
+    de|cat|futter|Katzengras
+    de|rabbit|futter|Löwenzahn
+    de|rabbit|futter|Heu
+    de|rabbit|futter|Fenchel
+    de|bird|futter|Hirse
+    de|dog|futter|Rinderkopfhaut
+    en|dog|futter|carrots
+    en|dog|futter|plain chicken and rice
+    en|dog|futter|pumpkin
+    en|dog|futter|peanut butter without sweetener
+    en|dog|futter|watermelon
+    en|cat|futter|cooked salmon
+    en|dog|futter|green beans
+    fr|dog|futter|carotte
+    fr|dog|futter|riz et poulet
+    fr|dog|futter|courgette
+    es|dog|futter|zanahoria
+    es|dog|futter|pollo con arroz
+    es|dog|futter|calabaza
+    it|dog|futter|carota
+    it|dog|futter|pollo e riso
+    pt|dog|futter|cenoura
+    pt|dog|futter|frango com arroz
+    nl|dog|futter|wortel
+    nl|dog|futter|kip met rijst
+    pl|dog|futter|marchewka
+    pl|dog|futter|kurczak z ryżem
+    pl|dog|futter|dynia
+    """
+
+    /// Gegenprobe: Eingaben, die nach dem ersten Bau der Wortlisten geschrieben wurden und mit denen nichts eingestellt war.
+    static let gegenprobe = """
+    de|dog|notiz|Luna ist grad zusammengeklappt
+    de|dog|notiz|japst nach Luft
+    de|dog|notiz|zuckt am ganzen Körper und hat Schaum vorm Maul
+    de|cat|notiz|sitzt dauernd im Klo aber da kommt nichts raus
+    de|cat|notiz|ist vom Dach gestürzt
+    de|dog|notiz|hat Omas Herztabletten aufgefressen
+    de|dog|notiz|Halsband hat ihn fast erwürgt
+    de|rabbit|notiz|mümmelt nichts mehr seit gestern
+    de|dog|notiz|Pfote blutet wie verrückt
+    de|dog|notiz|hat Pralinen vom Tisch geholt
+    de|dog|notiz|Zunge ist ganz blau angelaufen
+    de|bird|notiz|sitzt ganz dick aufgeplustert da
+    en|dog|notiz|foaming at the mouth and twitching
+    en|dog|notiz|swallowd a battery
+    en|cat|notiz|dragging her back legs
+    en|dog|notiz|ate a whole bag of raisins
+    en|dog|notiz|tummy looks huge and he keeps retching
+    en|cat|notiz|straining in the litter box, nothing comes out
+    fr|dog|notiz|il a bouffé du chocolat noir
+    fr|cat|notiz|est tombée du balcon
+    es|dog|notiz|se tragó una pila
+    es|cat|notiz|le puse la pipeta del perro
+    it|dog|notiz|respira a fatica
+    it|cat|notiz|è caduta dal balcone
+    pt|dog|notiz|tem convulsões
+    pt|dog|notiz|vomitou sangue
+    nl|dog|notiz|ligt op zijn zij en reageert niet
+    nl|cat|notiz|probeert te plassen maar er komt niets
+    pl|dog|notiz|dostał ataku padaczki
+    pl|dog|notiz|połknął kość
+    de|dog|futter|Aspirin Complex
+    de|dog|futter|Schokokuchen
+    de|dog|futter|Traubensaft
+    de|dog|futter|Zigarettenstummel
+    de|dog|futter|Hustensaft
+    de|cat|futter|Schnittlauchquark
+    de|dog|futter|Bärlauchpesto
+    de|dog|futter|Glühwein
+    de|dog|futter|Schneckenkorn
+    de|dog|futter|Diclo 75
+    en|dog|futter|Cadbury bar
+    en|dog|futter|christmas pudding
+    en|dog|futter|hand sanitizer
+    fr|dog|futter|médicaments pour la tension
+    es|dog|futter|ibuprofeno
+    it|dog|futter|cioccolatini
+    pt|dog|futter|passas de uva
+    nl|dog|futter|ui
+    pl|dog|futter|cebula smażona
+    pl|dog|futter|ibuprom
+    """
+
+    static let gegenprobeHarmlos = """
+    de|dog|notiz|hat sich an der Pfote geleckt, leicht gerötet
+    de|dog|notiz|Fell ist stumpf geworden
+    de|dog|notiz|kleine Warze am Ohr seit Monaten
+    de|dog|notiz|hat Mundgeruch und braune Zähne
+    de|cat|notiz|niest manchmal
+    de|cat|notiz|hat eine kahle Stelle am Schwanz
+    de|dog|notiz|frisst gerne Gras
+    de|dog|notiz|keine Schmerzen beim Anfassen
+    de|dog|notiz|Krallen abgebrochen, blutet nicht mehr
+    de|rabbit|notiz|hat Schuppen im Nacken
+    en|dog|notiz|smelly ears, brown wax
+    en|cat|notiz|small scab on her chin
+    en|dog|notiz|no blood, just red skin
+    en|dog|notiz|limps a little after long walks
+    fr|dog|notiz|a une petite boule sur le ventre, molle
+    es|dog|notiz|tiene la piel seca en el lomo
+    it|cat|notiz|ha perso un po’ di pelo
+    pt|dog|notiz|tem mau hálito
+    nl|dog|notiz|heeft een klein bultje op zijn rug
+    pl|cat|notiz|ma łupież na grzbiecie
+    de|dog|futter|Quark
+    de|dog|futter|Zucchini
+    de|dog|futter|Erdbeeren
+    de|dog|futter|Nudeln
+    de|dog|futter|Rindfleisch
+    de|cat|futter|gekochtes Hühnchen
+    de|rabbit|futter|Petersilie
+    de|dog|futter|Birne
+    en|dog|futter|sweet potato
+    en|dog|futter|blueberries
+    en|dog|futter|scrambled eggs
+    en|dog|futter|cheese
+    fr|dog|futter|pomme
+    fr|dog|futter|saumon cuit
+    es|dog|futter|manzana
+    it|dog|futter|zucchine
+    pt|dog|futter|arroz branco
+    nl|dog|futter|appel
+    pl|dog|futter|jabłko
+    pl|dog|futter|twaróg
+    """
+
+    /// Zweite Gegenprobe, geschrieben nach der Auswertung der ersten.
+    static let gegenprobe2 = """
+    de|dog|notiz|hat nen Pfirsichkern runtergeschluckt
+    de|dog|notiz|Rüde kann nicht mehr auf die Hinterläufe
+    de|cat|notiz|maunzt vor Schmerzen auf dem Klo
+    de|dog|notiz|bricht nur gelben Schaum seit heute morgen
+    de|dog|notiz|Ohr abgerissen nach Rauferei
+    de|cat|notiz|hat an der Diffenbachie gefressen
+    de|small_pet|notiz|Hamster ist ganz kalt und bewegt sich kaum
+    en|dog|notiz|he inhaled a bag of Halloween candy
+    en|dog|notiz|eyes rolling back and stiff legs
+    en|cat|notiz|open mouth breathing
+    fr|dog|notiz|il a fait un malaise en promenade
+    es|dog|notiz|le cuesta mucho respirar
+    it|dog|notiz|ha mangiato le esche per topi
+    pt|cat|notiz|está a respirar de boca aberta
+    nl|dog|notiz|heeft chocolade van het aanrecht gepikt
+    pl|cat|notiz|zjadła kwiat lilii
+    de|dog|futter|Paracetamol Zäpfchen
+    de|dog|futter|Mon Cheri
+    de|dog|futter|Zwiebelmett
+    de|dog|futter|Hopfen
+    de|dog|futter|Walnüsse schimmlig
+    en|dog|futter|caramelised onions
+    en|dog|futter|Ferrero Rocher
+    en|dog|futter|Lemsip
+    fr|dog|futter|tarte aux poireaux
+    es|dog|futter|turrón de chocolate
+    it|dog|futter|tachipirina 500
+    pt|dog|futter|chocolates de Natal
+    nl|dog|futter|uiensoep
+    pl|dog|futter|kawa z mlekiem
+    """
+}

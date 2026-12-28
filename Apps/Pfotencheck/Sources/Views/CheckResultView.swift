@@ -54,11 +54,15 @@ struct CheckResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("result.none.title")).font(AppFont.title).foregroundStyle(Palette.ink)
                 Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(AppFont.body).foregroundStyle(Palette.ink)
-                // Die eigenen Angaben gelten auch ohne brauchbares Foto.
-                if floor >= .today {
-                    DotLine(level: floor, text: floor.title)
-                    EmergencyActions()
+                // Die eigenen Angaben gelten auch ohne brauchbares Foto, und der Weg zum Notfall steht immer da.
+                let told = max(floor, Urgency(raw: analysis.urgency) == .emergency ? .emergency : .watch)
+                if told >= .today {
+                    DotLine(level: told, text: told.title)
+                } else {
+                    Text(T("result.none.emergency")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 }
+                EmergencyActions()
+                if session.flags.contains("poison") { PoisonHelpRow() }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,7 +112,7 @@ struct CheckResultView: View {
                 if level == .emergency { EmergencyActions() }
                 if isPoor { poorPhoto }
                 if !analysis.warningSigns.isEmpty { warnings }
-                TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [level.advice]) }
+                TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [Triage.advice(level, analysis: analysis)]) }
                     .padding(.top, 6)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -243,6 +247,8 @@ struct CheckResultView: View {
             Text(finding).font(AppFont.body).foregroundStyle(Palette.ink)
             if Triage.raisedByAnswers(analysis: analysis, floor: floor) {
                 Text(T("result.raised")).font(AppFont.body).foregroundStyle(Palette.ink)
+            } else if Triage.raisedByDoubt(analysis: analysis, floor: floor) {
+                Text(T("result.unsure")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -328,6 +334,10 @@ struct CheckResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VetDisclaimer()
+            // Auch bei „beobachten“: Der Notdienst ist nie mehr als einen Tipp entfernt.
+            if level < .emergency {
+                Button(T("emergency.find")) { openURL(Contact.emergencyMapURL) }.buttonStyle(QuietButtonStyle())
+            }
             if isDemo {
                 Text(T("result.demo")).font(AppFont.text(.footnote, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -344,6 +354,7 @@ struct CheckResultView: View {
         lines += analysis.observations.map { "– " + $0 }
         let answers = Triage.answersText(since: session.since, general: session.general, flags: session.flags.sorted().joined(separator: ","))
         if !answers.isEmpty { lines.append(answers) }
+        if !session.note.isEmpty { lines.append(T("report.ownNote", session.note)) }
         lines.append("")
         lines.append(T("result.vet") + ":")
         lines += analysis.vetQuestions.map { "– " + $0 }
@@ -360,6 +371,7 @@ struct CheckResultView: View {
         check.place(session)
         check.sinceRaw = session.since
         check.generalRaw = session.general
+        check.ownNote = NoteCheck.limited(session.note.trimmingCharacters(in: .whitespacesAndNewlines))
         check.flagsRaw = session.flags.sorted().joined(separator: ",")
         context.insert(check)
         if let original = session.followUpOf {

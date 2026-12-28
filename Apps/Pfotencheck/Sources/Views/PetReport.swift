@@ -57,6 +57,8 @@ enum PetReportPDF {
         blocks += checks.sorted { $0.date > $1.date }.map { AnyView(ReportCheck(check: $0, species: pet.species)) }
         if !pet.checkIns.isEmpty { blocks.append(AnyView(ReportMonthly(entries: Array(pet.checkIns.suffix(12).reversed())))) }
 
+        if !pet.careDates.isEmpty { blocks.append(AnyView(ReportDates(entries: pet.careDates))) }
+
         let width = page.width - 2 * margin
         // Als Bild mit doppelter Auflösung: Jeder Block bleibt ganz auf einer Seite.
         let images = blocks.compactMap { block -> UIImage? in
@@ -182,8 +184,25 @@ private struct ReportCheck: View {
         if !answers.isEmpty { out.append(answers) }
         out += (check.analysis?.observations ?? []).map { "– " + $0 }
         if check.bodyScore > 0 { out.append(T("report.body", check.bodyScore)) }
+        if !check.ownNote.isEmpty { out.append(T("report.ownNote", check.ownNote)) }
         if !check.note.isEmpty { out.append(T("report.note", check.note)) }
         return out
+    }
+}
+
+private struct ReportDates: View {
+    let entries: [CareDate]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Rectangle().fill(Color.black.opacity(0.2)).frame(height: 0.7).padding(.bottom, 6)
+            Text(T("care.title")).font(.system(size: 13, weight: .semibold))
+            ForEach(entries) { entry in
+                Text(entry.line).font(.system(size: 10.5))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(Color.black)
     }
 }
 

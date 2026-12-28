@@ -135,6 +135,10 @@ final class Pet {
     var anchorsJSON: String?
     /// Kennung des Fotos: Angetippte Stellen gelten nur für das Foto, auf dem getippt wurde.
     var portraitID: String = ""
+    /// Verstorben am; `nil` = lebt. Akte und Fotos bleiben, Erinnerungen und Vorschläge hören auf.
+    var passedAt: Date?
+    /// Impfungen, Wurmkuren und Termine (`CareDate`).
+    var careData: Data?
 
     init(name: String, species: Species, ageGroup: AgeGroup, lastCheckup: Date? = nil) {
         self.name = name
@@ -145,6 +149,11 @@ final class Pet {
 
     var species: Species { Species(raw: speciesRaw) }
     var ageGroup: AgeGroup { AgeGroup(raw: ageGroupRaw) }
+    var hasPassed: Bool { passedAt != nil }
+    var careDates: [CareDate] {
+        get { careData.flatMap { try? JSONDecoder().decode([CareDate].self, from: $0) } ?? [] }
+        set { careData = try? JSONEncoder().encode(newValue.sorted { $0.sortDate > $1.sortDate }) }
+    }
     var anchors: PetAnchors? {
         guard portrait != nil else { return nil }
         return anchorsJSON.flatMap { try? JSONDecoder().decode(PetAnchors.self, from: Data($0.utf8)) }
@@ -180,6 +189,9 @@ enum Weight {
     static func text(_ kilos: Double) -> String {
         kilos.formatted(.number.precision(.fractionLength(0...decimals(kilos))).grouping(.never).locale(AppLang.locale))
     }
+
+    /// Nur ein geändertes Feld ändert den Wert.
+    static func edited(_ text: String, loaded: String, stored: Double) -> Double { text == loaded ? stored : parse(text) ?? 0 }
 
     /// Für die Auswertung, immer mit Punkt.
     static func plain(_ kilos: Double) -> String {
@@ -217,7 +229,10 @@ enum MonthlyCheck {
         return now.timeIntervalSince(petCreated) >= 7 * 24 * 3600
     }
 
-    /// Auffälligkeiten als Text-Schlüssel, die wichtigste zuerst. Leer = nichts Auffälliges.
+    /// Einmalige Abweichungen: Sie werden benannt, aber erst ein Anhalten ist ein Grund für den Anruf.
+    static let mild: Set<String> = ["checkin.find.less", "checkin.find.more", "checkin.find.drinkingLess", "checkin.find.calmer", "checkin.find.restless", "checkin.find.weightSlight"]
+
+    /// Jede Abweichung als Text-Schlüssel, die wichtigste zuerst. Leer heißt: Alles war wie sonst.
     /// `fragile`: Kaninchen, Kleintiere und Vögel; weniger Appetit ist bei ihnen sofort ein Grund anzurufen.
     static func findings(_ checkIns: [CheckIn], fragile: Bool = false) -> [String] {
         guard let latest = checkIns.last else { return [] }
@@ -228,17 +243,28 @@ enum MonthlyCheck {
         if latest.drinking == "more" { result.append("checkin.find.drinking") }
         if latest.appetite == "less", previous?.appetite == "less" { result.append("checkin.find.appetite") }
         if latest.energy == "calmer", previous?.energy == "calmer" { result.append("checkin.find.energy") }
-        return result + weightFindings(checkIns)
+        if latest.appetite == "less", latest.energy != "calmer", previous?.appetite != "less" { result.append("checkin.find.less") }
+        if latest.energy == "calmer", latest.appetite != "less", previous?.energy != "calmer" { result.append("checkin.find.calmer") }
+        if latest.drinking == "less" { result.append("checkin.find.drinkingLess") }
+        if latest.appetite == "more" { result.append("checkin.find.more") }
+        if latest.energy == "restless" { result.append("checkin.find.restless") }
+        result += weightFindings(checkIns)
+        return result.filter { !mild.contains($0) } + result.filter { mild.contains($0) }
     }
 
     private static func weightFindings(_ checkIns: [CheckIn]) -> [String] {
-        guard let latest = checkIns.last else { return [] }
-        if latest.weightKg > 0,
-           let before = checkIns.dropLast().last(where: { $0.weightKg > 0 })?.weightKg,
-           abs(latest.weightKg - before) / before >= 0.1 {
-            return [latest.weightKg < before ? "checkin.find.weightDown" : "checkin.find.weightUp"]
-        }
-        return []
+        guard let latest = checkIns.last, latest.weightKg > 0 else { return [] }
+        let earlier = checkIns.dropLast().filter { $0.weightKg > 0 }
+        guard let before = earlier.last?.weightKg else { return [] }
+        // Langsamer Verlust fällt nur gegen den höchsten Wert der letzten zwölf Monate auf: 7 Prozent im Monat sind im halben Jahr ein Drittel.
+        // 10 Prozent ungewollter Verlust nennt die Leitlinie der AAHA als Warnzeichen; ab 5 Prozent wird die Abweichung schon benannt.
+        let year = earlier.filter { latest.date.timeIntervalSince($0.date) <= 366 * 24 * 3600 }.map(\.weightKg)
+        let highest = max(before, year.max() ?? before)
+        let loss = (highest - latest.weightKg) / highest
+        // Kleiner Spielraum gegen Rundung: 4,5 statt 5,0 kg sind genau 10 Prozent.
+        if loss >= 0.0999 { return ["checkin.find.weightDown"] }
+        if (latest.weightKg - before) / before >= 0.0999 { return ["checkin.find.weightUp"] }
+        return loss >= 0.0499 ? ["checkin.find.weightSlight"] : []
     }
 
     /// Neue Antwort anhängen. Ist die letzte keine drei Wochen her, ersetzt sie diese: Zweimal am selben Tag geantwortet
@@ -289,6 +315,10 @@ final class HealthCheck {
     var superseded: Bool = false
     /// Der Nutzer möchte an das Kontrollfoto erinnert werden.
     var wantsReminder: Bool = false
+    /// Eigene Worte vor dem Foto („Was ist dir aufgefallen?“).
+    var ownNote: String = ""
+    /// Das Tier ist verstorben: Der Eintrag bleibt lesbar, nichts steht mehr an. Rückgängig setzt es zurück.
+    var isResting: Bool = false
 
     init(date: Date = .now, pet: Pet?, area: BodyArea, urgency: Urgency, analysis: PetCheckAnalysis, photo: Data?) {
         self.date = date
@@ -329,14 +359,67 @@ final class HealthCheck {
 
     /// Kontrollfoto heute oder früher fällig (ganzer Kalendertag).
     func isFollowUpDue(now: Date = .now) -> Bool {
-        guard let followUpDate, !followUpDone, !superseded else { return false }
+        guard let followUpDate, !followUpDone, !superseded, !isResting else { return false }
         return Dates.days(from: now, to: followUpDate) <= 0
     }
 
     /// Noch etwas zu tun: Kontrollfoto offen oder Tierarzt empfohlen und noch nicht erledigt.
     var isOpen: Bool {
-        if superseded { return false }
+        if superseded || isResting { return false }
         if urgency >= .soon && !vetVisited { return true }
         return followUpDate != nil && !followUpDone
+    }
+}
+
+/// Impfung, Wurmkur oder Termin: was war, und wann laut Praxis das Nächste ansteht. Die App schlägt selbst keine Abstände vor.
+struct CareDate: Codable, Equatable, Identifiable {
+    enum Kind: String, Codable, CaseIterable { case vaccination, worming, visit }
+
+    var id = UUID()
+    var kind: Kind
+    /// Eigener Zusatz, z. B. „Tollwut“.
+    var name: String = ""
+    /// Zuletzt gegeben; `nil` = nicht eingetragen.
+    var last: Date?
+    /// Nächste Fälligkeit laut Praxis oder Termin.
+    var next: Date?
+    var reminds: Bool = false
+
+    var sortDate: Date { next ?? last ?? .distantPast }
+    var title: String { name.isEmpty ? T("care.kind.\(kind.rawValue)") : T("care.kind.\(kind.rawValue)") + ": " + name }
+    /// Brauchbar nur mit mindestens einem Datum.
+    var isUsable: Bool { last != nil || next != nil }
+
+    var detail: String {
+        var parts: [String] = []
+        if let last { parts.append(T("care.last", Dates.medium(last))) }
+        if let next { parts.append(T(kind == .visit ? "care.on" : "care.next", Dates.medium(next))) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Eine Zeile für den Bericht an die Praxis.
+    var line: String { title + ", " + detail }
+}
+
+/// Löschen und Verstorben: reine Regeln ohne Datenbank, damit sie prüfbar sind.
+enum RecordRules {
+    /// Ein Kontrollfoto wird gelöscht: Der frühere Check ist wieder offen, wenn ihn kein anderes Kontrollfoto abgelöst hat.
+    static func reopen(afterDeleting check: HealthCheck, in checks: [HealthCheck]) {
+        guard let original = check.followUpOfID, let earlier = checks.first(where: { $0.id == original }),
+              !checks.contains(where: { $0.id != check.id && $0.followUpOfID == original }) else { return }
+        earlier.followUpDone = false
+        earlier.superseded = false
+    }
+
+    /// „Ist gestorben“ und zurück. Es wird nichts gelöscht und nichts als erledigt markiert.
+    static func setPassed(_ date: Date?, pet: Pet, checks: [HealthCheck]) {
+        pet.passedAt = date
+        for check in checks where check.petID == pet.id { check.isResting = date != nil }
+    }
+
+    /// Ausgewählt ist das gewählte Tier, wenn es noch lebt, sonst das erste lebende.
+    static func selected(_ raw: String, of pets: [Pet]) -> Pet? {
+        let living = pets.filter { !$0.hasPassed }
+        return living.first { $0.id.uuidString == raw } ?? living.first
     }
 }

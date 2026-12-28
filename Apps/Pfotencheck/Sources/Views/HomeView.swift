@@ -9,7 +9,9 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @Query(sort: \Pet.createdAt) private var all: [Pet]
+    /// Auf Start geht es nur um lebende Tiere; die Akte eines verstorbenen steht unter „Akte“.
+    private var pets: [Pet] { all.filter { !$0.hasPassed } }
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @AppStorage(Contact.phoneKey) private var vetPhone = ""
@@ -60,9 +62,9 @@ struct HomeView: View {
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(T("home.noPet.title")).font(AppFont.title).foregroundStyle(Palette.ink)
+                    Text(T(all.isEmpty ? "home.noPet.title" : "passed.home.title")).font(AppFont.title).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(T("home.noPet.body")).font(AppFont.body).foregroundStyle(Palette.muted)
+                    Text(T(all.isEmpty ? "home.noPet.body" : "passed.home.body")).font(AppFont.body).foregroundStyle(Palette.muted)
                     Button(T("pet.add")) { sheet = .addPet }.buttonStyle(.primary)
                     Button(T("home.food")) { sheet = .food }.buttonStyle(SoftButtonStyle())
                         .accessibilityIdentifier("home.food")

@@ -28,6 +28,17 @@ darf-es-das -shotStage 2 -seedDemo YES -shotFood YES -app.language de
 monatsblick -shotStage 2 -seedDemo YES -shotMonthly YES -app.language de
 profil-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription -app.language de
 
+# Nachprüfung 1: Notiz mit Gift, kein Tier, ohne Dienst, unsicher, Impfungen, verstorben.
+notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language de
+gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -app.language de
+ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de
+ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de
+ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de
+nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de
+impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de
+verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de
+verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -app.language de
+
 dark
 08-start-dunkel -shotStage 2 -seedDemo YES -app.language de
 dunkel-einstieg -shotStage 0 -app.language de
@@ -39,6 +50,20 @@ dunkel-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de
 dunkel-profil -shotStage 2 -seedDemo YES -startTab profile -app.language de
 dunkel-darf-es-das -shotStage 2 -seedDemo YES -shotFood YES -app.language de
 dunkel-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language de
+dunkel-notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language de
+dunkel-gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -app.language de
+dunkel-ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de
+dunkel-ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de
+dunkel-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de
+dunkel-nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de
+dunkel-impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de
+dunkel-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de
+dunkel-verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -app.language de
+dunkel-warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language de
+dunkel-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de
+dunkel-check -shotStage 2 -seedDemo YES -startTab history -shotDetail YES -app.language de
+dunkel-monatsblick -shotStage 2 -seedDemo YES -shotMonthly YES -app.language de
+dunkel-tier-anlegen -shotStage 1 -app.language de
 light
 
 # Größte Schrift der Bedienungshilfen.
@@ -53,6 +78,34 @@ gross-akte -shotStage 2 -seedDemo YES -startTab history -app.language de -UIPref
 gross-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-profil -shotStage 2 -seedDemo YES -startTab profile -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-gift-ergebnis-kein-tier -shotStage 2 -seedDemo YES -shotScan YES -shotResult none -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ohne-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotNoService YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis-schwaches-foto -shotStage 2 -seedDemo YES -shotScan YES -shotResult limited -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis-unsicher -shotStage 2 -seedDemo YES -shotScan YES -shotResult unsure -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-nicht-auf-der-liste -shotStage 2 -seedDemo YES -shotFood YES -shotFoodText unknown -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-impfungen -shotStage 2 -seedDemo YES -startTab history -shotCare YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-verstorben-profil -shotStage 2 -seedDemo YES -startTab profile -shotPassed YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-check -shotStage 2 -seedDemo YES -startTab history -shotDetail YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-monatsblick -shotStage 2 -seedDemo YES -shotMonthly YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-sofort-los -shotStage 2 -seedDemo YES -shotSetup emergency -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-darf-es-das -shotStage 2 -seedDemo YES -shotFood YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Kleinste Schrift.
+klein-start -shotStage 2 -seedDemo YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-akte -shotStage 2 -seedDemo YES -startTab history -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-profil -shotStage 2 -seedDemo YES -startTab profile -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-sofort-los -shotStage 2 -seedDemo YES -shotSetup emergency -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-darf-es-das -shotStage 2 -seedDemo YES -shotFood YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+klein-einstieg -shotStage 0 -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 
 # Andere Sprachen (Umschalter der App per Startargument).
 fr-einstieg -shotStage 0 -app.language fr
@@ -72,3 +125,9 @@ pl-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 en-start -shotStage 2 -seedDemo YES -app.language en
 en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language en
 en-bezahlen -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
+fr-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language fr
+fr-notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language fr
+fr-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language fr
+pl-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language pl
+pl-notiz-gift -shotStage 2 -seedDemo YES -shotSetup note -app.language pl
+pl-verstorben-akte -shotStage 2 -seedDemo YES -startTab history -shotPassed YES -app.language pl

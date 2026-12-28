@@ -129,8 +129,10 @@ struct PetEditor: View {
     @State private var lastCheckup = Date.now
     @State private var knowsCheckup = false
     @State private var weight = ""
+    @State private var loadedWeight = ""
     @State private var conditions = ""
     @State private var confirmDelete = false
+    @State private var confirmPassed = false
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var weightIsUsable: Bool { weight.trimmingCharacters(in: .whitespaces).isEmpty || Weight.parse(weight) != nil }
@@ -181,7 +183,18 @@ struct PetEditor: View {
                 } footer: {
                     Text(T("pet.checkup.footer"))
                 }
-                if pet != nil {
+                if let pet {
+                    Section {
+                        if let passed = pet.passedAt {
+                            LabeledContent(T("passed.date"), value: Dates.medium(passed))
+                            Button(T("passed.undo")) { setPassed(nil, pet) }
+                        } else {
+                            Button(T("passed.action")) { confirmPassed = true }
+                                .accessibilityIdentifier("pet.passed")
+                        }
+                    } footer: {
+                        Text(T(pet.hasPassed ? "passed.footer.done" : "passed.footer"))
+                    }
                     Section {
                         Button(T("pet.delete"), role: .destructive) { confirmDelete = true }
                     }
@@ -210,6 +223,12 @@ struct PetEditor: View {
             } message: {
                 Text(T("pet.delete.message"))
             }
+            .confirmationDialog(T("passed.confirm", pet?.displayName ?? ""), isPresented: $confirmPassed, titleVisibility: .visible) {
+                Button(T("passed.confirm.yes")) { if let pet { setPassed(.now, pet) } }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("passed.confirm.body"))
+            }
             .onAppear(perform: load)
             .sheet(isPresented: $showPhoto) {
                 PetPhotoStep(name: trimmed.isEmpty ? T("pet.yours") : trimmed, species: species) { made in
@@ -219,6 +238,11 @@ struct PetEditor: View {
                 .overlay(alignment: .topLeading) { CloseButton { showPhoto = false }.padding(.leading, 16).padding(.top, 12) }
             }
         }
+    }
+
+    private func setPassed(_ date: Date?, _ pet: Pet) {
+        PetStore.setPassed(date, pet: pet, context: context)
+        dismiss()
     }
 
     private var hasPhoto: Bool { portrait != nil || pet?.portrait != nil }
@@ -242,6 +266,7 @@ struct PetEditor: View {
         species = pet.species
         age = pet.ageGroup
         weight = pet.weightKg > 0 ? Weight.text(pet.weightKg) : ""
+        loadedWeight = weight
         conditions = pet.conditions
         if let last = pet.lastCheckup {
             knowsCheckup = true
@@ -263,7 +288,8 @@ struct PetEditor: View {
         target.ageGroupRaw = age.rawValue
         if let portrait { target.apply(portrait) }
         target.lastCheckup = knowsCheckup ? lastCheckup : nil
-        target.weightKg = Weight.parse(weight) ?? 0
+        // Nur ein geändertes Gewicht wird geschrieben: Das Feld zeigt 12,34 kg gerundet, und Sichern darf daraus nicht 12,3 machen.
+        target.weightKg = Weight.edited(weight, loaded: loadedWeight, stored: target.weightKg)
         target.conditions = conditions.trimmingCharacters(in: .whitespacesAndNewlines)
         try? context.save()
         CareReminders.refresh(context)
@@ -274,13 +300,32 @@ struct PetEditor: View {
 
 @MainActor
 enum PetStore {
-    /// Löscht ein Tier mit allen Checks und Erinnerungen.
+    /// „Ist gestorben“ und zurück: Nichts wird gelöscht, alle Mitteilungen zu diesem Tier hören sofort auf.
+    static func setPassed(_ date: Date?, pet: Pet, context: ModelContext) {
+        RecordRules.setPassed(date, pet: pet, checks: (try? context.fetch(FetchDescriptor<HealthCheck>())) ?? [])
+        try? context.save()
+        if date != nil { CareReminders.removeDelivered(for: pet, context: context) }
+        CareReminders.refresh(context)
+    }
+
+    /// Geteilte Berichte und gemerkte Antworten des Dienstes: Beides könnte noch Angaben des gelöschten Tiers enthalten.
+    /// Der Ordner gehört dem Kern (`ResultCache`), der ihn beim nächsten Ergebnis neu anlegt.
+    static func removeTraces() {
+        PetReportPDF.removeFiles()
+        PictureCache.clear()
+        if let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent("PhotoCoreResults", isDirectory: true))
+        }
+    }
+
+    /// Löscht ein Tier mit allen Checks und Erinnerungen, geteilten Berichten und gemerkten Antworten.
     static func delete(_ pet: Pet, context: ModelContext) {
         let id: UUID? = pet.id
         let related = (try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id }))) ?? []
         related.forEach { context.delete($0) }
         context.delete(pet)
         try? context.save()
+        removeTraces()
         CareReminders.refresh(context)
     }
 
@@ -290,10 +335,9 @@ enum PetStore {
         ((try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<Pet>())) ?? []).forEach { context.delete($0) }
         try? context.save()
-        PictureCache.clear()
+        removeTraces()
         badges.reset()
         CareReminders.removeAll()
-        PetReportPDF.removeFiles()
         [Contact.phoneKey, Contact.nameKey, "pfote.selectedPet", AppLang.key].forEach { UserDefaults.standard.removeObject(forKey: $0) }
     }
 }

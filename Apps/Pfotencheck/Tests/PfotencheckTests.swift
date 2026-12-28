@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import Vision
+import PhotoCore
 @testable import Pfotencheck
 
 final class PfotencheckTests: XCTestCase {
@@ -149,7 +150,8 @@ final class PfotencheckTests: XCTestCase {
     func testSpeciesSpecificRedFlags() {
         XCTAssertTrue(Triage.redFlags(for: .dog).contains { $0.id == "belly" })
         XCTAssertTrue(Triage.redFlags(for: .rabbit).contains { $0.id == "rabbit_food" })
-        XCTAssertFalse(Triage.redFlags(for: .cat).contains { $0.id == "belly" })
+        XCTAssertFalse(Triage.redFlags(for: .bird).contains { $0.id == "belly" })
+        XCTAssertTrue(Triage.redFlags(for: .cat).contains { $0.id == "cat_food" })
     }
 
     func testToxinListFindsWholeAndCompoundWords() {
@@ -190,7 +192,7 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertTrue(MonthlyCheck.isDue([], petCreated: created, now: created.addingTimeInterval(8 * day)))
 
         let first = CheckIn(date: created, appetite: "less", drinking: "normal", energy: "normal", weightKg: 10)
-        XCTAssertTrue(MonthlyCheck.findings([first]).isEmpty, "einmal weniger Appetit ist noch kein Muster")
+        XCTAssertEqual(MonthlyCheck.findings([first]), ["checkin.find.less"], "einmal weniger Appetit wird benannt, ist aber noch kein Muster")
         XCTAssertFalse(MonthlyCheck.isDue([first], petCreated: created, now: created.addingTimeInterval(20 * day)))
 
         let second = CheckIn(date: created.addingTimeInterval(31 * day), appetite: "less", drinking: "more", energy: "normal", weightKg: 8.8)
@@ -245,6 +247,10 @@ final class PfotencheckTests: XCTestCase {
         add("emergency.way", ["1", "2", "3", "4"])
         add("food.ate", ["emergency", "today", "unclear", "watch"])
         add("food.verdict", ["fine", "unclear", "caution", "dangerous"])
+        for id in Triage.noteFlags { keys.append("flag.\(id)") }
+        keys += PoisonHelp.all.map(\.infoKey) + MonthlyCheck.mild
+        add("checkin.noticed", ["now", "next", "watch"])
+        add("care.kind", CareDate.Kind.allCases.map(\.rawValue))
         for key in keys { XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)") }
     }
 
@@ -622,7 +628,7 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertNil(PortraitMaker.anchors([:], aspect: 1, subject: .full).head)
         XCTAssertTrue(SignMap.signs(anchors, .dog).contains { $0.id == "breathing" })
         XCTAssertTrue(SignMap.signs(anchors, .bird).isEmpty)
-        XCTAssertFalse(SignMap.signs(DemoPet.dogAnchors, .cat).contains { $0.id == "belly" }, "steht bei Katzen nicht in der Liste")
+        XCTAssertFalse(SignMap.signs(DemoPet.dogAnchors, .cat).contains { $0.id == "belly" }, "am Bild steht er nur beim Hund")
         XCTAssertEqual(SignMap.signs(DemoPet.dogAnchors, .dog).count, 3)
     }
 
@@ -649,6 +655,75 @@ final class PfotencheckTests: XCTestCase {
         try context.save()
         PetStore.delete(pet, context: context)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Pet>()), 0)
+    }
+
+    /// K5: Mit dem Tier verschwinden auch geteilte Berichte und gemerkte Antworten des Dienstes.
+    @MainActor
+    func testDeletingAPetRemovesReportsAndSavedAnswers() throws {
+        let context = try XCTUnwrap(store).mainContext
+        let folder = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: folder.appendingPathComponent("test.json"))
+        let pet = try bello()
+        context.insert(pet)
+        try context.save()
+        PetStore.delete(pet, context: context)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    /// N7: Verstorben löscht nichts.
+    @MainActor
+    func testPassedPetStaysStored() throws {
+        let context = try XCTUnwrap(store).mainContext
+        let pet = try bello(), entry = try check(.paw, .today)
+        entry.petID = pet.id
+        context.insert(pet)
+        context.insert(entry)
+        try context.save()
+        PetStore.setPassed(.now, pet: pet, context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Pet>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<HealthCheck>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Pet>(predicate: #Predicate { $0.passedAt == nil })), 0, "Start und Futter zeigen nur lebende Tiere")
+        XCTAssertFalse(entry.isOpen)
+        PetStore.setPassed(nil, pet: pet, context: context)
+        XCTAssertTrue(entry.isOpen)
+    }
+
+    /// N1: Ohne Adresse des Dienstes gibt es kein Beispiel als Ergebnis, sondern eine ehrliche Meldung, und nichts zählt.
+    @MainActor
+    func testWithoutServiceNothingIsShownAsAResult() async throws {
+        let core = AppRecipe.services()
+        XCTAssertFalse(core.analysis.isDemo)
+        guard core.config.proxy.baseURL == nil else { return }
+        let before = core.gate.freeScansLeft
+        do {
+            _ = try await core.analysis.analyzeDetailed(PetCheckAnalysis.self, imagesJPEG: [Data([1])], context: [:])
+            XCTFail("ohne Dienst darf nichts herauskommen")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .notConfigured)
+        }
+        XCTAssertEqual(core.gate.freeScansLeft, before)
+        for code in AppLang.codes {
+            inLanguage(code) { XCTAssertNotNil(KernTexts.own()["error.notConfigured"], code) }
+        }
+    }
+
+    /// K6: Das Datenblatt für Apple nennt die Geräte-Kennung und den Grund für Datei-Zeitpunkte.
+    func testPrivacyManifest() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let types = (plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []).compactMap { $0["NSPrivacyCollectedDataType"] as? String }
+        XCTAssertTrue(types.contains("NSPrivacyCollectedDataTypeDeviceID"))
+        let reasons = (plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []).flatMap { $0["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? [] }
+        XCTAssertTrue(reasons.contains("C617.1"))
+    }
+
+    /// K8: Sichern ohne Änderung am Gewicht rundet es nicht.
+    func testUnchangedWeightIsKept() {
+        XCTAssertEqual(Weight.edited("12,3", loaded: "12,3", stored: 12.34), 12.34)
+        XCTAssertEqual(Weight.edited("12,5", loaded: "12,3", stored: 12.34), 12.5)
+        XCTAssertEqual(Weight.edited("", loaded: "12,3", stored: 12.34), 0)
     }
 
     // MARK: - Bezahlseite
@@ -820,7 +895,7 @@ final class PfotencheckTests: XCTestCase {
         let sameDay = MonthlyCheck.adding(again, to: [first])
         XCTAssertEqual(sameDay.count, 1)
         XCTAssertEqual(sameDay.first?.weightKg, 10)
-        XCTAssertTrue(MonthlyCheck.findings(sameDay).isEmpty)
+        XCTAssertEqual(MonthlyCheck.findings(sameDay), ["checkin.find.less"], "kein „zwei Monate in Folge“")
         let nextMonth = CheckIn(date: now.addingTimeInterval(30 * 86_400), appetite: "less", drinking: "normal", energy: "normal", weightKg: 0)
         XCTAssertEqual(MonthlyCheck.findings(MonthlyCheck.adding(nextMonth, to: sameDay)), ["checkin.find.appetite"])
     }

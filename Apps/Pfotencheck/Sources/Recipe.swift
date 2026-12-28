@@ -79,7 +79,10 @@ enum AppRecipe {
     static func services() -> CoreServices {
         let config = Self.config
         CoreText.apply(language: AppLang.current, overrides: config.texts)
-        let demo = AppLang.bundle.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Die Beispiel-Antwort gibt es nur für die automatischen Bildschirmfotos. Ohne Adresse des Dienstes sagt die App ehrlich, dass nichts
+        // ausgewertet wurde; nie steht ein Beispiel als Ergebnis unter dem eigenen Foto.
+        let demo = ScreenshotSupport.isRunning && !UserDefaults.standard.bool(forKey: "shotNoService")
+            ? ScreenshotSupport.demoData() : nil
         return CoreServices(config: config, paywall: paywall, demoResult: demo)
     }
 
@@ -104,7 +107,8 @@ enum AppRecipe {
             title: T("scan.title", Spots.areaName(area, species)),
             tips: [T(species == .bird && [.coat, .mouth, .paw].contains(area) ? "scan.tip.bird" : "scan.tip.\(area.rawValue)"), T("scan.tip.light"), T("scan.tip.calm")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: T("scan.describe"),
+            // Die Notiz fragt die App selbst vor dem Foto ab und prüft sie auf dem iPhone (`NoteCheck`), bevor etwas verschickt wird.
+            descriptionPrompt: nil,
             extraShots: area == .figure
                 ? [ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint"))]
                 : [
@@ -127,6 +131,8 @@ enum AppRecipe {
                 if !session.flags.isEmpty {
                     context["signs"] = session.flags.sorted().map { signs[$0] ?? $0 }.joined(separator: "; ")
                 }
+                let note = NoteCheck.limited(session.note.trimmingCharacters(in: .whitespacesAndNewlines))
+                if !note.isEmpty { context["description"] = note }
                 if let previous {
                     let days = Dates.days(from: previous.date)
                     context["previous"] = "\(days) days ago: \(previous.headline) (urgency \(previous.urgencyRaw))"
@@ -142,6 +148,8 @@ enum AppRecipe {
         "poison": "may have eaten something toxic", "eye_injury": "injured, bulging or suddenly cloudy eye", "heat": "overheated",
         "urine": "strains but cannot urinate", "fracture": "suddenly cannot use a leg", "vomit": "vomiting or diarrhea more than twice in 24 hours",
         "belly": "swollen hard belly or unproductive retching", "cat_food": "has not eaten for more than a day",
+        "blood": "blood in urine, stool or vomit", "accident": "accident or fall from a height", "swallowed": "swallowed an object",
+        "allergy": "swelling of the face or a sting in the mouth", "gums": "pale, blue or grey gums",
         "rabbit_food": "has not eaten for hours or passes no droppings", "bird_fluffed": "sits fluffed up on the cage floor"
     ]
 

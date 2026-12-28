@@ -22,6 +22,11 @@ struct PetState {
     var photo: UIImage?
 
     init?(_ pet: Pet, checks: [HealthCheck]) {
+        if let passed = pet.passedAt {
+            color = Palette.done
+            text = T("passed.on", Dates.medium(passed))
+            return
+        }
         let groups = SpotGroup.make(checks.filter { $0.petID == pet.id })
         if let worst = groups.filter(\.isOpen).max(by: { $0.urgency < $1.urgency }) {
             color = worst.urgency.color
@@ -181,6 +186,7 @@ extension SpotGroup {
     /// Stand als kurzer Satz.
     var state: String {
         if isOpen { return urgency.title }
+        if latest.isResting { return T("passed.kept") }
         return latest.vetVisited ? T("next.vet.done") : T("history.done")
     }
 }
@@ -208,6 +214,22 @@ struct EmergencyActions: View {
                 Button { openURL(Contact.emergencyMapURL) } label: { Text(T("emergency.find")) }
                     .buttonStyle(AlarmButtonStyle())
             }
+        }
+    }
+}
+
+/// Giftauskunft des Landes mit Zeiten und Kosten, wo sie belegt sind; sonst nichts (`PoisonHelp`). Die Praxis bleibt der erste Weg.
+struct PoisonHelpRow: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let help = PoisonHelp.current(), let url = help.url {
+            VStack(alignment: .leading, spacing: 2) {
+                Button(T("poison.call", help.name)) { openURL(url) }.buttonStyle(QuietButtonStyle())
+                Text(T(help.infoKey)).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

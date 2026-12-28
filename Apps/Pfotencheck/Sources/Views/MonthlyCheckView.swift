@@ -110,7 +110,8 @@ struct MonthlyCheckView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             Sentences(items: findings.map { T($0) })
-            Text(T(findings.contains("checkin.find.fragile") ? "checkin.noticed.now" : "checkin.noticed.next"))
+            Text(T(findings.contains("checkin.find.fragile") ? "checkin.noticed.now"
+                   : findings.allSatisfy { MonthlyCheck.mild.contains($0) } ? "checkin.noticed.watch" : "checkin.noticed.next"))
                 .font(AppFont.strong).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let url = Contact.phoneURL(vetPhone) {

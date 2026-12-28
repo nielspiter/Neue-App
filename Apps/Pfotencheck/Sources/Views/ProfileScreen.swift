@@ -21,6 +21,8 @@ struct ProfileScreen: View {
     @State private var showVet = false
     @State private var refused = false
     @State private var path: [Page] = []
+    /// Vorsorge-Erinnerung eingeschaltet, aber bei diesem Tier ist kein Datum bekannt.
+    @State private var askDate: Pet?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     enum Page: Hashable { case data, badges }
@@ -67,6 +69,7 @@ struct ProfileScreen: View {
             }
             .sheet(item: $editing) { PetEditor(pet: $0) }
             .sheet(isPresented: $showAdd) { PetEditor(pet: nil) }
+            .sheet(item: $askDate) { CheckupDateSheet(pet: $0) }
             .sheet(isPresented: $showVet) { VetContactEditor() }
             .confirmationDialog(T("pet.delete.confirm", deleting?.displayName ?? ""),
                                 isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -164,7 +167,7 @@ struct ProfileScreen: View {
             Hairline()
             reminder(T("profile.reminder.monthly"), isOn: $monthly)
             Hairline()
-            reminder(checkupTitle, isOn: $checkup)
+            reminder(checkupTitle, isOn: $checkup) { askDate = pets.first { !$0.hasPassed && $0.lastCheckup == nil } }
             Text(T("profile.care.footer")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 16)
@@ -173,7 +176,7 @@ struct ProfileScreen: View {
 
     /// „Vorsorge, nächste im Dezember“: der früheste Termin aller Tiere.
     private var checkupTitle: String {
-        let next = pets.compactMap { Triage.nextCheckup(last: $0.lastCheckup, ageGroup: $0.ageGroup) }.filter { $0 > .now }.min()
+        let next = pets.filter { !$0.hasPassed }.compactMap { Triage.nextCheckup(last: $0.lastCheckup, ageGroup: $0.ageGroup) }.filter { $0 > .now }.min()
         return next.map { T("profile.reminder.checkup.next", Dates.monthName($0)) } ?? T("profile.reminder.checkup")
     }
 
@@ -193,7 +196,7 @@ struct ProfileScreen: View {
     }
 
     /// Schalter, der erst beim Einschalten um Erlaubnis fragt und bei einem Nein ehrlich wieder ausgeht.
-    private func reminder(_ title: String, isOn: Binding<Bool>) -> some View {
+    private func reminder(_ title: String, isOn: Binding<Bool>, then: @escaping () -> Void = {}) -> some View {
         Toggle(isOn: Binding(get: { isOn.wrappedValue }, set: { on in
             isOn.wrappedValue = on
             Task { @MainActor in
@@ -202,6 +205,8 @@ struct ProfileScreen: View {
                     if !allowed {
                         isOn.wrappedValue = false
                         refused = true
+                    } else {
+                        then()
                     }
                 }
                 CareReminders.refresh(context)
@@ -214,6 +219,42 @@ struct ProfileScreen: View {
         .padding(.trailing, 2)  // der Schalter zeichnet sonst über das Ende der Linie
         .padding(.vertical, 8)
         .frame(minHeight: 52)
+    }
+}
+
+/// „Wann war die letzte Vorsorge?“ Ohne Datum kann nichts erinnern; „Weiß ich nicht“ ist erlaubt, dann fragt eine Mitteilung später nach.
+struct CheckupDateSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    let pet: Pet
+    @State private var date = Date.now
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(T("checkup.when", pet.displayName)).font(AppFont.title).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                DatePicker(T("pet.checkup"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                    .font(AppFont.body)
+                Text(T("pet.checkup.footer")).font(AppFont.small).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(24)
+            .padding(.top, 12)
+        }
+        .background(Palette.page.ignoresSafeArea())
+        .bottomAction {
+            Button(T("common.save")) {
+                pet.lastCheckup = date
+                try? context.save()
+                CareReminders.refresh(context)
+                dismiss()
+            }
+            .buttonStyle(.primary)
+            Button(T("checkup.dontKnow")) { dismiss() }.buttonStyle(QuietButtonStyle())
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

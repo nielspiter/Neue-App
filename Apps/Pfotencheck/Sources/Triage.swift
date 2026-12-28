@@ -20,6 +20,10 @@ struct CheckSession: Equatable {
     /// "normal", "quiet", "ill"
     var general: String = "normal"
     var flags: Set<String> = []
+    /// Eigene Worte vor dem Foto. Werden auf dem iPhone geprüft, bevor sie mit dem Foto verschickt werden.
+    var note: String = ""
+    /// Dieses Zeichen aus der Notiz trifft nicht zu (Nachfrage mit „Nein“ beantwortet).
+    var denied: Set<String> = []
     /// Kontrollfoto zu diesem früheren Check.
     var followUpOf: UUID?
 }
@@ -33,20 +37,38 @@ enum Triage {
     static let sourceURL = URL(string: "https://www.avma.org/resources/pet-owners/emergencycare")!
 
     static func redFlags(for species: Species) -> [RedFlag] {
-        var ids = ["breathing", "collapse", "bleeding", "poison", "eye_injury", "heat", "urine", "fracture", "vomit"]
+        var ids = ["breathing", "collapse", "bleeding", "poison", "blood", "eye_injury", "heat", "urine", "fracture", "vomit"]
+        // Ein dicker, harter Bauch ist auch bei Katze, Kaninchen und Kleintier ein Notfall (PetMD „Bloat in Rabbits“), nicht nur beim Hund.
+        if species != .bird { ids.insert("belly", at: 3) }
         switch species {
-        case .dog:
-            ids.insert("belly", at: 3)
         case .cat:
-            ids.insert("cat_food", at: 6)
+            ids.insert("cat_food", at: 7)
         case .rabbit, .small_pet:
             ids.insert("rabbit_food", at: 0)
         case .bird:
             ids.insert("bird_fluffed", at: 0)
-        case .other:
+        case .dog, .other:
             break
         }
         return ids.map { RedFlag(id: $0) }
+    }
+
+    /// Weitere Zeichen, die nur die Prüfung der Notiz meldet; die Liste zum Ankreuzen bleibt dadurch kurz.
+    static let noteFlags = ["accident", "swallowed", "allergy", "gums"]
+
+    /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung, Unklares kommt zur Nachfrage zurück.
+    static func applyNote(_ session: inout CheckSession, species: Species, language: String = AppLang.current) -> [String] {
+        let reading = NoteCheck.read(session.note, species: species, language: language)
+        session.flags.formUnion(reading.alarms)
+        let known = session.flags.union(session.denied)
+        return reading.questions.filter { !known.contains($0) }
+    }
+
+    /// Alle Angaben auf dem Weg zum Notfall, Angekreuztes zuerst, in fester Reihenfolge.
+    static func said(_ session: CheckSession, species: Species) -> [RedFlag] {
+        let listed = redFlags(for: species).filter { session.flags.contains($0.id) }
+        let others = session.flags.subtracting(listed.map(\.id)).sorted()
+        return listed + others.map { RedFlag(id: $0) }
     }
 
     /// Mindest-Dringlichkeit aus den eigenen Angaben, unabhängig vom Foto.
@@ -59,15 +81,31 @@ enum Triage {
         default: break
         }
         if session.since == "week" { level = max(level, .soon) }
+        // Eigene Worte zählen wie ein Kreuz, auch ohne Netz und auch, wenn auf dem Foto kein Tier zu sehen ist.
+        if !session.note.isEmpty {
+            let reading = NoteCheck.read(session.note, species: species)
+            if !Set(reading.alarms).subtracting(session.denied).isEmpty { return .emergency }
+            if reading.raisesToday || !Set(reading.questions).subtracting(session.denied).isEmpty { level = max(level, .today) }
+        }
         return level
     }
 
     /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben.
-    /// Ist das Foto schlecht, gibt es kein "nur beobachten".
+    /// Ist das Foto schlecht oder die Einschätzung unsicher, gibt es kein "nur beobachten".
     static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency) -> Urgency {
         var level = max(Urgency(raw: analysis.urgency), floor)
-        if analysis.photoQuality == "poor" { level = max(level, .soon) }
+        if analysis.photoQuality == "poor" || analysis.confidenceLevel == .low { level = max(level, .soon) }
         return level
+    }
+
+    /// Wurde aus „beobachten“ nur deshalb „in den nächsten Tagen“, weil die Einschätzung unsicher ist?
+    static func raisedByDoubt(analysis: PetCheckAnalysis, floor: Urgency) -> Bool {
+        Urgency(raw: analysis.urgency) == .watch && floor == .watch && finalUrgency(analysis: analysis, floor: floor) == .soon
+    }
+
+    /// Rat unter der Stufe. „Kein Warnzeichen zu sehen“ steht nur da, wenn das Foto gut und die Einschätzung nicht unsicher ist.
+    static func advice(_ level: Urgency, analysis: PetCheckAnalysis) -> String {
+        level == .watch && analysis.photoQuality != "good" ? T("urgency.watch.advice.limited") : level.advice
     }
 
     static func followUpDate(from date: Date, days: Int, urgency: Urgency, calendar: Calendar = .current) -> Date? {
@@ -148,6 +186,7 @@ enum Triage {
             if !answers.isEmpty { lines.append("  " + answers) }
             for observation in check.analysis?.observations ?? [] { lines.append("  – \(observation)") }
             if check.bodyScore > 0 { lines.append("  " + T("report.body", check.bodyScore)) }
+            if !check.ownNote.isEmpty { lines.append("  " + T("report.ownNote", check.ownNote)) }
             if !check.note.isEmpty { lines.append("  " + T("report.note", check.note)) }
         }
         let checkIns = pet.checkIns
@@ -155,6 +194,12 @@ enum Triage {
             lines.append("")
             lines.append(T("report.monthly"))
             for entry in checkIns.suffix(6).reversed() { lines.append("• " + checkInText(entry)) }
+        }
+        let dates = pet.careDates
+        if !dates.isEmpty {
+            lines.append("")
+            lines.append(T("care.title"))
+            for entry in dates { lines.append("• " + entry.line) }
         }
         lines.append("")
         lines.append(T("report.footer"))

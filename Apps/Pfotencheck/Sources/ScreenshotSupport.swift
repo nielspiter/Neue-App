@@ -26,6 +26,22 @@ enum ScreenshotSupport {
         return defaults.string(forKey: "startTab")
     }
 
+    /// Beispiel-Antwort für die Fotos. `-shotResult none|limited|unsure`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung.
+    static func demoData() -> Data? {
+        guard var analysis = demoAnalysis() else { return nil }
+        switch UserDefaults.standard.string(forKey: "shotResult") {
+        case "none": analysis.isAnimal = false
+        case "limited":
+            analysis.photoQuality = "limited"
+            analysis.urgency = "watch"
+        case "unsure":
+            analysis.confidence = "low"
+            analysis.urgency = "watch"
+        default: break
+        }
+        return try? JSONEncoder().encode(analysis)
+    }
+
     static func demoAnalysis() -> PetCheckAnalysis? {
         guard let url = AppLang.bundle.url(forResource: "DemoCheck", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
@@ -109,6 +125,14 @@ enum ScreenshotSupport {
             add(bello, days: 27, area: .mouth, urgency: .watch, headline: T("demo.h.mouth"), photo: "demo-lefze", done: true)
             add(bello, days: 45, area: .figure, urgency: .watch, headline: T("demo.h.figure1"), photo: "demo-hund", body: 5, done: true)
             add(mia, days: 20, area: .eye, urgency: .watch, headline: T("demo.h.eye"), photo: "demo-auge-katze", done: true)
+        }
+        // `-shotCare YES`: Impfung und Termin eingetragen. `-shotPassed YES`: das erste Tier ist verstorben, seine Akte steht offen.
+        if defaults.bool(forKey: "shotCare") {
+            bello.careDates = [CareDate(kind: .vaccination, last: ago(200), next: calendar.date(byAdding: .day, value: 165, to: .now), reminds: true),
+                               CareDate(kind: .visit, next: calendar.date(byAdding: .day, value: 6, to: .now), reminds: true)]
+        }
+        if defaults.bool(forKey: "shotPassed") {
+            RecordRules.setPassed(ago(3), pet: bello, checks: (try? context.fetch(FetchDescriptor<HealthCheck>())) ?? [])
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)

@@ -7,7 +7,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @Query(filter: #Predicate<Pet> { $0.passedAt == nil }, sort: \Pet.createdAt) private var pets: [Pet]
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
 
     /// Liegt in der App, damit ein Sprachwechsel im Profil nicht auf Start zurückspringt.
@@ -83,7 +83,7 @@ struct RootView: View {
         ) { scan in
             CheckResultView(
                 images: ScreenshotSupport.shotImages ?? scan.images,
-                analysis: scan.output,
+                analysis: scan.output.withoutMedication,
                 session: session,
                 pet: pet(for: session),
                 previous: previous,
@@ -114,7 +114,7 @@ struct RootView: View {
         return checks.first { $0.petID == session.petID && Spots.same($0.spotKey, key) }
     }
 
-    /// Bildschirmfotos der Kurz-Abfrage: `-shotSetup what|flags|general|emergency`.
+    /// Bildschirmfotos der Kurz-Abfrage: `-shotSetup what|flags|general|note|emergency`.
     private func openSetupForShot() {
         guard UserDefaults.standard.string(forKey: "shotSetup") != nil, setup == nil else { return }
         setup = SetupRequest(area: .paw, side: .right)

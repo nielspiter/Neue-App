@@ -22,7 +22,8 @@ struct HistoryView: View {
         var id: String { rawValue }
     }
 
-    private var pet: Pet? { pets.first { $0.id.uuidString == selectedRaw } ?? pets.first }
+    /// Die Akte eines verstorbenen Tiers bleibt lesbar, wenn man es auswählt; von selbst steht ein lebendes da.
+    private var pet: Pet? { pets.first { $0.id.uuidString == selectedRaw } ?? RecordRules.selected(selectedRaw, of: pets) ?? pets.first }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -41,6 +42,7 @@ struct HistoryView: View {
             }
             .onAppear {
                 // Bildschirmfoto (`-shotDetail YES`): der neueste Check.
+                if UserDefaults.standard.bool(forKey: "shotCare") { sheet = .care }
                 if UserDefaults.standard.bool(forKey: "shotDetail"), path.isEmpty, let first = checks.first(where: { $0.petID == pet?.id }) {
                     path = [first]
                 }
@@ -63,7 +65,7 @@ struct HistoryView: View {
         let open = listed(mine).filter { $0.isOpen && $0.id != lead?.id && !shownIDs.contains($0.id) }
         let done = listed(mine).filter { !$0.isOpen }
         return VStack(alignment: .leading, spacing: 0) {
-            PetHeader(pet: pet, pets: pets, detail: spots.isEmpty ? "" : SpotGroup.summary(spots), onSelect: { selectedRaw = $0.id.uuidString },
+            PetHeader(pet: pet, pets: pets, detail: pet.passedAt.map { T("passed.on", Dates.medium($0)) } ?? (spots.isEmpty ? "" : SpotGroup.summary(spots)), onSelect: { selectedRaw = $0.id.uuidString },
                       tint: Palette.field)
                 .padding(.top, 8)
                 .zIndex(1)
@@ -80,18 +82,22 @@ struct HistoryView: View {
                     .padding(.top, 14)
             }
             VStack(alignment: .leading, spacing: 22) {
-                if mine.isEmpty { empty(pet) }
+                if mine.isEmpty, !pet.hasPassed { empty(pet) }
                 VStack(spacing: 0) {
                     ForEach(open) { group in
                         Button { path.append(group.relevant) } label: { SpotRow(group: group, species: pet.species) }
                             .buttonStyle(.plain)
                     }
                     if !done.isEmpty {
-                        Button { sheet = .done } label: { LinkRow(title: T("history.doneSpots"), value: done.count.formatted()) }
+                        Button { sheet = .done } label: { LinkRow(title: T(pet.hasPassed ? "passed.entries" : "history.doneSpots"), value: done.count.formatted()) }
                             .buttonStyle(.plain)
                     }
                     Button { sheet = .care } label: {
-                        LinkRow(title: T(shape(mine).isEmpty ? "history.checkup" : "history.care"), value: checkupText(pet), detail: finding(pet))
+                        if pet.hasPassed {
+                            LinkRow(title: T("history.care"))
+                        } else {
+                            LinkRow(title: T(shape(mine).isEmpty ? "history.checkup" : "history.care"), value: checkupText(pet), detail: finding(pet))
+                        }
                     }
                     .buttonStyle(.plain)
                     Hairline()
@@ -138,7 +144,7 @@ struct HistoryView: View {
             MonthlyCheckView(pet: pet)
         case .done:
             HistorySheetPage {
-                Text(T("history.doneSpots")).font(AppFont.title).foregroundStyle(Palette.ink)
+                Text(T(pet.hasPassed ? "passed.entries" : "history.doneSpots")).font(AppFont.title).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
@@ -159,14 +165,18 @@ struct HistoryView: View {
     /// Vorsorge, Monatsblick und die Figur im Verlauf.
     private func care(_ pet: Pet, shape: [HealthCheck]) -> some View {
         VStack(alignment: .leading, spacing: 28) {
-            VStack(spacing: 0) {
-                Button { askCheckup = true } label: { LinkRow(title: T("history.checkup"), value: checkupText(pet)) }
-                    .buttonStyle(.plain)
-                    .checkupDialog(pet, isPresented: $askCheckup)
-                Button { sheet = .monthly } label: { LinkRow(title: T("checkin.row"), detail: monthlyText(pet)) }
-                    .buttonStyle(.plain)
-                Hairline()
+            if !pet.hasPassed {
+                VStack(spacing: 0) {
+                    Button { askCheckup = true } label: { LinkRow(title: T("history.checkup"), value: checkupText(pet)) }
+                        .buttonStyle(.plain)
+                        .checkupDialog(pet, isPresented: $askCheckup)
+                    Button { sheet = .monthly } label: { LinkRow(title: T("checkin.row"), detail: monthlyText(pet)) }
+                        .buttonStyle(.plain)
+                    Hairline()
+                }
             }
+            CareDates(pet: pet)
+            WeightList(entries: pet.checkIns.filter { $0.weightKg > 0 })
             if !shape.isEmpty { BodyTrend(checks: shape) { leave(to: $0) } }
         }
     }
@@ -644,7 +654,7 @@ struct CheckDetailView: View {
                     DotLine(level: check.urgency, text: check.urgency.title, font: AppFont.title)
                         .accessibilityAddTraits(.isHeader)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    if !check.isOpen { Text(T("history.done")).font(AppFont.strong).foregroundStyle(Palette.muted) }
+                    if !check.isOpen { Text(T(check.isResting ? "passed.kept" : "history.done")).font(AppFont.strong).foregroundStyle(Palette.muted) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 if needsSpot { Button(T("detail.point")) { showSpot = true }.buttonStyle(SoftButtonStyle()) }
@@ -664,6 +674,11 @@ struct CheckDetailView: View {
                     if !analysis.possibleCauses.isEmpty { CausesView(causes: analysis.possibleCauses) }
                 }
                 if !others.isEmpty { earlier }
+                if !check.ownNote.isEmpty {
+                    TextSection(title: T("detail.ownNote")) {
+                        Text(check.ownNote).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 note
                 VetDisclaimer()
             }
@@ -764,6 +779,7 @@ struct CheckDetailView: View {
         let modelContext = context
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
+            RecordRules.reopen(afterDeleting: doomed, in: (try? modelContext.fetch(FetchDescriptor<HealthCheck>())) ?? [])
             modelContext.delete(doomed)
             try? modelContext.save()
             CareReminders.refresh(modelContext)

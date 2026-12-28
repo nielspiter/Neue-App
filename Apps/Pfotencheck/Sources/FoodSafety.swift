@@ -3,7 +3,9 @@ import PhotoCore
 
 /// Feste Gift-Liste auf dem iPhone. Sie schlägt an, auch wenn die KI etwas übersieht, und funktioniert ohne Netz.
 /// Quellen, Stand 24.12.2026: ASPCA Animal Poison Control „People foods to avoid feeding your pets“, AVMA „Household hazards“
-/// (Lilien, Frostschutz, Köder, Schmerzmittel, Tabak), FDA zu Lilien. Tierärztliche Durchsicht steht aus.
+/// (Lilien, Frostschutz, Köder, Schmerzmittel, Tabak), FDA zu Lilien. Ergänzt am 28.12.2026: PDSA und International Cat Care (Permethrin bei Katzen),
+/// AVMA „Household hazards“ (Cannabis, ätherische Öle, Reiniger, Batterien, Schimmel), Merck Veterinary Manual und ASPCA (Pflanzen, Pilze).
+/// Welche Quelle gelesen und welche nur als Suchauszug gesehen wurde, steht je Stoff in APP.md. Tierärztliche Durchsicht steht aus.
 struct Toxin: Identifiable, Equatable {
     let id: String
     let species: Set<Species>
@@ -32,7 +34,17 @@ enum FoodSafety {
         Toxin(id: "painkiller", species: all),
         Toxin(id: "bait", species: all),
         Toxin(id: "antifreeze", species: all),
-        Toxin(id: "nicotine", species: all)
+        Toxin(id: "nicotine", species: all),
+        Toxin(id: "permethrin", species: [.cat, .other]),
+        Toxin(id: "medicine", species: all),
+        Toxin(id: "gum", species: [.dog, .cat, .small_pet, .other]),
+        Toxin(id: "plant", species: all),
+        Toxin(id: "cannabis", species: all),
+        Toxin(id: "essential_oil", species: all),
+        Toxin(id: "mushroom", species: all),
+        Toxin(id: "cleaner", species: all),
+        Toxin(id: "fertilizer", species: all),
+        Toxin(id: "mold", species: all)
     ]
 
     /// Kleingeschriebene Suchwörter in den acht Sprachen der App. Ab 5 Zeichen genügt ein Teilwort, kürzere müssen ganz passen;
@@ -41,59 +53,96 @@ enum FoodSafety {
         "xylitol": ["xylit", "xilit", "ksylit", "birkenzucker", "birch sugar", "sucre de bouleau", "azúcar de abedul", "zucchero di betulla",
                     "açúcar de bétula", "berkensuiker", "cukier brzozowy", "e967", "e 967"],
         "grapes": ["traube", "rosine", "sultanin", "korinth", "grape", "raisin", "sultana", "currant", "pasas", "uva", "uvas", "uvetta",
-                   "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan"],
-        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin"],
+                   "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan", "weintraube", "studentenfutter", "trail mix", "studentenhaver", "mieszanka studenck", "mélange étudiant", "christmas pudding", "mince pie", "fruit cake", "fruitcake", "panettone", "stollen", "früchtebrot", "hot cross bun"],
+        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin", "schoki", "schokki", "nutella", "brownie", "milka", "hershey", "snickers", "twix", "kitkat", "kit kat", "oreo", "toblerone", "ferrero", "lindt", "pralin", "kinderriegel", "kinder bueno", "mars riegel", "mars bar", "cadbury", "ritter sport", "mon chéri", "after eight", "kinderschok", "halloween candy"],
         "onion": ["zwiebel", "knoblauch", "lauch", "porree", "onion", "garlic", "leek", "leeks", "chive", "shallot", "schalotte", "oignon",
                   "ail", "ails", "poireau", "ciboulette", "échalote", "cebolla", "ajo", "ajos", "puerro", "cebollino", "cipoll", "aglio",
-                  "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior"],
+                  "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior", "uiensoep", "ajuin"],
         "macadamia": ["macadamia", "makadamia", "macadâmia"],
-        "lily": ["lilie", "lily", "lilies", "lys", "lirio", "azucena", "giglio", "gigli", "lírio", "lelie", "lilia", "lilium", "hemerocallis"],
+        "lily": ["lilie", "lily", "lilies", "lys", "lirio", "azucena", "giglio", "gigli", "lírio", "lelie", "lilia", "lilium", "hemerocallis", "lilii"],
         "avocado": ["avocado", "avocat", "aguacate", "abacate", "awokado", "persin"],
         "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
                      "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
-                     "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola"],
+                     "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout"],
         "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
-                    "rum", "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
+                     "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
                     "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
-                    "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe"],
+                    "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin"],
         "painkiller": ["schmerzmittel", "painkiller", "antidouleur", "analgésico", "antidolorific", "pijnstiller", "przeciwbólow", "paracetamol", "paracétamol", "ibuprof", "acetaminophen", "diclofenac", "diklofenak", "naprox", "aspirin", "aspiryn",
-                       "acetylsal", "tachipirin", "doliprane"],
+                       "acetylsal", "tachipirin", "doliprane", "schmerztablette", "schmerzgel", "schmerzsalbe", "pain killer", "ibu", "ibuflam", "nurofen", "voltaren", "voltarol", "thomapyrin", "ben u ron", "benuron", "apap", "advil", "motrin", "aleve", "tylenol", "panadol", "calpol", "lemsip", "efferalgan", "dafalgan", "algifor", "dolormin", "novalgin", "metamizol", "nolotil", "dalsy", "espidifen", "enantyum", "gelocatil", "brufen", "momendol", "aulin", "nimesulid", "buscofen", "ketoprofen", "codein", "codeina", "codéine", "tramadol", "tilidin", "pyralgin", "ketonal", "grippostad", "wick medinait", "wick daymed", "gripex", "neuralgin", "diclo", "diklo", "ibuprom", "mefenam"],
         "bait": ["schneckengift", "slug poison", "gift gegen", "poison contre", "veleno per", "gif tegen", "rattengift", "mäusegift", "giftköder", "rodentizid", "rat poison", "mouse poison", "rodenticide", "mort aux rats", "raticid",
                  "veneno para ratas", "matarratas", "topicid", "veneno para ratos", "rattengif", "muizengif", "trutka", "trutkę", "schneckenkorn",
-                 "slug pellet", "slug bait", "anti limaces", "antilimaces", "lumachicida", "slakkenkorrel", "metaldehyd", "métaldéhyde", "metaldeide", "metaldeído"],
+                 "slug pellet", "slug bait", "anti limaces", "antilimaces", "lumachicida", "slakkenkorrel", "metaldehyd", "métaldéhyde", "metaldeide", "metaldeído", "köder", "rat bait", "mouse bait", "bait", "giftweizen", "veneno", "veleno", "poison", "vergift", "vergif", "trutk", "na szczury", "insektizid", "insecticid", "pesticid", "ameisengift", "esche per topi", "esca per topi", "esche avvelenat", "esca avvelenat"],
         "antifreeze": ["frostschutz", "antifreeze", "antigel", "anticongelant", "antigelo", "antivries", "płyn chłodnic", "przeciw zamarzaniu", "borygo",
-                       "ethylenglyk", "ethylene glyc", "éthylène glyc", "etilenglic", "glikol etylenowy"],
+                       "ethylenglyk", "ethylene glyc", "éthylène glyc", "etilenglic", "glikol etylenowy", "kühlerflüssig", "kühlflüssig", "kühlmittel", "coolant", "liquide de refroidissement", "liquido refrigerante", "líquido refrigerante", "líquido de arrefecimento", "koelvloeistof", "płyn do chłodnic", "scheibenfrost"],
         "nicotine": ["nikotin", "nicotin", "nikotyn", "tabak", "tobacco", "tabac", "tabaco", "tabacco", "tytoń", "zigarette", "cigar", "sigarett",
-                     "papieros"]
+                     "papieros", "snus", "vape", "vapes", "e zigarette", "ezigarette", "e liquid", "eliquid", "iqos", "shisha", "cigaret", "papierosa", "mégot", "colilla", "mozzicon", "peuk", "niedopał", "e cigarette"],
+        "permethrin": ["permethrin", "permetrin", "perméthrin", "advantix", "exspot", "vectra 3d", "effitix", "frontline tri act", "frontline triact", "flohmittel für hund", "zeckenmittel für hund",
+                       "hunde spot on", "spot on vom hund", "spot on für hund", "dog flea", "flea treatment for dogs"],
+        "medicine": ["tablette", "tabletten", "tablets", "blutdruckt", "antidepress", "schlafmittel", "beruhigungsmittel", "herzmittel", "betablocker", "beta blocker", "pille", "pillen",
+                     "medikament", "medicament", "médicament", "medicina", "medicijn", "medication", "medicine", "medicamento", "medicinal", "farmaco", "pill", "pills", "pilule", "comprimé",
+                     "pastillas", "comprimid", "compresse", "tabletk", "lekarstw", "ritalin", "adderall", "viagra", "thyrox", "insulin", "metformin", "sertralin", "antibiotik", "antibiotic", "hustensaft", "hustenblock", "nasenspray", "cough syrup", "cough medicine", "sirop pour la toux", "jarabe para la tos", "sciroppo per la tosse", "xarope para a tosse", "hoestdrank", "syrop na kaszel"],
+        "gum": ["kaugummi", "chewing gum", "chewinggum", "gum", "chicle", "chicles", "gomma da masticare", "pastilha elástica", "pastilhas elásticas", "kauwgom", "guma bez cukru", "guma do żucia", "zuckerfreie bonbon"],
+        "plant": ["maiglöck", "lily of the valley", "muguet", "lirio de los valles", "mughett", "lírio do vale", "lelietje van dalen", "konwali", "oleander", "oleandr", "laurier rose", "adelfa",
+                  "loendro", "espirradeira", "eibe", "eiben", "yew", "taxus", "teixo", "fingerhut", "digitalis", "foxglove", "digitale", "dedalera", "dedaleira", "vingerhoed", "naparstnic",
+                  "sago palm", "sagopalm", "palmfarn", "cycas", "herbstzeitlos", "autumn crocus", "colchic", "herfsttijloos", "zimowit", "engelstrompet", "brugmansia", "stechapfel", "datura",
+                  "rizinus", "ricinus", "castor bean", "eisenhut", "aconit", "monkshood", "goldregen", "laburnum", "kirschlorbeer", "cherry laurel", "rhododendron", "azalee", "azalea", "narziss",
+                  "osterglocke", "daffodil", "narciss", "tulpenzwiebel", "hyazinth", "hyacinth", "dieffenbach", "kalancho", "alpenveilchen", "cyclamen", "philodendr", "poisonous plant", "giftpflanz", "hopfen", "hops", "houblon"],
+        "cannabis": ["cannabis", "cannabi", "hasch", "haschisch", "haschkeks", "hachich", "haschich", "hachís", "hashish", "marihuana", "marijuana", "weed", "wiet", "ganja", "thc", "edible", "space cake", "canapa", "maconha", "konopi", "indyjsk"],
+        "essential_oil": ["teebaum", "tea tree", "ätherisch", "essential oil", "huile essentielle", "huiles essentielles", "arbre à thé", "aceite esencial", "aceites esenciales", "árbol del té", "olio essenziale", "oli essenziali",
+                          "óleo essencial", "óleos essenciais", "etherische olie", "theeboom", "tea treeolie", "olejek", "olejki", "duftöl", "eukalyptusöl"],
+        "mushroom": ["pilze", "pilz", "waldpilz", "fliegenpilz", "knollenblätter", "mushroom", "toadstool", "amanit", "champignon des bois", "champignon sauvage", "champignons sauvages", "setas", "seta venenosa", "cogumelo", "funghi", "paddenstoel", "paddestoel", "grzyb", "muchomor"],
+        "cleaner": ["abflussreinig", "rohrreinig", "geschirrspült", "spülmaschinentab", "spültab", "entkalker", "bleichmittel", "bleach", "chlorreinig", "eau de javel", "javel", "lejía", "candeggina", "lixívia",
+                    "bleekmiddel", "wybielacz", "drain cleaner", "déboucheur", "desatascador", "ontstopper", "dishwasher", "waschmittel", "detergent", "lessive", "detersivo", "wasmiddel", "proszek do prania",
+                    "reinigungsmittel", "putzmittel", "batterie", "battery", "batteries", "batteria", "batterij", "bateri"],
+        "fertilizer": ["blaukorn", "dünger", "fertiliser", "fertilizer", "engrais", "abono", "fertilizante", "concime", "adubo", "kunstmest", "meststof", "nawóz", "nawoz", "kompost", "compost"],
+        "mold": ["schimmel", "schimml", "mouldy", "moldy", "moisi", "mohoso", "ammuffit", "muffa", "bolorent", "beschimmeld", "spleśni", "pleśń"]
     ]
 
     /// Wörter, die nur in einer Sprache giftig sind und in einer anderen etwas Harmloses heißen („por“, „look“).
     private static let localKeywords: [String: [String: [String]]] = [
-        "pl": ["onion": ["por", "pory", "pora"]],
-        "nl": ["onion": ["ui", "look"], "grapes": ["krent"]],
-        "es": ["grapes": ["pasa"]],
-        "it": ["grapes": ["uva passa"]]
+        "de": ["painkiller": ["ass"], "bait": ["gift"], "nicotine": ["kippe", "kippen"], "cannabis": ["joint", "joints"]],
+        "pl": ["onion": ["por", "pory", "pora"], "plant": ["cis", "cisu"], "medicine": ["lek", "leki", "leków"]],
+        "nl": ["onion": ["ui", "look"], "grapes": ["krent"], "bait": ["gif"], "medicine": ["pil"]],
+        "es": ["grapes": ["pasa"], "plant": ["tejo"], "cannabis": ["porro", "porros"], "cleaner": ["pila", "pilas"], "medicine": ["pastilla"]],
+        "it": ["grapes": ["uva passa"], "painkiller": ["moment", "oki"], "plant": ["tasso"], "medicine": ["compressa"]],
+        "pt": ["plant": ["tejo"]],
+        "fr": ["mushroom": ["champignon", "champignons"], "plant": ["if"]]
     ]
 
-    /// Wortanfänge, die ein Suchwort enthalten, aber etwas anderes meinen (Traubenzucker ist Glukose).
-    private static let exceptions = ["grapefruit", "grapeseed", "traubenkern", "zwiebelmuster", "schlauch", "archive", "traubenzucker", "druivensuiker", "blackcurrant", "redcurrant", "koffeinfrei"]
+    /// Wörter, die ein Suchwort enthalten, aber etwas anderes meinen (Traubenzucker ist Glukose, ein Gartenschlauch kein Lauch). Nur dieser Teil
+    /// fällt weg: In „Traubenzuckerschokolade“ bleibt die Schokolade stehen.
+    private static let exceptions = ["grapefruit", "grapeseed", "traubenkern", "zwiebelmuster", "schlauch", "archive", "traubenzucker", "druivensuiker", "blackcurrant", "redcurrant", "koffeinfrei",
+                                     "schokobraun", "schokofarb", "schokoladenbraun", "wurmtablette", "hautpilz", "champignonfrei"]
+    /// Farbe und Rasse, kein Futter.
+    private static let harmlessPhrases = ["chocolate lab", "chocolate brown", "chocolate labrador", "couleur chocolat", "color chocolate", "color cioccolato", "cor chocolate"]
+    /// Liegen einen Buchstaben neben einem Alltagswort („current“).
+    private static let exactOnly: Set<String> = ["currant", "bateri"]
 
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
     static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {
-        let joined = texts.joined(separator: " ").lowercased()
+        var joined = texts.joined(separator: " ").lowercased()
+        for phrase in harmlessPhrases { joined = joined.replacingOccurrences(of: phrase, with: " ") }
         let tokens = joined
             .components(separatedBy: CharacterSet.letters.union(.decimalDigits).inverted)
-            .filter { token in !token.isEmpty && !exceptions.contains { token.hasPrefix($0) } }
+            .map { token in exceptions.reduce(token) { $0.replacingOccurrences(of: $1, with: "") } }
+            .filter { !$0.isEmpty }
+        let folded = tokens.map(Fold.text)
         // „E 967“ und „E-967“ stehen oft getrennt: für Suchwörter mit Leerzeichen die ganze Zeile mit einfachen Leerzeichen.
         let line = " " + tokens.joined(separator: " ") + " "
+        let foldedLine = " " + folded.joined(separator: " ") + " "
         let local = localKeywords[language] ?? [:]
         return toxins.filter { toxin in
             guard toxin.species.contains(species) else { return false }
             let words = (keywords[toxin.id] ?? []) + (local[toxin.id] ?? [])
             return words.contains { word in
-                if word.contains(" ") { return line.contains(" " + word) }
-                if word.count >= 5 { return tokens.contains { $0.contains(word) } }
-                return tokens.contains(word)
+                if word.contains(" ") { return line.contains(" " + word) || foldedLine.contains(" " + Fold.text(word)) }
+                guard word.count >= 5 else { return tokens.contains(word) }
+                if tokens.contains(where: { $0.contains(word) }) { return true }
+                let plain = Fold.text(word)
+                if folded.contains(where: { $0.contains(plain) }) { return true }
+                // Tippfehler nur bei langen Wörtern, sonst träfen sich zu viele fremde.
+                return plain.count >= 7 && !exactOnly.contains(plain) && folded.contains { Fold.startsClose($0, plain) }
             }
         }
     }
@@ -151,6 +200,9 @@ struct FoodVerdict: Equatable {
         var title: String { T("food.verdict.\(name)") }
     }
 
+    /// Dinge, die kein Futter sind (`item_type` im Rezept).
+    static let neverFine: Set<String> = ["medication", "household", "plant"]
+
     var level: Level
     /// Dringlichkeit, falls das Tier schon davon gefressen hat.
     var urgency: Urgency?
@@ -170,6 +222,8 @@ struct FoodVerdict: Equatable {
             case "dangerous": level = .dangerous
             default: level = .unclear
             }
+            // Unsicher heißt nie grün: Mittel, Haushaltsstoffe und Pflanzen nur nach Foto nie als „nichts gefunden“ zeigen.
+            if level == .fine, !result.isReadable || FoodVerdict.neverFine.contains(result.itemType) { level = .unclear }
             // Nennt die Antwort eine Gefahr, kann das Urteil nicht „nichts gefunden“ heißen; unbekannte Stufen gelten als „heute“.
             if !result.dangers.isEmpty { level = max(level, .caution) }
             urgency = result.dangers.map { Urgency(rawValue: $0.urgency) ?? .today }.max()
@@ -181,6 +235,8 @@ struct FoodVerdict: Equatable {
             level = max(level, .dangerous)
             urgency = max(urgency ?? worst.urgency, worst.urgency)
         }
+        // Mittel, Haushaltsstoff oder Pflanze schon gefressen und nicht einzuordnen: jetzt anrufen.
+        if level == .unclear, let result, neverFine.contains(result.itemType) { urgency = .emergency }
         if level == .dangerous, urgency == nil || urgency == .watch { urgency = .today }
         return FoodVerdict(level: level, urgency: urgency, listHits: hits)
     }
@@ -189,7 +245,7 @@ struct FoodVerdict: Equatable {
 enum FoodChecker {
     static let recipeID = "petfood"
 
-    /// Beispiel-Antwort, solange die Auswertung nicht eingerichtet ist (Demo-Modus und Bildschirmfotos).
+    /// Beispiel-Antwort, nur für die automatischen Bildschirmfotos.
     static func demo() -> FoodCheckResult? {
         guard let url = AppLang.bundle.url(forResource: "DemoFood", withExtension: "json"), let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(FoodCheckResult.self, from: data)

@@ -1,4 +1,5 @@
 import { arr, bool, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { dropText, hasDose } from "./shared/pfote_text.ts";
 
 /**
  * Pfotencheck, Futter prüfen: Foto eines Etiketts, eines Lebensmittels, einer Pflanze oder eines Mittels.
@@ -7,6 +8,7 @@ import { arr, bool, languageName, obj, oneOf, str, type AnalysisRecipe } from ".
  */
 export const recipe: AnalysisRecipe = {
   id: "petfood",
+  version: "2",
   schemaName: "pet_food_check",
   schema: obj({
     is_readable: bool,
@@ -32,10 +34,13 @@ Rules:
   plus the same in English in brackets when the user's language is not English (for example "Rosinen (raisins)"). For a plant or food without a label: its name.
 - dangers: only ingredients that are known to be toxic or clearly harmful for THIS species (well established veterinary knowledge, for example
   xylitol, grapes and raisins, chocolate and cocoa, onion, garlic, leek and chives, macadamia nuts, alcohol, caffeine, lilies for cats,
-  avocado for birds and rabbits, human painkillers). why: one plain sentence. urgency: "emergency" if eating it can be life-threatening,
+  avocado for birds and rabbits, human painkillers and other human medicines, permethrin flea products for cats, sugar-free chewing gum,
+  toxic house and garden plants, wild mushrooms, essential oils, cleaning products, batteries, fertiliser, rodent or slug bait, cannabis,
+  mouldy food). why: one plain sentence. urgency: "emergency" if eating it can be life-threatening,
   "today" if a vet should be called today, "watch" for mild problems (for example too much salt or fat).
   Never invent dangers; never list an ingredient only because it is "not ideal".
-- verdict: "dangerous" if any danger has urgency emergency or today; "caution" if only watch items; "fine" if nothing relevant; "unclear" if the label
+- verdict: "dangerous" if any danger has urgency emergency or today; "caution" if only watch items; "fine" only if you could read everything important and nothing is relevant;
+  never "fine" for a medication, a household product or a plant you cannot identify with certainty (use "unclear"); "unclear" if the label
   is only partly readable and important parts are missing.
 - summary: one or two plain sentences: may the animal eat it, and what to do now if it already ate it (call the vet or the emergency service; never give
   medication, doses or home remedies such as inducing vomiting).
@@ -49,4 +54,5 @@ Write all text in ${languageName(language)}.`,
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
     return lines.join("\n");
   },
+  finalize: (result) => dropText(result, ["summary", "note"], hasDose),
 };

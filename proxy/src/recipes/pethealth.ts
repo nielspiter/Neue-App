@@ -1,4 +1,5 @@
 import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { dropText, namesMedicine } from "./shared/pfote_text.ts";
 
 const AREAS = ["skin", "eye", "ear", "mouth", "coat", "figure", "paw", "other"] as const;
 const URGENCY = ["emergency", "today", "soon", "watch"] as const;
@@ -10,6 +11,7 @@ const URGENCY = ["emergency", "today", "soon", "watch"] as const;
  */
 export const recipe: AnalysisRecipe = {
   id: "pethealth",
+  version: "2",
   schemaName: "pet_health_check",
   schema: obj({
     is_animal: bool,
@@ -51,10 +53,12 @@ urgency (exactly one):
 - "soon": within the next days. For example: mild redness, dandruff, dull coat, small calm lump, tartar, mild weight change, slightly overgrown claws or teeth (rabbits), a problem that has lasted more than a week.
 - "watch": nothing worrying visible; observe and repeat the photo.
 Young puppies or kittens, very old animals, rabbits and small pets get worse faster: move one level more urgent when the owner reports the animal is quiet or eats less.
-If the owner reports any emergency sign in their notes, use "emergency".
+If the owner reports any emergency sign in their notes, use "emergency", even if the photo looks harmless or shows something else.
+If confidence is "low", never use "watch".
 
 Fields:
-- is_animal: false if no animal is visible. Then species_seen "none", urgency "watch", empty lists, follow_up_days 0, body_condition score 0, and explain in note.
+- is_animal: false if no animal is visible. Then species_seen "none", urgency "watch" (but "emergency" if the owner's note or signs mention
+  poisoning or any other emergency sign: the note counts even without an animal in the photo, and note must then say to call a vet now), empty lists, follow_up_days 0, body_condition score 0, and explain in note.
 - area_seen: the body area the photos mainly show.
 - photo_quality: "poor" if blurry, too dark or too far away to judge. Then say what photo would help in note and do not choose "watch" only because nothing is visible.
 - urgency_reason: one short sentence why this level.
@@ -84,4 +88,6 @@ Write all text in ${languageName(language)}, simple words, short sentences, addr
     if (ctx.region) lines.push(`Country: ${ctx.region}.`);
     return lines.join("\n");
   },
+  finalize: (result) =>
+    dropText(result, ["urgency_reason", "observations", "possible_causes", "warning_signs", "until_vet", "vet_questions", "note", "confidence_reason"], namesMedicine),
 };

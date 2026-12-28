@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Notfall: zuerst die zwei Knöpfe, dann drei Zeichen am eigenen Tier und die vollständige Liste. Immer frei, ohne Abo, ohne Foto, ohne Netz lesbar.
 struct EmergencyView: View {
-    @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @Query(filter: #Predicate<Pet> { $0.passedAt == nil }, sort: \Pet.createdAt) private var pets: [Pet]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @State private var species: Species?
     @State private var showFood = false
@@ -48,6 +48,7 @@ struct EmergencyView: View {
                         VStack(spacing: 6) {
                             EmergencyActions()
                             VetContactHint()
+                            PoisonHelpRow()
                         }
                         if !typeSize.isAccessibilitySize, let map = signsLook {
                             VStack(alignment: .leading, spacing: 6) {
@@ -154,7 +155,7 @@ struct SignMap: View {
         guard species == .dog || species == .cat else { return [] }
         let wanted: [(String, PhotoPoint?)] = [
             ("breathing", anchors.points["nose"] ?? anchors.points["mouth"]),
-            // Magendrehung ist ein Zeichen beim Hund und steht nur in seiner Liste.
+            // Am Bild steht der Bauch nur beim Hund (Magendrehung); die Liste nennt ihn bei jedem Säugetier.
             ("belly", species == .dog ? anchors.points["belly"] : nil),
             ("fracture", anchors.points["leg"])
         ]

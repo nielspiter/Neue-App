@@ -6,7 +6,7 @@ import PhotoCore
 struct FoodCheckView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
-    @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @Query(filter: #Predicate<Pet> { $0.passedAt == nil }, sort: \Pet.createdAt) private var pets: [Pet]
 
     @State private var petID: UUID?
     @State private var speciesChoice: Species = .dog
@@ -45,6 +45,8 @@ struct FoodCheckView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if hasInput { hint.padding(.bottom, 8) }
                         VetDisclaimer()
+                        // Der Notfallknopf steht immer da, auch bevor etwas eingetippt ist.
+                        if !(ateAlready && verdict.adviceKey != "watch") { EmergencyActions().padding(.vertical, 12) }
                         SourceLink(title: T("food.source"), url: FoodSafety.sourceURL)
                     }
                 }
@@ -68,7 +70,8 @@ struct FoodCheckView: View {
             .onAppear {
                 // Bildschirmfoto (`-shotFood YES`): eingetippt, schon gefressen, die feste Liste schlägt an.
                 if UserDefaults.standard.bool(forKey: "shotFood"), typed.isEmpty {
-                    typed = T("food.shot.example")
+                    // `-shotFoodText unknown`: etwas, das auf keiner Liste steht.
+                    typed = T(UserDefaults.standard.string(forKey: "shotFoodText") == "unknown" ? "food.shot.unknown" : "food.shot.example")
                     ateAlready = true
                 }
             }
@@ -83,7 +86,7 @@ struct FoodCheckView: View {
                 species: species, weightKg: pet?.weightKg ?? 0, ateAlready: ateAlready, description: typed)),
             countsAsScan: { $0.isReadable },
             rejection: { output in
-                // Im Beispiel-Modus kommt die Antwort aus einer Datei, siehe unten.
+                // Im Foto-Modus (`ScreenshotSupport`) kommt die Antwort aus einer Datei, siehe unten.
                 output.isReadable || core.analysis.isDemo ? nil : ScanRejection(tip: T("food.unreadable"))
             },
             onClose: { showScan = false }
@@ -91,7 +94,7 @@ struct FoodCheckView: View {
             // Der eingetippte Text bleibt stehen und zählt mit: Ein Foto darf ein erkanntes Gift nie verschwinden lassen.
             FoodHandBack {
                 isDemo = scan.isDemo
-                result = scan.isDemo ? FoodChecker.demo() : scan.output
+                result = scan.isDemo ? FoodChecker.demo() : scan.output.withoutDoses
                 scan.close()
             }
         }
@@ -197,6 +200,7 @@ struct FoodCheckView: View {
             Text(T("food.ate.\(verdict.adviceKey)")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if verdict.adviceKey != "watch" { EmergencyActions() }
+            if verdict.urgency == .emergency || verdict.adviceKey == "unclear" { PoisonHelpRow() }
             Text(T("food.listNote")).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }

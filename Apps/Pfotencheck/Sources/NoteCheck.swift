@@ -1,0 +1,317 @@
+import Foundation
+
+/// Kleinschreibung ohne Akzente und Vergleich mit Tippfehlern, für die Wortlisten auf dem iPhone.
+enum Fold {
+    static func text(_ raw: String) -> String {
+        raw.lowercased()
+            .replacingOccurrences(of: "ß", with: "ss").replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "œ", with: "oe")
+            // „can’t“ und „cant“ sind dasselbe Wort, „n’arrive“ sind zwei.
+            .replacingOccurrences(of: "n’t", with: "nt").replacingOccurrences(of: "n't", with: "nt")
+            .folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    static func words(_ folded: String) -> [String] {
+        folded.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+    }
+
+    /// Höchstens ein Buchstabe falsch, zu viel, zu wenig oder mit dem Nachbarn vertauscht.
+    static func isClose(_ a: [Character], _ b: [Character]) -> Bool {
+        if a == b { return true }
+        let short = a.count <= b.count ? a : b, long = a.count <= b.count ? b : a
+        guard long.count - short.count <= 1 else { return false }
+        var i = 0
+        while i < short.count, short[i] == long[i] { i += 1 }
+        if short.count < long.count { return Array(short[i...]) == Array(long[(i + 1)...]) }
+        if Array(a[(i + 1)...]) == Array(b[(i + 1)...]) { return true }
+        return i + 1 < a.count && a[i] == b[i + 1] && a[i + 1] == b[i] && Array(a[(i + 2)...]) == Array(b[(i + 2)...])
+    }
+
+    /// Beginnt das Wort mit dem Stamm, höchstens ein Tippfehler?
+    static func startsClose(_ word: String, _ stem: String) -> Bool {
+        let letters = Array(word), wanted = Array(stem)
+        // Der erste Buchstabe stimmt fast immer; ohne diese Regel träfen zu viele fremde Wörter.
+        guard letters.first == wanted.first else { return false }
+        return [wanted.count - 1, wanted.count, wanted.count + 1].contains { count in
+            letters.count >= count && isClose(Array(letters.prefix(count)), wanted)
+        }
+    }
+}
+
+/// Liest die freie Notiz vor dem Foto auf dem iPhone, bevor irgendetwas verschickt wird: Notfälle und Gifte in acht Sprachen, auch umgangssprachlich
+/// und mit Tippfehlern. Was klar ist, führt sofort zur Notfall-Seite; was unklar ist, wird nachgefragt. Nichts gefunden heißt nie „harmlos“.
+enum NoteCheck {
+    struct Reading: Equatable {
+        /// Klare Notfälle (Kennungen wie in `Triage`).
+        var alarms: [String] = []
+        /// Könnte ein Notfall sein: Die App fragt nach.
+        var questions: [String] = []
+        /// Schmerzen, oder ein Hund frisst nicht: mindestens „heute“.
+        var raisesToday = false
+    }
+
+    /// Länger schickt der Vermittler nichts weiter; die App zeigt die Grenze an, statt still abzuschneiden.
+    static let limit = 300
+
+    static func limited(_ text: String) -> String {
+        var out = text
+        while out.utf16.count > limit { out.removeLast() }
+        return out
+    }
+
+    static func read(_ note: String, species: Species, language: String = AppLang.current) -> Reading {
+        var alarms: [String] = [], questions: [String] = [], today = false
+        func add(_ id: String, _ isClear: Bool) {
+            if isClear { if !alarms.contains(id) { alarms.append(id) } } else if !questions.contains(id) { questions.append(id) }
+        }
+        for clause in clauses(note) {
+            let words = Fold.words(clause)
+            guard !words.isEmpty else { continue }
+            for rule in rules where rule.applies(to: species) && rule.matches(words) {
+                if rule.flag == "pain" { today = true } else { add(rule.reports, rule.isClear) }
+            }
+            switch food(words) {
+            case .none: break
+            case .some(let isLong):
+                switch species {
+                case .rabbit, .small_pet, .bird: add("rabbit_food", true)
+                case .cat: add("cat_food", isLong)
+                case .dog, .other: today = true
+                }
+            }
+            let toxins = FoodSafety.matches(in: [clause], species: species, language: language)
+            if !toxins.isEmpty {
+                let ate = words.contains { word in ingest.contains { hasStem(word, $0) } }
+                let denied = words.contains { negations.contains($0) }
+                if ate { add("poison", !denied) } else if toxins.contains(where: { !everyday.contains($0.id) }) { add("poison", false) }
+            } else if ateSomething(words) {
+                // Etwas gefressen, das keine Liste kennt: nachfragen statt schweigen.
+                add("poison", false)
+            }
+        }
+        return Reading(alarms: alarms, questions: questions.filter { !alarms.contains($0) }, raisesToday: today)
+    }
+
+    /// „hat … gefressen“, ohne dass es um den Appetit geht („hat gut gefressen“).
+    private static func ateSomething(_ words: [String]) -> Bool {
+        guard !words.contains(where: { word in negations.contains(word) || wellFed.contains { hasStem(word, $0) } }) else { return false }
+        return words.indices.contains { i in
+            if past.contains(where: { hasStem(words[i], $0) }) { return true }
+            // „a mangé“, „ha comido“: ohne Hilfsverb ist es die Gegenwart.
+            return i > 0 && ["mange", "avale", "comido", "mangiato", "mangiata"].contains(words[i]) && ["a", "ha", "tout", "tudo"].contains(words[i - 1])
+        }
+    }
+
+    private static let past = split("gefress aufgefress verputz geklaut gemopst genascht geknabber angeknabber zerkaut ate eaten chewed devoured inhaled comeu opgegeten gegeten zjadl zjadla")
+    private static let wellFed = split("gut normal viel wenig weniger brav alles well fine less more bien normalmente bene bem goed dobrze normalnie minder mniej menos meno moins")
+
+    /// Teilsätze: Eine Verneinung gilt nur in ihrem Teilsatz („kein Durchfall, aber Krämpfe“).
+    static func clauses(_ note: String) -> [String] {
+        var text = " " + Fold.text(note) + " "
+        for phrase in unsure { text = text.replacingOccurrences(of: phrase, with: " ") }
+        for word in ["aber", "sondern", "but", "mais", "pero", "sino", "ma", "mas", "maar", "ale", "lecz"] {
+            text = text.replacingOccurrences(of: " \(word) ", with: ". ")
+        }
+        return text.components(separatedBy: CharacterSet(charactersIn: ".,;:!?\n()"))
+    }
+
+    // MARK: Regeln
+
+    /// Alle Wörter müssen im selben Teilsatz stehen, egal in welcher Reihenfolge. „a/b“ = eins davon, „!a“ = darf nicht vorkommen, „#“ = eine Zahl ab 3.
+    /// Bis drei Buchstaben zählt das ganze Wort, sonst der Wortanfang, ab sieben Buchstaben mit einem Tippfehler.
+    private struct Rule {
+        let flag: String
+        let isClear: Bool
+        let needs: [[String]]
+        let excludes: [String]
+
+        init(flag: String, isClear: Bool, pattern: String) {
+            self.flag = flag
+            self.isClear = isClear
+            let parts = pattern.split(separator: " ").map(String.init)
+            needs = parts.filter { !$0.hasPrefix("!") }.map { $0.split(separator: "/").map(String.init) }
+            excludes = parts.filter { $0.hasPrefix("!") }.map { String($0.dropFirst()) }
+        }
+
+        /// Zwei Regeln gelten nur für bestimmte Tiere und melden ein bekanntes Warnzeichen.
+        var reports: String {
+            switch flag {
+            case "permethrin": return "poison"
+            case "droppings": return "rabbit_food"
+            default: return flag
+            }
+        }
+
+        func applies(to species: Species) -> Bool {
+            switch flag {
+            case "permethrin": return species == .cat
+            case "droppings": return species == .rabbit || species == .small_pet
+            case "bird_fluffed": return species == .bird
+            default: return true
+            }
+        }
+
+        func matches(_ words: [String]) -> Bool {
+            var used: [Int] = []
+            for options in needs {
+                guard let index = words.indices.first(where: { i in !used.contains(i) && options.contains { hasStem(words[i], $0) } }) else { return false }
+                used.append(index)
+            }
+            if words.contains(where: { word in excludes.contains { hasStem(word, $0) } }) { return false }
+            return !isDenied(words, used)
+        }
+
+        /// „kein Krampf“, „blutet nicht“; „krampft nicht mehr“ bleibt ein Notfall.
+        private func isDenied(_ words: [String], _ used: [Int]) -> Bool {
+            guard let first = used.min(), let last = used.max() else { return false }
+            var index = first - 1, distance = 0
+            while index >= 0, distance < 2 {
+                if negations.contains(words[index]) { return true }
+                // „kein Fieber oder Erbrechen“: Die Verneinung reicht über die Aufzählung.
+                if joiners.contains(words[index]) { distance -= 1 } else { distance += 1 }
+                index -= 1
+            }
+            // Eine Blutung, die aufgehört hat, ist kein Notfall mehr; ein Krampf, der vorbei ist, schon.
+            if flag == "bleeding", !isClear, last + 1 < words.count, ["nicht", "niet", "not", "anymore"].contains(words[last + 1]) { return true }
+            guard last + 1 < words.count, ["nicht", "niet", "not"].contains(words[last + 1]) else { return false }
+            return !(last + 2 < words.count && ["mehr", "meer", "auf", "op"].contains(words[last + 2]))
+        }
+    }
+
+    fileprivate static func hasStem(_ word: String, _ stem: String) -> Bool {
+        if stem == "#" { return (Int(word) ?? 0) >= 3 }
+        if stem.count <= 3 { return word == stem }
+        if word.hasPrefix(stem) { return true }
+        return stem.count >= 7 && Fold.startsClose(word, stem)
+    }
+
+    fileprivate static let negations: Set<String> = [
+        "kein", "keine", "keinen", "keinerlei", "nicht", "ohne", "nie", "no", "not", "without", "never", "isnt", "hasnt", "doesnt", "didnt", "pas", "sans",
+        "jamais", "sin", "nunca", "non", "senza", "nao", "sem", "geen", "niet", "zonder", "nooit", "bez", "brak", "nigdy"
+    ]
+    fileprivate static let joiners: Set<String> = ["oder", "und", "noch", "or", "and", "nor", "ni", "ou", "et", "y", "o", "e", "of", "en", "lub", "i", "ani"]
+
+    /// „weiß nicht, ob“ ist keine Verneinung, sondern ein Verdacht.
+    private static let unsure = [
+        "weiss nicht", "keine ahnung", "nicht sicher", "not sure", "dont know", "no idea", "ne sais pas", "sais pas", "no se si", "no estoy segur", "non so", "non sono sicur",
+        "nao sei", "weet niet", "niet zeker", "nie wiem", "nie jestem pewn"
+    ]
+
+    /// Kommen in harmlosen Notizen vor („Pilz im Ohr“, „Tablette vom Tierarzt“) und zählen nur, wenn davon gefressen wurde.
+    private static let everyday: Set<String> = ["medicine", "mushroom", "caffeine", "alcohol", "gum", "cleaner", "fertilizer", "onion", "cannabis"]
+
+    /// Gefressen, geleckt, geschluckt, getrunken.
+    private static let ingest: [String] = split("""
+        friss fress gefress auffress aufgefress gegess gefuttert verputz geklaut erwisch knabber geknabber angeknabber leckt geleckt aufgeleckt abgeleckt \
+        genascht verschlung verschlingt verschluck geschluckt getrunken gesoffen gekaut zerkaut zerbissen vertilgt runtergeschl \
+        ate eat eats eaten eating chew lick drank drunk swallow ingest stole nibbl gobbl into mange avale leche bu croqu machouill ingere devor \
+        comio comido comi comer traga trago lamio lamid bebio bebid mordisqu mastic ingeri zampa mangiat mangia ingoiat inghiott leccat bevut rosicchi \
+        comeu engoli lambeu bebeu mastig roeu ingeriu gegeten opgegeten eet gelikt opgelikt gedronken gekauwd geknabbel ingeslikt doorgeslikt binnengekregen \
+        zjadl zjada polkn poliz lizal wypil zul pogryzl nazar
+        """)
+
+    /// Tier frisst nicht. Ergebnis: `true` = seit einem Tag oder länger, `false` = ohne Angabe, `nil` = nichts davon.
+    private static func food(_ words: [String]) -> Bool? {
+        let pairs: [(String, String)] = [
+            ("mummelt mummeln friss frisst fressen gefressen fressn isst", "nicht nichts nix nichs kein keine kaum"), ("eat eats eating eaten ate", "not isnt hasnt wont doesnt didnt nothing stopped refus refuses refusing barely never"),
+            ("mange manger mangé", "plus pas rien"), ("come comer comido comio", "no nada sin apenas ya"), ("mangia mangiare mangiato", "non niente nulla smesso"),
+            ("come comer comeu", "nao nada sem"), ("eet eten gegeten", "niet niets niks geen"), ("je jesc jadl jadla zjadl", "nie nic"),
+            ("appetit appetitlos fresslust appetite apetito appetito apetite eetlust apetyt apetytu", "kein keine no lost keinen perdu plus pas sin perdido non perso sem perdeu geen brak stracil appetitlos")
+        ]
+        let isOff = pairs.contains { verbs, off in
+            let a = Set(split(verbs)), b = Set(split(off))
+            guard let i = words.firstIndex(where: a.contains) else { return false }
+            // „frisst nichts vom Boden“, „hat kein Gift gefressen“: nur, wenn die Verneinung beim Verb steht.
+            return words.indices.contains { abs($0 - i) <= 5 && b.contains(words[$0]) }
+        }
+        guard isOff, !words.contains(where: { word in normal.contains { hasStem(word, $0) } }) else { return nil }
+        return words.contains { word in long.contains { hasStem(word, $0) } }
+    }
+
+    private static let normal = split("gift poison veneno veleno boden floor")
+    private static let long = split("""
+        tag tage tagen tags woche wochen gestern vorgestern ganzen day days week yesterday jour jours semaine dia dias semana ayer ontem giorn ieri settimana \
+        dag dagen gisteren week dni dnia dzien doby wczoraj tydzien 24 36 48
+        """)
+
+    private static func split(_ text: String) -> [String] { text.split(whereSeparator: \.isWhitespace).map(String.init) }
+
+    private static let rules: [Rule] = {
+        var out: [Rule] = []
+        for line in table.split(separator: "\n") {
+            let parts = line.split(separator: "|", maxSplits: 2).map { $0.trimmingCharacters(in: .whitespaces) }
+            guard parts.count == 3 else { continue }
+            for pattern in parts[2].split(separator: ";") {
+                out.append(Rule(flag: parts[0], isClear: parts[1] == "klar", pattern: String(pattern)))
+            }
+        }
+        return out
+    }()
+
+    /// Warnzeichen | klar oder frage | Muster; Muster … (gefaltet: ohne Akzente, klein). Quellen je Zeichen: APP.md.
+    private static let table = """
+    breathing | klar | kein/kaum/schnappt/japst/ringt luft; japst; erwurg; erdrossel; strangul; atemnot; atmet/atmung/atmen/atmed schwer/nicht/kaum/flach/pump/hechelnd/rasselnd/stossweise/probleme; rochel; erstick; zunge/lefzen blau/lila; atmet offen schnabel/maul
+    breathing | frage | atmet schnell/komisch/laut; keuch; breathing fast/weird/funny; wheez; respire vite; respira rapido; respira veloce; ademt snel; oddycha szybko; husten/hustet/coughing/tousse; piept atmen
+    breathing | klar | cant/cannot/hardly/barely/struggl/trouble/difficult/labored/laboured/heavy/heavily/stopped/hard breath; not breathing !normal; gasp; open mouth breath; boca aberta/abierta; bocca aperta; gueule ouverte; open bek; otwart pysk/pyszczek; chok !chocolate; suffocat; tongue/gums/lips blue/purple
+    breathing | klar | respire/respirer plus/pas/mal/peine/difficil; etouff; suffoqu; langue bleu; respira/respirar no/mal/dificult/cuesta/apenas; ahoga; asfixi; lengua azul/morada; respira/respirare/respiro non/male/fatica/difficolt/affann; soffoc; lingua blu/viola
+    breathing | klar | respira/respirar nao/mal/dificuld/custo/custa; sufoc; falta ar; lingua azul/roxa; geen/nauwelijks lucht; ademt/ademen/ademhaling/adem niet/moeilijk/zwaar/nauwelijks/slecht; benauwd; stikt/stikken; gewurgd; tong blauw/paars
+    breathing | klar | oddych/oddech nie/ciezko/trudno/ledwo/problem; dusi; dusznosc; jezyk siny/niebiesk/fiolet
+    collapse | klar | krampft/krampfe/krampfend/krampfen/krampfanf; krampf !mager; epilep; anfall !hust; umgekippt; umgefallen; umgeklappt; zusammengebroch; zusammengesackt; zusammengeklappt; schaum maul/mund/schnauze/vorm; zuckt/zuckungen/zucken ganz/ganzen/korper/unkontrolliert; zusammenbruch; kollabier; ohnmacht; bewusstlos; steht nicht auf; kommt/kann nicht aufstehen/hoch/stehen/laufen/hinterlaufe/beine; bewegt nicht/kaum; kalt bewegt/reagiert; steif; reagiert/ansprechbar nicht/kaum; taumel; torkel; schwankt; wankt; zittert ganz/ganzen/uberall/komplett; liegt nur/seite reagiert/apathisch; leblos
+    collapse | frage | zittert/zittern; apathisch; teilnahmslos; shaking/trembling/tremor; faint; lethargic; tremble; abattu; tiembla/temblando/temblores; ataque; trema/tremori; treme/tremer; trilt/rilt; sloom; drzy/drzenie; apatyczn; sehr schlapp; ganz schlapp
+    collapse | klar | seizure/seizures/seizing/siezure; having fit/fits; convuls; konvuls; collaps; unconscious; passed out; fainted; unresponsive; eyes rolling/rolled; stiff legs/body; not/isnt/wont respond/responding/responsive; cant/cannot/unable stand/standing/walk; cant/cannot/wont/unable get up; stagger; wobbl; stumbling; shaking all/whole/uncontrollably; blackout; foam/foaming/frothing; twitching; ecume/bave mousse; espuma boca; schiuma bocca; schuim bek/mond; piana pysk/pyska; pian pysk
+    collapse | klar | crise epilep/convuls; inconscient; evanoui; effondr; ecroul; tient plus debout; leve/lever/relever/relève plus/pas; titub; vacill; tremble tout/partout/corps; reagit/repond plus/pas; malaise
+    collapse | klar | desmay; inconsciente; desplom; colaps; levanta/levantarse no; mantiene/tiene no pie/pies; tambale; reacciona/responde no; tiembla todo/entero; ataque epilep
+    collapse | klar | svenut; privo sensi; incosciente; collass; crollat; alza/alzarsi/alzare non; regge non piedi/zampe; barcoll; reagisce/risponde non; trema tutto; crisi epilet/convuls
+    collapse | klar | desmai; levanta/levantar nao; cambale; reage/responde nao; treme todo; caiu lado; ataque epilet
+    collapse | klar | stuip; toeval/toevallen; flauwgevall; flauw gevallen; bewusteloos; ingestort; zakt/zakte elkaar; opstaan/staan niet; staat niet op; waggel; wankel; reageert niet; trilt hele/helemaal; in/door elkaar gezakt
+    collapse | klar | drgawk; padaczk; atak padacz; zemdla; nieprzytomn; upadl; przewrocil; zaslabl; wstaje/wstac/wstanie nie; reaguje nie; zatacza; chwieje; trzesie caly/cala/cale; stracil przytomnosc
+    heat | klar | hitzschlag; uberhitz; sonnenstich; heiss/heissen/hitze auto/wagen; overheat; heatstroke; heat stroke/exhaustion; hot car; coup chaleur; surchauff; voiture chaud/soleil/chaleur; golpe calor; insolacion; coche calor/sol
+    heat | klar | colpo calore/sole; macchina caldo/calda/sole/calore; insolacao; carro quente/calor/sol; hitteslag; zonnesteek; oververhit; auto hete/warme/heet/hitte; udar slonecz/ciepln; udar; przegrz; samochod/samochodzie/aucie gorac/nagrzan/upal
+    heat | frage | hechelt stark/extrem/standig/dauernd; panting heav/nonstop/lot; halete beaucoup; jadea mucho; ansima molto; ofega muito; hijgt erg/veel/hevig; dyszy mocno/bardzo
+    bleeding | klar | blutet/blutung/bluten stark/viel/hort/heftig/stoppen/uberall/spritzt; blut viel/uberall/lache/spritzt/verliert; gebissen !zecke !floh !mucke; gebissn !zecke; bisswunde; bissverletz; biss !zecke !floh !bisschen; beisserei; rauferei; abgerissen; tiefe/tiefer/klaffend/offene wunde/schnitt/fleischwunde; schlangenbiss; schlange; schnittwunde
+    bleeding | frage | blutet; bluten; blut; bleeding; blood; saigne; sang; sangra; sangre; sanguina; sangue; bloedt; bloed; krwawi; krew/krwi
+    bleeding | klar | wont/doesnt/not/cant stop bleeding; bleed heav/lot/badly/much/profus/everywhere; bitten !tick !flea !mosquito !nails; bite wound/wounds; snake/dog bite/bit/attack; snakebite; attacked; deep wound/cut; gash; lots blood
+    bleeding | klar | saigne/sang beaucoup/arrete/abond/partout; hemorrag; mordu !tique !puce; morsure !tique !puce; serpent/vipere; plaie profonde/ouverte; coupure profonde
+    bleeding | klar | sangra/sangrar/sangre mucho/mucha/para/abundante; mordido/mordida/mordio/mordedura !garrapata !pulga; serpiente/vibora; herida profunda/abierta; sangrado abundante
+    bleeding | klar | sangue/sanguina molto/tanto/smette/fiotti/ferma; emorrag; morso/morsicato/morsa !zecca !pulce; serpente/vipera; ferita profonda/aperta
+    bleeding | klar | sangra/sangue muito/para/bastante; mordido/mordida/mordeu !carraca !pulga; cobra; ferida profunda/aberta
+    bleeding | klar | bloedt/bloeden/bloed hevig/veel/erg/stopt/stoppen/overal; gebeten !teek !vlo; beet !teek !vlo !beetje; slang; diepe/open wond/snee
+    bleeding | klar | krwawi/krew/krwi/krwawienie bardzo/mocno/silnie/duzo/mnostwo/przesta; krwotok; pogryz; ugryz !kleszcz !pchl; zmija/waz; gleboka/otwarta rana
+    blood | klar | blut/blutig/blutiger/blutigen/bluttropf kot/stuhl/urin/pipi/kacke/durchfall/haufen/kacka/hundehaufen/erbrochen/stuhlgang; bricht/erbricht/kotzt/spuckt/hustet/speit/gekotzt blut; blood/bloody stool/poop/poo/pee/urine/diarrhea/diarrhoea/vomit/vomiting/feces/faeces/cough/coughing/puke/throwing/nose; pissing/peeing blood
+    blood | klar | sang selles/selle/urine/urines/vomi/vomit/vomis/crotte/crottes/pipi/diarrhee/tousse/caca; sangre heces/orina/vomita/vomito/vomitando/caca/pipi/pis/diarrea/tose; sangue feci/urina/urine/vomita/vomito/pipi/cacca/diarrea/tosse
+    blood | klar | sangue fezes/urina/vomita/vomitou/vomito/coco/xixi/diarreia/tosse; bloed ontlasting/urine/plas/poep/braakt/spuugt/hoest/kotst/diarree/kots; krew/krwia/krwi/krwawa/krwawy kal/kale/kupa/kupie/mocz/moczu/wymiot/wymiotuje/siku/biegunk/kaszl/stolec/stolcu
+    vomit | klar | erbrochen/erbricht/erbrechen/kotzt/gekotzt/bricht/ubergibt/ubergeben/kotzen/durchfall standig/dauernd/mehrmals/mehrfach/oft/hort/immer/#/ununterbrochen/stundlich/ganze
+    vomit | frage | erbrochen; erbricht; erbrechen; kotzt; gekotzt; ubergeben; ubergibt; bricht; durchfall; dunnpfiff; vomit; threw up; throwing/throws up; puk; diarrh; vomi; diarre; vomita; diarrea; diarreia; braakt; overgegeven; gekotst; kotst; spuugt; gespuugd; diarree; wymiot; biegunk
+    vomit | klar | vomit/vomiting/vomited/puking/diarrhea/diarrhoea/throwing keeps/nonstop/repeated/several/times/stop/constantly/#/all; vomit/vomi/vomis/diarrhee arrete/plusieurs/fois/cesse/#; vomit/vomita/diarrea veces/varias/para/parar/continu/#
+    vomit | klar | vomita/vomitato/diarrea volte/continua/continuo/smette/#; vomita/vomitou/diarreia vezes/varias/sempre/para/#; braakt/overgegeven/gekotst/kotst/spuugt/diarree/braken steeds/keer/blijft/constant/#; wymiotuje/wymiotowal/wymiotowala/wymioty/biegunka razy/ciagle/caly/kilka/#
+    urine | klar | kann/geht nicht pinkeln/urinieren/pipi/pieseln/strullern/pissen/urin/wasser; pinkelt/uriniert/pieselt/pisst nicht/nichts/nix/kaum/tropfen; presst klo/katzenklo/katzentoilette/pinkeln/urin; presst nichts/nix; kein urin; standig/dauernd/immer klo/katzenklo; versucht pinkeln/pipi/urinieren; urin/pipi tropfen/tropfchen
+    urine | klar | cant/cannot/unable/not/wont/isnt/trouble/strain/trying pee/peeing/urinate/urinating; strain/keeps litter/litterbox; no urine/pee; blocked bladder/cat
+    urine | klar | arrive/peut/fait pas/plus uriner/pipi/urine; force litiere; puede/consigue/logra/hace no orinar/mear/pis/pipi/orina; orina no; esfuerza arenero/orinar; riesce/fa non pipi/urinare/urina; urina non; sforza lettiera/urinare
+    urine | klar | consegue/faz nao urinar/xixi/mijar; urina nao; forca areia/caixa; kan/lukt niet plassen/urineren/pissen; plast niet; perst kattenbak; probeert plassen; probuje sikac/siku/wysikac; prova/cerca urinare/pipi; tenta urinar; intenta orinar/mear; essaie uriner/pipi; moze nie wysikac/wysiusiac/sikac/siusiac/siku/mocz/moczu/zalatwic; sika nie; napina kuwec
+    belly | klar | bauch/magen/bauchlein dick/dicker/dicken/hart/harter/harten/prall/praller/aufgeblaht/geblaht/gespannt/aufgegast/geschwoll/ballon !knubbel !knoten !beule; blahbauch; magendreh; aufgegast; wurgt/wurgen nichts/nix/nicht/erfolg/standig/ganze/dauernd/immer
+    belly | frage | wurgt; wurgen; bauch weh; retches; gagging
+    belly | klar | belly/stomach/abdomen/tummy swollen/bloated/hard/tight/distended/huge/swelling !lump !bump; bloat; retching; dry heav; throw/throwing/vomit nothing; gdv; twisted stomach
+    belly | klar | ventre/estomac gonfl/dur/dure/ballonn/tendu/enfl; torsion; barriga/vientre/abdomen/panza/tripa hinchad/dura/duro/inflad/inflamad; torsion estomago/gastrica; arcadas; pancia/addome/ventre/stomaco gonfi/dura/duro/teso/tesa; torsione; conati
+    belly | klar | barriga/abdomen/ventre/estomago inchad/dura/duro/inchac; torcao; buik/maag hard/harde/opgezet/opgeblazen/dikke/gezwollen/bol; maagdraai; maagtorsie; kokhalst; brzuch/brzuszek tward/wzdet/spuchn/napiet/duzy; skret zolad
+    droppings | klar | kottelt/kotet/kot/kottel nicht/kein/keine/keinen/nichts/mehr !normal; poop/poops/droppings/pooping no/not/isnt/hasnt; crotte/crottes plus/pas; caga/heces/cacas no; cacca/feci non/niente; coco/fezes nao/sem; keutel/keutels/poept geen/niet; kupy/bobki/bobkow/robi nie/brak kupy/bobkow/bobki
+    bird_fluffed | klar | aufgeplustert; plustert; kafigboden; fluffed; puffed; cage floor/bottom; gonfle/boule/ebouriff; embolad; erizad; plumas hinchad; gonfio/arruffat; ericad; opgebold; bolletje; bol zit; nastroszon; napuszon; dnie/dno klatki; schwanz wippt; tail bob/bobbing
+    fracture | klar | bein/hinterbein/hinterbeine/vorderbein/pfote/beine gelahmt/gebrochen/belastet/bewegt/schleift/schlaff/hangt !gut !normal; gelahmt; lahmung; knochenbruch; leg/legs/paw broken/dangling/dragging/drags/limp/paralyzed/paralysed; paralys; paralyz; broken bone; not/wont/cant weight leg/paw
+    fracture | klar | patte/pattes cass/pose/traine/pend; paralysee; fractur; pata/patas rota/roto/arrastra/cuelga/partid/partiu; paraliza; paralitic; apoya no; zampa/zampe rotta/rotte/trascina; paralizz; appoggia non; frattur; pata/patas partida/partiu/arrasta; apoia nao; fratur
+    fracture | klar | poot/poten/achterpoten gebroken/sleept/slepen/hangt; verlamd; belast niet; lapa/lapy/lape/lapke zlaman/zlamal/wlecze/ciagnie; paraliz; staje nie
+    accident | klar | angefahren; uberfahren; autounfall; auto erwischt/unfall; balkon/fenster/stock/etage/treppe/dach/kippfenster gefallen/gesturzt/gesprungen/runtergefallen/gesturtzt/eingeklemmt; gesturzt; abgesturzt; stromschlag; ertrunken; kabel gebissen/angeknabbert/durchgebissen
+    accident | klar | hit/struck car/truck/bike/vehicle/van; run/ran over; fell balcony/window/stairs/roof/floor/story/storey; fallen window/balcony; electric shock; electrocut; drown; renverse voiture/velo/moto; ecrase; percute; tombe/chute balcon/fenetre/etage/escalier; electrocut; noye
+    accident | klar | atropell; caido/cayo balcon/ventana/piso/terraza/escaleras; caida balcon/ventana; investit; caduto/caduta/precipitat balcone/finestra/piano/scale; folgorat; atropel; caiu/queda varanda/janela/andar/escadas; aangereden; overreden; gevallen balkon/raam/verdieping/trap/dak
+    accident | klar | potracil/potracila/potracilo/potracony/potracona; przejecha; spadl/wypadl/spadla/wypadla/wyskoczyl balkon/balkonu/okna/pietr/schod/pietra
+    swallowed | klar | verschluckt !wasser !trinken; geschluckt; runtergeschluckt; verschlungen; gefressen/erwischt batterie/knopfbatterie/faden/nadel/socke/socken/stein/ball/spielzeug/magnet/munze/schnur/plastik/kastanie/maiskolben/tampon/angelhaken; swallow !normal !fine !well !water
+    swallowed | klar | avale !normal; ingere; tragado/trago; ingoiato/ingoiata; inghiottito/inghiottit; engoliu/engolid; ingeslikt; doorgeslikt; polkn; ate sock/battery/string/needle/toy/stone/rock/corncob/magnet; angelhaken; fish hook; fishhook
+    allergy | klar | gesicht/schnauze/maul/hals/kopf/kehle/lefzen/gsicht schwillt/geschwoll/dick/dicke/angeschwoll/zugeschwoll/anschwell; biene/wespe/hornisse/bienenstich/wespenstich; gestochen !zecke !mucke; allergi schock/reaktion; allergischer/anaphyl
+    allergy | klar | face/muzzle/throat/neck/snout/head swollen/swelling/swells/puffy; stung; bee/wasp/hornet; allergic reaction; museau/visage/face/gueule/gorge/tete gonfl/enfl; abeille/guepe/frelon; cara/hocico/cuello/garganta/morro hinchad/inflamad; abeja/avispa
+    allergy | klar | muso/faccia/gola/testa gonfi; ape/vespa/calabrone; focinho/cara/garganta/pescoco inchad/inchou; abelha/vespa; snuit/gezicht/kop/keel/bek gezwollen/opgezwollen/dikke/zwelt; gestoken !mug; wesp/bij gestoken/steek; pysk/pyszczek/morda/gardlo/glowa spuch/opuch; uzadl; osa/pszczola/szerszen/pszczola
+    gums | klar | zahnfleisch/schleimhaut/schleimhaute weiss/blass/blau/grau/blasse; gums pale/white/blue/grey/gray; gencive/gencives pale/pales/blanch/bleu; encias/encia palid/blanc/azul; gengive/gengiva pallid/bianc/blu; gengivas/gengiva palid/branc/azul/roxa; tandvlees bleek/wit/blauw/grijs; dziasla/dziasel blade/bialy/biale/sine
+    eye_injury | klar | auge/auges/augen/augapfel hangt/raus/trub/trube/milchig/verletzt/ausgelaufen/vorquell/rausgesprungen/herausgetreten/draussen; eye popped/bulging/cloudy/injured/punctured/hanging/scratched/prolapsed; oeil/yeux sorti/sortie/trouble/blesse/exorbit/opaque/creve
+    eye_injury | klar | ojo/ojos salido/nublado/herido/turbio/saltado/fuera/opaco; occhio/occhi fuori/opaco/ferito/uscito/sporgent/torbido; olho/olhos fora/saltado/saltou/turvo/ferido/opaco; oog/ogen troebel/gewond/puilt/hangt/bolt; oko/oczy/oka wypad/metne/zranion/wyplyn
+    poison | klar | gift/giftig/giftiges/giftige gefressen/geschluckt/geleckt/erwischt; vergiftet; vergiftung; poisoned; poisoning; something/anything toxic/poisonous; empoisonn; intoxiqu; envenenad; intoxicad; veneno comi/comido/comio/comeu; avvelenat; veleno mangiato; vergiftigd; vergif; zatru; otrut
+    poison | frage | gift; giftkoder; poison; poisonous; toxic; veneno; veleno; trucizn
+    pain | klar | schmerz; jault; schreit; winselt; yelp; scream; painful; pain; douleur; dolor; dolore; dolori; dores; dor; pijn; bolesn; cierpi; miaule douleur
+    permethrin | klar | hund/hunde/hundes/hunden spot/flohmittel/zeckenmittel/halsband/flohhalsband/flohtropfen/zeckentropfen; dog/dogs flea/tick/spot/collar; chien/chiens antipuce/antipuces/puces/pipette/antiparasitaire/tiques; perro/perros pipeta/pulgas/antiparasitari/garrapatas; cane/cani antipulci/pulci/pipetta/antiparassitari; cao/caes pipeta/pulgas/desparasitante/carracas; hond/honden/hondenspul vlooien/vlooienmiddel/teken/pipet/vlooiendruppels; psa/psow/pies pchl/kleszcz/krople/obroza
+    """
+}
