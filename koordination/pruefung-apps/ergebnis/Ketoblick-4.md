@@ -49,3 +49,59 @@ L = `LogicTests` (lief auf Linux), N = `NachpruefungTests` (nur Mac).
 - Nicht beauftragt und nicht geändert (klein, vom Prüfer genannt): „Brot mit Korn“ und „Marzipan Rum“ mit falsch gelesenen 0 g; alte Grenze früherer Tage im Speicher.
 - Echte Lesung durch die KI nicht geprüft.
 - Vor dem Hochladen gilt weiter alles aus Ketoblick-1.md bis Ketoblick-3.md, auch Rezept Fassung 3 veröffentlichen.
+
+---
+
+# Nachtrag: K22 bis K26 · 28.12.2026
+
+**Stand:** Zweig `claude/ketoblick-leitbild`, Commit `e6d8f043c62b41f4183495389608fde62f114438` (vorher `190018873b09cbcab08c4ba50f3324b7181813e3`). Kern, Proxy und Rezept nicht geändert.
+
+## Prüflauf (ersetzt den oben genannten)
+- **GitHub:** Prüfzweig `claude/pruef-ketoblick5`, Commit `9f71c2640a7d4a1b1207b2f7c6434bb73e0b88cb`, macos-26-intel, nur Ketoblick.
+  - **Bau, App-Tests und Kern-Tests: Lauf 52262025380.** „Übersetzungen und Proxy“ grün, Kern-Tests eingereiht, der App-Bau folgt nach dem GainPlate-Vorrang.
+  - **Voller Fotosatz: Lauf 52262030014.** Gerade gestartet, keine Fotos angesehen.
+  - 52258982712 und 52258988212 abgebrochen: Der App-Bau war in beiden noch in der Warteschlange, es gab keine Baufehler zum Mitnehmen.
+- **Linux, nur Logik:** alle Logik-Tests 0 Fehler, 400 Zufallstagebücher mit 14.000 Tagen 0 Fehler, `check_strings.py` in Ordnung.
+- **Gegenprobe:** 8 Regeln einzeln verändert, jedes Mal scheitert mindestens ein Test.
+- **Die Oberfläche ist weiter noch nie für iOS übersetzt.** Nur auf Schreibfehler geprüft.
+
+## Je Punkt
+| Punkt | Umgesetzt | Test |
+|---|---|---|
+| K24 | Die Insulin-Frage sagt jetzt: „Spritzen mit Insulin und GLP-1 zugleich, zum Beispiel Suliqua, Xultophy, zählen als „Ja“.“ In USA und Kanada Soliqua statt Suliqua. Bei „anderes Mittel“ steht „reine GLP-1-Spritze“ | L `testLastPageMatchesThePlan`, N `testDoseSentenceAndMedicineNamesInEveryLanguage` |
+| K22 | Dosis-Satz jetzt auch bei „Selbst eintragen“ (direkt unter dem Netto-Wert), im Verlauf, im Kalender und in der geteilten Tabelle (letzte Spalte `note`, in jeder Zeile) | siehe unten |
+| K23 | „Etappen“ schließt sich, sobald die Antwort unter „Ich“ keine Belohnungen mehr erlaubt | L `testEveryCombinationOfMedicationAtEveryPlace` |
+| K25 | Schweiz: Xigduo, Jardiance Met. Polen: dazu Diaflix Combo | L `testLastPageMatchesThePlan` |
+| K26 | „Ketoblick gibt keinen Rat …“ bei der Insulin-Frage gestrichen; der Satz steht im allgemeinen Hinweis in allen acht Sprachen. Vier Sätze statt fünf | N wie K24 |
+
+**Jede Antwort x jeder Ort, in zwei Teilen:**
+- L `testEveryCombinationOfMedicationAtEveryPlace`: Bei jeder der 320 Antwort-Kombinationen gilt der Satz genau dann, wenn er soll, und steht in jeder Zeile der Tabelle.
+- N `testEveryPlaceWithValuesShowsTheDoseSentence`: liest den **Quelltext** der Ansichten und prüft, dass Ergebnis, „Heute“, Plan, Verlauf, Kalender, „Selbst eintragen“ und Teilen den Satz einbauen. Er prüft nicht das fertige Bild; das zeigen die Fotos. Dieselbe Prüfung hier vorab per Skript: alle Orte vorhanden.
+
+**Geänderte Erwartungen:** keine.
+
+## Entscheidungen
+- In der Schweiz steht Synjardy nicht mehr, weil dasselbe Mittel dort Jardiance Met heißt.
+- Die Spalte `note` gibt es nur, wenn der Dosis-Satz gilt. Für alle anderen bleibt die Tabelle wie bisher.
+- Unter „Ich“ steht der Satz nicht: Dort stehen keine Werte von Mahlzeiten.
+
+## Quellen (alle nur Suchauszug)
+| Land | Suliqua/Soliqua | Xultophy |
+|---|---|---|
+| EU-weit zugelassen | ema.europa.eu | ema.europa.eu |
+| DE | fachinfo.de | nur EU-weit |
+| CH | compendium.ch | ch.oddb.org, pharmawiki.ch |
+| FR | nur EU-weit | vidal.fr |
+| PL | mp.pl, gov.pl | nur EU-weit |
+| US | ajmc.com (Zulassung 2016) | ajmc.com (Zulassung 2016) |
+| CA | pdf.hres.ca, sanofi.com | pdf.hres.ca |
+| AT, IT, ES, PT, NL | nur EU-weit | nur EU-weit |
+| GB | **nicht belegt** | nur ein Suchtreffer auf medicines.org.uk |
+
+- „Nur EU-weit“ heißt: zugelassen, aber der Verkauf im Land ist nicht nachgesehen.
+- Jardiance Met: swissmedic.ch, compendium.ch, ch.oddb.org. Diaflix Combo: mp.pl, doz.pl, polpharma.pl, rejestry.ezdrowie.gov.pl. Xigduo in der Schweiz ist nicht eigens belegt.
+
+## Offen
+- Ergebnis beider Läufe. Neue Fotos: `27-selbst-eintragen-insulin`, `27-verlauf-insulin`, `27-verlauf-insulin-gross`, `27-kalender-insulin`; geändert: `24-fragebogen-insulin`, `27-medikamente`.
+- Das Schließen von „Etappen“ in der laufenden App zeigt kein Foto; geprüft ist nur die Regel.
+- Fachlich gegenlesen: die geänderte Insulin-Frage in acht Sprachen und die Namen je Land.
