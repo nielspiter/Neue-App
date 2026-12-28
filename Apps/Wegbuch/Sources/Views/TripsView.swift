@@ -28,7 +28,7 @@ struct TripsView: View {
         let conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: vehicleID)
         let overlaps = Rules.overlapping(all, vehicleID: vehicleID)
         let misread = Rules.readingConflicts(all, readings: readings, vehicleID: vehicleID)
-            .filter { interval.holds(Date(timeIntervalSince1970: $0.time)) }
+            .filter { interval.holds(Rules.localTime($0, trips: all)) }
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 monthHead(months, selected: selected)
@@ -37,7 +37,7 @@ struct TripsView: View {
                         vehicleSwitch
                         if !list.isEmpty || !gaps.isEmpty { sums(RoadSum(list, gaps: gaps, differences: spans)).padding(.top, 16) }
                         ForEach(misread, id: \.time) { reading in
-                            WegWarning(T("report.conflict.reading", reading.value.odo, Date(timeIntervalSince1970: reading.time).dayYear))
+                            WegWarning(T("report.conflict.reading", reading.value.odo, Rules.localTime(reading, trips: all).dayYear))
                                 .padding(.top, 12)
                         }
                         ForEach(deviations, id: \.gap.toTime) { span in
@@ -71,12 +71,15 @@ struct TripsView: View {
         .task { await openForShot() }
     }
 
-    /// Nur für Bildschirmfotos (`-shotOpen detail`): die berichtigte Fahrt groß zeigen.
+    /// Nur für Bildschirmfotos: die berichtigte Fahrt groß zeigen (`-shotOpen detail`) oder die mit gerechnetem Stand (`confirm`).
     private func openForShot() async {
         #if DEBUG
-        guard UserDefaults.standard.string(forKey: "shotOpen") == "detail", path.isEmpty else { return }
+        let wish: String? = UserDefaults.standard.string(forKey: "shotOpen")
+        guard wish == "detail" || wish == "confirm", path.isEmpty else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
-        if let trip = store.trips.first(where: { store.history(of: $0.id).contains { $0.reason == T("demo.correction") } }) { path = [trip.id] }
+        if wish == "confirm" {
+            path = store.trips.first(where: \.hasEstimatedOdo).map { [$0.id] } ?? []
+        } else if let trip = store.trips.first(where: { store.history(of: $0.id).contains { $0.reason == T("demo.correction") } }) { path = [trip.id] }
         #endif
     }
 
@@ -316,7 +319,7 @@ struct TripsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
                     Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.note).foregroundStyle(W.mute)
-                    if gap.inTrips > 0 { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
+                    if !gap.tripIDs.isEmpty { Text(ReportBuilder.gapText(gap)).weg(.note).foregroundStyle(W.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -359,7 +362,7 @@ struct TripsView: View {
     /// Monate mit Fahrten oder mit einer Lücke bis zu einem abgelesenen Stand.
     private func monthStarts(_ trips: [Trip], gaps: [OdometerGap]) -> [Date] {
         var set = Set(trips.map { Self.startOfMonth($0.localStart) })
-        for gap in gaps where gap.beforeTripID == nil { set.insert(Self.startOfMonth(Date(timeIntervalSince1970: gap.toTime))) }
+        for gap in gaps where gap.beforeTripID == nil { set.insert(Self.startOfMonth(gap.localEnd)) }
         set.insert(Self.startOfMonth(WegClock.now))
         return set.sorted()
     }
@@ -452,9 +455,7 @@ struct TripDetailView: View {
 
     /// Nachgesehen und der gerechnete Stand stimmt: ein Knopf je Stand; die Bestätigung steht im Änderungsprotokoll.
     private func confirmStands(_ trip: Trip) -> some View {
-        let start: Double? = trip.startIsEstimated ? trip.odoStart : nil
-        let end: Double? = trip.endIsEstimated ? trip.odoEnd : nil
-        let stands: [Double] = Set([start, end].compactMap { $0 }).sorted()
+        let stands: [Double] = Rules.calculatedStands(of: trip, readings: store.readings)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(stands, id: \.self) { stand in
                 WegTextButton(title: T("odo.confirm", stand.odo)) { confirming = stand }

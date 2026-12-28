@@ -85,8 +85,11 @@ struct Trip: Codable, Equatable, Identifiable, Sendable {
     var localStart: Date { localStart() }
     var localEnd: Date { localEnd() }
 
-    private func local(_ date: Date, in target: TimeZone) -> Date {
-        guard let name = timeZone, name != target.identifier, let zone = TimeZone(identifier: name) else { return date }
+    private func local(_ date: Date, in target: TimeZone) -> Date { Self.local(date, zone: timeZone, in: target) }
+
+    /// Zeitpunkt, wie ihn die Uhr in der Zeitzone `name` zeigte; ohne Angabe gilt die Zeitzone des iPhones.
+    static func local(_ date: Date, zone name: String?, in target: TimeZone = .current) -> Date {
+        guard let name, name != target.identifier, let zone = TimeZone(identifier: name) else { return date }
         let there: Double = Double(zone.secondsFromGMT(for: date))
         let guess: Date = date.addingTimeInterval(there - Double(target.secondsFromGMT(for: date)))
         return date.addingTimeInterval(there - Double(target.secondsFromGMT(for: guess)))
@@ -245,6 +248,11 @@ struct OdometerGap: Equatable, Sendable {
     /// Kilometer, die dazwischen schon in Fahrten ohne Tachostand stehen, und diese Fahrten.
     var inTrips: Double = 0
     var tripIDs: [UUID] = []
+    /// Zeitzone am Ende der Lücke (`Rules.zone(at:trips:vehicleID:)`).
+    var zone: String?
+    /// Ende der Lücke, wie die Uhr vor Ort es zeigte.
+    func localEnd(in target: TimeZone = .current) -> Date { Trip.local(Date(timeIntervalSince1970: toTime), zone: zone, in: target) }
+    var localEnd: Date { localEnd() }
     /// Was der Tacho zwischen beiden Ständen zeigt.
     var total: Double { toKm - fromKm }
     /// Was davon noch fehlt.
@@ -257,8 +265,11 @@ struct StandSpan: Equatable, Sendable {
     /// Doppelt erfasste Kilometer sich überschneidender Fahrten, kein Stück Straße.
     var isDoubled = false
 
-    /// Bis hierher ist ein Unterschied Messungenauigkeit: 1 km, bei langen Strecken laut Standort 2 Prozent.
-    var tolerance: Double { max(Rules.gapTolerance, gap.inTrips * 0.02) }
+    /// Gerechnete Stände an den Enden sind auf ganze Kilometer gerundet: je ein halber Kilometer.
+    var rounding: Double = 0
+
+    /// Bis hierher ist ein Unterschied Messungenauigkeit: 1 km, bei langen Strecken laut Standort 2 Prozent, dazu das Runden.
+    var tolerance: Double { max(Rules.gapTolerance, gap.inTrips * 0.02) + rounding }
     var isGap: Bool { !isDoubled && gap.km > tolerance }
     /// Kilometer laut Tacho minus Kilometer laut Fahrten, wenn es keine Lücke ist. Negativ: Die Fahrten ergeben mehr als der Tacho.
     var difference: Double { isGap ? 0 : gap.km }
@@ -380,6 +391,10 @@ enum Rules {
         var afterID: UUID?
         /// Fahrt mit beiden Ständen: Ihre Kilometer stehen im Tacho.
         var isTrip = false
+        /// Der Stand am Ende ist nur gerechnet.
+        var endIsCalculated = false
+        /// Ebenso der am Anfang.
+        var startIsCalculated = false
     }
 
     /// Die eine Rechnung hinter allen Kilometern: was der Tacho zwischen zwei aufeinanderfolgenden Ständen eines Fahrzeugs zeigt
@@ -391,9 +406,11 @@ enum Rules {
             switch (trip.odoStart, trip.odoEnd) {
             case let (a?, b?):
                 return Stretch(from: a, to: max(a, b), startTime: trip.startTime, endTime: trip.endTime, beforeID: trip.id,
-                               afterID: trip.id, isTrip: true)
+                               afterID: trip.id, isTrip: true, endIsCalculated: trip.endIsEstimated,
+                               startIsCalculated: trip.startIsEstimated)
             case let (a?, nil):
-                return Stretch(from: a, to: a, startTime: trip.startTime, endTime: trip.startTime, beforeID: trip.id)
+                return Stretch(from: a, to: a, startTime: trip.startTime, endTime: trip.startTime, beforeID: trip.id,
+                               endIsCalculated: trip.startIsEstimated, startIsCalculated: trip.startIsEstimated)
             case let (nil, b?):
                 return Stretch(from: b, to: b, startTime: trip.endTime, endTime: trip.endTime, beforeID: trip.id, afterID: trip.id)
             case (nil, nil):
@@ -408,6 +425,14 @@ enum Rules {
         var doubled: [StandSpan] = []
         if var reached = stretches.first {
             for next in stretches.dropFirst() {
+                // Gleich danach abgelesen und etwas weniger als gerechnet: Der abgelesene Stand gilt.
+                if reached.endIsCalculated, next.beforeID == nil, next.startTime >= reached.endTime, next.from < reached.to,
+                   reached.to - next.from <= gapTolerance {
+                    result.append(StandSpan(gap: OdometerGap(afterTripID: reached.afterID, beforeTripID: nil, fromKm: reached.to,
+                                                             toKm: next.from, fromTime: reached.endTime, toTime: next.startTime)))
+                    reached = next
+                    continue
+                }
                 let twice: Double = min(reached.to, next.to) - next.from
                 if twice > 0 {
                     doubled.append(StandSpan(gap: OdometerGap(afterTripID: reached.afterID, beforeTripID: next.beforeID, fromKm: next.from,
@@ -416,13 +441,13 @@ enum Rules {
                 }
                 result.append(StandSpan(gap: OdometerGap(afterTripID: reached.afterID, beforeTripID: next.beforeID, fromKm: reached.to,
                                                          toKm: max(reached.to, next.from), fromTime: reached.endTime,
-                                                         toTime: next.startTime)))
+                                                         toTime: next.startTime),
+                                        rounding: (reached.endIsCalculated ? 0.5 : 0) + (next.startIsCalculated ? 0.5 : 0)))
                 // Bei gleichem Stand geht die Fahrt vor dem Ablesen (die Lücke nennt dann ihr Ziel).
                 if next.to > reached.to || (next.to == reached.to && reached.afterID == nil) { reached = next }
             }
         }
         for trip in mine.sorted(by: { $0.startTime < $1.startTime }) where trip.odoStart == nil || trip.odoEnd == nil {
-            guard trip.distance > 0 else { continue }
             let middle: Double = (trip.startTime + trip.endTime) / 2
             if let known = stretches.first(where: { $0.isTrip && $0.startTime <= middle && middle <= $0.endTime }) {
                 // Während einer Fahrt mit Tachoständen erkannt: Diese Kilometer zeigt der Tacho dort schon.
@@ -437,14 +462,37 @@ enum Rules {
             result[index].gap.inTrips += trip.distance
             result[index].gap.tripIDs.append(trip.id)
         }
-        return result + doubled
+        let known: Set<String?> = Set(mine.map(\.timeZone))
+        return (result + doubled).map { span in
+            var next = span
+            // Fast immer gibt es nur eine Zeitzone; gesucht wird nur, wenn es mehrere sind.
+            next.gap.zone = known.count > 1 ? zone(at: span.gap.toTime, trips: mine, vehicleID: vehicleID) : mine.first?.timeZone
+            return next
+        }
+    }
+
+    /// Die eine Regel für Tage und Monate: Eine Fahrt zählt an dem Tag, den die Uhr vor Ort beim Losfahren zeigte, ein abgelesener
+    /// Stand nach der Zeitzone der Fahrt davor (vor der ersten Fahrt nach der ihren).
+    static func zone(at time: Double, trips: [Trip], vehicleID: String) -> String? {
+        var last: Trip?
+        var first: Trip?
+        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
+            if trip.startTime <= time, trip.startTime > last?.startTime ?? -.infinity { last = trip }
+            if trip.startTime < first?.startTime ?? .infinity { first = trip }
+        }
+        return (last ?? first)?.timeZone
+    }
+
+    /// Wann ein Stand abgelesen wurde, nach derselben Regel.
+    static func localTime(_ reading: OdometerReading, trips: [Trip]) -> Date {
+        Trip.local(Date(timeIntervalSince1970: reading.time), zone: zone(at: reading.time, trips: trips, vehicleID: reading.vehicleID))
     }
 
     /// Dasselbe für einen Zeitraum: alles, was darin endet. Dort beginnt die nächste Fahrt oder dort wurde der Stand abgelesen.
     static func spans(_ trips: [Trip], readings: [OdometerReading] = [], vehicleID: String, in interval: DateInterval) -> [StandSpan] {
         let starts: [UUID: Date] = Dictionary(trips.map { ($0.id, $0.localStart) }, uniquingKeysWith: { first, _ in first })
         return spans(trips, readings: readings, vehicleID: vehicleID).filter { span in
-            let date: Date = span.gap.beforeTripID.flatMap { starts[$0] } ?? Date(timeIntervalSince1970: span.gap.toTime)
+            let date: Date = span.gap.beforeTripID.flatMap { starts[$0] } ?? span.gap.localEnd
             return interval.holds(date)
         }
     }
@@ -465,21 +513,27 @@ enum Rules {
             .first { $0.beforeTripID == nil && $0.toKm == reading.value && $0.toTime == reading.time }
     }
 
-    /// Stände eines Fahrzeugs, die in irgendeiner Fahrt als gerechnet vermerkt sind.
-    static func estimatedStands(_ trips: [Trip], vehicleID: String) -> Set<Double> {
-        var result = Set<Double>()
-        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
-            if trip.startIsEstimated, let a = trip.odoStart { result.insert(a) }
-            if trip.endIsEstimated, let b = trip.odoEnd { result.insert(b) }
-        }
-        return result
+    /// Stände einer Fahrt, die gerechnet sind und die auch später niemand am Tacho abgelesen hat.
+    static func calculatedStands(of trip: Trip, readings: [OdometerReading]) -> [Double] {
+        let marked: [Double?] = [trip.startIsEstimated ? trip.odoStart : nil, trip.endIsEstimated ? trip.odoEnd : nil]
+        return Set(marked.compactMap { $0 }).filter { value in
+            !readings.contains { $0.value == value && $0.vehicleID == trip.vehicleID && !($0.deleted ?? false) }
+        }.sorted()
     }
 
-    /// Beginnt eine Fahrt mit einem Stand, der woanders nur gerechnet ist, gilt der Vermerk auch hier.
-    static func inheritingEstimate(_ trip: Trip, trips: [Trip]) -> Trip {
-        guard let start = trip.odoStart, estimatedStands(trips.filter { $0.id != trip.id }, vehicleID: trip.vehicleID).contains(start) else {
-            return trip
-        }
+    /// Stände eines Fahrzeugs, die nur gerechnet sind.
+    static func estimatedStands(_ trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Set<Double> {
+        Set(trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.flatMap { calculatedStands(of: $0, readings: readings) })
+    }
+
+    /// Beginnt eine Fahrt mit einem Stand, der woanders nur gerechnet ist oder den die App selbst gerechnet hat, gilt der Vermerk
+    /// auch hier.
+    static func inheritingEstimate(_ trip: Trip, trips: [Trip], readings: [OdometerReading]) -> Trip {
+        guard let start = trip.odoStart else { return trip }
+        let known: KnownStand? = startStand(for: trip, trips: trips, readings: readings)
+        let isProposed: Bool = known?.value == start && known?.isCalculated == true
+        guard isProposed || estimatedStands(trips.filter { $0.id != trip.id }, readings: readings, vehicleID: trip.vehicleID).contains(start)
+        else { return trip }
         var next = trip
         next.markEstimated(start)
         return next
@@ -548,27 +602,27 @@ enum Rules {
                          in interval: DateInterval) -> (start: Double?, end: Double?) {
         let from: Double = interval.start.timeIntervalSince1970
         let to: Double = interval.end.timeIntervalSince1970
-        var marks: [(time: Double, value: Double)] = []
+        // `day`: Ortszeit, entscheidet nur über den Zeitraum. `time`: echte Zeit, entscheidet über die Reihenfolge.
+        var marks: [(day: Double, time: Double, value: Double)] = []
         for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
-            let start: Double = trip.localStart.timeIntervalSince1970
-            let end: Double = trip.localEnd.timeIntervalSince1970
-            if let a = trip.odoStart { marks.append((start, a)) }
-            // Fahrt über das Ende des Zeitraums hinaus: Ihre Kilometer zählen zum Starttag, also gilt auch ihr Endstand.
-            if let b = trip.odoEnd { marks.append((interval.holds(trip.localStart) ? min(end, to - 0.001) : end, b)) }
+            // Fahrt über das Ende des Zeitraums hinaus: Ihre Kilometer zählen zum Starttag, also gilt dort auch ihr Endstand.
+            let day: Double = trip.localStart.timeIntervalSince1970
+            if let a = trip.odoStart { marks.append((day, trip.startTime, a)) }
+            if let b = trip.odoEnd { marks.append((day, trip.endTime, b)) }
         }
         for reading in readings where reading.vehicleID == vehicleID && !(reading.deleted ?? false) {
-            marks.append((reading.time, reading.value))
+            marks.append((localTime(reading, trips: trips).timeIntervalSince1970, reading.time, reading.value))
         }
-        let before: Double? = marks.filter { $0.time < from }.max(by: { $0.time < $1.time })?.value
-        let inside = marks.filter { $0.time >= from && $0.time < to }
-        var first: Double? = inside.min(by: { $0.time < $1.time })?.value
+        let before: Double? = marks.filter { $0.day < from }.max(by: { ($0.time, $0.value) < ($1.time, $1.value) })?.value
+        let inside = marks.filter { $0.day >= from && $0.day < to }
+        var first: Double? = inside.min(by: { ($0.time, $0.value) < ($1.time, $1.value) })?.value
         // Beginnt der Zeitraum mit einer Lücke, zählen ihre Kilometer hier mit: Dann gilt der Stand vor ihr.
         if let stand = first,
            let lead = spans(trips, readings: readings, vehicleID: vehicleID, in: interval)
-            .first(where: { !$0.isDoubled && $0.gap.toKm == stand && $0.gap.fromKm < stand }) {
+            .first(where: { !$0.isDoubled && $0.gap.toKm == stand && $0.gap.fromKm != stand }) {
             first = lead.gap.fromKm
         }
-        let last: Double? = inside.max(by: { $0.time < $1.time })?.value
+        let last: Double? = inside.max(by: { ($0.time, $0.value) < ($1.time, $1.value) })?.value
         return (first ?? before, last ?? before)
     }
 
@@ -866,21 +920,24 @@ enum Rules {
     static let mergeMaxGap: Double = 30 * 60
 
     /// Lassen sich zwei Fahrten zusammenführen, ohne etwas zu glätten? Nicht bei verschiedener Fahrtart (Privates würde
-    /// geschäftlich) und nicht, wenn die Tachostände zwischen beiden nicht aneinander anschließen.
-    static func canMerge(_ first: Trip, with second: Trip) -> Bool {
+    /// geschäftlich) und nicht, wenn die Tachostände zwischen beiden nicht aneinander anschließen oder jemand dazwischen den
+    /// Tacho abgelesen hat: Dieser Stand läge dann mitten in der Fahrt.
+    static func canMerge(_ first: Trip, with second: Trip, readings: [OdometerReading]) -> Bool {
+        if readings.contains(where: { $0.vehicleID == first.vehicleID && !($0.deleted ?? false)
+            && $0.time >= first.endTime && $0.time <= second.startTime }) { return false }
         if let a = first.purpose, let b = second.purpose, a != b { return false }
         if let end = first.odoEnd, let start = second.odoStart, abs(start - end) > gapTolerance { return false }
         return true
     }
 
     /// Nächste Fahrt desselben Fahrzeugs, die direkt (höchstens 30 Min. Pause) auf `trip` folgt; `nil`, wenn keine passt.
-    static func mergeCandidate(after trip: Trip, in trips: [Trip]) -> Trip? {
+    static func mergeCandidate(after trip: Trip, in trips: [Trip], readings: [OdometerReading]) -> Trip? {
         guard !trip.deleted else { return nil }
         let next = trips
             .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID
                 && $0.startTime >= trip.endTime && $0.startTime - trip.endTime <= mergeMaxGap }
             .min(by: { $0.startTime < $1.startTime })
-        return next.flatMap { canMerge(trip, with: $0) ? $0 : nil }
+        return next.flatMap { canMerge(trip, with: $0, readings: readings) ? $0 : nil }
     }
 
     /// Zwei Angaben zu einer: gleiche einmal, verschiedene hintereinander.
@@ -894,7 +951,8 @@ enum Rules {
     /// Eine Fahrt aus zwei: Start von `first`, Ende von `second`. Fahrtart von `first`, fehlende aus `second`; Anlässe,
     /// Partner und Umwege beider. Tachostand Ende aus `second` (sonst gerechnet: Ende + Strecke von `second`);
     /// gemessene Kilometer zusammengezählt. Die Strecke ist immer die Summe beider Fahrten.
-    static func merge(_ first: Trip, with second: Trip) -> Trip {
+    /// `limit`: nächster bekannter Stand; darüber geht ein gerechneter Endstand nicht hinaus.
+    static func merge(_ first: Trip, with second: Trip, limit: Double? = nil) -> Trip {
         var next = first
         next.endTime = max(first.endTime, second.endTime)
         next.to = second.to
@@ -908,7 +966,7 @@ enum Rules {
             next.odoEnd = end
             if second.endIsEstimated { next.markEstimated(end) }
         } else if first.odoStart != nil, let end = first.odoEnd {
-            let sum: Double = (end + second.distance).rounded()
+            let sum: Double = max(end, min((end + second.distance).rounded(), limit ?? .infinity))
             next.odoEnd = sum
             next.markEstimated(sum)
         } else {
@@ -1023,6 +1081,14 @@ struct OdoProposal: Equatable, Sendable {
     var start: Double
     var end: Double
     var km: Double
+    /// Auch der Beginn ist gerechnet: Davor liegen Fahrten ohne Tachostand, oder der Stand davor war schon gerechnet.
+    var startIsCalculated = false
+}
+
+/// Tachostand vor einer Fahrt und ob ihn jemand abgelesen hat.
+struct KnownStand: Equatable, Sendable {
+    var value: Double
+    var isCalculated: Bool
 }
 
 /// Was die kleine Zeile „Automatik“ oben im Eingang zeigt.
@@ -1038,15 +1104,85 @@ enum AutoLine: Equatable, Sendable {
 }
 
 extension Rules {
-    /// Letzter bekannter Tachostand vor Beginn dieser Fahrt (Ende einer früheren Fahrt oder abgelesener Stand).
+    private struct Mark {
+        var time: Double
+        var value: Double
+        var isCalculated = false
+        /// Beginn einer Fahrt.
+        var isStart = false
+    }
+
+    /// Alle Stände eines Fahrzeugs außer denen der Fahrt `id`.
+    private static func marks(_ trips: [Trip], readings: [OdometerReading], vehicleID: String, without id: UUID) -> [Mark] {
+        let read: [Mark] = readings.filter { $0.vehicleID == vehicleID && !($0.deleted ?? false) }.map { Mark(time: $0.time, value: $0.value) }
+        var result: [Mark] = read
+        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID && trip.id != id {
+            let calculated: [Double] = calculatedStands(of: trip, readings: readings)
+            if let a = trip.odoStart { result.append(Mark(time: trip.startTime, value: a, isCalculated: calculated.contains(a), isStart: true)) }
+            if let b = trip.odoEnd { result.append(Mark(time: trip.endTime, value: b, isCalculated: calculated.contains(b))) }
+        }
+        // Danach abgelesen und etwas weniger als gerechnet: Der abgelesene Stand gilt.
+        return result.filter { mark in
+            !mark.isCalculated || !read.contains {
+                $0.time >= mark.time && $0.value < mark.value && mark.value - $0.value <= gapTolerance
+            }
+        }
+    }
+
+    /// Bruchteile eines Kilometers, die beim Runden der gerechneten Stände bis `value` weggefallen sind. Ohne sie würde die Lücke
+    /// mit jeder Fahrt um bis zu einen halben Kilometer wachsen oder schrumpfen.
+    private static func roundingRest(_ value: Double, trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double {
+        var stand: Double = value
+        var rest: Double = 0
+        while let trip = trips.first(where: { !$0.deleted && $0.vehicleID == vehicleID && $0.odoEnd == stand && $0.odoStart != stand
+            && calculatedStands(of: $0, readings: readings).contains(stand) }) {
+            guard let a = trip.odoStart, a < stand, let km = trip.gpsKm ?? trip.routeKm, abs(km - (stand - a)) <= gapTolerance else { break }
+            rest += km - (stand - a)
+            stand = a
+        }
+        return min(0.5, max(-0.5, rest))
+    }
+
+    /// Tachostand vor Beginn dieser Fahrt: letzter bekannter Stand (Ende einer früheren Fahrt oder abgelesen) und dazu die Kilometer
+    /// der Fahrten ohne Tachostand, die seither im Buch stehen. Dann ist er gerechnet.
+    static func startStand(for trip: Trip, trips: [Trip], readings: [OdometerReading]) -> KnownStand? {
+        exactStart(for: trip, trips: trips, readings: readings)?.stand
+    }
+
+    /// Dazu derselbe Stand vor dem Runden.
+    private static func exactStart(for trip: Trip, trips: [Trip], readings: [OdometerReading]) -> (stand: KnownStand, exact: Double)? {
+        let limit: Double = trip.startTime + 60
+        let all: [Mark] = marks(trips, readings: readings, vehicleID: trip.vehicleID, without: trip.id)
+        guard let base = all.filter({ $0.isStart ? $0.time < trip.startTime : $0.time <= limit })
+            .max(by: { ($0.value, $0.time) < ($1.value, $1.time) }) else { return nil }
+        let between: Double = trips.filter {
+            !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && ($0.odoStart == nil || $0.odoEnd == nil)
+                && $0.endTime <= limit && ($0.startTime + $0.endTime) / 2 >= base.time
+        }.reduce(0) { $0 + $1.distance }
+        var exact: Double = base.value
+        if base.isCalculated { exact += roundingRest(base.value, trips: trips, readings: readings, vehicleID: trip.vehicleID) }
+        guard between > 0 else { return (KnownStand(value: base.value, isCalculated: base.isCalculated), exact) }
+        exact += between
+        if let next = nextStand(after: trip, from: base.value, trips: trips, readings: readings) { exact = min(exact, next) }
+        let value: Double = max(base.value, exact.rounded())
+        return (KnownStand(value: value, isCalculated: base.isCalculated || value != base.value), exact)
+    }
+
+    /// Nächster bekannter Stand nach dieser Fahrt, der nicht unter `value` liegt.
+    static func nextStand(after trip: Trip, from value: Double, trips: [Trip], readings: [OdometerReading]) -> Double? {
+        let from: Double = max(trip.endTime - 60, trip.startTime + 61)
+        return marks(trips, readings: readings, vehicleID: trip.vehicleID, without: trip.id)
+            .filter { $0.time >= from && $0.value >= value }.map(\.value).min()
+    }
+
+    /// Nur der Stand aus `startStand`.
     static func odoBefore(_ trip: Trip, trips: [Trip], readings: [OdometerReading]) -> Double? {
-        let ends: [Double] = trips
-            .filter { !$0.deleted && $0.id != trip.id && $0.vehicleID == trip.vehicleID && $0.endTime <= trip.startTime + 60 }
-            .compactMap(\.odoEnd)
-        let read: [Double] = readings
-            .filter { $0.vehicleID == trip.vehicleID && $0.time <= trip.startTime + 60 }
-            .map(\.value)
-        return (ends + read).max()
+        startStand(for: trip, trips: trips, readings: readings)?.value
+    }
+
+    /// Fahrt, deren Stände in einer Lücke als Nächstes fehlen: die älteste. So schließt jeder Vorschlag an den davor an.
+    static func nextToComplete(_ gap: OdometerGap, trips: [Trip]) -> Trip? {
+        trips.filter { !$0.deleted && gap.tripIDs.contains($0.id) }.min { $0.startTime < $1.startTime }
     }
 
     /// Fahrt nach einem Fahrzeugwechsel: Kam der Startstand aus dem Buch des alten Fahrzeugs, gilt jetzt der des neuen.
@@ -1058,7 +1194,9 @@ extension Rules {
             return trip
         }
         var next = trip
-        next.odoStart = odoBefore(trip, trips: trips, readings: readings)
+        let known: KnownStand? = startStand(for: trip, trips: trips, readings: readings)
+        next.odoStart = known?.value
+        if let known, known.isCalculated { next.markEstimated(known.value) }
         if trip.endIsEstimated {
             let end: Double? = next.odoStart.map { ($0 + trip.distance).rounded() }
             next.odoEnd = end
@@ -1068,11 +1206,42 @@ extension Rules {
     }
 
     /// „Tachostand Ende vorschlagen = Anfang + GPS-km“: nur wenn das Ende fehlt, km laut Standort/Route da sind
-    /// und ein Anfang bekannt ist (eingetragen oder aus der Fahrt davor). Ende auf ganze km gerundet.
+    /// und ein Anfang bekannt ist (eingetragen oder aus den Fahrten davor). Ende auf ganze km gerundet und nie über dem nächsten
+    /// bekannten Stand.
     static func odoProposal(for trip: Trip, trips: [Trip], readings: [OdometerReading]) -> OdoProposal? {
         guard trip.odoEnd == nil, let km = trip.gpsKm ?? trip.routeKm, km > 0 else { return nil }
-        guard let start = trip.odoStart ?? odoBefore(trip, trips: trips, readings: readings) else { return nil }
-        return OdoProposal(start: start, end: (start + km).rounded(), km: km)
+        let start: Double
+        var exact: Double
+        var isCalculated = false
+        if let own = trip.odoStart {
+            start = own
+            isCalculated = calculatedStands(of: trip, readings: readings).contains(own)
+            exact = own + (isCalculated ? roundingRest(own, trips: trips, readings: readings, vehicleID: trip.vehicleID) : 0)
+        } else {
+            guard let known = exactStart(for: trip, trips: trips, readings: readings) else { return nil }
+            start = known.stand.value
+            isCalculated = known.stand.isCalculated
+            exact = known.exact
+        }
+        exact += km
+        if let next = nextStand(after: trip, from: start, trips: trips, readings: readings), exact > next {
+            // Kein Platz mehr bis zum nächsten Stand: Einer der Stände stimmt nicht, dafür gibt es keinen Vorschlag.
+            guard next > start || km < gapTolerance else { return nil }
+            exact = next
+        }
+        return OdoProposal(start: start, end: max(start, exact.rounded()), km: km, startIsCalculated: isCalculated)
+    }
+
+    /// „Übernehmen“: setzt die vorgeschlagenen Stände. Was niemand abgelesen hat, trägt den Vermerk „gerechnet“, auch der Beginn.
+    static func taking(_ proposal: OdoProposal, for trip: Trip) -> Trip {
+        var next = trip
+        if next.odoStart == nil {
+            next.odoStart = proposal.start
+            if proposal.startIsCalculated { next.markEstimated(proposal.start) }
+        }
+        next.odoEnd = proposal.end
+        if proposal.end != proposal.start || proposal.startIsCalculated { next.markEstimated(proposal.end) }
+        return next
     }
 
     /// Ende der zuletzt automatisch erkannten Fahrt.

@@ -92,7 +92,7 @@ struct TripDoubts: View {
             if let km = trip.unseenKm { WegWarning(T("trip.unseen", km.kmShort)).padding(.vertical, 8) }
             if let km = trip.skippedKm { WegWarning(T("trip.skipped", km.kmShort)).padding(.vertical, 8) }
             if let km = trip.bridgedKm { Text(T("trip.bridged", km.kmShort)).wegNote().padding(.vertical, 6) }
-            if trip.hasEstimatedOdo { Text(T("trip.estimated")).wegNote().padding(.vertical, 6) }
+            if !Rules.calculatedStands(of: trip, readings: store.readings).isEmpty { Text(T("trip.estimated")).wegNote().padding(.vertical, 6) }
         }
     }
 }

@@ -536,9 +536,10 @@
 "difference.doubled" = "%@ km doppelt erfasst: Fahrten überschneiden sich";
 "report.difference" = "Unterschied zum Tacho";
 "report.earlierKm" = "Zwischen diesen Ständen, aber schon im Zeitraum davor gezählt";
-"report.looseKm" = "Davon ohne anschließenden Tachostand";
+"report.looseKm" = "Davon ohne Tachostand davor oder danach";
 "report.needs.deviations" = "%ld Unterschiede zum Tacho prüfen";
 "report.needs.deviations.one" = "%ld Unterschied zum Tacho prüfen";
+"report.zone.rule" = "Jede Fahrt zählt an dem Tag, den die Uhr vor Ort beim Losfahren zeigte, ein abgelesener Tachostand nach der Uhr der Fahrt davor.";
 "kern.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
 "kern.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "kern.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";

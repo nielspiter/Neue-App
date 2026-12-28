@@ -155,9 +155,7 @@ struct ClassifyView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).wegNote()
             WegTextButton(title: T("classify.gps.take")) {
-                if draft.odoStart == nil { draft.odoStart = gps.start }
-                draft.odoEnd = gps.end
-                draft.markEstimated(gps.end)
+                draft = Rules.taking(gps, for: draft)
                 Haptics.tick()
             }
         }

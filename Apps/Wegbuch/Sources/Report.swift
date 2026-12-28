@@ -43,13 +43,14 @@ enum ReportBuilder {
     /// Zeilen des Änderungsprotokolls für ein Fahrzeug und einen Zeitraum: geändert am · Fahrt vom · was · Grund.
     /// Änderungen an Name und Kennzeichen und eingelesene Sicherungen stehen in jedem Bericht, weil sie jeden betreffen.
     /// Enthält auch Einträge, die früher zu Fahrzeug oder Zeitraum gehörten und durch eine Änderung herausfielen.
-    static func changeRows(chain: SealedChain, vehicles: [Vehicle], vehicleID: String, period: Period) -> [[String]] {
+    static func changeRows(chain: SealedChain, vehicles: [Vehicle], vehicleID: String, period: Period,
+                           trips: [Trip] = []) -> [[String]] {
         func name(_ id: String) -> String { vehicles.first { $0.id == id }?.name ?? "–" }
         func belongs(_ item: BookItem) -> Bool {
             if let trip = item.trip { return trip.vehicleID == vehicleID && period.interval.holds(trip.localStart) }
             if let vehicle = item.vehicle { return vehicle.id == vehicleID }
             guard let reading = item.reading else { return false }
-            return reading.vehicleID == vehicleID && period.interval.holds(Date(timeIntervalSince1970: reading.time))
+            return reading.vehicleID == vehicleID && period.interval.holds(Rules.localTime(reading, trips: trips))
         }
         var found: [(number: Int, row: [String])] = []
         for entry in chain.entries where entry.corrects == nil {
@@ -67,7 +68,7 @@ enum ReportBuilder {
             if let trip = current.trip {
                 subject = trip.localStart.dayYear + " " + trip.localStart.timeShort
             } else if let reading = current.reading {
-                subject = T("odo.value") + " " + Date(timeIntervalSince1970: reading.time).dayYear
+                subject = T("odo.value") + " " + Rules.localTime(reading, trips: trips).dayYear
             } else if let vehicle = current.vehicle {
                 subject = T("report.vehicle") + " " + vehicle.name
             } else {
@@ -110,7 +111,7 @@ enum ReportBuilder {
 
     /// Was an einer Lücke steht: nichts im Buch, oder nur ein Teil davon in Fahrten ohne Tachostand.
     static func gapText(_ gap: OdometerGap) -> String {
-        gap.inTrips > 0 ? T("gap.partly", gap.total.kmShort, gap.inTrips.kmShort) : T("csv.gap.remark")
+        !gap.tripIDs.isEmpty ? T("gap.partly", gap.total.kmShort, gap.inTrips.kmShort) : T("csv.gap.remark")
     }
 
     /// Unterschied zwischen Tacho und Fahrten in Worten, für App, PDF und Tabelle.
@@ -198,6 +199,8 @@ enum ReportBuilder {
                 .init(T("report.col.purpose"), share: 2.6)
             ], rows: rows))
         ]
+        // Nur wenn es einen Unterschied macht: nach welcher Uhr Fahrten und Stände zu Tag und Monat gehören.
+        if zones(facts.trips) != [TimeZone.current.identifier] { blocks.append(.note(T("report.zone.rule"))) }
         if !facts.gaps.isEmpty {
             blocks.append(.heading(T("report.gaps")))
             blocks.append(.table(ReportTable(columns: [
@@ -211,18 +214,19 @@ enum ReportBuilder {
             blocks.append(.table(ReportTable(columns: [
                 .init(T("report.col.date")), .init(T("csv.remark"), share: 4), .init(T("report.col.km"), alignment: .right)
             ], rows: differences.map {
-                [Date(timeIntervalSince1970: $0.gap.toTime).dayYear, differenceText($0), signed($0.difference)]
+                [$0.gap.localEnd.dayYear, differenceText($0), signed($0.difference)]
             })))
         }
         if !facts.readingConflicts.isEmpty {
             blocks.append(.heading(T("report.conflicts")))
             for reading in facts.readingConflicts {
-                blocks.append(.paragraph(T("report.conflict.reading", reading.value.odo, Date(timeIntervalSince1970: reading.time).dayYear)))
+                blocks.append(.paragraph(T("report.conflict.reading", reading.value.odo, Rules.localTime(reading, trips: store.trips).dayYear)))
             }
         }
         blocks.append(.spacer(12))
         blocks.append(.heading(T("report.changes")))
-        let changes = changeRows(chain: store.chain, vehicles: store.vehicles, vehicleID: vehicle.id, period: period)
+        let changes = changeRows(chain: store.chain, vehicles: store.vehicles, vehicleID: vehicle.id, period: period,
+                                 trips: store.trips)
         if changes.isEmpty {
             blocks.append(.paragraph(T("report.changes.none")))
         } else {
@@ -316,7 +320,7 @@ enum ReportBuilder {
                              (T(t.purpose?.titleKey ?? "report.open"), false), (t.reason, false), (t.partner, false),
                              (t.detour, false), (t.note, false), (notes.joined(separator: " · "), false)])
             case .gap(let gap):
-                let date = Date(timeIntervalSince1970: gap.toTime)
+                let date: Date = gap.localEnd(in: timeZone)
                 let next: Trip? = facts.trips.first { $0.id == gap.beforeTripID }
                 return line([(day.string(from: next?.localStart(in: timeZone) ?? date), false), ("", false), ("", false), ("", false),
                              ("", false), (car, false), ("", false), ("", false), (stand(gap.fromKm), true), (stand(gap.toKm), true),
@@ -327,7 +331,7 @@ enum ReportBuilder {
         // Unterschiede zum Tacho als eigene Zeilen, damit die Summe der Kilometerspalte stimmt.
         let rest: [String] = facts.differences.filter { abs($0.difference) >= 0.05 }.map { span in
             let next: Trip? = facts.trips.first { $0.id == span.gap.beforeTripID }
-            let date: Date = next?.localStart(in: timeZone) ?? Date(timeIntervalSince1970: span.gap.toTime)
+            let date: Date = next?.localStart(in: timeZone) ?? span.gap.localEnd(in: timeZone)
             return line([(day.string(from: date), false), ("", false), ("", false), ("", false), ("", false), (car, false), ("", false),
                          ("", false), (span.isDoubled ? "" : stand(span.gap.fromKm), true), (span.isDoubled ? "" : stand(span.gap.toKm), true),
                          (style.number(span.difference), true), (T("report.difference"), false), ("", false), ("", false), ("", false),

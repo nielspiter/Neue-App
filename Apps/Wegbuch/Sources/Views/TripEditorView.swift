@@ -196,7 +196,7 @@ struct TripEditorView: View {
     private func mergeText(_ next: Trip) -> String {
         let text: String = T("merge.message", next.localStart.timeShort, next.localEnd.timeShort)
         guard let stored else { return text }
-        let whole = Rules.merge(stored, with: next)
+        let whole = Rules.merge(stored, with: next, limit: store.mergeLimit(stored, next))
         let kind: String = whole.purpose.map { T($0.titleKey) } ?? T("report.open")
         let skipped: String = whole.skippedKm.map { T("trip.skipped", $0.kmShort) + ". " } ?? ""
         return T("merge.total", whole.distance.kmShort, kind) + " " + skipped + text
@@ -210,6 +210,8 @@ struct TripEditorView: View {
             strip.padding(.top, isByHand ? 0 : 12)
             VStack(alignment: .leading, spacing: 0) {
                 if !needed.isEmpty { neededBox.padding(.top, 18) }
+                // Eingeklappt steht der Vorschlag gleich bei den fehlenden Ständen.
+                if !showAll && needed.contains(.odoEnd) { odoHelp }
                 if showAll {
                     allFields
                 } else {
@@ -509,9 +511,7 @@ struct TripEditorView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).wegNote()
                 WegTextButton(title: T("classify.gps.take")) {
-                    if trip.odoStart == nil { trip.odoStart = gps.start }
-                    trip.odoEnd = gps.end
-                    trip.markEstimated(gps.end)
+                    trip = Rules.taking(gps, for: trip)
                     Haptics.tick()
                 }
             }
@@ -563,7 +563,7 @@ struct TripEditorView: View {
                 if stored.distance > 1 {
                     WegRow(T("editor.split")) { splitting = true }
                 }
-                if let next = Rules.mergeCandidate(after: stored, in: store.trips) {
+                if let next = Rules.mergeCandidate(after: stored, in: store.trips, readings: store.readings) {
                     WegRow(T("editor.merge", next.to.trimmed.isEmpty ? next.end.timeShort : next.to)) { mergeTarget = next }
                 }
                 Text(T("editor.more.footer")).wegNote().padding(.top, 8)
@@ -712,10 +712,13 @@ struct TripEditorView: View {
     /// Tacho Beginn aus dem Buch: letzter Stand vor dieser Fahrt. Selbst eingetippte Werte bleiben.
     private func followOdo() {
         guard isNew, !hasPresetOdo, trip.odoStart == autoOdo else { return }
-        var next = Rules.odoBefore(draft, trips: store.trips, readings: store.readings)
+        let known: KnownStand? = Rules.startStand(for: draft, trips: store.trips, readings: store.readings)
+        var next: Double? = known?.value
         if next == nil, WegClock.isToday(start) {
             next = store.suggestedOdoStart(vehicleID: trip.vehicleID)
         }
+        if let autoOdo { trip.clearEstimate(autoOdo) }
+        if let known, known.isCalculated { trip.markEstimated(known.value) }
         autoOdo = next
         trip.odoStart = next
     }

@@ -342,7 +342,7 @@ extension Rules {
                 let day: Date = trip.localStart
                 for gap in waiting {
                     // Endet die Lücke an einem abgelesenen Stand, zählt dessen Tag, aber nie nach der Fahrt dahinter.
-                    let own: Date = gap.beforeTripID == trip.id ? day : min(day, Date(timeIntervalSince1970: gap.toTime))
+                    let own: Date = gap.beforeTripID == trip.id ? day : min(day, gap.localEnd)
                     result.append((max(own, result.last?.date ?? own), RoadPart(kind: .hole, km: min(gap.km, limit))))
                 }
                 waiting = []
@@ -350,7 +350,7 @@ extension Rules {
             }
         }
         for gap in waiting {
-            let own = Date(timeIntervalSince1970: gap.toTime)
+            let own: Date = gap.localEnd
             result.append((max(own, result.last?.date ?? own), RoadPart(kind: .hole, km: min(gap.km, limit))))
         }
         return result
@@ -523,10 +523,10 @@ struct ReportFacts: Equatable, Sendable {
         earlierKm = all.filter { enclosed.contains($0.id) && !ids.contains($0.id) }.reduce(0) { $0 + $1.distance }
         looseKm = list.filter { !$0.deleted && ($0.odoStart == nil || $0.odoEnd == nil) && !enclosed.contains($0.id) }
             .reduce(0) { $0 + $1.distance }
-        estimated = Rules.estimatedStands(all, vehicleID: id)
+        estimated = Rules.estimatedStands(all, readings: readings, vehicleID: id)
         conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: id).intersection(ids)
         readingConflicts = Rules.readingConflicts(all, readings: readings, vehicleID: id).filter {
-            interval.holds(Date(timeIntervalSince1970: $0.time))
+            interval.holds(Rules.localTime($0, trips: all))
         }
         overlaps = Rules.overlapping(all, vehicleID: id).intersection(ids)
         deviations = Set(list.filter { !$0.deleted && Rules.kmDeviation($0, trips: all) != nil }.map(\.id))

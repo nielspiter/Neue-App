@@ -625,8 +625,8 @@ final class WegbuchTests: XCTestCase {
         let b = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 30, to: "Kunde")
         let late = trip(date(2026, 12, 7, 12), minutes: 30)
         let other = trip(date(2026, 12, 7, 9).addingTimeInterval(22 * 60), minutes: 10, vehicle: "v2")
-        XCTAssertEqual(Rules.mergeCandidate(after: a, in: [a, b, late, other])?.id, b.id)
-        XCTAssertNil(Rules.mergeCandidate(after: b, in: [a, b, late]))
+        XCTAssertEqual(Rules.mergeCandidate(after: a, in: [a, b, late, other], readings: [])?.id, b.id)
+        XCTAssertNil(Rules.mergeCandidate(after: b, in: [a, b, late], readings: []))
     }
 
     func testMergeKeepsStartTakesEndAndJoinsOdometer() {
@@ -1811,13 +1811,13 @@ final class WegbuchTests: XCTestCase {
         let privat = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 20, odo: (120, 137), purpose: .privat, vehicle: id)
         store.add(business)
         store.add(privat)
-        XCTAssertNil(Rules.mergeCandidate(after: business, in: [business, privat]))
+        XCTAssertNil(Rules.mergeCandidate(after: business, in: [business, privat], readings: []))
         XCTAssertFalse(store.merge(business, with: privat))
         XCTAssertEqual(store.trips.filter { !$0.deleted }.count, 2)
         // Lücke zwischen beiden: nicht glätten.
         let later = trip(date(2026, 12, 7, 9).addingTimeInterval(25 * 60), minutes: 20, odo: (133, 150), purpose: .business, vehicle: id)
-        XCTAssertNil(Rules.mergeCandidate(after: business, in: [business, later]))
-        XCTAssertFalse(Rules.canMerge(business, with: later))
+        XCTAssertNil(Rules.mergeCandidate(after: business, in: [business, later], readings: []))
+        XCTAssertFalse(Rules.canMerge(business, with: later, readings: []))
     }
 
     func testMergeKeepsBothReasonsAndPartners() {
@@ -2277,5 +2277,302 @@ final class WegbuchTests: XCTestCase {
         ended += ends(&d, ride(from: 1000, to: 1600, north: 1000 * v, speed: v))
         XCTAssertTrue(ended.isEmpty)
         XCTAssertEqual(try XCTUnwrap(d.finish()).km, 1600 * v / 1000, accuracy: 0.2)
+    }
+
+    // MARK: N2, k6 bis k9
+
+    /// Abgelesen 1.000 am 1.12., zehn erkannte Fahrten zu je 20 km, abgelesen 1.230 am 31.12.: Lücke 30 km, und so bleibt es.
+    func testAddingStandsStartsWithTheOldestTripAndKeepsTheGap() throws {
+        let readings = [reading(1000, date(2026, 12, 1)), reading(1230, date(2026, 12, 31))]
+        // Im Buch steht die neueste Fahrt vorn.
+        var trips: [Trip] = (2...11).map { detected(date(2026, 12, $0), km: 20, purpose: .privat) }.reversed()
+        for step in 0..<10 {
+            let gap = try XCTUnwrap(Rules.gaps(trips, readings: readings, vehicleID: "v1").first { !$0.tripIDs.isEmpty })
+            XCTAssertEqual(gap.km, 30, "Schritt \(step)")
+            let next = try XCTUnwrap(Rules.nextToComplete(gap, trips: trips))
+            XCTAssertEqual(next.start, date(2026, 12, 2 + step))
+            let proposal = try XCTUnwrap(Rules.odoProposal(for: next, trips: trips, readings: readings))
+            let from = Double(1000 + step * 20)
+            XCTAssertEqual([proposal.start, proposal.end], [from, from + 20])
+            let taken = Rules.taking(proposal, for: next)
+            XCTAssertEqual(Rules.calculatedStands(of: taken, readings: readings), step == 0 ? [from + 20] : [from, from + 20],
+                           "1.000 ist abgelesen, alles andere gerechnet")
+            trips = trips.map { $0.id == taken.id ? taken : $0 }
+            let result = facts(trips, readings, from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+            XCTAssertEqual([result.sum.missing, result.sum.difference, result.sum.driven], [30, 0, 230])
+        }
+        // Erst jetzt gibt es etwas nachzutragen, und nur die 30 km.
+        let gap = try XCTUnwrap(Rules.gaps(trips, readings: readings, vehicleID: "v1").first)
+        XCTAssertNil(Rules.nextToComplete(gap, trips: trips))
+        XCTAssertEqual([gap.fromKm, gap.toKm], [1200, 1230])
+    }
+
+    /// Wer eine spätere Fahrt zuerst öffnet, bekommt die Kilometer davor mitgerechnet; auch der Beginn ist dann gerechnet.
+    func testStandBeforeATripCountsTheTripsWithoutStands() throws {
+        let readings = [reading(1000, date(2026, 12, 1)), reading(1230, date(2026, 12, 31))]
+        let trips: [Trip] = (2...11).map { detected(date(2026, 12, $0), km: 20, purpose: .privat) }
+        let proposal = try XCTUnwrap(Rules.odoProposal(for: trips[9], trips: trips, readings: readings))
+        XCTAssertEqual(proposal, OdoProposal(start: 1180, end: 1200, km: 20, startIsCalculated: true))
+        let taken = Rules.taking(proposal, for: trips[9])
+        XCTAssertTrue(taken.startIsEstimated && taken.endIsEstimated)
+        let result = facts(Array(trips.dropLast()) + [taken], readings, from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        XCTAssertEqual([result.sum.missing, result.sum.difference, result.sum.driven], [30, 0, 230])
+        // Ein selbst eingetippter Beginn bleibt ohne Vermerk.
+        var typed = trips[9]
+        typed.odoStart = 1185
+        let own = Rules.taking(try XCTUnwrap(Rules.odoProposal(for: typed, trips: trips, readings: readings)), for: typed)
+        XCTAssertEqual([own.odoStart, own.odoEnd], [1185, 1205])
+        XCTAssertFalse(own.startIsEstimated)
+    }
+
+    @MainActor
+    func testRecordingStartsAfterTheTripsWithoutStands() throws {
+        let store = makeStore("start-stand")
+        let id = store.activeVehicleID
+        store.addReading(reading(1000, date(2026, 12, 1), vehicle: id))
+        XCTAssertEqual(store.startStand(vehicleID: id, now: date(2026, 12, 2)), 1000)
+        store.startRecording(odoStart: 1000, now: date(2026, 12, 2))
+        XCTAssertEqual(store.running?.startIsEstimated, false)
+        store.cancelRecording()
+        var auto = detected(date(2026, 12, 3), km: 20)
+        auto.vehicleID = id
+        store.add(auto)
+        XCTAssertEqual(store.startStand(vehicleID: id, now: date(2026, 12, 4)), 1020)
+        store.startRecording(odoStart: 1020, now: date(2026, 12, 4))
+        XCTAssertEqual(store.running?.startIsEstimated, true)
+        store.cancelRecording()
+        store.startRecording(odoStart: 1024, now: date(2026, 12, 4))
+        XCTAssertEqual(store.running?.startIsEstimated, false, "Abgelesen und berichtigt")
+    }
+
+    /// Eine Fahrt ganz ohne Kilometer liegt auch in der Lücke: erst sie ergänzen, nicht dieselbe Fahrt noch einmal eintragen.
+    func testTripWithoutKilometresIsCompletedNotEnteredTwice() throws {
+        let t = trip(date(2026, 12, 5), purpose: .privat)
+        let readings = [reading(1000, date(2026, 12, 1)), reading(1030, date(2026, 12, 31))]
+        let gap = try XCTUnwrap(Rules.gaps([t], readings: readings, vehicleID: "v1").first)
+        XCTAssertEqual(gap.km, 30)
+        XCTAssertEqual(Rules.nextToComplete(gap, trips: [t])?.id, t.id)
+        XCTAssertEqual(ReportBuilder.gapText(gap), T("gap.partly", 30.0.kmShort, 0.0.kmShort))
+    }
+
+    /// Zufällige Bücher: Alle Vorschläge übernehmen, der Reihe nach oder durcheinander. Summe und Lücke bleiben, nichts zählt doppelt.
+    func testRandomBooksStayRightWhileStandsAreAdded() throws {
+        var seed: UInt64 = 28_122_026
+        func random(_ below: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(below))
+        }
+        let from = date(2026, 12, 1, 0), to = date(2027, 2, 1, 0)
+        var steps = 0
+        for book in 0..<120 {
+            let mixed: Bool = book % 3 == 2
+            var odo: Double = Double(1000 + random(5000))
+            let first: Double = odo
+            var exact: Double = odo
+            var clock = date(2026, 12, 1, 6)
+            var trips: [Trip] = []
+            var readings: [OdometerReading] = [reading(odo, clock)]
+            for _ in 0..<(8 + random(25)) {
+                clock = clock.addingTimeInterval(Double(2 + random(20)) * 3600)
+                let km: Double = Double(2 + random(600)) / 10
+                switch random(8) {
+                case 0:
+                    // Mit abgelesenen Ständen.
+                    trips.append(trip(clock, minutes: 40, odo: (odo, (exact + km).rounded(.down)), purpose: .privat))
+                case 1:
+                    break // vergessen
+                default:
+                    trips.append(detected(clock, km: km, minutes: 40, purpose: random(3) == 0 ? nil : .privat))
+                }
+                exact += km
+                odo = exact.rounded(.down)
+                clock = clock.addingTimeInterval(3600)
+                if random(6) == 0 { readings.append(reading(odo, clock)) }
+            }
+            readings.append(reading(odo, clock.addingTimeInterval(60)))
+            let total: Double = odo - first
+            func missing(_ list: [Trip]) -> Double {
+                Rules.spans(list, readings: readings, vehicleID: "v1").filter { !$0.isDoubled }.reduce(0) { $0 + $1.gap.km }
+            }
+            let before: Double = missing(trips)
+            while true {
+                let open: [Trip] = trips.filter { $0.odoEnd == nil }
+                guard !open.isEmpty else { break }
+                let gap = Rules.gaps(trips, readings: readings, vehicleID: "v1").first { !$0.tripIDs.isEmpty }
+                let next: Trip = mixed ? open[random(open.count)] : gap.flatMap { Rules.nextToComplete($0, trips: trips) } ?? open[0]
+                guard let proposal = Rules.odoProposal(for: next, trips: trips, readings: readings) else {
+                    XCTFail("Buch \(book): kein Vorschlag für \(next.start)")
+                    break
+                }
+                let taken = Rules.inheritingEstimate(Rules.taking(proposal, for: next), trips: trips, readings: readings)
+                let known = Set(readings.map(\.value) + trips.filter { !$0.hasEstimatedOdo }.flatMap { [$0.odoStart, $0.odoEnd].compactMap { $0 } })
+                for stand in [taken.odoStart, taken.odoEnd].compactMap({ $0 }) where !known.contains(stand) {
+                    XCTAssertTrue(taken.odoEstimates?.contains(stand) ?? false, "Buch \(book): \(stand) ist nicht abgelesen")
+                }
+                trips = trips.map { $0.id == taken.id ? taken : $0 }
+                steps += 1
+                let result = facts(trips.reversed(), readings, from: from, to: to)
+                XCTAssertEqual(result.sum.driven, total, accuracy: 0.001, "Buch \(book), Schritt \(steps)")
+                XCTAssertEqual(columnSum(result), total, accuracy: 0.01)
+                XCTAssertEqual(result.differences.filter { $0.isDoubled || $0.isDeviation }.count, 0, "Buch \(book), Schritt \(steps)")
+                XCTAssertTrue(result.conflicts.isEmpty && result.readingConflicts.isEmpty, "Buch \(book), Schritt \(steps)")
+            }
+            XCTAssertEqual(missing(trips), before, accuracy: Double(readings.count + trips.count) * 0.5 + 1, "Buch \(book)")
+            // Danach die echten Lücken nachtragen: Es bleibt bei derselben Summe.
+            for gap in Rules.gaps(trips, readings: readings, vehicleID: "v1") {
+                XCTAssertTrue(gap.tripIDs.isEmpty)
+                let start = Date(timeIntervalSince1970: gap.fromTime)
+                trips.append(trip(start, minutes: 1, odo: (gap.fromKm, gap.toKm), purpose: .privat))
+            }
+            let full = facts(trips, readings, from: from, to: to)
+            XCTAssertEqual(full.sum.driven, total, accuracy: 0.001)
+            XCTAssertTrue(full.gaps.isEmpty)
+        }
+        XCTAssertGreaterThan(steps, 1000)
+    }
+
+    /// Zwanzig Fahrten zu 20,4 km: Das Runden auf ganze Kilometer summiert sich nicht.
+    func testRoundingDoesNotAddUp() throws {
+        let readings = [reading(1000, date(2026, 12, 1)), reading(1450, date(2026, 12, 31))]
+        var trips: [Trip] = (2...21).map { detected(date(2026, 12, $0), km: 20.4, purpose: .privat) }
+        for index in trips.indices {
+            trips[index] = Rules.taking(try XCTUnwrap(Rules.odoProposal(for: trips[index], trips: trips, readings: readings)), for: trips[index])
+        }
+        XCTAssertEqual(trips.last?.odoEnd, 1408)
+        XCTAssertEqual(Rules.gaps(trips, readings: readings, vehicleID: "v1").map(\.km), [42])
+    }
+
+    /// k6: Fahrten in einer anderen Zeitzone als das iPhone (Berlin, New York, Indien, Auckland). Kopf und Summe passen in jedem Monat.
+    func testHeadAndSumUseTheSameClock() throws {
+        let here = Calendar.current
+        let turn = try XCTUnwrap(here.date(from: DateComponents(year: 2027, month: 1, day: 1)))
+        let december = try XCTUnwrap(here.dateInterval(of: .month, for: turn.addingTimeInterval(-86_400)))
+        let january = try XCTUnwrap(here.dateInterval(of: .month, for: turn))
+        func check(_ trips: [Trip], _ readings: [OdometerReading], _ note: String) {
+            var sum: Double = 0
+            for month in [december, january] {
+                let part = ReportFacts(trips, readings: readings, vehicle: car, in: month)
+                let range = Rules.odoRange(trips, readings: readings, vehicleID: "v1", in: month)
+                XCTAssertEqual(part.sum.driven, (range.end ?? 0) - (range.start ?? 0) - part.earlierKm + part.looseKm, accuracy: 0.001, note)
+                sum += part.sum.driven
+            }
+            XCTAssertEqual(sum, (readings.last?.value ?? 0) - (readings.first?.value ?? 0), accuracy: 0.001, note)
+        }
+        var seed: UInt64 = 6
+        func random(_ below: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(below))
+        }
+        for name in ["Europe/Berlin", "America/New_York", "Asia/Kolkata", "Pacific/Auckland"] {
+            // Fahrt am 1.1. um 0:30 Uhr dort; gleich danach und kurz davor abgelesen.
+            let zone = try XCTUnwrap(TimeZone(identifier: name))
+            let shift = Double(here.timeZone.secondsFromGMT(for: turn) - zone.secondsFromGMT(for: turn))
+            var night = trip(turn.addingTimeInterval(shift + 1800), minutes: 20, odo: (1010, 1040), purpose: .privat)
+            night.timeZone = name
+            var eve = trip(turn.addingTimeInterval(shift - 7200), minutes: 20, odo: (1000, 1010), purpose: .privat)
+            eve.timeZone = name
+            let stands = [reading(1000, eve.start.addingTimeInterval(-60)), reading(1010, night.start.addingTimeInterval(-60)),
+                          reading(1045, night.end.addingTimeInterval(60))]
+            check([night, eve], stands, name)
+            XCTAssertEqual(Rules.odoRange([night, eve], readings: stands, vehicleID: "v1", in: december).end, 1010, name)
+            XCTAssertEqual(Rules.odoRange([night, eve], readings: stands, vehicleID: "v1", in: january).start, 1010, name)
+
+            for book in 0..<60 {
+                var clock = turn.addingTimeInterval(-3 * 86_400)
+                var odo: Double = 5000
+                var trips: [Trip] = []
+                var readings = [reading(odo, clock)]
+                while clock < turn.addingTimeInterval(3 * 86_400) {
+                    clock = clock.addingTimeInterval(Double(10 + random(300)) * 60)
+                    let km = Double(1 + random(60))
+                    if random(4) > 0 {
+                        var t = random(2) == 0 ? trip(clock, minutes: 30, odo: (odo, odo + km), purpose: .privat)
+                            : detected(clock, km: km, minutes: 30, purpose: .privat)
+                        t.timeZone = name
+                        trips.append(t)
+                    }
+                    odo += km
+                    clock = clock.addingTimeInterval(2400)
+                    if random(3) == 0 { readings.append(reading(odo, clock)) }
+                }
+                readings.append(reading(odo, clock.addingTimeInterval(60)))
+                check(trips, readings, name + " \(book)")
+            }
+        }
+    }
+
+    /// k7: gerechnet 1.018, abgelesen 1.018. Der Vermerk fällt weg, im Buch und im Bericht.
+    @MainActor
+    func testReadingTheCalculatedStandRemovesTheNote() throws {
+        let store = makeStore("read-calculated")
+        let id = store.activeVehicleID
+        var a = trip(date(2026, 12, 1), odo: (1000, 1018), purpose: .privat, vehicle: id)
+        a.markEstimated(1018)
+        store.add(a, now: date(2026, 12, 1, 12))
+        XCTAssertEqual(Rules.calculatedStands(of: a, readings: store.readings), [1018])
+        store.addReading(reading(1018, date(2026, 12, 2), vehicle: id), now: date(2026, 12, 2))
+        XCTAssertEqual(Rules.calculatedStands(of: a, readings: store.readings), [])
+        let vehicle = try XCTUnwrap(store.activeVehicle)
+        let period = ReportBuilder.month(containing: date(2026, 12, 5), calendar: cal)
+        let result = ReportFacts(store.trips, readings: store.readings, vehicle: vehicle, in: period.interval)
+        XCTAssertTrue(result.estimated.isEmpty)
+        XCTAssertFalse(ReportBuilder.remarks(a, facts: result).contains(T("trip.estimated")))
+        // Die nächste Fahrt beginnt mit dem abgelesenen Stand.
+        store.add(trip(date(2026, 12, 3), odo: (1018, 1030), purpose: .privat, vehicle: id), now: date(2026, 12, 3, 12))
+        XCTAssertEqual(store.trips.first { $0.odoStart == 1018 }?.startIsEstimated, false)
+        // Der Stand eines anderen Fahrzeugs oder ein gelöschter ändert nichts.
+        var gone = reading(1018, date(2026, 12, 2), vehicle: id)
+        gone.deleted = true
+        XCTAssertEqual(Rules.calculatedStands(of: a, readings: [gone, reading(1018, date(2026, 12, 2), vehicle: "v2")]), [1018])
+    }
+
+    /// k8: Zwischen zwei erkannten Fahrten wurde abgelesen. Zusammengeführt entstünde eine Lücke.
+    @MainActor
+    func testNoMergeAcrossAReading() {
+        let store = makeStore("merge-reading")
+        let id = store.activeVehicleID
+        var a = detected(date(2026, 12, 7), km: 30, minutes: 20, purpose: .privat)
+        var b = detected(date(2026, 12, 7).addingTimeInterval(2400), km: 30, minutes: 20, purpose: .privat)
+        a.vehicleID = id
+        b.vehicleID = id
+        store.add(a)
+        store.add(b)
+        XCTAssertEqual(Rules.mergeCandidate(after: a, in: store.trips, readings: store.readings)?.id, b.id)
+        store.addReading(reading(1030, a.end.addingTimeInterval(300), vehicle: id))
+        XCTAssertNil(Rules.mergeCandidate(after: a, in: store.trips, readings: store.readings))
+        XCTAssertFalse(store.merge(a, with: b))
+        XCTAssertEqual(store.trips.filter { !$0.deleted }.count, 2)
+    }
+
+    /// k8: Ein gerechneter Endstand liegt knapp über dem später abgelesenen. Der abgelesene gilt.
+    func testReadingBeatsACalculatedStandSlightlyAbove() {
+        var a = trip(date(2026, 12, 5), odo: (1000, 1020), purpose: .privat)
+        a.markEstimated(1020)
+        let stands = [reading(1000, date(2026, 12, 1)), reading(1019, date(2026, 12, 6))]
+        let december = DateInterval(start: date(2026, 12, 1, 0), end: date(2027, 1, 1, 0))
+        let result = ReportFacts([a], readings: stands, vehicle: car, in: december)
+        XCTAssertEqual([result.sum.driven, result.sum.difference, Double(result.check.count)], [19, -1, 0])
+        XCTAssertEqual(columnSum(result), 19, accuracy: 0.001)
+        XCTAssertEqual(Rules.odoRange([a], readings: stands, vehicleID: "v1", in: december).end, 1019)
+        let next = trip(date(2026, 12, 8))
+        XCTAssertEqual(Rules.startStand(for: next, trips: [a], readings: stands), KnownStand(value: 1019, isCalculated: false))
+        // Beim Zusammenführen geht der gerechnete Stand nicht über den nächsten bekannten hinaus.
+        let b = detected(date(2026, 12, 5).addingTimeInterval(3600), km: 15.4, minutes: 10)
+        XCTAssertEqual(Rules.merge(a, with: b, limit: 1034).odoEnd, 1034)
+    }
+
+    func testKilometresWithoutStandsAreNamedRight() {
+        let early = detected(date(2026, 12, 2), km: 12, purpose: .privat)
+        let result = facts([early], [reading(1000, date(2026, 12, 5))], from: date(2026, 12, 1, 0), to: date(2027, 1, 1, 0))
+        XCTAssertEqual(result.looseKm, 12)
+        let head = ReportBuilder.summary(result, vehicle: car, period: ReportBuilder.month(containing: date(2026, 12, 5), calendar: cal),
+                                         range: (1000, 1000))
+        XCTAssertTrue(head.contains { $0.0 == T("report.looseKm") })
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let words = ["de": "davor", "en": "before", "fr": "avant", "es": "antes", "it": "prima", "pt": "antes", "nl": "ervoor", "pl": "przed"]
+            let path = Bundle.main.path(forResource: language, ofType: "lproj")
+            let text: String? = path.flatMap { Bundle(path: $0) }?.localizedString(forKey: "report.looseKm", value: nil, table: nil)
+            XCTAssertTrue(text?.contains(words[language] ?? "?") ?? false, language)
+        }
     }
 }

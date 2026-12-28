@@ -204,6 +204,13 @@ final class LogbookStore {
         Rules.suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID)
     }
 
+    /// Vorschlag für den Stand beim Losfahren jetzt: letzter Stand und dazu die Fahrten ohne Tachostand seither.
+    func startStand(vehicleID: String, now: Date = WegClock.now) -> Double? {
+        let time: Double = now.timeIntervalSince1970
+        return Rules.odoBefore(Trip(vehicleID: vehicleID, startTime: time, endTime: time), trips: trips, readings: readings)
+            ?? suggestedOdoStart(vehicleID: vehicleID)
+    }
+
     /// Letzter Stand im Buch und sein Zeitpunkt.
     func latestStand(vehicleID: String) -> (value: Double, time: Double)? {
         Rules.latestStand(trips: trips, readings: readings, vehicleID: vehicleID)
@@ -291,7 +298,7 @@ final class LogbookStore {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         if trip.timeZone == nil { trip.timeZone = TimeZone.current.identifier }
-        trip = Rules.inheritingEstimate(trip, trips: trips)
+        trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
         return write { try book.append(BookItem.trip(trip), at: now) }
     }
 
@@ -329,7 +336,9 @@ final class LogbookStore {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         // Nur bei neuem Startstand: Ein bestätigter Stand soll seinen Vermerk nicht zurückbekommen.
-        if items[index]?.trip?.odoStart != trip.odoStart { trip = Rules.inheritingEstimate(trip, trips: trips) }
+        if items[index]?.trip?.odoStart != trip.odoStart {
+            trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
+        }
         return write { try book.correct(index, with: BookItem.trip(trip), reason: reason, at: now) }
     }
 
@@ -457,10 +466,15 @@ final class LogbookStore {
     /// „Zusammengeführt“), die zweite gilt als gelöscht mit demselben Vermerk – beides bleibt im Protokoll sichtbar.
     @discardableResult
     func merge(_ first: Trip, with second: Trip, now: Date = WegClock.now) -> Bool {
-        guard Rules.canMerge(first, with: second) else { return false }
-        let merged = Rules.merge(first, with: second)
+        guard Rules.canMerge(first, with: second, readings: readings) else { return false }
+        let merged = Rules.merge(first, with: second, limit: mergeLimit(first, second))
         guard update(merged, reason: T("reason.merged"), now: now) else { return false }
         return delete(second, reason: T("reason.merged"), now: now)
+    }
+
+    /// Nächster bekannter Stand nach der zweiten Fahrt (`Rules.merge`).
+    func mergeLimit(_ first: Trip, _ second: Trip) -> Double? {
+        first.odoEnd.flatMap { Rules.nextStand(after: second, from: $0, trips: trips.filter { $0.id != first.id }, readings: readings) }
     }
 
     /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“. Gelöscht wird die gespeicherte Fassung,
@@ -481,6 +495,7 @@ final class LogbookStore {
         var trip = Trip(vehicleID: vehicleID, startTime: now.timeIntervalSince1970, endTime: now.timeIntervalSince1970,
                         from: from, odoStart: odoStart, origin: .recorded)
         trip.timeZone = TimeZone.current.identifier
+        trip = Rules.inheritingEstimate(trip, trips: trips, readings: readings)
         running = trip
         save(trip, Keys.running)
     }

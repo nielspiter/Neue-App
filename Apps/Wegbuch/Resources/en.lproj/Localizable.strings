@@ -536,9 +536,10 @@
 "difference.doubled" = "%@ km recorded twice: trips overlap";
 "report.difference" = "Difference to odometer";
 "report.earlierKm" = "Between these readings, but counted in the previous period";
-"report.looseKm" = "Of this without a following odometer reading";
+"report.looseKm" = "Of this without an odometer reading before or after";
 "report.needs.deviations" = "Check %ld odometer differences";
 "report.needs.deviations.one" = "Check %ld odometer difference";
+"report.zone.rule" = "Each trip counts on the day the local clock showed when it began; an odometer reading follows the clock of the trip before it.";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

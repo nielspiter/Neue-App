@@ -536,9 +536,10 @@
 "difference.doubled" = "%@ km zapisane dwa razy: przejazdy się nakładają";
 "report.difference" = "Różnica względem licznika";
 "report.earlierKm" = "Między tymi stanami, ale policzone w poprzednim okresie";
-"report.looseKm" = "W tym bez późniejszego stanu licznika";
+"report.looseKm" = "W tym bez stanu licznika przed lub po";
 "report.needs.deviations" = "Sprawdź różnice względem licznika: %ld";
 "report.needs.deviations.one" = "Sprawdź różnicę względem licznika: %ld";
+"report.zone.rule" = "Każdy przejazd liczy się w dniu, który pokazywał lokalny zegar przy odjeździe, a odczyt licznika według zegara poprzedniego przejazdu.";
 "kern.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "kern.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "kern.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";

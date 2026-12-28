@@ -504,7 +504,7 @@ struct InboxView: View {
                                           vehicleID: store.drivingVehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
                       start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
-            if gap.inTrips > 0 { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
+            if !gap.tripIDs.isEmpty { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
             Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()
@@ -552,7 +552,7 @@ struct InboxView: View {
     /// Vor der ersten Fahrt: die freie Straße ab dem ersten Stand ist die Startfläche; darunter, was die drei Zeichen bedeuten.
     private var firstPart: some View {
         VStack(alignment: .leading, spacing: 0) {
-            RoadStart(before: nil, stand: store.suggestedOdoStart(vehicleID: store.drivingVehicleID)) { sheet = .record }
+            RoadStart(before: nil, stand: store.startStand(vehicleID: store.drivingVehicleID)) { sheet = .record }
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     legend(.open, T("legend.open"))

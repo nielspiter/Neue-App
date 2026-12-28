@@ -536,9 +536,10 @@
 "difference.doubled" = "%@ km registados duas vezes: há viagens sobrepostas";
 "report.difference" = "Diferença para o conta-quilómetros";
 "report.earlierKm" = "Entre estas leituras, mas contado no período anterior";
-"report.looseKm" = "Dos quais sem leitura posterior";
+"report.looseKm" = "Dos quais sem leitura antes ou depois";
 "report.needs.deviations" = "Verificar %ld diferenças de km";
 "report.needs.deviations.one" = "Verificar %ld diferença de km";
+"report.zone.rule" = "Cada viagem conta no dia que o relógio local marcava à partida; uma leitura segue o relógio da viagem anterior.";
 "kern.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "kern.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "kern.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";

@@ -536,9 +536,10 @@
 "difference.doubled" = "%@ km dubbel vastgelegd: ritten overlappen";
 "report.difference" = "Verschil met de teller";
 "report.earlierKm" = "Tussen deze standen, maar geteld in de vorige periode";
-"report.looseKm" = "Waarvan zonder volgende kilometerstand";
+"report.looseKm" = "Waarvan zonder kilometerstand ervoor of erna";
 "report.needs.deviations" = "%ld verschillen met de teller controleren";
 "report.needs.deviations.one" = "%ld verschil met de teller controleren";
+"report.zone.rule" = "Elke rit telt op de dag die de lokale klok bij vertrek aangaf; een kilometerstand volgt de klok van de rit ervoor.";
 "kern.paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "kern.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "kern.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";

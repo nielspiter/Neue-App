@@ -196,7 +196,7 @@ struct RecordSheet: View {
             }
             .buttonStyle(WegButtonStyle())
         }
-        .onAppear { odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID) }
+        .onAppear { odo = store.startStand(vehicleID: store.drivingVehicleID) }
     }
 
     private func stop() {

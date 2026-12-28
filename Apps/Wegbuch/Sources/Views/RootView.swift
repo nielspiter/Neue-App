@@ -19,10 +19,10 @@ enum Sheet: Identifiable {
     case odometer
     case record
 
-    /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, zuerst deren Stände ergänzen, sonst würden
+    /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, deren Stände der Reihe nach ergänzen, sonst würden
     /// dieselben Kilometer ein zweites Mal eingetragen.
     static func closing(_ gap: OdometerGap, trips: [Trip]) -> Sheet {
-        guard let trip = trips.first(where: { gap.tripIDs.contains($0.id) }) else { return .fillGap(gap.fromKm, gap.toKm) }
+        guard let trip = Rules.nextToComplete(gap, trips: trips) else { return .fillGap(gap.fromKm, gap.toKm) }
         return trip.isOpen ? .edit(trip) : .complete(trip)
     }
 
@@ -213,7 +213,7 @@ struct RootView: View {
                 return
             }
             // „Startstand oben wird übernommen“: mit bekanntem Tachostand startet die Fahrt sofort.
-            if let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID) {
+            if let odo = store.startStand(vehicleID: store.drivingVehicleID) {
                 store.startRecording(odoStart: odo)
                 Haptics.success()
                 tab = "inbox"
@@ -245,6 +245,16 @@ struct RootView: View {
         case "stop":
             store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))
             sheet = .record
+        case "stands", "standsForm", "confirm":
+            // Zwei erkannte Fahrten ohne Tachostand: eine in der Lücke, eine, für die der Tacho keinen Platz lässt.
+            for trip in DemoData.detected(store) { store.add(trip, now: trip.end) }
+            let gap = Rules.gaps(store.trips, readings: store.readings, vehicleID: store.drivingVehicleID).first { !$0.tripIDs.isEmpty }
+            guard name != "stands", let gap, let next = Rules.nextToComplete(gap, trips: store.trips) else { break }
+            if name == "standsForm" {
+                sheet = .closing(gap, trips: store.trips)
+            } else if let proposal = Rules.odoProposal(for: next, trips: store.trips, readings: store.readings) {
+                store.update(Rules.taking(proposal, for: next), reason: T("reason.completed"))
+            }
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break
@@ -384,7 +394,7 @@ struct PlusView: View {
             if store.usableVehicles.count > 1 {
                 Text(TripText.vehicle(store.drivingVehicle)).wegNote().wegMargin().padding(.bottom, 8)
             }
-            RoadStart(before: last.map { RoadKind($0) }, stand: store.suggestedOdoStart(vehicleID: store.drivingVehicleID),
+            RoadStart(before: last.map { RoadKind($0) }, stand: store.startStand(vehicleID: store.drivingVehicleID),
                       runningSince: store.running?.start) { choose(.record) }
                 .padding(.top, 4)
                 .padding(.bottom, 8)
@@ -494,6 +504,19 @@ enum DemoData {
     static func errand(_ store: LogbookStore, purpose: Purpose) -> Trip {
         Trip(vehicleID: store.drivingVehicleID, startTime: at(12, 22, 9, 5), endTime: at(12, 22, 9, 20), from: T("demo.office"),
              to: T("demo.utility"), odoStart: 84_333, odoEnd: 84_340, purpose: purpose, partner: T("demo.utility"))
+    }
+
+    /// Zwei erkannte Privatfahrten ohne Tachostand (`-shotOpen stands`).
+    @MainActor
+    static func detected(_ store: LogbookStore) -> [Trip] {
+        [(14, 5.2), (19, 6.4)].map { day, km in
+            var trip = Trip(vehicleID: store.drivingVehicleID, startTime: at(12, day, 18, 10), endTime: at(12, day, 18, 24),
+                            from: T("demo.home"), to: T("demo.gym"), purpose: .privat)
+            trip.origin = .automatic
+            trip.gpsKm = km
+            trip.classifiedTime = trip.endTime
+            return trip
+        }
     }
 
     @MainActor
