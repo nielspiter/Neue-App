@@ -210,23 +210,25 @@ final class Nachpruefung2Tests: XCTestCase {
         let analysis = ScreenshotSupport.variant("deposit", of: try demo())
         let item = LetterCase(analysis: analysis, pages: [], country: "AT")
         let sent = try XCTUnwrap(analysis.letterDay(now: item.createdAt))
-        // Ohne Angabe: ein Tag nach dem Briefdatum, und „geschätzt“.
-        let guess = item.rule(for: analysis.deadline, in: analysis)
-        XCTAssertTrue(guess.isEstimated)
-        let cautious = DeadlineRules.plan(for: analysis.deadline, letterDate: sent, senderKind: "authority", receivedAt: sent.addingTimeInterval(86_400), country: "AT", now: item.createdAt)
-        XCTAssertEqual(guess.date, cautious.date)
+        // N13: Ohne Angabe zählt das Briefdatum selbst.
+        let safe = item.rule(for: analysis.deadline, in: analysis)
+        XCTAssertFalse(safe.isEstimated)
+        XCTAssertTrue(safe.isSafe)
+        XCTAssertEqual(safe.date, DeadlineRules.end(start: sent, amount: 4, unit: "weeks", country: "AT", isOfficial: true)?.date)
         // Abgeholt eine Woche nach dem ersten Abholtag: Der Abholtag ergäbe eine zu späte Frist.
         let first = sent.addingTimeInterval(3 * 86_400), collected = sent.addingTimeInterval(10 * 86_400)
         item.confirmReceipt(collected)
-        let late = try XCTUnwrap(item.deadline)
+        let late = try XCTUnwrap(item.dueDates.first?.stated)
+        XCTAssertEqual(item.deadline, safe.date)
         item.confirmReceipt(first)
-        XCTAssertLessThan(try XCTUnwrap(item.deadline), late)
+        XCTAssertLessThan(try XCTUnwrap(item.dueDates.first?.stated), late)
+        XCTAssertEqual(item.deadline, safe.date)
         XCTAssertFalse(item.deadlineIsOpen)
-        // „Ich weiß den Tag nicht“: wieder vorsichtig geschätzt.
+        // „Ich weiß den Tag nicht“: nur das sichere Datum, ohne zweite Zeile.
         item.clearReceipt()
         XCTAssertNil(item.receivedAt)
-        XCTAssertEqual(item.deadline, guess.date)
-        XCTAssertTrue(item.deadlineIsOpen)
+        XCTAssertNil(item.dueDates.first?.stated)
+        XCTAssertEqual(item.deadline, safe.date)
     }
 
     // MARK: Kündigung ohne Fristsatz, acht Sprachen

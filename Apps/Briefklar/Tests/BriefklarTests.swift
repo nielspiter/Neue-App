@@ -136,16 +136,23 @@ final class BriefklarTests: XCTestCase {
         XCTAssertEqual(berlin.dateComponents([.day], from: DeadlineRules.suggestedReceipt(letterDate: letter, country: "AT", now: now, calendar: berlin)).day, 23)
     }
 
-    func testPlanUsesReceiptAndIsConfirmed() throws {
-        let analysis = try demo()
-        let estimated = DeadlineRules.plan(for: analysis, receivedAt: nil, country: "DE", calendar: berlin)
-        XCTAssertTrue(estimated.isEstimated)
-        XCTAssertTrue(estimated.asksForReceipt)
-        let confirmed = DeadlineRules.plan(for: analysis, receivedAt: day("2026-11-24"), country: "DE", calendar: berlin)
-        XCTAssertFalse(confirmed.isEstimated)
-        XCTAssertFalse(confirmed.calculation.isEmpty)
-        let date = try XCTUnwrap(confirmed.date)
-        XCTAssertEqual(berlin.dateComponents([.month, .day], from: date), DateComponents(month: 12, day: 24))
+    /// N13: Das Hauptdatum zählt ab dem Briefdatum. Der Ankunftstag gibt nur eine zweite Zeile.
+    func testPlanCountsFromTheLetterDate() throws {
+        var analysis = try demo()
+        analysis.letterDate = "2026-11-20"
+        let now = day("2026-12-01")
+        let safe = DeadlineRules.plan(for: analysis, receivedAt: nil, country: "DE", now: now, calendar: berlin)
+        XCTAssertFalse(safe.isEstimated)
+        XCTAssertTrue(safe.isSafe)
+        XCTAssertTrue(safe.asksForReceipt)
+        XCTAssertNil(safe.stated)
+        let told = DeadlineRules.plan(for: analysis, receivedAt: day("2026-11-24"), country: "DE", now: now, calendar: berlin)
+        XCTAssertFalse(told.isEstimated)
+        XCTAssertFalse(told.calculation.isEmpty)
+        XCTAssertFalse(told.statedCalculation.isEmpty)
+        XCTAssertEqual(told.date, safe.date)
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: try XCTUnwrap(told.date)), DateComponents(month: 12, day: 21))
+        XCTAssertEqual(berlin.dateComponents([.month, .day], from: try XCTUnwrap(told.stated)), DateComponents(month: 12, day: 24))
     }
 
     func testNoDeadlinePlan() throws {
@@ -193,16 +200,20 @@ final class BriefklarTests: XCTestCase {
 
     // MARK: - Urteil Briefklar 1: offene Frist, getrennte Fristen, keine Zahl ohne Stelle, unsichere Werte
 
-    /// Messlatte Nr. 37: Ohne bestätigten Ankunftstag bleibt die Frist überall „voraussichtlich“ und neutral.
-    func testDeadlineStaysOpenUntilReceiptConfirmed() throws {
-        let analysis = try demo()
-        let item = LetterCase(analysis: analysis, pages: [])
+    /// Messlatte Nr. 37: Ohne lesbares Briefdatum trägt nur die Angabe des Nutzers das Datum. Es bleibt „geschätzt“, bis er es bestätigt.
+    /// Mit Briefdatum ist das Datum sicher und nicht mehr offen.
+    func testDeadlineStaysOpenUntilConfirmed() throws {
+        var analysis = try demo()
+        analysis.otherDeadlinesRaw = nil
+        XCTAssertFalse(LetterCase(analysis: analysis, pages: []).deadlineIsOpen)
+        analysis.letterDate = ""
+        let item = LetterCase(analysis: analysis, pages: [], receivedAt: day("2026-11-24"))
         XCTAssertNotNil(item.deadline)
         XCTAssertTrue(item.deadlineIsOpen)
         XCTAssertTrue(Headline(item, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
-        let confirmed = LetterCase(analysis: analysis, pages: [], receivedAt: day("2026-11-24"))
-        XCTAssertFalse(confirmed.deadlineIsOpen)
-        XCTAssertFalse(Headline(confirmed, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
+        item.setDeadline(item.deadline)
+        XCTAssertFalse(item.deadlineIsOpen)
+        XCTAssertFalse(Headline(item, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
     }
 
     /// Messlatte Nr. 38: Fehlt die wörtliche Stelle, rechnet die App keine Zahl.

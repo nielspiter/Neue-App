@@ -46,6 +46,38 @@ final class NachpruefungKernTests: XCTestCase {
         }
     }
 
+    /// Briefkopf mit zwei Spalten: links Anschrift und Versichertennummer, rechts Datum und Aktenzeichen. Der Balken reicht bis zum rechten Rand.
+    /// Steht das Briefdatum in derselben Zeile, ist es verdeckt: Dann fragt die App nach (`Covered`), und der Hinweis am Foto nennt das Wegtippen.
+    func testLetterheadBarsLeaveDeadlinesReadable() throws {
+        let config = RedactionConfig(keywords: AppRecipe.redactedWords, searchedTopShare: 1, hint: "")
+        func left(_ y: Double) -> CGRect { CGRect(x: 0.08, y: y, width: 0.32, height: 0.014) }
+        func right(_ y: Double) -> CGRect { CGRect(x: 0.62, y: y, width: 0.28, height: 0.014) }
+        let sender = ("Krankenkasse Muster", CGRect(x: 0.08, y: 0.05, width: 0.3, height: 0.02))
+        let address = [("Erika Beispiel", left(0.16)), ("Musterweg 5", left(0.18)), ("12345 Musterstadt", left(0.20))]
+        let body = [("Der Widerspruch ist innerhalb eines Monats nach Bekanntgabe einzulegen.", CGRect(x: 0.08, y: 0.52, width: 0.8, height: 0.014)),
+                    ("Bitte zahlen Sie 412,00 € bis zum 14.12.2026.", CGRect(x: 0.08, y: 0.56, width: 0.6, height: 0.014)),
+                    ("IBAN DE89 3704 0044 0532 0130 00", CGRect(x: 0.08, y: 0.60, width: 0.5, height: 0.014))]
+        func covered(_ lines: [(String, CGRect)]) -> [String] {
+            let bars = Redaction.rects(from: lines, config: config)
+            return lines.filter { line in bars.contains { $0.intersects(line.1.insetBy(dx: 0.002, dy: line.1.height * 0.4)) } }.map(\.0)
+        }
+        // Eigene Zeilen: Nur die Versichertennummer liegt unter dem Balken.
+        let apart = [sender] + address + [("Datum: 20.11.2026", right(0.16)), ("Aktenzeichen: 123/456", right(0.18)),
+                                          ("Versichertennummer: A123456789", left(0.30))] + body
+        XCTAssertEqual(covered(apart), ["Versichertennummer: A123456789"])
+        // Dieselbe Zeile: Datum und Aktenzeichen rechts sind mit verdeckt. Frist, Betrag und IBAN im Text bleiben frei.
+        let level = [sender] + address + [("Versichertennummer: A123456789", left(0.30)), ("Datum: 20.11.2026", right(0.30)),
+                                          ("Geburtsdatum: 1.1.1980", left(0.33)), ("Aktenzeichen: 123/456", right(0.33))] + body
+        XCTAssertEqual(covered(level), ["Versichertennummer: A123456789", "Datum: 20.11.2026", "Geburtsdatum: 1.1.1980", "Aktenzeichen: 123/456"])
+        // Deshalb nennt der Hinweis am Foto in jeder Sprache den Ausweg.
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for (language, word) in ["de": "tippe ihn weg", "en": "tap it", "fr": "touchez-la", "es": "tócala", "it": "toccala", "pt": "toque nela", "nl": "tik hem dan weg", "pl": "dotknij go"] {
+            UserDefaults.standard.set(language, forKey: AppLang.key)
+            XCTAssertTrue(T("redact.own.hint").contains(word), language)
+        }
+    }
+
     // MARK: K1 Datenblatt für Apple
 
     func testPrivacyManifestNamesDeviceIDAndFileTimes() throws {

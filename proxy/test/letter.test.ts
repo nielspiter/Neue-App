@@ -33,7 +33,7 @@ test("letter: Rechtsmittel bleiben, was im Brief steht, und Klagen werden nie vo
   for (const word of ["Klage", "Berufung", "Revision", "Vorlageantrag", "Rechtsvorschlag", "Rekurs"]) assert.match(system, new RegExp(word));
   assert.match(system, /Never replace one remedy with another/);
   assert.match(system, /never draft it: needed false/);
-  assert.equal(recipe.version, "5");
+  assert.equal(recipe.version, "6");
 });
 
 test("letter: kein geratenes Briefdatum, kein Schuldanerkenntnis, Kündigung mit Beratung", () => {
@@ -50,6 +50,31 @@ test("letter: Warnzeichen verdrängen weder Frist noch Antwort, und eine unleser
   assert.match(system, /wrong check digit is NOT a sign/);
   assert.match(system, /never list the same observation twice/);
   assert.doesNotMatch(system, /scam_signs is not empty: needed false/);
+});
+
+test("letter: schwarze Balken sind gewollt, nie Lücke, nie Betrugszeichen, und die App fragt bei Datum, Frist und Betrag", () => {
+  const system = recipe.system("de");
+  assert.deepEqual((recipe.schema as any).properties.covered.items.enum, ["letter_date", "deadline", "amount"]);
+  assert.ok((recipe.schema as any).required.includes("covered"));
+  assert.match(system, /These bars are intentional/);
+  assert.match(system, /covered, not missing/);
+  assert.match(system, /never list a bar or anything under it in scam_signs/);
+  assert.match(system, /never treat a bar as a reason to call a deadline certain or uncertain/);
+  assert.match(system, /never guess what is under it/);
+  assert.match(system, /under a black bar is NOT missing/);
+});
+
+test("letter: umschriebene Kündigungen meldet die KI eigens, im Zweifel als möglich", () => {
+  const system = recipe.system("de");
+  assert.deepEqual((recipe.schema as any).properties.termination.enum, ["none", "possible", "yes"]);
+  assert.match(system, /choose "possible" rather than "none" in doubt/);
+});
+
+test("letter: PIN, Rückruf und falsche Vorladung sind Warnzeichen, das Ende eines Zeitraums rechnet nur die App", () => {
+  const system = recipe.system("de");
+  for (const word of ["PIN", "password", "card details", "call back", "summons"]) assert.match(system, new RegExp(`"${word}"`));
+  assert.match(system, /never calculate the end of a period yourself/);
+  assert.doesNotMatch(system, /best estimate/);
 });
 
 test("letter: Kündigung vom Vermieter und ohne das Wort wird benannt", () => {

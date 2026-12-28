@@ -12,6 +12,8 @@ struct ReminderFire: Equatable {
     var isOpen: Bool
     /// Termin statt Frist: eigener Wortlaut.
     var isAppointment: Bool = false
+    /// Ab dem Briefdatum gerechnet: „Handle heute, dann bist du rechtzeitig“ statt „Heute ist die Frist“.
+    var isSafe: Bool = false
 }
 
 /// Was über die Erinnerung eines Briefs wirklich gilt. Steht so auf der Seite, nie nur „an“.
@@ -45,6 +47,7 @@ enum ReminderPlan {
                 days[same].isOpen = days[same].isOpen && due.isOpen
                 if days[same].kind != due.kind { days[same].kind = "other" }
                 days[same].time = days[same].time ?? due.time
+                days[same].isSafe = days[same].isSafe && due.isSafe
             } else {
                 days.append(due)
             }
@@ -56,7 +59,7 @@ enum ReminderPlan {
                 guard let day = calendar.date(byAdding: .day, value: -offset, to: due.date),
                       let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), date > now else { continue }
                 result.append(ReminderFire(id: identifier(id, index, offset), date: date, daysBefore: offset, isOpen: due.isOpen,
-                                           isAppointment: due.isAppointment))
+                                           isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen))
             }
         }
         return result.sorted { $0.date < $1.date }
@@ -82,6 +85,7 @@ enum ReminderPlan {
             default: return T("notify.early.appear", title)
             }
         }
+        if fire.isSafe { return T(fire.daysBefore == 0 ? "notify.day.safe" : fire.daysBefore == 1 ? "notify.tomorrow.safe" : "notify.early.safe", title) }
         switch (fire.daysBefore, fire.isOpen) {
         case (0, false): return T("notify.day", title)
         case (0, true): return T("notify.day.open", title)
@@ -94,6 +98,7 @@ enum ReminderPlan {
 
     static func heading(_ fire: ReminderFire) -> String {
         if fire.isAppointment { return T("notify.title.appear") }
+        if fire.isSafe { return T(fire.daysBefore == 0 ? "notify.title.safe.today" : "notify.title.safe") }
         return fire.daysBefore == 0 ? T("notify.title.today") : T("notify.title")
     }
 
@@ -113,6 +118,8 @@ enum ReminderPlan {
     @discardableResult
     static func sync(_ item: LetterCase) async -> ReminderState {
         guard item.modelContext != nil else { return .nothing }
+        // Briefe aus früheren Fassungen waren ab dem Ankunftstag gerechnet.
+        if !item.isClosed { item.recalculate() }
         // Werte vor dem ersten Warten lesen: Der Brief kann währenddessen gelöscht werden.
         let id = item.id, title = item.reminderTitle, wanted = item.remindersOn, closed = item.isClosed
         let hasWarning = item.hasWarning

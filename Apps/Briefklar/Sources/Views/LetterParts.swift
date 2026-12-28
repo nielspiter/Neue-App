@@ -380,7 +380,7 @@ struct LetterRow: View {
         if item.isClosed { return T("detail.closed.banner", (item.closedAt ?? .now).dayMonthShort) }
         guard let due else { return nil }
         let days = Letters.daysLeft(until: due.date, now: today)
-        return days < 2 ? Letters.countdownText(days, isAppointment: due.isAppointment).sentenceStart : nil
+        return days < 2 ? Letters.countdownText(days, isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen).sentenceStart : nil
     }
 }
 

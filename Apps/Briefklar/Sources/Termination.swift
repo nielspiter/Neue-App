@@ -68,15 +68,34 @@ enum Termination {
         #"\b(?:\p{L}+)?kündigung(?:en|sschreiben)?\b|\b(?:gekündigt|entlassen|entlassung)\b|\bterminat(?:ed|es|ing|ion)\b|\bdismiss(?:al|ed|ing)\b|\blet you go\b|\bnotice to (?:quit|leave|vacate)\b|\bevict\p{L}*"#,
         #"\blicenci(?:ement|é|ée|er|ons)\b|\brésili\p{L}+|\bdonn\p{L}+ congé\b|\bcongé pour\b|\bexpuls\p{L}+|\bdespid\p{L}+|\bdespedid[oa]s?\b|\bdespedimento\b|\bdespedimos\b|\brescin\p{L}+|\brescis\p{L}+|\bdesahuci\p{L}+"#,
         #"\blicenzia\p{L}*|\bdisdett\p{L}+|\bsfratt\p{L}+|\bontslag\p{L}*|\bontslaan\b|\bopzeg(?:ging|gen|t)?\b|\bopgezegd\b|\bzeg(?:t|gen)\b.{0,70}\bop\b"#,
-        #"\bwypowiedz\p{L}+|\bwypowiada\p{L}*|\bzwolnieni\p{L}+|\bzwalniam\p{L}*"#)
+        #"\bwypowiedz\p{L}+|\bwypowiada\p{L}*|\bzwolnieni\p{L}+|\bzwalniam\p{L}*"#,
+        // Umschrieben: „trennt sich von dir“, „ontslaat je“, „zwalnia cię“.
+        #"\btrenn\p{L}*\b.{0,40}\bvon (?:dir|ihnen)\b|\bvon (?:dir|ihnen)\b.{0,20}\btrennen\b|\bentl(?:ässt|assen|asse) (?:dich|sie)\b|\bpart(?:ing)? ways with you\b"#,
+        #"\b(?:you|your)\b.{0,50}\b(?:redundant|laid off)\b|\b(?:laying|letting) you (?:off|go)\b|\bsépar\p{L}+ de vous\b|\bprescind\p{L}+ de (?:sus servicios|usted|ti)\b"#,
+        #"\bdispens\p{L}+ os seus serviços|\bontslaat\b|\bafscheid van (?:je|jou|u)\b|\bzw(?:alnia|olnił\p{L}*) (?:cię|pana|panią)\b"#,
+        #"\b(?:musst|müssen|sollst|sollen|must|have to)\b.{0,60}\b(?:ausziehen|move out)\b"#)
+    /// Gekündigt wird etwas anderes: Tarifvertrag, Hausmeister, Kantine. Nur ohne Anrede des Lesers und ohne Arbeits- oder Mietvertrag.
+    private static let otherThing = Pattern(
+        #"tarifvertrag|betriebsvereinbarung|rahmenvertrag|hausmeister\p{L}*|hausverwalter|kantin\p{L}*|reinigungs\p{L}*|lieferant\p{L}*|dienstleister|aufzug\p{L}*|wartung\p{L}*|kabel\p{L}*"#,
+        #"collective agreement|caretaker|janitor|canteen|supplier|cleaning|\blift\b|elevator|maintenance|convention collective|concierge|cantine|fournisseur|ascenseur|entretien|nettoyage"#,
+        #"convenio colectivo|conserje|comedor|proveedor|ascensor|limpieza|mantenimiento|contratto collettivo|portiere|mensa|fornitore|ascensore|pulizi|manutenzione"#,
+        #"acordo coletivo|porteiro|cantina|fornecedor|elevador|limpeza|manutenção|\bcao\b|conciërge|kantine|leverancier|schoonmaak|onderhoud|układ\p{L}* zbiorow|dozorc|stołówk|dostawc|wind\p{L} |sprzątani|konserwacj"#)
+    private static let reader = Pattern(
+        #"\b(?:dir|dich|du|dein\p{L}*|ihnen|ihr\p{L}*|you|your|vous|votre|vos|usted|tu|tuo|tua|lei|suo|sua|você|seu|je|jou|jouw|uw|cię|ci|pan\p{L}{0,3}|twoj\p{L}*|twój)\b"#, jobs, leases)
+    /// Was mit der Arbeit zu tun hat und endet, ohne dass sie endet: Urlaub, Schicht.
+    private static let breakEnds = Pattern(#"\b(?:urlaub|ferien|schicht|krankschreibung|elternzeit|holiday|vacation|shift|leave|vacances|congés|vacaciones|turno|ferie|férias|vakantie|urlop|zmiana)\b.{0,25}(?:\#(ends))"#)
+
     /// Kündigungen, die nicht den Leser treffen: Kabelvertrag, Kollege.
-    private static let otherContract = Pattern(#"\b(?:kabel|strom|gas|internet|wartungs|versicherungs|liefer)\p{L}*(?:vertrag|anbieter|anschluss|versorg)\p{L}*|\bkolleg\p{L}*.{0,30}\b(?:gekündigt|entlassen)\b"#)
+    private static let otherContract = Pattern(#"\b(?:kabel|strom|gas|internet|wartungs|versicherungs|liefer)\p{L}*(?:vertrag|anbieter|anschluss|versorg)\p{L}*|\bkolleg\p{L}*.{0,30}\b(?:gekündigt|entlassen)\b"#,
+        #"\bnachbar\p{L}*.{0,60}\b(?:zieh\p{L}*|ausziehen|gekündigt)|vertrag (?:für|über) (?:den|die|das|einen|deinen|ihren) (?:stellplatz|parkplatz|garage|tiefgarage)"#)
 
     private static let ends = #"\bbeend\p{L}*|\bendet\b|\benden\b|zu ende|\baufgelöst|\bauflös|\bends?\b|\bending\b|\bended\b|\bterminat|\brupture|\brompu|\brésili|\bmet(?:s|tons|tent)? fin\b|\bmettre fin\b|\bpren(?:d|dra) fin\b|\bcess|\brisol|\brecess|\bfinisce|\bfinita\b|\brescin|\brescis|\bextin|\btermina|\bfinaliz|\bpone(?:mos|n)? fin\b|\bdenúnci|\bdenunci|\bbeëindig|\beindig|\bontbind|\bontbond|\bzeg(?:t|gen)\b|\brozwiąz|\bzakończ|\bustaj|\bwygas"#
     private static let past = Pattern(#"\bendete\b|\bended\b|\ba pris fin\b|\best terminé\b|\bterminó\b|\bterminato\b|\bterminou\b|\beindigde\b|\bgeëindigd\b|\bzakończył\p{L}*|\bseit\b.{0,40}\bbeendet\b"#)
     /// Abrechnung nach dem Ende: Kaution, Zeugnis, Guthaben.
     private static let settled = Pattern(#"kaution|zeugnis|guthaben|\bzurück\b|deposit\b|refund|dépôt de garantie|fianza|cauzion|caução|waarborg|\bborg\b|kaucj|świadectw"#)
-    private static let goesOn = Pattern(#"läuft weiter|bleibt|besteh(?:t|en)\b.{0,40}\bfort|unbefristet|unverändert|\bcontinues?\b|\bunchanged\b"#)
+    private static let goesOn = Pattern(
+        #"läuft weiter|bleibt|besteh(?:t|en)\b.{0,40}\bfort|unbefristet|unverändert|\bcontinues?\b|\bunchanged\b|\bpermanent\b|(?<!nicht )\bverlängert"#,
+        #"(?<!not )(?<!not be )(?<!not been )\b(?:extended|renewed)\b|(?<!pas )\b(?:prolongé|renouvelé|reconduit)|(?<!no )(?<!no se )(?<!no será )\b(?:prorroga|renueva|renovad)|(?<!non )(?<!non sarà )(?<!non verrà )\b(?:prorogat|rinnovat)|(?<!niet )\bverlengd|(?<!nie )(?<!nie zostanie )(?<!nie została )\bprzedłuż"#)
     private static let jobs = #"arbeitsverhältnis|arbeitsvertrag|dienstverhältnis|dienstvertrag|anstellung|beschäftigungsverhältnis|employment|\bjob\b|contrat de travail|rapports? de travail|\bemploi\b|rapporto di lavoro|contratto di lavoro|\bimpiego|contrato laboral|contrato de trabajo|relación laboral|\bempleo|contrato de trabalho|relação de trabalho|\bemprego|arbeidsovereenkomst|arbeidscontract|dienstverband|umow\p{L}+ o pracę|stosunek pracy|stosunku pracy|zatrudnieni"#
     private static let leases = #"mietverhältnis|mietvertrag|tenancy|\blease\b|rental (?:contract|agreement)|\bbail\b|contrat de location|contratto d(?:i |')affitto|locazione|contrato de alquiler|arrendamiento|arrendamento|huurovereenkomst|huurcontract|\bde huur\b|umow\p{L}+ najmu|\bnajem|\bnajmu"#
     private static let homes = #"wohnung\b|\bflat\b|apartment|\bhome\b|\bproperty\b|logement|appartement|appartamento|alloggio|vivienda|\bpiso\b|habitação|\bcasa\b|apartamento|woning|mieszkani|\blokal"#
@@ -84,46 +103,113 @@ enum Termination {
     private static let jobEnds = pair(ends, jobs), leaseEnds = pair(ends, leases), homeLeft = pair(leaves, homes)
     /// Nur ein Nebenraum oder nur für kurze Zeit.
     private static let sideRoom = Pattern(
-        #"keller|treppenhaus|hausflur|balkon|dachboden|garage|\bhof\b|garten|cellar|basement|stair|balcony|\bcave\b|escalier|sótano|escalera|trastero|cantina\b|\bscale\b|varanda|escadas|kelder|trappenhuis|piwnic|klatk"#)
+        #"keller|treppenhaus|hausflur|balkon|dachboden|garage|\bhof\b|garten|\bgate\b|cellar|basement|stair|balcony|balc[óã]|\bcave\b|escalier|sótano|escalera|trastero|cantina\b|\bscale\b|varanda|escadas|kelder|trappenhuis|piwnic|klatk"#)
     private static let wholeHome = Pattern(#"wohnung (?:und|samt|mit|nebst|sowie)\b|und (?:die |ihre |deine )?wohnung"#)
     private static let shortTime = Pattern(#"für (?:einen|den|wenige|\d+) (?:tag|stunde)|vorübergehend|evakuier|kampfmittel|bombe|for (?:one|a|the) day|temporar|temporair|temporane|tijdelijk|tymczasow"#)
 
     /// Beide Wörter im selben Satz, nicht weiter als eine Zeile auseinander.
     private static func pair(_ a: String, _ b: String) -> Pattern { Pattern("(?:\(a)).{0,70}(?:\(b))|(?:\(b)).{0,70}(?:\(a))") }
 
-    static func kind(of analysis: LetterAnalysis) -> Kind? {
-        let sender = analysis.sender.kind, topic = analysis.help.topic
-        let kind: Kind
-        if sender == "employer" || (topic == "labour" && ["other", "court"].contains(sender)) {
-            kind = .job
-        } else if sender == "landlord" || (topic == "tenancy" && ["other", "court"].contains(sender)) {
-            kind = .home
-        } else {
-            return nil
+    /// Klingt nach einer Kündigung, sagt es aber nicht: Hier fragt die App. Arbeit.
+    private static let askJob = Pattern(
+        #"\bletzte\p{L}* arbeitstag|\bkeine arbeit mehr\b|\b(?:arbeitsplatz|stelle|position)\b.{0,30}(?:fällt weg|entfällt|wegfällt|gestrichen|abgebaut)|zusammenarbeit\b.{0,40}\bbeend|\bbeend\p{L}*\b.{0,40}zusammenarbeit"#,
+        #"\bnicht mehr (?:kommst|kommen|komme|erschein|beschäftig|gebraucht)|\bfreigestellt\b|\bfreistell|\bläuft\b.{0,60}\baus\b|\bnicht (?:verlänger|übernomm)\p{L}*|\bausscheiden\b|\btrenn(?:en|t) (?:uns|sich)\b|\baufhebungsvertrag"#,
+        #"\blast (?:working )?day\b|\bpart ways\b|\bredundan\p{L}+|\blaid off\b|\bnot (?:be |been )?(?:renewed|extended)\b|\bexpires?\b|\bno longer (?:need|require|employ)|\bséparons\b|\bdernier jour\b|\bposte\b.{0,30}\bsupprim|\bpas (?:renouvel|reconduit|prolong)"#,
+        #"\búltimo día\b|\bno (?:se )?(?:será )?(?:renov|prorrog|renuev)\p{L}+|\bprescind|\bultimo giorno\b|\bnon (?:sarà |verrà )?(?:rinnov|prorog)\p{L}+|\bdispensar\b|\búltimo dia\b|\bnão (?:será |é )?renov\p{L}+"#,
+        #"\blaatste (?:werk)?dag\b|\bniet (?:wordt )?(?:verlengd|verleng)\b|\bostatni\p{L}* d\p{L}+ (?:pracy|roboczy)|\bnie (?:zostanie |będzie )?przedłuż\p{L}+|\bnie zatrudni"#, #"(?:"# + ends + #").{0,60}(?:"# + jobs + #")"#,
+        // Aus der Messung mit frischen Sätzen.
+        #"\bnicht übernehmen\b|\b(?:\p{L}*vertr[aä]g\p{L}*|arbeitsverh\p{L}+)\b.{0,60}\b(?:auf(?:zu)?lös|beenden|enden)|\bnicht mehr (?:zu|bei|für) (?:uns|unser\p{L}*)\b|\bkeine (?:aufgabe|stelle|verwendung) mehr\b|\bbefristet\b|\bverlängerung\b.{0,40}\bnicht\b"#,
+        #"\bcease to exist\b|\bleave the company\b|\bplus besoin de\b|\bponer fin\b|\bnão continuar\b|\binterromp\p{L}+ il rapporto|\bstopp\p{L}+ de samenwerking|\bzatrudniać\b|\bcontract\b.{0,40}\b(?:loopt af|loopt\b.{0,40}\baf\b|eindigt)"#)
+    /// Dasselbe für die Wohnung.
+    private static let askHome = Pattern(
+        #"\beigenbedarf|\bausziehen\b|\bauszug\b|\bzieh(?:en|t|e)?\b.{0,60}\baus\b|\bbis\b.{0,40}\braus\b|\b(?:wohnung|mieträume|schlüssel)\b.{0,60}(?:zurückgeben|zurückzugeben|abgeben|abzugeben|übergeben|rückgabe)"#,
+        #"\bout of the (?:flat|apartment|house|property)\b|\b(?:flat|apartment|property|house) back\b|\b(?:return|hand (?:over|back|in)) the keys\b|\bmove out\b|\b(?:rendre|restituer|remettre) (?:les clés|le logement|l['’]appartement)|\bdevez partir\b|\bquitter les lieux\b"#,
+        #"\bmarcharse\b|\b(?:entregar|devolver) (?:las llaves|la vivienda|el piso)|\b(?:restitui|riconsegna)\p{L}+ (?:l['’]appartamento|le chiavi|l['’]immobile|l['’]alloggio)|\b(?:entregar|devolver) (?:o apartamento|a casa|as chaves)"#,
+        #"\buit de woning\b|\bsleutels\b.{0,30}\b(?:inleveren|teruggeven)|\boddać (?:mieszkanie|klucze|lokal)|\bzwrot\p{L}* (?:mieszkania|lokalu)|\bwyprowadz"#,
+        #"\b(?:mietvertrag|mietverhältnis)\b.{0,40}\bnicht (?:verlänger|fortgesetz)|\b(?:andere|neue) wohnung suchen|\bwohnung\b.{0,40}\b(?:übergabe|selbst (?:nutzen|brauch|bewohn))|\bübergabe der wohnung\b"#,
+        #"\bandarsene\b|\brivuole\b|\bcasa de volta\b|\bverla(?:at|ten)\b|\bnot (?:be )?renewed\b|\breprend\b.{0,20}\blogement\b|\bnaprawdę opuścić"#)
+
+    /// Vielleicht eine Kündigung: weder sicher erkannt noch ausgeschlossen, und der Nutzer hat noch nicht geantwortet.
+    static func asks(_ analysis: LetterAnalysis) -> Kind? { analysis.toldTermination == nil ? unsure(analysis) : nil }
+
+    /// Wie `asks`, auch nach der Antwort: Die Frage bleibt stehen, damit man sich umentscheiden kann.
+    static func unsure(_ analysis: LetterAnalysis) -> Kind? {
+        guard let kind = side(analysis), !certain(analysis, kind) else { return nil }
+        // Die KI liest den ganzen Brief und meldet auch Umschreibungen, die keine Wortliste kennt. Ihre Meldung führt nur zur Frage, ein „nein“ entwarnt nie.
+        if isReported(analysis) { return kind }
+        let sentences = sentences(analysis)
+        guard !sentences.contains(where: ownOrGone.hits) else { return nil }
+        let words = kind == .job ? askJob : askHome
+        let hit = sentences.contains { sentence in
+            guard words.hits(sentence), !threat.hits(sentence), !goesOn.hits(sentence), kind == .home ? !shortTime.hits(sentence) : !breakEnds.hits(sentence) else { return false }
+            return !isAboutOthers(sentence) && (kind == .job || !sideRoom.hits(sentence) || wholeHome.hits(sentence))
         }
+        return hit ? kind : nil
+    }
+
+    private static func isAboutOthers(_ sentence: String) -> Bool { otherContract.hits(sentence) || (otherThing.hits(sentence) && !reader.hits(sentence)) }
+
+    /// Sicher erkannt, oder der Nutzer hat bestätigt, dass ihm gekündigt wird.
+    static func kind(of analysis: LetterAnalysis) -> Kind? {
+        guard let kind = side(analysis) else { return nil }
+        if certain(analysis, kind) { return kind }
+        return analysis.toldTermination == true ? kind : nil
+    }
+
+    /// Was die Seite anbietet, solange die App nicht selbst sicher ist.
+    enum Offer: Equatable {
+        /// „Geht es um eine Kündigung?“ mit Ja und Nein.
+        case question(Kind)
+        /// Nichts klingt danach: nur ein Satz zum Antippen, falls es doch eine ist. Keine Wortliste kennt jede Umschreibung.
+        case link
+    }
+
+    static func offer(_ analysis: LetterAnalysis) -> Offer? {
+        guard let kind = side(analysis), !certain(analysis, kind) else { return nil }
+        return analysis.toldTermination == true || unsure(analysis) != nil ? .question(kind) : .link
+    }
+
+    private static func isReported(_ analysis: LetterAnalysis) -> Bool { ["possible", "yes"].contains(analysis.terminationRaw ?? "") }
+
+    private static func side(_ analysis: LetterAnalysis) -> Kind? {
+        let sender = analysis.sender.kind, topic = analysis.help.topic
+        // Meldet die KI eine Kündigung, zählt das Thema auch bei Anwalt, Inkasso oder Amt als Absender.
+        let isOpenSender = ["other", "court"].contains(sender) || isReported(analysis)
+        if sender == "employer" || (topic == "labour" && isOpenSender) { return .job }
+        if sender == "landlord" || (topic == "tenancy" && isOpenSender) { return .home }
+        return nil
+    }
+
+    private static func sentences(_ analysis: LetterAnalysis) -> [String] {
         let parts = [analysis.subject, analysis.inOneSentence, analysis.summary, analysis.deadline.quote] + analysis.keyPoints
         // Satz für Satz; „31. Januar“ und „z. B.“ trennen nicht.
-        let sentences = parts.flatMap {
+        return parts.flatMap {
             $0.lowercased().replacingOccurrences(of: #"(?<=\p{L}{3})[.!?;:]\s+|\n"#, with: "\u{1}", options: .regularExpression).components(separatedBy: "\u{1}")
         }.map(lookalikes.removed)
+    }
+
+    private static func certain(_ analysis: LetterAnalysis, _ kind: Kind) -> Bool {
+        let sentences = sentences(analysis)
         let isOwn = sentences.contains(where: ownOrGone.hits), isSettled = sentences.contains(where: settled.hits)
-        for sentence in sentences where !ownOrGone.hits(sentence) && !otherContract.hits(sentence) {
+        for sentence in sentences where !ownOrGone.hits(sentence) && !isAboutOthers(sentence) {
             // „Wir kündigen fristlos und klagen sonst auf Räumung“: Die Drohung steht erst hinter der Kündigung.
-            if let said = sends.upToHit(sentence), !threat.hits(said), !condition.hits(sentence) { return kind }
+            if let said = sends.upToHit(sentence), !threat.hits(said), !condition.hits(sentence) { return true }
             if threat.hits(sentence) { continue }
             // Hat der Leser selbst gekündigt, ist jede weitere Nennung seine eigene Kündigung.
             if isOwn || (maybe.hits(sentence) && !defence.hits(sentence)) { continue }
-            if mention.hits(sentence) { return kind }
+            if mention.hits(sentence) { return true }
             let isOver = past.hits(sentence) && isSettled
-            if (kind == .job ? jobEnds : leaseEnds).hits(sentence), !isOver, !goesOn.hits(sentence) { return kind }
-            if kind == .home, homeLeft.hits(sentence), !shortTime.hits(sentence), !sideRoom.hits(sentence) || wholeHome.hits(sentence) { return kind }
+            if (kind == .job ? jobEnds : leaseEnds).hits(sentence), !isOver, !goesOn.hits(sentence), kind == .home || !breakEnds.hits(sentence) { return true }
+            if kind == .home, homeLeft.hits(sentence), !shortTime.hits(sentence), !sideRoom.hits(sentence) || wholeHome.hits(sentence) { return true }
         }
-        return nil
+        return false
     }
 
     static func applies(to analysis: LetterAnalysis) -> Bool { kind(of: analysis) != nil }
 
     static func title(_ kind: Kind = .job) -> String { kind == .job ? T("termination.title") : T("termination.home.title") }
+
+    static func question(_ kind: Kind) -> String { T(kind == .job ? "termination.ask.job" : "termination.ask.home") }
 
     static func text(country: String, kind: Kind = .job) -> String {
         switch (kind, country) {

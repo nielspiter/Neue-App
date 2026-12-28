@@ -154,12 +154,15 @@ final class UmbauTests: XCTestCase {
         let none = LetterCase(analysis: analysis, pages: [])
         none.setDeadline(nil)
         XCTAssertNil(none.deadline)
-        // Unverändert sichern lässt eine geschätzte Frist geschätzt; der Ankunftstag bestätigt sie.
-        let open = LetterCase(analysis: try demo(), pages: [], country: "DE")
-        open.setDeadline(open.deadline)
-        XCTAssertTrue(open.deadlineIsOpen)
-        XCTAssertFalse(open.deadlineManual)
+        // Ohne Briefdatum: Der Ankunftstag allein bestätigt nichts, unverändert sichern schon.
+        var undated = try demo()
+        undated.letterDate = ""
+        undated.otherDeadlinesRaw = nil
+        let open = LetterCase(analysis: undated, pages: [], country: "DE")
         open.confirmReceipt(moment(1))
+        XCTAssertTrue(open.deadlineIsOpen)
+        open.setDeadline(open.deadline)
+        XCTAssertFalse(open.deadlineManual)
         XCTAssertFalse(open.deadlineIsOpen)
         // Eigenes Datum bleibt, auch wenn danach der Ankunftstag kommt.
         open.setDeadline(moment(30))

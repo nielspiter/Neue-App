@@ -21,7 +21,7 @@ struct Headline: Equatable {
         time = due.time.map { T("home.at", $0.text) }
         what = Self.sentence(Self.what(due, item))
         let days = Letters.daysLeft(until: due.date, now: now)
-        let left = Letters.countdownText(days, isAppointment: due.isAppointment)
+        let left = Letters.countdownText(days, isAppointment: due.isAppointment, isSafe: due.isSafe && !due.isOpen)
         let status = due.isOpen ? T("deadline.estimated.short", left) : left
         note = item.sender.isEmpty ? status.sentenceStart : "\(item.sender), \(status)"
     }
@@ -95,10 +95,12 @@ enum NextMove: Equatable {
         }
     }
 
-    static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool) -> NextMove {
+    static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool, now: Date = .now) -> NextMove {
         // Auch bei Warnzeichen zuerst der Ankunftstag: Sonst bleibt die Frist unbekannt.
         let needsArrival = item.mainDeadline == .needsDay && item.rule(for: analysis.deadline, in: analysis).asksForReceipt
         if needsArrival { return .askArrival }
+        // Der sichere Tag ist vorbei: Der Weg zur Klärung ist der Ankunftstag.
+        if item.receivedAt == nil, item.isSafeDayOver(now: now), !item.hidesDemand(analysis.deadline.kind) { return .askArrival }
         return pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
              needsReply: ReplyTemplates.aiReply(for: analysis, country: item.rulesCountry) != nil, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
              isSuspicious: item.hidesDemand(analysis.deadline.kind))

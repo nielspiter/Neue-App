@@ -52,7 +52,10 @@ enum Letters {
     }
 
     /// Kurzer Text zur Frist, z. B. "Noch 5 Tage" oder "Heute fällig".
-    static func countdownText(_ days: Int, isAppointment: Bool = false) -> String {
+    /// - Parameter isSafe: Der Tag ist ab dem Briefdatum gerechnet. Ist er vorbei, kann es noch rechtzeitig sein: nie „vorbei“ oder „zu spät“.
+    static func countdownText(_ days: Int, isAppointment: Bool = false, isSafe: Bool = false) -> String {
+        if isSafe, days < 0 { return T("safe.over.short") }
+        if isSafe, days == 0 { return T("safe.today") }
         // Ein Termin ist nicht „fällig“.
         if isAppointment, days == 0 { return T("deadline.today.appear") }
         if isAppointment, days == 1 { return T("deadline.tomorrow.appear") }
@@ -63,6 +66,17 @@ enum Letters {
         case 1: return T("deadline.tomorrow")
         default: return T("deadline.days", days)
         }
+    }
+
+    /// Was unter einer Frist steht, die ab dem Briefdatum gerechnet ist: warum man rechtzeitig ist und was die eigene Angabe ändert.
+    /// Ist der sichere Tag vorbei, steht hier, dass es noch reichen kann und was jetzt zu tun ist.
+    static func safeLines(date: Date, stated: Date?, letterDate: Date?, now: Date) -> [String] {
+        guard daysLeft(until: date, now: now) < 0 else {
+            let from = letterDate.map { [T("safe.from", $0.dayMonth)] } ?? []
+            return [T("safe.act", date.dayMonth)] + from + (stated.map { $0 > date ? [T("safe.stated", $0.dayMonth)] : [] } ?? [])
+        }
+        guard let stated else { return [T("safe.over.open")] }
+        return [T(daysLeft(until: stated, now: now) >= 0 ? "safe.over.stated" : "safe.over.past", stated.dayMonth)]
     }
 
     /// Art einer Frist als kurzes Wort („Zahlung“, „Einspruch“ …).
@@ -100,7 +114,7 @@ enum Letters {
         // Beim Rechtsmittel zählt das Wort aus dem Brief: „Klage“ heißt nie „Einspruch einlegen“.
         if deadline.kind == "objection", let remedy = Remedy.find(for: deadline),
            !remedy.hasTemplate || Remedy.words(in: action).contains(where: { $0 != remedy.word }) || action.isEmpty {
-            return remedy.choices.isEmpty ? T("action.remedy", remedy.word) : T("remedy.which")
+            return remedy.actionText
         }
         if !action.isEmpty, action.count <= 48, numbers(in: action).allSatisfy({ number in
             numbers(in: deadline.quote).contains(number) || analysis.amounts.contains { !$0.isUncertain && abs($0.value - number) < 0.005 }

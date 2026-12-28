@@ -28,7 +28,7 @@ enum DeadlineRules {
     static let postalRuleKinds: Set<String> = ["tax_office", "job_center", "employment_agency", "pension",
                                                "health_insurance", "authority"]
 
-    /// Vorschlag für den Tag, an dem der Brief angekommen ist.
+    /// Tag, an dem gewöhnliche Post wohl da war. Rechnet keine Frist mehr: Nur wer später antippt, wird nach dem Zettel der Post gefragt.
     static func suggestedReceipt(letterDate: Date?, country: String, senderKind: String = "authority", quote: String = "",
                                  now: Date = .now, calendar: Calendar = .current) -> Date {
         let offset = receiptOffsetDays(country: country, senderKind: senderKind, quote: quote)
@@ -78,7 +78,7 @@ enum DeadlineRules {
         var isEstimated: Bool
         /// Nachvollziehbare Rechnung, z. B. "Angekommen 24.11. + 1 Monat = 24.12."; leer, wenn nicht gerechnet.
         var calculation: String
-        /// Ob der Nutzer das Ankunftsdatum angeben sollte.
+        /// Die Frist zählt ab der Zustellung: Der Nutzer kann den Ankunftstag angeben.
         var asksForReceipt: Bool
         /// Der Brief nennt eine Frist, aber die Stelle fehlt: keine gerechnete Zahl zeigen (Messlatte Nr. 38).
         var missingQuote: Bool = false
@@ -92,6 +92,13 @@ enum DeadlineRules {
         var wasMoved: Bool = false
         /// Der Beginn fehlt: Das Briefdatum war nicht lesbar und der Ankunftstag ist noch nicht gefragt. Kein Tag, keine Erinnerung.
         var needsDay: Bool = false
+        /// Ab dem Briefdatum gerechnet, obwohl die Frist erst mit der Zustellung beginnt: Wer bis dahin handelt, ist rechtzeitig,
+        /// egal wie der Brief kam. Das wahre Ende liegt an diesem Tag oder später.
+        var isSafe: Bool = false
+        /// Ende nach der freiwilligen Angabe des Nutzers. Nur eine zweite Zeile: verschiebt weder `date` noch Mitteilungen.
+        var stated: Date?
+        /// Rechnung zu `stated`.
+        var statedCalculation: String = ""
     }
 
     /// Plan für die wichtigste Frist des Briefs.
@@ -149,17 +156,24 @@ enum DeadlineRules {
             }
         }
         if d.hasPeriod, d.basis == "after_receipt", !countsFromLetter {
-            // Ohne Briefdatum keine Zahl: Ab heute gerechnet läge das Ende oft zu spät.
-            if receivedAt == nil, letterDate == nil {
-                return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: true, needsDay: true)
+            func text(_ label: String, _ start: Date, _ period: QuotePeriod.Period, _ end: End) -> String {
+                calculationText(startLabel: label, start: start, amount: period.amount, unit: period.unit, end: end, country: country, calendar: calendar)
             }
-            let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, senderKind: senderKind, quote: d.quote,
-                                                       now: now, calendar: calendar)
-            if let (end, period, differs) = checkedEnd(start) {
-                return Plan(date: end.date, isEstimated: receivedAt == nil || differs,
-                            calculation: calculationText(startLabel: T("calc.received"), start: start, amount: period.amount,
-                                                         unit: period.unit, end: end, country: country, calendar: calendar),
+            let stated = receivedAt.flatMap { day in checkedEnd(day).map { (day, $0) } }
+            guard let letterDate else {
+                // Ohne Briefdatum keine Zahl: Ab heute gerechnet läge das Ende oft zu spät.
+                guard let (day, (end, period, differs)) = stated else {
+                    return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: true, needsDay: true)
+                }
+                // Nur die Angabe des Nutzers trägt das Datum. Es kann der Fundtag sein, deshalb bleibt es offen, bis er es bestätigt.
+                return Plan(date: end.date, isEstimated: true, calculation: text(T("calc.received"), day, period, end),
                             asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend)
+            }
+            // Vor dem Briefdatum kann nichts zugestellt sein: Ab hier gerechnet liegt das Ende nie zu spät.
+            if let (end, period, differs) = checkedEnd(letterDate) {
+                return Plan(date: end.date, isEstimated: differs, calculation: text(T("calc.dated"), letterDate, period, end),
+                            asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend, isSafe: true,
+                            stated: stated.map { $0.1.0.date }, statedCalculation: stated.map { text(T("calc.received"), $0.0, $0.1.1, $0.1.0) } ?? "")
             }
         }
         // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
@@ -243,9 +257,9 @@ struct ArrivalChoice: Equatable {
     let country: String
     let senderKind: String
     let quote: String
-    /// Vorschlag nach der Regel, `nil` ohne Briefdatum.
+    /// Üblicher Tag nach der Regel, `nil` ohne Briefdatum. Nur zum Vergleichen, nie vorausgewählt.
     let suggested: Date?
-    /// Früher bestätigter Tag.
+    /// Früher angegebener Tag.
     let known: Date?
     private(set) var picked: Date?
     private(set) var answer = Answer.open
@@ -266,11 +280,10 @@ struct ArrivalChoice: Equatable {
     var wasDeposited: Bool { asks && answer == .yes }
     var depositText: String { Deposit.text(country: country, isFormal: asksAlways) }
 
-    /// Abgeholt: weder den Vorschlag noch den bisherigen Tag übernehmen, der Nutzer tippt den richtigen an.
-    var arrived: Date? { picked ?? (wasDeposited ? nil : known ?? suggested) }
+    /// Nur, was der Nutzer selbst angetippt hat: „Nach deiner Angabe“ darf nie ein Vorschlag der App sein.
+    /// Abgeholt: auch den bisherigen Tag nicht übernehmen, der Nutzer tippt den richtigen an.
+    var arrived: Date? { picked ?? (wasDeposited ? nil : known) }
     var canTake: Bool { arrived != nil && (!asks || answer != .open) }
-    /// Der Tag ist noch ein Vorschlag: weder bestätigt noch angetippt.
-    var isGuess: Bool { picked == nil && (known == nil || wasDeposited) }
 
     mutating func pick(_ day: Date, calendar: Calendar = .current) {
         picked = day

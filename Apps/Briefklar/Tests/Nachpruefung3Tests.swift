@@ -141,9 +141,12 @@ final class Nachpruefung3Tests: XCTestCase {
         var page = choice(suggested: suggested)
         // Der gewöhnliche Brief: keine Frage.
         XCTAssertFalse(page.asks)
-        XCTAssertTrue(page.canTake)
+        // N13: Kein Tag ist vorausgewählt; übernommen wird nur, was der Nutzer antippt.
+        XCTAssertNil(page.arrived)
+        XCTAssertFalse(page.canTake)
         page.pick(suggested)
         XCTAssertFalse(page.asks)
+        XCTAssertTrue(page.canTake)
         page.pick(try day("2026-12-01"))
         XCTAssertTrue(page.asks)
         XCTAssertFalse(page.canTake, "späterer Tag nur mit Antwort")
@@ -165,66 +168,49 @@ final class Nachpruefung3Tests: XCTestCase {
         XCTAssertFalse(landlord.asks)
     }
 
-    /// Eigene Zufallsfälle über alle Zustellarten: Wer der Seite folgt, bekommt nie eine sichere Frist, die zu spät liegt.
+    /// Eigene Zufallsfälle über alle Zustellarten: Hauptdatum und Mitteilungen liegen nie nach dem wahren Ende, auch nicht nach bloßem Bestätigen,
+    /// mit dem Fundtag statt der Ankunft oder mit falscher Antwort auf die Frage nach der Post. Kein bekannter Rest.
     func testNoCertainDeadlineIsTooLate() throws {
         var random = Seeded(state: 28_122_026)
-        var late = 0, lateGuess = 0, asked = 0, count = 0, unasked = 0, unaskedLate = 0
+        var late = 0, reminders = 0, count = 0, moved = 0, open = 0
         let calendar = Calendar.current
-        for _ in 0..<4_000 {
+        for _ in 0..<1_500 {
             let country = ["DE", "AT", "CH"].randomElement(using: &random)!
-            let sender = ["authority", "tax_office", "job_center", "court", "police"].randomElement(using: &random)!
-            let quote = "innerhalb eines Monats nach " + ["Bekanntgabe", "Zustellung"].randomElement(using: &random)!
+            let sender = ["authority", "tax_office", "job_center", "court", "police", "landlord"].randomElement(using: &random)!
+            let quote = "innerhalb eines Monats nach " + ["Bekanntgabe", "Zustellung", "Erhalt"].randomElement(using: &random)!
             let sent = calendar.date(byAdding: .day, value: Int.random(in: 0..<1_500, using: &random), to: try day("2026-01-02"))!
             func after(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: sent)! }
-            let now = after(40)
-            var other = try letter(quote).deadline
-            other.periodAmount = 1
-            other.periodUnit = "months"
-            func end(_ arrived: Date?) -> Date? {
-                DeadlineRules.plan(for: other, letterDate: sent, senderKind: sender, receivedAt: arrived, country: country, now: now).date
+            var analysis = try letter(quote, sender: sender)
+            analysis.letterDate = Letters.dayString(sent)
+            analysis.deadline.periodAmount = 1
+            analysis.deadline.periodUnit = "months"
+            // Persönlich übergeben (Tag 0) bis Einschreiben mit Zustellversuch am Tag 1 bis 6; abgeholt oder gefunden später oder gar nicht.
+            let tried = Int.random(in: 0...6, using: &random), waited = Int.random(in: 1...12, using: &random)
+            let counts = country == "CH" ? tried + Int.random(in: 0...min(waited, 7), using: &random) : tried
+            let truth = try XCTUnwrap(DeadlineRules.end(start: after(counts), amount: 1, unit: "months", country: country,
+                                                        isOfficial: DeadlineRules.postalRuleKinds.contains(sender))).date
+            let item = LetterCase(analysis: analysis, pages: [], country: country)
+            item.createdAt = after(20)
+            item.recalculate()
+            let before = item.deadline
+            switch Int.random(in: 0..<5, using: &random) {
+            case 0: item.setDeadline(item.deadline) // bloß bestätigt
+            case 1: item.confirmReceipt(after(tried + waited)) // Fundtag oder Abholtag
+            case 2: item.confirmReceipt(after(tried + waited)); item.setDeadline(item.deadline)
+            case 3: item.confirmReceipt(after(tried + waited)); item.clearReceipt()
+            default: break
             }
-            // Zustellversuch am Tag 1 bis 6; abgeholt am ersten Abholtag, später oder gar nicht.
-            let tried = Int.random(in: 1...6, using: &random), waited = Int.random(in: 1...12, using: &random)
-            let way = ["direct", "collected", "unknown"].randomElement(using: &random)!
-            let counts: Int
-            switch country {
-            case "AT": counts = way == "direct" ? tried : tried + 1
-            case "CH": counts = way == "direct" ? tried : tried + min(waited, 7)
-            default: counts = tried
-            }
-            let suggested = DeadlineRules.suggestedReceipt(letterDate: sent, country: country, senderKind: sender, quote: quote, now: now)
-            var page = ArrivalChoice(country: country, senderKind: sender, quote: quote, suggested: suggested, known: nil)
-            page.pick(after(way == "direct" ? tried : tried + waited))
-            if page.asks { asked += 1; page.reply(way == "direct" ? .no : .yes) }
             count += 1
-            let truth = try XCTUnwrap(end(after(counts)))
-            if way == "unknown", page.wasDeposited {
-                var analysis = try letter(quote, sender: sender)
-                analysis.letterDate = Letters.dayString(sent)
-                analysis.deadline = other
-                let item = LetterCase(analysis: analysis, pages: [], country: country)
-                item.createdAt = now
-                item.clearReceipt()
-                XCTAssertTrue(item.deadlineIsOpen)
-                if try XCTUnwrap(item.deadline) > truth { lateGuess += 1 }
-                continue
-            }
-            if page.wasDeposited { page.pick(after(counts)) }
-            guard page.canTake, let taken = page.arrived else { continue }
-            // Deutschland, „Bekanntgabe“, schon bis zum 4. Tag abgeholt: Da fragt die Seite bewusst nicht. Rest höchstens drei Tage, unten begrenzt.
-            if !page.asks, way != "direct" {
-                XCTAssertEqual(country, "DE")
-                unasked += 1
-                if try XCTUnwrap(end(taken)) > truth { unaskedLate += 1 }
-                continue
-            }
-            if try XCTUnwrap(end(taken)) > truth { late += 1 }
+            if item.deadlineIsOpen { open += 1 }
+            if item.deadline != before { moved += 1 }
+            if try XCTUnwrap(item.deadline) > truth { late += 1 }
+            for due in item.dueDates where due.date > truth { reminders += 1 }
         }
+        XCTAssertEqual(count, 1_500)
         XCTAssertEqual(late, 0)
-        XCTAssertEqual(lateGuess, 0)
-        XCTAssertGreaterThan(asked, count / 2)
-        XCTAssertLessThan(unasked, count / 20, "der bekannte Rest bleibt klein")
-        print("N13: Fälle", count, "gefragt", asked, "ohne Frage abgeholt", unasked, "davon zu spät", unaskedLate)
+        XCTAssertEqual(reminders, 0)
+        XCTAssertEqual(moved, 0, "keine Angabe verschiebt das Hauptdatum")
+        XCTAssertEqual(open, 0)
     }
 
     // MARK: K16 Wer hat was erhoben?

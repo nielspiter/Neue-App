@@ -75,9 +75,10 @@ struct LetterPartView: View {
         let deadline = analysis.otherDeadlines[index]
         return SubPage(title: deadline.kind == "objection" ? T("row.disagree") : Letters.deadlineKindLabel(deadline.kind).sentenceStart, onBack: onBack) {
             if item.hidesDemand(deadline.kind) { ScamBlock(item: item, analysis: analysis) }
-            OtherDeadline(deadline: deadline, plan: item.rule(for: deadline, in: analysis), hidesDemand: item.hidesDemand(deadline.kind), isFound: isFound(index + 1), hasPhoto: hasPhoto)
+            OtherDeadline(deadline: deadline, letterDate: analysis.letterDay(now: item.createdAt), plan: item.rule(for: deadline, in: analysis), hidesDemand: item.hidesDemand(deadline.kind), isFound: isFound(index + 1), hasPhoto: hasPhoto)
             if item.receivedAt == nil, item.receiptDeadline(in: analysis) != nil, item.rule(for: deadline, in: analysis).asksForReceipt {
-                PostRow(title: T("receipt.title"), detail: item.rule(for: deadline, in: analysis).needsDay ? T("row.receipt.needed") : T("row.estimated.sub"), strong: true) { onOpen(.part(.receipt)) }.padding(.top, 20)
+                let needsDay = item.rule(for: deadline, in: analysis).needsDay
+                PostRow(title: T("receipt.title"), detail: needsDay ? T("row.receipt.needed") : T("row.receipt.optional"), strong: needsDay) { onOpen(.part(.receipt)) }.padding(.top, 20)
             }
             if item.canConfirm(item.rule(for: deadline, in: analysis)) {
                 Text(T("deadline.other.check")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
@@ -146,6 +147,7 @@ struct WordsPage: View {
                     .padding(.top, 20)
                 }
                 if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 20) }
+                if Termination.offer(analysis) != .link { TerminationQuestion(item: item, analysis: analysis).padding(.top, 20) }
                 if !item.steps.isEmpty {
                     // Auch die Schritte können zum Zahlen auffordern: Sie stehen noch einmal klar unter „Das behauptet der Brief“.
                     if isDoubtful { ClaimHeading().padding(.top, 24) }
@@ -230,7 +232,8 @@ enum Spoken {
     static func text(_ analysis: LetterAnalysis, detailed: Bool, country: String, checked: Set<String> = [], isDoubtful: Bool, due: String = "") -> String {
         let signs = ScamCheck.warnings(for: analysis, country: country, checked: checked)
         let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
-        let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" } ?? ""
+        let notice = Termination.kind(of: analysis).map { "\(Termination.title($0)) \(Termination.text(country: country, kind: $0))" }
+            ?? Termination.asks(analysis).map { "\(T("termination.ask.title")) \(Termination.question($0))" } ?? ""
         let points = detailed ? analysis.keyPoints : []
         let parts: [String]
         // Schon ein einziges Zeichen steht vor allem anderen.
@@ -263,6 +266,7 @@ struct DeadlinePage: View {
     let onOpen: (Stop) -> Void
     let onBack: () -> Void
     let onSave: () -> Void
+    @Environment(\.today) private var today
     @State private var showCalendar = false
     @State private var editDeadline = false
 
@@ -298,8 +302,14 @@ struct DeadlinePage: View {
             } else {
                 if plan.dateDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs")) }
                 if plan.periodDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs.period")) }
-                if item.deadlineIsOpen, !plan.asksForReceipt, !plan.dateDiffers, !plan.periodDiffers { WarningText(T("deadline.other.check")) }
+                if let date = item.deadline, plan.isSafe, !item.deadlineIsOpen, !item.isClosed, !item.hidesDemand(deadline.kind) {
+                    ForEach(Letters.safeLines(date: date, stated: plan.stated, letterDate: analysis.letterDay(now: item.createdAt), now: today), id: \.self) {
+                        Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if item.deadlineIsOpen, !plan.dateDiffers, !plan.periodDiffers { WarningText(T("deadline.other.check")) }
                 if !plan.calculation.isEmpty { note(plan.calculation) }
+                if !plan.statedCalculation.isEmpty { note(plan.statedCalculation) }
                 if !plan.calculation.isEmpty && analysis.deadline.basis != "fixed_date" { note(T("deadline.rule", DeadlineRules.asOf)) }
                 if analysis.deadline.basis != "fixed_date" && QuotePeriod.countsWorkdays(analysis.deadline.quote) { note(T("deadline.workdays")) }
             }
@@ -319,8 +329,7 @@ struct DeadlinePage: View {
                 if isSaved, !item.dueDates.isEmpty { ReminderRow(item: item) }
                 if item.receiptDeadline(in: analysis) != nil { PostRow(title: T("receipt.title")) { onOpen(.part(.receipt)) } }
                 if item.deadline != nil { PostRow(title: T("deadline.calendar")) { showCalendar = true } }
-                // Bestätigen geht erst, wenn kein Ankunftstag mehr offen ist.
-                if item.deadlineIsOpen, item.receivedAt != nil || !plan.asksForReceipt {
+                if item.deadlineIsOpen {
                     PostRow(title: T("deadline.confirm"), strong: true) {
                         Haptics.success()
                         item.setDeadline(item.deadline)
@@ -338,6 +347,7 @@ struct DeadlinePage: View {
 struct OtherDeadline: View {
     @Environment(\.today) private var today
     let deadline: LetterAnalysis.Deadline
+    var letterDate: Date?
     let plan: DeadlineRules.Plan
     /// Warnzeichen: nicht wiederholen, was der Brief verlangt.
     var hidesDemand = false
@@ -351,6 +361,11 @@ struct OtherDeadline: View {
                            isOpen: plan.isEstimated, font: .post(.title, strong: true), seed: 2)
                     .padding(.top, 8)
                 Text(status(date)).font(.post(size: 17)).foregroundStyle(Palette.ink)
+                if plan.isSafe, !plan.isEstimated, !hidesDemand {
+                    ForEach(Letters.safeLines(date: date, stated: plan.stated, letterDate: letterDate, now: today), id: \.self) {
+                        Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                    }
+                }
             } else {
                 Text(T("hero.unclear")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink)
                 Text(plan.missingQuote ? T("deadline.notFound.body") : plan.needsDay ? LetterCase.needsDayText(plan) : T("deadline.noPeriod.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
@@ -366,7 +381,7 @@ struct OtherDeadline: View {
     }
 
     private func status(_ date: Date) -> String {
-        let left = Letters.countdownText(Letters.daysLeft(until: date, now: today), isAppointment: deadline.kind == "appear").sentenceStart
+        let left = Letters.countdownText(Letters.daysLeft(until: date, now: today), isAppointment: deadline.kind == "appear", isSafe: plan.isSafe && !plan.isEstimated).sentenceStart
         return deadline.time.map { "\($0.text), \(left)" } ?? left
     }
 }

@@ -20,8 +20,8 @@ struct ArrivalDays: Equatable {
         self.arrived = arrived.map { calendar.startOfDay(for: $0) }
         self.end = end.map { calendar.startOfDay(for: $0) }
         self.today = calendar.startOfDay(for: today)
-        guard let arrived = self.arrived else {
-            // Noch kein Tag: die letzten sieben Wochen bis heute zur Wahl.
+        guard let arrived = self.arrived ?? self.letterDate else {
+            // Weder Briefdatum noch Tag: die letzten sieben Wochen bis heute zur Wahl.
             let from = calendar.date(byAdding: .day, value: -7 * (Self.maxWeeks - 1), to: self.today) ?? self.today
             let first = Self.monday(of: from, calendar)
             days = (0..<(Self.maxWeeks * 7)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
@@ -52,10 +52,10 @@ struct ArrivalDays: Equatable {
     /// Ankommen kann ein Brief nur zwischen dem Briefdatum und heute.
     func isSelectable(_ day: Date) -> Bool { day <= today && day >= (letterDate ?? .distantPast) }
 
-    /// Die Tage der laufenden Frist: ab dem Tag nach der Ankunft bis zum Ende.
+    /// Die Tage der laufenden Frist: ab dem Tag nach der Ankunft, solange sie nicht angegeben ist, ab dem Briefdatum, bis zum Ende.
     func isInPeriod(_ day: Date) -> Bool {
-        guard let end, let arrived else { return false }
-        return day > arrived && day <= end
+        guard let end, let start = arrived ?? letterDate else { return false }
+        return day > start && day <= end
     }
 
     /// Erste und letzte Spalte (0 bis 6) des gelben Strichs in dieser Woche.

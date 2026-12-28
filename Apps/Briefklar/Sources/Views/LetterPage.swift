@@ -95,6 +95,11 @@ struct LetterPage<Extra: View, Foot: View>: View {
 
     // MARK: Ansage
 
+    /// Ab dem Briefdatum gerechnet und ohne offene Zweifel: Dann darf „rechtzeitig“ dastehen.
+    private var isSafe: Bool { plan.isSafe && !item.deadlineManual && !item.deadlineIsOpen }
+    /// Der sichere Tag ist vorbei: Der Weg zur Klärung rückt nach vorn.
+    private var isSafeDayOver: Bool { item.isSafeDayOver(now: today) }
+
     private var day: Date? {
         if case .dated(let date) = item.mainDeadline { return date }
         return nil
@@ -152,8 +157,19 @@ struct LetterPage<Extra: View, Foot: View>: View {
                 Text(item.hidesDemand(analysis.deadline.kind) ? T("action.check").sentenceStart : actionText)
                     .font(.post(fixed: min(actionSize, 42))).foregroundStyle(Palette.ink)
                 if !item.isClosed {
-                    Text(Letters.countdownText(daysLeft, isAppointment: isAppointment).sentenceStart)
-                        .font(.post(size: 17, strong: daysLeft < 0)).foregroundStyle(Palette.ink)
+                    if isSafeDayOver, let day {
+                        ForEach(Letters.safeLines(date: day, stated: plan.stated, letterDate: nil, now: today), id: \.self) { WarningText($0) }
+                        arrivalRow.padding(.top, 10)
+                    } else {
+                        Text(Letters.countdownText(daysLeft, isAppointment: isAppointment, isSafe: isSafe).sentenceStart)
+                            .font(.post(size: 17, strong: daysLeft < 0)).foregroundStyle(Palette.ink)
+                        // Bei Warnzeichen heißt es „erst prüfen“, nicht „handle bis“.
+                        if isSafe, !item.hidesDemand(analysis.deadline.kind), let day {
+                            ForEach(Letters.safeLines(date: day, stated: plan.stated, letterDate: analysis.letterDay(now: item.createdAt), now: today), id: \.self) {
+                                Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                            }
+                        }
+                    }
                 }
             } else {
                 Text(item.noDayText).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
@@ -170,7 +186,10 @@ struct LetterPage<Extra: View, Foot: View>: View {
                     RemedyBlock(deadline: analysis.deadline, until: day, isEstimated: isEstimated, country: item.rulesCountry).padding(.top, 14)
                 }
                 if let kind = Termination.kind(of: analysis) { TerminationBlock(kind: kind, country: item.rulesCountry).padding(.top, 14) }
+                TerminationQuestion(item: item, analysis: analysis).padding(.top, 14)
             }
+            // Ein Balken über Datum, Frist oder Betrag: nachfragen, nie raten.
+            ForEach(Covered.questions(analysis), id: \.self) { WarningText($0).padding(.top, 14) }
             // Eine fehlende oder unlesbare Seite kann eine Frist enthalten.
             if let hint = analysis.pageHint { WarningText(hint).padding(.top, 14) }
         }
@@ -238,19 +257,26 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .overlay(alignment: .top) { Rule() }
     }
 
+    /// „Wann kam der Brief an?“ Freiwillig, solange ein sicheres Datum dasteht.
+    @ViewBuilder
+    private var arrivalRow: some View {
+        if let receipt = item.receiptDeadline(in: analysis) {
+            if let received = item.receivedAt {
+                PostRow(title: T("row.received", received.dayMonth), detail: T("receipt.done")) { onOpen(.part(.receipt)) }
+            } else {
+                let needsDay = item.rule(for: receipt, in: analysis).needsDay
+                PostRow(title: T("receipt.title"), detail: needsDay ? T("row.receipt.needed") : T("row.receipt.optional"), strong: needsDay || isSafeDayOver) {
+                    onOpen(.part(.receipt))
+                }
+            }
+        }
+    }
+
     /// Ob die Frist sicher ist, steht immer als erste Zeile unter dem Datum.
     @ViewBuilder
     private var estimateRow: some View {
-        if let receipt = item.receiptDeadline(in: analysis) {
-            if item.receivedAt == nil {
-                let isMain = receipt == analysis.deadline
-                PostRow(title: T("receipt.title"),
-                        detail: !isMain ? T("row.receipt.other") : plan.needsDay ? T("row.receipt.needed") : T("row.estimated.sub"), strong: true) { onOpen(.part(.receipt)) }
-            } else {
-                PostRow(title: T("row.received", (item.receivedAt ?? .now).dayMonth), detail: T("receipt.done")) { onOpen(.part(.receipt)) }
-            }
-        }
-        if item.deadlineIsOpen, item.receivedAt != nil || !plan.asksForReceipt {
+        if !isSafeDayOver { arrivalRow }
+        if item.deadlineIsOpen {
             PostRow(title: T("row.unsure"), detail: T("row.unsure.sub"), strong: true) { onOpen(.part(.deadline)) }
         }
     }
@@ -508,6 +534,8 @@ struct RemedyBlock: View {
 
     static func lines(_ deadline: LetterAnalysis.Deadline, until: Date?, isEstimated: Bool, country: String) -> [String] {
         guard let remedy = Remedy.find(for: deadline) else { return [T("remedy.unnamed")] }
+        // Der Nutzer hat „an die Behörde“ gewählt: Wie der Weg heißt, muss er am Brief nachlesen.
+        if remedy.hasTemplate, !remedy.isNamed { return [T("remedy.unnamed")] }
         // Bei offener Wahl fragt `RemedyChoice` gleich darüber.
         guard !remedy.hasTemplate, remedy.choices.isEmpty else { return [] }
         let day = until.map { isEstimated ? T("deadline.estimated.short", $0.dayMonthYear) : $0.dayMonthYear }
@@ -535,12 +563,40 @@ struct RemedyChoice: View {
     let deadline: LetterAnalysis.Deadline
 
     var body: some View {
-        if !item.isClosed, let choices = Remedy.printed(for: deadline)?.choices, !choices.isEmpty {
+        if !item.isClosed, let options = Remedy.printed(for: deadline)?.options, !options.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("remedy.which")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
                 Text(T("remedy.ask")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
-                ChoiceRows(options: choices.map { Choice(id: $0, title: $0) }, selection: Binding(get: { deadline.chosenRemedy ?? "" }, set: {
+                ChoiceRows(options: options.map { Choice(id: $0.id, title: $0.title) }, selection: Binding(get: { deadline.chosenRemedy ?? "" }, set: {
                     item.choose(remedy: $0, for: deadline)
+                    try? context.save()
+                }))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Klingt nach einer Kündigung, sagt es aber nicht klar: Der Nutzer liest am Brief nach. Bei „Ja“ kommt der feste Hinweis mit den kurzen Fristen.
+struct TerminationQuestion: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
+
+    var body: some View {
+        if !item.isClosed, Termination.offer(analysis) == .link {
+            Button(T("termination.report")) {
+                item.answer(isTermination: true)
+                try? context.save()
+            }
+            .buttonStyle(.textLink)
+        } else if !item.isClosed, case .question(let kind)? = Termination.offer(analysis) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("termination.ask.title")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
+                Text(Termination.question(kind)).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                ChoiceRows(options: [Choice(id: "yes", title: T("termination.ask.yes")), Choice(id: "no", title: T("termination.ask.no"))],
+                           selection: Binding(get: { analysis.toldTermination.map { $0 ? "yes" : "no" } ?? "" }, set: {
+                    item.answer(isTermination: $0 == "yes")
                     try? context.save()
                 }))
             }

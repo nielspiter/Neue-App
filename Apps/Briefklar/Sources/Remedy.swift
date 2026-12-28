@@ -19,8 +19,46 @@ struct Remedy: Equatable {
     var place: String
     /// Steht nur fest, wer schon etwas erhoben hat, oder nennt der Satz mehrere Wege: Diese stehen zur Wahl, entschieden wird am Brief.
     var choices: [String] = []
+    /// Steht das Wort so im Brief? Sonst weiß die App nur, wohin es geht (Gericht, Behörde), oder gar nichts.
+    var isNamed = true
+    /// „Réclamation“, „bezwaar“: ein Schreiben ans Amt in einer anderen Sprache. Unsere Vorlagen sind deutsch, der Entwurf der KI kann passen.
+    var isForeignLetter = false
 
     var hasTemplate: Bool { way == .letter }
+
+    /// Wege zur Wahl, wenn der Satz kein Rechtsmittel nennt, und die beiden Auswege, die immer dabeistehen.
+    enum Route: String, CaseIterable {
+        case office = "route:office", court = "route:court", other = "route:other", unknown = "route:unknown"
+        var title: String {
+            switch self {
+            case .office: return T("route.office")
+            case .court: return T("route.court")
+            case .other: return T("route.other")
+            case .unknown: return T("route.unknown")
+            }
+        }
+    }
+
+    /// Was bei „Welcher Weg gilt?“ zur Wahl steht: Kennung und Beschriftung. Das Wort im Brief kann keines der gefundenen sein.
+    var options: [(id: String, title: String)] {
+        guard !choices.isEmpty else { return [] }
+        let known = choices.filter { Route(rawValue: $0) == nil }.map { (id: $0, title: $0) }
+        let routes = choices.compactMap(Route.init(rawValue:)) + [.other, .unknown]
+        return known + routes.map { (id: $0.rawValue, title: $0.title) }
+    }
+
+    /// Der Weg steht nicht fest: fragen, bis dahin keine Vorlage und kein Entwurf mit Rechtsmittel.
+    private static func ask(_ choices: [String]) -> Remedy {
+        Remedy(word: T("remedy.which"), way: .other, place: "", choices: choices, isNamed: false)
+    }
+
+    /// Groß im Brief, was zu tun ist.
+    var actionText: String {
+        if !choices.isEmpty { return T("remedy.which") }
+        if way == .court, !isNamed { return T("action.court") }
+        if !isNamed { return way == .letter || isForeignLetter ? T("action.objection") : T("remedy.which") }
+        return T("action.remedy", word)
+    }
 
     private static let letterWords = ["Einspruch", "Widerspruch", "Beschwerde", "Einsprache"]
     private static let courtWords = ["Klage", "Anfechtungsklage", "Verpflichtungsklage", "Feststellungsklage", "Leistungsklage",
@@ -108,7 +146,49 @@ struct Remedy: Equatable {
         guard let range = text.range(of: #"(?<!\p{L})\p{L}*gericht(?:s|e|en|shofs?)?(?!\p{L})"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
         let isChallenge = text.range(of: #"anfecht|angefochten"#, options: [.regularExpression, .caseInsensitive]) != nil
         let place = place(in: text)
-        return Remedy(word: isChallenge ? "Anfechtung" : place.isEmpty ? String(text[range]) : place, way: .court, place: place)
+        return Remedy(word: isChallenge ? "Anfechtung" : place.isEmpty ? String(text[range]) : place, way: .court, place: place, isNamed: isChallenge)
+    }
+
+    // MARK: Belehrung in einer anderen Sprache
+
+    /// Gerichte und Klagen auf Französisch, Italienisch, Rätoromanisch, Englisch, Spanisch, Portugiesisch, Niederländisch, Polnisch und Türkisch.
+    private static let foreignCourt = #"(?<!\p{L})(?:tribuna(?:l|le|ux|li|is|les|lului|ls?|l'|w)?(?!\p{L})|cour (?:d['’]appel|administrative|cantonale|de |des |suprême)|greffe|juge(?!\p{L})|corte (?:d['’]|di |de )|giudice|dretgira|(?:the|district|county|administrative|labour|labor|employment|high|local|social|regional|federal|competent) court|court of |lawsuit|judge(?!\p{L})|juzgado|audiencia |juez(?!\p{L})|contencioso|juiz(?:o)?(?!\p{L})|rechtbank|gerechtshof|rechter(?!\p{L})|sąd(?:u|em|zie|owi|y|ów)?(?!\p{L})|sądow|mahkeme)"#
+    /// Ein Schreiben an die Stelle, die entschieden hat, oder an die nächste Behörde.
+    private static let foreignLetter = #"(?<!\p{L})(?:réclamations?|oppositions?|objections?|recours (?:gracieux|administratif|hiérarchique)|reclami?o?(?!\p{L})|opposizion[ei]|reclamaci(?:ón|ones)|recurso de (?:reposición|alzada)|oposici(?:ón|ones)|reclamaç(?:ão|ões)|oposição|recurso hierárquico|bezwaar(?:schrift)?|sprzeciwu?|odwołani[ae]|itiraz)(?!\p{L})"#
+    /// Wort, das je nach Land und Stelle ans Gericht oder an eine Behörde führt.
+    private static let foreignOpen = #"(?<!\p{L})(?:recours|ricors[oi]|recurs|recursos?|appeals?|appel|appello|beroep|skarg[aęi]|dava)(?!\p{L})"#
+
+    private static func first(_ pattern: String, _ text: String) -> String? {
+        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]).map { String(text[$0]).trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// „Votre réclamation est rejetée“: schon erhoben, kein offener Weg.
+    private static func isForeignDone(_ clause: String) -> Bool {
+        has(#"(?<!\p{L})(?:votre|vostr[oa]|su[oa]?|seu|sua|your|uw|je|jouw|pana|pani|twój|twoje)\s+(?:\p{L}+\s+){0,2}(?:"# + foreignLetter + "|" + foreignOpen + ")", clause)
+            && !has(#"(?<!\p{L})(?:peut|peuvent|pouvez|puoi?|può|possono|possibile|may|can|must|puede|podrá|pode|poderá|kunt|kan|moet|można|może|doit|deve|debe)(?!\p{L})"#, clause)
+    }
+
+    /// Fremdsprachiger Satz: ein Gericht führt zum Gericht, ein eindeutiges Wort ans Amt, sonst entscheidet der Leser.
+    private static func foreign(_ quote: String) -> Remedy? {
+        let open = clauses(quote).filter { !isForeignDone($0) }
+        let court = open.filter { has(foreignCourt, $0) }, office = open.filter { !has(foreignCourt, $0) && has(foreignLetter, $0) }
+        // Beides im selben Text: „Opposition à l'office … recours au tribunal“.
+        if !court.isEmpty, !office.isEmpty { return ask([Route.office.rawValue, Route.court.rawValue]) }
+        if let clause = court.first {
+            let word = first(foreignLetter, clause) ?? first(foreignOpen, clause) ?? first(foreignCourt, clause) ?? ""
+            return Remedy(word: word.sentenceStart, way: .court, place: "", isNamed: false)
+        }
+        if let clause = office.first, let word = first(foreignLetter, clause) {
+            return Remedy(word: word.sentenceStart, way: .other, place: "", isForeignLetter: true)
+        }
+        return nil
+    }
+
+    /// Ist der Satz deutsch? Nur dann passt eine deutsche Vorlage.
+    private static func isGerman(_ quote: String) -> Bool {
+        let common = #"(?<!\p{L})(?:der|die|das|dem|den|diese[nmrs]?|innerhalb|binnen|innert|nach|gegen|und|eine[smnr]?|tagen?|monat(?:s|en|e)?|wochen?|bescheid|können|kann|sie|ist|bei)(?!\p{L})"#
+        guard let regex = try? NSRegularExpression(pattern: common, options: [.caseInsensitive]) else { return false }
+        return regex.numberOfMatches(in: quote, range: NSRange(quote.startIndex..., in: quote)) >= 3
     }
 
     /// „beim Verwaltungsgericht Düsseldorf“ → „Verwaltungsgericht Düsseldorf“
@@ -124,6 +204,17 @@ struct Remedy: Equatable {
     /// So wird aus „Klage erheben“ nie eine Vorlage ans Amt.
     static func find(for deadline: LetterAnalysis.Deadline) -> Remedy? {
         guard let chosen = deadline.chosenRemedy else { return printed(for: deadline) }
+        switch Route(rawValue: chosen) {
+        case .office:
+            // Das Wort bleibt offen: Die Vorlage hat dafür eine Lücke. Zu einem fremdsprachigen Bescheid passt keine deutsche Vorlage.
+            let german = isGerman(deadline.quote)
+            return Remedy(word: T("deadline.kind.objection").sentenceStart, way: german ? .letter : .other, place: "", isNamed: false, isForeignLetter: !german)
+        case .court:
+            return Remedy(word: T("route.court.short"), way: .court, place: place(in: deadline.quote), isNamed: false)
+        case .other, .unknown:
+            return Remedy(word: T("remedy.which"), way: .other, place: "", isNamed: false)
+        case nil: break
+        }
         let place = place(in: deadline.quote), isCourt = courtWords.contains(chosen)
         return Remedy(word: chosen, way: isCourt ? .court : otherWords.contains(chosen) ? .other : .letter,
                       place: place.localizedCaseInsensitiveContains("gericht") == isCourt ? place : "")
@@ -135,12 +226,16 @@ struct Remedy: Equatable {
         if let told = find(in: deadline.action + ". " + deadline.description), !told.hasTemplate { return told }
         guard deadline.kind == "objection" else { return nil }
         if let court = atCourt(deadline.quote) { return court }
-        // Der Satz nennt nur, was schon erhoben ist: nicht raten, welcher Weg jetzt gilt, sondern fragen.
+        if let foreign = foreign(deadline.quote) { return foreign }
+        // Auch die kurze Handlung darf nur strenger machen: Nennt sie ein Gericht, geht es dorthin.
+        let told = deadline.action + ". " + deadline.description
+        if let court = atCourt(told) ?? (has(foreignCourt, told) ? Remedy(word: T("route.court.short"), way: .court, place: "", isNamed: false) : nil) { return court }
+        // Kein Wort erkannt, oder der Satz nennt nur, was schon erhoben ist: nicht raten, welcher Weg jetzt gilt, sondern fragen.
         var found = words(in: deadline.quote)
-        guard !found.isEmpty else { return nil }
+        guard !found.isEmpty else { return ask([Route.office.rawValue, Route.court.rawValue]) }
         if !found.contains(where: letterWords.contains) { found.insert("Widerspruch", at: 0) }
         if !found.contains(where: courtWords.contains) { found.append("Klage") }
-        return Remedy(word: T("remedy.which"), way: .other, place: "", choices: found)
+        return ask(found)
     }
 
     /// Das Rechtsmittel des Briefs: aus der Einspruchsfrist, sonst aus irgendeinem Fristsatz.
@@ -158,12 +253,19 @@ struct Remedy: Equatable {
     /// Wohin damit.
     var whereText: String {
         if !choices.isEmpty { return T("remedy.ask") }
+        if way != .court, !isNamed { return T("remedy.unnamed") }
         switch way {
         case .court: return place.isEmpty ? T("remedy.court.where") : T("remedy.court.named", place)
         case .other: return place.isEmpty ? T("remedy.other.where", word) : T("remedy.other.named", word, place)
         case .letter: return place.isEmpty ? "" : T("remedy.letter.named", place)
         }
     }
+
+    /// Nennt der Text genau ein Rechtsmittel, das mit einem Brief ans Amt geht?
+    static func isOneLetterWord(_ words: [String]) -> Bool { Set(words).count == 1 && words.allSatisfy(letterWords.contains) }
+
+    /// Fremdsprachige Wörter im Entwurf der KI, die ein Rechtsmittel nennen.
+    static func hasForeignWord(_ text: String) -> Bool { has(foreignLetter, text) || has(foreignOpen, text) }
 
     /// Wer hilft, je Land. Berufung und Revision gehen meist nur mit Anwalt.
     func helpText(country: String) -> String {

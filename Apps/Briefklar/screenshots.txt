@@ -56,6 +56,16 @@ light
 27-qr-code-bestaetigt -shotStage 2 -seedDemo YES -shotSample qrcode -shotCleared YES -shotOpen YES
 28-weg-unklar -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES
 28-weg-unklar-antwort -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES -shotPart reply
+29-sicher-vorbei -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES
+29-sicher-angabe -shotStage 2 -seedDemo YES -shotSample stated -shotOpen YES
+29-sicher-angabe-ankunft -shotStage 2 -seedDemo YES -shotSample stated -shotOpen YES -shotPart receipt
+29-sicher-vorbei-ankunft -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES -shotPart receipt
+28-weg-franzoesisch -shotStage 2 -seedDemo YES -shotSample french -shotOpen YES
+28-weg-franzoesisch-antwort -shotStage 2 -seedDemo YES -shotSample french -shotOpen YES -shotPart reply
+22-pin -shotStage 2 -seedDemo YES -shotSample pin -shotOpen YES
+23-kuendigung-fragen -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES
+23-kuendigung-fragen-briefe -shotStage 2 -seedDemo YES -shotSample maybe -startTab letters
+24-verdeckt -shotStage 2 -seedDemo YES -shotSample covered -shotOpen YES
 25-dienst-fehlt -shotStage 2 -shotUnavailable YES
 30-start-kleine-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
 30-brief-kleine-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
@@ -73,7 +83,11 @@ light
 31-post-ja-gross -shotStage 2 -seedDemo YES -shotSample deposit -shotOpen YES -shotPart receipt -shotDeposit yes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-weg-unklar-gross -shotStage 2 -seedDemo YES -shotSample unclear -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 31-ohne-briefdatum-gross -shotStage 2 -seedDemo YES -shotSample undated -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-sicher-vorbei-gross -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-kuendigung-fragen-gross -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+18-sicher-vorbei-dunkel -shotStage 2 -seedDemo YES -shotSample over -shotOpen YES
+18-kuendigung-fragen-dunkel -shotStage 2 -seedDemo YES -shotSample maybe -shotOpen YES
 08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 17-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES
 17-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

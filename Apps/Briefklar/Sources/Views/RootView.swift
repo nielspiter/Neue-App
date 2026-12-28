@@ -258,7 +258,7 @@ enum ScreenshotSupport {
     }
     /// `-shotWriter YES`: „Als Brief schreiben“ gleich öffnen.
     static var opensWriter: Bool { UserDefaults.standard.bool(forKey: "shotWriter") }
-    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
+    /// `-shotSample court|misread|scam|termination|landlord|undated|deposit|qrcode|unclear|over|stated|french|pin|maybe|covered`: dieser Beispielbrief statt des Steuerbescheids. Nur in Testfassungen.
     static var sample: String {
         #if DEBUG
         return UserDefaults.standard.string(forKey: "shotSample") ?? ""
@@ -284,7 +284,14 @@ enum ScreenshotSupport {
             letter.note = "Das Datum des Briefs ist auf dem Foto nicht zu lesen."
             return letter
         }
-        if name == "deposit" {
+        if name == "covered" {
+            letter.letterDate = ""
+            letter.coveredRaw = ["letter_date", "amount"]
+            return letter
+        }
+        if ["deposit", "over", "stated"].contains(name) {
+            // „over“: Der sichere Tag ist seit einigen Tagen vorbei, auch über Weihnachten.
+            if name == "over" { letter.letterDate = Letters.dayString(Calendar.current.date(byAdding: .day, value: -37, to: .now) ?? .now) }
             letter.sender = .init(name: "Bezirkshauptmannschaft Muster", kind: "authority")
             letter.subject = "Bescheid"
             letter.deadline.quote = "Gegen diesen Bescheid kann binnen vier Wochen nach Zustellung Beschwerde erhoben werden."
@@ -310,7 +317,7 @@ enum ScreenshotSupport {
             letter.reply = .init(needed: false, subject: "", body: "")
             return letter
         }
-        guard ["qrcode", "court", "misread", "scam", "termination", "landlord"].contains(name) else { return demo }
+        guard ["french", "pin", "maybe", "qrcode", "court", "misread", "scam", "termination", "landlord"].contains(name) else { return demo }
         letter.otherDeadlinesRaw = nil
         letter.amounts = []
         letter.references = []
@@ -351,6 +358,42 @@ enum ScreenshotSupport {
             letter.deadline.quote = "Zahlen Sie unverzüglich 490,00 € per Gutscheinkarte."
             letter.amounts = [.init(label: "Zu zahlen", value: 490, currency: "EUR", uncertain: false)]
             letter.scamSignsRaw = ["Der Brief verlangt eine Zahlung mit Gutscheinkarten.", "Der Kontoinhaber heißt anders als der Absender."]
+        case "french":
+            letter.sender = .init(name: "Office cantonal Exemple", kind: "authority")
+            letter.subject = "Entscheid auf Französisch"
+            letter.inOneSentenceRaw = "Das Amt hat entschieden. Bist du nicht einverstanden, kannst du dich wehren."
+            letter.summary = "Das Amt hat über deinen Antrag entschieden."
+            letter.deadline.kind = "objection"
+            letter.deadline.basis = "after_receipt"
+            letter.deadline.periodAmount = 30
+            letter.deadline.periodUnit = "days"
+            letter.deadline.action = ""
+            letter.deadline.description = ""
+            letter.deadline.quote = "Un recours peut être formé contre cette décision dans les 30 jours suivant sa notification."
+        case "pin":
+            letter.sender = .init(name: "Polizei Musterstadt", kind: "police")
+            letter.letterType = "request"
+            letter.subject = "Vorladung"
+            letter.inOneSentenceRaw = "Du sollst zurückrufen und deine PIN nennen."
+            letter.summary = "Der Absender lädt dich vor und will vorher am Telefon deine PIN wissen."
+            letter.steps = [.init(title: "Zurückrufen", detail: "PIN nennen")]
+            letter.deadline.kind = "none"
+            letter.deadline.basis = "none"
+            letter.deadline.quote = ""
+            letter.deadline.action = ""
+            letter.deadline.description = ""
+            letter.scamSignsRaw = ["Du sollst am Telefon deine PIN nennen."]
+        case "maybe":
+            letter.sender = .init(name: "Muster GmbH", kind: "employer")
+            letter.letterType = "other"
+            letter.subject = "Ihr letzter Arbeitstag"
+            letter.inOneSentenceRaw = "Dein letzter Arbeitstag ist der 31. März."
+            letter.summary = "Dein letzter Arbeitstag ist der 31. März. Bitte gib deinen Ausweis ab."
+            letter.deadline.kind = "none"
+            letter.deadline.basis = "none"
+            letter.deadline.quote = ""
+            letter.deadline.action = ""
+            letter.deadline.description = ""
         case "qrcode":
             letter.sender = .init(name: "Musterbank", kind: "bank")
             letter.letterType = "request"
@@ -446,9 +489,11 @@ enum ScreenshotSupport {
         let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
         // Der Steuerbescheid ist derselbe Brief wie im Ergebnis: Frist gerechnet und offen, bis der Ankunftstag bestätigt ist.
         let tax = LetterCase(analysis: variant(sample, of: demo), pages: sample.isEmpty ? [photo].compactMap { $0 } : [],
-                             country: sample == "deposit" ? "AT" : Letters.country)
+                             country: sample == "deposit" ? "AT" : sample == "french" ? "CH" : Letters.country)
         // `-shotCleared YES`: „Stimmt, der Brief ist echt“ ist schon getippt.
         if UserDefaults.standard.bool(forKey: "shotCleared") { tax.clearSuspicion() }
+        // „Nach deiner Angabe“: Der Brief kam zwei Tage nach seinem Datum.
+        if sample == "stated", let sent = tax.analysis?.letterDay(now: tax.createdAt) { tax.confirmReceipt(min(sent.addingTimeInterval(2 * 86_400), .now)) }
         context.insert(tax)
         for (index, sample) in samples.enumerated() {
             let item = LetterCase(analysis: analysis(of: sample, from: demo), pages: [])

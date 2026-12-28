@@ -92,8 +92,8 @@ final class Runde5Tests: XCTestCase {
         XCTAssertFalse(item.deadlineIsOpen)
     }
 
-    /// Die Rechnung auf der Seite wandert nicht mit dem Kalender: Sie bleibt beim Tag des Speicherns.
-    func testEstimatedDeadlineStaysWhereItWasSaved() throws {
+    /// Die Rechnung wandert nicht mit dem Kalender: Sie hängt nur am Briefdatum, nicht mehr am heutigen Tag.
+    func testDeadlineStaysWhereItWasSaved() throws {
         var analysis = try demo()
         analysis.letterDate = Letters.dayString(Date.now)
         analysis.otherDeadlinesRaw = nil
@@ -101,7 +101,7 @@ final class Runde5Tests: XCTestCase {
         let plan = item.rule(for: analysis.deadline, in: analysis)
         XCTAssertEqual(plan.date, item.deadline)
         let later = DeadlineRules.plan(for: analysis, receivedAt: nil, country: "DE", now: Date.now.addingTimeInterval(3 * 86_400))
-        XCTAssertNotEqual(later.date, item.deadline)
+        XCTAssertEqual(later.date, item.deadline)
     }
 
     func testFormalDeliveryUsesNoFourDayRule() {

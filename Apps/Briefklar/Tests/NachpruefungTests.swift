@@ -107,9 +107,14 @@ final class NachpruefungTests: XCTestCase {
         let draft = ReplyTemplates.draft(.objection, analysis: unnamed, country: "DE")
         XCTAssertGreaterThanOrEqual(ReplyTemplates.openPlaceholders(draft.subject, draft.body), 3)
         XCTAssertFalse(draft.body.contains("gilt dieses Schreiben als solches"))
-        XCTAssertEqual(Remedy.label(for: unnamed.deadline), "Einspruch oder Widerspruch")
-        XCTAssertEqual(RemedyBlock.lines(unnamed.deadline, until: nil, isEstimated: false, country: "DE"), [T("remedy.unnamed")])
-        XCTAssertTrue(try XCTUnwrap(ReplyTemplates.caution(.objection, analysis: unnamed, country: "DE")).contains(T("remedy.unnamed")))
+        // N14: Ohne erkannten Weg fragt die App; bis zur Antwort gibt es keine Vorlage.
+        XCTAssertEqual(Remedy.label(for: unnamed.deadline), T("remedy.which"))
+        XCTAssertFalse(ReplyTemplates.kinds(for: unnamed, country: "DE").contains(.objection))
+        var office = unnamed
+        office.deadline.chosenRemedy = Remedy.Route.office.rawValue
+        XCTAssertEqual(RemedyBlock.lines(office.deadline, until: nil, isEstimated: false, country: "DE"), [T("remedy.unnamed")])
+        XCTAssertTrue(ReplyTemplates.kinds(for: office, country: "DE").contains(.objection))
+        XCTAssertTrue(try XCTUnwrap(ReplyTemplates.caution(.objection, analysis: office, country: "DE")).contains(T("remedy.unnamed")))
         let named = ReplyTemplates.draft(.objection, analysis: try letter("Der Einspruch ist möglich."), country: "DE")
         XCTAssertTrue(named.body.contains("lege ich hiermit Einspruch ein"))
     }
@@ -147,6 +152,9 @@ final class NachpruefungTests: XCTestCase {
 
         item.confirmReceipt(try day("2026-11-24"))
         XCTAssertEqual(item.deadline.map { Letters.dayString($0) }, "2026-12-24")
+        // N13: Der angetippte Tag kann der Fundtag sein. Erst das Bestätigen des Datums schließt die Frage.
+        XCTAssertTrue(item.deadlineIsOpen)
+        item.setDeadline(item.deadline)
         XCTAssertFalse(item.deadlineIsOpen)
         XCTAssertFalse(item.dueDates.isEmpty)
     }

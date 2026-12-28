@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Kam der Brief später an?“ Davon hängt bei vielen Bescheiden die Frist ab. Ein Tipp auf den Tag rechnet sofort neu.
+/// „Wann kam der Brief an?“ Freiwillig: Das Hauptdatum zählt ab dem Briefdatum und bleibt. Der angetippte Tag zeigt nur, bis wann es nach
+/// dieser Angabe ginge. Nur ohne lesbares Briefdatum rechnet die Frist ab diesem Tag.
 struct ReceiptPage: View {
     @Environment(\.today) private var today
     @ScaledMetric(relativeTo: .largeTitle) private var endSize: CGFloat = 40
@@ -33,24 +34,20 @@ struct ReceiptPage: View {
 
     private var letterDate: Date? { analysis.letterDay(now: item.createdAt) }
 
-    /// Welche Regel für den Ankunftstag gilt.
-    private enum Hint { case post4, formal, plain }
-
-    private var hint: Hint {
-        guard item.rulesCountry == "DE" else { return .plain }
-        if QuotePeriod.isFormalDelivery(deadline.quote) || ["court", "police"].contains(item.senderKind) { return .formal }
-        return DeadlineRules.postalRuleKinds.contains(item.senderKind) && letterDate != nil ? .post4 : .plain
+    /// Förmlich zugestellt: Der Tag auf dem Umschlag zählt.
+    private var isFormal: Bool {
+        item.rulesCountry == "DE" && (QuotePeriod.isFormalDelivery(deadline.quote) || ["court", "police"].contains(item.senderKind))
     }
 
-    private var title: String { hint == .post4 ? T("receipt.title.post4") : T("receipt.title") }
+    private var explanations: [String] {
+        [letterDate == nil ? T("receipt.body.noDate") : T("receipt.body"), T("receipt.mailbox")] + (isFormal ? [T("receipt.body.formal")] : [])
+    }
 
-    private var explanation: String {
-        switch hint {
-        case .post4: return T("receipt.body.post4", letterDate?.dayMonthShort ?? "").replacingOccurrences(of: "..", with: ".")
-        case .formal: return T("receipt.body.formal")
-        case .plain where letterDate == nil: return T("receipt.body.noDate")
-        case .plain: return T("receipt.body")
-        }
+    private var buttonTitle: String {
+        if choice.asks, choice.answer == .open { return T("deposit.first") }
+        guard arrived != nil else { return T("receipt.pick") }
+        guard letterDate == nil, let date = plan.date else { return T("receipt.save") }
+        return T("receipt.take", date.dayMonth)
     }
 
     private var plan: DeadlineRules.Plan {
@@ -62,7 +59,7 @@ struct ReceiptPage: View {
         let plan = self.plan
         let grid = ArrivalDays(letterDate: letterDate, arrived: arrived, end: plan.date, today: today)
         SubPage(title: "", onBack: onBack) {
-            Text(title)
+            Text(T("receipt.title"))
                 .font(.post(fixed: min(titleSize, 42))).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -76,7 +73,7 @@ struct ReceiptPage: View {
             .padding(.top, 10)
             notes(plan).padding(.top, 12)
         } foot: {
-            Button(choice.asks && choice.answer == .open ? T("deposit.first") : arrived == nil ? T("receipt.pick") : plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
+            Button(buttonTitle) {
                 guard choice.canTake, let arrived else { return }
                 item.confirmReceipt(Letters.noon(arrived))
                 Haptics.success()
@@ -96,17 +93,19 @@ struct ReceiptPage: View {
                        selection: Binding(get: { choice.answer.rawValue }, set: { choice.reply(ArrivalChoice.Answer(rawValue: $0) ?? .open) }))
             if choice.wasDeposited {
                 WarningText(choice.depositText)
-                Button(T("deposit.unknown")) {
-                    item.clearReceipt()
-                    onSave()
+                if letterDate != nil {
+                    Button(T("deposit.unknown")) {
+                        item.clearReceipt()
+                        onSave()
+                    }
+                    .buttonStyle(.textLink)
                 }
-                .buttonStyle(.textLink)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Ankunftstag und Frist, dann sofort der Kalender. Punkt, Ring und Marker sind dieselben Zeichen wie dort.
+    /// Ankunftstag und Frist, darunter das Ende nach der Angabe, dann sofort der Kalender. Punkt, Ring und Marker sind dieselben Zeichen wie dort.
     private func result(_ plan: DeadlineRules.Plan, showsToday: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ViewThatFits(in: .horizontal) {
@@ -114,9 +113,12 @@ struct ReceiptPage: View {
                 VStack(alignment: .leading, spacing: 8) { signs(showsToday: showsToday) }
             }
             if let end = plan.date {
-                MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: choice.isGuess || plan.periodDiffers,
+                MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: plan.isEstimated,
                            font: .post(fixed: min(endSize, 52)), extra: 2, seed: 4)
                     .accessibilityElement(children: .combine)
+            }
+            if let stated = plan.stated, let end = plan.date {
+                Text(stated > end ? T("safe.stated", stated.dayMonth) : T("safe.stated.same")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
             }
             if plan.periodDiffers { WarningText(T("deadline.differs.period")) }
         }
@@ -139,13 +141,14 @@ struct ReceiptPage: View {
     /// Welcher Tag zählt, Hinweis auf Werktage und zum Aufklappen die Rechnung mit dem Stand der Regel.
     private func notes(_ plan: DeadlineRules.Plan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !choice.wasDeposited { Text(explanation).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) }
+            if !choice.wasDeposited { ForEach(explanations, id: \.self) { Text($0).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3) } }
             if QuotePeriod.countsWorkdays(deadline.quote) {
                 Text(T("deadline.workdays")).font(.post(.subheadline)).foregroundStyle(Palette.ink).lineSpacing(2)
             }
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 8) {
                     if !plan.calculation.isEmpty { Text(plan.calculation).foregroundStyle(Palette.ink) }
+                    if !plan.statedCalculation.isEmpty { Text(plan.statedCalculation).foregroundStyle(Palette.ink) }
                     Text(T("deadline.rule", DeadlineRules.asOf)).foregroundStyle(Palette.soft)
                 }
                 .font(.post(.subheadline))

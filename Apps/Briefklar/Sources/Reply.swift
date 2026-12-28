@@ -30,8 +30,8 @@ enum ReplyTemplates {
             let remedy = Remedy.find(for: analysis)
             if let remedy, !remedy.hasTemplate { return remedy.whereText }
             var notes = [T("writer.note.form")]
-            if remedy == nil { notes.append(T("remedy.unnamed")) }
-            if let remedy, !remedy.place.isEmpty { notes.append(remedy.whereText) }
+            if !(remedy?.isNamed ?? false) { notes.append(T("remedy.unnamed")) }
+            if let remedy, remedy.isNamed, !remedy.place.isEmpty { notes.append(remedy.whereText) }
             // In Österreich und der Schweiz gehört die Begründung meist gleich in den Brief.
             if country != "DE" { notes.append(T("writer.note.reasons")) }
             return notes.joined(separator: " ")
@@ -61,9 +61,14 @@ enum ReplyTemplates {
         let reply = analysis.reply
         guard reply.needed, !reply.body.isEmpty else { return nil }
         let used = Remedy.words(in: reply.subject + "\n" + reply.body)
-        if let remedy = Remedy.find(for: analysis), !used.isEmpty {
+        if let remedy = Remedy.find(for: analysis) {
+            let isForeignDraft = Remedy.hasForeignWord(reply.subject + "\n" + reply.body)
+            // Solange der Weg offen ist, gibt es keinen Entwurf dazu.
+            if !remedy.choices.isEmpty, analysis.deadline.kind == "objection" || !used.isEmpty || isForeignDraft { return nil }
             // Ein anderes Wort als im Brief, oder ein Rechtsmittel, das nicht mit einem Brief ans Amt geht.
-            guard remedy.hasTemplate, used.allSatisfy({ $0 == remedy.word }) else { return nil }
+            if !used.isEmpty { guard remedy.hasTemplate, used.allSatisfy({ $0 == remedy.word }) || (!remedy.isNamed && Remedy.isOneLetterWord(used)) else { return nil } }
+            // Dasselbe in einer anderen Sprache: „Par la présente, je forme recours …“
+            if !remedy.hasTemplate, !remedy.isForeignLetter, isForeignDraft { return nil }
         }
         return reply
     }
@@ -92,7 +97,7 @@ enum ReplyTemplates {
 
     /// Das Wort aus der Rechtsbehelfsbelehrung; steht keines im zitierten Satz, das im Land übliche (nur als Vorschlag in einer Lücke).
     static func remedyWord(for analysis: LetterAnalysis, country: String = Letters.country) -> String {
-        if let found = Remedy.find(for: analysis) { return found.word }
+        if let found = Remedy.find(for: analysis), found.isNamed { return found.word }
         switch country {
         case "AT": return "Beschwerde"
         case "CH": return "Einsprache"
@@ -199,7 +204,7 @@ enum ReplyTemplates {
         case .objection:
             // Nennt der Satz kein Rechtsmittel, bleibt das Wort eine Lücke: Es muss zum Brief passen.
             let word = remedyWord(for: analysis, country: country)
-            let remedy = Remedy.find(for: analysis) == nil ? "[\(word), bitte mit dem Ende des Bescheids vergleichen]" : word
+            let remedy = !(Remedy.find(for: analysis)?.isNamed ?? false) ? "[\(word), bitte mit dem Ende des Bescheids vergleichen]" : word
             let reasons = country == "DE"
                 ? "Die Begründung reiche ich bis zum [Datum] nach."
                 : "Begründung: [warum der Bescheid aus Ihrer Sicht falsch ist und was sich ändern soll]"
