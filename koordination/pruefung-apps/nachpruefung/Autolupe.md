@@ -226,7 +226,7 @@ Frischer Blick auf den Bau-Lauf 1, nichts gebaut. Geprüft: `46951090470181b5304
 - **Schaden:** falsche Aussage über ein gesundes Auto, auch im geteilten PDF. Wer das zweimal sieht, glaubt der echten Warnung nicht mehr.
 - **Ursache:** `WarningLamp.brake` und `oil` (Safety.swift) kennen keine Ausnahme.
 - **Lösung:** Ausdrücklich Handbremse, Feststellbremse, Parkbremse in acht Sprachen: eigene Stufe „Handbremse lösen. Geht sie nicht aus, nicht fahren.“, Urteil „Erst klären“. Beim bloßen „Bremse“ bleibt der Stopp, dazu ein Knopf „War nur die Handbremse“. Ölwechsel, Ölservice, Vidange, Oil change: gelb. Ölstand: „Motor aus, Öl prüfen“ ist vertretbar. In der KI-Anweisung ergänzen: angezogene Feststellbremse nicht melden.
-- **Test:** die 13 Namen ohne „Nicht fahren“; „Bremse“, „Bremssystem“, „Bremsflüssigkeit“, „Öldruck“ weiter mit.
+- **Test:** die 9 Handbremsen- und 3 Ölwechsel-Namen ohne „Nicht fahren“; „Bremse“, „Bremssystem“, „Bremsflüssigkeit“, „Öldruck“ weiter mit.
 
 ### L2, mittel: Reifen vorn und hinten nacheinander fotografiert: Das erste Ergebnis geht verloren, auch die Warnung
 - **Häufigkeit:** oft. Ein Foto zeigt fast immer nur eine Achse. Die Zusatzfotos heißen „näher ran“, „anderer Winkel“, „Detail“; nirgends steht dort „jetzt hinten“.

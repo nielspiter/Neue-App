@@ -2,7 +2,7 @@
 
 **Stand:** Zweig `claude/uebersetzer-leitbild`, Commit `5aff1c7a9c9057156aad761c9c342cf6050ccccf` (davor eigener Kern-Commit `d2bebb49e`, nur Q6). Ausgangsstand war b3d287f64.
 **Prüfzweig:** `claude/pruef-zeilenweise1`, Commit `a15d24488a6877774483032946ea87bb68fdf7f5`.
-**Läufe auf GitHub:** Bau und Tests 52208675590; voller Fotosatz: LAUF_FOTOS. Beide sind gestartet, ihr Ergebnis steht noch aus.
+**Läufe auf GitHub:** Kern-Tests, Bau und App-Tests 52209031230; voller Fotosatz 52208861067. Beide sind gestartet, ihr Ergebnis steht noch aus. (Der erste Lauf 52208675590 ließ die Kern-Tests aus; vor dem Bau abgebrochen und von Hand neu gestartet.)
 
 ## Was hier schon lief und was nicht
 - Vermittler: Typprüfung ohne Fehler, 100 Tests ohne Fehler. `check_strings.py` ohne Fehler.
