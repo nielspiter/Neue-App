@@ -68,9 +68,9 @@ struct PlanView: View {
     @MainActor static func priceText(_ core: CoreServices) -> String {
         if let yearly = core.purchases.yearly {
             if let monthly = core.purchases.monthly {
-                return T("plan.price.both", AppRecipe.freeScans, yearly.displayPrice, monthly.displayPrice)
+                return T("plan.price.both", AppRecipe.freeScans, yearly.textPrice, monthly.textPrice)
             }
-            return T("plan.price.yearly", AppRecipe.freeScans, yearly.displayPrice)
+            return T("plan.price.yearly", AppRecipe.freeScans, yearly.textPrice)
         }
         return T("plan.price.none", AppRecipe.freeScans)
     }

@@ -70,7 +70,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Religion, Ernährung, Allergene: Dort darf nie eine überholte Antwort stehen bleiben (Kern-Paket 2).
+        reusesAnswers: false
     )
 
     static var paywall: PaywallContent { PaywallContent(

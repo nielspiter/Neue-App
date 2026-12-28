@@ -73,6 +73,9 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable {
     static var locale: Locale { locale(code: current, region: Locale.current.region?.identifier) }
 
     static func locale(code: String, region: String?) -> Locale { Locale(identifier: region.map { "\(code)_\($0)" } ?? code) }
+
+    /// Komma, Punkt und Währungszeichen folgen der Sprache der Texte, wie im Kern.
+    static var numbers: Locale { TextLanguage.numbers(language: current, device: .current) }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
@@ -84,14 +87,14 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: AppLanguageChoice.locale, arguments: args)
+    String(format: T(key), locale: AppLanguageChoice.numbers, arguments: args)
 }
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguageChoice.locale)) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguageChoice.numbers)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguageChoice.locale)) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguageChoice.numbers)) }
 }
 
 extension Date {

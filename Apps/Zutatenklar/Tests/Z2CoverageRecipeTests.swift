@@ -90,6 +90,11 @@ final class Z2CoverageRecipeTests: XCTestCase {
         XCTAssertTrue(T("product.unclear.n", 3).contains("3"))
     }
 
+    /// Kern-Paket 2: Antworten zu Religion, Ernährung und Allergenen werden nie wiederverwendet.
+    func testAnswersAreNeverReused() {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+    }
+
     /// Trennzeichen hängen von der Sprache des Geräts ab; geprüft werden nur die Ziffern.
     func testNumberFormatting() {
         XCTAssertEqual((2450.0).whole.filter(\.isNumber), "2450")

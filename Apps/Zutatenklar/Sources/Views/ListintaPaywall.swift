@@ -6,7 +6,7 @@ import PhotoCore
 func coreText(_ key: String) -> String { CoreText.current(key) }
 
 func coreText(_ key: String, _ args: CVarArg...) -> String {
-    String(format: CoreText.current(key), locale: AppLanguageChoice.locale, arguments: args)
+    String(format: CoreText.current(key), locale: AppLanguageChoice.numbers, arguments: args)
 }
 
 /// Bezahlseite: das Beispiel-Foto mit Strich, beide Abos, was frei bleibt, die erste Abbuchung mit Tag und Betrag, ein Knopf.
@@ -53,7 +53,7 @@ struct ListintaPaywall: View {
         #endif
     }
 
-    private static func samplePrice(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale)) }
+    private static func samplePrice(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLanguageChoice.numbers)) }
 
     private var offers: [Offer] {
         let purchases = core.purchases
@@ -68,11 +68,11 @@ struct ListintaPaywall: View {
         }
         var list: [Offer] = []
         if let year = purchases.yearly {
-            list.append(Offer(id: year.id, yearly: true, price: year.displayPrice,
-                              perMonth: (year.price / 12).formatted(year.priceFormatStyle), trialDays: purchases.trialDays(for: year)))
+            list.append(Offer(id: year.id, yearly: true, price: year.textPrice,
+                              perMonth: Money.store(year.price / 12, style: year.priceFormatStyle), trialDays: purchases.trialDays(for: year)))
         }
         if let month = purchases.monthly {
-            list.append(Offer(id: month.id, yearly: false, price: month.displayPrice, perMonth: nil, trialDays: purchases.trialDays(for: month)))
+            list.append(Offer(id: month.id, yearly: false, price: month.textPrice, perMonth: nil, trialDays: purchases.trialDays(for: month)))
         }
         return list
     }
