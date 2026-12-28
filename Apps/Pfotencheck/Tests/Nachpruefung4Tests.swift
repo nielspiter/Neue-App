@@ -3,6 +3,12 @@ import XCTest
 
 /// Nachprüfung 4 (28.12.2026, Abschnitt „Funktion nach Lauf 3“): Jeder Test scheitert am Stand b32ce64d. Reine Regeln ohne Oberfläche.
 final class Nachpruefung4Tests: XCTestCase {
+    /// Die Macs der Prüfläufe sprechen Englisch.
+    override func setUp() {
+        super.setUp()
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+    }
+
     private func analysis(urgency: String = "watch", note: String? = "no") throws -> PetCheckAnalysis {
         let extra = note.map { #", "note_emergency": "\#($0)""# } ?? ""
         let json = """
@@ -22,6 +28,9 @@ final class Nachpruefung4Tests: XCTestCase {
         let open = Triage.applyNote(&session, species: species, language: fall.sprache)
         if agrees { session.flags.formUnion(open) } else { session.denied.formUnion(open) }
         session.noteAnswered = true
+        // Das Ergebnis liest die Notiz in der Sprache der App.
+        UserDefaults.standard.set(fall.sprache, forKey: AppLang.key)
+        defer { UserDefaults.standard.set("de", forKey: AppLang.key) }
         let floor = Triage.floor(session: session, species: species, ageGroup: .adult), state = Triage.noteState(session, species: species)
         return (Triage.finalUrgency(analysis: try analysis(), floor: floor, note: state), state)
     }
@@ -36,6 +45,11 @@ final class Nachpruefung4Tests: XCTestCase {
         for all in [list, Fallliste.lesen(Fallliste.lauf3Blind5), Fallliste.lesen(Fallliste.lauf3Blind4)] {
             let raised = try all.filter { try outcome($0, agrees: false).level > .noted }
             XCTAssertLessThanOrEqual(raised.count * 20, all.count, raised.map(\.text).joined(separator: "; "))
+        }
+        // Nutzen (Lauf 6): Grün darf nicht unbemerkt verschwinden. Gemessen 82 von 104; `lauf3Blind5` half bei der Wortliste nicht mit.
+        for (all, least) in [(list, 80), (Fallliste.lesen(Fallliste.lauf3Blind5), 14), (Fallliste.lesen(Fallliste.lauf6Harmlos), 22)] {
+            let calm = try all.filter { try outcome($0, agrees: false).level == .watch }
+            XCTAssertGreaterThanOrEqual(calm.count, least)
         }
     }
 

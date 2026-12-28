@@ -156,7 +156,7 @@ enum AppRecipe {
         "ask_breath": "hard or noisy breathing at rest, or pale, blue or grey gums", "ask_worse": "suddenly much worse, cannot get up or has a seizure",
         "ask_event": "accident, hard fall, swallowed an object, overheated or suddenly drooling heavily",
         "ask_belly": "swollen belly, straining or retching without result, cannot urinate, or (birds) cannot pass an egg",
-        "rabbit_food": "eats less or nothing, or passes few, small or no droppings", "bird_fluffed": "sits fluffed up on the cage floor, does not eat or sleeps unusually much"
+        "rabbit_food": "eats less or nothing, or passes few, small or no droppings", "other_food": "has not eaten for much longer than usual or barely moves", "bird_fluffed": "sits fluffed up on the cage floor, does not eat or sleeps unusually much"
     ]
 
     private static func since(_ raw: String) -> String {

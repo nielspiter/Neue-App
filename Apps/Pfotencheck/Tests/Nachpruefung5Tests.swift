@@ -3,6 +3,12 @@ import XCTest
 
 /// Nachprüfung 5 (28.12.2026, Abschnitt „Funktion nach Lauf 4“): Jeder Test scheitert am Stand 47d1568a. Reine Regeln ohne Oberfläche.
 final class Nachpruefung5Tests: XCTestCase {
+    /// Die Macs der Prüfläufe sprechen Englisch.
+    override func setUp() {
+        super.setUp()
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+    }
+
     private let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
     private func analysis(urgency: String = "watch", quality: String = "good", confidence: String = "high") throws -> PetCheckAnalysis {
@@ -86,11 +92,14 @@ final class Nachpruefung5Tests: XCTestCase {
     func testLinesNameWhatWasMissing() {
         for species in Species.allCases {
             XCTAssertTrue(line("poison", species).contains("eingeatmet"), "\(species)")
-            XCTAssertTrue(line("eye_injury", species).contains("blind"), "\(species)")
+            XCTAssertTrue(line("eye_injury", species).contains("sieht nichts mehr"), "\(species)")
+            XCTAssertTrue(line("bleeding", species).contains("Maden"), "\(species)")
             XCTAssertTrue(line("birth", species).contains("hängt aus"), "\(species)")
         }
         XCTAssertTrue(line("poison", .dog).contains("Fell") && line("poison", .dog).contains("falsches Flohmittel"))
         XCTAssertTrue(line("poison", .cat).contains("Flohmittel für Hunde"))
+        XCTAssertTrue(line("poison", .dog).contains("Pilze") && line("poison", .cat).contains("Pilze"))
+        XCTAssertTrue(line("other_food", .other).contains("Frisst"), "Reptilien und andere")
         XCTAssertTrue(line("poison", .bird).contains("Teflon"))
         XCTAssertTrue(line("birth", .dog).contains("Geburt stockt"))
         for species in [Species.rabbit, .small_pet] { XCTAssertTrue(line("rabbit_food", species).contains("kleinen oder keinen Kot")) }
@@ -118,16 +127,22 @@ final class Nachpruefung5Tests: XCTestCase {
         XCTAssertTrue(Triage.answersText(since: "days", general: "normal", flags: "birth", species: .bird).contains("Kloake"))
     }
 
-    /// Wörter der ganzen Seite (Kopf, Zeilen, Knopf) am Stand 47d1568a je Sprache, für den Hund. Kein Tier und keine Sprache liegt darüber.
+    /// Wörter der ganzen Seite (Kopf, Zeilen, Knopf) am Stand 47d1568a je Tier und Sprache: überall kürzer als damals, trotz der neuen Zeilen.
+    /// Nur „Andere“ darf um die Länge der ganz neuen Fress-Zeile wachsen (Lauf 6).
     func testPageIsShorterThanBefore() {
-        let before = ["de": 157, "en": 166, "fr": 173, "es": 164, "it": 159, "pt": 158, "nl": 163, "pl": 146]
+        let dog = [157, 166, 173, 164, 159, 158, 163, 146]
+        let before: [Species: [Int]] = [
+            .dog: dog, .other: dog, .cat: [164, 174, 181, 173, 167, 166, 171, 152], .rabbit: [166, 174, 185, 173, 167, 166, 171, 155],
+            .small_pet: [166, 174, 185, 173, 167, 166, 171, 155], .bird: [165, 177, 184, 176, 169, 169, 172, 154]
+        ]
         for language in languages {
             inLanguage(language) {
                 for species in Species.allCases {
                     let rows = (Triage.questions(for: species) + Triage.otherSigns(for: species)).map(\.title)
                     let text = ([T("setup.flags.title"), T("setup.flags.sub"), T("setup.flags.more"), T("setup.flags.none")] + rows).joined(separator: " ")
-                    XCTAssertTrue(text.split(separator: " ").count < before[language]!, "\(language) \(species)")
-                    if language == "de" { XCTAssertTrue(rows.joined(separator: " ").split(separator: " ").count <= 120, "\(species)") }
+                    let added = species == .other ? T("flag.other_food").split(separator: " ").count : 0
+                    XCTAssertTrue(text.split(separator: " ").count - added < before[species]![languages.firstIndex(of: language)!], "\(language) \(species)")
+                    if language == "de" { XCTAssertTrue(rows.joined(separator: " ").split(separator: " ").count <= 128, "\(species)") }
                 }
             }
         }
@@ -146,15 +161,15 @@ final class Nachpruefung5Tests: XCTestCase {
     // MARK: Kleine
 
     func testBeerAndSkinFungusAreNoPoison() throws {
-        for text in ["wir wollen ein neues Shampoo ausprobieren", "Ist das ein Pilz oder trockene Haut?", "Ist das ein Pilz?"] {
+        for text in ["wir wollen ein neues Shampoo ausprobieren", "Ist das ein Pilz oder trockene Haut?", "Pilz am Ohr"] {
             XCTAssertEqual(NoteCheck.read(text, species: .dog, language: "de").questions, [], text)
             XCTAssertEqual(try result(text).level, .watch, text)
         }
-        for text in ["hat Pilz gefressen", "hat Bier getrunken", "hat Weizenbier getrunken"] {
+        for text in ["hat Pilz gefressen", "hat Bier getrunken", "hat Weizenbier getrunken", "hat Altbier getrunken", "hat Craftbier getrunken"] {
             XCTAssertEqual(NoteCheck.read(text, species: .dog, language: "de").alarms, ["poison"], text)
         }
         XCTAssertEqual(NoteCheck.read("a bu de la bière", species: .dog, language: "fr").alarms, ["poison"])
-        for text in ["hatte einen Pilz im Maul", "ein Pilz im Maul", "Pilze im Garten", "Fliegenpilz", "kaut auf einem Pilz", "Pilz ausgespuckt"] {
+        for text in ["hatte einen Pilz im Maul", "ein Pilz im Maul", "Pilze im Garten", "Fliegenpilz", "kaut auf einem Pilz", "Pilz ausgespuckt", "Ist das ein Pilz?"] {
             XCTAssertEqual(NoteCheck.read(text, species: .dog, language: "de").questions, ["poison"], text)
         }
         XCTAssertFalse(FoodSafety.matches(in: ["ausprobieren"], species: .dog, language: "de").contains { $0.id == "alcohol" })

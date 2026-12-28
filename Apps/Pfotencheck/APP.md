@@ -74,11 +74,11 @@ Punkte nach einem Bildwechsel in `Sources/DemoPet.swift` neu setzen.
 Jeder Check, mit oder ohne Notiz, geht über eine Seite mit vier Ja/Nein-Fragen (`Triage.firstQuestions`): schweres oder lautes Atmen in Ruhe oder blasses, blaues, graues Zahnfleisch;
 plötzlich viel schlechter, kommt nicht hoch, krampft; Unfall, schwerer Sturz, Gegenstand verschluckt, überhitzt; Bauch plötzlich dick oder hart, würgt oder presst vergeblich, kein Urin.
 Darunter die übrigen Zeichen (`Triage.otherSigns`), je Tierart nur, was passt (`RedFlag.species`, Texte `flag.<Zeichen>.<cat|rabbit|bird|other>`). Seit Lauf 5: Gift auch eingeatmet oder im Fell
-(Flohmittel für Hunde bei der Katze, Teflon-Dämpfe beim Vogel), wenig oder kleiner Kot bei Kaninchen und Kleintier, eine Zeile für stockende Geburt, Ausfluss und Vorfall, „blind“ in der Zeile Auge,
-Sabbern in der dritten Frage. Die Zeilen haben beim Hund 112 statt 129 Wörter; `testPageIsShorterThanBefore` hält das in allen Sprachen fest.
+(Flohmittel für Hunde bei der Katze, Teflon-Dämpfe beim Vogel), wenig oder kleiner Kot bei Kaninchen und Kleintier, eine Zeile für stockende Geburt, Ausfluss und Vorfall, „sieht nichts mehr“ in der Zeile Auge,
+Sabbern in der dritten Frage. Seit Lauf 6: Pilze in der Gift-Zeile, Maden in der Zeile Blutung, eine Fress-Zeile für „Andere“ (Reptilien). Die Zeilen haben beim Hund 116 statt 129 Wörter; `testPageIsShorterThanBefore` hält das in allen Sprachen fest.
 Ein „Ja“ führt zur Notfall-Seite. Nach „Nichts davon“, ohne Gefahrenwort in der Notiz und ohne „yes“ der KI bleibt „Weiter beobachten“ mit Begründung zum Foto und den Zeichen zum Anrufen
 (`result.callIf`). Versteht die App die Notiz nicht (`CalmNote`), ist das Ergebnis seit Lauf 5 `noted`: neutral grau, „Beobachten, bei Sorge anrufen“, mit dem festen Satz „Deine Notiz hat die App nicht
-bewertet. Ist das neu, wird es schlimmer oder macht es dir Sorgen, ruf heute in der Praxis an.“ und dem Knopf zum Anrufen. Steht ein Gefahrenwort da und die Nachfrage ergibt „Nein“, heißt es `unsure`,
+bewertet. Ist das neu, wird es schlimmer oder macht es dir Sorgen, ruf heute in der Praxis an.“ Hauptknopf ist dort „Fertig“, „Praxis anrufen“ steht darunter; die Begründung zum Foto bleibt stehen. Steht ein Gefahrenwort da und die Nachfrage ergibt „Nein“, heißt es `unsure`,
 mit demselben Satz. Er steht auch bei „heute“ und „in den nächsten Tagen“. Grün bleibt es nur ohne Notiz oder mit einer verstandenen alltäglichen Notiz.
 Trinkt das Tier laut Notiz plötzlich viel, gilt mindestens „in den nächsten Tagen“; danach fragt keine Zeile der Seite.
 
@@ -94,7 +94,12 @@ Trinkt das Tier laut Notiz plötzlich viel, gilt mindestens „in den nächsten 
 Die Antworten auf die vier Fragen hat der Bauer selbst zugeordnet; das ist kein unabhängiger Beleg. Seit Lauf 5 zählen sie in `testNoDangerousNoteStaysQuiet` nicht mehr: Auch bei ungelesenem
 „Nichts davon“ und verneinter Nachfrage heißt jede Notfall-Notiz der Listen mindestens „heute“ oder trägt den Satz mit dem Knopf.
 
-**Preis:** Von den 104 harmlosen Notizen (`lauf4Harmlos`) sind jetzt 9 grün und 95 neutral mit dem Satz, von den 80 aus `lauf3Blind5` 15 grün. Kein Alarm, keine zusätzliche Seite, höhere Stufen unverändert.
+**Nutzen (Lauf 6):** Die feste Wortliste kennt jetzt Anlässe ohne Beschwerde (`theme`: Routine, Züchter, Bürste, Zecke entfernt, Kinnakne, Mauser, Häutung). Von `lauf4Harmlos` sind 82 von 104 grün (vorher 9;
+**geschönt**, die Liste half beim Erweitern), von `lauf3Blind5` 16 von 80 (vorher 15), von 40 vorab geschriebenen Sätzen (`lauf6Harmlos`) 24 (vorher 9). Der Rest ist neutral mit dem Satz.
+`testOccasionNeverCalmsAnEmergency` stellt die Anlässe vor jede Notfall-Notiz der Listen: keine wird grün. Steht nur ein Anlass da, braucht jeder Teilsatz ein eigenes Thema; Liegen und Sitzen ist nur mit „gern“ ruhig,
+dünn, hängend und größer nur bei Fell oder einer Stelle. Manche Wortpaare sind nie ruhig (`pairs`: nasses Maul, unter dem Bett, im Kreis, dickes Ohr).
+
+**Pilz:** Hautpilz nur mit Körperstelle im selben Teilsatz und ohne Maul, Fressen, Lecken, Garten oder Finden in der ganzen Notiz (`NoteCheck.isSkinFungus`). „Ist das ein Pilz?“ fragt nach Gift.
 
 ### Freie Notiz: nur Verstandenes bleibt ruhig (Lauf 2 und 3, in Lauf 4 abgelöst)
 Eine Liste des Gefährlichen reicht nicht (ABLAUF Nr. 23). `CalmNote` kennt alltägliche Wörter je Sprache; ist ein Wort unbekannt oder fehlt ein alltägliches Thema
@@ -155,7 +160,10 @@ durchsehen lassen (B3).
 | Eitriger Ausfluss | alle | Cornell „Pyometra“, University of Illinois „Pyometra“ | nur Suchauszug |
 | Plötzlich blind | alle | Animal Trust „Blindness“, Merck „Acute vision loss in small animals“ | nur Suchauszug |
 | Kleine harte Köttel, wenig Kot | Kaninchen, Kleintier | Pet Circle „Gut stasis in rabbits and guinea pigs“ | nur Suchauszug, keine Fachquelle |
-| Teflon-Dämpfe, Rauch; etwas hängt aus After, Scheide oder Kloake; nasser Po; kein Ei | s. Zeilen | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
+| Teflon-Dämpfe | Vogel | VIN/WSAVA | nur Suchauszug des Prüfers |
+| Etwas hängt aus der Kloake, kein Ei | Vogel | Merck „Reproductive disorders of pet birds“ | nur Suchauszug des Prüfers |
+| Nasser Po, Durchfall, Maden | Kaninchen | PDSA „Flystrike“ | nur Suchauszug des Prüfers |
+| Rauch; Vorfall bei Säugetieren; Frisst viel länger nichts (Andere) | s. Zeilen | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 | Blaue Flecken ohne Grund | alle | VCA „Thrombocytopenia in dogs“, Merck „Bleeding disorders of dogs“ | nur Suchauszug |
 | Pupillen plötzlich verschieden groß | alle | VCA „Anisocoria in dogs“, „Anisocoria in cats“ | nur Suchauszug |
 | Plötzlich starkes Sabbern | alle | PDSA „Drooling in cats“, „Drooling in dogs“, Merck „Disorders of the mouth in cats“ | nur Suchauszug; die Quelle sagt anrufen, die Notfall-Seite ist vorsichtiger |

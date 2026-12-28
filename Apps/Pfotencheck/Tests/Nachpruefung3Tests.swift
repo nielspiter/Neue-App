@@ -3,6 +3,12 @@ import XCTest
 
 /// Nachprüfung 3 (28.12.2026, Abschnitt „Funktion nach Lauf 2“): Jeder Test scheitert am Stand ee3c8c00. Reine Regeln ohne Oberfläche.
 final class Nachpruefung3Tests: XCTestCase {
+    /// Die Macs der Prüfläufe sprechen Englisch.
+    override func setUp() {
+        super.setUp()
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+    }
+
     private let day: TimeInterval = 86_400
 
     private func analysis(urgency: String = "watch", note: String?, confidence: String = "high") throws -> PetCheckAnalysis {

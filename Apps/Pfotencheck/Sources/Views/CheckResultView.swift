@@ -118,6 +118,7 @@ struct CheckResultView: View {
                 if level <= .noted { Text(T("result.callIf")).font(AppFont.body).foregroundStyle(Palette.ink) }
                 TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [Triage.advice(level, analysis: analysis)]) }
                     .padding(.top, 6)
+                if isLarge, level == .noted { callButton.buttonStyle(.secondary) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 24)
@@ -152,7 +153,7 @@ struct CheckResultView: View {
             .id("more")
             if let saved { FollowUpLine(check: saved) }
             small
-            if isLarge, !isPoor, level != .watch, level != .emergency { recordButton.buttonStyle(QuietButtonStyle()) }
+            if isLarge, !isPoor, Triage.callsFirst(level) { recordButton.buttonStyle(QuietButtonStyle()) }
         }
     }
 
@@ -165,7 +166,11 @@ struct CheckResultView: View {
                 onDone(true)
             }
             .buttonStyle(QuietButtonStyle())
-        } else if Triage.offersCall(level) {
+        } else if level == .noted {
+            recordButton.buttonStyle(.primary)
+            // Bei sehr großer Schrift steht der Anruf gleich unter dem Satz.
+            if !isLarge { callButton.buttonStyle(.secondary) }
+        } else if Triage.callsFirst(level) {
             callButton.buttonStyle(.primary)
             if !isLarge { recordButton.buttonStyle(QuietButtonStyle()) }
         } else {
@@ -313,7 +318,7 @@ struct CheckResultView: View {
     }
 
     /// Der Grund klappt nur auf, wenn der Rat zum Tierarzt schon offen dasteht.
-    private var foldsReason: Bool { level != .watch && !reason.isEmpty }
+    private var foldsReason: Bool { level > .noted && !reason.isEmpty }
 
     /// Die Handgriffe unter dem Rat; ohne Aufklappzeile stehen Grund und Sicherheit gleich dabei.
     @ViewBuilder
@@ -341,7 +346,7 @@ struct CheckResultView: View {
     }
 
     /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.
-    private var reason: String { level == .noted || level == .unsure || Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
+    private var reason: String { Triage.photoReason(level, analysis: analysis, floor: floor, note: noteState) }
 
     private var forTheVet: some View {
         TextSection(title: T("result.vet")) {

@@ -72,7 +72,9 @@ enum Triage {
             ids.insert("rabbit_food", at: 0)
         case .bird:
             ids.insert("bird_fluffed", at: 0)
-        case .dog, .other:
+        case .other:
+            ids.insert("other_food", at: 0)
+        case .dog:
             break
         }
         return ids.map { RedFlag(id: $0, species: species) }
@@ -117,6 +119,14 @@ enum Triage {
 
     /// Steht unten der Knopf „Praxis anrufen“? Beim Notfall stehen dafür die Notfallknöpfe oben.
     static func offersCall(_ level: Urgency) -> Bool { level != .watch && level != .emergency }
+
+    /// Ist der Anruf der Hauptknopf? Bei einer nur nicht verstandenen Notiz ist es „Fertig“, und der Anruf steht sichtbar darunter.
+    static func callsFirst(_ level: Urgency) -> Bool { offersCall(level) && level != .noted }
+
+    /// Warum es laut Foto so dringend ist. Ohne Text, wenn die Angaben oder ein Gefahrenwort die Stufe bestimmen; eine nicht verstandene Notiz entwertet das Foto nicht.
+    static func photoReason(_ level: Urgency, analysis: PetCheckAnalysis, floor: Urgency, note: NoteState) -> String {
+        level == .unsure || raisedByAnswers(analysis: analysis, floor: floor, note: note) ? "" : analysis.urgencyReason
+    }
 
     /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung, unklare Gefahrenwörter kommen als Fragen zurück.
     static func applyNote(_ session: inout CheckSession, species: Species, language: String = AppLang.current) -> [String] {

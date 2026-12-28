@@ -92,6 +92,7 @@ enum NoteCheck {
         func add(_ id: String, _ isClear: Bool) {
             if isClear { if !alarms.contains(id) { alarms.append(id) } } else if !questions.contains(id) { questions.append(id) }
         }
+        let isInMouthOrOutside = Fold.words(Fold.text(note)).contains { word in (ingest + past + outside).contains { hasStem(word, $0) } }
         for clause in clauses(note) {
             let words = Fold.words(clause)
             guard !words.isEmpty else { continue }
@@ -121,7 +122,7 @@ enum NoteCheck {
                 let eating = words.indices.filter { i in ingest.contains { hasStem(words[i], $0) } }
                 let poisons = words.indices.filter { !FoodSafety.matches(in: [words[$0]], species: species, language: language).isEmpty }
                 let denied = [eating, poisons].contains { spots in !spots.isEmpty && spots.allSatisfy { isNegated(words, at: $0) } }
-                let isSkin = isSkinFungus(words, toxins.map(\.id))
+                let isSkin = isSkinFungus(words, toxins.map(\.id), isInMouthOrOutside: isInMouthOrOutside)
                 if ate { add("poison", !denied) } else if !isSkin { add("poison", false) }
                 // „Pilz im Maul“ bleibt eine Frage, auch wenn jedes Wort für sich alltäglich ist.
                 if !isSkin, toxins.contains(where: { $0.id == "mushroom" }) { isFirm = true }
@@ -135,23 +136,29 @@ enum NoteCheck {
         return Reading(alarms: alarms, questions: isCalm ? [] : questions.filter { !alarms.contains($0) }, raisesToday: today, raisesSoon: soon, isCalm: isCalm)
     }
 
-    /// „Ist das ein Pilz?“ und „Pilz am Ohr“ meinen die Haut. Ohne eine Körperstelle oder diese Frage, und sobald vom Maul oder von draußen
-    /// die Rede ist („kaut auf einem Pilz“), wird nach Gift gefragt.
-    private static func isSkinFungus(_ words: [String], _ toxins: [String]) -> Bool {
-        guard toxins == ["mushroom"], words.contains(where: fungus.contains), !words.contains(where: { word in outside.contains { hasStem(word, $0) } }) else { return false }
-        return [["ist", "das"], ["c", "est"], ["est", "ce"], ["czy", "to"]].contains(Array(words.prefix(2))) || words.contains { word in onBody.contains { hasStem(word, $0) } }
+    /// Hautpilz ist gemeint, wenn im selben Teilsatz eine Körperstelle steht („Pilz am Ohr“, „Pilz oder trockene Haut“) und die ganze Notiz nichts von
+    /// Maul, Fressen, Lecken, Garten oder Finden sagt. „Ist das ein Pilz?“ allein kann den Pilz im Garten meinen und fragt nach Gift.
+    private static func isSkinFungus(_ words: [String], _ toxins: [String], isInMouthOrOutside: Bool) -> Bool {
+        toxins == ["mushroom"] && !isInMouthOrOutside && words.contains(where: fungus.contains) && words.contains { word in onBody.contains { hasStem(word, $0) } }
     }
 
-    private static let fungus: Set<String> = ["pilz", "pilze", "champignon", "champignons", "funghi", "grzyb", "grzyby"]
+    private static let fungus: Set<String> = [
+        "pilz", "pilze", "fungus", "champignon", "champignons", "hongo", "hongos", "fungo", "funghi", "fungos", "grzyb", "grzyba", "grzyby", "grzybica", "grzybice", "grzybicy"
+    ]
     private static let onBody = split("""
-        haut ohr ohren pfote pfoten fell stelle fleck kralle zehe bauch rucken juckt juckreiz peau oreille patte pelage poil pelle orecchi zampa pelo skora skorze uchu ucho lapa lapie siersc
+        haut ohr ohren pfote pfoten fell kralle krallen zehe zehen bauch rucken skin ear ears paw paws fur coat claw claws peau oreille patte pelage poil griffe \
+        piel oreja oido pata patas pelo pelle orecchi zampa zampe pele orelha ouvido huid oor oren poot poten vacht skora skorze ucho uchu uszach lapa lapie lapach siersc
         """)
     private static let outside = split("""
-        maul mund schnauze zunge zahn kaut kauen spuck ausgespuckt garten wald wiese gassi spaziergang draussen gift giftig giftpilz geruch geschnuff schnuffel mouth garden woods walk gueule bouche jardin foret bois promenade \
-        bocca bosco giardino passeggiata prato pysk pyszczek ogrod ogrodzie las lesie lasu trawa spacer zebach zeby zuje dents denti mache mastica
+        maul mund schnauze zunge zahn zahne kaut kauen gebissen beisst spuck ausgespuckt apport gefund findet garten wald wiese gassi spaziergang draussen park gras gegraben ausgegraben \
+        buddel gift giftig giftpilz geruch geschnuff schnuffel kuche mouth tongue teeth bite biting spat spit garden yard lawn grass woods forest walk park outside found find sniff poison toxic \
+        gueule bouche langue dents grignot croqu recrach jardin foret bois promenade pelouse herbe parc dehors trouve boca lengua dientes muerd mordio escup bosque paseo cesped hierba \
+        parque fuera encontr veneno bocca lingua denti morso sputa giardino bosco passeggiata prato erba parco fuori trovat veleno dentes morde cuspi jardim quintal mata passeio relva fora \
+        bek mond tong tanden knabbel bijt uitgespuugd spuug tuin bos wandel buiten gevonden vond giftig pysk pyszcz jezyk zeby zebach zuje gryz wyplu ogrod las lesie lasu spacer trawa trawie \
+        trawnik parku dworze znalaz trujac trucizn
         """)
 
-    private static let neverCalm: Set<String> = ["yellow", "black_stool", "blind", "urine", "discharge", "bruises", "drool", "pupils", "breath_odd", "gums_pale"]
+    private static let neverCalm: Set<String> = ["foreign", "yellow", "black_stool", "blind", "urine", "discharge", "bruises", "drool", "pupils", "breath_odd", "gums_pale"]
 
     /// „hat … gefressen“, ohne dass es um den Appetit geht („hat gut gefressen“).
     private static func ateSomething(_ words: [String]) -> Bool {
@@ -197,7 +204,7 @@ enum NoteCheck {
         /// Einige Regeln gelten nur für bestimmte Tiere und melden ein bekanntes Warnzeichen.
         var reports: String {
             switch flag {
-            case "permethrin": return "poison"
+            case "permethrin", "foreign": return "poison"
             case "droppings", "refuses": return "rabbit_food"
             case "cat_pant", "breath_odd": return "breathing"
             case "gums_pale": return "gums"
@@ -340,7 +347,7 @@ enum NoteCheck {
         friss fress gefress auffress aufgefress gegess gefuttert verputz geklaut erwisch knabber geknabber angeknabber leckt geleckt aufgeleckt abgeleckt \
         genascht verschlung verschlingt verschluck geschluckt getrunken gesoffen gekaut zerkaut zerbissen vertilgt runtergeschl \
         ate eat eats eaten eating chew lick drank drunk swallow ingest stole nibbl gobbl into mange avale leche bu croqu machouill ingere devor \
-        comio comido comi comer traga trago lamio lamid bebio bebid mordisqu mastic ingeri zampa mangiat mangia ingoiat inghiott leccat bevut rosicchi \
+        comio comido comi comer traga trago lamio lamid bebio bebid mordisqu mastic ingeri mangiat mangia ingoiat inghiott leccat bevut rosicchi \
         comeu engoli lambeu bebeu mastig roeu ingeriu gegeten opgegeten eet gelikt opgelikt gedronken gekauwd geknabbel ingeslikt doorgeslikt binnengekregen \
         zjadl zjada polkn poliz lizal wypil zul pogryzl nazar
         """)
@@ -392,7 +399,7 @@ enum NoteCheck {
     breathing | klar | respira/respirar nao/mal/dificuld/custo/custa; sufoc; falta ar; lingua azul/roxa; geen/nauwelijks lucht; ademt/ademen/ademhaling/adem niet/moeilijk/zwaar/nauwelijks; ademt/ademen/ademhaling slecht; benauwd; stikt/stikken; gewurgd; tong blauw/paars
     breathing | klar | oddych/oddech nie/ciezko/trudno/ledwo/problem; dusi; dusznosc; jezyk siny/niebiesk/fiolet
     collapse | klar | krampft/krampfe/krampfend/krampfen/krampfanf; krampf !mager; epilep; anfall !hust; umgekippt; umgefallen; umgeklappt; zusammengebroch; zusammengesackt; zusammengeklappt; schaum maul/mund/schnauze/vorm; zuckt/zuckungen/zucken !schlaf ganz/ganzen/korper/unkontrolliert; zusammenbruch; kollabier; ohnmacht; bewusstlos; steht nicht auf; kommt/kann nicht aufstehen/hoch/stehen/laufen/hinterlaufe/beine; bewegt nicht/kaum; kalt bewegt/reagiert; steif ganz/ganzen/korper; seite strampelt/rudert; reagiert/ansprechbar nicht/kaum; taumel; torkel; schwankt; wankt; zittert ganz/ganzen/uberall/komplett; liegt nur/seite reagiert/apathisch; leblos
-    collapse | frage | steif; zuckt/zuckungen; zittert/zittern; apathisch; teilnahmslos; shaking/trembling/tremor; faint; lethargic; tremble; abattu; tiembla/temblando/temblores; ataque; trema/tremori; treme/tremer; trilt/rilt; sloom; drzy/drzenie; apatyczn; sehr schlapp; ganz schlapp
+    collapse | frage | hecho polvo; steif; zuckt/zuckungen; zittert/zittern; apathisch; teilnahmslos; shaking/trembling/tremor; faint; lethargic; tremble; abattu; tiembla/temblando/temblores; ataque; trema/tremori; treme/tremer; trilt/rilt; sloom; drzy/drzenie; apatyczn; sehr schlapp; ganz schlapp
     collapse | klar | seizure/seizures/seizing/siezure; having fit/fits; convuls; konvuls; collaps; unconscious; passed out; fainted; unresponsive; eyes rolling/rolled; stiff legs/body; not/isnt/wont respond/responding/responsive; cant/cannot/unable stand/standing/walk; cant/cannot/wont/unable get up; stagger; wobbl; stumbling; shaking all/whole/uncontrollably; blackout; foam/foaming/frothing; twitching; ecume/bave mousse; espuma boca; schiuma bocca; schuim bek/mond; piana pysk/pyska; pian pysk
     collapse | klar | crise epilep/convuls; inconscient; evanoui; effondr; ecroul; tient plus debout; leve/lever/relever/relève plus/pas; titub; vacill; tremble tout/partout/corps; reagit/repond plus/pas; malaise
     collapse | klar | desmay; inconsciente; desplom; colaps; levanta/levantarse no; mantiene/tiene no pie/pies; tambale; reacciona/responde no; tiembla todo/entero; ataque epilep
@@ -405,6 +412,10 @@ enum NoteCheck {
     heat | klar | auto eingesperrt/eingeschlossen; hechelt irre/verruckt/wahnsinnig
     cat_pant | klar | hechelt/hecheln/panting/halete/jadea/ansima/ofega/hijgt/dyszy
     refuses | klar | will/mag nicht/kein/keine heu/petersilie/futter/leckerli/salat/mohre/karotte
+    foreign | frage | hatte/hielt ihn/es/das/was/etwas/sowas maul/mund/schnauze; farbe/lack/shampoo/salbe/creme/spray/streusalz leckt/geleckt/schleckt/geschleckt/probiert; had it/this/that/something mouth
+    foreign | frage | l avait gueule/bouche; avait quelque gueule/bouche; tenia lo/la/algo/esto boca; aveva lo/la/qualcosa/questo bocca; tinha isto/isso/algo/o/a boca; had het/hem/dit/iets bek/mond; mial/miala go/to/cos pysk/pyszcz
+    foreign | frage | licked/licking paint/shampoo/cream/ointment; leche peinture/shampooing/shampoing/creme; lamido/lamio/lame pintura/champu/crema; leccato/lecca vernice/shampoo/crema; lambeu/lambe tinta/champo/creme
+    foreign | frage | gelikt/likt verf/shampoo/zalf/creme; lizal/lizala/lize farbe/farba/szampon/masc/krem
     maggots | klar | maden/fliegenmaden; maggot; flystrike; asticot; larves/vers plaie; gusanos/larvas herida/culo/piel; larve ferita/pelle; larvas ferida/pele; vliegenmaden; larwy; muszyc
     heat | frage | hechelt stark/extrem/standig/dauernd; panting heav/nonstop/lot; halete beaucoup; jadea mucho; ansima molto; ofega muito; hijgt erg/veel/hevig; dyszy mocno/bardzo
     bleeding | klar | blutet/blutung/bluten stark/viel/hort/heftig/stoppen/uberall/spritzt; blut viel/uberall/lache/spritzt/verliert; gebissen !zecke !floh !mucke; gebissn !zecke !floh !mucke; bisswunde; bissverletz; biss !zecke !floh !bisschen; beisserei; rauferei; abgerissen; tiefe/tiefer/klaffend/offene wunde/schnitt/fleischwunde; schlangenbiss; schlange !schlangenmuster; schnittwunde
@@ -428,6 +439,7 @@ enum NoteCheck {
     urine | klar | arrive/peut/fait pas/plus uriner/pipi/urine; force litiere; puede/consigue/logra/hace no orinar/mear/pis/pipi/orina; orina no; esfuerza arenero/orinar; riesce/fa non pipi/urinare/urina; urina non; sforza lettiera/urinare
     urine | klar | consegue/faz nao urinar/xixi/mijar; urina nao; forca areia/caixa; kan/lukt niet plassen/urineren/pissen; plast niet; perst kattenbak; probeert plassen; probuje sikac/siku/wysikac; prova/cerca urinare/pipi; tenta urinar; intenta orinar/mear; essaie uriner/pipi; moze nie wysikac/wysiusiac/sikac/siusiac/siku/mocz/moczu/zalatwic; sika nie; napina kuwec
     belly | klar | bauch/bauchlein/magen riesig/riesen/doppelt/explodier; belly/tummy/stomach blew/enormous/huge/balloon/doubled; ventre enorme/double/ballon; barriga/vientre/tripa/panza enorme/globo; pancia/addome enorme/pallone; barriga/ventre balao; buik enorm/ballon; brzuch/brzuszek ogromn/balon
+    urine | frage | arena/areia seca; streu/katzenstreu/katzenklo trocken !streusalz; litter/litterbox dry; litiere seche; lettiera asciutta; kattenbak/grit droog; zwirek/kuweta suchy/sucha; oft/standig/dauernd garten/raus/gassi muss wieder/standig/dauernd
     urine | frage | nur/bloss tropfchen/tropfen; only/just drop/drops/dribble; juste/seulement/que goutte/gouttes; solo gota/gotas; solo goccia/gocce; so/apenas gota/gotas; maar/alleen druppel/druppels/druppeltje; tylko kropel/kropl
     black_stool | klar | teerstuhl; kot/haufen/stuhl/kacke/kacka teer/pechschwarz; poop/poo/stool/stools tar/tarry; selles/crottes/caca goudron; caca/heces/cacas alquitran; cacca/feci catrame; coco/fezes alcatrao; poep/ontlasting teer; kupa/kupy/kal/stolec smola/smolist
     black_stool | frage | kot/haufen/stuhl/kacke/kacka schwarz; poop/poo/stool/stools black; selles/crottes/caca noir; caca/heces negr; cacca/feci nera/nere; coco/fezes pret; poep/ontlasting zwart; kupa/kupy/kal/stolec czarn

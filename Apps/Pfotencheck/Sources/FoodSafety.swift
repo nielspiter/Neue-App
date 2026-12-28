@@ -64,7 +64,7 @@ enum FoodSafety {
         "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
                      "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
                      "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout"],
-        "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "weizenbier", "starkbier", "bockbier", "glühbier", "malzbier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
+        "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "weizenbier", "starkbier", "bockbier", "glühbier", "malzbier", "altbier", "craftbier", "bierchen", "radler", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
                      "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
                     "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
                     "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin"],
@@ -102,11 +102,12 @@ enum FoodSafety {
     /// Wörter, die nur in einer Sprache giftig sind und in einer anderen etwas Harmloses heißen („por“, „look“).
     private static let localKeywords: [String: [String: [String]]] = [
         "de": ["painkiller": ["ass"], "bait": ["gift"], "nicotine": ["kippe", "kippen"], "cannabis": ["joint", "joints"]],
+        "en": ["mushroom": ["fungus"]],
         "pl": ["onion": ["por", "pory", "pora"], "plant": ["cis", "cisu"], "medicine": ["lek", "leki", "leków"]],
         "nl": ["onion": ["ui", "look"], "grapes": ["krent"], "bait": ["gif"], "medicine": ["pil"]],
-        "es": ["grapes": ["pasa"], "plant": ["tejo"], "cannabis": ["porro", "porros"], "cleaner": ["pila", "pilas"], "medicine": ["pastilla"]],
-        "it": ["grapes": ["uva passa"], "painkiller": ["moment", "oki"], "plant": ["tasso"], "medicine": ["compressa"]],
-        "pt": ["plant": ["tejo"]],
+        "es": ["mushroom": ["hongo", "hongos"], "grapes": ["pasa"], "plant": ["tejo"], "cannabis": ["porro", "porros"], "cleaner": ["pila", "pilas"], "medicine": ["pastilla"]],
+        "it": ["mushroom": ["fungo"], "grapes": ["uva passa"], "painkiller": ["moment", "oki"], "plant": ["tasso"], "medicine": ["compressa"]],
+        "pt": ["mushroom": ["fungo", "fungos"], "plant": ["tejo"]],
         "fr": ["mushroom": ["champignon", "champignons"], "plant": ["if"]]
     ]
 

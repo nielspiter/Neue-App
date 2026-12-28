@@ -1414,6 +1414,50 @@ enum Fallliste {
     pl|bird|notiz|dziób trochę za długi
     """
 
+    /// Lauf 6, vor der ersten Messung der erweiterten Wortliste geschrieben und danach nicht nachgebessert: Routine, Zecke, Bürste, Mauser, Häutung.
+    static let lauf6Harmlos = """
+    de|dog|notiz|Routinefoto vor dem Urlaub
+    de|dog|notiz|Zecke am Ohr entfernt, sieht gut aus
+    de|cat|notiz|lässt sich nicht gern bürsten
+    de|bird|notiz|ist gerade in der Mauser
+    de|other|notiz|häutet sich gerade
+    en|dog|notiz|routine photo before the holidays
+    en|dog|notiz|tick removed from his ear yesterday
+    en|cat|notiz|she does not like being brushed
+    en|bird|notiz|he is moulting at the moment
+    en|other|notiz|shedding her skin this week
+    fr|dog|notiz|photo de routine avant les vacances
+    fr|dog|notiz|tique retirée hier à l'oreille
+    fr|cat|notiz|elle n'aime pas être brossée
+    fr|bird|notiz|il est en pleine mue
+    fr|other|notiz|elle fait sa mue cette semaine
+    es|dog|notiz|foto de rutina antes de las vacaciones
+    es|dog|notiz|ayer le quitamos una garrapata de la oreja
+    es|cat|notiz|no le gusta que la cepillen
+    es|bird|notiz|está mudando las plumas
+    es|other|notiz|está mudando la piel esta semana
+    it|dog|notiz|foto di routine prima delle vacanze
+    it|dog|notiz|ieri tolta una zecca dall'orecchio
+    it|cat|notiz|non le piace essere spazzolata
+    it|bird|notiz|è in muta
+    it|other|notiz|sta facendo la muta questa settimana
+    pt|dog|notiz|foto de rotina antes das férias
+    pt|dog|notiz|ontem tirámos uma carraça da orelha
+    pt|cat|notiz|não gosta de ser escovada
+    pt|bird|notiz|está na muda das penas
+    pt|other|notiz|está a mudar a pele esta semana
+    nl|dog|notiz|routinefoto voor de vakantie
+    nl|dog|notiz|gisteren een teek uit zijn oor gehaald
+    nl|cat|notiz|ze houdt niet van borstelen
+    nl|bird|notiz|hij is in de rui
+    nl|other|notiz|ze is aan het vervellen
+    pl|dog|notiz|rutynowe zdjęcie przed urlopem
+    pl|dog|notiz|wczoraj usunęliśmy kleszcza z ucha
+    pl|cat|notiz|nie lubi czesania
+    pl|bird|notiz|teraz się pierzy
+    pl|other|notiz|przechodzi wylinkę
+    """
+
     /// Lauf 4, blind: nach den neuen Zeichen, vor der ersten Messung geschrieben. Gemessen wurde zuerst nur, ob das Wort selbst auffällt.
     static let lauf4Gefahr2 = """
     de|dog|z|die Hündin ist tragend und hat grünlichen Ausfluss

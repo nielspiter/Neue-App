@@ -5,13 +5,48 @@ import Foundation
 /// Verneinungen stehen deshalb nicht in den Listen, sie gelten nur direkt vor einem bekannten Zeichen („kein Durchfall“).
 enum CalmNote {
     static func isUnderstood(_ note: String) -> Bool {
+        // Lauter bekannte Wörter, aber matt: „Kopf nach unten“, „está hecho polvo“ (völlig fertig).
+        if ["nach unten", "hecho polvo", "schwanz unten", "rute unten", "kopf unten", "tail down", "head down"].contains(where: Fold.text(note).contains) { return false }
         // Bildzeichen kann die App nicht deuten.
         let plain = CharacterSet.alphanumerics.union(.whitespacesAndNewlines).union(.punctuationCharacters)
         guard note.unicodeScalars.allSatisfy(plain.contains) else { return false }
         let clauses = Fold.text(note).components(separatedBy: CharacterSet(charactersIn: ".,;:!?\n()")).map(Fold.words).filter { !$0.isEmpty }
         // Alle Wörter müssen zu einer einzigen Sprache passen, sonst träfen sich gleich geschriebene Wörter.
-        return !clauses.isEmpty && vocabularies.contains { words in clauses.allSatisfy(words.covers) && clauses.contains(where: words.hasTopic) }
+        return !clauses.isEmpty && vocabularies.contains { words in clauses.allSatisfy(words.covers) && (clauses.contains(where: words.hasTopic) || clauses.allSatisfy(words.isAbout)) }
     }
+
+    /// „Zecke entfernt und liegt nur noch“: Liegen und Sitzen ist auch neben einem alltäglichen Thema nur mit „gern“ ruhig (oder als fester Ausdruck).
+    private static let posture: Set<String> = [
+        "liegt", "liegen", "sitzt", "sitzen", "steht", "korb", "korbchen", "basket", "lies", "lying", "laying", "lays", "sits", "sitting", "stands", "couche", "couchee", "allonge", "allongee", "assis", "assise",
+        "panier", "tumbado", "tumbada", "sentado", "sentada", "cesta", "sdraiato", "sdraiata", "seduto", "seduta", "cuccia", "deitado", "deitada", "cesto", "ligt", "zit", "staat", "mand",
+        "lezy", "siedzi", "stoi", "koszyku", "poslaniu", "legowisku"
+    ]
+    /// Weich ist bei Fell und Knubbel alltäglich, nicht bei Bein oder Bauch.
+    private static let soft: Set<String> = ["weich", "weiche", "weicher", "weiches", "soft", "mou", "molle", "blando", "blanda", "morbido", "morbida", "mole", "zacht", "zachte", "miekki", "miekka", "miekkie"]
+    /// „viel dünner geworden“, „Pfote hängt“: Dünn und hängend ist nur bei Fell oder einer Stelle alltäglich.
+    private static let thin: Set<String> = [
+        "dunn", "dunne", "dunner", "dunnes", "schlank", "hangt", "thin", "thinner", "skinny", "slim", "maigre", "mince", "delgado", "delgada", "delgados", "delgadas", "flaco", "flaca",
+        "magro", "magra", "mager", "dun", "slank", "cienki", "cienka", "cienkie", "chudy", "chuda", "szczuply", "szczupla"
+    ]
+    /// „wird immer größer“ ohne Knubbel oder Stelle bleibt offen.
+    private static let bigger: Set<String> = [
+        "grosser", "bigger", "larger", "growing", "grew", "grandi", "grandit", "crece", "crecio", "crecido", "cresce", "cresciuto", "cresciuta", "cresceu", "maior", "groter", "groeit", "gegroeid", "wiekszy", "wieksza",
+        "wieksze", "rosnie", "urosl", "uroslo", "urosla"
+    ]
+    /// Zwei einzeln alltägliche Wörter, die im selben Teilsatz ein Zeichen sind: Sabbern, Verkriechen, Kreislaufen, dickes Ohr, stark rotes Auge, laufende Nase. Wortanfänge; mit „gern“ bleibt es ruhig.
+    private static let pairs: [(first: [String], second: [String])] = [
+        (["maul", "mund", "schnauze", "mouth", "muzzle", "gueule", "bouche", "boca", "bocca", "bek", "mond", "pysk"], ["nass", "wet", "mouill", "mojad", "bagnat", "molhad", "nat", "mokr"]),
+        (["unter", "under", "sous", "debajo", "bajo", "sotto", "debaixo", "onder", "pod"], ["bett", "bed", "sofa", "couch", "lit", "canape", "cama", "letto", "divano", "bank", "lozk", "kanap"]),
+        (["lauft", "walk", "run", "tourn", "marche", "camina", "corre", "cammina", "gira", "anda", "loopt", "chodzi", "biega"], ["kreis", "circle", "rond", "circul", "circol", "tondo", "cercl", "kolk"]),
+        (["ohr", "ear", "oreille", "oreja", "orecchi", "orelha", "oor", "oren", "uch", "usz"], ["dick", "thick", "epais", "gorda", "grues", "gross", "grub"]),
+        (["auge", "eye", "oeil", "yeux", "ojo", "occhi", "olho", "oog", "ogen", "oko", "oczy"], ["ganz", "sehr", "stark", "extrem", "total", "very", "really", "tres", "muy", "molto", "muito", "erg", "heel", "bardzo"]),
+        (["nase", "nose", "nez", "nariz", "naso", "neus", "nos"], ["lauft", "running", "runny", "coule", "cola", "corre", "loopt", "cieknie"])
+    ]
+    private static let joins: Set<String> = ["und", "aber", "and", "but", "et", "mais", "y", "pero", "e", "ma", "mas", "en", "maar", "i", "ale"]
+    private static let only: Set<String> = ["nur", "only", "just", "seulement", "solo", "so", "alleen", "tylko", "viel", "lot", "beaucoup", "mucho", "molto", "muito", "veel", "duzo"]
+    private static let likes: Set<String> = [
+        "gern", "gerne", "lieber", "likes", "loves", "aime", "adore", "gusta", "encanta", "piace", "ama", "gosta", "adora", "graag", "lubi", "uwielbia"
+    ]
 
     private struct Vocabulary {
         var exact: Set<String> = []
@@ -34,6 +69,9 @@ enum CalmNote {
         var gums: [String] = []
         /// Worum es geht: Ohne ein alltägliches Thema bleibt auch ein Satz aus lauter bekannten Wörtern offen („kann nur noch liegen“).
         var topic: [String] = []
+        /// Anlässe ohne Beschwerde (Routine, Züchter, Bürste, Mauser, Häutung). Sie machen einen Satz aus bekannten Wörtern alltäglich, aber nicht
+        /// „liegt nur“ im selben Teilsatz. Bis drei Buchstaben zählt das ganze Wort.
+        var theme: [String] = []
         /// Liegen, sitzen, sich verkriechen: nur ruhig, wenn das Thema im selben Teilsatz steht.
         var still: Set<String> = []
         var units: Set<String> = []
@@ -60,6 +98,7 @@ enum CalmNote {
                 case "pale": pale = Set(items)
                 case "gums": gums = items
                 case "topic": topic += items
+                case "theme": theme += items
                 case "still": still.formUnion(items)
                 case "units": units.formUnion(items)
                 default: phrases += parts[1].split(separator: ";").map { $0.split(separator: " ").map(String.init) }
@@ -74,6 +113,15 @@ enum CalmNote {
                 || words.indices.contains { NoteCheck.deniedSigns(words, from: $0) != nil }
         }
 
+        /// Steht nur ein Anlass da („Routinecheck“), braucht jeder Teilsatz sein eigenes Thema: „Routinecheck, Bein weich“ hat im zweiten keines.
+        func isAbout(_ words: [String]) -> Bool {
+            hasTopic(words) || hasTheme(words) || words.indices.contains { i in phrases.contains { words[i...].starts(with: $0) } }
+        }
+
+        private func hasTheme(_ words: [String]) -> Bool {
+            words.contains { word in theme.contains { $0.count <= 3 ? word == $0 : word.hasPrefix($0) } }
+        }
+
         func covers(_ words: [String]) -> Bool {
             let isAbout = hasTopic(words)
             var i = 0
@@ -86,7 +134,8 @@ enum CalmNote {
                     guard i + 1 < words.count, units.contains(words[i + 1]) else { return false }
                     i += 2
                 } else if vital.contains(words[i]) {
-                    guard words.contains(where: good.contains) else { return false }
+                    // „schläft nur noch“ und „schläft viel“ sind auch neben „normal“ nicht ruhig.
+                    guard words.contains(where: good.contains), !(i - 2...i + 2).contains(where: { words.indices.contains($0) && CalmNote.only.contains(words[$0]) }) else { return false }
                     i += 1
                 } else if loses.contains(words[i]) {
                     guard words.contains(where: { word in coat.contains { word.hasPrefix($0) } }) else { return false }
@@ -94,8 +143,15 @@ enum CalmNote {
                 } else if tint.contains(where: words[i].hasPrefix) {
                     guard words.contains(where: { word in teeth.contains { word.hasPrefix($0) } }), !words.contains(where: swelling.contains) else { return false }
                     i += 1
+                } else if CalmNote.soft.contains(words[i]) {
+                    guard words.count == 1 || words.contains(where: { word in (coat + spots).contains { word.hasPrefix($0) } }) else { return false }
+                    i += 1
+                } else if CalmNote.thin.contains(words[i]) {
+                    // „Fell verfilzt und viel dünner“: Hinter „und“ kann das Tier gemeint sein.
+                    guard !words[..<i].contains(where: CalmNote.joins.contains), words.contains(where: { word in (coat + spots).contains { word.hasPrefix($0) } }) else { return false }
+                    i += 1
                 } else if still.contains(words[i]) {
-                    guard isAbout else { return false }
+                    guard isAbout, !CalmNote.posture.contains(words[i]) || words.contains(where: CalmNote.likes.contains) else { return false }
                     i += 1
                 } else if knows(words[i]) {
                     i += 1
@@ -103,10 +159,12 @@ enum CalmNote {
                     return false
                 }
             }
+            func has(_ starts: [String]) -> Bool { words.contains { word in starts.contains { word.hasPrefix($0) } } }
+            if !words.contains(where: CalmNote.likes.contains), CalmNote.pairs.contains(where: { has($0.first) && has($0.second) }) { return false }
             if words.contains(where: pale.contains), words.contains(where: { word in swelling.contains(word) || gums.contains { word.hasPrefix($0) } }) { return false }
             let grows = words.contains { word in size.contains { word.hasPrefix($0) } }
             let names = words.contains { word in spots.contains { word.hasPrefix($0) } }
-            return !(grows && !names && words.contains(where: swelling.contains))
+            return names || !(words.contains(where: CalmNote.bigger.contains) || grows && words.contains(where: swelling.contains))
         }
 
         private func knows(_ word: String) -> Bool {
@@ -118,6 +176,9 @@ enum CalmNote {
     // Gefaltet: klein und ohne Akzente. „*“ = Wortanfang.
     private static let vocabularies: [Vocabulary] = [
         Vocabulary("""
+        words: routinecheck routinekontrolle routineuntersuchung routinefoto routine kontrollfoto vergleichen vergleich vergleichsfoto zuchter zuchterin verfilzung verfilzungen scheren kammen entfilzen kinnakne akne mauser hautung hautet kuhmist reinigung zahnreinigung papa mama
+        phrases: nur ein routinecheck; nur eine routinekontrolle; nur zur kontrolle; nur eine kontrolle; nur vergleichen; der zuchter meinte; die zuchterin meinte; wachst sich raus; mag die neue burste uberhaupt nicht; mag die neue burste nicht; mag die burste nicht; mag das bursten nicht; hasst die burste; das kennen wir schon; kennen wir schon; zecke gezogen; schnabel ist etwas lang geworden; schnabel ist etwas lang; schnabel ist zu lang; verliert federn; verliert gerade federn; bekommt neue federn; wollen ein neues shampoo ausprobieren; neues shampoo ausprobieren
+        theme: geschoren routine kontroll vergleich zuchter burste bursten verfilz kinnakne akne mauser hautung hautet zahnreinigung schnabel federn
         words: er sie es ihr ihm sein seine seinem seinen seiner mein meine der die das den dem des ein eine einen einem einer am an im in ins auf aufs ans zwischen unter hinter neben ueber und mit nach vom von seit dem \
         hat ist sich war wird ganz sind haben heute gestern morgen abend letzter letzte letzten vorletzter woche wochen tag tage tagen monat monate monaten jahr jahren manchmal oft ofter gern gerne immer ein etwas bisschen leicht leichte leichten ziemlich \
         viel viele gerade schon noch auch sehr sonst alt alte alten alter neu neue links rechts linke linken linkes rechte rechten rechtes vorne hinten oben unten aussen innen beide beiden \
@@ -138,7 +199,7 @@ enum CalmNote {
         wurmtablette vom tierarzt bekommen; mussen geschnitten werden; frisst gern gras; frisst gerne gras; karotten gefressen; karotte gefressen; mohren gefressen; gurke gefressen; salat gefressen; leckerli gefressen; sein futter gefressen; riecht aus dem maul; riecht etwas aus dem maul; schokobraunes fell; \
         beim anfassen; wie immer; zwei; drei; paar
         words: wir unser unsere unserer wenn weil dass jetzt laut seitdem momentan aktuell da dann bei beim ob als so zum zur dort dieser diese dieses jeden jede mal schon stark extrem richtig total komplett eigentlich ansonsten uebrigens ubrigens deutlich \
-        wollen ausprobieren ausprobiert probieren probiert shampoo gassi matsch schlamm sofa couch bett decke teppich korb korbchen wald wiese park strand see regen regenwetter schnee fruhling fruhjahr herbst winterfell sommerfell halsband geschirr leine burste kamm kratzbaum hundesalon friseur frisor geschoren getrimmt geschnitten gekammt gewaschen \
+        wollen gassi matsch schlamm sofa couch bett decke teppich korb korbchen wald wiese park strand see regen regenwetter schnee fruhling fruhjahr herbst winterfell sommerfell halsband geschirr leine burste kamm kratzbaum hundesalon friseur frisor geschoren getrimmt geschnitten gekammt gewaschen \
         gewalzt walzt spielt spielt gespielt schnurrt schnarcht bellt schnuffelt lauft rennt tobt buddelt kuschelt wedelt schwimmt putzen frohlich neugierig verspielt entspannt zufrieden munteres lebhaft gluckl* kinder kind familie zuhause \
         lippe lefze lefzen zahnfleisch popo hintern bauchfell wimpern schnurrhaare schnauzhaare daumenkralle wolfskralle krallchen pfotenhaare \
         abgerieben gescheuert scheuert verknotet knotenfrei verknoten filzig fettig lockig wellig glanzend glanzendes struppig buschel hornhaut schwiele sommersprosse pigment* falte falten grau graue grauer weisse weissen heller dunkler farbe farblich \
@@ -149,7 +210,7 @@ enum CalmNote {
         liegt gern in der sonne; liegt gerne in der sonne; kralle steckte fest; futter umgestellt; futter gewechselt; neues futter; anderes futter; juckt es ihn; juckt es sie; fast weg; schon weg; wieder weg; fast verheilt; wird besser; schon besser; wieder besser; mit appetit; frisst mit appetit; frisst mit gutem appetit; \
         hat guten appetit; hat appetit; zahnstein wird mehr; bekommt neue zahne; verliert milchzahne; verliert die milchzahne; verliert gerade milchzahne; hat einen milchzahn verloren; geht normal aufs klo; geht normal auf toilette; geht normal gassi; wie sieht das aus; ist das schlimm; ist das normal; was ist das; was konnte das sein; was kann das sein; ist das okay; \
         muss ich etwas tun; muss das behandelt werden; muss ich zum tierarzt; soll ich zum tierarzt; humpelt etwas; humpelt leicht; humpelt ganz leicht; humpelt ein wenig; humpelt ein bisschen; hinkt ganz leicht; hinkt ein bisschen; mussten geschnitten werden; mussen gekurzt werden; mussten gekurzt werden; \
-        alles normal; alles gut; geht es gut; geht es ihm gut; geht es ihr gut; schlaft viel; schlaft gern; schlaft gerne; schlaft auf dem sofa; schlaft gut; vor dem fressen; nach dem fressen; bettelt am tisch; nichts auffalliges; hat zugenommen; etwas zugenommen; zu dick; etwas zu dick; hat abgenommen durch diat; kein problem; keine probleme; keine schmerzen; mit neuem shampoo gebadet; neues shampoo
+        alles normal; alles gut; geht es gut; geht es ihm gut; geht es ihr gut; schlaft gern; schlaft gerne; schlaft auf dem sofa; schlaft gut; vor dem fressen; nach dem fressen; bettelt am tisch; nichts auffalliges; hat zugenommen; etwas zugenommen; zu dick; etwas zu dick; hat abgenommen durch diat; kein problem; keine probleme; keine schmerzen; mit neuem shampoo gebadet; neues shampoo
         words: nur vor allem ums oder dabei davon dazu dafur damit nochmal nachdem bevor wahrend mochte wollte wissen gesagt sagt meint gesehen gefunden bemerkt entdeckt aufgefallen sieht aussieht aus wirkt scheint muss mussen mussten sollte konnte kann \
         riechen kratzen lecken schutteln haaren schuppen tranen jucken reiben niesen wechselt wechseln verliert liegen sitzen laufen rennen hupfen letztes nachstes ersten erste erster ende anfang januar februar marz april mai juni juli august september oktober november dezember \
         gewicht gewogen wiegt alterswarz* alterswarzchen muttermal pigmentfleck meerschweinchen hamster kaninchens wellensittich kanarienvogel papagei ratte welpen kitten rude hundin mischling mix labrador pudel dackel terrier retriever schaferhund \
@@ -170,7 +231,7 @@ enum CalmNote {
         huhnchen bekam wurmkur entwurmt gegen vorbeugend regelmassige regelmassiger tagliche taglich wochentlich monatlich jahrlich stunde stunden minuten
         size: klein gross rund
         still: nur kann konnen liegt liegen sitzt sitzen steht unter bett sofa couch decke kissen teppich korb korbchen dunkel dunkle dunkles dunkler
-        topic: ausprobier alterswarz punkte rot wurmtablette verkleb wasserhahn gern fit munter krumel karott mohre gurke salat leckerli kratz juckt jucken juckreiz leckt lecken schleckt putzt schuttel niest reibt rubbel knabbert mausert haar fell krall zahn schupp warze pickel zeck floh milben mundgeruch schmalz riech stinkt geruch muffel spielt spielen gespielt schnurrt schnarcht humpelt hinkt gewicht wiegt gewalzt walzt matsch gebadet baden geburst fellwechsel pigment sommerspross kruste ohren pfote pfoten ballen haut nase schwiele falte futter appetit geimpft impfung rote rotung gerotet punkt bellt trant tranen
+        topic: alterswarz punkte rot wurmtablette verkleb wasserhahn gern fit munter krumel karott mohre gurke salat leckerli kratz juckt jucken juckreiz leckt lecken schleckt putzt schuttel niest reibt rubbel knabbert mausert haar fell krall zahn schupp warze pickel zeck floh milben mundgeruch schmalz riech stinkt geruch muffel spielt spielen gespielt schnurrt schnarcht humpelt hinkt gewicht wiegt gewalzt walzt matsch gebadet baden geburst fellwechsel pigment sommerspross kruste ohren pfote pfoten ballen haut nase schwiele falte futter appetit geimpft impfung rote rotung gerotet punkt bellt trant tranen
         phrases: weniger fell; weniger haare; weniger haar; haart weniger; aus dem maul; aus den ohren; am ganzen korper; juckt am ganzen korper; auto fahren; fahrt gern auto; hat angst vor gewitter; hat angst vor silvester
         words: ich fur wie aber du man um uber habe ja mir hier mich bis doch uns bin ihre also ab denn dir zwei drei vier ihn diesem ihrer andere anderen warum wirklich ihnen ihren sind bereits naturlich ware finden finde fast meiner welche welcher welches ihrem darauf zwar mochten wurden sagen eher daran wo was wer hab hallo meinem meinen unserem unseren seit seitlich nah nahe zuerst jahrelang ganzen ganze ganzer \
         klette kletten pollen fallt fallen buschelweise strahnig ausgefallen ausgekammt eingerissen eingewachsen krumm splittert verschmutzt verschmutzung schmutzige sauberes dreck ubergewicht ubergewichtig moppelig pummelig schlank diat halbes halben knubbelchen fettgeschwulst lipom warzig warzen pickelchen mitesser mal malen \
@@ -180,6 +241,9 @@ enum CalmNote {
         topic: dick ubergewicht schlank gesund diat knubbel verschmutz schmutz lipom klette fleck gras
         """),
         Vocabulary("""
+        words: routine compare comparing comparison mats matted acne booked dad mum mom
+        phrases: just a routine check; just a check; only a routine check; just want to compare; only want to compare; will grow out; hates the new brush; hates the brush; hates her brush; hates his brush; hates being brushed; does not like the brush; cow dung; smells awful; beak looks a little long; beak is a bit long; beak is too long; shedding skin; shedding his skin; shedding her skin; shedding its skin; in moult; in molt
+        theme: routine breeder brush acne compar shedding moult molt beak
         words: he she it his her its my the a an and on in at of with after since for from is has was are been some bit slightly quite very lot often sometimes always today yesterday morning evening last week weeks month months monday tuesday wednesday thursday friday saturday sunday day days year \
         just also still left right front back both old new more than usual other otherwise dog cat rabbit bunny bird puppy kitten \
         scratching scratches scratch itchy itching itches licking licks lick shakes sneezes sneezing rubs rubbing smells smelly watery weepy \
@@ -201,7 +265,7 @@ enum CalmNote {
         plaque dentist vet vaccinated vaccination checkup healed healing heals growing grows back regrown chipped cracked crusty cleaned cleaning cleans noticed seems looks looking overgrown wet
         tint: yellow
         teeth: tooth teeth tartar plaque wax earwax
-        phrases: a little; a little bit; little scab; little lump; little spot; little bump; little wart; little pimple; all over the sofa; all over the house; all over the couch; more than last year; than last year; than last month; than before; rubbed off; sleeps on his back; sleeps on her back; when he sleeps; when she sleeps; sleeps a lot; sleeps well; sleeps on the sofa; \
+        phrases: a little; a little bit; little scab; little lump; little spot; little bump; little wart; little pimple; all over the sofa; all over the house; all over the couch; more than last year; than last year; than last month; than before; rubbed off; sleeps on his back; sleeps on her back; when he sleeps; when she sleeps; sleeps well; sleeps on the sofa; \
         changed his food; changed her food; changed food; switched his food; switched her food; new food; new shampoo; since then; almost gone; nearly gone; already gone; almost healed; getting better; much better; gets better; with appetite; good appetite; eats with appetite; eats with a good appetite; losing baby teeth; losing his baby teeth; losing her baby teeth; lost a baby tooth; new teeth; \
         what is this; what is that; what could it be; what could this be; is this normal; is that normal; is it normal; is it serious; is this serious; is this ok; is this okay; should i worry; do i need a vet; should i see a vet; limps slightly; limping slightly; slight limp; a slight limp; need trimming; need a trim; needs a trim; too long; everything normal; all good; no pain; no problem; no problems; \
         before dinner; after dinner; in the sun; lies in the sun; likes to lie in the sun; put on weight; gained weight; a bit overweight; a bit chubby; happy and healthy; as always; as usual; like always
@@ -232,6 +296,9 @@ enum CalmNote {
         topic: overweight fat chubby slim healthy diet lipoma spot debris gunk wax burr dirt
         """),
         Vocabulary("""
+        words: routine comparer comparaison bourres tondre tonte acne bouse
+        phrases: simple controle; juste un controle; juste comparer; deteste la nouvelle brosse; deteste la brosse; n aime pas la brosse; petite tique enlevee; tique enlevee; tique retiree; prevu en; on connait deja; sent mauvais; bec est un peu long; bec est trop long; en pleine mue; en mue; fait sa mue; tache par la litiere; mon pere dit; ma mere dit
+        theme: routine controle eleveur bross acne compar tondre tonte bourres mue bec
         words: il elle se s la le l les un une des du de d au aux a son sa ses mon ma et est sur sous dans entre avec apres depuis hier aujourd hui matin soir semaine semaines mois jour jours an ans derniere dernier un souvent parfois toujours tres assez beaucoup \
         gauche droite droit avant arriere vieille vieux ancienne aussi encore chien chienne chat chatte lapin oiseau chiot chaton \
         gratte grattent demange leche lechent lecher gratter mue remarque nouveau nouvelle nouvelles pres autour fine fins clairseme rose joue hanche cuisse ete hiver jardin bain brosse promenade regulierement encore secoue eternue frotte larmoie coule pleure sent oreille oreilles oeil yeux paupiere patte pattes coussinet coussinets doigt doigts griffe griffes queue dos epaule cote flanc menton nez pelage poil poils peau dent dents bouche coude \
@@ -253,7 +320,7 @@ enum CalmNote {
         tint: jaun
         teeth: dent tartre cerumen
         phrases: un peu; plein de poils; sur le canape; s est roule; s est roulee; plus que d habitude; que d habitude; que l an dernier; comme d habitude; comme toujours; change de croquettes; change de nourriture; changement de croquettes; nouvelles croquettes; nouvelle nourriture; nouveau shampooing; se gratte depuis; presque parti; presque partie; presque gueri; presque guerie; deja mieux; \
-        ca va mieux; va mieux; avec appetit; mange avec appetit; mange avec bon appetit; bon appetit; trop longues; trop longs; trop long; dort sur le dos; dort sur le canape; dort beaucoup; dort bien; perd ses dents de lait; dents de lait; a perdu une dent de lait; de nouvelles dents; qu est ce que c est; est ce normal; est ce que c est normal; c est normal; est ce grave; c est grave; que faire; \
+        ca va mieux; va mieux; avec appetit; mange avec appetit; mange avec bon appetit; bon appetit; trop longues; trop longs; trop long; dort sur le dos; dort sur le canape; dort bien; perd ses dents de lait; dents de lait; a perdu une dent de lait; de nouvelles dents; qu est ce que c est; est ce normal; est ce que c est normal; c est normal; est ce grave; c est grave; que faire; \
         faut il consulter; dois je consulter; dois je m inquieter; boite un peu; boite legerement; boite tres legerement; doivent etre coupees; a couper; tout est normal; tout va bien; il va bien; elle va bien; au soleil; pas de douleur; pas de probleme; a pris du poids; un peu de poids; a grossi; un peu rond; un peu ronde
         words: est a ont fait font peut pouvez doit voir vu trouve decouvert semble parait seulement surtout alors avait etait depuis fin debut janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre bonjour merci photo image question savoir poids pese normale age agee \
         zone zones point points noir noire noirs noires fonces sombre tache taches sentent sent odeur mue muer gratouille lecher eternuer frotter secouer hamster cochon inde perruche perroquet rat chiots chatons race croise labrador caniche teckel terrier berger male femelle \
@@ -282,6 +349,9 @@ enum CalmNote {
         topic: gros surpoids maigre mince regime sante lipome demangeaison tache tiqu mue salete bardane
         """),
         Vocabulary("""
+        words: rutina comparar queremos estiercol raparlo raparla esquilar acne
+        phrases: solo una revision; solo un control; solo queremos comparar; odia el cepillo nuevo; odia el cepillo; no le gusta el cepillo; le quitamos una garrapata pequena; le quitamos una garrapata; quitamos una garrapata; sigue rojo; el color se ira; ya lo conocemos; huele fatal; esta mudando la piel; esta mudando; muda la piel; muda de piel; muda de plumas; el pico esta un poco largo; el pico esta muy largo; por el lecho; mi padre dice; mi madre dice; el ano pasado
+        theme: rutina revision criador cepillo acne compar rapar esquil muda mudando pico
         words: el la los las esta estan entre un una unos unas de del al a en y con por se le su sus mi es esta tiene ha lo que desde ayer hoy manana noche semana semanas mes meses dia dias ano anos pasada ultimo un algo mucho mucha muchos muchas veces siempre bastante muy \
         izquierdo izquierda derecho derecha delante detras vieja viejo tambien perro perra gato gata conejo pajaro cachorro \
         rasca rascan rascarse rascandose lamerse hace entre los nota notado nuevo nueva cerca alrededor fina fino rosa rosado muda verano invierno jardin bano cepillo paseo otra vez una delantera trasera cadera pica lame lamen sacude estornuda frota llora lagrimea huele oreja orejas oido ojo ojos parpado pata patas almohadilla dedo dedos una unas cola lomo espalda hombro costado barbilla nariz pelo pelaje piel diente dientes boca codo \
@@ -303,7 +373,7 @@ enum CalmNote {
         loses: suelta pierde
         tint: amarill
         teeth: diente dientes sarro cera cerumen
-        phrases: un poco; el collar le ha rozado; mas que de costumbre; mas de lo normal; mas que el ano pasado; como siempre; boca arriba; duerme boca arriba; duerme mucho; duerme bien; duerme en el sofa; le cambiamos el pienso; cambiamos el pienso; hemos cambiado el pienso; cambio de pienso; pienso nuevo; nuevo pienso; comida nueva; champu nuevo; desde entonces; casi curado; casi curada; casi ha desaparecido; \
+        phrases: un poco; el collar le ha rozado; mas que de costumbre; mas de lo normal; mas que el ano pasado; como siempre; boca arriba; duerme boca arriba; duerme bien; duerme en el sofa; le cambiamos el pienso; cambiamos el pienso; hemos cambiado el pienso; cambio de pienso; pienso nuevo; nuevo pienso; comida nueva; champu nuevo; desde entonces; casi curado; casi curada; casi ha desaparecido; \
         casi no se nota; va mejor; esta mejor; ya mejor; mejorando; con apetito; come con apetito; come con buen apetito; buen apetito; tiene apetito; demasiado largas; muy largas; dientes de leche; se le caen los dientes de leche; dientes nuevos; que es esto; que es; que puede ser; es normal; es grave; debo preocuparme; tengo que ir al veterinario; voy al veterinario; cojea un poco; cojea ligeramente; cojea muy poco; \
         hay que cortarlas; hay que cortarle las unas; todo normal; todo bien; al sol; toma el sol; sin dolor; ha engordado; ha engordado un poco; un poco gordito; un poco gordita; esta muy bien; no le molesta
         words: ha han he visto encontrado parece puede debe solo tambien antes despues entonces enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre hola gracias foto imagen pregunta saber quiero peso pesa edad noches tarde tardes mananas final principio \
@@ -332,6 +402,9 @@ enum CalmNote {
         topic: gord sobrepeso delgad dieta sano sana lipoma mancha suciedad cera abrojo picaz comezon irrita
         """),
         Vocabulary("""
+        words: routine confrontare vogliamo tosato tosata tosare acne letame stamattina
+        phrases: solo un controllo; solo una visita di routine; vogliamo solo confrontare; odia la spazzola nuova; odia la spazzola; non gli piace la spazzola; non le piace la spazzola; tolta una piccola zecca; tolta una zecca; tolto una zecca; zecca tolta; andra via; la conosciamo gia; macchiato dalla lettiera; becco e un po lungo; becco e troppo lungo; in muta; fa la muta; sta facendo la muta; cambia la pelle; cambia pelle; mio padre dice; mia madre dice; l anno scorso
+        theme: routine controllo allevator spazzol acne confront tosat tosare muta becco cambia
         words: il lo la i gli le l sono un una uno di del della dello dei delle d da dal al alla sul sulla sulle tra fra in nel nella e con per si suo sua suoi mio mia ha e che ieri oggi mattina sera settimana settimane mese mesi giorno giorni anno anni scorsa po molto molta spesso volte sempre abbastanza \
         sinistro sinistra destro destra davanti dietro vecchia vecchio anche cane cagna gatto gatta coniglio uccello cucciolo \
         gratta grattano grattarsi leccarsi nuovo nuova vicino intorno sottile rosa rosato muta estate inverno giardino bagno spazzola passeggiata ancora anteriore posteriore anca guancia prude lecca leccano scuote starnutisce strofina lacrima lacrimano puzza orecchio orecchie orecchi occhio occhi palpebra zampa zampe polpastrelli dito dita unghia unghie coda schiena dorso spalla fianco mento naso pelo mantello pelle dente denti bocca gomito \
@@ -353,7 +426,7 @@ enum CalmNote {
         coat: pelo mantello peli
         tint: giall
         teeth: dente denti tartaro cerume
-        phrases: un po; un poco; tanto pelo; tanti peli; piu del solito; piu dell anno scorso; come sempre; come al solito; dorme sulla schiena; dorme tanto; dorme molto; dorme bene; dorme sul divano; fa le fusa; cambiato crocchette; cambiato le crocchette; cambiato cibo; cibo nuovo; nuovo cibo; nuove crocchette; crocchette nuove; nuovo shampoo; shampoo nuovo; da allora; quasi sparito; quasi sparita; quasi guarito; quasi guarita; va meglio; sta meglio; gia meglio; \
+        phrases: un po; un poco; tanto pelo; tanti peli; piu del solito; piu dell anno scorso; come sempre; come al solito; dorme sulla schiena; dorme tanto; dorme bene; dorme sul divano; fa le fusa; cambiato crocchette; cambiato le crocchette; cambiato cibo; cibo nuovo; nuovo cibo; nuove crocchette; crocchette nuove; nuovo shampoo; shampoo nuovo; da allora; quasi sparito; quasi sparita; quasi guarito; quasi guarita; va meglio; sta meglio; gia meglio; \
         con appetito; mangia con appetito; mangia con buon appetito; buon appetito; ha appetito; troppo lunghe; denti da latte; perde i denti da latte; denti nuovi; che cos e; cos e; cosa puo essere; e normale; e grave; devo preoccuparmi; devo andare dal veterinario; zoppica un po; zoppica leggermente; zoppica appena; sono da tagliare; vanno tagliate; tutto normale; tutto bene; sta bene; al sole; nessun dolore; \
         e ingrassato; e ingrassata; ingrassato un po; un po grassottello; non gli da fastidio; non le da fastidio
         words: ho visto trovato notato sembra puo deve solo soltanto prima dopo quindi anche gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre ciao grazie foto immagine domanda sapere vorrei peso pesa eta sere mattine fine inizio \
@@ -382,6 +455,9 @@ enum CalmNote {
         topic: grass sovrappeso magr dieta sano sana lipoma macchia sporc cerume prurito irrita arross
         """),
         Vocabulary("""
+        words: rotina verificacao comparar queremos tosquiar tosquia estrume acne
+        phrases: so uma verificacao; so um controlo; so queremos comparar; detesta a escova nova; detesta a escova; nao gosta da escova; tiramos uma carraca pequena; tiramos uma carraca; tiramos a carraca; a cor vai desaparecer; ja conhecemos; e preciso tosquiar; cheira muito mal; cheira mal; o bico esta um pouco comprido; o bico esta comprido; esta na muda; na muda; muda de pele; a mudar de pele; a mudar a pele; muda de penas; o meu pai diz; a minha mae diz; no ano passado
+        theme: rotina verificac controlo criador escova acne compar tosqui muda mudar bico
         words: ele ela o a os as um uma uns umas de do da dos das no na nos nas ao em entre e com por se lhe seu sua seus suas meu minha esta tem que desde ontem hoje manha noite semana semanas mes meses dia dias ano anos passada muito muita muitos vezes sempre bastante \
         esquerdo esquerda direito direita frente atras velha velho tambem cao cadela gato gata coelho passaro cachorro \
         coca cocam lamber novo nova perto volta fina fino rosa rosado muda verao inverno jardim banho escova passeio outra dianteira traseira anca lambe lambem sacode espirra esfrega lacrimeja lacrimejar chora cheira orelha orelhas ouvido olho olhos palpebra pata patas almofada dedo dedos unha unhas cauda rabo dorso costas ombro lado queixo nariz pelo pelos pele dente dentes boca cotovelo \
@@ -403,7 +479,7 @@ enum CalmNote {
         loses: perde larga
         tint: amarel
         teeth: dente dentes tartaro cera
-        phrases: um pouco; mais do que o habitual; mais do que o normal; mais do que no ano passado; como sempre; como de costume; dorme de costas; dorme muito; dorme bem; dorme no sofa; mudamos a racao; mudamos de racao; mudei a racao; racao nova; nova racao; comida nova; champo novo; desde entao; quase curada; quase curado; quase desapareceu; esta melhor; ja melhor; a melhorar; com apetite; come com apetite; come com bom apetite; bom apetite; tem apetite; \
+        phrases: um pouco; mais do que o habitual; mais do que o normal; mais do que no ano passado; como sempre; como de costume; dorme de costas; dorme bem; dorme no sofa; mudamos a racao; mudamos de racao; mudei a racao; racao nova; nova racao; comida nova; champo novo; desde entao; quase curada; quase curado; quase desapareceu; esta melhor; ja melhor; a melhorar; com apetite; come com apetite; come com bom apetite; bom apetite; tem apetite; \
         demasiado compridas; muito compridas; dentes de leite; perde os dentes de leite; dentes novos; o que e isto; o que e; o que pode ser; e normal; e grave; devo preocupar me; devo ir ao veterinario; coxeia um pouco; coxeia ligeiramente; coxeia muito pouco; precisam de ser cortadas; tudo normal; tudo bem; esta bem; ao sol; sem dor; sem dores; engordou um pouco; engordou; um pouco gordinho; nao o incomoda; nao a incomoda
         words: vi visto encontrei notei reparei parece pode deve so apenas antes depois entao tambem janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro ola obrigado obrigada foto imagem pergunta saber gostava queria peso pesa idade noites tarde tardes manhas fim inicio bom boa \
         zonas ponto pontos preto pretos preta pretas escuros escura cheiram cheiro cocar lamber espirrar esfregar sacudir hamster porquinho india periquito papagaio rato gatinhos raca cruzado rafeiro labrador caniche terrier pastor macho femea \
@@ -431,6 +507,9 @@ enum CalmNote {
         topic: gord magr excesso dieta saudavel lipoma mancha suj cera comichao irrita avermelh carrapicho
         """),
         Vocabulary("""
+        words: routinecontrole routine vergelijken geschoren scheren trimmen acne gebitsreiniging vanochtend koeienmest linksboven linksonder rechtsboven rechtsonder
+        phrases: zit wat in de klit; zit in de klit; gewoon een routinecontrole; alleen een controle; alleen vergelijken; haat de nieuwe borstel; haat de borstel; houdt niet van de borstel; dat kennen we al; de kleur weggaat; schoonmaak is in; snavel is wat lang geworden; snavel is wat lang; snavel is te lang; in de rui; is aan het vervellen; aan het vervellen; door het strooisel; mijn vader zegt; mijn moeder zegt; vorig jaar
+        theme: routine controle fokker borstel acne vergelijk geschoren scheren rui vervel snavel
         words: hij zij ze het de een zijn haar mijn aan op in om tussen onder achter naast en met na van uit sinds is heeft wordt gisteren vandaag ochtend avond week weken maand maanden dag dagen jaar vorige paar beetje wat licht lichte vaak soms altijd vrij veel \
         linker rechter links rechts voor oud oude ook nog hond teefje kat poes konijn vogel puppy kitten \
         krabt krabben nieuw nieuwe bij rond dun dunne roze rui verhaart zomer winter tuin bad borstel wandeling weer voorpoot achterpoot heup wang waarschijnlijk jeukt jeuk likt likken schudt niest wrijft traant tranen ruikt stinkt oor oren oog ogen ooglid poot poten pootje teen tenen nagel nagels staart rug schouder zij flank kin neus vacht haar haren huid tand tanden bek elleboog \
@@ -451,7 +530,7 @@ enum CalmNote {
         tandarts dierenarts ingeent gevaccineerd vaccinatie controle genezen geneest groeit terug gebarsten gescheurd nat natte schoon oorsmeer pukkeltje bultje plekje vlekje korstje pootjes haartjes voetkussen voetkussens zooltje zooltjes
         tint: geel gele gelig
         teeth: tand tanden tandsteen oorsmeer
-        phrases: meer dan anders; meer dan normaal; meer dan vorig jaar; zoals altijd; net als altijd; op zijn rug slaapt; op haar rug slaapt; slaapt op zijn rug; slaapt op haar rug; slaapt veel; slaapt goed; slaapt op de bank; op de bank; ander voer; nieuw voer; van voer gewisseld; van voer veranderd; nieuwe shampoo; sindsdien; bijna weg; al weg; bijna genezen; gaat beter; wordt beter; al beter; met smaak; eet met smaak; eet met goede eetlust; goede eetlust; heeft eetlust; te lang; \
+        phrases: meer dan anders; meer dan normaal; meer dan vorig jaar; zoals altijd; net als altijd; op zijn rug slaapt; op haar rug slaapt; slaapt op zijn rug; slaapt op haar rug; slaapt goed; slaapt op de bank; op de bank; ander voer; nieuw voer; van voer gewisseld; van voer veranderd; nieuwe shampoo; sindsdien; bijna weg; al weg; bijna genezen; gaat beter; wordt beter; al beter; met smaak; eet met smaak; eet met goede eetlust; goede eetlust; heeft eetlust; te lang; \
         krijgt nieuwe tanden; nieuwe tanden; melktanden; wisselt zijn tanden; wat is dit; wat is dat; wat kan dit zijn; wat kan het zijn; is dit normaal; is dat normaal; is het erg; is dit erg; moet ik me zorgen maken; moet ik naar de dierenarts; hinkt een beetje; hinkt licht; loopt een beetje mank; loopt licht mank; moeten geknipt worden; alles normaal; alles goed; gaat goed met hem; gaat goed met haar; in de zon; geen pijn; geen last; is aangekomen; een beetje dik; iets te dik
         words: heb gezien gevonden gemerkt ontdekt lijkt kan moet zou alleen vooral daarna dus of januari februari maart april mei juni juli augustus september oktober november december hallo bedankt foto vraag weten graag wil gewicht weegt leeftijd avonds ochtends avonden s einde begin ze hem \
         plekken puntje puntjes punten zwart zwarte zwarts donkere ruiken geur krabbelt likken niezen wrijven schudden hamster cavia parkiet papegaai rat pup pups kittens ras kruising labrador poedel teckel terrier retriever herder reu wisselt wisselen \
@@ -480,6 +559,9 @@ enum CalmNote {
         topic: dik overgewicht slank dieet gezond lipoom vlek vuil irrita geirrit klis bult
         """),
         Vocabulary("""
+        words: rutynowa rutynowe rutynowy porownac ostrzyc strzyzenie tradzik lutym styczniu marcu
+        phrases: tylko rutynowa kontrola; w normie; kolor zniknie; nie znosi nowej szczotki; nie znosi szczotki; nie lubi szczotki; usunelismy malego kleszcza; usunelismy kleszcza; kleszcz usuniety; chcemy tylko porownac; juz to znamy; kamien nazebny; u gory; w krowim lajnie; za uszami; trzeba go ostrzyc; trzeba ja ostrzyc; dziob troche za dlugi; dziob jest za dlugi; przechodzi wylinke; w trakcie wylinki; tata mowi; mama mowi; w zeszlym roku
+        theme: rutynow kontrol hodowc szczotk porown ostrzyc strzyz tradzik nazebn koltun wylink dziob
         words: on ona jego jej moj moja i w we na za miedzy pod przy z ze po od sie ma jest wczoraj dzis dzisiaj rano wieczorem tydzien tygodnia tygodnie tygodni miesiac miesiaca miesiecy dzien dni rok roku troche lekko nieco czesto czasem czasami zawsze dosc \
         lewe lewy lewa lewej prawe prawy prawa prawej przod tyl stara stary tez pies suczka kot kotka krolik ptak szczeniak \
         drapie swedzi drapac lizac nowy nowa nowe obok wokol cienka cienki rozowa rozowy linieje lato zima ogrod kapiel szczotka spacer spacerze znowu przednia tylna biodro prawdopodobnie sucha suche suchej czerwone czerwonej lize wylizuje trzepie kicha ociera lzawi pachnie ucho ucha uszy uchu uszach oko oczy oka powieka powiece lapa lapy lape lapie poduszka palec palce palcami pazur pazury ogon ogonie grzbiet grzbiecie plecy plecach bark bok boku broda brodzie nos siersc siersci skora skore skory skorze zab zeby pysk pysku lokiec lokciu \
@@ -500,7 +582,7 @@ enum CalmNote {
         dentysta weterynarz weterynarza szczepiony szczepiona szczepienie kontrola zagojone zagojona zagojony goi odrasta odrosla popekane peknieta pekniety mokra mokry czysci woskowina lojotok krostka wlos wlosy
         tint: zolt
         teeth: zab zeby zebow kamien woskowin
-        phrases: wiecej niz zwykle; wiecej niz w zeszlym roku; jak zawsze; jak zwykle; spi na plecach; duzo spi; spi duzo; spi dobrze; spi na kanapie; zmienilismy karme; zmiana karmy; zmienilam karme; zmienilem karme; nowa karma; nowa karme; nowy szampon; od tego czasu; od tamtej pory; prawie zniknela; prawie zniknal; prawie zniknelo; prawie zagojona; prawie zagojone; jest lepiej; juz lepiej; z apetytem; je z apetytem; je z duzym apetytem; dobry apetyt; ma apetyt; \
+        phrases: wiecej niz zwykle; wiecej niz w zeszlym roku; jak zawsze; jak zwykle; spi na plecach; spi dobrze; spi na kanapie; zmienilismy karme; zmiana karmy; zmienilam karme; zmienilem karme; nowa karma; nowa karme; nowy szampon; od tego czasu; od tamtej pory; prawie zniknela; prawie zniknal; prawie zniknelo; prawie zagojona; prawie zagojone; jest lepiej; juz lepiej; z apetytem; je z apetytem; je z duzym apetytem; dobry apetyt; ma apetyt; \
         za dlugie; mleczne zeby; zeby mleczne; wymienia zeby; nowe zeby; co to jest; co to moze byc; czy to normalne; czy to grozne; czy to powazne; czy mam sie martwic; czy isc do weterynarza; lekko kuleje; troche kuleje; kuleje troche; kuleje lekko; trzeba obciac; do obciecia; wszystko dobrze; wszystko w porzadku; czuje sie dobrze; na sloncu lezy chetnie; bez bolu; przytyl; przytyla; troche przytyl; troche gruby; nie przeszkadza mu; nie przeszkadza jej; duzo siersci
         words: widze widac znalazlam znalazlem zauwazylam zauwazylem wyglada wydaje moze tylko glownie potem wiec tak styczen luty marzec kwiecien maj czerwiec lipiec sierpien wrzesien pazdziernik listopad grudzien dzien dobry dziekuje zdjecie pytanie wiedziec chce chcialabym chcialbym czy waga wazy wiek wieczorami rano wieczor koniec poczatek zimy lata wiosny jesieni miesiacu tygodniu \
         lyse lysy lysa miejsca kropki kropka kropek czarne czarny czarna ciemne pachna zapach drapac lizac kichac trzec chomik swinka morska papuga papuzka szczur szczeniaki kociak rasa mieszaniec labrador pudel jamnik terier owczarek samiec samica prawym lewym prawego lewego uchem okiem lokciem matowe matowy \
