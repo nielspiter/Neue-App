@@ -658,3 +658,30 @@ Gemessen unter Linux mit dem App-Code (ohne Ansichten): 18 gewöhnliche und 20 B
 - Haftbefehl, Niederländisch, Italienisch, Polnisch: Alarm, Forderung verdeckt. „über die Seite im Code“ und „mit Handy und Code“ gekürzt, Hinweis steht da.
 
 **Klein, selten:** „Mit der Handykamera auf den Code 28 € zahlen“ steht noch groß. „PIN an … @… schicken“ steht ohne Meldung der KI wieder groß, wie in Lauf 5.
+
+# 28.12., Funktion nach Lauf 8 und Kern-Pakete
+
+Stand `592c1ebadd043b4db8c8a32772a9b64eafe31d11` gegen `812f65ff7`, danach `b669cec8cc557c5fccc60ccfe8435483a323b83a`. **Bestanden: NEIN** (ein mittlerer Mangel, N22, erst mit den Kern-Paketen gekommen). N21 selbst ist behoben.
+Gemessen unter Linux mit dem App-Code (ohne Ansichten): 20 Betrugsbriefe mit und ohne Meldung der KI, 25 gewöhnliche Briefe (8 davon auch mit Meldung), 20 Fälle zur Schwärzung. Tests des Bauers nur gelesen, kein Mac-Lauf.
+
+**N22, mittel: Der neue Balken für „Anschrift:“ und „Adresse:“ verdeckt Fristen.** Die Regel sucht das Wort mit Doppelpunkt irgendwo in der Zeile und schwärzt dann die ganze Zeile von vorn.
+- „Der Widerspruch ist bis 14.12.2026 zu richten an folgende Anschrift:“, „Bitte schicken Sie das Formular bis spätestens 14.12.2026 an die Adresse:“, „Termin am 14.12.2026 um 9 Uhr, Adresse: Rathausplatz 1“, „E-Mail-Adresse: … Frist: 14.12.2026“: ganz schwarz. Ebenso die geprüften Sätze auf Englisch, Französisch, Spanisch, Italienisch, Niederländisch und Polnisch. Mit der Wortliste aus Lauf 7 war keine dieser Zeilen verdeckt.
+- Schaden: Die KI sieht Frist, Betrag oder Termin nicht, die App kann sie nicht nennen. Solche Sätze sind in Rechtsbehelfen und Aufforderungen üblich. Der Balken ist in der Vorschau zu sehen und der Hinweis sagt, man solle ihn über einer Frist wegtippen; wer das übersieht, verliert die Frist.
+- Der Test des Bauers prüft nur Sätze ohne Doppelpunkt am Ende, deshalb blieb es unbemerkt.
+- Lösung: Die neuen Adresswörter nur als Feld werten, wenn sie am Zeilenanfang stehen (höchstens „Ihre“, „Deine“, „Name und“ davor) und die Zeile weder Datum noch Betrag enthält. Die Wortliste allein kann das nicht ausdrücken; geht es im Kern nicht schnell, die neuen Adresswörter wieder herausnehmen und Datenschutzseite und APP.md anpassen.
+- Test: die Sätze oben in acht Sprachen bleiben frei; „Anschrift: Lindenweg 12, 12345 Musterstadt“ und „Anschrift:“ über einem Adressblock bleiben verdeckt.
+
+**„Anschrift“ nur mit Doppelpunkt:** vertretbar. Ohne Doppelpunkt über einem Adressblock bleibt die Adresse sichtbar, wie in jedem Brief im Anschriftfeld; Hinweis und Datenschutzseite sagen das richtig.
+
+**In Ordnung**
+- N21: Bei 20 von 20 Betrugsbriefen steht die Adresse nirgends als Aufgabe, in acht Sprachen, mit und ohne Meldung. Ämter bekommen Hinweis oder Alarm.
+- Gewöhnliche Briefe: 22 von 25 unverändert.
+- Kern-Pakete: Übernahme aus dem alten Stand nachgespielt, Ergebnis in `Packages` ohne jede Abweichung. Die zwei Konflikte sind nach Vorschrift gelöst, keine eigene Kern-Änderung verloren, keine Konfliktmarken.
+- `reusesAnswers: false` wirkt: nichts wird gelesen oder gespeichert, der alte Speicher wird beim Start geleert. Löschtext in acht Sprachen, Datenschutzseite und APP.md passen dazu.
+- Preise und Beträge: neue Aufrufe gelesen, die gerufenen Funktionen gibt es im Kern. Textprüfung ohne Fehler.
+
+**Klein**
+- „Den Antrag bekommst du auf musterstadt.de oder im Rathaus“: Überschrift wird „Seite selbst öffnen, nicht über den Code“ statt „Kitaplatz-Antrag einreichen“. „bekommst, erhältst, liegt“ als Auskunft ergänzen.
+- „Il tuo ordine su libri-casa.it è partito“ wird ersetzt, ebenso der Schritt „Rückgabe bei schuhe24.de anmelden“.
+- „Bitte zahlen Sie bis zum 14.12.2026.“ direkt ohne Abstand unter einem Adressblock wird mit verdeckt (Kern); mit Absatz dazwischen nicht.
+- Der Hinweis am Foto nennt „Anschrift:“ nicht als überdeckt.

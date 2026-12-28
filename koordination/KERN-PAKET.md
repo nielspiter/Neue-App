@@ -77,7 +77,7 @@ Nach dem Lösen darf die Suche nichts mehr ausgeben. In GainPlate trifft sie gen
    - Eigene Knöpfe zum Zurücknehmen rufen `core.withdrawAIConsent()` auf. `AIConsent.withdraw()` allein leert den Speicher nicht.
    - `PrivacyInfo.xcprivacy` nennt die Geräte-Kennung und den Grund `C617.1` für Datei-Zeitstempel (ABLAUF.md, Regeln 4 und 12).
 2. **Apps mit Schwärzung:**
-   - „Anschrift“ und die Wörter der anderen Sprachen in die eigenen Feldwörter aufnehmen, wenn Adressen vorkommen. Die Vorgabe des Kerns enthält sie nicht. Briefklar hat sie bisher nicht.
+   - „Anschrift“ und die Wörter der anderen Sprachen in die eigenen Feldwörter aufnehmen, wenn Adressen vorkommen. Die Vorgabe des Kerns enthält sie nicht. **Nicht in Apps, die Fristen oder Termine lesen** (Fund 48: die ganze Zeile samt Datum wird schwarz); Briefklar bleibt deshalb ohne sie.
    - Im KI-Rezept (`proxy/src/recipes/<app>.ts`) einen Absatz zu den Balken ergänzen. Briefklar (`letter.ts`) und Rotstift (`correction.ts`) haben ihn schon, MedizinWissen und Autolupe nicht. Vorlage, an die App anpassen:
      `Black bars: the user covers personal data (name, address, date of birth, numbers) with solid black bars on the phone before sending. These bars are intentional. Something under a bar is covered, not missing: never call it missing, wrong, unreadable or suspicious, and never guess what is under it.`
    - Danach `version` im Rezept hochzählen und das Rezept auf den Zweig für den KI-Dienst bringen (ABLAUF.md, „KI-Dienst“). Erst nach dem zentralen Veröffentlichen wirkt es, also vor dem Hochladen der App.
