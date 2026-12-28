@@ -122,3 +122,95 @@ Pfade ohne Ordner liegen unter `Apps/Rasenrat/Sources/` oder `Sources/Views/`. �
 - Xcode-Bau, die 42 Tests am Mac, echte Antworten der KI (Unkraut, Giftpflanzen, Pilze), Mitteilungen, Kauf, Gerät.
 - Name und Anschrift in `docs/rasenrat/privacy.html` fehlen noch (braucht den Inhaber).
 - **Wartet auf Fotos:** keine Bilder zum heutigen Stand angesehen.
+
+---
+
+# 28.12., Funktion nach Lauf 1
+
+Stand 2509c0b63f6d64bea60a5df7cbb9f90295e70c7c gegen c4f2e56e0. Nur Funktion, keine Design-Noten. Zeilen gelten für 2509c0b63.
+
+## Urteil
+**Noch nicht bestanden, ein mittlerer Mangel (N1).** Neun der zehn mittleren und alle neun kleinen Mängel sind im Quelltext behoben, M7 bis auf einen Weg. Keine verlorenen Funktionen gefunden. Kein schwerer Mangel.
+
+**GitHub-Läufe offen:** 52215308260 (Bau und Tests) und 52215317885 (Fotos) am Prüfzweig 1768d5c89, App-Ordner dort gleich mit 2509c0b63. Bei der letzten Abfrage am 28.12. waren beide in der Warteschlange; „Übersetzungen und Proxy“ war grün. Nicht abgewartet.
+
+## 1. Die Punkte vom ersten Mal
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 Beispiel als eigener Befund | behoben | Beispiel nur im Testbau mit Schalter (Rasen.swift:204, RasenratApp:15); sonst `notConfigured`, der Kern gibt dann kein Ergebnis (AnalysisClient:111) |
+| M2 gelb heißt düngen | behoben | alle Kombinationen aus 2 Problemen, 13 Ursachen, 12 Monaten, 6 Antworten gerechnet: 0-mal Dünger ohne Antwort „blass“ oder nach frischer Düngung |
+| M3 falscher Monat | behoben | Sofort-Schritte April bis Oktober, im Süden verschoben (LawnLogic, `immediate`); alte Trockenheit gilt sechs Wochen |
+| M4 neuer Rasen neu gesät | behoben | `overseed` nur mit Nachsaat, nur betroffene Stellen (LawnBook:181) |
+| M5 geteilter Plan | behoben | Plan ausgegeben: jede Düngergabe einmal mit Menge, danach „falls noch nicht erledigt“, Wasser „pro Woche“ |
+| M6 Erinnerungen | behoben | zwei Jahre, höchstens 38 Mitteilungen in allen gerechneten Profilen (iOS nimmt 64), keine doppelten Kennungen; Neuplanung bei Start und Änderung (RootView:55) |
+| M7 Gift und Pilze | **teilweise** | Warnung in Unkraut-Prüfung, Unkraut-Liste, Einzelheiten, geteiltem Text; auf dem Weg vom Rasenfoto zum Ausstechen fehlt sie, siehe N1 |
+| M8 Regen, Gießverbot | behoben | Start, Schritt, Erinnerung, Plan; acht Sprachen |
+| M9 Stellen vermischt | behoben | Verlauf je Stelle (RecordsView), Plan aus dem jüngsten Befund jeder Stelle (LawnBook:62) |
+| M10 Datenschutz-Datei | behoben | Gerätekennung, freier Text, C617.1; `privacy.html` nennt die Kennung in acht Sprachen |
+| K1 Stickstoff | behoben, Rest siehe N2 | Gehalt, Art, Menge je Gabe und Jahressumme (Feeding.swift) |
+| K2 Eisensulfat, Kinder, Tiere | behoben | gelesen: Schritt-Seite (StepView:56), Rechner (CareCalendarView:386) |
+| K3 Unsicherheit in der Liste | behoben | gelesen: WeedsView, Zeile unter dem Namen |
+| K4 Versprechen bei Pilz | behoben | „passenden Schritt oder eine Probe“ |
+| K5 Jahreswechsel | behoben | `markKey` zählt den Januar zum Winter davor; Test vorhanden |
+| K6 Boden ohne Wirkung | behoben | Aerifizieren bei schwerem Boden, eigener Satz beim Wässern |
+| K7 Sicherung | behoben | gelesen: Datei wird nach jeder Änderung und beim Verlassen verworfen (ProfileScreen:63-69); auf neuem iPhone gelten die Angaben der Sicherung |
+| K8 Mitteilungen abgelehnt | behoben | gelesen: Erklärung und Knopf zu den Einstellungen (Components, `ReminderToggle`); der parallele Ablauf aus `RootView` löscht den Hinweis nicht |
+| K9 Text Vertikutieren | behoben | „Danach passt die Frühjahrsgabe, keine zusätzliche“ |
+| Knopf zum Kalkrechner | vorhanden | gelesen: StepView:206 öffnet den Rechner mit Kalk, samt Hinweis Kinder und Tiere |
+
+## 2. Dünger und Kalk, selbst gerechnet
+Eigene Rechnung unter Linux mit dem Quelltext der App: je Fall 250 erdachte Rasen über drei Jahre (Fläche, Nutzung, Sonne, Klima, Nord/Süd, Dünger 3 bis 46 %, organisch und mineralisch gemischt, Jahreswechsel).
+
+| Fall | Gaben | über der Jahresgrenze |
+|---|---|---|
+| Packung eingestellt, Nutzer folgt der App | 1787 | 0 |
+| nie eingestellt, echter Gehalt bis 28 % | 2023 | 0 |
+| nie eingestellt, echter Gehalt bis 46 % | 2029 | 8 Jahre, höchstens +2,5 g N/m²; 213 Gaben über der Grenze je Gabe |
+| zusätzlich viele eigene Düngungen im Tagebuch | 1420 | 24 Gaben der App gingen über die Grenze, höchstens +6,6 g (N2) |
+
+- Die Pause von sechs Wochen wurde nie verletzt.
+- **Sagt die App ehrlich, dass 28 % angenommen sind?** Ja auf Schritt-Seite und Rechner („vorsichtig angenommen, stell den Wert deiner Packung ein“, acht Sprachen) und auf der Hilfeseite. Nein bei der Menge auf Start, in der Monatsliste, unter „Ich“ und im geteilten Plan (N3).
+- **Ist 28 % die vorsichtige Seite?** Ja für übliche Rasendünger: Es kommt eher zu wenig heraus. Bei organischem Dünger (oft 5 bis 10 %) viel zu wenig, das schadet nicht. Nicht vorsichtig ist es nur über etwa 29 %: Reiner Harnstoff (46 %) ergäbe 7,8 g je Gabe und 23,5 g im Jahr.
+- **Kalk:** Rechnung unverändert. Im Kalender und im Plan steht weiter keine Kalkmenge, nur im Rechner nach dem Bodentest.
+
+**Werte ohne Quelle:**
+- 10 g N im Schatten und sechs Wochen Pause sind beide die vorsichtige Seite (weniger und seltener). Sie können nicht zu viel Dünger auslösen. `APP.md` nennt sie offen „eigene Festlegung“, die App „von keiner Fachstelle geprüft“. **Kein Mangel.**
+- Offen ist eher der Wert 10 g je organischer Gabe: Laut `APP.md` bleibt im Auszug unklar, ob er je Gabe oder im Jahr gilt. Vor dem Store in der Quelle nachlesen. Die Jahresgrenze fängt ihn ab.
+
+## 3. Gift und Pilze
+- Alte Antwort ohne Feld `toxic`: lesbar, Jakobskreuzkraut wird trotzdem als giftig gemeldet.
+- Ohne KI-Adresse entsteht kein Ergebnis, also auch keine Entwarnung.
+- In allen 447 Texten der acht Sprachen steht keine der 57 gesuchten Entwarnungen. Die festen Sätze sind in allen acht Sprachen gelesen und vorhanden.
+- „Nie nach dieser Bestimmung essen oder verfüttern“ steht bei jeder angezeigten Unkraut-Bestimmung.
+
+## 4. Mängel
+
+### N1 (mittel): Rasenfoto mit Giftpflanze, die App rät zum Ausstechen ohne Warnung
+- **Ablauf:** Rasen fotografieren (nicht „Unkraut“), darin Hahnenfuß oder Jakobskreuzkraut. Das Ergebnis sagt „Das hilft jetzt: Unkraut ausstechen“, der Hauptknopf öffnet die Anleitung „mit dem Unkrautstecher samt Wurzel entfernen“. Auf beiden Seiten steht nichts zu Gift, Handschuhen, Kindern oder Tieren, obwohl die App die Pflanze als giftig kennt. Die Warnung steht nur hinter der Zeile zu den Einzelheiten und unter „Unkraut“.
+- **Ursache:** `FindingBody` warnt beim Rasenfoto nur bei Pilzen (CheckResultView:349); `StepView`:56 zeigt Hinweise nur bei Dünger und Bodentest.
+- **Häufigkeit:** Hahnenfuß im Rasen ist häufig, das Rasenfoto ist die voreingestellte Aufnahme.
+- **Lösung:** Im Ergebnis des Rasenfotos bei `toxic` oder `possible` Name und Warnung zeigen. Auf der Seite „Unkraut ausstechen“ immer „Handschuhe tragen, Kinder und Tiere fernhalten“, bei bekanntem Fund mit Namen.
+- **Test:** Rasenbefund mit „Ranunculus repens“: Ergebnis und Schritt-Seite enthalten den Warnsatz.
+
+### Klein
+- **N2 Jahresgrenze bei vielen eigenen Düngungen:** Erledigte Gaben werden nachträglich gekürzt oder mit 0 gezählt, wenn Einträge neben dem Kalender dazukommen (Feeding.swift:100-107). Beispiel Schatten: 15 g gegeben, die App rät noch zu 1,6 g. Die Antwort „In den letzten sechs Wochen gedüngt“ zählt gar nicht zur Jahressumme. Selten und wenig Dünger. Lösung: Erledigtes fest mit seiner Menge merken, mindestens 5 g. Test: zwei Einträge neben dem Kalender im Schatten, danach keine Gabe.
+- **N3** Bei der Menge auf Start, Monatsliste, „Ich“ und im geteilten Plan fehlt „mit 28 % angenommen“. Dort und in der Erinnerung fehlt auch der Satz zu Kindern und Tieren; auf der Startseite lässt sich ohne die Schritt-Seite abhaken.
+- **N4** Über 29 % ist die Annahme nicht vorsichtig. Lösung: ein Satz „Steht auf der Packung mehr als 28, erst einstellen“.
+- **N5 Filter für Entwarnungen:** Er löscht auch echte Warnungen („Nicht essbar, giftig für Hunde“, „Nicht ungefährlich für Kinder“). Er lässt andere durch: „Für Kinder und Haustiere sicher“, „Keine Gefahr für Hunde“, „You can eat the young leaves“, „Sin peligro para niños“, „Bezpieczna dla dzieci“. Der Name selbst wird nicht geprüft („Vogelmiere (essbar)“). Nur wenn die KI ihre Regel bricht; der feste Satz steht daneben. Lösung: Verneinungen behalten, Liste und Namen ergänzen. Test: diese Sätze.
+- **N6 Pilznamen:** In der Liste ersetzt, im Titel eines Problems bleibt ein Name stehen („Wiesen-Champignon“). Lösung: bei `fungus` immer den festen Titel. Umgekehrt löst „Pilzkrankheit“ (Rotspitzigkeit) die Warnung vor Pilzen zum Anfassen aus.
+- **N7 Warnliste:** Fehlt der botanische Name, bleiben Efeu, Eibe, Osterglocke, Schneeglöckchen, Gundermann und „Lily-of-the-valley“ mit Bindestrich ohne Warnung. Klatschmohn fehlt ganz. Bindestriche beim Vergleich wie Leerzeichen behandeln.
+- **N8** Italienisch: „Non mangiarla“ ohne „mai“, schwächer als die anderen Sprachen.
+
+## 5. Tests
+- Vermittler `lawn`: 5 von 5 selbst gelaufen. Texte: acht Sprachen, je 447, keiner fehlt.
+- Die alten 42 App-Tests sind unverändert, nichts abgeschwächt. 30 neue dazu, zusammen 72, gelesen. Sie prüfen die Mängel wirklich, aber keiner den Weg aus N1.
+- `testNitrogenNeverAboveLimitForRandomInput` prüft nur die geplanten Gaben, nicht was wirklich gegeben wurde; darum fällt N2 dort nicht auf.
+- Neue Ansichten auf Tippfehler gelesen: nichts gefunden. Das ersetzt keinen Bau.
+
+## 6. Nicht prüfbar
+- Bau und Tests in Xcode (Läufe offen), Mitteilungen, Teilen, Sicherung auf dem Gerät, Kauf.
+- Echte KI-Antworten zu Gift, Pilzen und gelben Stellen. Das Rezept `lawn` muss vor dem Hochladen veröffentlicht sein.
+- Quellen der Düngermengen: vom Bauer nur als Suchauszug gelesen, von mir nicht nachgelesen.
+- Sechs Sprachen sind noch nicht von Muttersprachlern gelesen.
+- **Wartet auf Fotos:** keine Bilder zu diesem Stand angesehen.
