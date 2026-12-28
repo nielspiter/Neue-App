@@ -2,6 +2,19 @@
 
 Auftrag des Inhabers, 28.12.2026, dauerhaft. Gilt für jede neue und jede bestehende App, für Web-Projekte und sonstige Software, gleich ob Zugang 1, Zugang 2 oder ein anderer Chat arbeitet. Geht älteren Design-Regeln vor. Das jeweils neueste Wort des Inhabers geht dieser Datei vor.
 
+## 0. Was am meisten zählt: der Markt
+
+Der Inhaber, 28.12.2026: Was bei den erfolgreichsten Apps nachweislich eine Rolle spielt, wiegt **höher** als seine eigenen, eher spontanen Beobachtungen in Abschnitt 1. „Am Ende entscheidet der Markt.“ Rangfolge bei Widerspruch:
+
+1. Grenzen in Abschnitt 3 (Recht, Apple, Ehrlichkeit).
+2. Erfolgsfaktoren der Marktführer mit Beleg: `koordination/design-elemente/ERFOLGSFAKTOREN.md`.
+3. Maßstäbe und Eichung des Inhabers, Abschnitt 1.
+4. Geschmack der Prüfer.
+
+Ein Element zählt nur dann als Erfolgsfaktor, wenn es den Unterschied zu einem schwächeren Wettbewerber erklärt. Marketing, Zeitpunkt, Marke und Marktgröße werden getrennt ausgewiesen und nicht dem Design zugeschrieben. Bewertet wird die ganze App: Nutzenidee, Design, Umfang und Umsetzung der Funktionen, Bedienung, Zeit bis zum ersten Nutzen, Wiederkehr, Vertrauen und Bezahlseite.
+
+**Geben und Fordern:** Die App liefert früh viel, verlangt vom Nutzer aber auch etwas (Antworten, Fotos, Zeit), hält die Spannung und führt dann zur Bezahlseite. Dieser Bogen wird bei jeder App ausdrücklich geplant, ohne falsche Dringlichkeit und ohne erfundene Angaben.
+
 ## 1. Was der Inhaber unter Top-Design versteht
 
 - **Hochwertig.** Es sieht nach sorgfältiger Handarbeit aus, auf dem Niveau eines Designerpreises. Billig geht nicht.
@@ -29,7 +42,7 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 
 ## 2. Ablauf für jedes Projekt
 
-1. **Vorbilder festlegen.** Marktführer der Nische, dazu mindestens zwei Apps mit herausragendem Design, auch aus fremden Branchen.
+1. **Vorbilder festlegen und ihren Erfolg erklären.** Je Vorbild die Erfolgsfaktoren in und außerhalb der App, im Vergleich mit einem schwächeren Wettbewerber. Marktführer der Nische, dazu mindestens zwei Apps mit herausragendem Design, auch aus fremden Branchen.
 2. **Vorbilder im Detail ansehen.** Echte Bildschirmfotos (App Store) für das Aussehen, Videos (YouTube) für Bewegung, Bedienung und Rückmeldung. Eigene Nachbauten zählen nicht als Beleg. Jede Beobachtung mit Quelle.
 3. **Elemente einzeln bewerten**, 1 bis 10, sortiert nach Zweck: Schaltflächen, Zahlen, Diagramme, Listen, Eingabe, Fotos, Navigation, Einstieg, Bezahlseite, Zustände, Symbole, Schrift, Farben, Bewegung. Zu jedem Element: warum stark oder schwach.
 4. **Mit der Sollbeschreibung abgleichen** (`koordination/design-elemente/SOLL_ELEMENTE.md`). Neue Erkenntnisse dort ergänzen.
@@ -53,6 +66,8 @@ KI-Prüfer geben zu gute Noten, für schlichte leere Seiten ebenso wie für eine
 
 | Datei | Inhalt |
 |---|---|
+| `koordination/design-elemente/ERFOLGSFAKTOREN.md` | Warum Marktführer erfolgreich sind (in Arbeit) |
+| `koordination/design-elemente/REIHENFOLGE.md` | Reihenfolge der Überarbeitung |
 | `koordination/design-elemente/AUFTRAG_INHABER.md` | Stufenplan der laufenden Verbesserung |
 | `koordination/design-elemente/ELEMENTE_EIGENE.md` | Liste 1: Elemente der eigenen Apps |
 | `koordination/design-elemente/ELEMENTE_VORBILDER.md` | Liste 2: Elemente der Branchenführer |
