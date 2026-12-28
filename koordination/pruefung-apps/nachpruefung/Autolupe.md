@@ -176,3 +176,73 @@ Pfade ohne Ordner liegen unter `Apps/Autolupe/Sources/` (`Model/` oder `Views/`)
 - **Am Gerät:** Kamera, FIN-Scan, Teilen, Kamera verweigert, gesperrtes iPhone.
 - **KI ungeprüft:** ob sie Funde, Fundstelle, Bauteil, Leuchten und Motor aus richtig erkennt und wie oft sie doppelt meldet.
 - Kern-Tests liefen im letzten GitHub-Lauf nicht mit.
+
+# 28.12., Funktion nach Lauf 1
+
+Frischer Blick auf den Bau-Lauf 1, nichts gebaut. Geprüft: `46951090470181b5304c7a5cc5f8a5c4c58593d5` gegen `02ac0cc43aa1185acf848bc95c4f87ac01b6b88f`. Der App-Stand im Prüfzweig (`afe50f0ec`) ist derselbe. Rechenteile, Urteile, Speichern und PDF-Inhalt mit dem echten App-Code unter Linux nachgerechnet; Ansichten nur gelesen. Mein Übersetzer hat die Ansichten nicht gesehen.
+
+**Urteil: noch nicht bestanden.** R1 bis R7 sind im Kern behoben, keine Funktion ist verloren, kein schwerer Mangel. Zwei neue mittlere Mängel (L1, L2) entstehen durch die neuen Regeln. R8 bleibt Pflicht vor dem Hochladen.
+
+## 1. Alte Mängel
+
+| Nr. | Ergebnis | Beleg |
+|---|---|---|
+| R1 nicht geprüft | behoben, Folge L2 | Motor aus, Profil unsichtbar oder nur eine Achse: nie mehr „nichts aufgefallen“, Satz „Nicht geprüft“ im Bericht und PDF. Motor aus gegen Auto mit Kratzer: keines wird hervorgehoben |
+| R2 nicht weiterfahren | behoben, Folge L1 | Eigene Liste, siehe unten. Bremse kritisch stoppt auch bei unsicherer KI. „Geht aus“ gilt je Leuchte, auch nach Neustart |
+| R3 Profil | behoben | kein „ausreichend“ mehr, alle Sprachen „nur geschätzt, nachmessen“, auch im PDF. Keine Zahl je Land, dafür „hängt von Land und Jahreszeit ab“: richtig, weil die Gesetzestexte nicht gelesen werden konnten |
+| R4 doppelt gezählt | behoben | Riss an Station 1 und 2: 500–900 € statt 1.000–1.800 € |
+| R5 ohne KI-Adresse | behoben, nur gelesen | AutolupeApp:21, WalkView `open`: Meldung statt Kamera; Beispiel nur mit `-shotScan` |
+| R6 Kennzeichen | behoben | siehe Abschnitt 3 |
+| R7 C617.1 | behoben | steht in `PrivacyInfo.xcprivacy`, dazu Geräte-ID |
+| R8 KI-Anweisung | **offen** | Fassung 5 nur im App-Zweig. Vor dem Hochladen auf den Sammelzweig und veröffentlichen |
+| K1 35 % | teilweise | gedeckelte Beträge stimmen; liegt die Summe knapp unter der Grenze, wird weiter darüber gerundet: 6.848 € Angebot, Summe 2.380 €, Grenze 2.396 €, Anzeige 2.400 €. In 4.000 Fällen 6-mal. Klein |
+| K2 „Stimmt nicht“ | behoben | bleibt nach „Angabe ergänzen“, auch für den Zwilling von der Nachbarstation |
+| K3 Neuwagen | behoben | unter 365 Tagen keine Aussage, ab 366 Tagen Spanne |
+| K4, K5 | unverändert | Euro bewusst; Platzhalter füllt der Inhaber |
+
+## 2. „Nicht weiterfahren“: eigene Liste
+131 Namen in acht Sprachen, geschrieben, bevor ich die Umsetzung gelesen habe (64 gefährlich, 67 harmlos).
+- **Gefährliches ohne Warnung: 0 von 64.** Öldruck, Bremse, Bremsflüssigkeit, Kühlmittel, Überhitzung, Batterie, Lichtmaschine, STOP und „rot“ stoppen immer.
+- **Harmloses mit Stopp: 19 von 67.** 9-mal die Handbremse, 4-mal Ölwechsel oder Ölstand, 6 seltene (Außentemperatur, Abgastemperatur, Bremslicht-Birne, „Stop-start system“, „kein roter Alarm“). Siehe L1.
+- Funde: „Bremsbeläge fast weg“ mit Stufe „deutlich“ stoppt nicht, das Urteil nennt keine Werkstatt. Die KI-Anweisung stuft Bremsen an der Grenze als „critical“ ein, dann stoppt es. Klein (K6).
+
+## 3. Schwärzen
+- **Nur das geschwärzte Bild geht hinaus:** Der Kern gibt die geschwärzten Fotos an `start` weiter (ScanFlow, Schritt `.redact`); Versand, Ergebnis, Speicherung und „Angabe ergänzen“ benutzen dieselben Bilder. Kein zweiter Weg gefunden.
+- **Ablauf:** je Foto ein weiterer Tipp, bei vier Fotos also vier. Der Kern sucht vorher in jedem Foto nach Text, obwohl die App keine Suchwörter vorgibt; so lange ist „Weiter“ gesperrt. Dauer am Gerät nicht gemessen. Abschaltbar im Profil. Klein (K7), Lösung im Kern: ohne Suchwörter nicht suchen.
+- **Texte:** Datenblatt DE und EN sowie Store-Texte stimmen. Die Zustimmung sagt allgemein „Vor dem Senden kannst du sie schwärzen“. Das gilt nicht bei Motorraum, Innenraum und Reifen und nicht, wenn es im Profil aus ist. Im Motorraum steht oft die Fahrgestellnummer. Klein (K8): „an den Außenstationen“ ergänzen.
+
+## 4. Derselbe Schaden: Summen
+- 4.000 Zufallsfälle mit 1 bis 6 echten Schäden, je von 1 bis 3 Stationen gesehen: Summe 0-mal falsch, Reihenfolge ohne Einfluss.
+- Links und rechts, Bremse und Reifen am selben Rad, zwei Funde derselben Station: bleiben getrennt.
+- Kratzer und Delle an derselben Tür, Seite unbekannt, Bauteil unbekannt an Nachbarstationen: Die App fragt und zählt bis dahin einmal.
+- Zwei **echte** Dellen an derselben Tür aus zwei Stationen werden ohne Frage zusammengelegt (150–250 und 200–300 ergibt 200–300 €). Es steht aber im Bericht und PDF „zählen als ein Schaden“, mit „Getrennt zählen“. Vertretbar.
+- Nennt die KI beim zweiten Foto ein anderes Bauteil (Kotflügel statt Stoßfänger), zählt derselbe Riss doppelt, ohne Frage. Die Anweisung Fassung 5 verlangt das richtige Bauteil. Klein (K9).
+
+## 5. Neue Mängel
+
+### L1, mittel: Angezogene Handbremse und fälliger Ölwechsel heißen „Nicht fahren, erst in die Werkstatt“
+- **Häufigkeit:** oft zu erwarten. Die App verlangt das Tachofoto bei laufendem Motor, also im Stand, meist mit angezogener Handbremse. Dann leuchtet die Bremsleuchte bei jedem gesunden Auto. Die KI-Anweisung schließt sie nicht aus. „Ölwechsel fällig“ steht bei vielen Gebrauchten in der Anzeige.
+- **Ablauf:** KI nennt „Handbremse“. Urteil und PDF-Überschrift: „Nicht fahren, erst in die Werkstatt“, dann „Rote Warnleuchte: Handbremse. Sicher anhalten, Motor aus …“. Erst danach die Frage, ob die Handbremse angezogen ist. Der einzige Knopf heißt „Geht bei laufendem Motor aus“; das passt nicht, und danach steht „Ging bei laufendem Motor aus: Handbremse“. Bei „Ölwechsel fällig“ steht „Rote Warnleuchte“ ganz ohne Einschränkung.
+- **Schaden:** falsche Aussage über ein gesundes Auto, auch im geteilten PDF. Wer das zweimal sieht, glaubt der echten Warnung nicht mehr.
+- **Ursache:** `WarningLamp.brake` und `oil` (Safety.swift) kennen keine Ausnahme.
+- **Lösung:** Ausdrücklich Handbremse, Feststellbremse, Parkbremse in acht Sprachen: eigene Stufe „Handbremse lösen. Geht sie nicht aus, nicht fahren.“, Urteil „Erst klären“. Beim bloßen „Bremse“ bleibt der Stopp, dazu ein Knopf „War nur die Handbremse“. Ölwechsel, Ölservice, Vidange, Oil change: gelb. Ölstand: „Motor aus, Öl prüfen“ ist vertretbar. In der KI-Anweisung ergänzen: angezogene Feststellbremse nicht melden.
+- **Test:** die 13 Namen ohne „Nicht fahren“; „Bremse“, „Bremssystem“, „Bremsflüssigkeit“, „Öldruck“ weiter mit.
+
+### L2, mittel: Reifen vorn und hinten nacheinander fotografiert: Das erste Ergebnis geht verloren, auch die Warnung
+- **Häufigkeit:** oft. Ein Foto zeigt fast immer nur eine Achse. Die Zusatzfotos heißen „näher ran“, „anderer Winkel“, „Detail“; nirgends steht dort „jetzt hinten“.
+- **Ablauf (nachgerechnet):** Vorderreifen, geschätzt 1,2 mm: „sieht sehr niedrig aus: nachmessen. Reifenprofil hinten nicht geprüft.“ Der Nutzer folgt dem Hinweis und fotografiert hinten. Jetzt steht da „Reifenprofil **vorn** nicht geprüft“, die Warnung zu den Vorderreifen ist weg. Im Kreis geht es so weiter.
+- **Folge:** Der ganze Bericht bleibt bei „Noch zu wenig gesehen“, auch mit 12 fertigen Stationen und einem Riss für 500–900 €. Selbst messen hilft nicht, denn man kann es nicht eintragen.
+- **Ursache:** `apply` (Garage) überschreibt beide Achsen, auch wenn die neue Auswertung nur eine nennt. Das war schon vorher so, aber erst jetzt schickt die App den Nutzer dorthin und macht das Urteil davon abhängig.
+- **Lösung:** Nennt die neue Auswertung nur eine Achse, bleiben Wert, Fotos und Funde der anderen Achse stehen. Zusatzfoto bei den Reifen „Jetzt die Hinterreifen“. Knopf „Nachgemessen“ als Abschluss der Lücke.
+- **Test:** vorn 1,2 mm, dann nur hinten 6 mm: Warnung vorn bleibt, keine Lücke. Umgekehrt ebenso.
+
+## 6. Tests, Sprachen, Prüflauf
+- **Angepasste alte Tests: berechtigt.** Der Muster-Rundgang hat jetzt gelesenen Tacho und gesehenes Profil; ohne sie wäre die alte Erwartung falsch. „Nicht geprüft“ statt „nachsehen“ ist die strengere, richtige Aussage. Kein alter Test entfernt: 107 alte, 24 neue.
+- Die neuen Texte habe ich in acht Sprachen gelesen: Sicherheitssätze vollständig, keine Entwarnung. Keine Fachübersetzung.
+- **Ansichten gelesen:** keine Typfehler gefunden, `StationState.unchecked` ist in den geänderten Ansichten behandelt.
+- **Lauf 52206329610:** PRUEFLAUF_ERGEBNIS
+
+## 7. Nicht prüfbar
+- **Wartet auf Fotos (Lauf 52206346608):** Stopp-Fläche, „Nicht geprüft“, „Derselbe Schaden?“, dunkel, große Schrift, Polnisch. Nicht im Fotosatz: Schwärzen, „Auswertung gerade nicht möglich“.
+- **Am Gerät:** Schwärzen mit vier Fotos (Dauer, Genauigkeit mit dem Finger), Kamera, FIN-Scan, Teilen.
+- **KI:** wie sie Leuchten wirklich nennt, ob sie die Handbremse meldet, wie oft sie nur eine Achse nennt.

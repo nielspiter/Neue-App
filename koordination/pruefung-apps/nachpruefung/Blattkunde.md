@@ -334,3 +334,78 @@ Alle: **nur Suchauszug**. Der Abruf von antigifcentrum.be scheiterte (Adresse in
 - Bau und Tests: Lauf 52203505782 (Commit `b17f211c6ad71db46ec5f5a5bc419df827410d96`, gleicher App-Code) hatte beim letzten Nachsehen „Übersetzungen und Proxy“ grün, „App bauen (Blattkunde)“ noch in der Warteschlange.
 - Zustellung der Mitteilungen, Anruf-Knöpfe und Lichtmesser am Gerät; Speichertests laufen nur unter iOS.
 - Wartet auf Fotos: Giftseite, Wochenstreifen (auch große Schrift und dunkel), Frage nach dem Gießen, Ergebnis mit neuer Fotohöhe.
+
+# 28.12., Funktion nach Lauf 2
+
+Stand `d651f7e5f1f3903f2df9241ad81cc594bc807734` gegen `0042579221a05ec039855e2252c9cefcaeea17bd`. Gelesen: alle geänderten Quellen, Ansichten, Texte und Tests. Unter Linux nachgerechnet: Satzprüfung, Winter. `scripts/check_strings.py`: „Übersetzungen OK“.
+
+**Urteil: Funktion bestanden, Bau noch offen. 0 schwer, 0 mittel, 7 klein (T1–T7).** T1 und T2 sollten vor der Veröffentlichung behoben werden. Beim Lesen kein Typfehler gefunden; das ersetzt keinen Bau.
+
+## 1. Je Punkt
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 | bestanden, Rest T1, T2, T4 | Unsicher: Gift-Satz, Quelle und Tipp immer leer (`shownToxicity`, `shown`); fester Satz `tox.unsure` fett im Giftfeld |
+| N2 | bestanden | BR, MX, AU, SG, ZA, GR, PT, TR in allen Monaten 7 Tage; AT, US, ES im Winter 11; NZ Mai bis August 11. 60.000 Zufallstermine gegen ein eigenes Modell: 0 Abweichungen |
+| R1 | bestanden für Tipp und Gift-Satz (0 von 29 Ess- und Heilsätzen bleiben), Merkmale siehe T4 | eigene Messung |
+| R2 | bestanden | 0800 722 6001; Auszüge von 2025/2026 nennen sie weiter |
+| R3 | bestanden | `testWarningsStay` |
+| R4 | bestanden für „Ungiftig für Katzen“, Rest T3 | `testMixedLevelsKeepOnlyWarnings` |
+| R5 | bestanden (gelesen) | `LastWateredQuestion` an beiden Stellen, jüngerer Eintrag gilt; Antippen ungetestet |
+| R6 | bestanden | `water.own` erscheint nur, solange der Aufschlag gilt |
+| R7 | bestanden | Datum und Text in Code und 8 Sprachen weg |
+| R8 | bestanden | nidirect, Auszug: Hausarzt oder dessen Notdienst, sonst Notaufnahme. Mein früherer Einwand ist damit erledigt |
+
+## 2. Eigene Sätze (N1)
+
+132 Sätze in acht Sprachen, vor dem Lesen des neuen Codes geschrieben: 36 Entwarnungen, 29 Essen oder Heilen, 67 harmlose. Sie sind umschrieben, nicht direkt.
+
+| Feld | heikle bleiben stehen (von 65) | harmlose verloren (von 67) |
+|---|---|---|
+| Unsicher: Gift-Satz, Quelle, Tipp | 0 (Feld immer leer) | entfällt |
+| Unsicher: Pflege | 0 | 26, davon viele keine Pflegesätze; siehe T1 |
+| Unsicher: Merkmale, Doppelgänger | 13 | 0 |
+| Sicher, eine Stufe giftig: Merkmale, Pflege, Doppelgänger | 13 | 0 |
+| Sicher, eine Stufe giftig: Tipp / Gift-Satz | 4 / 4 | 26 / Feld nur für Warnungen |
+| Doktor | 34 (6 Entwarnung, 28 Essen oder Heilen) | 0 |
+
+**Antworten:**
+- **Direkte falsche Entwarnung** („ungiftig“, „essbar“, „für Katzen in Ordnung“) bei unsicherer Pflanze: in keinem geprüften Satz stehen geblieben. Übrig sind Randformen wie „Der Milchsaft ist verträglich“, „The sap does not irritate skin“, „Berries are sweet and good for jam“.
+- **Fester Warnsatz:** steht dann immer, fett, als erster Satz im Giftfeld ganz oben, auf der Ergebnisseite und bei der gesicherten Pflanze. Er steht nicht direkt neben Merkmalen und Doppelgängern, die weiter unten kommen. Im Doktor gibt es ihn nicht; auf dem Doktor-Ergebnis stehen „sofort Hilfe holen“ und die Nummern, auf der Seite des gesicherten Falls nicht.
+- **Harmlose Pflegesätze:** gehen bei unsicherer Bestimmung verloren (T1), bei sicherer nur im Tipp.
+
+## 3. Kleine Mängel
+
+Die Beispiele zu T1, T2, T3, T5 und T6 habe ich gezielt nach dem Lesen der Muster geschrieben. Wie oft die KI so schreibt, ist nicht gemessen.
+
+| Nr. | Mangel | Lösung und Test |
+|---|---|---|
+| T1 | **Unsicher: übliche kurze Pflegeangaben verschwinden.** 29 von 41 fallen weg: „18 bis 24 °C“ in allen Sprachen, „Nicht unter 12 °C“, „Zimmertemperatur“, „Every two weeks from March to September“, „Durchlässig, mit Perlit“, „Semisombra“, „Półcień“. Die Zeile Temperatur fehlt dann oft ganz. Kein Schaden, aber bei jeder Bestimmung „wahrscheinlich“ möglich | In Pflegefeldern `.uncertain` statt `.uncertainCare` (dort blieben alle 67 harmlosen stehen), oder Zahlen mit °C/°F, Zeitabstände, Monate und Halbschatten je Sprache ergänzen. Der Test prüft `careLines` nur mit `.uncertain`, nicht mit `.uncertainCare`; darum fiel es nicht auf |
+| T2 | **Unsicher: Umkehrschluss beim Doppelgänger.** „Nur der Doppelgänger ist giftig“, „Unlike this plant, dieffenbachia is toxic“ bleiben in allen 8 Sprachen (12 von 12) und sagen: diese hier nicht. Die Anweisung bevorzugt Doppelgänger mit anderer Giftigkeit, verlangt aber einen sichtbaren Unterschied. Oben steht „wie giftig behandeln“, darum klein | Bei unsicherer Bestimmung Giftsätze auch beim Doppelgänger weglassen, wie bei den Merkmalen. Der Test verlangt derzeit das Gegenteil |
+| T3 | Sicher, Stufe giftig oder unbekannt: Verneinte Folgen gelten als Warnung und bleiben: „Keine Vergiftungen bekannt“, „Reizt die Haut nicht“, „No causa problemas“ (12 von 12). Die Stufe daneben stimmt | verneinte Folgen wie „nicht giftig“ behandeln |
+| T4 | Merkmale: Randformen bleiben (13 von 65), dazu „nicht reizend“, „keine Vergiftungen bekannt“, „hautfreundlich“ | „reiz“, „vergift“, „irrit“, „vertr(ä)g“ in Merkmalen sperren |
+| T5 | Doktor: „Haushaltsspiritus“, „haushaltsübliches Spülmittel“, „household soap“, „Bissspuren von einer Katze“ fallen weg, weil „Haushalt“ und „Katze“ als Entwarnungsthema gelten. Ein Schritt gegen Schädlinge kann so fehlen | „Haushalts…“ und „household soap/scissors“ ausnehmen; Tiere nur zusammen mit einer Entwarnung sperren |
+| T6 | Doktor: „You can still eat the healthy leaves“, „Healthy fruit is fine to eat“ bleiben (7 von 11), obwohl der Name nur geschätzt ist | Sätze mit „essen“ über Blätter, Früchte, Ernte sperren; „Schnecken haben Löcher gefressen“ bleibt |
+| T7 | Ladentext verspricht „die Nummern für den Notfall in Ihrem Land“. Für Länder ohne Eintrag (NO, IS, LI, JP) zeigt die App keine Nummer | „in vielen Ländern“, oder in diesen Ländern nicht anbieten |
+
+## 4. Länderliste und Richtwert (N2)
+
+- Die Liste ist vernünftig: Wo der Winter mild oder trocken ist, gibt es keinen Aufschlag. ES, IT, JP und US haben milde Gegenden (Florida, Kanaren); dort höchstens 4 Tage später bei 7 Tagen, mit dem Hinweis auf die Fingerprobe. Kein Mangel.
+- Der Richtwert ist klar: „Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher.“ Die Mitteilung sagt „Erde prüfen“.
+
+## 5. Geänderte Tests
+
+- **Berechtigt:** AU und BR im Winter 7 statt 11; BR mit Nummer; bei unsicherer Bestimmung ganzer Gift-Satz weg (strenger, die Stufe „giftig“ bleibt geprüft); Doktor auf neue Regel; Beispielantworten in 8 Sprachen bleiben gleich (neu).
+- **Etwas abgeschwächt:** „Not safe for cats.“ wurde durch „Not safe for cats: causes vomiting.“ ersetzt. Der Bauer nennt es offen. Die Stufe im Giftfeld bleibt, darum kein eigener Mangel.
+- Kein Test entfernt. R5 (Antippen), R6, R7 und R8 ohne Test.
+
+## 6. Giftnummern: verspricht die App zu viel?
+
+Nein, bis auf T7. In den App-Texten (de, en) und im Ladentext fand ich kein „geprüft“, „amtlich“ oder Datum. Der Code-Kommentar sagt offen „Such-Auszug“. Weiter gilt: Weder Bauer noch Prüfer hat eine Seite selbst gelesen; vor der Veröffentlichung jede einmal öffnen.
+
+## 7. Nicht prüfbar
+
+- Bau und Tests: Lauf 52206065500 (Commit `936ae3adf2a014fea37808cdb9bd131d887fa58b`, gleicher App-Code) lief beim letzten Nachsehen noch: „Übersetzungen und Proxy“ grün, „Vorrang GainPlate abwarten“ wartet, der App-Bau hatte nicht begonnen.
+- Oberfläche, `FlowTests` und `BlattkundeTests` hat noch kein Compiler übersetzt.
+- Wartet auf Fotos: Giftfeld bei unsicherer Bestimmung, Vergiftungs-Seite ohne Datum, Winter-Satz mit `water.own` bei großer Schrift, Frage nach dem Gießen im Beleg.
+- Verlorene Funktionen: keine, außer den Pflegezeilen aus T1.
