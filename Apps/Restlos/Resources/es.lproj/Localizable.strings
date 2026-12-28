@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Carne, pescado y huevos crudos: vale la fecha del envase. Después de la fecha de caducidad no comerlos, aunque parezcan buenos.";
 "pantry.edit" = "Editar";
 "pantry.edit.date" = "Consumir antes de";
+"pantry.edit.date.hint" = "Abre el calendario para cambiar la fecha.";
 "pantry.edit.note" = "Restlos estimó la fecha a partir de la foto. Puedes poner la fecha del envase.";
 "common.done" = "Listo";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Todo aguanta todavía";
 "home.title.expired" = "Caducado: %@";
 "home.title.todayExpired" = "Hoy: %@ · caducado: %@";
+"home.headline.empty" = "Nevera vacía";
+"home.headline.today.one" = "Hoy: 1 cosa";
+"home.headline.today.n" = "Hoy: %d cosas";
+"home.headline.expired.one" = "Caducado: 1 cosa";
+"home.headline.expired.n" = "Caducadas: %d cosas";
+"home.headline.soon.one" = "Pronto: 1 cosa";
+"home.headline.soon.n" = "Pronto: %d cosas";
 "home.sub.empty" = "Basta una foto: Restlos ve lo que hay y propone tres recetas.";
 "home.sub.cook" = "Una foto y luego tres recetas que gastan eso primero.";
 "home.sub.fine" = "Hoy no hay que gastar nada. Una foto igualmente trae tres ideas.";

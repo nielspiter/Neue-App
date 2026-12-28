@@ -5,8 +5,8 @@ import PhotoCore
 
 /// Gerettet, Lauf 5 „Küchentisch“ (D29, Übernahme 1/2, Verbesserung 7): Monat als Oberzeile, Titel New York, grüner
 /// Block mit großer Zahl (New York fett, Grün), „≈ 41 € nicht weggeworfen · Schätzung“ in einer Zeile, Balken „23 von 30“
-/// und „Noch 7 bis zu deinem Monatsziel“; rechts das Glas mit Füllstand. Darunter die Woche als Balken mit Serie,
-/// dann die Abzeichen als Medaillen. Weggeworfenes steht klein ganz unten.
+/// und „Noch 7 bis zu deinem Monatsziel“; rechts das Glas mit Füllstand. Darunter die Abzeichen als Medaillen (Lauf 14,
+/// N2: vor der Woche), dann die Woche mit Serie. Weggeworfenes steht klein ganz unten.
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
@@ -32,8 +32,11 @@ struct ProgressScreen: View {
                         Text(T("progress.rescued.empty")).font(.subheadline).foregroundStyle(Kitchen.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    weekCard
+                    // Lauf 14 (N2): Abzeichen vor der Woche: In Ruhelage stehen Medaillen und Namen ganz über der Leiste
+                    // (vorher Namen bei y ≈ 800 unter der Leiste); die Woche darunter blendet weich aus.
                     badgeSection
+                        .padding(.top, 8)
+                    weekCard
                         .padding(.top, 8)
                     smallPrint
                         .padding(.top, 8)

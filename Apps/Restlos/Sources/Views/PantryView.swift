@@ -49,8 +49,14 @@ struct AddPantryItemSheet: View {
 enum UseByLabel {
     static let quickDays: [Int] = [1, 3]
     /// Kopfzeile, Bild mit Name, Menge, Datum, Knöpfe, Hinweis: so hoch wie der Inhalt. Lauf 10 (K10): 410 statt 470
-    /// (eine Zeile weniger, vorher rund 100 pt leer unter dem Hinweis).
-    static let sheetHeight: CGFloat = 410
+    /// (eine Zeile weniger, vorher rund 100 pt leer unter dem Hinweis). Lauf 14 (N12): 426, unter dem Hinweis vorher nur
+    /// rund 17 pt bis zur Kante (34 px im Bild), jetzt rund 33 pt.
+    static let sheetHeight: CGFloat = 426
+
+    /// Lauf 14 (N12): Datum klein unter „Heute“ („28. Dez.“), ohne Jahr.
+    static func shortDate(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated))
+    }
 
     /// Lauf 10 (K10): Stand eines Vorrats beim Öffnen des Blatts (für „Abbrechen“).
     struct Snapshot: Equatable {
@@ -101,6 +107,8 @@ struct EditPantryItemSheet: View {
     @Bindable var item: PantryItem
     /// Lauf 10 (K10): Stand beim Öffnen, für „Abbrechen“.
     @State private var original: UseByLabel.Snapshot?
+    /// Lauf 14 (N12): Kalender unter „Verbrauchen bis“ aufgeklappt.
+    @State private var showCalendar = false
 
     var body: some View {
         NavigationStack {
@@ -124,23 +132,50 @@ struct EditPantryItemSheet: View {
                             .foregroundStyle(Kitchen.ink)
                         TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
                             .multilineTextAlignment(.trailing)
-                        amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
-                        amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
+                        // Lauf 14 (N12): − / + nur, wenn sich die Menge überhaupt zählen lässt (`AmountStep.canStep`);
+                        // „1 Schale“ zeigte zwei gleich blasse Tasten (≈ 1,5:1), die beide nichts taten.
+                        if AmountStep.canStep(item.amount) {
+                            amountButton("minus", label: T("pantry.edit.amount.less"), delta: -1)
+                            amountButton("plus", label: T("pantry.edit.amount.more"), delta: 1)
+                        }
                     }
                 }
                 SwiftUI.Section {
-                    // Lauf 10 (K10): das Datum nur einmal (in der Auswahl rechts); links „Verbrauchen bis“ und darunter in
-                    // Worten „Heute“, „In 3 Tagen“ (ohne das Datum noch einmal in Klammern).
-                    DatePicker(selection: $item.useBy, displayedComponents: .date) {
-                        VStack(alignment: .leading, spacing: 2) {
+                    // Lauf 10 (K10): das Datum nur einmal. Lauf 14 (N12): „Verbrauchen bis“ links, rechts in Worten „Heute“
+                    // mit dem Datum klein darunter (vorher „28.12.2026“ in der Auswahl und „Heute“ links doppelt). Tippen
+                    // klappt den Kalender darunter auf.
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { showCalendar.toggle() }
+                    } label: {
+                        HStack(spacing: 10) {
                             Text(T("pantry.edit.date"))
                                 .foregroundStyle(Kitchen.ink)
-                            Text(UseByLabel.words(for: item.useBy))
-                                .font(.footnote.weight(UseByLabel.isUrgent(item.useBy) ? .semibold : .regular))
-                                .foregroundStyle(UseByLabel.isUrgent(item.useBy) ? Kitchen.today : Kitchen.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                            Spacer(minLength: 8)
+                            VStack(alignment: .trailing, spacing: 1) {
+                                Text(UseByLabel.words(for: item.useBy))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(UseByLabel.isUrgent(item.useBy) ? Kitchen.today : Kitchen.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                Text(UseByLabel.shortDate(item.useBy))
+                                    .font(.caption)
+                                    .foregroundStyle(Kitchen.secondary)
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Kitchen.neutralFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint(T("pantry.edit.date.hint"))
+                    if showCalendar {
+                        DatePicker(T("pantry.edit.date"), selection: $item.useBy, displayedComponents: .date)
+                            .datePickerStyle(.graphical)
+                            .labelsHidden()
+                            .tint(Kitchen.ink)
                     }
                     // Lauf 7 (E14): schnelle Knöpfe +1 / +3 Tage.
                     HStack(spacing: 8) {
@@ -230,18 +265,20 @@ struct EditPantryItemSheet: View {
                 Haptics.tick()
             }
         } label: {
+            // Lauf 14 (N12): aktive Taste in Textfarbe auf der Kapselfläche; gesperrte nur als feiner Ring mit
+            // Platzhalter-Grau (vorher beide in Textfarbe mit 40 % Deckkraft, kaum zu unterscheiden).
             Image(systemName: symbol)
                 .font(.footnote.weight(.bold))
-                .foregroundStyle(Kitchen.ink)
+                .foregroundStyle(next == nil ? Kitchen.placeholder : Kitchen.ink)
                 .frame(width: 32, height: 32)
-                .background(Kitchen.neutralFill, in: Circle())
+                .background(next == nil ? Color.clear : Kitchen.neutralFill, in: Circle())
+                .overlay { Circle().strokeBorder(next == nil ? Kitchen.line : Color.clear, lineWidth: 1) }
                 .frame(width: 40, height: 44)
                 .contentShape(Rectangle())
         }
         // In einer Zeile des Formulars: jeder Knopf einzeln antippbar, nicht die ganze Zeile.
         .buttonStyle(.borderless)
         .disabled(next == nil)
-        .opacity(next == nil ? 0.4 : 1)
         .accessibilityLabel(label)
     }
 }
@@ -253,6 +290,11 @@ enum AmountStep {
     /// Lauf 13 (M12-Rest): Einheiten, die in der Mehrzahl gleich bleiben („1 kg“ → „2 kg“, „1 Bund“ → „2 Bund“).
     static let sameInPlural: Set<String> = ["g", "kg", "mg", "ml", "cl", "dl", "l", "liter", "gramm", "kilo", "x", "el", "tl",
                                             "stück", "stk", "bund", "becher", "pfund", "oz", "lb", "pck", "pkg"]
+
+    /// Lauf 14 (N12): − oder + täte etwas (sonst stehen die Tasten gar nicht da).
+    static func canStep(_ amount: String) -> Bool {
+        step(amount, by: 1) != nil || step(amount, by: -1) != nil
+    }
 
     static func step(_ amount: String, by delta: Int) -> String? {
         let trimmed: String = amount.trimmingCharacters(in: .whitespaces)

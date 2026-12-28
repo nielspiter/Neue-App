@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Vlees, vis en rauwe eieren: de datum op de verpakking geldt. Na „te gebruiken tot” niet meer eten, ook als het er nog goed uitziet.";
 "pantry.edit" = "Bewerken";
 "pantry.edit.date" = "Te gebruiken tot";
+"pantry.edit.date.hint" = "Opent de kalender om de datum te wijzigen.";
 "pantry.edit.note" = "Restlos heeft de datum geschat op basis van de foto. Vul gerust de datum van de verpakking in.";
 "common.done" = "Gereed";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Alles is nog goed";
 "home.title.expired" = "Over de datum: %@";
 "home.title.todayExpired" = "Vandaag: %@ · over de datum: %@";
+"home.headline.empty" = "Koelkast leeg";
+"home.headline.today.one" = "Vandaag op: 1 ding";
+"home.headline.today.n" = "Vandaag op: %d dingen";
+"home.headline.expired.one" = "Over datum: 1 ding";
+"home.headline.expired.n" = "Over datum: %d dingen";
+"home.headline.soon.one" = "Snel op: 1 ding";
+"home.headline.soon.n" = "Snel op: %d dingen";
 "home.sub.empty" = "Eén foto is genoeg: Restlos ziet wat er is en stelt drie recepten voor.";
 "home.sub.cook" = "Eén foto, dan drie recepten die juist dat eerst opmaken.";
 "home.sub.fine" = "Vandaag hoeft niets op. Een foto geeft toch drie ideeën.";

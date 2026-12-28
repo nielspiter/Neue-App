@@ -22,6 +22,44 @@ Stand Lauf 13 (Funktion). App-seitig ist nichts Bekanntes offen; offen ist nur, 
   nannte es frei) und „panieren“ im Schritt zählt nicht mehr (AC4); beides zur sicheren bzw. vom Prüfer verlangten Seite,
   bei Bedarf umkehren.
 
+## Prüfrunde 28.12., Lauf 14 Design
+
+Grundlage: Design-Nachprüfung Lauf 13 (Bilder 5d3517ac3 aus 09ea5b2ec, Noten 8 · 8 · 7,5 · 8,5 · 6,5), Kern-Befund,
+N1–N4, N6, N7, N12, Dunkel. Kern unverändert, kein CI-Lauf angestoßen, an der Erkennung (FoodWords/Pantry) nichts geändert.
+
+### Geändert
+- **Kern-Befund, N1, N3, N4** Statt harter Kante überall derselbe sanfte Verlauf: `KitchenBottomFade` 44 pt (vorher 40 mit
+  steiler 12-pt-Kante auf 92 %), Deckkraft 0 · 0,2 · 0,5 · 0,8 · 1 (`opacities`, Sprung je Viertel höchstens 0,3,
+  `maxStep`). Gilt über dem Knopf (Start, Rezept, Ergebnis) und über der Leiste: `KitchenBarEdge.height` 44 statt 16
+  (Gerettet, Rezepte, Einkauf). Weil der Bereich per `safeAreaInset` so hoch ist wie der Verlauf, steht ganz unten beim
+  Scrollen der letzte Inhalt vollständig darüber. `Kitchen.barClearance` als Gesamtmaß 124 (64 + 44 + 16).
+- **N2** Gerettet: Abzeichen vor dem Wochenblock (Medaillen und Namen in Ruhelage ganz über der Leiste), Woche danach.
+- **N6** Fächer: Sortierung nach Tag, dann Name, dann Datum (`FridgeShelf.comesFirst`); vorher nach Uhrzeit, die beim
+  Anlegen der Beispieldaten zufällig war (Feta/Cherrytomaten hell und dunkel vertauscht).
+- **N7** Start-Überschrift eine Zeile: `HomeHeadline.options` liefert kurz mit höchstens zwei Namen („Heute: Reis,
+  Spinat“, sonst „+1“) und als Ausweich die Zahl („Heute weg: 2 Sachen“, 7 neue Schlüssel `home.headline.*`, 8 Sprachen
+  höchstens 22 Zeichen). `KitchenHeader.oneLine(short:)` wählt per `ViewThatFits`; erst bei sehr großer Schrift bricht
+  die Zahl um (nie abgeschnitten); VoiceOver liest die Fassung mit Namen. Knopf „Daraus etwas kochen“ mit Pfanne
+  (`frying.pan`), leerer Kühlschrank behält die Kamera. `Pantry.homeTitle` unverändert (Tests der Bedeutung).
+- **N12** Bearbeiten: − / + nur bei zählbarer Menge (`AmountStep.canStep`; „1 Schale“ zeigt keine Tasten mehr), aktive
+  Taste in Textfarbe auf Kapselfläche, gesperrte als feiner Ring in Platzhalter-Grau (statt 40 % Deckkraft). Datum:
+  links „Verbrauchen bis“, rechts „Heute“ mit kleinem Datum ohne Jahr (`UseByLabel.shortDate`), Tippen klappt den
+  Kalender (`.graphical`) darunter auf (neuer Schlüssel `pantry.edit.date.hint`). Blatt 426 statt 410 pt (unten rund
+  33 statt 17 pt Luft).
+- **Dunkel** Nebentext #CFC3B2 statt #C2B5A3 (`Kitchen.darkSecondaryHex`): 9,5:1 auf der Karte, 8,2:1 auf der Bildfläche.
+
+### Tests
+- Neu: `testLauf14DesignSoftFadeEverywhere`, `…BadgesBeforeWeek`, `…HeadlineOneLine`, `…SoonShelfStableOrder`,
+  `…EditSheet`, `…DarkSecondaryBrighter`.
+- Angepasst mit Kommentar: `testLauf12DesignBarEdgeOnScrollViews` (`KitchenBarEdge.height` 16 → = `fade`),
+  `testLauf12DesignHomeDockAndEdge` (`edgeHeight`/`edgeOpacity` entfallen → `maxStep` ≤ 0,3).
+
+### Offen
+- **Bild nötig:** Verlauf in Ruhelage (3-start, 5-fortschritt, 4-rezept, 9-ergebnis), einzeilige Überschrift (DE: mit
+  Beispieldaten passt „Heute: Reis vom Vortag, Spinat“ nicht → „Heute weg: 2 Sachen“), aufgeklappter Kalender im Blatt
+  (Blatt bleibt 426 pt hoch, Formular scrollt) an den nächsten Bildern prüfen.
+- N5, N8–N11 betreffen den Kern (nicht geändert).
+
 ## Prüfrunde 28.12., Lauf 13
 
 Grundlage: Nachprüfung Lauf 11/12 Funktion (AC1–AC6, AA4-/AA6-Rest, M12-Rest, Fleischwörter), Stand 1e94299ed (CI grün,

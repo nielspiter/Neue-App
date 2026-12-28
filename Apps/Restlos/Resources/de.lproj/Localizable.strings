@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Fleisch, Fisch und rohe Eier: Das Datum auf der Packung gilt. Nach „zu verbrauchen bis“ nicht mehr essen, auch wenn es noch gut aussieht.";
 "pantry.edit" = "Bearbeiten";
 "pantry.edit.date" = "Verbrauchen bis";
+"pantry.edit.date.hint" = "Öffnet den Kalender zum Ändern des Datums.";
 "pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
 "common.done" = "Fertig";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Alles hält noch";
 "home.title.expired" = "Abgelaufen: %@";
 "home.title.todayExpired" = "Heute: %@ · abgelaufen: %@";
+"home.headline.empty" = "Kühlschrank leer";
+"home.headline.today.one" = "Heute weg: 1 Sache";
+"home.headline.today.n" = "Heute weg: %d Sachen";
+"home.headline.expired.one" = "Abgelaufen: 1 Sache";
+"home.headline.expired.n" = "Abgelaufen: %d Sachen";
+"home.headline.soon.one" = "Bald weg: 1 Sache";
+"home.headline.soon.n" = "Bald weg: %d Sachen";
 "home.sub.empty" = "Ein Foto genügt: Restlos erkennt, was da ist, und schlägt drei Rezepte vor.";
 "home.sub.cook" = "Ein Foto, dann drei Rezepte, die genau das zuerst verbrauchen.";
 "home.sub.fine" = "Nichts muss heute weg. Ein Foto bringt trotzdem drei Ideen.";

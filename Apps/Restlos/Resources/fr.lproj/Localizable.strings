@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Viande, poisson et œufs crus : la date sur l'emballage fait foi. Après la date limite, ne plus manger, même si ça a l'air bon.";
 "pantry.edit" = "Modifier";
 "pantry.edit.date" = "À consommer avant";
+"pantry.edit.date.hint" = "Ouvre le calendrier pour changer la date.";
 "pantry.edit.note" = "Restlos a estimé la date d'après la photo. Tu peux saisir celle de l'emballage.";
 "common.done" = "Terminé";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Tout se garde encore";
 "home.title.expired" = "Date dépassée : %@";
 "home.title.todayExpired" = "Aujourd'hui : %@ · date dépassée : %@";
+"home.headline.empty" = "Frigo vide";
+"home.headline.today.one" = "À finir : 1 produit";
+"home.headline.today.n" = "À finir : %d produits";
+"home.headline.expired.one" = "Périmé : 1 produit";
+"home.headline.expired.n" = "Périmés : %d produits";
+"home.headline.soon.one" = "Bientôt : 1 produit";
+"home.headline.soon.n" = "Bientôt : %d produits";
 "home.sub.empty" = "Une photo suffit : Restlos voit ce qu'il y a et propose trois recettes.";
 "home.sub.cook" = "Une photo, puis trois recettes qui utilisent justement cela d'abord.";
 "home.sub.fine" = "Rien ne doit partir aujourd'hui. Une photo donne quand même trois idées.";

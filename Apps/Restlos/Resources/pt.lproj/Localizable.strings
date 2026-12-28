@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Carne, peixe e ovos crus: vale a data da embalagem. Depois da data «consumir até» não comer, mesmo que ainda pareça bom.";
 "pantry.edit" = "Editar";
 "pantry.edit.date" = "Consumir até";
+"pantry.edit.date.hint" = "Abre o calendário para alterar a data.";
 "pantry.edit.note" = "O Restlos estimou a data a partir da foto. Pode introduzir a data da embalagem.";
 "common.done" = "Concluído";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Ainda dura tudo";
 "home.title.expired" = "Fora do prazo: %@";
 "home.title.todayExpired" = "Hoje: %@ · fora do prazo: %@";
+"home.headline.empty" = "Frigorífico vazio";
+"home.headline.today.one" = "Hoje: 1 coisa";
+"home.headline.today.n" = "Hoje: %d coisas";
+"home.headline.expired.one" = "Caducado: 1 coisa";
+"home.headline.expired.n" = "Caducadas: %d coisas";
+"home.headline.soon.one" = "Em breve: 1 coisa";
+"home.headline.soon.n" = "Em breve: %d coisas";
 "home.sub.empty" = "Basta uma foto: o Restlos vê o que há e sugere três receitas.";
 "home.sub.cook" = "Uma foto e depois três receitas que gastam isso primeiro.";
 "home.sub.fine" = "Hoje nada tem de ser gasto. Uma foto traz na mesma três ideias.";

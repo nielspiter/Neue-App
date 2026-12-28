@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Meat, fish and raw eggs: the date on the pack counts. Don't eat them after the use-by date, even if they still look fine.";
 "pantry.edit" = "Edit";
 "pantry.edit.date" = "Use by";
+"pantry.edit.date.hint" = "Opens the calendar to change the date.";
 "pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
 "common.done" = "Done";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Everything keeps for now";
 "home.title.expired" = "Past its date: %@";
 "home.title.todayExpired" = "Today: %@ · past its date: %@";
+"home.headline.empty" = "Fridge is empty";
+"home.headline.today.one" = "Use today: 1 item";
+"home.headline.today.n" = "Use today: %d items";
+"home.headline.expired.one" = "Past date: 1 item";
+"home.headline.expired.n" = "Past date: %d items";
+"home.headline.soon.one" = "Use soon: 1 item";
+"home.headline.soon.n" = "Use soon: %d items";
 "home.sub.empty" = "One photo is enough: Restlos sees what's there and suggests three recipes.";
 "home.sub.cook" = "One photo, then three recipes that use exactly that up first.";
 "home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";

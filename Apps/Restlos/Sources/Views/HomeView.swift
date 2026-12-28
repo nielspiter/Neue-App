@@ -28,6 +28,47 @@ enum HomeRecommendation {
     }
 }
 
+/// Lauf 14 (N7): Überschrift des Starts in einer Zeile. Zuerst kurz mit Namen („Heute: Reis, Spinat“, höchstens zwei,
+/// sonst „+2“); passt das nicht in eine Zeile, die Zahl („Heute weg: 2 Sachen“, 8 Sprachen kurz). Erst bei sehr großer
+/// Schrift darf die Zahl umbrechen (nie abgeschnitten). Wer was ist, zeigt das Fach direkt darunter. Getestet.
+enum HomeHeadline {
+    /// Symbol im Knopf „Daraus etwas kochen“: Pfanne statt Kamera (die Kamera blieb mehrdeutig: Foto oder Kochen?).
+    static let cookSymbol: String = "frying.pan"
+    /// Höchstens so viele Namen in der kurzen Überschrift.
+    static let nameLimit: Int = 2
+
+    /// „Reis, Spinat“, „Reis, Spinat +1“.
+    static func names(_ names: [String]) -> String {
+        let shown: String = names.prefix(nameLimit).joined(separator: ", ")
+        return names.count > nameLimit ? shown + " +\(names.count - nameLimit)" : shown
+    }
+
+    /// Erst die Fassung mit Namen, dann die mit der Zahl (gleiche Bedeutung, kürzer).
+    static func options(_ open: [PantryItem], now: Date = .now, calendar: Calendar = .current) -> (named: String, short: String) {
+        let items: [PantryItem] = open.filter(\.isOpen)
+        if items.isEmpty { return (T("home.title.empty"), T("home.headline.empty")) }
+        let today: [String] = Pantry.todayNames(items, now: now, calendar: calendar)
+        let expired: [String] = Pantry.expiredNames(items, now: now, calendar: calendar)
+        if !today.isEmpty && !expired.isEmpty {
+            return (T("home.title.todayExpired", names(today), names(expired)), count("today", today.count + expired.count))
+        }
+        if !today.isEmpty { return (T("home.title.today", names(today)), count("today", today.count)) }
+        if !expired.isEmpty { return (T("home.title.expired", names(expired)), count("expired", expired.count)) }
+        let soon: [String] = Pantry.urgentNames(items, now: now, calendar: calendar)
+        if !soon.isEmpty { return (T("home.title.soon", names(soon)), count("soon", soon.count)) }
+        return (T("home.title.fine"), T("home.title.fine"))
+    }
+
+    /// „Heute weg: 1 Sache“, „Heute weg: 2 Sachen“ (Schlüssel einzeln ausgeschrieben, damit `check_strings.py` sie prüft).
+    static func count(_ kind: String, _ n: Int) -> String {
+        switch kind {
+        case "expired": return n == 1 ? T("home.headline.expired.one") : T("home.headline.expired.n", n)
+        case "soon": return n == 1 ? T("home.headline.soon.one") : T("home.headline.soon.n", n)
+        default: return n == 1 ? T("home.headline.today.one") : T("home.headline.today.n", n)
+        }
+    }
+}
+
 /// Lauf 7 (E4): Text hinter dem ⓘ am Fach „Hat Zeit“: Schätzung, Tippen, „Mindestens haltbar“ oder „zu verbrauchen“.
 enum HomeInfo {
     static var text: String {
@@ -165,6 +206,7 @@ struct HomeView: View {
                 }
                 .padding(.vertical, -10)
             }
+            .oneLine(short: headline.short)
             Text(subtitle)
                 .font(.subheadline)
                 .foregroundStyle(Kitchen.secondary)
@@ -176,21 +218,25 @@ struct HomeView: View {
     /// Hauptknopf 56 pt, 20 pt Rand, schwebt über der Menüleiste; der Inhalt läuft weich darunter aus.
     private var scanButton: some View {
         Button(action: onScan) {
-            Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: "camera")
+            // Lauf 14 (N7): „Daraus etwas kochen“ mit Pfanne (`HomeHeadline.cookSymbol`); leer bleibt die Kamera (Foto).
+            Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: items.isEmpty ? "camera" : HomeHeadline.cookSymbol)
         }
         // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
         .buttonStyle(KitchenPrimaryButtonStyle(compact: true))
         .accessibilityHint(T("home.cook.hint"))
         .padding(.horizontal, Kitchen.edge)
-        // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt).
+        // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt,
+        // Lauf 14: 44 pt sanft ohne Kante).
         .padding(.top, KitchenBottomFade.fade)
         // Lauf 10 (K2): an die Menüleiste angedockt (4 pt) statt als zweite schwebende Ebene 12 pt darüber.
         .padding(.bottom, Kitchen.dockGap)
         .background { KitchenBottomFade() }
     }
 
-    /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides (`Pantry.homeTitle`, getestet).
-    private var title: String { Pantry.homeTitle(items) }
+    /// „Heute: Spinat“, „Abgelaufen: Reis“ oder beides. Lauf 14 (N7): kurz in einer Zeile (`HomeHeadline`, getestet);
+    /// `Pantry.homeTitle` bleibt für Mitteilungen und Tests der Bedeutung.
+    private var headline: (named: String, short: String) { HomeHeadline.options(items) }
+    private var title: String { headline.named }
 
     /// D6: Der Titel nennt die Namen schon; der Untertitel wiederholt sie nicht (`Pantry.homeSubtitle`, getestet).
     private var subtitle: String { Pantry.homeSubtitle(items) }

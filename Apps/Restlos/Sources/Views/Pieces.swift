@@ -287,6 +287,8 @@ struct KitchenHeader<Trailing: View>: View {
     let overline: String?
     let title: String
     let trailing: Trailing
+    /// Lauf 14 (N7): gesetzt über `oneLine(short:)`.
+    private var shortTitle: String?
 
     init(overline: String? = nil, title: String, @ViewBuilder trailing: () -> Trailing) {
         self.overline = overline
@@ -306,12 +308,33 @@ struct KitchenHeader<Trailing: View>: View {
                 Spacer(minLength: 8)
                 trailing
             }
-            Text(title)
+            if let shortTitle {
+                // Lauf 14 (N7): eine Zeile: erst `title`, sonst `shortTitle`; erst bei sehr großer Schrift umbrechen.
+                ViewThatFits(in: .horizontal) {
+                    Text(title).lineLimit(1)
+                    Text(shortTitle).lineLimit(1)
+                    Text(shortTitle).fixedSize(horizontal: false, vertical: true)
+                }
                 .font(Kitchen.serifLarge)
                 .foregroundStyle(Kitchen.ink)
-                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(title)
                 .accessibilityAddTraits(.isHeader)
+            } else {
+                Text(title)
+                    .font(Kitchen.serifLarge)
+                    .foregroundStyle(Kitchen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
         }
+    }
+
+    /// Lauf 14 (N7): kürzere Fassung, falls `title` nicht in eine Zeile passt (nur der Start nutzt das).
+    func oneLine(short: String) -> Self {
+        var copy = self
+        copy.shortTitle = short
+        return copy
     }
 }
 

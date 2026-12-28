@@ -37,7 +37,10 @@ enum Kitchen {
     static let uiInk = uiDynamic(0x2B2118, 0xF6EFE4)
     /// Text 1 und Symbole: Espresso (dunkel helles Creme).
     static let ink = Color(uiColor: uiInk)
-    static let uiSecondary = uiDynamic(0x6E645A, 0xC2B5A3)
+    /// Lauf 14 (Dunkel): dunkel #CFC3B2 statt #C2B5A3 („noch 1 Tag“ auf den dunkelbraunen Karten wirkte grenzwertig):
+    /// 9,5:1 auf der Karte #241E18, 8,2:1 auf der Bildfläche #33291F (vorher 8,2 bzw. 7,1; `darkSecondaryHex`, getestet).
+    static let darkSecondaryHex: UInt32 = 0xCFC3B2
+    static let uiSecondary = uiDynamic(0x6E645A, darkSecondaryHex)
     /// Nebentext warmgrau, mindestens 4,5:1 auf Grund, Karte und Bildfläche (Verbesserung 4, getestet).
     static let secondary = Color(uiColor: uiSecondary)
     /// Platzhalter in Feldern, dunkler als iOS-Standard (D27: mindestens so kräftig wie #8E8E93).
@@ -78,7 +81,8 @@ enum Kitchen {
     static let buttonHeight: CGFloat = 56
     /// Lauf 8 (G5, G9, G11): Abstand unter dem letzten Inhalt einer Seite mit Menüleiste: Leiste (rund 64 pt) + 16 + Luft,
     /// damit nichts halb unter der schwebenden Leiste liegt („Insgesamt 4 gerettet“, Abzeichen-Namen).
-    static let barClearance: CGFloat = 96
+    /// Lauf 14: 124 = Leiste 64 + Verlauf 44 (`KitchenBarEdge.height`, vorher Streifen 16) + `endPadding` 16.
+    static let barClearance: CGFloat = 124
     /// Lauf 8 (G8): Abstand unter dem Rezept-Inhalt über „Jetzt kochen“: Knopfhöhe + 24.
     static let buttonClearance: CGFloat = 56 + 24
     /// Lauf 10 (K1–K4): Höhe der schwebenden Menüleiste von iOS (rund).
@@ -159,13 +163,26 @@ struct FridgeShelf: Identifiable {
     /// Oben „Heute“ (auch schon drüber), Mitte „Morgen und übermorgen“, unten „Hat Zeit“.
     static func shelves(_ open: [PantryItem], now: Date = .now) -> [FridgeShelf] {
         func pick(_ urgencies: [Pantry.Urgency]) -> [PantryItem] {
-            open.filter { urgencies.contains(Pantry.urgency(daysLeft: $0.daysLeft(now: now))) }.sorted { $0.useBy < $1.useBy }
+            // Lauf 14 (N6): nach Tag (nicht nach Uhrzeit, die beim Anlegen zufällig ist), bei gleichem Tag nach Name:
+            // Feta und Cherrytomaten stehen hell und dunkel in derselben Reihenfolge.
+            open.filter { urgencies.contains(Pantry.urgency(daysLeft: $0.daysLeft(now: now))) }
+                .sorted { FridgeShelf.comesFirst($0, $1, now: now) }
         }
         return [
             FridgeShelf(id: "today", title: T("fridge.shelf.today"), items: pick([.expired, .today]), isToday: true),
             FridgeShelf(id: "soon", title: T("fridge.shelf.soon"), items: pick([.soon]), isToday: false),
             FridgeShelf(id: "later", title: T("fridge.shelf.later"), items: pick([.fine]), isToday: false)
         ]
+    }
+
+    /// Lauf 14 (N6): feste Reihenfolge im Fach: erst der frühere Tag, dann der Name (ohne Groß/Klein), dann das Datum.
+    static func comesFirst(_ a: PantryItem, _ b: PantryItem, now: Date = .now) -> Bool {
+        let dayA: Int = a.daysLeft(now: now)
+        let dayB: Int = b.daysLeft(now: now)
+        if dayA != dayB { return dayA < dayB }
+        let order: ComparisonResult = a.name.localizedStandardCompare(b.name)
+        if order != .orderedSame { return order == .orderedAscending }
+        return a.useBy < b.useBy
     }
 
     /// Reihen für das Raster (letzte Reihe kann kürzer sein).
@@ -220,26 +237,35 @@ enum FridgeNote {
 /// gleichmäßigen 40-pt-Verlauf halb durchsichtig da („Geistertext“). Der Verlauf ist jetzt steil: nach `edgeShare` des
 /// Weges schon `edgeOpacity` deckend, danach voll. Ergebnis: eine klare, weiche Kante (rund 12 pt), darunter ruhiger
 /// Creme-Grund bis zum Knopf (der Knopf steht „im Dock“ statt als zweite Ebene über dem Inhalt).
+/// Lauf 14 (Kern-Befund): Die steile Kante (12 pt auf 92 %) sah in Ruhelage wie ein Darstellungsfehler aus: Karten und
+/// Schritte waren waagerecht gekappt. Jetzt ein sanfter Verlauf über 44 pt ohne Stufe (`opacities`, je Viertel höchstens
+/// 30 Prozentpunkte mehr): Der Inhalt blendet direkt über Knopf bzw. Leiste zum Grund aus, überall gleich (Start, Rezept,
+/// Ergebnis über dem Knopf; Gerettet, Rezepte, Einkauf über der Leiste per `KitchenBarEdge`).
 struct KitchenBottomFade: View {
-    /// Gesamthöhe des Bereichs über dem Knopf (Kante + ruhiger Grund).
-    static let fade: CGFloat = 40
-    /// Anteil von `fade`, nach dem der Grund schon fast deckt (12 von 40 pt).
-    static let edgeShare: CGFloat = 0.3
-    static let edgeOpacity: Double = 0.92
-    /// Kantenbreite in pt (für Tests und Rechnung).
-    static var edgeHeight: CGFloat { fade * edgeShare }
+    /// Höhe des Verlaufs über Knopf bzw. Leiste.
+    static let fade: CGFloat = 44
+    /// Deckkraft des Grundes an den Stellen 0, ¼, ½, ¾ und 1 des Verlaufs (oben durchsichtig, unten deckend).
+    static let opacities: [Double] = [0, 0.2, 0.5, 0.8, 1]
+    /// Größter Sprung zwischen zwei Stellen (Test: keine harte Kante).
+    static var maxStep: Double {
+        var step: Double = 0
+        for index in 1..<opacities.count { step = max(step, opacities[index] - opacities[index - 1]) }
+        return step
+    }
 
-    /// Höhe des Verlaufs; Standard `fade` (Knopf-Seiten), kürzer an der reinen Menüleiste (`KitchenBarEdge`).
+    /// Höhe des Verlaufs; Standard `fade`.
     var height: CGFloat?
+
+    private var stops: [Gradient.Stop] {
+        let last: CGFloat = CGFloat(Self.opacities.count - 1)
+        return Self.opacities.enumerated().map { index, opacity in
+            Gradient.Stop(color: Kitchen.background.opacity(opacity), location: CGFloat(index) / last)
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            LinearGradient(stops: [
-                .init(color: Kitchen.background.opacity(0), location: 0),
-                .init(color: Kitchen.background.opacity(Self.edgeOpacity), location: Self.edgeShare),
-                .init(color: Kitchen.background, location: min(Self.edgeShare + CGFloat(0.2), CGFloat(1))),
-                .init(color: Kitchen.background, location: 1)
-            ], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
                 .frame(height: height ?? Self.fade)
             Kitchen.background
         }
@@ -255,9 +281,13 @@ struct KitchenBottomFade: View {
 /// Leiste ein 16-pt-Streifen per `safeAreaInset` am ScrollView (rückt das Scroll-Ende hoch) mit deckendem Creme-Grund,
 /// der bis unter die Leiste reicht: kein Inhalt scheint mehr unter oder neben der Leiste durch, das Ende liegt
 /// Leiste + 16 + `Kitchen.endPadding` über dem Rand.
+/// Lauf 14 (Kern-Befund, N2): Der 16-pt-Streifen gab eine harte Kante (Abzeichen-Namen auf „Gerettet“ waagerecht gekappt).
+/// Jetzt derselbe sanfte 44-pt-Verlauf wie über dem Knopf (`KitchenBottomFade.fade`). Weil der Bereich per `safeAreaInset`
+/// so hoch ist wie der Verlauf, steht ganz unten beim Scrollen der letzte Inhalt vollständig darüber (nie im Verlauf):
+/// Leiste + 44 + `Kitchen.endPadding` = `Kitchen.barClearance` (124).
 struct KitchenBarEdge: ViewModifier {
-    /// Streifen über der Menüleiste (= die „+ 16“ der Grundregel).
-    static let height: CGFloat = 16
+    /// Verlauf über der Menüleiste, gleich hoch wie `KitchenBottomFade.fade` (Test).
+    static let height: CGFloat = 44
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {

@@ -167,6 +167,7 @@
 "pantry.meatWarn.long" = "Carne, pesce e uova crude: vale la data sulla confezione. Dopo la data «da consumarsi entro» non mangiarli, anche se sembrano buoni.";
 "pantry.edit" = "Modifica";
 "pantry.edit.date" = "Da consumare entro";
+"pantry.edit.date.hint" = "Apre il calendario per cambiare la data.";
 "pantry.edit.note" = "Restlos ha stimato la data dalla foto. Puoi inserire quella della confezione.";
 "common.done" = "Fine";
 
@@ -235,6 +236,13 @@
 "home.title.fine" = "Tutto si conserva ancora";
 "home.title.expired" = "Scaduto: %@";
 "home.title.todayExpired" = "Oggi: %@ · scaduto: %@";
+"home.headline.empty" = "Frigo vuoto";
+"home.headline.today.one" = "Oggi: 1 cosa";
+"home.headline.today.n" = "Oggi: %d cose";
+"home.headline.expired.one" = "Scaduto: 1 cosa";
+"home.headline.expired.n" = "Scadute: %d cose";
+"home.headline.soon.one" = "Presto: 1 cosa";
+"home.headline.soon.n" = "Presto: %d cose";
 "home.sub.empty" = "Basta una foto: Restlos vede cosa c'è e propone tre ricette.";
 "home.sub.cook" = "Una foto, poi tre ricette che usano prima proprio questo.";
 "home.sub.fine" = "Oggi non c'è niente da consumare per forza. Una foto porta comunque tre idee.";

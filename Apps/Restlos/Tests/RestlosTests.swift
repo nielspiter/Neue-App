@@ -3520,7 +3520,9 @@ final class RestlosTests: XCTestCase {
     @MainActor
     func testLauf12DesignBarEdgeOnScrollViews() throws {
         XCTAssertEqual(Kitchen.tabBarHeight + KitchenBarEdge.height + Kitchen.endPadding, Kitchen.barClearance)
-        XCTAssertEqual(KitchenBarEdge.height, 16)
+        // Lauf 14 (Kern-Befund), fachlich angepasst: statt des 16-pt-Streifens mit harter Kante derselbe sanfte 44-pt-Verlauf
+        // wie über dem Knopf; Gesamtmaß damit 124 statt 96.
+        XCTAssertEqual(KitchenBarEdge.height, KitchenBottomFade.fade)
         let attached: String = #"Kitchen\.endPadding\)\s*\}\s*\.kitchenBarEdge\(\)"#
         let barPages: [String] = ["Sources/Views/OtherViews.swift", "Sources/Views/RecipeDetailView.swift", "Sources/Views/PantryView.swift"]
         for file in barPages {
@@ -3544,8 +3546,9 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(matches(#"Kitchen\.endPadding\)\s*\.id\(day\)\s*\}\s*\.background\(Kitchen\.background\.ignoresSafeArea\(\)\)\s*\.safeAreaInset\(edge: \.bottom, spacing: 0\) \{ scanButton \}"#,
                               in: code))
         XCTAssertTrue(code.contains("KitchenPrimaryButtonStyle(compact: true)"))
-        XCTAssertLessThanOrEqual(KitchenBottomFade.edgeHeight, 12)
-        XCTAssertGreaterThanOrEqual(KitchenBottomFade.edgeOpacity, 0.9)
+        // Lauf 14 (Kern-Befund), fachlich angepasst: Die steile 12-pt-Kante (92 % deckend) sah in Ruhelage wie ein
+        // Darstellungsfehler aus. Jetzt sanfter Verlauf ohne Stufe (geprüft in `testLauf14DesignSoftFadeEverywhere`).
+        XCTAssertLessThanOrEqual(KitchenBottomFade.maxStep, 0.3)
         XCTAssertLessThan(Kitchen.homeButtonHeight, Kitchen.buttonHeight)
         XCTAssertGreaterThanOrEqual(Kitchen.homeButtonHeight, 44)
         XCTAssertEqual(Kitchen.endPadding, 16)
@@ -3882,6 +3885,139 @@ final class RestlosTests: XCTestCase {
         let reopened = try ModelContainer(for: schema, migrationPlan: RestlosMigrationPlan.self,
                                           configurations: ModelConfiguration(schema: schema, url: url))
         XCTAssertEqual(try ModelContext(reopened).fetch(FetchDescriptor<PantryItem>()).map(\.name), ["Reis"])
+    }
+
+    // MARK: Prüfrunde 28.12., Lauf 14 Design
+
+    /// Kern-Befund: überall derselbe sanfte Verlauf (40–48 pt, oben durchsichtig, unten deckend, kein Sprung über 30
+    /// Prozentpunkte je Viertel) direkt über Knopf (Start, Rezept, Ergebnis) bzw. Leiste (Gerettet, Rezepte, Einkauf);
+    /// der Bereich über der Leiste ist so hoch wie der Verlauf, damit ganz unten der letzte Inhalt ganz darüber steht.
+    @MainActor
+    func testLauf14DesignSoftFadeEverywhere() throws {
+        XCTAssertGreaterThanOrEqual(KitchenBottomFade.fade, 40)
+        XCTAssertLessThanOrEqual(KitchenBottomFade.fade, 48)
+        let opacities: [Double] = KitchenBottomFade.opacities
+        XCTAssertEqual(opacities.first, 0)
+        XCTAssertEqual(opacities.last, 1)
+        XCTAssertGreaterThanOrEqual(opacities.count, 4)
+        for index in 1..<opacities.count {
+            XCTAssertGreaterThan(opacities[index], opacities[index - 1])
+        }
+        XCTAssertLessThanOrEqual(KitchenBottomFade.maxStep, 0.3)
+        XCTAssertEqual(KitchenBarEdge.height, KitchenBottomFade.fade)
+        XCTAssertEqual(Kitchen.barClearance, Kitchen.tabBarHeight + KitchenBottomFade.fade + Kitchen.endPadding)
+        let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
+        XCTAssertTrue(kitchen.contains("KitchenBottomFade(height: Self.height)"))
+        XCTAssertFalse(kitchen.contains("edgeOpacity"))
+        let buttonPages: [String] = ["Sources/Views/HomeView.swift", "Sources/Views/RecipeDetailView.swift",
+                                     "Sources/Views/FridgeResultView.swift"]
+        for file in buttonPages {
+            let code: String = try appSource(file)
+            XCTAssertTrue(code.contains(".padding(.top, KitchenBottomFade.fade)"), file)
+            XCTAssertTrue(code.contains(".background { KitchenBottomFade() }"), file)
+        }
+        let barPages: [String] = ["Sources/Views/OtherViews.swift", "Sources/Views/RecipeDetailView.swift", "Sources/Views/PantryView.swift"]
+        for file in barPages {
+            let code: String = try appSource(file)
+            XCTAssertTrue(code.contains(".kitchenBarEdge()"), file)
+        }
+    }
+
+    /// N2: Auf „Gerettet“ stehen die Abzeichen vor der Woche (in Ruhelage ganz sichtbar).
+    func testLauf14DesignBadgesBeforeWeek() throws {
+        let code: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(matches(#"badgeSection\s*\.padding\(\.top, 8\)\s*weekCard"#, in: code))
+        XCTAssertFalse(matches(#"weekCard\s*badgeSection"#, in: code))
+    }
+
+    /// N7: Überschrift in einer Zeile: kurz mit höchstens zwei Namen, sonst die Zahl (8 Sprachen höchstens 22 Zeichen);
+    /// Knopf „Daraus etwas kochen“ mit Pfanne.
+    func testLauf14DesignHeadlineOneLine() throws {
+        XCTAssertEqual(HomeHeadline.names(["Reis vom Vortag", "Spinat"]), "Reis vom Vortag, Spinat")
+        XCTAssertEqual(HomeHeadline.names(["Reis", "Spinat", "Feta"]), "Reis, Spinat +1")
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let rice = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now, estValue: 1)
+        let spinach = PantryItem(name: "Spinat", amount: "", category: "produce", useBy: now.addingTimeInterval(60), estValue: 1)
+        let both = HomeHeadline.options([rice, spinach], now: now)
+        XCTAssertEqual(both.named, T("home.title.today", "Reis, Spinat"))
+        XCTAssertEqual(both.short, T("home.headline.today.n", 2))
+        XCTAssertEqual(HomeHeadline.options([rice], now: now).short, T("home.headline.today.one"))
+        XCTAssertEqual(HomeHeadline.options([], now: now).short, T("home.headline.empty"))
+        XCTAssertEqual(HomeHeadline.cookSymbol, "frying.pan")
+        let languages: [String] = ["de", "en", "es", "fr", "it", "nl", "pl", "pt"]
+        for language in languages {
+            let table: String = try appSource("Resources/\(language).lproj/Localizable.strings")
+            var found: Int = 0
+            for line in table.split(separator: "\n") where line.hasPrefix("\"home.headline.") {
+                let parts: [Substring] = line.split(separator: "\"")
+                // `"schlüssel" = "text";` → [schlüssel, " = ", text, ";"]
+                guard parts.count >= 3 else { continue }
+                let text: String = String(parts[2]).replacingOccurrences(of: "%d", with: "12")
+                XCTAssertLessThanOrEqual(text.count, 22, "\(language): \(text)")
+                found += 1
+            }
+            XCTAssertEqual(found, 7, language)
+        }
+        let code: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(code.contains(".oneLine(short: headline.short)"))
+        XCTAssertTrue(code.contains("HomeHeadline.cookSymbol"))
+        let pieces: String = try appSource("Sources/Views/Pieces.swift")
+        XCTAssertTrue(pieces.contains("ViewThatFits(in: .horizontal)"))
+    }
+
+    /// N6: gleiche Tage im Fach stehen nach Name, unabhängig von Uhrzeit und Eingabe-Reihenfolge (hell = dunkel).
+    func testLauf14DesignSoonShelfStableOrder() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let day: TimeInterval = 86_400
+        let feta = PantryItem(name: "Feta", amount: "", category: "dairy", useBy: now.addingTimeInterval(day), estValue: 1)
+        let tomatoes = PantryItem(name: "Cherrytomaten", amount: "", category: "produce", useBy: now.addingTimeInterval(day + 60),
+                                  estValue: 1)
+        let zucchini = PantryItem(name: "Zucchini", amount: "", category: "produce", useBy: now.addingTimeInterval(2 * day), estValue: 1)
+        let first: [FridgeShelf] = FridgeShelf.shelves([feta, tomatoes, zucchini], now: now)
+        let second: [FridgeShelf] = FridgeShelf.shelves([zucchini, tomatoes, feta], now: now)
+        XCTAssertEqual(first[1].items.map(\.name), ["Cherrytomaten", "Feta", "Zucchini"])
+        XCTAssertEqual(second[1].items.map(\.name), ["Cherrytomaten", "Feta", "Zucchini"])
+        XCTAssertTrue(FridgeShelf.comesFirst(feta, zucchini, now: now))
+    }
+
+    /// N12: − / + nur bei zählbarer Menge, gesperrte Taste sichtbar anders; „Heute“ mit kleinem Datum ohne Jahr,
+    /// Kalender zum Aufklappen; unten mehr Luft.
+    func testLauf14DesignEditSheet() throws {
+        XCTAssertFalse(AmountStep.canStep("1 Schale"))
+        XCTAssertFalse(AmountStep.canStep("etwas"))
+        XCTAssertTrue(AmountStep.canStep("2 Schalen"))
+        XCTAssertTrue(AmountStep.canStep(""))
+        XCTAssertTrue(AmountStep.canStep("1 kg"))
+        XCTAssertEqual(UseByLabel.sheetHeight, 426)
+        XCTAssertLessThan(UseByLabel.sheetHeight, 470)
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertFalse(UseByLabel.shortDate(date).contains("2027"))
+        XCTAssertFalse(UseByLabel.shortDate(date).isEmpty)
+        let code: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(code.contains("if AmountStep.canStep(item.amount)"))
+        XCTAssertTrue(code.contains(".datePickerStyle(.graphical)"))
+        XCTAssertTrue(code.contains("Text(UseByLabel.shortDate(item.useBy))"))
+        XCTAssertFalse(code.contains(".opacity(next == nil ? 0.4 : 1)"))
+    }
+
+    /// Dunkel: Nebentext heller (#CFC3B2): mindestens 9:1 auf der Karte, 8:1 auf der Bildfläche.
+    func testLauf14DesignDarkSecondaryBrighter() {
+        func luminance(_ hex: UInt32) -> Double {
+            let parts: [Double] = [Double((hex >> 16) & 0xFF), Double((hex >> 8) & 0xFF), Double(hex & 0xFF)].map { value in
+                let c: Double = value / 255
+                return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+        }
+        func ratio(_ a: UInt32, _ b: UInt32) -> Double {
+            let la: Double = luminance(a)
+            let lb: Double = luminance(b)
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+        }
+        XCTAssertEqual(Kitchen.darkSecondaryHex, 0xCFC3B2)
+        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x241E18), 9)
+        XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x33291F), 8)
+        XCTAssertGreaterThan(ratio(Kitchen.darkSecondaryHex, 0x241E18), ratio(0xC2B5A3, 0x241E18))
     }
 }
 
