@@ -1,0 +1,124 @@
+{
+ "app": "GainPlate",
+ "stand": "a937ffa0b",
+ "marktfuehrer": "Cal AI",
+ "kern": [
+  {
+   "funktion": "Mahlzeit per Foto",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:555-578; Sources/Views/MealResultView.swift",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Ergebnis berichtigen (Posten, Menge, Zutat)",
+   "status": "geht",
+   "beleg": "Sources/Views/MealResultView.swift:231",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Spanne und Fett-Rückfrage",
+   "status": "geht",
+   "beleg": "Sources/Views/MealResultView.swift:503-548",
+   "bemerkung": "eine „ca.“-Zahl ist Inhaber-Entscheidung 2.12."
+  },
+  {
+   "funktion": "Ohne Foto: Strichcode, Suche, Text, Sprache",
+   "status": "geht",
+   "beleg": "Sources/Views/NewEntrySheet.swift:79,82; Sources/Views/QuickAddView.swift:1088; Sources/Views/TextEntrySection.swift:61-62",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zuletzt Gegessenes mit einem Tipp wiederholen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:50,157",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagesziel mit Überschuss",
+   "status": "geht",
+   "beleg": "Sources/Plan.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wöchentliche Anpassung",
+   "status": "geht",
+   "beleg": "Sources/Views/NewProgressView.swift:194,388",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gewichtsverlauf und Trend",
+   "status": "geht",
+   "beleg": "Sources/Views/NewProgressView.swift:252",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Tagesstand",
+   "status": "geht",
+   "beleg": "Sources/Views/NewTodayView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerungen",
+   "status": "geht",
+   "beleg": "Sources/Views/PlanScreen.swift:491-500; Sources/ReminderTimes.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erstes Foto-Ergebnis ohne Bezahlen",
+   "status": "halb",
+   "beleg": "Sources/PremiumRules.swift:110-135; Sources/Views/RootView.swift:561-563",
+   "bemerkung": "feste Entscheidung 30.11. (APP.md), keine Aufgabe; Handeingabe und Strichcode gratis"
+  },
+  {
+   "funktion": "Schutz bei Risiko",
+   "status": "geht",
+   "beleg": "Sources/Protection.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ohne Konto, lokal",
+   "status": "geht",
+   "beleg": "Sources/Backup.swift",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Schutzfälle statt Abnehmdruck",
+   "beleg": "Sources/Protection.swift"
+  },
+  {
+   "funktion": "Auffüll-Vorschläge und Tempo",
+   "beleg": "Sources/BudgetFoods.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 26,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Sprache-Seite (System gibt die Sprache vor)",
+   "Vorname-Seite",
+   "Motivations-Infoseite",
+   "Grundlagen und Erinnerungen vor dem ersten Ergebnis"
+  ],
+  "beleg": "bis Plan-Ende 20 Tipper (Sources/GainPlateApp.swift:40-110; Sources/NewQuestionnaire.swift:199-318; Sources/Views/BasicsLessonsView.swift:12-50), dann rund 3 Bezahlseite/Apple und 3 Zustimmung, Kamera, Auslöser"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": 22,
+  "beleg": "Cal AI Start bis Bezahlseite ca. 22 Tipps, Foto-Mahlzeit 4; docs/leitbild/videos/GainPlate/BILDSCHIRME.md:464-465"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Seiten ohne Wirkung vor dem ersten Ergebnis streichen (Sprache, Vorname, Motivation); Grundlagen und Erinnerungen erst nach der ersten Mahlzeit",
+   "datei": "Sources/NewQuestionnaire.swift; Sources/Views/Z2StartViews.swift; Sources/GainPlateApp.swift",
+   "abnahme": "höchstens 16 Tipper bis Plan-Ende, keine Pflichtseite ohne Einfluss auf den Plan (SOLL P3: kürzer als Cal AI)",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

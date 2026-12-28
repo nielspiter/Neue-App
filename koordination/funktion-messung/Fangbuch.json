@@ -1,0 +1,113 @@
+{
+ "app": "Fangbuch",
+ "stand": "3c4d5a3e3",
+ "marktfuehrer": "ALLE ANGELN (4,8 / 8.688 DE)",
+ "kern": [
+  {
+   "funktion": "Art per Foto mit Verwechslung und Berichtigen",
+   "status": "geht",
+   "beleg": "Sources/Views/CatchResultView.swift (SpeciesSheet, setSpecies)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Schonmaß und Schonzeit je Bundesland plus Vereinsregel",
+   "status": "halb",
+   "beleg": "Sources/Rules.swift:161-165",
+   "bemerkung": "Tabellen nur für 5 von 16 Ländern, laut APP.md kein Eintrag belegt; Netzfreigabe/Inhaber, bereits in ABLAUF"
+  },
+  {
+   "funktion": "Sofort-Urteil mitnehmen oder zurücksetzen",
+   "status": "halb",
+   "beleg": "Sources/Rules.swift:161-165",
+   "bemerkung": "nie grün, solange nichts belegt ist; bereits in ABLAUF"
+  },
+  {
+   "funktion": "Länge aus dem Foto",
+   "status": "geht",
+   "beleg": "Sources (MeasureDraft)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Schnell eintragen ohne Netz",
+   "status": "geht",
+   "beleg": "Sources/Views/ManualEntryView.swift; Sources/Views/WaterView.swift:259; Sources/Views/LogView.swift:65,128",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Statistik und Rekorde",
+   "status": "geht",
+   "beleg": "Sources/Views/RecordsView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fänge privat",
+   "status": "geht",
+   "beleg": "Sources (lokale Speicherung, CatchBackup.swift)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eigene Gewässer",
+   "status": "geht",
+   "beleg": "Sources (WatersView, EntrySheet)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Fangbuch ohne Abo",
+   "status": "geht",
+   "beleg": "Sources/Views/ManualEntryView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Wetter, Luftdruck, Mond zum Fang",
+   "status": "geht",
+   "beleg": "Sources/CatchWeather.swift; Sources/Views/CatchDetailView.swift:320-360; Sources/Views/BiteView.swift:127",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Liste teilen, CSV und Sicherung",
+   "beleg": "Sources/CatchBackup.swift"
+  },
+  {
+   "funktion": "Vereinsregel: die strengere zählt",
+   "beleg": "Sources/Rules.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Zielfische-Frage ändert das Urteil nicht (laut SOLL A18 fest, keine Aufgabe)",
+   "„Jetzt auswerten“ nach dem Auslöser"
+  ],
+  "beleg": "Weiter, Bundesland, Zielfische weiter, Saisonplan, Fang fotografieren, Zustimmung, Kamera-Erlaubnis, Auslöser, Jetzt auswerten; Sources/Recipe.swift (scanConfig, 2 Zusatzfotos)"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Fehlerbildschirm ohne Netz bekommt „Von Hand eintragen“, Foto wird mitgenommen (ScanFallback)",
+   "datei": "Sources/Views/RootView.swift:95-120; Sources/Views/ManualEntryView.swift",
+   "abnahme": "Flugmodus: nach dem Foto ein Tipp bis zum Eintrag mit diesem Foto und Regelstand",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Nach dem ersten Foto direkt auswerten; Zusatzfotos bleiben freiwillig",
+   "datei": "Sources/Recipe.swift (scanConfig)",
+   "abnahme": "Kamera, Auslöser, Speichern = 3 Tipper (SOLL.md Nr. 33, heute 4)",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

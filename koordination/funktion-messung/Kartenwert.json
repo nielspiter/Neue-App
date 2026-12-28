@@ -1,0 +1,166 @@
+{
+ "app": "Kartenwert",
+ "stand": "88a37d349",
+ "marktfuehrer": "Collectr (71.133 Bewertungen USA)",
+ "kern": [
+  {
+   "funktion": "Karte per Kamera erkennen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift (cardScan)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Deutsche Karten als deutsche bewerten",
+   "status": "halb",
+   "beleg": "Sources/LivePrices.swift:80; Sources/Valuation.swift (languageCaveat)",
+   "bemerkung": "Datenbankpreis trennt Sprachen nicht, die App sagt es; ohne neue Preisquelle nicht lösbar"
+  },
+  {
+   "funktion": "Auflage und Variante, bei Zweifel Rückfrage",
+   "status": "geht",
+   "beleg": "Sources/Views/CardResultView.swift:138",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Angaben berichtigen, Wert rechnet neu",
+   "status": "geht",
+   "beleg": "Sources/Views/CardResultView.swift:115,277",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Suche ohne Foto",
+   "status": "halb",
+   "beleg": "Sources/Views/PriceLookupView.swift:32,114",
+   "bemerkung": "zeigt nur den Preis: nicht in die Sammlung legbar; Name muss englisch sein"
+  },
+  {
+   "funktion": "Stapel nacheinander",
+   "status": "geht",
+   "beleg": "Sources/Views/CardResultView.swift:265",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Marktpreis in Euro",
+   "status": "geht",
+   "beleg": "Sources/LivePrices.swift:70-110",
+   "bemerkung": "nur Magic, Pokémon, Yu-Gi-Oh!"
+  },
+  {
+   "funktion": "Preis mit Quelle, Datum, Link",
+   "status": "geht",
+   "beleg": "Sources/LivePrices.swift (LiveQuote.stamp); Sources/Views/PriceParts.swift:19",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Preis je Zustand",
+   "status": "fehlt",
+   "beleg": "SOLL.md:5; Suche conditionFactor/Zustandsfaktor in Sources ohne Treffer",
+   "bemerkung": "bewusst entfernt, keine Aufgabe"
+  },
+  {
+   "funktion": "Zustand aus dem Foto mit Erklärung",
+   "status": "geht",
+   "beleg": "Sources/Views/CardResultView.swift (InspectionScores, ConditionNotes)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Lohnt sich das Einschicken zum Bewerten",
+   "status": "geht",
+   "beleg": "Sources/Views/PriceParts.swift:493-519",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Sammlung mit Gesamtwert",
+   "status": "geht",
+   "beleg": "Sources/Views/BinderView.swift; Sources/Views/ValueView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Liste als Datei",
+   "status": "geht",
+   "beleg": "Sources/Export.swift; Sources/Views/BinderView.swift:132",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verkaufsrat je Karte",
+   "status": "geht",
+   "beleg": "Sources/Views/CardDetailView.swift:236",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Inseratstext Karte oder Paket",
+   "status": "geht",
+   "beleg": "Sources/Valuation.swift:430-500; Sources/Views/PriceParts.swift:837,913",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Preis nur mit Beleg, sonst „unbekannt“",
+   "beleg": "APP.md Preisregel; Sources/LivePrices.swift"
+  },
+  {
+   "funktion": "Münzen in derselben App",
+   "beleg": "Sources/Views/CoinResultView.swift"
+  },
+  {
+   "funktion": "Ordner zeigt fehlende Nummern",
+   "beleg": "Sources/BinderPages.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Frage „Was sammelst du“ (geht nur als Kontext an die KI, APP.md:91)",
+   "Frage nach dem Ziel (nur Kontext)",
+   "„Jetzt auswerten“ nach dem Auslöser"
+  ],
+  "beleg": "Los, Sammelgebiet wählen, weiter, Ziel, Zustimmung, Kamera-Erlaubnis, Auslöser, Jetzt auswerten; Sources/Recipe.swift:84-100,150-166"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "erster Start nicht gemessen; Münz-App CoinSnap ab Startseite 3 Tipps: docs/leitbild/videos/Kartenwert/BILDSCHIRME.md:707-712"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Bei Karten nach dem ersten Foto direkt auswerten; Rückseite bleibt freiwillig (Münzen unverändert)",
+   "datei": "Sources/Recipe.swift:84 (scanConfig)",
+   "abnahme": "je Karte im Stapel ein Tipper weniger (Kamera, Auslöser, Ablegen = 3)",
+   "wirkung": "hoch",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Preis ohne Foto: gefundene Karte „In die Sammlung“ legen",
+   "datei": "Sources/Views/PriceLookupView.swift:74-95",
+   "abnahme": "Treffer mit einem Tipp im Ordner, mit Quelle und Datum",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Preissuche Pokémon auch mit deutschem Kartennamen (TCGdex /de, gleicher Dienst)",
+   "datei": "Sources/Views/PriceLookupView.swift:28-34; Sources/LivePrices.swift:151",
+   "abnahme": "„Glurak“ mit Nummer findet die Karte; Test mit deutschem Namen",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "Die zwei Einstiegsfragen streichen oder überspringbar machen",
+   "datei": "Sources/Recipe.swift:146-166",
+   "abnahme": "vom ersten Start zur Kamera ohne Pflichtfrage (3 Tipper weniger)",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

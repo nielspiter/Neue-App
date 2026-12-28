@@ -1,0 +1,129 @@
+{
+ "app": "Zutatenklar",
+ "stand": "d3c7491dc",
+ "marktfuehrer": "Halal Scanner TagHalal (9.231 Bewertungen USA)",
+ "kern": [
+  {
+   "funktion": "Drei Stufen",
+   "status": "geht",
+   "beleg": "Sources/Rules.swift; Sources/Views/ResultViews.swift:564",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Grund je Zutat",
+   "status": "geht",
+   "beleg": "Sources/Views/ResultViews.swift:934-990",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zutatenliste fotografieren, Text sichtbar und berichtigen",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:89-105; Sources/Views/ResultViews.swift:201",
+   "bemerkung": "KI ungeprüft; neuere Mängel und Behebung in nachpruefung, hier nicht erneut gezählt"
+  },
+  {
+   "funktion": "Strenge und Richtung einstellbar",
+   "status": "geht",
+   "beleg": "Sources/Views/QuestionsView.swift; Sources/Views/ResultViews.swift:196",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Siegel berücksichtigen",
+   "status": "geht",
+   "beleg": "Sources/Views/ResultViews.swift:437",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "E-Nummern nachschlagen ohne Netz",
+   "status": "geht",
+   "beleg": "Sources/Views/LexiconViews.swift:53",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gratis ohne Werbung",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:50",
+   "bemerkung": "10 Prüfungen insgesamt; tägliche Gratis-Prüfungen sind offene Inhaber-Frage (SOLL V4)"
+  },
+  {
+   "funktion": "Unlesbar heißt nie „passt“",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:57-95",
+   "bemerkung": "Stand der Nachprüfung siehe nachpruefung/Zutatenklar.md"
+  },
+  {
+   "funktion": "Fehler melden und Hersteller fragen",
+   "status": "geht",
+   "beleg": "Sources/Views/ResultViews.swift:213-216,466",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Mehrere Profile, kombinierbar",
+   "status": "geht",
+   "beleg": "Sources/Views/QuestionsView.swift (toggle)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Einmalkauf neben Abo",
+   "status": "fehlt",
+   "beleg": "Suche lifetime/nonConsumable/einmalkauf in Sources ohne Treffer",
+   "bemerkung": "Preisfrage, Inhaber"
+  },
+  {
+   "funktion": "Verlauf",
+   "status": "geht",
+   "beleg": "Sources/Views/ShelfView.swift",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Fertige Frage an den Hersteller mit Erinnerung",
+   "beleg": "Sources/Views/Sheets.swift:248-380"
+  },
+  {
+   "funktion": "Lexikon frei ohne Netz",
+   "beleg": "Sources/Views/LexiconViews.swift"
+  },
+  {
+   "funktion": "Einkaufsliste",
+   "beleg": "Sources/Views/ShelfView.swift:302"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 11,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Startseite zwischen „Erste Zutatenliste prüfen“ und Kamera",
+   "„Jetzt auswerten“ nach dem Auslöser"
+  ],
+  "beleg": "Weiter, Ernährung, weiter, Strenge, fertig, Prüfprofil-Knopf, Prüfen, Zustimmung, Kamera-Erlaubnis, Auslöser, Jetzt auswerten; Sources/ZutatenklarApp.swift:44-52; PhotoCore Shell/CoreServices.swift:178-183"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "erster Start nicht gemessen; wiederholt 1 Tipp laut Store-Fotos: docs/branche/funktionen/Zutatenklar.md:115-121"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Nach dem ersten Foto direkt auswerten; Rest- und Siegelfoto bleiben freiwillig",
+   "datei": "Sources/Recipe.swift:89-105",
+   "abnahme": "wiederholte Prüfung: Prüfen, Auslöser = 2 Tipper statt 3",
+   "wirkung": "hoch",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Knopf „Erste Zutatenliste prüfen“ öffnet wirklich die Kamera (heute nur die Startseite)",
+   "datei": "Sources/ZutatenklarApp.swift:48-50 (core.wantsImmediateScan = true vor next())",
+   "abnahme": "nach dem Knopf erscheint Zustimmung bzw. Kamera; ein Tipper weniger",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

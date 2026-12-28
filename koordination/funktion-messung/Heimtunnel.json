@@ -1,0 +1,127 @@
+{
+ "app": "Heimtunnel",
+ "stand": "ee06e9e9b",
+ "marktfuehrer": "NordVPN (Feld vorbild); Bedienvergleich zusätzlich WireGuard laut Leitbild-Videos",
+ "kern": [
+  {
+   "funktion": "WireGuard per QR-Code oder Datei einrichten",
+   "status": "geht",
+   "beleg": "Sources/Ansichten/EinrichtenAnsicht.swift:97,103,894; Ansichten/WireGuardImport.swift:67-105; Modell/AppDaten.swift:79",
+   "bemerkung": "am Gerät unbelegt"
+  },
+  {
+   "funktion": "FRITZ!Box-IPsec / IKEv2 eingeben",
+   "status": "geht",
+   "beleg": "Sources/Ansichten/EinrichtenAnsicht.swift:884; Modell/AppDaten.swift:56",
+   "bemerkung": "am Gerät unbelegt"
+  },
+  {
+   "funktion": "Ein Tipp: verbinden und trennen",
+   "status": "geht",
+   "beleg": "Sources/Ansichten/StartAnsicht.swift:654-655; Dienste/TunnelController.swift:437,495",
+   "bemerkung": "am Gerät unbelegt"
+  },
+  {
+   "funktion": "Klarer Zustand geschützt/ungeschützt",
+   "status": "geht",
+   "beleg": "cz/koordination/pruefung-apps/nachpruefung/Heimtunnel.md Lauf 14 Nachbesserung (bestanden)",
+   "bemerkung": "aus der Nachprüfung übernommen"
+  },
+  {
+   "funktion": "Von selbst verbinden in fremden WLANs, Heim-WLAN ausgenommen",
+   "status": "geht",
+   "beleg": "Sources/Logik/AutoSchutzRegeln.swift:54-93; Dienste/TunnelController.swift:304",
+   "bemerkung": "nur mit Plus; am Gerät unbelegt"
+  },
+  {
+   "funktion": "Notbremse (Kill Switch)",
+   "status": "geht",
+   "beleg": "Sources/Logik/AutoSchutzRegeln.swift:97-111",
+   "bemerkung": "nur mit Plus; am Gerät unbelegt"
+  },
+  {
+   "funktion": "Pause mit Zeitwahl",
+   "status": "halb",
+   "beleg": "Sources/Ansichten/StartAnsicht.swift:590; Dienste/TunnelController.swift:536-564; Ansichten/RootView.swift:152",
+   "bemerkung": "Ende wirkt erst beim nächsten Öffnen der App (iOS-Grenze, wird gesagt)"
+  },
+  {
+   "funktion": "Mehrere Zuhause und wechseln",
+   "status": "geht",
+   "beleg": "Sources/Ansichten/Bedienung.swift:143",
+   "bemerkung": "mehr als eines nur mit Plus"
+  },
+  {
+   "funktion": "Zuhause bearbeiten und löschen",
+   "status": "geht",
+   "beleg": "Sources/Ansichten/RootView.swift:78,177; Modell/AppDaten.swift:110,125",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Übertragene Datenmenge / letzter Handschlag anzeigen",
+   "status": "fehlt",
+   "beleg": "Sources/Dienste/WireGuardVerwaltung.swift:75 laufzeitWerte ohne Aufrufer; Logik/Tagebuch.swift:270",
+   "bemerkung": "bei IPsec liefert iOS nichts; bei WireGuard liegen die Werte bereit (gesucht: rxBytes, transferStatistics, Datenmenge)"
+  },
+  {
+   "funktion": "Schnellzugriff ohne App (Widget, Kurzbefehl, Kontrollzentrum)",
+   "status": "fehlt",
+   "beleg": "project.yml:22-145 (kein Widget-Ziel); Suche Widget/AppIntent/Shortcut/Siri in Sources, Tunnel, project.yml ohne Treffer",
+   "bemerkung": "der iOS-VPN-Schalter in den Einstellungen bleibt als Weg"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "WLAN-Prüfung vor dem Verbinden",
+   "beleg": "Sources/Dienste/WLANPruefung.swift; Ansichten/WLANAnsicht.swift"
+  },
+  {
+   "funktion": "Tagebuch der Tunnelzeiten ohne erfundene Zahlen",
+   "beleg": "Sources/Logik/Tagebuch.swift:270; Ansichten/TagebuchAnsicht.swift:4"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 5,
+  "pflichtfragen": 1,
+  "unnoetig": [
+   "Bei FRITZ!Box-IPsec/IKEv2 eine eigene Seite für den Namen, obwohl er vorbelegt ist"
+  ],
+  "beleg": "Gezählt am Code, WireGuard-Weg: Einrichten (RootView.swift:229), Weiter auf VPN-Hinweis (VPNDatenHinweis.swift:48), WireGuard (EinrichtenAnsicht.swift:259), QR-Code scannen (:707), Fertig (:716); dazu Kamera- und VPN-Erlaubnis von iOS. Pflichtfrage: Art des Zuhauses (ändert das Ergebnis)."
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 1
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen: kein belegter Zählwert für die Einrichtung eines Heimnetz-Zugangs"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Für FRITZ!Box-IPsec und IKEv2 die Namensseite überspringen: nach Benutzername/Kennwort sofort anlegen, Name aus dem Vorschlag, änderbar unter „Bearbeiten“",
+   "datei": "Apps/Heimtunnel/Sources/Ansichten/EinrichtenAnsicht.swift (weiter, :746-765)",
+   "abnahme": "Neues Zuhause: eine Seite und ein Antippen weniger; Bearbeiten zeigt den Namen weiter",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Bei stehendem WireGuard-Tunnel empfangene/gesendete Menge und letzten Handschlag zeigen (laufzeitWerte aufrufen); bei IPsec nichts zeigen",
+   "datei": "Apps/Heimtunnel/Sources/Ansichten/StartAnsicht.swift; Dienste/WireGuardVerwaltung.swift",
+   "abnahme": "Test mit Attrappe: rx/tx aus „get“-Antwort stehen in der Anzeige; bei IPsec/IKEv2 keine Zeile",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Kurzbefehl/Siri „Nach Hause tunneln“ und „Trennen“ (AppIntent), auch für Kontrollzentrum/Widget nutzbar",
+   "datei": "Apps/Heimtunnel/Sources (neu: AppIntents)",
+   "abnahme": "Kurzbefehl startet den Tunnel zum gewählten Zuhause ohne weiteren Tipp (Gerätetest); Test: Intent ruft TunnelBedienung.verbinden",
+   "wirkung": "klein",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

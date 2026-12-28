@@ -1,0 +1,101 @@
+{
+ "app": "Haltungscheck",
+ "stand": "b9a4cba06",
+ "marktfuehrer": "Hevy (Abgleich Strong); App heißt jetzt Setfolio",
+ "kern": [
+  {
+   "funktion": "Satz eintragen, Vorwert, abhaken",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/ActiveWorkoutView.swift:837,973; Sources/Log/WorkoutSession.swift:147-160,429",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Pausentimer",
+   "status": "geht",
+   "beleg": "Sources/Log/WorkoutSession.swift:447; Sources/Log/RestAlert.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Routinen und Startplan",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/TrainingScreen.swift:162-170; Sources/Log/Views/DiaryPlanView.swift:15-23",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Übungsbibliothek und Übung hinzufügen",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/ActiveWorkoutView.swift:120",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Abschluss mit Zusammenfassung und Rekorden",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/ActiveWorkoutView.swift:860",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf und Statistik",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/HistoryScreen.swift; Sources/Log/Views/StatsScreen.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Export und Sicherung",
+   "status": "geht",
+   "beleg": "Sources/Log/Views/BackupScreen.swift:27-37,63",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Technik-Video auf dem Gerät auswerten, Fehler und Moment zeigen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:280-440; Sources/Video.swift; Sources/Views/VideoReportView.swift",
+   "bemerkung": "Erkennung am Gerät nicht geprüft; KI-Foto-Prüfung in 1.0 laut Inhaber aus"
+  },
+  {
+   "funktion": "Aufnahme in der App oder aus der Mediathek",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:295-440; Sources/TimerCamera.swift:50",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ehrliche Absage bei unbrauchbarem Video",
+   "status": "geht",
+   "beleg": "Sources/Views/VideoReportView.swift:95-105",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf je Übung, zwei Aufnahmen nebeneinander",
+   "status": "geht",
+   "beleg": "Sources/Views/ProgressScreen.swift:224-290; Sources/Views/VideoReportView.swift:336-339",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Tagebuch und Technikprüfung in einer App",
+   "beleg": "Sources/Views/RootView.swift:280"
+  },
+  {
+   "funktion": "Video bleibt auf dem iPhone",
+   "beleg": "Sources/Video.swift"
+  },
+  {
+   "funktion": "Rücksicht bei Schmerzen",
+   "beleg": "Sources/Log/Views/DiaryPlanView.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 5,
+  "unnoetig": [],
+  "beleg": "Start, Jahrgang weiter, Ort, Tage, Erfahrung, Schmerzen, Plan, Routine starten, Satz abhaken (Training gespeichert: 11); Sources/Recipe.swift:199-236"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 2
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "ab Startseite: Routine ca. 5 Tipps, freies Training 8-10; docs/leitbild/videos/Haltungscheck/BILDSCHIRME.md:659-675 (erster Start nicht gemessen)"
+ },
+ "aufgaben": []
+}

@@ -1,0 +1,101 @@
+{
+ "app": "Bauchgefuehl",
+ "stand": "bb50d66a4",
+ "marktfuehrer": "MamaCheck (Hauptvorlage); meistbewertet: Pregnancy Safe Food & Tracker (301 Bewertungen USA)",
+ "kern": [
+  {
+   "funktion": "Urteil in Stufen mit Grund je Zutat",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift:380-470",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Quelle und Stand je Aussage",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift:380-470 (table.sourceText, BauchSourceNote)",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Suche nach Name gratis ohne Netz",
+   "status": "geht",
+   "beleg": "Sources/Views/LexiconView.swift:13,68; Sources/Lexicon.swift:201-208",
+   "bemerkung": "rund 106 Einträge"
+  },
+  {
+   "funktion": "Etikett fotografieren, gelesener Text sichtbar und änderbar",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift (scanConfig); Sources/Views/FoodResultView.swift (labelText, CorrectionSheet)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Gericht fotografieren mit Zutatenbestätigung",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift (needsConfirmation/confirmCard)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Speisekarte je Gericht mit Nachfrage",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift (isMenu, result.menu.ask)",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "„Kommt darauf an“ mit einer Rückfrage",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift (mainAnswers); SafetyRules.openQuestion",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf ohne Netz",
+   "status": "geht",
+   "beleg": "Sources/Views/HistoryView.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Hinweis und Fehler melden",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodResultView.swift (more, NoticeSheet)",
+   "bemerkung": "Preis: Abo statt Einmalzahlung für die Dauer ist Inhaber-Entscheidung"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Koffein-Tageszähler",
+   "beleg": "Sources/Views/ToolsView.swift:237-290; Sources/Views/FoodResultView.swift:150-157"
+  },
+  {
+   "funktion": "Gelb mit Rückfrage und Suche gratis",
+   "beleg": "Sources/Views/LexiconView.swift:13"
+  },
+  {
+   "funktion": "Wochen-Werkzeuge (Tritte, Wehen)",
+   "beleg": "Sources/Views/ToolsView.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 0,
+  "unnoetig": [
+   "„Jetzt auswerten“ nach dem Auslöser"
+  ],
+  "beleg": "Los, Termin „Später“, Essen prüfen, Zustimmung, Kamera-Erlaubnis, Auslöser, Jetzt auswerten, Zutaten bestätigen (Etikett: 7); Sources/Views/DueDateView.swift:141-172; PhotoCore CaptureView.swift:698-708"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "nicht gemessen (Konkurrenzdatei nennt nur eine Schätzung)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Nach dem ersten Foto direkt auswerten (autoAnalyzeAfterFirstShot: true); Zusatzfoto bleibt über „Weitere Fotos“",
+   "datei": "Sources/Recipe.swift (scanConfig)",
+   "abnahme": "Auslöser startet die Auswertung; erster Weg 7 statt 8 Tipper, zweiter 3 statt 4",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}
