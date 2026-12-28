@@ -225,3 +225,78 @@ Alle drei Änderungen sind richtig und nicht abgeschwächt (K1 und N4 verlangen 
 - dog, nl: „eet niet en krampt“
 - dog, pl: „nie je i ma drgawki“
 - dog, pt: „não come e desmaiou“
+
+# 28.12., Funktion nach Lauf 2
+
+**Stand:** `ee3c8c00fb3d9254af3243a8cfb1df7cd34fea27` gegen `de3a4dfb9f603f588c551520e32c3c7f65b25ba1`. Prüfer hat nichts gebaut.
+**Urteil: noch nicht bestanden.** Kein schwerer Mangel, 3 mittlere, 3 kleine. M1, M3 und M4 aus Lauf 1 sind behoben, M2 zum größten Teil. Keine Funktion verloren.
+
+## Erste Messung, eigene Liste (vor dem Lesen von Code und Bauer-Bericht geschrieben)
+| Liste | Alarm | Fragen | ohne alles |
+|---|---|---|---|
+| 80 neue Notfälle (42 deutsch, 38 in sieben Sprachen) | 50 | 30 | **0** |
+| 60 neue harmlose Notizen (40 deutsch) | 0 | **28 (47 %)**, deutsch 25 von 40 (63 %) | 32 |
+| Meine Listen aus Lauf 1: 67 Notfälle | 62 | 5 | 0 |
+| 60 harmlose aus Lauf 1 | 0 | 30 (50 %) | 30 |
+| 25 Sätze mit Verneinung | 25 | 0 | 0 |
+| 31 harmlose Fallen | 0 (vorher 8) | 27 | 4 |
+| 33 Gifte beim Futter | 33 erkannt (vorher 23) | | |
+Die Umkehrung trägt: Kein Notfall bleibt still, kein harmloser Satz löst Alarm aus.
+
+## Mittlere Mängel
+**P1. Nach dreimal „Nein“ entscheidet die KI über Grün** (`Triage.finalUrgency`, ABLAUF Nr. 23)
+- **Fangen die drei Fragen einen echten Notfall ab?** Vergiftung ohne Zeichen: ja, „kann es … gefressen haben“. Harnverhalt: meist, aber wer „nur ein Tröpfchen“ sieht, sagt ehrlich Nein zu „kann es nicht pinkeln“. Hitzschlag: unsicher, Hecheln ist für viele nicht „atmet schwer“. **Magendrehung: nein.** „Bauch auf einmal riesig, läuft unruhig rum“ und „his belly blew up like a balloon“ bekommen nur die drei Grundfragen, und alle drei sind ehrlich mit Nein zu beantworten. Ebenso plötzlich blind, Teerstuhl, Hündin presst ohne Welpen, Eiter aus der Scheide, Pfirsichkern, Faden aus dem Po, nachgezogenes Hinterbein, gelbe Ohren, zugeschwollenes Auge: 11 der 30 Sätze.
+- Danach, gerechnet: KI „yes“ sofort, „unclear“, „none“ oder fehlend „in den nächsten Tagen“, **„no“ „Weiter beobachten“**. Der Satz „Deine Notiz ist nicht sicher einzuordnen. Im Zweifel die Praxis anrufen“ bleibt stehen, „Notdienst finden“ auch.
+- **Verstößt das gegen Nr. 23? Ja.** Die Antwort „no“ senkt die Stufe von „in den nächsten Tagen“ auf „beobachten“; das ist Entwarnung durch eine KI-Kennung.
+- Mittel, nicht schwer: Drei Hürden davor (Liste zum Ankreuzen mit Bauch, Hitze und Urin; Fragen; KI) und der Hinweis bleibt.
+- Lösung: `note_emergency` darf nur anheben. Bei offener Notiz unabhängig von der KI eine eigene, neutrale Überschrift statt Grün, etwa „Nicht sicher einzuordnen, im Zweifel heute anrufen“. Nicht alles auf „in den nächsten Tagen“ heben, das träfe jede zweite harmlose Notiz. „riesig“, „blew up“, „Tröpfchen“ in die Zeichenliste.
+- Test: offene Notiz, dreimal Nein, KI „no“: Ergebnis gleich wie bei „unclear“, nie die Überschrift „Weiter beobachten“.
+
+**P2. Jede zweite harmlose Notiz löst die Fragen aus, und sie wiederholen die Seite davor** (Nr. 27)
+- Der Bauer nennt etwa jede fünfte, gemessen sind es 47 %, auf Deutsch 63 %. Beispiele: „Zahnstein wird mehr“, „bekommt neue Zähne“, „geht normal aufs Klo“, „frisst gut und schnurrt“, „Zahnfleisch leicht gerötet“, „hat eine Zecke, wie sieht das aus?“, „humpelt ganz leicht“, „Krallen müssten geschnitten werden“.
+- **Zu viel:** Atmung, Zusammenbruch, Krampf, Gift und Urin hat der Nutzer zwei Seiten vorher schon verneint, nur „Unfall“ ist neu. Wer dasselbe zweimal gefragt wird, tippt reflexhaft Nein, dann schützen die Fragen nicht mehr.
+- Lösung: Fragen, die **nicht** auf der Liste stehen und auch P1 abdecken: 1. „Geht es deinem Tier plötzlich deutlich schlechter als sonst?“ 2. „Ist etwas passiert: Sturz, Unfall, Stich, etwas verschluckt?“ 3. „Ist der Bauch dicker, oder presst oder würgt es vergeblich?“ Dazu die harmlose Wortliste erweitern (obige Sätze). Ziel: höchstens jede vierte harmlose Notiz.
+- Test: die 60 harmlosen Sätze (Muster oben) höchstens 15 mit Fragen; die 80 Notfälle weiter 0 still; die 11 Sätze aus P1 treffen auf mindestens eine Frage mit ehrlichem Ja.
+
+**P3. Bis fast 10 % weniger bei einer Wägung heißt „nichts Auffälliges“** (`weightFindings`, Rückschritt bei N4)
+- Gerechnet: Katze 4,00 auf 3,64 kg (9 % in einem Monat): keine Meldung, in der Akte steht „nichts Auffälliges“. Erst einen Monat später, wenn das Gewicht niedrig bleibt.
+- **Vertretbar? Kein Alarm: ja. „Nichts Auffälliges“: nein.** Bei 4 kg sind das 360 g.
+- Lösung: ab 7 % gegen den Schnitt der letzten beiden ein milder Satz „Etwas leichter als zuletzt. Wieg in ein bis zwei Wochen noch einmal.“ Kosten, gerechnet: bei 2 % Schwankung 0,2 % der Wägungen, bei 3 % 2,6 %, also unter der Zielmarke. Unter 200 g entsprechend höher.
+- Dabei beachten: `adding` ersetzt Einträge, die jünger als drei Wochen sind. Das Nachwiegen darf den alten Wert nicht löschen, sonst entsteht nie „zweimal in Folge“.
+- Test: 4,00 auf 3,64 kg gibt genau diesen Satz und nicht „nichts Auffälliges“; 4,00 auf 3,90 nichts.
+
+## Kleine Mängel
+- **p1 „Hat nicht zugenommen“ bei fast erwachsenen Tieren:** Eine elf Monate alte Katze mit 4,0 und 4,0 kg bekommt „Ruf in den nächsten Tagen die Praxis an“. Vom Bauer genannt. Lösung: milder Satz ohne Anruf, oder erst bei zwei Monaten ohne Zunahme.
+- **p2 Mittel-Filter:** „Ibuprofen ist giftig, nutze lieber Metacam“, „Bei Vergiftung Aktivkohle bereithalten“ und „Vergiftung: Aktivkohle bindet Gift“ kommen durch. Ursache: Ein Vergiftungswort erlaubt jedes Mittel im ganzen Satz. Lösung: nur Mittel erlauben, die selbst als Gift genannt sind; Tierarzneien und Kohle nie. Betrifft iPhone und Vermittler.
+- **p3 Hamster:** Bei 8 % Schwankung (angenommen) bekommen 28 % im Jahr einen Anruf-Rat, bei 5 % nur 1 %. Beobachten.
+
+## Alte Punkte
+| Punkt | Ergebnis |
+|---|---|
+| M1 Verneinung | behoben, 25 von 25 Alarm |
+| M2 Lücken | behoben bis auf P1; der Hinweis am Feld ist jetzt ehrlich |
+| M3 Österreich | behoben. **Nächster Schritt brauchbar:** eigene Praxis (wenn hinterlegt) und „Notdienst in der Nähe finden“ auf jeder Notfall-Seite, dazu Hinweise für den Weg. Die Suche braucht Netz; ohne Netz und ohne hinterlegte Praxis bleibt keine Nummer |
+| M4 Jungtiere | behoben: 5, 7, 9,5 kg still; 5 auf 4,4 kg Anruf; Rest p1 |
+| k1 | behoben: „Das trifft nicht zu“, kein Fehlalarm mehr |
+| k2, k5, k6, k7 | behoben |
+| k3 | behoben, neuer Rest p2 |
+| k4 | behoben beim Fehlalarm, Preis ist P3 |
+| Niederländisch und Polnisch | Sprachkorrektur ist jetzt enthalten |
+
+## Gewicht über ein Jahr (3000 Tiere je Zeile)
+| Tier | irgendein Hinweis | Anruf |
+|---|---|---|
+| stabil 1 % / 2 % / 3 % Schwankung | 0 / unter 1 / 10 % | 0 / unter 1 / 3 % |
+| Verlust 1 % im Monat | 87 % | 23 % |
+| Verlust 2 % im Monat | 100 % | 100 %, im Schnitt nach knapp 8 Monaten |
+| Verlust 4 % im Monat | 100 % | 100 %, im Schnitt nach knapp 5 Monaten |
+
+## Geänderte Tests
+- „7 Prozent werden benannt“ auf „nichts“: **abgeschwächt**, siehe P3. AT ohne Nummer: richtig. „Nur heute“ zählt nicht mehr als erkannt: strenger, richtig. Test ohne Dienst läuft jetzt immer: richtig.
+- `testOpenNoteIsNeverJustWatch` schreibt trotz seines Namens fest, dass „no“ zu „beobachten“ führt; mit P1 ändern.
+- `testOrdinaryNotesStayQuiet` misst an eigenen, nachgebesserten Listen; die Grenze „jeder vierte“ hält für fremde Sätze nicht.
+
+## Ansichten, Läufe, Offen
+- Neue Ansichten gelesen: kein Typfehler, kein Muster `a < b, c > (…)` gefunden. Rechen-Dateien unter Linux übersetzt. Vermittler 168 von 168, Typprüfung sauber, Texte in Ordnung.
+- **Laufstand offen:** CI 52220731161 und Fotos 52220731711; Übersetzungen und Vermittler grün, App-Bau noch nicht fertig. Die Oberfläche ist damit noch nie übersetzt worden.
+- Nicht prüfbar: wie gut die KI `note_emergency` beantwortet, Gerät, Datenbank, echte Halter-Notizen.
