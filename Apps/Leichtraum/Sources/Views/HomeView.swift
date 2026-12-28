@@ -104,7 +104,7 @@ struct HomeView: View {
         .bottomArea(isShown: !large) {
             HStack(spacing: 10) {
                 // Die Uhr öffnet die Wahl des Limits; die einzige Zeitangabe der Seite bleibt die auf dem Knopf.
-                LimitMenu { _ in limitFace }
+                LimitMenu { _ in LimitFace() }
                 startButton(space, task)
             }
         }
@@ -112,7 +112,7 @@ struct HomeView: View {
     }
 
     private func startButton(_ space: Space, _ task: PlanTask) -> some View {
-        let minutes = min(task.timerMinutes, limit)
+        let minutes = AppRecipe.blockMinutes(task, limit: limit)
         return Button { onStart(space) } label: {
             Text(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes))
         }
@@ -163,15 +163,6 @@ struct HomeView: View {
         withAnimation(.easeInOut(duration: 0.9)) { fading = target }
         try? await Task.sleep(for: .milliseconds(900))
         withAnimation(.easeInOut(duration: 0.5)) { gone = target }
-    }
-
-    private var limitFace: some View {
-        Image(systemName: "timer")
-            .font(.system(size: 20, weight: .medium))
-            .foregroundStyle(Style.ink)
-            .frame(width: 56, height: 56)
-            .background(Style.soft, in: Circle())
-            .contentShape(Circle())
     }
 
     private var cameraButton: some View { RoundButton(symbol: "camera", label: T("scan.title"), action: onScan) }

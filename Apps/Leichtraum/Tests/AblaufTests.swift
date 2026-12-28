@@ -131,6 +131,42 @@ final class AblaufTests: XCTestCase {
         XCTAssertNil(TimerRun.load(store))
     }
 
+    /// Limit am Knopf gewählt: Knopf und Uhr nehmen dieselbe Zeit; ohne Wahl gilt der Fragebogen.
+    func testChosenLimitSetsButtonAndClock() {
+        let store = UserDefaults.standard, before = store.integer(forKey: AppRecipe.limitKey)
+        defer { store.set(before, forKey: AppRecipe.limitKey) }
+        let long = PlanTask(title: "1", zone: "A", minutesMin: 40, minutesMax: 90)
+        store.set(5, forKey: AppRecipe.limitKey)
+        XCTAssertEqual(AppRecipe.blockMinutes(long), 5)
+        XCTAssertEqual(AppRecipe.blockMinutes(long, limit: 15), 15)
+        store.set(0, forKey: AppRecipe.limitKey)
+        XCTAssertEqual(AppRecipe.sessionMinutes, OnboardingStore.load().int("minutes") ?? 15)
+    }
+
+    // MARK: Tägliche Erinnerung
+
+    func testReminderIsOfferedOnce() {
+        XCTAssertTrue(DailyReminder.offers(isOn: false, offeredBefore: false, ranClock: true, promise: .ifAllowed))
+        XCTAssertTrue(DailyReminder.offers(isOn: false, offeredBefore: false, ranClock: true, promise: .sure))
+        XCTAssertFalse(DailyReminder.offers(isOn: false, offeredBefore: true, ranClock: true, promise: .sure), "nur einmal")
+        XCTAssertFalse(DailyReminder.offers(isOn: true, offeredBefore: false, ranClock: true, promise: .sure), "schon an")
+        XCTAssertFalse(DailyReminder.offers(isOn: false, offeredBefore: false, ranClock: false, promise: .sure), "„Schon erledigt“ ist kein Block")
+        XCTAssertFalse(DailyReminder.offers(isOn: false, offeredBefore: false, ranClock: true, promise: .none), "abgelehnt: nichts zusagen")
+    }
+
+    // MARK: Erster Start
+
+    @MainActor
+    func testIntroLeadsStraightToTheCamera() {
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        var steps = 0
+        PlanIntroView.finish(core, hasSpaces: false) { steps += 1 }
+        XCTAssertTrue(core.wantsImmediateScan)
+        PlanIntroView.finish(core, hasSpaces: true) { steps += 1 }
+        XCTAssertFalse(core.wantsImmediateScan, "Fragen nur neu beantwortet: zurück zu „Heute“")
+        XCTAssertEqual(steps, 2)
+    }
+
     /// Zeit um und geschlossen: Der ganze Block zählt.
     func testElapsedTimeCounts() {
         XCTAssertEqual(TimerRun.minutes(total: 900, left: 0), 15)

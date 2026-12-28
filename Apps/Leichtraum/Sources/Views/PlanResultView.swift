@@ -16,6 +16,9 @@ struct PlanResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
 
+    /// Gelesen, damit der Knopf der Wahl neben ihm sofort folgt.
+    @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
+
     let image: UIImage
     let plan: DeclutterPlan
     let isDemo: Bool
@@ -110,6 +113,10 @@ struct PlanResultView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !large, let first { firstTask(first) }
                     summary(plan, tasks)
+                    // In größter Schrift ist unten nur Platz für den Knopf.
+                    if large, space?.nextTask != nil {
+                        LimitMenu { ValueRow(title: T("limit.title"), value: TimeText.limit($0), symbol: "chevron.down") }.padding(.top, 20)
+                    }
                     rest(plan, order, tasks)
                     things
                     tips(plan)
@@ -122,9 +129,12 @@ struct PlanResultView: View {
         .leichtPage()
         .bottomArea {
             if let space, let next = space.nextTask {
-                let minutes = min(next.timerMinutes, AppRecipe.sessionMinutes)
-                Button(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes)) { onDone(.startSession(space)) }
-                    .buttonStyle(.yellow)
+                let minutes = AppRecipe.blockMinutes(next, limit: storedLimit > 0 ? storedLimit : AppRecipe.sessionMinutes)
+                HStack(spacing: 10) {
+                    if !typeSize.isAccessibilitySize { LimitMenu { _ in LimitFace() } }
+                    Button(typeSize.isAccessibilitySize ? T("home.start.short", minutes) : startText(minutes)) { onDone(.startSession(space)) }
+                        .buttonStyle(.yellow)
+                }
             } else {
                 Button(T("after.done")) { onDone(space == nil ? .close : .openSpace) }.buttonStyle(.yellow)
             }

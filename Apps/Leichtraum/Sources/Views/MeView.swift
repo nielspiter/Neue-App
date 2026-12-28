@@ -8,8 +8,8 @@ struct MeView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Query(sort: \Space.finishedAt, order: .reverse) private var spaces: [Space]
-    @AppStorage("leichtraum.reminder") private var reminder = false
-    @AppStorage("leichtraum.reminderHour") private var hour = 18
+    @AppStorage(DailyReminder.onKey) private var reminder = false
+    @AppStorage(DailyReminder.hourKey) private var hour = 18
     @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
@@ -216,6 +216,7 @@ struct MeView: View {
         AppRecipe.alwaysKeep = []
         UserDefaults.standard.set(0, forKey: AppRecipe.limitKey)
         UserDefaults.standard.removeObject(forKey: TimerNotice.askedKey)
+        UserDefaults.standard.removeObject(forKey: DailyReminder.offeredKey)
         TimerRun.clear()
         Reminders.cancel([DailyReminder.id, "leichtraum.timer"])
     }

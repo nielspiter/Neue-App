@@ -27,6 +27,12 @@ struct FocusTimerView: View {
     @State private var asksForNotice = false
     /// Mitteilungen sind aus: Das steht dann in der Uhr.
     @State private var isQuiet = false
+    /// Das einmalige Angebot der täglichen Erinnerung auf der Seite „Geschafft“.
+    @State private var offer: Offer = .none
+    @AppStorage(DailyReminder.onKey) private var reminder = false
+    @AppStorage(DailyReminder.hourKey) private var reminderHour = 18
+
+    private enum Offer { case none, open, on, denied }
 
     private var reminderID: String { "leichtraum.timer" }
     private var isRunning: Bool { endDate != nil && !finished }
@@ -166,9 +172,35 @@ struct FocusTimerView: View {
             if let next = space.nextTask {
                 ValueRow(title: next.title, detail: T("next.label"), value: nil, symbol: nil).padding(.top, 12)
             }
+            if offer != .none { reminderOffer.padding(.top, 28) }
         }
         .padding(.horizontal, Style.gutter)
         .padding(.top, 16)
+        .padding(.bottom, 28)
+    }
+
+    @ViewBuilder private var reminderOffer: some View {
+        switch offer {
+        case .none: EmptyView()
+        case .open:
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle(T("rem.offer.title"))
+                Text(T("rem.offer.sub", HourText.clock(reminderHour))).font(.body).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                pair {
+                    Button(T("rem.offer.no")) { withAnimation(.easeInOut(duration: 0.2)) { offer = .none } }.buttonStyle(.soft)
+                    Button(T("rem.offer.yes")) { acceptReminder() }.buttonStyle(.soft)
+                }
+                .padding(.top, 4)
+            }
+        case .on: offerNote(T("profile.reminder.at", HourText.clock(reminderHour)))
+        case .denied: offerNote(T("rem.denied"))
+        }
+    }
+
+    private func offerNote(_ text: String) -> some View {
+        Text(text).font(.body).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var controls: some View {
@@ -207,7 +239,7 @@ struct FocusTimerView: View {
     }
 
     private func prepare() {
-        total = max(1, min(task.timerMinutes, AppRecipe.sessionMinutes)) * 60
+        total = AppRecipe.blockMinutes(task) * 60
         if let run, endDate == nil {
             total = run.total
             endDate = run.end
@@ -330,6 +362,27 @@ struct FocusTimerView: View {
         Achievements.evaluate(context: context, badges: badges)
         Haptics.success()
         withAnimation(.easeInOut(duration: 0.3)) { finished = true }
+        Task { @MainActor in await offerReminder(ranClock: countsAsSession) }
+    }
+
+    private func offerReminder(ranClock: Bool) async {
+        let before = UserDefaults.standard.bool(forKey: DailyReminder.offeredKey)
+        guard DailyReminder.offers(isOn: reminder, offeredBefore: before, ranClock: ranClock, promise: await Reminders.promise()) else { return }
+        // Gezeigt zählt als angeboten: Auch wer nur schließt, wird nicht noch einmal gefragt.
+        UserDefaults.standard.set(true, forKey: DailyReminder.offeredKey)
+        withAnimation(.easeInOut(duration: 0.2)) { offer = .open }
+    }
+
+    /// Erst bei „Ja“ fragt das iPhone selbst. „An“ steht da nur, wenn die Mitteilung wirklich geplant ist.
+    private func acceptReminder() {
+        Task { @MainActor in
+            guard await Reminders.requestPermission() else { offer = .denied; return }
+            let spaces = (try? context.fetch(FetchDescriptor<Space>())) ?? []
+            await DailyReminder.sync(DailyReminder.Key(isOn: true, hour: reminderHour, goal: OnboardingStore.load()["goal"],
+                                                       hasTask: DailyReminder.hasTask(spaces)))
+            reminder = true
+            offer = .on
+        }
     }
 
     private func markDone() {

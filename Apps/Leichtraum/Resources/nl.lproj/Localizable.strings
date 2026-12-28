@@ -304,6 +304,10 @@
 "rem.daily" = "Er wacht een kleine taak. Jouw waarom: %@";
 "rem.daily.none" = "Zin in een klein hoekje? Jouw waarom: %@";
 "rem.denied" = "Meldingen staan uit voor Leichtraum. Je kunt ze toestaan in de iPhone-instellingen.";
+"rem.offer.title" = "Elke dag een korte herinnering?";
+"rem.offer.sub" = "Eén melding om %@ met jouw waarom. De tijd en de schakelaar vind je onder ‘Ik’.";
+"rem.offer.yes" = "Ja, graag";
+"rem.offer.no" = "Nee, bedankt";
 "rem.settings" = "Instellingen openen";
 "me.keep.title" = "Wat altijd blijft";
 "me.keep.body" = "Deze dingen heb je tegen het voorstel in gehouden. Hun namen gaan met nieuwe foto’s mee, zodat de app ze niet opnieuw voorstelt.";

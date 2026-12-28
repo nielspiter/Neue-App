@@ -202,14 +202,14 @@ Ideen von „Zimmer aufräumen in Schritten“ (Vorlesen) und Rescalu (Entscheid
 | --- | --- | --- |
 | Foto ergibt Aufgaben, die sich auf das Bild beziehen | Clean AI, Mopkin | gebaut |
 | Kleine Schritte mit Dauer zum Abhaken, eine nach der anderen | Mopkin, Clean AI | gebaut (Zeitspanne, Schritte in der Uhr) |
-| Frage nach Zeit und Kraft vor dem Plan | Mopkin | gebaut (Fragebogen und jederzeit auf „Heute“) |
+| Frage nach Zeit und Kraft vor dem Plan | Mopkin | gebaut (Fragebogen, jederzeit auf „Heute“ und auf dem Ergebnis) |
 | Etwas wächst mit jedem Tag | Mopkin | gebaut (Karte „Wird jeden Tag leichter“, ohne Figur) |
 | Schritte vorlesen | Zimmer aufräumen | gebaut (Lautsprecher-Knopf in der Uhr) |
 | Ruhige Startseite mit genau der nächsten Aufgabe | Tody | gebaut („Heute“) |
 | Reihenfolge der Aufgaben frei wählen | Tody (Klage: nicht sortierbar) | gebaut („Als Nächstes“, „Später“) |
 | Verlauf der erledigten Blöcke | Tody, Clean AI | gebaut („Verlauf“ unter Erfolge) |
 | Ziele und Fortschritt | Clean AI, Tody | gebaut (Ausmist-Reise, Abzeichen, Serie mit Pausentag) |
-| Erinnerungen | Tody, Clean AI | gebaut (täglich, Ende der Uhr) |
+| Erinnerungen | Tody, Clean AI | gebaut (täglich, nach dem ersten fertigen Block einmal angeboten; Ende der Uhr) |
 | Export | Clean AI | gebaut (Stapel-Liste teilen, frei) |
 | Entscheidung je Ding | Rescalu | gebaut (Hilfsfrage, Vorschlag, vier Stapel; der Mensch entscheidet) |
 | Gemeinsames Zuhause für die Familie | Clean AI, Tody | fehlt (braucht Abgleich zwischen Geräten; Daten bleiben nur lokal, daher später prüfen) |

@@ -823,6 +823,18 @@ enum TimeText {
 }
 
 /// Wahl der längsten Zeit am Stück: 5, 15 oder 60 Minuten.
+/// Die Uhr neben dem gelben Knopf: öffnet die Wahl des Limits. Die Zeit selbst steht nur auf dem Knopf.
+struct LimitFace: View {
+    var body: some View {
+        Image(systemName: "timer")
+            .font(.system(size: 20, weight: .medium))
+            .foregroundStyle(Style.ink)
+            .frame(width: 56, height: 56)
+            .background(Style.soft, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
 struct LimitMenu<Face: View>: View {
     @AppStorage(AppRecipe.limitKey) private var stored = 0
     @ViewBuilder let face: (Int) -> Face

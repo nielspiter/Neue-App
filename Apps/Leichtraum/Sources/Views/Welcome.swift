@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import PhotoCore
 
 /// Erste Seite: Von rechts her verschwindet, was herumlag, bis links vorher und rechts nachher zu sehen ist. Danach folgen die zwei Fragen.
@@ -61,6 +62,8 @@ struct WelcomePage: View {
 /// Nach den Fragen: so läuft es ab, dazu der Satz, was übertragen wird.
 struct PlanIntroView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CoreServices.self) private var core
+    @Query private var spaces: [Space]
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
@@ -92,8 +95,20 @@ struct PlanIntroView: View {
             .padding(.horizontal, Style.gutter)
         }
         .leichtPage()
-        .bottomArea { Button(T("intro.cta"), action: onContinue).buttonStyle(.yellow) }
+        .bottomArea {
+            // Beim ersten Mal geht es gleich zur Kamera (davor die Zustimmung); „Abbrechen“ dort führt nach „Heute“.
+            Button(T(spaces.isEmpty ? "scan.title" : "intro.cta")) {
+                Self.finish(core, hasSpaces: !spaces.isEmpty, next: onContinue)
+            }
+            .buttonStyle(.yellow)
+        }
         .sheet(isPresented: $showsPrivacy) { NavigationStack { ConsentPage(isSheet: true) }.tint(Style.ink) }
+    }
+
+    /// Wer schon Räume hat und nur die Fragen neu beantwortet, landet wie bisher auf „Heute“.
+    static func finish(_ core: CoreServices, hasSpaces: Bool, next: () -> Void) {
+        core.wantsImmediateScan = !hasSpaces
+        next()
     }
 
     // MARK: Die Beispiel-Ecke zeigt jeden Schritt

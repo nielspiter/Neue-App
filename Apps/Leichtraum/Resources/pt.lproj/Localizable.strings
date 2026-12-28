@@ -304,6 +304,10 @@
 "rem.daily" = "Uma pequena tarefa espera por si. O seu motivo: %@";
 "rem.daily.none" = "Apetece-lhe um pequeno canto? O seu motivo: %@";
 "rem.denied" = "As notificações do Leichtraum estão desligadas. Pode permiti-las nas definições do iPhone.";
+"rem.offer.title" = "Um breve lembrete todos os dias?";
+"rem.offer.sub" = "Uma notificação às %@ com o seu porquê. Pode mudar a hora ou desligá-la em «Eu».";
+"rem.offer.yes" = "Sim, por favor";
+"rem.offer.no" = "Não, obrigado";
 "rem.settings" = "Abrir definições";
 "me.keep.title" = "O que fica sempre";
 "me.keep.body" = "Ficou com estas coisas apesar da sugestão. Os nomes seguem com as novas fotos, para a app não as voltar a propor.";

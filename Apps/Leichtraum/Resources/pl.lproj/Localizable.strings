@@ -304,6 +304,10 @@
 "rem.daily" = "Czeka małe zadanie. Twój powód: %@";
 "rem.daily.none" = "Masz ochotę na jeden mały kąt? Twój powód: %@";
 "rem.denied" = "Powiadomienia dla Leichtraum są wyłączone. Możesz je włączyć w ustawieniach iPhone’a.";
+"rem.offer.title" = "Krótkie przypomnienie każdego dnia?";
+"rem.offer.sub" = "Jedno powiadomienie o %@ z Twoim „dlaczego”. Godzinę i wyłącznik znajdziesz w zakładce „Ja”.";
+"rem.offer.yes" = "Tak, chętnie";
+"rem.offer.no" = "Nie, dziękuję";
 "rem.settings" = "Otwórz ustawienia";
 "me.keep.title" = "Co zawsze zostaje";
 "me.keep.body" = "Te rzeczy zostały u ciebie mimo propozycji. Ich nazwy są wysyłane z nowymi zdjęciami, żeby aplikacja nie proponowała ich ponownie.";

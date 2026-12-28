@@ -304,6 +304,10 @@
 "rem.daily" = "A small task is waiting. Your why: %@";
 "rem.daily.none" = "Feel like doing one small corner? Your why: %@";
 "rem.denied" = "Notifications are off for Leichtraum. You can allow them in your iPhone settings.";
+"rem.offer.title" = "A short reminder every day?";
+"rem.offer.sub" = "One notification at %@ with your why. You can change the time or turn it off under “Me”.";
+"rem.offer.yes" = "Yes, please";
+"rem.offer.no" = "No thanks";
 "rem.settings" = "Open settings";
 "me.keep.title" = "What always stays";
 "me.keep.body" = "You kept these things against the suggestion. Their names are sent with new photos so the app does not suggest them again.";

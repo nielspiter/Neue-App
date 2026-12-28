@@ -16,8 +16,8 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Query(sort: \Space.createdAt, order: .reverse) private var spaces: [Space]
-    @AppStorage("leichtraum.reminder") private var reminder = false
-    @AppStorage("leichtraum.reminderHour") private var reminderHour = 18
+    @AppStorage(DailyReminder.onKey) private var reminder = false
+    @AppStorage(DailyReminder.hourKey) private var reminderHour = 18
     @State private var tab = "home"
     @State private var showScan = false
     /// Gesetzt = die Kamera nimmt das Nachher-Foto dieses Raums auf.

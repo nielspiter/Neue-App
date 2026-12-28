@@ -304,6 +304,10 @@
 "rem.daily" = "Eine kleine Aufgabe wartet. Dein Warum: %@";
 "rem.daily.none" = "Lust auf eine kleine Ecke? Dein Warum: %@";
 "rem.denied" = "Mitteilungen sind für Leichtraum aus. Du kannst sie in den iPhone-Einstellungen erlauben.";
+"rem.offer.title" = "Jeden Tag kurz erinnern?";
+"rem.offer.sub" = "Eine Mitteilung um %@ mit deinem Warum. Uhrzeit und Schalter findest du unter „Ich“.";
+"rem.offer.yes" = "Ja, gern";
+"rem.offer.no" = "Nein danke";
 "rem.settings" = "Einstellungen öffnen";
 "me.keep.title" = "Was immer bleibt";
 "me.keep.body" = "Diese Dinge hast du gegen den Vorschlag behalten. Ihre Namen gehen bei neuen Fotos mit, damit die App sie nicht noch einmal vorschlägt.";

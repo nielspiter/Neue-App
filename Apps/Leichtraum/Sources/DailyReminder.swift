@@ -20,6 +20,19 @@ enum DailyReminder {
 
     static func hasTask(_ spaces: [Space]) -> Bool { spaces.contains { !$0.isFinished && $0.nextTask != nil } }
 
+    /// Schalter und Uhrzeit, wie sie unter „Ich“ stehen.
+    static let onKey = "leichtraum.reminder"
+    static let hourKey = "leichtraum.reminderHour"
+    /// Nach dem ersten fertigen Block einmal angeboten. Danach steht die Erinnerung nur noch unter „Ich“.
+    static let offeredKey = "leichtraum.reminderOffered"
+
+    /// Nur nach einem Block mit Uhr, nur einmal und nie, wenn sie schon an ist oder das iPhone Mitteilungen ablehnt.
+    static func offers(isOn: Bool, offeredBefore: Bool, ranClock: Bool, promise: Reminders.Promise) -> Bool {
+        guard ranClock, !isOn, !offeredBefore else { return false }
+        if case .none = promise { return false }
+        return true
+    }
+
     /// Setzt die Erinnerung neu. Fragt nie selbst um Erlaubnis.
     static func sync(_ key: Key) async {
         Reminders.cancel([id])

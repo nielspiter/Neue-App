@@ -79,6 +79,9 @@ enum AppRecipe {
 
     static let limits = [5, 15, 60]
 
+    /// So lange läuft ein Block: nie länger als das Limit, auf den Knöpfen und in der Uhr gleich.
+    static func blockMinutes(_ task: PlanTask, limit: Int = sessionMinutes) -> Int { max(1, min(task.timerMinutes, limit)) }
+
     /// Speicher für „Mein Limit“ (0 = wie im Fragebogen).
     static let limitKey = "leichtraum.minutesToday"
 
