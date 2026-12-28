@@ -148,3 +148,105 @@ Keine Hauptfunktion verloren. Seit dem Stand vom 16.12. (`3f2d3586b`) ist das Ko
 - Mitteilungen auf dem Sperrbildschirm, Anruf-Knöpfe, Kauf, Wechsel um Mitternacht am Gerät.
 - Seiten von BfR und BZfE sind von hier gesperrt; T1 vor dem Bau dort nachlesen.
 - **Wartet auf Fotos:** Heute mit Warnzeichen-Zeile auf kleinem iPhone, „Wann sofort anrufen?“, Ergebnis mit offener Frage, Ende nach Verlust mit Hilfe-Seite, Wehen bei 36+3.
+
+
+# 28.12., Funktion nach Lauf 1
+
+Nachprüfer aus der Prüfung davor, nichts gebaut. Stand `6edfd2e13` (ein Commit) gegen `485d23d0a`. Alle Änderungen gelesen; Tabelle, Wortschatz, Ampel, Heilmittel und Terminrechnung unter Linux aus dem Original-Quelltext übersetzt und nachgerechnet. Kein iPhone. Pfade ohne Ordner liegen unter `Apps/Bauchgefuehl/Sources/` oder `Sources/Views/`.
+
+| Prüflauf | Stand beim Schreiben |
+|---|---|
+| 52207372805 (Tests, Prüfzweig `58c3eb617`) | Übersetzungen und Proxy grün, Kern-Tests übersprungen, **„App bauen“ wartet noch**. Also kein Beleg für App-Tests und Ansichten |
+| 52207372246 (Fotos) | Bau wartet noch |
+
+**Urteil: noch nicht bestanden.** T2, T3 und K1 bis K8 sind im Quelltext gelöst. T1 und T4 sind im Kern gelöst, haben aber Lücken und bringen neue Fehler mit: sechs mittlere Mängel (U1 bis U6), kein schwerer.
+
+## 1. Alte Punkte
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| T1 Harzer, Limburger, Esrom | Fund behoben, Regel „Passt nur aus der Tabelle“ nicht dicht | Rot auch nach Antwort „pasteurisiert“ (`rindcheese`), Suche findet sie. Lücken: U1, U2 |
+| T2 Beispiel ohne Adresse | bestanden, gelesen | Beispiel nur bei Bildschirmfotos (BauchgefuehlApp:32-35). Der Kern wirft dann `notConfigured` vor dem Zählen (AnalysisClient:111, ScanFlow:678). Text in 8 Sprachen |
+| T3 Sperrbildschirm | bestanden | Titel „Erinnerung“, Text „Morgen um 09:30“ oder „Erinnerung für heute“, in 8 Sprachen ohne Hinweis auf Schwangerschaft. Früher Geplantes wird beim Start umgeschrieben (RootView:46-49). Genauer Text nur mit Schalter, der wird mitgelöscht |
+| T4 Medikamente, Kosmetik | Fund behoben, aber neuer Fehler U3 | „Ibuprofen“ in Suche und Foto: kein Urteil, kein Rat zum Foto, keine Gratis-Prüfung verbraucht |
+| K1 C617.1 | bestanden | eingetragen |
+| K2 Tabellenlücken | bestanden bis auf U1 | Kalbsleber, Hühnerleber, Rumkugeln rot; Sushi, Mettwurst, Speck mit Frage |
+| K3 Packung ohne Liste | bestanden, Folge U4 | nie „Passt“ ohne ganz gelesene Liste |
+| K4 Sommerzeit | bestanden | 60.000 Zufallsfälle in 14 Zeitzonen, 0 Fehler (vorher 173) |
+| K5, K6 Texte | bestanden | Sicherung genannt, „zuletzt benutzte Werkzeuge“ gestrichen |
+| K7 Abo nach dem Ende | bestanden, gelesen | Satz nur bei laufendem Abo; es gibt nur Monats- und Jahresabo, der Satz stimmt also |
+| K8 Notrufnummern | bestanden | Türkei, Serbien, Nordmazedonien, Bosnien, Japan; Quellen nur Auszüge |
+| K9 Kauf-Test | offen | wie überall |
+
+## 2. „Passt“ bei etwas, das man meiden soll
+
+Liste mit 222 Namen in mehreren Sprachen und mit Schreibfehlern, geschrieben **vor** dem Lesen der neuen Tabelle. Angenommen ist jeweils der gefährliche Fall: Die KI meldet „ok“. Ergebnis: 100 rot, 73 mit Frage, 45 „Nicht sicher“ oder gelb, **4 „Passt“: Lachsbrötchen, Sauce tartare, Tatarensoße, Veganer Camembert.** Schreibfehler („Rohmlich“, „Camenbert“, „Rocquefort“) werden richtig „Nicht sicher“. Danach gezielt nachgesucht, daraus U1.
+
+### U1, mittel: Zusammengesetzte Wörter machen Fisch, Leber, Mett und Ei zu „Passt“
+- **Ablauf:** „Lachsbrötchen“, „Fischbrötchen“, „Fischsuppe“, „Lachswürfel“, „Lachsscheiben“, „Mettbrot“, „Tatarbrot“, „Leberpfanne“, „Leberscheiben“, „Steakstreifen“, „Briescheiben“, „Fetawürfel“, „Speckpfanne“, „Sushipfanne“, niederländisch „zalmsaus“, „vissoep“: alle **Passt**, ohne Frage, wenn die KI „ok“ meldet. „Lachs“, „Leber“ und „Mett“ allein sind richtig gelb oder rot.
+- **Ursache:** `KnownFoods.isCompound` (KnownFoods, „forms“) zerlegt in „Lachs“ + „Brötchen“ und fragt nur, ob „Lachs“ in der Tabelle steht, nicht ob es dort „passt“. Die Tabelle selbst sucht kurze Wörter nur als ganzes Wort (`Lexicon.has`, unter 6 Buchstaben) und schweigt.
+- **Häufigkeit:** Alltagsnamen in Deutschland. Falsch wird es nur, wenn die KI das Risiko übersieht; genau dafür ist die Tabelle da.
+- **Lösung:** Ist der vordere Teil ein Eintrag mit Gelb oder Rot, gilt dieser Eintrag mit seiner Frage. Nur Vorderteile mit „passt“ dürfen „Passt“ ergeben.
+- **Test:** jedes Stichwort jedes gelben und roten Eintrags mit jeder Endung aus `forms` ergibt nie `ok`.
+
+### U2, mittel: „Sauce tartare“ und „Veganer Camembert“ sind zu Unrecht „Passt“
+Zur Sache, nicht zum Test:
+- **Sauce tartare, Tatarensoße, Tatarsoße:** ist Mayonnaise mit Kräutern. Selbst gemacht oder im Restaurant steckt oft rohes Eigelb darin, aus dem Glas ist es pasteurisiert. Die App nennt „Mayonnaise“ und „Remoulade“ selbst „Nicht sicher“ und die hausgemachte Rot. „Passt“ widerspricht dem. Richtig ist die Frage „Aus Glas oder Päckchen?“ (wie bei Hollandaise): ja Passt, nein Lieber nicht.
+- **Veganer Camembert:** Vegane Käse aus rohem Mandel- oder Cashew-Ansatz haben 2022 in Frankreich einen Listerien-Ausbruch ausgelöst: fünf Erkrankte, **vier davon Schwangere mit Frühgeburt** (NEJM, „Outbreak of Listeriosis Associated with Consumption of Vegan Cheese“, https://www.nejm.org/doi/full/10.1056/NEJMc2400665; Auszug der Suche; Rückruf auch in Deutschland). Richtig ist mindestens „Nicht sicher“, besser eine Frage nach erhitzter Ware. Dasselbe gilt für „Veganer Harzer“ und „Veganer Feta“. Vegane Wurst ist davon nicht betroffen.
+- **Dazu falsche Quelle:** Beide zeigen unter „Passt“ den Vermerk „Aus der Tabelle“ mit der Quelle des Eintrags für Tatar oder Weichkäse (`SafetyRules.fromTable` liefert `mett` und `softcheese`), also für das Gegenteil.
+- **Alter Test:** `testHarmlessNamesAreNotRed` (VorpruefungTests:149-157) verlangt „Passt“. Die Erwartung ist in diesen zwei Fällen falsch und darf geändert werden: nicht Rot ja, „Passt“ nein.
+- **Test:** beide Namen, auch in den anderen Sprachen, ohne Antwort nie `ok`; ein Eintrag mit Gelb oder Rot erscheint nie als Quelle unter „Passt“.
+
+## 3. Neue Fehler
+
+### U3, mittel: Vitamine in der Zutatenliste löschen die Warnung vor Energydrink und Leberwurst
+- **Ablauf:** Etikett eines Energydrinks. Die KI nennt Koffein (Lieber nicht), Taurin und „Vitamine (B6, B12)“. Statt „Lieber nicht“ steht nun: „Das bewertet Trinota nicht. Das sieht nach Medikament, Nahrungsergänzung, Heilkraut oder Kosmetik aus.“ Nachgerechnet: vorher Rot, jetzt kein Urteil. Ebenso Leberwurst mit der Zutat „Vitamin A“ und Cornflakes mit „Eisen“ und „Folsäure“.
+- **Ursache:** Models:42 prüft jede einzelne Zutat mit derselben Regel wie den Namen des Ganzen. Der Kommentar in Remedies („zählen nur als Name des Ganzen“) sagt es richtig, der Code tut es nicht.
+- **Lösung:** `vitamins` nur auf `dishName` anwenden. Außerdem darf ein Heilmittel unter den Zutaten nie eine rote Zutat verdecken: erst Rot, dann „bewertet Trinota nicht“.
+- **Test:** Energydrink, Leberwurst, Cornflakes mit Vitamin-Zutat; Zufall: rote Zutat plus Vitamin ist immer Rot.
+
+### U4, mittel: Bei langen Zutatenlisten sagt die App etwas Falsches
+- **Ablauf:** Packung mit langer Liste, scharf und vollständig fotografiert. Die KI liest alles, kürzt den Text für die App aber auf 400 Zeichen und setzt „…“ (`pregnancy.ts:86`). Die App wertet das als nicht gelesen: „Noch nicht essen. Die Zutatenliste war **nicht ganz zu lesen** … Fotografiere sie bitte noch einmal vollständig.“
+- **Warum falsch:** Sie war zu lesen, die App hat selbst gekürzt. Ein neues Foto führt immer wieder zum selben Satz und kostet jedes Mal eine Gratis-Prüfung (`isUsable` bleibt wahr). Dass sie nicht alles beurteilt hat, sagt sie also, den Grund nennt sie falsch.
+- **Häufigkeit:** Fertiggerichte, Kekse, Müsliriegel, Soßen haben oft über 400 Zeichen.
+- **Lösung:** Grenze auf etwa 1.500 Zeichen anheben. Bis dahin eigener Satz: „Die Liste ist zu lang, ich habe nur den Anfang geprüft. Lies den Rest selbst.“ Ohne Aufforderung zum neuen Foto. Umgekehrt: Vergisst die KI das „…“, gilt eine Liste von 391 Zeichen heute als vollständig (**Passt**); ab 380 Zeichen ohne Punkt am Ende vorsichtshalber als gekürzt werten.
+- **Test:** gekürzter Text ergibt den neuen Satz, nicht `result.incomplete`.
+
+### U5, mittel: Zu oft „Nicht sicher, frag deine Hebamme“ bei gewöhnlichem Essen
+- **Gemessen:** 117 unbedenkliche Namen einzeln: 92 „Passt“, 4 mit Frage, **21 „Nicht sicher“ (18 %)**. 70 ganze Teller mit Zutaten, wie eine KI sie nennen würde (von mir geschrieben, keine echten KI-Antworten): 31 „Passt“, 4 nach einer Antwort „Passt“, **35 nie „Passt“ (50 %)**. Vom Etikett her: 10 von 16 gewöhnlichen Packungen scheitern an harmlosen Wörtern im Text.
+- **Beispiele Teller:** Pizza Margherita, Käsebrot, Caprese, gemischter Salat, Käsespätzle, Milchreis, Grießbrei, Käsekuchen, Brathähnchen, Ofengemüse, Obstteller, Butterbrezel, Vegetable soup.
+- **Beispiele Etikett:** „mild“, „Fett“, „modifizierte“, „Hefeextrakt“, „Gewürzextrakte“, „Roggenschrot“, „Rahm“, „Kaliumsorbat“, „calcium carbonate“.
+- **Warum mittel:** Gefährlich ist es nicht. Aber wer für „Käsebrot mit Gouda“ zur Hebamme geschickt wird, lernt, den Hinweis zu übersehen, auch wenn er einmal zählt. In diesem Zustand ist die Foto-Prüfung für die Hälfte der Teller ohne Nutzen, und sie kostet Geld.
+- **Ursache:** Schon ein unbekanntes Wort im Namen des Gerichts genügt, auch wenn alle Zutaten bekannt und passend sind.
+- **Lösung:** (1) Wortschatz um übliche Gerichte und Etikett-Wörter ergänzen, zusammengesetzte Namen mit harmlosem Vorderteil auch für „-lasagne, -curry, -teller, -quark, -brezel, -kartoffeln, -knödel, -brei“. (2) „Käse“ ohne Sorte bekommt eine Frage („Hart- oder Schnittkäse aus der Packung?“) statt der Hebamme. (3) Beschreibende Wörter wie „Früchte“, „griechisch“, „gemischt“, „durchgegart“. (4) Erst wenn eine ganze Zutat unbekannt ist, „frag nach“ als Überschrift.
+- **Test:** eine feste Liste von 70 Tellern und 16 Etiketten, davon mindestens 85 % „Passt“ oder eine klare Frage; die 222 Namen aus Teil 2 bleiben nie „Passt“.
+
+### U6, mittel: „Sind Eiweiß und Dotter ganz fest?“ bei Keksen, Nudeln und Mayonnaise aus dem Glas
+- **Ablauf:** Etikett von Keksen oder Eiernudeln mit „Eier“ in der Liste: Die App fragt nach festem Dotter. Die ehrliche Antwort bei Mayonnaise aus dem Glas ist „nein“: **„Lieber nicht“**, auch wenn „pasteurisiertes Eigelb“ auf dem Etikett steht. Vorher kam die Frage nicht.
+- **Ursache:** Neuer Eintrag `egg` gilt auch für jeden Teil des Etiketts (`effectiveItems`). Genauso fragt `meat` und `fish` bei Konserven.
+- **Lösung:** Auf Packungen Ei nur melden, wenn „roh“ dabeisteht; „pasteurisiert“ hebt die Frage auf. Für Gerichte bleibt sie.
+- **Test:** Kekse, Eiernudeln, Mayonnaise im Glas ohne Dotter-Frage.
+
+### Klein
+| ID | Mangel | Lösung |
+|---|---|---|
+| K10 | Häufige Mittel fehlen in `Remedies`: Vomex, L-Thyroxin, Metformin, Penicillin, Dulcolax, Floradix, Orthomol, Bepanthen, Nivea; Tippfehler „Ibuprofin“. Ergebnis ist „Nicht sicher“, nie „Passt“; der Text der leeren Suche nennt Medikamente ausdrücklich | ergänzen |
+| K11 | Hähnchen gilt ohne Frage als „Passt“, auch „Hackbällchen“; Rind und Schwein fragen nach dem Garen | gleiche Frage für Geflügel und Hackbällchen |
+| K12 | „Kartoffelsalat“ fragt (wie schon vorher) „selbst gemacht und durchgehend gekühlt?“ auch bei gekaufter Packung | Wortlaut anpassen |
+
+## 4. Beratungsstellen und Versprechen
+
+Embryotox (Charité), Bumps (UKTIS), CRAT und MotherToBaby bestätigt die Suche als öffentliche Stellen mit frei lesbaren Angaben zu Arzneimitteln. „Moeders van Morgen“ kam in meiner Suche nicht vor, Adresse vor dem Einreichen öffnen. Der Text verspricht nichts zu viel: „Öffentliche Informationen zu Arzneimitteln in der Schwangerschaft“, das Urteil bleibt bei Arztpraxis oder Apotheke, und „Setz verordnete Mittel nicht ohne Rücksprache ab“ ist richtig. Embryotox und CRAT richten sich vor allem an Fachleute; das stört nicht. Österreich und die Schweiz haben keinen Eintrag, dort stehen nur Arztpraxis und Apotheke.
+
+## 5. Verlorene Funktionen, Tests, Ansichten
+
+- Keine Funktion entfallen. Verloren geht Nutzen: rote Warnung bei Vitamin-Zutaten (U3), „Passt“ bei vielen gewöhnlichen Tellern (U5) und langen Etiketten (U4).
+- Alte Tests: nur `testEverythingStoredIsErased` geändert, zu Recht (neuer Schalter wird mitgelöscht). Nichts abgeschwächt. Die neuen Tests prüfen zusammengesetzte Wörter und Vitamin-Zutaten nicht, darum blieben U1 und U3 unbemerkt.
+- Geänderte Ansichten (Ergebnis, Liste, Ich, Ende, Hinweis zu Medikamenten, Haupt-Ansicht) gelesen: kein Typ- oder Schreibfehler gefunden, benutzte Bausteine vorhanden, StoreKit eingebunden. Den Beweis bringt erst der Lauf.
+- `check_strings.py`: Übersetzungen in Ordnung. Neue Texte in fr, es, it, pt, nl, pl gelesen: verständlich, sinngleich, Platzhalter vorhanden.
+
+## 6. Nicht prüfbar
+- Ergebnis von Lauf 52207372805 und 52207372246 (warten noch).
+- Echte Antworten der KI; die Zahlen in U5 beruhen auf nachgestellten Tellern. Die geänderte KI-Anleitung ist noch nicht veröffentlicht.
+- Seiten von BZfE und BfR sind von hier gesperrt.
+- **Wartet auf Fotos:** „Nicht sicher“, Hinweis zu Medikamenten in Suche und Ergebnis, Schalter unter „Ich“, Ende mit laufendem Abo, Mitteilung auf dem Sperrbildschirm.
