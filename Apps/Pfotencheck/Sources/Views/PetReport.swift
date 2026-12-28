@@ -180,7 +180,7 @@ private struct ReportCheck: View {
 
     private var lines: [String] {
         var out: [String] = []
-        let answers = Triage.answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)
+        let answers = Triage.answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw, species: check.pet?.species)
         if !answers.isEmpty { out.append(answers) }
         out += (check.analysis?.observations ?? []).map { "– " + $0 }
         if check.bodyScore > 0 { out.append(T("report.body", check.bodyScore)) }

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Versteht die App die freie Notiz Wort für Wort als alltäglich? Seit Lauf 4 entscheidet das nicht mehr über die Stufe, das tun die vier Fragen
-/// (`Triage.firstQuestions`) und die Gefahrenwörter. Bei einem unbekannten Wort steht nur „Deine Notiz hat die App nicht bewertet“. Neue Wörter gehören nur hierher, wenn sie in keinem Satz ein Notfall sein können;
+/// Versteht die App die freie Notiz Wort für Wort als alltäglich? Nur dann bleibt das Ergebnis grün. Eine Frage stellt die App deshalb nicht, dafür sind
+/// die vier Fragen (`Triage.firstQuestions`) und die Gefahrenwörter da. Bei einem unbekannten Wort ist das Ergebnis neutral und rät, bei Sorge heute anzurufen (seit Lauf 5). Neue Wörter gehören nur hierher, wenn sie in keinem Satz ein Notfall sein können;
 /// Verneinungen stehen deshalb nicht in den Listen, sie gelten nur direkt vor einem bekannten Zeichen („kein Durchfall“).
 enum CalmNote {
     static func isUnderstood(_ note: String) -> Bool {
@@ -130,7 +130,7 @@ enum CalmNote {
         good: normal gut brav
         swelling: auge augen pfote pfoten bein ohr brust bauch bauchlein hals gesicht kopf kinn
         size: klein gross
-        spots: stelle fleck pickel warze knubbel knotchen knoten punkt schuppe rotung narbe kruste beule
+        spots: stelle fleck pilz hautpilz pickel warze knubbel knotchen knoten punkt schuppe rotung narbe kruste beule
         loses: verliert
         coat: haar fell
         units: tag tage tagen woche wochen monat monate monaten jahr jahre jahren cm mm uhr
@@ -138,7 +138,7 @@ enum CalmNote {
         wurmtablette vom tierarzt bekommen; mussen geschnitten werden; frisst gern gras; frisst gerne gras; karotten gefressen; karotte gefressen; mohren gefressen; gurke gefressen; salat gefressen; leckerli gefressen; sein futter gefressen; riecht aus dem maul; riecht etwas aus dem maul; schokobraunes fell; \
         beim anfassen; wie immer; zwei; drei; paar
         words: wir unser unsere unserer wenn weil dass jetzt laut seitdem momentan aktuell da dann bei beim ob als so zum zur dort dieser diese dieses jeden jede mal schon stark extrem richtig total komplett eigentlich ansonsten uebrigens ubrigens deutlich \
-        gassi matsch schlamm sofa couch bett decke teppich korb korbchen wald wiese park strand see regen regenwetter schnee fruhling fruhjahr herbst winterfell sommerfell halsband geschirr leine burste kamm kratzbaum hundesalon friseur frisor geschoren getrimmt geschnitten gekammt gewaschen \
+        wollen ausprobieren ausprobiert probieren probiert shampoo gassi matsch schlamm sofa couch bett decke teppich korb korbchen wald wiese park strand see regen regenwetter schnee fruhling fruhjahr herbst winterfell sommerfell halsband geschirr leine burste kamm kratzbaum hundesalon friseur frisor geschoren getrimmt geschnitten gekammt gewaschen \
         gewalzt walzt spielt spielt gespielt schnurrt schnarcht bellt schnuffelt lauft rennt tobt buddelt kuschelt wedelt schwimmt putzen frohlich neugierig verspielt entspannt zufrieden munteres lebhaft gluckl* kinder kind familie zuhause \
         lippe lefze lefzen zahnfleisch popo hintern bauchfell wimpern schnurrhaare schnauzhaare daumenkralle wolfskralle krallchen pfotenhaare \
         abgerieben gescheuert scheuert verknotet knotenfrei verknoten filzig fettig lockig wellig glanzend glanzendes struppig buschel hornhaut schwiele sommersprosse pigment* falte falten grau graue grauer weisse weissen heller dunkler farbe farblich \
@@ -170,7 +170,7 @@ enum CalmNote {
         huhnchen bekam wurmkur entwurmt gegen vorbeugend regelmassige regelmassiger tagliche taglich wochentlich monatlich jahrlich stunde stunden minuten
         size: klein gross rund
         still: nur kann konnen liegt liegen sitzt sitzen steht unter bett sofa couch decke kissen teppich korb korbchen dunkel dunkle dunkles dunkler
-        topic: alterswarz punkte rot wurmtablette verkleb wasserhahn gern fit munter krumel karott mohre gurke salat leckerli kratz juckt jucken juckreiz leckt lecken schleckt putzt schuttel niest reibt rubbel knabbert mausert haar fell krall zahn schupp warze pickel zeck floh milben mundgeruch schmalz riech stinkt geruch muffel spielt spielen gespielt schnurrt schnarcht humpelt hinkt gewicht wiegt gewalzt walzt matsch gebadet baden geburst fellwechsel pigment sommerspross kruste ohren pfote pfoten ballen haut nase schwiele falte futter appetit geimpft impfung rote rotung gerotet punkt bellt trant tranen
+        topic: ausprobier alterswarz punkte rot wurmtablette verkleb wasserhahn gern fit munter krumel karott mohre gurke salat leckerli kratz juckt jucken juckreiz leckt lecken schleckt putzt schuttel niest reibt rubbel knabbert mausert haar fell krall zahn schupp warze pickel zeck floh milben mundgeruch schmalz riech stinkt geruch muffel spielt spielen gespielt schnurrt schnarcht humpelt hinkt gewicht wiegt gewalzt walzt matsch gebadet baden geburst fellwechsel pigment sommerspross kruste ohren pfote pfoten ballen haut nase schwiele falte futter appetit geimpft impfung rote rotung gerotet punkt bellt trant tranen
         phrases: weniger fell; weniger haare; weniger haar; haart weniger; aus dem maul; aus den ohren; am ganzen korper; juckt am ganzen korper; auto fahren; fahrt gern auto; hat angst vor gewitter; hat angst vor silvester
         words: ich fur wie aber du man um uber habe ja mir hier mich bis doch uns bin ihre also ab denn dir zwei drei vier ihn diesem ihrer andere anderen warum wirklich ihnen ihren sind bereits naturlich ware finden finde fast meiner welche welcher welches ihrem darauf zwar mochten wurden sagen eher daran wo was wer hab hallo meinem meinen unserem unseren seit seitlich nah nahe zuerst jahrelang ganzen ganze ganzer \
         klette kletten pollen fallt fallen buschelweise strahnig ausgefallen ausgekammt eingerissen eingewachsen krumm splittert verschmutzt verschmutzung schmutzige sauberes dreck ubergewicht ubergewichtig moppelig pummelig schlank diat halbes halben knubbelchen fettgeschwulst lipom warzig warzen pickelchen mitesser mal malen \

@@ -4,7 +4,25 @@ import Foundation
 /// Ein Warnzeichen, bei dem man nicht auf ein Foto wartet, sondern sofort zum Tierarzt fährt.
 struct RedFlag: Identifiable, Hashable {
     let id: String
-    var title: String { T("flag.\(id)") }
+    /// Mit Tierart steht nur da, was zu ihr passt: Teflon-Dämpfe beim Vogel, Flohmittel für Hunde bei der Katze.
+    var species: Species?
+
+    var title: String { T("flag.\(textID)") }
+    /// Stichwort im Satz, das in der Liste fett steht.
+    var key: String { T("flag.key.\(textID == "poison.cat" || textID == "poison.bird" ? id : textID)") }
+
+    private var textID: String {
+        switch species {
+        case .cat where id == "poison": return id + ".cat"
+        case .rabbit where Self.rabbit.contains(id), .small_pet where Self.rabbit.contains(id): return id + ".rabbit"
+        case .bird where Self.bird.contains(id): return id + ".bird"
+        case .other where id == "birth": return id + ".other"
+        default: return id
+        }
+    }
+
+    private static let rabbit: Set<String> = ["ask_belly", "vomit"]
+    private static let bird: Set<String> = ["ask_breath", "ask_event", "ask_belly", "poison", "fracture", "birth"]
 }
 
 /// Angaben vor dem Foto (Kurz-Abfrage).
@@ -39,9 +57,14 @@ enum Triage {
     static let sourceURL = URL(string: "https://www.avma.org/resources/pet-owners/emergencycare")!
 
     static func redFlags(for species: Species) -> [RedFlag] {
-        var ids = ["breathing", "collapse", "bleeding", "poison", "blood", "eye_injury", "heat", "urine", "fracture", "vomit"]
-        // Ein dicker, harter Bauch ist auch bei Katze, Kaninchen und Kleintier ein Notfall (PetMD „Bloat in Rabbits“), nicht nur beim Hund.
-        if species != .bird { ids.insert("belly", at: 3) }
+        var ids = ["breathing", "collapse", "bleeding", "poison", "blood", "eye_injury", "heat", "urine", "fracture", "vomit", "birth"]
+        if species == .bird {
+            // Ein Vogel presst nicht am Urin, sondern an einem Ei: Dafür gilt der Satz der Frage zum Bauch.
+            ids = ids.map { $0 == "urine" ? "ask_belly" : $0 }
+        } else {
+            // Ein dicker, harter Bauch ist auch bei Katze, Kaninchen und Kleintier ein Notfall (PetMD „Bloat in Rabbits“), nicht nur beim Hund.
+            ids.insert("belly", at: 3)
+        }
         switch species {
         case .cat:
             ids.insert("cat_food", at: 7)
@@ -52,16 +75,17 @@ enum Triage {
         case .dog, .other:
             break
         }
-        return ids.map { RedFlag(id: $0) }
+        return ids.map { RedFlag(id: $0, species: species) }
     }
 
     /// Vier Ja/Nein-Fragen, bei jedem Check, mit oder ohne Notiz: Atmung und Zahnfleisch; plötzlich viel schlechter; Unfall, verschluckt, überhitzt;
-    /// Bauch, Würgen, Pressen, kein Urin. Ein „Ja“ ist ein Notfall. Nur ein „Nein“ auf alle vier macht ein ruhiges Ergebnis möglich (Quellen: APP.md).
+    /// Bauch, Würgen, Pressen, kein Urin (beim Vogel: kein Ei). Ein „Ja“ ist ein Notfall. Nur ein „Nein“ auf alle vier macht ein ruhiges Ergebnis möglich (Quellen: APP.md).
     static let firstQuestions = ["ask_breath", "ask_worse", "ask_event", "ask_belly"]
     /// Steckt in den vier Fragen und steht deshalb nicht noch einmal darunter.
-    private static let asked: Set<String> = ["breathing", "collapse", "belly", "heat", "urine"]
+    private static let asked: Set<String> = ["breathing", "collapse", "belly", "heat", "urine", "ask_belly"]
 
     /// Die übrigen Warnzeichen auf derselben Seite, je Tierart.
+    static func questions(for species: Species) -> [RedFlag] { firstQuestions.map { RedFlag(id: $0, species: species) } }
     static func otherSigns(for species: Species) -> [RedFlag] { redFlags(for: species).filter { !asked.contains($0.id) } }
 
     /// Weitere Zeichen, die nur die Prüfung der Notiz meldet; die Liste zum Ankreuzen bleibt dadurch kurz.
@@ -70,9 +94,10 @@ enum Triage {
     /// Was die Notiz für das Ergebnis bedeutet.
     enum NoteState {
         case none
-        /// Verstanden: alltäglich, oder die Stufe ist schon angehoben (Schmerz, viel Durst).
+        /// Verstanden: alltäglich, oder die Stufe ist schon „heute“ (Schmerz).
         case calm
-        /// Ohne Gefahrenwort, aber nicht verstanden. Das Ergebnis bleibt, dazu steht „Deine Notiz hat die App nicht bewertet“.
+        /// Ohne Gefahrenwort, aber nicht oder nicht ganz verstanden (bei viel Durst kann mehr dahinterstecken): nie grün, dazu der Satz
+        /// „Deine Notiz hat die App nicht bewertet. Ist das neu, …“ und der Knopf zum Anrufen.
         case unrated
         /// Ein Gefahrenwort steht da, auch wenn die Nachfrage „Nein“ ergab: „Weiter beobachten“ gibt es dann nicht.
         case open
@@ -82,8 +107,16 @@ enum Triage {
         guard !session.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .none }
         let reading = NoteCheck.read(session.note, species: species)
         if !reading.alarms.isEmpty || !reading.questions.isEmpty { return .open }
-        return reading.isCalm || reading.raisesToday || reading.raisesSoon ? .calm : .unrated
+        return reading.isCalm || reading.raisesToday ? .calm : .unrated
     }
+
+    /// Der Satz mit dem Rat anzurufen, wenn die App die Notiz nicht versteht oder ein Gefahrenwort offen bleibt. Beim Notfall steht schon „sofort“ da.
+    static func noteAdvice(_ level: Urgency, note: NoteState) -> String? {
+        (note == .unrated || note == .open) && level < .emergency ? T("urgency.noted.advice") : nil
+    }
+
+    /// Steht unten der Knopf „Praxis anrufen“? Beim Notfall stehen dafür die Notfallknöpfe oben.
+    static func offersCall(_ level: Urgency) -> Bool { level != .watch && level != .emergency }
 
     /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung, unklare Gefahrenwörter kommen als Fragen zurück.
     static func applyNote(_ session: inout CheckSession, species: Species, language: String = AppLang.current) -> [String] {
@@ -95,9 +128,10 @@ enum Triage {
 
     /// Alle Angaben auf dem Weg zum Notfall, Angekreuztes zuerst, in fester Reihenfolge.
     static func said(_ session: CheckSession, species: Species) -> [RedFlag] {
-        let listed = (firstQuestions.map { RedFlag(id: $0) } + redFlags(for: species)).filter { session.flags.contains($0.id) }
+        let asked = questions(for: species)
+        let listed = (asked + redFlags(for: species).filter { !asked.contains($0) }).filter { session.flags.contains($0.id) }
         let others = session.flags.subtracting(listed.map(\.id)).sorted()
-        return listed + others.map { RedFlag(id: $0) }
+        return listed + others.map { RedFlag(id: $0, species: species) }
     }
 
     /// Mindest-Dringlichkeit aus den eigenen Angaben, unabhängig vom Foto.
@@ -128,12 +162,13 @@ enum Triage {
     }
 
     /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben. Die Antwort der KI zur Notiz darf nur anheben (ABLAUF Nr. 23):
-    /// „yes“ gilt als Notfall, jede andere, auch „no“, ändert nichts. Eine Notiz mit Gefahrenwort heißt nie „Weiter beobachten“; ruhig bleibt es
-    /// sonst nur, weil alle vier Fragen der App mit „Nein“ beantwortet sind, nicht wegen der KI.
+    /// „yes“ gilt als Notfall, jede andere, auch „no“, ändert nichts. „Weiter beobachten“ gibt es nur ohne Notiz oder mit einer verstandenen
+    /// alltäglichen Notiz, und nur, weil alle vier Fragen der App mit „Nein“ beantwortet sind, nicht wegen der KI.
     /// Ist das Foto schlecht oder die Einschätzung unsicher, gibt es kein "nur beobachten".
     static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency, note: NoteState = .none) -> Urgency {
         if note != .none, analysis.noteEmergency == "yes" { return .emergency }
         var level = max(Urgency(raw: analysis.urgency), floor)
+        if note == .unrated { level = max(level, .noted) }
         if note == .open { level = max(level, .unsure) }
         if analysis.photoQuality == "poor" || analysis.confidenceLevel == .low { level = max(level, .soon) }
         return level
@@ -194,11 +229,11 @@ enum Triage {
     }
 
     /// Antworten der Kurz-Abfrage als lesbarer Satz für die Praxis, z. B. "Seit ein paar Tagen · wirkt ruhiger".
-    static func answersText(since: String, general: String, flags: String) -> String {
+    static func answersText(since: String, general: String, flags: String, species: Species? = nil) -> String {
         var parts: [String] = []
         if ["today", "days", "week"].contains(since) { parts.append(T("report.since.\(since)")) }
         if ["normal", "quiet", "ill"].contains(general) { parts.append(T("report.general.\(general)")) }
-        let signs = flags.split(separator: ",").map { T("flag.\($0)") }
+        let signs = flags.split(separator: ",").map { RedFlag(id: String($0), species: species).title }
         if !signs.isEmpty { parts.append(T("report.signs", signs.joined(separator: ", "))) }
         return parts.joined(separator: " · ")
     }
@@ -224,7 +259,7 @@ enum Triage {
             let place = Spots.name(check, species: pet.species)
             lines.append("• \(Dates.medium(check.date)) · \(place) · \(check.urgency.short)")
             lines.append("  \(check.headline)")
-            let answers = answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)
+            let answers = answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw, species: pet.species)
             if !answers.isEmpty { lines.append("  " + answers) }
             for observation in check.analysis?.observations ?? [] { lines.append("  – \(observation)") }
             if check.bodyScore > 0 { lines.append("  " + T("report.body", check.bodyScore)) }

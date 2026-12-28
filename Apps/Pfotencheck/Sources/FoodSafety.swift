@@ -64,7 +64,7 @@ enum FoodSafety {
         "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
                      "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
                      "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout"],
-        "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
+        "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "weizenbier", "starkbier", "bockbier", "glühbier", "malzbier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
                      "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
                     "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
                     "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin"],
@@ -119,7 +119,7 @@ enum FoodSafety {
     /// Liegen einen Buchstaben neben einem Alltagswort („current“, „Kompott“, „Champignon“).
     private static let exactOnly: Set<String> = ["currant", "bateri", "kompost", "compost", "champagn"]
 
-    private static let startOnly: Set<String> = ["cacao", "cacau"]
+    private static let startOnly: Set<String> = ["cacao", "cacau", "bière"]
 
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
     static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {
@@ -140,8 +140,8 @@ enum FoodSafety {
             return words.contains { word in
                 if word.contains(" ") { return line.contains(" " + word) || foldedLine.contains(" " + Fold.text(word)) }
                 guard word.count >= 5 else { return tokens.contains(word) }
-                // „medicação“, „marcação“: Kakao steht am Wortanfang.
-                if startOnly.contains(word) { return folded.contains { $0.hasPrefix(word) } }
+                // „medicação“, „ausprobieren“: Kakao und Bier stehen am Wortanfang.
+                if startOnly.contains(word) { return folded.contains { $0.hasPrefix(Fold.text(word)) } }
                 if tokens.contains(where: { $0.contains(word) }) { return true }
                 let plain = Fold.text(word)
                 if folded.contains(where: { $0.contains(plain) }) { return true }

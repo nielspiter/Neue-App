@@ -70,16 +70,17 @@ struct BodyCondition: Codable, Equatable {
 // MARK: - Feste Auswahl
 
 enum Urgency: String, CaseIterable, Comparable, Codable {
-    /// `unsure`: ein Gefahrenwort in der Notiz, das auf Nachfrage nicht zutraf. Neutral, nie grün.
-    case watch, unsure, soon, today, emergency
+    /// Neutral, nie grün. `noted`: Die Notiz hat die App nicht verstanden. `unsure`: ein Gefahrenwort darin, das auf Nachfrage nicht zutraf.
+    case watch, noted, unsure, soon, today, emergency
 
     var rank: Int {
         switch self {
         case .watch: return 0
-        case .unsure: return 1
-        case .soon: return 2
-        case .today: return 3
-        case .emergency: return 4
+        case .noted: return 1
+        case .unsure: return 2
+        case .soon: return 3
+        case .today: return 4
+        case .emergency: return 5
         }
     }
 

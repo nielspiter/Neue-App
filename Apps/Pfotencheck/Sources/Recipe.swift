@@ -145,17 +145,18 @@ enum AppRecipe {
     /// Angekreuzte Warnzeichen in Worten für die KI.
     static let signs: [String: String] = [
         "breathing": "trouble breathing", "collapse": "collapsed, cannot stand or has a seizure", "bleeding": "heavy bleeding, deep wound or bite",
-        "poison": "may have eaten something toxic", "eye_injury": "injured, bulging or suddenly cloudy eye, or pupils of unequal size", "heat": "overheated",
-        "urine": "strains but cannot urinate", "fracture": "suddenly cannot use a leg", "vomit": "vomiting or diarrhea more than twice in 24 hours, or sudden heavy drooling",
+        "poison": "may have eaten or inhaled something toxic or has it on the coat (including a wrong flea product)", "eye_injury": "injured, bulging, suddenly cloudy or blind eye, or pupils of unequal size", "heat": "overheated",
+        "urine": "strains but cannot urinate", "fracture": "suddenly cannot use a leg", "vomit": "vomiting or diarrhea more than twice in 24 hours (small mammals: any diarrhea)",
         "belly": "swollen hard belly or unproductive retching", "cat_food": "has not eaten for more than a day",
-        "blood": "blood in urine, stool or vomit, unexplained bruises, or green discharge from the vulva", "accident": "accident or fall from a height", "swallowed": "swallowed an object",
+        "blood": "blood in urine, stool or vomit, or unexplained bruises",
+        "birth": "stalled birth, green or purulent discharge, or tissue hanging from the anus, vulva or vent", "accident": "accident or fall from a height", "swallowed": "swallowed an object",
         "allergy": "swelling of the face or a sting in the mouth", "gums": "pale, blue or grey gums", "maggots": "maggots in the coat or a wound",
         "black_stool": "black tarry stool", "discharge": "pus from the vulva or straining without giving birth", "yellow": "yellow skin, ears or eyes", "blind": "suddenly cannot see",
         "bruises": "bruises or red pinpoint spots without a known cause", "drool": "sudden heavy drooling", "pupils": "pupils or eyes of unequal size",
         "ask_breath": "hard or noisy breathing at rest, or pale, blue or grey gums", "ask_worse": "suddenly much worse, cannot get up or has a seizure",
-        "ask_event": "accident, hard fall, swallowed an object or overheated",
-        "ask_belly": "swollen belly, straining or retching without result, or cannot urinate",
-        "rabbit_food": "has not eaten for hours or passes no droppings", "bird_fluffed": "sits fluffed up on the cage floor"
+        "ask_event": "accident, hard fall, swallowed an object, overheated or suddenly drooling heavily",
+        "ask_belly": "swollen belly, straining or retching without result, cannot urinate, or (birds) cannot pass an egg",
+        "rabbit_food": "eats less or nothing, or passes few, small or no droppings", "bird_fluffed": "sits fluffed up on the cage floor, does not eat or sleeps unusually much"
     ]
 
     private static func since(_ raw: String) -> String {

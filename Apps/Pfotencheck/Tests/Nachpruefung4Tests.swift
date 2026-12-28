@@ -28,12 +28,13 @@ final class Nachpruefung4Tests: XCTestCase {
 
     // MARK: Messung
 
-    /// Vor dem Umbau geschrieben: höchstens fünf von hundert gewöhnlichen Notizen ohne ruhiges Ergebnis, nie ein Alarm.
+    /// Vor dem Umbau geschrieben: höchstens fünf von hundert gewöhnlichen Notizen heben die Stufe an oder fragen nach, nie ein Alarm. Was die App nicht
+    /// versteht, ist seit Lauf 5 „Beobachten, bei Sorge anrufen“ statt grün.
     func testOrdinaryNotesEndCalmly() throws {
         let list = Fallliste.lesen(Fallliste.lauf4Harmlos)
         XCTAssertEqual(list.count, 104)
         for all in [list, Fallliste.lesen(Fallliste.lauf3Blind5), Fallliste.lesen(Fallliste.lauf3Blind4)] {
-            let raised = try all.filter { try outcome($0, agrees: false).level != .watch }
+            let raised = try all.filter { try outcome($0, agrees: false).level > .noted }
             XCTAssertLessThanOrEqual(raised.count * 20, all.count, raised.map(\.text).joined(separator: "; "))
         }
     }
@@ -68,19 +69,21 @@ final class Nachpruefung4Tests: XCTestCase {
 
     // MARK: Ergebnis
 
-    func testUnknownNoteKeepsTheCalmResult() throws {
+    /// Seit Lauf 5: Eine nicht verstandene Notiz ist nie grün, sondern neutral mit dem Rat anzurufen.
+    func testUnknownNoteIsNeutralWithoutAnotherPage() throws {
         var session = CheckSession()
         session.note = "nur ein Routinecheck, alles normal xqzv"
         XCTAssertTrue(Triage.applyNote(&session, species: .dog, language: "de").isEmpty, "keine zusätzliche Seite")
         let floor = Triage.floor(session: session, species: .dog, ageGroup: .adult), state = Triage.noteState(session, species: .dog)
         XCTAssertEqual(floor, .watch)
-        XCTAssertEqual(state, .unrated, "dazu steht, dass die Notiz nicht bewertet ist")
+        XCTAssertEqual(state, .unrated)
+        XCTAssertEqual(Triage.noteAdvice(.noted, note: state), T("urgency.noted.advice"))
         for answer in ["no", "unclear", "none", nil] as [String?] {
-            XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: answer), floor: floor, note: state), .watch)
+            XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: answer), floor: floor, note: state), .noted)
         }
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: "yes"), floor: floor, note: state), .emergency)
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(urgency: "today"), floor: floor, note: state), .today)
-        for key in ["result.note.unrated", "result.callIf", "setup.flags.more"] { XCTAssertNotEqual(T(key), key) }
+        for key in ["result.callIf", "setup.flags.more"] { XCTAssertNotEqual(T(key), key) }
     }
 
     func testDangerWordStaysAboveCalmAfterNo() throws {
@@ -98,8 +101,8 @@ final class Nachpruefung4Tests: XCTestCase {
         XCTAssertEqual(Triage.firstQuestions.count, 4)
         for species in Species.allCases {
             let all = Set(Triage.redFlags(for: species).map(\.id)), other = Set(Triage.otherSigns(for: species).map(\.id))
-            XCTAssertTrue(all.subtracting(other).isSubset(of: ["breathing", "collapse", "belly", "heat", "urine"]), "\(species)")
-            XCTAssertTrue(other.count + 4 <= 11, "\(species)")
+            XCTAssertTrue(all.subtracting(other).isSubset(of: ["breathing", "collapse", "belly", "heat", "urine", "ask_belly"]), "\(species)")
+            XCTAssertTrue(other.count + 4 <= 12, "\(species)")
             for id in Triage.firstQuestions {
                 var session = CheckSession()
                 session.flags = [id]

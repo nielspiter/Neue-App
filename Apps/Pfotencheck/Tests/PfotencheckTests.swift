@@ -224,12 +224,14 @@ final class PfotencheckTests: XCTestCase {
         for species in Species.allCases {
             keys.append("species.\(species.rawValue)")
             keys += Triage.redFlags(for: species).map { "flag.\($0.id)" }
+            for flag in Triage.questions(for: species) + Triage.redFlags(for: species) { XCTAssertFalse(flag.title.hasPrefix("flag."), "\(species) \(flag.id)") }
         }
         keys += AgeGroup.allCases.map { "age.\($0.rawValue)" }
         for area in BodyArea.allCases { keys += ["area.\(area.rawValue)", "area.\(area.rawValue).hint"] }
         keys += ["area.coat.bird", "area.mouth.bird", "area.paw.bird", "area.coat.bird.hint", "area.paw.short", "area.paw.bird.short"]
         for urgency in Urgency.allCases {
-            keys += ["urgency.\(urgency.rawValue)", "urgency.\(urgency.rawValue).advice", "urgency.\(urgency.rawValue).short"]
+            keys += ["urgency.\(urgency.rawValue)", "urgency.\(urgency.rawValue).short"]
+            XCTAssertFalse(urgency.advice.hasPrefix("urgency."), urgency.rawValue)
         }
         for toxin in FoodSafety.toxins { keys += ["toxin.\(toxin.id)", "toxin.\(toxin.id).why"] }
         func add(_ prefix: String, _ names: [String]) {

@@ -519,8 +519,8 @@ struct CheckSetupView: View {
     private var flagsStep: some View {
         header(T("setup.flags.title"), T("setup.flags.sub"))
         VStack(spacing: 0) {
-            ForEach(Triage.firstQuestions, id: \.self) { id in
-                signRow(id, Text(T("setup.ask.\(id)")))
+            ForEach(Triage.questions(for: species)) { flag in
+                signRow(flag.id, Text(flag.title))
             }
         }
         TextSection(title: T("setup.flags.more")) {
@@ -619,7 +619,7 @@ struct CheckSetupView: View {
     private var askStep: some View {
         header(T("setup.ask.title"), T("setup.ask.sub"))
         ForEach(questions, id: \.self) { id in
-            WordQuestion(title: T("flag.\(id)"),
+            WordQuestion(title: RedFlag(id: id, species: species).title,
                          options: [WordOption(id: "yes", title: T("setup.ask.yes")), WordOption(id: "no", title: T("setup.note.no"))],
                          selection: Binding(get: { answers[id] ?? "" }, set: { answer(id, applies: $0 == "yes") }))
         }

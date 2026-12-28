@@ -57,7 +57,7 @@ final class Nachpruefung3Tests: XCTestCase {
         XCTAssertTrue(level > .watch)
         XCTAssertTrue(level < .soon, "nicht jede unklare Notiz schickt zum Tierarzt")
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(urgency: "soon", note: "no"), floor: .watch, note: .open), .soon)
-        for key in ["urgency.unsure", "urgency.unsure.short", "urgency.unsure.advice"] { XCTAssertNotEqual(T(key), key) }
+        for key in ["urgency.unsure", "urgency.unsure.short", "urgency.noted.advice"] { XCTAssertNotEqual(T(key), key) }
         XCTAssertNotEqual(T("urgency.unsure"), T("urgency.watch"))
     }
 
@@ -80,7 +80,6 @@ final class Nachpruefung3Tests: XCTestCase {
             XCTAssertTrue(listed.isDisjoint(with: ["breathing", "collapse", "belly", "heat", "urine"]), "steckt schon in den vier Fragen")
         }
         for id in Triage.firstQuestions {
-            XCTAssertNotEqual(T("setup.ask.\(id)"), "setup.ask.\(id)")
             XCTAssertNotEqual(T("flag.\(id)"), "flag.\(id)")
         }
     }

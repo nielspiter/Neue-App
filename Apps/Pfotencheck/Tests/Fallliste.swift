@@ -1502,6 +1502,29 @@ enum Fallliste {
     pl|dog|z|ślina leci mu z pyska
     """
 
+    /// Nachprüfung nach Lauf 4: die 14 stillen Notfälle und fünf Auslegungsfälle, sinngemäß nach dem Bericht.
+    static let lauf5Prueferstill = """
+    de|dog|-|säuft den Napf dreimal am Tag leer
+    de|cat|-|hängt immer am Wassernapf, muss nachts raus
+    de|rabbit|-|macht nur noch winzige harte Köttel
+    de|cat|-|leckt sich dauernd am Penis und jammert
+    de|cat|-|ich hab ihr das Hundeflohmittel draufgetan
+    de|bird|-|hat die Dämpfe von der Teflonpfanne eingeatmet
+    de|dog|-|seit drei Stunden kein weiterer Welpe gekommen
+    de|dog|-|Geburtstermin ist eine Woche überschritten
+    de|dog|-|vier Wochen nach der Läufigkeit schleimiger Ausfluss und viel Durst
+    de|other|-|Schildkröte schwimmt schief
+    de|other|-|beim Gecko hängt der Darm raus
+    de|dog|-|läuft gegen Möbel
+    pl|dog|-|wpada na meble
+    de|cat|-|faucht wenn man den Bauch berührt und versteckt sich
+    en|rabbit|-|leaves her hay untouched
+    de|small_pet|-|will kein Gemüse mehr
+    de|small_pet|-|Hamster hat einen nassen Po
+    es|cat|-|la arena está seca desde ayer
+    de|dog|-|die Naht ist aufgegangen
+    """
+
     /// Die zwölf Sätze des Prüfers, die bei drei Fragen ohne „unklar“ still geblieben wären; Antwort auf die vier Fragen von Lauf 4.
     static let prueferStill = """
     de|dog|a|atmet mit dem Bauch

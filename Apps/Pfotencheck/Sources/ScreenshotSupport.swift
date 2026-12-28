@@ -27,7 +27,7 @@ enum ScreenshotSupport {
     }
 
     /// Beispiel-Antwort für die Fotos. `-shotResult none|limited|unsure|open|denied`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
-    /// verstanden, Gefahrenwort verneint.
+    /// verstanden (neutral mit dem Rat anzurufen), Gefahrenwort verneint.
     static func demoData() -> Data? {
         guard var analysis = demoAnalysis() else { return nil }
         switch UserDefaults.standard.string(forKey: "shotResult") {

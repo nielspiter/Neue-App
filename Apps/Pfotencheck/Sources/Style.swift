@@ -54,14 +54,15 @@ extension Urgency {
         case .emergency: return Palette.dynamic(0xCC2B2B, 0xFF6F68)
         case .today: return Palette.dynamic(0xE0620D, 0xFF9145)
         case .soon: return Palette.dynamic(0xE39A00, 0xF0B02E)
-        case .unsure: return Palette.dynamic(0x6E7480, 0xA3A9B5)
+        case .noted, .unsure: return Palette.dynamic(0x6E7480, 0xA3A9B5)
         case .watch: return Palette.dynamic(0x1E9E57, 0x46C782)
         }
     }
 
     var title: String { T("urgency.\(rawValue)") }
     var short: String { T("urgency.\(rawValue).short") }
-    var advice: String { T("urgency.\(rawValue).advice") }
+    /// Bleibt die Notiz offen, steht überall derselbe Satz.
+    var advice: String { T(self == .unsure ? "urgency.noted.advice" : "urgency.\(rawValue).advice") }
 }
 
 /// Punkt in der Farbe der Dringlichkeit; das Wort steht immer daneben.

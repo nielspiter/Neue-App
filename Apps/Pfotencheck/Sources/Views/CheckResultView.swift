@@ -114,8 +114,8 @@ struct CheckResultView: View {
                 if level == .emergency { EmergencyActions() }
                 if isPoor { poorPhoto }
                 if !analysis.warningSigns.isEmpty { warnings }
-                // Beim ruhigen Ergebnis stehen die Zeichen zum Anrufen immer da, auch wenn die KI keine nennt.
-                if level == .watch { Text(T("result.callIf")).font(AppFont.body).foregroundStyle(Palette.ink) }
+                // Ohne Befund stehen die Zeichen zum Anrufen immer da, auch wenn die KI keine nennt.
+                if level <= .noted { Text(T("result.callIf")).font(AppFont.body).foregroundStyle(Palette.ink) }
                 TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [Triage.advice(level, analysis: analysis)]) }
                     .padding(.top, 6)
             }
@@ -165,15 +165,20 @@ struct CheckResultView: View {
                 onDone(true)
             }
             .buttonStyle(QuietButtonStyle())
-        } else if level != .watch, level != .emergency {
-            if let url = Contact.phoneURL(vetPhone) {
-                Button { openURL(url) } label: { callLabel }.buttonStyle(.primary)
-            } else {
-                Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
-            }
+        } else if Triage.offersCall(level) {
+            callButton.buttonStyle(.primary)
             if !isLarge { recordButton.buttonStyle(QuietButtonStyle()) }
         } else {
             recordButton.buttonStyle(.primary)
+        }
+    }
+
+    @ViewBuilder
+    private var callButton: some View {
+        if let url = Contact.phoneURL(vetPhone) {
+            Button { openURL(url) } label: { callLabel }
+        } else {
+            Button(T("vet.find")) { openURL(Contact.practiceMapURL) }
         }
     }
 
@@ -249,25 +254,30 @@ struct CheckResultView: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             }
             Text(finding).font(AppFont.body).foregroundStyle(Palette.ink)
-            if Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) {
+            if raisedBesidesNote {
                 Text(T("result.raised")).font(AppFont.body).foregroundStyle(Palette.ink)
             } else if Triage.raisedByDoubt(analysis: analysis, floor: floor) {
                 Text(T("result.unsure")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
-            if let noteLine, noteState == .unrated || level == .soon {
+            if let noteLine, level >= .soon {
                 Text(noteLine).font(AppFont.body).foregroundStyle(Palette.ink)
+                // Beim schlechten Foto gehört die Leiste unten dem neuen Foto.
+                if isPoor { callButton.buttonStyle(SoftButtonStyle()) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Was mit der Notiz ist: nicht bewertet, oder ein Gefahrenwort blieb offen (bei `unsure` sagt das schon die Überschrift).
-    private var noteLine: String? {
-        switch noteState {
-        case .none, .calm: return nil
-        case .unrated: return T("result.note.unrated")
-        case .open: return T("result.note.open")
-        }
+    /// Was mit der Notiz ist. Bei `noted` und `unsure` ist derselbe Satz schon der Rat unter der Stufe.
+    private var noteLine: String? { Triage.noteAdvice(level, note: noteState) }
+
+    /// Hebt schon das Angekreuzte die Stufe an? Hebt nur die Notiz an, steht ihr eigener Satz da, sonst widersprächen sich beide.
+    private var raisedBesidesNote: Bool {
+        guard Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) else { return false }
+        var other = session
+        other.note = ""
+        let age: AgeGroup = pet?.ageGroup ?? .adult
+        return noteLine == nil || Triage.floor(session: other, species: species, ageGroup: age) == floor
     }
 
     /// Befund und wie sicher er ist: „Gerötete Haut zwischen den Ballen. Schmerz zeigt ein Foto nicht.“
@@ -331,7 +341,7 @@ struct CheckResultView: View {
     }
 
     /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.
-    private var reason: String { level == .unsure || Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
+    private var reason: String { level == .noted || level == .unsure || Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
 
     private var forTheVet: some View {
         TextSection(title: T("result.vet")) {
@@ -368,7 +378,7 @@ struct CheckResultView: View {
         lines.append(level.title)
         lines.append(analysis.headline)
         lines += analysis.observations.map { "– " + $0 }
-        let answers = Triage.answersText(since: session.since, general: session.general, flags: session.flags.sorted().joined(separator: ","))
+        let answers = Triage.answersText(since: session.since, general: session.general, flags: session.flags.sorted().joined(separator: ","), species: species)
         if !answers.isEmpty { lines.append(answers) }
         if !session.note.isEmpty { lines.append(T("report.ownNote", session.note)) }
         lines.append("")
@@ -477,8 +487,11 @@ struct CompareView: View {
     }
 
     static func trend(from before: Urgency, to now: Urgency) -> String {
-        if now < before { return T("result.trend.better") }
-        if now > before { return T("result.trend.worse") }
+        // Eine nicht verstandene Notiz macht das Foto nicht dringender als beim letzten Mal.
+        let new: Urgency = now == .noted ? .watch : now
+        let old: Urgency = before == .noted ? .watch : before
+        if new < old { return T("result.trend.better") }
+        if new > old { return T("result.trend.worse") }
         return T("result.trend.same")
     }
 }

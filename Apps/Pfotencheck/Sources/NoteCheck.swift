@@ -121,7 +121,10 @@ enum NoteCheck {
                 let eating = words.indices.filter { i in ingest.contains { hasStem(words[i], $0) } }
                 let poisons = words.indices.filter { !FoodSafety.matches(in: [words[$0]], species: species, language: language).isEmpty }
                 let denied = [eating, poisons].contains { spots in !spots.isEmpty && spots.allSatisfy { isNegated(words, at: $0) } }
-                if ate { add("poison", !denied) } else { add("poison", false) }
+                let isSkin = isSkinFungus(words, toxins.map(\.id))
+                if ate { add("poison", !denied) } else if !isSkin { add("poison", false) }
+                // „Pilz im Maul“ bleibt eine Frage, auch wenn jedes Wort für sich alltäglich ist.
+                if !isSkin, toxins.contains(where: { $0.id == "mushroom" }) { isFirm = true }
             } else if ateSomething(words) {
                 // Etwas gefressen, das keine Liste kennt: nachfragen statt schweigen.
                 add("poison", false)
@@ -131,6 +134,22 @@ enum NoteCheck {
         let isCalm = alarms.isEmpty && !today && !soon && !isFirm && CalmNote.isUnderstood(note)
         return Reading(alarms: alarms, questions: isCalm ? [] : questions.filter { !alarms.contains($0) }, raisesToday: today, raisesSoon: soon, isCalm: isCalm)
     }
+
+    /// „Ist das ein Pilz?“ und „Pilz am Ohr“ meinen die Haut. Ohne eine Körperstelle oder diese Frage, und sobald vom Maul oder von draußen
+    /// die Rede ist („kaut auf einem Pilz“), wird nach Gift gefragt.
+    private static func isSkinFungus(_ words: [String], _ toxins: [String]) -> Bool {
+        guard toxins == ["mushroom"], words.contains(where: fungus.contains), !words.contains(where: { word in outside.contains { hasStem(word, $0) } }) else { return false }
+        return [["ist", "das"], ["c", "est"], ["est", "ce"], ["czy", "to"]].contains(Array(words.prefix(2))) || words.contains { word in onBody.contains { hasStem(word, $0) } }
+    }
+
+    private static let fungus: Set<String> = ["pilz", "pilze", "champignon", "champignons", "funghi", "grzyb", "grzyby"]
+    private static let onBody = split("""
+        haut ohr ohren pfote pfoten fell stelle fleck kralle zehe bauch rucken juckt juckreiz peau oreille patte pelage poil pelle orecchi zampa pelo skora skorze uchu ucho lapa lapie siersc
+        """)
+    private static let outside = split("""
+        maul mund schnauze zunge zahn kaut kauen spuck ausgespuckt garten wald wiese gassi spaziergang draussen gift giftig giftpilz geruch geschnuff schnuffel mouth garden woods walk gueule bouche jardin foret bois promenade \
+        bocca bosco giardino passeggiata prato pysk pyszczek ogrod ogrodzie las lesie lasu trawa spacer zebach zeby zuje dents denti mache mastica
+        """)
 
     private static let neverCalm: Set<String> = ["yellow", "black_stool", "blind", "urine", "discharge", "bruises", "drool", "pupils", "breath_odd", "gums_pale"]
 
@@ -426,7 +445,7 @@ enum NoteCheck {
     drool | frage | babea/babear/babar no/nao para; sbava/sbavare non smette; baver arrete; slini/slinic nie przesta; drool wont/cant/doesnt/not stop; kwijlt/kwijlen tijd/voortdurend/steeds/constant/stopt; sabbert ganze zeit; drooling time
     thirst | klar | bebe/beber no/nao para; bere non smette; drinken stopt niet; pic nie przesta; drinking wont/cant/doesnt/not stop; dorst ineens/enorme/plotseling/altijd/voortdurend/grote; durst ganze/immer; sed todo/enorme/siempre/sempre; sete sempre/enorme/continua; pragnienie ciagle/nagle
     drool | frage | speichel/sabber lauft/fliesst/tropft maul/schnauze/mund; saliva/drool pouring/dripping/running; salive/bave coule; baba/babas/saliva cae/chorrea/escorre; saliva/bava cola/gocciola; speeksel loopt/druipt; slina leci/kapie/cieknie
-    thirst | klar | trinkt/sauft ganzen/doppelt; napf leer dauernd/standig/immer; drinks/drinking twice/double; boit deux/double; bebe/beve doble/doppio/dobro; drinkt twee/dubbel; pije dwa/podwojn
+    thirst | klar | sauft/trinkt napf/schussel leer; hangt/sitzt/klebt wassernapf/trinknapf; trinkt/sauft ganzen/doppelt; napf leer dauernd/standig/immer; drinks/drinking twice/double; boit deux/double; bebe/beve doble/doppio/dobro; drinkt twee/dubbel; pije dwa/podwojn
     pupils | frage | pupila/pupilas/pupilla/pupille maior/menor/piu; pupille/pupillen ungleich/unterschied/verschieden/gross/grosser/grosse/riesig/klein/weit/starr; auge grosser/kleiner andere/anderes/andern/rechte/linke; pupil/pupils different/big/bigger/large/larger/huge/uneven/unequal/small/smaller/tiny/dilated/size/sizes; eye bigger/larger/smaller other
     pupils | frage | pupille/pupilles enorme/petit/differen/grand/gross/inegal/dilat; oeil gros/grosse/grand/petit autre; pupila/pupilas enorme/grande/pequen/distint/desigual/dilatad/diferent; ojo grande/pequen otro; pupilla/pupille enorme/grande/grandi/piccol/divers/dilatat; occhio grande/piccol altro
     pupils | frage | olho maior/menor outro; pupil/pupillen groot/groter/klein/kleiner/verschillend/ongelijk/wijd; oog groter/kleiner ander/andere; zrenic ogromn/duz/wieksz/mniejsz/mala/male/rozn/nierown/szerok; oko wieksz/mniejsz drugi/drugie/drugiego

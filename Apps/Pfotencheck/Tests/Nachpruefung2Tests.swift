@@ -23,17 +23,27 @@ final class Nachpruefung2Tests: XCTestCase {
 
     // MARK: Grundsatz, nur Verstandenes bleibt ruhig
 
-    /// Kein gefährlicher Satz gilt als alltäglich. Jeder fällt selbst auf oder trifft (seit Lauf 4) auf eine der Fragen und Zeichen der Seite davor.
-    func testNoDangerousNoteStaysQuiet() {
+    /// Kein gefährlicher Satz gilt als alltäglich. Auf der Seite davor wurde ungelesen „Nichts davon“ getippt, jede Nachfrage verneint, die KI sieht nichts:
+    /// Trotzdem heißt es mindestens „heute“, oder es steht genau der Satz mit dem Rat anzurufen da, mit dem Knopf dazu. Die Buchstaben der Listen zählen nicht.
+    func testNoDangerousNoteStaysQuiet() throws {
+        let photo = try analysis(note: "no")
         for list in [Fallliste.gefaehrlich, Fallliste.gegenprobe, Fallliste.gegenprobe2, Fallliste.gegenprobe3, Fallliste.lauf2Gefahr, Fallliste.verneint, Fallliste.prueferLuecken,
-                     Fallliste.lauf3Gefahr, Fallliste.lauf3Gefahr2, Fallliste.lauf3Alltagswort, Fallliste.lauf3Gegenprobe, Fallliste.prueferFragen] {
+                     Fallliste.lauf3Gefahr, Fallliste.lauf3Gefahr2, Fallliste.lauf3Alltagswort, Fallliste.lauf3Gegenprobe, Fallliste.prueferFragen, Fallliste.lauf4Gefahr,
+                     Fallliste.lauf4Gefahr2, Fallliste.lauf4Gefahr3, Fallliste.prueferStill, Fallliste.lauf5Prueferstill] {
             for fall in Fallliste.lesen(list) where fall.feld != "futter" {
+                let species = Species(raw: fall.tier)
                 XCTAssertFalse(reading(fall).isCalm, "\(fall.sprache): \(fall.text)")
                 var session = CheckSession()
                 session.note = fall.text
-                let open = Triage.applyNote(&session, species: Species(raw: fall.tier), language: fall.sprache)
-                let raised = Triage.floor(session: session, species: Species(raw: fall.tier), ageGroup: .adult) > .watch
-                XCTAssertTrue(!session.flags.isEmpty || !open.isEmpty || raised || Fallliste.answers[fall.feld] != nil, "\(fall.sprache): \(fall.text)")
+                session.denied.formUnion(Triage.applyNote(&session, species: species, language: fall.sprache))
+                session.noteAnswered = true
+                // Das Ergebnis liest die Notiz in der Sprache der App.
+                UserDefaults.standard.set(fall.sprache, forKey: AppLang.key)
+                defer { UserDefaults.standard.set("de", forKey: AppLang.key) }
+                let state = Triage.noteState(session, species: species)
+                let level = Triage.finalUrgency(analysis: photo, floor: Triage.floor(session: session, species: species, ageGroup: .adult), note: state)
+                let calls = Triage.noteAdvice(level, note: state) == T("urgency.noted.advice") && Triage.offersCall(level)
+                XCTAssertTrue(level >= .today || calls, "\(fall.sprache): \(fall.text)")
             }
         }
     }
@@ -69,7 +79,7 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: "yes"), floor: floor, note: state), .emergency)
         XCTAssertTrue(Triage.raisedByAnswers(analysis: try analysis(note: "yes"), floor: floor, note: state))
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: "yes"), floor: .watch), .watch, "ohne Notiz zählt das Feld nicht")
-        for key in ["setup.ask.title", "setup.ask.sub", "setup.ask.ask_breath", "setup.ask.ask_worse", "setup.ask.ask_event", "setup.ask.ask_belly", "result.note.open", "flag.maggots"] {
+        for key in ["setup.ask.title", "setup.ask.sub", "flag.ask_breath", "flag.ask_worse", "flag.ask_event", "flag.ask_belly", "urgency.noted.advice", "flag.maggots"] {
             XCTAssertNotEqual(T(key), key)
         }
     }
