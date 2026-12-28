@@ -2988,4 +2988,193 @@ final class WegbuchTests: XCTestCase {
         XCTAssertGreaterThan(result.check.conflicts, 0)
         XCTAssertFalse(result.isComplete)
     }
+
+    // MARK: N5 und k16: jeder Zustand des Eingangs und sein Satz
+
+    /// Erkannte Fahrten zu 33 km, alle Stände übernommen: 1. bis 10. November, 1. bis 10. Dezember. Abgelesen am 1. und 29. November und
+    /// am 5. Dezember; `november` und `december` sind die Kilometer, die der Tacho dort mehr zeigt. `read`: auch am 11. Dezember.
+    @MainActor
+    private func inboxStore(_ name: String, november: Double, december: Double, read: Bool, drivesInDecember: Bool = true) throws -> LogbookStore {
+        let store = makeStore(name)
+        let id = store.activeVehicleID
+        var odo: Double = 1000
+        func readNow(_ time: Date) { store.addReading(reading(odo, time, vehicle: id), now: time) }
+        func drive(_ month: Int, _ days: ClosedRange<Int>) throws {
+            for day in days {
+                var t = detected(date(2026, month, day), km: 33, purpose: .privat)
+                t.vehicleID = id
+                t.from = "A"
+                t.to = "B"
+                let proposal = try XCTUnwrap(Rules.odoProposal(for: t, trips: store.trips, readings: store.readings))
+                store.add(Rules.inheritingEstimate(Rules.taking(proposal, for: t), trips: store.trips, readings: store.readings), now: t.end)
+                odo += 33
+            }
+        }
+        readNow(date(2026, 11, 1, 1))
+        try drive(11, 1...10)
+        odo += november
+        if drivesInDecember || read { readNow(date(2026, 11, 29)) }
+        guard drivesInDecember else { return store }
+        try drive(12, 1...5)
+        odo += december
+        readNow(date(2026, 12, 5, 20))
+        try drive(12, 6...10)
+        if read { readNow(date(2026, 12, 11, 20)) }
+        return store
+    }
+
+    private struct Sentence {
+        var read: Bool
+        var november: Double
+        var december: Double
+        var title: String
+        var lines: [String] = []
+        /// Unterschied unter dem Monatsbild.
+        var below: [Double] = []
+        var seamless = false
+    }
+
+    /// Alle Zustände: abgelesen oder nicht, Unterschied oder Lücke im vorigen und in diesem Monat, mit und ohne offene Fahrt.
+    @MainActor
+    func testEveryStateOfTheInboxHasItsSentence() throws {
+        let now = date(2026, 12, 20)
+        let done = T("inbox.head.done"), sorted = T("inbox.head.sorted"), unread = T("inbox.unread")
+        let november: String = date(2026, 11, 1).monthTitle
+        let differs: String = november + ": " + T("report.difference") + " " + ReportBuilder.differenceValue([5])
+        let lacks: String = november + ": " + T("gap.missing", 40.0.kmShort)
+        let hole: String = T("gap.title", 40.0.kmShort), between: String = T("inbox.head.gaps")
+        let table: [Sentence] = [
+            // Abgelesen
+            Sentence(read: true, november: 0, december: 0, title: done, seamless: true),
+            Sentence(read: true, november: 0, december: 3, title: sorted, below: [3]),
+            Sentence(read: true, november: 5, december: 0, title: sorted, lines: [differs], seamless: true),
+            Sentence(read: true, november: 5, december: 3, title: sorted, lines: [differs], below: [3]),
+            Sentence(read: true, november: 40, december: 0, title: sorted, lines: [lacks], seamless: true),
+            Sentence(read: true, november: 40, december: 3, title: sorted, lines: [lacks], below: [3]),
+            // Seit der letzten Fahrt nicht abgelesen
+            Sentence(read: false, november: 0, december: 0, title: sorted, lines: [unread]),
+            Sentence(read: false, november: 0, december: 3, title: sorted, lines: [unread], below: [3]),
+            Sentence(read: false, november: 5, december: 0, title: sorted, lines: [differs, unread]),
+            Sentence(read: false, november: 5, december: 3, title: sorted, lines: [differs, unread], below: [3]),
+            Sentence(read: false, november: 40, december: 0, title: sorted, lines: [lacks, unread]),
+            Sentence(read: false, november: 40, december: 3, title: sorted, lines: [lacks, unread], below: [3]),
+            // Eine Lücke in diesem Monat geht vor: Sie hat einen eigenen Knopf.
+            Sentence(read: true, november: 0, december: 40, title: hole, lines: [between]),
+            Sentence(read: true, november: 5, december: 40, title: hole, lines: [between]),
+            Sentence(read: true, november: 40, december: 40, title: hole, lines: [between]),
+            Sentence(read: false, november: 0, december: 40, title: hole, lines: [between]),
+            Sentence(read: false, november: 5, december: 40, title: hole, lines: [between]),
+            Sentence(read: false, november: 40, december: 40, title: hole, lines: [between])
+        ]
+        for (index, row) in table.enumerated() {
+            let name = "Zeile \(index + 1)"
+            let store = try inboxStore("state\(index)", november: row.november, december: row.december, read: row.read)
+            let state = InboxState(store: store, open: store.openTrips, now: now)
+            XCTAssertEqual(state.title, row.title, name)
+            XCTAssertEqual(state.line, row.lines.isEmpty ? nil : row.lines.joined(separator: "\n"), name)
+            XCTAssertEqual(state.needsReading, row.lines.contains(unread), name)
+            let month = try XCTUnwrap(Rules.bookMonth(store.trips, readings: store.readings, vehicleID: store.activeVehicleID, now: now))
+            XCTAssertEqual(month.isSeamless, row.seamless, name)
+            XCTAssertEqual(month.differenceKm, row.below, name)
+            // Mit einer offenen Fahrt zählt nur sie: kein Satz über das ganze Buch.
+            var open = detected(date(2026, 12, 19), km: 10)
+            open.vehicleID = store.activeVehicleID
+            store.add(open)
+            let waiting = InboxState(store: store, open: store.openTrips, now: now)
+            XCTAssertEqual(waiting.kind, .open, name)
+            XCTAssertEqual(waiting.title, TN("inbox.head.open", 1), name)
+            XCTAssertFalse(waiting.needsReading, name)
+        }
+    }
+
+    /// Im neuen Monat noch nicht gefahren: Der vorige steht im Bild, mit denselben Regeln.
+    @MainActor
+    func testInboxBeforeTheFirstTripOfTheMonth() throws {
+        let now = date(2026, 12, 20)
+        let november: String = date(2026, 11, 1).monthTitle
+        let table: [(read: Bool, more: Double, title: String, line: String?, below: [Double])] = [
+            (true, 0, "inbox.head.done", nil, []),
+            (true, 5, "inbox.head.sorted", nil, [5]),
+            (true, 40, "inbox.head.sorted", november + ": " + T("gap.missing", 40.0.kmShort), []),
+            (false, 0, "inbox.head.sorted", T("inbox.unread"), [])
+        ]
+        for (index, row) in table.enumerated() {
+            let store = try inboxStore("past\(index)", november: row.more, december: 0, read: row.read, drivesInDecember: false)
+            let state = InboxState(store: store, open: [], now: now)
+            XCTAssertEqual([state.title, state.line], [T(row.title), row.line], "\(index)")
+            let month = try XCTUnwrap(Rules.bookMonth(store.trips, readings: store.readings, vehicleID: store.activeVehicleID, now: now))
+            XCTAssertEqual(month.differenceKm, row.below)
+            XCTAssertEqual(month.isSeamless, index == 0)
+        }
+    }
+
+    /// Die übrigen Zustände: leer, unterwegs, Angaben fehlen, Stände widersprechen sich, Fahrten überschneiden sich.
+    @MainActor
+    func testInboxNamesOtherProblems() throws {
+        let now = date(2026, 12, 20)
+        let empty = makeStore("stateEmpty")
+        XCTAssertEqual(InboxState(store: empty, open: [], now: now).title, T("inbox.head.first"))
+        empty.addReading(reading(1000, date(2026, 12, 1), vehicle: empty.activeVehicleID))
+        XCTAssertEqual(InboxState(store: empty, open: [], now: now).line, T("inbox.first.text", 1000.0.odo))
+
+        let driving = try inboxStore("stateDriving", november: 0, december: 0, read: true)
+        driving.startRecording(odoStart: 1660, now: now)
+        XCTAssertEqual(InboxState(store: driving, open: [], now: now).kind, .running)
+
+        let missing = try inboxStore("stateMissing", november: 0, december: 0, read: true)
+        var bare = detected(date(2026, 12, 15), km: 10, purpose: .privat)
+        bare.vehicleID = missing.activeVehicleID
+        missing.add(bare)
+        XCTAssertEqual(InboxState(store: missing, open: [], now: now).title, TN("inbox.incomplete.title", 1))
+
+        // Vertippt: 100 km weniger als vorher abgelesen, in diesem oder im vorigen Monat.
+        for (value, time) in [(1560.0, date(2026, 12, 12)), (1230, date(2026, 11, 12))] {
+            let typo = try inboxStore("stateTypo\(Int(value))", november: 0, december: 0, read: true)
+            typo.addReading(reading(value, time, vehicle: typo.activeVehicleID))
+            let wrong = InboxState(store: typo, open: [], now: now)
+            XCTAssertEqual([wrong.title, wrong.line], [T("inbox.head.sorted"), TN("report.needs.conflicts", 1)])
+        }
+
+        // Zwei Fahrten zur selben Zeit mit eigenen, abgelesenen Ständen.
+        let twice = makeStore("stateTwice")
+        for (index, odo) in [(1000.0, 1020.0), (1020, 1040)].enumerated() {
+            twice.add(trip(date(2026, 12, 2).addingTimeInterval(Double(index) * 300), odo: odo, purpose: .privat, vehicle: twice.activeVehicleID))
+        }
+        let both = InboxState(store: twice, open: [], now: now)
+        XCTAssertEqual([both.title, both.line], [T("inbox.head.sorted"), TN("report.needs.overlaps", 2)])
+    }
+
+    /// N5: 28 Fahrten mit übernommenen Vorschlägen, eine mit 40 km fehlt. Erst der abgelesene Stand entscheidet.
+    func testSeamlessNeedsAReadingAfterTheLastTrip() {
+        let start = [reading(1000, date(2026, 11, 1, 1))]
+        let trips: [Trip] = completed((1...28).map { detected(date(2026, 11, $0), km: 33, purpose: .privat) }, start)
+            .map { var t = $0; t.from = "A"; t.to = "B"; return t }
+        func month(_ more: [OdometerReading], _ list: [Trip]? = nil) -> BookMonth? {
+            Rules.bookMonth(list ?? trips, readings: start + more, vehicleID: "v1", now: date(2026, 11, 30), calendar: cal)
+        }
+        XCTAssertEqual(month([])?.isSeamless, false)
+        // Zuletzt am 10. abgelesen reicht nicht, danach passend schon, mit fehlender Fahrt nicht.
+        XCTAssertEqual(month([reading(1330, date(2026, 11, 10, 20))])?.isSeamless, false)
+        XCTAssertEqual(month([reading(1924, date(2026, 11, 29))])?.isSeamless, true)
+        XCTAssertEqual(month([reading(1964, date(2026, 11, 29))])?.isSeamless, false)
+        // Auch ein selbst abgelesener Endstand zählt.
+        var typed = trips
+        typed[27].clearEstimate(1924)
+        XCTAssertEqual(month([], typed)?.isSeamless, true)
+    }
+
+    /// k16: Der Unterschied eines früheren Monats bleibt stehen, bis er geklärt ist.
+    @MainActor
+    func testOlderDifferenceStaysUntilItIsSettled() throws {
+        let store = try inboxStore("stateOlder", november: 5, december: 0, read: true)
+        let id = store.activeVehicleID
+        func book(_ now: Date) -> BookState { Rules.bookState(store.trips, readings: store.readings, vehicleID: id, now: now) }
+        XCTAssertEqual(book(date(2026, 12, 20)).other?.differenceKm, [5])
+        XCTAssertEqual(book(date(2027, 2, 20)).other?.differenceKm, [5])
+        // Die vergessene Fahrt nachgetragen: geklärt.
+        store.add(Rules.closingGap(trip(date(2026, 11, 20), odo: (1330, 1335), purpose: .privat, vehicle: id), trips: store.trips,
+                                   readings: store.readings))
+        XCTAssertNil(book(date(2026, 12, 20)).other)
+        XCTAssertTrue(book(date(2026, 12, 20)).isWhole)
+    }
 }

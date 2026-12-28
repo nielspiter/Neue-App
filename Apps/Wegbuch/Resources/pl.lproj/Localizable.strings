@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "Zamknij luki: %ld";
 "report.needs.reading" = "Odczytaj licznik za ten okres";
 "welcome.title" = "Każdy kilometr w ewidencji.";
-"welcome.text" = "Każdy przejazd zaczyna się tam, gdzie skończył się poprzedni. Jeśli któregoś brakuje, od razu widać lukę.";
+"welcome.text" = "Każdy przejazd zaczyna się tam, gdzie skończył się poprzedni. Jeśli któregoś brakuje, pokaże to następny odczyt licznika.";
 "welcome.price" = "%ld przejazdów miesięcznie za darmo, bez konta.";
 "welcome.price.year" = "Bez limitu za %@ rocznie.";
 "basis.earlier.date" = "jak %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Być może to tylko błąd pomiaru, a nie brakujący przejazd.";
 "difference.why" = "Tutaj licznik i przejazdy nie zgadzają się dokładnie. Może to być błąd pomiaru albo krótki, zapomniany przejazd.";
 "report.conflicts.sum" = "Dopóki stany licznika są sprzeczne, suma może różnić się od licznika.";
+"inbox.unread" = "Następny odczyt licznika pokaże, czy któregoś brakuje.";
+"inbox.read" = "Odczytaj licznik";
 "kern.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "kern.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "kern.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";

@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "%ld gat dichten";
 "report.needs.reading" = "Kilometerstand voor deze periode aflezen";
 "welcome.title" = "Elke kilometer in het logboek.";
-"welcome.text" = "Elke rit begint waar de vorige eindigde. Ontbreekt er een, dan zie je het gat meteen.";
+"welcome.text" = "Elke rit begint waar de vorige eindigde. Ontbreekt er een, dan blijkt dat uit de volgende afgelezen kilometerstand.";
 "welcome.price" = "%ld ritten per maand gratis, zonder account.";
 "welcome.price.year" = "Onbeperkt voor %@ per jaar.";
 "basis.earlier.date" = "zoals op %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Misschien alleen een meetfout, geen ontbrekende rit.";
 "difference.why" = "Hier komen de teller en de ritten niet precies overeen. Dat kan een meetfout zijn of een vergeten korte rit.";
 "report.conflicts.sum" = "Zolang kilometerstanden elkaar tegenspreken, kan het totaal afwijken van de teller.";
+"inbox.unread" = "De volgende afgelezen kilometerstand laat zien of er een ontbreekt.";
+"inbox.read" = "Kilometerstand aflezen";
 "kern.paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "kern.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "kern.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";

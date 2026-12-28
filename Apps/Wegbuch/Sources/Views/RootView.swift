@@ -255,7 +255,7 @@ struct RootView: View {
             } else if let proposal = Rules.odoProposal(for: next, trips: store.trips, readings: store.readings) {
                 store.update(Rules.taking(proposal, for: next), reason: T("reason.completed"))
             }
-        case "difference", "differences":
+        case "difference", "differences", "unread":
             // Eine lange Fahrt mit gerechnetem Ende, danach abgelesen: Der Tacho zeigt 2 km mehr (mit `-shotAllDone YES`).
             let id = store.drivingVehicleID
             var trip = DemoData.detected(store)[1]
@@ -265,7 +265,8 @@ struct RootView: View {
             store.add(trip, now: trip.end)
             guard let proposal = Rules.odoProposal(for: trip, trips: store.trips, readings: store.readings) else { break }
             store.update(Rules.taking(proposal, for: trip), reason: T("reason.completed"))
-            store.addReading(OdometerReading(vehicleID: id, time: DemoData.at(12, 21, 20, 0), value: proposal.end + 2))
+            // `unread`: danach nicht mehr abgelesen.
+            if name != "unread" { store.addReading(OdometerReading(vehicleID: id, time: DemoData.at(12, 21, 20, 0), value: proposal.end + 2)) }
         case "booked":
             if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break

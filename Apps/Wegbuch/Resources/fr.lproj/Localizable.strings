@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "Combler %ld trou";
 "report.needs.reading" = "Relever le compteur pour cette période";
 "welcome.title" = "Chaque kilomètre dans le carnet.";
-"welcome.text" = "Chaque trajet commence où le dernier s'est arrêté. S'il en manque un, vous voyez tout de suite le trou.";
+"welcome.text" = "Chaque trajet commence où le dernier s'est arrêté. S'il en manque un, le prochain relevé du compteur le montre.";
 "welcome.price" = "%ld trajets par mois gratuits, sans compte.";
 "welcome.price.year" = "Sans limite pour %@ par an.";
 "basis.earlier.date" = "comme le %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Peut-être une simple erreur de mesure, pas un trajet manquant.";
 "difference.why" = "Ici, le compteur et les trajets ne concordent pas exactement. Il peut s'agir d'une erreur de mesure ou d'un court trajet oublié.";
 "report.conflicts.sum" = "Tant que des relevés se contredisent, le total peut différer du compteur.";
+"inbox.unread" = "Le prochain relevé du compteur montrera s'il en manque un.";
+"inbox.read" = "Relever le compteur";
 "kern.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "kern.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "kern.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";

@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "%ld Lücke schließen";
 "report.needs.reading" = "Kilometerstand für diesen Zeitraum ablesen";
 "welcome.title" = "Kilometer für Kilometer im Buch.";
-"welcome.text" = "Jede Fahrt beginnt, wo die letzte endete. Fehlt eine, sehen Sie sofort die Lücke.";
+"welcome.text" = "Jede Fahrt beginnt, wo die letzte endete. Fehlt eine, zeigt es der nächste abgelesene Tachostand.";
 "welcome.price" = "%ld Fahrten im Monat gratis, ohne Konto.";
 "welcome.price.year" = "Unbegrenzt für %@ im Jahr.";
 "basis.earlier.date" = "wie am %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Vielleicht nur ein Messfehler, keine fehlende Fahrt.";
 "difference.why" = "Hier passen Tacho und Fahrten nicht genau zusammen. Das kann ein Messfehler sein oder eine vergessene kurze Fahrt.";
 "report.conflicts.sum" = "Solange Tachostände sich widersprechen, kann die Summe vom Tacho abweichen.";
+"inbox.unread" = "Ob eine fehlt, zeigt der nächste abgelesene Tachostand.";
+"inbox.read" = "Tachostand ablesen";
 "kern.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
 "kern.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "kern.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";

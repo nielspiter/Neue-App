@@ -9,8 +9,8 @@ Alle Entscheidungen mit Begründung und Alternativen: **[BEGRUENDUNG.md](BEGRUEN
 1. Kilovia ist ein Fahrtenbuch auf dem iPhone, für Selbständige und Angestellte mit Firmen- oder Dienstwagen.
 2. Jede Fahrt landet im **Eingang**, wird von selbst als geschäftlich, Arbeitsweg oder privat vorgeschlagen und ist mit einem Wisch eingeordnet, bevor die 7-Tage-Frist abläuft.
 3. Fehlt eine Angabe fürs Finanzamt (z. B. der Geschäftspartner), zeigt die App das gelb an und lässt die Fahrt erst danach bestätigen.
-4. Jede spätere Änderung bleibt sichtbar, auch in der App selbst, und Lücken im Tachostand fallen sofort auf.
-5. Am Monatsende teilen Sie mit drei Tipps ein PDF fürs Finanzamt oder eine Tabelle für die Steuerberatung – alles bleibt auf dem iPhone, ohne Konto.
+4. Jede spätere Änderung bleibt sichtbar, auch in der App selbst, und wer ab und zu den Tachostand einträgt, sieht, ob Kilometer fehlen.
+5. Am Monatsende teilen Sie mit drei Tipps ein PDF fürs Finanzamt oder eine Tabelle für die Steuerberatung – die Fahrten liegen auf dem iPhone, ohne Konto; für Adressen und Routen gehen nur Start und Ziel an Apples Kartendienst.
 
 ## Die 3 stärksten Punkte gegenüber Driversnote (Marktführer)
 1. **Deutlich günstiger:** 44,99 € im Jahr statt 150 € (Driversnote im deutschen Store), und gespeicherte Fahrten bleiben auch ohne Abo lesbar und exportierbar.
@@ -21,7 +21,7 @@ Alle Entscheidungen mit Begründung und Alternativen: **[BEGRUENDUNG.md](BEGRUEN
 Der letzte Prüflauf war grün (16.12.2026: App gebaut, 62 Prüfungen bestanden). Enthalten sind:
 - Einstieg mit drei Fragen und erstem Fahrzeug (Kennzeichen, Tachostand, freiwillig Zuhause und Büro)
 - Eingang mit Frist, Vorschlägen und „vollständige bestätigen“; Einordnen mit Pflichtangaben
-- Fahrten als lückenlose Kette mit Tachoständen, Lücken und Änderungsverlauf; Fahrt aufteilen, zusammenführen, Rückfahrt anlegen, Fahrzeug wechseln
+- Fahrten als Kette mit Tachoständen, Lücken, Unterschieden zum Tacho und Änderungsverlauf; Fahrt aufteilen, zusammenführen, Rückfahrt anlegen, Fahrzeug wechseln
 - Fahrt von Hand mit Routen-Kilometern (Apple Karten), Fahrt starten/beenden, Kilometerstand von Hand oder per Tacho-Foto (wird auf dem iPhone gelesen)
 - Automatische Fahrterkennung im Abo (ab Werk aus)
 - Bericht als PDF und Tabelle, je Monat, Jahr oder freier Zeitraum

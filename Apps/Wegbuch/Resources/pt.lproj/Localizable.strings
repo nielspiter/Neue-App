@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "Fechar %ld falha";
 "report.needs.reading" = "Ler o conta-quilómetros deste período";
 "welcome.title" = "Cada quilómetro no livro.";
-"welcome.text" = "Cada viagem começa onde a última acabou. Se faltar uma, vê logo a falha.";
+"welcome.text" = "Cada viagem começa onde a última acabou. Se faltar uma, a próxima leitura do conta-quilómetros mostra-o.";
 "welcome.price" = "%ld viagens por mês grátis, sem conta.";
 "welcome.price.year" = "Sem limite por %@ por ano.";
 "basis.earlier.date" = "como a %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Talvez seja só um erro de medição e não uma viagem em falta.";
 "difference.why" = "Aqui o conta-quilómetros e as viagens não coincidem exatamente. Pode ser um erro de medição ou uma viagem curta esquecida.";
 "report.conflicts.sum" = "Enquanto houver leituras contraditórias, o total pode diferir do conta-quilómetros.";
+"inbox.unread" = "A próxima leitura do conta-quilómetros mostra se falta alguma.";
+"inbox.read" = "Ler o conta-quilómetros";
 "kern.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
 "kern.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "kern.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";

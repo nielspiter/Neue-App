@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "Close %ld gap";
 "report.needs.reading" = "Read the odometer for this period";
 "welcome.title" = "Every kilometre in the book.";
-"welcome.text" = "Every trip starts where the last one ended. If one is missing, you see the gap right away.";
+"welcome.text" = "Every trip starts where the last one ended. If one is missing, your next odometer reading shows it.";
 "welcome.price" = "%ld trips a month free, no account.";
 "welcome.price.year" = "Unlimited for %@ a year.";
 "basis.earlier.date" = "as on %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Perhaps only a measuring error, not a missing trip.";
 "difference.why" = "Here the odometer and your trips do not match exactly. This can be a measuring error or a short trip you forgot.";
 "report.conflicts.sum" = "As long as odometer readings contradict each other, the total may differ from the odometer.";
+"inbox.unread" = "Your next odometer reading shows whether one is missing.";
+"inbox.read" = "Read the odometer";
 "kern.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "kern.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "kern.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";

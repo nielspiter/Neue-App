@@ -379,7 +379,7 @@
 "report.needs.gaps.one" = "Chiudi %ld buco";
 "report.needs.reading" = "Leggere il contachilometri per questo periodo";
 "welcome.title" = "Ogni chilometro nel registro.";
-"welcome.text" = "Ogni viaggio inizia dove è finito l'ultimo. Se ne manca uno, vedi subito il buco.";
+"welcome.text" = "Ogni viaggio inizia dove è finito l'ultimo. Se ne manca uno, lo mostra la prossima lettura del contachilometri.";
 "welcome.price" = "%ld viaggi al mese gratis, senza account.";
 "welcome.price.year" = "Senza limiti per %@ all'anno.";
 "basis.earlier.date" = "come il %@";
@@ -547,6 +547,8 @@
 "gap.maybe" = "Forse solo un errore di misura, non un viaggio mancante.";
 "difference.why" = "Qui contachilometri e viaggi non coincidono del tutto. Può essere un errore di misura o un breve viaggio dimenticato.";
 "report.conflicts.sum" = "Finché le letture si contraddicono, il totale può differire dal contachilometri.";
+"inbox.unread" = "La prossima lettura del contachilometri mostrerà se ne manca uno.";
+"inbox.read" = "Leggere il contachilometri";
 "kern.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "kern.trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
 "kern.trial.reminder.detail.ask" = "Se consenti le notifiche, ti avviseremo che la prova sta per terminare.";

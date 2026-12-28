@@ -109,7 +109,7 @@ struct InboxView: View {
                 case .incomplete: incompletePart
                 case .gaps: gapPart(state.gap)
                 case .first: firstPart
-                case .done: donePart
+                case .done: donePart(state)
                 }
                 if state.kind == .open || state.kind == .running, !store.incompleteTrips.isEmpty { incompleteList }
                 if asksForReminder { reminderQuestion.wegMargin() }
@@ -516,9 +516,8 @@ struct InboxView: View {
     /// Alles im Buch: jede Fahrt des Monats in einem geschlossenen Bild, die Summe groß und der Weg zum PDF. Hat der laufende
     /// Monat noch keine Fahrt, steht hier der letzte; dann ist sein PDF die Hauptsache.
     @ViewBuilder
-    private var donePart: some View {
-        let month: BookMonth? = Rules.bookMonth(store.roadTrips, readings: store.readings, vehicleID: store.drivingVehicleID,
-                                                now: WegClock.now)
+    private func donePart(_ state: InboxState) -> some View {
+        let month: BookMonth? = state.month
         let isOver: Bool = (month?.back ?? 0) > 0
         VStack(alignment: .leading, spacing: 0) {
             if let month {
@@ -537,6 +536,7 @@ struct InboxView: View {
                 .accessibilityElement(children: .combine)
                 .padding(.top, 14)
             }
+            if state.needsReading { WegRow(T("inbox.read")) { sheet = .odometer }.padding(.top, 8) }
             Button(T("plus.record")) { sheet = .record }
                 .buttonStyle(WegButtonStyle(kind: isOver ? .soft : .main))
                 .padding(.top, 22)
@@ -743,6 +743,10 @@ struct InboxState {
     /// Älteste Lücke im laufenden Monat, wenn sonst nichts offen ist.
     let gap: OdometerGap?
     let stand: Double?
+    /// Nichts offen, aber seit der letzten Fahrt nicht abgelesen: Der Weg zum Ablesen steht mit da.
+    private(set) var needsReading = false
+    /// Der Monat im Bild, wenn nichts offen ist.
+    private(set) var month: BookMonth?
 
     init(store: LogbookStore, open: [Trip], now: Date = WegClock.now) {
         let vehicleID = store.drivingVehicleID
@@ -775,12 +779,30 @@ struct InboxState {
             line = stand.map { T("inbox.first.text", $0.odo) } ?? T("inbox.empty.message")
         } else {
             kind = .done
-            // Weicht der Tacho ab, sind zwar alle Fahrten eingeordnet, aber nicht alle Kilometer im Buch.
-            let month: BookMonth? = Rules.bookMonth(mine, readings: store.readings, vehicleID: vehicleID, now: now)
-            title = T(month?.differenceKm.isEmpty ?? true ? "inbox.head.done" : "inbox.head.sorted")
-            line = nil
+            // Eingeordnet heißt noch nicht vollständig: „Alles im Buch“ nur, wenn der Tacho es belegt.
+            let book: BookState = Rules.bookState(store.roadTrips, readings: store.readings, vehicleID: vehicleID, now: now)
+            title = T(book.isWhole ? "inbox.head.done" : "inbox.head.sorted")
+            let notes: [String] = Self.notes(book)
+            line = notes.isEmpty ? nil : notes.joined(separator: "\n")
+            needsReading = book.needsReading
+            month = book.month
         }
         self.gap = first
+    }
+
+    /// Was gegen „Alles im Buch“ spricht, je ein kurzer Satz.
+    private static func notes(_ book: BookState) -> [String] {
+        var result: [String] = []
+        if book.conflicts > 0 { result.append(TN("report.needs.conflicts", book.conflicts)) }
+        if book.overlaps > 0 { result.append(TN("report.needs.overlaps", book.overlaps)) }
+        if let other = book.other {
+            var parts: [String] = []
+            if other.missing > 0 { parts.append(T("gap.missing", other.missing.kmShort)) }
+            if !other.differenceKm.isEmpty { parts.append(T("report.difference") + " " + ReportBuilder.differenceValue(other.differenceKm)) }
+            result.append(other.date.monthTitle + ": " + parts.joined(separator: ", "))
+        }
+        if book.needsReading { result.append(T("inbox.unread")) }
+        return result
     }
 }
 

@@ -90,10 +90,35 @@ struct BookMonth: Equatable, Sendable {
     let back: Int
     let km: Double
     let parts: [RoadPart]
-    /// Keine Lücke, keine offene Angabe und kein Unterschied zum Tacho ab 1 km.
+    /// Keine Lücke, keine offene Angabe, kein Unterschied zum Tacho ab 1 km, und am Ende abgelesen (`isRead`).
     let isSeamless: Bool
+    /// Der Endstand der letzten Fahrt ist abgelesen, oder danach wurde abgelesen. Gerechnete Stände schließen immer aneinander an;
+    /// ohne Ablesen kann also keine fehlende Fahrt auffallen.
+    let isRead: Bool
     /// Der Unterschied dazu, wie im Bericht (`Rules.visibleDifference`).
     let differenceKm: [Double]
+}
+
+/// Was der Eingang über das Buch sagt, wenn keine Fahrt mehr offen ist.
+struct BookState: Equatable, Sendable {
+    /// Monat mit Fahrten, der im Bild steht.
+    let month: BookMonth?
+    /// Fahrten, deren Stand nicht passt, und abgelesene Stände, die nicht passen, im ganzen Buch.
+    let conflicts: Int
+    let overlaps: Int
+    /// Der jüngste andere Monat, in dem Kilometer fehlen oder der Tacho abweicht. Bleibt, bis es geklärt ist.
+    let other: Rest?
+
+    struct Rest: Equatable, Sendable {
+        let date: Date
+        let missing: Double
+        let differenceKm: [Double]
+    }
+
+    /// Seit der letzten Fahrt hat niemand den Tacho abgelesen: Ob eine Fahrt fehlt, weiß die App dann nicht.
+    var needsReading: Bool { month.map { !$0.isRead } ?? false }
+    /// Nur dann heißt es „Alles im Buch“.
+    var isWhole: Bool { (month?.isSeamless ?? false) && conflicts == 0 && overlaps == 0 && other == nil }
 }
 
 /// Ein Stück im Monatsbild. Passt eine Fahrt nicht mehr in die Reihe, läuft sie in der nächsten weiter.
@@ -304,9 +329,36 @@ extension Rules {
         let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
             && !spans.contains(where: \.isDeviation)
         let difference: [Double] = visibleDifference(spans)
+        let isRead: Bool = list.max { $0.endTime < $1.endTime }.map { final in
+            readings.contains { $0.vehicleID == vehicleID && !($0.deleted ?? false) && $0.time >= final.endTime }
+                || final.odoEnd.map { !calculatedStands(of: final, readings: readings, trips: mine).contains($0) } ?? false
+        } ?? false
         return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
                          km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
-                         isSeamless: open.isEmpty && complete && difference.isEmpty, differenceKm: difference)
+                         isSeamless: open.isEmpty && complete && difference.isEmpty && isRead, isRead: isRead, differenceKm: difference)
+    }
+
+    /// Stand des ganzen Buchs für den Eingang. Die Lücken des laufenden Monats zeigt er schon vorher (`InboxState.Kind.gaps`).
+    static func bookState(_ trips: [Trip], readings: [OdometerReading], vehicleID: String, now: Date, calendar: Calendar = .current) -> BookState {
+        let mine: [Trip] = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
+        let month: BookMonth? = bookMonth(mine, readings: readings, vehicleID: vehicleID, now: now, calendar: calendar)
+        // Derselbe Tag wie im Bericht: der Beginn der Fahrt danach, sonst der des Ablesens.
+        let starts: [UUID: Date] = Dictionary(mine.map { ($0.id, $0.localStart(in: calendar.timeZone)) }, uniquingKeysWith: { a, _ in a })
+        let months: [Date: [StandSpan]] = Dictionary(grouping: spans(mine, readings: readings, vehicleID: vehicleID)) { span in
+            let date: Date = span.gap.beforeTripID.flatMap { starts[$0] } ?? span.gap.localEnd(in: calendar.timeZone)
+            return calendar.dateInterval(of: .month, for: date)?.start ?? date
+        }
+        var other: BookState.Rest?
+        for (date, list) in months.sorted(by: { $0.key > $1.key }) where other == nil {
+            let missing: Double = list.filter(\.isGap).reduce(0) { $0 + $1.gap.km }
+            // Den Unterschied des gezeigten Monats nennt schon die Zeile unter seinem Bild.
+            let difference: [Double] = date == month?.date ? [] : visibleDifference(list)
+            if missing > 0 || !difference.isEmpty { other = BookState.Rest(date: date, missing: missing, differenceKm: difference) }
+        }
+        return BookState(month: month,
+                         conflicts: odoConflicts(mine, readings: readings, vehicleID: vehicleID).count
+                            + readingConflicts(mine, readings: readings, vehicleID: vehicleID).count,
+                         overlaps: overlapping(mine, vehicleID: vehicleID).count, other: other)
     }
 
     /// Verteilt das Band auf gleich lange Reihen, sodass ein geschlossenes Rechteck entsteht. Alle Stücke haben denselben
