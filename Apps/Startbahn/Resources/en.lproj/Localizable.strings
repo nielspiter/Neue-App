@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Another from outside";
 "letter.carrier" = "the operating airline";
 "rights.head.early" = "Moved forward by more than 1 hour";
-"rights.earlyText" = "This counts as a cancellation. Whether you are owed money also depends on when you were told. Please ask the airline.";
+"rights.earlyText" = "This counts as a cancellation. Whether you are owed money depends on when you were told.";
+"rights.addDetails" = "Add details";
 "rights.earlyTag" = "as if cancelled";
 "rights.earlier" = "left %@ early";
 "rights.check.early" = "Departure %@ earlier";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Arrival, estimated";
 "conn.hurry" = "After landing, go straight to gate %@.";
 "conn.hurryNoGate" = "After landing, go straight to the next gate.";
+"conn.now" = "Go straight to gate %@";
+"conn.nowNoGate" = "Go straight to your connection";
+"conn.nowLeft" = "%@ left until departure.";
 "conn.goneText" = "Departs %1$@, your estimated arrival %2$@.";
 "conn.steps" = "See next steps";
 "steps.title.gone" = "Connection lost";
@@ -372,15 +376,16 @@
 "letter.title" = "Letter";
 "letter.notSent" = "Avinota neither sends nor stores any of this.";
 "letter.again" = "Copy again";
+"letter.copiedGaps" = "Copied, still with gaps.";
+"letter.fillBoth" = "Add name and IBAN";
+"letter.fillName" = "Add name";
+"letter.fillIBAN" = "Add IBAN";
 "letter.account" = "Account:";
 "letter.addIBAN" = "Add IBAN";
 "letter.addName" = "Add name";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Your name]";
 "letter.onlyHere" = "Only for this letter. Not stored.";
-"letter.copiedBoth" = "Copied. Still add name and IBAN.";
-"letter.copiedName" = "Copied. Still add your name.";
-"letter.copiedIBAN" = "Copied. Still add the IBAN.";
 "rights.arrivalText" = "From 3 hours’ delay you may be due money.";
 "rights.later.step" = "next";
 "rights.operatedBy" = "Operated by";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "In one booking the whole trip counts. Avinota cannot say for sure whether the EU regulation covers this route. Ask the airline or an advice centre.";
 "rights.unclearTag" = "unclear";
 "rights.missedAlone" = "You were not on this flight. If booked separately, only the flight before it counts.";
+"rights.missedTrip" = "You were not on this trip. It counts on its own. Money may only be due for the flight before it.";
 "rights.promiseAlone" = "For this flight alone: from %1$d h delay, likely %2$@";
 "detail.rightsDepends" = "Likely €%d compensation, depending on the reason";
 "edit.arrivalFuture" = "This arrival is in the future and will not be saved.";

@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Eine andere von außerhalb";
 "letter.carrier" = "die ausführende Airline";
 "rights.head.early" = "Um mehr als 1 Stunde vorverlegt";
-"rights.earlyText" = "Das zählt wie eine Annullierung. Ob Geld zusteht, hängt auch davon ab, wann man es Ihnen mitgeteilt hat. Bitte bei der Airline nachfragen.";
+"rights.earlyText" = "Das zählt wie eine Annullierung. Ob Geld zusteht, hängt davon ab, wann Sie es erfuhren.";
+"rights.addDetails" = "Angaben ergänzen";
 "rights.earlyTag" = "wie annulliert";
 "rights.earlier" = "%@ früher ab";
 "rights.check.early" = "Abflug %@ früher";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Ankunft geschätzt";
 "conn.hurry" = "Nach der Landung direkt zu Gate %@.";
 "conn.hurryNoGate" = "Nach der Landung direkt zum nächsten Gate.";
+"conn.now" = "Direkt zu Gate %@";
+"conn.nowNoGate" = "Direkt zum Anschluss";
+"conn.nowLeft" = "Noch %@ bis zum Abflug.";
 "conn.goneText" = "Abflug %1$@, Ihre Ankunft geschätzt %2$@.";
 "conn.steps" = "Nächste Schritte ansehen";
 "steps.title.gone" = "Anschluss weg";
@@ -372,15 +376,16 @@
 "letter.title" = "Schreiben";
 "letter.notSent" = "Avinota sendet und speichert davon nichts.";
 "letter.again" = "Noch einmal kopieren";
+"letter.copiedGaps" = "Kopiert, noch mit Lücken.";
+"letter.fillBoth" = "Name und IBAN ergänzen";
+"letter.fillName" = "Name ergänzen";
+"letter.fillIBAN" = "IBAN ergänzen";
 "letter.account" = "Konto:";
 "letter.addIBAN" = "IBAN eintragen";
 "letter.addName" = "Name eintragen";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Ihr Name]";
 "letter.onlyHere" = "Nur für dieses Schreiben. Wird nicht gespeichert.";
-"letter.copiedBoth" = "Kopiert. Name und IBAN noch ergänzen.";
-"letter.copiedName" = "Kopiert. Name noch ergänzen.";
-"letter.copiedIBAN" = "Kopiert. IBAN noch ergänzen.";
 "rights.arrivalText" = "Ab 3 Stunden Verspätung kann Ihnen Geld zustehen.";
 "rights.later.step" = "danach";
 "rights.operatedBy" = "Durchgeführt von";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "In einer Buchung zählt die ganze Reise. Ob die EU-Verordnung für diese Strecke gilt, kann Avinota nicht sicher sagen. Fragen Sie die Airline oder eine Beratungsstelle.";
 "rights.unclearTag" = "unklar";
 "rights.missedAlone" = "Sie sind nicht mitgeflogen. Bei getrennter Buchung zählt nur der Flug davor.";
+"rights.missedTrip" = "Sie sind nicht mitgeflogen. Diese Reise zählt für sich. Geld kann es nur für den Flug davor geben.";
 "rights.promiseAlone" = "Für diesen Flug allein: ab %1$d h Verspätung voraussichtlich %2$@";
 "detail.rightsDepends" = "Voraussichtlich %d € Entschädigung, je nach Grund";
 "edit.arrivalFuture" = "Diese Ankunft liegt in der Zukunft und wird nicht übernommen.";

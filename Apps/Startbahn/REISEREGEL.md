@@ -29,7 +29,10 @@ Daraus folgt beides, und mehr braucht es nicht (`Plan.feeds` und `Plan.startsAne
 Die Regel gilt für Start, Plätze, Erinnerungen, Logbuch und bei „Rechte“ überall dort, wo die App selbst einen Ersatz sucht: für den ausgefallenen
 Flug (`Plan.replacement`, `Plan.detour`), für den Anschluss danach (`Instead`), beim Verknüpfen und bei „Mitgeflogen“.
 **Früher als geplant geflogen:** Bei „Rechte“ ist ein Flug bis 18 Stunden vor dem ausgefallenen noch der Ersatz (Vorabend). Noch früher ist es
-unklar: Dann nennt die App keinen Betrag, sondern fragt. Ist die Ankunft mit dem Ersatz eingetragen, zählt sie.
+unklar: Dann nennt die App keinen Betrag, sondern fragt. Ist die Ankunft mit dem Ersatz eingetragen, zählt sie. Seit Runde 19 fragt sie auch beim
+Vorabend zuerst, ob es Ersatz gab; nach „Ja“ zählt der Flug vom Vorabend.
+**Beide Wege ausgefallen (Runde 19):** Fiel zwischen zwei Flügen derselben Strecke auch der geplante Weg zurück aus und liegt der zweite an einem
+anderen Tag, kann er die nächste Reise sein. „Rechte“ nimmt ihn dann nicht als Ersatz, sondern fragt beim ausgefallenen Flug nach der Ankunft.
 **„Rechte“ ohne Beleg:** Ohne einen Ersatz, der nach dieser Regel zur selben Reise gehört, nennt die App keinen Betrag, sondern fragt.
 
 ## Regeln

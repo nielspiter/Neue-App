@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Een andere van daarbuiten";
 "letter.carrier" = "de uitvoerende luchtvaartmaatschappij";
 "rights.head.early" = "Meer dan 1 uur vervroegd";
-"rights.earlyText" = "Dit telt als een annulering. Of u recht hebt op geld hangt ook af van wanneer u het hoorde. Vraag het na bij de maatschappij.";
+"rights.earlyText" = "Dit telt als een annulering. Of u geld krijgt, hangt af van wanneer u het hoorde.";
+"rights.addDetails" = "Gegevens aanvullen";
 "rights.earlyTag" = "als geannuleerd";
 "rights.earlier" = "%@ eerder weg";
 "rights.check.early" = "Vertrek %@ eerder";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Aankomst geschat";
 "conn.hurry" = "Na de landing direct naar gate %@.";
 "conn.hurryNoGate" = "Na de landing direct naar de volgende gate.";
+"conn.now" = "Direct naar gate %@";
+"conn.nowNoGate" = "Direct naar uw aansluiting";
+"conn.nowLeft" = "Nog %@ tot vertrek.";
 "conn.goneText" = "Vertrek %1$@, geschatte aankomst %2$@.";
 "conn.steps" = "Volgende stappen bekijken";
 "steps.title.gone" = "Aansluiting weg";
@@ -372,15 +376,16 @@
 "letter.title" = "Brief";
 "letter.notSent" = "Avinota verstuurt en bewaart hier niets van.";
 "letter.again" = "Opnieuw kopiëren";
+"letter.copiedGaps" = "Gekopieerd, nog niet volledig.";
+"letter.fillBoth" = "Naam en IBAN invullen";
+"letter.fillName" = "Naam invullen";
+"letter.fillIBAN" = "IBAN invullen";
 "letter.account" = "Rekening:";
 "letter.addIBAN" = "IBAN invullen";
 "letter.addName" = "Naam invullen";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Uw naam]";
 "letter.onlyHere" = "Alleen voor deze brief. Wordt niet bewaard.";
-"letter.copiedBoth" = "Gekopieerd. Vul nog naam en IBAN aan.";
-"letter.copiedName" = "Gekopieerd. Vul nog uw naam aan.";
-"letter.copiedIBAN" = "Gekopieerd. Vul nog de IBAN aan.";
 "rights.arrivalText" = "Vanaf 3 uur vertraging kunt u recht hebben op geld.";
 "rights.later.step" = "daarna";
 "rights.operatedBy" = "Uitgevoerd door";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "Bij één boeking telt de hele reis. Avinota kan niet zeker zeggen of de EU-verordening voor dit traject geldt. Vraag het de airline of een adviespunt.";
 "rights.unclearTag" = "onduidelijk";
 "rights.missedAlone" = "U vloog niet mee. Bij aparte boekingen telt alleen de vlucht ervoor.";
+"rights.missedTrip" = "U maakte deze reis niet. Die telt apart. Alleen voor de vlucht ervoor kan geld mogelijk zijn.";
 "rights.promiseAlone" = "Voor deze vlucht alleen: vanaf %1$d uur vertraging waarschijnlijk %2$@";
 "detail.rightsDepends" = "Waarschijnlijk € %d compensatie, afhankelijk van de reden";
 "edit.arrivalFuture" = "Deze aankomst ligt in de toekomst en wordt niet opgeslagen.";

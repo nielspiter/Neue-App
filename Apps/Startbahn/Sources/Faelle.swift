@@ -269,15 +269,34 @@ struct Instead {
     /// Der Ersatz für einen ausgefallenen Flug, wenn es dafür einen Anhalt gibt: Nur dieselbe Strecke könnte auch eine andere Reise sein. Kommen
     /// zwei Flüge in Frage, weiß die App nicht, welcher es war.
     private static func standIn(for c: Flight, in flights: [Flight]) -> Flight? {
-        guard c.rerouted != false, !c.cancelledEarly, let r = Plan.replacement(for: c, in: flights) else { return nil }
+        guard c.rerouted != false, !c.cancelledEarly, let r = Plan.replacement(for: c, in: flights), !isOtherTrip([r], than: c, in: flights) else { return nil }
+        // Am Tag davor geflogen, und niemand hat gesagt, dass es Ersatz gab: Zurück kann man auch mit dem Zug gefahren sein. Erst fragen.
+        if c.rerouted == nil, c.actualArrival == nil, r.departure < c.scheduledDeparture, !Plan.isSameDay(r, c) { return nil }
         guard !flights.contains(where: { $0.uuid != r.uuid && Plan.isReplacement($0, for: c, in: flights) }) else { return nil }
         return c.rerouted == true || c.actualArrival != nil || fits([r], for: c, in: flights) ? r : nil
     }
 
     /// Dasselbe für einen Ersatz auf anderer Strecke.
     private static func detour(for c: Flight, in flights: [Flight]) -> (way: [Flight], skipped: [Flight])? {
-        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights), !Plan.isLongBefore(d.way[0], c) else { return nil }
+        guard c.rerouted != false, !c.cancelledEarly, let d = Plan.detour(for: c, in: flights), !Plan.isLongBefore(d.way[0], c),
+              !isOtherTrip(d.way, than: c, in: flights) else { return nil }
         return c.rerouted == true || fits(d.way, for: c, in: flights) ? d : nil
+    }
+
+    /// War zwischen `c` und `f` schon der Weg zurück geplant und fiel auch er aus, kann ein Flug an einem anderen Tag die nächste Reise sein. Dann
+    /// steht die Ankunft nicht fest, und die App fragt danach beim ausgefallenen Flug, statt die von `f` zu nehmen. Ein ausgefallener Ersatz für den
+    /// Zubringer ist kein Weg zurück.
+    private static func isOtherTrip(_ way: [Flight], than c: Flight, in flights: [Flight]) -> Bool {
+        let f = way[0]
+        if Plan.isSameDay(f, c) { return false }
+        // Passt die eingetragene Ankunft zu diesem Weg, war er es.
+        if let at = c.actualArrival, abs(way[way.count - 1].arrival.timeIntervalSince(at)) <= 6 * 3600 { return false }
+        let (first, second) = f.scheduledDeparture < c.scheduledDeparture ? (f, c) : (c, f)
+        let torn = flights.filter { ($0.isGrounded || $0.isMissed) && Plan.belongs($0, before: c) }
+        return flights.contains { x in
+            !x.isSample && (x.isGrounded || x.isMissed) && x.uuid != c.uuid && x.destination == c.origin && x.scheduledDeparture >= first.scheduledArrival
+                && x.scheduledArrival <= second.scheduledDeparture && (x.origin == c.destination || !torn.contains { $0.origin == x.origin })
+        }
     }
 
     /// Hängt an `c` und an diesem Ersatz derselbe Flug, davor oder danach?

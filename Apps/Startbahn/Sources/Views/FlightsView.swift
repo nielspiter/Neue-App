@@ -94,7 +94,7 @@ struct FlightsView: View {
                 .buttonStyle(BlockButtonStyle()).padding(.top, 24)
                 .accessibilityIdentifier("emptyScan")
             Button(T("add.manual")) { nav.tab = .add }
-                .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
+                .buttonStyle(BlockButtonStyle(outlined: true, follows: true)).padding(.top, big ? 0 : 4)
         }
     }
 
@@ -110,6 +110,16 @@ struct FlightsView: View {
         let inAir = day.inAir(now)
         head(f, day: day, next: next, line: line)
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now), onlyAhead: link?.buffer == .gone).padding(.top, 12)
+        // Gelandet und wenig Zeit: Wohin, steht vor allem anderen.
+        if let rush = StartPage.rush(f, in: flights, now: now) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(rush.go).schrift(.urgent).foregroundStyle(Palette.danger).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                Text(rush.left).schrift(.t15).foregroundStyle(Palette.ink)
+            }
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("rush")
+        }
         // Zu kurz oder weg: Was jetzt zu tun ist, steht direkt unter der Bahn, die Flugdaten danach.
         if let link, let second, link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
         flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, link?.buffer.isAlarm == true ? 24 : 16)
@@ -121,8 +131,8 @@ struct FlightsView: View {
         // Der Anschlussflug steht schon im Umstieg.
         let rest = others(after: f, without: link == nil ? nil : second)
         list(rest, first: {
-            if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) }
             if let feeder = StartPage.perhapsMissed(f, in: flights, now: now) ?? (inAir ? Plan.risk(for: f, in: flights) : nil) { missedRow(feeder, f) }
+            if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) }
         }, alone: f)
             .padding(.top, link == nil || link?.buffer.isAlarm == true ? 16 : 24)
         foot
@@ -287,7 +297,7 @@ struct FlightsView: View {
         if off { ClosedRunway().padding(.top, 24) }
         Text(T(off ? "flights.cancelled.text" : "flights.denied.text")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
         Button(T("flights.claim")) { openRights(f) }.buttonStyle(BlockButtonStyle()).padding(.top, 16).accessibilityIdentifier("checkRights")
-        Button(T("flights.cancelled.new")) { nav.tab = .add }.buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("replacement")
+        Button(T("flights.cancelled.new")) { nav.tab = .add }.buttonStyle(BlockButtonStyle(outlined: true, follows: true)).accessibilityIdentifier("replacement")
         let rest = others(after: f, without: nil)
         if !rest.isEmpty {
             SectionTitle(text: T("flights.nextUp"))
@@ -339,7 +349,7 @@ struct FlightsView: View {
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
         strip(Plan.lostConnection(from: f, to: next), f, next).padding(.top, 24)
         if f.actualArrival == nil, !f.isSample {
-            Button(T("rights.addArrival")) { editing = Edit(flight: f, start: .arrival) }.buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
+            Button(T("rights.addArrival")) { editing = Edit(flight: f, start: .arrival) }.buttonStyle(BlockButtonStyle(outlined: true, follows: true)).padding(.top, big ? 0 : 4)
                 .accessibilityIdentifier("addArrival")
         }
         flightLine(f, connected: true, delay: nil).padding(.top, 16)
@@ -399,11 +409,10 @@ struct FlightsView: View {
         if f.isGrounded {
             Button { openRights(f) } label: {
                 Row {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(f.route).schrift(.t17b).foregroundStyle(Palette.ink)
-                        groundedLine(parts.prefix(3).joined(separator: " · "), f)
+                    VStack(alignment: .leading, spacing: 4) {
+                        NameText(name: f.route, parts: Array(parts.prefix(3)))
+                        StateLine(text: FlightDetailView.mark(f, flights: flights, now: now).text)
                     }
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 } value: { Arrow() }
                 .accessibilityElement(children: .combine)
             }
@@ -412,14 +421,14 @@ struct FlightsView: View {
         } else if let cause = Plan.risk(for: f, in: flights) {
             VStack(alignment: .leading, spacing: 0) {
                 Line()
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: big ? 12 : 8) {
                     NavigationLink(value: f.uuid) {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .top, spacing: 12) {
                                 NameText(name: f.route, parts: parts).frame(maxWidth: .infinity, alignment: .leading)
                                 Arrow().padding(.top, 5)
                             }
-                            Text(T("state.risk")).schrift(.t15b).foregroundStyle(Palette.danger)
+                            StateLine(text: T("state.risk"))
                         }
                         .contentShape(Rectangle())
                         .accessibilityElement(children: .combine)
@@ -436,11 +445,6 @@ struct FlightsView: View {
             }
             .buttonStyle(.plain)
         }
-    }
-
-    private func groundedLine(_ text: String, _ f: Flight) -> some View {
-        let bad: Text = Text(FlightDetailView.mark(f, flights: flights, now: now).text).font(Schrift.t15b.font(at: typeSize)).foregroundColor(Palette.danger)
-        return (Text(text + " · ") + bad).schrift(.t15).foregroundStyle(Palette.muted)
     }
 
     // MARK: Schlusszeile
@@ -499,27 +503,40 @@ struct FlightsView: View {
     #endif
 }
 
-/// Unterzeile auf dem Start. Passt sie nicht, fällt erst „Heute,“ weg, dann wird sie kleiner; bei größter Schrift steht der Zustand darunter.
+/// Der Zustand in Rot unter den Angaben: eine eigene Zeile, mit großem Anfang, nie mitten im Wort oder nach dem Punkt umbrochen.
+private struct StateLine: View {
+    let text: String
+    var body: some View {
+        Text(text.prefix(1).localizedUppercase + text.dropFirst()).schrift(.t15b).foregroundStyle(Palette.danger)
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Unterzeile auf dem Start. Passt sie nicht, fällt erst „Heute,“ weg, dann wird sie kleiner; zuletzt und bei größter Schrift steht der Zustand
+/// darunter.
 struct HeadLineText: View {
     let line: HeadLine
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text([line.day, line.text].filter { !$0.isEmpty }.joined(separator: ", ")).schrift(.t15)
-                    if !line.flag.isEmpty { Text(line.flag).schrift(.t15b).foregroundStyle(color) }
-                }
-                .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            } else {
+            if typeSize.isAccessibilitySize { stacked([line.day, line.text].filter { !$0.isEmpty }.joined(separator: ", ")) } else {
                 ViewThatFits(in: .horizontal) {
                     if !line.day.isEmpty { text(line.day + ", " + line.text, 15) }
                     text(line.text, 15)
                     text(line.text, 12.75)
+                    stacked([line.text, line.date].filter { !$0.isEmpty }.joined(separator: " · "))
                 }
             }
         }
+    }
+
+    private func stacked(_ lead: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(lead).schrift(.t15)
+            if !line.flag.isEmpty { Text(line.flag).schrift(.t15b).foregroundStyle(color) }
+        }
+        .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private var color: Color { line.tone == .bad ? Palette.danger : line.tone == .caution ? Palette.caution : Palette.ink }

@@ -545,15 +545,15 @@ struct RightsDetailView: View {
                     BigAmount(Double(c.amount).money())
                     Text(c.note).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     if !c.basis.isEmpty { Text(c.basis).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
-                    if !c.reply.isEmpty { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true) }
+                    if !c.reply.isEmpty { DotText(c.reply.components(separatedBy: " · ")).schrift(.t15b).foregroundStyle(Palette.ink) }
                 }
                 .padding(.top, 4)
                 .accessibilityElement(children: .combine)
             } else if !c.note.isEmpty {
-                if c.replyLeads { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12) }
+                if c.replyLeads { DotText(c.reply.components(separatedBy: " · ")).schrift(.t15b).foregroundStyle(Palette.ink).padding(.top, 12) }
                 Text(c.note).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, c.replyLeads ? 4 : 12)
                 if !c.basis.isEmpty { Text(c.basis).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
-                if !c.reply.isEmpty, !c.replyLeads { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
+                if !c.reply.isEmpty, !c.replyLeads { DotText(c.reply.components(separatedBy: " · ")).schrift(.t15b).foregroundStyle(Palette.ink).padding(.top, 4) }
             }
         }
     }
@@ -625,10 +625,9 @@ struct RightsDetailView: View {
             main(T("rights.letter"), id: "openLetter", top: 24) { writing = true }
             // Mit Abstand: Sonst klebt der Text an der Linie darunter, bei größter Schrift auch am Hauptknopf.
             Button(T("rights.markClaimed")) { claim.markClaimed(letterCopied: false, now: now) }
-                .buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("markClaimed")
-                .padding(.top, typeSize.isAccessibilitySize ? 12 : 0).padding(.bottom, 12)
+                .buttonStyle(BlockButtonStyle(outlined: true, follows: true)).accessibilityIdentifier("markClaimed").padding(.bottom, 12)
         case .enterArrival: main(T("rights.addArrival"), id: "addArrival") { edit(claim.arriving, .arrival) }
-        case .whatHappened: main(T("edit.what"), id: "whatHappened") { edit(claim.subject, .what) }
+        case .whatHappened: main(T("rights.addDetails"), id: "whatHappened") { edit(claim.subject, .what) }
         case .chooseAirport:
             main(T("rights.chooseAirport"), id: "chooseAirport") {
                 let f = claim.first.originAirport == nil ? claim.first : claim.last

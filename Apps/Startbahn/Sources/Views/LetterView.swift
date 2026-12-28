@@ -136,22 +136,25 @@ struct LetterView: View {
 
     // MARK: Fuß
 
-    /// Solange Lücken offen sind, bleibt „Text kopieren“ der volle Knopf. Erst der fertige Brief wird als gefordert markiert.
+    /// Ein voller Knopf für den nächsten Schritt: kopieren, dann ergänzen, was fehlt. Erst der fertige, kopierte Brief wird als gefordert markiert.
     private var foot: some View {
-        let ready = isCopied && letter.isComplete && claim.claimedAt == nil
-        return Foot(line: false, ground: Palette.sheet) {
+        Foot(line: false, ground: Palette.sheet) {
             Text(isCopied ? letter.afterCopy : T("letter.notSent")).schrift(.t13).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
-            if ready {
+            if isCopied, let fill = letter.fillTitle {
+                Button(fill) { gap = letter.hasIBAN ? .name : .iban }.buttonStyle(BlockButtonStyle()).accessibilityIdentifier("fillLetter")
+                again
+            } else if isCopied, claim.claimedAt == nil {
                 Button(T("rights.markClaimed"), action: markClaimed).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("claimLetter")
-                Button(T("letter.again"), action: copy).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("copyAgain")
+                again
             } else {
                 Button(T("steps.copy"), action: copy).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("copyLetter")
-                if isCopied, claim.claimedAt == nil {
-                    Button(T("rights.markClaimed"), action: markClaimed).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("claimLetter")
-                }
             }
         }
+    }
+
+    private var again: some View {
+        Button(T("letter.again"), action: copy).buttonStyle(BlockButtonStyle(outlined: true, follows: true)).accessibilityIdentifier("copyAgain")
     }
 
     /// Nur auf diesem iPhone und nur zehn Minuten lang in der Zwischenablage.

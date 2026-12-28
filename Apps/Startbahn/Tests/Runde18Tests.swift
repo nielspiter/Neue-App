@@ -214,12 +214,17 @@ final class Runde18Tests: XCTestCase {
 
     // MARK: Y4
 
-    /// Hin und zurück ausgefallen, beides auf morgen verschoben: Die App rechnet mit dem Flug von morgen, ohne noch einmal zu fragen.
+    /// Hin und zurück ausgefallen, morgen dieselbe Reise: Ob sie der Ersatz ist oder ohnehin geplant war, weiß die App nicht. Sie fragt nach der
+    /// Ankunft (Runde 19); ist sie eingetragen und passt der Flug von morgen dazu, gehört er zum Fall.
     func testWholeDayTripMovedToTomorrow() {
         for art in [Eu261.Disruption.cancellation, .deniedBoarding] {
             let heute = pendeln(15), morgen = pendeln(16), all = heute + morgen
             heute.forEach { aus($0, art) }
             gelandet(morgen)
+            XCTAssertEqual(nummern(heute[0], all), [heute[0].number])
+            XCTAssertEqual(Trips(all).claim(of: heute[0]).rights.amount, 0)
+            XCTAssertNil(Trips(all).claim(of: heute[0]).input.arrivalDelayMinutes)
+            heute[0].setArrival(morgen[0].arrival)
             XCTAssertEqual(nummern(heute[0], all), [heute[0].number, morgen[0].number])
             XCTAssertEqual(Trips(all).claim(of: heute[0]).rights.amount, 250)
         }

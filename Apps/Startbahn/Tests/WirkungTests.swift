@@ -1603,15 +1603,16 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(brief.paragraphs.count, 7, code)
             XCTAssertTrue(brief.paragraphs[brief.accountIndex].contains("14"), "\(code): das Konto folgt auf die Zahlungsfrist")
             XCTAssertTrue(brief.paragraphs[3].contains(nb("3 h 41 min")) && brief.paragraphs[3].contains("K7Q2MX"), code)
-            XCTAssertEqual(brief.afterCopy, T("letter.copiedBoth"), code)
+            XCTAssertEqual([brief.afterCopy, brief.fillTitle], [T("letter.copiedGaps"), T("letter.fillBoth")], code)
             brief.name = "A B"
-            XCTAssertEqual(brief.afterCopy, T("letter.copiedIBAN"), code)
+            XCTAssertEqual([brief.afterCopy, brief.fillTitle], [T("letter.copiedGaps"), T("letter.fillIBAN")], code)
             XCTAssertFalse(brief.isComplete)
             brief.iban = "AT61"
             XCTAssertEqual(brief.afterCopy, T("rights.copied"), code)
+            XCTAssertNil(brief.fillTitle, code)
             XCTAssertTrue(brief.isComplete)
             brief.name = " "
-            XCTAssertEqual(brief.afterCopy, T("letter.copiedName"), code)
+            XCTAssertEqual([brief.afterCopy, brief.fillTitle], [T("letter.copiedGaps"), T("letter.fillName")], code)
         }
     }
 
@@ -1684,13 +1685,13 @@ final class WirkungTests: XCTestCase {
         let f = Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 6, 50), scheduledArrival: wien(24, 8, 15))
         f.leaveAt = wien(24, 4, 20)
         f.boardingAt = wien(24, 6, 10)
-        XCTAssertEqual(FlightEditView.shift(f, base: nil), [])
+        XCTAssertEqual(FlightEditView.shift(f, base: nil, now: wien(24, 5, 30)), [])
         let basis = f.dayBase(now: wien(24, 5, 30))
         f.setNewDeparture(wien(24, 7, 50), from: basis)
-        XCTAssertEqual(FlightEditView.shift(f, base: basis),
+        XCTAssertEqual(FlightEditView.shift(f, base: basis, now: wien(24, 5, 30)),
                        [T("edit.later", nb("1 h")), T("edit.moves.arrival", "09:15"), T("edit.moves.boarding", "07:10")], "losgefahren ist man schon")
         f.setArrival(wien(24, 9, 5))
-        XCTAssertFalse(FlightEditView.shift(f, base: basis).contains(T("edit.moves.arrival", "09:05")), "die echte Ankunft ist keine Schätzung")
+        XCTAssertFalse(FlightEditView.shift(f, base: basis, now: wien(24, 5, 30)).contains(T("edit.moves.arrival", "09:05")), "die echte Ankunft ist keine Schätzung")
     }
 }
 

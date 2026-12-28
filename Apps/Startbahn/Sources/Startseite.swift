@@ -58,6 +58,12 @@ enum StartPage {
         return first
     }
 
+    /// Solange der Anschluss danach noch nicht abflog: wohin jetzt, und wie viel Zeit bleibt.
+    static func rush(_ next: Flight, in flights: [Flight], now: Date) -> (go: String, left: String)? {
+        guard now < next.departure, perhapsMissed(next, in: flights, now: now) != nil else { return nil }
+        return (next.gate.isEmpty ? T("conn.nowNoGate") : T("conn.now", next.gate.unbroken), T("conn.nowLeft", next.departure.span(from: now, in: next.originAirport?.timeZone)))
+    }
+
     /// Der Zubringer, der laut Plan schon am Umsteigeort steht, während `flight` noch kommt.
     static func feeder(of flight: Flight, in flights: [Flight], now: Date) -> Flight? {
         guard now < flight.departure else { return nil }

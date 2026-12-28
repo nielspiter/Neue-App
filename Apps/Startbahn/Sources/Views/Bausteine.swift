@@ -42,6 +42,8 @@ struct Schrift: Equatable {
 
     static let title = Schrift(face: .head, size: 28, line: 34, style: .largeTitle)
     static let event = Schrift(face: .head, size: 22, line: 28, style: .title2)
+    /// Was jetzt sofort zu tun ist.
+    static let urgent = Schrift(face: .bold, size: 20, line: 26, style: .title3)
     static let t17 = Schrift(face: .text, size: 17, line: 22, style: .body)
     static let t17b = Schrift(face: .bold, size: 17, line: 22, style: .body)
     static let t15 = Schrift(face: .text, size: 15, line: 20, style: .subheadline)
@@ -180,7 +182,7 @@ struct TitleBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             PageTitle(text: title)
-            if !sub.isEmpty { Text(sub).schrift(schrift).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
+            if !sub.isEmpty { DotText(sub.components(separatedBy: " · ")).schrift(schrift).foregroundStyle(Palette.muted) }
         }
     }
 }
@@ -275,7 +277,7 @@ struct SheetHead: View {
                 PageTitle(text: title)
                 BarButton(button, action: action).padding(.vertical, -5)
             }
-            if !sub.isEmpty { Text(sub).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
+            if !sub.isEmpty { DotText(sub.components(separatedBy: " · ")).schrift(.t15).foregroundStyle(Palette.muted) }
         }
         .padding(.top, 20)
     }
@@ -649,14 +651,17 @@ struct BlockButtonStyle: ButtonStyle {
     var outlined = false
     /// Bei größter Schrift 64 statt 84 hoch, für einen kurzen Text in einer Zeile.
     var low = false
+    /// Textknopf gleich unter einem vollen Knopf: Bei größter Schrift 16 Abstand, sonst stoßen beide aneinander.
+    var follows = false
 
-    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined, low: low) }
+    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined, low: low, follows: follows) }
 }
 
 private struct BlockButton: View {
     let configuration: ButtonStyleConfiguration
     let outlined: Bool
     let low: Bool
+    let follows: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -674,21 +679,34 @@ private struct BlockButton: View {
             }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.75 : 1)
+            // Außerhalb der Tippfläche.
+            .padding(.top, follows && typeSize.isAccessibilitySize ? 16 : 0)
     }
 }
 
-/// Textknopf an der linken Kante oder am Ende einer Zeile, 44 hoch. `reach`: ragt unsichtbar über den Text hinaus und dehnt nichts.
+/// Textknopf an der linken Kante oder am Ende einer Zeile, 44 hoch. `reach`: ragt unsichtbar über den Text hinaus und dehnt nichts. Bei größter
+/// Schrift füllt der Text die Fläche fast; dort bekommt er seinen Platz, sonst läge er auf der Zeile darüber.
 struct LinkStyle: ButtonStyle {
     var schrift = Schrift.t17b
     var color = Palette.accent
     var reach = false
 
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: Configuration) -> some View { LinkButton(configuration: configuration, schrift: schrift, color: color, reach: reach) }
+}
+
+private struct LinkButton: View {
+    let configuration: ButtonStyleConfiguration
+    let schrift: Schrift
+    let color: Color
+    let reach: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         configuration.label.schrift(schrift).foregroundStyle(color)
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
-            .padding(.vertical, reach ? (schrift.line - 44) / 2 : 0)
+            .padding(.vertical, reach && !typeSize.isAccessibilitySize ? (schrift.line - 44) / 2 : 0)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
@@ -801,7 +819,8 @@ struct EmptyPass: View {
     }
 }
 
-/// Bordkarte in voller Breite: oben Abflug und Ankunft groß, unter der Lochlinie drei Angaben.
+/// Bordkarte in voller Breite: oben Abflug und Ankunft groß, unter der Lochlinie bis zu drei Angaben. Was nicht eingetragen ist, fehlt; ohne jede
+/// Angabe ist es eine Karte ohne Lochlinie.
 struct WidePass: View {
     struct Side {
         let code: String
@@ -824,42 +843,48 @@ struct WidePass: View {
     let fields: [Field]
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Nur was eingetragen ist.
+    var shown: [Field] { fields.filter { !$0.value.isEmpty } }
+
     var body: some View {
-        if typeSize.isAccessibilitySize { stacked } else {
-            AddPass {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 8) { side(from, .leading); Spacer(minLength: 0); side(to, .trailing) }
-                    DotText(notes).schrift(.t13).foregroundStyle(Palette.muted)
+        if shown.isEmpty {
+            times.padding(.bottom, 14).background { CardGround() }
+        } else {
+            AddPass { times.padding(.bottom, 12) } bottom: {
+                Group {
+                    // Sehr große Schrift: Bezeichnung links, Wert rechts, eine Zeile je Angabe.
+                    if typeSize.isAccessibilitySize { VStack(spacing: 0) { ForEach(shown) { pair($0.label, $0.value) } } } else {
+                        HStack(alignment: .top, spacing: 8) { ForEach(shown) { column($0) } }
+                    }
                 }
-                .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } bottom: {
-                HStack(alignment: .top, spacing: 8) { ForEach(fields) { column($0) } }
-                    .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)
+                .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)
             }
         }
     }
 
-    /// Sehr große Schrift: Bezeichnung links, Wert rechts, eine Zeile je Angabe.
-    private var stacked: some View {
-        AddPass {
-            VStack(alignment: .leading, spacing: 0) {
-                end(from)
-                end(to)
-                DotText(notes).schrift(.t13).foregroundStyle(Palette.muted).padding(.top, 4)
+    private var times: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    end(from)
+                    end(to)
+                    DotText(notes).schrift(.t13).foregroundStyle(Palette.muted).padding(.top, 4)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .top, spacing: 8) { side(from, .leading); Spacer(minLength: 0); side(to, .trailing) }
+                    DotText(notes).schrift(.t13).foregroundStyle(Palette.muted)
+                }
             }
-            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } bottom: {
-            VStack(spacing: 0) { ForEach(fields) { pair($0.label, $0.value.isEmpty ? "–" : $0.value) } }
-                .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)
         }
+        .padding(.horizontal, 16).padding(.top, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func column(_ f: Field) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(f.label).schrift(.t13).foregroundStyle(Palette.muted)
-            Text(f.value.isEmpty ? "–" : f.value).schrift(.light22).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(f.value).schrift(.light22).foregroundStyle(Palette.ink).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

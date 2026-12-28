@@ -162,7 +162,7 @@ struct RightsCase {
         case .unclear: return RightsCase(title: T("rights.head.unclear"), note: T("rights.unclearText"))
         case .advise: return RightsCase(title: T("rights.head.advise"), note: T("rights.adviseText"))
         default:
-            if c.first.isMissed { return RightsCase(title: T("rights.head.none"), note: T("rights.missedAlone")) }
+            if c.first.isMissed { return RightsCase(title: T("rights.head.none"), note: T(c.legs.count > 1 ? "rights.missedTrip" : "rights.missedAlone")) }
             var note = c.rule.noteKey.map { T($0) } ?? T("rights.fromThree")
             if c.input.disruption == .cancellation, c.rule == .counts { note = "" }
             // Getrennt gebucht: Der Anschluss zählt nicht mit.
@@ -335,13 +335,16 @@ struct ClaimLetter: Equatable {
         return out.joined(separator: "\n\n")
     }
 
-    /// Was nach dem Kopieren noch zu tun ist.
-    var afterCopy: String {
+    /// Der kleine Satz nach dem Kopieren.
+    var afterCopy: String { T(isComplete ? "rights.copied" : "letter.copiedGaps") }
+
+    /// Der Knopf nach dem Kopieren mit Lücken: genau das, was noch fehlt.
+    var fillTitle: String? {
         switch (hasName, hasIBAN) {
-        case (true, true): return T("rights.copied")
-        case (false, false): return T("letter.copiedBoth")
-        case (false, true): return T("letter.copiedName")
-        case (true, false): return T("letter.copiedIBAN")
+        case (true, true): return nil
+        case (false, false): return T("letter.fillBoth")
+        case (false, true): return T("letter.fillName")
+        case (true, false): return T("letter.fillIBAN")
         }
     }
 

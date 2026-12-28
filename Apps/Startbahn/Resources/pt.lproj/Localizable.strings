@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Outra de fora";
 "letter.carrier" = "companhia aérea operadora";
 "rights.head.early" = "Antecipado mais de 1 hora";
-"rights.earlyText" = "Isto conta como um cancelamento. Ter direito a dinheiro depende também de quando foi avisado. Pergunte à companhia.";
+"rights.earlyText" = "Conta como um cancelamento. Ter direito a dinheiro depende de quando soube.";
+"rights.addDetails" = "Completar dados";
 "rights.earlyTag" = "como cancelado";
 "rights.earlier" = "partiu %@ mais cedo";
 "rights.check.early" = "Partida %@ mais cedo";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Chegada estimada";
 "conn.hurry" = "Após aterrar, vá logo para a porta %@.";
 "conn.hurryNoGate" = "Após aterrar, vá logo para a porta seguinte.";
+"conn.now" = "Vá logo para a porta %@";
+"conn.nowNoGate" = "Vá logo para a ligação";
+"conn.nowLeft" = "Faltam %@ para a partida.";
 "conn.goneText" = "Partida %1$@, chegada estimada %2$@.";
 "conn.steps" = "Ver os próximos passos";
 "steps.title.gone" = "Ligação perdida";
@@ -372,15 +376,16 @@
 "letter.title" = "Carta";
 "letter.notSent" = "O Avinota não envia nem guarda nada disto.";
 "letter.again" = "Copiar de novo";
+"letter.copiedGaps" = "Copiado, ainda incompleto.";
+"letter.fillBoth" = "Juntar nome e IBAN";
+"letter.fillName" = "Juntar nome";
+"letter.fillIBAN" = "Juntar IBAN";
 "letter.account" = "Conta:";
 "letter.addIBAN" = "Adicionar IBAN";
 "letter.addName" = "Adicionar nome";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[O seu nome]";
 "letter.onlyHere" = "Só para esta carta. Não é guardado.";
-"letter.copiedBoth" = "Copiado. Falta juntar nome e IBAN.";
-"letter.copiedName" = "Copiado. Falta juntar o nome.";
-"letter.copiedIBAN" = "Copiado. Falta juntar o IBAN.";
 "rights.arrivalText" = "A partir de 3 horas de atraso pode ter direito a dinheiro.";
 "rights.later.step" = "depois";
 "rights.operatedBy" = "Operado por";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "Numa só reserva conta toda a viagem. O Avinota não pode dizer com certeza se o regulamento da UE abrange este trajeto. Pergunte à companhia ou a um serviço de apoio.";
 "rights.unclearTag" = "incerto";
 "rights.missedAlone" = "Não seguiu neste voo. Com reservas separadas só conta o voo anterior.";
+"rights.missedTrip" = "Não fez esta viagem. Conta à parte. Só pode haver dinheiro pelo voo anterior.";
 "rights.promiseAlone" = "Só por este voo: a partir de %1$d h de atraso, provavelmente %2$@";
 "detail.rightsDepends" = "Indemnização provável: %d €, consoante o motivo";
 "edit.arrivalFuture" = "Esta chegada está no futuro e não será guardada.";

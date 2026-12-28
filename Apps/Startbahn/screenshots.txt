@@ -104,13 +104,13 @@
 98-logbuch-sechzig-fluege -shotStage 2 -startTab logbook -shotTrip log60
 # Runde 13: überbucht mit Umstieg, nur die Ankunft mit dem Ersatz bekannt
 99-nicht-mitgenommen-ganze-reise -shotStage 2 -startTab rights -shotTrip denied -shotCase OS111
-100-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00
-101-nicht-mitgenommen-schritte -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -shotSteps YES
-102-nicht-mitgenommen-ersatz -shotStage 2 -seedDemo YES -startTab flights -shotLeft OS113 -shotDay 1 -shotClock 7:00
-103-umweg-zweiter-flug -shotStage 2 -startTab flights -shotTrip detour -shotDay 1 -shotClock 14:00
-104-anschluss-weg-trotz-ersatz -shotStage 2 -startTab flights -shotTrip tolate -shotDay 1 -shotClock 11:00
-105-umweg-zweiter-flug-annulliert -shotStage 2 -startTab flights -shotTrip secondoff -shotDay 1 -shotClock 14:00
-106-ersatz-ab-muenchen -shotStage 2 -startTab flights -shotTrip train -shotDay 1 -shotClock 8:00
+100-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05
+101-nicht-mitgenommen-schritte -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05 -shotSteps YES
+102-nicht-mitgenommen-ersatz -shotStage 2 -seedDemo YES -startTab flights -shotLeft OS113 -shotDay 1 -shotClock 7:05
+103-umweg-zweiter-flug -shotStage 2 -startTab flights -shotTrip detour -shotDay 1 -shotClock 14:05
+104-anschluss-weg-trotz-ersatz -shotStage 2 -startTab flights -shotTrip tolate -shotDay 1 -shotClock 11:05
+105-umweg-zweiter-flug-annulliert -shotStage 2 -startTab flights -shotTrip secondoff -shotDay 1 -shotClock 14:05
+106-ersatz-ab-muenchen -shotStage 2 -startTab flights -shotTrip train -shotDay 1 -shotClock 8:05
 107-logbuch-mitflug-offen -shotStage 2 -startTab logbook -shotTrip unsure
 108-flug-mitflug-offen -shotStage 2 -startTab flights -shotTrip unsure -shotFlight LH400
 p92-nicht-mitgenommen-halbiert -shotStage 2 -startTab rights -shotTrip halved -shotCase VY8711
@@ -119,10 +119,10 @@ p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
 p28-lange-namen-rechte -shotStage 2 -startTab rights -shotTrip longrights
 p29-ueber-mitternacht-morgen -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 3:25
-p30-verspaetung-ueber-mitternacht -shotStage 2 -startTab flights -shotTrip bangkok -shotDelay 90 -shotDay 2 -shotClock 00:10
+p30-verspaetung-ueber-mitternacht -shotStage 2 -startTab flights -shotTrip bangkok -shotDelay 150 -shotDay 2 -shotClock 1:10
 p31-datumsgrenze-flug -shotStage 2 -startTab flights -shotTrip pacific -shotFlight NZ10 -shotDay 1 -shotClock 13:55
 p32-datumsgrenze-im-flug -shotStage 2 -startTab flights -shotTrip pacific -shotDay 2 -shotClock 16:20
-p33-umstieg-ueber-nacht -shotStage 2 -startTab flights -shotTrip night -shotDay 1 -shotClock 00:10
+p33-umstieg-ueber-nacht -shotStage 2 -startTab flights -shotTrip night -shotDay 1 -shotClock 1:10
 p34-franzoesisch-willkommen -shotStage 0 -app.language fr
 p35-franzoesisch-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language fr
 p36-franzoesisch-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -app.language fr
@@ -167,7 +167,8 @@ p87-groesste-schrift-pruefen-lassen -shotStage 2 -startTab rights -shotTrip uncl
 p88-groesste-schrift-logbuch -shotStage 2 -startTab logbook -shotTrip log12 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p93-groesste-schrift-rechte-leer -shotStage 2 -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p94-groesste-schrift-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-p98-groesste-schrift-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p98-groesste-schrift-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p102-groesste-schrift-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p95-groesste-schrift-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 45 -shotDay 1 -shotClock 6:20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
@@ -180,6 +181,7 @@ p06-dunkel-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClo
 p07-dunkel-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20
 p08-dunkel-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 p09-dunkel-rechte -shotStage 2 -seedDemo YES -startTab rights
+p103-dunkel-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30
 p10-dunkel-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
 p11-dunkel-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
 p12-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -195,7 +197,9 @@ p90-klein-logbuch -shotStage 2 -startTab logbook -shotTrip log60
 p91-klein-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
 p96-klein-rechte-leer -shotStage 2 -startTab rights
 p97-klein-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter
-p99-klein-polnisch-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:00 -app.language pl
+p100-klein-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30
+p101-klein-polnisch-ersatz -shotStage 2 -seedDemo YES -startTab flights -shotLeft OS113 -shotDay 1 -shotClock 7:05 -app.language pl
+p99-klein-polnisch-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab flights -shotLeft YES -shotDay 1 -shotClock 7:05 -app.language pl
 p13-klein-begruessung -shotStage 0
 p14-klein-leer -shotStage 2 -startTab flights
 p15-klein-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50

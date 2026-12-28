@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Otra de fuera";
 "letter.carrier" = "la aerolínea operadora";
 "rights.head.early" = "Adelantado más de 1 hora";
-"rights.earlyText" = "Esto cuenta como una cancelación. Que le corresponda dinero depende también de cuándo le avisaron. Consulte a la aerolínea.";
+"rights.earlyText" = "Cuenta como una cancelación. Que le corresponda dinero depende de cuándo lo supo.";
+"rights.addDetails" = "Completar datos";
 "rights.earlyTag" = "como cancelado";
 "rights.earlier" = "salió %@ antes";
 "rights.check.early" = "Salida %@ antes";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Llegada estimada";
 "conn.hurry" = "Tras aterrizar, vaya directo a la puerta %@.";
 "conn.hurryNoGate" = "Tras aterrizar, vaya directo a la siguiente puerta.";
+"conn.now" = "Vaya directo a la puerta %@";
+"conn.nowNoGate" = "Vaya directo a su conexión";
+"conn.nowLeft" = "Quedan %@ para la salida.";
 "conn.goneText" = "Sale a las %1$@, llegada estimada %2$@.";
 "conn.steps" = "Ver los siguientes pasos";
 "steps.title.gone" = "Conexión perdida";
@@ -372,15 +376,16 @@
 "letter.title" = "Carta";
 "letter.notSent" = "Avinota no envía ni guarda nada de esto.";
 "letter.again" = "Copiar de nuevo";
+"letter.copiedGaps" = "Copiado, aún incompleto.";
+"letter.fillBoth" = "Añadir nombre e IBAN";
+"letter.fillName" = "Añadir nombre";
+"letter.fillIBAN" = "Añadir IBAN";
 "letter.account" = "Cuenta:";
 "letter.addIBAN" = "Añadir IBAN";
 "letter.addName" = "Añadir nombre";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Su nombre]";
 "letter.onlyHere" = "Solo para esta carta. No se guarda.";
-"letter.copiedBoth" = "Copiado. Añada aún nombre e IBAN.";
-"letter.copiedName" = "Copiado. Añada aún su nombre.";
-"letter.copiedIBAN" = "Copiado. Añada aún el IBAN.";
 "rights.arrivalText" = "A partir de 3 horas de retraso puede corresponderle dinero.";
 "rights.later.step" = "después";
 "rights.operatedBy" = "Operado por";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "En una sola reserva cuenta todo el viaje. Avinota no puede asegurar que el reglamento de la UE cubra esta ruta. Pregunte a la aerolínea o a un servicio de asesoramiento.";
 "rights.unclearTag" = "incierto";
 "rights.missedAlone" = "No viajó en este vuelo. Con reservas separadas solo cuenta el vuelo anterior.";
+"rights.missedTrip" = "No hizo este viaje. Cuenta por separado. Solo puede haber dinero por el vuelo anterior.";
 "rights.promiseAlone" = "Solo por este vuelo: desde %1$d h de retraso, probablemente %2$@";
 "detail.rightsDepends" = "Compensación probable: %d €, según el motivo";
 "edit.arrivalFuture" = "Esta llegada está en el futuro y no se guardará.";

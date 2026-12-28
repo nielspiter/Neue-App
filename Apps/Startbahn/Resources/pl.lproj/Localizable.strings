@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Inna spoza tych krajów";
 "letter.carrier" = "linii lotniczej wykonującej lot";
 "rights.head.early" = "Przyspieszony o ponad 1 godzinę";
-"rights.earlyText" = "Liczy się to jak odwołanie. Prawo do pieniędzy zależy też od tego, kiedy Cię powiadomiono. Zapytaj linię lotniczą.";
+"rights.earlyText" = "Liczy się to jak odwołanie. Prawo do pieniędzy zależy od tego, kiedy przyszła wiadomość.";
+"rights.addDetails" = "Uzupełnij dane";
 "rights.earlyTag" = "jak odwołany";
 "rights.earlier" = "wylot %@ wcześniej";
 "rights.check.early" = "Odlot %@ wcześniej";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Przylot szacowany";
 "conn.hurry" = "Po lądowaniu od razu do bramki %@.";
 "conn.hurryNoGate" = "Po lądowaniu od razu do następnej bramki.";
+"conn.now" = "Od razu do bramki %@";
+"conn.nowNoGate" = "Od razu na przesiadkę";
+"conn.nowLeft" = "Do odlotu zostało %@.";
 "conn.goneText" = "Odlot %1$@, przylot szacowany %2$@.";
 "conn.steps" = "Zobacz, co dalej";
 "steps.title.gone" = "Przesiadka przepadła";
@@ -372,15 +376,16 @@
 "letter.title" = "Pismo";
 "letter.notSent" = "Avinota niczego z tego nie wysyła ani nie zapisuje.";
 "letter.again" = "Kopiuj ponownie";
+"letter.copiedGaps" = "Skopiowano, jeszcze z lukami.";
+"letter.fillBoth" = "Dopisz nazwisko i IBAN";
+"letter.fillName" = "Dopisz nazwisko";
+"letter.fillIBAN" = "Dopisz IBAN";
 "letter.account" = "Konto:";
 "letter.addIBAN" = "Wpisz IBAN";
 "letter.addName" = "Wpisz imię i nazwisko";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Imię i nazwisko]";
 "letter.onlyHere" = "Tylko do tego pisma. Nie jest zapisywane.";
-"letter.copiedBoth" = "Skopiowano. Dopisz jeszcze nazwisko i IBAN.";
-"letter.copiedName" = "Skopiowano. Dopisz jeszcze nazwisko.";
-"letter.copiedIBAN" = "Skopiowano. Dopisz jeszcze IBAN.";
 "rights.arrivalText" = "Od 3 godzin opóźnienia mogą przysługiwać Ci pieniądze.";
 "rights.later.step" = "potem";
 "rights.operatedBy" = "Wykonany przez";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "Przy jednej rezerwacji liczy się cała podróż. Avinota nie może z pewnością powiedzieć, czy rozporządzenie UE obejmuje tę trasę. Zapytaj linię lub poradnię.";
 "rights.unclearTag" = "niejasne";
 "rights.missedAlone" = "Nie było Cię na pokładzie. Przy osobnych rezerwacjach liczy się tylko poprzedni lot.";
+"rights.missedTrip" = "Nie odbyto tej podróży. Liczy się osobno. Pieniądze mogą należeć się tylko za poprzedni lot.";
 "rights.promiseAlone" = "Za sam ten lot: od %1$d h opóźnienia prawdopodobnie %2$@";
 "detail.rightsDepends" = "Prawdopodobne odszkodowanie: %d €, zależnie od przyczyny";
 "edit.arrivalFuture" = "Ten przylot jest w przyszłości i nie zostanie zapisany.";

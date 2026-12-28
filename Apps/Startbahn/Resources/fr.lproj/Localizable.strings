@@ -279,7 +279,8 @@
 "carrier.otherOutside" = "Une autre d’ailleurs";
 "letter.carrier" = "la compagnie aérienne effective";
 "rights.head.early" = "Avancé de plus d’une heure";
-"rights.earlyText" = "Cela compte comme une annulation. Un droit à indemnisation dépend aussi du moment où vous avez été prévenu. Renseignez-vous auprès de la compagnie.";
+"rights.earlyText" = "Cela compte comme une annulation. L’indemnisation dépend du moment où vous l’avez appris.";
+"rights.addDetails" = "Compléter les informations";
 "rights.earlyTag" = "comme annulé";
 "rights.earlier" = "parti %@ plus tôt";
 "rights.check.early" = "Départ %@ plus tôt";
@@ -324,6 +325,9 @@
 "conn.estimated" = "Arrivée estimée";
 "conn.hurry" = "À l’arrivée, allez tout de suite porte %@.";
 "conn.hurryNoGate" = "À l’arrivée, allez tout de suite à la porte suivante.";
+"conn.now" = "Allez vite porte %@";
+"conn.nowNoGate" = "Allez vite à votre correspondance";
+"conn.nowLeft" = "Encore %@ avant le départ.";
 "conn.goneText" = "Départ %1$@, arrivée estimée %2$@.";
 "conn.steps" = "Voir la suite";
 "steps.title.gone" = "Correspondance perdue";
@@ -372,15 +376,16 @@
 "letter.title" = "Lettre";
 "letter.notSent" = "Avinota n’envoie et n’enregistre rien de tout cela.";
 "letter.again" = "Copier à nouveau";
+"letter.copiedGaps" = "Copié, encore incomplet.";
+"letter.fillBoth" = "Ajouter nom et IBAN";
+"letter.fillName" = "Ajouter le nom";
+"letter.fillIBAN" = "Ajouter l’IBAN";
 "letter.account" = "Compte :";
 "letter.addIBAN" = "Ajouter l’IBAN";
 "letter.addName" = "Ajouter le nom";
 "letter.gapIBAN" = "[IBAN]";
 "letter.gapName" = "[Votre nom]";
 "letter.onlyHere" = "Pour cette lettre seulement. Non enregistré.";
-"letter.copiedBoth" = "Copié. Ajoutez encore nom et IBAN.";
-"letter.copiedName" = "Copié. Ajoutez encore votre nom.";
-"letter.copiedIBAN" = "Copié. Ajoutez encore l’IBAN.";
 "rights.arrivalText" = "Dès 3 heures de retard, une indemnité est possible.";
 "rights.later.step" = "ensuite";
 "rights.operatedBy" = "Effectué par";
@@ -445,6 +450,7 @@
 "rights.unclearText" = "Dans une seule réservation, tout le voyage compte. Avinota ne peut pas dire avec certitude si le règlement européen couvre ce trajet. Demandez à la compagnie ou à un service de conseil.";
 "rights.unclearTag" = "incertain";
 "rights.missedAlone" = "Vous n’étiez pas à bord. Avec des réservations séparées, seul le vol précédent compte.";
+"rights.missedTrip" = "Vous n’avez pas fait ce voyage. Il compte à part. Seul le vol précédent peut donner droit à de l’argent.";
 "rights.promiseAlone" = "Pour ce vol seul : dès %1$d h de retard, probablement %2$@";
 "detail.rightsDepends" = "Indemnisation probable : %d €, selon la cause";
 "edit.arrivalFuture" = "Cette arrivée est dans le futur et ne sera pas enregistrée.";

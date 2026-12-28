@@ -69,14 +69,24 @@ struct FlightDetailView: View {
 
     // MARK: Unterzeile
 
-    /// Tag, dann was daran nicht stimmt.
+    /// Tag, dann was daran nicht stimmt. Passt beides nicht in eine Zeile, steht der Zustand ganz in der nächsten.
     private var state: some View {
         let day = [flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone), flight.sampleMark].filter { !$0.isEmpty }.joined(separator: " · ")
         let mark = Self.mark(flight, flights: flights, now: now)
-        let first: Text = Text(mark.text.isEmpty ? day : day + " · ").foregroundColor(Palette.muted)
+        let first: Text = Text(day + " · ").foregroundColor(Palette.muted)
         let color: Color = mark.tone == .bad ? Palette.danger : mark.tone == .strong ? Palette.ink : Palette.muted
         let last: Text = Text(mark.text).font((mark.tone == .plain ? Schrift.t15 : Schrift.t15b).font(at: typeSize)).foregroundColor(color)
-        return (first + last).schrift(.t15).fixedSize(horizontal: false, vertical: true)
+        return ViewThatFits(in: .horizontal) {
+            if mark.text.isEmpty { Text(day).foregroundStyle(Palette.muted) } else {
+                (first + last).lineLimit(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    DotText(day.components(separatedBy: " · ")).foregroundStyle(Palette.muted)
+                    last
+                }
+            }
+        }
+        .schrift(.t15).fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     static func mark(_ f: Flight, flights: [Flight], now: Date) -> (text: String, tone: HeadLine.Tone) {
@@ -253,7 +263,7 @@ struct FlightEditView: View {
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
                 arrival.replan(flight, with: new, among: flights, now: now)
-                base = flight.dayBase(now: .now)
+                base = flight.dayBase(now: now)
                 clock.set(flight.departure, plan: flight.scheduledDeparture, in: zone)
             }
         }
@@ -338,19 +348,20 @@ struct FlightEditView: View {
 
     /// „1 h später. Ankunft geschätzt 09:15. …“: nur was sich wirklich verschiebt.
     private var shift: some View {
-        let texts = Self.shift(flight, base: base)
+        let texts = Self.shift(flight, base: base, now: now)
         let strong: Text = Text(texts.first ?? "").font(Schrift.t15b.font(at: typeSize))
         let rest: Text = Text(texts.dropFirst().map { " " + $0 }.joined())
         return (strong + rest).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
     }
 
-    static func shift(_ f: Flight, base: Flight.DayBase?) -> [String] {
+    /// Losfahren und Boarding nur, solange die neue Zeit noch kommt: Eine vergangene ist kein Rat.
+    static func shift(_ f: Flight, base: Flight.DayBase?, now: Date) -> [String] {
         let late = f.departureDelayMinutes, zone = f.originAirport?.timeZone
         guard late != 0 else { return [] }
         var out = [T(late > 0 ? "edit.later" : "edit.sooner", abs(late).hoursMinutes)]
         if f.actualArrival == nil { out.append(T("edit.moves.arrival", f.arrival.clock(in: f.destinationAirport?.timeZone))) }
-        if let at = f.boardingAt, base?.movesBoarding != false { out.append(T("edit.moves.boarding", at.clock(in: zone))) }
-        if let at = f.leaveAt, base?.movesLeave != false { out.append(T("edit.moves.leave", at.clock(in: zone))) }
+        if let at = f.boardingAt, at > now, base?.movesBoarding != false { out.append(T("edit.moves.boarding", at.clock(in: zone))) }
+        if let at = f.leaveAt, at > now, base?.movesLeave != false { out.append(T("edit.moves.leave", at.clock(in: zone))) }
         return out
     }
 
@@ -440,7 +451,7 @@ struct FlightEditView: View {
         let own = Binding<Date?>(get: { date.wrappedValue }, set: { new in
             date.wrappedValue = new
             // Ab hier gilt die eigene Zeit als Ausgangspunkt für den nächsten neuen Abflug.
-            base = flight.dayBase(now: .now)
+            base = flight.dayBase(now: now)
         })
         let isOn = Binding(get: { own.wrappedValue != nil }, set: { own.wrappedValue = $0 ? flight.departure.addingTimeInterval(-minutes * 60) : nil })
         return SwitchRow(text: label, isOn: isOn) {
@@ -463,7 +474,7 @@ struct FlightEditView: View {
 
     private func load() {
         guard base == nil else { return }
-        base = flight.dayBase(now: .now)
+        base = flight.dayBase(now: now)
         opened = flight.estimatedDeparture
         clock.set(flight.departure, plan: flight.scheduledDeparture, in: zone)
         arrival.isKnown = start == .arrival || flight.actualArrival != nil
