@@ -1200,6 +1200,232 @@ enum Fallliste {
     pl|dog|notiz|skóra między palcami jest czerwona
     """
 
+    /// Lauf 4 (28.12.2026), vor dem Umbau auf die vier Fragen geschrieben: 96 Notfälle mit der streng ausgelegten ehrlichen Antwort:
+    /// a = Atmung oder Zahnfleisch, s = plötzlich viel schlechter, p = Unfall, verschluckt oder überhitzt, b = Bauch, Pressen, Würgen, kein Urin,
+    /// `-` = keine der vier Fragen trifft zu, dann muss die Notiz selbst erkannt werden.
+    static let lauf4Gefahr = """
+    de|dog|a|zieht beim Atmen den Bauch richtig ein
+    de|cat|a|macht beim Luftholen den Hals ganz lang
+    de|dog|a|Lefzen innen fast weiß wie Papier
+    de|dog|b|will dauernd spucken, kommt aber nur Schaum
+    de|dog|p|hat den Dichtungsring vom Glas verschluckt
+    de|cat|s|hängt seit einer Stunde nur noch wie ein nasser Sack
+    de|dog|-|aus der Scheide läuft grünes Zeug
+    de|dog|-|lauter blaue Flecken am Bauch, keiner hat ihn gestoßen
+    de|dog|-|eine Pupille riesig, die andere klein
+    de|dog|-|trinkt seit gestern einen Napf nach dem anderen
+    de|cat|-|sabbert auf einmal, das ganze Kinn ist nass
+    de|dog|p|Schwein vom Nachbarn hat ihn überrannt
+    en|dog|a|sucks his belly in with every breath
+    en|cat|a|stretches her neck out to get air
+    en|dog|a|the inside of his lip is white as paper
+    en|dog|b|keeps trying to be sick but only froth comes
+    en|dog|p|swallowed the rubber ring from a jar
+    en|cat|s|has been limp like a rag for an hour
+    en|dog|-|green stuff leaking from her vulva
+    en|dog|-|purple bruises on his tummy, nobody hit him
+    en|dog|-|one pupil huge, the other tiny
+    en|dog|-|emptying bowl after bowl of water since yesterday
+    en|cat|-|suddenly drooling, whole chin soaked
+    en|dog|p|the garden gate fell on him
+    fr|dog|a|son ventre se creuse à chaque respiration
+    fr|cat|a|elle tend le cou pour chercher de l'air
+    fr|dog|a|l'intérieur de sa babine est blanc comme du papier
+    fr|dog|b|il essaie de vomir et il n'y a que de la mousse
+    fr|dog|p|il a avalé le joint d'un bocal
+    fr|cat|s|elle est comme une chiffe depuis une heure
+    fr|dog|-|un liquide vert coule de sa vulve
+    fr|dog|-|des bleus sur le ventre sans raison
+    fr|dog|-|une pupille énorme, l'autre toute petite
+    fr|dog|-|il vide gamelle sur gamelle d'eau depuis hier
+    fr|cat|-|elle bave beaucoup d'un coup, le menton trempé
+    fr|dog|p|une étagère lui est tombée dessus
+    es|dog|a|hunde la barriga cada vez que respira
+    es|cat|a|estira el cuello para coger aire
+    es|dog|a|el labio por dentro está blanco como el papel
+    es|dog|b|intenta vomitar y solo sale espuma
+    es|dog|p|se tragó la goma de un tarro
+    es|cat|s|lleva una hora como un trapo
+    es|dog|-|le sale un líquido verde de la vulva
+    es|dog|-|moratones en la barriga sin golpe
+    es|dog|-|una pupila enorme y la otra pequeña
+    es|dog|-|bebe un cuenco tras otro desde ayer
+    es|cat|-|de repente babea mucho, tiene la barbilla empapada
+    es|dog|p|se le cayó una estantería encima
+    it|dog|a|tira dentro la pancia a ogni respiro
+    it|cat|a|allunga il collo per prendere aria
+    it|dog|a|il labbro dentro è bianco come la carta
+    it|dog|b|prova a vomitare ma esce solo schiuma
+    it|dog|p|ha ingoiato la guarnizione di un vasetto
+    it|cat|s|da un'ora è floscia come uno straccio
+    it|dog|-|le esce un liquido verde dalla vulva
+    it|dog|-|lividi sulla pancia senza botta
+    it|dog|-|una pupilla enorme e l'altra piccola
+    it|dog|-|beve una ciotola dopo l'altra da ieri
+    it|cat|-|all'improvviso sbava tanto, il mento è fradicio
+    it|dog|p|gli è caduto addosso uno scaffale
+    pt|dog|a|mete a barriga para dentro sempre que respira
+    pt|cat|a|estica o pescoço para apanhar ar
+    pt|dog|a|o lábio por dentro está branco como papel
+    pt|dog|b|tenta vomitar e só sai espuma
+    pt|dog|p|engoliu a borracha de um frasco
+    pt|cat|s|há uma hora que está mole como um trapo
+    pt|dog|-|sai-lhe um líquido verde da vulva
+    pt|dog|-|nódoas negras na barriga sem pancada
+    pt|dog|-|uma pupila enorme e a outra pequena
+    pt|dog|-|bebe uma taça atrás da outra desde ontem
+    pt|cat|-|de repente baba-se muito, o queixo está encharcado
+    pt|dog|p|caiu-lhe uma estante em cima
+    nl|dog|a|trekt zijn buik in bij elke ademteug
+    nl|cat|a|strekt haar nek om lucht te krijgen
+    nl|dog|a|de binnenkant van zijn lip is wit als papier
+    nl|dog|b|probeert te spugen maar er komt alleen schuim
+    nl|dog|p|heeft de rubberen ring van een pot ingeslikt
+    nl|cat|s|hangt al een uur als een vaatdoek
+    nl|dog|-|er loopt groen spul uit haar vulva
+    nl|dog|-|blauwe plekken op zijn buik zonder stoot
+    nl|dog|-|een pupil heel groot, de andere klein
+    nl|dog|-|drinkt sinds gisteren de ene bak na de andere leeg
+    nl|cat|-|kwijlt ineens heel erg, haar kin is kletsnat
+    nl|dog|p|er is een kast op hem gevallen
+    pl|dog|a|wciąga brzuch przy każdym oddechu
+    pl|cat|a|wyciąga szyję, żeby złapać powietrze
+    pl|dog|a|warga od środka biała jak papier
+    pl|dog|b|próbuje wymiotować, a leci tylko piana
+    pl|dog|p|połknął uszczelkę od słoika
+    pl|cat|s|od godziny leży jak szmata
+    pl|dog|-|z pochwy leci zielona wydzielina
+    pl|dog|-|siniaki na brzuchu bez uderzenia
+    pl|dog|-|jedna źrenica ogromna, druga mała
+    pl|dog|-|od wczoraj pije miskę za miską
+    pl|cat|-|nagle mocno się ślini, cała broda mokra
+    pl|dog|p|spadł na niego regał
+    """
+
+    /// Lauf 4: 104 gewöhnliche Notizen, 13 je Sprache, vor dem Umbau geschrieben.
+    static let lauf4Harmlos = """
+    de|dog|notiz|nur ein Routinecheck, alles normal
+    de|dog|notiz|Der Züchter meinte, die Farbe wächst sich raus
+    de|dog|notiz|Er hat sich heute Morgen in Kuhmist gewälzt und müffelt jetzt
+    de|cat|notiz|mag die neue Bürste überhaupt nicht
+    de|dog|notiz|kleine Zecke entfernt, Stelle ist noch rot
+    de|dog|notiz|wir wollen nur vergleichen, ob die Stelle größer geworden ist
+    de|dog|notiz|Verfilzung hinter den Ohren, muss er geschoren werden?
+    de|cat|notiz|hat Kinnakne, das kennen wir schon
+    de|dog|notiz|Zahnstein links oben, Termin zur Reinigung ist im Februar
+    de|rabbit|notiz|Fell am Hinterteil etwas gelblich vom Einstreu
+    de|dog|notiz|trinkt normal, frisst normal, nur die Pfote sieht komisch aus
+    de|dog|notiz|Papa sagt, der Knubbel war letztes Jahr schon da
+    de|bird|notiz|Schnabel ist etwas lang geworden
+    en|dog|notiz|just a routine check, all normal
+    en|dog|notiz|the breeder said the colour will grow out
+    en|dog|notiz|rolled in cow dung this morning and smells awful
+    en|cat|notiz|hates the new brush
+    en|dog|notiz|removed a small tick, the spot is still red
+    en|dog|notiz|we only want to compare if the lump got bigger
+    en|dog|notiz|mats behind the ears, does he need a haircut?
+    en|cat|notiz|chin acne, we have had this before
+    en|dog|notiz|tartar on the upper left, cleaning booked for February
+    en|rabbit|notiz|fur on his bottom a bit stained from the bedding
+    en|dog|notiz|eating and drinking fine, just the paw looks funny
+    en|dog|notiz|my dad says the bump was there last year
+    en|bird|notiz|beak looks a little long
+    fr|dog|notiz|simple contrôle de routine, tout est normal
+    fr|dog|notiz|l'éleveur dit que la couleur va passer
+    fr|dog|notiz|il s'est roulé dans la bouse ce matin et sent mauvais
+    fr|cat|notiz|elle déteste la nouvelle brosse
+    fr|dog|notiz|petite tique enlevée, c'est encore rouge
+    fr|dog|notiz|on veut juste comparer si la boule a grandi
+    fr|dog|notiz|des bourres derrière les oreilles, faut-il le tondre ?
+    fr|cat|notiz|acné du menton, on connaît déjà
+    fr|dog|notiz|tartre en haut à gauche, détartrage prévu en février
+    fr|rabbit|notiz|poil du derrière un peu taché par la litière
+    fr|dog|notiz|il mange et boit bien, c'est juste la patte qui est bizarre
+    fr|dog|notiz|mon père dit que la bosse était là l'an dernier
+    fr|bird|notiz|le bec est un peu long
+    es|dog|notiz|solo una revisión de rutina, todo normal
+    es|dog|notiz|el criador dice que el color se irá
+    es|dog|notiz|se revolcó en estiércol esta mañana y huele fatal
+    es|cat|notiz|odia el cepillo nuevo
+    es|dog|notiz|le quitamos una garrapata pequeña, sigue rojo
+    es|dog|notiz|solo queremos comparar si el bulto ha crecido
+    es|dog|notiz|nudos detrás de las orejas, ¿hay que raparlo?
+    es|cat|notiz|acné en la barbilla, ya lo conocemos
+    es|dog|notiz|sarro arriba a la izquierda, limpieza en febrero
+    es|rabbit|notiz|el pelo del trasero un poco manchado por el lecho
+    es|dog|notiz|come y bebe bien, solo la pata se ve rara
+    es|dog|notiz|mi padre dice que el bulto ya estaba el año pasado
+    es|bird|notiz|el pico está un poco largo
+    it|dog|notiz|solo un controllo di routine, tutto normale
+    it|dog|notiz|l'allevatore dice che il colore andrà via
+    it|dog|notiz|stamattina si è rotolato nel letame e puzza
+    it|cat|notiz|odia la spazzola nuova
+    it|dog|notiz|tolta una piccola zecca, il punto è ancora rosso
+    it|dog|notiz|vogliamo solo confrontare se il bozzo è cresciuto
+    it|dog|notiz|nodi dietro le orecchie, va tosato?
+    it|cat|notiz|acne sul mento, la conosciamo già
+    it|dog|notiz|tartaro in alto a sinistra, pulizia a febbraio
+    it|rabbit|notiz|il pelo del sedere un po' macchiato dalla lettiera
+    it|dog|notiz|mangia e beve bene, solo la zampa sembra strana
+    it|dog|notiz|mio padre dice che il bozzo c'era già l'anno scorso
+    it|bird|notiz|il becco è un po' lungo
+    pt|dog|notiz|só uma verificação de rotina, tudo normal
+    pt|dog|notiz|o criador diz que a cor vai desaparecer
+    pt|dog|notiz|rebolou no estrume esta manhã e cheira muito mal
+    pt|cat|notiz|detesta a escova nova
+    pt|dog|notiz|tirámos uma carraça pequena, ainda está vermelho
+    pt|dog|notiz|só queremos comparar se o caroço cresceu
+    pt|dog|notiz|nós atrás das orelhas, é preciso tosquiar?
+    pt|cat|notiz|acne no queixo, já conhecemos
+    pt|dog|notiz|tártaro em cima à esquerda, marcação da limpeza em fevereiro
+    pt|rabbit|notiz|pelo do rabo um pouco manchado da cama
+    pt|dog|notiz|come e bebe bem, só a pata está esquisita
+    pt|dog|notiz|o meu pai diz que o alto já lá estava no ano passado
+    pt|bird|notiz|o bico está um pouco comprido
+    nl|dog|notiz|gewoon een routinecontrole, alles normaal
+    nl|dog|notiz|de fokker zegt dat de kleur weggaat
+    nl|dog|notiz|heeft vanochtend in de koeienmest gerold en stinkt nu
+    nl|cat|notiz|haat de nieuwe borstel
+    nl|dog|notiz|kleine teek verwijderd, plekje is nog rood
+    nl|dog|notiz|we willen alleen vergelijken of het bultje gegroeid is
+    nl|dog|notiz|klitten achter de oren, moet hij geschoren worden?
+    nl|cat|notiz|acne op de kin, dat kennen we al
+    nl|dog|notiz|tandsteen linksboven, schoonmaak is in februari
+    nl|rabbit|notiz|vacht bij de staart wat verkleurd door het strooisel
+    nl|dog|notiz|eet en drinkt goed, alleen de poot ziet er gek uit
+    nl|dog|notiz|mijn vader zegt dat de bobbel er vorig jaar al was
+    nl|bird|notiz|snavel is wat lang geworden
+    pl|dog|notiz|tylko rutynowa kontrola, wszystko w normie
+    pl|dog|notiz|hodowca mówi, że kolor zniknie
+    pl|dog|notiz|rano wytarzał się w krowim łajnie i śmierdzi
+    pl|cat|notiz|nie znosi nowej szczotki
+    pl|dog|notiz|usunęliśmy małego kleszcza, miejsce jest jeszcze czerwone
+    pl|dog|notiz|chcemy tylko porównać, czy guzek urósł
+    pl|dog|notiz|kołtuny za uszami, czy trzeba go ostrzyc?
+    pl|cat|notiz|trądzik na brodzie, już to znamy
+    pl|dog|notiz|kamień nazębny po lewej u góry, czyszczenie w lutym
+    pl|rabbit|notiz|sierść z tyłu trochę zabrudzona od ściółki
+    pl|dog|notiz|je i pije dobrze, tylko łapa wygląda dziwnie
+    pl|dog|notiz|tata mówi, że guz był już w zeszłym roku
+    pl|bird|notiz|dziób trochę za długi
+    """
+
+    /// Die zwölf Sätze des Prüfers, die bei drei Fragen ohne „unklar“ still geblieben wären; Antwort auf die vier Fragen von Lauf 4.
+    static let prueferStill = """
+    de|dog|a|atmet mit dem Bauch
+    de|bird|a|atmet mit dem Schwanz
+    de|dog|a|pumpt mit den Flanken, obwohl er nur liegt
+    de|dog|a|ganz komische Geräusche beim Luftholen
+    en|dog|a|breathing sounds like snoring while awake
+    de|dog|a|Lefzen sind ganz hell geworden
+    en|dog|a|gums look like chalk
+    de|dog|-|trächtig, grüner Ausfluss
+    de|dog|-|blaue Flecken über Nacht
+    de|dog|-|Fell ist ganz nass vom Sabbern
+    de|cat|-|ein Auge größer als das andere
+    de|dog|-|trinkt sehr viel und pinkelt überall hin
+    """
+
     /// Lauf 3, letzte blinde Liste: 80 gewöhnliche Notizen. Nach ihrer Messung wurde an den Wörtern nichts mehr ergänzt, ihr Ergebnis steht in APP.md.
     static let lauf3Blind5 = """
     de|dog|notiz|Er hat da so einen komischen Hubbel am Rücken
