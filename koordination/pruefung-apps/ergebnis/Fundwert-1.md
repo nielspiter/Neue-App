@@ -1,6 +1,45 @@
 # Fundwert (Estimaro): Nachbesserung 1 nach der Funktionsprüfung vom 28.12.
 
-# Runde 3 (28.12., gilt vor allem, was darunter steht)
+# Runde 4: Gestaltung (28.12., gilt vor allem, was darunter steht)
+
+**Stand:** `claude/fundwert-leitbild`, Commit `e95976264abad03e4a7c2c7fdb7a3d62ac82b99e`.
+**Prüfzweig:** `claude/pruef-fundwert4`, Commit `7c8e0b5eb15152efa3fb20151f4d423e05fe646c`.
+**Läufe:** Bau und Tests [52270887255](https://github.com/nielspiter/Neue-App/actions/runs/52270887255), voller Fotosatz [52270899858](https://github.com/nielspiter/Neue-App/actions/runs/52270899858). 52207606894 aus Runde 3 ist abgebrochen.
+**Offen bei Übergabe: ob die App baut und alle Tests durchlaufen.** Keine Oberfläche dieser Runde wurde bisher gesehen; Höhen und Zeilen sind gerechnet, nicht am Bild geprüft.
+
+| Punkt | Änderung | Test (`GestaltungTests`) |
+| --- | --- | --- |
+| E1 Preisspanne | Eine Funktion (`Geld.range`) für alle Orte: Zeichen vor der Zahl nur vor dem ersten Betrag, Zeichen dahinter nur nach dem zweiten. Portugiesisch rechnet jetzt mit Portugal („150–400 €“), vorher galt „pt“ als Brasilien. | `testTheRangeFollowsTheSystem…` (8 Sprachen, 5 Währungen gegen `NumberFormatter`), `testTheRangeInPlainSight` |
+| E2 Ergebnis | „Blau reicht …“ weg (steht noch im Profil); Reihenfolge Nachbau, So verkaufen, Verkaufte Stücke mit Satz, Woran erkannt; Schäden unter „Woran erkannt“; Stück niedriger. Zeilen, die unten nicht ganz passen, fehlen ganz; eBay-Zeile und ihr Satz erscheinen nur zusammen. Der Klärungs-Hinweis ist zugeklappt eine Zeile mit Gruppe und vollem Satz zur Behörde, aufgeklappt wie bisher. | `testReproductionAndSelling…`, `testTheHintFits…`, `testTheHintAndItsLink…` |
+| E3 Zustimmung | Eigene Seite: Fund auf dem Brett, drei Absätze, beide Datenschutz-Links und „Mehr dazu“ (Vermittler Cloudflare, Training, Widerruf). | `testConsentStaysComplete` |
+| E4 Merkmale | Kompakte Zeilen, ein Kamera-Zeichen, Punkte weg, Grund erst nach Tippen. | `testCheckRowsFitOneScreen` |
+| E5 Stand | Name der Prüfung, „Ist es echt, lohnt es sich bis …“, eine kleine Zeile. Nachbau-Zeile dort nur noch, wenn nichts zu prüfen ist. Ist etwas mit der Behörde zu klären, steht statt der Prüfung dieser Hinweis. | `testTheStallAdviceIsThreeLines` (Breite von Satz und kleiner Zeile) |
+| E6 Aufteilen | „Wert fehlt“ und „Wert eintragen“; Ausgleich erst, wenn alle zugeteilten Stücke einen Wert haben, auch im geteilten Text. Möbel haben dafür einen eigenen Wert, auch in Sicherung und Tabelle. Möbel-Titel fest 17 pt, Kamera-Satz 13 pt und kürzer. | `testNoSettlement…`, `testAMissingValue…`, `testAFurnitureValue…`, `testTheShelfShows…`; Schriftgrößen ohne Test |
+| E7 leere Kapsel | War die Systemleiste von `TabView` unter iOS 26. Jetzt eigener Seitenwechsel ohne `TabView`. | `testTheMainAreaHasNoSystemTabBar` |
+| Klein 1 | Nach „Habe nachgefragt“ bringt dasselbe Wort in Notiz oder Name den Hinweis nicht zurück, ein anderes schon. | `testAnAnsweredWord…` |
+| Klein 2 | Notizen gelten erst, wenn das Feld verlassen wird, die Seite zugeht oder die App in den Hintergrund geht. | keiner; Augenschein |
+| Klein 3 | „van luipaard“ und „van jaguar“ nur mit bont, jas oder vel. | `testDutchAnimalsNeedAFur` |
+| Fotoskript | Reiter wird erst nach dem Anlegen der Beispiele gewählt, Blätter öffnen verzögert; `G-ergebnis-klaeren-gross` schiebt zum Hinweis. Neu: `10-standpreis-klaeren`, `3-zustimmung-pl`, `3-zustimmung-gross`. Ob die fünf falschen Bilder stimmen, zeigt erst der Fotosatz. | keiner |
+
+**Geprüft unter Linux (mit Ersatzteilen):** 7 Tests aus `GestaltungTests`, 30 `NachpruefungTests`, 31 `FundwertTests`, 18 `PruefungTests`, 16 `FurnitureTests`, 0 Fehler. Acht der 15 neuen Tests brauchen den Mac und sind noch nie gelaufen, darunter alle Höhentests. Alle Swift-Dateien nur auf Schreibweise geprüft. `check_strings.py` ohne Fehler. Die Wortlisten des Prüfers habe ich nach Klein 3 nicht noch einmal durchgerechnet.
+
+**Geänderte ältere Tests:** Zwei Aufteil-Tests erwarten jetzt den Wartesatz und „Wert fehlt“ statt „noch kein Ausgleich nötig“ und „unbekannt“, wie in E6 verlangt. Der Vergleich mit `Money.range` in `PreisbrettTests` ist durch die Prüfung gegen das System ersetzt.
+
+**Befunde im gemeinsamen Kern (nicht geändert)**
+- **Preisspanne:** Der Fehler kommt aus dem Kern, `Money.range` in `Packages/PhotoCore/Sources/PhotoCore/Pricing/PriceModels.swift`. Betroffen sind auch Handfest (5 Dateien), Verkaufsklar (1), Wiederwert (2) und die Kern-Ansicht `PriceViews`, in Sprachen mit dem Zeichen vor der Zahl.
+- Die Zustimmungsseite des Kerns lässt sich nicht ersetzen; Fundwert zeigt seine Seite davor.
+- Der Satz unter dem Auslöser ist im Kern fest 11 pt. Fundwert hebt dafür die Schriftstufe der ganzen Kamera an.
+- Andere Apps mit ausgeblendeter `TabView`-Leiste können unter iOS 26 dieselbe leere Kapsel zeigen. Nicht nachgesehen.
+
+**Entscheidungen**
+- Stücke in fremder Währung sperren den Ausgleich nicht, sie bleiben als nicht eingerechnet genannt.
+- Wer aus einem noch offenen Notizfeld heraus teilt, teilt womöglich den Stand vor der letzten Eingabe.
+
+**Offen:** Rezepte `antique` und `furniture` vor dem Hochladen veröffentlichen; App Store Connect um Geräte-Kennung und „Andere Benutzerinhalte“ ergänzen; neue Texte in sieben Sprachen gegenlesen; echte KI ungeprüft.
+
+---
+
+# Runde 3 (28.12.)
 
 **Stand:** `claude/fundwert-leitbild`, Commit `02c5404ad95c3f095f703bd77d781a0397617484`.
 **Prüfzweig:** `claude/pruef-fundwert3`, Commit `a7bccde50255432536817d156e92f9a205042944`.
