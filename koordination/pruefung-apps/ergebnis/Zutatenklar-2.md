@@ -48,3 +48,52 @@ Die Namenslisten des Prüfers: keine neue falsche Entwarnung bei Fleisch, Fisch,
 - Ergebnis von Bau, Tests und Fotosatz. Auf Fotos nicht enthalten: Rücknahme-Zeile, einzelne Knöpfe, Hinweis nach fünf Restfotos, „Zurzeit nicht möglich“.
 - Rechtsquellen und Einordnungen nicht live geprüft (EUR-Lex gesperrt); fachkundiges und religiöses Gegenlesen steht aus. Neue Texte in acht Sprachen hat niemand gegengelesen.
 - Echte Lesung durch die KI nicht geprüft.
+
+---
+
+# Nachbesserung (R1, R2, T1, k1–k7) · 28.12.2026
+
+**Stand:** Zweig `claude/zutatenklar-leitbild`, Commit `ddd6a89cc3ad301b1f2bb0e93b796f7390378716` (vorher `4e0f08b2d`). Gilt statt der Angaben oben, wo sie abweichen.
+
+## Prüflauf
+- **Bau und Tests: Lauf 52197377614**, Prüfzweig `claude/pruef-zutatenklar2`, Commit `1f408f4ba`, angelaufen, Ergebnis offen.
+- Lauf 52193739183 abgebrochen; der App-Bau hatte nicht begonnen. Wieder als Zwangsabbruch, weil der normale nicht wirkte.
+- Fotolauf 52194825065 unberührt, wartet. Er zeigt den Stand vor dieser Nachbesserung.
+- **Linux (nur Logik):** 241 Tests, 0 Fehler. Übersetzungen OK. Oberfläche weiter nur auf Schreibfehler geprüft.
+- **Gegenprobe:** Alle 14 Testfunktionen in `NachbesserungTests` scheitern am Stand `4e0f08b2d`. T1 läuft nur auf dem Mac, ohne Gegenprobe.
+- **Vergleich alt gegen neu** über 10.157 Zeilen (Namenslisten des Prüfers, Alltagsnamen, Testlisten, eigene Suchliste; mit Wiederholungen): genau sechs Namen ändern sich: anís, anice, peperoni, peperone, panela, Korn. Keiner wird milder, außer „anice“ (vorher überall offen, jetzt nur halal offen). Die 36 Alltagslisten: weiter 2 offen.
+
+## Je Punkt
+| Nr. | Änderung | Test (`Tests/NachbesserungTests.swift`) |
+|---|---|---|
+| R1 | „peperoni“ ist in allen Profilen und Sprachen offen und fragt „Gemüse oder Salami?“. Eindeutige Formen (peperoni rossi, Peperoni-Schoten, peperoni piccanti sott'aceto) passen nur, wenn die Liste deutsch oder italienisch ist oder keine Sprache angegeben ist. | `testPeperoniAlwaysAsks`, `testClearPeperoniFitOnlyInTheirLanguage` |
+| R2 | „anís“ fragt für halal „Gewürz oder Likör?“, ohne Akzent auf spanischen und portugiesischen Listen. „semillas de anís“, „anís en grano“ passen. | `testAnisAsksForSpiceOrLiqueur` |
+| Balsamico | Normal wie bisher mit Hinweis, streng offen und jetzt mit fertiger Frage. Die Frage gilt für den ganzen Eintrag Weinessig, auch für koscher. | `testBalsamicVinegarAsksWhenStrict` |
+| T1 | Vergleich mit der Zahl im Text. | `testRestPhotosAreFreeAndSaySo` (nur Mac) |
+| k1 | „Fett“, „Haut“, „Eiweiß“, „Emulgator“ allein in einem Abschnitt halten die Zeile offen, „Hack“ und „Filet“ auch neben anderem. Zusätzlich gefunden: „Fett“ nur im Volltext wurde nicht gemeldet, jetzt schon. | `testVagueWordIsNotSwallowed` |
+| k2 | „M1lch“, „jam6n“ im Volltext werden gemeldet. Steht „Milch“ richtig in der Aufzählung, bleibt es still. | `testMisreadWordsWithDigitsAreReported` |
+| k3 | Vermerk immer, wenn die gestrichene Zeile nicht „passt“ war, auch für ein Wort aus einer langen Klammer. Ein berichtigter Tippfehler behält Alkohol und Herkunft. | `testDeletedLineLeavesANoteWhenItDidNotFit`, `testWordDroppedFromALongBracketLeavesANote`, `testCorrectedTypoKeepsWhatThePackSays` |
+| k4 | „Steht doch drauf“ bringt Alkohol und Herkunft zurück. Für Prüfungen, die vor dieser Fassung gespeichert wurden, fehlen diese Angaben weiter. | `testPuttingBackKeepsAlcoholAndSource` |
+| k5 | „jamón vegetales“ ist Schinken. „salchichas vegetales“ ist offen (vegetarisch oder Komma vergessen). | `testVegetablesAreNotPlantBased` |
+| k6 | Currypaste und Pilz-/Gemüsecremes offen. | `testCurryPasteAndCreamDishesStayOpen` |
+| k7 | „Lab-Austauschstoff“ wie „Labaustauschstoff“. | `testRennetSubstituteWithHyphen` |
+
+## Falsche Freunde in den Grundzutaten aus M2
+Alle Namen aus `alltag.py` durchgelesen; dazu 1.025 Wörter für Fleisch, Fisch, Milch, Ei, Honig, Insekten und Alkohol in acht Sprachen gegen die Tabelle gerechnet (ohne Sprachangabe).
+- **Gefunden und geöffnet:** „peperoni“; „peperone“ (nur auf italienischen Listen Gemüse, auf Englisch auch Salami); „panela“ (spanisch Rohrzucker, in Mexiko auch ein Käse).
+- **Schon vorher da, mit behoben:** „anís“/„anis“; „Korn“ allein (Getreide oder Schnaps).
+- **Andere Sprachen:** italienisch „anice“ fragt (Gewürz oder Likör), „semi di anice“ passt. „anis“ (fr), „anijs“, „anyż“, „aniseed“ und deutsch „Anis“ gelten als Gewürz.
+- **Danach:** Von den 1.025 Wörtern gilt für vegan nichts Tierisches mehr als passend.
+- Grundlage ist Sprachwissen, keine Prüfung an echten Packungen.
+
+## Geänderte Tests
+- `Everyday.json`: „peperoni“ heraus (vom Prüfer verlangt), „peperoni rossi“ bleibt.
+
+## Entscheidungen
+- „peperoni“ bleibt auch auf deutschen und italienischen Listen offen, wie beauftragt. Das trifft echte Gemüse-Peperoni; die Person kann es selbst klären.
+- Meldet die KI bei „peperoni“ Schwein oder bei „anís“ Alkohol, bleibt es bei „passt nicht“.
+- Die Tabelle hat jetzt 221 statt 219 Einträge; APP.md und Store-Entwurf sind angepasst.
+
+## Offen
+- Ergebnis von Bau und Tests; Fotos des alten Stands.
+- Neue Gründe und Fragen in acht Sprachen hat niemand gegengelesen.

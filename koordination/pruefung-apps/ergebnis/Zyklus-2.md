@@ -4,7 +4,7 @@ Grundlage `da338a843`. Neuer Stand `cb213bc59fe14cfc0b74674ce9d05883cfda00eb` au
 Prüfzweig `claude/pruef-zyklus1`: `858744374be1748404a5a969181d38ca172c96c9`.
 
 ## Belege
-- **Xcode:** kein Ergebnis. Seit Beginn der Nachprüfung hat noch kein Bau mit Xcode stattgefunden. Prüflauf 52193076950 (Übersetzungen und Proxy grün, „App bauen“ wartet) und voller Fotosatz 52193934977 (angelaufen) gehören zu `858744374`. Die überholten Läufe 52190067927 und 52190558616 warteten noch und sind abgebrochen (erzwungen, weil der Baujob den normalen Abbruch übergeht).
+- **Xcode:** kein Ergebnis. Seit Beginn der Nachprüfung hat noch kein Bau mit Xcode stattgefunden. Prüflauf 52193076950 (Übersetzungen und Proxy grün, „App bauen“ wartet) und voller Fotosatz 52193934977 (angelaufen) gehören zu `858744374`; beide inzwischen abgebrochen, siehe „Nachbesserung“ unten. Die überholten Läufe 52190067927 und 52190558616 warteten noch und sind abgebrochen (erzwungen, weil der Baujob den normalen Abbruch übergeht).
 - **Linux:** Rechen-, Tagebuch- und Berichtsteil (Datenbank als Liste nachgebildet): 124 Tests, 0 Fehler. `testOpeningTheAppLogsNothing` und 13 ältere Tests laufen dort nicht. Alle Quelldateien und Tests lassen sich syntaktisch lesen; die Ansichten sind damit **nicht** übersetzt.
 - **Gegenprobe:** 13 Änderungen einzeln zurückgenommen, jedes Mal schlug mindestens ein passender Test an (M1 vier, M2 fünf, K12, K13, K14, K15 je eine).
 - **Texte:** 8 Sprachen, `check_strings.py`: Übersetzungen OK. 7 neue Texte, 3 geänderte; Übersetzungen nicht von Muttersprachlern gegengelesen.
@@ -35,3 +35,39 @@ K12 widerspricht vier alten Tests, die sieben Tage auch ohne eigene Zyklen fests
 - Bau und Tests mit Xcode, Fotos; am Gerät: Auswahl des letzten Tages, Zeichen übereinander, fünf Spalten im PDF bei langen Wörtern (nl, fr).
 - Die Musterseite im Verlauf (Premium) zählt weiter auch „ruhig“ und „glücklich“; ihr Titel ist neutral, die Store-Texte sprechen von „Beschwerden“. Nicht beauftragt, nicht geändert.
 - Marke, Anschrift, Ja des Inhabers zu den fruchtbaren Tagen.
+
+# Nachbesserung: M3, K16, K17
+
+Grundlage `cb213bc59`. Neuer Stand `6b8a059a157f4c5f3b14a289f9c32783385de63d` auf `claude/zyklus-leitbild`. Prüfzweig `claude/pruef-zyklus2`: `e5438b1a9765b211add858bbb936df8ec56d65c2`. Wo sich dieser Abschnitt und der Teil oben widersprechen (einzelner Tag, Sicherung, Prüfläufe), gilt dieser.
+
+## Belege
+- **Xcode:** weiter kein Ergebnis. Prüflauf 52197324789 (Übersetzungen und Proxy grün, „App bauen“ wartet), voller Fotosatz 52197507623. Die Läufe 52193076950 und 52193934977 sind abgebrochen, ihr App-Bau hatte noch nicht begonnen.
+- **Linux:** 135 Tests, 0 Fehler (14 laufen dort nicht). Ansichten nur syntaktisch gelesen, nicht übersetzt.
+- **Gegenprobe:** 11 Änderungen einzeln zurückgenommen, jedes Mal schlug mindestens ein Test an.
+- **Texte:** 8 Sprachen, `check_strings.py`: Übersetzungen OK; nicht von Muttersprachlern gelesen.
+
+## Je Punkt
+| Nr. | Änderung | Test |
+|---|---|---|
+| M3 | Nur `CycleMath.spans(periodDays:…)` entscheidet, ob eine Dauer bekannt ist: letzter Tag genannt oder am Folgetag „keine Blutung“/Schmierblutung. Sonst „–“, nicht im Durchschnitt, nicht in der üblichen Dauer. Ist die übliche Dauer erreicht, fragt die App einen Tag weiter, sonst erführe sie das Ende nie | `testTwoLoggedDaysAreNoLength` (Ablauf A), `testUnansweredQuestionIsNoLength` (B und C, fünf Monate), `testUnknownLengthKeepsTheAverage`, `testAsksOneDayBeyondTheUsualLength`, `testNextDayWithoutBleedingEndsThePeriod`, `testFilledDaysAreNoKnownLength`, `testOldEndsCarryAHint`, `testBackupKeepsKnownEnds`, `testRandomDiariesNeverInventALength` (60 Tagebücher mit je 25 Schritten) |
+| K16 | Unbestätigte lange Zyklen: „56 **“ mit Erklärung in Bericht und Tabelle, im Verlauf „Periode nachtragen“, „Der Abstand stimmt“ und ein Satz, wie man nachträgt. Zählen unverändert | `testCountedLongCyclesStayMarked` |
+| K17 | Musterseite und „An den Periodentagen“: Beschwerden zuerst, „Wohlbefinden“ als eigener Abschnitt | `testPatternsPutWellbeingApart` |
+
+## Entscheidungen
+- **Kalender fragt beim Speichern** „Hast du alle Tage der geänderten Periode eingetragen?“, aber nur, wenn eine Periode ein neues Ende bekommt. Erst „Ja, alle Tage“ macht die Dauer bekannt.
+- **Tageseinträge** allein machen eine Dauer nicht bekannt, auch mehrere hintereinander. Das ist strenger als der Vorschlag des Prüfers, folgt aber der Vorgabe „nie wegen der Zahl der Tage“. Am Tag im Kalender lässt sich der letzte Tag mit einem Tipp nennen.
+- **Erster Start:** Die aufgefüllten üblichen Tage bleiben eingetragen, ihre Dauer steht auf „–“.
+- **Alte Daten:** Enden aus älteren Fassungen gelten weiter, mit „5 °“ und Hinweis. Ohne Vermerk: unbekannt. Kein Eintrag geht verloren.
+- **Sicherung:** enthält jetzt am letzten Tag das bekannte Ende. Alte Sicherungen lassen sich weiter lesen, ihre Dauern sind dann unbekannt. Eine ältere Fassung der App liest solche Zeilen einer neuen Sicherung nicht; die App ist noch nicht veröffentlicht.
+- Der Rat bei langer Blutung (über 7 Tage) zählt alle eingetragenen Tage, auch ohne bekanntes Ende: Kürzer war sie nicht.
+- Im Verlauf stehen die Knöpfe für die letzten zwei langen Zyklen offen, für weitere nach dem Antippen des Stiels.
+
+## Geänderte Tests (bitte ansehen)
+- `testSuggestionUsesTheOwnLength` (Lauf 1): Das Ende der Vorperiode wird jetzt ausdrücklich genannt, die Erwartung ist gleich.
+- Aus Lauf 2, wegen M3 mit neuer Erwartung: `testOldOneDayCanBeChanged` („1 °“ statt „1“), `testImportLeavesSingleDaysAsStart`, jetzt `testImportWithoutEndsKeepsTheLengthUnknown` („–“ statt „3“). Die Kalender-Tests nennen zusätzlich, ob alle Tage eingetragen sind.
+
+## Neue Fotomotive
+40 Satz beim ersten Start, 41 beide Kalenderzeichen, 42 Frage nach dem letzten Tag, 43 PDF (dazu fr, nl), 44 Berichtsvorschau, 45 Verlauf mit langen Zyklen, 46 Musterseite, 47 Tabelle.
+
+## Offen
+Bau und Tests mit Xcode, Fotos, Prüfung am Gerät; ob Motiv 42 den Auswahldialog zeigt, klärt erst das Foto. Marke, Anschrift, Ja des Inhabers zu den fruchtbaren Tagen.
