@@ -273,3 +273,4 @@ Sätze, Schwärzung und Vorlese-Folge mit Swift für Linux gerechnet; Sitz in de
 
 **Angepasster Rezept-Test:** berechtigt. „Unklar“ in einer Frage soll jetzt Prüfung werden; „harmlos bleibt Frage“ wird weiter geprüft, dazu kam eine Prüfung für „unklar“. Nicht abgeschwächt.
 **Nachgerechnet:** Proxy 109 von 109, `check_strings.py` „Übersetzungen OK“. **Verlorene Funktionen:** keine.
+**Nicht prüfbar:** Lauf 52203587150 (Prüfzweig `ecfe2379f`, gegenüber dem App-Stand nur Ablaufdateien und Liste der Apps geändert) wartete um 01:49 UTC noch auf einen Mac; Übersetzungen und Proxy darin grün. Ob dieser Stand baut und `NachgefragtTests` grün ist, ist offen; beim Lesen der geänderten Ansichten kein Typfehler gefunden. Platz der neuen Zeilen auf Zustimmung, Antwort-Fuß und Bezahlseite, besonders in größter Schrift: wartet auf Fotos.
