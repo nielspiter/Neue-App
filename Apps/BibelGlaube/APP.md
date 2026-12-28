@@ -51,7 +51,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Lesetage zählen als Kalendertag („2026-12-22“), nicht als Zeitpunkt: Reisen über Zeitzonen unterbrechen die Serie nicht.
 - Texte: nur `werkzeuge/texte.py` und `werkzeuge/sprachen/*.json` ändern, dann `python3 werkzeuge/texte.py`. Französisch und Portugiesisch duzen.
 
-- Erster Start ohne Pflichtfragen (28.12.2026): Begrüßung, ein Tipp, Tagesvers. Die drei Fragen stehen freiwillig unter „Pläne“ → „Passenden Plan finden“ (`PlanFinder`); die Erinnerung gilt erst, wenn der Plan beginnt.
+- Erster Start ohne Pflichtfragen (28.12.2026): Begrüßung, ein Tipp, Tagesvers. Die drei Fragen stehen freiwillig unter „Pläne“ → „Passenden Plan finden“ (`PlanFinder`), später ohne die Frage nach der Erinnerung unter „Neuer Plan“; die Erinnerung gilt erst, wenn der Plan beginnt.
 - Vers als Bild (`VerseImage`): „Teilen“ auf „Heute“ und im Leser fragt „Als Bild“ oder „Als Text“. Buchbild des Themas, Schrift 76 bis 40 px auf 1080 px Breite; mehrere Verse nur, wenn sie lesbar passen.
 - Widget „Vers des Tages“ (Ziel `BibelGlaubeWidget`, App-Gruppe `group.com.nielspiter.bibelglaube`): Die App legt alle 60 Tagesverse der gewählten Übersetzung ab (`WidgetSync`), das Widget rechnet den Tag selbst (`DailyOrder`). Vor dem nächsten TestFlight-Upload bei Apple freischalten: App-ID `com.nielspiter.bibelglaube.widget` und App Groups für beide IDs (`scripts/asc_faehigkeiten.json`).
 

@@ -1030,6 +1030,20 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertFalse(d.bool(forKey: Prefs.reminderBlockedKey))
     }
 
+    /// „Passenden Plan finden“ geht auch nach dem ersten Plan: nie ein schon begonnener, solange es andere gibt, und ohne Frage nach der Erinnerung.
+    func testPlanFinderWorksAfterTheFirstPlan() {
+        XCTAssertEqual(AppRecipe.furtherQuestions.map(\.id), ["experience", "minutes"])
+        let new = OnboardingAnswers(values: ["experience": "new", "minutes": "5"])
+        XCTAssertEqual(AppRecipe.suggestedPlan(new, known: []).id, "anfang5")
+        var known: Set<String> = ["anfang5"]
+        while known.count < PlanCatalog.all.count {
+            let next = AppRecipe.suggestedPlan(new, known: known)
+            XCTAssertTrue(known.insert(next.id).inserted, "\(next.id) wurde schon begonnen")
+        }
+        XCTAssertEqual(AppRecipe.suggestedPlan(new, known: known).id, "anfang5", "alle bekannt: der passende noch einmal")
+        XCTAssertEqual(AppRecipe.suggestedPlan(OnboardingAnswers(values: ["experience": "daily", "minutes": "5"]), known: ["anfang5"]).id, "johannes21")
+    }
+
     /// Sprachauswahl: Wahl wirkt sofort, „Wie das iPhone“ fällt auf eine der 8 Sprachen zurück.
     func testLanguageChoice() {
         let d = UserDefaults.standard

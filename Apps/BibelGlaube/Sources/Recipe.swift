@@ -180,6 +180,16 @@ enum AppRecipe {
         return PlanCatalog.plan(id) ?? PlanCatalog.all[0]
     }
 
+    /// Ein weiterer Plan aus denselben Antworten, aber ohne die Frage nach der Erinnerung: Die eingestellte bleibt, wie sie ist.
+    static var furtherQuestions: [OnboardingQuestion] { questions.filter { $0.id != "time" } }
+
+    /// Vorschlag, wenn schon Pläne begonnen wurden: der passende, sonst der noch unbekannte, der ihm in der Länge am nächsten kommt.
+    static func suggestedPlan(_ answers: OnboardingAnswers, known: Set<String>) -> ReadingPlan {
+        let wanted = suggestedPlan(answers)
+        guard known.contains(wanted.id) else { return wanted }
+        return PlanCatalog.byLength.filter { !known.contains($0.id) }.min { abs($0.length - wanted.length) < abs($1.length - wanted.length) } ?? wanted
+    }
+
     /// Erinnerungszeit aus dem Fragebogen (`nil` = keine Erinnerung).
     static func reminderTime(_ answers: OnboardingAnswers) -> (hour: Int, minute: Int)? {
         switch answers["time"] {

@@ -387,10 +387,12 @@ private struct PlanCatalogList: View {
             if let starter {
                 if isFirst { firstPlan(starter) } else { starterRow(starter) }
             }
+            // Auch später noch, solange es unbekannte Pläne gibt.
+            if !isFirst || starter == nil, PlanCatalog.all.contains(where: { !known.contains($0.id) }) { findLink.padding(.top, 8) }
             SectionLabel(T("plans.more")).padding(.top, 28).padding(.bottom, 6)
             ForEach(PlanCatalog.byLength.filter { !known.contains($0.id) && $0.id != starter?.id }) { plan in row(plan) }
         }
-        .sheet(isPresented: $showFinder) { PlanFinder { showFinder = false }.listTypeSize() }
+        .sheet(isPresented: $showFinder) { finder.listTypeSize() }
         .onAppear {
             // Bildschirmfotos: `-showPlanFinder YES` (Fragen) und `-showFirstPlan YES` (Vorschlag).
             if isFirst, ShotArgs.once("showPlanFinder") || UserDefaults.standard.bool(forKey: "showFirstPlan") { showFinder = true }
@@ -430,11 +432,24 @@ private struct PlanCatalogList: View {
                 .buttonStyle(.ink)
                 .padding(.top, 18)
             // Freiwillig: drei Fragen, dann ein passender Plan und auf Wunsch die Erinnerung.
-            Button { showFinder = true } label: { LinkLabel(T("plans.find")).frame(maxWidth: .infinity) }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
+            findLink.padding(.top, 4)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var findLink: some View {
+        Button { showFinder = true } label: { LinkLabel(T("plans.find")).frame(maxWidth: .infinity) }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("findPlan")
+    }
+
+    /// Beim ersten Mal mit Erinnerung und Vorschlagsseite. Danach öffnet sich der passende Plan: Dort beginnt er, und dort gilt die Gratis-Grenze.
+    private var finder: PlanFinder {
+        if isFirst && enrollments.isEmpty { return PlanFinder(onClose: { showFinder = false }) }
+        return PlanFinder(onFound: { answers in
+            showFinder = false
+            nav.plansPath.append(AppRecipe.suggestedPlan(answers, known: Set(enrollments.map(\.planID))).id)
+        }, onClose: { showFinder = false })
     }
 
     private func starterRow(_ plan: ReadingPlan) -> some View {
@@ -913,6 +928,8 @@ struct ReminderBlockedNote: View {
 
 /// „Passenden Plan finden“: die drei Fragen des Kerns, danach der Vorschlag. Schließen geht jederzeit und ändert nichts.
 struct PlanFinder: View {
+    /// Gesetzt, wenn es schon Pläne gab: Dann fragt niemand nach der Erinnerung, und der Vorschlag öffnet sich als Plan.
+    var onFound: ((OnboardingAnswers) -> Void)?
     let onClose: () -> Void
     @State private var answers: OnboardingAnswers?
 
@@ -921,8 +938,8 @@ struct PlanFinder: View {
             if let answers {
                 FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onStart: { AppRecipe.applyReminder(answers) }, onContinue: onClose)
             } else {
-                OnboardingFlow(questions: AppRecipe.questions, minimumAge: nil, initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
-                    withAnimation { answers = result }
+                OnboardingFlow(questions: onFound == nil ? AppRecipe.questions : AppRecipe.furtherQuestions, minimumAge: nil, initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
+                    if let onFound { onFound(result) } else { withAnimation { answers = result } }
                 }
             }
         }
