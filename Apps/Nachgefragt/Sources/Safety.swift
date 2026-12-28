@@ -277,7 +277,8 @@ enum LinkCleaner {
     }
 }
 
-/// Antworten, die der Kern auf dem iPhone zwischenspeichert (gleiche Frage, gleiche Antwort). Wer Zettel löscht, löscht auch diese Kopien.
+/// Diese App fragt immer neu (`reusesAnswers` aus). Frühere Fassungen haben Antworten bis zu 14 Tage zwischengespeichert;
+/// wer Zettel löscht, löscht auch solche Reste.
 enum AnswerCopies {
     static func clear(in folder: URL? = nil) {
         let standard = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?

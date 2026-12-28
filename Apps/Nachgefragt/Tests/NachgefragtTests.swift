@@ -470,6 +470,15 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
+    /// Die App hebt keine KI-Antwort auf, und das Datenblatt nennt die Geräte-Kennung.
+    func testAnswersAreNeverReusedAndDeviceIDIsDeclared() throws {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let types = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        XCTAssertTrue(types.contains { $0["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeDeviceID" })
+    }
+
     func testAnswerCopiesAreDeleted() throws {
         let folder = try tempFolder()
         try Data("x".utf8).write(to: folder.appendingPathComponent("antwort.json"))

@@ -32,7 +32,9 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: coreTexts
+        texts: coreTexts,
+        // Sicherheit (Betrug, Notfall): Auch dieselbe Frage wird immer neu gestellt, keine Antwort bleibt aufgehoben.
+        reusesAnswers: false
     )
 
     /// Kern-Texte, die diese App anders sagt: höfliche Anrede, „Frage“ statt „Foto auswerten“, Tagesgrenze statt Gesamtzahl.

@@ -78,16 +78,16 @@ struct KlariloPaywall: View {
         }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.displayPrice, trialDays: purchases.trialDays(for: yearly)))
+            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.textPrice, trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.displayPrice, trialDays: purchases.trialDays(for: monthly)))
+            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.textPrice, trialDays: purchases.trialDays(for: monthly)))
         }
         return list
     }
 
     private static func sample(_ amount: Double) -> String {
-        amount.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale))
+        amount.formatted(.currency(code: "EUR").locale(TextLanguage.numbers))
     }
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }

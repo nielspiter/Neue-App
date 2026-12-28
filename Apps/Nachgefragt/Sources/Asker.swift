@@ -289,7 +289,7 @@ final class Asker {
 
     private func receive(_ raw: HelperNote, fromCache: Bool, needsPeople asked: Bool, job: Pending, core: CoreServices, store: NoteStore) {
         guard raw.isUsable else {
-            // Sonst käme beim nächsten Versuch dieselbe leere Antwort aus dem Zwischenspeicher.
+            // Eine leere Antwort soll nirgends liegen bleiben.
             AnswerCopies.clear()
             if !answerLocally(job, core: core, store: store) { fail(T("error.empty"), job.request.mode) }
             return

@@ -155,13 +155,13 @@ struct ReadAloudPage: View {
         let purchases = core.purchases
         if let product = purchases.yearly ?? purchases.monthly {
             let period = coreText(product.id == purchases.config.yearlyID ? "period.year" : "period.month")
-            return Self.priceHint(price: product.displayPrice, period: period, trialDays: purchases.trialDays(for: product))
+            return Self.priceHint(price: product.textPrice, period: period, trialDays: purchases.trialDays(for: product))
         }
         #if DEBUG
         // Automatische Bildschirmfotos: Im Simulator liefert Apple keinen Preis, dann der geplante.
         if ScreenshotSupport.isShot {
             let config = purchases.config
-            let price = config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale))
+            let price = config.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(TextLanguage.numbers))
             return Self.priceHint(price: price, period: coreText("period.year"), trialDays: config.trialDays)
         }
         #endif
