@@ -24,28 +24,32 @@ public final class PendingScan<Output: Decodable>: Identifiable {
     public let depth: DepthReading?
     /// Was der Nutzer in der Kamera dazugeschrieben hat (wie `ScanResult.userDescription`); `nil` = nichts. Nur im Speicher.
     public let userDescription: String?
+    /// Aufnahmezeit des Hauptfotos (wie `ScanResult.capturedAt`).
+    public let capturedAt: Date?
     public let started: Date
     public private(set) var state: State = .running
 
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let work: @MainActor () async -> State
 
-    init(id: UUID, images: [UIImage], depth: DepthReading? = nil, userDescription: String? = nil, started: Date = Date(),
+    init(id: UUID, images: [UIImage], depth: DepthReading? = nil, userDescription: String? = nil, capturedAt: Date? = nil, started: Date = Date(),
          work: @escaping @MainActor () async -> State) {
         self.id = id
         self.images = images
         self.depth = depth
         self.userDescription = userDescription
+        self.capturedAt = capturedAt
         self.started = started
         self.work = work
     }
 
     /// Eine früher fertige Auswertung, die die App selbst lokal gesichert hat (z. B. nach einem Neustart der App).
     /// Zustand `.done`, ohne Arbeit: nichts wird gezählt oder verschickt, `retry()` tut nichts.
+    /// `capturedAt` fehlt in älteren Sicherungen der App: dann `nil` lassen.
     /// Öffnen wie gewohnt mit `ScanFlowView(config:resuming:onClose:result:)`.
-    public static func restored(id: UUID, images: [UIImage], depth: DepthReading? = nil, started: Date,
+    public static func restored(id: UUID, images: [UIImage], depth: DepthReading? = nil, capturedAt: Date? = nil, started: Date,
                                 output: Output) -> PendingScan<Output> {
-        let scan = PendingScan(id: id, images: images, depth: depth, started: started) { .done(output) }
+        let scan = PendingScan(id: id, images: images, depth: depth, capturedAt: capturedAt, started: started) { .done(output) }
         scan.state = .done(output)
         return scan
     }
