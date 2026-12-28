@@ -153,7 +153,7 @@
 "overview.title" = "Aperçu";
 "overview.open" = "Reste à encaisser";
 "overview.overdue" = "Dont en retard";
-"overview.paidYear" = "Encaissé cette année";
+"overview.paidYear" = "Encaissé cette année (par date de paiement)";
 "overview.footer" = "À titre indicatif uniquement, ce n’est pas de la comptabilité.";
 "overview.invoices" = "Factures";
 "overview.offers" = "Devis";
@@ -362,11 +362,11 @@
 "due.notice" = "%@ arrive à échéance aujourd'hui. Relancer ?";
 "due.toggle" = "Me prévenir à l'échéance";
 "due.footer" = "Une notification à 9 h le jour de l'échéance, sans montant ni nom du client.";
-"csv.header" = "Numéro;Type;Date;Date de prestation;Échéance;Client;N° TVA client;HT;TVA;TTC;Payé;Reste dû;Statut;Envoyée le;Payée le;Escompte HT;Escompte TVA;Escompte par taux (HT + TVA)";
+"csv.header" = "Numéro;Type;Date de facture;Date de prestation;Échéance;Client;N° TVA client;HT;TVA;TTC;Payé;Reste dû;Statut;Envoyée le;Payée le;Escompte HT;Escompte TVA;Escompte par taux (HT + TVA)";
 "csv.title" = "Pour votre expert-comptable";
 "csv.year" = "Année";
 "csv.share" = "Partager les factures %@ en tableau (CSV)";
-"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées. S’ouvre dans Excel ou Numbers.";
+"csv.footer" = "Toutes les factures envoyées de l’année avec montants et paiements, sans les brouillons. Les factures de solde n’indiquent que le reste après acomptes, les annulations sont négatives. Les escomptes accordés figurent dans des colonnes séparées. L’année est celle de la date de facture, pas de la date de paiement ; les totaux peuvent donc différer de l’aperçu. S’ouvre dans Excel ou Numbers.";
 "status.cancelled" = "annulée";
 "row.cancels" = "Annule %@";
 "pdf.title.storno" = "Facture d'annulation";
@@ -657,8 +657,6 @@
 "offer.kept.message" = "Un acompte a déjà été envoyé pour ce devis : %@. Sans le devis, la facture finale ne peut pas le déduire. La suppression est possible une fois l’acompte annulé.";
 
 /* Skonto beim Zahlungseingang */
-"pay.skonto.today" = "Aujourd’hui avec escompte : %@";
-"pay.skonto.fill" = "Montant avec escompte : %@";
 "pay.skonto.ask" = "Accepter le reste comme escompte ?";
 "pay.skonto.ask.message" = "Il manque %1$@. L’escompte convenu était de %2$@ %% jusqu’au %3$@.";
 "pay.skonto.accept" = "Accepter comme escompte";
@@ -667,6 +665,14 @@
 "pay.receivedSkonto" = "Réglé avec escompte le %@";
 "row.paidSkonto" = "payée avec escompte le %@";
 "status.paidSkonto" = "payée avec escompte";
-"overview.skonto" = "Escomptes accordés cette année";
+"overview.skonto" = "Escomptes accordés cette année (par date de paiement)";
 "overview.skonto.net" = "Dont HT (%@)";
 "overview.skonto.tax" = "Dont TVA (%@)";
+"pay.how" = "Combien a été payé ?";
+"pay.how.full" = "Montant total : %@";
+"pay.how.skonto" = "Avec escompte : %@";
+"pay.how.other" = "Autre montant";
+"pay.how.terms" = "Convenu : %1$@ %% d’escompte pour un paiement jusqu’au %2$@. Vérifiez la date de paiement.";
+"number.ask" = "Comment continuent vos numéros ?";
+"number.ask.message" = "Dans %@, on ne peut pas savoir quel nombre est l’année. Votre réponse vaut aussi pour la suite.";
+"number.ask.option" = "Continuer avec %@";

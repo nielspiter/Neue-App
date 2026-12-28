@@ -49,6 +49,33 @@ extension BillingDocument {
         return canBeSkonto(rest) ? .ask(rest) : .none
     }
 
+    /// So viel gälte als Abzug, wenn der Kunde „mit Skonto“ bezahlt hat, auch nach der Frist: der vereinbarte Abzug oder ein
+    /// kleiner Rest, der stehen blieb. Solange es das gibt, ist „bezahlt“ nicht eindeutig und die App fragt nach.
+    var openSkonto: Int? {
+        if let rest = skontoRest { return rest }
+        guard let agreed = agreedSkonto, totals.dueCents > agreed.off else { return nil }
+        return agreed.off
+    }
+
+    /// Vorschlag für den Zahltag mit Skonto: heute, nach der Frist ihr letzter Tag. Der Nutzer kann ihn ändern.
+    func suggestedSkontoDay(today: Date) -> Date {
+        guard let agreed = agreedSkonto else { return today }
+        let last = agreed.terms.lastDay(from: issueDate), calendar = Calendar.current
+        return calendar.startOfDay(for: today) <= calendar.startOfDay(for: last) ? today : last
+    }
+
+    /// Trägt den offenen Betrag als bezahlt ein: ganz oder mit dem vereinbarten Abzug.
+    mutating func settle(withSkonto: Bool, on day: Date, note: String = "") {
+        let due = totals.dueCents
+        guard due > 0 else { return }
+        guard withSkonto, let off = openSkonto else {
+            payments.append(Payment(date: day, amountCents: due, note: note))
+            return
+        }
+        // Das Geld ist schon eingetragen, es fehlt nur der Abzug.
+        if off == due { acceptRestAsSkonto() } else { payments.append(Payment(date: day, amountCents: due - off, note: note, skontoCents: off)) }
+    }
+
     /// Ein Rest, der stehen blieb und sich noch als Skonto anerkennen lässt.
     var skontoRest: Int? {
         let rest = totals.dueCents

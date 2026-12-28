@@ -22,10 +22,12 @@ struct BillingData: Codable, Sendable {
     /// Nummern, die schon gesendet wurden. Sie werden nie wieder vergeben, auch wenn das Dokument gelöscht wird
     /// (fortlaufende Nummern ohne Doppel; Klage über das Leitbild in Video V20).
     var usedNumbers: [String] = []
+    /// Antwort auf „Welche Zahl ist das Jahr?“ je Nummernformat (Stelle der Zahl), nur wenn es sich nicht erkennen ließ.
+    var numberYearGroups: [String: Int] = [:]
 }
 
 extension BillingData {
-    private enum CodingKeys: String, CodingKey { case documents, customers, articles, company, usedNumbers }
+    private enum CodingKeys: String, CodingKey { case documents, customers, articles, company, usedNumbers, numberYearGroups }
 
     /// Ältere gespeicherte Daten ohne `usedNumbers` laden weiter.
     init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ extension BillingData {
         articles = try c.decodeIfPresent([Article].self, forKey: .articles) ?? []
         company = try c.decodeIfPresent(Company.self, forKey: .company) ?? Company()
         usedNumbers = try c.decodeIfPresent([String].self, forKey: .usedNumbers) ?? []
+        numberYearGroups = try c.decodeIfPresent([String: Int].self, forKey: .numberYearGroups) ?? [:]
     }
 
     /// Berichtigt, was ältere Fassungen in Entwürfen und Angeboten falsch stehen ließen; ausgestellte Rechnungen bleiben,
@@ -289,13 +292,64 @@ final class BillingStore {
     func nextNumber(for kind: DocumentKind, date: Date = .now) -> String {
         let prefix = BillingStore.prefix(for: kind)
         let year = Calendar.current.component(.year, from: date)
-        let existing = data.documents.map(\.number) + data.usedNumbers
         // Wer zuletzt ein eigenes Format eingetragen hat („2026/17“), bekommt es weitergezählt.
-        if let last = data.documents.last(where: { BillingStore.prefix(for: $0.kind) == prefix }), !Numbering.isStandard(last.number, prefix: prefix),
-           let next = Numbering.next(after: last.number, lastYear: Calendar.current.component(.year, from: last.issueDate), year: year, existing: existing) {
-            return next
+        if let own = ownFormat(prefix), let next = nextNumber(own, year: year, yearGroup: own.yearGroups.first) { return next }
+        return Numbering.next(prefix: prefix, year: year, existing: takenNumbers)
+    }
+
+    private var takenNumbers: [String] { data.documents.map(\.number) + data.usedNumbers }
+
+    private struct OwnFormat {
+        let key: String
+        let last: String
+        let lastYear: Int
+        /// Wo das Jahr steht; mehrere Stellen = nicht zu unterscheiden, der Nutzer entscheidet.
+        let yearGroups: [Int]
+    }
+
+    /// Das eigene Nummernformat, wenn das jüngste Dokument dieser Art eines hat.
+    private func ownFormat(_ prefix: String) -> OwnFormat? {
+        let calendar = Calendar.current
+        let own = data.documents.filter { BillingStore.prefix(for: $0.kind) == prefix }
+            .map { (number: $0.number, year: calendar.component(.year, from: $0.issueDate)) }
+        guard let last = own.last, !Numbering.isStandard(last.number, prefix: prefix) else { return nil }
+        let key = prefix + " " + Numbering.shape(last.number)
+        var groups = Numbering.yearGroups(in: last.number, year: last.year, earlier: Array(own.dropLast()))
+        if groups.count > 1, let answer = data.numberYearGroups[key], groups.contains(answer) { groups = [answer] }
+        return OwnFormat(key: key, last: last.number, lastYear: last.year, yearGroups: groups)
+    }
+
+    private func nextNumber(_ own: OwnFormat, year: Int, yearGroup: Int?) -> String? {
+        Numbering.next(after: own.last, lastYear: own.lastYear, year: year, existing: takenNumbers, yearGroup: yearGroup)
+    }
+
+    /// „26/26“: Welche Zahl das Jahr ist, lässt sich nicht erkennen. Die App fragt einmal und merkt sich die Antwort.
+    struct NumberQuestion: Equatable, Sendable {
+        struct Option: Hashable, Sendable {
+            var yearGroup: Int
+            /// So ginge es weiter.
+            var next: String
         }
-        return Numbering.next(prefix: prefix, year: year, existing: existing)
+        var key: String
+        var number: String
+        var options: [Option]
+    }
+
+    func numberQuestion(date: Date = .now) -> NumberQuestion? {
+        let year = Calendar.current.component(.year, from: date)
+        for prefix in [BillingStore.prefix(for: .invoice), BillingStore.prefix(for: .offer)] {
+            guard let own = ownFormat(prefix), own.yearGroups.count > 1 else { continue }
+            let options = own.yearGroups.compactMap { group in
+                nextNumber(own, year: year, yearGroup: group).map { NumberQuestion.Option(yearGroup: group, next: $0) }
+            }
+            if options.count > 1 { return NumberQuestion(key: own.key, number: own.last, options: options) }
+        }
+        return nil
+    }
+
+    func answer(_ question: NumberQuestion, with option: NumberQuestion.Option) {
+        data.numberYearGroups[question.key] = option.yearGroup
+        persist()
     }
 
     // MARK: Anlegen
@@ -639,16 +693,19 @@ final class BillingStore {
         return true
     }
 
-    /// Restbetrag als bezahlt erfassen; `withSkonto` mit dem vereinbarten Abzug, solange die Frist läuft.
+    /// Übernimmt geänderte Zahlungen; alles andere an der Rechnung bleibt.
+    func setPayments(_ payments: [Payment], of id: UUID) {
+        guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return }
+        data.documents[index].payments = payments
+        if data.documents[index].kind.isInvoice, !payments.isEmpty { markUsed(at: index) }
+        persist()
+    }
+
+    /// Restbetrag als bezahlt erfassen, ganz oder mit dem vereinbarten Abzug.
     func markPaid(_ id: UUID, date: Date = .now, withSkonto: Bool = false) {
-        guard let doc = document(id) else { return }
-        if withSkonto, let offer = doc.skontoOffer(on: date) {
-            addPayment(Payment(date: date, amountCents: offer.payCents, skontoCents: offer.skontoCents), to: id)
-            return
-        }
-        let due = doc.totals.dueCents
-        guard due > 0 else { return }
-        addPayment(Payment(date: date, amountCents: due), to: id)
+        guard var doc = document(id), doc.totals.dueCents > 0 else { return }
+        doc.settle(withSkonto: withSkonto, on: date)
+        setPayments(doc.payments, of: id)
     }
 
     // MARK: Kunden, Artikel, Firma

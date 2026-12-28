@@ -288,6 +288,76 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(store.lastInvoiceNumber, "2026/18")
     }
 
+    /// „25/26“, „26/26“ → „27/26“: Wo das Jahr steht, sagen die früheren Nummern.
+    func testNumberBeforeTheYearIsRecognised() {
+        func groups(_ last: String, _ earlier: [(String, Int)] = [], year: Int = 2026) -> [Int] {
+            Numbering.yearGroups(in: last, year: year, earlier: earlier.map { (number: $0.0, year: $0.1) })
+        }
+        XCTAssertEqual(groups("26/26", [("25/26", 2026)]), [1])
+        XCTAssertEqual(groups("26/26", [("26/25", 2026)]), [0])
+        XCTAssertEqual(groups("26/26", [("26/25", 2025)]), [1], "die 26. aus 2025")
+        XCTAssertEqual(groups("27/27", [("26/27", 2027), ("27/26", 2026)], year: 2027), [1], "die jüngere entscheidet")
+        XCTAssertEqual(groups("26/26", [("25/25", 2025), ("R 25-26", 2026)]), [0, 1], "anderes Format und Gleichstand helfen nicht")
+        XCTAssertEqual(groups("26/26"), [0, 1])
+        XCTAssertEqual(groups("26/017"), [0])
+        XCTAssertEqual(groups("17/26"), [1])
+        XCTAssertEqual(groups("26/2026"), [1])
+        XCTAssertEqual(groups("2026/2027"), [0])
+        XCTAssertEqual(groups("26"), [])
+    }
+
+    func testStoreCountsNumberSlashYearThroughTheYearNumber() {
+        let store = Cases.store()
+        var doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+        doc.number = "24/26"
+        store.save(doc)
+        var numbers = [doc.number]
+        for _ in 0..<4 { numbers.append(Cases.document(.invoice, in: store, items: Cases.simpleItems()).number) }
+        XCTAssertEqual(numbers, ["24/26", "25/26", "26/26", "27/26", "28/26"])
+        XCTAssertNil(store.numberQuestion(date: date(12, 5)))
+        XCTAssertEqual(store.nextNumber(for: .invoice, date: date(1, 5, year: 2027)), "1/27")
+    }
+
+    func testAmbiguousNumberIsAskedOnceAndNeverRepeats() throws {
+        for (group, expected, nextYear) in [(0, "26/27", "27/1"), (1, "27/26", "1/27")] {
+            let store = Cases.store()
+            var doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+            doc.number = "26/26"
+            store.save(doc)
+            let question = try XCTUnwrap(store.numberQuestion(date: date(12, 5)))
+            XCTAssertEqual(question.number, "26/26")
+            XCTAssertEqual(question.options.map(\.next), ["26/27", "27/26"])
+            store.answer(question, with: question.options[group])
+            XCTAssertNil(store.numberQuestion(date: date(12, 5)), "nur einmal")
+            XCTAssertEqual(store.nextNumber(for: .invoice, date: date(12, 5)), expected)
+            XCTAssertEqual(store.nextNumber(for: .invoice, date: date(1, 5, year: 2027)), nextYear)
+            // Die Antwort bleibt gespeichert; ältere Dateien ohne das Feld laden weiter.
+            let raw = try JSONEncoder().encode(store.data)
+            XCTAssertEqual(try JSONDecoder().decode(BillingData.self, from: raw).numberYearGroups, store.data.numberYearGroups)
+            var json = try XCTUnwrap(JSONSerialization.jsonObject(with: raw) as? [String: Any])
+            json["numberYearGroups"] = nil
+            XCTAssertEqual(try JSONDecoder().decode(BillingData.self, from: JSONSerialization.data(withJSONObject: json)).numberYearGroups, [:])
+        }
+        // Keine doppelte Nummer, auch wenn die nächste schon vergeben ist, für jedes Format und jeden Jahreswechsel.
+        for start in ["26/26", "26-026", "1/26", "26/1", "25/26", "R26.26", "2026/2026", "26/26/26"] {
+            for answer in 0...1 {
+                let store = Cases.store()
+                var doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+                doc.number = start
+                store.save(doc)
+                if let question = store.numberQuestion(date: date(12, 5)) { store.answer(question, with: question.options[answer]) }
+                for run in 0..<60 {
+                    let day = run < 30 ? date(12, 5) : Cases.date(2027, 1, 5)
+                    var next = store.draft(.invoice, date: day)
+                    next.items = Cases.simpleItems()
+                    store.save(next)
+                }
+                let all = store.documents.map(\.number)
+                XCTAssertEqual(Set(all).count, 61, start + " " + all.joined(separator: ", "))
+            }
+        }
+    }
+
     // MARK: K7 Zeitraum
 
     func testServicePeriodIsInTheFileInsteadOfADay() throws {

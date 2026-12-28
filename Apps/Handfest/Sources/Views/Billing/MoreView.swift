@@ -10,6 +10,8 @@ struct MoreView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
     @State private var managesPlus = false
+    /// Nur für Bildschirmfotos (`-startTab more -shotOpen overview`).
+    @State private var showOverview = ScreenshotSupport.shotOpen == "overview"
 
     var body: some View {
         NavigationStack {
@@ -34,6 +36,7 @@ struct MoreView: View {
             .navigationTitle(T("tab.more"))
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $managesPlus)
+            .navigationDestination(isPresented: $showOverview) { OverviewView() }
         }
     }
 

@@ -153,7 +153,7 @@
 "overview.title" = "Resumen";
 "overview.open" = "Pendiente de cobro";
 "overview.overdue" = "De lo cual, vencido";
-"overview.paidYear" = "Cobrado este año";
+"overview.paidYear" = "Cobrado este año (por fecha de pago)";
 "overview.footer" = "Solo orientativo, no es contabilidad.";
 "overview.invoices" = "Facturas";
 "overview.offers" = "Presupuestos";
@@ -362,11 +362,11 @@
 "due.notice" = "%@ vence hoy. ¿Enviar recordatorio?";
 "due.toggle" = "Avisarme al vencer";
 "due.footer" = "Un aviso a las 9:00 el día del vencimiento, sin importe ni nombre del cliente.";
-"csv.header" = "Número;Tipo;Fecha;Fecha de servicio;Vencimiento;Cliente;NIF-IVA cliente;Base;IVA;Total;Pagado;Pendiente;Estado;Enviada el;Pagada el;Descuento base;Descuento IVA;Descuento por tipo (base + IVA)";
+"csv.header" = "Número;Tipo;Fecha de factura;Fecha de servicio;Vencimiento;Cliente;NIF-IVA cliente;Base;IVA;Total;Pagado;Pendiente;Estado;Enviada el;Pagada el;Descuento base;Descuento IVA;Descuento por tipo (base + IVA)";
 "csv.title" = "Para su gestor";
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
-"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias. Se abre en Excel o Numbers.";
+"csv.footer" = "Todas las facturas enviadas del año con importes y pagos, sin borradores. Las facturas finales muestran solo el resto tras los anticipos; las anulaciones, en negativo. Los descuentos concedidos por pronto pago van en columnas propias. El año se cuenta por fecha de factura, no por fecha de pago; por eso las sumas pueden diferir del resumen. Se abre en Excel o Numbers.";
 "status.cancelled" = "anulada";
 "row.cancels" = "Anula %@";
 "pdf.title.storno" = "Factura rectificativa";
@@ -657,8 +657,6 @@
 "offer.kept.message" = "Ya se ha enviado un anticipo de este presupuesto: %@. Solo con el presupuesto lo descuenta la factura final. Podrá borrarlo cuando el anticipo esté anulado.";
 
 /* Skonto beim Zahlungseingang */
-"pay.skonto.today" = "Hoy con descuento: %@";
-"pay.skonto.fill" = "Importe con descuento: %@";
 "pay.skonto.ask" = "¿Aceptar el resto como descuento?";
 "pay.skonto.ask.message" = "Faltan %1$@. El descuento acordado era del %2$@ %% hasta el %3$@.";
 "pay.skonto.accept" = "Aceptar como descuento";
@@ -667,6 +665,14 @@
 "pay.receivedSkonto" = "Pagado con descuento el %@";
 "row.paidSkonto" = "pagada con descuento el %@";
 "status.paidSkonto" = "pagada con descuento";
-"overview.skonto" = "Descuentos concedidos este año";
+"overview.skonto" = "Descuentos concedidos este año (por fecha de pago)";
 "overview.skonto.net" = "De ello, base (%@)";
 "overview.skonto.tax" = "De ello, IVA (%@)";
+"pay.how" = "¿Cuánto se ha pagado?";
+"pay.how.full" = "Importe completo: %@";
+"pay.how.skonto" = "Con descuento: %@";
+"pay.how.other" = "Otro importe";
+"pay.how.terms" = "Acordado: %1$@ %% de descuento si se paga hasta el %2$@. Compruebe la fecha de pago.";
+"number.ask" = "¿Cómo siguen sus números?";
+"number.ask.message" = "En %@ no se distingue qué número es el año. Su respuesta vale también para después.";
+"number.ask.option" = "Seguir con %@";

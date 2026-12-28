@@ -153,7 +153,7 @@
 "overview.title" = "Overview";
 "overview.open" = "Still open";
 "overview.overdue" = "Of which overdue";
-"overview.paidYear" = "Received this year";
+"overview.paidYear" = "Received this year (by payment date)";
 "overview.footer" = "For overview only, not accounting.";
 "overview.invoices" = "Invoices";
 "overview.offers" = "Quotes";
@@ -362,11 +362,11 @@
 "due.notice" = "%@ is due today. Send a reminder?";
 "due.toggle" = "Remind me when due";
 "due.footer" = "A notification at 9 am on the due date, without amount or client name.";
-"csv.header" = "Number;Type;Date;Service date;Due;Client;Client VAT ID;Net;VAT;Gross;Paid;Outstanding;Status;Sent on;Paid on;Discount net;Discount VAT;Discount per VAT rate (net + VAT)";
+"csv.header" = "Number;Type;Invoice date;Service date;Due;Client;Client VAT ID;Net;VAT;Gross;Paid;Outstanding;Status;Sent on;Paid on;Discount net;Discount VAT;Discount per VAT rate (net + VAT)";
 "csv.title" = "For your accountant";
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
-"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns. Opens in Excel or Numbers.";
+"csv.footer" = "All sent invoices of the year with amounts and payments, without drafts. Final invoices show only the remainder after partial invoices, cancellations are negative. Discounts granted for early payment are in separate columns. The year is by invoice date, not by payment date, so totals can differ from the overview. Opens in Excel or Numbers.";
 "status.cancelled" = "cancelled";
 "row.cancels" = "Cancels %@";
 "pdf.title.storno" = "Cancellation invoice";
@@ -657,8 +657,6 @@
 "offer.kept.message" = "A partial invoice for this quote has already been sent: %@. The final invoice can only deduct it with the quote. You can delete it once the partial invoice is cancelled.";
 
 /* Skonto beim Zahlungseingang */
-"pay.skonto.today" = "Today with discount: %@";
-"pay.skonto.fill" = "Amount with discount: %@";
 "pay.skonto.ask" = "Accept the rest as a discount?";
 "pay.skonto.ask.message" = "%1$@ is missing. The agreed discount was %2$@ %% until %3$@.";
 "pay.skonto.accept" = "Accept as discount";
@@ -667,6 +665,14 @@
 "pay.receivedSkonto" = "Paid with discount on %@";
 "row.paidSkonto" = "paid with discount %@";
 "status.paidSkonto" = "paid with discount";
-"overview.skonto" = "Discounts granted this year";
+"overview.skonto" = "Discounts granted this year (by payment date)";
 "overview.skonto.net" = "Of which net (%@)";
 "overview.skonto.tax" = "Of which VAT (%@)";
+"pay.how" = "How much was paid?";
+"pay.how.full" = "Full amount: %@";
+"pay.how.skonto" = "With discount: %@";
+"pay.how.other" = "Different amount";
+"pay.how.terms" = "Agreed: %1$@ %% discount if paid by %2$@. Please check the payment date.";
+"number.ask" = "How do your numbers continue?";
+"number.ask.message" = "In %@ it is not clear which number is the year. Your answer also applies later.";
+"number.ask.option" = "Continue with %@";

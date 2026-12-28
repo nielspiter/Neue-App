@@ -34,6 +34,17 @@ struct RootView: View {
             guard phase == .active else { return }
             store.retryLoading()
             store.refreshDay()
+            navigator.askNumberIfNeeded(store)
+        }
+        .onChange(of: navigator.invoicePath) { _, _ in navigator.askNumberIfNeeded(store) }
+        .onChange(of: navigator.offerPath) { _, _ in navigator.askNumberIfNeeded(store) }
+        .alert(T("number.ask"), isPresented: Binding(get: { navigator.numberQuestion != nil }, set: { if !$0 { navigator.numberQuestion = nil } }),
+               presenting: navigator.numberQuestion) { question in
+            ForEach(question.options, id: \.self) { option in
+                Button(T("number.ask.option", option.next)) { store.answer(question, with: option) }
+            }
+        } message: { question in
+            Text(T("number.ask.message", question.number))
         }
         // Mitternacht oder neue Zeitzone, während die App offen ist.
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in store.refreshDay() }
@@ -204,7 +215,7 @@ enum ScreenshotSupport {
     /// `-shotOpen`: editor (Entwurf), measure (Aufmaß über dem Entwurf), paid („… hat bezahlt.“), send (E-Rechnung vollständig),
     /// sendMissing (E-Mail des Kunden fehlt), locked (gesendet), final (Schlussrechnung mit Abschlag), storno, offer (gesendet),
     /// offerAccepted, converted (Rechnung aus dem Angebot), customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno,
-    /// damaged (gespeicherte Datei unlesbar).
+    /// damaged (gespeicherte Datei unlesbar), skonto (Rückfrage beim Zahlungseingang nach der Skontofrist), overview (Übersicht).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
@@ -219,6 +230,18 @@ enum ScreenshotSupport {
             if let doc = store.invoices.first(where: { DocumentStatus.of($0) == .overdue }) {
                 store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
+            }
+        case "skonto", "overview":
+            // Bei der Rechnung vom zehnten Tag davor war Skonto für sieben Tage vereinbart: Die Frist ist um.
+            var data = store.data
+            guard let index = data.documents.firstIndex(where: { $0.kind == .invoice && DocumentStatus.of($0) == .sent }) else { break }
+            data.documents[index].skonto = Skonto(basisPoints: 200, days: 7)
+            if shotOpen == "overview" {
+                data.documents[index].settle(withSkonto: true, on: .now)
+                store.replaceAll(with: data)
+            } else {
+                store.replaceAll(with: data)
+                navigator.open(data.documents[index])
             }
         case "locked": invoice { DocumentStatus.of($0) == .overdue }
         case "final", "pdfFinal": invoice { $0.kind == .finalInvoice }

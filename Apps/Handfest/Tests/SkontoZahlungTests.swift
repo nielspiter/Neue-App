@@ -71,12 +71,63 @@ final class SkontoZahlungTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(Payment.self, from: old).skontoCents)
     }
 
-    func testAfterTheTermMarkPaidTakesTheFullAmount() throws {
+    /// Erst am 14. nachgetragen, das Geld kam aber rechtzeitig mit Abzug: Auch nach der Frist wird gefragt.
+    func testAfterTheTermTheAppStillAsks() throws {
         let store = Cases.store()
         let id = sent(store)
-        store.markPaid(id, date: date(12, 12), withSkonto: true)
-        XCTAssertEqual(store.document(id)?.paidCents, 21_420)
-        XCTAssertEqual(store.document(id)?.grantedSkontoCents, 0)
+        var doc = try XCTUnwrap(store.document(id))
+        XCTAssertEqual(doc.openSkonto, 428)
+        XCTAssertEqual(doc.suggestedSkontoDay(today: date(12, 14)).days(to: date(12, 11)), 0, "Vorschlag: letzter Tag der Frist")
+        XCTAssertEqual(doc.suggestedSkontoDay(today: date(12, 5)).days(to: date(12, 5)), 0, "in der Frist: heute")
+        // „Mit Skonto“, Zahltag auf den 9. gesetzt.
+        store.markPaid(id, date: date(12, 9), withSkonto: true)
+        doc = try XCTUnwrap(store.document(id))
+        XCTAssertEqual([doc.paidCents, doc.grantedSkontoCents, doc.totals.dueCents], [20_992, 428, 0])
+        XCTAssertEqual(doc.lastPaymentDate.days(to: date(12, 9)), 0)
+        XCTAssertNil(doc.openSkonto, "eindeutig, keine Frage mehr")
+        // Dasselbe mit einem Zahltag nach der Frist: Der Nutzer hat es so gewollt.
+        let late = sent(store)
+        store.markPaid(late, date: date(12, 14), withSkonto: true)
+        XCTAssertEqual(store.document(late)?.grantedSkontoCents, 428)
+        // „Voller Betrag“.
+        let full = sent(store)
+        store.markPaid(full, date: date(12, 14))
+        XCTAssertEqual(store.document(full)?.paidCents, 21_420)
+        XCTAssertEqual(store.document(full)?.grantedSkontoCents, 0)
+        XCTAssertNil(try XCTUnwrap(store.document(sent(store, skonto: nil))).openSkonto, "ohne Vereinbarung keine Frage")
+    }
+
+    /// Der stehen gebliebene Rest wird nie still als Geld gebucht.
+    func testARemainingRestIsAskedToo() throws {
+        let store = Cases.store()
+        let id = sent(store)
+        store.addPayment(Payment(date: date(12, 9), amountCents: 20_992), to: id)
+        XCTAssertEqual(store.document(id)?.openSkonto, 428)
+        store.markPaid(id, date: date(12, 20), withSkonto: true)
+        let doc = try XCTUnwrap(store.document(id))
+        XCTAssertEqual(doc.payments.map(\.amountCents), [20_992], "keine zweite Zahlung")
+        XCTAssertEqual(doc.payments[0].date.days(to: date(12, 9)), 0, "der Zahltag bleibt")
+        XCTAssertEqual(doc.grantedSkontoCents, 428)
+    }
+
+    func testThePaymentDateCanBeChangedLater() throws {
+        let store = Cases.store()
+        let id = sent(store)
+        store.markPaid(id, date: date(12, 14), withSkonto: true)
+        var doc = try XCTUnwrap(store.document(id))
+        doc.payments[0].date = Cases.date(2027, 1, 4)
+        store.save(doc)
+        XCTAssertEqual(store.skontoThisYear(today: date(12, 31)), [])
+        XCTAssertEqual(store.skontoThisYear(today: Cases.date(2027, 1, 5)), [Deduction.Part(rate: .full, netCents: 360, taxCents: 68)])
+        XCTAssertEqual(store.document(id)?.grantedSkontoCents, 428)
+    }
+
+    // MARK: Beschriftung nach Zahltag und nach Rechnungsdatum
+
+    func testOverviewAndCSVSayWhichDateCounts() throws {
+        for key in ["overview.paidYear", "overview.skonto"] { XCTAssertTrue(T(key).contains("nach Zahltag"), key) }
+        XCTAssertTrue(T("csv.footer").contains("nach Rechnungsdatum"))
+        XCTAssertEqual(T("csv.header").components(separatedBy: ";")[2], "Rechnungsdatum")
     }
 
     func testUndoAndDeletingAPartPaymentTakeTheSkontoBack() throws {

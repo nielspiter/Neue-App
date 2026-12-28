@@ -35,6 +35,12 @@ final class Navigator {
     var paid: PaidMoment?
     /// Neues Dokument, das gleich mit dem Aufmaß beginnen soll.
     var measureFor: UUID?
+    /// Bei „26/26“ lässt sich nicht erkennen, welche Zahl das Jahr ist: einmal fragen, bevor die nächste Nummer entsteht.
+    var numberQuestion: BillingStore.NumberQuestion?
+
+    func askNumberIfNeeded(_ store: BillingStore) {
+        if numberQuestion == nil { numberQuestion = store.numberQuestion() }
+    }
 
     /// Auf Unterseiten (Schreiben, Senden, Kunde) gibt es keine Menüleiste und kein Plus (Prüfbericht D1).
     var hidesBar: Bool {

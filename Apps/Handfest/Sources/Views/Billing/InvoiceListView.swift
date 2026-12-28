@@ -34,8 +34,8 @@ struct InvoiceListView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DocRoute.self) { DocDestination(route: $0) }
             .sendSheet($sendID)
-            .paidQuestion($askPaid, today: { doc, withSkonto in
-                store.markPaid(doc.id, withSkonto: withSkonto)
+            .paidQuestion($askPaid, today: { doc in
+                store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
             }, other: { payingID = $0.id })
             .modifier(PartPaymentSheet(id: $payingID))
@@ -153,7 +153,7 @@ struct InvoiceListView: View {
     }
 
     private func payPill(_ doc: BillingDocument) -> some View {
-        pill(T("pay.add"), look: .outline, inset: 12) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+        pill(T("pay.add"), look: .outline, inset: 12) { askPayment(doc) }
     }
 
     private enum PillLook { case solid, outline }
@@ -263,16 +263,21 @@ struct InvoiceListView: View {
         }
         if store.invoiceGroup(of: doc).countsAsOpen, store.rights(for: doc).pay {
             Button(T("pay.full"), systemImage: "checkmark.circle") {
-                // Läuft die Skontofrist noch, ist der volle Betrag nicht selbstverständlich.
-                if doc.skontoOffer(on: .now) != nil {
-                    askPaid = PaidQuestion(doc: doc, name: name(doc))
+                // War Skonto vereinbart, ist nicht klar, wie viel kam und wann: erst fragen.
+                if doc.openSkonto != nil {
+                    payingID = doc.id
                     return
                 }
                 store.markPaid(doc.id)
                 navigator.celebrate(doc.id, in: store)
             }
-            Button(T("pay.add"), systemImage: "eurosign.circle") { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+            Button(T("pay.add"), systemImage: "eurosign.circle") { askPayment(doc) }
         }
+    }
+
+    /// Mit vereinbartem Skonto gleich das Blatt: Es fragt nach Betrag und Zahltag zusammen.
+    private func askPayment(_ doc: BillingDocument) {
+        if doc.openSkonto != nil { payingID = doc.id } else { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
     }
 
     private func overdueText(_ doc: BillingDocument) -> String {
@@ -351,36 +356,31 @@ struct InvoiceListView: View {
 struct PaidQuestion: Identifiable, Equatable {
     let id: UUID
     let title: String
-    /// Solange die Skontofrist läuft: was mit Abzug zu zahlen ist.
-    let skontoPayCents: Int?
 
     init(doc: BillingDocument, name: String) {
         id = doc.id
-        skontoPayCents = doc.skontoOffer(on: .now)?.payCents
         title = T("pay.confirm", name, doc.totals.dueCents.euro.unbroken)
     }
 }
 
-/// „Zahlung erfassen“: heute ganz bezahlt, mit Skonto oder ein anderer Betrag oder Tag; danach gibt es noch „Rückgängig“.
+/// „Zahlung erfassen“: heute ganz bezahlt oder ein anderer Betrag oder Tag; danach gibt es noch „Rückgängig“.
 private struct PaidQuestionDialog: ViewModifier {
     @Binding var question: PaidQuestion?
-    /// Heute bezahlt; `true` = mit Skonto.
-    let today: (PaidQuestion, Bool) -> Void
+    let today: (PaidQuestion) -> Void
     let other: (PaidQuestion) -> Void
 
     func body(content: Content) -> some View {
         content.confirmationDialog(question?.title ?? "", isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }),
                                    titleVisibility: .visible, presenting: question) { asked in
-            if let cents = asked.skontoPayCents { Button(T("pay.skonto.today", cents.euro.unbroken)) { today(asked, true) } }
-            Button(T("pay.confirm.today")) { today(asked, false) }
+            Button(T("pay.confirm.today")) { today(asked) }
             Button(T("pay.confirm.other")) { other(asked) }
             Button(T("common.cancel"), role: .cancel) {}
         }
     }
 }
 
-/// Anderer Betrag oder Tag: das Blatt „Zahlung erfassen“. Ist damit alles bezahlt, folgt „… hat bezahlt.“, sobald es zu ist.
-private struct PartPaymentSheet: ViewModifier {
+/// Das Blatt „Zahlung erfassen“ über Liste oder Rechnung. Ist damit alles bezahlt, folgt „… hat bezahlt.“, sobald es zu ist.
+struct PartPaymentSheet: ViewModifier {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Binding var id: UUID?
@@ -395,9 +395,10 @@ private struct PartPaymentSheet: ViewModifier {
             navigator.celebrate(savedID, in: store)
         }) { target in
             if let doc = store.document(target.id) {
-                PaymentSheet(doc: doc) { payment in
-                    store.addPayment(payment, to: target.id)
-                    savedID = target.id
+                PaymentSheet(doc: doc) { payments in
+                    store.setPayments(payments, of: target.id)
+                    // Nur neues Geld wird gefeiert, nicht ein nachträglich anerkannter Rest.
+                    if payments.count > doc.payments.count { savedID = target.id }
                 }
             }
         }
@@ -422,8 +423,8 @@ private struct SendSheet: ViewModifier {
 extension View {
     func sendSheet(_ id: Binding<UUID?>) -> some View { modifier(SendSheet(id: id)) }
 
-    func paidQuestion(_ question: Binding<PaidQuestion?>, today: @escaping (PaidQuestion, Bool) -> Void,
-                      other: @escaping (PaidQuestion) -> Void) -> some View {
+    fileprivate func paidQuestion(_ question: Binding<PaidQuestion?>, today: @escaping (PaidQuestion) -> Void,
+                                  other: @escaping (PaidQuestion) -> Void) -> some View {
         modifier(PaidQuestionDialog(question: question, today: today, other: other))
     }
 }

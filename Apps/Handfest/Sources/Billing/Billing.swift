@@ -547,20 +547,17 @@ enum Numbering {
     }
 
     /// Zählt das eigene Format des Betriebs weiter: „2026/17“ → „2026/18“, im neuen Jahr „2027/1“. `lastYear` ist das Jahr des
-    /// Dokuments mit der Nummer `last`. `nil`, wenn sich darin nichts zählen lässt.
-    static func next(after last: String, lastYear: Int, year: Int, existing: [String]) -> String? {
+    /// Dokuments mit der Nummer `last`, `yearGroup` die Stelle der Zahl, die das Jahr ist (sonst die erste mögliche).
+    /// `nil`, wenn sich darin nichts zählen lässt.
+    static func next(after last: String, lastYear: Int, year: Int, existing: [String], yearGroup: Int? = nil) -> String? {
         let last = last.trimmingCharacters(in: .whitespacesAndNewlines)
         let groups = digitGroups(in: last)
         guard !groups.isEmpty else { return nil }
-        // Jahr: vierstellig oder, wenn es das nicht gibt, zweistellig. Eine einzige Zahl ist immer der Zähler.
-        func yearIndex(_ digits: Int, _ matches: (Int) -> Bool) -> Int? {
-            groups.count < 2 ? nil : groups.firstIndex { last[$0].count == digits && (Int(last[$0]).map(matches) ?? false) }
-        }
-        let long = yearIndex(4) { abs($0 - lastYear) <= 1 }
-        let short = long == nil ? yearIndex(2) { $0 == lastYear % 100 } : nil
+        let possible = possibleYears(in: last, year: lastYear)
+        let yearGroup = yearGroup.flatMap { possible.contains($0) ? $0 : nil } ?? possible.first
+        let long = yearGroup.flatMap { last[groups[$0]].count == 4 ? $0 : nil }
         // Wer im Dezember schon „2027/1“ schreibt, bleibt im selben Jahr dabei.
         let year = year + (long.flatMap { Int(last[groups[$0]]) }.map { $0 - lastYear } ?? 0)
-        let yearGroup = long ?? short
         guard let counter = groups.indices.last(where: { $0 != yearGroup }), last[groups[counter]].count <= 15 else { return nil }
         func pattern(year text: String?) -> (head: String, tail: String) {
             var head = String(last[..<groups[counter].lowerBound]), tail = String(last[groups[counter].upperBound...])
@@ -584,6 +581,43 @@ enum Numbering {
         let width = (counters(pattern(year: nil)) + counters(target)).filter { $0.hasPrefix("0") }.map(\.count).max() ?? 1
         let number = String((counters(target).compactMap { Int($0) }.max() ?? 0) + 1)
         return target.head + String(repeating: "0", count: max(0, width - number.count)) + number + target.tail
+    }
+
+    /// Stellen, an denen das Jahr stehen kann: vierstellig oder, wenn es das nicht gibt, zweistellig. Eine einzige Zahl ist
+    /// immer der Zähler.
+    private static func possibleYears(in number: String, year: Int) -> [Int] {
+        let groups = digitGroups(in: number)
+        guard groups.count > 1 else { return [] }
+        func places(_ digits: Int, _ matches: (Int) -> Bool) -> [Int] {
+            groups.indices.filter { number[groups[$0]].count == digits && (Int(number[groups[$0]]).map(matches) ?? false) }
+        }
+        let candidates = [places(4) { $0 == year }, places(4) { abs($0 - year) == 1 }, places(2) { $0 == year % 100 }]
+        return candidates.first { !$0.isEmpty } ?? []
+    }
+
+    /// Wo in `number` das Jahr steht. Kommen mehrere Zahlen in Frage („26/26“), entscheiden die früheren Nummern im selben
+    /// Format, die jüngste zuerst: Nach „25/26“ steht das Jahr hinten. Mehrere Stellen heißt: nicht zu unterscheiden.
+    static func yearGroups(in number: String, year: Int, earlier: [(number: String, year: Int)]) -> [Int] {
+        let number = number.trimmingCharacters(in: .whitespacesAndNewlines)
+        let possible = possibleYears(in: number, year: year)
+        guard possible.count > 1 else { return possible }
+        let format = shape(number)
+        for old in earlier.reversed() where shape(old.number) == format {
+            let same = possibleYears(in: old.number.trimmingCharacters(in: .whitespacesAndNewlines), year: old.year).filter(possible.contains)
+            if same.count == 1 { return same }
+        }
+        return possible
+    }
+
+    /// Das Format ohne die Zahlen selbst: „26/017“ → „#/#“.
+    static func shape(_ number: String) -> String {
+        let text = number.trimmingCharacters(in: .whitespacesAndNewlines)
+        var result = "", rest = text.startIndex
+        for group in digitGroups(in: text) {
+            result += String(text[rest..<group.lowerBound]) + "#"
+            rest = group.upperBound
+        }
+        return result + String(text[rest...])
     }
 
     private static func digitGroups(in text: String) -> [Range<String.Index>] {

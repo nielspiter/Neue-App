@@ -153,7 +153,7 @@
 "overview.title" = "Panoramica";
 "overview.open" = "Da incassare";
 "overview.overdue" = "Di cui scaduto";
-"overview.paidYear" = "Incassato quest’anno";
+"overview.paidYear" = "Incassato quest’anno (per data di pagamento)";
 "overview.footer" = "Solo a scopo informativo, non è contabilità.";
 "overview.invoices" = "Fatture";
 "overview.offers" = "Preventivi";
@@ -362,11 +362,11 @@
 "due.notice" = "%@ scade oggi. Inviare un sollecito?";
 "due.toggle" = "Avviso alla scadenza";
 "due.footer" = "Una notifica alle 9 il giorno della scadenza, senza importo né nome del cliente.";
-"csv.header" = "Numero;Tipo;Data;Data prestazione;Scadenza;Cliente;Partita IVA cliente;Imponibile;IVA;Totale;Pagato;Da incassare;Stato;Inviata il;Pagata il;Sconto imponibile;Sconto IVA;Sconto per aliquota (imponibile + IVA)";
+"csv.header" = "Numero;Tipo;Data fattura;Data prestazione;Scadenza;Cliente;Partita IVA cliente;Imponibile;IVA;Totale;Pagato;Da incassare;Stato;Inviata il;Pagata il;Sconto imponibile;Sconto IVA;Sconto per aliquota (imponibile + IVA)";
 "csv.title" = "Per il commercialista";
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
-"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate. Si apre in Excel o Numbers.";
+"csv.footer" = "Tutte le fatture inviate dell’anno con importi e pagamenti, senza bozze. Le fatture di saldo riportano solo il residuo dopo gli acconti, gli storni in negativo. Gli sconti cassa concessi sono in colonne separate. L’anno segue la data della fattura, non la data di pagamento; i totali possono quindi differire dalla panoramica. Si apre in Excel o Numbers.";
 "status.cancelled" = "stornata";
 "row.cancels" = "Storno di %@";
 "pdf.title.storno" = "Nota di credito";
@@ -657,8 +657,6 @@
 "offer.kept.message" = "Per questo preventivo è già stato inviato un acconto: %@. Solo con il preventivo la fattura di saldo lo detrae. Potrà eliminarlo dopo lo storno dell’acconto.";
 
 /* Skonto beim Zahlungseingang */
-"pay.skonto.today" = "Oggi con sconto: %@";
-"pay.skonto.fill" = "Importo con sconto: %@";
 "pay.skonto.ask" = "Accettare il resto come sconto?";
 "pay.skonto.ask.message" = "Mancano %1$@. Lo sconto concordato era del %2$@ %% fino al %3$@.";
 "pay.skonto.accept" = "Accetta come sconto";
@@ -667,6 +665,14 @@
 "pay.receivedSkonto" = "Pagato con sconto il %@";
 "row.paidSkonto" = "pagata con sconto il %@";
 "status.paidSkonto" = "pagata con sconto";
-"overview.skonto" = "Sconti concessi quest’anno";
+"overview.skonto" = "Sconti concessi quest’anno (per data di pagamento)";
 "overview.skonto.net" = "Di cui imponibile (%@)";
 "overview.skonto.tax" = "Di cui IVA (%@)";
+"pay.how" = "Quanto è stato pagato?";
+"pay.how.full" = "Importo intero: %@";
+"pay.how.skonto" = "Con sconto: %@";
+"pay.how.other" = "Altro importo";
+"pay.how.terms" = "Concordato: sconto del %1$@ %% per pagamento entro il %2$@. Controlli la data di pagamento.";
+"number.ask" = "Come proseguono i Suoi numeri?";
+"number.ask.message" = "In %@ non si capisce quale numero sia l’anno. La risposta vale anche in seguito.";
+"number.ask.option" = "Continua con %@";

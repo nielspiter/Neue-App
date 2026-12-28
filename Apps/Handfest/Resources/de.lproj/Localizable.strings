@@ -153,7 +153,7 @@
 "overview.title" = "Übersicht";
 "overview.open" = "Noch offen";
 "overview.overdue" = "Davon überfällig";
-"overview.paidYear" = "Eingegangen dieses Jahr";
+"overview.paidYear" = "Eingegangen dieses Jahr (nach Zahltag)";
 "overview.footer" = "Nur zur Übersicht, keine Buchhaltung.";
 "overview.invoices" = "Rechnungen";
 "overview.offers" = "Angebote";
@@ -362,11 +362,11 @@
 "due.notice" = "%@ ist heute fällig. Erinnern?";
 "due.toggle" = "Bei Fälligkeit erinnern";
 "due.footer" = "Am Fälligkeitstag um 9 Uhr eine Mitteilung, ohne Betrag und Kundenname.";
-"csv.header" = "Nummer;Art;Datum;Leistungsdatum;Fällig am;Kunde;USt-IdNr. Kunde;Netto;Umsatzsteuer;Brutto;Bezahlt;Offen;Status;Gesendet am;Bezahlt am;Skonto netto;Skonto Umsatzsteuer;Skonto je Steuersatz (netto + Steuer)";
+"csv.header" = "Nummer;Art;Rechnungsdatum;Leistungsdatum;Fällig am;Kunde;USt-IdNr. Kunde;Netto;Umsatzsteuer;Brutto;Bezahlt;Offen;Status;Gesendet am;Bezahlt am;Skonto netto;Skonto Umsatzsteuer;Skonto je Steuersatz (netto + Steuer)";
 "csv.title" = "Für den Steuerberater";
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
-"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten. Öffnet in Excel oder Numbers.";
+"csv.footer" = "Alle gesendeten Rechnungen des Jahres mit Beträgen und Zahlungen, ohne Entwürfe. Schlussrechnungen stehen nur mit dem Rest nach den Abschlägen, Stornos mit Minus. Gewährter Skonto steht in eigenen Spalten. Das Jahr gilt nach Rechnungsdatum, nicht nach Zahltag; deshalb können die Summen von der Übersicht abweichen. Öffnet in Excel oder Numbers.";
 "status.cancelled" = "storniert";
 "row.cancels" = "Storno zu %@";
 "pdf.title.storno" = "Stornorechnung";
@@ -657,8 +657,6 @@
 "offer.kept.message" = "Zu diesem Angebot ist schon ein Abschlag gesendet: %@. Nur mit dem Angebot zieht die Schlussrechnung ihn ab. Löschen geht erst, wenn der Abschlag storniert ist.";
 
 /* Skonto beim Zahlungseingang */
-"pay.skonto.today" = "Heute mit Skonto: %@";
-"pay.skonto.fill" = "Betrag mit Skonto: %@";
 "pay.skonto.ask" = "Rest als Skonto anerkennen?";
 "pay.skonto.ask.message" = "Es fehlen %1$@. Vereinbart waren %2$@ %% Skonto bis %3$@.";
 "pay.skonto.accept" = "Als Skonto anerkennen";
@@ -667,6 +665,14 @@
 "pay.receivedSkonto" = "Bezahlt mit Skonto am %@";
 "row.paidSkonto" = "bezahlt mit Skonto %@";
 "status.paidSkonto" = "bezahlt mit Skonto";
-"overview.skonto" = "Gewährter Skonto dieses Jahr";
+"overview.skonto" = "Gewährter Skonto dieses Jahr (nach Zahltag)";
 "overview.skonto.net" = "Davon netto (%@)";
 "overview.skonto.tax" = "Davon Umsatzsteuer (%@)";
+"pay.how" = "Wie viel wurde bezahlt?";
+"pay.how.full" = "Voller Betrag: %@";
+"pay.how.skonto" = "Mit Skonto: %@";
+"pay.how.other" = "Anderer Betrag";
+"pay.how.terms" = "Vereinbart: %1$@ %% Skonto bei Zahlung bis %2$@. Bitte prüfen Sie den Zahltag.";
+"number.ask" = "Wie geht es mit den Nummern weiter?";
+"number.ask.message" = "In %@ lässt sich nicht erkennen, welche Zahl das Jahr ist. Die Antwort gilt auch für später.";
+"number.ask.option" = "Weiter mit %@";

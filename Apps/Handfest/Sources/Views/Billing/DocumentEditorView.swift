@@ -29,10 +29,10 @@ struct DocumentEditorView: View {
     @State private var partialTooMuch = false
     /// Das Angebot bleibt, weil es einen gesendeten Abschlag gibt.
     @State private var showKept = false
-    /// Beim Öffnen von „Zahlungen“ gemerkt: War schon alles bezahlt?
-    @State private var paidBefore: Bool?
-    /// „Als bezahlt markieren“ innerhalb der Skontofrist: erst fragen, welcher Betrag kam.
-    @State private var askPaid: PaidQuestion?
+    /// Beim Öffnen von „Zahlungen“ gemerkt, wenn noch etwas offen war: wie viele Zahlungen es gab.
+    @State private var paymentsBefore: Int?
+    /// „Als bezahlt markieren“ bei vereinbartem Skonto: erst fragen, wie viel kam und wann.
+    @State private var payingID: UUID?
 
     var body: some View {
         Group {
@@ -55,6 +55,7 @@ struct DocumentEditorView: View {
             case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { showSend = true }
             case "pdf", "pdfFinal", "pdfStorno": panel = .preview
             case "measure": panel = .measure
+            case "skonto": payingID = documentID
             default: break
             }
         }
@@ -136,13 +137,13 @@ struct DocumentEditorView: View {
                 }
             }
         }
-        .sheet(item: $panel, onDismiss: { celebrateIfPaid(value) }) { panelView($0, doc) }
-        .paidQuestion($askPaid, today: { _, withSkonto in
-            recordPaid(value, withSkonto: withSkonto)
-        }, other: { _ in
-            paidBefore = false
-            panel = .payments
-        })
+        .sheet(item: $panel, onDismiss: {
+            celebrateIfPaid(value)
+            navigator.askNumberIfNeeded(store)
+        }) { panelView($0, doc) }
+        .modifier(PartPaymentSheet(id: $payingID))
+        // Das Blatt sichert selbst; hier den neuen Stand holen, bevor ein alter ihn überschreibt.
+        .onChange(of: payingID) { _, new in if new == nil { reload() } }
         .navigationDestination(isPresented: $showSend) {
             SendView(documentID: value.id)
         }
@@ -222,23 +223,21 @@ struct DocumentEditorView: View {
 
     /// Der beste Moment: Die Seite „… hat bezahlt.“ legt sich darüber.
     private func markPaid(_ value: BillingDocument) {
-        if value.skontoOffer(on: .now) != nil {
-            askPaid = PaidQuestion(doc: value, name: value.customer.name.isEmpty ? T("doc.noCustomer") : value.customer.name)
-        } else {
-            recordPaid(value, withSkonto: false)
+        if value.openSkonto != nil {
+            payingID = value.id
+            return
         }
-    }
-
-    private func recordPaid(_ value: BillingDocument, withSkonto: Bool) {
-        store.markPaid(value.id, withSkonto: withSkonto)
+        store.markPaid(value.id)
         reload()
         navigator.celebrate(value.id, in: store)
     }
 
     /// Unter „Zahlungen“ ganz bezahlt: dieselbe Seite, sobald das Blatt zu ist. `before` ist der Stand davor.
     private func celebrateIfPaid(_ before: BillingDocument) {
-        guard paidBefore == false else { return }
-        paidBefore = nil
+        guard let count = paymentsBefore else { return }
+        paymentsBefore = nil
+        // Nur neues Geld wird gefeiert, nicht ein nachträglich anerkannter Rest oder ein geänderter Tag.
+        guard let now = store.document(before.id), now.payments.count > count else { return }
         navigator.celebrate(before.id, in: store)
     }
 
@@ -406,7 +405,7 @@ struct DocumentEditorView: View {
         }
         if value.kind.isInvoice, value.cancelsNumber == nil, value.cancelledByNumber == nil {
             FormRow(action: {
-                paidBefore = store.status(of: value) == .paid
+                paymentsBefore = store.status(of: value) == .paid ? nil : value.payments.count
                 panel = .payments
             }, minHeight: 53) {
                 DetailLine(title: T("pay.title"), detail: value.payments.isEmpty ? "" : value.paidCents.euro)
@@ -696,14 +695,21 @@ struct DocumentDetailsSheet: View {
 struct PaymentsView: View {
     @Binding var doc: BillingDocument
     @State private var showPayment = false
-    @State private var askPaid: PaidQuestion?
+
+    /// Der Zahltag lässt sich auch später noch ändern.
+    private func day(of payment: Payment) -> Binding<Date> {
+        Binding(get: { doc.payments.first { $0.id == payment.id }?.date ?? payment.date }, set: { new in
+            guard let index = doc.payments.firstIndex(where: { $0.id == payment.id }) else { return }
+            doc.payments[index].date = new
+        })
+    }
 
     var body: some View {
         Form {
             Section {
                 ForEach(doc.payments) { payment in
                     HStack {
-                        Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
+                        DatePicker(T("pay.date"), selection: day(of: payment), displayedComponents: .date).labelsHidden()
                         if !payment.note.isEmpty { Text(payment.note).foregroundStyle(Palette.muted) }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
@@ -723,11 +729,7 @@ struct PaymentsView: View {
                 if doc.sentAt != nil, doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
                     Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
                     Button(T("pay.full"), systemImage: "checkmark.circle") {
-                        if doc.skontoOffer(on: .now) != nil {
-                            askPaid = PaidQuestion(doc: doc, name: doc.number)
-                        } else {
-                            doc.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
-                        }
+                        if doc.openSkonto != nil { showPayment = true } else { doc.settle(withSkonto: false, on: .now) }
                     }
                 }
             } footer: {
@@ -740,18 +742,8 @@ struct PaymentsView: View {
         .navigationTitle(T("pay.title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPayment) {
-            PaymentSheet(doc: doc) { payment in
-                doc.payments.append(payment)
-            }
+            PaymentSheet(doc: doc) { doc.payments = $0 }
         }
-        .paidQuestion($askPaid, today: { _, withSkonto in
-            let day = Date.now
-            if withSkonto, let offer = doc.skontoOffer(on: day) {
-                doc.payments.append(Payment(date: day, amountCents: offer.payCents, skontoCents: offer.skontoCents))
-            } else {
-                doc.payments.append(Payment(date: day, amountCents: doc.totals.dueCents))
-            }
-        }, other: { _ in showPayment = true })
     }
 }
 
@@ -1055,22 +1047,50 @@ struct ArticlePicker: View {
     }
 }
 
-/// Zahlung erfassen (auch Teilzahlung). In der Skontofrist steht der Betrag mit Abzug zum Antippen da; passt er genau, gilt die
-/// Rechnung als bezahlt mit Skonto. Fehlt sonst ein kleiner Rest, fragt das Blatt, ob er Skonto ist oder offen bleibt.
+/// Zahlung erfassen (auch Teilzahlung). War Skonto vereinbart, fragt das Blatt zuerst: voller Betrag, mit Skonto oder ein anderer
+/// Betrag, jeweils mit dem Zahltag. Nichts ist vorausgewählt. Fehlt bei einem anderen Betrag nur ein kleiner Rest, fragt es, ob er
+/// Skonto ist oder offen bleibt.
 struct PaymentSheet: View {
     @Environment(\.dismiss) private var dismiss
     let doc: BillingDocument
-    let onSave: (Payment) -> Void
+    /// Bekommt alle Zahlungen der Rechnung, wie sie danach sind.
+    let onSave: ([Payment]) -> Void
+    @State private var choice: Choice?
     @State private var amount = ""
     @State private var date = Date.now
+    /// Einen selbst gewählten Tag ändert das Blatt nicht mehr.
+    @State private var hasPickedDate = false
     @State private var note = ""
     /// Zahlung, bei der ein kleiner Rest fehlt.
     @State private var short: Payment?
 
+    enum Choice: Hashable { case full, skonto, other }
+
     private var dueCents: Int { doc.totals.dueCents }
 
+    /// Der eingetippte Betrag; ein leeres Feld heißt nur ohne Rückfrage „alles“.
+    private var typedCents: Int? {
+        if doc.openSkonto != nil, amount.trimmingCharacters(in: .whitespaces).isEmpty { return nil }
+        return Input.payment(amount, dueCents: dueCents)
+    }
+
+    /// Der Rest wird nur anerkannt, das Geld ist schon eingetragen: Einen Zahltag braucht es dann nicht.
+    private var isOnlyAccepting: Bool { choice == .skonto && doc.openSkonto == dueCents }
+
+    private var canSave: Bool {
+        if doc.openSkonto != nil, choice != .other { return choice != nil }
+        return typedCents != nil
+    }
+
     private func save() {
-        guard let cents = Input.payment(amount, dueCents: dueCents) else { return }
+        if doc.openSkonto != nil, let choice, choice != .other {
+            var paid = doc
+            paid.settle(withSkonto: choice == .skonto, on: date, note: note)
+            onSave(paid.payments)
+            dismiss()
+            return
+        }
+        guard let cents = typedCents else { return }
         var payment = Payment(date: date, amountCents: cents, note: note)
         switch doc.skontoOutcome(paying: cents, on: date) {
         case .ask:
@@ -1085,26 +1105,49 @@ struct PaymentSheet: View {
     }
 
     private func finish(_ payment: Payment) {
-        onSave(payment)
+        onSave(doc.payments + [payment])
         dismiss()
+    }
+
+    private func question(_ skonto: Int) -> some View {
+        Section {
+            Picker(T("pay.how"), selection: $choice) {
+                Text(T("pay.how.full", dueCents.euro)).tag(Choice?.some(.full))
+                Text(skonto == dueCents ? T("pay.skonto.acceptRest", skonto.euro) : T("pay.how.skonto", (dueCents - skonto).euro)).tag(Choice?.some(.skonto))
+                Text(T("pay.how.other")).tag(Choice?.some(.other))
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text(T("pay.how"))
+        } footer: {
+            if let terms = doc.skonto {
+                Text(T("pay.how.terms", terms.percentText, ScalePen.shortDate(terms.lastDay(from: doc.issueDate))))
+            }
+        }
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                HStack {
-                    Text(T("pay.amount"))
-                    Spacer()
-                    TextField(Input.text(cents: dueCents), text: $amount)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                    Text("€")
+                if let skonto = doc.openSkonto { question(skonto) }
+                if doc.openSkonto == nil || choice == .other {
+                    HStack {
+                        Text(T("pay.amount"))
+                        Spacer()
+                        TextField(doc.openSkonto == nil ? Input.text(cents: dueCents) : Input.text(cents: 0), text: $amount)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                        Text("€")
+                    }
                 }
-                if let offer = doc.skontoOffer(on: date) {
-                    Button(T("pay.skonto.fill", offer.payCents.euro)) { amount = Input.text(cents: offer.payCents) }
+                if !isOnlyAccepting {
+                    DatePicker(T("pay.date"), selection: Binding(get: { date }, set: { date = $0; hasPickedDate = true }), displayedComponents: .date)
+                    TextField(T("pay.note"), text: $note)
                 }
-                DatePicker(T("pay.date"), selection: $date, displayedComponents: .date)
-                TextField(T("pay.note"), text: $note)
+            }
+            .onChange(of: choice) { _, new in
+                if !hasPickedDate { date = new == .skonto ? doc.suggestedSkontoDay(today: .now) : .now }
             }
             .navigationTitle(T("pay.add"))
             .navigationBarTitleDisplayMode(.inline)
@@ -1114,7 +1157,7 @@ struct PaymentSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) { save() }
-                    .disabled(Input.payment(amount, dueCents: dueCents) == nil)
+                    .disabled(!canSave)
                 }
             }
             .alert(T("pay.skonto.ask"), isPresented: Binding(get: { short != nil }, set: { if !$0 { short = nil } }), presenting: short) { payment in
