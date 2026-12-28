@@ -4,13 +4,13 @@
 
 ## Prüflauf
 - **GitHub:** Prüfzweig `claude/pruef-wandklar1`, Commit `8d407d2e300a2a1640fe1e763e6ecc21d23e244d`, App-Stand wie oben, macos-26-intel, nur Wandklar.
-  - **Bau und Tests: Lauf 52193826574**, @@CI@@
-  - **Voller Fotosatz: @@FOTOS@@**
+  - **Bau und Tests: Lauf 52193826574**, gestartet. „Übersetzungen und Proxy“ grün, „App bauen“ läuft; Ergebnis steht aus.
+  - **Voller Fotosatz: Lauf 52193953875**, gestartet, Planung läuft. Fotos noch nicht da und nicht angesehen.
   - Zeitgrenze 150 Minuten gilt für die Fotos; `ci.yml` hatte für den Bau keine eigene Grenze.
-- **Linux (nur Regeln, Modelle, Texte, reine Logik, mit Ersatz für SwiftData):** 62 Tests, 0 Fehler. @@LINUX@@
+- **Linux (nur Regeln, Modelle, Texte, reine Logik, mit Ersatz für SwiftData):** 62 Tests, 0 Fehler. Das sind 62 von 101 Testfunktionen; die übrigen 39 (ganze Dateien DataSheet, Language, Reminder sowie einzelne mit SwiftUI, SwiftData oder Kern) liefen nicht.
 - **Oberfläche: nicht übersetzt.** Alle Swift-Dateien sind nur auf Schreibfehler (Syntax) geprüft und der Diff ist gelesen. Ob sie baut, zeigt erst der Lauf oben.
 - `scripts/check_strings.py`: Übersetzungen OK.
-- **Gegenprobe:** Der alte Stand lässt sich mit den neuen Tests nicht übersetzen. Stattdessen habe ich die Korrektur einzeln wieder ausgebaut: N2, N3, N4 (zwei Stellen), N5, N6, N8 und N9 machen die Tests dann rot. Für N1, N7 und N10 ist die Gegenprobe nicht gelaufen.
+- **Gegenprobe:** Der alte Stand lässt sich mit den neuen Tests nicht übersetzen. Stattdessen habe ich die Korrektur einzeln wieder ausgebaut: N2, N3, N4 (zwei Stellen), N5, N6, N8 und N9 machen die Tests dann rot. Für N1, N7, N10 und die kleinen Punkte ist die Gegenprobe nicht gelaufen.
 
 ## Je Punkt
 | Nr. | Änderung | Test |
@@ -24,7 +24,7 @@
 | N7 | Ein Folgefoto je Befund frei, eigener Ablauf über dem alten Befund; der alte bleibt offen und zählt für die Schutzregeln weiter. | `testRequestedPhotoIsFree` (prüft nur den Schalter, der im Kern Zähler und Bezahlseite abstellt) |
 | N8 | Bei gesperrter Anleitung fehlt der Vorschlag, die Entscheidung geht mit der Rückfrage mit, und vor der Antwort steht „Die App rät: nicht selbst entfernen.“ Datenblatt und Datenschutzseite ergänzt. | `testBlockedSpotDoesNotSuggestRemoval`, `testQuestionCarriesTheDecision` (nur Mac) |
 | N9 | Fotos unverzerrt, das höchste der Zeile bestimmt den Abstand. | `testPDFKeepsProportionsAndRowsDoNotOverlap` |
-| N10 | C617.1 ergänzt. | `testPrivacyFileNamesBothReasons` (nur Mac) |
+| N10 | C617.1 ergänzt. | `testPrivacyFileNamesBothReasons` |
 | K1 | Fester Satz zu FFP2-Maske, Handschuhen und Schutzbrille an erster Stelle. | `testGearIsAlwaysNamed` |
 | K2 | `services` im Datenblatt; Test mit dem Aufbau wie in der App. | `testServicesNameTheConsentedServiceOnly` (nur Mac) |
 | K3 | Fachleute nötig heißt mindestens „Bald handeln“; „Jetzt handeln“ heißt immer Fachleute. | `testUrgencyNeverContradictsProfessionals` |
