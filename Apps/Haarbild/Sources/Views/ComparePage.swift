@@ -76,8 +76,8 @@ struct ComparePage: View {
                             Text(sentence(pair)).font(.body).foregroundStyle(Ink.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
-                            if showsSlowNote(pair, zone) {
-                                Text(T("slow.note")).font(.body).foregroundStyle(Ink.text)
+                            ForEach(notes(pair, zone), id: \.self) { note in
+                                Text(note).font(.body).foregroundStyle(Ink.text)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.top, 10)
                             }
@@ -139,15 +139,14 @@ struct ComparePage: View {
         return trend == .up || trend == .down
     }
 
-    /// Derselbe Zusatz wie im Ergebnis, solange zwischen den beiden noch nichts sicher erkennbar sein kann.
-    private func showsSlowNote(_ pair: Pair, _ zone: HairZone) -> Bool {
-        let verdict: HairMath.Verdict
-        switch trend(pair, zone) {
-        case .stable: verdict = .unchanged
-        case .unsure: verdict = .pending
-        default: return false
-        }
-        return HairMath.showsSlowNote(verdict, appointments: HairMath.state(of: pair.after, in: checks)?.appointments ?? 0)
+    /// Dieselben Zusätze wie im Ergebnis.
+    private func notes(_ pair: Pair, _ zone: HairZone) -> [String] {
+        StoryNotes.pair(trend(pair, zone), appointments: HairMath.state(of: pair.after, in: checks)?.appointments ?? 0,
+                        isApart: HairMath.isApartPair(pair.before, pair.after, zone: zone, in: checks))
+    }
+
+    private func isStrong(_ pair: Pair, _ zone: HairZone) -> Bool {
+        HairMath.isStrongPair(pair.before, pair.after, zone: zone, in: checks)
     }
 
     private func choose(before: HairCheck, after: HairCheck) {
@@ -180,7 +179,7 @@ struct ComparePage: View {
         }
         switch trend(pair, zone) {
         case .up: return T("verdict.zone.denser", zone.title)
-        case .down: return T("verdict.zone.thinner", zone.title)
+        case .down: return T(isStrong(pair, zone) ? "verdict.zone.thinner.strong" : "verdict.zone.thinner", zone.title)
         case .stable: return T("verdict.unchanged")
         case .unsure: return T("verdict.pending")
         case nil: return zone.title
@@ -202,11 +201,11 @@ struct ComparePage: View {
         guard let pair = self.pair(zone) else { return ZoneTile(zone: zone, level: T("result.missing")) }
         let old = HairMath.heldLevels(of: pair.before, in: checks)[zone]
         let new = HairMath.heldLevels(of: pair.after, in: checks)[zone]
-        let change = HairWords.pairChange(old: old, new: new, trend: trend(pair, zone))
+        let change = HairWords.pairChange(old: old, new: new, trend: trend(pair, zone), strong: isStrong(pair, zone))
         return ZoneTile(zone: zone, before: pair.before.zoneImage(zone), after: pair.after.zoneImage(zone), joined: pair.isReliable,
                         change: change,
                         step: pair.after.isImported ? nil : new,
                         level: pair.after.isImported ? nil : new?.label,
-                        note: old == new ? nil : HairWords.note(old: old, new: new, trend: trend(pair, zone)))
+                        note: old == new ? nil : HairWords.note(old: old, new: new, trend: trend(pair, zone), strong: isStrong(pair, zone)))
     }
 }

@@ -354,7 +354,8 @@ struct HairResultView: View {
     private func tiles(_ story: HairMath.Story) -> [ZoneTile] {
         HairZone.allCases.map { zone in
             let image = newImage(zone)
-            let change = HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone])
+            let change = HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone],
+                                          strong: story.change.strong.contains(zone))
             // Oben steht nur die Veränderung, die Dichte weiter unten. Gibt es keinen Vergleich, ist die Dichte die Antwort.
             let level: String? = change == nil ? story.levels[zone]?.label ?? T("zone.notVisible") : nil
             return ZoneTile(zone: zone, before: image == nil ? nil : story.previousCheck?.zoneImage(zone), after: image,

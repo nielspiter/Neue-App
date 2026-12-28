@@ -36,7 +36,7 @@ heute-kein-vergleich -shotStage 2 -seedDemo YES -startTab today -seedRestarts YE
 verlauf-kein-vergleich -shotStage 2 -seedDemo YES -startTab timeline -seedRestarts YES
 einzelner-check-kein-vergleich -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES -seedRestarts YES
 heute-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES
-verlauf-etwas-lichter -shotStage 2 -seedDemo YES -seedThinner YES -startTab timeline
+verlauf-deutlich-lichter -shotStage 2 -seedDemo YES -seedThinner YES -startTab timeline
 ich-stand -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage progress
 heute-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES
 einzelner-check -shotStage 2 -seedDemo YES -startTab timeline -shotDetail YES
@@ -97,7 +97,7 @@ light
 zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 03-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-z1-etwas-lichter -shotStage 2 -seedDemo YES -seedThinner YES -shotScan YES
+z1-deutlich-lichter -shotStage 2 -seedDemo YES -seedThinner YES -shotScan YES
 gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
 pl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language pl

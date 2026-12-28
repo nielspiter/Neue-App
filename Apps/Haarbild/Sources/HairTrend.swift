@@ -25,6 +25,9 @@ extension HairMath {
     /// Sprung gleich nach dem Startbild: Das erste Foto allein ist ein schwacher Bezug, deshalb nur bei einem sehr großen Unterschied.
     /// Alles darunter bleibt offen und wird genannt (`Track.isStartApart`).
     static let startProof = (checks: 3, mean: 5.5)
+    /// Ab diesem Abstand heißt es „deutlich lichter“, darunter „etwas lichter“.
+    static let strongLoss = 3.0
+    static func isStrongLoss(_ change: Double) -> Bool { change <= -strongLoss + 0.001 }
     /// Ab so vielen sicheren Checks kann Haarbild überhaupt etwas melden.
     static let firstVerdict = 4
 
@@ -38,7 +41,7 @@ extension HairMath {
         let anchor: Double
         /// Der letzte Termin weicht ab, bestätigt ist aber noch nichts.
         let isPending: Bool
-        /// Nur das Startbild passt nicht zu allen Checks danach: Haar oder Foto, das lässt sich nicht unterscheiden.
+        /// Das Startbild weicht vom Mittel aller Checks danach ab: Haar oder Foto, das lässt sich nicht unterscheiden.
         let isStartApart: Bool
         let level: DensityLevel
 
@@ -72,8 +75,10 @@ extension HairMath {
         let isPending = trend == .stable && values.count > 1
             && (Self.trend(latest - reference) != .stable
                 || (fromStart != .stable && (values.count == 2 || Self.trend(before - start) == fromStart)))
-        let jumps = Set(values.dropFirst().map { Self.trend($0 - start) })
-        let isStartApart = trend == .stable && values.count >= firstVerdict && jumps.count == 1 && jumps != [.stable]
+        // Am Mittel gemessen: Ein einzelner höherer Wert darf einen Sprung nicht verdecken.
+        let later = values.dropFirst()
+        let isStartApart = trend == .stable && values.count >= firstVerdict
+            && Self.trend(later.reduce(0, +) / Double(later.count) - start) != .stable
         let first = DensityLevel(start), now = DensityLevel(anchor)
         let level = trend == .down ? min(first, now) : trend == .up ? max(first, now) : first
         return Track(reference: reference, trend: trend, anchor: anchor, isPending: isPending, isStartApart: isStartApart, level: level)
@@ -193,7 +198,9 @@ extension HairMath {
             guard let track = tracks[zone], let own = entry.analysis.density(zone) else { continue }
             // Weicht die Gegenprobe vom Foto weniger Tage vorher ab, liegt es an der Aufnahme: ebenfalls unsicher.
             let differs = probed[zone].map { trend(own - $0) != .stable } ?? false
-            trends[zone] = track.isPending || (track.trend == .stable && differs) ? .unsure : track.trend
+            // Dasselbe, wenn das Startbild von allem danach abweicht: Dann ist „kein Unterschied“ nicht belegt.
+            let isOpen = track.isPending || track.isStartApart || (track.trend == .stable && differs)
+            trends[zone] = isOpen ? .unsure : track.trend
         }
         let changed = seen.filter { trends[$0] == .up || trends[$0] == .down }
         guard var strongest = changed.first else {
@@ -206,8 +213,10 @@ extension HairMath {
             if new > best || (new == best && size(zone) < 0 && size(strongest) > 0) { strongest = zone }
         }
         let isDown = size(strongest) < 0
+        let strong = Set(changed.filter { isStrongLoss(size($0)) })
         let everywhere = seen.count > 1 && changed.count == seen.count && changed.allSatisfy { (size($0) < 0) == isDown }
-        return Change(verdict: isDown ? .thinner : .denser, zone: everywhere ? nil : strongest, trends: trends)
+        return Change(verdict: isDown ? .thinner : .denser, zone: everywhere ? nil : strongest, trends: trends,
+                      strong: strong, isStrong: strong.contains(strongest))
     }
 
     // MARK: Ein Check mit seiner Geschichte
@@ -250,10 +259,12 @@ extension HairMath {
         var isInterrupted = false
         /// So viele Checks in Folge waren zu unsicher.
         var unsureInRow = 0
-        /// In mindestens einem Bereich weicht nur das Startbild von allen späteren Checks ab.
+        /// In mindestens einem Bereich weicht das Startbild vom Mittel aller späteren Checks ab.
         var isStartApart = false
+        /// In mindestens einem Bereich ist „lichter“ bestätigt, auch wenn dieses Foto unsicher ist oder ein anderer Bereich dichter wurde.
+        var isThinner = false
         /// Allererstes Startbild mit seinen Stufen, wenn seither neu begonnen wurde: bei jeder Unterbrechung, sonst nur, wenn es jetzt
-        /// in einem Bereich deutlich lichter aussieht. So verschwindet kein Rückgang hinter einem neuen Startbild.
+        /// in einem Bereich um mindestens drei Punkte lichter aussieht. Weniger liegt oft am Foto. So verschwindet kein Rückgang hinter einem neuen Startbild.
         var origin: Origin?
 
         struct Origin {
@@ -301,7 +312,7 @@ extension HairMath {
         if entry.counts, let first, let begin = state.start, begin > first {
             let isLower = HairZone.allCases.contains { zone in
                 guard let old = earlier[first].entry.analysis.density(zone), let track = state.tracks[zone] else { return false }
-                return trend(track.anchor - old) == .down
+                return isStrongLoss(track.anchor - old)
             }
             if isLower { origin = Story.Origin(date: earlier[first].check.date, levels: all[first].levels) }
         }
@@ -318,7 +329,8 @@ extension HairMath {
         return Story(levels: state.levels, previous: old.map { all[$0].levels } ?? [:], change: state.change,
                      previousCheck: shown.map { earlier[$0].check }, startCheck: isFirst ? nil : start.map { earlier[$0].check },
                      startsNew: entry.startsNew && entry.counts, appointments: state.appointments, unsureInRow: state.unsureInRow,
-                     isStartApart: entry.counts && state.tracks.values.contains(where: \.isStartApart), origin: origin)
+                     isStartApart: entry.counts && state.tracks.values.contains(where: \.isStartApart),
+                     isThinner: state.tracks.values.contains { $0.trend == .down }, origin: origin)
     }
 
     static func story(of check: HairCheck, in checks: [HairCheck]) -> Story? {
@@ -363,7 +375,20 @@ extension HairMath {
         guard before.isSure, after.isSure, let old = state(of: before, in: checks)?.tracks[zone],
               let new = state(of: after, in: checks)?.tracks[zone] else { return .unsure }
         let moved = trend(new.change - old.change)
-        return moved == .stable && (old.isPending || new.isPending) ? .unsure : moved
+        let isOpen = old.isPending || new.isPending || isApartPair(before, after, zone: zone, in: checks)
+        return moved == .stable && isOpen ? .unsure : moved
+    }
+
+    /// Ist das ältere das Startbild, von dem alle späteren Checks im Mittel abweichen? Dann ist auch hier „kein Unterschied“ nicht belegt.
+    static func isApartPair(_ before: HairCheck, _ after: HairCheck, zone: HairZone, in checks: [HairCheck]) -> Bool {
+        state(of: before, in: checks)?.appointments == 1 && state(of: after, in: checks)?.tracks[zone]?.isStartApart == true
+    }
+
+    /// Ist dieser Bereich zwischen den beiden Checks um mindestens drei Punkte lichter geworden?
+    static func isStrongPair(_ before: HairCheck, _ after: HairCheck, zone: HairZone, in checks: [HairCheck]) -> Bool {
+        guard pairTrend(before, after, zone: zone, in: checks) == .down, let old = state(of: before, in: checks)?.tracks[zone],
+              let new = state(of: after, in: checks)?.tracks[zone] else { return false }
+        return isStrongLoss(new.change - old.change)
     }
 
     /// Vorschlag für den Vergleich einer Zone: das älteste und das neueste Foto dieser Zone.

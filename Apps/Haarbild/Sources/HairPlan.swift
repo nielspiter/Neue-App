@@ -294,6 +294,10 @@ enum HairMath {
         var zone: HairZone?
         /// Richtung je Bereich, der beide Male im Bild war.
         var trends: [HairZone: Trend] = [:]
+        /// Bereiche, die um mindestens drei Punkte lichter geworden sind: „deutlich“ statt „etwas“.
+        var strong: Set<HairZone> = []
+        /// Die genannte Veränderung selbst ist so groß.
+        var isStrong = false
     }
 
     /// Urteil je Bereich, genannt wird die stärkste Veränderung. Bei Gleichstand geht „lichter“ vor.

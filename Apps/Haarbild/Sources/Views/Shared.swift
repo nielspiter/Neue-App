@@ -29,10 +29,10 @@ extension HairMath.Verdict {
 extension HairMath.Change {
     /// Das Urteil in einem Satz, mit dem Bereich, den es betrifft.
     var title: String {
-        guard let zone else { return verdict.title }
+        guard let zone else { return verdict == .thinner && isStrong ? T("verdict.thinner.strong") : verdict.title }
         switch verdict {
         case .denser: return T("verdict.zone.denser", zone.title)
-        case .thinner: return T("verdict.zone.thinner", zone.title)
+        case .thinner: return T(isStrong ? "verdict.zone.thinner.strong" : "verdict.zone.thinner", zone.title)
         default: return verdict.title
         }
     }
@@ -56,27 +56,30 @@ enum HairWords {
     }
 
     /// Dritte Zeile unter einem Bereich: frühere Stufe, Richtung oder „wie zuletzt“. `nil` ohne Vergleich.
-    static func note(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
+    static func note(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?, strong: Bool = false) -> String? {
         guard let trend, let old, let new else { return nil }
-        return old == new || trend == .unsure ? change(old: old, new: new, trend: trend) : T("zone.before", old.title)
+        return old == new || trend == .unsure ? change(old: old, new: new, trend: trend, strong: strong) : T("zone.before", old.title)
     }
 
-    /// Nur die Richtung: „etwas dichter“, „etwas lichter“ oder „wie zuletzt“. `nil` ohne Vergleich.
-    static func change(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
+    /// Nur die Richtung: „etwas dichter“, „etwas lichter“ (ab drei Punkten „deutlich lichter“) oder „wie zuletzt“. `nil` ohne Vergleich.
+    static func change(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?, strong: Bool = false) -> String? {
         guard let trend, old != nil, new != nil else { return nil }
         switch trend {
         case .up: return T("zone.denser")
-        case .down: return T("zone.thinner")
+        case .down: return T(strong ? "zone.thinner.strong" : "zone.thinner")
         case .stable: return T("zone.same")
         case .unsure: return T("zone.unsure")
         }
     }
 
     /// Wie `change`, aber für zwei frei gewählte Checks: „wie zuletzt“ wäre dort falsch, wenn das ältere nicht das letzte Foto ist.
-    static func pairChange(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
-        guard let text = change(old: old, new: new, trend: trend) else { return nil }
+    static func pairChange(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?, strong: Bool = false) -> String? {
+        guard let text = change(old: old, new: new, trend: trend, strong: strong) else { return nil }
         return trend == .stable ? T("zone.unchanged") : text
     }
+
+    /// Vor dem ersten Check: was gratis ist und dass erst der vierte Check einen sicheren Vergleich erlaubt.
+    static func startOffer(free: Int) -> String { T("reveal.price", free) + " " + T("paywall.honest") }
 
     /// Zahlen bis zwölf als Wort, wie im Satz. Polnisch behält Ziffern, dort hängt die Form am Fall.
     /// - Parameter feminine: Portugiesisch unterscheidet „dois“ und „duas“.
@@ -192,17 +195,54 @@ struct StoryNotes: View {
     let weakReason: String?
     let showsTreatment: Bool
 
+    /// Das Startbild weicht von den Checks danach ab, und ein Urteil dazu gibt es nicht.
+    private static func showsApart(_ story: HairMath.Story) -> Bool {
+        story.isStartApart && [.pending, .unchanged].contains(story.verdict)
+    }
+
+    /// Der eine Satz zur Hautarztpraxis: Ist weniger Haar bestätigt, steht er immer da; nach einem Sprung spricht er auch von plötzlichem Ausfall.
+    static func advice(_ story: HairMath.Story) -> String? {
+        if story.isThinner || story.verdict == .thinner { return T("thinner.care") }
+        if showsApart(story) { return T("apart.care") }
+        return HairMath.showsSlowNote(story) ? T("slow.note") : nil
+    }
+
+    /// Unter der Überschrift im Vergleich, mit denselben Worten wie im Ergebnis.
+    static func overview(_ story: HairMath.Story) -> [String] {
+        var lines: [String] = []
+        if story.isInterrupted { lines.append(T("interrupted.d")) }
+        if story.verdict == .pending { lines.append(T("verdict.pending.d")) }
+        if showsApart(story) { lines += [T("start.apart"), T("start.apart.fix")] }
+        if let text = story.originText { lines.append(text) }
+        if let advice = advice(story) { lines.append(advice) }
+        return lines
+    }
+
+    /// Unter zwei frei gewählten Checks: was „nicht sicher“ heißt und wann eine Hautarztpraxis hilft.
+    /// - Parameter isApart: Das ältere ist ein Startbild, das von allen späteren Checks abweicht.
+    static func pair(_ trend: HairMath.Trend?, appointments: Int, isApart: Bool = false) -> [String] {
+        switch trend {
+        case .down: return [T("thinner.care")]
+        case .unsure: return [T("verdict.pending.d"), T(isApart ? "apart.care" : "slow.note")]
+        case .stable: return HairMath.showsSlowNote(.unchanged, appointments: appointments) ? [T("slow.note")] : []
+        case .up, nil: return []
+        }
+    }
+
     static func lines(_ story: HairMath.Story, weakReason: String?, showsTreatment: Bool) -> [String] {
         var lines: [String] = []
         if let weakReason, story.verdict == .pending || (story.isInterrupted && story.unsureInRow > 0) { lines.append(weakReason) }
         if story.unsureInRow >= 2 { lines.append(T("weak.again")) }
-        // Steht das Startbild allein da, sagt „auch seit dem Startbild kein Unterschied“ das Falsche.
-        if story.isStartApart, story.verdict == .pending || story.verdict == .unchanged { lines.append(T("start.apart")) }
+        let isApart = showsApart(story)
+        if isApart { lines += [T("start.apart"), T("start.apart.fix")] }
         if let text = story.originText { lines.append(text) }
-        if story.verdict == .unchanged, story.appointments >= HairMath.firstVerdict, !story.isStartApart, let start = story.startCheck {
-            lines.append(T("result.sinceStart", start.date.dayMonth))
+        // Steht das Startbild allein da, sagt „auch seit dem Startbild kein Unterschied“ das Falsche.
+        if story.verdict == .unchanged, story.appointments >= HairMath.firstVerdict, !isApart, !story.isThinner, let start = story.startCheck {
+            lines.append(T(start.startsNew ? "result.sinceNewStart" : "result.sinceStart", start.date.dayMonth))
         }
-        if HairMath.showsSlowNote(story) { lines.append(T("slow.note")) }
+        // Liegt es am Startbild oder steht der Rat zur Aufnahme schon da, hilft dieser Tipp nicht.
+        if story.verdict == .pending, story.unsureInRow < 2, !isApart { lines.append(T("pending.tip")) }
+        if let advice = advice(story) { lines.append(advice) }
         if showsTreatment { lines.append(T("treat.keep")) }
         return lines
     }

@@ -71,16 +71,6 @@ struct TimelineScreen: View {
         }
     }
 
-    /// Was unter dem Urteil offen bleibt, mit denselben Worten wie im Ergebnis: keine Reihe, erstes Startbild, langsamer Rückgang.
-    private func notes(_ story: HairMath.Story) -> [String] {
-        var lines: [String] = []
-        if story.isInterrupted { lines.append(T("interrupted.d")) }
-        if story.isStartApart { lines.append(T("start.apart")) }
-        if let text = story.originText { lines.append(text) }
-        if HairMath.showsSlowNote(story) { lines.append(T("slow.note")) }
-        return lines
-    }
-
     @ViewBuilder private var page: some View {
         let story = strips.count > 1 ? strips.last.flatMap { HairMath.story(of: $0, in: checks) } : nil
         VStack(alignment: .leading, spacing: 10) {
@@ -92,9 +82,9 @@ struct TimelineScreen: View {
         }
         .padding(.horizontal, Ink.margin)
         grid
-        if let story, !notes(story).isEmpty {
+        if let story, !StoryNotes.overview(story).isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(notes(story), id: \.self) { Text($0).font(.body).foregroundStyle(Ink.text) }
+                ForEach(StoryNotes.overview(story), id: \.self) { Text($0).font(.body).foregroundStyle(Ink.text) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Ink.margin)

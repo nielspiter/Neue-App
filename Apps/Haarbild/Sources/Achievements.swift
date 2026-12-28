@@ -15,12 +15,12 @@ enum Achievements {
     }
 
     /// „Gleich geblieben“ sagt dasselbe wie das Urteil: mindestens sechs sichere Termine seit dem Startbild, nichts lichter
-    /// und auch nichts offen, was noch lichter werden könnte.
+    /// und auch nichts offen, was noch lichter werden könnte. Weicht das Startbild ab, ist „gleich“ nicht belegt.
     nonisolated static func isSteady(_ checks: [HairCheck]) -> Bool {
         guard let last = checks.filter(\.isSure).max(by: { $0.date < $1.date }),
               let state = HairMath.state(of: last, in: checks), state.appointments >= 6,
               state.change.verdict == .unchanged || state.change.verdict == .denser,
-              !state.tracks.values.contains(where: \.isPending),
+              !state.tracks.values.contains(where: { $0.isPending || $0.isStartApart }),
               let start = HairMath.story(of: last, in: checks)?.startCheck else { return false }
         return isSteady(from: HairMath.heldLevels(of: start, in: checks), to: state.levels)
             && !state.tracks.values.contains { $0.trend == .down }

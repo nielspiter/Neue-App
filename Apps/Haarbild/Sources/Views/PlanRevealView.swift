@@ -45,7 +45,7 @@ struct PlanRevealView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("reveal.sub", plan.rhythmWeeks)).font(.body).foregroundStyle(Ink.text)
                 if let text = plan.onsetNote() { DoctorNote(text: text).padding(.top, 24) }
-                Text(T("reveal.price", AppRecipe.freeChecks)).font(.subheadline).foregroundStyle(Ink.muted)
+                Text(HairWords.startOffer(free: AppRecipe.freeChecks)).font(.subheadline).foregroundStyle(Ink.muted)
                     .padding(.top, 14)
             }
             .fixedSize(horizontal: false, vertical: true)

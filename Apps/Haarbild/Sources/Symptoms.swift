@@ -4,6 +4,7 @@ import Foundation
 /// Erkannt wird auf dem iPhone, nur anhand von Wörtern, in allen acht Sprachen. Das ist keine Diagnose, und lieber steht der
 /// Hinweis einmal zu viel da als einmal zu wenig.
 enum Symptom: String, CaseIterable, Codable {
+    /// `sudden` meint plötzlichen oder starken Ausfall.
     case pain, itch, scar, wound, redness, sudden, patchy
 
     var title: String { T("symptom.\(rawValue)") }
@@ -59,10 +60,53 @@ enum Symptom: String, CaseIterable, Codable {
     private static let own: [String: [Symptom: [String]]] = [
         "fr": [.pain: ["=mal"]],
         "es": [.wound: ["=llaga", "=llagas"]],
-        "pt": [.pain: ["=dor", "=dores", "=doi", "=doem", "=doer"], .itch: ["=coca", "=cocam", "=arde", "=queima"]],
+        "pt": [.pain: ["=dor", "=dores", "=doi", "=doem", "=doer"], .itch: ["=coca", "=cocam", "=cocar", "cocando", "=arde", "=queima"]],
         "nl": [.pain: ["=zeer"], .itch: ["=brandt", "=branden", "brandend", "=branderig"], .wound: ["=etter"]],
         "pl": [.pain: ["=bol", "=bolu", "boli", "=bole", "bolesn"], .wound: ["=rana", "=rany", "=ran"]]
     ]
+
+    /// „Auf einmal“ kann auch „gleichzeitig“ heißen. Geht es im selben Satzteil um Fotos, zählt es nur mit einem Wort für Ausfall.
+    private static let atOnce: Set<String> = ["auf einmal", "all at once", "tout a coup", "dun coup", "de golpe", "de uma vez", "di colpo", "in een keer"]
+    private static let photoWords = ["foto", "photo", "bild", "aufnahm", "picture", "imag", "immag", "afbeeld", "zdjec"]
+    private static let lossWords = ["ausfall", "haarausfall", "ausgefall", "haarverlust", "fallen", "verlier", "verlor", "weniger", "kahl", "loss", "losing", "lost",
+                                    "falling", "fell", "shed", "bald", "chute", "tomb", "perd", "caida", "cae", "cayo", "pierd", "menos", "cadut", "cadono", "meno",
+                                    "queda", "cai", "caiu", "uitval", "haaruitval", "verlies", "verloor", "minder", "kaal", "wypad", "stracil", "mniej"]
+
+    /// Starker Ausfall ohne das Wort „plötzlich“: Haar, Ausfall und Stärke im selben Satzteil, in beliebiger Reihenfolge.
+    private struct HeavyLoss {
+        let hair: [String]
+        let loss: [String]
+        let strength: [String]
+    }
+
+    private static let heavyLoss = [
+        HeavyLoss(hair: ["haar", "kopfhaar"], loss: ["ausfall", "haarausfall", "haarverlust", "ausgefallen", "=fallen", "=gehen", "verlier", "verlor"],
+                  strength: ["stark", "massiv", "extrem", "heftig", "schnell", "=viel", "=viele", "=rasant"]),
+        HeavyLoss(hair: ["hair"], loss: ["hair loss", "hairloss", "falling", "fall out", "falls out", "shedding", "losing", "lost"],
+                  strength: ["=fast", "quick", "rapid", "a lot", "=lots", "heav", "sever", "massiv", "excessiv", "extrem"]),
+        HeavyLoss(hair: ["cheveu"], loss: ["chute", "tomb", "=perds", "perdu"], strength: ["beaucoup", "=fort", "=forte", "=vite", "rapid", "massiv", "intens", "enorm"]),
+        HeavyLoss(hair: ["=pelo", "cabello"], loss: ["caida", "=cae", "=caen", "cayendo", "pierdo", "perdiendo"], strength: ["=mucho", "=mucha", "fuert", "rapid", "intens", "masiv"]),
+        HeavyLoss(hair: ["capell"], loss: ["caduta", "cadono", "cadendo", "perdo", "perdendo", "perdita"], strength: ["=molto", "=molti", "=tanti", "=forte", "rapid", "veloc", "intens", "massicc"]),
+        HeavyLoss(hair: ["cabelo"], loss: ["queda", "=cai", "=caem", "=cair", "caindo", "perco", "perdendo"], strength: ["=muito", "=muita", "=forte", "rapid", "intens", "massiv", "depressa"]),
+        HeavyLoss(hair: ["haar", "=haren"], loss: ["haaruitval", "uitval", "=valt", "=vallen", "verlies", "verloor", "haarverlies"], strength: ["=veel", "=snel", "hevig", "sterk", "=erg", "=ernstige"]),
+        HeavyLoss(hair: ["wlos"], loss: ["wypad", "=trace", "utrat"], strength: ["mocno", "siln", "=duzo", "szybk", "bardzo", "intensyw", "masow"])
+    ]
+
+    private static func isHeavyLoss(_ words: [String]) -> Bool {
+        func places(_ patterns: [String]) -> [Int] { words.indices.filter { index in patterns.contains { matches($0, words, at: index) } } }
+        return heavyLoss.contains { group in
+            guard !places(group.hair).isEmpty else { return false }
+            // „Die Haare fallen schön“, „gehen schnell zu frisieren“: Diese zwei Wörter brauchen das „aus“.
+            let losses = places(group.loss).filter { !["fallen", "gehen"].contains(words[$0]) || words.contains("aus") }
+            return losses.contains { !isNegated(words, at: $0) } && places(group.strength).contains { !isNegated(words, at: $0) }
+        }
+    }
+
+    /// Meint „auf einmal“ hier die Fotos?
+    private static func isAboutPhotos(_ words: [String]) -> Bool {
+        func has(_ stems: [String]) -> Bool { words.contains { word in stems.contains { word.hasPrefix($0) } } }
+        return has(photoWords) && !has(lossWords)
+    }
 
     private static let negations: Set<String> = [
         "kein", "keine", "keinen", "keiner", "keinerlei", "nicht", "nie", "ohne", "no", "not", "without", "never", "dont", "isnt", "doesnt", "pas", "sans",
@@ -123,8 +167,10 @@ enum Symptom: String, CaseIterable, Codable {
         return allCases.filter { symptom in
             let patterns = (common[symptom] ?? []) + (own[language]?[symptom] ?? [])
             return phrases.contains { words in
-                words.indices.contains { index in
-                    patterns.contains { matches($0, words, at: index) } && !isNegated(words, at: index)
+                if symptom == .sudden, isHeavyLoss(words) { return true }
+                let isAboutPhotos = isAboutPhotos(words)
+                return words.indices.contains { index in
+                    patterns.contains { matches($0, words, at: index) && !(isAboutPhotos && atOnce.contains($0)) } && !isNegated(words, at: index)
                 }
             }
         }
