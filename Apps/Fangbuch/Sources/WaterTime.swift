@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ortszeit des Gewässers. Uhrzeiten, Nachtflächen, Beißzeiten, Angeltage und Schonzeiten rechnen alle damit und nie mit der Zeitzone, in der
 /// das iPhone gerade steht: Der Fang vom Morgen am Regen bleibt auch in New York ein Fang vom Morgen. Reine Logik, getestet.
