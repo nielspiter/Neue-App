@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachen der ersten Fassung (Inhaber 14.12.2026: DE, EN, FR, ES, IT, PT, NL, PL).
 /// Gewählt im Profil, sofort wirksam (ohne Neustart). Leer = wie das iPhone.
@@ -23,9 +24,11 @@ enum LupeLanguage {
         return bundle
     }
 
-    static var locale: Locale {
-        current.isEmpty ? .current : Locale(identifier: current)
-    }
+    /// Datum in der Sprache der Texte, Region wie im iPhone.
+    static var locale: Locale { TextLanguage.dates(language: answerCode, device: .current) }
+
+    /// Komma, Punkt und Währungszeichen in Zahlen und Beträgen folgen der Sprache der Texte.
+    static var numbers: Locale { TextLanguage.numbers(language: answerCode, device: .current) }
 
     /// Bei „Wie das iPhone“ die Sprache, in der iOS die App wirklich zeigt: Sie kann von der ersten iPhone-Sprache abweichen
     /// (iPhone auf Dänisch, dann Deutsch: Die App ist deutsch, also antwortet auch die Auswertung deutsch).
@@ -46,19 +49,19 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: LupeLanguage.locale, arguments: args)
+    String(format: T(key), locale: LupeLanguage.numbers, arguments: args)
 }
 
 /// Zahlen, Geld und Entfernungen in der gewählten Sprache.
 enum Fmt {
     /// Ganze Zahl mit Tausenderpunkt („118.400“).
     static func int(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0)).locale(LupeLanguage.locale))
+        value.formatted(.number.precision(.fractionLength(0)).locale(LupeLanguage.numbers))
     }
 
     /// Euro-Betrag ohne Nachkommastellen („12.900 €“).
     static func euro(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LupeLanguage.locale))
+        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LupeLanguage.numbers))
     }
 
     /// Spanne „400–700 €“ (Einheit nur einmal).

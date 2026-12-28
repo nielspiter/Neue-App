@@ -317,7 +317,7 @@
 "vin.scan.denied.settings" = "Open Settings";
 "vin.scan.denied.type" = "Type the number";
 "vin.year.notUsed" = "For this make there is no proof that position 10 gives the model year in Europe, so none is shown.";
-"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, cached analyses, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay, and in the keychain a random device ID against abuse. Your subscription continues with Apple, so a planned reminder before the trial ends stays too.";
+"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay, and in the keychain a random device ID against abuse. Your subscription continues with Apple, so a planned reminder before the trial ends stays too.";
 "core.settings.language" = "Change iPhone language";
 "core.paywall.restore" = "Restore";
 "core.paywall.terms" = "Terms";

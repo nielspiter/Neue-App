@@ -186,7 +186,7 @@ private struct SellerView: View {
     private var priceHint: String {
         guard let yearly = core.purchases.yearly else { return T("q.price.unknown") }
         let trial = core.purchases.trialDays(for: yearly)
-        let price = T("paywall.perYear", yearly.displayPrice)
+        let price = T("paywall.perYear", yearly.textPrice)
         return trial > 0 ? T("q.price.trial", trial, price) : T("q.price", price)
     }
 

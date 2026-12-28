@@ -48,7 +48,7 @@ struct LupePaywall: View {
         #endif
     }
 
-    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(LupeLanguage.locale)) }
+    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(LupeLanguage.numbers)) }
 
     private var offers: [PlanLine] {
         let purchases = core.purchases
@@ -63,11 +63,11 @@ struct LupePaywall: View {
         }
         var list: [PlanLine] = []
         if let yearly = purchases.yearly {
-            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                 perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.textPrice,
+                                 perMonth: Money.store(yearly.price / 12, style: yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.textPrice, perMonth: nil,
                                  trialDays: purchases.trialDays(for: monthly)))
         }
         return list

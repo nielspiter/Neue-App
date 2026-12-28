@@ -317,7 +317,7 @@
 "vin.scan.denied.settings" = "Instellingen openen";
 "vin.scan.denied.type" = "Nummer typen";
 "vin.year.notUsed" = "Voor dit merk is niet aangetoond dat positie 10 in Europa het modeljaar aangeeft. Daarom staat er hier geen.";
-"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, tijdelijk bewaarde analyses, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan, plus een willekeurige apparaatcode in de sleutelhanger tegen misbruik. Je abonnement loopt door bij Apple, dus ook een geplande herinnering voor het einde van de proefperiode blijft.";
+"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan, plus een willekeurige apparaatcode in de sleutelhanger tegen misbruik. Je abonnement loopt door bij Apple, dus ook een geplande herinnering voor het einde van de proefperiode blijft.";
 "core.settings.language" = "iPhone-taal wijzigen";
 "core.paywall.restore" = "Herstellen";
 "core.paywall.terms" = "Voorwaarden";

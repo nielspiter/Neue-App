@@ -317,7 +317,7 @@
 "vin.scan.denied.settings" = "Otwórz Ustawienia";
 "vin.scan.denied.type" = "Wpisz numer";
 "vin.year.notUsed" = "Dla tej marki nie ma dowodu, że pozycja 10 oznacza w Europie rok modelowy, dlatego go tu nie ma.";
-"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, analizy w pamięci podręcznej, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane, a w pęku kluczy losowy identyfikator urządzenia przeciw nadużyciom. Subskrypcja trwa dalej w Apple, dlatego zostaje też zaplanowane przypomnienie przed końcem okresu próbnego.";
+"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane, a w pęku kluczy losowy identyfikator urządzenia przeciw nadużyciom. Subskrypcja trwa dalej w Apple, dlatego zostaje też zaplanowane przypomnienie przed końcem okresu próbnego.";
 "core.settings.language" = "Zmień język iPhone'a";
 "core.paywall.restore" = "Przywróć";
 "core.paywall.terms" = "Warunki";

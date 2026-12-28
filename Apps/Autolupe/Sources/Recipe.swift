@@ -60,7 +60,9 @@ enum AppRecipe {
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/autolupe/support.html")
         ),
-        texts: coreTexts
+        texts: coreTexts,
+        // Sicherheit am Auto: Auch für dasselbe Foto wird immer neu gefragt, keine Antwort bleibt aufgehoben.
+        reusesAnswers: false
     ) }
 
     /// Eigene Wortlaute dieser App für Texte des Kerns (`core.<Schlüssel>`). Alle übrigen zeigt der Kern selbst in der

@@ -1062,6 +1062,16 @@ final class AutolupeTests: XCTestCase {
         }
     }
 
+    /// Sicherheit am Auto: Die App hebt keine KI-Antwort auf, und der Löschtext behauptet das auch nicht.
+    func testAnswersAreNeverReused() throws {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+        let words = ["de": "zwischengespeichert", "en": "cached", "fr": "en cache", "es": "en caché", "it": "in cache", "pt": "em cache",
+                     "nl": "bewaarde analyses", "pl": "podręcznej"]
+        for (language, word) in words {
+            XCTAssertFalse(try table(language)["core.settings.delete.message"]?.contains(word) ?? true, language)
+        }
+    }
+
     /// „Kaufbar“ in jeder Sprache: Das Urteil mit Funden darf nicht zum Kauf raten.
     func testVerdictNeverSaysBuy() throws {
         let words = ["de": "kauf", "en": "buy", "fr": "achet", "es": "compr", "it": "compra", "pt": "compr", "nl": "koop", "pl": "kup"]
