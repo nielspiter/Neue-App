@@ -358,3 +358,6 @@
 "result.diet.open" = "%@ : demande quand la carte ne le précise pas";
 "result.note.long" = "Ta note est longue : le service d’IA ne lit que les %d premiers caractères, le reste n’est vérifié que sur ton iPhone.";
 "waiter.note.own" = "Ta note figure mot pour mot sur la carte, sans traduction. Explique-la toi-même : « %@ »";
+"result.card.possible" = "possible en %@ selon la carte, commande-le ainsi";
+"waiter.diet.order.vegan" = "La version végane proposée sur la carte, s’il vous plaît : sans viande, poisson, lait, œuf ni miel. Est-ce possible ?";
+"waiter.diet.order.vegetarian" = "La version végétarienne proposée sur la carte, s’il vous plaît : sans viande ni poisson. Est-ce possible ?";

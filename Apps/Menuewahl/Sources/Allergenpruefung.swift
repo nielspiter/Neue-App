@@ -13,6 +13,11 @@ enum Allergenpruefung {
         /// Derselbe Text für die Ernährung, ohne die Teile, die auf der Karte selbst „vegetarisch“ oder „vegan“ heißen; `nil` = nichts davon.
         fileprivate var ohneVegetarisches: Ernaehrungstext?
         fileprivate var ohneVeganes: Ernaehrungstext?
+        fileprivate var angeboten: Restriction?
+
+        fileprivate func istAngeboten(_ kennung: String) -> Bool {
+            angeboten == .vegan || (angeboten == .vegetarian && Allergenpruefung.totesTier.contains(kennung))
+        }
     }
 
     fileprivate struct Ernaehrungstext {
@@ -43,18 +48,38 @@ enum Allergenpruefung {
         "opzione", "opzioni", "opciones", "options", "opcoes", "opties", "kann", "konnen", "anfrage", "nachfrage", "statt", "puede", "pueden", "peut", "peuvent", "puo", "possono", "pode", "podem", "kan", "kunnen", "aanvraag", "moze", "mozna"
     ]
 
+    /// Damit bietet eine Karte etwas an, das man eigens bestellen muss: „vegan erhältlich“, „vegane Variante“, „make it vegan“.
+    private static let angebot: Set<String> = [
+        "wunsch", "moglich", "wahlweise", "auch", "option", "options", "optional", "available", "request", "can", "also", "possible", "demande", "aussi", "disponible", "disponibles", "opcion", "opciones", "opcional", "tambien",
+        "richiesta", "anche", "possibile", "opzione", "opzioni", "pedido", "tambem", "opcao", "opcoes", "verzoek", "ook", "mogelijk", "optie", "opties", "mozliwosc", "zyczenie", "takze", "opcja", "kann", "konnen", "anfrage", "nachfrage",
+        "puede", "pueden", "peut", "peuvent", "puo", "possono", "pode", "podem", "kan", "kunnen", "aanvraag", "moze", "mozna",
+        "erhaltlich", "bestellbar", "verfugbar", "variante", "varianten", "variant", "version", "versionen", "versions", "zubereitbar", "umbestellbar", "machbar", "make", "ask", "frag", "fragen", "aufpreis", "upgrade",
+        "supplement", "suplemento", "supplemento", "toeslag", "meerprijs", "doplata", "doplaty", "verkrijgbaar", "bestelbaar", "versie", "wersja", "wersji", "dostepne", "dostepna", "dostepny", "versione", "versao", "disponibile", "disponibili", "disponivel", "disponiveis",
+        "lieferbar", "alternative", "alternativen", "vorhanden", "go", "veganised", "veganized", "existe", "pedir", "hacer", "bestellen", "mozliwa", "mozliwe", "mozliwy"
+    ]
+    /// Kleine Wörter, die in so einem Angebot stehen dürfen, ohne dass eine Zutat gemeint ist.
+    private static let angebotRahmen: Set<String> = [
+        "auf", "in", "im", "als", "der", "die", "das", "gegen", "es", "gibt", "zubereitet", "gemacht", "bestellt", "werden", "sie", "uns", "nach", "eine", "einer", "ein", "unser", "unsere", "mit", "euro", "eur",
+        "as", "a", "an", "be", "made", "it", "for", "us", "to", "upon", "on", "by", "the", "is", "with", "our", "may", "en", "sur", "au", "etre", "une", "un", "avec", "nous", "de", "la", "le", "ser", "bajo", "con", "una", "su",
+        "essere", "come", "com", "uma", "sob", "op", "met", "te", "zijn", "bij", "ons", "na", "w", "jako", "byc", "z", "za", "gericht", "dish", "plat", "plato", "piatto", "prato", "gerecht", "danie",
+        "gerne", "gern", "if", "you", "like", "se", "aussi"
+    ]
+
     /// - Parameter name: Gerichtsname; nur dort zählt „vegan“ oder „vegetarisch“ als Angabe zum ganzen Gericht.
-    static func suchtext(name: [String], beschreibung: [String] = []) -> [Suchtext] {
+    /// - Parameter karte: was die erklärten Kürzel des Gerichts über „vegan“ und „vegetarisch“ sagen.
+    static func suchtext(name: [String], beschreibung: [String] = [], karte: Kartenwort = Kartenwort()) -> [Suchtext] {
         let namen = name.filter { !$0.isEmpty }
-        let gericht = hoechste(namen.map { lesart($0).gericht })
+        let gericht = hoechste(namen.map { lesart($0).gericht } + [karte.ganz])
+        let moeglich = hoechste(namen.map { angeboten($0) } + [karte.moeglich])
         let zeilen = namen.map { ($0, false) } + beschreibung.filter { !$0.isEmpty }.map { ($0, true) }
         return zeilen.map { text, istBeschreibung in
             var liste = woerter(text)
             var ergebnis = Suchtext(text: "")
             let gelesen = lesart(text)
-            ergebnis.ohneVegetarisches = gelesen.ohne(.vegetarian, gericht: gericht, istBeschreibung: istBeschreibung)
-            ergebnis.ohneVeganes = gelesen.ohne(.vegan, gericht: gericht, istBeschreibung: istBeschreibung)
-            if Set(liste).isDisjoint(with: wahlweise) {
+            ergebnis.angeboten = moeglich
+            ergebnis.ohneVegetarisches = gelesen.ohne(.vegetarian, gericht: gericht, moeglich: moeglich, istBeschreibung: istBeschreibung)
+            ergebnis.ohneVeganes = gelesen.ohne(.vegan, gericht: gericht, moeglich: moeglich, istBeschreibung: istBeschreibung)
+            if Set(liste).isDisjoint(with: wahlweise.union(angebot)) {
                 let zeile = " " + liste.joined(separator: " ") + " "
                 func nennt(_ angaben: [String]) -> Bool { angaben.contains { zeile.contains(" " + $0) } }
                 ergebnis.glutenfrei = nennt(["glutenfrei", "gluten free", "glutenfree", "sans gluten", "senza glutine", "sin gluten", "sem gluten", "glutenvrij", "zonder gluten", "bezglutenow", "bez glutenu", "ohne gluten", "without gluten"])
@@ -165,7 +190,7 @@ enum Allergenpruefung {
 
     // MARK: „Vegan“ und „vegetarisch“ auf der Karte
 
-    private static let totesTier = ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"]
+    fileprivate static let totesTier = ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"]
     private static let lebendesTier = ["dairy", "egg", "honey"]
     private static let veganWoerter = ["vegan", "wegansk", "vegetalien"]
     private static let vegetarischWoerter = ["vegetaris", "vegetaria", "vegetarien", "wegetaria", "veggie", "fleischlos", "meatless"]
@@ -184,7 +209,9 @@ enum Allergenpruefung {
         "hahnchenschnitzel", "leberkase", "fleischkase", "leberwurst", "rahmschnitzel", "jagerschnitzel", "creme brulee", "ice cream", "milkshake"
     ]
     /// Was neben „vegan“ stehen darf, wenn es für sich allein steht: „(100 % vegan, glutenfrei)“.
-    private static let reineAngabe: Set<String> = ["100", "rein", "v", "vg", "gf", "glutenfrei", "gluten", "free", "sans", "senza", "sin", "sem", "zonder", "bez", "glutenvrij"]
+    private static let reineAngabe: Set<String> = ["100", "rein", "v", "vg", "gf", "glutenfrei", "gluten", "free", "sans", "senza", "sin", "sem", "zonder", "bez", "glutenvrij", "gericht", "gerichte", "speise", "dish", "dishes", "food", "plat", "plats", "plato", "platos", "piatto", "piatti", "prato", "pratos", "gerecht", "gerechten", "danie", "dania"]
+    /// „Hamburguesa vegana de lentejas“: Dahinter steht nur noch, woraus es ist.
+    private static let woraus: Set<String> = ["de", "du", "des", "d", "di", "del", "della", "dei", "da", "do", "von", "vom", "aus"]
 
     /// Ein Gerichtsname, zerlegt an Satzzeichen und Bindewörtern.
     private struct Lesart {
@@ -193,8 +220,10 @@ enum Allergenpruefung {
         var gericht: Restriction?
 
         /// Text für die Prüfung auf Fleisch (`.vegetarian`) oder Milch, Ei und Honig (`.vegan`); `nil` = ganz normal prüfen.
-        func ohne(_ stufe: Restriction, gericht ganzes: Restriction?, istBeschreibung: Bool) -> Ernaehrungstext? {
+        func ohne(_ stufe: Restriction, gericht ganzes: Restriction?, moeglich: Restriction?, istBeschreibung: Bool) -> Ernaehrungstext? {
             func reicht(_ angabe: Restriction?) -> Bool { angabe == .vegan || (angabe != nil && angabe == stufe) }
+            // Die Karte bietet das Gericht vegan an: Es bleibt in der Auswahl, und `mustAsk` lässt es so bestellen.
+            if reicht(moeglich) { return Ernaehrungstext(offen: " ", gerichte: " ") }
             guard reicht(ganzes) || teile.contains(where: { reicht($0.stufe) }) else { return nil }
             // Widerspricht die Beschreibung dem Namen, fliegt das Gericht nicht heraus; `ernaehrung` lässt dann nachfragen.
             if istBeschreibung, reicht(ganzes) { return Ernaehrungstext(offen: " ", gerichte: " ") }
@@ -221,6 +250,60 @@ enum Allergenpruefung {
         angaben.contains(.vegan) ? .vegan : angaben.contains(.vegetarian) ? .vegetarian : nil
     }
 
+    /// „Vegetarisch, vegan“ in einer Legende verspricht nur das Schwächere.
+    private static func niedrigste(_ angaben: [Restriction?]) -> Restriction? {
+        angaben.contains(.vegetarian) ? .vegetarian : angaben.contains(.vegan) ? .vegan : nil
+    }
+
+    /// Ganz vorn („Vegan Burger“) oder ganz hinten („Linsencurry vegan“); dazwischen kann die nächste Zutat gemeint sein.
+    private static func stehtAmRand(_ worte: [String]) -> Bool {
+        guard let stelle = worte.firstIndex(where: { stufe($0) != nil }) else { return false }
+        return stelle == 0 || stelle == worte.count - 1 || woraus.contains(worte[stelle + 1])
+    }
+
+    /// „Pancakes vegan +2“: Der Aufpreis heißt, dass man es eigens bestellt.
+    private static func hatAufpreis(_ text: String) -> Bool { text.range(of: "\\+ ?[€$£]?[0-9]", options: .regularExpression) != nil }
+
+    /// Bietet der Text „vegan“ oder „vegetarisch“ nur an? Zählt nur, wenn das Angebot für sich steht („(auf Wunsch vegan)“) oder am Rand des Namens
+    /// („Pizza Funghi vegan erhältlich“). „Beilage auf Wunsch vegan“ meint die Beilage.
+    private static func angeboten(_ text: String, alsLegende: Bool = false) -> Restriction? {
+        let alle = woerter(text)
+        guard alle.contains(where: { stufe($0) != nil }), Set(alle).isDisjoint(with: nein), !text.contains("?") else { return nil }
+        var klar = text.replacingOccurrences(of: "\\+ ?[€$£]?[0-9][0-9.,]*", with: " aufpreis ", options: .regularExpression)
+        for trenner in [" - ", " – ", " — ", "&"] { klar = klar.replacingOccurrences(of: trenner, with: ";") }
+        func gehoertDazu(_ wort: String) -> Bool { stufe(wort) != nil || angebot.contains(wort) || angebotRahmen.contains(wort) || wort.allSatisfy(\.isNumber) }
+        func istAngebot(_ worte: [String]) -> Bool { worte.contains { stufe($0) != nil } && worte.contains { angebot.contains($0) } }
+        let saetze = klar.components(separatedBy: CharacterSet(charactersIn: ",;:()[]/|\n\"„“”•·")).map(woerter).filter { !$0.isEmpty }
+        for (stelle, worte) in saetze.enumerated() {
+            if worte.allSatisfy(gehoertDazu) {
+                if istAngebot(worte) { return niedrigste(worte.map { stufe($0) }) }
+                continue
+            }
+            guard stelle == 0, !alsLegende else { continue }
+            let vorn = Array(worte.prefix(while: gehoertDazu)), hinten = Array(worte.reversed().prefix(while: gehoertDazu).reversed())
+            for (stueck, rest) in [(hinten, Array(worte.dropLast(hinten.count))), (vorn, Array(worte.dropFirst(vorn.count)))] where istAngebot(stueck) {
+                if !istBeiwerk(rest), Set(rest).isDisjoint(with: verbinder) { return niedrigste(stueck.map { stufe($0) }) }
+            }
+        }
+        return nil
+    }
+
+    /// Was Kürzel oder Name über das ganze Gericht sagen: `ganz` = so, wie es kommt; `moeglich` = nur, wenn man es so bestellt.
+    struct Kartenwort: Equatable {
+        var ganz: Restriction?
+        var moeglich: Restriction?
+    }
+
+    /// Eine Legende zählt nur, wenn sie allein „vegan“ oder „vegetarisch“ sagt. Alles andere ist höchstens ein Angebot.
+    static func kartenwort(kuerzel: [String], legende: [Kuerzel]) -> Kartenwort {
+        let texte = einzeln(kuerzel, legende: legende).compactMap { bedeutung($0, legende: legende) }
+        return Kartenwort(ganz: hoechste(texte.map { text in lesart(text).teile.isEmpty ? lesart(text).gericht : nil }), moeglich: hoechste(texte.map { angeboten($0, alsLegende: true) }))
+    }
+
+    static func moeglich(namen: [String], kuerzel: [String], legende: [Kuerzel]) -> Restriction? {
+        hoechste(namen.map { angeboten($0) } + [kartenwort(kuerzel: kuerzel, legende: legende).moeglich])
+    }
+
     private static func istBeiwerk(_ worte: [String]) -> Bool {
         worte.contains { wort in beiwerkGenau.contains(wort) || wort.hasSuffix("sauce") || wort.hasSuffix("saus") || beiwerk.contains { wort.contains($0) } }
     }
@@ -229,14 +312,14 @@ enum Allergenpruefung {
         let alle = woerter(name)
         let ganz = Lesart(teile: [(alle, nil)], gericht: nil)
         // Nur sicher Gemeintes zählt: „auf Wunsch“, „nicht“, eine Frage oder „Rind / vegan“ sagen nichts über das Gericht.
-        guard alle.contains(where: { stufe($0) != nil }), Set(alle).isDisjoint(with: wahlweise.union(nein)), !name.contains(where: { "?/|".contains($0) }) else { return ganz }
+        guard alle.contains(where: { stufe($0) != nil }), Set(alle).isDisjoint(with: wahlweise.union(nein).union(angebot)), !name.contains(where: { "?/|".contains($0) }), !hatAufpreis(name) else { return ganz }
         let getrennt = [" - ", " – ", " — ", "&", "+"].reduce(name) { $0.replacingOccurrences(of: $1, with: ";") }
         var teile: [(worte: [String], stufe: Restriction?)] = []
         var gericht: Restriction?
         for satz in getrennt.components(separatedBy: CharacterSet(charactersIn: ",;:()[]\n\"„“”•·")) {
             let worte = woerter(satz)
             guard !worte.isEmpty else { continue }
-            let angabe = hoechste(worte.map { stufe($0) })
+            let angabe = niedrigste(worte.map { stufe($0) })
             if angabe != nil, worte.allSatisfy({ stufe($0) != nil || reineAngabe.contains($0) }) {
                 gericht = hoechste([gericht, angabe])
                 continue
@@ -248,7 +331,7 @@ enum Allergenpruefung {
                 let genannt = verneint ? nil : hoechste(stueck.map { stufe($0) })
                 teile.append((stueck, genannt))
                 // Beginnt der Teil mit einem Bindewort („mit veganer Mayo“), ist auch das erste Stück eine Beilage.
-                if istErster, stelle == 0, !verbinder.contains(worte[0]), let genannt, !istBeiwerk(stueck) { gericht = hoechste([gericht, genannt]) }
+                if istErster, stelle == 0, !verbinder.contains(worte[0]), let genannt, !istBeiwerk(stueck), stehtAmRand(stueck) { gericht = hoechste([gericht, genannt]) }
             }
         }
         return Lesart(teile: teile, gericht: gericht)
@@ -273,7 +356,7 @@ enum Allergenpruefung {
         let gelesen = lesart(name)
         // „Burger (kann vegan)“, „mit veganer Mayo“: Sagt der Name etwas anderes, hilft auch kein Kürzel.
         if gelesen.gericht == nil, woerter(name).contains(where: { stufe($0) != nil }) { return nil }
-        let angabe = hoechste([gelesen.gericht] + einzeln(kuerzel, legende: legende).compactMap { bedeutung($0, legende: legende) }.map { lesart($0).gericht })
+        let angabe = hoechste([gelesen.gericht, kartenwort(kuerzel: kuerzel, legende: legende).ganz])
         guard let angabe else { return nil }
 
         let offen = gelesen.teile.enumerated().filter { $0.offset == 0 || $0.element.stufe != nil }.map { Suchtext(text: ernaehrungszeile(ohneErsatz($0.element.worte))) }
@@ -286,12 +369,13 @@ enum Allergenpruefung {
     }
 
     /// Erste Einschränkung, der die Texte oder die erklärten Kürzel widersprechen; `nil` = nichts gefunden (nicht: verträglich).
-    static func widerspruch(_ einschraenkungen: [Restriction], name: [String], beschreibung: [String] = [], kuerzel: Set<String> = []) -> Restriction? {
+    static func widerspruch(_ einschraenkungen: [Restriction], name: [String], beschreibung: [String] = [], kuerzel: Set<String> = [], karte: Kartenwort = Kartenwort()) -> Restriction? {
         guard !einschraenkungen.isEmpty else { return nil }
-        let texte = suchtext(name: name, beschreibung: beschreibung)
+        let texte = suchtext(name: name, beschreibung: beschreibung, karte: karte)
         return einschraenkungen.first { einschraenkung in
             einschraenkung.forbiddenContents.contains { kennung in
-                if kuerzel.contains(kennung) { return true }
+                // Bietet die Karte es vegan an, beschreibt das Allergen-Kürzel für Milch nur die übliche Fassung.
+                if kuerzel.contains(kennung), einschraenkung.isAllergy || !texte.contains(where: { $0.istAngeboten(kennung) }) { return true }
                 // Laktosefreier Käse passt bei Laktose, nicht bei vegan.
                 let geprueft = einschraenkung == .lactose ? texte.filter { !$0.laktosefrei } : texte
                 return trifft(kennung, in: geprueft, ernaehrung: !einschraenkung.isAllergy)

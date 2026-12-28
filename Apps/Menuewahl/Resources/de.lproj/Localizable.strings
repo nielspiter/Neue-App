@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: bitte fragen, wo es nicht auf der Karte steht";
 "result.note.long" = "Deine Notiz ist lang: Der KI-Dienst liest nur die ersten %d Zeichen, den Rest prüft nur das iPhone.";
 "waiter.note.own" = "Deine Notiz steht im Wortlaut auf der Karte, nicht übersetzt. Bitte erkläre sie selbst: „%@“";
+"result.card.possible" = "laut Karte %@ möglich, bestell es so";
+"waiter.diet.order.vegan" = "Bitte in der veganen Variante, die auf der Karte steht: ohne Fleisch, Fisch, Milch, Ei und Honig. Geht das?";
+"waiter.diet.order.vegetarian" = "Bitte in der vegetarischen Variante, die auf der Karte steht: ohne Fleisch und Fisch. Geht das?";

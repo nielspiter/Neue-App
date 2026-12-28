@@ -111,7 +111,7 @@ struct MenuAnalysis: Codable, Equatable {
         // Auch in „Alle Gerichte“ steht ein aussortiertes Gericht nie mehr unter „Passt gut“.
         copy.dishFits = dishFits.map { item in
             var item = item
-            if removedNames.contains(item.name.lowercased()) || objection(to: item, profile: profile) != nil { item.fit = "clash" }
+            if removedNames.contains(item.name.lowercased()) || objection(to: item, profile: profile) != nil { item.fit = "clash" } else if item.fit == "clash", profile.nurErnaehrung(angebot(item)) { item.fit = "ok" }
             return item
         }
         return copy
@@ -144,29 +144,32 @@ struct MenuAnalysis: Codable, Equatable {
 
     /// Warum ein Vorschlag nicht zu den eigenen Angaben passt; `nil` = kein Einwand.
     func objection(to dish: TopDish, profile: DinerProfile) -> String? {
-        let forbidden = Set(profile.restrictions.flatMap(\.forbiddenContents))
+        // Bietet die Karte das Gericht vegan an, meldet der Dienst zu Recht Milch oder Fleisch der üblichen Fassung. Das zählt dann nur für Allergien.
+        let angebot = angebot(dish)
+        let forbidden = Set(profile.restrictions.filter { !$0.erfuellt(von: angebot) }.flatMap(\.forbiddenContents))
         if dish.contains.contains(where: { forbidden.contains($0) }) { return T("avoid.restriction") }
         let entry = listEntry(for: dish)
         let description = [dish.printedDescription, entry?.printedDescription ?? ""] + dish.watchOut
         if let found = Self.found(profile, names: [dish.dish, dish.originalName], description: description,
-                                  codes: Allergenpruefung.kennungen(dish.codes + (entry?.codes ?? []), legende: legend)) { return found }
+                                  codes: Allergenpruefung.kennungen(dish.codes + (entry?.codes ?? []), legende: legend),
+                                  karte: Allergenpruefung.kartenwort(kuerzel: dish.codes + (entry?.codes ?? []), legende: legend)) { return found }
         let reported = dish.mainDislikes.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         let found = reported.isEmpty ? Dislikes.found(profile.dislikes, in: [dish.dish, dish.originalName]) : reported
         if !found.isEmpty { return T("avoid.dislike", found.joined(separator: ", ")) }
         // Der KI-Dienst nennt dasselbe Gericht in der Liste unpassend: Die Warnung gilt auch für den Vorschlag.
-        return entry?.fit == "clash" ? T("avoid.restriction") : nil
+        return entry?.fit == "clash" && !profile.nurErnaehrung(angebot) ? T("avoid.restriction") : nil
     }
 
     private func objection(to item: DishFit, profile: DinerProfile) -> String? {
         if let found = Self.found(profile, names: [item.name], description: [item.printedDescription],
-                                  codes: Allergenpruefung.kennungen(item.codes, legende: legend)) { return found }
+                                  codes: Allergenpruefung.kennungen(item.codes, legende: legend), karte: Allergenpruefung.kartenwort(kuerzel: item.codes, legende: legend)) { return found }
         let disliked = Dislikes.found(profile.dislikes, in: [item.name])
         return disliked.isEmpty ? nil : T("avoid.dislike", disliked.joined(separator: ", "))
     }
 
     /// Treffer der Wortliste oder der Kürzel, dazu Allergien, die man selbst eingetippt hat.
-    private static func found(_ profile: DinerProfile, names: [String], description: [String], codes: Set<String>) -> String? {
-        if let restriction = Allergenpruefung.widerspruch(profile.restrictions, name: names, beschreibung: description, kuerzel: codes) {
+    private static func found(_ profile: DinerProfile, names: [String], description: [String], codes: Set<String>, karte: Allergenpruefung.Kartenwort) -> String? {
+        if let restriction = Allergenpruefung.widerspruch(profile.restrictions, name: names, beschreibung: description, kuerzel: codes, karte: karte) {
             return restriction.usuallyContained
         }
         if profile.schwanger, Allergenpruefung.trifft("raw", in: Allergenpruefung.suchtext(name: names, beschreibung: description)) { return T("avoid.pregnancy") }
@@ -498,6 +501,8 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     /// Was in der Zeile steht: „Passt super, erst fragen“ oder „Passt super, laut Karte vegan“.
     func shortReason(_ person: DinerProfile) -> String {
         if !person.mustAsk, let angabe = person.lautKarte { return MenuInsights.fitWord(fitScore) + ", " + T("result.card.says", angabe.short) }
+        // Ist nur die Ernährung offen und bietet die Karte es an, steht da, was zu tun ist.
+        if let angebot = person.moeglich, !person.fragtAmKnopf { return MenuInsights.fitWord(fitScore) + ", " + T("result.card.possible", angebot.short) }
         return shortReason(asking: person.mustAsk)
     }
 
@@ -596,6 +601,12 @@ enum Restriction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Reicht es dieser Ernährung, wenn das Gericht vegan oder vegetarisch ist? Für Allergien reicht es nie.
+    func erfuellt(von angabe: Restriction?) -> Bool {
+        guard angabe == .vegan || angabe == .vegetarian else { return false }
+        return self == .pork || self == .vegetarian || (self == .vegan && angabe == .vegan)
+    }
+
     /// Kennung für die Meldung zur Notiz (`needs`).
     var kennung: String { self == .vegetarian || self == .vegan ? rawValue : forbiddenContents[0] }
 
@@ -686,6 +697,8 @@ struct DinerProfile: Equatable {
     var notizZuLang = false
     /// „Vegan“ oder „vegetarisch“ steht beim Gericht auf der Karte und erledigt die Frage danach.
     var lautKarte: Restriction?
+    /// Die Karte bietet das Gericht „vegan“ oder „vegetarisch“ nur an: Es bleibt bei der Nachfrage, und man bestellt es so.
+    var moeglich: Restriction?
 
     init(goal: DinerGoal, restrictions: [Restriction], dislikes: [String] = [], otherAllergies: [String] = []) {
         self.otherAllergies = otherAllergies
@@ -707,6 +720,10 @@ struct DinerProfile: Equatable {
     var mustAsk: Bool { !zuFragen.isEmpty || !weiteresZuFragen.isEmpty }
     /// Allergie, Schwangerschaft oder Notiz: Danach fragt auch die Zeile über dem Knopf (Leitbild). Ernährung steht nur einmal, beim Lob.
     var fragtAmKnopf: Bool { !allergies.isEmpty || !weiteresZuFragen.isEmpty }
+    /// Gibt es außer der Ernährung, die das Angebot der Karte erfüllt, keinen Grund gegen ein Gericht?
+    func nurErnaehrung(_ angebot: Restriction?) -> Bool {
+        !restrictions.isEmpty && restrictions.allSatisfy { $0.erfuellt(von: angebot) } && dislikes.isEmpty && weiteresZuFragen.isEmpty
+    }
     /// Wonach gefragt wird; vegan schließt vegetarisch ein.
     var zuFragen: [Restriction] { restrictions.contains(.vegan) ? restrictions.filter { $0 != .vegetarian } : restrictions }
     var weiteresZuFragen: [String] {
@@ -822,7 +839,7 @@ final class Visit {
         return OrderCard(dish: dish, language: menuLanguage, question: analysis?.allergyQuestion ?? "",
                          questionTranslation: analysis?.allergyQuestionTranslation ?? "",
                          askedAllergies: askedAllergies, allergies: person.allergies, named: analysis?.allergyQuestionNames,
-                         otherAllergies: person.otherAllergies, diet: person.diet, schwanger: person.schwanger, notiz: person.notiz, frageOffen: person.frageOffen)
+                         otherAllergies: person.otherAllergies, diet: person.diet, schwanger: person.schwanger, notiz: person.notiz, frageOffen: person.frageOffen, moeglich: person.moeglich)
     }
 
     func orderCard(for dish: TopDish, allergies: [Restriction], otherAllergies: [String] = [], diet: Restriction? = nil) -> OrderCard {
@@ -912,6 +929,8 @@ struct OrderCard: Identifiable, Equatable {
     let schwanger: Bool
     /// Notiz im Wortlaut, wenn die App sie nicht ganz versteht; leer = nicht nötig.
     let notiz: String
+    /// Die Karte bietet das Gericht so an („vegan erhältlich“): Dann bestellt der Satz diese Fassung.
+    let moeglich: Restriction?
 
     var id: Int { dish.rank }
 
@@ -919,7 +938,8 @@ struct OrderCard: Identifiable, Equatable {
     /// - Parameter named: Kennungen, die der übersetzte Satz laut KI-Dienst wirklich nennt; `nil` = nicht gemeldet.
     init(dish: TopDish, language: String, question: String, questionTranslation: String,
          askedAllergies: [Restriction]?, allergies: [Restriction], named: [String]? = nil, otherAllergies: [String] = [], diet: Restriction? = nil,
-         schwanger: Bool = false, notiz: String = "", frageOffen: Bool = false) {
+         schwanger: Bool = false, notiz: String = "", frageOffen: Bool = false, moeglich: Restriction? = nil) {
+        self.moeglich = moeglich
         self.otherAllergies = otherAllergies
         self.diet = diet
         self.schwanger = schwanger
@@ -987,7 +1007,7 @@ struct OrderCard: Identifiable, Equatable {
 
     /// Frage nach versteckten tierischen Zutaten: in der Sprache der Karte, wenn die App sie spricht, dazu in der eigenen.
     var dietQuestion: Frage? {
-        diet.map { frage("waiter.diet.\($0.rawValue)") }
+        diet.map { frage(moeglich.map { "waiter.diet.order.\($0.rawValue)" } ?? "waiter.diet.\($0.rawValue)") }
     }
 
     /// Eine feste Frage in der Sprache der Karte und, wenn sie anders lautet, in der eigenen.

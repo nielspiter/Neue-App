@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: zapytaj, jeśli menu tego nie podaje";
 "result.note.long" = "Twoja notatka jest długa: usługa AI czyta tylko pierwsze %d znaków, resztę sprawdza tylko iPhone.";
 "waiter.note.own" = "Twoja notatka jest na karcie słowo w słowo, bez tłumaczenia. Wyjaśnij ją: „%@”";
+"result.card.possible" = "według menu możliwe %@, tak zamów";
+"waiter.diet.order.vegan" = "Poproszę wersję wegańską podaną w menu: bez mięsa, ryb, mleka, jajek i miodu. Czy to możliwe?";
+"waiter.diet.order.vegetarian" = "Poproszę wersję wegetariańską podaną w menu: bez mięsa i ryb. Czy to możliwe?";

@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: pregunta cuando la carta no lo indique";
 "result.note.long" = "Tu nota es larga: el servicio de IA solo lee los primeros %d caracteres; el resto se comprueba solo en tu iPhone.";
 "waiter.note.own" = "Tu nota aparece tal cual en la tarjeta, sin traducir. Explícala tú: «%@»";
+"result.card.possible" = "posible en versión %@ según la carta, pídelo así";
+"waiter.diet.order.vegan" = "La versión vegana que ofrece la carta, por favor: sin carne, pescado, leche, huevo ni miel. ¿Es posible?";
+"waiter.diet.order.vegetarian" = "La versión vegetariana que ofrece la carta, por favor: sin carne ni pescado. ¿Es posible?";

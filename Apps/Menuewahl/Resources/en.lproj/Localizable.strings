@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: please ask where the menu does not say so";
 "result.note.long" = "Your note is long: the AI service reads only the first %d characters, the rest is checked on your iPhone only.";
 "waiter.note.own" = "Your note appears word for word on the card, not translated. Please explain it yourself: “%@”";
+"result.card.possible" = "%@ on request according to the menu, order it that way";
+"waiter.diet.order.vegan" = "The vegan version offered on the menu, please: no meat, fish, milk, egg or honey. Is that possible?";
+"waiter.diet.order.vegetarian" = "The vegetarian version offered on the menu, please: no meat or fish. Is that possible?";

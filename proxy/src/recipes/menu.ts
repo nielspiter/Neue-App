@@ -81,6 +81,8 @@ Rules:
 - Goal "lighter": prefer vegetables, grilled or steamed, lean protein, sauces on the side; avoid fried, creamy, cheese-heavy.
   Goal "muscle": prefer high protein with a solid portion of carbs. Goal "balanced": good balance and enjoyment, nothing extreme.
 - Restrictions are strict: never put a dish into "top" that obviously breaks a restriction (vegetarian, vegan, an allergy).
+  If the menu itself offers the dish in a vegetarian or vegan version ("vegan erhältlich", "vegan option"), that version counts for a vegetarian or
+  vegan user: it may be in "top" and is no "clash" for that reason; order_phrase must then ask for exactly that version. This never applies to an allergy.
   Vegetarian means no meat, sausage, ham, bacon, poultry, fish or seafood in any form, also not as a side or topping,
   and no gelatine, lard, meat or fish broth or fish sauce. Vegan also excludes dairy, egg and honey.
   watch_out: ingredients that the menu does not name but that the classic recipe of this dish usually contains and that matter

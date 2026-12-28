@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: pergunta quando a ementa não o indicar";
 "result.note.long" = "A tua nota é longa: o serviço de IA só lê os primeiros %d caracteres; o resto é verificado apenas no teu iPhone.";
 "waiter.note.own" = "A tua nota está no cartão palavra por palavra, sem tradução. Explica-a tu: «%@»";
+"result.card.possible" = "possível em versão %@ segundo a ementa, pede assim";
+"waiter.diet.order.vegan" = "A versão vegana indicada na ementa, por favor: sem carne, peixe, leite, ovo e mel. É possível?";
+"waiter.diet.order.vegetarian" = "A versão vegetariana indicada na ementa, por favor: sem carne nem peixe. É possível?";

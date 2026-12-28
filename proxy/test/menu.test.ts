@@ -85,6 +85,12 @@ test("menu: all eight app languages get answers in their own language", () => {
   for (const [code, name] of Object.entries(expected)) assert.match(recipe.system(code), new RegExp(`full name in ${name}\\.`), code);
 });
 
+test("menu: a version the menu offers stays in the choice, but never for an allergy", () => {
+  const system = recipe.system("de");
+  assert.match(system, /offers the dish in a vegetarian or vegan version/);
+  assert.match(system, /order_phrase must then ask for exactly that version\. This never applies to an allergy\./);
+});
+
 test("menu: the note is reported for the app but its wording never comes back", () => {
   const schema = recipe.schema as any;
   assert.ok(schema.required.includes("note_check"));

@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: vraag het als het niet op de kaart staat";
 "result.note.long" = "Je notitie is lang: de AI-dienst leest alleen de eerste %d tekens, de rest wordt alleen op je iPhone gecontroleerd.";
 "waiter.note.own" = "Je notitie staat woord voor woord op de kaart, niet vertaald. Leg ze zelf uit: “%@”";
+"result.card.possible" = "%@ mogelijk volgens de kaart, bestel het zo";
+"waiter.diet.order.vegan" = "Graag de veganistische versie die op de kaart staat: zonder vlees, vis, melk, ei en honing. Kan dat?";
+"waiter.diet.order.vegetarian" = "Graag de vegetarische versie die op de kaart staat: zonder vlees en vis. Kan dat?";

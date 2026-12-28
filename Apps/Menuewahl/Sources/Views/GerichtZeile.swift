@@ -311,7 +311,7 @@ struct AllDishesView: View {
 
     private func lines(_ names: [String], leise: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(names, id: \.self) { Text($0).foregroundStyle(leise ? Farbe.neben : Farbe.tinte) }
+            ForEach(names, id: \.self) { Text(analysis.listenzeile($0, profile: profile)).foregroundStyle(leise ? Farbe.neben : Farbe.tinte) }
         }
     }
 }

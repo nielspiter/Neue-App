@@ -122,7 +122,11 @@ struct MenuResultView: View {
                     if !person.mustAsk {
                         praise(selected)
                     } else {
-                        Warnzeile(text: selected.verdict(asking: person.zuFragen, and: person.weiteresZuFragen))
+                        // „Passt super, laut Karte vegan möglich, bestell es so“; ist noch mehr offen, geht das vor.
+                        Warnzeile(text: person.moeglich != nil && !person.fragtAmKnopf ? selected.shortReason(person) : selected.verdict(asking: person.zuFragen, and: person.weiteresZuFragen))
+                    }
+                    if let angebot = person.moeglich, person.fragtAmKnopf {
+                        Text(T("result.card.possible", angebot.short).uppercasedFirst).font(.subheadline).foregroundStyle(Farbe.neben)
                     }
                     if let angabe = person.lautKarte {
                         Text(T("result.card.says", angabe.short).uppercasedFirst).font(.subheadline).foregroundStyle(Farbe.neben)

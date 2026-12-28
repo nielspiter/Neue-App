@@ -358,3 +358,6 @@
 "result.diet.open" = "%@: chiedi dove il menù non lo indica";
 "result.note.long" = "La tua nota è lunga: il servizio di IA legge solo i primi %d caratteri, il resto viene controllato solo sul tuo iPhone.";
 "waiter.note.own" = "La tua nota è sulla scheda parola per parola, non tradotta. Spiegala tu: «%@»";
+"result.card.possible" = "possibile in versione %@ secondo il menù, ordinalo così";
+"waiter.diet.order.vegan" = "La versione vegana proposta nel menù, per favore: senza carne, pesce, latte, uova e miele. È possibile?";
+"waiter.diet.order.vegetarian" = "La versione vegetariana proposta nel menù, per favore: senza carne né pesce. È possibile?";

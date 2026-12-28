@@ -403,4 +403,96 @@ final class NotizTests: XCTestCase {
         }
         XCTAssertFalse(menu(["Vegetarische Erbsensuppe"]).respecting(DinerProfile(goal: .balanced, restrictions: [.pork])).top.isEmpty)
     }
+
+    // MARK: Lauf 5, „vegan erhältlich“ ist nicht „vegan“
+
+    private func legende(_ text: String) -> Allergenpruefung.Kartenwort {
+        Allergenpruefung.kartenwort(kuerzel: ["V"], legende: [Kuerzel(code: "V", meaning: text)])
+    }
+
+    /// Zwei Listen in acht Sprachen: nie zu Unrecht „laut Karte vegan“, nie zu Unrecht „vegan möglich“.
+    func testOfferedVeganIsNeverTheDishItself() {
+        var falsch: [String] = [], unnoetig: [String] = []
+        for (name, soll) in Kartenangaben.namen + Kartenangaben.zweiteNamen {
+            let ganz = Allergenpruefung.ernaehrung(name: name, kuerzel: [], legende: []), moeglich = Allergenpruefung.moeglich(namen: [name], kuerzel: [], legende: [])
+            if (ganz == .vegan && soll != .ganz) || (moeglich == .vegan && soll == .offen) { falsch.append(name) }
+            if (ganz != .vegan && soll == .ganz) || (moeglich != .vegan && soll == .moeglich) { unnoetig.append(name) }
+        }
+        for (text, soll) in Kartenangaben.legenden + Kartenangaben.zweiteLegenden {
+            let wort = legende(text)
+            if (wort.ganz == .vegan && soll != .ganz) || (wort.moeglich == .vegan && soll == .offen) { falsch.append("V = " + text) }
+            if (wort.ganz != .vegan && soll == .ganz) || (wort.moeglich != .vegan && soll == .moeglich) { unnoetig.append("V = " + text) }
+        }
+        print("Angebot der Karte, falsch:", falsch, "unnötig gefragt:", unnoetig.count, unnoetig)
+        XCTAssertEqual(falsch, [])
+        XCTAssertLessThanOrEqual(unnoetig.count, 4, unnoetig.joined(separator: ", "))
+    }
+
+    /// Die Beispiele der Nachprüfung im ganzen Ablauf: Das Gericht bleibt, „erst fragen“ gilt weiter, und die Karte bestellt die vegane Fassung.
+    func testOfferedVeganDishStaysAndIsOrderedThatWay() throws {
+        let vegan = DinerProfile(goal: .balanced, restrictions: [.vegan])
+        for name in ["Kürbisrisotto (vegan bestellbar)", "Pizza Funghi vegan erhältlich", "Pancakes make it vegan +2", "Crêpe complète version végane"] {
+            var analysis = menu([name])
+            analysis.top[0].contains = ["dairy", "egg"]
+            analysis.dishFits[0].fit = "clash"
+            let danach = analysis.respecting(vegan)
+            XCTAssertEqual(danach.top.count, 1, name)
+            XCTAssertNotEqual(danach.dishFits[0].fit, "clash", name)
+            let person = analysis.person(vegan, fuer: analysis.top[0])
+            XCTAssertNil(person.lautKarte, name)
+            XCTAssertTrue(person.mustAsk, name)
+            XCTAssertTrue(analysis.top[0].shortReason(person).contains(T("result.card.possible", Restriction.vegan.short)), name)
+            XCTAssertTrue(analysis.listenzeile(name, profile: vegan).contains(T("result.card.possible", Restriction.vegan.short)), name)
+            let karte = Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: []).orderCard(for: analysis.top[0], profile: vegan)
+            XCTAssertEqual(karte.dietQuestion?.text, AppLanguageChoice.text("waiter.diet.order.vegan", language: "it"), name)
+        }
+        for sprache in sprachen {
+            for schluessel in ["result.card.possible", "waiter.diet.order.vegan", "waiter.diet.order.vegetarian"] {
+                XCTAssertNotEqual(AppLanguageChoice.text(schluessel, language: sprache), schluessel, sprache)
+            }
+        }
+    }
+
+    /// Das Angebot der Karte zählt nur für die Ernährung, nie für eine Allergie, und „vegetarisch möglich“ reicht nicht für vegan.
+    func testOfferedVeganNeverCountsForAnAllergy() {
+        let name = "Käsespätzle vegan erhältlich"
+        for allergie in [Restriction.lactose, .gluten] {
+            for profil in [DinerProfile(goal: .balanced, restrictions: [allergie]), DinerProfile(goal: .balanced, restrictions: [.vegan, allergie])] {
+                var analysis = menu([name])
+                analysis.top[0].contains = allergie.forbiddenContents
+                XCTAssertEqual(analysis.respecting(profil).top.count, 0, allergie.rawValue)
+            }
+            XCTAssertNotNil(Allergenpruefung.widerspruch([allergie], name: [name]), allergie.rawValue)
+        }
+        let nurVegetarisch = menu(["Käsespätzle vegetarisch möglich"]), profil = DinerProfile(goal: .balanced, restrictions: [.vegan, .pork])
+        XCTAssertEqual(nurVegetarisch.respecting(profil).top.count, 0)
+        XCTAssertNil(nurVegetarisch.person(profil, fuer: nurVegetarisch.top[0]).moeglich)
+    }
+
+    /// Eine Allergie in der Notiz, die der KI-Dienst nicht meldet, zählt wie eine eingestellte: Das Gericht fliegt heraus.
+    func testClearAllergyNotesSortOut() {
+        var still: [String] = [], offen: [String] = []
+        for (text, kennung) in Kartenangaben.allergien + Kartenangaben.zweiteAllergien {
+            let person = leer.fuer(menu([], note: text, check: NoteCheck(health: "no")))
+            if !person.mustAsk { still.append(text) }
+            if !person.restrictions.contains(kennung) { offen.append(text) }
+        }
+        print("Allergie in der Notiz, still:", still, "nur gefragt:", offen.count, offen)
+        XCTAssertEqual(still, [])
+        XCTAssertLessThanOrEqual(offen.count, 1, offen.joined(separator: ", "))
+        XCTAssertEqual(menu(["Lachs mit Senfsauce", "Tomatensuppe"], note: "Senf bringt mich um", check: NoteCheck(health: "no")).respecting(leer).top.map(\.dish), ["Tomatensuppe"])
+    }
+
+    /// „Lust auf Fisch“ allein fragt nicht mehr. Ein fremdes Wort oder eine Meldung des KI-Dienstes, und es wird weiter gefragt.
+    func testWishesAskOnlyWhenSomethingElseIsSaid() {
+        let fragt = (Kartenangaben.wuensche + Kartenangaben.zweiteWuensche).filter { leer.fuer(menu([], note: $0, check: NoteCheck(health: "no"))).mustAsk }
+        print("Wünsche, unnötig gefragt:", fragt.count, fragt)
+        XCTAssertLessThanOrEqual(fragt.count, 2, fragt.joined(separator: ", "))
+        for text in ["Ich mag Fisch nicht", "Ich mag Fisch, aber er mich nicht", "Lust auf Nüsse, mein Sohn darf nicht", "I love nuts but can't", "J'aime pas les noix", "Non mi piace il pesce", "No me gusta el queso", "Nie lubię ryb", "Ik hou niet van vis",
+                     "Ich liebe Käse, vertrage ihn schlecht", "I would love to eat nuts"] {
+            XCTAssertTrue(leer.fuer(menu([], note: text, check: NoteCheck(health: "no"))).mustAsk, text)
+        }
+        XCTAssertTrue(leer.fuer(menu([], note: "Heute Lust auf Fisch", check: NoteCheck(health: "unsure"))).mustAsk)
+        XCTAssertTrue(DinerProfile(goal: .balanced, restrictions: [.seafood]).fuer(menu([], note: "Heute Lust auf Fisch")).allergies.contains(.seafood))
+    }
 }

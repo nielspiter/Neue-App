@@ -38,8 +38,24 @@ enum Notiz {
     private static let schadet = [
         "krank", " sick", " ill ", "malade", " ziek", "schwill", "schwell", "swell", "swollen", "gonfi", "hincha", "incha", "enfle", "gonfle", "opgezwollen", "opuch", "puchn", " kill", "bringt um", "umbring", "todlich", "deadly", "mortel", "mortal",
         " fa male", " fanno male", " fa stare male", "sienta mal", "sientan mal", "hace mal", "hacen mal", "hace dano", "fait mal", "font mal", "faz mal", "faz me mal", "fazem me mal", "fazem mal", "cai mal", "szkodz", "bauchschmerz", "bauchweh", "bauchkrampf", " upset", "stomach",
+        "bringt mich um", "bringt ihn um", "bringt sie um", "lebensgefahr", "gefahrlich", "danger", "peligro", "pericol", "perigo", "gevaarlijk", "niebezpiecz", "durchfall", "diarr", "biegunk", "notaufnahme", "krankenhaus", "hospital", "hopital",
+        "ospedal", "ziekenhuis", "szpital", "keine luft", "breath", "respir", "kribbel", "tingl", "jeuk", "comichao", "prurit", "picor", "gratte", "kratz", "swedz", " gift", "poison", "velen", "venen", "trucizn", " hurt", "krampf", "cramp", "calambre", " toten", " zabic", "throat closes", "throat swell", "notfallspritze", "epipen", "boutons", "digere mal", " pica ",
         "mal de ventre", "mal di pancia", "dolor de", "dor de", "buikpijn", "misselijk", "brzuch", "schlecht", " ubel", "nausea", "vomit", "erbrech", "erbrich", "juck", "itch", "duszn"
     ]
+    /// Diese beschreiben auch jemanden, der gerade krank ist: Sie zählen nur im selben Gedanken wie die Zutat.
+    private static let nurDaneben = ["krank", " sick", " ill ", "malade", " ziek", "krankenhaus", "hospital", "hopital", "ospedal", "ziekenhuis", "szpital"]
+    /// „Finger weg von Erdnüssen“, „avoid eggs“: ein Verbot, auch ohne „kein“.
+    private static let meiden = ["finger weg", "weglassen", "weg lassen", "vermeid", " meide", " avoid", "away from", "leave out", " evit", "eviter", "unika", "vermijd", "weglaten"]
+    /// Feste Wunschwörter: „Lust auf Fisch“ heißt nur, dass man Fisch möchte. Zählt nur, wenn in der ganzen Notiz sonst nichts steht als `wunschRahmen`.
+    private static let wunsch = [
+        " lust auf ", " liebe ", " lieben ", " mag ", " mogen ", " mochte ", " mochten ", " craving ", " love ", " like ", " mood for ", " envie de ", " adore ", " aime ", " aimons ", " apetece ", " apetece me ", " encanta ", " gusta ", " quiero ",
+        " voglia di ", " piace ", " vorrei ", " amo ", " adoro ", " gosto de ", " quero ", " zin in ", " hou van ", " ochote na ", " lubie ", " uwielbiam "
+    ]
+    private static let wunschRahmen = menge("""
+    ich wir i we m am d j je nous me mi io yo eu ik wij heute abend today tonight ce soir aujourd hui hoy esta noche stasera oggi hoje vanavond vandaag dzis dzisiaj wieczorem bitte please essen eat to some something
+    lust auf liebe lieben mag mogen mochte mochten craving love like in the mood for a an envie de adore aime aimons apetece encanta gusta quiero voglia di piace vorrei amo adoro gosto quero zin hou van mam ochote na lubie uwielbiam
+    ai j le la les l du des el los las il lo gli o os as het een ho tengo den der die das
+    """)
     private static let alles = menge("alles everything tout todo tutto tudo wszystko")
     private static let zoeliakie = ["zoliak", "zoeliak", "coeliac", "coeliak", "coeliaq", "celiac", "celiak", "celiach", "sprue"]
     private static let schwanger = ["schwanger", "pregnan", "enceinte", "grossesse", "embaraz", "incinta", "gravid", "zwanger", "ciaz", "ciezarn"]
@@ -188,6 +204,16 @@ enum Notiz {
     /// So viele Zeichen liest der Dienst (`MAX_CONTEXT_VALUE` im Vermittler); das iPhone liest alles.
     static let dienstLiest = 300
 
+    /// „Heute Lust auf Fisch“: Wunschwort vor der Zutat und sonst nur Wörter aus der festen Liste. Ein fremdes Wort, und es wird gefragt.
+    private static func istNurWunsch(_ teile: [[String]]) -> Bool {
+        guard !teile.isEmpty else { return false }
+        return teile.allSatisfy { worte in
+            guard let zutat = worte.firstIndex(where: { istZutat($0) }), worte.allSatisfy({ istZutat($0) || wunschRahmen.contains($0) }) else { return false }
+            let davor = " " + worte[..<zutat].joined(separator: " ") + " "
+            return wunsch.contains { davor.contains($0) }
+        }
+    }
+
     static func befund(_ notiz: String) -> Befund {
         struct Teil {
             var worte: [String]
@@ -221,10 +247,17 @@ enum Notiz {
             if !teil.zutaten.isEmpty || !teil.andere.isEmpty {
                 let satz = " " + worte.joined(separator: " ") + " "
                 if schadet.contains(where: { satz.contains($0) }) { teil.allergie = true }
+            } else if teile.contains(where: { !$0.zutaten.isEmpty || !$0.andere.isEmpty }) {
+                // „Ich mag Fisch, aber er bringt mich um“: Die Zutat stand im Gedanken davor.
+                let satz = " " + worte.joined(separator: " ") + " "
+                if schadet.contains(where: { satz.contains($0) && !nurDaneben.contains($0) }) { teil.allergie = true }
             }
-            teil.verbot = worte.contains { verneiner.contains($0) || istFrei($0) }
+            let ganzerSatz = " " + worte.joined(separator: " ") + " "
+            teil.verbot = worte.contains { verneiner.contains($0) || istFrei($0) } || meiden.contains { ganzerSatz.contains($0) }
             teile.append(teil)
         }
+
+        if istNurWunsch(teile.map(\.worte)), !teile.contains(where: { $0.allergie || $0.verbot }) { return befund }
 
         // Steht irgendwo eine Allergie, gelten alle genannten Zutaten; sonst nur die hinter „kein“, „ohne“ oder „gegen“.
         let mitAllergie = teile.contains { $0.allergie }
@@ -380,20 +413,40 @@ extension MenuAnalysis {
 
     /// Die Angaben für ein einzelnes Gericht: Steht „vegan“ auf der Karte, muss danach niemand fragen. Eine Allergie bleibt immer.
     func person(_ person: DinerProfile, fuer dish: TopDish) -> DinerProfile {
-        guard let angabe = lautKarte(dish) else { return person }
         var copy = person
-        copy.restrictions.removeAll { $0 == .pork || $0 == .vegetarian || ($0 == .vegan && angabe == .vegan) }
-        copy.lautKarte = copy.restrictions.count < person.restrictions.count ? angabe : nil
+        if let angabe = lautKarte(dish) {
+            copy.restrictions.removeAll { $0.erfuellt(von: angabe) }
+            copy.lautKarte = copy.restrictions.count < person.restrictions.count ? angabe : nil
+        }
+        // Nur angeboten („vegan erhältlich“): Die Frage bleibt, und man muss es so bestellen.
+        if let angebot = angebot(dish), copy.diet?.erfuellt(von: angebot) == true { copy.moeglich = angebot }
         return copy
+    }
+
+    /// Bietet die Karte dieses Gericht „vegan“ oder „vegetarisch“ an, ohne dass es das von selbst ist?
+    func angebot(_ dish: TopDish) -> Restriction? {
+        Allergenpruefung.moeglich(namen: [dish.dish, dish.originalName], kuerzel: dish.codes + (listEntry(for: dish)?.codes ?? []), legende: legend)
+    }
+
+    func angebot(_ item: DishFit) -> Restriction? { Allergenpruefung.moeglich(namen: [item.name], kuerzel: item.codes, legende: legend) }
+
+    /// Name in „Alle Gerichte“, mit dem Hinweis, wenn die Karte es so anbietet: „Kürbisrisotto, laut Karte vegan möglich, bestell es so“.
+    func listenzeile(_ name: String, profile: DinerProfile) -> String {
+        let item = dishFits.first { $0.name == name } ?? DishFit(name: name, fit: "ok")
+        guard let angebot = angebot(item), profile.diet?.erfuellt(von: angebot) == true else { return name }
+        return name + ", " + T("result.card.possible", angebot.short)
     }
 
     /// Eine Warnung über einer ganzen Liste: was bei allen offen ist, und die Ernährung, wenn die Karte sie bei manchen Gerichten nennt.
     func warnung(_ person: DinerProfile) -> String? {
         guard person.mustAsk else { return nil }
         let ernaehrung = person.zuFragen.filter { !$0.isAllergy }
-        let genannt = top.contains { self.person(person, fuer: $0).lautKarte != nil } || dishFits.contains { fit in
+        let genannt = top.contains { dish in
+            let hier = self.person(person, fuer: dish)
+            return hier.lautKarte != nil || hier.moeglich != nil
+        } || dishFits.contains { fit in
             let angabe = Allergenpruefung.ernaehrung(name: fit.name, beschreibung: [fit.printedDescription], kuerzel: fit.codes, legende: legend)
-            return angabe != nil && ernaehrung.contains { $0 != .vegan || angabe == .vegan }
+            return [angabe, angebot(fit)].compactMap { $0 }.contains { wort in ernaehrung.contains { $0.erfuellt(von: wort) } }
         }
         guard genannt, !ernaehrung.isEmpty else { return T("result.unclear", person.allergyText) }
         var rest = person
