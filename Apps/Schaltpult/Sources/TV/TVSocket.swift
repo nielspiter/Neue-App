@@ -56,7 +56,8 @@ actor TVSocket: TVLine {
     /// Steht die Leitung nach `within` Sekunden nicht, ist Schluss – der Nutzer soll nicht im Dunkeln tippen.
     func start() async throws { try await start(within: 2.5) }
 
-    private func start(within: Double) async throws {
+    /// `within` nur für Tests: Auf einem stockenden Mac dauert der Aufbau länger.
+    func start(within: Double) async throws {
         let id = task.taskIdentifier
         Self.gate.watch(id) { [weak self] in
             guard let self else { return }

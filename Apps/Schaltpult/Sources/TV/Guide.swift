@@ -26,8 +26,17 @@ enum Guide {
                                        wifi_control: "unknown", confidence: 0.2, reasons: ["Die Schrift auf dem Schild ist unscharf."], retake: "closer")
         static let exampleReasons = ["label.ex.1", "label.ex.2", "label.ex.3"]
 
-        /// Marke, die Schaltpult steuern kann (nil = nicht unterstützt).
+        /// Systeme, mit denen es Fernseher dieser vier Marken gibt. Nennt der Dienst ein anderes, ist Marke oder System falsch gelesen.
+        private static let systems = ["samsung": ["tizen"], "lg": ["webos", "netcast"], "sony": ["google_tv", "android_tv"],
+                                      "philips": ["saphi", "google_tv", "android_tv", "roku_os"]]
+        private var isForeignSystem: Bool {
+            guard let own = Self.systems[brand], !["none", "unknown"].contains(platform) else { return false }
+            return !own.contains(platform)
+        }
+
+        /// Marke, die Schaltpult steuern kann (nil = nicht unterstützt). Passen Marke und System nicht zusammen, gilt, was auf dem Schild steht.
         var tvBrand: TVBrand? {
+            if isForeignSystem { return TVBrand(rawValue: brand) }
             switch platform {
             case "tizen": return .samsung
             case "webos": return .lg
@@ -40,8 +49,12 @@ enum Guide {
             }
         }
 
-        /// Marke, wie sie auf dem Schild steht; leer, wenn sie nicht zu lesen oder nicht in der Liste ist.
-        var brandName: String { tvBrand?.name ?? (["", "unknown", "other"].contains(brand) ? "" : brand.capitalized) }
+        /// Marke, wie sie auf dem Schild steht. Ist sie nicht zu lesen oder nicht in der Liste, der Steuerweg, sofern er feststeht; sonst leer.
+        /// Ein TCL mit Google TV heißt „TCL“, auch wenn Zapuno ihn unter „Google TV“ sucht.
+        var brandName: String {
+            if ["", "unknown", "other"].contains(brand) { return tvBrand?.name ?? "" }
+            return TVBrand(rawValue: brand)?.name ?? (brand == "tcl" ? "TCL" : brand.capitalized)
+        }
 
         /// Hat der Dienst einen Fernseher erkannt und Marke oder Modell sicher genug gelesen? Nur das zählt als Gratis-Prüfung.
         var isRead: Bool {
@@ -61,9 +74,11 @@ enum Guide {
         /// Steht der Fernseher selbst fest? Die alte Fernbedienung gibt es zu mehreren Reihen, und ohne Modell ist es nur eine Marke.
         private var isKnown: Bool { ["tv_label", "tv_screen"].contains(found) && !model.trimmingCharacters(in: .whitespaces).isEmpty }
 
-        /// Die Auskunft widerspricht sich: ohne System und doch steuerbar, oder ein System, das Zapuno steuert, und doch nicht.
+        /// Die Auskunft widerspricht sich: ohne System und doch (vielleicht) steuerbar, ein System, das Zapuno steuert, und doch nicht,
+        /// das System einer anderen Marke, oder NetCast in einem Baujahr, in dem LG es nicht mehr baute.
         private var isAtOdds: Bool {
-            (platform == "none" && wifi_control == "likely") || (Self.fitting.contains(platform) && wifi_control == "unlikely")
+            (platform == "none" && ["likely", "maybe"].contains(wifi_control)) || (Self.fitting.contains(platform) && wifi_control == "unlikely")
+                || isForeignSystem || (platform == "netcast" && year >= 2016)
         }
 
         /// Passt er zu Zapuno? „Passt“ und „Passt nicht“ stehen nur da, wenn es belegt ist; sonst heißt es „Noch nicht sicher“.
@@ -73,8 +88,8 @@ enum Guide {
             if Self.foreign.contains(platform) || isNewSaphi { return .no }
             if Self.guessed.contains(platform) { return .unsure }
             if wifi_control == "unlikely" { return .no }
-            // Samsung bis 2015 spricht ein anderes Verfahren als das, das Zapuno kann.
-            if platform == "tizen" && (1..<2016).contains(year) { return .unsure }
+            // Samsung bis 2015 spricht ein anderes Verfahren als das, das Zapuno kann; bei LG gab es bis dahin neben webOS noch NetCast.
+            if ["tizen", "webos"].contains(platform) && (1..<2016).contains(year) { return .unsure }
             let isProven = Self.fitting.contains(platform) && wifi_control == "likely" && tvBrand?.supported == true
             return isProven ? .yes : .unsure
         }

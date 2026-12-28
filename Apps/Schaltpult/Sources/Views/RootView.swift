@@ -88,13 +88,52 @@ private struct Dialogs: ViewModifier {
         content
             // Danach nachsehen, ob er wirklich aus ist, statt es zu behaupten.
             .sheet(item: $store.sheet, onDismiss: { Task { await store.probe(searching: false) } }) { SentenceSheet(sheet: $0) }
-            .alert(T("devices.ask.title", connector.move?.old.name ?? ""),
-                   isPresented: Binding(get: { connector.move != nil }, set: { if !$0 { connector.move = nil } }),
-                   presenting: connector.move) { m in
-                Button(T("devices.ask.yes")) { connector.adopt(m.old, m.tv) }
-                Button(T("devices.ask.no")) { connector.addNew(m.tv) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { _ in Text(T("devices.ask.body")) }
+            .sheet(item: $connector.move) { m in
+                MovePage(name: m.old.name) { answer in
+                    connector.move = nil
+                    switch answer {
+                    case .same: connector.adopt(m.old, m.tv)
+                    case .other: connector.addNew(m.tv)
+                    case .cancel: break
+                    }
+                }
+            }
+    }
+}
+
+/// Neue Adresse: „Ist das …?“ Ein Blatt mit einem Hauptknopf; das Kreuz ändert nichts.
+struct MovePage: View {
+    enum Answer { case same, other, cancel }
+    @Environment(\.dynamicTypeSize) private var size
+    let name: String
+    let onAnswer: (Answer) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                TVDrawing(size: CGSize(width: 96, height: 67)) { RestMark(height: 30) }.accessibilityHidden(true)
+                Text(T("devices.ask.title", name)).font(StyleFont.title(24)).accessibilityAddTraits(.isHeader).padding(.top, 24)
+                Text(T("devices.ask.body")).font(StyleFont.text(17)).padding(.top, 8)
+            }
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24).padding(.top, 48).padding(.bottom, 12)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 4) {
+                MainButton(title: T("devices.ask.yes"), height: 56) { onAnswer(.same) }
+                TextButton(title: T("devices.ask.no")) { onAnswer(.other) }
+            }
+            .padding(.horizontal, 24).padding(.vertical, 8).background(Palette.bg)
+        }
+        .overlay(alignment: .topTrailing) { CloseButton(label: "common.cancel") { onAnswer(.cancel) }.padding(.top, 14).padding(.trailing, 14) }
+        .pageBackground()
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(400)])
+        .presentationCornerRadius(38)
+        .presentationBackground(Palette.bg)
     }
 }
 

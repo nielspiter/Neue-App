@@ -267,6 +267,10 @@ final class TVStore {
     @ObservationIgnored private var fade: Task<Void, Never>?
     @ObservationIgnored private var spoken: Task<Void, Never>?
 
+    /// Uhren für die Dauer einer Anzeige und für die Nachfragen nach dem Umschalten; nur Tests stellen eigene.
+    @ObservationIgnored var fadeSleep: @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+    @ObservationIgnored var zapSleep: @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
+
     /// `saying`: was VoiceOver ansagt, wenn es nicht „… gesendet“ ist.
     /// `lasting`: wie lange, wenn nicht wie üblich.
     func show(_ e: Echo, _ color: Tint? = nil, saying: String? = nil, lasting: Double? = nil) {
@@ -283,7 +287,7 @@ final class TVStore {
         if case .station = e { seconds = 1.8 }
         if let lasting { seconds = lasting }
         fade = Task {
-            try? await Task.sleep(for: .seconds(seconds))
+            try? await fadeSleep(seconds)
             if !Task.isCancelled { echo = nil }
         }
     }
@@ -403,7 +407,11 @@ final class TVStore {
                 return
             }
             guard d.id == current?.id else { return }
-            if ![.volumeUp, .volumeDown, .mute, .channelUp, .channelDown].contains(key) { loseStation(at: sent) }
+            switch key {
+            case .volumeUp, .volumeDown, .mute, .channelUp, .channelDown: break
+            case .up, .down, .left, .right: zap?.cancel(); trail.moved()
+            default: loseStation(at: sent)
+            }
             switch key {
             case .mute: sentMute.toggle()
             // Fast jeder Fernseher schaltet damit auch den Ton wieder ein: „Ton einschalten“ wäre dann falsch.
@@ -462,7 +470,7 @@ final class TVStore {
     @ObservationIgnored var zapAsk: Double = 0.3
 
     /// Eine Taste oder App, nach der ein anderer Sender laufen kann.
-    private func loseStation(at sent: Date = Date()) { zap?.cancel(); trail.disturbed(at: sent, life: stationLife) }
+    private func loseStation(at sent: Date = Date()) { zap?.cancel(); trail.disturbed(at: sent, rest: zapLate, life: stationLife) }
 
     /// Fragt vor dem Umschalten nach dem laufenden Sender. Antwortet er nicht gleich, geht die Taste ohne Namen hinaus.
     private func askLeaving(_ d: TVDevice) async -> StationTrail.Answer? {
@@ -486,7 +494,7 @@ final class TVStore {
         zap = Task {
             var shown = first
             for i in 0..<4 {
-                try? await Task.sleep(for: .seconds(zapPause))
+                try? await zapSleep(zapPause)
                 guard !Task.isCancelled, !isPaused, isLit else { return }
                 // Es wird noch gedrückt: Tasten gehen vor.
                 guard pending == 0 else { continue }
@@ -495,7 +503,7 @@ final class TVStore {
                 show(.station(from: pair.from, to: pair.to, up: up), .channel, saying: pair.to)
                 shown = echoes
             }
-            try? await Task.sleep(for: .seconds(zapLate))
+            try? await zapSleep(zapLate)
             guard !Task.isCancelled, !isPaused, isLit, pending == 0, let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
             trail.rested(now)
         }

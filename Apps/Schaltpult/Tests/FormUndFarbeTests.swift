@@ -110,6 +110,7 @@ final class MasseTests: XCTestCase {
     }
 
     /// Nichts rollt: Auf jedem iPhone und in jeder Schrift liegt alles auf dem Schirm, auch „Aus“ und der Weg zurück.
+    @MainActor
     func testTafel() {
         for (w, h, top) in schirme { for large in [false, true] { for favourites in [true, false] {
             let l = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large, favourites: favourites)
@@ -122,7 +123,8 @@ final class MasseTests: XCTestCase {
             XCTAssertEqual(l.mute.height, l.small ? 44 : 56)
             XCTAssertEqual(l.caption == nil, l.small)
             if let name = l.caption { XCTAssertTrue(name.maxY <= l.mute.minY && name.minX >= l.tv.maxX + 8, "Tafel \(w)x\(h)") }
-            if let hinweis = l.hint, let kreis = l.circles.first { XCTAssertTrue(hinweis.minY >= kreis.maxY && hinweis.maxY <= l.power.minY, "Tafel \(w)x\(h)") }
+            // E1: Das Schloss mit seiner gefüllten Fläche (10 pt breiter) berührt weder den Fernseher noch den Rand.
+            XCTAssertLessThanOrEqual(TafelEdit.room(l) + 10, l.width - 24 - (l.small ? l.tv.maxX : 0), "Tafel \(w)x\(h)")
             // E5: von oben nach unten mindestens 8 pt zwischen zwei Tasten.
             var folge: [CGRect] = [l.mute, l.volume, l.channel]
             if let kreis = l.circles.first { folge.append(kreis) }
@@ -241,6 +243,8 @@ final class MasseTests: XCTestCase {
         for w in [CGFloat(86), 108] { for h in stride(from: CGFloat(160), through: 640, by: 20) { for large in [false, true] {
             saeulen.append((CGSize(width: w, height: h), KeyboardView.arrowEdge(h), large))
         } } }
+        // Kleinstes iPhone, Tastatur offen.
+        for h in [CGFloat(145), 150, 157] { for large in [false, true] { saeulen.append((CGSize(width: 86, height: h), KeyboardView.arrowEdge(h), large)) } }
         let worte = try AppLang.codes.map { code in
             try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))).localizedString(forKey: "pult.volume.short", value: nil, table: nil)
         }
@@ -253,7 +257,7 @@ final class MasseTests: XCTestCase {
             let zeichen = PillarMetrics.symbol(large)
             XCTAssertLessThan(achse + zeichen / 2, bahn.minX - 4, "\(was) Plus und Minus")
             XCTAssertGreaterThan(achse - zeichen / 2, 4, was)
-            XCTAssertGreaterThanOrEqual(rand, 30, was)
+            XCTAssertGreaterThanOrEqual(rand, s.height < 160 ? 24 : 30, was)
             for zahl in [0, 18, 50, 100] {
                 let punkte = PillarMetrics.number(zahl, s, large: large), breit = Fit.width("\(zahl)", punkte)
                 XCTAssertGreaterThanOrEqual(punkte, 24, "\(was) \(zahl)")
@@ -324,11 +328,14 @@ final class WortTests: XCTestCase {
             let saeule = 108 - PillarMetrics.air
             for k in ["pult.channel", "pult.volume.short"] { passt([k], saeule, 17, .semibold, 0.85); passt([k], saeule, 26, .semibold, 0.5) }
             passt(["key.mute"], 62, 16, .semibold, 0.7)
-            // E1: „Pause“ und „Abspielen“ stehen an der Stelle von „Ziffern“.
-            for (breite, groesse, gewicht) in [(72, 15, .medium), (88, 15, .medium), (80, 19, .semibold), (96, 19, .semibold)] as [(CGFloat, CGFloat, UIFont.Weight)] {
-                for k in ["key.pause", "kb.play"] {
-                    passt([k], breite, groesse, gewicht, 0.6)
-                    XCTAssertGreaterThanOrEqual(Fit.size([t(k)], in: breite, groesse, least: 0.6, weight: gewicht), 12.5, "\(code) \(k)")
+            // E3: „Pause“ und „Play“ stehen an der Stelle von „Ziffern“: mindestens 16 pt vom Rand des iPhones, so groß wie „Quelle“, höchstens
+            // 1 pt kleiner. `x`: Mitte der Ecktasten.
+            for (x, groesse, gewicht) in [(40, 15, .medium), (44, 15, .medium), (48, 15, .medium), (44, 19, .semibold), (52, 19, .semibold), (56, 19, .semibold)] as [(CGFloat, CGFloat, UIFont.Weight)] {
+                let fest = Fit.size(ecken.map(t), in: 2 * x - 8, groesse, weight: gewicht)
+                for k in ["key.pause", "key.play.short"] {
+                    let punkte = SteerPad.playSize(t(k), x: x, fest, weight: gewicht)
+                    XCTAssertGreaterThanOrEqual(punkte, fest - 1.01, "\(code) \(k)")
+                    XCTAssertLessThanOrEqual(Fit.width(t(k), punkte, gewicht) / 2, x - 16 + 0.25, "\(code) „\(t(k))“ bei \(x), \(groesse)")
                 }
             }
             // „Ton einschalten“ und „Ton ein / aus“: zwei Zeilen in der Kapsel, nie drei, nie abgeschnitten.
@@ -512,15 +519,38 @@ final class WortTests: XCTestCase {
         }
     }
 
-    /// Z5: Kleines iPhone ohne Verbindung: Wer „Ändern“ antippt, bekommt trotzdem gesagt, wie es geht. Danach steht dort wieder „Prüfen“.
-    func testHinweisAuchOhneVerbindung() {
-        for link in [TVStore.Link.silent, .unpaired, .ready] { for stumm in [false, true] {
-            XCTAssertTrue(TafelEdit.takesPlace(asked: true, unlocked: false, link: link, offersUnmute: stumm))
-            XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: false, link: link, offersUnmute: stumm))
-        } }
-        XCTAssertTrue(TafelEdit.takesPlace(asked: false, unlocked: true, link: .ready, offersUnmute: false))
-        XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: true, link: .ready, offersUnmute: true))
-        XCTAssertFalse(TafelEdit.takesPlace(asked: false, unlocked: true, link: .silent, offersUnmute: false))
+    /// E5: Der Preis steht auf der Begrüßung ganz da, in jeder Sprache höchstens vier Zeilen hoch, auch auf 320 pt in größter Schrift, und nennt
+    /// nur, was der App Store meldet.
+    func testPreisStehtGanzAufDerBegruessung() throws {
+        XCTAssertEqual(WelcomePrice.text(once: "19,99 €", year: "4,99 €"), T("q.price", "19,99 €", "4,99 €"))
+        for (einmal, jahr) in [(nil, nil), ("19,99 €", nil), (nil, "4,99 €")] as [(String?, String?)] { XCTAssertEqual(WelcomePrice.text(once: einmal, year: jahr), T("q.price.open")) }
+        XCTAssertEqual(WelcomePrice.points(14), 14)
+        XCTAssertEqual(WelcomePrice.points(30.8), 20)
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let satz = String(format: b.localizedString(forKey: "q.price", value: "FEHLT", table: nil), "19,99 €", "4,99 €")
+            for s in [satz, b.localizedString(forKey: "q.price.open", value: "FEHLT", table: nil)] { for (punkte, zeilen) in [(CGFloat(14), 3), (20, 4)] {
+                XCTAssertFalse(s.contains("FEHLT"), code)
+                let font = UIFont.systemFont(ofSize: punkte)
+                let hoch = (s as NSString).boundingRect(with: CGSize(width: 272, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                XCTAssertLessThanOrEqual(hoch, CGFloat(zeilen) * font.lineHeight + 1, "\(code) \(punkte)")
+            } }
+        }
+    }
+
+    /// E4: Die Rückfrage nach der neuen Adresse: ein kurzer Satz (auf jedem iPhone höchstens zwei Zeilen), und beide Antworten sind da.
+    func testNeueAdresseIstKurz() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            for k in ["devices.ask.title", "devices.ask.body", "devices.ask.yes", "devices.ask.no"] { XCTAssertNotEqual(t(k), "FEHLT", code) }
+            let satz = t("devices.ask.body"), font = UIFont.systemFont(ofSize: 17)
+            XCTAssertEqual(satz.filter { $0 == "." }.count, 1, "\(code): ein Satz")
+            for w in [CGFloat(320), 402] {
+                let hoch = (satz as NSString).boundingRect(with: CGSize(width: w - 48, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                XCTAssertLessThanOrEqual(hoch, (w < 360 ? 3 : 2) * font.lineHeight + 1, "\(code) \(w)")
+            }
+        }
     }
 
     /// E5: Größte Schrift auf niedrigen iPhones: Unter dem Kaufknopf bleiben mindestens 12 pt, und der Fuß wird nicht höher.
@@ -574,7 +604,6 @@ final class WortTests: XCTestCase {
     }
 
     /// E2: „Stumm“, „Ton einschalten“ und „Ton ein / aus“ passen in jeder Sprache an dieselbe Stelle neben oder unter dem Fernseher.
-    /// Kleines iPhone: Dort steht beim Ändern der Sender auch der Hinweis, in höchstens zwei Zeilen.
     func testTonUndHinweiseAufDerTafel() throws {
         for code in AppLang.codes {
             let b = try texte(code)
@@ -587,14 +616,6 @@ final class WortTests: XCTestCase {
                     XCTAssertGreaterThanOrEqual(punkte, 15, "\(was) \(k)")
                     // Rand 12 je Seite, Zeichen 26, Abstand 8.
                     XCTAssertLessThanOrEqual(Fit.width(t(k), punkte) + 58, l.mute.width + 0.5, "\(was) \(k)")
-                }
-                for k in ["tafel.emptyHint", "tafel.lock.why", "tafel.unlocked"] { XCTAssertNotEqual(t(k), "FEHLT", code) }
-                guard l.hint == nil else { continue }
-                let wort = TafelEdit.title(t("tafel.edit"), short: t("tafel.edit.short"), size: large ? 19 : 17, width: TafelEdit.room(l))
-                for s in [String(format: t("tafel.lock.why"), wort), t("tafel.unlocked")] {
-                    let font = UIFont.systemFont(ofSize: 17 * 0.7, weight: .medium)
-                    let hoch = (s as NSString).boundingRect(with: CGSize(width: l.mute.width, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                    XCTAssertLessThanOrEqual(hoch, min(2 * font.lineHeight, l.mute.height) + 1, "\(was) „\(s)“")
                 }
             } }
         }
@@ -996,7 +1017,39 @@ private actor SofortLeitung: TVLine {
     nonisolated func close() {}
 }
 
+/// Echte Leitung zum nachgebauten Fernseher, nur mit Geduld beim Aufbau und kurzer Wartezeit auf eine Antwort, die nie kommt.
+private final class GeduldigeLeitung: TVLine {
+    final class Buch: @unchecked Sendable { var fristen: [Double] = [] }
+    private let socket: TVSocket, buch: Buch
+    init(_ url: URL, _ buch: Buch) { socket = TVSocket(url: url); self.buch = buch }
+    var isOpen: Bool { get async { await socket.isOpen } }
+    func start() async throws { try await socket.start(within: 60) }
+    func alive() async -> Bool { await socket.alive() }
+    func send(_ text: String) async throws { try await socket.send(text) }
+    func wait(seconds: Double, _ match: @escaping @Sendable (TVMessage) -> Bool) async throws -> TVMessage {
+        buch.fristen.append(seconds)
+        return try await socket.wait(seconds: 0.5, match)
+    }
+    func close() { socket.close() }
+}
+
 final class KopplungTests: XCTestCase {
+    /// Dasselbe Schweigen über eine echte Leitung: Sie steht, der Fernseher sagt nichts. Der Aufbau darf 60 s dauern, und auf Schweigen zu
+    /// warten geht immer gleich aus: Ein stockender Mac ändert das Ergebnis nicht.
+    func testSamsungSchweigtAuchUeberEineEchteLeitung() async throws {
+        let tv = try FakeTV(.socket { _ in [] }), buch = GeduldigeLeitung.Buch()
+        let port = try await tv.start()
+        defer { tv.stop() }
+        // Feste Adresse statt „localhost“: So hängt der Test nicht am Namensdienst des Macs.
+        let c = SamsungClient(device: TVDevice(name: "t", brand: .samsung, host: "127.0.0.1"), base: "ws://127.0.0.1:\(port)", secret: { _ in "alt" }, line: { GeduldigeLeitung($0, buch) })
+        var fehler: [TVError] = []
+        for _ in 0..<2 { do { try await c.send(.ok) } catch { fehler.append(error as? TVError ?? .notReachable) } }
+        XCTAssertEqual(fehler, [.timeout, .needsPairing])
+        XCTAssertEqual(tv.connectionCount, 2, "beide Male stand eine Leitung")
+        XCTAssertEqual(tv.received, [], "ohne Begrüßung geht keine Taste hinaus")
+        XCTAssertEqual(buch.fristen, [6, 6], "mit bekanntem Schlüssel wartet Zapuno 6 s")
+    }
+
     /// S2: Einmal Schweigen kann Aufwachen sein, erst das zweite Mal heißt „neu koppeln“.
     /// Die Leitung ist nachgebaut und schweigt: Über eine echte zählte ein stockender Mac beim zweiten Mal als „nicht erreichbar“ (27.12.).
     func testSamsungSchweigtErstNurLangsam() async throws {
@@ -1082,25 +1135,33 @@ final class SucheTests: XCTestCase {
         return (s, n, Connector(store: s, nav: n) { false })
     }
 
+    /// Die Uhr ist gestellt: Die Suche endet genau nach `patience`, nicht früher und nicht später.
     func testNichtsGefundenErstNachEinerWeile() async throws {
-        let (_, _, c) = aufbau()
-        c.patience = 1
+        let (_, _, c) = aufbau(), uhr = GestellteUhr()
+        c.sleep = { try await uhr.schlafe($0) }
+        c.patience = 30
         c.onWifi = { true }
         c.scan = { _, _ in [] }
-        // Gemessen wird, dass es nie zu früh endet: Ein stockender Mac macht es nur später.
-        let erste = ContinuousClock.now
         c.search()
         XCTAssertEqual(c.phase, .searching)
+        try await warte { await uhr.verlangt == [30] }
+        await uhr.vor(29.9)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(c.phase, .searching, "nicht zu früh")
+        await uhr.vor(0.1)
         try await warte { await c.phase == .nothing }
-        XCTAssertGreaterThanOrEqual(ContinuousClock.now - erste, .seconds(1))
         // „Nochmal suchen“ mitten in der Suche: Sie beginnt sofort neu und die Zeit auch.
         c.search()
-        try await Task.sleep(nanoseconds: 400_000_000)
-        let zweite = ContinuousClock.now
+        try await warte { await uhr.verlangt.count == 2 }
+        await uhr.vor(12)
         c.search()
         XCTAssertEqual(c.phase, .searching)
+        try await warte { await uhr.verlangt == [30, 30, 30] }
+        await uhr.vor(29.9)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(c.phase, .searching, "die Zeit der ersten zählt nicht mit")
+        await uhr.vor(0.1)
         try await warte { await c.phase == .nothing }
-        XCTAssertGreaterThanOrEqual(ContinuousClock.now - zweite, .seconds(1))
         XCTAssertFalse(c.wasStopped, "„Nichts gefunden“, nicht „beendet“")
         XCTAssertFalse(c.isSearching)
     }

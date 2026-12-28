@@ -264,7 +264,7 @@ struct MuteWords: ViewModifier {
 }
 
 /// Steuern: Ring mit OK in der Mitte, vier Tasten frei in den Ecken.
-private struct SteerPad: View {
+struct SteerPad: View {
     @Environment(TVStore.self) private var store
     let layout: PultLayout
     @Binding var digits: Bool
@@ -289,19 +289,24 @@ private struct SteerPad: View {
         .animation(.easeInOut(duration: 0.2), value: store.pauseKey)
     }
 
-    /// Solange eine App läuft: „Pause“, danach „Abspielen“. Ziffern und „Info“ sind dann auf der Tastatur-Seite.
+    /// Solange eine App läuft: „Pause“, danach „Play“ (VoiceOver: „Abspielen“, das hier zu lang wäre). Ziffern und „Info“ sind dann auf der Tastatur-Seite.
     private func pause(_ key: TVKey) -> some View {
         let toggles = store.current?.brand.playToggles == true
         // Ein Befehl für beides: Das Zeichen zeigt beides, das Wort bleibt kurz, VoiceOver sagt es ganz.
-        let word = T(toggles || key == .pause ? "key.pause" : "kb.play")
+        let word = T(toggles || key == .pause ? "key.pause" : "key.play.short")
         return corner(1, toggles ? "playpause" : (key == .pause ? "pause" : "play"), word, 13, spoken: store.current?.brand.word(key)) { store.press(key) }
+    }
+
+    static func playSize(_ word: String, x: CGFloat, _ size: CGFloat, weight: UIFont.Weight) -> CGFloat {
+        Fit.size([word], in: 2 * (x - 16), size, least: (size - 1) / size, weight: weight)
     }
 
     private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, spoken: String? = nil, action: @escaping () -> Void) -> some View {
         let words = [store.current?.brand.word(.source) ?? "", T(hasDigits ? "pult.digits" : "key.info"), T("key.back"), T("key.home")]
         let room = 2 * layout.corners[0].x - 8, base: CGFloat = layout.large ? 19 : 15, weight: UIFont.Weight = layout.large ? .semibold : .medium
-        // „Abspielen“ ist länger als die vier festen Wörter: Es wird für sich kleiner, die anderen bleiben, wie sie sind.
-        let font = min(Fit.size(words, in: room, base, weight: weight), Fit.size([word], in: room, base, least: 0.6, weight: weight))
+        let fixed = Fit.size(words, in: room, base, weight: weight)
+        // „Play“ und „Pause“ bleiben mindestens 16 pt vom Rand des iPhones und so groß wie die anderen (auf 320 pt höchstens 1 pt kleiner).
+        let font = spoken == nil ? fixed : Self.playSize(word, x: layout.corners[0].x, fixed, weight: weight)
         return SymbolKey(symbol: symbol, word: word, spoken: spoken, wordSize: font, bold: layout.large, color: store.isLit ? Palette.ink : Palette.sub,
                          size: layout.cornerSize, action: action)
             .position(layout.corners[i])

@@ -111,7 +111,6 @@
 "tafel.power" = "Marche / Arrêt";
 "tafel.prev" = "Chaîne précédente";
 "tafel.quieter" = "Moins fort";
-"tafel.unlocked" = "Touchez une chaîne pour la modifier";
 "apps.android.note" = "Google TV ne communique pas sa liste d'applications. Ces applications démarrent directement ; si l'une n'est pas installée, le Play Store s'ouvre.";
 "key.red" = "Rouge";
 "key.green" = "Vert";
@@ -139,7 +138,7 @@
 "devices.found" = "Trouvé";
 "devices.refound" = "« %@ » a une nouvelle adresse et est de nouveau connecté.";
 "devices.ask.title" = "Est-ce « %@ » ?";
-"devices.ask.body" = "Le routeur attribue parfois de nouvelles adresses. Seule l’adresse change ; le nom et l’association restent.";
+"devices.ask.body" = "Le téléviseur a peut-être seulement une nouvelle adresse Wi-Fi.";
 "devices.ask.yes" = "Oui, mettre à jour";
 "devices.ask.no" = "Non, un autre téléviseur";
 "devices.psk.title" = "Clé pré-partagée";
@@ -195,6 +194,10 @@
 "key.unmute" = "Remettre le son";
 "key.pause" = "Pause";
 "kb.play" = "Lecture";
+"key.play.short" = "Lire";
+"key.playpause.short" = "Lire / Pause";
+"kb.close" = "Fermer le clavier de l’iPhone";
+"kb.open" = "Ouvrir le clavier de l’iPhone";
 "kb.tapOK" = "Toucher = OK";
 "tv.silent.sub" = "Ne répond pas.";
 "tv.repair" = "Veuillez réassocier";
@@ -267,8 +270,7 @@
 "tv.moment" = "Un instant";
 "q.brand.google" = "p. ex. beaucoup de TCL et de Xiaomi";
 "tafel.turnOn" = "Veuillez l’allumer sur le téléviseur";
-"tafel.emptyHint" = "Touchez un cercle pour ajouter une chaîne";
-"tafel.lock.why" = "Maintenez « %@ » appuyé 2 secondes";
+"tafel.hold" = "Maintenir appuyé";
 "label.tip" = "L’étiquette est au dos du téléviseur ; si elle est inaccessible, photographiez l’ancienne télécommande.";
 "search.title" = "Recherche du téléviseur";
 "search.sub" = "Veuillez l’allumer.";

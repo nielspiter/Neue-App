@@ -111,7 +111,6 @@
 "tafel.power" = "Ein / Aus";
 "tafel.prev" = "Sender zurück";
 "tafel.quieter" = "Leiser";
-"tafel.unlocked" = "Sender antippen zum Ändern";
 "apps.android.note" = "Google TV verrät seine App-Liste nicht. Diese Apps starten direkt; ist eine nicht installiert, öffnet sich der Play Store.";
 "key.red" = "Rot";
 "key.green" = "Grün";
@@ -139,7 +138,7 @@
 "devices.found" = "Gefunden";
 "devices.refound" = "„%@“ hat eine neue Adresse und ist wieder verbunden.";
 "devices.ask.title" = "Ist das „%@“?";
-"devices.ask.body" = "Der Router vergibt manchmal neue Adressen. Dann übernehmen wir nur die Adresse, Name und Kopplung bleiben.";
+"devices.ask.body" = "Vielleicht hat der Fernseher nur eine neue Adresse im WLAN.";
 "devices.ask.yes" = "Ja, übernehmen";
 "devices.ask.no" = "Nein, anderer Fernseher";
 "devices.psk.title" = "Vorab-Schlüssel";
@@ -195,6 +194,10 @@
 "key.unmute" = "Ton einschalten";
 "key.pause" = "Pause";
 "kb.play" = "Abspielen";
+"key.play.short" = "Play";
+"key.playpause.short" = "Play / Pause";
+"kb.close" = "iPhone-Tastatur schließen";
+"kb.open" = "iPhone-Tastatur öffnen";
 "kb.tapOK" = "Tippen = OK";
 "tv.silent.sub" = "Antwortet nicht.";
 "tv.repair" = "Bitte neu koppeln";
@@ -267,8 +270,7 @@
 "tv.moment" = "Einen Moment";
 "q.brand.google" = "z. B. viele Geräte von TCL und Xiaomi";
 "tafel.turnOn" = "Bitte am Fernseher einschalten";
-"tafel.emptyHint" = "Kreis antippen und Sender eintragen";
-"tafel.lock.why" = "„%@“ 2 Sekunden gedrückt halten";
+"tafel.hold" = "Gedrückt halten";
 "label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";
 "search.title" = "Fernseher wird gesucht";
 "search.sub" = "Bitte schalten Sie ihn ein.";

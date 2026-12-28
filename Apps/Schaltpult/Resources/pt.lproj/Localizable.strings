@@ -111,7 +111,6 @@
 "tafel.power" = "Ligar / Desligar";
 "tafel.prev" = "Canal anterior";
 "tafel.quieter" = "Mais baixo";
-"tafel.unlocked" = "Toque num canal para o alterar";
 "apps.android.note" = "O Google TV não revela a sua lista de aplicações. Estas aplicações abrem diretamente; se uma não estiver instalada, abre-se a Play Store.";
 "key.red" = "Vermelho";
 "key.green" = "Verde";
@@ -139,7 +138,7 @@
 "devices.found" = "Encontrado";
 "devices.refound" = "«%@» tem um novo endereço e está ligado de novo.";
 "devices.ask.title" = "É «%@»?";
-"devices.ask.body" = "Por vezes, o router atribui novos endereços. Só o endereço muda; o nome e o emparelhamento ficam.";
+"devices.ask.body" = "Talvez o televisor tenha apenas um novo endereço na Wi-Fi.";
 "devices.ask.yes" = "Sim, atualizar";
 "devices.ask.no" = "Não, outro televisor";
 "devices.psk.title" = "Chave pré-partilhada";
@@ -195,6 +194,10 @@
 "key.unmute" = "Ligar o som";
 "key.pause" = "Pausa";
 "kb.play" = "Reproduzir";
+"key.play.short" = "Play";
+"key.playpause.short" = "Play / Pausa";
+"kb.close" = "Fechar o teclado do iPhone";
+"kb.open" = "Abrir o teclado do iPhone";
 "kb.tapOK" = "Tocar = OK";
 "tv.silent.sub" = "Não responde.";
 "tv.repair" = "Volte a emparelhar";
@@ -267,8 +270,7 @@
 "tv.moment" = "Um momento";
 "q.brand.google" = "p. ex. muitos TCL e Xiaomi";
 "tafel.turnOn" = "Por favor, ligue-o no televisor";
-"tafel.emptyHint" = "Toque num círculo para adicionar um canal";
-"tafel.lock.why" = "Mantenha «%@» premido 2 segundos";
+"tafel.hold" = "Manter premido";
 "label.tip" = "A etiqueta está na parte de trás do televisor; se não lhe chegar, fotografe o comando antigo.";
 "search.title" = "A procurar o televisor";
 "search.sub" = "Ligue-o, por favor.";

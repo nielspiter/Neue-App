@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Tafel („Große Tasten“): wenige riesige Tasten für Eltern, Großeltern oder Kinder, in denselben Farben wie das Pult.
-/// Geschützt sind nur die Lieblingssender: „Sender ändern“ 2 s halten öffnet sie, „Fertig“ schließt wieder. Ist noch keiner eingetragen,
+/// Geschützt sind nur die Lieblingssender (Schloss): „Sender ändern“ 2 s halten öffnet sie, „Fertig“ schließt wieder. Ist noch keiner eingetragen,
 /// gibt es nichts zu schützen: Das Wort fehlt, und die leeren Kreise sind Tasten.
 struct TafelView: View {
     @Environment(TVStore.self) private var store
@@ -9,7 +9,7 @@ struct TafelView: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @AppStorage(Prefs.favouritesKey) private var favouritesRaw = ""
     @State private var unlocked = ShotArgs.has("unlocked")
-    /// Gesperrt angetippt: 4 s lang steht da, wie es geht.
+    /// Gesperrt angetippt: 3 s lang steht dort „Gedrückt halten“.
     @State private var howTo = LockHint()
     @State private var editing: Int?
     @State private var draft = ""
@@ -83,23 +83,7 @@ private struct TafelHead: View {
     private var lockSize: CGFloat { layout.large ? 19 : 17 }
     /// Mit Abstand zum Fernseher, bei größter Schrift auch zum breiteren Titel.
     private var lockWidth: CGFloat { TafelEdit.room(layout) }
-    private var askedHow: Bool { howTo.isShown }
     private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
-
-    private var hint: String? {
-        if isEmpty { return T("tafel.emptyHint") }
-        guard hasLock else { return nil }
-        if unlocked { return T("tafel.unlocked") }
-        // Derselbe Name, der auf der Taste steht.
-        return askedHow ? T("tafel.lock.why", TafelEdit.word(size: lockSize, width: lockWidth)) : nil
-    }
-
-    /// Kleines iPhone: Der Hinweis hat keinen eigenen Platz.
-    private var hintInstead: String? {
-        guard layout.hint == nil, !isEmpty,
-              TafelEdit.takesPlace(asked: askedHow, unlocked: unlocked, link: store.link, offersUnmute: store.offersUnmute) else { return nil }
-        return hint
-    }
 
     var body: some View {
         title
@@ -114,21 +98,10 @@ private struct TafelHead: View {
         }
         // Immer derselbe Platz: Beim Umschalten verschiebt sich nichts.
         Group {
-            if let hintInstead {
-                Text(hintInstead).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-            } else if store.link != .ready { StageSide(centered: true) } else { TafelMute(size: layout.mute.size, large: layout.large) }
+            if store.link != .ready { StageSide(centered: true) } else { TafelMute(size: layout.mute.size, large: layout.large) }
         }
         .frame(width: layout.mute.width, height: layout.mute.height)
         .position(x: layout.mute.midX, y: layout.mute.midY)
-        if let box = layout.hint, let hint {
-            Text(hint).font(.system(size: Self.hintSize(hint, layout), weight: .medium)).foregroundStyle(Palette.ink).lineLimit(1)
-                .frame(width: box.width, height: box.height).position(x: box.midX, y: box.midY)
-        }
-    }
-
-    static func hintSize(_ text: String, _ layout: TafelLayout) -> CGFloat {
-        Fit.size([text], in: layout.width - 32, layout.large ? 20 : 17, least: 0.5, weight: .medium)
     }
 
     /// Klein, welcher Fernseher es ist; ein kurzer Fehler geht vor.
@@ -183,14 +156,14 @@ struct TafelMute: View {
     }
 }
 
-/// Wie es geht: steht nach dem letzten Antippen volle 4 s da, auch wenn jemand mehrmals tippt.
+/// „Gedrückt halten“: steht nach dem letzten Antippen volle 3 s da, auch wenn jemand mehrmals tippt.
 @MainActor
 @Observable
 final class LockHint {
     private(set) var isShown = ShotArgs.has("asked")
     @ObservationIgnored private var clock: Task<Void, Never>?
 
-    func show(for seconds: Double = 4) {
+    func show(for seconds: Double = 3) {
         clock?.cancel()
         isShown = true
         clock = Task {
@@ -200,39 +173,69 @@ final class LockHint {
     }
 }
 
-/// „Sender ändern“: 2 s halten öffnet, ein Tipp sagt nur, wie es geht. Offen steht dort „Fertig“.
+/// „Sender ändern“ mit Schloss: 2 s halten öffnet, dabei füllt sich die Taste. Ein kurzer Tipp macht aus dem Wort für 3 s „Gedrückt
+/// halten“, an derselben Stelle: Keine andere Taste rückt oder verschwindet. Offen steht dort „Fertig“.
 struct TafelEdit: View {
     let size: CGFloat
     let width: CGFloat
     @Binding var unlocked: Bool
     let howTo: LockHint
-    @State private var holding = false
+    @State private var holding = ShotArgs.has("holding")
     static let seconds = 2.0
+    /// Schloss 13 und Abstand 5.
+    static let lock: CGFloat = 18
 
     static func room(_ layout: TafelLayout) -> CGFloat { layout.small ? layout.width - layout.tv.maxX - 24 - 12 : (layout.large ? 110 : 140) }
 
-    /// „Sender ändern“, wo es ganz passt; sonst nur „Ändern“.
-    static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> String { Fit.width(full, size) <= width ? full : short }
-
-    /// Kleines iPhone: Steht der Hinweis an der Stelle von „Stumm“? Hat eben jemand danach gefragt, für 4 s immer, auch statt „Prüfen“ und
-    /// „Koppeln“. Beim Ändern der Sender nur, solange dort nichts Dringenderes steht.
-    static func takesPlace(asked: Bool, unlocked: Bool, link: TVStore.Link, offersUnmute: Bool) -> Bool {
-        asked || (unlocked && link == .ready && !offersUnmute)
+    /// „Sender ändern“, wo es neben dem Schloss ganz passt; sonst nur „Ändern“, notfalls etwas kleiner.
+    static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> (word: String, size: CGFloat) {
+        let word = Fit.width(full, size) <= width - lock ? full : short
+        return (word, Fit.size([word], in: width - lock, size, least: 0.65))
     }
 
-    /// Was gerade auf der Taste steht. Der Hinweis nennt denselben Namen.
-    static func word(size: CGFloat, width: CGFloat) -> String { title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width) }
+    /// „Gedrückt halten“: in einer Zeile, wo es passt, sonst in zweien (höchstens 17 pt, zusammen unter 44 pt hoch).
+    static func hold(_ text: String, size: CGFloat, width: CGFloat) -> (lines: [String], size: CGFloat) {
+        if Fit.width(text, size) <= width { return ([text], size) }
+        let lines = EchoText(text, size: 40).lines
+        return (lines, Fit.size(lines, in: width, min(size, 17), least: 0.65))
+    }
+
+    @ViewBuilder private var face: some View {
+        if unlocked {
+            let word = T("common.done")
+            Text(word).font(.system(size: Fit.size([word], in: width, size, least: 0.65), weight: .semibold)).lineLimit(1)
+        } else if howTo.isShown {
+            let look = Self.hold(T("tafel.hold"), size: size, width: width)
+            Text(look.lines.joined(separator: "\n")).font(.system(size: look.size, weight: .semibold))
+                .multilineTextAlignment(.trailing).lineLimit(look.lines.count)
+        } else {
+            let look = Self.title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width)
+            HStack(spacing: 5) {
+                Image(systemName: "lock.fill").font(.system(size: 13, weight: .semibold)).frame(width: 13)
+                Text(look.word).font(.system(size: look.size, weight: .semibold)).lineLimit(1)
+            }
+        }
+    }
+
+    /// Beim Halten füllt sich die Taste von links nach rechts: Ist sie voll, ist es offen.
+    private var filling: some View {
+        let isFilling = holding && !unlocked
+        return Capsule().fill(Palette.neutral)
+            .overlay {
+                Rectangle().fill(Palette.blue.opacity(0.3)).scaleEffect(x: isFilling ? (ShotArgs.has("holding") ? 0.5 : 1) : 0, anchor: .leading)
+                    .animation(isFilling ? .linear(duration: Self.seconds) : nil, value: isFilling)
+            }
+            .clipShape(Capsule())
+            .opacity(isFilling ? 1 : 0)
+            .animation(.easeOut(duration: 0.15), value: isFilling)
+            .padding(.horizontal, -10)
+            .frame(height: 40)
+    }
 
     var body: some View {
-        let word = unlocked ? T("common.done") : Self.word(size: size, width: width)
-        Text(word).font(.system(size: Fit.size([word], in: width, size, least: 0.65), weight: .semibold)).lineLimit(1)
-            .foregroundStyle(Palette.blue)
-            // Beim Halten läuft eine Linie unter dem Wort von links nach rechts: Ist sie da, ist es offen.
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(Palette.blue).frame(height: 2).scaleEffect(x: holding && !unlocked ? 1 : 0, anchor: .leading)
-                    .animation(holding ? .linear(duration: Self.seconds) : .easeOut(duration: 0.15), value: holding)
-                    .offset(y: 4)
-            }
+        face
+            .foregroundStyle(holding && !unlocked ? Palette.ink : Palette.blue)
+            .background { filling }
             .frame(width: width, height: 44, alignment: .trailing)
             .contentShape(Rectangle())
             .onLongPressGesture(minimumDuration: Self.seconds, pressing: { holding = $0 }) {

@@ -111,7 +111,6 @@
 "tafel.power" = "Aan / Uit";
 "tafel.prev" = "Vorige zender";
 "tafel.quieter" = "Zachter";
-"tafel.unlocked" = "Tik op een zender om die te wijzigen";
 "apps.android.note" = "Google TV geeft zijn app-lijst niet vrij. Deze apps starten direct; is er een niet geïnstalleerd, dan opent de Play Store.";
 "key.red" = "Rood";
 "key.green" = "Groen";
@@ -139,7 +138,7 @@
 "devices.found" = "Gevonden";
 "devices.refound" = "‘%@’ heeft een nieuw adres en is weer verbonden.";
 "devices.ask.title" = "Is dit ‘%@’?";
-"devices.ask.body" = "De router geeft soms nieuwe adressen uit. Alleen het adres verandert; naam en koppeling blijven.";
+"devices.ask.body" = "Misschien heeft de tv alleen een nieuw adres in uw wifi.";
 "devices.ask.yes" = "Ja, bijwerken";
 "devices.ask.no" = "Nee, een andere tv";
 "devices.psk.title" = "Vooraf gedeelde sleutel";
@@ -195,6 +194,10 @@
 "key.unmute" = "Geluid aanzetten";
 "key.pause" = "Pauze";
 "kb.play" = "Afspelen";
+"key.play.short" = "Play";
+"key.playpause.short" = "Play / Pauze";
+"kb.close" = "iPhone-toetsenbord sluiten";
+"kb.open" = "iPhone-toetsenbord openen";
 "kb.tapOK" = "Tikken = OK";
 "tv.silent.sub" = "Reageert niet.";
 "tv.repair" = "Koppel opnieuw";
@@ -267,8 +270,7 @@
 "tv.moment" = "Een moment";
 "q.brand.google" = "bijv. veel tv’s van TCL en Xiaomi";
 "tafel.turnOn" = "Zet hem alstublieft aan op de tv";
-"tafel.emptyHint" = "Tik op een cirkel om een zender toe te voegen";
-"tafel.lock.why" = "Houd ‘%@’ 2 seconden ingedrukt";
+"tafel.hold" = "Ingedrukt houden";
 "label.tip" = "Het plaatje zit achter op de tv; kunt u er niet bij, fotografeer dan de oude afstandsbediening.";
 "search.title" = "We zoeken uw tv";
 "search.sub" = "Zet hem alstublieft aan.";

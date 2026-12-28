@@ -17,10 +17,14 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Hintergrund: `TVStore.pause()/resume()`; vor jedem Senden prüft `KeyAge.check()`, ob die Taste noch gewollt ist.
 - Der Fernseher antwortet in der Farbe der Taste (`TVStore.Tint`); dunkel tragen nur Kontur und Zeichen Farbe (`GlowEdge`).
 - 320 pt breite iPhones (Anzeigezoom) haben eigene Maße in `PultLayout`/`TafelLayout`; Fotos dafür mit `-shotFrame 320x568`.
-- Hat Zapuno eine App gestartet (`TVStore.playback`), liegt auf dem Pult an der Stelle von „Ziffern“ bzw. „Info“ die Taste „Pause“ oder „Abspielen“
+- Hat Zapuno eine App gestartet (`TVStore.playback`), liegt auf dem Pult an der Stelle von „Ziffern“ bzw. „Info“ die Taste „Pause“ oder „Play“
   (`pauseKey`); „Ziffern“ und „Info“ stehen dann auf der Tastatur-Seite. Start, Sender, Quelle, Aus oder ein anderer Fernseher beenden das;
   einzelne Ziffern nicht (PIN eines Profils).
 - Sendernamen: die Regel steht in `TV/StationTrail.swift` (reine Rechnung, mit Zufallsfolgen getestet). Dort ändern, nicht in `TVStore`.
+- Tastatur-Seite: öffnet mit Schreibmarke und iPhone-Tastatur (nicht bei Sony, Philips, ohne Verbindung; Google TV auf 320 × 568 und in größter
+  Schrift erst mit dem Hinweis). Was darunter Platz hat, rechnet `KeyboardStage`; das Zeichen im Feld schließt die iPhone-Tastatur.
+- „Große Tasten“: Schloss vor „Sender ändern“, beim Halten füllt sich die Taste in 2 s; ein Tipp zeigt dort kurz „Gedrückt halten“. Keine Hinweiszeile mehr.
+- Preis im Einstieg: auf der Begrüßung über „Weiter“ (`WelcomePrice`), nicht mehr unter den Marken.
 - Typenschild: „Passt zu Zapuno“ und „Passt nicht“ nur mit Beleg, sonst „Noch nicht sicher“ mit Suche (`Guide.LabelResult.verdict`).
 - Bildschirmfoto-Argumente: `Sources/ShotArgs.swift`. Das frühere App-Symbol liegt in `store/altes-symbol/`.
 

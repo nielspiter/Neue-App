@@ -39,11 +39,17 @@ struct StationTrail {
     }
 
     /// Eine andere Taste, die den Sender vielleicht wechselt (Ziffern, OK, eine App). Was noch unterwegs ist, bleibt offen: Vergäße die
-    /// Regel es, gälte der Sender dazwischen als der laufende.
-    mutating func disturbed(at: Date, life: Double) {
+    /// Regel es, gälte der Sender dazwischen als der laufende. Liegt die letzte Taste länger als `rest` zurück, ist aber alles angekommen:
+    /// Sonst wüchse der Zeitraum mit jeder Taste weiter, und beim Umschalten danach stünden keine Namen mehr da.
+    mutating func disturbed(at: Date, rest: Double, life: Double) {
+        if let last = open?.last, at.timeIntervalSince(last) >= rest { open = nil; named = nil }
         if let first = open?.first { open = (first, at) } else { begin(remembered(at, life), isFresh: false, at: at) }
         clear()
     }
+
+    /// Ein Pfeil: Er bewegt eine Auswahl, umgeschaltet wird erst mit OK. Der gemerkte Name gilt vorsichtshalber nicht mehr, aber es ist
+    /// nichts unterwegs, worauf zu warten wäre; was es schon war, bleibt es.
+    mutating func moved() { clear() }
 
     /// Zapuno lag im Hintergrund: Der gemerkte Name gilt nicht mehr, ein offener Druck bleibt offen.
     mutating func paused() { named = nil; once = nil }

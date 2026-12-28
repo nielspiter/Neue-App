@@ -140,8 +140,6 @@ struct TafelLayout: Equatable {
     let channel: CGRect
     /// Lieblingssender; leer, wenn die Marke keine Sendernummern annimmt.
     let circles: [CGRect]
-    /// Hinweis zu den Lieblingssendern, gleich unter ihnen. nil: kleines iPhone, dort steht er kurz an der Stelle von „Stumm“.
-    let hint: CGRect?
     let power: CGRect
     let backY: CGFloat
     let backHeight: CGFloat
@@ -192,7 +190,6 @@ struct TafelLayout: Equatable {
             backY = (large ? 798 : 796) + drop
         }
         circles = favourites ? (0..<3).map { CGRect(x: 16 + (w - side) / 2 * CGFloat($0), y: rowY, width: side, height: side) } : []
-        hint = favourites && size.height >= 750 ? CGRect(x: 16, y: rowY + side + 2, width: w, height: 24) : nil
         power = CGRect(x: 16, y: (favourites ? rowY + side : channel.maxY) + powerGap, width: w, height: powerHeight)
     }
 }

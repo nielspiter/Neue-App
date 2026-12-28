@@ -13,7 +13,10 @@ final class Connector {
         case failed(FoundTV, TVError)
     }
     /// Gleiche Marke, alter Fernseher antwortet nicht: Ist er es, nur mit neuer Adresse vom Router?
-    struct Move { let old: TVDevice; let tv: FoundTV }
+    struct Move: Identifiable {
+        let old: TVDevice; let tv: FoundTV
+        var id: String { "\(old.id) \(tv.id)" }
+    }
 
     var phase: Phase = .idle
     var found: [FoundTV] = []
@@ -48,6 +51,8 @@ final class Connector {
     @ObservationIgnored var scan: (TVBrand?, (FoundTV) async -> Void) async -> [FoundTV]
     /// So lange wird ohne Treffer von selbst weitergesucht: Wer den Fernseher erst jetzt einschaltet, wird noch gefunden.
     @ObservationIgnored var patience: Double = 30
+    /// Uhr für `patience`; nur Tests stellen eine eigene.
+    @ObservationIgnored var sleep: @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }
     /// Durchgänge beginnen nie dichter hintereinander.
     @ObservationIgnored var breath: Double = 2
     @ObservationIgnored var onWifi: () -> Bool = { LocalNet.wifiAddress() != nil }
@@ -102,7 +107,7 @@ final class Connector {
             if await store.access.ask(.search) == .denied, !Task.isCancelled, phase == .searching { close() }
         }
         ending = Task {
-            try? await Task.sleep(for: .seconds(patience))
+            try? await sleep(patience)
             if !Task.isCancelled && phase == .searching { close() }
         }
     }

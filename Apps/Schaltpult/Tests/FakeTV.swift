@@ -126,3 +126,18 @@ final class FakeTV: @unchecked Sendable {
         }
     }
 }
+
+/// Eine Uhr, die nur weitergeht, wenn der Test sie stellt: So lassen sich Fristen nach oben und unten prüfen, egal wie der Mac stockt.
+actor GestellteUhr {
+    /// Alle verlangten Wartezeiten, in Reihenfolge.
+    private(set) var verlangt: [Double] = []
+    private var jetzt = 0.0
+
+    func vor(_ sekunden: Double) { jetzt += sekunden }
+
+    func schlafe(_ sekunden: Double) async throws {
+        verlangt.append(sekunden)
+        let ende = jetzt + sekunden
+        while jetzt < ende - 0.0001 { try await Task.sleep(nanoseconds: 2_000_000) }
+    }
+}

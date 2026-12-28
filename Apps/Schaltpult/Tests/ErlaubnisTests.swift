@@ -519,15 +519,17 @@ final class SenderwechselTests: XCTestCase {
         s.zapRush = 0
         // Ein stockender Mac verpasste die 0,3 s, und der alte Sender fehlte. Die Frist selbst prüft `testTasteWartetNichtAufDenNamen`.
         s.zapAsk = 60
+        // Anzeigen bleiben stehen, bis eine neue kommt: Wie lange sie wirklich dauern, prüft `testSenderVorStehtGenau`.
+        s.fadeSleep = { _ in try await Task.sleep(for: .seconds(600)) }
         s.add(d)
         await s.probe()
         return (s, g)
     }
 
-    /// Es blieb bei „Sender vor“. Die Anzeige verschwindet nach 2,8 s von selbst; das zuletzt Gesagte bleibt und verriete einen Namen.
+    /// Es blieb bei „Sender vor“, zu sehen und gesagt.
     private func nurGesendet(_ s: TVStore, _ warum: String = "", line: UInt = #line) {
         let wort = TVBrand.philips.word(.channelUp)
-        XCTAssertEqual(s.echo ?? .text(wort), .text(wort), warum, line: line)
+        XCTAssertEqual(s.echo, .text(wort), warum, line: line)
         XCTAssertEqual(s.said, T("a11y.sent", wort), warum, line: line)
     }
 
@@ -759,7 +761,7 @@ final class SenderwechselTests: XCTestCase {
     }
 
     /// Was im Ablauf der Regel nacheinander geschieht.
-    private enum Schritt { case vor, liebling, ok, pause }
+    private enum Schritt { case vor, liebling, ok, pfeil, pause }
 
     /// Z4, A2: Die Regel für sich, mit festen Zeiten: Ein Fernseher, der jeden Wechsel erst `verzug` Sekunden später nennt.
     private func zappen(_ ablauf: [(Double, Schritt)], verzug: Double, antwort: Double = 0.05) -> (paare: Int, falsch: [String]) {
@@ -780,9 +782,10 @@ final class SenderwechselTests: XCTestCase {
             let davor = sender.last?.name ?? ""
             switch schritt {
             case .liebling:
-                for ziffer in [0, 0.25, 0.5] { regel.disturbed(at: null + t + ziffer, life: 30) }
+                for ziffer in [0, 0.25, 0.5] { regel.disturbed(at: null + t + ziffer, rest: 6, life: 30) }
                 sender.append((t + 0.5, "L\(i)"))
-            case .ok: regel.disturbed(at: null + t, life: 30)
+            case .ok: regel.disturbed(at: null + t, rest: 6, life: 30)
+            case .pfeil: regel.moved()
             case .pause:
                 regel.paused()
                 let a = frage(t + 0.2)
@@ -830,18 +833,32 @@ final class SenderwechselTests: XCTestCase {
         }
         // In Ruhe gedrückt stehen die Namen auch nach einem Lieblingssender wieder da.
         XCTAssertEqual(zappen([(1, .liebling), (9, .vor)], verzug: 0.8).paare, 1)
+        // B1: Eine Taste von vor einer Minute hält nichts mehr auf: Beim zügigen Umschalten danach stehen die Namen wieder da.
+        func zehnmal(ab los: Double, alle abstand: Double, nach davor: [(Double, Schritt)]) -> [(Double, Schritt)] {
+            davor + (0..<10).map { (los + Double($0) * abstand, Schritt.vor) }
+        }
+        let nachOk = zappen(zehnmal(ab: 60, alle: 4, nach: [(0, .ok), (58, .ok)]), verzug: 0.3)
+        XCTAssertGreaterThanOrEqual(nachOk.paare, 9)
+        XCTAssertEqual(nachOk.falsch, [])
+        // 7 s mit Pfeilen im Menü, 2 s später weitergeschaltet: Pfeile wechseln keinen Sender.
+        let menue: [(Double, Schritt)] = (0..<15).map { (Double($0) * 0.5, Schritt.pfeil) }
+        for abstand in [4.0, 5.0] { for verzug in [0.3, 1.0] {
+            let nachMenue = zappen(zehnmal(ab: 9, alle: abstand, nach: menue), verzug: verzug)
+            XCTAssertEqual(nachMenue.paare, 10, "\(abstand) \(verzug)")
+            XCTAssertEqual(nachMenue.falsch, [])
+        } }
         // Zufällige Folgen, immer dieselben: Nie steht ein falsches Paar da, nie wird ein falscher Sender gemerkt.
         var zufall: UInt64 = 20_261_227
         func wahl(_ n: Int) -> Int { zufall = zufall &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((zufall >> 33) % UInt64(n)) }
         let abstaende: [Double] = [0.4, 0.6, 1, 1.5, 2, 2.6, 3, 4, 5, 8, 12]
-        for (arten, mindestens) in [([.vor], 1000), ([.vor, .vor, .liebling, .ok, .pause], 200)] as [([Schritt], Int)] {
+        for (arten, mindestens) in [([.vor], 2400), ([.vor, .vor, .liebling, .ok, .pause], 800), ([.vor, .vor, .liebling, .ok, .pause, .pfeil, .pfeil], 700)] as [([Schritt], Int)] {
             var paare = 0
             for _ in 0..<3000 {
                 var t = 1.0, ablauf: [(Double, Schritt)] = []
                 for _ in 0..<8 {
                     let schritt = arten[wahl(arten.count)]
                     ablauf.append((t, schritt))
-                    t += abstaende[wahl(abstaende.count)] + (schritt == .vor || schritt == .ok ? 0 : 0.5)
+                    t += abstaende[wahl(abstaende.count)] + ([.liebling, .pause].contains(schritt) ? 0.5 : 0)
                 }
                 let verzug = 0.1 + Double(wahl(49)) / 10, antwort = wahl(2) == 0 ? 0.05 : 0.2
                 let folge = zappen(ablauf, verzug: verzug, antwort: antwort)
@@ -850,6 +867,20 @@ final class SenderwechselTests: XCTestCase {
             }
             XCTAssertGreaterThan(paare, mindestens)
         }
+    }
+
+    /// „Sender vor“ steht 2,8 s da, nicht kürzer und nicht länger. Die Uhr ist gestellt.
+    func testSenderVorStehtGenau() async throws {
+        let (s, _) = await pult(.philips, [nil]), uhr = GestellteUhr()
+        s.fadeSleep = { try await uhr.schlafe($0) }
+        s.press(.channelUp)
+        try await warte { await uhr.verlangt == [2.8] }
+        await uhr.vor(2.7)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        nurGesendet(s)
+        await uhr.vor(0.1)
+        try await warte { await s.echo == nil }
+        s.pause()
     }
 
     /// Y1: Antwortet er nicht gleich, wartet die Taste höchstens 0,3 s. Dann gilt wieder die strenge Regel.
@@ -873,23 +904,36 @@ final class SenderwechselTests: XCTestCase {
     /// erst das späte Nachsehen kennt den richtigen.
     func testSchnellesZappenMerktKeinenZwischensender() async throws {
         let (s, g) = await pult(.philips, ["ARD"])
+        let uhr = GestellteUhr()
         s.zapRush = 2.5
-        s.zapLate = 3
+        s.zapSleep = { try await uhr.schlafe($0) }
+        XCTAssertEqual(s.zapLate, 6)
         let start = Date()
         s.press(.channelUp, now: start)
-        try await warte { await s.echo != nil }
+        try await warte { await uhr.verlangt.count == 1 }
         g.sender = ["ZDF"]
         let bisher = g.gefragt
         s.press(.channelUp, now: start.addingTimeInterval(0.6))
+        try await warte { await uhr.verlangt.count == 2 }
         // Schnell gedrückt fragt es nur danach, viermal.
         try await warte {
+            await uhr.vor(0.05)
             let leer = await s.station == nil
             XCTAssertTrue(leer, "ZDF kann der Sender dazwischen sein")
             return g.gefragt >= bisher + 4
         }
+        // Dann erst nach 6 s wieder, genau einmal.
+        try await warte { await uhr.verlangt.last == 6 }
+        nurGesendet(s, "nur gemerkt")
         g.sender = ["3sat"]
+        await uhr.vor(5.9)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertNil(s.station)
+        XCTAssertEqual(g.gefragt, bisher + 4)
+        await uhr.vor(0.1)
         try await warte { await s.station == "3sat" }
         nurGesendet(s, "nur gemerkt")
+        XCTAssertEqual(g.gefragt, bisher + 5)
     }
 
     /// Y2 b: ARD ist gemerkt, mit der alten Fernbedienung läuft RTL, und der Fernseher braucht für den neuen Namen länger als alle Nachfragen.
@@ -1050,19 +1094,19 @@ final class Runde12MasseTests: XCTestCase {
                         XCTAssertLessThanOrEqual(Fit.width(teil, look.size), room.width + 0.5, "\(was) „\(teil)“")
                     }
                 }
-                // „Sender ändern“ ganz, wo es passt, sonst „Ändern“; nie abgeschnitten und nie auf dem Fernseher.
+                // „Sender ändern“ neben dem Schloss ganz, wo es passt, sonst „Ändern“; nie abgeschnitten und nie auf dem Fernseher.
                 let platz = TafelEdit.room(l), size: CGFloat = large ? 19 : 17
                 let wort = TafelEdit.title(t("tafel.edit"), short: t("tafel.edit.short"), size: size, width: platz)
-                XCTAssertLessThanOrEqual(Fit.width(wort, size), platz + 0.5, "\(code) \(w) „\(wort)“")
+                XCTAssertLessThanOrEqual(Fit.width(wort.word, wort.size) + TafelEdit.lock, platz + 0.5, "\(code) \(w) „\(wort)“")
+                XCTAssertGreaterThanOrEqual(wort.size, 13, "\(code) \(w) „\(wort)“")
                 XCTAssertLessThanOrEqual(Fit.width(t("common.done"), Fit.size([t("common.done")], in: platz, size, least: 0.65)), platz + 0.5, code)
-                // E4: Der Hinweis nennt genau das Wort, das auf der Taste steht. Er passt unter die Sender bzw. ins Band, nie kleiner als 13 pt.
-                let satz = String(format: t("tafel.lock.why"), wort)
-                XCTAssertTrue(satz.contains(wort) && satz.contains("2"), "\(code) „\(satz)“")
-                if let feld = l.hint { for s in [satz, t("tafel.emptyHint"), t("tafel.unlocked")] {
-                    let punkte = Fit.size([s], in: feld.width, large ? 20 : 17, least: 0.5, weight: .medium)
-                    XCTAssertGreaterThanOrEqual(punkte, 13, "\(code) \(w) „\(s)“")
-                    XCTAssertLessThanOrEqual(punkte * 1.2, feld.height + 0.1, code)
-                } }
+                // E1: „Gedrückt halten“ steht an derselben Stelle, ganz zu lesen und nicht höher als die Taste.
+                let halten = TafelEdit.hold(t("tafel.hold"), size: size, width: platz)
+                XCTAssertNotEqual(t("tafel.hold"), "FEHLT", code)
+                XCTAssertEqual(halten.lines.joined(separator: " "), t("tafel.hold"), code)
+                XCTAssertGreaterThanOrEqual(halten.size, 13, "\(code) \(w) „\(halten)“")
+                XCTAssertLessThanOrEqual(1.2 * halten.size * CGFloat(halten.lines.count), 44, "\(code) \(w)")
+                for zeile in halten.lines { XCTAssertLessThanOrEqual(Fit.width(zeile, halten.size), platz + 0.5, "\(code) \(w) „\(zeile)“") }
             } }
         }
     }
@@ -1091,14 +1135,16 @@ final class Runde12MasseTests: XCTestCase {
     func testUntereReiheGleichGross() throws {
         for code in AppLang.codes {
             let t = try texte(code)
-            for reihe in [["key.back", "key.home", "key.mute", "kb.play", "key.pause"], ["key.back", "key.home", "key.mute", "key.play"]] {
-                for w in [CGFloat(304), 359, 377, 424] { for (base, weight, large) in [(CGFloat(16), UIFont.Weight.medium, false), (19, .semibold, true)] {
+            for reihe in [true, false].map({ schaltet in KeyPlan.keys(toggles: schaltet).map { $0.2 } }) {
+                for w in [CGFloat(288), 343, 361, 408] { for (base, weight, large) in [(CGFloat(16), UIFont.Weight.medium, false), (19, .semibold, true)] {
                     let worte = reihe.map(t), was = "\(code) \(w) \(base)", rows = KeyColumns.rows(worte, in: w, base, weight: weight, large: large)
                     XCTAssertEqual(rows.flatMap { $0 }, Array(worte.indices), was)
                     for row in rows {
                         let k = rows.count == 1 ? KeyColumns(worte, in: w, base, weight: weight) : KeyColumns.thirds(worte, in: w, base, weight: weight)
                         XCTAssertGreaterThanOrEqual(k.size, large ? 16.5 : 13, was)
                         XCTAssertLessThanOrEqual(k.widths.reduce(0, +), w + 0.5, was)
+                        // E2: Alle Spalten sind gleich breit.
+                        XCTAssertEqual(Set(k.widths).count, 1, was)
                         for (i, breite) in zip(row, k.widths) {
                             XCTAssertGreaterThanOrEqual(breite, 44, was)
                             // Mindestens 10 pt Luft bis zum nächsten Wort.
@@ -1170,13 +1216,14 @@ final class Runde13MasseTests: XCTestCase {
 
     /// 5: Die Scheibe in der Wischfläche ist so groß wie auf dem Pult, wo Platz ist, und berührt nie einen Pfeil.
     func testScheibeInDerWischflaeche() {
-        for (breite, hoch) in [(CGFloat(190), CGFloat(200)), (190, 330), (223, 380), (250, 520), (250, 600)] { for large in [false, true] {
+        for (breite, hoch) in [(CGFloat(190), CGFloat(150)), (190, 157), (190, 200), (233, 206), (250, 240), (250, 340)] { for large in [false, true] {
             let d = SwipePad.disc(CGSize(width: breite, height: hoch), large: large)
             XCTAssertGreaterThanOrEqual(d, 60)
             XCTAssertLessThanOrEqual(d / 2 + 12 + 8, breite / 2 - 38 + 0.01)
             XCTAssertLessThanOrEqual(d / 2 + 12 + 8, hoch / 2 - KeyboardView.arrowEdge(hoch) + 0.01)
         } }
-        XCTAssertEqual(SwipePad.disc(CGSize(width: 250, height: 600), large: false), 108)
+        XCTAssertEqual(SwipePad.disc(CGSize(width: 250, height: 340), large: false), 108)
+        XCTAssertEqual(SwipePad.disc(CGSize(width: 250, height: 240), large: false), 88)
         XCTAssertNotEqual(T("kb.tapOK"), "kb.tapOK", "der Hinweis für VoiceOver")
     }
 
@@ -1320,7 +1367,8 @@ final class Runde14MasseTests: XCTestCase {
         }
     }
 
-    /// 86c, 86e: Der Titel steht in einer Zeile, und unter der letzten Reihe bleibt Luft. Die Wischfläche wird dabei nicht kleiner als bisher.
+    /// 86c, 86e, E2: Der Titel steht in einer Zeile, und unter der letzten Reihe bleibt Luft. Mit offener iPhone-Tastatur sind Pfeile und OK
+    /// 200 bis 240 pt hoch (320 × 568: 150), geschlossen größer, aber nie über 340. Alles bleibt auf dem Schirm.
     func testTippenUndWischenMitLuft() throws {
         for code in AppLang.codes {
             let t = try texte(code)
@@ -1329,29 +1377,51 @@ final class Runde14MasseTests: XCTestCase {
                 XCTAssertLessThanOrEqual(Fit.width(t("key.keyboard"), titel), w - 90 + 0.5, was)
                 XCTAssertGreaterThanOrEqual(titel, 22.5, was)
                 let mitte = h - PultLayout(size: CGSize(width: w, height: h), safeTop: 0, large: large).rowY
-                for keys in [["key.back", "key.home", "key.mute", "kb.play", "key.pause"], ["key.back", "key.home", "key.mute", "key.play"]] {
-                    let worte = keys.map(t), breit = min(w, 440) - 16, base: CGFloat = large ? 19 : 16, art: UIFont.Weight = large ? .semibold : .medium
-                    let rows = KeyColumns.rows(worte, in: breit, base, weight: art, large: large)
-                    var hoch: CGFloat = 0
-                    for (i, row) in rows.enumerated() {
-                        let k = rows.count == 1 ? KeyColumns(worte, in: breit, base, weight: art) : KeyColumns.thirds(worte, in: breit, base, weight: art)
-                        let zwei = zip(row, k.widths).contains { Fit.width(worte[$0], k.size, art) > $1 - 2 }
+                for toggles in [true, false] {
+                    let plan = KeyPlan(KeyPlan.keys(toggles: toggles).map { ($0.0, $0.1, t($0.2), "") }, screen: w, large: large)
+                    for r in plan.rows.indices {
                         // Rand 6, Zeichen 29, Abstand 4, Wort.
-                        let inhalt: CGFloat = 39 + (zwei ? 2 : 1) * 1.2 * k.size, unten = KeyRow.below(middle: mitte, two: zwei, rows: rows.count)
-                        hoch += KeyRow.height(two: zwei) + (i > 0 ? 4 : 0)
-                        guard i == rows.count - 1 else { continue }
-                        hoch += unten
-                        XCTAssertGreaterThanOrEqual(unten + KeyRow.height(two: zwei) - inhalt, rows.count > 1 ? 19 : 9, was)
+                        let zwei = plan.two(r), inhalt: CGFloat = 39 + (zwei ? 2 : 1) * 1.2 * plan.looks[r].size
+                        guard r == plan.rows.count - 1 else { continue }
+                        XCTAssertGreaterThanOrEqual(plan.below(middle: mitte) + KeyRow.height(two: zwei) - inhalt, plan.rows.count > 1 ? 19 : 9, was)
                     }
-                    // Kopf 48, Schreibzeile höchstens 92, 8 pt Luft.
-                    XCTAssertGreaterThanOrEqual(h - top - 48 - 92 - 8 - hoch, 210, was)
-                    // E1: Läuft eine App, steht darüber noch „Ziffern“ oder „Info“ (44 und 10 Abstand). Die Wischfläche behält 160.
-                    XCTAssertGreaterThanOrEqual(h - top - 48 - 92 - 8 - hoch - 54, 160, was)
+                    // 16 pt Rand auf beiden Seiten.
+                    XCTAssertLessThanOrEqual(plan.looks[0].widths.reduce(0, +), w - 32 + 0.5, was)
                     // E5: Auf 320 pt stehen fünf Tasten in zwei Reihen.
-                    if w == 320, keys.count > 4 { XCTAssertEqual(rows.map(\.count), [3, 2], was) }
+                    if w == 320, !toggles { XCTAssertEqual(plan.rows.map(\.count), [3, 2], was) }
+                    // Kopf 48, Schreibzeile höchstens 92; läuft eine App, darüber noch „Ziffern“ oder „Info“ (44 und 10 Abstand).
+                    for mehr in [CGFloat(0), 54] {
+                        let zu = h - top - 48 - 92 - mehr, reihe = plan.height(middle: mitte), s = KeyboardStage(area: zu, row: reihe, typing: false)
+                        XCTAssertTrue(s.showsRow, was)
+                        XCTAssertLessThanOrEqual(s.pad + KeyboardStage.gap + reihe, zu + 0.5, "\(was): nichts ragt hinaus")
+                        XCTAssertLessThanOrEqual(s.pad, 340, was)
+                        XCTAssertGreaterThanOrEqual(s.pad, 160, was)
+                        if h >= 800 { XCTAssertGreaterThanOrEqual(s.pad, 240, was) }
+                    }
                 }
+                // Die iPhone-Tastatur mit Wortvorschlägen: 260 pt, ohne Home-Taste 336.
+                guard !large else { continue }
+                let offen = h - top - 48 - 82 - (top > 20 ? 336 : 260)
+                let reihe = KeyPlan(KeyPlan.keys(toggles: false).map { ($0.0, $0.1, t($0.2), "") }, screen: w, large: false).height(middle: 8)
+                let s = KeyboardStage(area: offen, row: reihe, typing: true)
+                XCTAssertLessThanOrEqual(s.pad + (s.showsRow ? KeyboardStage.gap + reihe : 8), offen + 0.5, was)
+                XCTAssertLessThanOrEqual(s.pad, 240, was)
+                XCTAssertGreaterThanOrEqual(s.pad, h < 700 && w == 320 ? 140 : 200, was)
             } }
         }
+    }
+
+    /// E2: Beim Öffnen gleich schreiben; nicht, wo die Marke keinen Text annimmt oder der Fernseher gerade nichts annimmt. Auf dem kleinsten
+    /// iPhone und in größter Schrift kommt bei Google TV erst der Hinweis, den die iPhone-Tastatur verdeckte.
+    func testTastaturIstGleichOffen() {
+        for (canType, isLit, hasTip, h, large, soll) in [(true, true, false, 852, false, true), (true, true, false, 568, true, true), (false, true, false, 852, false, false), (true, false, false, 852, false, false),
+                                                         (true, true, true, 852, false, true), (true, true, true, 667, false, true), (true, true, true, 568, false, false), (true, true, true, 852, true, false)] as [(Bool, Bool, Bool, CGFloat, Bool, Bool)] {
+            XCTAssertEqual(KeyboardStage.opensTyping(canType: canType, isLit: isLit, hasTip: hasTip, height: h, large: large), soll, "\(canType) \(isLit) \(hasTip) \(h) \(large)")
+        }
+        for marke in [TVBrand.samsung, .lg, .roku, .androidTV] { XCTAssertTrue(marke.canType, marke.rawValue) }
+        for marke in [TVBrand.sony, .philips] { XCTAssertFalse(marke.canType, marke.rawValue) }
+        // Eine lange Fehlermeldung lässt keinen Platz: Dann lieber keine Pfeile als halbe.
+        XCTAssertEqual(KeyboardStage(area: 120, row: 72, typing: true).pad, 0)
     }
 
     /// 11, 31: Das Modell ist der größte Text und reißt nicht; „Beispiel“ steht klein darüber.

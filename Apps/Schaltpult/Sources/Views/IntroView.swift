@@ -40,6 +40,7 @@ private struct Counter: View {
 }
 
 private struct WelcomePage: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var size
     let onNext: () -> Void
 
@@ -62,40 +63,74 @@ private struct WelcomePage: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var rolling: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                // Das Pult in den Farben, die gleich gelten: Sender, Ton, Steuern.
-                if !size.isAccessibilitySize {
-                    MiniPult(scale: Screen.isLow ? 0.42 : 0.62)
-                        .frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32).accessibilityHidden(true)
-                }
-                words
+    /// Das Pult in den Farben, die gleich gelten (Sender, Ton, Steuern), darunter der Text.
+    private func picture(_ scale: CGFloat?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let scale {
+                MiniPult(scale: scale).frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32).accessibilityHidden(true)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 480)
-            .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
-            .frame(maxWidth: .infinity)
+            words
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .softBottom()
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 480)
+        .padding(.horizontal, 24).padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var rolling: some View {
+        ScrollView { picture(nil).padding(.bottom, SoftBottom.height - 12) }
+            .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
+    }
+
+    /// Ehrlich und ganz zu lesen, bevor es etwas zu entscheiden gibt: Er steht fest über „Weiter“ und rollt nie weg.
+    private var price: some View {
+        let offers = Offers(core.purchases)
+        let text = WelcomePrice.text(once: offers.lifetime?.price, year: offers.year?.price)
+        return Text(text).font(.system(size: WelcomePrice.points(StyleFont.points(14)))).foregroundStyle(size.isAccessibilitySize ? Palette.ink : Palette.sub)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 480).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             Counter(step: 1).frame(height: 44)
-            if size.isAccessibilitySize {
-                // Größte Schriften: Der Fernseher steht in der Mitte unter dem Text, so groß, wie Platz ist; auf kleinen iPhones geht der Text vor.
-                ViewThatFits(in: .vertical) {
-                    greeting(HelloTV(width: 168))
-                    greeting(HelloTV(width: 112))
-                    rolling
+            Group {
+                if size.isAccessibilitySize {
+                    // Größte Schriften: Der Fernseher steht in der Mitte unter dem Text, so groß, wie Platz ist; auf kleinen iPhones geht der Text vor.
+                    ViewThatFits(in: .vertical) {
+                        greeting(HelloTV(width: 168))
+                        greeting(HelloTV(width: 112))
+                        rolling
+                    }
+                } else {
+                    // Das Pult so groß, dass der Text darunter ganz dasteht; auf 320 pt genügt der Fernseher.
+                    ViewThatFits(in: .vertical) {
+                        picture(0.62)
+                        picture(0.54)
+                        picture(0.46)
+                        picture(0.38)
+                        greeting(HelloTV(width: 112))
+                        rolling
+                    }
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
-            } else { rolling }
-            MainButton(title: T("common.next"), action: onNext).frame(maxWidth: 480).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            price
+            MainButton(title: T("common.next"), action: onNext).frame(maxWidth: 480).padding(.horizontal, 24).padding(.bottom, 24)
         }
     }
+}
+
+/// Der Preis auf der Begrüßung.
+enum WelcomePrice {
+    /// Nur echte Preise aus dem App Store; sonst steht da, wann man ihn sieht.
+    static func text(once: String?, year: String?) -> String {
+        guard let once, let year else { return T("q.price.open") }
+        return T("q.price", once, year)
+    }
+    /// Bei größter Schrift bis 20 pt: Sonst nähme er dem Text darüber den Platz.
+    static func points(_ scaled: CGFloat) -> CGFloat { min(scaled, 20) }
 }
 
 /// Der Fernseher allein sagt „Hallo“, an seinen Seiten die Säulen für Sender und Ton.
@@ -173,7 +208,6 @@ private struct MiniPult: View {
 }
 
 private struct BrandPage: View {
-    @Environment(CoreServices.self) private var core
     let onBack: () -> Void
     let onChoice: (TVBrand?) -> Void
 
@@ -199,7 +233,6 @@ private struct BrandPage: View {
                     // Fernseher vieler Marken laufen mit Google TV: Wer keine der fünf hat, findet sich hier.
                     line("Google TV", T("q.brand.google"), last: size.isAccessibilitySize) { onChoice(.androidTV) }
                     if !size.isAccessibilitySize { unknown }
-                    Text(price).font(StyleFont.text(13)).foregroundStyle(Palette.sub).padding(.top, 24)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
@@ -209,12 +242,6 @@ private struct BrandPage: View {
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
         }
-    }
-
-    private var price: String {
-        let offers = Offers(core.purchases)
-        guard let once = offers.lifetime?.price, let year = offers.year?.price else { return T("q.price.open") }
-        return T("q.price", once, year)
     }
 
     private var divider: some View { Rectangle().fill(Palette.line).frame(height: 1) }

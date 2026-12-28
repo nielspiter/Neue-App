@@ -111,7 +111,6 @@
 "tafel.power" = "On / Off";
 "tafel.prev" = "Channel down";
 "tafel.quieter" = "Quieter";
-"tafel.unlocked" = "Tap a channel to edit it";
 "apps.android.note" = "Google TV does not share its app list. These apps start directly; if one is not installed, the Play Store opens.";
 "key.red" = "Red";
 "key.green" = "Green";
@@ -139,7 +138,7 @@
 "devices.found" = "Found";
 "devices.refound" = "“%@” has a new address and is connected again.";
 "devices.ask.title" = "Is this “%@”?";
-"devices.ask.body" = "Routers sometimes assign new addresses. If so, we only update the address; name and pairing stay.";
+"devices.ask.body" = "The TV may just have a new address on your Wi-Fi.";
 "devices.ask.yes" = "Yes, update it";
 "devices.ask.no" = "No, a different TV";
 "devices.psk.title" = "Pre-shared key";
@@ -195,6 +194,10 @@
 "key.unmute" = "Turn sound on";
 "key.pause" = "Pause";
 "kb.play" = "Play";
+"key.play.short" = "Play";
+"key.playpause.short" = "Play / Pause";
+"kb.close" = "Close iPhone keyboard";
+"kb.open" = "Open iPhone keyboard";
 "kb.tapOK" = "Tap = OK";
 "tv.silent.sub" = "Not responding.";
 "tv.repair" = "Please pair again";
@@ -267,8 +270,7 @@
 "tv.moment" = "One moment";
 "q.brand.google" = "e.g. many TVs from TCL and Xiaomi";
 "tafel.turnOn" = "Please turn it on at the TV";
-"tafel.emptyHint" = "Tap a circle to add a channel";
-"tafel.lock.why" = "Press and hold “%@” for 2 seconds";
+"tafel.hold" = "Press and hold";
 "label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";
 "search.title" = "Looking for your TV";
 "search.sub" = "Please turn it on.";

@@ -266,16 +266,17 @@ final class SchildAblaufTests: XCTestCase {
             XCTAssertEqual(r.verdict, .unsure)
             XCTAssertEqual(r.searchBrand, .lg, "suchen lohnt sich trotzdem")
         }
-        for system in ["netcast", "fire_tv", "none"] {
-            let fremd = mit { $0.platform = system; $0.wifi_control = "maybe" }
+        // Fire TV gibt es von anderen Marken, nicht von LG; NetCast baute LG bis 2015.
+        for (marke, system, jahr, wlan) in [("lg", "netcast", 2012, "maybe"), ("panasonic", "fire_tv", 2023, "maybe"), ("lg", "none", 2008, "unlikely")] {
+            let fremd = mit { $0.brand = marke; $0.platform = system; $0.year = jahr; $0.wifi_control = wlan }
             XCTAssertEqual(fremd.verdict, .no, system)
             XCTAssertNil(fremd.searchBrand, system)
-            XCTAssertEqual(mit { $0.platform = system; $0.wifi_control = "unlikely" }.verdict, .no, system)
+            XCTAssertEqual(mit { $0.brand = marke; $0.platform = system; $0.year = jahr; $0.wifi_control = "unlikely" }.verdict, .no, system)
             let offen = mit { $0.platform = system; $0.confidence = 0.5 }
             XCTAssertEqual(offen.verdict, .unsure, system)
             XCTAssertEqual(offen.searchBrand, .lg, "wer es nicht weiß, sucht nach der gelesenen Marke")
         }
-        XCTAssertEqual(mit { $0.platform = "netcast" }.verdict, .no, "LG vor webOS, am Schild gelesen")
+        XCTAssertEqual(mit { $0.platform = "netcast"; $0.year = 2013 }.verdict, .no, "LG vor webOS, am Schild gelesen")
         XCTAssertEqual(mit { $0.platform = "unknown"; $0.wifi_control = "unlikely" }.verdict, .no)
         // A1: „Passt nicht“ nur mit Modell vom Schild oder aus dem Menü und ohne Widerspruch. Sonst: suchen.
         for (system, wlan) in [("none", "unlikely"), ("none", "maybe"), ("netcast", "likely"), ("netcast", "unlikely"), ("fire_tv", "maybe"), ("unknown", "unlikely")] {
@@ -297,6 +298,34 @@ final class SchildAblaufTests: XCTestCase {
             let r = mit { $0.brand = "samsung"; $0.model = "UE48J6250"; $0.platform = "tizen"; $0.year = jahr }
             XCTAssertEqual(r.verdict, urteil, "\(jahr)")
             XCTAssertEqual(r.searchBrand, .samsung)
+        }
+        // B2: Bis 2015 gab es bei LG neben webOS noch NetCast, das Zapuno nicht steuert.
+        for (jahr, urteil) in [(2012, .unsure), (2014, .unsure), (2015, .unsure), (2016, .yes), (0, .yes)] as [(Int, Guide.Verdict)] {
+            let r = mit { $0.model = "42LF5800"; $0.year = jahr }
+            XCTAssertEqual(r.verdict, urteil, "\(jahr)")
+            XCTAssertEqual(r.searchBrand, .lg)
+        }
+        // B3: Widersprüche: NetCast nach 2015, das System einer anderen Marke, kein System und doch „vielleicht“. Gesucht wird die Marke vom Schild.
+        for (marke, system, jahr, wlan) in [("lg", "netcast", 2019, "unlikely"), ("samsung", "webos", 2021, "likely"), ("samsung", "google_tv", 2021, "likely"), ("lg", "tizen", 2021, "likely"),
+                                            ("sony", "webos", 2021, "likely"), ("philips", "tizen", 2021, "likely"), ("lg", "fire_tv", 2021, "unlikely"), ("lg", "none", 2012, "maybe")] {
+            let r = mit { $0.brand = marke; $0.platform = system; $0.year = jahr; $0.wifi_control = wlan }
+            XCTAssertEqual(r.verdict, .unsure, "\(marke) \(system)")
+            XCTAssertEqual(r.searchBrand, TVBrand(rawValue: marke), "\(marke) \(system)")
+        }
+        // Kein Widerspruch: Diese Paare gibt es.
+        for (marke, system) in [("samsung", "tizen"), ("lg", "webos"), ("sony", "google_tv"), ("sony", "android_tv"), ("philips", "google_tv"), ("philips", "roku_os"), ("tcl", "roku_os")] {
+            XCTAssertEqual(mit { $0.brand = marke; $0.platform = system }.verdict, .yes, "\(marke) \(system)")
+        }
+        // B4: Unter dem Urteil steht die Marke vom Schild; der Steuerweg zählt nur für die Suche.
+        for (marke, system, name, suche) in [("tcl", "google_tv", "TCL", .androidTV), ("philips", "google_tv", "Philips", .androidTV), ("hisense", "roku_os", "Hisense", .roku),
+                                             ("lg", "webos", "LG", .lg), ("sony", "google_tv", "Sony", .sony)] as [(String, String, String, TVBrand)] {
+            let r = mit { $0.brand = marke; $0.platform = system }
+            XCTAssertEqual(r.brandName, name)
+            XCTAssertEqual(r.searchBrand, suche, name)
+        }
+        for marke in ["other", "unknown", ""] {
+            XCTAssertEqual(mit { $0.brand = marke; $0.platform = "unknown" }.brandName, "", "nie „\(marke)“ als Marke")
+            XCTAssertEqual(mit { $0.brand = marke; $0.platform = "roku_os" }.brandName, "Roku", "ohne lesbare Marke der Steuerweg")
         }
         // Z1: „saphi“ und „vidaa“ schließt der Dienst nur aus der Marke. Ältere Philips steuert Zapuno, manche Hisense haben Google TV.
         func philips(_ jahr: Int, _ woher: String) -> Guide.LabelResult {
