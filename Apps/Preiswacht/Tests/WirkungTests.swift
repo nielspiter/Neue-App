@@ -288,18 +288,19 @@ final class WirkungTests: XCTestCase {
         let context = c.mainContext
         let f = fetcher(["https://a.example/p": page("200.00"), "https://b.example/x": page("150.00")])
         for i in 1...2 { context.insert(Watch(title: "Andere \(i)", shop: "", price: 10, source: .manual)) }
-        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web, targetPrice: 100)
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 200, source: .web, targetPrice: 160)
         context.insert(w)
         try context.save()
         let vorher = w.jetzigerStand
         let center = FakeCenter()
-        let hinzu = await WatchService.adoptFound(["https://b.example/x", "https://a.example/p"], for: w, context: context, fetcher: f, center: center)
+        let hinzu = await WatchService.adoptFound(["https://b.example/x", "https://a.example/p"], for: w, context: context, fetcher: f)
         XCTAssertEqual(hinzu, ["https://b.example/x"], "ein schon bekannter Shop kommt nicht doppelt")
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Watch>()), 3)
         XCTAssertEqual(w.links.count, 2)
         XCTAssertEqual(w.rankedLinks.first?.urlString, "https://b.example/x")
         XCTAssertEqual(w.current, 150)
         XCTAssertEqual(w.title, "Ware")
+        XCTAssertNil(w.notifiedPrice, "150 liegt unter 160, gemeldet wird aber erst bei der nächsten üblichen Prüfung")
         // „Anderes Produkt“: Die Wache ist wieder wie vorher, der Link wartet bei voller Gratis-Liste auf einen Platz.
         w.zurueck(auf: vorher)
         XCTAssertEqual(w.jetzigerStand, vorher)

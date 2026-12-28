@@ -37,6 +37,15 @@ struct SystemAlertCenter: AlertCenter {
     }
 }
 
+/// Meldet nichts: für eine Prüfung, deren Ergebnis der Nutzer erst bestätigt. Der Treffer gilt dann nicht als gemeldet, und die nächste
+/// übliche Prüfung meldet ihn.
+struct StummesCenter: AlertCenter {
+    func isAuthorized() async -> Bool { false }
+    func deliver(id: String, title: String, body: String) async -> Bool { false }
+    func schedule(id: String, at date: Date, title: String, body: String) async {}
+    func removePending(prefix: String) async {}
+}
+
 /// Zeigt Mitteilungen auch dann, wenn die App gerade offen ist (sonst verschluckt iOS sie).
 final class AlertPresenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AlertPresenter()
@@ -308,13 +317,13 @@ enum WatchService {
     }
 
     /// Nach „Bei anderen Shops suchen“ geteilte Seiten: Sie werden weitere Shops derselben Wache, keine neuen Wachen, und brauchen deshalb
-    /// keinen Gratis-Platz. Zurück kommen die Links, die wirklich neu dazugekommen sind.
-    static func adoptFound(_ links: [String], for watch: Watch, context: ModelContext, fetcher: PriceFetcher = PriceFetcher(),
-                           center: AlertCenter = SystemAlertCenter()) async -> [String] {
+    /// keinen Gratis-Platz. Gemeldet wird dabei nichts, denn es könnte noch das falsche Produkt sein. Zurück kommen die Links, die wirklich neu
+    /// dazugekommen sind.
+    static func adoptFound(_ links: [String], for watch: Watch, context: ModelContext, fetcher: PriceFetcher = PriceFetcher()) async -> [String] {
         let neu = links.filter { watch.addLink($0) }
         guard !neu.isEmpty else { return [] }
         try? context.save()
-        await check(watch, fetcher: fetcher, center: center)
+        await check(watch, fetcher: fetcher, center: StummesCenter())
         try? context.save()
         return neu
     }
