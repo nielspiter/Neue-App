@@ -196,31 +196,42 @@ struct FridgeResultView: View {
                                 .font(.headline)
                                 .foregroundStyle(Kitchen.ink)
                             Spacer(minLength: 8)
-                            Button(T("result.change")) {
+                            // Lauf 15 (P13): „Ändern“ mit Stift wie „Neues Foto machen“ mit Kamera darunter: beide rechts
+                            // gleich gestaltet (Fußnote halbfett, Symbol davor; `ResultLinks`).
+                            Button {
                                 withAnimation(.easeInOut) { proxy.scrollTo("check", anchor: .top) }
+                            } label: {
+                                Label(T("result.change"), systemImage: ResultLinks.changeSymbol)
+                                    .lineLimit(1)
                             }
-                            .font(.subheadline.weight(.semibold))
+                            .font(ResultLinks.font)
                             .foregroundStyle(Kitchen.ink)
                         }
                         // Lauf 8 (G1): Quelle der Angaben hier statt abgeschnitten oben links.
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        HStack(alignment: .center, spacing: 8) {
                             // Lauf 12 (M11): kurz „KI-Schätzung“ in einer Zeile (der Kern-Text „… aus dem Foto“ brach um
                             // und ließ „Foto“ allein in der zweiten Zeile stehen).
+                            // Lauf 15 (P12): als kleine Kapsel in Textfarbe (Espresso auf neutraler Fläche, über 10:1) statt
+                            // dünner grauer Fußnote, die im Bild wie ≈ 2,7:1 wirkte. Der Sicherheits-Hinweis „Schätzung“
+                            // soll nicht übersehen werden.
                             Label(T("result.source"), systemImage: "sparkles")
                                 .lineLimit(1)
-                                .font(.footnote)
-                                .foregroundStyle(Kitchen.secondary)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Kitchen.ink)
+                                .padding(.horizontal, 8)
+                                .frame(minHeight: 24)
+                                .background(Kitchen.neutralFill, in: Capsule())
                             Spacer(minLength: 8)
                             // Lauf 10 (K15): Kamera als Textknopf statt als zweiter runder Knopf neben dem ×.
                             Button {
                                 Haptics.tap()
                                 retake()
                             } label: {
-                                Label(T("result.none.retake"), systemImage: "camera")
+                                Label(T("result.none.retake"), systemImage: ResultLinks.retakeSymbol)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                             }
-                            .font(.footnote.weight(.semibold))
+                            .font(ResultLinks.font)
                             .foregroundStyle(Kitchen.ink)
                         }
                     }
@@ -700,6 +711,14 @@ struct IngredientChip: View {
     }
 }
 
+/// Lauf 15 (P13): beide Textknöpfe rechts unter dem Regal („Ändern“, „Neues Foto machen“) gleich: Symbol davor,
+/// Fußnote halbfett. Getestet.
+enum ResultLinks {
+    static let changeSymbol: String = "pencil"
+    static let retakeSymbol: String = "camera"
+    static let font: Font = .footnote.weight(.semibold)
+}
+
 /// Lauf 5: Regal-Zeichnung (`scene_fridge`) mit bis zu acht erkannten Zutaten, oben vier auf dem Glasboden, unten vier
 /// auf der Bodenleiste. Je Zutat ein dunkelbraunes Häkchen (20 pt, weißer Haken) und ein Namensschild (weiße Kapsel
 /// 24 pt, 13 halbfett) direkt am Bild statt einer Chipleiste. Abgewählte stehen blass ohne Häkchen da.
@@ -709,6 +728,10 @@ struct DetectedScene: View {
     var photo: UIImage?
 
     static let slots = 8
+    /// Vorschaubild des eigenen Fotos oben links.
+    static let photoSize: CGFloat = 44
+    /// Lauf 15 (P12): Höhe der Schilder oben rechts („Symbolbild“, „+2“).
+    static let tagHeight: CGFloat = 20
     /// Lauf 8 (G10): Häkchen im Namensschild, gleich groß und gleich hoch für alle.
     static let checkSize: CGFloat = 16
     static let aspect: CGFloat = 350.0 / 176.0
@@ -771,24 +794,38 @@ struct DetectedScene: View {
                         .frame(maxWidth: tagWidth)
                         .position(x: x, y: base + 2)
                 }
+                // Oben links das eigene Foto, wenn vorhanden (nicht bei Beispieldaten).
                 if let photo {
                     Image(uiImage: photo)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 44, height: 44)
+                        .frame(width: Self.photoSize, height: Self.photoSize)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Kitchen.surface, lineWidth: 2) }
                         .padding(10)
                 }
-                if ingredients.count > Self.slots {
-                    Text("+\(ingredients.count - Self.slots)")
-                        .font(.footnote.weight(.semibold))
+                // Lauf 15 (P12): oben rechts immer das Schild „Symbolbild“ (über den Zeichnungen der oberen Reihe): Das
+                // Regal ist eine Zeichnung, nicht das, was die Kamera gesehen hat; so wirkt die KI-Schätzung nicht wie
+                // fest erkannte Wahrheit. Bei mehr als acht Zutaten steht „+2“ daneben.
+                HStack(spacing: 6) {
+                    Text(T("result.scene.symbolic"))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(Kitchen.ink)
-                        .padding(.horizontal, 8)
-                        .frame(height: 24)
-                        .background(Kitchen.surface, in: Capsule())
-                        .position(x: w - 26, y: 20)
+                        .lineLimit(1)
+                        .padding(.horizontal, 7)
+                        .frame(height: Self.tagHeight)
+                        .background(Kitchen.surface.opacity(0.92), in: Capsule())
+                    if ingredients.count > Self.slots {
+                        Text("+\(ingredients.count - Self.slots)")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
+                            .padding(.horizontal, 8)
+                            .frame(height: Self.tagHeight)
+                            .background(Kitchen.surface, in: Capsule())
+                    }
                 }
+                .padding(8)
+                .frame(width: w, alignment: .trailing)
             }
         }
         .aspectRatio(Self.aspect, contentMode: .fit)

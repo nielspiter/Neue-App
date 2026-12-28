@@ -87,7 +87,7 @@
 "recipe.finish" = "Klaar met koken!";
 "recipe.cooked" = "Gekookt";
 
-"home.free" = "%d gratis";
+"home.free" = "Nog %d foto's gratis";
 
 "saved.empty.title" = "Nog geen recepten";
 "saved.empty.body" = "Recepten die je opent, worden hier bewaard.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Maak een foto, wij ruimen het in.";
 "fridge.item.hint" = "Opent: op, weggegooid, 2 dagen langer, bewerken";
 "fridge.item.message" = "%@: opgegeten, weggegooid of blijft het langer goed?";
-"home.title.empty" = "Je koelkast is nog leeg";
+"home.title.empty" = "Laat je koelkast zien";
 "home.title.today" = "Vandaag: %@";
 "home.title.soon" = "Binnenkort: %@";
 "home.title.fine" = "Alles is nog goed";
 "home.title.expired" = "Over de datum: %@";
 "home.title.todayExpired" = "Vandaag: %@ · over de datum: %@";
-"home.headline.empty" = "Koelkast leeg";
+"home.headline.empty" = "Aan de slag";
 "home.headline.today.one" = "Vandaag op: 1 ding";
 "home.headline.today.n" = "Vandaag op: %d dingen";
 "home.headline.expired.one" = "Over datum: 1 ding";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Eén foto van je koelkast, drie nieuwe ideeën.";
 "shopping.hint" = "Mist er iets voor een recept, dan zet één tik het hier.";
 "shopping.delete" = "Verwijderen";
-"progress.week.metric.cooked" = "Restjesgerechten deze week";
+"progress.week.metric.cooked" = "Restjesgerechten";
 "progress.week.metric.streak" = "Dagen op rij gekookt";
 "progress.week.metric.streak.one" = "Dag op rij gekookt";
 "saved.open.title" = "Op de planning";
+"home.free.one" = "Nog 1 foto gratis";
+"home.free.none" = "Gratis foto's op";
+"home.useToday" = "Vandaag opmaken";
+"home.preview.title" = "Zo sorteert Restlos";
+"home.preview.badge" = "Voorbeeld";
+"home.preview.items" = "Spinazie|Rijst|Yoghurt|Eieren";
+"result.scene.symbolic" = "Illustratie";

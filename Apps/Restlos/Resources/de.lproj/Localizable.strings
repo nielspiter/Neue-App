@@ -87,7 +87,7 @@
 "recipe.finish" = "Fertig gekocht!";
 "recipe.cooked" = "Gekocht";
 
-"home.free" = "%d gratis";
+"home.free" = "Noch %d Fotos gratis";
 
 "saved.empty.title" = "Noch keine Rezepte";
 "saved.empty.body" = "Rezepte, die du öffnest, werden hier gespeichert.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Mach ein Foto, wir sortieren ein.";
 "fridge.item.hint" = "Öffnet: verbraucht, weggeworfen, 2 Tage länger, bearbeiten";
 "fridge.item.message" = "%@: gegessen, weggeworfen oder hält es länger?";
-"home.title.empty" = "Dein Kühlschrank ist noch leer";
+"home.title.empty" = "Zeig uns deinen Kühlschrank";
 "home.title.today" = "Heute: %@";
 "home.title.soon" = "Bald: %@";
 "home.title.fine" = "Alles hält noch";
 "home.title.expired" = "Abgelaufen: %@";
 "home.title.todayExpired" = "Heute: %@ · abgelaufen: %@";
-"home.headline.empty" = "Kühlschrank leer";
+"home.headline.empty" = "Los geht’s";
 "home.headline.today.one" = "Heute weg: 1 Sache";
 "home.headline.today.n" = "Heute weg: %d Sachen";
 "home.headline.expired.one" = "Abgelaufen: 1 Sache";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Ein Foto vom Kühlschrank, drei neue Ideen.";
 "shopping.hint" = "Fehlt einem Rezept etwas, landet es mit einem Tipp hier.";
 "shopping.delete" = "Löschen";
-"progress.week.metric.cooked" = "Reste-Gerichte diese Woche";
+"progress.week.metric.cooked" = "Reste-Gerichte";
 "progress.week.metric.streak" = "Tage in Folge gekocht";
 "progress.week.metric.streak.one" = "Tag in Folge gekocht";
 "saved.open.title" = "Noch offen";
+"home.free.one" = "Noch 1 Foto gratis";
+"home.free.none" = "Gratis-Fotos aufgebraucht";
+"home.useToday" = "Heute verbrauchen";
+"home.preview.title" = "So sortiert Restlos ein";
+"home.preview.badge" = "Beispiel";
+"home.preview.items" = "Spinat|Reis|Joghurt|Eier";
+"result.scene.symbolic" = "Symbolbild";

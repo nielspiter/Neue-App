@@ -87,7 +87,7 @@
 "recipe.finish" = "Ugotowane!";
 "recipe.cooked" = "Ugotowane";
 
-"home.free" = "Za darmo: %d";
+"home.free" = "Darmowe zdjęcia: %d";
 
 "saved.empty.title" = "Jeszcze brak przepisów";
 "saved.empty.body" = "Przepisy, które otworzysz, zapisują się tutaj.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Zrób zdjęcie, a my wszystko poukładamy.";
 "fridge.item.hint" = "Otwiera: zużyte, wyrzucone, 2 dni dłużej, edytuj";
 "fridge.item.message" = "%@: zjedzone, wyrzucone czy jeszcze wytrzyma?";
-"home.title.empty" = "Twoja lodówka jest jeszcze pusta";
+"home.title.empty" = "Pokaż nam swoją lodówkę";
 "home.title.today" = "Dziś: %@";
 "home.title.soon" = "Wkrótce: %@";
 "home.title.fine" = "Wszystko jeszcze wytrzyma";
 "home.title.expired" = "Po terminie: %@";
 "home.title.todayExpired" = "Dziś: %@ · po terminie: %@";
-"home.headline.empty" = "Lodówka pusta";
+"home.headline.empty" = "Zaczynamy";
 "home.headline.today.one" = "Dziś: 1 rzecz";
 "home.headline.today.n" = "Dziś: %d rzeczy";
 "home.headline.expired.one" = "Po terminie: 1 rzecz";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Jedno zdjęcie lodówki, trzy nowe pomysły.";
 "shopping.hint" = "Gdy przepisowi czegoś brakuje, jedno stuknięcie doda to tutaj.";
 "shopping.delete" = "Usuń";
-"progress.week.metric.cooked" = "Dania z resztek w tym tygodniu";
+"progress.week.metric.cooked" = "Dania z resztek";
 "progress.week.metric.streak" = "Dni gotowania z rzędu";
 "progress.week.metric.streak.one" = "Dzień gotowania z rzędu";
 "saved.open.title" = "Do ugotowania";
+"home.free.one" = "Darmowe zdjęcia: 1";
+"home.free.none" = "Darmowe zdjęcia wykorzystane";
+"home.useToday" = "Zużyj dziś";
+"home.preview.title" = "Tak Restlos to układa";
+"home.preview.badge" = "Przykład";
+"home.preview.items" = "Szpinak|Ryż|Jogurt|Jajka";
+"result.scene.symbolic" = "Ilustracja";

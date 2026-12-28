@@ -51,7 +51,8 @@ enum UseByLabel {
     /// Kopfzeile, Bild mit Name, Menge, Datum, Knöpfe, Hinweis: so hoch wie der Inhalt. Lauf 10 (K10): 410 statt 470
     /// (eine Zeile weniger, vorher rund 100 pt leer unter dem Hinweis). Lauf 14 (N12): 426, unter dem Hinweis vorher nur
     /// rund 17 pt bis zur Kante (34 px im Bild), jetzt rund 33 pt.
-    static let sheetHeight: CGFloat = 426
+    /// Lauf 15 (P16): 434, weil das Mengenfeld jetzt einen Rahmen von 36 pt Höhe hat (Zeile rund 8 pt höher).
+    static let sheetHeight: CGFloat = 434
 
     /// Lauf 14 (N12): Datum klein unter „Heute“ („28. Dez.“), ohne Jahr.
     static func shortDate(_ date: Date) -> String {
@@ -130,8 +131,19 @@ struct EditPantryItemSheet: View {
                     HStack(spacing: 10) {
                         Text(T("pantry.edit.amount.label"))
                             .foregroundStyle(Kitchen.ink)
+                        Spacer(minLength: 8)
+                        // Lauf 15 (P16): Menge als sichtbares Feld mit Rahmen (vorher „1 Schale“ als bloßer Text, nicht als
+                        // änderbar erkennbar). Rahmen in Platzhalter-Grau (über 3:1 zur weißen Zeile), Fläche neutral.
                         TextField(T("pantry.add.amount"), text: $item.amount, prompt: Text(T("pantry.add.amount")).foregroundColor(Kitchen.placeholder))
                             .multilineTextAlignment(.trailing)
+                            .padding(.horizontal, 10)
+                            .frame(minWidth: AmountField.minWidth, maxWidth: AmountField.maxWidth, minHeight: AmountField.height)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .background(Kitchen.neutralFill, in: RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: AmountField.radius, style: .continuous)
+                                    .strokeBorder(Kitchen.placeholder, lineWidth: AmountField.border)
+                            }
                         // Lauf 14 (N12): − / + nur, wenn sich die Menge überhaupt zählen lässt (`AmountStep.canStep`);
                         // „1 Schale“ zeigte zwei gleich blasse Tasten (≈ 1,5:1), die beide nichts taten.
                         if AmountStep.canStep(item.amount) {
@@ -281,6 +293,16 @@ struct EditPantryItemSheet: View {
         .disabled(next == nil)
         .accessibilityLabel(label)
     }
+}
+
+/// Lauf 15 (P16): Maße des Mengenfelds im Blatt „Bearbeiten“ (sichtbarer Rahmen; die ganze Zeile bleibt mindestens
+/// 44 pt hoch). Getestet.
+enum AmountField {
+    static let minWidth: CGFloat = 110
+    static let maxWidth: CGFloat = 180
+    static let height: CGFloat = 36
+    static let radius: CGFloat = 10
+    static let border: CGFloat = 1
 }
 
 /// Lauf 12 (M12): Plus/Minus für die Menge im Freitext: ändert nur eine ganze Zahl ganz vorn („2 Schalen“ → „3 Schalen“,

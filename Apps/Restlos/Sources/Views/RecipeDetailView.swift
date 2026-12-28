@@ -201,7 +201,8 @@ struct RecipeDetailView: View {
                     .foregroundStyle(Kitchen.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                Text(T("recipe.have", have, total)).font(.footnote).foregroundStyle(Kitchen.secondary)
+                // Lauf 15 (P15): eine Angabe, wie auf der Karte: „Alles da“ statt „4 von 4 Zutaten da“ (`RecipeHave`).
+                Text(RecipeHave.text(have: have, total: total)).font(.footnote).foregroundStyle(Kitchen.secondary)
             }
             .padding(.bottom, 4)
             ForEach(Array(idea.uses.enumerated()), id: \.offset) { index, use in
@@ -465,6 +466,14 @@ struct RecipeDetailView: View {
         } else {
             withAnimation(.spring) { currentStep += 1 }
         }
+    }
+}
+
+/// Lauf 15 (P15): Kopf der Zutaten: „Alles da“, wenn nichts fehlt (dasselbe Wort wie auf der Karte), sonst „3 von 4
+/// Zutaten da“. Vorher stand „4 von 4 Zutaten da“ neben dem „Alles da“ der Karte doppelt. Getestet.
+enum RecipeHave {
+    static func text(have: Int, total: Int) -> String {
+        have >= total ? T("recipe.allThere") : T("recipe.have", have, total)
     }
 }
 

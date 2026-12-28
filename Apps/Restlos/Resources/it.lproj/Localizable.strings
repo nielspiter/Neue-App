@@ -87,7 +87,7 @@
 "recipe.finish" = "Pronto!";
 "recipe.cooked" = "Cucinato";
 
-"home.free" = "%d gratis";
+"home.free" = "Ancora %d foto gratis";
 
 "saved.empty.title" = "Ancora nessuna ricetta";
 "saved.empty.body" = "Le ricette che apri vengono salvate qui.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Scatta una foto, sistemiamo noi.";
 "fridge.item.hint" = "Apre: consumato, buttato, 2 giorni in più, modifica";
 "fridge.item.message" = "%@: mangiato, buttato o si conserva ancora?";
-"home.title.empty" = "Il tuo frigo è ancora vuoto";
+"home.title.empty" = "Mostraci il tuo frigo";
 "home.title.today" = "Oggi: %@";
 "home.title.soon" = "Presto: %@";
 "home.title.fine" = "Tutto si conserva ancora";
 "home.title.expired" = "Scaduto: %@";
 "home.title.todayExpired" = "Oggi: %@ · scaduto: %@";
-"home.headline.empty" = "Frigo vuoto";
+"home.headline.empty" = "Iniziamo";
 "home.headline.today.one" = "Oggi: 1 cosa";
 "home.headline.today.n" = "Oggi: %d cose";
 "home.headline.expired.one" = "Scaduto: 1 cosa";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Una foto del frigo, tre nuove idee.";
 "shopping.hint" = "Se a una ricetta manca qualcosa, con un tocco finisce qui.";
 "shopping.delete" = "Elimina";
-"progress.week.metric.cooked" = "Piatti con gli avanzi questa settimana";
+"progress.week.metric.cooked" = "Piatti con gli avanzi";
 "progress.week.metric.streak" = "Giorni di fila ai fornelli";
 "progress.week.metric.streak.one" = "Giorno di fila ai fornelli";
 "saved.open.title" = "Da cucinare";
+"home.free.one" = "Ancora 1 foto gratis";
+"home.free.none" = "Foto gratis esaurite";
+"home.useToday" = "Da usare oggi";
+"home.preview.title" = "Così Restlos mette in ordine";
+"home.preview.badge" = "Esempio";
+"home.preview.items" = "Spinaci|Riso|Yogurt|Uova";
+"result.scene.symbolic" = "Illustrazione";

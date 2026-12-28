@@ -87,7 +87,7 @@
 "recipe.finish" = "Finished cooking!";
 "recipe.cooked" = "Cooked";
 
-"home.free" = "%d free";
+"home.free" = "%d free photos left";
 
 "saved.empty.title" = "No recipes yet";
 "saved.empty.body" = "Recipes you open are saved here.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Take a photo, we'll sort it in.";
 "fridge.item.hint" = "Opens: used, thrown away, 2 more days, edit";
 "fridge.item.message" = "%@: eaten, thrown away or does it keep longer?";
-"home.title.empty" = "Your fridge is still empty";
+"home.title.empty" = "Show us your fridge";
 "home.title.today" = "Today: %@";
 "home.title.soon" = "Soon: %@";
 "home.title.fine" = "Everything keeps for now";
 "home.title.expired" = "Past its date: %@";
 "home.title.todayExpired" = "Today: %@ · past its date: %@";
-"home.headline.empty" = "Fridge is empty";
+"home.headline.empty" = "Let’s get started";
 "home.headline.today.one" = "Use today: 1 item";
 "home.headline.today.n" = "Use today: %d items";
 "home.headline.expired.one" = "Past date: 1 item";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "One photo of your fridge, three new ideas.";
 "shopping.hint" = "If a recipe is missing something, one tap puts it here.";
 "shopping.delete" = "Delete";
-"progress.week.metric.cooked" = "Leftover meals this week";
+"progress.week.metric.cooked" = "Leftover meals";
 "progress.week.metric.streak" = "Days in a row cooking";
 "progress.week.metric.streak.one" = "Day in a row cooking";
 "saved.open.title" = "Still to cook";
+"home.free.one" = "1 free photo left";
+"home.free.none" = "No free photos left";
+"home.useToday" = "Use today";
+"home.preview.title" = "How Restlos sorts it";
+"home.preview.badge" = "Example";
+"home.preview.items" = "Spinach|Rice|Yogurt|Eggs";
+"result.scene.symbolic" = "Illustration";

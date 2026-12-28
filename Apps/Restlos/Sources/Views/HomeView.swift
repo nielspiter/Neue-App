@@ -34,6 +34,8 @@ enum HomeRecommendation {
 enum HomeHeadline {
     /// Symbol im Knopf „Daraus etwas kochen“: Pfanne statt Kamera (die Kamera blieb mehrdeutig: Foto oder Kochen?).
     static let cookSymbol: String = "frying.pan"
+    /// Lauf 15 (P8): Symbol der Kapsel „4 gerettet“ oben rechts, dasselbe Blatt wie im Reiter „Gerettet“.
+    static let savedSymbol: String = "leaf"
     /// Höchstens so viele Namen in der kurzen Überschrift.
     static let nameLimit: Int = 2
 
@@ -66,6 +68,128 @@ enum HomeHeadline {
         case "soon": return n == 1 ? T("home.headline.soon.one") : T("home.headline.soon.n", n)
         default: return n == 1 ? T("home.headline.today.one") : T("home.headline.today.n", n)
         }
+    }
+}
+
+/// Lauf 15 (P10): Gratis-Fotos als ganzer Satz („Noch 3 Fotos gratis“, „Noch 1 Foto gratis“, „Gratis-Fotos aufgebraucht“)
+/// statt „3 gratis“. Leer direkt unter dem Foto-Knopf, mit Vorrat in eigener Zeile unter „Etwas hinzufügen“. Nur ohne Abo
+/// und nur, wenn die App überhaupt Gratis-Fotos anbietet (ehrliche Bezahlseite). Getestet.
+enum HomeFree {
+    static func text(_ left: Int) -> String {
+        if left <= 0 { return T("home.free.none") }
+        return left == 1 ? T("home.free.one") : T("home.free", left)
+    }
+
+    static func shows(hasAccess: Bool, offered: Int) -> Bool {
+        !hasAccess && offered > 0
+    }
+
+    static func showsUnderButton(isEmpty: Bool, hasAccess: Bool, offered: Int) -> Bool {
+        isEmpty && shows(hasAccess: hasAccess, offered: offered)
+    }
+
+    static func showsInFooter(isEmpty: Bool, hasAccess: Bool, offered: Int) -> Bool {
+        !isEmpty && shows(hasAccess: hasAccess, offered: offered)
+    }
+}
+
+/// Lauf 15 (P11): Leerer Start mit eigener Vorschau statt derselben Zeichnung und Karte wie auf der Plan-Seite: zwei
+/// Fächer im Kleinen („Heute“ mit zwei roten Karten, „Hat Zeit“ mit zwei Kapseln), oben rechts klar „Beispiel“, darunter
+/// „Mach ein Foto, wir sortieren ein.“. Zeigt, was nach dem Foto passiert, ohne etwas zu behaupten.
+struct EmptyStartPreview: View {
+    static let todaySamples: [FoodArt] = [.greens, .rice]
+    static let laterSamples: [FoodArt] = [.yogurt, .egg]
+    static let laterDays: [Int] = [6, 12]
+
+    /// Namen der Beispiele in der Sprache des iPhones, in der Reihenfolge heute, heute, später, später.
+    static var names: [String] {
+        T("home.preview.items").split(separator: "|").map { String($0) }
+    }
+
+    static func name(_ index: Int) -> String {
+        let all: [String] = names
+        return index < all.count ? all[index] : ""
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("home.preview.title"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(T("home.preview.badge"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Kitchen.secondary)
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 22)
+                    .background(Kitchen.neutralFill, in: Capsule())
+            }
+            shelfTitle(T("fridge.shelf.today"), isToday: true)
+            HStack(spacing: 8) {
+                ForEach(0..<Self.todaySamples.count, id: \.self) { index in
+                    tile(Self.todaySamples[index], name: Self.name(index), note: T("home.useToday"), isToday: true)
+                }
+            }
+            shelfTitle(T("fridge.shelf.later"), isToday: false)
+                .padding(.top, 2)
+            HStack(spacing: 8) {
+                ForEach(0..<Self.laterSamples.count, id: \.self) { index in
+                    tile(Self.laterSamples[index], name: Self.name(index + Self.todaySamples.count),
+                         note: T("days.n", Self.laterDays[index]), isToday: false)
+                }
+            }
+            Text(T("fridge.empty"))
+                .font(.footnote)
+                .foregroundStyle(Kitchen.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitchenCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func shelfTitle(_ title: String, isToday: Bool) -> some View {
+        HStack(spacing: 6) {
+            if isToday {
+                Circle().fill(Kitchen.today).frame(width: 7, height: 7)
+            }
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(isToday ? Kitchen.today : Kitchen.secondary)
+        }
+    }
+
+    private func tile(_ art: FoodArt, name: String, note: String, isToday: Bool) -> some View {
+        HStack(spacing: 8) {
+            Image(art.warmAssetName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
+                .frame(width: 40, height: 40)
+                .background(isToday ? Kitchen.todayGround : Kitchen.pictureGround,
+                            in: RoundedRectangle(cornerRadius: isToday ? 12 : 20, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Kitchen.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(note)
+                    .font(.caption.weight(isToday ? Font.Weight.semibold : Font.Weight.regular))
+                    .foregroundStyle(isToday ? Kitchen.today : Kitchen.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Kitchen.background, in: RoundedRectangle(cornerRadius: isToday ? 14 : 26, style: .continuous))
     }
 }
 
@@ -116,11 +240,11 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     if items.isEmpty {
-                        EmptyFridgeView(message: T("fridge.empty"))
-                        // Lauf 12 (M6): „Etwas hinzufügen“ direkt unter der Karte; die Fläche darunter (vorher 270 pt leer)
-                        // zeigt wie nach dem Fragebogen in drei Schritten, was nach dem Foto passiert.
+                        // Lauf 15 (P11): eigenständiger leerer Start. Vorher dieselbe Kühlschrank-Zeichnung und dieselbe
+                        // Karte „So geht es weiter“ wie direkt davor auf der Plan-Seite. Jetzt eine kleine Vorschau, wie die
+                        // Fächer nach dem Foto aussehen (deutlich als „Beispiel“ gekennzeichnet), darunter „Etwas hinzufügen“.
+                        EmptyStartPreview()
                         footer
-                        PlanHowCard()
                     } else {
                         FridgeView(items: items,
                                    onSelect: { selected = $0 },
@@ -146,6 +270,18 @@ struct HomeView: View {
             }
             .background(Kitchen.background.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { scanButton }
+            // Lauf 15 (P16): Hinter „Bearbeiten“ und „Hinzufügen“ deutlich abgedunkelt (iOS dimmt bei halber Höhe kaum),
+            // damit sich das Blatt klar abhebt.
+            .overlay {
+                if editing != nil || showAdd {
+                    Color.black.opacity(Kitchen.sheetDim)
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: editing != nil || showAdd)
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(selected?.name ?? "", isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
                                 titleVisibility: .visible, presenting: selected) { item in
@@ -179,9 +315,10 @@ struct HomeView: View {
                     if savedThisMonth > 0 {
                         Button(action: onOpenProgress) {
                             HStack(spacing: 5) {
-                                JarShape()
-                                    .stroke(Kitchen.savedText, lineWidth: 1.5)
-                                    .frame(width: 10, height: 13)
+                                // Lauf 15 (P8): Blatt wie im Reiter „Gerettet“ und auf „Rettet 3“ (das Glas las sich wie
+                                // Akku oder Flasche); so ist die Kapsel erkennbar der Weg zu „Gerettet“.
+                                Image(systemName: HomeHeadline.savedSymbol)
+                                    .font(.caption2.weight(.bold))
                                     .accessibilityHidden(true)
                                 Text(T("home.saved.chip", savedThisMonth))
                                     .font(.footnote.weight(.semibold))
@@ -217,13 +354,24 @@ struct HomeView: View {
 
     /// Hauptknopf 56 pt, 20 pt Rand, schwebt über der Menüleiste; der Inhalt läuft weich darunter aus.
     private var scanButton: some View {
-        Button(action: onScan) {
-            // Lauf 14 (N7): „Daraus etwas kochen“ mit Pfanne (`HomeHeadline.cookSymbol`); leer bleibt die Kamera (Foto).
-            Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: items.isEmpty ? "camera" : HomeHeadline.cookSymbol)
+        VStack(spacing: 6) {
+            Button(action: onScan) {
+                // Lauf 14 (N7): „Daraus etwas kochen“ mit Pfanne (`HomeHeadline.cookSymbol`); leer bleibt die Kamera (Foto).
+                Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: items.isEmpty ? "camera" : HomeHeadline.cookSymbol)
+            }
+            // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
+            .buttonStyle(KitchenPrimaryButtonStyle(compact: true))
+            .accessibilityHint(T("home.cook.hint"))
+            // Lauf 15 (P10): Auf dem leeren Start steht „Noch 3 Fotos gratis“ direkt unter dem Foto-Knopf (vorher „3 gratis“
+            // rechts neben „Etwas hinzufügen“, als gehöre es dazu). Ehrlich: Es zählt die Fotos bis zur Bezahlseite.
+            if HomeFree.showsUnderButton(isEmpty: items.isEmpty, hasAccess: core.purchases.hasAccess, offered: core.gate.freeScans) {
+                Text(HomeFree.text(core.gate.freeScansLeft))
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        // Lauf 12 (M3): eine Stufe flacher (50 pt) und im Creme-Dock über der Leiste statt zweiter schwerer Balken.
-        .buttonStyle(KitchenPrimaryButtonStyle(compact: true))
-        .accessibilityHint(T("home.cook.hint"))
         .padding(.horizontal, Kitchen.edge)
         // Lauf 8 (G6): Verlauf über dem Knopf, deckend dahinter und hinter der Menüleiste (`KitchenBottomFade`, Lauf 10: 40 pt,
         // Lauf 14: 44 pt sanft ohne Kante).
@@ -244,15 +392,16 @@ struct HomeView: View {
     @ViewBuilder
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 18) {
-                Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
-                if !core.purchases.hasAccess {
-                    Spacer(minLength: 0)
-                    Text(T("home.free", core.gate.freeScansLeft)).foregroundStyle(Kitchen.secondary)
-                }
+            Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+            // Lauf 15 (P10): Mit vollem Kühlschrank in eigener Zeile mit Kamera und ganzem Satz („Noch 3 Fotos gratis“),
+            // nicht mehr als „3 gratis“ neben „Etwas hinzufügen“. Leer steht es unter dem Foto-Knopf (`scanButton`).
+            if HomeFree.showsInFooter(isEmpty: items.isEmpty, hasAccess: core.purchases.hasAccess, offered: core.gate.freeScans) {
+                Label(HomeFree.text(core.gate.freeScansLeft), systemImage: "camera")
+                    .font(.footnote)
+                    .foregroundStyle(Kitchen.secondary)
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Kitchen.ink)
             // Lauf 7 (E4): Hinweis zu den Tagen und „Mindestens haltbar“ steht hinter dem ⓘ am Fach „Hat Zeit“
             // (`HomeInfo`), nicht mehr als Text, der unter der Menüleiste verschwand. Lauf 10 (K11): „Beispieldaten“
             // steht oben unter dem Titel.

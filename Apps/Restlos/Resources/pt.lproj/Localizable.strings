@@ -87,7 +87,7 @@
 "recipe.finish" = "Pronto!";
 "recipe.cooked" = "Cozinhado";
 
-"home.free" = "%d grátis";
+"home.free" = "Ainda %d fotos grátis";
 
 "saved.empty.title" = "Ainda sem receitas";
 "saved.empty.body" = "As receitas que abrir ficam guardadas aqui.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Tire uma foto, nós arrumamos.";
 "fridge.item.hint" = "Abre: gasto, deitado fora, mais 2 dias, editar";
 "fridge.item.message" = "%@: comido, deitado fora ou dura mais?";
-"home.title.empty" = "O seu frigorífico ainda está vazio";
+"home.title.empty" = "Mostre-nos o seu frigorífico";
 "home.title.today" = "Hoje: %@";
 "home.title.soon" = "Em breve: %@";
 "home.title.fine" = "Ainda dura tudo";
 "home.title.expired" = "Fora do prazo: %@";
 "home.title.todayExpired" = "Hoje: %@ · fora do prazo: %@";
-"home.headline.empty" = "Frigorífico vazio";
+"home.headline.empty" = "Vamos começar";
 "home.headline.today.one" = "Hoje: 1 coisa";
 "home.headline.today.n" = "Hoje: %d coisas";
 "home.headline.expired.one" = "Caducado: 1 coisa";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Uma foto do frigorífico, três ideias novas.";
 "shopping.hint" = "Se faltar algo a uma receita, um toque traz para aqui.";
 "shopping.delete" = "Eliminar";
-"progress.week.metric.cooked" = "Pratos de aproveitamento esta semana";
+"progress.week.metric.cooked" = "Pratos de aproveitamento";
 "progress.week.metric.streak" = "Dias seguidos a cozinhar";
 "progress.week.metric.streak.one" = "Dia seguido a cozinhar";
 "saved.open.title" = "Para cozinhar";
+"home.free.one" = "Ainda 1 foto grátis";
+"home.free.none" = "Fotos grátis esgotadas";
+"home.useToday" = "Usar hoje";
+"home.preview.title" = "Assim o Restlos organiza";
+"home.preview.badge" = "Exemplo";
+"home.preview.items" = "Espinafres|Arroz|Iogurte|Ovos";
+"result.scene.symbolic" = "Ilustração";

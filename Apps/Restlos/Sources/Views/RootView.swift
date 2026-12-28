@@ -35,6 +35,17 @@ enum DemoTimeline {
     }
 }
 
+/// Lauf 15 (P14): Stimmige Beispieldaten auf „Einkauf“. Offen sind die ersten `openRecipes` Beispiel-Rezepte (die
+/// übrigen gelten als gekocht, siehe `seedForScreenshots`). Ein Eintrag nennt nur ein offenes Rezept, dem etwas fehlt;
+/// gibt es keines (das offene Omelett hat alles), steht er ohne „für …“ da wie eine eigene Notiz. Getestet.
+enum DemoShopping {
+    static let openRecipes: Int = 1
+
+    static func source(_ recipes: [RecipeIdea], openCount: Int) -> String? {
+        recipes.prefix(max(openCount, 0)).first { !$0.missing.isEmpty }?.title
+    }
+}
+
 /// Lauf 10 (K12, soweit App-Mittel): leichte Umriss-Symbole in der Menüleiste statt gefüllter schwarzer. Grund, Größe und
 /// die graue Auswahl-Kapsel gehören zur Leiste von iOS.
 enum KitchenTabs {
@@ -149,7 +160,7 @@ struct RootView: View {
             let recipe = SavedRecipe(idea: idea, photo: nil)
             recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
             recipe.openedAt = recipe.savedAt
-            if index > 0 {
+            if index >= DemoShopping.openRecipes {
                 // Lauf 12 (M2): gekocht an den Kochtagen aus `DemoTimeline` (heute, gestern), passend zu den Vorräten.
                 recipe.cookedAt = cookDays[min(index - 1, cookDays.count - 1)]
                 // Lauf 8 (E12-Rest): je zwei abgebuchte Vorräte, zusammen die vier aus „demo.used“ („Insgesamt 4 gerettet“).
@@ -184,6 +195,9 @@ struct RootView: View {
         let wasted = PantryItem(name: T("demo.wasted"), amount: "", category: "dairy", useBy: day(-3), estValue: 0.8, addedAt: day(-9))
         wasted.discardedAt = day(-2)
         context.insert(wasted)
-        for name in T("demo.shopping").split(separator: "|") { context.insert(ShoppingItem(name: String(name), fromRecipe: demo.recipes.last?.title)) }
+        // Lauf 15 (P14): Die Einkaufsliste nennt nur ein Rezept, das noch offen ist und dem wirklich etwas fehlt
+        // (`DemoShopping.source`). Vorher hieß es „für Ofentomaten mit Feta“, das unter „Rezepte“ schon „Gekocht“ war.
+        let source: String? = DemoShopping.source(demo.recipes, openCount: DemoShopping.openRecipes)
+        for name in T("demo.shopping").split(separator: "|") { context.insert(ShoppingItem(name: String(name), fromRecipe: source)) }
     }
 }

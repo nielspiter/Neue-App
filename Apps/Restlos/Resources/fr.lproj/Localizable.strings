@@ -87,7 +87,7 @@
 "recipe.finish" = "C'est prêt !";
 "recipe.cooked" = "Cuisiné";
 
-"home.free" = "%d gratuites";
+"home.free" = "Encore %d photos gratuites";
 
 "saved.empty.title" = "Pas encore de recettes";
 "saved.empty.body" = "Les recettes que tu ouvres sont gardées ici.";
@@ -230,13 +230,13 @@
 "fridge.empty" = "Prends une photo, on range pour toi.";
 "fridge.item.hint" = "Ouvre : consommé, jeté, 2 jours de plus, modifier";
 "fridge.item.message" = "%@ : mangé, jeté ou ça se garde encore ?";
-"home.title.empty" = "Ton frigo est encore vide";
+"home.title.empty" = "Montre-nous ton frigo";
 "home.title.today" = "Aujourd'hui : %@";
 "home.title.soon" = "Bientôt : %@";
 "home.title.fine" = "Tout se garde encore";
 "home.title.expired" = "Date dépassée : %@";
 "home.title.todayExpired" = "Aujourd'hui : %@ · date dépassée : %@";
-"home.headline.empty" = "Frigo vide";
+"home.headline.empty" = "C’est parti";
 "home.headline.today.one" = "À finir : 1 produit";
 "home.headline.today.n" = "À finir : %d produits";
 "home.headline.expired.one" = "Périmé : 1 produit";
@@ -347,7 +347,14 @@
 "saved.new.sub" = "Une photo du frigo, trois nouvelles idées.";
 "shopping.hint" = "S'il manque quelque chose à une recette, un geste l'ajoute ici.";
 "shopping.delete" = "Supprimer";
-"progress.week.metric.cooked" = "Plats anti-gaspi cette semaine";
+"progress.week.metric.cooked" = "Plats anti-gaspi";
 "progress.week.metric.streak" = "Jours de cuisine d'affilée";
 "progress.week.metric.streak.one" = "Jour de cuisine d'affilée";
 "saved.open.title" = "À cuisiner";
+"home.free.one" = "Encore 1 photo gratuite";
+"home.free.none" = "Photos gratuites épuisées";
+"home.useToday" = "À finir aujourd’hui";
+"home.preview.title" = "Voici comment Restlos range";
+"home.preview.badge" = "Exemple";
+"home.preview.items" = "Épinards|Riz|Yaourt|Œufs";
+"result.scene.symbolic" = "Illustration";

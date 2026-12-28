@@ -1893,6 +1893,8 @@ final class RestlosTests: XCTestCase {
     }
 
     /// Verbesserung 5: Heute-Karte grau „seit 3 Tagen da“ statt zweitem Rot; Fächer-Zähler; Stellen im Regal.
+    /// Lauf 15 (P9), fachlich angepasst: Sichtbar steht auf der Heute-Karte jetzt rot „Heute verbrauchen“
+    /// (`FridgeNote.urgency`, geprüft in `testLauf15DesignTodayCardUrgency`); „seit … da“ bleibt für VoiceOver.
     @MainActor
     func testLauf5DesignFridgeNotesAndScene() {
         let calendar = Calendar.current
@@ -3205,7 +3207,9 @@ final class RestlosTests: XCTestCase {
     func testLauf10K1K4BottomClearance() {
         XCTAssertEqual(Kitchen.buttonBarClearance, Kitchen.buttonHeight + Kitchen.tabBarHeight + 16)
         XCTAssertGreaterThanOrEqual(Kitchen.barClearance, Kitchen.tabBarHeight + 16)
-        XCTAssertGreaterThanOrEqual(KitchenBottomFade.fade, 40)
+        // Lauf 15 (P6, P7), fachlich angepasst: Der lange Verlauf wusch ruhende Zeilen aus; jetzt mindestens 24 pt
+        // (28 pt, oben fast durchsichtig, `testLauf15DesignFadeKeepsRestingContentReadable`).
+        XCTAssertGreaterThanOrEqual(KitchenBottomFade.fade, 24)
         XCTAssertLessThanOrEqual(Kitchen.dockGap, 8)
         XCTAssertEqual(LaterCapsule.columns, 2)
         let recipe: RecipeIdea = idea(uses: ["Reis"], steps: ["a", "b", "c", "d", "e"])
@@ -3612,8 +3616,12 @@ final class RestlosTests: XCTestCase {
     func testLauf12DesignEmptyFridgeArt() throws {
         XCTAssertEqual(EmptyFridgeView.sceneAsset, "scene_fridge_open")
         XCTAssertNotNil(UIImage(named: EmptyFridgeView.sceneAsset))
+        // Lauf 15 (P11), fachlich angepasst: „So geht es weiter“ steht nur noch auf der Plan-Seite; der leere Start zeigt
+        // eine eigene Vorschau der Fächer (`EmptyStartPreview`), statt Zeichnung und Karte zu wiederholen.
+        let plan: String = try appSource("Sources/Views/OtherViews.swift")
+        XCTAssertTrue(plan.contains("PlanHowCard()"))
         let code: String = try appSource("Sources/Views/HomeView.swift")
-        XCTAssertTrue(code.contains("PlanHowCard()"))
+        XCTAssertTrue(code.contains("EmptyStartPreview()"))
     }
 
     /// M10 (App-Teil): Datenschutz-Satz auf Seite 1 kurz (eine Zeile) und ehrlich: nennt Speichern und Senden.
@@ -3894,8 +3902,10 @@ final class RestlosTests: XCTestCase {
     /// der Bereich über der Leiste ist so hoch wie der Verlauf, damit ganz unten der letzte Inhalt ganz darüber steht.
     @MainActor
     func testLauf14DesignSoftFadeEverywhere() throws {
-        XCTAssertGreaterThanOrEqual(KitchenBottomFade.fade, 40)
-        XCTAssertLessThanOrEqual(KitchenBottomFade.fade, 48)
+        // Lauf 15 (P6, P7), fachlich angepasst: 24–32 statt 40–48 pt. Sanft ohne Stufe bleibt, aber kürzer, damit ruhende
+        // Inhalte nicht halb ausgewaschen unter dem Verlauf stehen.
+        XCTAssertGreaterThanOrEqual(KitchenBottomFade.fade, 24)
+        XCTAssertLessThanOrEqual(KitchenBottomFade.fade, 32)
         let opacities: [Double] = KitchenBottomFade.opacities
         XCTAssertEqual(opacities.first, 0)
         XCTAssertEqual(opacities.last, 1)
@@ -3988,7 +3998,8 @@ final class RestlosTests: XCTestCase {
         XCTAssertTrue(AmountStep.canStep("2 Schalen"))
         XCTAssertTrue(AmountStep.canStep(""))
         XCTAssertTrue(AmountStep.canStep("1 kg"))
-        XCTAssertEqual(UseByLabel.sheetHeight, 426)
+        // Lauf 15 (P16), fachlich angepasst: 434 statt 426, weil das Mengenfeld jetzt einen sichtbaren Rahmen hat.
+        XCTAssertEqual(UseByLabel.sheetHeight, 434)
         XCTAssertLessThan(UseByLabel.sheetHeight, 470)
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertFalse(UseByLabel.shortDate(date).contains("2027"))
@@ -4018,6 +4029,275 @@ final class RestlosTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x241E18), 9)
         XCTAssertGreaterThanOrEqual(ratio(Kitchen.darkSecondaryHex, 0x33291F), 8)
         XCTAssertGreaterThan(ratio(Kitchen.darkSecondaryHex, 0x241E18), ratio(0xC2B5A3, 0x241E18))
+    }
+
+    // MARK: Prüfrunde 28.12., Lauf 15 Design
+
+    private func lauf15Luminance(_ hex: UInt32) -> Double {
+        let parts: [Double] = [Double((hex >> 16) & 0xFF), Double((hex >> 8) & 0xFF), Double(hex & 0xFF)].map { value in
+            let c: Double = value / 255
+            return c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    }
+
+    private func lauf15Ratio(_ a: UInt32, _ b: UInt32) -> Double {
+        let la: Double = lauf15Luminance(a)
+        let lb: Double = lauf15Luminance(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    /// Farbe `fg`, über die der Grund `bg` mit Deckkraft `alpha` gelegt ist (wie der Verlauf über einer Karte).
+    private func lauf15Blend(_ fg: UInt32, _ bg: UInt32, _ alpha: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let f: Double = Double((fg >> shift) & 0xFF)
+            let b: Double = Double((bg >> shift) & 0xFF)
+            return UInt32((f * (1 - alpha) + b * alpha).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
+
+    private func lauf15Bundle(_ language: String) throws -> Bundle {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+        return try XCTUnwrap(Bundle(path: path))
+    }
+
+    private let lauf15Languages: [String] = ["de", "en", "es", "fr", "it", "nl", "pl", "pt"]
+
+    /// P6/P7: Verlauf 28 statt 44 pt, oben fast durchsichtig: Im oberen Fünftel bleibt Nebentext auf der Karte hell und
+    /// dunkel über 4,5:1 (vorher bei ¼ schon 20 % Creme, „Hat Zeit“ grob 2,5:1). Gesamtmaß über der Leiste 108 pt.
+    @MainActor
+    func testLauf15DesignFadeKeepsRestingContentReadable() {
+        XCTAssertEqual(KitchenBottomFade.fade, 28, accuracy: 0.001)
+        XCTAssertEqual(KitchenBarEdge.height, KitchenBottomFade.fade, accuracy: 0.001)
+        XCTAssertEqual(Kitchen.barClearance, 108, accuracy: 0.001)
+        XCTAssertEqual(KitchenBottomFade.opacity(at: 0), 0, accuracy: 0.0001)
+        XCTAssertEqual(KitchenBottomFade.opacity(at: KitchenBottomFade.fade), 1, accuracy: 0.0001)
+        let top: Double = KitchenBottomFade.opacity(at: KitchenBottomFade.fade * 0.2)
+        XCTAssertLessThanOrEqual(top, 0.08 + 0.0001)
+        // Hell: Nebentext #6E645A auf weißer Karte, darüber Creme #FAF6F0.
+        let lightText: UInt32 = lauf15Blend(0x6E645A, 0xFAF6F0, top)
+        let lightCard: UInt32 = lauf15Blend(0xFFFFFF, 0xFAF6F0, top)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(lightText, lightCard), 4.5)
+        // Dunkel: #CFC3B2 auf Karte #241E18, darüber Grund #17130F (gleiche Kurve).
+        let darkText: UInt32 = lauf15Blend(Kitchen.darkSecondaryHex, 0x17130F, top)
+        let darkCard: UInt32 = lauf15Blend(0x241E18, 0x17130F, top)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(darkText, darkCard), 4.5)
+        // Monoton, kein Sprung über 30 Prozentpunkte.
+        var last: Double = -1
+        for step in 0...28 {
+            let value: Double = KitchenBottomFade.opacity(at: CGFloat(step))
+            XCTAssertGreaterThanOrEqual(value, last)
+            last = value
+        }
+        XCTAssertLessThanOrEqual(KitchenBottomFade.maxStep, 0.3)
+    }
+
+    /// P7: Auf „Gerettet“ stehen die Kennzahlen über der Tagesreihe (ohne Trennlinie), Beschriftung kurz (eine Zeile);
+    /// Medaillen-Breite aus der Bildschirmbreite: auf jedem iPhone 3½ sichtbar, die vierte etwa halb.
+    @MainActor
+    func testLauf15DesignProgressMetricsAndMedals() throws {
+        let code: String = try appSource("Sources/Views/OtherViews.swift")
+        let metric = try XCTUnwrap(code.range(of: "weekMetric(value: T(\"progress.of\""))
+        let days = try XCTUnwrap(code.range(of: "weekDay(count: counts[index]"))
+        XCTAssertLessThan(metric.lowerBound, days.lowerBound)
+        XCTAssertFalse(code.contains("Rectangle().fill(Kitchen.line).frame(height: 1)"))
+        XCTAssertTrue(code.contains(".containerRelativeFrame(.horizontal) { length, _ in MedalLayout.width(for: length) }"))
+        for language in lauf15Languages {
+            let caption: String = try lauf15Bundle(language).localizedString(forKey: "progress.week.metric.cooked", value: nil, table: nil)
+            XCTAssertLessThanOrEqual(caption.count, 25, "\(language): \(caption)")
+        }
+        for width in [CGFloat(375), CGFloat(393), CGFloat(402), CGFloat(430)] {
+            let medal: CGFloat = MedalLayout.width(for: width)
+            XCTAssertGreaterThanOrEqual(medal, MedalLayout.circle + 16, "\(width)")
+            let visible: CGFloat = MedalLayout.visible(screenWidth: width)
+            let part: CGFloat = visible - visible.rounded(.down)
+            XCTAssertEqual(visible.rounded(.down), 3, accuracy: 0.001, "\(width)")
+            XCTAssertGreaterThan(part, 0.4, "\(width)")
+            XCTAssertLessThan(part, 0.7, "\(width)")
+        }
+        XCTAssertLessThan(MedalLayout.fadeWidth, KitchenFade.width)
+    }
+
+    /// P8: Kein doppelter Zähler: „Heute“ ohne „2 Sachen“ (steht im Titel), die anderen Fächer mit; Kapsel „4 gerettet“
+    /// mit dem Blatt des Reiters „Gerettet“ statt des Glases.
+    @MainActor
+    func testLauf15DesignNoDoubleCountsOnStart() throws {
+        let now = Date()
+        let rice = PantryItem(name: "Reis", amount: "", category: "grains", useBy: now, estValue: 1)
+        let shelves: [FridgeShelf] = FridgeShelf.shelves([rice], now: now)
+        XCTAssertEqual(shelves.first { $0.id == "today" }?.showsCount, false)
+        XCTAssertEqual(shelves.first { $0.id == "soon" }?.showsCount, true)
+        XCTAssertEqual(shelves.first { $0.id == "later" }?.showsCount, true)
+        XCTAssertEqual(HomeHeadline.savedSymbol, "leaf")
+        XCTAssertEqual(HomeHeadline.savedSymbol, KitchenTabs.symbols[3])
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertFalse(home.contains("JarShape()"))
+        XCTAssertTrue(home.contains("Image(systemName: HomeHeadline.savedSymbol)"))
+        let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
+        XCTAssertTrue(kitchen.contains("!shelf.items.isEmpty && shelf.showsCount"))
+    }
+
+    /// P9: Heute-Karte mit größerer Zeichnung und roter Unterzeile „Heute verbrauchen“ (Abgelaufenes „drüber“), Rot hell
+    /// und dunkel über 4,5:1 auf der Karte.
+    @MainActor
+    func testLauf15DesignTodayCardUrgency() throws {
+        let calendar = Calendar.current
+        let now = Date()
+        let today = PantryItem(name: "Spinat", amount: "", category: "produce", useBy: now, estValue: 1)
+        XCTAssertEqual(FridgeNote.urgency(today, now: now, calendar: calendar), T("home.useToday"))
+        let old = PantryItem(name: "Sahne", amount: "", category: "dairy",
+                             useBy: calendar.date(byAdding: .day, value: -1, to: now) ?? now, estValue: 1)
+        XCTAssertEqual(FridgeNote.urgency(old, now: now, calendar: calendar), T("days.over"))
+        XCTAssertGreaterThanOrEqual(TodayCard.pictureSize, 72)
+        XCTAssertGreaterThanOrEqual(TodayCard.pictureSize / TodayCard.pictureHeight, 0.85)
+        XCTAssertLessThanOrEqual(TodayCard.pictureSize, TodayCard.pictureHeight)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xC8412B, 0xFFFFFF), 4.5)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xFF7A5F, 0x241E18), 4.5)
+        XCTAssertEqual(FridgeView.shelfSpacing, 18, accuracy: 0.001)
+        let kitchen: String = try appSource("Sources/Views/Kitchen.swift")
+        XCTAssertTrue(kitchen.contains("Text(FridgeNote.urgency(item))"))
+        for language in lauf15Languages {
+            let text: String = try lauf15Bundle(language).localizedString(forKey: "home.useToday", value: nil, table: nil)
+            XCTAssertNotEqual(text, "home.useToday", language)
+            XCTAssertLessThanOrEqual(text.count, 20, "\(language): \(text)")
+        }
+    }
+
+    /// P10: Leerer Start lädt ein („Los geht’s“ statt „Kühlschrank leer“); Gratis-Fotos als ganzer Satz unter dem
+    /// Foto-Knopf (leer) bzw. in eigener Zeile (mit Vorrat), nur ohne Abo und wenn es Gratis-Fotos gibt.
+    @MainActor
+    func testLauf15DesignInvitingEmptyStart() throws {
+        let finding: [String] = ["leer", "empty", "vac", "vide", "vuot", "leeg", "pust", "vazi"]
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            for key in ["home.headline.empty", "home.title.empty"] {
+                let text: String = bundle.localizedString(forKey: key, value: nil, table: nil).lowercased()
+                for word in finding {
+                    XCTAssertFalse(text.contains(word), "\(language) \(key): \(text)")
+                }
+            }
+            for key in ["home.free.one", "home.free.none"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, language)
+            }
+        }
+        XCTAssertEqual(try lauf15Bundle("de").localizedString(forKey: "home.headline.empty", value: nil, table: nil), "Los geht’s")
+        XCTAssertEqual(HomeFree.text(3), T("home.free", 3))
+        XCTAssertEqual(HomeFree.text(1), T("home.free.one"))
+        XCTAssertEqual(HomeFree.text(0), T("home.free.none"))
+        XCTAssertTrue(HomeFree.showsUnderButton(isEmpty: true, hasAccess: false, offered: 3))
+        XCTAssertFalse(HomeFree.showsInFooter(isEmpty: true, hasAccess: false, offered: 3))
+        XCTAssertTrue(HomeFree.showsInFooter(isEmpty: false, hasAccess: false, offered: 3))
+        XCTAssertFalse(HomeFree.showsUnderButton(isEmpty: false, hasAccess: false, offered: 3))
+        XCTAssertFalse(HomeFree.showsUnderButton(isEmpty: true, hasAccess: true, offered: 3))
+        XCTAssertFalse(HomeFree.showsUnderButton(isEmpty: true, hasAccess: false, offered: 0))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertFalse(home.contains("Text(T(\"home.free\", core.gate.freeScansLeft))"))
+    }
+
+    /// P11: Der leere Start wiederholt weder Zeichnung noch „So geht es weiter“ der Plan-Seite, sondern zeigt eine kleine,
+    /// als „Beispiel“ gekennzeichnete Vorschau der Fächer (Namen in 8 Sprachen, Bilder vorhanden).
+    @MainActor
+    func testLauf15DesignEmptyStartOwnPreview() throws {
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertFalse(home.contains("EmptyFridgeView("))
+        XCTAssertFalse(home.contains("PlanHowCard()"))
+        XCTAssertTrue(home.contains("EmptyStartPreview()"))
+        XCTAssertTrue(home.contains("T(\"home.preview.badge\")"))
+        let count: Int = EmptyStartPreview.todaySamples.count + EmptyStartPreview.laterSamples.count
+        XCTAssertEqual(EmptyStartPreview.laterDays.count, EmptyStartPreview.laterSamples.count)
+        for language in lauf15Languages {
+            let bundle: Bundle = try lauf15Bundle(language)
+            let names: [Substring] = bundle.localizedString(forKey: "home.preview.items", value: nil, table: nil).split(separator: "|")
+            XCTAssertEqual(names.count, count, language)
+            XCTAssertNotEqual(bundle.localizedString(forKey: "home.preview.badge", value: nil, table: nil), "home.preview.badge")
+            XCTAssertNotEqual(bundle.localizedString(forKey: "home.preview.title", value: nil, table: nil), "home.preview.title")
+        }
+        for art in EmptyStartPreview.todaySamples + EmptyStartPreview.laterSamples {
+            XCTAssertNotNil(UIImage(named: art.warmAssetName), art.rawValue)
+        }
+    }
+
+    /// P12: „KI-Schätzung“ als Kapsel in Textfarbe (über 10:1 statt grauer Fußnote); das Regal trägt immer das Schild
+    /// „Symbolbild“, das eigene Foto steht oben links, wenn es eins gibt.
+    @MainActor
+    func testLauf15DesignResultEstimateVisible() throws {
+        let code: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertTrue(matches(#"Label\(T\("result\.source"\), systemImage: "sparkles"\)\s*\.lineLimit\(1\)\s*\.font\(\.footnote\.weight\(\.semibold\)\)\s*\.foregroundStyle\(Kitchen\.ink\)"#,
+                              in: code))
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x2B2118, 0xF3EEE6), 10)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0xF6EFE4, 0x2E2720), 10)
+        XCTAssertTrue(code.contains("Text(T(\"result.scene.symbolic\"))"))
+        XCTAssertTrue(code.contains("photo: isDemo ? nil : image"))
+        XCTAssertGreaterThanOrEqual(DetectedScene.photoSize, 44)
+        for language in lauf15Languages {
+            let text: String = try lauf15Bundle(language).localizedString(forKey: "result.scene.symbolic", value: nil, table: nil)
+            XCTAssertNotEqual(text, "result.scene.symbolic", language)
+            XCTAssertLessThanOrEqual(text.count, 14, "\(language): \(text)")
+        }
+    }
+
+    /// P13: „Ändern“ und „Neues Foto machen“ gleich gestaltet: beide mit Symbol (Stift, Kamera), gleiche Schrift.
+    @MainActor
+    func testLauf15DesignResultLinksAlike() throws {
+        XCTAssertEqual(ResultLinks.changeSymbol, "pencil")
+        XCTAssertEqual(ResultLinks.retakeSymbol, "camera")
+        let code: String = try appSource("Sources/Views/FridgeResultView.swift")
+        XCTAssertFalse(code.contains("Button(T(\"result.change\"))"))
+        XCTAssertTrue(code.contains("Label(T(\"result.change\"), systemImage: ResultLinks.changeSymbol)"))
+        XCTAssertTrue(code.contains("Label(T(\"result.none.retake\"), systemImage: ResultLinks.retakeSymbol)"))
+        XCTAssertEqual(code.components(separatedBy: ".font(ResultLinks.font)").count - 1, 2)
+    }
+
+    /// P14: Beispieldaten stimmig: Die Einkaufsliste nennt kein gekochtes Rezept; nur ein offenes, dem etwas fehlt.
+    @MainActor
+    func testLauf15DesignDemoShoppingConsistent() throws {
+        let open = idea("Offen")
+        let cooked = idea("Gekocht", missing: ["Nudeln"])
+        XCTAssertNil(DemoShopping.source([open, cooked], openCount: 1))
+        XCTAssertEqual(DemoShopping.source([open, cooked], openCount: 2), "Gekocht")
+        XCTAssertEqual(DemoShopping.source([idea("Pasta", missing: ["Basilikum"]), open], openCount: 1), "Pasta")
+        XCTAssertNil(DemoShopping.source([], openCount: 1))
+        XCTAssertNil(DemoShopping.source([cooked], openCount: 0))
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFridge", withExtension: "json"))
+        let demo = try JSONDecoder().decode(FridgeAnalysis.self, from: Data(contentsOf: url))
+        let source: String? = DemoShopping.source(demo.recipes, openCount: DemoShopping.openRecipes)
+        let cookedTitles: [String] = demo.recipes.dropFirst(DemoShopping.openRecipes).map(\.title)
+        if let source { XCTAssertFalse(cookedTitles.contains(source), source) }
+        let root: String = try appSource("Sources/Views/RootView.swift")
+        XCTAssertFalse(root.contains("fromRecipe: demo.recipes.last?.title"))
+        XCTAssertTrue(root.contains("fromRecipe: source"))
+        XCTAssertTrue(root.contains("if index >= DemoShopping.openRecipes {"))
+    }
+
+    /// P15: Kopf der Zutaten „Alles da“, wenn nichts fehlt (eine Angabe wie auf der Karte), sonst „3 von 4 Zutaten da“.
+    @MainActor
+    func testLauf15DesignRecipeHaveOnce() throws {
+        XCTAssertEqual(RecipeHave.text(have: 4, total: 4), T("recipe.allThere"))
+        XCTAssertEqual(RecipeHave.text(have: 3, total: 4), T("recipe.have", 3, 4))
+        XCTAssertEqual(RecipeHave.text(have: 0, total: 0), T("recipe.allThere"))
+        let code: String = try appSource("Sources/Views/RecipeDetailView.swift")
+        XCTAssertTrue(code.contains("Text(RecipeHave.text(have: have, total: total))"))
+        XCTAssertFalse(code.contains("Text(T(\"recipe.have\", have, total))"))
+    }
+
+    /// P16: Menge als Feld mit sichtbarem Rahmen (Platzhalter-Grau über 3:1 zur weißen Zeile); hinter dem Blatt deutlich
+    /// abgedunkelt.
+    @MainActor
+    func testLauf15DesignEditSheetAmountAndDim() throws {
+        XCTAssertGreaterThanOrEqual(AmountField.height, 32)
+        XCTAssertGreaterThanOrEqual(AmountField.border, 1)
+        XCTAssertGreaterThanOrEqual(AmountField.minWidth, 88)
+        XCTAssertLessThan(AmountField.minWidth, AmountField.maxWidth)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x857A6E, 0xFFFFFF), 3)
+        XCTAssertGreaterThanOrEqual(lauf15Ratio(0x857A6E, 0xF3EEE6), 3)
+        XCTAssertGreaterThanOrEqual(Kitchen.sheetDim, 0.15)
+        XCTAssertLessThanOrEqual(Kitchen.sheetDim, 0.35)
+        let pantry: String = try appSource("Sources/Views/PantryView.swift")
+        XCTAssertTrue(pantry.contains(".strokeBorder(Kitchen.placeholder, lineWidth: AmountField.border)"))
+        let home: String = try appSource("Sources/Views/HomeView.swift")
+        XCTAssertTrue(home.contains("Color.black.opacity(Kitchen.sheetDim)"))
+        XCTAssertTrue(home.contains("if editing != nil || showAdd {"))
     }
 }
 

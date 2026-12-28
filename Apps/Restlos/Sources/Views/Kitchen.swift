@@ -82,7 +82,10 @@ enum Kitchen {
     /// Lauf 8 (G5, G9, G11): Abstand unter dem letzten Inhalt einer Seite mit Menüleiste: Leiste (rund 64 pt) + 16 + Luft,
     /// damit nichts halb unter der schwebenden Leiste liegt („Insgesamt 4 gerettet“, Abzeichen-Namen).
     /// Lauf 14: 124 = Leiste 64 + Verlauf 44 (`KitchenBarEdge.height`, vorher Streifen 16) + `endPadding` 16.
-    static let barClearance: CGFloat = 124
+    /// Lauf 15 (P6, P7): 108 = Leiste 64 + Verlauf 28 + `endPadding` 16.
+    static let barClearance: CGFloat = 108
+    /// Lauf 15 (P16): zusätzliche Abdunklung hinter einem Blatt (zur leichten von iOS dazu, zusammen rund 30 %).
+    static let sheetDim: Double = 0.2
     /// Lauf 8 (G8): Abstand unter dem Rezept-Inhalt über „Jetzt kochen“: Knopfhöhe + 24.
     static let buttonClearance: CGFloat = 56 + 24
     /// Lauf 10 (K1–K4): Höhe der schwebenden Menüleiste von iOS (rund).
@@ -150,6 +153,10 @@ struct FridgeShelf: Identifiable {
     let items: [PantryItem]
     let isToday: Bool
 
+    /// Lauf 15 (P8): Zähler „2 Sachen“ nur bei „Morgen und übermorgen“ und „Hat Zeit“; beim Fach „Heute“ nennt ihn die
+    /// Überschrift schon („Heute weg: 2 Sachen“).
+    var showsCount: Bool { !isToday }
+
     /// Lauf 5: Heute zwei große Karten je Reihe, Morgen und übermorgen drei kleine, „Hat Zeit“ als waagerechte Kapseln
     /// (0 = keine Karten). Ein festes Raster je Fach, alle Karten einer Reihe gleich hoch.
     var columns: Int {
@@ -209,6 +216,12 @@ enum FridgeNote {
         return days == 1 ? T("home.since.one") : T("home.since.n", days)
     }
 
+    /// Lauf 15 (P9): Unterzeile der Heute-Karte in Rot: „Heute verbrauchen“, Abgelaufenes „drüber“. Das „seit … da“
+    /// (`today`) bleibt für VoiceOver; sichtbar trug es die Dringlichkeit nicht.
+    static func urgency(_ item: PantryItem, now: Date = .now, calendar: Calendar = .current) -> String {
+        item.daysLeft(now: now, calendar: calendar) < 0 ? T("days.over") : T("home.useToday")
+    }
+
     /// „noch 1 Tag“, „noch 6 Tage“, „heute“, „drüber“.
     static func days(_ days: Int) -> String {
         switch Pantry.urgency(daysLeft: days) {
@@ -241,11 +254,26 @@ enum FridgeNote {
 /// Schritte waren waagerecht gekappt. Jetzt ein sanfter Verlauf über 44 pt ohne Stufe (`opacities`, je Viertel höchstens
 /// 30 Prozentpunkte mehr): Der Inhalt blendet direkt über Knopf bzw. Leiste zum Grund aus, überall gleich (Start, Rezept,
 /// Ergebnis über dem Knopf; Gerettet, Rezepte, Einkauf über der Leiste per `KitchenBarEdge`).
+/// Lauf 15 (P6, P7): Der 44-pt-Verlauf legte in Ruhelage eine halb deckende Creme-Schicht über ganze Zeilen („Hat Zeit“
+/// auf dem Start grob 2,5:1, Kennzahlen auf „Gerettet“ unlesbar). Jetzt 28 pt, oben fast durchsichtig (im oberen Fünftel
+/// höchstens 8 %, dort bleibt Nebentext auf weißer Karte über 4,5:1) und erst im unteren Teil deckend: Was knapp über
+/// Knopf oder Leiste endet, steht voll lesbar da; nur das letzte Stück blendet weich aus. Hell und dunkel dieselbe Kurve.
 struct KitchenBottomFade: View {
     /// Höhe des Verlaufs über Knopf bzw. Leiste.
-    static let fade: CGFloat = 44
-    /// Deckkraft des Grundes an den Stellen 0, ¼, ½, ¾ und 1 des Verlaufs (oben durchsichtig, unten deckend).
-    static let opacities: [Double] = [0, 0.2, 0.5, 0.8, 1]
+    static let fade: CGFloat = 28
+    /// Deckkraft des Grundes an gleichmäßig verteilten Stellen des Verlaufs (oben durchsichtig, unten deckend).
+    static let opacities: [Double] = [0, 0.08, 0.3, 0.6, 0.85, 1]
+
+    /// Lauf 15 (P6): Deckkraft an einer Stelle `y` (0 = Oberkante des Verlaufs, `fade` = Unterkante), linear zwischen
+    /// den Stellen von `opacities`. Für den Test „Nebentext im oberen Teil noch lesbar“.
+    static func opacity(at y: CGFloat) -> Double {
+        let last: Int = opacities.count - 1
+        let position: Double = Double(min(max(y / fade, 0), 1)) * Double(last)
+        let lower: Int = min(Int(position.rounded(.down)), last)
+        let upper: Int = min(lower + 1, last)
+        let part: Double = position - Double(lower)
+        return opacities[lower] + (opacities[upper] - opacities[lower]) * part
+    }
     /// Größter Sprung zwischen zwei Stellen (Test: keine harte Kante).
     static var maxStep: Double {
         var step: Double = 0
@@ -287,7 +315,8 @@ struct KitchenBottomFade: View {
 /// Leiste + 44 + `Kitchen.endPadding` = `Kitchen.barClearance` (124).
 struct KitchenBarEdge: ViewModifier {
     /// Verlauf über der Menüleiste, gleich hoch wie `KitchenBottomFade.fade` (Test).
-    static let height: CGFloat = 44
+    /// Lauf 15 (P6, P7): 28 pt wie `KitchenBottomFade.fade`.
+    static let height: CGFloat = 28
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
@@ -322,8 +351,12 @@ struct FridgeView: View {
     /// Menüleiste.
     var info: String?
 
+    /// Lauf 15 (P9): 18 statt 22 pt zwischen den Fächern; gleicht die größere Bildfläche der Heute-Karten aus, damit der
+    /// Kühlschrank in Ruhelage nicht tiefer in den Verlauf über dem Knopf rutscht.
+    static let shelfSpacing: CGFloat = 18
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Self.shelfSpacing) {
             ForEach(FridgeShelf.shelves(items)) { shelf in
                 shelfView(shelf)
             }
@@ -341,7 +374,7 @@ struct FridgeView: View {
                     .foregroundStyle(shelf.isToday ? Kitchen.today : (shelf.columns == 0 ? Kitchen.secondary : Kitchen.ink))
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                if !shelf.items.isEmpty {
+                if !shelf.items.isEmpty && shelf.showsCount {
                     Text(FridgeNote.count(shelf.items.count)).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
                 if shelf.columns == 0, let info {
@@ -439,22 +472,27 @@ struct InfoButton: View {
     }
 }
 
-/// Heute-Karte: Bildfläche Rot 8 % mit Zeichnung 64 pt, Name 16 halbfett (höchstens zwei Zeilen), grau „seit … da“.
+/// Heute-Karte: Bildfläche Rot 8 % mit Zeichnung, Name 16 halbfett (höchstens zwei Zeilen), darunter rot „Heute verbrauchen“.
+/// Lauf 15 (P9): Zeichnung 78 statt 62 pt auf 88 statt 78 pt Fläche (vorher ≈ 50 px Bild in 150 px rosa Feld), die
+/// Unterzeile trägt die Dringlichkeit in Rot (#C8412B auf Weiß 4,9:1, dunkel #FF7A5F auf #241E18 6,4:1; getestet).
 struct TodayCard: View {
     let item: PantryItem
 
+    static let pictureSize: CGFloat = 78
+    static let pictureHeight: CGFloat = 88
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            FoodPicture(name: item.name, category: item.category, size: 62)
+            FoodPicture(name: item.name, category: item.category, size: Self.pictureSize)
                 .frame(maxWidth: .infinity)
-                .frame(height: 78)
+                .frame(height: Self.pictureHeight)
                 .background(Kitchen.todayGround, in: RoundedRectangle(cornerRadius: Kitchen.pictureRadius, style: .continuous))
             BalancedName(name: item.name, font: .callout.weight(.semibold))
                 .foregroundStyle(Kitchen.ink)
                 .padding(.top, 11)
-            Text(FridgeNote.today(item))
-                .font(.footnote)
-                .foregroundStyle(Kitchen.secondary)
+            Text(FridgeNote.urgency(item))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Kitchen.today)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
                 .padding(.top, 3)
@@ -468,7 +506,7 @@ struct TodayCard: View {
     }
 
     private var spoken: String {
-        [item.name, FridgeNote.days(item.daysLeft()), FridgeNote.today(item)].joined(separator: ", ")
+        [item.name, FridgeNote.urgency(item), FridgeNote.today(item)].joined(separator: ", ")
     }
 }
 

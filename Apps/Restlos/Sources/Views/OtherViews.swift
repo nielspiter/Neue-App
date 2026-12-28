@@ -124,19 +124,10 @@ struct ProgressScreen: View {
                     Spacer(minLength: 8)
                     Text(FridgeNote.count(total)).font(.footnote).foregroundStyle(Kitchen.secondary)
                 }
-                // Lauf 10 (K13, K1): Woche als Tagesreihe (Kreis mit Zahl und Blatt je Tag) statt vier gleich hoher Balken
-                // mit „1“; 56 statt 100 pt hoch, damit die Abzeichen-Namen über der Menüleiste stehen.
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(0..<7, id: \.self) { index in
-                        weekDay(count: counts[index], letter: letters[index], isToday: index == today)
-                    }
-                }
-                .frame(height: RescueGoal.dayRowHeight, alignment: .top)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
-                Rectangle().fill(Kitchen.line).frame(height: 1)
                 // Lauf 8 (G15): zwei Kennzahlen nebeneinander statt eines Satzes, der „2 / Tage in Folge“ umbrach.
                 // Verbesserung 1: Serien-Flamme dunkelbraun, kein zweites Grün.
+                // Lauf 15 (P7): Kennzahlen über der Tagesreihe (vorher darunter bei y ≈ 780–810, halb unter Verlauf und
+                // Leiste); Beschriftung kurz „Reste-Gerichte“ in einer Zeile, „diese Woche“ steht schon im Kartentitel.
                 HStack(alignment: .top, spacing: 12) {
                     weekMetric(value: T("progress.of", Achievements.cookedThisWeek(recipes), Achievements.weeklyGoal),
                                caption: T("progress.week.metric.cooked"), systemImage: "fork.knife")
@@ -145,6 +136,17 @@ struct ProgressScreen: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(weekLine)
+                // Lauf 10 (K13, K1): Woche als Tagesreihe (Kreis mit Zahl und Blatt je Tag) statt vier gleich hoher Balken
+                // mit „1“; 56 statt 100 pt hoch, damit die Abzeichen-Namen über der Menüleiste stehen.
+                // Lauf 15 (P7): ohne Trennlinie davor (spart 13 pt), die Reihe steht in Ruhelage über dem Verlauf.
+                HStack(alignment: .top, spacing: 6) {
+                    ForEach(0..<7, id: \.self) { index in
+                        weekDay(count: counts[index], letter: letters[index], isToday: index == today)
+                    }
+                }
+                .frame(height: RescueGoal.dayRowHeight, alignment: .top)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(RescueGoal.weekSpoken(counts, letters: letters))
             }
         }
     }
@@ -169,6 +171,7 @@ struct ProgressScreen: View {
                 Text(caption)
                     .font(.footnote)
                     .foregroundStyle(Kitchen.secondary)
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -237,7 +240,9 @@ struct ProgressScreen: View {
                 .padding(.vertical, 4)
             }
             .padding(.horizontal, -Kitchen.edge)
-            .trailingFade()
+            // Lauf 15 (P7): kürzerer Auslauf (24 statt 36 pt): Die halbe vierte Medaille bleibt als Medaille erkennbar,
+            // statt dass nur ein verirrtes Zeichen ihres Stands („5“) sichtbar ist.
+            .trailingFade(width: MedalLayout.fadeWidth)
         }
     }
 
@@ -253,10 +258,10 @@ struct ProgressScreen: View {
                         Image(BadgeArt.food(badge.id).warmAssetName)
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 42, height: 42)
+                            .frame(width: MedalLayout.art, height: MedalLayout.art)
                             .opacity(on ? 1 : 0.4)
                     }
-                    .frame(width: 70, height: 70)
+                    .frame(width: MedalLayout.circle, height: MedalLayout.circle)
                     .shadow(color: .black.opacity(on ? 0.08 : 0), radius: 5, x: 0, y: 3)
                 if !on {
                     Image(systemName: "lock")
@@ -281,7 +286,9 @@ struct ProgressScreen: View {
                 .foregroundStyle(Kitchen.secondary)
                 .lineLimit(1)
         }
-        .frame(width: MedalLayout.width)
+        // Lauf 15 (P7): Breite aus der sichtbaren Breite der Reihe (`MedalLayout.width(for:)`): auf jedem iPhone genau
+        // 3½ Medaillen, die vierte halb, statt fester 100 pt (auf 430 pt Breite stand von der vierten nur ein Rest da).
+        .containerRelativeFrame(.horizontal) { length, _ in MedalLayout.width(for: length) }
         .accessibilityElement(children: .combine)
         .accessibilityHint(badge.detail)
     }
@@ -334,14 +341,29 @@ struct ProgressScreen: View {
 
 /// Lauf 12 (M1): Maße der Abzeichen-Reihe auf „Gerettet“ (getestet). 3½ Medaillen auf 393–402 pt Breite:
 /// 20 Rand + 3 × (100 + 10) + 50 = 400.
+/// Lauf 15 (P7): Breite je Medaille aus der Bildschirmbreite (3½ sichtbar), Kreis 64 statt 70 pt (die Woche rückt höher).
 enum MedalLayout {
-    static let width: CGFloat = 100
+    /// Breite auf 393 pt (Richtwert; tatsächlich `width(for:)`).
+    static let width: CGFloat = 98
     static let spacing: CGFloat = 10
     static let titleLines: Int = 1
+    /// Lauf 15 (P7): sichtbare Medaillen ab dem linken Rand (die vierte zur Hälfte).
+    static let shown: CGFloat = 3.5
+    static let minWidth: CGFloat = 84
+    static let maxWidth: CGFloat = 116
+    static let circle: CGFloat = 64
+    static let art: CGFloat = 38
+    static let fadeWidth: CGFloat = 24
+
+    /// Breite einer Medaille: 20 Rand + 3 × (Breite + Abstand) + halbe Breite = Bildschirmbreite.
+    static func width(for screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
+        let raw: CGFloat = (screenWidth - edge - 3 * spacing) / shown
+        return min(max(raw, minWidth), maxWidth)
+    }
 
     /// Wie viele Medaillen ab dem linken Rand auf eine Breite passen (Bruchteil = Anschnitt).
     static func visible(screenWidth: CGFloat, edge: CGFloat = 20) -> CGFloat {
-        (screenWidth - edge + spacing) / (width + spacing)
+        (screenWidth - edge + spacing) / (width(for: screenWidth, edge: edge) + spacing)
     }
 }
 
