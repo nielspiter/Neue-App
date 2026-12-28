@@ -78,9 +78,10 @@ final class PDFAndSearchTests: XCTestCase {
         let pages = [source("brief", reading), source("rezept", empty)]
         let line = reading.lines[2]
         for text in [line.original, line.modern, line.translation] {
-            let word = try XCTUnwrap(text.split(whereSeparator: { !$0.isLetter }).max { $0.count < $1.count })
-            XCTAssertEqual(FolderSearch.matches(word.uppercased(), in: pages).map(\.id), ["brief"], String(word))
-            XCTAssertEqual(FolderSearch.matches(word.lowercased(), in: pages).map(\.id), ["brief"], String(word))
+            let words: [String] = text.split(whereSeparator: { !$0.isLetter }).map { String($0) }
+            let word: String = try XCTUnwrap(words.max { $0.count < $1.count })
+            XCTAssertEqual(FolderSearch.matches(word.uppercased(), in: pages).map(\.id), ["brief"], word)
+            XCTAssertEqual(FolderSearch.matches(word.lowercased(), in: pages).map(\.id), ["brief"], word)
         }
         XCTAssertEqual(FolderSearch.matches("FLOUR", in: pages).map(\.id), ["rezept"])
         XCTAssertEqual(FolderSearch.matches("  ", in: pages).count, 2)
