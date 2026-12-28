@@ -1019,11 +1019,14 @@
 "lex.salad" = "Sałatka (bez szczegółów)";
 "lex.salad.d" = "W porządku, jeśli jest świeżo umyta i zawiera same warzywa. Lepiej nie z torebki ani z baru.";
 "lexq.salad" = "Czy jest świeżo umyta i z samych warzyw?";
+"lex.packedtopping" = "Sałatka z paczkowanymi grzankami, pestkami lub orzechami";
+"lex.packedtopping.d" = "W porządku, jeśli tylko dodatek jest z paczki, a sałata jest świeżo umyta. Gotowa mieszanka z torebki lepiej nie.";
+"lexq.packedtopping" = "Czy tylko dodatek jest z paczki, a sałata jest świeżo umyta?";
 "lexq.chicken" = "Czy w środku jest całkiem wypieczone, już nie różowe?";
 "result.cut" = "Lista jest za długa, sprawdzono tylko początek. Resztę przeczytaj proszę samodzielnie. Nowe zdjęcie tego nie zmieni. To sprawdzenie nie liczy się jako darmowe.";
 "act.part" = "Nie wszystko sprawdzone";
 "ask.onlylisted" = "Czy jest w tym tylko to, co na liście?";
-"ask.anyrisk" = "Czy jest w tym coś surowego, surowe mleko, wątróbka lub alkohol?";
+"ask.anyrisk" = "Surowe jajko, mięso, ryba lub kiełki, surowe mleko, wątróbka albo alkohol?";
 "ask.check" = "Sprawdź sama: surowe? Surowe mleko? Wątróbka? Alkohol?";
 "lex.boozy" = "Ciasta i dania, często z alkoholem";
 "lex.boozy.d" = "Tort szwarcwaldzki, fondue serowe i podobne często zawierają alkohol, a część zostaje nawet po pieczeniu lub gotowaniu. Bez alkoholu jest w porządku.";

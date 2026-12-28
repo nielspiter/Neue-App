@@ -1019,11 +1019,14 @@
 "lex.salad" = "Salat (ohne Angabe)";
 "lex.salad.d" = "Passt, wenn er frisch gewaschen ist und nur Gemüse darin ist. Aus dem Beutel oder von der Theke lieber nicht.";
 "lexq.salad" = "Ist er frisch gewaschen und nur aus Gemüse?";
+"lex.packedtopping" = "Salat mit abgepackten Croutons, Kernen oder Nüssen";
+"lex.packedtopping.d" = "Passt, wenn nur die Zugabe aus der Packung kommt und der Salat frisch gewaschen ist. Fertig gemischt aus dem Beutel lieber nicht.";
+"lexq.packedtopping" = "Ist nur die Zugabe abgepackt und der Salat frisch gewaschen?";
 "lexq.chicken" = "Ist es innen ganz durch, nicht mehr rosa?";
 "result.cut" = "Die Liste ist zu lang, ich habe nur den Anfang geprüft. Lies den Rest bitte selbst. Ein neues Foto ändert daran nichts. Diese Prüfung zählt nicht als Gratis-Prüfung.";
 "act.part" = "Nicht alles geprüft";
 "ask.onlylisted" = "Ist nur drin, was in der Liste steht?";
-"ask.anyrisk" = "Ist etwas Rohes, Rohmilch, Leber oder Alkohol dabei?";
+"ask.anyrisk" = "Rohes Ei, Fleisch, Fisch, Sprossen, Rohmilch, Leber oder Alkohol dabei?";
 "ask.check" = "Prüf selbst: roh? Rohmilch? Leber? Alkohol?";
 "lex.boozy" = "Kuchen und Gerichte, oft mit Alkohol";
 "lex.boozy.d" = "Schwarzwälder Kirschtorte, Herrencreme, Käsefondue und Ähnliches enthalten oft Alkohol, auch gebacken oder gekocht bleibt etwas übrig. Ohne Alkohol gemacht passt es.";

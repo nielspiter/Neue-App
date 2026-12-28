@@ -1019,11 +1019,14 @@
 "lex.salad" = "Salade (non précisée)";
 "lex.salad.d" = "Convient si elle est fraîchement lavée et ne contient que des légumes. Pas en sachet ni du buffet.";
 "lexq.salad" = "Est-elle fraîchement lavée et seulement de légumes ?";
+"lex.packedtopping" = "Salade avec croûtons, graines ou noix emballés";
+"lex.packedtopping.d" = "Convient si seule la garniture vient d'un sachet et si la salade est fraîchement lavée. Toute prête en sachet, mieux vaut éviter.";
+"lexq.packedtopping" = "Seule la garniture est-elle emballée, et la salade fraîchement lavée ?";
 "lexq.chicken" = "Est-ce bien cuit à cœur, plus du tout rosé ?";
 "result.cut" = "La liste est trop longue, je n'ai vérifié que le début. Lis le reste toi-même. Une nouvelle photo n'y changera rien. Cette vérification n'est pas décomptée de tes essais gratuits.";
 "act.part" = "Tout n'est pas vérifié";
 "ask.onlylisted" = "N'y a-t-il que ce qui est dans la liste ?";
-"ask.anyrisk" = "Y a-t-il quelque chose de cru, du lait cru, du foie ou de l'alcool ?";
+"ask.anyrisk" = "Œuf, viande, poisson ou germes crus, lait cru, foie ou alcool dedans ?";
 "ask.check" = "Vérifie toi-même : cru ? Lait cru ? Foie ? Alcool ?";
 "lex.boozy" = "Gâteaux et plats, souvent avec de l'alcool";
 "lex.boozy.d" = "Forêt-noire, bourguignon, fondue et plats similaires contiennent souvent de l'alcool, et il en reste même après cuisson. Sans alcool, ça convient.";

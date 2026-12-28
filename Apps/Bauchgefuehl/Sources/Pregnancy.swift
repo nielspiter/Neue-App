@@ -409,6 +409,8 @@ enum SafetyRules {
         let own = Set(concerns(analysis.dishName).map(\.id))
         var out: Set<String> = Set(["egg", "cheese", "cutfruit"]).subtracting(own).union(["mayo", "dressing"])
         let preserved = "konserve|aus der dose|in der dose|(?<!\\p{L})(canned|tinned|sterilis|steriliz)|en conserve|en boîte|en lata|enlatad|in scatola|em lata|in blik|w puszce|konserwa"
+        // Eine Obstplatte aus dem Kühlregal ist fertig geschnitten.
+        if ([analysis.dishName, analysis.labelText] + analysis.items.map(\.name)).contains(where: FoodText.isFruitPlate) { out.remove("cutfruit") }
         if FoodText.has("\(analysis.dishName) \(analysis.labelText)", preserved) { out.formUnion(["meat", "chicken", "fish"]) }
         return out
     }
@@ -550,14 +552,16 @@ enum SafetyRules {
             && ["caffeine", "mercury", "vitamin_a", "herbal", "sweetener"].contains(item.risk)
     }
 
+    /// Die Fragen, die noch etwas ändern können: Steht nicht alles in der Liste, entfällt die zweite Titelfrage.
+    static func shownQuestions(_ item: FoodItem, answers: Answers = [:]) -> [FoodQuestion] {
+        let all = questions(item)
+        guard all.contains(where: { $0.entryID == titleID && answers[$0.key] == false }) else { return all }
+        return all.filter { $0.entryID != titleRiskID }
+    }
+
     /// Die nächste unbeantwortete Frage (strengste Zutat zuerst).
     static func openQuestion(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> FoodQuestion? {
-        sortedItems(analysis).lazy.flatMap { questions($0) }.first { question in
-            guard answers[question.key] == nil else { return false }
-            // Steht nicht alles in der Liste, ändert die zweite Frage nichts mehr.
-            guard question.entryID == titleRiskID else { return true }
-            return !questions(question.item).contains { $0.entryID == titleID && answers[$0.key] == false }
-        }
+        sortedItems(analysis).lazy.flatMap { shownQuestions($0, answers: answers) }.first { answers[$0.key] == nil }
     }
 
     /// Kommt die Einstufung aus der Tabelle auf dem Gerät? Nicht, wenn die KI strenger war.
@@ -601,8 +605,10 @@ enum SafetyRules {
     static let selfCheck: [LexiconEntry] = ["mett", "sushiraw", "softegg", "rawmilk", "liver", "alcohol"].compactMap { id in Lexicon.entries.first { $0.id == id } }
 
     /// Die Zutat, neben der dieser Hinweis steht: die erste, die nicht in der geprüften Liste steht.
+    /// Erst wenn keine Frage mehr offen ist: Sonst stünde fast dasselbe dreimal da.
     static func selfCheckItem(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> FoodItem? {
-        sortedItems(analysis, answers: answers).first { itemVerdict($0, answers: answers) == .caution && isOnlyUnlisted($0, answers: answers) }
+        guard openQuestion(analysis, answers: answers) == nil else { return nil }
+        return sortedItems(analysis, answers: answers).first { itemVerdict($0, answers: answers) == .caution && isOnlyUnlisted($0, answers: answers) }
     }
 
     /// Zutaten nach Stufe sortiert (Rot zuerst).

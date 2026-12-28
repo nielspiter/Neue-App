@@ -155,7 +155,7 @@ enum FoodText {
     /// Zusammengeschrieben: „Beutelsalat“, „Salattheke“.
     private static let shopSalad = "\(start)((beutel|tüten|fertig)salat|salat(beutel|tüte))\(end)"
     private static let shopCounter = "\(start)((theken|büf+ett?|buf+ett?)salat|snack[- ]?sala[td]|salat(theke|bar|buf+ett?|büf+ett?)|obst(theke|buf+ett?|büf+ett?))\(end)"
-    private static let leaves = "salat|salad|sallad|insalat|ensalad|sałat|\(start)(sla|rucola|rocket|arugula|roquette|rúcula|rukola|laitue|mâche|lechuga|lattuga|alface|lettuce|roszponka)\(end)"
+    private static let leaves = "baby[- ]?(spinat|spinach|leaf|leaves)|radicchio|(?<!\\p{L})iceberg|(?<!\\p{L})romaine|lollo ros|mesclun|misticanza|can[oó]nigos|ruccola|salat|salad|sallad|insalat|ensalad|sałat|\(start)((veld|ijsberg|krop|boter|snij|pluk|bind)?sla|rucola|rocket|arugula|roquette|rúcula|rukola|laitue|mâche|lechuga|lattuga|alface|lettuce|roszponka)\(end)"
     private static let cutLeaves = "\(start)(geschnitten\\p{L}*|shredded|cut|sliced|chopped|coupée?s?|cortad[ao]s?|tagliat[aeo]|gesneden|(po)?krojon\\p{L}*)\(end)"
     private static let mixedSalad = "obst|frucht|frücht|fruit|fruta|frutta|owoc"
     /// Roh gegessenes Obst und Gemüse ohne Sorte.
@@ -168,7 +168,8 @@ enum FoodText {
     enum Shop { case bag, counter, fruit }
     /// Salat, Obst oder Rohkost „to go“, aus dem Beutel, vom Buffet, von der Theke oder vorgeschnitten: Die Verpackung ist hier die
     /// Gefahr (Listerien) und nie eine harmlose Beschreibung.
-    static func shop(_ text: String) -> Shop? {
+    static func shop(_ whole: String) -> Shop? {
+        let text = withoutPackedTopping(whole)
         // Schnell vorab: ohne Salat, Obst oder Rohkost im Text gibt es nichts zu fragen.
         guard has(text, shopFood) else { return nil }
         if has(text, shopSalad) { return .bag }
@@ -184,6 +185,62 @@ enum FoodText {
         let isWhole = has(text, "apfel|äpfel|apple|pomme|manzana|\(start)mel[ae]\(end)|maçã|appel|jabłk|birne|pear|poire|pera|pfirsich|peach|pêche|kiwi")
         return has(text, "(\(cutFruit))\\p{L}{0,3}\(end)") && !(isWhole && !has(text, "\(start)(\(counter))\(end)")) ? .fruit : nil
     }
+    /// Was abgepackt auf den Teller gestreut wird. Nur ausgeschriebene Wörter: „Nusssalat“ ist ein Salat.
+    private static let toppings = "croutons?|croûtons?|crostini|picatostes|crutones|grzanki|grzankami|kerne[n]?|(sonnenblumen|kürbis|pinien)kerne[n]?|(wal)?nüsse[n]?|nuts|seeds|noix|graines|nueces|semillas|noci|semi|nozes|sementes|noten|pitten|zaden|orzechy|orzechami|pestki|pestkami|röstzwiebeln"
+    private static let toppingStems = ["crout", "croût", "crost", "picatost", "crutone", "grzank", "kern", "nüss", "nuts", "seeds", "noix", "graines", "nueces", "semillas", "noci", "semi", "nozes", "sementes", "noten", "pitten", "zaden", "orzech", "pestk", "röstzwiebel"]
+    private static let toppingPacked = "\(start)(\(toppings))\\s+((aus|vom) (der |dem |einer |einem )?|from (a |the )?|de |du |d['’]un |do |da |dalla |z |ze |uit (de |een )?)(\(packed))\(end)"
+    private static let packedTopping = "\(start)(abgepackt\\p{L}*|verpackt\\p{L}*|pre-?packed|bagged|packaged)\\s+(\(toppings))\(end)"
+
+    private static let moreLeaves = "spinat|spinach|épinard|espinaca|spinaci|espinafre|spinazie|szpinak|mangold|endiv|escarol|scarol|chicor|cykori|radicchio|valerian|songino|can[oó]nigo|mesclun|misticanza|iceberg|batavia|berros|agrião|kresse|cress|grünkohl|(?<!\\p{L})kale(?!\\p{L})|romana|romaine|cogollo|lollo|ruccola|roszponk|rukol"
+
+    private static func hasPackedTopping(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return toppingStems.contains(where: lower.contains) && (has(text, toppingPacked) || has(text, packedTopping))
+    }
+
+    /// „Feldsalat mit Kernen aus dem Beutel“: Kommt nur die Zugabe aus der Packung oder der ganze Salat? Das sagt der Name nicht,
+    /// also fragt die Tabelle immer. „In der Packung“, „in a bag“, „en bolsa“, „in busta“ meinen das Ganze, ebenso ein Komma dazwischen.
+    static func asksAboutTopping(_ text: String) -> Bool {
+        guard !has(text, mixedSalad) else { return false }
+        if hasPackedTopping(text) { return has(text, "\(leaves)|\(moreLeaves)") }
+        // „Spinat mit Croutons in der Packung“: Spinat allein kann gekocht sein und ist deshalb nicht rot, gefragt wird trotzdem.
+        let lower = text.lowercased()
+        return toppingStems.contains(where: lower.contains) && has(text, moreLeaves) && has(text, "\(start)(\(toppings))\(end)") && has(text, "\(start)(\(packed))\(end)")
+    }
+
+    /// Streicht die Packung nur, wo danach gefragt wird, oder wenn die Zugabe allein dasteht („Croutons aus der Packung“).
+    /// Überall sonst („Melone mit Nüssen aus dem Beutel“) gilt sie weiter für das Ganze.
+    /// `plain` setzt statt der Zugabe ein Wort ein, das die Tabelle in jeder Sprache kennt.
+    static func withoutPackedTopping(_ text: String, plain: String? = nil) -> String {
+        guard hasPackedTopping(text), asksAboutTopping(text) || has(text, "^\\s*(\(toppingPacked)|\(packedTopping))\\s*$") else { return text }
+        return text.replacingOccurrences(of: toppingPacked, with: plain ?? "$1", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: packedTopping, with: plain ?? "$2", options: [.regularExpression, .caseInsensitive])
+    }
+
+    private static let homemade = "(selbst[- ]?(gemacht|geschnippelt)\\p{L}*|home-?made|fait maison|maison|caser[oa]|fatt[oa] in casa|caseir[oa]|zelfgemaakte?|domow[ay])"
+    private static let fruitDish = "(obstsalat|obstteller|fruchtsalat|fruit salad|salade de fruits|ensalada de frutas?|macedonia( di frutta)?|salada de fruta|fruitsalade|sałatka owocowa)"
+    /// Obst auf Teller, Platte oder in der Schale ist meist geschnitten. „Fruits de mer“ und Trockenobst gehören nicht dazu.
+    private static let fruitPlate = "\(start)((obst|frucht|früchte)[- ]?(teller|platten?|schalen?|schüssel|brett|bowls?)|(teller|platte|schale|schüssel) (mit )?(frische[nm] )?(obst|früchten?)|fruits?[- ]?(plate|platter|bowl|tray|board)s?|(plate|platter|bowl|tray) (of|with) (fresh )?fruits?"
+        + "|fruit[- ]?(schaal|schalen|schaaltje|bord|bordje|borden|schotel|schotels|plank|plankje)|(bord|schaal) (met )?fruit|(assiette|plateau|coupe|corbeille|bol|planche) (de|aux) fruits?(?! (de mer|secs?|séchés?|confits?))"
+        + "|(plato|fuente|bandeja|bol|cuenco|tabla) (de|con) frutas?(?! (seca|deshidratada))|(piatto|vassoio|tagliere|ciotola|coppa) (di|con) frutta(?! secca)|(prato|travessa|bandeja|taça|tábua|tigela) (de|com) frutas?(?! seca)"
+        + "|(talerz|patera|półmisek|miska|misa|deska) ((z )?owoc(ów|ami)|owocow[aey]))\(end)"
+
+    /// Fragt immer „selbst frisch geschnitten?“, auch neben Bananen, Kuchen oder Joghurt.
+    static func isFruitPlate(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return ["obst", "frucht", "frücht", "fruit", "frut", "owoc"].contains(where: lower.contains) && has(text, fruitPlate)
+    }
+
+    /// „Obstteller“, „selbst gemachter Obstsalat“: Teller und Handarbeit sagen nichts Neues. Ob selbst geschnitten, fragt schon der Eintrag.
+    static func withoutFruitServing(_ text: String) -> String {
+        // Schnell vorab: Das hier läuft beim Zeichnen oft.
+        let lower = text.lowercased()
+        guard ["obst", "frucht", "frücht", "fruit", "frut", "macedonia", "owoc"].contains(where: lower.contains) else { return text }
+        return text.replacingOccurrences(of: fruitPlate, with: "obstsalat", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "\(start)\(homemade)\\s+\(fruitDish)\(end)", with: "$3", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: "\(start)\(fruitDish)\\s+\(homemade)\(end)", with: "$1", options: [.regularExpression, .caseInsensitive])
+    }
+
     /// Derselbe Name ohne „to go“, „aus dem Beutel“: Danach fragt schon der Eintrag der Tabelle, das Wort ist damit nicht unbekannt.
     static func withoutShopWords(_ text: String) -> String {
         var out = text
