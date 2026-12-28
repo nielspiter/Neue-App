@@ -4,7 +4,8 @@ import PhotoCore
 
 /// Ergebnis „Fangkarte“: oben die Antwort, darunter das eigene Foto als Hauptbild, mit Strichen an Maul und Schwanzende und dem Schonmaß als
 /// Linie darin, dann Art und Länge. Nur wo im Foto nichts abzulesen ist, liegt stattdessen die Zeichnung am Lineal (`HangingCard`).
-/// Der Vorbehalt der Quelle steht immer direkt unter der Antwort. Danach „Schonzeit und Quelle“ in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
+/// Unter der Antwort steht genau eine Zeile. Unter Foto und Name folgt immer sichtbar der Vorbehalt der Quelle mit „Beim Amt prüfen“, dann
+/// Gewässer und Köder und der Verbleib, direkt umschaltbar.
 /// Antippen des Namens ändert die Art (`SpeciesSheet`), Antippen der Zahl misst nach; bei einer Schätzung steht „Nachmessen“ als Knopf da.
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
@@ -54,7 +55,7 @@ struct CatchResultView: View {
     @State private var shareCard: Image?
     /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist. Bei einem Foto aus der Mediathek die
     /// Aufnahmezeit oder die Antwort des Nutzers.
-    @State private var moment = CatchMoment(date: FangClock.now, source: .camera)
+    @State private var moment = CatchMoment.open(FangClock.now)
     /// Zeit eines Mediathek-Fotos noch unbekannt: Blatt `WhenSheet`.
     @State private var asksWhen = false
     @State private var editsWhen = false
@@ -157,7 +158,7 @@ struct CatchResultView: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, 10) }
+                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, 16) }
             }
             .overlay(alignment: .topTrailing) {
                 FangCircleButton(symbol: "xmark", label: T("common.close")) { onDone(false) }
@@ -181,7 +182,7 @@ struct CatchResultView: View {
     /// Maul und Schwanzende, wenn das Foto selbst misst: beide bekannt, beide im Ausschnitt, und eine Länge steht fest.
     private var measuredEnds: FishEnds? {
         guard lengthInfo.best != nil, let ends = analysis.ends else { return nil }
-        let box = CGSize(width: UIScreen.main.bounds.width, height: heroHeight)
+        let box = CGSize(width: FangScreen.bounds.width, height: heroHeight)
         return PhotoFrame.shows(ends, image: image.size, box: box) ? ends : nil
     }
 
@@ -202,7 +203,7 @@ struct CatchResultView: View {
     /// So hoch, dass Fisch und Maßband eines Querformats ganz zu sehen sind und „Ins Fangbuch“ ohne Rollen dasteht.
     private var heroHeight: CGFloat {
         if large { return 230 }
-        let screen = UIScreen.main.bounds.height
+        let screen = FangScreen.bounds.height
         let usual: CGFloat = lengthInfo.span == nil ? 244 : 218
         if screen >= 855 { return usual + min(screen - 855, 60) }
         return max(usual - max(852 - screen, 0), 170)
@@ -222,7 +223,7 @@ struct CatchResultView: View {
     /// Steht die Linie des Schonmaßes im Foto? Nicht, wenn die Schätzung es berührt oder sie neben dem Bild läge.
     private func showsMinimumLine(_ ends: FishEnds) -> Bool {
         guard let minimum = PhotoMinimum(info: lengthInfo, minSize: minSize) else { return false }
-        let box = CGSize(width: UIScreen.main.bounds.width, height: heroHeight)
+        let box = CGSize(width: FangScreen.bounds.width, height: heroHeight)
         let frame = PhotoFrame.rect(image: image.size, box: box, ends: ends)
         return PhotoFrame.minimumLine(ends, share: minimum.share, in: frame, box: box) != nil
     }
@@ -231,7 +232,7 @@ struct CatchResultView: View {
     /// ganz zu sehen ist.
     private var isBelow: Bool { TapeMath.isBelow(lengthInfo, minSize: minSize) }
     private var tapeHeight: CGFloat {
-        if UIScreen.main.bounds.height < 700 { return 200 }
+        if FangScreen.bounds.height < 700 { return 200 }
         return isBelow ? 184 : (lengthInfo.span == nil ? 240 : 220)
     }
 
@@ -241,7 +242,7 @@ struct CatchResultView: View {
         if lengthInfo.best == nil { return 262 }
         // So hoch, dass Fisch und Maßband ganz zu sehen sind und „Ins Fangbuch“ ohne Rollen dasteht.
         let usual: CGFloat = isBelow ? 133 : (lengthInfo.span == nil ? 152 : 130)
-        let screen = UIScreen.main.bounds.height
+        let screen = FangScreen.bounds.height
         if screen >= 855 { return usual + min(screen - 855, 60) }
         // Auf kleinen iPhones gibt das Foto nach, damit „Ins Fangbuch“ seinen festen Platz behält.
         return max(usual - max(852 - screen, 0), 110)
@@ -358,12 +359,12 @@ struct CatchResultView: View {
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
-                .padding(.top, large ? 0 : 6)
+                .padding(.top, large ? 0 : 8)
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
             entryRow
             if origin != .camera { whenRow }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
-                .padding(.top, large ? 14 : 0)
+                .padding(.top, 16)
             if !released, !clear {
                 Text(T("result.log.keepWarning"))
                     .font(FangStyle.font(15, .semibold))
@@ -381,7 +382,7 @@ struct CatchResultView: View {
     private var whenRow: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { editsWhen.toggle() } } label: {
-                FangRow(title: CatchTable.whenText(now), minHeight: 44, ruled: false) {
+                FangRow(title: CatchTable.whenText(now, calendar: clock), minHeight: 44, ruled: false) {
                     if large { FangChange(word: T("water.at.change")) } else { FangChevron(symbol: editsWhen ? "chevron.up" : "chevron.down") }
                 }
             }
@@ -391,6 +392,7 @@ struct CatchResultView: View {
             if editsWhen {
                 DatePicker(T("detail.date"), selection: Binding(get: { now }, set: { moment = CatchMoment(date: $0, source: .user) }),
                            in: ...max(FangClock.now, now))
+                    .localTime(clock)
                     .font(FangStyle.font(17))
                     .tint(FangStyle.chartreuse)
                     .padding(.vertical, 4)
@@ -403,6 +405,12 @@ struct CatchResultView: View {
         guard case .library(let stamp) = origin else { return nil }
         return CatchMoment.place(from: stamp, for: now)
     }
+
+    private var stamp: PhotoStamp? {
+        guard case .library(let stamp) = origin else { return nil }
+        return stamp
+    }
+    private var clock: Calendar { WaterTime.calendar(stamp: stamp, date: now, region: region) }
 
     private func setMoment(_ new: CatchMoment) {
         moment = new
@@ -419,7 +427,7 @@ struct CatchResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(speciesName)
-                        .font(FangStyle.font(24, .semibold))
+                        .font(FangStyle.font(28, .semibold))
                         .foregroundStyle(FangStyle.ink)
                         // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
                         .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
@@ -480,7 +488,10 @@ struct CatchResultView: View {
     static func measureStart(_ measure: MeasureDraft) -> Double { max(measure.typed, 0) }
 
     /// Ein Beispiel ist kein eigener Fang und kommt nie ins Fangbuch, außer in den gestellten Bildschirmfotos (reine Logik, getestet).
-    static func canSave(_ analysis: CatchAnalysis, isDemo: Bool, isShot: Bool) -> Bool { analysis.isUsable && (!isDemo || isShot) }
+    /// Ohne bekannte Fangzeit auch nicht: Sonst rechnete die Schonzeit mit heute.
+    static func canSave(_ analysis: CatchAnalysis, isDemo: Bool, isShot: Bool, moment: CatchMoment? = nil) -> Bool {
+        analysis.isUsable && (!isDemo || isShot) && moment?.isOpen != true
+    }
 
     /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
     static func asksForMeasure(_ verdict: Verdict) -> Bool {
@@ -501,7 +512,7 @@ struct CatchResultView: View {
     @MainActor
     private func renderShareCard(_ item: Catch) -> Image? {
         let renderer = ImageRenderer(content: ShareCardView(photo: image, name: item.displaySpecies,
-                                                            info: item.shownLength, date: item.date))
+                                                            info: item.shownLength, date: item.date, clock: item.clock))
         renderer.scale = 3
         guard let picture = renderer.uiImage else { return nil }
         return Image(uiImage: picture)
@@ -565,12 +576,16 @@ struct CatchResultView: View {
     private func save() { save(withWeather: true) }
 
     private func save(withWeather: Bool) {
-        guard !saved, Self.canSave(analysis, isDemo: isDemo, isShot: ScreenshotSupport.showsExample) else { return }
+        guard !saved else { return }
+        guard Self.canSave(analysis, isDemo: isDemo, isShot: ScreenshotSupport.showsExample, moment: moment) else {
+            if moment.isOpen { asksWhen = true }
+            return
+        }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let item = Self.makeCatch(analysis: analysis, chosen: chosenSpecies, name: speciesName, region: region, measure: measure,
                                   bait: bait, rig: rig, water: water, note: note, released: released,
                                   photo: ImagePrep.thumbnailJPEG(image), date: now)
-        item.store(photoPlace: photoPlace)
+        item.store(photoPlace: photoPlace, zone: stamp?.zone)
         let record = item.countsAsRecord && chosenSpecies != nil
             && CatchInsights.isNewRecord(species: item.speciesName, lengthCm: item.lengthCm, among: existing)
         previous = SavedMoment.previousRecord(of: item.speciesName, in: existing)
@@ -645,6 +660,9 @@ struct SpeciesSheet: View {
                             Button(T("result.species.edit")) { picking = true }.buttonStyle(FangOutlineButtonStyle())
                         }
                         if !isConfirmed { suggestion }
+                        Text(T("species.notAll"))
+                            .font(FangStyle.font(15))
+                            .fixedSize(horizontal: false, vertical: true)
                         handling
                     }
                     .padding(.horizontal, FangStyle.gutter)
@@ -737,9 +755,10 @@ struct ShareCardView: View {
     let name: String
     let info: LengthInfo
     let date: Date
+    var clock: Calendar = WaterTime.central
 
     var body: some View {
-        let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
+        let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale).local(clock))
         VStack(alignment: .leading, spacing: 0) {
             // Drei zu zwei wie ein Querformat: Maul und Schwanz bleiben im Bild.
             Color.clear.frame(width: 360, height: 240)

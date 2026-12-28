@@ -52,6 +52,10 @@
 "plan.cta" = "Abrir mi cuaderno";
 "paywall.headline" = "Especie y longitud a partir de la foto";
 "paywall.sub" = "Hasta %d capturas al día, %d al mes. El cuaderno, los récords y la tabla de normas siguen siendo gratis.";
+"paywall.free" = "El cuaderno, los récords y la tabla de normas siguen gratis.";
+"paywall.limits" = "Hasta %d capturas al día, %d al mes.";
+"paywall.limits.trial" = "Durante la prueba, %d al día, %d en total.";
+"paywall.large" = "Hasta %d capturas al día por foto. El cuaderno sigue gratis.";
 "scan.title" = "Captura";
 "scan.button" = "Fotografiar captura";
 "scan.tip.1" = "Pon el pez plano de lado, debe verse entero.";
@@ -215,6 +219,7 @@
 "verdict.protected" = "Protegido todo el año";
 "verdict.confirmSpecies" = "Confirma la especie";
 "verdict.confirmSpecies.d" = "La norma solo encaja con la especie correcta. Toca el nombre de la especie y confírmala o cámbiala.";
+"verdict.confirmSpecies.short" = "Solo entonces vale la regla.";
 "verdict.checkArea" = "Revisa tu agua";
 "verdict.checkArea.d" = "Una norma más estricta se aplica solo en ciertas aguas.";
 "verdict.notVerified" = "Normas sin comprobar";
@@ -441,12 +446,12 @@
 "delete.failed.title" = "No eliminado";
 "delete.failed.body" = "No se pudo eliminar, tus capturas siguen ahí. Inténtalo de nuevo.";
 "manual.photo.failed" = "No se pudo cargar la imagen. Elige otra.";
+"photo.loading" = "Cargando la foto";
 "rules.table.unproven" = "Aún sin confirmar oficialmente. Vale el texto oficial: %@";
 "calendar.noSeason.table" = "sin veda en la tabla";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d de tus %d capturas.";
-"bite.honest" = "Contado de tus capturas, no es una previsión.";
 "bite.hour.unit" = "h";
 "bite.legend" = "Cada punto es una captura.";
 "bite.night.range" = "Lo gris es la noche, de %@ a %@.";
@@ -457,7 +462,6 @@
 "goal.open" = "pendiente";
 "goal.record" = "Superar tu propio récord de una especie";
 "goal.release" = "Devolver diez peces";
-"log.entry" = "Registro";
 "manual.empty.title" = "¿Qué pez era?";
 "me.records.short" = "Récords";
 "measure.less" = "Medio centímetro menos";
@@ -467,6 +471,7 @@
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Ahora";
+"bite.sun" = "Sol de %@ a %@";
 "calendar.others" = "Otras especies";
 "common.back" = "Atrás";
 "demo.water.club" = "Estanque del club";
@@ -495,9 +500,9 @@
 "me.shoal.latest" = "En la regla: las últimas %d";
 "measure.apply.empty" = "Introduce la longitud";
 "measure.asEstimate" = "Guardar como estimación";
-"measure.counts" = "Solo lo medido cuenta como récord.";
 "measure.fromPhoto" = "Estimado a partir de la foto";
-"measure.how" = "Desliza el tirador redondo o toca menos y más.";
+"measure.drag" = "Arrastra la línea hasta la punta de la cola.";
+"measure.noRecord" = "No cuenta como récord";
 "measure.none" = "Guardar sin longitud";
 "measure.span" = "%@ a %@";
 "measure.tap" = "Toca el número para escribirlo.";
@@ -520,8 +525,10 @@
 "pay.trial.short.few" = "%d días gratis";
 "pay.year" = "%@ al año";
 "record.new" = "Nuevo récord";
+"record.word" = "Récord";
 "records.only" = "Solo lo medido por ti";
 "result.species.confirm.named" = "Correcto: %@";
+"species.notAll" = "La app no conoce todas las especies protegidas. Si tu pez es distinto, pregunta y suéltalo en caso de duda.";
 "result.species.other" = "Otra especie";
 "saved.first" = "Primera captura: %@";
 "saved.record" = "Nuevo récord: %@";
@@ -566,22 +573,19 @@
 "verdict.season.day" = "En veda el día de la captura, hasta el %@";
 "verdict.season.line.today" = "Hoy sin veda (%@)";
 "verdict.season.line.day" = "Sin veda el día de la captura (%@)";
+"verdict.today.none" = "Hoy sin veda";
+"verdict.day.none" = "Sin veda el día de la captura";
 "verdict.noRules" = "Sin talla mínima ni veda";
 "verdict.noSize.short" = "Sin talla mínima";
 "verdict.above.guess" = "Según la estimación, por encima de la talla mínima";
 "verdict.guess.note" = "Mide antes de llevártelo.";
 "saved.before.short" = "Antes: %@";
 "saved.measured.short" = "Medido y anotado por ti";
-"paywall.benefit" = "Una foto en vez de escribir: Finmetra anota la especie y la longitud por ti.";
 "verdict.above.club" = "Por encima de la talla de tu propia regla";
-"bite.sunrise" = "Amanecer %@";
-"bite.sunset" = "Atardecer %@";
 "verdict.above.short" = "Por encima de la talla mínima";
 "verdict.above.guess.short" = "Probablemente por encima de la talla mínima";
-"verdict.by.table" = "Según la tabla";
-"verdict.by.guess" = "Estimación";
-"verdict.fold" = "Veda y fuente";
-"verdict.fold.open" = "Muestra la veda y la fuente oficial";
+"verdict.fold" = "Talla mínima y veda";
+"verdict.fold.open" = "Muestra la talla mínima y la veda";
 "verdict.fold.close" = "Oculta los detalles";
 "core.unavailable" = "Ahora mismo no es posible, no se ha enviado nada. Puedes registrar la captura sin foto.";
 "scan.library" = "Foto de la fototeca";
@@ -593,5 +597,6 @@
 "when.photo" = "Hora tomada de la foto";
 "when.photo.place" = "Hora y lugar aproximado tomados de la foto";
 "verdict.lookalike.closed" = "Podría ser también %@, y según la tabla esa especie está protegida ahora.";
+"verdict.lookalike.area" = "Fácil de confundir y ahora en veda en ciertas aguas: %@.";
 "bite.insight.tie" = "La mayoría de tus capturas, por igual: %@. Solo según tus propios registros.";
 "records.bait.tie" = "Tus cebos más exitosos hasta ahora, empatados: %@.";

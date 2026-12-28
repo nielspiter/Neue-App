@@ -212,7 +212,7 @@ struct FoldPhoto: View {
 
     var body: some View {
         let height = FangFold.photo(usual: usual, least: least, below: below, fold: fold)
-        let box = CGSize(width: UIScreen.main.bounds.width, height: height)
+        let box = CGSize(width: FangScreen.bounds.width, height: height)
         let isWhole = ends.map { PhotoFrame.shows($0, image: image.size, box: box) } ?? false
         let keepsEnds = height >= usual || isWhole
         MeasuredPhoto(image: image, ends: keepsEnds ? ends : nil, height: height, minimum: minimum, span: span)

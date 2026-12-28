@@ -266,6 +266,8 @@ final class Catch {
     var longitude: Double?
     /// Der Ort stammt aus dem Foto selbst und nicht vom Standort beim Speichern.
     var placeFromPhoto: Bool = false
+    /// Zeitzone am Wasser, wenn sie nicht schon aus Ort oder Region folgt (`WaterTime`), z. B. „America/Toronto“; sonst leer.
+    var zoneID: String = ""
     /// Zeitpunkt, für den Standort und Wetter automatisch geholt wurden; `nil` = nichts automatisch geholt.
     var autoDate: Date?
     var verdictRaw: String = Verdict.notVerified.rawValue
@@ -295,8 +297,12 @@ final class Catch {
         self.released = released
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        self.zoneID = WaterTime.zoneID(latitude: nil, longitude: nil, region: region)
         refreshVerdict()
     }
+
+    /// Uhr am Wasser: Alles, was Tag oder Uhrzeit dieses Fangs zeigt oder zählt, rechnet damit.
+    var clock: Calendar { WaterTime.calendar(zoneID: zoneID, latitude: latitude, longitude: longitude, region: region) }
 
     /// Text zum Teilen eines Fangs: ohne Gewässer, ohne Ort, ohne Koordinaten.
     var shareText: String { sharingText(withWater: false) }
@@ -307,7 +313,7 @@ final class Catch {
         if lengthCm > 0 { parts.append(displayLength) }
         let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if withWater, !place.isEmpty { parts.append(place) }
-        parts.append(date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
+        parts.append(date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale).local(clock)))
         return parts.joined(separator: ", ") + "\n" + T("share.footer")
     }
 
@@ -351,10 +357,11 @@ final class Catch {
         if let coordinate { store(place: coordinate) }
     }
 
-    /// Ungefährer Ort (gerundet), nur auf dem iPhone.
-    func store(place coordinate: CLLocationCoordinate2D) {
+    /// Ungefährer Ort (gerundet), nur auf dem iPhone. `zone` ist die Zeitzone dort, sonst die des iPhones, das gerade dort ist.
+    func store(place coordinate: CLLocationCoordinate2D, zone: TimeZone? = nil) {
         latitude = coordinate.latitude
         longitude = coordinate.longitude
+        zoneID = WaterTime.zoneID(latitude: latitude, longitude: longitude, region: region, there: zone ?? .current)
     }
 
     var analysis: CatchAnalysis? {
@@ -439,6 +446,8 @@ final class Catch {
 
     func correct(region new: FishingRegion) {
         regionRaw = new.rawValue
+        // Mit einer Region ist die Uhr bekannt; ein Ort weit außerhalb behält seine eigene.
+        if latitude == nil, new != .other { zoneID = "" }
         refreshVerdict()
     }
 
@@ -537,6 +546,8 @@ struct SpeciesRecord: Identifiable, Equatable {
     /// Gewässer und Art des gezeigten Fangs.
     var water: String = ""
     var species: FishSpecies = .other
+    /// Uhr am Wasser des längsten Fangs, für den Tag.
+    var clock: Calendar = WaterTime.central
 }
 
 struct BaitStat: Identifiable, Equatable {
@@ -583,7 +594,7 @@ enum CatchInsights {
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
                                  longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
                                  estimatedCm: guess?.lengthCm ?? 0, estimate: guess?.shownLength ?? .unknown,
-                                 water: shown.water, species: shown.fishSpecies)
+                                 water: shown.water, species: shown.fishSpecies, clock: (best ?? group[0]).clock)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }
@@ -645,12 +656,12 @@ enum CatchInsights {
     }
 
     /// Jahre mit Fängen, neuestes zuerst.
-    static func years(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
-        Set(catches.map { calendar.component(.year, from: $0.date) }).sorted(by: >)
+    static func years(_ catches: [Catch], calendar: Calendar? = nil) -> [Int] {
+        Set(catches.map { (calendar ?? $0.clock).component(.year, from: $0.date) }).sorted(by: >)
     }
 
-    static func fishingDays(_ catches: [Catch], calendar: Calendar = .current) -> Int {
-        Set(catches.map { calendar.startOfDay(for: $0.date) }).count
+    static func fishingDays(_ catches: [Catch], calendar: Calendar? = nil) -> Int {
+        Set(catches.map { (calendar ?? $0.clock).dateComponents([.year, .month, .day], from: $0.date) }).count
     }
 
     /// Suche im Fangbuch (Entwurf Fangbuch-A1): Art, Gewässer, Köder oder Notiz, ohne Groß-/Kleinschreibung und Akzente.
@@ -675,7 +686,7 @@ enum CatchInsights {
         case morning, midday, evening, night
         var id: String { rawValue }
         var title: String { T("bite.\(rawValue)") }
-        static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+        static func of(_ date: Date, calendar: Calendar = WaterTime.calendar) -> DayPart {
             switch calendar.component(.hour, from: date) {
             case 5..<10: return .morning
             case 10..<15: return .midday
@@ -691,8 +702,8 @@ enum CatchInsights {
         var id: String { part.rawValue }
     }
 
-    static func biteTimes(_ catches: [Catch], calendar: Calendar = .current) -> [BiteCount] {
-        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar) == part }.count) }
+    static func biteTimes(_ catches: [Catch], calendar: Calendar? = nil) -> [BiteCount] {
+        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar ?? $0.clock) == part }.count) }
     }
 
     /// Mondphase, rein aus dem Datum berechnet (kein Netz, kein Standort).
@@ -749,9 +760,9 @@ enum CatchInsights {
     }
 
     /// Fänge je Monat (1 bis 12).
-    static func biteMonths(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+    static func biteMonths(_ catches: [Catch], calendar: Calendar? = nil) -> [Int] {
         var counts = Array(repeating: 0, count: 12)
-        for item in catches { counts[calendar.component(.month, from: item.date) - 1] += 1 }
+        for item in catches { counts[(calendar ?? item.clock).component(.month, from: item.date) - 1] += 1 }
         return counts
     }
 
@@ -760,14 +771,14 @@ enum CatchInsights {
         return Double(catches.filter(\.released).count) / Double(catches.count)
     }
 
-    static func today(_ catches: [Catch], now: Date = FangClock.now, calendar: Calendar = .current) -> [Catch] {
-        catches.filter { calendar.isDate($0.date, inSameDayAs: now) }
+    static func today(_ catches: [Catch], now: Date = FangClock.now, calendar: Calendar? = nil) -> [Catch] {
+        catches.filter { (calendar ?? $0.clock).isDate($0.date, inSameDayAs: now) }
     }
 
     /// Fangliste eines Jahres als Text zum Teilen, z. B. für die Fangmeldung beim Verein.
     /// Je Gewässer und Art: Anzahl, davon entnommen, Längen.
-    static func seasonList(_ catches: [Catch], year: Int, calendar: Calendar = .current) -> String {
-        let inYear = catches.filter { calendar.component(.year, from: $0.date) == year }
+    static func seasonList(_ catches: [Catch], year: Int, calendar: Calendar? = nil) -> String {
+        let inYear = catches.filter { (calendar ?? $0.clock).component(.year, from: $0.date) == year }
         var lines = [T("export.title", String(year))]
         guard !inYear.isEmpty else {
             lines.append(T("export.empty"))

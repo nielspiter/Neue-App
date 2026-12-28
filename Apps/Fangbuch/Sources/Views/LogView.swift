@@ -108,7 +108,7 @@ struct LogView: View {
                     }
                     ForEach(day.items) { item in
                         Button { opened = item } label: {
-                            CatchRow(item: item, detail: CatchTable.whenText(item.date), longest: longest)
+                            CatchRow(item: item, detail: CatchTable.whenText(item.date, calendar: item.clock), longest: longest)
                         }
                             .buttonStyle(.plain)
                             .fangRow()
@@ -181,9 +181,9 @@ struct LogView: View {
 
     /// „Juni“, in anderen Jahren mit Jahreszahl.
     private func monthHeader(_ date: Date, first: Bool) -> some View {
-        let sameYear = Calendar.current.isDate(date, equalTo: FangClock.now, toGranularity: .year)
+        let sameYear = WaterTime.calendar.isDate(date, equalTo: FangClock.now, toGranularity: .year)
         let style = sameYear ? Date.FormatStyle.dateTime.month(.wide) : Date.FormatStyle.dateTime.month(.wide).year()
-        return Text(date.formatted(style.locale(FangLanguage.locale)))
+        return Text(date.formatted(style.locale(FangLanguage.locale).local(WaterTime.calendar)))
             .font(FangStyle.font(15, .semibold))
             .foregroundStyle(FangStyle.sub)
             .accessibilityAddTraits(.isHeader)
@@ -202,8 +202,13 @@ enum LogPage {
         let startsMonth: Bool
     }
 
-    static func days(_ catches: [Catch], calendar: Calendar = .current) -> [Day] {
-        let groups = Dictionary(grouping: catches) { calendar.startOfDay(for: $0.date) }
+    static func days(_ catches: [Catch], calendar given: Calendar? = nil) -> [Day] {
+        let calendar = given ?? WaterTime.calendar
+        // Der Tag, an dem am Wasser gefangen wurde, auch wenn dort eine andere Uhr gilt.
+        let groups = Dictionary(grouping: catches) { item -> Date in
+            let day = (given ?? item.clock).dateComponents([.year, .month, .day], from: item.date)
+            return calendar.date(from: day) ?? calendar.startOfDay(for: item.date)
+        }
         var previous: DateComponents?
         return groups.keys.sorted(by: >).map { start -> Day in
             let month = calendar.dateComponents([.year, .month], from: start)

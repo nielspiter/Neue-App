@@ -71,7 +71,7 @@ private struct WaterRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var count: String { T("records.bait.count", row.stat.count) }
-    private var last: String { T("waters.last", CatchTable.shortDay(row.stat.lastDate)) }
+    private var last: String { T("waters.last", CatchTable.shortDay(row.stat.lastDate, calendar: row.stat.clock)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -199,7 +199,7 @@ struct WaterCatchesView: View {
 
     /// „7. Juni, Gummifisch, zurück“: Das Gewässer steht schon oben.
     private func rowDetail(_ item: Catch) -> String {
-        CatchTable.list(CatchTable.dayText(item.date), CatchTable.subline(bait: item.bait, released: item.released))
+        CatchTable.list(CatchTable.dayText(item.date, calendar: item.clock), CatchTable.subline(bait: item.bait, released: item.released))
     }
 
     var body: some View {
@@ -314,6 +314,8 @@ struct WaterStat: Identifiable, Hashable {
     let speciesCount: Int
     let bestBait: Bait?
     let lastDate: Date
+    /// Uhr am Wasser des letzten Fangs.
+    var clock: Calendar = WaterTime.central
 
     /// „5 Arten, meist Gummifisch“ (ohne besten Köder nur die Arten).
     static func detail(_ stat: WaterStat) -> String {
@@ -348,7 +350,7 @@ extension CatchInsights {
             let first = leaders(baits.map { ($0.key, $0.value) })
             let best = group.count >= 2 && first.count == 1 ? first[0] : nil
             return WaterStat(id: key, name: newest.water.trimmingCharacters(in: .whitespaces), count: group.count,
-                             speciesCount: species.count, bestBait: best, lastDate: newest.date)
+                             speciesCount: species.count, bestBait: best, lastDate: newest.date, clock: newest.clock)
         }
         .sorted { $0.lastDate == $1.lastDate ? $0.name < $1.name : $0.lastDate > $1.lastDate }
     }

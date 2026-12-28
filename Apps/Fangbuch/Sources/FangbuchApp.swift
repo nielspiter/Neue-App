@@ -37,6 +37,9 @@ struct FangbuchApp: App {
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.paywallPage, { close in AnyView(FangPaywall(onClose: close)) })
             .environment(\.locale, FangLanguage.locale)
+            #if DEBUG
+            .task { FangScreen.shrinkIfRequested() }
+            #endif
             .id(language)
             .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
                 Button(T("common.close"), role: .cancel) {}

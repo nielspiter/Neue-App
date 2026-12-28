@@ -51,7 +51,7 @@ struct MonthDay: Equatable, Comparable {
     }
 
     /// Nächstes Datum mit diesem Tag (heute eingeschlossen), um 8 Uhr.
-    func next(after now: Date, calendar: Calendar = .current) -> Date? {
+    func next(after now: Date, calendar: Calendar = RuleCheck.calendar) -> Date? {
         var components = DateComponents()
         components.month = month
         components.day = day

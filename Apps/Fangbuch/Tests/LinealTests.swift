@@ -152,18 +152,24 @@ final class LinealTests: XCTestCase {
         let summer = date(hour: 12, day: 1, month: 7), spring = date(hour: 12, day: 1, month: 3)
         let above = verdict(.brown_trout, summer, .measured(52))
         XCTAssertEqual(above.headline, T("verdict.above.short"))
-        XCTAssertEqual(above.under, T("verdict.season.today.none", T("verdict.by.table")))
+        XCTAssertEqual(above.under, T("verdict.today.none"))
+        XCTAssertEqual(above.compact, T("verdict.season.today.none", T("verdict.above.short")))
+        XCTAssertNil(above.today, "steht schon unter der Antwort")
         XCTAssertEqual(above.mark, .passes)
         XCTAssertTrue(above.folds)
         let guess = verdict(.brown_trout, summer, .estimated(low: 49, mid: 52, high: 55))
         XCTAssertEqual(guess.headline, T("verdict.above.guess.short"))
         XCTAssertEqual(guess.mark, .measure, "geschätzt bekommt nie den Haken")
         XCTAssertNotNil(guess.caveat)
+        XCTAssertEqual(guess.under, guess.caveat, "der Vorbehalt steht direkt unter der Antwort")
+        XCTAssertEqual(guess.today, T("verdict.today.none"))
         for text in [verdict(.pike, summer, .measured(42)), verdict(.pike, spring, .measured(70)), verdict(.sturgeon, summer, .unknown)] {
             XCTAssertEqual(text.mark, .stop, text.title)
             XCTAssertEqual(text.headline, text.title)
             XCTAssertFalse(text.folds, text.title)
+            XCTAssertEqual(text.source, T("verdict.unproven", FishingRegion.by.title), "der Vorbehalt steht auch beim Verbot")
         }
+        XCTAssertEqual(verdict(.pike, summer, .measured(42)).under, T("verdict.size.d", CatchInsights.cm(50).glued, FishingRegion.by.title))
     }
 
     // MARK: Beißzeit und Sonne
@@ -418,11 +424,11 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(TodayMath.height(room: 625, others: 5), 275, "weitere Fänge rollen")
         XCTAssertEqual(TodayMath.height(room: 440, others: 1), 200)
         XCTAssertEqual(TodayMath.height(room: 900, others: 0), 460)
-        // Mehrere hängen am selben Lineal; unter dem längsten bleibt Platz für seine Worte.
-        XCTAssertEqual(TodayMath.columns(room: 625, others: 0, share: 0.87), 400, accuracy: 0.01)
-        XCTAssertLessThan(TodayMath.columns(room: 625, others: 1, share: 0.87), 400)
-        XCTAssertEqual(TodayMath.columns(room: 300, others: 0, share: 0.87), 200)
-        XCTAssertEqual(TodayMath.columns(room: 900, others: 0, share: 0.87), 460)
+        // Mehrere hängen am selben Lineal; darunter bleibt Platz für ihre Worte, die alle auf einer Höhe beginnen.
+        XCTAssertEqual(TodayMath.columns(room: 625, others: 0), 364, accuracy: 0.01)
+        XCTAssertLessThan(TodayMath.columns(room: 625, others: 1), 364)
+        XCTAssertEqual(TodayMath.columns(room: 300, others: 0), 200)
+        XCTAssertEqual(TodayMath.columns(room: 900, others: 0), 460)
     }
 
     /// Heute: Worte stehen nur neben dem Fisch, wenn sie über seiner Zahl Platz haben.
@@ -509,7 +515,7 @@ final class LinealTests: XCTestCase {
     func testWhenAndWhereNamesTodayOnlyToday() {
         let item = entry(.pike, 78, water: "Ammersee", date: date(hour: 6))
         let today = item.whenAndWhere(now: date(hour: 20), calendar: calendar)
-        XCTAssertEqual(today, T("calendar.today", CatchTable.timeText(item.date)).glued + ", Ammersee")
+        XCTAssertEqual(today, T("calendar.today", CatchTable.timeText(item.date, calendar: calendar)).glued + ", Ammersee")
         let later = item.whenAndWhere(now: date(hour: 20).addingTimeInterval(3 * 86_400), calendar: calendar)
         XCTAssertFalse(later.hasPrefix(today))
         XCTAssertTrue(later.hasSuffix(", Ammersee"))
@@ -821,17 +827,21 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(PhotoFrame.shows(standing, image: CGSize(width: 1024, height: 1536), box: box))
     }
 
-    /// Mit eigenen Fotos darüber wird das gemeinsame Lineal kürzer, damit alles über dem Knopf bleibt. Zwei Fotos füllen die Breite.
-    func testTodayLeavesRoomForPhotos() {
-        XCTAssertEqual(TodayMath.photos(0, width: 393), .zero)
-        XCTAssertEqual(TodayMath.photos(1, width: 393), CGSize(width: 393, height: 200))
-        let two = TodayMath.photos(2, width: 393)
-        XCTAssertEqual(two.width * 2 + TodayMath.seam, 393, accuracy: 0.01)
-        XCTAssertEqual(two.height, two.width * 2 / 3, accuracy: 0.01, "Querformat ganz, nichts angeschnitten")
-        let bare = TodayMath.columns(room: 625, others: 0, share: 0.87)
-        let pictured = TodayMath.columns(room: 625, others: 0, share: 0.87, photo: two.height)
-        XCTAssertEqual(bare - pictured, (two.height + TodayMath.underPhoto) / 0.87, accuracy: 0.01)
-        XCTAssertEqual(TodayMath.height(room: 700, others: 0, photo: 200), 289, accuracy: 0.01)
+    /// Jeder Fang steht auf „Heute“ einmal: Lineal, Worte und leise Wege füllen genau die Seite über dem Knopf. Das Gewässer steht einmal
+    /// unter dem Datum, wenn es für alle gilt.
+    func testTodayUsesTheWholePageForTheRuler() {
+        for room in [CGFloat(480), 560, 625, 700] {
+            XCTAssertLessThanOrEqual(TodayMath.columns(room: room, others: 0) + TodayMath.words, max(room, 200 + TodayMath.words))
+        }
+        XCTAssertGreaterThan(TodayMath.columns(room: 625, others: 0) / 60, 5.4, "Punkte je Zentimeter bei zwei Barschen und Forellen")
+        XCTAssertEqual(TodayMath.commonPlace(["Bergfluss", " Bergfluss "]), "Bergfluss")
+        XCTAssertNil(TodayMath.commonPlace(["Bergfluss", "Ammersee"]))
+        XCTAssertNil(TodayMath.commonPlace(["Bergfluss", ""]))
+        XCTAssertNil(TodayMath.commonPlace(["", ""]))
+        XCTAssertNil(TodayMath.commonPlace([]))
+        XCTAssertEqual(TodayMath.caption(origin: "", isRecord: true, time: "09:12"), T("record.word") + " · 09:12")
+        XCTAssertEqual(TodayMath.caption(origin: "", isRecord: false, time: "09:12"), "09:12")
+        XCTAssertTrue(TodayMath.caption(origin: T("length.estimated.word"), isRecord: false, time: "09:12").hasPrefix(T("length.estimated.word")))
     }
 
     /// Die Beispiele sind so lang, wie das Maßband auf ihrem Foto zeigt.

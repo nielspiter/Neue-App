@@ -46,7 +46,9 @@ struct BiteView: View {
     /// Beste eigene Zeit groß, darunter der Tag mit den Fischen.
     private var ownTimes: some View {
         let windows = CatchInsights.ownBestWindows(catches) ?? []
-        let sun = SunTimes.hours(on: now, at: SunTimes.place(catches: catches, region: profile.region))
+        // Sonne, Nacht, „Jetzt“ und Fänge: alles in der Ortszeit des Gewässers, auf derselben Achse.
+        let clock = SunTimes.clock(catches: catches, region: profile.region)
+        let sun = SunTimes.hours(on: now, at: SunTimes.place(catches: catches, region: profile.region), calendar: clock)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 if let best = windows.first {
@@ -63,22 +65,25 @@ struct BiteView: View {
             .padding(.horizontal, FangStyle.gutter)
             .padding(.top, 14)
             .accessibilityElement(children: .combine)
-            BiteClock(counts: CatchInsights.hourCounts(catches), lanes: BiteLanes.lanes(catches), best: windows.first, now: now, sun: sun)
+            BiteClock(counts: CatchInsights.hourCounts(catches), lanes: BiteLanes.lanes(catches), best: windows.first, now: now, sun: sun, clock: clock)
                 .padding(.top, 16)
-            Text(legend(sun))
+            Text(legend(sun, clock))
                 .font(FangStyle.font(13))
                 .foregroundStyle(FangStyle.sub)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
         }
     }
 
-    /// „Jeder Punkt ist ein Fang. Gezählt …“ Sonnenaufgang und -untergang stehen am Bild, nur bei großer Schrift hier.
-    private func legend(_ sun: (rise: Double, set: Double)?) -> String {
-        var parts = [T("bite.legend")]
-        if let sun, typeSize.isAccessibilitySize { parts.append(T("bite.night.range", SunTimes.label(sun.set, on: now), SunTimes.label(sun.rise, on: now))) }
-        return (parts + [T("bite.honest")]).joined(separator: " ")
+    /// „Sonne 05:10 bis 21:18“ in der Ortszeit am Wasser, darunter „Jeder Punkt ist ein Fang.“ Bei großer Schrift, wo die Nacht nur in
+    /// Streifen steht, sagt der Satz zuerst, was das Grau ist.
+    private func legend(_ sun: (rise: Double, set: Double)?, _ clock: Calendar) -> String {
+        guard let sun else { return T("bite.legend") }
+        let rise = SunTimes.label(sun.rise, on: now, calendar: clock), set = SunTimes.label(sun.set, on: now, calendar: clock)
+        if typeSize.isAccessibilitySize { return T("bite.legend") + " " + T("bite.night.range", set, rise) }
+        return T("bite.sun", rise, set) + "\n" + T("bite.legend")
     }
 
     /// „6 von deinen 12 Fängen. Danach 18–21 Uhr.“
@@ -157,10 +162,10 @@ enum BiteLanes {
     }
 
     /// Die häufigste Art zuerst, bei Gleichstand nach Namen.
-    static func lanes(_ catches: [Catch], calendar: Calendar = .current) -> [Lane] {
+    static func lanes(_ catches: [Catch], calendar: Calendar? = nil) -> [Lane] {
         Dictionary(grouping: catches) { $0.fishSpecies }
             .map { species, items in
-                Lane(species: species, hours: items.map { DayLine.position($0.date, calendar: calendar) * 24 }.sorted())
+                Lane(species: species, hours: items.map { DayLine.position($0.date, calendar: calendar ?? $0.clock) * 24 }.sorted())
             }
             .sorted { a, b in
                 a.hours.count == b.hours.count ? FishSpecies.byTitle(a.species, b.species) : a.hours.count > b.hours.count
@@ -189,7 +194,7 @@ enum BiteLanes {
 }
 
 /// Der Tag als Lineal von 0 bis 24 Uhr, darunter je Art eine Zeile: links Fisch und Name, rechts ein Punkt je Fang genau auf seiner Uhrzeit.
-/// Grau ist Nacht, darunter stehen Sonnenauf- und -untergang (auf dem iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
+/// Grau ist Nacht (auf dem iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
 struct BiteClock: View {
     /// Fänge je Stunde (24 Werte), für die Ansage.
     let counts: [Int]
@@ -197,15 +202,17 @@ struct BiteClock: View {
     var best: CatchInsights.BiteWindow? = nil
     var now: Date = FangClock.now
     var sun: (rise: Double, set: Double)? = nil
+    /// Uhr am Wasser für „Jetzt“ und die Sonne.
+    var clock: Calendar = WaterTime.calendar
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let scale: CGFloat = 32
     private static let air: CGFloat = 4
     private static let dot: CGFloat = 5
-    /// Zeile unter der Fläche, auf dem Grund, damit keine Schrift über eine Farbkante läuft: zuerst die Sonne, dann „Jetzt“.
+    /// Zeile unter der Fläche, auf dem Grund, damit keine Schrift über eine Farbkante läuft: „Jetzt“.
     private static let caption: CGFloat = 20
 
-    private var nowHour: Double { DayLine.position(now) * 24 }
+    private var nowHour: Double { DayLine.position(now, calendar: clock) * 24 }
 
     /// Maße der Zeilen. Bei sehr großer Schrift steht der Name über seiner Zeile und der Tag nutzt die ganze Breite.
     private struct Frame {
@@ -233,7 +240,7 @@ struct BiteClock: View {
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
-        let frame = Frame(isLarge: large, captions: large ? 0 : (sun == nil ? 1 : 2))
+        let frame = Frame(isLarge: large, captions: large ? 0 : 1)
         let copy = self
         ZStack(alignment: .topLeading) {
             Canvas { context, size in copy.draw(&context, size, frame) }
@@ -246,13 +253,7 @@ struct BiteClock: View {
         .frame(height: frame.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption * CGFloat(frame.captions) + 4)
         .accessibilityElement(children: .ignore)
         // Wie im Bild: keine „beste Zeit“ unter fünf Fängen, auch nicht beim Vorlesen.
-        .accessibilityLabel(([Self.accessibilityText(counts)] + (frame.isLarge ? [] : sunWords)).joined(separator: " "))
-    }
-
-    /// „Sonnenaufgang 05:13“, „Sonnenuntergang 21:14“
-    private var sunWords: [String] {
-        guard let sun else { return [] }
-        return [T("bite.sunrise", SunTimes.label(sun.rise, on: now)), T("bite.sunset", SunTimes.label(sun.set, on: now))]
+        .accessibilityLabel(Self.accessibilityText(counts))
     }
 
     /// Fisch und Name einer Zeile. Feste Schriftgrößen: Die Zeilen sind so hoch wie das Bild daneben, vorgelesen wird das Ganze.
@@ -308,29 +309,12 @@ struct BiteClock: View {
             context.fill(Path(CGRect(x: left, y: top - 4, width: frame.x(span.upperBound, width) - left, height: 4)), with: .color(FangStyle.ink))
         }
         drawNow(&context, at: frame.x(nowHour, width), width: width, top: top, ground: ground, frame)
-        if frame.captions > 1, let sun { drawSun(&context, sun, width: width, y: ground + 13, frame) }
         drawDots(&context, width: width, frame)
     }
 
     /// Mitte der Punkte einer Zeile.
     private func middle(_ index: Int, _ frame: Frame) -> CGFloat {
         frame.scale + Self.air + CGFloat(index) * frame.row + frame.middle
-    }
-
-    /// Links endet das Wort am Sonnenaufgang, rechts beginnt es am Untergang oder steht am Seitenrand. Auf eigenem Grund, damit die
-    /// Linie „Jetzt“ nicht hindurchläuft.
-    private func drawSun(_ context: inout GraphicsContext, _ sun: (rise: Double, set: Double), width: CGFloat, y: CGFloat, _ frame: Frame) {
-        let words = sunWords.map { context.resolve(Text($0).font(.system(size: 13)).foregroundColor(FangStyle.sub)) }
-        guard words.count == 2 else { return }
-        let sizes = words.map { $0.measure(in: CGSize(width: width, height: 40)) }
-        let left = max(frame.x(sun.rise, width) - sizes[0].width, FangStyle.gutter)
-        let right = min(frame.x(sun.set, width), width - FangStyle.gutter - sizes[1].width)
-        // In sehr langen Sprachen und kurzen Nächten rückt das rechte Wort nur so weit, wie Platz ist.
-        for (word, x, size) in [(words[0], left, sizes[0]), (words[1], max(right, left + sizes[0].width + 8), sizes[1])] {
-            let place = CGRect(x: x, y: y - size.height / 2, width: size.width, height: size.height)
-            context.fill(Path(place.insetBy(dx: -3, dy: 0)), with: .color(FangStyle.paper))
-            context.draw(word, in: place)
-        }
     }
 
     /// Je Fang ein Punkt mit hellem Rand, so bleiben auch dicht beieinander liegende zählbar.
@@ -517,16 +501,16 @@ extension CatchInsights {
     static let minimumForBest = 5
 
     /// Beste Zeitfenster, `nil` bei zu wenigen Fängen.
-    static func ownBestWindows(_ catches: [Catch], calendar: Calendar = .current) -> [BiteWindow]? {
+    static func ownBestWindows(_ catches: [Catch], calendar: Calendar? = nil) -> [BiteWindow]? {
         guard catches.count >= minimumForBest else { return nil }
         return bestWindows(hourCounts(catches, calendar: calendar))
     }
 
     /// Fänge je Stunde (0 bis 23).
-    static func hourCounts(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+    static func hourCounts(_ catches: [Catch], calendar: Calendar? = nil) -> [Int] {
         var counts = Array(repeating: 0, count: 24)
         for item in catches {
-            let hour = calendar.component(.hour, from: item.date)
+            let hour = (calendar ?? item.clock).component(.hour, from: item.date)
             if (0..<24).contains(hour) { counts[hour] += 1 }
         }
         return counts

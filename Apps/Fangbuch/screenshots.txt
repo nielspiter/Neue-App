@@ -1,33 +1,73 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Voller Satz mit rund 60 Motiven.
 # Die Namen 01 bis 09 sind die der Entwurfsbilder. Heute ist immer der 13. Juni 2026 (-shotDate), leer der 25. April.
+# Fotos mit „ergebnis“ im Namen warten auf das Kennzeichen der fertigen Fangkarte (scripts/screenshots.sh).
+# 02-heute steht nicht am Anfang: Der frisch gestartete Simulator nahm sonst nur seine Startanimation auf.
+# -shotSmall YES zeigt die App in der Größe des kleinsten iPhones (375 × 667), schwarz ist der übrige Bildschirm.
 light
 10-heute-leer -shotStage 2 -seedEmpty YES -shotDate 2026-04-25
 01-einstieg -shotStage 0
+15-ich -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab profile
+14-fangbuch -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log
+05-rekorde -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab records
+16-gewaesser -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab waters
 02-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 03-fangkarte -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
 04-rekord -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-barsch.jpg -shotOpen saved
-05-rekorde -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab records
 06-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES
-08-fangkarte-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg
+08-ergebnis-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg
 09-fangkarte-untermassig -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle-klein.jpg -shotOpen short
 # Seiten ohne eigenes Entwurfsbild
 11-nachmessen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure
 12-ohne-foto -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen manual
 13-beisszeit -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite
-14-fangbuch -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log
-15-ich -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab profile
-16-gewaesser -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab waters
 17-fang-detail -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail
 18-plan -shotStage 1 -seedDemo YES -shotDate 2026-06-13
+27-heute-mit-hinweis -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotCapHint YES
+28-fischart-waehlen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen species
+29-schonzeit-kalender -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen calendar
+30-vereinsregel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen club
+31-sicherung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen backup
+32-laenge-bestaetigen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen confirm
+33-grenze-erreicht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotCapReached YES
+34-ohne-netz -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotOffline YES
+35-frage-zwei -shotStage 0 -shotQuestion 1
+36-zustimmung -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -shotConsent YES
+37-ergebnis-hecht -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-hecht.jpg
+38-fangbuch-ende -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -shotFocus logEnd
+# Kleinstes iPhone
+40-klein-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotSmall YES
+41-klein-heute-leer -shotStage 2 -seedEmpty YES -shotDate 2026-04-25 -shotSmall YES
+42-klein-fangkarte -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -shotSmall YES
+43-klein-ergebnis-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotSmall YES
+44-klein-nachmessen -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure -shotSmall YES
+45-klein-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -shotSmall YES
+46-klein-beisszeit -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -shotSmall YES
+47-klein-fang-detail -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail -shotSmall YES
+48-klein-fr-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr) -shotSmall YES
 # Sprachen: die engsten Seiten
 19-fr-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr)
 20-pl-fangkarte -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -app.language pl -AppleLanguages (pl)
+49-pl-bezahlseite -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language pl -AppleLanguages (pl)
+50-fr-heute -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -app.language fr -AppleLanguages (fr)
+51-es-ergebnis-geschaetzt -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -app.language es -AppleLanguages (es)
+52-en-beisszeit -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -app.language en -AppleLanguages (en)
 # Größte Schrift der Bedienungshilfen
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-fangkarte-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 22-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 23-beisszeit-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+53-nachmessen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+54-ergebnis-geschaetzt-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+55-fang-detail-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+56-fangbuch-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+57-fr-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -app.language fr -AppleLanguages (fr) -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES
+58-beisszeit-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite
+59-ergebnis-geschaetzt-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg
+60-nachmessen-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure
+61-fang-detail-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotOpen detail
+62-fangbuch-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab log
+63-gewaesser-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab waters

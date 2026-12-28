@@ -20,6 +20,7 @@ struct WhenSheet: View {
                     .buttonStyle(FangPrimaryButtonStyle())
                     .padding(.top, 4)
                 DatePicker(T("detail.date"), selection: Binding(get: { date }, set: { date = $0; touched = true }), in: ...max(FangClock.now, date))
+                    .localTime(WaterTime.calendar)
                     .font(FangStyle.font(17))
                     .tint(FangStyle.chartreuse)
                     .padding(.top, 8)

@@ -5,7 +5,7 @@ import Foundation
 /// Als Ort dient der gerundete Ort des letzten Fangs, sonst die Mitte des Bundeslands. Reine Logik, getestet.
 enum SunTimes {
     /// Stunden des Tages (0 bis 24) in der Zeitzone des Kalenders; `nil`, wenn die Sonne nicht auf- oder untergeht.
-    static func hours(on date: Date, at place: CLLocationCoordinate2D, calendar: Calendar = .current) -> (rise: Double, set: Double)? {
+    static func hours(on date: Date, at place: CLLocationCoordinate2D, calendar: Calendar = WaterTime.calendar) -> (rise: Double, set: Double)? {
         let day = Double(calendar.ordinality(of: .day, in: .year, for: date) ?? 1)
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
         let offset = Double(calendar.timeZone.secondsFromGMT(for: noon)) / 60
@@ -39,12 +39,18 @@ enum SunTimes {
         return region.center
     }
 
+    /// Uhr an diesem Ort: die des letzten Fangs mit Ort, sonst die der Region.
+    static func clock(catches: [Catch], region: FishingRegion) -> Calendar {
+        let last = catches.filter { $0.latitude != nil && $0.longitude != nil }.max { $0.date < $1.date }
+        return last?.clock ?? WaterTime.calendar(for: region)
+    }
+
     /// „5:13“ in der Schreibweise der App-Sprache.
-    static func label(_ hour: Double, on date: Date, calendar: Calendar = .current) -> String {
+    static func label(_ hour: Double, on date: Date, calendar: Calendar = WaterTime.calendar) -> String {
         let start = calendar.startOfDay(for: date)
         let minutes = Int((hour * 60).rounded())
         let time = calendar.date(bySettingHour: min(minutes / 60, 23), minute: minutes % 60, second: 0, of: start) ?? start
-        return time.formatted(.dateTime.hour().minute().locale(FangLanguage.locale))
+        return time.formatted(.dateTime.hour().minute().locale(FangLanguage.locale).local(calendar))
     }
 }
 

@@ -2,10 +2,12 @@ import SwiftUI
 import PhotoCore
 
 /// Lineal zum Anfassen: Der Fisch wächst mit der Zahl. Das helle Band ist die geschätzte Spanne, die Linie am Fisch das Schonmaß der
-/// Tabelle. Der runde Griff am Schwanzende verstellt die Länge in halben Zentimetern.
+/// Tabelle. Der runde Griff am rechten Ende der Linie verstellt die Länge in halben Zentimetern.
 struct MeasureStage: View {
     let picture: FishPicture
-    @Binding var value: Double
+    @Binding var typed: Double
+    /// Hier hängt der Fisch, bis jemand selbst misst: die Mitte der Schätzung, 0 = keine.
+    var suggestion: Double = 0
     var range: ClosedRange<Double>? = nil
     var minSize: Double = 0
     /// Höhe der Latte.
@@ -13,6 +15,7 @@ struct MeasureStage: View {
     /// Beim Ziehen bleibt der Maßstab stehen, sonst liefe der Fisch dem Finger davon.
     @State private var heldTop: Double?
 
+    private var value: Double { typed > 0 ? typed : suggestion }
     private static let handle: CGFloat = 44
     private static let space = "measureStage"
 
@@ -20,7 +23,8 @@ struct MeasureStage: View {
         let top = heldTop ?? TapeMath.top(length: value, range: range, minSize: minSize)
         // Unabhängig von der Länge gleich hoch, damit beim Ziehen nichts springt.
         let tall = HangMath.height(most: height, ratio: picture.ratio, share: 1, widest: 210)
-        HangingFish(picture: picture, info: value > 0 ? .measured(value) : .unknown, minSize: minSize, top: top, height: tall, guess: range)
+        HangingFish(picture: picture, info: value > 0 ? .measured(value) : .unknown, minSize: minSize, top: top, height: tall, guess: range,
+                    yields: true)
             .overlay(alignment: .topTrailing) {
                 grip
                     .highPriorityGesture(drag(tall: tall, top: top))
@@ -53,13 +57,14 @@ struct MeasureStage: View {
                 } else if Int(new) != Int(value) {
                     Haptics.tick()
                 }
-                value = new
+                typed = new
             }
             .onEnded { _ in withAnimation(.easeOut(duration: 0.2)) { heldTop = nil } }
     }
 }
 
-/// „Nachmessen“ als eigene Seite. Als gemessen gilt die Zahl erst, wenn jemand den Knopf „Selbst gemessen“ drückt.
+/// „Nachmessen“ als eigene Seite. Der Fisch hängt schon an der Mitte der Schätzung, die Zahl steht in Grau da. Das ist noch keine Messung:
+/// Der Hauptknopf bleibt gesperrt, bis jemand zieht, tippt oder Minus und Plus drückt.
 struct MeasurePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let picture: FishPicture
@@ -73,8 +78,13 @@ struct MeasurePage: View {
     let onBack: () -> Void
     @State private var value: Double = 0
 
-    private var range: ClosedRange<Double>? {
-        estimate.span
+    private var range: ClosedRange<Double>? { estimate.span }
+    private var suggestion: Double { Self.suggestion(estimate) }
+
+    /// Mitte der Schätzung auf halbe Zentimeter; ohne Schätzung 0 (reine Logik, getestet).
+    static func suggestion(_ estimate: LengthInfo) -> Double {
+        guard estimate.span != nil, let middle = estimate.best, middle > 0 else { return 0 }
+        return max((middle * 2).rounded() / 2, 0.5)
     }
 
     var body: some View {
@@ -87,6 +97,15 @@ struct MeasurePage: View {
                     .buttonStyle(FangPrimaryButtonStyle())
                     .disabled(value <= 0)
                 Button(secondTitle, action: onSecond).buttonStyle(FangTextButtonStyle())
+                if estimate.best != nil {
+                    Text(T("measure.noRecord"))
+                        .font(FangStyle.font(13))
+                        .foregroundStyle(FangStyle.sub)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, -6)
+                }
             } more: {
                 // Bei großer Schrift steht die Anleitung unter den Knöpfen, damit Zahl und Knopf zusammenbleiben.
                 if typeSize.isAccessibilitySize {
@@ -103,7 +122,7 @@ struct MeasurePage: View {
 
     private var page: some View {
         VStack(spacing: 0) {
-            MeasureStage(picture: picture, value: $value, range: range, minSize: minSize,
+            MeasureStage(picture: picture, typed: $value, suggestion: suggestion, range: range, minSize: minSize,
                          height: typeSize.isAccessibilitySize ? 170 : 290)
                 .padding(.top, 8)
             Group {
@@ -117,7 +136,7 @@ struct MeasurePage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, FangStyle.gutter)
-            LengthEntry(value: $value)
+            LengthEntry(value: $value, suggestion: suggestion, size: 72)
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
             if !typeSize.isAccessibilitySize { hints }
@@ -127,17 +146,12 @@ struct MeasurePage: View {
         .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var hints: some View {
-        Text(T("measure.how") + "\n" + T("measure.tap"))
-            .font(FangStyle.font(15))
-            .foregroundStyle(FangStyle.sub)
+    private var hints: some View {
+        Text(T("measure.drag"))
+            .font(FangStyle.font(17))
+            .foregroundStyle(FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 20)
-        Text(T("measure.counts"))
-            .font(FangStyle.font(15))
-            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 12)
-            .padding(.horizontal, FangStyle.gutter)
     }
 }

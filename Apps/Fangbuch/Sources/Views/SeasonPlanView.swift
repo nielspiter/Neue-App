@@ -18,7 +18,7 @@ struct SeasonPlanView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         if !today.isEmpty {
-                            Text(T("calendar.today", CatchTable.dayText(now)))
+                            Text(T("calendar.today", CatchTable.dayText(now, calendar: RuleCheck.calendar)))
                                 .font(FangStyle.font(15))
                                 .foregroundStyle(FangStyle.sub)
                                 .padding(.top, 4)

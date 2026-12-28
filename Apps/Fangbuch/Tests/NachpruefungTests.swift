@@ -188,10 +188,12 @@ final class NachpruefungTests: XCTestCase {
             RuleCheck.evaluate(species: .prussian_carp, confidence: confidence, alternatives: [], region: .by, date: day(1, 7),
                                length: .measured(30), calendar: calendar)
         }
+        // Die feste Liste gibt einen Hinweis und nie Entwarnung; ein Verbot daraus stünde sonst über fast jeder Forelle.
         for confidence in ["low", "medium"] {
-            XCTAssertEqual(prussian(confidence).verdict, .protected, confidence)
-            XCTAssertEqual(prussian(confidence).lookalike, .crucian_carp, confidence)
+            XCTAssertEqual(prussian(confidence).verdict, .confirmSpecies, confidence)
+            XCTAssertEqual(prussian(confidence).mayBeClosed, .crucian_carp, confidence)
             XCTAssertTrue(CatchResultView.asksForSpecies(prussian(confidence)))
+            XCTAssertFalse(VerdictText.isClear(prussian(confidence), length: .measured(30)), confidence)
         }
         let high = prussian("high")
         XCTAssertEqual(high.verdict, .confirmSpecies)

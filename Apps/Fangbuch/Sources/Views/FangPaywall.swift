@@ -3,8 +3,9 @@ import SwiftData
 import PhotoCore
 
 /// Bezahlseite: was das Foto liefert, also ein aus dem Foto geschätzter Fang (der letzte eigene, sonst ein beschriftetes Beispiel) am
-/// Lineal. Darunter ein Satz, zwei Preise als Zeilen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es keinen Preis und
-/// keinen Kauf. Bei großer Schrift stehen Überschrift, Preise und Bedingung im ersten Bild, der Knopf bleibt darunter stehen, das Bild entfällt.
+/// Lineal. Darunter ein Satz, zwei Preise als Zeilen, leise die Mengen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es
+/// keinen Preis und keinen Kauf. Bei großer Schrift entfällt das Bild: Überschrift, was man bekommt, Preise, Bedingung und die drei Verweise
+/// rollen, der Knopf steht fest.
 struct FangPaywall: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -58,10 +59,8 @@ struct FangPaywall: View {
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, picture: 330)
-                    page(plans, selected, picture: 300)
-                    page(plans, selected, picture: 272)
-                    page(plans, selected, picture: 230)
+                    page(plans, selected, picture: 240)
+                    page(plans, selected, picture: 210)
                     page(plans, selected, picture: 180)
                     page(plans, selected, picture: nil)
                     ScrollView { page(plans, selected, picture: nil) }
@@ -81,13 +80,15 @@ struct FangPaywall: View {
             head
             if let picture { hero(picture).padding(.top, 12) }
             VStack(alignment: .leading, spacing: 0) {
-                // Nur ein Satz über den Preisen; was die App tut, sagen schon Überschrift und Bild. Übriger Platz bleibt über ihm, damit
-                // Preise, Bedingung und Knopf zusammenstehen.
-                Spacer(minLength: 10)
-                limits
-                planList(plans, selected).padding(.top, 10)
-                charge(selected).padding(.top, 10)
-                buyButton(selected).padding(.top, 10)
+                // Nur ein Satz über den Preisen; was die App tut, sagen schon Überschrift und Bild. Übriger Platz verteilt sich darüber und
+                // vor der Bedingung, damit nichts klebt.
+                Spacer(minLength: 16)
+                sentence(T("paywall.free"))
+                planList(plans, selected).padding(.top, 16)
+                limits(selected).padding(.top, 8)
+                Spacer(minLength: 16).frame(maxHeight: 28)
+                charge(selected)
+                buyButton(selected).padding(.top, 12)
                 links
             }
             .padding(.horizontal, FangStyle.gutter)
@@ -110,14 +111,15 @@ struct FangPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Große Schrift: Überschrift, Preise und was abgebucht wird; der Knopf steht fest darunter.
+    /// Große Schrift: Überschrift, was man bekommt, Preise, was abgebucht wird und gleich danach die Verweise; der Knopf steht fest darunter.
     private func largePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: 0) {
-                planList(plans, selected).padding(.top, 8)
+                sentence(T("paywall.large", FairCap.subscriptionDaily)).padding(.top, 4)
+                planList(plans, selected).padding(.top, 10)
                 charge(selected).padding(.top, 10)
-                promise.padding(.top, 20)
+                links.padding(.top, 6)
                 // Die Umrechnung auf den Monat steht bei großer Schrift hier statt in der Preiszeile.
                 if let selected, selected.showsDetail {
                     Text(selected.detail)
@@ -127,8 +129,8 @@ struct FangPaywall: View {
                         .wholeText(15)
                         .padding(.top, 8)
                 }
-                limits.padding(.top, 8)
-                links.padding(.top, 14)
+                limits(selected).padding(.top, 8)
+                sentence(T("paywall.free")).padding(.top, 12)
             }
             .padding(.horizontal, FangStyle.gutter)
         }
@@ -162,22 +164,28 @@ struct FangPaywall: View {
 
     // MARK: Worte und Preise
 
-    /// Wozu: ein Satz, nur bei großer Schrift, wo das Bild fehlt.
-    private var promise: some View {
-        Text(T("paywall.benefit"))
-            .font(FangStyle.font(15))
+    /// Was gratis bleibt, bei großer Schrift zuerst, was man bekommt.
+    private func sentence(_ text: String) -> some View {
+        Text(text)
+            .font(FangStyle.font(large ? 15 : 17))
             .foregroundStyle(FangStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
             .wholeText(15)
     }
 
-    /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
-    private var limits: some View {
-        Text(T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly))
-            .font(FangStyle.font(large ? 17 : 15))
-            .foregroundStyle(large ? FangStyle.sub : FangStyle.ink)
+    /// Ehrlich (faire Obergrenze, `FairCap`): die Grenzen stehen da, in der Testzeit auch deren kleinere.
+    private func limits(_ plan: FangPlan?) -> some View {
+        Text(Self.limitsText(hasTrial: (plan?.trialDays ?? 0) > 0))
+            .font(FangStyle.font(13))
+            .foregroundStyle(FangStyle.sub)
             .fixedSize(horizontal: false, vertical: true)
-            .wholeText(17)
+            .wholeText(13)
+    }
+
+    /// „25 Fänge am Tag, 150 im Monat. In der Testzeit 10 am Tag, zusammen 30.“ (reine Logik, getestet).
+    nonisolated static func limitsText(hasTrial: Bool) -> String {
+        let paid = T("paywall.limits", FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
+        return hasTrial ? paid + " " + T("paywall.limits.trial", FairCap.trialDaily, FairCap.trialTotal) : paid
     }
 
     @ViewBuilder private func planList(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
@@ -243,8 +251,8 @@ struct FangPaywall: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.ink)
+                .font(FangStyle.font(large ? 15 : 13))
+                .foregroundStyle(large ? FangStyle.chartreuse : FangStyle.ink)
                 .lineLimit(large ? nil : 1)
                 .minimumScaleFactor(0.75)
                 .multilineTextAlignment(.leading)
@@ -325,7 +333,7 @@ private struct PlanRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, large ? 4 : 8)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
             .contentShape(Rectangle())
         }

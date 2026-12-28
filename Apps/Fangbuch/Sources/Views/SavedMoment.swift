@@ -175,10 +175,10 @@ struct SavedMoment: View {
 
     /// „23. Mai“, im anderen Jahr mit Jahreszahl.
     private func dayText(_ record: SpeciesRecord) -> String {
-        let sameYear = Calendar.current.isDate(record.longestDate, equalTo: FangClock.now, toGranularity: .year)
+        let sameYear = record.clock.isDate(record.longestDate, equalTo: FangClock.now, toGranularity: .year)
         var style = Date.FormatStyle.dateTime.day().month(.wide)
         if !sameYear { style = style.year() }
-        return record.longestDate.formatted(style.locale(FangLanguage.locale))
+        return record.longestDate.formatted(style.locale(FangLanguage.locale).local(record.clock))
     }
 
     @MainActor

@@ -42,10 +42,13 @@ struct ManualEntryView: View {
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var photo: Data?
     @State private var photoFailed = false
+    /// Das gewählte Bild kommt noch, z. B. aus iCloud: So lange fehlten Foto, Zeit und Ort.
+    @State private var photoLoading = false
     @State private var saveFailed = false
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
+    private var clock: Calendar { WaterTime.calendar(stamp: stamp, date: date, region: region) }
     private var lengthInfo: LengthInfo { length > 0 ? .measured(length) : .unknown }
     private func outcome(for species: FishSpecies) -> RuleOutcome {
         RuleCheck.evaluate(species: species, region: region, date: date, length: lengthInfo,
@@ -60,9 +63,10 @@ struct ManualEntryView: View {
             FangActionPage {
                 page(current, clear: clear)
             } actions: {
+                if photoLoading { PhotoLoading().padding(.bottom, 4) }
                 Button(T("result.save.short"), action: save)
                     .buttonStyle(FangPrimaryButtonStyle())
-                    .disabled(species == nil)
+                    .disabled(!Self.canSave(species, photoLoading: photoLoading, asksWhen: asksWhen))
             } more: {
                 EmptyView()
             }
@@ -187,7 +191,7 @@ struct ManualEntryView: View {
         }
         .buttonStyle(.plain)
         Button { withAnimation(.easeInOut(duration: 0.2)) { showsExtras.toggle() } } label: {
-            FangRow(title: CatchTable.whenText(date), minHeight: 48, ruled: false) {
+            FangRow(title: CatchTable.whenText(date, calendar: clock), minHeight: 48, ruled: false) {
                 HStack(spacing: 6) {
                     FangChange(word: T("manual.more"))
                     FangChevron(symbol: showsExtras ? "chevron.up" : "chevron.down")
@@ -201,6 +205,7 @@ struct ManualEntryView: View {
     private var extras: some View {
         VStack(alignment: .leading, spacing: 12) {
             DatePicker(T("detail.date"), selection: Binding(get: { date }, set: { date = $0; dateTouched = true }), in: ...max(FangClock.now, date))
+                .localTime(clock)
                 .font(FangStyle.font(17))
                 .tint(FangStyle.chartreuse)
             HStack(spacing: 12) {
@@ -243,8 +248,13 @@ struct ManualEntryView: View {
     /// Bild aus der Mediathek: wird verkleinert und ohne Kameradaten gespeichert, geht nirgendwohin.
     private func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
+        photoLoading = true
         Task { @MainActor in
-            guard let data = try? await item.loadTransferable(type: Data.self), let stored = Self.storedPhoto(from: data) else {
+            let data = try? await item.loadTransferable(type: Data.self)
+            // Inzwischen ein anderes Bild gewählt: Nur das letzte zählt.
+            guard item == pickedPhoto else { return }
+            photoLoading = false
+            guard let data, let stored = Self.storedPhoto(from: data) else {
                 photoFailed = true
                 return
             }
@@ -262,12 +272,17 @@ struct ManualEntryView: View {
         UIImage(data: data).flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 
+    /// Erst mit Art, fertig geladenem Bild und bekannter Fangzeit (reine Logik, getestet).
+    static func canSave(_ species: FishSpecies?, photoLoading: Bool, asksWhen: Bool) -> Bool {
+        species != nil && !photoLoading && !asksWhen
+    }
+
     private func save() {
-        guard let species else { return }
+        guard let species, Self.canSave(species, photoLoading: photoLoading, asksWhen: asksWhen) else { return }
         let record = length > 0 && CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Self.makeCatch(species: species, region: region, lengthCm: length, bait: bait, rig: rig, water: water, note: note,
                                   released: released, photo: photo, date: date)
-        if let stamp { item.store(photoPlace: CatchMoment.place(from: stamp, for: date)) }
+        if let stamp { item.store(photoPlace: CatchMoment.place(from: stamp, for: date), zone: stamp.zone) }
         do {
             try CatchStore.add(item, to: context)
         } catch {

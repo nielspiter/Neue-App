@@ -398,39 +398,49 @@ enum CatchTable {
 
     private static func half(_ value: Double, _ rule: FloatingPointRoundingRule) -> Double { (value * 2).rounded(rule) / 2 }
 
-    /// Kurzes Urteil unter der Art, nur wenn der Fisch nach der Tabelle hätte zurück müssen und trotzdem entnommen wurde.
+    /// Kurzes Urteil unter der Art, nur wenn der Fisch entnommen wurde, obwohl er nach der Tabelle hätte zurück müssen oder die Art noch
+    /// nicht bestätigt ist.
     static func note(_ verdict: Verdict, released: Bool) -> String? {
-        guard !released, verdict.suggestsRelease else { return nil }
+        guard !released else { return nil }
+        if verdict == .confirmSpecies { return Verdict.confirmSpecies.title }
+        guard verdict.suggestsRelease else { return nil }
         return T("stamp.\(verdict.rawValue)")
     }
 
     /// „Heute, 09:12“, an anderen Tagen „So., 7. Juni, 20:34“ (reine Logik, getestet).
-    static func whenText(_ date: Date, now: Date = FangClock.now, calendar: Calendar = .current) -> String {
-        let time = timeText(date)
+    static func whenText(_ date: Date, now: Date = FangClock.now, calendar: Calendar = WaterTime.calendar) -> String {
+        let time = timeText(date, calendar: calendar)
         if calendar.isDate(date, inSameDayAs: now) { return T("calendar.today", time).glued }
         var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.wide)
         if !calendar.isDate(date, equalTo: now, toGranularity: .year) { style = style.year() }
-        return date.formatted(style.locale(FangLanguage.locale)) + ", " + time
+        return date.formatted(style.locale(FangLanguage.locale).local(calendar)) + ", " + time
     }
 
     /// Tag und Monat, bleiben beim Umbruch zusammen.
-    static func dayText(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)).glued
+    static func dayText(_ date: Date, calendar: Calendar = WaterTime.calendar) -> String {
+        date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale).local(calendar)).glued
     }
 
     /// „13. Juni“, aus einem anderen Jahr mit Jahr.
-    static func shortDay(_ date: Date, now: Date = FangClock.now, calendar: Calendar = .current) -> String {
-        guard !calendar.isDate(date, equalTo: now, toGranularity: .year) else { return dayText(date) }
-        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)).glued
+    static func shortDay(_ date: Date, now: Date = FangClock.now, calendar: Calendar = WaterTime.calendar) -> String {
+        guard !calendar.isDate(date, equalTo: now, toGranularity: .year) else { return dayText(date, calendar: calendar) }
+        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale).local(calendar)).glued
     }
 
-    static func timeText(_ date: Date) -> String {
-        date.formatted(.dateTime.hour().minute().locale(FangLanguage.locale))
+    static func timeText(_ date: Date, calendar: Calendar = WaterTime.calendar) -> String {
+        date.formatted(.dateTime.hour().minute().locale(FangLanguage.locale).local(calendar))
     }
 
     /// Angaben mit Komma, leere Teile fallen weg: „09:12, Loisach“ (reine Logik, getestet).
     static func list(_ parts: String...) -> String {
         parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+extension View {
+    /// Tag und Uhrzeit in einem `DatePicker` stehen in der Ortszeit des Gewässers.
+    func localTime(_ calendar: Calendar) -> some View {
+        environment(\.timeZone, calendar.timeZone).environment(\.calendar, calendar)
     }
 }
 

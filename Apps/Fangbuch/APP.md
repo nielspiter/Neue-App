@@ -17,7 +17,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, Rot `#D5302F` nur bei Unterschreitung, Schonzeit und Löschen, immer mit Wort; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen
-- **Fangkarte mit Lineal:** oben die Antwort mit dem Kreuz daneben, dann das eigene Foto als Hauptbild mit Strichen an Maul und Schwanzende, dem Schonmaß als Linie bis vor die Ziffern des Maßbands und der Schätzspanne als grauem Band, darunter Art und Länge; liegen die Enden nicht im Bild, stattdessen die Zeichnung am Lineal (Antippen ändert die Art oder misst nach, bei Schätzung „Nachmessen“ als Knopf), darunter die Zeile „Schonzeit und Quelle“ zum Aufklappen (der Vorbehalt „nicht amtlich bestätigt“ steht immer direkt unter der Antwort, bei Verbot und Warnung alles offen), Gewässer und Köder; Verbleib direkt umschaltbar. Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`). Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
+- **Fangkarte mit Lineal:** oben die Antwort mit dem Kreuz daneben, dann das eigene Foto als Hauptbild mit Strichen an Maul und Schwanzende, dem Schonmaß als Linie bis vor die Ziffern des Maßbands und der Schätzspanne als grauem Band, darunter Art und Länge; liegen die Enden nicht im Bild, stattdessen die Zeichnung am Lineal (Antippen ändert die Art oder misst nach, bei Schätzung „Nachmessen“ als Knopf), unter der Antwort genau eine Zeile, unter Foto und Name immer sichtbar der Vorbehalt „nicht amtlich bestätigt“ mit „Beim Amt prüfen“, bei Verbot und Warnung alles offen, Gewässer und Köder; Verbleib direkt umschaltbar. Merkmale, Verwechslung und Umgang auf dem Blatt zur Art (`SpeciesSheet`). Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
   Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst die Antwort für den Fangtag („Laut Tabelle über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
   immer „Tabelle Bayern, nicht amtlich bestätigt“, solange der Eintrag unbelegt ist. Liegt eine geschätzte
   Spanne ganz über dem Schonmaß, heißt es „Geschätzt über dem Schonmaß“ mit „Vor dem Mitnehmen nachmessen“. Fälle: über dem Schonmaß, wohl darüber, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
@@ -77,7 +77,10 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 
 ## Besonderheiten
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
-- Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist.
+- Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist. Uhrzeiten, Nacht,
+  Beißzeiten und Angeltage rechnen ebenso in der Ortszeit des Gewässers (`WaterTime`, je Fang `Catch.clock`).
+- Verwechslungsarten aus der festen Liste geben nur einen Hinweis und „Art bestätigen“, nie ein Verbot und nie Entwarnung. Nur eine von der
+  Auswertung selbst genannte Art bindet das Urteil.
 - Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
 - Das Originalfoto bleibt zum Fang gespeichert.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).

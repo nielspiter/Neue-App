@@ -52,6 +52,10 @@
 "plan.cta" = "Open my logbook";
 "paywall.headline" = "Species and length from the photo";
 "paywall.sub" = "Up to %d catches a day, %d a month. Logbook, records and rules table always stay free.";
+"paywall.free" = "Logbook, records and rules table stay free.";
+"paywall.limits" = "Up to %d catches a day, %d a month.";
+"paywall.limits.trial" = "During the trial %d a day, %d in total.";
+"paywall.large" = "Up to %d catches a day by photo. The logbook stays free.";
 "scan.title" = "Catch";
 "scan.button" = "Photograph catch";
 "scan.tip.1" = "Lay the fish flat on its side, the whole fish must be visible.";
@@ -215,6 +219,7 @@
 "verdict.protected" = "Protected all year";
 "verdict.confirmSpecies" = "Confirm species";
 "verdict.confirmSpecies.d" = "The rule only fits once the species is right. Tap the name of the species and confirm or change it.";
+"verdict.confirmSpecies.short" = "Only then is the rule right.";
 "verdict.checkArea" = "Please check your water";
 "verdict.checkArea.d" = "A stricter rule applies only in certain waters.";
 "verdict.notVerified" = "Rules not checked";
@@ -441,12 +446,12 @@
 "delete.failed.title" = "Not deleted";
 "delete.failed.body" = "Deleting did not work, your catches are still there. Please try again.";
 "manual.photo.failed" = "The picture could not be loaded. Please choose another one.";
+"photo.loading" = "Loading photo";
 "rules.table.unproven" = "Not officially confirmed yet. The official text applies: %@";
 "calendar.noSeason.table" = "no closed season in the table";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d of your %d catches.";
-"bite.honest" = "Counted from your catches, not a forecast.";
 "bite.hour.unit" = "h";
 "bite.legend" = "Each dot is one catch.";
 "bite.night.range" = "Grey is night, %@ to %@.";
@@ -457,7 +462,6 @@
 "goal.open" = "still open";
 "goal.record" = "Beat your own record for a species";
 "goal.release" = "Release ten fish";
-"log.entry" = "Entry";
 "manual.empty.title" = "Which fish was it?";
 "me.records.short" = "Records";
 "measure.less" = "Half a centimetre less";
@@ -467,6 +471,7 @@
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Now";
+"bite.sun" = "Sun %@ to %@";
 "calendar.others" = "Other species";
 "common.back" = "Back";
 "demo.water.club" = "Club pond";
@@ -495,9 +500,9 @@
 "me.shoal.latest" = "On the ruler: the last %d";
 "measure.apply.empty" = "Enter the length";
 "measure.asEstimate" = "Save as an estimate";
-"measure.counts" = "Only measured catches count as records.";
 "measure.fromPhoto" = "Estimated from the photo";
-"measure.how" = "Drag the round handle or tap minus and plus.";
+"measure.drag" = "Drag the line to the tip of the tail.";
+"measure.noRecord" = "Doesn't count as a record";
 "measure.none" = "Save without a length";
 "measure.span" = "%@ to %@";
 "measure.tap" = "Tap the number to type it in.";
@@ -520,8 +525,10 @@
 "pay.trial.short.few" = "%d days free";
 "pay.year" = "%@ a year";
 "record.new" = "New record";
+"record.word" = "Record";
 "records.only" = "Only measured by you";
 "result.species.confirm.named" = "Correct: %@";
+"species.notAll" = "The app does not know every protected species. If your fish looks different, ask someone and release it if in doubt.";
 "result.species.other" = "Other species";
 "saved.first" = "First catch: %@";
 "saved.record" = "New record: %@";
@@ -566,22 +573,19 @@
 "verdict.season.day" = "Closed season on the day of the catch, until %@";
 "verdict.season.line.today" = "No closed season today (%@)";
 "verdict.season.line.day" = "No closed season on the day of the catch (%@)";
+"verdict.today.none" = "No closed season today";
+"verdict.day.none" = "No closed season on the day of the catch";
 "verdict.noRules" = "No minimum size, no closed season";
 "verdict.noSize.short" = "No minimum size";
 "verdict.above.guess" = "Estimated above the minimum size";
 "verdict.guess.note" = "Measure before you keep it.";
 "saved.before.short" = "Before: %@";
 "saved.measured.short" = "Measured and logged by you";
-"paywall.benefit" = "Take a photo instead of typing: Finmetra fills in species and length for you.";
 "verdict.above.club" = "Above the size in your own rule";
-"bite.sunrise" = "Sunrise %@";
-"bite.sunset" = "Sunset %@";
 "verdict.above.short" = "Above the minimum size";
 "verdict.above.guess.short" = "Likely above the minimum size";
-"verdict.by.table" = "Per the table";
-"verdict.by.guess" = "Estimated";
-"verdict.fold" = "Closed season and source";
-"verdict.fold.open" = "Shows the closed season and official source";
+"verdict.fold" = "Minimum size and closed season";
+"verdict.fold.open" = "Shows the minimum size and closed season";
 "verdict.fold.close" = "Hides the details";
 "core.unavailable" = "Not possible right now, nothing was sent. You can log the catch without a photo.";
 "scan.library" = "Photo from library";
@@ -593,5 +597,6 @@
 "when.photo" = "Time from the photo";
 "when.photo.place" = "Time and approximate place from the photo";
 "verdict.lookalike.closed" = "Could also be %@, and the table says that species is protected right now.";
+"verdict.lookalike.area" = "Easily confused and currently protected in certain waters: %@.";
 "bite.insight.tie" = "Most of your catches, equally often: %@. Based only on your own entries.";
 "records.bait.tie" = "Your most successful baits so far, tied: %@.";

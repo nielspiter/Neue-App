@@ -52,6 +52,10 @@
 "plan.cta" = "Mijn logboek openen";
 "paywall.headline" = "Soort en lengte uit de foto";
 "paywall.sub" = "Tot %d vangsten per dag, %d per maand. Logboek, records en regeltabel blijven altijd gratis.";
+"paywall.free" = "Logboek, records en regeltabel blijven gratis.";
+"paywall.limits" = "Tot %d vangsten per dag, %d per maand.";
+"paywall.limits.trial" = "In de proefperiode %d per dag, %d in totaal.";
+"paywall.large" = "Tot %d vangsten per dag via foto. Het logboek blijft gratis.";
 "scan.title" = "Vangst";
 "scan.button" = "Vangst fotograferen";
 "scan.tip.1" = "Leg de vis plat op zijn zij, de hele vis moet zichtbaar zijn.";
@@ -215,6 +219,7 @@
 "verdict.protected" = "Het hele jaar beschermd";
 "verdict.confirmSpecies" = "Soort bevestigen";
 "verdict.confirmSpecies.d" = "De regel klopt pas met de juiste soort. Tik op de naam van de soort en bevestig of wijzig hem.";
+"verdict.confirmSpecies.short" = "Pas dan klopt de regel.";
 "verdict.checkArea" = "Controleer je water";
 "verdict.checkArea.d" = "Een strengere regel geldt alleen in bepaalde wateren.";
 "verdict.notVerified" = "Regels niet gecontroleerd";
@@ -441,12 +446,12 @@
 "delete.failed.title" = "Niet verwijderd";
 "delete.failed.body" = "Verwijderen is niet gelukt, je vangsten zijn er nog. Probeer het opnieuw.";
 "manual.photo.failed" = "De afbeelding kon niet worden geladen. Kies een andere.";
+"photo.loading" = "Foto wordt geladen";
 "rules.table.unproven" = "Nog niet officieel bevestigd. De officiële tekst geldt: %@";
 "calendar.noSeason.table" = "geen gesloten tijd in de tabel";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d van je %d vangsten.";
-"bite.honest" = "Geteld uit je vangsten, geen voorspelling.";
 "bite.hour.unit" = "uur";
 "bite.legend" = "Elke stip is een vangst.";
 "bite.night.range" = "Grijs is nacht, %@ tot %@.";
@@ -457,7 +462,6 @@
 "goal.open" = "nog open";
 "goal.record" = "Je eigen record van een soort verbeteren";
 "goal.release" = "Tien vissen terugzetten";
-"log.entry" = "Invoer";
 "manual.empty.title" = "Welke vis was het?";
 "me.records.short" = "Records";
 "measure.less" = "Een halve centimeter minder";
@@ -467,6 +471,7 @@
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Nu";
+"bite.sun" = "Zon %@ tot %@";
 "calendar.others" = "Andere soorten";
 "common.back" = "Terug";
 "demo.water.club" = "Clubvijver";
@@ -495,9 +500,9 @@
 "me.shoal.latest" = "Aan de liniaal: de laatste %d";
 "measure.apply.empty" = "Vul de lengte in";
 "measure.asEstimate" = "Als schatting opslaan";
-"measure.counts" = "Alleen gemeten vangsten tellen als record.";
 "measure.fromPhoto" = "Geschat uit de foto";
-"measure.how" = "Sleep de ronde greep of tik op min en plus.";
+"measure.drag" = "Sleep de lijn naar het einde van de staart.";
+"measure.noRecord" = "Telt niet als record";
 "measure.none" = "Zonder lengte opslaan";
 "measure.span" = "%@ tot %@";
 "measure.tap" = "Tik op het getal om het in te typen.";
@@ -520,8 +525,10 @@
 "pay.trial.short.few" = "%d dagen gratis";
 "pay.year" = "%@ per jaar";
 "record.new" = "Nieuw record";
+"record.word" = "Record";
 "records.only" = "Alleen zelf gemeten";
 "result.species.confirm.named" = "Klopt: %@";
+"species.notAll" = "De app kent niet alle beschermde soorten. Ziet je vis er anders uit, vraag het na en zet hem bij twijfel terug.";
 "result.species.other" = "Andere soort";
 "saved.first" = "Eerste vangst: %@";
 "saved.record" = "Nieuw record: %@";
@@ -566,22 +573,19 @@
 "verdict.season.day" = "Gesloten tijd op de vangstdag, tot en met %@";
 "verdict.season.line.today" = "Vandaag geen gesloten tijd (%@)";
 "verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
+"verdict.today.none" = "Vandaag geen gesloten tijd";
+"verdict.day.none" = "Op de vangstdag geen gesloten tijd";
 "verdict.noRules" = "Geen minimummaat, geen gesloten tijd";
 "verdict.noSize.short" = "Geen minimummaat";
 "verdict.above.guess" = "Naar schatting boven de minimummaat";
 "verdict.guess.note" = "Meet na voordat je hem meeneemt.";
 "saved.before.short" = "Hiervoor: %@";
 "saved.measured.short" = "Zelf gemeten en genoteerd";
-"paywall.benefit" = "Een foto in plaats van typen: Finmetra vult soort en lengte voor je in.";
 "verdict.above.club" = "Boven de maat van je eigen regel";
-"bite.sunrise" = "Zonsopkomst %@";
-"bite.sunset" = "Zonsondergang %@";
 "verdict.above.short" = "Boven de minimummaat";
 "verdict.above.guess.short" = "Waarschijnlijk boven de minimummaat";
-"verdict.by.table" = "Volgens de tabel";
-"verdict.by.guess" = "Geschat";
-"verdict.fold" = "Gesloten tijd en bron";
-"verdict.fold.open" = "Toont de gesloten tijd en de officiële bron";
+"verdict.fold" = "Minimummaat en gesloten tijd";
+"verdict.fold.open" = "Toont de minimummaat en de gesloten tijd";
 "verdict.fold.close" = "Verbergt de details";
 "core.unavailable" = "Nu niet mogelijk, er is niets verstuurd. Je kunt de vangst zonder foto noteren.";
 "scan.library" = "Foto uit bibliotheek";
@@ -593,5 +597,6 @@
 "when.photo" = "Tijd uit de foto";
 "when.photo.place" = "Tijd en geschatte plaats uit de foto";
 "verdict.lookalike.closed" = "Kan ook %@ zijn, en die soort is volgens de tabel nu beschermd.";
+"verdict.lookalike.area" = "Makkelijk te verwarren en nu beschermd in bepaalde wateren: %@.";
 "bite.insight.tie" = "De meeste van je vangsten, even vaak: %@. Alleen gebaseerd op je eigen invoer.";
 "records.bait.tie" = "Je succesvolste azen tot nu toe, gelijk: %@.";

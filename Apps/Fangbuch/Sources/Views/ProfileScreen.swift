@@ -56,7 +56,7 @@ struct ProfileScreen: View {
 
     /// Monat des ersten Fangs („April 2026“), ohne Fänge `nil`.
     static func since(_ catches: [Catch]) -> String? {
-        catches.map(\.date).min()?.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
+        catches.map(\.date).min()?.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale).local(WaterTime.calendar))
     }
 
     /// „11 am Lineal, 1 ohne Länge“: warum weniger Fische hängen, als oben gezählt sind. Hängen alle da, `nil` (reine Logik, getestet).

@@ -134,7 +134,9 @@ final class LieferstandTests: XCTestCase {
                     "profile.section.targets", "rules.unproven", "rules.table.unproven", "verdict.above",
                     "verdict.noGuarantee", "verdict.noSize", "verdict.confirmSpecies.d", "verdict.noSize.short", "verdict.noRules",
                     "verdict.above.club", "verdict.above.guess", "verdict.guess.note", "verdict.season.today", "verdict.season.day", "verdict.season.today.none",
-                    "verdict.season.day.none", "verdict.season.line.today", "verdict.season.line.day", "verdict.unproven", "paywall.benefit"]
+                    "verdict.season.day.none", "verdict.season.line.today", "verdict.season.line.day", "verdict.unproven", "paywall.free",
+                    "verdict.today.none", "verdict.day.none", "verdict.confirmSpecies.short", "verdict.lookalike.closed",
+                    "verdict.lookalike.area", "species.notAll"]
         for (language, words) in forbidden {
             defaults.set(language, forKey: FangLanguage.key)
             for key in keys {

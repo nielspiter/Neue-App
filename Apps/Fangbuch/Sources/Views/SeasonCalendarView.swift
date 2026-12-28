@@ -102,7 +102,7 @@ struct SeasonCalendarView: View {
     }
 
     private var todayText: String {
-        now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
+        now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale).local(RuleCheck.calendar))
     }
 
     /// Eine Art: Name, rechts der Stand heute, darunter das Jahr als Bahn, Schonzeit und Mindestmaß. Farbe nur, wenn heute etwas zu beachten ist.

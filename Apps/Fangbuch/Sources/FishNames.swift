@@ -64,6 +64,7 @@ enum FishNames {
             "Anguille européenne|Anguille d'Europe|Anguila europea|Anguilla europea|Enguia-europeia|Europese paling",
             "Europese aal|Węgorz europejski"],
         .burbot: ["Quappe|Rutte|Burbot|Lotte|Lota|Bottatrice|Kwabaal|Miętus|Lota lota|Trüsche|Aalrutte|Aalquappe|Lotte de rivière",
+            "Lote de rivière",
             "Lote|Lota de río|Miętus pospolity"],
         .brown_trout: ["Bachforelle|Brown trout|Truite fario|Trucha común|Trota fario|Truta-de-rio|Beekforel|Pstrąg potokowy",
             "Salmo trutta fario|Truite commune|Truite de rivière|Trucha de río|Trucha fario|Trota di torrente",
@@ -71,7 +72,8 @@ enum FishNames {
         .rainbow_trout: ["Regenbogenforelle|Rainbow trout|Truite arc-en-ciel|Trucha arcoíris|Trota iridea|Truta-arco-íris|Regenboogforel",
             "Pstrąg tęczowy|Oncorhynchus mykiss|Salmo gairdneri|Regenbogner|Trucha arco iris"],
         .lake_trout: ["Seeforelle|Lake trout|Truite de lac|Trucha de lago|Trota lacustre|Truta-de-lago|Meerforel|Pstrąg jeziorowy",
-            "Salmo trutta lacustris|Salmo trutta f. lacustris|Truite lacustre|Trucha lacustre|Trota di lago|Truta-lacustre"],
+            "Salmo trutta lacustris|Salmo trutta f. lacustris|Truite lacustre|Trucha lacustre|Trota di lago|Truta-lacustre",
+            "Troć jeziorowa"],
         .sea_trout: ["Meerforelle|Sea trout|Truite de mer|Trucha marina|Trota di mare|Truta-marisca|Zeeforel|Troć wędrowna",
             "Salmo trutta trutta|Trucha de mar|Reo|Trota marina|Truta-do-mar|Truta-marinha|Troć"],
         .brook_trout: ["Bachsaibling|Brook trout|Saumon de fontaine|Salvelino|Salmerino di fonte|Truta-de-fonte|Bronforel",
@@ -79,7 +81,7 @@ enum FishNames {
             "Trucha de fontana|Salvelino de fontana|Salmerino di fontana|Salvelino-das-fontes|Beekridder"],
         .char: ["Seesaibling|Arctic char|Omble chevalier|Salvelino alpino|Salmerino alpino|Salvelino-ártico|Poolzalm|Golec",
             "Salvelinus alpinus|Salvelinus umbla|Rötel|Arctic charr|Omble de l'Arctique|Trucha alpina|Trucha ártica",
-            "Truta-ártica|Trekzalm|Golec zwyczajny|Palia alpejska"],
+            "Truta-ártica|Trekzalm|Golec zwyczajny|Palia alpejska|Palia"],
         .grayling: ["Äsche|Grayling|Ombre commun|Tímalo|Temolo|Vlagzalm|Lipień|Thymallus thymallus|Europäische Äsche",
             "European grayling|Ombre|Ombre de rivière|Tímalo europeo|Temolo europeo|Peixe-sombra|Lipień pospolity"],
         .huchen: ["Huchen|Huchon|Salmón del Danubio|Salmone del Danubio|Salmão-do-Danúbio|Donauzalm|Głowacica|Hucho hucho",
@@ -98,7 +100,7 @@ enum FishNames {
         .crucian_carp: ["Karausche|Crucian carp|Carassin|Carpín|Carassio|Kroeskarper|Karaś pospolity|Carassius carassius|Carassin commun",
             "Carpín común|Carpín de Europa|Carassio comune|Pimpão-comum|Karaś|Karaś złocisty"],
         .prussian_carp: ["Giebel|Prussian carp|Carassin argenté|Carpín plateado|Carassio gibelio|Carassio-prateado|Karaś srebrzysty",
-            "Carassius gibelio|Silberkarausche|Gibel carp|Carassin gibèle|Carpín de Prusia"],
+            "Carassius gibelio|Silberkarausche|Gibel carp|Carassin gibèle|Carpín de Prusia|Carpe prussienne"],
         .tench: ["Schleie|Tench|Tanche|Tenca|Tinca|Zeelt|Lin|Tinca tinca|Schlei|Doctor fish|Tanche commune|Tenca europea",
             "Tinca comune|Tenca-comum|Lin pospolity"],
         .bream: ["Brachse|Blei|Common bream|Brème commune|Brema común|Abramide|Brema|Brasem|Leszcz|Abramis brama|Brachsen|Brasse",
@@ -110,7 +112,7 @@ enum FishNames {
         .rudd: ["Rotfeder|Rudd|Rotengle|Gardí|Scardola|Escardinho|Rietvoorn|Wzdręga|Scardinius erythrophthalmus|Common rudd",
             "Rotengle commun|Gardon rouge|Escardino|Rutilo de aletas rojas|Scardola europea|Ruisvoorn"],
         .chub: ["Döbel|Aitel|Chub|Chevesne|Cacho|Cavedano|Escalo|Kopvoorn|Kleń|Squalius cephalus|Leuciscus cephalus|Alet|Dickkopf",
-            "European chub|Chevaine|Chevesne commun|Chevaine commun|Cacho europeo|Cavedano europeo|Meun|Kleń pospolity"],
+            "Cacho plateado|European chub|Chevaine|Chevesne commun|Chevaine commun|Cacho europeo|Cavedano europeo|Meun|Kleń pospolity"],
         .ide: ["Aland|Nerfling|Ide|Ide mélanote|Id|Ido|Winde|Jaź|Leuciscus idus|Orfe|Goldorfe|Orf|Golden orfe|Ide dorée",
             "Ido mélanote"],
         .dace: ["Hasel|Dace|Vandoise|Leucisco|Leuciscus|Serpeling|Jelec|Leuciscus leuciscus|Häsling|Common dace|Vandoise commune",
@@ -140,18 +142,18 @@ enum FishNames {
 }
 
 /// Arten, die im Foto leicht verwechselt werden, als feste Liste der App. Sie gilt immer mit, auch wenn die Auswertung keine nennt:
-/// Ist eine davon gerade geschont, gibt es bis zur Bestätigung der Art keine Entwarnung.
+/// Ist eine davon gerade geschont, auch nur in bestimmten Gewässern, steht das bis zur Bestätigung der Art als Hinweis da.
 extension FishSpecies {
     var lookalikes: [FishSpecies] {
         switch self {
-        case .brown_trout: return [.sea_trout, .lake_trout, .rainbow_trout, .salmon, .brook_trout]
-        case .rainbow_trout: return [.brown_trout, .sea_trout, .lake_trout, .brook_trout, .salmon]
+        case .brown_trout: return [.sea_trout, .lake_trout, .rainbow_trout, .salmon, .huchen, .brook_trout]
+        case .rainbow_trout: return [.brown_trout, .sea_trout, .lake_trout, .brook_trout, .salmon, .huchen]
         case .lake_trout: return [.brown_trout, .sea_trout, .rainbow_trout, .salmon, .huchen, .char]
         case .sea_trout: return [.salmon, .brown_trout, .lake_trout, .rainbow_trout]
         case .salmon: return [.sea_trout, .lake_trout, .brown_trout, .rainbow_trout, .huchen]
         case .brook_trout: return [.char, .brown_trout, .rainbow_trout]
         case .char: return [.brook_trout, .lake_trout, .brown_trout]
-        case .huchen: return [.lake_trout, .brown_trout, .salmon]
+        case .huchen: return [.lake_trout, .brown_trout, .rainbow_trout, .salmon]
         case .grayling: return [.whitefish, .nase, .dace]
         case .whitefish: return [.grayling]
         case .carp: return [.crucian_carp, .prussian_carp]

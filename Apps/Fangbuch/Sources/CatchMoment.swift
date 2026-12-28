@@ -13,24 +13,42 @@ struct PhotoStamp: Equatable {
     var date: Date?
     /// Auf etwa einen Kilometer gerundet wie jeder Ort der App.
     var place: Place?
+    /// Zeitzone der Kamera, wenn sie in der Datei steht.
+    var zone: TimeZone?
 
     static let none = PhotoStamp()
 
-    static func read(from data: Data, now: Date = .now, timeZone: TimeZone = .current) -> PhotoStamp {
+    static func read(from data: Data, now: Date = .now, timeZone: TimeZone? = nil) -> PhotoStamp {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let all = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else { return .none }
         let exif = all[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
         let gps = all[kCGImagePropertyGPSDictionary] as? [CFString: Any] ?? [:]
-        return PhotoStamp(
-            date: date(original: exif[kCGImagePropertyExifDateTimeOriginal] as? String,
-                       offset: exif[kCGImagePropertyExifOffsetTimeOriginal] as? String, now: now, timeZone: timeZone),
-            place: place(latitude: gps[kCGImagePropertyGPSLatitude] as? Double, latitudeRef: gps[kCGImagePropertyGPSLatitudeRef] as? String,
-                         longitude: gps[kCGImagePropertyGPSLongitude] as? Double, longitudeRef: gps[kCGImagePropertyGPSLongitudeRef] as? String))
+        let spot = place(latitude: gps[kCGImagePropertyGPSLatitude] as? Double, latitudeRef: gps[kCGImagePropertyGPSLatitudeRef] as? String,
+                         longitude: gps[kCGImagePropertyGPSLongitude] as? Double, longitudeRef: gps[kCGImagePropertyGPSLongitudeRef] as? String)
+        let offset = exif[kCGImagePropertyExifOffsetTimeOriginal] as? String
+        let taken = date(original: exif[kCGImagePropertyExifDateTimeOriginal] as? String, offset: offset, now: now,
+                         timeZone: timeZone ?? localZone(spot))
+        return PhotoStamp(date: taken, place: spot, zone: taken == nil ? nil : zone(offset))
+    }
+
+    /// Ohne Zeitzone in der Datei zeigt die Kamera die Ortszeit am Wasser.
+    static func localZone(_ place: Place?) -> TimeZone {
+        guard let place, !WaterTime.isCentral(latitude: place.latitude, longitude: place.longitude) else { return WaterTime.calendar.timeZone }
+        return .current
+    }
+
+    /// „+02:00“ oder „-05:30“ als Zeitzone (getestet).
+    static func zone(_ offset: String?) -> TimeZone? {
+        guard let offset, let sign = offset.first, sign == "+" || sign == "-" else { return nil }
+        let parts = offset.dropFirst().split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2, parts[0] <= 14, parts[1] < 60 else { return nil }
+        let seconds = parts[0] * 3600 + parts[1] * 60
+        return TimeZone(secondsFromGMT: sign == "-" ? -seconds : seconds)
     }
 
     /// „2026:06:01 07:30:00“, mit Zeitzone der Kamera, wenn sie dabeisteht. Unlesbares, eine Zeit in der Zukunft und eine nie gestellte
     /// Kamera-Uhr ergeben `nil`: dann fragt die App.
-    static func date(original: String?, offset: String?, now: Date, timeZone: TimeZone = .current) -> Date? {
+    static func date(original: String?, offset: String?, now: Date, timeZone: TimeZone = WaterTime.calendar.timeZone) -> Date? {
         guard let original else { return nil }
         let format = DateFormatter()
         format.locale = Locale(identifier: "en_US_POSIX")
@@ -82,13 +100,18 @@ struct LibraryPhoto: Identifiable {
 
 /// Zeitpunkt des Fangs und woher er stammt. Reine Logik, getestet.
 struct CatchMoment: Equatable {
-    enum Source { case camera, justNow, photo, user }
+    /// `open`: Die Zeit ist noch unbekannt, so lange lässt sich nichts speichern.
+    enum Source { case camera, justNow, photo, user, open }
 
     var date: Date
     var source: Source
 
     /// Der Fang passiert gerade hier: Nur dann passen Standort und Wetter von jetzt zu ihm.
     var isHere: Bool { source == .camera || source == .justNow }
+    var isOpen: Bool { source == .open }
+
+    /// Bis zur Antwort rechnet die Karte mit heute, gespeichert wird das nie.
+    static func open(_ now: Date) -> CatchMoment { CatchMoment(date: now, source: .open) }
 
     /// `nil`: Die Zeit ist unbekannt, die App muss fragen.
     static func known(_ origin: PhotoOrigin, now: Date) -> CatchMoment? {
@@ -106,10 +129,19 @@ struct CatchMoment: Equatable {
     }
 }
 
+extension WaterTime {
+    /// Uhr eines Fangs, der noch nicht gespeichert ist: Ort und Zeitzone aus dem Foto, sonst die Region.
+    static func calendar(stamp: PhotoStamp?, date: Date, region: FishingRegion) -> Calendar {
+        let place = stamp.flatMap { CatchMoment.place(from: $0, for: date) }
+        let id = zoneID(latitude: place?.latitude, longitude: place?.longitude, region: region, there: (place == nil ? nil : stamp?.zone) ?? .current)
+        return calendar(zoneID: id, latitude: place?.latitude, longitude: place?.longitude, region: region)
+    }
+}
+
 extension Catch {
-    func store(photoPlace: PhotoStamp.Place?) {
+    func store(photoPlace: PhotoStamp.Place?, zone: TimeZone? = nil) {
         guard let photoPlace else { return }
-        store(place: photoPlace.coordinate)
+        store(place: photoPlace.coordinate, zone: zone)
         placeFromPhoto = true
     }
 }

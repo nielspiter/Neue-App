@@ -136,6 +136,8 @@ struct HangingScale: View {
     var isBelow = false
     /// Längen, die auf der Latte einen kräftigen Strich bekommen.
     var marks: [Double] = []
+    /// Beim Nachmessen steht das Schonmaß genau an seiner Linie: Eine Zehnerzahl, die ihm zu nahe käme, entfällt.
+    var yields = false
 
     /// Platz unter dem letzten Strich, damit seine Zahl nicht angeschnitten ist.
     static let foot: CGFloat = 10
@@ -181,13 +183,14 @@ struct HangingScale: View {
         var cm = step
         while cm <= top + 0.001 {
             // Nur auf dem Schonmaß selbst steht dessen fette Zahl statt der grauen.
-            if minSize <= 0 || abs(cm - minSize) > 0.01 {
+            if minSize <= 0 || abs(cm - minSize) * Double(scale) > (yields ? Double(digits) : 0.01) {
                 let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
                 context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(cm)), anchor: .trailing)
             }
             cm += step
         }
-        let spot = TapeMath.minimumSpot(line: CGFloat(minSize) * scale, step: CGFloat(step) * scale, gap: digits + 2)
+        let line = CGFloat(minSize) * scale
+        let spot = yields ? line : TapeMath.minimumSpot(line: line, step: CGFloat(step) * scale, gap: digits + 2)
         if minSize > 0, minSize <= top, let spot {
             let number = CatchTable.cmText(lengthCm: minSize, measured: true)
             let label = Text(number).font(.system(size: digits, weight: .semibold).monospacedDigit())
@@ -242,6 +245,8 @@ struct HangingFish: View {
     var namesMinimum = true
     /// Spanne der Schätzung, die zusätzlich zur eigenen Messung sichtbar bleibt (Nachmessen).
     var guess: ClosedRange<Double>? = nil
+    /// Siehe `HangingScale.yields`.
+    var yields = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -252,7 +257,7 @@ struct HangingFish: View {
         let edge = HangMath.edge(length: known, scale: scale, ratio: picture.ratio) + 10
         let below = TapeMath.isBelow(info, minSize: minSize)
         ZStack(alignment: .topLeading) {
-            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize, isBelow: below)
+            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize, isBelow: below, yields: yields)
             if known > 0, info.span == nil {
                 line(FangStyle.ink, 1, to: isShort ? edge : nil)
                     .offset(y: HangMath.zero + CGFloat(known) * scale - 0.5)
@@ -565,7 +570,7 @@ struct MeasureAgainButton: View {
 struct EditMark: View {
     var body: some View {
         Image(systemName: "pencil")
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(FangStyle.chartreuse)
             .accessibilityHidden(true)
     }
@@ -780,6 +785,10 @@ struct BigNumber: View {
 /// Länge eintragen: Minus, große Zahl, Plus. Die Zahl lässt sich antippen und tippen.
 struct LengthEntry: View {
     @Binding var value: Double
+    /// Vorschlag, der in Grau dasteht, solange nichts eingegeben ist; 0 = keiner. Er ist nie selbst der Wert: Erst Minus, Plus, Ziehen
+    /// oder Tippen macht daraus eine Eingabe.
+    var suggestion: Double = 0
+    var size: CGFloat = 88
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -803,16 +812,25 @@ struct LengthEntry: View {
         return min(max(next, 0.5), 250)
     }
 
+    /// Wert nach Minus oder Plus: von der eigenen Zahl aus, sonst vom Vorschlag. Ohne beides bleibt das Feld leer (reine Logik, getestet).
+    static func next(_ value: Double, suggestion: Double, up: Bool) -> Double {
+        let base = value > 0 ? value : suggestion
+        return base > 0 ? stepped(base, up: up) : 0
+    }
+
+    private var isReady: Bool { value > 0 || suggestion > 0 }
+
     var body: some View {
         HStack(spacing: 8) {
             stepButton("minus", up: false)
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                TextField("–", text: $text)
+                TextField(T("measure.title"), text: $text,
+                          prompt: Text(suggestion > 0 ? Self.format(suggestion) : "–").foregroundColor(FangStyle.sub))
                     .keyboardType(.decimalPad)
                     .focused($focused)
                     // „152,5“ ist breiter als „52“: kleiner, damit Minus und Plus am Seitenrand bleiben.
-                    .font(FangStyle.font(text.count > 3 ? 60 : (typeSize.isAccessibilitySize ? 76 : 88), .light))
+                    .font(FangStyle.font(text.count > 3 ? 60 : (typeSize.isAccessibilitySize ? min(76, size) : size), .light))
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .fixedSize()
@@ -851,11 +869,11 @@ struct LengthEntry: View {
         }
     }
 
-    /// Plus und Minus wirken erst, wenn eine Zahl dasteht: Aus dem leeren Feld wird nie durch Tippen auf Plus ein Messwert.
+    /// Plus und Minus wirken erst, wenn eine Zahl oder ein Vorschlag dasteht: Aus dem leeren Feld wird nie durch Tippen auf Plus ein Messwert.
     private func stepButton(_ symbol: String, up: Bool) -> some View {
         Button {
             Haptics.tick()
-            value = Self.stepped(value, up: up)
+            value = Self.next(value, suggestion: suggestion, up: up)
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 22, weight: .medium))
@@ -866,8 +884,8 @@ struct LengthEntry: View {
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
-        .disabled(value <= 0)
-        .opacity(value > 0 ? 1 : 0.4)
+        .disabled(!isReady)
+        .opacity(isReady ? 1 : 0.4)
         .accessibilityLabel(T(up ? "measure.more" : "measure.less"))
     }
 }

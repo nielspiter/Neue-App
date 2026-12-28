@@ -52,6 +52,10 @@
 "plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Art und Länge aus dem Foto";
 "paywall.sub" = "Bis zu %d Fänge am Tag, %d im Monat. Fangbuch, Rekorde und Regel-Tabelle bleiben immer gratis.";
+"paywall.free" = "Fangbuch, Rekorde und Regel-Tabelle bleiben gratis.";
+"paywall.limits" = "Bis zu %d Fänge am Tag, %d im Monat.";
+"paywall.limits.trial" = "In der Testzeit %d am Tag, zusammen %d.";
+"paywall.large" = "Bis zu %d Fänge am Tag per Foto. Fangbuch bleibt gratis.";
 "scan.title" = "Fang";
 "scan.button" = "Fang fotografieren";
 "scan.tip.1" = "Lege den Fisch flach und seitlich hin, der ganze Fisch muss zu sehen sein.";
@@ -215,6 +219,7 @@
 "verdict.protected" = "Ganzjährig geschont";
 "verdict.confirmSpecies" = "Art bestätigen";
 "verdict.confirmSpecies.d" = "Erst mit der richtigen Art stimmt die Regel. Tippe auf den Namen der Art und bestätige oder ändere sie.";
+"verdict.confirmSpecies.short" = "Erst dann stimmt die Regel.";
 "verdict.checkArea" = "Bitte Gewässer prüfen";
 "verdict.checkArea.d" = "Eine strengere Regel gilt nur in bestimmten Gewässern.";
 "verdict.notVerified" = "Regeln nicht geprüft";
@@ -441,12 +446,12 @@
 "delete.failed.title" = "Nicht gelöscht";
 "delete.failed.body" = "Das Löschen hat nicht geklappt, deine Fänge sind noch da. Bitte versuch es noch einmal.";
 "manual.photo.failed" = "Das Bild ließ sich nicht laden. Bitte wähle ein anderes.";
+"photo.loading" = "Foto wird geladen";
 "rules.table.unproven" = "Noch nicht amtlich bestätigt. Es gilt der amtliche Text: %@";
 "calendar.noSeason.table" = "keine Schonzeit in der Tabelle";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d von deinen %d Fängen.";
-"bite.honest" = "Gezählt aus deinen Fängen, keine Vorhersage.";
 "bite.hour.unit" = "Uhr";
 "bite.legend" = "Jeder Punkt ist ein Fang.";
 "bite.night.range" = "Grau ist Nacht, %@ bis %@.";
@@ -457,7 +462,6 @@
 "goal.open" = "noch offen";
 "goal.record" = "Den eigenen Rekord einer Art schlagen";
 "goal.release" = "Zehn Fische zurücksetzen";
-"log.entry" = "Eintrag";
 "manual.empty.title" = "Welcher Fisch war es?";
 "me.records.short" = "Rekorde";
 "measure.less" = "Einen halben Zentimeter weniger";
@@ -467,6 +471,7 @@
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Jetzt";
+"bite.sun" = "Sonne %@ bis %@";
 "calendar.others" = "Weitere Arten";
 "common.back" = "Zurück";
 "demo.water.club" = "Vereinsweiher";
@@ -495,9 +500,9 @@
 "me.shoal.latest" = "Am Lineal: die letzten %d";
 "measure.apply.empty" = "Länge eintragen";
 "measure.asEstimate" = "Als Schätzung speichern";
-"measure.counts" = "Nur Gemessenes zählt als Rekord.";
 "measure.fromPhoto" = "Aus dem Foto geschätzt";
-"measure.how" = "Zieh den runden Griff oder tippe auf Minus und Plus.";
+"measure.drag" = "Zieh die Linie ans Schwanzende.";
+"measure.noRecord" = "Zählt nicht als Rekord";
 "measure.none" = "Ohne Länge speichern";
 "measure.span" = "%@ bis %@";
 "measure.tap" = "Tippst du auf die Zahl, kannst du sie eingeben.";
@@ -520,8 +525,10 @@
 "pay.trial.short.few" = "%d Tage gratis";
 "pay.year" = "%@ im Jahr";
 "record.new" = "Neuer Rekord";
+"record.word" = "Rekord";
 "records.only" = "Nur selbst gemessen";
 "result.species.confirm.named" = "Stimmt: %@";
+"species.notAll" = "Die App kennt nicht alle geschützten Arten. Sieht dein Fisch anders aus, frag nach und setz ihn im Zweifel zurück.";
 "result.species.other" = "Andere Art";
 "saved.first" = "Erster Fang: %@";
 "saved.record" = "Neuer Rekord: %@";
@@ -566,22 +573,19 @@
 "verdict.season.day" = "Schonzeit am Fangtag, bis %@";
 "verdict.season.line.today" = "Heute keine Schonzeit (%@)";
 "verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
+"verdict.today.none" = "Heute keine Schonzeit";
+"verdict.day.none" = "Am Fangtag keine Schonzeit";
 "verdict.noRules" = "Kein Schonmaß, keine Schonzeit";
 "verdict.noSize.short" = "Kein Schonmaß";
 "verdict.above.guess" = "Geschätzt über dem Schonmaß";
 "verdict.guess.note" = "Vor dem Mitnehmen nachmessen.";
 "saved.before.short" = "Bisher %@";
 "saved.measured.short" = "Selbst gemessen und eingetragen";
-"paywall.benefit" = "Fotografieren statt tippen: Art und Länge trägt Finmetra für dich ein.";
 "verdict.above.club" = "Über dem Maß deiner eigenen Regel";
-"bite.sunrise" = "Sonnenaufgang %@";
-"bite.sunset" = "Sonnenuntergang %@";
 "verdict.above.short" = "Über dem Schonmaß";
 "verdict.above.guess.short" = "Wohl über dem Schonmaß";
-"verdict.by.table" = "Laut Tabelle";
-"verdict.by.guess" = "Geschätzt";
-"verdict.fold" = "Schonzeit und Quelle";
-"verdict.fold.open" = "Klappt Schonzeit und amtliche Stelle auf";
+"verdict.fold" = "Schonmaß und Schonzeit";
+"verdict.fold.open" = "Klappt Schonmaß und Schonzeit auf";
 "verdict.fold.close" = "Klappt die Angaben zu";
 "core.unavailable" = "Zurzeit nicht möglich, es wurde nichts verschickt. Du kannst den Fang ohne Foto eintragen.";
 "scan.library" = "Foto aus der Mediathek";
@@ -593,5 +597,6 @@
 "when.photo" = "Zeit aus dem Foto";
 "when.photo.place" = "Zeit und ungefährer Ort aus dem Foto";
 "verdict.lookalike.closed" = "Könnte auch %@ sein, und diese Art ist laut Tabelle gerade geschont.";
+"verdict.lookalike.area" = "Leicht zu verwechseln und gerade in bestimmten Gewässern geschont: %@.";
 "bite.insight.tie" = "Deine meisten Fänge, gleich oft: %@. Nur aus deinen eigenen Einträgen.";
 "records.bait.tie" = "Deine fängigsten Köder bisher, gleichauf: %@.";

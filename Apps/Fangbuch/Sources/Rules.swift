@@ -81,9 +81,7 @@ struct RegionTable {
     static func date(_ text: String, endOfDay: Bool) -> Date? {
         let parts = text.split(separator: ".").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
-        return calendar.date(from: DateComponents(year: parts[2], month: parts[1], day: parts[0],
+        return WaterTime.central.date(from: DateComponents(year: parts[2], month: parts[1], day: parts[0],
                                                   hour: endOfDay ? 23 : 0, minute: endOfDay ? 59 : 0))
     }
 
@@ -419,8 +417,10 @@ struct RuleOutcome: Equatable {
     var lookalike: FishSpecies? = nil
     /// Der verwendete Eintrag ist nicht am amtlichen Text belegt.
     var unproven = false
-    /// Verwechslungsart aus der festen Liste, die an diesem Tag geschont ist, obwohl die Auswertung sich der Art ziemlich sicher war.
+    /// Verwechslungsart aus der festen Liste, die an diesem Tag geschont ist: ein deutlicher Hinweis, kein Urteil.
     var mayBeClosed: FishSpecies? = nil
+    /// Verwechslungsarten aus der festen Liste, deren Schonzeit an diesem Tag nur in bestimmten Gewässern läuft.
+    var closedInArea: [FishSpecies] = []
     /// Die Art ist nur ein Vorschlag aus dem Foto. Dann gibt es weder Haken noch „Entnommen“ als Vorauswahl.
     var needsSpecies = false
 }
@@ -428,11 +428,7 @@ struct RuleOutcome: Equatable {
 enum RuleCheck {
     /// Schonzeiten gelten nach deutschem Kalendertag. Darum zählt die deutsche Zeit, auch wenn das iPhone gerade in einer anderen
     /// Zeitzone ist: Sonst bekäme ein Fang vom letzten Schontag im Urlaub plötzlich ein anderes Urteil.
-    static let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
-        return calendar
-    }()
+    static let calendar: Calendar = WaterTime.central
 
     /// Einordnung mit eigener Vereins- oder Gewässerregel: Die strengere Einordnung zählt.
     static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
@@ -546,9 +542,9 @@ enum RuleCheck {
 
     /// Art aus dem Foto: Solange der Nutzer sie nicht bestätigt hat ("confirmed"), gibt es nie eine Entwarnung, sondern "Art bestätigen"
     /// oder die strengere Einordnung, auch bei unbelegter Tabelle und wenn die Auswertung keine Verwechslungsart nennt.
-    /// Verwechslungsarten: die genannten (`alternatives`) mit jeder strengeren Regel, dazu die feste Liste der App
-    /// (`FishSpecies.lookalikes`), sobald eine davon geschützt ist oder Schonzeit hat. War sich die Auswertung ziemlich sicher ("high"),
-    /// nennt der Hinweis die geschonte Art aus der Liste, sonst gilt bis zur Bestätigung deren Regel.
+    /// Nennt die Auswertung selbst eine Verwechslungsart (`alternatives`), gilt bis zur Bestätigung deren strengere Regel. Die feste Liste
+    /// der App (`FishSpecies.lookalikes`) gibt dagegen nur den Hinweis, dass eine davon gerade geschont ist: Lachs und Meerforelle sind in
+    /// mehreren Ländern das ganze Jahr geschont, sonst stünde über jeder Bachforelle „Ganzjährig geschont“, und das liest bald niemand mehr.
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, water: String = "", club: ClubRule? = nil,
                          calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
@@ -562,25 +558,41 @@ enum RuleCheck {
         }
         let named = judged(alternatives)
         let closed = judged(species.lookalikes).filter { $0.outcome.verdict == .protected || $0.outcome.verdict == .closedSeason }
-        let binding = confidence == "high" ? named : named + closed
-        if let first = binding.min(by: { $0.outcome.verdict.strictness < $1.outcome.verdict.strictness }) {
-            return RuleOutcome(verdict: first.outcome.verdict, rule: first.outcome.rule, tableFound: first.outcome.tableFound,
-                               areaNote: first.outcome.areaNote, lookalike: first.species, unproven: first.outcome.unproven, needsSpecies: true)
+        let closedInArea = species.lookalikes.filter { other in
+            !closed.contains { $0.species == other } && hasAreaSeason(other, region: region, date: date, water: water, calendar: calendar)
         }
-        var open = primary
-        open.needsSpecies = true
-        open.mayBeClosed = closed.first?.species
-        // Ohne Regel bleibt „nicht geprüft“, ein Verbot und „knapp“ bleiben stehen. Alles andere wartet auf die Art.
-        let waits = primary.verdict == .legal || primary.verdict == .notVerified || primary.verdict == .measure
-        guard waits, primary.rule != nil || primary.verdict == .legal else { return open }
-        return RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote,
-                           unproven: primary.unproven, mayBeClosed: open.mayBeClosed, needsSpecies: true)
+        func hinted(_ base: RuleOutcome) -> RuleOutcome {
+            var open = base
+            open.needsSpecies = true
+            open.mayBeClosed = closed.first { $0.species != base.lookalike }?.species
+            open.closedInArea = closedInArea.filter { $0 != base.lookalike }
+            return open
+        }
+        if let first = named.min(by: { $0.outcome.verdict.strictness < $1.outcome.verdict.strictness }) {
+            return hinted(RuleOutcome(verdict: first.outcome.verdict, rule: first.outcome.rule, tableFound: first.outcome.tableFound,
+                                      areaNote: first.outcome.areaNote, lookalike: first.species, unproven: first.outcome.unproven))
+        }
+        // Ein Verbot bleibt stehen. „Knapp“ und „Gewässer prüfen“ warten auf die Art, sobald eine geschonte infrage kommt und die Auswertung
+        // sich nicht sicher war. Ohne Regel bleibt „nicht geprüft“, alles andere wartet immer auf die Art.
+        let isOpen = primary.verdict == .legal || primary.verdict == .notVerified || primary.verdict == .measure
+        let isDoubtful = confidence != "high" && !closed.isEmpty && !primary.verdict.suggestsRelease
+        guard isDoubtful || (isOpen && (primary.rule != nil || primary.verdict == .legal)) else { return hinted(primary) }
+        return hinted(RuleOutcome(verdict: .confirmSpecies, rule: primary.rule, tableFound: primary.tableFound, areaNote: primary.areaNote,
+                                  unproven: primary.unproven))
+    }
+
+    /// Läuft an diesem Tag eine Schonzeit dieser Art, die nur in bestimmten Gewässern gilt?
+    private static func hasAreaSeason(_ species: FishSpecies, region: FishingRegion, date: Date, water: String, calendar: Calendar) -> Bool {
+        guard let table = RulesTables.table(for: region), table.covers(date), let rule = table.rule(for: species) else { return false }
+        guard WaterScope.exclusion(water: water, region: region) == nil else { return false }
+        let day = MonthDay(date: date, calendar: calendar)
+        return rule.seasons.contains { $0.area != nil && $0.contains(day) }
     }
 
     /// Nächste Beginne und Enden von Schonzeiten für die Erinnerungen (ohne Gebiets-Sonderfälle). Nur belegte Einträge, und kein
     /// Termin nach dem Ablaufdatum der Tabelle: Ob die Regel dann noch gilt, wissen wir nicht.
     static func upcomingSeasonEvents(targets: [FishSpecies], region: FishingRegion, after now: Date,
-                                     calendar: Calendar = .current) -> [(id: String, date: Date, species: FishSpecies, starts: Bool)] {
+                                     calendar: Calendar = RuleCheck.calendar) -> [(id: String, date: Date, species: FishSpecies, starts: Bool)] {
         guard let table = RulesTables.table(for: region, now: now), let deadline = table.reviewDeadline else { return [] }
         var events: [(id: String, date: Date, species: FishSpecies, starts: Bool)] = []
         for species in targets {

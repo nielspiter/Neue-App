@@ -193,7 +193,7 @@ struct RecordShelves: View {
                         .font(FangStyle.font(17, .semibold))
                         .foregroundStyle(FangStyle.ink)
                         .wholeWords(record.name)
-                    Text(record.longestMeasured ? CatchTable.dayText(record.longestDate) : T("records.none"))
+                    Text(record.longestMeasured ? CatchTable.dayText(record.longestDate, calendar: record.clock) : T("records.none"))
                         .font(FangStyle.font(15))
                         .foregroundStyle(FangStyle.sub)
                         .fixedSize(horizontal: false, vertical: true)

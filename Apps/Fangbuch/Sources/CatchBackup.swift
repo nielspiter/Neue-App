@@ -36,6 +36,8 @@ struct CatchRecord: Codable, Equatable {
     /// Seit 28.12.2026. In älteren Sicherungen fehlen beide, sie bleiben darum lesbar.
     var placeFromPhoto: Bool?
     var autoDate: Date?
+    /// Fehlt in Sicherungen vor der Ortszeit des Gewässers; dann folgt sie aus Ort und Region.
+    var zoneID: String?
     var verdictRaw: String
     var analysisData: Data?
     var photo: Data?
@@ -67,6 +69,7 @@ struct CatchRecord: Codable, Equatable {
         longitude = item.longitude
         placeFromPhoto = item.placeFromPhoto
         autoDate = item.autoDate
+        zoneID = item.zoneID
         verdictRaw = item.verdictRaw
         analysisData = item.analysisData
         photo = item.photo
@@ -95,6 +98,7 @@ struct CatchRecord: Codable, Equatable {
         item.longitude = longitude
         item.placeFromPhoto = placeFromPhoto ?? false
         item.autoDate = autoDate
+        if let zoneID { item.zoneID = zoneID }
         item.analysisData = analysisData
         // Nicht das alte Urteil übernehmen, sondern mit der heutigen Tabelle neu rechnen.
         item.refreshVerdict()
@@ -185,12 +189,12 @@ enum CatchBackup {
     }
 
     /// Alle Fänge als Tabelle (CSV mit Semikolon, öffnet sich in Numbers und Excel). Ohne Koordinaten und ohne Fotos.
-    static func table(_ catches: [Catch], calendar: Calendar = .current) -> String {
+    static func table(_ catches: [Catch], calendar: Calendar? = nil) -> String {
         let head: [String] = [T("detail.date"), T("table.time"), T("table.species"), T("table.cm"), T("result.length.measured"),
                     T("result.log.water"), T("result.log.bait"), T("table.rig"), T("result.log.released"), T("catch.note"), "°C", "hPa"]
         var lines = [head.map(field).joined(separator: ";")]
         for item in catches.sorted(by: { $0.date < $1.date }) {
-            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
+            let parts = (calendar ?? item.clock).dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
             let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
             let time = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
             let row: [String] = [
@@ -247,7 +251,7 @@ struct BackupView: View {
 
     private enum Kind { case backup, table }
 
-    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var year = WaterTime.calendar.component(.year, from: .now)
     @State private var kind = Kind.backup
     @State private var document: ExportDocument?
     @State private var exporting = false

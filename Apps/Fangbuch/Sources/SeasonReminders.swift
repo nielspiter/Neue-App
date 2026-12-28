@@ -28,7 +28,7 @@ enum SeasonReminders {
             case .denied: return T("profile.reminders.denied")
             case .nothing: return T("reminder.nothing")
             case .planned(let count, let next):
-                return T("reminder.planned", count, next.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
+                return T("reminder.planned", count, next.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale).local(RuleCheck.calendar)))
             }
         }
     }

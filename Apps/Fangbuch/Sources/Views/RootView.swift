@@ -14,6 +14,8 @@ struct RootView: View {
     @State private var pickingLibrary = false
     @State private var pickedItem: PhotosPickerItem?
     @State private var libraryFailed = false
+    /// Das gewählte Foto kommt noch, z. B. aus iCloud; `nil` = es lädt keins.
+    @State private var libraryLoad: UUID?
     /// Auf „Heute“ geöffneter Fang (auch für Bildschirmfotos).
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
@@ -109,6 +111,7 @@ struct RootView: View {
             }
             // Ein neues Foto aus der Mediathek beginnt den Ablauf von vorn, sofort mit der Auswertung.
             .id(library?.id)
+            .overlay { if libraryLoad != nil { PhotoLoadingPage { libraryLoad = nil } } }
             .photosPicker(isPresented: $pickingLibrary, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
             .onChange(of: pickedItem) { _, item in loadLibrary(item) }
             .alert(T("scan.library.failed"), isPresented: $libraryFailed) { Button(T("common.close"), role: .cancel) {} }
@@ -131,6 +134,7 @@ struct RootView: View {
         }
         library = nil
         pickedItem = nil
+        libraryLoad = nil
         showScan = true
     }
 
@@ -138,12 +142,17 @@ struct RootView: View {
     private func loadLibrary(_ item: PhotosPickerItem?) {
         guard let item else { return }
         pickedItem = nil
+        let load = UUID()
+        libraryLoad = load
         Task { @MainActor in
-            guard let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) else {
+            let data = try? await item.loadTransferable(type: Data.self)
+            // Abgebrochen, geschlossen oder schon ein anderes Foto gewählt.
+            guard showScan, libraryLoad == load else { return }
+            libraryLoad = nil
+            guard let data, let image = ImagePrep.downsampled(data: data) else {
                 libraryFailed = true
                 return
             }
-            guard showScan else { return }
             library = LibraryPhoto(image: image, stamp: PhotoStamp.read(from: data))
         }
     }
@@ -350,7 +359,7 @@ enum ScreenshotSupport {
         badges.justUnlocked = nil
     }
 
-    static func demoCatch(_ sample: Sample, calendar: Calendar = .current) -> Catch {
+    static func demoCatch(_ sample: Sample, calendar: Calendar = WaterTime.central) -> Catch {
         let day = calendar.date(byAdding: .day, value: -sample.daysBack, to: FangClock.now) ?? FangClock.now
         let date = calendar.date(bySettingHour: sample.hour, minute: sample.minute, second: 0, of: day) ?? day
         let showsFish = sample.daysBack == 0 || sample.showsFish

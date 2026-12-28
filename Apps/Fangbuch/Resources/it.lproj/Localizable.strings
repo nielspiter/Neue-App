@@ -52,6 +52,10 @@
 "plan.cta" = "Apri il mio diario";
 "paywall.headline" = "Specie e lunghezza dalla foto";
 "paywall.sub" = "Fino a %d catture al giorno, %d al mese. Diario, record e tabella delle regole restano sempre gratis.";
+"paywall.free" = "Diario, record e tabella delle regole restano gratis.";
+"paywall.limits" = "Fino a %d catture al giorno, %d al mese.";
+"paywall.limits.trial" = "Durante la prova %d al giorno, %d in tutto.";
+"paywall.large" = "Fino a %d catture al giorno con foto. Il diario resta gratis.";
 "scan.title" = "Cattura";
 "scan.button" = "Fotografa la cattura";
 "scan.tip.1" = "Appoggia il pesce in piano su un fianco, deve essere visibile per intero.";
@@ -215,6 +219,7 @@
 "verdict.protected" = "Protetto tutto l'anno";
 "verdict.confirmSpecies" = "Conferma la specie";
 "verdict.confirmSpecies.d" = "La regola vale solo con la specie giusta. Tocca il nome della specie e confermala o cambiala.";
+"verdict.confirmSpecies.short" = "Solo allora vale la regola.";
 "verdict.checkArea" = "Controlla la tua acqua";
 "verdict.checkArea.d" = "Una regola più severa vale solo in certe acque.";
 "verdict.notVerified" = "Regole non controllate";
@@ -441,12 +446,12 @@
 "delete.failed.title" = "Non eliminato";
 "delete.failed.body" = "Eliminazione non riuscita, le tue catture ci sono ancora. Riprova.";
 "manual.photo.failed" = "Impossibile caricare l'immagine. Scegline un'altra.";
+"photo.loading" = "Caricamento della foto";
 "rules.table.unproven" = "Non ancora confermato ufficialmente. Vale il testo ufficiale: %@";
 "calendar.noSeason.table" = "nessun divieto nella tabella";
 
 /* Neuaufbau „Wasserlinie = Maßband“ */
 "bite.best" = "%d delle tue %d catture.";
-"bite.honest" = "Contato dalle tue catture, non è una previsione.";
 "bite.hour.unit" = "h";
 "bite.legend" = "Ogni punto è una cattura.";
 "bite.night.range" = "Il grigio è la notte, dalle %@ alle %@.";
@@ -457,7 +462,6 @@
 "goal.open" = "da fare";
 "goal.record" = "Battere il tuo record per una specie";
 "goal.release" = "Rilasciare dieci pesci";
-"log.entry" = "Voce";
 "manual.empty.title" = "Che pesce era?";
 "me.records.short" = "Record";
 "measure.less" = "Mezzo centimetro in meno";
@@ -467,6 +471,7 @@
 
 /* Neuaufbau „Der Fisch am Lineal“ */
 "bite.now" = "Adesso";
+"bite.sun" = "Sole dalle %@ alle %@";
 "calendar.others" = "Altre specie";
 "common.back" = "Indietro";
 "demo.water.club" = "Laghetto del club";
@@ -495,9 +500,9 @@
 "me.shoal.latest" = "Sul righello: le ultime %d";
 "measure.apply.empty" = "Inserisci la lunghezza";
 "measure.asEstimate" = "Salva come stima";
-"measure.counts" = "Solo ciò che è misurato vale come record.";
 "measure.fromPhoto" = "Stimato dalla foto";
-"measure.how" = "Trascina la maniglia rotonda o tocca meno e più.";
+"measure.drag" = "Trascina la linea fino alla punta della coda.";
+"measure.noRecord" = "Non vale come record";
 "measure.none" = "Salva senza lunghezza";
 "measure.span" = "%@ a %@";
 "measure.tap" = "Tocca il numero per scriverlo.";
@@ -520,8 +525,10 @@
 "pay.trial.short.few" = "%d giorni gratis";
 "pay.year" = "%@ all'anno";
 "record.new" = "Nuovo record";
+"record.word" = "Record";
 "records.only" = "Solo misurati da te";
 "result.species.confirm.named" = "Giusto: %@";
+"species.notAll" = "L'app non conosce tutte le specie protette. Se il tuo pesce è diverso, informati e nel dubbio rilascialo.";
 "result.species.other" = "Altra specie";
 "saved.first" = "Prima cattura: %@";
 "saved.record" = "Nuovo record: %@";
@@ -566,22 +573,19 @@
 "verdict.season.day" = "Divieto il giorno della cattura, fino al %@";
 "verdict.season.line.today" = "Oggi nessun divieto (%@)";
 "verdict.season.line.day" = "Nessun divieto il giorno della cattura (%@)";
+"verdict.today.none" = "Oggi nessun divieto";
+"verdict.day.none" = "Nessun divieto il giorno della cattura";
 "verdict.noRules" = "Nessuna misura minima, nessun divieto";
 "verdict.noSize.short" = "Nessuna misura minima";
 "verdict.above.guess" = "Secondo la stima, sopra la misura minima";
 "verdict.guess.note" = "Misura prima di tenerlo.";
 "saved.before.short" = "Prima: %@";
 "saved.measured.short" = "Misurato e annotato da te";
-"paywall.benefit" = "Una foto invece di scrivere: Finmetra inserisce specie e lunghezza per te.";
 "verdict.above.club" = "Sopra la misura della tua regola";
-"bite.sunrise" = "Alba %@";
-"bite.sunset" = "Tramonto %@";
 "verdict.above.short" = "Sopra la misura minima";
 "verdict.above.guess.short" = "Probabilmente sopra la misura minima";
-"verdict.by.table" = "Secondo la tabella";
-"verdict.by.guess" = "Stima";
-"verdict.fold" = "Divieto e fonte";
-"verdict.fold.open" = "Mostra il divieto e la fonte ufficiale";
+"verdict.fold" = "Misura minima e divieto";
+"verdict.fold.open" = "Mostra la misura minima e il divieto";
 "verdict.fold.close" = "Nasconde i dettagli";
 "core.unavailable" = "Al momento non è possibile, non è stato inviato nulla. Puoi registrare la cattura senza foto.";
 "scan.library" = "Foto dalla libreria";
@@ -593,5 +597,6 @@
 "when.photo" = "Orario dalla foto";
 "when.photo.place" = "Orario e luogo approssimativo dalla foto";
 "verdict.lookalike.closed" = "Potrebbe essere anche %@, e secondo la tabella questa specie è protetta in questo momento.";
+"verdict.lookalike.area" = "Facile da confondere e ora protetto in alcune acque: %@.";
 "bite.insight.tie" = "La maggior parte delle tue catture, alla pari: %@. Solo in base alle tue registrazioni.";
 "records.bait.tie" = "Le tue esche di maggior successo finora, alla pari: %@.";

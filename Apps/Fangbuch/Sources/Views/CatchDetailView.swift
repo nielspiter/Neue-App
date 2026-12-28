@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: oben das eigene Foto, darunter der Fisch am Lineal, neben ihm Art, Tag, Länge und „Nachmessen“. Darunter
-/// Urteil, Eintrag und Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch wieder, steht kein Urteil mehr da und die
-/// Regel öffnet sich über eine Zeile unten.
+/// Ein Fang im Fangbuch: oben das eigene Foto (Antippen zeigt es ganz), darunter der Fisch am Lineal, neben ihm groß der Name, dann Tag,
+/// Länge und „Nachmessen“. Darunter das Urteil, die Angaben und das Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch
+/// wieder, steht kein Urteil mehr da und die Regel öffnet sich über eine Zeile unten.
 /// Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
 /// Jede Änderung (Art, Länge, Tag, Region) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
 struct CatchDetailView: View {
@@ -213,6 +213,9 @@ struct CatchDetailView: View {
         .contentShape(Rectangle())
         .onTapGesture { if item.photo != nil { showsPhoto = true } }
         .accessibilityElement(children: .contain)
+        .accessibilityActions {
+            if item.photo != nil { Button(T("detail.photo")) { showsPhoto = true } }
+        }
     }
 
     private static let photoHeight: CGFloat = 262
@@ -220,7 +223,7 @@ struct CatchDetailView: View {
     /// Misst das Foto selbst, trägt es Länge und Schonmaß; sonst liegt darunter die Zeichnung am Lineal.
     private func measuredEnds(_ photo: UIImage) -> FishEnds? {
         guard let ends = item.analysis?.ends else { return nil }
-        let box = CGSize(width: UIScreen.main.bounds.width, height: Self.photoHeight)
+        let box = CGSize(width: FangScreen.bounds.width, height: Self.photoHeight)
         return PhotoFrame.shows(ends, image: photo.size, box: box) ? ends : nil
     }
 
@@ -230,7 +233,7 @@ struct CatchDetailView: View {
     }
 
     private func headline(_ isRecord: Bool) -> some View {
-        CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, splitsPlace: true, size: 22)
+        CatchHeadline(item: item, now: FangClock.now, isRecord: isRecord, showsOrigin: false, size: 28)
     }
 
     private var photoSheet: some View {
@@ -295,24 +298,10 @@ struct CatchDetailView: View {
     }
 
     private var entryBlock: some View {
-        FangBlock(title: T("log.entry")) {
-            if item.photo != nil {
-                Button { showsPhoto = true } label: { FangRow(title: T("detail.photo"), minHeight: 44) { FangChevron() } }
-                    .buttonStyle(.plain)
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            // Der Name steht groß oben, hier nur der Weg, ihn zu ändern.
             Button { pickingSpecies = true } label: {
-                FangStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.speciesName).font(FangStyle.text(.body, bold: true)).wholeWords(item.speciesName)
-                        if !item.latinName.isEmpty {
-                            Text(item.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    FangChange(word: T("water.at.change"))
-                }
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
+                FangRow(title: T("detail.species"), detail: item.latinName.isEmpty ? nil : item.latinName, minHeight: 48) { FangChange(word: T("water.at.change")) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("result.species.change") + ", " + item.speciesName)
@@ -325,6 +314,7 @@ struct CatchDetailView: View {
             // Der Tag entscheidet über die Schonzeit, deshalb rechnet eine Korrektur die Einordnung neu.
             DatePicker(T("detail.date"), selection: Binding(get: { item.date }, set: { item.correct(date: $0) }),
                        in: ...max(FangClock.now, item.date))
+                .localTime(item.clock)
                 .font(FangStyle.text(.body))
                 .tint(FangStyle.chartreuse)
             let moon = CatchInsights.MoonPhase.of(item.date)
