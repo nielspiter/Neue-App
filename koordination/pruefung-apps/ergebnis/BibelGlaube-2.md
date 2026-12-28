@@ -40,3 +40,22 @@ Rundlauf unter Linux: 31.872 von der App gedruckte Stellen (alle Ausgaben, 8 Spr
 - Am iPhone zu prüfen: App während des Tippens beenden, neu starten, Notiz fortsetzen.
 - K2 (Name, Anschrift, E-Mail auf den Hilfeseiten) wartet auf den Inhaber.
 - W1 bis W6 der Nachprüfung sind nicht gebaut, sie kommen mit den Design-Punkten (Vorgabe).
+
+## Nachtrag 28.12.: Prüflauf 52189963067 (rot, 112 von 113)
+
+**Fehler in der App, nicht im Test.** Beim Upgrade geht kein Notiztext verloren, aber das Datum der letzten Änderung (`VerseMark.updated`): Auf dem GitHub-Mac kam immer Wert 0 zurück, der 1.1.2001. Dadurch waren alle Einträge gleich alt, und die Reihenfolge war nicht mehr die nach Datum.
+- Betroffen waren dort nicht nur alte Notizen: auch die Sortierung nach Datum, die jüngste Markierung unter „Ich“ und das angezeigte Datum.
+- Eingegrenzt: Andere Datumsfelder überleben dort (`testReadingAgainRenewsDate` ohne Fehler). Daten vor 2001 allein erklären es nicht, sonst wäre der erste rote Lauf (52178479275) richtig sortiert gewesen.
+- Wahrscheinliche Ursache: Der Speicher von Apple hat selbst ein `isUpdated`, das den Feldnamen `updated` verdeckt. Belegt ist das erst mit dem neuen Lauf.
+- Der Mac des Inhabers zeigt es nicht. Ob ein iPhone betroffen wäre, ist nicht geprüft.
+
+| Was | Stand |
+|---|---|
+| App-Commit | 22623613ac070606c4a435a7fb53ea77db8c9d49 auf `claude/bibel-leitbild` |
+| Änderung | Feld heißt `changedAt`, alter Name für die Übernahme angegeben. Ein Übergang von einem echten alten Speicher ist nicht getestet |
+| Neue Tests (113 → 115) | `testMarkKeepsItsDates`, `testNoStoredFieldHidesBehindCoreData` (scheitert mit dem alten Namen auf jedem Mac). Die Erwartung des roten Tests ist unverändert |
+| Laufzeit | Linux, 19 Text- und Eingabe-Tests: 197 → 58 Sekunden. Jeder Bibeltext wird nur einmal gelesen, Muster werden im ganzen Text statt je Vers gesucht; keine Prüfung entfällt. Zeit auf dem GitHub-Mac offen, Bild-Tests hier nicht messbar |
+| Prüflauf | CI **52260406386**, `claude/pruef-bibel2` (1723797ed), läuft, Ergebnis offen. Das Protokoll zeigt dort 700 statt 120 Zeilen, damit die Zeit je Test zu sehen ist |
+| Fotolauf 52189962092 | wartet noch, nicht angefasst. Er hat den alten Stand: Das Bild „15-markierungen“ könnte den 1.1.2001 zeigen und wäre dann neu zu machen |
+
+**Andere App:** `GainPlate`, `ProductCorrection.updated` (`Apps/GainPlate/Sources/ProductCorrection.swift:18`), hat denselben Feldnamen. Gelesen wird er bei mehreren Berichtigungen zu einem Strichcode und in der Sicherung. Nicht geändert. Weitere Apps nur auf diesem Zweig durchsucht.
