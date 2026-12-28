@@ -157,6 +157,12 @@ PART_K=1; PART_N=1
 if [[ "${SHOT_PART:-}" =~ ^([0-9]+)/([0-9]+)$ ]]; then PART_K=${BASH_REMATCH[1]}; PART_N=${BASH_REMATCH[2]}; fi
 NR=0
 gewaehlt() {  # $1 = Fotoname; zählt mit und sagt, ob dieses Foto in diesem Lauf dran ist
+  # Nur im Prüfzweig: Teil 3 macht die Fotos „klein-…“ auf dem kleinsten iPhone, Teil 1 und 2 teilen sich den Rest.
+  if [ "$PART_N" -eq 3 ]; then
+    if [ "$PART_K" -eq 3 ]; then [[ "$1" == klein-* ]]; return; fi
+    [[ "$1" == klein-* ]] && return 1
+    NR=$((NR + 1)); [ $(( (NR - 1) % 2 + 1 )) -eq "$PART_K" ]; return
+  fi
   if [ -n "$FILTER" ]; then
     local hit="" p
     IFS=',' read -ra pats <<< "$FILTER"
