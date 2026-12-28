@@ -1195,3 +1195,6 @@
 "split.value.message" = "Wpisz kwotę, którą uważasz za właściwą, na przykład według sprzedanych ogłoszeń lub wyceny rzeczoznawcy. Twoja wartość zastępuje szacunek.";
 "split.fair.open" = "Sprawiedliwa część to na razie %@.";
 "split.wait" = "Wyrównanie jest możliwe dopiero, gdy każdy przydzielony przedmiot ma wartość.";
+"cam.one" = "Jedno zdjęcie";
+"cam.withMark" = "Z cechą";
+"known.row" = "Może już zapisane: %@";

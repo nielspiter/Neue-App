@@ -1195,3 +1195,6 @@
 "split.value.message" = "Inserisci quanto ti sembra giusto, per esempio in base ad annunci venduti o a una perizia. Il tuo valore sostituisce la stima.";
 "split.fair.open" = "La parte equa per ora sarebbe %@.";
 "split.wait" = "Il conguaglio è possibile solo quando ogni oggetto assegnato ha un valore.";
+"cam.one" = "Una foto";
+"cam.withMark" = "Con marchio";
+"known.row" = "Forse già registrato: %@";

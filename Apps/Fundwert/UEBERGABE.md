@@ -165,3 +165,9 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
 6. Danach TestFlight (`testflight.yml`), Projektseite nach jeder Aufgabe.
 Regeln: kein Push ohne [skip ci] während „App bauen“ läuft; `scripts/aktive_apps.txt` dieses Zweigs nicht in den Sammelzweig übernehmen; Astra-Läufe nie parallel starten
 (Aufträge mit Namen frage-name-/frage-logo-/frage-prio-… laufen zuerst, Auftrag 22:00).
+
+## Weniger Antippen, schon erfasstes Stück (28.12.2026, Zweig claude/funktion-fundwert)
+- Am Stand wertet die App das erste Foto gleich aus. Die Wörter unter dem Bild wählen vorher „Ein Foto“ oder „Mit Marke“ (dann nach dem zweiten Foto).
+- `Bildvergleich.swift`: Vergleich des neuen Fotos mit eigenen Stücken gleicher Art und passender Spanne, nur auf dem iPhone. Treffer als Zeile
+  „Vielleicht schon erfasst“ im Ergebnis. Streng eingestellt; erkennt dieselbe Aufnahme (leicht versetzt, näher, anderes Licht), nicht die andere Seite.
+  Die Auswertung ist dann schon verbraucht: Vor der Auswertung hat der Kern keinen Haken dafür. Am Gerät ungeprüft.

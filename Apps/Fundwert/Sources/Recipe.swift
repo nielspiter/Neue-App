@@ -112,7 +112,7 @@ enum AppRecipe {
 
     /// Normale Einschätzung mit Zusatzfotos; am Flohmarkt (`askingPrice` > 0) nur ein schnelles Foto.
     static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false,
-                           modes: [CaptureFace.Mode] = []) -> ScanFlowConfig {
+                           withMark: Bool = false, modes: [CaptureFace.Mode] = []) -> ScanFlowConfig {
         let flea = askingPrice > 0
         return ScanFlowConfig(
             title: markLookup ? T("mark.scan.tip.1") : flea ? T("flea.scan.title") : T("scan.title"),
@@ -130,6 +130,8 @@ enum AppRecipe {
                 ExtraShot(title: T("inv.shot.3"), hint: T("inv.shot.3.hint")),
                 ExtraShot(title: T("inv.shot.4"), hint: T("scan.extra.detail.hint"))
             ],
+            // Am Stand zählt jede Sekunde: Ein Foto genügt und wird gleich ausgewertet, außer es soll noch die Marke dazu.
+            autoAnalyzeAfterFirstShot: flea && !markLookup && !withMark,
             context: {
                 var context: [String: String] = [:]
                 switch answers["situation"] {

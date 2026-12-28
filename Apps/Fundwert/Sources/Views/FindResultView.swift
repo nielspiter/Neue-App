@@ -24,6 +24,9 @@ struct FindResultView: View {
 
     @State private var savedFind: Find?
     @State private var showDetail = false
+    /// Dasselbe Stück liegt wahrscheinlich schon in der Sammlung.
+    @State private var bekannt: Bekannt?
+    @State private var showBekannt = false
     @State private var showBuyPrice = false
     @State private var paidText = ""
     @State private var showRefine = false
@@ -106,6 +109,12 @@ struct FindResultView: View {
             .navigationDestination(isPresented: $showDetail) {
                 if let savedFind { FindDetailView(find: savedFind) }
             }
+            .navigationDestination(isPresented: $showBekannt) {
+                if let find = bekanntesStueck { FindDetailView(find: find) }
+            }
+            .task { await sucheBekanntes() }
+            // Dort gelöscht: Dann gibt es nichts mehr zu zeigen.
+            .onChange(of: showBekannt) { _, offen in if !offen, bekanntesStueck == nil { bekannt = nil } }
             .alert(T("flea.bought.title"), isPresented: $showBuyPrice) {
                 TextField(T("flea.bought.field"), text: $paidText).keyboardType(.decimalPad)
                 Button(T("flea.bought.save")) { saveFlea(bought: true) }
@@ -175,6 +184,10 @@ struct FindResultView: View {
                     if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
                     if !gefunden.isEmpty, !(isFlea && !klaerung.isEmpty) {
                         KlaerungBlock(gefunden: gefunden, freigabe: aufheben, startsOpen: gross).padding(.top, 12).id("klaerung")
+                    }
+                    if let bekannt {
+                        Button { showBekannt = true } label: { InvZeile(title: T("known.row", bekannt.titel), detail: bekannt.wert) }
+                            .buttonStyle(.plain).padding(.top, 12)
                     }
                     rows.padding(.top, klaerung.isEmpty ? 12 : 0).id("rows")
                     if let metall = Valuation.metalHint(analysis) { StatusPunkt(text: metall, color: Inv.stamp).padding(.top, 16) }
@@ -362,6 +375,22 @@ struct FindResultView: View {
     private func keep() {
         _ = insertFind()
         evaluate()
+    }
+
+    private var bekanntesStueck: Find? {
+        guard let id = bekannt?.id else { return nil }
+        return try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.id == id })).first
+    }
+
+    /// Vergleicht das neue Foto auf dem iPhone mit den eigenen Stücken. Eine Nahaufnahme der Marke zeigt das Stück nicht, ein Beispiel keins von hier.
+    private func sucheBekanntes() async {
+        guard analysis.isShowable, !isDemo, !markLookup, savedFind == nil, bekannt == nil, let foto = ImagePrep.uploadJPEG(image) else { return }
+        let finds = (try? context.fetch(FetchDescriptor<Find>())) ?? []
+        let kandidaten = Bekannt.kandidaten(finds, fuer: analysis)
+        guard !kandidaten.isEmpty else { return }
+        let id = await Task.detached(priority: .userInitiated) { Bekannt.suche(foto, in: kandidaten) }.value
+        guard let find = finds.first(where: { $0.id == id }), !find.isDeleted, find.modelContext != nil else { return }
+        bekannt = Bekannt(id: find.id, titel: find.title, wert: Stueckwert.von(find).text)
     }
 
     private func evaluate() {

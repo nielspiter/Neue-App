@@ -1195,3 +1195,6 @@
 "split.value.message" = "Trag ein, was du für richtig hältst, zum Beispiel nach verkauften Angeboten oder einem Gutachten. Dein Wert ersetzt die Schätzung.";
 "split.fair.open" = "Gerecht wären bisher %@.";
 "split.wait" = "Ein Ausgleich ist erst möglich, wenn alle zugeteilten Stücke einen Wert haben.";
+"cam.one" = "Ein Foto";
+"cam.withMark" = "Mit Marke";
+"known.row" = "Vielleicht schon erfasst: %@";

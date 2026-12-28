@@ -1195,3 +1195,6 @@
 "split.value.message" = "Saisis ce qui te semble juste, par exemple d’après des annonces vendues ou une expertise. Ta valeur remplace l’estimation.";
 "split.fair.open" = "La part équitable serait de %@ pour l’instant.";
 "split.wait" = "La compensation n’est possible que lorsque chaque objet attribué a une valeur.";
+"cam.one" = "Une photo";
+"cam.withMark" = "Avec marque";
+"known.row" = "Peut-être déjà enregistré : %@";

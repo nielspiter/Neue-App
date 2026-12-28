@@ -53,6 +53,60 @@ final class NachpruefungTests: XCTestCase {
         return find
     }
 
+    // MARK: Weniger Antippen am Stand, schon erfasstes Stück
+
+    /// Am Stand wird das erste Foto gleich ausgewertet; mit Marke erst nach dem zweiten. Sonst entscheidet weiter der Mensch.
+    func testFleaMarketAnalysesTheFirstPhotoUnlessTheMarkIsWanted() {
+        let answers = OnboardingAnswers()
+        XCTAssertTrue(AppRecipe.scanConfig(answers: answers, askingPrice: 45).autoAnalyzeAfterFirstShot)
+        let withMark = AppRecipe.scanConfig(answers: answers, askingPrice: 45, withMark: true)
+        XCTAssertFalse(withMark.autoAnalyzeAfterFirstShot)
+        XCTAssertEqual(withMark.extraShots.count, 1, "nach dem zweiten Foto geht es von selbst weiter")
+        XCTAssertFalse(AppRecipe.scanConfig(answers: answers).autoAnalyzeAfterFirstShot)
+        XCTAssertFalse(AppRecipe.scanConfig(answers: answers, markLookup: true).autoAnalyzeAfterFirstShot)
+    }
+
+    private func photo(_ name: String) throws -> UIImage { try XCTUnwrap(ScreenshotSupport.demoPhoto(name).flatMap(UIImage.init(data:))) }
+
+    /// Ausschnitt in Anteilen, wie eine leicht versetzte oder nähere zweite Aufnahme.
+    private func part(_ image: UIImage, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat) throws -> Data {
+        let source = try XCTUnwrap(image.cgImage)
+        let width = CGFloat(source.width), height = CGFloat(source.height)
+        let cut = try XCTUnwrap(source.cropping(to: CGRect(x: x * width, y: y * height, width: size * width, height: size * height)))
+        return try XCTUnwrap(UIImage(cgImage: cut).jpegData(compressionQuality: 0.7))
+    }
+
+    func testSamePieceIsRecognisedAgainWithItsOldValue() throws {
+        let vase = try photo("demo-vase"), analysis = try plain("Alte Vase", category: "glass")
+        let find = makeFind(analysis, photo: try part(vase, 0, 0, 0.94))
+        let candidates = Bekannt.kandidaten([find], fuer: analysis)
+        XCTAssertEqual(Bekannt.suche(try part(vase, 0, 0, 0.94), in: candidates), find.id, "dasselbe Foto")
+        XCTAssertEqual(Bekannt.suche(try part(vase, 0.04, 0.03, 0.94), in: candidates), find.id, "leicht verschoben")
+        XCTAssertEqual(Bekannt.suche(try part(vase, 0.05, 0.05, 0.9), in: candidates), find.id, "etwas näher")
+        XCTAssertFalse(Stueckwert.von(find).text.isEmpty)
+    }
+
+    func testOtherPiecesAreNotMistakenForAKnownOne() throws {
+        let names = ["demo-vase", "demo-krug", "demo-lampe", "demo-uhr", "demo-kamera", "demo-stuhl", "demo-auto"]
+        let photos = try names.map { try part(photo($0), 0, 0, 1) }
+        for (index, own) in photos.enumerated() {
+            let others = photos.enumerated().filter { $0.offset != index }.map { Bekannt.Kandidat(id: UUID(), foto: $0.element) }
+            XCTAssertNil(Bekannt.suche(own, in: others), names[index])
+        }
+    }
+
+    /// Andere Art, unpassender Wert oder nur ein Beispiel: wird gar nicht erst verglichen.
+    func testOnlyMatchingOwnPiecesAreCompared() throws {
+        let picture = try part(photo("demo-vase"), 0, 0, 1), analysis = try plain("Vase", category: "glass")
+        XCTAssertTrue(Bekannt.kandidaten([makeFind(try plain("Uhr", category: "clock_watch"), photo: picture)], fuer: analysis).isEmpty)
+        var valuable = analysis
+        valuable.value = PriceEstimate(low: 900, typical: 1_000, high: 1_200, currency: "EUR")
+        XCTAssertTrue(Bekannt.kandidaten([makeFind(valuable, photo: picture)], fuer: analysis).isEmpty)
+        let example = makeFind(analysis, photo: picture)
+        example.beispiel = true
+        XCTAssertTrue(Bekannt.kandidaten([example], fuer: analysis).isEmpty)
+    }
+
     // MARK: N1 Beispiel nie als eigenes Ergebnis
 
     func testWithoutTheServiceThereIsNoExampleResult() {

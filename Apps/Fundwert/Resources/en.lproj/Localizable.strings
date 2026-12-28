@@ -1195,3 +1195,6 @@
 "split.value.message" = "Enter what you think is right, for example from sold listings or an appraisal. Your value replaces the estimate.";
 "split.fair.open" = "A fair share would be %@ so far.";
 "split.wait" = "Evening out is only possible once every assigned object has a value.";
+"cam.one" = "One photo";
+"cam.withMark" = "With mark";
+"known.row" = "Maybe already recorded: %@";

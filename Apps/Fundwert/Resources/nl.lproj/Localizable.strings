@@ -1195,3 +1195,6 @@
 "split.value.message" = "Voer in wat je juist vindt, bijvoorbeeld op basis van verkochte advertenties of een taxatie. Jouw waarde vervangt de schatting.";
 "split.fair.open" = "Eerlijk zou tot nu toe %@ zijn.";
 "split.wait" = "Verrekenen kan pas als elk toegewezen voorwerp een waarde heeft.";
+"cam.one" = "Eén foto";
+"cam.withMark" = "Met merk";
+"known.row" = "Misschien al vastgelegd: %@";

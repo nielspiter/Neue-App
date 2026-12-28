@@ -1195,3 +1195,6 @@
 "split.value.message" = "Anota lo que te parezca correcto, por ejemplo según anuncios vendidos o una tasación. Tu valor sustituye a la estimación.";
 "split.fair.open" = "Lo justo serían %@ por ahora.";
 "split.wait" = "La compensación solo es posible cuando todos los objetos asignados tengan un valor.";
+"cam.one" = "Una foto";
+"cam.withMark" = "Con marca";
+"known.row" = "Quizá ya registrado: %@";

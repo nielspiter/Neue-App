@@ -16,6 +16,8 @@ struct RootView: View {
     @State private var aufnahme = Aufnahme.stueck
     /// Verlangter Preis am Flohmarkt-Stand für die nächste Einschätzung (0 = normale Einschätzung).
     @State private var askingPrice: Double = 0
+    /// Am Stand: nach dem Stück auch die Marke fotografieren, bevor ausgewertet wird.
+    @State private var mitMarke = false
     /// Nur für Beispiel-Ergebnisse: Dienst mit dem Möbel-Beispiel. Sonst läuft der Bereich Möbel über den Dienst der App (gleiches Abo,
     /// gleiche Gratis-Einschätzungen).
     @State private var furnitureDemo: CoreServices?
@@ -56,7 +58,7 @@ struct RootView: View {
         } message: {
             Text(fairUseMessage ?? "")
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; furnitureRequest.knownFacts = "" }) { kamera }
+        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; mitMarke = false; furnitureRequest.knownFacts = "" }) { kamera }
         .onAppear(perform: prepare)
         .reviewPrompt(core: core, isBusy: showScan || showFlea || showSplit)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -143,9 +145,14 @@ struct RootView: View {
         aufnahme = was
     }
 
-    /// Umschalter unter dem Bild. Am Stand gibt es ihn nicht: Dort geht es um dieses eine Stück und seinen Preis.
+    /// Umschalter unter dem Bild. Am Stand geht es um dieses eine Stück und seinen Preis: Dort wählt er nur, ob die Marke mit aufs Foto soll.
     private var modes: [CaptureFace.Mode] {
-        guard askingPrice <= 0 else { return [] }
+        guard askingPrice <= 0 else {
+            return [
+                CaptureFace.Mode(title: T("cam.one"), isOn: !mitMarke) { mitMarke = false },
+                CaptureFace.Mode(title: T("cam.withMark"), isOn: mitMarke) { mitMarke = true }
+            ]
+        }
         return [
             CaptureFace.Mode(title: T("collection.furniture"), isOn: aufnahme == .moebel) { waehle(.moebel) },
             CaptureFace.Mode(title: T("cam.piece"), isOn: aufnahme == .stueck) { waehle(.stueck) },
@@ -177,7 +184,7 @@ struct RootView: View {
 
     private func fundScan(marke: Bool) -> some View {
         ScanFlowView<AntiqueAnalysis, FindResultView>(
-            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: marke, modes: modes),
+            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: marke, withMark: mitMarke, modes: modes),
             countsAsScan: { output in
                 // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
                 let usable = output.isShowable && !core.analysis.isDemo
