@@ -1,4 +1,7 @@
 # Bauauftrag je App (Zugang 2, ein Unter-Agent je App)
+
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordination/pruefung-apps/ABLAUF.md, <App>.md (Funktionsbericht), design/<App>.md, koordination/DESIGN_STANDARD.md, koordination/entscheidungen/<id>.md, docs/ERSTER_TAG.md und docs/LEHREN.md (überfliegen). Dazu Apps/<App>/UEBERGABE.md auf dem App-Zweig.
 
 **Arbeitsort:** eigener Arbeitsbaum: `git -C /home/user/Neue-App worktree add <Pfad laut Auftrag> -B <zweig> origin/<zweig>`. Nie in /home/user/Neue-App oder in fremden Arbeitsbäumen ändern, nie `git stash`, nie Historie umschreiben, nie force-push. Vor jedem Push `git pull --rebase`. Hat ein anderer Chat in den letzten 2 Stunden auf dem Zweig gebaut: nicht anfangen, melden.

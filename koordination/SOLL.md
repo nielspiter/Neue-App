@@ -1,5 +1,7 @@
 # Soll-Konzept Zwei-Zugang-Betrieb
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 2026-12-05 · Niels
 
 Quelle: https://claude.ai/artifact/FDMUFsHQAkfvxr8GqGaPbH (Claude Doc von Niels, Stand rev 5, hier unverändert übernommen am 2026-12-05).

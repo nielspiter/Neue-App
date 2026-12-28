@@ -1,5 +1,7 @@
 # Neue App auf dem Kern hinzufügen
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Zuerst lesen: `docs/ERSTER_TAG.md` und `docs/BAUHANDBUCH.md`. Beide liegen auf dem Zweig `claude/project-thread-cznay1`
 (nur lesen: `git show origin/claude/project-thread-cznay1:docs/ERSTER_TAG.md`); bei Widerspruch gilt das Handbuch.
 Hinweis für diese Fassung auf `cznay1`: Die Tabellen zu den Kern-Bausteinen sind auf dem Sammelzweig `hebc7k` aktueller

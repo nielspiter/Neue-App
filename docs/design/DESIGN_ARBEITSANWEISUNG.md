@@ -1,0 +1,60 @@
+# Arbeitsanweisung Design: gilt für jedes Softwareprojekt
+
+Auftrag des Inhabers, 28.12.2026, dauerhaft. Gilt für jede neue und jede bestehende App, für Web-Projekte und sonstige Software, gleich ob Zugang 1, Zugang 2 oder ein anderer Chat arbeitet. Geht älteren Design-Regeln vor. Das jeweils neueste Wort des Inhabers geht dieser Datei vor.
+
+## 1. Was der Inhaber unter Top-Design versteht
+
+- **Hochwertig.** Es sieht nach sorgfältiger Handarbeit aus, auf dem Niveau eines Designerpreises. Billig geht nicht.
+- **Kein KI-Look („AI-Slop“).** Was typisch nach KI aussieht, wird abgewertet: Farbverläufe auf Knöpfen und Symbolen, Funkelsterne, Leuchtkugeln, Symbol mit Überschrift und drei Häkchen, überall gleiche runde Karten, beliebige Standardsymbole.
+- **Menschlich und originell.** Eine eigene Bildidee, die aus dem Thema der App kommt.
+- **Tolles Benutzererlebnis und Spaß.** Sofort verständlich, angenehm zu bedienen, mit kleinen Momenten, die Freude machen.
+- **Vielseitig.** Ein gutes Element trägt mehrere Aufgaben zugleich, etwa Bild, Messwert und Knopf.
+- **Abwechslung.** Eine gute Idee darf sich innerhalb der App nicht totlaufen.
+- **Echte Bilder**, wo das Thema sie hergibt.
+- **Ein Guss.** Jede App hat einen stimmigen eigenen Stil, vom Einstieg bis zur Bezahlseite.
+- **Ähnlichkeit ist erlaubt.** Ein Anklang an andere Apps oder an Cal AI in einer Nischen-App ist kein Mangel, wenn das Ergebnis hochwertig, menschlich und originell ist. Grenze: Apple darf die Veröffentlichung deshalb nicht ablehnen.
+
+**Eichung an echten Beispielen (Urteil des Inhabers):**
+
+| App | Urteil | Lehre |
+|---|---|---|
+| Quedo | wirkt billig und etwas nach KI | Weißer Grund, eine Farbe, dünne große Zahl und runder Knopf sind allein nicht hochwertig |
+| Calendula | sehr gut, noch steigerbar | Eine eigene Bildidee trägt die ganze App |
+| Estimaro | teilweise gut (Fotos der Fundstücke, Uhren) | Dieselbe Darstellung wiederholt sich zu oft |
+| Pictolex | gut | Echte Fotos machen viel aus |
+
+Prüfer neigen zu guten Noten für schlichte, leere Seiten. Deshalb bekommt jeder Prüfer diese Eichung vorab.
+
+## 2. Ablauf für jedes Projekt
+
+1. **Vorbilder festlegen.** Marktführer der Nische, dazu mindestens zwei Apps mit herausragendem Design, auch aus fremden Branchen.
+2. **Vorbilder im Detail ansehen.** Echte Bildschirmfotos (App Store) für das Aussehen, Videos (YouTube) für Bewegung, Bedienung und Rückmeldung. Eigene Nachbauten zählen nicht als Beleg. Jede Beobachtung mit Quelle.
+3. **Elemente einzeln bewerten**, 1 bis 10, sortiert nach Zweck: Schaltflächen, Zahlen, Diagramme, Listen, Eingabe, Fotos, Navigation, Einstieg, Bezahlseite, Zustände, Symbole, Schrift, Farben, Bewegung. Zu jedem Element: warum stark oder schwach.
+4. **Mit der Sollbeschreibung abgleichen** (`koordination/design-elemente/SOLL_ELEMENTE.md`). Neue Erkenntnisse dort ergänzen.
+5. **Varianten entwerfen.** Für jedes wichtige Element mehrere deutlich verschiedene Fassungen. Eine Fassung unter Anspruchsniveau kommt nicht in den Vorrat.
+6. **Blind prüfen.** Claude und ChatGPT bewerten unabhängig, ohne die Note des anderen und ohne zu wissen, was alt oder neu ist. Gemini nur mit bestehender Freigabe.
+7. **Einen Stil je App zusammenstellen** und bauen. Nicht die besten Einzelteile mischen, sondern die passenden.
+8. **Weitere Runden, bis mindestens 9 von 10** erreicht sind, am echten Bildschirmfoto des neuesten Baus gemessen. Gegen die Vorbilder vergleichen, nicht nur gegen die eigene alte Fassung.
+9. **Fertige Projekte beobachten.** Bei jeder größeren Änderung und mindestens einmal im Vierteljahr: Vorbilder neu ansehen, eigene App neu bewerten. Fällt sie zurück, geht sie wieder in Schritt 5.
+
+„Fertig“ heißt: Funktion geprüft **und** Design bei mindestens 9 von 10. Das Urteil des Inhabers zählt mehr als jede Prüfernote. Weicht er ab, wird die Eichung oben ergänzt.
+
+## 3. Grenzen
+
+- Muster lernen, nichts kopieren: keine fremden Bilder, Logos, Texte, Namen oder unverwechselbaren Figuren.
+- Fremde Bildschirmfotos nie offen in dieses öffentliche Repo, höchstens verschlüsselt für einen Prüflauf.
+- Keine erfundenen Bewertungen, Nutzerzahlen, Preise oder Siegel. Schönheit darf eine Angabe nie undeutlicher machen.
+- Geld, Verträge, Recht, Geheimnisse, Einreichen bei Apple und Daten, die das Handy verlassen: nur mit Ja des Inhabers.
+- Sparsam arbeiten: Modell nach Schwierigkeit wählen, keine Prüfung doppelt.
+
+## 4. Wo was steht (alles auf `claude/project-thread-cznay1`)
+
+| Datei | Inhalt |
+|---|---|
+| `koordination/design-elemente/AUFTRAG_INHABER.md` | Stufenplan der laufenden Verbesserung |
+| `koordination/design-elemente/ELEMENTE_EIGENE.md` | Liste 1: Elemente der eigenen Apps |
+| `koordination/design-elemente/ELEMENTE_VORBILDER.md` | Liste 2: Elemente der Branchenführer |
+| `koordination/design-elemente/SOLL_ELEMENTE.md` | Sollbeschreibung je Zweck |
+| `koordination/design-elemente/REFERENZEN.md` | Vorbild je App |
+
+Noch offen: Videos des Inhabers zu gutem Design und KI-Look. Sobald sie da sind, auswerten und die Abschnitte 1 und 4 ergänzen.

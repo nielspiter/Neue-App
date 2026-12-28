@@ -1,5 +1,7 @@
 # Leitbild-Verfahren für alle Apps (Inhaber, 13.12.2026)
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Auftrag des Inhabers (13.12.2026, ~20:00 UTC, Chat „Apps · Koordination · Teil 1“, sinngemäß, Kernsätze wörtlich):
 „Ich möchte, dass du das quasi im Hintergrund machst für alle Apps. Und dazu die gesamten Erfahrungen, die du jetzt gesammelt
 hast, hier bei Wiederwert und bei GainPlate […] durch Erforschung, wie wirklich dann der Branchenführer aussieht, wie ist da die

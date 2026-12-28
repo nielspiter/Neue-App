@@ -1,5 +1,7 @@
 # Projektstandard Design (Inhaber, 14.12.2026 – gilt für ALLE Apps, Milchglas und Webseiten, beide Konten)
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Inhaber: „Das Design sieht insgesamt nicht gut aus … fast alle Apps grün, braun, rot … schwerfällig … sieht aus, als wenn man alles mit KI, mit Claude gemacht hat …
 billig … Ich möchte ein individuelles, leichtes Design, eher wie Cal AI oder GainPlate (frühere Fassung) … nicht Papyrus, altbacken, schwer … Es muss menschlich aussehen.“
 Dieser Standard hat Vorrang vor allen älteren Stil-Beispielen (SOLL.md 15:40, 16:30, 18:15 B). Ergänzt 22:55 und 23:00.

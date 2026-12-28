@@ -1,5 +1,7 @@
 # Erster Tag: für Zugang 2 und jeden neuen Strang
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Kurzfassung der Fallen und Formen. Regeln selbst stehen in `docs/BAUHANDBUCH.md` (Rangfolge im Kopf und in Teil E).
 Stand 4.12.2026, nach der Schlussprüfung durch Zugang 2 (`docs/abstimmung/pruefung-handbuch-2026-12-04.md`).
 

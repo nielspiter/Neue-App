@@ -1,5 +1,7 @@
 # Übergabe zwischen Zugang 1 und Zugang 2 (zuerst lesen)
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Eine Seite, immer aktuell. Jeder Zugang zieht seine Zeilen am Ende jeder Runde nach (`[skip ci]`, vorher `git pull --rebase`).
 Einzelheiten je App: `koordination/pruefung-apps/ABLAUF.md`. Feste Wünsche: `koordination/WUENSCHE_INHABER.md`.
 Dieses Repo ist öffentlich: nichts Privates hier, das gehört in Google Drive „Claude Google/Zentrale“.

@@ -1,5 +1,7 @@
 # Leitfaden für Design, Bedienung und Erlebnis: „Anmutung eines Marktführers“
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Fassung 2 · 30.11.2026 · ergänzt Messlatte Nr. 39 und Nr. 40 · verbindlich für GainPlate Etappe 2, danach für alle Apps.
 
 Entstanden aus zwei unabhängigen Analysen und ihrer Zusammenführung: eigene Analyse (Claude, `docs/design/VORBILDER.md`)

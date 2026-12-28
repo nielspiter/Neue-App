@@ -1,5 +1,7 @@
 # Bauhandbuch: so wird jede App gebaut
 
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 Fassung 0.4 vom 4.12.2026 · geführt vom Strang „Apps zum Branchenführer optimieren“.
 
 Auftrag des Inhabers (4.12.2026, dauerhaft): Jeder Schritt, der von ihm kommt, und jedes Ergebnis aus Anwendung, Test

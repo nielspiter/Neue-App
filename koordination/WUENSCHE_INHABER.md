@@ -107,3 +107,5 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 
 ## Design-Elemente auf Spitzenniveau (28.12.2026, bindend)
 Stufenplan und Eichung durch den Inhaber (Quedo zu hoch bewertet): `design-elemente/AUFTRAG_INHABER.md`. Bis die Sollbeschreibungen stehen, keine großen Design-Umbauten beginnen; Fehler beheben läuft weiter.
+
+**Dauerhaft für jedes Softwareprojekt**, auch neue und fertige (Inhaber 28.12.2026): `docs/design/DESIGN_ARBEITSANWEISUNG.md`. Dort stehen alle Maßstäbe des Inhabers und der Ablauf.

@@ -1,3 +1,5 @@
+**Design (Inhaber 28.12.2026, bindend für jedes Projekt, neu wie fertig):** zuerst `docs/design/DESIGN_ARBEITSANWEISUNG.md` lesen (Zweig `claude/project-thread-cznay1`). Sie geht älteren Design-Regeln vor; Ziel mindestens 9 von 10.
+
 > Hinweis (28.11.2026): Dieses Dokument ist Entstehungsgeschichte und Einführung, keine Arbeitsanweisung. Es gilt: `docs/PORTFOLIO.md` (welche Apps), `docs/SCHLEIFE.md` (wie gearbeitet wird), `docs/MESSLATTE.md` (Freigabe).
 
 # Projektwissen in Kurzform (für Gegenleser und neue Stränge)
