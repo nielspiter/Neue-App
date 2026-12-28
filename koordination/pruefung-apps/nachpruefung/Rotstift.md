@@ -122,3 +122,116 @@ Neu: close.body „schon gezählt“ falsch bei Abo/Zwischenspeicher; Einzahl fe
 Noten vorher (Lauf 2): 7 · 6 · 5 · 8 · 6 → nachher: leicht/modern 7 · menschlich 7 · eigenständig 6 · Klarheit 6 · Handwerk 5. Ziel 9 nicht erreicht → Lauf 5 (Bau).
 Hauptbefunde: abgeschnitten „Ohne We…“ (4i), „Sachkun…“ (6/6b/10b), Achse „19.…“; Kindertext „mit Kreuz“ ohne Kreuz-Chip (4g/4k); doppelter Offen-Punkt (3-heute); Zählung dreifach (4-ergebnis); zwei Hauptknöpfe (6b); Kopfleiste mit 4 Teilen (4); Heute ohne große Zahl, 124 px leer; „Plus/|Minus“-Umbruch; Fragebogen-Zeilen nicht antippbar (Kern-Variante); Liste-Haken schwarz statt Koralle; Paywall-Symbol generisch; Untergrund uneinheitlich (7-profil, 2b, 4p); 215 px leer unter Korrekturbogen; Bilddaten uneinheitlich.
 Verbesserungen Rotstift-D13 … D30 (D26, D27, Teile von D23/D25/D28 liegen im Kern).
+
+
+# 27.12., Funktion nach Umbau
+
+Frischer Prüfer, nichts an der App geändert. Nur Funktion, keine Design-Noten. Quelltext gelesen; Rechenprüfung, Lese-Auswahl und Übungsblatt-Lösungen unter Linux nachgerechnet, Nachschritt des Vermittlers mit eigenen Antworten ausgeführt. Kein iPhone, kein Mac.
+
+| Stand | Commit | Beleg |
+|---|---|---|
+| Heute geprüft | `02f0a7a24f23743c38df173f618ec960c8d24c9a` (26.12.) | **kein Prüflauf** zu diesem Stand (`gh run list --commit`) |
+| Letzte Läufe auf dem Zweig (22.12.) | CI 51138535584 und 51095166418 | beide rot; Bildschirmfotos 51087385296 grün |
+| Letzter Stand mit grünen Tests laut Commit-Text | `9a6e3a2ae` (26.12.) | „129 Tests grün“, kein Lauf dazu bei GitHub; danach fünf Commits ohne Nachweis |
+
+Pfade ohne Ordner liegen unter `Apps/Rotstift/Sources/` oder `Sources/Views/`.
+
+**Urteil: noch nicht bestanden.** Nichts Schweres, keine Hauptfunktion verloren, aber sieben mittlere Mängel (N1 bis N7). Am wichtigsten: Die App rechnet einfache Aufgaben selbst nach, benutzt das aber nicht, um das Urteil der KI zu prüfen (N1).
+
+## 1. Schwerpunkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| Eigenes Nachrechnen des KI-Urteils | **nicht bestanden** | N1 |
+| Rückfrage bei unsicherer Lesung | Rückfrage da, Note gesperrt, bis entschieden; Folge der Antwort fehlerhaft | Models:180-193, correction.ts:133, `testOpenTaskIsNeitherRightNorWrongUntilDecided`; N2 |
+| Zahlen- und Kommaschreibweise | bestanden | nachgerechnet: „1.200“, „1 200“, „1'200“, „1,200“, „0,5“, „-3“, „56,0“ gelten; Mehrdeutiges bekommt kein Eingabefeld (AnswerCheck); Rest K1 |
+| Noten je Land | bestanden | `testSuggestedScaleFitsTheCountry`, `testLinearScales`, `testPortugueseLevels` |
+| Lernhilfe statt Lösung bei Aufgaben | bestanden | Frage, eigener Versuch oder Tipp, erst dann der Weg; `testThinkPageNeverOpensTheSolutionByItself` |
+| Lernhilfe statt Lösung bei freien Texten | **nicht bestanden** | N5 |
+| Übungsblatt | Lösungen auf eigener Seite, aber teils falsch | N4 |
+| Mehrseitige Blätter | bestanden | bis vier Seiten, alle gespeichert, Zeichen je Seite; Sheet:36-46, Recipe:108-114 |
+| Verlauf je Kind | bestanden | ProgressScreen:20-35, `testLearnerFilterEndsWhenTheProfileIsGone`; Rest K3 |
+| Name, Klasse, Datum schwärzen | bestanden | nur auf dem iPhone, Vorschau „So geht es hinaus“; `testRedactionKnowsNameFieldsInEveryLanguage`; Rest K4 |
+| Zustimmung | bestanden | ohne sie keine Anfrage, `testNoRequestWithoutConsent`; Zurücknehmen im Profil. Dass Erwachsene zustimmen sollen, steht als Satz da, eine Altersabfrage gibt es nicht (Recipe:65, privacy.html) |
+| Was das Gerät verlässt | bestanden | APP.md, consent.note, privacy.html und `DataSheetTests` stimmen überein, auch `services` |
+| C617.1 in PrivacyInfo.xcprivacy | **nicht bestanden** | N7 |
+| Text „noch nicht möglich“ | bestanden | kommt in App und Kern nicht vor |
+| Gratis-Grenzen | bestanden, außer ohne KI-Adresse | 3 gratis; unlesbar, Fehler und Rückfrage zählen nicht (ScanFlow:676-678) |
+| Ohne Netz | bestanden | eigener Satz, Fotos bleiben, „Noch einmal“, nichts gezählt (ScanFlow:583-598) |
+| Ohne KI-Adresse | **nicht bestanden** | N3 |
+| Erinnerung vor Ende des Gratis-Tests | bestanden | zwei Tage vorher, PremiumPage:344-348 |
+| Alle Daten löschen | bestanden | Arbeiten, Zwischenergebnisse, PDFs, Erinnerungen, Lernziele; ProfileScreen:543-554, Grading:313-336 |
+| 8 Sprachen | bestanden | `scripts/check_strings.py`: „Übersetzungen OK“ |
+| Vermittler-Tests zur Korrektur | bestanden | 6 von 6 |
+| Tests abgeschwächt oder entfernt | teilweise | 136 Tests statt 44 (`7b4aef7e5`). Weggefallen sind sechs Prüfungen (`ba6a798fd`): vier zu alter Zeichen-Spalte, Kopfzeile und Achse, dazu `testOpenCheckPreviewShowsThePageOfTheOpenTask` und `testStripHeightFollowsTheShownPage`. Das Verhalten der beiden letzten gibt es noch (Sheet:36-46, `pagerHeight`), es ist jetzt ohne Test: bitte nachziehen |
+
+## 2. Mittlere Mängel
+
+### N1: Ein falsches KI-Urteil wird nicht bemerkt, obwohl die App selbst rechnen kann
+- **Ablauf:** Antwortet die KI zu „7 · 8 =“ mit „56, falsch, sicher“ oder „54, richtig, sicher“, steht das so auf dem Blatt, in Punkten, Note, Mappe und PDF. Nachgerechnet: Die App kommt selbst auf 56, die Aufgabe bleibt trotzdem nicht offen. Der Nachschritt im Vermittler lässt beide Fälle durch.
+- **Ursache:** `AnswerCheck` wird nur für das Eingabefeld des Kindes benutzt, nie für das Urteil. `finalizeCorrection` (correction.ts:127-151) vergleicht Antwort und Lösung nur bei freien Texten.
+- **Häufigkeit:** selten je Aufgabe, bei vielen Rechenblättern im Alltag aber zu erwarten. Es ist der Kern der App.
+- **Lösung:** Nach dem Einlesen jede nachrechenbare Aufgabe prüfen. Passt das Urteil nicht zur eigenen Rechnung, oder ist die Lösung der KI falsch, Aufgabe auf „prüfen“ setzen. Ebenso, wenn Antwort und Lösung dieselbe Zahl sind, das Urteil aber „falsch“ heißt. Nur offen stellen, nie still umdrehen: Auch die Abschrift kann falsch sein.
+- **Test:** „56/56/falsch“, „54/56/richtig“, „56/54/falsch“ und „2,5/2.5/falsch“ sind danach offen; „54/56/falsch“ bleibt entschieden. Dasselbe für `finalizeCorrection`.
+
+### N2: Nach „Was steht da?“ bleibt die alte Lesart stehen
+- **Ablauf A:** „124 oder 144?“, man tippt 144. Danach steht bei den richtigen Aufgaben „12 · 12 = 124“ mit Haken, ebenso im Korrekturbogen (nachgerechnet).
+- **Ablauf B:** Die KI liest 144, unsicher ist 124. Dann gibt es nur „Ist richtig / Ist falsch“. Bei „falsch“ steht da: „12 · 12 = 144“, falsch.
+- **Ursache:** `decide` ändert Urteil und Punkte, nie `studentAnswer` (Models:186-193, OpenCheck:104-111). Anzeige in CorrectionResultView:400, Pieces:198, SheetExport:209.
+- **Häufigkeit:** bei jeder so geklärten Stelle, also regelmäßig.
+- **Lösung:** Die gewählte Lesart als Antwort übernehmen; beide Lesarten auch dann anbieten, wenn die KI die richtige gelesen hat.
+- **Test:** nach Wahl von 144 ist `studentAnswer` 144; im Fall B stehen beide Zahlen zur Wahl, und nach 124 lautet die Antwort 124. `testOpenTaskIsNeitherRightNorWrongUntilDecided` prüft heute nur Urteil und Punkte.
+
+### N3: Ohne KI-Adresse erscheint ein Beispiel als Ergebnis des eigenen Fotos
+- **Ablauf:** Eigenes Blatt fotografieren, es erscheint die Beispiel-Auswertung („4 von 6 richtig“). Eine der drei Gratis-Korrekturen ist verbraucht. Der Hinweis „Beispiel“ steht nur ganz unten. Nach dem Speichern liegt das Beispiel unter dem eigenen Foto in der Mappe des Kindes, dort mit Zeichen auf dem Blatt und ohne jeden Hinweis.
+- **Ursache:** Das Beispiel wird in jedem Bau mitgegeben (RotstiftApp:18-22, AnalysisClient:110-116); gezählt wird trotzdem (ScanFlow:678); die Mappe kennt „Beispiel“ nicht (CorrectionDetailView:229). `testflight.yml` warnt nur.
+- **Häufigkeit:** nur in einem Bau ohne Adresse, dort bei jedem Foto.
+- **Lösung:** Beispiel nur für Bildschirmfotos und Testbau mitgeben. Sonst „Zurzeit nicht möglich, es wurde nichts verschickt“, nichts zählen, nichts speichern.
+- **Test:** ohne Adresse kommt `.notConfigured`, und die Zahl der freien Korrekturen bleibt gleich.
+
+### N4: Lösungen auf dem Übungsblatt sind bei Texten falsch
+- **Ablauf:** Satz mit zwei Fehlern: „Yesterday I go to school and he dont like it.“ Als Lösung druckt das Blatt „Yesterday I went to school and he dont like it.“ Der zweite Fehler steht also in der Lösung, die Aufgabe dazu fällt als doppelt weg. Außerdem ersetzt die App jedes Vorkommen: aus „good“ wird „wentod“, aus „das das“ wird „dass dass“ (nachgerechnet).
+- **Ursache:** MistakeCollection, `items(of:)`: `replacingOccurrences` mit nur einer Korrektur; gleiche Frage gilt als dieselbe Aufgabe.
+- **Häufigkeit:** oft bei Diktat und Aufsatz, sobald ein Satz zwei Fehler hat.
+- **Lösung:** je Satz eine Aufgabe, darin alle Korrekturen an ihrer genauen Stelle (`markedRanges` gibt es schon).
+- **Test:** die drei Sätze oben; die Lösung enthält keinen der gemeldeten Fehler mehr.
+
+### N5: Freie Texte zeigen dem Kind sofort die fertige Lösung
+- **Ablauf:** Eltern landen nach dem Foto in der Kinderansicht, die laut Kommentar „ohne Lösungen“ ist (CorrectionResultView:56). Bei einem Aufsatz stehen dort sofort jede Verbesserung, der ganze berichtigte Text und die bessere Fassung zum Kopieren.
+- **Ursache:** Bei freien Texten gibt es keine Denkfragen (CorrectionResultView:94), die Schlussseite zeigt `TextReviewCard` ungekürzt (Pieces:473-499).
+- **Häufigkeit:** jeder freie Text.
+- **Lösung:** Dem Kind nur die gelben Stellen mit Fehlerart und Regel zeigen, die Verbesserung je Stelle auf Tippen; berichtigte und bessere Fassung nur in der Elternansicht.
+- **Test:** Kinderansicht mit `DemoText` enthält zu Beginn weder `correctedText` noch `improvedText`.
+
+### N6: Bei Eltern ist die Antwort auf „Frag nach“ nicht zu sehen
+- **Ablauf:** Eltern stellen eine Frage und warten. Danach stehen sie wieder bei der ersten Denkfrage des Kindes. Die Antwort erscheint erst nach allen Denkfragen oder nach dem Wechsel zu „Eltern“. Versprochen ist: „Die Antwort steht dann oben im Ergebnis“ (`ask.body`).
+- **Ursache:** Die Seite wird neu aufgebaut (RootView:79) und beginnt für Eltern immer mit der Kinderansicht (CorrectionResultView:52-59, 211, 372).
+- **Häufigkeit:** jede Rückfrage von Eltern zu einem Blatt mit Fehlern. Eine von drei Rückfragen wirkt verloren.
+- **Lösung:** Liegt eine neue Antwort vor, in der Elternansicht oben bei der Antwort beginnen.
+- **Test:** `startAudience(role: "parent", openCount: 0)` mit Frage ergibt `.adult`.
+
+### N7: C617.1 fehlt in Resources/PrivacyInfo.xcprivacy
+- **Ablauf:** Der Kern liest das Änderungsdatum eigener Dateien (ResultCache:40-65). Angegeben ist nur CA92.1. Apple kann das Hochladen beanstanden.
+- **Lösung:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit C617.1 ergänzen. **Test:** Datei im gebauten Paket lesen und beide Gründe verlangen.
+
+## 3. Kleine Mängel
+
+| Nr. | Ablauf und Ursache | Lösung und Test |
+|---|---|---|
+| K1 | „.5“ statt „0,5“ gilt im Eingabefeld als falsch, in englischen Schulen üblich (AnswerCheck:27) | führenden Punkt oder Komma zulassen. Test in `testAnswerIsReadTolerantly` |
+| K2 | Stehen im Hinweis der KI beide Lesarten anders geschrieben als in der Antwort („1,5“ und „1.5“), fehlt die Auswahl der Zahlen | über `readings` vergleichen |
+| K3 | Bei mehreren Lernprofilen ist nach jedem Foto wieder das erste gewählt (CorrectionResultView:64). Wer nicht hinsieht, legt die Arbeit beim falschen Kind ab | zuletzt gewähltes Profil vorschlagen |
+| K4 | Ein Gesicht auf dem Blatt (Klassenfoto, Ausweis) wird nicht erkannt, und kein Text nennt es. Von Hand abdecken geht. Der freie Hinweis und die Rückfrage gehen ungeprüft hinaus | Gesichter auf dem iPhone suchen (Kern) oder im Tipp nennen; am Textfeld „bitte keine Namen“ |
+
+## 4. Funktionen vorher und heute
+
+Alle da: Foto bis vier Seiten, Lösungsblatt, Schwärzen, Rückfrage, Punkte ändern, Aufgabe nicht werten, Notenschlüssel, Mappe, Fehlersammlung, Übungsblatt, Korrekturbogen, Wiederholen nach einer Woche, Lernziel, Lernprofile, Abo verwalten, Löschen. Verlorene Hauptfunktion: keine gefunden. „Frag nach“ aus der Mappe ist wie vorher aus (Entscheidung des Inhabers).
+
+Vor der Freigabe: Die Zeichen auf dem Foto brauchen die Fassung des Rezepts von diesem Zweig. Auf dem Sammelzweig `870de4ef4` fehlt die Stelle der Antwort (`mark`) in `proxy/src/recipes/correction.ts`. Wird von dort veröffentlicht, bleiben die Blätter ohne Zeichen.
+
+## 5. Nicht prüfbar
+
+- Ob dieser Stand gebaut werden kann und die 136 Tests grün sind: kein Prüflauf.
+- Wie oft die KI falsch liest oder falsch urteilt: braucht echte Blätter. Fotos gehen verkleinert hinaus (`sendsFineDetail` aus, Entscheidung offen); bei kleiner Schrift ist das ein Risiko.
+- Texterkennung beim Schwärzen, Kamera, Kauf, Mitteilungen: nur auf dem Gerät.
+- Wartet auf Fotos: Ergebnis mit geklärter Lesung, freier Text in der Kinderansicht, mehrseitiges Blatt.
