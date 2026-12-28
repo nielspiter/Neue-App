@@ -685,3 +685,11 @@ Gemessen unter Linux mit dem App-Code (ohne Ansichten): 20 Betrugsbriefe mit und
 - „Il tuo ordine su libri-casa.it è partito“ wird ersetzt, ebenso der Schritt „Rückgabe bei schuhe24.de anmelden“.
 - „Bitte zahlen Sie bis zum 14.12.2026.“ direkt ohne Abstand unter einem Adressblock wird mit verdeckt (Kern); mit Absatz dazwischen nicht.
 - Der Hinweis am Foto nennt „Anschrift:“ nicht als überdeckt.
+
+# 28.12., Funktion nach Lauf 9
+
+Stand `0638dc67c3e07e5bd48d2387d6adee8b6bd69525`, nur der Unterschied zu `b669cec8c`. **Bestanden: JA.** Gerechnet unter Linux, kein Mac-Lauf; Tests nur gelesen.
+- **N22 behoben:** 13 Zeilen mit Frist, Termin oder Betrag und Adresswort in acht Sprachen bleiben frei. Geburtsdatum und Versichertennummer bleiben verdeckt. Die Wortliste ist gleich der aus Lauf 7.
+- **Aussagen wahr:** Datenschutzseite (deutsch, englisch), APP.md und der Hinweis am Foto in acht Sprachen sagen: Geburtsdatum und Versicherungsnummern werden überdeckt, Name und Adresse deckt man selbst ab.
+- **Kleine Änderungen:** „Den Antrag bekommst du auf musterstadt.de“ und „Il tuo ordine su libri-casa.it è partito“ bleiben stehen. 11 von 15 frischen Betrugssätzen werden weiter ersetzt oder geben Alarm (Geld, Erstattung, Karte, Ausweis, Gewinn, PIN, Rimborso).
+- **Klein:** „Den Zuschuss / Deinen Bonus / Den neuen Zugang / Dein Paket bekommst du auf …“ bleibt jetzt mit Adresse im Erklärsatz und Schritt stehen; bei Amt und Kasse entfällt dabei der Hinweis. Lauf 8 ersetzte sie. Es ist keine Aufforderung und nie die Überschrift, deshalb klein. Lösung: Zuschuss, Bonus, Prämie, Förderung, Zugang, Paket zu den Wörtern in `demands` nehmen, in acht Sprachen.
