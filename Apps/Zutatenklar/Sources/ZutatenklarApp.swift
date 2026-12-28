@@ -21,7 +21,8 @@ struct ZutatenklarApp: App {
             defaults.set(defaults.object(forKey: "shotQuestion") != nil, forKey: IntroView.storageKey)
         }
         AppLanguageChoice.syncCore()
-        let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Nur für Bildschirmfotos: Ohne Dienst-Adresse bekäme sonst jedes eigene Foto das Beispiel als Ergebnis.
+        let demo = !ScanService.usesSample() ? nil : Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

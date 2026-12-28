@@ -476,8 +476,8 @@
   },
   "e1518": {
     "name": "Triacetina",
-    "why": "Suporte feito de glicerol e ácido acético; o glicerol pode, raramente, ser de origem animal.",
-    "ask": ""
+    "why": "Suporte feito de glicerol e ácido acético. O glicerol pode vir de óleo vegetal, de gordura animal ou de síntese química.",
+    "ask": "A partir de que matéria-prima é obtido o glicerol da triacetina (E1518) do seu produto?"
   },
   "e640": {
     "name": "Glicina",
@@ -1071,8 +1071,8 @@
   },
   "blood": {
     "name": "Sangue e plasma sanguíneo",
-    "why": "Sangue animal ou partes dele. A espécie e o abate normalmente não são indicados.",
-    "ask": "De que é obtido o ingrediente «Sangue e plasma sanguíneo» do vosso produto e, se for de origem animal, de que animal?"
+    "why": "Sangue animal ou partes dele. Para halal e kosher, o sangue de qualquer animal está excluído.",
+    "ask": ""
   },
   "offal": {
     "name": "Miudezas",

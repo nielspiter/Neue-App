@@ -7,6 +7,19 @@ enum RestPhoto {
     /// Was nach „Neu fotografieren“ oder „Nächstes Produkt“ gilt: War das Restfoto unbrauchbar, wird weiter der Rest derselben Packung
     /// gesucht. Sonst entstünde aus dem Ende allein eine eigene Prüfung, die „nichts Fragliches“ sagen kann.
     static func pending<Item>(_ rest: Item?, after reading: LabelReading) -> Item? { reading.isUsable ? nil : rest }
+
+    /// So viele Fotos vom Rest sind je Prüfung frei. Danach zählt jedes weitere wie eine neue Prüfung (Nachprüfung K1).
+    static let freePerCheck = 5
+    static func isFree(_ reading: LabelReading?) -> Bool { (reading?.restPhotos ?? 0) < freePerCheck }
+    /// Der Satz dazu, auf der Kamera und am Ergebnis.
+    static func hint(_ reading: LabelReading?) -> String { isFree(reading) ? T("scan.rest.free", freePerCheck) : T("scan.rest.counted", freePerCheck) }
+}
+
+/// Das Beispiel-Etikett gibt es nur für automatische Bildschirmfotos (`-shotScan YES`). Ein eigenes Foto bekommt nie ein Beispiel als Ergebnis;
+/// fehlt die Adresse des Dienstes, sagt die App „Zurzeit nicht möglich“, bevor ein Foto entsteht (Nachprüfung K5).
+enum ScanService {
+    static func usesSample(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: "shotScan") }
+    static func canScan(configured: Bool, _ defaults: UserDefaults = .standard) -> Bool { configured || usesSample(defaults) }
 }
 
 /// „Kann Spuren enthalten“ steht überall, wo das Urteil steht.
@@ -18,6 +31,15 @@ enum TraceLine {
 
     /// Kurz: Verlauf, Start, Einkaufsliste, geteilter Text und Bildkarte.
     static func short(_ reading: LabelReading?) -> String? { names(reading).map { T("traces.short", $0) } }
+
+    /// Was die Person zurückgenommen hat, steht überall dabei, wo das Urteil steht: Es beruht auf ihrer Angabe.
+    static func takenBack(_ reading: LabelReading?) -> String? {
+        guard let list = reading?.takenBack, !list.isEmpty else { return nil }
+        return T("result.takenback", list.joined(separator: ", "))
+    }
+
+    /// Spuren und Zurückgenommenes, je eine Zeile.
+    static func notes(_ reading: LabelReading?) -> [String] { [short(reading), takenBack(reading)].compactMap { $0 } }
 
     /// Mit Erklärung: im Ergebnis.
     static func full(_ reading: LabelReading?) -> String? { names(reading).map { T("result.traces", $0) } }

@@ -72,28 +72,10 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<LabelReading, ScanResultScreen>(
-                config: AppRecipe.scanConfig(rest: restOf != nil),
-                countsAsScan: { $0.cleaned.isUsable },
-                onClose: {
-                    showScan = false
-                    restOf = nil
-                }
-            ) { scan in
-                let reading = scan.isDemo ? scan.output.cleaned : scan.output.cleaned.fromPhotos(scan.images.count)
-                ScanResultScreen(
-                    image: scan.image, reading: reading, isDemo: scan.isDemo,
-                    continuing: restOf,
-                    onRetake: {
-                        restOf = RestPhoto.pending(restOf, after: reading)
-                        scan.retake()
-                    },
-                    onRest: { check in
-                        restOf = check
-                        scan.retake()
-                    },
-                    onDone: { scan.close() }
-                )
+            if ScanService.canScan(configured: core.analysis.proxy.isConfigured) {
+                scanFlow
+            } else {
+                ScanUnavailableView { showScan = false }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
@@ -101,6 +83,32 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             startScan()
+        }
+    }
+
+    private var scanFlow: some View {
+        ScanFlowView<LabelReading, ScanResultScreen>(
+            config: AppRecipe.scanConfig(rest: restOf != nil, of: restOf?.reading),
+            countsAsScan: { $0.cleaned.isUsable },
+            onClose: {
+                showScan = false
+                restOf = nil
+            }
+        ) { scan in
+            let reading = scan.isDemo ? scan.output.cleaned : scan.output.cleaned.fromPhotos(scan.images.count)
+            ScanResultScreen(
+                image: scan.image, reading: reading, isDemo: scan.isDemo,
+                continuing: restOf,
+                onRetake: {
+                    restOf = RestPhoto.pending(restOf, after: reading)
+                    scan.retake()
+                },
+                onRest: { check in
+                    restOf = check
+                    scan.retake()
+                },
+                onDone: { scan.close() }
+            )
         }
     }
 
@@ -114,6 +122,21 @@ struct RootView: View {
     private func photographRest(_ check: Check) {
         restOf = check
         showScan = true
+    }
+}
+
+/// Der Auswertungsdienst ist nicht eingerichtet: Das steht da, bevor jemand fotografiert. Nichts wird verschickt, nichts gezählt.
+struct ScanUnavailableView: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            EmptyStateView(systemImage: "camera.badge.ellipsis", title: T("scan.off.title"), message: T("scan.off.d"),
+                           actionTitle: T("common.close"), action: onClose)
+                .padding(.top, 80)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ZKStyle.page.ignoresSafeArea())
     }
 }
 

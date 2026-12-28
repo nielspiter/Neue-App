@@ -476,8 +476,8 @@
   },
   "e1518": {
     "name": "Triacetina",
-    "why": "Soporte a base de glicerina y ácido acético; la glicerina puede ser de origen animal en raras ocasiones.",
-    "ask": ""
+    "why": "Soporte a base de glicerina y ácido acético. La glicerina puede obtenerse de aceite vegetal, de grasa animal o por síntesis química.",
+    "ask": "¿De qué se obtiene la glicerina de la triacetina (E1518) de su producto?"
   },
   "e640": {
     "name": "Glicina",
@@ -1071,8 +1071,8 @@
   },
   "blood": {
     "name": "Sangre y plasma sanguíneo",
-    "why": "Sangre animal o partes de ella. La especie y el sacrificio no suelen indicarse.",
-    "ask": "¿De qué se obtiene el ingrediente «Sangre y plasma sanguíneo» de su producto y, si es de origen animal, de qué animal?"
+    "why": "Sangre animal o partes de ella. Para halal y kosher queda excluida la sangre de cualquier animal.",
+    "ask": ""
   },
   "offal": {
     "name": "Vísceras",

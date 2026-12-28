@@ -129,7 +129,7 @@ struct CheckLine: View {
         if check.makerAnswered { parts.append(T("shelf.answered")) }
         if check.onShelf { parts.append(T("shelf.kept")) }
         parts += results.filter { $0.worst != .fits }.map(\.listLabel)
-        if let traces = TraceLine.short(check.reading) { parts.append(traces) }
+        parts += TraceLine.notes(check.reading)
         return parts.joined(separator: ", ")
     }
 }
@@ -140,7 +140,7 @@ struct TracesText: View {
     var size: CGFloat = 13
 
     var body: some View {
-        if let line = TraceLine.short(reading) {
+        ForEach(TraceLine.notes(reading), id: \.self) { line in
             Text(line).font(ZKStyle.text(size)).foregroundStyle(ZKStyle.mute).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -172,56 +172,7 @@ struct CheckResultContent: View {
         let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
         let products = profile.diets.map { Rules.product($0, results: results, reading: reading) }
         let status = Rules.status(reading, overrides: check.overrides, profile: profile)
-        let bar = ResultBar(status: status, canAsk: !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty,
-                            onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isDemo { demoNote.padding(.bottom, 16) }
-                ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
-                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete,
-                              onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) })
-                // Größte Schrift: Die Knöpfe laufen mit, statt den halben Bildschirm zu verdecken.
-                if big {
-                    bar.padding(.top, 20)
-                    if !tapSeen, results.contains(where: { $0.worst != .fits }) {
-                        Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-                    }
-                }
-                if let previous { previousLine(previous).padding(.top, 14) }
-                MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full,
-                           selected: selected, onTap: toggle) { index in
-                    if let item = results.first(where: { $0.index == index }) {
-                        IngredientDetail(result: item, diets: profile.diets, onKnowMore: { editing = item },
-                                         onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })
-                    }
-                }
-                .padding(.top, 16)
-                if check.waitsForAnswer {
-                    AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
-                }
-                remarks(reading: reading, products: products).padding(.top, 20)
-                footer(reading: reading).padding(.top, 24)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, ZKStyle.margin)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
-        }
-        .tint(ZKStyle.ink)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big {
-                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
-            }
-        }
-        .toolbar {
-            ZKBarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    shareMenu
-                    if !isDemo { keepButton }
-                }
-            }
-        }
+        page(reading: reading, profile: profile, results: results, products: products, status: status)
         // Bild zum Teilen neu zeichnen, wenn sich Profil, eigene Angaben oder der gelesene Text ändern.
         .task(id: cardKey) { card = ShareCard.render(check, profile: profile, theme: theme) }
         .task {
@@ -291,6 +242,61 @@ struct CheckResultContent: View {
             Button(T("common.done"), role: .cancel) {}
         } message: {
             Text(T("edit.lost.d", lostOverrides.joined(separator: ", ")))
+        }
+    }
+
+    /// Die Seite ohne Blätter und Hinweisfenster. Getrennt vom Rest, damit der Übersetzer keine überlange Kette prüfen muss.
+    private func page(reading: LabelReading, profile: DietProfile, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
+        let bar = ResultBar(status: status, canAsk: !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty,
+                            onAsk: { asking = true }, onNext: onNext, onRest: reading.readable == .full ? nil : onRest)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if isDemo { demoNote.padding(.bottom, 16) }
+                ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
+                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete,
+                              onAdd: { change(reading.adding($0)) }, onIgnore: { change(reading.ignoring($0)) },
+                              onRestore: { change(reading.restoring($0)) })
+                // Größte Schrift: Die Knöpfe laufen mit, statt den halben Bildschirm zu verdecken.
+                if big {
+                    bar.padding(.top, 20)
+                    if !tapSeen, results.contains(where: { $0.worst != .fits }) {
+                        Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                    }
+                }
+                if let previous { previousLine(previous).padding(.top, 14) }
+                MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full,
+                           selected: selected, onTap: toggle) { index in
+                    if let item = results.first(where: { $0.index == index }) {
+                        IngredientDetail(result: item, diets: profile.diets, onKnowMore: { editing = item },
+                                         onLexicon: lexiconAction(for: item), onAsk: isDemo ? nil : { questioning = item })
+                    }
+                }
+                .padding(.top, 16)
+                if check.waitsForAnswer {
+                    AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
+                }
+                remarks(reading: reading, products: products).padding(.top, 20)
+                footer(reading: reading).padding(.top, 24)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, ZKStyle.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+        }
+        .tint(ZKStyle.ink)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !big {
+                bar.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 8).background { ZKStyle.page.padding(.bottom, -40) }.fadesAbove()
+            }
+        }
+        .toolbar {
+            ZKBarItem(placement: .topBarTrailing) {
+                HStack(spacing: 8) {
+                    shareMenu
+                    if !isDemo { keepButton }
+                }
+            }
         }
     }
 
@@ -561,6 +567,8 @@ struct ResultVerdict: View {
     /// Nur im Volltext gefundene Zutaten übernehmen oder als „keine Zutat“ abhaken.
     let onAdd: ([ReadIngredient]) -> Void
     let onIgnore: ([ReadIngredient]) -> Void
+    /// Eine zurückgenommene Zutat steht doch auf der Packung.
+    let onRestore: (String) -> Void
 
     var body: some View {
         let missing = Rules.missing(in: reading)
@@ -573,6 +581,7 @@ struct ResultVerdict: View {
                 product.padding(.top, 8)
             }
             if !missing.isEmpty { gap(missing) }
+            if let line = TraceLine.takenBack(reading) { takenBack(line) }
             if products.count > 1 { perDiet.padding(.top, 14) }
             // Beides gehört zum Urteil: was als Spur darin sein kann, und wofür das Ergebnis nicht gedacht ist.
             VStack(alignment: .leading, spacing: 6) {
@@ -598,10 +607,24 @@ struct ResultVerdict: View {
             }
             Text(T("result.gap.d", Rules.missingNames(missing))).font(ZKStyle.text(17))
             Button(T("result.gap.add")) { onAdd(missing) }.buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
-            Button(T("result.gap.ignore")) { onIgnore(missing) }.buttonStyle(ZKLinkButtonStyle())
+            // Jede Warnung wird für sich zurückgenommen, nie alle auf einmal.
+            ForEach(missing, id: \.printed) { item in
+                Button(T("result.gap.ignore", item.printed)) { onIgnore([item]) }.buttonStyle(ZKLinkButtonStyle()).multilineTextAlignment(.leading)
+            }
         }
         .foregroundStyle(ZKStyle.ink)
         .padding(.top, 14)
+    }
+
+    /// Von der Person zurückgenommen: Das Urteil beruht auf ihrer Angabe, darum steht es dabei und lässt sich umkehren.
+    private func takenBack(_ line: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(line).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+            ForEach(reading.takenBack, id: \.self) { name in
+                Button(T("result.takenback.undo", name)) { onRestore(name) }.buttonStyle(ZKLinkButtonStyle()).multilineTextAlignment(.leading)
+            }
+        }
+        .padding(.top, 12)
     }
 
     // MARK: Urteil und Foto
@@ -728,7 +751,7 @@ struct ResultVerdict: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(joined ? T("result.joined.d") : T("result.missing.d")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
                 if joined { Text(T("result.joined.why")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
-                Text(T("scan.rest.free")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                Text(RestPhoto.hint(reading)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
             }
             .padding(.top, 8)
         }

@@ -476,8 +476,8 @@
   },
   "e1518": {
     "name": "Triacetine",
-    "why": "Drager uit glycerol en azijnzuur; de glycerol kan in zeldzame gevallen dierlijk zijn.",
-    "ask": ""
+    "why": "Drager uit glycerol en azijnzuur. De glycerol kan uit plantaardige olie, uit dierlijk vet of chemisch gemaakt zijn.",
+    "ask": "Waaruit wordt de glycerol in de triacetine (E1518) in uw product gewonnen?"
   },
   "e640": {
     "name": "Glycine",
@@ -1071,8 +1071,8 @@
   },
   "blood": {
     "name": "Bloed en bloedplasma",
-    "why": "Dierlijk bloed of delen ervan. Diersoort en slacht staan er meestal niet bij.",
-    "ask": "Waarvan is het ingrediënt ‘Bloed en bloedplasma’ in uw product gemaakt, en als het van een dier komt, van welk dier?"
+    "why": "Dierlijk bloed of delen ervan. Voor halal en koosjer is bloed van elk dier uitgesloten.",
+    "ask": ""
   },
   "offal": {
     "name": "Orgaanvlees",

@@ -172,8 +172,24 @@ enum TextEdit {
             if items.count > 1 { known[key] = Array(items.dropFirst()) }
             return first
         }
-        copy.rawText = lines.joined(separator: ", ")
-        return copy
+        // Der gelesene Volltext bleibt: Er ist der Beleg für alles, was die Aufzählung ausgelassen hat (Nachprüfung M1).
+        let oldKeys = Set(reading.ingredients.map(Rules.key)), newKeys = Set(copy.ingredients.map(Rules.key))
+        var added = copy.ingredients.filter { !oldKeys.contains(Rules.key($0)) }
+        var seen = Set<String>()
+        var removed: [ReadIngredient] = []
+        for item in reading.ingredients where !newKeys.contains(Rules.key(item)) && seen.insert(Rules.key(item)).inserted {
+            if let index = added.firstIndex(where: { OverrideCarry.isSame(item, $0) }) {
+                // Lesefehler berichtigt: Die alte Schreibweise im Volltext ist damit erklärt, sonst nichts.
+                added.remove(at: index)
+                copy.corrected = (copy.corrected ?? []) + [item.printed]
+            } else if !Lexicon.shared.isPlain(item) {
+                // Gestrichen: Das ist eine Entscheidung der Person und bleibt am Ergebnis sichtbar.
+                removed.append(item)
+            }
+        }
+        // „E471“ allein gestrichen, aber in „Emulgator (E471)“ noch da: nichts zurückgenommen.
+        let listed = copy.ingredients.map { " \(Rules.key($0)) " }
+        return copy.ignoring(removed.filter { item in !listed.contains { $0.contains(" \(Rules.key(item)) ") } })
     }
 }
 

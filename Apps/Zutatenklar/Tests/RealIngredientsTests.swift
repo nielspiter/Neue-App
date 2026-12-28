@@ -35,12 +35,18 @@ final class RealIngredientsTests: XCTestCase {
         try check("plant", "nie „passt nicht“", atLeast: 100) { name in Diet.allCases.allSatisfy { verdict(name, $0) != .conflicts } }
     }
 
-    /// Fast alles Alltägliche soll auch wirklich „nichts Fragliches“ sein, sonst hilft die Prüfung niemandem.
-    func testMostPlantFoodsAreCleared() throws {
+    /// Offen bleibt nur, was hier steht. Kein Spielraum: Ein neuer offener Name lässt den Test scheitern.
+    private static let openForAReason: Set<String> = [
+        "Blätterteig", "vegan sausage", "plain caramel", "dairy-free margarine", "gingerbread spice", "ginger beer", "root beer", "chocolate flavour coating", // zusammengesetzt, Rezept unbekannt
+        "Kakaobutterersatz", "cashew cream", "poudres à lever", // Fett, Milch oder Träger möglich
+        "Bierhefe", "levure de bière", "levadura de cerveza", "levedura de cerveja", "biergist", "drożdże piwne", // vielleicht aus der Brauerei
+        "sin lactosa", "sans lactose", "senza lattosio", "sem lactose", "lactosevrij", "bez laktozy" // Aussage über Milch, keine Zutat
+    ]
+
+    func testAllOtherPlantFoodsAreCleared() throws {
         for (lang, group) in try groups() {
             let names = try XCTUnwrap(group["plant"]).split(separator: "|").map(String.init)
-            let open = names.filter { verdict($0, .vegan) != .fits }
-            XCTAssertLessThan(Double(open.count) / Double(names.count), 0.12, "\(lang) offen: \(open.joined(separator: ", "))")
+            for name in names where !Self.openForAReason.contains(name) { XCTAssertEqual(verdict(name, .vegan), .fits, "\(lang) \(name)") }
         }
     }
 

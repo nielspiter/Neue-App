@@ -23,14 +23,18 @@ struct LabelReading: Codable, Equatable {
     var showsStart: Bool? = nil
     var showsEnd: Bool? = nil
     var gapless: Bool? = nil
-    /// Textstellen aus dem Volltext, von denen die Person gesagt hat, dass sie keine Zutaten sind (gefaltet).
+    /// Was die Person ausdrücklich zurückgenommen hat („Steht nicht als Zutat auf der Packung“), so wie es gedruckt war. Steht am Ergebnis.
     var notIngredients: [String]? = nil
+    /// Verlesene Textstellen des Volltextes, die die Person berichtigt hat („Sa1z“ → „Salz“). Der Volltext selbst bleibt, wie er gelesen wurde.
+    var corrected: [String]? = nil
+    /// Wie oft schon ein Rest derselben Packung dazukam.
+    var restPhotos: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case isIngredientList = "is_ingredient_list", readable, product, rawText = "raw_text", ingredients, seals
         case mayContain = "may_contain", photoTip = "photo_tip", joined, confirmed
         case showsStart = "shows_start", showsEnd = "shows_end", gapless
-        case notIngredients = "not_ingredients"
+        case notIngredients = "not_ingredients", corrected, restPhotos = "rest_photos"
     }
 
     /// Wie gut die Liste gelesen ist, in Worten.
@@ -62,6 +66,7 @@ struct LabelReading: Codable, Equatable {
         copy.gapless = nil
         copy.photoTip = rest.photoTip
         copy.joined = true
+        copy.restPhotos = (restPhotos ?? 0) + 1
         if copy.product.name.isEmpty { copy.product = rest.product }
         return copy
     }
@@ -87,12 +92,30 @@ struct LabelReading: Codable, Equatable {
         return copy
     }
 
-    /// „Gehört nicht zu den Zutaten“: Diese Textstellen melden sich nicht wieder.
+    /// „Steht nicht als Zutat auf der Packung“: Nur diese Warnung ist zurückgenommen, und das bleibt am Ergebnis sichtbar.
     func ignoring(_ missing: [ReadIngredient]) -> LabelReading {
+        guard !missing.isEmpty else { return self }
         var copy = self
-        copy.notIngredients = (notIngredients ?? []) + missing.map { Lexicon.fold($0.printed) }
+        var known = Set((notIngredients ?? []).map(Lexicon.fold))
+        copy.notIngredients = (notIngredients ?? []) + missing.map(\.printed).filter { known.insert(Lexicon.fold($0)).inserted }
         return copy
     }
+
+    /// „Steht doch drauf“: Die zurückgenommene Zutat kommt in die Liste und zählt wieder.
+    func restoring(_ printed: String) -> LabelReading {
+        var copy = self
+        copy.notIngredients = (notIngredients ?? []).filter { Lexicon.fold($0) != Lexicon.fold(printed) }
+        return copy.adding([ReadIngredient.typed(printed)])
+    }
+
+    /// Zurückgenommenes, das nicht wieder in der Liste steht.
+    var takenBack: [String] {
+        let listed = Set(ingredients.map { Lexicon.fold($0.printed) })
+        return (notIngredients ?? []).filter { !listed.contains(Lexicon.fold($0)) }
+    }
+
+    /// Stellen des Volltextes, die sich nicht mehr melden: zurückgenommen oder berichtigt.
+    var settledTexts: [String] { (notIngredients ?? []) + (corrected ?? []) }
 
     /// Aufgeräumt: leere Einträge weg, E-Nummern einheitlich ("e 471" → "E471").
     var cleaned: LabelReading {

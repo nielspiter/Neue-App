@@ -476,8 +476,8 @@
   },
   "e1518": {
     "name": "Triacétine",
-    "why": "Support à base de glycérol et d'acide acétique ; le glycérol peut, rarement, être d'origine animale.",
-    "ask": ""
+    "why": "Support à base de glycérol et d'acide acétique. Le glycérol peut provenir d'huile végétale, de graisse animale ou d'une synthèse chimique.",
+    "ask": "À partir de quoi le glycérol de la triacétine (E1518) de votre produit est-il obtenu ?"
   },
   "e640": {
     "name": "Glycine",
@@ -1071,8 +1071,8 @@
   },
   "blood": {
     "name": "Sang et plasma sanguin",
-    "why": "Sang animal ou ses composants. L'espèce et l'abattage ne sont généralement pas indiqués.",
-    "ask": "À partir de quoi l'ingrédient « Sang et plasma sanguin » de votre produit est-il fabriqué et, s'il est d'origine animale, de quel animal ?"
+    "why": "Sang animal ou ses composants. Pour le halal et le casher, le sang de tout animal est exclu.",
+    "ask": ""
   },
   "offal": {
     "name": "Abats",
