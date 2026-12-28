@@ -1,0 +1,120 @@
+{
+ "app": "Pfotencheck",
+ "stand": "047d3c3ca",
+ "marktfuehrer": "kein eingeführter im deutschen Store; Vorlagen VetGPT und FellAkte",
+ "kern": [
+  {
+   "funktion": "Foto und kurze Angaben ergeben Einschätzung",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:88-102; Sources/Recipe.swift:100-145",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Urteil zuerst: Dringlichkeit, Warnzeichen, was jetzt tun",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckResultView.swift:110-121",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Notfall-Regeln ohne KI, auch aus eigener Notiz",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckSetupView.swift:168-188,667-700",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Profil (Gewicht, Vorerkrankungen) und letzter Check gehen ein",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:122-141; Sources/Views/PetViews.swift:292-293",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Schlechtes Foto: nachfragen, zählt nicht",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckResultView.swift:115,162; Sources/Triage.swift:227-229",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Akte je Tier mit früheren Checks und Fotos",
+   "status": "geht",
+   "beleg": "Sources/Views/HistoryView.swift:92-106,521",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bericht für die Praxis mit Fotos (PDF und Text)",
+   "status": "geht",
+   "beleg": "Sources/Views/PetReport.swift:17-21,157",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kontrollfoto mit Vergleich, frei",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckResultView.swift:128; Sources/Triage.swift:219",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung an die Kontrolle",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckResultView.swift:607-622",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Impfung und Vorsorge-Termine, Gewicht",
+   "status": "geht",
+   "beleg": "Sources/Views/CareDates.swift:27-137; Sources/Views/MonthlyCheckView.swift:133-136",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Darf mein Tier das fressen (Gift)",
+   "status": "geht",
+   "beleg": "Sources/Views/FoodCheckView.swift:59-86; Sources/Recipe.swift:88-98",
+   "bemerkung": "KI ungeprüft bei Foto"
+  },
+  {
+   "funktion": "Erste Einschätzung gratis ohne Konto",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:44",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Feste Notfall-Liste und Notiz-Prüfung ohne Netz",
+   "beleg": "Sources/Views/CheckSetupView.swift:168-188"
+  },
+  {
+   "funktion": "Kontrollfoto mit Vorher/Nachher",
+   "beleg": "Sources/Views/CheckResultView.swift:128"
+  },
+  {
+   "funktion": "Kaninchen, Kleintier, Vogel",
+   "beleg": "Sources/Recipe.swift:124"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 17,
+  "pflichtfragen": 4,
+  "unnoetig": [
+   "Frage nach Sorgen-Bereichen (Pflichtauswahl) ändert kein Ergebnis, nur die Plan-Seite (PetQuestions.swift:85; PetViews.swift:21,58)",
+   "Frage nach der letzten Vorsorge ändert nur den Vorsorge-Termin (PetViews.swift:96)"
+  ],
+  "beleg": "Am Quelltext gezählt: Begrüßung 1, 4 Fragen 5, Name 1, Tierfoto überspringen 1, Start 1, Stelle und Weiter 2, Warnzeichen 1, Weiter zum Foto 1, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten 4"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 7
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Die zwei Einstiegsfragen „Sorgen-Bereiche“ und „letzte Vorsorge“ vor dem ersten Check streichen; Vorsorge im Tierprofil bzw. auf der Vorsorge-Zeile erfragen. (Soll A18 führt sie als nützlich für Plan/Termin.)",
+   "datei": "Sources/Views/PetQuestions.swift, Sources/Views/PetViews.swift",
+   "abnahme": "2 Pflichtfragen (Tierart, Alter); erster Weg höchstens 14 Antippen (heute 17); Vorsorge-Termin weiter eintragbar",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "app": "Haarbild",
+ "stand": "075f9777b",
+ "marktfuehrer": "Hair Snap (9.161 Bewertungen USA)",
+ "kern": [
+  {
+   "funktion": "Feste Aufnahmepunkte mit Vorlage und Neigungsanzeige",
+   "status": "halb",
+   "beleg": "Sources/Recipe.swift:99-106; Resources/de.lproj/Localizable.strings:252; PhotoCore Capture (kein Selbstauslöser)",
+   "bemerkung": "Wirbel verlangt laut Hinweis eine zweite Person"
+  },
+  {
+   "funktion": "Einschätzung mit Begründung je Bereich",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:140-168; Sources/Recipe.swift:92-110",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Muster als Bereich (Norwood/Ludwig)",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:297-299",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Zwei Termine vergleichen, Zeitstrahl",
+   "status": "geht",
+   "beleg": "Sources/Views/ComparePage.swift:11-54; Sources/Views/TimelineScreen.swift:50",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vergleichbarkeit prüfen, ehrlich „kein Unterschied“",
+   "status": "geht",
+   "beleg": "Sources/HairTrend.swift:150-210; Sources/Views/CaptureGuideSheet.swift:68-85",
+   "bemerkung": "KI ungeprüft; Regel-Prüfung läuft in ABLAUF"
+  },
+  {
+   "funktion": "Erinnerung im 4-Wochen-Takt",
+   "status": "geht",
+   "beleg": "Sources/Views/HairResultView.swift:563-564; Sources/Views/RootView.swift:236",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Behandlungen festhalten, im Verlauf sichtbar",
+   "status": "geht",
+   "beleg": "Sources/Views/TimelineScreen.swift:66; Sources/Views/HairReport.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Pflege-Routine zum Abhaken",
+   "status": "geht",
+   "beleg": "Sources/HairPlan.swift:170-205; Sources/Views/TodayView.swift:381-399",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ältere Fotos mit Datum einlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckDetailView.swift:296-376; Sources/HairTrend.swift:407",
+   "bemerkung": "Nur Bildvergleich, keine Einschätzung"
+  },
+  {
+   "funktion": "Einzelnes Foto, Check und alles löschen",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckDetailView.swift:94-108; Sources/Views/ProfileScreen.swift:280-296",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Blatt für den Hautarzt (PDF)",
+   "status": "geht",
+   "beleg": "Sources/Views/TimelineScreen.swift:346; Sources/Views/HairReport.swift:6",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erstes Ergebnis gratis",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:53,81",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Veränderung wird auf dem iPhone aus mehreren Checks bestätigt statt Zahl je Foto",
+   "beleg": "Sources/HairTrend.swift:150-210"
+  },
+  {
+   "funktion": "PDF für die Praxis",
+   "beleg": "Sources/Views/HairReport.swift:6"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 17,
+  "pflichtfragen": 7,
+  "unnoetig": [
+   "Haartyp, Wäschen je Woche und heutige Pflege steuern vor allem die Pflege-Routine (HairPlan.swift:170-205); Pflege wird gar nicht an die KI gesendet (Recipe.swift:156-170)"
+  ],
+  "beleg": "Am Quelltext gezählt: Begrüßung 1, 7 Fragen 9, Plan 1, Heute 1, Anleitung 1, Zustimmung, Kamera-Erlaubnis, Auslöser, „Jetzt auswerten“ je 1. HaarbildApp.swift:43-70, Recipe.swift:183-239, RootView.swift:128-145"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 6
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Selbstauslöser (3/10 s, mit Ton oder Vibration) für die Haar-Aufnahmen, damit Oberkopf und Wirbel allein fotografiert werden können; Hinweistext zum Wirbel anpassen.",
+   "datei": "Packages/PhotoCore/Sources/PhotoCore/Capture/CaptureView.swift (abschaltbar je App), Sources/Recipe.swift, Resources/*.lproj",
+   "abnahme": "Nach Druck auf den Auslöser läuft ein hörbarer/fühlbarer Countdown und löst selbst aus, für alle 3 Bereiche; andere Apps unverändert",
+   "wirkung": "hoch",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Haartyp, Wäschen und heutige Pflege aus dem Einstieg auf die Pflege-Seite verlegen (mit Vorgabewerten), wie im Soll A18 (Muster, seit wann, Behandlung).",
+   "datei": "Sources/Recipe.swift, Sources/Views/CarePage.swift, Sources/HairPlan.swift",
+   "abnahme": "Bis zum ersten Ergebnis höchstens 13 Antippen (heute 17); Routine ändert sich nach Beantworten auf der Pflege-Seite",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "app": "Formwerk",
+ "stand": "45ae70790",
+ "marktfuehrer": "GainFrame (Hauptvorlage der Konkurrenzdatei; nach Bewertungszahl kein klarer Marktführer)",
+ "kern": [
+  {
+   "funktion": "Einschätzung je Muskelgruppe mit Begründung",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckInFlow.swift:157-179; Sources/Views/CompareView.swift:835",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Körperfett als Spanne, ausblendbar",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:130; Sources/Views/ProfileScreen.swift:64",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Aufnahme-Führung (letzte Körperlinie im Bild, Selbstauslöser, 3 Ansichten)",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckInCamera.swift:54,334-347",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorher/Nachher vergleichen, Fotos ausgerichtet",
+   "status": "geht",
+   "beleg": "Sources/Views/CompareView.swift:229,245-267",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Trainings-Schwerpunkte mit Übungen, abhaken",
+   "status": "geht",
+   "beleg": "Sources/Views/HomeView.swift:36,271-283,441-446",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung im eigenen Abstand",
+   "status": "geht",
+   "beleg": "Sources/Plan.swift:399-415; Sources/Views/CheckInResultView.swift:549",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erstes Ergebnis vor der Bezahlseite",
+   "status": "geht",
+   "beleg": "PhotoCore Shell/CoreServices.swift:175-183, Capture/ScanFlow.swift:719",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gewicht und Taillenmaß mit Verlauf",
+   "status": "geht",
+   "beleg": "Sources/Views/ImportPhotosView.swift:297-302; Sources/Views/ProgressScreen.swift:126-147",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ältere Fotos als Startpunkt einlesen",
+   "status": "halb",
+   "beleg": "Sources/Views/ImportPhotosView.swift:198 (analysis: nil); Sources/Views/CompareView.swift:730-732",
+   "bemerkung": "Linienvergleich geht; keine Auswertung, auch nicht nachträglich"
+  },
+  {
+   "funktion": "Ohne KI gespeicherten Check-in später auswerten",
+   "status": "fehlt",
+   "beleg": "Sources/Views/CheckInFlow.swift:190-207; Sources/Views/CompareView.swift:730-732 (nur Hinweistext); gesucht: analy, auswert, reanalyze",
+   "bemerkung": "Auswertung startet nur aus der Kamera (CheckInFlow.swift:157)"
+  },
+  {
+   "funktion": "Verlauf sichern, Werte ausgeben, Vergleichsbild teilen",
+   "status": "geht",
+   "beleg": "Sources/Views/ProfileScreen.swift:75,233; Sources/Views/CompareView.swift:140",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Vergleich der Körperlinie auf dem iPhone, nur bei vergleichbaren Fotos",
+   "beleg": "Sources/Outline.swift; Sources/Views/CheckInFlow.swift:41"
+  },
+  {
+   "funktion": "Kopf wird vor dem Senden verdeckt, Vorschau der gesendeten Bilder",
+   "beleg": "Sources/Views/CheckInFlow.swift:100-117; Sources/Views/SendPreview.swift:5"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 21,
+  "pflichtfragen": 11,
+  "unnoetig": [
+   "Info-Seite „ready“ (Recipe.swift:238)",
+   "Wunsch-Schwerpunkt, Pflichtauswahl; wird nicht an die KI gesendet (Recipe.swift:120-141)",
+   "Rhythmus und Trainingstage ändern das erste Ergebnis nicht (Recipe.swift:197-227)"
+  ],
+  "beleg": "Am Quelltext gezählt (Mann; Frau +1 Frage): Begrüßung 1, Fragebogen 14 (Geburtsjahr 2, Schwerpunkt 2), Plan 1, Kamera-Erlaubnis, Auslöser, Auswerten, Senden, Zustimmung je 1. Recipe.swift:149-242, CheckInFlow.swift:88-117"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 6
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Konkurrenzdatei nennt 4-6 Tipper je Check-in nur als Schätzung; kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "In der Detailansicht eines Check-ins ohne Auswertung (ohne Netz gespeichert oder eingelesen) einen Knopf „Jetzt auswerten“: gespeichertes Foto durch Kopf-Verdecken, „Das wird geschickt“, Zustimmung und Auswertung führen und am selben Check-in speichern.",
+   "datei": "Sources/Views/CompareView.swift (um Zeile 730), Sources/Views/CheckInFlow.swift",
+   "abnahme": "Test: Check-in ohne analysisData wird ausgewertet, kein zweiter Eintrag, Datum bleibt; Gratis-Zähler zählt wie bei der Kamera",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Einstieg kürzen: Info-Seite „ready“ streichen; Wunsch-Schwerpunkt, Rhythmus und Trainingstage mit Vorgabewert erst nach dem ersten Ergebnis bzw. im Profil.",
+   "datei": "Sources/Recipe.swift (questions), Sources/Plan.swift",
+   "abnahme": "Weg bis zum ersten Ergebnis höchstens 16 Antippen (heute 21); Plan hat ohne die Antworten gültige Vorgaben (Test)",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

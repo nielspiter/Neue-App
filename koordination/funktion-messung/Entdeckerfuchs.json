@@ -1,0 +1,117 @@
+{
+ "app": "Entdeckerfuchs",
+ "stand": "6c954343e",
+ "marktfuehrer": "Seek (iNaturalist)",
+ "kern": [
+  {
+   "funktion": "Foto ergibt Namen und Erklärung",
+   "status": "halb",
+   "beleg": "Sources/Models.swift:214-228; FindFacts.swift:36-37",
+   "bemerkung": "Name von der KI (ungeprüft); Funde ohne Lexikon-Eintrag erhalten nur allgemeine Sätze. Bekannt als U2 in der Nachprüfung, daher keine neue Aufgabe."
+  },
+  {
+   "funktion": "Kindersprache nach Alter",
+   "status": "geht",
+   "beleg": "Sources/Lexicon.swift:34-43; Models.swift:225",
+   "bemerkung": "Wirkt nur bei Lexikon-Texten und Aufgaben"
+  },
+  {
+   "funktion": "Vorlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/FindResultView.swift:87,156-163; FindDetailView.swift:216-220",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gefahren-Hinweis mit festen Sätzen",
+   "status": "geht",
+   "beleg": "Sources/Views/FindResultView.swift:216; Models.swift:196-206",
+   "bemerkung": "Vollständigkeit prüft die Prüfrunde"
+  },
+  {
+   "funktion": "Sammeln und Abzeichen",
+   "status": "geht",
+   "beleg": "Sources/EntdeckerfuchsApp.swift:80-100; Views/FindResultView.swift:80,307",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Keine Werbung, Anmeldung, Käufe für das Kind",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:95-101",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Unsicherheit ehrlich zeigen",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:606-609",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Keine Menschen, nichts Ungeeignetes",
+   "status": "geht",
+   "beleg": "Sources/Views/DiscoverFlow.swift:227-239",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Quiz und Aufgaben",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:51; HomeView.swift:19-22; AlbumView.swift:411",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Eltern-Bereich",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:99-101; ParentsView.swift:286",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Feste Schutzsätze und Schild bei gefährlichen Funden",
+   "beleg": "Sources/Models.swift:196-206"
+  },
+  {
+   "funktion": "Erklärt auch Alltagsdinge mit geprüften Texten und liest vor",
+   "beleg": "Sources/Lexicon.swift:34-43; APP.md:34"
+  },
+  {
+   "funktion": "Entdecker-Buch und Wochenbericht für Eltern",
+   "beleg": "Sources/Views/ParentsView.swift:225,331"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 14,
+  "pflichtfragen": 3,
+  "unnoetig": [
+   "Frage 'Lieblingsthemen' (wirkt nur auf die Reihenfolge im Quiz)",
+   "'Foto benutzen' der Systemkamera"
+  ],
+  "beleg": "EntdeckerfuchsApp.swift:43-54; Recipe.swift:98-130; Views/FoxQuestions.swift:180-196; ParentSetupView.swift:11,68; CameraPicker.swift:9-15. Begrüßung 1, Alter 1, Themen 2, Vorlesen 1, Elternsperre etwa 3, Zustimmung 1, Entdecken 1, Kamera 1, Erlaubnis 1, Auslöser 1, Foto benutzen 1"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Keine fremde App installiert; Tipper in docs/branche/funktionen/Entdeckerfuchs.md sind Schätzungen, daher kein Beleg. (Seek geschätzt 1)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Frage 'Lieblingsthemen' aus dem Einstieg nehmen (bleibt im Elternbereich)",
+   "datei": "Sources/Recipe.swift:106-111; Sources/Views/ParentsView.swift:357",
+   "abnahme": "Erster Start 12 Tipper, 2 Pflichtfragen; Themen im Elternbereich wählbar",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Eigene Kamera-Ansicht ohne Bestätigungsseite: Auslöser führt direkt zur Menschen-Prüfung und Auswertung",
+   "datei": "Sources/Views/CameraPicker.swift; Views/DiscoverFlow.swift:92-95",
+   "abnahme": "Am Gerät: ein Tipper vom Sucher zum 'Fuchs schaut'; Menschen-Prüfung läuft unverändert vor dem Senden; unbrauchbares Foto zählt nicht",
+   "wirkung": "klein",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  }
+ ]
+}

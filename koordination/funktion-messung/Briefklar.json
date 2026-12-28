@@ -1,0 +1,144 @@
+{
+ "app": "Briefklar",
+ "stand": "36b4d42b9",
+ "marktfuehrer": "keiner (Vorlage: Postklar)",
+ "kern": [
+  {
+   "funktion": "Feste Erklärung: wer, was, was tun, bis wann, sonst",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:46; Views/LetterResultView.swift:53",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Frist mit Stelle, Ankunftstag, Kalender, Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/Views/LetterPage.swift:140-141,430,478; ReceiptPage.swift:78",
+   "bemerkung": "Richtigkeit misst die Prüfrunde"
+  },
+  {
+   "funktion": "Mehrseitige Briefe (4) und PDF",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:109-113; Views/RootView.swift:53,134",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Rückfragen zum Brief",
+   "status": "halb",
+   "beleg": "Sources/Views/LetterPartPages.swift:60-62; LetterResultView.swift:53; LetterDetailView.swift:49",
+   "bemerkung": "Nur direkt nach dem Fotografieren; beim gespeicherten Brief keine neue Frage möglich. KI ungeprüft"
+  },
+  {
+   "funktion": "Erklärung in eigener Sprache",
+   "status": "geht",
+   "beleg": "Sources/Views/FirstQuestions.swift:86-89; Recipe.swift:129",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Antwort als Brief (PDF) aus Bausteinen",
+   "status": "geht",
+   "beleg": "Sources/Views/LetterParts.swift:189; WriterViews.swift:120-137",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ablage mit Fristenliste",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:50,82; OtherViews.swift:30",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Persönliche Angaben vor dem Senden abdecken",
+   "status": "halb",
+   "beleg": "Sources/Recipe.swift:91-101,119-123",
+   "bemerkung": "Automatisch nur Geburtsdatum und Versicherungsnummern; Name und Anschrift nur von Hand"
+  },
+  {
+   "funktion": "Betrag, IBAN, Aktenzeichen kopieren",
+   "status": "halb",
+   "beleg": "Sources/Views/LetterParts.swift:92,96",
+   "bemerkung": "Beträge haben keinen Kopierknopf (copy: nil); SOLL.md:39 nennt 'gebaut'"
+  },
+  {
+   "funktion": "Betrugs-Hinweise",
+   "status": "geht",
+   "beleg": "Sources/Views/LetterParts.swift:285-302",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Vorlesen",
+   "status": "geht",
+   "beleg": "Sources/Views/LetterParts.swift:389-411; LetterPartPages.swift:113",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erster Brief gratis ohne Konto; keine Rechtsberatung mit Beratungsstellen",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:44; Letters.swift:276-296; Views/OtherViews.swift:175",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Geprüfte Antwort-Bausteine als PDF",
+   "beleg": "Sources/Reply.swift; Views/WriterViews.swift:126"
+  },
+  {
+   "funktion": "Beratungsstellen je Land",
+   "beleg": "Sources/Letters.swift:276-296"
+  },
+  {
+   "funktion": "Fristsatz im Foto markiert",
+   "beleg": "Sources/Views/LetterPage.swift:335-341"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 8,
+  "pflichtfragen": 2,
+  "unnoetig": [],
+  "beleg": "Views/WelcomeView.swift:98; FirstQuestions.swift:79-95; RootView.swift:99; PhotoCore CaptureView.swift:293-300, Redaction.swift:154. Begrüßung 1, Sprache 1, Land 1, Zustimmung 1, Kamera-Erlaubnis 1, Auslöser 1, Pfeil 1 (bleibt: zweite Seite), Schwärzen/Senden 1"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 4
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Keine fremde App installiert; Tipper in docs/branche/funktionen/Briefklar.md sind Schätzungen, daher kein Beleg. (Postklar geschätzt 2 bis 3)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Rückfrage auch beim gespeicherten Brief (vorgeschlagene Fragen und freies Feld); SOLL P5 wartet auf Text-Anfrage ohne Foto im Kern",
+   "datei": "Sources/Views/LetterDetailView.swift:49; LetterPartPages.swift:60-62; PhotoCore AnalysisClient",
+   "abnahme": "Am nächsten Tag beim abgelegten Brief fragen und Antwort erhalten, sie bleibt beim Brief",
+   "wirkung": "mittel",
+   "aufwand": "groß",
+   "braucht_inhaber": true
+  },
+  {
+   "id": "FM2",
+   "was": "Anschriftenfeld (Name, Straße, Ort des Empfängers) als Schwärz-Vorschlag vormarkieren",
+   "datei": "Sources/Recipe.swift:119-123; PhotoCore Capture/Redaction.swift:31-60",
+   "abnahme": "Testbriefe DE/AT/CH: Anschriftenfeld ist vorgeschlagen, Absender und Fristsatz bleiben lesbar",
+   "wirkung": "mittel",
+   "aufwand": "mittel",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Betrag kopierbar machen (unsicher gelesene erst nach Prüfen, wie bei IBAN)",
+   "datei": "Sources/Views/LetterParts.swift:92",
+   "abnahme": "Antippen legt den Betrag in die Zwischenablage; unsicherer Betrag hat bis zur Bestätigung keinen Kopierknopf",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM4",
+   "was": "PDF aus Mail/Dateien per 'Öffnen mit Briefklar' annehmen (Dokumenttyp PDF, onOpenURL)",
+   "datei": "project.yml:29-32; Sources/Views/RootView.swift:128-140",
+   "abnahme": "PDF-Anhang teilen, Briefklar wählen: Auswertung beginnt nach Zustimmung ohne Umweg über Dateien und Kamera",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

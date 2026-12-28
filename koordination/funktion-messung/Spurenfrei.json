@@ -1,0 +1,116 @@
+{
+ "app": "Spurenfrei",
+ "stand": "1b738fae8",
+ "marktfuehrer": "Gluten Free Scanner (Ablauf-Vorlage: Ampelo)",
+ "kern": [
+  {
+   "funktion": "Profil mit 14 Allergenen, eigenen Stoffen, Unverträglichkeits-Gruppen",
+   "status": "geht",
+   "beleg": "Sources/Views/ProfileScreen.swift:180,202,270",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Mehrere Profile, vor der Prüfung wählbar",
+   "status": "geht",
+   "beleg": "Sources/Views/ShieldView.swift:216-218",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zutatenliste fotografieren, lesen, falsche Seite erkennen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:47; Models.swift:155-158",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Decknamen erkennen und Grund nennen",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:309,370; Detector.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Spuren getrennt von enthält",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:8-14,41-43",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Gelesenen Text zeigen, berichtigen, neu abgleichen",
+   "status": "geht",
+   "beleg": "Sources/Views/CheckReport.swift:204; CheckResultView.swift:114-116",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Unvollständig gelesen heißt nie 'gut'",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:35,155-172; Views/CheckResultView.swift:170-173",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Abgleich auf dem Gerät",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:370; Detector.swift",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Verlauf und Merkliste je Person",
+   "status": "geht",
+   "beleg": "Sources/Views/ShelfView.swift:19,34; Models.swift:610-620",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Restaurant-Karte in Landessprache, frei",
+   "status": "geht",
+   "beleg": "Sources/CardTexts.swift:51; Views/AllergyCardView.swift:7",
+   "bemerkung": "10 Sprachen"
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Nie 'sicher', sagt wie vollständig gelesen wurde",
+   "beleg": "SOLL.md:87,93; Sources/Models.swift:35"
+  },
+  {
+   "funktion": "Karte zum Vorzeigen in 10 Sprachen",
+   "beleg": "Sources/CardTexts.swift:51"
+  },
+  {
+   "funktion": "Frühere Prüfungen je Person neu bewertet",
+   "beleg": "SOLL.md:77"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 9,
+  "pflichtfragen": 2,
+  "unnoetig": [
+   "Pfeil-Knopf nach dem ersten Foto"
+  ],
+  "beleg": "Recipe.swift:137-147,161-185; PhotoCore CaptureView.swift:293-300. Begrüßung 1, Allergene 2, Stärke 1, Schild-Plan 1, Zustimmung 1, Kamera-Erlaubnis 1, Auslöser 1, Pfeil 1"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Keine fremde App installiert; Tipper in docs/branche/funktionen/Spurenfrei.md sind Schätzungen, daher kein Beleg. (Ampelo geschätzt 0 bis 1)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Packung: nach dem ersten Foto sofort auswerten; Rückseite/zweites Foto über den Chip vor dem Auslösen oder 'neu fotografieren' bei unvollständiger Liste",
+   "datei": "Sources/Recipe.swift:137-147",
+   "abnahme": "Ein Foto: Auslöser führt ohne weiteren Tipper zur Auswertung; zwei Fotos weiter möglich; unvollständige Liste bleibt nie 'nichts gefunden'",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Knopf 'Nächstes Produkt' auf dem Ergebnis (öffnet direkt die Kamera); heute 'Fertig' und dann erneut 'Prüfen'",
+   "datei": "Sources/Views/CheckResultView.swift:160-178",
+   "abnahme": "Vom Ergebnis mit 1 Tipper in der Kamera; im Laden je Folgeprodukt 1 Tipper weniger",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

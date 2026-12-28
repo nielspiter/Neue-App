@@ -1,0 +1,134 @@
+{
+ "app": "Restlos",
+ "stand": "09ea5b2ec",
+ "marktfuehrer": "Foodoholic",
+ "kern": [
+  {
+   "funktion": "Kühlschrank-Foto erkennt Zutaten",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:81; Sources/Recipe.swift:95",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Erkanntes abwählen und ergänzen, Rezepte neu holen",
+   "status": "geht",
+   "beleg": "Sources/Views/FridgeResultView.swift:450,455,432-437",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Gruppen 'alles da' / 'es fehlt' mit Fehlendem je Rezept",
+   "status": "geht",
+   "beleg": "Sources/Views/FridgeResultView.swift:242-259,580-584",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Zuerst aufbrauchen, was bald verdirbt",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:118; FridgeResultView.swift:345,463; RecipeDetailView.swift:524-526",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Kochmodus Schritt für Schritt mit Zeit, Timer, Bildschirm an",
+   "status": "geht",
+   "beleg": "Sources/Views/RecipeDetailView.swift:65,331-348,403-412",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Ernährung und Allergien werden beachtet",
+   "status": "halb",
+   "beleg": "Sources/FoodWords.swift:800; Recipe.swift:137-143",
+   "bemerkung": "Nur Gluten, Laktose, Nüsse, Eier, Fisch wählbar; Soja, Sesam, Krebstiere, Sellerie u. a. nicht angebbar."
+  },
+  {
+   "funktion": "Vorrat nach Fälligkeit, Datum frei änderbar",
+   "status": "geht",
+   "beleg": "Sources/Views/FridgeResultView.swift:525-532; PantryView.swift:134",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Erinnerung, bevor etwas verdirbt",
+   "status": "geht",
+   "beleg": "Sources/Views/FridgeResultView.swift:498; OtherViews.swift:428-436",
+   "bemerkung": "Zustellung am Gerät nicht geprüft"
+  },
+  {
+   "funktion": "Einkaufsliste aus Fehlendem, teilbar",
+   "status": "geht",
+   "beleg": "Sources/Views/RecipeDetailView.swift:426; PantryView.swift:383",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Bilanz gerettet (Ziel, Wochen)",
+   "status": "geht",
+   "beleg": "Sources/Views/OtherViews.swift:19-20,60,113",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Portionen wählen",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:179-187,115",
+   "bemerkung": "Nur global im Fragebogen"
+  },
+  {
+   "funktion": "Erstes Ergebnis gratis ohne Konto",
+   "status": "geht",
+   "beleg": "Sources/Recipe.swift:44,95",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Allergie- und Ernährungsprüfung der Rezepte auf dem Gerät mit Hinweis, wenn sie eingeschränkt ist",
+   "beleg": "Sources/Views/FridgeResultView.swift:245-252"
+  },
+  {
+   "funktion": "Grundvorrat 'habe ich immer da' geht in die Rezepte ein",
+   "beleg": "Sources/Views/OtherViews.swift:455-463; Recipe.swift:119-120"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 13,
+  "pflichtfragen": 6,
+  "unnoetig": [
+   "Frage 'Wochenziel' (ändert das erste Ergebnis nicht)",
+   "Pfeil-Knopf nach dem ersten Foto"
+  ],
+  "beleg": "Recipe.swift:159-214; OtherViews.swift:553-555; PhotoCore CaptureView.swift:293-300,397-404. Begrüßung 1, Ernährung 1, Allergien 2, Portionen 1, Zeit 1, Können 1, Ziel 1, Plan 1, Zustimmung 1, Kamera-Erlaubnis 1, Auslöser 1, Pfeil 1"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 3
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "Keine fremde App installiert; Tipper in docs/branche/funktionen/Restlos.md sind Schätzungen, daher kein Beleg. (dort geschätzt etwa 7)"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Weitere Allergene wählbar machen (mindestens Erdnuss getrennt, Soja, Sesam, Krebs-/Weichtiere, Sellerie, Senf) samt Prüfwörtern in 8 Sprachen und Werteliste im KI-Auftrag (Vermittler-Veröffentlichung nötig)",
+   "datei": "Sources/FoodWords.swift:800; Sources/Recipe.swift:137; Resources/FoodWords.json; proxy/src/recipes/fridge.ts",
+   "abnahme": "Jedes neue Allergen wählbar; Test je Sprache: Rezept mit dem Stoff wird nicht gezeigt",
+   "wirkung": "hoch",
+   "aufwand": "groß",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Nach dem ersten Foto sofort auswerten; weitere Fotos über den vorhandenen Chip vor dem Auslösen (autoAnalyzeAfterFirstShot)",
+   "datei": "Sources/Recipe.swift:95-107",
+   "abnahme": "Ein Foto: Auslöser führt ohne weiteren Tipper zur Auswertung; 3 Fotos weiter möglich; zweite Nutzung 2 Tipper",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM3",
+   "was": "Frage 'Wochenziel' aus dem Einstieg nehmen, Vorgabe 3, änderbar im Profil",
+   "datei": "Sources/Recipe.swift:204-211; Sources/Views/OtherViews.swift",
+   "abnahme": "Erster Start 12 Tipper, 5 Pflichtfragen; Ziel im Profil änderbar",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}

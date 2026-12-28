@@ -1,0 +1,119 @@
+{
+ "app": "Stilfaden",
+ "stand": "60259f15b",
+ "marktfuehrer": "Alta Daily (21.346 Bewertungen USA)",
+ "kern": [
+  {
+   "funktion": "Rückmeldung zum Outfit-Foto ohne vorher einen Schrank",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:70-86,158",
+   "bemerkung": "Von der leeren Heute-Seite nur über das Plus-Menü (TodayView.swift:533-548); KI ungeprüft"
+  },
+  {
+   "funktion": "Teile aus dem Outfit-Foto in den Schrank",
+   "status": "geht",
+   "beleg": "Sources/Views/OutfitResultView.swift:468-505",
+   "bemerkung": "KI ungeprüft; bei mehreren Teilen ohne eigenes Bild (Zeile 473-475)"
+  },
+  {
+   "funktion": "Teil wiedererkennen statt doppelt",
+   "status": "geht",
+   "beleg": "Sources/Views/OutfitResultView.swift:470-485",
+   "bemerkung": "KI ungeprüft; mit sieben Fotos nicht gemessen"
+  },
+  {
+   "funktion": "Teile einzeln, in Serie oder von Hand",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:160-164; Sources/Views/SeriesCaptureView.swift:132-150",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Start-Auswahl „Das trage ich oft“",
+   "status": "geht",
+   "beleg": "Sources/Views/ClosetView.swift:68,683-720",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vorschläge aus eigenen Teilen nach Anlass und Wetter, mit Grund",
+   "status": "geht",
+   "beleg": "Sources/Planner.swift:313; Sources/Views/TodayView.swift:463-471",
+   "bemerkung": "Wetter wird gewählt (Soll)"
+  },
+  {
+   "funktion": "Heute getragen, Kalender",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:300-310,485; Sources/Views/BalanceView.swift:63,169",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Woche planen, Reise packen",
+   "status": "geht",
+   "beleg": "Sources/Views/TodayView.swift:113-115; Sources/Views/PlanViews.swift:7,187",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Vor dem Kauf prüfen",
+   "status": "geht",
+   "beleg": "Sources/Views/RootView.swift:109,159; Sources/Views/OutfitResultView.swift:734-862",
+   "bemerkung": "KI ungeprüft"
+  },
+  {
+   "funktion": "Kosten pro Tragen, meist/lange nicht getragen",
+   "status": "geht",
+   "beleg": "Sources/Models.swift:337; Sources/Views/BalanceView.swift:38-80",
+   "bemerkung": ""
+  },
+  {
+   "funktion": "Morgen-Erinnerung",
+   "status": "geht",
+   "beleg": "Sources/Stores.swift:187-206",
+   "bemerkung": ""
+  }
+ ],
+ "mehrwert": [
+  {
+   "funktion": "Kauf-Vergleich gegen den eigenen Schrank",
+   "beleg": "Sources/Views/OutfitResultView.swift:734-862"
+  },
+  {
+   "funktion": "Ohne Konto, Sicherung als Datei",
+   "beleg": "Sources/Backup.swift"
+  }
+ ],
+ "weg_erster_start": {
+  "antippen": 15,
+  "pflichtfragen": 5,
+  "unnoetig": [
+   "Frage zur Schrankgröße ändert nur ein Ziel in der Bilanz/Plan, nicht die Rückmeldung (Recipe.swift:104-116,189; BalanceView.swift:155)",
+   "Plus-Menü als Umweg zu „Outfit prüfen“ (TodayView.swift:533-548)"
+  ],
+  "beleg": "Am Quelltext gezählt: Begrüßung 1, 5 Fragen 7, Plan 1, Plus und „Outfit prüfen“ 2, Zustimmung, Kamera-Erlaubnis, Auslöser, Auswerten 4"
+ },
+ "weg_zweite_nutzung": {
+  "antippen": 5
+ },
+ "weg_marktfuehrer": {
+  "antippen": null,
+  "beleg": "kein Beleg"
+ },
+ "aufgaben": [
+  {
+   "id": "FM1",
+   "was": "Auf der leeren Heute-Seite „Outfit prüfen“ als direkten Knopf anbieten; heute steht dort nur Schrank füllen, die Prüfung liegt im Plus-Menü.",
+   "datei": "Sources/Views/TodayView.swift (empty, ab Zeile 533)",
+   "abnahme": "Leerer Schrank: ein Antippen von Heute bis zur Aufnahme (heute zwei); UI-Test",
+   "wirkung": "mittel",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  },
+  {
+   "id": "FM2",
+   "was": "Frage zur Schrankgröße aus dem Einstieg nehmen und das Ziel aus dem echten Schrank oder einem Vorgabewert ableiten.",
+   "datei": "Sources/Recipe.swift (questions, closetTarget), Sources/Views/StyleQuestions.swift",
+   "abnahme": "4 Pflichtfragen; erster Weg ein Antippen kürzer; Bilanz-Ziel weiter sinnvoll (Test)",
+   "wirkung": "klein",
+   "aufwand": "klein",
+   "braucht_inhaber": false
+  }
+ ]
+}
