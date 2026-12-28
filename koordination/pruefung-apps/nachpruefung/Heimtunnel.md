@@ -1115,3 +1115,38 @@ Bestanden. Die sechs neuen Texte und der geänderte Satz sind in allen acht Spra
 
 ## Offen
 - Ergebnis von CI und Fotos. Am Gerät: Reihenfolge bei P1, dazu alles aus Runde 13.
+
+# Heimtunnel (Homevia) – Lauf 14, Nachbesserung, 28.12., Funktion
+
+**Stand:** `ee06e9e9b65607ff210bef6f0f74fc6247e50e04` gegen `dd5a29d99ccdfe4eb00682f7fe074a85b5bf2ac3`. Pfade ab `Apps/Heimtunnel/`. Kein Mac, kein iPhone.
+**Urteil: am Quelltext BESTANDEN.** P1, P2 und der Notbremse-Fehler sind behoben, P3 bis auf einen alten Nebenweg. Kein mittlerer Mangel. Noch nicht belegt: Bau und Tests auf dem Mac.
+
+**Wie geprüft:** Diff ganz gelesen. Der echte Steuer-Code lief unter Linux gegen ein Modell von iOS, alter und neuer Stand mit denselben Abläufen und denselben Startwerten. Die Oberfläche wurde dabei nicht übersetzt.
+
+| Prüfung | alt | neu |
+|---|---|---|
+| 6 Wege × 4 Paare × 12 Versuche: falsches Ziel oder kein Name | 29 von 288 | 0 von 288 |
+| Zufall, ein Tipp nach dem anderen (Startwerte 1–6, 11, 12; 7.429 Lagen) | 2 falsche Namen | 0 falsche, 0 fehlende Namen, 0 Abweichungen der Notbremse |
+| Zufall, bis zu 3 Tipps fast gleichzeitig, iOS braucht 0 bis 250 ms (Startwerte 1–8; neu 1.584 Lagen) | 1 falscher, 2 fehlende Namen, 5 Abweichungen der Notbremse | 0, 0, 1 (siehe Q3) |
+
+## Die fünf Fragen
+1. **P1: behoben.** Kein falscher Name mehr, in keinem Lauf. „Kein Name, obwohl er feststeht“ gibt es nur noch in Q2.
+2. **P2: ehrlich.** Wer während eines Versuchs wechselt und wo der Auto-Schutz nicht greift, sieht im vertrauten WLAN ohne Kennwort „Ungeschütztes WLAN“, im Mobilfunk „Mobilfunk“ und „Der Auto-Schutz gilt nur im WLAN“. Kein „Verbunden“, kein „startet gleich“, auch nicht mit Notbremse. Oben rechts steht im vertrauten WLAN weiter „Auto-Schutz an“, wie bisher. In einem fremden WLAN verbindet iOS von selbst zum neuen Zuhause.
+3. **P3: behoben** bei „Jetzt neu verbinden“, beim Ändern und beim Öffnen der App: „Trennen“ zu acht Zeitpunkten von 1 bis 230 ms, danach immer aus. Ein Tipp auf „Nach Hause tunneln“ verbindet danach wieder. Rest: Q1. **Testlücke geschlossen:** Lehnt iOS alles ab, prüft der Test jetzt Pause, Ende und Einrichtung; im Nachbau bleibt beides ebenso.
+4. **Notbremse: behoben.** Der Bauer hat recht: Die zwei Abweichungen aus meinem letzten Bericht waren ein echter App-Fehler, nicht mein Modell. Alt steht nach „einziges Zuhause löschen, dann Trennen“ beim iOS-eigenen VPN die gelöschte Einrichtung samt Notbremse wieder bei iOS (4 von 4), neu nichts (0 von 4). Nimmt iOS das Löschen nicht an, bleibt die Einrichtung samt Notbremse dort, wie bisher; die Steuerung führt sie richtig als „an“. Ob das ohne Zuhause auf einem Bildschirm steht, ist nicht geprüft.
+5. **Fund 40: kein Schutz verloren.** Alle 15.360 Kombinationen aus Zustand, Netz, Schaltern, Pause und Fehler verglichen: 36 ändern sich, alle nur, wenn bei iOS noch ein anderes Zuhause steht als das gewählte. Dort entfallen „startet gleich“ und „versucht es weiter“, was zum gewählten nicht stimmte. „Internet angehalten“ bleibt in jeder dieser Lagen gleich.
+
+## Mängel (alle klein)
+- **Q1 „Trennen“ mitten im Wechsel wirkt nicht immer (alt, unverändert).** „Nach Hause tunneln“ zu einem anderen Zuhause und „Zugang prüfen“ sind weiter mehrere Vorgänge. Wer währenddessen „Trennen“ tippt, ist danach verbunden; die App zeigt das richtig an, ein zweiter Tipp trennt. · Lösung: `trennStand` auch in `verbinden` und `nachgebessert` beachten, wie in `neuVerbindenJetzt`. · Test: Wechsel zu „Eltern“ und sofort `trennen`: Zustand aus.
+- **Q2 Name fehlt nach abgelehntem Wechsel (neu, sehr selten).** Lehnt iOS das neue Zuhause ab und beginnt genau in diesen Millisekunden von selbst ein Tunnel zum alten, steht „Verbunden“ ohne Namen, bis die App wieder geöffnet wird. Nichts Falsches. · Lösung: `zielUngewiss = false` vor `nachFehler`. · Test: Schreiben ablehnen, Tunnel währenddessen beginnen lassen.
+- **Q3 Tipps im selben Augenblick (alt, unverändert).** Löschen oder Notbremse umlegen, während iOS noch ein Zuhause einrichtet: Der Schalter kommt nicht an (die App zeigt, was bei iOS steht, und schreibt es beim nächsten Öffnen), oder die App nennt die Notbremse an, obwohl die Einrichtung schon weg ist. Nur mit Tipps im Abstand von Millisekunden erreicht.
+
+## Tests, Funktionen, Typfehler
+- 265 Tests im Quelltext (vorher 258). Keine alte Aussage entfernt. `check_strings.py`: OK.
+- Verloren: keine Funktion.
+- Typfehler samt `@MainActor`: beim Lesen keine gefunden; Steuerung und Logik übersetzen unter Linux im Swift-5-Modus. Tests und Ansichten prüft erst die CI.
+
+## Offen
+- CI 52275426289 (`0daca8a55`, enthält diesen Stand) und Fotos 52267037203 (`f1baf69b9`, noch **vor** dieser Nachbesserung): beide in der Warteschlange, die App ist nicht gebaut.
+- Der Prüfzweig hat zusätzlich `PruefFenster` in `HeimtunnelApp.swift` und Änderungen an CI und Foto-Skripten. Das darf nicht in den App-Stand.
+- Am Gerät: ob iOS gleich nach dem Speichern von selbst verbindet, wie das Modell annimmt.
