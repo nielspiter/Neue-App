@@ -54,6 +54,22 @@ final class SprachenTests: XCTestCase {
         return try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }
 
+    // MARK: M8 Gießverbot, M10 Gerätekennung
+
+    func testWateringBanAndDeviceIDAreNamedInEveryLanguage() throws {
+        let words = ["de": ("gießverbot", "gerätekennung"), "en": ("watering ban", "device id"), "fr": ("restriction", "identifiant"),
+                     "es": ("restricciones", "identificador"), "it": ("diviet", "identificativo"), "pt": ("restrições", "identificador"),
+                     "nl": ("sproeiverbod", "toestelnummer"), "pl": ("zakaz", "identyfikator")]
+        for language in languages {
+            let texts = try table(language)
+            let word = try XCTUnwrap(words[language])
+            for key in ["care.water.d", "care.overseed.d", "care.overseed.s5", "care.rinse.d", "water.ban"] {
+                XCTAssertTrue(texts[key]?.lowercased().contains(word.0) ?? false, "\(language) \(key)")
+            }
+            XCTAssertTrue(texts["consent.note"]?.lowercased().contains(word.1) ?? false, language)
+        }
+    }
+
     // MARK: M1 Ohne Adresse des KI-Dienstes
 
     @MainActor
