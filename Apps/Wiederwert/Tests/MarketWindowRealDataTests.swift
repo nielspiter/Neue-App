@@ -336,6 +336,9 @@ final class MarketWindowRealDataTests: XCTestCase {
         let item = try item()
         let html = "<label>Titel<input id=t></label><label>Preis<input id=p></label>"
         let holder = try holder(.kleinanzeigen, html: html, base: "https://example.com/", item: item)
+        // Erst wenn die Seite steht, zählt die Prüfung; unter Last dauert das Laden länger.
+        let steht = try await wait(20) { try await value("!!document.getElementById('t')", holder) == "true" }
+        XCTAssertTrue(steht)
         try await Task.sleep(for: .seconds(4))
         await holder.fillAgain()
         let title = try await value("document.getElementById('t').value", holder)

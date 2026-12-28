@@ -25,7 +25,10 @@ final class WW0160LayoutBehaviourTests: XCTestCase {
     func testZeileStapeltBeiGroessterSchrift() {
         let stacked = size(row(surfaceOn: true), type: .accessibility5)
         let side = size(row(surfaceOn: false), type: .accessibility5)
-        XCTAssertGreaterThan(stacked.height, side.height)
+        // Nebeneinander bricht iOS lange Wörter um, dann ist diese Zeile sogar höher. Gemessen wird deshalb an den beiden Texten selbst.
+        let one = size(Text("Einkaufspreis"), type: .accessibility5), two = size(Text("Übernehmen"), type: .accessibility5)
+        XCTAssertGreaterThanOrEqual(stacked.height, one.height + two.height)
+        XCTAssertNotEqual(stacked.height, side.height)
         XCTAssertLessThanOrEqual(stacked.width, phoneWidth)
     }
 
