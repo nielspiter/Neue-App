@@ -15,6 +15,15 @@ final class WohnideeGestaltungTests: XCTestCase {
         Sicherheit.hints(for: item(title, 10, 20, kind: kind, detail: detail), isFacade: false)
     }
 
+    func testTallCabinetWithLightShowsAllThreeHints() {
+        for title in ["Hoher TV-Schrank mit Beleuchtung", "Tall TV cabinet with lighting", "Wysoka szafka RTV z oświetleniem"] {
+            XCTAssertEqual(hints(title), [.power, .tip, .drill], title)
+        }
+        // Sonst bleibt es bei höchstens zwei.
+        XCTAssertEqual(hints("Hängelampe über dem Couchtisch", "light"), [.power, .ladder])
+        XCTAssertEqual(hints("Regal"), [.tip, .drill])
+    }
+
     private func forEveryLanguage(_ check: (String) -> Void) {
         let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
         defer { AppLanguage.select(before) }
