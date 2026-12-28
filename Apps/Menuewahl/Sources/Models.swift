@@ -954,6 +954,17 @@ struct OrderCard: Identifiable, Equatable {
             uncovered = []
             return
         }
+        // Bestellt die Karte eine andere Fassung, fragt der feste Satz nach dieser Fassung („Enthält diese Fassung …?“). Der übersetzte Satz des Dienstes meint
+        // das normale Gericht; er bleibt nur, wenn er mehr nennt, als der feste Satz abdeckt.
+        let sprachlich = AppLanguageChoice.supported.contains(String(language.prefix(2)).lowercased())
+        if moeglich != nil, sprachlich, !allergies.isEmpty || !otherAllergies.isEmpty {
+            let abgedeckt = Set(allergies.flatMap(\.forbiddenContents))
+            let behalten = frageOffen || named.map { !abgedeckt.isSuperset(of: $0) } ?? true
+            self.question = behalten ? asked : ""
+            self.questionTranslation = self.question.isEmpty ? "" : questionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
+            uncovered = allergies
+            return
+        }
         self.question = asked
         self.questionTranslation = asked.isEmpty ? "" : questionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
         if asked.isEmpty {
@@ -981,7 +992,7 @@ struct OrderCard: Identifiable, Equatable {
 
     /// Nachfrage in der eigenen Sprache für Allergien, die der übersetzte Satz nicht nennt.
     var ownQuestion: String? {
-        uncovered.isEmpty && otherAllergies.isEmpty ? nil : T("waiter.allergy.fallback", Restriction.list(uncovered, and: otherAllergies))
+        uncovered.isEmpty && otherAllergies.isEmpty ? nil : T(nachFassung("waiter.allergy.fallback"), Restriction.list(uncovered, and: otherAllergies))
     }
 
     /// Sprache der Karte, wenn die App sie spricht: Dann gibt es feste, geprüfte Sätze.
@@ -996,7 +1007,7 @@ struct OrderCard: Identifiable, Equatable {
         guard let fixedLanguage, ownQuestion != nil else { return nil }
         let names = uncovered.map { AppLanguageChoice.text("restriction.short.\($0.rawValue)", language: fixedLanguage) }
             + otherAllergies.map { Zutat.zu($0)?.name(fixedLanguage) ?? $0 }
-        return AppLanguageChoice.text("waiter.allergy.fallback", language: fixedLanguage, names.joined(separator: ", "))
+        return AppLanguageChoice.text(nachFassung("waiter.allergy.fallback"), language: fixedLanguage, names.joined(separator: ", "))
     }
 
     /// Was unübersetzt auf der Karte steht und man selbst erklären muss.
@@ -1010,6 +1021,11 @@ struct OrderCard: Identifiable, Equatable {
         diet.map { frage(moeglich.map { "waiter.diet.order.\($0.rawValue)" } ?? "waiter.diet.\($0.rawValue)") }
     }
 
+    /// Steht vor allen Fragen: „Bitte in der veganen Variante …“. Danach fragt jeder feste Satz nach „dieser Fassung“; `nil` = das Gericht, wie es kommt.
+    var fassung: Frage? { moeglich == nil ? nil : dietQuestion }
+
+    private func nachFassung(_ schluessel: String) -> String { fassung == nil ? schluessel : schluessel + ".version" }
+
     /// Eine feste Frage in der Sprache der Karte und, wenn sie anders lautet, in der eigenen.
     struct Frage: Hashable {
         let text: String
@@ -1019,12 +1035,12 @@ struct OrderCard: Identifiable, Equatable {
     /// Fragen zu Ernährung, Schwangerschaft und Notiz, jede in der Sprache der Karte und in der eigenen.
     var weitereFragen: [Frage] {
         var fragen: [Frage] = []
-        if let dietQuestion { fragen.append(dietQuestion) }
-        if schwanger { fragen.append(frage("waiter.pregnancy")) }
+        if fassung == nil, let dietQuestion { fragen.append(dietQuestion) }
+        if schwanger { fragen.append(frage(nachFassung("waiter.pregnancy"))) }
         // Der Wortlaut ist nie übersetzt: Das steht in der Sprache des Lokals davor, und der Gast erfährt es auch.
         if !notiz.isEmpty {
             let fremd = fixedLanguage != AppLanguageChoice.current
-            fragen.append(Frage(text: frage("waiter.note", notiz).text, own: fremd ? T("waiter.note.own", notiz) : nil))
+            fragen.append(Frage(text: frage(nachFassung("waiter.note"), notiz).text, own: fremd ? T("waiter.note.own", notiz) : nil))
         }
         return fragen
     }
@@ -1040,14 +1056,16 @@ struct OrderCard: Identifiable, Equatable {
     /// Zum Vorlesen: erst Satz und Nachfrage in der Sprache der Karte, dann der Rest in der eigenen Sprache (`nil`).
     var spoken: [(text: String, language: String?)] {
         var parts: [(text: String, language: String?)] = [
-            (text: question.isEmpty ? sentence : sentence + " " + question, language: language.isEmpty ? nil : language)
+            (text: question.isEmpty || fassung != nil ? sentence : sentence + " " + question, language: language.isEmpty ? nil : language)
         ]
+        if let fassung { parts.append((text: fassung.text, language: fixedLanguage)) }
         if let fixedQuestion {
             parts.append((text: fixedQuestion, language: language))
         } else if let ownQuestion {
             parts.append((text: ownQuestion, language: nil))
         }
         for frage in weitereFragen { parts.append((text: frage.text, language: fixedLanguage)) }
+        if fassung != nil, !question.isEmpty { parts.append((text: question, language: language.isEmpty ? nil : language)) }
         return parts
     }
 }

@@ -495,4 +495,91 @@ final class NotizTests: XCTestCase {
         XCTAssertTrue(leer.fuer(menu([], note: "Heute Lust auf Fisch", check: NoteCheck(health: "unsure"))).mustAsk)
         XCTAssertTrue(DinerProfile(goal: .balanced, restrictions: [.seafood]).fuer(menu([], note: "Heute Lust auf Fisch")).allergies.contains(.seafood))
     }
+
+    // MARK: Lauf 6, nur Verstandenes beruhigt
+
+    private func still(_ note: String) -> Bool { !leer.fuer(menu([], note: note, check: NoteCheck(health: "no"))).mustAsk }
+
+    /// N-1: Wortteile, Zusammensetzungen und Bildzeichen gelten nie als Wunsch.
+    func testOnlyWholeKnownWordsAreAHarmlessWish() {
+        let befund = ["Ich möchte laktosearm essen", "Quiero deslactosado", "Ich möchte käselos essen", "Vorrei senzaglutine", "Ich möchte Milchersatz", "Ich liebe Fisch 🤢", "Ich mag Käse 🚫", "Ik wil notenvrij eten", "Zin in visvrij", "Mam ochotę na bezmleczne"]
+        XCTAssertEqual((befund + Kartenangaben6.heikel + Kartenangaben6.zweiteHeikle + Kartenangaben6.dritteHeikle + Kartenangaben6.vierteHeikle + Kartenangaben6.fuenfteHeikle).filter(still), [])
+        let fragt = Kartenangaben6.wuensche.filter { !still($0) }
+        XCTAssertEqual(fragt, [])
+        // Kein Lebensmittel der Listen wird mit einem Zusatz davor oder dahinter zum Wunsch.
+        for (sprache, satz) in zip(Wunschwoerter.alle, ["Ich mag ", "I love ", "J'aime ", "Me gusta ", "Mi piace ", "Adoro ", "Ik hou van ", "Lubię "]) {
+            for essen in sprache.essen.sorted().prefix(4) {
+                for wort in [essen + "frei", essen + "los", essen + "arm", essen + "ersatz", essen + "vrij", "bez" + essen, "des" + essen, "senza" + essen, essen + " 🤢", essen + "-los"] { XCTAssertFalse(still(satz + wort), satz + wort) }
+            }
+        }
+        // Erkannt wird die Zutat dann auch: Der Walnusskuchen fliegt heraus.
+        XCTAssertEqual(menu(["Walnusskuchen"], note: "Ik wil notenvrij eten", check: NoteCheck(health: "no")).respecting(leer).top.count, 0)
+        XCTAssertTrue(leer.fuer(menu([], note: "Mam ochotę na bezmleczne", check: NoteCheck(health: "no"))).restrictions.contains(.lactose))
+    }
+
+    /// N-5: „Kein Problem mit Milch“ sortiert nichts aus, fragt aber. Was ähnlich klingt und eine Allergie ist, sortiert weiter aus.
+    func testSayingItIsFineNeverSortsOutAndNeverCalms() {
+        for (text, kennung) in Kartenangaben6.vertraeglich {
+            let person = leer.fuer(menu([], note: text, check: NoteCheck(health: "no")))
+            XCTAssertFalse(person.restrictions.contains(kennung), text)
+            XCTAssertTrue(person.mustAsk, text)
+        }
+        for (text, kennung) in Kartenangaben6.trotzdem + [("Käse bringt mich nicht um, aber ich bekomme Durchfall", .lactose)] {
+            XCTAssertTrue(leer.fuer(menu([], note: text, check: NoteCheck(health: "no"))).restrictions.contains(kennung), text)
+        }
+    }
+
+    /// N-2 und N-4: „laut Karte vegan“ nur bei vollständig verstandener Angabe; „für Veganer geeignet“ zählt in acht Sprachen.
+    func testCardsWordCountsOnlyWhenFullyUnderstood() {
+        var falsch: [String] = [], unnoetig: [String] = [], angebot: [String] = []
+        for (name, soll) in Kartenangaben6.namen + Kartenangaben6.zweiteNamen + [("Veggie Bowl (veganizable)", .moeglich), ("Żurek do wyboru wegański", .moeglich)] {
+            let ganz = Allergenpruefung.ernaehrung(name: name, kuerzel: [], legende: []), moeglich = Allergenpruefung.moeglich(namen: [name], kuerzel: [], legende: [])
+            if (ganz == .vegan && soll != .ganz) || (moeglich == .vegan && soll == .offen) { falsch.append(name) }
+            if ganz != .vegan, soll == .ganz { unnoetig.append(name) }
+            if moeglich != .vegan, soll == .moeglich { angebot.append(name) }
+        }
+        for (text, soll) in Kartenangaben6.legenden + Kartenangaben6.zweiteLegenden {
+            let wort = legende(text)
+            if (wort.ganz == .vegan && soll != .ganz) || (wort.moeglich == .vegan && soll == .offen) { falsch.append("V = " + text) }
+            if wort.ganz != .vegan, soll == .ganz { unnoetig.append("V = " + text) }
+            if wort.moeglich != .vegan, soll == .moeglich { angebot.append("V = " + text) }
+        }
+        falsch += (Kartenangaben6.dritteNamen + Kartenangaben6.vierteNamen + Kartenangaben6.fuenfteNamen).filter { Allergenpruefung.ernaehrung(name: $0, kuerzel: [], legende: []) == .vegan }
+        print("Lauf 6, falsch:", falsch, "unnötig gefragt:", unnoetig, "Angebot nicht erkannt:", angebot)
+        XCTAssertEqual(falsch, [])
+        XCTAssertLessThanOrEqual(unnoetig.count, 3, unnoetig.joined(separator: ", "))
+        XCTAssertLessThanOrEqual(angebot.count, 6, angebot.joined(separator: ", "))
+        for name in ["Burger Teilweise Vegan", "Normalmente vegano", "Usually vegan"] { XCTAssertNil(Allergenpruefung.ernaehrung(name: name, kuerzel: [], legende: []), name) }
+        XCTAssertEqual(legende("suitable for vegetarians").ganz, .vegetarian)
+        XCTAssertEqual(legende("für Vegetarier und Veganer geeignet").ganz, .vegetarian)
+    }
+
+    /// N-3: erst die Fassung nennen, dann „Enthält diese Fassung …?“, in acht Sprachen und beim Vorlesen in derselben Reihenfolge.
+    func testCardNamesTheVersionBeforeAskingAboutIt() throws {
+        var profil = DinerProfile(goal: .balanced, restrictions: [.vegan, .nuts], otherAllergies: ["Kiwi"])
+        profil.schwanger = true
+        for sprache in sprachen {
+            let analysis = menu(["Risotto vegan erhältlich"], question: "Contiene noci?", names: ["tree_nuts"], language: sprache)
+            let karte = Visit(analysis: analysis, goal: .balanced, photo: nil, askedAllergies: [.nuts]).orderCard(for: analysis.top[0], profile: profil)
+            let fassung = AppLanguageChoice.text("waiter.diet.order.vegan", language: sprache)
+            let allergie = try XCTUnwrap(karte.fixedQuestion)
+            XCTAssertEqual(karte.spoken.map(\.text), [karte.sentence, fassung, allergie, AppLanguageChoice.text("waiter.pregnancy.version", language: sprache)], sprache)
+            XCTAssertTrue(allergie.contains(AppLanguageChoice.text("restriction.short.nuts", language: sprache)), allergie)
+            for schluessel in ["waiter.allergy.fallback", "waiter.pregnancy", "waiter.note"] {
+                let neu = AppLanguageChoice.text(schluessel + ".version", language: sprache)
+                XCTAssertNotEqual(neu, schluessel + ".version", sprache)
+                XCTAssertNotEqual(neu, AppLanguageChoice.text(schluessel, language: sprache), sprache)
+            }
+        }
+        // Nennt der Satz des Dienstes mehr, als der feste Satz abdeckt, bleibt er; er steht dann hinter der Fassung.
+        let mehr = menu(["Risotto vegan erhältlich"], question: "Contiene noci o sesamo?", names: nil)
+        let karte = Visit(analysis: mehr, goal: .balanced, photo: nil, askedAllergies: [.nuts]).orderCard(for: mehr.top[0], profile: profil)
+        XCTAssertEqual(karte.spoken.last?.text, "Contiene noci o sesamo?")
+        XCTAssertEqual(karte.spoken.dropFirst().first?.text, AppLanguageChoice.text("waiter.diet.order.vegan", language: "it"))
+        // Ohne Angebot der Karte bleibt alles wie bisher.
+        let normal = menu(["Risotto"], question: "Contiene noci?", names: ["tree_nuts"])
+        let alt = Visit(analysis: normal, goal: .balanced, photo: nil, askedAllergies: [.nuts]).orderCard(for: normal.top[0], profile: profil)
+        XCTAssertNil(alt.fassung)
+        XCTAssertTrue(alt.spoken[0].text.contains("Contiene noci?"))
+    }
 }

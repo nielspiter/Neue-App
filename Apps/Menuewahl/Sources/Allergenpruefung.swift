@@ -55,14 +55,24 @@ enum Allergenpruefung {
         "puede", "pueden", "peut", "peuvent", "puo", "possono", "pode", "podem", "kan", "kunnen", "aanvraag", "moze", "mozna",
         "erhaltlich", "bestellbar", "verfugbar", "variante", "varianten", "variant", "version", "versionen", "versions", "zubereitbar", "umbestellbar", "machbar", "make", "ask", "frag", "fragen", "aufpreis", "upgrade",
         "supplement", "suplemento", "supplemento", "toeslag", "meerprijs", "doplata", "doplaty", "verkrijgbaar", "bestelbaar", "versie", "wersja", "wersji", "dostepne", "dostepna", "dostepny", "versione", "versao", "disponibile", "disponibili", "disponivel", "disponiveis",
-        "lieferbar", "alternative", "alternativen", "vorhanden", "go", "veganised", "veganized", "existe", "pedir", "hacer", "bestellen", "mozliwa", "mozliwe", "mozliwy"
+        "lieferbar", "alternative", "alternativen", "vorhanden", "go", "veganised", "veganized", "existe", "pedir", "hacer", "bestellen", "mozliwa", "mozliwe", "mozliwy",
+        "bestellung", "absprache", "wahl", "abwandelbar", "umwandelbar", "anpassbar", "zuschlag", "order", "ordered", "demand", "choice", "cost", "add", "adapted", "adaptable", "commande", "choix", "adaptar", "adaptable", "encargo", "elegir", "eleccion", "hace",
+        "hacemos", "recargo", "scelta", "ordinazione", "fa", "facciamo", "adattabile", "sovrapprezzo", "encomenda", "escolha", "escolher", "faz", "fazemos", "adaptavel", "bestelling", "keuze", "aanpassen", "passen", "aanpasbaar", "wyboru", "zamowienie",
+        "aufschlag", "vorbestellen", "vorbestellung", "umstellbar", "goes", "makes", "swap", "asking", "reservation", "peticion", "cargo", "prenotazione", "pagamento", "overleg", "uzgodnieniu"
     ]
+    /// Damit wird aus dem Namen ein Satz („Burger, bei uns bekommst du ihn vegan“): Dann ist nicht sicher, was „vegan“ meint.
+    private static let satzWoerter: Set<String> = [
+        "es", "gibt", "wird", "werden", "ist", "bei", "falls", "wenn", "nach", "als", "wie", "ihn", "uns", "sie", "nur", "it", "is", "if", "as", "we", "you", "your", "us", "them", "only", "like", "se", "si", "lo", "nous", "vous", "comme", "como", "come", "je", "ons", "wij", "als", "jako", "ci",
+        "inspired", "style", "friendly", "stil"
+    ]
+    /// Im selben Teil wie „vegan“ und davor: „Burger extra vegan“, „nichts für Veganer“.
+    private static let satzWoerterDavor: Set<String> = ["extra", "fur", "for", "pour", "para", "per", "por", "voor", "dla", "do"]
     /// Kleine Wörter, die in so einem Angebot stehen dürfen, ohne dass eine Zutat gemeint ist.
     private static let angebotRahmen: Set<String> = [
         "auf", "in", "im", "als", "der", "die", "das", "gegen", "es", "gibt", "zubereitet", "gemacht", "bestellt", "werden", "sie", "uns", "nach", "eine", "einer", "ein", "unser", "unsere", "mit", "euro", "eur",
         "as", "a", "an", "be", "made", "it", "for", "us", "to", "upon", "on", "by", "the", "is", "with", "our", "may", "en", "sur", "au", "etre", "une", "un", "avec", "nous", "de", "la", "le", "ser", "bajo", "con", "una", "su",
         "essere", "come", "com", "uma", "sob", "op", "met", "te", "zijn", "bij", "ons", "na", "w", "jako", "byc", "z", "za", "gericht", "dish", "plat", "plato", "piatto", "prato", "gerecht", "danie",
-        "gerne", "gern", "if", "you", "like", "se", "aussi"
+        "gerne", "gern", "if", "you", "like", "se", "aussi", "only", "at", "extra", "fur", "aux", "pour", "les", "para", "por", "per", "ai", "si", "voor", "naar", "aan", "dla", "do", "wybor", "bitte", "previa", "mediante", "po"
     ]
 
     /// - Parameter name: Gerichtsname; nur dort zählt „vegan“ oder „vegetarisch“ als Angabe zum ganzen Gericht.
@@ -192,14 +202,47 @@ enum Allergenpruefung {
 
     fileprivate static let totesTier = ["meat", "pork", "poultry", "fish", "seafood", "animal_derived"]
     private static let lebendesTier = ["dairy", "egg", "honey"]
-    private static let veganWoerter = ["vegan", "wegansk", "vegetalien"]
-    private static let vegetarischWoerter = ["vegetaris", "vegetaria", "vegetarien", "wegetaria", "veggie", "fleischlos", "meatless"]
-    private static let nein: Set<String> = ["nicht", "kein", "keine", "keinen", "not", "non", "no", "pas", "niet", "geen", "nie", "nao", "fast", "almost", "presque", "quasi", "casi", "quase", "bijna", "prawie"]
+    private static func formen(_ stamm: String, _ endungen: String) -> [String] { endungen.components(separatedBy: " ").map { stamm + ($0 == "-" ? "" : $0) } }
+    private static let polnisch = "i a ie iej iego ich im imi o"
+    /// Nur die echten Formen, nie ein Wortanfang: „veganisierbar“ und „veganizable“ sagen etwas anderes.
+    private static let veganWoerter = Set(formen("vegan", "- e er es en em o a os as i istisch istische") + formen("vegetalien", "- ne s nes") + formen("wegansk", polnisch))
+    private static let vegetarischWoerter = Set(formen("vegetarisch", "- e er es en em") + formen("vegetarian", "- o a os as i e") + formen("vegetarien", "- ne s nes") + formen("wegetariansk", polnisch)
+        + formen("fleischlos", "- e er es en em") + ["veggie", "meatless"])
+    /// „Veggieburger“, „Veganburger“: zusammengeschrieben und trotzdem klar.
+    private static let zusammen: Set<String> = ["burger", "bowl", "wurst", "schnitzel", "pizza", "curry", "lasagne", "wrap", "teller", "platte"]
+    /// Menschen statt Gerichte: zählt nur in `eignung` („für Veganer geeignet“) und beim Angebot.
+    private static let veganePersonen: Set<String> = ["vegans", "veganer", "veganern", "veganos", "vegani", "veganisten", "wegan", "vegetaliens"]
+    private static let vegetarischePersonen: Set<String> = ["vegetarians", "vegetarier", "vegetariern", "vegetarianos", "vegetariani", "vegetariers", "wegetarian", "vegetariens"]
+    /// Der ganze Teil muss so lauten; „#“ steht für „Veganer“.
+    private static let eignung: Set<String> = [
+        "fur # geeignet", "geeignet fur #", "fur #", "suitable for #", "for #", "convient aux #", "convient pour #", "convient pour les #", "adapte aux #", "adaptes aux #", "pour #", "pour les #",
+        "apto para #", "apta para #", "aptos para #", "adecuado para #", "para #", "adatto a #", "adatto ai #", "adatti ai #", "adatta ai #", "per #", "adequado para #", "adequados para #", "indicado para #",
+        "ok for #", "ok fur #", "ideal fur #", "ideal for #", "ideal para #", "ideale per #", "geschikt voor #", "voor #", "odpowiednie dla #", "odpowiedni dla #", "dla #"
+    ]
+    private static let nein: Set<String> = ["nicht", "kein", "keine", "keinen", "not", "non", "no", "pas", "niet", "geen", "nie", "nao", "fast", "almost", "presque", "quasi", "casi", "quase", "bijna", "prawie",
+        "nichts", "nothing", "rien", "nada", "niente", "niets", "nic", "ungeeignet", "unsuitable", "inadatto", "ongeschikt", "nieodpowiednie",
+        "meist", "meistens", "teils", "halb", "oft", "manchmal", "mostly", "partly", "often", "sometimes", "half", "semi", "souvent", "parfois", "plutot", "moitie", "veces", "medio", "media", "spesso", "volte", "meta", "metade", "vezes", "meestal", "deels", "soms", "vaak", "half",
+        "gedeeltelijk", "czesciowo", "zwykle", "czasem", "glownie", "przewaznie", "prawie", "uberwiegend", "grosstenteils", "hauptsachlich", "bald", "soon", "bientot", "pronto", "presto", "breve", "binnenkort", "wkrotce"]
+    /// „Teilweise vegan“, „usually vegan“, „parzialmente vegano“: Ein Umstandswort direkt davor schränkt ein. Nur „ganz und gar“ (`reineAngabe`) nicht.
+    private static func schraenktEin(_ worte: [String]) -> Bool {
+        zip(worte, worte.dropFirst()).contains { davor, wort in
+            stufe(wort) != nil && !reineAngabe.contains(davor) && ["weise", "ly", "mente", "ment", "falls"].contains { davor.hasSuffix($0) }
+        }
+    }
     /// Danach beginnt eine Zutat oder Beilage: Was dort „vegan“ heißt, sagt nichts über das Gericht.
     private static let verbinder: Set<String> = [
         "mit", "und", "auf", "in", "im", "an", "am", "dazu", "sowie", "nebst", "plus", "inkl", "with", "and", "on", "served", "avec", "et", "sur", "au", "aux", "a", "con", "y", "e", "ed", "sobre", "su",
         "al", "alla", "allo", "alle", "ai", "agli", "com", "ao", "aos", "sob", "met", "en", "op", "z", "ze", "i", "w", "na"
     ]
+    private static let artikel: Set<String> = ["la", "le", "l", "el", "los", "las", "il", "lo", "gli", "les", "der", "die", "das", "dem", "den", "een", "the", "a", "o", "os", "as", "un", "una", "une", "einem", "einer"]
+    /// Garart und übliche pflanzliche Beilagen, die nicht schon in `Wunschwoerter` stehen.
+    private static let beilagen: Set<String> = [
+        "plancha", "parrilla", "horno", "forno", "griglia", "piastra", "four", "grill", "linsen", "bohnen", "spinat", "kurbis", "seitan", "basilikum", "quinoa", "couscous", "blumenkohl", "aubergine", "zucchini", "brokkoli", "krautern", "kartoffelpuree",
+        "lentils", "beans", "spinach", "pumpkin", "cauliflower", "eggplant", "herbs", "lentilles", "haricots", "epinards", "courge", "basilic", "herbes", "lentejas", "alubias", "frijoles", "espinacas", "calabaza", "albahaca", "lenticchie", "fagioli", "spinaci",
+        "zucca", "melanzane", "zucchine", "basilico", "lentilhas", "feijao", "espinafres", "abobora", "linzen", "bonen", "spinazie", "pompoen", "bloemkool", "soczewicy", "soczewica", "fasola", "fasoli", "szpinakiem", "dynia", "dyni", "ryzem", "warzywami", "makaronem"
+    ]
+    /// Von den Bindewörtern nur die, hinter denen sicher eine Beilage kommt.
+    private static let begleitung: Set<String> = ["mit", "und", "with", "and", "avec", "et", "con", "y", "com", "met", "z", "ze", "i"]
     /// Steht das neben „vegan“, ist nur die Soße oder Beilage gemeint, auch ohne „mit“ davor.
     private static let beiwerk = ["dressing", "mayo", "maion", "majonez", "aioli", "alioli", "sosse", "topping", "beilag", "guarnicion", "contorno", "acompanham", "garnitur", "patty", "teig", "sirup", "syrup", "sciropp"]
     private static let beiwerkGenau: Set<String> = ["sauce", "sauces", "saus", "sos", "sosem", "salsa", "molho", "dip", "side", "sides", "bun"]
@@ -209,7 +252,8 @@ enum Allergenpruefung {
         "hahnchenschnitzel", "leberkase", "fleischkase", "leberwurst", "rahmschnitzel", "jagerschnitzel", "creme brulee", "ice cream", "milkshake"
     ]
     /// Was neben „vegan“ stehen darf, wenn es für sich allein steht: „(100 % vegan, glutenfrei)“.
-    private static let reineAngabe: Set<String> = ["100", "rein", "v", "vg", "gf", "glutenfrei", "gluten", "free", "sans", "senza", "sin", "sem", "zonder", "bez", "glutenvrij", "gericht", "gerichte", "speise", "dish", "dishes", "food", "plat", "plats", "plato", "platos", "piatto", "piatti", "prato", "pratos", "gerecht", "gerechten", "danie", "dania"]
+    private static let reineAngabe: Set<String> = ["100", "rein", "v", "vg", "gf", "glutenfrei", "gluten", "free", "sans", "senza", "sin", "sem", "zonder", "bez", "glutenvrij", "gericht", "gerichte", "speise", "dish", "dishes", "food", "plat", "plats", "plato", "platos", "piatto", "piatti", "prato", "pratos", "gerecht", "gerechten", "danie", "dania",
+        "speisen", "produkt", "produkte", "produit", "produits", "product", "products", "producto", "productos", "prodotto", "prodotti", "produto", "produtos", "producten", "fully", "completely", "entirely", "vollstandig", "komplett", "entierement", "totalement", "totalmente", "completamente", "interamente", "volledig", "calkowicie", "w", "pelni"]
     /// „Hamburguesa vegana de lentejas“: Dahinter steht nur noch, woraus es ist.
     private static let woraus: Set<String> = ["de", "du", "des", "d", "di", "del", "della", "dei", "da", "do", "von", "vom", "aus"]
 
@@ -242,8 +286,28 @@ enum Allergenpruefung {
     }
 
     private static func stufe(_ wort: String) -> Restriction? {
-        if veganWoerter.contains(where: { wort.hasPrefix($0) }) { return .vegan }
-        return vegetarischWoerter.contains { wort.hasPrefix($0) } ? .vegetarian : nil
+        if veganWoerter.contains(wort) || (wort.hasPrefix("vegan") && zusammen.contains(String(wort.dropFirst(5)))) { return .vegan }
+        return vegetarischWoerter.contains(wort) || (wort.hasPrefix("veggie") && zusammen.contains(String(wort.dropFirst(6)))) ? .vegetarian : nil
+    }
+
+    /// Klingt nach „vegan“ oder „vegetarisch“, auch in einer Form, die `stufe` nicht kennt. Dann ist die Angabe nicht verstanden.
+    private static func klingtDanach(_ wort: String) -> Bool {
+        stufe(wort) != nil || (wort != "veggies" && ["vegan", "wegan", "vegetalien", "vegetari", "wegetaria", "veggie"].contains { wort.hasPrefix($0) })
+    }
+
+    /// „Veganisierbar“, „veganizable“: ein Angebot in einem Wort.
+    private static func istUmwandelbar(_ wort: String) -> Bool { stufe(wort) == nil && !veganePersonen.contains(wort) && ["veganisi", "veganisa", "veganise", "veganiz"].contains { wort.hasPrefix($0) } }
+
+    private static func personen(_ wort: String) -> Restriction? {
+        veganePersonen.contains(wort) ? .vegan : vegetarischePersonen.contains(wort) ? .vegetarian : nil
+    }
+
+    /// „Für Veganer geeignet“, „suitable for vegetarians and vegans“: Bei beiden zählt nur das Schwächere.
+    private static func eignet(_ worte: [String]) -> Restriction? {
+        var muster = worte.map { personen($0) != nil ? "#" : $0 }.joined(separator: " ")
+        for und in ["und", "and", "et", "y", "e", "en", "i"] { muster = muster.replacingOccurrences(of: "# \(und) #", with: "#") }
+        for und in ["aux", "ai", "para", "per", "dla"] { muster = muster.replacingOccurrences(of: "# et \(und) #", with: "#").replacingOccurrences(of: "# e \(und) #", with: "#") }
+        return eignung.contains(muster) ? niedrigste(worte.map { personen($0) }) : nil
     }
 
     private static func hoechste(_ angaben: [Restriction?]) -> Restriction? {
@@ -255,10 +319,41 @@ enum Allergenpruefung {
         angaben.contains(.vegetarian) ? .vegetarian : angaben.contains(.vegan) ? .vegan : nil
     }
 
-    /// Ganz vorn („Vegan Burger“) oder ganz hinten („Linsencurry vegan“); dazwischen kann die nächste Zutat gemeint sein.
-    private static func stehtAmRand(_ worte: [String]) -> Bool {
+    /// Ganz vorn („Vegan Burger“) oder ganz hinten („Linsencurry vegan“); dazwischen kann die nächste Zutat gemeint sein. Dahinter darf nur stehen, womit
+    /// oder woraus es ist („Curry vegan mit Reis“). Alles andere („vegani a scelta“, „végan sur commande“) ist nicht verstanden.
+    private static func stehtAmRand(_ worte: [String], gedruckt: String) -> Bool {
         guard let stelle = worte.firstIndex(where: { stufe($0) != nil }) else { return false }
-        return stelle == 0 || stelle == worte.count - 1 || woraus.contains(worte[stelle + 1])
+        if schraenktEin(worte) { return false }
+        if stelle > 0, !Set(worte).isDisjoint(with: satzWoerterDavor) { return false }
+        guard stelle + 1 < worte.count else {
+            // Ganz hinten muss davor sicher ein Gericht stehen: das erste Wort, ein bekanntes oder ein großgeschriebenes („Linsencurry“), nie „heute“ oder „di solito“.
+            guard stelle > 1 else { return true }
+            // „Pizza ciasto wegańskie“: Nur Teig oder Brot ist gemeint.
+            guard !nurTeil.contains(worte[stelle - 1]) else { return false }
+            let davor = worte[stelle - 1], wieGedruckt = gedruckt.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+            if wieGedruckt.count == worte.count, wieGedruckt[stelle - 1].first?.isUppercase == true { return true }
+            return istGericht(davor)
+        }
+        let danach = worte[stelle + 1]
+        // „Curry vegan mit Reis“, „Pizza végétarienne aux poivrons“: Dahinter zählt nur, was die App als Lebensmittel oder Garart kennt, nie „mit Aufschlag“ oder „au choix“.
+        if woraus.contains(danach) || begleitung.contains(danach) || ["au", "aux", "al", "alla", "allo", "alle", "ai", "agli", "a"].contains(danach) {
+            guard let naechstes = worte[(stelle + 2)...].first(where: { !artikel.contains($0) }) else { return false }
+            return istGericht(naechstes)
+        }
+        return stelle == 0 && !verbinder.contains(danach) && !danach.allSatisfy(\.isNumber)
+    }
+
+    private static let gerichtWoerter: Set<String> = [
+        "bowl", "soup", "stew", "salad", "scramble", "dal", "chili", "wrap", "roll", "rolls", "toast", "sandwich", "brownie", "cookie", "muffin", "waffles", "waffle", "pie", "patties", "balls", "nuggets", "sausages", "steaks", "suppe", "eintopf", "auflauf", "pfanne", "salat",
+        "tajine", "tarte", "quiche", "galette", "galettes", "veloute", "legumes", "sopa", "crema", "guiso", "croquetas", "empanada", "empanadas", "albondigas", "cocido", "zuppa", "crema", "polpette", "cotoletta", "ragu", "torta", "tiramisu", "panino", "piadina",
+        "feijoada", "caril", "hamburguer", "croquetes", "soep", "stoofpot", "broodje", "kroket", "kroketten", "zupa", "kotlet", "kotlety", "gulasz", "pierogi", "krem", "pad", "thai", "masala", "nougat", "gyros", "kebab", "doner"
+    ]
+    private static let nurTeil: Set<String> = [
+        "brot", "brotchen", "boden", "kruste", "fullung", "sahne", "kase", "bread", "dough", "base", "crust", "shell", "filling", "cheese", "cream", "pain", "pate", "garniture", "fromage", "creme", "pan", "masa", "relleno", "queso", "nata",
+        "pane", "impasto", "ripieno", "formaggio", "panna", "pao", "massa", "recheio", "queijo", "natas", "brood", "bodem", "vulling", "kaas", "room", "ciasto", "bulka", "nadzienie", "ser", "smietana"
+    ]
+    private static func istGericht(_ wort: String) -> Bool {
+        gerichtWoerter.contains(wort) || beilagen.contains(wort) || Wunschwoerter.istEssen(wort) || !Zutat.genannt([wort]).isEmpty
     }
 
     /// „Pancakes vegan +2“: Der Aufpreis heißt, dass man es eigens bestellt.
@@ -268,11 +363,13 @@ enum Allergenpruefung {
     /// („Pizza Funghi vegan erhältlich“). „Beilage auf Wunsch vegan“ meint die Beilage.
     private static func angeboten(_ text: String, alsLegende: Bool = false) -> Restriction? {
         let alle = woerter(text)
-        guard alle.contains(where: { stufe($0) != nil }), Set(alle).isDisjoint(with: nein), !text.contains("?") else { return nil }
+        guard alle.contains(where: { klingtDanach($0) }), Set(alle).isDisjoint(with: nein), !text.contains("?") else { return nil }
+        func stufe(_ wort: String) -> Restriction? { istUmwandelbar(wort) ? .vegan : Allergenpruefung.stufe(wort) ?? personen(wort) }
+        func bietetAn(_ wort: String) -> Bool { angebot.contains(wort) || istUmwandelbar(wort) }
         var klar = text.replacingOccurrences(of: "\\+ ?[€$£]?[0-9][0-9.,]*", with: " aufpreis ", options: .regularExpression)
         for trenner in [" - ", " – ", " — ", "&"] { klar = klar.replacingOccurrences(of: trenner, with: ";") }
-        func gehoertDazu(_ wort: String) -> Bool { stufe(wort) != nil || angebot.contains(wort) || angebotRahmen.contains(wort) || wort.allSatisfy(\.isNumber) }
-        func istAngebot(_ worte: [String]) -> Bool { worte.contains { stufe($0) != nil } && worte.contains { angebot.contains($0) } }
+        func gehoertDazu(_ wort: String) -> Bool { stufe(wort) != nil || bietetAn(wort) || angebotRahmen.contains(wort) || wort.allSatisfy(\.isNumber) }
+        func istAngebot(_ worte: [String]) -> Bool { worte.contains { stufe($0) != nil } && worte.contains { bietetAn($0) } }
         let saetze = klar.components(separatedBy: CharacterSet(charactersIn: ",;:()[]/|\n\"„“”•·")).map(woerter).filter { !$0.isEmpty }
         for (stelle, worte) in saetze.enumerated() {
             if worte.allSatisfy(gehoertDazu) {
@@ -312,13 +409,21 @@ enum Allergenpruefung {
         let alle = woerter(name)
         let ganz = Lesart(teile: [(alle, nil)], gericht: nil)
         // Nur sicher Gemeintes zählt: „auf Wunsch“, „nicht“, eine Frage oder „Rind / vegan“ sagen nichts über das Gericht.
-        guard alle.contains(where: { stufe($0) != nil }), Set(alle).isDisjoint(with: wahlweise.union(nein).union(angebot)), !name.contains(where: { "?/|".contains($0) }), !hatAufpreis(name) else { return ganz }
+        // Auch ein Sternchen („vegan*“) verweist auf etwas, das hier nicht steht.
+        guard alle.contains(where: { klingtDanach($0) }), Set(alle).isDisjoint(with: wahlweise.union(nein).union(angebot).union(satzWoerter)), !name.contains(where: { "?/|*†¹²³".contains($0) }), !hatAufpreis(name) else { return ganz }
         let getrennt = [" - ", " – ", " — ", "&", "+"].reduce(name) { $0.replacingOccurrences(of: $1, with: ";") }
         var teile: [(worte: [String], stufe: Restriction?)] = []
         var gericht: Restriction?
         for satz in getrennt.components(separatedBy: CharacterSet(charactersIn: ",;:()[]\n\"„“”•·")) {
             let worte = woerter(satz)
             guard !worte.isEmpty else { continue }
+            if worte == ["v"] || worte == ["vg"] { continue }
+            if let geeignet = eignet(worte) {
+                gericht = hoechste([gericht, geeignet])
+                continue
+            }
+            // „Veganizable“, „Veganerstammtisch“: Was nicht als ganzes Wort verstanden ist, sagt nichts über das Gericht.
+            guard worte.allSatisfy({ !klingtDanach($0) || stufe($0) != nil }) else { return ganz }
             let angabe = niedrigste(worte.map { stufe($0) })
             if angabe != nil, worte.allSatisfy({ stufe($0) != nil || reineAngabe.contains($0) }) {
                 gericht = hoechste([gericht, angabe])
@@ -331,7 +436,7 @@ enum Allergenpruefung {
                 let genannt = verneint ? nil : hoechste(stueck.map { stufe($0) })
                 teile.append((stueck, genannt))
                 // Beginnt der Teil mit einem Bindewort („mit veganer Mayo“), ist auch das erste Stück eine Beilage.
-                if istErster, stelle == 0, !verbinder.contains(worte[0]), let genannt, !istBeiwerk(stueck), stehtAmRand(stueck) { gericht = hoechste([gericht, genannt]) }
+                if istErster, stelle == 0, !verbinder.contains(worte[0]), let genannt, !istBeiwerk(stueck), stehtAmRand(worte, gedruckt: satz) { gericht = hoechste([gericht, genannt]) }
             }
         }
         return Lesart(teile: teile, gericht: gericht)
@@ -355,7 +460,7 @@ enum Allergenpruefung {
     static func ernaehrung(name: String, beschreibung: [String] = [], kuerzel: [String], legende: [Kuerzel]) -> Restriction? {
         let gelesen = lesart(name)
         // „Burger (kann vegan)“, „mit veganer Mayo“: Sagt der Name etwas anderes, hilft auch kein Kürzel.
-        if gelesen.gericht == nil, woerter(name).contains(where: { stufe($0) != nil }) { return nil }
+        if gelesen.gericht == nil, woerter(name).contains(where: { klingtDanach($0) }) { return nil }
         let angabe = hoechste([gelesen.gericht, kartenwort(kuerzel: kuerzel, legende: legende).ganz])
         guard let angabe else { return nil }
 

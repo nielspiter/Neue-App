@@ -132,7 +132,10 @@ struct WaiterCardView: View {
             Text(spokenAttributes(card.sentence))
                 .font(.system(size: size, weight: .semibold))
                 .tracking(-0.015 * size)
-            if !card.question.isEmpty {
+            // Erst die Fassung, dann die Fragen dazu; der Satz des Dienstes meint das normale Gericht und steht dann zuletzt.
+            if let fassung = card.fassung {
+                Text(spokenAttributes(fassung.text)).font(.system(size: frage, weight: .medium))
+            } else if !card.question.isEmpty {
                 Text(spokenAttributes(card.question)).font(.system(size: frage, weight: .medium))
             }
             if let fixed = card.fixedQuestion {
@@ -142,6 +145,9 @@ struct WaiterCardView: View {
             }
             ForEach(card.weitereFragen, id: \.self) { weitere in
                 Text(spokenAttributes(weitere.text)).font(.system(size: frage, weight: .medium))
+            }
+            if card.fassung != nil, !card.question.isEmpty {
+                Text(spokenAttributes(card.question)).font(.system(size: frage, weight: .medium))
             }
         }
         .multilineTextAlignment(.leading)
@@ -165,6 +171,7 @@ struct WaiterCardView: View {
                 Text(T("dish.tips")).font(.body.weight(.semibold))
                 ForEach(card.dish.orderTips, id: \.self) { Text($0).font(.body) }
             }
+            if let fassung = card.fassung?.own { Text(fassung).font(.body) }
             if !card.questionTranslation.isEmpty, card.questionTranslation != card.question {
                 Text(card.questionTranslation).font(.body)
             }

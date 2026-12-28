@@ -361,3 +361,6 @@
 "result.card.possible" = "%@ mogelijk volgens de kaart, bestel het zo";
 "waiter.diet.order.vegan" = "Graag de veganistische versie die op de kaart staat: zonder vlees, vis, melk, ei en honing. Kan dat?";
 "waiter.diet.order.vegetarian" = "Graag de vegetarische versie die op de kaart staat: zonder vlees en vis. Kan dat?";
+"waiter.allergy.fallback.version" = "Ik ben allergisch voor: %@. Zit dat in deze versie?";
+"waiter.pregnancy.version" = "Aan onze tafel is iemand zwanger. Zit er rauwe vis, rauw vlees, rauwe melk, rauw ei of alcohol in deze versie?";
+"waiter.note.version" = "Notitie van de gast, woord voor woord: “%@”. Past deze versie daarbij?";

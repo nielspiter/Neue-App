@@ -39,23 +39,13 @@ enum Notiz {
         "krank", " sick", " ill ", "malade", " ziek", "schwill", "schwell", "swell", "swollen", "gonfi", "hincha", "incha", "enfle", "gonfle", "opgezwollen", "opuch", "puchn", " kill", "bringt um", "umbring", "todlich", "deadly", "mortel", "mortal",
         " fa male", " fanno male", " fa stare male", "sienta mal", "sientan mal", "hace mal", "hacen mal", "hace dano", "fait mal", "font mal", "faz mal", "faz me mal", "fazem me mal", "fazem mal", "cai mal", "szkodz", "bauchschmerz", "bauchweh", "bauchkrampf", " upset", "stomach",
         "bringt mich um", "bringt ihn um", "bringt sie um", "lebensgefahr", "gefahrlich", "danger", "peligro", "pericol", "perigo", "gevaarlijk", "niebezpiecz", "durchfall", "diarr", "biegunk", "notaufnahme", "krankenhaus", "hospital", "hopital",
-        "ospedal", "ziekenhuis", "szpital", "keine luft", "breath", "respir", "kribbel", "tingl", "jeuk", "comichao", "prurit", "picor", "gratte", "kratz", "swedz", " gift", "poison", "velen", "venen", "trucizn", " hurt", "krampf", "cramp", "calambre", " toten", " zabic", "throat closes", "throat swell", "notfallspritze", "epipen", "boutons", "digere mal", " pica ",
+        "ospedal", "ziekenhuis", "szpital", "keine luft", "breath", "respir", "kribbel", "tingl", "jeuk", "comichao", "prurit", "picor", "gratte", "kratz", "swedz", " gift", "poison", "velen", "venen", "trucizn", " hurt", "krampf", "cramp", "calambre", " toten", " zabic", "throat closes", "throat swell", "notfallspritze", "epipen", "boutons", "digere mal", " probleme mit ", " problem with ", " problems with ", " problemes avec ", " probleme avec ", " problemas con ", " problemas com ", " problemi con ", " problemen met ", " problem z ", " problemy z ", " me pica ", " me pican ", " pica la ",
         "mal de ventre", "mal di pancia", "dolor de", "dor de", "buikpijn", "misselijk", "brzuch", "schlecht", " ubel", "nausea", "vomit", "erbrech", "erbrich", "juck", "itch", "duszn"
     ]
     /// Diese beschreiben auch jemanden, der gerade krank ist: Sie zählen nur im selben Gedanken wie die Zutat.
     private static let nurDaneben = ["krank", " sick", " ill ", "malade", " ziek", "krankenhaus", "hospital", "hopital", "ospedal", "ziekenhuis", "szpital"]
     /// „Finger weg von Erdnüssen“, „avoid eggs“: ein Verbot, auch ohne „kein“.
     private static let meiden = ["finger weg", "weglassen", "weg lassen", "vermeid", " meide", " avoid", "away from", "leave out", " evit", "eviter", "unika", "vermijd", "weglaten"]
-    /// Feste Wunschwörter: „Lust auf Fisch“ heißt nur, dass man Fisch möchte. Zählt nur, wenn in der ganzen Notiz sonst nichts steht als `wunschRahmen`.
-    private static let wunsch = [
-        " lust auf ", " liebe ", " lieben ", " mag ", " mogen ", " mochte ", " mochten ", " craving ", " love ", " like ", " mood for ", " envie de ", " adore ", " aime ", " aimons ", " apetece ", " apetece me ", " encanta ", " gusta ", " quiero ",
-        " voglia di ", " piace ", " vorrei ", " amo ", " adoro ", " gosto de ", " quero ", " zin in ", " hou van ", " ochote na ", " lubie ", " uwielbiam "
-    ]
-    private static let wunschRahmen = menge("""
-    ich wir i we m am d j je nous me mi io yo eu ik wij heute abend today tonight ce soir aujourd hui hoy esta noche stasera oggi hoje vanavond vandaag dzis dzisiaj wieczorem bitte please essen eat to some something
-    lust auf liebe lieben mag mogen mochte mochten craving love like in the mood for a an envie de adore aime aimons apetece encanta gusta quiero voglia di piace vorrei amo adoro gosto quero zin hou van mam ochote na lubie uwielbiam
-    ai j le la les l du des el los las il lo gli o os as het een ho tengo den der die das
-    """)
     private static let alles = menge("alles everything tout todo tutto tudo wszystko")
     private static let zoeliakie = ["zoliak", "zoeliak", "coeliac", "coeliak", "coeliaq", "celiac", "celiak", "celiach", "sprue"]
     private static let schwanger = ["schwanger", "pregnan", "enceinte", "grossesse", "embaraz", "incinta", "gravid", "zwanger", "ciaz", "ciezarn"]
@@ -148,6 +138,11 @@ enum Notiz {
             if wort == "soy", ["alerg", "celiac", "intolerante", "vegan", "vegetar"].contains(where: { danach.hasPrefix($0) }) { continue }
             // „Notenallergie“, „Eiallergie“: Die Zutat steht vor dem Allergiewort.
             if let stamm = allergie.compactMap({ wort.range(of: $0)?.lowerBound }).min(), stamm > wort.startIndex { einzeln.append(String(wort[..<stamm])) }
+            // „Notenvrij“, „bezmleczne“: Die Zutat steht vor oder hinter „frei“.
+            if istFrei(wort) {
+                for endung in freiEndungen where wort.hasSuffix(endung) { einzeln.append(String(wort.dropLast(endung.count))) }
+                if wort.hasPrefix("bez") { einzeln.append(String(wort.dropFirst(3)).replacingOccurrences(of: "mlecz", with: "mlek").replacingOccurrences(of: "jajecz", with: "jajk")) }
+            }
             einzeln.append(wort)
         }
         let text = [Allergenpruefung.roh(einzeln)]
@@ -162,8 +157,10 @@ enum Notiz {
 
     private static func istZutat(_ wort: String) -> Bool { !treffer([wort]).isEmpty || !Zutat.genannt([wort]).isEmpty }
 
+    private static let freiEndungen = ["frei", "freie", "freies", "freien", "freier", "freiem", "vrij", "vrije"]
     private static func istFrei(_ wort: String) -> Bool {
-        wort == "free" || ["frei", "freie", "freies", "freien", "vrij", "vrije"].contains { wort.count > $0.count && wort.hasSuffix($0) } || ["bezglut", "bezlakt", "bezmlecz", "bezorzech"].contains { wort.hasPrefix($0) }
+        wort == "free" || freiEndungen.contains { wort.count > $0.count && wort.hasSuffix($0) }
+            || (wort.hasPrefix("bez") && wort.count > 6 && !wort.hasPrefix("bezah") && !wort.hasPrefix("bezug"))
     }
 
     /// Gehört die Verneinung zu diesem Wort? „Keine Allergien“, „non ho allergie“, „Allergien habe ich keine“.
@@ -204,16 +201,6 @@ enum Notiz {
     /// So viele Zeichen liest der Dienst (`MAX_CONTEXT_VALUE` im Vermittler); das iPhone liest alles.
     static let dienstLiest = 300
 
-    /// „Heute Lust auf Fisch“: Wunschwort vor der Zutat und sonst nur Wörter aus der festen Liste. Ein fremdes Wort, und es wird gefragt.
-    private static func istNurWunsch(_ teile: [[String]]) -> Bool {
-        guard !teile.isEmpty else { return false }
-        return teile.allSatisfy { worte in
-            guard let zutat = worte.firstIndex(where: { istZutat($0) }), worte.allSatisfy({ istZutat($0) || wunschRahmen.contains($0) }) else { return false }
-            let davor = " " + worte[..<zutat].joined(separator: " ") + " "
-            return wunsch.contains { davor.contains($0) }
-        }
-    }
-
     static func befund(_ notiz: String) -> Befund {
         struct Teil {
             var worte: [String]
@@ -222,6 +209,7 @@ enum Notiz {
             var allergie = false
             var verneinteAllergie = false
             var verbot = false
+            var geht = false
         }
         var befund = Befund()
         func dazu(_ liste: [Restriction]) { for eine in liste where !befund.einschraenkungen.contains(eine) { befund.einschraenkungen.append(eine) } }
@@ -254,17 +242,31 @@ enum Notiz {
             }
             let ganzerSatz = " " + worte.joined(separator: " ") + " "
             teil.verbot = worte.contains { verneiner.contains($0) || istFrei($0) } || meiden.contains { ganzerSatz.contains($0) }
+            // „Kein Problem mit Milch“ sortiert nichts aus. Gefragt wird trotzdem, denn die Zutat bleibt unten offen.
+            if Wunschwoerter.sagtEsGeht(worte) {
+                teil.geht = true
+                teil.allergie = false
+                teil.verneinteAllergie = false
+                teil.verbot = false
+            }
             teile.append(teil)
         }
 
-        if istNurWunsch(teile.map(\.worte)), !teile.contains(where: { $0.allergie || $0.verbot }) { return befund }
+        if Wunschwoerter.istWunsch(teile.map(\.worte), notiz: notiz), !teile.contains(where: { $0.allergie || $0.verbot || $0.geht }) { return befund }
 
         // Steht irgendwo eine Allergie, gelten alle genannten Zutaten; sonst nur die hinter „kein“, „ohne“ oder „gegen“.
         let mitAllergie = teile.contains { $0.allergie }
+        // „Käse bringt mich nicht um, aber ich bekomme Durchfall“: Steht beim Schaden keine eigene Zutat, ist die davor gemeint.
+        let schadenOhneZutat = teile.contains { $0.allergie && $0.zutaten.isEmpty && $0.andere.isEmpty }
         var listeGehtWeiter = false, verneintDavor = false, offen = false
         for teil in teile {
             if teil.verneinteAllergie, !teil.allergie {
                 verneintDavor = true
+                listeGehtWeiter = false
+                continue
+            }
+            if teil.geht, !schadenOhneZutat {
+                offen = true
                 listeGehtWeiter = false
                 continue
             }
@@ -278,11 +280,13 @@ enum Notiz {
 
         let erkannt = !befund.einschraenkungen.isEmpty || !befund.andere.isEmpty
         let fremd = teile.flatMap(\.worte).contains { wort in
-            !(bekannt.contains(wort) || verneiner.contains(wort) || zwischen.contains(wort) || gegen.contains(wort) || (erkannt && rahmen.contains(wort)) || istFrei(wort) || wort.allSatisfy(\.isNumber)
+            !(bekannt.contains(wort) || verneiner.contains(wort) || zwischen.contains(wort) || gegen.contains(wort) || (erkannt && rahmen.contains(wort)) || (erkannt && istFrei(wort)) || wort.allSatisfy(\.isNumber)
               || hat(wort, allergie + vertraegt + zoeliakie + schwanger + vegetarisch + vegan + ohneSchwein) || istZutat(wort))
         }
         let allergieOhneZutat = mitAllergie && !erkannt
         befund.rest = befund.rest || fremd || offen || allergieOhneZutat
+        // Ein Bildzeichen kann das Gegenteil heißen: „Fisch 🤢“.
+        if !Wunschwoerter.istNurText(notiz) { befund.rest = true }
         if erkannt || befund.schwanger { befund.lage = .erkannt } else { befund.lage = befund.rest ? .unklar : .harmlos }
         return befund
     }

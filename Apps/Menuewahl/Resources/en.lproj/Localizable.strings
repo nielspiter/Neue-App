@@ -361,3 +361,6 @@
 "result.card.possible" = "%@ on request according to the menu, order it that way";
 "waiter.diet.order.vegan" = "The vegan version offered on the menu, please: no meat, fish, milk, egg or honey. Is that possible?";
 "waiter.diet.order.vegetarian" = "The vegetarian version offered on the menu, please: no meat or fish. Is that possible?";
+"waiter.allergy.fallback.version" = "I have an allergy: %@. Does this version contain any of it?";
+"waiter.pregnancy.version" = "Someone at our table is pregnant. Does this version contain raw fish, raw meat, raw milk, raw eggs or alcohol?";
+"waiter.note.version" = "Guest’s note, word for word: “%@”. Does this version fit?";
