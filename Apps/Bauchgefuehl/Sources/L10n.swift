@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026, SOLL.md Nachtrag 04:40): Profil → „Sprache“.
 /// „Wie das iPhone“ ist Standard; die Wahl wird nur auf dem Gerät gespeichert und wirkt sofort.
@@ -43,6 +44,9 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     static var locale: Locale { locale(code: code, region: Locale.current.region?.identifier) }
 
+    /// Komma, Punkt und Währungszeichen in Zahlen und Beträgen folgen der Sprache der Texte.
+    static var numbers: Locale { TextLanguage.numbers(language: code, device: .current) }
+
     /// Sprache der App mit dem Land des iPhones: So stehen Datum und Uhrzeit, wie sie dort üblich sind
     /// (nicht „12/24“ und „3 PM“ für eine Frau in Wien mit englischer App).
     static func locale(code: String, region: String?) -> Locale {
@@ -81,12 +85,12 @@ func T(_ key: String) -> String {
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppLanguage.locale, arguments: args)
+    String(format: AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppLanguage.numbers, arguments: args)
 }
 
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.numbers)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.locale)) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.numbers)) }
 }

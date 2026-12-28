@@ -66,8 +66,8 @@ struct WelcomePage: View {
         guard let yearly = core.purchases.yearly else { return coreText("onboarding.price.free", free) }
         let trial = core.purchases.trialDays(for: yearly)
         let period = coreText("period.year")
-        return trial > 0 ? coreText("onboarding.price.trial", free, yearly.displayPrice, period, trial)
-            : coreText("onboarding.price", free, yearly.displayPrice, period)
+        return trial > 0 ? coreText("onboarding.price.trial", free, yearly.textPrice, period, trial)
+            : coreText("onboarding.price", free, yearly.textPrice, period)
     }
 }
 
@@ -101,5 +101,5 @@ struct NoticeSheet: View {
 func coreText(_ key: String) -> String { CoreText.current(key) }
 
 func coreText(_ key: String, _ args: CVarArg...) -> String {
-    String(format: CoreText.current(key), locale: AppLanguage.locale, arguments: args)
+    String(format: CoreText.current(key), locale: AppLanguage.numbers, arguments: args)
 }

@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import class PhotoCore.BadgeStore
+import struct PhotoCore.AppConfig
 @testable import Bauchgefuehl
 
 /// Je Fund der unabhängigen Vorprüfung mindestens ein Test, der ohne die Korrektur scheitert.
@@ -337,6 +338,17 @@ final class VorpruefungTests: XCTestCase {
         // Nach dem Ende bleibt nur der Hinweis, nicht wieder nach einem Termin zu fragen.
         DataEraser.eraseAll(context: context, badges: badges, defaults: defaults, phase: .cleared)
         XCTAssertEqual(PregnancyPhase.current(defaults), .cleared)
+    }
+
+    /// Schwangerschaft: Die App hebt keine KI-Antwort auf, und der Löschtext behauptet das auch nicht.
+    func testAnswersAreNeverReused() throws {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+        let words = ["de": "zwischengespeichert", "en": "temporarily stored", "fr": "en mémoire", "es": "temporalmente", "it": "in memoria",
+                     "pt": "temporariamente", "nl": "tijdelijk", "pl": "tymczasowo"]
+        for code in AppLanguage.supported {
+            let word = try XCTUnwrap(words[code], code)
+            XCTAssertFalse(try text(code, "core.settings.delete.message").contains(word), code)
+        }
     }
 
     func testConsentAndDeleteTextsNameEverything() throws {

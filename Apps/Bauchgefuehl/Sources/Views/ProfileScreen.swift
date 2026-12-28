@@ -32,8 +32,8 @@ enum DataEraser {
     }
 }
 
-/// Der Kern merkt sich Antworten des KI-Dienstes bis zu 14 Tage, damit dasselbe Foto dasselbe Ergebnis zeigt.
-/// Wer eine Prüfung löscht, meint auch diese Kopie. Sie lässt sich keiner Prüfung zuordnen, darum gehen alle.
+/// Diese App fragt immer neu (`reusesAnswers` aus). Frühere Fassungen haben Antworten bis zu 14 Tage aufgehoben:
+/// Wer eine Prüfung löscht, meint auch solche Reste. Sie lassen sich keiner Prüfung zuordnen, darum gehen alle.
 enum CachedResults {
     /// Ordner wie im Kern (`ResultCache.directory`).
     static var folder: URL? {

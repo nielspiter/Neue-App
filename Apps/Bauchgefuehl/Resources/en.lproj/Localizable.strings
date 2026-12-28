@@ -865,7 +865,7 @@
 "tool.caffeine" = "Caffeine";
 "tool.supplement" = "Folic acid and iodine";
 "core.consent.title" = "Before you check your first meal";
-"core.settings.delete.message" = "This deletes: due date, diet, toxoplasmosis answer, checked food with photos and temporarily stored results, caffeine, folic acid ticks, ticked check-ups, kicks, contractions, readings, symptoms, appointments with reminders, lists, bump photos, your saved phone number and badges. This cannot be undone. Your subscription stays active.";
+"core.settings.delete.message" = "This deletes: due date, diet, toxoplasmosis answer, checked food with photos, caffeine, folic acid ticks, ticked check-ups, kicks, contractions, readings, symptoms, appointments with reminders, lists, bump photos, your saved phone number and badges. This cannot be undone. Your subscription stays active.";
 "core.settings.language" = "iPhone settings for Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

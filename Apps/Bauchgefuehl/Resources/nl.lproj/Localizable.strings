@@ -865,7 +865,7 @@
 "tool.caffeine" = "Cafeïne";
 "tool.supplement" = "Foliumzuur en jodium";
 "core.consent.title" = "Voordat je je eerste maaltijd checkt";
-"core.settings.delete.message" = "Dit wordt gewist: uitgerekende datum, voeding, toxoplasmose-antwoord, gecheckt eten met foto's en tijdelijk bewaarde resultaten, cafeïne, foliumzuurvinkjes, afgevinkte controles, schopjes, weeën, waarden, klachten, afspraken met herinneringen, lijsten, buikfoto's, het bewaarde telefoonnummer en badges. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft lopen.";
+"core.settings.delete.message" = "Dit wordt gewist: uitgerekende datum, voeding, toxoplasmose-antwoord, gecheckt eten met foto's, cafeïne, foliumzuurvinkjes, afgevinkte controles, schopjes, weeën, waarden, klachten, afspraken met herinneringen, lijsten, buikfoto's, het bewaarde telefoonnummer en badges. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft lopen.";
 "core.settings.language" = "iPhone-instellingen voor Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

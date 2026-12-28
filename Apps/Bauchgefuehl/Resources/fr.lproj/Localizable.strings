@@ -865,7 +865,7 @@
 "tool.caffeine" = "Caféine";
 "tool.supplement" = "Acide folique et iode";
 "core.consent.title" = "Avant de vérifier ton premier repas";
-"core.settings.delete.message" = "Seront supprimés : le terme, l'alimentation, la réponse sur la toxoplasmose, les repas vérifiés avec photos et résultats en mémoire, la caféine, les coches d'acide folique, les examens cochés, les coups de pied, les contractions, les valeurs, les symptômes, les rendez-vous avec rappels, les listes, les photos du ventre, le numéro enregistré et les badges. C'est irréversible. Ton abonnement reste actif.";
+"core.settings.delete.message" = "Seront supprimés : le terme, l'alimentation, la réponse sur la toxoplasmose, les repas vérifiés avec photos, la caféine, les coches d'acide folique, les examens cochés, les coups de pied, les contractions, les valeurs, les symptômes, les rendez-vous avec rappels, les listes, les photos du ventre, le numéro enregistré et les badges. C'est irréversible. Ton abonnement reste actif.";
 "core.settings.language" = "Réglages iPhone pour Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

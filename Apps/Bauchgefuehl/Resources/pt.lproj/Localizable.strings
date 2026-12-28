@@ -865,7 +865,7 @@
 "tool.caffeine" = "Cafeína";
 "tool.supplement" = "Ácido fólico e iodo";
 "core.consent.title" = "Antes de verificares a tua primeira refeição";
-"core.settings.delete.message" = "Serão apagados: data prevista, alimentação, resposta sobre toxoplasmose, refeições verificadas com fotos e resultados guardados temporariamente, cafeína, marcas do ácido fólico, exames marcados, pontapés, contrações, valores, sintomas, consultas com lembretes, listas, fotos da barriga, o número guardado e os emblemas. Não dá para anular. A tua subscrição mantém-se.";
+"core.settings.delete.message" = "Serão apagados: data prevista, alimentação, resposta sobre toxoplasmose, refeições verificadas com fotos, cafeína, marcas do ácido fólico, exames marcados, pontapés, contrações, valores, sintomas, consultas com lembretes, listas, fotos da barriga, o número guardado e os emblemas. Não dá para anular. A tua subscrição mantém-se.";
 "core.settings.language" = "Definições do iPhone para a Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

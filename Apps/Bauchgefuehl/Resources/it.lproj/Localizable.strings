@@ -865,7 +865,7 @@
 "tool.caffeine" = "Caffeina";
 "tool.supplement" = "Acido folico e iodio";
 "core.consent.title" = "Prima di controllare il tuo primo pasto";
-"core.settings.delete.message" = "Verranno eliminati: data presunta, alimentazione, dato sulla toxoplasmosi, pasti controllati con foto e risultati in memoria, caffeina, spunte dell'acido folico, controlli spuntati, calci, contrazioni, valori, disturbi, appuntamenti con promemoria, elenchi, foto del pancione, numero salvato e distintivi. Non si può annullare. L'abbonamento resta attivo.";
+"core.settings.delete.message" = "Verranno eliminati: data presunta, alimentazione, dato sulla toxoplasmosi, pasti controllati con foto, caffeina, spunte dell'acido folico, controlli spuntati, calci, contrazioni, valori, disturbi, appuntamenti con promemoria, elenchi, foto del pancione, numero salvato e distintivi. Non si può annullare. L'abbonamento resta attivo.";
 "core.settings.language" = "Impostazioni iPhone per Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

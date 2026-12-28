@@ -865,7 +865,7 @@
 "tool.caffeine" = "Koffein";
 "tool.supplement" = "Folsäure und Jod";
 "core.consent.title" = "Bevor du dein erstes Essen prüfst";
-"core.settings.delete.message" = "Gelöscht werden: errechneter Termin, Ernährung, Toxoplasmose-Angabe, geprüftes Essen mit Fotos und zwischengespeicherten Ergebnissen, Koffein, Folsäure-Haken, abgehakte Vorsorge, Tritte, Wehen, Werte, Beschwerden, Termine mit Erinnerungen, Listen, Bauchfotos, gespeicherte Rufnummer und Abzeichen. Das lässt sich nicht zurückholen. Dein Abo bleibt bestehen.";
+"core.settings.delete.message" = "Gelöscht werden: errechneter Termin, Ernährung, Toxoplasmose-Angabe, geprüftes Essen mit Fotos, Koffein, Folsäure-Haken, abgehakte Vorsorge, Tritte, Wehen, Werte, Beschwerden, Termine mit Erinnerungen, Listen, Bauchfotos, gespeicherte Rufnummer und Abzeichen. Das lässt sich nicht zurückholen. Dein Abo bleibt bestehen.";
 "core.settings.language" = "iPhone-Einstellungen für Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */

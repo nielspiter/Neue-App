@@ -865,7 +865,7 @@
 "tool.caffeine" = "Kofeina";
 "tool.supplement" = "Kwas foliowy i jod";
 "core.consent.title" = "Zanim sprawdzisz pierwsze jedzenie";
-"core.settings.delete.message" = "Usunięte zostaną: termin, dieta, odpowiedź o toksoplazmozie, sprawdzone jedzenie ze zdjęciami i tymczasowo zapisane wyniki, kofeina, zaznaczenia kwasu foliowego, odhaczone badania, kopnięcia, skurcze, wartości, dolegliwości, wizyty z przypomnieniami, listy, zdjęcia brzucha, zapisany numer i odznaki. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
+"core.settings.delete.message" = "Usunięte zostaną: termin, dieta, odpowiedź o toksoplazmozie, sprawdzone jedzenie ze zdjęciami, kofeina, zaznaczenia kwasu foliowego, odhaczone badania, kopnięcia, skurcze, wartości, dolegliwości, wizyty z przypomnieniami, listy, zdjęcia brzucha, zapisany numer i odznaki. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
 "core.settings.language" = "Ustawienia iPhone'a dla Trinota";
 
 /* Nachbesserung nach der unabhängigen Vorprüfung */
