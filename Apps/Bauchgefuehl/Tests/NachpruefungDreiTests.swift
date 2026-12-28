@@ -61,7 +61,7 @@ final class NachpruefungDreiTests: XCTestCase {
             XCTAssertEqual(SafetyRules.baseVerdict(item(name)), .ok, name)
         }
         // Der heikle Teil gewinnt immer.
-        for name in ["Rinderleber", "Hirschleber", "Wildsalami", "Rindertatar", "Schweinemett", "Trockenfleisch", "Biolachs", "Bratfisch", "Miniwürstchen", "Lachsfilet", "Grillfleisch", "Hirschschinken", "Petersiliensaft", "Biobier"] {
+        for name in ["Rinderleber", "Hirschleber", "Wildsalami", "Rindertatar", "Schweinemett", "Trockenfleisch", "Biolachs", "Bratfisch", "Miniwürstchen", "Lachsfilet", "Grillfleisch", "Hirschschinken", "Mousseröllchen", "Mousseriegel", "Petersiliensaft", "Biobier"] {
             XCTAssertNotEqual(SafetyRules.baseVerdict(item(name)), .ok, name)
         }
     }

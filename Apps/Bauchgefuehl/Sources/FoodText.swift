@@ -164,7 +164,7 @@ enum FoodText {
         "oysters": "austernpilz|austernseitling|austernsau|austernso|oyster (mushroom|sauce)|oesterzwam|sauce d['’]huître|salsa de ostras|salsa di ostriche",
         // „Poudre à lever“ ist Backpulver.
         "liver": "à lever",
-        "tiramisu": "mousselin|(?<!\\p{L})mousser",
+        "tiramisu": "mousselin|(?<!\\p{L})mousser(on|end)",
         "sprouts": "brussels?[- ]sprout",
         "sushi": "vegetar|veggie|vegan|végétar|wegetar",
         "rawham": "serrano[- ](chil|pepper)|(chile|chili|pimiento|jalape\\p{L}*) serrano|(jamón|prosciutto|presunto) (cocido|cotto|cozido)",
