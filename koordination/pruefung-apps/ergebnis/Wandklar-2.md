@@ -85,3 +85,38 @@ Alle Tests stehen in `Tests/VerlaufTests.swift`. Jede Gegenprobe (Änderung zur�
 Acht neue Bilder: Frage beim Ändern einer Antwort (auch größte Schrift), Wasser-Hinweis an der Stelle, Rückfrage „behoben“, Zurücknehmen, Wieder öffnen, Kalender (auch größte Schrift). Bei drei Bildern ist die Rollhöhe geschätzt; der Knopf könnte außerhalb des Ausschnitts liegen.
 
 Damit überholt: im ersten Teil die Entscheidung zum versehentlichen „Ja“ und der offene Punkt, ob der Fotosatz die neuen Stellen zeigt.
+
+# Nachtrag Lauf 4: Testübersetzung und X1 bis X3
+
+## Stand
+- App-Zweig `claude/wandklar-leitbild`: `9f728a4f5198257b2cada9341eee8818af596b75` (vorher `824bd7b50`).
+- Prüfzweig `claude/pruef-wandklar4`: `a247bc86915cb9226d5c255fc2b0f300f603018d` (gleicher Stand, Intel-Mac, nur Wandklar).
+- Prüflauf: **52266865498**, bei der Übergabe ohne Ergebnis. Fotos: FOTOLAUF
+- Linux: 86 Tests ohne iPhone-Teile, 0 Fehler (vorher 83). Übersetzungen OK, Syntaxprüfung ohne Fehler.
+
+## Übersetzungsfehler in den Tests
+- `DataSheetTests.swift:50`: `aiService` ist im Kern nicht optional. Zustimmung wird jetzt direkt gegeben, dasselbe in `testServicesNameTheConsentedServiceOnly`. Keine Prüfung entfällt.
+- Beim Durchsehen gefunden: `NachpruefungTests.testLetterLanguageCanDiffer` nannte `AppLanguage` ohne Modul. Den Namen gibt es in Kern und App, das wäre der nächste Fehler gewesen. Jetzt `Wandklar.AppLanguage`.
+- Alle sieben Testdateien gelesen, Aufrufe an Kern und App mit den Deklarationen verglichen, dazu doppelte Namen und Hauptfaden-Regeln. Mehr fand sich nicht. **Nicht belegt:** Übersetzt hat die Tests für das iPhone noch niemand; 24 Testfunktionen und drei Dateien (DataSheet, Language, Reminder) lassen sich unter Linux nicht bauen.
+
+## Je Punkt
+Jede Gegenprobe (Änderung zurückgenommen) wurde rot.
+
+| Nr. | Änderung | Test |
+|---|---|---|
+| X1 | Der Wasser-Hinweis aus Antworten rechnet auch das erste Bild einer Prüfung mit Folgefoto ein. Er verschwindet nicht mehr ohne Rückfrage | `testHintFromTheFirstPhotoOfACheckNeedsAQuestionToo` (50/20/15, mildes Folgefoto, „Nein“ bei Fenstern und Wäsche) |
+| X2 | „Angabe zurücknehmen“ stellt ein altes „Ja“ zu Wasser wieder in den Check. Andere neuere Antworten bleiben | `testRestoredAnswerCanBeCorrected`, `testFixedStatementCanBeTakenBack` |
+| X3 | Die Rückfrage nennt Frage und Antwort. Im Check steht unter jeder Antwort, die für Wasser zählt, ein Hinweis. „Meine Antwort war falsch“ an der Stelle rollt zur ersten davon | `testOnlyCountedAnswersAreMarked` (nur Auswahl und Texte; Rollen und Aussehen zeigt erst das Foto) |
+
+**Geänderte Erwartung:** `testFixedStatementCanBeTakenBack` erwartete nach dem Zurücknehmen „Nein“ bei der Kellerfrage. Genau das war X2, jetzt steht dort „Ja“.
+
+## Fotos
+Sichtbar geändert ist nur der Ursachen-Check mit Wasser-Hinweis. Deshalb nur drei Bilder neu: `z1j`, `z1p` (neu, „Antwort berichtigen“) und `g12`. Lauf 52201622694 läuft für den Rest weiter; seine Bilder `z1j` und `g12` sind überholt.
+
+## Funde 33 bis 35 und Datenschutz-Datei
+- 33: kein SwiftData-Feld heißt „updated“. 34: Haushalt liegt nur in den Antworten vom Anfang. 35: Die App nutzt keine Schwärzung.
+- C617.1 und Geräte-Kennung stehen in der Datenschutz-Datei.
+
+## Offen
+- Laufzeit: Die Zufallsverläufe brauchten unter Linux bei stark belegtem Rechner 18 Sekunden. Auf dem GitHub-Mac ungemessen; über zwei Minuten müsste die Zahl der Verläufe dort sinken.
+- Vor dem Hochladen weiter: N11 (`mold.ts` veröffentlichen) und die Dienst-Adresse im Bau.
