@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Fruits à coque";
 "q.avoid.fish" = "Poisson";
 "q.avoid.eggs" = "Œufs";
-"q.sex.title" = "Ton corps";
-"q.sex.sub" = "Pour estimer tes besoins en protéines et en lipides.";
 "q.sex.female" = "Femme";
 "q.sex.male" = "Homme";
 "q.sex.other" = "Autre / je préfère ne pas le dire";
@@ -88,10 +86,6 @@
 "q.ed.no" = "Non";
 "q.ed.yes" = "Oui, maintenant ou par le passé";
 "q.ed.skip" = "Je préfère ne pas le dire";
-"q.ready.title" = "C’est bientôt parti";
-"q.ready.b1" = "Photographie chaque repas avant de manger";
-"q.ready.b2" = "Adopte un échange d’un seul geste";
-"q.ready.b3" = "Garde un œil sur ta semaine";
 "q.finish" = "Calculer mon budget";
 
 /* Hinweise */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "Pendant la grossesse et l’allaitement, il n’y a pas de limite. Pour toute question sur ton alimentation, adresse-toi à ton médecin ou à ta sage-femme.";
 "profile.style" = "Style";
 "profile.redo" = "Refaire le questionnaire";
+"body.title" = "Données corporelles";
+"body.height" = "Taille";
+"body.weight" = "Poids";
+"body.sex" = "Sexe";
+"body.clear" = "Supprimer toutes les données";
+"body.footer" = "Facultatif. Nous affichons des repères pour les protéines et les lipides seulement avec la taille, le poids, le sexe et l’activité. Sans taille ni poids, nous ne conseillons jamais de retirer un aliment. Reste uniquement sur ton iPhone.";
+"body.invalid" = "Indique une taille de 140 à 215 cm et un poids de 40 à 220 kg. Tu peux aussi laisser un champ vide.";
+"body.hint.title" = "Pas encore de repères";
+"body.hint" = "Pour les protéines et les lipides, il nous manque des données corporelles. Tu peux les ajouter si tu veux dans « %@ ».";
+"body.hint.bmi" = "Sans taille ni poids, nous ne savons pas si ton poids est bas. Si c’est le cas, parles-en à ton médecin avant un régime.";
 "profile.reminders" = "Rappels";
 "profile.rem.meals" = "Avant le déjeuner et le dîner";
 "profile.rem.week" = "Bilan de la semaine le dimanche";
@@ -336,6 +340,7 @@
 "step.over.d" = "Plus que prévu. Tu peux le noter tel quel.";
 "portion.half" = "Demie";
 "portion.oneHalf" = "Une et demie";
+"portion.double" = "Double";
 
 /* Verlauf */
 "tab.week" = "Historique";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "jusqu’à %@ g";
 "plan.levels.above" = "plus de %@ g";
 "plan.targets.source" = "Arrondi. Protéines : 1,5 g par kg de poids normal. Calories : formule de Mifflin-St Jeor avec ton activité%@. Les lipides complètent. Tu peux modifier le budget, les protéines et les lipides sous « Moi ».";
-"q.ready.sub" = "Nous calculons ton budget du jour. C’est la taille de ta boîte.";
 
 /* Ich */
 "profile.goals" = "Repères";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Saisis un nombre de 20 à 400.";
 "practice.remove" = "Supprimer la limite";
 "plan.practice" = "Convenu avec ton médecin";
-"q.ready.diary.sub" = "Tu obtiens un journal sans limite par jour. La page suivante t’explique pourquoi.";
 "manual.missing.name" = "Pour enregistrer, il manque ce que tu as mangé ou bu.";
 "manual.missing.carbs" = "Pour enregistrer, il manque les glucides.";
 "manual.missing.amount" = "Pour enregistrer, il manque la quantité mangée.";

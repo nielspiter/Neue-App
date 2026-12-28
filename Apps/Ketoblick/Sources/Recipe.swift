@@ -104,6 +104,17 @@ enum Recipe {
         }
     }
 
+    private static func asksForWeight(_ answers: OnboardingAnswers) -> Bool { answers["goal"] == KetoPlan.Goal.lose.rawValue }
+
+    /// Fragen, die niemand auslassen darf.
+    static let requiredQuestions: Set<String> = ["birthYear", "height", "weight", "sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory"]
+
+    /// Wo der Fragebogen weitergeht. Nach einem Update zählt er anders: Dann bei der ersten offenen Pflichtfrage, damit keine übersprungen wird.
+    static func resumeIndex(saved: Int, answers: OnboardingAnswers) -> Int {
+        let open = questions.filter { $0.isVisible(answers) }.firstIndex { requiredQuestions.contains($0.id) && answers[$0.id] == nil }
+        return min(saved, open ?? saved)
+    }
+
     private static func yesNoUnsure(_ id: String) -> OnboardingQuestion {
         OnboardingQuestion(
             id: id, title: T("q.\(id).title"), subtitle: medsNote(id),
@@ -113,6 +124,8 @@ enum Recipe {
 
     /// Die ersten zwei Fragen, Größe der Dose (`style`) und Ziel (`goal`), stellt die App auf eigenen Seiten (`BoxSizeView`, `GoalView`).
     /// Sie stehen auch hier, damit der Balken durchzählt und „Zurück“ von der dritten Frage aus geht.
+    /// Größe und Gewicht nur beim Ziel „Abnehmen“ (Schutz bei Untergewicht); Geschlecht und Aktivität freiwillig unter „Ich“ (`BodySheet`).
+    /// Die Schwangerschaft betrifft den Schutz und geht deshalb an alle.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -129,34 +142,16 @@ enum Recipe {
                 id: "avoid", title: T("q.avoid.title"), subtitle: T("q.avoid.sub"),
                 kind: .multiChoice(AvoidFilter.options.map { OnboardingOption($0, title: T("q.avoid.\($0)")) })
             ),
-            OnboardingQuestion(
-                id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
-                kind: .choice([
-                    OnboardingOption("female", title: T("q.sex.female")),
-                    OnboardingOption("male", title: T("q.sex.male")),
-                    OnboardingOption("other", title: T("q.sex.other"))
-                ])
-            ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "height", title: T("q.height.title"),
-                kind: .number(unit: "cm", range: 140...215, step: 1, defaultValue: { answers in
-                    answers["sex"] == "female" ? 166 : answers["sex"] == "male" ? 180 : 172
-                })
+                kind: .number(unit: "cm", range: BodyEntry.heights, step: 1, defaultValue: { _ in 172 }),
+                isVisible: asksForWeight
             ),
             OnboardingQuestion(
                 id: "weight", title: T("q.weight.title"), subtitle: T("q.weight.sub"),
-                kind: .number(unit: "kg", range: 40...220, step: 0.5, defaultValue: { answers in
-                    answers["sex"] == "female" ? 70 : 85
-                })
-            ),
-            OnboardingQuestion(
-                id: "activity", title: T("q.activity.title"),
-                kind: .choice([
-                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub")),
-                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub")),
-                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"))
-                ])
+                kind: .number(unit: "kg", range: BodyEntry.weights, step: 0.5, defaultValue: { _ in 85 }),
+                isVisible: asksForWeight
             ),
             yesNoUnsure("sglt2"),
             yesNoUnsure("insulin"),
@@ -167,8 +162,7 @@ enum Recipe {
                 kind: .choice([
                     OnboardingOption("no", title: T("q.pregnant.no")),
                     OnboardingOption("yes", title: T("q.pregnant.yes"))
-                ]),
-                isVisible: { $0["sex"] != "male" }
+                ])
             ),
             OnboardingQuestion(
                 id: "edHistory", title: T("q.ed.title"), subtitle: T("q.ed.sub"),
@@ -177,16 +171,6 @@ enum Recipe {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")]),
-                isVisible: { !KetoPlan.isDiary($0) }
-            ),
-            OnboardingQuestion(
-                id: "readyDiary", title: T("q.ready.title"), subtitle: T("q.ready.diary.sub"),
-                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b3")]),
-                isVisible: { KetoPlan.isDiary($0) }
             )
         ]
     }

@@ -21,8 +21,9 @@ struct KetoPlanView: View {
                 if isLarge { button }
                 if let limit = plan.limit { levels(limit) }
                 if plan.showsTargets { targets(plan) }
-                // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich.
-                if !plan.hasCaution { firstDays }
+                if plan.showsBodyHint { BodyHint(plan: plan) }
+                // „Müdigkeit und Kopfweh sind häufig“ wäre bei einem Schutz-Hinweis gefährlich, auch bei unbekanntem Gewicht.
+                if plan.allowsLess { firstDays }
                 MedicalDisclaimer(text: T("disclaimer"))
             }
             .padding(.horizontal, Metric.margin)

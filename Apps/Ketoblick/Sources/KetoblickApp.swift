@@ -9,6 +9,9 @@ struct KetoblickApp: App {
     @State private var badges = BadgeStore(badges: Recipe.badges)
 
     init() {
+        let saved = UserDefaults.standard.integer(forKey: "core.onboarding.index")
+        let resumed = Recipe.resumeIndex(saved: saved, answers: OnboardingStore.load())
+        if resumed != saved { UserDefaults.standard.set(resumed, forKey: "core.onboarding.index") }
         // Das Beispiel nur für automatische Bildschirmfotos: Sonst käme es als Ergebnis des eigenen Fotos.
         let demo = Availability.demoResult(isShot: UserDefaults.standard.bool(forKey: "shotScan"), load: DemoResult.data)
         _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall, demoResult: demo))
@@ -91,6 +94,5 @@ private struct AppEntry: View {
             plan: { _, next in KetoPlanView(onContinue: next) },
             main: { RootView() }
         )
-        .environment(\.onboardingHero, AnyView(ReadyBox()))
     }
 }

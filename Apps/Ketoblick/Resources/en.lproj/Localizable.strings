@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Nuts";
 "q.avoid.fish" = "Fish";
 "q.avoid.eggs" = "Eggs";
-"q.sex.title" = "Your body";
-"q.sex.sub" = "To estimate how much protein and fat you need.";
 "q.sex.female" = "Female";
 "q.sex.male" = "Male";
 "q.sex.other" = "Diverse / prefer not to say";
@@ -88,10 +86,6 @@
 "q.ed.no" = "No";
 "q.ed.yes" = "Yes, now or in the past";
 "q.ed.skip" = "Prefer not to say";
-"q.ready.title" = "Almost there";
-"q.ready.b1" = "Photograph every meal before you eat";
-"q.ready.b2" = "Apply swap ideas with one tap";
-"q.ready.b3" = "Keep an eye on your week";
 "q.finish" = "Calculate my budget";
 
 /* Care notes */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "There is no limit while you are pregnant or breastfeeding. Please ask your doctor or midwife any questions about your diet.";
 "profile.style" = "Style";
 "profile.redo" = "Retake the questionnaire";
+"body.title" = "Body details";
+"body.height" = "Height";
+"body.weight" = "Weight";
+"body.sex" = "Sex";
+"body.clear" = "Remove all details";
+"body.footer" = "Optional. We only show guide values for protein and fat once height, weight, sex and activity are filled in. Without height and weight we never suggest leaving food out. Stays on your iPhone only.";
+"body.invalid" = "Please enter a height from 140 to 215 cm and a weight from 40 to 220 kg. You can also leave a field empty.";
+"body.hint.title" = "No guide values yet";
+"body.hint" = "For protein and fat we would need some body details. You can add them under “%@” if you like.";
+"body.hint.bmi" = "Without height and weight we cannot tell whether your weight is low. If it is, please talk to your doctor before starting a diet.";
 "profile.reminders" = "Reminders";
 "profile.rem.meals" = "Before lunch and dinner";
 "profile.rem.week" = "Weekly review on Sunday";
@@ -336,6 +340,7 @@
 "step.over.d" = "More than planned. You can log it as it is.";
 "portion.half" = "Half";
 "portion.oneHalf" = "One and a half";
+"portion.double" = "Double";
 
 /* Verlauf */
 "tab.week" = "History";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "up to %@ g";
 "plan.levels.above" = "over %@ g";
 "plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change budget, protein and fat under “Me”.";
-"q.ready.sub" = "We’ll calculate your daily budget. That is the size of your box.";
 
 /* Ich */
 "profile.goals" = "Guide values";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Please enter a number from 20 to 400.";
 "practice.remove" = "Remove limit";
 "plan.practice" = "Agreed with your doctor";
-"q.ready.diary.sub" = "You get a diary without a daily limit. The next page tells you why.";
 "manual.missing.name" = "To save, please enter what you ate or drank.";
 "manual.missing.carbs" = "To save, please enter the carbs.";
 "manual.missing.amount" = "To save, please enter the amount you ate.";

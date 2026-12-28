@@ -34,10 +34,11 @@ struct KetoPlan: Codable, Equatable {
 
     var style: Style
     var goal: Goal
-    var sex: Sex
+    /// Freiwillige Angaben zum Körper; `nil` = nicht angegeben. Es wird nie ein Wert angenommen.
+    var sex: Sex?
     var age: Int
-    var heightCm: Double
-    var weightKg: Double
+    var heightCm: Double?
+    var weightKg: Double?
     var netCarbBudget: Double
     var proteinTarget: Double
     var fatTarget: Double
@@ -67,7 +68,16 @@ struct KetoPlan: Codable, Equatable {
     var ownBudget: Bool? = nil
     var ownProtein: Bool? = nil
     var ownFat: Bool? = nil
+    /// Aktivität: `low`, `medium` oder `high`.
+    var activity: String? = nil
+    /// Ob alle Angaben für die Richtwerte da waren. `nil` = Plan aus einer alten Fassung, die immer nach allem gefragt hat.
+    var bodyKnown: Bool? = nil
 
+    /// Größe, Gewicht, Geschlecht, Aktivität und Jahrgang sind bekannt. Sonst gibt es weder Richtwerte noch ein Defizit.
+    var knowsBody: Bool { bodyKnown ?? true }
+    /// Ohne Größe und Gewicht lässt sich Untergewicht nicht ausschließen: Dann gilt die vorsichtige Fassung.
+    var knowsBMI: Bool { heightCm != nil && weightKg != nil }
+    var hasBodyData: Bool { heightCm != nil || weightKg != nil || sex != nil || activity != nil }
     var sglt2Caution: Bool { sglt2 ?? false }
     var kidneyCaution: Bool { kidney ?? false }
     var insulinCaution: Bool { insulin ?? false }
@@ -89,22 +99,27 @@ struct KetoPlan: Codable, Equatable {
     var allowsLimit: Bool { !pregnancyCaution && !sglt2Caution && !needsMedsAnswers }
     /// Tausche senken die Kohlenhydrate: nicht ohne Grenze und nicht mit Insulin.
     var allowsSwaps: Bool { limit != nil && !insulinCaution }
-    /// Rat, etwas wegzulassen oder nur die Hälfte zu essen, gibt es nur ohne Schutz-Hinweis.
-    var allowsLess: Bool { !hasCaution }
+    /// Rat, etwas wegzulassen oder nur die Hälfte zu essen, gibt es nur ohne Schutz-Hinweis und nur, wenn Untergewicht ausgeschlossen ist.
+    var allowsLess: Bool { !hasCaution && knowsBMI }
     /// Mittel, bei denen wenig Kohlenhydrate gefährlich werden können. Blutdruckmittel allein gehören nicht dazu.
     var needsDoctorFirst: Bool { sglt2Caution || insulinCaution || needsMedsAnswers }
     /// Serien, Etappen, Abzeichen und „x von y Tagen passten“: nicht bei Essstörung, nicht ohne Grenze, nicht vor dem Arztgespräch.
     var showsRewards: Bool { !edCaution && !pregnancyCaution && !needsDoctorFirst }
     /// Eigene Richtwerte der App gibt es nicht ohne Grenze und nicht mit Insulin.
-    var showsTargets: Bool { limit != nil && !insulinCaution }
-    /// Richtwert für Eiweiß; auch bei Nierenkrankheit keiner.
-    var shownProtein: Double? { kidneyCaution || !showsTargets ? nil : proteinTarget }
-    var shownFat: Double? { showsTargets ? fatTarget : nil }
+    var allowsTargets: Bool { limit != nil && !insulinCaution }
+    /// Dazu müssen alle Angaben zum Körper da sein.
+    var showsTargets: Bool { allowsTargets && knowsBody }
+    /// Hinweis, dass Angaben fehlen; nicht bei Essstörung, dort lädt die App nicht zum Eintragen des Gewichts ein.
+    var showsBodyHint: Bool { allowsTargets && !knowsBody && !edCaution }
+    /// Richtwert für Eiweiß; auch bei Nierenkrankheit keiner. Ein selbst eingestellter Wert bleibt auch ohne Angaben zum Körper.
+    var shownProtein: Double? { kidneyCaution || !allowsTargets || !(knowsBody || ownProtein == true) ? nil : proteinTarget }
+    var shownFat: Double? { allowsTargets && (knowsBody || ownFat == true) ? fatTarget : nil }
     /// Kalorien werden nur gezeigt, wenn kein Hinweis auf eine Essstörung vorliegt.
     var showsCalories: Bool { !edCaution }
     /// Ob die Kalorien ein Abnehm-Defizit enthalten (gleiche Bedingung wie in `make`).
     var hasDeficit: Bool {
-        goal == .lose && !lowBMI && !edCaution && !pregnancyCaution && !needsDoctorFirst
+        guard knowsBody, let heightCm, let weightKg else { return false }
+        return goal == .lose && !lowBMI && !edCaution && !pregnancyCaution && !needsDoctorFirst
             && KetoPlan.bmi(weight: weightKg, heightCm: heightCm) >= 20
     }
 
@@ -123,15 +138,17 @@ struct KetoPlan: Codable, Equatable {
         }
     }
 
-    /// - Parameter previous: der bisherige Plan beim erneuten Ausfüllen. Startdatum und eigene Werte bleiben erhalten.
+    /// - Parameter previous: der bisherige Plan beim erneuten Ausfüllen. Startdatum, eigene Werte und Angaben zum Körper bleiben erhalten.
     static func make(from answers: OnboardingAnswers, now: Date = .now, keeping previous: KetoPlan? = nil) -> KetoPlan {
         var style = Style(rawValue: answers["style"] ?? "") ?? .standard
         let goal = Goal(rawValue: answers["goal"] ?? "") ?? .explore
-        let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
-        let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 35
-        let age = max(18, AgeGate.age(birthYear: year, now: now))
-        let height = answers.double("height") ?? 172
-        let weight = answers.double("weight") ?? 78
+        let sex = Sex(rawValue: answers["sex"] ?? "") ?? previous?.sex
+        let birthYear = answers.int("birthYear")
+        let age = max(18, AgeGate.age(birthYear: birthYear ?? Calendar.current.component(.year, from: now) - 35, now: now))
+        // Fehlt eine Angabe, bleibt sie leer. Der Fragebogen fragt Größe und Gewicht nur beim Ziel „Abnehmen“, alles andere steht unter „Ich“.
+        let height = answers.double("height") ?? previous?.heightCm
+        let weight = answers.double("weight") ?? previous?.weightKg
+        let activity = answers["activity"] ?? previous?.activity
 
         // „Weiß nicht“ zählt wie „Ja“. Wer die alte Sammelfrage mit „Nein“ beantwortet hat, nimmt weder Insulin noch Blutdruckmittel.
         func takes(_ id: String) -> Bool? { answers[id].map { $0 != "no" && $0 != "other" } ?? (id != "sglt2" && answers["meds"] == "no" ? false : nil) }
@@ -139,40 +156,48 @@ struct KetoPlan: Codable, Equatable {
         let insulin = takes("insulin")
         let pressure = takes("pressure")
         let kidney = answers["kidney"] == "yes" || answers["kidney"] == "unsure"
-        // Wer die Frage beantwortet und danach „Männlich“ wählt, sieht sie nicht mehr: Dann gilt die alte Antwort nicht.
-        let pregnant = answers["pregnant"] == "yes" && sex != .male
+        // Die Frage geht an alle. Nur in alten Antworten steht „Ja“ neben „Männlich“ (dort verschwand die Frage danach): Das gilt nicht.
+        // Galt der Schutz schon, hebt ihn das Geschlecht nie auf.
+        let pregnant = answers["pregnant"] == "yes" && !(answers["sex"] == "male" && previous?.pregnancyCaution != true)
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
-        let startBMI = KetoPlan.bmi(weight: weight, heightCm: height)
-        let lowBMI = startBMI < 18.5
+        var startBMI: Double?
+        if let height, let weight { startBMI = KetoPlan.bmi(weight: weight, heightCm: height) }
+        let lowBMI = startBMI.map { $0 < 18.5 } ?? false
 
         // In Schwangerschaft und Stillzeit keine Keto-Stufe; die App zeigt dann gar keine Grenze (`limit`).
         if pregnant { style = .lowcarb }
 
-        let activity: Double
-        switch answers["activity"] {
-        case "low": activity = 1.35
-        case "high": activity = 1.7
-        default: activity = 1.5
-        }
-        let maintenance = KetoPlan.bmr(sex: sex, weight: weight, heightCm: height, age: age) * activity
-        let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant 
-            && sglt2 == false && insulin == false && pressure != nil && startBMI >= 20
-        let deficit: Double = allowsDeficit ? 400 : 0
-        let minimumKcal: Double = sex == .male ? 1600 : 1400
-        let kcal = (max(maintenance - deficit, minimumKcal) / 10).rounded() * 10
-
-        // Eiweiß 1,5 g je kg, bei Übergewicht bezogen auf das Gewicht bei BMI 25.
-        let referenceWeight = min(weight, 25 * pow(height / 100, 2))
-        let protein = (referenceWeight * 1.5).rounded()
         let carbs = style.budget
-        let fat = max(((kcal - protein * 4 - carbs * 4) / 9).rounded(), 40)
+        // Ohne alle Angaben gibt es keine Richtwerte: Sie bleiben 0 und werden nirgends gezeigt (`knowsBody`).
+        var kcal = 0.0, protein = 0.0, fat = 0.0
+        var bodyKnown = false
+        if let height, let weight, let sex, let activity, let startBMI, birthYear != nil {
+            bodyKnown = true
+            let factor: Double
+            switch activity {
+            case "low": factor = 1.35
+            case "high": factor = 1.7
+            default: factor = 1.5
+            }
+            let maintenance = KetoPlan.bmr(sex: sex, weight: weight, heightCm: height, age: age) * factor
+            let allowsDeficit = goal == .lose && !lowBMI && !ed && !pregnant
+                && sglt2 == false && insulin == false && pressure != nil && startBMI >= 20
+            let deficit: Double = allowsDeficit ? 400 : 0
+            let minimumKcal: Double = sex == .male ? 1600 : 1400
+            kcal = (max(maintenance - deficit, minimumKcal) / 10).rounded() * 10
+
+            // Eiweiß 1,5 g je kg, bei Übergewicht bezogen auf das Gewicht bei BMI 25.
+            let referenceWeight = min(weight, 25 * pow(height / 100, 2))
+            protein = (referenceWeight * 1.5).rounded()
+            fat = max(((kcal - protein * 4 - carbs * 4) / 9).rounded(), 40)
+        }
 
         var plan = KetoPlan(
             style: style, goal: goal, sex: sex, age: age, heightCm: height, weightKg: weight,
             netCarbBudget: carbs, proteinTarget: protein, fatTarget: fat, kcalTarget: kcal, startDate: now,
             medsCaution: insulin ?? true || pressure ?? true, pregnancyCaution: pregnant, edCaution: ed, lowBMI: lowBMI,
             sglt2: sglt2, insulin: insulin, pressure: pressure, otherDiabetes: answers["insulin"] == "other",
-            kidney: kidney
+            kidney: kidney, activity: activity, bodyKnown: bodyKnown
         )
         if let previous { plan.keepOwnValues(of: previous) }
         return plan
@@ -201,27 +226,42 @@ extension KetoPlan {
         return result
     }
 
-    /// Führen diese Antworten zu einem Tagebuch ohne Tagesgrenze? Für die letzte Seite des Fragebogens.
-    static func isDiary(_ answers: OnboardingAnswers) -> Bool {
-        func takes(_ id: String) -> Bool { ["yes", "unsure"].contains(answers[id] ?? "") }
-        return takes("sglt2") || takes("insulin") || takes("meds") && answers["insulin"] == nil
-            || answers["pregnant"] == "yes" && answers["sex"] != "male"
-    }
-
     /// Neuer Plan mit den Antworten auf die drei Fragen; alles andere bleibt, wie es war.
     func answering(_ meds: [String: String], stored: OnboardingAnswers, now: Date = .now) -> KetoPlan {
-        var answers = stored
-        if answers["weight"] == nil {
-            // Fragebogen nicht mehr da: aus dem Plan zurückrechnen.
-            let year = Calendar.current.component(.year, from: now) - age
-            answers = OnboardingAnswers(values: [
-                "goal": goal.rawValue, "style": style.rawValue, "sex": sex.rawValue, "birthYear": String(year), "height": String(heightCm),
-                "weight": String(weightKg), "kidney": kidneyCaution ? "yes" : "no", "pregnant": pregnancyCaution ? "yes" : "no",
-                "edHistory": edCaution ? "yes" : "no"
-            ])
-        }
+        var answers = complete(stored, now: now)
         for (id, value) in meds { answers[id] = value }
         return KetoPlan.make(from: answers, now: now, keeping: self)
+    }
+
+    /// Neuer Plan mit den freiwilligen Angaben zum Körper. Was im Blatt leer ist, gilt danach als nicht angegeben.
+    func settingBody(_ body: [String: String], stored: OnboardingAnswers, now: Date = .now) -> KetoPlan {
+        var answers = complete(stored, now: now)
+        for id in Self.bodyQuestions { answers[id] = body[id] }
+        for (id, value) in medsAnswers(stored: stored) { answers[id] = value }
+        var base = self
+        base.heightCm = nil
+        base.weightKg = nil
+        base.sex = nil
+        base.activity = nil
+        return KetoPlan.make(from: answers, now: now, keeping: base)
+    }
+
+    static let bodyQuestions = ["height", "weight", "sex", "activity"]
+
+    /// Gespeicherte Antworten; ist der Fragebogen nicht mehr da, aus dem Plan zurückgerechnet. Das Geburtsjahr fragt er immer.
+    private func complete(_ stored: OnboardingAnswers, now: Date) -> OnboardingAnswers {
+        guard stored["birthYear"] == nil else { return stored }
+        let year = Calendar.current.component(.year, from: now) - age
+        var answers = OnboardingAnswers(values: [
+            "goal": goal.rawValue, "style": style.rawValue, "birthYear": String(year), "kidney": kidneyCaution ? "yes" : "no",
+            "pregnant": pregnancyCaution ? "yes" : "no", "edHistory": edCaution ? "yes" : "no"
+        ])
+        answers["sex"] = sex?.rawValue
+        answers["height"] = heightCm.map { String($0) }
+        answers["weight"] = weightKg.map { String($0) }
+        // Alte Pläne haben die Aktivität nicht gespeichert, aber immer danach gefragt.
+        answers["activity"] = activity ?? (knowsBody ? "medium" : nil)
+        return answers
     }
 
     /// Eingetippte Grenze der Praxis; `nil`, wenn es keine Zahl von 20 bis 400 ist.
@@ -270,6 +310,41 @@ extension KetoPlan {
             fatTarget = previous.fatTarget
             ownFat = true
         }
+    }
+}
+
+/// Das Blatt „Angaben zum Körper“ unter „Ich“: alles freiwillig, jedes Feld darf leer bleiben.
+struct BodyEntry: Equatable {
+    static let heights: ClosedRange<Double> = 140...215
+    static let weights: ClosedRange<Double> = 40...220
+    static let sexes = ["female", "male", "other"]
+    static let activities = ["low", "medium", "high"]
+
+    var height = ""
+    var weight = ""
+    var sex: String?
+    var activity: String?
+
+    init() {}
+
+    init(plan: KetoPlan, stored: OnboardingAnswers) {
+        height = plan.heightCm.map { GramText.text($0) } ?? ""
+        weight = plan.weightKg.map { GramText.text($0) } ?? ""
+        sex = plan.sex?.rawValue
+        activity = plan.activity ?? stored["activity"]
+    }
+
+    /// Antworten wie aus dem Fragebogen, ohne leere Felder; `nil`, wenn eine Zahl nicht stimmen kann.
+    var answers: [String: String]? {
+        var result: [String: String] = [:]
+        for (id, text, range) in [("height", height, Self.heights), ("weight", weight, Self.weights)] {
+            if text.trimmingCharacters(in: .whitespaces).isEmpty { continue }
+            guard let value = GramText.parse(text), range.contains(value) else { return nil }
+            result[id] = String(value)
+        }
+        result["sex"] = sex
+        result["activity"] = activity
+        return result
     }
 }
 

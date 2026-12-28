@@ -20,8 +20,9 @@ enum ScreenshotSupport {
     /// `-shotCameraPreview YES`: die Kamera auch ohne eingerichtete Auswertung zeigen.
     static var showsCamera: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
 
-    /// `-seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|other|oldmeds`: Beispielplan mit Schutz-Angaben
-    /// (`practice` = Insulin mit Wert der Praxis, `oldmeds` = nur die alte Sammelfrage beantwortet).
+    /// `-seedPlan pregnant|disorder|cautions|sglt2|insulin|practice|pressure|other|oldmeds|nobody`: Beispielplan mit Schutz-Angaben
+    /// (`practice` = Insulin mit Wert der Praxis, `oldmeds` = nur die alte Sammelfrage beantwortet,
+    /// `nobody` = Ziel „Mehr Energie“ ohne Angaben zum Körper).
     private static var planAnswers: [String: String] {
         switch UserDefaults.standard.string(forKey: "seedPlan") {
         case "pregnant": return ["pregnant": "yes"]
@@ -32,6 +33,7 @@ enum ScreenshotSupport {
         case "other": return ["insulin": "other"]
         case "pressure": return ["pressure": "yes"]
         case "oldmeds": return ["meds": "yes"]
+        case "nobody": return ["goal": "energy"]
         default: return [:]
         }
     }
@@ -64,6 +66,7 @@ enum ScreenshotSupport {
         ].merging(planAnswers) { $1 }
         let seed = UserDefaults.standard.string(forKey: "seedPlan")
         if seed == "oldmeds" { ["insulin", "pressure"].forEach { answers[$0] = nil } }
+        if seed == "nobody" { KetoPlan.bodyQuestions.forEach { answers[$0] = nil } }
         var plan = KetoPlan.make(
             from: OnboardingAnswers(values: answers),
             now: calendar.date(byAdding: .day, value: -9, to: .now) ?? .now

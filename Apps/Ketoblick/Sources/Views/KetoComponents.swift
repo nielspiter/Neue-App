@@ -164,6 +164,101 @@ struct MedsSheet: View {
     }
 }
 
+/// Statt der Richtwerte, wenn Angaben fehlen: was fehlt, wo es sich ergänzen lässt und der Rat bei Untergewicht.
+struct BodyHint: View {
+    let plan: KetoPlan
+
+    var body: some View {
+        CareCard(title: T("body.hint.title"), text: T("body.hint", T("tab.profile")) + (plan.knowsBMI ? "" : " " + T("body.hint.bmi")))
+    }
+}
+
+/// Größe, Gewicht, Geschlecht und Aktivität: freiwillig, nur für Richtwerte und den Schutz bei Untergewicht. Bleibt auf dem iPhone.
+struct BodySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    let plan: KetoPlan
+    @State private var entry: BodyEntry
+    @State private var showsInvalid = false
+
+    init(plan: KetoPlan) {
+        self.plan = plan
+        _entry = State(initialValue: BodyEntry(plan: plan, stored: OnboardingStore.load()))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    field(T("body.height"), unit: "cm", text: $entry.height)
+                    field(T("body.weight"), unit: "kg", text: $entry.weight)
+                } footer: {
+                    Text(T("body.footer"))
+                }
+                Section(T("body.sex")) {
+                    ForEach(BodyEntry.sexes, id: \.self) { value in
+                        row(T("q.sex.\(value)"), isOn: entry.sex == value) { entry.sex = value }
+                    }
+                }
+                Section(T("q.activity.title")) {
+                    ForEach(BodyEntry.activities, id: \.self) { value in
+                        row(T("q.activity.\(value)"), detail: T("q.activity.\(value).sub"), isOn: entry.activity == value) { entry.activity = value }
+                    }
+                }
+                Section {
+                    Button(T("body.clear"), role: .destructive) { entry = BodyEntry() }
+                }
+            }
+            .navigationTitle(T("body.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
+            }
+            .alert(T("body.invalid"), isPresented: $showsInvalid) { Button(T("common.done"), role: .cancel) {} }
+        }
+    }
+
+    private func field(_ title: String, unit: String, text: Binding<String>) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 4) {
+                TextField("–", text: text)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityLabel(title)
+                Text(unit)
+            }
+        }
+    }
+
+    private func row(_ title: String, detail: String? = nil, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Tone.text)
+                    if let detail { Text(detail).font(.footnote).foregroundStyle(Tone.mute) }
+                }
+                Spacer(minLength: 12)
+                if isOn { Image(systemName: "checkmark").foregroundStyle(Tone.ink) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func save() {
+        guard let body = entry.answers else {
+            showsInvalid = true
+            return
+        }
+        var stored = OnboardingStore.load()
+        planStore.plan = plan.settingBody(body, stored: stored)
+        for id in KetoPlan.bodyQuestions { stored[id] = body[id] }
+        OnboardingStore.save(stored)
+        dismiss()
+    }
+}
+
 // MARK: Knöpfe unter der Dose
 
 /// Die zwei Wege, etwas einzutragen. Bei großer Schrift untereinander.

@@ -20,7 +20,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 
 ## Eigener Nutzen (anders als die anderen Apps)
 - **Tagesbudget Netto-Kohlenhydrate** aus dem Fragebogen: streng 20 g, Keto 30 g, sanft 50 g, Low-Carb 100 g
-  (jederzeit unter „Ich“ änderbar). Eiweiß und Fett als Richtwert dazu.
+  (jederzeit unter „Ich“ änderbar). Eiweiß und Fett als Richtwert dazu, sobald die freiwilligen Angaben zum Körper unter „Ich“ da sind.
 - **Die Dose für den Tag:** Innenbreite = Budget, jede Mahlzeit ein Foto mit der Fläche ihrer Netto-Kohlenhydrate, in der Leere steht der Rest.
   Über dem Budget ragt das Essen heraus („mehr als geplant“, ab 50 % darüber „deutlich mehr“). Bezieht sich nur auf das Budget, nie auf den Körper.
 - **Ergebnis:** passt, passt wahrscheinlich, knapp zu viel oder passt nicht rein, dazu der eine Schritt, mit dem es passt (Tausch, Beilage weglassen,
@@ -58,6 +58,9 @@ und zwar nur, wenn der Nutzer eine Mahlzeit auswerten lässt (nach der Zustimmun
 Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests.swift` (jede Anfrage Feld für Feld gegen diese Liste).
 
 ## Schutz
+- **Angaben zum Körper freiwillig** (`BodySheet` unter „Ich“): Der Fragebogen fragt Größe und Gewicht nur beim Ziel „Abnehmen“, Geschlecht und Aktivität gar nicht.
+  Fehlt eine Angabe, gibt es keine Richtwerte und kein Defizit; es wird nie ein Wert angenommen. Ohne Größe oder Gewicht lässt sich Untergewicht nicht ausschließen:
+  kein Rat zum Weglassen, keine allgemeinen Tipps zur Umstellung, dafür der Hinweis auf die Arztpraxis im Plan. Die Schwangerschaftsfrage geht an alle.
 - Ab 18 (Geburtsjahr im Fragebogen). Hinweis „keine medizinische Beratung“, eigener Text mit „kein Rat zu Medikamenten“.
 - **SGLT2-Hemmer** (Wirkstoffe auf „-gliflozin“): eigene Frage, unabhängig vom Grund der Einnahme. „Ja“ und „weiß nicht“ führen zum selben Hinweis:
   Ketoazidose ist auch bei normalem Blutzucker möglich, Warnzeichen, dann sofort Notruf, nichts eigenmächtig absetzen.

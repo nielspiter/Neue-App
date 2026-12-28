@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Nüsse";
 "q.avoid.fish" = "Fisch";
 "q.avoid.eggs" = "Eier";
-"q.sex.title" = "Dein Körper";
-"q.sex.sub" = "Für die Schätzung deines Bedarfs an Eiweiß und Fett.";
 "q.sex.female" = "Weiblich";
 "q.sex.male" = "Männlich";
 "q.sex.other" = "Divers / möchte ich nicht sagen";
@@ -88,10 +86,6 @@
 "q.ed.no" = "Nein";
 "q.ed.yes" = "Ja, jetzt oder früher";
 "q.ed.skip" = "Möchte ich nicht sagen";
-"q.ready.title" = "Gleich geht’s los";
-"q.ready.b1" = "Fotografiere jede Mahlzeit, bevor du isst";
-"q.ready.b2" = "Übernimm Tausch-Ideen mit einem Tipp";
-"q.ready.b3" = "Behalte deine Woche im Blick";
 "q.finish" = "Mein Budget berechnen";
 
 /* Hinweise */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "In Schwangerschaft und Stillzeit gibt es keine Grenze. Fragen zur Ernährung klärst du mit deiner Ärztin, deinem Arzt oder deiner Hebamme.";
 "profile.style" = "Stil";
 "profile.redo" = "Fragebogen neu ausfüllen";
+"body.title" = "Angaben zum Körper";
+"body.height" = "Größe";
+"body.weight" = "Gewicht";
+"body.sex" = "Geschlecht";
+"body.clear" = "Alle Angaben entfernen";
+"body.footer" = "Freiwillig. Erst mit Größe, Gewicht, Geschlecht und Aktivität zeigen wir Richtwerte für Eiweiß und Fett. Ohne Größe und Gewicht raten wir nie, etwas wegzulassen. Bleibt nur auf deinem iPhone.";
+"body.invalid" = "Bitte gib die Größe von 140 bis 215 cm und das Gewicht von 40 bis 220 kg an. Ein Feld darf auch leer bleiben.";
+"body.hint.title" = "Noch keine Richtwerte";
+"body.hint" = "Für Eiweiß und Fett fehlen uns Angaben zu deinem Körper. Du kannst sie freiwillig unter „%@“ ergänzen.";
+"body.hint.bmi" = "Ob dein Gewicht niedrig ist, wissen wir ohne Größe und Gewicht nicht. Ist es das, sprich vor einer Diät bitte mit deiner Ärztin oder deinem Arzt.";
 "profile.reminders" = "Erinnerungen";
 "profile.rem.meals" = "Vor dem Mittag- und Abendessen";
 "profile.rem.week" = "Wochenrückblick am Sonntag";
@@ -336,6 +340,7 @@
 "step.over.d" = "Mehr als geplant. Du kannst es so eintragen.";
 "portion.half" = "Halb";
 "portion.oneHalf" = "Anderthalb";
+"portion.double" = "Doppelt";
 
 /* Verlauf */
 "tab.week" = "Verlauf";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "bis %@ g";
 "plan.levels.above" = "über %@ g";
 "plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Budget, Eiweiß und Fett kannst du unter „Ich“ ändern.";
-"q.ready.sub" = "Wir berechnen dein Tagesbudget. So groß wird deine Dose.";
 
 /* Ich */
 "profile.goals" = "Richtwerte";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Bitte gib eine Zahl von 20 bis 400 ein.";
 "practice.remove" = "Grenze entfernen";
 "plan.practice" = "Mit deiner Praxis vereinbart";
-"q.ready.diary.sub" = "Du bekommst ein Tagebuch ohne Tagesgrenze. Den Grund liest du auf der nächsten Seite.";
 "manual.missing.name" = "Zum Speichern fehlt noch, was du gegessen oder getrunken hast.";
 "manual.missing.carbs" = "Zum Speichern fehlen noch die Kohlenhydrate.";
 "manual.missing.amount" = "Zum Speichern fehlt noch die gegessene Menge.";

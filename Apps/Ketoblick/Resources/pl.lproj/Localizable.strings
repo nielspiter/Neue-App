@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Orzechy";
 "q.avoid.fish" = "Ryby";
 "q.avoid.eggs" = "Jajka";
-"q.sex.title" = "Twoje ciało";
-"q.sex.sub" = "Do oszacowania zapotrzebowania na białko i tłuszcz.";
 "q.sex.female" = "Kobieta";
 "q.sex.male" = "Mężczyzna";
 "q.sex.other" = "Inne / wolę nie mówić";
@@ -88,10 +86,6 @@
 "q.ed.no" = "Nie";
 "q.ed.yes" = "Tak, teraz lub wcześniej";
 "q.ed.skip" = "Wolę nie mówić";
-"q.ready.title" = "Zaraz zaczynamy";
-"q.ready.b1" = "Fotografuj każdy posiłek przed jedzeniem";
-"q.ready.b2" = "Przyjmuj zamiany jednym dotknięciem";
-"q.ready.b3" = "Miej swój tydzień na oku";
 "q.finish" = "Oblicz mój budżet";
 
 /* Hinweise */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "W ciąży i podczas karmienia piersią nie ma limitu. Pytania o żywienie omów z lekarzem lub położną.";
 "profile.style" = "Styl";
 "profile.redo" = "Wypełnij ankietę ponownie";
+"body.title" = "Dane o ciele";
+"body.height" = "Wzrost";
+"body.weight" = "Waga";
+"body.sex" = "Płeć";
+"body.clear" = "Usuń wszystkie dane";
+"body.footer" = "Dobrowolne. Wartości orientacyjne białka i tłuszczu pokazujemy dopiero po podaniu wzrostu, wagi, płci i aktywności. Bez wzrostu i wagi nigdy nie radzimy z czegoś rezygnować. Zostaje tylko na twoim iPhonie.";
+"body.invalid" = "Podaj wzrost od 140 do 215 cm i wagę od 40 do 220 kg. Pole może też pozostać puste.";
+"body.hint.title" = "Jeszcze bez wartości orientacyjnych";
+"body.hint" = "Do białka i tłuszczu brakuje nam danych o ciele. Możesz je dobrowolnie uzupełnić w zakładce „%@”.";
+"body.hint.bmi" = "Bez wzrostu i wagi nie wiemy, czy twoja waga jest niska. Jeśli tak, porozmawiaj z lekarzem przed rozpoczęciem diety.";
 "profile.reminders" = "Przypomnienia";
 "profile.rem.meals" = "Przed obiadem i kolacją";
 "profile.rem.week" = "Podsumowanie tygodnia w niedzielę";
@@ -336,6 +340,7 @@
 "step.over.d" = "Więcej niż w planie. Możesz to tak zapisać.";
 "portion.half" = "Pół";
 "portion.oneHalf" = "Półtorej";
+"portion.double" = "Podwójna";
 
 /* Verlauf */
 "tab.week" = "Historia";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "do %@ g";
 "plan.levels.above" = "ponad %@ g";
 "plan.targets.source" = "Zaokrąglone. Białko: 1,5 g na kg prawidłowej wagi. Kalorie: wzór Mifflina-St Jeora z twoją aktywnością%@. Tłuszcz uzupełnia resztę. Budżet, białko i tłuszcz zmienisz w zakładce „Ja”.";
-"q.ready.sub" = "Obliczymy twój budżet dzienny. Tak duże będzie twoje pudełko.";
 
 /* Ich */
 "profile.goals" = "Wartości orientacyjne";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Wpisz liczbę od 20 do 400.";
 "practice.remove" = "Usuń limit";
 "plan.practice" = "Uzgodnione z lekarzem";
-"q.ready.diary.sub" = "Otrzymasz dziennik bez dziennego limitu. Na następnej stronie przeczytasz dlaczego.";
 "manual.missing.name" = "Aby zapisać, podaj, co zostało zjedzone lub wypite.";
 "manual.missing.carbs" = "Aby zapisać, podaj węglowodany.";
 "manual.missing.amount" = "Aby zapisać, podaj zjedzoną ilość.";

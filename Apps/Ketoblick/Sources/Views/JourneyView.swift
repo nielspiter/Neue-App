@@ -26,8 +26,8 @@ struct JourneyView: View {
                 PageTitle(T("journey.road")).padding(.bottom, -8)
                 current
                 stages
-                // Mit Schutz-Hinweis keine allgemeinen Tipps zu Salz, Müdigkeit oder Eiweiß.
-                if !(planStore.plan?.hasCaution ?? false) { phaseTip }
+                // Mit Schutz-Hinweis oder unbekanntem Gewicht keine allgemeinen Tipps zu Salz, Müdigkeit oder Eiweiß.
+                if planStore.allowsLess { phaseTip }
                 VStack(alignment: .leading, spacing: 14) {
                     SectionTitle(T("journey.badges"))
                     Text(T("journey.badges.count", badges.unlocked.count, badges.all.count)).font(.body).foregroundStyle(Tone.mute)

@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Noten";
 "q.avoid.fish" = "Vis";
 "q.avoid.eggs" = "Eieren";
-"q.sex.title" = "Je lichaam";
-"q.sex.sub" = "Om te schatten hoeveel eiwit en vet je nodig hebt.";
 "q.sex.female" = "Vrouw";
 "q.sex.male" = "Man";
 "q.sex.other" = "Anders / zeg ik liever niet";
@@ -88,10 +86,6 @@
 "q.ed.no" = "Nee";
 "q.ed.yes" = "Ja, nu of vroeger";
 "q.ed.skip" = "Zeg ik liever niet";
-"q.ready.title" = "Bijna klaar";
-"q.ready.b1" = "Fotografeer elke maaltijd voordat je eet";
-"q.ready.b2" = "Neem wissels over met één tik";
-"q.ready.b3" = "Houd je week in de gaten";
 "q.finish" = "Mijn budget berekenen";
 
 /* Hinweise */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "Tijdens zwangerschap en borstvoeding is er geen grens. Vragen over je voeding bespreek je met je arts of verloskundige.";
 "profile.style" = "Stijl";
 "profile.redo" = "Vragenlijst opnieuw invullen";
+"body.title" = "Lichaamsgegevens";
+"body.height" = "Lengte";
+"body.weight" = "Gewicht";
+"body.sex" = "Geslacht";
+"body.clear" = "Alle gegevens verwijderen";
+"body.footer" = "Vrijwillig. Pas met lengte, gewicht, geslacht en activiteit tonen we richtwaarden voor eiwit en vet. Zonder lengte en gewicht raden we nooit aan iets weg te laten. Blijft alleen op je iPhone.";
+"body.invalid" = "Vul een lengte van 140 tot 215 cm en een gewicht van 40 tot 220 kg in. Je mag een veld ook leeg laten.";
+"body.hint.title" = "Nog geen richtwaarden";
+"body.hint" = "Voor eiwit en vet missen we gegevens over je lichaam. Je kunt ze vrijwillig aanvullen onder ‘%@’.";
+"body.hint.bmi" = "Zonder lengte en gewicht weten we niet of je gewicht laag is. Is dat zo, praat dan vóór een dieet met je arts.";
 "profile.reminders" = "Herinneringen";
 "profile.rem.meals" = "Voor de lunch en het avondeten";
 "profile.rem.week" = "Weekoverzicht op zondag";
@@ -336,6 +340,7 @@
 "step.over.d" = "Meer dan gepland. Je kunt het zo invullen.";
 "portion.half" = "Half";
 "portion.oneHalf" = "Anderhalf";
+"portion.double" = "Dubbel";
 
 /* Verlauf */
 "tab.week" = "Verloop";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "tot %@ g";
 "plan.levels.above" = "meer dan %@ g";
 "plan.targets.source" = "Afgerond. Eiwit: 1,5 g per kg normaal gewicht. Calorieën: formule van Mifflin-St Jeor met je activiteit%@. Vet vult de rest aan. Budget, eiwit en vet kun je onder “Ik” aanpassen.";
-"q.ready.sub" = "We berekenen je dagbudget. Zo groot wordt je trommel.";
 
 /* Ich */
 "profile.goals" = "Richtwaarden";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Vul een getal van 20 tot 400 in.";
 "practice.remove" = "Grens verwijderen";
 "plan.practice" = "Afgesproken met je arts";
-"q.ready.diary.sub" = "Je krijgt een dagboek zonder daggrens. Op de volgende pagina lees je waarom.";
 "manual.missing.name" = "Om op te slaan ontbreekt nog wat je hebt gegeten of gedronken.";
 "manual.missing.carbs" = "Om op te slaan ontbreken nog de koolhydraten.";
 "manual.missing.amount" = "Om op te slaan ontbreekt nog de gegeten hoeveelheid.";

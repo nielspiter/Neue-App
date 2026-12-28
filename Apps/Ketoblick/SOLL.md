@@ -115,7 +115,8 @@ Vorsprung ungeprüft, bis der Vergleich mit Menschen gemacht ist.
 Ketoblick nutzt **keine** feste Nährwert-Tabelle. Werte kommen aus der KI-Schätzung (als „geschätzt“, mit Spanne) oder
 vom fotografierten Etikett (als „vom Etikett“). Budgets 20/30/50/100 g sind übliche Einstiegsstufen und frei änderbar,
 keine medizinische Vorgabe. Eiweiß-Richtwert 1,5 g je kg (bei Übergewicht bezogen auf BMI 25), Grundumsatz nach
-Mifflin-St Jeor: Rechenweg in `Sources/KetoPlan.swift`, als Richtwert gekennzeichnet.
+Mifflin-St Jeor: Rechenweg in `Sources/KetoPlan.swift`, als Richtwert gekennzeichnet; nur, wenn Größe, Gewicht, Geschlecht,
+Aktivität und Jahrgang angegeben sind.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -241,7 +242,7 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 | A15 | erfüllt | Woche, Weg, Erinnerungen abschaltbar |
 | A16 | erfüllt | Budget, Rest, Ampel, Hauptschritt, Plan auf dem Gerät (Unit-Tests) |
 | A17 | teilweise | Satz auf der Begrüßungsseite und CSV-Export frei; nicht direkt vor der Kamera (Kern) |
-| A18 | erfüllt | 11 Fragen, jede wirkt (Budget, Tausch-Ausschlüsse, Eiweiß/Fett, Schutz) |
+| A18 | erfüllt | 10 Fragen, beim Ziel „Abnehmen“ 12 (Größe und Gewicht für den Schutz bei Untergewicht); jede wirkt (Budget, Tausch-Ausschlüsse, Schutz). Geschlecht und Aktivität freiwillig unter „Ich“, keine Info-Seite vor dem Plan |
 | A19 ⛔ | teilweise | Dunkel und DE/EN vollständig; Rundgang und große Schrift nicht geprüft |
 | A20 ⛔ | erfüllt | Eigene Zeile in `docs/VARIANTEN.md`, Kakao/Butter, Ampel-Start, Spannen-Ergebnis anders als GainPlate |
 | A21 ⛔ | offen | Kern |
@@ -256,7 +257,7 @@ Rechenweg wie in `docs/MESSLATTE.md`: erfüllt 2, teilweise 1, offen oder nicht 
 ## Aus „Ins Soll aufnehmen“ gebaut (Runde 3)
 
 - Mahlzeit in einem Satz beschreiben, ohne Foto (Vorbild CarbZen): Knopf „Beschreiben statt fotografieren“ auf Heute, Schätzung über denselben Ablauf (Zustimmung, Gratis-Zähler), Sicherheit höchstens mittel, kein Foto gespeichert. Datenblatt: zusätzlich nur der Satz (`meal_text`, max. 280 Zeichen).
-- Portion mit drei Knöpfen: Weniger (½), Normal, Mehr (1½), große Tippflächen.
+- Portion mit vier Knöpfen: Halb, Normal, Anderthalb, Doppelt, große Tippflächen.
 - Kohlenhydrate des Tages als Bild (Vorbild Stupid Simple Keto): Kästchen-Raster auf Heute, jedes Kästchen 5 g (ab 60 g Budget 10 g), Ampelfarbe, Überschuss rot.
 - Große Schrift: zwei Bildschirmfotos mit Bedienungshilfe-Schriftgröße (10-heute/10-ergebnis-grosse-schrift) zur Prüfung.
 - Abo: 7 Tage gratis, dann Jahres- oder Monatsabo (kein Wochenabo).

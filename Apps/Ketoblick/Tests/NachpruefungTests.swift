@@ -243,6 +243,29 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertTrue(Recipe.questions.contains { $0.id == "avoid" })
     }
 
+    // MARK: FM1 und FM2 Kurzer Fragebogen
+
+    /// Körperwerte nur beim Abnehmen, Schutzfragen immer, die letzte Frage ist eine echte Frage: Danach kommt der Plan.
+    func testQuestionnaireIsShortAndKeepsEveryProtection() {
+        for goal in KetoPlan.Goal.offered { for sex in [nil, "female", "male", "other"] as [String?] {
+            var answers = OnboardingAnswers(values: ["goal": goal.rawValue])
+            answers["sex"] = sex
+            let shown = Recipe.questions.filter { $0.isVisible(answers) }
+            let body = goal == .lose ? ["height", "weight"] : []
+            XCTAssertEqual(shown.map(\.id), ["style", "goal", "avoid", "birthYear"] + body + ["sglt2", "insulin", "pressure", "kidney", "pregnant", "edHistory"])
+        } }
+        XCTAssertEqual(Recipe.config.minimumAge, 18)
+    }
+
+    /// Mitten im alten Fragebogen aktualisiert: Keine Schutzfrage fällt aus.
+    func testResumingNeverSkipsAProtectionQuestion() {
+        var answers = OnboardingAnswers(values: ["goal": "energy", "style": "strict", "birthYear": "1985", "sglt2": "no"])
+        XCTAssertEqual(Recipe.resumeIndex(saved: 9, answers: answers), 5, "Weiter bei Insulin")
+        XCTAssertEqual(Recipe.resumeIndex(saved: 2, answers: answers), 2, "Nie nach vorn")
+        for id in Recipe.requiredQuestions { answers[id] = answers[id] ?? "no" }
+        XCTAssertEqual(Recipe.resumeIndex(saved: 9, answers: answers), 9)
+    }
+
     // MARK: M2 Bezahlseite je Plan
 
     /// Jede Antwort-Kombination, jeder Satz der Seite, jede Sprache: Ohne Tausche steht nichts von Tauschen und nichts von „passt“.

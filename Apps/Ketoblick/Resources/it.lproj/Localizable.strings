@@ -60,8 +60,6 @@
 "q.avoid.nuts" = "Frutta a guscio";
 "q.avoid.fish" = "Pesce";
 "q.avoid.eggs" = "Uova";
-"q.sex.title" = "Il tuo corpo";
-"q.sex.sub" = "Per stimare il tuo fabbisogno di proteine e grassi.";
 "q.sex.female" = "Donna";
 "q.sex.male" = "Uomo";
 "q.sex.other" = "Altro / preferisco non dirlo";
@@ -88,10 +86,6 @@
 "q.ed.no" = "No";
 "q.ed.yes" = "Sì, ora o in passato";
 "q.ed.skip" = "Preferisco non dirlo";
-"q.ready.title" = "Ci siamo quasi";
-"q.ready.b1" = "Fotografa ogni pasto prima di mangiare";
-"q.ready.b2" = "Applica gli scambi con un tocco";
-"q.ready.b3" = "Tieni d’occhio la tua settimana";
 "q.finish" = "Calcola il mio budget";
 
 /* Hinweise */
@@ -175,6 +169,16 @@
 "profile.budget.pregnant" = "In gravidanza e allattamento non c’è un limite. Per domande sull’alimentazione rivolgiti al medico o all’ostetrica.";
 "profile.style" = "Stile";
 "profile.redo" = "Rifai il questionario";
+"body.title" = "Dati fisici";
+"body.height" = "Altezza";
+"body.weight" = "Peso";
+"body.sex" = "Sesso";
+"body.clear" = "Rimuovi tutti i dati";
+"body.footer" = "Facoltativo. Mostriamo valori indicativi per proteine e grassi solo con altezza, peso, sesso e attività. Senza altezza e peso non consigliamo mai di togliere cibo. Resta solo sul tuo iPhone.";
+"body.invalid" = "Inserisci un’altezza da 140 a 215 cm e un peso da 40 a 220 kg. Puoi anche lasciare un campo vuoto.";
+"body.hint.title" = "Ancora nessun valore indicativo";
+"body.hint" = "Per proteine e grassi ci mancano alcuni dati fisici. Se vuoi, puoi aggiungerli in «%@».";
+"body.hint.bmi" = "Senza altezza e peso non sappiamo se il tuo peso è basso. Se lo è, parla con il tuo medico prima di una dieta.";
 "profile.reminders" = "Promemoria";
 "profile.rem.meals" = "Prima di pranzo e cena";
 "profile.rem.week" = "Riepilogo della settimana la domenica";
@@ -336,6 +340,7 @@
 "step.over.d" = "Più del previsto. Puoi annotarlo così.";
 "portion.half" = "Mezza";
 "portion.oneHalf" = "Una e mezza";
+"portion.double" = "Doppia";
 
 /* Verlauf */
 "tab.week" = "Storico";
@@ -410,7 +415,6 @@
 "plan.levels.upTo" = "fino a %@ g";
 "plan.levels.above" = "oltre %@ g";
 "plan.targets.source" = "Arrotondato. Proteine: 1,5 g per kg di peso normale. Calorie: formula di Mifflin-St Jeor con la tua attività%@. I grassi completano il resto. Puoi cambiare budget, proteine e grassi in «Io».";
-"q.ready.sub" = "Calcoliamo il tuo budget giornaliero. Sarà la grandezza della tua scatola.";
 
 /* Ich */
 "profile.goals" = "Valori indicativi";
@@ -529,7 +533,6 @@
 "practice.invalid" = "Inserisci un numero da 20 a 400.";
 "practice.remove" = "Rimuovi il limite";
 "plan.practice" = "Concordato con il tuo medico";
-"q.ready.diary.sub" = "Avrai un diario senza limite giornaliero. Nella prossima pagina leggi il motivo.";
 "manual.missing.name" = "Per salvare manca che cosa hai mangiato o bevuto.";
 "manual.missing.carbs" = "Per salvare mancano i carboidrati.";
 "manual.missing.amount" = "Per salvare manca la quantità mangiata.";

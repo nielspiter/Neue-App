@@ -503,12 +503,16 @@ final class LogicTests: XCTestCase {
         for text in ["", "0", "19", "401", "viel"] { XCTAssertNil(KetoPlan.practiceValue(text), text) }
     }
 
-    func testLastPageMatchesThePlan() {
-        for changes in [[:], ["sglt2": "yes"], ["insulin": "unsure"], ["insulin": "other"], ["pressure": "yes"], ["pregnant": "yes"], ["pregnant": "yes", "sex": "male"]] as [[String: String]] {
-            var values = ["style": "strict", "sex": "female", "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no"]
+    /// Nach der letzten Schutzfrage kommt gleich der Plan: Er zeigt die Dose mit Zahl oder das Tagebuch ohne Grenze, auch ohne Angaben zum Körper.
+    func testPlanIsADiaryExactlyWhenProtectionNeedsIt() {
+        let cases: [([String: String], Bool)] = [
+            ([:], false), (["sglt2": "yes"], true), (["sglt2": "unsure"], true), (["insulin": "yes"], true), (["insulin": "unsure"], true),
+            (["insulin": "other"], false), (["pressure": "yes"], false), (["pregnant": "yes"], true), (["pregnant": "yes", "sex": "male"], false)
+        ]
+        for (changes, isDiary) in cases {
+            var values = ["style": "strict", "sglt2": "no", "insulin": "no", "pressure": "no", "pregnant": "no"]
             for (key, value) in changes { values[key] = value }
-            let answers = OnboardingAnswers(values: values)
-            XCTAssertEqual(KetoPlan.isDiary(answers), KetoPlan.make(from: answers).limit == nil, "\(changes)")
+            XCTAssertEqual(KetoPlan.make(from: OnboardingAnswers(values: values)).limit == nil, isDiary, "\(changes)")
         }
         for region in ["DE", "US", "CA", "GB", "ES", "??"] { XCTAssertTrue(MedNames.sglt2(region: region).contains("Jardiance"), region) }
         XCTAssertTrue(MedNames.sglt2(region: "US").contains("Farxiga") && MedNames.sglt2(region: "DE").contains("Forxiga"))
@@ -775,6 +779,146 @@ final class LogicTests: XCTestCase {
         XCTAssertTrue(dish([item("Brot", net: 30)], swaps: [swap]).checked(avoiding: ["nuts"]).swaps.isEmpty)
         XCTAssertEqual(AvoidFilter.request(["vegetarian", "nuts"]), "meat and fish, nuts")
         XCTAssertEqual(AvoidFilter.request(["none"]), "")
+    }
+
+    // MARK: FM1 Angaben zum Körper sind freiwillig
+
+    private static let full = ["goal": "lose", "style": "strict", "sex": "female", "birthYear": "1985", "height": "168", "weight": "80",
+                               "activity": "medium", "sglt2": "no", "insulin": "no", "pressure": "no", "kidney": "no", "pregnant": "no", "edHistory": "no"]
+
+    /// Jede Lücke, jedes Ziel: kein Defizit, kein Richtwert. Ohne Größe oder Gewicht auch kein Rat zum Weglassen.
+    func testMissingBodyDetailsNeverLeadToDeficitOrTargets() {
+        let ids = ["height", "weight", "sex", "activity", "birthYear"]
+        for goal in KetoPlan.Goal.offered { for mask in 1..<(1 << ids.count) {
+            var values = Self.full
+            values["goal"] = goal.rawValue
+            let missing = ids.indices.filter { mask & (1 << $0) != 0 }.map { ids[$0] }
+            for id in missing { values[id] = nil }
+            let own = KetoPlan.make(from: OnboardingAnswers(values: values))
+            let place = "\(goal) ohne \(missing)"
+            XCTAssertFalse(own.knowsBody || own.hasDeficit || own.showsTargets, place)
+            XCTAssertNil(own.shownProtein, place)
+            XCTAssertNil(own.shownFat, place)
+            XCTAssertEqual([own.kcalTarget, own.proteinTarget, own.fatTarget], [0, 0, 0], place)
+            XCTAssertTrue(own.showsBodyHint, place)
+            XCTAssertEqual(own.limit, 20, "Die Dose gilt trotzdem: \(place)")
+            let knowsBMI = !missing.contains("height") && !missing.contains("weight")
+            XCTAssertEqual(own.allowsLess, knowsBMI, place)
+            let rice = dish([item("Reis", net: 24), item("Huhn", net: 1)]).checked()
+            XCTAssertEqual(KetoCheck(rice, limit: 20, allowsLess: own.allowsLess).fix == nil, !knowsBMI, place)
+        } }
+        XCTAssertFalse(plan().showsBodyHint)
+        XCTAssertTrue(plan().allowsLess && plan().hasDeficit)
+    }
+
+    /// Größe und Gewicht genügen für den Schutz bei Untergewicht, auch ohne Geschlecht und Aktivität.
+    func testLowWeightIsFoundWithHeightAndWeightAlone() {
+        var values = Self.full
+        values["sex"] = nil
+        values["activity"] = nil
+        values["weight"] = "48"
+        let low = KetoPlan.make(from: OnboardingAnswers(values: values))
+        XCTAssertTrue(low.lowBMI && low.hasCaution)
+        XCTAssertFalse(low.allowsLess || low.hasDeficit || low.showsTargets)
+    }
+
+    /// Wer vorsichtig behandelt werden muss, bekommt auch mit allen Angaben keinen Richtwert und kein Defizit; fehlen sie, erst recht nicht.
+    func testProtectionStaysWithoutBodyDetails() {
+        for caution in [["pregnant": "yes"], ["sglt2": "yes"], ["insulin": "unsure"], ["edHistory": "skip"], ["kidney": "yes"]] {
+            var values = Self.full
+            for id in KetoPlan.bodyQuestions { values[id] = nil }
+            for (key, value) in caution { values[key] = value }
+            let without = KetoPlan.make(from: OnboardingAnswers(values: values)), with = plan(caution)
+            XCTAssertTrue(without.hasCaution, "\(caution)")
+            XCTAssertEqual(without.limit, with.limit, "\(caution)")
+            XCTAssertEqual(without.allowsSwaps, with.allowsSwaps, "\(caution)")
+            XCTAssertEqual(without.showsRewards, with.showsRewards, "\(caution)")
+            XCTAssertFalse(without.hasDeficit || without.allowsLess || without.showsTargets, "\(caution)")
+        }
+        var disorder = Self.full
+        disorder["edHistory"] = "yes"
+        disorder["weight"] = nil
+        XCTAssertFalse(KetoPlan.make(from: OnboardingAnswers(values: disorder)).showsBodyHint, "Keine Einladung, das Gewicht einzutragen")
+    }
+
+    func testBodyDetailsCanBeAddedAndRemovedLater() throws {
+        var values = Self.full
+        for id in KetoPlan.bodyQuestions { values[id] = nil }
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        let bare = KetoPlan.make(from: OnboardingAnswers(values: values), now: start)
+        // Mit gespeicherten Antworten und ohne: dasselbe Ergebnis wie früher im Fragebogen.
+        for stored in [OnboardingAnswers(values: values), OnboardingAnswers()] {
+            var entry = BodyEntry(plan: bare, stored: stored)
+            XCTAssertEqual(entry, BodyEntry(), "Nichts vorbelegt")
+            entry.height = "168"
+            entry.weight = "80"
+            entry.sex = "female"
+            entry.activity = "medium"
+            let added = bare.settingBody(try XCTUnwrap(entry.answers), stored: stored)
+            XCTAssertEqual(added.kcalTarget, plan().kcalTarget, accuracy: 20)
+            XCTAssertEqual(added.shownProtein, plan().shownProtein)
+            XCTAssertTrue(added.showsTargets && added.hasDeficit && added.allowsLess)
+            XCTAssertEqual(added.startDate, start)
+            // Neue Angaben zu Medikamenten lassen den Körper stehen.
+            let meds = added.answering(["sglt2": "no", "insulin": "no", "pressure": "yes"], stored: stored)
+            XCTAssertEqual(meds.weightKg, 80)
+            XCTAssertTrue(meds.showsTargets)
+            // Leeres Blatt: wieder keine Richtwerte.
+            let removed = added.settingBody(try XCTUnwrap(BodyEntry().answers), stored: stored)
+            XCTAssertFalse(removed.hasBodyData || removed.knowsBody || removed.hasDeficit || removed.allowsLess)
+            XCTAssertNil(removed.shownProtein)
+            // Zu niedriges Gewicht schaltet den Schutz ein.
+            entry.weight = "48"
+            XCTAssertTrue(bare.settingBody(try XCTUnwrap(entry.answers), stored: stored).lowBMI)
+        }
+        for (height, weight) in [("90", "80"), ("168", "20"), ("168", "viel"), ("216", "80")] {
+            var entry = BodyEntry()
+            entry.height = height
+            entry.weight = weight
+            XCTAssertNil(entry.answers, "\(height) \(weight)")
+        }
+    }
+
+    /// Ein später ergänztes „Männlich“ hebt den Schutz in Schwangerschaft und Stillzeit nicht auf.
+    func testSexNeverSwitchesOffPregnancyProtection() {
+        var values = Self.full
+        for id in KetoPlan.bodyQuestions { values[id] = nil }
+        values["pregnant"] = "yes"
+        let stored = OnboardingAnswers(values: values)
+        let pregnant = KetoPlan.make(from: stored)
+        XCTAssertTrue(pregnant.pregnancyCaution)
+        let changed = pregnant.settingBody(["height": "168", "weight": "80", "sex": "male", "activity": "medium"], stored: stored)
+        XCTAssertTrue(changed.pregnancyCaution)
+        XCTAssertNil(changed.limit)
+        XCTAssertFalse(changed.showsTargets || changed.hasDeficit)
+        // Auch neu ausgefüllt, wenn „Männlich“ nur noch im alten Plan steht.
+        XCTAssertTrue(KetoPlan.make(from: stored, keeping: plan(["sex": "male"])).pregnancyCaution)
+    }
+
+    /// Ein Plan aus der alten Fassung kennt die neuen Felder nicht und bleibt, wie er war.
+    func testStoredPlanKeepsItsTargets() throws {
+        let before = plan()
+        var json = try XCTUnwrap(try JSONSerialization.jsonObject(with: JSONEncoder().encode(before)) as? [String: Any])
+        json["activity"] = nil
+        json["bodyKnown"] = nil
+        let old = try JSONDecoder().decode(KetoPlan.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.weightKg, 80)
+        XCTAssertTrue(old.knowsBody && old.hasDeficit && old.allowsLess)
+        XCTAssertEqual(old.shownProtein, before.shownProtein)
+        XCTAssertEqual(old.shownFat, before.shownFat)
+    }
+
+    // MARK: FM3 Doppelte Portion
+
+    func testDoublePortionCountsTwice() {
+        var check = KetoCheck(dish([item("Beeren", net: 11, protein: 3)]).checked(), limit: 20)
+        XCTAssertFalse(check.isOver)
+        check.portion = 2
+        XCTAssertEqual(check.total.netCarbs, 22, accuracy: 0.01)
+        XCTAssertEqual(check.verdict, .tight, "Das Urteil folgt")
+        XCTAssertEqual(check.eatenItems.first?.netCarbs ?? 0, 22, accuracy: 0.01, "Gespeichert wird die doppelte Menge")
+        XCTAssertEqual(check.eatenItems.first?.protein ?? 0, 6, accuracy: 0.01)
+        XCTAssertTrue(KetoCheck.portions == [0.5, 1, 1.5, 2])
     }
 
     func testFailedSaveIsReportedAndUndone() {

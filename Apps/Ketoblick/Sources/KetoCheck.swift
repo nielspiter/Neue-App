@@ -142,10 +142,13 @@ struct KetoCheck {
         var portion: Double
     }
 
+    /// Portionen zur Auswahl.
+    static let portions: [Double] = [0.5, 1, 1.5, 2]
+
     var analysis: KetoAnalysis
     /// Tagesgrenze; `nil` = Tagebuch ohne Grenze.
     var limit: Double?
-    /// Rat zum Weglassen erlaubt (nicht bei Essstörung, Medikamenten, Schwangerschaft, niedrigem Gewicht).
+    /// Rat zum Weglassen erlaubt (nicht bei Essstörung, Medikamenten, Schwangerschaft, niedrigem oder unbekanntem Gewicht).
     var allowsLess = true
     var before = 0.0
     var beforeRange: (low: Double, high: Double) = (0, 0)

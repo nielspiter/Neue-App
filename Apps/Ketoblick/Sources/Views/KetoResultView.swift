@@ -54,7 +54,6 @@ struct KetoResultView: View {
         _name = State(initialValue: analysis.mealName)
     }
 
-    private static let portions: [Double] = [0.5, 1, 1.5]
     private static let extras: [Double?] = [0, 5, 10, 20]
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -579,8 +578,8 @@ struct KetoResultView: View {
                 question(check.asksHidden ? analysis.hiddenQuestion : T("result.hidden.ask")) { sauceBar }
             }
             question(T("result.portion")) {
-                ChoiceBar(options: Self.portions, selection: Binding(get: { check.portion }, set: { new in change { check.portion = new } })) { value in
-                    value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : T("portion.normal")
+                ChoiceBar(options: KetoCheck.portions, selection: Binding(get: { check.portion }, set: { new in change { check.portion = new } })) { value in
+                    value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : value == 2 ? T("portion.double") : T("portion.normal")
                 }
             }
         }

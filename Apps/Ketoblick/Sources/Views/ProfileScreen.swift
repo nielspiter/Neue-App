@@ -17,6 +17,7 @@ struct ProfileScreen: View {
     /// Wert unter 50 g, der noch bestätigt werden muss.
     @State private var practiceToConfirm: Double? = UserDefaults.standard.bool(forKey: "shotPracticeConfirm") ? 30 : nil
     @State private var showMeds = false
+    @State private var showBody = UserDefaults.standard.bool(forKey: "shotBody")
 
     private static let reminderIDs = ["keto.lunch", "keto.dinner", "keto.week"]
 
@@ -201,7 +202,7 @@ struct ProfileScreen: View {
     @ViewBuilder
     private var goalSection: some View {
         if let plan = planStore.plan {
-            Section(T("profile.goals")) {
+            Section {
                 if let protein = plan.shownProtein {
                     Stepper(value: Binding(get: { protein }, set: { setProtein($0) }), in: 40...250, step: 5) {
                         LabeledContent(T("macro.protein"), value: T("unit.g", protein.whole))
@@ -213,7 +214,15 @@ struct ProfileScreen: View {
                     }
                 }
                 if plan.limit != nil, !plan.insulinCaution { LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)")) }
+                if plan.allowsTargets || plan.hasBodyData {
+                    Button(T("body.title")) { showBody = true }
+                        .sheet(isPresented: $showBody) { BodySheet(plan: plan) }
+                }
                 Button(T("profile.redo")) { OnboardingStore.reset() }
+            } header: {
+                Text(T("profile.goals"))
+            } footer: {
+                if plan.showsBodyHint { Text(T("body.footer")) }
             }
         }
     }
