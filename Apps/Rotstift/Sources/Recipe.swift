@@ -115,7 +115,7 @@ enum AppRecipe {
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
             consentNote: T("consent.note"),
-            redaction: RedactionConfig(keywords: redactionKeywords),
+            redaction: RedactionConfig(keywords: redactionKeywords, hint: T("scan.redact.hint")),
             context: { context(answers: answers) }
         )
     }

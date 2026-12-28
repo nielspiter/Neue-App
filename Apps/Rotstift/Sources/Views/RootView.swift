@@ -182,6 +182,10 @@ enum ScreenshotSupport {
         return (try? JSONEncoder().encode(analysis)) ?? data
     }
 
+    /// Beispiel-Ergebnis nur für Bildschirmfotos (`-shotScan YES`). Ohne Adresse des KI-Dienstes gibt es sonst eine ehrliche
+    /// Meldung (`AnalysisError.notConfigured`): nie ein Beispiel als Ergebnis des eigenen Fotos, nichts gezählt, nichts gespeichert.
+    static var demoResult: Data? { isShotScan ? decided(data(demoName)) : nil }
+
     static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
     /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.

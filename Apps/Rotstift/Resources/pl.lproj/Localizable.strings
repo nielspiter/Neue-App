@@ -34,7 +34,8 @@
 "scan.tip.1" = "Cała strona prosto z góry, dobrze oświetlona";
 "scan.tip.2" = "Margino szuka imienia i klasy i je zaczernia. Sprawdź na podglądzie, czy wszystko jest zakryte";
 "scan.tip.3" = "Kilka stron? Potem po prostu fotografuj dalej";
-"scan.describe" = "Uwaga, np. „tylko zadanie 2”";
+"scan.describe" = "Uwaga bez imion, np. „tylko zadanie 2”";
+"scan.redact.hint" = "Imię, klasa i data są już zakryte tam, gdzie je znaleźliśmy. Margino nie wykrywa twarzy: przeciągnij po nich palcem, tak samo po innych danych osobistych. Stuknij pasek, aby go usunąć.";
 "scan.page.2" = "Strona 2";
 "scan.page.3" = "Strona 3";
 "scan.page.hint" = "Sfotografuj następną stronę albo stuknij Gotowe";
@@ -88,6 +89,7 @@
 
 /* Fehlerarten */
 "error.none" = "Brak błędu";
+"error.unavailable" = "Sprawdzanie jest teraz niemożliwe. Nic nie zostało wysłane.";
 "error.careless" = "Błąd z nieuwagi";
 "error.calculation" = "Błąd rachunkowy";
 "error.understanding" = "Jeszcze niezrozumiane";
@@ -297,6 +299,7 @@
 "state.notGraded.short" = "otwarte";
 "child.open" = "Jeszcze zobaczymy";
 "child.open.detail" = "Tutaj Margino nie mógł pewnie odczytać, co jest napisane. Zaraz obejrzymy to razem na kartce.";
+"child.open.look" = "Tutaj za chwilę jeszcze raz spojrzymy razem na kartkę.";
 "task.answer.read" = "Odczytano tak";
 "task.decide.correct" = "Jest dobrze";
 "task.decide.wrong" = "Jest źle";
@@ -304,6 +307,8 @@
 "task.unreadable.body" = "Oznaczone jako nieczytelne. Zadanie pozostaje otwarte, dlatego nie ma oceny. Możesz o nim zdecydować w każdej chwili.";
 "open.title.many" = "Najpierw sprawdź miejsca: %d";
 "open.read" = "Odczytano tak: %@";
+"open.doubt.computed" = "Margino sam to przeliczył: ocena AI tutaj się nie zgadza. Spójrz proszę na kartkę.";
+"open.doubt.same" = "Odpowiedź i rozwiązanie są takie same, a mimo to AI nie uznała jej za poprawną. Spójrz proszę na kartkę.";
 "source.open" = "Zobacz kartkę";
 "source.compare" = "Porównaj zdjęcie i odczyt";
 "source.title" = "Zdjęcie i odczyt";
@@ -314,13 +319,14 @@
 "result.save.child" = "Ćwiczymy razem";
 "sheet.title.draft" = "Arkusz oceny (szkic)";
 "sheet.open" = "Do sprawdzenia, bez oceny";
-"ask.resend" = "W tym celu zaczernione zdjęcia tej pracy zostaną jeszcze raz wysłane do usługi AI.";
+"ask.resend" = "W tym celu zaczernione zdjęcia tej pracy zostaną jeszcze raz wysłane do usługi AI. Nie wpisuj żadnych imion w pytaniu.";
 "consent.note" = "Cel: wyłącznie sprawdzenie tej pracy. Wysyłane jest zaczernione zdjęcie bez danych o lokalizacji. OpenAI może przechowywać zapytania do 30 dni, aby wykrywać nadużycia, i nie używa ich do trenowania. Przy „Zapytaj” te same zaczernione zdjęcia są wysyłane jeszcze raz. Wysyłane są też twoja rola, poziom szkoły, język, kraj, twoja uwaga i losowy identyfikator urządzenia. Zgody powinna udzielić osoba dorosła.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Sfotografuj nową pracę";
 "home.open.task" = "Zadanie %@: %@";
 "collection.fix.sentence" = "Znajdź błąd i napisz zdanie poprawnie: „%@”";
+"collection.fix.sentence.many" = "Znajdź błędy (%1$d) i napisz zdanie poprawnie: „%2$@”";
 "collection.solutions.next" = "Rozwiązania są na następnej stronie.";
 "collection.pick" = "Wybrano %d z %d zadań";
 "collection.sheet.make.one" = "Utwórz kartę ćwiczeń z 1 zadaniem";
@@ -511,7 +517,7 @@
 "home.count.excluded" = "niewliczone: %d";
 "home.count.excluded.one" = "1 niewliczone";
 "sign.legend.yellow" = "Żółty znaczy: tu czeka pytanie.";
-"sign.legend.dashed" = "Linia przerywana znaczy: odczyt niepewny.";
+"sign.legend.dashed" = "Linia przerywana znaczy: jeszcze do sprawdzenia.";
 "scan.new" = "Nowe zdjęcie";
 "open.compare" = "Porównaj z innymi cyframi.";
 "think.next.task" = "Dalej: zadanie %@";

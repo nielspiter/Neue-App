@@ -237,7 +237,8 @@ struct TaskCard: View {
                  task.studentAnswer.isEmpty ? T("task.noAnswer") : task.question + " " + task.studentAnswer)
             if !task.readingNote.isEmpty { line(T("task.reading.title"), task.readingNote) }
             if task.excluded || task.needsCheck {
-                Text(task.excluded ? T("task.excluded.body") : task.unreadable ? T("task.unreadable.body") : T("open.what"))
+                Text(task.excluded ? T("task.excluded.body") : task.unreadable ? T("task.unreadable.body")
+                     : task.doubt != .none ? task.doubtText : T("open.what"))
                     .sized(15).foregroundStyle(Color.subtleText).wraps()
                 decision
             } else {
@@ -473,7 +474,14 @@ extension Date {
 struct TextReviewCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let review: TextReview
+    /// Fürs Kind: erst die gelben Stellen mit Fehlerart und Regel, die Verbesserung je Stelle auf Tippen. Die ganzen Fassungen
+    /// stehen nur in der Elternansicht.
+    var forChild = false
     @State private var copied: String?
+    /// Stellen (Nummern in `corrections`), deren Verbesserung das Kind sehen wollte.
+    @State private var revealed = Set<Int>()
+
+    private func showsFix(_ index: Int) -> Bool { !forChild || revealed.contains(index) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -486,16 +494,31 @@ struct TextReviewCard: View {
             ForEach(Array(review.corrections.enumerated()), id: \.offset) { index, correction in
                 row(correction, index: index)
             }
-            if !review.correctedText.isEmpty { version(title: T("text.corrected"), text: review.correctedText) }
-            if !review.improvedText.isEmpty && review.improvedText != review.correctedText {
-                version(title: T("text.improved"), text: review.improvedText)
-            }
-            if !review.levelFeedback.isEmpty {
-                MarginRow { Text(review.levelFeedback).sized(17).wraps() }
-            }
+            ForEach(versions.indices, id: \.self) { version(title: versions[$0].title, text: versions[$0].text) }
+            if !feedback.isEmpty { MarginRow { Text(feedback).sized(17).wraps() } }
             // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
             MarginRow { Text(T("text.limit")).sized(13).foregroundStyle(Color.subtleText).wraps() }
         }
+    }
+
+    /// Ganze berichtigte und bessere Fassung; fürs Kind keine.
+    var versions: [(title: String, text: String)] {
+        guard !forChild else { return [] }
+        var list: [(title: String, text: String)] = []
+        if !review.correctedText.isEmpty { list.append((title: T("text.corrected"), text: review.correctedText)) }
+        if !review.improvedText.isEmpty && review.improvedText != review.correctedText {
+            list.append((title: T("text.improved"), text: review.improvedText))
+        }
+        return list
+    }
+
+    /// Satz zum Stand; fürs Kind nur, wenn er keine Verbesserung verrät.
+    var feedback: String { forChild ? review.childSafe([review.levelFeedback]).first ?? "" : review.levelFeedback }
+
+    /// „Zeitform · simple past“; fürs Kind ohne eine Regel, in der die Lösung steht.
+    func hint(_ correction: TextCorrection, index: Int) -> String {
+        let rule = showsFix(index) ? correction.rule : review.childSafe([correction.rule]).first ?? ""
+        return correction.errorKind.title + (rule.isEmpty ? "" : " · " + rule)
     }
 
     /// Gelb hinterlegt, ohne gelben Rest am Zeilenende: Kurze Stellen („to long“) bleiben zusammen in einer Zeile. Passt das bei
@@ -527,14 +550,14 @@ struct TextReviewCard: View {
 
     /// Original mit Textmarker auf den Fehlern und der Verbesserung direkt dahinter. Beide trennt nie ein Zeilenende: Dort liefe
     /// das Gelb über das Wort hinaus.
-    private var marked: AttributedString {
+    var marked: AttributedString {
         let text = review.originalText
         var result = AttributedString()
         var cursor = text.startIndex
         for mark in review.markedRanges() where mark.range.lowerBound >= cursor {
             result += AttributedString(String(text[cursor..<mark.range.lowerBound]))
             result += highlight(String(text[mark.range]))
-            result += TextReviewCard.strong("\u{00A0}" + mark.correction.corrected)
+            if showsFix(mark.index) { result += TextReviewCard.strong("\u{00A0}" + mark.correction.corrected) }
             cursor = mark.range.upperBound
         }
         result += AttributedString(String(text[cursor...]))
@@ -563,17 +586,28 @@ struct TextReviewCard: View {
     private func row(_ correction: TextCorrection, index: Int) -> some View {
         // „go → went“
         var fix = highlight(correction.original)
-        fix += AttributedString("\u{00A0}→ ")
-        fix += TextReviewCard.strong(correction.corrected)
+        if showsFix(index) {
+            fix += AttributedString("\u{00A0}→ ")
+            fix += TextReviewCard.strong(correction.corrected)
+        }
         return MarginRow(.label("\(index + 1)", current: false), vertical: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(fix).sized(17).wraps()
-                if !correction.explanation.isEmpty { Text(correction.explanation).sized(15).wraps() }
-                Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
+                if showsFix(index) && !correction.explanation.isEmpty { Text(correction.explanation).sized(15).wraps() }
+                Text(hint(correction, index: index))
                     .sized(13).foregroundStyle(Color.subtleText).wraps()
+                if !showsFix(index) {
+                    Button(T("practice.answer")) {
+                        Haptics.tick()
+                        withAnimation(.easeOut(duration: 0.2)) { _ = revealed.insert(index) }
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                    .padding(.top, 4)
+                }
             }
         }
-        .accessibilityElement(children: .combine)
+        // Mit Knopf bleibt er für VoiceOver einzeln erreichbar.
+        .accessibilityElement(children: showsFix(index) ? .combine : .contain)
     }
 }
 

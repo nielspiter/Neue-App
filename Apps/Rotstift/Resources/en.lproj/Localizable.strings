@@ -34,7 +34,8 @@
 "scan.tip.1" = "Whole page straight from above, in good light";
 "scan.tip.2" = "Margino looks for name and class and blacks them out. Check the preview to make sure everything is covered";
 "scan.tip.3" = "Several pages? Just keep taking photos";
-"scan.describe" = "Note, e.g. \"only task 2\"";
+"scan.describe" = "Note without names, e.g. \"only task 2\"";
+"scan.redact.hint" = "Name, class and date are already covered where we found them. Margino does not detect faces: drag your finger over them and over anything else personal. Tap a bar to remove it.";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
 "scan.page.hint" = "Photograph the next page or tap done";
@@ -88,6 +89,7 @@
 
 /* Fehlerarten */
 "error.none" = "No mistake";
+"error.unavailable" = "Checking is not possible at the moment. Nothing was sent.";
 "error.careless" = "Careless slip";
 "error.calculation" = "Calculation error";
 "error.understanding" = "Not yet understood";
@@ -297,6 +299,7 @@
 "state.notGraded.short" = "open";
 "child.open" = "Let's look again";
 "child.open.detail" = "Margino could not read for sure what you wrote here. We'll look at it together on the sheet.";
+"child.open.look" = "We'll take another look at this on the sheet together.";
 "task.answer.read" = "Read as";
 "task.decide.correct" = "Is correct";
 "task.decide.wrong" = "Is wrong";
@@ -304,6 +307,8 @@
 "task.unreadable.body" = "Marked unreadable. The task stays open, so there is no grade. You can still decide it at any time.";
 "open.title.many" = "Check %d spots first";
 "open.read" = "Read as: %@";
+"open.doubt.computed" = "Margino did the sum itself: the AI's verdict doesn't fit here. Please look at the sheet.";
+"open.doubt.same" = "The answer and the solution are the same, but the AI did not mark it as correct. Please look at the sheet.";
 "source.open" = "View sheet";
 "source.compare" = "Compare photo and transcript";
 "source.title" = "Photo and transcript";
@@ -314,13 +319,14 @@
 "result.save.child" = "Practise together";
 "sheet.title.draft" = "Marking sheet (draft)";
 "sheet.open" = "Still to check, not graded";
-"ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
+"ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again. Please do not write any names in your question.";
 "consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again. Your role, school level, language, country, your note and a random device ID are sent along. An adult should give consent.";
 
 /* Round 5: return visit */
 "home.scan" = "Photograph new work";
 "home.open.task" = "Task %@: %@";
 "collection.fix.sentence" = "Find the mistake and write the sentence correctly: “%@”";
+"collection.fix.sentence.many" = "Find the %1$d mistakes and write the sentence correctly: “%2$@”";
 "collection.solutions.next" = "The answers are on the next page.";
 "collection.pick" = "%d of %d tasks selected";
 "collection.sheet.make.one" = "Make a practice sheet with 1 task";
@@ -511,7 +517,7 @@
 "home.count.excluded" = "%d not graded";
 "home.count.excluded.one" = "1 not graded";
 "sign.legend.yellow" = "Yellow means: a question is waiting here.";
-"sign.legend.dashed" = "Dashed means: not read with certainty.";
+"sign.legend.dashed" = "Dashed means: still to check.";
 "scan.new" = "New photo";
 "open.compare" = "Compare it with the other digits.";
 "think.next.task" = "On to task %@";

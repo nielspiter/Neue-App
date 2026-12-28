@@ -551,5 +551,6 @@ struct HelpPage: View {
         passMark = 0
         GradingScale.allCases.forEach { GradingScale.setCustomLimits(nil, for: $0) }
         learnerCount = 1
+        Learner.remember(nil)
     }
 }

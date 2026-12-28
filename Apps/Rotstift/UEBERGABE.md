@@ -1,6 +1,13 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
 
+## Nachprüfung 27.12., Lauf 1 (28.12.2026)
+- N1: `CorrectionAnalysis.rechecked()` stellt neue Ergebnisse offen, deren Urteil nicht zur eigenen Rechnung passt (`TaskResult.doubt`). Schon gespeicherte Arbeiten bleiben, wie sie sind.
+- N2: `decide(reading:)` und `decide(correct:)` setzen Antwort, Lösung, Urteil und Punkte zusammen; veraltete Erklärungen der KI fallen weg.
+- N3: Beispiel-Ergebnis nur mit `-shotScan`. N4: `TextReview.fixedSentences()`, eine Übung je Satz. N5: `TextReviewCard(forChild:)`. N6: Antwort auf „Frag nach“ zuerst. N7: C617.1.
+- K1 „.5“, K2 andere Schreibweise der Lesart, K3 zuletzt gewähltes Lernprofil, K4 Hinweis auf Gesichter und Namen. Tests: `Tests/NachpruefungTests.swift`.
+- **Vor dem Hochladen der App:** das KI-Rezept mit den Stellen (`mark`, `proxy/src/recipes/correction.ts` von diesem Zweig) veröffentlichen. Auf dem Sammelzweig `870de4ef4` fehlt es, ohne bleiben die Blätter ohne Zeichen.
+
 ## Lauf 6 (24.12.2026): Nachprüfung am Code
 - Noten je Land statt überall deutsche Noten; Aufsätze ohne Punkte und Prozent; „alles aus der Wertung genommen“ ergibt keine 6 mehr und keine Meldung „keine Schularbeit“.
 - Wiederholen ab Tagesbeginn des 7. Tags (passt zur Erinnerung um 17 Uhr); ohne Übungen keine Erinnerung. „Geübt“ gilt nur bis zur nächsten Arbeit mit demselben Punkt.

@@ -15,11 +15,10 @@ struct RotstiftApp: App {
         AppSprache.syncCore()
         // PDFs vom letzten Teilen nicht liegen lassen.
         LocalTraces.clearSheets()
-        let demo = ScreenshotSupport.decided(ScreenshotSupport.data(ScreenshotSupport.demoName))
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto qa-schwaerzen.jpg`):
         // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
         if ScreenshotSupport.showsRedaction { AIConsent.give(for: AppRecipe.config.aiService) }
-        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: ScreenshotSupport.demoResult)
         if ScreenshotSupport.showsRedaction { services.wantsImmediateScan = true }
         _core = State(initialValue: services)
     }

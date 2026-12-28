@@ -49,19 +49,22 @@ struct CorrectionResultView: View {
         self.onAsk = onAsk
         self.onDone = onDone
         _analysis = State(initialValue: analysis)
-        let start = CorrectionResultView.startAudience(role: OnboardingStore.load()["role"], openCount: analysis.openCount)
+        let start = CorrectionResultView.startAudience(role: OnboardingStore.load()["role"], openCount: analysis.openCount,
+                                                      hasAnswer: question != nil && !analysis.answer.isEmpty)
         _audience = State(initialValue: ScreenshotSupport.audience ?? start)
     }
 
     /// Eltern sehen zuerst die Kinderansicht ohne Lösungen; ist eine Stelle unsicher gelesen, entscheiden sie das zuerst.
-    static func startAudience(role: String?, openCount: Int) -> Audience {
-        role == "parent" && openCount == 0 ? .child : .adult
+    /// Nach einer Rückfrage beginnt die Seite bei der Antwort, sonst wirkt sie verloren.
+    static func startAudience(role: String?, openCount: Int, hasAnswer: Bool = false) -> Audience {
+        role == "parent" && openCount == 0 && !hasAnswer ? .child : .adult
     }
 
     private enum Route: Hashable { case followUp }
 
     @State private var audience: Audience
-    @State private var learner: Learner = Learner.active.first ?? .hare
+    /// Vorschlag: das zuletzt gewählte Profil, damit die Arbeit nicht still beim falschen Kind landet.
+    @State private var learner: Learner = Learner.suggested()
     @State private var path: [Route] = []
     /// Speichern ist fehlgeschlagen (z. B. Speicher voll): sagen statt still weiterzugehen.
     @State private var saveFailed = false
@@ -206,10 +209,11 @@ struct CorrectionResultView: View {
             MarginPage {
                 EmptyView()
             } lined: {
-                adultTop.padding(.top, Raster.sheetTop)
+                // Die Antwort auf „Frag nach“ steht oben im Ergebnis, wie versprochen.
                 if let question, !analysis.answer.isEmpty {
                     AnswerCard(question: question, answer: analysis.answer).id("answer")
                 }
+                adultTop.padding(.top, Raster.sheetTop)
                 if analysis.openCount > 0 { restRow }
                 if analysis.openCount == 0 || showRest {
                     if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
@@ -374,11 +378,11 @@ struct CorrectionResultView: View {
                 MarginRow(.open) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(analysis.tasks[index].label + " · " + T("child.open")).sized(17, .semibold).wraps()
-                        Text(T("child.open.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        Text(analysis.tasks[index].doubt == .none ? T("child.open.detail") : T("child.open.look")).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
                 }
             }
-            if let review = analysis.shownTextReview { TextReviewCard(review: review) }
+            if let review = analysis.shownTextReview { TextReviewCard(review: review, forChild: true) }
             childRight
             extras
         } foot: {
@@ -410,15 +414,23 @@ struct CorrectionResultView: View {
 
     private var childSummary: String? {
         // Der KI-Satz wurde vor der Entscheidung geschrieben; nach einer entschiedenen Stelle wäre er veraltet.
-        if hasDecidedReading { return analysis.mistakes.isEmpty ? T("child.summary.allright") : T("child.summary.decided") }
-        return analysis.summaryChild.isEmpty ? nil : analysis.summaryChild
+        if analysis.hasDecidedReading { return analysis.mistakes.isEmpty ? T("child.summary.allright") : T("child.summary.decided") }
+        return childSafe([analysis.summaryChild]).first
+    }
+
+    /// Bei freien Texten fürs Kind ohne Sätze, in denen schon eine Verbesserung steht („go → went“).
+    private func childSafe(_ texts: [String]) -> [String] {
+        guard let review = analysis.shownTextReview else { return texts.filter { !$0.isEmpty } }
+        return review.childSafe(texts)
     }
 
     // MARK: In beiden Ansichten
 
     @ViewBuilder private var extras: some View {
-        if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
-            StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
+        let strengths = audience == .child ? childSafe(analysis.strengths) : analysis.strengths
+        let focus = audience == .child ? childSafe(analysis.practiceFocus) : analysis.practiceFocus
+        if !strengths.isEmpty || !focus.isEmpty {
+            StrengthsCard(strengths: strengths, focus: focus)
         }
         if !analysis.practice.isEmpty {
             MarginRow {
@@ -469,6 +481,7 @@ struct CorrectionResultView: View {
             Haptics.tick()
             learner = item
             draft.learner = item
+            Learner.remember(item)
             // Schon gespeichert: die Arbeit wandert mit.
             if let saved, saved.learner != item {
                 saved.learnerRaw = item.rawValue
@@ -503,14 +516,9 @@ struct CorrectionResultView: View {
         scrollTarget = "task-\(index)"
     }
 
-    /// Eine unsichere Stelle wurde entschieden (richtig, falsch oder ohne Wertung) und ist nicht mehr offen.
-    private var hasDecidedReading: Bool {
-        analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty && !$0.needsCheck }
-    }
-
     /// Ersatz für den veralteten KI-Satz nach einer entschiedenen Stelle, mit derselben Grundmenge wie überall.
     private var decidedSummary: String? {
-        guard hasDecidedReading, analysis.openCount == 0 else { return nil }
+        guard analysis.hasDecidedReading, analysis.openCount == 0 else { return nil }
         let excluded = analysis.tasks.filter(\.excluded).map(\.number).filter { !$0.isEmpty }
         let counts = T("result.summary.decided", analysis.correctCount, analysis.gradedCount)
         guard !excluded.isEmpty else { return counts }

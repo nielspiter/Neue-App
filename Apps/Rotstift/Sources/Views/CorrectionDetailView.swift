@@ -156,7 +156,8 @@ struct CorrectionDetailView: View {
             AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
         }
         if !done { steps(analysis, proxy: proxy) }
-        if let review = analysis.shownTextReview, !done { TextReviewCard(review: review).id("text") }
+        // Diese Seite sieht auch das Kind: Verbesserungen erst auf Tippen, die ganzen Fassungen unter „Für Eltern“.
+        if let review = analysis.shownTextReview, !done { TextReviewCard(review: review, forChild: true).id("text") }
         moreRow(analysis, done: done)
         if showParents {
             more(analysis, source: source, done: done)
@@ -168,7 +169,7 @@ struct CorrectionDetailView: View {
     @ViewBuilder private func more(_ analysis: CorrectionAnalysis, source: SheetSource, done: Bool) -> some View {
         if done { MarginRow(vertical: 6) { thenLine(analysis) } }
         if !done { earlyPractice(analysis) }
-        if let review = analysis.shownTextReview, done { TextReviewCard(review: review).id("text") }
+        if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text-parents") }
         if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
         if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
             StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)

@@ -20,10 +20,12 @@ final class ResultDraft {
     /// Gewähltes Lernprofil dieser Aufnahme (bleibt über eine Rückfrage hinweg gewählt).
     var learner: Learner?
 
-    /// Was die Ergebnis-Ansicht zeigen soll. Neue Aufnahme: die Auswertung der KI. Antwort auf eine Rückfrage zur
+    /// Was die Ergebnis-Ansicht zeigen soll. Neue Aufnahme: die Auswertung der KI, auf dem iPhone nachgeprüft. Antwort auf eine Rückfrage zur
     /// selben Aufnahme: die bisherige Arbeitskopie mit der neuen Antwort. Ändert nichts (darf beim Zeichnen laufen).
     func shownAnalysis(for output: CorrectionAnalysis, question: String?, captureID: UUID) -> CorrectionAnalysis {
-        guard question != nil, captureID == self.captureID, let analysis else { return output }
+        guard question != nil, captureID == self.captureID, let analysis else {
+            return output.rechecked()
+        }
         return analysis.merging(reply: output)
     }
 

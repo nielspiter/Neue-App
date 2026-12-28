@@ -56,7 +56,7 @@ enum AppSprache {
     /// Texte des Kerns (Bezahlseite, Zustimmung, Kamera, Einstellungen) und die Sprache der KI-Antworten folgen derselben Wahl.
     /// Vor dem Zeichnen aufrufen.
     static func syncCore() {
-        CoreText.apply(language: followsPhone ? nil : code)
+        CoreText.apply(language: followsPhone ? nil : code, overrides: ["error.notConfigured": T("error.unavailable")])
     }
 
     static var bundle: Bundle {

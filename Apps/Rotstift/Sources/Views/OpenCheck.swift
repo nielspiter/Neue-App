@@ -25,7 +25,7 @@ struct OpenCheckCard: View {
     static func reading(_ task: TaskResult) -> (title: String, detail: String) {
         let note = task.readingNote.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !note.isEmpty else {
-            return (T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer), "")
+            return (T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer), task.doubtText)
         }
         guard let mark = note.firstIndex(of: "?") else { return (note, "") }
         let title = String(note[...mark])
@@ -101,7 +101,7 @@ struct OpenCheckCard: View {
         if let options {
             layout {
                 ForEach(options, id: \.self) { option in
-                    Button(option) { apply { $0.decide(correct: ReadingChoice.isRight(option, for: $0)) } }
+                    Button(option) { apply { $0.decide(reading: option) } }
                         .buttonStyle(ChoiceButtonStyle())
                 }
             }
@@ -127,6 +127,17 @@ struct OpenCheckCard: View {
         change(&copy)
         withAnimation(.easeOut(duration: 0.25)) { task = copy }
         onChange()
+    }
+}
+
+extension TaskResult {
+    /// Warum Margino selbst nachfragt. „Nachgerechnet“ steht nur da, wo die App wirklich gerechnet hat; das Ergebnis verrät es nicht.
+    var doubtText: String {
+        switch doubt {
+        case .none: return ""
+        case .computed: return T("open.doubt.computed")
+        case .same: return T("open.doubt.same")
+        }
     }
 }
 

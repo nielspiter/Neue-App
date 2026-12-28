@@ -34,7 +34,8 @@
 "scan.tip.1" = "Hele pagina recht van boven, goed belicht";
 "scan.tip.2" = "Margino zoekt naam en klas en maakt ze zwart. Kijk in het voorbeeld of alles bedekt is";
 "scan.tip.3" = "Meerdere pagina's? Daarna gewoon verder fotograferen";
-"scan.describe" = "Opmerking: “alleen opdracht 2”";
+"scan.describe" = "Opmerking zonder namen: “alleen opdracht 2”";
+"scan.redact.hint" = "Naam, klas en datum zijn al bedekt waar we ze hebben gevonden. Margino herkent geen gezichten: veeg er met je vinger overheen, en ook over al het andere persoonlijke. Tik op een balk om hem te verwijderen.";
 "scan.page.2" = "Pagina 2";
 "scan.page.3" = "Pagina 3";
 "scan.page.hint" = "Volgende pagina fotograferen of tik op klaar";
@@ -88,6 +89,7 @@
 
 /* Fehlerarten */
 "error.none" = "Geen fout";
+"error.unavailable" = "Nakijken is op dit moment niet mogelijk. Er is niets verstuurd.";
 "error.careless" = "Slordigheidsfout";
 "error.calculation" = "Rekenfout";
 "error.understanding" = "Nog niet begrepen";
@@ -297,6 +299,7 @@
 "state.notGraded.short" = "open";
 "child.open" = "Kijken we nog naar";
 "child.open.detail" = "Hier kon Margino niet zeker lezen wat je hebt geschreven. Dat bekijken we zo samen op het blad.";
+"child.open.look" = "Hier kijken we zo samen nog een keer op het blad.";
 "task.answer.read" = "Zo gelezen";
 "task.decide.correct" = "Is goed";
 "task.decide.wrong" = "Is fout";
@@ -304,6 +307,8 @@
 "task.unreadable.body" = "Gemarkeerd als onleesbaar. De opdracht blijft open, daarom is er geen cijfer. Je kunt er altijd nog over beslissen.";
 "open.title.many" = "Eerst %d plekken controleren";
 "open.read" = "Zo gelezen: %@";
+"open.doubt.computed" = "Margino heeft het zelf nagerekend: het oordeel van de AI klopt hier niet. Kijk even op het blad.";
+"open.doubt.same" = "Antwoord en oplossing zijn gelijk, maar de AI heeft het niet goed gerekend. Kijk even op het blad.";
 "source.open" = "Blad bekijken";
 "source.compare" = "Foto en afschrift vergelijken";
 "source.title" = "Foto en afschrift";
@@ -314,13 +319,14 @@
 "result.save.child" = "Samen oefenen";
 "sheet.title.draft" = "Nakijkblad (concept)";
 "sheet.open" = "Nog nakijken, niet beoordeeld";
-"ask.resend" = "Hiervoor worden de zwartgemaakte foto's van dit werk nog een keer naar de AI-dienst gestuurd.";
+"ask.resend" = "Hiervoor worden de zwartgemaakte foto's van dit werk nog een keer naar de AI-dienst gestuurd. Schrijf geen namen in je vraag.";
 "consent.note" = "Doel: alleen het nakijken van dit werk. Verstuurd wordt de zwartgemaakte foto zonder locatiegegevens. OpenAI kan verzoeken tot 30 dagen bewaren om misbruik te herkennen en gebruikt ze niet voor training. Bij “Vraag het” worden dezelfde zwartgemaakte foto's nog een keer verstuurd. Je rol, schoolniveau, taal, land, je opmerking en een willekeurige apparaatcode gaan mee. Een volwassene hoort toestemming te geven.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Nieuw werk fotograferen";
 "home.open.task" = "Opdracht %@: %@";
 "collection.fix.sentence" = "Vind de fout en schrijf de zin goed: “%@”";
+"collection.fix.sentence.many" = "Vind de %1$d fouten en schrijf de zin goed: “%2$@”";
 "collection.solutions.next" = "De oplossingen staan op de volgende pagina.";
 "collection.pick" = "%d van %d opdrachten gekozen";
 "collection.sheet.make.one" = "Oefenblad met 1 opdracht maken";
@@ -511,7 +517,7 @@
 "home.count.excluded" = "%d niet meegeteld";
 "home.count.excluded.one" = "1 niet meegeteld";
 "sign.legend.yellow" = "Geel betekent: hier wacht een vraag.";
-"sign.legend.dashed" = "Gestippeld betekent: niet zeker gelezen.";
+"sign.legend.dashed" = "Gestippeld betekent: nog nakijken.";
 "scan.new" = "Nieuwe foto";
 "open.compare" = "Vergelijk met de andere cijfers.";
 "think.next.task" = "Verder naar opdracht %@";

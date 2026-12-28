@@ -34,7 +34,8 @@
 "scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
 "scan.tip.2" = "Margino sucht Name und Klasse und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist";
 "scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
-"scan.describe" = "Hinweis, z. B. „nur Aufgabe 2“";
+"scan.describe" = "Hinweis ohne Namen, z. B. „nur Aufgabe 2“";
+"scan.redact.hint" = "Name, Klasse und Datum sind schon überdeckt, wo wir sie gefunden haben. Gesichter erkennt Margino nicht: Zieh mit dem Finger darüber, auch über alles andere Persönliche. Tippe einen Balken an, um ihn zu entfernen.";
 "scan.page.2" = "Seite 2";
 "scan.page.3" = "Seite 3";
 "scan.page.hint" = "Nächste Seite fotografieren oder fertig tippen";
@@ -88,6 +89,7 @@
 
 /* Fehlerarten */
 "error.none" = "Kein Fehler";
+"error.unavailable" = "Die Auswertung ist zurzeit nicht möglich. Es wurde nichts verschickt.";
 "error.careless" = "Flüchtigkeitsfehler";
 "error.calculation" = "Rechenfehler";
 "error.understanding" = "Noch nicht verstanden";
@@ -297,6 +299,7 @@
 "state.notGraded.short" = "offen";
 "child.open" = "Schauen wir noch an";
 "child.open.detail" = "Hier konnte Margino nicht sicher lesen, was du geschrieben hast. Das schauen wir gleich zusammen am Blatt an.";
+"child.open.look" = "Hier schauen wir gleich zusammen noch einmal aufs Blatt.";
 "task.answer.read" = "So gelesen";
 "task.decide.correct" = "Ist richtig";
 "task.decide.wrong" = "Ist falsch";
@@ -304,6 +307,8 @@
 "task.unreadable.body" = "Als unlesbar markiert. Die Aufgabe bleibt offen, deshalb gibt es keine Note. Du kannst sie jederzeit noch entscheiden.";
 "open.title.many" = "Erst %d Stellen prüfen";
 "open.read" = "So gelesen: %@";
+"open.doubt.computed" = "Selbst nachgerechnet: Das Urteil der KI passt hier nicht. Schau bitte aufs Blatt.";
+"open.doubt.same" = "Antwort und Lösung sind gleich, die KI hat sie trotzdem nicht als richtig gewertet. Schau bitte aufs Blatt.";
 "source.open" = "Blatt ansehen";
 "source.compare" = "Foto und Abschrift vergleichen";
 "source.title" = "Foto und Abschrift";
@@ -314,13 +319,14 @@
 "result.save.child" = "Zusammen üben";
 "sheet.title.draft" = "Korrekturbogen (Entwurf)";
 "sheet.open" = "Noch zu prüfen, nicht bewertet";
-"ask.resend" = "Dafür werden die geschwärzten Fotos dieser Arbeit noch einmal an den KI-Dienst gesendet.";
+"ask.resend" = "Dafür werden die geschwärzten Fotos dieser Arbeit noch einmal an den KI-Dienst gesendet. Bitte keine Namen in die Frage schreiben.";
 "consent.note" = "Zweck: nur die Korrektur dieser Arbeit. Gesendet wird das geschwärzte Foto ohne Standortdaten. OpenAI kann Anfragen bis zu 30 Tage aufbewahren, um Missbrauch zu erkennen, und nutzt sie nicht zum Trainieren. Bei „Frag nach“ werden dieselben geschwärzten Fotos noch einmal gesendet. Dazu gehen Rolle, Schulstufe, Sprache, Land, dein Hinweis und eine zufällige Geräte-Kennung mit. Zustimmen soll eine erwachsene Person.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Neue Arbeit fotografieren";
 "home.open.task" = "Aufgabe %@: %@";
 "collection.fix.sentence" = "Finde den Fehler und schreibe den Satz richtig: „%@“";
+"collection.fix.sentence.many" = "Finde die %1$d Fehler und schreibe den Satz richtig: „%2$@“";
 "collection.solutions.next" = "Die Lösungen stehen auf der nächsten Seite.";
 "collection.pick" = "%d von %d Aufgaben ausgewählt";
 "collection.sheet.make.one" = "Übungsblatt mit 1 Aufgabe erstellen";
@@ -511,7 +517,7 @@
 "home.count.excluded" = "%d nicht gewertet";
 "home.count.excluded.one" = "1 nicht gewertet";
 "sign.legend.yellow" = "Gelb heißt: Hier wartet eine Frage.";
-"sign.legend.dashed" = "Gestrichelt heißt: nicht sicher gelesen.";
+"sign.legend.dashed" = "Gestrichelt heißt: noch zu prüfen.";
 "scan.new" = "Neues Foto";
 "open.compare" = "Vergleicht mit den anderen Ziffern.";
 "think.next.task" = "Weiter zu Aufgabe %@";

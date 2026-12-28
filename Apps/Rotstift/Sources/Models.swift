@@ -108,6 +108,20 @@ struct CorrectionAnalysis: Codable, Equatable {
         return merged
     }
 
+    /// Neues Ergebnis der KI: Aufgaben, deren Urteil nicht zur eigenen Prüfung passt, warten auf einen Menschen.
+    /// Schon offene bleiben, wie sie sind.
+    func rechecked() -> CorrectionAnalysis {
+        guard !isOpenWork else { return self }
+        var checked = self
+        for index in tasks.indices where !tasks[index].needsCheck && !tasks[index].confirmed && !tasks[index].excluded {
+            checked.tasks[index].doubtRaw = AnswerCheck.doubt(about: tasks[index]).rawValue
+        }
+        return checked
+    }
+
+    /// Eine unsichere Stelle wurde entschieden (richtig, falsch oder ohne Wertung) und ist nicht mehr offen.
+    var hasDecidedReading: Bool { tasks.contains { $0.confirmed && $0.wasUnsure && !$0.needsCheck } }
+
     /// Häufigste Fehlerart dieser Arbeit (ohne "keine").
     var mainErrorType: ErrorType? {
         let counts = Dictionary(grouping: mistakes.map(\.errorKind).filter { $0 != .none }, by: { $0 }).mapValues(\.count)
@@ -140,10 +154,23 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var unreadable: Bool = false
     /// „Ohne diese Aufgabe werten“: zählt weder für Punkte noch für die Note, wird überall als „nicht gewertet“ genannt.
     var excluded: Bool = false
+    /// Warum die App die Aufgabe selbst offen gestellt hat: Das Urteil der KI passt nicht zur eigenen Prüfung
+    /// (nur auf dem Gerät, nicht von der KI; fehlt bei älteren Arbeiten).
+    var doubtRaw: String = ""
     /// Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto); fehlt bei älteren Arbeiten → keine Marke.
     var mark: TaskMark?
 
     var id: String { number + question }
+
+    enum Doubt: String {
+        case none = ""
+        /// Selbst nachgerechnet: Urteil oder Lösung der KI passen nicht zum eigenen Ergebnis.
+        case computed
+        /// Antwort und Lösung sind gleich, trotzdem nicht als richtig gewertet (nicht nachgerechnet).
+        case same
+    }
+
+    var doubt: Doubt { Doubt(rawValue: doubtRaw) ?? .none }
 
     /// „Aufgabe 3“; ohne lesbare Nummer nur „Aufgabe“.
     var label: String { T("task.number", number).trimmingCharacters(in: .whitespaces) }
@@ -152,7 +179,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", thinkQuestion = "think_question_child", hintChild = "hint_child", noteAdult = "note_adult"
-        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, mark
+        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, doubtRaw = "doubt", mark
     }
 
     init(from decoder: Decoder) throws {
@@ -174,22 +201,50 @@ struct TaskResult: Codable, Equatable, Identifiable {
         confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
         unreadable = try c.decodeIfPresent(Bool.self, forKey: .unreadable) ?? false
         excluded = try c.decodeIfPresent(Bool.self, forKey: .excluded) ?? false
+        doubtRaw = (try? c.decodeIfPresent(String.self, forKey: .doubtRaw)) ?? ""
         // Ungültige oder fehlende Position (Seite 0, Werte außerhalb 0…1): keine Marke, nie ein Fehler beim Laden.
         mark = (try? c.decodeIfPresent(TaskMark.self, forKey: .mark))?.flatMap { $0.isValid ? $0 : nil }
     }
 
     /// Muss noch von einem Menschen geprüft werden. Solange das so ist, ist die Aufgabe „offen“:
     /// kein Haken, kein Kreuz, keine Punkte, keine Fehlerursache, nicht in Fehler-Sammlung oder Lernstand.
-    var needsCheck: Bool { !excluded && (unreadable || (!confirmed && (certainty == "check" || !readingNote.isEmpty))) }
+    var needsCheck: Bool { !excluded && (unreadable || (!confirmed && wasUnsure)) }
 
-    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte).
+    /// Die KI war unsicher oder ihr Urteil passte nicht zur eigenen Prüfung (gilt auch noch nach der Entscheidung).
+    var wasUnsure: Bool { certainty == "check" || !readingNote.isEmpty || doubt != .none }
+
+    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte). Die Antwort folgt der Entscheidung.
     mutating func decide(correct: Bool) {
+        settle(reading: ReadingChoice.answer(for: self, correct: correct), correct: correct)
+    }
+
+    /// „Was steht da?“ beantwortet: Die gewählte Lesart ist die Antwort, das Urteil folgt aus ihr.
+    mutating func decide(reading: String) {
+        settle(reading: reading, correct: ReadingChoice.isRight(reading, for: self))
+    }
+
+    /// Text, Zeichen und Punkte aus einer Angabe; Liste, Mappe und PDF lesen alle von hier.
+    private mutating func settle(reading: String, correct: Bool) {
+        let before = self
+        studentAnswer = reading
+        if let own = AnswerCheck.result(of: PracticeSheet.normalized(question)) {
+            let solution = AnswerCheck.readings(of: correctAnswer)
+            if !solution.isEmpty && !solution.contains(own) { correctAnswer = AnswerCheck.text(own, like: question) }
+        }
         unreadable = false
         excluded = false
         verdictRaw = correct ? Verdict.correct.rawValue : Verdict.wrong.rawValue
         pointsAwarded = correct ? pointsMax : 0
         if correct { errorType = ErrorType.none.rawValue }
         confirmed = true
+        // Erklärung, Tipp und Fehlerart der KI galten dem alten Urteil oder der alten Lesart.
+        if (before.verdict == .correct) != correct || studentAnswer != before.studentAnswer || correctAnswer != before.correctAnswer {
+            explanationChild = ""
+            thinkQuestion = ""
+            hintChild = ""
+            noteAdult = ""
+            errorType = ErrorType.none.rawValue
+        }
     }
 
     /// Die Stelle ist auch für Menschen nicht lesbar: bleibt offen, die Note bleibt gesperrt.
@@ -348,6 +403,20 @@ enum Learner: String, CaseIterable, Identifiable {
     static var active: [Learner] {
         let count = UserDefaults.standard.integer(forKey: countKey)
         return Array(allCases.prefix(min(max(count, 1), allCases.count)))
+    }
+
+    private static let lastKey = "rotstift.learner.last"
+
+    /// Zuletzt beim Ergebnis gewähltes Lernprofil merken; `nil` vergisst es.
+    static func remember(_ learner: Learner?, defaults: UserDefaults = .standard) {
+        defaults.set(learner?.rawValue, forKey: lastKey)
+    }
+
+    /// Vorschlag für die nächste Arbeit: das zuletzt gewählte Profil, solange es noch benutzt wird, sonst das erste.
+    static func suggested(active: [Learner] = Learner.active, defaults: UserDefaults = .standard) -> Learner {
+        let last = defaults.string(forKey: lastKey).flatMap(Learner.init(rawValue:))
+        if let last, active.contains(last) { return last }
+        return active.first ?? .hare
     }
 
     /// Gewählter Filter, solange es die Auswahl noch gibt: Bei nur einem Lernprofil (oder einem weggefallenen Profil)
@@ -521,32 +590,101 @@ struct TextReview: Codable, Equatable {
         return sorted.map { ($0.key, $0.value) }
     }
 
-    /// Bereiche im Originaltext, die als Fehler markiert werden (in Reihenfolge, ohne Überlappung).
-    func markedRanges() -> [(range: Range<String.Index>, correction: TextCorrection)] {
-        var result: [(range: Range<String.Index>, correction: TextCorrection)] = []
+    /// Stelle eines Fehlers im Originaltext; `index` ist die Nummer in `corrections`.
+    typealias Spot = (range: Range<String.Index>, correction: TextCorrection, index: Int)
+
+    /// Bereiche im Originaltext, die als Fehler markiert werden (in Reihenfolge, ohne Überlappung), nur ganze Wörter.
+    /// Kommt ein Wort mehrmals vor („das das“), gilt die Stelle, die zum berichtigten Text passt; sonst die nächste freie.
+    func markedRanges() -> [Spot] {
+        var result: [Spot] = []
         var searchStart = originalText.startIndex
-        for correction in corrections where !correction.original.isEmpty {
-            let found = wordRange(of: correction.original, from: searchStart) ?? wordRange(of: correction.original, from: originalText.startIndex)
-            guard let range = found, !result.contains(where: { $0.range.overlaps(range) }) else { continue }
-            result.append((range: range, correction: correction))
+        for (index, correction) in corrections.enumerated() where !correction.original.isEmpty {
+            let free = TextReview.wholeWords(correction.original, in: originalText)
+                .filter { range in !result.contains { $0.range.overlaps(range) } }
+            let fits = free.map { contextFit($0, correction.corrected) }
+            let best = free.indices.filter { fits[$0] == fits.max() }.map { free[$0] }
+            guard let range = best.first(where: { $0.lowerBound >= searchStart }) ?? best.first else { continue }
+            result.append((range: range, correction: correction, index: index))
             if range.lowerBound >= searchStart { searchStart = range.upperBound }
         }
         return result.sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
-    /// Fundstelle als ganzes Wort ("go" nicht in "good"); sonst die erste Fundstelle überhaupt.
-    private func wordRange(of needle: String, from start: String.Index) -> Range<String.Index>? {
-        var lower = start
-        var fallback: Range<String.Index>?
-        while lower < originalText.endIndex,
-              let range = originalText.range(of: needle, range: lower..<originalText.endIndex) {
-            if fallback == nil { fallback = range }
-            let before = range.lowerBound > originalText.startIndex ? originalText[originalText.index(before: range.lowerBound)] : " "
-            let after = range.upperBound < originalText.endIndex ? originalText[range.upperBound] : " "
-            if !before.isLetter && !after.isLetter { return range }
-            lower = originalText.index(after: range.lowerBound)
+    /// Wie gut die Verbesserung an dieser Stelle zum berichtigten Text passt: mit beiden Nachbarwörtern 2, mit einem 1, sonst 0.
+    private func contextFit(_ range: Range<String.Index>, _ corrected: String) -> Int {
+        guard !correctedText.isEmpty else { return 0 }
+        let before = originalText[..<range.lowerBound]
+        let after = originalText[range.upperBound...]
+        let left = String(before.suffix(from: before.dropLast().lastIndex(where: \.isWhitespace) ?? before.startIndex)
+            .drop(while: \.isWhitespace))
+        let right = String(after.prefix(upTo: after.dropFirst().firstIndex(where: \.isWhitespace) ?? after.endIndex))
+        func found(_ text: String) -> Bool { !TextReview.wholeWords(text, in: correctedText).isEmpty }
+        if found(left + corrected + right) { return 2 }
+        return found(left + corrected) || found(corrected + right) ? 1 : 0
+    }
+
+    /// Alle Fundstellen als ganzes Wort („go“ nicht in „good“). Beginnt oder endet die Stelle mit einem Satzzeichen, darf dort
+    /// ein Buchstabe anschließen.
+    static func wholeWords(_ needle: String, in text: String) -> [Range<String.Index>] {
+        func isWord(_ character: Character?) -> Bool { character.map { $0.isLetter || $0.isNumber } ?? false }
+        var result: [Range<String.Index>] = []
+        var from = text.startIndex
+        while !needle.isEmpty, from < text.endIndex, let range = text.range(of: needle, range: from..<text.endIndex) {
+            let cutsLeft = isWord(needle.first) && isWord(text[..<range.lowerBound].last)
+            let cutsRight = isWord(needle.last) && isWord(text[range.upperBound...].first)
+            if !cutsLeft && !cutsRight { result.append(range) }
+            from = text.index(after: range.lowerBound)
         }
-        return fallback
+        return result
+    }
+
+    /// Ein Satz des Textes mit allen gefundenen Fehlern darin.
+    struct Sentence: Equatable {
+        let original: String
+        let fixed: String
+        /// Nummern in `corrections`.
+        let corrections: [Int]
+    }
+
+    /// Alle Sätze mit Fehlern. Jede Verbesserung steht genau an ihrer Stelle, von hinten nach vorn eingesetzt.
+    func fixedSentences() -> [Sentence] {
+        let spots = markedRanges()
+        var result: [Sentence] = []
+        originalText.enumerateSubstrings(in: originalText.startIndex..., options: .bySentences) { _, range, _, _ in
+            let inside = spots.filter { range.lowerBound <= $0.range.lowerBound && $0.range.upperBound <= range.upperBound }
+            guard !inside.isEmpty else { return }
+            var fixed = ""
+            var cursor = range.lowerBound
+            for spot in inside {
+                fixed += String(originalText[cursor..<spot.range.lowerBound])
+                fixed += spot.correction.corrected
+                cursor = spot.range.upperBound
+            }
+            fixed += String(originalText[cursor..<range.upperBound])
+            result.append(Sentence(
+                original: originalText[range].trimmingCharacters(in: .whitespacesAndNewlines),
+                // Fällt ein Wort ganz weg, bleibt keine doppelte Lücke stehen.
+                fixed: fixed.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespacesAndNewlines),
+                corrections: inside.map(\.index)))
+        }
+        return result
+    }
+
+    /// Texte, die ein Kind sehen darf, bevor es nach der Lösung fragt.
+    func childSafe(_ texts: [String]) -> [String] { texts.filter { !$0.isEmpty && !revealsSolution($0) } }
+
+    /// Verrät der Text eine Verbesserung? Gesucht werden nur die Wörter, die im Original des Fehlers nicht stehen.
+    func revealsSolution(_ text: String) -> Bool {
+        func words(_ text: String) -> [String] {
+            text.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        }
+        let shown = Set(words(text))
+        return corrections.contains { item in
+            let new = Set(words(item.corrected)).subtracting(words(item.original))
+            if new.isEmpty { return !item.corrected.isEmpty && text.lowercased().contains(item.corrected.lowercased()) }
+            return !new.isDisjoint(with: shown)
+        }
     }
 }
 

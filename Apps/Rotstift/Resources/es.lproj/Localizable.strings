@@ -34,7 +34,8 @@
 "scan.tip.1" = "Toda la página, recta desde arriba y con buena luz";
 "scan.tip.2" = "Margino busca el nombre y el curso y los tapa. Comprueba en la vista previa que todo quede cubierto";
 "scan.tip.3" = "¿Varias páginas? Sigue haciendo fotos";
-"scan.describe" = "Nota, p. ej. «solo ejercicio 2»";
+"scan.describe" = "Nota sin nombres, p. ej. «solo ejercicio 2»";
+"scan.redact.hint" = "El nombre, el curso y la fecha ya están tapados donde los hemos encontrado. Margino no detecta caras: pasa el dedo por encima, y también por cualquier otro dato personal. Toca una barra para quitarla.";
 "scan.page.2" = "Página 2";
 "scan.page.3" = "Página 3";
 "scan.page.hint" = "Fotografía la siguiente página o toca Listo";
@@ -88,6 +89,7 @@
 
 /* Fehlerarten */
 "error.none" = "Sin error";
+"error.unavailable" = "Ahora mismo no se puede corregir. No se ha enviado nada.";
 "error.careless" = "Despiste";
 "error.calculation" = "Error de cálculo";
 "error.understanding" = "Aún no entendido";
@@ -297,6 +299,7 @@
 "state.notGraded.short" = "pendiente";
 "child.open" = "Lo miramos luego";
 "child.open.detail" = "Aquí Margino no ha podido leer bien lo que escribiste. Ahora lo miramos juntos en la hoja.";
+"child.open.look" = "Esto lo volvemos a mirar juntos en la hoja.";
 "task.answer.read" = "Leído así";
 "task.decide.correct" = "Está bien";
 "task.decide.wrong" = "Está mal";
@@ -304,6 +307,8 @@
 "task.unreadable.body" = "Marcado como ilegible. El ejercicio queda pendiente, así que no hay nota. Puedes decidirlo en cualquier momento.";
 "open.title.many" = "Revisa primero %d partes";
 "open.read" = "Leído así: %@";
+"open.doubt.computed" = "Margino ha hecho la cuenta: el resultado de la IA no encaja aquí. Mira la hoja, por favor.";
+"open.doubt.same" = "La respuesta y la solución son iguales, pero la IA no la ha dado por correcta. Mira la hoja, por favor.";
 "source.open" = "Ver la hoja";
 "source.compare" = "Comparar foto y transcripción";
 "source.title" = "Foto y transcripción";
@@ -314,13 +319,14 @@
 "result.save.child" = "Practicar juntos";
 "sheet.title.draft" = "Hoja de corrección (borrador)";
 "sheet.open" = "Por revisar, sin evaluar";
-"ask.resend" = "Para ello, las fotos tapadas de este trabajo se vuelven a enviar al servicio de IA.";
+"ask.resend" = "Para ello, las fotos tapadas de este trabajo se vuelven a enviar al servicio de IA. No escribas nombres en la pregunta.";
 "consent.note" = "Finalidad: solo la corrección de este trabajo. Se envía la foto tapada sin datos de ubicación. OpenAI puede conservar las solicitudes hasta 30 días para detectar abusos y no las usa para entrenar. Con «Pregunta» se vuelven a enviar las mismas fotos tapadas. También se envían tu papel, el nivel escolar, el idioma, el país, tu indicación y un identificador aleatorio del dispositivo. Debe aceptar una persona adulta.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Fotografiar un trabajo nuevo";
 "home.open.task" = "Ejercicio %@: %@";
 "collection.fix.sentence" = "Encuentra el error y escribe bien la frase: «%@»";
+"collection.fix.sentence.many" = "Encuentra los %1$d errores y escribe bien la frase: «%2$@»";
 "collection.solutions.next" = "Las soluciones están en la página siguiente.";
 "collection.pick" = "%d de %d ejercicios seleccionados";
 "collection.sheet.make.one" = "Crear ficha con 1 ejercicio";
@@ -511,7 +517,7 @@
 "home.count.excluded" = "%d sin calificar";
 "home.count.excluded.one" = "1 sin calificar";
 "sign.legend.yellow" = "Amarillo significa: aquí espera una pregunta.";
-"sign.legend.dashed" = "Punteado significa: lectura no segura.";
+"sign.legend.dashed" = "Punteado significa: aún por revisar.";
 "scan.new" = "Nueva foto";
 "open.compare" = "Compara con las otras cifras.";
 "think.next.task" = "Ir al ejercicio %@";

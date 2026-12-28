@@ -274,32 +274,52 @@ enum PracticeSheet {
         let redo = analysis.isOpenWork ? [] : analysis.mistakes.filter { !$0.question.isEmpty }
             .map { Item(question: $0.question, hint: "", answer: $0.correctAnswer) }
         let review = analysis.shownTextReview
-        let text = (review?.corrections ?? []).map { item -> Item in
-            // Ganzer Satz statt Wortschnipsel, damit das Kind den Fehler im Zusammenhang findet.
-            if let sentence = sentence(containing: item.original, in: review?.originalText ?? "") {
-                let fixed = sentence.replacingOccurrences(of: item.original, with: item.corrected)
-                return Item(question: T("collection.fix.sentence", sentence), hint: safeHint(item.rule, answer: item.corrected),
-                            answer: fixed)
-            }
-            return Item(question: T("collection.fix", item.original), hint: safeHint(item.rule, answer: item.corrected),
-                        answer: item.corrected)
-        }
+        let text = review.map { items(of: $0) } ?? []
         let practice = analysis.practice.map { Item(question: $0.question, hint: safeHint($0.hint, answer: $0.answer), answer: $0.answer) }
         return redo + text + practice
     }
 
-    /// Der Satz aus dem Text, in dem die Stelle steht (oder nil, wenn sie nicht wörtlich vorkommt).
+    /// Je Satz eine Aufgabe mit allen Fehlern darin, damit die Lösung keinen davon mehr enthält. Nur was nicht wörtlich im Text
+    /// steht oder in einem sehr langen Satz, wird eine eigene kurze Aufgabe.
+    private static func items(of review: TextReview) -> [Item] {
+        let sentences = review.fixedSentences().filter { $0.original.count <= maxSentence }
+        let whole = sentences.map { sentence -> Item in
+            let mistakes = sentence.corrections.map { review.corrections[$0] }
+            let question = mistakes.count == 1 ? T("collection.fix.sentence", sentence.original)
+                : T("collection.fix.sentence.many", mistakes.count, sentence.original)
+            return Item(question: question, hint: hint(mistakes), answer: sentence.fixed)
+        }
+        let covered = Set(sentences.flatMap(\.corrections))
+        let rest = review.corrections.indices.filter { !covered.contains($0) }.map { index -> Item in
+            let item = review.corrections[index]
+            return Item(question: T("collection.fix", item.original), hint: hint([item]), answer: item.corrected)
+        }
+        return whole + rest
+    }
+
+    /// Regeln zu den Fehlern, jede einmal und nur, wenn sie keine der Lösungen verrät.
+    private static func hint(_ mistakes: [TextCorrection]) -> String {
+        var seen = Set<String>()
+        return mistakes.map(\.rule).filter { rule in
+            !rule.isEmpty && mistakes.allSatisfy { !safeHint(rule, answer: $0.corrected).isEmpty } && seen.insert(rule).inserted
+        }
+        .joined(separator: " · ")
+    }
+
+    private static let maxSentence = 220
+
+    /// Der Satz aus dem Text, in dem die Stelle als ganzes Wort steht (oder nil, wenn sie nicht wörtlich vorkommt).
     static func sentence(containing fragment: String, in text: String) -> String? {
         let fragment = fragment.trimmingCharacters(in: .whitespaces)
         guard !fragment.isEmpty, !text.isEmpty else { return nil }
         var found: String?
         text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sub, _, _, stop in
-            if let sub, sub.contains(fragment) {
+            if let sub, !TextReview.wholeWords(fragment, in: sub).isEmpty {
                 found = sub.trimmingCharacters(in: .whitespacesAndNewlines)
                 stop = true
             }
         }
-        guard let found, found.count <= 220 else { return nil }
+        guard let found, found.count <= maxSentence else { return nil }
         return found
     }
 

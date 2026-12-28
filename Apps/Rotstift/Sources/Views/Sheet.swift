@@ -1113,7 +1113,10 @@ struct SheetPhotoStrip: View {
     /// Angezeigte Seite (0 = erste); Ausschnitt und Höhe gelten je Seite.
     @State private var selection = 0
 
-    private func area(_ index: Int) -> CGRect {
+    private func area(_ index: Int) -> CGRect { SheetPhotoStrip.area(source, page: index, air: air, solved: solved) }
+
+    /// Ausschnitt einer Seite: nur ihre eigenen Stellen zählen.
+    static func area(_ source: SheetSource, page index: Int, air: Double = 0.035, solved: [Int: String] = [:]) -> CGRect {
         let marks = source.marks(onPage: index)
         if marks.isEmpty { return SheetImages.textArea(source.images[index]) }
         return SheetCrop.area(of: marks, left: SheetImages.sheetLeft(source.images[index], marks: marks), air: max(air, SheetCrop.solvedAir(solved)))
@@ -1121,8 +1124,12 @@ struct SheetPhotoStrip: View {
 
     /// Höhe der gewählten Seite (der Wischer braucht eine feste Höhe).
     private var pagerHeight: CGFloat {
-        guard source.images.indices.contains(selection) else { return 300 }
-        return (width - Raster.margin) * SheetPage.ratio(area: area(selection), imageSize: source.images[selection].size)
+        SheetPhotoStrip.pageHeight(source, page: selection, width: width, air: air, solved: solved)
+    }
+
+    static func pageHeight(_ source: SheetSource, page: Int, width: CGFloat, air: Double = 0.035, solved: [Int: String] = [:]) -> CGFloat {
+        guard source.images.indices.contains(page) else { return 300 }
+        return (width - Raster.margin) * SheetPage.ratio(area: area(source, page: page, air: air, solved: solved), imageSize: source.images[page].size)
     }
 
     var body: some View {
