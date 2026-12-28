@@ -303,3 +303,79 @@ Nur die Wortliste, ohne KI. Die 30 neuen Beispiele sind aufgeschrieben, bevor ic
 - Lauf 52207606894 muss grün sein, sonst gilt dieses Urteil nicht. Der Prüfzweig (`a7bccde50255432536817d156e92f9a205042944`) hat denselben App-Stand, Unterschied nur Lauf-Dateien und App-Liste.
 - Rezepte `antique` und `furniture` vorher veröffentlichen; ohne sie meldet die KI auch in Antworten nichts. Übrige Punkte wie nach Runde 2.
 - Wartet auf Fotos: Fragen-Blatt mit Satz unter der Antwort, Satz unter der eBay-Zeile, dazu alles aus Runde 2.
+
+---
+
+# 28.12., Funktion nach Runde 4 (Gestaltung)
+
+**Stand:** `e95976264abad03e4a7c2c7fdb7a3d62ac82b99e` gegen `02c5404ad95c3f095f703bd77d781a0397617484`.
+**Urteil: Funktion am Quelltext bestanden.** Schwer 0, mittel 0, klein 3 neu. Es gilt erst ganz, wenn der Bau grün ist: Kein Bau der Runden 1 bis 4 ist bisher bestätigt, keine Oberfläche wurde gesehen.
+**Läufe (nur angesehen):** 52270887255: Übersetzungen und Proxy grün, „App bauen (Fundwert)“ wartet. 52270899858: „App für Fotos bauen“ wartet.
+
+## 1. Fester Warnhinweis (E2, E5)
+
+**Steht weiter bei jedem Verkaufsweg.** Gleiche acht Stellen wie vorher, keine entfernt:
+
+| Verkaufsweg | Fester Satz |
+|---|---|
+| Ergebnis, „So verkaufen“ | als Erstes nach dem Aufklappen, vor dem Rat |
+| Ergebnis, Zeile zu verkauften Stücken | direkt darunter; Zeile und Satz erscheinen nur zusammen |
+| Stück, „Verkaufte Stücke“; Anzeigen- und Anfragetext; vollständige Einschätzung | unverändert |
+| Antwort auf eine Frage; Möbel: Verkaufswege und Anzeigentext | unverändert |
+
+Kürzer und zugeklappt ist nur der **auffällige Hinweis** bei erkannten Stücken (Elfenbein, Artenschutz, Waffen, Kulturgut), und nur im frischen Ergebnis und am Stand:
+
+- Zugeklappt stehen Titel, Gruppe und der ganze Satz „Bitte frage vor einem Verkauf bei der zuständigen Behörde nach …“ da. Zugeklappt fehlen nur Einzelheiten, Leitfaden und die beiden Antworten.
+- **Die Sperre bleibt:** kein Verkaufsrat, keine Verkäufe, kein Anzeigentext, kein Kaufrat, bis jemand antwortet. Die Antworten liegen jetzt hinter einem Tipp mehr, das schützt eher.
+- Im gesicherten Stück und bei Möbeln steht er offen. Bei sehr großer Schrift auch im Ergebnis. Am Stand sagt zusätzlich das Urteil „Vor dem Verkauf klären“.
+- **Übersehen?** Wird das Stück erkannt, kommt man nicht am Hinweis vorbei an einen Verkaufsweg. Wird es nicht erkannt, bleibt der feste Satz am Verkaufsweg. Ausnahme wie bisher: der Menüpunkt „…“ zu den verkauften Stücken (Preisvergleich, vertretbar, siehe Runde 3).
+
+## 2. Möbel mit eigenem Wert (E6)
+
+| Frage | Ergebnis |
+|---|---|
+| Alte Daten | neues Feld mit Startwert 0, wie bei früheren Feldern (gelesen; auf einem iPhone nicht geprüft) |
+| Alte Sicherungen | lesbar: Feld darf fehlen und wird 0. Neue Sicherung enthält es |
+| Rechnung | richtig: eigener Wert vor Schätzung in Aufteilung, Summe, Brett, Liste und Tabelle; „unklar“ entfällt damit. Löschen bringt die Schätzung zurück |
+| Fehlender Wert | kein Ausgleichsbetrag, weder auf dem Bildschirm noch im geteilten Text; „Wert fehlt“ und Knopf zum Eintragen. Nicht zugeteilte Stücke sperren nicht |
+| Fremde Währung | zählt nicht mit, wird genannt, sperrt nicht. Nicht umgerechnet, nirgends vermischt |
+
+## 3. Preisspannen (E1)
+
+**Bestanden.** Mit dem echten Quelltext gerechnet: 8 Sprachen, 8 Währungen, dazu 0 und Millionen. 120 Vergleiche mit der Schreibweise des Systems: 0 Abweichungen. Beispiele: „150–400 €“ (de, es, fr, it, pl, pt), „€150–400“ (en), „€ 150–400“ (nl), „CHF 150–400“ (en), „150–400 US$“ (pt). Keine Stelle der App nutzt noch die alte Spanne des Kerns.
+
+## 4. Eigener Seitenwechsel (E7)
+
+- **Zustand:** Geöffnete Seiten bleiben stehen, mit Schiebestand und geöffnetem Stück. Jede Seite hat ihren eigenen Stapel, „Zurück“ bleibt.
+- **Nichts verloren durch das Stehenbleiben:** Beim Erscheinen führen die vier Seiten nur Schritte für Bildschirmfotos aus.
+- **VoiceOver:** verdeckte Seiten sind ausgeblendet und nicht antippbar; die Leiste nennt Name und Auswahl wie vorher.
+- **Links aus Mitteilungen:** Es gab und gibt keine. Ein Tipp auf die Erinnerung öffnet nur die App.
+- Sprünge nach dem Sichern (Start, Sammlung Möbel) laufen weiter über dieselbe Auswahl.
+
+## 5. Tests und Klein 1 bis 3
+
+- **Drei angepasste ältere Tests (zwei zum Aufteilen in `NachpruefungTests`, einer in `PreisbrettTests`): berechtigt.** Beim Aufteilen ist die neue Erwartung strenger (gar kein Ausgleich statt „noch kein Ausgleich nötig“). Der Spannen-Test verglich mit der fehlerhaften Kern-Funktion; der neue Vergleich dort ist für sich schwach, der neue Test gegen das System ersetzt ihn vollwertig. Dazu passt der geänderte Text „Wert fehlt“ in einem weiteren Test. Kein Test entfernt.
+- **Klein 1 behoben:** „Elfenbein laut Behörde ok“ und „Omas Elfenbeinfigur“ bringen den Hinweis nach „Habe nachgefragt“ nicht zurück, „Schildpatt“ schon. 1.500 Zufallsfälle: 0 Fehler.
+- **Klein 2 behoben (gelesen):** Notizen gelten beim Verlassen des Felds, beim Schließen der Seite, beim Seitenwechsel und im Hintergrund.
+- **Klein 3 behoben:** Leopardenfigur und Jaguar-Maskottchen frei. Listen neu gerechnet: 75 heikle 0 übersehen, 67 harmlose 0 Fehlalarme, 19 heikle 5 übersehen (Fuchs, Nerz), 11 harmlose 0. „SS Abzeichen Dampfer“ bleibt Fehlalarm, wie in Runde 3 empfohlen.
+
+## 6. Neue kleine Mängel
+
+| Nr. | Ablauf und Häufigkeit | Lösung und Test |
+|---|---|---|
+| k1 | Möbel mit unklarem Wert, 240 € eingetragen: Liste, Aufteilung und Tabelle zeigen 240 €, die Seite des Möbels oben weiter groß die Schätzung und „unklar“. Der eigene Wert steht nur in einer Zeile darunter. Gelegentlich, verwirrend, nichts falsch gerechnet | Eigenen Wert oben zeigen, wie bei Fundstücken. Test: Kopf des Möbels mit eigenem Wert |
+| k2 | „Wert eintragen“ nennt keine Währung. Wurde das Stück in Franken geschätzt und der Rest in Euro, gilt die Eingabe als Franken und zählt danach nicht mit. Selten | Währung ins Eingabefeld schreiben |
+| k3 | „Mantel van luipaard“, „Tas van jaguar“ und „Vel van een luipaard“ lösen nichts mehr oder nichts aus. Selten, der feste Satz bleibt | „mantel“ und „tas“ zu den Fellwörtern, „van een“ mitzählen |
+
+## 7. Typfehler und Rest
+
+- Alle Swift-Dateien ohne Schreibfehler eingelesen. Neue Muster einzeln übersetzt: privater Zustand mit Startwert neben Angaben von außen, Liste der Reiter, Spannen-Test, Wortliste. Geänderte Aufrufe und Hauptstrang-Bindung (`@MainActor`) gelesen: kein Fehler gefunden. Das ersetzt den Bau nicht.
+- Zustimmung: Dienst, Speicherung, beide Datenschutz-Links, Ablehnen und Reihenfolge zur Bezahlseite wie im Kern. Cloudflare, Training und die mitgeschickte Antwort zur Lage stehen hinter „Mehr dazu“.
+- `check_strings.py` „Übersetzungen OK“, neue Texte in 8 Sprachen gelesen. Kern und Proxy unverändert. **Verlorene Funktionen:** keine. Der Punkt „auf dem Foto sichtbar“ je Merkmal ist mit E4 bewusst entfallen.
+
+## 8. Nicht prüfbar
+
+- Bau und die acht neuen Tests, die einen Mac brauchen (alle Höhentests, leere Leiste).
+- Am Gerät ansehen: Bleibt das Notizfeld über der Tastatur sichtbar, seit der Seitenwechsel ein eigener ist? Reagiert eine noch ausgeblendete Zeile im Ergebnis auf Tippen?
+- Wartet auf Fotos: zugeklappter Hinweis im Ergebnis und am Stand (auch kleines iPhone, längste Sprache), Zustimmung, Aufteilen mit „Wert fehlt“, Merkmale.
+- Vor dem Hochladen wie bisher: Rezepte `antique` und `furniture` veröffentlichen, App Store Connect ergänzen.
