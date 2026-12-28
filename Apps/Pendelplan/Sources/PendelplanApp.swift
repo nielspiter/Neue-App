@@ -61,10 +61,11 @@ struct PendelplanApp: App {
         }
     }
 
-    /// Alles, was die Übergaben verschiebt; ändert es sich, werden die Erinnerungen neu geplant.
+    /// Alles, was Übergaben oder Termine verschiebt; ändert es sich, werden die Erinnerungen neu geplant.
     private var reminderKey: ReminderKey {
         ReminderKey(on: store.data.handoverReminder, plan: store.data.plan, swaps: store.data.swaps,
-                    split: store.data.holidaySplit, own: store.data.ownHolidays, state: store.data.state)
+                    split: store.data.holidaySplit, own: store.data.ownHolidays, state: store.data.state, events: store.data.events,
+                    names: HandoverReminders.names(store.data))
     }
 
     private struct ReminderKey: Equatable {
@@ -74,6 +75,9 @@ struct PendelplanApp: App {
         var split: HolidaySplit
         var own: [DayRange]
         var state: GermanState?
+        var events: [FamilyEvent]
+        /// Namen bleiben aus den Mitteilungen weg.
+        var names: [String]
     }
 }
 

@@ -33,7 +33,8 @@ Regeln der Seiten:
   (`returnDay`; `PlanCalculator.settled` zählt nur Nächte, die laut Plan wirklich wechseln, und gibt genauso viele zurück). Frage und Antwort gehen nur über das Teilen-Menü hinaus. Die Zahl am Reiter „Plan“ = offene Anfragen.
 - Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.
 - Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
-  Notizen zu Übergaben und Absprachen kommen nur nach Auswahl im Bericht vor (jedes Mal neu aus), nie in die Kalenderdatei. Die große
+  Notizen zu Übergaben und Absprachen kommen nur nach Auswahl im Bericht vor (jedes Mal neu aus), nie in die Kalenderdatei. Die Kalenderdatei
+  aus dem Plan nennt auch Termine (nur Titel, Tag, Uhrzeit), die aus dem Bericht nur Übergaben. Die große
   Vorschau zeigt Wort für Wort, was hinausgeht. „Offen“ im Bericht zählt nur den Zeitraum und sagt das.
 - Foto: Ohne Adresse des Vermittlungs-Dienstes sagt die App, dass die Auswertung nicht möglich ist; kein Beispiel, nichts gilt als verbraucht.
   Der Beispielbrief kommt nur im Testbau mit `-shotScan YES`. Beleg ohne Datum: erst nach Wahl des Tages zu sichern. Fremde Währung: Betrag leer.
@@ -51,7 +52,10 @@ Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt
   (JSON-Datei in „Application Support“, Dateischutz „complete“, von der Geräte-Sicherung ausgenommen, kein iCloud).
 - Datensicherung nur als verschlüsselte Datei (AES-GCM, Kennwort) über das Teilen-Menü.
 
-- Erinnerung am Vorabend der Übergabe: lokale Mitteilung (`Sources/HandoverReminders.swift`), ohne Namen, nur nach Einschalten.
+- Erinnerung am Vorabend von Übergaben und Terminen: lokale Mitteilung (`Sources/HandoverReminders.swift`), ohne Namen und ohne
+  Titel des Termins, nur nach Einschalten. Je 20 Übergaben und 20 Tage mit Terminen.
+- Wiederkehrende Termine (`repeatWeeks` 1 oder 2): eine Reihe, je Tag eine Kopie mit derselben Kennung. Eine Änderung gilt ab dem geöffneten
+  Tag, davor bleibt alles stehen.
 
 ## Schulferien
 `Resources/Schulferien.json` kommt aus `tools/schulferien.py` (Tabelle mit Prüfungen, `--check` vergleicht). Alle 16 Bundesländer von

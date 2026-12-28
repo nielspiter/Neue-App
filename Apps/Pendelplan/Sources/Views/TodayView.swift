@@ -358,6 +358,7 @@ enum EventText {
     static func line(_ event: FamilyEvent, store: DataStore) -> String {
         var parts = [Fmt.daysBrief(event.range)]
         if let start = event.startMinutes { parts.append(Fmt.time(start)) }
+        if event.isSeries { parts.append(event.repeatWeeks == 1 ? T("event.repeat.weekly") : T("event.repeat.biweekly")) }
         let kids = store.data.childNames(of: event)
         if !kids.isEmpty { parts.append(Fmt.list(kids)) }
         if let who = attending(event, other: store.name(.other)) { parts.append(who) }

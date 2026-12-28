@@ -255,11 +255,12 @@ final class DataStore {
     var openExpenses: [Expense] { data.expenses.filter { $0.status == .open } }
 
     func events(on day: CivilDay) -> [FamilyEvent] {
-        data.events.filter { $0.range.contains(day) }.sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
+        data.events.flatMap { $0.occurrences(in: DayRange(day, day)) }.sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
     }
 
+    /// Kommende Termine; von einer Reihe nur der nächste.
     var upcomingEvents: [FamilyEvent] {
-        data.events.filter { $0.range.end >= today }
+        data.events.compactMap { $0.next(from: today) }
             .sorted { ($0.day, $0.startMinutes ?? -1) < ($1.day, $1.startMinutes ?? -1) }
     }
 }

@@ -136,10 +136,12 @@ struct PlanScreen: View {
     }
 
     private func shareCalendar(_ calculator: PlanCalculator) {
-        let changes = calculator.changeovers(in: DayRange(store.today, store.today.adding(days: 365)))
+        let span = DayRange(store.today, store.today.adding(days: 365))
+        let changes = calculator.changeovers(in: span)
         let text = CalendarExport.ics(changeovers: changes, names: store.publicNames, place: calculator.plan.handoverPlace,
-                                      placeOn: { calculator.plan(on: $0).handoverPlace })
-        if let url = CalendarExport.writeFile(text) { sheet = .share(SharedFile(url: url)) }
+                                      placeOn: { calculator.plan(on: $0).handoverPlace },
+                                      events: store.data.events.flatMap { $0.occurrences(in: span) })
+        if let url = CalendarExport.writeFile(text, name: T("ics.filename.plan")) { sheet = .share(SharedFile(url: url)) }
     }
 
     /// Nur für automatische Bildschirmfotos (`-shotSheet day|request|year|event`).
@@ -777,7 +779,9 @@ struct MonthMarks {
 
     @MainActor
     init(month: CivilDay, store: DataStore) {
-        self.init(range: DayRange.month(month.year, month.month), state: store.data.state, events: store.data.events.flatMap(\.range.days),
+        let range = DayRange.month(month.year, month.month)
+        self.init(range: range, state: store.data.state,
+                  events: store.data.events.flatMap { $0.occurrences(in: range) }.flatMap(\.range.days),
                   requests: store.pendingSwaps)
     }
 }

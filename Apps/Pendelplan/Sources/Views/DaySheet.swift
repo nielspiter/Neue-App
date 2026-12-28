@@ -163,12 +163,18 @@ struct EventEditor: View {
     @State private var minutes: Int
     @State private var bring: String
     @State private var who: Who
+    /// Wochen bis zum nächsten Termin der Reihe; 0 = einmalig.
+    @State private var weeks: Int
+    /// Tag, an dem der Termin geöffnet wurde: Ab hier gelten Änderungen an einer Reihe.
+    private let opened: CivilDay
 
     /// Wer hingeht oder sich kümmert.
     enum Who: Hashable, CaseIterable { case open, me, other, both }
 
     init(event: FamilyEvent, isNew: Bool) {
         self.isNew = isNew
+        opened = event.day
+        _weeks = State(initialValue: event.isSeries ? event.repeatWeeks ?? 0 : 0)
         _event = State(initialValue: event)
         _end = State(initialValue: event.range.end)
         _hasTime = State(initialValue: event.startMinutes != nil)
@@ -186,6 +192,9 @@ struct EventEditor: View {
         }
         _who = State(initialValue: who)
     }
+
+    /// Ein Termin über eine Woche oder länger lässt sich nicht wöchentlich wiederholen.
+    private var canRepeat: Bool { event.day.days(until: end) < 7 }
 
     private var title: String { event.title.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -208,6 +217,16 @@ struct EventEditor: View {
                     kidsRow
                     Toggle(T("review.field.hastime"), isOn: $hasTime).tint(Style.toggleOn)
                     if hasTime { MinutesPicker(title: T("review.field.time"), minutes: $minutes) }
+                    if canRepeat {
+                        Picker(T("event.repeat"), selection: $weeks) {
+                            Text(T("event.repeat.none")).tag(0)
+                            Text(T("event.repeat.weekly")).tag(1)
+                            Text(T("event.repeat.biweekly")).tag(2)
+                        }
+                    }
+                    ReminderToggle()
+                } footer: {
+                    if !isNew, event.isSeries { Text(T("event.repeat.hint")) }
                 }
                 Section {
                     Picker(T("review.responsible"), selection: $who) {
@@ -221,9 +240,11 @@ struct EventEditor: View {
                 }
                 if !isNew {
                     Section {
-                        Button(T("common.delete"), role: .destructive) {
-                            store.update { data in data.events.removeAll { $0.id == event.id } }
-                            dismiss()
+                        Button(event.isSeries ? T("event.delete.one") : T("common.delete"), role: .destructive) {
+                            remove { $0.removeEvent($1) }
+                        }
+                        if event.isSeries {
+                            Button(T("event.delete.following"), role: .destructive) { remove { $0.endSeries(at: $1) } }
                         }
                     }
                 }
@@ -256,6 +277,13 @@ struct EventEditor: View {
         }
     }
 
+    /// Gelöscht wird der Tag, der geöffnet wurde, auch wenn im Formular schon ein anderer steht.
+    private func remove(_ change: (inout AppData, FamilyEvent) -> Void) {
+        let target = event.moved(to: opened)
+        store.update { change(&$0, target) }
+        dismiss()
+    }
+
     private func save() {
         var saved = event
         saved.title = title
@@ -271,14 +299,31 @@ struct EventEditor: View {
         case .other: saved.responsible = .other
         case .open, .both: saved.responsible = nil
         }
-        store.update { data in
-            if let index = data.events.firstIndex(where: { $0.id == saved.id }) {
-                data.events[index] = saved
-            } else {
-                data.events.append(saved)
-            }
-        }
+        saved.repeatWeeks = canRepeat && weeks > 0 ? weeks : nil
+        store.update { $0.saveEvent(saved, opened: opened) }
         dismiss()
+    }
+}
+
+/// Schalter „Erinnerung am Vorabend“: einer für alle Übergaben und Termine. Fragt erst beim Einschalten nach der Erlaubnis.
+struct ReminderToggle: View {
+    @Environment(DataStore.self) private var store
+    @State private var denied = false
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { store.data.handoverReminder == true }, set: { value in
+            Task { denied = await !HandoverReminders.turn(value, store: store) }
+        })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("me.reminder")).font(Style.text(.body)).foregroundStyle(Style.ink)
+                Text(T("me.reminder.note")).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Style.toggleOn)
+        .alert(T("me.reminder.denied"), isPresented: $denied) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
     }
 }
 

@@ -37,6 +37,13 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     var childIDs: [UUID]?
     /// Letzter Tag bei mehreren Tagen („Schulfrei bis 5.2.“); nil = nur `day`. Optional, damit ältere Daten lesbar bleiben.
     var endDay: CivilDay?
+    /// Wiederholung alle 1 oder 2 Wochen; nil = einmalig. `day` ist dann der erste Tag der Reihe. Optional wie das Folgende,
+    /// damit ältere Daten lesbar bleiben.
+    var repeatWeeks: Int?
+    /// Letzter Tag, an dem ein Termin der Reihe beginnen darf; nil = ohne Ende.
+    var repeatEnd: CivilDay?
+    /// Einzeln gelöschte Tage der Reihe.
+    var skipped: [CivilDay]?
 
     /// Alle Tage des Termins.
     var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
@@ -45,6 +52,76 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     var attending: [ParentRole] {
         if together == true { return [.me, .other] }
         return responsible.map { [$0] } ?? []
+    }
+}
+
+/// Wiederkehrende Termine („Turnen jeden Dienstag“). Gespeichert wird die Reihe einmal, angezeigt je Tag eine Kopie mit
+/// derselben Kennung und dem Tag, um den es geht.
+extension FamilyEvent {
+    /// Abstand in Tagen; nil = einmalig.
+    private var step: Int? { repeatWeeks.flatMap { $0 > 0 ? $0 * 7 : nil } }
+    var isSeries: Bool { step != nil }
+
+    /// Derselbe Termin an einem anderen Tag, gleich lang.
+    func moved(to start: CivilDay) -> FamilyEvent {
+        var copy = self
+        copy.day = start
+        copy.endDay = endDay.map { $0.adding(days: day.days(until: start)) }
+        return copy
+    }
+
+    private func takesPlace(on start: CivilDay) -> Bool { !(skipped ?? []).contains(start) }
+    private func isOver(at start: CivilDay) -> Bool { repeatEnd.map { start > $0 } ?? false }
+
+    /// Beginn des ersten Termins der Reihe, der an `today` noch nicht vorbei ist, ohne Rücksicht auf gelöschte Tage.
+    private func firstStart(notOverOn today: CivilDay, step: Int) -> CivilDay {
+        let gap = range.end.days(until: today)
+        return gap <= 0 ? day : day.adding(days: (gap + step - 1) / step * step)
+    }
+
+    /// Alle Termine, die in den Zeitraum fallen oder hineinreichen.
+    func occurrences(in span: DayRange) -> [FamilyEvent] {
+        guard let step else { return range.intersection(span) == nil ? [] : [self] }
+        var result: [FamilyEvent] = []
+        var start = firstStart(notOverOn: span.start, step: step)
+        while start <= span.end, !isOver(at: start) {
+            if takesPlace(on: start) { result.append(moved(to: start)) }
+            start = start.adding(days: step)
+        }
+        return result
+    }
+
+    /// Der nächste Termin, der an `today` noch nicht vorbei ist.
+    func next(from today: CivilDay) -> FamilyEvent? {
+        guard let step else { return range.end >= today ? self : nil }
+        var start = firstStart(notOverOn: today, step: step)
+        while !isOver(at: start) {
+            if takesPlace(on: start) { return moved(to: start) }
+            start = start.adding(days: step)
+        }
+        return nil
+    }
+
+    /// Gibt es vor `start` schon einen Termin der Reihe?
+    fileprivate func hasOccurrence(before start: CivilDay) -> Bool {
+        guard isSeries, day < start else { return false }
+        return occurrences(in: DayRange(day, start.adding(days: -1))).contains { $0.day < start }
+    }
+
+    /// Verschobene oder beendete Reihe: gelöschte Tage und Ende wandern mit.
+    fileprivate func aligned(from opened: CivilDay) -> FamilyEvent {
+        var copy = self
+        guard isSeries else {
+            copy.repeatWeeks = nil
+            copy.repeatEnd = nil
+            copy.skipped = nil
+            return copy
+        }
+        let delta = opened.days(until: day)
+        copy.repeatEnd = repeatEnd?.adding(days: delta)
+        let days = (skipped ?? []).map { $0.adding(days: delta) }.filter { $0 > day }
+        copy.skipped = days.isEmpty ? nil : days
+        return copy
     }
 }
 
@@ -148,7 +225,7 @@ struct AppData: Codable, Sendable {
     var categoryShares: [String: Int]?
     /// Währung aller Beträge (ISO-Kürzel); nil = Euro.
     var currency: String?
-    /// Erinnerung am Abend vor jeder Übergabe.
+    /// Erinnerung am Abend vor jeder Übergabe und jedem Termin.
     var handoverReminder: Bool?
 
     /// Mein üblicher Anteil für eine Kategorie, 50 ohne eigene Angabe.
@@ -159,6 +236,46 @@ struct AppData: Codable, Sendable {
         for index in expenses.indices where expenses[index].status == .open {
             expenses[index].status = .paid
             expenses[index].statusDay = day
+        }
+    }
+
+    /// Termin sichern. `opened` ist der Tag, an dem er geöffnet wurde: Bei einer Reihe gilt die Änderung ab diesem Tag,
+    /// was davor war, bleibt stehen.
+    mutating func saveEvent(_ edited: FamilyEvent, opened: CivilDay) {
+        guard let index = events.firstIndex(where: { $0.id == edited.id }) else {
+            events.append(edited)
+            return
+        }
+        let old = events[index]
+        if old.isSeries, old.moved(to: opened) == edited { return }
+        var new = edited.aligned(from: opened)
+        if old.hasOccurrence(before: opened) {
+            events[index].repeatEnd = opened.adding(days: -1)
+            new.id = UUID()
+            events.append(new)
+        } else {
+            events[index] = new
+        }
+    }
+
+    /// Löscht einen Termin; bei einer Reihe nur diesen einen Tag.
+    mutating func removeEvent(_ event: FamilyEvent) {
+        guard let index = events.firstIndex(where: { $0.id == event.id }) else { return }
+        guard events[index].isSeries else {
+            events.remove(at: index)
+            return
+        }
+        events[index].skipped = (events[index].skipped ?? []) + [event.day]
+        if events[index].next(from: events[index].day) == nil { events.remove(at: index) }
+    }
+
+    /// Löscht diesen und alle folgenden Termine der Reihe.
+    mutating func endSeries(at event: FamilyEvent) {
+        guard let index = events.firstIndex(where: { $0.id == event.id }) else { return }
+        if events[index].hasOccurrence(before: event.day) {
+            events[index].repeatEnd = event.day.adding(days: -1)
+        } else {
+            events.remove(at: index)
         }
     }
 

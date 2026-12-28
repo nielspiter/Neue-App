@@ -150,6 +150,8 @@ struct DocumentReviewView: View {
                     LetterEvents(drafts: drafts, letterTitle: analysis.title) { edit($0) }
                 }
                 VStack(alignment: .leading, spacing: 18) {
+                    // Nur wo die Termine wirklich in den Plan gehen, nicht beim Beispiel.
+                    if !drafts.isEmpty, !isDemo { ReminderToggle() }
                     if let proposal { expenseCard(proposal) }
                     if !analysis.note.isEmpty {
                         Text(analysis.note)
@@ -159,7 +161,7 @@ struct DocumentReviewView: View {
                     }
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, proposal == nil && analysis.note.isEmpty ? 0 : 18)
+                .padding(.top, proposal == nil && analysis.note.isEmpty && (drafts.isEmpty || isDemo) ? 0 : 18)
                 if large {
                     VStack(alignment: .leading, spacing: 10) {
                         pendingText

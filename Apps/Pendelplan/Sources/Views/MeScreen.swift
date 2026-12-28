@@ -17,7 +17,6 @@ struct MeScreen: View {
     @State private var path: [Route] = []
     @State private var showReport = false
     @State private var showBackup = false
-    @State private var problem: String?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -51,9 +50,6 @@ struct MeScreen: View {
             .sheet(isPresented: $showReport) { ReportSheet() }
             .sheet(isPresented: $showWizard) { PlanWizard(onDone: {}) }
             .sheet(isPresented: $showBackup) { BackupSheet() }
-            .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
-                Button(T("common.ok"), role: .cancel) {}
-            }
         }
         .task(id: core.purchases.hasAccess) { status = await PlusStatus.load(core.purchases) }
         .onAppear {
@@ -161,14 +157,7 @@ struct MeScreen: View {
     }
 
     private var reminderRow: some View {
-        Toggle(isOn: Binding(get: { store.data.handoverReminder == true }, set: { setReminder($0) })) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("me.reminder")).font(Style.text(.body)).foregroundStyle(Style.ink)
-                Text(T("me.reminder.note")).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .tint(Style.toggleOn)
+        ReminderToggle()
         // Der Schalter bleibt innerhalb der Trennlinie, rechts wie unten.
         .padding(.trailing, 2)
         .padding(.vertical, 12)
@@ -179,23 +168,6 @@ struct MeScreen: View {
     /// „Euro (EUR)“ in der Sprache der App.
     static func currencyName(_ code: String) -> String {
         (LanguageSettings.locale.localizedString(forCurrencyCode: code) ?? code) + " (\(code))"
-    }
-
-    /// Erinnerung am Abend vor der Übergabe. Fragt erst beim Einschalten nach der Erlaubnis.
-    private func setReminder(_ on: Bool) {
-        guard on else {
-            store.update { $0.handoverReminder = nil }
-            return
-        }
-        store.update { $0.handoverReminder = true }
-        Task {
-            if await Reminders.requestPermission() {
-                HandoverReminders.sync(store)
-            } else {
-                store.update { $0.handoverReminder = nil }
-                problem = T("me.reminder.denied")
-            }
-        }
     }
 
     /// Tatsächlich benutzte Sprache in Eigenbezeichnung; ob sie dem iPhone folgt, steht auf der Unterseite.

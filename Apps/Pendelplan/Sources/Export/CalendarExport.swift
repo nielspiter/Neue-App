@@ -1,14 +1,15 @@
 import Foundation
 
-/// Kalenderdatei (.ics, RFC 5545) mit den Übergaben als Terminen. Ortszeit ohne Zeitzone („floating“),
+/// Kalenderdatei (.ics, RFC 5545) mit den Übergaben und auf Wunsch den Terminen der Kinder. Ortszeit ohne Zeitzone („floating“),
 /// damit 16:30 im Kalender immer 16:30 bleibt.
 enum CalendarExport {
     /// - Parameters:
     ///   - names: Anzeigename je Elternteil (z. B. „ich“, „Jana“).
     ///   - placeOn: Ort je Tag, wenn sich der Plan im Zeitraum ändert; sonst gilt `place`.
+    ///   - events: Termine; eine Reihe steht als einzelne Tage darin. Nur Titel, Tag und Uhrzeit, nie Notiz oder Mitgabe.
     ///   - durationMinutes: Länge des Termins.
     static func ics(changeovers: [Changeover], names: ParentNames, place: String,
-                    placeOn: ((CivilDay) -> String)? = nil, stamp: Date = Date(), durationMinutes: Int = 30) -> String {
+                    placeOn: ((CivilDay) -> String)? = nil, events: [FamilyEvent] = [], stamp: Date = Date(), durationMinutes: Int = 30) -> String {
         var lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
@@ -31,8 +32,28 @@ enum CalendarExport {
             if !location.isEmpty { lines.append("LOCATION:\(escape(location))") }
             lines.append("END:VEVENT")
         }
+        for event in events { lines += entry(event, stamp: stampText) }
         lines.append("END:VCALENDAR")
         return lines.map(fold).joined(separator: "\r\n") + "\r\n"
+    }
+
+    /// Ein Termin: ganztägig als Datum (das Ende ist der Tag danach), sonst mit Uhrzeit. Ohne Ende gilt eine Stunde, bei mehreren
+    /// Tagen das Ende des letzten Tages.
+    private static func entry(_ event: FamilyEvent, stamp: String) -> [String] {
+        var lines = ["BEGIN:VEVENT", "UID:\(event.id.uuidString)-\(event.day.compact)@pendelplan", "DTSTAMP:\(stamp)"]
+        let last = event.range.end
+        if let start = event.startMinutes {
+            let given = event.endMinutes.flatMap { last > event.day || $0 > start ? $0 : nil }
+            let end = given ?? (last > event.day ? 24 * 60 - 1 : start + 60)
+            lines.append("DTSTART:\(event.day.compact)T\(clock(start))00")
+            lines.append("DTEND:\(last.adding(days: end / (24 * 60)).compact)T\(clock(end % (24 * 60)))00")
+        } else {
+            lines.append("DTSTART;VALUE=DATE:\(event.day.compact)")
+            lines.append("DTEND;VALUE=DATE:\(last.adding(days: 1).compact)")
+        }
+        lines.append("SUMMARY:\(escape(event.title))")
+        lines.append("END:VEVENT")
+        return lines
     }
 
     /// "HHMM" aus Minuten nach Mitternacht.
@@ -80,7 +101,7 @@ enum CalendarExport {
     }
 
     /// Schreibt die Datei in den Ordner zum Teilen und gibt die Adresse zurück.
-    static func writeFile(_ text: String) -> URL? {
-        Exports.write(Data(text.utf8), name: T("ics.filename") + ".ics")
+    static func writeFile(_ text: String, name: String = T("ics.filename")) -> URL? {
+        Exports.write(Data(text.utf8), name: name + ".ics")
     }
 }
