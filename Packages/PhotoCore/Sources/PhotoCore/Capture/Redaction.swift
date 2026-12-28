@@ -33,7 +33,7 @@ public struct RedactionConfig: Sendable {
     }
 
     /// Kopfzeile eines Arbeitsblatts oder einer Klassenarbeit.
-    public static let nameFields = ["name", "vorname", "nachname", "klasse", "datum", "schüler", "schülerin", "class", "date", "student"]
+    public static let nameFields = ["name", "vorname", "nachname", "zuname", "klasse", "datum", "schüler", "schülerin", "class", "date", "student"]
     /// Briefkopf: Adresse, Kundennummer, Konto.
     public static let letterFields = ["kundennummer", "kunden-nr", "aktenzeichen", "iban", "steuernummer", "geburtsdatum", "versichertennummer", "customer number", "account"]
 }
@@ -66,12 +66,14 @@ public enum Redaction {
     /// Aus erkannten Zeilen (Text und Lage, oben links gezählt) die zu schwärzenden Rechtecke bilden.
     static func rects(from lines: [(String, CGRect)], config: RedactionConfig) -> [CGRect] {
         let keywords = config.keywords.map { $0.lowercased() }
-        let found = lines.filter { line in line.1.minY <= config.searchedTopShare && keywords.contains { announces($0, in: line.0) } }
-        var result = found.compactMap { bar(over: $0.1) }
+        // Kleinschreibung einmal je Zeile: Manche Apps suchen mit Tausenden Stichwörtern.
+        let found = lines.map { (text: $0.0, box: $0.1, lowered: $0.0.lowercased()) }
+            .filter { line in line.box.minY <= config.searchedTopShare && keywords.contains { announces($0, in: line.text, lowered: line.lowered) } }
+        var result = found.compactMap { bar(over: $0.box) }
         // Steht nur das Feldwort da, ist der Eintrag eine eigene Zeile: daneben, sonst darunter.
-        for (text, box) in found where keywords.contains(where: { isLabelOnly(text, keyword: $0) }) {
-            for entry in entries(for: box, in: lines, besides: found.map(\.1)) where !result.contains(where: { covers($0, entry) }) {
-                if let rect = bar(over: entry) { result.append(rect) }
+        for line in found where keywords.contains(where: { isLabelOnly(line.text, lowered: line.lowered, keyword: $0) }) {
+            for entry in entries(for: line.box, in: lines, besides: found.map(\.box)) where !result.contains(where: { covers($0, entry.box) }) {
+                if let rect = bar(over: entry.box, toRightEdge: entry.isBeside) { result.append(rect) }
             }
         }
         return result
@@ -83,30 +85,40 @@ public enum Redaction {
         return bar.minX <= box.minX + slack && bar.maxX >= box.maxX - slack && bar.minY <= box.minY + slack && bar.maxY >= box.maxY - slack
     }
 
-    private static func bar(over box: CGRect) -> CGRect? {
+    /// Neben dem Feldwort reicht der Balken bis zum rechten Rand, über einer Zeile darunter nur so weit wie diese Zeile.
+    private static func bar(over box: CGRect, toRightEdge: Bool = true) -> CGRect? {
         let padding = box.height * 0.35
-        let rect = CGRect(x: box.minX, y: box.minY - padding, width: 1 - box.minX, height: box.height + 2 * padding)
+        let right = toRightEdge ? 1 : box.maxX + padding
+        let rect = CGRect(x: box.minX, y: box.minY - padding, width: right - box.minX, height: box.height + 2 * padding)
             .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
         return rect.isNull || rect.isEmpty ? nil : rect
     }
 
     /// Zeilen, die als Eintrag zu einem alleinstehenden Feldwort gehören. `labels` sind die Zeilen, die selbst ein Feldwort tragen.
-    private static func entries(for label: CGRect, in lines: [(String, CGRect)], besides labels: [CGRect]) -> [CGRect] {
+    private static func entries(for label: CGRect, in lines: [(String, CGRect)], besides labels: [CGRect]) -> [(box: CGRect, isBeside: Bool)] {
         let others = lines.filter { !labels.contains($0.1) }
         let beside = others.filter { abs($0.1.midY - label.midY) < max($0.1.height, label.height) * 0.75 && $0.1.minX >= label.maxX - 0.02 }
         // Zwischen Feldwort und Eintrag steht kein weiteres Feldwort („Name   Klasse   Datum“ als Kopf einer Tabelle).
         let nextLabel = labels.filter { abs($0.midY - label.midY) < label.height * 0.75 && $0.minX > label.maxX - 0.02 }.map(\.minX).min() ?? 1
         let own = beside.filter { $0.1.minX < nextLabel }
-        if !own.isEmpty { return own.map(\.1) }
+        if !own.isEmpty { return own.map { ($0.1, true) } }
         let below = others.filter { text, box in
             box.midY > label.maxY && box.minY - label.maxY < label.height * 1.5 && abs(box.minX - label.minX) < 0.15 && looksLikeEntry(text)
         }
-        return below.min { $0.1.minY < $1.1.minY }.map { [$0.1] } ?? []
+        guard let first = below.min(by: { $0.1.minY < $1.1.minY })?.1 else { return [] }
+        // Vor- und Nachname können als zwei Zeilen erkannt sein: alles in derselben Höhe bis zum nächsten Feldwort gehört dazu.
+        let row = others.filter { text, box in
+            abs(box.midY - first.midY) < first.height * 0.75 && box.minX > label.minX - 0.15 && box.minX < nextLabel && looksLikeEntry(text)
+        }
+        return row.map { ($0.1, false) }
     }
 
-    /// Kurz genug für Name, Klasse oder Datum; keine Frage, kein Satz, keine nummerierte Aufgabe.
+    /// Kurz genug für Name, Klasse oder Datum; keine Frage, kein Satz, keine nummerierte Aufgabe, keine Rechnung, kein Betrag, keine Überschrift.
     private static func looksLikeEntry(_ text: String) -> Bool {
         text.split(whereSeparator: \.isWhitespace).count <= 4
+            && !matches("\\d\\s*=|=\\s*\\d|\\d\\s*[+−×÷·]\\s*\\d|[€$£]|\\d\\s*(?i:euro|eur|cent)(?!\\p{L})", text)
+            // Nur Wörter, die kaum in Namen vorkommen. „Das“, „La“ und „De“ fehlen mit Absicht (Das Gupta, La Rosa, De Vries).
+            && !matches("^\\W*(?:(?i:der|die|ein|eine|the|les|los|gli|het)\\s+\\p{L}|\\p{L}*(?i:rechnen|rechnung|rechnungen|schreibung|aufgaben?|übung|übungen)\\W*$)", text)
             && !matches("[?.!:]\\s*$|^\\s*\\d+[.)]\\s*(?:\\p{L}|$)|^\\s*\\p{L}+\\.?\\s+\\d+\\s*[.:)]?\\s*$", text)
     }
 
@@ -119,9 +131,9 @@ public enum Redaction {
     private static let name = "\\p{Lu}[\\p{L}'’-]+"
 
     /// Ob `keyword` in dieser Zeile ein Feld ankündigt. Im Zweifel ja: Ein Balken lässt sich antippen, ein übersehener Name geht hinaus.
+    /// `lowered` ist `line` in Kleinbuchstaben.
     /// Teile eines anderen Worts zählen nicht: „geb." trifft „Geb.-Datum", aber nicht „Ergeb.", „date" nicht „Update", „mrn" nicht „mRNA".
-    static func announces(_ keyword: String, in line: String) -> Bool {
-        let lowered = line.lowercased()
+    static func announces(_ keyword: String, in line: String, lowered: String) -> Bool {
         guard let first = keyword.first, let last = keyword.last else { return false }
         if last == ":", first.isLetter {
             // Auch ohne Doppelpunkt, wenn am Zeilenanfang gleich Vor- und Nachname folgen: „Patient Müller, Hans“.
@@ -141,15 +153,22 @@ public enum Redaction {
             "^\\W*(?:\\p{L}{3,})?" + field + plural + "(?:\\s*[:_\\d]|\\s+\\p{Lu}|\\s*$)",
             "(?<!\\p{L})(?:\\p{L}{3,})?" + field + plural + "\\s*[:_\\d]",
             // Anfang eines Worts, wenn ein Name folgt: „Klassenarbeit Lena Beispiel“, „Klassenlehrer: Frau Muster“.
-            "^\\W*" + field + "\\p{L}+[\\s,:–-]+" + name + ",?\\s+(?:" + name + "|\\d)"
+            "^\\W*" + field + "\\p{L}+[\\s,:–-]+" + name + ",?\\s+(?:" + name + "|\\d)",
+            // „Klassenarbeit Nr. 1 Mia Muster 7b“, „Klassenarbeit von Mia Muster“.
+            "^\\W*" + field + "\\p{L}+[-.\\s](?:.{0,12}?\\s)?" + name + "\\s+" + name + "\\s*(?:$|[,;(\\d])",
+            // Mehrzahl mit Zusatz vor dem Doppelpunkt: „Namen der Gruppe: Mia, Ben“; klein geschriebene Aufzählung: „Namen lena, max“.
+            "^\\W*(?:\\p{L}{3,})?" + field + plural + "\\s[^:]{1,30}:",
+            "^\\W*(?:\\p{L}{3,})?" + field + plural + "\\s+(?!(?i:und|and|et|y|e|en|i)\\s)\\p{L}+(?:\\s*,|\\s+(?i:und|and|et|y|e|en|i)\\s)",
+            // „Schülernummer 4711“, „Schülernr. 12“.
+            field + "(?i:nummer|nr\\.?|number)\\s*:?\\s*\\d"
         ].contains { matches($0, line) }
     }
 
     /// Nur das Feldwort, ohne Eintrag: „Achternaam“, „Name:“, „Nombre y apellidos“.
-    static func isLabelOnly(_ text: String, keyword: String) -> Bool {
+    static func isLabelOnly(_ text: String, lowered: String, keyword: String) -> Bool {
         let bare = keyword.trimmingCharacters(in: CharacterSet(charactersIn: ": "))
-        guard !bare.isEmpty, text.lowercased().contains(bare) else { return false }
-        return matches("^\\W*(?:\\p{L}+[-,/]?\\s*(?:(?:und|u\\.|and|et|y|e|en|i)\\s+)?)?" + word(bare) + "(?:" + plural + ")?[\\s:_.]*$", text)
+        guard !bare.isEmpty, lowered.contains(bare) else { return false }
+        return matches("^\\W*(?:\\p{L}+[-,/]*\\s*(?:(?:und|u\\.|and|et|y|e|en|i)\\s+)?)?" + word(bare) + "(?:" + plural + ")?[\\s:_.]*$", text)
     }
 
     private static func word(_ keyword: String) -> String { "(?i:" + NSRegularExpression.escapedPattern(for: keyword) + ")" }
