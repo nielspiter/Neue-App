@@ -13,8 +13,7 @@ struct FiledMoment: View {
     @State private var step = 0
 
     var body: some View {
-        let entries = cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) }
-        let sheet = BinderPages.sheets(entries).first { $0.pockets.contains(.card(card.id)) }
+        let sheet = BinderPages.sheets(cards.map(\.binderEntry)).first { $0.pockets.contains(.card(card.id)) }
         KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 74, 64]) { pocket in
             moment(sheet, pocket: pocket)
         }
@@ -52,8 +51,7 @@ struct FiledMoment: View {
     }
 
     private func line(_ sheet: BinderSheet) -> String {
-        guard let total = sheet.total else { return sheet.set }
-        return sheet.set + ", " + T("binder.progress", sheet.owned, total)
+        sheet.progress.map { sheet.set + ", " + $0 } ?? sheet.set
     }
 
     @ViewBuilder
@@ -220,9 +218,10 @@ struct CollectionPile: Identifiable {
                                          photos: [coins.last?.photo]))
         }
         if free > 0 { others.append(CollectionPile(id: "free", kind: .free, title: T("scan.freeLeft", free), count: free)) }
-        let groups = Dictionary(grouping: cards) { $0.setName.trimmingCharacters(in: .whitespaces) }
-        let unsorted: [CollectionPile] = groups.map { name, members in
-            pile(title: name.isEmpty ? T("binder.noSet") : name, id: "set-" + name, cards: members)
+        // Dieselben Sets wie im Ordner, auch wenn sie je Sprache anders heißen.
+        let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let unsorted: [CollectionPile] = BinderPages.sets(cards.map(\.binderEntry)).map { set in
+            pile(title: set.title.isEmpty ? T("binder.noSet") : set.title, id: "set-" + set.key, cards: set.entries.compactMap { byID[$0.id] })
         }
         let sets: [CollectionPile] = unsorted.sorted { $0.count == $1.count ? $0.title < $1.title : $0.count > $1.count }
         let room = max(most - others.count, 1)

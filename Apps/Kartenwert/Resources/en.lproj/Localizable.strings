@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Condition";
-"fix.footer" = "Your change stays on your iPhone. If it becomes a different edition, the old price no longer applies.";
+"fix.footer" = "Your change stays on your iPhone. If the edition or condition changes, the old price no longer applies.";
 "fix.language" = "Language";
 "fix.language.ph" = "e.g. German";
 "fix.name" = "Name";
@@ -531,7 +531,7 @@
 /* tier */
 "tier.bulk.tip" = "On its own, shipping costs more than the card. Better sold as a lot.";
 "tier.medium.tip" = "On its own, little is left after shipping and fees. It is easier with cards from the same set.";
-"tier.valuable.tip" = "Worth selling on its own. Keep it well protected until then.";
+"tier.valuable.tip" = "Selling it on its own can pay off. Fees and shipping still come off the price. Keep it well protected until then.";
 
 /* value */
 "value.badge.done" = "Achieved";
@@ -600,3 +600,32 @@
 "history.without.one" = "%d piece without history";
 "history.without.few" = "%d pieces without history";
 "history.without.other" = "%d pieces without history";
+"core.error.notConfigured" = "Not possible right now. Nothing was sent.";
+"sure.high" = "Recognized, fairly sure";
+"sure.medium" = "Recognized, moderately sure";
+"sure.low" = "Recognized, but unsure";
+"sure.own" = "Confirmed by you";
+"choose.compare.card" = "Compare set and number with your card.";
+"choose.compare.coin" = "Compare year and mint mark with your coin.";
+"result.authenticity.who" = "A photo can’t settle whether the card is genuine. A grading service or a specialist card dealer can check it.";
+"coin.authenticity.who" = "A photo can’t settle whether the coin is genuine. A coin dealer or a coin expert can check it.";
+"coin.authenticity.body" = "Something looks unusual. Compare the coin with a known genuine one before buying or selling.";
+"listing.doubt" = "Authenticity not verified: something looks unusual in the photo.";
+"listing.price.doubt" = "No suggested price while authenticity is open.";
+"listing.price.each" = "Price: %@ each";
+"listing.price.label.each" = "Your price per card";
+"bundle.doubt" = "Authenticity not verified: %@.";
+"value.caveat" = "The market price does not consider condition.";
+"grading.limits" = "Selling fees are not deducted. The grade is only known after the card has been checked.";
+"grade.price" = "If the condition changes, the old price no longer applies.";
+"result.care" = "Keep it valuable";
+"profile.redo" = "Answer the questions again";
+"binder.extra.one" = "%1$@ and %2$d special card";
+"binder.extra.few" = "%1$@ and %2$d special cards";
+"binder.extra.other" = "%1$@ and %2$d special cards";
+"value.old.one" = "For %d piece the price is older than two weeks.";
+"value.old.few" = "For %d pieces the price is older than two weeks.";
+"value.old.other" = "For %d pieces the price is older than two weeks.";
+"value.doubt.one" = "For %d piece, authenticity is not verified.";
+"value.doubt.few" = "For %d pieces, authenticity is not verified.";
+"value.doubt.other" = "For %d pieces, authenticity is not verified.";

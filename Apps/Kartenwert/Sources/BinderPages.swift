@@ -7,6 +7,18 @@ struct BinderEntry: Equatable {
     var set: String
     /// Wie gedruckt, z. B. „112/180“.
     var number: String
+    /// Kürzel des Sets („SV03“) und Sprache der Karte („DE“), soweit bekannt. Damit stecken „Karmesin & Purpur“ und
+    /// „Scarlet & Violet“ im selben Ordner.
+    var code = ""
+    var language = ""
+}
+
+/// Ein Set mit allen eigenen Karten.
+struct BinderSet: Equatable {
+    var key: String
+    var game: String
+    var title: String
+    var entries: [BinderEntry]
 }
 
 /// Eine Tasche auf der Ordnerseite.
@@ -20,19 +32,25 @@ enum BinderPocket: Equatable {
 /// Eine Ordnerseite mit neun Taschen.
 struct BinderSheet: Identifiable, Equatable {
     var id: String
+    /// Kennung des Sets, auf allen seinen Seiten gleich.
+    var key: String
     var game: String
     var set: String
     var pockets: [BinderPocket]
     /// Verschiedene Nummern des Sets, die da sind, und die gedruckte Set-Größe (`nil` = nicht bekannt).
     var owned: Int
     var total: Int?
-    /// Seite im Set, ab 1 gezählt; `nil`, wenn die Karten keine Nummer haben.
+    /// Verschiedene Sonderkarten mit einer Nummer über der Set-Größe („201/197“). Sie zählen nicht zu den fehlenden oder vorhandenen Nummern.
+    var extra = 0
+    /// Alle Karten des Sets, auch doppelte.
+    var cards = 0
+    /// Seite im Set, ab 1 gezählt; `nil`, wenn die Karten keine Nummer haben. Sonderkarten folgen auf eigenen Seiten hinter dem Set.
     var page: Int?
 
     /// „Seite 13 von 20“: 180 Nummern brauchen 20 Seiten zu neun Taschen. Ohne gedruckte Set-Größe unbekannt.
     var pageInSet: (page: Int, count: Int)? {
         guard let page, let total, total > 0 else { return nil }
-        let count = (total + BinderPages.perPage - 1) / BinderPages.perPage
+        let count = BinderPages.pages(total) + BinderPages.pages(extra)
         return page <= count ? (page, count) : nil
     }
 }
@@ -60,34 +78,112 @@ enum BinderPages {
         return Printed(value: value, total: total, width: first.count)
     }
 
+    /// So viele Seiten brauchen `count` Karten.
+    static func pages(_ count: Int) -> Int { (count + perPage - 1) / perPage }
+
     static func sheets(_ entries: [BinderEntry]) -> [BinderSheet] {
+        sets(entries).flatMap { sheets($0) }
+    }
+
+    // MARK: Welche Karten zusammengehören
+
+    /// Kürzel vergleichbar machen: „sv03“ und „SV3“ sind dasselbe, „LOB-DE“ und „LOB-EN“ auch.
+    static func code(_ raw: String) -> String {
+        var text = raw.uppercased().trimmingCharacters(in: .whitespaces)
+        text = text.replacingOccurrences(of: "-(EN|DE|FR|IT|ES|SP|PT|NL|PL|JP|KR|G|F|I|S|E)[0-9]*$", with: "", options: .regularExpression)
+        text = text.replacingOccurrences(of: "[^A-Z0-9.]", with: "", options: .regularExpression)
+        return text.replacingOccurrences(of: "(?<![0-9.])0+(?=[0-9])", with: "", options: .regularExpression)
+    }
+
+    /// Je Set ein Ordner, das größte zuerst. Karten mit demselben Set-Namen gehören zusammen. Heißt das Set in einer anderen Sprache
+    /// anders, entscheidet das Kürzel. Steht auf den Karten eine andere Set-Größe, bleiben sie getrennt.
+    static func sets(_ entries: [BinderEntry]) -> [BinderSet] {
         let groups = Dictionary(grouping: entries) { entry in
             entry.game + "|" + entry.set.trimmingCharacters(in: .whitespaces).lowercased()
         }
-        let ordered = groups.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }
-        return ordered.flatMap { sheets(key: $0.key, entries: $0.value) }
+        var found: [Cluster] = []
+        for (key, members) in groups.sorted(by: { $0.key < $1.key }) {
+            let group = Cluster(key: key, entries: members)
+            if let index = found.firstIndex(where: { $0.isSameSet(as: group) }) {
+                found[index].add(group)
+            } else {
+                found.append(group)
+            }
+        }
+        let ordered = found.sorted { ($1.entries.count, $0.key) < ($0.entries.count, $1.key) }
+        return ordered.map { BinderSet(key: $0.key, game: $0.game, title: title($0.entries), entries: $0.entries) }
     }
 
-    private static func sheets(key: String, entries: [BinderEntry]) -> [BinderSheet] {
-        guard let first = entries.first else { return [] }
-        let title = first.set.trimmingCharacters(in: .whitespaces)
-        var byNumber: [Int: UUID] = [:]
+    private struct Cluster {
+        var key: String
+        var entries: [BinderEntry]
+        var game: String
+        var hasName: Bool
+        var code: String
+        var total: Int?
+        var languages: Set<String>
+
+        init(key: String, entries: [BinderEntry]) {
+            self.key = key
+            self.entries = entries
+            game = entries.first?.game ?? ""
+            hasName = entries.contains { !$0.set.trimmingCharacters(in: .whitespaces).isEmpty }
+            code = BinderPages.most(entries.map { BinderPages.code($0.code) }.filter { !$0.isEmpty }) ?? ""
+            total = BinderPages.total(entries)
+            languages = Set(entries.map(\.language).filter { !$0.isEmpty })
+        }
+
+        func isSameSet(as other: Cluster) -> Bool {
+            guard hasName, other.hasName, game == other.game, !code.isEmpty, code == other.code else { return false }
+            if let total, let size = other.total, total != size { return false }
+            return !languages.isEmpty && !other.languages.isEmpty && languages != other.languages
+        }
+
+        mutating func add(_ other: Cluster) {
+            entries += other.entries
+            languages.formUnion(other.languages)
+            total = total ?? other.total
+        }
+    }
+
+    /// Häufigster Wert, bei Gleichstand der kleinere.
+    private static func most<Value: Hashable & Comparable>(_ values: [Value]) -> Value? {
+        let counts = Dictionary(grouping: values, by: { $0 }).mapValues(\.count)
+        return counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+    }
+
+    private static func total(_ entries: [BinderEntry]) -> Int? { most(entries.compactMap { printed($0.number)?.total }) }
+
+    private static func title(_ entries: [BinderEntry]) -> String { most(entries.map { $0.set.trimmingCharacters(in: .whitespaces) }) ?? "" }
+
+    // MARK: Seiten
+
+    private static func sheets(_ set: BinderSet) -> [BinderSheet] {
+        // Ohne Set sagt eine Nummer nichts über ihre Nachbarn.
+        let hasName = !set.title.isEmpty
+        let total = hasName ? Self.total(set.entries) : nil
+        var byNumber: [Int: UUID] = [:], special: [Int: UUID] = [:]
         var rest: [UUID] = []
         var width = 1
-        var totals: [Int: Int] = [:]
-        for entry in entries {
-            // Ohne Set sagt eine Nummer nichts über ihre Nachbarn.
-            guard !title.isEmpty, let number = printed(entry.number), byNumber[number.value] == nil else {
+        for entry in set.entries {
+            guard hasName, let number = printed(entry.number) else {
                 rest.append(entry.id)
                 continue
             }
-            byNumber[number.value] = entry.id
+            let isSpecial = number.value > (total ?? Int.max)
+            guard (isSpecial ? special : byNumber)[number.value] == nil else {
+                rest.append(entry.id)
+                continue
+            }
+            if isSpecial { special[number.value] = entry.id } else { byNumber[number.value] = entry.id }
             width = max(width, number.width)
-            if let total = number.total { totals[total, default: 0] += 1 }
         }
-        let total = totals.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+        func sheet(_ id: String, _ pockets: [BinderPocket], page: Int? = nil) -> BinderSheet {
+            BinderSheet(id: "\(set.key)#\(id)", key: set.key, game: set.game, set: set.title, pockets: pockets, owned: byNumber.count, total: total,
+                        extra: special.count, cards: set.entries.count, page: page)
+        }
         // Bis hierher gibt es die Nummern sicher: Set-Größe oder höchste eigene Nummer.
-        let known = max(total ?? 0, byNumber.keys.max() ?? 0)
+        let known = total ?? byNumber.keys.max() ?? 0
         let pages = Set(byNumber.keys.map { ($0 - 1) / perPage }).sorted()
         var result = pages.map { page -> BinderSheet in
             let pockets = (1...perPage).map { slot -> BinderPocket in
@@ -95,14 +191,23 @@ enum BinderPages {
                 if let id = byNumber[number] { return .card(id) }
                 return number <= known ? .missing(pad(number, width)) : .free
             }
-            return BinderSheet(id: "\(key)#\(page)", game: first.game, set: title, pockets: pockets, owned: byNumber.count, total: total, page: page + 1)
+            return sheet("\(page)", pockets, page: page + 1)
         }
-        for start in stride(from: 0, to: rest.count, by: perPage) {
-            var pockets = rest[start..<min(start + perPage, rest.count)].map { BinderPocket.card($0) }
-            pockets += Array(repeating: .free, count: perPage - pockets.count)
-            result.append(BinderSheet(id: "\(key)#r\(start)", game: first.game, set: title, pockets: pockets, owned: byNumber.count, total: total))
+        // Sonderkarten nach Nummer, ohne Lücken: Welche es gibt, sagt die gedruckte Set-Größe nicht.
+        let specials = special.sorted { $0.key < $1.key }.map(\.value)
+        for (index, pockets) in filled(specials).enumerated() {
+            result.append(sheet("s\(index)", pockets, page: Self.pages(total ?? 0) + index + 1))
         }
+        for (index, pockets) in filled(rest).enumerated() { result.append(sheet("r\(index)", pockets)) }
         return result
+    }
+
+    /// Karten der Reihe nach auf Seiten zu neun Taschen, der Rest der letzten Seite bleibt frei.
+    private static func filled(_ ids: [UUID]) -> [[BinderPocket]] {
+        stride(from: 0, to: ids.count, by: perPage).map { start in
+            let pockets = ids[start..<min(start + perPage, ids.count)].map { BinderPocket.card($0) }
+            return pockets + Array(repeating: .free, count: perPage - pockets.count)
+        }
     }
 
     private static func pad(_ number: Int, _ width: Int) -> String {

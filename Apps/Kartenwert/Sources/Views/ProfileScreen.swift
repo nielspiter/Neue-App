@@ -285,6 +285,18 @@ struct PrivacyPage: View {
     }
 }
 
+/// Wege zurück zum Anfang der App.
+enum Intro {
+    /// Nur die beiden Fragen noch einmal.
+    static func redoQuestions(_ defaults: UserDefaults = .standard) { defaults.set(0, forKey: "core.stage") }
+
+    /// Begrüßung und Fragen noch einmal.
+    static func restart(_ defaults: UserDefaults = .standard) {
+        defaults.set(false, forKey: WelcomePage.seenKey)
+        defaults.set(0, forKey: "core.stage")
+    }
+}
+
 /// Hilfe, Abo wiederherstellen und kündigen, iPhone-Einstellungen, Begrüßung.
 struct HelpPage: View {
     @Environment(CoreServices.self) private var core
@@ -304,8 +316,10 @@ struct HelpPage: View {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             KWHairline()
-            // Zeigt die Begrüßung noch einmal. Antworten und Sammlung bleiben erhalten.
-            KWListRow(title: coreText("settings.restartIntro")) { UserDefaults.standard.set(0, forKey: "core.stage") }
+            // Beides lässt die Sammlung unberührt; die bisherigen Antworten sind vorausgewählt.
+            KWListRow(title: T("profile.redo")) { Intro.redoQuestions() }
+            KWHairline()
+            KWListRow(title: coreText("settings.restartIntro")) { Intro.restart() }
             KWHairline()
             Text(coreText(core.purchases.isPremium ? "settings.cancel.help" : "settings.cancel.helpFree"))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)

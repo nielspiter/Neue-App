@@ -26,7 +26,7 @@ struct CoinResultView: View {
         self.onRetake = onRetake
         self.onDone = onDone
         _analysis = State(initialValue: isDemo ? ScreenshotSupport.localized(analysis) : analysis)
-        _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low)
+        _confirmed = State(initialValue: analysis.isSure)
     }
 
     private var currency: String { analysis.price.normalized.currency }
@@ -61,7 +61,7 @@ struct CoinResultView: View {
                 .sheet(isPresented: $showEdit) {
                     CoinEditSheet(analysis: analysis) { changed in
                         withAnimation {
-                            analysis = changed
+                            analysis = confirmed ? changed : changed.confirmed()
                             confirmed = true
                         }
                     }
@@ -73,14 +73,14 @@ struct CoinResultView: View {
     @ViewBuilder
     private var page: some View {
         if !analysis.isUsable {
-            NothingFound(title: T("coin.none.title"), message: analysis.note.isEmpty ? T("coin.none.body") : analysis.note, onRetake: onRetake)
+            NothingFound(title: T("coin.none.title"), message: Valuation.remark(analysis.note).isEmpty ? T("coin.none.body") : analysis.note, onRetake: onRetake)
         } else if let saved {
             filed(saved)
         } else if confirmed {
             result
         } else {
             EditionPage(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                        photo: image, isCoin: true, onFix: { showEdit = true })
+                        photo: image, isCoin: true, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
         }
     }
 
@@ -88,6 +88,7 @@ struct CoinResultView: View {
         KWPage(top: 0) {
             KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
                 CoinHeader(image: image, analysis: analysis, size: size) { showEdit = true }
+                SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
                 PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
                 if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
                 CoinFactsSection(analysis: analysis, image: image).padding(.top, 6)
@@ -133,13 +134,13 @@ struct CoinResultView: View {
 
     private func confirm(_ candidate: CoinCandidate?) {
         withAnimation {
-            if let candidate { analysis = analysis.choosing(candidate) }
+            analysis = candidate.map { analysis.choosing($0) } ?? analysis.confirmed()
             confirmed = true
         }
     }
 
     private func save() {
-        guard saved == nil else { return }
+        guard saved == nil, !isDemo else { return }
         Haptics.success()
         let coin = CollectedCoin(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image))
         coin.quantity = quantity

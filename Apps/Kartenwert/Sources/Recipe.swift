@@ -71,7 +71,7 @@ enum AppRecipe {
     /// Eigene Wortlaute für Texte des Kerns, in der gewählten Sprache.
     static var coreTexts: [String: String] {
         // Die Sprache stellt man hier in der App um; der Knopf des Kerns führt in die iPhone-Einstellungen.
-        ["settings.language": T("core.settings.language")]
+        ["settings.language": T("core.settings.language"), "error.notConfigured": T("core.error.notConfigured")]
     }
 
     /// Rückhalt des Kerns. Zu sehen ist überall die eigene Bezahlseite `CardPaywall`.

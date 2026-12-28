@@ -288,3 +288,21 @@ struct CoinFace: View {
         .clipShape(Circle())
     }
 }
+
+/// Pflegetipps der Auswertung zu dieser Karte, als ruhiger Abschnitt; ohne Tipps nichts.
+struct CareTips: View {
+    let tips: [String]
+
+    var body: some View {
+        if !tips.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                KWSectionTitle(T("result.care"))
+                ForEach(tips, id: \.self) { tip in
+                    Text(ConditionText.sentence(tip)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}

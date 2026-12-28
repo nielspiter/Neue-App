@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Staat";
-"fix.footer" = "De wijziging blijft op je iPhone. Wordt het een andere editie, dan geldt de oude prijs niet meer.";
+"fix.footer" = "De wijziging blijft op je iPhone. Verandert de editie of de staat, dan geldt de oude prijs niet meer.";
 "fix.language" = "Taal";
 "fix.language.ph" = "bijv. Nederlands";
 "fix.name" = "Naam";
@@ -531,7 +531,7 @@
 /* tier */
 "tier.bulk.tip" = "Los kost verzenden meer dan de kaart. Beter als partij verkopen.";
 "tier.medium.tip" = "Los blijft er na verzending en kosten weinig over. Met kaarten uit dezelfde set gaat het makkelijker.";
-"tier.valuable.tip" = "Los verkopen loont hier. Bescherm haar tot die tijd goed.";
+"tier.valuable.tip" = "Los verkopen kan lonen. Van de prijs gaan nog kosten en verzending af. Bescherm de kaart tot die tijd goed.";
 
 /* value */
 "value.badge.done" = "Behaald";
@@ -600,3 +600,32 @@
 "history.without.one" = "%d stuk zonder verloop";
 "history.without.few" = "%d stuks zonder verloop";
 "history.without.other" = "%d stuks zonder verloop";
+"core.error.notConfigured" = "Nu niet mogelijk. Er is niets verstuurd.";
+"sure.high" = "Vrij zeker herkend";
+"sure.medium" = "Redelijk zeker herkend";
+"sure.low" = "Onzeker herkend";
+"sure.own" = "Door jou bevestigd";
+"choose.compare.card" = "Vergelijk set en nummer met je kaart.";
+"choose.compare.coin" = "Vergelijk jaar en muntteken met je munt.";
+"result.authenticity.who" = "Een foto kan niet uitwijzen of de kaart echt is. Een gradingdienst of een gespecialiseerde kaartenwinkel kan het controleren.";
+"coin.authenticity.who" = "Een foto kan niet uitwijzen of de munt echt is. Een munthandelaar of een muntenexpert kan het controleren.";
+"coin.authenticity.body" = "Iets ziet er ongewoon uit. Vergelijk de munt met een bekend echt exemplaar voordat je koopt of verkoopt.";
+"listing.doubt" = "Echtheid niet gecontroleerd: op de foto ziet iets er ongewoon uit.";
+"listing.price.doubt" = "Geen prijsvoorstel zolang de echtheid niet vaststaat.";
+"listing.price.each" = "Prijs: %@ per stuk";
+"listing.price.label.each" = "Jouw prijs per kaart";
+"bundle.doubt" = "Echtheid niet gecontroleerd: %@.";
+"value.caveat" = "De marktprijs houdt geen rekening met de staat.";
+"grading.limits" = "Verkoopkosten zijn niet afgetrokken. Het cijfer staat pas vast na de beoordeling.";
+"grade.price" = "Verandert de staat, dan geldt de oude prijs niet meer.";
+"result.care" = "Zo blijft hij waardevol";
+"profile.redo" = "Vragen opnieuw beantwoorden";
+"binder.extra.one" = "%1$@ en %2$d speciale kaart";
+"binder.extra.few" = "%1$@ en %2$d speciale kaarten";
+"binder.extra.other" = "%1$@ en %2$d speciale kaarten";
+"value.old.one" = "Bij %d stuk is de prijs ouder dan twee weken.";
+"value.old.few" = "Bij %d stuks is de prijs ouder dan twee weken.";
+"value.old.other" = "Bij %d stuks is de prijs ouder dan twee weken.";
+"value.doubt.one" = "Bij %d stuk is de echtheid niet gecontroleerd.";
+"value.doubt.few" = "Bij %d stuks is de echtheid niet gecontroleerd.";
+"value.doubt.other" = "Bij %d stuks is de echtheid niet gecontroleerd.";

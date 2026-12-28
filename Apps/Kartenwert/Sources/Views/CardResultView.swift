@@ -43,7 +43,7 @@ struct CardResultView: View {
         self.onRetake = onRetake
         self.onDone = onDone
         _analysis = State(initialValue: isDemo ? ScreenshotSupport.localized(analysis) : analysis)
-        _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low)
+        _confirmed = State(initialValue: analysis.isSure)
     }
 
     private var currency: String { analysis.price.normalized.currency }
@@ -127,14 +127,14 @@ struct CardResultView: View {
     @ViewBuilder
     private var page: some View {
         if !analysis.isUsable {
-            NothingFound(title: T("result.none.title"), message: analysis.note.isEmpty ? T("result.none.body") : analysis.note, onRetake: onRetake)
+            NothingFound(title: T("result.none.title"), message: Valuation.remark(analysis.note).isEmpty ? T("result.none.body") : analysis.note, onRetake: onRetake)
         } else if let saved {
             filed(saved)
         } else if confirmed {
             result
         } else {
             EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                        photo: picture, onFix: { showEdit = true })
+                        photo: picture, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
         }
     }
 
@@ -189,6 +189,7 @@ struct CardResultView: View {
             RevealedCard(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width, angle: angle,
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
+        SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis), soldURL: Valuation.soldItemsURL(analysis))
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
@@ -220,6 +221,7 @@ struct CardResultView: View {
             Stepper(value: $quantity, in: 1...99) {
                 Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
             }
+            CareTips(tips: Valuation.careTips(analysis))
             let others = Valuation.otherCards(analysis)
             if !others.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -255,14 +257,14 @@ struct CardResultView: View {
 
     private func confirm(_ candidate: CardCandidate?) {
         withAnimation {
-            if let candidate { analysis = analysis.choosing(candidate) }
+            analysis = candidate.map { analysis.choosing($0) } ?? analysis.confirmed()
             confirmed = true
         }
     }
 
     private func apply(_ changed: CardAnalysis) {
         withAnimation {
-            analysis = changed
+            analysis = confirmed ? changed : changed.confirmed()
             confirmed = true
         }
     }
@@ -292,7 +294,8 @@ struct CardResultView: View {
     }
 
     private func save() {
-        guard saved == nil else { return }
+        // Das Beispiel der Bildschirmfotos lässt sich nicht ablegen.
+        guard saved == nil, !isDemo else { return }
         Haptics.success()
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity

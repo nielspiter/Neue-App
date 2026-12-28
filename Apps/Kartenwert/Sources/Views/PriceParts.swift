@@ -386,15 +386,23 @@ struct SoldItemsLink: View {
 }
 
 /// Hinweis, wenn etwas an der Echtheit auffällt.
+/// Bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
 struct AuthenticityNote: View {
     let authenticity: Authenticity
+    var isCoin = false
+
+    /// Was auffiel (ohne Beträge) und wer das Stück prüfen kann.
+    static func lines(_ authenticity: Authenticity, isCoin: Bool) -> [String] {
+        let note = Valuation.remark(authenticity.note)
+        return [note.isEmpty ? T(isCoin ? "coin.authenticity.body" : "result.authenticity.body") : note,
+                T(isCoin ? "coin.authenticity.who" : "result.authenticity.who")]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(T("result.authenticity"), systemImage: "exclamationmark.circle")
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-            Text(authenticity.note.isEmpty ? T("result.authenticity.body") : authenticity.note)
-                .font(KWStyle.body(15, relativeTo: .subheadline))
+            ForEach(Self.lines(authenticity, isCoin: isCoin), id: \.self) { Text($0).font(KWStyle.body(15, relativeTo: .subheadline)) }
         }
         .foregroundStyle(KWStyle.fg)
         .fixedSize(horizontal: false, vertical: true)
@@ -419,15 +427,18 @@ struct GradingSection: View {
                 text(T("grading.needsPrice"))
             } else {
                 text(T("grading.how"))
-                if !analysis.grading.expectedGrade.isEmpty {
-                    text(T("grading.expected", analysis.grading.expectedGrade))
+                if !Valuation.remark(analysis.grading.expectedGrade).isEmpty {
+                    text(T("grading.expected", Valuation.remark(analysis.grading.expectedGrade)))
                 }
                 if let url = Valuation.gradedItemsURL(analysis) { SoldItemsLink(title: T("grading.sold"), url: url) }
                 AmountField(label: T("grading.price"), currency: card.currencyCode, value: card.gradedPrice) { value in
                     card.setGradedPrice(value)
                     onChange()
                 }
-                if let raw, let advice = Valuation.gradingAdvice(raw: raw, graded: card.gradedPrice, cost: gradingCost) {
+                if card.hasDoubt {
+                    // Kein Urteil, solange die Echtheit offen ist.
+                    text(T("result.authenticity.who"))
+                } else if let raw, let advice = Valuation.gradingAdvice(raw: raw, graded: card.gradedPrice, cost: gradingCost) {
                     KWHairline()
                     Text(title(advice.verdict))
                         .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
@@ -435,6 +446,7 @@ struct GradingSection: View {
                     let sum = T("grading.sum", money(card.gradedPrice, currency: card.currencyCode), valueText(raw, currency: card.currencyCode),
                                 money(gradingCost, currency: card.currencyCode), signedMoney(advice.netGain, currency: card.currencyCode))
                     text(sum)
+                    text(T("grading.limits"))
                     if let date = card.gradedPriceAt { text(T("price.own.detail", dateText(date))) }
                 }
             }
@@ -762,10 +774,9 @@ struct SingleListingSheet: View {
         _price = State(initialValue: Valuation.suggestedAskingPrice(card) ?? 0)
     }
 
-    private static let platforms = ["cardmarket", "ebay", "kleinanzeigen"]
-
     var body: some View {
         let listing = Valuation.singleListing(card, askingPrice: price > 0 ? price : nil)
+        let doubt = card.analysis.map(\.authenticity).flatMap { $0.concerns ? $0 : nil }
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -775,9 +786,10 @@ struct SingleListingSheet: View {
                             .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if let doubt { AuthenticityNote(authenticity: doubt) }
                     VStack(alignment: .leading, spacing: 6) {
-                        AmountField(label: T("listing.price.label"), currency: card.currencyCode, value: price) { price = $0 }
-                        Text(priceNote).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        AmountField(label: T(card.quantity > 1 ? "listing.price.label.each" : "listing.price.label"), currency: card.currencyCode, value: price) { price = $0 }
+                        Text(Valuation.askingPriceNote(card)).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                             .fixedSize(horizontal: false, vertical: true)
                         if card.priceBasis.unit == nil, let analysis = card.analysis, let url = Valuation.soldItemsURL(analysis) {
                             SoldItemsLink(title: T("sold.cards"), url: url)
@@ -791,8 +803,8 @@ struct SingleListingSheet: View {
                         .kwSurface()
                     HandoverBar(text: listing.text, images: images, shareTitle: T("listing.share"))
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Self.platforms, id: \.self) { id in
-                            if let market = Marketplaces.find(id), let url = market.sellURL ?? market.searchURL(for: card.analysis?.bestSearchQuery ?? card.name) {
+                        ForEach(Shops.forCards()) { market in
+                            if let url = market.sellURL ?? market.searchURL(for: card.analysis?.bestSearchQuery ?? card.name) {
                                 Button {
                                     Handover.copy(listing.text)
                                     openURL(url)
@@ -824,14 +836,6 @@ struct SingleListingSheet: View {
     }
 
     private var images: [UIImage] { card.photo.flatMap { UIImage(data: $0) }.map { [$0] } ?? [] }
-
-    private var priceNote: String {
-        switch card.priceBasis {
-        case .market(_, let quote): return T("listing.price.fromMarket", quote.stamp)
-        case .own: return T("listing.price.fromOwn")
-        case .unknown, .open: return T("listing.price.none")
-        }
-    }
 }
 
 /// Paket-Inserat: Text und die Fotos der Karten (höchstens zehn), zum Teilen oder Kopieren.
@@ -860,6 +864,11 @@ struct BundleListingSheet: View {
                         if unknown > 0 {
                             Text(TN("bundle.unknown", unknown))
                                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+                        }
+                        if chosen.contains(where: \.hasDoubt) {
+                            Text(T("bundle.doubt", chosen.filter(\.hasDoubt).map(\.name).joined(separator: ", ")) + " " + T("result.authenticity.who"))
+                                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Text(text)
                             .font(KWStyle.body(15, relativeTo: .subheadline))

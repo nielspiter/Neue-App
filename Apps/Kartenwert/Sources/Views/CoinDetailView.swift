@@ -21,7 +21,7 @@ struct CoinDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: picture, isCoin: true, onFix: { showEdit = true })
+                                photo: picture, isCoin: true, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
                         .navigationTitle(T("coin.choose.navTitle"))
                 }
             } else {
@@ -72,6 +72,7 @@ struct CoinDetailView: View {
         KWPage(top: 0) {
             KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
                 CoinHeader(image: picture, analysis: analysis, size: size)
+                SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
                 PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis), size: 64).padding(.top, 12)
                 PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
                 // Ohne Preis ist der Weg zu verkauften Stücken der nächste Schritt; mit Preis steht er weiter unten.
@@ -103,7 +104,7 @@ struct CoinDetailView: View {
         if let candidate, let analysis = coin.analysis {
             coin.update(to: analysis.choosing(candidate))
         } else {
-            coin.identityConfirmed = true
+            coin.confirmIdentity()
         }
         save()
     }
@@ -206,7 +207,7 @@ struct CoinFactsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.bottom, 16) }
+            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity, isCoin: true).padding(.bottom, 16) }
             KWHairline()
             if typeSize.isAccessibilitySize {
                 rows
@@ -355,7 +356,7 @@ struct CoinPhotoNotes: View {
     let analysis: CoinAnalysis
 
     var body: some View {
-        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].filter { !$0.isEmpty }
+        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].map { Valuation.remark($0) }.filter { !$0.isEmpty }
         VStack(alignment: .leading, spacing: 6) {
             ForEach(notes, id: \.self) { Text(ConditionText.sentence($0)) }
             Text(T("coin.photoNote"))

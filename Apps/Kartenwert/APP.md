@@ -24,7 +24,12 @@ Verkaufen oder Grading lohnt.
    Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter Quelle und Weg zu verkauften Karten in einer Zeile (untereinander nur, wenn es nicht passt).
    Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
-3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.
+3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“. Ohne Nachfrage gilt nur eine Erkennung mit „high“.
+4. **Preise verfallen**, sobald sich Spiel, Set, Nummer, Ausführung, Sprache oder Zustand ändern, auch selbst eingetragene.
+5. **Echtheit offen:** Fällt auf dem Foto etwas auf, gibt es keinen Preisvorschlag, keinen Verkaufsrat und kein Grading-Urteil. Inserat, Paket und
+   Summe nennen es. Die App bestätigt nichts und schließt nichts aus, sondern sagt, wer es prüfen kann.
+
+Ist keine Auswertung eingerichtet, sagt die App das. Ein Beispiel-Ergebnis gibt es nur für automatische Bildschirmfotos in Testfassungen.
 
 Eine Schätzung der KI erscheint nie als Betrag und zählt nie mit. Sie löst höchstens den Satz aus, dass sich ein Blick auf echte
 Verkäufe lohnt. Nennt ein freier Satz der KI einen Betrag, wird er nicht gezeigt (`Valuation.remark`). Summen nennen immer, wie viele
@@ -35,7 +40,7 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
 - **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der Zustand, änderbar im Vergleich der eigenen Ecke mit je einem Beispielbild für die sieben Stufen; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
-- **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar, oder „Nur meine“ groß und ohne Lücken; dazu Liste mit Suche und ein Münztablett.
+- **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar, Karten über der Set-Größe zählen als Sonderkarten extra, dasselbe Set in zwei Sprachen steckt in einem Ordner (erkannt am Kürzel), oder „Nur meine“ groß und ohne Lücken; dazu Liste mit Suche und ein Münztablett.
 - **Wert:** die ganze Sammlung und wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
   darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.

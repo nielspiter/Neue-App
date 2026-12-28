@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Beispiele der App (Begrüßung, Vorführmodus) und Zustände für automatische Bildschirmfotos (`-seedDemo YES -startTab value`).
+/// Beispiele der App (Begrüßung) und Zustände für automatische Bildschirmfotos (`-seedDemo YES -startTab value`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
@@ -21,7 +21,26 @@ enum ScreenshotSupport {
     static var showsGrades: Bool { isOn("shotGrades") }
     static var isShotScan: Bool { isOn("shotScan") }
 
-    private static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
+    /// In der Fassung für den App Store sind alle Schalter aus.
+    private static func isOn(_ key: String) -> Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: key)
+        #else
+        return false
+        #endif
+    }
+
+    /// Beispiel-Antwort für das automatische Ergebnis-Bildschirmfoto. Sonst immer `nil`: Zu einem eigenen Foto erscheint nie eine
+    /// erfundene Karte, nichts lässt sich ablegen, und keine Gratis-Auswertung wird verbraucht.
+    static func demoResult(isShot: Bool, kind: String?) -> Data? {
+        #if DEBUG
+        guard isShot else { return nil }
+        let name = kind == ItemKind.coin.rawValue ? "DemoCoin" : "DemoCard"
+        return Bundle.main.url(forResource: name, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #else
+        return nil
+        #endif
+    }
 
     /// Abbuchungstag des Beispiel-Nutzers im Profil; nur in Testfassungen mit Beispieldaten und Testzugang.
     static var samplePayment: Date? {
@@ -52,7 +71,7 @@ enum ScreenshotSupport {
         return copy
     }
 
-    /// Beispiel-Marktpreis im Vorführmodus; die Quelle heißt sichtbar „Beispiel-Datenbank“.
+    /// Beispiel-Marktpreis auf Bildschirmfotos; die Quelle heißt sichtbar „Beispiel-Datenbank“.
     static var demoQuote: LiveQuote { quote(58, at: .now) }
 
     private static func quote(_ price: Double, at date: Date) -> LiveQuote {

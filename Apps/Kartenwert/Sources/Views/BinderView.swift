@@ -233,6 +233,9 @@ struct BinderView: View {
                     }
                     Text(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
                         .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    ForEach(Valuation.sumNotes(summary), id: \.self) {
+                        Text($0).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    }
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 13, alignment: .top)], alignment: .leading, spacing: 24) {
                     ForEach(coins) { coin in
@@ -308,7 +311,7 @@ struct BinderBook: View {
     private static let headTop: CGFloat = 6, headBottom: CGFloat = 12, headline: CGFloat = 52
 
     var body: some View {
-        let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
+        let sheets = BinderPages.sheets(cards.map(\.binderEntry))
         let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let index = sheets.firstIndex { $0.id == sheetID } ?? 0
         GeometryReader { proxy in
@@ -357,10 +360,10 @@ struct BinderBook: View {
                     ForEach(starts) { start in
                         Button(Self.title(start)) { sheetID = start.id }
                     }
-                } label: { SetTitle(sheet: sheet, cards: cards, isMenu: true) }
+                } label: { SetTitle(sheet: sheet, isMenu: true) }
                     .buttonStyle(.plain)
             } else {
-                SetTitle(sheet: sheet, cards: cards).accessibilityAddTraits(.isHeader)
+                SetTitle(sheet: sheet).accessibilityAddTraits(.isHeader)
             }
         }
         .frame(minHeight: Self.headline)
@@ -370,17 +373,12 @@ struct BinderBook: View {
     /// Erste Seite jedes Sets, in der Reihenfolge des Ordners.
     static func firstSheets(_ sheets: [BinderSheet]) -> [BinderSheet] {
         var seen = Set<String>()
-        return sheets.filter { seen.insert($0.game + "|" + $0.set.lowercased()).inserted }
+        return sheets.filter { seen.insert($0.key).inserted }
     }
 
     static func title(_ sheet: BinderSheet) -> String { sheet.set.isEmpty ? T("binder.noSet") : sheet.set }
 
-    static func progress(_ sheet: BinderSheet, cards: [CollectedCard]) -> String {
-        if let total = sheet.total { return T("binder.progress", sheet.owned, total) }
-        let set = sheet.set.lowercased()
-        let same = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == set }
-        return TN("count.cards", same.count)
-    }
+    static func progress(_ sheet: BinderSheet) -> String { sheet.progress ?? TN("count.cards", sheet.cards) }
 
     /// Ein Set in „Nur meine“: seine erste Ordnerseite und alle eigenen Karten.
     struct OwnSet: Identifiable {
@@ -392,7 +390,7 @@ struct BinderBook: View {
     /// Jedes Set mit seinen eigenen Karten in der Reihenfolge des Ordners, ohne die Lücken.
     static func ownSets(_ sheets: [BinderSheet]) -> [OwnSet] {
         firstSheets(sheets).map { first in
-            let same = sheets.filter { $0.game == first.game && $0.set.lowercased() == first.set.lowercased() }
+            let same = sheets.filter { $0.key == first.key }
             let ids = same.flatMap(\.pockets).compactMap { pocket -> UUID? in
                 if case .card(let id) = pocket { return id }
                 return nil
@@ -454,7 +452,7 @@ struct BinderBook: View {
     /// Seiten desselben Sets, nach Seitenzahl.
     static func pages(of sheet: BinderSheet, in sheets: [BinderSheet]) -> [Int: BinderSheet] {
         var result: [Int: BinderSheet] = [:]
-        for other in sheets where other.game == sheet.game && other.set.lowercased() == sheet.set.lowercased() {
+        for other in sheets where other.key == sheet.key {
             if let page = other.page { result[page] = other }
         }
         return result
@@ -584,11 +582,19 @@ private struct PocketCard: View {
     }
 }
 
+extension BinderSheet {
+    /// „197 von 197 Karten und 1 Sonderkarte“; `nil` ohne gedruckte Set-Größe.
+    var progress: String? {
+        guard let total else { return nil }
+        let text = T("binder.progress", owned, total)
+        return extra > 0 ? TN("binder.extra", extra, text, extra) : text
+    }
+}
+
 /// Name des Sets, darunter klein, wie viele Karten davon da sind. `isMenu`: Antippen wechselt das Set.
 private struct SetTitle: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let sheet: BinderSheet
-    let cards: [CollectedCard]
     var isMenu = false
 
     var body: some View {
@@ -599,7 +605,7 @@ private struct SetTitle: View {
             (isMenu ? name + arrow : name)
                 .lineLimit(isLarge ? nil : 1)
                 .minimumScaleFactor(0.6)
-            Text(BinderBook.progress(sheet, cards: cards))
+            Text(BinderBook.progress(sheet))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
         }
         .foregroundStyle(KWStyle.fg)
@@ -657,7 +663,7 @@ struct OwnCards: View {
     }
 
     var body: some View {
-        let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
+        let sheets = BinderPages.sheets(cards.map(\.binderEntry))
         let byID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let sets = BinderBook.ownSets(sheets)
         GeometryReader { proxy in
@@ -685,7 +691,7 @@ struct OwnCards: View {
     }
 
     private func title(_ sheet: BinderSheet) -> some View {
-        SetTitle(sheet: sheet, cards: cards).accessibilityAddTraits(.isHeader)
+        SetTitle(sheet: sheet).accessibilityAddTraits(.isHeader)
     }
 
     private func grid(_ shown: [CollectedCard], columns: (count: Int, width: CGFloat)) -> some View {

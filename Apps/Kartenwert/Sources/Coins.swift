@@ -26,13 +26,25 @@ struct CoinAnalysis: Codable, Equatable {
     var authenticity: Authenticity
     var searchQuery: String
     var note: String
+    /// Der Nutzer hat die Münze bestätigt, gewählt oder selbst eingetragen (fehlt bei Antworten der Auswertung).
+    var confirmedByUser: Bool?
 
     enum CodingKeys: String, CodingKey {
+        case confirmedByUser = "confirmed_by_user"
         case isCoin = "is_coin", coin, identificationConfidence = "identification_confidence", alternatives, rarity, condition, price
         case gradePrices = "grade_prices", authenticity, searchQuery = "search_query", note
     }
 
     var isUsable: Bool { isCoin && !coin.name.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Steht die Münze fest? Wie bei Karten nur bei „high“ ohne Nachfrage.
+    var isSure: Bool { confirmedByUser == true || Confidence(identificationConfidence) == .high }
+
+    func confirmed() -> CoinAnalysis {
+        var copy = self
+        copy.confirmedByUser = true
+        return copy
+    }
 
     var bestSearchQuery: String {
         let query = searchQuery.trimmingCharacters(in: .whitespaces)
@@ -47,6 +59,7 @@ struct CoinAnalysis: Codable, Equatable {
             copy.searchQuery = ""
             copy.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: price.normalized.currency)
             copy.gradePrices = []
+            copy.confirmedByUser = true
         }
         copy.alternatives = []
         if let grade, CoinCondition.grades.contains(grade) { copy.condition.grade = grade }
@@ -59,7 +72,7 @@ struct CoinAnalysis: Codable, Equatable {
         facts.year = candidate.year
         facts.mintMark = candidate.mintMark
         facts.variant = candidate.variant
-        return with(coin: facts)
+        return with(coin: facts).confirmed()
     }
 }
 
@@ -159,19 +172,25 @@ final class CollectedCoin {
         analysisData.flatMap { try? JSONDecoder().decode(CoinAnalysis.self, from: $0) }
     }
 
-    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze, gilt der eingetragene Preis nicht mehr.
+    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze oder ein anderer Zustand, gilt der eingetragene Preis nicht mehr.
     func update(to changed: CoinAnalysis) {
-        let old = analysis?.coin
-        analysisData = try? JSONEncoder().encode(changed)
+        let stored = analysis, old = stored?.coin
+        analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
         name = changed.coin.name
         country = changed.coin.country
         year = changed.coin.year
         identityConfirmed = true
         if old?.year != changed.coin.year || old?.mintMark != changed.coin.mintMark || old?.country != changed.coin.country
-            || old?.variant != changed.coin.variant {
+            || old?.variant != changed.coin.variant || stored?.condition.grade != changed.condition.grade {
             ownPrice = 0
             ownPriceAt = nil
         }
+    }
+
+    /// Die erkannte Münze stimmt.
+    func confirmIdentity() {
+        if let analysis { analysisData = try? JSONEncoder().encode(analysis.confirmed()) }
+        identityConfirmed = true
     }
 
     func setOwnPrice(_ value: Double, now: Date = .now) {
@@ -188,6 +207,7 @@ extension CollectedCoin: Priced {
     }
     var paidPerPiece: Double { 0 }
     var isOffered: Bool { false }
+    var hasDoubt: Bool { analysis?.authenticity.concerns == true }
 }
 
 enum CoinValuation {
@@ -195,7 +215,7 @@ enum CoinValuation {
 
     /// Suche nach verkauften Münzen (eBay, abgeschlossene Verkäufe).
     static func soldItemsURL(_ analysis: CoinAnalysis) -> URL? {
-        Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery)
+        Shops.ebay().searchURL(for: analysis.bestSearchQuery)
     }
 
     /// Lohnt ein Blick auf echte Verkäufe? (Hinweis in Worten, nie ein Betrag.)

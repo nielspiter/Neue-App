@@ -118,6 +118,8 @@ struct EditionPage: View {
     let options: [EditionOption]
     let photo: UIImage?
     var isCoin = false
+    /// Wie sicher die Auswertung ist; steht leise unter der Frage.
+    var confidence: Confidence = .low
     let onFix: () -> Void
     @State private var answers: [EditionAnswer] = []
     /// Nichts ist vorausgewählt: Der Nutzer vergleicht mit seiner Karte.
@@ -195,11 +197,14 @@ struct EditionPage: View {
             if !answers.isEmpty { backButton }
             if let question {
                 heading(question.text(coin: isCoin))
+                sureText
             } else if let decided {
                 heading(options.count > 1 ? T("choose.found") : T("choose.check"))
+                sureText
                 rowLabel(decided, isOn: true).accessibilityElement(children: .combine)
             } else {
                 heading(pickTitle)
+                sureText
                 let shown = options.filter { remaining.contains($0.id) }
                 if isCoin || typeSize.isAccessibilitySize {
                     VStack(spacing: 12) {
@@ -213,6 +218,19 @@ struct EditionPage: View {
             Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
         }
         .padding(.top, answers.isEmpty ? 24 : 12)
+    }
+
+    private var sureText: some View {
+        Text(Self.sureText(confidence, options: options.count, isCoin: isCoin))
+            .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, -8)
+    }
+
+    /// „Mittel sicher erkannt“. Gibt es keine andere Ausgabe zur Wahl, steht dabei, was zu vergleichen ist.
+    static func sureText(_ confidence: Confidence, options: Int, isCoin: Bool) -> String {
+        let sure = SureLine.text(confidence, isOwn: false)
+        return options > 1 ? sure : sure + ". " + T(isCoin ? "choose.compare.coin" : "choose.compare.card")
     }
 
     private var pickTitle: String {
@@ -481,6 +499,30 @@ struct EditionCards: View {
     /// Nur auf einem Foto, das genau die Karte zeigt, liegt die Nummer im Kartenbild an derselben Stelle.
     static func isCardShaped(_ size: CGSize) -> Bool {
         size.height > 0 && abs(size.width / size.height - cardAspect) < 0.06
+    }
+}
+
+/// Wie sicher die Ausgabe ist: eine leise Zeile unter dem Namen.
+struct SureLine: View {
+    let confidence: Confidence
+    /// Vom Nutzer bestätigt, gewählt oder eingetragen.
+    let isOwn: Bool
+
+    var body: some View {
+        let text = Self.text(confidence, isOwn: isOwn)
+        Text(text)
+            .font(KWStyle.body(13, relativeTo: .footnote, fitting: text)).foregroundStyle(KWStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    static func text(_ confidence: Confidence, isOwn: Bool) -> String {
+        if isOwn { return T("sure.own") }
+        switch confidence {
+        case .high: return T("sure.high")
+        case .medium: return T("sure.medium")
+        case .low: return T("sure.low")
+        }
     }
 }
 

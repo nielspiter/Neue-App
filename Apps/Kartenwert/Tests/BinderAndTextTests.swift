@@ -49,6 +49,45 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(Set(BinderPages.sheets(cards).map(\.id)).count, BinderPages.sheets(cards).count, "Seiten-Kennungen sind eindeutig")
     }
 
+    /// Nummern über der Set-Größe sind Sonderkarten: Sie zählen extra und erzeugen keine Lücken.
+    func testSpecialCardsAreCountedApart() throws {
+        let full = (1...197).map { entry("\($0)/197") }, special = entry("201/197")
+        let sheets = BinderPages.sheets(full + [special])
+        let first = try XCTUnwrap(sheets.first), last = try XCTUnwrap(sheets.last)
+        XCTAssertEqual(first.owned, 197)
+        XCTAssertEqual(first.total, 197)
+        XCTAssertEqual(first.extra, 1)
+        XCTAssertEqual(first.progress, TN("binder.extra", 1, T("binder.progress", 197, 197), 1))
+        XCTAssertEqual(last.pockets, [.card(special.id)] + Array(repeating: .free, count: 8))
+        XCTAssertEqual(last.pageInSet?.page, 23, "197 Nummern brauchen 22 Seiten, die Sonderkarte steckt dahinter")
+        XCTAssertEqual(last.pageInSet?.count, 23)
+        XCTAssertFalse(sheets.flatMap(\.pockets).contains { if case .missing = $0 { return true } else { return false } }, "Dem vollen Set fehlt nichts")
+        let old = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(old, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertEqual(first.progress, "197 von 197 Karten und 1 Sonderkarte")
+        XCTAssertEqual(BinderPages.sheets([entry("5/197")]).first?.progress, "1 von 197 Karten")
+    }
+
+    /// Dasselbe Set auf Deutsch und Englisch steckt in einem Ordner; verschiedene Sets bleiben getrennt.
+    func testOneBinderPerSetInEveryLanguage() {
+        func card(_ set: String, _ number: String, code: String, language: String) -> BinderEntry {
+            BinderEntry(id: UUID(), game: "pokemon", set: set, number: number, code: code, language: language)
+        }
+        let german = card("Obsidianflammen", "125/197", code: "SV03", language: "DE")
+        let german2 = card("Obsidianflammen", "12/197", code: "sv3", language: "DE")
+        let english = card("Obsidian Flames", "26/197", code: "SV3", language: "EN")
+        let sheets = BinderPages.sheets([german, german2, english])
+        XCTAssertEqual(BinderBook.firstSheets(sheets).count, 1)
+        XCTAssertEqual(sheets.first?.set, "Obsidianflammen", "Der häufigste Name steht oben")
+        XCTAssertEqual(sheets.first?.owned, 3)
+        XCTAssertEqual(Set(BinderBook.ownSets(sheets).flatMap(\.ids)), [german.id, german2.id, english.id])
+        XCTAssertEqual(BinderPages.sets([german, card("Obsidian Flames", "26/200", code: "SV3", language: "EN")]).count, 2, "Andere Set-Größe")
+        XCTAssertEqual(BinderPages.sets([german, card("Paradox Rift", "26/197", code: "SV4", language: "EN")]).count, 2, "Anderes Kürzel")
+        XCTAssertEqual(BinderPages.sets([german, card("Obsidian Flames", "26/197", code: "", language: "EN")]).count, 2, "Ohne Kürzel keine Behauptung")
+        XCTAssertEqual(BinderPages.sets([german, card("Promos", "26/197", code: "SV3", language: "DE")]).count, 2, "Gleiche Sprache, anderer Name")
+    }
+
     func testNinePocketsFitOnTheScreen() {
         // Freie Fläche auf iPhone 16 und SE (ohne Kopfzeile und Menüleiste).
         for size in [CGSize(width: 393, height: 649), CGSize(width: 375, height: 533)] {
@@ -115,7 +154,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total", "binder.extra", "value.old", "value.doubt"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }

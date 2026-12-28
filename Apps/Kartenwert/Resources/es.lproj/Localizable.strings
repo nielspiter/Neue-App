@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Estado";
-"fix.footer" = "El cambio se queda en tu iPhone. Si pasa a ser otra edición, el precio anterior ya no vale.";
+"fix.footer" = "El cambio se queda en tu iPhone. Si cambia la edición o el estado, el precio anterior ya no vale.";
 "fix.language" = "Idioma";
 "fix.language.ph" = "p. ej. español";
 "fix.name" = "Nombre";
@@ -531,7 +531,7 @@
 /* tier */
 "tier.bulk.tip" = "Suelta, el envío cuesta más que la carta. Mejor en lote.";
 "tier.medium.tip" = "Suelta deja poco tras envío y comisiones. Es más fácil con cartas de la misma expansión.";
-"tier.valuable.tip" = "Aquí compensa venderla suelta. Hasta entonces, protégela bien.";
+"tier.valuable.tip" = "Venderla suelta puede compensar. Del precio aún se restan comisiones y envío. Hasta entonces, protégela bien.";
 
 /* value */
 "value.badge.done" = "Conseguido";
@@ -600,3 +600,32 @@
 "history.without.one" = "%d pieza sin historial";
 "history.without.few" = "%d piezas sin historial";
 "history.without.other" = "%d piezas sin historial";
+"core.error.notConfigured" = "No es posible en este momento. No se ha enviado nada.";
+"sure.high" = "Reconocida con bastante seguridad";
+"sure.medium" = "Reconocida con cierta seguridad";
+"sure.low" = "Reconocida sin seguridad";
+"sure.own" = "Confirmado por ti";
+"choose.compare.card" = "Compara la expansión y el número con tu carta.";
+"choose.compare.coin" = "Compara el año y la marca de ceca con tu moneda.";
+"result.authenticity.who" = "Una foto no puede aclarar si la carta es auténtica. Puede comprobarlo un servicio de grading o una tienda especializada en cartas.";
+"coin.authenticity.who" = "Una foto no puede aclarar si la moneda es auténtica. Puede comprobarlo una numismática o un perito en monedas.";
+"coin.authenticity.body" = "Algo parece inusual. Compara la moneda con un ejemplar auténtico conocido antes de comprarla o venderla.";
+"listing.doubt" = "Autenticidad sin comprobar: algo parece inusual en la foto.";
+"listing.price.doubt" = "Sin precio sugerido mientras la autenticidad esté por aclarar.";
+"listing.price.each" = "Precio: %@ por unidad";
+"listing.price.label.each" = "Tu precio por carta";
+"bundle.doubt" = "Autenticidad sin comprobar: %@.";
+"value.caveat" = "El precio de mercado no tiene en cuenta el estado.";
+"grading.limits" = "Las comisiones de venta no están restadas. La nota solo se sabe tras la revisión de la carta.";
+"grade.price" = "Si cambia el estado, el precio anterior ya no vale.";
+"result.care" = "Para que conserve su valor";
+"profile.redo" = "Responder de nuevo a las preguntas";
+"binder.extra.one" = "%1$@ y %2$d carta especial";
+"binder.extra.few" = "%1$@ y %2$d cartas especiales";
+"binder.extra.other" = "%1$@ y %2$d cartas especiales";
+"value.old.one" = "En %d pieza, el precio tiene más de dos semanas.";
+"value.old.few" = "En %d piezas, el precio tiene más de dos semanas.";
+"value.old.other" = "En %d piezas, el precio tiene más de dos semanas.";
+"value.doubt.one" = "En %d pieza, la autenticidad está sin comprobar.";
+"value.doubt.few" = "En %d piezas, la autenticidad está sin comprobar.";
+"value.doubt.other" = "En %d piezas, la autenticidad está sin comprobar.";

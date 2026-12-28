@@ -205,7 +205,7 @@
 
 /* fix */
 "fix.condition" = "Zustand";
-"fix.footer" = "Die Änderung bleibt auf deinem iPhone. Wird es eine andere Ausgabe, gilt der alte Preis nicht mehr.";
+"fix.footer" = "Die Änderung bleibt auf deinem iPhone. Ändern sich Ausgabe oder Zustand, gilt der alte Preis nicht mehr.";
 "fix.language" = "Sprache";
 "fix.language.ph" = "z. B. Deutsch";
 "fix.name" = "Name";
@@ -531,7 +531,7 @@
 /* tier */
 "tier.bulk.tip" = "Einzeln kostet der Versand mehr als die Karte. Besser im Paket verkaufen.";
 "tier.medium.tip" = "Einzeln bleibt nach Versand und Gebühren wenig übrig. Mit Karten aus demselben Set geht es leichter.";
-"tier.valuable.tip" = "Einzeln verkaufen lohnt sich hier. Bis dahin gut schützen.";
+"tier.valuable.tip" = "Einzeln verkaufen kann sich lohnen. Vom Preis gehen noch Gebühren und Versand ab. Bis dahin gut schützen.";
 
 /* value */
 "value.badge.done" = "Geschafft";
@@ -600,3 +600,32 @@
 "history.without.one" = "%d Stück ohne Verlauf";
 "history.without.few" = "%d Stück ohne Verlauf";
 "history.without.other" = "%d Stück ohne Verlauf";
+"core.error.notConfigured" = "Zurzeit nicht möglich. Es wurde nichts verschickt.";
+"sure.high" = "Recht sicher erkannt";
+"sure.medium" = "Mittel sicher erkannt";
+"sure.low" = "Unsicher erkannt";
+"sure.own" = "Von dir bestätigt";
+"choose.compare.card" = "Vergleiche Set und Nummer mit deiner Karte.";
+"choose.compare.coin" = "Vergleiche Jahr und Prägezeichen mit deiner Münze.";
+"result.authenticity.who" = "Ob die Karte echt ist, klärt kein Foto. Prüfen kann das ein Grading-Dienst oder ein Fachhändler für Sammelkarten.";
+"coin.authenticity.who" = "Ob die Münze echt ist, klärt kein Foto. Prüfen kann das ein Münzhändler oder ein Gutachter für Münzen.";
+"coin.authenticity.body" = "Etwas wirkt ungewöhnlich. Vergleiche die Münze mit einem sicheren Exemplar, bevor du sie kaufst oder verkaufst.";
+"listing.doubt" = "Echtheit nicht geprüft: Auf dem Foto wirkt etwas ungewöhnlich.";
+"listing.price.doubt" = "Kein Preisvorschlag, solange die Echtheit offen ist.";
+"listing.price.each" = "Preis: %@ je Stück";
+"listing.price.label.each" = "Dein Preis je Karte";
+"bundle.doubt" = "Echtheit nicht geprüft: %@.";
+"value.caveat" = "Der Marktpreis berücksichtigt den Zustand nicht.";
+"grading.limits" = "Verkaufsgebühren sind nicht abgezogen. Welche Note die Karte bekommt, steht erst nach der Prüfung fest.";
+"grade.price" = "Ändert sich der Zustand, gilt der alte Preis nicht mehr.";
+"result.care" = "So bleibt sie wertvoll";
+"profile.redo" = "Fragen neu beantworten";
+"binder.extra.one" = "%1$@ und %2$d Sonderkarte";
+"binder.extra.few" = "%1$@ und %2$d Sonderkarten";
+"binder.extra.other" = "%1$@ und %2$d Sonderkarten";
+"value.old.one" = "Bei %d Stück ist der Preis älter als zwei Wochen.";
+"value.old.few" = "Bei %d Stück ist der Preis älter als zwei Wochen.";
+"value.old.other" = "Bei %d Stück ist der Preis älter als zwei Wochen.";
+"value.doubt.one" = "Bei %d Stück ist die Echtheit nicht geprüft.";
+"value.doubt.few" = "Bei %d Stück ist die Echtheit nicht geprüft.";
+"value.doubt.other" = "Bei %d Stück ist die Echtheit nicht geprüft.";

@@ -19,9 +19,8 @@ struct KartenwertApp: App {
         CoreText.apply(language: AppLang.choice())
         // Die App zeichnet ihre Menüleiste selbst (`KWShell`). Die leere von iOS blitzte sonst auf, bis ein Reiter sie ausgeblendet hat.
         UITabBar.appearance().isHidden = true
-        // Vorführmodus ohne Vermittler: passendes Beispiel für Karte oder Münze.
-        let demoName = UserDefaults.standard.string(forKey: ItemKind.storageKey) == ItemKind.coin.rawValue ? "DemoCoin" : "DemoCard"
-        let demo = Bundle.main.url(forResource: demoName, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Ein Beispiel-Ergebnis gibt es nur für automatische Bildschirmfotos. Ohne eingerichtete Auswertung sagt die App das.
+        let demo = ScreenshotSupport.demoResult(isShot: ScreenshotSupport.isShotScan, kind: UserDefaults.standard.string(forKey: ItemKind.storageKey))
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

@@ -30,7 +30,7 @@ struct CardDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: image, onFix: { showEdit = true })
+                                photo: image, confidence: Confidence(analysis.identificationConfidence), onFix: { showEdit = true })
                         .navigationTitle(T("choose.navTitle"))
                 }
             } else {
@@ -92,7 +92,6 @@ struct CardDetailView: View {
 
     private func apply(_ changed: CardAnalysis) {
         card.update(to: changed)
-        card.game = changed.card.game
         save()
         Task { await refresh() }
     }
@@ -140,6 +139,7 @@ struct CardDetailView: View {
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
+        SureLine(confidence: Confidence(analysis.identificationConfidence), isOwn: analysis.confirmedByUser == true)
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis), size: 64, soldURL: Valuation.soldItemsURL(analysis))
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
@@ -178,7 +178,7 @@ struct CardDetailView: View {
             ConditionNotes(condition: analysis.condition)
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,
-                       tip: Valuation.tier(of: card.priceBasis)?.tip)
+                       tip: Valuation.tip(for: card))
             // Beim Marktpreis steht der Weg zu den Verkäufen schon oben.
             if card.priceBasis.isProven, !Self.isMarket(card.priceBasis), let url = Valuation.soldItemsURL(analysis) {
                 SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10)
@@ -196,6 +196,7 @@ struct CardDetailView: View {
                 }
                 .padding(.top, 10)
             }
+            CareTips(tips: Valuation.careTips(analysis))
             Text([card.gameKind.title, T("detail.added", dateText(card.createdAt))].joined(separator: ", "))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -243,7 +244,7 @@ struct CardDetailView: View {
     }
 
     private func confirm(_ candidate: CardCandidate?) {
-        if let candidate { card.choose(candidate) } else { card.identityConfirmed = true }
+        if let candidate { card.choose(candidate) } else { card.confirmIdentity() }
         save()
         Task { await refresh() }
     }

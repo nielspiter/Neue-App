@@ -20,8 +20,11 @@ struct CardAnalysis: Codable, Equatable {
     var careTips: [String]
     var searchQuery: String
     var note: String
+    /// Der Nutzer hat die Ausgabe bestätigt, gewählt oder selbst eingetragen (fehlt bei Antworten der Auswertung).
+    var confirmedByUser: Bool?
 
     enum CodingKeys: String, CodingKey {
+        case confirmedByUser = "confirmed_by_user"
         case isTradingCard = "is_trading_card", card, identificationConfidence = "identification_confidence", alternatives, otherCards = "other_cards", condition, price
         case markets, bestMarket = "best_market", grading, authenticity, careTips = "care_tips", searchQuery = "search_query", note
     }
@@ -30,12 +33,21 @@ struct CardAnalysis: Codable, Equatable {
     /// Auch Karten im Wert von wenigen Cent sind ein gültiges Ergebnis (wichtig für Sammler).
     var isUsable: Bool { isTradingCard && !card.name.trimmingCharacters(in: .whitespaces).isEmpty }
 
+    /// Steht die Ausgabe fest? Nur bei „high“ ohne Nachfrage; schon „medium“ heißt, dass Set oder Nummer nicht klar lesbar waren.
+    var isSure: Bool { confirmedByUser == true || Confidence(identificationConfidence) == .high }
+
+    func confirmed() -> CardAnalysis {
+        var copy = self
+        copy.confirmedByUser = true
+        return copy
+    }
+
     /// Von Hand geänderte Angaben. Wird aus der Karte eine andere Ausgabe, gilt nichts mehr, was zur alten gehörte.
     func with(facts new: CardFacts, grade: String? = nil) -> CardAnalysis {
         var copy = self
         copy.card = new
         if new.name != card.name, new.nameEn == card.nameEn { copy.card.nameEn = "" }
-        if new.setName != card.setName, new.setCode == card.setCode { copy.card.setCode = "" }
+        if new.setName != card.setName || new.game != card.game, new.setCode == card.setCode { copy.card.setCode = "" }
         if new.setName != card.setName || new.number != card.number {
             if new.rarity == card.rarity { copy.card.rarity = "" }
             if new.year == card.year { copy.card.year = "" }
@@ -45,6 +57,7 @@ struct CardAnalysis: Codable, Equatable {
             copy.markets = []
             copy.grading.gradedValue = 0
             copy.searchQuery = ""
+            copy.confirmedByUser = true
         }
         copy.alternatives = []
         if let grade, CardCondition.grades.contains(grade), grade != condition.safeGrade {
@@ -61,7 +74,7 @@ struct CardAnalysis: Codable, Equatable {
         facts.setName = candidate.setName
         facts.number = candidate.number
         facts.variant = candidate.variant
-        return with(facts: facts)
+        return with(facts: facts).confirmed()
     }
 
     /// Suchbegriff für Marktplatz-Links.
@@ -194,6 +207,9 @@ struct CardCondition: Codable, Equatable {
     /// Ohne sichtbare Spuren; darunter erzielt eine Karte meist weniger als den Marktpreis.
     var isLikeNew: Bool { ["mint", "near_mint"].contains(safeGrade) }
 
+    /// Befunde vom Foto, ohne Beträge.
+    var shownFlaws: [String] { flaws.map { Valuation.remark($0) }.filter { !$0.isEmpty } }
+
     /// Langer Name, z. B. "Near Mint".
     var title: String { T("grade.\(safeGrade)") }
     /// Ein einfaches Wort, z. B. „fast neu“.
@@ -282,6 +298,9 @@ final class CollectedCard {
     var gradedPriceAt: Date?
     /// Gespeicherte Marktpreise je Monat (JSON aus `PricePoint`), für den Wertverlauf.
     var priceHistoryData: Data?
+    /// Kürzel des Sets und Sprache der Karte für die Ordnerseiten; `nil` bei Karten aus älteren Fassungen (`fillBinderKeys`).
+    var printedSetCode: String?
+    var printedLanguage: String?
 
     init(analysis: CardAnalysis, photo: Data?) {
         self.name = analysis.card.name
@@ -291,6 +310,23 @@ final class CollectedCard {
         self.currencyCode = analysis.price.normalized.currency
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        setBinderKeys(analysis.card)
+    }
+
+    private func setBinderKeys(_ facts: CardFacts) {
+        printedSetCode = facts.setCode
+        printedLanguage = KWStyle.languageCode(facts.language)
+    }
+
+    /// Karten aus älteren Fassungen: Kürzel und Sprache einmal aus der gespeicherten Antwort nachtragen.
+    func fillBinderKeys() {
+        guard printedSetCode == nil, let facts = analysis?.card else { return }
+        setBinderKeys(facts)
+    }
+
+    /// Was die Ordnerseiten von der Karte wissen müssen.
+    var binderEntry: BinderEntry {
+        BinderEntry(id: id, game: game, set: setName, number: number, code: printedSetCode ?? "", language: printedLanguage ?? "")
     }
 
     var analysis: CardAnalysis? {
@@ -329,20 +365,25 @@ final class CollectedCard {
         set { priceHistoryData = try? JSONEncoder().encode(newValue) }
     }
 
-    /// Andere Ausgabe gewählt oder Angaben korrigiert (ohne neue Auswertung). Preise der alten Ausgabe fallen weg,
-    /// auch selbst eingetragene; bleibt die Ausgabe gleich (nur Zustand oder Schreibweise), bleibt alles stehen.
+    /// Andere Ausgabe gewählt oder Angaben korrigiert (ohne neue Auswertung). Ändern sich Spiel, Set, Nummer, Ausführung, Sprache oder
+    /// Zustand, fallen alle alten Preise weg, auch selbst eingetragene. Der Verlauf der Marktpreise bleibt nur bei derselben Ausgabe
+    /// stehen; er hängt nicht vom Zustand ab.
     func update(to changed: CardAnalysis) {
-        let old = analysis?.card
-        analysisData = try? JSONEncoder().encode(changed)
+        let old = analysis
+        analysisData = try? JSONEncoder().encode(identityConfirmed ? changed : changed.confirmed())
         name = changed.card.name
+        game = changed.card.game
         setName = changed.card.setName
         number = changed.card.number
+        setBinderKeys(changed.card)
         identityConfirmed = true
+        let new = changed.card
         let sameEdition = old.map {
-            $0.setName == changed.card.setName && $0.number == changed.card.number && $0.variant == changed.card.variant
-                && $0.language == changed.card.language
+            $0.card.game == new.game && $0.card.setName == new.setName && $0.card.number == new.number && $0.card.variant == new.variant
+                && $0.card.language == new.language
         } ?? false
-        if old?.name != changed.card.name || !sameEdition {
+        let sameName = old?.card.name == new.name, sameCondition = old?.condition.safeGrade == changed.condition.safeGrade
+        if !sameName || !sameEdition || !sameCondition {
             marketPrice = 0
             marketLow = 0
             marketHigh = 0
@@ -351,14 +392,20 @@ final class CollectedCard {
             marketCheckedAt = nil
             marketAsOf = nil
             marketTriedAt = nil
-            priceHistoryData = nil
         }
-        if !sameEdition {
+        if !sameName || !sameEdition { priceHistoryData = nil }
+        if !sameEdition || !sameCondition {
             ownPrice = 0
             ownPriceAt = nil
             gradedPrice = 0
             gradedPriceAt = nil
         }
+    }
+
+    /// Die erkannte Ausgabe stimmt. Preise bleiben, wie sie sind.
+    func confirmIdentity() {
+        if let analysis { analysisData = try? JSONEncoder().encode(analysis.confirmed()) }
+        identityConfirmed = true
     }
 
     func choose(_ candidate: CardCandidate) {

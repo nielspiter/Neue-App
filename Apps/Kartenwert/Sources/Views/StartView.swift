@@ -104,6 +104,8 @@ struct StartView: View {
                 quiet(TN("count.pieces", summary.pieceCount) + (hint.map { ". " + $0 } ?? ""))
             }
             if summary.foreignCount > 0 { quiet(TN("value.foreign", summary.foreignCount)) }
+            let notes = Valuation.sumNotes(summary)
+            if !notes.isEmpty { quiet(notes.joined(separator: " ")) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -151,7 +153,7 @@ struct StartView: View {
 
     @ViewBuilder
     private var refreshStep: some View {
-        let stale = Valuation.needsPriceCheck(cards)
+        let stale = Valuation.stalePrices(cards)
         if !stale.isEmpty {
             Button {
                 Task {

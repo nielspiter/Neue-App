@@ -156,13 +156,37 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(Valuation.canAskMarket(card), "Für die neue Ausgabe darf sofort gefragt werden")
     }
 
-    func testChangingOnlyTheConditionKeepsPrices() throws {
+    /// Ein anderer Zustand hat einen anderen Preis: Der alte gilt nicht mehr, nur der Verlauf der Marktpreise bleibt.
+    func testChangingTheConditionDropsTheOldPrices() throws {
         let card = try make(market: 40, own: 55)
+        card.setGradedPrice(120)
         let analysis = try XCTUnwrap(card.analysis)
+        card.update(to: analysis.with(facts: analysis.card, grade: analysis.condition.safeGrade))
+        XCTAssertEqual(card.priceBasis.unit, 55, "Ohne Änderung bleibt der Preis")
         card.update(to: analysis.with(facts: analysis.card, grade: "played"))
         XCTAssertEqual(card.analysis?.condition.grade, "played")
-        XCTAssertEqual(card.priceBasis.unit, 55)
-        XCTAssertEqual(card.liveQuote?.trend, 40)
+        XCTAssertEqual(card.priceBasis, .unknown)
+        XCTAssertNil(card.liveQuote)
+        XCTAssertEqual(card.gradedPrice, 0)
+        XCTAssertEqual(card.priceHistory.count, 1, "Der Marktpreis hängt nicht vom Zustand ab")
+        XCTAssertTrue(Valuation.canAskMarket(card), "Der Marktpreis lässt sich sofort neu holen")
+    }
+
+    /// Spiel, Set und Nummer: Jede einzelne Änderung lässt alle alten Preise verfallen.
+    func testGameSetOrNumberDropTheOldPrices() throws {
+        let changes: [(inout CardFacts) -> Void] = [{ $0.game = "pokemon" }, { $0.setName = "Anderes Set" }, { $0.number = "7/99" }]
+        for change in changes {
+            let card = try make(market: 40, own: 55)
+            card.setGradedPrice(120)
+            let analysis = try XCTUnwrap(card.analysis)
+            var facts = analysis.card
+            change(&facts)
+            card.update(to: analysis.with(facts: facts))
+            XCTAssertEqual(card.priceBasis, .unknown)
+            XCTAssertEqual(card.gradedPrice, 0)
+            XCTAssertTrue(card.priceHistory.isEmpty)
+            XCTAssertEqual(card.game, facts.game, "Das Spiel wird mit übernommen")
+        }
     }
 
     /// Der Zustand ist eine Einschätzung nach dem Foto, bis der Nutzer ihn selbst ändert.

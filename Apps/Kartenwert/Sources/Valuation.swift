@@ -9,6 +9,8 @@ protocol Priced {
     /// Bezahlt je Stück (0 = nicht angegeben).
     var paidPerPiece: Double { get }
     var isOffered: Bool { get }
+    /// Auf dem Foto ist etwas an der Echtheit aufgefallen.
+    var hasDoubt: Bool { get }
 }
 
 extension CollectedCard: Priced {
@@ -16,6 +18,7 @@ extension CollectedCard: Priced {
     var priceBasis: Valuation.PriceBasis { Valuation.basis(of: self) }
     var paidPerPiece: Double { purchasePrice }
     var isOffered: Bool { forTrade }
+    var hasDoubt: Bool { analysis?.authenticity.concerns == true }
 }
 
 /// Rechenlogik rund um Wert, Sammlung und Grading (ohne Oberfläche, damit sie sich gut testen lässt).
@@ -95,20 +98,43 @@ enum Valuation {
         (analysis?.price.normalized.typical ?? 0) >= valuableFrom
     }
 
-    /// Freier Satz der KI. Nennt er einen Betrag, erscheint er nicht: Beträge kommen nur aus belegten Preisen.
+    /// Freier Satz der KI. Nennt er einen Betrag, in Ziffern oder in Worten, erscheint er nicht: Beträge kommen nur aus belegten Preisen.
     static func remark(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let amount = #"\d\s*(€|euro|eur\b|\$|usd|£|gbp|zł|pln|chf)|(€|\$|£|eur|usd|chf)\s*\d"#
-        return trimmed.range(of: amount, options: [.regularExpression, .caseInsensitive]) == nil ? trimmed : ""
+        let found = [amountInDigits, amountInWords].contains { trimmed.range(of: $0, options: [.regularExpression, .caseInsensitive]) != nil }
+        return found ? "" : trimmed
+    }
+
+    private static let amountInDigits = #"\d\s*(€|euro|eur\b|\$|usd|£|gbp|zł|pln|chf|dollar|dólar|franken|pfund\b|pounds?\b)|(€|\$|£|\b(eur|usd|chf|gbp|pln))\s*\d"#
+
+    /// „hundert Euro“, „a few dollars“, „vingt euros“: ein Zahlwort einer der acht Sprachen, höchstens ein Wort dazwischen, dann die Währung.
+    private static let amountInWords: String = {
+        let numbers = [
+            #"\w*(hundert|tausend|zig|ßig)\w*|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|paar|einige|mehrere|wenige"#,
+            #"two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|(twen|thir|for|fif|six|seven|eigh|nine)ty(-\w+)?|hundreds?|thousands?|few|several"#,
+            #"deux|trois|quatre|cinq|sept|huit|neuf|dix|douze|quinze|vingts?|trente|quarante|cinquante|soixante|cents?|mille|quelques|centaines?|dizaines?"#,
+            #"dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|cuarenta|cincuenta|sesenta|cien|cientos?|\w+cientos|mil|unos|varios"#,
+            #"due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|trenta|quaranta|cinquanta|sessanta|\w*cento|\w*mila|alcuni|pochi"#,
+            #"dois|três|quatro|sete|oito|dez|vinte|trinta|quarenta|cinquenta|sessenta|cem|duzentos|trezentos|\w+centos|alguns|poucos|vários"#,
+            #"twee|drie|vijf|zes|zeven|negen|tien|\w*tig|\w*honderd|\w*duizend|enkele|paar"#,
+            #"dwa|trzy|cztery|pięć|sześć|siedem|osiem|dziewięć|dziesięć|\w+dzieścia|\w+dzieści|\w+dziesiąt|sto|dwieście|\w+sta|\w+set|tysiąc\w*|kilka\w*|kilku"#
+        ].joined(separator: "|")
+        let currencies = #"euros?|eur|€|dollars?|dólares|dollari|dolar\w*|franken|francs?|francos|franchi|pfund|pounds?|livres|libras|sterline|funt\w*|złot\w*|zł"#
+        return #"(?<!\w)("# + numbers + #")\s+(\w+\s+)?("# + currencies + #")(?!\w)"#
+    }()
+
+    /// Pflegetipps der Auswertung, höchstens drei, ohne Beträge.
+    static func careTips(_ analysis: CardAnalysis) -> [String] {
+        Array(analysis.careTips.map { remark($0) }.filter { !$0.isEmpty }.prefix(3))
     }
 
     static func soldItemsURL(_ analysis: CardAnalysis) -> URL? {
-        Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery)
+        Shops.ebay().searchURL(for: analysis.bestSearchQuery)
     }
 
     /// Verkaufte Exemplare derselben Karte mit Note.
     static func gradedItemsURL(_ analysis: CardAnalysis) -> URL? {
-        Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery + " PSA")
+        Shops.ebay().searchURL(for: analysis.bestSearchQuery + " PSA")
     }
 
     // MARK: Sammlung
@@ -124,6 +150,9 @@ enum Valuation {
         var pricedCount = 0
         var marketCount = 0
         var foreignCount = 0
+        /// Stücke in der Summe, deren Marktpreis älter als zwei Wochen ist, und solche, bei denen etwas an der Echtheit auffiel.
+        var oldCount = 0
+        var doubtCount = 0
         /// Bezahlt und heutiger Wert derselben Stücke (nur Stücke mit Preis und Kaufpreis).
         var invested: Double = 0
         var investedNow: Double = 0
@@ -153,7 +182,7 @@ enum Valuation {
         cards.map { $0 as any Priced } + coins.map { $0 as any Priced }
     }
 
-    static func summary(of items: [any Priced]) -> Summary {
+    static func summary(of items: [any Priced], now: Date = .now) -> Summary {
         var result = Summary()
         result.currency = mainCurrency(items)
         for item in items {
@@ -170,7 +199,11 @@ enum Valuation {
             let value = unit * Double(count)
             result.value += value
             result.pricedCount += count
-            if case .market = basis { result.marketCount += count }
+            if case .market(_, let quote) = basis {
+                result.marketCount += count
+                if isStale(quote.fetchedAt, now: now) { result.oldCount += count }
+            }
+            if item.hasDoubt { result.doubtCount += count }
             if item.paidPerPiece > 0 {
                 result.invested += item.paidPerPiece * Double(count)
                 result.investedNow += value
@@ -205,6 +238,20 @@ enum Valuation {
     /// Karten mit veraltetem Marktpreis, für die eine Abfrage möglich ist. Eine erfolglose Abfrage zählt auch als Abfrage.
     static func needsPriceCheck(_ cards: [CollectedCard], now: Date = .now) -> [CollectedCard] {
         cards.filter { canAskMarket($0, now: now) && isStale($0.marketTriedAt ?? $0.marketCheckedAt, now: now) }
+    }
+
+    /// Karten, deren vorhandener Marktpreis veraltet ist. Karten, die nie einen hatten, gehören nicht dazu.
+    static func stalePrices(_ cards: [CollectedCard], now: Date = .now) -> [CollectedCard] {
+        needsPriceCheck(cards, now: now).filter { $0.liveQuote != nil && isStale($0.marketCheckedAt, now: now) }
+    }
+
+    /// Was unter einer Summe stehen muss: Zustand nicht eingerechnet, alte Preise, offene Echtheit. Leer, wenn nichts davon zutrifft.
+    static func sumNotes(_ summary: Summary) -> [String] {
+        var notes: [String] = []
+        if summary.marketCount > 0 { notes.append(T("value.caveat")) }
+        if summary.oldCount > 0 { notes.append(TN("value.old", summary.oldCount)) }
+        if summary.doubtCount > 0 { notes.append(TN("value.doubt", summary.doubtCount)) }
+        return notes
     }
 
     /// Jetzt abfragen erlaubt und sinnvoll? Frühestens einen Tag nach der letzten Abfrage.
@@ -344,6 +391,9 @@ enum Valuation {
     /// Ohne Preis keine Einordnung: unbekannt heißt nicht wertlos.
     static func tier(of basis: PriceBasis) -> Tier? { basis.unit.map { tier($0) } }
 
+    /// Rat zum Verkaufen; keiner, solange an der Echtheit etwas offen ist.
+    static func tip(for card: CollectedCard) -> String? { card.hasDoubt ? nil : tier(of: card.priceBasis)?.tip }
+
     /// Die Datenbank trennt nicht nach Sprache; bei einer anderen als der englischen Ausgabe sagt die App das dazu.
     static func languageCaveat(_ card: CardFacts) -> String? {
         let language = KWStyle.languageCode(card.language)
@@ -357,6 +407,18 @@ enum Valuation {
 
     // MARK: Einzel-Inserat
 
+    /// Der Satz unter dem Preisfeld: woher der Vorschlag kommt und was er nicht weiß, oder warum es keinen gibt.
+    static func askingPriceNote(_ card: CollectedCard) -> String {
+        if card.hasDoubt { return T("listing.price.doubt") }
+        switch card.priceBasis {
+        case .market(_, let quote):
+            let isWorn = card.analysis?.condition.isLikeNew == false
+            return T("listing.price.fromMarket", quote.stamp) + " " + T(isWorn ? "live.caveat.condition" : "value.caveat")
+        case .own: return T("listing.price.fromOwn")
+        case .unknown, .open: return T("listing.price.none")
+        }
+    }
+
     /// Text für eine einzelne Karte, nur aus bestätigten Angaben. Ein Preis steht nur drin, wenn der Nutzer ihn einträgt.
     static func singleListing(_ card: CollectedCard, askingPrice: Double? = nil) -> (title: String, text: String) {
         guard let analysis = card.analysis else { return (card.name, card.name) }
@@ -365,31 +427,32 @@ enum Valuation {
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
         var lines = [title]
         lines.append(T("listing.condition", analysis.condition.title, analysis.condition.short))
-        if !analysis.condition.flaws.isEmpty {
-            lines.append(T("listing.flaws", analysis.condition.flaws.joined(separator: ", ")))
-        }
+        let flaws = analysis.condition.shownFlaws
+        if !flaws.isEmpty { lines.append(T("listing.flaws", flaws.joined(separator: ", "))) }
+        if card.hasDoubt { lines.append(T("listing.doubt")) }
         if card.quantity > 1 { lines.append(T("listing.quantity", card.quantity)) }
         if card.storage != "binder" { lines.append(T("listing.storage", T("storage.\(card.storage)"))) }
         if let askingPrice, askingPrice > 0 {
-            lines.append(T("listing.price", valueText(askingPrice, currency: card.currencyCode)))
+            lines.append(T(card.quantity > 1 ? "listing.price.each" : "listing.price", valueText(askingPrice, currency: card.currencyCode)))
         }
         lines.append(T("listing.photos"))
         lines.append(T("listing.private"))
         return (title, lines.joined(separator: "\n"))
     }
 
-    /// Vorschlag für den Preis im Inserat: nur aus einem belegten Preis.
+    /// Vorschlag für den Preis im Inserat: nur aus einem belegten Preis und nie, wenn etwas an der Echtheit auffiel.
     static func suggestedAskingPrice(_ card: CollectedCard) -> Double? {
-        card.priceBasis.unit.map { ($0 * 100).rounded() / 100 }
+        guard !card.hasDoubt else { return nil }
+        return card.priceBasis.unit.map { ($0 * 100).rounded() / 100 }
     }
 
     // MARK: Paket-Inserat
 
     /// Karten fürs Paket: die der Nutzer zum Verkaufen markiert hat, sonst die mit belegtem Preis im Cent-Bereich.
-    /// Karten ohne Preis kommen nie von selbst hinein, sie könnten wertvoll sein.
+    /// Karten ohne Preis oder mit offener Echtheit kommen nie von selbst hinein.
     static func bundleCards(_ cards: [CollectedCard]) -> [CollectedCard] {
         let offered = cards.filter { $0.forTrade && $0.identityConfirmed }
-        return offered.isEmpty ? cards.filter { tier(of: $0.priceBasis) == .bulk } : offered
+        return offered.isEmpty ? cards.filter { tier(of: $0.priceBasis) == .bulk && !$0.hasDoubt } : offered
     }
 
     /// Kurzer Text für ein Paket, ohne Preisversprechen.
@@ -399,6 +462,8 @@ enum Valuation {
         let names = chosen.map(\.name).filter { !$0.isEmpty }.prefix(5)
         var lines = [TN("bundle.title", count, count, games)]
         if !names.isEmpty { lines.append(T("bundle.includes", names.joined(separator: ", "))) }
+        let doubtful = chosen.filter(\.hasDoubt).map(\.name)
+        if !doubtful.isEmpty { lines.append(T("bundle.doubt", doubtful.joined(separator: ", "))) }
         lines.append(T("bundle.condition"))
         return lines.joined(separator: "\n\n")
     }

@@ -125,6 +125,7 @@ struct ValueView: View {
         VStack(alignment: .leading, spacing: 4) {
             if summary.pricedCount > 0 { Text(T("value.sources", summary.marketCount, summary.pricedCount - summary.marketCount)) }
             if summary.foreignCount > 0 { Text(TN("value.foreign", summary.foreignCount)) }
+            ForEach(Valuation.sumNotes(summary), id: \.self) { Text($0) }
         }
         .font(KWStyle.body(13, relativeTo: .footnote, fitting: T("value.sources")))
         .foregroundStyle(KWStyle.mute)
@@ -217,6 +218,12 @@ private struct SalePage: View {
             VStack(alignment: .leading, spacing: 0) {
                 if summary.offeredPricedCount > 0 {
                     BigNumber(text: valueText(shownAmount(summary.offeredValue), currency: summary.currency)).padding(.bottom, 8)
+                    let notes = Valuation.sumNotes(summary)
+                    if !notes.isEmpty {
+                        Text(notes.joined(separator: " ")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, 8)
+                    }
                 }
                 ForEach(offered) { card in
                     NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)

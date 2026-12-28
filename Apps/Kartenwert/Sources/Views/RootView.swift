@@ -80,7 +80,7 @@ struct RootView: View {
             ),
             countsAsScan: { $0.isUsable },
             rejection: { output in
-                output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+                output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: Valuation.remark(output.note).isEmpty ? T("result.none.body") : output.note)
             },
             onClose: { showScan = false }
         ) { scan in
@@ -97,7 +97,7 @@ struct RootView: View {
             ),
             countsAsScan: { $0.isUsable },
             rejection: { output in
-                output.isUsable ? nil : ScanRejection(title: T("coin.none.title"), tip: output.note.isEmpty ? T("coin.none.body") : output.note)
+                output.isUsable ? nil : ScanRejection(title: T("coin.none.title"), tip: Valuation.remark(output.note).isEmpty ? T("coin.none.body") : output.note)
             },
             onClose: { showScan = false }
         ) { scan in
@@ -111,6 +111,9 @@ struct RootView: View {
     private func prepareShots() {
         if let start = ScreenshotSupport.startTab { tab = start }
         ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        // Einmalig für Karten aus älteren Fassungen: Danach findet der Ordner auch Sets mit anderem Sprachnamen zusammen.
+        for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { card.fillBinderKeys() }
+        try? context.save()
         guard let sheet = ScreenshotSupport.sheet else { return }
         shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         shotCoins = (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? []

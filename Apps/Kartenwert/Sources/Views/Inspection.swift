@@ -185,7 +185,7 @@ struct ConditionNotes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("grade.\(condition.safeGrade).help"))
-            ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
+            ForEach(Array(condition.shownFlaws.enumerated()), id: \.offset) { _, flaw in
                 Text(ConditionText.sentence(flaw)).foregroundStyle(KWStyle.fg)
             }
             Text(T("cond.photoNote"))
@@ -326,7 +326,7 @@ struct InspectionPage<Tools: View>: View {
 
     /// Der Befund als Satz; gehört keiner zu diesem Prüfpunkt, die Note. Darunter, was der Zustand heißt.
     private var caption: some View {
-        let flaws = part == InspectionPart.weakest(condition) ? condition.flaws.map(ConditionText.headline).filter { !$0.isEmpty } : []
+        let flaws = part == InspectionPart.weakest(condition) ? condition.shownFlaws.map(ConditionText.headline).filter { !$0.isEmpty } : []
         let title = flaws.first ?? T("inspect.score", part.title, part.score(condition))
         return VStack(alignment: .leading, spacing: 4) {
             Text(title)

@@ -88,7 +88,7 @@ struct GradePage: View {
             VStack(alignment: .leading, spacing: 8) {
                 question
                 ForEach(CardCondition.grades, id: \.self) { option($0) }
-                Text(T("grade.examples"))
+                Text(T("grade.examples") + " " + T("grade.price"))
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -185,12 +185,15 @@ struct CoinEditSheet: View {
 
     @State private var coin: CoinFacts
     @State private var grade: String
+    /// Vorauswahl beim Öffnen: Nur eine echte Änderung des Zustands wird gespeichert.
+    private let shownGrade: String
 
     init(analysis: CoinAnalysis, onSave: @escaping (CoinAnalysis) -> Void) {
         self.analysis = analysis
         self.onSave = onSave
         _coin = State(initialValue: analysis.coin)
-        _grade = State(initialValue: CoinCondition.grades.contains(analysis.condition.grade) ? analysis.condition.grade : "fine")
+        shownGrade = CoinCondition.grades.contains(analysis.condition.grade) ? analysis.condition.grade : "fine"
+        _grade = State(initialValue: shownGrade)
     }
 
     var body: some View {
@@ -216,7 +219,7 @@ struct CoinEditSheet: View {
             .navigationTitle(T("coin.fix.title"))
             .navigationBarTitleDisplayMode(.inline)
             .editToolbar(canSave: !coin.name.trimmingCharacters(in: .whitespaces).isEmpty) {
-                onSave(analysis.with(coin: coin, grade: grade))
+                onSave(analysis.with(coin: coin, grade: grade == shownGrade ? nil : grade))
                 dismiss()
             } cancel: { dismiss() }
         }

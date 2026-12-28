@@ -10,7 +10,7 @@ Regeln für diese Texte:
 - Keine Echtheitsprüfung, keine sichere Grading-Note, keine Kauf- oder Anlageempfehlung.
 - Spielnamen und eBay nur als Sachangabe in der Beschreibung, nie in Name, Untertitel, Stichwörtern oder Bildern.
 - Marktpreise gibt es nur in Euro. Steht das iPhone auf ein Land mit anderer Währung, bekommt die Sammlung sie nicht von selbst;
-  „Preis ohne Foto nachsehen“ zeigt sie trotzdem. Der Verkaufs-Link führt immer zu ebay.de. Beides steht in den Texten.
+  „Preis ohne Foto nachsehen“ zeigt sie trotzdem. Der Verkaufs-Link führt zu eBay im Land des iPhones, ohne eigene Seite nach der Sprache der App, sonst zu ebay.com.
 - Gratis sind 5 Auswertungen insgesamt. Nur Jahres- und Monatsabo. Keine Beträge, solange der Preis nicht in App Store Connect steht.
 
 ## Deutsch
@@ -34,7 +34,7 @@ SO GEHT'S
 PREISE MIT HERKUNFT
 • Für Magic: The Gathering, Pokémon und Yu-Gi-Oh! fragt Valtago freie Karten-Datenbanken nach dem Marktpreis in Euro. Dabei stehen Quelle, Datum und oft ein Link zum Nachsehen.
 • Passt der Preis nicht sicher zu deiner Ausgabe, zeigt die App keinen.
-• Für andere Karten und für Münzen gibt es keinen Marktpreis. „Echte Verkäufe ansehen“ öffnet verkaufte Artikel bei eBay (ebay.de). Was du dort findest, trägst du selbst ein.
+• Für andere Karten und für Münzen gibt es keinen Marktpreis. „Echte Verkäufe ansehen“ öffnet verkaufte Artikel bei eBay. Was du dort findest, trägst du selbst ein.
 • Die KI bestimmt das Stück. Preise kommen nie von ihr.
 
 DEIN ORDNER
@@ -90,7 +90,7 @@ PRICES YOU CAN CHECK
 • For Magic: The Gathering, Pokémon and Yu-Gi-Oh!, Valtago can ask free card databases for the market price. These prices are in euros. If your iPhone is set to the UK, use "Look up a price without a photo" to see them.
 • Source and date are always shown, often with a link.
 • If the price does not clearly match your edition, the app shows none.
-• "See real sales" opens sold items on eBay's German site (ebay.de). Enter what you find yourself.
+• "See real sales" opens sold items on eBay. Enter what you find yourself.
 • The AI identifies the piece. Prices never come from it.
 
 YOUR BINDER
@@ -145,7 +145,7 @@ COMMENT ÇA MARCHE
 DES PRIX VÉRIFIABLES
 • Pour Magic: The Gathering, Pokémon et Yu-Gi-Oh!, Valtago demande le prix du marché en euros à des bases de cartes libres. La source et la date sont indiquées, souvent avec un lien.
 • Si le prix ne correspond pas sûrement à ton édition, l'appli n'en montre pas.
-• Pour les autres cartes et les pièces, il n'y a pas de prix du marché. « Voir de vraies ventes » ouvre les objets vendus sur eBay (ebay.de). Tu saisis toi-même ce que tu y trouves.
+• Pour les autres cartes et les pièces, il n'y a pas de prix du marché. « Voir de vraies ventes » ouvre les objets vendus sur eBay. Tu saisis toi-même ce que tu y trouves.
 • L'IA identifie l'objet. Les prix ne viennent jamais d'elle.
 
 TON CLASSEUR
@@ -200,7 +200,7 @@ ASÍ FUNCIONA
 PRECIOS QUE PUEDES COMPROBAR
 • Para Magic: The Gathering, Pokémon y Yu-Gi-Oh!, Valtago consulta el precio de mercado en euros en bases de datos de cartas libres. Se indican la fuente y la fecha, a menudo con un enlace.
 • Si el precio no corresponde con seguridad a tu edición, la app no muestra ninguno.
-• Para otras cartas y para las monedas no hay precio de mercado. «Ver ventas reales» abre artículos vendidos en eBay (ebay.de). Lo que encuentres lo apuntas tú.
+• Para otras cartas y para las monedas no hay precio de mercado. «Ver ventas reales» abre artículos vendidos en eBay. Lo que encuentres lo apuntas tú.
 • La IA identifica la pieza. Los precios nunca vienen de ella.
 
 TU CARPETA
@@ -255,7 +255,7 @@ COME FUNZIONA
 PREZZI CHE PUOI CONTROLLARE
 • Per Magic: The Gathering, Pokémon e Yu-Gi-Oh!, Valtago chiede il prezzo di mercato in euro a database di carte liberi. Trovi fonte e data, spesso con un link.
 • Se il prezzo non corrisponde con certezza alla tua edizione, l'app non ne mostra nessuno.
-• Per le altre carte e per le monete non c'è un prezzo di mercato. «Vedi vendite reali» apre gli oggetti venduti su eBay (ebay.de). Quello che trovi lo inserisci tu.
+• Per le altre carte e per le monete non c'è un prezzo di mercato. «Vedi vendite reali» apre gli oggetti venduti su eBay. Quello che trovi lo inserisci tu.
 • L'IA riconosce il pezzo. I prezzi non vengono mai dall'IA.
 
 IL TUO RACCOGLITORE
@@ -310,7 +310,7 @@ COMO FUNCIONA
 PREÇOS QUE PODES VERIFICAR
 • Para Magic: The Gathering, Pokémon e Yu-Gi-Oh!, o Valtago pede o preço de mercado em euros a bases de dados de cartas livres. A fonte e a data são indicadas, muitas vezes com uma ligação.
 • Se o preço não corresponder com certeza à tua edição, a app não mostra nenhum.
-• Para outras cartas e para moedas não há preço de mercado. «Ver vendas reais» abre artigos vendidos no eBay (ebay.de). O que encontrares, indicas tu.
+• Para outras cartas e para moedas não há preço de mercado. «Ver vendas reais» abre artigos vendidos no eBay. O que encontrares, indicas tu.
 • A IA identifica a peça. Os preços nunca vêm da IA.
 
 O TEU DOSSIÊ
@@ -365,7 +365,7 @@ ZO WERKT HET
 PRIJZEN DIE JE KUNT NAKIJKEN
 • Voor Magic: The Gathering, Pokémon en Yu-Gi-Oh! vraagt Valtago de marktprijs in euro op bij vrije kaartdatabases. Bron en datum staan erbij, vaak met een link.
 • Past de prijs niet zeker bij jouw editie, dan toont de app er geen.
-• Voor andere kaarten en voor munten is er geen marktprijs. “Echte verkopen bekijken” opent verkochte artikelen op eBay (ebay.de). Wat je daar vindt, vul je zelf in.
+• Voor andere kaarten en voor munten is er geen marktprijs. “Echte verkopen bekijken” opent verkochte artikelen op eBay. Wat je daar vindt, vul je zelf in.
 • De AI herkent het stuk. Prijzen komen nooit van de AI.
 
 JE MAP
@@ -421,7 +421,7 @@ CENY, KTÓRE MOŻESZ SPRAWDZIĆ
 • Dla Magic: The Gathering, Pokémon i Yu-Gi-Oh! Valtago może zapytać wolne bazy kart o cenę rynkową. Te ceny są w euro. Jeśli twój iPhone ma ustawiony region Polska, zobaczysz je przez „Sprawdź cenę bez zdjęcia”.
 • Źródło i data są zawsze podane, często z linkiem.
 • Jeśli cena nie pasuje na pewno do twojego wydania, aplikacja jej nie pokazuje.
-• „Zobacz prawdziwe sprzedaże” otwiera sprzedane przedmioty na niemieckim eBayu (ebay.de). To, co znajdziesz, wpisujesz samodzielnie.
+• „Zobacz prawdziwe sprzedaże” otwiera sprzedane przedmioty na eBayu. To, co znajdziesz, wpisujesz samodzielnie.
 • AI rozpoznaje przedmiot. Ceny nigdy nie pochodzą od AI.
 
 TWÓJ SEGREGATOR
