@@ -37,10 +37,10 @@ struct OutfitResultView: View {
     @State private var wholePhoto = false
     /// Teile, die dieses Ergebnis gerade in den Schrank gelegt hat.
     @State private var added: Set<UUID> = []
-    /// Antworten auf „Ist das dein …?“, je Stelle im Ergebnis.
-    @State private var answers: [Int: OwnAnswer] = [:]
-    /// Beim Speichern noch offen: danach wird zuerst gefragt.
-    @State private var asking: Int?
+    /// „Ist das dein …?“: Antworten und offenes Fenster.
+    @State private var own = OwnQuestions()
+    /// Bisherige Korrekturen und Notizen zu diesem Ergebnis.
+    @State private var memory = Corrections.Memory()
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
     private var shown: OutfitAnalysis { current ?? analysis }
@@ -55,7 +55,10 @@ struct OutfitResultView: View {
         .sheet(isPresented: $showCorrect) {
             CorrectPiecesView(
                 items: shown.items, garments: garments, rerunsLeft: Corrections.maxReruns - reruns, canRerun: !isDemo,
-                onRerun: rerun, onApply: { edits in adopt(Corrections.apply(edits, to: shown)) }
+                onRerun: rerun, onApply: { edits in
+                    memory = memory.adding(edits, original: shown.items, note: "")
+                    adopt(Corrections.apply(edits, to: shown))
+                }
             )
         }
         .confirmationDialog(T("result.leave.title"), isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } },
@@ -67,15 +70,15 @@ struct OutfitResultView: View {
             }
             Button(T("common.cancel"), role: .cancel) { leaving = nil }
         } message: { Text(T("result.leave.body")) }
-        .confirmationDialog(asking.flatMap(question) ?? "", isPresented: Binding { asking != nil } set: { if !$0 { asking = nil } },
+        .confirmationDialog(own.asking.flatMap(question) ?? "", isPresented: Binding { own.asking != nil } set: { if !$0 { own.windowClosed() } },
                             titleVisibility: .visible) {
-            if let index = asking {
+            if let index = own.asking {
                 ForEach(guesses(index).prefix(3)) { garment in
-                    Button(guesses(index).count > 1 ? garment.name : T("own.yes")) { answer(index, .existing(garment.uid), thenSave: true) }
+                    Button(guesses(index).count > 1 ? garment.name : T("own.yes")) { answer(index, .existing(garment.uid), inWindow: true) }
                 }
-                Button(T("own.new")) { answer(index, .new, thenSave: true) }
+                Button(T("own.new")) { answer(index, .new, inWindow: true) }
             }
-            Button(T("common.cancel"), role: .cancel) { asking = nil }
+            Button(T("common.cancel"), role: .cancel) { own.cancel() }
         }
     }
 
@@ -84,7 +87,7 @@ struct OutfitResultView: View {
     /// Das eigene Teil hinter einem erkannten: erst die eigene Antwort, sonst sicher Wiedererkanntes.
     private func owner(_ index: Int) -> Garment? {
         guard shown.items.indices.contains(index) else { return nil }
-        switch answers[index] {
+        switch own.answers[index] {
         case .existing(let id): return garments.first { $0.uid == id }
         case .new: return nil
         case nil: return Wardrobe.match(shown.items[index], in: garments)
@@ -93,7 +96,7 @@ struct OutfitResultView: View {
 
     /// Ähnliche eigene Teile, nach denen noch gefragt werden muss. Beim Kauf ist das Teil neu, da gibt es nichts zu fragen.
     private func guesses(_ index: Int) -> [Garment] {
-        guard mode != .buy, !saved, answers[index] == nil, shown.items.indices.contains(index) else { return [] }
+        guard mode != .buy, !saved, own.answers[index] == nil, shown.items.indices.contains(index) else { return [] }
         return Wardrobe.guesses(shown.items[index], in: garments)
     }
 
@@ -103,14 +106,15 @@ struct OutfitResultView: View {
         return list.count > 1 ? T("own.ask.several", shown.items[index].name) : T("own.ask", first.name)
     }
 
-    private func answer(_ index: Int, _ choice: OwnAnswer, thenSave: Bool = false) {
+    private func answer(_ index: Int, _ choice: OwnAnswer, inWindow: Bool = false) {
         Haptics.tick()
-        answers[index] = choice
+        var goesOn = false
+        if inWindow { goesOn = own.answerInWindow(index, choice) } else { own.answerInRow(index, choice) }
         // Outfit: zählt als getragen. Einzelteil: nur ein wirklich neues kommt dazu.
         let isNew = choice == .new
         if isPiece && !isNew { selected.remove(index) } else { selected.insert(index) }
-        guard thenSave else { return }
-        asking = nil
+        // Weiter geht es nur, wenn vorher „Speichern“ getippt wurde.
+        guard goesOn else { return }
         Task { @MainActor in
             // Erst die eine Frage schließen, dann die nächste zeigen oder speichern.
             try? await Task.sleep(nanoseconds: 400_000_000)
@@ -159,8 +163,8 @@ struct OutfitResultView: View {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(height: 300).frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(T("result.none.title")).font(Face.title).foregroundStyle(Tone.ink).padding(.top, 10)
-                Text(shown.note.isEmpty ? T("result.none.body") : shown.note).font(Face.body).foregroundStyle(Tone.muted)
+                Text(shown.noneTitle).font(Face.title).foregroundStyle(Tone.ink).padding(.top, 10)
+                Text(shown.noneBody).font(Face.body).foregroundStyle(Tone.muted)
                 Text(T("result.none.free")).font(Face.small).foregroundStyle(Tone.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -349,7 +353,7 @@ struct OutfitResultView: View {
         return Button {
             guard !saved, !saving else { return }
             // Erst klären, ob es das eigene Teil ist: Sonst entstünde ein doppeltes.
-            if isOpen { asking = index; return }
+            if isOpen { own.openFromRow(index); return }
             Haptics.tick()
             if on { selected.remove(index) } else { selected.insert(index) }
         } label: {
@@ -415,11 +419,12 @@ struct OutfitResultView: View {
     private func rerun(_ edits: [PieceEdit], _ note: String) async -> String? {
         let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
         guard reruns < Corrections.maxReruns, !jpegs.isEmpty else { return T("correct.failed") }
-        let request = Corrections.rerunRequest(requestContext, analysis: shown, edits: edits, note: note)
+        let request = Corrections.rerunRequest(requestContext, analysis: shown, edits: edits, note: note, memory: memory)
         do {
             let fresh = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
             guard fresh.isUsable else { return T("correct.failed") }
             reruns += 1
+            memory = memory.adding(edits, original: shown.items, note: note)
             adopt(fresh)
             return nil
         } catch {
@@ -431,7 +436,7 @@ struct OutfitResultView: View {
     private func askFollowUp(_ question: String) async -> Result<String, FollowUpSection.FollowUpError> {
         let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
         guard questions < Corrections.maxQuestions, !jpegs.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
-        let request = Corrections.questionRequest(requestContext, analysis: shown, question: question)
+        let request = Corrections.questionRequest(requestContext, analysis: shown, question: question, memory: memory)
         do {
             let reply = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
             let answer = (reply.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -446,7 +451,7 @@ struct OutfitResultView: View {
     private func adopt(_ fresh: OutfitAnalysis) {
         Haptics.success()
         withAnimation(.snappy) { current = fresh }
-        answers = [:]
+        own.reset()
         prepared = false
         prepare()
     }
@@ -463,10 +468,7 @@ struct OutfitResultView: View {
     private func save() async {
         guard !saving, !saved else { return }
         // Nichts still doppelt anlegen und nichts still weglassen: Offene Fragen kommen zuerst.
-        if let open = shown.items.indices.first(where: { !guesses($0).isEmpty }) {
-            asking = open
-            return
-        }
+        guard own.pressSave(firstOpen: shown.items.indices.first { !guesses($0).isEmpty }) else { return }
         saving = true
         // Ein einzelnes Teil kommt freigestellt in den Schrank; ein Foto mit mehreren Teilen taugt nicht als Bild eines Teils.
         let single = isPiece && shown.items.count == 1
@@ -501,9 +503,6 @@ struct OutfitResultView: View {
         withAnimation(.snappy) { saved = true }
     }
 }
-
-/// Antwort auf „Ist das dein …?“.
-enum OwnAnswer: Equatable { case existing(UUID), new }
 
 /// Was beim Speichern vorausgewählt ist.
 enum SavePlan {

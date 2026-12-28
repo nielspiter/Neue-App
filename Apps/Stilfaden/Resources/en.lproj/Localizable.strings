@@ -264,6 +264,7 @@
 "only.top" = "your only top";
 "own.ask" = "Is this your item “%@”?";
 "own.ask.several" = "Is “%@” already in your closet?";
+"own.fit.weather" = "Not really made for today’s weather.";
 "own.new" = "No, it is new";
 "own.pick" = "Yes, choose it";
 "own.yes" = "Yes, that is it";
@@ -380,6 +381,8 @@
 "result.save.piece" = "Add to closet";
 "result.saved" = "Saved, continue";
 "result.saved.piece" = "See in closet";
+"result.several.body" = "Photograph just one person, so it is clear which outfit is meant.";
+"result.several.title" = "Several people in the photo";
 "result.share" = "Share";
 "result.share.footer" = "Clothing advice from Stilfaden";
 "result.share.tip" = "Tip: %@";
@@ -466,6 +469,8 @@
 "today.empty.title" = "Put a few items in your closet";
 "today.gap.coat" = "A jacket is missing. There is none in your closet yet.";
 "today.gap.shoes" = "Shoes are missing. None in your closet fit yet.";
+"today.idea" = "%d new outfits would be possible here with an item like “%@”. You may already have one.";
+"today.idea.one" = "%d new outfit would be possible here with an item like “%@”. You may already have one.";
 "today.keep" = "Keep this outfit";
 "today.kept" = "Kept. You will find it under “Build an outfit”.";
 "today.looks" = "Checked outfits";
@@ -516,6 +521,7 @@
 "warmth.warm" = "Warm";
 "weather.ask" = "Is “%@” still right today?";
 "weather.ask.change" = "Change weather";
+"weather.ask.first" = "What is the weather like today?";
 "weather.ask.yes" = "Yes, it is";
 "weather.cold" = "Cold";
 "weather.mild" = "Mild";

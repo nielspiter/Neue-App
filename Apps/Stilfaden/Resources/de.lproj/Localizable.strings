@@ -264,6 +264,7 @@
 "only.top" = "dein einziges Oberteil";
 "own.ask" = "Ist das dein Teil „%@“?";
 "own.ask.several" = "Hast du „%@“ schon im Schrank?";
+"own.fit.weather" = "Für das heutige Wetter ist das eher nicht gemacht.";
 "own.new" = "Nein, neu";
 "own.pick" = "Ja, auswählen";
 "own.yes" = "Ja, das ist es";
@@ -380,6 +381,8 @@
 "result.save.piece" = "In den Schrank";
 "result.saved" = "Gespeichert, weiter";
 "result.saved.piece" = "Im Schrank ansehen";
+"result.several.body" = "Fotografiere nur eine Person, dann ist klar, um welches Outfit es geht.";
+"result.several.title" = "Mehrere Personen im Bild";
 "result.share" = "Teilen";
 "result.share.footer" = "Rat zur Kleidung von Stilfaden";
 "result.share.tip" = "Tipp: %@";
@@ -466,6 +469,8 @@
 "today.empty.title" = "Leg ein paar Teile in den Schrank";
 "today.gap.coat" = "Dazu fehlt eine Jacke. Im Schrank ist noch keine.";
 "today.gap.shoes" = "Dazu fehlen Schuhe. Im Schrank sind noch keine passenden.";
+"today.idea" = "%d neue Kombis gäbe es hier mit einem Teil wie „%@“. Vielleicht hast du so eines schon.";
+"today.idea.one" = "%d neue Kombi gäbe es hier mit einem Teil wie „%@“. Vielleicht hast du so eines schon.";
 "today.keep" = "Kombi behalten";
 "today.kept" = "Behalten. Du findest sie unter „Kombi bauen“.";
 "today.looks" = "Geprüfte Outfits";
@@ -516,6 +521,7 @@
 "warmth.warm" = "Warm";
 "weather.ask" = "Passt „%@“ heute noch?";
 "weather.ask.change" = "Wetter ändern";
+"weather.ask.first" = "Wie ist das Wetter heute?";
 "weather.ask.yes" = "Ja, passt";
 "weather.cold" = "Kalt";
 "weather.mild" = "Mild";

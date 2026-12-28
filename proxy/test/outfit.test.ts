@@ -85,3 +85,17 @@ test("outfit: several people, children and questions about the body have clear r
     assert.match(system, /you only talk about clothes/);
   }
 });
+
+test("outfit: several people without a main subject are told apart from a photo without clothes", () => {
+  const schema = recipe.schema as { properties: Record<string, unknown>; required: string[] };
+  assert.ok(schema.properties.several_people);
+  assert.ok(schema.required.includes("several_people"));
+  assert.match(recipe.system("de"), /is_clothing false and several_people true/);
+});
+
+test("outfit: a follow-up question carries earlier corrections and notes", () => {
+  const text = recipe.userText({ question: "Welche Schuhe?", corrections: "The piece you called Hemd is: Bluse, top, Weiß", note: "Es ist eine Hochzeit" }, "de");
+  assert.match(text, /follow-up question: "Welche Schuhe\?"/);
+  assert.match(text, /The piece you called Hemd is: Bluse/);
+  assert.match(text, /"Es ist eine Hochzeit"/);
+});

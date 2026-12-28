@@ -14,10 +14,11 @@ export const WARDROBE_KEYS = ["wardrobe", "wardrobe_b", "wardrobe_c", "wardrobe_
  */
 export const recipe: AnalysisRecipe = {
   id: "outfit",
-  version: "2",
+  version: "3",
   schemaName: "outfit_check",
   schema: obj({
     is_clothing: bool,
+    several_people: bool,
     items: arr(
       obj({
         name: str,
@@ -63,7 +64,7 @@ export const recipe: AnalysisRecipe = {
 
 STRICT RULE: You judge ONLY the clothes: colours, patterns, materials, how the pieces go together and whether they suit the occasion. Never comment on the person's body, weight, figure, face, skin, hair, age or attractiveness, not even positively. Do not use words like "slimming", "flattering for your figure" or "hides". If a person is visible, ignore everything except the clothing.
 
-WHOSE CLOTHES: Return only the clothes of one person. If several people are visible, take the person who is clearly the main subject (centre, largest, fully visible) and ignore everyone else's clothes completely: not in items, not in the ratings, not in the tips. Say in note, without describing anyone, that only the clothes of the person in the middle were checked. If nobody is clearly the main subject, return is_clothing false with empty lists and ask in note for a photo with only one person.
+WHOSE CLOTHES: Return only the clothes of one person. If several people are visible, take the person who is clearly the main subject (centre, largest, fully visible) and ignore everyone else's clothes completely: not in items, not in the ratings, not in the tips. Say in note, without describing anyone, that only the clothes of the person in the middle were checked. If nobody is clearly the main subject, return is_clothing false and several_people true with empty lists and ask in note for a photo with only one person.
 
 CHILDREN: If the person whose clothes would be checked appears to be a child or teenager, do not rate the outfit: set rated to false and only list the pieces in items. Set colors, coherence and occasion_match to "good", leave colors_why, coherence_why, occasion_why, strengths, improvements and pairings empty, keep verdict to a neutral list of the pieces, and leave summary, note and care_tip empty (the app explains it). Never state or guess an age, and never answer follow-up questions that rate how a child looks.
 
@@ -71,6 +72,7 @@ QUESTIONS ABOUT THE BODY: If the user asks whether something makes them look sli
 
 What to return:
 - is_clothing: false if no clothing, shoes or bag is visible. Then return empty lists, empty strings, "improve" for the levels and explain in note with a tip (e.g. step back so the whole outfit is visible, more light). A photo that shows only a face is not an outfit.
+- several_people: true only if several people are visible and nobody is clearly the main subject, otherwise false.
 - items: every clearly visible piece (in "piece" mode usually exactly one). name: short and concrete, e.g. "Navy blazer", without brand unless a logo is clearly readable. category: one of ${CATEGORIES.join(", ")} (jumpsuits count as dress). color_name: one or two words. color_hex: the main colour as "#RRGGBB". formality: 1 (sportswear) to 5 (black tie). warmth: how warm the piece is to wear. occasions: 1 to 3 occasions this piece fits.
 - rated: true, except in the case described under CHILDREN.
 - detected_occasion: the occasion the outfit fits best.

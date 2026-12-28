@@ -295,7 +295,8 @@ extension Wardrobe {
 
     /// Weitere Teile und Zustände für einzelne Fotos, durch Doppelpunkt getrennt (`-seedExtra coat:shoes:own`):
     /// `coat`, `shoes`, `whiteshirt`, `bag` (gleiche Art wie das Kauf-Beispiel), `backpack` (nur gleiche Farbe),
-    /// `own` (eigene Kombi ohne Jacke und Schuhe statt der geplanten), `oldweather` (Wetter von vorgestern).
+    /// `own` (eigene Kombi ohne Jacke und Schuhe statt der geplanten), `oldweather` (Wetter von vorgestern),
+    /// `noweather` (Wetter nie gewählt), `owncoat` (eigene Kombi mit Mantel), `small` (nur ein Oberteil, eine Hose, ein Paar Schuhe).
     static func seedExtras(_ list: String, context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now) {
         let wanted = Set(list.split(separator: ":").map(String.init))
         func add(_ key: String, _ category: GarmentCategory, _ hex: String, _ formality: Int, _ warmth: Warmth) {
@@ -316,10 +317,40 @@ extension Wardrobe {
             PlanStore.set([], for: now, defaults: defaults)
             OwnOutfits.add(ids, defaults: defaults)
         }
+        // Eine eigene Kombi mit Mantel: passt bei Wärme nicht und bleibt trotzdem tragbar.
+        if wanted.contains("owncoat") {
+            let all = (try? context.fetch(FetchDescriptor<Garment>(sortBy: [SortDescriptor(\.name)]))) ?? []
+            let ids = [GarmentCategory.top, .bottom, .outerwear].compactMap { kind in all.first { $0.category == kind }?.uid }
+            OwnOutfits.add(ids, defaults: defaults)
+        }
+        // Kleiner Schrank: nur ein Oberteil, eine Hose, ein Paar Schuhe.
+        if wanted.contains("small") {
+            let all = (try? context.fetch(FetchDescriptor<Garment>(sortBy: [SortDescriptor(\.name)]))) ?? []
+            var kept = Set<GarmentCategory>()
+            for garment in all {
+                let stays = [.top, .bottom, .shoes].contains(garment.category) && kept.insert(garment.category).inserted
+                if !stays { context.delete(garment) }
+            }
+            PlanStore.set([], for: now, defaults: defaults)
+        }
+        if wanted.contains("noweather") { defaults.removeObject(forKey: DayChoice.weatherDayKey) }
         if wanted.contains("oldweather") { defaults.set(now.timeIntervalSince1970 - 3 * 86_400, forKey: DayChoice.weatherDayKey) }
         try? context.save()
     }
     #endif
+}
+
+/// Nur für automatische Bildschirmfotos (`-shotResult several`): das Ergebnis bei mehreren Personen ohne Hauptperson.
+enum DemoSeveral {
+    static func shown(_ output: OutfitAnalysis, image: UIImage, isDemo: Bool) -> (image: UIImage, analysis: OutfitAnalysis)? {
+        guard isDemo, UserDefaults.standard.string(forKey: "shotResult") == "several" else { return nil }
+        var analysis = output
+        analysis.isClothing = false
+        analysis.items = []
+        analysis.note = ""
+        analysis.severalPeople = true
+        return (image, analysis)
+    }
 }
 
 /// Beispiel für „Vor dem Kauf“, solange kein Dienst antwortet (nur Testfassungen): eine Handtasche aus dem Laden.

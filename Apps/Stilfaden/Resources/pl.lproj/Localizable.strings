@@ -264,6 +264,7 @@
 "only.top" = "Twoja jedyna góra";
 "own.ask" = "Czy to Twoja rzecz „%@”?";
 "own.ask.several" = "Czy masz już „%@” w szafie?";
+"own.fit.weather" = "Raczej nie na dzisiejszą pogodę.";
 "own.new" = "Nie, nowa";
 "own.pick" = "Tak, wybierz";
 "own.yes" = "Tak, to ta rzecz";
@@ -380,6 +381,8 @@
 "result.save.piece" = "Do szafy";
 "result.saved" = "Zapisano, dalej";
 "result.saved.piece" = "Zobacz w szafie";
+"result.several.body" = "Sfotografuj tylko jedną osobę, wtedy wiadomo, o który strój chodzi.";
+"result.several.title" = "Kilka osób na zdjęciu";
 "result.share" = "Udostępnij";
 "result.share.footer" = "Rada o ubraniach od Stilfaden";
 "result.share.tip" = "Wskazówka: %@";
@@ -466,6 +469,8 @@
 "today.empty.title" = "Włóż kilka rzeczy do szafy";
 "today.gap.coat" = "Brakuje kurtki. W szafie nie ma jeszcze żadnej.";
 "today.gap.shoes" = "Brakuje butów. W szafie nie ma jeszcze pasujących.";
+"today.idea" = "Nowe zestawy możliwe dzięki rzeczy takiej jak ta: %d. Przykład: „%@”. Może już taką masz.";
+"today.idea.one" = "%d nowy zestaw możliwy dzięki takiej rzeczy jak „%@”. Może już taką masz.";
 "today.keep" = "Zachowaj zestaw";
 "today.kept" = "Zachowano. Znajdziesz go w „Ułóż zestaw”.";
 "today.looks" = "Sprawdzone stroje";
@@ -516,6 +521,7 @@
 "warmth.warm" = "Ciepłe";
 "weather.ask" = "Czy „%@” nadal dziś pasuje?";
 "weather.ask.change" = "Zmień pogodę";
+"weather.ask.first" = "Jaka jest dziś pogoda?";
 "weather.ask.yes" = "Tak, pasuje";
 "weather.cold" = "Zimno";
 "weather.mild" = "Umiarkowanie";

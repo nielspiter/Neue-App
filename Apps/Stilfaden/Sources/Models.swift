@@ -22,15 +22,21 @@ struct OutfitAnalysis: Codable, Equatable {
     var userSentence: String?
     /// `false` bei Kindern: Dann gibt es nur die Teile, keine Bewertung. Fehlt bei älteren Ergebnissen.
     var rated: Bool?
+    /// Mehrere Personen ohne klare Hauptperson: Dann fehlt nicht die Kleidung, sondern ein Foto mit nur einer. Fehlt bei älteren Ergebnissen.
+    var severalPeople: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case userSentence = "user_sentence", rated
+        case userSentence = "user_sentence", rated, severalPeople = "several_people"
         case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
         case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check", answer
     }
 
     var isUsable: Bool { isClothing && !items.isEmpty }
     var isRated: Bool { rated != false }
+
+    /// Überschrift und Satz, wenn nichts ausgewertet wurde.
+    var noneTitle: String { severalPeople == true ? T("result.several.title") : T("result.none.title") }
+    var noneBody: String { note.isEmpty ? (severalPeople == true ? T("result.several.body") : T("result.none.body")) : note }
 }
 
 struct DetectedItem: Codable, Equatable, Hashable {
@@ -75,7 +81,8 @@ struct DetectedItem: Codable, Equatable, Hashable {
         PlannerPiece(id: UUID(), category: garmentCategory, hex: colorHex, formality: min(max(formality, 1), 5),
                      warmth: Warmth(rawValue: warmth) ?? .medium, occasions: Set(occasions.compactMap(Occasion.init(rawValue:))),
                      wearCount: 0, lastWorn: nil, addedAt: .now,
-                     kind: PieceKind.of(category: garmentCategory, name: name, warmth: Warmth(rawValue: warmth) ?? .medium, formality: formality))
+                     kind: PieceKind.of(category: garmentCategory, name: name, warmth: Warmth(rawValue: warmth) ?? .medium, formality: formality),
+                     families: PieceKind.families(category: garmentCategory, name: name))
     }
 }
 
@@ -332,7 +339,8 @@ final class Garment {
     var piece: PlannerPiece {
         PlannerPiece(id: uid, category: category, hex: colorHex, formality: formality, warmth: warmth,
                      occasions: occasions, wearCount: wearCount, lastWorn: lastWorn, addedAt: addedAt,
-                     kind: PieceKind.of(category: category, name: name, warmth: warmth, formality: formality))
+                     kind: PieceKind.of(category: category, name: name, warmth: warmth, formality: formality),
+                     families: PieceKind.families(category: category, name: name))
     }
 }
 

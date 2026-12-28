@@ -13,6 +13,8 @@ struct PlannerPiece: Equatable, Identifiable {
     var addedAt: Date
     /// Genaue Art aus dem Namen („Rock“, „Blazer“, „Gürtel“), nil wenn der Name sie nicht verrät (`PieceKind`).
     var kind: String?
+    /// Was es dem Namen nach sein kann, nur für die Nachfrage „Ist das dein …?“ (`PieceKind.families`). Leer = der Name verrät es nicht.
+    var families: Set<String> = []
 }
 
 /// Ein Vorschlag für heute.
@@ -499,6 +501,11 @@ struct StarterPiece: Hashable, Identifiable {
 
     var cut: GarmentCut { GarmentCut.best(category: category, name: T(key), warmth: warmth, formality: formality) }
 
+    var piece: PlannerPiece {
+        PlannerPiece(id: UUID(), category: category, hex: hex, formality: formality, warmth: warmth, occasions: Set(occasions), wearCount: 0,
+                     lastWorn: nil, addedAt: .now, kind: PieceKind.of(category: category, name: T(key), warmth: warmth, formality: formality))
+    }
+
     /// Wie viele Kombis aus einer Auswahl werden: jedes Oberteil mit jeder Hose, dazu jedes Kleid für sich.
     static func outfits(_ pieces: [StarterPiece]) -> Int {
         func count(_ category: GarmentCategory) -> Int { pieces.filter { $0.category == category }.count }
@@ -666,11 +673,74 @@ enum TodayList {
         return list.firstIndex { Set($0.pieces.map(\.id)) == shown } ?? 0
     }
 
-    /// Eine eigene Kombi erscheint nur, wenn sie zum Wetter und zum Anlass passt und nicht gerade erst getragen wurde.
+    /// Eine eigene Kombi erscheint hier, wenn das Wetter passt, sie nicht gerade erst getragen wurde und mindestens ein Hauptteil zum
+    /// Anlass gehört: Sie ist Absicht, strenger sind nur die Vorschläge der App. Alle anderen stehen unter „Deine Kombis“.
     static func fits(_ item: OutfitSuggestion, occasion: Occasion, weather: Weather, now: Date) -> Bool {
         guard item.pieces.allSatisfy({ OutfitPlanner.allowed($0, weather: weather) }) else { return false }
         guard !item.pieces.contains(where: { OutfitPlanner.isMain($0) && OutfitPlanner.recentlyWorn($0, now: now) }) else { return false }
-        return item.pieces.allSatisfy { !OutfitPlanner.isMain($0) || OutfitPlanner.suits($0, occasion: occasion) }
+        let mains = item.pieces.filter { OutfitPlanner.isMain($0) }
+        return mains.isEmpty || mains.contains { OutfitPlanner.suits($0, occasion: occasion) }
+    }
+}
+
+/// Hinweis an einer selbst gebauten Kombi, die heute nicht ganz passt. Sie bleibt trotzdem tragbar.
+enum OwnFit: Equatable {
+    case weather, occasion
+
+    static func hint(_ pieces: [PlannerPiece], occasion: Occasion, weather: Weather) -> OwnFit? {
+        if pieces.contains(where: { !OutfitPlanner.allowed($0, weather: weather) }) || OutfitPlanner.strains(pieces, weather: weather) > 0 {
+            return .weather
+        }
+        return pieces.allSatisfy { OutfitPlanner.suits($0, occasion: occasion) } ? nil : .occasion
+    }
+}
+
+/// Kleiner Schrank: Welches eine Grundteil ergäbe mit den eigenen Teilen am meisten neue Kombis für diesen Anlass und dieses Wetter?
+/// Nur Art und Farbe, keine Marke, kein Laden.
+enum OneMorePiece {
+    struct Idea: Equatable {
+        /// Textschlüssel des Grundteils (`StarterPiece.key`).
+        let key: String
+        let outfits: Int
+    }
+
+    /// Nur wenn die App selbst höchstens eine Kombi (dieselben Hauptteile zählen einmal) vorschlagen kann.
+    static func idea(for closet: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date = .now) -> Idea? {
+        let shown = OutfitPlanner.suggest(from: closet, occasion: occasion, weather: weather, now: now, strict: true)
+        guard Set(shown.map { Set($0.pieces.filter { OutfitPlanner.isMain($0) }.map(\.id)) }).count == 1 else { return nil }
+        func fits(_ piece: PlannerPiece) -> Bool {
+            OutfitPlanner.allowed(piece, weather: weather) && OutfitPlanner.suits(piece, occasion: occasion)
+        }
+        let mine = closet.filter(fits)
+        var best: Idea?
+        for starter in StarterPiece.all {
+            let piece = starter.piece
+            // Was schon da ist, wird nicht noch einmal genannt.
+            guard OutfitPlanner.isMain(piece), fits(piece), ClosetMatch.check(piece, closet: closet).similar.isEmpty else { continue }
+            let count: Int
+            if piece.category == .dress {
+                count = 1
+            } else {
+                let partner: GarmentCategory = piece.category == .top ? .bottom : .top
+                count = mine.filter {
+                    $0.category == partner && ClosetMatch.goes([piece, $0]) && OutfitPlanner.strains([piece, $0], weather: weather) == 0
+                }.count
+            }
+            if count > (best?.outfits ?? 0) { best = Idea(key: starter.key, outfits: count) }
+        }
+        return best
+    }
+}
+
+/// Was im Kopf von „Heute“ unter dem Wetter steht: eine Meldung geht vor, dann die Wetterfrage, sonst der Satz zur Kombi.
+enum TodayHead: Equatable {
+    case note(String), firstWeather, weather, caption
+
+    /// `stamp`: wann das Wetter zuletzt gewählt wurde, 0 = noch nie. Dann wird offen gefragt, statt eine Wahl zu unterstellen.
+    static func choose(note: String?, weatherStamp stamp: Double, isOld: Bool) -> TodayHead {
+        if let note { return .note(note) }
+        if stamp <= 0 { return .firstWeather }
+        return isOld ? .weather : .caption
     }
 }
 

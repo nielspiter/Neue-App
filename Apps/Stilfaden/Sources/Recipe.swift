@@ -100,10 +100,10 @@ enum AppRecipe {
                 : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            // Steht im Zustimmungs-Bildschirm vor dem ersten Senden.
             extraShots: isPiece
                 ? [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))]
                 : [ExtraShot(title: T("scan.extra.shoes"), hint: T("scan.extra.shoes.hint"))],
+            // Steht im Zustimmungs-Bildschirm vor dem ersten Senden.
             consentNote: T("consent.face"),
             context: {
                 var context: [String: String] = ["mode": modeName, "occasion": occasion.rawValue, "weather": weather.rawValue]

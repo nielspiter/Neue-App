@@ -70,6 +70,43 @@ enum PieceKind {
         }
     }
 
+    /// Was ein Teil dem Namen nach sein kann. Gröber als `of`: „Hose“ und „Stoffhose“ sind beide lange Hosen, „Stiefel“ und
+    /// „Stiefeletten“ beide Stiefel, ein Poloshirt kann als T-Shirt oder als Hemd gelesen werden. Leer, wenn der Name nichts verrät.
+    static func families(category: GarmentCategory, name: String) -> Set<String> {
+        let text = name.lowercased()
+        func has(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
+        // Derselbe Schnitt bei gegensätzlicher Wärme und Schick-Stufe heißt: Er kommt aus dem Namen, nicht aus der Annahme.
+        let low = GarmentCut.best(category: category, name: name, warmth: .light, formality: 1)
+        let high = GarmentCut.best(category: category, name: name, warmth: .warm, formality: 5)
+        let named = low == high ? low : nil
+        func kind() -> String? { of(category: category, name: name, warmth: .medium, formality: 3) }
+        switch category {
+        case .top:
+            if has(["polo"]) { return ["tee", "shirt"] }
+            // „Shirt“ allein ist auf Deutsch ein T-Shirt, auf Englisch ein Hemd.
+            if named == .shirt, has(["shirt"]) { return ["tee", "shirt"] }
+            return named.map { [$0.rawValue] } ?? []
+        case .bottom:
+            if named == .skirt || named == .shorts { return named.map { [$0.rawValue] } ?? [] }
+            if named != nil || has(["hose", "pants", "trouser", "pantal", "calça", "broek", "spodni"]) { return ["long"] }
+            return []
+        case .dress: return ["dress"]
+        case .outerwear:
+            guard let kind = kind() else { return [] }
+            return ["coat", "parka", "rain", "puffer"].contains(kind) ? ["coat"] : [kind]
+        case .shoes:
+            switch kind() {
+            case "ankle", "boot": return ["boot"]
+            case "loafer", "lace": return ["low"]
+            case "sport", "sneaker": return ["sneaker"]
+            case let other?: return [other]
+            case nil: return []
+            }
+        case .bag: return kind() == "wallet" ? ["wallet"] : ["bag"]
+        case .accessory: return kind().map { [$0] } ?? []
+        }
+    }
+
     enum Likeness { case same, unknown, different }
 
     /// Verrät ein Name von Jacke, Schuhen oder Zubehör die Art nicht, bleibt es offen: dann ist höchstens die Farbe ähnlich.
@@ -96,12 +133,14 @@ enum OwnedGuess {
     /// Teile aus dem Schrank, die es sein könnten, das ähnlichste zuerst. Leer = wohl neu.
     static func candidates(for item: PlannerPiece, in closet: [PlannerPiece], limit: Int = 4) -> [UUID] {
         closet.compactMap { piece -> (UUID, Double)? in
-            let likeness = PieceKind.compare(item, piece)
-            guard likeness != .different, let distance = ClosetMatch.colorDistance(piece.hex, item.hex) else { return nil }
+            // Hier wird nur gefragt: Still bleibt es erst, wenn beide Namen klar Verschiedenes sagen (Rock und Hose).
+            guard item.category == piece.category,
+                  item.families.isEmpty || piece.families.isEmpty || !item.families.isDisjoint(with: piece.families),
+                  let distance = ClosetMatch.colorDistance(piece.hex, item.hex) else { return nil }
             // Licht verfälscht Farben auf Fotos, darum etwas großzügiger als beim Kauf: Hier wird nur gefragt.
             let limit = PieceKind.colorLimit(piece.hex, item.hex) * 1.6
             guard distance < limit else { return nil }
-            return (piece.id, distance + (likeness == .unknown ? 0.1 : 0))
+            return (piece.id, distance + (PieceKind.compare(item, piece) == .same ? 0 : 0.1))
         }
         .sorted { $0.1 == $1.1 ? $0.0.uuidString < $1.0.uuidString : $0.1 < $1.1 }
         .prefix(limit).map(\.0)

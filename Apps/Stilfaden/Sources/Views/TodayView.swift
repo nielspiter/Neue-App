@@ -24,6 +24,9 @@ struct TodayView: View {
     @State private var tick = 0
     @State private var sheet: Panel?
     @State private var note: String?
+    /// Bei nur einem Vorschlag: das eine Teil, das am meisten neue Kombis ergäbe.
+    @State private var idea: OneMorePiece.Idea?
+    @State private var hasOwn = false
     /// Für welchen Tag die Liste gebaut ist: Am neuen Tag steht wieder die erste Kombi vorn.
     @State private var builtFor: Date?
     /// Gerade eingetragen: die Seite „Heute getragen“ mit den neuen Stichen.
@@ -33,7 +36,7 @@ struct TodayView: View {
     let openCloset: () -> Void
 
     private enum Panel: Identifiable {
-        case day, week, trip, build
+        case day, week, trip, build, own
         case swap(UUID)
 
         var id: String {
@@ -42,6 +45,7 @@ struct TodayView: View {
             case .week: return "week"
             case .trip: return "trip"
             case .build: return "build"
+            case .own: return "own"
             case .swap(let id): return id.uuidString
             }
         }
@@ -109,6 +113,7 @@ struct TodayView: View {
             case .week: WeekPlanView().onDisappear { tick += 1 }
             case .trip: TripView()
             case .build: BuildOutfitView().onDisappear { tick += 1 }
+            case .own: OwnOutfitsView().onDisappear { tick += 1 }
             case .swap(let id): swapSheet(id)
             }
         }
@@ -141,6 +146,8 @@ struct TodayView: View {
                               own: OwnOutfits.all().map(\.pieceIDs), occasion: occasion, weather: weather)
         page = TodayList.page(showing: shown, in: list, sameDay: sameDay)
         MorningReminder.note(ready: !list.isEmpty)
+        idea = OneMorePiece.idea(for: garments.map(\.piece), occasion: occasion, weather: weather)
+        hasOwn = !OwnOutfits.all().isEmpty
     }
 
     // MARK: Kopf
@@ -171,19 +178,54 @@ struct TodayView: View {
             .accessibilityHint(T("day.title"))
             .padding(.vertical, big ? 0 : -9)
             // Bei größter Schrift steht der Grund unter den Teilen, sonst wäre von der Kombi kaum etwas zu sehen.
-            if asksWeather {
-                weatherQuestion
-            } else if list.indices.contains(page), !big || note != nil {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(note ?? captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if note == nil { gapButton(list[page]) }
-                }
-                .onChange(of: page) { _, _ in note = nil }
-            }
+            if list.indices.contains(page) { under(list[page]) }
         }
         .padding(.top, 3)
+        .onChange(of: page) { _, _ in note = nil }
+        .task(id: note) {
+            // Wartet hinter der Meldung noch die Wetterfrage, macht die Meldung nach kurzer Zeit Platz.
+            guard note != nil, DayChoice.weatherIsOld(weatherDay, now: max(today, .now)) else { return }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            if !Task.isCancelled { note = nil }
+        }
+    }
+
+    private var headLine: TodayHead {
+        TodayHead.choose(note: note, weatherStamp: weatherDay, isOld: DayChoice.weatherIsOld(weatherDay, now: max(today, .now)))
+    }
+
+    /// Unter Wetter und Anlass: Meldung, Wetterfrage oder der Satz zur Kombi. „Jacke dazu“ fehlt auch bei der Wetterfrage nicht.
+    @ViewBuilder
+    private func under(_ item: OutfitSuggestion) -> some View {
+        switch headLine {
+        case .note(let text): line(text)
+        case .firstWeather:
+            firstWeatherQuestion
+            if !big { gapButton(item) }
+        case .weather:
+            weatherQuestion
+            if !big { gapButton(item) }
+        case .caption:
+            if !big {
+                line(captionText(item))
+                gapButton(item)
+                ideaLine(item)
+            }
+        }
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(Tone.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Nur ein Vorschlag und sonst nichts zu sagen: welches eine Teil am meisten ergäbe. Eine Auskunft, kein Kauf-Rat.
+    @ViewBuilder
+    private func ideaLine(_ item: OutfitSuggestion) -> some View {
+        if let idea, gap(item) == nil, wornEvent(item) == nil {
+            line(T("today.idea", idea.outfits, T(idea.key))).padding(.top, 4)
+        }
     }
 
     private var weekday: some View {
@@ -230,6 +272,7 @@ struct TodayView: View {
                 Text(captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 20)
                 gapButton(list[page]).padding(.horizontal, 24)
+                ideaLine(list[page]).padding(.horizontal, 24)
             }
         }
     }
@@ -272,6 +315,9 @@ struct TodayView: View {
     private var menu: some View {
         Menu {
             if list.indices.contains(page) { comboActions(list[page]) }
+            if hasOwn {
+                Button { sheet = .own } label: { Label(T("build.saved"), systemImage: "bookmark") }
+            }
             if garments.count >= 3 {
                 Section {
                     Button { sheet = .week } label: { Label(T("week.title"), systemImage: "calendar") }
@@ -283,8 +329,8 @@ struct TodayView: View {
             RoundSymbol(systemImage: "ellipsis")
         }
         .accessibilityLabel(T("today.more"))
-        .opacity(list.isEmpty && garments.count < 3 ? 0 : 1)
-        .disabled(list.isEmpty && garments.count < 3)
+        .opacity(list.isEmpty && garments.count < 3 && !hasOwn ? 0 : 1)
+        .disabled(list.isEmpty && garments.count < 3 && !hasOwn)
     }
 
     @ViewBuilder
@@ -305,6 +351,7 @@ struct TodayView: View {
             if !item.isOwn {
                 Button {
                     OwnOutfits.add(parts.map(\.uid))
+                    hasOwn = true
                     Haptics.success()
                     note = T("today.kept")
                 } label: { Label(T("today.keep"), systemImage: "bookmark") }
@@ -320,6 +367,8 @@ struct TodayView: View {
         if let open = pieces(item).first(where: \.needsCheck) { return T("today.check.piece", open.name) }
         if let missing = gap(item) { return Self.gapText(missing) }
         if isPlanned(item) { return T("today.plan.today") }
+        // Selbst gebaut bleibt tragbar, auch wenn nicht alles passt: ein Hinweis, kein Verstecken.
+        if item.isOwn, wornEvent(item) == nil, let hint = OwnFit.hint(item.pieces, occasion: occasion, weather: weather) { return hint.text }
         // Passt nicht ganz, und es fehlt nichts Bestimmtes (selbst getauscht): keine Behauptung über den Anlass.
         if OutfitPlanner.misses(item) > 0, !item.isOwn, wornEvent(item) == nil { return T("reason.closest") }
         if let sleeper = pieces(item).first(where: { OutfitPlanner.restedDays($0.piece, now: .now) != nil }) {
@@ -376,9 +425,25 @@ struct TodayView: View {
 
     // MARK: Wetter nachfragen
 
-    /// Das Wetter wählt man von Hand. Ist die Wahl älter als ein Tag, fragt die Seite einmal nach.
-    private var asksWeather: Bool { !list.isEmpty && DayChoice.weatherIsOld(weatherDay, now: max(today, .now)) }
+    /// Noch nie gewählt: offen fragen, ohne eine Wahl zu unterstellen.
+    private var firstWeatherQuestion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("weather.ask.first")).font(.subheadline).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+            FlowLayout(spacing: 24) {
+                ForEach(Weather.allCases) { item in
+                    Button(item.title) {
+                        Haptics.tick()
+                        weatherRaw = item.rawValue
+                        weatherDay = Date.now.timeIntervalSince1970
+                    }
+                }
+            }
+            .buttonStyle(TextButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
+    /// Das Wetter wählt man von Hand. Ist die Wahl älter als ein Tag, fragt die Seite einmal nach.
     private var weatherQuestion: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("weather.ask", weather.title)).font(.subheadline).foregroundStyle(Tone.ink)
@@ -482,12 +547,18 @@ struct TodayView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Nur für automatische Bildschirmfotos (`-shotOpen swap|week|trip|day|worn`).
+    /// Nur für automatische Bildschirmfotos (`-shotOpen swap|week|trip|day|worn|own|planned`).
     private func openForShot() {
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "week": sheet = .week
         case "trip": sheet = .trip
         case "day": sheet = .day
+        case "own": sheet = .own
+        case "planned":
+            Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                note = T("today.planned.tomorrow")
+            }
         case "worn":
             Task {
                 try? await Task.sleep(nanoseconds: 1_200_000_000)

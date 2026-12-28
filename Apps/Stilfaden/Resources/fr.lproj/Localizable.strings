@@ -264,6 +264,7 @@
 "only.top" = "votre seul haut";
 "own.ask" = "Est-ce votre vêtement « %@ » ?";
 "own.ask.several" = "« %@ » est-il déjà dans votre dressing ?";
+"own.fit.weather" = "Pas vraiment fait pour la météo du jour.";
 "own.new" = "Non, nouveau";
 "own.pick" = "Oui, choisir";
 "own.yes" = "Oui, c’est lui";
@@ -380,6 +381,8 @@
 "result.save.piece" = "Ajouter au dressing";
 "result.saved" = "Enregistré, continuer";
 "result.saved.piece" = "Voir dans le dressing";
+"result.several.body" = "Photographiez une seule personne, pour savoir de quelle tenue il s’agit.";
+"result.several.title" = "Plusieurs personnes sur la photo";
 "result.share" = "Partager";
 "result.share.footer" = "Conseil vestimentaire de Stilfaden";
 "result.share.tip" = "Conseil : %@";
@@ -466,6 +469,8 @@
 "today.empty.title" = "Ajoutez quelques vêtements";
 "today.gap.coat" = "Il manque une veste. Votre dressing n’en contient pas encore.";
 "today.gap.shoes" = "Il manque des chaussures. Aucune paire ne convient pour l’instant.";
+"today.idea" = "%d nouvelles tenues seraient possibles ici avec une pièce comme « %@ ». Vous en avez peut-être déjà une.";
+"today.idea.one" = "%d nouvelle tenue serait possible ici avec une pièce comme « %@ ». Vous en avez peut-être déjà une.";
 "today.keep" = "Garder cette tenue";
 "today.kept" = "Gardée. Elle se trouve dans « Composer une tenue ».";
 "today.looks" = "Tenues vérifiées";
@@ -516,6 +521,7 @@
 "warmth.warm" = "Chaud";
 "weather.ask" = "« %@ » convient-il encore aujourd’hui ?";
 "weather.ask.change" = "Changer la météo";
+"weather.ask.first" = "Quel temps fait-il aujourd’hui ?";
 "weather.ask.yes" = "Oui";
 "weather.cold" = "Froid";
 "weather.mild" = "Doux";

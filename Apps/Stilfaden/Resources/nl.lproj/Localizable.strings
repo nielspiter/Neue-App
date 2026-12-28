@@ -264,6 +264,7 @@
 "only.top" = "je enige bovenstuk";
 "own.ask" = "Is dit jouw stuk ‘%@’?";
 "own.ask.several" = "Heb je ‘%@’ al in je kast?";
+"own.fit.weather" = "Niet echt gemaakt voor het weer van vandaag.";
 "own.new" = "Nee, nieuw";
 "own.pick" = "Ja, kiezen";
 "own.yes" = "Ja, dat is het";
@@ -380,6 +381,8 @@
 "result.save.piece" = "In de kast";
 "result.saved" = "Opgeslagen, verder";
 "result.saved.piece" = "Bekijk in de kast";
+"result.several.body" = "Fotografeer maar één persoon, dan is duidelijk om welke outfit het gaat.";
+"result.several.title" = "Meerdere mensen op de foto";
 "result.share" = "Delen";
 "result.share.footer" = "Kledingadvies van Stilfaden";
 "result.share.tip" = "Tip: %@";
@@ -466,6 +469,8 @@
 "today.empty.title" = "Leg een paar stukken in je kast";
 "today.gap.coat" = "Er ontbreekt een jas. Er hangt er nog geen in je kast.";
 "today.gap.shoes" = "Er ontbreken schoenen. Er staan nog geen passende in je kast.";
+"today.idea" = "%d nieuwe outfits zijn hier mogelijk met een stuk zoals ‘%@’. Misschien heb je er al een.";
+"today.idea.one" = "%d nieuwe outfit is hier mogelijk met een stuk zoals ‘%@’. Misschien heb je er al een.";
 "today.keep" = "Outfit bewaren";
 "today.kept" = "Bewaard. Je vindt het bij ‘Outfit samenstellen’.";
 "today.looks" = "Bekeken outfits";
@@ -516,6 +521,7 @@
 "warmth.warm" = "Warm";
 "weather.ask" = "Klopt ‘%@’ vandaag nog?";
 "weather.ask.change" = "Weer wijzigen";
+"weather.ask.first" = "Wat voor weer is het vandaag?";
 "weather.ask.yes" = "Ja, klopt";
 "weather.cold" = "Koud";
 "weather.mild" = "Zacht";

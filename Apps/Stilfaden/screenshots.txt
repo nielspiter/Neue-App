@@ -97,6 +97,19 @@ light
 78e-gross-kalender-tag -shotStage 2 -seedDemo YES -seedWorn YES -startTab balance -shotOpen daylist -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 78f-gross-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 78g-gross-wetterfrage -shotStage 2 -seedDemo YES -seedExtra oldweather -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+# Zweite Nachprüfung 28.12.2026: eigene Kombis (N1), ein Teil mehr (R3), Wetterfrage (R4), mehrere Personen (R5)
+79-deine-kombis -shotStage 2 -seedDemo YES -stilfaden.weather warm -seedExtra coat:own:owncoat -shotOpen own -app.language de
+79b-ein-teil-mehr -shotStage 2 -seedDemo YES -seedExtra shoes:small -app.language de
+79c-wetter-erste-frage -shotStage 2 -seedDemo YES -seedExtra noweather -app.language de
+79d-meldung-vor-wetterfrage -shotStage 2 -seedDemo YES -shotOpen planned -app.language de
+79e-mehrere-personen -shotStage 2 -seedDemo YES -shotScan YES -shotResult several -app.language de
+dark
+79f-dunkel-deine-kombis -shotStage 2 -seedDemo YES -stilfaden.weather warm -seedExtra coat:own:owncoat -shotOpen own -app.language de
+79g-dunkel-wetter-erste-frage -shotStage 2 -seedDemo YES -seedExtra noweather -app.language de
+light
+79h-gross-deine-kombis -shotStage 2 -seedDemo YES -stilfaden.weather warm -seedExtra coat:own:owncoat -shotOpen own -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+79i-gross-wetter-erste-frage -shotStage 2 -seedDemo YES -seedExtra noweather -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
+79j-pl-ein-teil-mehr -shotStage 2 -seedDemo YES -seedExtra shoes:small -app.language pl
 # Kleinstes iPhone: Der Prüfzweig wechselt für „klein-…“ das Gerät, sonst entstehen sie auf dem üblichen.
 klein-01-einstieg -shotStage 0 -app.language de
 klein-02-fragebogen -shotStage 0 -shotQuestion 0 -app.language de
@@ -111,6 +124,8 @@ klein-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language d
 klein-11-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -app.language de
 klein-12-zusammenlegen -shotStage 2 -seedDemo YES -startTab closet -shotOpen merge -app.language de
 klein-13-getragen -shotStage 2 -seedDemo YES -shotOpen worn -app.language de
+klein-15-ein-teil-mehr -shotStage 2 -seedDemo YES -seedExtra shoes:small -app.language de
+klein-16-wetter-erste-frage -shotStage 2 -seedDemo YES -seedExtra noweather -app.language de
 klein-14-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -app.language de
 # Zuletzt: legt zwei Teile an und würde sonst die anderen Fotos verändern.
 70-serie -shotStage 2 -seedDemo YES -startTab closet -shotOpen series -app.language de

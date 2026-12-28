@@ -299,7 +299,6 @@ struct BuildOutfitView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Garment.addedAt, order: .reverse) private var garments: [Garment]
     @State private var chosen: [UUID] = []
-    @State private var saved: [OwnOutfits.Entry] = []
 
     private func pieces(_ ids: [UUID]) -> [Garment] { ids.compactMap { id in garments.first { $0.uid == id } } }
 
@@ -327,7 +326,7 @@ struct BuildOutfitView: View {
                         }
                         .padding(.horizontal, 16)
                     }
-                    if !saved.isEmpty { savedList.padding(.horizontal, 24).padding(.top, 32) }
+                    OwnOutfitsList(title: T("build.saved")).padding(.horizontal, 24).padding(.top, 32)
                 }
                 .padding(.bottom, 24)
             }
@@ -344,28 +343,7 @@ struct BuildOutfitView: View {
         .presentationBackground(Tone.page)
     }
 
-    private var savedList: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(T("build.saved"))
-            ForEach(saved) { entry in
-                let parts = pieces(entry.pieceIDs)
-                if !parts.isEmpty {
-                    HStack(spacing: 10) {
-                        OutfitStrip(pieces: parts, height: 76)
-                        Button {
-                            OwnOutfits.remove(entry.id)
-                            withAnimation(.snappy) { saved = OwnOutfits.all() }
-                        } label: { Image(systemName: "trash").foregroundStyle(Tone.muted).frame(width: 44, height: 44) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("build.delete"))
-                    }
-                }
-            }
-        }
-    }
-
     private func load() {
-        saved = OwnOutfits.all()
         // Nur für automatische Bildschirmfotos (`-shotOpen build`): eine Auswahl zeigen.
         if UserDefaults.standard.string(forKey: "shotOpen") == "build", chosen.isEmpty {
             chosen = [GarmentCategory.top, .bottom, .shoes].compactMap { category in
@@ -405,6 +383,106 @@ struct BuildOutfitView: View {
 
     private var categories: [GarmentCategory] {
         GarmentCategory.allCases.filter { category in garments.contains { $0.category == category } }
+    }
+}
+
+extension OwnFit {
+    var text: String {
+        switch self {
+        case .weather: return T("own.fit.weather")
+        case .occasion: return T("plan.partly")
+        }
+    }
+}
+
+/// „Deine Kombis“: alles selbst Gebaute, immer tragbar und vormerkbar. Passt etwas heute nicht, steht das kurz dabei.
+struct OwnOutfitsList: View {
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Query private var garments: [Garment]
+    @Query(sort: \WearEvent.date, order: .reverse) private var events: [WearEvent]
+    @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
+    @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
+    @State private var entries = OwnOutfits.all()
+    @State private var tomorrow = Set(PlanStore.ids(for: PlanStore.tomorrow))
+    var title: String?
+
+    private var occasion: Occasion { DayChoice.occasion(occasionRaw) }
+    private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            if let title, !entries.isEmpty { SectionTitle(title) }
+            ForEach(entries) { entry in
+                let parts = entry.pieceIDs.compactMap { id in garments.first { $0.uid == id } }
+                if !parts.isEmpty { row(entry, parts) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ entry: OwnOutfits.Entry, _ parts: [Garment]) -> some View {
+        let ids = Set(parts.map(\.uid))
+        let worn = events.first { Calendar.current.isDateInToday($0.date) && Set($0.garmentIDs) == ids }
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                OutfitStrip(pieces: parts, height: 76)
+                Button {
+                    OwnOutfits.remove(entry.id)
+                    withAnimation(.snappy) { entries = OwnOutfits.all() }
+                } label: { Image(systemName: "trash").foregroundStyle(Tone.muted).frame(width: 44, height: 44) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("build.delete"))
+            }
+            if worn == nil, let hint = OwnFit.hint(parts.map(\.piece), occasion: occasion, weather: weather) { small(hint.text) }
+            if worn != nil { small(T("today.worn")) }
+            if tomorrow == ids { small(T("today.planned.tomorrow")) }
+            FlowLayout(spacing: 24) {
+                if let worn {
+                    Button(T("common.undo")) { Wardrobe.undo(worn, context: context) }
+                } else {
+                    Button(T("today.wear")) { wear(parts) }
+                }
+                if tomorrow != ids {
+                    Button(T("today.plan.tomorrow")) {
+                        PlanStore.set(parts.map(\.uid), for: PlanStore.tomorrow)
+                        Haptics.success()
+                        withAnimation(.snappy) { tomorrow = ids }
+                    }
+                }
+            }
+            .buttonStyle(TextButtonStyle())
+        }
+        .padding(.bottom, 6)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func wear(_ parts: [Garment]) {
+        // Für heute vorgemerkt: Dann zählt der Anlass aus dem Wochenplan, wie auf „Heute“.
+        let isPlanned = Set(PlanStore.ids(for: .now)) == Set(parts.map(\.uid))
+        Wardrobe.wear(parts, occasion: isPlanned ? WeekOccasions.occasion(on: .now) ?? occasion : occasion, context: context, badges: badges)
+        core.notePositiveMoment()
+    }
+}
+
+/// Dieselbe Liste als eigene Seite, direkt aus dem Menü auf „Heute“.
+struct OwnOutfitsView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView { OwnOutfitsList().padding(.horizontal, 24).padding(.vertical, 16) }
+                .pageGround()
+                .navigationTitle(T("build.saved"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { CloseMark { dismiss() } } }
+        }
+        .presentationBackground(Tone.page)
     }
 }
 

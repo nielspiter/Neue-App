@@ -72,7 +72,7 @@ struct RootView: View {
             countsAsScan: { $0.isUsable },
             onClose: { showScan = false }
         ) { scan in
-            let sample = scan.isDemo && scanMode == .buy ? DemoPurchase.shown(scan.output) : nil
+            let sample = scan.isDemo && scanMode == .buy ? DemoPurchase.shown(scan.output) : DemoSeveral.shown(scan.output, image: scan.image, isDemo: scan.isDemo)
             OutfitResultView(
                 image: sample?.image ?? scan.image, images: scan.images, analysis: sample?.analysis ?? scan.output, requestContext: scanConfig.context(),
                 isDemo: scan.isDemo, mode: scanMode, occasion: occasion,

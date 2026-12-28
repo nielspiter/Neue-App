@@ -97,14 +97,15 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 | style, colors, goal | Antworten aus dem Fragebogen | jede Auswertung | Tipps passend zum Stil |
 | wardrobe, wardrobe_b bis wardrobe_e | Namen der eigenen Teile, je Feld höchstens 290 Zeichen (zusammen rund 75 Teile, reihum aus jeder Art), keine Preise, keine Fotos | wenn der Schrank Teile hat | Wiedererkennen und Kombis nur aus Vorhandenem |
 | description | freiwilliger eigener Satz; kommt als `user_sentence` im Ergebnis zurück und geht bei „Neu auswerten“ und „Nachfragen“ wieder mit | nur wenn eingetragen | Zusatzwissen, geht dem gewählten Anlass vor |
-| corrections | Korrekturen an erkannten Teilen | nur bei „Neu auswerten“ | A11 |
-| note | „Sonst noch etwas?“, höchstens 290 Zeichen | nur bei „Neu auswerten“, wenn eingetragen | A11 |
+| corrections | Korrekturen an erkannten Teilen, höchstens 290 Zeichen | bei „Neu auswerten“; danach auch bei jeder weiteren Prüfung und Nachfrage zu diesem Ergebnis | A11 |
+| note | „Sonst noch etwas?“, höchstens 290 Zeichen | wenn eingetragen, bei „Neu auswerten“; danach auch bei jeder weiteren Prüfung und Nachfrage zu diesem Ergebnis | A11 |
 | question, previous | eigene Nachfrage (höchstens 280 Zeichen) und Kurzfassung des ersten Ergebnisses | nur bei „Nachfragen“ | Nachfragen zum Ergebnis |
 | mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Teil erkennen; der Vergleich mit dem ganzen Schrank läuft auf dem iPhone |
 
 **Gesicht:** Ist es im Bild, geht es mit dem Foto mit und bleibt im Verlauf auf dem iPhone. Das steht vor dem ersten Senden im
 Zustimmungs-Bildschirm (`consent.face`), vor der Kamera und unter „Ich“, samt dem Weg, es zu vermeiden. Kinder: nur Teile, keine Bewertung
-(`rated` = false, vom Vermittler zusätzlich geleert). Mehrere Personen: nur die Kleidung der Person in der Mitte, sonst Bitte um ein neues Foto.
+(`rated` = false, vom Vermittler zusätzlich geleert). Mehrere Personen: nur die Kleidung der Person in der Mitte, sonst Bitte um ein neues Foto
+(`several_people`, eigene Überschrift).
 Datenschutz-Datei (`PrivacyInfo.xcprivacy`) und Store-Angaben: Fotos, Geräte-Kennung, sonstige Nutzerinhalte; nicht verknüpft, kein Verfolgen.
 
 Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, eigene Kombis, Wochenplan, Alter, Körperangaben.
