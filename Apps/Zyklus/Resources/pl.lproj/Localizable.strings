@@ -233,7 +233,7 @@
 "me.more" = "Więcej";
 "me.backup" = "Zapisz wpisy";
 "me.backup.note" = "Zapisuje wszystkie wpisy jako tabelę, np. w „Plikach”. Na nowym iPhonie wczytasz je z powrotem. Nie zawiera celu, przypomnień ani wartości ustawionych ręcznie.";
-"me.delete.note" = "Usuwa wpisy, ustawienia i przypomnienia. Potem aplikacja zaczyna od początku.";
+"me.delete.note" = "Usuwa wpisy, ustawienia i przypomnienia. Potem aplikacja zaczyna od początku. Dane w Apple Health tam pozostają.";
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
 "today.rel.today" = "dzisiaj";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Objawy";
 "hist.sum.a11y.start" = "Średnia: cykl %d dni, długość okresu nieznana";
 "report.preview.noNotes" = "Twoje notatki nie zostaną udostępnione.";
+"health.import" = "Pobierz z Apple Health";
+"health.detail" = "Odczytuje tylko dni okresu. Twoje wpisy pozostają bez zmian.";
+"health.none" = "Nie znaleziono dni okresu. Albo nic tam nie ma, albo dostęp nie jest dozwolony w aplikacji Zdrowie.";
+"health.known" = "Nic nowego. Twoje wpisy pozostają bez zmian.";
+"health.failed" = "Apple Health teraz nie odpowiada. Spróbuj ponownie później.";

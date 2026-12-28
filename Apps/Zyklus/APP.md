@@ -61,4 +61,4 @@ und unregelmäßige Periode), gelesen im Dezember 2026; Liste in `HealthSource` 
 
 ## Offene Punkte
 - Name/Marke prüfen. Datenschutz-/Hilfeseiten unter `docs/zyklus/` (Name, Anschrift trägt der Inhaber ein).
-- Apple Health (Zyklusprotokoll) in Runde 2, nur nach Zustimmung, auf dem Gerät.
+- Apple Health: Periodentage lesen ist gebaut (`HealthSync.swift`, nur lesen, nur auf Tipp). Die Fähigkeit HealthKit muss an der App-ID `com.nielspiter.zyklus` eingeschaltet sein. Schreiben nicht geplant.

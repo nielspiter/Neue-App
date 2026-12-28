@@ -189,7 +189,7 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
     (`recherche/FUNKTIONEN.md` Chance 5).
 - **Vorbereitet:**
   - Unter Ich gibt es bereits „Sichern und übertragen“ (Hinweis zur Geräte-Sicherung) und „Alle Daten löschen“.
-  - Apple Health und iCloud sind **nicht** gebaut.
+  - iCloud ist **nicht** gebaut. Apple Health: seit 28.12.2026 nur lesen (Periodentage), auf Tipp.
 
 ---
 

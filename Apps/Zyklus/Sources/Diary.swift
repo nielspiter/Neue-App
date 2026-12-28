@@ -474,6 +474,30 @@ enum Diary {
         return added
     }
 
+    /// Periodentage aus Apple Health übernehmen. `HealthMerge.fresh` entscheidet, was neu ist; Beschwerden, Notizen und eigene Angaben zur
+    /// Blutung bleiben unberührt. Rückgabe: Zahl der neuen Periodentage.
+    @discardableResult
+    static func importHealth(_ values: [DayValue], today: Date, in context: ModelContext) -> Int {
+        let logs = all(context), before = periodSpans(logs)
+        let fresh = HealthMerge.fresh(values, own: logs.map(\.value), facts: endFacts)
+        let known = Dictionary(logs.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        for v in fresh {
+            if let log = known[v.day] {
+                log.isPeriod = true
+                log.flow = v.flow
+            } else {
+                context.insert(DayLog(day: v.day, isPeriod: true, flow: v.flow))
+            }
+        }
+        guard commit(context) else { return 0 }
+        let after = periodSpans(all(context))
+        moveEnds(from: before, to: after, today: today)
+        for v in fresh where v.end != nil {
+            if let span = after.last(where: { $0.end == v.day }) { setEnd(v.end, startedOn: span.start) }
+        }
+        return fresh.count
+    }
+
     static func deleteAll(in context: ModelContext) {
         for log in all(context) { context.delete(log) }
         guard commit(context) else { return }

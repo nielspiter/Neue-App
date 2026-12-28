@@ -233,7 +233,7 @@
 "me.more" = "Plus";
 "me.backup" = "Sauvegarder les saisies";
 "me.backup.note" = "Enregistre toutes les saisies dans un tableau, p. ex. dans « Fichiers ». Tu les importes sur un nouvel iPhone. L’objectif, les rappels et les valeurs que tu as réglées n’y figurent pas.";
-"me.delete.note" = "Supprime saisies, réglages et rappels. L’app repart ensuite de zéro.";
+"me.delete.note" = "Supprime saisies, réglages et rappels. L’app repart ensuite de zéro. Ce qui est dans Apple Health y reste.";
 "me.about" = "À propos";
 "me.privacy.short" = "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.";
 "today.rel.today" = "aujourd’hui";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Symptômes";
 "hist.sum.a11y.start" = "Moyenne : cycle %d jours, durée des règles inconnue";
 "report.preview.noNotes" = "Tes notes ne seront pas partagées.";
+"health.import" = "Importer depuis Apple Health";
+"health.detail" = "Lit seulement tes jours de règles. Tes propres saisies restent telles quelles.";
+"health.none" = "Aucun jour de règles trouvé. Soit il n’y en a pas, soit l’accès n’est pas autorisé dans l’app Santé.";
+"health.known" = "Rien de nouveau. Tes saisies restent telles quelles.";
+"health.failed" = "Apple Health ne répond pas pour le moment. Réessaie plus tard.";

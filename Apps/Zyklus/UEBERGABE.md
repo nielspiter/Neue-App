@@ -6,6 +6,7 @@ Grenze (fest): Gesundheitsdaten nur auf dem iPhone, keine Diagnose, nicht zur Ve
 Commits nur `[skip ci]`; nichts unter `scripts/` ändern; Kern nicht ändern; Regeln nur lesen (`git show origin/claude/project-thread-cznay1:<Pfad>`).
 
 ## Stand
+- 28.12. (Zweig `claude/funktion-zyklus`, noch nicht übersetzt): Perioden aus Apple Health übernehmen (nur lesen), im Einstieg bei „letzte Periode“ und unter Ich → Daten. Braucht HealthKit an der App-ID.
 - 28.12.: Mängel N1–N4, K1–K10 (Lauf 2) M1, M2, K11–K15 und (Lauf 3) M3, K16, K17, (Lauf 4) K18, K19 und Design E1–E5 der Nachprüfung bearbeitet (Regeln in `APP.md`, Abschnitt „Regeln seit der Nachprüfung“). Offen: Bau und Tests mit Xcode, Fotos, Prüfung am Gerät (Sperre, Abdeckung, Dateischutz), Ja des Inhabers zu den fruchtbaren Tagen, Marke, Anschrift.
 - 14.12.: `LEITBILD.md` (Flo, Abgleich Clue; Funktionsliste F1–F19 mit jetzt/später/nie), `SOLL.md` (Menü Heute · Kalender ·
   [+ Eintragen] · Verlauf · Ich; Variante; Preis 35,99/6,99 vorläufig). Video-Auftrag (10 Links) in `docs/leitbild/videos/auftraege.md`;

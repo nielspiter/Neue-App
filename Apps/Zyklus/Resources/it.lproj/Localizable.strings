@@ -233,7 +233,7 @@
 "me.more" = "Più";
 "me.backup" = "Salva le registrazioni";
 "me.backup.note" = "Salva tutte le registrazioni come tabella, ad es. in «File». Su un nuovo iPhone le importi di nuovo. Obiettivo, promemoria e valori impostati da te non sono inclusi.";
-"me.delete.note" = "Elimina registrazioni, impostazioni e promemoria. Poi l’app riparte da capo.";
+"me.delete.note" = "Elimina registrazioni, impostazioni e promemoria. Poi l’app riparte da capo. Ciò che è in Apple Health resta lì.";
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
 "today.rel.today" = "oggi";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Sintomi";
 "hist.sum.a11y.start" = "Media: ciclo %d giorni, durata delle mestruazioni sconosciuta";
 "report.preview.noNotes" = "Le tue note non vengono condivise.";
+"health.import" = "Importa da Apple Health";
+"health.detail" = "Legge solo i giorni del ciclo. Le tue registrazioni restano come sono.";
+"health.none" = "Nessun giorno del ciclo trovato. O non ce ne sono, o l’accesso non è consentito nell’app Salute.";
+"health.known" = "Niente di nuovo. Le tue registrazioni restano come sono.";
+"health.failed" = "Apple Health non risponde al momento. Riprova più tardi.";

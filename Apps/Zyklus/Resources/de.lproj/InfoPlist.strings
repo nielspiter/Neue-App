@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.";
 "NSFaceIDUsageDescription" = "Damit öffnest du Calendula, wenn du die Sperre einschaltest.";
+"NSHealthShareUsageDescription" = "Calendula liest deine Periodentage nur, wenn du es antippst, und übernimmt sie in dein Tagebuch auf diesem iPhone.";
+"NSHealthUpdateUsageDescription" = "Calendula schreibt nichts in Apple Health.";

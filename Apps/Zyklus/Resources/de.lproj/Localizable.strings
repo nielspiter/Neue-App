@@ -233,7 +233,7 @@
 "me.more" = "Mehr";
 "me.backup" = "Einträge sichern";
 "me.backup.note" = "Speichert alle Einträge als Tabelle, z. B. in „Dateien“. Auf einem neuen iPhone liest du sie wieder ein. Ziel, Erinnerungen und selbst gesetzte Werte stehen nicht darin.";
-"me.delete.note" = "Löscht Einträge, Einstellungen und Erinnerungen. Danach beginnt die App von vorn.";
+"me.delete.note" = "Löscht Einträge, Einstellungen und Erinnerungen. Danach beginnt die App von vorn. Was in Apple Health steht, bleibt dort.";
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
 "today.rel.today" = "heute";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Beschwerden";
 "hist.sum.a11y.start" = "Durchschnitt: Zyklus %d Tage, Dauer der Periode nicht bekannt";
 "report.preview.noNotes" = "Deine Notizen werden nicht geteilt.";
+"health.import" = "Aus Apple Health übernehmen";
+"health.detail" = "Liest nur deine Periodentage. Eigene Einträge bleiben, wie sie sind.";
+"health.none" = "Keine Periodentage gefunden. Entweder steht dort nichts, oder der Zugriff ist in der Health-App nicht erlaubt.";
+"health.known" = "Nichts Neues. Deine Einträge bleiben, wie sie sind.";
+"health.failed" = "Apple Health antwortet gerade nicht. Versuche es später noch einmal.";

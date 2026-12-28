@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt.";
 "NSFaceIDUsageDescription" = "Opent Calendula als je de vergrendeling inschakelt.";
+"NSHealthShareUsageDescription" = "Calendula leest je menstruatiedagen alleen als je erop tikt en zet ze in je dagboek op deze iPhone.";
+"NSHealthUpdateUsageDescription" = "Calendula schrijft niets in Apple Health.";

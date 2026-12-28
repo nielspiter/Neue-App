@@ -26,6 +26,12 @@ targets:
       - Resources
     dependencies:
       - package: PhotoCore
+    # Nur lesen (HealthSync.swift). Die Fähigkeit HealthKit muss an der App-ID eingeschaltet sein.
+    entitlements:
+      path: Config/Zyklus.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Generated/Info.plist
       properties:
@@ -33,6 +39,9 @@ targets:
         # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
         NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
         NSFaceIDUsageDescription: "Damit öffnest du Calendula, wenn du die Sperre einschaltest."
+        NSHealthShareUsageDescription: "Calendula liest deine Periodentage nur, wenn du es antippst, und übernimmt sie in dein Tagebuch auf diesem iPhone."
+        # Apple verlangt den Text auch von Apps, die nur lesen.
+        NSHealthUpdateUsageDescription: "Calendula schreibt nichts in Apple Health."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de

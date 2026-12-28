@@ -233,7 +233,7 @@
 "me.more" = "Más";
 "me.backup" = "Guardar copia";
 "me.backup.note" = "Guarda todos los registros como tabla, p. ej. en «Archivos». En un iPhone nuevo los vuelves a importar. El objetivo, los recordatorios y los valores que has fijado no se incluyen.";
-"me.delete.note" = "Borra registros, ajustes y recordatorios. Después la app empieza de nuevo.";
+"me.delete.note" = "Borra registros, ajustes y recordatorios. Después la app empieza de nuevo. Lo que está en Apple Health se queda allí.";
 "me.about" = "Acerca de";
 "me.privacy.short" = "Sin cuenta ni nube: tus registros están en este iPhone y en tu propia copia de seguridad del dispositivo.";
 "today.rel.today" = "hoy";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Síntomas";
 "hist.sum.a11y.start" = "Media: ciclo %d días, duración de la regla desconocida";
 "report.preview.noNotes" = "Tus notas no se comparten.";
+"health.import" = "Importar de Apple Health";
+"health.detail" = "Solo lee tus días de regla. Tus propias anotaciones se quedan como están.";
+"health.none" = "No se han encontrado días de regla. O no hay ninguno, o el acceso no está permitido en la app Salud.";
+"health.known" = "Nada nuevo. Tus anotaciones se quedan como están.";
+"health.failed" = "Apple Health no responde ahora mismo. Inténtalo más tarde.";

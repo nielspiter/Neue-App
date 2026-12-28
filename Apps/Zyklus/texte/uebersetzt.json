@@ -230,7 +230,7 @@
   "me.more": "Plus",
   "me.backup": "Sauvegarder les saisies",
   "me.backup.note": "Enregistre toutes les saisies dans un tableau, p. ex. dans « Fichiers ». Tu les importes sur un nouvel iPhone. L’objectif, les rappels et les valeurs que tu as réglées n’y figurent pas.",
-  "me.delete.note": "Supprime saisies, réglages et rappels. L’app repart ensuite de zéro.",
+  "me.delete.note": "Supprime saisies, réglages et rappels. L’app repart ensuite de zéro. Ce qui est dans Apple Health y reste.",
   "me.about": "À propos",
   "me.privacy.short": "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.",
   "today.rel.today": "aujourd’hui",
@@ -477,7 +477,12 @@
   "hist.hint.right": "C’est juste",
   "hist.col.symptoms": "Symptômes",
   "hist.sum.a11y.start": "Moyenne : cycle %d jours, durée des règles inconnue",
-  "report.preview.noNotes": "Tes notes ne seront pas partagées."
+  "report.preview.noNotes": "Tes notes ne seront pas partagées.",
+  "health.import": "Importer depuis Apple Health",
+  "health.detail": "Lit seulement tes jours de règles. Tes propres saisies restent telles quelles.",
+  "health.none": "Aucun jour de règles trouvé. Soit il n’y en a pas, soit l’accès n’est pas autorisé dans l’app Santé.",
+  "health.known": "Rien de nouveau. Tes saisies restent telles quelles.",
+  "health.failed": "Apple Health ne répond pas pour le moment. Réessaie plus tard."
  },
  "es": {
   "tab.today": "Hoy",
@@ -710,7 +715,7 @@
   "me.more": "Más",
   "me.backup": "Guardar copia",
   "me.backup.note": "Guarda todos los registros como tabla, p. ej. en «Archivos». En un iPhone nuevo los vuelves a importar. El objetivo, los recordatorios y los valores que has fijado no se incluyen.",
-  "me.delete.note": "Borra registros, ajustes y recordatorios. Después la app empieza de nuevo.",
+  "me.delete.note": "Borra registros, ajustes y recordatorios. Después la app empieza de nuevo. Lo que está en Apple Health se queda allí.",
   "me.about": "Acerca de",
   "me.privacy.short": "Sin cuenta ni nube: tus registros están en este iPhone y en tu propia copia de seguridad del dispositivo.",
   "today.rel.today": "hoy",
@@ -957,7 +962,12 @@
   "hist.hint.right": "Es correcto",
   "hist.col.symptoms": "Síntomas",
   "hist.sum.a11y.start": "Media: ciclo %d días, duración de la regla desconocida",
-  "report.preview.noNotes": "Tus notas no se comparten."
+  "report.preview.noNotes": "Tus notas no se comparten.",
+  "health.import": "Importar de Apple Health",
+  "health.detail": "Solo lee tus días de regla. Tus propias anotaciones se quedan como están.",
+  "health.none": "No se han encontrado días de regla. O no hay ninguno, o el acceso no está permitido en la app Salud.",
+  "health.known": "Nada nuevo. Tus anotaciones se quedan como están.",
+  "health.failed": "Apple Health no responde ahora mismo. Inténtalo más tarde."
  },
  "it": {
   "tab.today": "Oggi",
@@ -1190,7 +1200,7 @@
   "me.more": "Più",
   "me.backup": "Salva le registrazioni",
   "me.backup.note": "Salva tutte le registrazioni come tabella, ad es. in «File». Su un nuovo iPhone le importi di nuovo. Obiettivo, promemoria e valori impostati da te non sono inclusi.",
-  "me.delete.note": "Elimina registrazioni, impostazioni e promemoria. Poi l’app riparte da capo.",
+  "me.delete.note": "Elimina registrazioni, impostazioni e promemoria. Poi l’app riparte da capo. Ciò che è in Apple Health resta lì.",
   "me.about": "Informazioni",
   "me.privacy.short": "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.",
   "today.rel.today": "oggi",
@@ -1437,7 +1447,12 @@
   "hist.hint.right": "È giusto",
   "hist.col.symptoms": "Sintomi",
   "hist.sum.a11y.start": "Media: ciclo %d giorni, durata delle mestruazioni sconosciuta",
-  "report.preview.noNotes": "Le tue note non vengono condivise."
+  "report.preview.noNotes": "Le tue note non vengono condivise.",
+  "health.import": "Importa da Apple Health",
+  "health.detail": "Legge solo i giorni del ciclo. Le tue registrazioni restano come sono.",
+  "health.none": "Nessun giorno del ciclo trovato. O non ce ne sono, o l’accesso non è consentito nell’app Salute.",
+  "health.known": "Niente di nuovo. Le tue registrazioni restano come sono.",
+  "health.failed": "Apple Health non risponde al momento. Riprova più tardi."
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1670,7 +1685,7 @@
   "me.more": "Mais",
   "me.backup": "Guardar registos",
   "me.backup.note": "Guarda todos os registos como tabela, p. ex. em «Ficheiros». Num iPhone novo voltas a importá-los. O objetivo, os lembretes e os valores definidos por ti não estão incluídos.",
-  "me.delete.note": "Apaga registos, definições e lembretes. Depois a app começa do início.",
+  "me.delete.note": "Apaga registos, definições e lembretes. Depois a app começa do início. O que está no Apple Health fica lá.",
   "me.about": "Sobre",
   "me.privacy.short": "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.",
   "today.rel.today": "hoje",
@@ -1917,7 +1932,12 @@
   "hist.hint.right": "Está certo",
   "hist.col.symptoms": "Sintomas",
   "hist.sum.a11y.start": "Média: ciclo %d dias, duração da menstruação desconhecida",
-  "report.preview.noNotes": "As tuas notas não são partilhadas."
+  "report.preview.noNotes": "As tuas notas não são partilhadas.",
+  "health.import": "Importar do Apple Health",
+  "health.detail": "Lê só os teus dias de menstruação. Os teus registos ficam como estão.",
+  "health.none": "Não foram encontrados dias de menstruação. Ou não há nenhum, ou o acesso não está permitido na app Saúde.",
+  "health.known": "Nada de novo. Os teus registos ficam como estão.",
+  "health.failed": "O Apple Health não está a responder. Tenta mais tarde."
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -2150,7 +2170,7 @@
   "me.more": "Meer",
   "me.backup": "Invoer bewaren",
   "me.backup.note": "Bewaart alle invoer als tabel, bijv. in ‘Bestanden’. Op een nieuwe iPhone lees je die weer in. Je doel, herinneringen en zelf ingestelde waarden staan er niet in.",
-  "me.delete.note": "Wist invoer, instellingen en herinneringen. Daarna begint de app opnieuw.",
+  "me.delete.note": "Wist invoer, instellingen en herinneringen. Daarna begint de app opnieuw. Wat in Apple Health staat, blijft daar.",
   "me.about": "Over",
   "me.privacy.short": "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.",
   "today.rel.today": "vandaag",
@@ -2397,7 +2417,12 @@
   "hist.hint.right": "Klopt zo",
   "hist.col.symptoms": "Klachten",
   "hist.sum.a11y.start": "Gemiddelde: cyclus %d dagen, duur van de menstruatie onbekend",
-  "report.preview.noNotes": "Je notities worden niet gedeeld."
+  "report.preview.noNotes": "Je notities worden niet gedeeld.",
+  "health.import": "Overnemen uit Apple Health",
+  "health.detail": "Leest alleen je menstruatiedagen. Je eigen notities blijven zoals ze zijn.",
+  "health.none": "Geen menstruatiedagen gevonden. Er staat niets, of de toegang is niet toegestaan in de Gezondheid-app.",
+  "health.known": "Niets nieuws. Je notities blijven zoals ze zijn.",
+  "health.failed": "Apple Health reageert nu niet. Probeer het later opnieuw."
  },
  "pl": {
   "tab.today": "Dziś",
@@ -2630,7 +2655,7 @@
   "me.more": "Więcej",
   "me.backup": "Zapisz wpisy",
   "me.backup.note": "Zapisuje wszystkie wpisy jako tabelę, np. w „Plikach”. Na nowym iPhonie wczytasz je z powrotem. Nie zawiera celu, przypomnień ani wartości ustawionych ręcznie.",
-  "me.delete.note": "Usuwa wpisy, ustawienia i przypomnienia. Potem aplikacja zaczyna od początku.",
+  "me.delete.note": "Usuwa wpisy, ustawienia i przypomnienia. Potem aplikacja zaczyna od początku. Dane w Apple Health tam pozostają.",
   "me.about": "Informacje",
   "me.privacy.short": "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.",
   "today.rel.today": "dzisiaj",
@@ -2877,6 +2902,11 @@
   "hist.hint.right": "Zgadza się",
   "hist.col.symptoms": "Objawy",
   "hist.sum.a11y.start": "Średnia: cykl %d dni, długość okresu nieznana",
-  "report.preview.noNotes": "Twoje notatki nie zostaną udostępnione."
+  "report.preview.noNotes": "Twoje notatki nie zostaną udostępnione.",
+  "health.import": "Pobierz z Apple Health",
+  "health.detail": "Odczytuje tylko dni okresu. Twoje wpisy pozostają bez zmian.",
+  "health.none": "Nie znaleziono dni okresu. Albo nic tam nie ma, albo dostęp nie jest dozwolony w aplikacji Zdrowie.",
+  "health.known": "Nic nowego. Twoje wpisy pozostają bez zmian.",
+  "health.failed": "Apple Health teraz nie odpowiada. Spróbuj ponownie później."
  }
 }

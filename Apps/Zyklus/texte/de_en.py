@@ -255,7 +255,7 @@ S = {
  "me.more": ("Mehr", "More"),
  "me.backup": ("Einträge sichern", "Back up entries"),
  "me.backup.note": ("Speichert alle Einträge als Tabelle, z. B. in „Dateien“. Auf einem neuen iPhone liest du sie wieder ein. Ziel, Erinnerungen und selbst gesetzte Werte stehen nicht darin.", "Saves all entries as a spreadsheet, e.g. in “Files”. Read it back in on a new iPhone. Your goal, reminders and values you set yourself aren’t included."),
- "me.delete.note": ("Löscht Einträge, Einstellungen und Erinnerungen. Danach beginnt die App von vorn.", "Deletes entries, settings and reminders. The app then starts from the beginning."),
+ "me.delete.note": ("Löscht Einträge, Einstellungen und Erinnerungen. Danach beginnt die App von vorn. Was in Apple Health steht, bleibt dort.", "Deletes entries, settings and reminders. The app then starts from the beginning. Anything in Apple Health stays there."),
  "me.about": ("Über", "About"),
  "me.privacy.short": ("Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.", "No account, no cloud: your entries are on this iPhone and in your own device backup."),
  # Design v3.1 (Zykluslineal, Vorausschau mit Zeitraum zuerst, Verwerfen, Verlauf b)
@@ -506,4 +506,10 @@ S = {
  "hist.col.symptoms": ("Beschwerden", "Symptoms"),
  "hist.sum.a11y.start": ("Durchschnitt: Zyklus %d Tage, Dauer der Periode nicht bekannt", "Average: cycle %d days, length of the period not known"),
  "report.preview.noNotes": ("Deine Notizen werden nicht geteilt.", "Your notes won’t be shared."),
+ # Apple Health (nur lesen)
+ "health.import": ("Aus Apple Health übernehmen", "Import from Apple Health"),
+ "health.detail": ("Liest nur deine Periodentage. Eigene Einträge bleiben, wie sie sind.", "Reads only your period days. Your own entries stay as they are."),
+ "health.none": ("Keine Periodentage gefunden. Entweder steht dort nichts, oder der Zugriff ist in der Health-App nicht erlaubt.", "No period days found. Either there are none, or access is not allowed in the Health app."),
+ "health.known": ("Nichts Neues. Deine Einträge bleiben, wie sie sind.", "Nothing new. Your entries stay as they are."),
+ "health.failed": ("Apple Health antwortet gerade nicht. Versuche es später noch einmal.", "Apple Health isn’t responding right now. Try again later."),
 }

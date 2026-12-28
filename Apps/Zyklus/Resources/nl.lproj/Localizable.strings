@@ -233,7 +233,7 @@
 "me.more" = "Meer";
 "me.backup" = "Invoer bewaren";
 "me.backup.note" = "Bewaart alle invoer als tabel, bijv. in ‘Bestanden’. Op een nieuwe iPhone lees je die weer in. Je doel, herinneringen en zelf ingestelde waarden staan er niet in.";
-"me.delete.note" = "Wist invoer, instellingen en herinneringen. Daarna begint de app opnieuw.";
+"me.delete.note" = "Wist invoer, instellingen en herinneringen. Daarna begint de app opnieuw. Wat in Apple Health staat, blijft daar.";
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
 "today.rel.today" = "vandaag";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Klachten";
 "hist.sum.a11y.start" = "Gemiddelde: cyclus %d dagen, duur van de menstruatie onbekend";
 "report.preview.noNotes" = "Je notities worden niet gedeeld.";
+"health.import" = "Overnemen uit Apple Health";
+"health.detail" = "Leest alleen je menstruatiedagen. Je eigen notities blijven zoals ze zijn.";
+"health.none" = "Geen menstruatiedagen gevonden. Er staat niets, of de toegang is niet toegestaan in de Gezondheid-app.";
+"health.known" = "Niets nieuws. Je notities blijven zoals ze zijn.";
+"health.failed" = "Apple Health reageert nu niet. Probeer het later opnieuw.";

@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";
 "NSFaceIDUsageDescription" = "Otwiera Calendulę, gdy włączysz blokadę.";
+"NSHealthShareUsageDescription" = "Calendula odczytuje dni okresu tylko po Twoim stuknięciu i dodaje je do dziennika na tym iPhonie.";
+"NSHealthUpdateUsageDescription" = "Calendula niczego nie zapisuje w Apple Health.";

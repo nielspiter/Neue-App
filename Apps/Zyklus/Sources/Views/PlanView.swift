@@ -10,6 +10,8 @@ struct PlanView: View {
     let onContinue: () -> Void
     @State private var start: Date?
     @State private var failed = false
+    @State private var isReading = false
+    @State private var healthNote: String?
 
     /// So weit zurück lässt sich der Beginn wählen.
     static let daysBack = 120
@@ -19,6 +21,12 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 AppTitle(T("plan.title"))
                 NoteText(T("plan.sub"), font: Typo.body)
+                if HealthSync.isAvailable {
+                    Button { readHealth() } label: { RowLabel(title: T("health.import"), detail: healthNote ?? T("health.detail")) }
+                        .buttonStyle(.plain)
+                        .disabled(isReading)
+                        .padding(.top, 12)
+                }
                 MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today,
                           periodLength: store.settings.usualPeriod)
                     .padding(.top, 20)
@@ -43,6 +51,27 @@ struct PlanView: View {
             // Nur für Bildschirmfotos: ein gewählter Tag.
             if start == nil, DemoData.isRequested { start = CycleMath.add(-23, to: store.today) }
         }
+    }
+
+    /// Alle Perioden auf einmal statt eines Tages. Liegt die jüngste zu weit zurück, bleibt die Frage nach der letzten stehen.
+    private func readHealth() {
+        isReading = true
+        Task {
+            let result = await store.importHealth(in: context)
+            isReading = false
+            healthNote = result.note
+            if result == .saveFailed {
+                failed = true
+            } else if Self.answersQuestion(result, last: Diary.periodSpans(Diary.all(context)).last, today: store.today) {
+                Haptics.success()
+                onContinue()
+            }
+        }
+    }
+
+    static func answersQuestion(_ result: CycleStore.HealthResult, last: PeriodSpan?, today: Date) -> Bool {
+        guard case .added = result, let last else { return false }
+        return CycleMath.days(from: last.start, to: today) <= daysBack
     }
 
     private func save() {

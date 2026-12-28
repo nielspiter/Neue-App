@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "A câmara serve apenas para fotografias tiradas na app.";
 "NSFaceIDUsageDescription" = "Abre a Calendula se ativares o bloqueio.";
+"NSHealthShareUsageDescription" = "O Calendula lê os teus dias de menstruação só quando tocas para isso e junta-os ao teu diário neste iPhone.";
+"NSHealthUpdateUsageDescription" = "O Calendula não escreve nada no Apple Health.";

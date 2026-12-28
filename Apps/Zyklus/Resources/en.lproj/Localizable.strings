@@ -233,7 +233,7 @@
 "me.more" = "More";
 "me.backup" = "Back up entries";
 "me.backup.note" = "Saves all entries as a spreadsheet, e.g. in “Files”. Read it back in on a new iPhone. Your goal, reminders and values you set yourself aren’t included.";
-"me.delete.note" = "Deletes entries, settings and reminders. The app then starts from the beginning.";
+"me.delete.note" = "Deletes entries, settings and reminders. The app then starts from the beginning. Anything in Apple Health stays there.";
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
 "today.rel.today" = "today";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Symptoms";
 "hist.sum.a11y.start" = "Average: cycle %d days, length of the period not known";
 "report.preview.noNotes" = "Your notes won’t be shared.";
+"health.import" = "Import from Apple Health";
+"health.detail" = "Reads only your period days. Your own entries stay as they are.";
+"health.none" = "No period days found. Either there are none, or access is not allowed in the Health app.";
+"health.known" = "Nothing new. Your entries stay as they are.";
+"health.failed" = "Apple Health isn’t responding right now. Try again later.";

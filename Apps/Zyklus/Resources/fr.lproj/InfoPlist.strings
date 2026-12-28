@@ -1,3 +1,5 @@
 "CFBundleDisplayName" = "Calendula";
 "NSCameraUsageDescription" = "L’appareil photo sert uniquement aux photos prises dans l’app.";
 "NSFaceIDUsageDescription" = "Ouvre Calendula si tu actives le verrouillage.";
+"NSHealthShareUsageDescription" = "Calendula lit tes jours de règles uniquement quand tu le demandes et les ajoute à ton journal sur cet iPhone.";
+"NSHealthUpdateUsageDescription" = "Calendula n’écrit rien dans Apple Health.";

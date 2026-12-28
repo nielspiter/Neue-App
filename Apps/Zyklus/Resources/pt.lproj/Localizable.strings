@@ -233,7 +233,7 @@
 "me.more" = "Mais";
 "me.backup" = "Guardar registos";
 "me.backup.note" = "Guarda todos os registos como tabela, p. ex. em «Ficheiros». Num iPhone novo voltas a importá-los. O objetivo, os lembretes e os valores definidos por ti não estão incluídos.";
-"me.delete.note" = "Apaga registos, definições e lembretes. Depois a app começa do início.";
+"me.delete.note" = "Apaga registos, definições e lembretes. Depois a app começa do início. O que está no Apple Health fica lá.";
 "me.about" = "Sobre";
 "me.privacy.short" = "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.";
 "today.rel.today" = "hoje";
@@ -477,3 +477,8 @@
 "hist.col.symptoms" = "Sintomas";
 "hist.sum.a11y.start" = "Média: ciclo %d dias, duração da menstruação desconhecida";
 "report.preview.noNotes" = "As tuas notas não são partilhadas.";
+"health.import" = "Importar do Apple Health";
+"health.detail" = "Lê só os teus dias de menstruação. Os teus registos ficam como estão.";
+"health.none" = "Não foram encontrados dias de menstruação. Ou não há nenhum, ou o acesso não está permitido na app Saúde.";
+"health.known" = "Nada de novo. Os teus registos ficam como estão.";
+"health.failed" = "O Apple Health não está a responder. Tenta mais tarde.";

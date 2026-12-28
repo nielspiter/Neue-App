@@ -29,6 +29,7 @@ struct MeView: View {
     @State private var shared: SharedFile?
     @State private var showImport = false
     @State private var importNote: String?
+    @State private var isReadingHealth = false
     /// Offene Unterseiten. `-shotPage data` öffnet eine davon für Bildschirmfotos.
     @State private var path: [MePage] = MePage(rawValue: UserDefaults.standard.string(forKey: "shotPage") ?? "").map { [$0] } ?? []
 
@@ -346,7 +347,24 @@ struct MeView: View {
                 RowLabel(title: T("me.import"))
             }
             .buttonStyle(.plain)
+            if HealthSync.isAvailable {
+                Button { readHealth() } label: { RowLabel(title: T("health.import"), detail: T("health.detail")) }
+                    .buttonStyle(.plain)
+                    .disabled(isReadingHealth)
+            }
             NoteText(importNote ?? T("me.backup.note")).padding(.top, 14).ruled()
+        }
+    }
+
+    private func readHealth() {
+        importNote = nil
+        isReadingHealth = true
+        Task {
+            let result = await store.importHealth(in: context)
+            isReadingHealth = false
+            importNote = result.note
+            if result == .saveFailed { store.noteChange() }
+            if case .added = result { Haptics.success() }
         }
     }
 

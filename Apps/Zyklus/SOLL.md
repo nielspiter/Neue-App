@@ -46,7 +46,7 @@ Apple Health „Zyklusprotokoll“ (gratis, auf dem Gerät, aber kein Bericht, w
   „Periodentage bearbeiten“: Tage antippen, Speichern; vergangene Perioden nachtragen.
 - **Verlauf:** Liste der Zyklen mit Länge, Periodenlänge, häufigste Symptome; Mittelwerte und Schwankung; Bericht teilen (PDF/CSV).
 - **Ich:** Ziel (Zyklus / Kinderwunsch), übliche Längen, Erinnerungen (Periode in 2 Tagen, fruchtbare Tage, Pille täglich),
-  Apple Health (später), Daten exportieren/löschen, Hinweise, Abo verwalten.
+  Perioden aus Apple Health übernehmen (nur lesen, auf Tipp), Daten exportieren/löschen, Hinweise, Abo verwalten.
 - **Vorausschau:** Mittel der letzten bis zu 6 Zyklen (ohne Ausreißer < 15 oder > 60 Tage), Eisprung ca. 14 Tage vor der nächsten
   Periode, fruchtbar 5 Tage davor bis 1 Tag danach. Schwanken die Zyklen um mehr als 7 Tage, zeigt die App eine Spanne statt
   eines Tages. Überall „geschätzt“; Satz „nicht zur Verhütung geeignet“ im Fragebogen, im Kalender und im Bericht.
@@ -63,7 +63,7 @@ Leitbilds; Daten an Dritte; sexualisierte Bilder (Altersfreigabe).
 
 ## 9. Datenblatt
 Perioden, Symptome, Notizen, Temperaturen nur auf dem iPhone (SwiftData). Kein Server, keine KI, kein Proxy-Rezept, kein Konto.
-Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. Apple Health später nur nach Zustimmung (auf dem Gerät).
+Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. Apple Health: nur Periodentage lesen, nur auf Tipp und mit Erlaubnis; bleibt auf dem Gerät.
 
 ## 10. Preis (Preis-Regel, Handbuch Teil E) – vorläufig
 Marktführer Flo: DE-Preis offen (Store gesperrt); Richtwerte 39,99 $/Jahr (Preisportal 2026), 40–50 $/Jahr (Mozilla),
