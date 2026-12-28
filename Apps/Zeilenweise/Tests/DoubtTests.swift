@@ -154,7 +154,13 @@ final class DoubtTests: XCTestCase {
 
     func testNoUnsureWordEverLosesItsSign() {
         var dice = Dice(state: 28_12_2026)
-        for round in 0..<400 {
+        // Auf dem GitHub-Mac kürzer, der ganze Lauf unter Linux (höchstens zwei Minuten je Gruppe).
+        #if canImport(UIKit)
+        let rounds = 60
+        #else
+        let rounds = 400
+        #endif
+        for round in 0..<rounds {
             var text = randomPage(&dice)
             check(text, round)
             // Einige Wörter entscheiden: Ihr Zeichen verschwindet, alle anderen behalten ihres.

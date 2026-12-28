@@ -48,6 +48,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+      configs:
+        # Die Zeilen werden Bildpunkt für Bildpunkt freigestellt. Ohne Optimierung dauert das etwa siebzigmal so lange (gemessen unter Linux):
+        # Tests und Bildschirmfotos prüften dann ein Gerät, das es nicht gibt.
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
   ZeilenweiseTests:
     type: bundle.unit-test
     platform: iOS

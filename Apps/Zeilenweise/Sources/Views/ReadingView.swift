@@ -21,17 +21,12 @@ enum ReadingRoute: Hashable {
 /// Alles, was sich beim Rollen ändert, ohne dass die ganze Seite neu gezeichnet wird.
 @MainActor
 final class ReadingDesk {
-    var tracker = ReadingTracker()
-    private(set) var snapshot = ScrollSnapshot()
+    private var follow = ReadingFollow()
+    var snapshot: ScrollSnapshot { follow.snapshot }
     /// Liegt im Inhalt des Rollbereichs; darüber findet sich die Rollfläche.
     weak var marker: UIView?
-    /// Die Seite steht, ab jetzt zählt Rollen als Lesen.
-    private(set) var isComplete = false
-    /// Diese Zeile bleibt oben, solange die Zeilen noch wachsen und der Nutzer nicht selbst rollt.
-    private var held: String?
-    private var hasUserScrolled = false
-    /// Um so viel ist der Inhalt über der Leseposition gewachsen, seit zuletzt nachgerückt wurde.
-    private var pendingGrowth: CGFloat = 0
+    /// Die Seite steht, alle Zeilen sind fertig.
+    var isComplete: Bool { follow.isComplete }
     private var isScheduled = false
 
     private var scroll: UIScrollView? {
@@ -40,34 +35,13 @@ final class ReadingDesk {
         return view as? UIScrollView
     }
 
-    /// Neue Lage der Zeilen. Wächst über der Leseposition etwas, rückt die Seite mit: Die Zeile unter dem Auge bleibt, wo sie ist.
-    /// Gerollt wird erst nach dem laufenden Bildaufbau; mittendrin nimmt SwiftUI die Verschiebung wieder zurück.
+    /// Neue Lage der Zeilen. Gerollt wird erst nach dem laufenden Bildaufbau; mittendrin nimmt SwiftUI die Verschiebung wieder zurück.
     /// Rückgabe: die Zeile, die jetzt oben steht, wenn der Nutzer gerollt hat.
     func update(_ new: ScrollSnapshot) -> String? {
-        let old = snapshot
-        let growth = ScrollAnchor.growth(from: old, to: new)
-        snapshot = new
-        if !isComplete, !hasUserScrolled, let scroll, scroll.isTracking || scroll.isDecelerating {
-            // Ab hier bestimmt der Nutzer, wo die Seite steht.
-            hasUserScrolled = true
-            held = nil
-            tracker.settle(at: old.offset)
-        }
-        if held != nil {
-            if let top = heldTop, abs(top) > 1 { schedule() }
-            return nil
-        }
-        if growth != 0 {
-            pendingGrowth += growth
-            schedule()
-        }
-        guard pendingGrowth == 0, isComplete || hasUserScrolled else { return nil }
-        return tracker.line(offset: new.offset, frames: new.frames)
-    }
-
-    private var heldTop: CGFloat? {
-        guard let held else { return nil }
-        return snapshot.frames.first { $0.id == held }?.top
+        let isTouched = !follow.isComplete && !follow.isFree && (scroll.map { $0.isTracking || $0.isDecelerating } ?? false)
+        let outcome = follow.update(new, isTouched: isTouched)
+        if outcome.needsMove { schedule() }
+        return outcome.line
     }
 
     private func schedule() {
@@ -80,51 +54,43 @@ final class ReadingDesk {
         }
     }
 
-    /// Rückt die Seite nach. Rückgabe: ob sich etwas bewegt hat.
-    @discardableResult
-    private func adjust() -> Bool {
-        guard let scroll else { pendingGrowth = 0; return false }
+    /// Rückt die Seite nach.
+    private func adjust() {
+        guard let scroll else { follow.moved(by: 0); return }
         scroll.layoutIfNeeded()
-        let isHolding = held != nil
-        let delta = isHolding ? (heldTop ?? 0) : pendingGrowth
-        pendingGrowth = 0
         let inset = scroll.adjustedContentInset
         let from = scroll.contentOffset.y
-        // Solange die Zeilen wachsen, hinkt `contentSize` hinterher; dann zählt, wie weit die Zeilen wirklich reichen.
-        let visible = scroll.bounds.height - inset.top - inset.bottom
-        let linesEnd = from + (snapshot.frames.map(\.bottom).max() ?? 0) - visible
-        let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom, linesEnd)
-        let y = max(-inset.top, min(last, from + delta))
-        guard abs(y - from) > 0.5 else { return false }
-        // Nachrücken ist kein Lesen: Der Messpunkt wandert mit.
-        if !isHolding { tracker.shift(by: y - from) }
-        scroll.contentOffset = CGPoint(x: scroll.contentOffset.x, y: y)
-        return true
+        let y = follow.target(from: from, top: -inset.top, visible: scroll.bounds.height - inset.top - inset.bottom,
+                              end: scroll.contentSize.height - scroll.bounds.height + inset.bottom)
+        let isFar = abs(y - from) > 0.5
+        follow.moved(by: isFar ? y - from : 0)
+        if isFar { scroll.contentOffset = CGPoint(x: scroll.contentOffset.x, y: y) }
     }
 
-    /// Zur gemerkten Zeile rollen und sie oben halten, bis alle Zeilen fertig sind. Mit VoiceOver nur einmal hinrollen,
-    /// sonst zöge die Seite beim Weiterblättern zurück.
+    /// Zur gemerkten Zeile rollen und sie oben halten, bis alle Zeilen fertig sind. Mit VoiceOver nur einmal hinrollen, sonst zöge die
+    /// Seite beim Weiterblättern zurück; Weiterblättern zählt dann sofort als Lesen.
     func hold(at id: String) {
-        guard !hasUserScrolled, !isComplete else { return }
-        held = id
+        follow.hold(id)
+        guard follow.held != nil else { return }
         adjust()
-        if UIAccessibility.isVoiceOverRunning { held = nil }
+        if UIAccessibility.isVoiceOverRunning { follow.free(at: scroll.map { $0.contentOffset.y + $0.adjustedContentInset.top } ?? snapshot.offset) }
     }
+
+    /// Die Seite beginnt oben: Es gibt nichts zu halten, jedes Rollen zählt sofort, auch solange unten noch Zeilen entstehen.
+    func begin() { follow.free(at: snapshot.offset) }
 
     /// Fertig aufgebaut: prüfen, dass die gemerkte Zeile wirklich oben steht; ab jetzt zählt Rollen als Lesen.
     func complete() async {
         // Lange Seiten wachsen auf einem langsamen Gerät noch nach. Erst wenn die Lage fünfmal hintereinander gleich bleibt
         // (höchstens knapp vier Sekunden), ist die Seite wirklich fertig.
         var calm = 0
-        for _ in 0..<60 where calm < 5 && !hasUserScrolled {
+        for _ in 0..<60 where calm < 5 && !follow.isFree {
             let before = snapshot
-            if let top = heldTop, abs(top) > 1 { adjust() }
+            if let top = follow.heldTop, abs(top) > 1 { adjust() }
             try? await Task.sleep(for: .milliseconds(60))
             calm = snapshot == before ? calm + 1 : 0
         }
-        held = nil
-        if !hasUserScrolled { tracker.settle(at: snapshot.offset) }
-        isComplete = true
+        follow.complete()
     }
 }
 
@@ -398,7 +364,7 @@ struct ReadingView: View {
         }
         layOut()
         try? await Task.sleep(for: .milliseconds(120))
-        if let start, start.id != reading.lines.first?.id { desk.hold(at: openingID(start)) }
+        if let start, start.id != reading.lines.first?.id { desk.hold(at: openingID(start)) } else { desk.begin() }
         try? await Task.sleep(for: .milliseconds(200))
         openForScreenshot()
         await prepared.value

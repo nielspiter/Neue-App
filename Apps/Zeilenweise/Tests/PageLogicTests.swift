@@ -440,7 +440,14 @@ final class ReadingViewTests: XCTestCase {
         let container: ModelContainer
     }
 
-    private func wait(_ seconds: TimeInterval) async throws { try await Task.sleep(for: .seconds(seconds)) }
+    /// Wartet auf einen Zustand, nicht auf eine Zeit. Die Frist fängt nur Hänger ab.
+    private func until(_ what: String, _ condition: () -> Bool) async throws {
+        let end = Date.now.addingTimeInterval(90)
+        while !condition() {
+            guard Date.now < end else { XCTFail("Kommt nicht: \(what)"); return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
 
     private func show(_ reading: HandwritingReading, page: Int, line: Int, photoWidth: CGFloat? = nil) async throws -> Stage {
         let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
@@ -464,14 +471,11 @@ final class ReadingViewTests: XCTestCase {
         .environment(BadgeStore(badges: AppRecipe.badges))
         .environment(\.theme, AppRecipe.theme)
         .modelContainer(container)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 760))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 393, height: 520))
         window.rootViewController = UIHostingController(rootView: view)
         window.isHidden = false
         window.layoutIfNeeded()
-        // Warten, bis alle Streifen geschnitten sind.
-        for _ in 0..<240 where !desk.isComplete { try await wait(0.25) }
-        XCTAssertTrue(desk.isComplete)
-        try await wait(0.5)
+        try await until("alle Zeilen fertig") { desk.isComplete }
         let scroll = try XCTUnwrap(Self.scrollView(in: window))
         return Stage(window: window, scroll: scroll, desk: desk, document: document, container: container)
     }
@@ -481,53 +485,27 @@ final class ReadingViewTests: XCTestCase {
         return view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
 
-    private func scroll(_ stage: Stage, to id: String) async throws {
-        let top = try XCTUnwrap(stage.desk.snapshot.frames.first { $0.id == id }?.top)
-        stage.scroll.setContentOffset(CGPoint(x: 0, y: stage.scroll.contentOffset.y + top), animated: false)
-        try await wait(0.5)
-    }
-
-    func testOpeningKeepsTheLineAndScrollingToLineFiveSavesIt() async throws {
-        let stage = try await show(demo(), page: 1, line: 3)
-        XCTAssertEqual(stage.document.lastLineID, "1-3", "Öffnen allein ändert den Lesestand nicht")
-        try await scroll(stage, to: "1-5")
-        XCTAssertEqual(stage.document.lastPage, 1)
-        XCTAssertEqual(Double(stage.document.lastLine), 5, accuracy: 1)
-        stage.window.isHidden = true
-    }
-
-    func testReadingPositionOnSecondPage() async throws {
-        var reading = try demo()
-        reading.lines += reading.lines.map { line in var copy = line; copy.page = 2; return copy }
-        let stage = try await show(reading, page: 2, line: 2)
-        XCTAssertEqual(stage.document.lastLineID, "2-2")
-        let top = try XCTUnwrap(stage.desk.snapshot.frames.first { $0.id == "2-2" }?.top)
-        XCTAssertEqual(top, 0, accuracy: 60, "Die gemerkte Zeile steht beim Öffnen oben")
-        try await scroll(stage, to: "2-5")
-        XCTAssertEqual(stage.document.lastPage, 2)
-        XCTAssertEqual(Double(stage.document.lastLine), 5, accuracy: 1)
-        stage.window.isHidden = true
-    }
-
-    /// Vier Seiten mit langen Zeilen, die unter dem Streifen umbrechen. Jede ist ein eigener Satz, sonst stünden mehrere in einem Block.
+    /// Einmal mit echter Ansicht, der schwerste Fall: vierte Seite, lange Zeilen, die unter dem Streifen umbrechen. Jede ist ein eigener
+    /// Satz, sonst stünden mehrere in einem Block. Die Rechnung dahinter prüfen `ReadingFollowTests` in allen Lagen.
     func testReadingPositionOnFourthPageWithLongLines() async throws {
         var reading = try demo()
         reading.lines = (1...4).flatMap { page in
-            (1...30).map { line in
+            (1...10).map { line in
                 let text = "Seite \(page) Zeile \(line) wir sind gestern abend spät in der großen Kaserne angekommen und schreiben."
                 return ReadLine(page: page, line: line, top: Double(line - 1) / 31, bottom: Double(line) / 31 + 0.01, original: text, modern: text,
                                 translation: "", legibility: .sure)
             }
         }
         XCTAssertTrue(reading.lines.allSatisfy { $0.original.count > 70 })
-        let stage = try await show(reading, page: 4, line: 10, photoWidth: 500)
-        XCTAssertEqual(stage.document.lastLineID, "4-10", "Öffnen allein ändert den Lesestand nicht")
-        let top = try XCTUnwrap(stage.desk.snapshot.frames.sorted { $0.top < $1.top }.first { ($0.top + $0.bottom) / 2 >= 0 }?.id)
-        XCTAssertTrue(["4-9", "4-10", "4-11"].contains(top), "Oben steht \(top)")
-        try await scroll(stage, to: "4-14")
-        XCTAssertEqual(stage.document.lastPage, 4)
-        XCTAssertEqual(Double(stage.document.lastLine), 14, accuracy: 1)
-        stage.window.isHidden = true
+        let stage = try await show(reading, page: 4, line: 3, photoWidth: 500)
+        defer { stage.window.isHidden = true }
+        XCTAssertEqual(stage.document.lastLineID, "4-3", "Öffnen allein ändert den Lesestand nicht")
+        let opened = try XCTUnwrap(stage.desk.snapshot.frames.first { $0.id == "4-3" }?.top)
+        XCTAssertEqual(opened, 0, accuracy: 20, "Die gemerkte Zeile steht beim Öffnen oben")
+        let top = try XCTUnwrap(stage.desk.snapshot.frames.first { $0.id == "4-6" }?.top)
+        stage.scroll.setContentOffset(CGPoint(x: 0, y: stage.scroll.contentOffset.y + top), animated: false)
+        try await until("Zeile 6 oben") { stage.desk.snapshot.frames.first { $0.id == "4-6" }.map { abs($0.top) < 2 } ?? false }
+        XCTAssertEqual(stage.document.lastLineID, "4-6")
     }
 
     // MARK: P8 – antippen
