@@ -1,6 +1,6 @@
 # Blattkunde (Sepalio) – Bauer, Lauf 1, 28.12.2026
 
-> **Überholt, wo der Abschnitt „Nachbesserung (Lauf 2)“ am Ende etwas anderes sagt:** Stand, Läufe, M1, K1, M3/K3 (Länder), Brasilien, Prüfdatum.
+> **Es gilt der jüngste Abschnitt („Nachbesserung (Lauf 3)“ am Ende, davor „Lauf 2“). Überholt sind hier oben:** Stand, Läufe, M1, K1, M3/K3 (Länder), Brasilien, Prüfdatum.
 
 ## Stand
 - App-Zweig `claude/pflanzen-leitbild`: `0042579221a05ec039855e2252c9cefcaeea17bd` (vorher d7a9ddb5c12fe70b25d7452186daa8b7383f2e9c).
@@ -151,3 +151,38 @@ Brasilien: Auszug der Anvisa-Seite nennt die Nummer kostenlos und auch für die 
 - Alle Nummern vor der Veröffentlichung an der Seite selbst prüfen; dafür müssen die Seiten im Netzzugang der Umgebung freigegeben sein.
 - Neue Sätze von Muttersprachlern gegenlesen lassen.
 - Fotos neu ansehen: Giftfeld bei unsicherer Bestimmung, Vergiftungs-Seite ohne Datum, Abstand im Winter mit dem längeren Satz (große Schrift).
+
+# Nachbesserung (Lauf 3, T1–T7), 28.12.2026
+
+## Stand und Läufe
+- App-Zweig `claude/pflanzen-leitbild`: `a36ae0438a7016d8048d45a647a2f1b58eac2864`.
+- Prüfzweig `claude/pruef-blattkunde3`: `f4e36f5270cb0f8f562a7f43ff57c8fc19f3f89c`.
+- CI (Bau und Tests): Lauf **52208630422**. Fotos (voller Satz, 1 Teil): Lauf **52208649440**. Bei Übergabe unterwegs, **Ergebnis offen**.
+- 52206065500 und 52206083949 abgebrochen, der App-Bau hatte in beiden nicht begonnen (beim Fotolauf mit „force-cancel“, der einfache Abbruch griff nicht).
+- Auf Linux ausgeführt: alle Tests aus `PlantTextTests.swift` ohne Fehler; Beispielantworten in 8 Sprachen unverändert; `check_strings.py` „Übersetzungen OK“; Satzbau ohne Fund. Oberfläche, `FlowTests` und `BlattkundeTests` übersetzt erst die CI.
+
+## Punkte
+| Punkt | Änderung | Test (Gegenprobe: Fehlstellen ohne die Änderung) |
+|---|---|---|
+| T1 | Pflegefelder unsicher: Angaben mit °C/cm/%, Abstände, Monate, Jahreszeiten, Halbschatten, Erde in 8 Sprachen bleiben. Regel `.uncertainCare` bleibt, der Tipp ist unverändert. „24 °C. Nächster Satz“ wird jetzt getrennt | `testUncertainPlantKeepsShortCareFacts`, geprüft über `shown` in allen fünf Feldern (27) |
+| T2 | Doppelgänger bei unsicherer Pflanze: gar kein Gift-Satz mehr, gleiche Regel wie Merkmale | `testUncertainLookalikeNeverSpeaksOfPoison` (9) |
+| T3 | Verneinte Folge („Reizt die Haut nicht“) ist keine Warnung mehr | `testDeniedHarmIsNoWarning` (22) |
+| T4 | Reizung, Vergiftung, „verträglich“ zählen als Gift-Thema | derselbe Test (2) |
+| T5 | „Haushaltsspiritus“, „household soap“, „Bissspuren von einer Katze“ bleiben im Doktor | `testDoctorKeepsItsAdvice` (5) |
+| T6 | Doktor: Sätze, die zum Essen raten, entfallen; „Raupen essen die Blätter“ bleibt | derselbe Test (3) |
+| T7 | STORE.md in 8 Sprachen: „Notfallnummern für viele Länder“; Hilfeseite `docs/pflanzen/support.html` ebenso | Text, kein Test |
+| „Not safe for cats.“ | wieder Prüfsatz; die Regel ließ ihn vorher wirklich wegfallen, jetzt bleibt er | `testWarningsStay` (1) |
+| Fester Satz im Doktor | Berührt die Antwort Gift, Haustiere, Kinder oder Essen, steht „Nicht sicher bestimmt: wie giftig behandeln.“ über dem Fallblatt, auf dem Ergebnis und im gesicherten Fall | `testDoctorShowsFixedCaution` (4); die Anzeige selbst ohne Test |
+
+**Geänderte Erwartung:** `testWarningsStay` verlangte bisher, dass „Der Doppelgänger ist giftig“ bei unsicherer Pflanze stehen bleibt. Das ist entfallen (T2).
+
+## Listen des Prüfers
+Die 132 Sätze stehen nicht im Prüfbericht, deshalb konnte ich sie **nicht** wiederholen. Gelaufen sind nur die dort genannten Beispiele und die aus der ersten Nachprüfung:
+- T1, T2, T3, T5, T6 und die 15 Sätze von Lauf 1: alle wie gewünscht.
+- T4: 5 von 6 Randformen weg. **„Berries are sweet and good for jam“ bleibt** in den Merkmalen (keine neuen Essenswörter gesammelt).
+
+## Offen
+- Ergebnis der Läufe 52208630422 und 52208649440.
+- Bei unsicherer Pflanze fällt in Pflegefeldern weiter weg, was keine Pflegeangabe nennt, etwa „Nicht nötig“ beim Düngen. Absicht: „Keine Vorsicht nötig“ käme sonst durch.
+- Der feste Satz im Doktor kann auch erscheinen, wenn nur ein Spritzmittel „giftig“ genannt wird.
+- Nummern, Muttersprachler und Fotos: unverändert wie in Lauf 2. Neu anzusehen: Doktor-Ergebnis mit festem Satz (in den Beispielfotos kommt er nicht vor).
