@@ -99,7 +99,7 @@ jobs:
     name: App für Fotos bauen
     needs: [plan, vorrang]
     if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
     name: Fotos
     needs: [plan, bauen]
     if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -141,7 +141,7 @@ jobs:
           path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
-        timeout-minutes: 75
+        timeout-minutes: 150
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
@@ -153,6 +153,19 @@ jobs:
           scripts/screenshots.sh "${{ matrix.app }}" shots
           # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
           [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true
+      # Nur Prüfzweig: die Hauptseiten auf einem kleinen iPhone, hell und dunkel (Namen „klein-…“).
+      - name: Hauptseiten auf kleinem iPhone
+        if: always() && matrix.teil == 1
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          SIM_KLEIN: "1"
+          SHOT_FILTER: "01-,02-,02c-,03-,04-,05-,06-,07-,08-,09-,14-,17-,20-,22-,24-,26-,62-,63-"
+        run: |
+          export SHOT_APP="$RUNNER_TEMP/app/${{ matrix.app }}.app"
+          scripts/screenshots.sh "${{ matrix.app }}" shots-klein || true
+          mkdir -p shots
+          for f in shots-klein/*.png; do [ -f "$f" ] && mv "$f" "shots/${{ matrix.app }}-klein-$(basename "$f" | cut -d- -f2-)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
