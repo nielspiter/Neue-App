@@ -8,22 +8,22 @@ enum FaceCover {
     enum Outcome {
         /// Kopien mit schwarzer Fläche über dem Kopf, in derselben Reihenfolge.
         case ready([UIImage])
-        /// Foto Nummer `index` lässt sich nicht sicher verdecken: Dann wird gar nichts gesendet.
-        case refused(index: Int, problem: HeadProblem)
+        /// Dieses Foto lässt sich nicht sicher verdecken: Dann wird gar nichts gesendet.
+        case refused(PhotoSide, problem: HeadProblem)
     }
 
-    static func cover(_ images: [UIImage]) async -> Outcome {
+    static func cover(_ photos: [(side: PhotoSide, image: UIImage)]) async -> Outcome {
         var result: [UIImage] = []
-        for (index, image) in images.enumerated() {
-            guard let found = await look(at: image) else { return .refused(index: index, problem: .unsure) }
+        for (side, image) in photos {
+            guard let found = await look(at: image) else { return .refused(side, problem: .unsure) }
             let line = await OutlineVision.outline(from: image)
-            switch HeadRule.check(faces: found.faces, bodies: found.bodies, people: found.people, outline: line, aspect: found.aspect) {
+            switch HeadRule.check(faces: found.faces, bodies: found.bodies, people: found.people, outline: line, aspect: found.aspect, side: side) {
             case .refused(let problem):
-                return .refused(index: index, problem: problem)
+                return .refused(side, problem: problem)
             case .covered(let area):
                 let painted = Redaction.apply([area], to: image)
                 // Gegenprobe: Auf der Kopie darf kein Gesicht mehr zu finden sein.
-                guard let rest = await look(at: painted), rest.faces.isEmpty else { return .refused(index: index, problem: .unsure) }
+                guard let rest = await look(at: painted), rest.faces.isEmpty else { return .refused(side, problem: .unsure) }
                 result.append(painted)
             }
         }

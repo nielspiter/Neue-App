@@ -33,8 +33,11 @@ struct CheckInFlow: View {
     /// „Das wird geschickt“ steht da.
     @State private var showsSend = ScreenshotSupport.showsSend
 
+    /// Fotos, die zur Auswertung gehen; ein nicht verdeckbares lässt sich weglassen.
+    @State private var sent: [PhotoSide] = [.front]
+
     private struct Refusal {
-        let index: Int
+        let side: PhotoSide
         let problem: HeadProblem
     }
 
@@ -76,7 +79,7 @@ struct CheckInFlow: View {
                     isMinorPhoto: isMinorPhoto,
                     careText: care?.pauses == true ? care?.text : nil,
                     isSaving: isSaving || isCovering,
-                    onAnalyze: { Task { await analyze() } },
+                    onAnalyze: { Task { await analyze(Array(PhotoSide.allCases.prefix(images.count))) } },
                     onSaveOnly: { Task { await saveOnly() } },
                     onClose: onClose
                 )
@@ -97,10 +100,12 @@ struct CheckInFlow: View {
         }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
         .alert(T("face.failed"), isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } }), presenting: refusal) { found in
-            Button(T("face.retake")) { drop(from: found.index) }
+            Button(T("face.retake")) { drop(from: found.side) }
+            // Ohne das Foto von vorn gibt es keine Auswertung; Seite und Rücken sind freiwillig.
+            if found.side != .front { Button(T("face.without")) { Task { await analyze(sent.filter { $0 != found.side }) } } }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { found in
-            Text(photoName(found.index) + ": " + found.problem.text + " " + T("face.nothing"))
+            Text(found.side.title + ": " + found.problem.advice(for: found.side) + " " + T("face.nothing"))
         }
         .privacyShield()
     }
@@ -121,30 +126,26 @@ struct CheckInFlow: View {
     }
 
     /// Erst den Kopf verdecken, dann zeigen, was geschickt wird. Ist er nicht sicher verdeckt, geht nichts hinaus.
-    private func analyze() async {
+    /// - Parameter sides: Was nicht dabei ist, wird weder verdeckt noch gesendet, aber mit gespeichert.
+    private func analyze(_ sides: [PhotoSide]) async {
         guard !isCovering, care?.pauses != true, !isMinorPhoto else { return }
         isCovering = true
         defer { isCovering = false }
-        switch await FaceCover.cover(images) {
-        case .refused(let index, let problem):
-            refusal = Refusal(index: index, problem: problem)
+        sent = sides.filter { $0.rawValue < images.count }
+        guard sent.contains(.front) else { return }
+        switch await FaceCover.cover(sent.map { (side: $0, image: images[$0.rawValue]) }) {
+        case .refused(let side, let problem):
+            refusal = Refusal(side: side, problem: problem)
         case .ready(let copies):
-            guard copies.count == images.count, !copies.isEmpty else { return }
+            guard copies.count == sent.count, !copies.isEmpty else { return }
             covered = copies
             showsSend = true
         }
     }
 
-    private func photoName(_ index: Int) -> String {
-        switch index {
-        case 0: return T("photo.front")
-        case 1: return T("photo.side")
-        default: return T("photo.back")
-        }
-    }
-
     /// Das nicht verdeckbare Foto weglassen; danach lässt es sich neu aufnehmen. Ist es das von vorn, beginnt die Aufnahme neu.
-    private func drop(from index: Int) {
+    private func drop(from side: PhotoSide) {
+        let index = side.rawValue
         guard index > 0 else {
             retake()
             return
@@ -155,7 +156,7 @@ struct CheckInFlow: View {
 
     private var analysis: some View {
         ScanFlowView<PhysiqueAnalysis, CheckInResultView>(
-            config: AppRecipe.scanConfig(plan: planStore.plan, previous: checkIns.last),
+            config: AppRecipe.scanConfig(plan: planStore.plan, previous: checkIns.last, sides: sent),
             presetImages: covered,
             countsAsScan: { $0.isUsable },
             // Keine Auswertung möglich: Das Foto lässt sich trotzdem behalten.

@@ -167,6 +167,8 @@ final class PrivacyTests: XCTestCase {
         XCTAssertEqual(Set(AppRecipe.analysisContext(plan: plan, previous: nil).keys),
                        ["photos", "sex", "age", "height_cm", "weight_kg", "goal", "experience"])
         XCTAssertTrue(german.contains("verdecktem Kopf"))
+        // „Ohne dieses Foto auswerten“: Die KI erfährt, welche Fotos wirklich da sind.
+        XCTAssertEqual(AppRecipe.analysisContext(plan: plan, previous: nil, sides: [.front, .back])["photos"], "front, back")
         // Die Angabe zu Schwangerschaft oder Geburt steht nie in der Anfrage.
         let expecting = BodyPlan.make(from: OnboardingAnswers(values: ["sex": "female", "expecting": "yes", "goal": "muscle"]))
         let context = AppRecipe.analysisContext(plan: expecting, previous: nil)
@@ -197,10 +199,32 @@ final class PrivacyTests: XCTestCase {
         guard case .covered(let area) = HeadRule.check(faces: [face], bodies: [marks()], people: 1, outline: line, aspect: 0.75) else {
             return XCTFail("nicht verdeckt")
         }
-        XCTAssertTrue(area.contains(face))
+        // Kante für Kante: `contains` rechnet über die Vereinigung und kann an der letzten Rundungsstelle scheitern.
+        XCTAssertLessThanOrEqual(area.minX, face.minX)
+        XCTAssertLessThanOrEqual(area.minY, face.minY)
+        XCTAssertGreaterThanOrEqual(area.maxX, face.maxX)
+        XCTAssertGreaterThanOrEqual(area.maxY, face.maxY)
         XCTAssertGreaterThan(area.width, face.width * 1.5)
         XCTAssertGreaterThanOrEqual(area.minX, 0)
         XCTAssertGreaterThanOrEqual(area.minY, 0)
+        // Gesicht am linken Bildrand und knapp unter dem oberen: Es bleibt ganz verdeckt, und die Fläche bleibt im Bild.
+        var edgeLine = line
+        let left: CGFloat = 0.46, up = CGFloat(line.top) - 0.01
+        edgeLine.points = line.points.map { CGPoint(x: $0.x - left * 0.75, y: $0.y - up) }
+        edgeLine.top -= Double(up)
+        edgeLine.bottom -= Double(up)
+        let moved = BodyMarks(marks: marks().marks.mapValues { BodyMarks.Mark(x: $0.x - Double(left), y: $0.y - Double(up), confidence: $0.confidence) })
+        let edgeFace = CGRect(x: 0, y: face.minY - up, width: face.width, height: face.height)
+        guard case .covered(let edge) = HeadRule.check(faces: [edgeFace], bodies: [moved], people: 1, outline: edgeLine, aspect: 0.75) else {
+            return XCTFail("am Rand nicht verdeckt")
+        }
+        XCTAssertLessThanOrEqual(edge.minX, edgeFace.minX)
+        XCTAssertLessThanOrEqual(edge.minY, edgeFace.minY)
+        XCTAssertGreaterThanOrEqual(edge.maxX, edgeFace.maxX)
+        XCTAssertGreaterThanOrEqual(edge.maxY, edgeFace.maxY)
+        XCTAssertGreaterThanOrEqual(edge.minX, 0)
+        XCTAssertGreaterThanOrEqual(edge.minY, 0)
+        XCTAssertGreaterThan(edge.width, edgeFace.width * 1.2)
     }
 
     /// Ohne gefundenen Kopf geht nichts hinaus.
@@ -209,10 +233,12 @@ final class PrivacyTests: XCTestCase {
             UIColor.white.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
         }
-        let outcome = await FaceCover.cover([empty])
-        guard case .refused(let index, let problem) = outcome else { return XCTFail("gesendet") }
-        XCTAssertEqual(index, 0)
-        XCTAssertEqual(problem, .unsure)
+        for side in PhotoSide.allCases {
+            let outcome = await FaceCover.cover([(side: side, image: empty)])
+            guard case .refused(let found, let problem) = outcome else { return XCTFail("gesendet") }
+            XCTAssertEqual(found, side)
+            XCTAssertEqual(problem, .unsure)
+        }
     }
 
     /// Hochkant aufgenommen, quer gespeichert (so liegen Fotos vom iPhone in der Mediathek): Die Fläche sitzt trotzdem oben.

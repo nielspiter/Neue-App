@@ -53,9 +53,11 @@ struct PhotoSeries {
         return photos.indices[..<index].first { photos[$0].isUsable && pair($0, index).isComparable }
     }
 
-    /// Ein Fotopaar ohne Bestätigung. Über 7 % an den Schultern gelten als gedreht, außer drei Fotos nacheinander zeigen denselben Unterschied.
+    /// Ein Fotopaar ohne Bestätigung. Über 7 % an den Schultern gelten als gedreht, außer der Unterschied ist nach und nach gewachsen und
+    /// drei Fotos nacheinander zeigen ihn. Stand das ältere Foto schräg, wird mit ihm gar nicht verglichen.
     func pair(_ start: Int, _ end: Int) -> OutlineComparison {
         let found = OutlineComparison(before: photos[start].outline, after: photos[end].outline)
+        if found.isComparable, start < end, isSkewed(start) { return OutlineComparison(issues: [.turned], shoulders: nil, waist: nil) }
         guard found.issues == [.turned], isLasting(start, end) else { return found }
         return OutlineComparison(before: photos[start].outline, after: photos[end].outline, isLasting: true)
     }
@@ -63,13 +65,17 @@ struct PhotoSeries {
     /// So weit dürfen die drei Fotos untereinander abweichen, in Prozent: die normale Streuung einer Aufnahme.
     static let lastingSpread = 4.0
 
-    private func isLasting(_ start: Int, _ end: Int) -> Bool {
-        guard start < end else { return false }
-        // Brauchbare Fotos nach dem Startbild, die abgesehen von der Drehung dazu passen.
-        let shifts = photos.indices.dropFirst(start + 1).compactMap { index -> (index: Int, shift: Double)? in
+    /// Unterschied der Schultern zum Startbild bei allen brauchbaren späteren Fotos, die abgesehen von der Drehung dazu passen.
+    private func shifts(from start: Int) -> [(index: Int, shift: Double)] {
+        photos.indices.dropFirst(start + 1).compactMap { index in
             guard photos[index].isUsable else { return nil }
             return OutlineComparison(before: photos[start].outline, after: photos[index].outline, isLasting: true).shoulderShift.map { (index, $0) }
         }
+    }
+
+    private func isLasting(_ start: Int, _ end: Int) -> Bool {
+        guard start < end else { return false }
+        let shifts = shifts(from: start)
         guard let place = shifts.firstIndex(where: { $0.index == end }) else { return false }
         return (max(0, place - 2)...place).contains { first in
             guard first + 2 < shifts.count else { return false }
@@ -77,8 +83,51 @@ struct PhotoSeries {
             let values = three.map(\.shift)
             guard let low = values.min(), let high = values.max(), high - low <= Self.lastingSpread else { return false }
             guard low >= OutlineComparison.shoulderTolerance || high <= -OutlineComparison.shoulderTolerance else { return false }
-            return zip(three, three.dropFirst()).allSatisfy { photos[$1.index].date.timeIntervalSince(photos[$0.index].date) >= Self.spacing }
+            guard zip(three, three.dropFirst()).allSatisfy({ photos[$1.index].date.timeIntervalSince(photos[$0.index].date) >= Self.spacing }) else { return false }
+            return Self.isGradual(shifts[...(first + 2)].map(\.shift))
         }
+    }
+
+    /// Stand das Startbild schräg? Dann zeigen die späteren Fotos den Unterschied mit einem Sprung und nicht nach und nach.
+    private func isSkewed(_ start: Int) -> Bool {
+        // Erst die schnelle Frage, nur aus den Breiten: Weicht die Mitte aller späteren Fotos überhaupt ab?
+        guard let old = photos[start].outline?.shoulderShare,
+              Self.isOff(photos[(start + 1)...].compactMap { photo in photo.outline?.shoulderShare.map { ($0 / old - 1) * 100 } }) else { return false }
+        let values = shifts(from: start).map(\.shift)
+        return Self.isOff(values) && !Self.isGradual(values)
+    }
+
+    /// Mindestens drei Fotos, und in der Mitte liegen sie über der Schwelle.
+    private static func isOff(_ shifts: [Double]) -> Bool {
+        shifts.count >= 3 && abs(shifts.sorted()[shifts.count / 2]) >= OutlineComparison.shoulderTolerance
+    }
+
+    /// So viel kleiner muss der Rest beim Anstieg sein, damit er als gewachsen gilt. Im Zweifel war es ein Sprung.
+    static let growthShare = 0.75
+
+    /// Ist der Unterschied nach und nach gewachsen, oder war er mit einem Sprung da? Körper wachsen langsam; ein Sprung kommt von der Aufnahme.
+    /// Verglichen wird, was die Werte besser trifft: eine Stufe oder ein Anstieg über mindestens zwei Schritte.
+    /// - Parameter shifts: Unterschied zum Startbild in Prozent, ältestes Foto zuerst. Das Startbild selbst zählt als 0.
+    static func isGradual(_ shifts: [Double]) -> Bool {
+        let values = [0] + shifts
+        guard values.count >= 4 else { return false }
+        /// Rest, der bleibt, wenn die Werte bis `a` unten liegen, bis `b` gleichmäßig steigen und danach oben bleiben.
+        func rest(_ a: Int, _ b: Int) -> Double {
+            let shape = values.indices.map { min(max(Double($0 - a) / Double(b - a), 0), 1) }
+            let count = Double(values.count)
+            let middleX = shape.reduce(0, +) / count, middleY = values.reduce(0, +) / count
+            var xx = 0.0, xy = 0.0, yy = 0.0
+            for (x, y) in zip(shape, values) {
+                xx += (x - middleX) * (x - middleX)
+                xy += (x - middleX) * (y - middleY)
+                yy += (y - middleY) * (y - middleY)
+            }
+            return xx > 0 ? yy - xy * xy / xx : yy
+        }
+        let last = values.count - 1
+        let jump = (0..<last).map { rest($0, $0 + 1) }.min() ?? 0
+        let growth = (0..<(last - 1)).flatMap { a in ((a + 2)...last).map { rest(a, $0) } }.min() ?? 0
+        return growth < jump * growthShare
     }
 
     /// Foto, mit dem das nächste verglichen wird: Startbild des neuesten brauchbaren, sonst dieses selbst.

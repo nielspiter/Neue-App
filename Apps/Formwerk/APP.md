@@ -24,7 +24,8 @@
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Kleidung, Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 4 % (Schultern) und 5 % (Taille) gilt als gleich, bei
   unbekannter Neigung unter 6 % und 7 %. Eine Veränderung steht erst da, wenn ein zweites Foto sie bestätigt, sonst „noch unsicher“
-  (`Evidence.swift`: `PhotoSeries`). Dasselbe gilt für Körperfett. Über 7 % an den Schultern gilt als gedreht, außer drei Fotos nacheinander zeigen es.
+  (`Evidence.swift`: `PhotoSeries`). Dasselbe gilt für Körperfett. Über 7 % an den Schultern gilt als gedreht, außer der
+  Unterschied ist nach und nach gewachsen und drei Fotos nacheinander zeigen ihn. War er mit einem Sprung da, stand das ältere Foto schräg und dient nicht als Startbild.
 - **Startbild:** das älteste Foto, das für sich taugt und zum neuen passt. Ein untaugliches erstes Foto sperrt nichts mehr.
 - **Kleidung:** kurze Frage nach der Aufnahme und beim Einlesen („Ja, wie am …“), auf der Detailseite samt Tag jederzeit änderbar. Ohne Antwort oder bei anderer Kleidung kein Vergleich.
 - **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste Linie gegen ihr Startbild. Er steht nur an Schulter
@@ -61,9 +62,13 @@
 - Sehr niedrige Körperfett-Schätzung oder Hinweis der KI: Zahlen und Veränderungen bleiben überall weg, Hilfe-Karte statt Definitions-Tipps.
 - Fotos aus der Zeit vor dem 18. Geburtstag nimmt die App nicht an: geprüft wird jedes Foto, auch Seite und Rücken; das Datum aus der Datei zählt immer.
 - Kopf verdecken (`HeadRule.swift`): nur mit sicheren Körperpunkten, genau einer Person, ganz im Bild, nichts vor dem Gesicht. Sonst wird nichts
-  gesendet und die App bittet um ein neues Foto. Vor dem Senden steht „Das wird geschickt“ mit den verdeckten Kopien (`SendPreview`).
+  gesendet und die App bittet um ein neues Foto; Seite oder Rücken lassen sich auch weglassen. Von hinten ohne sichtbare Ohren (lange Haare)
+  wird alles über dem Hals verdeckt, wenn Hals und beide Schultern sicher sind. Vor dem Senden steht „Das wird geschickt“ mit den verdeckten Kopien (`SendPreview`).
 - Fehlt der Plan nach einer Wiederherstellung, entsteht er aus den Antworten neu; fehlt eine Angabe für den Schutz, wird neu gefragt.
   Ohne Plan gilt der strengste Schutz (`Care`).
+- Wer keine Auswertung bekommt, bekommt auch kein Abo angeboten: kein Preis auf der Plan-Seite, keine Zeile unter „Ich“, auf der Bezahlseite
+  der Grund und „Käufe wiederherstellen“ (`Care.allowsAssessment`).
+- Vergleich mit zwei Fotos teilen: Der Kopf wird vorher verdeckt, abschaltbar mit Hinweis auf das sichtbare Gesicht.
 - Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 
 ## Braucht Inhaber

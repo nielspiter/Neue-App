@@ -101,7 +101,7 @@ enum AppRecipe {
     }
 
     /// Auswertung der schon aufgenommenen Fotos. Aufgenommen wird mit der eigenen Kamera der App (`CheckInCamera`).
-    static func scanConfig(plan: BodyPlan?, previous: CheckIn?) -> ScanFlowConfig {
+    static func scanConfig(plan: BodyPlan?, previous: CheckIn?, sides: [PhotoSide] = [.front]) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -111,13 +111,14 @@ enum AppRecipe {
                 ExtraShot(title: T("photo.back"), hint: T("camera.hint.back"))
             ],
             consentNote: T("consent.note"),
-            context: { analysisContext(plan: plan, previous: previous) }
+            context: { analysisContext(plan: plan, previous: previous, sides: sides) }
         )
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
-    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now) -> [String: String] {
-        var context: [String: String] = ["photos": "front, then optional side, then optional back"]
+    /// - Parameter sides: welche Fotos wirklich mitgehen, in dieser Reihenfolge.
+    static func analysisContext(plan: BodyPlan?, previous: CheckIn?, now: Date = .now, sides: [PhotoSide] = [.front]) -> [String: String] {
+        var context: [String: String] = ["photos": sides.map { "\($0)" }.joined(separator: ", ")]
         if let plan {
             context["sex"] = plan.sex.rawValue
             context["age"] = String(plan.currentAge(now: now))

@@ -99,7 +99,7 @@ struct PlanRevealView: View {
             VStack(spacing: 8) {
                 Button(T("plan.cta"), action: onContinue).buttonStyle(.formMain)
                 // Preis vor dem ersten Foto nennen (Soll V1, Messlatte A2).
-                if !core.purchases.hasAccess, planStore.plan?.pausesAssessment != true {
+                if !core.purchases.hasAccess, Care.allowsAssessment(plan: planStore.plan) {
                     Text(priceLine)
                         .font(.caption)
                         .foregroundStyle(Ink.sub)

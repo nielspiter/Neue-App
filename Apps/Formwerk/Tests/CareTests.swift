@@ -55,6 +55,16 @@ final class CareTests: XCTestCase {
         }
     }
 
+    // MARK: Kein Verkauf ohne Auswertung (R3)
+
+    /// Bezahlseite, Zeile unter „Ich“ und Preis auf der Plan-Seite fragen alle hier nach.
+    func testNothingIsSoldToPeopleWithoutAnalysis() {
+        XCTAssertFalse(Care.allowsAssessment(plan: nil), "Nach einer Wiederherstellung ohne Angaben")
+        XCTAssertFalse(Care.allowsAssessment(plan: plan(expecting)))
+        XCTAssertFalse(Care.allowsAssessment(plan: plan(light)))
+        XCTAssertTrue(Care.allowsAssessment(plan: plan(["sex": "female", "height": "168", "weight": "60"])))
+    }
+
     // MARK: Aus der Sicherung (N3, N10)
 
     private let complete = ["goal": "muscle", "sex": "female", "expecting": "yes", "birthYear": "1990", "height": "168", "weight": "70", "bodyFeel": "good", "numbers": "show"]

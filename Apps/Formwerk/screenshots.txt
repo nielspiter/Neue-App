@@ -96,5 +96,8 @@ klein-14-schutz-start -shotStage 2 -seedDemo YES -startTab home -shotCare expect
 7e-schutz-schwanger-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES -shotCare expecting
 7f-schutz-gewicht-start -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi
 7g-schutz-gewicht-verlauf -shotStage 2 -seedDemo YES -startTab progress -shotCare lowbmi
+7i-schutz-schwanger-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotCare expecting
+7j-schutz-schwanger-ich -shotStage 2 -seedDemo YES -startTab profile -shotCare expecting
+7k-schutz-gewicht-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 7h-schutz-gewicht-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -shotCare lowbmi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 light

@@ -73,11 +73,11 @@ final class HeadRuleTests: XCTestCase {
         return HeadRule.check(faces: hasFace ? [smaller] : [], bodies: [BodyMarks(marks: marks)], people: 1, outline: outline, aspect: aspect / share)
     }
 
-    private func check(_ person: Person, faces: [CGRect]? = nil, people: Int = 1, change: (inout [Joint: BodyMarks.Mark]) -> Void = { _ in }) throws -> HeadRule.Result {
+    private func check(_ person: Person, faces: [CGRect]? = nil, people: Int = 1, side: PhotoSide = .front, change: (inout [Joint: BodyMarks.Mark]) -> Void = { _ in }) throws -> HeadRule.Result {
         var marks = person.marks(aspect: aspect)
         change(&marks)
         let seen = faces ?? (person.isBack || person.isSide ? [] : [person.face(aspect: aspect)])
-        return HeadRule.check(faces: seen, bodies: [BodyMarks(marks: marks)], people: people, outline: try line(person), aspect: aspect)
+        return HeadRule.check(faces: seen, bodies: [BodyMarks(marks: marks)], people: people, outline: try line(person), aspect: aspect, side: side)
     }
 
     /// Der ganze Kopf liegt mit Rand unter der Fläche, der Rumpf ab der Brust bleibt frei.
@@ -105,6 +105,87 @@ final class HeadRuleTests: XCTestCase {
         let side = Person(isSide: true), back = Person(isBack: true)
         assertHeadIsCovered(try check(side), side)
         assertHeadIsCovered(try check(back), back)
+    }
+
+    /// Lange offene Haare von hinten: keine Ohren, dafür Hals und beide Schultern sicher (R2). Verdeckt wird alles über dem Hals.
+    func testBackWithLongHairIsCoveredDownToTheNeck() throws {
+        for person in [Person(isBack: true), Person(top: 0.2, height: 0.6, isBack: true)] {
+            for ears in [[Joint.leftEar], [.leftEar, .rightEar]] {
+                let result = try check(person, side: .back) { marks in for ear in ears { marks[ear] = nil } }
+                assertHeadIsCovered(result, person)
+                guard case .covered(let area) = result else { return }
+                XCTAssertEqual(area.minX, 0)
+                XCTAssertEqual(area.minY, 0)
+                XCTAssertEqual(area.width, 1)
+            }
+        }
+        // Hals zu hoch geschätzt: Die Körperhöhe hält dagegen.
+        let person = Person(isBack: true)
+        assertHeadIsCovered(try check(person, side: .back) { marks in
+            marks[.leftEar] = nil
+            marks[.rightEar] = nil
+            for joint in [Joint.neck, .leftShoulder, .rightShoulder] { marks[joint]?.y -= 0.04 * person.height }
+        }, person)
+    }
+
+    /// Dieser Weg gilt nur von hinten und nur, wenn alles andere sicher ist.
+    func testBackWithoutEarsStaysStrict() throws {
+        let person = Person(isBack: true)
+        func refused(_ side: PhotoSide = .back, faces: [CGRect] = [], people: Int = 1, _ change: (inout [Joint: BodyMarks.Mark]) -> Void) throws -> HeadProblem? {
+            let result = try check(person, faces: faces, people: people, side: side) { marks in
+                marks[.leftEar] = nil
+                marks[.rightEar] = nil
+                change(&marks)
+            }
+            guard case .refused(let problem) = result else { return nil }
+            return problem
+        }
+        XCTAssertEqual(try refused { $0[.neck] = nil }, .unsure)
+        XCTAssertEqual(try refused { $0[.neck]?.confidence = 0.4 }, .unsure)
+        XCTAssertEqual(try refused { $0[.leftShoulder] = nil }, .unsure)
+        // Auch ein unsicherer Punkt im Gesicht zählt: Dann ist es kein Foto von hinten.
+        XCTAssertEqual(try refused { $0[.nose] = BodyMarks.Mark(x: 0.5, y: 0.15, confidence: 0.35) }, .unsure)
+        // Linke Schulter rechts im Bild: von vorn, das Gesicht ist nur nicht erkannt.
+        XCTAssertEqual(try refused { marks in (marks[.leftShoulder], marks[.rightShoulder]) = (marks[.rightShoulder], marks[.leftShoulder]) }, .unsure)
+        XCTAssertEqual(try refused(.front) { _ in }, .unsure)
+        XCTAssertEqual(try refused(.side) { _ in }, .unsure)
+        XCTAssertEqual(try refused { $0[.leftAnkle] = nil; $0[.rightAnkle] = nil }, .cropped)
+        XCTAssertEqual(try refused(people: 2) { _ in }, .several)
+        // Gebeugt: Der Hals liegt ganz oben oder weit unten.
+        XCTAssertEqual(try refused { $0[.neck]?.y = person.top + 0.04 }, .turned)
+        XCTAssertEqual(try refused { $0[.neck]?.y = person.top + 0.4 * person.height }, .turned)
+        for depth in [0.04, 0.4] {
+            XCTAssertEqual(try refused { marks in
+                for joint in [Joint.neck, .leftShoulder, .rightShoulder] { marks[joint]?.y = person.top + depth * person.height }
+            }, .turned)
+        }
+    }
+
+    /// Von der Seite hält keine Schulterbreite dagegen, wenn der Hals zu hoch geschätzt ist (R5).
+    func testNeckTooHighFromTheSideStillCoversTheHead() throws {
+        for person in [Person(isSide: true), Person(top: 0.2, height: 0.6, isSide: true)] { for error in [0.04, 0.055] {
+            // Beim größeren Fehler sitzen auch Nase und Ohr etwas zu hoch: Das Kinn bleibt trotzdem verdeckt.
+            let result = try check(person, side: .side) { marks in
+                for joint in [Joint.neck, .leftShoulder, .rightShoulder] { marks[joint]?.y -= error * person.height }
+                if error > 0.05 { for joint in [Joint.nose, .leftEar] { marks[joint]?.y -= 0.02 * person.height } }
+            }
+            guard case .covered(let area) = result else { return XCTFail("nicht verdeckt: \(result)") }
+            XCTAssertLessThan(Double(area.minX) * aspect, Double(person.head.minX))
+            XCTAssertGreaterThan(Double(area.maxX) * aspect, Double(person.head.maxX))
+            XCTAssertLessThan(Double(area.minY), Double(person.head.minY))
+            XCTAssertGreaterThan(Double(area.maxY), Double(person.head.maxY))
+        } }
+    }
+
+    /// Der Rat passt zum Foto: Von hinten hilft nicht mehr Licht.
+    func testAdviceFitsThePhoto() throws {
+        XCTAssertEqual(Set(PhotoSide.allCases.map { HeadProblem.unsure.advice(for: $0) }).count, 3)
+        XCTAssertEqual(HeadProblem.unsure.advice(for: .back), T("face.unsure.back"))
+        for side in PhotoSide.allCases { XCTAssertEqual(HeadProblem.cropped.advice(for: side), HeadProblem.cropped.text) }
+        // Hochkant und im Stehen, nur der Kopf ist vorgeschoben: Dann liegt das Bild nicht quer.
+        XCTAssertEqual(try check(Person(isSide: true), side: .side) { marks in
+            for joint in [Joint.nose, .leftEar] { marks[joint]?.x += 0.075 }
+        }, .refused(.leaning))
     }
 
     /// Knie, Oberschenkel, Hüfte, Brust: Bisher war der Kopf hier nur zu 80, 66 und 53 % verdeckt.

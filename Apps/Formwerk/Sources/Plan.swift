@@ -237,6 +237,9 @@ struct Care: Equatable {
         return nil
     }
 
+    /// Wird dieser Mensch zurzeit ausgewertet? Sonst verkauft die App kein Abo, denn es brächte ihm nichts.
+    static func allowsAssessment(plan: BodyPlan?) -> Bool { needed(plan: plan, analysis: nil)?.pauses != true }
+
     static func needed(plan: BodyPlan?, checkIns: [CheckIn]) -> Care? {
         needed(plan: plan, analysis: checkIns.filter { $0.analysisData != nil }.max { $0.date < $1.date }?.analysis)
     }

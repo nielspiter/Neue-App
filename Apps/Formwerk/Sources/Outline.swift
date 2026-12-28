@@ -179,6 +179,8 @@ struct BodyOutline: Codable, Equatable {
     var capture: CaptureInfo? = nil
 
     var bodyHeight: Double { bottom - top }
+    /// Schulterbreite in Körperhöhen.
+    var shoulderShare: Double? { bodyHeight > 0 ? shoulders.map { $0.width / bodyHeight } : nil }
 
     static let pointCount = 420
 

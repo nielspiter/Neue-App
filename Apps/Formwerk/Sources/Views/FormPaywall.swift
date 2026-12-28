@@ -52,7 +52,11 @@ struct FormPaywall: View {
 
     private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(FormLanguage.locale)) }
 
+    /// Ohne Auswertung (Schwangerschaft, niedriges Gewicht, fehlende Angaben) steht hier kein Preis und kein Kaufknopf.
+    private var isForSale: Bool { Care.allowsAssessment(plan: planStore.plan) }
+
     private var offers: [PlanLine] {
+        guard isForSale else { return [] }
         let purchases = core.purchases
         if isSample {
             let config = purchases.config
@@ -78,6 +82,43 @@ struct FormPaywall: View {
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
+        Group {
+            if isForSale { salesPage } else { pausedPage }
+        }
+        .background(Ink.ground.ignoresSafeArea())
+        .onChange(of: core.purchases.hasAccess) { _, active in
+            if active { onClose() }
+        }
+        .purchaseNotice($notice)
+    }
+
+    /// Wer zurzeit keine Auswertung bekommt: der Grund, was ohne Abo geht, und der Weg zu einem früheren Kauf.
+    private var pausedPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top, spacing: 8) {
+                    PageTitle(T("pay.paused.title"))
+                    Spacer(minLength: 0)
+                    closeButton
+                }
+                Text(T("pay.paused.d")).font(.body).foregroundStyle(Ink.text)
+                if let care = Care.needed(plan: planStore.plan, analysis: nil) { CareNote(text: care.text) }
+                Text(T("pay.paused.free")).font(.body).foregroundStyle(Ink.text)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("pay.paused.restore")).font(.footnote).foregroundStyle(Ink.sub)
+                    restoreLink
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 640, alignment: .leading)
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity)
+        }
+        .coversStatusBar()
+    }
+
+    private var salesPage: some View {
         let example = PaywallExample.make(checkIns: checkIns, hidesNumbers: planStore.plan?.hidesNumbers ?? true,
                                          care: Care.needed(plan: planStore.plan, checkIns: checkIns))
         return GeometryReader { geo in
@@ -98,15 +139,10 @@ struct FormPaywall: View {
             if isLarge { Ink.ground.frame(height: 6).background(Ink.ground, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false) }
         }
         .coversStatusBar()
-        .background(Ink.ground.ignoresSafeArea())
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
         }
-        .onChange(of: core.purchases.hasAccess) { _, active in
-            if active { onClose() }
-        }
-        .purchaseNotice($notice)
     }
 
     // MARK: Aufbau
@@ -389,7 +425,7 @@ struct FormPaywall: View {
 
     private func buy(_ offer: PlanLine) {
         // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
-        guard !isSample, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
+        guard isForSale, !isSample, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
         isBuying = true
         Task { @MainActor in
             defer { isBuying = false }

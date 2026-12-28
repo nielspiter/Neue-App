@@ -28,6 +28,10 @@ struct CompareView: View {
     @State private var afterID: UUID?
     @State private var split: CGFloat = 0.5
     @State private var shareImage: Image?
+    /// Vor dem Teilen zweier Fotos den Kopf verdecken; vorab eingeschaltet.
+    @State private var coversHead = true
+    /// Der Kopf ließ sich nicht sicher verdecken: Dann gibt es dieses Bild nur, wenn jemand den Schalter selbst ausschaltet.
+    @State private var coverFailed = false
     @State private var showImport = false
 
     /// Die zwei gewählten Check-ins, der ältere immer links. Ohne Wahl: das neueste Foto und sein Startbild, wie auf Start und Verlauf.
@@ -56,7 +60,7 @@ struct CompareView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if ends != nil, !isLarge {
-                shareButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground).softEdge()
+                shareArea.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground).softEdge()
             }
         }
         .sheet(isPresented: $showImport) { ImportPhotosView() }
@@ -93,7 +97,7 @@ struct CompareView: View {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
-        .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after, measured) }
+        .task(id: "\(before.id)\(after.id)\(mode.rawValue)\(coversHead)") { await renderShare(before, after, measured) }
         VStack(alignment: .leading, spacing: 8) {
             if hasTimeline {
                 LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers,
@@ -111,9 +115,23 @@ struct CompareView: View {
             if !hasTimeline || isLarge { pickers(before, after) }
             if mode == .line { notes(measured) }
         }
-        if isLarge { shareButton }
+        if isLarge { shareArea }
         // Bei einem Schutzhinweis bewertet die App nichts: keine Entwicklung, keine Werte.
         if care == nil { changes(before, after, measured) }
+    }
+
+    /// Bei zwei Fotos steht über dem Knopf, ob das Gesicht mit hinausgeht. Bei der Linie gibt es kein Gesicht.
+    private var shareArea: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if mode != .line {
+                Toggle(T("share.cover"), isOn: $coversHead).toggleStyle(.form).font(.body).foregroundStyle(Ink.text)
+                if !coversHead || coverFailed {
+                    Text(coversHead ? T("share.cover.failed") : T("share.cover.off")).font(.footnote).foregroundStyle(Ink.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            shareButton
+        }
     }
 
     @ViewBuilder
@@ -412,19 +430,36 @@ struct CompareView: View {
 
     // MARK: Teilen
 
-    private func renderShare(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) {
-        guard before.id != after.id else {
-            shareImage = nil
-            return
+    private func renderShare(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) async {
+        // Zuerst weg mit dem alten Bild: Es könnte noch das offene Gesicht zeigen.
+        shareImage = nil
+        coverFailed = false
+        guard before.id != after.id else { return }
+        var pictures = [PhotoCache.shared.image(for: before), PhotoCache.shared.image(for: after)]
+        if mode != .line, coversHead {
+            let ready = await covered(pictures.compactMap { $0 }, [before.photoLine, after.photoLine])
+            guard !Task.isCancelled else { return }
+            guard let ready, ready.count == 2 else {
+                coverFailed = true
+                return
+            }
+            pictures = ready
         }
         let card = CompareShareCard(
-            before: PhotoCache.shared.image(for: before), after: PhotoCache.shared.image(for: after),
+            before: pictures[0], after: pictures[1],
             beforeOutline: mode == .line ? before.outline : before.photoLine,
             afterOutline: mode == .line ? after.outline : after.photoLine,
             beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
             showsLines: mode == .line, comparison: measured
         )
         shareImage = ShareImage.render(card).map { Image(uiImage: $0) }
+    }
+
+    /// Dieselbe Regel wie vor dem Senden: sicher verdeckt oder gar nicht.
+    private func covered(_ pictures: [UIImage], _ lines: [BodyOutline?]) async -> [UIImage]? {
+        if ScreenshotSupport.showsExamples { return zip(pictures, lines).map { ScreenshotSupport.covered($0, $1) } }
+        guard case .ready(let copies) = await FaceCover.cover(pictures.map { (side: .front, image: $0) }) else { return nil }
+        return copies
     }
 }
 

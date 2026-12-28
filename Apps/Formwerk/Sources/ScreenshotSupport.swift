@@ -105,11 +105,13 @@ enum ScreenshotSupport {
     static let oldDate = Date.now.addingTimeInterval(-120 * 86_400)
 
     /// Beispielfoto mit verdecktem Kopf. Es zeigt den ganzen Körper, deshalb genügt hier die Linie; echte Fotos prüft `HeadRule`.
-    static var coveredPicture: UIImage {
-        guard let line = livePhotoLine, line.aspect > 0 else { return livePicture }
+    static var coveredPicture: UIImage { covered(livePicture, livePhotoLine) }
+
+    static func covered(_ picture: UIImage, _ line: BodyOutline?) -> UIImage {
+        guard let line, line.aspect > 0 else { return picture }
         let height = CGFloat(line.bodyHeight), aspect = CGFloat(line.aspect)
         let area = CGRect(x: (CGFloat(line.axis) - height * 0.09) / aspect, y: CGFloat(line.top) - height * 0.03, width: height * 0.18 / aspect, height: height * 0.19)
-        return Redaction.apply([area.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))], to: livePicture)
+        return Redaction.apply([area.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))], to: picture)
     }
 
     /// Angaben der Beispielperson.

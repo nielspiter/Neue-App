@@ -82,7 +82,8 @@ struct ProfileScreen: View {
                 row { trainingMenu(plan) }
             }
             row { NavigationLink { HelpResourcesView().toolbar(.visible, for: .navigationBar) } label: { line(T("me.help"), "") }.buttonStyle(.plain) }
-            row { premium }
+            // Wer zurzeit keine Auswertung bekommt, sieht hier kein Angebot. Ein laufendes Abo bleibt sichtbar, samt Kündigung.
+            if core.purchases.hasAccess || Care.allowsAssessment(plan: planStore.plan) { row { premium } }
             row { NavigationLink { goals } label: { line(T("me.goal"), "") }.buttonStyle(.plain) }
             NavigationLink { settings } label: { line(T("me.more"), "") }.buttonStyle(.plain)
         }

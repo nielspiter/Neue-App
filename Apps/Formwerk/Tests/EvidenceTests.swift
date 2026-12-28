@@ -151,24 +151,70 @@ final class EvidenceTests: XCTestCase {
 
     // MARK: Drehung oder echte Veränderung (N7)
 
-    func testBigChangeCountsOnceThreePhotosShowIt() throws {
+    private func series(_ shifts: [Double], days: Double = 14) throws -> PhotoSeries {
         let start = try line()
-        func series(_ shifts: [Double]) -> PhotoSeries {
-            PhotoSeries(photos: ([0] + shifts).enumerated().map { photo(Double($0.offset) * 14, scaled(start, shoulders: $0.element)) })
-        }
+        return PhotoSeries(photos: ([0] + shifts).enumerated().map { photo(Double($0.offset) * days, scaled(start, shoulders: $0.element)) })
+    }
+
+    /// Über 7 % zählt nur, was nach und nach gewachsen ist und drei Fotos nacheinander zeigen (N7, R1).
+    func testBigChangeCountsOnceItGrewAndThreePhotosShowIt() throws {
         // Ein oder zwei Fotos: Der Körper steht wohl gedreht.
-        XCTAssertEqual(series([12]).comparison(from: 0, to: 1).issues, [.turned])
-        XCTAssertEqual(series([12, 11]).comparison(from: 0, to: 2).issues, [.turned])
-        let real = series([12, 11, 12])
-        XCTAssertEqual(real.reference(for: 3), 0, "Das Startbild wandert nicht mehr")
-        XCTAssertEqual(real.comparison(from: 0, to: 3).shoulders?.percent, 12)
-        XCTAssertEqual(series([-10, -9, -10]).comparison(from: 0, to: 3).shoulders?.percent, -10)
+        XCTAssertEqual(try series([12]).comparison(from: 0, to: 1).issues, [.turned])
+        XCTAssertEqual(try series([12, 11]).comparison(from: 0, to: 2).issues, [.turned])
+        XCTAssertEqual(try series([4, 6, 12, 11]).comparison(from: 0, to: 4).issues, [.turned])
+        let real = try series([4, 8, 12, 11, 12])
+        XCTAssertEqual(real.reference(for: 5), 0, "Das Startbild wandert nicht mehr")
+        XCTAssertEqual(real.comparison(from: 0, to: 5).shoulders?.percent, 12)
+        XCTAssertEqual(try series([-3, -7, -10, -9, -10]).comparison(from: 0, to: 5).shoulders?.percent, -10)
         // Mal so, mal so gedreht, oder ein Ausreißer dazwischen: keine Veränderung.
-        XCTAssertEqual(series([12, -10, 12]).comparison(from: 0, to: 3).issues, [.turned])
-        XCTAssertEqual(series([12, 0, 12]).comparison(from: 0, to: 3).issues, [.turned])
+        XCTAssertEqual(try series([12, -10, 12]).comparison(from: 0, to: 3).issues, [.turned])
+        XCTAssertEqual(try series([12, 0, 12]).comparison(from: 0, to: 3).issues, [.turned])
+        XCTAssertEqual(try series([4, 8, 12, 0, 12]).comparison(from: 0, to: 5).issues, [.turned])
         // Drei Fotos vom selben Tag sind nur ein Beleg.
-        let sameDay = PhotoSeries(photos: [photo(0, start)] + [28, 28.01, 28.02].map { photo($0, scaled(start, shoulders: 12)) })
-        XCTAssertEqual(sameDay.comparison(from: 0, to: 3).issues, [.turned])
+        let start = try line()
+        let sameDay = PhotoSeries(photos: [photo(0, start), photo(14, scaled(start, shoulders: 4)), photo(28, scaled(start, shoulders: 8))]
+            + [42, 42.01, 42.02].map { photo($0, scaled(start, shoulders: 12)) })
+        XCTAssertEqual(sameDay.comparison(from: 0, to: 5).issues, [.turned])
+    }
+
+    /// Schräges Startfoto, danach alle gerade, Körper gleich: Der Unterschied ist mit einem Sprung da (R1).
+    func testCrookedFirstPhotoNeverShowsGrowth() throws {
+        for shifts in [[11.0, 12, 11, 12, 11, 12], [8, 6, 7.5, 6, 8, 7], [0, 11, 12, 11, 12, 11], [-10, -11, -10, -9, -10, -11]] {
+            let photos = try series(shifts)
+            for end in 3...6 {
+                XCTAssertEqual(photos.pair(0, end).issues, [.turned], "\(shifts) \(end)")
+                let found = photos.comparison(from: try XCTUnwrap(photos.reference(for: end)), to: end)
+                XCTAssertNotEqual(found.shoulders?.isSame, false, "\(shifts) \(end)")
+            }
+        }
+        XCTAssertFalse(PhotoSeries.isGradual([12, 12, 12]))
+        XCTAssertTrue(PhotoSeries.isGradual([4, 8, 12]))
+        // Einmal gewachsen und dann lange gleich: bleibt ein Zuwachs.
+        XCTAssertTrue(PhotoSeries.isGradual([2, 4, 6, 8, 10, 12] + [Double](repeating: 12, count: 20)))
+    }
+
+    /// Dasselbe mit der Streuung sorgfältiger Aufnahmen (1,2 %): 30 Grad (rund +11 %) und 25 Grad (rund +7 %), dazu +12 % Zuwachs in einem Jahr.
+    func testCrookedStartAndRealGrowthWithNoise() throws {
+        let start = try line()
+        var dice = Dice(state: 30)
+        func shown(_ shifts: [Double], days: Double) throws -> Int? {
+            let photos = PhotoSeries(photos: ([0] + shifts.map { $0 + dice.noise(1.2) }).enumerated().map {
+                photo(Double($0.offset) * days, scaled(start, shoulders: $0.element))
+            })
+            guard let first = photos.reference(for: shifts.count) else { return nil }
+            return photos.comparison(from: first, to: shifts.count).shoulders.flatMap { $0.isSame ? nil : $0.percent }
+        }
+        var crooked = 0, slightly = 0
+        var grown: [Int] = []
+        for _ in 0..<200 {
+            if try shown([Double](repeating: 11, count: 6), days: 14) != nil { crooked += 1 }
+            if try shown([Double](repeating: 7, count: 6), days: 14) != nil { slightly += 1 }
+            if let percent = try shown((1...12).map(Double.init), days: 28) { grown.append(percent) }
+        }
+        XCTAssertLessThanOrEqual(crooked, 10)
+        XCTAssertLessThanOrEqual(slightly, 30)
+        XCTAssertGreaterThanOrEqual(grown.count, 180)
+        XCTAssertGreaterThanOrEqual(Double(grown.reduce(0, +)) / Double(max(grown.count, 1)), 9)
     }
 
     /// Echte +12 % in einem Jahr standen bisher als +7 % da, weil das Startbild mitwanderte.
