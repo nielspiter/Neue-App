@@ -38,6 +38,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Gesichter erkennt die App nicht. Vor dem Senden steht der Hinweis, sie selbst abzudecken; an den Feldern für Hinweis und Rückfrage steht „keine Namen“. Geprüft wird das nicht.
 - Ohne Adresse des KI-Dienstes gibt es kein Ergebnis: ehrliche Meldung, nichts gesendet, gezählt oder gespeichert. Beispiel-Ergebnisse nur für Bildschirmfotos (`-shotScan`).
 - Reine Rechnungen und Gleichungen mit einer Lücke rechnet die App mit genauen Brüchen nach (`SumReader`, `AnswerCheck`), dazu vergleicht sie Antwort und Lösung der KI. Passt etwas nicht, bleibt die Aufgabe offen, bis ein Mensch entscheidet. Einfache Größen („3 m = 300 cm“) und „20 % von 50“ rechnet sie auch (`QuantityReader`). Bei „6 : 1/2“ gilt die übliche Lesart (12); passt eine Zahl nur zur anderen (3), bleibt die Aufgabe offen.
+- Verlangt die Aufgabe eine Form (gekürzt, Dezimalzahl, gemischte Zahl, Bruch, Einheit) und fehlt nur sie, bleibt das Urteil der KI, mit dem Grund „Der Wert stimmt, gefragt war …“ (`FormCheck`). Unter dem Lösungsweg des Kindes steht, dass die App sich irren kann.
 - Die App schreibt nie eine selbst gerechnete Zahl in Antwort oder Lösung. Passt eine Entscheidung nicht zum gelesenen Text, steht ein Vermerk dabei (Ergebnis, Mappe, PDF, Kinderansicht).
 - Gespeichert wird auf dem iPhone (SwiftData). Geschwärzte Fotos gehen zur Auswertung an den KI-Dienst; er kann Anfragen bis zu 30 Tage aufbewahren.
 - Löschen einer Arbeit entfernt auch das Zwischenergebnis der Auswertung, erzeugte PDFs und ihre Erinnerungen.

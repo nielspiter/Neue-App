@@ -23,26 +23,72 @@ enum AnswerCheck {
         let answer = task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         let solution = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         let isRight = task.verdict == .correct
+        // Kein Zweifel am „falsch“ der KI, wenn eine bestimmte Form gefragt war und nur sie fehlt („Kürze 12/18“: 6/9).
+        let missesForm = !isRight && RequiredForm.missing(in: task) != nil
+        let isOtherWriting = isOtherWriting(answer, solution)
         // Ein ungekürzter Bruch darf „teilweise richtig“ sein.
         let isUnreduced = task.verdict == .partly && answer != solution && (isFraction(answer) || isFraction(solution))
-        let sum = SumTask(task.question, answer: answer)
+        let sum = sum(for: task)
         // „6 : 1/2 = 3“ stimmt nur in der unüblichen Lesart: Das entscheidet ein Mensch.
         if let sum, sum.fitsOnlyOther(answer) || sum.fitsOnlyOther(solution) { return .unclear }
         if contradictsSolution(task) { return .computed }
+        if missesForm { return .none }
+        // Gerundet oder ein Beispiel von vielen: Zwei verschiedene Zahlen können richtig sein.
+        var isFree = isRounded(answer, solution) || QuantityTask.isClose(lastPart(answer), lastPart(solution)) || asksForExample(task.question)
         if let sum = usable(sum, solution), let fit = sum.fit(answer) {
-            if isRight && fit == .no { return .computed }
-            if !isRight && fit == .exact && !isUnreduced { return .computed }
+            if isRight && fit == .no && !(sum.isRoundedToWhole(answer) && same(answer, solution)) { return .computed }
+            if !isRight && fit == .exact && !isUnreduced { return isOtherWriting ? .sameValue : .computed }
+            // „3/8 = 0,375“ geht genau auf, 0,38 ist dann nicht gemeint.
+            if fit == .rounded { isFree = sum.fit(solution) != .exact || isFraction(solution) }
         }
         // Auch ohne eigene Rechnung: Urteil, Antwort und Lösung der KI passen nicht zusammen.
-        if !isRight && !answer.isEmpty && !isUnreduced && same(answer, solution) { return .same }
-        if isRight && differs(answer, solution) { return .differs }
+        if !isRight && !answer.isEmpty && !isUnreduced && same(answer, solution) { return isOtherWriting ? .sameValue : .same }
+        if isRight && !isFree && differs(answer, solution) { return .differs }
         return sum?.isUnclear == true && !answer.isEmpty ? .unclear : .none
     }
 
     /// Die Lösung der KI passt nicht zur eigenen Rechnung. Sie bleibt stehen, gilt aber nirgends als richtig.
     static func contradictsSolution(_ task: TaskResult) -> Bool {
-        guard let sum = SumTask(task.question, answer: task.studentAnswer), !sum.needsAgreement else { return false }
-        return sum.fit(task.correctAnswer) == .no
+        guard let sum = sum(for: task), !sum.needsAgreement, sum.fit(task.correctAnswer) == .no else { return false }
+        return !(sum.isRoundedToWhole(task.correctAnswer) && same(task.studentAnswer, task.correctAnswer))
+    }
+
+    private static func sum(for task: TaskResult) -> SumTask? {
+        SumTask.isClock(task.question, task.correctAnswer) ? nil : SumTask(task.question, answer: task.studentAnswer)
+    }
+
+    /// Gleicher Wert, auch als Bruch, Kommazahl oder in einer anderen Einheit.
+    static func sameValue(_ a: String, _ b: String) -> Bool {
+        if same(a, b) { return true }
+        guard let x = QuantityTask.read(lastPart(a).lowercased()), let y = QuantityTask.read(lastPart(b).lowercased()) else { return false }
+        return x == y
+    }
+
+    /// Sieht anders aus, obwohl der Wert gleich ist: „6/8“ und „3/4“, „3,4“ und „3 Rest 2“, „3 m“ und „300 cm“.
+    private static func isOtherWriting(_ a: String, _ b: String) -> Bool {
+        let (a, b) = (lastPart(a), lastPart(b))
+        return a != b && (isFraction(a) || isFraction(b) || (remainder(a) == nil) != (remainder(b) == nil)
+            || QuantityTask.unitName(a.lowercased()) != QuantityTask.unitName(b.lowercased()))
+    }
+
+    /// Eine der beiden Zahlen ist die gerundete andere („0,67“ und „2/3“, „67 %“ und „66,7 %“).
+    static func isRounded(_ a: String, _ b: String) -> Bool {
+        var (a, b) = (lastPart(a), lastPart(b))
+        let isPercent = a.hasSuffix("%") && b.hasSuffix("%")
+        if isPercent {
+            a = a.dropLast().trimmingCharacters(in: .whitespaces)
+            b = b.dropLast().trimmingCharacters(in: .whitespaces)
+        }
+        guard let x = SumReader.numbers(a).first, let y = SumReader.numbers(b).first, let apart = Fraction.sum(x, y.negative) else { return false }
+        let halves = [a, b].compactMap { SumTask.half($0) ?? (isPercent && SumReader.matches($0, "[0-9]+") ? Fraction(1, 2) : nil) }
+        // Beide mit gleich vielen Stellen („0,67“ und „0,68“) ist keine Rundung.
+        guard let half = halves.max(), halves.count == 1 || halves[0] != halves[1] else { return false }
+        return max(apart, apart.negative) <= half
+    }
+
+    /// „Nenne eine gerade Zahl“: Die Lösung der KI ist nur ein Beispiel.
+    private static func asksForExample(_ question: String) -> Bool {
+        question.lowercased().range(of: "\\b(?:nenne|finde|name|give|find|nomme|donne|trouve|nombra|escribe|di|nomina|trova|indica|escreve|noem|podaj|wymień) (?:mir )?(?:ein|eine|einen|an?|any|un|una|une|um|uma|een|jakąś|dowoln\\w+)\\b", options: .regularExpression) != nil
     }
 
     private static func usable(_ sum: SumTask?, _ solution: String) -> SumTask? {
@@ -57,7 +103,10 @@ enum AnswerCheck {
         let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
         let solution = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !answer.isEmpty else { return nil }
-        let sum = usable(SumTask(task.question, answer: answer), solution)
+        var read = task
+        read.studentAnswer = answer
+        if RequiredForm.missing(in: read) != nil { return false }
+        let sum = usable(sum(for: read), solution)
         if let sum, sum.fitsOnlyOther(answer) { return differs(answer, solution) ? false : nil }
         let fit = sum?.fit(answer)
         if fit == .exact { return true }
@@ -172,7 +221,11 @@ enum ReadingChoice {
             pair = Pair(read: read, other: other, isWhole: true)
         } else if !right.isEmpty, !same(read, right), mentions(read, in: task.readingNote), mentions(right, in: task.readingNote) {
             pair = Pair(read: read, other: right, isWhole: true)
-        } else if let (part, other) = found.first(where: { !places(of: $0.0, in: read).isEmpty }) {
+        } else if let (part, other) = found.first(where: { found in
+            guard !places(of: found.0, in: read).isEmpty else { return false }
+            // Bei einer Ziffer in einer Zahl nur, wenn die andere nirgends steht („17“, „7 oder 1?“).
+            return !isNumber(found.0) || !numbers(found.0, in: read).isEmpty || !read.contains(found.1)
+        }) {
             pair = Pair(read: part, other: other, isWhole: false)
         }
         return pair.flatMap { $0.read.count <= maxLength && $0.other.count <= maxLength ? $0 : nil }
@@ -211,6 +264,14 @@ enum ReadingChoice {
     /// Fundstellen als ganze Zahl oder ganzes Wort („1“ nicht in „1,5“, „go“ nicht in „good“).
     private static func places(of part: String, in text: String) -> [Range<String.Index>] {
         guard isNumber(part) else { return TextReview.wholeWords(part, in: text) }
+        let whole = numbers(part, in: text)
+        // „4 oder 8?“ bei „24 cm“: eine einzelne Ziffer, wenn sie nur einmal vorkommt.
+        guard whole.isEmpty, part.count == 1 else { return whole }
+        let digits = text.indices.filter { String(text[$0]) == part }
+        return digits.count == 1 ? [digits[0]..<text.index(after: digits[0])] : []
+    }
+
+    private static func numbers(_ part: String, in text: String) -> [Range<String.Index>] {
         var result: [Range<String.Index>] = []
         var from = text.startIndex
         while let range = text.range(of: "[0-9]+([.,'’/][0-9]+)*", options: .regularExpression, range: from..<text.endIndex) {

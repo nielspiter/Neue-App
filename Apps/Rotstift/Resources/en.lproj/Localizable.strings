@@ -314,7 +314,14 @@
 "reading.chosen" = "Chosen: %@";
 "reading.open" = "Margino can't safely insert or judge this. Is the answer on the sheet correct?";
 "remark.right" = "Read this way, confirmed as correct by hand.";
-"remark.wrong" = "Read this way, but on the sheet it is not correct.";
+"remark.wrong" = "Read this way, marked as wrong by hand.";
+"open.doubt.sameValue" = "Both ways of writing it have the same value, but the AI did not mark it as correct. Please check what was asked.";
+"form.reduced" = "The value is right, but it should be simplified.";
+"form.decimal" = "The value is right, but a decimal was asked for.";
+"form.mixed" = "The value is right, but a mixed number was asked for.";
+"form.fraction" = "The value is right, but a fraction was asked for.";
+"form.unit" = "The value is right, but the unit asked for was %@.";
+"child.way.doubt" = "The app can be wrong. If in doubt, ask someone.";
 "remark.solution" = "The AI's solution (%@) doesn't fit the sum. Please work it out yourself.";
 "task.decide.partly" = "Partly (%@)";
 "source.open" = "View sheet";

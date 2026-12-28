@@ -80,14 +80,14 @@ struct QuantityTask {
     }
 
     /// „3 h 5 min“, „4,50 €“ in der kleinsten Einheit.
-    private static func read(_ text: String) -> (Fraction, Kind)? {
+    static func read(_ text: String) -> (Fraction, Kind)? {
         guard SumReader.matches(text, quantity) else { return nil }
         var rest = text
         var total: (Fraction, Kind)?
         while !rest.isEmpty {
             guard let found = rest.range(of: "^" + amount, options: .regularExpression) else { return nil }
             let piece = String(rest[found])
-            let name = String(piece.reversed().prefix { $0.isLetter || "€$".contains($0) }.reversed())
+            let name = unitName(piece)
             let numbers = SumReader.numbers(String(piece.dropLast(name.count)))
             guard let (kind, factor) = units[name], numbers.count == 1, let size = Fraction(factor), let value = Fraction.product(numbers[0], size) else { return nil }
             if let before = total {
@@ -97,6 +97,18 @@ struct QuantityTask {
             rest = String(rest[found.upperBound...]).trimmingCharacters(in: .whitespaces)
         }
         return total
+    }
+
+    /// Einheit am Ende („300 cm“ → „cm“); leer ohne Einheit.
+    static func unitName(_ text: String) -> String {
+        String(text.reversed().prefix { $0.isLetter || "€$".contains($0) }.reversed())
+    }
+
+    /// Gemessenes darf leicht abweichen: Länge, Gewicht oder Inhalt, höchstens 2,5 % auseinander.
+    static func isClose(_ a: String, _ b: String) -> Bool {
+        guard let x = read(a.lowercased()), let y = read(b.lowercased()), x.1 == y.1, [.length, .mass, .volume].contains(x.1),
+              let apart = Fraction.sum(x.0, y.0.negative), let limit = Fraction(1, 40).flatMap({ Fraction.product($0, max(x.0, y.0)) }) else { return false }
+        return max(apart, apart.negative) <= limit
     }
 
     /// Passt die Antwort? `nil`: andere oder fehlende Einheit, mehrdeutige Zahl.
@@ -117,11 +129,12 @@ struct QuantityTask {
         } else {
             guard let size = QuantityTask.read(text) else { return nil }
             found = size
-            let name = String(text.reversed().prefix { $0.isLetter || "€$".contains($0) }.reversed())
-            step = QuantityTask.units[name].flatMap { Fraction($0.1) }
+            step = QuantityTask.units[QuantityTask.unitName(text)].flatMap { Fraction($0.1) }
         }
         guard found.1 == kind else { return nil }
         if found.0 == value { return .exact }
+        // „23 h 30 min + 45 min“ ist als Uhrzeit 0 h 15 min.
+        if kind == .time, let day = Fraction(86_400), Fraction.sum(found.0, day) == value { return .exact }
         let digits = text.filter { $0.isNumber || ".,".contains($0) }
         guard let half = SumTask.half(digits), let step, let limit = Fraction.product(half, step),
               let apart = Fraction.sum(value, found.0.negative) else { return .no }

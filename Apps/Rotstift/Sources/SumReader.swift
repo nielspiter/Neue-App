@@ -357,7 +357,9 @@ struct SumTask {
     var isUnclear: Bool { if case .unclear = kind { return true }; return false }
 
     init?(_ question: String, answer: String) {
-        let text = SumTask.bare(question)
+        var text = SumTask.bare(question)
+        let isNumbered = text.range(of: "^[0-9]{1,2}: (?=[^=]*[0-9)] ?[-+·×*:÷x] ?[0-9(])", options: .regularExpression) != nil
+        if isNumbered { text = String(text[text.index(after: text.firstIndex(of: ":") ?? text.startIndex)...]).trimmingCharacters(in: .whitespaces) }
         let sides = text.components(separatedBy: "=").map { $0.trimmingCharacters(in: .whitespaces) }
         guard sides.count <= 2, let left = sides.first, !left.isEmpty else { return nil }
         if let task = QuantityTask(sides: sides, answer: answer) {
@@ -391,6 +393,8 @@ struct SumTask {
             let isSum = tokens.contains(.sign("*")) || tokens.contains(.sign("+")) || left != SumReader.plain(question)
             needsAgreement = !isSum
         }
+        // „3: 7 · 8 =“: wahrscheinlich eine Nummer, sicher ist es nicht.
+        if isNumbered { needsAgreement = true }
         if tokens.count == 3, divides, case .number(let a) = tokens[0], case .number(let b) = tokens[2],
            let a = a.last, let b = b.last, a.bottom == 1, b.bottom == 1, b.top > 0 {
             division = (a.top, b.top)
@@ -466,6 +470,30 @@ struct SumTask {
         let apart = values.compactMap { Fraction.product($0, hundred).flatMap { Fraction.sum($0, number.negative) } }
         if apart.contains(where: { $0.top == 0 }) { return .exact }
         return apart.contains { max($0, $0.negative) <= half } ? .rounded : .no
+    }
+
+    /// „10 : 3 = 3“: auf Ganze gerundet.
+    func isRoundedToWhole(_ text: String) -> Bool {
+        guard divides, case .value(let values) = kind, let half = Fraction(1, 2), SumReader.matches(AnswerCheck.lastPart(text), "[0-9]+") else { return false }
+        return SumReader.numbers(AnswerCheck.lastPart(text)).contains { number in
+            values.contains { value in
+                guard let apart = Fraction.sum(value, number.negative) else { return false }
+                // Genau dazwischen wird aufgerundet: 7 : 2 = 4, nicht 3.
+                return apart < half && max(apart, apart.negative) <= half
+            }
+        }
+    }
+
+    /// „8.30 + 0.45 = 9.15“: mit Punkt geschriebene Uhrzeiten, die Lösung passt nur als Uhrzeit.
+    static func isClock(_ question: String, _ solution: String) -> Bool {
+        let time = "[0-9]{1,2}[.:][0-5][0-9]"
+        let left = bare(question).replacingOccurrences(of: "=", with: "").trimmingCharacters(in: .whitespaces)
+        let right = AnswerCheck.lastPart(solution)
+        guard SumReader.matches(left, time + " ?[-+] ?" + time), SumReader.matches(right, time) else { return false }
+        let parts = (left + " " + right).split { !$0.isNumber }.compactMap { Int($0) }
+        guard parts.count == 6 else { return false }
+        let minutes = stride(from: 0, to: 6, by: 2).map { parts[$0] * 60 + parts[$0 + 1] }
+        return minutes[0] + (left.contains("+") ? minutes[1] : -minutes[1]) == minutes[2]
     }
 
     static func isExact(_ value: Fraction, in sum: SumTask) -> Bool {

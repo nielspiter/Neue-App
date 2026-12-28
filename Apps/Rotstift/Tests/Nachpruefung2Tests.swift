@@ -79,12 +79,13 @@ final class Nachpruefung2Tests: XCTestCase {
         }
     }
 
-    /// P6: falsche Antwort, die KI sagt „richtig“. Unbemerkt bleiben nur die zwei genannten.
+    /// P6: falsche Antwort, die KI sagt „richtig“. Unbemerkt bleiben nur die zwei letzten; die fünf davor sind richtig gerundet,
+    /// nur gröber als die Lösung (Q2: zulassen).
     func testWrongTicksAreNoticed() throws {
         let missed = try (RechenListe.pruefer + RechenListe.brueche).filter {
             try !checked(task($0.question, read: $0.wrong, right: $0.right, verdict: "correct")).needsCheck
         }
-        XCTAssertEqual(missed.map(\.question), ["12:30 − 1:30 =", "x² = 49"])
+        XCTAssertEqual(missed.map(\.question), ["5 : 6 =", "10 : 6 =", "2 : 3 =", "1 : 3 =", "11 : 12 =", "12:30 − 1:30 =", "x² = 49"])
     }
 
     // MARK: P1 – Brüche
@@ -320,5 +321,91 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(after.verdict, .partly)
         XCTAssertEqual(after.pointsAwarded, 1)
         XCTAssertFalse(try checked(task("7 · 8 =", read: "56", right: "56", verdict: "wrong")).isPartlyOpen)
+    }
+
+    // MARK: Nachprüfung nach Lauf 2 (Q1 bis Q6)
+
+    /// Q1: Gefragt war eine Form, nur sie fehlt: Das „falsch“ der KI bleibt, mit dem Grund.
+    func testMissingFormKeepsTheVerdictAndSaysWhy() throws {
+        let cases: [(String, String, String, RequiredForm)] = [
+            ("Kürze 12/18", "6/9", "2/3", .reduced), ("Simplify 6/8", "6/8", "3/4", .reduced), ("Simplifie 6/8", "6/8", "3/4", .reduced),
+            ("Skróć ułamek 6/8", "6/8", "3/4", .reduced), ("Kürze 6/8", "0,75", "3/4", .reduced),
+            ("Berechne und kürze: 1/4 + 1/4 =", "2/4", "1/2", .reduced),
+            ("Schreibe als Dezimalzahl: 3/4", "3/4", "0,75", .decimal), ("Write 3/4 as a decimal", "3/4", "0.75", .decimal),
+            ("Escribe 3/4 como número decimal", "3/4", "0,75", .decimal), ("Schrijf 3/4 als een kommagetal", "3/4", "0,75", .decimal),
+            ("Schreibe als gemischte Zahl: 7/2", "3,5", "3 1/2", .mixed), ("Write 7/2 as a mixed number", "7/2", "3 1/2", .mixed),
+            ("Schreibe die Dezimalzahl als Bruch: 0,5", "0,5", "1/2", .fraction),
+            ("Gib 3 m in cm an", "3 m", "300 cm", .unit("cm")), ("3 m = __ cm", "3 m", "300 cm", .unit("cm"))
+        ]
+        for (question, read, right, form) in cases {
+            let fresh = try task(question, read: read, right: right, verdict: "wrong")
+            let shown = try checked(fresh)
+            XCTAssertEqual(shown, fresh, question)
+            XCTAssertEqual(MarginSign.of(shown), .again, question)
+            XCTAssertEqual(shown.remarks, [form.note], question)
+            XCTAssertTrue(sheet(shown).contains(form.note), question)
+            // Auch von Hand als falsch gewertet nur der Grund, nie „stimmt nicht“.
+            let unsure = try task(question, read: read, right: right, verdict: "wrong", certainty: "check")
+            XCTAssertEqual(decided(unsure, correct: false).remarks, [form.note], question)
+            XCTAssertEqual(decided(unsure, correct: true).remarks, [T("remark.right")], question)
+            // In der verlangten Form ist es ein Zweifel wie immer.
+            XCTAssertTrue(try checked(task(question, read: right, right: right, verdict: "wrong")).needsCheck, question)
+        }
+    }
+
+    /// Q1: Keine Form genannt: Rückfrage, mit neutralem Text.
+    func testSameValueInAnotherWritingAsksNeutrally() throws {
+        for (question, read, right) in [("2/8 + 4/8 =", "6/8", "3/4"), ("Welcher Teil ist gefärbt?", "2/4", "1/2"), ("17 : 5 =", "3,4", "3 Rest 2")] {
+            let open = try checked(task(question, read: read, right: right, verdict: "wrong"))
+            XCTAssertEqual(open.doubt, .sameValue, question)
+            XCTAssertEqual(open.doubtText, T("open.doubt.sameValue"))
+            XCTAssertEqual(decided(open, correct: false).remarks, [T("remark.wrong")])
+        }
+        XCTAssertEqual(try checked(task("Die Hälfte von 5", read: "2,5", right: "2.5", verdict: "wrong")).doubt, .same)
+        XCTAssertEqual(try checked(task("Ergebnis", read: "56", right: "56", verdict: "wrong")).doubt, .same)
+        XCTAssertEqual(RequiredForm.all(in: "Die kürzeste Strecke in der Zeichnung"), [])
+        XCTAssertEqual(RequiredForm.all(in: "Miss in Minuten"), [])
+    }
+
+    /// Q2: Zwei zulässige Zahlen werden nicht beanstandet.
+    func testRoundedMeasuredAndExampleAnswersAreLeftAlone() throws {
+        for (question, read, right) in [("2 : 3 =", "0,67", "2/3"), ("Anteil", "67 %", "66,7 %"), ("Miss die Strecke", "4,9 cm", "5 cm"),
+                                        ("Kreisumfang", "18,84 cm", "18,85 cm"), ("Nenne eine gerade Zahl", "8", "4")] {
+            XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
+        }
+        for (question, read, right) in [("Miss die Strecke", "4 cm", "5 cm"), ("Preis", "4,99 €", "5 €"), ("Anteil", "60 %", "66,7 %"),
+                                        ("Ergebnis", "0,68", "0,67"), ("3/8 =", "0,38", "0,375")] {
+            XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question)
+        }
+    }
+
+    /// Q4
+    func testClockWithPointWholeRoundingAndNumbersAreLeftAlone() throws {
+        for (question, answer) in [("10 : 3 =", "3"), ("8.30 + 0.45 =", "9.15"), ("23 h 30 min + 45 min =", "0 h 15 min"), ("3: 7 · 8 =", "56")] {
+            XCTAssertEqual(try checked(task(question, read: answer, right: answer, verdict: "correct")).doubt, .none, question)
+        }
+        XCTAssertEqual(try checked(task("7 : 2 =", read: "3", right: "3", verdict: "correct")).doubt, .computed)
+        XCTAssertEqual(try checked(task("3: 7 · 8 =", read: "54", right: "56", verdict: "correct")).doubt, .computed)
+        XCTAssertEqual(try checked(task("8.30 + 0.45 =", read: "8.75", right: "8.75", verdict: "correct")).doubt, .none)
+    }
+
+    /// Q5
+    func testSingleDigitInsideANumberCanBeChosen() throws {
+        let open = try task("Umfang", read: "24 cm", right: "28 cm", verdict: "wrong", note: "4 oder 8?")
+        XCTAssertEqual(ReadingChoice.options(for: open), ["4", "8"])
+        XCTAssertEqual(chosen(open, "8").studentAnswer, "28 cm")
+        XCTAssertEqual(chosen(open, "8").verdict, .correct)
+        XCTAssertEqual(chosen(open, "4").verdict, .wrong)
+        XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "244 cm", right: "284 cm", verdict: "wrong", note: "4 oder 8?")))
+        XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "17 cm", right: "11 cm", verdict: "wrong", note: "7 oder 1?")))
+    }
+
+    /// Q6: Der Satz unter dem Lösungsweg in jeder Sprache.
+    func testWayNamesThatTheAppCanBeWrong() throws {
+        for language in AppSprache.supported {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
+            let texts = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            XCTAssertFalse((texts["child.way.doubt"] ?? "").isEmpty, language)
+        }
     }
 }

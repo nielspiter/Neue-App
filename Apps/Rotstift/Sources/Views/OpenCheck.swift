@@ -144,6 +144,7 @@ extension TaskResult {
         case .none: return ""
         case .computed: return T("open.doubt.computed")
         case .same: return T("open.doubt.same")
+        case .sameValue: return T("open.doubt.sameValue")
         case .differs: return T("open.doubt.differs")
         case .unclear: return T("open.doubt.unclear")
         }
