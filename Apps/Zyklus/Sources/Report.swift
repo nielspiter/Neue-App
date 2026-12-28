@@ -129,8 +129,12 @@ enum CycleReport {
 
             /// Vorschau, erste Zeile rechts: „Zyklus 57 * · Periode 5“.
             var lengths: String { T("report.col.cycle") + " " + cycle + NoBreak.dot + T("report.col.period") + " " + period }
-            /// Vorschau, zweite Zeile: was notiert war, ohne Trennstellen.
-            var noted: String { CycleReport.plain([symptoms, wellbeing].filter { !$0.isEmpty }.joined(separator: ", ")) }
+            /// Vorschau, zweite Zeile: was notiert war, ohne Trennstellen. Einzeln, damit nur zwischen den Angaben umbrochen wird.
+            var noted: [String] {
+                let all = CycleReport.plain([symptoms, wellbeing].filter { !$0.isEmpty }.joined(separator: ", "))
+                let parts = all.isEmpty ? [] : all.components(separatedBy: ", ")
+                return parts.enumerated().map { $0.offset < parts.count - 1 ? $0.element + "," : $0.element }
+            }
         }
 
         struct Pair: Equatable {

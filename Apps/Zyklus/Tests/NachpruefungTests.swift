@@ -821,12 +821,10 @@ final class NachpruefungRechnenTests: XCTestCase {
     /// Vorschau: zwei Zeilen je Zyklus, ohne Trennstellen und ohne wiederholte Spaltennamen.
     func testPreviewLinesAreShort() {
         var v = values(spans([28, 28], last: d(12, 1)))
-        v.append(DayValue(day: d(12, 6), symptoms: [.cravings, .headache, .calm]))
+        v.append(DayValue(day: d(12, 6), symptoms: [.insomnia, .headache, .calm]))
         let line = CycleReport.content(logs: v, limit: nil).lines[0]
         XCTAssertEqual(line.lengths, T("report.col.cycle") + " " + T("report.running") + NoBreak.dot + T("report.col.period") + " " + line.period)
-        XCTAssertTrue(line.noted.contains(CycleReport.plain(Symptom.calm.standaloneTitle)))
-        XCTAssertFalse(line.noted.unicodeScalars.contains("\u{00AD}"))
-        XCTAssertFalse(line.noted.contains(T("report.col.symptoms")))
+        XCTAssertEqual(line.noted, [Symptom.headache.standaloneTitle + ",", "Schlaflosigkeit,", Symptom.calm.standaloneTitle])
     }
 
     /// Die Spalte „Beschwerden“ enthält nur Beschwerden: weder Notizen noch Wohlbefinden.

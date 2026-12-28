@@ -904,7 +904,7 @@ struct ReportSheet: View {
 private struct PreviewRow: View {
     let title: String
     let value: String
-    var detail = ""
+    var detail: [String] = []
     var isStrong = false
 
     var body: some View {
@@ -920,7 +920,14 @@ private struct PreviewRow: View {
                     figure
                 }
             }
-            if !detail.isEmpty { Text(detail).font(Typo.label).foregroundStyle(Palette.mute) }
+            if !detail.isEmpty {
+                // Jede Angabe bleibt ganz: Als ein Text trennte das iPhone lange Wörter am Zeilenende.
+                FlowRows(spacing: 4, lineSpacing: 2) {
+                    ForEach(Array(detail.enumerated()), id: \.offset) { _, part in
+                        Text(part).font(Typo.label).foregroundStyle(Palette.mute).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                }
+            }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
