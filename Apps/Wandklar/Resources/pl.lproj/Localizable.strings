@@ -609,3 +609,7 @@
 "photo.date.pick" = "Dotknij dnia, w którym zrobiono zdjęcie.";
 "photo.date.chosen" = "Wybrano: %@";
 "result.missing.kept" = "Nie udało się przeanalizować nowego zdjęcia. Zostanie dodane do miejsca przy zapisie, a analizę możesz tam wykonać później.";
+"cc.change.title" = "Dlaczego zmieniasz tę odpowiedź?";
+"cc.change.wrong" = "Moja odpowiedź była błędna";
+"cc.change.message" = "Wskazywała na wodę z budynku. Jeśli była błędna, przestaje się liczyć; wskazówki ze zdjęć pozostają. „Przyczyna została usunięta” wybierz tylko wtedy, gdy wyciek lub wilgoć znaleziono i usunięto: wtedy znikają też wskazówki ze zdjęć, a wszystkie odpowiedzi dotyczące wody zostaną wyczyszczone.";
+"water.fixed.undo" = "Cofnij tę informację";

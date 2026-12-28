@@ -9,7 +9,7 @@ struct RemovalDecision: Equatable {
         var earlier: [MoldAnalysis] = []
         /// Antworten im Ursachen-Check.
         var answers: [String: CauseCheck.Answer] = [:]
-        /// Frühere Antworten haben schon auf Wasser gedeutet, und niemand hat angegeben, dass die Ursache behoben ist.
+        /// Frühere Antworten haben schon auf Wasser gedeutet, und niemand hat angegeben, dass sie falsch waren oder die Ursache behoben ist.
         var waterNoted = false
         var sensitive: Bool
         var householdKnown: Bool = true
@@ -26,6 +26,8 @@ struct RemovalDecision: Equatable {
     let step: Rules.NextStep
     /// Alle ernsten Gründe aus Foto, früheren Fotos, Antworten und Verlauf.
     let reasons: Set<Rules.Reason>
+    /// Ein Wasserschaden, zu dem niemand „Ursache ist behoben“ angegeben hat.
+    let hasOpenWaterDamage: Bool
     let needsProfessional: Bool
     let allowsSelfRemoval: Bool
     let urgency: Urgency
@@ -61,6 +63,7 @@ struct RemovalDecision: Equatable {
         sensitive = facts.sensitive
         householdKnown = facts.householdKnown
         self.reasons = reasons
+        hasOpenWaterDamage = ([analysis] + earlier).contains { $0.kind == .waterDamage && $0.causeFixedRaw != true }
         self.needsProfessional = needsProfessional
         allowsSelfRemoval = allows
         // „Beobachten“ neben „Fachfirma holen“ wäre ein Widerspruch.
@@ -80,9 +83,9 @@ struct RemovalDecision: Equatable {
     /// Vor einer Antwort der KI steht der Satz der App: nicht selbst entfernen.
     var warnsBeforeAnswer: Bool { needsProfessional || step.isWarning }
 
-    /// „Heute tun“ mit Wasser, Strom und Notdienst, solange ein Wasserschaden offen ist.
+    /// „Heute tun“ mit Wasser, Strom und Notdienst, solange ein Wasserschaden offen und seine Ursache nicht als behoben angegeben ist.
     func todaySteps(isTenant: Bool) -> [String] {
-        Rules.todaySteps(analysis, needsProfessional: awaitsProfessional, isTenant: isTenant, waterDamage: reasons.contains(.waterDamage))
+        Rules.todaySteps(analysis, needsProfessional: awaitsProfessional, isTenant: isTenant, waterDamage: hasOpenWaterDamage)
     }
 
     var urgencyReason: String {

@@ -60,7 +60,8 @@ Verlauf einer Stelle über die Zeit.
 - **Haken „Fachleute waren da“** gilt nur für die Gründe, die beim Setzen bekannt waren. Ein neuer Grund, ein erneuter Wasserschaden, erneut
   „Jetzt handeln“ oder Wachstum seit diesem Foto bringt die volle Warnung zurück.
 - **Hinweis auf Wasser** (Leck, Feuchte von unten): einmal erkannt, bleibt er über Rückfrage, Folgefoto, Kontrollfoto und geänderte Antworten.
-  Nur die ausdrückliche Angabe „Ursache ist behoben“ an der Stelle hebt ihn auf; neue Anzeichen bringen ihn zurück.
+  Nur eine ausdrückliche Angabe hebt ihn auf: „Ursache ist behoben“ (lässt sich zurücknehmen) oder, beim Ändern einer Antwort, „Meine Antwort war
+  falsch“. Das Berichtigen beendet nur den Hinweis aus dieser Antwort, nie einen aus einem Foto. Neue Anzeichen bringen ihn zurück.
 - Wieder aufgetauchte Stellen („Wieder da“) brauchen immer Fachleute. Voraussetzung: Die Stelle war vorher zu sehen, oder der Nutzer bejaht beim
   Wieder öffnen „Ist die Stelle wieder da?“. Verglichen wird mit dem vorigen und dem ersten Foto, das strengere Urteil gilt;
   wächst eine Stelle, bietet die App das Abschließen nicht an.

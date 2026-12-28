@@ -18,7 +18,7 @@ extension PhotoDate {
 struct PhotoDateField: View {
     @Binding var value: PhotoDate?
     /// „An einem anderen Tag“ getippt, aber noch kein Tag gewählt.
-    @State private var isChoosing = false
+    @State private var isChoosing = ScreenshotSupport.openSheet == "date"
     @State private var day: Date?
 
     var body: some View {

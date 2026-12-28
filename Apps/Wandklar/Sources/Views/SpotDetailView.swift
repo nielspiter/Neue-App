@@ -102,6 +102,8 @@ struct SpotDetailView: View {
                 Haptics.success()
                 persist()
             }
+            // Führt zu den Fragen: Dort lässt sich genau die falsche Antwort berichtigen.
+            if spot.hasWaterHintFromAnswers { Button(T("cc.change.wrong")) { showCause = true } }
             Button(T("common.cancel"), role: .cancel) {}
         } message: { Text(T("water.fixed.message")) }
     }
@@ -134,7 +136,7 @@ struct SpotDetailView: View {
         }
         .sheet(isPresented: $showEdit) { EditSpotSheet(spot: spot) { persist(); replan(ask: false) } }
         .sheet(item: $dating) { check in
-            PhotoDateSheet(value: check.photoDate) { check.photoDate = $0; persist() }.presentationDetents([.medium, .large])
+            PhotoDateSheet(value: ScreenshotSupport.openSheet == "date" ? nil : check.photoDate) { check.photoDate = $0; persist() }.presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showMeasure) {
             MeasureSheet { width, height in
@@ -178,11 +180,15 @@ struct SpotDetailView: View {
 
     private func prepare() {
         selected = spot.latest
-        // Nur für Bildschirmfotos (`-openSheet cause|guide|letter|pdf|edit|measure`).
+        // Nur für Bildschirmfotos (`-openSheet cause|wrong|fixed|undo|reopen|date|guide|letter|pdf|edit|measure`).
         guard let sheet = ScreenshotSupport.openSheet else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             switch sheet {
-            case "cause": showCause = true
+            case "cause", "wrong": showCause = true
+            case "fixed": confirmFixed = true
+            case "undo": spot.markCauseFixed()
+            case "reopen": confirmReopen = true
+            case "date": dating = spot.latest
             case "guide": showGuide = true
             case "letter", "pdf": showLetter = true
             case "edit": showEdit = true
@@ -387,9 +393,12 @@ struct SpotDetailView: View {
                 Text(T("water.fixed.note")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("water.fixed.cta")) { confirmFixed = true }.buttonStyle(.chalkOutline)
-            } else if let fixed = spot.causeFixedAt {
+            }
+            if let fixed = spot.causeFixedAt {
                 Text(T("water.fixed.done", fixed.mediumDay)).font(theme.font(.caption)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                Button { spot.undoCauseFixed(); Haptics.tick(); persist() } label: { TextLink(text: T("water.fixed.undo")) }
+                    .buttonStyle(.plain)
             }
         }
     }

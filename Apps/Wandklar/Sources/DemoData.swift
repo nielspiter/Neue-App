@@ -13,9 +13,9 @@ enum ScreenshotSupport {
         Set((UserDefaults.standard.string(forKey: "openBlocks") ?? "").split(separator: ",").map(String.init))
     }
 
-    /// `-shotScroll bottom`: die größte Liste der Seite ganz nach unten rollen.
+    /// `-shotScroll bottom`: die größte Liste der Seite ganz nach unten rollen; `-shotScroll 0.5`: bis zur Hälfte.
     static func scrollToBottomIfRequested() {
-        guard UserDefaults.standard.string(forKey: "shotScroll") == "bottom" else { return }
+        guard let wanted = UserDefaults.standard.string(forKey: "shotScroll"), let share = wanted == "bottom" ? 1 : Double(wanted) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             func scrollViews(_ view: UIView) -> [UIScrollView] {
@@ -25,9 +25,10 @@ enum ScreenshotSupport {
                 scrollViews(window).filter { !$0.isHidden && $0.convert($0.bounds, to: window).intersects(window.bounds) }
             }
             guard let target = visible.max(by: { $0.contentSize.height - $0.bounds.height < $1.contentSize.height - $1.bounds.height }) else { return }
-            let bottom = max(-target.adjustedContentInset.top,
+            let top = -target.adjustedContentInset.top
+            let bottom = max(top,
                              target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height)
-            target.setContentOffset(CGPoint(x: 0, y: bottom), animated: false)
+            target.setContentOffset(CGPoint(x: 0, y: top + (bottom - top) * CGFloat(share)), animated: false)
         }
     }
 
@@ -157,6 +158,8 @@ enum ScreenshotSupport {
         jointAnalysis.defectDescription = ""
         jointAnalysis.areaCm2 = 80
         add(jointAnalysis, photo: "demo-fuge", days: 40, outline: DemoOutline.joint, to: joint)
+        // `-seedWater YES`: Am Schrank deutet eine Antwort auf Wasser.
+        if defaults.bool(forKey: "seedWater") { wardrobe.causeAnswers["after_rain"] = .yes }
         joint.markProfessionalVisit(sensitive: AppRecipe.isSensitive)
 
         // Messwerte und Lüftungsplan.

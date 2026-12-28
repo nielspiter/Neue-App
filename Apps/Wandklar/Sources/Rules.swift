@@ -162,13 +162,13 @@ enum Rules {
 
     /// „Heute tun“: bis zu drei Schritte der KI. Sind Fachleute nötig, steht der Weg zu ihnen immer dabei. Bei Wasserschaden steht davor,
     /// was sofort zählt (Wasser, Strom, Notdienst); zur Miete heißt es dort: erst anrufen, dann schreiben.
-    /// `waterDamage`: ein früheres Foto zeigte einen Wasserschaden, und seither war niemand vom Fach da.
-    static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool, waterDamage: Bool = false) -> [String] {
+    /// `waterDamage`: Ist ein Wasserschaden offen, auch von einem früheren Foto? `nil` = nur dieser Befund zählt.
+    static func todaySteps(_ analysis: MoldAnalysis, needsProfessional: Bool, isTenant: Bool, waterDamage: Bool? = nil) -> [String] {
         let steps = analysis.immediateSteps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard needsProfessional else { return Array(steps.prefix(3)) }
         var result = Array(steps.prefix(3))
         let call = isTenant ? T("result.today.tenant") : T("result.today.owner")
-        guard analysis.kind == .waterDamage || waterDamage else { return [call] + result }
+        guard waterDamage ?? (analysis.kind == .waterDamage) else { return [call] + result }
         result.insert(contentsOf: [T("result.today.water"), isTenant ? T("result.today.water.tenant") : call], at: 0)
         return result
     }
@@ -358,7 +358,9 @@ enum Growth {
     static func strictest(_ samples: [Sample], zeroMeansGone: Bool = true) -> (comparison: Comparison, base: Int)? {
         guard samples.count >= 2, let now = samples.last else { return nil }
         let usable = samples.indices.dropLast().filter { samples[$0].rated || samples[$0].outline != nil }
-        guard let first = usable.first, let previous = usable.last else { return (Comparison(trend: .unknown, basis: .none), samples.count - 2) }
+        // Verglichen wird mit dem ersten Foto, auf dem etwas zu sehen war: Eine 0 am Anfang verdeckte sonst langsames Wachstum.
+        guard let first = usable.first(where: { samples[$0].areaCm2 > 0 || samples[$0].outline != nil }) ?? usable.first,
+              let previous = usable.last else { return (Comparison(trend: .unknown, basis: .none), samples.count - 2) }
         let recent = compare(samples[previous], now), whole = compare(samples[first], now)
         // „Wieder da“ gilt nur dem Foto nach dem leeren; später zählt wieder der Vergleich (gemerkt bleibt es an der Stelle).
         // „Wieder da“ geht vor „größer geworden“ und braucht eine Stelle, die vorher schon zu sehen war.

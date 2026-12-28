@@ -609,3 +609,7 @@
 "photo.date.pick" = "Tap the day the photo was taken.";
 "photo.date.chosen" = "Selected: %@";
 "result.missing.kept" = "The new photo could not be analysed. It is added to the spot when you save, and you can have it analysed there later.";
+"cc.change.title" = "Why are you changing this answer?";
+"cc.change.wrong" = "My answer was wrong";
+"cc.change.message" = "It pointed to water from the building. If it was wrong, it no longer counts; hints from photos stay. “The cause has been fixed” only applies if the leak or damp has been found and fixed: then hints from photos end too, and all answers about water are cleared.";
+"water.fixed.undo" = "Undo this statement";

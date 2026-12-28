@@ -27,6 +27,12 @@ z1f-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -ope
 z1g-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet pdf
 z1h-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet edit
 z1i-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet measure
+z1j-antwort-aendern -shotStage 2 -seedDemo YES -seedWater YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet wrong
+z1k-wasser-hinweis -shotStage 2 -seedDemo YES -seedWater YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotScroll 0.55
+z1l-ursache-behoben-frage -shotStage 2 -seedDemo YES -seedWater YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotScroll 0.55 -openSheet fixed
+z1m-ursache-behoben-zuruecknehmen -shotStage 2 -seedDemo YES -seedWater YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotScroll 0.55 -openSheet undo
+z1n-wieder-oeffnen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -openSheet reopen
+z1o-datum-waehlen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet date
 z2-profil -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
 z2a-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on -shotScroll bottom
 z2b-profil-haushalt -shotStage 2 -seedDemo YES -startTab profile -openProfile household
@@ -45,6 +51,8 @@ g7-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot 
 g8-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g9-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g10-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g11-datum-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet date -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g12-antwort-aendern-groesste-schrift -shotStage 2 -seedDemo YES -seedWater YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet wrong -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 f2-pruefen-franzoesisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 f4-befund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR

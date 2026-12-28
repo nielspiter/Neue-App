@@ -10,6 +10,15 @@ struct CauseCheckView: View {
     let onSave: () -> Void
 
     @State private var answers: [String: CauseCheck.Answer] = [:]
+    /// Gespeicherte Antworten, die der Nutzer als falsch bezeichnet hat.
+    @State private var corrected: Set<String> = []
+    @State private var causeFixed = false
+    @State private var change: AnswerChange?
+
+    private struct AnswerChange {
+        var id: String
+        var value: CauseCheck.Answer?
+    }
 
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: spot.latestAnalysis?.causes ?? [], answers: answers)
@@ -48,7 +57,7 @@ struct CauseCheckView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        spot.causeAnswers = answers
+                        spot.saveAnswers(answers, corrected: corrected, causeFixed: causeFixed)
                         Haptics.success()
                         onSave()
                         dismiss()
@@ -56,7 +65,25 @@ struct CauseCheckView: View {
                     .fontWeight(.bold)
                 }
             }
-            .onAppear { answers = spot.causeAnswers }
+            .onAppear {
+                answers = spot.causeAnswers
+                guard ScreenshotSupport.openSheet == "wrong" else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { change = AnswerChange(id: "after_rain", value: .no) }
+            }
+            // Die alte Antwort hat auf Wasser gedeutet: Warum sie sich ändert, entscheidet, was mit dem Hinweis geschieht.
+            .confirmationDialog(T("cc.change.title"), isPresented: Binding(get: { change != nil }, set: { if !$0 { change = nil } }),
+                                titleVisibility: .visible, presenting: change) { change in
+                Button(T("cc.change.wrong")) {
+                    answers[change.id] = change.value
+                    corrected.insert(change.id)
+                }
+                Button(T("water.fixed.cta")) {
+                    answers = answers.filter { !CauseCheck.waterQuestions.contains($0.key) }
+                    answers[change.id] = change.value
+                    causeFixed = true
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { _ in Text(T("cc.change.message")) }
             // Ein Wisch nach unten soll beantwortete Fragen nicht still verwerfen.
             .interactiveDismissDisabled(answers != spot.causeAnswers)
         }
@@ -92,8 +119,13 @@ struct CauseCheckView: View {
     private func option(_ answer: CauseCheck.Answer, question: CauseCheck.Question) -> some View {
         let selected = answers[question.id] == answer
         return Button {
-            answers[question.id] = selected ? nil : answer
             Haptics.tick()
+            let value = selected ? nil : answer
+            if !causeFixed, !corrected.contains(question.id), spot.waterHintUses(question.id, changingTo: value) {
+                change = AnswerChange(id: question.id, value: value)
+            } else {
+                answers[question.id] = value
+            }
         } label: {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))

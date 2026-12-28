@@ -107,6 +107,13 @@ enum CauseCheck {
     /// Fragen, die für ein Leck oder Feuchte von unten sprechen. Ist die Ursache behoben, gelten ihre alten Antworten nicht mehr.
     static let waterQuestions = questions.filter { ($0.weights[.leak] ?? 0) > 0 || ($0.weights[.risingDamp] ?? 0) > 0 }.map(\.id)
 
+    /// Hat diese Antwort den Wasser-Hinweis gestützt? „Ja“ bei einer Frage zu Wasser. Ohne klares Zeichen zählt auch ein „Nein“
+    /// bei Lüften, Wäsche und Ähnlichem: Dann bleibt eher Wasser übrig.
+    static func supportsWater(_ id: String, in answers: [String: Answer]) -> Bool {
+        if waterQuestions.contains(id) { return answers[id] == .yes }
+        return answers[id] == .no && !waterSigns.contains { answers[$0] == .yes }
+    }
+
     private static func order(_ cause: Cause) -> Int { Cause.allCases.firstIndex(of: cause) ?? 99 }
 
     static func encode(_ answers: [String: Answer]) -> String {

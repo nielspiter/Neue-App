@@ -43,9 +43,10 @@ struct MoldAnalysis: Codable, Equatable {
         return CauseCheck.pointsToWater(ai: open, answers: [:]) || CauseCheck.pointsToWater(ai: open, answers: answers)
     }
 
-    mutating func markCauseFixed() {
-        causeFixedRaw = true
-        earlierInScanRaw = earlierInScanRaw?.map { var old = $0; old.markCauseFixed(); return old }
+    /// `false` nimmt die Angabe zurück.
+    mutating func markCauseFixed(_ fixed: Bool = true) {
+        causeFixedRaw = fixed ? true : nil
+        earlierInScanRaw = earlierInScanRaw?.map { var old = $0; old.markCauseFixed(fixed); return old }
     }
     /// Sprache, in der die KI geschrieben hat (fehlt bei älteren Befunden).
     var languageRaw: String?
@@ -274,9 +275,11 @@ final class Spot {
     /// Stand beim Haken „Fachleute“: bekannte Gründe und das neueste Foto. Fehlt bei älteren Haken.
     var visitReasonsRaw: String?
     var visitCheckID: UUID?
-    /// Antworten im Ursachen-Check haben schon einmal auf Wasser gedeutet. Bleibt, bis der Nutzer angibt, dass die Ursache behoben ist.
-    var waterNoted: Bool = false
-    var causeFixedAt: Date?
+    /// Frühere Antworten, die auf Wasser gedeutet haben und danach geändert wurden, je Stand durch „|“ getrennt.
+    /// Sie zählen weiter, bis der Nutzer angibt, dass die Antwort falsch oder die Ursache behoben war.
+    var notedAnswersRaw: String = ""
+    /// Angaben „Ursache ist behoben“, neueste zuletzt, mit allem, was zum Zurücknehmen nötig ist.
+    var causeFixesData: Data?
     @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
 
     init(room: Room, label: String, kind: FindingKind) {
@@ -322,7 +325,6 @@ final class Spot {
         let checks = timeline
         return Growth.strictest(checks.map(\.sample), zeroMeansGone: kind != .crack).map { ($0.comparison, checks[$0.base]) }
     }
-
 
     /// Dasselbe Urteil für ein gerade aufgenommenes, noch nicht gespeichertes Foto. `replacing`: Foto, dessen Auswertung nachgeholt wird.
     func strictest(with now: Growth.Sample, replacing: SpotCheck? = nil) -> (comparison: Growth.Comparison, base: SpotCheck)? {
@@ -395,7 +397,11 @@ final class Spot {
             ?? reasons(Array(entries.prefix(since + 1)), returned: isReturned(Array(entries.prefix(since + 1)), adding: nil), sensitive: sensitive)
         guard known.isSubset(of: accepted) else { return false }
 
-        let rated = entries.suffix(from: min(since, entries.count)).compactMap(\.analysis).map { Rules.reasons($0, sensitive: sensitive).intersection(Rules.Reason.acute) }
+        let rated = entries.suffix(from: min(since, entries.count)).compactMap(\.analysis).map { analysis in
+            // Auch das erste Bild einer Prüfung zählt, wenn das Folgefoto danach milder aussieht.
+            ([analysis] + analysis.earlierInScan).reduce(into: Set<Rules.Reason>()) { $0.formUnion(Rules.reasons($1, sensitive: sensitive)) }
+                .intersection(Rules.Reason.acute)
+        }
         for (before, now) in zip(rated, rated.dropFirst()) where !now.isSubset(of: before) { return false }
 
         func grows(_ part: ArraySlice<Growth.Sample>) -> Bool { Growth.strictest(Array(part), zeroMeansGone: zeroMeansGone)?.comparison.trend == .growing }
@@ -432,22 +438,88 @@ final class Spot {
     /// Deuten Foto oder Antworten auf Wasser im Bau, und hat noch niemand angegeben, dass die Ursache behoben ist?
     var hasWaterHint: Bool { reasons(history(), returned: false, sensitive: false).contains(.water) }
 
-    private var answersPointToWater: Bool {
-        let answers = causeAnswers, all = allAnalyses
-        if all.isEmpty { return CauseCheck.waterSigns.contains { answers[$0] == .yes } }
-        return all.contains { $0.pointsToWater(with: answers) && !$0.pointsToWater }
+    private var notedAnswers: [[String: CauseCheck.Answer]] {
+        get { notedAnswersRaw.split(separator: "|").map { CauseCheck.decode(String($0)) } }
+        set { notedAnswersRaw = Set(newValue.map(CauseCheck.encode)).subtracting([""]).sorted().joined(separator: "|") }
     }
+
+    /// Bringen diese Antworten einen Hinweis auf Wasser, den kein Foto allein gibt?
+    private func pointToWater(_ answers: [String: CauseCheck.Answer]) -> Bool {
+        CauseCheck.waterSigns.contains { answers[$0] == .yes } || allAnalyses.contains { !$0.pointsToWater && $0.pointsToWater(with: answers) }
+    }
+
+    /// Haben frühere, inzwischen geänderte Antworten auf Wasser gedeutet?
+    private var waterNoted: Bool { notedAnswers.contains(where: pointToWater) }
+
+    /// Kommt der Hinweis (auch) aus Antworten? Dann lässt er sich durch Berichtigen aufheben, soweit kein Foto ihn trägt.
+    var hasWaterHintFromAnswers: Bool { waterNoted || pointToWater(causeAnswers) }
+
+    /// Muss die App beim Ändern dieser gespeicherten Antwort fragen, ob sie falsch war oder die Ursache behoben ist?
+    func waterHintUses(_ id: String, changingTo new: CauseCheck.Answer?) -> Bool {
+        (notedAnswers + [causeAnswers]).contains { $0[id] != nil && $0[id] != new && CauseCheck.supportsWater(id, in: $0) && pointToWater($0) }
+    }
+
+    /// Antworten aus dem Ursachen-Check speichern.
+    /// `corrected`: Fragen, bei denen der Nutzer angibt, dass die alte Antwort falsch war. Nur deren Hinweis fällt weg; Fotos bleiben unberührt.
+    /// `causeFixed`: Der Nutzer gibt an, dass die Ursache behoben ist.
+    func saveAnswers(_ answers: [String: CauseCheck.Answer], corrected: Set<String> = [], causeFixed: Bool = false) {
+        if !corrected.isEmpty {
+            func without(_ old: [String: CauseCheck.Answer]) -> [String: CauseCheck.Answer] { old.filter { !corrected.contains($0.key) } }
+            notedAnswers = notedAnswers.map(without).filter(pointToWater)
+            causeAnswersRaw = CauseCheck.encode(without(causeAnswers))
+            // Der Haken „Fachleute“ deckt ein späteres Wasserzeichen nur, wenn es bei seinem Setzen schon eines gab.
+            if !hasWaterHint { setVisit(water: false) }
+        }
+        if causeFixed { markCauseFixed() }
+        causeAnswers = answers
+    }
+
+    private func setVisit(water: Bool) {
+        guard let raw = visitReasonsRaw else { return }
+        var known = Self.decodeReasons(raw)
+        if water { known.insert(.water) } else { known.remove(.water) }
+        visitReasonsRaw = known.map(\.rawValue).sorted().joined(separator: ",")
+    }
+
+    private struct CauseFix: Codable {
+        var date: Date
+        /// Fotos, deren Wasser-Hinweis mit dieser Angabe endete.
+        var checks: [UUID]
+        var answers: String
+        var noted: String
+        /// Der Haken „Fachleute“ kannte den Hinweis; dazu das Foto, an dem er hängt.
+        var visitCheck: UUID?
+        var visitKnewWater: Bool
+    }
+
+    private var causeFixes: [CauseFix] {
+        get { causeFixesData.flatMap { try? JSONDecoder().decode([CauseFix].self, from: $0) } ?? [] }
+        set { causeFixesData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Wann der Nutzer zuletzt angegeben hat, dass die Ursache behoben ist.
+    var causeFixedAt: Date? { causeFixes.last?.date }
 
     /// Ausdrückliche Angabe des Nutzers: Leck oder Feuchte ist behoben. Alte Antworten zu Wasser gelten dann nicht mehr;
     /// zeigt ein neues Foto oder eine neue Antwort wieder Anzeichen, ist der Hinweis zurück.
     func markCauseFixed(at date: Date = .now) {
-        for check in checks { check.markCauseFixed() }
+        let open = checks.filter { $0.analysis.map { $0.causeFixedRaw != true } ?? false }
+        causeFixes.append(CauseFix(date: date, checks: open.map(\.id), answers: causeAnswersRaw, noted: notedAnswersRaw, visitCheck: visitCheckID,
+                                   visitKnewWater: visitReasonsRaw.map { Self.decodeReasons($0).contains(.water) } ?? false))
+        for check in open { check.markCauseFixed() }
         causeAnswersRaw = CauseCheck.encode(causeAnswers.filter { !CauseCheck.waterQuestions.contains($0.key) })
-        waterNoted = false
-        causeFixedAt = date
-        if let raw = visitReasonsRaw {
-            visitReasonsRaw = Self.decodeReasons(raw).subtracting([.water]).map(\.rawValue).sorted().joined(separator: ",")
-        }
+        notedAnswersRaw = ""
+        setVisit(water: false)
+    }
+
+    /// Nimmt die letzte Angabe zurück: Hinweise aus Fotos und Antworten von damals gelten wieder, neuere Antworten bleiben.
+    func undoCauseFixed() {
+        guard let fix = causeFixes.popLast() else { return }
+        for check in checks where fix.checks.contains(check.id) { check.markCauseFixed(false) }
+        let old = CauseCheck.decode(fix.answers), restored = old.filter { CauseCheck.waterQuestions.contains($0.key) }
+        notedAnswers += fix.noted.split(separator: "|").map { CauseCheck.decode(String($0)) } + (pointToWater(old) ? [old] : [])
+        if fix.visitKnewWater, fix.visitCheck != nil, fix.visitCheck == visitCheckID { setVisit(water: true) }
+        causeAnswers = causeAnswers.merging(restored) { now, _ in now }
     }
 
     /// Erstes gegen letztes Foto (für die Mängelanzeige).
@@ -459,10 +531,10 @@ final class Spot {
     var causeAnswers: [String: CauseCheck.Answer] {
         get { CauseCheck.decode(causeAnswersRaw) }
         set {
-            // Auch ein später geändertes „Ja“ bleibt gemerkt.
-            if answersPointToWater { waterNoted = true }
+            // Ein Hinweis bleibt gemerkt, auch wenn die Antworten sich ändern; aufheben geht nur ausdrücklich (`saveAnswers`, `markCauseFixed`).
+            let old = causeAnswers
+            if old != newValue, pointToWater(old) { notedAnswers.append(old) }
             causeAnswersRaw = CauseCheck.encode(newValue)
-            if answersPointToWater { waterNoted = true }
             dropOutdatedVisit()
         }
     }
@@ -578,9 +650,9 @@ final class SpotCheck {
         areaCm2 = changed.areaCm2
     }
 
-    func markCauseFixed() {
+    func markCauseFixed(_ fixed: Bool = true) {
         guard var changed = analysis else { return }
-        changed.markCauseFixed()
+        changed.markCauseFixed(fixed)
         analysisData = try? JSONEncoder().encode(changed)
     }
 

@@ -609,3 +609,7 @@
 "photo.date.pick" = "Tippe auf den Tag, an dem das Foto entstanden ist.";
 "photo.date.chosen" = "Gewählt: %@";
 "result.missing.kept" = "Das neue Foto ließ sich nicht auswerten. Es kommt beim Speichern mit an die Stelle, und du kannst die Auswertung dort nachholen.";
+"cc.change.title" = "Warum änderst du diese Antwort?";
+"cc.change.wrong" = "Meine Antwort war falsch";
+"cc.change.message" = "Sie hat auf Wasser aus dem Bau gedeutet. War sie falsch, zählt sie nicht mehr; Hinweise aus Fotos bleiben. „Ursache ist behoben“ passt nur, wenn das Leck oder die Feuchte gefunden und behoben ist: Dann enden auch Hinweise aus Fotos, und alle Antworten zu Wasser werden geleert.";
+"water.fixed.undo" = "Angabe zurücknehmen";

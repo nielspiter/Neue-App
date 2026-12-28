@@ -4,7 +4,7 @@ import UIKit
 import XCTest
 @testable import Wandklar
 
-/// Mängel P1 bis P7 aus der Prüfung vom 28.12.: ganze Verläufe statt einzelner Befunde. Jeder Test scheitert am Stand davor.
+/// Mängel P1 bis P7 und W1 bis W5 aus den Prüfungen vom 28.12.: ganze Verläufe statt einzelner Befunde. Jeder Test scheitert am Stand davor.
 @MainActor
 final class VerlaufTests: XCTestCase {
     private func demo(_ change: (inout MoldAnalysis) -> Void = { _ in }) throws -> MoldAnalysis {
@@ -173,7 +173,127 @@ final class VerlaufTests: XCTestCase {
         XCTAssertTrue(try decide(deep).needsProfessional)
     }
 
-    // MARK: P1 und P2 in zufälligen Verläufen
+    // MARK: W1 bis W5
+
+    func testAWrongAnswerCanBeCorrected() throws {
+        let context = try memory(), dry = try demo { $0.causes = self.causes(60, 8, 7) }, wet = try demo { $0.causes = self.causes(45, 25, 20) }
+        for (analysis, stays) in [(dry, false), (wet, true)] {
+            let spot = newSpot(context)
+            add(analysis, -7, to: spot, context)
+            spot.saveAnswers(["after_rain": .yes, "laundry": .yes])
+            XCTAssertTrue(try decide(spot).needsProfessional)
+            XCTAssertTrue(spot.hasWaterHintFromAnswers)
+            // Gefragt wird beim Ändern dieser Antwort, nicht bei einer harmlosen.
+            XCTAssertTrue(spot.waterHintUses("after_rain", changingTo: .no))
+            XCTAssertTrue(spot.waterHintUses("after_rain", changingTo: nil))
+            XCTAssertFalse(spot.waterHintUses("laundry", changingTo: .no))
+            XCTAssertFalse(spot.waterHintUses("floor_level", changingTo: .yes))
+            spot.saveAnswers(["after_rain": .no, "laundry": .yes], corrected: ["after_rain"])
+            XCTAssertNil(spot.causeFixedAt)
+            XCTAssertFalse(spot.hasWaterHintFromAnswers)
+            XCTAssertEqual(spot.causeAnswers, ["after_rain": .no, "laundry": .yes])
+            // Den Hinweis aus dem Foto hebt eine berichtigte Antwort nie auf.
+            XCTAssertEqual(try decide(spot).needsProfessional, stays)
+            XCTAssertEqual(try decide(spot).step == .selfRemoval, !stays)
+        }
+    }
+
+    func testCorrectingOneAnswerKeepsTheOthers() throws {
+        let context = try memory(), spot = newSpot(context), dry = try demo { $0.causes = self.causes(60, 8, 7) }
+        add(dry, -14, to: spot, context)
+        spot.saveAnswers(["after_rain": .yes, "floor_level": .yes])
+        spot.saveAnswers(["after_rain": .no, "floor_level": .yes], corrected: ["after_rain"])
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        spot.saveAnswers([:], corrected: ["floor_level"])
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+        // Eine früher geänderte Antwort bleibt gemerkt, wenn eine andere berichtigt wird.
+        spot.saveAnswers(["floor_level": .yes])
+        spot.causeAnswers = ["floor_level": .no, "after_rain": .yes]
+        spot.saveAnswers(["floor_level": .no], corrected: ["after_rain"])
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        XCTAssertTrue(spot.waterHintUses("floor_level", changingTo: nil))
+        spot.saveAnswers([:], corrected: ["floor_level"])
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+        // Ein Haken aus der Zeit der falschen Antwort deckt kein späteres echtes Zeichen.
+        spot.saveAnswers(["after_rain": .yes])
+        spot.markProfessionalVisit(sensitive: false)
+        spot.saveAnswers([:], corrected: ["after_rain"])
+        add(try demo { $0.causes = self.causes(45, 25, 20) }, -7, to: spot, context)
+        XCTAssertTrue(try decide(spot).awaitsProfessional)
+        // Auch lauter „Nein“ kann im Grenzfall auf Wasser deuten und lässt sich berichtigen.
+        let edge = newSpot(context)
+        add(try demo { $0.causes = self.causes(50, 20, 15) }, -7, to: edge, context)
+        edge.saveAnswers(["windows_wet": .no, "laundry": .no])
+        XCTAssertTrue(try decide(edge).needsProfessional)
+        XCTAssertTrue(edge.waterHintUses("windows_wet", changingTo: .yes))
+        edge.saveAnswers(["windows_wet": .yes, "laundry": .no], corrected: ["windows_wet"])
+        XCTAssertEqual(try decide(edge).step, .selfRemoval)
+    }
+
+    func testFixedStatementCanBeTakenBack() throws {
+        let context = try memory(), spot = newSpot(context)
+        add(try demo { $0.causes = self.causes(45, 25, 20) }, -14, to: spot, context)
+        spot.saveAnswers(["after_rain": .yes, "laundry": .yes])
+        spot.markProfessionalVisit(sensitive: false)
+        let before = try decide(spot)
+        spot.markCauseFixed()
+        XCTAssertEqual(try decide(spot).step, .selfRemoval)
+        spot.undoCauseFixed()
+        XCTAssertNil(spot.causeFixedAt)
+        XCTAssertEqual(spot.causeAnswers, ["after_rain": .yes, "laundry": .yes])
+        XCTAssertEqual(try decide(spot).reasons, before.reasons)
+        XCTAssertEqual(try decide(spot).step, .professionalDone)
+        // Die frühere von zwei Angaben bleibt; neuere Antworten gehen beim Zurücknehmen nicht verloren.
+        let earlier = day(-3)
+        spot.markCauseFixed(at: earlier)
+        spot.saveAnswers(["floor_level": .yes])
+        spot.markCauseFixed()
+        spot.saveAnswers(["floor_level": .no])
+        spot.undoCauseFixed()
+        XCTAssertEqual(spot.causeFixedAt?.timeIntervalSince(earlier) ?? .infinity, 0, accuracy: 0.01)
+        XCTAssertEqual(spot.causeAnswers["floor_level"], .no)
+        XCTAssertTrue(try decide(spot).needsProfessional)
+        XCTAssertTrue(spot.first?.analysis?.causeFixedRaw == true)
+        spot.undoCauseFixed()
+        XCTAssertNil(spot.causeFixedAt)
+        XCTAssertTrue(spot.first?.analysis?.pointsToWater == true)
+    }
+
+    func testVisitSeesTheFirstPhotoOfACheck() throws {
+        let context = try memory(), spot = newSpot(context), calm = try demo { $0.causes = self.causes(60, 8, 7) }
+        let water = try demo { $0.finding.kind = FindingKind.waterDamage.rawValue; $0.causes = self.causes(60, 8, 7) }
+        add(water, -21, to: spot, context)
+        spot.markProfessionalVisit(sensitive: false)
+        add(calm, -14, to: spot, context)
+        XCTAssertEqual(try decide(spot).step, .professionalDone)
+        add(FollowUpSheet.linked(calm, to: water), -7, to: spot, context)
+        XCTAssertTrue(try decide(spot).awaitsProfessional)
+    }
+
+    func testNoTapAdviceAfterTheCauseIsFixed() throws {
+        let context = try memory(), spot = newSpot(context)
+        let water = try demo { $0.finding.kind = FindingKind.waterDamage.rawValue }
+        add(water, -14, to: spot, context)
+        XCTAssertEqual(try decide(spot).todaySteps(isTenant: true).first, T("result.today.water"))
+        spot.markCauseFixed()
+        add(try demo(), -7, to: spot, context)
+        let fixed = try decide(spot)
+        XCTAssertTrue(fixed.awaitsProfessional)
+        XCTAssertFalse(fixed.todaySteps(isTenant: true).contains(T("result.today.water")))
+        XCTAssertEqual(fixed.todaySteps(isTenant: true).first, T("result.today.tenant"))
+        add(water, 0, to: spot, context)
+        XCTAssertEqual(try decide(spot).todaySteps(isTenant: true).first, T("result.today.water"))
+    }
+
+    func testAZeroAtTheStartDoesNotHideGrowth() {
+        func trend(_ areas: [Double]) -> Growth.Trend? { Growth.strictest(areas.map { Growth.Sample(areaCm2: $0) })?.comparison.trend }
+        XCTAssertEqual(trend([0, 300, 500, 900]), .growing)
+        XCTAssertEqual(trend([300, 500, 900]), .growing)
+        XCTAssertEqual(trend([0, 300]), .unknown)
+        XCTAssertEqual(trend([400, 0, 300]), .returned)
+    }
+
+    // MARK: P1, P2, W1 und W3 in zufälligen Verläufen
 
     /// Fester Startwert: Ein Fehlschlag lässt sich wiederholen.
     private struct Dice: RandomNumberGenerator {
@@ -195,8 +315,8 @@ final class VerlaufTests: XCTestCase {
             ("klein, etwas anders", try demo { $0.causes = self.causes(70, 5, 5); $0.areaCm2 = 420 }, []),
             // Knapp unter der Schwelle: Allein kein Hinweis, mit „Nein“ bei Wäsche und Fenstern aber schon (dann bleibt eher Wasser übrig).
             ("Grenzfall", try demo { $0.causes = self.causes(50, 20, 15) }, []),
-            ("Keller", try demo { $0.causes = self.causes(45, 25, 20) }, ["wasser"]),
-            ("Leck", try demo { $0.causes = self.causes(20, 60, 5) }, ["wasser"]),
+            ("Keller", try demo { $0.causes = self.causes(45, 25, 20) }, ["wasser: Foto"]),
+            ("Leck", try demo { $0.causes = self.causes(20, 60, 5) }, ["wasser: Foto"]),
             ("Wasserschaden", try demo { $0.causes = calm; $0.finding.kind = FindingKind.waterDamage.rawValue }, ["schaden"]),
             ("jetzt handeln", try demo { $0.causes = calm; $0.urgency = "act_now" }, ["sofort"]),
             ("tief", try demo { $0.causes = calm; $0.depth = "into_material" }, ["tief"]),
@@ -206,14 +326,22 @@ final class VerlaufTests: XCTestCase {
 
     func testRandomHistoriesNeverLoosen() throws {
         let pictures = try pictures(), harmless = ["outer_wall", "windows_wet", "furniture", "laundry"]
-        var dice = Dice(state: 28_12_2026), failures: [String] = [], warned = 0, visited = 0, fixed = 0
+        var dice = Dice(state: 28_12_2026), failures: [String] = [], warned = 0, visited = 0, fixed = 0, corrected = 0, undone = 0
 
         let context = try memory()
         for run in 0..<300 {
             let spot = newSpot(context)
             // Bekannt seit Beginn; seit dem letzten Haken; Stelle wieder da.
             var known: Set<String> = [], open: Set<String> = [], log: [String] = [], returned = false
-            func note(_ serious: Set<String>) { open.formUnion(serious.subtracting(known)); known.formUnion(serious) }
+            // Was „Ursache behoben“ beendet hat, für das Zurücknehmen; `visits` zählt die Haken.
+            var fixes: [(known: Set<String>, open: Set<String>, visits: Int)] = [], visits = 0
+            func isWater(_ reason: String) -> Bool { reason.hasPrefix("wasser") }
+            /// Für den Haken ist Wasser ein einziger Grund, egal ob aus Foto oder Antwort.
+            func note(_ serious: Set<String>) {
+                let covered = known.contains(where: isWater) && !open.contains(where: isWater)
+                open.formUnion(serious.subtracting(known).filter { !(covered && isWater($0)) })
+                known.formUnion(serious)
+            }
             func see(_ picture: (name: String, analysis: MoldAnalysis, serious: Set<String>), _ analysis: MoldAnalysis, _ step: Int) {
                 add(analysis, step - 40, to: spot, context)
                 log.append(picture.name)
@@ -224,7 +352,7 @@ final class VerlaufTests: XCTestCase {
 
             for step in 1...12 {
                 let picture = pictures[Int.random(in: 0..<pictures.count, using: &dice)]
-                switch Int.random(in: 0..<10, using: &dice) {
+                switch Int.random(in: 0..<12, using: &dice) {
                 case 0, 1:
                     see(picture, picture.analysis, step)
                     note(picture.serious)
@@ -243,7 +371,7 @@ final class VerlaufTests: XCTestCase {
                     let sign = Bool.random(using: &dice) ? "after_rain" : "floor_level"
                     spot.causeAnswers[sign] = .yes
                     log.append("Ja: \(sign)")
-                    note(["wasser"])
+                    note(["wasser: \(sign)"])
                 case 5:
                     for question in CauseCheck.questions { spot.causeAnswers[question.id] = harmless.contains(question.id) && Bool.random(using: &dice) ? .yes : .no }
                     log.append("Nein bei Wasser")
@@ -251,6 +379,7 @@ final class VerlaufTests: XCTestCase {
                     spot.markProfessionalVisit(sensitive: false)
                     open = []
                     visited += 1
+                    visits += 1
                     log.append("Haken")
                 case 7:
                     let back = Bool.random(using: &dice)
@@ -264,28 +393,51 @@ final class VerlaufTests: XCTestCase {
                     add(picture.analysis, step - 40, to: spot, context, replacing: check)
                     log.append("nachgeholt: \(picture.name)")
                     note(picture.serious)
+                case 9:
+                    // Berichtigen hebt nur den Hinweis aus dieser einen Antwort auf.
+                    let sign = Bool.random(using: &dice) ? "after_rain" : "floor_level"
+                    var answers = spot.causeAnswers
+                    answers[sign] = .no
+                    spot.saveAnswers(answers, corrected: [sign])
+                    if known.contains("wasser: \(sign)") { corrected += 1 }
+                    // Trug nur diese Antwort die offene Warnung, bleibt sie offen, solange ein anderer Wasser-Grund bekannt ist.
+                    let wasOpen = open.contains(where: isWater)
+                    known.remove("wasser: \(sign)")
+                    open.remove("wasser: \(sign)")
+                    if wasOpen { open.formUnion(known.filter(isWater)) }
+                    log.append("berichtigt: \(sign)")
+                case 10:
+                    guard let last = fixes.popLast() else { continue }
+                    spot.undoCauseFixed()
+                    known.formUnion(last.known)
+                    if last.visits == visits { open.formUnion(last.open) }
+                    undone += 1
+                    log.append("behoben zurückgenommen")
                 default:
-                    guard Int.random(in: 0..<3, using: &dice) == 0 else { continue }
+                    guard Bool.random(using: &dice) else { continue }
                     spot.markCauseFixed()
-                    known.remove("wasser")
-                    open.remove("wasser")
+                    fixes.append((known.filter(isWater), open.filter(isWater), visits))
+                    known = known.filter { !isWater($0) }
+                    open = open.filter { !isWater($0) }
                     fixed += 1
                     log.append("Ursache behoben")
                 }
                 let decision = try decide(spot)
                 // Der Grenzfall kann mit „Nein“-Antworten von selbst zum Wasser-Hinweis werden; ob und wann, rechnet dieser Test nicht nach.
                 let borderline = log.contains { $0.contains("Grenzfall") }
-                if borderline { open.remove("wasser") }
+                if borderline { open = open.filter { !isWater($0) } }
                 let story = "Lauf \(run), Schritt \(step): \(log.joined(separator: " → ")) ergibt \(decision.step)"
                 if !known.isEmpty || returned {
                     if !decision.needsProfessional || decision.allowsSelfRemoval || decision.step == .selfRemoval { failures.append(story) }
                 } else if !borderline, (decision.step != .selfRemoval || !decision.allowsSelfRemoval) {
                     failures.append("zu streng: " + story)
                 }
+                // Auch neben anderen Gründen darf ein Wasser-Hinweis nicht still verschwinden.
+                if known.contains(where: isWater), !decision.reasons.contains(.water) { failures.append("Wasser-Hinweis weg: " + story) }
                 if !open.isEmpty {
                     warned += 1
                     if !decision.awaitsProfessional || !decision.step.isWarning { failures.append("Haken deckt neuen Grund: " + story) }
-                    if open.contains("schaden"), decision.todaySteps(isTenant: true).first != T("result.today.water") { failures.append("ohne Wasser und Strom: " + story) }
+                    if open.contains("schaden"), fixes.isEmpty, decision.todaySteps(isTenant: true).first != T("result.today.water") { failures.append("ohne Wasser und Strom: " + story) }
                 }
             }
         }
@@ -293,6 +445,8 @@ final class VerlaufTests: XCTestCase {
         XCTAssertGreaterThan(warned, 300)
         XCTAssertGreaterThan(visited, 100)
         XCTAssertGreaterThan(fixed, 30)
+        XCTAssertGreaterThan(corrected, 30)
+        XCTAssertGreaterThan(undone, 15)
     }
 
     /// Umgekehrt: Eine kleine, trockene Stelle ohne ernsten Hinweis bleibt über jeden Verlauf bei „selbst entfernen“.
@@ -304,11 +458,16 @@ final class VerlaufTests: XCTestCase {
             let spot = newSpot(context)
             for step in 0..<10 {
                 let analysis = calm[Int.random(in: 0..<2, using: &dice)].analysis
-                switch step == 0 ? 0 : Int.random(in: 0..<6, using: &dice) {
+                switch step == 0 ? 0 : Int.random(in: 0..<7, using: &dice) {
                 case 0, 1: add(analysis, step - 40, to: spot, context)
                 case 2: add(FollowUpSheet.linked(analysis, to: calm[0].analysis), step - 40, to: spot, context)
                 case 3: for id in harmless { spot.causeAnswers[id] = Bool.random(using: &dice) ? .yes : .no }
                 case 4: spot.markProfessionalVisit(sensitive: false)
+                case 5:
+                    // Versehentliches „Ja“, danach berichtigt.
+                    spot.causeAnswers["after_rain"] = .yes
+                    XCTAssertTrue(try decide(spot).needsProfessional)
+                    spot.saveAnswers(spot.causeAnswers.merging(["after_rain": .no]) { $1 }, corrected: ["after_rain"])
                 default:
                     spot.resolvedAt = .now
                     spot.reopen(returned: false)

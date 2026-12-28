@@ -609,3 +609,7 @@
 "photo.date.pick" = "Tocca il giorno in cui è stata scattata la foto.";
 "photo.date.chosen" = "Scelto: %@";
 "result.missing.kept" = "Non è stato possibile analizzare la nuova foto. Verrà aggiunta alla zona quando salvi e potrai farla analizzare lì più tardi.";
+"cc.change.title" = "Perché cambi questa risposta?";
+"cc.change.wrong" = "La mia risposta era sbagliata";
+"cc.change.message" = "Faceva pensare ad acqua proveniente dall'edificio. Se era sbagliata, non conta più; gli indizi delle foto restano. «La causa è stata risolta» vale solo se la perdita o l'umidità è stata trovata e risolta: allora terminano anche gli indizi delle foto e tutte le risposte sull'acqua vengono cancellate.";
+"water.fixed.undo" = "Annulla questa indicazione";

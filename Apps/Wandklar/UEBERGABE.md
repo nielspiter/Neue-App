@@ -11,7 +11,8 @@ Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für eine
 - Aufnahmedatum (`Sources/PhotoDate.swift`) aus dem Foto oder erfragt; ältere Fotos gelten als nicht bestätigt („?“ am Datum).
 - Ohne Dienst-Adresse kein Beispiel-Ergebnis mehr (nur Debug-Bildschirmfotos). Ein nachgefordertes Foto ist frei.
 - Lauf 2 (P1 bis P7): `Spot.decision` rechnet Gründe (`Rules.Reason`) aus allen Fotos und Antworten; der Haken „Fachleute“ merkt sich seinen Stand
-  (`visitReasonsRaw`, `visitCheckID`). Wasser-Hinweis bleibt bis „Ursache ist behoben“ (`Spot.markCauseFixed`).
+  (`visitReasonsRaw`, `visitCheckID`). Wasser-Hinweis bleibt bis „Ursache ist behoben“ (`Spot.markCauseFixed`,
+  zurück mit `undoCauseFixed`) oder bis die Antwort berichtigt ist (`Spot.saveAnswers`, Frage in `CauseCheckView`).
 - Ein nicht ausgewertetes Foto liegt sofort als Datei auf dem iPhone (`KeptDraft`), bis es gespeichert oder verworfen ist; „Alle Daten löschen“ entfernt es.
 - Vor dem Hochladen: Rezept `mold.ts` dieses Zweigs veröffentlichen (Sammelzweig hat die alte Fassung) und prüfen, dass der Bau die Dienst-Adresse trägt.
 
