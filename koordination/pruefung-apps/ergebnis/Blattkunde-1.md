@@ -85,7 +85,7 @@ Achten auf: Passt der erste Block im Ergebnis ohne Rollen über die Knöpfe?
 - App-Zweig `claude/pflanzen-leitbild`: `d651f7e5f1f3903f2df9241ad81cc594bc807734`.
 - Prüfzweig `claude/pruef-blattkunde2`: `936ae3adf2a014fea37808cdb9bd131d887fa58b`.
 - CI (Bau und Tests): Lauf **52206065500**. Fotos (voller Satz, 1 Teil): Lauf **52206083949**. Bei Übergabe unterwegs, **Ergebnis offen**.
-- Alte Läufe 52203505782 und 52203534688: App-Bau hatte nicht begonnen, Abbruch angefordert (Zustand siehe „Offen“).
+- Alte Läufe 52203505782 und 52203534688: App-Bau hatte nicht begonnen, beide abgebrochen (der einfache Abbruch griff nicht, daher „force-cancel“ nur für diese zwei).
 - Auf Linux ausgeführt: alle Tests aus `PlantTextTests.swift` ohne Fehler; `check_strings.py` „Übersetzungen OK“; Satzbau aller Swift-Dateien ohne Fund. Oberfläche, `FlowTests` und `BlattkundeTests` übersetzt erst die CI.
 
 ## Punkte
