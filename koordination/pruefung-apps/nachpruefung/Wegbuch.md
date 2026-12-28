@@ -165,3 +165,62 @@ Vier Stellen, keine abgeschwächt. Tabelle: neuer Aufbau, gleiche Aussage. Route
 - Echte Fahrt mit Tunnel und Stau, Neustart mit gesperrtem iPhone, Standort während der Fahrt entziehen.
 - PDF ansehen, Tabelle in Excel und Numbers öffnen.
 - Kauf, Gratis-Test und Wiederherstellen.
+
+# 28.12., Funktion nach Lauf 2
+
+**Stand:** `claude/fahrtenbuch-leitbild` 7a202e3fd gegen 5767547bc. Nur die Änderungen geprüft, am Quelltext und mit Swift für Linux nachgerechnet.
+**GitHub-Lauf 52191883351:** Übersetzungen und Proxy grün, „App bauen (Wegbuch)“ hatte beim Schreiben noch kein Ergebnis. Die geänderten Ansichten sind also noch nicht übersetzt.
+
+**Urteil: noch nicht bestanden, knapp.** N1 ist in App, PDF und Tabelle behoben. Der neue Knopf „Stände ergänzen“ führt aber in die falsche Fahrt (N2, mittel, kleine Änderung).
+
+## 1. Die gemeldeten Punkte
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Jeder Kilometer genau einmal | bestanden | eigene Zufallsbücher, siehe unten; beide Beispiele aus Lauf 1 ergeben 32 und 60 km |
+| N1 Abweichung sichtbar | bestanden | Vorzeichen in PDF und Tabelle, Hinweis in „Fahrten“, Punkt in der Prüfliste; nichts gekappt |
+| k1 Anfangsstand bei Lücke am Rand | bestanden | Kopf passt in allen Büchern mit einer Zeitzone zur Summe; Rest k6 |
+| k2 Hinweis beim Zusammenführen | bestanden | `Rules.merge` (`skippedKm`), Rückfrage in TripEditorView, PDF und Tabelle |
+| k3 Gerechneten Stand bestätigen | bestanden mit Rest | `confirmStand`, Korrekturzeile, Vermerk auf den Folgestand; Rest k7. Knopf selbst nur im Quelltext gelesen |
+| k4 Abweichung in der Prüfliste | bestanden | `TaxCheck.deviations` |
+| k5 Falsche Sensormeldung bei Tempo | bestanden | `testWrongSensorReportAtHighSpeedLosesNothing`. Nebenwirkung (Bahn binnen drei Minuten nach dem Parken) ist selten |
+| Alte Tests | richtig angepasst | `testOdoRange…`: 100 statt 105 ist richtig, sonst fehlen 5 km im Kopf. `testGermanTable…`: 23,4 km Fahrt passten nie in 10 km Lücke; die neue Erwartung 16,6 stimmt und ist strenger |
+| Alle Tests unter Linux | 140 von 141 | Berlin, New York und Indien; rot nur `testPdfContainsData`, weil der Ersatz kein PDF erzeugt |
+| 8 Sprachen, C617.1 | bestanden | `check_strings.py`: „Übersetzungen OK“; Datei unverändert |
+
+**Nachgerechnet:** zufällige Bücher vom 20.11. bis 20.1. mit zwei Fahrzeugen, Fahrten mit beiden, einem oder keinem Stand, fehlenden Fahrten,
+gelöschten, umgebuchten und zusammengeführten Fahrten. Der Sollwert ist getrennt gerechnet (letzter minus erster Stand, dazu Fahrten außerhalb der Stände).
+1.800 Monatsberichte in Berliner Zeit: Summe der App, Kopf und Zeilen des PDF und Kilometerspalte der Tabelle immer gleich, Monate und Jahre zusammen
+immer gleich dem Sollwert. Mit dem iPhone in New York ebenso. Im Lauf mit indischer Zeit wichen zwei Bücher vom Sollwert ab (1,0 und 114,5 km). Diese
+Bücher ließen sich nicht wiederholen; die Größen passen zu den beiden Fällen in k8, die einzeln nachgestellt sind.
+
+## 2. Mittlerer Mangel
+
+**N2: „Stände ergänzen“ öffnet die neueste statt der ältesten Fahrt und schlägt dort einen falschen Tachostand vor.**
+
+- **Häufigkeit:** Alltag mit Fahrterkennung. Es reichen zwei erkannte Fahrten ohne Stand und eine Lücke dazwischen, etwa beim monatlichen Ablesen.
+- **Ablauf, nachgerechnet:** abgelesen 1.000 am 1.12., zehn erkannte Fahrten zu je 20 km, abgelesen 1.230 am 31.12. Lücke 30 km, richtig. „Stände
+  ergänzen“ öffnet die Fahrt vom 11.12. und schlägt 1.000 bis 1.020 vor; richtig wäre ein Beginn um 1.180. Nach „Übernehmen“ zeigt das Buch 210 km Lücke
+  („keine Fahrt im Buch“) und einen Unterschied von −180 km. Der Knopf heißt jetzt „Lücke schließen“ und lädt dazu ein, die 180 km noch einmal einzutragen.
+- **Folge:** falscher Tachostand im Buch fürs Finanzamt. Der Beginn 1.000 trägt nicht einmal den Vermerk „gerechnet“. Die Gesamtsumme bleibt richtig, die Abweichung wird angezeigt.
+- **Ursache:** `Sheet.closing` (RootView.swift) nimmt die erste passende Fahrt aus `store.trips`; dort steht die neueste vorn. `Rules.odoBefore` übergeht Fahrten ohne Stand.
+- **Lösung:** die älteste Fahrt nehmen (`gap.tripIDs.first`, die Liste ist schon nach Zeit geordnet). Gegenprobe über drei Schritte: Vorschläge 1.000, 1.020, 1.040, die Lücke bleibt 30 km.
+  Zusätzlich sinnvoll: Liegen vor einer Fahrt andere ohne Stand, deren Kilometer im Vorschlag mitrechnen und den Beginn als gerechnet vermerken.
+- **Test:** dieses Beispiel; der Knopf öffnet die Fahrt vom 2.12., nach dem Übernehmen bleibt die Lücke 30 km und es gibt keinen Unterschied zum Tacho.
+
+## 3. Kleine Mängel
+
+| Nr. | Was | Lösung und Test |
+|---|---|---|
+| k6 | Steht das iPhone in einer anderen Zeitzone als die Fahrten, können Anfangs- und Endstand im Kopf nicht zur Summe passen: `Rules.odoRange` vergleicht die Ortszeit der Fahrt mit der echten Uhrzeit des Ablesens. Die Summe selbst stimmt. Nur bei Reisen | Reihenfolge nach echter Zeit, nur die Zuordnung zum Monat nach Ortszeit. Test: Bericht in New York über Berliner Fahrten |
+| k7 | Liest jemand genau den gerechneten Stand ab und trägt ihn als Tachostand ein, bleibt „gerechnet, nicht abgelesen“ in Kopf und Vermerk stehen | Abgelesene Stände aus `estimatedStands` nehmen. Test: gerechnet 1.018, abgelesen 1.018 |
+| k8 | Zusammenführen: Liegt ein Ablesen in der Pause, entsteht eine Lücke, obwohl beide Fahrten im Buch stehen (nachgerechnet 80 statt 60 km, bis zum nächsten Ablesen). Ein gerechneter Endstand kann bis 1 km über dem später abgelesenen liegen, dann zählt der höhere | Zusammenführen sperren, wenn dazwischen abgelesen wurde, wie schon bei einer Lücke im Tacho. Test: Ablesen zwischen zwei erkannten Fahrten |
+| k9 | „Davon ohne anschließenden Tachostand“ steht auch bei Fahrten vor dem allerersten Stand; dort folgt aber einer | Wortlaut „ohne Tachostand davor oder danach“ |
+
+**Verlorene Funktionen:** keine. „Lücke schließen“ gibt es bewusst nicht mehr, solange Fahrten ohne Stand in der Lücke liegen.
+
+## 4. Noch offen
+
+- Ergebnis von Lauf 52191883351, vor allem die Übersetzung der Ansichten.
+- Am Bild: Lücke mit Fahrten ohne Stand, Unterschied zum Tacho, Knopf zum Bestätigen. Kein Fotomotiv zeigt sie bisher.
+- PDF ansehen, Tabelle in Excel und Numbers öffnen, k5 auf echter Fahrt.
