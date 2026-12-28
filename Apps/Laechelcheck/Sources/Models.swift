@@ -179,7 +179,6 @@ struct PhotoConditions: Equatable, Sendable {
 /// Was ein Foto für den Vergleich hergibt.
 struct ShadeReading: Equatable, Sendable {
     var stage: Int
-    var range: ClosedRange<Int>
     var quality: Comparability
 }
 
@@ -192,33 +191,19 @@ struct ShadeReading: Equatable, Sendable {
 enum ShadeUncertainty {
     static func perPhoto(_ quality: Comparability) -> Double { quality == .good ? 1.2 : 2.0 }
 
-    /// Kleinster Unterschied in ganzen Stufen, den gleich gebliebene Zähne in höchstens 5 von 100 Vergleichen zeigen.
-    /// 1/6 kommt vom Runden beider Fotos auf ganze Stufen, 0,5 von der Grenze zwischen zwei Stufen.
-    static func threshold(_ a: Comparability, _ b: Comparability) -> Int {
-        let first = perPhoto(a), second = perPhoto(b)
-        let spread = (first * first + second * second + 1.0 / 6).squareRoot()
-        return Int((1.96 * spread + 0.5).rounded(.up))
-    }
-
     /// Kleinster Unterschied zwischen zwei Mitteln aus je zwei Fotos. Ist eines der vier nur mittel vergleichbar, gilt der größere.
     static func meanThreshold(allGood: Bool) -> Double { allGood ? 3.5 : 5 }
 }
 
-/// „Heller“ oder „dunkler“ nur, wenn drei Dinge zusammenkommen: Beide Fotos zählen (Licht vergleichbar), die geschätzten Spannen
-/// überlappen sich nicht, und der Unterschied ist größer als die angenommene Unsicherheit. Sonst „kein sicherer Unterschied“.
+/// „Heller“ oder „dunkler“ erst ab vier zählenden Fotos und nur, wenn der Unterschied der Mittel größer ist als die angenommene
+/// Unsicherheit. Sonst „kein sicherer Unterschied“, mit weniger Fotos „noch zu früh“. Zwei einzelne Fotos entscheiden nie.
 enum ShadeTrend: Equatable, Sendable {
     case brighter(Int)
     case darker(Int)
     case withinNoise(Int)
     case notComparable
-
-    static func between(_ previous: ShadeReading, _ current: ShadeReading) -> ShadeTrend {
-        if previous.quality == .poor || current.quality == .poor { return .notComparable }
-        let delta = current.stage - previous.stage
-        guard !previous.range.overlaps(current.range),
-              abs(delta) >= ShadeUncertainty.threshold(previous.quality, current.quality) else { return .withinNoise(delta) }
-        return delta < 0 ? .brighter(-delta) : .darker(delta)
-    }
+    /// So viele zählende Fotos fehlen noch bis zum Vergleich.
+    case tooEarly(Int)
 
     /// Ab so vielen zählenden Fotos stehen je zwei am Anfang und am Ende.
     static let photosForMeans = 4
@@ -231,11 +216,11 @@ enum ShadeTrend: Equatable, Sendable {
     }
 
     /// Aussage über eine ganze Reihe zählender Fotos, älteste zuerst. Ein einzelnes falsch geschätztes Foto verfälscht das Mittel
-    /// aus zweien weniger. Unter vier Fotos gilt die Regel für zwei einzelne. Genannt werden nur ganze Stufen, die voll erreicht sind.
+    /// aus zweien weniger. Genannt werden nur ganze Stufen, die voll erreicht sind. `nil` ohne Foto.
     static func overall(_ readings: [ShadeReading]) -> ShadeTrend? {
-        guard readings.count > 1, let first = readings.first, let last = readings.last else { return nil }
+        guard !readings.isEmpty else { return nil }
         if readings.contains(where: { $0.quality == .poor }) { return .notComparable }
-        guard let means = means(readings) else { return between(first, last) }
+        guard let means = means(readings) else { return .tooEarly(photosForMeans - readings.count) }
         let used = readings.prefix(2) + readings.suffix(2)
         let delta = means.last - means.first
         guard abs(delta) >= ShadeUncertainty.meanThreshold(allGood: used.allSatisfy { $0.quality == .good }) else {
@@ -294,7 +279,7 @@ final class SmileCheck {
     /// Ältere Einträge können vertauschte Grenzen haben.
     var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
 
-    var reading: ShadeReading { ShadeReading(stage: stage, range: shadeRange, quality: comparability) }
+    var reading: ShadeReading { ShadeReading(stage: stage, quality: comparability) }
 
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }

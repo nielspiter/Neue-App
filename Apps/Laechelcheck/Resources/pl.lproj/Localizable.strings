@@ -106,7 +106,7 @@
 "diary.whitening.start" = "Od";
 "diary.recent" = "Ostatnie wpisy";
 "diary.remove" = "Usuń wpis";
-"history.empty.title" = "Dwa zdjęcia dają porównanie";
+"history.empty.title" = "Cztery zdjęcia dają porównanie";
 "history.empty.body" = "Tu będą jedno pod drugim.";
 "history.chart" = "Stopień koloru w czasie";
 "history.chart.a11y" = "Historia, zdjęcia: %d";
@@ -128,7 +128,7 @@
 "result.whitening" = "Twoje wybielanie";
 "result.correct" = "Uzupełnij i oszacuj ponownie";
 "result.disclaimer" = "Lächelcheck szacuje tylko kolor ze zdjęcia z telefonu i nie zastępuje dentysty. Przy bólu, opuchliźnie, krwawieniu lub złamanym zębie idź do dentysty.";
-"source.trend" = "O zmianie mówimy tylko wtedy, gdy oba zdjęcia się liczą, ich zakresy się nie pokrywają, a różnica na skali wynosi co najmniej %d, a przy średnio porównywalnych zdjęciach do %d. Zakładamy, że szacunek może się mylić o nieco ponad 1 do 2 stopni. Nie jest to jeszcze zmierzone.";
+"source.trend" = "O zmianie mówimy dopiero od czterech zdjęć, które się liczą: wtedy porównujemy średnią dwóch pierwszych ze średnią dwóch ostatnich. Różnica na skali musi wynosić co najmniej %@, a przy tylko średnio porównywalnych zdjęciach %@. Zakładamy, że szacunek może się mylić o nieco ponad 1 do 2 stopni. Nie jest to jeszcze zmierzone.";
 "source.load" = "Przybliżona waga każdego napoju, nie pomiar";
 "cond.light.no" = "Światło nie jest idealne";
 "cond.lighting.daylight" = "Miękkie światło z przodu sprawia, że zdjęcia da się porównać.";
@@ -149,7 +149,6 @@
 "trend.brighter" = "Jaśniej o %d na skali";
 "trend.darker" = "Ciemniej o %d na skali";
 "trend.notComparable" = "Nieporównywalne";
-"trend.real.detail" = "Większa niż niepewność, którą zakładamy dla obu zdjęć, a zakresy się nie pokrywają.";
 "trend.noise.detail" = "Różnica %d na skali niczego jeszcze nie dowodzi: tyle może się wahać sam szacunek.";
 "trend.notComparable.detail" = "Jedno ze zdjęć się nie liczy, zwykle przez światło. Następne zrób przy oknie z białą kartką.";
 "ladder.light" = "jasny";
@@ -222,7 +221,7 @@
 "group.2" = "Jasny";
 "group.3" = "Średni";
 "group.4" = "Ciemniejszy";
-"paywall.b.trend" = "Porównanie z ostatnim zdjęciem po każdym ujęciu";
+"paywall.b.trend" = "Porównanie twoich zdjęć, od czwartego, które się liczy";
 "history.view.side" = "Jedno pod drugim";
 "history.view.slider" = "Suwak";
 "history.share" = "Udostępnij przed/po";
@@ -256,18 +255,14 @@
 "first.2.detail" = "Zwykły papier do drukarki, po lewej";
 "first.3.title" = "Szeroki uśmiech";
 "first.3.detail" = "Aż będzie widać górne siekacze";
-"today.one.title" = "Masz swój punkt wyjścia";
 "today.nonePoor.title" = "Żadne zdjęcie się jeszcze nie liczy";
 "today.nonePoor.body" = "Do okna, lampy wyłączone, kartka przy policzku.";
-"story.than" = "niż %@, szacunkowo";
 "story.with" = "ze zdjęciem z %@";
 "story.since" = "od %@";
 "story.shade" = "%@, stopień od %d do %d";
 "trend.unclear" = "Brak pewnej różnicy";
 "trend.noise.detail.one" = "Różnica o 1 stopień niczego jeszcze nie dowodzi: tyle może się wahać sam szacunek.";
 "since.same.detail" = "Szacunek daje ten sam stopień. Zdjęcie z telefonu nie pokaże małych zmian.";
-"since.brighter" = "Od %1$@ jaśniej o %2$d na skali";
-"since.darker" = "Od %1$@ ciemniej o %2$d na skali";
 "reason.too_warm" = "Światło lampy";
 "reason.too_cool" = "Niebieskawe światło";
 "reason.flash" = "Lampa błyskowa";
@@ -335,7 +330,7 @@
 "kt.paywall.cta.trial" = "Wypróbuj gratis, dni: %d";
 "kt.paywall.restore" = "Przywróć";
 "kt.paywall.terms" = "Warunki";
-"paywall.sample" = "Przykład poglądowy";
+"paywall.sample" = "Przykład poglądowy, cztery zdjęcia";
 "paywall.sample.first" = "Pierwsze zdjęcie";
 "paywall.sample.last" = "Późniejsze zdjęcie";
 "paywall.claim" = "Jaśniej czy tylko światło?";
@@ -355,7 +350,7 @@
 "paywall.reminder.ask" = "Przypomnienie w dniu %d, jeśli zezwolisz na powiadomienia.";
 
 /* Leere Streifen und gekürzte Seiten */
-"plan.compare.title" = "Twoje pierwsze porównanie: %@";
+"plan.compare.title" = "Pierwsze porównanie od %@";
 "plan.until" = "Do tego czasu";
 "sheet.first.title" = "Pierwsze zdjęcie";
 "sheet.first.detail" = "Twój początek, przy oknie z białą kartką";
@@ -367,7 +362,6 @@
 /* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
 "capture.light" = "Twarz do okna, lampy wyłączone";
 "history.step" = "Stopień %d";
-"history.fromTo" = "Z %d na %d. Stopień 1 jest najjaśniejszy.";
 "diary.since" = "od zdjęcia z %@";
 "diary.photo" = "Zdjęcie";
 "diary.photo.a11y" = "Zdjęcie: %@";
@@ -394,7 +388,6 @@
 "shade.estimated" = "szacunkowo %d do %d";
 
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
-"since.unclear" = "Od %@ brak pewnej różnicy";
 "reason.paper.warm" = "Kartka żółtawa";
 "reason.paper.cool" = "Kartka niebieskawa";
 "reason.paper.clipped" = "Kartka prześwietlona";
@@ -419,8 +412,14 @@
 "goal.minor" = "Obserwować kolor zębów";
 "story.mean" = "od %@, szacunkowo ze średniej po dwa zdjęcia";
 "history.fromTo.mean" = "Średnio z %@ na %@. Stopień 1 jest najjaśniejszy.";
-"source.trend.mean" = "Od czterech zdjęć, które się liczą, porównujemy dokładniej: średnią dwóch pierwszych ze średnią dwóch ostatnich. Wtedy różnica musi wynosić co najmniej %@, a przy tylko średnio porównywalnych zdjęciach %@.";
-"paywall.limits" = "Małe zmiany często pozostają niezauważone.";
+"paywall.limits" = "Pewne porównanie jest możliwe dopiero od czwartego zdjęcia, które się liczy. Małe zmiany często pozostają niezauważone.";
 "whitening.switch.title" = "Kiedy zaczęło się „%@”?";
 "whitening.switch.today" = "Dzisiaj";
 "whitening.switch.keep" = "Początek bez zmian: %@";
+"early.title" = "Jeszcze za wcześnie na porównanie";
+"early.left.one" = "Jeszcze 1 zdjęcie, które się liczy (%d z %d).";
+"early.left.many" = "Jeszcze %d zdjęcia, które się liczą (%d z %d).";
+"early.latest" = "Ostatnio: %@.";
+"early.why" = "Przy mniej niż czterech zdjęciach różnica może wynikać z samego szacunku.";
+"compare.pair.title" = "Tylko do obejrzenia";
+"compare.pair.why" = "Dwa pojedyncze zdjęcia nie wystarczą, by coś stwierdzić.";

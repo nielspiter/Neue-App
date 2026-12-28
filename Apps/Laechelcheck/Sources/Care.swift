@@ -506,17 +506,16 @@ enum WhiteningPlan {
         }
     }
 
-    /// Bilanz seit Beginn der Aufhellung. Mit vier zählenden Fotos, davon zwei seit dem Beginn: Mittel gegen Mittel, am Anfang die
-    /// letzten beiden von davor. Sonst Ausgangsfoto gegen das neueste.
+    /// Bilanz seit Beginn der Aufhellung: Mittel gegen Mittel, am Anfang die letzten beiden Fotos von davor. Dafür braucht es vier
+    /// zählende Fotos, davon zwei seit dem Beginn; vorher ist es zu früh.
     static func balance(checks: [SmileCheck], since start: Date?) -> ShadeTrend? {
-        guard let start, let pair = Self.pair(checks: checks, since: start) else { return nil }
+        guard let start, Self.pair(checks: checks, since: start) != nil else { return nil }
         let sorted = TrendSet.comparable(checks).sorted { $0.date < $1.date }
         let day = Calendar.current.startOfDay(for: start)
         let after = sorted.filter { $0.date >= day }
         let series = sorted.filter { $0.date < day }.suffix(2) + after
-        guard after.count >= 2, series.count >= ShadeTrend.photosForMeans else {
-            return ShadeTrend.between(pair.first.reading, pair.last.reading)
-        }
+        let missing = max(ShadeTrend.photosForMeans - series.count, 2 - after.count)
+        guard missing <= 0 else { return .tooEarly(missing) }
         return ShadeTrend.overall(series.map(\.reading))
     }
 

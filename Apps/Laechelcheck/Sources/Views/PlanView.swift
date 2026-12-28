@@ -9,6 +9,10 @@ struct PlanView: View {
 
     /// Der Takt steht schon fest, wenn der Plan erscheint (`onAnswers` in `EntryView`).
     private var second: Date { PhotoRhythm.nextPhoto(after: .now) ?? .now }
+    /// Vier Fotos im gewählten Takt: Vorher gibt es keinen Vergleich.
+    private var firstComparison: Date {
+        Calendar.current.date(byAdding: .day, value: PhotoRhythm.intervalDays * (ShadeTrend.photosForMeans - 1), to: .now) ?? second
+    }
     private var habits: [StainKind] { answers.list("habits").compactMap { StainKind(rawValue: $0) } }
 
     private var showsCare: Bool { WhiteningPlan.needsCare(answers) }
@@ -25,7 +29,7 @@ struct PlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                TitleText(T("plan.compare.title", Day.long(second))).padding(.horizontal, Smile.margin)
+                TitleText(T("plan.compare.title", Day.long(firstComparison))).padding(.horizontal, Smile.margin)
                 if typeSize.isAccessibilitySize { button.padding(.horizontal, Smile.margin) }
                 strips
                 VStack(alignment: .leading, spacing: 20) {

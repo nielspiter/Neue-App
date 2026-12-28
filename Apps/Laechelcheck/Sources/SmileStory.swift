@@ -7,33 +7,33 @@ struct SmileStory: Equatable {
 
     /// Aussage über alle vergleichbaren Fotos (neueste zuerst), siehe `ShadeTrend.overall`. `nil` ohne vergleichbares Foto.
     static func overall(_ comparable: [SmileCheck]) -> SmileStory? {
-        guard let newest = comparable.first else { return nil }
-        guard let first = comparable.last, let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else {
-            return SmileStory(title: T("today.one.title"), detail: shade(stage: newest.stage, low: newest.lowStage, high: newest.highStage))
-        }
-        return against(trend, date: first.date, isMean: comparable.count >= ShadeTrend.photosForMeans)
+        guard let newest = comparable.first, let first = comparable.last,
+              let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else { return nil }
+        let story = against(trend, date: first.date)
+        guard trend.isTooEarly else { return story }
+        // Noch kein Vergleich, aber die aktuelle Stufe.
+        let latest = T("early.latest", shade(stage: newest.stage, low: newest.lowStage, high: newest.highStage))
+        return SmileStory(title: story.title, detail: [story.detail, latest].joined(separator: " "))
     }
 
-    /// `isMean`: aus je zwei Fotos gemittelt, nicht nur gegen das Foto vom genannten Tag.
-    static func against(_ trend: ShadeTrend, date: Date, isMean: Bool = false) -> SmileStory {
+    static func against(_ trend: ShadeTrend, date: Date) -> SmileStory {
         let day = Day.long(date)
         switch trend {
-        case .brighter(let steps): return SmileStory(title: T("trend.brighter", steps), detail: T(isMean ? "story.mean" : "story.than", day))
-        case .darker(let steps): return SmileStory(title: T("trend.darker", steps), detail: T(isMean ? "story.mean" : "story.than", day))
-        case .withinNoise: return SmileStory(title: T("trend.unclear"), detail: T("story.since", day))
-        case .notComparable: return SmileStory(title: T("trend.notComparable"), detail: T("story.with", day))
+        case .brighter, .darker: return SmileStory(title: trend.title, detail: T("story.mean", day))
+        case .withinNoise: return SmileStory(title: trend.title, detail: T("story.since", day))
+        case .notComparable: return SmileStory(title: trend.title, detail: T("story.with", day))
+        case .tooEarly: return SmileStory(title: trend.title, detail: trend.verdict)
         }
     }
 
-    /// Zweite Aussage im Ergebnis, gegen das letzte Foto. Nennt den geschätzten Unterschied, statt „unverändert“ zu behaupten.
-    static func sinceLast(_ trend: ShadeTrend, date: Date) -> SmileStory? {
-        let day = Day.long(date)
-        switch trend {
-        case .withinNoise: return SmileStory(title: T("since.unclear", day), detail: trend.detail)
-        case .brighter(let steps): return SmileStory(title: T("since.brighter", day, steps), detail: T("trend.real.detail"))
-        case .darker(let steps): return SmileStory(title: T("since.darker", day, steps), detail: T("trend.real.detail"))
-        case .notComparable: return nil
+    /// Vergleichen (neueste zuerst): Gegen das erste Foto steht die Aussage der ganzen Reihe. Das letzte und das vorige Foto allein
+    /// ergeben keine, die Seite zeigt sie nur nebeneinander.
+    static func compared(_ comparable: [SmileCheck], isAgainstFirst: Bool) -> (story: SmileStory, reason: String)? {
+        guard comparable.count > 1, let first = comparable.last, let trend = ShadeTrend.overall(comparable.reversed().map(\.reading)) else { return nil }
+        guard isAgainstFirst || trend.isTooEarly else {
+            return (SmileStory(title: T("compare.pair.title"), detail: T("story.with", Day.long(comparable[1].date))), T("compare.pair.why"))
         }
+        return (against(trend, date: first.date), trend.detail)
     }
 
     /// „Hell, Stufe 5 bis 7“
@@ -90,7 +90,13 @@ extension ShadeTrend {
         case .darker(let steps): return T("trend.darker", steps)
         case .withinNoise: return T("trend.unclear")
         case .notComparable: return T("trend.notComparable")
+        case .tooEarly: return T("early.title")
         }
+    }
+
+    var isTooEarly: Bool {
+        if case .tooEarly = self { return true }
+        return false
     }
 
     /// Ein Satz unter der Farbleiste: Kann es am Licht liegen?
@@ -99,13 +105,15 @@ extension ShadeTrend {
         case .brighter, .darker: return T("trend.real.short")
         case .withinNoise: return detail
         case .notComparable: return T("trend.notComparable.detail")
+        case .tooEarly(let missing):
+            let total = Self.photosForMeans
+            return missing == 1 ? T("early.left.one", total - 1, total) : T("early.left.many", missing, total - missing, total)
         }
     }
 
     /// Wann die App von einer Veränderung spricht, mit den Schwellen, die wirklich gelten.
     static var rule: String {
-        T("source.trend", ShadeUncertainty.threshold(.good, .good), ShadeUncertainty.threshold(.fair, .fair)) + " "
-            + T("source.trend.mean", step(ShadeUncertainty.meanThreshold(allGood: true)), step(ShadeUncertainty.meanThreshold(allGood: false)))
+        T("source.trend", step(ShadeUncertainty.meanThreshold(allGood: true)), step(ShadeUncertainty.meanThreshold(allGood: false)))
     }
 
     /// „3,5“ oder „5“
@@ -113,7 +121,7 @@ extension ShadeTrend {
 
     var detail: String {
         switch self {
-        case .brighter, .darker: return T("trend.real.detail")
+        case .brighter, .darker: return T("trend.real.short")
         case .withinNoise(let delta):
             switch abs(delta) {
             case 0: return T("since.same.detail")
@@ -121,6 +129,7 @@ extension ShadeTrend {
             default: return T("trend.noise.detail", abs(delta))
             }
         case .notComparable: return T("trend.notComparable.detail")
+        case .tooEarly: return T("early.why")
         }
     }
 }

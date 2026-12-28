@@ -181,7 +181,8 @@ struct WhiteningPage: View {
     @ViewBuilder
     private var photos: some View {
         if let pair = WhiteningPlan.pair(checks: checks, since: start), let balance = WhiteningPlan.balance(checks: checks, since: start) {
-            TitleBlock(title: balance.title, detail: T("story.since", Day.long(pair.first.date)))
+            let story = SmileStory.against(balance, date: pair.first.date)
+            TitleBlock(title: story.title, detail: story.detail)
             VStack(spacing: typeSize.isAccessibilitySize ? 10 : 0) {
                 CheckStrip(check: pair.first, height: 150)
                 CheckStrip(check: pair.last, height: 150)

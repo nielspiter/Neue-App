@@ -47,7 +47,7 @@ private struct ComparisonToday: View {
     /// „3 Stufen heller als am 28. November, geschätzt“ in einem Satz, damit Zahl und Tag zusammenbleiben.
     private var detail: String {
         guard let story = SmileStory.overall(comparable) else { return T("today.nonePoor.body") }
-        return comparable.count > 1 && !showsPair ? [story.title, story.detail].joined(separator: " ") : story.detail
+        return comparable.count >= ShadeTrend.photosForMeans && !showsPair ? [story.title, story.detail].joined(separator: " ") : story.detail
     }
 
     /// Neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.

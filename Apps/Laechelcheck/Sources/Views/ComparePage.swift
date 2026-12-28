@@ -22,15 +22,13 @@ struct ComparePage: View {
         return (isAgainstFirst ? first : list[1], list[0])
     }
 
-    private func trend(_ before: SmileCheck, _ after: SmileCheck) -> ShadeTrend {
-        ShadeTrend.between(before.reading, after.reading)
-    }
-
     var body: some View {
         ScreenReader {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if let pair { comparison(before: pair.before, after: pair.after) }
+                    if let pair, let result = SmileStory.compared(comparable, isAgainstFirst: isAgainstFirst) {
+                        comparison(before: pair.before, after: pair.after, story: result.story, reason: result.reason)
+                    }
                     ChartSection(checks: checks)
                     if let balance = WhiteningPlan.balance(checks: checks, since: WhiteningPlan.start) { whitening(balance) }
                 }
@@ -56,9 +54,7 @@ struct ComparePage: View {
     }
 
     @ViewBuilder
-    private func comparison(before: SmileCheck, after: SmileCheck) -> some View {
-        let change = trend(before, after)
-        let story = SmileStory.against(change, date: before.date)
+    private func comparison(before: SmileCheck, after: SmileCheck, story: SmileStory, reason: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Picker(T("history.compare"), selection: $isAgainstFirst) {
                 Text(T("history.compare.first")).tag(true)
@@ -72,7 +68,7 @@ struct ComparePage: View {
         .padding(.bottom, 12)
         // Die Erklärung beginnt erst beim Rollen, statt halb hinter der Menüleiste zu stehen.
         .firstScreen()
-        Fact(title: change.detail, detail: ShadeTrend.rule)
+        Fact(title: reason, detail: ShadeTrend.rule)
         shareButton
             .task(id: [before.id, after.id]) { shareImage = await ShareCard.image(before: before, after: after, title: story.title) }
     }

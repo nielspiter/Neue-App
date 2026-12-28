@@ -55,23 +55,17 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertTrue(odd.stageRange.contains(odd.stage))
     }
 
-    private func reading(_ stage: Int, _ width: Int, _ quality: Comparability = .good) -> ShadeReading {
-        ShadeReading(stage: stage, range: max(stage - width, 1)...min(stage + width, 16), quality: quality)
-    }
-
-    /// Veränderung nur ohne überlappende Spannen und über der angenommenen Unsicherheit melden.
-    func testTrendNeedsMoreThanNoise() {
-        XCTAssertEqual(ShadeUncertainty.threshold(.good, .good), 4)
-        XCTAssertEqual(ShadeUncertainty.threshold(.good, .fair), 6)
-        XCTAssertEqual(ShadeUncertainty.threshold(.fair, .fair), 7)
-        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(8, 1)), .withinNoise(-1))
-        XCTAssertEqual(ShadeTrend.between(reading(9, 0), reading(6, 0)), .withinNoise(-3), "3 Stufen sind ohne Überlappung noch zu wenig")
-        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(5, 1)), .brighter(4))
-        XCTAssertEqual(ShadeTrend.between(reading(9, 2), reading(5, 2)), .withinNoise(-4), "gemeinsame Stufe 7 heißt überlappt")
-        XCTAssertEqual(ShadeTrend.between(reading(9, 1, .fair), reading(5, 1)), .withinNoise(-4))
-        XCTAssertEqual(ShadeTrend.between(reading(5, 3, .fair), reading(12, 3, .fair)), .darker(7))
-        XCTAssertEqual(ShadeTrend.between(reading(9, 1, .poor), reading(2, 1)), .notComparable)
-        XCTAssertEqual(ShadeTrend.between(reading(7, 1), reading(7, 1)), .withinNoise(0))
+    /// Zwei oder drei Fotos ergeben nie „heller“ oder „dunkler“, egal wie groß der Unterschied ist.
+    func testNoVerdictBeforeTheFourthPhoto() {
+        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, quality: .good) } }
+        XCTAssertNil(ShadeTrend.overall([]))
+        XCTAssertEqual(ShadeTrend.overall(good([16])), .tooEarly(3))
+        XCTAssertEqual(ShadeTrend.overall(good([16, 1])), .tooEarly(2))
+        XCTAssertEqual(ShadeTrend.overall(good([1, 16, 16])), .tooEarly(1))
+        XCTAssertEqual(ShadeTrend.overall(good([16, 16, 1, 1])), .brighter(15))
+        XCTAssertEqual(ShadeTrend.tooEarly(1).verdict, T("early.left.one", 3, 4))
+        XCTAssertEqual(ShadeTrend.tooEarly(3).verdict, T("early.left.many", 3, 1, 4))
+        XCTAssertEqual(ShadeTrend.tooEarly(2).title, T("early.title"))
     }
 
     /// Lächeln als Farbfelder: Blatt links, Haut in der Mitte, dunkler Hintergrund, auf Wunsch ein Fenster hinten rechts.
@@ -154,7 +148,7 @@ final class LaechelcheckTests: XCTestCase {
         var cool = try demo()
         cool.photo.lighting = "too_cool"
         XCTAssertEqual(cool.conditions.comparability, .poor)
-        XCTAssertEqual(ShadeTrend.between(reading(9, 1), reading(4, 1, .poor)), .notComparable)
+        XCTAssertEqual(ShadeTrend.overall([ShadeReading(stage: 9, quality: .good), ShadeReading(stage: 4, quality: .poor)]), .notComparable)
     }
 
     /// Messlatte Nr. 37: Ein kaum vergleichbares Foto zählt in keiner Folgeansicht (Vergleich, Bilanz, Export).
@@ -191,14 +185,30 @@ final class LaechelcheckTests: XCTestCase {
                           light: LightCheck.Result(warmth: 0, cast: .neutral))
     }
 
-    /// Heute und Verlauf vergleichen das neueste mit dem ersten Foto, nicht mit dem vorigen.
-    func testStoryComparesNewestWithFirst() throws {
-        let first = try check("A3", daysAgo: 28), middle = try check("C2", daysAgo: 7), newest = try check("A2")
-        let story = try XCTUnwrap(SmileStory.overall([newest, middle, first]))
-        XCTAssertEqual(story.title, T("trend.brighter", 4))
-        XCTAssertEqual(story.detail, T("story.than", Day.long(first.date)))
+    /// Heute und Verlauf: bis zum dritten zählenden Foto Fortschritt und aktuelle Stufe, ab dem vierten das Ergebnis der ganzen Reihe.
+    func testStoryNeedsFourPhotos() throws {
+        let first = try check("A3", daysAgo: 28), second = try check("A3", daysAgo: 21), third = try check("A2", daysAgo: 7), newest = try check("A2")
         XCTAssertNil(SmileStory.overall([]))
-        XCTAssertEqual(SmileStory.overall([first])?.title, T("today.one.title"))
+        let latest = T("early.latest", SmileStory.shade(stage: third.stage, low: third.lowStage, high: third.highStage))
+        let early = try XCTUnwrap(SmileStory.overall([third, second, first]))
+        XCTAssertEqual(early.title, T("early.title"))
+        XCTAssertEqual(early.detail, T("early.left.one", 3, 4) + " " + latest)
+        XCTAssertEqual(SmileStory.overall([first])?.title, T("early.title"))
+        let story = try XCTUnwrap(SmileStory.overall([newest, third, second, first]))
+        XCTAssertEqual(story.title, T("trend.brighter", 4))
+        XCTAssertEqual(story.detail, T("story.mean", Day.long(first.date)))
+    }
+
+    /// Vergleichen: Das vorige Foto allein bekommt nie ein Urteil, auch nicht bei großem Unterschied.
+    func testPairOfPhotosIsNeverJudged() throws {
+        let first = try check("A3", daysAgo: 28), second = try check("A3", daysAgo: 21), third = try check("C4", daysAgo: 7), newest = try check("B1")
+        let list = [newest, third, second, first]
+        XCTAssertEqual(SmileStory.compared(list, isAgainstFirst: false)?.story.title, T("compare.pair.title"))
+        XCTAssertEqual(SmileStory.compared(list, isAgainstFirst: true)?.story, SmileStory.overall(list))
+        for isAgainstFirst in [true, false] {
+            XCTAssertEqual(SmileStory.compared([third, first], isAgainstFirst: isAgainstFirst)?.story.title, T("early.title"))
+        }
+        XCTAssertNil(SmileStory.compared([first], isAgainstFirst: true))
     }
 
     /// Ein kleiner Unterschied heißt weder „heller“ noch „unverändert“, auch nicht „höchstens so viel“.
@@ -207,12 +217,10 @@ final class LaechelcheckTests: XCTestCase {
         for delta in -3...3 {
             let trend = ShadeTrend.withinNoise(delta)
             XCTAssertEqual(SmileStory.against(trend, date: before.date).title, T("trend.unclear"))
-            XCTAssertEqual(SmileStory.sinceLast(trend, date: before.date)?.title, T("since.unclear", Day.long(before.date)))
             XCTAssertEqual(trend.title, T("trend.unclear"))
         }
-        XCTAssertNil(SmileStory.sinceLast(.notComparable, date: before.date))
         XCTAssertEqual(ShadeTrend.withinNoise(1).detail, T("trend.noise.detail.one"))
-        XCTAssertTrue(ShadeTrend.rule.contains("4") && ShadeTrend.rule.contains("7") && ShadeTrend.rule.contains(ShadeTrend.step(3.5)), "die Erklärung nennt die echten Schwellen")
+        XCTAssertTrue(ShadeTrend.rule.contains(ShadeTrend.step(3.5)) && ShadeTrend.rule.contains(" " + ShadeTrend.step(5)), "die Erklärung nennt die echten Schwellen")
     }
 
     /// „Gelb statt weiß“ steht nur da, wenn das iPhone es am Blatt gemessen hat.
@@ -413,11 +421,10 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(checks.map(\.countsInTrend), [true, true, false, true, true])
         let comparable = Array(TrendSet.comparable(checks).reversed())
         XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.unclear"))
-        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.unclear"))
+        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("early.title"), "drei zählende Fotos")
         XCTAssertEqual(checks.map { $0.light?.cast }, [.neutral, .neutral, .warm, .neutral, .neutral], "am Blatt im Bild gemessen")
-        // Die Bezahlseite nennt für das erste und das neueste Bild dieses Ergebnis.
-        XCTAssertEqual(ShadeTrend.between(checks[0].reading, checks[4].reading).title, T("trend.unclear"))
-        XCTAssertEqual(ShadeTrend.between(comparable[1].reading, comparable[0].reading), .withinNoise(0))
+        // Die Bezahlseite nennt für diese vier Bilder dieses Ergebnis.
+        XCTAssertEqual(ShadeTrend.overall(comparable.reversed().map(\.reading)), .withinNoise(-3))
     }
 
     /// Beispielpreise der Bildschirmfotos sind die geplanten Preise.

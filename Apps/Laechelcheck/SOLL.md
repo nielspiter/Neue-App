@@ -104,7 +104,7 @@ Verlauf und keine Schwelle. Vermerk: **Vorsprung ungeprüft**, bis der Vergleich
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
 | V1 | Weißabgleich mit einem weißen Blatt Papier im Bild: Das iPhone gleicht den Farbstich daran aus, damit zwei Fotos vergleichbar werden | Anleitung „Blatt neben den Mund“; Aufnahme ohne Blatt wird als „weniger verlässlich“ markiert; gleiches Lächeln bei warmem und kaltem Licht landet in derselben oder der Nachbar-Stufe | teilweise: KI urteilt relativ zum Blatt; das iPhone misst die Lichtfarbe am hellsten Bereich nach (`LightCheck`) und stuft Fotos mit Farbstich herunter; ohne Blatt höchstens „mittel sicher“. Echter Weißabgleich vor dem Senden ist Kern-Wunsch |
-| V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die angenommene Unsicherheit; sonst „kein sicherer Unterschied“ | Dasselbe Foto zweimal ergibt „kein sicherer Unterschied“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, seit 28.12.2026 Schwelle 4 Stufen (beide gut vergleichbar), 6 oder 7 und keine überlappenden Spannen; ab vier zählenden Fotos Mittel der ersten zwei gegen Mittel der letzten zwei ab 3,5 (mittel 5); sonst „kein sicherer Unterschied“ (vorher „unverändert“); mit Test. Der Schätzfehler ist angenommen, nicht gemessen |
+| V2 | Veränderung wird erst gemeldet, wenn sie größer ist als die angenommene Unsicherheit; sonst „kein sicherer Unterschied“ | Dasselbe Foto zweimal ergibt „kein sicherer Unterschied“; die Schwelle rechnet das Gerät | erfüllt: `ShadeTrend` auf dem iPhone, seit 28.12.2026 erst ab vier zählenden Fotos: Mittel der ersten zwei gegen Mittel der letzten zwei ab 3,5 Stufen (mittel 5), vorher „noch zu früh“; sonst „kein sicherer Unterschied“ (vorher „unverändert“); mit Test. Der Schätzfehler ist angenommen, nicht gemessen |
 | V3 | Hinweise passend zum eigenen Protokoll (Kaffee, Tee, Rotwein, Rauchen, laufende Aufhellung) statt allgemeiner Tipps | Jeder Hinweis nennt seinen Anlass aus Protokoll oder Fragebogen | erfüllt: Tipps „Weil du Kaffee trinkst: …“ aus Tagebuch und Fragebogen zuerst, danach KI-Tipps |
 
 ### Neuer eigener Vorteil (28.11. spät, weil Enamel „unverändert“ und Lichtführung jetzt auch bietet)
@@ -180,7 +180,7 @@ Falls die Familie echte Beispielfotos verlangt, dann nur frei lizenzierte Bilder
 | --- | --- | --- |
 | Kurze Einweisung beim ersten Foto | gebaut: Blatt mit vier Schritten (Fenster, weißes Blatt, Blitz aus, breit lächeln) vor der ersten Kamera | `Views/IntroSheet.swift`, `RootView.startScan` |
 | Vorsichtige Wortwahl | gebaut: Überschrift im Ergebnis „So erscheint die Farbe auf dem Foto“, Quelle „Handyfoto, kein Messgerät“ | `Localizable.strings` |
-| Zwei Aufnahmen mit Vergleich gratis | erfüllt: 3 Gratis-Auswertungen, ab dem zweiten Foto erscheint der Vergleich; unbrauchbare Fotos zählen nicht | `Recipe.swift` (freeScans 3) |
+| Zwei Aufnahmen mit Vergleich gratis | teilweise, bewusst (28.12.2026): 3 Gratis-Auswertungen, Fotos ab dem zweiten nebeneinander, aber eine Aussage erst ab dem vierten zählenden Foto; die Bezahlseite sagt das vor dem Kauf; unbrauchbare Fotos zählen nicht | `Recipe.swift` (freeScans 3) |
 | Altersfreigabe nicht für Kinder | erfüllt: Mindestalter 16 im Fragebogen | `Recipe.swift` (minimumAge 16) |
 | Eigene Skala statt Zahnarzt-Skala | erfüllt: vier Gruppen groß, 16 Stufen nur als Leiste, kein Farbcode im Export | `Models.swift`, `HistoryExport` |
 | 7 Tage gratis, dann Abo | erfüllt: trialDays 7, nur Monat und Jahr | `Recipe.swift` |

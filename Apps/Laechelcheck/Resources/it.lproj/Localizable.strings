@@ -106,7 +106,7 @@
 "diary.whitening.start" = "Dal";
 "diary.recent" = "Ultime voci";
 "diary.remove" = "Elimina voce";
-"history.empty.title" = "Due foto fanno il confronto";
+"history.empty.title" = "Quattro foto fanno il confronto";
 "history.empty.body" = "Qui le vedrai una sotto l’altra.";
 "history.chart" = "Livello di colore nel tempo";
 "history.chart.a11y" = "Cronologia di %d foto";
@@ -128,7 +128,7 @@
 "result.whitening" = "Il tuo sbiancamento";
 "result.correct" = "Aggiungi dettagli e ristima";
 "result.disclaimer" = "Lächelcheck stima solo il colore da una foto del telefono e non sostituisce il dentista. Con dolore, gonfiore, sanguinamento o un dente rotto, vai dal dentista.";
-"source.trend" = "Parliamo di un cambiamento solo se entrambe le foto contano, gli intervalli non si sovrappongono e ci sono almeno %d livelli di differenza, fino a %d se le foto sono solo mediamente confrontabili. Supponiamo che una stima possa sbagliare di poco più di 1 o 2 livelli. Non è ancora misurato.";
+"source.trend" = "Parliamo di un cambiamento solo da quattro foto che contano: allora confrontiamo la media delle prime due con quella delle ultime due. Servono almeno %@ livelli di differenza, o %@ se ci sono foto solo mediamente confrontabili. Supponiamo che una stima possa sbagliare di poco più di 1 o 2 livelli. Non è ancora misurato.";
 "source.load" = "Stima approssimativa per bevanda, non una misura";
 "cond.light.no" = "Luce non ideale";
 "cond.lighting.daylight" = "Una luce morbida frontale rende le foto confrontabili.";
@@ -149,7 +149,6 @@
 "trend.brighter" = "%d livelli più chiaro";
 "trend.darker" = "%d livelli più scuro";
 "trend.notComparable" = "Non confrontabile";
-"trend.real.detail" = "Maggiore dell’incertezza che supponiamo per entrambe le foto, e gli intervalli non si sovrappongono.";
 "trend.noise.detail" = "Una differenza di %d livelli non prova ancora nulla: la stima da sola può variare così tanto.";
 "trend.notComparable.detail" = "Una delle foto non conta, di solito per la luce. Scatta la prossima alla finestra con un foglio bianco.";
 "ladder.light" = "chiaro";
@@ -222,7 +221,7 @@
 "group.2" = "Chiaro";
 "group.3" = "Medio";
 "group.4" = "Più scuro";
-"paywall.b.trend" = "Confronto con l’ultima foto dopo ogni scatto";
+"paywall.b.trend" = "Confronto delle tue foto, dalla quarta che conta";
 "history.view.side" = "Una sotto l’altra";
 "history.view.slider" = "Cursore";
 "history.share" = "Condividi prima/dopo";
@@ -256,18 +255,14 @@
 "first.2.detail" = "Normale carta da stampante, a sinistra";
 "first.3.title" = "Gran sorriso";
 "first.3.detail" = "Finché si vedono gli incisivi superiori";
-"today.one.title" = "Hai il tuo punto di partenza";
 "today.nonePoor.title" = "Nessuna foto conta ancora";
 "today.nonePoor.body" = "Alla finestra, lampade spente, foglio alla guancia.";
-"story.than" = "rispetto al giorno %@, stimato";
 "story.with" = "con la foto del giorno %@";
 "story.since" = "dal giorno %@";
 "story.shade" = "%@, livello da %d a %d";
 "trend.unclear" = "Nessuna differenza sicura";
 "trend.noise.detail.one" = "Una differenza di 1 livello non prova ancora nulla: la stima da sola può variare così tanto.";
 "since.same.detail" = "La stima dà lo stesso livello. Una foto del telefono non vede piccoli cambiamenti.";
-"since.brighter" = "%2$d livelli più chiaro dal giorno %1$@";
-"since.darker" = "%2$d livelli più scuro dal giorno %1$@";
 "reason.too_warm" = "Luce di lampada";
 "reason.too_cool" = "Luce bluastra";
 "reason.flash" = "Flash";
@@ -335,7 +330,7 @@
 "kt.paywall.cta.trial" = "Prova gratis per %d giorni";
 "kt.paywall.restore" = "Ripristina";
 "kt.paywall.terms" = "Condizioni";
-"paywall.sample" = "Esempio ricostruito";
+"paywall.sample" = "Esempio ricostruito, quattro foto";
 "paywall.sample.first" = "Prima foto";
 "paywall.sample.last" = "Foto successiva";
 "paywall.claim" = "Più chiari o solo la luce?";
@@ -355,7 +350,7 @@
 "paywall.reminder.ask" = "Promemoria il giorno %d se consenti le notifiche.";
 
 /* Leere Streifen und gekürzte Seiten */
-"plan.compare.title" = "Il tuo primo confronto: %@";
+"plan.compare.title" = "Primo confronto dal %@";
 "plan.until" = "Fino ad allora";
 "sheet.first.title" = "Prima foto";
 "sheet.first.detail" = "Il tuo inizio, alla finestra con foglio bianco";
@@ -367,7 +362,6 @@
 /* Verlauf mit kleiner Leiste, Fototage im Tagebuch, Ziel-Seite */
 "capture.light" = "Viso alla finestra, lampade spente";
 "history.step" = "Livello %d";
-"history.fromTo" = "Da %d a %d. Il livello 1 è il più chiaro.";
 "diary.since" = "dalla foto del giorno %@";
 "diary.photo" = "Foto";
 "diary.photo.a11y" = "Foto: %@";
@@ -394,7 +388,6 @@
 "shade.estimated" = "stimato da %d a %d";
 
 /* Messunsicherheit, Licht am Blatt, Aufhellung ab 18, geschätzte Termine */
-"since.unclear" = "Nessuna differenza sicura dal giorno %@";
 "reason.paper.warm" = "Foglio giallastro";
 "reason.paper.cool" = "Foglio bluastro";
 "reason.paper.clipped" = "Foglio sovraesposto";
@@ -419,8 +412,14 @@
 "goal.minor" = "Tenere d’occhio il colore";
 "story.mean" = "dal giorno %@, stimato sulla media di due foto per volta";
 "history.fromTo.mean" = "In media da %@ a %@. Il livello 1 è il più chiaro.";
-"source.trend.mean" = "Da quattro foto che contano confrontiamo con più precisione: la media delle prime due con quella delle ultime due. Allora bastano %@ livelli, o %@ se ci sono foto solo mediamente confrontabili.";
-"paywall.limits" = "I piccoli cambiamenti spesso non vengono rilevati.";
+"paywall.limits" = "Un confronto affidabile è possibile solo dalla quarta foto che conta. I piccoli cambiamenti spesso non vengono rilevati.";
 "whitening.switch.title" = "Quando è iniziato «%@»?";
 "whitening.switch.today" = "Oggi";
 "whitening.switch.keep" = "Mantieni l’inizio: %@";
+"early.title" = "Ancora presto per un confronto";
+"early.left.one" = "Manca 1 foto che conti (%d di %d).";
+"early.left.many" = "Mancano %d foto che contino (%d di %d).";
+"early.latest" = "Ultima: %@.";
+"early.why" = "Con meno di quattro foto, la differenza può venire solo dalla stima.";
+"compare.pair.title" = "Solo da guardare";
+"compare.pair.why" = "Due singole foto non bastano per dire qualcosa.";

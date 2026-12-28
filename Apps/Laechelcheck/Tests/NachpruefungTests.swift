@@ -95,26 +95,6 @@ final class NachpruefungTests: XCTestCase {
         }
     }
 
-    /// Gleiche Zähne, zwei Fotos, Schätzfehler wie angenommen: höchstens 5 von 100 Vergleichen melden fälschlich eine Veränderung.
-    func testFalseAlarmsStayBelowFivePercent() {
-        var dice = Dice(state: 7)
-        func reading(_ truth: Double, _ quality: Comparability) -> ShadeReading {
-            let stage = min(16, max(1, Int((truth + dice.gauss() * ShadeUncertainty.perPhoto(quality)).rounded())))
-            let width = quality == .good ? Int.random(in: 1...2, using: &dice) : Int.random(in: 3...4, using: &dice)
-            return ShadeReading(stage: stage, range: max(1, stage - width)...min(16, stage + width), quality: quality)
-        }
-        func isChange(_ trend: ShadeTrend) -> Bool {
-            switch trend {
-            case .brighter, .darker: return true
-            case .withinNoise, .notComparable: return false
-            }
-        }
-        for quality in [Comparability.good, .fair] {
-            let alarms = (0..<20_000).filter { _ in isChange(.between(reading(9, quality), reading(9, quality))) }.count
-            XCTAssertLessThan(alarms, 1_000, quality.rawValue)
-        }
-    }
-
     // MARK: N3
 
     func testExampleOnlyForScreenshots() throws {
@@ -284,6 +264,8 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(pair.first.id, before.id)
         XCTAssertEqual(pair.last.id, newest.id)
         XCTAssertEqual(WhiteningPlan.balance(checks: [newest, week, before, old], since: start), .brighter(5))
+        XCTAssertEqual(WhiteningPlan.balance(checks: [newest, before, old], since: start), .tooEarly(1))
+        XCTAssertEqual(WhiteningPlan.balance(checks: [newest, before], since: start), .tooEarly(2))
         XCTAssertNil(WhiteningPlan.pair(checks: [before, old], since: start), "ohne Foto seit dem Beginn keine Bilanz")
     }
 
@@ -453,7 +435,7 @@ final class NachpruefungTests: XCTestCase {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            for key in ["paywall.limits", "whitening.care", "whitening.minor.detail", "source.trend.mean", "cond.cast.none"] {
+            for key in ["paywall.limits", "whitening.care", "whitening.minor.detail", "source.trend", "early.title", "early.left.one", "early.left.many", "cond.cast.none"] {
                 XCTAssertFalse(texts[key]?.isEmpty ?? true, "\(language): \(key)")
             }
         }
@@ -489,9 +471,8 @@ final class NachpruefungTests: XCTestCase {
     // MARK: Vergleich aus je zwei Fotos
 
     func testMeansOfTwoDecideFromFourPhotos() {
-        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, range: max($0 - 1, 1)...min($0 + 1, 16), quality: .good) } }
-        XCTAssertNil(ShadeTrend.overall(good([9])))
-        XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5])), .brighter(4), "unter vier Fotos: erstes gegen neuestes")
+        func good(_ stages: [Int]) -> [ShadeReading] { stages.map { ShadeReading(stage: $0, quality: .good) } }
+        XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5])), .tooEarly(1))
         XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 5])), .brighter(3), "3,5 Stufen, genannt werden nur volle")
         XCTAssertEqual(ShadeTrend.overall(good([9, 8, 5, 6])), .withinNoise(-3))
         XCTAssertEqual(ShadeTrend.overall(good([12, 7, 7, 7, 7])), .withinNoise(-3), "ein Ausreißer am Anfang reicht nicht")
@@ -504,19 +485,28 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(ShadeTrend.overall(fair), .brighter(5))
     }
 
-    /// Acht Wochen, gleich gebliebene Zähne: In der letzten Woche melden höchstens 5 von 100 Reihen fälschlich eine Veränderung.
+    /// Acht Wochen lang jede Woche ein Foto, gleich gebliebene Zähne, Schätzfehler wie angenommen: Gute Fotos melden in höchstens 5 von
+    /// 100 Reihen auch nur ein einziges Mal fälschlich eine Veränderung, mittlere in der letzten Woche.
     func testFalseAlarmsOfTheWholeSeries() {
         var dice = Dice(state: 11)
-        for (quality, share) in [(Comparability.good, 0.02), (.fair, 0.05)] {
-            let alarms = (0..<10_000).filter { _ in
+        func isAlarm(_ series: ArraySlice<ShadeReading>) -> Bool {
+            switch ShadeTrend.overall(Array(series)) {
+            case .brighter?, .darker?: return true
+            default: return false
+            }
+        }
+        for quality in [Comparability.good, .fair] {
+            var last = 0, ever = 0
+            for _ in 0..<10_000 {
                 let series = (0..<9).map { _ -> ShadeReading in
-                    let stage = min(16, max(1, Int((9 + dice.gauss() * ShadeUncertainty.perPhoto(quality)).rounded())))
-                    return ShadeReading(stage: stage, range: stage...stage, quality: quality)
+                    let guess = 9 + dice.gauss() * ShadeUncertainty.perPhoto(quality)
+                    return ShadeReading(stage: min(16, max(1, Int(guess.rounded()))), quality: quality)
                 }
-                if case .withinNoise? = ShadeTrend.overall(series) { return false }
-                return true
-            }.count
-            XCTAssertLessThan(Double(alarms) / 10_000, share, quality.rawValue)
+                if isAlarm(series[...]) { last += 1 }
+                if (1...9).contains(where: { isAlarm(series.prefix($0)) }) { ever += 1 }
+            }
+            XCTAssertLessThan(last, 500, quality.rawValue)
+            if quality == .good { XCTAssertLessThan(ever, 500) }
         }
     }
 }

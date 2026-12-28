@@ -155,3 +155,9 @@ light
 21-nl-plan -shotStage 1 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
 21-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 21-pl-plan -shotStage 1 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+# Dritte Runde: Verlauf und Vergleich vor dem vierten zählenden Foto (3 von 4).
+light
+22-verlauf-zu-frueh -shotStage 2 -seedDemo YES -startTab history
+22b-vergleich-zu-frueh -shotStage 2 -seedDemo YES -startTab history -startPage compare
+22c-verlauf-zu-frueh-gross -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22d-ergebnis-zweites-foto -shotStage 2 -seedDemo YES -seedOne YES -shotScan YES
