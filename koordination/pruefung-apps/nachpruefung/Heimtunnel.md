@@ -1024,3 +1024,48 @@ Keine, außer dem Sonderfall N4. Verbinden, Trennen, Neu verbinden, Anmeldeseite
 - Was iOS beim Überschreiben, Wechseln und Löschen mit einem stehenden Tunnel macht.
 - Ob iOS nach einem Fehlversuch erst „trennt“ meldet und dann „aus“. Die App holt den Grund nur, wenn der Tunnel davor „verbindet“ oder „verbunden“ war (`TunnelController.swift:814`, alt). Käme „trennt“ dazwischen, fehlte der Grund auch auf der Abschluss-Seite (M2). Beim falschen Kennwort an einer echten FRITZ!Box darauf achten.
 - Notbremse beim ersten Versuch, Mitteilung um 19 Uhr, VoiceOver.
+
+# Heimtunnel (Homevia) – Runde 13, 28.12., Funktion
+**Urteil: BESTANDEN (am iPhone offen).** N1 bis N5 sind behoben, bei N3 und N5 bleibt je ein seltener Rest. In keinem gefundenen Fall sagt die App „verbunden“ oder „geschützt“, ohne dass ein Tunnel zum genannten Zuhause steht. Kein schwerer und kein mittlerer Mangel, vier kleine (O1 bis O4).
+
+**Stand:** `claude/vpn-leitbild` 4f9d77ecfe349cac3504e9e6c3402f5cfb5168d1 gegen 8479d491bdb3fb71c22278860ee3a1e5fddcd5e6. Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`, `TunnelController.swift` in `Sources/Dienste/`. Geprüft an Quelltext, Tests, CI-Protokoll und eigenem Nachbau; kein Gerät, kein Router, keine Fotos. Keine Design-Noten.
+
+**Prüfstand d0d06bd5f:** „derselbe Inhalt“ stimmt für alles, was Kunden sehen. In der App weichen nur `Sources/HeimtunnelApp.swift` (Fenster für Belegbilder) und `screenshots-klein.txt` ab, dazu Dateien für CI und Fotos. Tests, Texte, Erweiterung und `project.yml` sind gleich.
+**CI 52188303401 selbst gelesen:** Commit d0d06bd5f, grün, **251 Tests, 0 Fehler**, „TEST SUCCEEDED“. Im Quelltext stehen genau 251 Tests. Das Protokoll zeigt nur die letzten 120 Zeilen, die neuen Tests stehen dort nicht einzeln. Kern-Tests nicht gelaufen (Kern unverändert). `check_strings.py`: Übersetzungen OK.
+**Tests abgeschwächt? Nein.** 239 → 251: 12 neue in `Tests/Runde14Tests.swift`, an den alten Testdateien ist keine Zeile geändert. Zwischen 7ed81176b und 4f9d77ecf wurde nach einem roten Lauf der Code für die verdeckten Punkte berichtigt.
+
+**Eigener Nachbau:** der echte `TunnelController` und `TunnelBedienung` unter Linux mit dem iOS-Modell aus Lauf 12, 200 zufällige Abläufe: 1.218 geprüfte Lagen, 633 mit stehendem Tunnel, **keine falsche Aussage** über Zustand oder Zuhause. Das Modell ist meine Annahme über iOS, kein Beleg für das Gerät.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| N1 Altes Zuhause nach Wechsel in iOS | bestanden | `TunnelController.swift` `zielDesStehenden`: Die Uhr gilt nur bei gleichem Beginn, sonst das eingerichtete oder kein Name. `testDieUhrGiltNurFuerDenselbenTunnel`. Nachbau: nennt jetzt „Hof“ |
+| N2 Löschen beendet die Pause | bestanden | `TunnelController.swift` `ersetzen`. `testLoeschenInDerPauseLaesstDiePauseStehen`. Nachbau mit und ohne Notbremse: Pause und Ende bleiben, Regeln bei iOS aus, Internet nicht angehalten |
+| N3 Fehler beim falschen Zuhause | bestanden, Rest O1 | `fehlerVergessen` beim Wählen und Löschen, auch für späte Antworten von iOS. `testDerFehlerBleibtBeiSeinemZuhause` |
+| N4 „Der bisherige Tunnel bleibt“ ohne Tunnel | bestanden | `stehtEiner`, `uebernehmenWennFrei`, `EinrichtenAnsicht.swift` `tunnelLaeuft`. `testEinBlosserVersuchHaeltDasNeueZuhauseNichtAuf`. Nachbau: iOS bekommt das neue Zuhause, auch beim Wählen |
+| N5 Neue Adresse kommt nie an | bestanden, Rest O3 | `zugangMerken` überlebt den Neustart, `Bedienung.swift` `verbinden`. `testAbgelehnterZugangWirdVorDemVerbindenNachgeschrieben`. Nachbau: Der Tunnel führt zur neuen Adresse |
+
+## Schwerpunkte
+- **„Verbunden“ ohne Tunnel? Nein.** Abschluss: Titel, grüne Röhre und „Fertig“ kommen nur bei `.verbunden` (`HeimErinnerung.swift` `ErstesLicht`, `testAbschlussSagtNurWasStimmt`). „Gespeichert“, „pausiert“ und „wieder getrennt“ sagen selbst, dass nichts verbunden ist. Die neue Zeile der WLAN-Prüfung nennt nur Aufbau, Abriss und Fehler, nie Schutz.
+- **Hängt das Internet fest?** In der Pause nicht. Mit Notbremse und Auto-Schutz hält iOS es an, wenn das Zuhause nicht antwortet; das ist gewollt, steht da, und der Weg hinaus ist da. Einziger neuer Sonderfall: O4.
+- **Löschen in der Pause:** Die Frage „übernimmt ohne Pause?“ hat sich erledigt. Das nächste Zuhause übernimmt **mit** Pause, gleichem Ende und Mitteilung. Das passt zu M3.
+- **Kennwörter und Schlüssel: bestanden.** Sie liegen nur im Schlüsselbund (`AppDaten.swift` `anlegen`, `aendern`, `aendernWireGuard`). Neu gespeichert wird außerhalb nur die Kennung eines Zuhauses (`heimtunnel.zugangOffen`). Auch „Zugang prüfen“ ändert den vorhandenen Eintrag und legt kein zweites Zuhause an.
+
+## Neue Mängel
+- **O1 Wählen während eines Versuchs: Der Fehler steht beim falschen Zuhause (klein, Rest von N3; im Nachbau gezeigt)** · `Bedienung.swift` `zielWaehlen`, `TunnelController.swift` `letztenFehlerHolen`. Ablauf: „Nach Hause tunneln“ zu „Wien“, während „Verbindet …“ unter „Zuhause“ auf „Eltern“ tippen. Scheitert „Wien“ danach, nennt „Unterwegs“ „Eltern“ mit „Prüfe Benutzername und Kennwort“, und „Zugang prüfen“ öffnet „Eltern“. Klein, weil es genau in die Sekunden des Versuchs fallen muss und der nächste Versuch es berichtigt. · Lösung: den Fehler mit der Kennung des Zuhauses merken, zu dem der Versuch ging, und nur dort zeigen. · Test: Attrappe in `.connecting` zu „Wien“, „Hof“ wählen, Versuch scheitert mit `error.auth`: Für „Hof“ steht kein Fehler da.
+- **O2 „Zugang prüfen“ führt bei falscher Adresse auf die falsche Seite (klein, neu)** · `EinrichtenAnsicht.swift` `zugangPruefen`, `HeimErinnerung.swift` `liegtAmZugang`. Ablauf: Beim Einrichten die Adresse vertippt. Der Abschluss sagt „Die Adresse deines Zuhauses wurde nicht gefunden. Stimmt die Serveradresse?“, der Knopf öffnet aber Benutzername und Kennwort. Zur Adresse geht es nur über den Pfeil zurück. Kommt im Alltag vor, schadet aber nicht. · Lösung: bei `error.server.notfound` zur Seite `.adresse` wechseln. · Test: Ziel der Seite je Fehler prüfen (`error.auth` → Zugang, `error.server.notfound` → Adresse).
+- **O3 Nachgeschriebener Zugang gilt nicht für den stehenden Tunnel (klein, Rest von N5; im Nachbau gezeigt)** · `TunnelController.swift` `abgleichenJetzt`. Ablauf (Plus, Auto-Schutz): Tunnel steht, neue Adresse wird von iOS abgelehnt, App später wieder öffnen. Sie schreibt die neue Adresse und vergisst den Merker; der Tunnel läuft bis zum nächsten Verbinden zur alten Adresse desselben Zuhauses. Selten, weil iOS die Erlaubnis dann schon hat. · Lösung: war `zugangOffen` gesetzt und führt der Tunnel dorthin, danach neu verbinden wie in `geaendert`. · Test: verbunden, Ablehnung, neue Adresse, Annahme an, `abgleichen`: `tunnelAdresse` ist die neue.
+- **O4 Nimmt iOS das Löschen nicht an, bleibt das gelöschte Zuhause bei iOS (klein, durch N2 leicht verschärft; im Nachbau gezeigt)** · `TunnelController.swift` `ersetzen` (`guard eingerichteteID == nil`). In der App ist es weg, seine Kennwörter auch, iOS versucht es weiter; mit Notbremse ist das Internet angehalten. Früher schrieb die App das nächste Zuhause trotzdem darüber. Ein Tipp auf „Nach Hause tunneln“ behebt es (Nachbau). Dass iOS das Löschen ablehnt, ist sehr selten. · Lösung: nach einem Fehler trotzdem `uebernehmenJetzt(naechstes)` versuchen. · Test: `behaelt` an, `loeschen(wien)`: bei iOS steht „Hof“, Pause bleibt. Der vorhandene Test erwartet heute das Gegenteil und müsste mit.
+
+## Verlorene Funktionen
+Keine. „Fertig“ heißt jetzt je nach Lage „Schließen“, „Später“ oder „Im Hintergrund weiter“ und schließt weiter das Blatt; der Versuch läuft dabei weiter. In der WLAN-Prüfung ersetzt die Zeile „Zuhause antwortet nicht“ den Satz „Bank und E-Mail erst öffnen, wenn der Tunnel steht“; dass kein Tunnel steht, bleibt sichtbar.
+
+## Acht Sprachen und Datenschutz-Dateien
+Bestanden. Die sechs neuen Texte und der geänderte Satz sind in allen acht Sprachen da. An Datenschutz-Dateien, Erweiterung, `project.yml` und Kern ist nichts geändert, das Urteil aus Lauf 12 gilt weiter: C617.1 steht in der Datei der Erweiterung, die App selbst braucht es nicht. Es verlässt nichts Neues das Gerät.
+
+## Wartet auf Fotos (Lauf 52188564135 stand bei Abschluss in der Warteschlange)
+- Neu: `8s` und `10w` (falsches Kennwort dunkel und in größter Schrift), `8t` (gescheiterte WLAN-Prüfung dunkel) und die übrigen neuen Zeilen in `screenshots.txt`.
+- Schlüssel in voller Breite, verdeckte Punkte ohne „…“, Antwort-Tasten.
+
+## Nur am Gerät prüfbar
+- Alles aus Lauf 12: iOS beim Überschreiben, Wechseln und Löschen mit stehendem Tunnel; ob der Grund nach falschem Kennwort an einer echten FRITZ!Box ankommt; Notbremse beim ersten Versuch; Mitteilung; VoiceOver.
+- Neu: ob iOS beim Ablösen eines bloßen Versuchs (N4) sauber endet und danach das neue Zuhause verbindet; ob iOS beim Wiederherstellen den alten Beginn nennt (N1).
