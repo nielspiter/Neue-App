@@ -31,6 +31,7 @@ final class RedactionFieldsTests: XCTestCase {
         "The patient presents with chest pain", "Patients with CKD: avoid metformin", "Name the branches of the aorta", "Born preterm before 37 weeks", "Filename conventions in PACS",
         "Le patient présente une dyspnée", "Patients dialysés : adapter la dose", "Nombre de leucocytes : 4 à 10 G/l", "El paciente presenta disnea", "Pacientes con insuficiencia renal: evitar metformina",
         "Il paziente presenta dispnea", "Pazienti con insufficienza renale", "O paciente apresenta dispneia", "Het patiëntencontact begint met handen wassen", "De patiënt heeft pijn op de borst",
+        "Rudolf Virchow, geb. 1821", "Marie Curie, ur. 1867", "Patientendatenschutz beachten", "Adressat des Arztbriefs",
         "Pacjent zgłasza duszność", "Pacjenci z niewydolnością nerek", "Leczenie trwa 7 dni 2 razy na dobę"
     ]
 
@@ -38,6 +39,8 @@ final class RedactionFieldsTests: XCTestCase {
         // Beispiele aus der Nachprüfung
         "Patient: Erika Beispiel", "geb. am 01.02.1950", "Name: Erika Beispiel, 01.02.1950", "Patientenname Erika Beispiel", "MRN: 1234567", "Fallnr. 4711",
         "Patientin: Beispiel, Erika", "Patient : Max Beispiel", "Patient/in: Beispiel", "Pat.: Max Beispiel, 58 J.", "Pat.-Nr. 0815", "Patienten-ID: 4711",
+        "Geb.dat.: 12-03-1950", "Geb.dat. 12.03.1950", "geb. 1.2.1950", "geb. 1 Februar 1950", "Anschrift: Musterweg 1", "Patient Müller, Hans", "Patientin Erika Beispiel", "Patientendaten: Erika Beispiel",
+        "Versichertennummer (KVNR): A123", "Versichertennummer (KVNR) A123", "Fallnummer/Station 4711", "MRN-1234", "NHS No: 000 000 0000", "Nº historia clínica: 4711", "Address: 1 Example Road",
         "Beispiel, Erika, geb. 01.02.1950", "Beispiel, Erika *01.02.1950", "Erika Beispiel, geboren am 1. Februar 1950", "Geb.-Datum: 01.02.1950", "Geburtsdatum 01.02.1950", "Geb.: 1.2.50",
         "Vorname: Erika", "Nachname, Vorname: Beispiel, Erika", "Fallnummer: 4711", "Aufnahmenummer 20261228", "Versichertennummer: A123456789", "Versichertennummer A123456789", "Krankenversichertennummer A123456789",
         // Englisch

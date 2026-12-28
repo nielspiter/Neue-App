@@ -16,7 +16,7 @@ hochstehendes Ende = jetzt gefragt; Grau = verdeckt, noch nicht gefragt; heller 
   Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden überall Fragen, nicht Stellen.
   Ältere Skripte holen die Suche beim ersten Öffnen nach. Nach einer geänderten Frage oder Antwort sucht die App die Stelle neu.
 - Evidence.swift: vergleicht auf dem iPhone Zitat und Zahlen der Antwort mit der erkannten Zeile. Fehlt sie oder weicht eine Zahl ab: „bitte prüfen“, auch in der Anki-Ausgabe; ein nicht gefundenes Zitat wird nie als Fundstelle gezeigt.
-- PatientFields.swift: Stichwörter der Schwärzung. Ein Feld zählt nur mit Doppelpunkt oder folgender Zahl. Grenzen: Name und Datum ganz ohne Feldwort werden nicht erkannt; „Patient: 65 J.“ in einer Fallgeschichte wird schwarz.
+- PatientFields.swift: Stichwörter der Schwärzung. Ein Feld zählt nur mit Doppelpunkt, folgender Zahl oder am Zeilenanfang vor Vor- und Nachname; steht es allein, wird der Eintrag daneben oder darunter mit überdeckt. Grenzen: Name und Datum ganz ohne Feldwort werden nicht erkannt; „Patient: 65 J.“ in einer Fallgeschichte wird schwarz.
 - LearnRound.swift: Was in der Runde noch kommt, bleibt auf der Seite und im Quellenblatt verdeckt. Unfinished.swift: laufende Prüfung und ungespeichertes Ergebnis überstehen einen Neustart.
 - Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach eigener Fragebogen (PlanQuestions: der Lernplan als Seite,
   jede Frage eine verdeckte Stelle; grün = gefragt, grau = kommt noch, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.

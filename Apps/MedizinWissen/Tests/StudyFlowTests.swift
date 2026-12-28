@@ -210,6 +210,12 @@ final class StudyFlowTests: XCTestCase {
         XCTAssertNil(loaded.resolve(Array(cards.dropLast())))
         RunningExam.remove(in: folder)
         XCTAssertNil(RunningExam.load(in: folder))
+        // Abgebrochen oder abgegeben: Kein Stand kommt zurück.
+        exam.keep(isFinished: false, isDiscarded: true, in: folder)
+        exam.keep(isFinished: true, isDiscarded: false, in: folder)
+        XCTAssertNil(RunningExam.load(in: folder))
+        exam.keep(isFinished: false, isDiscarded: false, in: folder)
+        XCTAssertEqual(RunningExam.load(in: folder), exam)
     }
 
     func testUnsavedResultSurvivesARestart() throws {

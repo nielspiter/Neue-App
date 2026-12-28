@@ -17,6 +17,8 @@ struct ExamView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startedAt: Date
     @State private var isFinished = false
+    /// Abgebrochen: Beim Schließen bleibt die Frage stehen, die Lösungen erscheinen nicht.
+    @State private var isDiscarded = false
     @State private var usedSeconds = 0
     @State private var confirmQuit = false
     @State private var confirmSubmit = false
@@ -44,20 +46,20 @@ struct ExamView: View {
             if isFinished { ExamResultView(cards: cards, answers: answers, seconds: usedSeconds, onClose: onClose) } else { running }
         }
         .bogenHintergrund()
-        .onChange(of: state, initial: true) { _, state in if !isFinished { state.save() } }
+        .onChange(of: state, initial: true) { _, state in state.keep(isFinished: isFinished, isDiscarded: isDiscarded) }
         .task {
             if UserDefaults.standard.string(forKey: "shotExam") == "result" { answerForShot() }
             if UserDefaults.standard.bool(forKey: "shotStrike"), let card = cards.first {
                 struck[0] = Set(card.options.indices.filter { $0 != card.correctIndex }.prefix(2))
             }
-            while !Task.isCancelled, !isFinished {
+            while !Task.isCancelled, !isFinished, !isDiscarded {
                 if Date.now >= endsAt { submit() } else { try? await Task.sleep(for: .milliseconds(500)) }
             }
         }
         .confirmationDialog(T("exam.quit.confirm"), isPresented: $confirmQuit, titleVisibility: .visible) {
             Button(T("exam.quit"), role: .destructive) {
                 // Zuerst als beendet merken, sonst legte die nächste Änderung den Stand wieder ab.
-                isFinished = true
+                isDiscarded = true
                 RunningExam.remove()
                 onClose()
             }
@@ -180,7 +182,7 @@ struct ExamView: View {
     }
 
     private func submit() {
-        guard !isFinished else { return }
+        guard !isFinished, !isDiscarded else { return }
         usedSeconds = ExamMode.submit(cards, answers: answers, subject: subject, startedAt: startedAt, in: context)
         RunningExam.remove()
         Haptics.success()

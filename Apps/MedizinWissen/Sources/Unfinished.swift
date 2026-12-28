@@ -40,6 +40,10 @@ struct RunningExam: Codable, Equatable {
     private static let file = "exam.json"
 
     func save(in folder: URL = Unfinished.folder) { Unfinished.write(self, Self.file, in: folder) }
+    /// Nur eine laufende Prüfung wird abgelegt, keine abgegebene und keine abgebrochene.
+    func keep(isFinished: Bool, isDiscarded: Bool, in folder: URL = Unfinished.folder) {
+        if !isFinished, !isDiscarded { save(in: folder) }
+    }
     static func load(in folder: URL = Unfinished.folder) -> RunningExam? { Unfinished.read(RunningExam.self, file, in: folder) }
     static func remove(in folder: URL = Unfinished.folder) { try? FileManager.default.removeItem(at: folder.appendingPathComponent(file)) }
 
