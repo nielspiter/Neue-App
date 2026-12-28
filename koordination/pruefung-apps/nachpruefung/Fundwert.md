@@ -163,3 +163,92 @@ Zweiter Prüfer-Durchgang, nichts gebaut. Stand `61d348c47` gegen `83be11f45`. N
 - Übernahme vorhandener Daten auf einem echten iPhone, Güte der KI, Kamera, Kauf, Mitteilungen.
 - Angaben zum Verantwortlichen auf der Datenschutzseite fehlen weiter (Inhaber).
 - Wartet auf Fotos: Hinweis „Vor dem Verkauf klären“ auch in größter Schrift, Aufteilen mit offenem Stück, gesichertes Beispiel.
+
+
+# 28.12., Funktion nach Runde 2
+
+Dritter Durchgang, nichts gebaut. Stand `c5e234a7f` gegen `61d348c47`. Nur Funktion. Alle Änderungen am Quelltext gelesen, Wortliste unter Linux mit der echten Datei gerechnet.
+
+**Urteil: noch nicht bestanden, ein mittlerer Punkt (M2, eine Zeile Arbeit).** M1 ist an den Verkaufswegen und Anzeigentexten behoben, k1 bis k5 ebenfalls. Der Bau ist weiter unbestätigt: Lauf 52206619331 lief am Ende der Prüfung noch, die App war dort noch nicht gebaut.
+
+## 1. Steht der feste Satz überall?
+
+Alle Aufrufstellen im Quelltext gesucht und einzeln gelesen (kein Test deckt das ab):
+
+| Stelle | Satz da? | Beleg |
+|---|---|---|
+| Ergebnis, „So verkaufen“ | ja | FindResultView:277–280 |
+| Vollständige Einschätzung, Verkaufsweg | ja | FindDetailView:595 |
+| Gesichertes Stück, verkaufte Stücke bei eBay | ja | SoldItemsBox |
+| Anzeigentext und Anfrage ans Auktionshaus, mit Senden | ja, über dem Text | NextStepPreview |
+| Möbel: Verkaufswege im Ergebnis | ja | ChannelList |
+| Möbel: Schritt „Inserieren“ (kopiert den Text und öffnet das Portal) | ja, im Schritt | PieceDetailView:221 |
+| Möbel: Anzeigentext, Teilen und Kopieren | ja, über dem Text | PieceDetailView:345 |
+| Sammlung, Bericht, Tabelle, Mappe, Aufteilen | nicht nötig | enthalten keinen Verkaufsrat |
+| Ergebnis: eBay-Zeile und eBay-Menüpunkt | **nein** | FindResultView:128 und 268, siehe k1 |
+| Antworten auf Fragen zum Stück | **nein** | AskSheet, siehe M2 |
+
+Im kopierten Text selbst steht der Satz nicht. Das ist richtig, er gehört nicht in eine Anzeige.
+
+## 2. Wortliste vorher und nachher
+
+Nur die Wortliste, ohne KI. Die 30 neuen Beispiele sind aufgeschrieben, bevor ich die neue Fassung gesehen habe.
+
+| Liste | Runde 1 | Runde 2 |
+|---|---|---|
+| 75 heikle: übersehen | 24 | **0** |
+| 67 harmlose: Fehlalarm | 10 | **1** (Spielzeuggewehr, französisch) |
+| 19 neue heikle: übersehen | 19 | **14** |
+| 11 neue harmlose: Fehlalarm | 0 | **0** |
+
+- Fünf der 14 sind Fuchs und Nerz, meist keine geschützten Arten; das ist vertretbar.
+- Neun bleiben: Vorderlader, Hirschfänger, Stahlhelm mit SS-Emblem, Samurai-Katana, ausgestopfter Fasan (en), Leopardenmantel (fr „manteau de fourrure en léopard“, nl „bontjas van luipaard“), Jaguarmantel (es, pt).
+- Die Null bei der alten Liste zeigt also, dass die gemeldeten Wörter ergänzt wurden, nicht dass die Liste vollständig ist. Darum ist der feste Satz die eigentliche Lösung, und er fehlt nur noch an den zwei Stellen oben.
+- „Kein Elfenbein“ löst nichts mehr aus. „Vermutlich Elfenbein, nicht Bein“, „ivory, not plastic“ und „Säbel, kein Spielzeug“ lösen weiter richtig aus.
+
+## 3. M2 mittel. Verkaufsrat in Antworten auf Fragen ohne Hinweis
+
+- Ablauf: Leopardenmantel oder Katana gesichert, weder Liste noch KI haben etwas gemeldet. Unter „Frage zum Stück“ schlägt die App selbst vor: „Wo und wie verkaufe ich das am besten?“ Antippen, die KI antwortet frei in 2 bis 8 Sätzen, auch mit Verkaufswegen, und die Antwort lässt sich teilen. Der feste Satz steht dort nicht.
+- Häufigkeit: Die Frage ist einer der Vorschläge und liegt für Erben nahe. Besonders betroffen sind ältere Stücke, die vor dem neuen KI-Feld gesichert wurden.
+- Bremse: Die Anweisung verbietet der KI Verkaufsrat, wenn sie das Stück selbst als heikel meldet, ausdrücklich auch in der Antwort. Ob sie das zuverlässig tut, ist nicht geprüft.
+- **Dazu geht eine Meldung verloren:** Die KI schickt mit jeder Antwort auch `clarify_before_sale` zurück. Die App wirft das Feld weg (AskSheet, `send()`). Die KI kann also in der Antwort „erst bei der Behörde fragen“ schreiben, und direkt daneben steht weiter der Anzeigentext.
+- Lösung: `VerkaufHinweis()` fest ins Fragen-Blatt, über das Eingabefeld oder unter jede Antwort. Und eine neue Gruppe aus der Antwort beim Stück ergänzen, dann erscheint der Hinweis dort von selbst.
+- Test: Antwort mit `weapon` zu einem Stück ohne Hinweis; danach ist `Klaerung.fuer(find)` nicht leer.
+
+## 4. Aufheben, k2 bis k5, alte Daten
+
+| Punkt | Ergebnis |
+|---|---|
+| Aufheben | bestanden. „Trifft nicht zu“ oder „Habe nachgefragt“, auch vor dem Sichern; die Antwort wandert ins Stück. Verkaufswege, Anzeige und Kaufrat kommen zurück, klein bleibt „Hinweis aufgehoben“ mit „Zurücknehmen“ |
+| Wiederkommen | bestanden mit Rest k2. Eine neue Gruppe bringt den Hinweis zurück, die alte bleibt aufgehoben |
+| Nach dem Aufheben kein falsches „behalten“ | bestanden, „nennt für dieses Stück keinen Verkaufsweg“ |
+| k2 Andere Benutzerinhalte | bestanden, Datei gelesen |
+| k3 Auktionshaus | bestanden, auch der Gutachter-Hinweis bei Möbeln |
+| k4 Personen in der Sicherung | bestanden, werden gezählt |
+| k5 Währung beim Möbel-Beispiel | bestanden |
+| Alte Daten | bestanden (gelesen). Neues Feld mit leerem Startwert, in alten Sicherungen darf es fehlen |
+
+## 5. Neue kleine Mängel
+
+| Nr. | Ablauf | Lösung und Test |
+|---|---|---|
+| k1 | Im frischen Ergebnis öffnen die eBay-Zeile und der Menüpunkt die Verkäufe ohne den Satz. Er steht drei Zeilen tiefer im zugeklappten „So verkaufen“. Es ist ein Preisvergleich, kein Verkaufsrat | Satz unter die eBay-Zeile setzen |
+| k2 | Aufgehoben bleibt aufgehoben, auch wenn „Neu einschätzen“ oder eine eigene Angabe dieselbe Gruppe neu belegt. Beispiel: „Trifft nicht zu“ beim Schildpatt-Imitat, später „Griff aus Elfenbein“ eingetragen: kein Hinweis. Selten | Bei neuer Einschätzung und geänderten Angaben die Antwort „Trifft nicht zu“ löschen. Test |
+| k3 | „Bronze-Lampe im römischen Stil“ und „Ikone der Popkultur“ lösen den Hinweis aus. Mit einem Tipp aufhebbar | „im Stil“ ausnehmen |
+| k4 | Die neun übersehenen Beispiele aus Abschnitt 2 | Wörter ergänzen, ohne Eile |
+
+## 6. Tests, Sprachen, Oberfläche
+
+- Geänderte alte Erwartungen: Datenschutz-Datei (drei statt zwei Angaben), Leitfaden (fünf statt vier Abschnitte), beschädigte Sicherung (Personen zählen mit), vier statt drei Gruppen im Proxy. Alle strenger oder passend, keine abgeschwächt, keiner entfernt.
+- Proxy-Tests selbst ausgeführt: 97, 0 rot. `check_strings.py`: „Übersetzungen OK“.
+- Neue Texte in 8 Sprachen gelesen: Sinn stimmt, nirgends „erlaubt“ oder „verboten“.
+- Ansichten gelesen, alle Aufrufe passen zu den neuen Angaben, kein Typfehler gefunden. Alle Swift-Dateien ohne Schreibfehler eingelesen.
+- Kern unverändert. **Verlorene Funktionen:** keine.
+
+## 7. Vor dem Hochladen, nicht prüfbar
+
+- Lauf 52206619331 muss grün sein, sonst gilt dieses Urteil nicht. Der Prüfzweig hat denselben App-Stand (Unterschied nur Lauf-Dateien und App-Liste).
+- Rezepte `antique` und `furniture` veröffentlichen, bevor die App hochgeht.
+- In App Store Connect Geräte-Kennung und „Andere Benutzerinhalte“ angeben. Angaben zum Verantwortlichen fehlen weiter (Inhaber).
+- Güte der KI bei heiklen Stücken, Übernahme vorhandener Daten auf einem iPhone, Kauf, Kamera.
+- Wartet auf Fotos: Hinweis mit zwei Knöpfen (auch größte Schrift, längste Sprache), aufgehobener Hinweis, fester Satz an den sieben Stellen.
