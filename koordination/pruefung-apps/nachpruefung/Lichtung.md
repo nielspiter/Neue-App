@@ -453,3 +453,50 @@ Frischer Prüfer, nichts gebaut. Nur Funktion, keine Design-Noten. Geprüft `a38
 ## 6. Nicht prüfbar
 
 Seitenwahl mit VoiceOver und Wischen am Gerät, echter Kauf, Texterkennung mit echten Screenshots, Mitteilungen, iCloud, begrenzter Zugriff, Tempo bei großer Mediathek. **Weiter offen, braucht Inhaber:** Name, Anschrift und E-Mail in privacy.html und support.html.
+
+# 28.12., Nachbesserung Lauf 3
+
+Derselbe Prüfer wie „Funktion nach Lauf 3“, nichts gebaut. Geprüft `872417c3d` gegen `a388330cb` (ein Commit), nur die Änderungen.
+
+**Urteil: Funktion bestanden, sobald der Bau mit Xcode grün ist.** M1 ist behoben, S1 bis S4 im Kern auch. Neu sind nur kleine Punkte (R1 bis R3); dazu T1, ein wackliger Test, der den Mac-Lauf rot machen kann.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| M1 „bleiben“ zeigt nur, was bleibt | bestanden | StartView `newest`. Frische Serie aus 6 Bildern: gezeigt werden nur das beste und die zwei freien. 20 000 Zufallsbestände mit Serien, Kopien, Tickets, alten und ungelesenen Screenshots, Vorgemerktem und Verschontem: kein Bild zugleich „bleibt“ und Vorschlag. In 1104 davon bleibt nichts zu zeigen, dann entfällt der Block samt Überschrift |
+| S1 Schalter „Monatssaldo“ | bestanden im Code, Rest R2 | MeView: Prüfung bei jedem Wechsel auf „Ich“ und bei jeder Rückkehr. Sie schaltet nur aus, nie ein. Preise lädt der Kern nur nach, wenn noch keine da sind |
+| S2 nur Verschontes übrig | bestanden | `reviewed`, `testOnlySparedCopiesMeansNothingToDo`; der Bereich bleibt über eine Zeile erreichbar, „zum Prüfen“ zählt nur Unsicheres |
+| S3 seltene Datumsformen | bestanden, Folge R1 | alle genannten Sätze geschützt |
+| S4 zwei Erklärungen | bestanden | `help.pull`, `help.estimate` in 8 Sprachen, auf der Hilfeseite benutzt |
+| Tests | nicht abgeschwächt | 200 → 204. `testEmptyAreaShowsTwoRowsOfPhotos` ist durch zwei strengere Tests ersetzt |
+| Unter Linux gerechnet | 181 Prüfungen (mit eigenen), 175 grün | dieselben sechs roten wie zuvor, sie scheitern am Nachbau; zeitweise dazu T1 |
+| Bau mit Xcode | **offen** | Lauf 52192180031 wurde abgebrochen, ohne Ergebnis. Lauf 52194056041 (App-Code gleich `872417c3d`) wartete noch, ebenso der Fotolauf 52192178693 |
+
+## Neue Punkte
+
+### R1 (klein): S3 verschont jetzt auch Altes ohne künftiges Datum
+- **Ablauf:** Ein Wort aus der Liste vor einer Zahl von 27 bis 55 gilt als Jahr 2027 bis 2055. Betroffen sind nachgerechnet „Zimmer 28“, „Hotel Post Zimmer 42“, „Zimt 50 g“, „Winter 35 €“, „Sommer 30 Grad“, „Fall 40% off“, „Anfang 45 Minuten“, „Mi 28. Mai“ und „Mi 30. April“. Auch „Läuft seit 3 Jahren“ und „valid Sun 18 Mon 19“ werden verschont.
+- **Folge:** Solche Screenshots stehen nie unter „Alte Screenshots“. Eine Bordkarte mit „Mi 28. Oktober 2026“ steht auch nicht mehr unter „Abgelaufen“, dieselbe mit „Do 29. Oktober 2026“ schon. Es wird zu wenig vorgeschlagen, nie zu viel. „Vignette 24“, „Sommer 24“, „Kapitel 28“ und „Akku 45 %“ bleiben richtig alt.
+- **Ursache:** ExpiryParser:447: `mi` ist auch Mittwoch, `zim\p{L}+` trifft „Zimmer“ und „Zimt“, das Jahr darf 30 Jahre voraus liegen, Einheiten danach sind erlaubt.
+- **Lösung:** `mi` streichen; statt `zim\p{L}+` nur „zima“, „zimy“, „zimą“, „zimie“; bei diesen Wörtern höchstens 10 Jahre voraus; nicht vor €, $, %, Grad, Minuten, Gramm, Zentimeter; „Mon“ nur mit Punkt oder direkt bei Garantie.
+- **Test:** diese Sätze in die Gegenprobe von `testFutureDateIsNeverAnOldScreenshot`; die Bordkarte vom Mittwoch steht unter „Abgelaufen“.
+
+### R2 (klein): Erstes Einschalten des „Monatssaldo“ kann sich mit der neuen Prüfung überschneiden
+- **Ablauf:** Schalter an, iOS fragt nach Mitteilungen, „Erlauben“. Die Rückkehr aus dieser Frage startet die Prüfung aus S1. Läuft sie, bevor die Erinnerung eingetragen ist, stellt sie den Schalter auf „aus“, obwohl die Erinnerung danach geplant ist. Im Normalfall ist das Eintragen schneller. Aus dem Code geschlossen, nicht gesehen.
+- **Ursache:** MeView:118-125 setzt den Schalter nach Erfolg nicht noch einmal.
+- **Lösung:** nach Erfolg `reminderOn = on` setzen und nicht prüfen, solange das Einschalten läuft.
+- **Test:** Einschalten mit verzögertem Eintragen, dazwischen prüfen: Schalter bleibt „ein“.
+
+### R3 (klein): Alte Zwischendatei fehlt in der Aufräumliste
+- `ReadingCache.version` ist jetzt 7, in PhotoSource:397 fehlt aber `durchsicht-v2-6.plist`. Auf einem Gerät mit der vorigen Fassung bliebe sie nach „Alle Daten löschen“ liegen, samt erkannter Titelzeilen. Betrifft nur Testgeräte, die App ist nicht veröffentlicht.
+- **Lösung:** Namen ergänzen. **Test:** für jede frühere Nummer der Lese-Fassung steht die Datei in der Liste.
+
+### T1: `testResetLeavesOnlyTheFreeCounter` ist zeitweise rot: Fehler im Test, nicht in der App
+- **Befund:** in 20 Läufen 12-mal rot, immer nur Zeile 328 (`ReportArchive.load()` ist nicht leer). Gefunden wird der Bericht eines **anderen** Tests (Bilder „a1“ …, dieser Test hat „a“ und „b“).
+- **Ursache:** Frühere Tests löschen über einen eigenen `LibraryStore`. Der speichert danach verzögert im Hintergrund (LibraryStore:638 und 455) in dieselbe Datei im gemeinsamen Zwischenspeicher. Kommt das Speichern erst nach dem Zurücksetzen dieses Tests an, ist die Datei wieder da.
+- **Warum die App nicht betroffen ist:** Dort gibt es nur einen Speicher. Läuft bei „Alle Daten löschen“ noch ein Speichern, erkennt `remember` das am geänderten `epoch` und löscht die Datei wieder.
+- **Folge:** Der Nachbau macht es häufiger, möglich ist es auch auf dem Mac. Ein roter Lauf nur mit dieser Zeile ist kein App-Fehler.
+- **Lösung:** `remember` nur mit der echten Mediathek speichern lassen oder den Tests einen eigenen Ordner geben; die Prüfung auf Zeile 328 bleibt.
+
+## Nicht prüfbar
+
+Bau und Bedien-Tests auf dem Mac, neue Fotos, Verhalten der Mitteilungsfrage am Gerät (R2).
