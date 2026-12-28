@@ -46,10 +46,38 @@ Prüflauf 52263935546, Ergebnis offen. Er ersetzt 52261071285, dessen App-Bau no
 
 **Eigene Entscheidungen**
 - Eine ältere Sicherung mit „Nichts davon“ nimmt „trifft zu“ nicht weg. Wer es ändern will, tut das von Hand.
-- Wer nach „Nichts davon“ das Angebot ablehnt und später selbst neu berechnet, bekommt die höhere Stufe, wie bei direkter Angabe.
-- „Angaben ändern“ und „Neu berechnen“ ersetzen wie bisher auch ein eigenes Ziel.
+- (Überholt durch N8: „Nein, so lassen“ gilt auch nach jeder späteren Rechnung.)
+- (Überholt durch N8, siehe unten: Ein eigenes Ziel wird nicht mehr ersetzt.)
 - Im Schutzfall und zahlenarm steht der vorgeschlagene Wert nicht dabei.
 - Mitteilungen nennen kein Eiweißziel; dort war nichts zu ändern. Der Wochen-Abgleich übernimmt das Eiweiß aus dem Plan.
 
 **Geprüft:** Rechen-Dateien unter Linux übersetzt und 11 der 14 neuen Tests dort ausgeführt, mit einfachem Ersatz für XCTest, Kern-Altersprüfung, Verbrauch und einige Nebenteile: 2580 Vergleiche, 0 Fehler. Dabei fiel auf, dass das Angebot die Eiweiß-Vorliebe nicht beachtete; behoben. Texte: Übersetzungen OK. Syntax der geänderten Dateien ohne Fehler.
 **Nicht geprüft:** Bau auf iOS, Ansichten, Widget- und Uhr-Test, Text-Test, T3 und T4 (brauchen den Mac), Aussehen des neuen Hinweises, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
+
+# Nachtrag: Selbst gesetzte Tagesziele (N8), Eiweiß-Vorliebe in alten Plänen (N9)
+
+App-Zweig: `e73ead15d200fe10cec4a4f6fec0bc669f902064`
+Prüfzweig `claude/pruef-gainplate6`: `e3f8254b9813c1df7512a1b2fde5e8be33b6f671`
+Prüflauf 52271892023, voller Fotosatz 52271897500, beide Ergebnisse offen. Abgebrochen, weil der App-Bau noch nicht begonnen hatte: 52263935546 und der Fotolauf 52260941011 (alter Stand). Neue Fotos, weil sich Sichtbares ändert.
+
+| Punkt | Lösung | Test |
+|---|---|---|
+| N8, eigene Ziele | `OwnTargets` merkt sich im Plan je Wert, was selbst gesetzt ist (Kalorien, Eiweiß, Fett, Kohlenhydrate). „Angaben ändern“, „Neu berechnen“, der Fragebogen, der Beginn des Körperumbaus und das Nachrücken in den Sollbereich auf „Heute“ lassen es stehen | 60, 100 und 160 g; 400 Zufallsabläufe mit je 14 Schritten |
+| N8, Frage | Weicht der Vorschlag ab, stehen beide Zahlen mit „Mein Ziel behalten“ und „Vorschlag übernehmen“ da: beim Neuberechnen im Ergebnis, sonst auf den Ziel-Seiten, bei den Angaben und auf dem Plan | Übernehmen setzt genau die gezeigte Zahl |
+| N8, ohne Änderung | Gleiche Angaben: keine neue Rechnung, eigener Satz | beide Seiten |
+| N8, Antworten | „Mein Ziel behalten“ und „Nein, so lassen“ gelten auch danach | `testKeepingAnswersLast` |
+| N8, Texte | `gp302.footer` und „Begrüßung noch einmal“ in acht Sprachen berichtigt; das Ergebnis zeigt das Eiweiß | Text- und Quellen-Test |
+| N9 | Gespeicherte Vorliebe zählt bei alten Plänen mit: 78 kg, „eher mehr“, „trifft zu“ bleibt 156 g | `testOlderRecompPlanReadsTheProteinPreference` |
+
+**Eigene Entscheidungen**
+- Alte Pläne haben keinen Merker. Was von der Rechnung abweicht, gilt als selbst gesetzt. Im Zweifel fragt die App einmal zu viel.
+- Ein übernommener Wochen-Abgleich gilt als eigene Wahl.
+- Ein Phasenwechsel ändert die Kalorien weiter, zeigt aber jetzt überall vorher beide Zahlen (nicht im Schutzfall). Eiweiß und Fett bleiben.
+- Ausnahme: Schutzregeln heben ein zu niedriges Kalorienziel weiter mit Meldung an.
+- Kohlenhydrate bekommen keine eigene Frage. Wer einen anderen Vorschlag übernimmt, verschiebt sie als Ausgleich, auch selbst gesetzte.
+- Das eigene Tempo zählt jetzt auch beim Neuberechnen in die Kalorien. Vorher rechnete die Seite mit dem Standard-Tempo.
+- Im Schutzfall und zahlenarm fragt die App ohne Zahlen.
+
+**Geprüft:** Rechen-Dateien unter Linux übersetzt, mit einfachem Ersatz für XCTest und einige Nebenteile. 19 der 23 Tests aus `Nachpruefung28EiweissTests` ausgeführt: 9163 Vergleiche, 0 Fehler. Dazu 18 bestehende Tests zu „Angaben ändern“ und „Neu berechnen“: 17 ohne Fehler, einer scheiterte nur, weil er Quelldateien liest, die in der Probe fehlen. Übersetzungen OK, Syntax der geänderten Dateien ohne Fehler.
+**Geänderte alte Tests:** `testOlderPlanWithoutMarksIsLoweredToo` legt den alten Plan jetzt mit seinen Antworten in den Speicher, wie in der App. `Z2Gp0345StartTests` sucht die neue Zeile, prüft aber dieselbe Reihenfolge.
+**Nicht geprüft:** Bau auf iOS, alle Ansichten und ihr Aussehen, Text- und Quellen-Tests, übrige Tests der App, Übersetzungen durch Muttersprachler. Kein Rezept zu veröffentlichen.
