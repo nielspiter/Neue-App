@@ -23,6 +23,8 @@ struct CatchResultView: View {
     let isDemo: Bool
     /// Kamera oder Mediathek: Nur bei der Kamera sind Zeit, Ort und Wetter von jetzt richtig.
     var origin: PhotoOrigin = .camera
+    /// Aufnahmezeit eines Kamerafotos; `nil` = eben.
+    var shotTime: ShotClock.Time?
     let onRetake: () -> Void
     /// Schließen; `true`, wenn der Fang gespeichert wurde.
     let onDone: (Bool) -> Void
@@ -362,7 +364,7 @@ struct CatchResultView: View {
                 .padding(.top, large ? 0 : 8)
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
             entryRow
-            if origin != .camera { whenRow }
+            if origin != .camera || !moment.isHere { whenRow }
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, 16)
             if !released, !clear {
@@ -378,7 +380,7 @@ struct CatchResultView: View {
         }
     }
 
-    /// Nur bei einem Foto aus der Mediathek: Tag und Uhrzeit des Fangs, änderbar, und woher sie stammen.
+    /// Nur bei einem Foto aus der Mediathek oder einem später ausgewerteten: Tag und Uhrzeit des Fangs, änderbar, und woher sie stammen.
     private var whenRow: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { editsWhen.toggle() } } label: {
@@ -389,6 +391,7 @@ struct CatchResultView: View {
             .buttonStyle(.plain)
             .accessibilityHint(T("water.at.change"))
             if moment.source == .photo { quiet(photoPlace == nil ? T("when.photo") : T("when.photo.place"), 13) }
+            if origin == .camera, !moment.isOpen { quiet(T("when.placeUnknown"), 13) }
             if editsWhen {
                 DatePicker(T("detail.date"), selection: Binding(get: { now }, set: { moment = CatchMoment(date: $0, source: .user) }),
                            in: ...max(FangClock.now, now))
@@ -525,9 +528,9 @@ struct CatchResultView: View {
         prepared = true
         let profile = AnglerProfile(answers: OnboardingStore.load())
         region = profile.region
-        if let known = CatchMoment.known(origin, now: FangClock.now) { moment = known } else { asksWhen = true }
+        if let known = CatchMoment.known(origin, now: FangClock.now, shot: shotTime) { moment = known } else { asksWhen = true }
         // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
-        if origin == .camera { water = defaultWater }
+        if moment.isHere { water = defaultWater }
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
         released = !clear
         prepareShot()
@@ -595,7 +598,7 @@ struct CatchResultView: View {
             saveFailed = true
             return
         }
-        if withWeather, moment.isHere {
+        if withWeather, moment.isHere(at: FangClock.now) {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
                 try? context.save()

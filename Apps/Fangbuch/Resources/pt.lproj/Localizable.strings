@@ -591,7 +591,7 @@
 "scan.library" = "Foto da fototeca";
 "scan.library.failed" = "Não foi possível carregar a foto. Escolhe outra.";
 "when.title" = "Quando apanhaste o peixe?";
-"when.why" = "A foto vem da tua fototeca e não indica quando foi tirada. O dia decide o defeso e as tuas horas de picada.";
+"when.why" = "Não sabemos quando esta foto foi tirada. O dia decide o período de defeso e as horas de atividade.";
 "when.now" = "Agora mesmo, aqui";
 "when.apply" = "Usar esta hora";
 "when.photo" = "Hora obtida da foto";
@@ -602,3 +602,5 @@
 "records.bait.tie" = "Os teus iscos mais bem-sucedidos até agora, empatados: %@.";
 "manual.fromPhoto" = "Registar à mão";
 "manual.fromPhoto.hint" = "Não há identificação para esta foto. Escolhe tu a espécie e verás o que diz a tabela.";
+"when.placeUnknown" = "Não sabemos onde a foto foi tirada. Indica tu as águas; o tempo podes acrescentar mais tarde na captura.";
+"scan.tip.more" = "Uma segunda foto, por exemplo da fita métrica? Toca em «Mais fotografias» antes de disparar.";

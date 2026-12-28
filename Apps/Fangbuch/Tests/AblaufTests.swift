@@ -233,6 +233,78 @@ final class AblaufTests: XCTestCase {
         XCTAssertFalse(VerdictText.isClear(other, length: .measured(70)))
     }
 
+    /// Foto am See ohne Netz, eingetragen erst abends zuhause: Zeit von der Aufnahme, Gewässer, Ort und Wetter bleiben offen.
+    func testLateEntryKeepsTheTimeOfTheShot() {
+        let shotAt = day(30, 4, 2027), home = shotAt.addingTimeInterval(20 * 3600)
+        let clock = ShotClock(), capture = UUID()
+        clock.analysisStarts(shotAt)
+        XCTAssertEqual(clock.time(of: capture), .at(shotAt))
+        // „Noch einmal versuchen“ mit demselben Foto ändert die Aufnahmezeit nicht.
+        clock.analysisStarts(home)
+        XCTAssertEqual(clock.time(of: capture), .at(shotAt))
+
+        let late = ManualStart(image: shot(), note: "", origin: .camera, now: home, shot: clock.time(of: capture))
+        XCTAssertEqual(late.date, shotAt, "Schonzeit vom Fangtag, auch wenn sie inzwischen vorbei ist")
+        XCTAssertFalse(late.isHere, "kein Ort und kein Wetter von zuhause")
+        XCTAssertFalse(late.asksWhen)
+        XCTAssertEqual(CatchMoment.known(.camera, now: home, shot: .at(shotAt)), CatchMoment(date: shotAt, source: .earlier))
+
+        let soon = ManualStart(image: shot(), note: "", origin: .camera, now: shotAt.addingTimeInterval(120), shot: .at(shotAt))
+        XCTAssertEqual(soon.date, shotAt)
+        XCTAssertTrue(soon.isHere)
+        // Am See geöffnet, zuhause gesichert.
+        let open = CatchMoment(date: shotAt, source: .camera)
+        XCTAssertTrue(open.isHere(at: shotAt.addingTimeInterval(120)))
+        XCTAssertFalse(open.isHere(at: home))
+    }
+
+    /// Während der Auswertung in den Hintergrund: Kurz danach zählt die erste Zeit, nach langer Pause fragt die App.
+    func testUnknownShotTimeIsAsked() {
+        let shotAt = day(1, 7, 2027)
+        let short = ShotClock()
+        short.analysisStarts(shotAt)
+        short.leftApp()
+        short.analysisStarts(shotAt.addingTimeInterval(60))
+        XCTAssertEqual(short.time(of: UUID()), .at(shotAt))
+        // Das nächste Foto hat wieder seine eigene Zeit.
+        let next = shotAt.addingTimeInterval(3600)
+        short.leftApp()
+        short.analysisStarts(next)
+        XCTAssertEqual(short.time(of: UUID()), .at(next))
+
+        let long = ShotClock()
+        long.analysisStarts(shotAt)
+        long.leftApp()
+        long.analysisStarts(next)
+        let unsure = long.time(of: UUID())
+        XCTAssertEqual(unsure, .unsure)
+        XCTAssertNil(CatchMoment.known(.camera, now: next, shot: unsure))
+        let start = ManualStart(image: shot(), note: "", origin: .camera, now: next, shot: unsure)
+        XCTAssertTrue(start.asksWhen)
+        XCTAssertFalse(start.isHere)
+        XCTAssertFalse(ManualEntryView.canSave(.pike, photoLoading: false, asksWhen: start.asksWhen))
+    }
+
+    /// Der Tipp nennt den Knopf für das Maßband-Foto genau so, wie er in der Kamera heißt.
+    func testTipNamesTheButtonForMorePhotos() throws {
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let tip = try XCTUnwrap(Bundle(path: path)).localizedString(forKey: "scan.tip.more", value: "", table: nil)
+            CoreText.apply(language: language)
+            XCTAssertTrue(tip.contains(CoreText.current("capture.moreShots")), "\(language): \(tip)")
+        }
+        CoreText.apply(language: nil)
+        XCTAssertTrue(AppRecipe.scanConfig(profile: AnglerProfile(region: .by)).tips.contains(T("scan.tip.more")))
+    }
+
+    /// Jede Auswertung meldet ihren Beginn.
+    func testScanReportsItsStart() {
+        var starts = 0
+        let config = AppRecipe.scanConfig(profile: AnglerProfile(region: .by), onStart: { starts += 1 })
+        _ = config.context()
+        XCTAssertEqual(starts, 1)
+    }
+
     /// Kamera, Auslöser, Speichern: Nach dem ersten Foto beginnt die Auswertung, die Zusatzfotos bleiben möglich.
     func testFirstShotStartsTheAnalysis() {
         let config = AppRecipe.scanConfig(profile: AnglerProfile(region: .by))

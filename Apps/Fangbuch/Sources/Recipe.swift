@@ -117,11 +117,12 @@ enum AppRecipe {
     }
 
     /// `onLibrary`: eigener Weg zur Mediathek, der die Aufnahmezeit des Fotos behält.
-    static func scanConfig(profile: AnglerProfile, onLibrary: (() -> Void)? = nil) -> ScanFlowConfig {
+    /// `onStart`: jede Auswertung beginnt damit (für die Aufnahmezeit, `ShotClock`).
+    static func scanConfig(profile: AnglerProfile, onLibrary: (() -> Void)? = nil, onStart: @escaping () -> Void = {}) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             // Das Maßband zuerst: Ohne es gibt es keine Länge.
-            tips: [T("scan.tip.2"), T("scan.tip.1"), T("scan.tip.3"), T("scan.tip.privacy")],
+            tips: [T("scan.tip.2"), T("scan.tip.more"), T("scan.tip.1"), T("scan.tip.3"), T("scan.tip.privacy")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
@@ -132,7 +133,10 @@ enum AppRecipe {
             // ein unscharfes Bild, ein Netzfehler oder ein Foto ohne Fisch zählt nicht.
             autoAnalyzeAfterFirstShot: true,
             alternateEntry: onLibrary.map { AlternateEntry(title: T("scan.library"), action: $0) },
-            context: { profile.context() }
+            context: {
+                onStart()
+                return profile.context()
+            }
         )
     }
 

@@ -16,8 +16,8 @@ struct ManualStart: Identifiable {
     let asksWhen: Bool
     let note: String
 
-    init(image: UIImage, note: String, origin: PhotoOrigin, now: Date) {
-        let known = CatchMoment.known(origin, now: now)
+    init(image: UIImage, note: String, origin: PhotoOrigin, now: Date, shot: ShotClock.Time? = nil) {
+        let known = CatchMoment.known(origin, now: now, shot: shot)
         photo = ImagePrep.thumbnailJPEG(image)
         if case .library(let read) = origin { stamp = read } else { stamp = nil }
         date = known?.date ?? now
@@ -58,6 +58,8 @@ struct ManualEntryView: View {
     @State private var asksWhen = false
     /// Nur ein Fang von eben bekommt Standort und Wetter von jetzt; ein Foto aus der Mediathek erst nach „Gerade eben, hier“.
     @State private var isHere = true
+    /// Seit wann das gilt. Wer erst viel später sichert, ist nicht mehr dort.
+    @State private var hereSince = FangClock.now
     @State private var pickingSpecies = false
     @State private var editingEntry = false
     /// Datum und Foto aufgeklappt, direkt unter ihrer Zeile.
@@ -113,6 +115,8 @@ struct ManualEntryView: View {
                 date = answer.date
                 dateTouched = true
                 isHere = answer.isHere
+                hereSince = answer.date
+                if answer.isHere, water.isEmpty { water = defaultWater }
             }
         }
         .sheet(isPresented: $editingEntry) { EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note) }
@@ -222,6 +226,13 @@ struct ManualEntryView: View {
             FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48) { FangChange(word: T("water.at.change")) }
         }
         .buttonStyle(.plain)
+        if start != nil, !isHere, !asksWhen, stamp?.place == nil {
+            Text(T("when.placeUnknown"))
+                .font(FangStyle.font(13))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 6)
+        }
         Button { withAnimation(.easeInOut(duration: 0.2)) { showsExtras.toggle() } } label: {
             FangRow(title: CatchTable.whenText(date, calendar: clock), minHeight: 48, ruled: false) {
                 HStack(spacing: 6) {
@@ -277,6 +288,9 @@ struct ManualEntryView: View {
             stamp = start.stamp
             date = start.date
             isHere = start.isHere
+            hereSince = start.date
+            // Das zuletzt benutzte Gewässer passt nur zu einem Fang von eben.
+            if !start.isHere { water = "" }
             asksWhen = start.asksWhen
             note = start.note
             showsExtras = true
@@ -331,7 +345,7 @@ struct ManualEntryView: View {
             saveFailed = true
             return
         }
-        if isHere {
+        if isHere, CatchMoment.isNow(hereSince, FangClock.now) {
             Task { @MainActor in
                 await CatchWeather.attach(to: item, in: context)
                 try? context.save()

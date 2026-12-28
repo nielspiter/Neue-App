@@ -591,7 +591,7 @@
 "scan.library" = "Foto aus der Mediathek";
 "scan.library.failed" = "Das Foto ließ sich nicht laden. Bitte wähle ein anderes.";
 "when.title" = "Wann hast du den Fisch gefangen?";
-"when.why" = "Das Foto kommt aus der Mediathek und nennt keine Aufnahmezeit. Der Tag entscheidet über Schonzeit und Beißzeit.";
+"when.why" = "Wann dieses Foto entstand, wissen wir nicht. Der Tag entscheidet über Schonzeit und Beißzeit.";
 "when.now" = "Gerade eben, hier";
 "when.apply" = "Diese Zeit nehmen";
 "when.photo" = "Zeit aus dem Foto";
@@ -602,3 +602,5 @@
 "records.bait.tie" = "Deine fängigsten Köder bisher, gleichauf: %@.";
 "manual.fromPhoto" = "Von Hand eintragen";
 "manual.fromPhoto.hint" = "Zu diesem Foto gibt es keine Bestimmung. Wähle die Art selbst, dann steht hier, was die Tabelle dazu sagt.";
+"when.placeUnknown" = "Wo das Foto entstand, wissen wir nicht. Trag das Gewässer selbst ein; das Wetter kannst du später im Fang ergänzen.";
+"scan.tip.more" = "Zweites Foto, zum Beispiel vom Maßband? Tippe vor dem Auslösen auf „Weitere Fotos“.";

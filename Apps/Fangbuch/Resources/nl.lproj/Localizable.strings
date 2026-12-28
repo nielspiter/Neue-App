@@ -591,7 +591,7 @@
 "scan.library" = "Foto uit bibliotheek";
 "scan.library.failed" = "De foto kon niet worden geladen. Kies een andere.";
 "when.title" = "Wanneer heb je de vis gevangen?";
-"when.why" = "De foto komt uit je bibliotheek en noemt geen opnametijd. De dag bepaalt de gesloten tijd en je bijttijden.";
+"when.why" = "We weten niet wanneer deze foto is gemaakt. De dag bepaalt de gesloten tijd en de bijttijden.";
 "when.now" = "Zojuist, hier";
 "when.apply" = "Deze tijd gebruiken";
 "when.photo" = "Tijd uit de foto";
@@ -602,3 +602,5 @@
 "records.bait.tie" = "Je succesvolste azen tot nu toe, gelijk: %@.";
 "manual.fromPhoto" = "Met de hand noteren";
 "manual.fromPhoto.hint" = "Voor deze foto is er geen determinatie. Kies zelf de soort, dan zie je wat de tabel erover zegt.";
+"when.placeUnknown" = "We weten niet waar de foto is gemaakt. Vul het water zelf in; het weer kun je later bij de vangst aanvullen.";
+"scan.tip.more" = "Een tweede foto, bijvoorbeeld van het meetlint? Tik op ‘Meer foto's’ voordat je afdrukt.";

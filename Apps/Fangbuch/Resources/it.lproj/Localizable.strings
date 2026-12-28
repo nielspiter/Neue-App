@@ -591,7 +591,7 @@
 "scan.library" = "Foto dalla libreria";
 "scan.library.failed" = "Impossibile caricare la foto. Scegline un'altra.";
 "when.title" = "Quando hai preso il pesce?";
-"when.why" = "La foto viene dalla tua libreria e non indica quando è stata scattata. Il giorno decide il periodo di divieto e i tuoi orari di abboccata.";
+"when.why" = "Non sappiamo quando è stata scattata questa foto. Il giorno decide il periodo di divieto e gli orari di abboccata.";
 "when.now" = "Proprio ora, qui";
 "when.apply" = "Usa questo orario";
 "when.photo" = "Orario dalla foto";
@@ -602,3 +602,5 @@
 "records.bait.tie" = "Le tue esche di maggior successo finora, alla pari: %@.";
 "manual.fromPhoto" = "Registra a mano";
 "manual.fromPhoto.hint" = "Per questa foto non c'è un'identificazione. Scegli tu la specie e vedrai cosa dice la tabella.";
+"when.placeUnknown" = "Non sappiamo dove è stata scattata la foto. Inserisci tu le acque; il meteo puoi aggiungerlo dopo nella cattura.";
+"scan.tip.more" = "Una seconda foto, per esempio del metro? Tocca «Altre foto» prima di scattare.";
