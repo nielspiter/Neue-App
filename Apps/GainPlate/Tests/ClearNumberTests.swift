@@ -20,7 +20,8 @@ final class ClearNumberTests: XCTestCase {
         for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let url = app.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
             let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)
-            for key in ["fat.question", "fat.none", "astra1.result.eatenTitle", "help3.question.title", "paywall.b.range", "log.ai.tip3"] {
+            for key in ["fat.question", "fat.none", "astra1.result.eatenTitle", "help3.question.title", "paywall.b.range", "log.ai.tip3",
+                        "gp376.items.title"] {
                 let text: String = table[key] ?? ""
                 XCTAssertFalse(text.isEmpty, "\(language) \(key)")
                 XCTAssertFalse(text.contains("?") || text.contains("¿"), "\(language) \(key): \(text)")

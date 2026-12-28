@@ -214,7 +214,7 @@ verschiedenen Anbietern; welche davon die bekannte App ist, ist hier **nicht bel
 | Thema | Cal AI (öffentlich) | Beleg | Was wir anders betonen |
 |---|---|---|---|
 | Untertitel | „Food & Macro Counter“ laut Suchtreffer | nur Suchtreffer, Seite nicht geöffnet: nicht sicher belegt | „Kalorienzähler mit Foto-KI“ / „Calorie counter with photo AI“: sagt, was die App tut |
-| Kernversprechen | Foto in Sekunden, Kalorien und Makros | Suchtreffer (`stufe2-vorschlaege.md`) | Foto mit einer Zahl „ca.“, Hinweis auf ein Viertel bis ein Drittel Abweichung, Rückfrage statt geratener Zahl |
+| Kernversprechen | Foto in Sekunden, Kalorien und Makros | Suchtreffer (`stufe2-vorschlaege.md`) | Foto mit einer Zahl „ca.“, Hinweis auf ein Viertel bis ein Drittel Abweichung, keine Rückfrage (Inhaber 28.12.2026) |
 | Genauigkeit | Anbieter nennt etwa 90 Prozent | Suchtreffer (`stufe2-vorschlaege.md`), Seite nicht geöffnet | keine Prozentzahl, nur „geschätzt, nicht gewogen“ |
 | Zielgruppe | Ziele Halten, Gewicht verlieren, Muskelaufbau; laut `SOLL.md` vor allem aufs Verlieren ausgerichtet | Suchtreffer und `SOLL.md` Abschnitt 2 | Aufbauen, Halten, Körperumbau; nur Erwachsene; kein Ziel nach unten beworben |
 | Bezahlung | Abo; Analyse-Ergebnisse nur mit Abo; Preise je Land verschieden; ein Nutzer beklagt fehlende Testzeit | Suchtreffer, **nicht belegt** (Zahlen nicht prüfbar, nicht übernommen) | 14 Tage gratis testen, Tagesgrenze offen genannt, Eintragen ohne KI für immer gratis, Eingetragenes bleibt nach Abo-Ende lesbar |
@@ -244,7 +244,7 @@ Quellen (nur Suchtreffer, Seiten nicht abrufbar):
    Premium liegt (`weeklyAdjust`); vor dem Einreichen klären.
 5. **Preis-Widerspruch:** `APP.md` nennt 30,99 € im Jahr, `SOLL.md` („Abgleich mit der Cal-AI-Aufnahme“) 31,99 €. Der Text
    nennt keine Preise; trotzdem vor dem Einreichen klären.
-6. **„Teller aufwerten“, Rückfrage beim Foto, Etikett lesen:** im Code der neuen Oberfläche bzw. im Kern-Ablauf vorhanden,
+6. **„Teller aufwerten“, Etikett lesen:** im Code der neuen Oberfläche bzw. im Kern-Ablauf vorhanden,
    aber nur beim Durchklick sicher bestätigt; beim nächsten Fotolauf mit ansehen.
 7. **Stichwörter DE** liegen genau an der Grenze (100 Bytes). Bei Änderungen „bulk“ oder „halten“ als Erstes streichen.
 8. **„Neu in dieser Version“:** nur bei einem Update nötig. Ist die Stufe-2-Fassung die erste im App Store, entfällt es.

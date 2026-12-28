@@ -5968,7 +5968,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Back";
 "gp376.items.add" = "Add ingredient";
-"gp376.items.title" = "Are the amounts right?";
+"gp376.items.title" = "Adjust amounts";
 "gp376.items.count" = "%d ingredients found";
 "gp376.items.count.one" = "1 ingredient found";
 "gp376.items.exclude" = "Didn’t eat this ingredient";

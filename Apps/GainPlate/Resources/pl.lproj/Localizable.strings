@@ -5969,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Wstecz";
 "gp376.items.add" = "Dodaj składnik";
-"gp376.items.title" = "Czy ilości się zgadzają?";
+"gp376.items.title" = "Zmień ilości";
 "gp376.items.count" = "Rozpoznane składniki: %d";
 "gp376.items.count.one" = "Rozpoznany składnik: 1";
 "gp376.items.exclude" = "Ten składnik został na talerzu";

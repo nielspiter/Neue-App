@@ -266,7 +266,7 @@ Reihenfolge ist ein Vorschlag; der Inhaber bestätigt sie. Für alle Sätze gilt
 ### Satz „Aufbauen“ (Standard, 10)
 
 1. `1-fragebogen`: Einstieg mit Beispiel-Ergebnis und „ca.“
-2. `4-ergebnis`: Foto-Ergebnis „ca. 750 kcal“ mit Hinweis und Rückfrage zum Öl
+2. `4-ergebnis`: Foto-Ergebnis „ca. 750 kcal“ mit Hinweis (keine Rückfrage, Inhaber 28.12.2026)
 3. `11a-heute`: Heute mit Tagesziel
 4. `2-plan`: Plan aus dem Fragebogen
 5. `15d-training-oben-drauf`: Trainingstage mit Zuschlag

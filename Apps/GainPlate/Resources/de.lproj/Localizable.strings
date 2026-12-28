@@ -5969,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Zurück";
 "gp376.items.add" = "Zutat ergänzen";
-"gp376.items.title" = "Stimmen die Mengen?";
+"gp376.items.title" = "Mengen anpassen";
 "gp376.items.count" = "%d Zutaten erkannt";
 "gp376.items.count.one" = "1 Zutat erkannt";
 "gp376.items.exclude" = "Diese Zutat nicht gegessen";

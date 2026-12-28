@@ -5969,7 +5969,7 @@
 /* GP-0376: Neunbau (Zutaten, Zielbereich, Fortschritt, Bezahlseite) */
 "gp376.items.back" = "Voltar";
 "gp376.items.add" = "Juntar ingrediente";
-"gp376.items.title" = "As quantidades estão certas?";
+"gp376.items.title" = "Ajustar quantidades";
 "gp376.items.count" = "%d ingredientes reconhecidos";
 "gp376.items.count.one" = "1 ingrediente reconhecido";
 "gp376.items.exclude" = "Não comi este ingrediente";
