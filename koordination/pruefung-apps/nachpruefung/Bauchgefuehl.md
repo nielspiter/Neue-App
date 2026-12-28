@@ -250,3 +250,74 @@ Embryotox (Charité), Bumps (UKTIS), CRAT und MotherToBaby bestätigt die Suche 
 - Echte Antworten der KI; die Zahlen in U5 beruhen auf nachgestellten Tellern. Die geänderte KI-Anleitung ist noch nicht veröffentlicht.
 - Seiten von BZfE und BfR sind von hier gesperrt.
 - **Wartet auf Fotos:** „Nicht sicher“, Hinweis zu Medikamenten in Suche und Ergebnis, Schalter unter „Ich“, Ende mit laufendem Abo, Mitteilung auf dem Sperrbildschirm.
+
+# 28.12., Funktion nach Runde 2
+
+Gleicher Nachprüfer, nichts gebaut. Stand `219008af76ac302346f9ee64a20b0b0fe5e048fd` gegen `6edfd2e13418bc38f19b49e4c9487586e384389c`. Geprüft: U1 bis U6, K10 bis K12, geänderte Tests, neue Fehler. Tabelle, Wortschatz, Ampel und Heilmittel aus dem Original-Quelltext unter Linux übersetzt und nachgerechnet, ohne iPhone. Bei allen Rechnungen gilt der ungünstige Fall: **Die KI meldet immer „ok“.** Pfade unter `Apps/Bauchgefuehl/Sources/`.
+
+| Prüflauf (Prüfzweig `2bee0fa14618e162603f42246032aeb8ec260363`) | Stand beim Schreiben |
+|---|---|
+| 52218376770 (Tests) | **offen**: Übersetzungen und Proxy grün, Kern-Tests übersprungen, „App bauen“ wartet noch |
+| 52218374928 (Fotos) | **offen**: Bau wartet noch |
+
+**Urteil: Die Sicherheit ist bestanden, kein schwerer Mangel.** Acht von neun Punkten sind behoben. U5 ist deutlich besser, liegt aber noch knapp über der Schwelle (mittel). Dazu fünf kleine Punkte. App-Tests und Ansichten sind bis zum Lauf nur gelesen.
+
+## 1. Alte Punkte
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| U1 zusammengesetzte Wörter | bestanden | alle 16 Beispiele aus Lauf 1 rot oder mit Frage. 4.888 Kunstwörter (26 heikle Wörter mit allen Endungen aus `forms`, 12 Vorsilben, Zusätzen in 7 Sprachen): 12 „Passt“, alle sachlich vertretbar (Tomatentatar, Tomatencarpaccio, Kaffeekuchen, Austernsoße, Muschelnudeln). `KnownFoods.risks`, `resolve` (KnownFoods:71, 107) |
+| U2 Sauce tartare, veganer Käse | bestanden | 10 Namen in mehreren Sprachen, alle mit Frage; nur Einträge mit „passt“ dienen als Quelle für „Passt“ |
+| U3 Vitamine verdecken Rot | bestanden | Energydrink und Leberwurst rot, Cornflakes „Passt“ |
+| U4 lange Etiketten | bestanden, Rest K13 | siehe Teil 4 |
+| U5 zu oft „Nicht sicher“ | **teilweise, bleibt mittel** | siehe Teil 3 |
+| U6 Dotter-Frage bei Packungen | bestanden | Kekse, Eiernudeln, Mayonnaise im Glas ohne Frage; „Eier“ selbst und Aioli fragen weiter oder sind rot |
+| K10 Mittel | bestanden | alle neun und „Ibuprofin“ erkannt |
+| K11 Geflügel, Hackbällchen | bestanden | Frage nach dem Garen; „nicht ganz durchgegart“ gilt nicht als gar |
+| K12 Kartoffelsalat | bestanden | „Selbst gemacht oder aus der frisch geöffneten Packung, und immer gekühlt?“ |
+
+## 2. Eigene Listen, vor dem Lesen der Wortlisten geschrieben
+
+| Liste | Rot | Frage | Nicht sicher / gelb | kein Urteil | „Passt“ |
+|---|---|---|---|---|---|
+| 218 heikle Namen, 8 Sprachen und Marken | 49 | 38 | 128 | 2 | **1** (Melonenstücke geschnitten, K14) |
+| dieselben als Gericht, KI nennt nur Brot, Butter, Tomaten | 49 | 120 | 46 | 2 | **1** (dasselbe) |
+| 16 heikle Etiketten | 6 | 2 | 7 | 0 | **1** (Fenchel, K15) |
+| 99 harmlose Namen | 0 | 5 | 13 | 0 | 81 |
+| 24 harmlose Teller | 0 | 6 | 3 | 0 | 15 |
+| 12 harmlose Etiketten | 0 | 1 | 5 | 0 | 6 |
+
+Kein falsches „Passt“ bei Rohem, Rohmilch, Leber, Quecksilber-Fisch, Alkohol, Koffein oder Sprossen. Die 222 heiklen Namen aus Lauf 1: 0 „Passt“.
+
+## 3. U5, mittel: Rest bei „Nicht sicher“
+- **Gemessen, nie „Passt“:** 21 von 135 aus den Listen oben (16 %). Zweite Reihe mit 25 weiteren Tellern und 24 Etiketten, erst nach dem Lesen des Codes geschrieben: 5 von 49 (10 %). Zusammen 26 von 184, **rund 14 von 100**. Die Teller aus Lauf 1: 5 von 70 (vorher 35). Die Zutaten habe ich geschrieben, es sind keine echten KI-Antworten.
+- **Fehlende Alltagswörter:** Hähnchenfleisch, Weizentortilla, Kochwurst, Rindergulasch, Sauerbraten, Dönerfleisch, Nudelplatten, Leinöl, Schokoladenglasur, Kresse. Auf Etiketten: Vollkornweizenmehl, Vollkornroggenmehl, Kohlensäure, Carnaubawachs, „Sonnenblume“, „i. Tr.“, „powder“. Als Namen: Risotto, Pizza, Quiche, Flammkuchen, Maultaschen, Lasagne, Trockenpflaumen, stilles Wasser, Limonade.
+- **Folge:** ungefährlich, aber der Rat „Frag deine Hebamme“ bei Gulasch nutzt sich ab.
+- **Lösung:** diese Wörter ergänzen; Fleischwörter mit der Garfrage, nicht als „Passt“. Bei „Pizza“ oder „Lasagne“ ohne Zutaten ist „Nicht sicher“ vertretbar.
+- **Test:** meine Beispiele in `FoodLists.swift` aufnehmen, Grenze höchstens 10 % ohne Antwort. Heikle Listen bleiben bei 0.
+
+## 4. Die drei Fragen aus dem Auftrag
+- **„Ist nur das drin, was in der Liste steht?“** Verständlich, auch in den sieben Übersetzungen. Ohne Antwort nie „Passt“, bei „nein“ bleibt es gelb. Nicht zu oft: 2 von 24, 0 von 25 und 2 von 70 Tellern (etwa 3 %). Schwäche siehe K16.
+- **Abgeschnittene Etiketten mit dem alten KI-Dienst (400 Zeichen):** Ja, der Nutzer sieht es. Überschrift „Nicht alles geprüft“, Text „Die Liste ist zu lang, ich habe nur den Anfang geprüft …“, keine Gratis-Prüfung verbraucht, nie „Passt“. Auch ohne „…“ ab 380 Zeichen ohne Schlusspunkt. Ist noch eine Frage offen, kommt zuerst die Frage, der Hinweis erst nach der Antwort.
+- **Ansichten:** Geändert sind nur zwei Zeilen (FoodResultView:400, RootView:63). Kein Typfehler gefunden, das Muster `a < b, c > (…)` kommt in den Änderungen nicht vor. In der Linux-Übersetzung lief der Rechenteil fehlerfrei durch, die Ansichten sind darin nicht enthalten.
+
+## 5. Kleine Punkte
+| ID | Mangel | Lösung und Test |
+|---|---|---|
+| K13 | Eine **vollständige** Liste mit 380 bis 420 Zeichen ohne Schlusspunkt gilt als gekürzt: „Die Liste ist zu lang“ stimmt dann nicht. Vorsichtig, nicht gefährlich | nach Veröffentlichung des Rezepts (1.500 Zeichen) die Grenze 400 aus `labelLimits` streichen |
+| K14 | „Melonenstücke geschnitten“, „Geschnittene Melone“, „Fruit cup“, „Mango geschnitten“, „Wassermelone in Stücken“: „Passt“, obwohl die Tabelle bei geschnittenem Obst fragt (`cutfruit`, Lexicon:164). Nur wenn auch die KI nichts meldet | Obstname mit „geschnitten, Stücke, Würfel, cup, cut“ gehört zu `cutfruit`; Test mit diesen fünf Namen ohne Antwort nie `ok` |
+| K15 | Fencheltee ist rot, seine Zutaten sind es nicht. Heißt die Packung „Kräutertee“ und nennt „Fenchel, Anis, Kümmel“: „In üblichen Mengen in Ordnung“, gegen die eigene Tabelle. Heißt sie „Tee“: „Nicht sicher“. „Passt“ nur, wenn die KI den Fenchel gar nicht als Zutat nennt. Die KI-Anleitung stuft ihn selbst als „avoid“ ein, darum klein | Tee im Namen und Fenchel in Zutat oder Etikett ergibt `fenneltea`; Test mit „Tee“, „Kräutertee“, „Stilltee“ |
+| K16 | 84 der 218 heiklen Namen kennt die Tabelle nicht; nennt die KI dazu nur Harmloses, hängt alles an der Titelfrage. Ein „ja“ ergibt „Passt“, zum Beispiel bei Spaghetti Carbonara mit „Spaghetti, Sahnesoße, Kochschinken“ | Carbonara, Jägermeister, Rumtopf, Irish Coffee, Feuerzangenbowle, Schwarzwälder Kirschtorte, Mousse, Hai, Marlin, Unagi, Vitello tonnato, Cambozola, pochiertes Ei als Einträge aufnehmen; Test: nie `ok` durch die Titelfrage |
+| K17 | Tiramisu ohne Namen: Gericht „Dessert im Glas“ mit Mascarpone, Löffelbiskuit, Kakaopulver ergibt „Passt“ ohne Frage nach rohem Ei. Selten, die KI müsste das Gericht nicht erkennen | Mascarpone und Löffelbiskuit zusammen lösen die Ei-Frage aus |
+
+## 6. Geänderte Tests, verlorene Funktionen
+- `VorpruefungTests`: „Sauce tartare“ und „Veganer Camembert“ jetzt gelb mit Frage statt „Passt“. **Richtig**, die alte Erwartung war sachlich falsch.
+- `NachpruefungTests`: „Käse“ in acht Sprachen jetzt gelb mit Frage statt unbekannt, „nein“ ergibt Rot. **Richtig**, nicht abgeschwächt: ohne Antwort weiter nie „Passt“.
+- Neue Tests (`NachpruefungZweiTests`, `FoodLists`) decken U1 bis U6 und K10 bis K12 ab. Die Kunstwörter laufen dort nur in jeder 13. Kombination; meine Rechnung oben deckt eine eigene, größere Auswahl ab.
+- Keine Funktion verloren. `check_strings.py`: Übersetzungen in Ordnung; neue Fragen und Hinweise in allen acht Sprachen gelesen, sinngleich.
+
+## 7. Nicht prüfbar
+- Ergebnis der beiden Läufe oben. Echte Antworten der KI. Das geänderte Rezept (1.500 Zeichen) ist nicht veröffentlicht.
+- Seiten von BfR und BZfE sind von hier gesperrt; die Tabelle für die Fachperson habe ich fachlich nicht abgenommen.
+- Offen wie bisher: NP8 (Angaben des Inhabers), K9 (Kauf-Test).
+- **Wartet auf Fotos:** „Nicht alles geprüft“, Titelfrage, Käse- und Salatfrage im Ergebnis.
