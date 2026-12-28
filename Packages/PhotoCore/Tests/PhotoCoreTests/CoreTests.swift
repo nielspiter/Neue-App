@@ -497,7 +497,12 @@ final class RedactionTests: XCTestCase {
             "Classes: 7a, 7b", "Dates: 01.02.", "Apellidos: García", "Apellido: García", "Alumnos: Ana, Luis", "Alumnas: Ana, Eva", "Alunos: Rita, Rui", "Élèves : Léa, Paul", "Prénoms : Léa, Paul",
             "Leerlingen: Daan, Sem", "Schülerinnen: Lena, Mia", "Schülern: Lena", "Familienname Beispiel", "Familienname: Beispiel", "Schülername Lena", "Schülername", "Schülernamen: Lena, Max",
             "Surname Smith", "Surname", "Voornaam Daan", "Voornaam: Daan", "Achternaam Jansen", "Achternaam", "Nombre y apellidos: Ana García", "Nom et prénom : Léa Martin", "Nome e cognome: Rita Rossi",
-            "Dein Vorname Lena", "Vor- und Familienname Beispiel", "Geburtsdatum 01.02.2015", "Abgabedatum: 3. Mai", "Schulklasse 7b", "Klassenarbeit Lena Beispiel 7b", "Klassenlehrer: Frau Muster"
+            "Dein Vorname Lena", "Vor- und Familienname Beispiel", "Geburtsdatum 01.02.2015", "Abgabedatum: 3. Mai", "Schulklasse 7b", "Klassenarbeit Lena Beispiel 7b", "Klassenlehrer: Frau Muster",
+            "Zuname: Muster", "Zuname Muster", "Zuname", "Vor- und Zuname: Mia Muster", "Vor-/Zuname: Mia Muster", "Vor- u. Zuname Mia Muster", "Zu- und Vorname: Muster Mia",
+            "Namen der Gruppe: Mia, Ben", "Namen aller Gruppenmitglieder: Lena, Max", "Names of group members: Tom, Ann", "Prénoms des élèves : Léa, Tom",
+            "Namen lena, max", "Leerlingen daan en eva", "Alumnos ana y luis",
+            "Klassenarbeit Nr. 1 Mia Muster 7b", "Klassenarbeit von Mia Muster", "Klassenbuch-Nr. 12 Mia Muster",
+            "Schülernummer 4711", "Schülernr. 12", "Leerlingnummer 12345"
         ]
         XCTAssertEqual(school.filter { !covered([$0], schoolFields).contains($0) }, [])
         let letters = [
@@ -541,6 +546,32 @@ final class RedactionTests: XCTestCase {
             XCTAssertFalse(isCovered(box(0.1, 0.14, 0.2), [("Datum", box(0.1, 0.1, 0.1)), (text, box(0.1, 0.14, 0.2))]), text)
         }
         XCTAssertFalse(isCovered(box(0.1, 0.14, 0.2), [("Name: Lena", box(0.1, 0.1, 0.2)), ("Brüche kürzen", box(0.1, 0.14, 0.2))]))
+    }
+
+    /// Unter einem leeren Feld wird nur schwarz, was ein Eintrag sein kann, und nur so breit wie die Zeile.
+    func testOnlyAnEntryBelowAnEmptyFieldIsCovered() {
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: 0.03) }
+        func bars(_ label: String, _ below: [(String, CGRect)]) -> [CGRect] {
+            Redaction.rects(from: [(label, box(0.1, 0.1, 0.1))] + below, config: RedactionConfig(keywords: schoolFields + ["zuname"]))
+        }
+        for text in ["3+4=7", "3 + 4 =", "12 · 3", "Bruchrechnen", "Die Eiszeit", "120,00 Euro", "45 €"] {
+            for label in ["Name:", "Datum:"] {
+                XCTAssertEqual(bars(label, [(text, box(0.1, 0.14, 0.2))]).count, 1, text)
+            }
+        }
+        for text in ["Mia", "mia muster", "Muster, Mia", "Das Gupta", "La Rosa", "De Vries", "7b", "3.5.2026", "3/5", "12-03-2026", "+43 660 000", "*04.05.1961"] {
+            let entry = box(0.1, 0.14, 0.2)
+            let found = bars("Name:", [(text, entry)])
+            XCTAssertTrue(found.contains { Redaction.covers($0, entry) }, text)
+            // Rechts daneben bleibt das Blatt lesbar.
+            XCTAssertFalse(found.contains { $0.minY > 0.12 && $0.maxX > 0.35 }, text)
+        }
+        // Vor- und Nachname als zwei erkannte Zeilen, die linke etwas tiefer; der Betrag daneben bleibt frei.
+        let first = box(0.1, 0.145, 0.1), last = box(0.22, 0.14, 0.15), amount = box(0.6, 0.14, 0.2)
+        let found = bars("Name:", [("Mia", first), ("Muster", last), ("120,00 Euro", amount)])
+        XCTAssertTrue(found.contains { Redaction.covers($0, first) })
+        XCTAssertTrue(found.contains { Redaction.covers($0, last) })
+        XCTAssertFalse(found.contains { $0.minY > 0.12 && $0.intersects(amount) })
     }
 
     func testApplyDrawsBlackAndKeepsSize() throws {
