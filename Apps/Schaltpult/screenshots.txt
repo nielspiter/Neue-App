@@ -61,7 +61,6 @@
 28-adresse -shotStage 2 -seedDemo YES -shotState address
 28a-adresse-getippt -shotStage 2 -seedDemo YES -shotState address,typed
 28b-adresse-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotState address,typed,noaccess
-29-marke -shotStage 0 -shotQuestion 1
 30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
 30a-kamera -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES
 30b-kamera-gross -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -130,7 +129,6 @@
 58-gross-ich -shotStage 2 -seedDemo YES -startPage me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 59-gross-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 60-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-60a-gross-marke -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 61-gross-pult-pl -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (pl) -AppleLocale pl_PL
 62-gross-pult-fr -shotStage 2 -seedDemo YES -shotState roku -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (fr) -AppleLocale fr_FR
 # Kleines iPhone (375 × 667, als Ausschnitt auf dem großen Bildschirm)
@@ -146,7 +144,6 @@
 68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
 68e-klein-tastatur-zu -shotStage 2 -seedDemo YES -startPage keyboard -shotState closed -shotSmall YES
 68a-klein-apps -shotStage 2 -seedDemo YES -startPage apps -shotSmall YES
-68b-klein-marke -shotStage 0 -shotQuestion 1 -shotSmall YES
 68f-klein-begruessung -shotStage 0 -shotSmall YES
 68d-klein-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two -shotSmall YES
 68c-klein-pruefung-zugriff -shotStage 2 -seedDemo YES -startPage check -shotState roku,noallow,open -shotSmall YES
@@ -181,7 +178,6 @@
 82j-320-ausgeschaltet-gross -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82c-320-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568
 82d-320-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two,ard -shotFrame 320x568
-82e-320-marke -shotStage 0 -shotQuestion 1 -shotFrame 320x568
 82k-320-begruessung -shotStage 0 -shotFrame 320x568
 82l-320-begruessung-gross -shotStage 0 -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82f-320-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568

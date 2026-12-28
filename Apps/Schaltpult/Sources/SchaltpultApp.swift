@@ -56,6 +56,7 @@ struct SchaltpultApp: App {
 
 /// Einstellungen der App (nur lokal).
 enum Prefs {
+    /// Antwort auf die frühere Frage nach der Marke; „Alle Daten löschen“ entfernt sie weiterhin.
     static let brandKey = "schaltpult.brand"
     static let favouritesKey = "schaltpult.favourites"
     /// Gehört dem Kern (`CoreRootStage`): So bleibt der Einstieg für alle erledigt, die ihn schon hinter sich haben.

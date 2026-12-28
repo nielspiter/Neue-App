@@ -575,7 +575,7 @@ struct LabelResultView: View {
     }
 }
 
-/// „Marke selbst wählen“: dieselben Marken wie in der Begrüßung. Danach sucht Zapuno im WLAN, diese Marke zuerst.
+/// „Marke selbst wählen“: alle Marken, die Zapuno steuert. Danach sucht Zapuno im WLAN, diese Marke zuerst.
 struct BrandPick: View {
     let onBack: () -> Void
     let onChoice: (TVBrand?) -> Void

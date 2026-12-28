@@ -84,6 +84,8 @@ final class LGWirkungTests: XCTestCase {
         for _ in 0..<6 { try await c.send(.volumeUp) }
         try await c.send(.right)
         try await warte { tv.received.contains { $0.contains("name:RIGHT") } }
+        for key in TVKey.winds { try await c.send(key) }
+        try await warte { tv.received.contains { $0.contains("name:REWIND") } && tv.received.contains { $0.contains("name:FASTFORWARD") } }
         XCTAssertEqual(tv.received.filter { $0.contains("volumeUp") }.count, 6)
         let v = try await c.volume()
         XCTAssertEqual(v, TVVolume(level: 21, max: 100))
@@ -169,6 +171,16 @@ final class HTTPWirkungTests: XCTestCase {
         try await c.type("a1")
         XCTAssertEqual(tv.received.map { $0.trimmingCharacters(in: .whitespaces) },
                        ["POST /keypress/Home", "POST /keypress/InputHDMI1", "POST /keypress/Lit_a", "POST /keypress/Lit_1"])
+    }
+
+    /// FM1: Ein Tipp auf Zurück- oder Vorspulen ist genau ein Befehl am Fernseher.
+    func testSpulenKommtAn() async throws {
+        let tv = try FakeTV(.http { _, _ in (200, "") })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let c = RokuClient(device: TVDevice(name: "t", brand: .roku, host: "localhost"), base: "http://localhost:\(port)")
+        for key in TVKey.winds { try await c.send(key) }
+        XCTAssertEqual(tv.received.map { $0.trimmingCharacters(in: .whitespaces) }, ["POST /keypress/Rev", "POST /keypress/Fwd"])
     }
 
     /// Eine Taste von vorhin (App lag im Hintergrund) wird auch beim zweiten Versuch nicht mehr gesendet.

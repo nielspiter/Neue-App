@@ -219,7 +219,6 @@
 "check.done" = "Ir al mando";
 "welcome.hello" = "Hola";
 "welcome.brands" = "Para Samsung, LG, Roku, Sony, Philips y Google TV";
-"q.counter" = "%1$d de %2$d";
 "q.price" = "Zapuno Completo: %1$@ una sola vez o %2$@ al año. Antes no se cobra nada.";
 "q.price.open" = "Verá el precio de Zapuno Completo antes de que se cobre nada.";
 "plus.per.once" = "una sola vez";
@@ -268,7 +267,6 @@
 "ds.device.5" = "También en el llavero: un identificador aleatorio contra abusos y el número de comprobaciones gratis usadas. «Borrar todos los datos» elimina el identificador. El número se conserva aunque borre la app.";
 "tv.turnOn" = "Enciéndalo en el televisor";
 "tv.moment" = "Un momento";
-"q.brand.google" = "p. ej., muchos TCL y Xiaomi";
 "tafel.turnOn" = "Por favor, enciéndalo en el televisor";
 "tafel.hold" = "Mantener pulsado";
 "label.tip" = "La etiqueta está detrás del televisor; si no llega a ella, fotografíe el mando antiguo.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "La etiqueta no sale entera. Fotografíela completa.";
 "label.unread.other_side" = "Los datos no están en este lado. Fotografíe el otro.";
 "label.unread.other" = "En la foto no se ve ninguna etiqueta. Está detrás del televisor.";
+"key.rewind" = "Rebobinar";
+"key.forward" = "Avanzar rápido";

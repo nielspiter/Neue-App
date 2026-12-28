@@ -219,7 +219,6 @@
 "check.done" = "Zum Pult";
 "welcome.hello" = "Hallo";
 "welcome.brands" = "Für Samsung, LG, Roku, Sony, Philips und Google TV";
-"q.counter" = "%1$d von %2$d";
 "q.price" = "Zapuno Voll: %1$@ einmalig oder %2$@ pro Jahr. Vorher wird nichts abgebucht.";
 "q.price.open" = "Den Preis für Zapuno Voll sehen Sie, bevor irgendetwas abgebucht wird.";
 "plus.per.once" = "einmalig";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Ebenfalls im Schlüsselbund: eine zufällige Kennung gegen Missbrauch und die Zahl Ihrer benutzten Gratis-Prüfungen. „Alle Daten löschen“ entfernt die Kennung. Die Zahl bleibt, auch wenn Sie die App löschen.";
 "tv.turnOn" = "Am Fernseher einschalten";
 "tv.moment" = "Einen Moment";
-"q.brand.google" = "z. B. viele Geräte von TCL und Xiaomi";
 "tafel.turnOn" = "Bitte am Fernseher einschalten";
 "tafel.hold" = "Gedrückt halten";
 "label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "Das Schild ist nicht ganz im Bild. Fotografieren Sie es ganz.";
 "label.unread.other_side" = "Auf dieser Seite fehlen die Angaben. Fotografieren Sie die andere.";
 "label.unread.other" = "Auf dem Foto ist kein Typenschild zu erkennen. Es ist hinten am Fernseher.";
+"key.rewind" = "Zurückspulen";
+"key.forward" = "Vorspulen";

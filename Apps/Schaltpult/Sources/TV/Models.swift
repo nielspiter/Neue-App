@@ -60,6 +60,19 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     /// Schaltet EIN Befehl zwischen Abspielen und Anhalten um? Samsung, LG und Sony kennen dafür zwei getrennte Befehle;
     /// Zapuno weiß nie, was gerade läuft, und zeigt dort darum zwei Tasten.
     var playToggles: Bool { [.roku, .philips, .androidTV, .demo].contains(self) }
+    /// Kennt die Marke Befehle zum Zurück- und Vorspulen? Sonst gibt es die beiden Tasten dort nicht.
+    var canWind: Bool { TVKey.winds.allSatisfy(knows) }
+    private func knows(_ key: TVKey) -> Bool {
+        switch self {
+        case .samsung: Keymap.samsung(key) != nil
+        case .lg: Keymap.lgButton(key) != nil
+        case .roku: Keymap.roku(key) != nil
+        case .sony: Keymap.sony(key) != nil
+        case .philips: Keymap.philips(key) != nil
+        case .androidTV: Keymap.androidTV(key) != nil
+        case .demo: true
+        }
+    }
     /// Nennt er auf Nachfrage den laufenden Sender?
     var tellsStation: Bool { [.lg, .sony, .philips, .demo].contains(self) }
     /// Meldet er seine Lautstärke? Dann hält die Ton-Säule den Platz für den Pegel immer frei.
@@ -89,6 +102,7 @@ enum TVKey: String, Codable, CaseIterable, Identifiable {
     case digit0, digit1, digit2, digit3, digit4, digit5, digit6, digit7, digit8, digit9
     var id: String { rawValue }
 
+    static let winds: [TVKey] = [.rewind, .forward]
     /// Farbtasten (Videotext, Mediatheken/HbbTV). Roku hat keine.
     static let colors: [TVKey] = [.red, .green, .yellow, .blue]
     static let digits: [TVKey] = [.digit0, .digit1, .digit2, .digit3, .digit4, .digit5, .digit6, .digit7, .digit8, .digit9]

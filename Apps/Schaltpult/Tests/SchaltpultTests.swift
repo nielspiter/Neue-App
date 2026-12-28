@@ -20,6 +20,18 @@ final class TVLogicTests: XCTestCase {
         }
     }
 
+    /// FM1: Spulen gibt es nur, wo die Marke beide Befehle kennt.
+    func testSpulenHatJeMarkeSeinenBefehl() {
+        XCTAssertEqual(TVKey.winds.map(Keymap.samsung), ["KEY_REWIND", "KEY_FF"])
+        XCTAssertEqual(TVKey.winds.map(Keymap.roku), ["Rev", "Fwd"])
+        XCTAssertEqual(TVKey.winds.map(Keymap.lgButton), ["REWIND", "FASTFORWARD"])
+        XCTAssertEqual(TVKey.winds.map(Keymap.sony), ["AAAAAgAAAJcAAAAbAw==", "AAAAAgAAAJcAAAAcAw=="])
+        for b in TVBrand.allCases { XCTAssertTrue(b.canWind, b.rawValue) }
+        // Ohne Befehl keine Taste.
+        let ohne = KeyPlan.keys(toggles: true, winds: false).map(\.0)
+        XCTAssertTrue(Set(ohne).isDisjoint(with: TVKey.winds))
+    }
+
     func testSamsungURLAndMessages() {
         let u = SamsungClient.url(host: "192.168.178.40", token: "123")!.absoluteString
         XCTAssertTrue(u.hasPrefix("wss://192.168.178.40:8002/api/v2/channels/samsung.remote.control?name="))

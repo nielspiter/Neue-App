@@ -219,7 +219,6 @@
 "check.done" = "Do pilota";
 "welcome.hello" = "Cześć";
 "welcome.brands" = "Dla Samsung, LG, Roku, Sony, Philips i Google TV";
-"q.counter" = "%1$d z %2$d";
 "q.price" = "Zapuno Pełny: %1$@ jednorazowo lub %2$@ rocznie. Wcześniej nic nie pobieramy.";
 "q.price.open" = "Cenę Zapuno Pełny zobaczą Państwo, zanim cokolwiek zostanie pobrane.";
 "plus.per.once" = "jednorazowo";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Również w pęku kluczy: losowy identyfikator przeciw nadużyciom i liczba wykorzystanych bezpłatnych sprawdzeń. „Usuń wszystkie dane” usuwa identyfikator. Liczba pozostaje, nawet po usunięciu aplikacji.";
 "tv.turnOn" = "Proszę włączyć na telewizorze";
 "tv.moment" = "Chwileczkę";
-"q.brand.google" = "np. wiele modeli TCL i Xiaomi";
 "tafel.turnOn" = "Proszę włączyć na telewizorze";
 "tafel.hold" = "Trzymać wciśnięte";
 "label.tip" = "Tabliczka jest z tyłu telewizora; jeśli nie da się do niej dostać, sfotografuj starego pilota.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "Etykieta nie jest cała na zdjęciu. Proszę sfotografować całą.";
 "label.unread.other_side" = "Na tej stronie nie ma danych. Proszę sfotografować drugą.";
 "label.unread.other" = "Na zdjęciu nie widać tabliczki. Jest z tyłu telewizora.";
+"key.rewind" = "Przewiń do tyłu";
+"key.forward" = "Przewiń do przodu";

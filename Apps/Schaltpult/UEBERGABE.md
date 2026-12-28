@@ -24,7 +24,10 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Tastatur-Seite: öffnet mit Schreibmarke und iPhone-Tastatur (nicht bei Sony, Philips, ohne Verbindung; Google TV auf 320 × 568 und in größter
   Schrift erst mit dem Hinweis). Was darunter Platz hat, rechnet `KeyboardStage`; das Zeichen im Feld schließt die iPhone-Tastatur.
 - „Große Tasten“: Schloss vor „Sender ändern“, beim Halten füllt sich die Taste in 2 s; ein Tipp zeigt dort kurz „Gedrückt halten“. Keine Hinweiszeile mehr.
-- Preis im Einstieg: auf der Begrüßung über „Weiter“ (`WelcomePrice`), nicht mehr unter den Marken.
+- Preis im Einstieg: auf der Begrüßung über „Weiter“ (`WelcomePrice`). Seit 28.12.2026 fragt der Einstieg nicht mehr nach der Marke: Nach „Weiter“
+  sucht Zapuno sofort alle Marken; Typenschild und Adresse stehen auf der Suchseite, „Marke selbst wählen“ nach dem Foto.
+- Zurück- und Vorspulen (`TVKey.winds`): Tastatur-Seite neben Play/Pause, solange die iPhone-Tastatur zu ist; ist sie offen und läuft eine App,
+  oben neben „Ziffern“. Nur wo die Marke beide Befehle kennt (`TVBrand.canWind`). Auf dem Pult selbst ist kein freier Platz von 44 pt.
 - Typenschild: „Passt zu Zapuno“ und „Passt nicht“ nur mit Beleg, sonst „Noch nicht sicher“ mit Suche (`Guide.LabelResult.verdict`).
 - Bildschirmfoto-Argumente: `Sources/ShotArgs.swift`. Das frühere App-Symbol liegt in `store/altes-symbol/`.
 

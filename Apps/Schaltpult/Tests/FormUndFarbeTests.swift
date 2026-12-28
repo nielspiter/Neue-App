@@ -392,7 +392,7 @@ final class WortTests: XCTestCase {
         let fehler: [TVError] = [.noTV, .notReachable, .denied, .needsPairing, .unsupportedKey, .unsupportedModel, .noField, .powerOff, .timeout, .protocolError("")]
         let keys = fehler.map(\.messageKey) + AppNav.shortcuts(for: .lg).map(\.titleKey) + TVBrand.allCases.flatMap(Guide.steps)
             + ["check.wifi.off", "check.wifi.other", "check.reach.fail", "check.allow.fail", "check.allow.try", "check.try", "check.unsure", "key.sound", "check.allow.pending", "check.speed.slow",
-               "a11y.ok", "a11y.warn", "a11y.fail", "a11y.pending", "ds.device.3", "me.free", "ds.device.4", "ds.device.5", "q.brand.google", "conf.high", "conf.mid", "conf.low"]
+               "a11y.ok", "a11y.warn", "a11y.fail", "a11y.pending", "ds.device.3", "me.free", "ds.device.4", "ds.device.5", "key.rewind", "key.forward", "conf.high", "conf.mid", "conf.low"]
         for k in keys { XCTAssertNotEqual(T(k), k) }
     }
 
@@ -1260,6 +1260,24 @@ final class SucheTests: XCTestCase {
         try await warte { await c.step == nil }
         XCTAssertEqual(s.current?.name, "Küche")
         XCTAssertEqual(n.path, [], "zurück am Pult")
+    }
+
+    /// FM2: Nach der Begrüßung folgt keine Frage mehr. Die Suche kennt keine Lieblingsmarke und findet jedes Gerät.
+    func testNachDerBegruessungSuchtZapunoAlleMarken() async throws {
+        let (_, n, c) = aufbau()
+        n.expectedBrand = .sony
+        n.path = [.label]
+        IntroView.leadToSearch(n)
+        XCTAssertEqual(n.path, [], "die Suche ist die Startseite")
+        XCTAssertNil(n.expectedBrand)
+        let alle: [TVBrand] = [.samsung, .lg, .roku, .sony, .philips, .androidTV]
+        c.scan = { brand, _ in
+            TVFinder.sortFound(alle.enumerated().map { FoundTV(host: "192.0.2.\($0.offset + 10)", brand: brand ?? $0.element, name: "TV \($0.offset)", model: "") }, prefer: brand)
+        }
+        c.search()
+        try await warte(3) { await c.phase == .found }
+        XCTAssertEqual(c.found.map(\.brand), alle)
+        c.stopSearch()
     }
 
     /// Der erste Treffer steht da, während die Suche weiterläuft; spätere kommen darunter.

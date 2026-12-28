@@ -219,7 +219,6 @@
 "check.done" = "Vers la télécommande";
 "welcome.hello" = "Bonjour";
 "welcome.brands" = "Pour Samsung, LG, Roku, Sony, Philips et Google TV";
-"q.counter" = "%1$d sur %2$d";
 "q.price" = "Zapuno Complet : %1$@ une seule fois ou %2$@ par an. Rien n’est prélevé avant.";
 "q.price.open" = "Vous verrez le prix de Zapuno Complet avant tout prélèvement.";
 "plus.per.once" = "une seule fois";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Également dans le trousseau : un identifiant aléatoire contre les abus et le nombre de vérifications gratuites utilisées. « Supprimer toutes les données » efface l’identifiant. Le nombre reste, même si vous supprimez l’app.";
 "tv.turnOn" = "Allumez-le sur le téléviseur";
 "tv.moment" = "Un instant";
-"q.brand.google" = "p. ex. beaucoup de TCL et de Xiaomi";
 "tafel.turnOn" = "Veuillez l’allumer sur le téléviseur";
 "tafel.hold" = "Maintenir appuyé";
 "label.tip" = "L’étiquette est au dos du téléviseur ; si elle est inaccessible, photographiez l’ancienne télécommande.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "L’étiquette n’est pas entière. Photographiez-la en entier.";
 "label.unread.other_side" = "Les indications ne sont pas de ce côté. Photographiez l’autre.";
 "label.unread.other" = "Aucune étiquette n’est visible sur la photo. Elle est au dos du téléviseur.";
+"key.rewind" = "Retour rapide";
+"key.forward" = "Avance rapide";

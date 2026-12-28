@@ -219,7 +219,6 @@
 "check.done" = "To the remote";
 "welcome.hello" = "Hello";
 "welcome.brands" = "For Samsung, LG, Roku, Sony, Philips and Google TV";
-"q.counter" = "%1$d of %2$d";
 "q.price" = "Zapuno Full: %1$@ once or %2$@ per year. Nothing is charged before that.";
 "q.price.open" = "You will see the Zapuno Full price before anything is charged.";
 "plus.per.once" = "once";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Also in the keychain: a random ID to prevent abuse and the number of free checks you have used. “Delete all data” removes the ID. The number stays, even if you delete the app.";
 "tv.turnOn" = "Turn it on at the TV";
 "tv.moment" = "One moment";
-"q.brand.google" = "e.g. many TVs from TCL and Xiaomi";
 "tafel.turnOn" = "Please turn it on at the TV";
 "tafel.hold" = "Press and hold";
 "label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "The label isn’t fully in the picture. Take a photo of all of it.";
 "label.unread.other_side" = "The details aren’t on this side. Take a photo of the other one.";
 "label.unread.other" = "There is no rating label in the photo. It is on the back of the TV.";
+"key.rewind" = "Rewind";
+"key.forward" = "Fast forward";

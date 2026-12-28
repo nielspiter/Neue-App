@@ -63,8 +63,17 @@ struct KeyboardView: View {
     /// Zapuno weiß nicht, was gerade läuft, und behauptet es auch nicht.
     private var keys: KeyPlan {
         let brand = store.current?.brand
-        return KeyPlan(KeyPlan.keys(toggles: brand?.playToggles != false).map { ($0.0, $0.1, T($0.2), brand?.word($0.0) ?? T($0.2)) },
+        return KeyPlan(KeyPlan.keys(toggles: brand?.playToggles != false, winds: canWind && !isTyping).map { Self.key($0.0, $0.1, $0.2, brand) },
                        screen: Screen.size.width, large: size.isAccessibilitySize)
+    }
+
+    /// Spulen: Ist die iPhone-Tastatur offen, reicht der Platz für eine zweite Reihe nicht; läuft eine App, stehen beide dann oben.
+    private var canWind: Bool { store.current?.brand.canWind == true }
+
+    /// Die beiden Pfeile zum Spulen erklären sich ohne Wort; VoiceOver nennt sie ganz.
+    private static func key(_ key: TVKey, _ symbol: String, _ text: String, _ brand: TVBrand?) -> KeyPlan.Key {
+        if TVKey.winds.contains(key) { return (key, symbol, "", T(text)) }
+        return (key, symbol, T(text), brand?.word(key) ?? T(text))
     }
 
     /// So hoch über dem unteren Rand liegt auf dem Pult die Mitte von „Apps, Große Tasten, Tastatur“.
@@ -75,6 +84,27 @@ struct KeyboardView: View {
 
     /// Solange eine App läuft, liegt auf dem Pult „Pause“ an der Stelle von „Ziffern“ (Roku: „Info“). Dann ist die Taste hier.
     private var moved: some View {
+        HStack(spacing: 0) {
+            info
+            Spacer(minLength: 0)
+            if canWind && isTyping {
+                wind(.rewind, "backward", "key.rewind")
+                wind(.forward, "forward", "key.forward").padding(.trailing, -12)
+            }
+        }
+    }
+
+    private func wind(_ key: TVKey, _ symbol: String, _ text: String) -> some View {
+        Button { store.press(key) } label: {
+            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.blue)
+                .frame(width: 48, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(T(text))
+        .accessibilityShowsLargeContentViewer { Label(T(text), systemImage: symbol) }
+    }
+
+    private var info: some View {
         let digits = store.current?.brand.hasDigits != false
         return Button { if digits { nav.openDigits() } else { store.press(.info) } } label: {
             HStack(spacing: Self.gap) {
@@ -285,7 +315,7 @@ struct KeyColumns {
     /// aneinander.
     static func rows(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight, large: Bool) -> [[Int]] {
         let all = Array(words.indices)
-        let isTight = width < 330 && words.count > 4
+        let isTight = (width < 330 && words.count > 4) || words.count > 5
         guard words.count > 3, isTight || KeyColumns(words, in: width, base, weight: weight).size < (large ? base * 0.9 : 13) else { return [all] }
         return [Array(all.prefix(3)), Array(all.dropFirst(3))]
     }
@@ -294,6 +324,15 @@ struct KeyColumns {
     static func thirds(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight) -> KeyColumns {
         let parts = words.flatMap { $0.split(separator: " ").map(String.init) }, one = width / 3
         return KeyColumns(size: Fit.size(parts, in: one - gap, base, least: 0.5, weight: weight), widths: [one, one, one])
+    }
+
+    /// Zwei Reihen, von denen eine vier Tasten hat: jede füllt die Breite, alle Wörter sind gleich groß.
+    static func stacked(_ rows: [[String]], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight) -> [KeyColumns] {
+        let sizes = rows.map { KeyColumns($0, in: $0.count < 3 ? width * CGFloat($0.count) / 3 : width, base, weight: weight).size }
+        return rows.map { row in
+            let columns = max(3, row.count)
+            return KeyColumns(size: sizes.min() ?? base, widths: Array(repeating: width / CGFloat(columns), count: columns))
+        }
     }
 
     private init(size: CGFloat, widths: [CGFloat]) { self.size = size; self.widths = widths }
@@ -325,10 +364,11 @@ struct KeyPlan {
     let weight: UIFont.Weight
     static func width(_ screen: CGFloat) -> CGFloat { min(screen, 440) - 32 }
 
-    /// Taste, Zeichen und Text des kurzen Worts.
-    static func keys(toggles: Bool) -> [(TVKey, String, String)] {
+    /// Taste, Zeichen und Text des kurzen Worts. `winds`: mit Zurück- und Vorspulen links und rechts von Play und Pause.
+    static func keys(toggles: Bool, winds: Bool = false) -> [(TVKey, String, String)] {
         let play: [(TVKey, String, String)] = toggles ? [(.play, "playpause", "key.playpause.short")] : [(.play, "play", "key.play.short"), (.pause, "pause", "key.pause")]
-        return [(.back, "arrow.uturn.backward", "key.back"), (.home, "house", "key.home"), (.mute, "speaker.slash", "key.mute")] + play
+        return [(.back, "arrow.uturn.backward", "key.back"), (.home, "house", "key.home"), (.mute, "speaker.slash", "key.mute")]
+            + (winds ? [(.rewind, "backward", "key.rewind")] + play + [(.forward, "forward", "key.forward")] : play)
     }
 
     init(_ keys: [Key], screen: CGFloat, large: Bool) {
@@ -337,7 +377,9 @@ struct KeyPlan {
         let words = keys.map { $0.word }, width = Self.width(screen), base: CGFloat = large ? 19 : 16, art = weight
         rows = KeyColumns.rows(words, in: width, base, weight: art, large: large)
         // Zwei Reihen: Die untere steht mittig unter der oberen.
-        looks = rows.count == 1 ? [KeyColumns(words, in: width, base, weight: art)] : rows.map { _ in KeyColumns.thirds(words, in: width, base, weight: art) }
+        if rows.count == 1 { looks = [KeyColumns(words, in: width, base, weight: art)] }
+        else if rows.contains(where: { $0.count > 3 }) { looks = KeyColumns.stacked(rows.map { $0.map { words[$0] } }, in: width, base, weight: art) }
+        else { looks = rows.map { _ in KeyColumns.thirds(words, in: width, base, weight: art) } }
     }
 
     /// Steht in dieser Reihe ein Wort in zwei Zeilen?

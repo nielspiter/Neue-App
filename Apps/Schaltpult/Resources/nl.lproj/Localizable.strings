@@ -219,7 +219,6 @@
 "check.done" = "Naar de afstandsbediening";
 "welcome.hello" = "Hallo";
 "welcome.brands" = "Voor Samsung, LG, Roku, Sony, Philips en Google TV";
-"q.counter" = "%1$d van %2$d";
 "q.price" = "Zapuno Volledig: eenmalig %1$@ of %2$@ per jaar. Vooraf wordt niets afgeschreven.";
 "q.price.open" = "U ziet de prijs van Zapuno Volledig voordat er iets wordt afgeschreven.";
 "plus.per.once" = "eenmalig";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Ook in de sleutelhanger: een willekeurige code tegen misbruik en het aantal gebruikte gratis controles. ‘Alle gegevens verwijderen’ verwijdert de code. Het aantal blijft staan, ook als u de app verwijdert.";
 "tv.turnOn" = "Zet hem aan op de tv";
 "tv.moment" = "Een moment";
-"q.brand.google" = "bijv. veel tv’s van TCL en Xiaomi";
 "tafel.turnOn" = "Zet hem alstublieft aan op de tv";
 "tafel.hold" = "Ingedrukt houden";
 "label.tip" = "Het plaatje zit achter op de tv; kunt u er niet bij, fotografeer dan de oude afstandsbediening.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "Het label staat er niet helemaal op. Maak een foto van het hele label.";
 "label.unread.other_side" = "De gegevens staan niet op deze kant. Maak een foto van de andere.";
 "label.unread.other" = "Op de foto is geen typeplaatje te zien. Het zit achter op de tv.";
+"key.rewind" = "Terugspoelen";
+"key.forward" = "Vooruitspoelen";

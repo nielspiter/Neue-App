@@ -115,7 +115,7 @@ struct SymbolKey: View {
         .buttonStyle(PressHalo())
         .accessibilityLabel(spoken ?? word)
         .accessibilityShowsLargeContentViewer {
-            if symbol == "123" { Text(word) } else { Label(word, systemImage: symbol) }
+            if symbol == "123" { Text(word) } else { Label(word.isEmpty ? spoken ?? "" : word, systemImage: symbol) }
         }
     }
 }

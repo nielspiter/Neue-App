@@ -1411,6 +1411,34 @@ final class Runde14MasseTests: XCTestCase {
         }
     }
 
+    /// FM1: Mit Zurück- und Vorspulen sind es zwei Reihen, die untere gehört dem Film. Nichts ragt hinaus, jede Taste hat 44 pt, die Wörter
+    /// werden dadurch kaum kleiner.
+    func testSpulenHatPlatz() throws {
+        XCTAssertEqual(KeyPlan.keys(toggles: true, winds: true).map(\.0), [.back, .home, .mute, .rewind, .play, .forward])
+        XCTAssertEqual(KeyPlan.keys(toggles: false, winds: true).map(\.0), [.back, .home, .mute, .rewind, .play, .pause, .forward])
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for (w, h, top) in schirme { for large in [false, true] { for toggles in [true, false] {
+                let was = "\(code) \(w)x\(h) \(large) \(toggles)", mitte = h - PultLayout(size: CGSize(width: w, height: h), safeTop: 0, large: large).rowY
+                let keys: [KeyPlan.Key] = KeyPlan.keys(toggles: toggles, winds: true).map { ($0.0, $0.1, TVKey.winds.contains($0.0) ? "" : t($0.2), "") }
+                let plan = KeyPlan(keys, screen: w, large: large)
+                XCTAssertEqual(plan.rows.map(\.count), [3, toggles ? 3 : 4], was)
+                XCTAssertEqual(Set(plan.looks.map(\.size)).count, 1, was)
+                for (row, look) in zip(plan.rows, plan.looks) {
+                    XCTAssertEqual(row.count, look.widths.count, was)
+                    XCTAssertLessThanOrEqual(look.widths.reduce(0, +), w - 32 + 0.5, was)
+                    XCTAssertGreaterThanOrEqual(look.widths.min() ?? 0, 44, was)
+                    XCTAssertGreaterThanOrEqual(look.size, large ? 15 : 13, was)
+                }
+                for mehr in [CGFloat(0), 54] {
+                    let zu = h - top - 48 - 92 - mehr, reihe = plan.height(middle: mitte), s = KeyboardStage(area: zu, row: reihe, typing: false)
+                    XCTAssertLessThanOrEqual(s.pad + KeyboardStage.gap + reihe, zu + 0.5, "\(was): nichts ragt hinaus")
+                    XCTAssertGreaterThanOrEqual(s.pad, 160, was)
+                }
+            } } }
+        }
+    }
+
     /// E2: Beim Öffnen gleich schreiben; nicht, wo die Marke keinen Text annimmt oder der Fernseher gerade nichts annimmt. Auf dem kleinsten
     /// iPhone und in größter Schrift kommt bei Google TV erst der Hinweis, den die iPhone-Tastatur verdeckte.
     func testTastaturIstGleichOffen() {

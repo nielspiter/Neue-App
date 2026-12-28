@@ -219,7 +219,6 @@
 "check.done" = "Al telecomando";
 "welcome.hello" = "Ciao";
 "welcome.brands" = "Per Samsung, LG, Roku, Sony, Philips e Google TV";
-"q.counter" = "%1$d di %2$d";
 "q.price" = "Zapuno Completo: %1$@ una sola volta o %2$@ all’anno. Prima non viene addebitato nulla.";
 "q.price.open" = "Vedrà il prezzo di Zapuno Completo prima di qualsiasi addebito.";
 "plus.per.once" = "una sola volta";
@@ -268,7 +267,6 @@
 "ds.device.5" = "Sempre nel portachiavi: un codice casuale contro gli abusi e il numero di verifiche gratuite usate. «Elimina tutti i dati» rimuove il codice. Il numero resta, anche se elimina l’app.";
 "tv.turnOn" = "Lo accenda dal televisore";
 "tv.moment" = "Un momento";
-"q.brand.google" = "ad es. molti TCL e Xiaomi";
 "tafel.turnOn" = "Per favore, lo accenda dal televisore";
 "tafel.hold" = "Tenere premuto";
 "label.tip" = "L’etichetta è sul retro del televisore; se non ci arriva, fotografi il vecchio telecomando.";
@@ -330,3 +328,5 @@
 "label.unread.whole_label" = "L’etichetta non si vede tutta. La fotografi per intero.";
 "label.unread.other_side" = "I dati non sono su questo lato. Fotografi l’altro.";
 "label.unread.other" = "Nella foto non si vede alcuna etichetta. Si trova dietro il televisore.";
+"key.rewind" = "Riavvolgi";
+"key.forward" = "Avanti veloce";
