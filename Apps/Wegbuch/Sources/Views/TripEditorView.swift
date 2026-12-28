@@ -198,7 +198,8 @@ struct TripEditorView: View {
         guard let stored else { return text }
         let whole = Rules.merge(stored, with: next)
         let kind: String = whole.purpose.map { T($0.titleKey) } ?? T("report.open")
-        return T("merge.total", whole.distance.kmShort, kind) + " " + text
+        let skipped: String = whole.skippedKm.map { T("trip.skipped", $0.kmShort) + ". " } ?? ""
+        return T("merge.total", whole.distance.kmShort, kind) + " " + skipped + text
     }
 
     // MARK: Seite

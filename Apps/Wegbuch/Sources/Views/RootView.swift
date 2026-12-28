@@ -19,6 +19,16 @@ enum Sheet: Identifiable {
     case odometer
     case record
 
+    /// Weg, eine Lücke zu schließen: Stehen dazwischen Fahrten ohne Tachostand, zuerst deren Stände ergänzen, sonst würden
+    /// dieselben Kilometer ein zweites Mal eingetragen.
+    static func closing(_ gap: OdometerGap, trips: [Trip]) -> Sheet {
+        guard let trip = trips.first(where: { gap.tripIDs.contains($0.id) }) else { return .fillGap(gap.fromKm, gap.toKm) }
+        return trip.isOpen ? .edit(trip) : .complete(trip)
+    }
+
+    /// Beschriftung dazu.
+    static func closingTitle(_ gap: OdometerGap) -> String { gap.tripIDs.isEmpty ? T("gap.fill") : T("gap.stands") }
+
     var id: String {
         switch self {
         case .plus: return "plus"

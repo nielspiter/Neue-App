@@ -270,7 +270,7 @@ struct InboxView: View {
         return {
             switch step {
             case .gap(let gap):
-                sheet = .fillGap(gap.fromKm, gap.toKm)
+                sheet = .closing(gap, trips: store.trips)
             case .trip(let trip):
                 // Gerade erst eingetragen: jetzt ins Buch, damit das Blatt den gültigen Stand zeigt.
                 if store.pending.contains(trip.id) { store.commitPending() }
@@ -504,7 +504,8 @@ struct InboxView: View {
                                           vehicleID: store.drivingVehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(gap.km), km: gap.km,
                       start: gap.fromKm, end: gap.toKm, beforeKm: around.beforeKm, afterKm: around.afterKm)
-            Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
+            if gap.inTrips > 0 { Text(ReportBuilder.gapText(gap)).wegNote().wegMargin().padding(.top, 12) }
+            Button(Sheet.closingTitle(gap)) { sheet = .closing(gap, trips: store.trips) }
                 .buttonStyle(WegButtonStyle())
                 .wegMargin()
                 .padding(.top, 20)

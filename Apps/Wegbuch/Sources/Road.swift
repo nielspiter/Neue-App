@@ -109,11 +109,13 @@ struct RoadSum: Equatable, Sendable {
     var booked: [Purpose: Double] = [:]
     var open: Double = 0
     var missing: Double = 0
+    /// Unterschied zwischen Tacho und Fahrten ohne Tachostand, auch doppelt Erfasstes (`StandSpan.difference`).
+    var difference: Double = 0
 
     var inBook: Double { booked.values.reduce(0, +) }
-    var driven: Double { inBook + open + missing }
+    var driven: Double { inBook + open + missing + difference }
 
-    init(_ trips: [Trip], gaps: [OdometerGap]) {
+    init(_ trips: [Trip], gaps: [OdometerGap], differences: [StandSpan] = []) {
         for trip in trips where !trip.deleted {
             if case .booked(let purpose) = RoadKind(trip) {
                 booked[purpose, default: 0] += trip.distance
@@ -122,6 +124,7 @@ struct RoadSum: Equatable, Sendable {
             }
         }
         missing = gaps.reduce(0) { $0 + $1.km }
+        difference = differences.reduce(0) { $0 + $1.difference }
     }
 }
 
@@ -279,12 +282,14 @@ extension Rules {
               let current = calendar.dateInterval(of: .month, for: now) else { return nil }
         let list = mine.filter { month.holds($0.localStart(in: calendar.timeZone)) }
         let ids = Set(list.map(\.id))
-        let open = gaps(mine, readings: readings, vehicleID: vehicleID, in: month)
+        let spans: [StandSpan] = spans(mine, readings: readings, vehicleID: vehicleID, in: month)
+        let open: [OdometerGap] = spans.filter(\.isGap).map(\.gap)
         let doubtful: Set<UUID> = odoConflicts(mine, readings: readings, vehicleID: vehicleID).union(overlapping(mine, vehicleID: vehicleID))
         let misread: Bool = readingConflicts(mine, readings: readings, vehicleID: vehicleID).contains {
             month.holds(Date(timeIntervalSince1970: $0.time))
         }
         let complete: Bool = list.allSatisfy { RoadKind($0) != .open } && doubtful.isDisjoint(with: ids) && !misread
+            && !spans.contains(where: \.isDeviation)
         return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
                          km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
                          isSeamless: open.isEmpty && complete)
@@ -453,12 +458,15 @@ struct TaxCheck: Equatable, Sendable {
     let conflicts: Int
     /// Fahrten, die sich zeitlich überschneiden.
     let overlaps: Int
+    /// Stellen, an denen Tacho und gemessene Kilometer deutlich auseinanderliegen.
+    let deviations: Int
     let plateMissing: Bool
     let unsortedKm: Double
     let incompleteKm: Double
     let gapKm: Double
 
-    init(_ trips: [Trip], gaps: [OdometerGap], conflicts: Int = 0, overlaps: Int = 0, plateMissing: Bool = false) {
+    init(_ trips: [Trip], gaps: [OdometerGap], conflicts: Int = 0, overlaps: Int = 0, deviations: Int = 0,
+         plateMissing: Bool = false) {
         let active = trips.filter { !$0.deleted }
         let open = active.filter(\.isOpen)
         let partial = active.filter { $0.purpose != nil && !Rules.missing($0).isEmpty }
@@ -467,6 +475,7 @@ struct TaxCheck: Equatable, Sendable {
         self.gaps = gaps.count
         self.conflicts = conflicts
         self.overlaps = overlaps
+        self.deviations = deviations
         self.plateMissing = plateMissing
         unsortedKm = open.reduce(0) { $0 + $1.distance }
         incompleteKm = partial.reduce(0) { $0 + $1.distance }
@@ -474,7 +483,7 @@ struct TaxCheck: Equatable, Sendable {
     }
 
     /// Alle offenen Punkte zusammen.
-    var count: Int { unsorted + incomplete + gaps + conflicts + overlaps + (plateMissing ? 1 : 0) }
+    var count: Int { unsorted + incomplete + gaps + conflicts + overlaps + deviations + (plateMissing ? 1 : 0) }
 
     var isEmpty: Bool { count == 0 }
 }
@@ -484,6 +493,14 @@ struct ReportFacts: Equatable, Sendable {
     /// Fahrten des Zeitraums, älteste zuerst, gelöschte eingeschlossen.
     let trips: [Trip]
     let gaps: [OdometerGap]
+    /// Unterschiede zwischen Tacho und Fahrten, die keine Lücke sind. Sie gehen offen in die Summe ein, nichts wird gekappt.
+    let differences: [StandSpan]
+    /// Kilometer zwischen den Ständen dieses Zeitraums, die schon im Zeitraum davor gefahren und dort gezählt wurden.
+    let earlierKm: Double
+    /// Kilometer dieses Zeitraums ohne Tachostand, für die bis zu seinem Ende kein Stand folgt.
+    let looseKm: Double
+    /// Stände, die nur gerechnet sind.
+    let estimated: Set<Double>
     /// Fahrten, deren Tachostand nicht zu früheren Ständen passt.
     let conflicts: Set<UUID>
     /// Abgelesene Stände des Zeitraums, die kleiner sind als ein früherer Stand.
@@ -499,15 +516,23 @@ struct ReportFacts: Equatable, Sendable {
         let list = all.filter { $0.vehicleID == id && interval.holds($0.localStart) }.sorted { $0.startTime < $1.startTime }
         let ids = Set(list.map(\.id))
         trips = list
-        gaps = Rules.gaps(all, readings: readings, vehicleID: id, in: interval)
+        let spans: [StandSpan] = Rules.spans(all, readings: readings, vehicleID: id, in: interval)
+        gaps = spans.filter(\.isGap).map(\.gap)
+        differences = spans.filter { abs($0.difference) > 0.001 }.sorted { $0.gap.toTime < $1.gap.toTime }
+        let enclosed = Set(spans.flatMap(\.gap.tripIDs))
+        earlierKm = all.filter { enclosed.contains($0.id) && !ids.contains($0.id) }.reduce(0) { $0 + $1.distance }
+        looseKm = list.filter { !$0.deleted && ($0.odoStart == nil || $0.odoEnd == nil) && !enclosed.contains($0.id) }
+            .reduce(0) { $0 + $1.distance }
+        estimated = Rules.estimatedStands(all, vehicleID: id)
         conflicts = Rules.odoConflicts(all, readings: readings, vehicleID: id).intersection(ids)
         readingConflicts = Rules.readingConflicts(all, readings: readings, vehicleID: id).filter {
             interval.holds(Date(timeIntervalSince1970: $0.time))
         }
         overlaps = Rules.overlapping(all, vehicleID: id).intersection(ids)
         deviations = Set(list.filter { !$0.deleted && Rules.kmDeviation($0, trips: all) != nil }.map(\.id))
-        sum = RoadSum(list, gaps: gaps)
+        sum = RoadSum(list, gaps: gaps, differences: differences)
         check = TaxCheck(list, gaps: gaps, conflicts: conflicts.count + readingConflicts.count, overlaps: overlaps.count,
+                         deviations: deviations.count + differences.filter(\.isDeviation).count,
                          plateMissing: vehicle.plate.trimmed.isEmpty)
     }
 }
