@@ -158,7 +158,7 @@ enum ScamCheck {
     /// Ruhig bleiben nur zwei Sätze, die nichts weiter sagen: die bloße Vorladung und die Sperrung der Karte. Jedes unbekannte Wort warnt.
     private static let decisive: Set<String> = ["voucher", "secret", "callback", "summons", "fake", "arrest", link]
     /// Maschen, bei denen auch ein angeblicher Termin nicht als Aufforderung dasteht. Der Tag selbst bleibt genannt.
-    private static let hidesAppointments: Set<String> = ["secret", "callback", "summons"]
+    private static let hidesAppointments: Set<String> = ["secret", "callback", "summons", "fake", "arrest"]
 
     /// Amt oder Krankenkasse mit Link oder QR-Code zum Formular, zum Fragebogen oder zum Hochladen: häufig echt. Dann steht nur der ruhige Rat,
     /// die Seite selbst zu öffnen. Alles andere warnt: anmelden, Daten bestätigen, Ausweis, „läuft ab“, Erstattung, Geld, falsche Seite.
