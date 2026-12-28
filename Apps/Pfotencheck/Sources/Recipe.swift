@@ -58,7 +58,9 @@ enum AppRecipe {
             showsEatingDisorderHelp: false,
             // Der Hinweis des Kerns spricht von Ärzten für Menschen; die App zeigt einen eigenen Tierarzt-Hinweis.
             showsMedicalDisclaimer: false,
-            texts: KernTexts.own()
+            texts: KernTexts.own(),
+            // Rat zur Gesundheit: Nie eine alte Antwort zeigen, jedes Foto wird neu ausgewertet (Kern-Paket 2).
+            reusesAnswers: false
         )
     }
 

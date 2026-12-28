@@ -299,8 +299,8 @@ enum PetStore {
         CareReminders.refresh(context)
     }
 
-    /// Geteilte Berichte und gemerkte Antworten des Dienstes: Beides könnte noch Angaben des gelöschten Tiers enthalten.
-    /// Der Ordner gehört dem Kern (`ResultCache`), der ihn beim nächsten Ergebnis neu anlegt.
+    /// Geteilte Berichte und Antworten des Dienstes aus früheren Fassungen: Beides könnte noch Angaben des gelöschten Tiers enthalten.
+    /// Der Ordner gehört dem Kern (`ResultCache`); seit `reusesAnswers: false` kommt nichts Neues hinein.
     static func removeTraces() {
         PetReportPDF.removeFiles()
         PictureCache.clear()
@@ -309,7 +309,7 @@ enum PetStore {
         }
     }
 
-    /// Löscht ein Tier mit allen Checks und Erinnerungen, geteilten Berichten und gemerkten Antworten.
+    /// Löscht ein Tier mit allen Checks und Erinnerungen, geteilten Berichten und Antworten aus früheren Fassungen.
     static func delete(_ pet: Pet, context: ModelContext) {
         let id: UUID? = pet.id
         let related = (try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id }))) ?? []

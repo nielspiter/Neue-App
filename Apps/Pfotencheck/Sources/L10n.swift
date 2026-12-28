@@ -24,7 +24,13 @@ enum AppLang {
     /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
     static var locale: Locale {
         // „English“ in der App ist britisches Englisch, also auch das Datum: 31/01 statt 01/31.
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current == "en" ? "en_GB" : current)
+        locale(isChosen: !choice.isEmpty, language: current, device: .autoupdatingCurrent)
+    }
+
+    /// Spricht das iPhone eine Sprache, die die App nicht hat, folgen Zahlen und Datum den Texten und nicht dem iPhone.
+    static func locale(isChosen: Bool, language: String, device: Locale) -> Locale {
+        if !isChosen, device.language.languageCode?.identifier == language { return device }
+        return Locale(identifier: language == "en" ? "en_GB" : language)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.

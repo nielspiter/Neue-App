@@ -149,6 +149,15 @@ final class Nachpruefung6Tests: XCTestCase {
         }
     }
 
+    // MARK: Kern-Pakete
+
+    func testDatesAndNumbersFollowTheTexts() {
+        let swedish = Locale(identifier: "sv_SE"), austrian = Locale(identifier: "de_AT")
+        XCTAssertEqual(AppLang.locale(isChosen: false, language: "en", device: swedish).identifier, "en_GB")
+        XCTAssertEqual(AppLang.locale(isChosen: false, language: "de", device: austrian).identifier, "de_AT")
+        XCTAssertEqual(AppLang.locale(isChosen: true, language: "fr", device: austrian).identifier, "fr")
+    }
+
     // MARK: Neutrales Ergebnis
 
     func testNeutralResultKeepsThePhotoReasonAndPutsTheCallSecond() throws {

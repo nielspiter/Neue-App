@@ -89,7 +89,7 @@ struct HistoryView: View {
                             .buttonStyle(.plain)
                     }
                     if !done.isEmpty {
-                        Button { sheet = .done } label: { LinkRow(title: T(pet.hasPassed ? "passed.entries" : "history.doneSpots"), value: done.count.formatted()) }
+                        Button { sheet = .done } label: { LinkRow(title: T(pet.hasPassed ? "passed.entries" : "history.doneSpots"), value: done.count.formatted(.number.locale(AppLang.locale))) }
                             .buttonStyle(.plain)
                     }
                     Button { sheet = .care } label: {

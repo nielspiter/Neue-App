@@ -701,6 +701,13 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertTrue(entry.isOpen)
     }
 
+    /// Gesundheit: Eine alte Antwort darf nie wieder als Ergebnis erscheinen.
+    @MainActor
+    func testAnswersAreNeverReused() {
+        XCTAssertFalse(AppRecipe.config.reusesAnswers)
+        XCTAssertFalse(AppRecipe.services().analysis.reusesAnswers)
+    }
+
     /// N1: Ohne Adresse des Dienstes gibt es kein Beispiel als Ergebnis, sondern eine ehrliche Meldung, und nichts zählt.
     @MainActor
     func testWithoutServiceNothingIsShownAsAResult() async throws {

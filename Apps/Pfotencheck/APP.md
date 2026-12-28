@@ -99,6 +99,9 @@ Die Antworten auf die vier Fragen hat der Bauer selbst zugeordnet; das ist kein 
 `testOccasionNeverCalmsAnEmergency` stellt die Anlässe vor jede Notfall-Notiz der Listen: keine wird grün. Steht nur ein Anlass da, braucht jeder Teilsatz ein eigenes Thema; Liegen und Sitzen ist nur mit „gern“ ruhig,
 dünn, hängend und größer nur bei Fell oder einer Stelle. Manche Wortpaare sind nie ruhig (`pairs`: nasses Maul, unter dem Bett, im Kreis, dickes Ohr).
 
+**Fallen (Nachprüfung zu Lauf 6):** „il est tombé“ sieht ohne Akzent aus wie „son poil tombe“. „tombe“, „cae“, „cade“, „cai“, „valt“, „wypada“, „fällt“ und „falls“ sind nur neben Fell, Krallen, Zähnen, Federn,
+Krusten oder Zecken im selben Satzstück ruhig (`falls`, `shed`; `testFallingOverIsNotShedding`). Salz, Shampoo und Farbe lecken oder trinken fragt in allen 8 Sprachen nach Gift (`testSaltShampooAndPaintAsk`).
+
 **Pilz:** Hautpilz nur mit Körperstelle im selben Teilsatz und ohne Maul, Fressen, Lecken, Garten oder Finden in der ganzen Notiz (`NoteCheck.isSkinFungus`). „Ist das ein Pilz?“ fragt nach Gift.
 
 ### Freie Notiz: nur Verstandenes bleibt ruhig (Lauf 2 und 3, in Lauf 4 abgelöst)
@@ -205,6 +208,8 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | Nie | Impfungen, Wurmkuren, Termine, Gewichtsverlauf, „gestorben am“ | bleibt auf dem iPhone | Akte und Erinnerungen |
 | Immer (Kern) | App-Kennung, gewählte Sprache der App, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
+
+Gespeicherte Antworten: keine (`reusesAnswers: false`, Kern-Paket 2). Dasselbe Foto wird jedes Mal neu ausgewertet, zählt als neue Auswertung und kann etwas anders ausfallen. Der Satz „bis zu 14 Tage“ aus Kern-Paket 1 gilt hier nicht.
 
 Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,
 gespeicherte Verläufe. Ortsangaben im Foto: der Kern verkleinert das Bild vor dem Senden (`ImagePrep`); ob dabei alle
