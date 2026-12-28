@@ -321,6 +321,8 @@
 "form.mixed" = "Wartość się zgadza, ale pytano o liczbę mieszaną.";
 "form.fraction" = "Wartość się zgadza, ale pytano o ułamek zwykły.";
 "form.unit" = "Wartość się zgadza, ale pytano o jednostkę %@.";
+"form.improper" = "Wartość się zgadza, ale pytano o ułamek niewłaściwy.";
+"form.percent" = "Wartość się zgadza, ale pytano o procenty.";
 "child.way.doubt" = "Aplikacja może się mylić. Jeśli masz wątpliwości, zapytaj.";
 "remark.solution" = "Rozwiązanie AI (%@) nie pasuje do działania. Przelicz to proszę samodzielnie.";
 "task.decide.partly" = "Częściowo (%@)";

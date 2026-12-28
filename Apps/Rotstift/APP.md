@@ -34,7 +34,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Lernprofile für mehrere Kinder oder Klassen als Tier-Symbole, **ohne Namen**.
 
 ## Schutz von Kindern und Daten
-- Die App fragt nie nach Namen, sucht Namensfelder in acht Sprachen und schwärzt sie; der Nutzer prüft die Vorschau. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
+- Die App fragt nie nach Namen, sucht Felder für Name, Klasse, Schule und Anschrift in acht Sprachen und schwärzt sie; Zeilen ohne Feldwort („Mia Muster, 4b“) findet sie nicht, der Nutzer prüft die Vorschau. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
 - Gesichter erkennt die App nicht. Vor dem Senden steht der Hinweis, sie selbst abzudecken; an den Feldern für Hinweis und Rückfrage steht „keine Namen“. Geprüft wird das nicht.
 - Ohne Adresse des KI-Dienstes gibt es kein Ergebnis: ehrliche Meldung, nichts gesendet, gezählt oder gespeichert. Beispiel-Ergebnisse nur für Bildschirmfotos (`-shotScan`).
 - Reine Rechnungen und Gleichungen mit einer Lücke rechnet die App mit genauen Brüchen nach (`SumReader`, `AnswerCheck`), dazu vergleicht sie Antwort und Lösung der KI. Passt etwas nicht, bleibt die Aufgabe offen, bis ein Mensch entscheidet. Einfache Größen („3 m = 300 cm“) und „20 % von 50“ rechnet sie auch (`QuantityReader`). Bei „6 : 1/2“ gilt die übliche Lesart (12); passt eine Zahl nur zur anderen (3), bleibt die Aufgabe offen.
@@ -60,7 +60,7 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 | Feld | Inhalt | Warum |
 |---|---|---|
-| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Zeilen mit Name, Vorname, Klasse, Datum oder Schüler im oberen Drittel werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Die Erkennung ist eine Hilfe, keine Garantie: Namensfelder werden nach Möglichkeit überdeckt, du prüfst die Vorschau vor dem Senden. | die Auswertung |
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Zeilen mit Name, Vorname, Klasse, Datum, Schüler, Schule, Lehrkraft oder Anschrift im oberen Drittel werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Die Erkennung ist eine Hilfe, keine Garantie: Namensfelder werden nach Möglichkeit überdeckt, du prüfst die Vorschau vor dem Senden. | die Auswertung |
 | `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |

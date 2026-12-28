@@ -321,6 +321,8 @@
 "form.mixed" = "O valor está certo, mas pedia-se um número misto.";
 "form.fraction" = "O valor está certo, mas pedia-se uma fração.";
 "form.unit" = "O valor está certo, mas a unidade pedida era %@.";
+"form.improper" = "O valor está certo, mas pedia-se uma fração imprópria.";
+"form.percent" = "O valor está certo, mas pedia-se em percentagem.";
 "child.way.doubt" = "A app pode enganar-se. Se tiveres dúvidas, pergunta.";
 "remark.solution" = "A solução da IA (%@) não bate certo com a conta. Faz a conta, por favor.";
 "task.decide.partly" = "Em parte (%@)";

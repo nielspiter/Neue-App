@@ -321,6 +321,8 @@
 "form.mixed" = "The value is right, but a mixed number was asked for.";
 "form.fraction" = "The value is right, but a fraction was asked for.";
 "form.unit" = "The value is right, but the unit asked for was %@.";
+"form.improper" = "The value is right, but an improper fraction was asked for.";
+"form.percent" = "The value is right, but it was asked for as a percentage.";
 "child.way.doubt" = "The app can be wrong. If in doubt, ask someone.";
 "remark.solution" = "The AI's solution (%@) doesn't fit the sum. Please work it out yourself.";
 "task.decide.partly" = "Partly (%@)";

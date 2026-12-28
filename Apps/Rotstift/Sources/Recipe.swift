@@ -87,16 +87,36 @@ enum AppRecipe {
         return content
     }
 
-    /// Wörter der Kopfzeile, ab denen geschwärzt wird, in allen Sprachen der App. Der Kern vergleicht mit „enthält“; kurze Wörter
-    /// wie „nom“ stehen deshalb nur mit Doppelpunkt da (sonst träfe es auch „Les nombres“). Mit und ohne Akzente,
-    /// weil die Texterkennung sie manchmal weglässt.
-    static let redactionKeywords: [String] = RedactionConfig.nameFields + [
-        "nom :", "nom:", "nom et", "prénom", "prenom", "classe", "élève", "eleve",
-        "nombre:", "nombre :", "nombre y", "apellido", "curso", "fecha", "alumno", "alumna",
-        "nome:", "nome :", "nome e", "cognome", "alunno", "alunna", "data:", "data :",
-        "apelido", "turma", "aluno", "aluna",
-        "naam", "klas:", "klas :", "leerling",
-        "imię", "imie i", "nazwisko", "klasa", "uczeń", "uczen:", "uczennica"
+    /// Wörter der Kopfzeile, ab denen geschwärzt wird, in allen Sprachen der App. Ohne Doppelpunkt genügt das ganze Wort in der
+    /// Zeile, mit Doppelpunkt muss er dastehen (oder Vor- und Nachname folgen). Mit und ohne Akzente, weil die Texterkennung sie
+    /// manchmal weglässt.
+    static let redactionKeywords: [String] = RedactionConfig.nameFields.filter { !pupils.contains($0) } + [
+        "nom :", "nom:", "nom et", "prénom", "prenom", "classe",
+        "nombre:", "nombre :", "nombre y", "apellido", "curso", "fecha",
+        "nome:", "nome :", "nome e", "cognome", "data:", "data :",
+        "apelido", "turma",
+        "naam", "klas:", "klas :", "groep:", "leerlingnummer",
+        "imię", "imie i", "nazwisko", "klasa",
+        "kl.", "schüler/in", "schülernummer", "schülernr", "student name", "student id", "anschrift", "wohnort", "heft gehört", "heft von"
+    ] + (pupils + schoolAndAddress).flatMap { [$0 + ":", $0 + " :"] } + schools
+
+    /// Nur als Feld („Schüler: Mia“): Sonst wäre jede Sachaufgabe wie „Ein Schüler kauft 3 Hefte“ überdeckt.
+    private static let pupils = [
+        "schüler", "schülerin", "schülern", "schülerinnen", "student", "students", "pupil", "élève", "eleve", "élèves", "eleves",
+        "alumno", "alumna", "alumnos", "alumnas", "alunno", "alunna", "alunni", "aluno", "aluna", "alunos", "alunas",
+        "leerling", "leerlingen", "uczeń", "uczen", "uczennica"
+    ]
+    private static let schoolAndAddress = [
+        "schule", "lehrer", "lehrerin", "lehrkraft", "adresse", "straße", "strasse", "wohnhaft", "plz", "ort", "telefon", "tel.", "handy",
+        "school", "teacher", "grade", "address", "phone", "école", "ecole", "enseignant", "enseignante", "maître", "maîtresse", "téléphone",
+        "escuela", "colegio", "maestro", "maestra", "profesor", "profesora", "dirección", "direccion", "teléfono", "scuola", "insegnante", "indirizzo",
+        "escola", "professor", "professora", "morada", "endereço", "telefone", "leerkracht", "juf", "meester", "adres", "telefoon", "szkoła", "szkola", "nauczyciel", "nauczycielka"
+    ]
+    /// Schulname ohne Feldwort: „Volksschule Musterdorf“.
+    private static let schools = [
+        "grundschule", "volksschule", "mittelschule", "hauptschule", "realschule", "gesamtschule", "oberschule", "musikschule", "gymnasium",
+        "primary school", "elementary school", "middle school", "high school", "école primaire", "école élémentaire", "école maternelle",
+        "scuola primaria", "scuola media", "escola básica", "escola primária", "basisschool", "szkoła podstawowa"
     ]
 
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {

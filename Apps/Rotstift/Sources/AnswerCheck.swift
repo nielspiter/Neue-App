@@ -34,13 +34,19 @@ enum AnswerCheck {
         if contradictsSolution(task) { return .computed }
         if missesForm { return .none }
         // Gerundet oder ein Beispiel von vielen: Zwei verschiedene Zahlen können richtig sein.
-        var isFree = isRounded(answer, solution) || QuantityTask.isClose(lastPart(answer), lastPart(solution)) || asksForExample(task.question)
+        var isFree = mayBeRounded(task) || QuantityTask.isClose(lastPart(answer), lastPart(solution), within: tolerance(task.question))
+            || asksForExample(task.question)
+        if isRight && forgetsRemainder(task, sum) { return .differs }
         if let sum = usable(sum, solution), let fit = sum.fit(answer) {
-            if isRight && fit == .no && !(sum.isRoundedToWhole(answer) && same(answer, solution)) { return .computed }
+            if isRight && fit == .no { return .computed }
             if !isRight && fit == .exact && !isUnreduced { return isOtherWriting ? .sameValue : .computed }
             // „3/8 = 0,375“ geht genau auf, 0,38 ist dann nicht gemeint.
-            if fit == .rounded { isFree = sum.fit(solution) != .exact || isFraction(solution) }
+            if fit == .rounded { isFree = !namesPrecision(task.question) && (sum.fit(solution) != .exact || isFraction(solution)) }
         }
+        // „Rechne mit Rest: 50 : 6 =“
+        if isRight, sum == nil, let division = remainderTask(task), division.fit(answer) == .no { return .computed }
+        // „2 m“ und „200 cm“, ohne dass eine Einheit verlangt ist.
+        if task.verdict == .wrong && !same(answer, solution) && sameValue(answer, solution) { return .sameValue }
         // Auch ohne eigene Rechnung: Urteil, Antwort und Lösung der KI passen nicht zusammen.
         if !isRight && !answer.isEmpty && !isUnreduced && same(answer, solution) { return isOtherWriting ? .sameValue : .same }
         if isRight && !isFree && differs(answer, solution) { return .differs }
@@ -49,19 +55,41 @@ enum AnswerCheck {
 
     /// Die Lösung der KI passt nicht zur eigenen Rechnung. Sie bleibt stehen, gilt aber nirgends als richtig.
     static func contradictsSolution(_ task: TaskResult) -> Bool {
-        guard let sum = sum(for: task), !sum.needsAgreement, sum.fit(task.correctAnswer) == .no else { return false }
-        return !(sum.isRoundedToWhole(task.correctAnswer) && same(task.studentAnswer, task.correctAnswer))
+        guard let sum = sum(for: task), !sum.needsAgreement else { return false }
+        return sum.fit(task.correctAnswer) == .no
     }
 
     private static func sum(for task: TaskResult) -> SumTask? {
         SumTask.isClock(task.question, task.correctAnswer) ? nil : SumTask(task.question, answer: task.studentAnswer)
     }
 
-    /// Gleicher Wert, auch als Bruch, Kommazahl oder in einer anderen Einheit.
+    /// Die Lösung hat einen Rest, die Antwort ist nur eine Zahl („8“ statt „8 Rest 2“).
+    private static func forgetsRemainder(_ task: TaskResult, _ sum: SumTask?) -> Bool {
+        guard let rest = remainder(lastPart(task.correctAnswer)), rest.1 > 0, !answers(in: task.studentAnswer).isEmpty else { return false }
+        // „17 : 5 = 3,4“ ist auch richtig, wenn kein Rest verlangt ist.
+        return sum?.fit(task.studentAnswer) != .exact
+    }
+
+    /// Die Teilung aus „Rechne mit Rest: 50 : 6 =“.
+    private static func remainderTask(_ task: TaskResult) -> SumTask? {
+        guard let words = task.question.range(of: "^[^0-9]*\\b(?:mit rest|with (?:a )?remainders?|avec reste|con (?:il )?resto|com resto|met rest|z resztą)\\b[^0-9]*", options: [.regularExpression, .caseInsensitive])
+        else { return nil }
+        return SumTask(String(task.question[words.upperBound...]), answer: task.studentAnswer)
+    }
+
+    /// Gleicher Wert, auch als Bruch, Kommazahl, Prozent oder in einer anderen Einheit.
     static func sameValue(_ a: String, _ b: String) -> Bool {
         if same(a, b) { return true }
-        guard let x = QuantityTask.read(lastPart(a).lowercased()), let y = QuantityTask.read(lastPart(b).lowercased()) else { return false }
+        let (a, b) = (lastPart(a).lowercased(), lastPart(b).lowercased())
+        if a.hasSuffix("%") != b.hasSuffix("%") { return !percentValues(a).isDisjoint(with: percentValues(b)) }
+        guard let x = QuantityTask.read(a), let y = QuantityTask.read(b) else { return false }
         return x == y
+    }
+
+    /// „50 %“ → 1/2, „0,5“ → 1/2
+    private static func percentValues(_ text: String) -> Set<Fraction> {
+        guard text.hasSuffix("%") else { return readings(of: text) }
+        return Set(SumReader.numbers(String(text.dropLast())).compactMap { number in Fraction(1, 100).flatMap { Fraction.product(number, $0) } })
     }
 
     /// Sieht anders aus, obwohl der Wert gleich ist: „6/8“ und „3/4“, „3,4“ und „3 Rest 2“, „3 m“ und „300 cm“.
@@ -86,9 +114,39 @@ enum AnswerCheck {
         return max(apart, apart.negative) <= half
     }
 
-    /// „Nenne eine gerade Zahl“: Die Lösung der KI ist nur ein Beispiel.
+    /// Ohne eigene Rechnung gilt nur Prozent oder Bruch gegen Kommazahl als gerundet, und nur ohne genannte Genauigkeit.
+    private static func mayBeRounded(_ task: TaskResult) -> Bool {
+        let (a, b) = (lastPart(task.studentAnswer), lastPart(task.correctAnswer))
+        guard !namesPrecision(task.question), (a.hasSuffix("%") && b.hasSuffix("%")) || isFraction(a) != isFraction(b) else { return false }
+        return isRounded(a, b)
+    }
+
+    private static func has(_ pattern: String, _ question: String) -> Bool {
+        question.lowercased().range(of: pattern, options: .regularExpression) != nil
+    }
+
+    /// „auf zwei Stellen“, „auf Hundertstel“, „runde“.
+    private static func namesPrecision(_ question: String) -> Bool {
+        has("\\b(?:runde|runden|rundet|gerundet\\w*|aufrunden|abrunden|(?:nachkomma|dezimal|komma)?stellen?|\\w*(?:zehntel|hundertstel|tausendstel)"
+            + "|round(?:ed|ing)?|decimal places?|d\\.?p|significant figures?|(?:nearest|to) (?:the )?(?:whole|tenths?|hundredths?|thousandths?)"
+            + "|arrondi\\w*|décimales|chiffres? après|dixièmes?|centièmes?|redonde\\w*|decimales|décimas?|centésim[ao]s?|cifras?"
+            + "|arrotond\\w*|decimali|cifre|decim[io]|centesim[io]|arredond\\w*|casas? decima\\w*|afrond\\w*|rond|decimalen|cijfers?|tienden?|honderdsten?"
+            + "|zaokrągl\\w*|miejsc\\w*|części (?:dziesiąt\\w*|setn\\w*))\\b", question)
+    }
+
+    /// Gemessenes, Gezeichnetes und Geschätztes darf um 2,5 % abweichen, Kreise um 1 % (3,14 oder π). Sonst nichts.
+    private static func tolerance(_ question: String) -> Fraction? {
+        if has("(?:^|[.:!;)]) *(?:miss|messe|messt|zeichne|zeichnet|schätze|schätzt|measure|draw|estimate|mesure[rz]?|dessine[rz]?|trace[rz]?|estime[rz]?"
+            + "|mide|dibuja|estima|misura|disegna|stima|mede|desenha|meet|teken|schat|zmierz|narysuj|oszacuj)\\b", question) { return Fraction(1, 40) }
+        return has("\\b(?:kreis\\w*|circles?|circumference|cercles?|círculos?|circunferencia\\w*|circunferência\\w*|cerchi\\w*|circonferenz\\w*|cirkel\\w*|kół|koł[aoe]\\w*|okrę?ąg|okręg\\w*)\\b", question)
+            ? Fraction(1, 100) : nil
+    }
+
+    /// „Nenne eine gerade Zahl“, „ein Beispiel“: Die Lösung der KI ist nur eine von vielen.
     private static func asksForExample(_ question: String) -> Bool {
-        question.lowercased().range(of: "\\b(?:nenne|finde|name|give|find|nomme|donne|trouve|nombra|escribe|di|nomina|trova|indica|escreve|noem|podaj|wymień) (?:mir )?(?:ein|eine|einen|an?|any|un|una|une|um|uma|een|jakąś|dowoln\\w+)\\b", options: .regularExpression) != nil
+        has("\\b(?:nenne|nennt|name|give|nomme|donne|nombra|di|escribe|nomina|indica|dai|noem|geef|podaj|wymień) (?:mir |me )?(?:(?:ein|eine|einen|an?|any|un|una|une|um|uma|een|jakąś|dowoln\\w+) )?(?:\\w+ )?"
+            + "(?:gerade|ungerade|primzahl|beispiel|even|odd|prime|example|pair|impair|premier|exemple|par|impar|primo|ejemplo|pari|dispari|esempio|exemplo|oneven|priemgetal|voorbeeld|parzyst\\w+|nieparzyst\\w+|pierwsz\\w+|przykład)\\b", question)
+            && !has("\\b(?:nenne|nennt|name|give|nomme|donne|nombra|di|nomina|indica|dai|noem|geef) (?:die|der|das|the|le|la|les|el|il|o|a|de|het) ", question)
     }
 
     private static func usable(_ sum: SumTask?, _ solution: String) -> SumTask? {

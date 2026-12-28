@@ -321,6 +321,8 @@
 "form.mixed" = "De waarde klopt, maar er werd een gemengd getal gevraagd.";
 "form.fraction" = "De waarde klopt, maar er werd een breuk gevraagd.";
 "form.unit" = "De waarde klopt, maar de gevraagde eenheid was %@.";
+"form.improper" = "De waarde klopt, maar er werd een onechte breuk gevraagd.";
+"form.percent" = "De waarde klopt, maar het werd in procenten gevraagd.";
 "child.way.doubt" = "De app kan zich vergissen. Vraag het na als je twijfelt.";
 "remark.solution" = "De oplossing van de AI (%@) past niet bij de som. Reken het zelf na.";
 "task.decide.partly" = "Deels (%@)";

@@ -321,6 +321,8 @@
 "form.mixed" = "La valeur est juste, mais il fallait un nombre mixte.";
 "form.fraction" = "La valeur est juste, mais il fallait une fraction.";
 "form.unit" = "La valeur est juste, mais l'unité demandée était %@.";
+"form.improper" = "La valeur est juste, mais il fallait une fraction impropre.";
+"form.percent" = "La valeur est juste, mais il fallait un pourcentage.";
 "child.way.doubt" = "L'appli peut se tromper. En cas de doute, demande à quelqu'un.";
 "remark.solution" = "La solution de l'IA (%@) ne correspond pas au calcul. Merci de refaire le calcul.";
 "task.decide.partly" = "En partie (%@)";

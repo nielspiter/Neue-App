@@ -3,7 +3,7 @@ import Foundation
 /// Rechnet mit Größen und Prozent, nur wo es eindeutig ist: „3 m =“, „3 m + 45 cm =“, „250 ml · 4 =“, „20 % von 50 =“.
 /// Flächen, Uhrzeiten, „80 − 25 %“ und unbekannte Einheiten rechnet Margino nicht.
 struct QuantityTask {
-    enum Kind { case length, mass, volume, time, euro, dollar, number }
+    enum Kind { case length, mass, volume, time, euro, dollar, pound, number }
 
     let value: Fraction
     let kind: Kind
@@ -16,10 +16,10 @@ struct QuantityTask {
         "mg": (.mass, 1), "g": (.mass, 1000), "kg": (.mass, 1_000_000), "t": (.mass, 1_000_000_000),
         "ml": (.volume, 1), "cl": (.volume, 10), "dl": (.volume, 100), "l": (.volume, 1000),
         "s": (.time, 1), "min": (.time, 60), "h": (.time, 3600),
-        "ct": (.euro, 1), "cent": (.euro, 1), "€": (.euro, 100), "euro": (.euro, 100), "$": (.dollar, 100)
+        "ct": (.euro, 1), "cent": (.euro, 1), "€": (.euro, 100), "euro": (.euro, 100), "$": (.dollar, 100), "£": (.pound, 100)
     ]
 
-    private static let amount = "[0-9][0-9.,/⁄'’ ]*(?:[a-z]+|[€$])"
+    private static let amount = "[0-9][0-9.,/⁄'’ ]*(?:[a-z]+|[€$£])"
     private static let quantity = amount + "(?: " + amount + ")*"
 
     /// `sides`: Aufgabe vor und nach dem „=“. `nil`: nicht eindeutig zu rechnen.
@@ -101,13 +101,13 @@ struct QuantityTask {
 
     /// Einheit am Ende („300 cm“ → „cm“); leer ohne Einheit.
     static func unitName(_ text: String) -> String {
-        String(text.reversed().prefix { $0.isLetter || "€$".contains($0) }.reversed())
+        String(text.reversed().prefix { $0.isLetter || "€$£".contains($0) }.reversed())
     }
 
-    /// Gemessenes darf leicht abweichen: Länge, Gewicht oder Inhalt, höchstens 2,5 % auseinander.
-    static func isClose(_ a: String, _ b: String) -> Bool {
+    /// Länge, Gewicht oder Inhalt, höchstens `share` auseinander.
+    static func isClose(_ a: String, _ b: String, within share: Fraction?) -> Bool {
         guard let x = read(a.lowercased()), let y = read(b.lowercased()), x.1 == y.1, [.length, .mass, .volume].contains(x.1),
-              let apart = Fraction.sum(x.0, y.0.negative), let limit = Fraction(1, 40).flatMap({ Fraction.product($0, max(x.0, y.0)) }) else { return false }
+              let apart = Fraction.sum(x.0, y.0.negative), let limit = share.flatMap({ Fraction.product($0, max(x.0, y.0)) }) else { return false }
         return max(apart, apart.negative) <= limit
     }
 

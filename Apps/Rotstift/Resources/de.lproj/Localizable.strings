@@ -321,6 +321,8 @@
 "form.mixed" = "Der Wert stimmt, gefragt war eine gemischte Zahl.";
 "form.fraction" = "Der Wert stimmt, gefragt war ein Bruch.";
 "form.unit" = "Der Wert stimmt, gefragt war die Einheit %@.";
+"form.improper" = "Der Wert stimmt, gefragt war ein unechter Bruch.";
+"form.percent" = "Der Wert stimmt, gefragt war in Prozent.";
 "child.way.doubt" = "Die App kann sich irren. Frag im Zweifel nach.";
 "remark.solution" = "Die Lösung der KI (%@) passt nicht zur Rechnung. Bitte selbst nachrechnen.";
 "task.decide.partly" = "Teilweise (%@)";

@@ -88,6 +88,8 @@ enum SumReader {
             else if let (top, bottom) = vulgar[character] { result += " \(top)⁄\(bottom)" }
             else { result.append(character) }
         }
+        // „£5.20“ und „$ 3“ wie „5.20 £“.
+        result = result.replacingOccurrences(of: "(?<![0-9])(?<![0-9] )([€$£]) ?([0-9]+(?:[.,][0-9]+)*)", with: "$2 $1", options: .regularExpression)
         return result.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
     }
 
@@ -200,6 +202,10 @@ enum SumReader {
             case "·", "×", "*", "∙", "⋅", "•": tokens.append(.sign("*"))
             case ":", "÷": tokens.append(.sign(":"))
             case "/": tokens.append(.slash(tight: !before && next < text.endIndex && text[next] != " "))
+            case "²", "³":
+                // „7²“ als (7 · 7); hinter Klammer oder Lücke rechnet Margino nicht.
+                guard case .number(let base)? = tokens.popLast() else { return nil }
+                tokens += [.open, .number(base), .sign("*"), .number(base)] + (character == "³" ? [.sign("*"), .number(base)] : []) + [.close]
             case "(", "[": tokens.append(.open)
             case ")", "]": tokens.append(.close)
             case "x", "X", "y", "z", "a", "b", "n":
@@ -390,7 +396,11 @@ struct SumTask {
         }
         divides = tokens.contains { if case .slash = $0 { return true }; return $0 == .sign(":") }
         if sides.count == 1 {
-            let isSum = tokens.contains(.sign("*")) || tokens.contains(.sign("+")) || left != SumReader.plain(question)
+            // „24:6“ geht auf: eine Teilung, auch ohne „=“.
+            var isEven = false
+            if tokens.count == 3, tokens[1] == .sign(":"), case .number(let a) = tokens[0], case .number(let b) = tokens[2],
+               let a = a.last, let b = b.last, a.bottom == 1, b.bottom == 1, b.top > 1 { isEven = a.top > b.top && a.top % b.top == 0 }
+            let isSum = isEven || tokens.contains(.sign("*")) || tokens.contains(.sign("+")) || left != SumReader.plain(question)
             needsAgreement = !isSum
         }
         // „3: 7 · 8 =“: wahrscheinlich eine Nummer, sicher ist es nicht.
@@ -410,7 +420,7 @@ struct SumTask {
         replace("^(?:\\([a-z]\\)|[a-z]\\)|[0-9]{1,2}\\)) ?", "")
         replace("^(?:berechne|rechne(?: aus)?|calculate|compute|work out|calcule[rz]?|calcula|calcola|bereken|oblicz) ?:? ", "")
         replace(" (?:geteilt durch|divided by|divisé par|dividido por|diviso per|gedeeld door|podzielić przez) ", " : ")
-        replace(" (?:mal|times|fois|keer|razy) ", " · ")
+        replace(" (?:mal|times|fois|por|keer|razy) ", " · ")
         replace(" plus ", " + ")
         replace(" minus ", " - ")
         return text
@@ -470,18 +480,6 @@ struct SumTask {
         let apart = values.compactMap { Fraction.product($0, hundred).flatMap { Fraction.sum($0, number.negative) } }
         if apart.contains(where: { $0.top == 0 }) { return .exact }
         return apart.contains { max($0, $0.negative) <= half } ? .rounded : .no
-    }
-
-    /// „10 : 3 = 3“: auf Ganze gerundet.
-    func isRoundedToWhole(_ text: String) -> Bool {
-        guard divides, case .value(let values) = kind, let half = Fraction(1, 2), SumReader.matches(AnswerCheck.lastPart(text), "[0-9]+") else { return false }
-        return SumReader.numbers(AnswerCheck.lastPart(text)).contains { number in
-            values.contains { value in
-                guard let apart = Fraction.sum(value, number.negative) else { return false }
-                // Genau dazwischen wird aufgerundet: 7 : 2 = 4, nicht 3.
-                return apart < half && max(apart, apart.negative) <= half
-            }
-        }
     }
 
     /// „8.30 + 0.45 = 9.15“: mit Punkt geschriebene Uhrzeiten, die Lösung passt nur als Uhrzeit.

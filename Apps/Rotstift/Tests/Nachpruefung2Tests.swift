@@ -364,7 +364,7 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(try checked(task("Die Hälfte von 5", read: "2,5", right: "2.5", verdict: "wrong")).doubt, .same)
         XCTAssertEqual(try checked(task("Ergebnis", read: "56", right: "56", verdict: "wrong")).doubt, .same)
         XCTAssertEqual(RequiredForm.all(in: "Die kürzeste Strecke in der Zeichnung"), [])
-        XCTAssertEqual(RequiredForm.all(in: "Miss in Minuten"), [])
+        XCTAssertEqual(RequiredForm.all(in: "Miss in Minuten"), [.unit("min")])
     }
 
     /// Q2: Zwei zulässige Zahlen werden nicht beanstandet.
@@ -380,8 +380,8 @@ final class Nachpruefung2Tests: XCTestCase {
     }
 
     /// Q4
-    func testClockWithPointWholeRoundingAndNumbersAreLeftAlone() throws {
-        for (question, answer) in [("10 : 3 =", "3"), ("8.30 + 0.45 =", "9.15"), ("23 h 30 min + 45 min =", "0 h 15 min"), ("3: 7 · 8 =", "56")] {
+    func testClockWithPointAndNumbersAreLeftAlone() throws {
+        for (question, answer) in [("8.30 + 0.45 =", "9.15"), ("23 h 30 min + 45 min =", "0 h 15 min"), ("3: 7 · 8 =", "56")] {
             XCTAssertEqual(try checked(task(question, read: answer, right: answer, verdict: "correct")).doubt, .none, question)
         }
         XCTAssertEqual(try checked(task("7 : 2 =", read: "3", right: "3", verdict: "correct")).doubt, .computed)
@@ -398,6 +398,72 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(chosen(open, "4").verdict, .wrong)
         XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "244 cm", right: "284 cm", verdict: "wrong", note: "4 oder 8?")))
         XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "17 cm", right: "11 cm", verdict: "wrong", note: "7 oder 1?")))
+    }
+
+    // MARK: R1 bis R5
+
+    /// R1: Ein vergessener Rest bekommt nie still einen Haken.
+    func testForgottenRemainderIsAsked() throws {
+        for (question, read, right) in [("50 : 6 =", "8", "8"), ("17 : 5 =", "3", "3"), ("10 : 3 =", "3", "3"), ("50 : 6 =", "8", "8 Rest 2"),
+                                        ("Rechne mit Rest: 50 : 6 =", "8", "8 Rest 2"), ("Rechne mit Rest: 50 : 6 =", "8", "8"),
+                                        ("Divide with remainder: 50 ÷ 6 =", "8", "8 R 2"), ("Calcule avec reste : 50 : 6 =", "8", "8 reste 2"),
+                                        ("50 Bonbons für 6 Kinder", "8", "8 Rest 2"), ("Rechne mit Rest: 17 : 5 =", "3,4", "3 Rest 2")] {
+            XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question + " " + read)
+        }
+        for (question, read, right) in [("50 : 6 ≈", "8", "8"), ("Rechne ungefähr: 50 : 6", "8", "8"), ("50 : 6 =", "8 Rest 2", "8 R 2"),
+                                        ("Rechne mit Rest: 48 : 6 =", "8", "8 Rest 0"), ("Rechne mit Rest: 50 : 6 =", "8 Rest 2", "8 Rest 2"), ("17 : 5 =", "3,4", "3 Rest 2")] {
+            XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
+        }
+    }
+
+    /// R2 bis R4: Spielraum nur, wo er hingehört.
+    func testToleranceNeedsAReason() throws {
+        for (question, read, right) in [("Runde auf zwei Stellen: 2 : 3", "0,7", "0,67"), ("Runde 3,14159 auf zwei Stellen", "3,1", "3,14"), ("Ergebnis", "5,6", "5,64"),
+                                        ("2 : 3 = (auf Hundertstel)", "0,7", "0,67"), ("Round 2/3 to two decimal places", "0.7", "0.67"),
+                                        ("Wie weit fährt der Zug?", "98 km", "100 km"), ("Umfang des Rechtecks", "82 cm", "80 cm"), ("Wie viel Wasser?", "40 l", "41 l"),
+                                        ("Where do the trains meet?", "98 km", "100 km"), ("Umfang des Kreises", "19,2 cm", "18,85 cm"),
+                                        ("Finde einen gemeinsamen Nenner von 1/4 und 1/6", "10", "12"), ("Find a number that is half of 18", "8", "9"),
+                                        ("Nenne die gerade Zahl zwischen 5 und 7", "8", "6")] {
+            XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question)
+        }
+        for (question, read, right) in [("a) Miss die Strecke", "4,9 cm", "5 cm"), ("Zeichne und miss", "7,1 cm", "7 cm"), ("Umfang des Kreises", "18,84 cm", "18,85 cm"),
+                                        ("Name an even number", "8", "4"), ("Nenne ein Beispiel für eine Primzahl", "7", "3"), ("Nomme un nombre pair", "8", "4"),
+                                        ("2 : 3 =", "0,7", "0,67"), ("Anteil", "0,33", "1/3")] {
+            XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
+        }
+    }
+
+    /// R5: Ausgeschriebene Einheiten, Prozent, „Vereinfache“, unechter Bruch; ohne verlangte Einheit eine Rückfrage.
+    func testMoreRequiredForms() throws {
+        let cases: [(String, String, String, RequiredForm)] = [
+            ("Gib in Metern an", "250 cm", "2,5 m", .unit("m")), ("Schreibe in Minuten", "2 h", "120 min", .unit("min")), ("Rechne um in Euro", "350 ct", "3,50 €", .unit("€")),
+            ("Wie viele Minuten sind 2 h?", "2 h", "120 min", .unit("min")), ("Write in metres", "250 cm", "2.5 m", .unit("m")), ("Podaj w metrach", "250 cm", "2,5 m", .unit("m")),
+            ("Schreibe in Prozent: 1/2", "0,5", "50 %", .percent), ("Écris en pourcentage", "1/2", "50 %", .percent),
+            ("Vereinfache 6/8", "6/8", "3/4", .reduced), ("Schreibe als unechten Bruch: 3 1/2", "3 1/2", "7/2", .improper), ("Dezimalzahl: 1/2", "1/2", "0,5", .decimal)
+        ]
+        for (question, read, right, form) in cases {
+            let shown = try checked(task(question, read: read, right: right, verdict: "wrong"))
+            XCTAssertFalse(shown.needsCheck, question)
+            XCTAssertEqual(shown.remarks, [form.note], question)
+            XCTAssertEqual(try checked(task(question, read: right, right: right, verdict: "correct")).doubt, .none, question)
+        }
+        XCTAssertEqual(try checked(task("Länge", read: "2 m", right: "200 cm", verdict: "wrong")).doubt, .sameValue)
+        XCTAssertEqual(try checked(task("Länge", read: "2 m", right: "20 cm", verdict: "wrong")).doubt, .none)
+    }
+
+    /// Hochzahl, Pfund, „por“ und eine Teilung ohne „=“, die aufgeht.
+    func testMoreWaysToWriteASum() throws {
+        for (question, right, wrong) in [("7² =", "49", "14"), ("2 · 3² =", "18", "36"), ("2³ + 1 =", "9", "7"), ("£5.20 + £3 =", "£8.20", "£8"), ("$12 · 3 =", "$36", "$35"),
+                                         ("7 por 8 =", "56", "54"), ("24:6", "4", "3")] {
+            for verdict in ["correct", "wrong"] {
+                // Antwort und Lösung mit demselben Fehler; richtige Antwort als falsch gewertet.
+                XCTAssertEqual(try checked(task(question, read: wrong, right: wrong, verdict: verdict)).doubt, .computed, question)
+            }
+            XCTAssertEqual(try checked(task(question, read: right, right: right, verdict: "correct")).doubt, .none, question)
+        }
+        for question in ["(3 + 4)² =", "10:30", "5 cm² ="] {
+            XCTAssertEqual(try checked(task(question, read: "1", right: "1", verdict: "correct")).doubt, .none, question)
+        }
     }
 
     /// Q6: Der Satz unter dem Lösungsweg in jeder Sprache.
