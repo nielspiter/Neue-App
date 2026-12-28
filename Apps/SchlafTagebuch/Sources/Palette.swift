@@ -74,7 +74,7 @@ enum Metrics {
     static let belowHorizon: CGFloat = 174
     static let tabBar: CGFloat = 50
     /// Gestellt steht der Horizont der Startseite um so viel höher: Darunter ist Platz für „Bettzeit merken“ über die ganze Breite.
-    static var setLift: CGFloat { setLift(isSmall: UIScreen.main.bounds.height < 700) }
+    @MainActor static var setLift: CGFloat { setLift(isSmall: UIScreen.main.bounds.height < 700) }
     static func setLift(isSmall: Bool) -> CGFloat { isSmall ? 52 : 74 }
     static let bedButton: CGFloat = 52
     /// Abstände unter dem Horizont, solange der Wecker steht: Knopf, Satz, Nebenwege.
