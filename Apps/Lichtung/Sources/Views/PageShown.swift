@@ -17,7 +17,18 @@ extension View {
     /// Nimmt die ganze Navigation einer verdeckten Hauptseite aus den Bedienhilfen. `accessibilityHidden` außen um einen `NavigationStack`
     /// reicht nicht: Dessen Inhalt liegt in einem eigenen `UINavigationController`. VoiceOver las sonst Knöpfe vor, die niemand sieht und
     /// die sich nicht antippen lassen (Prüflauf 28.12.2026).
-    func hiddenWithItsPage() -> some View { background { PageShownProbe().allowsHitTesting(false).accessibilityHidden(true) } }
+    /// Der Inhalt blendet sich zusätzlich selbst aus: Die Navigation allein ließ „Ansehen“ der verdeckten Startseite stehen (Prüflauf 28.12.2026).
+    func hiddenWithItsPage() -> some View { modifier(HiddenWithItsPage()) }
+}
+
+private struct HiddenWithItsPage: ViewModifier {
+    @Environment(\.isPageShown) private var isPageShown
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityHidden(!isPageShown)
+            .background { PageShownProbe().allowsHitTesting(false).accessibilityHidden(true) }
+    }
 }
 
 private struct PageShownProbe: UIViewControllerRepresentable {
