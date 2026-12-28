@@ -16,11 +16,25 @@ enum ResultCache {
             .appendingPathComponent("PhotoCoreResults", isDirectory: true)
     }
 
-    /// Fingerabdruck aus App, Sprache, Land, Angaben und den Fotos selbst.
-    static func key(appID: String, locale: String, region: String, context: [String: String], images: [Data]) -> String {
+    /// Fassung der App mit Build. Ein Update der App kann das Rezept, die Angaben oder deren Deutung ändern.
+    static var appBuild: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] ?? "") (\(info?["CFBundleVersion"] ?? ""))"
+    }
+
+    /// Zuletzt gemeldete Fassung des Rezepts, z. B. "gainplate@8". Der Dienst nennt sie mit jeder Antwort; vorher kennt die App sie nicht.
+    static func recipe(for appID: String) -> String { UserDefaults.standard.string(forKey: "core.recipe." + appID) ?? "" }
+
+    static func noteRecipe(_ recipe: String?, for appID: String) {
+        guard let recipe, recipe != self.recipe(for: appID) else { return }
+        UserDefaults.standard.set(recipe, forKey: "core.recipe." + appID)
+    }
+
+    /// Fingerabdruck aus App, Fassung von App und Rezept, Sprache, Land, Angaben und den Fotos selbst.
+    static func key(appID: String, build: String = appBuild, recipe: String = "", locale: String, region: String, context: [String: String], images: [Data]) -> String {
         var hasher = SHA256()
         let separator = Data([0])
-        for part in ["v1", appID, locale, region] {
+        for part in ["v2", appID, build, recipe, locale, region] {
             hasher.update(data: Data(part.utf8))
             hasher.update(data: separator)
         }
