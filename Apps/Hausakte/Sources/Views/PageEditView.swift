@@ -1,5 +1,6 @@
 import SwiftUI
 import PDFKit
+import PhotoCore
 import PhotosUI
 import AVFoundation
 import UniformTypeIdentifiers
