@@ -309,6 +309,14 @@
 "open.read" = "Lu comme : %@";
 "open.doubt.computed" = "Margino a refait le calcul : l'avis de l'IA ne correspond pas. Regardez la feuille, s'il vous plaît.";
 "open.doubt.same" = "La réponse et la solution sont identiques, mais l'IA ne l'a pas comptée comme juste. Regardez la feuille, s'il vous plaît.";
+"open.doubt.differs" = "La réponse et la solution sont différentes, mais l'IA l'a comptée comme juste. Regardez la feuille, s'il vous plaît.";
+"open.doubt.unclear" = "Cet exercice peut se lire de plusieurs façons, Margino ne refait donc pas le calcul. Regardez la feuille, s'il vous plaît.";
+"reading.chosen" = "Choisi : %@";
+"reading.open" = "Margino ne peut pas l'insérer ou l'évaluer avec certitude. La réponse sur la feuille est-elle juste ?";
+"remark.right" = "Lu ainsi, confirmé comme juste à la main.";
+"remark.wrong" = "Lu ainsi, mais sur la feuille ce n'est pas juste.";
+"remark.solution" = "La solution de l'IA (%@) ne correspond pas au calcul. Merci de refaire le calcul.";
+"task.decide.partly" = "En partie (%@)";
 "source.open" = "Voir la feuille";
 "source.compare" = "Comparer photo et transcription";
 "source.title" = "Photo et transcription";

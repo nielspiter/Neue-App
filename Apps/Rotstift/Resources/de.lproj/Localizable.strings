@@ -309,6 +309,14 @@
 "open.read" = "So gelesen: %@";
 "open.doubt.computed" = "Selbst nachgerechnet: Das Urteil der KI passt hier nicht. Schau bitte aufs Blatt.";
 "open.doubt.same" = "Antwort und Lösung sind gleich, die KI hat sie trotzdem nicht als richtig gewertet. Schau bitte aufs Blatt.";
+"open.doubt.differs" = "Antwort und Lösung sind verschieden, die KI hat sie trotzdem als richtig gewertet. Schau bitte aufs Blatt.";
+"open.doubt.unclear" = "Diese Aufgabe lässt sich verschieden lesen, deshalb rechnet Margino sie nicht nach. Schau bitte aufs Blatt.";
+"reading.chosen" = "Gewählt: %@";
+"reading.open" = "Margino kann das nicht sicher einsetzen oder beurteilen. Stimmt die Antwort auf dem Blatt?";
+"remark.right" = "So gelesen, von Hand als richtig bestätigt.";
+"remark.wrong" = "So gelesen, auf dem Blatt stimmt es aber nicht.";
+"remark.solution" = "Die Lösung der KI (%@) passt nicht zur Rechnung. Bitte selbst nachrechnen.";
+"task.decide.partly" = "Teilweise (%@)";
 "source.open" = "Blatt ansehen";
 "source.compare" = "Foto und Abschrift vergleichen";
 "source.title" = "Foto und Abschrift";

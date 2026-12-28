@@ -1,6 +1,11 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
 
+## Nachprüfung 28.12., Lauf 2 (28.12.2026)
+- P1: `Sources/SumReader.swift` rechnet mit genauen Brüchen, gemischten Zahlen, Klammern, Rest und Lücken. Verschieden lesbare Schreibweisen: `Doubt.unclear`, offen. `TaskResult.settle` ersetzt keine Lösung mehr; `isSolutionDoubtful` nennt den Widerspruch.
+- P2, P4: Lesarten auch als Teil der Antwort (`ReadingChoice`), sonst offen mit `chosenReading`; Vermerke `TaskResult.remarks`. P3: Fehlersammlung nutzt `TextReviewCard(onlyMistakes:)`. P5 gerundet, P6 `Doubt.differs`, P7 Satz aus dem berichtigten Text, P8 „¿“, P9 `decidePartly()`.
+- Feste Aufgabenliste: `Tests/RechenListe.swift` (277 + 80, nur ergänzen), Tests: `Tests/Nachpruefung2Tests.swift`.
+
 ## Nachprüfung 27.12., Lauf 1 (28.12.2026)
 - N1: `CorrectionAnalysis.rechecked()` stellt neue Ergebnisse offen, deren Urteil nicht zur eigenen Rechnung passt (`TaskResult.doubt`). Schon gespeicherte Arbeiten bleiben, wie sie sind.
 - N2: `decide(reading:)` und `decide(correct:)` setzen Antwort, Lösung, Urteil und Punkte zusammen; veraltete Erklärungen der KI fallen weg.

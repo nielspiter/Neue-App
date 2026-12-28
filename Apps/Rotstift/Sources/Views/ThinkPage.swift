@@ -152,6 +152,7 @@ struct ThinkPage: View {
                     if !task.studentAnswer.isEmpty {
                         Text(T("collection.wrote", task.studentAnswer)).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
+                    RemarkLines(task: task)
                 }
             }
         }
@@ -272,7 +273,7 @@ struct ThinkPage: View {
     private var rightAnswer: String { SolvedSum(task: task, index: index).spoken }
 
     private var wayText: String {
-        task.explanationChild.isEmpty ? T("task.right.is", task.correctAnswer) : task.explanationChild
+        task.explanationChild.isEmpty ? task.solutionText : task.explanationChild
     }
 
     // MARK: Knöpfe

@@ -37,7 +37,8 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Die App fragt nie nach Namen, sucht Namensfelder in acht Sprachen und schwärzt sie; der Nutzer prüft die Vorschau. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
 - Gesichter erkennt die App nicht. Vor dem Senden steht der Hinweis, sie selbst abzudecken; an den Feldern für Hinweis und Rückfrage steht „keine Namen“. Geprüft wird das nicht.
 - Ohne Adresse des KI-Dienstes gibt es kein Ergebnis: ehrliche Meldung, nichts gesendet, gezählt oder gespeichert. Beispiel-Ergebnisse nur für Bildschirmfotos (`-shotScan`).
-- Reine Rechnungen mit „=“ am Ende rechnet die App nach. Passt das Urteil der KI nicht, bleibt die Aufgabe offen, bis ein Mensch entscheidet.
+- Reine Rechnungen und Gleichungen mit einer Lücke rechnet die App mit genauen Brüchen nach (`SumReader`, `AnswerCheck`), dazu vergleicht sie Antwort und Lösung der KI. Passt etwas nicht, bleibt die Aufgabe offen, bis ein Mensch entscheidet. „6 : 1/2“ lässt sich verschieden lesen: nicht gerechnet, offen.
+- Die App schreibt nie eine selbst gerechnete Zahl in Antwort oder Lösung. Passt eine Entscheidung nicht zum gelesenen Text, steht ein Vermerk dabei (Ergebnis, Mappe, PDF, Kinderansicht).
 - Gespeichert wird auf dem iPhone (SwiftData). Geschwärzte Fotos gehen zur Auswertung an den KI-Dienst; er kann Anfragen bis zu 30 Tage aufbewahren.
 - Löschen einer Arbeit entfernt auch das Zwischenergebnis der Auswertung, erzeugte PDFs und ihre Erinnerungen.
 - Hinweis überall: Vorschlag der KI, es gilt die Bewertung der Lehrkraft.

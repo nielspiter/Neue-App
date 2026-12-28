@@ -83,7 +83,6 @@ struct MistakeCollectionView: View {
     private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
         let source = HomeView.source(of: correction, analysis)
         let wrong = analysis.isOpenWork ? [] : ThinkFlow.order(analysis.tasks)
-        let texts = analysis.shownTextReview?.corrections ?? []
         return VStack(alignment: .leading, spacing: 0) {
             MarginRow(vertical: 6) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -97,20 +96,16 @@ struct MistakeCollectionView: View {
                 SheetPhotoStrip(source: source, solved: Solved.shown(analysis, understood: correction.understoodAt != nil), review: review) {}
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+                MistakeCollectionView.textCard(review)
             }
             ForEach(wrong, id: \.self) { index in
                 MistakeRow(task: analysis.tasks[index], source: source, index: index, isSolved: correction.understoodAt != nil)
             }
-            ForEach(Array(texts.enumerated()), id: \.offset) { _, item in
-                MarginRow(vertical: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.original + " → " + item.corrected).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
-                        if !item.rule.isEmpty { Text(item.rule).sized(15).foregroundStyle(Color.subtleText).wraps() }
-                    }
-                }
-            }
         }
     }
+
+    /// Fehler eines freien Textes wie in der Kinderansicht: gelbe Stelle, Fehlerart und Regel, die Verbesserung auf Tippen.
+    static func textCard(_ review: TextReview) -> TextReviewCard { TextReviewCard(review: review, forChild: true, onlyMistakes: true) }
 }
 
 /// Ein gesammelter Fehler: die eigene Heftzeile, darunter auf Wunsch Lösung und Erklärung.
@@ -135,6 +130,7 @@ struct MistakeRow: View {
                             if !task.studentAnswer.isEmpty {
                                 Text(T("collection.wrote", task.studentAnswer)).sized(15).foregroundStyle(Color.subtleText).wraps()
                             }
+                            RemarkLines(task: task)
                         }
                         answer
                     }
@@ -165,7 +161,7 @@ struct MistakeRow: View {
             if open {
                 ParentsOnly()
                 if !task.correctAnswer.isEmpty {
-                    Text(T("task.right.is", task.correctAnswer)).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                    Text(task.solutionText).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
                 }
                 if !task.explanationChild.isEmpty { Text(task.explanationChild.keepingSums).sized(17).foregroundStyle(Color.ink).wraps() }
             }
@@ -260,19 +256,17 @@ enum PracticeSheet {
         return Array(unique.prefix(maxItems))
     }
 
-    /// Einheitliche Schreibweise: Rechenaufgaben enden auf „=“, ohne Fragezeichen dahinter.
+    /// Einheitliche Schreibweise: Rechenaufgaben enden auf „=“, ohne Fragezeichen, Strich, Punkte oder Kästchen dahinter.
     static func normalized(_ question: String) -> String {
-        var q = question.trimmingCharacters(in: .whitespaces)
-        for tail in ["= ?", "=?", "= _", "= ___"] where q.hasSuffix(tail) {
-            q = String(q.dropLast(tail.count)).trimmingCharacters(in: .whitespaces) + " ="
-        }
-        return q
+        let q = question.trimmingCharacters(in: .whitespaces)
+        guard let tail = q.range(of: "\\s*=\\s*" + SumReader.blankPattern + "\\s*$", options: .regularExpression) else { return q }
+        return q[..<tail.lowerBound] + " ="
     }
 
     private static func items(of analysis: CorrectionAnalysis) -> [Item] {
         // Bei freien Texten ist die Schreibaufgabe selbst keine Übung: dort zählen die Textkorrekturen.
         let redo = analysis.isOpenWork ? [] : analysis.mistakes.filter { !$0.question.isEmpty }
-            .map { Item(question: $0.question, hint: "", answer: $0.correctAnswer) }
+            .map { Item(question: $0.question, hint: "", answer: $0.isSolutionDoubtful ? "" : $0.correctAnswer) }
         let review = analysis.shownTextReview
         let text = review.map { items(of: $0) } ?? []
         let practice = analysis.practice.map { Item(question: $0.question, hint: safeHint($0.hint, answer: $0.answer), answer: $0.answer) }
