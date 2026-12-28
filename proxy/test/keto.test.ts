@@ -65,7 +65,7 @@ test("keto: a hidden number is never called read", () => {
 
 test("keto: plate and package in one photo stay apart", () => {
   const meal = label("available", { label: "read", label_carbs_g: 9 });
-  meal.items.push({ ...meal.items[0], name: "Salat", label: "none", label_carbs_g: 0, net_carbs_g: 4 });
+  meal.items.push({ ...meal.items[0], name: "Salat", label: "none", label_carbs_g: 0, net_carbs_g: 4 } as (typeof meal.items)[number]);
   const out = recipe.finalize!(meal, {}) as any;
   assert.equal(out.from_label, false);
   assert.equal(out.items[0].net_carbs_g, 9);
@@ -108,7 +108,7 @@ test("keto: answers come in all eight languages", () => {
 });
 
 test("keto: without a limit neither budget nor style reach the prompt", () => {
-  const text = recipe.userText!({ avoid: "nuts" });
+  const text = recipe.userText({ avoid: "nuts" }, "de");
   assert.doesNotMatch(text, /budget|keto\./);
   assert.match(text, /nuts/);
 });
