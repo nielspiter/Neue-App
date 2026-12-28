@@ -298,3 +298,80 @@ Ja, noch nützlich: Ohne Einschränkung ändert sich nichts, mit Einschränkung 
 - **KI ungeprüft:** wie gut sie `note_check` füllt. **K8 offen:** Fassung 3 auf hebc7k und veröffentlichen.
 
 **Reihenfolge:** M1-Rest im Kern, dann K-1 und K-2, zuletzt K-3 bis K-5.
+
+# 28.12., Funktion nach Lauf 3
+
+Stand `8047a55994694196b1fb4fb01a6595400e02b030`, verglichen mit `2bfdcfdb9`. Zwanzig neue Notizen vor dem Öffnen von Bericht und Code geschrieben.
+
+**Urteil: nicht bestanden, 1 mittel (neu), 4 klein. Der M1-Rest ist behoben: Mit dem alten Dienst steht bei keiner Allergie-Notiz „Passt“ allein.** Der mittlere Punkt ist beim Beheben von K-2 entstanden.
+
+## 1. Kern-Commit `81a980115`: übernehmen, ja
+
+- **Alle Wege:** Jedes Ergebnis entsteht an genau einer Stelle (`ScanFlow.swift`, `result(ScanResult(…))`), dort kommt die Notiz mit. Damit gilt es für erstes Foto, Wiederholung, Mediathek, Neuauswertung, Rückfrage und Zwischenspeicher. Auswertung im Hintergrund: `PendingScan` trägt sie, beim Öffnen wird sie wieder eingesetzt.
+- **Bestehende Aufrufe bleiben gültig:** überall Vorgabe `nil`. Keine App erzeugt `ScanResult` selbst.
+- **Nichts gespeichert oder protokolliert:** Das Feld liegt nur im Speicher, der Kern enthält keine Ausgaben ins Protokoll.
+- **Einmischen in hebc7k (`870de4ef4`):** gerechnet, kein Konflikt.
+- **Vorbehalt:** Die vier Kern-Tests sind nur gelesen und auf Schreibfehler geprüft. Einmischen, sobald „Kern-Tests“ in 52219898822 grün ist.
+- **Bekannte Lücke:** `PendingScan.restored` (Auswertung, die eine App selbst gesichert hat, nur GainPlate) liefert `nil`. Kein Schaden, bei Bedarf später ergänzen.
+
+## 2. M1-Rest: behoben
+
+Antwort des Dienstes ohne `user_note` und ohne `note_check`, Profil leer:
+
+| Gruppe | Fragt | Zutat richtig erkannt |
+|---|---|---|
+| Meine 35 Allergie-Notizen aus Lauf 2 | 35 | 33 von 33 |
+| 14 neue Allergie-Notizen | 14 | 3 von 13 |
+| Schwangerschaft (6), Ernährung (5) | 11 | 4 von 5 bei Ernährung |
+| Harmlos oder verneint (22) | 9 unnötig | |
+
+- **„Passt“ allein bei einer Allergie: 0 von 49.** Lange Notiz über 300 Zeichen ist per Test abgedeckt.
+- **Die neuen Formulierungen sind schwerer:** „Gluten makes me sick“ oder „Il latte mi fa male“ führen zu „erst fragen“ und stehen im Wortlaut auf der Karte, sortieren aber nichts aus.
+- **Rest L-1, klein:** Meldet die KI dazu fälschlich „harmlos“, schweigt die App bei 10 der 14 neuen Notizen („Peanuts could kill my son“, „Notfallset dabei, Erdnuss!“). Dafür müssen beide irren. Lösung: Steht eine Zutat der festen Liste in der Notiz und ist der Satz nicht sicher ein Wunsch, darf die KI nicht entwarnen. Dazu Wörter wie krank, sick, malade, male, mal, ziek, schwillt.
+- **Verlauf:** Bei 82 von 82 Notizen ergibt der gespeicherte Besuch dasselbe wie das Ergebnis, obwohl der Wortlaut meist wegfällt.
+
+## 3. Mittlerer Mangel
+
+### L-2, mittel: „laut Karte vegan“, obwohl nur die Mayo vegan ist
+- **Ablauf:** Vegan eingestellt. Die Karte nennt „Rindfleischburger mit veganer Mayo“. Die App zeigt „Passt super, laut Karte vegan“, ohne „erst fragen“ und ohne Frage auf der Bestellkarte. Nachgerechnet, ebenso bei „Salat mit Feta und veganem Dressing“, „Pommes mit veganer Aioli“, „Steak mit vegetarischer Beilage“ (vegetarisch), „Bacon Burger mit veganem Käse“ (kein Schwein) und „Bowl (kann vegan)“.
+- **Ursache:** Das Wort zählt an jeder Stelle im Namen (`Allergenpruefung.ernaehrung`). Es schaltet zugleich die Wortliste ab, darum fällt nicht einmal „Rindfleisch“ auf.
+- **Häufigkeit:** Vegane Soßen und Beilagen stehen heute oft auf Karten. Nur die KI hält das Gericht dann noch zurück. Bis Lauf 2 stand dort wenigstens „erst fragen“. Allergien sind nicht betroffen.
+- **Lösung:** Nur zählen, wenn das Wort nicht hinter „mit, with, con, avec, com, met, z“ oder „und“ steht und der Name kein offenes Tierwort enthält; „kann“ und ein Fragezeichen gelten wie „auf Wunsch“. Sonst „erst fragen“. Dieselbe Regel für das Abschalten der Wortliste.
+- **Test:** die sieben Namen oben plus „Vegan Burger“ und „Vegane Gemüsebowl“, die weiter „laut Karte vegan“ zeigen.
+
+## 4. Gratis-Versuch, wenn nur die Notiz alles aussortiert
+
+**L-3, klein, aber mit falscher Aussage.** Nachgerechnet mit „Ich habe Zöliakie, keine Milch“ und drei unpassenden Vorschlägen beim alten Dienst: Der Versuch zählt (`countsAsScan` bekommt nur die Antwort, nicht die Notiz, RootView). Auf der Seite steht zugleich „Diese Karte zählt nicht als Gratis-Auswertung“.
+- **Häufigkeit:** selten, weil die KI mit Fassung 3 selbst aussortiert und die Kennungen meldet; dann zählt er nicht.
+- **Lösung:** im Kern eine zweite, freiwillige Prüfung, die auch die Notiz bekommt, Vorgabe wie bisher. Bis dahin den Satz auf der Seite nur zeigen, wenn wirklich nicht gezählt wurde.
+- **Test:** Antwort ohne Meldung, Notiz sortiert alles aus: Zähler bleibt stehen.
+
+## 5. Die fünf kleinen aus Lauf 2
+
+| Punkt | Ergebnis |
+|---|---|
+| K-1 „reagiert auf“ | bestanden, bleibt auch bei Entwarnung der KI eine Warnung |
+| K-2 „laut Karte vegan“ | Ziel erreicht, dabei L-2 entstanden |
+| K-3 drei Warnungen | bestanden (gelesen): Ernährung einmal, Allergie zweimal; Wirkung auf Fotos ansehen |
+| K-4 unübersetzte Notiz | bestanden: „Notiz des Gastes im Wortlaut“ in der Sprache des Lokals, dem Gast wird es gesagt; Kiwi, Knoblauch und 23 weitere werden übersetzt |
+| K-5 Erbsensuppe | bestanden |
+
+**Tests:** Ein alter Test bekam andere Beispiele (Kiwi und Knoblauch gegen Quitte und Rhabarber), weil die App die ersten beiden jetzt erkennt; dafür gibt es einen strengeren neuen. Keine Abschwächung. Wortliste, Kürzel, Legenden und Zufallsrechnungen unverändert ohne Fehler. Schreibprüfung der geänderten Swift-Dateien und Suche nach `a < b, c > (…)`: nichts. **Verlorene Funktionen:** keine.
+
+## 6. Zwischenspeicher: was zu ändern ist
+
+**Wie es ist** (`ResultCache.swift`, `AnalysisClient.swift`): Der Kern legt jede Antwort des Dienstes unverändert auf dem iPhone ab, höchstens 80 Stück. Die Notiz selbst steht nur dann darin, wenn der Dienst sie zurückschickt.
+
+1. **Dienst:** `user_note` aus `menu.ts` entfernen (Schema, Anweisungszeile, `finalize`) und den Test anpassen. Fassung 3 ist noch nicht veröffentlicht, die Nummer kann bleiben. Die App braucht das Feld vom Dienst nicht mehr; im eigenen Besuch bleibt es. **Vorher L-3 bedenken:** Danach hängt das Zählen allein an `note_check`.
+2. **Es bleiben Gesundheitsangaben in der Antwort:** `note_check` (Allergie, Schwangerschaft) und die Frage ans Personal. Das Entfernen des Wortlauts reicht also nicht, die Seite muss die Antworten nennen.
+3. **„Bis zu 14 Tage“ stimmt heute nicht (L-4, klein, Kern):** Nach 14 Tagen wird eine Antwort nicht mehr benutzt, aber **nicht gelöscht**. Sie bleibt liegen, bis 80 neuere da sind oder alles gelöscht wird. Vor dem Satz auf der Seite muss der Kern alte Dateien beim Speichern und beim Start entfernen. Test: Datei mit altem Datum ist danach weg.
+4. **„Alle Daten löschen“ leert den Zwischenspeicher:** ja. `CoreSettingsView` ruft `core.resetOnboarding()`, dort steht `ResultCache.clear()`. Einen einzelnen Besuch zu löschen oder die Zustimmung zurückzunehmen, leert ihn nicht; das gehört in den Satz.
+5. **Betrifft alle Apps:** ja, der Zwischenspeicher liegt im Kern. Keine der 28 Datenschutzseiten erwähnt ihn. Alle 28 Apps haben einen Löschweg des Kerns.
+6. **Vorschlag für die Seiten:** „Damit dasselbe Foto dasselbe Ergebnis bringt, bleiben die Antworten bis zu 14 Tage auf deinem iPhone, auch was darin über deine Angaben steht. ‚Alle Daten löschen‘ entfernt sie sofort.“
+
+## 7. Offen
+
+- **Laufstand:** 52219898822: Texte und Proxy grün, Kern-Tests und App-Bau warten. 52219760127 (Fotos) wartet. Nicht abgewartet.
+- Kern-Änderung, Ansichten und App sind noch nie auf einem Mac gebaut. Echte Antworten der KI und Muttersprachler fehlen.
+
+**Reihenfolge:** L-2, dann im Kern L-4 und der Zusatz zu L-3, danach `user_note` entfernen und Seiten ergänzen, zuletzt L-1.
