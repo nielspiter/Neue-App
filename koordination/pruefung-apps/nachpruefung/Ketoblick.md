@@ -229,3 +229,66 @@ Die Fachperson entscheidet endgültig, auch ob ein selbst eingetragener Praxis-W
 - Mac-Läufe und Fotos (siehe oben), Kern-Tests auf iOS, echte Lesung durch die KI, fachliches Gegenlesen der Gesundheitssätze.
 - Rezept Fassung 3 vor der App veröffentlichen.
 - **Wartet auf Fotos:** `21-etikett-widerspruch`, `41-widerspruch-dunkel`, `25-verlauf-hinweise`, dazu die Liste aus Lauf 1.
+
+## 28.12., Funktion nach Lauf 3
+
+Stand `eb01c098b0d16885d1dd136d457f760f25c802da` gegen `d8cc7003d`. Unabhängige Nachprüfung: M1, KK5, K15, K16, Gyros, geänderte Tests, neue Fehler.
+
+**Urteil:** M1 ist in Plan, Ergebnis, „Heute“, Verlauf, Profil, KI-Anfrage und Export behoben, auch für alte Angaben. KK5, K15, K16 und Gyros sind behoben. **Zwei mittlere Punkte bleiben (M2, M3), beide sind kleine Text-Änderungen.**
+**Laufstand offen:** 52220585648 („Übersetzungen und Proxy“ grün, „Kern-Tests“ und „App bauen“ in der Warteschlange), Fotos 52220588310 warten. Neue Ansichten sind noch nirgends für iOS übersetzt.
+
+### 1. Kern-Commit `62617f06e` (Norwegen): übernehmen ja
+Nach `b2a1e7da4` und `e8c1ea99c`. Nur Norwegen ändert sich: „113 oder 112“. 113 ist der Rettungsdienst, 112 die Polizei (Gemeinde Halden, Norsk Luftambulanse; Suchauszug). Der Test prüft Nummern und Satz in acht Sprachen, alle übrigen Regionen bleiben gleich.
+
+### 2. M1: Kann bei SGLT2 „Ja“ oder „weiß nicht“ noch etwas erscheinen?
+**Selbst gerechnet, mit dem echten Speicher `PlanStore`:** jede der 27 Antwort-Kombinationen, danach Wechsel zu jeder anderen, mit und ohne Praxis-Wert, immer mit eigenem Budget 15 g, jeweils auch nach Neustart: 5.832 Fälle, 0 Abweichungen.
+
+| Ort | Ergebnis |
+|---|---|
+| Plan, letzte Seite, Profil, „Heute“, Ergebnis | keine Grenze, kein Urteil, kein Tausch, keine Richtwerte |
+| Verlauf und Monat | auch frühere Tage ohne Grenze und ohne „Durch Tauschen gespart“ |
+| Etappen, Abzeichen, Lob | aus |
+| Anfrage an die KI | weder Rest noch Stil. Kommt trotzdem ein Tausch zurück, fällt er weg |
+| Alte Angaben, auch aus einer Sicherung des iPhones | alte Sammelfrage „Ja“ oder SGLT2 nie gefragt: nur Tagebuch, drei Fragen. Beides „Nein“: unverändert |
+| Mitteilungen, Export | feste Texte ohne Grenze oder Urteil; Export ohne Grenze. Ein Widget gibt es nicht |
+| **Bezahlseite** | **ja, siehe M2** |
+| Größenwahl am Anfang | zeigt 20 bis 100 g, bevor nach Mitteln gefragt wird. Hinnehmbar, zählt danach nicht |
+| Beim Auswerten | „Suche Low-Carb-Tausch …“ steht für alle da (klein, zu M2) |
+
+**M2 (mittel) · Die Bezahlseite verspricht, was diese Nutzer nicht bekommen.** `KetoPaywall.swift` kennt den Plan nicht. Mit SGLT2-Hemmer, Insulin, „weiß nicht“ oder in der Schwangerschaft steht dort „Vorher wissen, ob es passt“, „mit Tausch-Ideen“ und das Beispiel Nudeln gegen Salat, „passt es“. Das betrifft jeden dieser Nutzer beim Kauf, ist eine falsche Aussage und widerspricht der Warnung davor. In der Schwangerschaft war das schon früher so; mir ist es erst jetzt aufgefallen.
+Lösung: ohne Tausche eigener Satz („Mahlzeiten unbegrenzt fotografieren oder beschreiben, für dein Tagebuch“), eigener Titel, kein Tausch-Beispiel; Schritt „Suche Low-Carb-Tausch“ weglassen. Test: für jeden Plan mit `allowsSwaps == false` enthält kein Text der Bezahlseite „Tausch“ oder „passt“.
+
+**M3 (mittel) · Kein Hinweis, dass die Zahlen nicht für die Insulin-Dosis taugen.** Die App bietet Menschen mit Insulin jetzt ausdrücklich ein Tagebuch in Gramm an. Viele berechnen ihre Dosis aus Kohlenhydraten. Fotowerte sind Schätzungen, und „netto“ zieht Erythrit ganz und andere mehrwertige Alkohole halb ab. In keinem deutschen Text steht, dass man danach nicht spritzen darf; nur „kein Rat bei Diabetes-Medikamenten“.
+Lösung: ein Satz bei `care.insulin` und unter dem Ergebnis bei Insulin: „Berechne deine Insulin-Dosis nie mit Werten aus Ketoblick.“ Test: Satz in acht Sprachen vorhanden, Ergebnis zeigt ihn bei Insulin „Ja“ und „weiß nicht“.
+
+### 3. Praxis-Wert bei Insulin (20 bis 400 g)
+- **Herkunft:** verständlich. Überschrift „Mit der Praxis vereinbarte Grenze“, Hinweis „Trag nur einen Wert ein, den du mit deiner Praxis vereinbart hast. Ketoblick schlägt keinen vor“, im Plan „Mit deiner Praxis vereinbart“. In allen acht Sprachen gleich.
+- **Untergrenze 20 g (K18, klein, fachlich offen):** Als Eingabegrenze vertretbar, aber 20 g ist genau die strengste Keto-Stufe. 20 bis 50 g am Tag gelten als sehr wenig ([PMC10937533](https://pmc.ncbi.nlm.nih.gov/articles/PMC10937533/table/T2), Suchauszug). Wer die Stufe ohne Praxis will, tippt sie einfach ein. Vorsichtige Lösung: unter 50 g eine Rückfrage „Hat deine Praxis genau diesen Wert mit dir vereinbart?“ mit „Ja, vereinbart“ und „Abbrechen“.
+- „Netto“ steht im Feld, aber nicht im Hinweis. Praxen nennen oft Kohlenhydrate insgesamt; ein halber Satz dazu hilft (klein).
+- Danach gilt für frühere Tage im Speicher wieder die alte Grenze, etwa 20 g. Zahl und Farbe zeigt der Verlauf bei Insulin nicht (klein).
+
+### 4. Metformin und andere Gruppen
+- **Sulfonylharnstoffe und Glinide:** mit Wirkstoffnamen genannt, in Ordnung. In den USA fehlt „glyburide“ (klein).
+- **Metformin allein:** laut Übersichtsarbeit kein Unterzucker-Risiko ([PubMed 34434951](https://pubmed.ncbi.nlm.nih.gov/34434951/), Suchauszug). „Nein“ ist also richtig. Unsichere wählen „weiß nicht“ und bekommen nur das Tagebuch: vorsichtig, kostet sie aber Grenze und Tausche.
+- **GLP-1-Spritzen:** ebenfalls geringes Risiko, dazu nur eine schwache Quelle. Keine gefährliche Lücke, solange Insulin und Sulfonylharnstoffe eigens gefragt sind.
+- **K19 (klein, fachlich entscheiden):** Wer ein anderes Diabetes-Mittel nimmt und „Nein“ sagt, sieht keinen Hinweis mehr; vorher schon. Lösung: in der Frage Metformin und GLP-1-Spritzen nennen und einen kurzen Hinweis zeigen („Sprich vor Keto mit deiner Praxis“), ohne Grenze oder Tausche zu sperren.
+- **K20 (klein):** Kombi-Mittel. Wer Synjardy oder Xigduo nimmt, denkt leicht „ich nehme Metformin“. Die Liste nennt Xigduo in den USA, Kanada, Großbritannien und Spanien nicht, Synjardy nirgends. Lösung: „auch in Kombi-Mitteln mit Metformin, zum Beispiel Xigduo oder Synjardy“, je Land prüfen.
+- **K21 (klein):** Neues Mittel später: Die drei Fragen sind nur über den ganzen Fragebogen erreichbar. Lösung: Zeile „Medikamente“ im Profil, das Blatt `MedsSheet` gibt es schon.
+
+### 5. Übrige Punkte
+| Punkt | Ergebnis |
+|---|---|
+| K15 | behoben: Schnaps und trockener Wein fragen nicht mehr. Sekt und Champagner „brut“, Ouzo und Markennamen fragen weiter, ein Tipp genügt. „Brot mit Korn“ oder „Marzipan Rum“ mit fälschlich gelesenen 0 g würden nicht mehr gefragt; sehr selten (klein) |
+| K16 | behoben: von 20.000 gerundeten US-Riegeln 0 fälschlich „Bitte prüfen“ (vorher knapp 1 %). Echte Widersprüche bleiben erkannt. „Speichern“ nennt immer den Grund |
+| Gyros | behoben, auch Döner, Kebab, Shawarma, Souvlaki |
+
+**Geänderte Tests:** nichts abgeschwächt. SGLT2 und Insulin verlangen jetzt keine Grenze statt einer; das ist M1. Blutdruckmittel allein wieder mit Defizit und Abzeichen, wie empfohlen. Umstellung auf die drei Fragen sachlich nötig.
+**Selbst gelaufen (Linux):** `LogicTests` 36 von 36; 14.000 Tage und 30.000 zufällige KI-Antworten 0 Abweichungen; `check_strings.py` „Übersetzungen OK“.
+**Typfehler:** neue Ansichten gelesen, keine gefunden; das Muster `a < b, c > (…)` kommt in App und Tests nicht vor.
+
+**Nutzen für die übrigen (ABLAUF Nr. 27):** unverändert für alle ohne diese Mittel. Wer nur Blutdruckmittel nimmt, bekommt Defizit, Serien und Abzeichen zurück. Mit SGLT2 oder Insulin bleiben Foto-Auswertung, Nährwerte je Bestandteil, Tagebuch, Verlauf und Export; Grenze, Urteil und Tausche fehlen absichtlich.
+
+### 6. Offen
+- M2 und M3 vor der Einreichung. Fachperson: Praxis-Wert und Untergrenze, Hinweis bei anderen Diabetes-Mitteln, alle neuen Gesundheitssätze in acht Sprachen, Handelsnamen je Land.
+- Mac-Läufe, Kern-Tests auf iOS, echte Lesung durch die KI.
+- **Wartet auf Fotos:** `24-fragebogen-insulin`, `24-fragebogen-blutdruck`, `23-selbst-eintragen-widerspruch`, alle mit `27-`, dazu die Listen aus Lauf 1 und 2.
