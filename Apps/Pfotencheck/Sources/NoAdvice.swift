@@ -58,7 +58,8 @@ enum NoAdvice {
     static func names(_ text: String) -> Bool {
         if hasDose(text) { return true }
         let words = Fold.words(Fold.text(text))
-        if words.indices.contains(where: { isDrug(words, at: $0) }) { return true }
+        let plain = Fold.words(Fold.text(text).replacingOccurrences(of: notADrug, with: " ", options: .regularExpression))
+        if plain.indices.contains(where: { isDrug(plain, at: $0) }) { return true }
         func has(_ stems: [String]) -> Bool { words.contains { word in stems.contains { $0.count <= 3 ? word == $0 : word.hasPrefix($0) } } }
         let isReason = has(poisoned) && !has(giving)
         return clauses(text).contains { clause in
@@ -70,6 +71,9 @@ enum NoAdvice {
             return !(isBanned && words[max(0, at - 4)..<at].contains(where: negations.contains))
         }
     }
+
+    /// „insulinpflichtig“ ist eine Eigenschaft des Tiers, „Advocate for your pet“ am Satzanfang heißt „sich einsetzen für“; beides nennt kein Mittel.
+    private static let notADrug = "insulin[a-z]{0,2}[ -]?(pflicht|abhang|mangel|resist|depend|dipend|defic|afhank|zalez)|(^|to |[.] )advocate for (your|them|him|her)\\b"
 
     private static func finds(_ list: [String], _ words: [String], at i: Int) -> Bool {
         let rest = words[i...].joined(separator: " ")

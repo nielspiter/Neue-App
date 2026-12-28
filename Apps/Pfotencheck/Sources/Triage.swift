@@ -24,7 +24,7 @@ struct CheckSession: Equatable {
     var note: String = ""
     /// Dieses Zeichen aus der Notiz trifft nicht zu (Nachfrage mit „Nein“ beantwortet).
     var denied: Set<String> = []
-    /// Die drei festen Fragen zur Notiz sind alle mit „Nein“ beantwortet.
+    /// Nachfragen zu Wörtern der Notiz sind alle mit „Nein“ beantwortet, oder es gab keine.
     var noteAnswered = false
     /// Kontrollfoto zu diesem früheren Check.
     var followUpOf: UUID?
@@ -55,33 +55,47 @@ enum Triage {
         return ids.map { RedFlag(id: $0) }
     }
 
+    /// Vier Ja/Nein-Fragen, bei jedem Check, mit oder ohne Notiz: Atmung und Zahnfleisch; plötzlich viel schlechter; Unfall, verschluckt, überhitzt;
+    /// Bauch, Würgen, Pressen, kein Urin. Ein „Ja“ ist ein Notfall. Nur ein „Nein“ auf alle vier macht ein ruhiges Ergebnis möglich (Quellen: APP.md).
+    static let firstQuestions = ["ask_breath", "ask_worse", "ask_event", "ask_belly"]
+    /// Steckt in den vier Fragen und steht deshalb nicht noch einmal darunter.
+    private static let asked: Set<String> = ["breathing", "collapse", "belly", "heat", "urine"]
+
+    /// Die übrigen Warnzeichen auf derselben Seite, je Tierart.
+    static func otherSigns(for species: Species) -> [RedFlag] { redFlags(for: species).filter { !asked.contains($0.id) } }
+
     /// Weitere Zeichen, die nur die Prüfung der Notiz meldet; die Liste zum Ankreuzen bleibt dadurch kurz.
-    static let noteFlags = ["accident", "swallowed", "allergy", "gums", "maggots", "black_stool", "discharge", "yellow", "blind", "ask_worse", "ask_event", "ask_belly"]
+    static let noteFlags = ["accident", "swallowed", "allergy", "gums", "maggots", "black_stool", "discharge", "yellow", "blind", "bruises", "drool", "pupils"]
 
     /// Was die Notiz für das Ergebnis bedeutet.
     enum NoteState {
-        case none, calm
-        /// Nicht sicher verstanden: „Weiter beobachten“ steht dann nie allein da.
+        case none
+        /// Verstanden: alltäglich, oder die Stufe ist schon angehoben (Schmerz, viel Durst).
+        case calm
+        /// Ohne Gefahrenwort, aber nicht verstanden. Das Ergebnis bleibt, dazu steht „Deine Notiz hat die App nicht bewertet“.
+        case unrated
+        /// Ein Gefahrenwort steht da, auch wenn die Nachfrage „Nein“ ergab: „Weiter beobachten“ gibt es dann nicht.
         case open
     }
 
     static func noteState(_ session: CheckSession, species: Species) -> NoteState {
         guard !session.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .none }
-        return NoteCheck.read(session.note, species: species).isCalm ? .calm : .open
+        let reading = NoteCheck.read(session.note, species: species)
+        if !reading.alarms.isEmpty || !reading.questions.isEmpty { return .open }
+        return reading.isCalm || reading.raisesToday || reading.raisesSoon ? .calm : .unrated
     }
 
-    /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung. Ist sie nicht Wort für Wort als alltäglich verstanden,
-    /// kommen drei feste Fragen zurück, dazu was die Notiz selbst nahelegt.
+    /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung, unklare Gefahrenwörter kommen als Fragen zurück.
     static func applyNote(_ session: inout CheckSession, species: Species, language: String = AppLang.current) -> [String] {
         let reading = NoteCheck.read(session.note, species: species, language: language)
         session.flags.formUnion(Set(reading.alarms).subtracting(session.denied))
-        guard session.flags.isEmpty, noteState(session, species: species) == .open, !session.noteAnswered else { return [] }
-        return NoteCheck.fixedQuestions + reading.questions.filter { !NoteCheck.coveredByFixed.contains($0) && !session.denied.contains($0) }
+        guard session.flags.isEmpty, !session.noteAnswered else { return [] }
+        return reading.questions.filter { !session.denied.contains($0) }
     }
 
     /// Alle Angaben auf dem Weg zum Notfall, Angekreuztes zuerst, in fester Reihenfolge.
     static func said(_ session: CheckSession, species: Species) -> [RedFlag] {
-        let listed = redFlags(for: species).filter { session.flags.contains($0.id) }
+        let listed = (firstQuestions.map { RedFlag(id: $0) } + redFlags(for: species)).filter { session.flags.contains($0.id) }
         let others = session.flags.subtracting(listed.map(\.id)).sorted()
         return listed + others.map { RedFlag(id: $0) }
     }
@@ -100,6 +114,7 @@ enum Triage {
         if !session.note.isEmpty {
             let reading = NoteCheck.read(session.note, species: species)
             if !Set(reading.alarms).subtracting(session.denied).isEmpty { return .emergency }
+            if reading.raisesSoon { level = max(level, .soon) }
             if reading.raisesToday || (noteState(session, species: species) == .open && !session.noteAnswered) { level = max(level, .today) }
         }
         return level
@@ -113,7 +128,8 @@ enum Triage {
     }
 
     /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben. Die Antwort der KI zur Notiz darf nur anheben (ABLAUF Nr. 23):
-    /// „yes“ gilt als Notfall, jede andere, auch „no“, ändert nichts. Eine nicht verstandene Notiz heißt nie „Weiter beobachten“.
+    /// „yes“ gilt als Notfall, jede andere, auch „no“, ändert nichts. Eine Notiz mit Gefahrenwort heißt nie „Weiter beobachten“; ruhig bleibt es
+    /// sonst nur, weil alle vier Fragen der App mit „Nein“ beantwortet sind, nicht wegen der KI.
     /// Ist das Foto schlecht oder die Einschätzung unsicher, gibt es kein "nur beobachten".
     static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency, note: NoteState = .none) -> Urgency {
         if note != .none, analysis.noteEmergency == "yes" { return .emergency }

@@ -63,7 +63,7 @@ final class Nachpruefung1Tests: XCTestCase {
         var session = CheckSession()
         session.note = "hat was Komisches gefressen"
         let open = Triage.applyNote(&session, species: .dog, language: "de")
-        XCTAssertEqual(open, NoteCheck.fixedQuestions + ["poison"], "Gift steht seit Lauf 3 nicht mehr in den festen Fragen, also eigens gefragt")
+        XCTAssertEqual(open, ["poison"], "die vier festen Fragen kommen seit Lauf 4 immer vorher")
         XCTAssertTrue(session.flags.isEmpty)
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .today, "unbeantwortet heißt nie grün")
         session.noteAnswered = true

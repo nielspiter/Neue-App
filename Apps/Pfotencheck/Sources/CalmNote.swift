@@ -1,7 +1,7 @@
 import Foundation
 
-/// Umgekehrte Prüfung der freien Notiz: Ruhig bleibt nur, was die App Wort für Wort als alltäglich versteht. Jedes unbekannte Wort heißt
-/// „nachfragen“ (`NoteCheck.fixedQuestions`), nie „harmlos“. Neue Wörter gehören nur hierher, wenn sie in keinem Satz ein Notfall sein können;
+/// Versteht die App die freie Notiz Wort für Wort als alltäglich? Seit Lauf 4 entscheidet das nicht mehr über die Stufe, das tun die vier Fragen
+/// (`Triage.firstQuestions`) und die Gefahrenwörter. Bei einem unbekannten Wort steht nur „Deine Notiz hat die App nicht bewertet“. Neue Wörter gehören nur hierher, wenn sie in keinem Satz ein Notfall sein können;
 /// Verneinungen stehen deshalb nicht in den Listen, sie gelten nur direkt vor einem bekannten Zeichen („kein Durchfall“).
 enum CalmNote {
     static func isUnderstood(_ note: String) -> Bool {

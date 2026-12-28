@@ -247,7 +247,7 @@ final class PfotencheckTests: XCTestCase {
         add("emergency.way", ["1", "2", "3", "4"])
         add("food.ate", ["emergency", "today", "unclear", "watch"])
         add("food.verdict", ["fine", "unclear", "caution", "dangerous"])
-        for id in Triage.noteFlags { keys.append("flag.\(id)") }
+        for id in Triage.noteFlags + Triage.firstQuestions { keys.append("flag.\(id)") }
         keys += PoisonHelp.all.map(\.infoKey) + MonthlyCheck.mild
         add("checkin.noticed", ["now", "next", "watch"])
         add("care.kind", CareDate.Kind.allCases.map(\.rawValue))

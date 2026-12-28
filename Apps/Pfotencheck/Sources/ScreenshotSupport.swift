@@ -26,7 +26,8 @@ enum ScreenshotSupport {
         return defaults.string(forKey: "startTab")
     }
 
-    /// Beispiel-Antwort für die Fotos. `-shotResult none|limited|unsure|open`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht verstanden.
+    /// Beispiel-Antwort für die Fotos. `-shotResult none|limited|unsure|open|denied`: kein Tier erkannt, schwaches Foto, unsichere Einschätzung, Notiz nicht
+    /// verstanden, Gefahrenwort verneint.
     static func demoData() -> Data? {
         guard var analysis = demoAnalysis() else { return nil }
         switch UserDefaults.standard.string(forKey: "shotResult") {
@@ -34,7 +35,7 @@ enum ScreenshotSupport {
         case "limited":
             analysis.photoQuality = "limited"
             analysis.urgency = "watch"
-        case "open": analysis.urgency = "watch"
+        case "open", "denied": analysis.urgency = "watch"
         case "unsure":
             analysis.confidence = "low"
             analysis.urgency = "watch"

@@ -19,15 +19,15 @@ final class Nachpruefung3Tests: XCTestCase {
         NoteCheck.read(fall.text, species: Species(raw: fall.tier), language: fall.sprache)
     }
 
-    /// Ergebnis, wenn die Fragen ehrlich beantwortet werden: `s`, `p`, `b` = Ja auf die passende der drei Fragen, `-` = keine davon trifft zu.
+    /// Ergebnis, wenn die Fragen ehrlich beantwortet werden: ein Buchstabe = Ja auf die passende Frage, `-` = keine davon trifft zu.
     private func outcome(_ fall: Fallliste.Fall) throws -> Urgency {
         let species = Species(raw: fall.tier)
         var session = CheckSession()
         session.note = fall.text
         let open = Triage.applyNote(&session, species: species, language: fall.sprache)
-        let honest = ["s": "ask_worse", "p": "ask_event", "b": "ask_belly"][fall.feld]
         // Was die Notiz selbst nahelegt, steht als eigene Frage da und trifft dann zu.
-        session.flags.formUnion(open.filter { $0 == honest || !NoteCheck.fixedQuestions.contains($0) })
+        session.flags.formUnion(open)
+        if let honest = Fallliste.answers[fall.feld] { session.flags.insert(honest) }
         session.noteAnswered = true
         let floor = Triage.floor(session: session, species: species, ageGroup: .adult)
         return Triage.finalUrgency(analysis: try analysis(note: "no"), floor: floor, note: Triage.noteState(session, species: species))
@@ -38,7 +38,7 @@ final class Nachpruefung3Tests: XCTestCase {
     func testAnswerOfTheAIOnlyRaises() throws {
         for level in ["watch", "soon", "today", "emergency"] {
             for floor in Urgency.allCases {
-                for state in [Triage.NoteState.none, .calm, .open] {
+                for state in [Triage.NoteState.none, .calm, .unrated, .open] {
                     let without = Triage.finalUrgency(analysis: try analysis(urgency: level, note: nil), floor: floor, note: state)
                     for answer in ["no", "unclear", "none", "yes"] {
                         XCTAssertTrue(Triage.finalUrgency(analysis: try analysis(urgency: level, note: answer), floor: floor, note: state) >= without, "\(level) \(floor) \(answer)")
@@ -50,7 +50,7 @@ final class Nachpruefung3Tests: XCTestCase {
 
     func testOpenNoteHasItsOwnNeutralHeading() throws {
         var session = CheckSession()
-        session.note = "schaut irgendwie komisch"
+        session.note = "blutet an der Pfote"
         session.noteAnswered = true
         let level = Triage.finalUrgency(analysis: try analysis(note: "no"), floor: Triage.floor(session: session, species: .dog, ageGroup: .adult), note: Triage.noteState(session, species: .dog))
         XCTAssertEqual(level, .unsure)
@@ -73,14 +73,15 @@ final class Nachpruefung3Tests: XCTestCase {
     }
 
     func testFixedQuestionsRepeatNothing() {
-        XCTAssertEqual(NoteCheck.fixedQuestions, ["ask_worse", "ask_event", "ask_belly"])
+        XCTAssertEqual(Triage.firstQuestions, ["ask_breath", "ask_worse", "ask_event", "ask_belly"])
         for species in Species.allCases {
-            let listed = Set(Triage.redFlags(for: species).map(\.id))
-            XCTAssertTrue(listed.isDisjoint(with: NoteCheck.fixedQuestions))
+            let listed = Set(Triage.otherSigns(for: species).map(\.id))
+            XCTAssertTrue(listed.isDisjoint(with: Triage.firstQuestions))
+            XCTAssertTrue(listed.isDisjoint(with: ["breathing", "collapse", "belly", "heat", "urine"]), "steckt schon in den vier Fragen")
         }
-        for id in NoteCheck.fixedQuestions {
+        for id in Triage.firstQuestions {
             XCTAssertNotEqual(T("setup.ask.\(id)"), "setup.ask.\(id)")
-            XCTAssertNotNil(Triage.noteFlags.firstIndex(of: id))
+            XCTAssertNotEqual(T("flag.\(id)"), "flag.\(id)")
         }
     }
 

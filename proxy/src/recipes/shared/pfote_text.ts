@@ -16,6 +16,8 @@ const DRUG = new RegExp(
     "zinkoxid|zinksalbe|zinc oxide|oxyde de zinc|oxido de zinc|ossido di zinco|tlenek cynku",
   ].join("|"),
 );
+/** „insulinpflichtig“ ist eine Eigenschaft des Tiers, „Advocate for your pet“ am Satzanfang heißt „sich einsetzen für“; beides nennt kein Mittel. */
+const NOT_A_DRUG = /insulin[a-z]{0,2}[ -]?(pflicht|abhang|mangel|resist|depend|dipend|defic|afhank|zalez)|(^|to |[.] )advocate for (your|them|him|her)\b/g;
 /** Gattungen: nur in einer Warnung oder als Grund einer Vergiftung erlaubt. */
 const CLASS = /schmerzmittel|schmerztablett|schmerzgel|painkiller|pain killer|antidouleur|analges|antidolorific|pijnstiller|przeciwbolow|antibioti|salbe|ointment|pommade|pomada|pomata|zalf|\bmasc\b|augentropfen|eye drops|ohrentropfen|ear drops/;
 /** Erbrechen auslösen ist gefährlich und nie ein Rat. */
@@ -39,7 +41,7 @@ export const hasDose = (text: string): boolean => DOSE.test(fold(text).replace(B
 export const namesMedicine = (text: string): boolean => {
   if (hasDose(text)) return true;
   const plain = fold(text);
-  if (DRUG.test(plain.replace(/[^a-z0-9]+/g, " "))) return true;
+  if (DRUG.test(plain.replace(NOT_A_DRUG, " ").replace(/[^a-z0-9]+/g, " "))) return true;
   const isReason = POISONED.test(plain) && !GIVING.test(plain);
   return plain
     .split(/[.,;:!?\n()]| (?:und|aber|sondern|and|but|et|mais|y|pero|sino|e|ma|mas|en|maar|i|ale|lecz) /)

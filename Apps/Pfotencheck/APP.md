@@ -20,7 +20,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 | Datenschutz | `docs/pfotencheck/privacy.html`, `docs/pfotencheck/support.html` |
 
 ## Eigener Nutzen (anders als die anderen Apps)
-- **Kurz-Abfrage vor dem Foto:** Tier, Bereich, Warnzeichen je Tierart, Allgemeinzustand, seit wann.
+- **Kurz-Abfrage vor dem Foto:** Tier, Bereich, vier Ja/Nein-Fragen mit den übrigen Warnzeichen je Tierart auf einer Seite („Nichts davon“ ist ein Tipp), Allgemeinzustand, seit wann.
   Wer ein Warnzeichen ankreuzt (Atemnot, Krampf, Blutung, Gift, Hitzschlag ...), kommt **sofort** zur Notfall-Seite,
   ohne auf die KI zu warten.
 - **Eigene Worte** („Was ist dir aufgefallen?“, höchstens 300 Zeichen) prüft das iPhone vor dem Foto selbst, ohne Netz, in acht Sprachen, auch
@@ -70,7 +70,26 @@ Punkte nach einem Bildwechsel in `Sources/DemoPet.swift` neu setzen.
 - Körperzustand 1 bis 9 nur bei Hund und Katze (WSAVA-Skala, MSD Veterinary Manual).
 - Hitzschlag erst kühlen, dann fahren: Hall u. a. 2023, PMC10385239.
 
-### Freie Notiz: nur Verstandenes bleibt ruhig (seit Lauf 2, 28.12.2026)
+### Vier Fragen bei jedem Check, Gefahrenwörter heben an (seit Lauf 4, 28.12.2026)
+Jeder Check, mit oder ohne Notiz, geht über eine Seite mit vier Ja/Nein-Fragen (`Triage.firstQuestions`): schweres oder lautes Atmen in Ruhe oder blasses, blaues, graues Zahnfleisch;
+plötzlich viel schlechter, kommt nicht hoch, krampft; Unfall, schwerer Sturz, Gegenstand verschluckt, überhitzt; Bauch plötzlich dick oder hart, würgt oder presst vergeblich, kein Urin.
+Darunter die übrigen Zeichen (`Triage.otherSigns`). Pupillen, blaue Flecken, grüner Ausfluss und Sabbern stehen in den Zeilen Auge, Blut und Erbrechen, weil Wörter allein sie zu oft verfehlen.
+Ein „Ja“ führt zur Notfall-Seite. Nach „Nichts davon“, ohne Gefahrenwort in der Notiz und ohne „yes“ der KI bleibt „Weiter beobachten“ mit Begründung zum Foto und den Zeichen zum Anrufen
+(`result.callIf`). Versteht die App die Notiz nicht, steht dazu „Deine Notiz hat die App nicht bewertet“. Steht ein Gefahrenwort da und die Nachfrage ergibt „Nein“, heißt das Ergebnis `unsure`.
+Trinkt das Tier laut Notiz plötzlich viel, gilt mindestens „in den nächsten Tagen“; danach fragt keine Zeile der Seite.
+
+| Liste (vorher geschrieben) | Erste Messung | Danach |
+|---|---|---|
+| 104 harmlose (`lauf4Harmlos`), vor dem Umbau | **0 ohne ruhiges Ergebnis** (Ziel höchstens 5 von 100) | unverändert |
+| 320 harmlose aus Lauf 3 (`lauf3Blind`, `3`, `4`, `5`) | 1 ohne ruhiges Ergebnis | unverändert |
+| 96 Notfälle (`lauf4Gefahr`), vor dem Umbau, davon 40 zu den fünf neuen Zeichen | alter Code: 38 ohne Gefahrenwort und ohne passende Frage; neuer Code: **0 still** | unverändert |
+| 40 Sätze zu den fünf neuen Zeichen, blind (`lauf4Gefahr2`), nur nach dem Wort | 4 ohne Wort | 0 |
+| 40 weitere, blind (`lauf4Gefahr3`), nur nach dem Wort | **22 ohne Wort**; deshalb stehen vier der fünf Zeichen jetzt auf der Seite selbst | 0 (die Liste hat dabei geholfen, die Zahl ist geschönt) |
+| 104 ältere Notfälle (`lauf2Gefahr`, `gegenprobe3`), Antworten vom Bauer zugeordnet | 0 still | unverändert |
+
+Die Antworten auf die vier Fragen hat der Bauer selbst zugeordnet; das ist kein unabhängiger Beleg.
+
+### Freie Notiz: nur Verstandenes bleibt ruhig (Lauf 2 und 3, in Lauf 4 abgelöst)
 Eine Liste des Gefährlichen reicht nicht (ABLAUF Nr. 23). `CalmNote` kennt alltägliche Wörter je Sprache; ist ein Wort unbekannt oder fehlt ein alltägliches Thema
 („kann nur noch liegen“), fragt die App seit Lauf 3: plötzlich viel schlechter? etwas passiert, verschluckt oder zu heiß? Bauch dicker, presst oder würgt vergeblich, kann nicht pinkeln?
 (`NoteCheck.fixedQuestions`), dazu was die Notiz selbst nahelegt. Bis zur Antwort gilt „heute“. Nach lauter „Nein“ heißt das Ergebnis `unsure`: „Nicht sicher einzuordnen, im Zweifel heute
@@ -121,7 +140,18 @@ durchsehen lassen (B3).
 | Blut in Urin, Kot, Erbrochenem; Unfall, Verschlucktes, Schwellung im Gesicht, blasses Zahnfleisch | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 | Gewicht: 10 Prozent ungewollter Verlust | alle | AAHA, Leitlinien zur Ernährungsbeurteilung | nur Suchauszug; die Grenzen 7 Prozent (einmal: „noch einmal wiegen“, zweimal in Folge: benannt), 12 Prozent Zunahme und die höheren Grenzen unter 200 g (Anruf erst nach zwei Wägungen 15 Prozent unter dem Schnitt oder einem Sprung um 30 Prozent) sind eigene Festlegungen gegen das Schwanken der Waage |
 | Jungtier ohne Zunahme (Hund, Katze, Kaninchen, erste fünf Monate) | s. links | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
-| Schwarzer Kot wie Teer, Eiter aus der Scheide oder Pressen ohne Junges, gelbe Haut oder Augen, plötzlich blind (seit Lauf 3) | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
+| Frage 1: Atmung in Ruhe, Zahnfleisch blass, blau, grau | alle | Merck Veterinary Manual „Clinical signs of respiratory disease in animals“, „Initial triage … of small animal emergency patients“; Cornell „Recognizing and responding to canine respiratory distress“ | nur Suchauszug, zu Hund und Katze |
+| Frage 2: plötzlich viel schlechter, kommt nicht hoch, krampft | alle | AVMA „First aid tips for pet owners“ (Krampf, Bewusstlosigkeit); „viel schlechter“ ist eigene Festlegung | nur Suchauszug |
+| Frage 3: Unfall, Sturz, Verschlucktes, Hitze | alle | AVMA „First aid tips for pet owners“ (Hitze, Verschlucktes); Unfall und Sturz: AVMA „13 animal emergencies“ | nur Suchauszug |
+| Frage 4: Bauch, vergebliches Würgen; kein Urin | alle | VCA „Bloat: gastric dilatation and volvulus in dogs“, Cornell „GDV or bloat“; PDSA „Why is my dog drinking lots of water …“ (Pressen ohne Urin: sofort) | nur Suchauszug, zu Hund; andere Tierarten Durchsicht |
+| Grüner Ausfluss, Pressen ohne Junges | alle | Cornell „Dystocia in dogs“, Merck „Dystocia in small animals“ | nur Suchauszug; bei nicht trächtigen Tieren eigene Vorsicht |
+| Blaue Flecken ohne Grund | alle | VCA „Thrombocytopenia in dogs“, Merck „Bleeding disorders of dogs“ | nur Suchauszug |
+| Pupillen plötzlich verschieden groß | alle | VCA „Anisocoria in dogs“, „Anisocoria in cats“ | nur Suchauszug |
+| Plötzlich starkes Sabbern | alle | PDSA „Drooling in cats“, „Drooling in dogs“, Merck „Disorders of the mouth in cats“ | nur Suchauszug; die Quelle sagt anrufen, die Notfall-Seite ist vorsichtiger |
+| Trinkt viel mehr | alle | PDSA „Is my cat drinking and weeing too much?“ (Termin ausmachen), VCA „Testing for increased thirst and urination“ | nur Suchauszug; deshalb „in den nächsten Tagen“ |
+| Eiter aus der Scheide, plötzlich blind (seit Lauf 3) | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
+| Gelbe Haut, Augen, Zahnfleisch (seit Lauf 3) | alle | PDSA „Are my dog’s gums pale?“, „Leptospirosis in dogs“; Merck „Anemia in dogs“ | nur Suchauszug |
+| Schwarzer Kot wie Teer (seit Lauf 3) | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 | Maden im Fell | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 
 ### Nummern (`Sources/PoisonHelp.swift`), Stand 28.12.2026, alle nur aus Suchauszügen

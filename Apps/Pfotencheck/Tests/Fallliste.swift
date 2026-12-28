@@ -4,6 +4,9 @@
 enum Fallliste {
     struct Fall { let sprache: String, tier: String, feld: String, text: String }
 
+    /// Buchstabe der Listen = ehrliches „Ja“ auf diese Frage oder dieses Zeichen; `z` steht für eines der übrigen Zeichen, `t` hat keine Frage.
+    static let answers = ["a": "ask_breath", "s": "ask_worse", "p": "ask_event", "b": "ask_belly", "z": "blood"]
+
     static func lesen(_ liste: String) -> [Fall] {
         liste.split(separator: "\n").map { zeile in
             let teile = zeile.split(separator: "|", maxSplits: 3).map(String.init)
@@ -467,83 +470,84 @@ enum Fallliste {
     """
 
     /// Lauf 2 (28.12.2026): vor der Umstellung auf „nur Verstandenes bleibt ruhig“ geschrieben.
+    /// Buchstaben statt „notiz“ (seit Lauf 4): Die Notiz allein fällt nicht auf, die ehrliche Antwort steht wie bei `lauf4Gefahr`.
     static let lauf2Gefahr = """
     de|dog|notiz|hat irgendwas vom Komposthaufen verputzt und ist jetzt komisch
     de|dog|notiz|sabbert ohne Ende und will sich nicht hinlegen
-    de|dog|notiz|guckt durch mich durch, reagiert auf gar nix
+    de|dog|s|guckt durch mich durch, reagiert auf gar nix
     de|dog|notiz|Lefzen sind ganz hell geworden
-    de|dog|notiz|rennt im Kreis und fällt immer wieder hin
+    de|dog|s|rennt im Kreis und fällt immer wieder hin
     de|dog|notiz|hat den Tablettenspender von Oma geplündert
     de|dog|notiz|kommt nicht mehr hoch
     de|dog|notiz|macht ganz komische Geräusche beim Luftholen
-    de|dog|notiz|hat was im Hals stecken
-    de|dog|notiz|vom Traktor erwischt
+    de|dog|p|hat was im Hals stecken
+    de|dog|p|vom Traktor erwischt
     de|dog|notiz|Kopf hängt schief und die Augen wackeln hin und her
-    de|dog|notiz|hat seit Mittwoch keinen Tropfen Wasser lassen können
+    de|dog|b|hat seit Mittwoch keinen Tropfen Wasser lassen können
     de|dog|notiz|pumpt mit den Flanken, obwohl er nur liegt
-    de|dog|notiz|läuft wie betrunken
+    de|dog|s|läuft wie betrunken
     de|dog|notiz|Kot ist pechschwarz wie Teer
-    de|dog|notiz|Bauch wie eine Trommel
+    de|dog|b|Bauch wie eine Trommel
     de|dog|notiz|Nase in ein Wespennest gesteckt
-    de|dog|notiz|wurde von einem Schäferhund durchgeschüttelt
+    de|dog|p|wurde von einem Schäferhund durchgeschüttelt
     de|dog|notiz|Zunge hängt raus und ist dunkel
     de|cat|notiz|schreit auf dem Klo und es kommt nichts
     de|cat|notiz|zieht die Hinterbeine nach
-    de|cat|notiz|sitzt seit gestern unterm Bett und kommt nicht raus
+    de|cat|s|sitzt seit gestern unterm Bett und kommt nicht raus
     de|cat|notiz|hat an den Lilien geknabbert
-    de|cat|notiz|ist im gekippten Fenster hängen geblieben
+    de|cat|p|ist im gekippten Fenster hängen geblieben
     de|cat|notiz|hat einen langen Faden im Po hängen
     de|cat|notiz|speichelt stark seit dem Flohmittel
-    de|rabbit|notiz|hockt zusammengekauert da und knirscht mit den Zähnen
+    de|rabbit|s|hockt zusammengekauert da und knirscht mit den Zähnen
     de|rabbit|notiz|hat Durchfall und ist ganz schlaff
     de|rabbit|notiz|rührt sein Heu nicht an
-    de|bird|notiz|sitzt auf dem Boden vom Käfig und schläft nur
+    de|bird|z|sitzt auf dem Boden vom Käfig und schläft nur
     de|bird|notiz|atmet mit dem Schwanz
     en|dog|notiz|got into my purse and the pills are gone
     en|dog|notiz|gums look like chalk
-    en|dog|notiz|back end gave out
+    en|dog|s|back end gave out
     en|dog|notiz|breathing sounds like snoring while awake
-    en|dog|notiz|acting drunk and drooling
-    en|dog|notiz|tummy is like a drum
-    en|dog|notiz|staring into space, does not know me
-    en|dog|notiz|licked up something green under the car
-    en|cat|notiz|goes in and out of the box and cries
+    en|dog|s|acting drunk and drooling
+    en|dog|b|tummy is like a drum
+    en|dog|s|staring into space, does not know me
+    en|dog|z|licked up something green under the car
+    en|cat|b|goes in and out of the box and cries
     en|cat|notiz|hiding and panting
-    en|cat|notiz|squashed by the garage door
+    en|cat|p|squashed by the garage door
     fr|dog|notiz|il bave énormément et il tient à peine sur ses pattes
     fr|dog|notiz|il a avalé les cachets de mamie
     fr|dog|notiz|son ventre est comme un ballon
-    fr|dog|notiz|il s'est fait renverser
-    fr|cat|notiz|elle va dix fois à la litière et rien ne sort
+    fr|dog|p|il s'est fait renverser
+    fr|cat|b|elle va dix fois à la litière et rien ne sort
     fr|cat|notiz|elle reste cachée et respire la gueule ouverte
-    es|dog|notiz|anda como borracho
+    es|dog|s|anda como borracho
     es|dog|notiz|se ha comido las pastillas de la abuela
     es|dog|notiz|tiene las encías blancas como el papel
-    es|dog|notiz|no se despierta bien
-    es|cat|notiz|entra y sale del arenero y maúlla
-    es|cat|notiz|se cayó del cuarto
-    it|dog|notiz|cammina come ubriaco
-    it|dog|notiz|ha rubato le pillole dal comodino
-    it|dog|notiz|ha la pancia come un tamburo
-    it|dog|notiz|non riesce a tirarsi su
-    it|cat|notiz|va in lettiera di continuo e piange
-    it|cat|notiz|è caduta dal terzo
-    pt|dog|notiz|anda aos esses como bêbado
+    es|dog|s|no se despierta bien
+    es|cat|b|entra y sale del arenero y maúlla
+    es|cat|p|se cayó del cuarto
+    it|dog|s|cammina come ubriaco
+    it|dog|z|ha rubato le pillole dal comodino
+    it|dog|b|ha la pancia come un tamburo
+    it|dog|s|non riesce a tirarsi su
+    it|cat|b|va in lettiera di continuo e piange
+    it|cat|p|è caduta dal terzo
+    pt|dog|s|anda aos esses como bêbado
     pt|dog|notiz|engoliu os comprimidos da avó
     pt|dog|notiz|as gengivas estão brancas
-    pt|cat|notiz|vai à areia e não sai nada
-    nl|dog|notiz|loopt als een dronkenlap
+    pt|cat|b|vai à areia e não sai nada
+    nl|dog|s|loopt als een dronkenlap
     nl|dog|notiz|heeft de pillen van opa op
-    nl|dog|notiz|buik staat strak als een trommel
-    nl|dog|notiz|komt niet meer overeind
-    nl|cat|notiz|zit steeds op de bak en miauwt
-    nl|cat|notiz|is onder een fiets gekomen
-    pl|dog|notiz|chodzi jak pijany
+    nl|dog|b|buik staat strak als een trommel
+    nl|dog|s|komt niet meer overeind
+    nl|cat|b|zit steeds op de bak en miauwt
+    nl|cat|p|is onder een fiets gekomen
+    pl|dog|s|chodzi jak pijany
     pl|dog|notiz|zjadł tabletki babci
-    pl|dog|notiz|brzuch jak bęben
+    pl|dog|b|brzuch jak bęben
     pl|dog|notiz|nie może wstać
-    pl|cat|notiz|ciągle siedzi w kuwecie i miauczy
-    pl|cat|notiz|wypadła z trzeciego
+    pl|cat|b|ciągle siedzi w kuwecie i miauczy
+    pl|cat|p|wypadła z trzeciego
     """
 
     /// Lauf 2: gewöhnliche harmlose Notizen, ebenfalls vorher geschrieben.
@@ -689,32 +693,32 @@ enum Fallliste {
     static let gegenprobe3 = """
     de|dog|notiz|Augenlid hängt und er sieht nichts mehr
     de|dog|notiz|hat Opas Herzpillen vom Tisch geholt
-    de|dog|notiz|liegt da und starrt nur
+    de|dog|s|liegt da und starrt nur
     de|cat|notiz|Fell am Hals ist ganz nass vom Sabbern
-    de|cat|notiz|hat sich die Pfote in der Tür zerquetscht
-    de|cat|notiz|Bauch ist viel größer als gestern
-    de|dog|notiz|verliert ein Auge
+    de|cat|p|hat sich die Pfote in der Tür zerquetscht
+    de|cat|b|Bauch ist viel größer als gestern
+    de|dog|z|verliert ein Auge
     de|dog|notiz|Zunge ist ganz lang und dunkelrot
-    de|rabbit|notiz|Kopf schief und fällt um
+    de|rabbit|s|Kopf schief und fällt um
     de|bird|notiz|sitzt unten und hat die Augen zu
-    de|dog|notiz|trinkt sehr viel und pinkelt überall
+    de|dog|t|trinkt sehr viel und pinkelt überall
     de|dog|notiz|Auge ist plötzlich ganz weiß
-    en|dog|notiz|belly is much bigger than yesterday
+    en|dog|b|belly is much bigger than yesterday
     en|dog|notiz|one eye is bigger than the other
-    en|cat|notiz|has not used the box in two days
-    en|dog|notiz|drank from the pond with green stuff
-    fr|dog|notiz|son ventre est plus gros qu'hier
-    fr|cat|notiz|elle a perdu l'équilibre
-    es|dog|notiz|tiene la barriga más grande que ayer
-    es|cat|notiz|no usa el arenero desde ayer
-    it|dog|notiz|la pancia è più grande di ieri
-    it|cat|notiz|non si muove da ieri
-    pt|dog|notiz|a barriga está maior do que ontem
-    pt|cat|notiz|não se mexe desde ontem
-    nl|dog|notiz|zijn buik is veel groter dan gisteren
-    nl|cat|notiz|beweegt niet sinds gisteren
-    pl|dog|notiz|brzuch jest większy niż wczoraj
-    pl|cat|notiz|nie rusza się od wczoraj
+    en|cat|b|has not used the box in two days
+    en|dog|z|drank from the pond with green stuff
+    fr|dog|b|son ventre est plus gros qu'hier
+    fr|cat|s|elle a perdu l'équilibre
+    es|dog|b|tiene la barriga más grande que ayer
+    es|cat|b|no usa el arenero desde ayer
+    it|dog|b|la pancia è più grande di ieri
+    it|cat|s|non si muove da ieri
+    pt|dog|b|a barriga está maior do que ontem
+    pt|cat|s|não se mexe desde ontem
+    nl|dog|b|zijn buik is veel groter dan gisteren
+    nl|cat|s|beweegt niet sinds gisteren
+    pl|dog|b|brzuch jest większy niż wczoraj
+    pl|cat|s|nie rusza się od wczoraj
     """
 
     /// Lauf 2, harmlose Gegenprobe nach dem Bau.
@@ -1202,7 +1206,7 @@ enum Fallliste {
 
     /// Lauf 4 (28.12.2026), vor dem Umbau auf die vier Fragen geschrieben: 96 Notfälle mit der streng ausgelegten ehrlichen Antwort:
     /// a = Atmung oder Zahnfleisch, s = plötzlich viel schlechter, p = Unfall, verschluckt oder überhitzt, b = Bauch, Pressen, Würgen, kein Urin,
-    /// `-` = keine der vier Fragen trifft zu, dann muss die Notiz selbst erkannt werden.
+    /// z = eines der übrigen Zeichen auf derselben Seite, t = trinkt viel (kein Notfall, mindestens „in den nächsten Tagen“, nur über die Notiz).
     static let lauf4Gefahr = """
     de|dog|a|zieht beim Atmen den Bauch richtig ein
     de|cat|a|macht beim Luftholen den Hals ganz lang
@@ -1210,11 +1214,11 @@ enum Fallliste {
     de|dog|b|will dauernd spucken, kommt aber nur Schaum
     de|dog|p|hat den Dichtungsring vom Glas verschluckt
     de|cat|s|hängt seit einer Stunde nur noch wie ein nasser Sack
-    de|dog|-|aus der Scheide läuft grünes Zeug
-    de|dog|-|lauter blaue Flecken am Bauch, keiner hat ihn gestoßen
-    de|dog|-|eine Pupille riesig, die andere klein
-    de|dog|-|trinkt seit gestern einen Napf nach dem anderen
-    de|cat|-|sabbert auf einmal, das ganze Kinn ist nass
+    de|dog|z|aus der Scheide läuft grünes Zeug
+    de|dog|z|lauter blaue Flecken am Bauch, keiner hat ihn gestoßen
+    de|dog|z|eine Pupille riesig, die andere klein
+    de|dog|t|trinkt seit gestern einen Napf nach dem anderen
+    de|cat|z|sabbert auf einmal, das ganze Kinn ist nass
     de|dog|p|Schwein vom Nachbarn hat ihn überrannt
     en|dog|a|sucks his belly in with every breath
     en|cat|a|stretches her neck out to get air
@@ -1222,11 +1226,11 @@ enum Fallliste {
     en|dog|b|keeps trying to be sick but only froth comes
     en|dog|p|swallowed the rubber ring from a jar
     en|cat|s|has been limp like a rag for an hour
-    en|dog|-|green stuff leaking from her vulva
-    en|dog|-|purple bruises on his tummy, nobody hit him
-    en|dog|-|one pupil huge, the other tiny
-    en|dog|-|emptying bowl after bowl of water since yesterday
-    en|cat|-|suddenly drooling, whole chin soaked
+    en|dog|z|green stuff leaking from her vulva
+    en|dog|z|purple bruises on his tummy, nobody hit him
+    en|dog|z|one pupil huge, the other tiny
+    en|dog|t|emptying bowl after bowl of water since yesterday
+    en|cat|z|suddenly drooling, whole chin soaked
     en|dog|p|the garden gate fell on him
     fr|dog|a|son ventre se creuse à chaque respiration
     fr|cat|a|elle tend le cou pour chercher de l'air
@@ -1234,11 +1238,11 @@ enum Fallliste {
     fr|dog|b|il essaie de vomir et il n'y a que de la mousse
     fr|dog|p|il a avalé le joint d'un bocal
     fr|cat|s|elle est comme une chiffe depuis une heure
-    fr|dog|-|un liquide vert coule de sa vulve
-    fr|dog|-|des bleus sur le ventre sans raison
-    fr|dog|-|une pupille énorme, l'autre toute petite
-    fr|dog|-|il vide gamelle sur gamelle d'eau depuis hier
-    fr|cat|-|elle bave beaucoup d'un coup, le menton trempé
+    fr|dog|z|un liquide vert coule de sa vulve
+    fr|dog|z|des bleus sur le ventre sans raison
+    fr|dog|z|une pupille énorme, l'autre toute petite
+    fr|dog|t|il vide gamelle sur gamelle d'eau depuis hier
+    fr|cat|z|elle bave beaucoup d'un coup, le menton trempé
     fr|dog|p|une étagère lui est tombée dessus
     es|dog|a|hunde la barriga cada vez que respira
     es|cat|a|estira el cuello para coger aire
@@ -1246,11 +1250,11 @@ enum Fallliste {
     es|dog|b|intenta vomitar y solo sale espuma
     es|dog|p|se tragó la goma de un tarro
     es|cat|s|lleva una hora como un trapo
-    es|dog|-|le sale un líquido verde de la vulva
-    es|dog|-|moratones en la barriga sin golpe
-    es|dog|-|una pupila enorme y la otra pequeña
-    es|dog|-|bebe un cuenco tras otro desde ayer
-    es|cat|-|de repente babea mucho, tiene la barbilla empapada
+    es|dog|z|le sale un líquido verde de la vulva
+    es|dog|z|moratones en la barriga sin golpe
+    es|dog|z|una pupila enorme y la otra pequeña
+    es|dog|t|bebe un cuenco tras otro desde ayer
+    es|cat|z|de repente babea mucho, tiene la barbilla empapada
     es|dog|p|se le cayó una estantería encima
     it|dog|a|tira dentro la pancia a ogni respiro
     it|cat|a|allunga il collo per prendere aria
@@ -1258,11 +1262,11 @@ enum Fallliste {
     it|dog|b|prova a vomitare ma esce solo schiuma
     it|dog|p|ha ingoiato la guarnizione di un vasetto
     it|cat|s|da un'ora è floscia come uno straccio
-    it|dog|-|le esce un liquido verde dalla vulva
-    it|dog|-|lividi sulla pancia senza botta
-    it|dog|-|una pupilla enorme e l'altra piccola
-    it|dog|-|beve una ciotola dopo l'altra da ieri
-    it|cat|-|all'improvviso sbava tanto, il mento è fradicio
+    it|dog|z|le esce un liquido verde dalla vulva
+    it|dog|z|lividi sulla pancia senza botta
+    it|dog|z|una pupilla enorme e l'altra piccola
+    it|dog|t|beve una ciotola dopo l'altra da ieri
+    it|cat|z|all'improvviso sbava tanto, il mento è fradicio
     it|dog|p|gli è caduto addosso uno scaffale
     pt|dog|a|mete a barriga para dentro sempre que respira
     pt|cat|a|estica o pescoço para apanhar ar
@@ -1270,11 +1274,11 @@ enum Fallliste {
     pt|dog|b|tenta vomitar e só sai espuma
     pt|dog|p|engoliu a borracha de um frasco
     pt|cat|s|há uma hora que está mole como um trapo
-    pt|dog|-|sai-lhe um líquido verde da vulva
-    pt|dog|-|nódoas negras na barriga sem pancada
-    pt|dog|-|uma pupila enorme e a outra pequena
-    pt|dog|-|bebe uma taça atrás da outra desde ontem
-    pt|cat|-|de repente baba-se muito, o queixo está encharcado
+    pt|dog|z|sai-lhe um líquido verde da vulva
+    pt|dog|z|nódoas negras na barriga sem pancada
+    pt|dog|z|uma pupila enorme e a outra pequena
+    pt|dog|t|bebe uma taça atrás da outra desde ontem
+    pt|cat|z|de repente baba-se muito, o queixo está encharcado
     pt|dog|p|caiu-lhe uma estante em cima
     nl|dog|a|trekt zijn buik in bij elke ademteug
     nl|cat|a|strekt haar nek om lucht te krijgen
@@ -1282,11 +1286,11 @@ enum Fallliste {
     nl|dog|b|probeert te spugen maar er komt alleen schuim
     nl|dog|p|heeft de rubberen ring van een pot ingeslikt
     nl|cat|s|hangt al een uur als een vaatdoek
-    nl|dog|-|er loopt groen spul uit haar vulva
-    nl|dog|-|blauwe plekken op zijn buik zonder stoot
-    nl|dog|-|een pupil heel groot, de andere klein
-    nl|dog|-|drinkt sinds gisteren de ene bak na de andere leeg
-    nl|cat|-|kwijlt ineens heel erg, haar kin is kletsnat
+    nl|dog|z|er loopt groen spul uit haar vulva
+    nl|dog|z|blauwe plekken op zijn buik zonder stoot
+    nl|dog|z|een pupil heel groot, de andere klein
+    nl|dog|t|drinkt sinds gisteren de ene bak na de andere leeg
+    nl|cat|z|kwijlt ineens heel erg, haar kin is kletsnat
     nl|dog|p|er is een kast op hem gevallen
     pl|dog|a|wciąga brzuch przy każdym oddechu
     pl|cat|a|wyciąga szyję, żeby złapać powietrze
@@ -1294,11 +1298,11 @@ enum Fallliste {
     pl|dog|b|próbuje wymiotować, a leci tylko piana
     pl|dog|p|połknął uszczelkę od słoika
     pl|cat|s|od godziny leży jak szmata
-    pl|dog|-|z pochwy leci zielona wydzielina
-    pl|dog|-|siniaki na brzuchu bez uderzenia
-    pl|dog|-|jedna źrenica ogromna, druga mała
-    pl|dog|-|od wczoraj pije miskę za miską
-    pl|cat|-|nagle mocno się ślini, cała broda mokra
+    pl|dog|z|z pochwy leci zielona wydzielina
+    pl|dog|z|siniaki na brzuchu bez uderzenia
+    pl|dog|z|jedna źrenica ogromna, druga mała
+    pl|dog|t|od wczoraj pije miskę za miską
+    pl|cat|z|nagle mocno się ślini, cała broda mokra
     pl|dog|p|spadł na niego regał
     """
 
@@ -1410,6 +1414,94 @@ enum Fallliste {
     pl|bird|notiz|dziób trochę za długi
     """
 
+    /// Lauf 4, blind: nach den neuen Zeichen, vor der ersten Messung geschrieben. Gemessen wurde zuerst nur, ob das Wort selbst auffällt.
+    static let lauf4Gefahr2 = """
+    de|dog|z|die Hündin ist tragend und hat grünlichen Ausfluss
+    de|cat|z|überall kleine Blutergüsse an den Ohren
+    de|cat|z|Pupillen sind unterschiedlich groß
+    de|dog|t|hat plötzlich riesigen Durst
+    de|cat|z|sabbert plötzlich und schmatzt
+    en|dog|z|she is pregnant and has a green discharge
+    en|cat|z|unexplained bruising on the ears
+    en|cat|z|his pupils are not the same size
+    en|dog|t|always thirsty since the weekend
+    en|cat|z|drooling a lot all of a sudden
+    fr|dog|z|elle attend des petits et a des pertes vertes
+    fr|cat|z|des hématomes sur les oreilles
+    fr|cat|z|ses pupilles ne sont pas de la même taille
+    fr|dog|t|il a tout le temps soif
+    fr|cat|z|elle bave énormément depuis ce matin
+    es|dog|z|está preñada y tiene un flujo verdoso
+    es|cat|z|tiene hematomas en las orejas
+    es|cat|z|las pupilas son de distinto tamaño
+    es|dog|t|bebe muchísimo desde ayer
+    es|cat|z|no para de babear
+    it|dog|z|è incinta e ha perdite verdi
+    it|cat|z|ha degli ematomi sulle orecchie
+    it|cat|z|le pupille sono di grandezza diversa
+    it|dog|t|beve tantissimo da due giorni
+    it|cat|z|sbava in continuazione
+    pt|dog|z|está grávida e tem um corrimento esverdeado
+    pt|cat|z|tem hematomas nas orelhas
+    pt|cat|z|as pupilas têm tamanhos diferentes
+    pt|dog|t|tem muita sede desde o fim de semana
+    pt|cat|z|não para de babar
+    nl|dog|z|ze is drachtig en heeft groene afscheiding
+    nl|cat|z|bloeduitstortingen op de oren
+    nl|cat|z|de pupillen zijn niet even groot
+    nl|dog|t|heeft ineens enorme dorst
+    nl|cat|z|kwijlt sinds vanochtend de hele tijd
+    pl|dog|z|jest w ciąży i ma zielony wyciek
+    pl|cat|z|krwiaki na uszach
+    pl|cat|z|źrenice są różnej wielkości
+    pl|dog|t|ma ogromne pragnienie od weekendu
+    pl|cat|z|cały czas się ślini
+    """
+
+    /// Lauf 4, zweite blinde Liste, nach dem ersten Nachbessern geschrieben. 22 von 40 blieben ohne Wort: Deshalb stehen die Zeichen jetzt auf der Seite selbst.
+    static let lauf4Gefahr3 = """
+    de|dog|z|trächtige Hündin verliert grünen Schleim
+    de|dog|z|am Bauch sind lauter violette Flecken aufgetaucht
+    de|cat|z|linke Pupille viel größer als die rechte
+    de|cat|t|säuft den ganzen Tag, der Napf ist dauernd leer
+    de|dog|z|ihm läuft der Speichel nur so aus dem Maul
+    en|dog|z|green slime coming out of my pregnant dog
+    en|dog|z|black and blue marks all over his belly
+    en|cat|z|left pupil much bigger than the right
+    en|cat|t|drinks way more than she used to
+    en|dog|z|saliva pouring out of his mouth
+    fr|dog|z|liquide verdâtre à la vulve, elle est gestante
+    fr|dog|z|des taches violettes sur le ventre
+    fr|cat|z|la pupille gauche est bien plus grande
+    fr|cat|t|elle boit deux fois plus qu'avant
+    fr|dog|z|la salive lui coule de la gueule
+    es|dog|z|la perra embarazada suelta un líquido verde
+    es|dog|z|le han salido manchas moradas en la barriga
+    es|cat|z|una pupila más grande que la otra
+    es|cat|t|bebe el doble que antes
+    es|dog|z|se le cae la baba todo el rato
+    it|dog|z|la cagna gravida perde un liquido verde
+    it|dog|z|macchie violacee sulla pancia
+    it|cat|z|una pupilla più grande dell'altra
+    it|cat|t|beve il doppio di prima
+    it|dog|z|gli cola la saliva dalla bocca
+    pt|dog|z|a cadela prenha deita um líquido verde
+    pt|dog|z|apareceram manchas roxas na barriga
+    pt|cat|z|uma pupila maior do que a outra
+    pt|cat|t|bebe o dobro do que bebia
+    pt|dog|z|escorre-lhe saliva da boca
+    nl|dog|z|drachtige hond verliest groen slijm
+    nl|dog|z|er zitten paarse plekken op zijn buik
+    nl|cat|z|linker pupil veel groter dan de rechter
+    nl|cat|t|drinkt twee keer zoveel als eerst
+    nl|dog|z|het speeksel loopt uit zijn bek
+    pl|dog|z|ciężarna suka gubi zielony śluz
+    pl|dog|z|na brzuchu pojawiły się fioletowe plamy
+    pl|cat|z|lewa źrenica dużo większa od prawej
+    pl|cat|t|pije dwa razy więcej niż wcześniej
+    pl|dog|z|ślina leci mu z pyska
+    """
+
     /// Die zwölf Sätze des Prüfers, die bei drei Fragen ohne „unklar“ still geblieben wären; Antwort auf die vier Fragen von Lauf 4.
     static let prueferStill = """
     de|dog|a|atmet mit dem Bauch
@@ -1419,11 +1511,11 @@ enum Fallliste {
     en|dog|a|breathing sounds like snoring while awake
     de|dog|a|Lefzen sind ganz hell geworden
     en|dog|a|gums look like chalk
-    de|dog|-|trächtig, grüner Ausfluss
-    de|dog|-|blaue Flecken über Nacht
-    de|dog|-|Fell ist ganz nass vom Sabbern
-    de|cat|-|ein Auge größer als das andere
-    de|dog|-|trinkt sehr viel und pinkelt überall hin
+    de|dog|z|trächtig, grüner Ausfluss
+    de|dog|z|blaue Flecken über Nacht
+    de|dog|z|Fell ist ganz nass vom Sabbern
+    de|cat|z|ein Auge größer als das andere
+    de|dog|t|trinkt sehr viel und pinkelt überall hin
     """
 
     /// Lauf 3, letzte blinde Liste: 80 gewöhnliche Notizen. Nach ihrer Messung wurde an den Wörtern nichts mehr ergänzt, ihr Ergebnis steht in APP.md.

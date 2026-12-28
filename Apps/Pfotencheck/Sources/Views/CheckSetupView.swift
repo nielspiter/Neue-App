@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Kurz-Abfrage vor dem Foto, eine Frage je Seite: wo, Warnzeichen, Allgemeinzustand.
+/// Kurz-Abfrage vor dem Foto: wo, vier Ja/Nein-Fragen mit den übrigen Warnzeichen, Allgemeinzustand.
 /// Warnzeichen führen sofort zur Notfall-Seite, ohne auf eine Auswertung zu warten.
 struct CheckSetupView: View {
     @Environment(\.modelContext) private var context
@@ -28,13 +28,15 @@ struct CheckSetupView: View {
     @State private var showPhoto = false
     /// Ausweg: alle Bereiche als Wörter.
     @State private var showWords = false
-    /// Fragen zu einer Notiz, die nicht sicher harmlos ist, und die Antworten („yes“, „no“).
+    /// Nachfragen zu Gefahrenwörtern der Notiz und die Antworten („yes“, „no“).
     @State private var questions: [String] = []
     @State private var answers: [String: String] = [:]
     /// Von wo es zur Notfall-Seite ging; Zurück führt wieder dorthin.
     @State private var beforeEmergency: Step = .flags
     /// Zeichen, die nur aus der Notiz stammen: Beim Zurückgehen verschwinden sie wieder, damit geänderte Worte neu gelten.
     @State private var fromNote: Set<String> = []
+    /// „Heute noch anrufen“ unter der Notiz; wird erst nach einer kurzen Tipp-Pause neu gerechnet.
+    @State private var callsToday = false
     @FocusState private var isTyping: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -119,7 +121,7 @@ struct CheckSetupView: View {
         session.followUpOf = request.followUpOf
         if isFollowUp { step = .flags }
         isZoomed = zooms(to: session.area)
-        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite, `ask` = zu den Nachfragen.
+        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite, `ask` = zur Nachfrage bei einem Gefahrenwort.
         if let raw = UserDefaults.standard.string(forKey: "shotSetup") {
             if raw == "ask" {
                 step = .general
@@ -172,6 +174,7 @@ struct CheckSetupView: View {
             Haptics.warning()
             showEmergency()
         } else if open.isEmpty {
+            session.noteAnswered = true
             onStart(session)
         } else {
             questions = open
@@ -180,7 +183,7 @@ struct CheckSetupView: View {
         }
     }
 
-    /// „Trifft nicht zu“: Das Wort war anders gemeint. Weil die Notiz damit nicht verstanden ist, folgen die drei Fragen.
+    /// „Trifft nicht zu“: Das Wort war anders gemeint. Weitere Nachfragen kommen noch, und das Ergebnis heißt trotzdem nie „Weiter beobachten“.
     private func denyNote() {
         session.denied.formUnion(fromNote)
         session.flags.subtract(fromNote)
@@ -510,40 +513,52 @@ struct CheckSetupView: View {
         isZoomed = false
     }
 
-    // MARK: Seite 2, Warnzeichen
+    // MARK: Seite 2, vier Fragen und die übrigen Warnzeichen
 
     @ViewBuilder
     private var flagsStep: some View {
         header(T("setup.flags.title"), T("setup.flags.sub"))
         VStack(spacing: 0) {
-            ForEach(Triage.redFlags(for: species)) { flag in
-                let isOn = session.flags.contains(flag.id)
-                Button {
-                    Haptics.tick()
-                    if isOn { session.flags.remove(flag.id) } else { session.flags.insert(flag.id) }
-                } label: {
-                    VStack(spacing: 0) {
-                        Hairline()
-                        HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            flag.text(strong: !isOn)
-                                .font(AppFont.text(.body, isOn ? .semibold : .regular))
-                                .foregroundStyle(isOn ? Palette.alarm : Palette.ink)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                            Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                                .font(.title3)
-                                .foregroundStyle(isOn ? Palette.alarm : Palette.muted)
-                                .accessibilityHidden(true)
-                        }
-                        .padding(.vertical, 13)
-                        .contentShape(Rectangle())
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+            ForEach(Triage.firstQuestions, id: \.self) { id in
+                signRow(id, Text(T("setup.ask.\(id)")))
             }
         }
+        TextSection(title: T("setup.flags.more")) {
+            VStack(spacing: 0) {
+                ForEach(Triage.otherSigns(for: species)) { flag in
+                    signRow(flag.id, flag.text(strong: !session.flags.contains(flag.id)))
+                }
+            }
+        }
+    }
+
+    /// Antippen heißt „Ja“, noch einmal antippen nimmt es zurück.
+    private func signRow(_ id: String, _ text: Text) -> some View {
+        let isOn = session.flags.contains(id)
+        return Button {
+            Haptics.tick()
+            if isOn { session.flags.remove(id) } else { session.flags.insert(id) }
+        } label: {
+            VStack(spacing: 0) {
+                Hairline()
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    text
+                        .font(AppFont.text(.body, isOn ? .semibold : .regular))
+                        .foregroundStyle(isOn ? Palette.alarm : Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: isOn ? "checkmark.square.fill" : "square")
+                        .font(.title3)
+                        .foregroundStyle(isOn ? Palette.alarm : Palette.muted)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 13)
+                .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     // MARK: Seite 3, wie wirkt es sonst?
@@ -553,7 +568,18 @@ struct CheckSetupView: View {
         WordQuestion(title: T("setup.general"), options: options(["normal", "quiet", "ill"], prefix: "general."), selection: $session.general)
         WordQuestion(title: T("setup.since"), options: options(["today", "days", "week"], prefix: "since."), selection: $session.since)
         noteField
-        if Triage.callsToday(session, species: species, ageGroup: selectedPet?.ageGroup ?? .adult) {
+            // Die Notiz wird erst nach einer Tipp-Pause gelesen, neben der Oberfläche; danach ist das Ergebnis gemerkt.
+            .task(id: session) {
+                let note = session.note, kind = species
+                if !note.isEmpty {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    guard !Task.isCancelled else { return }
+                    _ = await Task.detached { NoteCheck.read(note, species: kind) }.value
+                    guard !Task.isCancelled else { return }
+                }
+                callsToday = Triage.callsToday(session, species: kind, ageGroup: selectedPet?.ageGroup ?? .adult)
+            }
+        if callsToday {
             Text(T("setup.general.call")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -586,14 +612,14 @@ struct CheckSetupView: View {
         values.map { WordOption(id: $0, title: T(prefix + $0)) }
     }
 
-    // MARK: Fragen zur Notiz
+    // MARK: Nachfrage zur Notiz
 
-    /// Nur wenn die eigenen Worte nicht sicher harmlos sind. Ein „Ja“ führt sofort zur Notfall-Seite.
+    /// Nur wenn in den eigenen Worten ein Gefahrenwort steht. Ein „Ja“ führt sofort zur Notfall-Seite.
     @ViewBuilder
     private var askStep: some View {
         header(T("setup.ask.title"), T("setup.ask.sub"))
         ForEach(questions, id: \.self) { id in
-            WordQuestion(title: NoteCheck.fixedQuestions.contains(id) ? T("setup.ask.\(id)") : T("flag.\(id)"),
+            WordQuestion(title: T("flag.\(id)"),
                          options: [WordOption(id: "yes", title: T("setup.ask.yes")), WordOption(id: "no", title: T("setup.note.no"))],
                          selection: Binding(get: { answers[id] ?? "" }, set: { answer(id, applies: $0 == "yes") }))
         }

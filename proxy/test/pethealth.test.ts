@@ -42,11 +42,13 @@ test("pethealth: warnings and poisoning reasons stay, advice goes", () => {
     "Gib keine Schmerzmittel für Menschen.", "Hat Schmerzmittel gefressen: Das kann die Nieren schädigen.", "Vergiftung durch Schmerzmittel", "2 Tropfen Blut im Urin.",
     "Löse kein Erbrechen aus.", "Never give human painkillers.", "Do not induce vomiting.", "Ne donnez jamais d’antidouleur.", "No le des analgésicos.",
     "Non dare mai antidolorifici.", "Geef nooit pijnstillers.", "Frisst gern Kohlenhydrate.",
+    "Insulinpflichtige Tiere brauchen regelmäßig Futter.", "Advocate for your pet at the clinic.", "Insulin-dependent cats need regular meals.",
   ];
   const drop = [
     "Gib ihm Kohletabletten.", "Trag Zinkoxid auf.", "Mach Erbrechen mit Salz.", "Gib Aspirin, wenn es nicht besser wird.", "Zögere nicht Ibuprofen zu geben.",
     "Keine Salbe, sondern Aspirin.", "Bei Vergiftung hilft Aktivkohle.", "Gib nicht mehr als 5 mg.", "Induce vomiting with salt.", "Faites vomir le chien.", "Give 2 drops into the ear.",
     "Ibuprofen ist giftig, nutze lieber Metacam.", "Bei Vergiftung Aktivkohle bereithalten.", "Vergiftung: Aktivkohle bindet Gift.", "Hat Ibuprofen gefressen: Das kann die Nieren schädigen.",
+    "Gib Insulin.", "Nutze Advocate gegen Flöhe.", "Apply Advocate monthly.", "Use Advocate for your dog’s fleas.",
     "Ne donnez jamais de paracétamol.", "No le des ibuprofeno.", "Non dare mai ibuprofene.", "Não dê paracetamol.", "Geef nooit ibuprofen.", "Nie podawaj ibuprofenu.",
   ];
   const out = recipe.finalize!({ until_vet: [...keep, ...drop] }, {}) as any;

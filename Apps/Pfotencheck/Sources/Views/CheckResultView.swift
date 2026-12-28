@@ -62,7 +62,7 @@ struct CheckResultView: View {
                 } else {
                     Text(T("result.none.emergency")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 }
-                if noteState == .open { Text(T("result.note.open")).font(AppFont.body).foregroundStyle(Palette.ink) }
+                if let noteLine { Text(noteLine).font(AppFont.body).foregroundStyle(Palette.ink) }
                 EmergencyActions()
                 if session.flags.contains("poison") { PoisonHelpRow() }
             }
@@ -114,6 +114,8 @@ struct CheckResultView: View {
                 if level == .emergency { EmergencyActions() }
                 if isPoor { poorPhoto }
                 if !analysis.warningSigns.isEmpty { warnings }
+                // Beim ruhigen Ergebnis stehen die Zeichen zum Anrufen immer da, auch wenn die KI keine nennt.
+                if level == .watch { Text(T("result.callIf")).font(AppFont.body).foregroundStyle(Palette.ink) }
                 TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [Triage.advice(level, analysis: analysis)]) }
                     .padding(.top, 6)
             }
@@ -252,12 +254,20 @@ struct CheckResultView: View {
             } else if Triage.raisedByDoubt(analysis: analysis, floor: floor) {
                 Text(T("result.unsure")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
-            // Kommt die Stufe vom Foto, steht hier, dass die Notiz offen blieb; bei `unsure` sagt es die Überschrift.
-            if noteState == .open, level == .soon {
-                Text(T("result.note.open")).font(AppFont.body).foregroundStyle(Palette.ink)
+            if let noteLine, noteState == .unrated || level == .soon {
+                Text(noteLine).font(AppFont.body).foregroundStyle(Palette.ink)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Was mit der Notiz ist: nicht bewertet, oder ein Gefahrenwort blieb offen (bei `unsure` sagt das schon die Überschrift).
+    private var noteLine: String? {
+        switch noteState {
+        case .none, .calm: return nil
+        case .unrated: return T("result.note.unrated")
+        case .open: return T("result.note.open")
+        }
     }
 
     /// Befund und wie sicher er ist: „Gerötete Haut zwischen den Ballen. Schmerz zeigt ein Foto nicht.“

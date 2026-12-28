@@ -23,7 +23,7 @@ final class Nachpruefung2Tests: XCTestCase {
 
     // MARK: Grundsatz, nur Verstandenes bleibt ruhig
 
-    /// Kein gefährlicher Satz bleibt ohne Alarm oder Fragen, auch keiner, den die Zeichenliste nicht kennt.
+    /// Kein gefährlicher Satz gilt als alltäglich. Jeder fällt selbst auf oder trifft (seit Lauf 4) auf eine der Fragen und Zeichen der Seite davor.
     func testNoDangerousNoteStaysQuiet() {
         for list in [Fallliste.gefaehrlich, Fallliste.gegenprobe, Fallliste.gegenprobe2, Fallliste.gegenprobe3, Fallliste.lauf2Gefahr, Fallliste.verneint, Fallliste.prueferLuecken,
                      Fallliste.lauf3Gefahr, Fallliste.lauf3Gefahr2, Fallliste.lauf3Alltagswort, Fallliste.lauf3Gegenprobe, Fallliste.prueferFragen] {
@@ -32,7 +32,8 @@ final class Nachpruefung2Tests: XCTestCase {
                 var session = CheckSession()
                 session.note = fall.text
                 let open = Triage.applyNote(&session, species: Species(raw: fall.tier), language: fall.sprache)
-                XCTAssertTrue(!session.flags.isEmpty || open.count >= 3, "\(fall.sprache): \(fall.text)")
+                let raised = Triage.floor(session: session, species: Species(raw: fall.tier), ageGroup: .adult) > .watch
+                XCTAssertTrue(!session.flags.isEmpty || !open.isEmpty || raised || Fallliste.answers[fall.feld] != nil, "\(fall.sprache): \(fall.text)")
             }
         }
     }
@@ -55,8 +56,8 @@ final class Nachpruefung2Tests: XCTestCase {
 
     func testOpenNoteIsNeverJustWatch() throws {
         var session = CheckSession()
-        session.note = "schaut irgendwie komisch"
-        XCTAssertEqual(Triage.applyNote(&session, species: .dog, language: "de"), ["ask_worse", "ask_event", "ask_belly"])
+        session.note = "blutet an der Pfote"
+        XCTAssertEqual(Triage.applyNote(&session, species: .dog, language: "de"), ["bleeding"])
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .today, "bis zur Antwort")
         session.noteAnswered = true
         XCTAssertTrue(Triage.applyNote(&session, species: .dog, language: "de").isEmpty)
@@ -68,7 +69,7 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: "yes"), floor: floor, note: state), .emergency)
         XCTAssertTrue(Triage.raisedByAnswers(analysis: try analysis(note: "yes"), floor: floor, note: state))
         XCTAssertEqual(Triage.finalUrgency(analysis: try analysis(note: "yes"), floor: .watch), .watch, "ohne Notiz zählt das Feld nicht")
-        for key in ["setup.ask.title", "setup.ask.sub", "setup.ask.ask_worse", "setup.ask.ask_event", "setup.ask.ask_belly", "result.note.open", "flag.maggots"] {
+        for key in ["setup.ask.title", "setup.ask.sub", "setup.ask.ask_breath", "setup.ask.ask_worse", "setup.ask.ask_event", "setup.ask.ask_belly", "result.note.open", "flag.maggots"] {
             XCTAssertNotEqual(T(key), key)
         }
     }
@@ -76,17 +77,18 @@ final class Nachpruefung2Tests: XCTestCase {
     func testExtraSignsAreAskedToo() {
         var session = CheckSession()
         session.note = "blutet an der Pfote"
-        XCTAssertEqual(Triage.applyNote(&session, species: .dog, language: "de"), ["ask_worse", "ask_event", "ask_belly", "bleeding"])
+        XCTAssertEqual(Triage.applyNote(&session, species: .dog, language: "de"), ["bleeding"])
     }
 
-    /// k1: „Trifft nicht zu“ nimmt den Alarm zurück, danach kommen die drei Fragen.
+    /// k1: „Trifft nicht zu“ nimmt den Alarm zurück; das Gefahrenwort bleibt, also nie „Weiter beobachten“.
     func testAlarmFromTheNoteCanBeDenied() {
         var session = CheckSession()
         session.note = "Hat gerade Rattengift gefressen"
         XCTAssertTrue(Triage.applyNote(&session, species: .dog, language: "de").isEmpty)
         session.denied = session.flags
         session.flags = []
-        XCTAssertEqual(Triage.applyNote(&session, species: .dog, language: "de"), NoteCheck.fixedQuestions)
+        XCTAssertTrue(Triage.applyNote(&session, species: .dog, language: "de").isEmpty)
+        XCTAssertEqual(Triage.noteState(session, species: .dog), .open)
         XCTAssertTrue(session.flags.isEmpty)
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .today)
     }

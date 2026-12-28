@@ -66,10 +66,15 @@ struct RootView: View {
             if UserDefaults.standard.bool(forKey: "shotScan") {
                 // Ohne Kennung: Die Beispieltiere entstehen erst jetzt, `pet(for:)` nimmt dann das erste.
                 session = CheckSession(area: .paw, side: .right)
-                // Bildschirmfoto: dreimal „Nein“ bei einer Notiz, die die App nicht versteht.
-                if UserDefaults.standard.string(forKey: "shotResult") == "open" {
-                    session.note = "xqzv"
+                // Bildschirmfotos: `open` = Notiz, die die App nicht versteht; `denied` = Gefahrenwort, auf Nachfrage verneint.
+                switch UserDefaults.standard.string(forKey: "shotResult") {
+                case "open":
+                    session.note = T("result.shot.note")
                     session.noteAnswered = true
+                case "denied":
+                    session.note = T("setup.note.shot.open")
+                    session.noteAnswered = true
+                default: break
                 }
                 previous = nil
                 showScan = true

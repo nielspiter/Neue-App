@@ -119,6 +119,8 @@ enum FoodSafety {
     /// Liegen einen Buchstaben neben einem Alltagswort („current“, „Kompott“, „Champignon“).
     private static let exactOnly: Set<String> = ["currant", "bateri", "kompost", "compost", "champagn"]
 
+    private static let startOnly: Set<String> = ["cacao", "cacau"]
+
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
     static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {
         var joined = texts.joined(separator: " ").lowercased()
@@ -138,6 +140,8 @@ enum FoodSafety {
             return words.contains { word in
                 if word.contains(" ") { return line.contains(" " + word) || foldedLine.contains(" " + Fold.text(word)) }
                 guard word.count >= 5 else { return tokens.contains(word) }
+                // „medicação“, „marcação“: Kakao steht am Wortanfang.
+                if startOnly.contains(word) { return folded.contains { $0.hasPrefix(word) } }
                 if tokens.contains(where: { $0.contains(word) }) { return true }
                 let plain = Fold.text(word)
                 if folded.contains(where: { $0.contains(plain) }) { return true }

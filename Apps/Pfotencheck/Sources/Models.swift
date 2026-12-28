@@ -70,7 +70,7 @@ struct BodyCondition: Codable, Equatable {
 // MARK: - Feste Auswahl
 
 enum Urgency: String, CaseIterable, Comparable, Codable {
-    /// `unsure`: eigene Worte, die weder als harmlos noch als Notfall zu verstehen sind. Neutral, nie grün.
+    /// `unsure`: ein Gefahrenwort in der Notiz, das auf Nachfrage nicht zutraf. Neutral, nie grün.
     case watch, unsure, soon, today, emergency
 
     var rank: Int {

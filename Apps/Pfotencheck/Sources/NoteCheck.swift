@@ -47,7 +47,9 @@ enum NoteCheck {
         var questions: [String] = []
         /// Schmerzen, oder ein Hund frisst nicht: mindestens „heute“.
         var raisesToday = false
-        /// Wort für Wort als alltäglich verstanden (`CalmNote`). Alles andere führt zu den drei festen Fragen.
+        /// Trinkt plötzlich viel mehr: mindestens „in den nächsten Tagen“.
+        var raisesSoon = false
+        /// Wort für Wort als alltäglich verstanden (`CalmNote`). Entscheidet nur noch, ob „Deine Notiz hat die App nicht bewertet“ dasteht.
         var isCalm = false
     }
 
@@ -60,8 +62,33 @@ enum NoteCheck {
         return out
     }
 
+    /// Merkt sich die letzten Notizen: Seite, Übergang zum Foto und Ergebnis fragen denselben Text oft hintereinander.
     static func read(_ note: String, species: Species, language: String = AppLang.current) -> Reading {
-        var alarms: [String] = [], questions: [String] = [], today = false
+        cache.value(for: [language, species.rawValue, note]) { evaluate(note, species: species, language: language) }
+    }
+
+    private static let cache = Cache()
+
+    private final class Cache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var known: [[String]: Reading] = [:]
+
+        func value(for key: [String], _ make: () -> Reading) -> Reading {
+            lock.lock()
+            let old = known[key]
+            lock.unlock()
+            if let old { return old }
+            let new = make()
+            lock.lock()
+            if known.count >= 20 { known.removeAll() }
+            known[key] = new
+            lock.unlock()
+            return new
+        }
+    }
+
+    private static func evaluate(_ note: String, species: Species, language: String) -> Reading {
+        var alarms: [String] = [], questions: [String] = [], today = false, soon = false, isFirm = false
         func add(_ id: String, _ isClear: Bool) {
             if isClear { if !alarms.contains(id) { alarms.append(id) } } else if !questions.contains(id) { questions.append(id) }
         }
@@ -69,8 +96,14 @@ enum NoteCheck {
             let words = Fold.words(clause)
             guard !words.isEmpty else { continue }
             let isPast = words.contains(where: longAgo.contains)
-            for rule in rules where rule.applies(to: species) && rule.matches(words) {
-                if rule.flag == "pain" { today = true } else { add(rule.reports, rule.isClear && !isPast) }
+            let initials = words.map(initial)
+            for rule in rules where rule.applies(to: species) && rule.matches(words, initials) {
+                if neverCalm.contains(rule.flag) { isFirm = true }
+                switch rule.flag {
+                case "pain": today = true
+                case "thirst": soon = true
+                default: add(rule.reports, rule.isClear && !isPast)
+                }
             }
             switch food(words) {
             case .none: break
@@ -95,17 +128,11 @@ enum NoteCheck {
             }
         }
         // „gelb“, „schwarzer Kot“, „sieht nichts“ und „nur ein Tropfen“ bleiben offen, auch wenn jedes Wort für sich alltäglich ist.
-        let isCalm = alarms.isEmpty && !today && Set(questions).isDisjoint(with: neverCalm) && CalmNote.isUnderstood(note)
-        return Reading(alarms: alarms, questions: isCalm ? [] : questions.filter { !alarms.contains($0) }, raisesToday: today, isCalm: isCalm)
+        let isCalm = alarms.isEmpty && !today && !soon && !isFirm && CalmNote.isUnderstood(note)
+        return Reading(alarms: alarms, questions: isCalm ? [] : questions.filter { !alarms.contains($0) }, raisesToday: today, raisesSoon: soon, isCalm: isCalm)
     }
 
-    private static let neverCalm: Set<String> = ["yellow", "black_stool", "blind", "urine"]
-
-    /// Drei feste Fragen, sobald eine Notiz nicht sicher alltäglich ist. Sie wiederholen die Liste der Warnzeichen davor nicht, sondern fangen,
-    /// was dort leicht übersehen wird: plötzlich schlechter; etwas passiert, verschluckt, zu heiß; dicker Bauch, vergebliches Pressen und Würgen.
-    static let fixedQuestions = ["ask_worse", "ask_event", "ask_belly"]
-    /// Diese Zeichen stecken schon in den drei Fragen.
-    static let coveredByFixed: Set<String> = ["accident", "swallowed", "heat", "belly", "urine"]
+    private static let neverCalm: Set<String> = ["yellow", "black_stool", "blind", "urine", "discharge", "bruises", "drool", "pupils", "breath_odd", "gums_pale"]
 
     /// „hat … gefressen“, ohne dass es um den Appetit geht („hat gut gefressen“).
     private static func ateSomething(_ words: [String]) -> Bool {
@@ -136,6 +163,8 @@ enum NoteCheck {
         let isClear: Bool
         let needs: [[String]]
         let excludes: [String]
+        /// Anfangsbuchstaben je Bedingung: Die meisten Regeln fallen damit weg, ohne ein Wort zu vergleichen.
+        let initials: [UInt64]
 
         init(flag: String, isClear: Bool, pattern: String) {
             self.flag = flag
@@ -143,6 +172,7 @@ enum NoteCheck {
             let parts = pattern.split(separator: " ").map(String.init)
             needs = parts.filter { !$0.hasPrefix("!") }.map { $0.split(separator: "/").map(String.init) }
             excludes = parts.filter { $0.hasPrefix("!") }.map { String($0.dropFirst()) }
+            initials = needs.map { $0.reduce(0) { $0 | NoteCheck.initial($1) } }
         }
 
         /// Einige Regeln gelten nur für bestimmte Tiere und melden ein bekanntes Warnzeichen.
@@ -150,7 +180,8 @@ enum NoteCheck {
             switch flag {
             case "permethrin": return "poison"
             case "droppings", "refuses": return "rabbit_food"
-            case "cat_pant": return "breathing"
+            case "cat_pant", "breath_odd": return "breathing"
+            case "gums_pale": return "gums"
             default: return flag
             }
         }
@@ -166,11 +197,13 @@ enum NoteCheck {
             }
         }
 
-        func matches(_ words: [String]) -> Bool {
+        func matches(_ words: [String], _ first: [UInt64]) -> Bool {
+            let all = first.reduce(0, |)
+            guard initials.allSatisfy({ $0 & all != 0 }) else { return false }
             var used: [Int] = []
-            for options in needs {
+            for (options, start) in zip(needs, initials) {
                 // „kein Durchfall und erbricht dauernd“: Es zählt das Zeichen, das nicht verneint ist.
-                let hits = words.indices.filter { i in !used.contains(i) && options.contains { hasStem(words[i], $0) } }
+                let hits = words.indices.filter { i in first[i] & start != 0 && !used.contains(i) && options.contains { hasStem(words[i], $0) } }
                 guard let index = hits.first(where: { !NoteCheck.isNegated(words, at: $0) }) ?? hits.first else { return false }
                 used.append(index)
             }
@@ -246,6 +279,16 @@ enum NoteCheck {
     private static let beforeVerb: Set<String> = ["no", "not", "never", "isnt", "hasnt", "doesnt", "didnt", "non", "nao", "nunca", "nie", "nigdy"]
     private static let afterVerb: Set<String> = ["nicht", "niet", "pas", "nooit", "jamais"]
     private static let helpers: Set<String> = ["hat", "habe", "haben", "ist", "war", "wurde", "wird", "hatte", "heeft", "is", "was", "werd", "a", "est", "avait"]
+
+    /// Ein Bit je Anfangsbuchstabe; „#“ steht für jede Ziffer.
+    fileprivate static func initial(_ word: String) -> UInt64 {
+        guard let letter = word.utf8.first else { return 0 }
+        switch letter {
+        case 97...122: return 1 << UInt64(letter - 97)
+        case 48...57, 35: return 1 << 26
+        default: return 1 << 27
+        }
+    }
 
     fileprivate static func hasStem(_ word: String, _ stem: String) -> Bool {
         if stem == "#" { return (Int(word) ?? 0) >= 3 }
@@ -370,6 +413,31 @@ enum NoteCheck {
     black_stool | klar | teerstuhl; kot/haufen/stuhl/kacke/kacka teer/pechschwarz; poop/poo/stool/stools tar/tarry; selles/crottes/caca goudron; caca/heces/cacas alquitran; cacca/feci catrame; coco/fezes alcatrao; poep/ontlasting teer; kupa/kupy/kal/stolec smola/smolist
     black_stool | frage | kot/haufen/stuhl/kacke/kacka schwarz; poop/poo/stool/stools black; selles/crottes/caca noir; caca/heces negr; cacca/feci nera/nere; coco/fezes pret; poep/ontlasting zwart; kupa/kupy/kal/stolec czarn
     discharge | klar | eiter/eitrig scheide/vulva/scham/vagina; presst/presse/wehen welpe/kitten/baby/junge; pus vulva/vagina/private/privates; discharge vulva/vagina; straining/pushing puppies/puppy/kitten; pus vulve/vagin; pousse chiot/chaton; empuja cachorro; pus vulva/vagina; spinge cuccioli/cucciolo; pus vulva; etter/pus vulva/vagina; perst pup/pups/puppy; ropa/ropna pochw/srom; prze szczeni
+    discharge | klar | scheide/scheidenausfluss/vulva/vagina/schamlippen grun; trachtig/tragend/trachtige ausfluss; vulva/vagina green; pregnant discharge; vulve/vagin vert; enceinte/gestante/pleine ecoulement/pertes; vulva/vagina verde; prenada/embarazada/gestante flujo/secrecion; incinta/gravida perdite/scolo
+    discharge | klar | gravida/prenha/prenhe/gestante corrimento; vulva/vagina/schede groen; drachtig/zwanger afscheiding/uitvloeiing; pochw/srom ziel; ciaz/ciezarn/szczenn/kotn wydziel/wyciek
+    discharge | frage | ausfluss grun !auge !augen !nase !ohr !ohren; discharge green !eye !eyes !nose !ear !ears; ecoulement/pertes vert !oeil !yeux !nez !oreille !oreilles; secrecion/flujo verd !ojo !ojos !nariz !oreja !orejas !oido; scolo/perdite/secrezione verd !occhi !occhio !naso !orecchi; corrimento/secrecao verd !olho !olhos !nariz !orelha !ouvido
+    discharge | frage | afscheiding/uitvloeiing groen !oog !ogen !neus !oor !oren; wydziel/wyciek ziel !oko !oczy !oka !nos !nosa !ucho !uszy !ucha
+    discharge | klar | trachtig/tragend grun; pregnant green/slime; vulve/gestante/enceinte verdatre/vert; prenada/embarazad/gestante verd; incinta/gravida verd; prenha/gravida/prenhe verd; drachtig groen; ciaz/ciezarn/szczenn ziel
+    bruises | frage | black blue marks; macchie violace; bruise; blaue/blauer/blauen/blau/lila/violett fleck/flecken/flecke !fell !zunge; blauviolett; bluterguss; blutergusse; hamatom; bruis; purple/blue/black spot/spots/patch/patches/blotch !fur !coat !tongue; petechi; hematom; haematom; bleus !yeux; ecchymos; taches violet; moraton; moreton; manchas morad
+    bruises | frage | livid; ematom; macchie viola; nodoas negras; pisadura; manchas roxas; blauwe/paarse plek/plekken/vlek/vlekken !tong; bloeduitstort; siniak; sine/fioletow plam; krwiak
+    drool | frage | sabber/sabbert/sabbern/speichel/speichelt/geifert nass/nasses/plotzlich/einmal/stark/viel/ende/dauernd/standig/ununterbrochen/extrem/massiv/seit !futter !essen !leckerli !normal; drool/slobber/salivat suddenly/sudden/lot/lots/soak/soaking/nonstop/heavily/excessive/constantly/everywhere/wet/much !food !treat !treats !normal
+    drool | frage | bave/baver/salive beaucoup/enormement/coup/soudain/partout/tremp/arret/plein !normal; babea/babear/saliva/salivando/babas mucho/mucha/repente/empapad/para/parar/exceso !normal; sbava/sbavare/saliva molto/tanto/improvviso/improvvisamente/continu/fradici !normal
+    drool | frage | baba/babar/salivar/saliva muito/muita/repente/encharcad/para/parar !normal; kwijlt/kwijlen/speeksel ineens/opeens/plotseling/erg/veel/hevig/heel/nat/kletsnat !normaal; slini/slina/slinotok nagle/mocno/bardzo/caly/cala/mokr/ciagle !normaln
+    drool | frage | babea/babear/babar no/nao para; sbava/sbavare non smette; baver arrete; slini/slinic nie przesta; drool wont/cant/doesnt/not stop; kwijlt/kwijlen tijd/voortdurend/steeds/constant/stopt; sabbert ganze zeit; drooling time
+    thirst | klar | bebe/beber no/nao para; bere non smette; drinken stopt niet; pic nie przesta; drinking wont/cant/doesnt/not stop; dorst ineens/enorme/plotseling/altijd/voortdurend/grote; durst ganze/immer; sed todo/enorme/siempre/sempre; sete sempre/enorme/continua; pragnienie ciagle/nagle
+    drool | frage | speichel/sabber lauft/fliesst/tropft maul/schnauze/mund; saliva/drool pouring/dripping/running; salive/bave coule; baba/babas/saliva cae/chorrea/escorre; saliva/bava cola/gocciola; speeksel loopt/druipt; slina leci/kapie/cieknie
+    thirst | klar | trinkt/sauft ganzen/doppelt; napf leer dauernd/standig/immer; drinks/drinking twice/double; boit deux/double; bebe/beve doble/doppio/dobro; drinkt twee/dubbel; pije dwa/podwojn
+    pupils | frage | pupila/pupilas/pupilla/pupille maior/menor/piu; pupille/pupillen ungleich/unterschied/verschieden/gross/grosser/grosse/riesig/klein/weit/starr; auge grosser/kleiner andere/anderes/andern/rechte/linke; pupil/pupils different/big/bigger/large/larger/huge/uneven/unequal/small/smaller/tiny/dilated/size/sizes; eye bigger/larger/smaller other
+    pupils | frage | pupille/pupilles enorme/petit/differen/grand/gross/inegal/dilat; oeil gros/grosse/grand/petit autre; pupila/pupilas enorme/grande/pequen/distint/desigual/dilatad/diferent; ojo grande/pequen otro; pupilla/pupille enorme/grande/grandi/piccol/divers/dilatat; occhio grande/piccol altro
+    pupils | frage | olho maior/menor outro; pupil/pupillen groot/groter/klein/kleiner/verschillend/ongelijk/wijd; oog groter/kleiner ander/andere; zrenic ogromn/duz/wieksz/mniejsz/mala/male/rozn/nierown/szerok; oko wieksz/mniejsz drugi/drugie/drugiego
+    thirst | klar | trinkt/trinken/sauft/saufen/gesoffen/getrunken viel sehr/plotzlich/extrem/unglaublich/ungewohnlich/einmal/mehr/pinkelt/seit !normal; trinkt/sauft mehr als/sonst/fruher; trinkt/sauft/leert napf/schussel nach/anderen; durst viel/grossen/standig/extrem/dauernd/plotzlich/riesen; durstig sehr/standig/dauernd; drink/drinks/drinking/drank lot/lots/loads/excessive/constantly/nonstop/gallons !normal
+    thirst | klar | drinking/drinks more than/usual; bowl/bowls after water/bowl; thirsty very/always/so/constantly/extremely; boit/boire beaucoup/enormement/arrete/arret !normal; boit plus habitude/avant; gamelle eau vide; soif tout/beaucoup/enorme/toujours; bebe/beber mucho/muchisim/parar/muito/muitissimo !normal; bebe mas/mais normal/antes/costumbre/costume; bebe cuenco/taca/tigela tras/atras; sed/sede mucha/muita
+    thirst | klar | beve/bere molto/moltissimo/tanto/tantissimo/continuo !normal; beve piu solito/prima; beve ciotola dopo; sete tanta/molta; drinkt/drinken veel/extreem/voortdurend !normaal; drinkt meer normaal/anders/gewoonlijk; drinkt bak na; dorst veel/erge; pije/pic duzo/ciagle/bardzo/mnostwo !normaln; pije wiecej niz/zwykle; pije miske/miska za; pragnienie duze/ogromne/ciagle/wzmozone
+    breath_odd | frage | atmet/atmen/atmung/atemzug bauch/bauchatmung/schwanz/flanken/gerausch/gerausche/pfeif/hals/schnarch !normal; bauchatmung; pumpt flanken; luftholen/luft gerausch/gerausche/komisch/hals/bauch !normal; zunge dunkel/blass/weiss; breath/breathing/breathes/breathe belly/tummy/stomach/sides/flanks/neck/snor/noisy/noise/noises/sound/sounds/rattl/whistl/odd/strange !normal !normally !smells !stinks
+    breath_odd | frage | neck air/breath stretch; tongue dark/pale; respire/respiration/respirer ventre/bruit/bruyant/siffl/cou/flancs/queue !normal; cou air tend; langue fonce/pale; respira/respirar/respiracion/respiracao barriga/vientre/ruido/barulho/cuello/pescoco/silb/assobi/cola/cauda !normal; cuello/pescoco aire/ar estira/estica; lengua/lingua oscura/escura/scura/palid/pallid
+    breath_odd | frage | respira/respiro/respirare pancia/rumor/collo/fischi/coda !normal; collo aria allung; ademt/ademen/ademteug/ademhaling buik/geluid/nek/piept/fluit/staart/raar !normaal; nek lucht strekt/uitgestrekt; tong donker/bleek; oddycha/oddech/oddechu/oddychani brzuch/halas/swist/szyj/szyja/ogon/glosno/dziwnie !normaln; szyj/szyje powietrze wyciag; jezyk ciemn/blad
+    gums_pale | frage | lefzen/lefze/lippe/lippen hell/heller/weiss/blass/grau !fell !haar !haare; zahnfleisch kreide; gums/gum chalk/light/lighter/washed; lip/lips white/pale/grey/gray !fur !hair; babine/babines/levres blanc/blanche/pale/pales/gris !poil !poils; labio/labios blanc/palid/gris/branc/cinzent !pelo; labbro/labbra bianc/pallid/grigi !pelo
+    gums_pale | frage | lip/lippen wit/witte/bleek/grijs !haar !vacht; warg/wargi/fafle/fafl bial/blad/szar !siersc
     yellow | frage | gelb/gelbe/gelben/gelblich/gelblichen/gelbstich auge/augen/ohr/ohren/haut/zahnfleisch/augenweiss !schmalz !ausfluss !sekret !schleim; yellow/yellowish eye/eyes/ear/ears/skin/gums !wax !discharge !goo; jaune/jaunes/jaunatre oeil/yeux/oreille/oreilles/peau/gencive; amarill ojo/ojos/oreja/orejas/piel/encia; giall occhi/occhio/orecchi/pelle/gengiv
     yellow | frage | amarel olho/olhos/orelha/orelhas/pele/gengiv; geel/gele/gelig oog/ogen/oor/oren/huid/tandvlees; zolt oko/oczy/ucho/uszy/uszu/skor/dziasl; gelbsucht; jaundice; jaunisse; ictericia; ittero; geelzucht; zoltaczk
     blind | frage | blind; erblindet; sieht nichts/nix; bumping walls/furniture/into; voit plus/rien; aveugle; ciego/ciega; no ve; cieco/cieca; vede piu/niente/nulla; cego/cega; ve nada; ziet niets/niks/opeens; oslep; slepy/slepa; widzi nic/nie
