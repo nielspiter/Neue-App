@@ -3,6 +3,7 @@
 # künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md. Leere Zustände zuerst.
 # Weitere Schalter: -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler, -shotLaedt, -shotGesichert, -shotEinmalkauf,
 # -shotSerieFrage (jeweils YES), -shotSerieLaeuft pruefen|sichern, -shotStufe 3, -shotFein 2.5 (m2.5 = minus), -shotVerbraucht 5.
+# Zu -shotVerbraucht immer auch -lichtprobe.wochenZahl setzen: Der Start liest den Rest schon vor dem Schalter und zeigt sonst den vorigen Stand.
 light
 07-archiv-leer -shotStage 2 -startTab archiv
 01-start -shotStage 2
@@ -28,10 +29,11 @@ light
 18-gerichtet-pl-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -app.language pl -shotScan YES
 18c-bezahlseite-nach-sprachwechsel -shotStage 2 -showPaywall YES -shotSprache fr
 18b-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl
+19-erster-start -shotStage 0
 20-laedt-abbrechen -shotStage 2 -shotLaedt YES
 21-ladefehler -shotStage 2 -shotLadefehler YES
-22-start-letztes-gratis -shotStage 2 -shotVerbraucht 4
-22b-start-woche-verbraucht -shotStage 2 -shotVerbraucht 5
+22-start-letztes-gratis -shotStage 2 -shotVerbraucht 4 -lichtprobe.wochenZahl 4
+22b-start-woche-verbraucht -shotStage 2 -shotVerbraucht 5 -lichtprobe.wochenZahl 5
 23-zu-hell-ergebnis -shotStage 2 -seedDemo YES -beispielFoto hell -shotScan YES
 24-farbe-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -shotScan YES
 24b-farbe-streifen-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -openStreifen YES -shotScan YES
@@ -41,7 +43,7 @@ light
 26b-streifen-ganzes-foto-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotStufe 3 -shotScan YES
 27-gesichert-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotGesichert YES -shotScan YES
 28-archiv-offen-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotArchivOffen YES -shotScan YES
-29-profil-unten-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotProfilUnten YES -shotScan YES
+29-profil-unten -shotStage 2 -startTab profil -shotProfilUnten YES
 29b-loeschfrage-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotLoeschfrage YES -shotScan YES
 29c-profil-abo -shotStage 2 -startTab profil -core.devUnlock YES
 29d-profil-einmalkauf -shotStage 2 -startTab profil -core.devUnlock YES -shotEinmalkauf YES
