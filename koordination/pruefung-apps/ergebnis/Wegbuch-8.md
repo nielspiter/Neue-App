@@ -30,7 +30,7 @@
 Erwartungen unverändert. Zwei Tests und die Hilfsfunktion der Zustandstabelle bekommen ein Kennzeichen, weil ohne dieses die Prüfliste nicht leer ist.
 
 ## Entscheidungen
-- **Grenze für die Summe: 1 km plus 3 %, nicht 2 %.** Einzeln sind 3 % erlaubt; mit 2 % im Jahr bekäme jeder, dessen Standort dauerhaft 2,5 % zu wenig misst, trotz erlaubter Bestätigungen einen Prüfpunkt. **Folge:** Wöchentlich 5 km (255 von rund 12.600 km im Jahr) bleiben ohne Prüfpunkt, die Summe steht aber da. Unbestätigte Unterschiede behalten 2 %.
+- **Grenze für die Summe: 1 km plus 3 %, nicht 2 %.** Einzeln sind 3 % erlaubt; mit 2 % im Jahr bekäme jeder, dessen Standort dauerhaft 2,5 % zu wenig misst, trotz erlaubter Bestätigungen einen Prüfpunkt. **Folge:** Wöchentlich 5 km (255 von rund 12.600 km im Jahr) bleiben ohne Prüfpunkt, die Summe steht aber da. (Berichtigt: 255 km sind nicht das Höchste. Auch wöchentlich 7 km, 357 von 12.957 km, bleiben ohne Prüfpunkt.) Unbestätigte Unterschiede behalten 2 %.
 - **Kennzeichen:** Wer keines eingetragen hat, sieht nie „Alles im Buch“, sondern „Kennzeichen eintragen“. Das folgt wörtlich aus „nur bei leerer Prüfliste“.
 - **„Fahrt nachtragen“ fehlt, wenn der Tacho weniger zeigt als die Fahrten.** Dort wäre es eine Aufforderung, eine Fahrt zu erfinden.
 - Unterschiede zwischen 2 und 3 % über 10 km lassen sich nicht bestätigen, die Seite zeigt aber auch dafür beide Wege.
@@ -41,3 +41,42 @@ Erwartungen unverändert. Zwei Tests und die Hilfsfunktion der Zustandstabelle b
 - **Misst der Standort zu viel** und sind die Stände schon gerechnet, meldet die App weiter „Tachostand passt nicht“ (330 gerechnet, Tacho 320). Bestätigen geht dort nicht. Das war vorher ebenso.
 - Sehr viele Bestätigungen kosten Rechenzeit: 360 im Jahr brauchten für den Eingang 1,2 Sekunden, ohne Optimierung unter Linux. Auf dem iPhone nicht gemessen.
 - k18 (E-Mail-Adresse auf der Hilfeseite) ist Sache des Inhabers.
+
+# Nachtrag: k20, k21, k22
+
+**Stand:** `claude/fahrtenbuch-leitbild`, Commit `e9d13d485358d7a8d1fb76740a87e39bfbc869b7`. **Kein** neuer GitHub-Lauf, 52277051888 und 52277051247 unberührt; beide zeigen den Stand davor.
+**Lokal (Linux):** 189 Tests in Berlin, New York und Indien, rot nur `testPdfContainsData` (Ersatz ohne PDF). Übersetzungen in Ordnung. Die Ansichten sind nur auf Schreibfehler geprüft (`-parse`), nicht auf einem Mac gebaut und nicht angesehen.
+
+| Punkt | Änderung | Test |
+|---|---|---|
+| k20 | Knopf „Tacho stimmt, Messung war ungenau“ in der Fahrt und auf der neuen Seite „Fahrt prüfen“, daneben „Fahrt berichtigen“. Gemessen 14, Tacho 22: danach „Alles im Buch, 1 Messabweichung geprüft“, nie „lückenlos“. Vermerk mit beiden Zahlen, Datum und „eigene Angabe“ in PDF und Tabelle, Zahl und Summe im Bericht, Zeile im Änderungsprotokoll. Rückgängig geht. Jede Änderung an der Fahrt hebt die Angabe auf | `testRightOdometerCanBeStated` (sechs Änderungen, Sicherung; PDF nur am Text) |
+| k21 | Zeigt der Tacho über 3 km mehr als der Standort (lange Fahrten: über 1 km und 3 %), ist es ein Prüfpunkt. 4 km vor 12 km und 12 km vor 80 km melden jetzt | `testShortForgottenTripIsNoticed`, `testMeasuringErrorBeforeAReadEndIsNoPoint`, `testUsualMeasuringErrorsDoNotNag` |
+| k22 | Der beruhigende Satz steht nur, wenn er für jede Lücke stimmt | `testReassuringSentenceNeedsEveryGap` (40 und 10 km) |
+| A6 | Beide Quellen, „nur Suchauszug, Steuerberatung fragen“, 1 km, 3 % und 3 km als eigene Annahmen | – |
+
+## Alt gegen neu
+- 20.000 Zufallswerte, auch extreme: keine Stelle milder (`testNewTripLimitIsNeverMilder`). Strenger nur, wo der Tacho mehr als 3 km über der Messung liegt.
+- Zufallsfahrten, je 3.000 ohne vergessene Fahrt; der Standort misst 0 bis 3 % zu wenig, dazu Schwankung und bis 300 m am Anfang. Das Messmodell ist eine Annahme, keine echte Aufzeichnung.
+
+| Ende abgelesen | Prüfpunkte alt | neu | nur Vermerk | vergessene 4 km | davon still, alt | neu |
+|---|---|---|---|---|---|---|
+| jede Fahrt | 0 | 11 | 0 | 308 | 302 | 2 |
+| jede 5. | 46 | 73 | 180 | 62 | 19 | 0 |
+| jede 10. | 108 | 119 | 85 | 28 | 6 | 0 |
+
+- 51 Zufallsbücher (100 bis 150): 267-mal „Alles im Buch“, nie mit Eintrag in der Prüfliste; 4-mal war eine so bestätigte Fahrt dabei.
+- Gegenprobe: acht Stellen einzeln zurückgenommen, jedes Mal wird ein Test rot.
+
+## Entscheidungen
+- **Gerechneter Beginn:** Dann steckt in der Fahrt der Messfehler aller Kilometer seit dem Ablesen. Erklärt er den Unterschied, gibt es keinen Prüfpunkt, sondern nur beide Zahlen als Vermerk; „lückenlos“ heißt es trotzdem nicht. **Folge:** Auch eine vergessene kurze Fahrt ist dort nur ein Vermerk, „Alles im Buch“ kann stehen.
+- **Route statt Standort oder Tacho zeigt weniger:** weiter 5 km oder 20 %.
+- **Keine Obergrenze bei k20:** Auch 40 km Unterschied lassen sich angeben. Beide Zahlen und die Summe stehen im Bericht.
+- Fahrten ohne Zweck haben den Knopf noch nicht, weil das Einordnen die Angabe gleich wieder aufhöbe.
+
+## Alte Tests
+Alte Erwartungen unverändert, mit einer Ausnahme: Im Zufallstest darf die Tabelle „Tacho weicht ab“ nennen, wenn die Fahrt bestätigt ist; das verlangt k20. Der Test bestätigt jetzt auch Fahrten.
+
+## Offen
+- **3 km bleiben still:** Eine vergessene Fahrt bis 3 km geht weiter als „lückenlos“ durch. Weniger ging nicht, ohne den alten Test „3 km Unterschied sind üblich“ zu ändern.
+- Wer selten abliest, bekommt auch ohne vergessene Fahrt Prüfpunkte: 73 bzw. 119 von 3.000 Fahrten, meist schon durch die alte Schwelle. Sie lassen sich jetzt mit k20 abschließen.
+- Für den Design-Lauf gibt es die Bildzustände `deviationList` und `deviationChecked`; in den Fotosatz sind sie noch nicht aufgenommen.
