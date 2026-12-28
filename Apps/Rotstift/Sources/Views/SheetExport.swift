@@ -180,8 +180,8 @@ struct CorrectionSheetPage {
                     }
                     Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(ink)
                         .multilineTextAlignment(.trailing)
-                    if let note = analysis.excludedNote {
-                        Text(note).font(.system(size: 11)).foregroundStyle(gray)
+                    if let note = analysis.sideNote {
+                        Text(note).font(.system(size: 11)).foregroundStyle(gray).multilineTextAlignment(.trailing)
                     }
                 }
             }
@@ -211,7 +211,7 @@ struct CorrectionSheetPage {
 
     /// Antwort samt Vermerk, danach Stand, Lösung und Fehlerart.
     static func lines(_ task: TaskResult) -> [Line] {
-        var list = [Line(text: T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer))]
+        var list = [Line(text: T("sheet.answer", task.answerText))]
         list += task.remarks.map { Line(text: $0, quiet: true) }
         if task.excluded {
             list.append(Line(text: T("excluded.short"), strong: true, quiet: true))

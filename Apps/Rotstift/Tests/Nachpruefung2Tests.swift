@@ -415,7 +415,7 @@ final class Nachpruefung2Tests: XCTestCase {
                                         ("80 : 9 =", "8,89", "8 Rest 8"), ("80 : 9 ≈", "9", "8,9"), ("24:6", "4", "4")] {
             XCTAssertEqual(try checked(task(question, read: read, right: right, verdict: "correct")).doubt, .none, question)
         }
-        for (question, read, right) in [("24:5", "4", "4"), ("50 : 6 =", "8 R", "8 Rest 2"), ("80 : 9 ≈", "50", "8,9")] {
+        for (question, read, right) in [("24:5", "4", "4"), ("50 : 6 =", "8 R", "8 Rest 2"), ("80 : 9 ≈", "50", "8,9"), ("22 : 7 ≈", "3,41", "3,14"), ("398 + 203 ≈", "660", "600")] {
             XCTAssertTrue(try checked(task(question, read: read, right: right, verdict: "correct")).needsCheck, question)
         }
     }

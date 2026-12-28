@@ -69,6 +69,7 @@
 "task.points" = "%@ de %@ puntos";
 "task.answer" = "Respuesta";
 "task.noAnswer" = "Sin hacer";
+"task.covered" = "Tapado";
 "verdict.correct" = "Bien";
 "verdict.partly" = "En parte bien";
 "a11y.grade" = "Nota %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Sin calificar: la nota sale de los demás ejercicios. Puedes decidir este ejercicio en cualquier momento.";
 "excluded.one" = "1 ejercicio sin calificar";
 "excluded.many" = "%d ejercicios sin calificar";
+"missed.between" = "Puede que haya una barra negra entre los ejercicios %1$@ y %2$@. Si hay un ejercicio debajo, no se ha reconocido.";
 "excluded.short" = "sin calificar";
 "progress.excluded" = "En trabajos con ejercicios sin calificar, solo cuenta el resto.";
 "result.next" = "Fotografiar el siguiente trabajo";

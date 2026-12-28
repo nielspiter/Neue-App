@@ -33,7 +33,8 @@ final class SchwaerzungTests: XCTestCase {
             "7 · 8 = 56", "50 : 6 = 8 Rest 2", "2/3 + 1/6 = 5/6", "Umfang: 24 cm", "Kürze den Bruch 6/8", "Diktat: Der Hund", "Klassenarbeit Nr. 3", "Namen der Bundesländer",
             "Ein Schüler kauft 3 Hefte zu 1,20 €", "24 Schüler teilen sich in 4 Gruppen.", "Der Lehrer verteilt 30 Blätter.", "Meine Schule ist groß.", "Die Straße ist 3 km lang.",
             "Each student gets 3 apples", "The teacher is nice.", "Les élèves mangent à midi.", "L'école commence à 8 heures.", "Los alumnos leen 3 libros.", "La scuola è bella",
-            "Mein Geburtstag ist im Mai.", "Write an email to your friend.", "Dogs vs cats", "Miss 5 ms ab", "Os alunos leem 3 livros.", "De leerlingen lezen een boek.", "Szkoła jest duża"
+            "Mein Geburtstag ist im Mai.", "Write an email to your friend.", "Dogs vs cats", "Miss 5 ms ab", "Os alunos leem 3 livros.", "De leerlingen lezen een boek.", "Szkoła jest duża",
+            "Klebe Bild 3 ein", "Kläre Aufgabe 4", "Klammern: Rechne 3 · (4 + 5)", "Kleidung: Hose, Hemd", "Klee, Rose, Tulpe"
         ]
         XCTAssertEqual(tasks.filter { !covered([$0]).isEmpty }, [])
         for header in ["Name: Mia Muster", "Name:", "Datum:", "Schule:"] {
@@ -42,7 +43,8 @@ final class SchwaerzungTests: XCTestCase {
     }
 
     /// Bekannte Lücke des Kerns: Ein Feldwort mitten im Satz überdeckt die Aufgabe. Richtig wäre „bleibt frei“, deshalb steht es so
-    /// da und schlägt erwartet fehl. Bis dahin fragt die App nach (`VerdeckteAufgabenTests`). Wird eine Zeile frei, meldet Xcode das.
+    /// da und schlägt erwartet fehl. Meist fragt die App dann nach (`VerdeckteAufgabenTests`), aber nicht, wenn nur die Frage verdeckt ist
+    /// und die KI es nicht meldet (Nachtrag 3 im Bericht). Wird eine Zeile frei, meldet Xcode das.
     func testSentencesWithFieldWordsShouldStayReadable() {
         let sentences = [
             "Die Klasse 4b sammelt 120 Euro.", "In der Klasse sind 24 Kinder.", "Ich gehe in die 3. Klasse.", "Mein Name ist Ben.", "Wie heißt der Name des Flusses?", "Schreibe Name und Beruf auf.",
@@ -51,6 +53,13 @@ final class SchwaerzungTests: XCTestCase {
         ]
         for sentence in sentences {
             XCTExpectFailure("Kern: Feldwort mitten im Satz") { XCTAssertEqual(covered([sentence]), [], sentence) }
+        }
+    }
+
+    /// Ebenso bekannt und hingenommen (U3): Feldwörter für Geburtstag, Unterschrift und E-Mail treffen auch solche Zeilen.
+    func testFieldWordsInOtherMeaningShouldStayReadable() {
+        for line in ["Mozart, geb. 1756", "Deine Unterschrift fehlt.", "Email: Write to Tom", "Geburtstag: Wie alt ist Ben?"] {
+            XCTExpectFailure("Feldwort in anderer Bedeutung") { XCTAssertEqual(covered([line]), [], line) }
         }
     }
 

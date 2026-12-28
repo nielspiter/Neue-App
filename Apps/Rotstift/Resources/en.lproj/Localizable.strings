@@ -69,6 +69,7 @@
 "task.points" = "%@ of %@ points";
 "task.answer" = "Answer";
 "task.noAnswer" = "Not answered";
+"task.covered" = "Covered";
 "verdict.correct" = "Correct";
 "verdict.partly" = "Partly correct";
 "a11y.grade" = "Grade %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Not graded: the grade comes from the other tasks. You can still decide this task at any time.";
 "excluded.one" = "1 task not graded";
 "excluded.many" = "%d tasks not graded";
+"missed.between" = "There may be a black bar between tasks %1$@ and %2$@. If a task is under it, it was not recognised.";
 "excluded.short" = "not graded";
 "progress.excluded" = "For work with ungraded tasks, only the rest counts.";
 "result.next" = "Photograph next piece of work";

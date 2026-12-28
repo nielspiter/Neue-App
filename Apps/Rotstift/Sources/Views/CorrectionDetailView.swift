@@ -245,7 +245,7 @@ struct CorrectionDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 ScoreHead(analysis: analysis, date: correction.createdAt)
                 learnerLine
-                if let note = analysis.excludedNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                if let note = analysis.sideNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
                 // Warum es keine Note gibt. Offene Lesungen stehen gleich darunter, geschätzte Punkte in der Zeile für alles Weitere.
                 if let hold = analysis.gradeHold, !hold.isReadingCheck, hold != .estimatedPoints { GradeHoldCard(hold: hold) }
             }

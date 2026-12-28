@@ -69,6 +69,7 @@
 "task.points" = "%@ van %@ punten";
 "task.answer" = "Antwoord";
 "task.noAnswer" = "Niet gemaakt";
+"task.covered" = "Bedekt";
 "verdict.correct" = "Goed";
 "verdict.partly" = "Gedeeltelijk goed";
 "a11y.grade" = "Cijfer %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Niet meegeteld: het cijfer komt uit de overige opdrachten. Je kunt altijd nog over deze opdracht beslissen.";
 "excluded.one" = "1 opdracht niet meegeteld";
 "excluded.many" = "%d opdrachten niet meegeteld";
+"missed.between" = "Er ligt misschien een zwarte balk tussen opdracht %1$@ en %2$@. Staat daar een opdracht onder, dan is die niet herkend.";
 "excluded.short" = "niet meegeteld";
 "progress.excluded" = "Bij werken met niet meegetelde opdrachten telt alleen de rest.";
 "result.next" = "Volgend werk fotograferen";

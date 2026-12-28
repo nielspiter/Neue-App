@@ -69,6 +69,7 @@
 "task.points" = "%@ z %@ punktów";
 "task.answer" = "Odpowiedź";
 "task.noAnswer" = "Nierozwiązane";
+"task.covered" = "Zakryte";
 "verdict.correct" = "Dobrze";
 "verdict.partly" = "Częściowo dobrze";
 "a11y.grade" = "Ocena %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Niewliczone: ocena wynika z pozostałych zadań. Możesz o tym zadaniu zdecydować w każdej chwili.";
 "excluded.one" = "1 zadanie niewliczone";
 "excluded.many" = "Zadania niewliczone: %d";
+"missed.between" = "Między zadaniami %1$@ i %2$@ może być czarny pasek. Jeśli jest pod nim zadanie, nie zostało rozpoznane.";
 "excluded.short" = "niewliczone";
 "progress.excluded" = "W pracach z niewliczonymi zadaniami liczy się tylko reszta.";
 "result.next" = "Sfotografuj następną pracę";

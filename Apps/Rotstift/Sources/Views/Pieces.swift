@@ -209,7 +209,7 @@ struct TaskCard: View {
 
     private var title: String {
         if isMistake && !task.correctAnswer.isEmpty { return task.solutionText }
-        let answer = task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer
+        let answer = task.answerText
         return task.needsCheck ? task.label : [task.question, answer].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
@@ -249,7 +249,7 @@ struct TaskCard: View {
         VStack(alignment: .leading, spacing: 12) {
             // Getippt, was auf dem Foto steht: so lässt sich die Lesung immer vergleichen.
             line(task.needsCheck ? T("task.answer.read") : T("task.answer"),
-                 task.studentAnswer.isEmpty ? T("task.noAnswer") : task.question + " " + task.studentAnswer)
+                 task.studentAnswer.isEmpty ? task.answerText : task.question + " " + task.studentAnswer)
             if !task.readingNote.isEmpty { line(T("task.reading.title"), task.readingNote) }
             if task.excluded || task.needsCheck {
                 Text(task.excluded ? T("task.excluded.body") : task.unreadable ? T("task.unreadable.body")

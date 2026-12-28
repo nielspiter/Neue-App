@@ -25,12 +25,14 @@ struct CorrectionAnalysis: Codable, Equatable {
     var textReview: TextReview?
     /// Antwort auf eine Rückfrage zum Ergebnis („Warum ist das falsch?“); leer ohne Rückfrage.
     var answer: String = ""
+    /// Zwischen diesen beiden Nummern fehlt eine, und dort liegt ein schwarzer Balken (von der App gefunden, nicht von der KI).
+    var missed: [[String]] = []
 
     enum CodingKeys: String, CodingKey {
         case isSchoolwork = "is_schoolwork", subject, topic, levelGuess = "level_guess", tasks
         case pointsPrinted = "points_printed", strengths, practiceFocus = "practice_focus", practice
         case summaryChild = "summary_child", summaryAdult = "summary_adult", legibility, note
-        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review", answer
+        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review", answer, missed
     }
 
     init(from decoder: Decoder) throws {
@@ -52,6 +54,7 @@ struct CorrectionAnalysis: Codable, Equatable {
         pointsConfirmed = try c.decodeIfPresent(Bool.self, forKey: .pointsConfirmed) ?? false
         textReview = try? c.decodeIfPresent(TextReview.self, forKey: .textReview)
         answer = try c.decodeIfPresent(String.self, forKey: .answer) ?? ""
+        missed = (try? c.decodeIfPresent([[String]].self, forKey: .missed)) ?? []
     }
 
     /// Text zum Anzeigen: nur, wenn die KI wirklich einen Text des Lernenden geprüft hat.
@@ -121,6 +124,7 @@ struct CorrectionAnalysis: Codable, Equatable {
         for index in covered where !isDecided(tasks[index]) && checked.tasks[index].doubt == .none {
             checked.tasks[index].doubtRaw = TaskResult.Doubt.covered.rawValue
         }
+        if !isOpenWork { checked.missed = CoveredTasks.missed(tasks, bars: bars) }
         return checked
     }
 
@@ -168,6 +172,11 @@ struct TaskResult: Codable, Equatable, Identifiable {
     private(set) var remarkRaw: String = ""
     /// Die KI sagt, dass ein schwarzer Balken einen Teil der Aufgabe verdeckt (fehlt bei älteren Arbeiten).
     var isCovered: Bool = false
+    /// Gelesene Antwort zum Anzeigen; ohne Antwort „Verdeckt“ oder „Nicht bearbeitet“.
+    var answerText: String {
+        guard studentAnswer.isEmpty else { return studentAnswer }
+        return isCovered || doubt == .covered ? T("task.covered") : T("task.noAnswer")
+    }
     /// Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto); fehlt bei älteren Arbeiten → keine Marke.
     var mark: TaskMark?
 

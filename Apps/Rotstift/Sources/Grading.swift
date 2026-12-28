@@ -600,4 +600,10 @@ extension CorrectionAnalysis {
         default: return T("excluded.many", excludedCount)
         }
     }
+
+    /// Alles, was neben Punkten und Note zu wissen ist: ohne Wertung, vielleicht nicht erkannt.
+    var sideNote: String? {
+        let notes = [excludedNote].compactMap { $0 } + missed.filter { $0.count == 2 }.map { T("missed.between", $0[0], $0[1]) }
+        return notes.isEmpty ? nil : notes.joined(separator: "\n")
+    }
 }

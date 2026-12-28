@@ -69,6 +69,7 @@
 "task.points" = "%@ su %@ punti";
 "task.answer" = "Risposta";
 "task.noAnswer" = "Non svolto";
+"task.covered" = "Coperto";
 "verdict.correct" = "Giusto";
 "verdict.partly" = "In parte giusto";
 "a11y.grade" = "Voto %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Non valutato: il voto viene dagli altri esercizi. Puoi decidere questo esercizio in qualsiasi momento.";
 "excluded.one" = "1 esercizio non valutato";
 "excluded.many" = "%d esercizi non valutati";
+"missed.between" = "Forse c’è una barra nera tra gli esercizi %1$@ e %2$@. Se sotto c’è un esercizio, non è stato riconosciuto.";
 "excluded.short" = "non valutato";
 "progress.excluded" = "Nei compiti con esercizi non valutati conta solo il resto.";
 "result.next" = "Fotografa il prossimo compito";

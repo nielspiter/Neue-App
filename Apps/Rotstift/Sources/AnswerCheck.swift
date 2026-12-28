@@ -119,10 +119,10 @@ enum AnswerCheck {
         return max(apart, apart.negative) <= half
     }
 
-    /// „80 : 9 ≈ 9“ bei Lösung 8,9: Wie grob, ist nicht gesagt. Bis zu einem Zehntel Abstand keine Rückfrage.
+    /// „80 : 9 ≈ 9“ bei Lösung 8,9: Wie grob, ist nicht gesagt. Bis zu fünf Prozent Abstand keine Rückfrage.
     private static func isRoughly(_ task: TaskResult) -> Bool {
         guard task.question.contains("≈"), let a = answers(in: task.studentAnswer).first, let b = answers(in: task.correctAnswer).first,
-              let apart = Fraction.sum(a, b.negative), let limit = Fraction(1, 10).flatMap({ Fraction.product($0, max(b, b.negative)) }) else { return false }
+              let apart = Fraction.sum(a, b.negative), let limit = Fraction(1, 20).flatMap({ Fraction.product($0, max(b, b.negative)) }) else { return false }
         return max(apart, apart.negative) <= limit
     }
 

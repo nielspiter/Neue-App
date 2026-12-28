@@ -308,7 +308,7 @@ struct CorrectionResultView: View {
                         syncSaved()
                     }
                 }
-                if let note = analysis.excludedNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                if let note = analysis.sideNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
                 // Der KI-Satz entstand vor der Entscheidung über die Stelle; danach würde er die Aufgabe noch „offen“ nennen.
                 if let text = decidedSummary ?? (analysis.summaryAdult.isEmpty ? nil : analysis.summaryAdult) {
                     Text(text).sized(17).wraps()
@@ -370,7 +370,7 @@ struct CorrectionResultView: View {
                     Text(CorrectionResultView.childHeadline(correct: analysis.correctCount, graded: analysis.gradedCount))
                         .sized(27, .semibold).wraps().accessibilityAddTraits(.isHeader)
                     if let summary = childSummary { Text(summary).sized(17).wraps() }
-                    if let note = analysis.excludedNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                    if let note = analysis.sideNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
                 }
             }
             if let question, !analysis.answer.isEmpty { AnswerCard(question: question, answer: analysis.answer) }

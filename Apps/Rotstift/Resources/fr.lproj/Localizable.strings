@@ -69,6 +69,7 @@
 "task.points" = "%@ sur %@ points";
 "task.answer" = "Réponse";
 "task.noAnswer" = "Non traité";
+"task.covered" = "Masqué";
 "verdict.correct" = "Juste";
 "verdict.partly" = "En partie juste";
 "a11y.grade" = "Note %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Non noté : la note vient des autres exercices. Vous pouvez toujours trancher plus tard.";
 "excluded.one" = "1 exercice non noté";
 "excluded.many" = "%d exercices non notés";
+"missed.between" = "Il y a peut-être une barre noire entre les exercices %1$@ et %2$@. Si un exercice se trouve dessous, il n’a pas été reconnu.";
 "excluded.short" = "non noté";
 "progress.excluded" = "Pour les devoirs avec des exercices non notés, seul le reste compte.";
 "result.next" = "Photographier le devoir suivant";

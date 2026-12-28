@@ -3,6 +3,7 @@ import PhotoCore
 @testable import Rotstift
 
 /// S1: Eine Aufgabe unter einem schwarzen Balken gilt nie still als falsch oder nicht bearbeitet.
+@MainActor
 final class VerdeckteAufgabenTests: XCTestCase {
     private func task(_ number: String, answer: String, verdict: String, y: Double? = nil, x: Double = 0.3, covered: Bool? = nil) throws -> TaskResult {
         var json: [String: Any] = ["number": number, "question": "Frage " + number, "student_answer": answer, "correct_answer": "My name is Ben.", "verdict": verdict,
@@ -44,6 +45,65 @@ final class VerdeckteAufgabenTests: XCTestCase {
         XCTAssertEqual(CoveredTasks.find([sheet[0], try task("2", answer: "", verdict: "unanswered")], bars: [[], [top]]), [1])
     }
 
+    /// Nur die Frage ist verdeckt, die Antwort darunter lesbar.
+    func testBarRightAboveAWrongAnswerIsAsked() throws {
+        let sheet = [try task("1", answer: "a", verdict: "wrong", y: 0.17), try task("2", answer: "b", verdict: "wrong", y: 0.37)]
+        XCTAssertEqual(CoveredTasks.find(sheet, bars: [[top, middle]]), [1], "erste Aufgabe unter dem Kopf bleibt in Ruhe")
+        let right = [sheet[0], try task("2", answer: "b", verdict: "correct", y: 0.37)]
+        XCTAssertEqual(CoveredTasks.find(right, bars: [[top, middle]]), [])
+        // Der Balken gehört zur Aufgabe davor.
+        let before = [try task("1", answer: "a", verdict: "wrong", y: 0.31), sheet[1]]
+        XCTAssertEqual(CoveredTasks.find(before, bars: [[middle]]), [0])
+    }
+
+    /// Von der KI ganz weggelassen: Hinweis nur, wenn die Nummer fehlt und dort ein Balken liegt.
+    func testMissingNumberUnderBarIsMentioned() throws {
+        func missed(_ numbers: [String], _ bars: [CGRect], ys: [Double] = [0.2, 0.4, 0.6]) throws -> [[String]] {
+            let sheet = try zip(numbers, ys).map { try task($0, answer: "a", verdict: "correct", y: $1) }
+            return CoveredTasks.missed(sheet, bars: [bars])
+        }
+        XCTAssertEqual(try missed(["1", "3", "4"], [top, middle]), [["1", "3"]])
+        XCTAssertEqual(try missed(["1a)", "1c)"], [middle]), [["1a", "1c"]])
+        XCTAssertEqual(try missed(["a", "c"], [middle]), [["a", "c"]])
+        // Hausaufgabe „Nr. 3, 5, 7“, auch mit schwarzem Kopf; lückenlos; andere Zählung; Nummer steht anderswo; Balken über einer Antwort; zwei Spalten.
+        XCTAssertEqual(try missed(["3", "5", "7"], []), [])
+        XCTAssertEqual(try missed(["3", "5", "7"], [top]), [])
+        XCTAssertEqual(try missed(["1", "2", "3"], [middle]), [])
+        XCTAssertEqual(try missed(["1b", "3a"], [middle]), [])
+        XCTAssertEqual(try missed(["", "Satz 3"], [middle]), [])
+        XCTAssertEqual(try missed(["1", "3", "2"], [middle]), [])
+        XCTAssertEqual(try missed(["1", "3", "2a"], [middle]), [])
+        XCTAssertEqual(try missed(["1", "3"], [middle], ys: [0.2, 0.32]), [])
+        XCTAssertEqual(try missed(["1", "3"], [middle], ys: [0.4, 0.2]), [])
+
+        var analysis = try XCTUnwrap(ScreenshotSupport.load("DemoRechnen"))
+        analysis.tasks = [try task("1", answer: "a", verdict: "correct", y: 0.2), try task("3", answer: "b", verdict: "correct", y: 0.4)]
+        XCTAssertNil(analysis.rechecked(bars: [[top]]).sideNote)
+        let shown = analysis.rechecked(bars: [[top, middle]])
+        XCTAssertEqual(shown.sideNote, T("missed.between", "1", "3"))
+        XCTAssertEqual(shown.tasksToCheck, [], "nur ein Hinweis, Punkte und Urteile bleiben")
+        XCTAssertEqual(try JSONDecoder().decode(CorrectionAnalysis.self, from: JSONEncoder().encode(shown)).missed, [["1", "3"]])
+        analysis.workType = "open"
+        XCTAssertNil(analysis.rechecked(bars: [[top, middle]]).sideNote)
+    }
+
+    /// U4: Auch nach der Entscheidung steht da „Verdeckt“, in der App und auf dem Bogen.
+    func testDecidedCoveredTaskIsNotCalledUnanswered() throws {
+        var analysis = try XCTUnwrap(ScreenshotSupport.load("DemoRechnen"))
+        for covered in [true, false] {
+            analysis.tasks = [try task("1", answer: "a", verdict: "correct", y: 0.2), try task("2", answer: "", verdict: "unanswered", covered: covered)]
+            for correct in [true, false] {
+                var decided = analysis.rechecked(bars: [[top, middle]]).tasks[1]
+                decided.decide(correct: correct)
+                XCTAssertFalse(decided.needsCheck)
+                XCTAssertEqual(decided.answerText, T("task.covered"))
+                XCTAssertEqual(CorrectionSheetPage.lines(decided).first?.text, T("sheet.answer", T("task.covered")))
+            }
+        }
+        XCTAssertEqual(try task("3", answer: "", verdict: "unanswered").answerText, T("task.noAnswer"))
+        XCTAssertEqual(try task("4", answer: "7", verdict: "wrong", covered: true).answerText, "7")
+    }
+
     func testBarsAreFoundInThePicture() throws {
         let width = 240, height = 320
         var pixels = [UInt8](repeating: 235, count: width * height)
@@ -61,7 +121,7 @@ final class VerdeckteAufgabenTests: XCTestCase {
     }
 
     /// Mit einem echten Bild und der echten Ergebnis-Ansicht davor: einmal ohne, einmal mit Balken.
-    @MainActor func testResultAsksForTaskUnderBar() throws {
+    func testResultAsksForTaskUnderBar() throws {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         func page(_ bars: [CGRect]) -> UIImage {
@@ -87,7 +147,7 @@ final class VerdeckteAufgabenTests: XCTestCase {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
             let texts = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
             XCTAssertTrue(texts["scan.redact.hint"]?.contains(word) ?? false, language)
-            XCTAssertFalse((texts["open.doubt.covered"] ?? "").isEmpty, language)
+            for key in ["open.doubt.covered", "task.covered", "missed.between"] { XCTAssertFalse((texts[key] ?? "").isEmpty, language) }
         }
     }
 }

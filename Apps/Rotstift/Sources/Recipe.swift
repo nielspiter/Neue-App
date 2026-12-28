@@ -97,7 +97,7 @@ enum AppRecipe {
         "apelido", "turma",
         "naam", "klas:", "klas :", "groep:", "leerlingnummer",
         "imię", "imie i", "nazwisko", "klasa",
-        "kl.", "kl", "tel.", "telefonnummer", "handynummer", "geb.", "unterschrift", "wohnhaft", "nms", "brg", "gs", "schüler/in", "schülernummer", "schülernr", "student name", "student id", "anschrift", "wohnort", "heft gehört", "heft von"
+        "kl.", "kl 1", "kl 2", "kl 3", "kl 4", "kl 5", "kl 6", "kl 7", "kl 8", "kl 9", "tel.", "telefonnummer", "handynummer", "geb.", "unterschrift", "wohnhaft", "nms", "brg", "gs", "schüler/in", "schülernummer", "schülernr", "student name", "student id", "anschrift", "wohnort", "heft gehört", "heft von"
     ] + (pupils + schoolAndAddress).flatMap { [$0 + ":", $0 + " :"] } + schools
 
     /// Nur als Feld („Schüler: Mia“): Sonst wäre jede Sachaufgabe wie „Ein Schüler kauft 3 Hefte“ überdeckt.

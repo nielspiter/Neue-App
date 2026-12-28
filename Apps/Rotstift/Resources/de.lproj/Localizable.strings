@@ -69,6 +69,7 @@
 "task.points" = "%@ von %@ Punkten";
 "task.answer" = "Antwort";
 "task.noAnswer" = "Nicht bearbeitet";
+"task.covered" = "Verdeckt";
 "verdict.correct" = "Richtig";
 "verdict.partly" = "Teilweise richtig";
 "a11y.grade" = "Note %@, %@";
@@ -374,6 +375,7 @@
 "task.excluded.body" = "Nicht gewertet: Die Note kommt aus den übrigen Aufgaben. Du kannst die Aufgabe jederzeit doch noch entscheiden.";
 "excluded.one" = "1 Aufgabe nicht gewertet";
 "excluded.many" = "%d Aufgaben nicht gewertet";
+"missed.between" = "Zwischen Aufgabe %1$@ und %2$@ liegt vielleicht ein schwarzer Balken. Steht darunter eine Aufgabe, wurde sie nicht erkannt.";
 "excluded.short" = "nicht gewertet";
 "progress.excluded" = "Bei Arbeiten mit nicht gewerteten Aufgaben zählt nur der Rest.";
 "result.next" = "Nächste Arbeit fotografieren";

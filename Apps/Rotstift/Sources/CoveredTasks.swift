@@ -46,13 +46,52 @@ enum CoveredTasks {
     static func find(_ tasks: [TaskResult], bars: [[CGRect]]) -> [Int] {
         guard bars.contains(where: { !$0.isEmpty }) else { return [] }
         return tasks.indices.filter { index in
-            if let mark = tasks[index].mark { return isUnder(mark, bars) }
+            if let mark = tasks[index].mark { return isUnder(mark, bars) || isRightBelow(index, tasks, bars) }
             // Nichts gelesen und keine Stelle: Steht dort, wo die Aufgabe sein müsste, ein Balken?
             guard tasks[index].studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
             let before = tasks[..<index].last { $0.mark != nil }?.mark
             let after = tasks[(index + 1)...].first { $0.mark != nil }?.mark
             return hasBar(after: before, before: after, bars)
         }
+    }
+
+    /// Aufgaben, die die KI ganz weglässt. Eine Lücke in den Nummern allein heißt nichts: Hausaufgaben sind oft „Nr. 3, 5, 7“. Nur wenn
+    /// zwischen beiden Nachbarn auf derselben Seite auch ein Balken liegt, kann dort eine Aufgabe fehlen.
+    static func missed(_ tasks: [TaskResult], bars: [[CGRect]]) -> [[String]] {
+        zip(tasks, tasks.dropFirst()).compactMap { before, after in
+            guard let first = place(before.number), let last = place(after.number), first.group == last.group, last.value > first.value + 1,
+                  let start = before.mark, let end = after.mark, start.page == end.page, isBarBetween(start, end, bars) else { return nil }
+            // Steht die Nummer anderswo in der Liste, fehlt sie nicht.
+            let known = tasks.contains { task in
+                if let other = place(task.number), other.group == first.group { return other.value > first.value && other.value < last.value }
+                return first.group.isEmpty && (Int(task.number.prefix { $0.isNumber }).map { $0 > first.value && $0 < last.value } ?? false)
+            }
+            return known ? nil : [bare(before.number), bare(after.number)]
+        }
+    }
+
+    private static func bare(_ number: String) -> String { number.trimmingCharacters(in: CharacterSet(charactersIn: " .)")) }
+
+    /// „3“, „3.“, „c)“ oder „3c“: Reihe und Platz darin. Alles andere zählt nicht als Nummerierung.
+    private static func place(_ number: String) -> (group: String, value: Int)? {
+        let plain = bare(number).lowercased()
+        if let value = Int(plain), value > 0 { return ("", value) }
+        guard let letter = plain.unicodeScalars.last, letter.value >= 97, letter.value <= 122, plain.dropLast().allSatisfy(\.isNumber) else { return nil }
+        return (String(plain.dropLast()) + "a", Int(letter.value))
+    }
+
+    /// Falsch oder leer, und der Balken liegt dicht darüber, unter der Aufgabe davor: Dann kann die Frage verdeckt sein. Ohne
+    /// Aufgabe davor ist es der Kopf des Blatts.
+    private static func isRightBelow(_ index: Int, _ tasks: [TaskResult], _ bars: [[CGRect]]) -> Bool {
+        guard index > 0, tasks[index].verdict == .wrong || tasks[index].verdict == .unanswered, let mark = tasks[index].mark, let before = tasks[index - 1].mark,
+              before.page == mark.page, bars.indices.contains(mark.pageIndex) else { return false }
+        let near = bars[mark.pageIndex].filter { mark.y - $0.maxY <= 0.04 && mark.xEnd >= $0.minX && mark.x <= $0.maxX }
+        return near.contains { $0.minY > before.y && $0.maxY < mark.y }
+    }
+
+    /// Ein ganzer Balken zwischen zwei Stellen einer Seite, ohne eine davon zu berühren.
+    private static func isBarBetween(_ start: TaskMark, _ end: TaskMark, _ bars: [[CGRect]]) -> Bool {
+        bars.indices.contains(start.pageIndex) && bars[start.pageIndex].contains { $0.minY > start.y && $0.maxY < end.y }
     }
 
     private static func isUnder(_ mark: TaskMark, _ bars: [[CGRect]]) -> Bool {
