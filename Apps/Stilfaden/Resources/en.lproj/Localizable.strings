@@ -296,11 +296,6 @@
 "plan.privacy" = "This is only about clothes, never about your body. A photo is only sent once you agree.";
 "plan.sub" = "Suggestions will follow it.";
 "plan.title" = "This is your thread";
-"q.closet.large" = "Over 100 items";
-"q.closet.medium" = "40 to 100 items";
-"q.closet.small" = "Under 40 items";
-"q.closet.sub" = "A guess is enough";
-"q.closet.title" = "How full is your closet?";
 "q.colors.bright" = "Red, cobalt, yellow";
 "q.colors.dark" = "Navy, burgundy, dark green";
 "q.colors.earth" = "Camel, olive, rust";

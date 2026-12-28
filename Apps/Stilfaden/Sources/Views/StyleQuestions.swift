@@ -144,7 +144,6 @@ struct StyleQuestions: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(option.title).font(Face.strong).foregroundStyle(Tone.ink)
                 if let subtitle = option.subtitle { Text(subtitle).font(.subheadline).foregroundStyle(Tone.muted) }
-                if question.id == "closet" { ClosetRail(count: StyleOutfit.railCount(option.id)).padding(.top, 10) }
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -243,37 +242,10 @@ struct ProgressThread: View, Animatable {
     }
 }
 
-/// Wie voll der Schrank ist, als Reihe von Teilen auf der Stange.
-struct ClosetRail: View {
-    let count: Int
-
-    private static let pieces: [(GarmentCut, String)] = [
-        (.tee, "#F4F2EE"), (.trousers, "#1F2A44"), (.knit, "#8E8E93"), (.shirt, "#A9C3E6"), (.dress, "#8C2F39"), (.coat, "#C19A6B"),
-        (.jeans, "#5F83B5"), (.tee, "#2F6FD1"), (.skirt, "#3F7F5F"), (.knit, "#E0B24A"), (.shirt, "#F4F2EE"), (.chino, "#D8C3A5")
-    ]
-
-    var body: some View {
-        HStack(alignment: .top, spacing: -16) {
-            ForEach(0..<min(count, Self.pieces.count), id: \.self) { index in
-                GarmentFigure(cut: Self.pieces[index].0, hex: Self.pieces[index].1).frame(width: 38, height: 54, alignment: .top)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Welches Outfit zu einer Antwort steht. Nur Stoff-Satz, keine Fotos: Werden dessen Bilder ersetzt, ändert sich alles mit.
 enum StyleOutfit {
     /// Fragen, deren Antworten sich als Outfit zeigen lassen.
     static func isDrawn(_ question: String) -> Bool { ["style", "occasions", "colors"].contains(question) }
-
-    static func railCount(_ option: String) -> Int {
-        switch option {
-        case "small": return 3
-        case "medium": return 7
-        default: return 12
-        }
-    }
 
     static func pieces(_ question: String, _ option: String) -> [FigurePiece] {
         switch question + "." + option {

@@ -296,11 +296,6 @@
 "plan.privacy" = "Es geht nur um Kleidung, nie um deinen Körper. Ein Foto wird erst verschickt, wenn du zustimmst.";
 "plan.sub" = "Danach richten sich die Vorschläge.";
 "plan.title" = "Das ist dein Faden";
-"q.closet.large" = "Über 100 Teile";
-"q.closet.medium" = "40 bis 100 Teile";
-"q.closet.small" = "Unter 40 Teile";
-"q.closet.sub" = "Schätzen genügt";
-"q.closet.title" = "Wie voll ist dein Schrank?";
 "q.colors.bright" = "Rot, Kobalt, Gelb";
 "q.colors.dark" = "Marine, Bordeaux, Tannengrün";
 "q.colors.earth" = "Camel, Oliv, Rost";

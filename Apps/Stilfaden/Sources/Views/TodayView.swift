@@ -541,8 +541,11 @@ struct TodayView: View {
             } else {
                 Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
             }
-            Button { start(.addPiece) } label: { Text(T("add.photo")).frame(maxWidth: .infinity) }
-                .buttonStyle(PillButtonStyle(fill: Tone.soft))
+            ForEach(EmptyToday.actions(garments: garments.count)) { action in
+                Button { start(action) } label: { Text(EmptyToday.title(action)).frame(maxWidth: .infinity) }
+                    .buttonStyle(PillButtonStyle(fill: Tone.soft))
+                    .accessibilityIdentifier("today.empty.\(action.rawValue)")
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -572,6 +575,14 @@ struct TodayView: View {
         default: break
         }
     }
+}
+
+/// Knöpfe der Heute-Seite ohne Kombi, unter dem Weg in den Schrank.
+enum EmptyToday {
+    /// Bei leerem Schrank steht die Prüfung direkt hier: Sie braucht keine eigenen Teile und ist sonst nur über das Plus zu finden.
+    static func actions(garments: Int) -> [StartAction] { garments == 0 ? [.checkOutfit, .addPiece] : [.addPiece] }
+
+    static func title(_ action: StartAction) -> String { action == .checkOutfit ? T("add.check") : T("add.photo") }
 }
 
 extension String {
