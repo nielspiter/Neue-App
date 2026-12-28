@@ -1,0 +1,46 @@
+# Pulsbuch (TensiNote), Lauf 1: Bau nach der Nachprüfung
+
+**Stand:** App-Zweig `claude/blutdruck-leitbild`, Commit `0bb9491260d632f891fd30d1fdaa338841c45f81` (vorher 2f975d312).
+**Prüflauf:** Zweig `claude/pruef-pulsbuch1`, Commit `e49b66c5dedb5a2147ddc1ee779ad262580665fd`. Bau und Tests: Lauf 52193125384. Voller Fotosatz: Lauf 52193124024.
+Beide waren bei Übergabe gestartet, **ein Ergebnis liegt noch nicht vor**.
+**Vorher selbst geprüft:** Texte-Prüfung in Ordnung. 18 der 23 neuen Tests liefen vorab unter Linux mit nachgebauter Datenbank in drei Zeitzonen
+(649 Prüfungen, keine Abweichung). Die App selbst, die Ansichten, das PDF, das Öffnen älterer Daten und die vorhandenen Tests sind noch nirgends
+gebaut oder gelaufen. Der Kern ist unverändert.
+
+Alle neuen Tests stehen in `Apps/Pulsbuch/Tests/SicherheitTests.swift`. Vorhandene Tests sind unverändert. Dass jeder neue Test am alten Stand
+scheitert, wurde nicht einzeln ausprobiert; viele rufen Teile auf, die es vorher nicht gab.
+
+## Schwere Punkte
+| Punkt | Änderung | Test |
+|---|---|---|
+| N1 Ziel | Zielfrage und Zielseite sagen: Ziel für Messungen zu Hause, mit der Praxis absprechen. Ziel über 135/85 (z. B. 140/90) bleibt gespeichert und sichtbar, wird aber nirgends verglichen; Hinweis an Zielfrage, Zielseite, Einstellungen, Plan, Heute und im PDF. Gilt auch für schon gespeicherte Ziele. | `testInTargetNeverContradictsTheGuide`, `testPracticeTargetInPDFIsNotCompared`, `testGoalTextsNameHomeInEveryLanguage` |
+| N2 Notruf | Nach der Ländereinstellung des iPhones, nie nach der Sprache: EU 112, CH 144, GB 999, US/CA/MX 911, BR 192, AU 000, NZ 111, sonst „örtlicher Notruf“. | `testEmergencyNumberFollowsTheCountry`, `testNoLanguageCarriesItsOwnNumber` |
+| N3 Datenschutz-Datei | Grund für Dateizeiten (C617.1) ergänzt. | `testPrivacyFileNamesFileTimestamps` |
+
+## Kleine Punkte und Auftrag
+| Punkt | Änderung | Test |
+|---|---|---|
+| Warnhinweis | Steht auf „Heute“, bis er geschlossen wird, auch nach niedrigeren Werten, Neustart und Tagen. Beim Eintragen nimmt ein halb getippter Puls ihn nicht weg. Solange er offen ist, kein „Im Ziel“. | `testNoticeStaysUntilClosed`, `testClosedNoticeStaysClosedAndNextOneOpens`, `testEntryNoticeDependsOnBothValuesOnly`, `testNoVerdictWhileResting` |
+| Feier, Bewertungsfrage | An Tagen mit sehr hohem Wert (egal bei welcher Person) keine Feier, kein Abzeichen, keine Bewertungsfrage. | `testQuietDay` (nur die Regel und die Abzeichen; Feier und Bewertungsfrage in der Ansicht haben keinen Test) |
+| Apple Health | Ein Eintrag von Hand steht für höchstens eine Messung. Zwei gleiche Messungen bleiben zwei, gleiche Werte im selben Augenblick sind eine. Puls wird nur noch zu neuen Messungen gesucht. | `testTwoEqualMeasurementsAreBothKept`, `testSameMomentIsOneMeasurement`, `testRepeatedImportAddsNothingTwice` |
+| Speichern, Ändern, Löschen | An einer Stelle gebündelt; schlägt das Schreiben fehl, bleibt alles wie vorher. | `testSaveChangeDelete`, `testFailedWriteChangesNothing` |
+| Person entfernen, Tabelle | Nur deren Messungen gehen; die Hauptperson bleibt. | `testRemovePersonTakesOnlyTheirReadings` |
+| Alle Daten löschen | Entfernt auch Sprache, Zähler und alle Schalter. | `testEraseEverythingLeavesNothing` |
+| Ältere Daten | Kein Umbau der Datenbank. | `testOldDatabaseOpensWithoutLoss` |
+| Reise, Zeitumstellung | Neueste Messung nach wirklicher Zeit; Uhrzeit am Messort auch rund um die Umstellung richtig. | `testNewestIsByRealTimeAfterFlyingWest`, `testWallTimeAcrossClockChange`, `testWeekAcrossClockChange` |
+| Prozent im Bericht | 249 von 250 sind 99 %, nicht 100 %. | `testPercentNeverRoundsUpToAll` |
+| Texte, Papiere | „Europäische Leitlinien“ in allen Sprachen, Satz zur Schwangerschaft, STORE.md in 8 Sprachen, SOLL.md, APP.md, UEBERGABE.md. Zwei Fotos der Liste getauscht oder ergänzt (Zielfrage mit 140/90, Heute mit sehr hohem Wert statt drittem Tag). | Texte-Prüfung |
+
+## Entscheidungen
+- Die Karte 140/90 bleibt wählbar. Eine stille Umrechnung gibt es nicht, ein Urteil dazu auch nicht.
+- Der Hinweis öffnet sich nur bei Messungen der letzten 24 Stunden, nicht bei nachgetragenen alten Werten.
+- Schwangerschaft: ab 140/90 am selben Tag die Praxis anrufen, ab 160/110 sofort ärztliche Hilfe (AWMF 015-018).
+
+## Offen
+- **Fachlich gegenlesen** vor dem Verkauf: Satz zur Schwangerschaft und Notruf-Liste. Die amtlichen Seiten ließen sich hier nicht öffnen; gelesen
+  wurden nur Auszüge in der Suche (EU-Kommission, ch.ch, nhs.uk, cdc.gov, alberta.ca, gob.mx, gov.br, healthdirect.gov.au, govt.nz, AWMF).
+- Texte in den sieben anderen Sprachen hat keine Muttersprache gegengelesen.
+- Ohne Test: Erinnerungen, echtes Lesen und Schreiben in Apple Health, Tippen durch die Ansichten.
+- Nach „Alle Daten löschen“ bleibt ein Zähler des Kerns für die Bewertungsfrage bis zum Neustart im Arbeitsspeicher (nur mit Kern-Änderung lösbar).
+- Name, Anschrift, E-Mail und Verkaufsländer sind weiter offen.
+- `scripts/aktive_apps.txt` auf dem App-Zweig vor dem Einmischen zurücksetzen (stand schon vorher so).
