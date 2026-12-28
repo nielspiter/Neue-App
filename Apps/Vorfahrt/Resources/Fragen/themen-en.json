@@ -1,0 +1,277 @@
+[
+ {
+  "topic": "danger",
+  "points": [
+   {
+    "title": "Children and older people",
+    "text": "Slow down and be ready to brake as soon as children, older people or people who need help are nearby. You must rule out any danger to them.",
+    "source": "StVO § 3 para. 2a"
+   },
+   {
+    "title": "Drive at sight",
+    "text": "Only so fast that you can stop within the distance you can see. On narrow roads where oncoming traffic could be put at risk, within half that distance.",
+    "source": "StVO § 3 para. 1"
+   },
+   {
+    "title": "Fog, rain, snow",
+    "text": "Visibility below 50 m because of fog, snowfall or rain: no more than 50 km/h, even on the motorway.",
+    "source": "StVO § 3 para. 1"
+   },
+   {
+    "title": "School buses and public buses",
+    "text": "If a bus approaches its stop with hazard lights on, do not overtake. Once it has stopped with hazard lights on, pass only at walking pace, on the same carriageway also when coming the other way.",
+    "source": "StVO § 20 para. 3, 4"
+   },
+   {
+    "title": "Cyclists when turning",
+    "text": "Before turning, look out for cyclists going straight on beside you in the same direction. They go first.",
+    "source": "StVO § 9 para. 3"
+   },
+   {
+    "title": "Getting out",
+    "text": "Getting in or out must not endanger anyone. Look behind you before opening the door.",
+    "source": "StVO § 14 para. 1"
+   }
+  ]
+ },
+ {
+  "topic": "behaviour",
+  "points": [
+   {
+    "title": "Speed without a sign",
+    "text": "At most 50 km/h in built-up areas, at most 100 km/h by car outside them. The 100 does not apply on motorways.",
+    "source": "StVO § 3 para. 3"
+   },
+   {
+    "title": "Distance",
+    "text": "Keep enough distance to stop even if the car ahead brakes suddenly. You must not brake hard yourself without a compelling reason.",
+    "source": "StVO § 4 para. 1"
+   },
+   {
+    "title": "Overtaking",
+    "text": "Only if you can see the whole overtaking distance and the situation is clear. Leave cyclists at least 1.5 m to the side in built-up areas and at least 2 m outside them.",
+    "source": "StVO § 5 para. 2, 3, 4"
+   },
+   {
+    "title": "Emergency corridor",
+    "text": "As soon as traffic on motorways and on roads outside towns with at least two lanes per direction crawls or stops: leave a corridor between the left lane and the lane to its right.",
+    "source": "StVO § 11 para. 2"
+   },
+   {
+    "title": "Zebra crossings",
+    "text": "Anyone clearly wanting to cross goes first. Approach at moderate speed, wait if necessary, never overtake there.",
+    "source": "StVO § 26 para. 1, 3"
+   },
+   {
+    "title": "Phone",
+    "text": "Do not pick it up while driving. You may only hold it when the car is standing and the engine is fully switched off.",
+    "source": "StVO § 23 para. 1a, 1b"
+   }
+  ]
+ },
+ {
+  "topic": "priority",
+  "points": [
+   {
+    "title": "Priority to the right",
+    "text": "Without signs or lights, traffic from the right goes first. Exception: vehicles coming from a farm or forest track.",
+    "source": "StVO § 8 para. 1"
+   },
+   {
+    "title": "What counts more?",
+    "text": "Police signals come before lights and signs. Traffic lights come before priority signs.",
+    "source": "StVO § 36 para. 1, § 37 para. 1"
+   },
+   {
+    "title": "Turning left",
+    "text": "Let oncoming traffic go first, even if it turns right. Pedestrians crossing the road you turn into also go first.",
+    "source": "StVO § 9 para. 3, 4"
+   },
+   {
+    "title": "Driveways and lowered kerbs",
+    "text": "Coming from private property, a pedestrian zone, a traffic-calmed area or over a lowered kerb: everyone else goes first.",
+    "source": "StVO § 10"
+   },
+   {
+    "title": "Blue light and siren",
+    "text": "Both together mean: make way at once, even if you have priority or a green light.",
+    "source": "StVO § 38 para. 1"
+   },
+   {
+    "title": "Queue beyond the junction",
+    "text": "Do not enter if you would have to wait on the junction, not even on green.",
+    "source": "StVO § 11 para. 1"
+   }
+  ]
+ },
+ {
+  "topic": "signs",
+  "points": [
+   {
+    "title": "Three groups",
+    "text": "Danger signs call for extra attention. Regulatory signs order or prohibit. Guide signs give information and may also contain rules.",
+    "source": "StVO § 40 para. 1, § 41 para. 1, § 42"
+   },
+   {
+    "title": "Sign before general rule",
+    "text": "What a traffic sign lays down comes before the general traffic rules.",
+    "source": "StVO § 39 para. 2"
+   },
+   {
+    "title": "Additional panels",
+    "text": "The white panel with a black border usually applies only to the sign directly above it.",
+    "source": "StVO § 39 para. 3"
+   },
+   {
+    "title": "Yellow markings",
+    "text": "Yellow lines apply temporarily and cancel the white ones, for example at roadworks.",
+    "source": "StVO § 39 para. 5"
+   },
+   {
+    "title": "Where danger signs stand",
+    "text": "Outside towns usually 150 to 250 m before the hazard, in towns shortly before it. An additional panel can give a different distance.",
+    "source": "StVO § 40 para. 2, 3"
+   },
+   {
+    "title": "St Andrew’s cross",
+    "text": "Rail traffic goes first. Approach the level crossing at moderate speed.",
+    "source": "StVO § 19 para. 1"
+   }
+  ]
+ },
+ {
+  "topic": "environment",
+  "points": [
+   {
+    "title": "Idling",
+    "text": "Do not let the engine run unnecessarily, not even to warm it up.",
+    "source": "StVO § 30 para. 1"
+   },
+   {
+    "title": "Noise",
+    "text": "Do not slam doors. In built-up areas, do not drive back and forth pointlessly if this disturbs others.",
+    "source": "StVO § 30 para. 1"
+   },
+   {
+    "title": "Low-emission zone",
+    "text": "Beyond sign 270.1 you may only drive with a sticker shown on the additional panel.",
+    "source": "StVO § 41 para. 1, Annex 2"
+   },
+   {
+    "title": "Dirt on the road",
+    "text": "If you soil the road in a way that can become dangerous, you must remove it without delay and mark it until then.",
+    "source": "StVO § 32 para. 1"
+   },
+   {
+    "title": "Loads",
+    "text": "Secure loads so that they cannot shift, fall off or make avoidable noise.",
+    "source": "StVO § 22 para. 1"
+   }
+  ]
+ },
+ {
+  "topic": "operation",
+  "points": [
+   {
+    "title": "Documents",
+    "text": "Carry your driving licence and part I of the registration certificate and show them on request.",
+    "source": "FeV § 4 para. 2, FZV § 13 para. 6"
+   },
+   {
+    "title": "Main inspection",
+    "text": "A new car is due for the first time after 3 years, then every 2 years.",
+    "source": "StVZO § 29, Annex VIII"
+   },
+   {
+    "title": "Trailers with class B",
+    "text": "Up to 750 kg maximum permitted mass always. Heavier only if the car and trailer together do not exceed a permitted 3,500 kg.",
+    "source": "FeV § 6 para. 1"
+   },
+   {
+    "title": "Seat belts and child seats",
+    "text": "Everyone must wear a seat belt. Children under 12 who are shorter than 150 cm need a suitable child seat.",
+    "source": "StVO § 21 para. 1a, § 21a para. 1"
+   },
+   {
+    "title": "Breakdown",
+    "text": "Switch on the hazard lights at once, then set up the warning triangle where it is easily seen. In fast traffic about 100 m away.",
+    "source": "StVO § 15"
+   },
+   {
+    "title": "Accident",
+    "text": "Stop, secure the scene, help the injured and allow your details to be taken. Only then drive on.",
+    "source": "StVO § 34 para. 1"
+   }
+  ]
+ },
+ {
+  "topic": "technique",
+  "points": [
+   {
+    "title": "Before you drive",
+    "text": "You are responsible for the vehicle and load meeting the rules and for road safety not suffering.",
+    "source": "StVO § 23 para. 1"
+   },
+   {
+    "title": "Tyres",
+    "text": "The main tread must be at least 1.6 mm deep.",
+    "source": "StVZO § 36"
+   },
+   {
+    "title": "Winter",
+    "text": "On black ice, packed snow, slush, ice or frost only with winter tyres. With snow chains no more than 50 km/h.",
+    "source": "StVO § 2 para. 3a, § 3 para. 4"
+   },
+   {
+    "title": "Lights",
+    "text": "At dusk, in the dark or whenever visibility requires it: dipped headlights. Sidelights alone are not enough while driving.",
+    "source": "StVO § 17 para. 1, 2"
+   },
+   {
+    "title": "Rear fog light",
+    "text": "Only when fog reduces visibility to less than 50 m.",
+    "source": "StVO § 17 para. 3"
+   },
+   {
+    "title": "Towing",
+    "text": "Both vehicles switch on their hazard lights. When towing a car that broke down on the motorway, leave the motorway at the next exit.",
+    "source": "StVO § 15a"
+   }
+  ]
+ },
+ {
+  "topic": "fitness",
+  "points": [
+   {
+    "title": "Alcohol in the probation period",
+    "text": "During the probation period and before your 21st birthday, the rule at the wheel is: no alcohol and no cannabis at all.",
+    "source": "StVG § 24c"
+   },
+   {
+    "title": "Limits after that",
+    "text": "From 0.5 per mille of alcohol or 3.5 ng/ml THC in blood serum, driving is a regulatory offence.",
+    "source": "StVG § 24a para. 1, 1a"
+   },
+   {
+    "title": "Not fit",
+    "text": "If a physical or mental impairment stops you from moving safely in traffic, you may only take part if nobody is put at risk.",
+    "source": "FeV § 2 para. 1"
+   },
+   {
+    "title": "Good eyesight",
+    "text": "The eye test for class B requires at least 0.7 in each eye. If code 01 is in your licence, you must drive with a vision aid.",
+    "source": "FeV § 12, Annex 6, Annex 9"
+   },
+   {
+    "title": "At 1.6 per mille",
+    "text": "Anyone who rides or drives a vehicle at 1.6 per mille or more, including a bicycle, must provide the authority with a medical-psychological assessment.",
+    "source": "FeV § 13"
+   },
+   {
+    "title": "Points",
+    "text": "At 8 points the driving licence is withdrawn.",
+    "source": "StVG § 4 para. 5"
+   }
+  ]
+ }
+]

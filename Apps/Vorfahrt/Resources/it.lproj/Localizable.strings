@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Le tue risposte fin qui restano salvate.";
 "quiz.quit.title" = "Terminare il giro?";
 "quiz.quit.yes" = "Termina";
+"quiz.read" = "Ripassa l’argomento";
 "quiz.right" = "Giusto.";
 "quiz.rule" = "La regola";
 "quiz.scene.a11y" = "Incrocio dall’alto: la tua auto è gialla e arriva dal basso.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0domande nostre, non ufficiali";
 "topics.practiceShaky" = "Ripassa %ld\U00A0incerte";
 "topics.practiceShaky.one" = "Ripassa %ld\U00A0incerta";
+"topics.read" = "Ripasso rapido";
+"topics.readStand" = "Nostro riassunto, non un testo ufficiale. Vale la legge.";
+"topics.readSub" = "Una pagina per argomento con le regole principali";
 "topics.row" = "incerte: %ld · sicure: %ld\U00A0di %ld";
 "topics.search" = "Cerca domande";
 "topics.searchHits" = "%ld\U00A0risultati – esercitati";

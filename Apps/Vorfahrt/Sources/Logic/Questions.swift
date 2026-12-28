@@ -136,6 +136,30 @@ enum QuestionSearch {
     }
 }
 
+/// Kurze Seite zum Nachlesen, eine je Thema (Resources/Fragen/themen-<sprache>.json, Quelle tools/themen.py).
+struct TopicPage: Codable, Identifiable, Hashable, Sendable {
+    struct Point: Codable, Hashable, Sendable {
+        let title: String
+        let text: String
+        /// Fundstelle, z. B. „StVO § 9 Abs. 3“.
+        let source: String
+    }
+    let topic: Topic
+    let points: [Point]
+    var id: Topic { topic }
+}
+
+enum TopicPages {
+    /// Gleiche Sprachen wie die Fragen: Deutsch und Englisch, sonst Deutsch.
+    static func load(language: String, bundle: Bundle = .main) -> [TopicPage] {
+        let lang = QuestionBank.languages.contains(language) ? language : "de"
+        guard let url = bundle.url(forResource: "themen-\(lang)", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([TopicPage].self, from: data) else { return [] }
+        return list
+    }
+}
+
 /// Übersicht der wichtigsten Verkehrszeichen (Resources/Fragen/schilder-<sprache>.json, Quelle tools/schilder.py).
 struct SignInfo: Codable, Identifiable, Hashable, Sendable {
     enum Group: String, Codable, CaseIterable, Sendable { case danger, priority, regulatory, guide }

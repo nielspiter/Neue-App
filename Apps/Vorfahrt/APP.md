@@ -7,6 +7,7 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Le
 
 ## Wo steht was
 - Fragen: `tools/fragen.py` (253 selbst geschriebene Fragen, DE + EN, `SCENES` = gezeichnete Kreuzungen). Kein amtlicher Katalog (Lizenz offen).
+- Nachlesen: `tools/themen.py` (je Thema eine Seite, jeder Punkt mit Fundstelle, DE + EN).
 - Schilder-Übersicht: `tools/schilder.py`, gezeichnet in `Sources/Views/SignView.swift`. Texte: `tools/texte.py` (8 Sprachen).
 - `kern.*`-Texte ersetzen Texte des Kerns (Einmalkauf statt Abo, Anrede „Sie“) und bringen den Kern in die gewählte App-Sprache (`KernTexts`).
 - Regeln, Reife, Plan: `Sources/Logic/Exam.swift`; laufende Prüfung: `ExamDraft.swift`; Lernstand und Gratis-Grenze: `Store.swift`.

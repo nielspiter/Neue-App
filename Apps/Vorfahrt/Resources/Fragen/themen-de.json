@@ -1,0 +1,277 @@
+[
+ {
+  "topic": "danger",
+  "points": [
+   {
+    "title": "Kinder und ältere Menschen",
+    "text": "Langsamer fahren und bremsbereit sein, sobald Kinder, Hilfsbedürftige oder ältere Menschen in der Nähe sind. Eine Gefährdung muss ausgeschlossen sein.",
+    "source": "StVO § 3 Abs. 2a"
+   },
+   {
+    "title": "Fahren auf Sicht",
+    "text": "Nur so schnell, dass Sie innerhalb der Strecke halten können, die Sie überblicken. Auf schmalen Straßen, auf denen der Gegenverkehr gefährdet werden könnte, innerhalb der halben Strecke.",
+    "source": "StVO § 3 Abs. 1"
+   },
+   {
+    "title": "Nebel, Regen, Schnee",
+    "text": "Unter 50 m Sicht durch Nebel, Schneefall oder Regen: höchstens 50 km/h, auch auf der Autobahn.",
+    "source": "StVO § 3 Abs. 1"
+   },
+   {
+    "title": "Schulbus und Linienbus",
+    "text": "Nähert sich ein Bus der Haltestelle mit Warnblinklicht, nicht überholen. Hält er mit Warnblinklicht, nur mit Schrittgeschwindigkeit vorbei, auf derselben Fahrbahn auch aus der Gegenrichtung.",
+    "source": "StVO § 20 Abs. 3, 4"
+   },
+   {
+    "title": "Radfahrer beim Abbiegen",
+    "text": "Vor dem Abbiegen auf Fahrräder achten, die neben Ihnen in gleicher Richtung geradeaus fahren. Sie haben Vorrang.",
+    "source": "StVO § 9 Abs. 3"
+   },
+   {
+    "title": "Aussteigen",
+    "text": "Wer ein- oder aussteigt, darf niemanden gefährden. Vor dem Öffnen der Tür nach hinten schauen.",
+    "source": "StVO § 14 Abs. 1"
+   }
+  ]
+ },
+ {
+  "topic": "behaviour",
+  "points": [
+   {
+    "title": "Tempo ohne Schild",
+    "text": "Innerorts höchstens 50 km/h, außerorts mit dem Pkw höchstens 100 km/h. Auf der Autobahn gilt die 100 nicht.",
+    "source": "StVO § 3 Abs. 3"
+   },
+   {
+    "title": "Abstand",
+    "text": "So viel Abstand, dass Sie auch dann halten können, wenn das Auto vor Ihnen plötzlich bremst. Ohne zwingenden Grund dürfen Sie selbst nicht stark bremsen.",
+    "source": "StVO § 4 Abs. 1"
+   },
+   {
+    "title": "Überholen",
+    "text": "Nur, wenn Sie den ganzen Überholweg übersehen und die Verkehrslage klar ist. Zu Fahrrädern innerorts mindestens 1,5 m Seitenabstand, außerorts mindestens 2 m.",
+    "source": "StVO § 5 Abs. 2, 3, 4"
+   },
+   {
+    "title": "Rettungsgasse",
+    "text": "Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Fahrstreifen je Richtung Schritt fährt oder steht: Gasse zwischen dem linken und dem Fahrstreifen rechts daneben.",
+    "source": "StVO § 11 Abs. 2"
+   },
+   {
+    "title": "Zebrastreifen",
+    "text": "Wer erkennbar hinüber will, hat Vorrang. Mit mäßigem Tempo heranfahren, wenn nötig warten, dort nicht überholen.",
+    "source": "StVO § 26 Abs. 1, 3"
+   },
+   {
+    "title": "Handy",
+    "text": "Beim Fahren nicht in die Hand nehmen. In die Hand nehmen dürfen Sie es nur, wenn das Auto steht und der Motor ganz ausgeschaltet ist.",
+    "source": "StVO § 23 Abs. 1a, 1b"
+   }
+  ]
+ },
+ {
+  "topic": "priority",
+  "points": [
+   {
+    "title": "Rechts vor links",
+    "text": "Ohne Schilder und ohne Ampel hat Vorfahrt, wer von rechts kommt. Ausnahme: aus einem Feld- oder Waldweg.",
+    "source": "StVO § 8 Abs. 1"
+   },
+   {
+    "title": "Was zählt mehr?",
+    "text": "Zeichen der Polizei gehen vor Ampeln und Schildern. Ampeln gehen vor Vorfahrtschildern.",
+    "source": "StVO § 36 Abs. 1, § 37 Abs. 1"
+   },
+   {
+    "title": "Links abbiegen",
+    "text": "Gegenverkehr zuerst fahren lassen, auch wenn er rechts abbiegt. Zu Fuß Gehende, die die Straße überqueren, in die Sie einbiegen, haben ebenfalls Vorrang.",
+    "source": "StVO § 9 Abs. 3, 4"
+   },
+   {
+    "title": "Einfahrt und Bordstein",
+    "text": "Aus einem Grundstück, einer Fußgängerzone, einem verkehrsberuhigten Bereich oder über einen abgesenkten Bordstein: Alle anderen haben Vorrang.",
+    "source": "StVO § 10"
+   },
+   {
+    "title": "Blaulicht und Martinshorn",
+    "text": "Beides zusammen heißt: sofort freie Bahn schaffen, auch bei eigener Vorfahrt oder Grün.",
+    "source": "StVO § 38 Abs. 1"
+   },
+   {
+    "title": "Stau hinter der Kreuzung",
+    "text": "Nicht einfahren, wenn Sie auf der Kreuzung warten müssten, auch nicht bei Grün.",
+    "source": "StVO § 11 Abs. 1"
+   }
+  ]
+ },
+ {
+  "topic": "signs",
+  "points": [
+   {
+    "title": "Drei Gruppen",
+    "text": "Gefahrzeichen mahnen zu erhöhter Aufmerksamkeit. Vorschriftzeichen gebieten oder verbieten. Richtzeichen geben Hinweise und können ebenfalls Regeln enthalten.",
+    "source": "StVO § 40 Abs. 1, § 41 Abs. 1, § 42"
+   },
+   {
+    "title": "Schild vor Grundregel",
+    "text": "Was ein Verkehrszeichen regelt, geht den allgemeinen Verkehrsregeln vor.",
+    "source": "StVO § 39 Abs. 2"
+   },
+   {
+    "title": "Zusatzzeichen",
+    "text": "Die weiße Tafel mit schwarzem Rand gilt in der Regel nur für das Schild direkt darüber.",
+    "source": "StVO § 39 Abs. 3"
+   },
+   {
+    "title": "Gelbe Markierungen",
+    "text": "Gelbe Linien gelten vorübergehend und heben die weißen auf, zum Beispiel an Baustellen.",
+    "source": "StVO § 39 Abs. 5"
+   },
+   {
+    "title": "Wo Gefahrzeichen stehen",
+    "text": "Außerorts meist 150 bis 250 m vor der Gefahr, innerorts kurz davor. Eine andere Entfernung kann ein Zusatzzeichen nennen.",
+    "source": "StVO § 40 Abs. 2, 3"
+   },
+   {
+    "title": "Andreaskreuz",
+    "text": "Der Schienenverkehr hat Vorrang. Vor dem Bahnübergang mit mäßigem Tempo heranfahren.",
+    "source": "StVO § 19 Abs. 1"
+   }
+  ]
+ },
+ {
+  "topic": "environment",
+  "points": [
+   {
+    "title": "Motor im Stand",
+    "text": "Den Motor nicht unnötig laufen lassen, auch nicht zum Warmlaufen.",
+    "source": "StVO § 30 Abs. 1"
+   },
+   {
+    "title": "Lärm",
+    "text": "Türen nicht übermäßig laut schließen. Innerorts nicht unnütz hin- und herfahren, wenn das andere belästigt.",
+    "source": "StVO § 30 Abs. 1"
+   },
+   {
+    "title": "Umweltzone",
+    "text": "Nach Zeichen 270.1 dürfen Sie nur mit einer Plakette fahren, die auf dem Zusatzzeichen abgebildet ist.",
+    "source": "StVO § 41 Abs. 1, Anlage 2"
+   },
+   {
+    "title": "Schmutz auf der Straße",
+    "text": "Wer die Straße so beschmutzt, dass es gefährlich werden kann, muss das unverzüglich beseitigen und bis dahin kenntlich machen.",
+    "source": "StVO § 32 Abs. 1"
+   },
+   {
+    "title": "Ladung",
+    "text": "Ladung so sichern, dass sie nicht verrutscht, herabfällt oder vermeidbaren Lärm macht.",
+    "source": "StVO § 22 Abs. 1"
+   }
+  ]
+ },
+ {
+  "topic": "operation",
+  "points": [
+   {
+    "title": "Papiere",
+    "text": "Führerschein und Zulassungsbescheinigung Teil I mitführen und auf Verlangen zeigen.",
+    "source": "FeV § 4 Abs. 2, FZV § 13 Abs. 6"
+   },
+   {
+    "title": "Hauptuntersuchung",
+    "text": "Ein neuer Pkw muss nach 3 Jahren zum ersten Mal hin, danach alle 2 Jahre.",
+    "source": "StVZO § 29, Anlage VIII"
+   },
+   {
+    "title": "Anhänger mit Klasse B",
+    "text": "Bis 750 kg zulässige Gesamtmasse immer. Schwerer nur, wenn Auto und Anhänger zusammen höchstens 3.500 kg haben dürfen.",
+    "source": "FeV § 6 Abs. 1"
+   },
+   {
+    "title": "Gurt und Kindersitz",
+    "text": "Alle müssen angeschnallt sein. Kinder unter 12 Jahren, die kleiner als 150 cm sind, brauchen einen passenden Kindersitz.",
+    "source": "StVO § 21 Abs. 1a, § 21a Abs. 1"
+   },
+   {
+    "title": "Panne",
+    "text": "Sofort das Warnblinklicht einschalten, dann das Warndreieck gut sichtbar aufstellen. Bei schnellem Verkehr etwa 100 m entfernt.",
+    "source": "StVO § 15"
+   },
+   {
+    "title": "Unfall",
+    "text": "Halten, sichern, Verletzten helfen und die eigenen Angaben ermöglichen. Erst dann weiterfahren.",
+    "source": "StVO § 34 Abs. 1"
+   }
+  ]
+ },
+ {
+  "topic": "technique",
+  "points": [
+   {
+    "title": "Vor der Fahrt",
+    "text": "Sie sind dafür verantwortlich, dass Fahrzeug und Ladung vorschriftsmäßig sind und die Verkehrssicherheit nicht leidet.",
+    "source": "StVO § 23 Abs. 1"
+   },
+   {
+    "title": "Reifen",
+    "text": "Das Hauptprofil muss mindestens 1,6 mm tief sein.",
+    "source": "StVZO § 36"
+   },
+   {
+    "title": "Winter",
+    "text": "Bei Glatteis, Schneeglätte, Schneematsch, Eis- oder Reifglätte nur mit Winterreifen. Mit Schneeketten höchstens 50 km/h.",
+    "source": "StVO § 2 Abs. 3a, § 3 Abs. 4"
+   },
+   {
+    "title": "Licht",
+    "text": "In der Dämmerung, bei Dunkelheit oder wenn die Sicht es verlangt: Abblendlicht. Standlicht allein genügt beim Fahren nicht.",
+    "source": "StVO § 17 Abs. 1, 2"
+   },
+   {
+    "title": "Nebelschlussleuchte",
+    "text": "Nur, wenn die Sicht durch Nebel unter 50 m liegt.",
+    "source": "StVO § 17 Abs. 3"
+   },
+   {
+    "title": "Abschleppen",
+    "text": "Beide Fahrzeuge schalten das Warnblinklicht ein. Mit einem auf der Autobahn liegen gebliebenen Auto verlassen Sie die Autobahn an der nächsten Ausfahrt.",
+    "source": "StVO § 15a"
+   }
+  ]
+ },
+ {
+  "topic": "fitness",
+  "points": [
+   {
+    "title": "Alkohol in der Probezeit",
+    "text": "In der Probezeit und vor dem 21. Geburtstag gilt am Steuer: gar kein Alkohol und kein Cannabis.",
+    "source": "StVG § 24c"
+   },
+   {
+    "title": "Grenzwerte danach",
+    "text": "Ab 0,5 Promille Alkohol oder 3,5 ng/ml THC im Blutserum ist Fahren eine Ordnungswidrigkeit.",
+    "source": "StVG § 24a Abs. 1, 1a"
+   },
+   {
+    "title": "Nicht fit",
+    "text": "Wer sich körperlich oder geistig beeinträchtigt nicht sicher im Verkehr bewegen kann, darf nur teilnehmen, wenn niemand gefährdet wird.",
+    "source": "FeV § 2 Abs. 1"
+   },
+   {
+    "title": "Gutes Sehen",
+    "text": "Der Sehtest für Klasse B verlangt auf jedem Auge mindestens 0,7. Steht die Schlüsselzahl 01 im Führerschein, müssen Sie mit Sehhilfe fahren.",
+    "source": "FeV § 12, Anlage 6, Anlage 9"
+   },
+   {
+    "title": "Mit 1,6 Promille",
+    "text": "Wer mit 1,6 Promille oder mehr ein Fahrzeug fährt, auch ein Fahrrad, muss der Behörde ein medizinisch-psychologisches Gutachten vorlegen.",
+    "source": "FeV § 13"
+   },
+   {
+    "title": "Punkte",
+    "text": "Bei 8 Punkten wird die Fahrerlaubnis entzogen.",
+    "source": "StVG § 4 Abs. 5"
+   }
+  ]
+ }
+]

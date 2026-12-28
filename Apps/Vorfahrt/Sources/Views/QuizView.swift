@@ -460,6 +460,7 @@ struct Explanation: View {
     var folds = false
     var onOpen: () -> Void = {}
     @State private var open = false
+    @State private var reading = false
 
     var body: some View {
         let parts = QuizView.split(question.explanation)
@@ -474,9 +475,13 @@ struct Explanation: View {
                 Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
                 if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.muted) }
             }
+            // Erst nach dem Prüfen: Vorher stünde hier oft schon die Antwort, und der Lernstand wäre zu gut.
+            UnderlineButton(title: T("quiz.read")) { reading = true }
+                .accessibilityHint(T(question.topic.titleKey))
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(isPresented: $reading) { TopicReader(topic: question.topic) }
     }
 }
 

@@ -2,6 +2,7 @@
 # Beispieldaten ersetzen immer den ganzen Lernstand: -seedDemo YES = Etappe 12, 7 von 15; -seedNext YES = Etappe 13, 4 von 15 (nicht neben -seedDemo zeigen: gleiches Datum);
 # -seedStart YES = Etappe 1, 0 von 10; -seedPlan YES = eben ausgefüllter Fragebogen; -seedEmpty YES = ganz neu.
 # -shotOpen quiz|legdone|exam|overview|result|fives (-shotID <Frage>, -shotNumber <Platz>, -shotPick YES, -shotFeedback right|missed|wrong),
+# -shotOpen read = Seiten zum Nachlesen (nur mit -startTab topics; -shotTopic <Thema> = gleich diese Seite),
 # -shotGroup <Gruppe>, -shotSign YES, -shotLimit YES = Gratis-Grenze erreicht, -shotScroll bottom = Seite ganz unten.
 light
 
@@ -17,6 +18,8 @@ plan -shotStage 1 -seedPlan YES
 05-schildfrage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotNumber 9 -shotFeedback right
 06-etappe-geschafft -shotStage 2 -seedDemo YES -shotOpen legdone
 07-themen -shotStage 2 -seedDemo YES -startTab topics
+07b-nachlesen -shotStage 2 -seedDemo YES -startTab topics -shotOpen read
+07c-nachlesen-vorfahrt -shotStage 2 -seedDemo YES -startTab topics -shotOpen read -shotTopic priority
 08-pruefung -shotStage 2 -seedDemo YES -startTab exam
 09-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
 10-schilder -shotStage 2 -seedDemo YES -startTab signs -shotGroup priority
@@ -39,6 +42,7 @@ light
 18-gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 19-gross-frage-antworten -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotPick YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-nachlesen -shotStage 2 -seedDemo YES -startTab topics -shotOpen read -shotTopic priority -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-pruefung -shotStage 2 -seedDemo YES -startTab exam -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 

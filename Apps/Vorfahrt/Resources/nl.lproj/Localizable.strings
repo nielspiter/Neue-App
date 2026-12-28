@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Je antwoorden tot nu toe blijven bewaard.";
 "quiz.quit.title" = "Ronde stoppen?";
 "quiz.quit.yes" = "Stoppen";
+"quiz.read" = "Onderwerp nalezen";
 "quiz.right" = "Goed.";
 "quiz.rule" = "De regel erachter";
 "quiz.scene.a11y" = "Kruispunt van boven: jouw auto is geel en komt van onderen.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0eigen oefenvragen, geen officiële";
 "topics.practiceShaky" = "%ld\U00A0onzekere oefenen";
 "topics.practiceShaky.one" = "%ld\U00A0onzekere oefenen";
+"topics.read" = "Kort nalezen";
+"topics.readStand" = "Onze eigen samenvatting, geen officiële tekst. De wet geldt.";
+"topics.readSub" = "Per onderwerp één pagina met de belangrijkste regels";
 "topics.row" = "%ld\U00A0onzeker · %ld van %ld\U00A0zeker";
 "topics.search" = "Vragen zoeken";
 "topics.searchHits" = "%ld\U00A0treffers – oefenen";

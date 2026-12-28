@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Your answers so far stay saved.";
 "quiz.quit.title" = "End this round?";
 "quiz.quit.yes" = "End";
+"quiz.read" = "Read up on this topic";
 "quiz.right" = "Correct.";
 "quiz.rule" = "The rule behind it";
 "quiz.scene.a11y" = "Junction from above: your car is yellow and comes from below.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0practice questions of our own, not official ones";
 "topics.practiceShaky" = "Practise %ld\U00A0shaky";
 "topics.practiceShaky.one" = "Practise %ld\U00A0shaky";
+"topics.read" = "Quick read";
+"topics.readStand" = "Our own summary, not an official text. The law itself applies.";
+"topics.readSub" = "One page per topic with the key rules";
 "topics.row" = "%ld\U00A0shaky · %ld of %ld\U00A0solid";
 "topics.search" = "Search questions";
 "topics.searchHits" = "%ld\U00A0matches – practise";

@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Ihre Antworten bis hierher bleiben gespeichert.";
 "quiz.quit.title" = "Runde beenden?";
 "quiz.quit.yes" = "Beenden";
+"quiz.read" = "Thema nachlesen";
 "quiz.right" = "Richtig.";
 "quiz.rule" = "Regel dazu";
 "quiz.scene.a11y" = "Kreuzung von oben: Ihr Auto ist gelb und kommt von unten.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0eigene Übungsfragen, keine amtlichen";
 "topics.practiceShaky" = "%ld\U00A0unsichere üben";
 "topics.practiceShaky.one" = "%ld\U00A0unsichere üben";
+"topics.read" = "Kurz nachlesen";
+"topics.readStand" = "Eigene Zusammenfassung, kein amtlicher Text. Es gilt das Gesetz.";
+"topics.readSub" = "Je Thema eine Seite mit den wichtigsten Regeln";
 "topics.row" = "%ld\U00A0unsicher · %ld von %ld\U00A0sicher";
 "topics.search" = "Fragen durchsuchen";
 "topics.searchHits" = "%ld\U00A0Treffer – üben";

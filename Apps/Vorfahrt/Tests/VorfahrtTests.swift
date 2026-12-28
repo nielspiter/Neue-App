@@ -49,6 +49,27 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(Set(de.map(\.topic)), Set(Topic.allCases))
     }
 
+    /// Jedes Thema hat eine Seite zum Nachlesen, in beiden Sprachen gleich aufgebaut; jeder Punkt nennt seine Fundstelle.
+    func testEveryTopicHasAReadingPage() {
+        let de = TopicPages.load(language: "de"), en = TopicPages.load(language: "en")
+        XCTAssertEqual(de.map(\.topic), Topic.allCases)
+        XCTAssertEqual(en.map(\.topic), Topic.allCases)
+        for (a, b) in zip(de, en) {
+            XCTAssertTrue((4...6).contains(a.points.count), a.topic.rawValue)
+            XCTAssertEqual(a.points.count, b.points.count, a.topic.rawValue)
+            XCTAssertEqual(Set(a.points.map(\.title)).count, a.points.count, "Überschriften sind die Kennung der Zeilen")
+            XCTAssertEqual(Set(b.points.map(\.title)).count, b.points.count)
+            for p in a.points + b.points {
+                XCTAssertFalse(p.title.isEmpty || p.text.isEmpty)
+                XCTAssertTrue(p.source.contains("§"), p.title)
+            }
+        }
+        // Andere Sprachen zeigen wie bei den Fragen die deutsche Seite.
+        XCTAssertEqual(TopicPages.load(language: "pl"), de)
+        // Aus jeder Frage erreichbar: Zu ihrem Thema gibt es eine Seite.
+        for q in bank("de") { XCTAssertTrue(de.contains { $0.topic == q.topic }, q.id) }
+    }
+
     func testScoringNeedsExactSelection() {
         let q = Question(id: "x", topic: .danger, basis: .basic, points: 4, text: "?",
                          answers: [.init(text: "a", correct: true), .init(text: "b", correct: false), .init(text: "c", correct: true)],

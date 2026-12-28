@@ -3,6 +3,15 @@
 Zweig: `claude/fuehrerschein-leitbild` (von `claude/project-thread-hebc7k`). Projektdatei: koordination/projektseite/projekte/fuehrerschein.json (cznay1).
 Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: trig_01GPbU4CDXrnG5R61dxJXxLE (Teil 5); alter trig_01WP5AwnHEW2Ky8FtkrHsfb2 (Teil 4) noch aktiv, Löschen war blockiert – Steuerung gebeten.
 
+## Stand 28.12.2026 (Funktionsprüfung, FM1 bis FM3)
+- FM3 gebaut: je Thema eine Seite zum Nachlesen (47 Punkte, jeder mit Paragraf). Quelle `tools/themen.py`. Aus jeder Frage nach dem Prüfen
+  mit einem Antippen („Thema nachlesen“), dazu unter „Themen“ → „Kurz nachlesen“. Vor dem Prüfen bewusst nicht: Sonst stünde die Antwort schon da
+  und die Prüfungsreife wäre zu gut.
+- FM1 (amtlicher Katalog) braucht den Inhaber.
+- Offen: Der Volltext auf gesetze-im-internet.de war in der Sitzung gesperrt. Fundstellen sind nur teilweise über Suchauszüge belegt;
+  vor der Veröffentlichung einmal gegen den amtlichen Text lesen, zuerst StVO §§ 15a, 17, 20, 39 Abs. 5, 40 Abs. 2 und 3.
+- Offen: am Gerät ungeprüft (nicht übersetzt, Tests nicht gelaufen).
+
 ## Stand 22.12.2026 (Funktionsprüfung und Umbau, gilt vor allem darunter)
 - Gebaut: echte Gratis-Grenze (15 Übungsantworten am Tag), Prüfungsreife aus eigenen Treffern je Lernstufe, Übungsprüfung mit Zurück, Markieren,
   Übersicht, Fortsetzen nach Neustart und Nachlesen, Prüfungsart Erweiterung, 58 Schilder mit Bedeutung, gezeichnete Kreuzungen, Erinnerung,

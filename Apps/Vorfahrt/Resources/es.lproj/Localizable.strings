@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Tus respuestas hasta aquí quedan guardadas.";
 "quiz.quit.title" = "¿Terminar la ronda?";
 "quiz.quit.yes" = "Terminar";
+"quiz.read" = "Repasar el tema";
 "quiz.right" = "Correcto.";
 "quiz.rule" = "La regla";
 "quiz.scene.a11y" = "Cruce visto desde arriba: tu coche es amarillo y viene de abajo.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0preguntas propias, no oficiales";
 "topics.practiceShaky" = "Practicar %ld\U00A0inseguras";
 "topics.practiceShaky.one" = "Practicar %ld\U00A0insegura";
+"topics.read" = "Repaso breve";
+"topics.readStand" = "Resumen propio, no es un texto oficial. Vale la ley.";
+"topics.readSub" = "Una página por tema con las reglas clave";
 "topics.row" = "inseguras: %ld · seguras: %ld de %ld";
 "topics.search" = "Buscar preguntas";
 "topics.searchHits" = "%ld\U00A0resultados – practicar";

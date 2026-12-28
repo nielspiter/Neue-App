@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Vos réponses jusqu’ici restent enregistrées.";
 "quiz.quit.title" = "Arrêter la série\U00A0?";
 "quiz.quit.yes" = "Arrêter";
+"quiz.read" = "Relire le thème";
 "quiz.right" = "Juste.";
 "quiz.rule" = "La règle";
 "quiz.scene.a11y" = "Carrefour vu d’en haut\U00A0: votre voiture est jaune et arrive par le bas.";
@@ -349,6 +350,9 @@
 "topics.own" = "%ld\U00A0questions maison, pas les officielles";
 "topics.practiceShaky" = "Revoir %ld\U00A0incertaines";
 "topics.practiceShaky.one" = "Revoir %ld\U00A0incertaine";
+"topics.read" = "À relire en bref";
+"topics.readStand" = "Notre propre résumé, pas un texte officiel. Seule la loi fait foi.";
+"topics.readSub" = "Une page par thème avec les règles essentielles";
 "topics.row" = "incertaines\U00A0: %ld · acquises\U00A0: %ld sur %ld";
 "topics.search" = "Chercher des questions";
 "topics.searchHits" = "%ld\U00A0résultats – s’entraîner";

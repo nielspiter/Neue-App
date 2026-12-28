@@ -194,6 +194,7 @@
 "quiz.quit.msg" = "Twoje dotychczasowe odpowiedzi zostają zapisane.";
 "quiz.quit.title" = "Zakończyć rundę?";
 "quiz.quit.yes" = "Zakończ";
+"quiz.read" = "Powtórz temat";
 "quiz.right" = "Dobrze.";
 "quiz.rule" = "Zasada";
 "quiz.scene.a11y" = "Skrzyżowanie z góry: twój samochód jest żółty i jedzie z dołu.";
@@ -349,6 +350,9 @@
 "topics.own" = "Własne pytania: %ld, nie urzędowe";
 "topics.practiceShaky" = "Ćwicz niepewne: %ld";
 "topics.practiceShaky.one" = "Ćwicz niepewne: %ld";
+"topics.read" = "Krótka powtórka";
+"topics.readStand" = "Nasze własne streszczenie, nie tekst urzędowy. Obowiązuje ustawa.";
+"topics.readSub" = "Jedna strona na temat z najważniejszymi zasadami";
 "topics.row" = "niepewne: %ld · pewne: %ld z %ld";
 "topics.search" = "Szukaj pytań";
 "topics.searchHits" = "Wyniki: %ld – ćwicz";

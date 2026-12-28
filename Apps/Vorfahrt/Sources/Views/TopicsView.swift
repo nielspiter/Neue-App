@@ -8,6 +8,7 @@ struct TopicsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var query = ""
     @State private var searching = false
+    @State private var reading = false
     @FocusState private var typing: Bool
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -63,9 +64,14 @@ struct TopicsView: View {
                 topicRow(t)
                 StopLine()
             }
+            row(T("topics.read"), T("topics.readSub")) { reading = true }
+            StopLine()
             heading(T("topics.special"))
             special
         }
+        .sheet(isPresented: $reading) { TopicReader(topic: UserDefaults.standard.string(forKey: "shotTopic").flatMap(Topic.init(rawValue:))) }
+        // Nur für automatische Bildschirmfotos: `-shotOpen read`, mit `-shotTopic <Thema>` gleich die Seite des Themas.
+        .onAppear { if UserDefaults.standard.string(forKey: "shotOpen") == "read" { reading = true } }
     }
 
     // MARK: Lernkasten
@@ -256,6 +262,73 @@ struct TopicsView: View {
                     StopLine()
                 }
             }
+        }
+    }
+}
+
+/// Nachlesen: je Thema eine kurze Seite. Aus einer Frage öffnet sie sich gleich beim Thema, aus „Themen“ mit der Auswahl.
+struct TopicReader: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var topic: Topic?
+    private let pages: [TopicPage]
+    /// Mit Auswahl geöffnet: Von der Seite geht es dorthin zurück.
+    private let choosing: Bool
+
+    init(topic: Topic? = nil) {
+        _topic = State(initialValue: topic)
+        choosing = topic == nil
+        pages = TopicPages.load(language: ContentLang.current)
+    }
+
+    private var page: TopicPage? { pages.first { $0.topic == topic } }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    if choosing, topic != nil { IconButton(symbol: "chevron.left", label: T("topics.read")) { topic = nil } }
+                    Spacer()
+                    IconButton(symbol: "xmark", label: T("common.close")) { dismiss() }
+                }
+                .padding(.vertical, 12)
+                ScreenTitle(text: T(topic?.titleKey ?? "topics.read"))
+                Text(T(topic == nil ? "topics.readSub" : "topics.readStand")).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4).padding(.bottom, 14)
+                if let page { points(page) } else { choice }
+            }
+            .padding(.horizontal, 24).padding(.bottom, 32)
+        }
+        .id(topic)
+        .asphalt()
+        .presentationDragIndicator(.visible)
+    }
+
+    private var choice: some View {
+        ForEach(pages) { p in
+            Button { topic = p.topic } label: {
+                HStack(spacing: 14) {
+                    Text(T(p.topic.titleKey)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Chevron()
+                }
+                .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
+            }
+            .buttonStyle(QuietPress())
+            StopLine()
+        }
+    }
+
+    private func points(_ page: TopicPage) -> some View {
+        ForEach(page.points, id: \.title) { p in
+            VStack(alignment: .leading, spacing: 4) {
+                Text(p.title).font(AppFont.bodyBold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Text(p.text).font(AppFont.body).foregroundStyle(Palette.ink)
+                Text(p.source).font(AppFont.small).foregroundStyle(Palette.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14)
+            StopLine()
         }
     }
 }
