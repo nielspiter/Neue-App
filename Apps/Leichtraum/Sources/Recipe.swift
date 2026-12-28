@@ -58,7 +58,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Falls der Ablauf doch einmal ohne Adresse läuft: derselbe ehrliche Satz.
+        texts: ["error.notConfigured": T("service.none.body")]
     )
 
     /// Inhalt für den Kern; gezeigt wird die eigene Seite `LeichtPaywall`.
@@ -92,13 +94,24 @@ enum AppRecipe {
         if keeps { alwaysKeep = others + [name] } else if others.count != alwaysKeep.count { alwaysKeep = others }
     }
 
+    /// So viele Namen, wie der Vermittler liest (300 Zeichen), die neuesten zuerst. Mehr wird nicht verschickt.
+    static func keepHint(_ names: [String]) -> String {
+        var out = ""
+        for name in names.reversed() {
+            let next = out.isEmpty ? name : out + ", " + name
+            if next.count > 300 { break }
+            out = next
+        }
+        return out
+    }
+
     /// Kamera-Ablauf. Mit `after` wird das Nachher-Foto eines Raums ausgewertet.
     static func scanConfig(answers: OnboardingAnswers, after space: Space? = nil) -> ScanFlowConfig {
         let spaceName = space?.name
         let beforeSummary = space?.summary
         let isAfter = space != nil
         return ScanFlowConfig(
-            title: isAfter ? T("scan.after.title") : T("scan.title"),
+            title: spaceName.map { T("home.after.row", $0) } ?? T("scan.title"),
             tips: isAfter
                 ? [T("privacy.sentence"), T("scan.after.tip.1"), T("scan.after.tip.2")]
                 : [T("privacy.sentence"), T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -112,8 +125,8 @@ enum AppRecipe {
             context: {
                 var context: [String: String] = ["session_minutes": "\(sessionMinutes)"]
                 if let goal = answers["goal"] { context["goal"] = goal }
-                let keep = alwaysKeep
-                if !keep.isEmpty { context["always_keep"] = keep.joined(separator: ", ") }
+                let keep = keepHint(alwaysKeep)
+                if !keep.isEmpty { context["always_keep"] = keep }
                 if isAfter {
                     context["phase"] = "after"
                     if let spaceName { context["space_name"] = spaceName }

@@ -70,15 +70,16 @@
 "scan.step.3" = "Collecting helper questions";
 "scan.step.4" = "Planning short sessions";
 "scan.describe" = "Optional: what bothers you most here?";
-"scan.after.title" = "After photo";
 "scan.after.tip.1" = "Ideally from the same spot as the first photo.";
 "scan.after.tip.2" = "The after photo does not use up a free photo.";
 "scan.after.step.1" = "Comparing with before";
 "scan.after.step.2" = "Noting what has changed";
-"consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space.";
+"service.none.title" = "Not possible right now";
+"service.none.body" = "The analysis is not available at the moment. Nothing was sent, nothing was saved and no free photo was used up.";
+"consent.note" = "Please avoid photographing people or private documents. Leichtraum only needs the space. With an after photo, the before photo is sent too, so the AI can compare them.";
 "consent.title.given" = "You have agreed";
 "consent.title.none" = "Not agreed yet";
-"privacy.sentence" = "The photo and your details (goal, time per block, things that always stay; for an after photo also the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans are saved only on your iPhone.";
+"privacy.sentence" = "The photo, the text you type and a few details (goal, time per block, language, country, names of things that always stay; for an after photo also the before photo, the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans are saved only on your iPhone.";
 
 /* Stapel */
 "decision.keep" = "Keep";
@@ -150,6 +151,15 @@
 "after.done" = "Done";
 "after.title" = "Here's what changed";
 "after.finished" = "Done: %@";
+"after.title.plain" = "Before and after";
+"after.open" = "%d tasks are still open.";
+"after.open.one" = "One task is still open.";
+"after.finish" = "This space is done for me";
+"after.same.title" = "Is this %@?";
+"after.same.body" = "The photos don’t clearly show whether this is the same space. Nothing is saved until you agree.";
+"after.same.yes" = "Yes, use it";
+"after.replace.title" = "Replace the existing after photo of %@?";
+"after.choose" = "Which space is the photo for?";
 "compare.before" = "Before";
 "compare.after" = "After";
 "compare.a11y" = "Before and after comparison. Swipe to move.";
@@ -160,6 +170,8 @@
 "home.new.title" = "Which corner is next?";
 "home.new.sub" = "%@ is done. A new photo gives you the next plan.";
 "home.after.sub" = "All tasks are done. A photo from the same spot shows you the difference.";
+"home.empty.title" = "No tasks left in the plan";
+"home.empty.sub" = "You can add your own task or take an after photo.";
 "home.left.one" = "Only left: %@";
 "home.now" = "Now: %@";
 "home.open" = "Open space";
@@ -183,6 +195,7 @@
 "timer.done.title" = "Done";
 "timer.done.sub" = "You can stop here or carry on right away.";
 "timer.done.after" = "All tasks in this space are done. Only the after photo is missing.";
+"timer.done.all" = "All tasks in this space are done.";
 "timer.read" = "Read steps aloud";
 "timer.up" = "Time’s up. Did you finish the task?";
 "timer.notyet" = "Not yet";
@@ -190,6 +203,11 @@
 "timer.close.confirm" = "Stop this session?";
 "timer.close.stop" = "Stop";
 "timer.close.stay" = "Keep going";
+"timer.ask.title" = "Let you know when time is up?";
+"timer.ask.body" = "Then you can put your iPhone away. Leichtraum needs your permission for notifications.";
+"timer.ask.yes" = "Yes, please";
+"timer.ask.no" = "No, I’ll check myself";
+"timer.quiet" = "Notifications are off, keep an eye on the time yourself.";
 
 /* Räume */
 "spaces.open" = "Still open";
@@ -200,6 +218,7 @@
 "spaces.new" = "Photograph a new corner";
 "spaces.open.all" = "Show all %d";
 "spaces.ready" = "ready for the after photo";
+"spaces.notasks" = "no tasks in the plan";
 "spaces.left" = "%d minutes left";
 "spaces.left.one" = "1 minute left";
 "space.after" = "Take after photo";
@@ -207,6 +226,9 @@
 "space.after.delete" = "Delete only the after photo";
 "space.delete" = "Delete space";
 "space.delete.confirm" = "Delete this space with photos and plan?";
+"space.delete.gone" = "%d things you let go will no longer be counted.";
+"space.delete.gone.one" = "One thing you let go will no longer be counted.";
+"space.after.delete.confirm" = "Delete the after photo? The space will be open again.";
 "space.share" = "Share the pile list";
 "space.title.done" = "Done";
 "space.title.ready" = "All done";
@@ -234,8 +256,8 @@
 "progress.j.ten.d" = "Sold, donated or thrown out and ticked off.";
 "progress.j.after" = "First space finished";
 "progress.j.after.d" = "The after photo shows you the difference.";
-"progress.j.streak" = "Seven days in a row";
-"progress.j.streak.d" = "One short session a day and it becomes a habit.";
+"progress.j.streak" = "Seven days of sessions";
+"progress.j.streak.d" = "One short session on seven days, single rest days allowed.";
 "progress.j.hundred" = "100 things let go";
 "progress.j.hundred.d" = "Noticeably more space in your home.";
 "progress.streak" = "Days in a row";
@@ -256,7 +278,7 @@
 "badge.space_done" = "Before and after";
 "badge.space_done.d" = "Finished a space with an after photo.";
 "badge.streak_7" = "A week strong";
-"badge.streak_7.d" = "Decluttered seven days in a row.";
+"badge.streak_7.d" = "Decluttered on seven days, single rest days allowed.";
 "badge.has" = "earned";
 "badge.open" = "not yet";
 
@@ -277,8 +299,39 @@
 "profile.reminder.time" = "Change the time";
 "profile.session" = "Time per session";
 "profile.redo" = "Answer the questions again";
+"profile.redo.confirm" = "Answer the questions again? Your spaces and photos are kept.";
 "profile.reminder.at" = "Reminder at %@";
 "rem.daily" = "A small task is waiting. Your why: %@";
+"rem.daily.none" = "Feel like doing one small corner? Your why: %@";
+"rem.denied" = "Notifications are off for Leichtraum. You can allow them in your iPhone settings.";
+"rem.settings" = "Open settings";
+"me.keep.title" = "What always stays";
+"me.keep.body" = "You kept these things against the suggestion. Their names are sent with new photos so the app does not suggest them again.";
+"me.keep.empty" = "Nothing left here.";
+"me.keep.remove" = "Remove from the list";
+"me.keep.clear" = "Clear the list";
+
+/* Vorsicht: nie „Entsorgen“, stattdessen wohin damit (Quellen in APP.md) */
+"care.medicine.pharmacy" = "Old medicines: ask at your pharmacy, many take them back.";
+"care.medicine.depot" = "Old medicines: ask at your pharmacy or take them to the local collection point.";
+"care.medicine.local" = "Old medicines: ask at your pharmacy or the local collection point where they go.";
+"care.battery.shop" = "Empty batteries: shops that sell them usually take them back free of charge.";
+"care.battery.local" = "Empty batteries: ask the local collection point where they go.";
+"care.electronics.shop" = "Your local collection point takes broken devices. Large shops that sell electrical goods also take small ones.";
+"care.electronics.local" = "Broken devices: ask the local collection point where they go.";
+"care.chemical" = "Paint, varnish and strong cleaners: ask the local collection point where they go.";
+"care.data" = "Your data may still be on it. Back it up and erase it before you give it away.";
+"care.papers" = "Go through important papers calmly. For old identity papers, ask the authority that issued them.";
+"care.foreign" = "This seems to belong to someone else. Ask them or take it back.";
+"care.memory" = "Memories can wait. Keep them until you are sure.";
+"care.task.medicine" = "Put the medicines together";
+"care.task.battery" = "Put the batteries together";
+"care.task.chemical" = "Put paint and cleaners together";
+"care.task.data" = "Set devices with data aside";
+"care.task.papers" = "Put the papers together";
+"care.task.foreign" = "Set borrowed things aside";
+"care.task.memory" = "Put the keepsakes together";
+"care.task.electronics" = "Put the devices together";
 
 /* Bezahlseite */
 "paywall.headline" = "Your whole home, space by space";

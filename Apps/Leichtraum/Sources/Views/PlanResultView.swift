@@ -19,6 +19,8 @@ struct PlanResultView: View {
     let image: UIImage
     let plan: DeclutterPlan
     let isDemo: Bool
+    /// So viele Fotos hat die KI gesehen. Veränderungen zählen nur bei zweien.
+    var photos = 1
     /// Gesetzt = Nachher-Foto für diesen Raum.
     let afterFor: Space?
     let onRetake: () -> Void
@@ -26,13 +28,18 @@ struct PlanResultView: View {
 
     @State private var space: Space?
     @State private var shown: DeclutterPlan?
+    /// Nachher-Foto, bei dem noch gefragt wird, ob es derselbe Raum ist.
+    @State private var asksForRoom = false
 
     var body: some View {
         NavigationStack {
             Group {
                 let current = shown ?? plan
-                if !current.isUsable {
+                if !current.isUsable(after: afterFor != nil) {
                     unusable(current)
+                } else if let afterFor, asksForRoom {
+                    SameRoomPage(name: afterFor.name, before: PhotoStore.image(afterFor.beforePhoto), after: afterPicture,
+                                 onYes: { save(current, compared: false) }, onRetake: onRetake, onClose: { onDone(.close) })
                 } else if let afterFor {
                     afterContent(afterFor, current)
                 } else {
@@ -230,16 +237,16 @@ struct PlanResultView: View {
     private func afterContent(_ target: Space, _ plan: DeclutterPlan) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(text: target.isFinished ? T("after.finished", target.name) : T("after.title"))
+                PageTitle(text: target.isFinished ? T("after.finished", target.name) : T(target.changes.isEmpty ? "after.title.plain" : "after.title"))
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 8)
                 BeforeAfterSlider(before: PhotoStore.image(target.beforePhoto), after: PhotoStore.image(target.afterPhoto) ?? image, kind: target.kind)
                     .exampleTag(isDemo)
                     .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 10) {
-                    if !plan.changes.isEmpty {
+                    if !target.changes.isEmpty {
                         // Höchstens zwei Sätze, der Vergleich steht im Bild.
-                        Text(plan.changes.prefix(2).map(TimeText.sentence).joined(separator: " ")).font(.body).foregroundStyle(Style.ink)
+                        Text(target.changes.prefix(2).map(TimeText.sentence).joined(separator: " ")).font(.body).foregroundStyle(Style.ink)
                     }
                     if !plan.tasks.isEmpty {
                         SectionTitle(T("after.left")).padding(.top, 12)
@@ -248,8 +255,11 @@ struct PlanResultView: View {
                         }
                         Text(T("after.left.note")).font(.subheadline).foregroundStyle(Style.mute)
                     }
-                    // Ist alles geschafft, sagt es schon der Titel.
-                    if !plan.encouragement.isEmpty, !(target.isFinished && !plan.changes.isEmpty) {
+                    if !target.isFinished, target.openTasks > 0 {
+                        Text(target.openTasks == 1 ? T("after.open.one") : T("after.open", target.openTasks)).font(.body).foregroundStyle(Style.ink)
+                    }
+                    // Ist alles geschafft, sagt es schon der Titel. Ohne Vergleich lobt die App nichts, was sie nicht gesehen hat.
+                    if !plan.encouragement.isEmpty, !target.changes.isEmpty, !target.isFinished {
                         Text(plan.encouragement).font(.body).foregroundStyle(Style.mute)
                     }
                     // Der Aufbewahrungstipp steht auch auf der Seite des Raums.
@@ -262,32 +272,58 @@ struct PlanResultView: View {
             .padding(.bottom, 28)
         }
         .leichtPage()
-        .bottomArea { Button(T("after.done")) { onDone(.openSpace) }.buttonStyle(.yellow) }
+        .bottomArea {
+            Button(T(target.isFinished ? "after.done" : "common.close")) { onDone(.openSpace) }.buttonStyle(.yellow)
+            // Fertig ist der Raum erst, wenn alles abgehakt ist oder der Mensch es sagt.
+            if !target.isFinished {
+                Button(T("after.finish")) { finish(target) }.font(.body.weight(.semibold)).foregroundStyle(Style.ink).frame(minHeight: 44)
+            }
+        }
+    }
+
+    private func finish(_ target: Space) {
+        withAnimation(.easeInOut(duration: 0.25)) { target.finishedAt = .now }
+        celebrate()
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+    }
+
+    private func celebrate() {
+        Haptics.success()
+        core.notePositiveMoment()
     }
 
     // MARK: Speichern
 
-    /// Ergebnis sofort speichern, damit nichts verloren geht.
+    /// Ergebnis sofort speichern, damit nichts verloren geht. Beim Nachher-Foto nur, wenn es sicher derselbe Raum ist; sonst fragt die App erst.
     private func saveOnce() {
-        guard space == nil else { return }
-        // Im Demo-Modus gibt es für das Nachher-Foto ein eigenes Beispiel.
-        let current = isDemo && afterFor != nil ? Demo.plan("DemoAfter") ?? plan : plan
+        guard space == nil, shown == nil else { return }
+        // Bei automatischen Bildschirmfotos gibt es für das Nachher-Foto ein eigenes Beispiel.
+        let current = (isDemo && afterFor != nil ? Demo.plan("DemoAfter") ?? plan : plan).prepared()
         shown = current
-        guard current.isUsable else { return }
+        guard current.isUsable(after: afterFor != nil) else { return }
+        if afterFor != nil, verdict(current) != .yes {
+            asksForRoom = true
+        } else {
+            save(current, compared: true)
+        }
+    }
+
+    private func verdict(_ plan: DeclutterPlan) -> SameSpace {
+        #if DEBUG
+        // Nur für Bildschirmfotos: die Frage, ob es derselbe Raum ist.
+        if UserDefaults.standard.bool(forKey: "shotSameRoom") { return .unclear }
+        #endif
+        return AfterShots.verdict(plan, photos: photos, isDemo: isDemo)
+    }
+
+    private func save(_ current: DeclutterPlan, compared: Bool) {
         let photo = photoToSave()
         if let target = afterFor {
-            target.afterPhoto = photo
-            target.changes = current.changes
-            if !current.storageTip.isEmpty { target.storageTip = current.storageTip }
-            target.tasks = Tally.merge(target.tasks, left: current.tasks)
-            if current.tasks.isEmpty {
-                target.finishedAt = .now
-                Haptics.success()
-                core.notePositiveMoment()
-            } else {
-                target.finishedAt = nil
-            }
+            target.applyAfter(current, photo: photo, compared: compared)
+            if target.isFinished { celebrate() }
             space = target
+            asksForRoom = false
         } else {
             let new = Space(plan: current, photo: photo)
             context.insert(new)
@@ -295,6 +331,13 @@ struct PlanResultView: View {
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
+    }
+
+    private var afterPicture: UIImage {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.image(.cornerAfter) ?? image }
+        #endif
+        return image
     }
 
     private func photoToSave() -> Data? {

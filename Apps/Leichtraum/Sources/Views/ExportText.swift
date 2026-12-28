@@ -8,7 +8,11 @@ enum ExportText {
             let items = space.items.filter { $0.decision == decision }
             guard !items.isEmpty else { continue }
             lines.append("\(decision.title) (\(items.count))")
-            for item in items { lines.append("\(item.isDone ? "☑" : "☐") \(item.name)") }
+            for item in items {
+                lines.append("\(item.isDone ? "☑" : "☐") \(item.name)")
+                // Wer die Liste mitnimmt, liest gleich, wohin mit Batterien oder Medikamenten.
+                if decision == .trash, !item.isDone, let care = item.care { lines.append("   \(care.note)") }
+            }
             lines.append("")
         }
         let open = space.items.filter { $0.decision == nil }

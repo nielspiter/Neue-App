@@ -80,6 +80,11 @@ struct DecisionView: View {
                 if !item.sure {
                     Text(TimeText.sentence(T("item.unsure"))).font(.subheadline).foregroundStyle(Style.mute).padding(.top, 6)
                 }
+                if let care = item.care {
+                    Text(care.note).font(.body).foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                }
                 if !item.reason.isEmpty {
                     Text(TimeText.sentence(item.reason)).font(.body).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
@@ -104,7 +109,7 @@ struct DecisionView: View {
     /// Gelb ist der Vorschlag, solange nichts entschieden ist. Danach trägt die eigene Wahl Rand und Haken.
     private func tile(_ item: PlanItem, _ decision: Decision) -> some View {
         let isChosen = item.decision == decision
-        let isSuggested = item.suggestion == decision
+        let isSuggested = item.shownSuggestion == decision
         let isYellow = isSuggested && item.decision == nil
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Button { choose(item, decision) } label: {

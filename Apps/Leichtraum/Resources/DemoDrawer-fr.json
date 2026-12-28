@@ -1,0 +1,149 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Tiroir de cuisine",
+  "kind": "kitchen",
+  "summary": "Un tiroir de cuisine plein : des ustensiles et, au milieu, des piles, du ruban adhésif, des stylos et des clés.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Fond",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Milieu",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Avant",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Sortir les piles et les stylos",
+   "zone": "Avant",
+   "why": "car c’est à l’avant que la place se fait le plus vite",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Tester les piles, mettre les vides dans la boîte de collecte",
+    "Mettre les stylos dans le bureau"
+   ]
+  },
+  {
+   "title": "Trier les petites choses du milieu",
+   "zone": "Milieu",
+   "why": "car vous retrouverez ensuite chaque chose",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Tout poser sur un torchon",
+    "Regarder chaque objet un par un"
+   ]
+  },
+  {
+   "title": "Ranger les ustensiles côte à côte",
+   "zone": "Fond",
+   "why": "car vous vous en servez tous les jours",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Poser un range-couverts et y ranger les ustensiles"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Piles",
+   "zone": "Avant",
+   "sure": true,
+   "question": "Savez-vous lesquelles sont encore bonnes ?",
+   "suggestion": "keep",
+   "reason": "les piles vides vont dans la boîte de collecte",
+   "worth_a_look": false,
+   "care": "battery",
+   "left": 37.89,
+   "top": 65.82,
+   "width": 11.33,
+   "height": 13.18,
+   "cutout": "ding-batterien"
+  },
+  {
+   "name": "Tournevis",
+   "zone": "Milieu",
+   "sure": true,
+   "question": "En avez-vous un autre ?",
+   "suggestion": "donate",
+   "reason": "dans la cuisine, il sert rarement",
+   "worth_a_look": false,
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
+  },
+  {
+   "name": "Ruban adhésif",
+   "zone": "Milieu",
+   "sure": true,
+   "question": "Où le cherchez-vous d’abord ?",
+   "suggestion": "keep",
+   "reason": "il aura sa place avec les outils",
+   "worth_a_look": false,
+   "left": 47.56,
+   "top": 58.01,
+   "width": 11.82,
+   "height": 10.74,
+   "cutout": "ding-klebeband"
+  },
+  {
+   "name": "Stylos à bille",
+   "zone": "Avant",
+   "sure": true,
+   "question": "Écrivent-ils encore ?",
+   "suggestion": "trash",
+   "reason": "des stylos secs ne servent à rien",
+   "worth_a_look": false,
+   "left": 22.85,
+   "top": 66.8,
+   "width": 21.78,
+   "height": 25.59,
+   "cutout": "ding-stifte"
+  },
+  {
+   "name": "Clés",
+   "zone": "Milieu",
+   "sure": true,
+   "question": "Qu’est-ce qu’elles ouvrent ?",
+   "suggestion": "keep",
+   "reason": "elles auront leur crochet",
+   "worth_a_look": false,
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": ""
+  }
+ ],
+ "changes": [
+  "Les piles, les stylos et le ruban adhésif sont sortis.",
+  "Chaque chose a son compartiment."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

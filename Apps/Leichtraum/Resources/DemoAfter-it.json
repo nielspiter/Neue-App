@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Angolo della camera",
+  "kind": "bedroom",
+  "summary": "La sedia è in ordine, a terra non c’è più nulla.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "Il pavimento è libero.",
+  "Sullo scaffale i libri stanno di nuovo dritti.",
+  "Sulla sedia restano solo una camicia e un maglione, piegati."
+ ],
+ "storage_tip": "Una volta al mese, cinque minuti: una cosa entra, una esce.",
+ "encouragement": "Fatto. Goditi lo spazio!"
+}

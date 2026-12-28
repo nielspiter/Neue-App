@@ -198,6 +198,7 @@ struct BadgesPage: View {
     let onScan: () -> Void
     let onStartNext: () -> Void
     let onAfter: (Space) -> Void
+    @State private var choosesRoom = false
 
     private struct Goal: Identifiable {
         let id: String
@@ -211,9 +212,11 @@ struct BadgesPage: View {
         let dates = sessions.map(\.date)
         let best = max(Streaks.compute(dates: dates).best, Tally.gentleStreak(dates))
         var after = Goal(id: "after", done: spaces.contains { $0.isFinished })
-        if let open = spaces.first(where: { !$0.isFinished }) {
+        let open = spaces.filter { !$0.isFinished }
+        if let only = open.first {
             after.actionTitle = T("space.after")
-            after.action = { onAfter(open) }
+            // Bei mehreren offenen Räumen sagt der Mensch, zu welchem das Foto gehört.
+            after.action = { if open.count == 1 { onAfter(only) } else { choosesRoom = true } }
         }
         return [
             Goal(id: "photo", done: !spaces.isEmpty, actionTitle: T("scan.title"), action: onScan),
@@ -249,6 +252,9 @@ struct BadgesPage: View {
         }
         .subHeader(T("progress.badges"))
         .leichtPage()
+        .confirmationDialog(T("after.choose"), isPresented: $choosesRoom, titleVisibility: .visible) {
+            ForEach(spaces.filter { !$0.isFinished }) { space in Button(space.name) { onAfter(space) } }
+        }
     }
 }
 

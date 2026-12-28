@@ -12,8 +12,11 @@ struct DeclutterPlan: Codable, Equatable {
     var changes: [String]
     var storageTip: String
     var encouragement: String
+    /// Nur beim Nachher-Foto: Zeigen beide Fotos denselben Raum? Ohne Vergleich oder ohne Antwort `unclear`.
+    var sameSpace: SameSpace
 
     enum CodingKeys: String, CodingKey {
+        case sameSpace = "same_space"
         case isSpace = "is_space", photoProblem = "photo_problem", space, zones, tasks, items, changes
         case storageTip = "storage_tip", encouragement
     }
@@ -29,10 +32,29 @@ struct DeclutterPlan: Codable, Equatable {
         changes = try c.decodeIfPresent([String].self, forKey: .changes) ?? []
         storageTip = try c.decodeIfPresent(String.self, forKey: .storageTip) ?? ""
         encouragement = try c.decodeIfPresent(String.self, forKey: .encouragement) ?? ""
+        sameSpace = (try? c.decode(SameSpace.self, forKey: .sameSpace)) ?? .unclear
     }
 
     /// Brauchbar heißt: ein Raum wurde erkannt und es gibt einen Plan oder (beim Nachher-Foto) Veränderungen.
     var isUsable: Bool { isSpace && (!tasks.isEmpty || !items.isEmpty || !changes.isEmpty) }
+
+    /// Ein Nachher-Foto ist auch ohne neue Aufgaben und ohne Veränderungen brauchbar: Dann ist einfach nichts mehr zu tun.
+    func isUsable(after: Bool) -> Bool { after ? isSpace : isUsable }
+
+    /// Der Plan, wie ihn die App zeigt und speichert: Vorsicht-Regel, keine zwei gleichen Namen.
+    func prepared(_ words: CareWords? = CareGuard.words) -> DeclutterPlan {
+        var plan = self
+        plan.items = Tally.numbered(items.map { CareGuard.item($0, words) }, name: \.name, zone: \.zone)
+        plan.tasks = Tally.numbered(tasks.map { CareGuard.task($0, words) }, name: \.title, zone: \.zone)
+        var names = Set<String>()
+        plan.zones = zones.filter { names.insert($0.name).inserted }
+        if CareGuard.isTrashAdvice(storageTip, words) { plan.storageTip = "" }
+        return plan
+    }
+}
+
+enum SameSpace: String, Codable {
+    case yes, no, unclear
 }
 
 struct SpaceFacts: Codable, Equatable {
@@ -204,18 +226,22 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var isDone: Bool = false
     /// Wo das Ding im Foto liegt (`nil`, wenn unbekannt).
     var box: PhotoBox?
+    /// Braucht das Ding Vorsicht (Batterie, Medikament, Ausweis …)? Dann schlägt die App nie „Entsorgen“ vor.
+    var care: Care?
     /// Nur in den Beispielen: Name des mitgelieferten Freistellers. Er füllt `box` genau aus.
     /// Leer heißt: Vom Ding ist zu wenig zu sehen, es bleibt beim rechteckigen Ausschnitt.
     var cutout: String?
 
     var id: String { name + "|" + zone }
+    /// Was als Vorschlag dasteht. Bei Batterien, Medikamenten, Farben, Geräten und Fremdem steht statt „Behalten“ nur, wohin damit.
+    var shownSuggestion: Decision? { care?.hidesKeep == true && suggestion == .keep ? nil : suggestion }
     /// Entschieden, aber noch nicht weggebracht.
     var isWaiting: Bool { !isDone && (decision ?? .keep) != .keep }
     /// Entschieden und weg.
     var isGone: Bool { isDone && (decision ?? .keep) != .keep }
 
     enum CodingKeys: String, CodingKey {
-        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done", cutout
+        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done", cutout, care
     }
 
     init(name: String, zone: String, sure: Bool = true, question: String = "", suggestion: Decision = .keep,
@@ -238,6 +264,8 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         decision = try? c.decodeIfPresent(Decision.self, forKey: .decision)
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
         cutout = try c.decodeIfPresent(String.self, forKey: .cutout)
+        // Unbekanntes und „none“ heißt: keine Vorsicht gemeldet.
+        care = try? c.decodeIfPresent(Care.self, forKey: .care)
         box = try? PhotoBox(from: decoder)
     }
 
@@ -253,6 +281,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         try c.encodeIfPresent(decision, forKey: .decision)
         try c.encode(isDone, forKey: .isDone)
         try c.encodeIfPresent(cutout, forKey: .cutout)
+        try c.encodeIfPresent(care, forKey: .care)
         try box?.encode(to: encoder)
     }
 }
@@ -268,11 +297,13 @@ struct PlanTask: Codable, Equatable, Hashable, Identifiable {
     var isDone: Bool = false
     /// Nur in der App: selbst hinzugefügt.
     var isOwn: Bool = false
+    /// Kommt darin etwas vor, das Vorsicht braucht? Dann steht der Satz dazu bei der Aufgabe.
+    var care: Care?
 
     var id: String { title + "|" + zone }
 
     enum CodingKeys: String, CodingKey {
-        case title, zone, why, minutesMin = "minutes_min", minutesMax = "minutes_max", steps, isDone = "is_done", isOwn = "is_own"
+        case title, zone, why, minutesMin = "minutes_min", minutesMax = "minutes_max", steps, isDone = "is_done", isOwn = "is_own", care
     }
 
     init(title: String, zone: String, why: String = "", minutesMin: Int = 10, minutesMax: Int = 15, steps: [String] = [],
@@ -289,6 +320,7 @@ struct PlanTask: Codable, Equatable, Hashable, Identifiable {
         steps = try c.decodeIfPresent([String].self, forKey: .steps) ?? []
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
         isOwn = try c.decodeIfPresent(Bool.self, forKey: .isOwn) ?? false
+        care = try? c.decodeIfPresent(Care.self, forKey: .care)
         (minutesMin, minutesMax) = Tally.cleanRange(
             try c.decodeIfPresent(Int.self, forKey: .minutesMin) ?? 10,
             try c.decodeIfPresent(Int.self, forKey: .minutesMax) ?? 15
@@ -313,10 +345,13 @@ final class Space {
     var itemsData: Data?
     var tasksData: Data?
     var zonesData: Data?
+    /// Zonen, deren letzte Aufgabe gestrichen wurde, ohne dass dort etwas getan war.
+    var struckData: Data?
     @Attribute(.externalStorage) var beforePhoto: Data?
     @Attribute(.externalStorage) var afterPhoto: Data?
 
-    init(plan: DeclutterPlan, photo: Data?) {
+    init(plan raw: DeclutterPlan, photo: Data?) {
+        let plan = raw.prepared()
         name = plan.space.name
         kind = plan.space.kind
         summary = plan.space.summary
@@ -349,7 +384,16 @@ final class Space {
         set { changesData = try? JSONEncoder().encode(newValue) }
     }
 
+    var struckZones: [String] {
+        get { struckData.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [] }
+        set { struckData = try? JSONEncoder().encode(newValue) }
+    }
+
     var isFinished: Bool { finishedAt != nil }
+
+    var openTasks: Int { tasks.filter { !$0.isDone }.count }
+    /// Es gab Aufgaben und alle sind abgehakt. Ein leerer Plan ist nicht „erledigt“.
+    var isAllDone: Bool { !tasks.isEmpty && nextTask == nil }
 
     var nextTask: PlanTask? { tasks.first { !$0.isDone } }
 
@@ -359,7 +403,7 @@ final class Space {
     var letGoDone: Int { Tally.letGo(items) }
 
     /// Geschaffte Zonen: Sie verschwinden aus dem Foto.
-    var goneZones: Set<String> { Tally.goneZones(zones: zones, tasks: tasks) }
+    var goneZones: Set<String> { Tally.goneZones(zones: zones, tasks: tasks, struck: struckZones) }
 
     /// Geschaffte Zonen, die sich im Foto abdecken lassen. Leer, wenn die Lage unbekannt oder unklar ist.
     var goneAreas: [Zone] {
@@ -423,7 +467,46 @@ final class Space {
     }
 
     func toggleDone(taskID: String) {
-        tasks = tasks.map { var task = $0; if task.id == taskID { task.isDone.toggle() }; return task }
+        guard let task = tasks.first(where: { $0.id == taskID }) else { return }
+        setDone(taskID: taskID, !task.isDone)
+    }
+
+    /// Wieder offen heißt: Auch der Raum ist wieder offen. Ist alles abgehakt und das Nachher-Foto da, ist er fertig.
+    func setDone(taskID: String, _ isDone: Bool) {
+        tasks = tasks.map { var task = $0; if task.id == taskID { task.isDone = isDone }; return task }
+        if !isDone {
+            finishedAt = nil
+        } else {
+            finishIfReady()
+        }
+    }
+
+    private func finishIfReady() {
+        if isAllDone, afterPhoto != nil, finishedAt == nil { finishedAt = .now }
+    }
+
+    /// Eigene Aufgabe dazu. Dieselbe noch einmal macht die vorhandene wieder offen.
+    func add(_ task: PlanTask) {
+        tasks = Tally.merge(tasks, left: [task])
+        finishedAt = nil
+    }
+
+    /// Aufgabe streichen. Gestrichen ist nicht getan: Bleibt in der Zone nichts übrig, verschwindet sie nicht aus dem Foto.
+    func strike(taskID: String) {
+        guard let task = tasks.first(where: { $0.id == taskID }) else { return }
+        tasks = tasks.filter { $0.id != taskID }
+        if !tasks.contains(where: { $0.zone == task.zone }), !struckZones.contains(task.zone) { struckZones.append(task.zone) }
+        finishIfReady()
+    }
+
+    /// Nachher-Foto übernehmen. Fertig ist der Raum nur, wenn keine Aufgabe mehr offen ist; sonst entscheidet der Mensch.
+    /// - Parameter compared: Hat die KI beide Fotos gesehen und denselben Raum erkannt? Nur dann gelten ihre Sätze zur Veränderung.
+    func applyAfter(_ plan: DeclutterPlan, photo: Data?, compared: Bool) {
+        afterPhoto = photo
+        changes = compared ? plan.changes : []
+        if !plan.storageTip.isEmpty { storageTip = plan.storageTip }
+        tasks = Tally.merge(tasks, left: plan.tasks)
+        finishedAt = isAllDone ? .now : nil
     }
 }
 
@@ -446,9 +529,13 @@ final class FocusSession {
 /// Reine Rechenlogik (getestet).
 enum Tally {
     /// Geschafft ist eine Zone, wenn alle ihre Aufgaben erledigt sind. Sind alle Aufgaben des Raums erledigt, ist alles geschafft.
-    static func goneZones(zones: [Zone], tasks: [PlanTask]) -> Set<String> {
+    /// Zonen aus `struck` (nur gestrichen, nichts getan) bleiben stehen.
+    static func goneZones(zones: [Zone], tasks: [PlanTask], struck: [String] = []) -> Set<String> {
         guard !tasks.isEmpty else { return [] }
-        if tasks.allSatisfy(\.isDone) { return Set(zones.map(\.name)) }
+        if tasks.allSatisfy(\.isDone) {
+            let used = Set(tasks.map(\.zone))
+            return Set(zones.map(\.name).filter { used.contains($0) || !struck.contains($0) })
+        }
         return Set(zones.map(\.name).filter { name in
             let own = tasks.filter { $0.zone == name }
             return !own.isEmpty && own.allSatisfy(\.isDone)
@@ -483,6 +570,23 @@ enum Tally {
         let width = right - left
         guard width < 1, width >= 0.3 else { return nil }
         return (left, width)
+    }
+
+    /// Zwei gleiche Namen in einer Zone bekommen eine Nummer („Karton“, „Karton 2“), sonst ließe sich nur das erste entscheiden.
+    static func numbered<T>(_ list: [T], name: WritableKeyPath<T, String>, zone: KeyPath<T, String>) -> [T] {
+        var used = Set<String>()
+        let taken = Set(list.map { $0[keyPath: name] + "|" + $0[keyPath: zone] })
+        return list.map { entry in
+            var entry = entry
+            let place = "|" + entry[keyPath: zone], base = entry[keyPath: name]
+            var number = 2
+            while !used.insert(entry[keyPath: name] + place).inserted {
+                while taken.contains("\(base) \(number)" + place) { number += 1 }
+                entry[keyPath: name] = "\(base) \(number)"
+                number += 1
+            }
+            return entry
+        }
     }
 
     /// Zonen in der Reihenfolge ihrer ersten Aufgabe, danach Zonen ohne Aufgabe.

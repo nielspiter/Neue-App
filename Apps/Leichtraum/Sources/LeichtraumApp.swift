@@ -11,7 +11,9 @@ struct LeichtraumApp: App {
     @AppStorage("core.stage") private var stage = 0
 
     init() {
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: Demo.json("DemoPlan")))
+        // Texte des Kerns, Antwort der KI und Vorlesestimme in der Sprache, in der die App gerade spricht.
+        CoreText.apply(language: AppText.language)
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: ServiceGate.demoResult()))
     }
 
     var body: some Scene {
@@ -38,6 +40,7 @@ struct LeichtraumApp: App {
                     )
                 }
             }
+            .shotSize()
             // Beginnt der Fragebogen später neu, kommt auch die erste Seite wieder.
             .onChange(of: stage) { _, new in if new != 0 { welcomed = false } }
             .environment(\.paywallPage, { close in AnyView(LeichtPaywall(onClose: close)) })

@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Rincón de la habitación",
+  "kind": "bedroom",
+  "summary": "La silla está ordenada y ya no hay nada en el suelo.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "El suelo está libre.",
+  "En la estantería, los libros vuelven a estar rectos.",
+  "En la silla solo quedan una camisa y un jersey, doblados."
+ ],
+ "storage_tip": "Una vez al mes, cinco minutos: entra una cosa, sale otra.",
+ "encouragement": "Hecho. ¡Disfruta del espacio!"
+}

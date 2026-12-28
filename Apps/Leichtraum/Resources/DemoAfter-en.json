@@ -10,6 +10,7 @@
  "zones": [],
  "tasks": [],
  "items": [],
+ "same_space": "yes",
  "changes": [
   "The floor is clear.",
   "The books on the shelf stand upright again.",

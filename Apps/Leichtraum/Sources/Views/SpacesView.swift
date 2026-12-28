@@ -202,7 +202,7 @@ enum SpaceText {
     static func state(_ space: Space) -> String {
         if let date = space.finishedAt { return T("spaces.done", date.formatted(.dateTime.day().month(.abbreviated))) }
         switch space.minutesLeft {
-        case 0: return T("spaces.ready")
+        case 0: return T(space.tasks.isEmpty ? "spaces.notasks" : "spaces.ready")
         case 1: return T("spaces.left.one")
         default: return T("spaces.left", space.minutesLeft)
         }
@@ -211,7 +211,7 @@ enum SpaceText {
     static func title(_ space: Space) -> String {
         if space.isFinished { return T("space.title.done") }
         switch space.minutesLeft {
-        case 0: return T("space.title.ready")
+        case 0: return T(space.tasks.isEmpty ? "home.empty.title" : "space.title.ready")
         case 1: return T("space.title.left.one")
         default: return T("space.title.left", space.minutesLeft)
         }

@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Coin de chambre",
+  "kind": "bedroom",
+  "summary": "La chaise est rangée, il n’y a plus rien par terre.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "Le sol est dégagé.",
+  "Sur l’étagère, les livres tiennent de nouveau droit.",
+  "Sur la chaise, il ne reste qu’une chemise et un pull, pliés."
+ ],
+ "storage_tip": "Une fois par mois, cinq minutes : un objet entre, un objet sort.",
+ "encouragement": "C’est fait. Profitez de la place !"
+}

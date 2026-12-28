@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Kąt pokoju",
+  "kind": "bedroom",
+  "summary": "Krzesło jest uporządkowane, na podłodze nic już nie leży.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "Podłoga jest wolna.",
+  "Na regale książki znów stoją prosto.",
+  "Na krześle zostały tylko koszula i sweter, złożone."
+ ],
+ "storage_tip": "Raz w miesiącu pięć minut: jedna rzecz przychodzi, jedna odchodzi.",
+ "encouragement": "Zrobione. Ciesz się miejscem!"
+}

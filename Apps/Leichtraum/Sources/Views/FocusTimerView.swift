@@ -1,3 +1,4 @@
+import AudioToolbox
 import SwiftUI
 import SwiftData
 import PhotoCore
@@ -11,6 +12,8 @@ struct FocusTimerView: View {
 
     let space: Space
     let task: PlanTask
+    /// Gesetzt = dieser Block lief schon, als die App beendet wurde.
+    var run: TimerRun?
 
     @State private var total: Int = 15 * 60
     @State private var endDate: Date?
@@ -20,6 +23,10 @@ struct FocusTimerView: View {
     @State private var finished = false
     @State private var reader = StepReader()
     @State private var confirmClose = false
+    /// Beim ersten Start die Frage nach der Mitteilung.
+    @State private var asksForNotice = false
+    /// Mitteilungen sind aus: Das steht dann in der Uhr.
+    @State private var isQuiet = false
 
     private var reminderID: String { "leichtraum.timer" }
     private var isRunning: Bool { endDate != nil && !finished }
@@ -37,11 +44,15 @@ struct FocusTimerView: View {
             Button(T("timer.close.stop"), role: .destructive) { close() }
             Button(T("timer.close.stay"), role: .cancel) {}
         }
+        .alert(T("timer.ask.title"), isPresented: $asksForNotice) {
+            Button(T("timer.ask.yes")) { answer(true) }
+            Button(T("timer.ask.no"), role: .cancel) { answer(false) }
+        } message: { Text(T("timer.ask.body")) }
     }
 
     private var header: some View {
         HStack(spacing: 8) {
-            RoundButton(symbol: "xmark", label: T("common.close")) { if isRunning { confirmClose = true } else { close() } }
+            RoundButton(symbol: "xmark", label: T("common.close")) { leave() }
             Text(task.zone.isEmpty ? space.name : task.zone)
                 .font(.body.weight(.semibold)).foregroundStyle(Style.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
@@ -75,6 +86,9 @@ struct FocusTimerView: View {
                 if !typeSize.isAccessibilitySize { hintText }
                 SectionTitle(task.title).padding(.top, typeSize.isAccessibilitySize ? 0 : 20)
                 steps.padding(.top, 4)
+                if let care = task.care, !task.steps.contains(care.note) {
+                    Text(care.note).font(.body).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                }
                 if typeSize.isAccessibilitySize { hintText.padding(.top, 20) }
             }
             .padding(.horizontal, Style.gutter)
@@ -88,7 +102,8 @@ struct FocusTimerView: View {
 
     private var hint: String {
         if timeIsUp { return T("timer.up") }
-        return pausedLeft == nil ? T("timer.hint") : T("timer.paused")
+        if pausedLeft != nil { return T("timer.paused") }
+        return isQuiet ? T("timer.quiet") : T("timer.hint")
     }
 
     private var clock: some View {
@@ -106,6 +121,8 @@ struct FocusTimerView: View {
                 .onChange(of: left) { _, value in
                     if value == 0 && isRunning && !timeIsUp {
                         Haptics.success()
+                        // Bei offener App zeigt das iPhone keine Mitteilung, darum ein leiser Ton (stumm, wenn das iPhone stumm ist).
+                        AudioServicesPlaySystemSound(1057)
                         timeIsUp = true
                     }
                 }
@@ -120,6 +137,7 @@ struct FocusTimerView: View {
                 Button {
                     Haptics.tick()
                     if isOn { checked.remove(index) } else { checked.insert(index) }
+                    keepRun()
                 } label: {
                     HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                         CheckCircle(isOn: isOn).padding(.top, typeSize.isAccessibilitySize ? 16 : 0)
@@ -142,7 +160,7 @@ struct FocusTimerView: View {
     private var doneView: some View {
         VStack(alignment: .leading, spacing: 10) {
             PageTitle(text: space.goneZones.contains(task.zone) ? T("after.finished", task.zone) : T("timer.done.title"))
-            Text(space.nextTask == nil ? T("timer.done.after") : T("timer.done.sub"))
+            Text(space.nextTask != nil ? T("timer.done.sub") : T(space.isFinished ? "timer.done.all" : "timer.done.after"))
                 .font(.body).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let next = space.nextTask {
@@ -179,7 +197,7 @@ struct FocusTimerView: View {
             let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             pair {
                 if timeIsUp {
-                    Button(T("timer.notyet")) { noteSession(); close() }.buttonStyle(.soft)
+                    Button(T("timer.notyet")) { leave() }.buttonStyle(.soft)
                 } else {
                     Button(pausedLeft == nil ? T("timer.pause") : T("timer.resume")) { togglePause() }.buttonStyle(.soft)
                 }
@@ -190,6 +208,14 @@ struct FocusTimerView: View {
 
     private func prepare() {
         total = max(1, min(task.timerMinutes, AppRecipe.sessionMinutes)) * 60
+        if let run, endDate == nil {
+            total = run.total
+            endDate = run.end
+            pausedLeft = run.pausedLeft
+            checked = Set(run.checked)
+            timeIsUp = run.left(at: .now) == 0
+            Task { isQuiet = await Reminders.promise() != .sure }
+        }
         #if DEBUG
         // Nur für Bildschirmfotos: Uhr steht bei 6:24, der erste Schritt ist abgehakt.
         if UserDefaults.standard.bool(forKey: "shotRunning") {
@@ -208,7 +234,20 @@ struct FocusTimerView: View {
         return max(0, Int(endDate.timeIntervalSince(now).rounded(.up)))
     }
 
+    /// Schließen: Ist die Zeit schon um, zählt sie; läuft sie noch, fragt die App.
+    private func leave() {
+        if timeIsUp, !finished {
+            noteSession()
+            close()
+        } else if isRunning {
+            confirmClose = true
+        } else {
+            close()
+        }
+    }
+
     private func close() {
+        TimerRun.clear()
         Reminders.cancel([reminderID])
         reader.stop()
         dismiss()
@@ -216,9 +255,45 @@ struct FocusTimerView: View {
 
     private func start() {
         Haptics.tap()
+        Task { @MainActor in
+            let asked = UserDefaults.standard.bool(forKey: TimerNotice.askedKey)
+            switch TimerNotice.next(await Reminders.promise(), askedBefore: asked) {
+            case .ask: asksForNotice = true
+            case .sure: begin(quiet: false)
+            case .quiet: begin(quiet: true)
+            }
+        }
+    }
+
+    /// Antwort auf unsere Frage. Erst bei „Ja“ fragt das iPhone selbst.
+    private func answer(_ wants: Bool) {
+        UserDefaults.standard.set(true, forKey: TimerNotice.askedKey)
+        Task { @MainActor in
+            let allowed = wants ? await Reminders.requestPermission() : false
+            begin(quiet: !allowed)
+        }
+    }
+
+    private func begin(quiet: Bool) {
+        guard endDate == nil else { return }
+        isQuiet = quiet
         let end = Date.now.addingTimeInterval(TimeInterval(total))
         endDate = end
+        keepRun()
+        remind(at: end)
+    }
+
+    private func remind(at end: Date) {
         Task { await Reminders.scheduleOnce(id: reminderID, at: end, title: "Leichtraum", body: T("timer.rem")) }
+    }
+
+    /// Stand sichern, damit der Block weitergeht, wenn das iPhone die App zwischendurch beendet.
+    private func keepRun() {
+        guard let endDate, !finished else { return }
+        var run = TimerRun(space: space, task: task, total: total, end: endDate)
+        run.pausedLeft = pausedLeft
+        run.checked = checked.sorted()
+        run.save()
     }
 
     private func togglePause() {
@@ -227,17 +302,17 @@ struct FocusTimerView: View {
             let end = Date.now.addingTimeInterval(TimeInterval(left))
             endDate = end
             pausedLeft = nil
-            Task { await Reminders.scheduleOnce(id: reminderID, at: end, title: "Leichtraum", body: T("timer.rem")) }
+            remind(at: end)
         } else {
             pausedLeft = secondsLeft(at: .now)
             Reminders.cancel([reminderID])
         }
+        keepRun()
     }
 
     /// Die gelaufene Zeit zählt, auch wenn die Aufgabe noch nicht fertig ist.
     private func noteSession() {
-        let spent = total - secondsLeft(at: .now)
-        let minutes = max(1, Int((Double(spent) / 60).rounded()))
+        let minutes = TimerRun.minutes(total: total, left: secondsLeft(at: .now))
         context.insert(FocusSession(minutes: minutes, spaceName: space.name, taskTitle: task.title))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
@@ -246,6 +321,7 @@ struct FocusTimerView: View {
     /// Aufgabe geschafft. Ohne Uhr („Schon erledigt“) zählt keine Zeit.
     private func complete(countsAsSession: Bool = true) {
         guard !finished else { return }
+        TimerRun.clear()
         Reminders.cancel([reminderID])
         reader.stop()
         if countsAsSession { noteSession() }
@@ -257,6 +333,6 @@ struct FocusTimerView: View {
     }
 
     private func markDone() {
-        space.tasks = space.tasks.map { var item = $0; if item.id == task.id { item.isDone = true }; return item }
+        space.setDone(taskID: task.id, true)
     }
 }

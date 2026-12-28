@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Kamerhoek",
+  "kind": "bedroom",
+  "summary": "De stoel is opgeruimd, er ligt niets meer op de vloer.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "De vloer is vrij.",
+  "In het rek staan de boeken weer rechtop.",
+  "Op de stoel liggen alleen nog een overhemd en een trui, gevouwen."
+ ],
+ "storage_tip": "Eén keer per maand vijf minuten: één ding erin, één ding eruit.",
+ "encouragement": "Klaar. Geniet van de ruimte!"
+}

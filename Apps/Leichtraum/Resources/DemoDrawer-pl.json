@@ -1,0 +1,149 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Szuflada w kuchni",
+  "kind": "kitchen",
+  "summary": "Pełna szuflada w kuchni: przybory, a między nimi baterie, taśma klejąca, długopisy i klucze.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Tył",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Środek",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Przód",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Wyjąć baterie i długopisy",
+   "zone": "Przód",
+   "why": "bo z przodu najszybciej zrobi się miejsce",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Sprawdzić baterie, zużyte do pudełka na zbiórkę",
+    "Zanieść długopisy do gabinetu"
+   ]
+  },
+  {
+   "title": "Przejrzeć drobiazgi pośrodku",
+   "zone": "Środek",
+   "why": "bo wtedy łatwo znajdziesz każdą rzecz",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Rozłożyć wszystko na ściereczce",
+    "Obejrzeć każdą rzecz po kolei"
+   ]
+  },
+  {
+   "title": "Ułożyć przybory obok siebie",
+   "zone": "Tył",
+   "why": "bo używasz ich codziennie",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Włożyć wkład i posortować w nim przybory"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Baterie",
+   "zone": "Przód",
+   "sure": true,
+   "question": "Czy wiesz, które jeszcze działają?",
+   "suggestion": "keep",
+   "reason": "zużyte baterie trafiają do pudełka na zbiórkę",
+   "worth_a_look": false,
+   "care": "battery",
+   "left": 37.89,
+   "top": 65.82,
+   "width": 11.33,
+   "height": 13.18,
+   "cutout": "ding-batterien"
+  },
+  {
+   "name": "Śrubokręt",
+   "zone": "Środek",
+   "sure": true,
+   "question": "Czy masz jeszcze inny?",
+   "suggestion": "donate",
+   "reason": "w kuchni rzadko się przydaje",
+   "worth_a_look": false,
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
+  },
+  {
+   "name": "Taśma klejąca",
+   "zone": "Środek",
+   "sure": true,
+   "question": "Gdzie szukasz jej najpierw?",
+   "suggestion": "keep",
+   "reason": "dostanie miejsce przy narzędziach",
+   "worth_a_look": false,
+   "left": 47.56,
+   "top": 58.01,
+   "width": 11.82,
+   "height": 10.74,
+   "cutout": "ding-klebeband"
+  },
+  {
+   "name": "Długopisy",
+   "zone": "Przód",
+   "sure": true,
+   "question": "Czy jeszcze piszą?",
+   "suggestion": "trash",
+   "reason": "wyschnięte długopisy nie są potrzebne",
+   "worth_a_look": false,
+   "left": 22.85,
+   "top": 66.8,
+   "width": 21.78,
+   "height": 25.59,
+   "cutout": "ding-stifte"
+  },
+  {
+   "name": "Klucze",
+   "zone": "Środek",
+   "sure": true,
+   "question": "Co otwierają?",
+   "suggestion": "keep",
+   "reason": "dostaną swój haczyk",
+   "worth_a_look": false,
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": ""
+  }
+ ],
+ "changes": [
+  "Baterie, długopisy i taśma są już wyjęte.",
+  "Każda rzecz ma swoją przegródkę."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

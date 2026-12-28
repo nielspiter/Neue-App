@@ -34,6 +34,92 @@ g5-raeume-gross -shotStage 2 -seedDemo YES -startTab spaces -UIPreferredContentS
 g9-stapel-gross -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g11-losgelassen-gross -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g12-ich-gross -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Neu: ohne Auswertung, Frage nach demselben Raum, Vorsicht-Satz, leerer Plan, behaltene Dinge, Mitteilungen aus.
+13-keine-auswertung -shotStage 2 -shotNoService YES
+14-selber-raum -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -shotSameRoom YES
+15-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES
+16-heute-ohne-aufgaben -shotStage 2 -seedDemo YES -shotNoTasks YES
+16b-raum-ohne-aufgaben -shotStage 2 -seedDemo YES -shotNoTasks YES -startTab spaces -shotSpace open
+17-ich-was-bleibt -shotStage 2 -seedDemo YES -shotKeep YES -startTab profile
+18-ich-mitteilungen-aus -shotStage 2 -seedDemo YES -shotDenied YES -startTab profile
+19-nachher-aufgabe-offen -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -shotOpenTask YES
+# Größte Schrift: was oben noch fehlt.
+g1b-frage-zeit-gross -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5b-raum-offen-gross -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5c-raum-fertig-gross -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g10-nachher-gross -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g13-keine-auswertung-gross -shotStage 2 -shotNoService YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g14-selber-raum-gross -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -shotSameRoom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g15-batterien-gross -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g16-ohne-aufgaben-gross -shotStage 2 -seedDemo YES -shotNoTasks YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Kleines iPhone (375 mal 667 im großen Gerät) und kleinste Schrift.
+k1-einstieg-klein -shotStage 0 -leichtraum.welcomed NO -shotBreite 375
+k1b-frage-klein -shotStage 0 -leichtraum.welcomed YES -shotBreite 375
+k1d-ablauf-klein -shotStage 1 -shotBreite 375
+k2-heute-klein -shotStage 2 -seedDemo YES -shotBreite 375
+k5-raeume-klein -shotStage 2 -seedDemo YES -startTab spaces -shotBreite 375
+k9-stapel-klein -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES -shotBreite 375
+k11-losgelassen-klein -shotStage 2 -seedDemo YES -startTab progress -shotBreite 375
+k12-ich-klein -shotStage 2 -seedDemo YES -startTab profile -shotBreite 375
+k2s-heute-kleinste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+k4s-plan-kleinste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXS
+# Die übrigen sieben Sprachen, je mit eigenem Land.
+s-en-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (en) -AppleLocale en_GB
+s-en-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (en) -AppleLocale en_GB
+s-en-heute -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_GB
+s-en-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_GB
+s-en-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (en) -AppleLocale en_GB
+s-en-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (en) -AppleLocale en_GB
+s-en-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (en) -AppleLocale en_GB
+s-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_GB
+s-fr-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-heute -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+s-es-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (es) -AppleLocale es_ES
+s-es-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (es) -AppleLocale es_ES
+s-es-heute -shotStage 2 -seedDemo YES -AppleLanguages (es) -AppleLocale es_ES
+s-es-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES
+s-es-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (es) -AppleLocale es_ES
+s-es-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (es) -AppleLocale es_ES
+s-es-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (es) -AppleLocale es_ES
+s-es-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (es) -AppleLocale es_ES
+s-it-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (it) -AppleLocale it_IT
+s-it-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (it) -AppleLocale it_IT
+s-it-heute -shotStage 2 -seedDemo YES -AppleLanguages (it) -AppleLocale it_IT
+s-it-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT
+s-it-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (it) -AppleLocale it_IT
+s-it-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (it) -AppleLocale it_IT
+s-it-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (it) -AppleLocale it_IT
+s-it-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (it) -AppleLocale it_IT
+s-pt-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-heute -shotStage 2 -seedDemo YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-pt-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pt) -AppleLocale pt_PT
+s-nl-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-heute -shotStage 2 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (nl) -AppleLocale nl_NL
+s-pl-einstieg -shotStage 0 -leichtraum.welcomed NO -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-frage-zeit -shotStage 0 -leichtraum.welcomed YES -shotQuestion 1 -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-heute -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-plan -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-batterien -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES -AppleLanguages (pl) -AppleLocale pl_PL
+s-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08-heute-dunkel -shotStage 2 -seedDemo YES
 d1-einstieg-dunkel -shotStage 0 -leichtraum.welcomed NO
@@ -43,3 +129,13 @@ d5-raeume-dunkel -shotStage 2 -seedDemo YES -startTab spaces
 d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 d9-stapel-dunkel -shotStage 2 -seedDemo YES -startTab spaces -shotItem YES
 d12-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES
+d1b-frage-dunkel -shotStage 0 -leichtraum.welcomed YES
+d1d-ablauf-dunkel -shotStage 1
+d5b-raum-offen-dunkel -shotStage 2 -seedDemo YES -startTab spaces -shotSpace open
+d5c-raum-fertig-dunkel -shotStage 2 -seedDemo YES -startTab spaces -shotSpace done
+d10-nachher-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES
+d11-losgelassen-dunkel -shotStage 2 -seedDemo YES -startTab progress
+d13-keine-auswertung-dunkel -shotStage 2 -shotNoService YES
+d14-selber-raum-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES -shotSameRoom YES
+d15-batterien-dunkel -shotStage 2 -seedDemo YES -shotCare YES -startTab spaces -shotItem YES
+d16-ohne-aufgaben-dunkel -shotStage 2 -seedDemo YES -shotNoTasks YES

@@ -12,6 +12,11 @@ struct MeView: View {
     @AppStorage("leichtraum.reminderHour") private var hour = 18
     @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openURL) private var openURL
+    @State private var confirmRedo = false
+    /// Das iPhone erlaubt keine Mitteilungen: Grund und Weg stehen unter dem Schalter.
+    @State private var isDenied = false
+    @State private var keeps = AppRecipe.alwaysKeep.count
 
     private var afterPhoto: UIImage? {
         spaces.first { $0.isFinished && $0.afterPhoto != nil }.flatMap { PhotoStore.image($0.afterPhoto) }
@@ -40,6 +45,18 @@ struct MeView: View {
             }
             .leichtPage()
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear { keeps = AppRecipe.alwaysKeep.count }
+            .task {
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "shotDenied") { isDenied = true }
+                #endif
+                // Der Schalter ist an, das iPhone lässt aber nichts durch: auch das sagt die App.
+                if reminder, await Reminders.promise() == .none { isDenied = true }
+            }
+        }
+        .confirmationDialog(T("profile.redo.confirm"), isPresented: $confirmRedo, titleVisibility: .visible) {
+            Button(T("profile.redo")) { OnboardingStore.reset() }
+            Button(T("task.add.cancel"), role: .cancel) {}
         }
     }
 
@@ -61,6 +78,12 @@ struct MeView: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             reminderRow
+            if isDenied {
+                Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: {
+                    ValueRow(title: T("rem.settings"), detail: T("rem.denied"), symbol: "arrow.up.right")
+                }
+                .buttonStyle(.plain)
+            }
             Hairline()
             if core.purchases.hasAccess {
                 NavigationLink { settings } label: { ValueRow(title: T("me.premium"), value: T("me.premium.active")) }.buttonStyle(.plain)
@@ -71,7 +94,11 @@ struct MeView: View {
                 .buttonStyle(.plain)
             }
             Hairline()
-            Button { OnboardingStore.reset() } label: { ValueRow(title: T("profile.redo")) }.buttonStyle(.plain)
+            if keeps > 0 {
+                NavigationLink { KeepListPage() } label: { ValueRow(title: T("me.keep.title"), value: "\(keeps)") }.buttonStyle(.plain)
+                Hairline()
+            }
+            Button { confirmRedo = true } label: { ValueRow(title: T("profile.redo")) }.buttonStyle(.plain)
             Hairline()
             NavigationLink { settings } label: { ValueRow(title: T("me.privacy"), detail: T("me.privacy.d")) }.buttonStyle(.plain)
         }
@@ -148,13 +175,14 @@ struct MeView: View {
 
     private func reschedule() {
         Task { @MainActor in
-            Reminders.cancel(["leichtraum.daily"])
-            guard reminder else { return }
+            isDenied = false
+            guard reminder else { Reminders.cancel([DailyReminder.id]); return }
             if await Reminders.requestPermission() {
-                await Reminders.scheduleDaily(id: "leichtraum.daily", hour: hour, minute: 0, title: "Leichtraum",
-                                              body: T("rem.daily", AppRecipe.goalText(OnboardingStore.load()["goal"])))
+                await DailyReminder.sync(DailyReminder.Key(isOn: true, hour: hour, goal: OnboardingStore.load()["goal"],
+                                                           hasTask: DailyReminder.hasTask(spaces)))
             } else {
                 reminder = false
+                isDenied = true
             }
         }
     }
@@ -187,7 +215,9 @@ struct MeView: View {
         hour = 18
         AppRecipe.alwaysKeep = []
         UserDefaults.standard.set(0, forKey: AppRecipe.limitKey)
-        Reminders.cancel(["leichtraum.daily", "leichtraum.timer"])
+        UserDefaults.standard.removeObject(forKey: TimerNotice.askedKey)
+        TimerRun.clear()
+        Reminders.cancel([DailyReminder.id, "leichtraum.timer"])
     }
 }
 

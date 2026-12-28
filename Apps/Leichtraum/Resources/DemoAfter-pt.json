@@ -1,0 +1,21 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Canto do quarto",
+  "kind": "bedroom",
+  "summary": "A cadeira está arrumada, já não há nada no chão.",
+  "hidden_note": ""
+ },
+ "zones": [],
+ "tasks": [],
+ "items": [],
+ "same_space": "yes",
+ "changes": [
+  "O chão está livre.",
+  "Na estante, os livros voltaram a ficar direitos.",
+  "Na cadeira só ficaram uma camisa e uma camisola, dobradas."
+ ],
+ "storage_tip": "Uma vez por mês, cinco minutos: entra uma coisa, sai outra.",
+ "encouragement": "Está feito. Aproveite o espaço!"
+}

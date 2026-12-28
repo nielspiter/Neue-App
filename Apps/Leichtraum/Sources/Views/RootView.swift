@@ -7,6 +7,8 @@ struct TimerJob: Identifiable {
     let id = UUID()
     let space: Space
     let task: PlanTask
+    /// Gesetzt = ein Block, der schon lief, als die App beendet wurde.
+    var run: TimerRun?
 }
 
 struct RootView: View {
@@ -14,6 +16,8 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Query(sort: \Space.createdAt, order: .reverse) private var spaces: [Space]
+    @AppStorage("leichtraum.reminder") private var reminder = false
+    @AppStorage("leichtraum.reminderHour") private var reminderHour = 18
     @State private var tab = "home"
     @State private var showScan = false
     /// Gesetzt = die Kamera nimmt das Nachher-Foto dieses Raums auf.
@@ -21,6 +25,11 @@ struct RootView: View {
     @State private var job: TimerJob?
     /// Block, der beginnt, sobald die Kamera zu ist.
     @State private var pendingJob: TimerJob?
+    /// Nachher-Foto aufgenommen: Jetzt gehen beide Fotos zusammen in die Auswertung.
+    @State private var shots = AfterShots()
+    @State private var showsNoService = false
+    /// Raum, dessen vorhandenes Nachher-Foto ersetzt werden soll.
+    @State private var replacing: Space?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,30 +57,28 @@ struct RootView: View {
             let seed = ScreenshotSeed.run(context: context, badges: badges, core: core)
             if let start = seed.tab { tab = start }
             if let space = seed.timer { startTimer(space) }
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "shotNoService") { showsNoService = true }
+            if UserDefaults.standard.object(forKey: "shotStage") != nil { return }
+            #endif
+            resumeTimer()
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             afterFor = nil
+            shots.images = []
             if let pendingJob { job = pendingJob; self.pendingJob = nil }
         }) {
-            let target = afterFor
-            ScanFlowView<DeclutterPlan, PlanResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), after: target),
-                // Unbrauchbare Fotos und Nachher-Fotos kosten kein Gratis-Foto.
-                countsAsScan: { target == nil && $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                PlanResultView(image: scan.image, plan: scan.output, isDemo: scan.isDemo, afterFor: target,
-                               onRetake: scan.retake, onDone: { exit in
-                    switch exit {
-                    case .close: break
-                    case .openSpace: tab = "spaces"
-                    case .startSession(let space): pendingJob = nextJob(space); tab = "home"
-                    }
-                    scan.close()
-                })
-            }
+            scanFlow(afterFor)
         }
-        .fullScreenCover(item: $job) { FocusTimerView(space: $0.space, task: $0.task) }
+        .fullScreenCover(item: $job) { FocusTimerView(space: $0.space, task: $0.task, run: $0.run) }
+        .fullScreenCover(isPresented: $showsNoService) { NoServicePage().tint(Style.ink) }
+        .confirmationDialog(T("after.replace.title", replacing?.name ?? ""), isPresented: Binding(get: { replacing != nil }, set: { if !$0 { replacing = nil } }),
+                            titleVisibility: .visible, presenting: replacing) { space in
+            Button(T("space.after.again")) { openCamera(after: space) }
+            Button(T("task.add.cancel"), role: .cancel) {}
+        }
+        // Neues „Warum“, neue oder erledigte Aufgaben: Die tägliche Erinnerung bekommt den passenden Text.
+        .task(id: reminderKey) { await DailyReminder.sync(reminderKey) }
         .reviewPrompt(core: core, isBusy: showScan || job != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -91,11 +98,76 @@ struct RootView: View {
     // Die Zustimmung zur KI-Auswertung zeigt der Kern vor dem ersten Foto.
     private func newScan() { openCamera(after: nil) }
 
-    private func afterScan(_ space: Space) { openCamera(after: space) }
+    private func afterScan(_ space: Space) {
+        // Ein vorhandenes Nachher-Foto wird nie ungefragt ersetzt.
+        if space.afterPhoto != nil { replacing = space } else { openCamera(after: space) }
+    }
 
     private func openCamera(after space: Space?) {
+        guard ServiceGate.isOpen(core.config.proxy) else { showsNoService = true; return }
+        shots.images = []
         afterFor = space
         showScan = true
+    }
+
+    /// Ein neues Foto läuft wie im Kern. Ein Nachher-Foto läuft in zwei Schritten: Kamera, dann beide Fotos zusammen auswerten.
+    @ViewBuilder private func scanFlow(_ target: Space?) -> some View {
+        let config = AppRecipe.scanConfig(answers: OnboardingStore.load(), after: target)
+        if let target, let before = PhotoStore.sharp(target.beforePhoto) {
+            if shots.images.isEmpty {
+                ScanFlowView<DeclutterPlan, PlanResultView>(
+                    config: config,
+                    countsAsScan: { _ in false },
+                    // Die Auswertung mit nur einem Foto wird angehalten, bevor sie beginnt; gleich danach gehen beide Fotos los.
+                    handOff: { pending in
+                        pending.cancel()
+                        shots.images = AfterShots.pair(after: pending.images, before: before)
+                    },
+                    onClose: { if shots.images.isEmpty { showScan = false } }
+                ) { result($0, target) }
+            } else {
+                ScanFlowView<DeclutterPlan, PlanResultView>(
+                    config: Self.checked(config), presetImages: shots.images,
+                    countsAsScan: { _ in false }, onClose: { showScan = false }
+                ) { result($0, target) }
+            }
+        } else {
+            ScanFlowView<DeclutterPlan, PlanResultView>(
+                config: config,
+                // Unbrauchbare Fotos und Nachher-Fotos kosten kein Gratis-Foto.
+                countsAsScan: { target == nil && $0.isUsable },
+                onClose: { showScan = false }
+            ) { result($0, target) }
+        }
+    }
+
+    /// Das Nachher-Foto ist schon geprüft, das Vorher-Foto wurde damals angenommen.
+    private static func checked(_ config: ScanFlowConfig) -> ScanFlowConfig {
+        var config = config
+        config.checksPhotoQuality = false
+        return config
+    }
+
+    private func result(_ scan: ScanResult<DeclutterPlan>, _ target: Space?) -> PlanResultView {
+        PlanResultView(image: scan.image, plan: scan.output, isDemo: scan.isDemo, photos: scan.images.count, afterFor: target,
+                       onRetake: { if shots.images.isEmpty { scan.retake() } else { shots.images = [] } }, onDone: { exit in
+            switch exit {
+            case .close: break
+            case .openSpace: tab = "spaces"
+            case .startSession(let space): pendingJob = nextJob(space); tab = "home"
+            }
+            scan.close()
+        })
+    }
+
+    private var reminderKey: DailyReminder.Key {
+        DailyReminder.Key(isOn: reminder, hour: reminderHour, goal: OnboardingStore.load()["goal"], hasTask: DailyReminder.hasTask(spaces))
+    }
+
+    /// Lief beim Beenden der App ein Block, geht er weiter.
+    private func resumeTimer() {
+        guard job == nil, let run = TimerRun.load() else { return }
+        if let found = run.find(in: spaces) { job = TimerJob(space: found.space, task: found.task, run: run) } else { TimerRun.clear() }
     }
 
     private func nextJob(_ space: Space) -> TimerJob? {

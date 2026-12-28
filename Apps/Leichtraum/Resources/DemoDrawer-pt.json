@@ -1,0 +1,149 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Gaveta da cozinha",
+  "kind": "kitchen",
+  "summary": "Uma gaveta da cozinha cheia: utensílios e, pelo meio, pilhas, fita-cola, canetas e chaves.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Fundo",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Meio",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Frente",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Tirar as pilhas e as canetas",
+   "zone": "Frente",
+   "why": "porque à frente se ganha espaço mais depressa",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Testar as pilhas e pôr as gastas na caixa de recolha",
+    "Levar as canetas para o escritório"
+   ]
+  },
+  {
+   "title": "Rever as miudezas do meio",
+   "zone": "Meio",
+   "why": "porque assim volta a encontrar cada coisa",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Pôr tudo em cima de um pano",
+    "Ver peça a peça"
+   ]
+  },
+  {
+   "title": "Arrumar os utensílios lado a lado",
+   "zone": "Fundo",
+   "why": "porque os usa todos os dias",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Pôr um organizador e arrumar lá os utensílios"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Pilhas",
+   "zone": "Frente",
+   "sure": true,
+   "question": "Sabe quais ainda funcionam?",
+   "suggestion": "keep",
+   "reason": "as pilhas gastas vão para a caixa de recolha",
+   "worth_a_look": false,
+   "care": "battery",
+   "left": 37.89,
+   "top": 65.82,
+   "width": 11.33,
+   "height": 13.18,
+   "cutout": "ding-batterien"
+  },
+  {
+   "name": "Chave de fendas",
+   "zone": "Meio",
+   "sure": true,
+   "question": "Tem outra?",
+   "suggestion": "donate",
+   "reason": "na cozinha usa-se pouco",
+   "worth_a_look": false,
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
+  },
+  {
+   "name": "Fita-cola",
+   "zone": "Meio",
+   "sure": true,
+   "question": "Onde a procura primeiro?",
+   "suggestion": "keep",
+   "reason": "terá um lugar junto das ferramentas",
+   "worth_a_look": false,
+   "left": 47.56,
+   "top": 58.01,
+   "width": 11.82,
+   "height": 10.74,
+   "cutout": "ding-klebeband"
+  },
+  {
+   "name": "Esferográficas",
+   "zone": "Frente",
+   "sure": true,
+   "question": "Ainda escrevem?",
+   "suggestion": "trash",
+   "reason": "canetas secas não servem",
+   "worth_a_look": false,
+   "left": 22.85,
+   "top": 66.8,
+   "width": 21.78,
+   "height": 25.59,
+   "cutout": "ding-stifte"
+  },
+  {
+   "name": "Chaves",
+   "zone": "Meio",
+   "sure": true,
+   "question": "O que abrem?",
+   "suggestion": "keep",
+   "reason": "terão um gancho próprio",
+   "worth_a_look": false,
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": ""
+  }
+ ],
+ "changes": [
+  "As pilhas, as canetas e a fita-cola já saíram.",
+  "Cada coisa tem o seu compartimento."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

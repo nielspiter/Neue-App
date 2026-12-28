@@ -1,0 +1,149 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Cassetto della cucina",
+  "kind": "kitchen",
+  "summary": "Un cassetto della cucina pieno: utensili e, in mezzo, pile, nastro adesivo, penne e chiavi.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "In fondo",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Centro",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Davanti",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Togliere pile e penne",
+   "zone": "Davanti",
+   "why": "perché davanti si fa spazio prima",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Provare le pile, mettere quelle scariche nella scatola di raccolta",
+    "Portare le penne nello studio"
+   ]
+  },
+  {
+   "title": "Guardare le piccole cose al centro",
+   "zone": "Centro",
+   "why": "perché così ritrovi ogni cosa",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Mettere tutto su un panno",
+    "Guardare pezzo per pezzo"
+   ]
+  },
+  {
+   "title": "Sistemare gli utensili uno accanto all’altro",
+   "zone": "In fondo",
+   "why": "perché li usi ogni giorno",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Mettere un divisorio e sistemarci gli utensili"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Pile",
+   "zone": "Davanti",
+   "sure": true,
+   "question": "Sai quali sono ancora cariche?",
+   "suggestion": "keep",
+   "reason": "le pile scariche vanno nella scatola di raccolta",
+   "worth_a_look": false,
+   "care": "battery",
+   "left": 37.89,
+   "top": 65.82,
+   "width": 11.33,
+   "height": 13.18,
+   "cutout": "ding-batterien"
+  },
+  {
+   "name": "Cacciavite",
+   "zone": "Centro",
+   "sure": true,
+   "question": "Ne hai un altro?",
+   "suggestion": "donate",
+   "reason": "in cucina ti serve di rado",
+   "worth_a_look": false,
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
+  },
+  {
+   "name": "Nastro adesivo",
+   "zone": "Centro",
+   "sure": true,
+   "question": "Dove lo cerchi per primo?",
+   "suggestion": "keep",
+   "reason": "avrà un posto con gli attrezzi",
+   "worth_a_look": false,
+   "left": 47.56,
+   "top": 58.01,
+   "width": 11.82,
+   "height": 10.74,
+   "cutout": "ding-klebeband"
+  },
+  {
+   "name": "Penne a sfera",
+   "zone": "Davanti",
+   "sure": true,
+   "question": "Scrivono ancora?",
+   "suggestion": "trash",
+   "reason": "le penne secche non ti servono",
+   "worth_a_look": false,
+   "left": 22.85,
+   "top": 66.8,
+   "width": 21.78,
+   "height": 25.59,
+   "cutout": "ding-stifte"
+  },
+  {
+   "name": "Chiavi",
+   "zone": "Centro",
+   "sure": true,
+   "question": "Che cosa aprono?",
+   "suggestion": "keep",
+   "reason": "avranno un gancio fisso",
+   "worth_a_look": false,
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": ""
+  }
+ ],
+ "changes": [
+  "Pile, penne e nastro adesivo sono fuori.",
+  "Ogni cosa ha il suo scomparto."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

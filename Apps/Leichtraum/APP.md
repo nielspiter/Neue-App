@@ -27,7 +27,9 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 - Ehrlich: „nicht sicher erkannt“ je Ding, Hinweis, wenn geschlossene Schränke nicht zu sehen sind; schlechte Fotos werden mit Tipp abgelehnt und zählen nicht.
 - Blöcke mit Uhr, Schritten zum Abhaken und Erinnerung; ist die Zeit um, fragt die App, ob die Aufgabe geschafft ist; Serie mit erlaubtem Pausentag, nie beschämend.
 - Dinge erscheinen freigestellt. Das rechnet das iPhone selbst (Vision), dafür wird nichts übertragen; ohne saubere Kontur bleibt der Fotoausschnitt.
-- Vorher/Nachher mit Schieberegler und den Veränderungen in Worten; Abschluss-Bildschirm je fertigem Raum.
+- Vorher/Nachher mit Schieberegler. Die KI bekommt beide Fotos; Veränderungen nennt die App nur, wenn die KI denselben Raum sicher erkennt, sonst fragt sie.
+  „Geschafft“ ist ein Raum nur, wenn alle Aufgaben abgehakt sind oder der Mensch es sagt.
+- Vorsicht: Batterien, Medikamente, Farben, Geräte, Datenträger, Papiere, Erinnerungen und Fremdes schlägt die App nie zum Entsorgen vor, sondern sagt, wohin damit.
 - Liste der Stapel je Raum und Liste aller losgelassenen Dinge zum Teilen, immer frei.
 
 ## Abgrenzung
@@ -44,11 +46,13 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 
 ## Fotos vor dem Store
 Die Beispielbilder (Zimmerecke und Küchenschublade, je vorher und nachher) sind seit dem 25.12.2026 mit KI erzeugt und als „Beispiel“
-beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) samt Umriss (`outline`, `label`) und Streifen (`band`) und die Schnitte in
+beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je Sprache, acht Dateien) samt Umriss (`outline`, `label`) und Streifen (`band`) und die Schnitte in
 `Welcome.swift` neu.
 
 ## Offene Punkte
-- Vermittler `declutter` Fassung 2 veröffentlichen und die Lage der Zonen an 20 echten Fotos prüfen.
+- Vermittler `declutter` Fassung 3 veröffentlichen, **bevor** ein neuer Bau hochgeladen wird (Vergleich mit zwei Fotos, Vorsicht-Regel, acht Sprachen). Danach Lage der Zonen und den Vergleich an 20 echten Fotos prüfen.
+- Store-Texte, App-Texte und Hilfeseiten in FR, ES, IT, PT, NL und PL von Muttersprachlern gegenlesen lassen (`docs/store-texte-sprachen.md`).
+- Quellen der Vorsicht-Sätze im Original nachlesen (bisher nur Suchauszüge, siehe unten).
 - Name, Anschrift und Support-E-Mail in `docs/leichtraum/privacy.html` und `support.html` (Niels).
 - Markenprüfung des Namens (Niels).
 
@@ -63,12 +67,36 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden, erst nach der Zustim
 | Feld | Wann | Inhalt |
 | --- | --- | --- |
 | Foto | jede Auswertung | verkleinertes JPEG, ohne Ortsangaben |
-| Beschreibung | nur wenn eingetippt | freier Text zum Raum |
+| Vorher-Foto | nur beim Nachher-Foto | zweites Bild derselben Anfrage, verkleinertes JPEG; das Nachher-Foto ist das erste |
+| `description` | nur wenn eingetippt | freier Text zum Raum, höchstens 300 Zeichen kommen bei der KI an |
 | `session_minutes` | jede Auswertung | gewählte Blocklänge (5, 15 oder 60) |
 | `goal` | wenn im Fragebogen gewählt | Ziel (space, calm, moving, time, guests) |
-| `always_keep` | wenn vorhanden | Namen von Dingen, die der Mensch gegen den Vorschlag behalten hat (höchstens 30) |
+| `always_keep` | wenn vorhanden | Namen von Dingen, die der Mensch gegen den Vorschlag behalten hat, die neuesten zuerst, zusammen höchstens 300 Zeichen; einsehbar und löschbar unter „Ich“, „Was immer bleibt“ |
+| Sprache und Land | jede Auswertung | Sprache der App, Land laut iPhone |
+| Zustimmung | jede Auswertung | Name des Dienstes, dem zugestimmt wurde (`services`) |
+| Geräte-Kennung (`X-Device-Id`) | jede Auswertung | zufällig, ohne Bezug zur Person, nur zur Begrenzung der Anfragen |
 | `phase`, `space_name`, `before_summary` | nur beim Nachher-Foto | „after“, Raumname, kurze Beschreibung vom Vorher-Foto |
+
+Geprüft mit abgefangener Anfrage: `Tests/VersandTests.swift`; vom Eintreffen beim Vermittler bis zur Nachricht an die KI: `proxy/test/declutter.test.ts`.
+Ohne Adresse des Vermittlers öffnet sich die Kamera nicht; die App sagt das, nichts wird gespeichert oder gezählt.
 
 Nicht gesendet: Stapel-Entscheidungen, Serie, Zeiten, Erinnerungen, Fotos anderer Räume. Urteilsfärbende Angaben gibt
 es nicht; `always_keep` lenkt nur die Vorschläge Richtung „behalten“. Noch am gebauten Stand zu prüfen (A17 bis dahin
 „teilweise“): kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Fotos in Fehlerprotokollen des Vermittlers.
+
+## Vorsicht-Regel: Quellen (Stand 28.12.2026)
+
+Die Regel rechnet das iPhone (`Sources/Care.swift`, Wortlisten je Sprache in `Resources/Care.json`), der Vermittler prüft zusätzlich.
+Genannt wird je Land nur, was belegt ist; sonst „Frag bei der örtlichen Sammelstelle“. **Alle Quellen: nur Suchauszug**, die Seiten selbst
+ließen sich in der Arbeitsumgebung nicht öffnen.
+
+| Satz | Länder | Quellen (nur Suchauszug) |
+| --- | --- | --- |
+| Medikamente: Apotheke, viele nehmen sie zurück | FR, ES, PT, IT, NL, GB | ordre.pharmacien.fr, ecologie.gouv.fr; sigre.es, miteco.gob.es; deco.proteste.pt (Valormed); altroconsumo.it, quifinanza.it (nur zweite Hand); rijksoverheid.nl; lincolnshire.icb.nhs.uk, cpe.org.uk |
+| Medikamente: Apotheke oder örtliche Sammelstelle | AT, PL | oesterreich.gv.at, wien.gv.at; gov.pl/web/zdrowie, wroclaw.pl |
+| Medikamente: in der Apotheke oder örtlich fragen | DE und alle übrigen | DE: umweltbundesamt.de, arzneimittelentsorgung.de (je Gemeinde verschieden); US: fda.gov (verschieden) |
+| Batterien: Geschäfte, die welche verkaufen | DE, CH, FR, ES, IT, NL, PL | verbraucherzentrale.de; bafu.admin.ch, inobat.ch; service-public.gouv.fr (F35212); miteco.gob.es; erp-recycling.org (2019); rijksoverheid.nl; pro.rp.pl (Geschäfte über 25 m²) |
+| Batterien: örtliche Sammelstelle fragen | AT, GB, PT, US und alle übrigen | nicht eindeutig genug belegt |
+| Geräte: Wertstoffhof, große Elektro-Geschäfte | DE | verbraucherzentrale.de |
+| Geräte, Farben: örtliche Sammelstelle fragen | alle übrigen, Farben überall | je Ort verschieden |
+| Datenträger, Papiere, Fremdes, Erinnerungen | überall gleich | keine Rechtsaussage |

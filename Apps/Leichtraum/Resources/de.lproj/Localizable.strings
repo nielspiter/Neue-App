@@ -70,15 +70,16 @@
 "scan.step.3" = "Sammle Hilfsfragen";
 "scan.step.4" = "Plane kurze Blöcke";
 "scan.describe" = "Optional: Was stört dich hier am meisten?";
-"scan.after.title" = "Nachher-Foto";
 "scan.after.tip.1" = "Am besten von derselben Stelle wie beim ersten Foto.";
 "scan.after.tip.2" = "Das Nachher-Foto zählt nicht als Gratis-Foto.";
 "scan.after.step.1" = "Vergleiche mit vorher";
 "scan.after.step.2" = "Sammle, was sich verändert hat";
-"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum.";
+"service.none.title" = "Zurzeit nicht möglich";
+"service.none.body" = "Die Auswertung ist gerade nicht erreichbar. Es wurde nichts verschickt, nichts gespeichert und kein Gratis-Foto verbraucht.";
+"consent.note" = "Bitte möglichst keine Personen oder privaten Dokumente fotografieren. Leichtraum braucht nur den Raum. Beim Nachher-Foto geht auch das Vorher-Foto mit, damit die KI beide vergleichen kann.";
 "consent.title.given" = "Du hast zugestimmt";
 "consent.title.none" = "Noch nicht zugestimmt";
-"privacy.sentence" = "Das Foto und deine Angaben (Ziel, Zeit pro Block, Dinge, die bei dir immer bleiben; beim Nachher-Foto Raumname und kurze Vorher-Beschreibung) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Gespeichert werden Räume, Fotos und Pläne nur auf deinem iPhone.";
+"privacy.sentence" = "Das Foto, dein getippter Text und einige Angaben (Ziel, Zeit pro Block, Sprache, Land, Namen von Dingen, die bei dir immer bleiben; beim Nachher-Foto auch das Vorher-Foto, Raumname und kurze Vorher-Beschreibung) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Gespeichert werden Räume, Fotos und Pläne nur auf deinem iPhone.";
 
 /* Stapel */
 "decision.keep" = "Behalten";
@@ -150,6 +151,15 @@
 "after.done" = "Fertig";
 "after.title" = "Das hat sich verändert";
 "after.finished" = "Geschafft: %@";
+"after.title.plain" = "Vorher und nachher";
+"after.open" = "Noch %d Aufgaben sind offen.";
+"after.open.one" = "Noch eine Aufgabe ist offen.";
+"after.finish" = "Für mich ist der Raum fertig";
+"after.same.title" = "Ist das %@?";
+"after.same.body" = "Auf den Fotos ist nicht sicher zu erkennen, ob es derselbe Raum ist. Gespeichert wird erst, wenn du zustimmst.";
+"after.same.yes" = "Ja, übernehmen";
+"after.replace.title" = "Vorhandenes Nachher-Foto von %@ ersetzen?";
+"after.choose" = "Zu welchem Raum gehört das Foto?";
 "compare.before" = "Vorher";
 "compare.after" = "Nachher";
 "compare.a11y" = "Vergleich vorher und nachher. Zum Verschieben wischen.";
@@ -160,6 +170,8 @@
 "home.new.title" = "Welche Ecke ist dran?";
 "home.new.sub" = "%@ ist geschafft. Ein neues Foto ergibt den nächsten Plan.";
 "home.after.sub" = "Alle Aufgaben sind erledigt. Ein Foto von derselben Stelle zeigt dir den Unterschied.";
+"home.empty.title" = "Keine Aufgaben mehr im Plan";
+"home.empty.sub" = "Du kannst eine eigene Aufgabe hinzufügen oder ein Nachher-Foto machen.";
 "home.left.one" = "Nur noch: %@";
 "home.now" = "Jetzt: %@";
 "home.open" = "Raum öffnen";
@@ -183,6 +195,7 @@
 "timer.done.title" = "Geschafft";
 "timer.done.sub" = "Du kannst aufhören oder gleich weitermachen.";
 "timer.done.after" = "Alle Aufgaben in diesem Raum sind erledigt. Jetzt fehlt nur das Nachher-Foto.";
+"timer.done.all" = "Alle Aufgaben in diesem Raum sind erledigt.";
 "timer.read" = "Schritte vorlesen";
 "timer.up" = "Die Zeit ist um. Hast du die Aufgabe geschafft?";
 "timer.notyet" = "Noch nicht";
@@ -190,6 +203,11 @@
 "timer.close.confirm" = "Block abbrechen?";
 "timer.close.stop" = "Abbrechen";
 "timer.close.stay" = "Weitermachen";
+"timer.ask.title" = "Bescheid sagen, wenn die Zeit um ist?";
+"timer.ask.body" = "Dann darfst du das iPhone weglegen. Dafür braucht Leichtraum deine Erlaubnis für Mitteilungen.";
+"timer.ask.yes" = "Ja, gern";
+"timer.ask.no" = "Nein, ich schaue selbst";
+"timer.quiet" = "Mitteilungen sind aus, schau selbst nach.";
 
 /* Räume */
 "spaces.open" = "Noch offen";
@@ -200,6 +218,7 @@
 "spaces.new" = "Neue Ecke fotografieren";
 "spaces.open.all" = "Alle %d zeigen";
 "spaces.ready" = "bereit fürs Nachher-Foto";
+"spaces.notasks" = "keine Aufgaben im Plan";
 "spaces.left" = "noch %d Minuten";
 "spaces.left.one" = "noch 1 Minute";
 "space.after" = "Nachher-Foto machen";
@@ -207,6 +226,9 @@
 "space.after.delete" = "Nur das Nachher-Foto löschen";
 "space.delete" = "Raum löschen";
 "space.delete.confirm" = "Raum mit Fotos und Plan löschen?";
+"space.delete.gone" = "%d losgelassene Dinge zählen dann nicht mehr mit.";
+"space.delete.gone.one" = "Ein losgelassenes Ding zählt dann nicht mehr mit.";
+"space.after.delete.confirm" = "Nachher-Foto löschen? Der Raum ist dann wieder offen.";
 "space.share" = "Liste der Stapel teilen";
 "space.title.done" = "Geschafft";
 "space.title.ready" = "Alles erledigt";
@@ -234,8 +256,8 @@
 "progress.j.ten.d" = "Verkauft, gespendet oder entsorgt und abgehakt.";
 "progress.j.after" = "Erster Raum fertig";
 "progress.j.after.d" = "Mit dem Nachher-Foto siehst du den Unterschied.";
-"progress.j.streak" = "Sieben Tage in Folge";
-"progress.j.streak.d" = "Jeden Tag ein kurzer Block, und es wird zur Gewohnheit.";
+"progress.j.streak" = "Sieben Tage dran";
+"progress.j.streak.d" = "An sieben Tagen ein kurzer Block, einzelne Pausentage erlaubt.";
 "progress.j.hundred" = "100 Dinge losgelassen";
 "progress.j.hundred.d" = "Spürbar mehr Platz in deinem Zuhause.";
 "progress.streak" = "Tage am Stück";
@@ -256,7 +278,7 @@
 "badge.space_done" = "Vorher und Nachher";
 "badge.space_done.d" = "Einen Raum mit Nachher-Foto abgeschlossen.";
 "badge.streak_7" = "Eine Woche dran";
-"badge.streak_7.d" = "Sieben Tage in Folge ausgemistet.";
+"badge.streak_7.d" = "An sieben Tagen ausgemistet, einzelne Pausentage erlaubt.";
 "badge.has" = "erreicht";
 "badge.open" = "noch offen";
 
@@ -277,8 +299,39 @@
 "profile.reminder.time" = "Uhrzeit ändern";
 "profile.session" = "Zeit pro Block";
 "profile.redo" = "Fragebogen neu beantworten";
+"profile.redo.confirm" = "Fragebogen neu beantworten? Räume und Fotos bleiben erhalten.";
 "profile.reminder.at" = "Erinnerung um %@";
 "rem.daily" = "Eine kleine Aufgabe wartet. Dein Warum: %@";
+"rem.daily.none" = "Lust auf eine kleine Ecke? Dein Warum: %@";
+"rem.denied" = "Mitteilungen sind für Leichtraum aus. Du kannst sie in den iPhone-Einstellungen erlauben.";
+"rem.settings" = "Einstellungen öffnen";
+"me.keep.title" = "Was immer bleibt";
+"me.keep.body" = "Diese Dinge hast du gegen den Vorschlag behalten. Ihre Namen gehen bei neuen Fotos mit, damit die App sie nicht noch einmal vorschlägt.";
+"me.keep.empty" = "Hier steht nichts mehr.";
+"me.keep.remove" = "Aus der Liste nehmen";
+"me.keep.clear" = "Liste leeren";
+
+/* Vorsicht: nie „Entsorgen“, stattdessen wohin damit (Quellen in APP.md) */
+"care.medicine.pharmacy" = "Alte Medikamente: Frag in deiner Apotheke, viele nehmen sie zurück.";
+"care.medicine.depot" = "Alte Medikamente: Frag in deiner Apotheke oder gib sie bei der örtlichen Sammelstelle ab.";
+"care.medicine.local" = "Alte Medikamente: Frag in deiner Apotheke oder bei der örtlichen Sammelstelle, wohin damit.";
+"care.battery.shop" = "Leere Batterien und Akkus: Geschäfte, die welche verkaufen, nehmen sie meist kostenlos zurück.";
+"care.battery.local" = "Leere Batterien und Akkus: Frag bei der örtlichen Sammelstelle, wohin damit.";
+"care.electronics.shop" = "Kaputte Geräte nimmt der Wertstoffhof. Kleine nehmen auch große Geschäfte, die Elektrogeräte verkaufen.";
+"care.electronics.local" = "Kaputte Geräte: Frag bei der örtlichen Sammelstelle, wohin damit.";
+"care.chemical" = "Farben, Lacke und scharfe Reiniger: Frag bei der örtlichen Sammelstelle, wohin damit.";
+"care.data" = "Hier können noch deine Daten drauf sein. Sichere und lösche sie, bevor du es weggibst.";
+"care.papers" = "Lies wichtige Papiere in Ruhe durch. Bei alten Ausweisen frag die Behörde, die sie ausgestellt hat.";
+"care.foreign" = "Das gehört wohl jemand anderem. Frag nach oder bring es zurück.";
+"care.memory" = "Erinnerungen haben Zeit. Behalte sie, bis du dir sicher bist.";
+"care.task.medicine" = "Medikamente zusammenlegen";
+"care.task.battery" = "Batterien zusammenlegen";
+"care.task.chemical" = "Farben und Reiniger zusammenstellen";
+"care.task.data" = "Geräte mit Daten zur Seite legen";
+"care.task.papers" = "Papiere zusammenlegen";
+"care.task.foreign" = "Geliehenes zur Seite legen";
+"care.task.memory" = "Erinnerungen zusammenlegen";
+"care.task.electronics" = "Geräte zusammenstellen";
 
 /* Bezahlseite */
 "paywall.headline" = "Dein ganzes Zuhause, Raum für\U00A0Raum";

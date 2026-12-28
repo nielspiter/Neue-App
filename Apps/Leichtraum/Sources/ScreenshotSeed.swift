@@ -1,9 +1,11 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import PhotoCore
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab spaces`, `-shotTimer YES`, `-shotRunning YES`,
-/// `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding, `-shotAfter YES` das Nachher-Ergebnis).
+/// `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding, `-shotAfter YES` das Nachher-Ergebnis,
+/// `-shotSameRoom YES` die Frage nach demselben Raum, `-shotNoService YES` die Seite ohne Auswertung).
 @MainActor
 enum ScreenshotSeed {
     private static var didRun = false
@@ -40,7 +42,8 @@ enum ScreenshotSeed {
         corner.createdAt = day(-3)
         corner.tasks = corner.tasks.enumerated().map { index, task in
             var task = task
-            task.isDone = index < 3
+            // Für das Nachher-Ergebnis ist alles abgehakt, mit `-shotOpenTask YES` bleibt der Stuhl offen.
+            task.isDone = index < 3 || (UserDefaults.standard.bool(forKey: "shotAfter") && !UserDefaults.standard.bool(forKey: "shotOpenTask"))
             return task
         }
         // Der Karton ist gefaltet im Altpapier. Sein Bild zeigt ihn noch voll, darum steht er nicht unter „Losgelassen“.
@@ -57,7 +60,7 @@ enum ScreenshotSeed {
         let drawer = Space(plan: drawerPlan, photo: Demo.data(.drawerBefore))
         drawer.createdAt = day(-8)
         drawer.tasks = drawer.tasks.map { var task = $0; task.isDone = true; return task }
-        drawer.items = drawer.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
+        drawer.items = drawer.items.map { var item = $0; item.decision = item.care == .battery ? .trash : item.suggestion; item.isDone = true; return item }
         drawer.changes = drawerPlan.changes
         drawer.afterPhoto = Demo.data(.drawerAfter)
         drawer.finishedAt = day(-6)
@@ -68,6 +71,14 @@ enum ScreenshotSeed {
                 context.insert(FocusSession(date: day(back), minutes: task.minutesMax, spaceName: space.name, taskTitle: task.title))
             }
         }
+        // `-shotCare YES`: nur noch die Batterien warten, damit ihre Seite aufgeht.
+        if UserDefaults.standard.bool(forKey: "shotCare") {
+            drawer.items = drawer.items.map { var item = $0; if item.care == .battery { item.decision = nil; item.isDone = false }; return item }
+            corner.items = corner.items.map { var item = $0; item.decision = item.decision ?? .keep; return item }
+        }
+        // `-shotNoTasks YES`: alle Aufgaben gestrichen.
+        if UserDefaults.standard.bool(forKey: "shotNoTasks") { for task in corner.tasks { corner.strike(taskID: task.id) } }
+        AppRecipe.alwaysKeep = UserDefaults.standard.bool(forKey: "shotKeep") ? drawer.items.suffix(3).map(\.name) : []
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
@@ -75,4 +86,21 @@ enum ScreenshotSeed {
 
     private static func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now }
     #endif
+}
+
+extension View {
+    /// Nur für automatische Bildschirmfotos: `-shotBreite 375` zeigt die App in der Größe eines kleinen iPhones (Höhe 667).
+    @ViewBuilder func shotSize() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.double(forKey: "shotBreite") > 0 {
+            frame(width: UserDefaults.standard.double(forKey: "shotBreite"), height: 667)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.gray.ignoresSafeArea())
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }

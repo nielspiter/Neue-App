@@ -182,14 +182,16 @@ struct HomeView: View {
     private func allDone(_ space: Space) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageHeader(title: T("after.finished", space.name)) { cameraButton }
+                PageHeader(title: space.tasks.isEmpty ? T("home.empty.title") : T("after.finished", space.name)) { cameraButton }
+                // Ohne Aufgaben ist nichts geschafft: Das Foto bleibt, wie es ist.
+                if space.tasks.isEmpty { picture(space).padding(.top, 16) }
                 VStack(spacing: 2) {
-                    ForEach(space.zones, id: \.name) { zone in
+                    ForEach(space.zones.filter { space.goneZones.contains($0.name) }, id: \.name) { zone in
                         FreeShelf(name: zone.name).frame(height: typeSize.isAccessibilitySize ? 84 : 60)
                     }
                 }
                 .padding(.top, 16)
-                Text(T("home.after.sub")).font(.body).foregroundStyle(Style.ink)
+                Text(T(space.tasks.isEmpty ? "home.empty.sub" : "home.after.sub")).font(.body).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 24)
@@ -201,7 +203,7 @@ struct HomeView: View {
             .padding(.bottom, 28)
         }
         .leichtPage()
-        .bottomArea { Button(T("space.after")) { onAfter(space) }.buttonStyle(.yellow) }
+        .bottomArea { Button(T(space.afterPhoto == nil ? "space.after" : "space.after.again")) { onAfter(space) }.buttonStyle(.yellow) }
     }
 
     /// Alles fertig: das echte Nachher-Foto und die Frage nach der nächsten Ecke.

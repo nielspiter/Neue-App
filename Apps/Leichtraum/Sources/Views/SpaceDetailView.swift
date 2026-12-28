@@ -13,6 +13,7 @@ struct SpaceDetailView: View {
     let onAfter: (Space) -> Void
 
     @State private var confirmDelete = false
+    @State private var confirmDeleteAfter = false
     @State private var addingTask = false
     @State private var newTaskTitle = ""
     @State private var renamingZone: String?
@@ -55,6 +56,12 @@ struct SpaceDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { mainButton }
         .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("space.delete"), role: .destructive, action: deleteSpace)
+        } message: {
+            // Mit dem Raum gehen auch seine losgelassenen Dinge aus der Zählung.
+            if space.letGoDone > 0 { Text(space.letGoDone == 1 ? T("space.delete.gone.one") : T("space.delete.gone", space.letGoDone)) }
+        }
+        .confirmationDialog(T("space.after.delete.confirm"), isPresented: $confirmDeleteAfter, titleVisibility: .visible) {
+            Button(T("space.after.delete"), role: .destructive, action: deleteAfterPhoto)
         }
         .alert(T("task.add"), isPresented: $addingTask) {
             TextField(T("task.add.placeholder"), text: $newTaskTitle)
@@ -217,7 +224,11 @@ struct SpaceDetailView: View {
                 Hairline()
             }
             if space.afterPhoto != nil {
-                Button(action: deleteAfterPhoto) { ValueRow(title: T("space.after.delete"), symbol: nil) }.buttonStyle(.plain)
+                Button { confirmDeleteAfter = true } label: { ValueRow(title: T("space.after.delete"), symbol: nil) }.buttonStyle(.plain)
+                Hairline()
+            }
+            if space.afterPhoto != nil, !space.isFinished {
+                Button { space.finishedAt = .now; Haptics.success(); save() } label: { ValueRow(title: T("after.finish"), symbol: "checkmark") }.buttonStyle(.plain)
                 Hairline()
             }
             Button { confirmDelete = true } label: { ValueRow(title: T("space.delete"), symbol: "trash") }.buttonStyle(.plain)
@@ -252,7 +263,7 @@ struct SpaceDetailView: View {
     }
 
     private func remove(_ task: PlanTask) {
-        space.tasks = space.tasks.filter { $0.id != task.id }
+        space.strike(taskID: task.id)
         save()
     }
 
@@ -263,8 +274,7 @@ struct SpaceDetailView: View {
         let minutes = AppRecipe.sessionMinutes
         let task = PlanTask(title: title, zone: space.currentZone ?? space.zones.first?.name ?? "",
                             minutesMin: max(1, minutes / 2), minutesMax: minutes, isOwn: true)
-        // Dieselbe Aufgabe noch einmal macht die vorhandene wieder offen.
-        space.tasks = Tally.merge(space.tasks, left: [task])
+        space.add(CareGuard.task(task, CareGuard.words))
         save()
     }
 
@@ -276,6 +286,7 @@ struct SpaceDetailView: View {
         space.zones = space.zones.map { var zone = $0; if zone.name == old { zone.name = name }; return zone }
         space.tasks = space.tasks.map { var task = $0; if task.zone == old { task.zone = name }; return task }
         space.items = space.items.map { var item = $0; if item.zone == old { item.zone = name }; return item }
+        space.struckZones = space.struckZones.map { $0 == old ? name : $0 }
         save()
     }
 
