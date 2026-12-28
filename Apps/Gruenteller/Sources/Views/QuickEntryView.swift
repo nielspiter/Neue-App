@@ -45,12 +45,11 @@ struct QuickEntryView: View {
     }
 
     /// Heute schon Abgehaktes gilt auch hier als gedeckt, damit der Teller nicht nach B12 fragt.
-    private var covered: Set<Nutrient> {
-        WeekPlate.covered(on: when, logs: logs, targets: targets)
-    }
+    private var day: DayCover { WeekPlate.day(when, plates: history, logs: logs, targets: targets) }
+    private var covered: Set<Nutrient> { day.covered }
     private var seaweed: Bool { order.contains("seaweed") }
     private var insights: [NutrientInsight] {
-        NutrientInsight.make(total: total, items: [], portion: 1, extras: [], confidence: "medium", targets: targets, seaweed: seaweed)
+        day.applied(to: NutrientInsight.make(total: total, items: [], portion: 1, extras: [], confidence: "medium", targets: targets, seaweed: seaweed))
     }
 
     var body: some View {
@@ -149,7 +148,7 @@ struct QuickEntryView: View {
             VStack(alignment: .leading, spacing: 14) {
                 PartTitle(PlateStory.result(insights, covered: covered))
                 mealPlate
-                ForEach(CareNotes.meal(total, seaweed: seaweed, targets: targets), id: \.self) { NoteCard($0) }
+                ForEach(CareNotes.meal(total, seaweed: seaweed, targets: targets, day: day), id: \.self) { NoteCard($0) }
             }
             // Luft nach oben: Die runde Ecke des Listenfelds schnitt sonst den ersten Buchstaben an („Viel“).
             .listRowInsets(EdgeInsets(top: 16, leading: 2, bottom: 0, trailing: 2))
@@ -169,7 +168,7 @@ struct QuickEntryView: View {
         if typeSize.isAccessibilitySize {
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
         } else {
-            let gap = PlateStory.gap(insights.filter { !covered.contains($0.nutrient) })
+            let gap = PlateStory.gap(insights, covered: covered)
             NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, plus: gap.map { [$0] } ?? [], plusRadius: 14,
                                         words: words),
                        words: words, nameFont: .subheadline.weight(.semibold))

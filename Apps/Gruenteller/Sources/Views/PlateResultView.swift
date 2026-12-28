@@ -12,6 +12,7 @@ struct PlateResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Query private var shopping: [ShoppingItem]
     @Query private var logs: [SupplementLog]
+    @Query private var plates: [Plate]
 
     let image: UIImage
     let analysis: PlateAnalysis
@@ -31,6 +32,7 @@ struct PlateResultView: View {
     @State private var portion: Double = 1
     @State private var name = ""
     @State private var saved = false
+    @State private var savedID: UUID?
     @State private var addedSwaps: Set<String> = []
     @State private var showItems = false
     @State private var extras: Set<PlateExtra> = []
@@ -44,7 +46,8 @@ struct PlateResultView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
-    private var covered: Set<Nutrient> { WeekPlate.coveredToday(logs: logs, targets: targets) }
+    /// Was heute außer diesem Teller gilt; nach dem Sichern zählt er selbst nicht doppelt.
+    private var day: DayCover { WeekPlate.day(AppClock.now, without: savedID, plates: plates, logs: logs, targets: targets) }
     private var scaled: NutrientAmounts {
         PlateMath.counted(analysis: analysis, removing: removedItems, portion: portion, extras: extras, b12Confirmed: b12Confirmed)
     }
@@ -52,12 +55,12 @@ struct PlateResultView: View {
     private var asksForB12: Bool { PlateMath.asksForB12(analysis: analysis, removing: removedItems) }
     private var swaps: [Swap] { PlateIdeas.sorted(analysis.swaps, gaps: gaps, supplements: targets.supplements) }
     private var insights: [NutrientInsight] {
-        NutrientInsight.make(
+        day.applied(to: NutrientInsight.make(
             total: scaled,
             items: analysis.items.filter { !removedItems.contains($0.id) },
             portion: portion, extras: extras, confidence: analysis.confidence, targets: targets,
             b12Confirmed: b12Confirmed, seaweed: seaweed
-        )
+        ))
     }
 
     var body: some View {
@@ -125,6 +128,8 @@ struct PlateResultView: View {
 
     private var content: some View {
         let insights = self.insights
+        let day = self.day
+        let covered = day.covered
         let fields = PlateFill.plate(plateID, insights: insights, extras: PlateExtra.total(extras), covered: covered)
         let words = fields.mapValues(\.word)
         return ScrollView {
@@ -132,15 +137,15 @@ struct PlateResultView: View {
                 topBar
                 if VeganStatus.needsCheck(analysis.veganStatus) { veganWarning.padding(.top, 14) }
                 PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
-                plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
-                if let note = supplementNote(insights) {
+                plate(fields, words: words, motifs: motifs(covered), gap: PlateStory.gap(insights, covered: covered))
+                if let note = PlateStory.tickNote(insights, covered: covered) {
                     Text(note)
                         .font(.footnote)
                         .foregroundStyle(Gruen.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
                 }
-                ForEach(CareNotes.meal(scaled, seaweed: seaweed, targets: targets), id: \.self) { NoteCard($0).padding(.top, 12) }
+                ForEach(CareNotes.meal(scaled, seaweed: seaweed, targets: targets, day: day), id: \.self) { NoteCard($0).padding(.top, 12) }
                 extrasSection.padding(.top, 16)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
@@ -152,16 +157,8 @@ struct PlateResultView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
-    /// Ein Feld, das nur wegen einer abgehakten Ergänzung voll ist, sagt das dazu. Das Essen selbst liefert dort weniger.
-    private func supplementNote(_ insights: [NutrientInsight]) -> String? {
-        let ticked = insights.filter { covered.contains($0.nutrient) && $0.level != .much }
-        guard !ticked.isEmpty else { return nil }
-        let names = ticked.map(\.nutrient.title).formatted(.list(type: .and))
-        return T("result.covered", names)
-    }
-
     /// Was der Nutzer angegeben hat, als Bild: die abgehakte Ergänzung oder das Angetippte.
-    private var motifs: [Nutrient: FieldMotif] {
+    private func motifs(_ covered: Set<Nutrient>) -> [Nutrient: FieldMotif] {
         var out: [Nutrient: FieldMotif] = [:]
         for nutrient in Nutrient.allCases {
             if covered.contains(nutrient) {
@@ -174,7 +171,7 @@ struct PlateResultView: View {
     }
 
     @ViewBuilder
-    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
+    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], motifs: [Nutrient: FieldMotif], gap: Nutrient?) -> some View {
         let view = PlateView(radius: isLarge ? 110 : 124, fields: fields, pictures: sources, motifs: motifs, whole: round,
                              plus: gap.map { [$0] } ?? [], cut: cut, words: words)
         if isLarge {
@@ -467,6 +464,7 @@ struct PlateResultView: View {
             b12Confirmed: amounts.b12 > 0,
             seaweed: seaweed
         )
+        savedID = plate.id
         context.insert(plate)
         try? context.save()
         Haptics.success()
@@ -497,14 +495,18 @@ struct PlateDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
+    @Query private var plates: [Plate]
+    @Query private var logs: [SupplementLog]
     let plate: Plate
 
     @State private var again = false
 
     private var targets: NutrientTargets { targetsStore.current }
+    /// Die Felder zeigen nur das Essen; der Tag entscheidet mit, ob Jod „unklar“ heißt.
+    private var day: DayCover { WeekPlate.day(plate.date, without: plate.id, plates: plates, logs: logs, targets: targets) }
     private var insights: [NutrientInsight] {
-        NutrientInsight.make(total: plate.amounts, items: [], portion: 1, extras: [], confidence: plate.confidence, targets: targets,
-                             b12Confirmed: plate.b12Confirmed, seaweed: plate.seaweed)
+        day.applied(to: NutrientInsight.make(total: plate.amounts, items: [], portion: 1, extras: [], confidence: plate.confidence,
+                                             targets: targets, b12Confirmed: plate.b12Confirmed, seaweed: plate.seaweed))
     }
 
     /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
@@ -560,7 +562,7 @@ struct PlateDetailView: View {
                     }
                 }
                 .padding(.top, 16)
-                ForEach(CareNotes.meal(plate.amounts, seaweed: plate.seaweed, targets: targets), id: \.self) { NoteCard($0).padding(.top, 12) }
+                ForEach(CareNotes.meal(plate.amounts, seaweed: plate.seaweed, targets: targets, day: day), id: \.self) { NoteCard($0).padding(.top, 12) }
                 changes.padding(.top, 24)
                 Button(T(again ? "detail.again.done" : "detail.again")) { eatAgain() }
                     .buttonStyle(PlateButtonStyle())

@@ -81,6 +81,10 @@ light
 85-frage-gross -shotStage 0 -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 86-zustimmung-gross -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 87-ergebnis-algen-gross -shotStage 2 -seedDemo YES -shotScan YES -shotAlgen YES -qaPhoto demo-bowl.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+88-ergebnis-algen-jod -shotStage 2 -seedDemo YES -seedStand algenjod -shotScan YES -shotAlgen YES -qaPhoto demo-bowl.jpg
+89-woche-wochendosis-klein -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -shotBreite 320
+114-woche-wochendosis-gross -shotStage 2 -seedDemo YES -seedStand wochendosis -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+115-woche-algen-jod -shotStage 2 -seedDemo YES -seedStand algenjod -startTab week
 # Übrige Sprachen
 90-einstieg-fr -shotStage 0 -AppleLanguages (fr) -AppleLocale fr_FR
 91-woche-fr -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (fr) -AppleLocale fr_FR

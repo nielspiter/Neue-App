@@ -7,6 +7,8 @@ enum FoodLexicon {
     /// Sprache → Kennung aus `QuickFoods.all` → Wörter.
     static let foods: [String: [String: String]] = [
         "de": [
+            "oatcalcium": "haferdrink mit calcium", "oatfortified": "haferdrink mit calcium und b12",
+            "almondcalcium": "mandeldrink mit calcium", "almondfortified": "mandeldrink mit calcium und b12",
             "oats": "hafer, haferflocken, haferbrei, haferporridge, porridge, müsli, muesli, granola, overnight oats",
             "calciumplain": "drink mit calcium, pflanzendrink mit calcium, angereicherter drink, angereicherter pflanzendrink",
             "calciumdrink": "drink mit b12, pflanzendrink mit b12, pflanzendrink mit calcium und b12, drink mit calcium und b12",
@@ -39,6 +41,8 @@ enum FoodLexicon {
             "seaweed": "nori*, wakame*, kombu*, kelp*, dulse, hijiki, arame, alge, algen, meeresalge, meeresalgen, algensalat, seetang, seegras, sushi*, maki, misosuppe mit algen"
         ],
         "en": [
+            "oatcalcium": "oat drink with calcium", "oatfortified": "oat drink with calcium and b12",
+            "almondcalcium": "almond drink with calcium", "almondfortified": "almond drink with calcium and b12",
             "oats": "oat, oats, oatmeal, porridge, muesli, granola, oatcake, oatcakes",
             "calciumplain": "drink with calcium, plant drink with calcium, plant milk with calcium, fortified plant milk, fortified plant drink, fortified milk",
             "calciumdrink": "drink with b12, plant drink with b12, plant milk with b12, plant milk with calcium and b12, plant drink with calcium and b12",
@@ -64,6 +68,8 @@ enum FoodLexicon {
             "seaweed": "nori, wakame, kombu, kelp, dulse, hijiki, arame, seaweed, seaweeds, algae, laver, sushi, maki"
         ],
         "fr": [
+            "oatcalcium": "boisson à l'avoine au calcium", "oatfortified": "boisson à l'avoine au calcium et à la b12",
+            "almondcalcium": "boisson aux amandes au calcium", "almondfortified": "boisson aux amandes au calcium et à la b12",
             "oats": "avoine, flocons d'avoine, porridge, muesli, granola, gruau",
             "calciumplain": "boisson végétale au calcium, boisson végétale enrichie, boisson végétale enrichie en calcium, lait végétal enrichi, lait végétal au calcium, boisson enrichie en calcium",
             "calciumdrink": "boisson végétale enrichie en b12, boisson végétale avec b12, lait végétal avec b12, boisson végétale enrichie en calcium et b12",
@@ -90,6 +96,8 @@ enum FoodLexicon {
             "seaweed": "nori, wakame, kombu, kelp, dulse, hijiki, algue, algues, varech, sushi, sushis, maki, makis"
         ],
         "es": [
+            "oatcalcium": "bebida de avena con calcio", "oatfortified": "bebida de avena con calcio y b12",
+            "almondcalcium": "bebida de almendra con calcio", "almondfortified": "bebida de almendra con calcio y b12",
             "oats": "avena, copos de avena, porridge, gachas, muesli, granola",
             "calciumplain": "bebida vegetal con calcio, bebida vegetal enriquecida, leche vegetal con calcio, leche vegetal enriquecida, bebida con calcio",
             "calciumdrink": "bebida vegetal con b12, leche vegetal con b12, bebida vegetal con calcio y b12",
@@ -115,6 +123,8 @@ enum FoodLexicon {
             "seaweed": "nori, wakame, kombu, kelp, dulse, hijiki, alga, algas, sushi, maki, makis"
         ],
         "it": [
+            "oatcalcium": "bevanda d'avena con calcio", "oatfortified": "bevanda d'avena con calcio e b12",
+            "almondcalcium": "bevanda di mandorla con calcio", "almondfortified": "bevanda di mandorla con calcio e b12",
             "oats": "avena, fiocchi d'avena, fiocchi di avena, porridge, muesli, granola",
             "calciumplain": "bevanda vegetale con calcio, bevanda vegetale arricchita, latte vegetale con calcio, latte vegetale arricchito",
             "calciumdrink": "bevanda vegetale con b12, latte vegetale con b12, bevanda vegetale con calcio e b12",
@@ -140,6 +150,8 @@ enum FoodLexicon {
             "seaweed": "nori, wakame, kombu, kelp, dulse, hijiki, alga, alghe, sushi, maki"
         ],
         "pt": [
+            "oatcalcium": "bebida de aveia com cálcio", "oatfortified": "bebida de aveia com cálcio e b12",
+            "almondcalcium": "bebida de amêndoa com cálcio", "almondfortified": "bebida de amêndoa com cálcio e b12",
             "oats": "aveia, flocos de aveia, papas de aveia, porridge, muesli, granola",
             "calciumplain": "bebida vegetal com cálcio, bebida vegetal enriquecida, leite vegetal com cálcio, leite vegetal enriquecido",
             "calciumdrink": "bebida vegetal com b12, leite vegetal com b12, bebida vegetal com cálcio e b12",
@@ -163,6 +175,8 @@ enum FoodLexicon {
             "seaweed": "nori, wakame, kombu, kelp, dulse, hijiki, alga, algas, sushi, maki"
         ],
         "nl": [
+            "oatcalcium": "haverdrink met calcium", "oatfortified": "haverdrink met calcium en b12",
+            "almondcalcium": "amandeldrink met calcium", "almondfortified": "amandeldrink met calcium en b12",
             "oats": "haver, havermout, havermoutpap, havervlokken, porridge, muesli, granola",
             "calciumplain": "plantaardige drink met calcium, verrijkte plantaardige drink, plantaardige melk met calcium, verrijkte plantaardige melk, drink met calcium",
             "calciumdrink": "plantaardige drink met b12, plantaardige melk met b12, plantaardige drink met calcium en b12",
@@ -185,6 +199,8 @@ enum FoodLexicon {
             "seaweed": "nori*, wakame*, kombu, kelp, dulse, hijiki, zeewier*, alg, algen, sushi, maki"
         ],
         "pl": [
+            "oatcalcium": "napój owsiany z wapniem", "oatfortified": "napój owsiany z wapniem i b12",
+            "almondcalcium": "napój migdałowy z wapniem", "almondfortified": "napój migdałowy z wapniem i b12",
             "oats": "owies, owsiank*, płatki owsiane, płatkami owsianymi, płatków owsianych, porridge, musli, granol*",
             "calciumplain": "napój roślinny z wapniem, napojem roślinnym z wapniem, wzbogacany napój roślinny, mleko roślinne z wapniem, mlekiem roślinnym z wapniem",
             "calciumdrink": "napój roślinny z b12, napojem roślinnym z b12, mleko roślinne z b12, mlekiem roślinnym z b12, napój roślinny z wapniem i b12",
@@ -213,14 +229,14 @@ enum FoodLexicon {
 
     /// Klingt wie ein Lebensmittel der Tabelle, ist aber keines: wird genannt, nicht gerechnet.
     static let lookalikes: [String: String] = [
-        "de": "kaffeebohne*, kakaobohne*, grüne bohnen, gruene bohnen, bohnenkaffee, apfelessig, orangensaft, hafer joghurt, hafer sahne, mandel joghurt, kokos joghurt",
-        "en": "coffee bean, coffee beans, cocoa beans, vanilla bean, green beans, jelly beans, orange juice, apple juice, apple cider vinegar",
+        "de": "kaffeebohne*, kakaobohne*, grüne* bohne*, gruene* bohne*, stangenbohne*, buschbohne*, prinzessbohne*, brechbohne*, bohnenkaffee, apfelessig, orangensaft, hafer joghurt, hafer sahne, mandel joghurt, kokos joghurt",
+        "en": "coffee bean, coffee beans, cocoa beans, vanilla bean, green bean, green beans, string beans, runner beans, jelly beans, orange juice, apple juice, apple cider vinegar",
         "fr": "haricots verts, haricot vert, noix de coco, noix de cajou, noix de muscade, noix de pécan, jus d'orange, jus de pomme, vinaigre de cidre",
-        "es": "judías verdes, judía verde, nuez moscada, zumo de naranja, zumo de manzana, nueces de brasil",
-        "it": "fagiolini, noce moscata, noce di cocco, noci di cocco, succo d'arancia, succo di mela",
-        "pt": "feijão verde, noz moscada, sumo de laranja, sumo de maçã, suco de laranja, noz de coco",
-        "nl": "sperziebonen, snijbonen, koffiebonen, cacaobonen, sinaasappelsap, appelsap",
-        "pl": "fasolka szparagowa, fasolką szparagową, fasolki szparagowej, sok pomarańczowy, sok jabłkowy"
+        "es": "judías verdes, judía verde, alubias verdes, habichuelas verdes, porotos verdes, nuez moscada, zumo de naranja, zumo de manzana, nueces de brasil",
+        "it": "fagiolini, fagiolino, noce moscata, noce di cocco, noci di cocco, succo d'arancia, succo di mela",
+        "pt": "feijão verde, feijões verdes, noz moscada, sumo de laranja, sumo de maçã, suco de laranja, noz de coco",
+        "nl": "sperziebonen, sperzieboon, snijbonen, groene bonen, groene boon, koffiebonen, cacaobonen, sinaasappelsap, appelsap",
+        "pl": "fasolka szparagowa, fasolką szparagową, fasolki szparagowej, fasolkę szparagową, zielona fasolka, zielonej fasolki, zieloną fasolką, zieloną fasolkę, sok pomarańczowy, sok jabłkowy"
     ]
 
     /// Tierisches, bei dem die App nachfragt.
@@ -253,6 +269,24 @@ enum FoodLexicon {
         "es": "aceite de alga, aceite de algas", "it": "olio di alga, olio di alghe", "pt": "óleo de alga, óleo de algas",
         "nl": "algenolie, algen olie", "pl": "olej z alg, olejem z alg, oleju z alg"
     ]
+
+    /// Zusätze neben einem Drink („Hafermilch mit Calcium und B12“), siehe `DrinkExtras`.
+    static let calcium = "calcium* kalzium* calcio cálcio wapń wapni* wapno"
+    static let enriched: [String: String] = [
+        "de": "angereichert*", "en": "fortified enriched", "fr": "enrichi*", "es": "enriquecid* fortificad*", "it": "arricchit* fortificat*",
+        "pt": "enriquecid* fortificad*", "nl": "verrijkt*", "pl": "wzbogacan* wzbogacon*"
+    ]
+    /// Womit ein Zusatz angehängt wird; danach darf ein „und“ zum nächsten Zusatz führen.
+    static let joins: [String: String] = [
+        "de": "mit plus inkl inklusive", "en": "with plus added", "fr": "avec au en à", "es": "con en", "it": "con al di",
+        "pt": "com em", "nl": "met", "pl": "z ze w o"
+    ]
+    static let ands: [String: String] = [
+        "de": "und sowie", "en": "and", "fr": "et", "es": "y e", "it": "e ed", "pt": "e", "nl": "en", "pl": "i oraz"
+    ]
+    static let vitamins = "vitamin* witamin* d d2 d3 b2 extra zugesetztem viel added"
+    /// Folgt eines davon, ist die Tablette gemeint und nicht der Drink.
+    static let pills = "tablet* pille* pill pills kapsel* capsul* kapsul* cápsula* comprim* compress* tropfen drops gouttes gotas gocce druppels krople supplement* suplement* präparat* preparat* integrator* pastilla*"
 
     static let negations: [String: String] = [
         "de": "ohne kein keine keinen keinem statt", "en": "without not instead", "fr": "sans pas", "es": "sin", "it": "senza",

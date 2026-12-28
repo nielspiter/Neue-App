@@ -12,6 +12,8 @@ enum HistoryExport {
         var veganStatus: String
         var plants: [String]
         var seaweed: Bool = false
+        /// Übrige Mahlzeiten und Haken dieses Tages.
+        var day: DayCover = .none
     }
 
     static func certaintyLabel(_ row: Row) -> String { Certainty.from(row.confidence).label }
@@ -19,8 +21,7 @@ enum HistoryExport {
     static func veganLabel(_ row: Row) -> String { VeganStatus.label(row.veganStatus, source: row.source) }
 
     static func level(_ nutrient: Nutrient, _ row: Row, targets: NutrientTargets) -> String {
-        if nutrient == .iodine, row.seaweed || row.amounts.iodine >= SafetyLimit.iodine { return T("level.unclear") }
-        return T("level.\(NutrientInsight.level(for: row.amounts[nutrient] / max(targets.daily[nutrient], 0.0001)).rawValue)")
+        T("level.\(row.day.level(nutrient, amounts: row.amounts, seaweed: row.seaweed, targets: targets).rawValue)")
     }
 
     /// Eine Zeile je Teller für den Text-Export: Zahlen nur für Eiweiß und Eisen, dazu Sicherheit und Vegan-Einschätzung.

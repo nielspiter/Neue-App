@@ -43,7 +43,7 @@ struct PaywallExample {
             guard let photo = PlatePhotos.image(plate),
                   let swap = plate.swaps.first(where: { $0.nutrientValue != nil }), let nutrient = swap.nutrientValue else { continue }
             return build(caption: T(freeLeft == 0 ? "paywall.plate.lastFree" : "paywall.plate.last", plate.name), id: plate.id, photo: photo,
-                         amounts: plate.amounts, motifs: plate.motifs(covered: covered), targets: targets, nutrient: nutrient, idea: swap.to, gain: swap.gain)
+                         amounts: plate.amounts, seaweed: plate.seaweed, motifs: plate.motifs(covered: covered), targets: targets, nutrient: nutrient, idea: swap.to, gain: swap.gain)
         }
         return build(caption: T("paywall.plate.example"), id: UUID(), photo: PlatePhotos.sample("demo-curry"),
                      amounts: NutrientAmounts(kcal: 720, protein: 24, iron: 6.5, calcium: 160, iodine: 5, b12: 0, omega3: 0.2),
@@ -51,10 +51,13 @@ struct PaywallExample {
                      targets: targets, nutrient: .calcium, idea: T("paywall.idea"), gain: T("paywall.idea.gain"))
     }
 
-    private static func build(caption: String, id: UUID, photo: UIImage?, amounts: NutrientAmounts,
+    private static func build(caption: String, id: UUID, photo: UIImage?, amounts: NutrientAmounts, seaweed: Bool = false,
                               motifs: [Nutrient: FieldMotif], targets: NutrientTargets, nutrient: Nutrient, idea: String, gain: String) -> PaywallExample {
-        let insights = NutrientInsight.make(total: amounts, items: [], portion: 1, extras: [], confidence: "high", targets: targets)
-        let fields = PlateFill.plate(id, insights: insights, covered: Set(targets.supplements.map(\.covers)))
+        let covered = Set(targets.supplements.map(\.covers))
+        let day = DayCover(covered: covered, iodine: covered.contains(.iodine) ? targets.daily.iodine : 0)
+        let insights = day.applied(to: NutrientInsight.make(total: amounts, items: [], portion: 1, extras: [], confidence: "high",
+                                                            targets: targets, seaweed: seaweed))
+        let fields = PlateFill.plate(id, insights: insights, covered: covered)
         return PaywallExample(
             caption: caption, photo: photo,
             fields: fields,

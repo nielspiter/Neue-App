@@ -526,3 +526,13 @@
 "quick.yeastplain.p" = "1 tbsp (10 g)";
 "quick.seaweed" = "Seaweed, nori or sushi";
 "quick.seaweed.p" = "1 serving, iodine not counted";
+"quick.oatcalcium" = "Oat drink with calcium";
+"quick.oatcalcium.p" = "1 glass (200 ml)";
+"quick.oatfortified" = "Oat drink with calcium and B12";
+"quick.oatfortified.p" = "1 glass (200 ml)";
+"quick.almondcalcium" = "Almond drink with calcium";
+"quick.almondcalcium.p" = "1 glass (200 ml)";
+"quick.almondfortified" = "Almond drink with calcium and B12";
+"quick.almondfortified.p" = "1 glass (200 ml)";
+"field.ticked.weekly" = "ticked off by you on %@, counts until %@";
+"supp.weekly.again" = "Taken again";

@@ -525,3 +525,13 @@
 "quick.yeastplain.p" = "1 el (10 g)";
 "quick.seaweed" = "Zeewier, nori of sushi";
 "quick.seaweed.p" = "1 portie, jodium niet geteld";
+"quick.oatcalcium" = "Haverdrink met calcium";
+"quick.oatcalcium.p" = "1 glas (200 ml)";
+"quick.oatfortified" = "Haverdrink met calcium en B12";
+"quick.oatfortified.p" = "1 glas (200 ml)";
+"quick.almondcalcium" = "Amandeldrink met calcium";
+"quick.almondcalcium.p" = "1 glas (200 ml)";
+"quick.almondfortified" = "Amandeldrink met calcium en B12";
+"quick.almondfortified.p" = "1 glas (200 ml)";
+"field.ticked.weekly" = "door jou afgevinkt op %@, geldt tot en met %@";
+"supp.weekly.again" = "Opnieuw genomen";

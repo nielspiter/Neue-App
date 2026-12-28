@@ -250,6 +250,164 @@ final class CareTests: XCTestCase {
         XCTAssertEqual(QuickFoods.match("Sushi mit Nori", language: "de").map(\.id), ["seaweed"])
     }
 
+    // MARK: N1: „unklar“ und „gut“ stehen nie zugleich da
+
+    /// Jeder Nährstoff, viele Mengen, mit und ohne Algen, Haken und übrige Mahlzeiten: Feld, Satz darunter, Plus, Überschrift,
+    /// Export, Hinweis und Woche sagen dasselbe.
+    func testFieldNoteAndWeekNeverContradictEachOther() throws {
+        let noon = date(2026, 11, 24)
+        let targets = NutrientTargets.fallback
+        let good = T("light.green")
+        var unclearCount = 0
+        for nutrient in Nutrient.allCases {
+            let limit = nutrient == .iodine ? SafetyLimit.iodine : targets.daily[nutrient] * 2
+            for share in [0, 0.03, 0.15, 0.29, 0.72, 0.99, 1, 4] {
+                for ownSeaweed in [false, true] {
+                    for ticked in [[], [Supplement.b12], [.iodine], [.algae], Supplement.allCases] {
+                        for other in [nil, meal(date(2026, 11, 24, 8), NutrientAmounts(iodine: 200)), meal(date(2026, 11, 24, 8), seaweed: true)] {
+                            var amounts = NutrientAmounts.zero
+                            amounts[nutrient] = limit * share
+                            let taken = ticked.map { WeekStatus.SupplementTaken(date: noon, supplement: $0, weekly: false) }
+                            let others = [other].compactMap { $0 }
+                            let day = DayCover.on(noon, entries: others, supplements: taken, targets: targets, calendar: calendar)
+                            let insights = day.applied(to: NutrientInsight.make(total: amounts, items: [], portion: 1, extras: [], confidence: "high",
+                                                                                targets: targets, seaweed: ownSeaweed))
+                            let fields = PlateFill.plate(UUID(), insights: insights, covered: day.covered)
+                            let week = WeekStatus.compute(entries: others + [meal(noon, amounts, seaweed: ownSeaweed)], supplements: taken, targets: targets,
+                                                          weekOf: noon, calendar: calendar, now: date(2026, 11, 26))
+                            let shown = PlateFill.week(week, meals: [], covered: day.covered, calendar: calendar)
+                            let note = PlateStory.tickNote(insights, covered: day.covered)
+                            let care = CareNotes.meal(amounts, seaweed: ownSeaweed, targets: targets, day: day)
+                            let row = HistoryExport.Row(date: noon, name: "", source: "table", amounts: amounts, confidence: "high", veganStatus: "own",
+                                                        plants: [], seaweed: ownSeaweed, day: day)
+                            for checked in Nutrient.allCases {
+                                let state = "\(nutrient) \(share) Algen \(ownSeaweed) Haken \(ticked) davor \(others.count), \(checked)"
+                                let field = try XCTUnwrap(fields[checked], state)
+                                let insight = try XCTUnwrap(insights.first { $0.nutrient == checked }, state)
+                                let isNamed = PlateFill.onlyByTick(insights, covered: day.covered).contains(checked)
+                                XCTAssertEqual(note?.contains(checked.title) ?? false, isNamed, state)
+                                XCTAssertEqual(field.isUnclear, insight.level == .unclear, state)
+                                XCTAssertEqual(HistoryExport.level(checked, row, targets: targets), insight.levelLabel, state)
+                                if isNamed { XCTAssertEqual(field.word, good, state) }
+                                if field.isUnclear {
+                                    unclearCount += 1
+                                    XCTAssertEqual(checked, .iodine, state)
+                                    XCTAssertFalse(isNamed, state)
+                                    XCTAssertNotEqual(PlateStory.gap(insights, covered: day.covered), checked, state)
+                                    XCTAssertEqual(shown[checked]?.isUnclear, true, "Woche: " + state)
+                                    XCTAssertTrue(care.contains(T("care.seaweed")) || care.contains(T("care.iodine")), state)
+                                }
+                                if shown[checked]?.isUnclear == true {
+                                    XCTAssertNotEqual(field.word, good, "Woche unklar, Teller gut: " + state)
+                                    XCTAssertNotEqual(insight.level, .much, state)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(unclearCount, 100, "Der Test sieht den Fall auch wirklich")
+    }
+
+    /// Morgens die Tablette, mittags Sushi: kein Satz „gut durch deine Ergänzung“ zu Jod, zu B12 schon.
+    func testSeaweedAndIodineTabletGiveNoGoodNote() {
+        let noon = date(2026, 11, 24)
+        let taken = [Supplement.iodine, .b12].map { WeekStatus.SupplementTaken(date: date(2026, 11, 24, 8), supplement: $0) }
+        let day = DayCover.on(noon, entries: [], supplements: taken, targets: .fallback, calendar: calendar)
+        XCTAssertEqual(day.covered, [.iodine, .b12])
+        let sushi = NutrientInsight.make(total: .zero, items: [], portion: 1, extras: [], confidence: "high", targets: .fallback, seaweed: true)
+        XCTAssertEqual(PlateFill.onlyByTick(sushi, covered: day.covered), [.b12])
+        XCTAssertEqual(PlateStory.tickNote(sushi, covered: day.covered), T("result.covered", Nutrient.b12.title))
+        XCTAssertNil(PlateStory.tickNote(sushi, covered: [.iodine]))
+        // 360 µg auf dem Teller und die Tablette: am Tag zu viel, also auch am Teller unklar.
+        let rich = NutrientAmounts(iodine: 360)
+        let insights = day.applied(to: NutrientInsight.make(total: rich, items: [], portion: 1, extras: [], confidence: "high", targets: .fallback))
+        XCTAssertEqual(PlateFill.plate(UUID(), insights: insights, covered: day.covered)[.iodine]?.isUnclear, true)
+        XCTAssertEqual(CareNotes.meal(rich, seaweed: false, targets: .fallback, day: day), [T("care.iodine")])
+    }
+
+    // MARK: N4, N5, N6: Der Haken trägt seine Dosis
+
+    private var daily: NutrientTargets {
+        var targets = weekly
+        targets.b12Weekly = false
+        return targets
+    }
+
+    /// Umschalten ändert nichts an früheren Haken, in keine Richtung.
+    func testSwitchingTheDoseChangesNothingBackwards() {
+        let monday = date(2026, 11, 23, 8)
+        let tablet = SupplementLog(date: monday, supplement: .b12, targets: daily)
+        let dose = SupplementLog(date: monday, supplement: .b12, targets: weekly)
+        let entries = [23, 24, 25].map { meal(date(2026, 11, $0)) }
+        func b12(_ log: SupplementLog, _ targets: NutrientTargets) -> Double? {
+            WeekStatus.compute(entries: entries, supplements: [log].taken, targets: targets, weekOf: date(2026, 11, 25), calendar: calendar,
+                               now: date(2026, 11, 26)).coverage(for: .b12)?.ratio
+        }
+        XCTAssertEqual(b12(tablet, daily) ?? 0, 1.0 / 3, accuracy: 0.001)
+        XCTAssertEqual(b12(tablet, weekly), b12(tablet, daily), "Tages-Tablette bleibt eine Tages-Tablette")
+        XCTAssertEqual(b12(dose, weekly) ?? 0, 1, accuracy: 0.001)
+        XCTAssertEqual(b12(dose, daily), b12(dose, weekly), "Wochendosis bleibt eine Wochendosis")
+        for targets in [daily, weekly] {
+            XCTAssertEqual(DayCover.on(date(2026, 11, 28), entries: [], supplements: [tablet].taken, targets: targets, calendar: calendar).covered, [])
+            XCTAssertEqual(DayCover.on(date(2026, 11, 28), entries: [], supplements: [dose].taken, targets: targets, calendar: calendar).covered, [.b12])
+        }
+        XCTAssertFalse(SupplementLog(date: monday, supplement: .iodine, targets: weekly).weekly ?? true)
+    }
+
+    /// Haken aus früheren Fassungen bekommen die Dosis, die beim ersten Start eingestellt ist, genau einmal.
+    func testOldTicksAreStampedOnce() {
+        let old = SupplementLog(date: date(2026, 11, 23), supplement: .b12, targets: daily)
+        old.weekly = nil
+        [old].stampOld(targets: weekly)
+        XCTAssertEqual(old.weekly, true)
+        [old].stampOld(targets: daily)
+        XCTAssertEqual(old.weekly, true)
+    }
+
+    /// Sonntag genommen, Mittwoch darauf angesehen: Das Blatt nennt Tag und Ende statt „1-mal diese Woche“.
+    func testWeeklyDoseFromLastWeekNamesItsDay() throws {
+        let sunday = date(2026, 11, 22, 9)
+        let dose = WeekStatus.SupplementTaken(date: sunday, supplement: .b12, weekly: true)
+        let story = try XCTUnwrap(DoseStory.of([dose], targets: daily, calendar: calendar))
+        XCTAssertEqual(story, .weekly(taken: sunday, until: date(2026, 11, 28, 0)))
+        XCTAssertNotEqual(story.text, T("field.ticked.once", 1))
+        XCTAssertTrue(story.text.contains("22"), story.text)
+        XCTAssertTrue(story.text.contains("28"), story.text)
+        let tablets = [23, 24].map { WeekStatus.SupplementTaken(date: date(2026, 11, $0), supplement: .b12, weekly: false) }
+        XCTAssertEqual(DoseStory.of(tablets, targets: weekly, calendar: calendar), .ticked(times: 2))
+        XCTAssertEqual(DoseStory.of([dose] + tablets, targets: weekly, calendar: calendar), .ticked(times: 2))
+        XCTAssertNil(DoseStory.of([], targets: weekly, calendar: calendar))
+        for language in LanguageTests.all {
+            XCTAssertEqual(try LanguageTests.text("field.ticked.weekly", language).components(separatedBy: "%@").count, 3, language)
+        }
+    }
+
+    /// Montag genommen, am nächsten Sonntag wieder: Die neue Dosis kommt dazu, die alte bleibt.
+    func testNextWeeklyDoseIsAddedNotDeleted() {
+        let monday = WeekStatus.SupplementTaken(date: date(2026, 11, 23, 8), supplement: .b12, weekly: true)
+        let sunday = date(2026, 11, 29, 9)
+        func state(_ taken: [WeekStatus.SupplementTaken], _ targets: NutrientTargets, _ now: Date) -> SupplementRowState {
+            SupplementRowState.of(.b12, taken: taken, targets: targets, now: now, calendar: calendar)
+        }
+        XCTAssertEqual(state([monday], weekly, sunday), SupplementRowState(isOn: true, weeklyDose: monday.date, offersNew: true, tap: .add))
+        let again = WeekStatus.SupplementTaken(date: sunday, supplement: .b12, weekly: true)
+        // Versehentlich getippt: Zurückgenommen wird nur die von heute.
+        XCTAssertEqual(state([monday, again], weekly, sunday), SupplementRowState(isOn: true, weeklyDose: sunday, offersNew: false, tap: .remove([1])))
+        // Nach der neuen Dosis gilt B12 weiter bis Samstag.
+        XCTAssertEqual(DayCover.on(date(2026, 12, 5), entries: [], supplements: [monday, again], targets: weekly, calendar: calendar).covered, [.b12])
+        XCTAssertEqual(state([monday], weekly, date(2026, 11, 23, 20)).tap, .remove([0]))
+        XCTAssertEqual(state([monday], weekly, date(2026, 11, 30, 8)), SupplementRowState(isOn: false, weeklyDose: nil, offersNew: false, tap: .add))
+        // Tages-Tabletten: gestern zählt nicht für heute, heute lässt sich zurücknehmen.
+        let tablet = WeekStatus.SupplementTaken(date: date(2026, 11, 24, 8), supplement: .b12, weekly: false)
+        XCTAssertEqual(state([tablet], daily, date(2026, 11, 25)).tap, .add)
+        XCTAssertEqual(state([tablet], daily, date(2026, 11, 24, 20)), SupplementRowState(isOn: true, weeklyDose: nil, offersNew: false, tap: .remove([0])))
+        // Nach dem Umschalten hakt die Tablette von heute nicht die Wochendosis ab; die laufende Wochendosis nicht die Tablette.
+        XCTAssertFalse(state([tablet], weekly, date(2026, 11, 24, 20)).isOn)
+        XCTAssertEqual(state([monday], daily, date(2026, 11, 25)), SupplementRowState(isOn: false, weeklyDose: monday.date, offersNew: false, tap: .add))
+    }
+
     func testVeryHighIronWarns() {
         XCTAssertTrue(CareNotes.meal(NutrientAmounts(iron: 41), seaweed: false, targets: .fallback).contains(T("care.iron")))
         XCTAssertFalse(CareNotes.meal(NutrientAmounts(iron: 40), seaweed: false, targets: .fallback).contains(T("care.iron")))

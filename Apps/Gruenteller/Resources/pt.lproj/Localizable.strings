@@ -525,3 +525,13 @@
 "quick.yeastplain.p" = "1 c. de sopa (10 g)";
 "quick.seaweed" = "Algas, nori ou sushi";
 "quick.seaweed.p" = "1 porção, iodo não contado";
+"quick.oatcalcium" = "Bebida de aveia com cálcio";
+"quick.oatcalcium.p" = "1 copo (200 ml)";
+"quick.oatfortified" = "Bebida de aveia com cálcio e B12";
+"quick.oatfortified.p" = "1 copo (200 ml)";
+"quick.almondcalcium" = "Bebida de amêndoa com cálcio";
+"quick.almondcalcium.p" = "1 copo (200 ml)";
+"quick.almondfortified" = "Bebida de amêndoa com cálcio e B12";
+"quick.almondfortified.p" = "1 copo (200 ml)";
+"field.ticked.weekly" = "assinalado por ti: %@, conta até %@";
+"supp.weekly.again" = "Tomada de novo";

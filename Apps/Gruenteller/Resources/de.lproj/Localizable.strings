@@ -526,3 +526,13 @@
 "quick.yeastplain.p" = "1 EL (10 g)";
 "quick.seaweed" = "Algen, Nori oder Sushi";
 "quick.seaweed.p" = "1 Portion, Jod nicht gerechnet";
+"quick.oatcalcium" = "Haferdrink mit Calcium";
+"quick.oatcalcium.p" = "1 Glas (200 ml)";
+"quick.oatfortified" = "Haferdrink mit Calcium und B12";
+"quick.oatfortified.p" = "1 Glas (200 ml)";
+"quick.almondcalcium" = "Mandeldrink mit Calcium";
+"quick.almondcalcium.p" = "1 Glas (200 ml)";
+"quick.almondfortified" = "Mandeldrink mit Calcium und B12";
+"quick.almondfortified.p" = "1 Glas (200 ml)";
+"field.ticked.weekly" = "von dir abgehakt am %@, gilt bis %@";
+"supp.weekly.again" = "Neu genommen";

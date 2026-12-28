@@ -179,46 +179,56 @@ struct WeekView: View {
 
     private var supplementRows: some View {
         ForEach(targets.supplements) { supplement in
-            let done = isTaken(supplement)
-            Button { toggle(supplement) } label: {
-                HStack(spacing: 12) {
-                    RowText(title: T(isWeekly(supplement) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"),
-                            detail: lasts(supplement))
-                    Spacer(minLength: 8)
-                    CheckDot(on: done)
+            let state = SupplementRowState.of(supplement, taken: taken(supplement).compactMap(\.taken), targets: targets, now: clock.now)
+            let text = RowText(title: T(SupplementCover.isWeekly(supplement, targets: targets) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"),
+                               detail: lasts(state))
+            if state.offersNew {
+                // Die Dosis von neulich gilt noch: Eine neue kommt dazu, die alte bleibt stehen.
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 12) {
+                        text
+                        Spacer(minLength: 8)
+                        CheckDot(on: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isSelected)
+                    Button(T("supp.weekly.again")) { toggle(supplement) }.buttonStyle(PillButtonStyle())
                 }
                 .padding(.vertical, 6)
-                .frame(minHeight: 52)
-                .contentShape(Rectangle())
+            } else {
+                Button { toggle(supplement) } label: {
+                    HStack(spacing: 12) {
+                        text
+                        Spacer(minLength: 8)
+                        CheckDot(on: state.isOn)
+                    }
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(state.isOn ? .isSelected : [])
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(done ? .isSelected : [])
             if supplement != targets.supplements.last { Rule() }
         }
     }
 
-    private func isWeekly(_ supplement: Supplement) -> Bool { supplement == .b12 && targets.b12Weekly }
-
-    /// Einträge, die heute gelten: von heute, bei der Wochendosis aus den letzten sieben Tagen.
-    private func active(_ supplement: Supplement) -> [SupplementLog] {
-        WeekPlate.active(supplement, on: clock.now, logs: logs, targets: targets)
-    }
+    private func taken(_ supplement: Supplement) -> [SupplementLog] { logs.filter { $0.supplement == supplement } }
 
     /// Bei der Wochendosis: bis zu welchem Tag sie noch gilt.
-    private func lasts(_ supplement: Supplement) -> String {
-        guard isWeekly(supplement), let dose = active(supplement).map(\.date).max() else { return "" }
+    private func lasts(_ state: SupplementRowState) -> String {
+        guard let dose = state.weeklyDose else { return "" }
         return T("supp.weekly.until", SupplementCover.lastDay(of: dose).formatted(.dateTime.weekday(.wide).day().month(.wide)))
     }
 
-    private func isTaken(_ supplement: Supplement) -> Bool { !active(supplement).isEmpty }
-
     private func toggle(_ supplement: Supplement) {
-        let existing = active(supplement)
-        if existing.isEmpty {
-            context.insert(SupplementLog(date: AppClock.now, supplement: supplement))
+        let known = taken(supplement)
+        switch SupplementRowState.of(supplement, taken: known.compactMap(\.taken), targets: targets, now: clock.now).tap {
+        case .add:
+            context.insert(SupplementLog(date: AppClock.now, supplement: supplement, targets: targets))
             Haptics.success()
-        } else {
-            existing.forEach { context.delete($0) }
+        case .remove(let places):
+            places.forEach { context.delete(known[$0]) }
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, targets: targets)
@@ -466,7 +476,7 @@ struct NutrientDetailSheet: View {
     private func toggle(_ supplement: Supplement, on day: Date) {
         let existing = logs.filter { $0.supplement == supplement && Calendar.current.isDate($0.date, inSameDayAs: day) }
         if existing.isEmpty {
-            context.insert(SupplementLog(date: CatchUp.noon(of: day), supplement: supplement))
+            context.insert(SupplementLog(date: CatchUp.noon(of: day), supplement: supplement, targets: targetsStore.current))
             Haptics.success()
         } else {
             existing.forEach { context.delete($0) }

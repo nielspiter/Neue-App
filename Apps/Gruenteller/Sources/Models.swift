@@ -94,13 +94,19 @@ enum VeganStatus {
 final class SupplementLog {
     var date: Date = Date()
     var kind: String = Supplement.b12.rawValue
+    /// Galt beim Abhaken die B12-Wochendosis? Haken aus früheren Fassungen bekommen die Angabe beim ersten Start (`stampOld`).
+    var weekly: Bool?
 
-    init(date: Date = AppClock.now, supplement: Supplement) {
+    init(date: Date = AppClock.now, supplement: Supplement, targets: NutrientTargets) {
         self.date = date
         self.kind = supplement.rawValue
+        self.weekly = SupplementCover.isWeekly(supplement, targets: targets)
     }
 
     var supplement: Supplement? { Supplement(rawValue: kind) }
+    var taken: WeekStatus.SupplementTaken? {
+        supplement.map { WeekStatus.SupplementTaken(date: date, supplement: $0, weekly: weekly) }
+    }
 }
 
 /// Eintrag der Einkaufsliste: aus einer Lücke der Woche oder aus einem Tausch-Vorschlag.
@@ -230,6 +236,13 @@ extension Array where Element == Plate {
 
 extension Array where Element == SupplementLog {
     var taken: [WeekStatus.SupplementTaken] {
-        compactMap { log in log.supplement.map { WeekStatus.SupplementTaken(date: log.date, supplement: $0) } }
+        compactMap(\.taken)
+    }
+
+    /// Haken ohne Angabe behalten die Dosis, die jetzt eingestellt ist. Danach ändert kein Umschalten mehr etwas an ihnen.
+    func stampOld(targets: NutrientTargets) {
+        for log in self where log.weekly == nil {
+            if let supplement = log.supplement { log.weekly = SupplementCover.isWeekly(supplement, targets: targets) }
+        }
     }
 }

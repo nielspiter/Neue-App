@@ -127,6 +127,90 @@ enum FoodWords {
     }
 }
 
+/// Liest, was neben einem Drink an Zusätzen steht: „Hafermilch mit Calcium und B12“, „calcium-fortified soy milk“.
+struct DrinkExtras {
+    /// Drink → derselbe mit Calcium, mit Calcium und B12.
+    static let upgrades: [String: (calcium: String, full: String)] = [
+        "soydrink": ("calciumplain", "calciumdrink"), "calciumplain": ("calciumplain", "calciumdrink"),
+        "oatdrink": ("oatcalcium", "oatfortified"), "oatcalcium": ("oatcalcium", "oatfortified"),
+        "almonddrink": ("almondcalcium", "almondfortified"), "almondcalcium": ("almondcalcium", "almondfortified")
+    ]
+
+    private let enriched: [String]
+    private let joins: [String]
+    private let ands: [String]
+    private let calcium = Self.words(FoodLexicon.calcium)
+    private let vitamins = Self.words(FoodLexicon.vitamins)
+    private let pills = Self.words(FoodLexicon.pills)
+
+    init(_ codes: [String]) {
+        enriched = codes.flatMap { Self.words(FoodLexicon.enriched[$0] ?? "") }
+        joins = codes.flatMap { Self.words((FoodLexicon.joins[$0] ?? "") + " " + (FoodLexicon.links[$0] ?? "")) }
+        ands = codes.flatMap { Self.words(FoodLexicon.ands[$0] ?? "") }
+    }
+
+    private static func words(_ list: String) -> [String] { list.split(separator: " ").map { FoodWords.fold(String($0)) } }
+    private func fits(_ list: [String], _ token: FoodWords.Token) -> Bool { list.contains { FoodWords.fits($0, token.text) } }
+
+    /// „B12“, „B-12“ und „B 12“; Anzahl der Wörter oder 0.
+    private func b12(at index: Int, in tokens: [FoodWords.Token]) -> Int {
+        if tokens[index].text == "b12" { return 1 }
+        return tokens[index].text == "b" && index + 1 < tokens.count && tokens[index + 1].text == "12" ? 2 : 0
+    }
+
+    /// Calcium oder B12, aber nicht „Calciumtofu“.
+    func isExtra(_ index: Int, in tokens: [FoodWords.Token]) -> Bool {
+        fits(calcium, tokens[index]) || b12(at: index, in: tokens) > 0
+    }
+
+    func read(_ food: String, at range: Range<Int>, in tokens: [FoodWords.Token], used: Set<Int>) -> (food: String, words: Set<Int>) {
+        guard let upgrade = Self.upgrades[food] else { return (food, []) }
+        var hasCalcium = false
+        var hasB12 = false
+        var words: Set<Int> = []
+
+        // Davor, ohne Lücke: „angereicherte Hafermilch“, „Calcium-Sojadrink“.
+        var before = range.lowerBound - 1
+        while before >= 0, !tokens[before + 1].afterBreak, !used.contains(before), fits(enriched, tokens[before]) || fits(calcium, tokens[before]) {
+            hasCalcium = true
+            words.insert(before)
+            before -= 1
+        }
+
+        // Dahinter: höchstens Bindewörter bis zum nächsten Zusatz. Ein „und“ zählt erst nach dem ersten Zusatz.
+        var index = range.upperBound
+        var pending: Set<Int> = []
+        var hasAny = false
+        while index < tokens.count, !tokens[index].afterBreak, !used.contains(index) {
+            let token = tokens[index]
+            let size = b12(at: index, in: tokens)
+            if size > 0 || fits(calcium, token) {
+                let next = index + max(size, 1)
+                if next < tokens.count, !tokens[next].afterBreak, fits(pills, tokens[next]) { break }
+                if size > 0 { hasB12 = true } else { hasCalcium = true }
+                words.formUnion(pending)
+                words.formUnion(index..<next)
+                pending = []
+                hasAny = true
+                index = next
+                continue
+            }
+            if fits(enriched, token) {
+                hasCalcium = true
+                hasAny = true
+                words.insert(index)
+            } else if fits(joins, token) || fits(vitamins, token) || (hasAny && fits(ands, token)) {
+                pending.insert(index)
+            } else {
+                break
+            }
+            index += 1
+        }
+        if hasB12 { return (upgrade.full, words) }
+        return hasCalcium ? (upgrade.calcium, words) : (food, [])
+    }
+}
+
 /// Was in einem Satz steckt: Lebensmittel aus der Tabelle, mögliche Tierprodukte und Wörter, die die App nicht kennt.
 struct SentenceReading: Equatable, Sendable {
     var foods: [QuickFood] = []
@@ -159,11 +243,16 @@ extension QuickFoods {
         }
         var open = used
 
+        let drinkExtras = DrinkExtras(codes)
         // Längere Treffer zuerst: „Hafermilch“ vor „Hafer“, „Süßkartoffel“ vor „Kartoffel“.
         for (food, pattern) in FoodLexicon.sorted(codes) {
             while let range = FoodWords.find(pattern, in: tokens, used: used) {
                 used.formUnion(range)
-                guard !negated(range.lowerBound), !found.contains(where: { $0.food.id == food.id }) else { continue }
+                guard !negated(range.lowerBound) else { continue }
+                let extras = drinkExtras.read(food.id, at: range, in: tokens, used: used)
+                used.formUnion(extras.words)
+                let food = QuickFoods.food(extras.food) ?? food
+                guard !found.contains(where: { $0.food.id == food.id }) else { continue }
                 found.append((food, range.lowerBound))
             }
         }
@@ -195,6 +284,11 @@ extension QuickFoods {
         var unknown: [String] = []
         for (index, token) in tokens.enumerated() {
             guard !used.contains(index) || open.contains(index), !skipped.contains(index) else { continue }
+            // Ein Zusatz, der zu keinem Drink gehört, wird genannt statt still übergangen.
+            if drinkExtras.isExtra(index, in: tokens), !negated(index) {
+                if !unknown.contains(token.original) { unknown.append(token.original) }
+                continue
+            }
             guard token.text.count >= 3, !token.text.contains(where: \.isNumber), !ordinary.contains(token.text), !negated(index) else { continue }
             if language == "de", hasSmall, hasCapital, token.original.first?.isUppercase != true { continue }
             if plantWords.contains(where: { $0.hasPrefix("vega") || $0.hasPrefix("wega") ? FoodWords.fits($0, token.text) : false }) { continue }

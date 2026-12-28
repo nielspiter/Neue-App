@@ -525,3 +525,13 @@
 "quick.yeastplain.p" = "1 łyżka (10 g)";
 "quick.seaweed" = "Algi, nori lub sushi";
 "quick.seaweed.p" = "1 porcja, jodu nie policzono";
+"quick.oatcalcium" = "Napój owsiany z wapniem";
+"quick.oatcalcium.p" = "1 szklanka (200 ml)";
+"quick.oatfortified" = "Napój owsiany z wapniem i B12";
+"quick.oatfortified.p" = "1 szklanka (200 ml)";
+"quick.almondcalcium" = "Napój migdałowy z wapniem";
+"quick.almondcalcium.p" = "1 szklanka (200 ml)";
+"quick.almondfortified" = "Napój migdałowy z wapniem i B12";
+"quick.almondfortified.p" = "1 szklanka (200 ml)";
+"field.ticked.weekly" = "odhaczone przez ciebie: %@, liczy się do: %@";
+"supp.weekly.again" = "Przyjęta ponownie";

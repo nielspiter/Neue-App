@@ -93,6 +93,62 @@ final class LanguageTests: XCTestCase {
         }
     }
 
+    /// N2: Ein Zusatz neben einem Drink zählt; einer ohne Drink wird genannt.
+    func testDrinkExtrasAreReadInEveryLanguage() {
+        // Hafer mit Calcium und B12, Soja mit Calcium, Mandel mit B12.
+        let sentences: [String: [String]] = [
+            "de": ["Hafermilch mit Calcium und B12", "Sojadrink mit Calcium", "Mandelmilch mit Vitamin B12"],
+            "en": ["oat milk with calcium and B12", "soy milk with calcium", "almond milk with vitamin B12"],
+            "fr": ["lait d’avoine au calcium et à la B12", "lait de soja enrichi en calcium", "lait d’amande avec vitamine B12"],
+            "es": ["leche de avena con calcio y B12", "leche de soja con calcio", "leche de almendra con vitamina B12"],
+            "it": ["latte d’avena con calcio e B12", "latte di soia con calcio", "latte di mandorla con vitamina B12"],
+            "pt": ["leite de aveia com cálcio e B12", "leite de soja com cálcio", "leite de amêndoa com vitamina B12"],
+            "nl": ["havermelk met calcium en B12", "sojamelk met calcium", "amandelmelk met vitamine B12"],
+            "pl": ["mleko owsiane z wapniem i B12", "mleko sojowe z wapniem", "mleko migdałowe z witaminą B12"]
+        ]
+        for language in Self.all {
+            for (sentence, id) in zip(sentences[language] ?? [], ["oatfortified", "calciumplain", "almondfortified"]) {
+                let reading = QuickFoods.read(sentence, language: language)
+                XCTAssertEqual(reading.foods.map(\.id), [id], "\(language): \(sentence)")
+                XCTAssertTrue(reading.unknown.isEmpty && reading.animals.isEmpty, "\(language): \(sentence) \(reading)")
+            }
+        }
+        let more: [(String, String, [String], [String])] = [
+            ("soy milk with B12", "en", ["calciumdrink"], []), ("fortified oat milk", "en", ["oatcalcium"], []),
+            ("calcium-fortified soy milk", "en", ["calciumplain"], []), ("Hafermilch mit B-12 und Calcium", "de", ["oatfortified"], []),
+            ("Pflanzendrink mit Calcium, Vitamin D und B12", "de", ["calciumplain"], ["B12"]),
+            ("Sojadrink und Hafermilch mit Calcium", "de", ["soydrink", "oatcalcium"], []),
+            ("Hafermilch mit Calcium und Banane", "de", ["oatcalcium", "banana"], []),
+            // Nicht der Drink: wird genannt, nicht gerechnet.
+            ("Hafermilch und B12-Tablette", "de", ["oatdrink"], ["B12", "Tablette"]),
+            ("Hafermilch, Calcium", "de", ["oatdrink"], ["Calcium"]), ("Tofu mit Calcium", "de", ["tofu"], ["Calcium"]),
+            ("Hafermilch ohne Calcium", "de", ["oatdrink"], []), ("Hafermilch", "de", ["oatdrink"], [])
+        ]
+        for (sentence, language, foods, unknown) in more {
+            let reading = QuickFoods.read(sentence, language: language)
+            XCTAssertEqual(reading.foods.map(\.id), foods, sentence)
+            XCTAssertEqual(reading.unknown, unknown, sentence)
+        }
+        // Hafer und Mandel bekommen nicht das Protein von Soja.
+        for (plain, rich) in [("oatdrink", "oatfortified"), ("almonddrink", "almondfortified")] {
+            XCTAssertEqual(QuickFoods.food(plain)?.amounts.protein, QuickFoods.food(rich)?.amounts.protein)
+            XCTAssertEqual(QuickFoods.food(rich)?.amounts.calcium, QuickFoods.food("calciumdrink")?.amounts.calcium)
+        }
+    }
+
+    /// N3: Grüne Bohnen sind in keiner Form Kidneybohnen.
+    func testGreenBeansAreNeverKidneyBeans() {
+        for sentence in ["grüne Bohnen", "Teller grüner Bohnen", "mit grünen Bohnen", "Grüne Bohne", "Eintopf mit grünem Bohnengemüse"] {
+            let reading = QuickFoods.read(sentence, language: "de")
+            XCTAssertEqual(reading.foods.map(\.id), [], sentence)
+            XCTAssertFalse(reading.unknown.isEmpty, sentence)
+        }
+        for (sentence, language) in [("green bean stew", "en"), ("groene bonen", "nl"), ("zielona fasolka", "pl"), ("feijões verdes", "pt")] {
+            XCTAssertEqual(QuickFoods.match(sentence, language: language).map(\.id), [], sentence)
+        }
+        XCTAssertEqual(QuickFoods.match("Bohnen mit Reis", language: "de").map(\.id), ["beans", "rice"])
+    }
+
     /// Ganze Wörter statt Wortteile.
     func testWordPartsDoNotCount() {
         XCTAssertEqual(QuickFoods.match("Preiselbeeren", language: "de").map(\.id), [])

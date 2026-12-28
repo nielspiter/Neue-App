@@ -193,7 +193,7 @@ struct JourneyView: View {
     }
 
     private func missing(_ plate: WeekPlate) -> [Nutrient] {
-        Nutrient.plateOrder.filter { (plate.levels[$0] ?? 0) < 2 }
+        Nutrient.plateOrder.filter { (plate.levels[$0] ?? 0) < 2 && plate.fields[$0]?.isUnclear != true }
     }
 
     @ViewBuilder
@@ -302,8 +302,17 @@ struct JourneyView: View {
     // MARK: Teilen
 
     private var exportRows: [HistoryExport.Row] {
-        plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
-                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames, seaweed: $0.seaweed) }
+        let calendar = Calendar.current
+        let meals = Dictionary(grouping: plates) { calendar.startOfDay(for: $0.date) }
+        // Nur die Jod-Tablette ändert eine Stufe im Export, und sie gilt an genau einem Tag.
+        let tablets = Dictionary(grouping: logs.taken.filter { $0.supplement == .iodine }) { calendar.startOfDay(for: $0.date) }
+        return plates.map { plate in
+            let start = calendar.startOfDay(for: plate.date)
+            let others = (meals[start] ?? []).filter { $0.id != plate.id }
+            let day = DayCover.on(plate.date, entries: others.entries, supplements: tablets[start] ?? [], targets: targets)
+            return HistoryExport.Row(date: plate.date, name: plate.name, source: plate.source, amounts: plate.amounts, confidence: plate.confidence,
+                                     veganStatus: plate.veganStatus, plants: plate.plantNames, seaweed: plate.seaweed, day: day)
+        }
     }
 
     /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).

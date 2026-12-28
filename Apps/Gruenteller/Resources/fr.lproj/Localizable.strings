@@ -525,3 +525,13 @@
 "quick.yeastplain.p" = "1 c. à s. (10 g)";
 "quick.seaweed" = "Algues, nori ou sushis";
 "quick.seaweed.p" = "1 portion, iode non compté";
+"quick.oatcalcium" = "Boisson à l’avoine au calcium";
+"quick.oatcalcium.p" = "1 verre (200 ml)";
+"quick.oatfortified" = "Boisson à l’avoine au calcium et à la B12";
+"quick.oatfortified.p" = "1 verre (200 ml)";
+"quick.almondcalcium" = "Boisson aux amandes au calcium";
+"quick.almondcalcium.p" = "1 verre (200 ml)";
+"quick.almondfortified" = "Boisson aux amandes au calcium et à la B12";
+"quick.almondfortified.p" = "1 verre (200 ml)";
+"field.ticked.weekly" = "coché par toi le %@, valable jusqu’au %@";
+"supp.weekly.again" = "Reprise";

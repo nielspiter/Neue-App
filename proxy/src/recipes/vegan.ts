@@ -12,12 +12,6 @@ const nutrients = {
 };
 const nutrientId = oneOf("protein", "iron", "calcium", "iodine", "b12", "omega3");
 
-/** Niederländisch und Polnisch fehlen in der gemeinsamen Liste (`languageName`), dort käme die Antwort auf Englisch. */
-function answerLanguage(code: string): string {
-  const own: Record<string, string> = { nl: "Dutch", pl: "Polish" };
-  return own[code.toLowerCase().slice(0, 2)] ?? languageName(code);
-}
-
 /** Vegan-Coach (App Grünteller): Teller erkennen, Nährstoffe schätzen, Vegan-Check, Tausch-Ideen. */
 export const recipe: AnalysisRecipe = {
   id: "vegan",
@@ -52,7 +46,7 @@ Rules:
 - absorption_tip: one short practical sentence on absorption for this plate (for example vitamin C helps plant iron; tea or coffee with the meal lowers it), or an empty string.
 - confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
-- No diagnosis, no medical advice. Write meal_name, item names, flags, swaps, absorption_tip and note in ${answerLanguage(language)}. Numbers are plain numbers without units.`,
+- No diagnosis, no medical advice. Write meal_name, item names, flags, swaps, absorption_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = ["Check this plate."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);

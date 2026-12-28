@@ -90,6 +90,17 @@ enum PlateFill {
         return fields
     }
 
+    /// Füllt eine abgehakte Ergänzung dieses Feld? „Unklar“ hebt sie nie auf. Danach richten sich Feld, Überschrift, Plus und
+    /// der Satz darunter; keine Ansicht entscheidet das selbst.
+    static func isFilledByTick(_ insight: NutrientInsight, covered: Set<Nutrient>) -> Bool {
+        covered.contains(insight.nutrient) && insight.level != .unclear
+    }
+
+    /// Nährstoffe, die nur wegen der Ergänzung „gut“ heißen: Das Essen selbst liefert dort weniger.
+    static func onlyByTick(_ insights: [NutrientInsight], covered: Set<Nutrient>) -> [Nutrient] {
+        insights.filter { isFilledByTick($0, covered: covered) && $0.level != .much }.map(\.nutrient)
+    }
+
     /// Felder eines einzelnen Tellers. `covered`: heute abgehakte Ergänzungen, `extras`: was der Nutzer am Ergebnis angetippt hat.
     static func plate(_ id: UUID, insights: [NutrientInsight], extras: NutrientAmounts = .zero, covered: Set<Nutrient> = [],
                       hasPhoto: Bool = true) -> [Nutrient: PlateField] {
@@ -100,7 +111,7 @@ enum PlateFill {
                 fields[nutrient] = PlateField(level: 0, isUnclear: true)
                 continue
             }
-            if covered.contains(nutrient) {
+            if isFilledByTick(insight, covered: covered) {
                 fields[nutrient] = PlateField(level: 2, source: .own)
                 continue
             }
@@ -158,7 +169,7 @@ extension NutrientInsight.Level {
 enum PlateStory {
     /// Überschrift am Ergebnis: die stärksten Nährstoffe, dann der erste leere Platz oder das gerade Ergänzte.
     static func result(_ insights: [NutrientInsight], covered: Set<Nutrient> = [], added: Nutrient? = nil) -> String {
-        let open = insights.filter { !covered.contains($0.nutrient) }
+        let open = insights.filter { !PlateFill.isFilledByTick($0, covered: covered) }
         let strong = open.filter { $0.level == .much }.sorted { $0.ratio > $1.ratio }.prefix(2).map(\.nutrient.inSentence)
         let first: String
         switch strong.count {
@@ -169,13 +180,19 @@ enum PlateStory {
         if let added, let now = open.first(where: { $0.nutrient == added }), now.level == .much || now.level == .some {
             return first + ",\n" + T("result.title.added", added.inSentence) + "."
         }
-        if let empty = Self.gap(open) { return first + ".\n" + T("room.for", empty.inSentence) }
+        if let empty = Self.gap(insights, covered: covered) { return first + ".\n" + T("room.for", empty.inSentence) }
         return first + "."
     }
 
+    /// Satz unter dem Teller zu Feldern, die nur wegen einer abgehakten Ergänzung voll sind.
+    static func tickNote(_ insights: [NutrientInsight], covered: Set<Nutrient>) -> String? {
+        let names = PlateFill.onlyByTick(insights, covered: covered).map(\.title)
+        return names.isEmpty ? nil : T("result.covered", names.formatted(.list(type: .and)))
+    }
+
     /// Der leerste Platz eines Tellers.
-    static func gap(_ insights: [NutrientInsight]) -> Nutrient? {
-        insights.filter { $0.level == .little }.min { $0.ratio < $1.ratio }?.nutrient
+    static func gap(_ insights: [NutrientInsight], covered: Set<Nutrient> = []) -> Nutrient? {
+        insights.filter { $0.level == .little && !PlateFill.isFilledByTick($0, covered: covered) }.min { $0.ratio < $1.ratio }?.nutrient
     }
 
     /// Nährstoff, der in allen vier Wochen mit Daten leer blieb; sonst `nil`.
@@ -246,8 +263,8 @@ enum PlateStory {
     }
 
     /// Kurze Zeile unter einem Teller: der stärkste Nährstoff in Worten.
-    static func strongest(_ amounts: NutrientAmounts, targets: NutrientTargets) -> String? {
-        let known = Nutrient.allCases.filter { $0 != .iodine || amounts.iodine < SafetyLimit.iodine }
+    static func strongest(_ amounts: NutrientAmounts, seaweed: Bool = false, targets: NutrientTargets) -> String? {
+        let known = Nutrient.allCases.filter { $0 != .iodine || !SafetyLimit.isIodineUnclear(amounts.iodine, seaweed: seaweed) }
         let ranked = known.map { ($0, amounts[$0] / max(targets.daily[$0], 0.0001)) }
         guard let top = ranked.max(by: { $0.1 < $1.1 }) else { return nil }
         let level = NutrientInsight.level(for: top.1)

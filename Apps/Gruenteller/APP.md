@@ -27,8 +27,13 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 - **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis; die Wochen-Dosis gilt sieben
   Kalendertage ab der Einnahme (`SupplementCover`), nicht bis Sonntag. Vergessene Haken der letzten sechs Tage lassen sich im
   Nährstoffblatt nachtragen. Ein Tag nur mit Haken ist kein Esstag.
+  Jeder Haken merkt sich, ob er eine Tages- oder Wochen-Dosis war (`SupplementLog.weekly`); Umschalten ändert frühere Haken nicht.
+  Läuft eine Wochen-Dosis noch, trägt „Neu genommen“ die nächste ein, ohne die alte zu löschen.
 - **B12 aus einem Foto zählt nie allein:** erst nach „Steht B12 auf der Packung?“ oder mit abgehaktem Präparat.
 - **Algen und viel Jod:** Das Jod-Feld heißt dann „unklar“, dazu ein ruhiger Hinweis. Grenze 500 µg am Tag; Eisen-Hinweis über 40 mg.
+  Feld, Satz darunter, Hinweis, gespeicherter Teller, Export und Woche fragen dieselbe Regel (`SafetyLimit.isIodineUnclear`, `DayCover`):
+  Der Teller rechnet Haken und übrige Mahlzeiten desselben Tages mit.
+- **Zusätze am Drink** („Hafermilch mit Calcium und B12“) liest `DrinkExtras`; ein Zusatz ohne Drink steht unter „Nicht gefunden“.
 - **Ergebnis als Teller:** Das Foto teilt sich in sechs Felder, die Überschrift nennt das Stärkste und den leeren Platz. „Was das Foto nicht
   sieht“ (Jodsalz, Drink, Leinöl) füllt Felder mit einem Tipp. Dazu **Vegan-Check** (z. B. Honig, Käse) und Tipp zur Aufnahme.
 - **Tausch-Ideen aus dem Foto** (auf dem iPhone nach den Lücken der Woche geordnet), mit einem Tipp auf die Einkaufsliste.
@@ -56,7 +61,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 ## Bildschirmfotos
 `screenshots.txt`. `-seedDemo YES` ersetzt die Daten der Testfassung durch die Beispielperson und stellt die Uhr der App auf Donnerstag,
 14. Januar 2027, 19:05 Uhr. `-seedStand` wählt den Stand: `leer`, `morgen` (die erste Mahlzeit dieser Woche), `nachher` (mit Abendessen),
-`frei` (Gratis-Fotos aufgebraucht), `wochendosis`, `schwanger`, `algen`. Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`,
+`frei` (Gratis-Fotos aufgebraucht), `wochendosis`, `schwanger`, `algen`, `algenjod`. Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`,
 `-shotAlgen YES` (Ergebnis mit Algen und B12-Frage), `-shotOhneKI YES` (ohne Adresse der Auswertung), `-shotBreite 320` (schmales iPhone).
 
 ## Offene Punkte (Niels)

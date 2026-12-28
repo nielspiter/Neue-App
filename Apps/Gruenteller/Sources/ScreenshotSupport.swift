@@ -8,7 +8,8 @@ import PhotoCore
 /// `-seedStand` wählt den Stand derselben Beispielperson:
 /// ohne Angabe = Donnerstag vor dem Abendessen, `nachher` = mit der Falafel-Bowl, `frei` = Dienstag mit drei Gratis-Fotos,
 /// `leer` = noch nichts eingetragen, `morgen` = die erste Mahlzeit dieser Woche, `wochendosis` = B12 einmal am Sonntag der Vorwoche,
-/// `schwanger` = Ziele und Hinweise in der Schwangerschaft, `algen` = Sushi am Mittag.
+/// `schwanger` = Ziele und Hinweise in der Schwangerschaft, `algen` = Sushi am Mittag,
+/// `algenjod` = dazu die Jod-Tablette vom Morgen.
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
@@ -25,7 +26,7 @@ enum ScreenshotSupport {
         let stand = UserDefaults.standard.string(forKey: "seedStand")
         return OnboardingAnswers(values: [
             "since": "years", "sex": "female", "birthYear": "1997", "weight": "62",
-            "activity": "medium", "pregnant": stand == "schwanger" ? "pregnant" : "no", "supplements": "b12",
+            "activity": "medium", "pregnant": stand == "schwanger" ? "pregnant" : "no", "supplements": stand == "algenjod" ? "b12,iodine" : "b12",
             "b12Rhythm": stand == "wochendosis" ? "weekly" : "daily",
             "habits": "none", "shopDay": "7"
         ])
@@ -84,9 +85,13 @@ enum ScreenshotSupport {
             // Nur eine Einnahme, am Sonntag vor dieser Woche: Sie gilt bis Samstag.
             try? context.deleteEach(SupplementLog.self)
             let sunday = Calendar.current.date(byAdding: .day, value: -4, to: AppClock.now) ?? AppClock.now
-            context.insert(SupplementLog(date: sunday, supplement: .b12))
+            context.insert(SupplementLog(date: sunday, supplement: .b12, targets: targetsStore.current))
         }
-        if stand == "algen" {
+        if stand == "algenjod" {
+            let morning = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: AppClock.now) ?? AppClock.now
+            context.insert(SupplementLog(date: morning, supplement: .iodine, targets: targetsStore.current))
+        }
+        if stand == "algen" || stand == "algenjod" {
             let noon = Calendar.current.date(bySettingHour: 13, minute: 15, second: 0, of: AppClock.now) ?? AppClock.now
             context.insert(Plate(date: noon, name: T("quick.seaweed"), amounts: NutrientAmounts(kcal: 260, protein: 5.4, iron: 0.4, calcium: 20),
                                  plantNames: [T("quick.rice")], source: "table", seaweed: true))
@@ -113,7 +118,8 @@ enum ScreenshotSupport {
                                      swaps: dish.swaps, plantNames: dish.plants.map { T("quick.\($0)") },
                                      source: dish.photo == nil ? "table" : "photo"))
             }
-            context.insert(SupplementLog(date: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: day) ?? day, supplement: .b12))
+            context.insert(SupplementLog(date: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: day) ?? day, supplement: .b12,
+                                         targets: .fallback))
         }
     }
 

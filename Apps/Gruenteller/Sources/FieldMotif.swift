@@ -86,7 +86,9 @@ enum FieldMotif: Equatable, Sendable {
     /// Kurz genug für ein Feld.
     private static func shortName(_ food: QuickFood) -> String {
         switch food.id {
-        case "calciumdrink", "calciumplain", "soydrink", "oatdrink", "almonddrink": return T("field.name.drink")
+        case "calciumdrink", "calciumplain", "soydrink", "oatdrink", "almonddrink", "oatcalcium", "oatfortified", "almondcalcium",
+             "almondfortified":
+            return T("field.name.drink")
         case "soyyogurt": return T("field.name.yogurt")
         case "yeastflakes", "yeastplain": return T("field.name.yeast")
         case "mineralwater": return T("field.name.water")
@@ -106,7 +108,9 @@ enum FieldMotif: Equatable, Sendable {
     /// Bei Haferbrei mit Sojadrink, Walnüssen und Leinsamen zeigt Calcium den Drink und Eisen die Haferflocken.
     private static func isTypical(_ food: String, for nutrient: Nutrient) -> Bool {
         switch nutrient {
-        case .calcium: return ["calciumdrink", "calciumplain", "soydrink", "soyyogurt", "tofu", "kale", "broccoli", "mineralwater"].contains(food)
+        case .calcium:
+            return ["calciumdrink", "calciumplain", "soydrink", "oatcalcium", "oatfortified", "almondcalcium", "almondfortified", "soyyogurt", "tofu",
+                    "kale", "broccoli", "mineralwater"].contains(food)
         case .iron: return ["oats", "millet", "lentils", "chickpeas", "beans", "tofu", "tempeh"].contains(food)
         case .omega3: return ["walnuts", "linseeds", "linseedoil", "chia"].contains(food)
         case .protein, .iodine, .b12: return false

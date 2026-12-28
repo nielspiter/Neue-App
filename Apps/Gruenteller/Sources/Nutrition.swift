@@ -140,16 +140,80 @@ enum SupplementCover {
 
     static func isWeekly(_ supplement: Supplement, targets: NutrientTargets) -> Bool { supplement == .b12 && targets.b12Weekly }
 
-    static func covers(dose: Date, supplement: Supplement, day: Date, targets: NutrientTargets, calendar: Calendar = .current) -> Bool {
+    /// `weekly`: Art der Dosis, die beim Abhaken galt. Nur ganz alte Haken haben keine Angabe, für sie gilt die Einstellung.
+    static func covers(dose: Date, supplement: Supplement, weekly: Bool? = nil, day: Date, targets: NutrientTargets,
+                       calendar: Calendar = .current) -> Bool {
+        let isWeekly = supplement == .b12 && (weekly ?? targets.b12Weekly)
         let from = calendar.startOfDay(for: dose)
         let to = calendar.startOfDay(for: day)
         guard let days = calendar.dateComponents([.day], from: from, to: to).day else { return false }
-        return days >= 0 && days < (isWeekly(supplement, targets: targets) ? weeklyDays : 1)
+        return days >= 0 && days < (isWeekly ? weeklyDays : 1)
+    }
+
+    static func covers(_ taken: WeekStatus.SupplementTaken, day: Date, targets: NutrientTargets, calendar: Calendar = .current) -> Bool {
+        covers(dose: taken.date, supplement: taken.supplement, weekly: taken.weekly, day: day, targets: targets, calendar: calendar)
     }
 
     /// Letzter Tag, an dem eine Wochendosis noch gilt.
     static func lastDay(of dose: Date, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .day, value: weeklyDays - 1, to: calendar.startOfDay(for: dose)) ?? dose
+    }
+}
+
+/// Die Zeile einer Ergänzung auf der Woche: was dort steht und was ein Tipp ändert.
+struct SupplementRowState: Equatable, Sendable {
+    enum Tap: Equatable, Sendable {
+        /// Eine Einnahme von jetzt kommt dazu, frühere bleiben stehen.
+        case add
+        /// Die Einnahmen an diesen Stellen der Liste waren von heute und werden zurückgenommen.
+        case remove([Int])
+    }
+
+    var isOn: Bool
+    /// Letzte laufende Wochendosis; die Zeile nennt, bis wann sie gilt.
+    var weeklyDose: Date?
+    /// Eine Wochendosis von einem früheren Tag läuft noch: „neu genommen“ trägt die nächste ein.
+    var offersNew: Bool
+    var tap: Tap
+
+    static func of(_ supplement: Supplement, taken: [WeekStatus.SupplementTaken], targets: NutrientTargets, now: Date,
+                   calendar: Calendar = .current) -> SupplementRowState {
+        let asksWeekly = SupplementCover.isWeekly(supplement, targets: targets)
+        func isWeekly(_ index: Int) -> Bool { supplement == .b12 && (taken[index].weekly ?? targets.b12Weekly) }
+        let active = taken.indices.filter {
+            taken[$0].supplement == supplement && SupplementCover.covers(taken[$0], day: now, targets: targets, calendar: calendar)
+        }
+        let weekly = active.filter(isWeekly)
+        // Die Zeile fragt nach der eingestellten Dosis: Eine Tages-Tablette macht keinen Haken bei der Wochendosis.
+        let today = active.filter { calendar.isDate(taken[$0].date, inSameDayAs: now) && (!asksWeekly || isWeekly($0)) }
+        let runs = asksWeekly && !weekly.isEmpty
+        return SupplementRowState(isOn: !today.isEmpty || runs, weeklyDose: weekly.map { taken[$0].date }.max(),
+                                  offersNew: runs && today.isEmpty, tap: today.isEmpty ? .add : .remove(today))
+    }
+}
+
+/// Was hinter einem Feld steht, das eine abgehakte Ergänzung füllt.
+enum DoseStory: Equatable, Sendable {
+    /// Tages-Tabletten dieser Woche.
+    case ticked(times: Int)
+    /// Die jüngste Wochendosis und der letzte Tag, an dem sie gilt.
+    case weekly(taken: Date, until: Date)
+
+    /// `doses`: nur Einnahmen, die in der gezeigten Woche gelten.
+    static func of(_ doses: [WeekStatus.SupplementTaken], targets: NutrientTargets, calendar: Calendar = .current) -> DoseStory? {
+        guard let last = doses.max(by: { $0.date < $1.date }) else { return nil }
+        func isWeekly(_ dose: WeekStatus.SupplementTaken) -> Bool { dose.supplement == .b12 && (dose.weekly ?? targets.b12Weekly) }
+        if isWeekly(last) { return .weekly(taken: last.date, until: SupplementCover.lastDay(of: last.date, calendar: calendar)) }
+        return .ticked(times: doses.filter { !isWeekly($0) }.count)
+    }
+
+    var text: String {
+        switch self {
+        case .ticked(let times): return T(times == 1 ? "field.ticked.once" : "field.ticked", times)
+        case .weekly(let taken, let until):
+            let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+            return T("field.ticked.weekly", taken.formatted(style), until.formatted(style))
+        }
     }
 }
 
@@ -179,6 +243,52 @@ enum SafetyLimit {
     static let iodine = 500.0
     /// EFSA 2024: bis 40 mg Eisen am Tag gelten für Erwachsene als unbedenklich.
     static let iron = 40.0
+
+    /// Einzige Regel, wann Jod „unklar“ heißt: Algen dabei oder so viel, dass es zu viel sein kann.
+    static func isIodineUnclear(_ amount: Double, seaweed: Bool) -> Bool { seaweed || amount >= iodine }
+}
+
+/// Was an einem Tag außer einem Teller noch gilt: abgehakte Ergänzungen und das Jod der übrigen Mahlzeiten. Damit rechnet ein
+/// einzelner Teller mit demselben Tag wie die Woche, und nie steht an einer Stelle „gut“ und an der anderen „unklar“.
+struct DayCover: Equatable, Sendable {
+    var covered: Set<Nutrient> = []
+    /// Jod der übrigen Mahlzeiten und der abgehakten Tablette.
+    var iodine: Double = 0
+    var seaweed = false
+
+    static let none = DayCover()
+
+    /// `entries`: die Mahlzeiten ohne den Teller, um den es geht.
+    static func on(_ day: Date, entries: [WeekStatus.Entry], supplements: [WeekStatus.SupplementTaken], targets: NutrientTargets,
+                   calendar: Calendar = .current) -> DayCover {
+        let active = supplements.filter { SupplementCover.covers($0, day: day, targets: targets, calendar: calendar) }
+        let covered = Set(active.map(\.supplement.covers))
+        let meals = entries.filter { calendar.isDate($0.date, inSameDayAs: day) }
+        let tablet = covered.contains(.iodine) ? targets.daily.iodine : 0
+        return DayCover(covered: covered, iodine: meals.reduce(tablet) { $0 + $1.amounts.iodine }, seaweed: meals.contains(where: \.seaweed))
+    }
+
+    /// Stufen eines Tellers im Licht des Tages: Wäre Jod hier „gut“, am Tag aber unklar, heißt es auch hier unklar.
+    func applied(to insights: [NutrientInsight]) -> [NutrientInsight] {
+        insights.map { insight in
+            guard insight.nutrient == .iodine else { return insight }
+            var next = insight
+            next.level = iodine(insight.level, amount: insight.amount, seaweed: false)
+            return next
+        }
+    }
+
+    /// Dieselbe Stufe für eine einzelne Menge, etwa im Export.
+    func level(_ nutrient: Nutrient, amounts: NutrientAmounts, seaweed own: Bool, targets: NutrientTargets) -> NutrientInsight.Level {
+        let level = NutrientInsight.level(for: amounts[nutrient] / max(targets.daily[nutrient], 0.0001))
+        return nutrient == .iodine ? iodine(level, amount: amounts.iodine, seaweed: own) : level
+    }
+
+    private func iodine(_ level: NutrientInsight.Level, amount: Double, seaweed own: Bool) -> NutrientInsight.Level {
+        if level == .unclear || SafetyLimit.isIodineUnclear(amount, seaweed: own) { return .unclear }
+        let couldBeGood = level == .much || covered.contains(.iodine)
+        return couldBeGood && SafetyLimit.isIodineUnclear(iodine + amount, seaweed: seaweed) ? .unclear : level
+    }
 }
 
 /// Persönliche Tagesziele aus dem Fragebogen. Angelehnt an die Referenzwerte von DGE und ÖGE (Omega-3: US-Werte), ohne Gewähr.
@@ -335,6 +445,8 @@ struct WeekStatus: Equatable, Sendable {
     struct SupplementTaken: Sendable {
         var date: Date
         var supplement: Supplement
+        /// Galt beim Abhaken die B12-Wochendosis? Ein späteres Umschalten ändert daran nichts.
+        var weekly: Bool?
     }
 
     var weekStart: Date
@@ -403,17 +515,14 @@ struct WeekStatus: Equatable, Sendable {
         }
 
         func isCovered(_ supplement: Supplement, on day: Date) -> Bool {
-            supplements.contains {
-                $0.supplement == supplement
-                    && SupplementCover.covers(dose: $0.date, supplement: supplement, day: day, targets: targets, calendar: calendar)
-            }
+            supplements.contains { $0.supplement == supplement && SupplementCover.covers($0, day: day, targets: targets, calendar: calendar) }
         }
         // Für Warnungen zählt auch der laufende Tag mit seiner ersten Mahlzeit.
         let hasSeaweed = weekEntries.contains(where: \.seaweed)
         var highIodine = false
         for (dayKey, amounts) in perDay {
             let tablet = isCovered(.iodine, on: dayKey) ? targets.daily.iodine : 0
-            if amounts.iodine + tablet >= SafetyLimit.iodine { highIodine = true }
+            if SafetyLimit.isIodineUnclear(amounts.iodine + tablet, seaweed: false) { highIodine = true }
         }
         let highIron = perDay.values.contains { $0.iron > SafetyLimit.iron }
 
@@ -663,7 +772,7 @@ struct NutrientInsight: Equatable, Sendable {
                 // Jodsalz und B12 sieht man auf keinem Foto; sicherer nur, wenn der Nutzer es angetippt hat.
                 certainty = fromExtras > 0 || (nutrient == .b12 && b12Confirmed) ? .medium : .low
             }
-            let isUnclear = nutrient == .iodine && (seaweed || amount >= SafetyLimit.iodine)
+            let isUnclear = nutrient == .iodine && SafetyLimit.isIodineUnclear(amount, seaweed: seaweed)
             let contributors = items
                 .map { ($0.name, $0.amounts[nutrient] * portion) }
                 .filter { $0.1 > 0 && amount > 0 && $0.1 >= amount * 0.15 }

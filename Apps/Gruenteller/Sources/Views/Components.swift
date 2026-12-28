@@ -85,7 +85,7 @@ struct WeekPlate {
     init(plates: [Plate], logs: [SupplementLog], targets: NutrientTargets, weekOf day: Date = AppClock.now) {
         let week = WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets, weekOf: day)
         let meals = plates.meals
-        let covered = Set(Supplement.allCases.filter { !Self.doses($0, in: week, logs: logs, targets: targets).isEmpty }.map(\.covers))
+        let covered = Set(Self.doses(in: week, logs: logs, targets: targets).map(\.supplement.covers))
         let fields = PlateFill.week(week, meals: meals, covered: covered)
         var pictures: [Nutrient: UIImage] = [:]
         for (nutrient, field) in fields {
@@ -118,8 +118,8 @@ struct WeekPlate {
     /// Was hinter einem Feld steckt: die abgehakte Ergänzung oder die Mahlzeit mit ihrem Beitrag.
     func story(_ nutrient: Nutrient, plates: [Plate], logs: [SupplementLog], targets: NutrientTargets) -> FieldStory? {
         for supplement in Supplement.allCases where supplement.covers == nutrient {
-            let taken = Self.doses(supplement, in: week, logs: logs, targets: targets)
-            if !taken.isEmpty { return .supplement(supplement, times: taken.count) }
+            let doses = Self.doses(in: week, logs: logs, targets: targets).filter { $0.supplement == supplement }
+            if let story = DoseStory.of(doses, targets: targets) { return .supplement(supplement, story) }
         }
         guard let share = PlateFill.share(of: nutrient, field: fields[nutrient] ?? .empty, week: week, meals: plates.meals),
               let plate = plates.first(where: { $0.id == share.meal.id }) else { return nil }
@@ -138,35 +138,24 @@ struct WeekPlate {
     }
 
     /// Einnahmen, die in dieser Woche gelten: auch eine Wochendosis vom Ende der Vorwoche.
-    private static func doses(_ supplement: Supplement, in week: WeekStatus, logs: [SupplementLog], targets: NutrientTargets) -> [SupplementLog] {
+    private static func doses(in week: WeekStatus, logs: [SupplementLog], targets: NutrientTargets) -> [WeekStatus.SupplementTaken] {
         let calendar = Calendar.current
         let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
-        return logs.filter { log in
-            log.supplement == supplement && days.contains {
-                SupplementCover.covers(dose: log.date, supplement: supplement, day: $0, targets: targets, calendar: calendar)
-            }
+        return logs.taken.filter { dose in
+            days.contains { SupplementCover.covers(dose, day: $0, targets: targets, calendar: calendar) }
         }
     }
 
-    /// Einnahmen, die an diesem Tag gelten.
-    static func active(_ supplement: Supplement, on day: Date, logs: [SupplementLog], targets: NutrientTargets) -> [SupplementLog] {
-        logs.filter { $0.supplement == supplement && SupplementCover.covers(dose: $0.date, supplement: supplement, day: day, targets: targets) }
-    }
-
-    /// Welche Nährstoffe an diesem Tag durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
-    static func covered(on day: Date, logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
-        Set(Supplement.allCases.filter { !active($0, on: day, logs: logs, targets: targets).isEmpty }.map(\.covers))
-    }
-
-    static func coveredToday(logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
-        covered(on: AppClock.now, logs: logs, targets: targets)
+    /// Der Tag rund um einen Teller. `own`: dieser Teller selbst, falls er schon gesichert ist.
+    static func day(_ day: Date, without own: UUID? = nil, plates: [Plate], logs: [SupplementLog], targets: NutrientTargets) -> DayCover {
+        DayCover.on(day, entries: plates.on(day).filter { $0.id != own }.entries, supplements: logs.taken, targets: targets)
     }
 }
 
 /// Woher der Stand eines Felds kommt.
 enum FieldStory {
     case meal(Plate, times: Int)
-    case supplement(Supplement, times: Int)
+    case supplement(Supplement, DoseStory)
 }
 
 /// Zeile zum angetippten Feld: Mahlzeit und ihr Beitrag oder die abgehakte Ergänzung.
@@ -181,9 +170,9 @@ struct FieldStoryRow: View {
             case .meal(let plate, let times):
                 PlateThumb(plate: plate, size: 52)
                 RowText(title: plate.name, detail: detail(plate, times: times))
-            case .supplement(let supplement, let times):
+            case .supplement(let supplement, let doses):
                 CheckDot(on: true).frame(width: 52)
-                RowText(title: supplement.title, detail: T(times == 1 ? "field.ticked.once" : "field.ticked", times))
+                RowText(title: supplement.title, detail: doses.text)
             }
             Spacer(minLength: 0)
         }
@@ -291,7 +280,7 @@ struct PlateRow: View {
 
     private var detail: String {
         let time = plate.date.formatted(date: .omitted, time: .shortened)
-        let parts = [time, PlateStory.strongest(plate.amounts, targets: targetsStore.current),
+        let parts = [time, PlateStory.strongest(plate.amounts, seaweed: plate.seaweed, targets: targetsStore.current),
                      plate.confidence == "low" ? T("row.uncertain") : nil]
         return parts.compactMap { $0 }.joined(separator: ", ")
     }
@@ -352,9 +341,11 @@ enum CareNotes {
         return out
     }
 
-    static func meal(_ amounts: NutrientAmounts, seaweed: Bool, targets: NutrientTargets) -> [String] {
+    /// `day`: übrige Mahlzeiten und Haken des Tages, damit der Hinweis zum Feld „unklar“ passt.
+    static func meal(_ amounts: NutrientAmounts, seaweed: Bool, targets: NutrientTargets, day: DayCover = .none) -> [String] {
         var out: [String] = []
-        if seaweed { out.append(T("care.seaweed")) } else if amounts.iodine >= SafetyLimit.iodine { out.append(T("care.iodine")) }
+        let iodine = day.level(.iodine, amounts: amounts, seaweed: seaweed, targets: targets)
+        if iodine == .unclear { out.append(T(seaweed || day.seaweed ? "care.seaweed" : "care.iodine")) }
         if amounts.iron > SafetyLimit.iron { out.append(T("care.iron")) }
         if targets.stage != nil { out.append(T("care.pregnant")) }
         return out
