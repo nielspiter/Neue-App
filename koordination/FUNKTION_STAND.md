@@ -1,6 +1,6 @@
 # Funktionsumbau: Stand je App (zuerst lesen, wenn es um F1–F4 geht)
 Erzeugt mit `werkzeuge/funktion/stand.py`, nicht von Hand ändern. Kriterien: `FUNKTION_MESSWERTE.md`. Entscheidungen des Inhabers: `FUNKTION_ENTSCHEIDUNGEN.md`.
-Umgebaut: 45 · davon unabhängig geprüft und bestanden: 37 · davon Mac-Test grün auf dem letzten Stand: 14.
+Umgebaut: 46 · davon unabhängig geprüft und bestanden: 37 · davon Mac-Test grün auf dem letzten Stand: 14.
 Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweigs plus die Funktionspunkte und ist **noch nicht** in die App-Zweige übernommen.
 
 ## So geht es weiter (jeder Zugang)
@@ -66,7 +66,7 @@ Zweig je App: `claude/funktion-<app klein>`. Er enthält den Stand des App-Zweig
 | Wegbuch (Kilovia) | kein Umbau | – | – | FM2 offen · Ja des Inhabers: FM1 |
 | Wiederwert (Etikami) | `6fd52bf91` | bestanden | rot (älterer Stand d9deae01f) |  · Ja des Inhabers: FM4 |
 | Wohnidee (Etapio) | kein Umbau | – | – |  · Ja des Inhabers: FM1 |
-| Wortfang (Pictolex) | kein Umbau | – | – | Etappe 1 (bis 8 neue Szenen mit echten Fotos) in Arbeit; Ziel 40 Szenen, 320 Wörter |
+| Wortfang (Pictolex) | `376a37d53` | – | – | Etappe 1 gebaut (20 Szenen, 160 Wörter); Nachprüfung und Mac-Test offen; 20 Szenen fehlen bis zum Ziel, Anleitung in Apps/Wortfang/UEBERGABE.md; Wörter muttersprachlich gegenlesen |
 | Wortlaut (Fonotinta) | `98cab536f` | bestanden | – | Mac-Test braucht qa/StoreTests (im Skript enthalten); Apple: Widget-Kennung |
 | Zeilenweise (ManuLinea) | `fe45ef3dd` | bestanden | rot (älterer Stand 864281cc0) | Baufehler im Suchtest behoben, Mac-Test wiederholen |
 | Zutatenklar (Listinta) | kein Umbau | – | – | FM1 und weitere offen, im nächsten Bau |
