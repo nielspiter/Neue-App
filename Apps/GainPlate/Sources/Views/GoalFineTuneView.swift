@@ -219,6 +219,13 @@ struct DailyTargetsView: View {
                   planLocked: planStore.plan?.isGoalLocked ?? false)
     }
 
+    /// N8: Was hier eingestellt wird, gilt als selbst gesetzt.
+    private func setOwn(_ field: NutritionGoalField, _ change: (inout GainPlan) -> Void) {
+        guard var plan = planStore.plan else { return }
+        change(&plan)
+        planStore.plan = OwnTargets.marking([field], in: plan)
+    }
+
     var body: some View {
         ScrollViewReader { reader in
         List {
@@ -228,6 +235,9 @@ struct DailyTargetsView: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             Section { HealthNote(inList: true) }
+            if let plan = planStore.plan, !OwnTargets.questions(plan).isEmpty {
+                Section { OwnTargetQuestions(inList: true) }
+            }
             if let plan = planStore.plan {
                 if plan.isGoalLocked {
                     Section { GoalLockNotice() }
@@ -244,14 +254,14 @@ struct DailyTargetsView: View {
                     Section {
                         Stepper(value: Binding(
                             get: { plan.kcalTarget },
-                            set: { planStore.plan?.kcalTarget = $0 }
+                            set: { value in setOwn(.kcal) { $0.kcalTarget = value } }
                         ), in: 1500...6000, step: 50) {
                             LabeledContent(T("macro.kcal"), value: Units.energyText(plan.kcalTarget))
                         }
                         .disabled(plan.isGoalLocked)
                         Stepper(value: Binding(
                             get: { plan.proteinTarget },
-                            set: { planStore.plan?.proteinTarget = $0 }
+                            set: { value in setOwn(.protein) { $0.proteinTarget = value } }
                         ), in: 40...300, step: 5) {
                             LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                         }

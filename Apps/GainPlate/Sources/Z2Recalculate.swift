@@ -40,6 +40,10 @@ enum Z2Recalculate {
         let rejection: Rejection?
         /// Gewünschtes Ziel war Abnehmen, gilt aber nicht (Freigabe, Schutzfall oder BMI unter 18,5).
         let loseBlocked: Bool
+        /// Dieselben Angaben wie bei der letzten Rechnung (N8): Der Plan bleibt, Abweichungen stehen nur zur Wahl.
+        var unchanged = false
+        /// Selbst gesetzte Ziele, zu denen die Rechnung etwas anderes vorschlägt (vor der Wahl `adopt`).
+        var questions: [OwnTargets.Question] = []
     }
 
     /// Angaben, wie sie jetzt gelten (vorausgefüllt). Gewicht: letzte Wiegung, sonst das Startgewicht.
@@ -103,7 +107,7 @@ enum Z2Recalculate {
     /// Vorschau: dieselbe Rechnung wie nach dem Fragebogen, mit dem alten Starttag; Bereich mit eigenen Abständen je Ziel.
     static func preview(_ input: Input, plan old: GainPlan, answers stored: OnboardingAnswers, protection: Bool,
                         custom: Z2TargetRange.Offsets? = nil, loseOffered: Bool = LoseRules.offered,
-                        now: Date = .now) -> Preview {
+                        adopt: Set<NutritionGoalField> = [], defaults: UserDefaults = .standard, now: Date = .now) -> Preview {
         if let reason = rejection(for: input, now: now) {
             return Preview(plan: nil, answers: stored, needKcal: 0, bmrKcal: 0, range: nil, notice: nil, rejection: reason,
                            loseBlocked: false)
@@ -111,8 +115,16 @@ enum Z2Recalculate {
         let forPlan: OnboardingAnswers = answers(for: input, old: old, stored: stored, loseOffered: loseOffered)
         let made: GainPlan = P8Questionnaire.adjust(
             GainPlan.make(from: NewQuestionnaire.planAnswers(forPlan), now: old.startDate), answers: forPlan)
+        let basisKg: Double = Z2TargetRange.reference(for: old, defaults: defaults)?.kg ?? old.startWeight
+        let unchanged: Bool = input == current(plan: old, answers: stored, latestKg: basisKg, now: now)
+        let fresh: GainPlan = unchanged
+            ? (old.style == .manual ? old : withTargets(of: paced(made, old: old, weightKg: input.weightKg), in: old))
+            : merged(made, into: old, weightKg: input.weightKg, now: now)
+        // N8: Selbst gesetzte Ziele bleiben, bis jemand den Vorschlag wählt.
+        let own: GainPlan = OwnTargets.merged(fresh, old: old, keepsAll: unchanged)
+        let chosen: GainPlan = adopt.isEmpty ? own : OwnTargets.merged(fresh, old: old, adopt: adopt, keepsAll: unchanged)
         // GP-0342: auch eine laufende Abnehm-Phase aus einem älteren Plan bleibt ohne Freigabe nicht stehen.
-        let plan: GainPlan = GoalModes.leavingLoseIfNotReleased(merged(made, into: old, weightKg: input.weightKg, now: now),
+        let plan: GainPlan = GoalModes.leavingLoseIfNotReleased(chosen,
                                                                 released: loseOffered) ?? made
         let guarded: (plan: GainPlan, reason: SafetyNotice.Reason?) =
             TargetWeightGuard.changingHeight(plan, to: plan.heightCm, currentKg: input.weightKg)
@@ -124,7 +136,7 @@ enum Z2Recalculate {
         let notice: SafetyNotice.Reason? = EffectProtection.adjustNotice(old: old, new: next) ?? guarded.reason
         let bmr: Double = GainPlan.bmr(sex: next.sex, weight: input.weightKg, heightCm: next.heightCm, age: next.age)
         return Preview(plan: next, answers: forPlan, needKcal: need, bmrKcal: bmr, range: range, notice: notice, rejection: nil,
-                       loseBlocked: input.goal == .lose && range?.goal != .lose)
+                       loseBlocked: input.goal == .lose && range?.goal != .lose, unchanged: unchanged, questions: OwnTargets.questions(own))
     }
 
     /// Neuer Plan auf dem alten: Starttag, Startgewicht, Trainingstage, Wochenbudget und Programm bleiben. Bei eigenem
@@ -147,13 +159,28 @@ enum Z2Recalculate {
             plan.weeklyGainKg = made.weeklyGainKg
             plan.targetWeight = made.targetWeight
         }
-        if old.style != .manual || goalChanged {
-            plan.kcalTarget = made.kcalTarget
-            plan.proteinTarget = made.proteinTarget
-            plan.carbsTarget = made.carbsTarget
-            plan.fatTarget = made.fatTarget
-            HealthProtein.copyMarks(from: made, to: &plan)
-        }
+        if goalChanged { return withTargets(of: made, in: plan) }
+        guard old.style != .manual else { return plan }
+        return withTargets(of: paced(made, old: plan, weightKg: weightKg), in: plan)
+    }
+
+    /// N8: Auch das eigene Tempo bleibt samt seinen kcal, im selben Bereich wie der Plan aus dem Fragebogen.
+    private static func paced(_ made: GainPlan, old: GainPlan, weightKg: Double) -> GainPlan {
+        guard made.goal == old.goal else { return made }
+        var next: GainPlan = PersonalDataUpdate.keepingPace(of: old, in: made)
+        guard next.kcalTarget != made.kcalTarget else { return made }
+        let bmr: Double = GainPlan.bmr(sex: made.sex, weight: weightKg, heightCm: made.heightCm, age: made.age)
+        next.kcalTarget = Z2TargetRange.fittedStartTarget(next.kcalTarget, goal: .gain, maintenance: bmr * made.activityFactor,
+                                                          bmr: bmr, sex: made.sex, protection: old.lowBMI || old.edCaution,
+                                                          rangeOn: Z2TargetRange.isOn())
+        next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: made)
+        return next
+    }
+
+    private static func withTargets(of made: GainPlan, in old: GainPlan) -> GainPlan {
+        var plan: GainPlan = old
+        plan.set(NutritionGoalEdit.values(made))
+        HealthProtein.copyMarks(from: made, to: &plan)
         return plan
     }
 
@@ -197,7 +224,9 @@ enum Z2Recalculate {
     static func save(_ preview: Preview, planStore: PlanStore, oldRange: Z2TargetRange.Range?,
                      defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
         // GP-0342 (H1): ein gesperrtes Abnehmen wird nie gespeichert (zweite Sperre neben Rechnung und Knopf).
-        guard let next = preview.plan, !preview.loseBlocked else { return false }
+        guard var next = preview.plan, !preview.loseBlocked else { return false }
+        // Beide Zahlen standen auf der Seite: Was nicht übernommen wurde, bleibt ausdrücklich das eigene Ziel.
+        for question in OwnTargets.questions(next) { next = OwnTargets.keeping(question.field, in: next) }
         OnboardingStore.save(preview.answers)
         planStore.pendingReason = .goal
         planStore.plan = next

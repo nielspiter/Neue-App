@@ -672,6 +672,11 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   Ein eigenes höheres Ziel ändert die App nur nach Rückfrage; nach „Nichts davon“ bietet sie die höhere Stufe an.
 - **Eine Gesundheits-Angabe (N7):** `HealthAnswer` schreibt den App-Schlüssel und die Antworten des Fragebogens immer zusammen. Widersprechen
   sie sich (alter Stand, Sicherung), gilt „trifft zu“.
+- **Selbst gesetzte Tagesziele (N8):** `OwnTargets` merkt sich im Plan, welche Werte jemand selbst eingestellt, behalten oder aus dem
+  Wochen-Abgleich übernommen hat. Keine neue Rechnung ändert sie; weicht ihr Vorschlag ab, fragt `OwnTargetQuestions` mit beiden Zahlen.
+  Ohne geänderte Angaben wird nicht neu gerechnet. Ausnahme sind die Schutzregeln für ein zu niedriges Kalorienziel (mit Meldung).
+- **Ältere Pläne (N8, N9):** Beim ersten Start werden eigene Werte an der Abweichung von der Rechnung erkannt; die gespeicherte
+  Eiweiß-Vorliebe zählt dabei mit.
 - **Tages-Widget:** `DeviceSync` schreibt Tageswerte und Ziele; vorher tat das nur die alte „Heute“-Seite.
 - **Text und Link (K17):** Unter dem Textfeld steht, dass auch Sprache, Region und eine zufällige Geräte-Kennung hinausgehen.
 - **Bedien-Test (K18):** `UITests/FotoZeitfrageUITests.swift` mit `-qaAsksWhen YES`: Frage, andere Zeit, Eintrag am Vortag.

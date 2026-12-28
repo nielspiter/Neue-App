@@ -93,7 +93,9 @@ enum RecompGoal {
             p.proteinBeforeRaise = p.proteinTarget
             p.proteinRaised = raised
         }
-        if raisesProtein(plan: p, healthAnswer: healthAnswer) {
+        p.dropSuggestion(.protein)
+        // Ein selbst gesetztes Eiweiß bleibt; die Seite bietet die höhere Stufe danach an (`HealthProtein.noteRecompStart`).
+        if raisesProtein(plan: p, healthAnswer: healthAnswer), !p.own.contains(.protein) {
             p.proteinTarget = raised
             p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: p)
         }

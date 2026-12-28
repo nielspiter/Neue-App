@@ -93,12 +93,10 @@ enum NutritionGoalEdit {
         if kcal != sum { balanceCarbs(&v) }
     }
 
+    /// Von Hand geändert: Die bearbeiteten Werte gelten ab jetzt als selbst gesetzt (`OwnTargets`).
     static func apply(_ v: Values, to plan: GainPlan) -> GainPlan {
-        var p = plan
-        p.kcalTarget = v.kcal
-        p.proteinTarget = v.protein
-        p.carbsTarget = v.carbs
-        p.fatTarget = v.fat
+        var p: GainPlan = OwnTargets.marking(OwnTargets.edited(from: values(plan), to: v), in: plan)
+        p.set(v)
         return p
     }
 }

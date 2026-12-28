@@ -20,12 +20,12 @@ struct HealthProteinNotice: View {
                     Text(T("gp411.protein.ask"))
                     amount(HealthProtein.cautious(plan), plan: plan)
                     button("gp411.protein.ask.yes") { planStore.plan = HealthProtein.acceptingCautious(plan) }
-                    button("gp411.protein.ask.no") {}
+                    button("gp411.protein.ask.no") { planStore.plan = HealthProtein.keeping(plan) }
                 case .offer:
                     Text(T("gp411.protein.offer"))
                     amount(HealthProtein.offeredRaise(plan) ?? plan.proteinTarget, plan: plan)
                     button("gp411.protein.offer.yes") { planStore.plan = HealthProtein.acceptingRaise(plan) }
-                    button("gp411.protein.offer.no") {}
+                    button("gp411.protein.offer.no") { planStore.plan = HealthProtein.keeping(plan) }
                 }
             }
             .font(.system(.subheadline))

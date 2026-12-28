@@ -120,6 +120,7 @@ struct GoalEditorView: View {
                     if locked { Card(padding: GPSpace.outer) { GoalLockNotice() } }
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     HealthNote()
+                    OwnTargetQuestions()
                     if !NewSurfaceWording.showsGoalAndPace(plan: plan) {
                         // Neue Oberfläche, Halten oder Körperumbau: kein Zielgewicht, kein Tempo (Prüfliste P16).
                         Card(padding: GPSpace.outer) {
@@ -149,6 +150,7 @@ struct GoalEditorView: View {
                     } else if !locked {
                         Button(T("gx.goal.save")) {
                             planStore.plan = GoalChange.apply(preview, to: plan, currentKg: current, restart: restart)
+                            HealthAnswer.noteTargetWeight(planStore.plan)
                             Haptics.success()
                             withAnimation { saved = true }
                         }

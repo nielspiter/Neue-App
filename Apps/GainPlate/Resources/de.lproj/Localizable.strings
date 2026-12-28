@@ -4621,7 +4621,7 @@
 "pd1.name" = "Name";
 "pd1.reanswer" = "Fragen neu beantworten";
 "pd1.reanswer.confirmTitle" = "Fragen neu beantworten?";
-"pd1.reanswer.message" = "Du gehst die Fragen noch einmal durch und bekommst einen neuen Plan. Deine Einträge bleiben erhalten.";
+"pd1.reanswer.message" = "Du gehst die Fragen noch einmal durch und bekommst einen neuen Plan. Deine Einträge bleiben erhalten. Selbst gesetzte Tagesziele bleiben, bis du einen neuen Vorschlag übernimmst.";
 "pd1.reanswer.confirm" = "Neu beantworten";
 "pd1.estimated" = "geschätzt";
 
@@ -5476,7 +5476,7 @@
 "gp302.goal" = "Ziel";
 "gp302.weight" = "Gewicht";
 "gp302.activity" = "Alltag";
-"gp302.footer" = "Kalorama rechnet wie nach den Fragen am Anfang. Das Gewicht hier zählt nur für die Rechnung, es ist keine Wiegung. Dein Starttag und deine eigenen Einstellungen bleiben.";
+"gp302.footer" = "Kalorama rechnet wie nach den Fragen am Anfang. Das Gewicht hier zählt nur für die Rechnung, es ist keine Wiegung. Dein Starttag und deine eigenen Einstellungen bleiben. Selbst gesetzte Tagesziele bleiben, bis du einen neuen Vorschlag übernimmst.";
 "gp302.result" = "So sähe dein Ziel aus";
 "gp302.target" = "Tagesziel";
 "gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. Kalorama rechnet deshalb mit Halten.";
@@ -6073,3 +6073,10 @@
 "gp411.protein.offer" = "Für den Körperumbau rechnet Kalorama sonst mit mehr Eiweiß. Möchtest du dein Ziel erhöhen?";
 "gp411.protein.offer.yes" = "Ja, erhöhen";
 "gp411.protein.offer.no" = "Nein, so lassen";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: Dein eigenes Ziel ist %2$@, der neue Vorschlag ist %3$@. Was soll gelten?";
+"gp412.own.calm" = "%@: Es gibt einen neuen Vorschlag. Möchtest du dein eigenes Ziel behalten?";
+"gp412.own.keep" = "Mein Ziel behalten";
+"gp412.own.take" = "Vorschlag übernehmen";
+"gp412.unchanged" = "Deine Angaben sind unverändert. Dein Plan bleibt, wie er ist.";

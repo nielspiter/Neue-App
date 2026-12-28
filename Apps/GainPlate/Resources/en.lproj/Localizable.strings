@@ -4621,7 +4621,7 @@
 "pd1.name" = "Name";
 "pd1.reanswer" = "Answer the questions again";
 "pd1.reanswer.confirmTitle" = "Answer the questions again?";
-"pd1.reanswer.message" = "You go through the questions once more and get a new plan. Your entries are kept.";
+"pd1.reanswer.message" = "You go through the questions once more and get a new plan. Your entries are kept. Daily targets you set yourself stay until you accept a new suggestion.";
 "pd1.reanswer.confirm" = "Answer again";
 "pd1.estimated" = "estimated";
 
@@ -5476,7 +5476,7 @@
 "gp302.goal" = "Goal";
 "gp302.weight" = "Weight";
 "gp302.activity" = "Daily activity";
-"gp302.footer" = "Kalorama uses the same calculation as when you first answered the questions. The weight here only counts for the calculation; it is not a weigh-in. Your start date and your own settings stay the same.";
+"gp302.footer" = "Kalorama uses the same calculation as when you first answered the questions. The weight here only counts for the calculation; it is not a weigh-in. Your start date and your own settings stay the same. Daily targets you set yourself stay until you accept a new suggestion.";
 "gp302.result" = "Your goal would look like this";
 "gp302.target" = "Daily target";
 "gp302.loseBlocked" = "Losing weight isn't available here right now, so Kalorama uses Maintain instead.";
@@ -6072,3 +6072,10 @@
 "gp411.protein.offer" = "For body recomposition, Kalorama otherwise uses more protein. Would you like to raise your target?";
 "gp411.protein.offer.yes" = "Yes, raise it";
 "gp411.protein.offer.no" = "No, leave it";
+
+/* N8, 28.12.: selbst gesetzte Tagesziele gegen einen neuen Vorschlag */
+"gp412.own.question" = "%1$@: your own target is %2$@, the new suggestion is %3$@. Which one should apply?";
+"gp412.own.calm" = "%@: there is a new suggestion. Would you like to keep your own target?";
+"gp412.own.keep" = "Keep my target";
+"gp412.own.take" = "Use the suggestion";
+"gp412.unchanged" = "Your details are unchanged. Your plan stays as it is.";
